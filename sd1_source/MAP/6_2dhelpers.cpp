@@ -1,4 +1,3 @@
-// 2D / file helpers and UI manager.
 #include <windows.h>
 #include "api2d.h"
 #include <stdio.h>
@@ -356,9 +355,6 @@ void __fastcall MapBlitRects(int surface, int image, RECT *dst, RECT *src, int f
     }
 }
 
-// ---------------------------------------------------------------------------
-// UI manager.
-// ---------------------------------------------------------------------------
 UI_MANAGER::UI_MANAGER()
 {
     m_count = 0;

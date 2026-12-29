@@ -3,20 +3,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
-/* VC6 lays the CVECTOR(float) temporary fields out in reverse slot order here. */
 #define CVECTOR_FLOAT_REVERSE
 #include "SHIP.h"
-
-// ---------------------------------------------------------------------------
-// Geometry helpers.
-// ---------------------------------------------------------------------------
-
-// Geometry helpers live in z_vec.cpp so VC6 keeps their COMDAT bodies out of
-// line at the call sites, as in the reference.
-
-// ---------------------------------------------------------------------------
-// Path / interface.ini helpers (same helper family as SAIL/CORE).
-// ---------------------------------------------------------------------------
 
 const char *__fastcall SHIP_FindDelimiter(const char *text, const char *delim)
 {
@@ -25,13 +13,6 @@ const char *__fastcall SHIP_FindDelimiter(const char *text, const char *delim)
     int textLen;
     int delimLen;
     int scanPos;
-    /*
-     * Mirrors the reference's spilled-length tail test: spilledLength is
-     * assigned the same non-empty length inside the loop guard and is only
-     * read on the unreachable textLen <= 0 path (the earlier strlen guard
-     * already rejected empty strings). VC6 emits C4700 for that dead path, but
-     * this is the exact source shape that produces the reference 177-byte code.
-     */
     int spilledLength;
     if (!text || !delim)
         goto fail;
@@ -147,10 +128,6 @@ void LOCALIZED_PATH::ResolveKey(char *buffer, const char *key)
         ResolveIni(buffer);
     }
 }
-
-// ---------------------------------------------------------------------------
-// IDF reader.
-// ---------------------------------------------------------------------------
 
 int IDF::Open(const char *fileName)
 {
@@ -301,10 +278,6 @@ const char *IDF::FindField(int recordIndex, const char *fieldName)
     }
     return 0;
 }
-
-// ---------------------------------------------------------------------------
-// PLAYER helpers.
-// ---------------------------------------------------------------------------
 
 int PLAYER::TakeGoods(const char *name, int count)
 {
@@ -477,31 +450,11 @@ int PLAYER::GetStat(int index)
     return result;
 }
 
-// __declspec(dllexport) Entity * CreateEntity(char * name)
-// reference 0x100038e0 (355 bytes)
-// Notes:
-//  - The reference is the normal factory expansion of `new SHIP()`: operator
-//    new(0x26EA0), then a tail jump to the out-of-line SHIP::SHIP() constructor
-//    at 0x10003900. The constructor sets every field the reference sets:
-//      m_entries=0; m_lastDate=0.0; m_state.m_hullRepairFraction=0.0;
-//      m_state.m_plankCredit=0.0;
-//      m_alphablenderHandle/m_smokeHandle/m_damageHandle/m_watertrailHandle=-1;
-//      m_state.m_sailLevel=0; m_stormRemaining=m_stormStrength=0;
-//      m_sinkSoundHandle=m_rotateSoundHandle=-1; m_mainPlayer=0; m_damageTimer=0;
-//      m_tailIds[32]=0xFFFFFFFF; m_state.m_sinkAngVel=CVECTOR(0.0f);
-//      unk_48C0=0; strcpy(m_state.m_enemyName, g_defaultEnemyName);
-//      strcpy(m_state.m_entityName, g_defaultEntityName); m_steerLeft=m_steerRight=0;
-//      m_path=0; m_waypoints=0.
-//  - No new fields, interfaces or strings are required. Keep `name` unused.
-//  - The constructor is out-of-line (non-inline) in the reference, so CreateEntity
-//    ends with `jmp ??0SHIP@@QAE@XZ`; its body at 0x10003900 is marked separately.
-
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
     return new SHIP();
 }
 
-// SHIP::SHIP() -- reference 0x10003900 (323 bytes, reached by CreateEntity)
 SHIP::SHIP() : m_idf()
 {
     m_entries = 0;
@@ -530,19 +483,6 @@ SHIP::SHIP() : m_idf()
     m_path = 0;
     m_waypoints = 0;
 }
-
-// SHIP::~SHIP() -- reference 0x10003aa0 (280 bytes)
-// Notes:
-//  - All SHIP/VAPI/SOUND_API fields and methods used below already
-//    exist in SHIP.h.
-//  - The reference starts by setting the SHIP vtable (compiler emits that
-//    for the virtual destructor), frees m_entries, releases the watertrail /
-//    tracking handles through UpdateEntityTransform, releases the event
-//    handle, destroys the two sound handles through ControlSound, deletes m_path, deletes m_waypoints,
-//    then runs the member IDF destructor (sub_10003050) and the base
-//    destructor (vtable off_1001B10C); the member/base destruction is emitted
-//    automatically by C++ at the end of ~SHIP.
-//  - No new fields, interfaces or strings are required.
 
 SHIP::~SHIP()
 {

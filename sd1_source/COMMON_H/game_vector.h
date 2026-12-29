@@ -3,9 +3,6 @@
 
 #include "d_types.h"
 
-// Shared 4x4 transform matrix at GAME_ENTITY+0x084 (+0x40 bytes). The array
-// and named row/column views cover the same 16 floats; SHIP and TARGET keep
-// their local wrapper types as field views without changing the layout.
 struct GAME_MATRIX
 {
     union
@@ -23,9 +20,6 @@ struct GAME_MATRIX
     };
 };
 
-// Three-float plain-data vector view used by the +0x140..+0x157 position/
-// direction block and the camera record's position/angle vectors. It is
-// layout-compatible with CVECTOR but lives inside the shared value union.
 struct GAME_VECTOR
 {
     union

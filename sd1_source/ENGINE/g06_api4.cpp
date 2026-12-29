@@ -4,11 +4,6 @@
 #include "g06_interfaces.h"
 #include "ENGINE_strings.h"
 
-// ---------------------------------------------------------------------------
-// ENGINE_SOUND_API: 14-slot sound/music interface implementation.
-// Reference vtables: derived 0x4315BC, base 0x431AD4.
-// ---------------------------------------------------------------------------
-
 long ENGINE_SOUND_API::PlaySoundByName(const char *name, dword position, dword flags)
 {
     if (!g_server.m_api.m_soundEnabled)

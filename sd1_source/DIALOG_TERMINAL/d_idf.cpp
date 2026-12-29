@@ -3,8 +3,6 @@
 #include <string.h>
 #include "DIALOG_TERMINAL.h"
 
-// Static constants from the shared IDF parser unit. They are not referenced
-// by this module's linked bodies but remain in the reference .data block.
 IDF::IDF()
 {
     m_recordCount = 0;

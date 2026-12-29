@@ -9,14 +9,6 @@
 #include "sound_api.h"
 #include "vapi.h"
 
-// sea_sector.dll: the world session entity.  CreateEntity makes the bare
-// 0xC4-byte object; Init grabs the event interface, the renderer service
-// (context 2) and the second service (context 3), builds the canonical
-// ENGINE_CAMERA_RECORD view descriptor for slot 0x110 and creates the whole
-// chain of game entities.
-// The destructor tears the children down by name; ProcessMessage forwards the
-// sea/ship events between the navigator, camera and plane handles.
-
 class SEA_SECTOR : public Entity
 {
 public:
@@ -29,28 +21,28 @@ public:
     virtual long ProcessMessage(dword msg, dword wparam, dword lparam);
     virtual long ProcessMessage(LPBYTE pData);
 
-    dword m_id;                   // +0x004 entity id
-    dword m_serviceId;            // +0x008 engine service id
-    dword m_flags;                // +0x00C
-    char pad_010[0x40];           // +0x010 .. +0x04F
-    dword m_shipData;             // +0x050 ship logic pointer passed to children
-    char pad_054[0x30];           // +0x054 .. +0x083
-    VAPI *m_api;                  // +0x084
-    void *m_event;                // +0x088 api->GetCoreInterface(-1)
-    char pad_08C[4];              // +0x08C
-    SERVICE *m_renderService;     // +0x090 v59(v50(2)), renderer
-    SOUND_API *m_secondaryService;  // +0x094 v59(v50(3))
-    char pad_098[4];              // +0x098
-    dword m_seaReleasePending;    // +0x09C "sea" release pending
-    dword m_timerActive;          // +0x0A0 timer active
-    char pad_0A4[4];              // +0x0A4
-    long m_timerElapsed;          // +0x0A8 timer accumulator
-    dword m_shelfHandle;          // +0x0AC "shelf" handle
-    dword m_viewHandle;           // +0x0B0 view descriptor result
-    dword m_navigatorHandle;      // +0x0B4 "navigator" handle
-    dword m_cameraHandle;         // +0x0B8 "camera_follow" handle
-    dword unk_BC;                 // +0x0BC
-    dword m_planeHandle;          // +0x0C0 "plane" handle
+    dword m_id;
+    dword m_serviceId;
+    dword m_flags;
+    char pad_010[0x40];
+    dword m_shipData;
+    char pad_054[0x30];
+    VAPI *m_api;
+    void *m_event;
+    char pad_08C[4];
+    SERVICE *m_renderService;
+    SOUND_API *m_secondaryService;
+    char pad_098[4];
+    dword m_seaReleasePending;
+    dword m_timerActive;
+    char pad_0A4[4];
+    long m_timerElapsed;
+    dword m_shelfHandle;
+    dword m_viewHandle;
+    dword m_navigatorHandle;
+    dword m_cameraHandle;
+    dword unk_BC;
+    dword m_planeHandle;
 };
 
 #endif

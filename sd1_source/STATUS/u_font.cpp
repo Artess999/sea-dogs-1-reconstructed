@@ -8,10 +8,6 @@
 #include <string.h>
 #include "STATUS.h"
 
-// ---------------------------------------------------------------------------
-// Surface / API registration helpers.
-// ---------------------------------------------------------------------------
-// 0x10012B20
 void __fastcall RegisterApi2D(API2D *api2d)
 {
     g_api2dGlobal = api2d;
@@ -19,26 +15,22 @@ void __fastcall RegisterApi2D(API2D *api2d)
         g_surfaces[i] = 0xFFFFFB2E;
 }
 
-// 0x10012B40
 void __fastcall SetCurrentSurface(dword surface)
 {
     g_currentSurface = surface;
 }
 
-// 0x10012B50
 void __stdcall SetRenderScale(float sx, float sy)
 {
     g_scaleX = sx;
     g_scaleY = sy;
 }
 
-// 0x10012BF0
 BOOL __fastcall GetCursorPoint(LPPOINT pt)
 {
     return GetCursorPos(pt);
 }
 
-// 0x10012C00
 void __fastcall ReleaseSurfaces()
 {
     for (int i = 0; i < g_surfaceCount; ++i)
@@ -51,7 +43,6 @@ void __fastcall ReleaseSurfaces()
     g_surfaceCount = 0;
 }
 
-// 0x10012C60
 dword __fastcall CreateSurface(RECT *rect)
 {
     dword result = g_api2dGlobal->CreateSprite(rect);
@@ -60,7 +51,6 @@ dword __fastcall CreateSurface(RECT *rect)
     return result;
 }
 
-// 0x10012C90
 int __fastcall LoadTextureName(const char *name, const char *prefix)
 {
     char buffer[256];
@@ -73,7 +63,6 @@ int __fastcall LoadTextureName(const char *name, const char *prefix)
     return g_api2dGlobal->LoadSprite(buffer);
 }
 
-// 0x10012D40
 int __fastcall LoadCachedImage(const char *name, const char *prefix)
 {
     char key[256];
@@ -98,7 +87,6 @@ int __fastcall LoadCachedImage(const char *name, const char *prefix)
     return handle;
 }
 
-// 0x10012F40
 void __fastcall ClipScreenRects(RECT *src, RECT *dst)
 {
     int screenWidth = (int)(g_screenBaseWidth * g_scaleX + g_screenRoundingBias);
@@ -132,7 +120,6 @@ void __fastcall ClipScreenRects(RECT *src, RECT *dst)
     }
 }
 
-// 0x10013090
 void __fastcall ClipRects(RECT *src, RECT *dst, RECT *bounds)
 {
     int dstLeft, dstWidth, dstHeight, boundsTop, boundsRight, boundsBottom, dstTop, boundsLeft, srcLeft, srcTop,
@@ -180,7 +167,6 @@ void __fastcall ClipRects(RECT *src, RECT *dst, RECT *bounds)
     }
 }
 
-// 0x10013210
 int __fastcall DrawImageRect(int image, int dx, int dy, int flag)
 {
     RECT src;
@@ -195,7 +181,6 @@ int __fastcall DrawImageRect(int image, int dx, int dy, int flag)
     }
 }
 
-// 0x100132A0
 int __fastcall BlitImageAuto(int surface, int image, int dx, int dy, int flag)
 {
     RECT src;
@@ -210,7 +195,6 @@ int __fastcall BlitImageAuto(int surface, int image, int dx, int dy, int flag)
     }
 }
 
-// 0x10013330
 int __fastcall BlitImageRect(int surface, int image, RECT *dst, int flag)
 {
     RECT src;
@@ -222,7 +206,6 @@ int __fastcall BlitImageRect(int surface, int image, RECT *dst, int flag)
     }
 }
 
-// 0x10013390
 int __fastcall BlitImage(dword surface, int image, RECT *rect, int dx, int dy, int flag)
 {
     if ((int)surface >= -2 && image >= 0)
@@ -235,7 +218,6 @@ int __fastcall BlitImage(dword surface, int image, RECT *rect, int dx, int dy, i
     }
 }
 
-// 0x10013400
 int __fastcall BlitRect(int surface, int image, RECT *rect, dword, dword, dword flag)
 {
     RECT src;
@@ -251,7 +233,6 @@ int __fastcall BlitRect(int surface, int image, RECT *rect, dword, dword, dword 
     }
 }
 
-// 0x100134A0
 void __fastcall DrawImageRaw(int surface, int image, RECT *dst, RECT *src, int flag)
 {
     if (surface >= -2 && image >= 0)
@@ -261,10 +242,6 @@ void __fastcall DrawImageRaw(int surface, int image, RECT *dst, RECT *src, int f
     }
 }
 
-// ---------------------------------------------------------------------------
-// FONT (0x9FD6C bytes)
-// ---------------------------------------------------------------------------
-// 0x10011E90
 FONT::FONT(VAPI *api, API2D *api2d)
 {
     RECT rc;
@@ -294,7 +271,6 @@ FONT::FONT(VAPI *api, API2D *api2d)
     }
 }
 
-// 0x10011FA0
 FONT::~FONT()
 {
     int i;
@@ -308,7 +284,6 @@ FONT::~FONT()
     m_tail.m_fontCount = 0;
 }
 
-// 0x10012020
 int FONT::GetFont(char *faceName, int size)
 {
     float configScale = 1.0f;
@@ -373,13 +348,11 @@ int FONT::GetFont(char *faceName, int size)
     return fontIndex;
 }
 
-// 0x10012740
 int FONT::GetFontId(const char *faceName, int size)
 {
     return GetFont((char *)faceName, size);
 }
 
-// 0x10012680
 int *FONT::MeasureText(char *faceName, int size, int flags, const char *chars, int *outWidth, int *outHeight)
 {
     int fontId = GetFont(faceName, size);
@@ -395,7 +368,6 @@ int *FONT::MeasureText(char *faceName, int size, int flags, const char *chars, i
     return outHeight;
 }
 
-// 0x10011AB0
 void FONT::BlendSurfaces(int destSurface, int sourceSurface)
 {
     dword *srcPixels = (dword *)m_api2d->LockSprite(sourceSurface);
@@ -426,10 +398,6 @@ void FONT::BlendSurfaces(int destSurface, int sourceSurface)
     m_api2d->GetSpriteRect(destSurface, &dstBounds);
     g_blendWidth = dstBounds.right;
     g_blendHeight = dstBounds.bottom;
-    // The reference pixel loop is hand-written assembly (identical to the
-    // INTRODUCTION/MENU/TOWN/RANSACK/MAP BlendSurfaces bodies); the __asm
-    // block reproduces its EBP frame, register allocation and instruction
-    // stream exactly.
     __asm
         {
         mov g_blendRow, 0
@@ -535,7 +503,6 @@ void FONT::BlendSurfaces(int destSurface, int sourceSurface)
     m_api2d->UnlockSprite(sourceSurface, srcPixels);
 }
 
-// 0x10011D50
 void FONT::ClipBlit(int surface, RECT *srcRect, RECT *dstRect)
 {
     if ((int)surface < 0)
@@ -575,7 +542,6 @@ void FONT::ClipBlit(int surface, RECT *srcRect, RECT *dstRect)
     }
 }
 
-// 0x10012280
 #pragma inline_depth(0)
 
 long __cdecl STATUS_DrawText(FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
@@ -706,7 +672,6 @@ long __cdecl STATUS_DrawText(FONT *font, char *face, int size, int surface, int 
 
 #pragma inline_depth()
 
-// 0x10012760
 int *FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight)
 {
     int totalWidth = 0;

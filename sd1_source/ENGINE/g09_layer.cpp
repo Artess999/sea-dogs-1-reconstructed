@@ -16,21 +16,14 @@ static const char g_strTraceLayerExecuteNormal[38] = "LAYER::ExecuteNormal(DWORD
 static const char g_strTraceLayerProcessEvent[79] =
     "LAYER::ProcessEvent(long event_code,long event_data_size,BYTE* event_data_PTR)";
 
-extern const float g_f_half;  // 0x43130C (g12_math.cpp)
+extern const float g_f_half;
 
-// Globals local to the LAYER translation unit.
 char g_sharedMessageBuffer[0x100];
 dword g_engineTickSaved;
 
-// Empty cdecl trace callback (reference 0x410B70 is a bare ret; the target
-// folds it with the empty ENGINE_INI_NAME destructor).
 extern "C" void ENGINE_TraceLog(void *, const char *, ...)
 {
 }
-
-// ---------------------------------------------------------------------------
-// Inline helpers (expanded in the reference inside the LAYER methods).
-// ---------------------------------------------------------------------------
 
 inline int LAYER::IsValidEntity(int handle)
 {
@@ -163,10 +156,6 @@ __forceinline void LAYER::ComputeEntityMatrix(ENGINE_ENTITY *entity, ENGINE_ENTI
         entity->m_matrix.m22 = cx * cy;
     }
 }
-
-// ---------------------------------------------------------------------------
-// Priority/slot management and entity table.
-// ---------------------------------------------------------------------------
 
 int LAYER::AllocSlot(int priority)
 {
@@ -680,10 +669,6 @@ int LAYER::CreateEntityDefault(const char *name, int type, int initArg)
     return CreateEntity(name, 0, -1, 0, type, initArg);
 }
 
-// ---------------------------------------------------------------------------
-// Stream/message handling.
-// ---------------------------------------------------------------------------
-
 int LAYER::AppendStream(const ENGINE_STREAM_PACKET *packet)
 {
     ENGINE_STREAM_PACKET copy = *packet;
@@ -781,10 +766,8 @@ int LAYER::ExecuteServerMessage(BYTE *pMData)
     {
         const ENGINE_STREAM_PACKET *messageHeader = (const ENGINE_STREAM_PACKET *)pMData;
         ENGINE_STREAM_PACKET header = *messageHeader;
-        // Cursor at m_length; the payload cases advance it past the length word.
         ENGINE_SERVER_MESSAGE *message = (ENGINE_SERVER_MESSAGE *)pMData;
         dword *pData = &message->m_length;
-        // Keep the case order: VC6 emits the switch blocks in source order.
         switch (header.m_message)
         {
             case 16:
@@ -903,10 +886,6 @@ cleanup:
         throw;
     }
 }
-
-// ---------------------------------------------------------------------------
-// Execution.
-// ---------------------------------------------------------------------------
 
 dword LAYER::Execute(dword DeltaTime)
 {
@@ -1115,10 +1094,6 @@ int LAYER::UpdateCameras()
     }
     return m_cameraCount;
 }
-
-// ---------------------------------------------------------------------------
-// Exclusive entity, watchers and events.
-// ---------------------------------------------------------------------------
 
 void LAYER::SetExclusiveEntity(int mode, const char *name)
 {
@@ -1395,10 +1370,6 @@ int LAYER::SetControlledEntity(int handle)
     }
     return m_selectedEntityId;
 }
-
-// ---------------------------------------------------------------------------
-// Camera records.
-// ---------------------------------------------------------------------------
 
 int LAYER::AddCamera(const ENGINE_CAMERA_RECORD *desc)
 {

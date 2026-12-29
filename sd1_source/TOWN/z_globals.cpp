@@ -1,4 +1,3 @@
-// Module globals (TOWN reference .data layout).
 #include <windows.h>
 #include "sound_api.h"
 #include "api2d.h"

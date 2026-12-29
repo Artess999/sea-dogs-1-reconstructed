@@ -11,8 +11,6 @@
 
 static char g_defaultTexture[] = "";
 
-// Module string data (placed in .data like the reference literals).
-
 static inline void ColorToVec(long color, CVECTOR *out)
 {
     out->x = (float)((color >> 16) & 0xFF) * 0.0039215689f;
@@ -20,7 +18,6 @@ static inline void ColorToVec(long color, CVECTOR *out)
     out->z = (float)(color & 0xFF) * 0.0039215689f;
 }
 
-// Global pointer written by Init at 0x100089C8 and the DLL instance handle.
 static CINEMASUN *g_cinemaSun = 0;
 static HINSTANCE g_hInstance = 0;
 
@@ -93,7 +90,6 @@ long CINEMASUN::ProcessMessage(LPBYTE pData)
 
     MESSAGE *message = (MESSAGE *)pData;
     MESSAGE_HEAD head = message->head;
-    // head.id carries the message byte size; the payload starts after the header.
     dword *payload = &message->reserved;
     head.id -= sizeof(MESSAGE_HEAD);
 
@@ -113,7 +109,6 @@ long CINEMASUN::ProcessMessage(LPBYTE pData)
         break;
 
         case 0x0E:
-            // The message argument follows the reserved dword.
             head.id -= sizeof(dword);
             payload += 1;
             if (head.id == sizeof(CINEMASUN_COMPACT_STATE))

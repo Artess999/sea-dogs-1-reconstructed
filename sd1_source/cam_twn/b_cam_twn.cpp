@@ -26,8 +26,8 @@ union CAM_TWN_WORD
 
 struct CAM_TWN_DATA
 {
-    MESSAGE_HEAD head;       // +0x00
-    CAM_TWN_WORD params[1];  // +0x10
+    MESSAGE_HEAD head;
+    CAM_TWN_WORD params[1];
 };
 
 __declspec(dllexport) Entity *CreateEntity(char *name)

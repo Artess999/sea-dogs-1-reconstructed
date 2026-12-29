@@ -11,12 +11,12 @@
 
 struct COORDINATOR_STATE
 {
-    dword unk_00;       // +0x00
-    void *m_palette;    // +0x04 palette bytes
-    float m_depthAlphaScale;  // +0x08
-    float m_lightScale;       // +0x0C
-    CVECTOR m_lightColor;     // +0x10
-    dword m_fogColor;         // +0x1C
+    dword unk_00;
+    void *m_palette;
+    float m_depthAlphaScale;
+    float m_lightScale;
+    CVECTOR m_lightColor;
+    dword m_fogColor;
 };
 
 #endif

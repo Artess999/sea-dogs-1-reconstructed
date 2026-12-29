@@ -4,11 +4,6 @@
 #include <string.h>
 #include "g06_interfaces.h"
 
-// ---------------------------------------------------------------------------
-// ENGINE_CORE_API: 45-slot core/system interface implementation.
-// Reference vtables: derived 0x4315F4, base 0x431A20.
-// ---------------------------------------------------------------------------
-
 long ENGINE_CORE_API::LoadTexture(dword fileName, dword outIndex)
 {
     return !lpContext->LoadTexture((const char *)fileName, (int *)outIndex);

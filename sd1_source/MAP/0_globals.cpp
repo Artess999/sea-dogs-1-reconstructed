@@ -1,4 +1,3 @@
-// Module globals and BSS data for MAP.
 #include <windows.h>
 #include "log.h"
 #include "sound_api.h"

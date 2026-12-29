@@ -4,12 +4,8 @@
 #include "RANSACK.h"
 #include "RANSACK_path.h"
 
-// Reference 0x1001C0B4: empty INI default used by ResolveTemplate.
 char g_templateDefault[4];
 
-// 0x1000BA60
-// Find the first occurrence of token in text.  On success returns the
-// character following the token with leading spaces skipped.
 const char *__fastcall RansackFindToken(const char *text, const char *token)
 {
     const char *p = text;
@@ -17,14 +13,6 @@ const char *__fastcall RansackFindToken(const char *text, const char *token)
     int textLength;
     int tokenLength;
     int index;
-    /*
-     * Mirrors the reference's spilled-length tail test: spilledLength is
-     * assigned the same non-empty length inside the loop guard and is only
-     * read on the unreachable textLength <= 0 path (the earlier strlen
-     * guard already rejected empty strings). VC6 emits C4700 for that dead
-     * path, but this is the exact source shape that produces the reference
-     * 177-byte code.
-     */
     int spilledLength;
     if (!text || !token)
         goto fail;
@@ -70,7 +58,6 @@ fail:
     return 0;
 }
 
-// 0x1000BB20
 RansackPath::RansackPath(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
@@ -109,8 +96,6 @@ static __inline const char *SplitPathToken(const char *s, char *out, const char 
     return remaining > 0 ? s + 1 : s;
 }
 
-// 0x1000BC00
-// Expand #key# tokens from the localized interface.ini file.
 void RansackPath::ResolveTemplate(char *source)
 {
     char destination[1024];
@@ -137,7 +122,6 @@ void RansackPath::ResolveTemplate(char *source)
     }
 }
 
-// 0x1000BD80
 void RansackPath::ResolveKey(char *buffer, const char *token)
 {
     if (buffer && token)
@@ -147,8 +131,6 @@ void RansackPath::ResolveKey(char *buffer, const char *token)
     }
 }
 
-// 0x1000BDB0
-// Expand @key@ tokens from the main INI file (m_dir).
 #pragma warning(push)
 #pragma warning(disable : 4716)
 const char *RansackPath::ResolveApp(const char *app, char *source)
@@ -206,7 +188,6 @@ const char *RansackPath::ResolveApp(const char *app, char *source)
 
 #pragma warning(pop)
 
-// 0x1000C020
 void RansackPath::ReadKey(const char *app, const char *key, char *out)
 {
     char expanded[1024];
@@ -241,7 +222,6 @@ void RansackPath::ReadKey(const char *app, const char *key, char *out)
     }
 }
 
-// 0x1000C130
 char *RansackPath::GetKey(const char *app, const char *key)
 {
     char expanded[1024];
@@ -273,7 +253,6 @@ char *RansackPath::GetKey(const char *app, const char *key)
     return m_value;
 }
 
-// 0x1000C250
 void RansackPath::GetKeyInto(const char *app, const char *key, char *source)
 {
     char expanded[1024];
@@ -324,7 +303,6 @@ void RansackPath::GetKeyInto(const char *app, const char *key, char *source)
     ResolveTemplate(source);
 }
 
-// 0x1000C3B0
 void RansackPath::GetRectKey(const char *app, const char *key, int *out, float scaleX, float scaleY)
 {
     char expanded[1024];
@@ -366,7 +344,6 @@ void RansackPath::GetRectKey(const char *app, const char *key, int *out, float s
     out[3] = (int)((height + top) * scaleY);
 }
 
-// 0x1000C550
 void RansackPath::GetIntList(const char *app, const char *key, int *out, int trailingDest)
 {
     char expanded[1024];
@@ -396,8 +373,6 @@ void RansackPath::GetIntList(const char *app, const char *key, int *out, int tra
         strcpy(m_value, expanded);
     }
     int left, top, width, height;
-    // The reference uses the fourth stack argument as the %s destination
-    // pointer (callers pass 0 when no trailing token is expected).
     sscanf(m_value, "%d,%d,%d,%d,%s", &left, &top, &width, &height, (char *)trailingDest);
     out[0] = left;
     out[1] = top;

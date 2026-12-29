@@ -1,7 +1,6 @@
 #include <windows.h>
 #include "g07_geometry.h"
 
-// 0x403d70
 BspBuildNode::~BspBuildNode()
 {
     if (m_frontChild)

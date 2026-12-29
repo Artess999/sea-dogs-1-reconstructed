@@ -10,38 +10,27 @@
 #include "vapi.h"
 #include "service.h"
 
-// Typed cursor over the message payload starting at message->reserved.
-// FALL.dll: sea-current / falling-water physics entity. The 0x18C-byte
-// object owns a 4x4 transform matrix, a 3-axis extent, position and velocity
-// pairs, and a few simulation vectors driven by message 0x0E.
-// dword and the returned pointer is the id array.
 struct FALL_SCAN_OUT
 {
-    dword count;   // +0x00
-    dword unk_04;  // +0x04
-    dword unk_08;  // +0x08
-    dword unk_0C;  // +0x0C
+    dword count;
+    dword unk_04;
+    dword unk_08;
+    dword unk_0C;
 };
 
-// The "sea" object reached through VAPI s40(s42("sea", 0)). Slot 0x2C
-// returns the water height at (x, z).
-
-// Group descriptor returned by SERVICE::GetTrack; matches the GeometryGroup
-// prefix with the vertex count at +0x08.
 struct FALL_GROUP
 {
-    dword m_unk_00;     // +0x00
-    dword m_unk_04;     // +0x04
-    int m_vertexCount;  // +0x08
+    dword m_unk_00;
+    dword m_unk_04;
+    int m_vertexCount;
 };
 
-// One group point (stride 0x28). Only x/y/z are read.
 struct FALL_POINT
 {
-    float x;         // +0x00
-    float y;         // +0x04
-    float z;         // +0x08
-    float m_unk[7];  // +0x0C .. +0x27
+    float x;
+    float y;
+    float z;
+    float m_unk[7];
 };
 
 class FALL : public GAME_ENTITY
@@ -75,13 +64,13 @@ public:
         m_value[5] = value.z;
     }
 
-    dword m_state;                 // +0x158
-    float m_mass;                  // +0x15C payload buoyancy divisor
-    CVECTOR m_velocity;            // +0x160
-    CVECTOR m_angularVelocity;     // +0x16C
-    CVECTOR unk_vec3;              // +0x178
-    VAPI *m_api;                   // +0x184
-    SERVICE *m_service;            // +0x188
+    dword m_state;
+    float m_mass;
+    CVECTOR m_velocity;
+    CVECTOR m_angularVelocity;
+    CVECTOR unk_vec3;
+    VAPI *m_api;
+    SERVICE *m_service;
 };
 
 #endif

@@ -28,11 +28,6 @@
 #include "ui_window.h"
 #include "TOWN_strings.h"
 
-// ---------------------------------------------------------------------------
-// Engine interfaces.
-// ---------------------------------------------------------------------------
-
-// IDF reader / world data.
 #include "idf_reader.h"
 
 #include "world_data.h"
@@ -46,19 +41,7 @@ inline const char *WORLD_DATA::GetField(int index, const char *name)
     return value;
 }
 
-// ---------------------------------------------------------------------------
-// UI base and message-box window.
-// ---------------------------------------------------------------------------
-
 class UI_2D;
-
-// ---------------------------------------------------------------------------
-// Widgets.
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-// 2D manager / font / path.
-// ---------------------------------------------------------------------------
 
 #include "ui_2d.h"
 #include "ui_manager.h"
@@ -74,10 +57,6 @@ inline void TwnMeasureText(FONT *font, char *face, int size, int flags, const ch
 {
     font->MeasureText(face, size, flags, chars, outWidth, outHeight);
 }
-
-// ---------------------------------------------------------------------------
-// Helpers.
-// ---------------------------------------------------------------------------
 
 const char *__fastcall TWN_FindToken(const char *text, const char *token);
 void __fastcall TWN_FillRect(int image, int id, int left, int top, int right, int bottom, RECT *out);
@@ -128,10 +107,6 @@ void __fastcall TWN_WindowEditNotify(CEdit *edit, UI_DIALOG_WINDOW *win);
 int __fastcall TWN_FindShipIndex(PLAYER *shipObject);
 int __fastcall TWN_SwitchScreen(int index);
 void __fastcall TWN_NoopCallback(void *);
-
-// ---------------------------------------------------------------------------
-// Globals.
-// ---------------------------------------------------------------------------
 
 extern LOCALIZED_PATH *g_townPath;
 extern FONT *g_townFont;

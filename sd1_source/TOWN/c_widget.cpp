@@ -4,27 +4,17 @@
 #include <string.h>
 #include "TOWN.h"
 
-// Minimal typed view of the engine interface stored in g_twn2dSound.
-// Only the virtual slot at +4 is used (play a UI sound by name).
-
-// ---------------------------------------------------------------------------
-// CControl
-// ---------------------------------------------------------------------------
-
-// 0x1000A910
 void CControl::SetTitle(const char *text)
 {
     if (text)
         strcpy(m_title, text);
 }
 
-// 0x1000A950
 dword CControl::ProcessMessage(int *, dword, dword, dword)
 {
     return 1;
 }
 
-// 0x1000A970
 dword CControl::PointInRect(int *point, int *rect)
 {
     if (point[0] >= rect[0] && point[0] <= rect[2])
@@ -35,13 +25,11 @@ dword CControl::PointInRect(int *point, int *rect)
     return 0;
 }
 
-// 0x1000A960
 void CControl::SetEnabled(dword active)
 {
     m_enabled = active;
 }
 
-// 0x1000A9B0
 dword CControl::SetWidth(dword size)
 {
     if (size > 0u)
@@ -49,7 +37,6 @@ dword CControl::SetWidth(dword size)
     return size;
 }
 
-// 0x1000A9C0
 dword CControl::OffsetRect(int dx, int dy)
 {
     LONG top = m_rect.top;
@@ -60,12 +47,10 @@ dword CControl::OffsetRect(int dx, int dy)
     return ::OffsetRect(&m_rect, dx, dy);
 }
 
-// 0x1000AF30
 CControl::~CControl()
 {
 }
 
-// 0x10010D20
 int CScrollBar::Reset()
 {
     m_enabled = 1;
@@ -87,11 +72,6 @@ UI_2D::~UI_2D()
     m_mouseDown = 0;
 }
 
-// ---------------------------------------------------------------------------
-// CButton
-// ---------------------------------------------------------------------------
-
-// 0x1000AA00
 CButton::CButton(API2D *api2d)
 {
     m_api2d = api2d;
@@ -103,7 +83,6 @@ CButton::CButton(API2D *api2d)
     strcpy(m_title, "click");
 }
 
-// 0x1000AA70
 int CButton::Setup(dword id, RECT *rect, dword state, dword flags, UI_NOTIFY callback, dword userData)
 {
     m_id = id;
@@ -115,7 +94,6 @@ int CButton::Setup(dword id, RECT *rect, dword state, dword flags, UI_NOTIFY cal
     return 1;
 }
 
-// 0x1000AAC0 (slot 1)
 void CButton::Update()
 {
     if (m_enabled)
@@ -131,7 +109,6 @@ void CButton::Update()
     }
 }
 
-// 0x1000AB00
 void CButton::SetState(int state)
 {
     m_state = state;
@@ -140,7 +117,6 @@ void CButton::SetState(int state)
     Update();
 }
 
-// 0x1000AB20
 void CButton::SetEnabledState(int enabled)
 {
     if (enabled)
@@ -166,7 +142,6 @@ void CButton::SetEnabledState(int enabled)
     }
 }
 
-// 0x1000AB70 (slot 4)
 void CButton::SetEnabled(dword active)
 {
     m_enabled = active;
@@ -179,13 +154,11 @@ void CButton::SetEnabled(dword active)
     Update();
 }
 
-// 0x1000ABA0 (slot 3)
 dword CButton::PointInRect(int *, int *)
 {
     return 0;
 }
 
-// 0x1000ABB0 (slot 2)
 dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
 {
     POINT *pt = (POINT *)point;
@@ -194,7 +167,7 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
 
     switch (msg)
     {
-        case WM_LBUTTONUP:  // WM_LBUTTONUP
+        case WM_LBUTTONUP:
             if (::PtInRect(&m_rect, *pt) && m_dragging)
             {
                 m_result = 1;
@@ -204,7 +177,7 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
             m_dragging = 0;
             return 0;
 
-        case WM_LBUTTONDOWN:  // WM_LBUTTONDOWN
+        case WM_LBUTTONDOWN:
             if (m_state == 3)
                 return 0;
             if (!::PtInRect(&m_rect, *pt))
@@ -222,7 +195,7 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
             ProcessMessage(point, 512, wParam, lParam);
             return 1;
 
-        case WM_MOUSEMOVE:  // WM_MOUSEMOVE
+        case WM_MOUSEMOVE:
         {
             BOOL inside = ::PtInRect(&m_rect, *pt);
             int hover = m_dragging ? ((inside != 0) + 1) : (inside != 0);
@@ -241,7 +214,7 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
             return 0;
         }
 
-        case WM_TIMER:  // WM_TIMER
+        case WM_TIMER:
             if (m_state != 3)
             {
                 BOOL inside = ::PtInRect(&m_rect, *pt);
@@ -271,11 +244,6 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
     }
 }
 
-// ---------------------------------------------------------------------------
-// CEdit
-// ---------------------------------------------------------------------------
-
-// 0x1000AF00
 CEdit::CEdit()
 {
     m_callback = 0;
@@ -283,7 +251,6 @@ CEdit::CEdit()
     m_relayout = 1;
 }
 
-// 0x1000AF40
 int CEdit::Setup(dword tag, RECT *rect, const char *fontName, int fontSize, dword surface, UI_NOTIFY callback,
                  dword userData)
 {
@@ -328,7 +295,6 @@ int CEdit::SetLineHeight(int lineHeight)
     return result;
 }
 
-// 0x1000e010
 int CEdit::Layout(int, const char *text, int)
 {
     const char *scan = text;
@@ -430,7 +396,6 @@ int CEdit::Layout(int, const char *text, int)
     }
 }
 
-// 0x1000B280
 void CEdit::SetText(const char *text)
 {
     if (!text)
@@ -448,7 +413,6 @@ void CEdit::SetText(const char *text)
         Update();
 }
 
-// 0x1000B520 (slot 4)
 void CEdit::SetEnabled(dword active)
 {
     if (m_enabled != (int)active)
@@ -459,7 +423,6 @@ void CEdit::SetEnabled(dword active)
     }
 }
 
-// 0x1000B540
 int CEdit::InputChar(unsigned int ch)
 {
     int result = 0;
@@ -510,7 +473,6 @@ int CEdit::InputChar(unsigned int ch)
     return result;
 }
 
-// 0x1000B640
 void CEdit::HandleKey(int key)
 {
     int result = key - 8;
@@ -606,7 +568,6 @@ void CEdit::HandleKey(int key)
     }
 }
 
-// 0x1000B860 (slot 5)
 void CEdit::OnNotify()
 {
     if (m_blinkState)
@@ -617,7 +578,6 @@ void CEdit::OnNotify()
     Update();
 }
 
-// 0x1000B3D0 (slot 1)
 void CEdit::Update()
 {
     if (m_enabled)
@@ -674,7 +634,6 @@ void CEdit::Update()
     }
 }
 
-// 0x1000B890 (slot 2)
 dword CEdit::ProcessMessage(int *point, dword event, dword wParam, dword lParam)
 {
     POINT *pt = (POINT *)point;

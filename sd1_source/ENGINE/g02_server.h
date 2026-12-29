@@ -13,35 +13,14 @@
 #include "g09_layer.h"
 #include "g10_render3d.h"
 
-// ---------------------------------------------------------------------------
-// Reconstructed ENGINE server runtime (G02, 0x41EB30..0x422120).
-//
-// Canonical shared object names/types follow G01 (SERVER g_server at 0x77DD28,
-// ENGINE g_engineContext at 0x906390, etc).  ENGINE_SERVER is the
-// canonical G02 implementation view (matching the G01 ENGINE_SERVER view of
-// these functions) with verified offsets and size 0x49A80; SERVER is the G01
-// server type used only to call G01-owned SERVER methods.
-// ---------------------------------------------------------------------------
-
-// Engine entity (G09 LAYER_ENTITY layout, 0x160 bytes).  The virtual slot
-// order mirrors G09's ENGINE_ENTITY: Destroy/Init/f2/Execute/Realize/
-// ProcessMessage(DWORD,DWORD,DWORD)/ProcessMessage(LPBYTE); the reference
-// calls slots +0x10 (Realize) and +0x18 (ProcessMessage(LPBYTE)).
-
-// Canonical engine LAYER object (0xBEB8 bytes).  G06 owns the first six
-// methods (ctor/dtor/LayerRange/Init/LayerIndex/Reset); G09 owns the entity
-// methods (GetEntity/CreateEntityDefault/ProcessInput/SetControlledEntity).
-
-// Local views of owner classes (definitions live in the owner TUs).
-
 class ENGINE_ERROR_STRING
 {
 public:
     void Clear();
     void Append(const char *text);
 
-    char *data;    // +0x00
-    int capacity;  // +0x04
+    char *data;
+    int capacity;
 };
 
 inline void AppendErrorMessage(ENGINE_ERROR_STRING *str, const char *text)
@@ -65,32 +44,13 @@ inline void AppendErrorMessage(ENGINE_ERROR_STRING *str, const char *text)
     }
 }
 
-// G01 shared objects/types.
-
-// G03 owner views.
 void __cdecl WriteTraceLog(const char *format, ...);
 void __cdecl G03_LogNoop(void *logger, const char *format, ...);
 
-// G04 owner views.
 struct G04_TEXTURE_INSTANCE;
 
-// G05 owner free function.
 void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE *font, int x, int y, const char *format, ...);
 
-// G08 owner views.
-
-// G10 owner view.
-
-// G12 owner views.
-
-// The reconstructed SERVER implementation view (layout matches G01 SERVER,
-// sizeof 0x49A80).
-
-// G01 SERVER view: methods called by G02 that are implemented by G01.
-
-// ---------------------------------------------------------------------------
-// Canonical shared globals (owned by G01/G03/G06/G09/G12; extern only here).
-// ---------------------------------------------------------------------------
 extern SERVER g_server;
 extern ENGINE g_engineContext;
 extern ENGINE *lpContext;
@@ -117,7 +77,6 @@ extern const float g_f_zero;
 extern const float g_f_half;
 extern char g_sharedMessageBuffer[256];
 
-// Group-owned globals defined in g02_server.cpp.
 extern char g_consoleLines[4][256];
 extern int g_renderedItemCount;
 extern dword g_renderTicks;

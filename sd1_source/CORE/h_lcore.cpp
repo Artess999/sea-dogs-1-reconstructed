@@ -5,10 +5,6 @@
 #include "CORE.h"
 #include "log.h"
 
-// ---------------------------------------------------------------------------
-// 0x10004D40: ProcessMessage(LPBYTE pMData) - packet dispatcher.
-// ---------------------------------------------------------------------------
-
 static __inline void SetCoreMenu(LCORE *self, const char *menuPtr, int state)
 {
     int reload = 0;

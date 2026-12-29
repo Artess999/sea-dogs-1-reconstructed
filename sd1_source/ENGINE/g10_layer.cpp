@@ -8,10 +8,6 @@ static const char g_strTraceLayerBuildChainList[37] = "LAYER::Build_ChainList(lo
 static const char g_strTraceLayerFindRoot[31] = "LAYER::FindRoot(long child_id)";
 static const char g_strTraceLayerAddChainNode[35] = "LAYER::Add_ChainNode(long root_id)";
 
-// ---------------------------------------------------------------------------
-// LAYER tree / chain-list methods (reference 0x415120 .. 0x415CD0).
-// ---------------------------------------------------------------------------
-
 inline int LAYER::IsValidNode(int handle)
 {
     if (m_entityCount != 0 && handle >= 10 && handle < 0x2800)
@@ -33,7 +29,6 @@ inline G10_LAYER_NODE *LAYER::FindNodeInline(int handle)
     return 0;
 }
 
-// 0x415120: link childId below parentId at the end of the parent's child list.
 int LAYER::Link(long child_id, long parent_id)
 {
     try
@@ -95,7 +90,6 @@ int LAYER::Link(long child_id, long parent_id)
     }
 }
 
-// 0x415390: unlink childId from its parent and sibling chain.
 int LAYER::Unlink(long child_id)
 {
     try
@@ -158,7 +152,6 @@ int LAYER::Unlink(long child_id)
     }
 }
 
-// 0x4155A0: clear the chain list and fill it depth-first from rootId.
 int LAYER::Build_ChainList(long root_id)
 {
     try
@@ -180,7 +173,6 @@ int LAYER::Build_ChainList(long root_id)
     }
 }
 
-// 0x415640: walk parent links from childId and return the root node id.
 int LAYER::FindRoot(long child_id)
 {
     try
@@ -236,8 +228,6 @@ int LAYER::FindRoot(long child_id)
     }
 }
 
-// 0x415820: recursively append rootId, its first child and the child's
-// following siblings to the chain list.
 int LAYER::Add_ChainNode(long root_id)
 {
     try
@@ -292,7 +282,6 @@ int LAYER::Add_ChainNode(long root_id)
     }
 }
 
-// 0x415A30: build the chain from rootId and execute every node after it.
 int LAYER::ExecuteChain(long rootId)
 {
     Build_ChainList(rootId);
@@ -311,7 +300,6 @@ int LAYER::ExecuteChain(long rootId)
     return 1;
 }
 
-// 0x415AB0: assign / or / and one dword field on every node of the chain.
 int LAYER::SetChainField(long rootId, int field, dword value, int mode)
 {
     if (field >= 0x20)
@@ -341,16 +329,12 @@ int LAYER::SetChainField(long rootId, int field, dword value, int mode)
     return 1;
 }
 
-// 0x415B60: swap a node with its next (down != 0) or previous (down == 0)
-// neighbour inside its ordering group, unless it is at that group's edge.
 int LAYER::MoveInOrder(long id, int down)
 {
     if (!IsValidNode((int)id))
         return 1;
     int index = m_handleMap[id];
     G10_LAYER_NODE *node = m_nodes[index];
-    // The reference keeps this redundant negative-index guard (returning 0
-    // after IsValidNode already returned 1 for a negative index).
     if (index < 0)
         return 0;
 
@@ -406,7 +390,6 @@ int LAYER::MoveInOrder(long id, int down)
     return 1;
 }
 
-// 0x415CD0: move a node repeatedly in the requested direction until blocked.
 int LAYER::MoveToEdge(long id, int down)
 {
     while (MoveInOrder(id, down))

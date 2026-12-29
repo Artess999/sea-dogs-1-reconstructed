@@ -13,11 +13,6 @@
 #include "vapi.h"
 #include "service.h"
 
-// ---------------------------------------------------------------------------
-// Module-local math helpers.  The 3x3 matrix is stored row-major, as in the
-// reference: out.x = m[0]*v.x + m[1]*v.y + m[2]*v.z, and so on.
-// ---------------------------------------------------------------------------
-
 inline CVECTOR MakeVec(float x, float y, float z)
 {
     CVECTOR result;
@@ -39,16 +34,10 @@ CVECTOR *__fastcall Mat3MulVec(CVECTOR *out, const NSEA_MAT3 *mat, const CVECTOR
 NSEA_MAT3 *__fastcall Mat3MulMat(NSEA_MAT3 *out, const NSEA_MAT3 *left, const NSEA_MAT3 *right);
 NSEA_MAT3 *__fastcall Mat3Scale(NSEA_MAT3 *out, const CVECTOR *scale);
 
-// ---------------------------------------------------------------------------
-// Wave grids.  The 8-byte element is a complex coefficient of the static
-// wave spectrum; the 16-byte element carries two complex values (height and
-// normal/slope) in the spatial domain.
-// ---------------------------------------------------------------------------
-
 struct NSEA_COMPLEX
 {
-    float m_re;  // +0x00
-    float m_im;  // +0x04
+    float m_re;
+    float m_im;
 
     NSEA_COMPLEX()
     {
@@ -63,8 +52,8 @@ struct NSEA_COMPLEX
 
 struct NSEA_GRID_CELL
 {
-    NSEA_COMPLEX m_height;  // +0x00 height (re), phase (im)
-    NSEA_COMPLEX m_normal;  // +0x08 slope normal X (re), Z (im)
+    NSEA_COMPLEX m_height;
+    NSEA_COMPLEX m_normal;
 
     NSEA_GRID_CELL()
     {
@@ -77,14 +66,14 @@ struct NSEA_GRID_CELL
 
 struct NSEA_LOD
 {
-    int m_size;                  // +0x00 grid side (32)
-    int m_levels;                // +0x04 mip levels (5)
-    float m_scale;               // +0x08
-    float m_angleStep;           // +0x0c
-    float m_maxHeight;           // +0x10
-    float m_minHeight;           // +0x14
-    NSEA_COMPLEX *m_spectrum;    // +0x18
-    NSEA_GRID_CELL *m_grids[5];  // +0x1c .. +0x2c
+    int m_size;
+    int m_levels;
+    float m_scale;
+    float m_angleStep;
+    float m_maxHeight;
+    float m_minHeight;
+    NSEA_COMPLEX *m_spectrum;
+    NSEA_GRID_CELL *m_grids[5];
 
     void GenerateSpectrum(float angleCount, float amplitudeScale, float windSpeed, float windDirX, float windDirZ);
     void Update(float time);
@@ -93,47 +82,35 @@ struct NSEA_LOD
 
 inline void NSEA_InitLods(NSEA_LOD *lods);
 
-// ---------------------------------------------------------------------------
-// Mesh records submitted through SERVICE::DrawMesh.
-// ---------------------------------------------------------------------------
-
 struct NSEA_VERTEX
 {
-    CVECTOR pos;     // +0x00 (x, y, z)
-    CVECTOR normal;  // +0x0c (nx, ny, nz)
-    float u;         // +0x18
-    float v;         // +0x1c
-    dword diffuse;   // +0x20
-    dword specular;  // +0x24
+    CVECTOR pos;
+    CVECTOR normal;
+    float u;
+    float v;
+    dword diffuse;
+    dword specular;
 };
 
 struct NSEA_TRI
 {
-    dword a;        // +0x00
-    dword b;        // +0x04
-    dword c;        // +0x08
-    long texture;   // +0x0c
+    dword a;
+    dword b;
+    dword c;
+    long texture;
 };
 
 struct NSEA_MESH
 {
-    dword m_flags;            // +0x00
-    NSEA_VERTEX *m_vertices;  // +0x04
-    NSEA_TRI *m_triangles;    // +0x08
-    int m_vertexCount;        // +0x0c
-    int m_triangleCount;      // +0x10
+    dword m_flags;
+    NSEA_VERTEX *m_vertices;
+    NSEA_TRI *m_triangles;
+    int m_vertexCount;
+    int m_triangleCount;
 };
-
-// ---------------------------------------------------------------------------
-// Entity hierarchy.
-// ---------------------------------------------------------------------------
 
 class NSEA_MID;
 
-
-// The intermediate class owns the four wave layers and all terrain state.
-// Its constructor is inlined into NSEA::NSEA (the reference switches the
-// vptr to off_1000A138 while the layers are built, then to off_1000A100).
 class NSEA_MID : public GAME_ENTITY
 {
 public:
@@ -146,26 +123,26 @@ public:
     virtual dword GetFlags();
     virtual void SetData(dword, dword, dword, dword, dword);
 
-    int m_gridSize;          // +0x158 (4096)
-    int m_minGrid;           // +0x15c (8)
-    int m_lodLimit;          // +0x160 (64)
-    int m_baseGrid;          // +0x164 (32)
-    float m_cellScale;       // +0x168 (0.01f)
-    int m_heightTotalBytes;  // +0x16c
-    byte **m_heightMap;      // +0x170 pointer array (10 levels)
-    int m_lodMax;            // +0x174
-    int m_lodMin;            // +0x178
-    float m_matrix[9];       // +0x17c .. +0x19f
-    CVECTOR m_cam;           // +0x1a0 .. +0x1ab
-    float m_inv[9];          // +0x1ac .. +0x1cf
-    CVECTOR m_origin;        // +0x1d0 .. +0x1db
-    CVECTOR m_planes[5];     // +0x1dc .. +0x217
-    long m_material;         // +0x218
-    dword unk_21c;           // +0x21c
-    NSEA_MESH m_mesh;        // +0x220 .. +0x233
-    dword unk_234;           // +0x234
-    int unk_238;             // +0x238
-    NSEA_LOD m_lods[4];      // +0x23c .. +0x2fb
+    int m_gridSize;
+    int m_minGrid;
+    int m_lodLimit;
+    int m_baseGrid;
+    float m_cellScale;
+    int m_heightTotalBytes;
+    byte **m_heightMap;
+    int m_lodMax;
+    int m_lodMin;
+    float m_matrix[9];
+    CVECTOR m_cam;
+    float m_inv[9];
+    CVECTOR m_origin;
+    CVECTOR m_planes[5];
+    long m_material;
+    dword unk_21c;
+    NSEA_MESH m_mesh;
+    dword unk_234;
+    int unk_238;
+    NSEA_LOD m_lods[4];
 };
 
 class NSEA : public NSEA_MID
@@ -180,7 +157,6 @@ public:
     virtual long ProcessMessage(LPBYTE pData);
     virtual float GetHeight(dword x, dword z);
 
-    // Internal helpers (declared here so the reference call graph is kept).
     void UpdateTransform(float x, float y, float z, float ax, float ay, float az, float invTan, float aspect,
                          float viewWidth, float viewHeight);
     float CalcDistanceFactor(CVECTOR p);
@@ -206,11 +182,10 @@ public:
     void ColorizeVertices();
     void BuildPatch(int x, int y, int size, int lod, int flags);
 
-    VAPI *m_api;         // +0x2fc
-    SERVICE *m_service;  // +0x300
+    VAPI *m_api;
+    SERVICE *m_service;
 };
 
-// Global time accumulator used by Realize and the FFT layer update.
 extern float g_nseaTime;
 
 __declspec(dllexport) Entity *CreateEntity();

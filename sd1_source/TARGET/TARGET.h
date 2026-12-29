@@ -23,12 +23,9 @@
 #include "world_data.h"
 #include "ui_globals.h"
 
-// ---------------------------------------------------------------------------
-// Faces, quads and the 0xF8 panel helper.
-// ---------------------------------------------------------------------------
 struct TARGET_QUAD
 {
-    TEXTURED_FACE face[6];  // +0x00 .. +0xBF
+    TEXTURED_FACE face[6];
 
     void Setup(RECT_F rect);
 };
@@ -38,14 +35,10 @@ void __fastcall SetupFace(TEXTURED_FACE *face, int color, float x, float y, floa
 
 struct TARGET_MATRIX
 {
-    float m[16];  // +0x00 .. +0x3F
+    float m[16];
 
     void Build(float posX, float posY, float posZ, float rotX, float rotY, float rotZ, float scale);
 };
-
-// ---------------------------------------------------------------------------
-// Engine-owned player/system state at entity +0x50.
-// ---------------------------------------------------------------------------
 
 class TARGET_SYSTEMDATA : public PLAYER
 {
@@ -54,26 +47,13 @@ public:
     int FindGoodsType(char *name);
     int FindItemType(char *name);
 
-    byte unk_A60[0x04];              // +0xA60 .. +0xA63
+    byte unk_A60[0x04];
 };
 
-// Engine entity view returned by v40(): GAME_ENTITY fields plus the module's
-// trailing ship speed z at +0x19C.
 struct TARGET_ENTITY : GAME_ENTITY
 {
-    SHIP_STATE m_state;  // +0x158 .. +0x22F; m_speed.z at +0x19C
+    SHIP_STATE m_state;
 };
-
-// ---------------------------------------------------------------------------
-// Entity bases and the 0xF8/0x700 helpers.
-// ---------------------------------------------------------------------------
-
-
-// The localized INI path helper (0x700 bytes).
-
-// ---------------------------------------------------------------------------
-// The module data tables (global object at 0x1000F870).
-// ---------------------------------------------------------------------------
 
 inline const char *WORLD_DATA::GetField(int recordIndex, const char *fieldName)
 {
@@ -84,33 +64,27 @@ inline const char *WORLD_DATA::GetField(int recordIndex, const char *fieldName)
     return value;
 }
 
-// World table with the module's trailing 4-byte scratch extension.
 class TARGET_WORLD_DATA : public WORLD_DATA
 {
 public:
-    byte m_pad_33884[4];  // +0x33884 .. +0x33887
+    byte m_pad_33884[4];
 };
 
-// The 0x330-byte global UI layout block at 0x1000F540.
 struct TARGET_DEFAULT
 {
-    char m_iniDefault[0xD0];    // +0x000 .. +0x0CF
-    TEXTURED_FACE m_faces[16];  // +0x0D0 .. +0x2CF
-    byte m_tail[0x60];          // +0x2D0 .. +0x32F
+    char m_iniDefault[0xD0];
+    TEXTURED_FACE m_faces[16];
+    byte m_tail[0x60];
 };
 
 extern TARGET_DEFAULT Default;
 extern TARGET_WORLD_DATA g_targetData;
 
-extern dword g_textureFill;  // 0x100430F8
-extern dword g_textureTube;  // 0x10043100
-extern char g_emptyLogic[4];   // 0x1004310C
-extern char g_emptySub[4];     // 0x10043110
-extern char g_emptySuffix[8];  // 0x10043114
-
-// ---------------------------------------------------------------------------
-// The target panel entity (0x1F9C bytes).
-// ---------------------------------------------------------------------------
+extern dword g_textureFill;
+extern dword g_textureTube;
+extern char g_emptyLogic[4];
+extern char g_emptySub[4];
+extern char g_emptySuffix[8];
 
 class TARGET : public GAME_ENTITY
 {
@@ -129,40 +103,40 @@ public:
 
     void UpdateGeometry();
 
-    VAPI *m_api;                    // +0x158
-    SERVICE *m_service;             // +0x15C
-    char m_textBuffers[5][0x200];   // +0x160 .. +0xB5F
-    char m_goodsNames[32][0x40];    // +0xB60 .. +0x135F
-    int m_goodsCount;               // +0x1360
-    long m_cameraEntityId;          // +0x1364
-    int m_scrollMax;                // +0x1368
-    float m_scroll;                 // +0x136C
-    char m_fmtFortGarrison[0x100];  // +0x1370
-    char m_fmtFortCannons[0x100];   // +0x1470
-    char m_fmtFortDestruct[0x100];  // +0x1570
-    char m_fmtFortLocation[0x100];  // +0x1670
-    char m_fmtShipSkills[0x100];    // +0x1770
-    char m_fmtShipDamage[0x100];    // +0x1870
-    char m_fmtShipCrew[0x100];      // +0x1970
-    char m_fmtShipRealShip[0x100];  // +0x1A70
-    char m_fmtShipBoat[0x100];      // +0x1B70
-    LOCALIZED_PATH *m_path;         // +0x1C70
-    int m_superiorIdx;              // +0x1C74
-    int m_fineIdx;                  // +0x1C78
-    int m_goodIdx;                  // +0x1C7C
-    int m_ordinaryIdx;              // +0x1C80
-    TARGET_SYSTEMDATA *m_items;     // +0x1C84
-    dword m_showFlag;               // +0x1C88
-    float m_scrollSpeed;            // +0x1C8C
-    dword m_stateA;                 // +0x1C90
-    dword m_stateB;                 // +0x1C94
-    dword unk_1C98;                 // +0x1C98
-    byte unk_1C9C[0x10];            // +0x1C9C .. +0x1CAB
-    PANEL m_leftPanel;              // +0x1CAC .. +0x1DA3
-    PANEL m_rightPanel;             // +0x1DA4 .. +0x1E9B
-    PANEL m_centerPanel;            // +0x1E9C .. +0x1F93
-    int m_panelTimer;               // +0x1F94
-    long m_font;                    // +0x1F98
+    VAPI *m_api;
+    SERVICE *m_service;
+    char m_textBuffers[5][0x200];
+    char m_goodsNames[32][0x40];
+    int m_goodsCount;
+    long m_cameraEntityId;
+    int m_scrollMax;
+    float m_scroll;
+    char m_fmtFortGarrison[0x100];
+    char m_fmtFortCannons[0x100];
+    char m_fmtFortDestruct[0x100];
+    char m_fmtFortLocation[0x100];
+    char m_fmtShipSkills[0x100];
+    char m_fmtShipDamage[0x100];
+    char m_fmtShipCrew[0x100];
+    char m_fmtShipRealShip[0x100];
+    char m_fmtShipBoat[0x100];
+    LOCALIZED_PATH *m_path;
+    int m_superiorIdx;
+    int m_fineIdx;
+    int m_goodIdx;
+    int m_ordinaryIdx;
+    TARGET_SYSTEMDATA *m_items;
+    dword m_showFlag;
+    float m_scrollSpeed;
+    dword m_stateA;
+    dword m_stateB;
+    dword unk_1C98;
+    byte unk_1C9C[0x10];
+    PANEL m_leftPanel;
+    PANEL m_rightPanel;
+    PANEL m_centerPanel;
+    int m_panelTimer;
+    long m_font;
 };
 
 extern "C" FILE *TARGET_FopenWrapper(const char *name, const char *mode);

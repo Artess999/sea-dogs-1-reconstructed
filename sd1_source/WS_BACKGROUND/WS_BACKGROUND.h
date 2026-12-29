@@ -8,7 +8,6 @@
 #include "vapi.h"
 #include "service.h"
 
-// Typed cursor over the message payload starting at message->reserved.
 #include "ws_background_types.h"
 
 #endif

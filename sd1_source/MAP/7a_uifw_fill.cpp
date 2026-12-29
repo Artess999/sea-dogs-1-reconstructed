@@ -1,4 +1,3 @@
-// UI format/control helper kept out-of-line from its callers.
 #include <windows.h>
 #include "MAP.h"
 

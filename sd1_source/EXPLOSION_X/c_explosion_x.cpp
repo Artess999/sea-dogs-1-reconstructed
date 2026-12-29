@@ -5,17 +5,11 @@
 #include "EXPLOSION_X.h"
 #include "message_cursor.h"
 
-// EXPLOSION_X.dll: the exported entity and the two module-global singletons.
-// The derived entity allocates group objects on demand and delegates update
-// and drawing to the manager of short-lived sprite effects.
-
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
     return new EXPLOSION_X;
 }
 
-// The order of these two definitions fixes the reference .data addresses:
-// g_manager at 0x10008838, g_registry at 0x10008888.
 EXPLOSION_X_MANAGER g_manager;
 EXPLOSION_X_REGISTRY g_registry;
 

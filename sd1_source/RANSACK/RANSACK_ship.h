@@ -4,123 +4,103 @@
 #include "RANSACK.h"
 #include "RANSACK_win.h"
 
-// ---------------------------------------------------------------------------
-// Engine callbacks / overlays used by ShipExchange.
-// ---------------------------------------------------------------------------
-
-// Notification packet passed to RansackUiNotify / window OnNotify.  Only the
-// event type word at +0x04 is inspected by ShipExchange::OnNotify (0x10007760).
 struct RANSACK_NOTIFY_EVENT
 {
-    dword id;       // +0x00
-    dword m_type;   // +0x04 event type
-    dword source;   // +0x08
-    dword command;  // +0x0C
+    dword id;
+    dword m_type;
+    dword source;
+    dword command;
 };
 
-// ---------------------------------------------------------------------------
-// Text layout descriptors embedded in ShipExchange.
-// ---------------------------------------------------------------------------
-
-// One stat display descriptor produced by RansackParseFormatEx (10003970),
-// 0x174 bytes.  21 consecutive entries live at ShipExchange+0x118A4.
 struct RANSACK_STAT_TEXT
 {
-    char m_text[0x100];     // +0x000 text/template
-    RECT m_rect;            // +0x100 measured/offset rectangle
-    int m_x;                // +0x110 layout x
-    int m_y;                // +0x114 layout y
-    char m_fontName[0x40];  // +0x118 font face
-    int m_fontSize;         // +0x158 font size
-    dword m_flags;          // +0x15C anchor flags
-    byte pad_160[0x10];     // +0x160 .. +0x16F
-    dword m_color;          // +0x170 text color
+    char m_text[0x100];
+    RECT m_rect;
+    int m_x;
+    int m_y;
+    char m_fontName[0x40];
+    int m_fontSize;
+    dword m_flags;
+    byte pad_160[0x10];
+    dword m_color;
 };
 
-// One title/vignette descriptor produced by RansackParseFormat (100031E0),
-// 0x1D0 bytes.  64 entries live at ShipExchange+0x92B4.
 struct RANSACK_TITLE_DESC
 {
-    char m_text[0x100];     // +0x000 text/template
-    char m_fontName[0x80];  // +0x100 font face
-    int m_x;                // +0x180 layout x
-    int m_y;                // +0x184 layout y
-    byte pad_188[8];        // +0x188 .. +0x18F
-    int m_type;             // +0x190 image/type index
-    int m_surface;          // +0x194 rendered image surface
-    byte pad_198[0x38];     // +0x198 .. +0x1CF
+    char m_text[0x100];
+    char m_fontName[0x80];
+    int m_x;
+    int m_y;
+    byte pad_188[8];
+    int m_type;
+    int m_surface;
+    byte pad_198[0x38];
 };
 
-// ---------------------------------------------------------------------------
-// ShipExchange window (reference object size 0x14084, vtable 0x100171A8).
-// ---------------------------------------------------------------------------
 class RansackShipExchange : public UI_WINDOW_BASE
 {
 public:
     RansackShipExchange();
     ~RansackShipExchange();
 
-    virtual void Create();                      // slot 0  0x10006530
-    virtual void Show();                        // slot 1  0x10006FE0
-    virtual int Activate();                     // slot 2  0x10006FD0
-    virtual int Update();                       // slot 4  0x10007640
-    virtual int MouseMove(int delta);           // slot 5  0x100076D0
-    virtual int Input(int event, int wParam, int lParam);  // slot 6  0x100077A0
-    virtual BOOL OnNotify(void *message);                  // slot 7  0x10007760
+    virtual void Create();
+    virtual void Show();
+    virtual int Activate();
+    virtual int Update();
+    virtual int MouseMove(int delta);
+    virtual int Input(int event, int wParam, int lParam);
+    virtual BOOL OnNotify(void *message);
 
-    void UpdateShipDisplay(void *shipPtr);        // 0x10006EF0
-    int UpdateShipInfo(void *shipPtr, int side);  // 0x10007100
-    int SwapShips();                              // 0x10007800
+    void UpdateShipDisplay(void *shipPtr);
+    int UpdateShipInfo(void *shipPtr, int side);
+    int SwapShips();
 
-    VAPI *m_host;                            // +0x060 host engine interface
-    char m_goldText[0x100];                  // +0x064 t_gold key text
-    char m_getShipButtonText[0x100];         // +0x164 #RanSack_GetShipButSkills#
-    char m_shipDescriptions[64][0x200];      // +0x264 .. +0x8263 ship .txt data
-    UI_DIALOG_SLOT m_buttonSlots[9];         // +0x8264 .. +0x92B3 (ids 0..8)
-    RANSACK_TITLE_DESC m_titleDescs[64];     // +0x92B4 .. +0x106B3
-    char m_shipNames[64][0x44];              // +0x106B4 .. +0x117B3
-    byte unk_117B4[0x58];                    // +0x117B4 .. +0x1180B
-    CEdit *m_editHelp;                       // +0x1180C
-    CEdit *m_editDesc;                       // +0x11810
-    byte unk_11814[4];                       // +0x11814 .. +0x11817
-    CEdit *m_editChar;                       // +0x11818
-    byte unk_1181C[0x24];                    // +0x1181C .. +0x1183F
-    CEdit *m_editHullPercent[2];             // +0x11840 .. +0x11847
-    CEdit *m_editRigPercent[2];              // +0x11848 .. +0x1184F
-    CEdit *m_editHullHP[2];                  // +0x11850 .. +0x11857
-    CEdit *m_editRigHP[2];                   // +0x11858 .. +0x1185F
-    CEdit *m_editHullRepair[2];              // +0x11860 .. +0x11867
-    CEdit *m_editRigRepair[2];               // +0x11868 .. +0x1186F
-    byte unk_11870[0x10];                    // +0x11870 .. +0x1187F
-    CEdit *m_editHullUpgrade[2];             // +0x11880 .. +0x11887
-    CEdit *m_editCenterSName;                // +0x11888
-    CEdit *m_editCenterSType;                // +0x1188C
-    byte unk_11890[0x0C];                    // +0x11890 .. +0x1189B
-    int m_shipCountPlus3;                    // +0x1189C world ship count + 3
-    byte unk_118A0[4];                       // +0x118A0 .. +0x118A3
-    RANSACK_STAT_TEXT m_statTexts[21];       // +0x118A4 .. +0x13727
-    char m_hullRepair0Text[0x100];           // +0x13728
-    char m_hullRepair1Text[0x100];           // +0x13828
-    char m_rigRepair0Text[0x100];            // +0x13928
-    char m_rigRepair1Text[0x100];            // +0x13A28
-    char m_changeButtonText[0x100];          // +0x13B28 #RansackChangeButClass#
-    char m_prizeButtonText[0x100];           // +0x13C28 #RanShip_PrizeButCrew#
-    int m_takePrizeFlag;                     // +0x13D28
-    RECT m_shipRect;                         // +0x13D2C s_rect
-    byte unk_13D3C[0x10];                    // +0x13D3C .. +0x13D4B
-    RECT m_shipSpriteRect;                   // +0x13D4C shipsprite_rect
-    UI_2D *m_ui2d;                           // +0x13D5C
-    char m_actionFormat[0x300];              // +0x13D60 #RanShip_BuyButClass#
-    POINT m_prevPos;                         // +0x14060 .. +0x14067
-    POINT m_curPos;                          // +0x14068 .. +0x1406F
-    byte unk_14070[0x14];                    // +0x14070 .. +0x14083
+    VAPI *m_host;
+    char m_goldText[0x100];
+    char m_getShipButtonText[0x100];
+    char m_shipDescriptions[64][0x200];
+    UI_DIALOG_SLOT m_buttonSlots[9];
+    RANSACK_TITLE_DESC m_titleDescs[64];
+    char m_shipNames[64][0x44];
+    byte unk_117B4[0x58];
+    CEdit *m_editHelp;
+    CEdit *m_editDesc;
+    byte unk_11814[4];
+    CEdit *m_editChar;
+    byte unk_1181C[0x24];
+    CEdit *m_editHullPercent[2];
+    CEdit *m_editRigPercent[2];
+    CEdit *m_editHullHP[2];
+    CEdit *m_editRigHP[2];
+    CEdit *m_editHullRepair[2];
+    CEdit *m_editRigRepair[2];
+    byte unk_11870[0x10];
+    CEdit *m_editHullUpgrade[2];
+    CEdit *m_editCenterSName;
+    CEdit *m_editCenterSType;
+    byte unk_11890[0x0C];
+    int m_shipCountPlus3;
+    byte unk_118A0[4];
+    RANSACK_STAT_TEXT m_statTexts[21];
+    char m_hullRepair0Text[0x100];
+    char m_hullRepair1Text[0x100];
+    char m_rigRepair0Text[0x100];
+    char m_rigRepair1Text[0x100];
+    char m_changeButtonText[0x100];
+    char m_prizeButtonText[0x100];
+    int m_takePrizeFlag;
+    RECT m_shipRect;
+    byte unk_13D3C[0x10];
+    RECT m_shipSpriteRect;
+    UI_2D *m_ui2d;
+    char m_actionFormat[0x300];
+    POINT m_prevPos;
+    POINT m_curPos;
+    byte unk_14070[0x14];
 };
 
-void __fastcall RansackShipExchangeButtonNotify(CButton *button,
-                                                RansackShipExchange *self);  // 0x10007BC0
-int __fastcall RansackShipExchangeEditNotify(CEdit *edit,
-                                             RansackShipExchange *self);  // 0x10007F60
-void __fastcall RansackShipExchangeSwapCallback(dword arg,
-                                                dword button);  // 0x100080B0
+void __fastcall RansackShipExchangeButtonNotify(CButton *button, RansackShipExchange *self);
+int __fastcall RansackShipExchangeEditNotify(CEdit *edit, RansackShipExchange *self);
+void __fastcall RansackShipExchangeSwapCallback(dword arg, dword button);
 
 #endif

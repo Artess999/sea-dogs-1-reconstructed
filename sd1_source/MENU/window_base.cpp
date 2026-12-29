@@ -2,8 +2,6 @@
 #include "MENU_2d.h"
 #include "MENU_helpers.h"
 
-// Shared default slots of the screen base vtable (reference 0x10001060,
-// 0x10001070, 0x10001080).
 int UI_WINDOW_BASE::AlwaysOne()
 {
     return 1;

@@ -5,8 +5,6 @@
 #include "EXPLOSION.h"
 #include "message_cursor.h"
 
-// The module's own globals, in the reference .data order: the random scale the
-// spawn uses, the "fire.tf" handle it caches (the reference starts it at -1).
 static float s_rand_scale = 1.0f / 32767.0f;
 static long s_texture = INVALID_TEXTURE;
 

@@ -6,9 +6,6 @@
 #include "L_FLARE.h"
 #include "message_cursor.h"
 
-// l_flare.dll: derived lens-flare entity and its 17-entry layout table
-// (second translation unit).
-
 static LFLARE_RECORD g_records[17] = {
     {2, 1.5f, 0.35f, 60.0f, 40.0f, 40.0f, 0.0f},     {3, 1.3f, 0.041f, 70.0f, 50.0f, 25.0f, 0.0f},
     {2, 1.0f, 0.2f, 120.0f, 40.0f, 40.0f, 0.0f},     {3, 1.0f, 0.1f, 120.0f, 40.0f, 20.0f, 0.0f},

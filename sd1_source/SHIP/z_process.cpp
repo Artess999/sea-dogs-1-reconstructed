@@ -9,16 +9,14 @@
 
 static const char g_traceShipProcessMessage[] = "SHIP::ProcessMessage(BYTE* pData)";
 
-// Helper view for the six-dword date record passed in message 0x668 payload[0].
-// Only +0x04..+0x14 are read by the reference body.
 struct SHIP_DATE_PAYLOAD
 {
-    dword unk_00;    // +0x00
-    dword m_minute;  // +0x04
-    dword m_hour;    // +0x08
-    dword m_day;     // +0x0C
-    dword m_month;   // +0x10
-    dword m_year;    // +0x14
+    dword unk_00;
+    dword m_minute;
+    dword m_hour;
+    dword m_day;
+    dword m_month;
+    dword m_year;
 };
 
 long SHIP::ProcessMessage(BYTE *pData)
@@ -53,7 +51,6 @@ long SHIP::ProcessMessage(BYTE *pData)
 
         switch ((int)head.type)
         {
-            // 0x0E: ship definition / speed / handling load.
             case 0x0E:
             {
                 if (g_avoidRangeNeedsInit == 1)
@@ -147,7 +144,6 @@ long SHIP::ProcessMessage(BYTE *pData)
                 }
                 return 1;
             }
-            // 0xBD2: request / refresh sail state from the coordinator.
             case 0xBD2:
             {
                 m_api->Send_Message(0xBD2, (dword)m_cannonId, m_id, (char *)0, 0);
@@ -201,7 +197,6 @@ long SHIP::ProcessMessage(BYTE *pData)
                 return 1;
             }
 
-            // 0x7D0 and 0x7D7: sub-command dispatch.
             case 0x7D0:
             case 0x7D7:
             {
@@ -289,7 +284,6 @@ long SHIP::ProcessMessage(BYTE *pData)
                 }
             }
 
-            // 0x19: combat damage / hit event.
             case 0x19:
             {
                 hitPlayer = m_owner;
@@ -606,7 +600,6 @@ long SHIP::ProcessMessage(BYTE *pData)
                 return 0;
             }
 
-            // 0x7E5: replace the ship's waypoint/path point array.
             case 0x7E5:
             {
                 dword byteSize = *msgCursor.words++;
@@ -627,7 +620,6 @@ long SHIP::ProcessMessage(BYTE *pData)
                 return 1;
             }
 
-            // 0x100: apply damage forwarded by a 202 entry.
             case 0x100:
             {
                 float value = *msgCursor.floats++;
@@ -647,7 +639,6 @@ long SHIP::ProcessMessage(BYTE *pData)
                 return 1;
             }
 
-            // 0x666: store two float parameters.
             case 0x666:
             {
                 m_stormRemaining = *msgCursor.floats++;
@@ -655,14 +646,12 @@ long SHIP::ProcessMessage(BYTE *pData)
                 return 1;
             }
 
-            // 0x667: stop ship sound event.
             case 0x667:
             {
                 m_api->Send_Message(31, (dword)m_watertrailHandle, 0, (char *)0);
                 return 1;
             }
 
-            // 0x668: current date forwarded to all 202 entries.
             case 0x668:
             {
                 if (m_mainPlayer)
@@ -689,14 +678,12 @@ long SHIP::ProcessMessage(BYTE *pData)
                 return 1;
             }
 
-            // 0x669: refresh sails.
             case 0x669:
             {
                 UpdateSails();
                 return 1;
             }
 
-            // 0x7E0: set the sail state directly.
             case 0x7E0:
             {
                 m_state.m_sailState = *msgCursor.floats++;

@@ -4,13 +4,8 @@
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
-// The engine widget the caption font is measured from; Init caches it and the
-// screen-scaled row height next to it.
 static ENGINE_FONT_DATA *g_widget = 0;
 static float g_rowHeight = 0;
-
-// vapi slot 0xB8: the cdecl command/event entry, api as its first stack
-// argument. Same shape the other WS modules use.
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -78,7 +73,6 @@ BOOL WS_EDITSTRING::Init(void *api)
     return 1;
 }
 
-// Realize only refreshes the cursor position the engine keeps.
 long WS_EDITSTRING::Execute(dword delta)
 {
 
@@ -88,7 +82,6 @@ long WS_EDITSTRING::Execute(dword delta)
     return 0;
 }
 
-// Draw: the frame rectangle, then the visible caption, then the caret line.
 long WS_EDITSTRING::Realize(dword, long)
 {
 
@@ -154,8 +147,6 @@ long WS_EDITSTRING::Realize(dword, long)
     return 0;
 }
 
-// Recompute the frame height and the normalized clip rectangle, then publish
-// it with a 0x387 command.
 void WS_EDITSTRING::Layout()
 {
     if (m_flags & 0x80)
@@ -291,7 +282,6 @@ long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-// Slide the visible window right until the caret fits inside the frame.
 void WS_EDITSTRING::AdjustScroll()
 {
     char visibleText[0x200];
@@ -317,8 +307,6 @@ void WS_EDITSTRING::AdjustScroll()
     }
 }
 
-// Accept a typed character (digits only in the numeric input mode) and insert
-// it at the caret.
 void WS_EDITSTRING::InsertChar(dword ch)
 {
     long accepted = 0;
@@ -376,8 +364,6 @@ void WS_EDITSTRING::InsertChar(dword ch)
     AdjustScroll();
 }
 
-// Keyboard handling for the control: backspace, delete, the arrows, home/end
-// and the "return the text" event.
 void WS_EDITSTRING::KeyPress(dword key)
 {
     switch (key)
@@ -481,7 +467,6 @@ void WS_EDITSTRING::KeyPress(dword key)
     }
 }
 
-// Slot 5: the mouse press arms the control, then the keyboard events feed it.
 long WS_EDITSTRING::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 

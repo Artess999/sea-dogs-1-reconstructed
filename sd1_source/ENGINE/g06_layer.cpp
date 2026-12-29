@@ -4,10 +4,6 @@
 #include <string.h>
 #include "g06_interfaces.h"
 
-// ---------------------------------------------------------------------------
-// Base interface destructor bodies (reference 0x411970, 0x411AC0, 0x411B20,
-// 0x411BF0).  The scalar deleting destructors are compiler-generated.
-// ---------------------------------------------------------------------------
 IEngineApi::~IEngineApi()
 {
 }
@@ -24,14 +20,10 @@ ISoundApi::~ISoundApi()
 {
 }
 
-// ---------------------------------------------------------------------------
-// LAYER (reference constructor 0x411830, destructor 0x411C40, cleanup 0x411E40,
-// buffer allocation 0x411D70, context setters 0x411CF0/0x411D10/0x411D50).
-// ---------------------------------------------------------------------------
 LAYER::LAYER()
 {
-    m_entityCount = 0;    // 0x3D2C
-    m_handleCursor = 10;  // 0x3D34
+    m_entityCount = 0;
+    m_handleCursor = 10;
 
     for (int i = 0; i < 0x200; ++i)
         m_slots[i].m_used = 0;
@@ -50,7 +42,7 @@ LAYER::LAYER()
     }
     m_watcherLimit = -1;
 
-    m_eventCount = 0;  // 0x3D1C
+    m_eventCount = 0;
     for (i = 0; i < 0x100; ++i)
         m_events[i].m_entityHandle = -1;
 
@@ -197,17 +189,11 @@ void LAYER::SetLayerIndex(long index)
     m_soundApi.m_nLayerIndex = index;
 }
 
-// ---------------------------------------------------------------------------
-// Small server hook method (vtable 0x431CA8 slot 1, reference 0x4030D0).
-// ---------------------------------------------------------------------------
 long SERVER_HOOK_API::Hook(long fileName)
 {
     return (long)g_server.PlayMovie((const char *)fileName);
 }
 
-// ---------------------------------------------------------------------------
-// Misc helpers in the G06 slice.
-// ---------------------------------------------------------------------------
 void __stdcall VectorConstruct(void *base, dword stride, int count, ENGINE_CTOR_FN ctor)
 {
     if (--count < 0)
@@ -220,24 +206,15 @@ void __stdcall VectorConstruct(void *base, dword stride, int count, ENGINE_CTOR_
     } while (--remaining);
 }
 
-// ---------------------------------------------------------------------------
-// G06 varargs trace stub (reference 0x410B70 is a bare ret).
-// ---------------------------------------------------------------------------
 void __cdecl Engine_Trace(void *, const char *, ...)
 {
 }
 
-// ---------------------------------------------------------------------------
-// G01 calls this free wrapper; the reference body is API_BASE_CON::v46.
-// ---------------------------------------------------------------------------
 int __cdecl ApiBaseConSendMessage(API_BASE_CON *target, long message, long destination, long source, const char *format)
 {
     return target->Send_Message(message, destination, source, (char *)format);
 }
 
-// ---------------------------------------------------------------------------
-// G06-owned globals shared with G02/G01 and the wrapper bodies.
-// ---------------------------------------------------------------------------
 dword g_controlFlags;
 dword g_activeEntityId;
 int g_debugLineHeight;

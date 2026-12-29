@@ -1,4 +1,3 @@
-// WORLD_DATA tables, record loaders, and IDF field access helpers.
 #include <windows.h>
 #include "game_data.h"
 #include <stdio.h>
@@ -7,9 +6,6 @@
 #include "MAP.h"
 #include "MAP_data.h"
 
-// ---------------------------------------------------------------------------
-// WORLD_DATA
-// ---------------------------------------------------------------------------
 WORLD_DATA::~WORLD_DATA()
 {
 }

@@ -3,7 +3,6 @@
 #include <string.h>
 #include "TOOLS_TACTIC.h"
 
-// Constants used by the widget geometry helpers.
 const float g_inv600 = 0.0016666667f;
 const float g_inv800 = 0.00125f;
 

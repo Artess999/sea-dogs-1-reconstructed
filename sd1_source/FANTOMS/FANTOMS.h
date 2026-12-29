@@ -30,14 +30,12 @@
 
 struct FANTOMS_NAME_ROW
 {
-    char name[96];  // +0x00
-    dword used;     // +0x60
+    char name[96];
+    dword used;
 };
 
 extern char g_defaultFieldValue[];
 
-// The global data object embedded at +0x84 of FANTOMS. Its first member is
-// the IDF reader; the game tables loaded in Init follow it.
 #include "world_data.h"
 
 inline const char *WORLD_DATA::GetField(int record, const char *name)
@@ -50,22 +48,19 @@ inline const char *WORLD_DATA::GetField(int record, const char *name)
 class FANTOMS_WORLD_DATA : public WORLD_DATA
 {
 public:
-    FANTOMS_NAME_ROW m_names[FANTOMS_NATION_LIMIT][FANTOMS_NAME_ROWS];  // +0x33884
-    int m_nameCounts[FANTOMS_NATION_LIMIT];                             // +0x81A84
+    FANTOMS_NAME_ROW m_names[FANTOMS_NATION_LIMIT][FANTOMS_NAME_ROWS];
+    int m_nameCounts[FANTOMS_NATION_LIMIT];
 };
-
-// Ships use the shared 0xA60 PLAYER layout and GAME_DATE calendar block.
 
 struct FANTOMS_MAP_EVENT
 {
-    int m_eventType;      // +0x00
-    int m_nation[2];      // +0x04
-    int m_ships[48];      // +0x0C (2 groups of 24)
-    int m_savedState[6];  // +0xCC
-    int m_flag;           // +0xE4
+    int m_eventType;
+    int m_nation[2];
+    int m_ships[48];
+    int m_savedState[6];
+    int m_flag;
 };
 
-// Shared floating constants (0x1000c110..0x1000c11f).
 extern const float g_lightGoodsWeightFactor;
 extern const float g_maxTraitValue;
 extern const float g_baseTraitValue;
@@ -104,16 +99,16 @@ public:
         }
     }
 
-    FANTOMS_WORLD_DATA m_data;  // +0x084 .. +0x81B1B
-    IDF m_idf;                  // +0x81B1C .. +0xA3DDB
-    FANTOMS_MAP_EVENT m_event;  // +0xA3DDC .. +0xA3EC3
-    int m_goodsWeight[128];     // +0xA3EC4 .. +0xA40C3
-    int m_goodsType[128];       // +0xA40C4 .. +0xA42C3
-    int m_random20;             // +0xA42C4
-    int m_shipIndex;            // +0xA42C8
-    int m_maxWeight;            // +0xA42CC
-    PLAYER *m_ships[16];        // +0xA42D0 .. +0xA430F
-    VAPI *m_api;                // +0xA4310
+    FANTOMS_WORLD_DATA m_data;
+    IDF m_idf;
+    FANTOMS_MAP_EVENT m_event;
+    int m_goodsWeight[128];
+    int m_goodsType[128];
+    int m_random20;
+    int m_shipIndex;
+    int m_maxWeight;
+    PLAYER *m_ships[16];
+    VAPI *m_api;
 };
 
 inline FANTOMS::FANTOMS()

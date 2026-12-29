@@ -1,4 +1,3 @@
-// CMainMap selection, movement and generation helpers.
 #include <windows.h>
 #include "game_data.h"
 #include <stdio.h>
@@ -9,13 +8,13 @@
 
 struct MAP_SECTOR_INFO
 {
-    int cell;            // +0x00
-    int unk_04[3];       // +0x04
-    int dispatchResult;  // +0x10
-    char name[0x40];     // +0x14
-    int type;            // +0x54
-    int sectorCell;      // +0x58
-    char unk_5C[0x100];  // +0x5C
+    int cell;
+    int unk_04[3];
+    int dispatchResult;
+    char name[0x40];
+    int type;
+    int sectorCell;
+    char unk_5C[0x100];
 };
 
 static inline float ComputeSectorAngle(float targetX, float targetY, float shipX, float shipY)

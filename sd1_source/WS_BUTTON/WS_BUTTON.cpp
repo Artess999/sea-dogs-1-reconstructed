@@ -5,9 +5,6 @@
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
-// The engine object the module registers itself with: api slot 0x34 in Init.
-// The caption height is a module-level float (0x10007908) and the widget
-// pointer another (0x10007900).
 static ENGINE_FONT_DATA *g_widget = 0;
 static float g_height = 0.0f;
 
@@ -25,8 +22,6 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return item;
 }
 
-// Slot 0 (the deleting destructor) runs this body.
-// The six faces of a box, from the rectangle the draw pass computed.
 void __fastcall SetBox(RECT_F r, WS_BOX *box)
 {
     memset(box, 0, sizeof(WS_BOX));
@@ -113,8 +108,6 @@ BOOL WS_BUTTON::Init(void *api)
     return 1;
 }
 
-// 0x100015F0: recompute the text rectangle from the button rect and the flags,
-// then hand it to the owner (0x387 with a 16-byte "s" payload).
 void WS_BUTTON::SetText()
 {
     dword flags = m_10A8;
@@ -156,7 +149,6 @@ void WS_BUTTON::SetText()
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_bg, m_id, "s", 0x10, &m_textRect);
 }
 
-// Slot 3 (Realize): hold-to-repeat while the cursor sits inside the button.
 long WS_BUTTON::Execute(dword delta)
 {
     POINT pt;
@@ -189,7 +181,6 @@ long WS_BUTTON::Execute(dword delta)
     return 0;
 }
 
-// Slot 4: the visible pass, border plus the centred one-line text.
 long WS_BUTTON::Realize(dword a, long b)
 {
 
@@ -246,7 +237,6 @@ long WS_BUTTON::Realize(dword a, long b)
     return 0;
 }
 
-// Slot 5: the mouse state machine (0x200..0x205).
 long WS_BUTTON::ProcessMessage(dword msg, dword a, dword b)
 {
 
@@ -313,7 +303,6 @@ long WS_BUTTON::ProcessMessage(dword msg, dword a, dword b)
     return 0;
 }
 
-// Slot 6: the default (0x386/0x389/other) returns 0 without SetText.
 long WS_BUTTON::ProcessMessage(LPBYTE pData)
 {
     if (!pData)

@@ -8,72 +8,59 @@
 #include "vapi.h"
 #include "service.h"
 
-// Type 0x0D payload (message +0x10): reserved dword then the texture name.
 struct SHELF_MESSAGE_0D
 {
-    dword reserved;  // +0x00 (= message +0x10)
-    char name[1];    // +0x04 (= message +0x14)
+    dword reserved;
+    char name[1];
 };
 
-// shelf.dll: procedural sea-shelf terrain mesh entity. The 0xD0-byte object
-// owns a 256x256 height texture, a 17x17 vertex grid plus four boundary
-// skirts (357 vertices, 640 triangles) and the mesh descriptor submitted to
-// the renderer through SERVICE::DrawMesh.
-// the yaw used by the distant billboard plane at +0x28.
 struct SHELF_VIEW
 {
-    char pad0[0x18];  // +0x00 .. +0x17
-    CVECTOR pos;      // +0x18
-    char pad1[0x04];  // +0x24 .. +0x27
-    float yaw;        // +0x28 distant billboard plane yaw
+    char pad0[0x18];
+    CVECTOR pos;
+    char pad1[0x04];
+    float yaw;
 };
 
-// The island descriptor returned by VAPI::v40(v42("ISLAND", 0)).
 struct SHELF_ISLAND
 {
-    char pad0[0x110];  // +0x000 .. +0x10F
-    float x;           // +0x110
-    char pad1[0x04];   // +0x114 .. +0x117
-    float z;           // +0x118
-    float rx;          // +0x11C
-    char pad2[0x04];   // +0x120 .. +0x123
-    float rz;          // +0x124
+    char pad0[0x110];
+    float x;
+    char pad1[0x04];
+    float z;
+    float rx;
+    char pad2[0x04];
+    float rz;
 };
 
-// One terrain vertex (40 bytes). The twelve bytes at +0x0C..+0x17 are not
-// touched by this module.
 struct SHELF_VERTEX
 {
-    CVECTOR pos;  // +0x00 .. +0x0B
+    CVECTOR pos;
 
-    float pad[3];  // +0x0C .. +0x17
-    float u;       // +0x18
-    float v;       // +0x1C
-    dword color;   // +0x20
-    dword color2;  // +0x24
+    float pad[3];
+    float u;
+    float v;
+    dword color;
+    dword color2;
 };
 
-// One textured triangle (16 bytes).
 struct SHELF_TRIANGLE
 {
-    int v[3];      // +0x00 .. +0x0B
-    long texture;  // +0x0C
+    int v[3];
+    long texture;
 };
 
-// Mesh descriptor passed to SERVICE::DrawMesh (at +0xB4 in the object).
 struct SHELF_MESH
 {
-    dword mode;                 // +0x00
-    SHELF_VERTEX *vertices;     // +0x04
-    SHELF_TRIANGLE *triangles;  // +0x08
-    int vertexCount;            // +0x0C
-    int triangleCount;          // +0x10
-    int unk_14;                 // +0x14
-    int unk_18;                 // +0x18
+    dword mode;
+    SHELF_VERTEX *vertices;
+    SHELF_TRIANGLE *triangles;
+    int vertexCount;
+    int triangleCount;
+    int unk_14;
+    int unk_18;
 };
 
-// One vertex of the 32-byte face record SERVICE::DrawClippedPolygon draws. The u field at
-// +0x0C is deliberately not written by this module.
 extern byte *g_height;
 
 class SHELF : public Entity
@@ -92,24 +79,24 @@ public:
     virtual long Realize(dword, long);
     virtual long ProcessMessage(LPBYTE pData);
 
-    dword m_id;          // +0x004
-    dword m_serviceId;   // +0x008 engine service id
-    dword m_flags;       // +0x00C
-    long m_handle;       // +0x010 model/resource handle (ctor -1)
-    char pad0[0x70];     // +0x014 .. +0x083
-    VAPI *m_api;         // +0x084
-    SERVICE *m_service;  // +0x088
-    dword unk_8C;        // +0x08C
-    dword unk_90;        // +0x090
-    float unk_94;        // +0x094
-    float unk_98;        // +0x098
-    float m_uvScale;     // +0x09C
-    dword unk_A0;        // +0x0A0
-    dword unk_A4;        // +0x0A4
-    long m_texture;      // +0x0A8
-    float m_cellSize;    // +0x0AC grid cell size
-    int m_gridCells;     // +0x0B0 grid cell count per side
-    SHELF_MESH m_mesh;   // +0x0B4 .. +0x0CF
+    dword m_id;
+    dword m_serviceId;
+    dword m_flags;
+    long m_handle;
+    char pad0[0x70];
+    VAPI *m_api;
+    SERVICE *m_service;
+    dword unk_8C;
+    dword unk_90;
+    float unk_94;
+    float unk_98;
+    float m_uvScale;
+    dword unk_A0;
+    dword unk_A4;
+    long m_texture;
+    float m_cellSize;
+    int m_gridCells;
+    SHELF_MESH m_mesh;
 };
 
 #endif

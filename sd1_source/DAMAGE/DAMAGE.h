@@ -16,113 +16,97 @@
 #include "log.h"
 #include "ui_globals.h"
 
-// One vertex of the triangle mesh the stain is painted on (0x28 bytes).
-
-// One output vertex of the stain geometry (0x28 bytes).
 struct TSET_VERTEX
 {
-    float x;       // +0x00
-    float y;       // +0x04
-    float z;       // +0x08
-    float nx;      // +0x0C
-    float ny;      // +0x10
-    float nz;      // +0x14
-    float u;       // +0x18
-    float v;       // +0x1C
-    dword color;   // +0x20
-    dword color2;  // +0x24
+    float x;
+    float y;
+    float z;
+    float nx;
+    float ny;
+    float nz;
+    float u;
+    float v;
+    dword color;
+    dword color2;
 };
 
-// One entry of the lookup table at +0x904: three vertex indices and the
-// texture handle used for that group.
 struct DAMAGE_SET
 {
-    dword m_vertex0;  // +0x00
-    dword m_vertex1;  // +0x04
-    dword m_vertex2;  // +0x08
-    long m_texture;   // +0x0C
+    dword m_vertex0;
+    dword m_vertex1;
+    dword m_vertex2;
+    long m_texture;
 };
 
-// One active stain slot (0x14 bytes) at +0xA08.
 struct DAMAGE_STAIN
 {
-    float m_elapsed;      // +0x00
-    float m_duration;     // +0x04
-    float m_invDuration;  // +0x08
-    dword m_state;        // +0x0C (negative while active)
-    dword m_group;        // +0x10 geometry group index
+    float m_elapsed;
+    float m_duration;
+    float m_invDuration;
+    dword m_state;
+    dword m_group;
 };
 
-// The 0x1C-byte geometry descriptor at +0x168.
 struct DAMAGE_RENDER_INFO
 {
-    dword m_type;             // +0x00 (2)
-    TSET_VERTEX *m_vertices;  // +0x04
-    DAMAGE_SET *m_sets;       // +0x08
-    int m_vertexCount;        // +0x0C
-    int m_stainCount;         // +0x10
-    dword unk_14;             // +0x14
-    dword unk_18;             // +0x18
+    dword m_type;
+    TSET_VERTEX *m_vertices;
+    DAMAGE_SET *m_sets;
+    int m_vertexCount;
+    int m_stainCount;
+    dword unk_14;
+    dword unk_18;
 };
 
-// Object behind the service segment lookup: +0x04 is the id passed to the
-// model lookup, +0x08 the vertex count and +0x0C the triangle count.
 struct DAMAGE_SEGMENT
 {
-    dword unk_00;         // +0x00
-    dword m_modelId;      // +0x04
-    dword m_vertexCount;  // +0x08
-    int m_triangleCount;  // +0x0C
+    dword unk_00;
+    dword m_modelId;
+    dword m_vertexCount;
+    int m_triangleCount;
 };
 
-// Object returned by SERVICE::GetLayerData; its +0x04 field is the ramp table.
 struct DAMAGE_RAMP
 {
-    dword unk_00;   // +0x00
-    byte *m_table;  // +0x04
+    dword unk_00;
+    byte *m_table;
 };
 
-// The 0x7C-byte query block passed to the model object at +0x58.
 struct DAMAGE_QUERY
 {
-    dword m_size;      // +0x00 = 0x7C
-    dword unk_04[24];  // +0x04 .. +0x63
-    dword m_result;    // +0x64
-    dword unk_68[5];   // +0x68 .. +0x7B
+    dword m_size;
+    dword unk_04[24];
+    dword m_result;
+    dword unk_68[5];
 };
 
 struct DAMAGE_GEOMETRY;
 
 struct DAMAGE_GEOMETRY_VTABLE
 {
-    void *unk_00[22];  // +0x00 .. +0x57
+    void *unk_00[22];
     void(__stdcall *m_query)(DAMAGE_GEOMETRY *self, DAMAGE_QUERY *query);
 };
 
 struct DAMAGE_GEOMETRY
 {
-    DAMAGE_GEOMETRY_VTABLE *m_vtable;  // +0x00
+    DAMAGE_GEOMETRY_VTABLE *m_vtable;
 };
 
 struct DAMAGE_MODEL_OBJECT
 {
-    byte pad_000[0x118];          // +0x000 .. +0x117
-    DAMAGE_GEOMETRY *m_geometry;  // +0x118
+    byte pad_000[0x118];
+    DAMAGE_GEOMETRY *m_geometry;
 };
 
-// The viewport object returned by v75: screen position at +0x18/+0x20.
 struct DAMAGE_VIEW
 {
-    byte pad_000[0x18];  // +0x00 .. +0x17
-    float m_screenX;     // +0x18
-    byte pad_01C[0x04];  // +0x1C .. +0x1F
-    float m_screenY;     // +0x20
+    byte pad_000[0x18];
+    float m_screenX;
+    byte pad_01C[0x04];
+    float m_screenY;
 };
 
-// Typed cursor over the type 25 payload, which starts at message+0x10.
-// The shared v1 entity base (0x158 bytes).
-
-// The damage/stain entity (0xB48 bytes).
 class DAMAGE : public GAME_ENTITY
 {
 public:
@@ -141,15 +125,15 @@ public:
     static dword __fastcall CodeDamageState(int trg, float tx, float ty);
     static bool __fastcall DecodeDamageState(dword data, int &trg, float &tx, float &ty);
 
-    VAPI *m_api;                  // +0x158
-    SERVICE *m_service;           // +0x15C
-    SOUND_API *m_soundService;    // +0x160
-    GAME_ENTITY *m_entity;        // +0x164
-    DAMAGE_RENDER_INFO m_render;  // +0x168 .. +0x183
-    TSET_VERTEX m_vertices[48];   // +0x184 .. +0x903
-    DAMAGE_SET m_sets[16];        // +0x904 .. +0xA03
-    byte *m_colorRamp;            // +0xA04
-    DAMAGE_STAIN m_stains[16];    // +0xA08 .. +0xB47
+    VAPI *m_api;
+    SERVICE *m_service;
+    SOUND_API *m_soundService;
+    GAME_ENTITY *m_entity;
+    DAMAGE_RENDER_INFO m_render;
+    TSET_VERTEX m_vertices[48];
+    DAMAGE_SET m_sets[16];
+    byte *m_colorRamp;
+    DAMAGE_STAIN m_stains[16];
 };
 
 extern const char g_funcInit[];

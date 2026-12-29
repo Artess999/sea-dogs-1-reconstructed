@@ -17,9 +17,6 @@ static dword g_unk_DFFC;
 static dword g_emptyFormat;
 static dword g_emptyFormat_2;
 
-// ---------------------------------------------------------------------------
-// CINEMA
-
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
     return new CINEMA;
@@ -128,7 +125,6 @@ long CINEMA::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-// 0x10001910
 void CINEMA::Load(const char *name)
 {
     VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
@@ -170,7 +166,6 @@ void CINEMA::Load(const char *name)
     }
 }
 
-// 0x100012e0
 long CINEMA::Execute(dword delta)
 {
     if (m_state == 0)
@@ -258,12 +253,10 @@ long CINEMA::Execute(dword delta)
     return 1;
 }
 
-// 0x10001670
 void CINEMA::StartEffect(int mode)
 {
     VAPI *api;
 
-    // Forward cleanup exit: both state-1 and low-ratio paths restore the view.
     if (mode == 1)
         goto finish;
 
@@ -316,7 +309,6 @@ finish:
     m_api->Send_Command(0x0C, 0, m_id, 0);
 }
 
-// 0x10001af0
 dword CINEMA::Seek(int time)
 {
     if (m_nextRecordTime < 0)
@@ -350,7 +342,6 @@ dword CINEMA::Seek(int time)
     return 0;
 }
 
-// 0x10001860
 dword CINEMA::Next(int time)
 {
     if (m_nextRecordTime < 0)
@@ -378,12 +369,11 @@ dword CINEMA::Next(int time)
     return 1;
 }
 
-// 0x10001bb0
 struct CINEMA_DISPATCH_LOCALS
 {
     long screenSize[2];
     ENGINE_CAMERA_RECORD view;
-    byte pad_061[3];  // keep path at +0x6C as in the reference local slot layout
+    byte pad_061[3];
     char path[256];
 };
 
@@ -560,7 +550,6 @@ void CINEMA::Dispatch(dword eventType, const void *data)
     }
 }
 
-// 0x10002310
 void CINEMA::CreateFrameA(const char *FileName)
 {
     m_frames[0] = new CINEMA_FRAME;
@@ -594,7 +583,6 @@ void CINEMA::CreateFrameA(const char *FileName)
     m_api->Send_Message(0x0D, shaderId, 0, "lll", 1, 1, 1000);
 }
 
-// 0x100024d0
 void CINEMA::CreateFrameB(const char *FileName)
 {
     VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
@@ -633,7 +621,6 @@ void CINEMA::CreateFrameB(const char *FileName)
     m_frameCount++;
 }
 
-// 0x10002680
 void CINEMA::CreateFrameC(const char *FileName)
 {
     if (m_frameCount >= 32)
@@ -672,9 +659,6 @@ void CINEMA::CreateFrameC(const char *FileName)
     m_frames[m_frameCount]->m_renderService->ResetLayerLights();
     m_frameCount++;
 }
-
-// ---------------------------------------------------------------------------
-// CINEMA_FRAME
 
 CINEMA_FRAME::~CINEMA_FRAME()
 {
@@ -756,7 +740,6 @@ BOOL CINEMA_FRAME::Init(void *api)
     return 1;
 }
 
-// 0x10002bb0
 void CINEMA_FRAME::OpenFile(const char *FileName)
 {
     ifstream file(FileName, 0xA0, filebuf::openprot);
@@ -808,7 +791,6 @@ void CINEMA_FRAME::OpenFile(const char *FileName)
     file.close();
 }
 
-// 0x10002d90
 void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *data, int count)
 {
     CINEMA_RECORD *record;
@@ -892,7 +874,6 @@ void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *data, int count)
     m_startTime = firstTime;
 }
 
-// 0x10002f50
 dword CINEMA_FRAME::CreateEvent(CINEMA_RECORD record, void *payload)
 {
     CINEMA_PAYLOAD_36 *payload36 = (CINEMA_PAYLOAD_36 *)payload;
@@ -919,7 +900,6 @@ dword CINEMA_FRAME::CreateEvent(CINEMA_RECORD record, void *payload)
     }
 }
 
-// 0x10003060
 dword CINEMA_FRAME::Advance(float *time)
 {
     dword eventResult = 0;
@@ -955,7 +935,6 @@ dword CINEMA_FRAME::Advance(float *time)
     return eventResult;
 }
 
-// 0x10003150
 dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
 {
     switch (record.type)
@@ -1195,8 +1174,6 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
         }
         case 25:
         {
-            // Case 25 copies the payload position through a typed snapshot before
-            // passing its address to the engine event dispatcher.
             float posX = ((const CVECTOR *)payload)->x;
             float posY = ((const CVECTOR *)payload)->y;
             float posZ = ((const CVECTOR *)payload)->z;
@@ -1230,7 +1207,6 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
     return record.type;
 }
 
-// 0x10003e90
 void CINEMA_FRAME::LoadModel(void *payload)
 {
     if (!payload)
@@ -1327,7 +1303,6 @@ void CINEMA_FRAME::LoadModel(void *payload)
     }
 }
 
-// 0x10004260
 void CINEMA_FRAME::UpdateModel()
 {
     if (!m_tracks)
@@ -1358,7 +1333,6 @@ void CINEMA_FRAME::UpdateModel()
     model->m_dir.y = rotationY;
 }
 
-// 0x100043c0
 int CINEMA_FRAME::GetRatio(float *out)
 {
     *out = 0.0f;
@@ -1405,7 +1379,6 @@ int CINEMA_FRAME::GetRatio(float *out)
     return 0;
 }
 
-// 0x100044d0
 void CINEMA_FRAME::Cleanup()
 {
     if (!m_records)
@@ -1426,13 +1399,11 @@ void CINEMA_FRAME::Cleanup()
     }
 }
 
-// 0x10004530
 float CINEMA_FRAME::Lerp(float blend, float start, float end)
 {
     return (end - start) * blend + start;
 }
 
-// 0x10004550
 float CINEMA_FRAME::LerpAngle(float blend, float startAngle, float endAngle)
 {
     float delta = endAngle - startAngle;
@@ -1443,7 +1414,6 @@ float CINEMA_FRAME::LerpAngle(float blend, float startAngle, float endAngle)
     return delta * blend + startAngle;
 }
 
-// 0x10004110
 long CINEMA_FRAME::Execute(dword delta)
 {
     if (!m_state || m_done)

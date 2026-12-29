@@ -7,8 +7,6 @@
 #include "FOUNTAIN.h"
 #include "message_cursor.h"
 
-// FOUNTAIN.dll: entity implementation (one translation unit).
-
 static FOUNTAIN_MESH g_mesh;
 
 __declspec(dllexport) Entity *CreateEntity()

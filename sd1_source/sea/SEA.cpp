@@ -5,22 +5,18 @@
 #include "coordinator.h"
 #include "message_cursor.h"
 
-// Module .data strings (the reference keeps two separate "coordinator"
-// copies, one for Init and one for Realize).
-
-// Wave tables in .data/.bss, in the reference layout order.
-static float g_waveCoef[14] = {0};    // 0x1000BB14 (rows at +4..)
-static float g_ampSq[4] = {0};        // 0x1000BB50
-static float g_amp[4] = {0};          // 0x1000BB60
-static float g_waveTime = 0;          // 0x1000BB70
-static float g_cosTable[1023] = {0};  // 0x1000BB74
-static float g_sinWave[4] = {0};      // 0x1000CB70 (index 1..3 = CB74..)
-static float g_heightAbs = 0;         // 0x1000CB84
-static float g_heightSum = 0;         // 0x1000CB8C
-static float g_heightInv = 0;         // 0x1000CBA0
-static float g_phaseData[14] = {0};   // 0x1000CBA8
-static float g_cosWave[4] = {0};      // 0x1000CBE0 (index 1..3 = CBE4..)
-static float g_tableScale = 0;        // 0x1000CBF4
+static float g_waveCoef[14] = {0};
+static float g_ampSq[4] = {0};
+static float g_amp[4] = {0};
+static float g_waveTime = 0;
+static float g_cosTable[1023] = {0};
+static float g_sinWave[4] = {0};
+static float g_heightAbs = 0;
+static float g_heightSum = 0;
+static float g_heightInv = 0;
+static float g_phaseData[14] = {0};
+static float g_cosWave[4] = {0};
+static float g_tableScale = 0;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -105,7 +101,6 @@ void SEA_MATRIX::Build(float tx, float ty, float tz, float ax, float ay, float a
     m[10] = cosX * cosY;
 }
 
-// Generate the 1024-entry cosine table at 0x1000BB74.
 void SEA::GenerateCosTable()
 {
     int tableIndex = 0;
@@ -137,7 +132,6 @@ void SEA::GenerateCosTable()
     unk_3822C = 0;
 }
 
-// Generate the directional wave coefficients (0x10002C50).
 void SEA::BuildWaveTables()
 {
     unsigned int directionIndex = 0;
@@ -423,7 +417,6 @@ long SEA::Execute(dword delta)
     return 1;
 }
 
-// Slot 13 (+0x34): empty five-dword virtual hook; purpose unknown (see SEA.h).
 void SEA::f9(dword, dword, dword, dword, dword)
 {
 }
@@ -553,8 +546,6 @@ long SEA::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-// The reference keeps a frame pointer for Realize; the inline rdtsc timing
-// read is user-approved (2026-12-26, see notes/sea.md).
 #pragma optimize("y", off)
 
 long SEA::Realize(dword, long viewIndex)
@@ -716,7 +707,6 @@ long SEA::Realize(dword, long viewIndex)
     float dirVecY = m_sunDir.y / length;
     float dirVecZ = m_sunDir.z / length;
     float brightScale = 0.2f / pos.y * m_waterTransparency;
-    // User-approved 2026-12-26: the reference reads the cycle counter here.
     dword timingStamp;
     __asm
     {

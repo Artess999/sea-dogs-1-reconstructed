@@ -2,7 +2,6 @@
 #include "WS_SPIN.h"
 #include "message_cursor.h"
 
-// The screen-scaled row height computed in Init (reference 0x10007958).
 static float g_height = 0.0f;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
@@ -74,8 +73,6 @@ long WS_SPIN::Realize(dword, long)
     return 0;
 }
 
-// Recompute the two arrow-button rectangles and the edit-string rectangle from
-// the normalised m_rect and the layout flags, and forward each to its child.
 void WS_SPIN::Layout()
 {
     RECT_F editRect = m_rect;

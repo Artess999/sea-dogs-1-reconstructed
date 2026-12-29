@@ -21,37 +21,11 @@
 #include "sound_api.h"
 #include "cvector.h"
 
-// ---------------------------------------------------------------------------
-// Strings and zero-initialised module globals shared between translation units.
-// ---------------------------------------------------------------------------
 extern char g_defaultPath[28];
 extern char g_iniDefaultValue[28];
 
-
 double __stdcall NormalizeAngle(float angle);
 double __stdcall CalcAngle(float sourceX, float sourceY, float targetX, float targetY);
-
-// ---------------------------------------------------------------------------
-// Path / INI helper (0x700 bytes).
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-// World data loader (0x34C8C bytes): an IDF reader followed by the loaded
-// ship/cannon/nation/officer/item/skill/island tables and UI state.
-// ---------------------------------------------------------------------------
-// 0xE0 bytes
-
-// 0xAC bytes
-
-// 0x10C bytes
-
-// 0x118 bytes
-
-// 0xC4 bytes
-
-// 0xCC bytes
-
-// 0x11C bytes
 
 #include "world_data.h"
 #include "math_constants.h"
@@ -59,67 +33,64 @@ double __stdcall CalcAngle(float sourceX, float sourceY, float targetX, float ta
 class ABORDAGE_LOADER_WORLD_DATA : public WORLD_DATA
 {
 public:
-    int screenW;                       // +0x33884
-    int screenH;                       // +0x33888
-    GAME_ENTITY *entity1;              // +0x3388C
-    GAME_ENTITY *entity2;              // +0x33890
-    dword entity1Id;                   // +0x33894
-    dword entity2Id;                   // +0x33898
-    CVECTOR entity1Pos;                // +0x3389C
-    CVECTOR entity2Pos;                // +0x338A8
-    CVECTOR pos;                       // +0x338B4
-    float distance;                    // +0x338C0
-    float stopDistance;                // +0x338C4
-    float deltaX;                      // +0x338C8
-    float deltaY;                      // +0x338CC
-    float travelDuration;              // +0x338D0
-    VAPI *api;                         // +0x338D4
-    VAPI *extra;                       // +0x338D8
-    API2D *nodeApi;                    // +0x338DC
-    SERVICE *service;                  // +0x338E0
-    SOUND_API *m_soundService;         // +0x338E4
-    byte unk_338E8[0x10];              // +0x338E8 .. +0x338F7
-    int active;                        // +0x338F8
-    LOCALIZED_PATH *path;              // +0x338FC
-    RECT spriteRect;                   // +0x33900 .. +0x3390F (sprite size rect)
-    dword lastTick;                    // +0x33910
-    dword unk_33914;                   // +0x33914
-    dword unk_33918;                   // +0x33918
-    float scaleX;                      // +0x3391C
-    float scaleY;                      // +0x33920
-    dword unk_33924;                   // +0x33924
-    byte unk_33928[0x1030];            // +0x33928 .. +0x34957
-    void *shipData1;                   // +0x34958
-    void *shipData2;                   // +0x3495C
-    byte unk_34960[0x104];             // +0x34960 .. +0x34A63
-    dword tickDelta;                   // +0x34A64
-    dword tickNow;                     // +0x34A68
-    int shadeLevel;                    // +0x34A6C
-    TEXTURED_SPRITE_FACE faces[5];     // +0x34A70 .. +0x34B0F
-    TEXTURED_SPRITE_FACE m_extraFace;  // +0x34B10 .. +0x34B2F (0x20-byte face slot)
-    float alpha;                       // +0x34B30
-    float fov;                         // +0x34B34
-    float baseFov;                     // +0x34B38
-    float unk_34B3C;                   // +0x34B3C
-    int fadeState;                     // +0x34B40
-    long texture;                      // +0x34B44
-    float fadeTimer;                   // +0x34B48
-    byte unk_34DA8[0x10];              // +0x34B4C .. +0x34B5B
-    dword unk_34DB8;                   // +0x34B5C
-    float screenWf;                    // +0x34B60
-    float viewportBottom;              // +0x34B64
-    float viewportTop;                 // +0x34B68
-    byte unk_34DC8[0x10C];             // +0x34B6C .. +0x34C77
-    int width3;                        // +0x34C78
-    int height3;                       // +0x34C7C
-    float angleOffset;                 // +0x34C80
-    dword navigatorId;                 // +0x34C84
-    dword navigatorEvent;              // +0x34C88
-};  // 0x34C8C bytes
+    int screenW;
+    int screenH;
+    GAME_ENTITY *entity1;
+    GAME_ENTITY *entity2;
+    dword entity1Id;
+    dword entity2Id;
+    CVECTOR entity1Pos;
+    CVECTOR entity2Pos;
+    CVECTOR pos;
+    float distance;
+    float stopDistance;
+    float deltaX;
+    float deltaY;
+    float travelDuration;
+    VAPI *api;
+    VAPI *extra;
+    API2D *nodeApi;
+    SERVICE *service;
+    SOUND_API *m_soundService;
+    byte unk_338E8[0x10];
+    int active;
+    LOCALIZED_PATH *path;
+    RECT spriteRect;
+    dword lastTick;
+    dword unk_33914;
+    dword unk_33918;
+    float scaleX;
+    float scaleY;
+    dword unk_33924;
+    byte unk_33928[0x1030];
+    void *shipData1;
+    void *shipData2;
+    byte unk_34960[0x104];
+    dword tickDelta;
+    dword tickNow;
+    int shadeLevel;
+    TEXTURED_SPRITE_FACE faces[5];
+    TEXTURED_SPRITE_FACE m_extraFace;
+    float alpha;
+    float fov;
+    float baseFov;
+    float unk_34B3C;
+    int fadeState;
+    long texture;
+    float fadeTimer;
+    byte unk_34DA8[0x10];
+    dword unk_34DB8;
+    float screenWf;
+    float viewportBottom;
+    float viewportTop;
+    byte unk_34DC8[0x10C];
+    int width3;
+    int height3;
+    float angleOffset;
+    dword navigatorId;
+    dword navigatorEvent;
+};
 
-// ---------------------------------------------------------------------------
-// The exported entity (0x34EE8 bytes).
-// ---------------------------------------------------------------------------
 class ABORDAGE_LOADER : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
@@ -130,18 +101,15 @@ public:
     virtual long ProcessMessage(dword, dword, dword);
     virtual long ProcessMessage(LPBYTE pData);
 
-    VAPI *m_api;                    // +0x084
-    ENGINE_CONFIG *m_gameInfo;      // +0x088
-    ENGINE_CONFIG m_gameInfo1;      // +0x08C .. +0x16F
-    ENGINE_CONFIG m_gameInfo2;      // +0x170 .. +0x253
-    long m_handle1;                 // +0x254
-    long m_handle2;                 // +0x258
-    ABORDAGE_LOADER_WORLD_DATA m_world;  // +0x25C .. +0x34EE7
+    VAPI *m_api;
+    ENGINE_CONFIG *m_gameInfo;
+    ENGINE_CONFIG m_gameInfo1;
+    ENGINE_CONFIG m_gameInfo2;
+    long m_handle1;
+    long m_handle2;
+    ABORDAGE_LOADER_WORLD_DATA m_world;
 };
 
-// ---------------------------------------------------------------------------
-// Module helpers in e_util.cpp.
-// ---------------------------------------------------------------------------
 int __fastcall InitNodes(API2D *nodeApi);
 void __fastcall SetCurrentNode(long handle);
 void __stdcall SetScale(float scaleX, float scaleY);

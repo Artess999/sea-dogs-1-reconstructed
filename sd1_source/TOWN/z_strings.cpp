@@ -1,4 +1,3 @@
-// Module string data, declaration order matches the reference .data block.
 #include <windows.h>
 #include "api2d.h"
 #include "TOWN.h"

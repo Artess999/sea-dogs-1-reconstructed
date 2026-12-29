@@ -1,4 +1,3 @@
-// CMainMap construction, persistence, and table loaders.
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>

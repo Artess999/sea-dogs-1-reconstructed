@@ -1,13 +1,10 @@
 #ifndef _D_TYPES_H_
 #define _D_TYPES_H_
 
-// VC6 WinUser.h only defines WM_MOUSEWHEEL when _WIN32_WINNT >= 0x0400 or
-// _WIN32_WINDOWS > 0x0400, neither of which is defined by the default build.
 #ifndef WM_MOUSEWHEEL
 #define WM_MOUSEWHEEL 0x020A
 #endif
 
-// VC6 WinUser.h also omits the newer OEM key aliases.
 #ifndef VK_OEM_MINUS
 #define VK_OEM_MINUS 0xBD
 #endif
@@ -19,15 +16,12 @@ typedef unsigned long dword;
 typedef unsigned short word;
 typedef unsigned char byte;
 
-// Shared invalid-handle sentinels for texture/surface and font slots.
 enum
 {
     INVALID_TEXTURE = -1,
     INVALID_FONT = -1
 };
 
-// Explicit scalar conversions used where a value changes representation.
-// Keeping each conversion in one place avoids stacked casts in function bodies.
 __inline dword TruncToDword(int value)
 {
     return (dword)value;
@@ -213,11 +207,6 @@ __inline int PointerToInt(void *pointer)
     return DwordToInt((dword)pointer);
 }
 
-// Bit-preserving conversions for interface slots whose reference ABI carries a
-// pointer or FP scalar in a generic 32-bit/float slot: float sound parameters
-// pass as dword bits, and GetBounds' float index/out slots receive dword and
-// pointer bits (see ENGINE_CORE_API::GetBounds). The parameter types stay in
-// correspondence with ICoreApi, so call sites need these unavoidable ABI casts.
 __inline dword FloatBitsToDword(float value)
 {
     union
@@ -254,15 +243,12 @@ __inline float DwordBitsToFloat(dword value)
     return bits.f;
 }
 
-// A screen rectangle as the v1 engine passes it: two x bounds, then the lower
-// and the upper y bound. The reference floors [0], [4], [C], [8] in that order,
-// scales [0]/[4] by the screen width and [8]/[C] by its height.
 struct RECT_F
 {
-    float left;    // +0x00
-    float right;   // +0x04
-    float bottom;  // +0x08
-    float top;     // +0x0C
+    float left;
+    float right;
+    float bottom;
+    float top;
 
     void Floor();
     void Offset(float dx, float dy);

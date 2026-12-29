@@ -1,8 +1,6 @@
 #include "MENU.h"
 #include "MENU_ui.h"
 
-// 0x1000DD50. Kept in its own translation unit so /Ob2 does not inline the
-// base constructor into the widget constructors (the reference calls it).
 CControl::CControl()
 {
     m_dragAccum = 0;

@@ -2,9 +2,6 @@
 #include <string.h>
 #include "TORNADO.h"
 
-// The shared base class (first translation unit) provides the standard
-// 11-slot entity interface used by Tornado.
-
 GAME_ENTITY::GAME_ENTITY()
 {
     memset(&m_matrix, 0, sizeof(m_matrix));

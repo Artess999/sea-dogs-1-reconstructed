@@ -3,20 +3,15 @@
 
 int g_traceLogFirstWrite = 1;
 
-// Empty varargs logging stub (reference 0x410B70 is a bare ret).
 void __cdecl G03_LogNoop(void *, const char *, ...)
 {
 }
 
-// ---------------------------------------------------------------------------
-// 0x4267C0: LOG_OBJECT::AppendTrace (G01/G09 virtual slot; forwards to SERVER trace).
-// ---------------------------------------------------------------------------
 void LOG_OBJECT::AppendTrace(const char *text)
 {
     g_server.AppendTrace(text);
 }
 
-// 0x426350
 CSOUND_TIMER::CSOUND_TIMER()
 {
     m_lastTick = 0;
@@ -30,7 +25,6 @@ CSOUND_TIMER::CSOUND_TIMER()
     m_scaleEnabled = 0;
 }
 
-// 0x426370
 dword CSOUND_TIMER::Update()
 {
     dword previous = m_lastTick;
@@ -67,7 +61,6 @@ dword CSOUND_TIMER::Update()
     return m_delta;
 }
 
-// 0x426410
 void __cdecl WriteTraceLog(const char *format, ...)
 {
     if (!format)
@@ -92,7 +85,6 @@ void __cdecl WriteTraceLog(const char *format, ...)
     _flushall();
 }
 
-// 0x426680
 void __fastcall G03_MatrixMultiply(float *lhs, float *rhs, float *out)
 {
     for (int row = 0; row < 4; ++row)
@@ -107,7 +99,6 @@ void __fastcall G03_MatrixMultiply(float *lhs, float *rhs, float *out)
     }
 }
 
-// 0x4266F0
 void G03_Matrix4::SetFromAngles(float posX, float posY, float posZ, float angleX, float angleY, float angleZ, float)
 {
     float cosY = cos(angleY);

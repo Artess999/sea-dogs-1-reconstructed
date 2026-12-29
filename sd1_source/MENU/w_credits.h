@@ -4,61 +4,50 @@
 #include "MENU.h"
 #include "ui_types.h"
 
-// ---------------------------------------------------------------------------
-// Engine-owned key binding table (g_keyTable).
-//
-// 0x10001000 returns a pointer to the entry at index (0..0x5F) or null.
-// The five ints of an entry are parsed/written by the KeyControls screen as
-// "control%d = %d,%d,%d,%d,%d".
-// ---------------------------------------------------------------------------
 struct MENU_KEY_LINE
 {
-    int m_type;           // +0x00
-    int m_defaultKey;     // +0x04
-    int m_defaultAltKey;  // +0x08
-    int m_primaryKey;     // +0x0C
-    int m_secondaryKey;   // +0x10
+    int m_type;
+    int m_defaultKey;
+    int m_defaultAltKey;
+    int m_primaryKey;
+    int m_secondaryKey;
 };
 
 class MenuKeyTable
 {
 public:
-    MENU_KEY_LINE *GetLineAt(int index);  // 0x10001000
+    MENU_KEY_LINE *GetLineAt(int index);
 
-    byte m_header[0x104];         // +0x000 .. +0x103
-    MENU_KEY_LINE m_lines[0x60];  // +0x104 .. +0x883
+    byte m_header[0x104];
+    MENU_KEY_LINE m_lines[0x60];
 };
 
-// ---------------------------------------------------------------------------
-// Credits screen (0x36EB4 bytes, reference vtable 0x1001A120).
-// ---------------------------------------------------------------------------
 class CreditsWindow : public UI_WINDOW_BASE
 {
 public:
-    CreditsWindow();   // 0x10001020
-    ~CreditsWindow();  // 0x10001090
+    CreditsWindow();
+    ~CreditsWindow();
 
-    virtual void Create();                      // slot 0  0x100010C0
-    virtual void Show();                        // slot 1  0x10001430
-    virtual int Update();                       // slot 4  0x100014A0
-    virtual int MouseMove(int delta);           // slot 5  0x10001500
-    virtual int Input(int msg, int wParam, int lParam);  // slot 6  0x10001670
-    UI_FORMAT m_lines[0x200];                   // +0x060 .. +0x2E85F line descriptors
-    MENU_UI_SLOT m_buttonSlots[10];             // +0x2E860 .. +0x2FA7F ([0] exit button)
-    MENU_UI_SLOT m_titles[0x40];                // +0x2FA80 .. +0x36E7F title descriptors
-    UI_2D *m_ui2d;                              // +0x36E80 overlay manager
-    RECT m_viewRect;                            // +0x36E84 "rect_credits"
-    int m_scrollPause;                          // +0x36E94 wheel auto-scroll pause (ms)
-    int m_defaultDy;                            // +0x36E98 "default_dy" (scaled)
-    int m_totalHeight;                          // +0x36E9C accumulated line height
-    int m_contentSurface;                       // +0x36EA0 tall scrolling content surface
-    float m_scrollPos;                          // +0x36EA4 vertical scroll offset
-    float m_scrollDiv;                          // +0x36EA8 "deltatime_div"
-    int m_scrollBack;                           // +0x36EAC right-button rewind flag
-    int m_scrollForward;                        // +0x36EB0 left-button fast-forward flag
+    virtual void Create();
+    virtual void Show();
+    virtual int Update();
+    virtual int MouseMove(int delta);
+    virtual int Input(int msg, int wParam, int lParam);
+    UI_FORMAT m_lines[0x200];
+    MENU_UI_SLOT m_buttonSlots[10];
+    MENU_UI_SLOT m_titles[0x40];
+    UI_2D *m_ui2d;
+    RECT m_viewRect;
+    int m_scrollPause;
+    int m_defaultDy;
+    int m_totalHeight;
+    int m_contentSurface;
+    float m_scrollPos;
+    float m_scrollDiv;
+    int m_scrollBack;
+    int m_scrollForward;
 };
 
-// 0x10001760 exit-button notification callback.
 void __fastcall CreditsWindowButtonNotify(CButton *button, CreditsWindow *window);
 
 #endif

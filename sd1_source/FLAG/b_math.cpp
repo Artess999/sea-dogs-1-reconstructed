@@ -3,7 +3,6 @@
 #include <math.h>
 #include "FLAG.h"
 
-// Vector helper: out = left + right with w = 1.
 FLAG_VEC4 &__fastcall FLAG_AddVectors(FLAG_VEC4 &out, const FLAG_VEC4 &left, const FLAG_VEC4 &right)
 {
     double coords[4];

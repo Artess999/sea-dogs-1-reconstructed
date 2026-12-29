@@ -1,4 +1,3 @@
-// CMainMap::GoGoGo kept out-of-line from ProcessMessage callers.
 #include <windows.h>
 #include <math.h>
 #include "MAP.h"

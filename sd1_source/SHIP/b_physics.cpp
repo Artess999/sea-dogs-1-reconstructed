@@ -3,9 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
-/* VC6 lays the CVECTOR(float) temporary fields out in reverse slot order here. */
 #define CVECTOR_FLOAT_REVERSE
-/* Update's reference instantiation uses const-ref dot operands and these normalize locals. */
 #define CVECTOR_CONST_REF_DOT
 #define CVECTOR_UPDATE_NORMALIZE_LOCALS
 #include "SHIP.h"
@@ -32,7 +30,6 @@ static inline CVECTOR ShipNormalize(const CVECTOR &v)
     return !v;
 }
 
-// 0x10001160: SHIP::Update(SHIP_STATE *state, CVECTOR *wind, float dtime)
 int SHIP::Update(SHIP_STATE *state, CVECTOR *wind, float dtime)
 {
     try
@@ -127,7 +124,6 @@ int SHIP::Update(SHIP_STATE *state, CVECTOR *wind, float dtime)
     return state->m_sailLevel;
 }
 
-// 0x10001990: SHIP::WaveMotion(float ftime)
 void SHIP::WaveMotion(float ftime)
 {
     try

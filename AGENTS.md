@@ -151,6 +151,12 @@ python tools\reccmp\build_debug_vc6.py --target <T> # analysis build + .text par
   behaviour and are residues in `notes/<T>.md`. A row missing a statement, a
   handler or a body is unfinished work, not a residue. Reports/current headers
   win over stale prose or tool docstrings.
+- **Self-documenting code only.** Do not write comments in C/C++ game source
+  (`sd1_source/`, including `COMMON_H`): names, types and structure must carry
+  the meaning; no explanatory comments, offset/ref notes, or commented-out
+  code. The only exception is `reccmp/annotations/`, where
+  `FUNCTION`/`LIBRARY`/`STUB`/`GLOBAL`/`STRING`/`VTABLE`/`LINE` marker
+  comments are required catalogue metadata and must be kept.
 - No byte patches. Source, project and build config only.
 - Do not add `__FILE__`/`__LINE__` literals to our code: the reference has none.
   Log/string literals must match the reference bytes.

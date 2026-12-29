@@ -8,11 +8,11 @@
 
 struct CORE_INTERFACE_DESC
 {
-    ENGINE_CAMERA_RECORD m_camera;  // +0x00 .. +0x60
-    byte pad_061[3];                // +0x61 .. +0x63
-    CORE_UI_NODE *node;             // +0x64
-    dword unk_68[2];                // +0x68
-    int screen[2];                  // +0x70
+    ENGINE_CAMERA_RECORD m_camera;
+    byte pad_061[3];
+    CORE_UI_NODE *node;
+    dword unk_68[2];
+    int screen[2];
 };
 
 static int CoreStrLen(const char *text)
@@ -59,10 +59,6 @@ static __inline void ShowLoadingScreen(LCORE *self, char *path)
         self->m_renderer->ReleaseSprite(texture);
     }
 }
-
-// ---------------------------------------------------------------------------
-// 0x10007150: LoadInterface.
-// ---------------------------------------------------------------------------
 
 int LCORE::LoadInterface(char *logic_name, char *sub_name)
 {
@@ -179,10 +175,6 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
         throw;
     }
 }
-
-// ---------------------------------------------------------------------------
-// 0x100078B0: LoadMain.
-// ---------------------------------------------------------------------------
 
 int LCORE::LoadMain(char *logic_name, char *sub_name)
 {
@@ -301,10 +293,6 @@ int LCORE::LoadMain(char *logic_name, char *sub_name)
     return 1;
 }
 
-// ---------------------------------------------------------------------------
-// 0x10007F00: LoadSublevel.
-// ---------------------------------------------------------------------------
-
 int LCORE::LoadSublevel(char *logic_name, PLAYER *sub_PTR)
 {
     try
@@ -387,10 +375,6 @@ int LCORE::LoadSublevel(char *logic_name, PLAYER *sub_PTR)
     }
     return 1;
 }
-
-// ---------------------------------------------------------------------------
-// 0x100083C0: LoadCharacters.
-// ---------------------------------------------------------------------------
 
 union CORE_NODE_POINTER
 {
@@ -600,12 +584,6 @@ int LCORE::LoadCharacters()
     return 1;
 }
 
-// 0x10008C00: OpenDialogTerminal.
-// ---------------------------------------------------------------------------
-
-// The reference schedules the vtable load for the message send before the
-// inline strlen scan and the filename argument push after the scan address
-// setup; VC6 /Ow reproduces that scheduling for this function.
 #pragma optimize("w", on)
 
 int LCORE::OpenDialogTerminal(PLAYER *player)
@@ -646,10 +624,6 @@ int LCORE::OpenDialogTerminal(PLAYER *player)
 
 #pragma optimize("", on)
 
-// ---------------------------------------------------------------------------
-// 0x10008DC0: LoadQuest.
-// ---------------------------------------------------------------------------
-
 int LCORE::LoadQuest(const char *name, int loadAction)
 {
     if (m_scriptCount >= 256)
@@ -688,13 +662,6 @@ int LCORE::LoadQuest(const char *name, int loadAction)
     return 1;
 }
 
-// ---------------------------------------------------------------------------
-// 0x10008F00: AdvanceStoryLine.
-// ---------------------------------------------------------------------------
-
-// The reference keeps the record pointer in a register across the clamp's
-// field store and schedules the stored value before the local update; VC6 /Ow
-// reproduces both for this function.
 #pragma optimize("w", on)
 int LCORE::AdvanceStoryLine(long sl_index)
 {
@@ -744,10 +711,6 @@ int LCORE::AdvanceStoryLine(long sl_index)
 }
 
 #pragma optimize("", on)
-
-// ---------------------------------------------------------------------------
-// 0x100090F0: SetStoryLineQuest.
-// ---------------------------------------------------------------------------
 
 static int FindScriptByName(LCORE *core, const char *fileName)
 {
@@ -803,10 +766,6 @@ int LCORE::SetStoryLineQuest(char *story_name, char *quest_name)
     }
     return 1;
 }
-
-// ---------------------------------------------------------------------------
-// 0x100092D0: CheckQuests.
-// ---------------------------------------------------------------------------
 
 void LCORE::CheckQuests()
 {
@@ -1040,9 +999,6 @@ void LCORE::CheckQuests()
     }
 }
 
-// 0x10009A30: HandlePlayerDeath (player death / event handling).
-// ---------------------------------------------------------------------------
-
 void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
 {
     m_questCheckPending = 1;
@@ -1238,10 +1194,6 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
         m_questCheckPending = 0;
     }
 }
-
-// ---------------------------------------------------------------------------
-// 0x1000CB40: CheckMarques.
-// ---------------------------------------------------------------------------
 
 void LCORE::CheckMarques()
 {

@@ -1,4 +1,3 @@
-// Module exception-handler function-name strings (.rdata).
 #include "LAND_SECTOR.h"
 const char g_funcInit[35] = "BOOL LAND_SECTOR::Init(void* _API)";
 const char g_funcExecute[43] = "long LAND_SECTOR::Execute(DWORD DeltaTime)";

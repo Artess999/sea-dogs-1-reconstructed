@@ -11,33 +11,22 @@
 #include "engine_views.h"
 #include "coordinator.h"
 
-// CANCLOUDS.dll: a 20-particle smoke cloud ("smoke.tf" billboards). The object
-// is 0x47C bytes: the wind offsets at +0x84/+0x88, the spawn direction at
-// +0x98..+0xA3, the lifetime budget at +0xA8, twenty 0x30-byte particles at
-// +0xB0, then the api, renderer service and coordinator node at +0x470.
-
-// One particle (0x30 bytes).
 struct CANCLOUDS_PARTICLE
 {
-    float x;        // +0x00
-    float y;        // +0x04
-    float z;        // +0x08
-    long limit;     // +0x0C
-    dword counter;  // +0x10
-    float vx;       // +0x14
-    float vy;       // +0x18
-    float vz;       // +0x1C
-    dword flags;    // +0x20
-    float scale;    // +0x24 (v11's fourth argument)
-    float grow;     // +0x28
-    float ratio;    // +0x2C
+    float x;
+    float y;
+    float z;
+    long limit;
+    dword counter;
+    float vx;
+    float vy;
+    float vz;
+    dword flags;
+    float scale;
+    float grow;
+    float ratio;
 };
 
-// Typed cursor over the 0x0E payload starting at message->reserved: x, y, z,
-// radius and angle.
-// Stack storage for the copied message head. The reference keeps the angle in
-// the dead head.type word after the type test, so the angle view shares that
-// 4-byte field of the 16-byte head frame object.
 union CANCLOUDS_HEAD_STORAGE
 {
     MESSAGE_HEAD head;
@@ -59,21 +48,21 @@ public:
     virtual long Realize(dword, long);
     virtual long ProcessMessage(LPBYTE pData);
 
-    float m_windX;                      // +0x084 wind x
-    float m_windZ;                      // +0x088 wind z
-    float m_offsetX;                    // +0x08C offset x
-    float m_offsetY;                    // +0x090 offset y
-    float m_offsetZ;                    // +0x094 offset z
-    float m_directionX;                 // +0x098 direction x
-    float m_directionY;                 // +0x09C direction y
-    float m_directionZ;                 // +0x0A0 direction z
-    float unk_A4;                       // +0x0A4 zeroed by Init; not read
-    long m_lifetimeBudget;              // +0x0A8 lifetime budget
-    float m_spawnAccumulator;           // +0x0AC spawn accumulator
-    CANCLOUDS_PARTICLE m_particle[20];  // +0x0B0 .. +0x46F
-    VAPI *m_api;                        // +0x470
-    SERVICE *m_renderer;                // +0x474
-    COORDINATOR *m_node;                // +0x478
+    float m_windX;
+    float m_windZ;
+    float m_offsetX;
+    float m_offsetY;
+    float m_offsetZ;
+    float m_directionX;
+    float m_directionY;
+    float m_directionZ;
+    float unk_A4;
+    long m_lifetimeBudget;
+    float m_spawnAccumulator;
+    CANCLOUDS_PARTICLE m_particle[20];
+    VAPI *m_api;
+    SERVICE *m_renderer;
+    COORDINATOR *m_node;
 };
 
 #endif

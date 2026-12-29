@@ -2,7 +2,6 @@
 #include <string.h>
 #include "MAN.h"
 
-// Dead controls strings (.data, reference order).
 int g_deadControlCount = 1;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)

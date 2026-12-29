@@ -2,8 +2,6 @@
 #include "log.h"
 #include "Boarding.h"
 
-// The action definition table (0x10011040). The final entry is the null
-// terminator scanned by CBoarding::LoadActions' loader.
 BRD_ACTION_DEF g_actionDefs[19] = {{"to_atack_pos", BRD_ACTION_TO_ATTACK_POS, 0.0f},
                                    {"hit_2", BRD_ACTION_HIT_2, 15.0f},
                                    {"hit_1", BRD_ACTION_HIT_1, 10.0f},
@@ -24,7 +22,6 @@ BRD_ACTION_DEF g_actionDefs[19] = {{"to_atack_pos", BRD_ACTION_TO_ATTACK_POS, 0.
                                    {"death_2", BRD_ACTION_DEATH_2, 0.0f},
                                    {0, 0, 0.0f}};
 
-// BSS block: module state and cross-reference pointer.
 CBoarding *g_boarding;
 LOG *g_logObject;
 byte g_blockKey;

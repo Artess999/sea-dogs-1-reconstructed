@@ -7,12 +7,8 @@
 #include "RANSACK_path.h"
 #include "RANSACK_win.h"
 
-// Extra module global used by 0x1000E160 (not in RANSACK.h).
 dword g_backgroundOffsetY = 3000;
 
-// ---------------------------------------------------------------------------
-// UI_2D manager (0x838 bytes).
-// ---------------------------------------------------------------------------
 UI_2D::UI_2D(VAPI *api, void *cookie)
 {
     g_ransack2dApi = (dword)api;
@@ -344,9 +340,6 @@ int UI_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
     return 1;
 }
 
-// ---------------------------------------------------------------------------
-// 2D / file helpers.
-// ---------------------------------------------------------------------------
 int __fastcall RansackRegisterApi2D(API2D *api2d)
 {
     g_renderer = api2d;
@@ -654,9 +647,6 @@ void __fastcall RansackBlitRects(int surface, int image, RECT *dst, RECT *src, i
     }
 }
 
-// ---------------------------------------------------------------------------
-// UI manager (global g_uiManager) helpers over UI_DIALOG_WINDOW objects.
-// ---------------------------------------------------------------------------
 UI_MANAGER::UI_MANAGER()
 {
     m_count = 0;

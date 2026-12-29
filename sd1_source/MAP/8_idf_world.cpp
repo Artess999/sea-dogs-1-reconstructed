@@ -1,4 +1,3 @@
-// IDF record file and world data tables.
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>

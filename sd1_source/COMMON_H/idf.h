@@ -3,26 +3,25 @@
 
 #include "d_types.h"
 
-// One field of an IDF record. The original game uses a single field layout
-// for all IDF files.
 struct IDF_FIELD
 {
     union
     {
-        dword id;  // key at +0x00
+        dword id;
     };
-    char name[0x40];   // +0x04 .. +0x43
-    char value[0x40];  // +0x44 .. +0x83
+
+    char name[0x40];
+    char value[0x40];
 };
 
-// Cached parsed record of an IDF file.
 struct IDF_CACHE_ENTRY
 {
     union
     {
         dword fieldCount;
     };
-    IDF_FIELD fields[32];  // +0x04 .. +0x1083
+
+    IDF_FIELD fields[32];
 };
 
 #endif

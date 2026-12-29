@@ -16,11 +16,11 @@ public:
     void BringToFront(int index);
     int Dispatch(int event, int wParam, int lParam);
 
-    void *m_widgets[16];  // +0x00
-    dword m_redrawAll;    // +0x40
-    int m_count;          // +0x44
-    int m_active;         // +0x48
-    int m_pressed;        // +0x4C
+    void *m_widgets[16];
+    dword m_redrawAll;
+    int m_count;
+    int m_active;
+    int m_pressed;
 };
 
 #endif

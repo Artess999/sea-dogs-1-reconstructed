@@ -1,4 +1,3 @@
-// Derived control constructors (separate TU so base constructor stays out-of-line).
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>

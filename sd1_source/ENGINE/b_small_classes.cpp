@@ -4,11 +4,6 @@
 #include <string.h>
 #include "ENGINE.h"
 
-// ---------------------------------------------------------------------------
-// ENGINE_API_OBJECT / ENGINE_BASE (reference 0x401000..0x401070, 0x4010a0,
-// 0x4010c0, 0x4010d0, 0x401120, 0x401140, 0x401d80, 0x411980, 0x4119c0).
-// ---------------------------------------------------------------------------
-
 ENGINE_BASE::~ENGINE_BASE()
 {
 }
@@ -66,12 +61,6 @@ dword ENGINE_API_OBJECT::SetAllValues(float value0, float value1, float value2, 
     return 1;
 }
 
-// ---------------------------------------------------------------------------
-// Font manager.
-// Reference: constructor 0x40D590, scalar deleting destructor 0x40D610,
-// destructor 0x40D650, vtable 0x431340.
-// ---------------------------------------------------------------------------
-
 ENGINE_FONT_MANAGER::ENGINE_FONT_MANAGER()
 {
     memset(m_fonts, 0, sizeof(m_fonts));
@@ -98,11 +87,6 @@ ENGINE_FONT_MANAGER::~ENGINE_FONT_MANAGER()
     }
 }
 
-// ---------------------------------------------------------------------------
-// Geometry/model cache.
-// Reference: constructor 0x40EC50, destructor 0x40EC80.
-// ---------------------------------------------------------------------------
-
 GEOMETRY::GEOMETRY()
 {
     m_count = 0;
@@ -125,11 +109,6 @@ GEOMETRY::~GEOMETRY()
     }
 }
 
-// ---------------------------------------------------------------------------
-// Engine.ini name holder.
-// Reference: constructor 0x410B40, empty destructor 0x410B70 (ICF nullsub_1).
-// ---------------------------------------------------------------------------
-
 ENGINE_INI_NAME::ENGINE_INI_NAME(const char *fileName)
 {
     strcpy(m_fileName, fileName);
@@ -138,11 +117,6 @@ ENGINE_INI_NAME::ENGINE_INI_NAME(const char *fileName)
 ENGINE_INI_NAME::~ENGINE_INI_NAME()
 {
 }
-
-// ---------------------------------------------------------------------------
-// MCI AVI player.
-// Reference: constructor 0x417EF0, destructor 0x417F00, SetWnd 0x417F20.
-// ---------------------------------------------------------------------------
 
 ENGINE_MCI_VIDEO::ENGINE_MCI_VIDEO()
 {

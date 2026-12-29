@@ -5,15 +5,8 @@
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
-// The two module-level slots the reference keeps in .data: the widget pointer
-// the layout code reads (only ever read in this module) and the caption height
-// Init computes from the screen width.
 static ENGINE_FONT_DATA *g_widget = 0;
 static float g_height = 0.0f;
-
-// vapi slot 0xB8 takes the interface pointer as its first stack argument and a
-// printf-style format ("l", "s"); it is reached through the interface's own
-// table, not as a thiscall member.
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -29,8 +22,6 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return item;
 }
 
-// The fill box: six faces over the rectangle the visible pass computed, the
-// face colour from m_color with an opaque alpha.
 void WS_PROGRESS::BuildBox(RECT_F rect, WS_BOX *out)
 {
     memset(out, 0, sizeof(WS_BOX));
@@ -127,8 +118,6 @@ long WS_PROGRESS::Execute(dword delta)
     return 0;
 }
 
-// The visible pass: the inset fill box, its texture drawn twice (three faces
-// per call), then the caption centred in the rectangle the flags computed.
 void WS_PROGRESS::Draw()
 {
     RECT_F fillRect = m_rect;
@@ -191,8 +180,6 @@ long WS_PROGRESS::Realize(dword, long)
     return 0;
 }
 
-// Recompute the fill rectangle's bottom from the flags, then hand it to the
-// owner (0x387 with a 16-byte "s" payload).
 void WS_PROGRESS::SetText()
 {
     dword flags = m_flags;

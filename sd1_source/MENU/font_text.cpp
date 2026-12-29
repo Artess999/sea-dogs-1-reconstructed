@@ -8,11 +8,6 @@
 #include "MENU_path.h"
 #include "MENU_2d.h"
 
-// ---------------------------------------------------------------------------
-// Font manager (0x9FD6C bytes): 196 entries of 0xD0C bytes plus the 0x3C-byte
-// tail that holds glyphs 251..255 of the last entry and the font count.
-// ---------------------------------------------------------------------------
-
 FONT::FONT(VAPI *api, API2D *)
 {
     RECT rc;
@@ -184,10 +179,6 @@ void FONT::BlendSurfaces(int destSurface, int sourceSurface)
     m_api2d->GetSpriteRect(destSurface, &dstBounds);
     g_blendWidth = dstBounds.right;
     g_blendHeight = dstBounds.bottom;
-    // The reference pixel loop is hand-written assembly (identical to the
-    // INTRODUCTION/TOWN/RANSACK/STATUS/MAP BlendSurfaces bodies); the __asm
-    // block reproduces its EBP frame, register allocation and instruction
-    // stream exactly.
     __asm
         {
         mov g_blendRow, 0
@@ -332,9 +323,6 @@ void FONT::ClipBlit(int surface, RECT *sourceRect, RECT *destRect)
     }
 }
 
-// ---------------------------------------------------------------------------
-// Text drawing (0x10010FB0).
-// ---------------------------------------------------------------------------
 LONG __cdecl MenuDrawText(FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
                           COLORREF color, const char *fmt, ...)
 {

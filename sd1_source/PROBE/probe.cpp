@@ -1,5 +1,3 @@
-// Toolchain probe: a tiny DLL whose Rich header and code shape identify the
-// compiler build. Not part of any target.
 
 #include <windows.h>
 

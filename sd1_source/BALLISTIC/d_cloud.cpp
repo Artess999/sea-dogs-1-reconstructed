@@ -16,7 +16,6 @@ BALLISTIC_CLOUD::BALLISTIC_CLOUD()
         m_records[i].pos[2] = sin(angle) * radius * cos(elevation);
 
         int signFlags = rand();
-        // angle is dead after the position; reuse it for the first rotation.
         angle = (float)rand() * 0.000028762142f + 0.1f;
         float rotationB = (float)rand() * 0.000028762142f + 0.1f;
         if (signFlags & 1)

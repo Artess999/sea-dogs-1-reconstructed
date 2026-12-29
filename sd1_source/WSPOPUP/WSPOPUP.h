@@ -15,57 +15,42 @@
 #include "vapi.h"
 #include "service.h"
 
-// The engine's 2D/font interface reached through VAPI::v59(VAPI::v50(1)).
-// Slots are spaced at four bytes; only the four calls this module makes need
-// real signatures.
-
 int __fastcall WSPopupFontInit(void *api2d);
 void __fastcall WSPopupFontSetMode(int mode);
 void __stdcall WSPopupFontSetScale(float sx, float sy);
 
-// The path helper allocated by the font manager: current directory plus the
-// INI directory and file name, the localized interface.ini path and the
-// language token. 0x700 bytes.
-
-// One field of an IDF record (132 bytes).
-
-// One cached glyph/font entry. The destructor releases the leading GDI
-// object and steps by 0xD0C bytes.
 struct WSPOPUP_FONT_ENTRY
 {
-    HGDIOBJ handle;      // +0x0000
-    byte unk_04[0xD08];  // +0x0004 .. +0x0D0B
+    HGDIOBJ handle;
+    byte unk_04[0xD08];
 };
 
-// The font helper allocated by Init. 0x9FD6C bytes.
 class WSPOPUP_FONT
 {
 public:
     WSPOPUP_FONT(VAPI *api, void *api2d);
     ~WSPOPUP_FONT();
 
-    VAPI *m_api;                        // +0x00000
-    API2D *m_api2d;                     // +0x00004
-    int m_surface;                      // +0x00008
-    dword m_dc;                         // +0x0000C
-    long unk_10;                        // +0x00010
-    float m_scale;                      // +0x00014
-    long unk_18;                        // +0x00018
-    long unk_1C;                        // +0x0001C
-    long unk_20;                        // +0x00020
-    long m_avgR;                        // +0x00024
-    long m_avgG;                        // +0x00028
-    long m_avgB;                        // +0x0002C
-    long m_hasAvg;                      // +0x00030
-    LOCALIZED_PATH *m_path;             // +0x00034
-    byte unk_38[0x108];                 // +0x00038 .. +0x0013F
-    WSPOPUP_FONT_ENTRY m_entries[195];  // +0x00140 .. +0x9F0A3
-    byte m_tail[0xC04];                 // +0x9F164 .. +0x9FD67
-    int m_count;                        // +0x9FD68
+    VAPI *m_api;
+    API2D *m_api2d;
+    int m_surface;
+    dword m_dc;
+    long unk_10;
+    float m_scale;
+    long unk_18;
+    long unk_1C;
+    long unk_20;
+    long m_avgR;
+    long m_avgG;
+    long m_avgB;
+    long m_hasAvg;
+    LOCALIZED_PATH *m_path;
+    byte unk_38[0x108];
+    WSPOPUP_FONT_ENTRY m_entries[195];
+    byte m_tail[0xC04];
+    int m_count;
 };
 
-// Typed cursor over the message payload starting at message->reserved.
-// The popup list entity. 0x4434 bytes.
 class WSPOPUP : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
@@ -91,49 +76,48 @@ public:
     void SetScroll(int dir);
     dword InitResources();
 
-    VAPI *m_api;              // +0x084
-    SERVICE *m_service;       // +0x088
-    API2D *m_api2d;           // +0x08C
-    long unk_90;              // +0x090
-    long m_ready;             // +0x094
-    long unk_98;              // +0x098
-    long m_screenW;           // +0x09C
-    long m_screenH;           // +0x0A0
-    long unk_A4;              // +0x0A4
-    RECT_F m_rect;            // +0x0A8 .. +0x0B7
-    byte unk_B8[0xC0];        // +0x0B8 .. +0x177
-    long unk_178;             // +0x178
-    long m_font;              // +0x17C
-    long m_count;             // +0x180
-    char m_items[16][0x400];  // +0x184 .. +0x4183
-    long unk_4184;            // +0x4184
-    long unk_4188;            // +0x4188
-    long m_countdownEnabled;  // +0x418C
-    long m_countdown;         // +0x4190
-    long m_enabled;           // +0x4194
-    long unk_4198;            // +0x4198
-    byte unk_419C[0x40];      // +0x419C .. +0x41DB
-    dword m_color;            // +0x41DC
-    long m_lineHeight;        // +0x41E0
-    long m_fontHeight;        // +0x41E4
-    char m_fontName[0x100];   // +0x41E8 .. +0x42E7
-    WSPOPUP_FONT *m_fontObj;  // +0x42E8
-    byte unk_42EC[0x18];      // +0x42EC .. +0x4303
-    float m_scrollX;          // +0x4304
-    float m_scrollY;          // +0x4308
-    float m_velX;             // +0x430C
-    float m_velY;             // +0x4310
-    long m_scrollState;       // +0x4314
-    long m_scrollMode;        // +0x4318
-    long m_timeNeg;           // +0x431C
-    long m_timePos;           // +0x4320
-    long m_scrollNotify;      // +0x4324
-    long m_panelTexture;      // +0x4328
-    PANEL m_panel;            // +0x432C .. +0x4423
-    RECT m_panelRect;         // +0x4424 .. +0x4433
+    VAPI *m_api;
+    SERVICE *m_service;
+    API2D *m_api2d;
+    long unk_90;
+    long m_ready;
+    long unk_98;
+    long m_screenW;
+    long m_screenH;
+    long unk_A4;
+    RECT_F m_rect;
+    byte unk_B8[0xC0];
+    long unk_178;
+    long m_font;
+    long m_count;
+    char m_items[16][0x400];
+    long unk_4184;
+    long unk_4188;
+    long m_countdownEnabled;
+    long m_countdown;
+    long m_enabled;
+    long unk_4198;
+    byte unk_419C[0x40];
+    dword m_color;
+    long m_lineHeight;
+    long m_fontHeight;
+    char m_fontName[0x100];
+    WSPOPUP_FONT *m_fontObj;
+    byte unk_42EC[0x18];
+    float m_scrollX;
+    float m_scrollY;
+    float m_velX;
+    float m_velY;
+    long m_scrollState;
+    long m_scrollMode;
+    long m_timeNeg;
+    long m_timePos;
+    long m_scrollNotify;
+    long m_panelTexture;
+    PANEL m_panel;
+    RECT m_panelRect;
 };
 
-// The second registered class: same layout and overrides only Init.
 class WSPOPUP2 : public WSPOPUP
 {
 public:

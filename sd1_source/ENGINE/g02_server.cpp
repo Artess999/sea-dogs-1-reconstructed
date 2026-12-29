@@ -6,21 +6,15 @@
 #include "game_entity.h"
 #include "g02_server.h"
 
-// ---------------------------------------------------------------------------
-// Group-owned globals.
-// ---------------------------------------------------------------------------
-
 char g_consoleLines[4][256];
 int g_renderedItemCount;
 dword g_renderTicks;
-int g_frameValue;  // ref 0x7C8D20
+int g_frameValue;
 int g_soundCount;
 int g_soundBufferCount;
 
-// 0x431CB8: 1 / 1048576 (float bit pattern 0x35800000).
 const float g_mbScale = 9.5367431640625e-07f;
 
-// 0x437420: obfuscated credits string (xor 0x55).
 const unsigned char g_creditsEncoded[0x25] = {
     0x7D, 0x14, 0x7C, 0x75, 0x11, 0x38, 0x3C, 0x21, 0x27, 0x2C, 0x75, 0x11, 0x30, 0x38, 0x2C, 0x34, 0x3B, 0x3A, 0x23,
     0x26, 0x3E, 0x2C, 0x75, 0x73, 0x75, 0x1B, 0x3C, 0x36, 0x3E, 0x75, 0x16, 0x3D, 0x3C, 0x27, 0x3E, 0x3A, 0x23};
@@ -33,10 +27,6 @@ static void AppendTraceText(const char *text)
 char g_traceMessageBuffer[260];
 const float g_cameraAngleSpeed = 0.001f;
 
-// ---------------------------------------------------------------------------
-// 0x41EB30
-// ---------------------------------------------------------------------------
-
 int ENGINE_SERVER::QueueMessage(const void *message)
 {
     ENGINE_STREAM_PACKET packet = *(const ENGINE_STREAM_PACKET *)message;
@@ -47,10 +37,6 @@ int ENGINE_SERVER::QueueMessage(const void *message)
     m_messageSize = newLength;
     return 1;
 }
-
-// ---------------------------------------------------------------------------
-// 0x41EBA0
-// ---------------------------------------------------------------------------
 
 int ENGINE_SERVER::PushEvent(dword message, dword wParam, dword lParam)
 {
@@ -63,10 +49,6 @@ int ENGINE_SERVER::PushEvent(dword message, dword wParam, dword lParam)
     ++m_eventCount;
     return 1;
 }
-
-// ---------------------------------------------------------------------------
-// 0x41EC00
-// ---------------------------------------------------------------------------
 
 void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG *config, int directCopy)
 {
@@ -154,10 +136,6 @@ trace_log:
 
     ViewAs<G04_INI_FILE>(&g_iniName)->Save(&m_config);
 }
-
-// ---------------------------------------------------------------------------
-// 0x41EF10 : SERVER::HardwareRestart
-// ---------------------------------------------------------------------------
 
 int SERVER::HardwareRestart()
 {
@@ -293,10 +271,6 @@ int SERVER::HardwareRestart()
         throw;
     }
 }
-
-// ---------------------------------------------------------------------------
-// 0x41F390 : SERVER::Init
-// ---------------------------------------------------------------------------
 
 int SERVER::Init(HWND hwnd)
 {
@@ -527,10 +501,6 @@ int SERVER::Init(HWND hwnd)
     }
 }
 
-// ---------------------------------------------------------------------------
-// 0x41FC80 : SERVER::Shutdown
-// ---------------------------------------------------------------------------
-
 int ENGINE_SERVER::Shutdown()
 {
     while (m_unk_36B78)
@@ -596,18 +566,10 @@ int ENGINE_SERVER::Shutdown()
     return 1;
 }
 
-// ---------------------------------------------------------------------------
-// 0x41FDE0
-// ---------------------------------------------------------------------------
-
 int ENGINE_SERVER::OpenResourceStub(int, dword)
 {
     return -1;
 }
-
-// ---------------------------------------------------------------------------
-// 0x41FDF0
-// ---------------------------------------------------------------------------
 
 int ENGINE_SERVER::LoadResourceByName(int type, const char *name)
 {
@@ -669,10 +631,6 @@ int ENGINE_SERVER::LoadResourceByName(int type, const char *name)
     }
 }
 
-// ---------------------------------------------------------------------------
-// 0x41FFE0
-// ---------------------------------------------------------------------------
-
 void ENGINE_SERVER::ReleaseLoadedResource(void *resource)
 {
     GAME_ENTITY *res = ViewAs<GAME_ENTITY>(resource);
@@ -689,16 +647,10 @@ void ENGINE_SERVER::ReleaseLoadedResource(void *resource)
     }
 }
 
-// ---------------------------------------------------------------------------
-// 0x420020
-// ---------------------------------------------------------------------------
-
 int ENGINE_SERVER::SetErrorText(const char *text)
 {
     char *buffer = g_traceBuffer;
 
-    // Single pass over the buffer update; every skip path leaves the loop
-    // for the shared log tail.
     do
     {
         if (buffer == 0)
@@ -739,10 +691,6 @@ int ENGINE_SERVER::SetErrorText(const char *text)
     return result;
 }
 
-// ---------------------------------------------------------------------------
-// 0x420120
-// ---------------------------------------------------------------------------
-
 void SERVER::Realize()
 {
     try
@@ -776,10 +724,6 @@ void SERVER::Realize()
         throw;
     }
 }
-
-// ---------------------------------------------------------------------------
-// 0x420220
-// ---------------------------------------------------------------------------
 
 void SERVER::Realize_Core()
 {
@@ -887,7 +831,6 @@ void SERVER::Realize_Core()
     }
 }
 
-// Capacity of the SERVER core slot/index tables (m_cores, m_coreIndexMap).
 struct G02_ServerLimits
 {
     enum
@@ -895,10 +838,6 @@ struct G02_ServerLimits
         CoreSlotCount = 1024,
     };
 };
-
-// ---------------------------------------------------------------------------
-// 0x4205C0
-// ---------------------------------------------------------------------------
 
 void SERVER::Realize_Layers()
 {
@@ -1098,10 +1037,6 @@ void SERVER::Realize_Layers()
     }
 }
 
-// ---------------------------------------------------------------------------
-// 0x420C70
-// ---------------------------------------------------------------------------
-
 void ENGINE_SERVER::RenderCoreItem(int handle, int itemIndex)
 {
     if (m_coreCount <= 0)
@@ -1136,10 +1071,6 @@ void ENGINE_SERVER::RenderCoreItem(int handle, int itemIndex)
     }
     ViewAs<G04_CACHE>(&g_geometryCache)->DrawInstance(handle, item->m.m_id);
 }
-
-// ---------------------------------------------------------------------------
-// 0x420D80
-// ---------------------------------------------------------------------------
 
 void SERVER::ProcessSystemMessages()
 {
@@ -1178,10 +1109,6 @@ void SERVER::ProcessSystemMessages()
         throw;
     }
 }
-
-// ---------------------------------------------------------------------------
-// 0x420F00
-// ---------------------------------------------------------------------------
 
 int ENGINE_SERVER::LoadModule(const char *name)
 {
@@ -1240,10 +1167,6 @@ int ENGINE_SERVER::LoadModule(const char *name)
     return index;
 }
 
-// ---------------------------------------------------------------------------
-// 0x421110
-// ---------------------------------------------------------------------------
-
 int ENGINE_SERVER::RegisterData(const char *name)
 {
     if (!name)
@@ -1285,10 +1208,6 @@ int ENGINE_SERVER::RegisterData(const char *name)
     return index;
 }
 
-// ---------------------------------------------------------------------------
-// 0x421250
-// ---------------------------------------------------------------------------
-
 int ENGINE_SERVER::OpenResourceByName(const char *moduleName, const char *dataName)
 {
     const char *module;
@@ -1326,20 +1245,12 @@ int ENGINE_SERVER::OpenResourceByName(const char *moduleName, const char *dataNa
     return (moduleIndex & 0xFFFF) | (dataIndex << 16);
 }
 
-// ---------------------------------------------------------------------------
-// 0x421300
-// ---------------------------------------------------------------------------
-
 int ENGINE_SERVER::InvokeModuleCreate(dword handle)
 {
     int moduleIndex = (int)handle & 0xFFFF;
     int dataIndex = ((int)handle >> 16) & 0xFFFF;
     return PointerToInt(g_server.m_modules[moduleIndex].createProc((int)&m_data[dataIndex].name));
 }
-
-// ---------------------------------------------------------------------------
-// 0x421340
-// ---------------------------------------------------------------------------
 
 void ENGINE_SERVER::ReleaseResource(dword handle)
 {
@@ -1360,10 +1271,6 @@ void ENGINE_SERVER::ReleaseResource(dword handle)
     --m_data[dataIndex].refCount;
 }
 
-// ---------------------------------------------------------------------------
-// 0x4213C0
-// ---------------------------------------------------------------------------
-
 int ENGINE_SERVER::GetResourceNames(dword handle, char **moduleName, char **dataName)
 {
     int moduleIndex = (int)handle & 0xFFFF;
@@ -1380,10 +1287,6 @@ int ENGINE_SERVER::GetResourceNames(dword handle, char **moduleName, char **data
     return 1;
 }
 
-// ---------------------------------------------------------------------------
-// 0x421420
-// ---------------------------------------------------------------------------
-
 void ENGINE_SERVER::ReleaseModule(int index)
 {
     if (index < 0 || index >= m_moduleCount)
@@ -1395,10 +1298,6 @@ void ENGINE_SERVER::ReleaseModule(int index)
         --m_loadedModules;
     }
 }
-
-// ---------------------------------------------------------------------------
-// 0x421470
-// ---------------------------------------------------------------------------
 
 void ENGINE_SERVER::ReleaseModuleByName(const char *name)
 {
@@ -1415,10 +1314,6 @@ void ENGINE_SERVER::ReleaseModuleByName(const char *name)
         }
     }
 }
-
-// ---------------------------------------------------------------------------
-// 0x421500
-// ---------------------------------------------------------------------------
 
 void ENGINE_SERVER::UnloadByName(const char *argModule, const char *argData)
 {
@@ -1469,10 +1364,6 @@ void ENGINE_SERVER::UnloadByName(const char *argModule, const char *argData)
     }
 }
 
-// ---------------------------------------------------------------------------
-// 0x421620
-// ---------------------------------------------------------------------------
-
 int ENGINE_SERVER::FindModule(const char *name)
 {
     for (int i = 0; i < m_moduleCount; ++i)
@@ -1482,10 +1373,6 @@ int ENGINE_SERVER::FindModule(const char *name)
     }
     return -1;
 }
-
-// ---------------------------------------------------------------------------
-// 0x421690
-// ---------------------------------------------------------------------------
 
 int ENGINE_SERVER::FindResourceHandle(const char *argModule, const char *argData)
 {
@@ -1535,10 +1422,6 @@ int ENGINE_SERVER::FindResourceHandle(const char *argModule, const char *argData
 
     return (moduleIndex & 0xFFFF) | (dataIndex << 16);
 }
-
-// ---------------------------------------------------------------------------
-// 0x421770
-// ---------------------------------------------------------------------------
 
 void *SERVER::Transfer_Message(MESSAGE *message)
 {
@@ -1595,10 +1478,6 @@ void *SERVER::Transfer_Message(MESSAGE *message)
     }
 }
 
-// ---------------------------------------------------------------------------
-// 0x421940
-// ---------------------------------------------------------------------------
-
 int SERVER::ProcessMessages()
 {
     try
@@ -1642,11 +1521,6 @@ int SERVER::ProcessMessages()
         throw;
     }
 }
-
-// ---------------------------------------------------------------------------
-// 0x421A50 : system message processor (switch; the reference jump table at
-// 0x421BF0 is compiler-generated data for this switch).
-// ---------------------------------------------------------------------------
 
 void *ENGINE_SERVER::ProcessSystemMessage(MESSAGE *message)
 {
@@ -1712,10 +1586,6 @@ void *ENGINE_SERVER::ProcessSystemMessage(MESSAGE *message)
     }
 }
 
-// ---------------------------------------------------------------------------
-// 0x421C20
-// ---------------------------------------------------------------------------
-
 int ENGINE_SERVER::CreateCore(const char *fileName)
 {
     if (m_coreCount >= 1024)
@@ -1748,10 +1618,6 @@ int ENGINE_SERVER::CreateCore(const char *fileName)
     return slot;
 }
 
-// ---------------------------------------------------------------------------
-// 0x421D90
-// ---------------------------------------------------------------------------
-
 int ENGINE_SERVER::GetCoreIndex(int handle)
 {
     if (m_coreCount <= 0)
@@ -1764,10 +1630,6 @@ int ENGINE_SERVER::GetCoreIndex(int handle)
     return index;
 }
 
-// ---------------------------------------------------------------------------
-// 0x421DD0
-// ---------------------------------------------------------------------------
-
 int ENGINE_SERVER::GetCoreId(int handle)
 {
     if (handle < 0 || handle >= m_coreCount)
@@ -1777,10 +1639,6 @@ int ENGINE_SERVER::GetCoreId(int handle)
         return -1;
     return core->m_layerTag;
 }
-
-// ---------------------------------------------------------------------------
-// 0x421E00
-// ---------------------------------------------------------------------------
 
 int ENGINE_SERVER::DestroyCore(int handle)
 {
@@ -1809,10 +1667,6 @@ int ENGINE_SERVER::DestroyCore(int handle)
     return 1;
 }
 
-// ---------------------------------------------------------------------------
-// 0x421ED0
-// ---------------------------------------------------------------------------
-
 int ENGINE_SERVER::IsCoreValid(int handle)
 {
     if (m_coreCount > 0 && handle >= 0 && handle < 1024)
@@ -1823,10 +1677,6 @@ int ENGINE_SERVER::IsCoreValid(int handle)
     }
     return 0;
 }
-
-// ---------------------------------------------------------------------------
-// 0x421F20
-// ---------------------------------------------------------------------------
 
 int ENGINE_SERVER::SetCoreState(int handle, int shareMode, int paused, int shareLimit)
 {
@@ -1843,10 +1693,6 @@ int ENGINE_SERVER::SetCoreState(int handle, int shareMode, int paused, int share
     return 1;
 }
 
-// ---------------------------------------------------------------------------
-// 0x421F90
-// ---------------------------------------------------------------------------
-
 void *ENGINE_SERVER::GetCoreVisual(int handle)
 {
     if (handle == -1)
@@ -1859,10 +1705,6 @@ void *ENGINE_SERVER::GetCoreVisual(int handle)
         return 0;
     return &core->m_baseApi;
 }
-
-// ---------------------------------------------------------------------------
-// 0x421FF0
-// ---------------------------------------------------------------------------
 
 int ENGINE_SERVER::MoveCoreZOrder(int handle, int direction)
 {
@@ -1905,10 +1747,6 @@ int ENGINE_SERVER::MoveCoreZOrder(int handle, int direction)
     }
     return 1;
 }
-
-// ---------------------------------------------------------------------------
-// 0x422120
-// ---------------------------------------------------------------------------
 
 int ENGINE_SERVER::SetWorldState(int mode, int handle, int value)
 {

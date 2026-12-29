@@ -49,8 +49,6 @@ long GAME_ENTITY::Realize(dword, long)
     return 1;
 }
 
-// ---- module data ---------------------------------------------------------
-
 extern TRAIL_CLIP_VERTEX g_polyBufferA[16];
 extern TRAIL_CLIP_VERTEX g_polyBufferB[16];
 

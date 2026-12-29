@@ -21,30 +21,27 @@
 
 struct MENU_UI_SLOT
 {
-    char m_text[0x80];    // +0x000
-    char m_text1[0x100];  // +0x080
-    int m_x;              // +0x180
-    int m_y;              // +0x184
-    int unk_188[2];       // +0x188
-    int m_type;           // +0x190
-    int m_surfaces[4];    // +0x194
-    byte pad_1A4[0x28];   // +0x1A4
-    void *m_widget;       // +0x1CC
+    char m_text[0x80];
+    char m_text1[0x100];
+    int m_x;
+    int m_y;
+    int unk_188[2];
+    int m_type;
+    int m_surfaces[4];
+    byte pad_1A4[0x28];
+    void *m_widget;
 };
 
-// Shared prefix of KeyControlsWindow and MainMenuWindow (10 button slots,
-// 64 title slots, overlay manager at +0x8680; reference vtable slot 5
-// 0x100024a0 is one shared body for both screens).
 class UI_2D;
 
 class MenuScreenBase : public UI_WINDOW_BASE
 {
 public:
-    virtual int MouseMove(int delta);  // slot 5 0x100024a0
+    virtual int MouseMove(int delta);
 
-    MENU_UI_SLOT m_buttonSlots[10];  // +0x0060 .. +0x127F
-    MENU_UI_SLOT m_titles[64];       // +0x1280 .. +0x867F
-    UI_2D *m_ui2d;                   // +0x8680
+    MENU_UI_SLOT m_buttonSlots[10];
+    MENU_UI_SLOT m_titles[64];
+    UI_2D *m_ui2d;
 };
 
 class LOCALIZED_PATH;
@@ -65,9 +62,6 @@ class MessageBoxWindow;
 class OptionsWindow;
 class SaveGameWindow;
 
-// ---------------------------------------------------------------------------
-// Module globals.
-// ---------------------------------------------------------------------------
 extern LOCALIZED_PATH *g_menuPath;
 extern FONT *g_menuFont;
 extern VAPI *g_vapi;
@@ -89,7 +83,6 @@ extern dword g_defaultFaceImage;
 extern dword g_playerExperience;
 extern void *g_gameObject;
 extern dword g_playerItems;
-
 
 extern dword g_keyCaptureFlag;
 extern dword g_textShadowImage;

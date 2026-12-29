@@ -21,9 +21,6 @@ union SMOKE_FIELD
     float f;
 };
 
-// One vertex of the 32-byte face record SERVICE::DrawClippedPolygon draws.
-
-// The 0x234 fire-fort effect embedded in every smoke cloud.
 extern SOUND_API *g_soundService;
 
 class CFireFort
@@ -46,40 +43,39 @@ public:
         dword u;
     };
 
-    SMOKE_TIME m_elapsed;          // +0x004
-    SMOKE_TIME m_duration;         // +0x008
-    float m_invDuration;           // +0x00C
-    float m_phase[4];              // +0x010 .. +0x01F
-    TEXTURED_VERTEX3 m_faces[16];  // +0x020 .. +0x21F
-    float m_extentX;               // +0x220 base footprint extent X
-    float m_extentZ;               // +0x224 base footprint extent Z
-    long m_flags;                  // +0x228
-    long m_handle;                 // +0x22C
-    byte m_started;                // +0x230
-    byte m_pad231[3];              // +0x231 .. +0x233
+    SMOKE_TIME m_elapsed;
+    SMOKE_TIME m_duration;
+    float m_invDuration;
+    float m_phase[4];
+    TEXTURED_VERTEX3 m_faces[16];
+    float m_extentX;
+    float m_extentZ;
+    long m_flags;
+    long m_handle;
+    byte m_started;
+    byte m_pad231[3];
 };
 
-// One of the 32 smoke clouds in CSmokeContainer.
 struct SMOKE_PARTICLE
 {
-    float life;        // +0x00
-    float lifeSpeed;   // +0x04
-    float x;           // +0x08
-    float y;           // +0x0C
-    float z;           // +0x10
-    float ctrlX;       // +0x14
-    float ctrlY;       // +0x18
-    float ctrlZ;       // +0x1C
-    float targetX;     // +0x20
-    float targetY;     // +0x24
-    float targetZ;     // +0x28
-    float alphaCtrl;   // +0x2C
-    float alphaStart;  // +0x30
-    float frame;       // +0x34
-    float size;        // +0x38
-    float sizeSpeed;   // +0x3C
-    byte flag;         // +0x40
-    byte pad[3];       // +0x41 .. +0x43
+    float life;
+    float lifeSpeed;
+    float x;
+    float y;
+    float z;
+    float ctrlX;
+    float ctrlY;
+    float ctrlZ;
+    float targetX;
+    float targetY;
+    float targetZ;
+    float alphaCtrl;
+    float alphaStart;
+    float frame;
+    float size;
+    float sizeSpeed;
+    byte flag;
+    byte pad[3];
 };
 
 class CSmoke
@@ -106,29 +102,28 @@ public:
         m_fire.Reset();
     }
 
-    byte m_active;                   // +0x004
-    byte m_pad05[3];                 // +0x005 .. +0x007
-    float m_duration;                // +0x008
-    float m_invDuration;             // +0x00C
-    float m_elapsed;                 // +0x010
-    byte m_parity;                   // +0x014
-    byte m_pad15[3];                 // +0x015 .. +0x017
-    dword m_countdown;               // +0x018
-    float m_localX;                  // +0x01C
-    float m_localY;                  // +0x020
-    float m_localZ;                  // +0x024
-    float m_worldX;                  // +0x028
-    float m_worldY;                  // +0x02C
-    float m_worldZ;                  // +0x030
-    SMOKE_PARTICLE m_particles[32];  // +0x034 .. +0x8B3
-    float m_fade;                    // +0x8B4
-    float m_size;                    // +0x8B8
-    CFireFort m_fire;                // +0x8BC .. +0xAEF
-    dword m_spawnAccum;              // +0xAF0
-    long m_texture;                  // +0xAF4
+    byte m_active;
+    byte m_pad05[3];
+    float m_duration;
+    float m_invDuration;
+    float m_elapsed;
+    byte m_parity;
+    byte m_pad15[3];
+    dword m_countdown;
+    float m_localX;
+    float m_localY;
+    float m_localZ;
+    float m_worldX;
+    float m_worldY;
+    float m_worldZ;
+    SMOKE_PARTICLE m_particles[32];
+    float m_fade;
+    float m_size;
+    CFireFort m_fire;
+    dword m_spawnAccum;
+    long m_texture;
 };
 
-// The exported container entity: 0x158 base + 32 clouds + api/service/coord.
 class CSmokeContainer : public GAME_ENTITY
 {
 public:
@@ -137,27 +132,26 @@ public:
     virtual long Realize(dword delta, long viewIndex);
     virtual long ProcessMessage(LPBYTE data);
 
-    CSmoke m_smoke[32];        // +0x158 .. +0x16057
-    VAPI *m_api;               // +0x16058
-    SERVICE *m_service;        // +0x1605C
-    COORDINATOR *m_coord;      // +0x16060
+    CSmoke m_smoke[32];
+    VAPI *m_api;
+    SERVICE *m_service;
+    COORDINATOR *m_coord;
 };
 
 struct SMOKE_MESSAGE_BODY
 {
-    dword duration;     // +0x00
-    long flags;         // +0x04
-    float x;            // +0x08
-    float y;            // +0x0C
-    float z;            // +0x10
-    float fireExtentX;  // +0x14 base footprint extent X
-    float fireExtentZ;  // +0x18 base footprint extent Z
+    dword duration;
+    long flags;
+    float x;
+    float y;
+    float z;
+    float fireExtentX;
+    float fireExtentZ;
 };
 
-// Type 0x0E payload for CSmokeContainer::ProcessMessage.
 struct SMOKE_MESSAGE_0E
 {
-    MESSAGE_HEAD head;  // +0x00
+    MESSAGE_HEAD head;
 
     union
     {

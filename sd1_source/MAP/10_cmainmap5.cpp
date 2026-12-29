@@ -1,4 +1,3 @@
-// CMainMap messages, callbacks, and event helpers.
 #include <windows.h>
 #include "ui_types.h"
 #include <stdio.h>

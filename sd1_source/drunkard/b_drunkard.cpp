@@ -108,7 +108,6 @@ long DRUNKARD::ProcessMessage(LPBYTE pData)
                 m_currentFrame = framePtr;
                 m_modelName[4] = 0;
 
-                // Four-character frame tags plus the NUL copied into name[4].
                 if (strcmp(m_modelName, "btl1") == 0)
                     m_btl1[m_btl1Count++] = m_currentFrame;
                 if (strcmp(m_modelName, "btl2") == 0)

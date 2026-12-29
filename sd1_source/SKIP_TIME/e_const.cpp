@@ -1,4 +1,3 @@
-// Module floating constants in reference .rdata order.
 extern const double g_pi = 3.141592653589793;
 extern const double g_inv2Pi = 0.15915494309189535;
 extern const double g_twoPi = 6.283185307179586;

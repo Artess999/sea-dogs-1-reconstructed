@@ -4,8 +4,8 @@
 #include <math.h>
 #include "g07_geometry.h"
 
-extern const float g_f_zero;   // 0x4312A0 (g12_math.cpp)
-extern const double g_d_zero;  // 0x4312A8 (g12_math.cpp)
+extern const float g_f_zero;
+extern const double g_d_zero;
 
 static __inline void TransformWorldToObject(const GeometryObject *object, float posX, float posY, float posZ,
                                             const float *start, const float *end, float startLocal[3],
@@ -25,7 +25,6 @@ static __inline void TransformWorldToObject(const GeometryObject *object, float 
     endLocal[2] = ez * object->m_row2[2] + ey * object->m_row2[1] + ex * object->m_row2[0];
 }
 
-// 0x405c70
 char EngineGeometry::TraceBsp(BspNode *node, const double *start, const double *end)
 {
     double startDistance;
@@ -170,7 +169,6 @@ static __inline CVECTOR GeometryCrossVector(const CVECTOR &a, const CVECTOR &b)
     r.z = a.x * b.y - a.y * b.x;
     return r;
 }
-// 0x4055e0
 char EngineGeometry::TraceMeshTriangles(const float *start, const float *end, int model)
 {
     char result = 0;
@@ -302,7 +300,6 @@ static __inline GeometryVec3 GeometryCrossInline(const float *left, const float 
     return result;
 }
 
-// 0x406130
 char EngineGeometry::IntersectMesh(GeometryMesh *mesh, const float *start, const float *end)
 {
     char result = 0;
@@ -408,7 +405,6 @@ static __inline char SkipByBoundingSphere(const GeometryObject *object, const fl
     return !(distSq < radius * radius);
 }
 
-// 0x404d00
 float EngineGeometry::TraceModel(int model, const float *start, const float *end, dword *objectIdOut, dword *groupOut,
                                  dword *triangleOut, float *normalOut, dword flags, const dword *idList)
 {

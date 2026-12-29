@@ -24,15 +24,9 @@ class CANNON_ENTITY;
 class CANNON_LIGHT;
 class CANNON;
 
-// Extended world data embedded in CANNON (starts at +0x158).
 #include "world_data.h"
 #include "ui_globals.h"
 
-// The key table returned by event 0xBD4.
-
-// Render node returned by the context-2 service.
-
-// One light node attached to a cannonball (0x30 bytes).
 class CANNON_LIGHT
 {
 public:
@@ -42,21 +36,17 @@ public:
     void Launch(float x, float y, float z, float vx, float vy, float vz);
     void Update(dword delta);
 
-    float m_posX;         // +0x04
-    float m_posY;         // +0x08
-    float m_posZ;         // +0x0C
-    CVECTOR m_velocity;   // +0x10 .. +0x1B
-    long m_handle;        // +0x1C
-    int m_timer;          // +0x20
-    RENDER_NODE *m_node;  // +0x24
-    SERVICE *m_service;   // +0x28
-    float m_angle;        // +0x2C
+    float m_posX;
+    float m_posY;
+    float m_posZ;
+    CVECTOR m_velocity;
+    long m_handle;
+    int m_timer;
+    RENDER_NODE *m_node;
+    SERVICE *m_service;
+    float m_angle;
 };
 
-// The log object returned by VAPI slot 12.
-
-
-// Engine object returned by VAPI::v40.
 class CANNON_ENTITY
 {
 public:
@@ -70,79 +60,72 @@ public:
     virtual dword LoadState(dword state);
     virtual dword CreateState(dword state, dword mode);
 
-    byte pad_004[0x3C];  // +0x004 .. +0x03F
-    byte m_flags;        // +0x040 flags
-    byte pad_041[0x0F];  // +0x041 .. +0x04F
-    PLAYER *m_ship;      // +0x050
-    byte pad_054[0xB0];  // +0x054 .. +0x103
-    float m_axisX;       // +0x104
-    float m_axisY;       // +0x108
-    float m_axisZ;       // +0x10C
-    byte pad_110[0x10];  // +0x110 .. +0x11F
-    float m_maxY;        // +0x120
-    byte pad_124[0x1C];  // +0x124 .. +0x13F
-    float m_posX;        // +0x140
-    float m_posY;        // +0x144
-    float m_posZ;        // +0x148
-    float m_pitch;       // +0x14C
-    float m_yaw;         // +0x150
-    float m_roll;        // +0x154
+    byte pad_004[0x3C];
+    byte m_flags;
+    byte pad_041[0x0F];
+    PLAYER *m_ship;
+    byte pad_054[0xB0];
+    float m_axisX;
+    float m_axisY;
+    float m_axisZ;
+    byte pad_110[0x10];
+    float m_maxY;
+    byte pad_124[0x1C];
+    float m_posX;
+    float m_posY;
+    float m_posZ;
+    float m_pitch;
+    float m_yaw;
+    float m_roll;
 };
 
-// One target record (0x108 bytes) in the target table.
 struct CANNON_TARGET_RECORD
 {
-    int id;               // +0x000
-    PLAYER *ship;         // +0x004
-    byte pad_008[0x100];  // +0x008 .. +0x107
+    int id;
+    PLAYER *ship;
+    byte pad_008[0x100];
 };
 
-// One gun record (0x2C bytes) at CANNON + 0x33E74.
 struct CANNON_GUN
 {
-    CVECTOR m_localPosition;  // +0x00 .. +0x0B
-    CVECTOR m_localRotation;  // +0x0C .. +0x17
-    int unk_18;            // +0x18
-    int m_active;  // +0x1C
-    int m_bort;    // +0x20
-    int m_timer;   // +0x24
-    int m_firing;  // +0x28
+    CVECTOR m_localPosition;
+    CVECTOR m_localRotation;
+    int unk_18;
+    int m_active;
+    int m_bort;
+    int m_timer;
+    int m_firing;
 };
 
-// One bort slot (0x38 bytes) at CANNON + 0x33D50.
 struct CANNON_BORT
 {
-    CVECTOR aim;             // +0x00 .. +0x0B
-    float m_pitch;           // +0x0C
-    float m_yaw;             // +0x10
-    float m_roll;            // +0x14
-    int m_reloadTimer;       // +0x18
-    int m_gunCount;          // +0x1C
-    int unk_20;              // +0x20
-    float m_targetDistance;  // +0x24
-    int m_reloadTime;        // +0x28
-    float m_fireRange;       // +0x2C
-    float m_damage;          // +0x30
-    float m_dispersion;      // +0x34
+    CVECTOR aim;
+    float m_pitch;
+    float m_yaw;
+    float m_roll;
+    int m_reloadTimer;
+    int m_gunCount;
+    int unk_20;
+    float m_targetDistance;
+    int m_reloadTime;
+    float m_fireRange;
+    float m_damage;
+    float m_dispersion;
 };
 
-// Message payloads (message + 0x10 onward).
-
-// Typed cursor over the message payload.
-// Plane engagement record returned by event 2300.
 struct CANNON_HIT_RECORD
 {
-    dword m_id;     // +0x00
-    void *m_ship;   // +0x04
-    dword unk_08;   // +0x08
-    dword m_flags;  // +0x0C
+    dword m_id;
+    void *m_ship;
+    dword unk_08;
+    dword m_flags;
 };
 
 struct CANNON_WEAPON_TYPE
 {
-    float reloadTime;  // +0x00
-    float fireRange;   // +0x04
-    float damage;      // +0x08
+    float reloadTime;
+    float fireRange;
+    float damage;
 };
 
 class CANNON : public GAME_ENTITY
@@ -193,61 +176,61 @@ public:
     void Fire();
     void AddLight(float x, float y, float z, float vx, float vy, float vz, float angle);
 
-    WORLD_DATA m_world;                    // +0x158 .. +0x339DB
-    CANNON_LIGHT m_lights[4];              // +0x339DC .. +0x33A9B
-    VAPI *m_api;                           // +0x33A9C
-    VAPI_DISPATCH_OBJECT *m_dispatch;      // +0x33AA0
-    VAPI_DISPATCH_OBJECT *m_dispatch2;     // +0x33AA4
-    SOUND_API *m_soundService;             // +0x33AA8
-    SERVICE *m_renderService;              // +0x33AAC
-    byte pad_33AB0[0x08];                  // +0x33AB0 .. +0x33AB7
-    PLAYER *m_ship;                        // +0x33AB8
-    PLAYER *m_flagship;                    // +0x33ABC
-    char m_message[0x100];                 // +0x33AC0 .. +0x33BBF
-    int m_messageTimer;                    // +0x33BC0
-    long m_soundHandle;                    // +0x33BC4
-    int unk_33BC8;                         // +0x33BC8
-    int m_fortId;                          // +0x33BCC
-    CANNON_WEAPON_TYPE m_weaponTypes[32];  // +0x33BD0 .. +0x33D4F
-    CANNON_BORT m_borts[5];                // +0x33D50 .. +0x33E67
-    int m_bortsLoaded;                     // +0x33E68
-    int m_initialReloadPending;            // +0x33E6C
-    int m_ready;                           // +0x33E70
-    CANNON_GUN m_guns[128];                // +0x33E74 .. +0x35473
-    FORT_CANNON_SHOT *m_fortShots;         // +0x35474
-    int m_fortShotCount;                   // +0x35478
-    int m_cannonCount;                     // +0x3547C
-    char m_lastAmmoName[0x20];             // +0x35480 .. +0x3549F
-    int m_manualAim;                       // +0x354A0
-    float m_aimPointX;                     // +0x354A4
-    float m_aimPointZ;                     // +0x354A8
-    int m_preserveReload;                  // +0x354AC
-    byte pad_354B0[0x38];                  // +0x354B0 .. +0x354E7
-    float m_fireRangeMod;                  // +0x354E8
-    byte pad_354EC[0x0C];                  // +0x354EC .. +0x354F7
-    int m_usingKnippels;                   // +0x354F8
-    int m_planeId;                         // +0x354FC
-    long m_cameraId;                       // +0x35500
-    long m_targetId;                       // +0x35504
-    int m_navigatorId;                     // +0x35508
-    int m_fortCannonId;                    // +0x3550C
-    byte pad_35510[0x08];                  // +0x35510 .. +0x35517
-    int m_autoFireTimer;                   // +0x35518
-    int m_gunReadyTimer;                   // +0x3551C
-    int *m_teamFlags;                      // +0x35520
-    int m_aimTargetId;                     // +0x35524
-    int m_fireDelayMax;                    // +0x35528
-    float m_accuracyFactor;                // +0x3552C
-    float m_reloadReduction;               // +0x35530
-    int m_coordinationUpgrade;             // +0x35534
-    int m_accuracyUpgrade;                 // +0x35538
-    int m_reloadUpgrade;                   // +0x3553C
-    int m_reloadMin;                       // +0x35540
-    int m_coordinationMin;                 // +0x35544
-    int m_coordinationMax;                 // +0x35548
-    CANNON_TARGET_RECORD m_targets[256];   // +0x3554C .. +0x45D4B
-    int m_targetCount;                     // +0x45D4C
-    byte pad_45D50[0x14];                  // +0x45D50 .. +0x45D63
+    WORLD_DATA m_world;
+    CANNON_LIGHT m_lights[4];
+    VAPI *m_api;
+    VAPI_DISPATCH_OBJECT *m_dispatch;
+    VAPI_DISPATCH_OBJECT *m_dispatch2;
+    SOUND_API *m_soundService;
+    SERVICE *m_renderService;
+    byte pad_33AB0[0x08];
+    PLAYER *m_ship;
+    PLAYER *m_flagship;
+    char m_message[0x100];
+    int m_messageTimer;
+    long m_soundHandle;
+    int unk_33BC8;
+    int m_fortId;
+    CANNON_WEAPON_TYPE m_weaponTypes[32];
+    CANNON_BORT m_borts[5];
+    int m_bortsLoaded;
+    int m_initialReloadPending;
+    int m_ready;
+    CANNON_GUN m_guns[128];
+    FORT_CANNON_SHOT *m_fortShots;
+    int m_fortShotCount;
+    int m_cannonCount;
+    char m_lastAmmoName[0x20];
+    int m_manualAim;
+    float m_aimPointX;
+    float m_aimPointZ;
+    int m_preserveReload;
+    byte pad_354B0[0x38];
+    float m_fireRangeMod;
+    byte pad_354EC[0x0C];
+    int m_usingKnippels;
+    int m_planeId;
+    long m_cameraId;
+    long m_targetId;
+    int m_navigatorId;
+    int m_fortCannonId;
+    byte pad_35510[0x08];
+    int m_autoFireTimer;
+    int m_gunReadyTimer;
+    int *m_teamFlags;
+    int m_aimTargetId;
+    int m_fireDelayMax;
+    float m_accuracyFactor;
+    float m_reloadReduction;
+    int m_coordinationUpgrade;
+    int m_accuracyUpgrade;
+    int m_reloadUpgrade;
+    int m_reloadMin;
+    int m_coordinationMin;
+    int m_coordinationMax;
+    CANNON_TARGET_RECORD m_targets[256];
+    int m_targetCount;
+    byte pad_45D50[0x14];
 };
 
 #endif

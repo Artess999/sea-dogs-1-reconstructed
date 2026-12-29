@@ -1,5 +1,3 @@
-// CScrollBar implementation (separate translation unit so UI_2D's
-// factory emits the reference's out-of-line constructor/Setup/Reset calls).
 #include "RANSACK_2d.h"
 
 CScrollBar::CScrollBar() : CControl()

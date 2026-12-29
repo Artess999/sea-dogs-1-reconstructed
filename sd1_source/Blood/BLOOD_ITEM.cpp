@@ -2,8 +2,6 @@
 #include <stdlib.h>
 #include "BLOOD_ITEM.h"
 
-// The texture index the module keeps for its lifetime (0xFFFFFFFF until the
-// first successful load), shared by all blood items.
 static long s_texture = INVALID_TEXTURE;
 
 BLOOD_ITEM::BLOOD_ITEM()

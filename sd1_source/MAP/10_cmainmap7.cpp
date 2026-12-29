@@ -1,4 +1,3 @@
-// CMainMap::Execute (per-frame map logic).
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -12,7 +11,6 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
     int mapGridX;
     float mainYSail;
     int xShip;
-    // Holds the -20 grid row step while mapCells is built, then the Y move delta.
     int mainMoveDy = -20;
     int mapMoveDx;
     int shipCoordY;

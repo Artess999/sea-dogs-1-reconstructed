@@ -3,8 +3,6 @@
 #include "XWINDOWS.h"
 #include "message_cursor.h"
 
-// The reference XWINDOWS build is unpooled (/Gf off), so the literals stay
-// in source order; CreateWidget's table end resolves to "ws_background".
 static char *g_widgetNames[] = {"ws_background", "ws_list"};
 
 char g_windowName[260];

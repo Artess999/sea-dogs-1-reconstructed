@@ -12,15 +12,12 @@
 #include "engine_views.h"
 #include "sea_entity.h"
 
-// One dword of the sequential message payload cursor.
 union SEA_MESSAGE_VALUE
 {
     dword dwordValue;
     float floatValue;
 };
 
-// The transform builder at 0x100032F0: a thiscall that fills a 4x4 matrix at
-// ECX from three integer translation values and three float angles.
 struct SEA_MATRIX
 {
     float m[16];

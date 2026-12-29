@@ -1,4 +1,3 @@
-// Module initialized data in reference .data order.
 #include "TOOLS_SHIPEDITOR.h"
 char g_strShipFilePattern[21] = "RESOURCE\\SHIPS\\*.shp";
 char g_strFormatS[2] = "s";

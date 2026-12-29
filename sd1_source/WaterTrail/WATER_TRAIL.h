@@ -15,80 +15,71 @@
 #include "sea_entity.h"
 #include "coordinator.h"
 
-// ---- engine interfaces used by the module -------------------------------
-
-// The sea entity returned by v40("sea",0) is the canonical SEA entity:
-// WaveHeight is slot 11 (vtable offset 0x2C); its mesh descriptor pointer is
-// the GAME_ENTITY m_handle field at +0x10.
 struct TRAIL_MESH_VERTEX
 {
-    float x;            // +0x00
-    float y;            // +0x04
-    float z;            // +0x08
-    byte unk_0C[0x0C];  // +0x0C .. +0x17
-    float u;            // +0x18
-    float v;            // +0x1C
-    dword diffuse;      // +0x20
-    dword specular;     // +0x24
+    float x;
+    float y;
+    float z;
+    byte unk_0C[0x0C];
+    float u;
+    float v;
+    dword diffuse;
+    dword specular;
 };
 
 struct TRAIL_FACE
 {
-    int index0;  // +0x00
-    int index1;  // +0x04
-    int index2;  // +0x08
-    int pad;     // +0x0C
+    int index0;
+    int index1;
+    int index2;
+    int pad;
 };
 
 struct TRAIL_SEA_MESH
 {
-    dword flags;                  // +0x00
-    TRAIL_MESH_VERTEX *vertices;  // +0x04
-    TRAIL_FACE *faces;            // +0x08
-    int vertexCount;              // +0x0C
-    int faceCount;                // +0x10
+    dword flags;
+    TRAIL_MESH_VERTEX *vertices;
+    TRAIL_FACE *faces;
+    int vertexCount;
+    int faceCount;
 };
 
-// World entity view: GAME_ENTITY supplies the shared fields, with the
-// engine entity's SHIP_STATE block at +0x158 (m_speed.z at +0x19C).
 struct TRAIL_WORLD_ENTITY : GAME_ENTITY
 {
-    SHIP_STATE m_state;  // +0x158 .. +0x22F
+    SHIP_STATE m_state;
 };
-
-// ---- object layouts ------------------------------------------------------
 
 class TRAIL_CORE_VERTEX
 {
 public:
-    dword unk_00;   // +0x00
-    float x;        // +0x04
-    float y;        // +0x08
-    float z;        // +0x0C
-    float size;     // +0x10
-    float rotation;  // +0x14
-    dword diffuse;  // +0x18
-    dword unk_1C;   // +0x1C
+    dword unk_00;
+    float x;
+    float y;
+    float z;
+    float size;
+    float rotation;
+    dword diffuse;
+    dword unk_1C;
 };
 
 class TRAIL_CLIP_VERTEX
 {
 public:
-    float x;      // +0x00
-    float y;      // +0x04
-    float z;      // +0x08
-    float dist;   // +0x0C
-    byte flag;    // +0x10
-    byte pad[3];  // +0x11 .. +0x13
+    float x;
+    float y;
+    float z;
+    float dist;
+    byte flag;
+    byte pad[3];
 
     void CopyXYZ(const TRAIL_CLIP_VERTEX &src);
 };
 
 struct TRAIL_LINE
 {
-    float nx;  // +0x00
-    float nz;  // +0x04
-    float d;   // +0x08
+    float nx;
+    float nz;
+    float d;
 
     float Eval(const TRAIL_CLIP_VERTEX &vertex) const;
     float Eval(float x, float z) const;
@@ -96,27 +87,27 @@ struct TRAIL_LINE
 
 struct TRAIL_TRIANGLE_RECORD
 {
-    TRAIL_MESH_VERTEX vertices[3];  // +0x00 .. +0x77
+    TRAIL_MESH_VERTEX vertices[3];
 };
 
 struct TRAIL_INDEX
 {
-    dword i0;       // +0x00
-    dword i1;       // +0x04
-    dword i2;       // +0x08
-    long texture;   // +0x0C
+    dword i0;
+    dword i1;
+    dword i2;
+    long texture;
 };
 
 struct TRAIL_RENDER_DESC
 {
-    dword m_flags;                // +0x00
-    TRAIL_MESH_VERTEX *vertices;  // +0x04
-    TRAIL_INDEX *indices;         // +0x08
-    dword vertexCount;            // +0x0C
-    dword triangleCount;          // +0x10
-    dword unk_14;                 // +0x14
-    dword unk_18;                 // +0x18
-    dword candidateCount;         // +0x1C
+    dword m_flags;
+    TRAIL_MESH_VERTEX *vertices;
+    TRAIL_INDEX *indices;
+    dword vertexCount;
+    dword triangleCount;
+    dword unk_14;
+    dword unk_18;
+    dword candidateCount;
 };
 
 class WATER_TRAIL;
@@ -133,23 +124,23 @@ public:
     void Update(float delta);
     void Append(TRAIL_CORE_VERTEX *buffer, int *count, float alpha, float *color);
 
-    float x;            // +0x04
-    float y;            // +0x08
-    float z;            // +0x0C
-    float vx;           // +0x10
-    float vz;           // +0x14
-    float life;         // +0x18
-    float age;          // +0x1C
-    float invLife;      // +0x20
-    float arcHeight;    // +0x24
-    float baseSize;     // +0x28
-    float pointSize;    // +0x2C
-    float opacity;      // +0x30
-    float trailOffset;  // +0x34
-    float rotation;     // +0x38
-    byte active;        // +0x3C
-    byte autoSize;      // +0x3D
-    byte pad_3E[2];     // +0x3E .. +0x3F
+    float x;
+    float y;
+    float z;
+    float vx;
+    float vz;
+    float life;
+    float age;
+    float invLife;
+    float arcHeight;
+    float baseSize;
+    float pointSize;
+    float opacity;
+    float trailOffset;
+    float rotation;
+    byte active;
+    byte autoSize;
+    byte pad_3E[2];
 };
 
 class WATER_TRAIL_CORE
@@ -164,16 +155,16 @@ public:
     void SetTrailOffset(float value);
     void SetBaseSize(float value);
 
-    dword m_counts[64];                 // +0x004 .. +0x103
-    TRAIL_POINT m_points[128];          // +0x104 .. +0x2103
-    TRAIL_CORE_VERTEX m_vertices[256];  // +0x2104 .. +0x4103
-    dword accumTime;                    // +0x4104
-    float pointSize;                    // +0x4108
-    byte started;                       // +0x410C
-    byte pad_410D[3];                   // +0x410D .. +0x410F
-    float lastX;                        // +0x4110
-    float lastZ;                        // +0x4114
-    dword spawnInterval;                // +0x4118
+    dword m_counts[64];
+    TRAIL_POINT m_points[128];
+    TRAIL_CORE_VERTEX m_vertices[256];
+    dword accumTime;
+    float pointSize;
+    byte started;
+    byte pad_410D[3];
+    float lastX;
+    float lastZ;
+    dword spawnInterval;
 };
 
 class TRAIL_PARTICLE
@@ -185,25 +176,25 @@ public:
     void Update(int delta);
     void Render(SERVICE *renderer, float alpha, float *color);
 
-    float x;               // +0x04
-    float z;               // +0x08
-    float dirSin;          // +0x0C
-    float dirCos;          // +0x10
-    float opacity;         // +0x14
-    float leftX;           // +0x18
-    float leftZ;           // +0x1C
-    float rightX;          // +0x20
-    float rightZ;          // +0x24
-    float widthScale;      // +0x28
-    float timeScale;       // +0x2C
-    int age;               // +0x30
-    float life;            // +0x34
-    float radius;          // +0x38
-    float heightOffset;    // +0x3C
-    float fadeIn;          // +0x40
-    float fadeRate;        // +0x44
-    TRAIL_PARTICLE *next;  // +0x48
-    TRAIL_PARTICLE *prev;  // +0x4C
+    float x;
+    float z;
+    float dirSin;
+    float dirCos;
+    float opacity;
+    float leftX;
+    float leftZ;
+    float rightX;
+    float rightZ;
+    float widthScale;
+    float timeScale;
+    int age;
+    float life;
+    float radius;
+    float heightOffset;
+    float fadeIn;
+    float fadeRate;
+    TRAIL_PARTICLE *next;
+    TRAIL_PARTICLE *prev;
 };
 
 class WATER_TRAIL : public GAME_ENTITY
@@ -221,31 +212,31 @@ public:
     void UpdateTrail(dword delta);
     void ResetTrail();
 
-    VAPI *m_api;                          // +0x158
-    SERVICE *m_renderService;             // +0x15C
-    COORDINATOR *m_coordinator;           // +0x160
-    WATER_TRAIL_CORE m_core;              // +0x164 .. +0x427F
-    TRAIL_PARTICLE m_particles[32];       // +0x4280 .. +0x4C7F
-    TRAIL_WORLD_ENTITY *shipEntity;       // +0x4C80
-    TRAIL_WORLD_ENTITY *emitterEntity;    // +0x4C84
-    dword spawnElapsed;                   // +0x4C88
-    dword spawnInterval;                  // +0x4C8C
-    dword unk_4C90;                       // +0x4C90
-    float anchorX;                        // +0x4C94
-    float anchorZ;                        // +0x4C98
-    float sternOffset;                    // +0x4C9C
-    float spawnDistanceFactor;            // +0x4CA0
-    byte enabled;                         // +0x4CA4
-    byte pad_4CA5[3];                     // +0x4CA5 .. +0x4CA7
-    float localAx;                        // +0x4CA8
-    float localAy;                        // +0x4CAC
-    float localAz;                        // +0x4CB0
-    float localBx;                        // +0x4CB4
-    float localBy;                        // +0x4CB8
-    float localBz;                        // +0x4CBC
-    dword unk_4CC0;                       // +0x4CC0
-    float configuredTrailOffset;          // +0x4CC4
-    float configuredBaseSize;             // +0x4CC8
+    VAPI *m_api;
+    SERVICE *m_renderService;
+    COORDINATOR *m_coordinator;
+    WATER_TRAIL_CORE m_core;
+    TRAIL_PARTICLE m_particles[32];
+    TRAIL_WORLD_ENTITY *shipEntity;
+    TRAIL_WORLD_ENTITY *emitterEntity;
+    dword spawnElapsed;
+    dword spawnInterval;
+    dword unk_4C90;
+    float anchorX;
+    float anchorZ;
+    float sternOffset;
+    float spawnDistanceFactor;
+    byte enabled;
+    byte pad_4CA5[3];
+    float localAx;
+    float localAy;
+    float localAz;
+    float localBx;
+    float localBy;
+    float localBz;
+    dword unk_4CC0;
+    float configuredTrailOffset;
+    float configuredBaseSize;
 
     WATER_TRAIL()
     {
@@ -261,8 +252,6 @@ public:
         unk_4CC0 = 200;
     }
 };
-
-// ---- module data ---------------------------------------------------------
 
 extern int g_frothTexture;
 extern int g_trailTexture;
@@ -296,8 +285,6 @@ extern SEA *g_seaObject;
 extern float *g_colorPtr;
 extern byte g_unk_57CE8[0x204];
 extern byte g_dropCandidate;
-
-// ---- helpers -------------------------------------------------------------
 
 void __fastcall IntersectClipVertices(const TRAIL_CLIP_VERTEX *first, const TRAIL_CLIP_VERTEX *second,
                                       TRAIL_CLIP_VERTEX *out);

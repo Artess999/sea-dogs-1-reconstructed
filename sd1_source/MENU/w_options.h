@@ -4,90 +4,77 @@
 #include "MENU.h"
 #include "MENU_ui.h"
 
-// One selectable resolution preset in OptionsWindow::m_resolutions.
 struct MENU_RESOLUTION_PRESET
 {
-    int width;      // +0x00
-    int height;     // +0x04
-    char name[16];  // +0x08 e.g. "640x480"
-};  // size 0x18
+    int width;
+    int height;
+    char name[16];
+};
 
-// Typed view of MENU_UI_SLOT that names the slider track rectangle stored in
-// the slot tail for the three slider buttons (reference +0x1BC..+0x1CB).
 struct MENU_OPTION_SLOT_VIEW
 {
-    char m_text[0x80];     // +0x000
-    char m_text1[0x100];   // +0x080
-    int m_x;               // +0x180
-    int m_y;               // +0x184
-    int unk_188[2];        // +0x188
-    int m_type;            // +0x190
-    int m_surfaces[4];     // +0x194
-    dword unk_1A4[6];      // +0x1A4 .. +0x1BB
-    RECT m_sliderRect;     // +0x1BC .. +0x1CB
-    CButton *m_widget;     // +0x1CC
-};  // size 0x1D0
+    char m_text[0x80];
+    char m_text1[0x100];
+    int m_x;
+    int m_y;
+    int unk_188[2];
+    int m_type;
+    int m_surfaces[4];
+    dword unk_1A4[6];
+    RECT m_sliderRect;
+    CButton *m_widget;
+};
 
 inline MENU_OPTION_SLOT_VIEW *OptionsSlotView(MENU_UI_SLOT *slot)
 {
     return reinterpret_cast<MENU_OPTION_SLOT_VIEW *>(slot);
 }
 
-// 0xE4-byte engine settings blocks copied by OptionsWindow::Create
-// (reference 0x1001EDF8 and 0x1001EC00).
 extern ENGINE_CONFIG g_optionSettings;
 extern ENGINE_CONFIG g_optionBackupSettings;
 extern char g_soundSliderLabel[4];
 extern char g_musicSliderLabel[4];
 extern char g_gammaSliderLabel[4];
 
-// ---------------------------------------------------------------------------
-// Options window (0x127DC bytes, reference vtable 0x1001A288).
-// ---------------------------------------------------------------------------
 class OptionsWindow : public UI_WINDOW_BASE
 {
 public:
-    OptionsWindow();   // 0x10008C90
-    ~OptionsWindow();  // 0x10008DD0
+    OptionsWindow();
+    ~OptionsWindow();
 
-    virtual void Create();                      // slot 0  0x10008E00
-    virtual void Show();                        // slot 1  0x100099F0
-    virtual int Update();                       // slot 4  0x10009AE0
-    virtual int MouseMove(int delta);           // slot 5  0x10009B40
-    virtual int Input(int msg, int wParam, int lParam);  // slot 6  0x10009C40
-    MENU_RESOLUTION_PRESET m_resolutions[10];   // +0x060 .. +0x14F
-    int m_resolutionCount;                      // +0x150
-    MENU_UI_SLOT m_slots[92];                   // +0x154 .. +0xA813 ids 0..91
-    MENU_UI_SLOT m_titleSlots[64];              // +0xA814 .. +0x11C13 title%d descriptors
-    UI_2D *m_ui2d;                              // +0x11C14 overlay manager
-    dword unk_11C18;                            // +0x11C18 (not referenced by methods)
-    int m_toggle[8];                            // +0x11C1C .. +0x11C3B check states
-    byte unk_11C3C[0x150];                      // +0x11C3C .. +0x11D8B (not referenced)
-    int m_soundTest;                            // +0x11D8C "volume_test" sound handle (-1)
-    int m_sliderWidth;                          // +0x11D90 slider track surface width
-    char m_applyText[0x200];                    // +0x11D94 .. +0x11F93 "t_Apply" text
-    char m_languages[32][64];                   // +0x11F94 .. +0x12793 "t_GameType" entries
-    int m_languageCount;                        // +0x12794
-    int m_deviceCount;                          // +0x12798
-    float m_polsunWidth;                        // +0x1279C slider track width
-    float m_polsunHeight;                       // +0x127A0 left slider track height
-    dword unk_127A4;                            // +0x127A4 (not referenced)
-    POINT m_pointPolsunRight;                   // +0x127A8 "p_polsun_right"
-    POINT m_pointPolsunLeft;                    // +0x127B0 "p_polsun_left"
-    RECT m_rectPolsunLeft;                      // +0x127B8 "rect_polsun_left"
-    RECT m_rectPolsunRight;                     // +0x127C8 "rect_polsun_right"
-    CEdit *m_gammaEdit;                         // +0x127D8 "EditGamma" text panel
-};  // size 0x127DC
+    virtual void Create();
+    virtual void Show();
+    virtual int Update();
+    virtual int MouseMove(int delta);
+    virtual int Input(int msg, int wParam, int lParam);
+    MENU_RESOLUTION_PRESET m_resolutions[10];
+    int m_resolutionCount;
+    MENU_UI_SLOT m_slots[92];
+    MENU_UI_SLOT m_titleSlots[64];
+    UI_2D *m_ui2d;
+    dword unk_11C18;
+    int m_toggle[8];
+    byte unk_11C3C[0x150];
+    int m_soundTest;
+    int m_sliderWidth;
+    char m_applyText[0x200];
+    char m_languages[32][64];
+    int m_languageCount;
+    int m_deviceCount;
+    float m_polsunWidth;
+    float m_polsunHeight;
+    dword unk_127A4;
+    POINT m_pointPolsunRight;
+    POINT m_pointPolsunLeft;
+    RECT m_rectPolsunLeft;
+    RECT m_rectPolsunRight;
+    CEdit *m_gammaEdit;
+};
 
-// 0x10009CA0 button notification callback.
 void __fastcall OptionsButtonNotify(CButton *button, OptionsWindow *window);
-// 0x10009FE0 checkbox notification callback.
 void __fastcall OptionsCheckNotify(CButton *button, OptionsWindow *window);
-// 0x1000A250 slider drag notification callback.
 void __fastcall OptionsSliderNotify(CButton *button, OptionsWindow *window);
-// 0x1000A550 EditGamma render callback.
 void __fastcall OptionsEditNotify(CEdit *edit, OptionsWindow *window);
-// 0x1000A690 apply-settings confirmation callback.
 void __fastcall OptionsApplyConfirm(int data, int button);
 
 #endif

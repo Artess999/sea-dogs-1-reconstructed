@@ -21,25 +21,25 @@
 
 struct SAIL_SECTION
 {
-    dword m_flags;    // +0x00
-    void *m_verts;    // +0x04
-    void *m_faces;    // +0x08
-    int m_vertCount;  // +0x0C
-    int m_faceCount;  // +0x10
-    dword unk_14;     // +0x14
-    int unk_18;       // +0x18
+    dword m_flags;
+    void *m_verts;
+    void *m_faces;
+    int m_vertCount;
+    int m_faceCount;
+    dword unk_14;
+    int unk_18;
 };
 
 struct SAIL_DESC
 {
-    dword m_key;         // +0x00
-    dword m_type;        // +0x04
-    float m_scale;       // +0x08
-    GAME_VECTOR m_cornerA;  // +0x0C .. +0x17
-    GAME_VECTOR m_cornerB;  // +0x18 .. +0x23
-    GAME_VECTOR m_cornerC;  // +0x24 .. +0x2F
-    GAME_VECTOR m_cornerD;  // +0x30 .. +0x3B
-    int m_sectionCount;  // +0x3C
+    dword m_key;
+    dword m_type;
+    float m_scale;
+    GAME_VECTOR m_cornerA;
+    GAME_VECTOR m_cornerB;
+    GAME_VECTOR m_cornerC;
+    GAME_VECTOR m_cornerD;
+    int m_sectionCount;
 };
 
 struct SAIL_DESC_VERTEX
@@ -48,103 +48,99 @@ struct SAIL_DESC_VERTEX
     {
     }
 
-    dword x;         // +0x00
-    dword y;         // +0x04
-    dword z;         // +0x08
-    dword m_normalX;  // +0x0C
-    dword m_normalY;  // +0x10
-    dword m_normalZ;  // +0x14
-    float u;         // +0x18
-    float v;         // +0x1C
-    dword color;     // +0x20
-    dword specular;  // +0x24
+    dword x;
+    dword y;
+    dword z;
+    dword m_normalX;
+    dword m_normalY;
+    dword m_normalZ;
+    float u;
+    float v;
+    dword color;
+    dword specular;
 };
 
 struct SAIL_FILE_SECTION
 {
-    char m_name[32];  // +0x00 .. +0x1F
-    int m_vertCount;  // +0x20
-    int m_faceCount;  // +0x24
+    char m_name[32];
+    int m_vertCount;
+    int m_faceCount;
 };
 
 struct SAIL_FILE_VERTEX
 {
-    dword x;          // +0x00
-    dword y;          // +0x04
-    dword z;          // +0x08
-    dword m_normalX;  // +0x0C
-    dword m_normalY;  // +0x10
-    dword m_normalZ;  // +0x14
-    dword color;      // +0x18
+    dword x;
+    dword y;
+    dword z;
+    dword m_normalX;
+    dword m_normalY;
+    dword m_normalZ;
+    dword color;
 };
 
 struct SAIL_FILE_FACE
 {
-    unsigned short m_i0;   // +0x00
-    unsigned short m_i1;   // +0x02
-    unsigned short m_i2;   // +0x04
-    unsigned short m_pad;  // +0x06
-    float m_uv[6];         // +0x08 .. +0x1F
+    unsigned short m_i0;
+    unsigned short m_i1;
+    unsigned short m_i2;
+    unsigned short m_pad;
+    float m_uv[6];
 };
 
 struct SAIL_DESC_FACE
 {
-    dword m_i0;   // +0x00
-    dword m_i1;   // +0x04
-    dword m_i2;   // +0x08
-    long m_tex;   // +0x0C
+    dword m_i0;
+    dword m_i1;
+    dword m_i2;
+    long m_tex;
 };
 
 #pragma pack(push, 1)
 
 struct SAIL_TRI
 {
-    dword i0;     // +0x00
-    dword i1;     // +0x04
-    dword i2;     // +0x08
-    dword color;  // +0x0C
+    dword i0;
+    dword i1;
+    dword i2;
+    dword color;
 };
 
 struct SAIL_VERTEX
 {
-    float x;         // +0x00
-    float y;         // +0x04
-    float z;         // +0x08
-    float m_normalX;  // +0x0C
-    float m_normalY;  // +0x10
-    float m_normalZ;  // +0x14
-    float u;         // +0x18
-    float v;         // +0x1C
-    dword color;     // +0x20
-    dword specular;  // +0x24
+    float x;
+    float y;
+    float z;
+    float m_normalX;
+    float m_normalY;
+    float m_normalZ;
+    float u;
+    float v;
+    dword color;
+    dword specular;
 };
 
 struct SAIL_RENDER_VERTEX
 {
-    float pos;     // +0x00
-    float vel;     // +0x04
-    float force;   // +0x08
-    float minPos;  // +0x0C
-    dword index;   // +0x10
-    float baseX;   // +0x14
-    float baseY;   // +0x18
-    float baseZ;   // +0x1C
+    float pos;
+    float vel;
+    float force;
+    float minPos;
+    dword index;
+    float baseX;
+    float baseY;
+    float baseZ;
 };
 
 struct SAIL_ACTIVE
 {
-    dword m_flags;       // +0x00
-    SAIL_VERTEX *verts;  // +0x04
-    SAIL_TRI *faces;     // +0x08
-    int vertCount;       // +0x0C
-    int triCount;        // +0x10
-    dword unk_14;        // +0x14
-    int unk_18;          // +0x18
+    dword m_flags;
+    SAIL_VERTEX *verts;
+    SAIL_TRI *faces;
+    int vertCount;
+    int triCount;
+    dword unk_14;
+    int unk_18;
 };
-
-// ---------------------------------------------------------------------------
-// Sailcloth simulation meshes.
-// ---------------------------------------------------------------------------
 
 static __inline SAIL_RENDER_VERTEX *AlignRenderStorage(byte *storage)
 {
@@ -156,44 +152,44 @@ class SAIL_CLOTH
 public:
     SAIL_CLOTH(SAIL_DESC *desc, int normalColor, int blockedColor);
 
-    virtual void UpdateLod() = 0;                                      // slot 0
-    virtual void Reset();                                              // slot 1
-    virtual void ApplyColors(float *color, float *);                   // slot 2
-    virtual void Advance(int delta) = 0;                               // slot 3
-    virtual void TransitionForward() = 0;                              // slot 4
-    virtual void TransitionBackward() = 0;                             // slot 5
-    virtual void Block(unsigned int index) = 0;                        // slot 6
-    virtual void ChangeColors(int blockedColor, int normalColor) = 0;  // slot 7
-    virtual byte GetWindAngleEnabled() = 0;                            // slot 8
-    virtual void SetWindAngleEnabled(byte value);                      // slot 9
-    virtual void Release() = 0;                                        // slot 10
-    virtual byte IsFurled() = 0;                                       // slot 11
+    virtual void UpdateLod() = 0;
+    virtual void Reset();
+    virtual void ApplyColors(float *color, float *);
+    virtual void Advance(int delta) = 0;
+    virtual void TransitionForward() = 0;
+    virtual void TransitionBackward() = 0;
+    virtual void Block(unsigned int index) = 0;
+    virtual void ChangeColors(int blockedColor, int normalColor) = 0;
+    virtual byte GetWindAngleEnabled() = 0;
+    virtual void SetWindAngleEnabled(byte value);
+    virtual void Release() = 0;
+    virtual byte IsFurled() = 0;
 
     void UpdateLevel(unsigned int level);
     void RandomWind();
     void UpdateWind(float, float);
     float GetAngle();
 
-    SAIL_ACTIVE m_active;          // +0x04
-    SAIL_ACTIVE m_next;            // +0x20
-    SAIL_VERTEX *m_verts;          // +0x3C
-    SAIL_TRI *m_faces32;           // +0x40
-    SAIL_TRI *m_faces8;            // +0x44
-    SAIL_TRI *m_faces2;            // +0x48
-    unsigned int m_level;          // +0x4C
-    SAIL_RENDER_VERTEX *m_render;  // +0x50
-    float m_windMaxSpeed;          // +0x54
-    float m_windForceBias;         // +0x58
-    float m_windScale;             // +0x5C
-    float m_turbulence;            // +0x60
-    float m_normalX;               // +0x64
-    float m_normalY;               // +0x68
-    float m_normalZ;               // +0x6C
-    float m_normalOffset;          // +0x70
-    dword m_normalColor;           // +0x74
-    dword m_blockedColor;          // +0x78
-    dword m_mask;                  // +0x7C
-    float m_scale;                 // +0x80
+    SAIL_ACTIVE m_active;
+    SAIL_ACTIVE m_next;
+    SAIL_VERTEX *m_verts;
+    SAIL_TRI *m_faces32;
+    SAIL_TRI *m_faces8;
+    SAIL_TRI *m_faces2;
+    unsigned int m_level;
+    SAIL_RENDER_VERTEX *m_render;
+    float m_windMaxSpeed;
+    float m_windForceBias;
+    float m_windScale;
+    float m_turbulence;
+    float m_normalX;
+    float m_normalY;
+    float m_normalZ;
+    float m_normalOffset;
+    dword m_normalColor;
+    dword m_blockedColor;
+    dword m_mask;
+    float m_scale;
 };
 
 class SAIL_MESH : public SAIL_CLOTH
@@ -201,25 +197,25 @@ class SAIL_MESH : public SAIL_CLOTH
 public:
     SAIL_MESH(SAIL_DESC *desc, int normalColor, int blockedColor);
 
-    virtual void UpdateLod();                                      // 0x10003AA0
-    virtual void ApplyColors(float *color, float *);               // 0x10003C80
-    virtual void Block(unsigned int index);                        // 0x10003AF0
-    virtual void ChangeColors(int blockedColor, int normalColor);  // 0x10003D10
-    virtual byte GetWindAngleEnabled();                            // 0x10003860
-    virtual void SetWindAngleEnabled(byte value);                  // 0x10003D00
-    virtual void Release();                                        // 0x10003C30
+    virtual void UpdateLod();
+    virtual void ApplyColors(float *color, float *);
+    virtual void Block(unsigned int index);
+    virtual void ChangeColors(int blockedColor, int normalColor);
+    virtual byte GetWindAngleEnabled();
+    virtual void SetWindAngleEnabled(byte value);
+    virtual void Release();
 
-    void BuildVertex(unsigned int gx, unsigned int gy, int index, SAIL_DESC *desc);  // 0x10003870
-    void UpdateNeighbors(int index);                                                 // 0x10003B30
+    void BuildVertex(unsigned int gx, unsigned int gy, int index, SAIL_DESC *desc);
+    void UpdateNeighbors(int index);
 
-    byte m_renderStorage[25 * sizeof(SAIL_RENDER_VERTEX) + 15];  // +0x84 .. +0x3B2, aligned storage
-    SAIL_VERTEX m_vertices[25];                                  // +0x3B3 .. +0x79A
-    SAIL_TRI m_faces32Data[32];              // +0x79B .. +0x99A
-    SAIL_TRI m_faces8Data[8];                // +0x99B .. +0xA1A
-    SAIL_TRI m_faces2Data[2];                // +0xA1B .. +0xA3A
-    byte m_windAngleEnabled;                 // +0xA3B
-    float m_invLengthAB;                     // +0xA3C
-    float m_invLengthAC;                     // +0xA40
+    byte m_renderStorage[25 * sizeof(SAIL_RENDER_VERTEX) + 15];
+    SAIL_VERTEX m_vertices[25];
+    SAIL_TRI m_faces32Data[32];
+    SAIL_TRI m_faces8Data[8];
+    SAIL_TRI m_faces2Data[2];
+    byte m_windAngleEnabled;
+    float m_invLengthAB;
+    float m_invLengthAC;
 };
 
 class SAIL_MESH_LOD0 : public SAIL_MESH
@@ -227,36 +223,35 @@ class SAIL_MESH_LOD0 : public SAIL_MESH
 public:
     SAIL_MESH_LOD0(SAIL_DESC *desc, int normalColor, int blockedColor, char startExpanded);
 
-    virtual void UpdateLod();           // 0x10006480
-    virtual void Advance(int delta);    // 0x10003EB0
-    virtual void TransitionForward();   // 0x100064A0
-    virtual void TransitionBackward();  // 0x100064C0
-    virtual byte IsFurled();            // 0x10003EA0
+    virtual void UpdateLod();
+    virtual void Advance(int delta);
+    virtual void TransitionForward();
+    virtual void TransitionBackward();
+    virtual byte IsFurled();
 
-    // helpers used by Advance
-    void UpdateVertexInterior(int index);                         // 0x100059B0
-    void UpdateVertexLeftEdge(int index);                         // 0x10005AD0
-    void UpdateVertexRightEdge(int index);                        // 0x10005C10
-    void UpdateVertexBottomEdge(int index);                       // 0x10005D50
-    void UpdateVertexInteriorScaled(int index, float scale);      // 0x10005E80
-    void UpdateVertexLeftEdgeScaled(int index, float scale);      // 0x10005FD0
-    void UpdateVertexRightEdgeScaled(int index, float scale);     // 0x10006110
-    void UpdateVertexBottomEdgeScaled(int index, float scale);    // 0x10006250
-    void MoveVertexToward(int target, int source, float factor);  // 0x10006380
-    void AddVertexPosition(int target, int source);               // 0x100063E0
-    void CommitVertex(int index, float scale);                    // 0x10006430
+    void UpdateVertexInterior(int index);
+    void UpdateVertexLeftEdge(int index);
+    void UpdateVertexRightEdge(int index);
+    void UpdateVertexBottomEdge(int index);
+    void UpdateVertexInteriorScaled(int index, float scale);
+    void UpdateVertexLeftEdgeScaled(int index, float scale);
+    void UpdateVertexRightEdgeScaled(int index, float scale);
+    void UpdateVertexBottomEdgeScaled(int index, float scale);
+    void MoveVertexToward(int target, int source, float factor);
+    void AddVertexPosition(int target, int source);
+    void CommitVertex(int index, float scale);
 
-    float m_rowBlend1;          // +0xA44 row 1 -> 0 blend
-    float m_rowBlend2;          // +0xA48 row 2 -> 1 blend
-    float m_rowBlend3;          // +0xA4C row 3 -> 2 blend
-    float m_rowBlend4;          // +0xA50 row 4 -> 3 blend
-    byte m_transitionForward;   // +0xA54
-    byte m_transitionBackward;  // +0xA55
-    byte m_furled;              // +0xA56
-    byte m_transitionDirty;     // +0xA57
-    int m_savedLevel;           // +0xA58
-    int m_noiseTimer;           // +0xA5C
-    unsigned int m_stepTimer;   // +0xA60
+    float m_rowBlend1;
+    float m_rowBlend2;
+    float m_rowBlend3;
+    float m_rowBlend4;
+    byte m_transitionForward;
+    byte m_transitionBackward;
+    byte m_furled;
+    byte m_transitionDirty;
+    int m_savedLevel;
+    int m_noiseTimer;
+    unsigned int m_stepTimer;
 };
 
 class SAIL_MESH_LOD1 : public SAIL_CLOTH
@@ -264,26 +259,26 @@ class SAIL_MESH_LOD1 : public SAIL_CLOTH
 public:
     SAIL_MESH_LOD1(SAIL_DESC *desc, int normalColor, int blockedColor);
 
-    virtual void UpdateLod();                                      // 0x10006D80
-    virtual void ApplyColors(float *color, float *);               // 0x10006F20
-    virtual void Block(unsigned int index);                        // 0x10006DD0
-    virtual void ChangeColors(int blockedColor, int normalColor);  // 0x10006FA0
-    virtual byte GetWindAngleEnabled();                            // 0x10006A00
-    virtual void Release();                                        // 0x10006ED0
+    virtual void UpdateLod();
+    virtual void ApplyColors(float *color, float *);
+    virtual void Block(unsigned int index);
+    virtual void ChangeColors(int blockedColor, int normalColor);
+    virtual byte GetWindAngleEnabled();
+    virtual void Release();
 
-    void BuildVertex(unsigned int gx, unsigned int gy, int renderIndex, int clothIndex, SAIL_DESC *desc);  // 0x10006A10
-    void CalcTargetPos(unsigned int gx, unsigned int gy, int index, SAIL_DESC *desc);                      // 0x10006C90
-    void UpdateNeighbors(int index);                                                                       // 0x10006E10
+    void BuildVertex(unsigned int gx, unsigned int gy, int renderIndex, int clothIndex, SAIL_DESC *desc);
+    void CalcTargetPos(unsigned int gx, unsigned int gy, int index, SAIL_DESC *desc);
+    void UpdateNeighbors(int index);
 
-    byte m_renderStorage[15 * sizeof(SAIL_RENDER_VERTEX) + 15];  // +0x84 .. +0x272, aligned storage
-    SAIL_VERTEX m_vertices[15];                                  // +0x273 .. +0x4CA
-    SAIL_TRI m_faces16Data[16];              // +0x4CB .. +0x5CA
-    SAIL_TRI m_faces4Data[4];                // +0x5CB .. +0x60A
-    SAIL_TRI m_faces1Data[1];                // +0x60B .. +0x61A
-    byte pad_61B;                            // +0x61B
-    float m_invLengthCB;                     // +0x61C
-    float m_invLengthAB;                     // +0x620
-    float m_target[15][3];                   // +0x624 .. +0x6D7
+    byte m_renderStorage[15 * sizeof(SAIL_RENDER_VERTEX) + 15];
+    SAIL_VERTEX m_vertices[15];
+    SAIL_TRI m_faces16Data[16];
+    SAIL_TRI m_faces4Data[4];
+    SAIL_TRI m_faces1Data[1];
+    byte pad_61B;
+    float m_invLengthCB;
+    float m_invLengthAB;
+    float m_target[15][3];
 };
 
 class SAIL_MESH_LOD1_LOW : public SAIL_MESH_LOD1
@@ -291,36 +286,30 @@ class SAIL_MESH_LOD1_LOW : public SAIL_MESH_LOD1
 public:
     SAIL_MESH_LOD1_LOW(SAIL_DESC *desc, int normalColor, int blockedColor, char startExpanded);
 
-    virtual void UpdateLod();           // 0x10007E40
-    virtual void Advance(int delta);    // 0x100070F0
-    virtual void TransitionForward();   // 0x10007E60
-    virtual void TransitionBackward();  // 0x10007E80
-    virtual byte IsFurled();            // 0x100070E0
+    virtual void UpdateLod();
+    virtual void Advance(int delta);
+    virtual void TransitionForward();
+    virtual void TransitionBackward();
+    virtual byte IsFurled();
 
-    void UpdateVertexFourNeighbors(int index, int neighborA, int neighborB);   // 0x10007A20
-    void UpdateVertexThreeNeighbors(int index, int neighborA, int neighborB);  // 0x10007B40
-    void UpdateVertexThreeNeighborsSmoothed(int index, int neighborA);         // 0x10007C60
-    void BlendTarget(int index);                                               // 0x10007D90
-    void CommitVertex(int index);                                              // 0x10007E00
+    void UpdateVertexFourNeighbors(int index, int neighborA, int neighborB);
+    void UpdateVertexThreeNeighbors(int index, int neighborA, int neighborB);
+    void UpdateVertexThreeNeighborsSmoothed(int index, int neighborA);
+    void BlendTarget(int index);
+    void CommitVertex(int index);
 
-    float m_blendFactor;        // +0x6D8
-    byte m_transitionForward;   // +0x6DC
-    byte m_transitionBackward;  // +0x6DD
-    byte m_furled;              // +0x6DE
-    byte m_transitionDirty;     // +0x6DF
-    int m_savedLevel;           // +0x6E0
-    int m_noiseTimer;           // +0x6E4
-    unsigned int m_stepTimer;   // +0x6E8
+    float m_blendFactor;
+    byte m_transitionForward;
+    byte m_transitionBackward;
+    byte m_furled;
+    byte m_transitionDirty;
+    int m_savedLevel;
+    int m_noiseTimer;
+    unsigned int m_stepTimer;
 };
 
 #pragma pack(pop)
 
-// ---------------------------------------------------------------------------
-// Entity hierarchy.
-// ---------------------------------------------------------------------------
-
-
-// Typed cursor over the message payload starting at message->reserved.
 #pragma pack(push, 1)
 
 class SAIL : public GAME_ENTITY
@@ -329,50 +318,46 @@ public:
     SAIL();
     virtual ~SAIL();
 
-    virtual BOOL Init(void *api);                         // 0x10001430
-    virtual long Execute(dword delta);                    // 0x10001CE0
-    virtual long Realize(dword delta, long viewIndex);    // 0x10001AC0
-    virtual long ProcessMessage(LPBYTE pData);            // 0x10001510
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
+    virtual long Realize(dword delta, long viewIndex);
+    virtual long ProcessMessage(LPBYTE pData);
 
-    char LoadResource(const char *name, int key);              // 0x10002520
-    SAIL_CLOTH *CreateCloth(char create, char startExpanded);  // 0x100029C0
-    void ReleaseCloth();                                       // 0x10002A70
-    float BlockRandom(int index);                              // 0x10002B40
+    char LoadResource(const char *name, int key);
+    SAIL_CLOTH *CreateCloth(char create, char startExpanded);
+    void ReleaseCloth();
+    float BlockRandom(int index);
 
-    SAIL_DESC m_desc;                  // +0x158 .. +0x197
-    dword m_colorA;                    // +0x198
-    dword m_colorB;                    // +0x19C
-    SAIL_CLOTH *m_cloth;               // +0x1A0
-    int m_sectionCount;                // +0x1A4
-    SAIL_SECTION *m_sections;          // +0x1A8
-    int m_lastCoordinatorState;        // +0x1AC cached coordinator GetInt(1)
-    float m_sailAngle;                 // +0x1B0 cloth initial angle
-    int m_ownerHandle;                 // +0x1B4 root entity handle
-    int m_slotIndex;                   // +0x1B8 player cloth slot
-    float m_clothValueBias;            // +0x1BC
-    float m_clothValueScale;           // +0x1C0
-    float m_furlTimer;                 // +0x1C4
-    double m_wearAccum;                // +0x1C8
-    double m_lastDate;                 // +0x1D0
-    dword unk_1D8;                     // +0x1D8
-    unsigned int m_lodTimer;           // +0x1DC
-    unsigned int m_colorRefreshTimer;  // +0x1E0
-    unsigned int m_windTimer;          // +0x1E4
-    VAPI *m_api;                       // +0x1E8
-    SERVICE *m_renderService;          // +0x1EC
-    SOUND_API *m_soundService;         // +0x1F0
-    COORDINATOR *m_coordinator;        // +0x1F4
-    PLAYER *m_timeObj;                 // +0x1F8
-    byte m_clothReleased;              // +0x1FC
-    byte m_advanceRequested;           // +0x1FD
-    byte pad_1FE[2];                   // +0x1FE .. +0x1FF
+    SAIL_DESC m_desc;
+    dword m_colorA;
+    dword m_colorB;
+    SAIL_CLOTH *m_cloth;
+    int m_sectionCount;
+    SAIL_SECTION *m_sections;
+    int m_lastCoordinatorState;
+    float m_sailAngle;
+    int m_ownerHandle;
+    int m_slotIndex;
+    float m_clothValueBias;
+    float m_clothValueScale;
+    float m_furlTimer;
+    double m_wearAccum;
+    double m_lastDate;
+    dword unk_1D8;
+    unsigned int m_lodTimer;
+    unsigned int m_colorRefreshTimer;
+    unsigned int m_windTimer;
+    VAPI *m_api;
+    SERVICE *m_renderService;
+    SOUND_API *m_soundService;
+    COORDINATOR *m_coordinator;
+    PLAYER *m_timeObj;
+    byte m_clothReleased;
+    byte m_advanceRequested;
+    byte pad_1FE[2];
 };
 
 #pragma pack(pop)
-
-// ---------------------------------------------------------------------------
-// Globals in .data / .bss.
-// ---------------------------------------------------------------------------
 
 extern signed char g_noise[0x4000];
 extern dword g_noiseIndex;

@@ -4,18 +4,10 @@
 #include "SHADER.h"
 #include "message_cursor.h"
 
-// vapi slot 0xB4 takes the interface pointer as its first stack argument and a
-// printf-style format; it is reached through the interface's own table.
-
-// The five faces of the full-screen veil, an unreferenced 8-byte slot, the
-// copied interface descriptor and the fill texture. g_face[4] is a copy of the
-// first face, made in Init. Explicit zero initialization keeps these in .data
-// in declaration order; plain zero-filled statics would move to .bss, where
-// VC6 orders them by size and drops g_gap, shifting g_face by 8 bytes.
-static TEXTURED_FACE g_face[5] = {{0}};  // 0x100077d0
-static dword g_gap[2] = {0, 0};          // 0x10007870, unreferenced
-static char g_interface[0xE4] = {0};     // 0x10007878
-static dword g_texture = 0;              // 0x1000795c
+static TEXTURED_FACE g_face[5] = {{0}};
+static dword g_gap[2] = {0, 0};
+static char g_interface[0xE4] = {0};
+static dword g_texture = 0;
 
 BOOL SHADER::Init(void *api)
 {
@@ -96,10 +88,6 @@ long SHADER::Execute(dword delta)
     return 1;
 }
 
-// One step of the veil above the scene: the current value is turned into a grey
-// level, written into every face's colour, the alpha is pushed to the material
-// and the same texture is drawn over the two halves of the screen. When the
-// fade has run its course the engine gets event 12 and the veil stops drawing.
 long SHADER::Realize(dword frameDelta, long)
 {
 
@@ -155,9 +143,6 @@ long SHADER::Realize(dword frameDelta, long)
     return 0;
 }
 
-// Type 0x4046 seeks the fade to the value in the first word; type 0x0D starts a
-// fade: target sign picks the direction, the second word is the "apply alpha"
-// flag and the third the frame count.
 long SHADER::ProcessMessage(LPBYTE pData)
 {
     if (!pData)

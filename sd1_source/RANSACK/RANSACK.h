@@ -21,16 +21,6 @@ class SOUND_API;
 #include "ui_manager.h"
 #include "ui_globals.h"
 
-// ---------------------------------------------------------------------------
-// Engine interfaces used by RANSACK.
-// ---------------------------------------------------------------------------
-
-// The command/event dispatcher interface (main API v60(-1)): its table has
-// the cdecl event entry at +0xB8.
-
-// ---------------------------------------------------------------------------
-// Forward declarations of module classes.
-// ---------------------------------------------------------------------------
 class RansackPath;
 class WORLD_DATA;
 class UI_2D;
@@ -43,10 +33,6 @@ class RansackEntity;
 class RansackShipExchange;
 class RansackTransfer;
 
-
-// ---------------------------------------------------------------------------
-// Module globals (definitions in 0_globals.cpp).
-// ---------------------------------------------------------------------------
 extern RansackPath *g_ransackPath;
 extern FONT *g_ransackFont;
 

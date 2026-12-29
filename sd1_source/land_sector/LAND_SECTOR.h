@@ -28,66 +28,62 @@ class LAND_SECTOR;
 
 struct LAND_LOCATION
 {
-    int type;             // +0x000
-    float x;              // +0x004
-    float y;              // +0x008
-    float z;              // +0x00C
-    float angle;          // +0x010
-    float minX;           // +0x014
-    float minY;           // +0x018
-    float minZ;           // +0x01C
-    float sizeX;          // +0x020
-    float sizeY;          // +0x024
-    float sizeZ;          // +0x028
-    int entityId;         // +0x02C
-    PLAYER *player;       // +0x030
-    char name[0x4C];      // +0x034 .. +0x07F
+    int type;
+    float x;
+    float y;
+    float z;
+    float angle;
+    float minX;
+    float minY;
+    float minZ;
+    float sizeX;
+    float sizeY;
+    float sizeZ;
+    int entityId;
+    PLAYER *player;
+    char name[0x4C];
 };
 
 struct LAND_SOUND
 {
-    char soundNameA[0x50];       // +0x4DBC
-    char soundNameB[0x50];       // +0x4E0C
-    char soundNameC[0x50];       // +0x4E5C
-    char soundNameD[0x50];       // +0x4EAC
-    char soundNameE[0x50];       // +0x4EFC
-    char soundNameF[0x50];       // +0x4F4C
-    char soundNameG[0x50];       // +0x4F9C
-    char soundNameH[0x50];       // +0x4FEC
-    char soundNameI[0x50];       // +0x503C
-    int soundIntervalDefault;    // +0x508C
-    char soundNameJ[0x50];       // +0x5090
-    int soundIntervalMakeLight;  // +0x50E0
-    char soundNameK[0x50];       // +0x50E4
-    char soundNameL[0x50];       // +0x5134
+    char soundNameA[0x50];
+    char soundNameB[0x50];
+    char soundNameC[0x50];
+    char soundNameD[0x50];
+    char soundNameE[0x50];
+    char soundNameF[0x50];
+    char soundNameG[0x50];
+    char soundNameH[0x50];
+    char soundNameI[0x50];
+    int soundIntervalDefault;
+    char soundNameJ[0x50];
+    int soundIntervalMakeLight;
+    char soundNameK[0x50];
+    char soundNameL[0x50];
 };
 
 struct LAND_LOCMSG
 {
-    char name[0x40];  // +0x00 .. +0x3F
-    int type;         // +0x40
-    dword unk_44;     // +0x44
+    char name[0x40];
+    int type;
+    dword unk_44;
 };
 
 struct LAND_VIEW
 {
-    ENGINE_CAMERA_RECORD m_camera;  // +0x000 .. +0x060
-    byte pad_061[3];                // +0x061 .. +0x063
+    ENGINE_CAMERA_RECORD m_camera;
+    byte pad_061[3];
 };
 
 struct LAND_EFFECT_STATE
 {
-    dword unk_00;             // +0x00
-    dword m_alphaRamp;        // +0x04
-    dword m_depthAlphaScale;  // +0x08
-    float m_lightScale;       // +0x0C
-    CVECTOR m_scale;          // +0x10
+    dword unk_00;
+    dword m_alphaRamp;
+    dword m_depthAlphaScale;
+    float m_lightScale;
+    CVECTOR m_scale;
 };
 
-// The localized INI path helper. 0x700 bytes.
-
-
-// The land sector entity. 0x581C bytes.
 class LAND_SECTOR : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
@@ -113,85 +109,84 @@ public:
     void LoadGoodsWeight();
     long CalculateVirtualWeight(PLAYER *p);
 
-    VAPI *m_api;                    // +0x084
-    API2D *m_api2d;                 // +0x088
-    SERVICE *m_renderService;       // +0x08C
-    SOUND_API *m_soundService;      // +0x090
-    dword unk_094;                  // +0x094
-    LOCALIZED_PATH *m_path;         // +0x098
-    dword unk_09C;                  // +0x09C
-    byte pad_0A0[0x3F0];            // +0x0A0 .. +0x48F
-    dword unk_490;                  // +0x490
-    byte pad_494[0xCD4];            // +0x494 .. +0x1167
-    dword unk_1168;                 // +0x1168
-    byte pad_116C[0x162C];          // +0x116C .. +0x2797
-    char m_primaryModelName[0x50];  // +0x2798
-    char m_secondaryModelName[0x50];  // +0x27E8
-    byte pad_2838[0xA0];            // +0x2838 .. +0x28D7
-    char m_viewName[0x50];          // +0x28D8
-    char m_locationTypeName[0x50];  // +0x2928
-    char m_tavernTemplate[0x50];    // +0x2978
-    char m_storeTemplate[0x50];     // +0x29C8
-    char m_shipyardTemplate[0x50];  // +0x2A18
-    char m_townhallTemplate[0x50];  // +0x2A68
-    LAND_LOCATION m_locations[70];  // +0x2AB8 .. +0x4DB7
-    int m_locationCount;            // +0x4DB8
-    LAND_SOUND m_sound;             // +0x4DBC .. +0x5183
-    int m_lastExitId;               // +0x5184
-    char *unk_5188;                 // +0x5188
-    int m_locationLoaded;           // +0x518C
-    byte pad_5190[8];               // +0x5190 .. +0x5197
-    dword m_inputTargetId;          // +0x5198 simulated key-event target id (uninitialized in reference)
-    byte pad_519c[4];               // +0x519C .. +0x519F
-    GAME_ENTITY *m_playerModel;     // +0x51A0
-    GAME_ENTITY *m_secondaryModel;  // +0x51A4
-    LAND_VIEW m_view;               // +0x51A8 .. +0x520B
-    RECT m_rect;                    // +0x520C .. +0x521B
-    int m_screenW;                  // +0x521C
-    int m_screenH;                  // +0x5220
-    long m_activeModelId;           // +0x5224
-    long m_primaryModelId;          // +0x5228
-    int m_playerSpawned;            // +0x522C
-    int m_exitPopupActive;          // +0x5230
-    long m_targetEntityId;          // +0x5234
-    char m_locationName[0x32];      // +0x5238 .. +0x5269
-    char m_selectedName[0x1E];      // +0x526A .. +0x5287
-    int m_displayedTargetId;        // +0x5288
-    int unk_528C;                   // +0x528C
-    int unk_5290;                   // +0x5290
-    byte pad_5294[0x50];            // +0x5294 .. +0x52E3
-    int m_type2LocationCount;       // +0x52E4
-    int m_type5to7LocationCount;    // +0x52E8
-    int m_type3LocationCount;       // +0x52EC
-    int m_soundTimer;               // +0x52F0
-    int m_makeLightActive;          // +0x52F4
-    LAND_LOCMSG m_msgA;             // +0x52F8 .. +0x533F
-    LAND_LOCMSG m_msgB;             // +0x5340 .. +0x5387
-    LAND_LOCMSG m_msgC;             // +0x5388 .. +0x53CF
-    float m_targetX;                // +0x53D0
-    float m_targetY;                // +0x53D4
-    float m_targetZ;                // +0x53D8
-    int m_nationIndex;              // +0x53DC
-    int unk_53E0;                   // +0x53E0
-    byte pad_53e4[4];               // +0x53E4
-    int m_createEffects;            // +0x53E8
-    int m_effectIdA;                // +0x53EC
-    int m_effectIdB;                // +0x53F0
-    int m_effectsPending;           // +0x53F4
-    float m_exitAngle;              // +0x53F8
-    int m_soundStarted;             // +0x53FC
-    int m_spawnedCharacterCount;    // +0x5400
-    int unk_5404;                   // +0x5404
-    int unk_5408;                   // +0x5408
-    int m_alphaBlenderId;           // +0x540C
-    int m_weights[128];             // +0x5410 .. +0x560F
-    int m_types[128];               // +0x5610 .. +0x580F
-    int m_shipCapacity;             // +0x5810
-    int unk_5814;                   // +0x5814
-    int m_realizePaused;            // +0x5818
+    VAPI *m_api;
+    API2D *m_api2d;
+    SERVICE *m_renderService;
+    SOUND_API *m_soundService;
+    dword unk_094;
+    LOCALIZED_PATH *m_path;
+    dword unk_09C;
+    byte pad_0A0[0x3F0];
+    dword unk_490;
+    byte pad_494[0xCD4];
+    dword unk_1168;
+    byte pad_116C[0x162C];
+    char m_primaryModelName[0x50];
+    char m_secondaryModelName[0x50];
+    byte pad_2838[0xA0];
+    char m_viewName[0x50];
+    char m_locationTypeName[0x50];
+    char m_tavernTemplate[0x50];
+    char m_storeTemplate[0x50];
+    char m_shipyardTemplate[0x50];
+    char m_townhallTemplate[0x50];
+    LAND_LOCATION m_locations[70];
+    int m_locationCount;
+    LAND_SOUND m_sound;
+    int m_lastExitId;
+    char *unk_5188;
+    int m_locationLoaded;
+    byte pad_5190[8];
+    dword m_inputTargetId;
+    byte pad_519c[4];
+    GAME_ENTITY *m_playerModel;
+    GAME_ENTITY *m_secondaryModel;
+    LAND_VIEW m_view;
+    RECT m_rect;
+    int m_screenW;
+    int m_screenH;
+    long m_activeModelId;
+    long m_primaryModelId;
+    int m_playerSpawned;
+    int m_exitPopupActive;
+    long m_targetEntityId;
+    char m_locationName[0x32];
+    char m_selectedName[0x1E];
+    int m_displayedTargetId;
+    int unk_528C;
+    int unk_5290;
+    byte pad_5294[0x50];
+    int m_type2LocationCount;
+    int m_type5to7LocationCount;
+    int m_type3LocationCount;
+    int m_soundTimer;
+    int m_makeLightActive;
+    LAND_LOCMSG m_msgA;
+    LAND_LOCMSG m_msgB;
+    LAND_LOCMSG m_msgC;
+    float m_targetX;
+    float m_targetY;
+    float m_targetZ;
+    int m_nationIndex;
+    int unk_53E0;
+    byte pad_53e4[4];
+    int m_createEffects;
+    int m_effectIdA;
+    int m_effectIdB;
+    int m_effectsPending;
+    float m_exitAngle;
+    int m_soundStarted;
+    int m_spawnedCharacterCount;
+    int unk_5404;
+    int unk_5408;
+    int m_alphaBlenderId;
+    int m_weights[128];
+    int m_types[128];
+    int m_shipCapacity;
+    int unk_5814;
+    int m_realizePaused;
 };
 
-// Module state in .bss.
 extern char g_defaultStrings[16];
 extern float g_popupParams[4];
 extern void *g_logger;

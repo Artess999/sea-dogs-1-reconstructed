@@ -6,7 +6,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
-/* VC6 lays the CVECTOR(float) temporary fields out in reverse slot order here. */
 #define CVECTOR_FLOAT_REVERSE
 #include "SHIP.h"
 #include "game_views.h"
@@ -35,21 +34,6 @@ static inline double ShipDateValue(SHIP_DATE_PAYLOAD *date)
                * 0.08333333333333333
            + (double)date->m_year;
 }
-
-// ---------------------------------------------------------------------------
-// 0x10003bc0: SHIP::Init(void *api)
-// ---------------------------------------------------------------------------
-// SHIP::Init(void * api)  -- reference 0x10003bc0 (1250 bytes)
-// Notes:
-//  - All referenced SHIP/SHIP_STATE/VAPI/IDF/LOCALIZED_PATH/ENGINE_CONFIG
-//    fields and methods already exist in SHIP.h with the names used below.
-//  - Reference uses the automatic IDF destructor at the end of the local
-//    scope (sub_10003050, which closes the handle and frees the index buffers).
-//    There is NO separate explicit Close() call in the reference Init, so the
-//    explicit idf.Close() in the old partial version is intentionally removed.
-//  - api->v40 returns dword in the existing interface; a typed accessor
-//    (COORDINATOR * / PLAYER * / Entity *) would avoid the dword->pointer cast.
-//  - g_controlsBuffer, g_pathSub and g_pathLogic already exist as globals.
 
 BOOL SHIP::Init(void *apiPtr)
 {
@@ -156,24 +140,6 @@ BOOL SHIP::Init(void *apiPtr)
 
     return 1;
 }
-
-// ---------------------------------------------------------------------------
-// 0x100040b0 is SHIP::Execute (slot 2) in a_base.cpp.
-// 0x100040d0: SHIP::Realize (slot 3)
-// ---------------------------------------------------------------------------
-// SHIP::Realize(dword delta)  (0x100040D0, 1851 bytes)
-//
-// Notes:
-// - SEH: the reference FuncInfo has one try block whose state-0 range is
-//   0x10004150..0x1000418A (after m_spawnSettleCounter++, around the enemy->m_owner name
-//   copy only), with catch(int) and catch(...) handlers that log through
-//   g_log and rethrow (throw 0 / throw).  Translated as a natural
-//   try/catch around that exact range.
-// - The catch log string is a .rdata literal in the reference:
-//   g_traceShipExecuteZeroLogic (0x1001B227);
-//   like the other SHIP methods it is written as a literal here.
-// - Uses existing GAME_ENTITY (PLAYER* at +0x50), PLAYER,
-//   SHIP_STATE doubles m_hullRepairFraction/m_plankCredit and dword fields.
 
 long SHIP::Execute(dword delta)
 {
@@ -330,26 +296,6 @@ long SHIP::Execute(dword delta)
 
     return 1;
 }
-
-// ---------------------------------------------------------------------------
-// 0x10004810: SHIP::AdvancedExecute(DWORD dtime)
-// ---------------------------------------------------------------------------
-// SHIP::AdvancedExecute(dword dtime)  (0x10004810, 2436 bytes)
-//
-// Required additions/notes:
-// - SEH: the reference FuncInfo has one whole-body try block (state-0 range
-//   0x1000483D..0x10005123) with catch(int) and catch(...) handlers that log
-//   via g_log and rethrow (throw 0 / throw).  The catch log string
-//   is the .rdata literal g_traceShipAdvancedExecute
-//   (0x1001B25C), written as a literal here like the other SHIP methods.
-// - The reference event-0x15 query block at [ebp-0x22308] is laid out as an
-//   int goods index followed by four float defaults (0.3f, 0.7f, 0.1f, 0.0f)
-//   and passed by pointer as the first "l" argument of s46(0x15,...,"ll",...).
-//   It is typed below as the small local payload struct SHIP_ITEM_QUERY.
-//   (The fourth adjacent float at -0x222F4 is the distance local, stored
-//   independently from the reference's sqrt result.)
-// - Uses existing IDF local object (ctor/dtor automatically emitted),
-//   SHIP_STATE/PLAYER fields, and m_tailIds.
 
 struct SHIP_ITEM_QUERY
 {
@@ -549,17 +495,6 @@ int SHIP::AdvancedExecute(dword dtime)
     return 1;
 }
 
-// ---------------------------------------------------------------------------
-// 0x1000b6f0: SHIP::ProcessMessage(dword msg, dword key, dword flags)
-// ---------------------------------------------------------------------------
-// SHIP::ProcessMessage(dword msg, dword key, dword flags) -- reference
-// 0x1000b6f0 (655 bytes)
-// Notes:
-//  - All SHIP_ENTRY and SHIP fields used below already exist in SHIP.h.
-//  - asc_1001D6C8 is a module-local "l" string literal not declared in
-//    SHIP_data.h; the existing code uses (char *)"l" here, which is kept.
-//  - No new struct fields or interface methods are required.
-
 long SHIP::ProcessMessage(dword msg, dword key, dword flags)
 {
     switch (msg)
@@ -663,26 +598,6 @@ long SHIP::ProcessMessage(dword msg, dword key, dword flags)
     }
     return 1;
 }
-
-// SHIP::CriticalHit(PLAYER * iam, PLAYER * enemy, CVECTOR pnt)
-// reference 0x1000d290 (1350 bytes)
-// Notes:
-//  - The reference wraps the body in a C++ try/catch: catch(int exceptionCode) logs it and
-//    the function signature then rethrows as throw 0 (SEH __TI1H); catch(...)
-//    logs the signature and rethrows. The signature string is the literal
-//    g_traceShipCriticalHit at
-//    0x1001b2fc (IDA aShipCriticalhi). There is no named global for it in
-//    SHIP_data.h; like b_physics.cpp, use the literal (or add a global).
-//  - All PLAYER / SHIP_PLAYER_SHIP / GAME_ENTITY / SHIP fields used below
-//    already exist in SHIP.h.
-//  - VAPI::v40 currently returns dword; typed returns would remove the
-//    casts to GAME_ENTITY*/PLAYER*.
-//  - asc_1001D76C is the module-local "l" literal; keep (char *)"l" or add a
-//    separate string global if exact placement matters.
-//  - Float constants 0.00000091555529f == flt_1001B4E0 (0x3575c47b),
-//    0.000009155553f == flt_1001B4E4 (0x37199acd). The rand() arguments are
-//    left-to-right in the call so VC6's right-to-left evaluation evaluates
-//    f7, f6(random), f5, f4, f3(random), f2, f1(random), matching the asm.
 
 bool SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
 {
@@ -805,14 +720,6 @@ bool SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
     }
 }
 
-// SHIP::Sink(PLAYER * player) -- reference 0x1000cfc0 (707 bytes)
-// Notes:
-//  - All referenced PLAYER / SHIP_PLAYER_SHIP / SHIP fields already exist in
-//    SHIP.h. The constants 0.000030518509f == flt_1001B478 (0x38000100).
-//  - asc_1001D70C is a module-local "l" string literal not declared in
-//    SHIP_data.h; the existing (char *)"l" is kept.
-//  - No new struct fields, interfaces or string globals are required.
-
 void SHIP::Sink(PLAYER *player)
 {
     player->m_state &= ~2u;
@@ -864,22 +771,6 @@ void SHIP::Sink(PLAYER *player)
             m_api->Send_Message(0x15, m_entries[entryIndex].m_entityId, 0, (char *)"l", 4099);
     }
 }
-
-// SHIP::HitEffect(float x, float y, float z, char flag) -- reference 0x1000cb70 (1039 bytes)
-// Notes:
-//  - GAME_ENTITY, GAME_MATRIX, SHIP_MESH_VERTEX and SHIP_MESH_RESULT fields
-//    already exist in SHIP.h. SERVICE::GetFrameCount/GetTrack/SetAnimIndex are already declared.
-//  - SERVICE::GetTrack returns long; the existing REA signature is
-//    a typed SHIP_MESH_RESULT*. A typed interface method would avoid the cast.
-//  - All string globals (g_strSmokeEventFormat) and constants already exist. The 0.33333334f,
-//    32767.0f and 1000000000.0f literals are bit-exact to flt_1001B4D8,
-//    flt_1001B4DC and 0x4E6E6B28 respectively.
-//  - verts/tris are the same stack outputs reused by both s21 calls in the
-//    reference (zeroed once before the search loop).
-//  - Addition order in the local/world transforms and triangle centroids
-//    follows the x87 operand order in the reference asm; it is algebraically
-//    identical to the natural matrix/centroid expressions but keeps the
-//    reference's float rounding order.
 
 void SHIP::HitEffect(float x, float y, float z, char flag)
 {
@@ -989,17 +880,6 @@ void SHIP::HitEffect(float x, float y, float z, char flag)
     }
 }
 
-// SHIP::UpdateSails() -- reference 0x1000d7e0 (423 bytes)
-// Notes:
-//  - IDF, SHIP_ENTRY, SERVICE, SHIP_DATA globals used below already
-//    exist in SHIP.h / SHIP_data.h.
-//  - g_strSailDirkTextureFormat_0 ("%s_dirk.ft") and g_strSailTextureFormat_0 ("%s.ft") exist as string globals
-//    and are used instead of inline literals so the reference strings match.
-//  - m_idf.FindField(index, name) is used for both the flag field and the sail
-//    name; the reference does not check player for the non-emb_sail branch
-//    (same potential null dereference as the original).
-//  - No new struct fields, interfaces or string globals are required.
-
 void SHIP::UpdateSails()
 {
     int entryIndex;
@@ -1046,19 +926,6 @@ void SHIP::UpdateSails()
         }
     }
 }
-
-// ---------------------------------------------------------------------------
-// SHIP::LoadDef()  (0x10001E60, 3449 bytes)
-//
-// Required additions/notes:
-// - GAME_ENTITY needs a dword field at +0x028 (currently inside unk_01C;
-//   the partial translation erroneously used m_categoryFlags/+0x040).  It is named
-//   m_level below; split unk_01C and add `dword m_level; // +0x028`.
-// - The two "l" format globals at 0x1001D12C and 0x1001D1AC are missing
-//   from SHIP_data.h / 0_data.cpp.  They are declared here as
-//   (char *)"l" and (char *)"l" (both "l"; note g_alphablenderFormat
-//   is a different address/string used by ~SHIP).
-// - No SEH try/catch in this function; only the missing-def throw.
 
 int SHIP::LoadDef()
 {

@@ -4,9 +4,6 @@
 #include <math.h>
 #include "FOUNTAIN.h"
 
-// FOUNTAIN.dll: module-global geometry, texture groups and draw submission
-// (one translation unit).
-
 FOUNTAIN_TEXGROUP g_tex1[3] = {{1, {0, 0, 0}, 16, {"vsplesk.tf", 0, 0, 0}, {INVALID_TEXTURE, 0, 0, 0}},
                                {1, {0, 0, 0}, 16, {"vsplesk_1.tf", 0, 0, 0}, {INVALID_TEXTURE, 0, 0, 0}},
                                {1, {0, 0, 0}, 16, {"vsplesk_2.tf", 0, 0, 0}, {INVALID_TEXTURE, 0, 0, 0}}};

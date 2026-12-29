@@ -4,9 +4,6 @@
 #include <windows.h>
 #include "d_types.h"
 
-// Localized INI path helper (0x700 bytes): current directory plus file/dir in
-// m_dir, the 0x400 key/value scratch buffer in m_key, the localized
-// interface.ini path in m_ini and the language folder token in m_language.
 class LOCALIZED_PATH
 {
 public:
@@ -41,10 +38,10 @@ public:
     int GetPair(const char *app, const char *key, int *out);
     void GetPairScaled(const char *app, const char *key, int *out, float sx, float sy);
 
-    char m_dir[0x100];       // +0x000
-    char m_key[0x400];       // +0x100
-    char m_ini[0x100];       // +0x500
-    char m_language[0x100];  // +0x600
+    char m_dir[0x100];
+    char m_key[0x400];
+    char m_ini[0x100];
+    char m_language[0x100];
 };
 
 #endif

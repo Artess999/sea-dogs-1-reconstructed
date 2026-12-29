@@ -11,26 +11,17 @@
 #include "RANSACK_ship.h"
 #include "ship_entity.h"
 
-// Layout helpers living in b_layout.cpp (reference 0x10002980, 0x10002A80).
-// They are not declared in a shared header yet.
 extern int __fastcall RansackSyncLayoutRect(const char *app, const char *key, int surface);
 extern void __fastcall RansackLoadLayoutRect(const char *app, const char *key, int id, int dx, int dy, int image,
                                              RECT *out);
 
-// Reference 0x10002B70: request a window switch (defined in i_entity.cpp).
 int __fastcall RansackSwitchScreen(int index);
 
-// ---------------------------------------------------------------------------
-// RansackShipExchange construction / destruction.
-// ---------------------------------------------------------------------------
-
-// 0x100064C0
 RansackShipExchange::RansackShipExchange()
 {
     m_ui2d = 0;
 }
 
-// 0x10006500
 RansackShipExchange::~RansackShipExchange()
 {
     UI_2D *d = m_ui2d;
@@ -41,15 +32,11 @@ RansackShipExchange::~RansackShipExchange()
     }
 }
 
-// 0x10006FD0 (slot 2)
 int RansackShipExchange::Activate()
 {
     return 1;
 }
 
-// ---------------------------------------------------------------------------
-// 0x10006530 (slot 0)
-// ---------------------------------------------------------------------------
 void RansackShipExchange::Create()
 {
     char buffer[256];
@@ -215,9 +202,6 @@ void RansackShipExchange::Create()
     g_clearTargetHullOnExit = 1;
 }
 
-// ---------------------------------------------------------------------------
-// 0x10006EF0: refresh the selected ship's image and text panels.
-// ---------------------------------------------------------------------------
 void RansackShipExchange::UpdateShipDisplay(void *shipPtr)
 {
     if (!shipPtr)
@@ -240,9 +224,6 @@ void RansackShipExchange::UpdateShipDisplay(void *shipPtr)
     m_editDesc->SetText(m_shipDescriptions[shipIndex]);
 }
 
-// ---------------------------------------------------------------------------
-// 0x10006FE0 (slot 1)
-// ---------------------------------------------------------------------------
 void RansackShipExchange::Show()
 {
     if (!m_created)
@@ -281,9 +262,6 @@ void RansackShipExchange::Show()
     m_refresh = 1;
 }
 
-// ---------------------------------------------------------------------------
-// 0x10007100: fill the two ships' stat fields and editing labels.
-// ---------------------------------------------------------------------------
 int RansackShipExchange::UpdateShipInfo(void *shipPtr, int side)
 {
     int shipIndex = RansackFindShipIndex(shipPtr);
@@ -364,9 +342,6 @@ int RansackShipExchange::UpdateShipInfo(void *shipPtr, int side)
     g_ransackPath->GetKeyInto("ShipExchange", "s_RigRepair1", m_rigRepair1Text);
 }
 
-// ---------------------------------------------------------------------------
-// 0x10007640 (slot 4)
-// ---------------------------------------------------------------------------
 int RansackShipExchange::Update()
 {
     if (m_refresh)
@@ -385,9 +360,6 @@ int RansackShipExchange::Update()
     return 1;
 }
 
-// ---------------------------------------------------------------------------
-// 0x100076D0 (slot 5)
-// ---------------------------------------------------------------------------
 int RansackShipExchange::MouseMove(int delta)
 {
     POINT pt;
@@ -401,9 +373,6 @@ int RansackShipExchange::MouseMove(int delta)
     return 1;
 }
 
-// ---------------------------------------------------------------------------
-// 0x100077A0 (slot 6)
-// ---------------------------------------------------------------------------
 int RansackShipExchange::Input(int event, int wParam, int lParam)
 {
     POINT pt;
@@ -418,9 +387,6 @@ int RansackShipExchange::Input(int event, int wParam, int lParam)
     return 1;
 }
 
-// ---------------------------------------------------------------------------
-// 0x10007760 (slot 7)
-// ---------------------------------------------------------------------------
 BOOL RansackShipExchange::OnNotify(void *message)
 {
     if (!message)
@@ -431,9 +397,6 @@ BOOL RansackShipExchange::OnNotify(void *message)
     return TRUE;
 }
 
-// ---------------------------------------------------------------------------
-// 0x10007800: exchange the player's ship and the target ship.
-// ---------------------------------------------------------------------------
 int RansackShipExchange::SwapShips()
 {
     int currentCount = static_cast<PLAYER *>(g_ownShip)->m_ship.m_crewCur;
@@ -539,9 +502,6 @@ int RansackShipExchange::SwapShips()
     return result;
 }
 
-// ---------------------------------------------------------------------------
-// 0x10007F60: text panel layout/redraw callback.
-// ---------------------------------------------------------------------------
 int __fastcall RansackShipExchangeEditNotify(CEdit *edit, RansackShipExchange *self)
 {
     CEdit *panel = edit;
@@ -582,9 +542,6 @@ int __fastcall RansackShipExchangeEditNotify(CEdit *edit, RansackShipExchange *s
     return result;
 }
 
-// ---------------------------------------------------------------------------
-// 0x10007BC0: button widget callback.
-// ---------------------------------------------------------------------------
 void __fastcall RansackShipExchangeButtonNotify(CButton *button, RansackShipExchange *self)
 {
     BOOL clicked = (button->m_result == 1);
@@ -725,9 +682,6 @@ void __fastcall RansackShipExchangeButtonNotify(CButton *button, RansackShipExch
     self->m_redraw = 1;
 }
 
-// ---------------------------------------------------------------------------
-// 0x100080B0: message-box confirm callback for TakePrize/ChangeShip.
-// ---------------------------------------------------------------------------
 void __fastcall RansackShipExchangeSwapCallback(dword, dword button)
 {
     switch (button)

@@ -1,4 +1,3 @@
-// Module data declarations for MAP.
 #ifndef _MAP_DATA_H_
 #define _MAP_DATA_H_
 #include "ui_globals.h"

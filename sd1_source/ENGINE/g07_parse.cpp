@@ -1,4 +1,3 @@
-// The reference BSP builder keeps an EBP frame and reloads aliased globals.
 #pragma optimize("y", off)
 #include <windows.h>
 #include "g_view.h"
@@ -8,11 +7,11 @@
 
 struct GeometryFileHeader
 {
-    dword m_version;    // +0x00
-    dword m_countA;     // +0x04
-    dword m_countB;     // +0x08
-    dword m_extra;      // +0x0c
-    dword m_dataBytes;  // +0x10
+    dword m_version;
+    dword m_countA;
+    dword m_countB;
+    dword m_extra;
+    dword m_dataBytes;
 };
 
 static G04_CACHE *GetGlobalG04Cache()
@@ -20,9 +19,6 @@ static G04_CACHE *GetGlobalG04Cache()
     return ViewAs<G04_CACHE>(&g_geometryCache);
 }
 
-// The serialized BSP (version 1) stores child links as byte offsets from the
-// output node block; this typed cursor keeps the offset conversion in one
-// place.
 union BSP_ADDRESS_VIEW
 {
     BspNode *m_node;
@@ -120,7 +116,6 @@ static __inline void OffsetPosition(DoubleVector &result, const DoubleVector &in
     result.m_z = in.m_z + origin[2];
 }
 
-// 0x403140
 BspNode *BspBuildNode::Build(GeometryTriangle **triangles, int count)
 {
     BspBuildScratch scratch;
@@ -625,27 +620,27 @@ struct CVECTOR_FROM_DVECTOR : public CVECTOR
 
 struct GeometryVertexKeyDV
 {
-    dword m_index;  // +0x00
-    dword m_pad;    // +0x04
-    DVECTOR m_pos;  // +0x08
+    dword m_index;
+    dword m_pad;
+    DVECTOR m_pos;
 };
 
 struct GeometryTriangleDV
 {
-    dword m_id;                  // +0x00
-    dword m_pad04;               // +0x04
-    GeometryVertexKeyDV m_v[3];  // +0x08
-    DVECTOR m_normal;            // +0x68
-    double m_d;                  // +0x80
+    dword m_id;
+    dword m_pad04;
+    GeometryVertexKeyDV m_v[3];
+    DVECTOR m_normal;
+    double m_d;
 };
 
 struct BspNodeDV
 {
-    BspNode *m_back;   // +0x00
-    BspNode *m_front;  // +0x04
-    CVECTOR m_normal;  // +0x08
-    float m_d;         // +0x14
-    dword m_ids[1];    // +0x18
+    BspNode *m_back;
+    BspNode *m_front;
+    CVECTOR m_normal;
+    float m_d;
+    dword m_ids[1];
 };
 
 struct BspBuildNodeCtor : public BspBuildNode
@@ -655,7 +650,6 @@ struct BspBuildNodeCtor : public BspBuildNode
     }
 };
 
-// 0x403db0
 BspNode *EngineGeometry::LoadGeometry(int model, HANDLE hFile)
 {
     GeometryFileHeader geometryHeader;

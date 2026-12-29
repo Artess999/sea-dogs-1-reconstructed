@@ -13,20 +13,12 @@
 #include "vapi.h"
 #include "service.h"
 
-// Fish.dll: a school of sharks that spawns near the camera when the
-// coordinator reports shallow water. The module has three classes: the
-// 44-byte unit (one shark), the 52-byte group (a school of at most one unit),
-// and the main FISH entity (0x6A4 bytes) holding 16 groups and 16 units.
-
-// The SEA sea object and COORDINATOR are the shared engine views.
-
-// The view/camera descriptor returned by VAPI v75(0): camera position at +0x18.
 struct FISH_VIEW
 {
     char pad_000[0x18];
-    float x;  // +0x18
-    float y;  // +0x1C
-    float z;  // +0x20
+    float x;
+    float y;
+    float z;
 };
 
 class FISH_UNIT
@@ -38,17 +30,17 @@ public:
     void Update(float delta);
     void MakeMatrix(float *matrix);
 
-    bool m_visible;    // +0x04
-    char pad_005[3];   // +0x05 .. +0x07
-    float m_x;         // +0x08
-    float m_y;         // +0x0C
-    float m_z;         // +0x10
-    float m_roll;      // +0x14
-    float m_yaw;       // +0x18
-    float m_pitch;     // +0x1C
-    float m_yawVel;    // +0x20
-    float m_pitchVel;  // +0x24
-    float m_speed;     // +0x28
+    bool m_visible;
+    char pad_005[3];
+    float m_x;
+    float m_y;
+    float m_z;
+    float m_roll;
+    float m_yaw;
+    float m_pitch;
+    float m_yawVel;
+    float m_pitchVel;
+    float m_speed;
 };
 
 class FISH_GROUP
@@ -63,18 +55,18 @@ public:
     void AddForce(FISH_GROUP *other);
     void Update(float x, float z, float delta);
 
-    int m_count;            // +0x04
-    FISH_UNIT *m_units[1];  // +0x08
-    float m_x;              // +0x0C
-    float m_y;              // +0x10
-    float m_z;              // +0x14
-    float m_vx;             // +0x18
-    float m_vz;             // +0x1C
-    float m_wanderX;        // +0x20
-    float m_wanderZ;        // +0x24
-    float m_yOffset;        // +0x28
-    float m_forceX;         // +0x2C
-    float m_forceZ;         // +0x30
+    int m_count;
+    FISH_UNIT *m_units[1];
+    float m_x;
+    float m_y;
+    float m_z;
+    float m_vx;
+    float m_vz;
+    float m_wanderX;
+    float m_wanderZ;
+    float m_yOffset;
+    float m_forceX;
+    float m_forceZ;
 };
 
 class FISH : public Entity, public ENTITY_BASE_FIELDS
@@ -88,17 +80,17 @@ public:
 
     bool Spawn();
 
-    VAPI *m_api;              // +0x084
-    SERVICE *m_renderer;      // +0x088
-    SEA *m_sea;               // +0x08C
-    long m_handle;            // +0x090
-    dword m_spawnTimer;       // +0x094
-    byte m_schoolActive;      // +0x098
-    char pad_099[3];          // +0x099 .. +0x09B
-    FISH_GROUP m_groups[16];  // +0x09C .. +0x3DB
-    FISH_UNIT m_units[16];    // +0x3DC .. +0x69B
-    dword m_groupCount;       // +0x69C
-    dword m_unitCount;        // +0x6A0
+    VAPI *m_api;
+    SERVICE *m_renderer;
+    SEA *m_sea;
+    long m_handle;
+    dword m_spawnTimer;
+    byte m_schoolActive;
+    char pad_099[3];
+    FISH_GROUP m_groups[16];
+    FISH_UNIT m_units[16];
+    dword m_groupCount;
+    dword m_unitCount;
 };
 
 #endif

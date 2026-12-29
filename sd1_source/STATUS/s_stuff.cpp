@@ -8,16 +8,11 @@
 #include "s_stuff.h"
 #include "ui_2d.h"
 
-// ---------------------------------------------------------------------------
-// CSStuff (0x13BF8 bytes), vtable 0x1001DEC0.
-// ---------------------------------------------------------------------------
-// 0x1000BC40
 CSStuff::CSStuff()
 {
     m_wrapper = 0;
 }
 
-// 0x1000BC80
 CSStuff::~CSStuff()
 {
     UI_2D *wrapper = m_wrapper;
@@ -28,7 +23,6 @@ CSStuff::~CSStuff()
     }
 }
 
-// 0x1000BCB0 (slot 0)
 void CSStuff::Init()
 {
     int buttonFlags = 15;
@@ -244,7 +238,6 @@ void CSStuff::Init()
     }
 }
 
-// 0x1000CAB0 (slot 1)
 void CSStuff::Start()
 {
     try
@@ -294,7 +287,6 @@ void CSStuff::Start()
     }
 }
 
-// 0x1000CCD0
 void CSStuff::DrawSkills()
 {
     try
@@ -394,7 +386,6 @@ void CSStuff::DrawSkills()
     }
 }
 
-// 0x1000D180
 void CSStuff::DrawOfficers()
 {
     g_path->GetRectKey("SStuff", "Officer_rect", (int *)&m_editOfficer->m_rect, g_scaleXBase, g_scaleYBase);
@@ -526,7 +517,6 @@ void CSStuff::DrawOfficers()
     m_redraw = 1;
 }
 
-// 0x1000D7B0 (slot 4)
 BOOL CSStuff::Realize()
 {
     try
@@ -622,7 +612,6 @@ BOOL CSStuff::Realize()
     }
 }
 
-// 0x1000DCA0 (slot 5)
 BOOL CSStuff::Execute(DWORD DeltaTime)
 {
     try
@@ -647,7 +636,6 @@ BOOL CSStuff::Execute(DWORD DeltaTime)
     }
 }
 
-// 0x1000DD70
 void CSStuff::FireCurrentOfficer()
 {
     try
@@ -675,7 +663,6 @@ void CSStuff::FireCurrentOfficer()
     }
 }
 
-// 0x1000DEA0 (slot 6)
 BOOL CSStuff::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
 {
     try
@@ -767,7 +754,6 @@ BOOL CSStuff::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
     }
 }
 
-// 0x1000E170
 void CSStuff::DrawCrew()
 {
     try
@@ -813,7 +799,6 @@ void CSStuff::DrawCrew()
     }
 }
 
-// 0x1000E320
 int CSStuff::CalculateVirtualMoney()
 {
     m_crewValue = 0;
@@ -841,7 +826,6 @@ int CSStuff::CalculateVirtualMoney()
     return *g_playerGoldPtr - m_crewValue;
 }
 
-// 0x1000E3E0
 void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
 {
     try
@@ -1033,7 +1017,6 @@ void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
     }
 }
 
-// 0x1000E8E0
 void __fastcall CSStuff::EditHelpCallback(CEdit *e, char *Temp)
 {
     try
@@ -1073,7 +1056,6 @@ void __fastcall CSStuff::EditHelpCallback(CEdit *e, char *Temp)
     }
 }
 
-// 0x1000EA70
 void __fastcall CSStuff::CrewEditCallback(CEdit *edit, char *userData)
 {
     CSStuff *self = (CSStuff *)userData;
@@ -1101,7 +1083,6 @@ void __fastcall CSStuff::CrewEditCallback(CEdit *edit, char *userData)
     }
 }
 
-// 0x1000EBA0
 void __fastcall CSStuff::OfficerEditCallback(CEdit *edit, char *userData)
 {
     CSStuff *self = (CSStuff *)userData;

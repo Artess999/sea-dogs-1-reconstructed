@@ -3,8 +3,6 @@
 #include <string.h>
 #include "WSPOPUP.h"
 
-// Static constants from the shared IDF parser unit. They are not referenced
-// by this module's linked bodies but remain in the reference .data block.
 static int g_unk_b058 = 0x23;
 static int g_unk_b05c = 0x23;
 static int g_unk_b068 = 0x23;

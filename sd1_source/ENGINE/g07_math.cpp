@@ -2,7 +2,6 @@
 #include <math.h>
 #include "g07_geometry.h"
 
-// 0x405c30
 float *__fastcall GeometryScaleVector(float *out, const float *in, float scale)
 {
     GeometryVec3 result;
@@ -14,7 +13,6 @@ float *__fastcall GeometryScaleVector(float *out, const float *in, float scale)
     return out;
 }
 
-// 0x406550
 GeometryVec3 *GeometryVec3::Set(float x, float y, float z)
 {
     m_x = x;
@@ -23,7 +21,6 @@ GeometryVec3 *GeometryVec3::Set(float x, float y, float z)
     return this;
 }
 
-// 0x406570
 float *__fastcall GeometryNegateVector(float *out, const float *in)
 {
     GeometryVec3 result;
@@ -38,7 +35,6 @@ float *__fastcall GeometryNegateVector(float *out, const float *in)
     return out;
 }
 
-// 0x4065b0
 float *__fastcall GeometrySubtractVector(float *out, const float *left, const float *right)
 {
     GeometryVec3 result;
@@ -50,19 +46,16 @@ float *__fastcall GeometrySubtractVector(float *out, const float *left, const fl
     return out;
 }
 
-// 0x406600
 double __fastcall GeometryLengthSquared(const float *vector)
 {
     return vector[0] * vector[0] + vector[1] * vector[1] + vector[2] * vector[2];
 }
 
-// 0x406620
 double __fastcall GeometryDot(const float *left, const float *right)
 {
     return left[2] * right[2] + left[1] * right[1] + left[0] * right[0];
 }
 
-// 0x406640
 float *__fastcall GeometryCross(float *out, const float *left, const float *right)
 {
     GeometryVec3 result;

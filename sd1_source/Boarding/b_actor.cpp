@@ -102,9 +102,6 @@ int CActorController::FindAction(int id)
     return -1;
 }
 
-// The reference keeps the this-field stores before the m_actions entry loads. VC6's /Ow
-// implies /Oa (apply_function_optimize_flags), letting the scheduler treat the entry pointer
-// as disjoint from this fields and hoist the loads; disable both alias options per function.
 #pragma optimize("aw", off)
 
 byte CActorController::StartAction(int id, float delay, float hitFraction, dword flags)
@@ -493,7 +490,6 @@ void CActorController::OnEvent(int type, int id, char flag)
                 case BRD_ACTION_HIT_1:
                 case BRD_ACTION_HIT_3:
                     g_boarding->OnInvoke((void *)m_stepSound);
-                    // fall through
                 case BRD_ACTION_HIT_2:
                 case BRD_ACTION_HIT_4:
                 {

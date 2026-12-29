@@ -10,25 +10,13 @@
 #include "vapi.h"
 #include "quest_file.h"
 
-// 0x38D payload: the selected item index at +0x10, then length/text at
-// +0x18/+0x1C for ws_list string notifications (COMMON_H/message.h MESSAGE_STRING_1C).
-
-// 0x393 edit-string payload: length at +0x10 and text at +0x14.
-
-// 0x1F40 payload: a dword followed by the 0x48-byte area block at +0x14.
 struct ACTION_MESSAGE_AREA
 {
-    MESSAGE_HEAD head;  // +0x00 .. +0x0F
-    dword value;        // +0x10
-    AREA_INFO info;     // +0x14 .. +0x5B
+    MESSAGE_HEAD head;
+    dword value;
+    AREA_INFO info;
 };
 
-// Typed cursor over the message payload starting at message->reserved uses
-// the shared MESSAGE_CURSOR_PTR union (COMMON_H/message_cursor.h).
-
-// Binary IDF field and cached record layout shared by the items/goods reader.
-
-// The exported action editor entity (0x46E0 bytes).
 class ACTION_EDITOR : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
@@ -63,32 +51,32 @@ public:
     long CreateEdit(long oldHandle, RECT_F editRect);
     int FindFieldOffset(char *buffer, int bufferLength, byte targetType);
 
-    VAPI *m_api;                // +0x084
-    void *m_eventApi;           // +0x088
-    QUEST_FILE m_quest;         // +0x08C .. +0x4BF
-    long m_hmenu;               // +0x4C0
-    long m_actionList;          // +0x4C4
-    long m_nameEdit;            // +0x4C8
-    long m_contentList;         // +0x4CC
-    long m_rightList;           // +0x4D0
-    long m_wizardEdit;          // +0x4D4
-    char m_name[0x104];         // +0x4D8 .. +0x5DB
-    RECT_F m_actionListRect;    // +0x5DC
-    RECT_F m_contentListRect;   // +0x5EC
-    RECT_F m_rightListRect;     // +0x5FC
-    RECT_F m_wizardRect;        // +0x60C
-    long m_fontHeight;          // +0x61C
-    float m_lineHeight;         // +0x620
-    long unk_624;               // +0x624
-    long unk_628;               // +0x628
-    long m_mode;                // +0x62C
-    long unk_630;               // +0x630
-    long unk_634;               // +0x634
-    char m_buffer[0x4097];      // +0x638 .. +0x46CE (dword-aligned to +0x46D0)
-    int m_used;                 // +0x46D0
-    dword m_building;           // +0x46D4
-    int m_selectedType;         // +0x46D8
-    int m_fieldIndex;           // +0x46DC
+    VAPI *m_api;
+    void *m_eventApi;
+    QUEST_FILE m_quest;
+    long m_hmenu;
+    long m_actionList;
+    long m_nameEdit;
+    long m_contentList;
+    long m_rightList;
+    long m_wizardEdit;
+    char m_name[0x104];
+    RECT_F m_actionListRect;
+    RECT_F m_contentListRect;
+    RECT_F m_rightListRect;
+    RECT_F m_wizardRect;
+    long m_fontHeight;
+    float m_lineHeight;
+    long unk_624;
+    long unk_628;
+    long m_mode;
+    long unk_630;
+    long unk_634;
+    char m_buffer[0x4097];
+    int m_used;
+    dword m_building;
+    int m_selectedType;
+    int m_fieldIndex;
 };
 
 #include "ACTION_EDITOR_data.h"

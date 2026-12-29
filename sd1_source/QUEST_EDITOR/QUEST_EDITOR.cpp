@@ -344,7 +344,6 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                 strcpy(m_name, cursor.text);
                 strcat(m_name, ".ql");
                 g_questFile.Create(m_name);
-                // The reference copies m_name onto itself here (original no-op).
                 strcpy(m_name, m_name);
                 BuildMenu();
                 wsprintfA(g_textBuffer, "%s.ql", m_name);

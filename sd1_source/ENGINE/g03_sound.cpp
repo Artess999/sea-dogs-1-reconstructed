@@ -2,17 +2,12 @@
 #include "g12_math.h"
 #include "sound_api.h"
 
-// ---------------------------------------------------------------------------
-// Globals owned by the sound translation unit.
-// ---------------------------------------------------------------------------
-// DirectShow CLSIDs/IIDs used for the music player (reference .rdata 0x431db0).
 static const GUID g03_clsidFilterGraph = {0xe436ebb3, 0x524f, 0x11ce, {0x9f, 0x53, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
 static const GUID g03_iidGraphBuilder = {0x56a868a9, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
 static const GUID g03_iidMediaControl = {0x56a868b1, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
 static const GUID g03_iidMediaSeeking = {0x36b73880, 0xc2c8, 0x11cf, {0x8b, 0x46, 0x00, 0x80, 0x5f, 0x6c, 0xef, 0x60}};
 static const GUID g03_iidBasicAudio = {0x56a868b3, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
 
-// 0x422CA0
 dword CSOUND::InitDirectSound(HWND hwnd)
 {
     if (DirectSoundCreate(NULL, &m_dsound, NULL) < 0)
@@ -60,7 +55,6 @@ dword CSOUND::InitDirectSound(HWND hwnd)
     return 1;
 }
 
-// 0x422E80
 int CSOUND::LoadSound(int variant)
 {
     g_server.NotifyExclusiveLayer();
@@ -134,7 +128,6 @@ int CSOUND::LoadSound(int variant)
     return 0;
 }
 
-// 0x423140
 unsigned int CSOUND::PlaySoundByName(const char *name, int position, int flags)
 {
     if (flags < 0)
@@ -231,7 +224,6 @@ unsigned int CSOUND::PlaySoundByName(const char *name, int position, int flags)
     return (unsigned int)id;
 }
 
-// 0x4232C0-ish helper: 0x4234C0
 int CSOUND::AllocateStreamBuffer()
 {
     int idx = 0;
@@ -258,7 +250,6 @@ int CSOUND::AllocateStreamBuffer()
     return 1;
 }
 
-// 0x423590
 char CSOUND::ControlSound(unsigned int id, char start)
 {
     if (m_dsound && !m_soundDisabled)
@@ -287,7 +278,6 @@ char CSOUND::ControlSound(unsigned int id, char start)
     }
 }
 
-// 0x423660
 void CSOUND::ReleaseSound(unsigned int id)
 {
     if (!m_dsound)
@@ -329,7 +319,6 @@ void CSOUND::ReleaseSound(unsigned int id)
     }
 }
 
-// 0x423770
 dword CSOUND::StopAllVoices()
 {
     dword result = (dword)m_dsound;
@@ -361,7 +350,6 @@ dword CSOUND::StopAllVoices()
     return result;
 }
 
-// 0x4237F0
 int CSOUND::SetSoundParam(unsigned int id, int type, int value)
 {
     if (!m_dsound || m_soundDisabled)
@@ -478,7 +466,6 @@ int CSOUND::SetSoundParam(unsigned int id, int type, int value)
     return 1;
 }
 
-// 0x423BF0
 dword CSOUND::Execute(dword deltaTime)
 {
     DWORD status;
@@ -636,7 +623,6 @@ dword CSOUND::Execute(dword deltaTime)
     return 1;
 }
 
-// 0x424430
 int CSOUND::ReadIniLine(FILE *stream, char *buffer)
 {
     for (;;)
@@ -670,7 +656,6 @@ int CSOUND::ReadIniLine(FILE *stream, char *buffer)
     }
 }
 
-// 0x424110
 dword CSOUND::LoadConfig()
 {
     FILE *stream = fopen("Resource\\Sounds\\msound.ini", "rb");
@@ -738,7 +723,6 @@ dword CSOUND::LoadConfig()
     return 1;
 }
 
-// 0x4244A0
 float CSOUND::GetMusicProgress(char *name)
 {
     if (name)
@@ -753,7 +737,6 @@ float CSOUND::GetMusicProgress(char *name)
     return (float)(100 * current / total) * 0.01f;
 }
 
-// 0x424550
 int CSOUND::PlayMusic(const char *name, char loop)
 {
     int idx = 0;
@@ -788,7 +771,6 @@ int CSOUND::PlayMusic(const char *name, char loop)
     return 1;
 }
 
-// 0x4246B0
 int CSOUND::ControlMusic(int value)
 {
     if (m_musicDisabled || !m_basicAudio)
@@ -821,7 +803,6 @@ int CSOUND::ControlMusic(int value)
     return 1;
 }
 
-// 0x424790
 int CSOUND::InitMusic()
 {
     ReleaseStreams();
@@ -850,9 +831,6 @@ int CSOUND::InitMusic()
     return 0;
 }
 
-// 0x424830
-// Keep the reference call boundary: the original rebuild calls ReleaseStreams
-// from InitMusic instead of expanding it at the four call sites.
 #pragma auto_inline(off)
 #pragma warning(push)
 #pragma warning(disable : 4716)
@@ -884,7 +862,6 @@ dword CSOUND::ReleaseStreams()
 #pragma warning(pop)
 #pragma auto_inline(on)
 
-// 0x424890
 void CSOUND::SetMasterVolume(float factor)
 {
     if (m_basicAudio)
@@ -910,7 +887,6 @@ void CSOUND::SetMasterVolume(float factor)
     }
 }
 
-// 0x4249B0
 int CSOUND::IsSoundPlaying(const char *name)
 {
     int idx = 0;
@@ -942,7 +918,6 @@ int CSOUND::IsSoundPlaying(const char *name)
     return 0;
 }
 
-// 0x424A50
 int CSOUND::IsSoundPlayingId(unsigned int id)
 {
     int soundIdx = id & 0xFFFF;

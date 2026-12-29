@@ -18,13 +18,6 @@ const char *__fastcall SQC_FindChar(const char *text, const char *substring)
     int textLen;
     int subLen;
     int pos;
-    /*
-     * Matches the reference spilled-length tail test shared by the sibling
-     * scanner helpers: spilledLength is assigned the non-empty length inside
-     * the guard and read only on the dead textLen <= 0 path (the earlier
-     * strlen guard already rejected empty strings). VC6 emits C4700 for that
-     * path and reproduces the reference mov eax,[textLen]; test eax,eax tail.
-     */
     int spilledLength;
     if (!text || !substring)
         goto fail;

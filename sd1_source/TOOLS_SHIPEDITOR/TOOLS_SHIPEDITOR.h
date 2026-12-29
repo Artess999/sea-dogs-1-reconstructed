@@ -17,13 +17,6 @@
 #include "TOOLS_SHIPEDITOR_strings.h"
 #include "game_date.h"
 
-// ---------------------------------------------------------------------------
-// Binary IDF reader (0x222C0 bytes).
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-// World data tables.
-// ---------------------------------------------------------------------------
 #include "world_data.h"
 #include "ui_globals.h"
 #include "math_constants.h"
@@ -37,27 +30,20 @@ inline const char *WORLD_DATA::GetField(int index, const char *name)
     return value;
 }
 
-// World table with the module's trailing 4-byte scratch extension.
 class SHIP_EDITOR_WORLD_DATA : public WORLD_DATA
 {
 public:
-    byte m_pad_33884[4];  // +0x33884 .. +0x33887
+    byte m_pad_33884[4];
 };
 
-// Editor state uses the shared 0xA60 PLAYER layout.
-
-// ---------------------------------------------------------------------------
-// Main ship editor entity (0x28E18 bytes).
-// ---------------------------------------------------------------------------
 struct SHIP_EDITOR_GOOD
 {
-    char m_name[0x27C];  // +0x000 .. +0x27B
-    int m_weight;        // +0x27C
-    int m_type;          // +0x280
-    dword pad;           // +0x284
+    char m_name[0x27C];
+    int m_weight;
+    int m_type;
+    dword pad;
 };
 
-// Cursor over the payload starting at MESSAGE::reserved (+0x10).
 class SHIP_EDITOR : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
@@ -75,44 +61,40 @@ public:
     void SaveShip();
     void LoadShip(const char *name);
 
-    VAPI *m_api;                    // +0x084 engine entity API interface slot
-    int m_dirty;                    // +0x088
-    long m_list;                    // +0x08C
-    long m_nameEdit;                // +0x090
-    long m_shipTypeSpin;            // +0x094
-    long m_crewSpin;                // +0x098
-    long m_infoEdit;                // +0x09C
-    long m_playerSkillSpin;         // +0x0A0
-    long m_rigSpin;                 // +0x0A4
-    long m_hullSpin;                // +0x0A8
-    long m_cannon12Spin;            // +0x0AC
-    long m_cannon16Spin;            // +0x0B0
-    long m_cannon24Spin;            // +0x0B4
-    long m_cannoneerSpin;           // +0x0B8
-    long m_soldierSpin;             // +0x0BC
-    long m_sailorSpin;              // +0x0C0
-    dword unk_0C4;                  // +0x0C4
-    long m_ammoSpin1;               // +0x0C8
-    long m_ammoSpin2;               // +0x0CC
-    long m_ammoSpin3;               // +0x0D0
-    long m_ammoSpin4;               // +0x0D4
-    byte m_padD8[0x0C];             // +0x0D8 .. +0x0E3
-    long m_menu;                    // +0x0E4
-    long m_weaponSpin;              // +0x0E8
-    char m_currentShipName[0x100];  // +0x0EC .. +0x1EB
-    int m_selectedWorldShip;        // +0x1EC
-    int m_nationCount;              // +0x1F0
-    dword unk_1F4;                  // +0x1F4
-    int m_selectedShipIndex;        // +0x1F8
-    char m_nations[16][0x40];       // +0x1FC .. +0x5FB
-    SHIP_EDITOR_GOOD m_goods[256];  // +0x5FC .. +0x28DFB
-    int m_goodsCount;               // +0x28DFC
-    byte m_pad28E00[0x18];          // +0x28E00 .. +0x28E17
+    VAPI *m_api;
+    int m_dirty;
+    long m_list;
+    long m_nameEdit;
+    long m_shipTypeSpin;
+    long m_crewSpin;
+    long m_infoEdit;
+    long m_playerSkillSpin;
+    long m_rigSpin;
+    long m_hullSpin;
+    long m_cannon12Spin;
+    long m_cannon16Spin;
+    long m_cannon24Spin;
+    long m_cannoneerSpin;
+    long m_soldierSpin;
+    long m_sailorSpin;
+    dword unk_0C4;
+    long m_ammoSpin1;
+    long m_ammoSpin2;
+    long m_ammoSpin3;
+    long m_ammoSpin4;
+    byte m_padD8[0x0C];
+    long m_menu;
+    long m_weaponSpin;
+    char m_currentShipName[0x100];
+    int m_selectedWorldShip;
+    int m_nationCount;
+    dword unk_1F4;
+    int m_selectedShipIndex;
+    char m_nations[16][0x40];
+    SHIP_EDITOR_GOOD m_goods[256];
+    int m_goodsCount;
+    byte m_pad28E00[0x18];
 };
-
-// ---------------------------------------------------------------------------
-// Globals and widget helpers.
-// ---------------------------------------------------------------------------
 
 extern int g_eventOwner;
 extern SHIP_EDITOR_WORLD_DATA g_world;

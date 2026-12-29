@@ -11,21 +11,14 @@
 
 struct ENGINE_FONT_DATA;
 
-// Common widget prefix: the id/counter fields the XWINDOWS manager uses to
-// identify and order the window objects. No new virtuals, so the v1 nine-slot
-// table is unchanged.
 class XW_WIDGET : public Entity
 {
 public:
-    dword m_id;        // +0x004
-    dword m_unused08;  // +0x008
-    dword m_visible;   // +0x00C
+    dword m_id;
+    dword m_unused08;
+    dword m_visible;
 };
 
-// The background widget (object 0xA18 bytes). The layout and virtual table are
-// shared by XWINDOWS.dll and WS_BACKGROUND.dll; the method bodies differ
-// between the two reference modules (XWINDOWS carries the older, smaller
-// implementation).
 class WS_BACKGROUND : public XW_WIDGET
 {
 public:
@@ -44,31 +37,31 @@ public:
     void QuadBand();
     void DrawQuads();
 
-    char m_pad[0x0C];               // +0x010 .. +0x01B
-    long m_level;                   // +0x01C
-    char m_pad2[0x64];              // +0x020 .. +0x083
-    VAPI *m_api;                    // +0x084
-    SERVICE *m_service;             // +0x088
-    long m_width;                   // +0x08C
-    long m_height;                  // +0x090
-    long m_texture0;                // +0x094
-    long m_texture1;                // +0x098
-    long m_texture2;                // +0x09C
-    RECT_F m_area;                  // +0x0A0
-    TEXTURED_FACE m_face[6];        // +0x0B0 .. +0x16F
-    TEXTURED_FACE m_face2[6];       // +0x170 .. +0x22F
-    TEXTURED_FACE m_face3[6];       // +0x230 .. +0x2EF
-    long m_font;                    // +0x2F0
-    char m_text[0x104];             // +0x2F4 .. +0x3F7
-    long m_border;                  // +0x3F8
-    TEXTURED_FACE m_quad[48];       // +0x3FC .. +0x9FB
-    float m_k;                      // +0x9FC
-    long m_textOn;                  // +0xA00
-    dword m_flags;                  // +0xA04
-    long m_altTexture;              // +0xA08
-    long m_current;                 // +0xA0C
-    long m_enabled;                 // +0xA10
-    ENGINE_FONT_DATA *m_widget;     // +0xA14
+    char m_pad[0x0C];
+    long m_level;
+    char m_pad2[0x64];
+    VAPI *m_api;
+    SERVICE *m_service;
+    long m_width;
+    long m_height;
+    long m_texture0;
+    long m_texture1;
+    long m_texture2;
+    RECT_F m_area;
+    TEXTURED_FACE m_face[6];
+    TEXTURED_FACE m_face2[6];
+    TEXTURED_FACE m_face3[6];
+    long m_font;
+    char m_text[0x104];
+    long m_border;
+    TEXTURED_FACE m_quad[48];
+    float m_k;
+    long m_textOn;
+    dword m_flags;
+    long m_altTexture;
+    long m_current;
+    long m_enabled;
+    ENGINE_FONT_DATA *m_widget;
 };
 
 #undef WS_BACKGROUND_HAS_CTOR

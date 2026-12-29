@@ -1,4 +1,3 @@
-// Font manager and text drawing.
 #include <windows.h>
 #include "api2d.h"
 #include <stdio.h>
@@ -19,9 +18,6 @@ static dword g_blendCol = 0;
 static dword g_blendP0 = 0;
 static dword g_blendP1 = 0;
 
-// ---------------------------------------------------------------------------
-// Font manager (0x9FD6C bytes).
-// ---------------------------------------------------------------------------
 FONT::FONT(VAPI *api, API2D *)
 {
     RECT rc = {0, 0, 5, 5};
@@ -186,10 +182,6 @@ void FONT::BlendSurfaces(int destSurface, int srcSurface)
     m_api2d->GetSpriteRect(destSurface, &dstBounds);
     g_blendWidth = dstBounds.right;
     g_blendHeight = dstBounds.bottom;
-    // The reference pixel loop is hand-written assembly (identical to the
-    // INTRODUCTION/MENU/TOWN/RANSACK/STATUS BlendSurfaces bodies); the __asm
-    // block reproduces its EBP frame, register allocation and instruction
-    // stream exactly.
     __asm
         {
         mov g_blendRow, 0
@@ -333,9 +325,6 @@ void FONT::ClipBlit(int surface, RECT *sourceRect, RECT *destRect)
     }
 }
 
-// ---------------------------------------------------------------------------
-// Text drawing (0x1000D840).
-// ---------------------------------------------------------------------------
 long __cdecl MapDrawText(FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
                          COLORREF color, const char *fmt, ...)
 {

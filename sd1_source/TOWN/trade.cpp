@@ -8,21 +8,18 @@
 #include "trade.h"
 #include "trade_internal.h"
 
-// 0x1000A720
 TWN_TRADE::TWN_TRADE() : UI_WINDOW_BASE()
 {
     m_ui2d = 0;
     m_goodsSurface = -1;
 }
 
-// 0x1000A770
 int TWN_TRADE::Activate()
 {
     m_active = 1;
     return 1;
 }
 
-// 0x1000A780
 TWN_TRADE::~TWN_TRADE()
 {
     UI_2D *ui2d = m_ui2d;
@@ -35,7 +32,6 @@ TWN_TRADE::~TWN_TRADE()
         g_api2d->ReleaseSprite(static_cast<dword>(m_goodsSurface));
 }
 
-// 0x1000A7C0
 void TWN_TRADE::Create()
 {
     char Buffer[256];
@@ -190,7 +186,6 @@ void TWN_TRADE::Create()
     g_townPath->ResolveTemplate(m_importLabel);
 }
 
-// 0x1000B2E0
 void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int lastDay)
 {
     IDF goodsIdf;
@@ -421,7 +416,6 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
         m_goodsCount2 = goodIndex;
     }
 }
-// 0x1000BB60
 void TWN_TRADE::Show()
 {
     IDF idf;
@@ -471,7 +465,6 @@ void TWN_TRADE::Show()
     m_refresh = 1;
 }
 
-// 0x1000BDB0
 int TWN_TRADE::Update()
 {
     if (m_refresh)
@@ -491,7 +484,6 @@ int TWN_TRADE::Update()
     return 1;
 }
 
-// 0x1000BE20
 void TWN_TRADE::BuildGoodsOverlay()
 {
     RECT rect = {0, 0, 0, 0};
@@ -530,7 +522,6 @@ void TWN_TRADE::BuildGoodsOverlay()
     g_townFont->m_hasAvg = 0;
 }
 
-// 0x1000C070
 void TWN_TRADE::DrawRowAdjust(int row, int delta)
 {
     g_townFont->m_hasAvg = 1;
@@ -566,7 +557,6 @@ void TWN_TRADE::DrawRowAdjust(int row, int delta)
     g_townFont->m_hasAvg = 0;
 }
 
-// 0x1000C270
 int TWN_TRADE::CalcShipWeight()
 {
     int total = 0;
@@ -594,7 +584,6 @@ int TWN_TRADE::CalcShipWeight()
     return total;
 }
 
-// 0x1000C350
 void TWN_TRADE::DrawGoodsRows()
 {
     char *faceName = m_editShipTovars->m_fontName;
@@ -645,7 +634,6 @@ void TWN_TRADE::DrawGoodsRows()
     m_redraw = 1;
 }
 
-// 0x1000C5B0
 void TWN_TRADE::DrawTradeInfo()
 {
     TWN_BlitScaled(m_screenSurface, m_backgroundSurface, &m_rect0, 0, 0, 0);
@@ -676,7 +664,6 @@ void TWN_TRADE::DrawTradeInfo()
     }
 }
 
-// 0x1000C7F0
 int TWN_TRADE::MouseMove(int delta)
 {
     POINT pt;
@@ -716,7 +703,6 @@ int TWN_TRADE::MouseMove(int delta)
     return 1;
 }
 
-// 0x1000C960
 BOOL TWN_TRADE::OnNotify(void *message)
 {
     if (!message)
@@ -727,7 +713,6 @@ BOOL TWN_TRADE::OnNotify(void *message)
     return 1;
 }
 
-// 0x1000C9B0
 int TWN_TRADE::Input(int event, int wParam, int lParam)
 {
     POINT pt;
@@ -853,7 +838,6 @@ int TWN_TRADE::Input(int event, int wParam, int lParam)
     return 1;
 }
 
-// 0x1000CCB0
 void TWN_TRADE::ResetTradeMode(int active)
 {
     static_cast<CButton *>(m_slotLeft.widget)->SetEnabled(active);
@@ -871,7 +855,6 @@ void TWN_TRADE::ResetTradeMode(int active)
     m_refresh = 1;
 }
 
-// 0x1000CDB0
 void TWN_TRADE::ChangeQuantity(int delta)
 {
     int scaled = (GetAsyncKeyState(VK_SHIFT) < 0) ? 10 * delta : delta;
@@ -928,7 +911,6 @@ void TWN_TRADE::ChangeQuantity(int delta)
     m_refresh = 1;
 }
 
-// 0x1000D720
 int TWN_TRADE::SelectGoodsRow(int row)
 {
     if (m_tradeMode >= 0)

@@ -3,7 +3,6 @@
 #include <string.h>
 #include "SAIL.h"
 
-// Texture/group lookup tables in .rdata.
 signed char g_map32[32] = {0, 0, 0, 1, 2, 2, 2, 3, 0, 1, 1, 1, 2, 3, 3, 3,
                            4, 4, 4, 5, 6, 6, 6, 7, 4, 5, 5, 5, 6, 7, 7, 7};
 signed char g_group32[32] = {0,  1,  2,  8,  3,  9,  10, 11, 4,  5,  6,  12, 7,  13, 14, 15,
@@ -38,10 +37,6 @@ static __inline void ResetCloth(SAIL_CLOTH *cloth)
 {
     cloth->Reset();
 }
-
-// ---------------------------------------------------------------------------
-// SAIL_CLOTH
-// ---------------------------------------------------------------------------
 
 SAIL_CLOTH::SAIL_CLOTH(SAIL_DESC *desc, int normalColor, int blockedColor)
 {
@@ -157,10 +152,6 @@ float SAIL_CLOTH::GetAngle()
     float angle = (float)acos(m_normalZ / length);
     return angle;
 }
-
-// ---------------------------------------------------------------------------
-// SAIL_MESH (LOD0)
-// ---------------------------------------------------------------------------
 
 void SAIL_MESH::BuildVertex(unsigned int gx, unsigned int gy, int index, SAIL_DESC *desc)
 {
@@ -465,10 +456,6 @@ void SAIL_MESH::UpdateNeighbors(int index)
         m_faces2[group2].color = m_normalColor;
 }
 
-// ---------------------------------------------------------------------------
-// SAIL_MESH_LOD0 helpers (LOD0 mesh methods)
-// ---------------------------------------------------------------------------
-
 void SAIL_MESH_LOD0::UpdateVertexInterior(int index)
 {
     float neighborAverage =
@@ -721,10 +708,6 @@ byte SAIL_MESH_LOD0::IsFurled()
     return m_furled;
 }
 
-// ---------------------------------------------------------------------------
-// SAIL_MESH_LOD0 constructor
-// ---------------------------------------------------------------------------
-
 SAIL_MESH_LOD0::SAIL_MESH_LOD0(SAIL_DESC *desc, int normalColor, int blockedColor, char startExpanded)
     : SAIL_MESH(desc, normalColor, blockedColor)
 {
@@ -759,10 +742,6 @@ SAIL_MESH_LOD0::SAIL_MESH_LOD0(SAIL_DESC *desc, int normalColor, int blockedColo
         Advance(1000);
     }
 }
-
-// ---------------------------------------------------------------------------
-// SAIL_MESH_LOD1 (15 vertices, 16/4/1 triangles)
-// ---------------------------------------------------------------------------
 
 void SAIL_MESH_LOD1::BuildVertex(unsigned int gx, unsigned int gy, int renderIndex, int clothIndex, SAIL_DESC *desc)
 {
@@ -1080,10 +1059,6 @@ void SAIL_MESH_LOD1::UpdateNeighbors(int index)
         m_faces2[0].color = m_normalColor;
 }
 
-// ---------------------------------------------------------------------------
-// SAIL_MESH_LOD1_LOW helpers
-// ---------------------------------------------------------------------------
-
 void SAIL_MESH_LOD1_LOW::UpdateVertexFourNeighbors(int index, int neighborA, int neighborB)
 {
     float neighborAverage =
@@ -1229,10 +1204,6 @@ byte SAIL_MESH_LOD1_LOW::IsFurled()
 {
     return m_furled;
 }
-
-// ---------------------------------------------------------------------------
-// SAIL_MESH_LOD0::Advance (0x10003EB0)
-// ---------------------------------------------------------------------------
 
 void SAIL_MESH_LOD0::Advance(int delta)
 {
@@ -1781,10 +1752,6 @@ void SAIL_MESH_LOD0::Advance(int delta)
     UpdateVertexBottomEdge(22);
     UpdateVertexBottomEdge(23);
 }
-
-// ---------------------------------------------------------------------------
-// SAIL_MESH_LOD1_LOW::Advance (0x100070F0)
-// ---------------------------------------------------------------------------
 
 void SAIL_MESH_LOD1_LOW::Advance(int delta)
 {

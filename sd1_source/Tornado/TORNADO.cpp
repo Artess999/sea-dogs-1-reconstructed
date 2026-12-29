@@ -4,8 +4,6 @@
 #include "TORNADO.h"
 #include "message_cursor.h"
 
-// Tornado.dll: derived entity, export and subsystem orchestration.
-
 static long g_tornadoTex = INVALID_TEXTURE;
 static long g_smokeTex = INVALID_TEXTURE;
 

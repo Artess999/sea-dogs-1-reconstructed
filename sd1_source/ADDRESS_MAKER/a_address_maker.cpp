@@ -4,11 +4,9 @@
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
-// The nine rows of the first list, in the order Init adds them.
 static char *g_addrTypes[] = {"void",     "On board", "Outdoor",    "Tavern", "Store",
                               "Shipyard", "Townhall", "Reflection", "Fort"};
 
-// The engine widget (api slot 0x34) the caption height is read from.
 static ENGINE_FONT_DATA *g_widget = 0;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)

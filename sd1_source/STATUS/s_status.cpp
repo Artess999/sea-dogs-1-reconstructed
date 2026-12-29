@@ -13,7 +13,6 @@
 #include "s_stuff.h"
 #include "message_cursor.h"
 
-// 0x10004AB0
 void __fastcall STATUS_SwitchScreen(int screen)
 {
     if (screen < 0)
@@ -24,13 +23,11 @@ void __fastcall STATUS_SwitchScreen(int screen)
         g_screens[g_prevScreen]->Stop();
 }
 
-// 0x10004360
 __declspec(dllexport) Entity *CreateEntity(char *)
 {
     return new STATUS;
 }
 
-// 0x100043D0
 STATUS::~STATUS()
 {
     ReleaseSurfaces();
@@ -44,7 +41,6 @@ STATUS::~STATUS()
     delete g_data;
 }
 
-// 0x10004500
 BOOL STATUS::Init(void *__api)
 {
     VAPI *api = (VAPI *)__api;
@@ -151,7 +147,6 @@ BOOL STATUS::Init(void *__api)
     }
 }
 
-// 0x10004AE0 (slot 3: Execute/Realize in the reference source)
 long STATUS::Execute(dword DeltaTime)
 {
     try
@@ -336,7 +331,6 @@ found_ship:
     }
 }
 
-// 0x10005000 (slot 4: Realize in the reference source)
 long STATUS::Realize(dword DeltaTime, long viewport_index)
 {
     try
@@ -362,7 +356,6 @@ long STATUS::Realize(dword DeltaTime, long viewport_index)
     }
 }
 
-// 0x100050F0 (slot 6: ProcessMessage(LPBYTE pMData))
 long STATUS::ProcessMessage(LPBYTE pMData)
 {
     try
@@ -399,7 +392,6 @@ long STATUS::ProcessMessage(LPBYTE pMData)
     }
 }
 
-// 0x10005200 (slot 5: ProcessMessage(DWORD,DWORD,DWORD))
 long STATUS::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 {
     try

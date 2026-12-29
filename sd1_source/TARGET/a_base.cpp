@@ -50,7 +50,6 @@ long GAME_ENTITY::Realize(dword delta, long viewIndex)
     return 1;
 }
 
-// 0x100037B0: fills one face record (color arrives in edx).
 void __fastcall SetupFace(TEXTURED_FACE *face, int color, float x, float y, float u, float v, float a, float b,
                           int back)
 {
@@ -63,10 +62,6 @@ void __fastcall SetupFace(TEXTURED_FACE *face, int color, float x, float y, floa
     face->color = color;
     face->back = back;
 }
-
-// ---------------------------------------------------------------------------
-// PANEL
-// ---------------------------------------------------------------------------
 
 PANEL::PANEL()
 {
@@ -168,10 +163,6 @@ dword PANEL::SetupTextured(long texture, RECT destRect, SERVICE *owner, RECT tex
 
     return 1;
 }
-
-// ---------------------------------------------------------------------------
-// TARGET_SYSTEMDATA
-// ---------------------------------------------------------------------------
 
 dword TARGET_SYSTEMDATA::GetItemCount(dword itemIndex)
 {

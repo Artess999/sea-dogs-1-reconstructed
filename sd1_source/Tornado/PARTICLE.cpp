@@ -3,8 +3,6 @@
 #include <math.h>
 #include "TORNADO.h"
 
-// The particle subsystem embedded at Tornado+0x16C.
-
 TORNADO_PARTICLES::TORNADO_PARTICLES()
 {
     for (int i = 0; i < 256; i++)

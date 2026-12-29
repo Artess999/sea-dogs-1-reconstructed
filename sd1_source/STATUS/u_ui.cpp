@@ -6,9 +6,6 @@
 #include "STATUS.h"
 #include "ui_2d.h"
 
-// ---------------------------------------------------------------------------
-// STATUS_UI_MANAGER (0x50 bytes at 0x100242C8)
-// ---------------------------------------------------------------------------
 STATUS_UI_MANAGER::STATUS_UI_MANAGER()
 {
     m_count = 0;
@@ -21,7 +18,6 @@ STATUS_UI_MANAGER::~STATUS_UI_MANAGER()
 {
 }
 
-// 0x10013510
 void STATUS_UI_MANAGER::Add(UI_PANEL *panel)
 {
     if (panel)
@@ -48,7 +44,6 @@ void STATUS_UI_MANAGER::Add(UI_PANEL *panel)
     }
 }
 
-// 0x10013590
 void STATUS_UI_MANAGER::Remove(UI_PANEL *panel)
 {
     if (panel && panel->Stop())
@@ -70,7 +65,6 @@ void STATUS_UI_MANAGER::Remove(UI_PANEL *panel)
         m_widgets[i]->m_rebuild = 1;
 }
 
-// 0x10013610
 dword STATUS_UI_MANAGER::Realize()
 {
     if (m_count <= 0)
@@ -102,7 +96,6 @@ dword STATUS_UI_MANAGER::Realize()
     return 1;
 }
 
-// 0x100136F0
 dword STATUS_UI_MANAGER::Execute(dword delta)
 {
     if (m_count <= 0)
@@ -132,7 +125,6 @@ dword STATUS_UI_MANAGER::Execute(dword delta)
     return 1;
 }
 
-// 0x100137C0
 dword STATUS_UI_MANAGER::Broadcast(dword msg)
 {
     int i;
@@ -141,7 +133,6 @@ dword STATUS_UI_MANAGER::Broadcast(dword msg)
     return 1;
 }
 
-// 0x10013800
 void STATUS_UI_MANAGER::BringToFront(int index)
 {
     if (index < 0)
@@ -167,7 +158,6 @@ void STATUS_UI_MANAGER::BringToFront(int index)
     m_prevHover = 0;
 }
 
-// 0x10013870
 dword STATUS_UI_MANAGER::Dispatch(dword iMsg, dword wParam, dword lParam)
 {
     if (m_count <= 0)
@@ -253,10 +243,6 @@ dword STATUS_UI_MANAGER::Dispatch(dword iMsg, dword wParam, dword lParam)
     return 1;
 }
 
-// ---------------------------------------------------------------------------
-// UI_2D (0x838 bytes)
-// ---------------------------------------------------------------------------
-// 0x100110F0
 UI_2D::UI_2D(VAPI *api, void *cookie)
 {
     g_uiApi = api;
@@ -275,14 +261,12 @@ UI_2D::UI_2D(VAPI *api, void *cookie)
     m_callback = (UI_NOTIFY)cookie;
 }
 
-// 0x100111F0
 void UI_2D::SetViewport(int x, int y)
 {
     m_viewportX = x;
     m_viewportY = y;
 }
 
-// 0x10011210
 CButton *UI_2D::CreateButton(int id, RECT *rect, int state, int flags, UI_NOTIFY callback, dword user)
 {
     CButton *button = new CButton((API2D *)m_owner);
@@ -299,7 +283,6 @@ CButton *UI_2D::CreateButton(int id, RECT *rect, int state, int flags, UI_NOTIFY
     return button;
 }
 
-// 0x10011300
 CEdit *UI_2D::CreateTextPanel(int id, RECT *rect, FONT *font, const char *fontName, int fontSize, int surface,
                               UI_NOTIFY callback, dword user)
 {
@@ -318,7 +301,6 @@ CEdit *UI_2D::CreateTextPanel(int id, RECT *rect, FONT *font, const char *fontNa
     return edit;
 }
 
-// 0x10011400
 CScroll *UI_2D::CreateCustomControl(dword id, RECT *rect, int pageSize, int orientation, int user)
 {
     CScroll *customControl = new CScroll();
@@ -336,7 +318,6 @@ CScroll *UI_2D::CreateCustomControl(dword id, RECT *rect, int pageSize, int orie
     return customControl;
 }
 
-// 0x100114F0
 int UI_2D::SelectWidget(CControl *widget)
 {
     int active = m_active;
@@ -369,7 +350,6 @@ int UI_2D::SelectWidget(CControl *widget)
     return result;
 }
 
-// 0x10011550
 int UI_2D::Reset()
 {
     int result = m_modal;
@@ -392,7 +372,6 @@ int UI_2D::Reset()
     return count;
 }
 
-// 0x100115B0
 int UI_2D::SetModal(int mode)
 {
     POINT pt;
@@ -425,7 +404,6 @@ int UI_2D::SetModal(int mode)
     return ProcessEvent(&pt, 512, 3000, 3000);
 }
 
-// 0x10011670
 int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
 {
     if (m_widgetCount <= 0)

@@ -6,7 +6,6 @@
 extern char g_strFormatInt4_0[12];
 extern char g_strFormatInt2_5[6];
 
-// 0x1000FEF0
 const char *__fastcall FindMarker(const char *text, const char *marker)
 {
     const char *cursor = text;
@@ -63,7 +62,6 @@ LOCALIZED_PATH::~LOCALIZED_PATH()
 {
 }
 
-// 0x1000FFB0
 LOCALIZED_PATH::LOCALIZED_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
@@ -80,7 +78,6 @@ LOCALIZED_PATH::LOCALIZED_PATH(const char *file, const char *dir, const char *la
         sprintf(m_ini, "RESOURCE\\TEXTS\\%s\\INI\\interface.ini", lang);
 }
 
-// 0x10010090
 #pragma warning(push)
 #pragma warning(disable : 4716)
 
@@ -129,7 +126,6 @@ void LOCALIZED_PATH::ResolveIni(char *source)
 
 #pragma warning(pop)
 
-// 0x10010210
 void LOCALIZED_PATH::ResolveHashString(char *buffer, const char *text)
 {
     if (buffer && text)
@@ -139,7 +135,6 @@ void LOCALIZED_PATH::ResolveHashString(char *buffer, const char *text)
     }
 }
 
-// 0x10010240
 #pragma warning(push)
 #pragma warning(disable : 4716)
 
@@ -212,7 +207,6 @@ void LOCALIZED_PATH::ResolveAt(const char *app, char *source)
 
 #pragma warning(pop)
 
-// 0x100104B0
 void LOCALIZED_PATH::GetKey(const char *app, const char *key, char *out)
 {
     char expanded[1024];
@@ -247,7 +241,6 @@ void LOCALIZED_PATH::GetKey(const char *app, const char *key, char *out)
     }
 }
 
-// 0x100105C0
 char *LOCALIZED_PATH::GetString(const char *app, const char *key)
 {
     char *out = m_key;
@@ -279,7 +272,6 @@ char *LOCALIZED_PATH::GetString(const char *app, const char *key)
     return out;
 }
 
-// 0x100106E0
 void LOCALIZED_PATH::GetText(const char *app, const char *key, char *source)
 {
     char *tmp = m_key;
@@ -330,7 +322,6 @@ void LOCALIZED_PATH::GetText(const char *app, const char *key, char *source)
     ResolveIni(source);
 }
 
-// 0x10010840
 void LOCALIZED_PATH::GetText(char *source)
 {
     if (!source)
@@ -358,7 +349,6 @@ void LOCALIZED_PATH::GetText(char *source)
     source[outIndex] = 0;
 }
 
-// 0x100108D0
 void LOCALIZED_PATH::GetRectKey(const char *app, const char *key, int *out, float sx, float sy)
 {
     char *tmp = m_key;
@@ -395,7 +385,6 @@ void LOCALIZED_PATH::GetRectKey(const char *app, const char *key, int *out, floa
     out[3] = (int)(out[3] * sy);
 }
 
-// 0x10010A40
 void LOCALIZED_PATH::GetRect(const char *app, const char *key, int *out)
 {
     char *tmp = m_key;
@@ -433,7 +422,6 @@ void LOCALIZED_PATH::GetRect(const char *app, const char *key, int *out)
     out[3] = height + top;
 }
 
-// 0x10010B90
 void LOCALIZED_PATH::GetRectEx(const char *app, const char *key, int *out, float sx, float sy)
 {
     char *tmp = m_key;
@@ -471,7 +459,6 @@ void LOCALIZED_PATH::GetRectEx(const char *app, const char *key, int *out, float
     out[3] = (int)((double)(height + top) * sy);
 }
 
-// 0x10010D30
 void LOCALIZED_PATH::GetRectWithText(const char *app, const char *key, int *out, char *extra)
 {
     char *tmp = m_key;
@@ -509,7 +496,6 @@ void LOCALIZED_PATH::GetRectWithText(const char *app, const char *key, int *out,
     out[3] = height + top;
 }
 
-// 0x10010E90
 int LOCALIZED_PATH::GetPair(const char *app, const char *key, int *out)
 {
     char *tmp = m_key;
@@ -541,7 +527,6 @@ int LOCALIZED_PATH::GetPair(const char *app, const char *key, int *out)
     return sscanf(tmp, g_strFormatInt2_5, out, out + 1);
 }
 
-// 0x10010FB0
 void LOCALIZED_PATH::GetPairScaled(const char *app, const char *key, int *out, float sx, float sy)
 {
     char *tmp = m_key;
@@ -571,8 +556,6 @@ void LOCALIZED_PATH::GetPairScaled(const char *app, const char *key, int *out, f
         strcpy(tmp, expanded);
     }
     sscanf(tmp, g_strFormatInt2_5, out, out + 1);
-    // Reference bug: the shipped function takes sy but scales both axes by sx.
-    // Keep this behavior to match the original binary.
     out[0] = (int)((double)out[0] * sx);
     out[1] = (int)((double)out[1] * sx);
 }

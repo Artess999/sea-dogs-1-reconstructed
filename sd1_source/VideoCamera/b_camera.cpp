@@ -9,8 +9,6 @@
 #include "VideoCamera.h"
 #include "message_cursor.h"
 
-// Camera record vectors are plain GAME_VECTORs; subtract them with the same
-// component math as CVECTOR.
 inline CVECTOR operator-(const CVECTOR &lhs, const GAME_VECTOR &rhs)
 {
     return CVECTOR(lhs.x - rhs.x, lhs.y - rhs.y, lhs.z - rhs.z);

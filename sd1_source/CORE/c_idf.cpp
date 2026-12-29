@@ -5,10 +5,6 @@
 #include <string.h>
 #include "CORE.h"
 
-// ---------------------------------------------------------------------------
-// 0x1000D4E0 . 0x1000D740: path and interface.ini helpers.
-// ---------------------------------------------------------------------------
-
 int CORE_DIALOG::FindNextAttribute(int start, char **out)
 {
     if (!m_origData)
@@ -154,10 +150,6 @@ void LOCALIZED_PATH::ResolveKey(char *buffer, const char *key)
         ResolveIni(buffer);
     }
 }
-
-// ---------------------------------------------------------------------------
-// 0x1000D770 . 0x1000DD70: IDF reader.
-// ---------------------------------------------------------------------------
 
 IDF::IDF()
 {
@@ -354,10 +346,6 @@ const char *IDF::FindField(int index, const char *fieldName)
     }
     return 0;
 }
-
-// ---------------------------------------------------------------------------
-// 0x1000DDE0 . 0x1000DEC0: calendar date.
-// ---------------------------------------------------------------------------
 
 GAME_DATE::GAME_DATE()
 {

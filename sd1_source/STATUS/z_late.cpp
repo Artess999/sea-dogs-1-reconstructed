@@ -3,7 +3,6 @@
 #include "STATUS.h"
 #include "s_stuff.h"
 
-// 0x1000ECC0
 CControl::CControl()
 {
     m_dragAccum = 0;
@@ -19,7 +18,6 @@ CControl::CControl()
     memset(m_title, 0, sizeof(m_title));
 }
 
-// 0x10001DB0
 void CLogBook::SetCurrentQuest(long q)
 {
     try
@@ -40,7 +38,6 @@ void CLogBook::SetCurrentQuest(long q)
     }
 }
 
-// 0x1000CC70
 void CSStuff::GetSkills(long code, long *our_points, long *officer_points)
 {
     if ((int)code < 0 || code >= 9)
@@ -58,7 +55,6 @@ void CSStuff::GetSkills(long code, long *our_points, long *officer_points)
     }
 }
 
-// 0x1000D080
 void CSStuff::AddOneSkillPoint()
 {
     if (g_player->m_profile.m_freeSkillPoints <= 0)
@@ -73,7 +69,6 @@ void CSStuff::AddOneSkillPoint()
     m_rebuild = 1;
 }
 
-// 0x1000D0D0
 void CSStuff::DelOneSkillPoint()
 {
     if (g_player->m_profile.m_freeSkillPoints <= 0)
@@ -88,7 +83,6 @@ void CSStuff::DelOneSkillPoint()
     m_rebuild = 1;
 }
 
-// 0x1000D120
 void CSStuff::ProcessOfficersOrder()
 {
     int count = 0;
@@ -112,31 +106,26 @@ void CSStuff::ProcessOfficersOrder()
     }
 }
 
-// 0x10001640
 BOOL UI_PANEL::Stop()
 {
     m_stopRequested = 1;
     return 1;
 }
 
-// 0x10001660
 void UI_PANEL::v8(dword)
 {
 }
 
-// 0x10001650
 BOOL UI_PANEL::Ready()
 {
     return 1;
 }
 
-// 0x10002360
 BOOL UI_PANEL::ProcessMessage(LPBYTE pMData)
 {
     return pMData != 0;
 }
 
-// 0x10012EE0 -- split token before first delimiter char; returns pointer after it
 char *__fastcall STATUS_CutToken(const char *src, char *dst, const char *delims)
 {
     if (!src || !dst || !delims)
@@ -153,7 +142,6 @@ char *__fastcall STATUS_CutToken(const char *src, char *dst, const char *delims)
     return len > 0 ? const_cast<char *>(src + 1) : const_cast<char *>(src);
 }
 
-// 0x10001270
 void IDF::Close()
 {
     if (m_hFile)
@@ -169,7 +157,6 @@ void IDF::Close()
     m_cacheNext = 0;
 }
 
-// 0x10001580
 const char *IDF::FindField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
@@ -189,7 +176,6 @@ const char *IDF::FindField(int record, const char *fieldName)
     return 0;
 }
 
-// 0x10001060
 IDF::IDF()
 {
     m_recordCount = 0;
@@ -203,7 +189,6 @@ IDF::IDF()
     m_cacheEnabled = 1;
 }
 
-// 0x10002B60
 WORLD_DATA::~WORLD_DATA()
 {
 }

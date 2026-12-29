@@ -5,6 +5,4 @@
 #include "ui_types.h"
 #include "ui_controls.h"
 
-// UI control classes are shared through COMMON_H/ui_controls.h.
-
 #endif

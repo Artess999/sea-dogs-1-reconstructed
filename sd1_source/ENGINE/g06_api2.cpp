@@ -4,11 +4,6 @@
 #include "g06_interfaces.h"
 #include "ENGINE_strings.h"
 
-// ---------------------------------------------------------------------------
-// ENGINE_2D_API: 16-slot renderer/2D interface implementation.
-// Reference vtables: derived 0x4316A8, base 0x4319E0.
-// ---------------------------------------------------------------------------
-
 void ENGINE_2D_API::BeginFrame()
 {
     lpContext->FlipFrameSimple();

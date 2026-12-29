@@ -10,14 +10,6 @@
 #include "vapi.h"
 #include "service.h"
 
-// Shared base class in the first translation unit (BASE.cpp), the same shape
-// as the other entity bases: six value slots and a six-float value array.
-
-// SPYGLASS.dll: the spyglass overlay entity. Init takes the engine interface and
-// renderer, builds the two screen triangles and the 32-segment circular ocean
-// fan, loads "opocean2.tf" and creates the view descriptor. f5 handles the A/D
-// zoom keys and the G toggle; f4 draws the ocean while the camera is active.
-// Object size 0xE40.
 class SPYGLASS : public GAME_ENTITY
 {
 public:
@@ -35,18 +27,18 @@ public:
 
     void BuildOcean(float centerX, float centerY, float radius);
 
-    VAPI *m_api;                            // +0x158
-    SERVICE *m_service;                     // +0x15C
-    long m_viewId;                          // +0x160
-    long m_cameraId;                        // +0x164
-    long m_oceanTexture;                    // +0x168
-    dword m_active;                         // +0x16C
-    dword m_skipFrame;                      // +0x170 skip the first frame after enabling
-    float m_zoom;                           // +0x174
-    float m_minZoom;                        // +0x178
-    float m_maxZoom;                        // +0x17C
-    TEXTURED_SPRITE_FACE m_screenFaces[6];  // +0x180 .. +0x23F
-    TEXTURED_SPRITE_FACE m_ocean[32][3];    // +0x240 .. +0xE3F
+    VAPI *m_api;
+    SERVICE *m_service;
+    long m_viewId;
+    long m_cameraId;
+    long m_oceanTexture;
+    dword m_active;
+    dword m_skipFrame;
+    float m_zoom;
+    float m_minZoom;
+    float m_maxZoom;
+    TEXTURED_SPRITE_FACE m_screenFaces[6];
+    TEXTURED_SPRITE_FACE m_ocean[32][3];
 };
 
 #endif

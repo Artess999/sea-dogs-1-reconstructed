@@ -6,18 +6,10 @@
 #include "MENU_path.h"
 #include "MENU_2d.h"
 
-// ---------------------------------------------------------------------------
-// Empty callback stub used by AttachEditBoxButtons (0x1000EEF0).
-// ---------------------------------------------------------------------------
 void __fastcall MenuEmptyCallback(void *)
 {
 }
 
-// ---------------------------------------------------------------------------
-// LOCALIZED_PATH
-// ---------------------------------------------------------------------------
-
-// 0x1000EF00
 LOCALIZED_PATH::LOCALIZED_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
@@ -52,7 +44,6 @@ static __inline char *SplitTemplateToken(const char *source, char *out, const ch
     return remaining > 0 ? (char *)(source + 1) : (char *)source;
 }
 
-// 0x1000EFE0
 void LOCALIZED_PATH::ResolveTemplate(char *source)
 {
     char destination[1024];
@@ -80,7 +71,6 @@ void LOCALIZED_PATH::ResolveTemplate(char *source)
     }
 }
 
-// 0x1000F160
 char *LOCALIZED_PATH::GetKeyByName(const char *name)
 {
     char *result = m_key;
@@ -93,7 +83,6 @@ char *LOCALIZED_PATH::GetKeyByName(const char *name)
     return result;
 }
 
-// 0x1000F1A0
 #pragma warning(push)
 #pragma warning(disable : 4716)
 
@@ -153,7 +142,6 @@ void LOCALIZED_PATH::ResolveApp(const char *app, char *source)
 
 #pragma warning(pop)
 
-// 0x1000F410
 void LOCALIZED_PATH::ReadKey(const char *app, const char *key, char *out)
 {
     char expanded[1024];
@@ -189,7 +177,6 @@ void LOCALIZED_PATH::ReadKey(const char *app, const char *key, char *out)
     }
 }
 
-// 0x1000F520
 char *LOCALIZED_PATH::GetKey(const char *app, const char *key)
 {
     char expanded[1024];
@@ -227,7 +214,6 @@ char *LOCALIZED_PATH::GetKey(const char *app, const char *key)
     return value;
 }
 
-// 0x1000F640
 void LOCALIZED_PATH::GetKey(const char *app, const char *key, char *out)
 {
     char expanded[1024];
@@ -284,7 +270,6 @@ void LOCALIZED_PATH::GetKey(const char *app, const char *key, char *out)
     ResolveTemplate(out);
 }
 
-// 0x1000F7A0
 void LOCALIZED_PATH::GetText(char *source)
 {
     if (source)
@@ -312,14 +297,12 @@ void LOCALIZED_PATH::GetText(char *source)
     }
 }
 
-// 0x1000F830
 void LOCALIZED_PATH::WriteKey(const char *app, const char *key, const char *value)
 {
     WritePrivateProfileStringA(app, key, value, m_dir);
     WritePrivateProfileStringA(0, 0, 0, m_dir);
 }
 
-// 0x1000F860
 int LOCALIZED_PATH::GetInt(const char *app, const char *key, int *out)
 {
     char expanded[1024];
@@ -352,7 +335,6 @@ int LOCALIZED_PATH::GetInt(const char *app, const char *key, int *out)
     return sscanf(value, "%d,%d,%d,%d", out, out + 1, out + 2, out + 3);
 }
 
-// 0x1000F990
 int *LOCALIZED_PATH::GetIntList(const char *app, const char *key, int *out)
 {
     char expanded[1024];
@@ -394,7 +376,6 @@ int *LOCALIZED_PATH::GetIntList(const char *app, const char *key, int *out)
     return out;
 }
 
-// 0x1000FAE0
 void LOCALIZED_PATH::GetRect(const char *app, const char *key, RECT *out, float sx, float sy)
 {
     char expanded[1024];
@@ -435,7 +416,6 @@ void LOCALIZED_PATH::GetRect(const char *app, const char *key, RECT *out, float 
     out->bottom = (LONG)((height + y) * sy);
 }
 
-// 0x1000FC80
 void LOCALIZED_PATH::GetPoint(const char *app, const char *key, int *out, float sx, float sy)
 {
     char expanded[1024];
@@ -470,11 +450,6 @@ void LOCALIZED_PATH::GetPoint(const char *app, const char *key, int *out, float 
     out[1] = (int)(out[1] * sx);
 }
 
-// ---------------------------------------------------------------------------
-// UI_2D
-// ---------------------------------------------------------------------------
-
-// 0x1000FDC0
 UI_2D::UI_2D(VAPI *api, void *cookie)
 {
     g_menu2dApi = (dword)api;
@@ -492,13 +467,10 @@ UI_2D::UI_2D(VAPI *api, void *cookie)
     m_callback = (UI_NOTIFY)cookie;
 }
 
-// 0x1000DF00. Defined in the same TU as UI_2D::~UI_2D so /Ob2 inlines the
-// trivial base destructor (reference writes the base vptr and deletes).
 CControl::~CControl()
 {
 }
 
-// 0x1000FE60
 UI_2D::~UI_2D()
 {
     for (int i = 0; i < m_widgetCount; ++i)
@@ -511,16 +483,12 @@ UI_2D::~UI_2D()
     m_mouseDown = 0;
 }
 
-// 0x1000FEC0
 void UI_2D::SetViewport(int x, int y)
 {
     m_viewportX = x;
     m_viewportY = y;
 }
 
-// 0x10011540. Same TU as CControl::~CControl so the explicit base
-// destructor call inlines to the reference base-vptr reset; CreateEditBox is
-// in path_2d_widgets.cpp so /Ob2 keeps its call out-of-line.
 int CScrollBar::Reset()
 {
     m_enabled = 1;
@@ -530,7 +498,6 @@ int CScrollBar::Reset()
     return 0;
 }
 
-// 0x10010240
 int UI_2D::SelectWidget(CControl *w)
 {
     int active = m_active;
@@ -560,7 +527,6 @@ int UI_2D::SelectWidget(CControl *w)
     return result;
 }
 
-// 0x100102A0
 int UI_2D::Reset()
 {
     int result = m_modal;
@@ -582,7 +548,6 @@ int UI_2D::Reset()
     return result;
 }
 
-// 0x10010300
 int UI_2D::SetModal(int mode)
 {
     POINT pt;
@@ -616,7 +581,6 @@ int UI_2D::SetModal(int mode)
     return ProcessEvent(&pt, 512, 3000, 3000);
 }
 
-// 0x100103C0
 int UI_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
 {
     if (m_widgetCount <= 0)

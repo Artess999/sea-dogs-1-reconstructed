@@ -1,4 +1,3 @@
-// MAP entity (the exported game object) and player-state helpers.
 #include <windows.h>
 #include "log.h"
 #include "sound_api.h"
@@ -19,9 +18,6 @@ WORLD_DATA::WORLD_DATA()
     unk_2AB34 = 0;
 }
 
-// ---------------------------------------------------------------------------
-// Player state helpers (originally methods of the player object).
-// ---------------------------------------------------------------------------
 static __inline dword *PlayerDateParts(MAP_PLAYER_TIME *time)
 {
     return &time->m_milliseconds;
@@ -145,9 +141,6 @@ int PLAYER::GetSkill(int index)
     return result;
 }
 
-// ---------------------------------------------------------------------------
-// MAP entity.
-// ---------------------------------------------------------------------------
 MAP::MAP()
 {
 }

@@ -1,8 +1,6 @@
 #include <windows.h>
 #include "SKIP_TIME.h"
 
-// Module initialized data in reference .data order.
-
 char g_defaultFieldValue[2] = "0";
 
 char *g_months[12] = {

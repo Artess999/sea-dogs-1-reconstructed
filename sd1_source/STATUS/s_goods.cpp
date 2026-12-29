@@ -6,17 +6,11 @@
 #include "s_goods.h"
 #include "ui_2d.h"
 
-// ---------------------------------------------------------------------------
-// CSGoods construction / destruction
-// ---------------------------------------------------------------------------
-
-// 0x10008040
 CSGoods::CSGoods()
 {
     m_wrapper = 0;
 }
 
-// 0x10008080
 CSGoods::~CSGoods()
 {
     try
@@ -41,11 +35,6 @@ CSGoods::~CSGoods()
     }
 }
 
-// ---------------------------------------------------------------------------
-// UI_PANEL interface
-// ---------------------------------------------------------------------------
-
-// 0x10008130
 #pragma inline_depth(0)
 
 void CSGoods::Init()
@@ -219,7 +208,6 @@ void CSGoods::Init()
 
 #pragma inline_depth()
 
-// 0x10008A80
 void CSGoods::Start()
 {
     try
@@ -260,7 +248,6 @@ void CSGoods::Start()
     }
 }
 
-// 0x10008BA0
 BOOL CSGoods::Realize()
 {
     try
@@ -303,7 +290,6 @@ BOOL CSGoods::Realize()
     }
 }
 
-// 0x10008D30
 long CSGoods::CalculateVirtualWeight()
 {
     long total = 0;
@@ -328,7 +314,6 @@ long CSGoods::CalculateVirtualWeight()
     return total;
 }
 
-// 0x10008DC0
 void CSGoods::DrawTovars()
 {
     try
@@ -396,7 +381,6 @@ void CSGoods::DrawTovars()
     }
 }
 
-// 0x100090C0
 BOOL CSGoods::Execute(DWORD DeltaTime)
 {
     try
@@ -421,7 +405,6 @@ BOOL CSGoods::Execute(DWORD DeltaTime)
     }
 }
 
-// 0x10009190
 BOOL CSGoods::ProcessMessage(LPBYTE pMData)
 {
     if (!pMData)
@@ -433,7 +416,6 @@ BOOL CSGoods::ProcessMessage(LPBYTE pMData)
     return 1;
 }
 
-// 0x100091D0
 BOOL CSGoods::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
 {
     try
@@ -523,11 +505,6 @@ BOOL CSGoods::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
     }
 }
 
-// ---------------------------------------------------------------------------
-// Callbacks
-// ---------------------------------------------------------------------------
-
-// 0x10009420 (IDA entry 0x100093f8 is the switch byte table in front of it)
 void __fastcall CSGoods::ButtonCallback(CButton *b, char *Temp)
 {
     CSGoods *self = (CSGoods *)Temp;
@@ -621,7 +598,6 @@ void __fastcall CSGoods::ButtonCallback(CButton *b, char *Temp)
     }
 }
 
-// 0x100096A0
 void __fastcall CSGoods::EditHelpCallback(CEdit *e, char *Temp)
 {
     CSGoods *self = (CSGoods *)Temp;
@@ -661,7 +637,6 @@ void __fastcall CSGoods::EditHelpCallback(CEdit *e, char *Temp)
     }
 }
 
-// 0x10009840
 void __fastcall CSGoods::Scroll_Tovar(CScroll *s, char *Temp)
 {
     CSGoods *self = (CSGoods *)Temp;
@@ -724,7 +699,6 @@ void __fastcall CSGoods::Scroll_Tovar(CScroll *s, char *Temp)
     }
 }
 
-// 0x10009A10
 void CSGoods::NewTovarSelect(long numtovar)
 {
     try
@@ -753,7 +727,6 @@ void CSGoods::NewTovarSelect(long numtovar)
     }
 }
 
-// 0x10009B00
 void CSGoods::isDrawTovars()
 {
     try
@@ -786,7 +759,6 @@ void CSGoods::isDrawTovars()
     }
 }
 
-// 0x10009C60 (declared after use; prototype is in the class header)
 void __fastcall CSGoods::EditShipTovarCallback(CEdit *e, char *Temp)
 {
     CSGoods *self = (CSGoods *)Temp;

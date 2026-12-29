@@ -8,11 +8,6 @@
 static const char g_strTraceApiBaseConSend[96] =
     "API_BASE_CON::Send_Message(long _Message,long _Destination,long _Source,char *_Data_Format,...)";
 
-// ---------------------------------------------------------------------------
-// API_BASE_CON: 95-slot engine/module interface implementation.
-// Reference vtables: derived 0x4316E8, base 0x431864.
-// ---------------------------------------------------------------------------
-
 long API_BASE_CON::OpenResourceByName(const char *moduleName, const char *dataName)
 {
     return (long)ViewAs<ENGINE_SERVER>(&g_server)->OpenResourceByName(moduleName, dataName);

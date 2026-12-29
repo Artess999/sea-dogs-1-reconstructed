@@ -1,4 +1,3 @@
-// Module string data, declaration order matches the reference .data block.
 #include "LAND_SECTOR.h"
 char g_iniKeyDelim[4] = "#";
 

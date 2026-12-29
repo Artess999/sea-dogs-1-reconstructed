@@ -2,7 +2,6 @@
 #include "ui_types.h"
 #include "TOWN.h"
 
-// 0x10002FB0
 int __fastcall TWN_LayoutPositions(const char *layout, RECT *rect, int *xOut, int *yOut)
 {
     int x;
@@ -80,7 +79,6 @@ int __fastcall TWN_LayoutPositions(const char *layout, RECT *rect, int *xOut, in
     return (int)xOut;
 }
 
-// 0x100031E0
 int __fastcall TWN_ParseFormat(const char *app, const char *key, int surface, void *out)
 {
     int scaleFlag = 1;
@@ -207,7 +205,6 @@ int __fastcall TWN_ParseFormat(const char *app, const char *key, int surface, vo
     return 1;
 }
 
-// 0x100035F0
 int __fastcall TWN_CreateText(const char *app, const char *key, int surface, int tag, int callback, int owner,
                               UI_2D *r2d)
 {
@@ -315,7 +312,6 @@ int __fastcall TWN_CreateText(const char *app, const char *key, int surface, int
     return (int)panel;
 }
 
-// 0x10003970
 int __fastcall TWN_ParseFormatEx(const char *app, const char *key, int surface, void *out, int offsetX, int offsetY,
                                  int flags, int draw)
 {
@@ -462,7 +458,6 @@ int __fastcall TWN_ParseFormatEx(const char *app, const char *key, int surface, 
     return 1;
 }
 
-// 0x10003E40
 int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, int id, int style, int widgetFlags,
                                 int callback, int owner, void *slot, UI_2D *r2d)
 {
@@ -690,7 +685,6 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
     return 1;
 }
 
-// 0x10004610
 int __fastcall TWN_DrawTextBlock(CEdit *panel, UI_DIALOG_WINDOW *window)
 {
     int fontId;
@@ -827,7 +821,6 @@ int __fastcall TWN_DrawTextBlock(CEdit *panel, UI_DIALOG_WINDOW *window)
     return result;
 }
 
-// 0x1000A420
 int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface, UI_2D *r2d, int id, void *desc,
                                  int callback, int owner)
 {

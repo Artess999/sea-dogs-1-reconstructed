@@ -1,4 +1,3 @@
-// Path/localized INI helper (0x700 bytes at 0x100559DC).
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
@@ -93,7 +92,6 @@ void LOCALIZED_PATH::ResolveApp(const char *app, char *source)
         {
             for (unsigned int in = 0; in < strlen(returned) + 1; ++in)
             {
-                // Keep the token cursor anchored to the current segment while expanding.
                 next = segment;
                 char c = returned[in];
                 if (c == '$')

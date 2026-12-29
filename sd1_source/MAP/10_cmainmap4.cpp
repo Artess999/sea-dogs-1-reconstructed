@@ -1,4 +1,3 @@
-// CMainMap island opening, message handling and drawing.
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>

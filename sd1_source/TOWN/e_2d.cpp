@@ -5,9 +5,6 @@
 #include <string.h>
 #include "TOWN.h"
 
-// ---------------------------------------------------------------------------
-// UI_2D manager (0x838 bytes).
-// ---------------------------------------------------------------------------
 UI_2D::UI_2D(VAPI *api, void *cookie)
 {
     g_twn2dApi = (dword)api;
@@ -297,9 +294,6 @@ int UI_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
     return 1;
 }
 
-// ---------------------------------------------------------------------------
-// 2D / file helpers.
-// ---------------------------------------------------------------------------
 int __fastcall TWN_RegisterApi2D(API2D *api2d)
 {
     g_renderer = api2d;
@@ -617,9 +611,6 @@ void __fastcall TWN_BlitRects(int surface, int image, RECT *dst, RECT *src, int 
     }
 }
 
-// ---------------------------------------------------------------------------
-// UI manager (global g_uiManager) helpers over UI_DIALOG_WINDOW objects.
-// ---------------------------------------------------------------------------
 UI_MANAGER::UI_MANAGER()
 {
     m_count = 0;

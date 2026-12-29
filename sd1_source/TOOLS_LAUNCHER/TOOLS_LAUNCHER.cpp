@@ -3,13 +3,6 @@
 #include "TOOLS_LAUNCHER.h"
 #include "message_cursor.h"
 
-// vapi slot 0xB8 takes the interface pointer as its first stack argument and a
-// printf-style format ("l", "s", "ll", ...); it is reached through the
-// interface's own table, not as a thiscall member.
-
-// The nine menu rows, in the order BuildMenu adds them. The loop walks the
-// array by pointer, so the reference compares against the address just past
-// the ninth entry.
 static char *g_items[] = {"Character editor",    "Dialog viewer", "Quest editor", "Item editor", "Ship editor",
                           "Action files editor", "Tactic",        "Game",         "Exit"};
 
@@ -45,8 +38,6 @@ BOOL TOOLS_LAUNCHER::Init(void *api)
     return 1;
 }
 
-// The row picked in the menu is loaded on the next frame; Load clears m_page,
-// so each selection runs once. Row 0xFF means "rebuild the menu".
 long TOOLS_LAUNCHER::Execute(dword delta)
 {
 
@@ -138,16 +129,6 @@ long TOOLS_LAUNCHER::ProcessMessage(dword, dword, dword)
     return 0;
 }
 
-// Opens a view, creates a ws_vmenu control inside it and feeds it the title,
-// the clip box, the event target and the nine rows. The control's own area is
-// 0.4..0.6 of the screen width and 0.35..0.65 of its height; the pointer goes
-// to the box's top right corner, and the screen size is halved and pushed to
-// the interface twice (slots 4 and 1).
-//
-// The 16-byte zeroRect is cleared with memset: its left/top fields supply the
-// view box origin, and VC6 keeps the zero stores for the unread right/bottom
-// fields (the reference's extra pair at +0x08/+0x0C). The controlRect memset
-// produces the four reference zero stores for the clip box before it is filled.
 dword TOOLS_LAUNCHER::BuildMenu()
 {
     if (m_screen[0].index >= 0)
@@ -215,9 +196,6 @@ dword TOOLS_LAUNCHER::BuildMenu()
     return 1;
 }
 
-// Opens the module in a fresh view and hands the view its control; returns
-// the explicit pointer failure sentinel (void *)-1 on failure (not NULL).
-// The module handle lands in +0xA4 (also Realize's slot for rows 0 and 4).
 void *TOOLS_LAUNCHER::Load(char *name)
 {
     if (m_screen[0].index >= 0)
@@ -234,9 +212,6 @@ void *TOOLS_LAUNCHER::Load(char *name)
     if (!view)
         return (void *)-1;
 
-    // The reference keeps distinct zero values for the screen-buffer tail and
-    // the clip rect origin; the zero RECT supplies those values without
-    // materializing a literal-zero constant.
     long screenSize[6];
     RECT zeroRect = {0};
     screenSize[4] = zeroRect.bottom;

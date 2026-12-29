@@ -14,10 +14,6 @@ dword ZOMBI::f2(dword delta)
     return 1;
 }
 
-// ---------------------------------------------------------------------------
-// Direction / collision helpers.
-// ---------------------------------------------------------------------------
-
 int ZOMBI::CheckPathPoint()
 {
     int turnLeft = 0;
@@ -532,10 +528,6 @@ void ZOMBI::AddTrajectoryPoint(float x, float z)
     m_points[m_pointCount].y = 0.3f;
     ++m_pointCount;
 }
-
-// ---------------------------------------------------------------------------
-// Main per-frame update (slot 3) and keyboard/collision hook (slot 4).
-// ---------------------------------------------------------------------------
 
 long ZOMBI::Execute(dword delta)
 {

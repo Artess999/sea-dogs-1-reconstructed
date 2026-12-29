@@ -1,4 +1,3 @@
-// QUEST_EDITOR module static data in reference address order.
 #include "QUEST_EDITOR.h"
 
 extern char *g_commands[13];
@@ -40,9 +39,6 @@ QUEST_RESOURCE g_resources[26] = {{"RESOURCE\\CHARACTERS", "*.mtx"},
                                   {"null", "*.*"},
                                   {"RESOURCE\\DESC", "*.ani"}};
 
-
-
-// Zero-initialized module globals.
 QUEST_RECORD g_record;
 ENGINE_FONT_DATA *g_widget = 0;
 char g_textBuffer[0x104] = "";

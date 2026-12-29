@@ -4,60 +4,31 @@
 #include "MENU.h"
 #include "ui_types.h"
 
-// ---------------------------------------------------------------------------
-// 0x1D0-byte UI descriptor shared by 0x10006630 (parse text format) and
-// 0x100072E0 (create button).  MENU_UI_SLOT in MENU.h is the same size but
-// splits the first 0x180 bytes as m_text[0x80]/m_text1[0x100]; the parser
-// uses text[0x100] (or caption/caption2 for buttons) followed by run[0x80].
-// ---------------------------------------------------------------------------
-// size 0x1D0
-
-// 0x16C-byte key-control row descriptor filled by 0x10007AB0 is
-// MENU_CONTROL_ENTRY (w_controls.h).
-
-// Output descriptor written by 0x10007EF0 is the canonical UI_EDITBOX_LAYOUT
-// (ui_types.h).
-
-// Typed views for control state fields not named by MENU_ui.h.
-
-// ---------------------------------------------------------------------------
-// Module globals owned by menu_ui.cpp (defined in data_menu_ui.cpp).
-// Reference 0x1001F324: 0x20-byte records; surface fields at +0x00 (0x1001F324),
-// +0x08 (0x1001F32C) and +0x0C (0x1001F330).
-// ---------------------------------------------------------------------------
 struct MENU_ICON_SET
 {
-    int surfaceA;     // +0x00 reference 0x1001F324
-    dword unk_04;     // +0x04
-    int surfaceB;     // +0x08 reference 0x1001F32C
-    int surfaceC;     // +0x0C reference 0x1001F330
-    dword unk_10[4];  // +0x10 .. +0x1F
+    int surfaceA;
+    dword unk_04;
+    int surfaceB;
+    int surfaceC;
+    dword unk_10[4];
 };
 
 extern MENU_ICON_SET g_iconSets[32];
 
-// Reference 0x1001F354: two 0x20-byte records.  Record 0 surfaces at
-// 0x1001F354/358/35C; record 1 surfaces at 0x1001F374/378/37C.
 struct MENU_UI_SURFACE_SET
 {
-    int surface0;     // +0x00
-    int surface1;     // +0x04
-    int surface2;     // +0x08
-    dword unk_0C[5];  // +0x0C .. +0x1F
+    int surface0;
+    int surface1;
+    int surface2;
+    dword unk_0C[5];
 };
 
 extern MENU_UI_SURFACE_SET g_scrollSurfaceSets[2];
 
-// Reference 0x1001A248: double 1.2 used by 0x100072E0 for icon padding.
 extern double g_iconPaddingScale;
 
-// Reference 0x1001B760 block: four 20-byte button state suffixes
-// "-nor", "-hi", "-down", "-dis" (g_strNor is the first row in 0_strings.cpp).
 extern char MenuButtonSuffixes[4][20];
 
-// ---------------------------------------------------------------------------
-// Free UI layout/parse/draw functions (reference addresses).
-// ---------------------------------------------------------------------------
 int __fastcall QueryIconSurfaceRects(const char *lpAppName, const char *lpKeyName, int);
 int __fastcall FillScaledRect(int surface, int type, int x1, int y1, int x2, int y2, RECT *out);
 void __fastcall LoadLayoutRect(const char *lpAppName, const char *lpKeyName, int forcedType, int offsetX, int offsetY,

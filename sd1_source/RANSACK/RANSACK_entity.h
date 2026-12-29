@@ -5,21 +5,12 @@
 #include "entity_base.h"
 #include "sound_api.h"
 
-// The engine interfaces in RANSACK.h carry the reference slot layout:
-// SOUND_API::PlayMusic is slot 4 and SetMasterVolume is slot 9; VAPI::v73 takes
-// one dword argument at slot 73 (+0x124).  No overlay views are needed.
-
-// ---------------------------------------------------------------------------
-// RansackTransfer flag touched by ProcessMessage type 23 (+0xE890).
 struct RANSACK_TRANSFER_OVERLAY
 {
-    byte pad_0000[0xE890];  // +0x0000 .. +0xE88F
-    dword m_showFoundFlag;  // +0xE890
+    byte pad_0000[0xE890];
+    dword m_showFoundFlag;
 };
 
-// ---------------------------------------------------------------------------
-// Ransack screen entity (0x8C bytes, vtable 0x10017164).
-// ---------------------------------------------------------------------------
 class RansackEntity : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
@@ -30,11 +21,10 @@ public:
     virtual long ProcessMessage(dword event, dword wParam, dword lParam);
     virtual long ProcessMessage(LPBYTE pData);
 
-    int m_cursorImage;       // +0x84
-    dword m_viewId;          // +0x88 camera slot released via RemoveCamera
+    int m_cursorImage;
+    dword m_viewId;
 };
 
-// 0x10002B70: switch the active UI screen.
 int __fastcall RansackSwitchScreen(int index);
 
 #endif

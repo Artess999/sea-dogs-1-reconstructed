@@ -6,70 +6,48 @@
 #include "camera.h"
 #include "ENGINE_SERVER_TYPES.h"
 
-// Canonical engine log object type from G01 (vtable slot 1 is AppendTrace).  Only the
-// virtual layout is needed here; the object lives at 0x9A2C68 and the pointer
-// global g_logPointer lives at 0x77DD24.
-
-// ---------------------------------------------------------------------------
-// ENGINE LAYER (reference 0x411F40..0x4150A0 methods).
-// The LAYER owns the entity slot table, the watched-entity table, the event
-// subscriptions and the 32 camera descriptors.  The first subobject at +0x0C
-// is the engine entity-service interface; the pointer fields at +0x3D28 and
-// +0x3D30 are allocated outside this group.
-// ---------------------------------------------------------------------------
-
 class LAYER;
 class ENGINE_ENTITY;
 struct G10_LAYER_NODE;
 
-// The entity-service interface.  Only the slots invoked by this translation
-// unit are named after their observed roles; the remaining slots keep the
-// reference vtable layout.
-
-// Entity data words from +0x04 through +0x83.  The event system addresses
-// these words by index (entity + 4 + index * 4), so the same storage carries
-// both the named fields and the word view.
 struct ENGINE_ENTITY_FIELDS
 {
-    dword m_id;           // +0x04
-    int m_serviceId;      // +0x08
-    dword m_flags;        // +0x0C
-    int m_state;          // +0x10
-    int m_configId;       // +0x14
-    int m_active;         // +0x18
-    byte m_unk_1C[4];     // +0x1C
-    int m_ownerId;        // +0x20
-    int m_unk_24;         // +0x24
-    int m_type;           // +0x28
-    dword m_ticks;        // +0x2C
-    int m_time;           // +0x30
-    int m_linkId;         // +0x34 linked entity id (-2 = unset)
-    dword m_flags2;       // +0x38
-    dword m_layerTag;     // +0x3C
-    int m_unk_40;         // +0x40
-    int m_unk_44;         // +0x44
-    int m_unk_48;         // +0x48
-    int m_unk_4C;         // +0x4C
-    int m_owner;          // +0x50 owning game object / player state id
-    int m_slotIndex;      // +0x54
-    byte pad_058[0x24];   // +0x58..+0x7B
-    dword unk_7C;         // +0x7C
-    byte pad_080[0x04];   // +0x80..+0x83
+    dword m_id;
+    int m_serviceId;
+    dword m_flags;
+    int m_state;
+    int m_configId;
+    int m_active;
+    byte m_unk_1C[4];
+    int m_ownerId;
+    int m_unk_24;
+    int m_type;
+    dword m_ticks;
+    int m_time;
+    int m_linkId;
+    dword m_flags2;
+    dword m_layerTag;
+    int m_unk_40;
+    int m_unk_44;
+    int m_unk_48;
+    int m_unk_4C;
+    int m_owner;
+    int m_slotIndex;
+    byte pad_058[0x24];
+    dword unk_7C;
+    byte pad_080[0x04];
 };
 
-// Entity vtable order matches the nine-slot v1 entity base.
 class ENGINE_ENTITY
 {
 public:
-    virtual ~ENGINE_ENTITY();                     // +0x00
-    virtual dword Init(API_BASE_CON *service);    // +0x04
-    virtual dword f2(dword value);                // +0x08
-    virtual dword Execute(dword DeltaTime);       // +0x0C
-    virtual long Realize(dword DeltaTime, long viewportCode);  // +0x10
-    // VC6 emits overloaded virtuals in reverse declaration order: slot 5
-    // (+0x14) is ProcessMessage(DWORD,DWORD,DWORD), slot 6 (+0x18) is LPBYTE.
-    virtual dword ProcessMessage(LPBYTE pData);                            // +0x18
-    virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);  // +0x14
+    virtual ~ENGINE_ENTITY();
+    virtual dword Init(API_BASE_CON *service);
+    virtual dword f2(dword value);
+    virtual dword Execute(dword DeltaTime);
+    virtual long Realize(dword DeltaTime, long viewportCode);
+    virtual dword ProcessMessage(LPBYTE pData);
+    virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
 
     union
     {
@@ -77,79 +55,77 @@ public:
         dword m_words[32];
     };
 
-    GAME_MATRIX m_matrix;  // +0x84..+0xC3
-    byte pad_0C4[0x20];    // +0xC4..+0xE3
-    float m_unk_E4;        // +0xE4
-    float m_unk_E8;        // +0xE8 (written by LAYER::CreateEntity)
-    byte pad_0EC[0x18];    // +0xEC..+0x103
-    GAME_VECTOR m_angle;   // +0x104..+0x10F
-    CVECTOR m_boundsA;     // +0x110..+0x11B
-    CVECTOR m_boundsB;     // +0x11C..+0x127
-    CVECTOR unk_128;       // +0x128..+0x133
+    GAME_MATRIX m_matrix;
+    byte pad_0C4[0x20];
+    float m_unk_E4;
+    float m_unk_E8;
+    byte pad_0EC[0x18];
+    GAME_VECTOR m_angle;
+    CVECTOR m_boundsA;
+    CVECTOR m_boundsB;
+    CVECTOR unk_128;
 
     union
     {
-        float m_radius;     // +0x134 bounds/scale radius
-        dword m_syncState;  // +0x134 DAMAGE sync state word
+        float m_radius;
+        dword m_syncState;
     };
 
-    dword unk_138;           // +0x138
-    dword unk_13C;           // +0x13C
-    GAME_VECTOR m_position;  // +0x140..+0x148
-    GAME_VECTOR m_rotation;  // +0x14C..+0x154
-    byte m_unk_158[4];     // +0x158..+0x15B
+    dword unk_138;
+    dword unk_13C;
+    GAME_VECTOR m_position;
+    GAME_VECTOR m_rotation;
+    byte m_unk_158[4];
 };
 
 struct ENGINE_WATCHER
 {
-    int m_id;     // +0x00
-    int m_limit;  // +0x04
+    int m_id;
+    int m_limit;
 };
 
 struct ENGINE_SLOT_INFO
 {
-    dword m_used;  // +0x00
-    int m_first;   // +0x04
-    int m_last;    // +0x08
+    dword m_used;
+    int m_first;
+    int m_last;
 };
 
 struct ENGINE_EVENT_ENTRY
 {
-    int m_eventCode;     // +0x00
-    int m_entityHandle;  // +0x04
-    int m_fieldIndex;    // +0x08
-    int m_mask;          // +0x0C
+    int m_eventCode;
+    int m_entityHandle;
+    int m_fieldIndex;
+    int m_mask;
 };
 
-// Layer render/light state returned by ENGINE_CORE_API::GetLayerData().
-// The pointer at +0x04 defaults to the gamma ramp and becomes g_alphaRamp.
 struct LAYER_DATA
 {
-    dword m_unk_00;           // +0x00 module-owned slot, cleared by the constructor
-    byte *m_alphaRamp;        // +0x04 default alpha/gamma ramp
-    float m_depthAlphaScale;  // +0x08 depth-alpha scale passed to SetClipScaleB
-    float m_lightScale;       // +0x0C
-    float m_lightR;           // +0x10
-    float m_lightG;           // +0x14
-    float m_lightB;           // +0x18
-    dword m_fogColor;         // +0x1C passed to D3DRS_FOGCOLOR (render state 34)
+    dword m_unk_00;
+    byte *m_alphaRamp;
+    float m_depthAlphaScale;
+    float m_lightScale;
+    float m_lightR;
+    float m_lightG;
+    float m_lightB;
+    dword m_fogColor;
 };
 
 struct ENGINE_STREAM_PACKET
 {
-    dword m_size;         // +0x00
-    dword m_message;      // +0x04
-    dword m_destination;  // +0x08
-    dword m_source;       // +0x0C
+    dword m_size;
+    dword m_message;
+    dword m_destination;
+    dword m_source;
 };
 
 struct ENGINE_CREATE_PAYLOAD
 {
-    const char *m_name;      // +0x14
-    const char *m_category;  // +0x18
-    dword m_unused;          // +0x1C
-    int m_configId;          // +0x20
-    int m_type;              // +0x24
+    const char *m_name;
+    const char *m_category;
+    dword m_unused;
+    int m_configId;
+    int m_type;
 };
 
 union ENGINE_SERVER_PAYLOAD
@@ -161,25 +137,20 @@ union ENGINE_SERVER_PAYLOAD
 
 struct ENGINE_SERVER_MESSAGE
 {
-    dword m_id;                       // +0x00
-    dword m_event;                    // +0x04
-    dword m_targetId;                 // +0x08
-    int m_argument;                   // +0x0C
-    dword m_length;                   // +0x10
-    ENGINE_SERVER_PAYLOAD m_payload;  // +0x14
+    dword m_id;
+    dword m_event;
+    dword m_targetId;
+    int m_argument;
+    dword m_length;
+    ENGINE_SERVER_PAYLOAD m_payload;
 };
 
-// Empty trace callback at 0x410B70 (the reference folds it with the empty
-// ENGINE_INI_NAME destructor).
 extern "C" void ENGINE_TraceLog(void *server, const char *format, ...);
 
-// Shared core globals (defined by the server/globals translation unit).
-// G01 owns SERVER g_server (0x77DD28) and LOG_OBJECT* g_logPointer (0x77DD24).
 class SERVER;
 extern SERVER g_server;
 extern LOG_OBJECT *g_logPointer;
 
-// LAYER translation-unit globals.
 extern char g_sharedMessageBuffer[0x100];
 extern dword g_engineTickSaved;
 
@@ -194,68 +165,57 @@ public:
     int AllocateBuffers();
     long Reset();
 
-    // Priority/slot management and entity table.
-    int AllocSlot(int priority);                    // 0x411F40
-    int GetHandleSlot(int handle);                  // 0x412590
-    ENGINE_ENTITY *GetEntity(int handle);           // 0x4125C0
-    BOOL _DeleteEntity(long Id, BOOL free_entity_memory);                        // 0x412610
-    long CreateEntity_By_LogicName(const char *name, long category, long type);  // 0x414150
-    int FindEntityByName(const char *moduleName, const char *dataName);  // 0x412CC0
-    int FindEntityByServiceId(int serviceId);       // 0x412D30
-    int SelectNextEntity();                         // 0x412D90
-    int CreateEntity(const char *name, const char *category, int configId, int, int type,
-                     int initArg);  // 0x412DE0
-    int CreateEntityDefault(const char *name, int type,
-                            int initArg);  // 0x414170
+    int AllocSlot(int priority);
+    int GetHandleSlot(int handle);
+    ENGINE_ENTITY *GetEntity(int handle);
+    BOOL _DeleteEntity(long Id, BOOL free_entity_memory);
+    long CreateEntity_By_LogicName(const char *name, long category, long type);
+    int FindEntityByName(const char *moduleName, const char *dataName);
+    int FindEntityByServiceId(int serviceId);
+    int SelectNextEntity();
+    int CreateEntity(const char *name, const char *category, int configId, int, int type, int initArg);
+    int CreateEntityDefault(const char *name, int type, int initArg);
 
-    // Stream and message handling.
-    int AppendStream(const ENGINE_STREAM_PACKET *packet);      // 0x413150
-    int Transfer_Message(BYTE *pTemp);                         // 0x4131C0
-    int ExecuteServerMessage(BYTE *pMData);                    // 0x4133D0
-    signed int ProcessMessages();                              // 0x4135D0
+    int AppendStream(const ENGINE_STREAM_PACKET *packet);
+    int Transfer_Message(BYTE *pTemp);
+    int ExecuteServerMessage(BYTE *pMData);
+    signed int ProcessMessages();
 
-    // Entity tree / chain list (G10).
-    int Link(long child_id, long parent_id);  // 0x415120
-    int Unlink(long child_id);                // 0x415390
-    int Build_ChainList(long root_id);        // 0x4155A0
-    int FindRoot(long child_id);              // 0x415640
-    int Add_ChainNode(long root_id);          // 0x415820
-    int ExecuteChain(long rootId);            // 0x415A30
-    int SetChainField(long rootId, int field, dword value, int mode);  // 0x415AB0
-    int MoveInOrder(long id, int down);                                // 0x415B60
-    int MoveToEdge(long id, int down);                                 // 0x415CD0
+    int Link(long child_id, long parent_id);
+    int Unlink(long child_id);
+    int Build_ChainList(long root_id);
+    int FindRoot(long child_id);
+    int Add_ChainNode(long root_id);
+    int ExecuteChain(long rootId);
+    int SetChainField(long rootId, int field, dword value, int mode);
+    int MoveInOrder(long id, int down);
+    int MoveToEdge(long id, int down);
 
-    // Execution.
-    dword Execute(dword DeltaTime);          // 0x413700
-    int ExecuteExclusive(dword DeltaTime);   // 0x413870
-    int ExecuteNormal(dword DeltaTime);      // 0x413930
-    void UpdateEntityTransform(int handle);  // 0x413CF0
-    int UpdateCameras();                     // 0x413F80
+    dword Execute(dword DeltaTime);
+    int ExecuteExclusive(dword DeltaTime);
+    int ExecuteNormal(dword DeltaTime);
+    void UpdateEntityTransform(int handle);
+    int UpdateCameras();
 
-    // Exclusive entity selection and watchers/events.
-    void SetExclusiveEntity(int mode, const char *name);  // 0x414020
-    int ProcessInput(int message, int wParam, int lParam);  // 0x414190
-    int AddWatcher(int handle, int limit);                // 0x4143D0
-    int RemoveWatcher(int handle);                        // 0x414470
-    int SetWatcherLimit(int limit);                       // 0x4144F0
-    int AddEvent(int handle, int eventCode, int fieldIndex,
-                 int mask);                                     // 0x414500
-    int RemoveEvent(int handle);                                // 0x414600
-    void ProcessEvent(long event_code, long event_data_size, BYTE *event_data_PTR);  // 0x414690
-    int SetControlledEntity(int handle);                        // 0x4148A0
+    void SetExclusiveEntity(int mode, const char *name);
+    int ProcessInput(int message, int wParam, int lParam);
+    int AddWatcher(int handle, int limit);
+    int RemoveWatcher(int handle);
+    int SetWatcherLimit(int limit);
+    int AddEvent(int handle, int eventCode, int fieldIndex, int mask);
+    int RemoveEvent(int handle);
+    void ProcessEvent(long event_code, long event_data_size, BYTE *event_data_PTR);
+    int SetControlledEntity(int handle);
 
-    // Camera records.
-    int AddCamera(const ENGINE_CAMERA_RECORD *desc);               // 0x414900
-    int GetCameraIndexBySlot(int slot);                            // 0x414B80
-    int GetCameraSlotByIndex(int index);                           // 0x414BB0
-    int RemoveCamera(int slot);                                    // 0x414BE0
-    ENGINE_CAMERA_RECORD *GetCamera(int slot);                     // 0x414C80
-    int UpdateCamera(int slot, const ENGINE_CAMERA_RECORD *desc);  // 0x414CC0
-    int MoveCamera(int slot, int direction);                       // 0x414F40
-    int SetCameraVectors(int slot, const float *vecA,
-                         const float *vecB);  // 0x4150A0
+    int AddCamera(const ENGINE_CAMERA_RECORD *desc);
+    int GetCameraIndexBySlot(int slot);
+    int GetCameraSlotByIndex(int index);
+    int RemoveCamera(int slot);
+    ENGINE_CAMERA_RECORD *GetCamera(int slot);
+    int UpdateCamera(int slot, const ENGINE_CAMERA_RECORD *desc);
+    int MoveCamera(int slot, int direction);
+    int SetCameraVectors(int slot, const float *vecA, const float *vecB);
 
-    // Inline helpers mirroring the reference's expanded code.
     int IsValidEntity(int handle);
     ENGINE_ENTITY *FindEntityInline(int handle);
     ENGINE_ENTITY *ValidateEntityInline(int handle);
@@ -265,66 +225,66 @@ public:
     int RemoveWatcherInline(int handle);
     __forceinline void ComputeEntityMatrix(ENGINE_ENTITY *entity, ENGINE_ENTITY *parent);
 
-    int m_currentSlot;                   // +0x000
-    int m_currentServiceId;              // +0x004
-    IDF *m_pIdf;                         // +0x008
-    API_BASE_CON m_baseApi;              // +0x00C..+0x017
-    ENGINE_2D_API m_render2dApi;         // +0x018..+0x023
-    ENGINE_CORE_API m_coreApi;           // +0x024..+0x02F
-    ENGINE_SOUND_API m_soundApi;         // +0x030..+0x03B
-    ENGINE_SLOT_INFO m_slots[512];       // +0x03C..+0x183B
-    int m_active;                        // +0x183C
-    int m_scanIndex;                     // +0x1840
-    int m_issued;                        // +0x1844
-    int m_currentPriority;               // +0x1848
-    byte m_unk_184C[4];                  // +0x184C
-    ENGINE_WATCHER m_watchers[256];      // +0x1850..+0x204F
-    int m_watcherCount;                  // +0x2050
-    dword m_unk_2054;                    // +0x2054
-    int m_watcherLimit;                  // +0x2058
-    ENGINE_CAMERA_RECORD m_cameras[32];  // +0x205C..+0x2C7B
-    int m_cameraIndexMap[32];            // +0x2C7C..+0x2CFB
-    LAYER_DATA m_layerData;              // +0x2CFC..+0x2D1B
+    int m_currentSlot;
+    int m_currentServiceId;
+    IDF *m_pIdf;
+    API_BASE_CON m_baseApi;
+    ENGINE_2D_API m_render2dApi;
+    ENGINE_CORE_API m_coreApi;
+    ENGINE_SOUND_API m_soundApi;
+    ENGINE_SLOT_INFO m_slots[512];
+    int m_active;
+    int m_scanIndex;
+    int m_issued;
+    int m_currentPriority;
+    byte m_unk_184C[4];
+    ENGINE_WATCHER m_watchers[256];
+    int m_watcherCount;
+    dword m_unk_2054;
+    int m_watcherLimit;
+    ENGINE_CAMERA_RECORD m_cameras[32];
+    int m_cameraIndexMap[32];
+    LAYER_DATA m_layerData;
 
-    ENGINE_EVENT_ENTRY m_events[256];  // +0x2D1C..+0x3D1B
-    int m_eventCount;                  // +0x3D1C
+    ENGINE_EVENT_ENTRY m_events[256];
+    int m_eventCount;
 
-    int m_chainCount;  // +0x3D20
+    int m_chainCount;
 
-    ENGINE_ENTITY *m_exclusiveEntity;  // +0x3D24
+    ENGINE_ENTITY *m_exclusiveEntity;
 
     union
     {
-        ENGINE_ENTITY **m_entities;  // +0x3D28
-        G10_LAYER_NODE **m_nodes;    // G10 view
+        ENGINE_ENTITY **m_entities;
+        G10_LAYER_NODE **m_nodes;
     };
 
-    int m_entityCount;                // +0x3D2C
-    int *m_handleMap;                 // +0x3D30
-    int m_handleCursor;               // +0x3D34
-    dword m_unk_3D38;                 // +0x3D38
-    int m_layerTag;                   // +0x3D3C
-    int m_cameraCount;                // +0x3D40
-    int m_layerMode;                  // +0x3D44
-    int m_selectedEntityId;           // +0x3D48
-    ENGINE_MESSAGE_BUFFER m_message;  // +0x3D4C..+0x7D4B
-    int m_chain[0x400];               // +0x7D4C..+0x8D4B
-    byte m_unk_8D4C[0x3000];          // +0x8D4C..+0xBD4B
-    char *m_streamBuffer;             // +0xBD4C
-    dword m_streamLength;             // +0xBD50
-    char m_moduleName[0x40];          // +0xBD54..+0xBD93
-    int m_processAbort;               // +0xBD94
+    int m_entityCount;
+    int *m_handleMap;
+    int m_handleCursor;
+    dword m_unk_3D38;
+    int m_layerTag;
+    int m_cameraCount;
+    int m_layerMode;
+    int m_selectedEntityId;
+    ENGINE_MESSAGE_BUFFER m_message;
+    int m_chain[0x400];
+    byte m_unk_8D4C[0x3000];
+    char *m_streamBuffer;
+    dword m_streamLength;
+    char m_moduleName[0x40];
+    int m_processAbort;
 
-    dword m_flags;  // +0xBD98
+    dword m_flags;
 
-    int m_shareMode;            // +0xBD9C
-    int m_paused;               // +0xBDA0
-    int m_shareLimit;           // +0xBDA4
-    int m_shareCounter;         // +0xBDA8
-    int m_executingId1;         // +0xBDAC
-    int m_executingId2;         // +0xBDB0
-    int m_stopFlag;             // +0xBDB4
-    char m_errorBuffer[0x100];  // +0xBDB8..+0xBEB7
+    int m_shareMode;
+    int m_paused;
+    int m_shareLimit;
+    int m_shareCounter;
+    int m_executingId1;
+    int m_executingId2;
+    int m_stopFlag;
+    char m_errorBuffer[0x100];
 };
 
 #endif

@@ -10,11 +10,6 @@
 #include "service.h"
 #include "engine_views.h"
 
-// Typed cursor over the 0x0E payload starting at message->reserved.
-// BALLISTIC.dll: cannonball projectile entity. The object is 0x2B8 bytes:
-// the standard 0x158 base, the projectile fields, an embedded 0x58 trail
-// object and a 0xC0 four-record cloud block.
-
 class BALLISTIC_TRAIL
 {
 public:
@@ -23,22 +18,22 @@ public:
 
     void Add(int delta, float x, float y, float z);
 
-    int m_accum;             // +0x04
-    int m_total;             // +0x08
-    float m_prevX;           // +0x0C
-    float m_prevY;           // +0x10
-    float m_prevZ;           // +0x14
-    float m_dx;              // +0x18
-    float m_dy;              // +0x1C
-    float m_dz;              // +0x20
-    CVECTOR m_points[4];     // +0x24 .. +0x53
-    int m_frameParity;       // +0x54
+    int m_accum;
+    int m_total;
+    float m_prevX;
+    float m_prevY;
+    float m_prevZ;
+    float m_dx;
+    float m_dy;
+    float m_dz;
+    CVECTOR m_points[4];
+    int m_frameParity;
 };
 
 struct BALLISTIC_CLOUD_RECORD
 {
-    float pos[3];     // +0x00 .. +0x0B
-    float matrix[9];  // +0x0C .. +0x2F
+    float pos[3];
+    float matrix[9];
 };
 
 class BALLISTIC_CLOUD
@@ -46,7 +41,7 @@ class BALLISTIC_CLOUD
 public:
     BALLISTIC_CLOUD();
 
-    BALLISTIC_CLOUD_RECORD m_records[4];  // +0x00 .. +0xBF
+    BALLISTIC_CLOUD_RECORD m_records[4];
 };
 
 class BALLISTIC : public GAME_ENTITY
@@ -68,29 +63,29 @@ public:
     virtual long Realize(dword, long);
     virtual long ProcessMessage(LPBYTE pData);
 
-    VAPI *m_api;              // +0x158
-    SERVICE *m_service;       // +0x15C
-    long m_effectTexture;     // +0x160 trail/shrapnel/cloud texture
-    long m_spriteTexture;     // +0x164 base sprite texture
-    byte m_drawSprite;        // +0x168 draw the base sprite
-    byte m_drawKnippel;       // +0x169 call SERVICE::RenderCoreItem(m_id)
-    byte m_drawCloud;         // +0x16A draw the four cloud records
-    byte m_drawTrail;         // +0x16B draw the trail and advance it
-    dword m_projectileKind;   // +0x16C projectile kind 0..3 (or 0xBABA raw)
-    float m_horizontalSpeed;  // +0x170 power * cos(pitch)
-    float m_verticalSpeed;    // +0x174 power * sin(pitch)
-    float m_yawCos;           // +0x178 cos(yaw)
-    float m_yawSin;           // +0x17C sin(yaw)
-    float m_flightTime;       // +0x180 elapsed flight time
-    float m_halfGravity;      // +0x184 half gravity (-4.9 default)
-    float m_startX;           // +0x188 initial position x
-    float m_startY;           // +0x18C initial position y
-    float m_startZ;           // +0x190 initial position z
-    float m_maxRange;         // +0x194 maximum horizontal flight range
-    float m_damage;           // +0x198 payload damage
-    BALLISTIC_TRAIL m_trail;  // +0x19C .. +0x1F3
-    BALLISTIC_CLOUD m_cloud;  // +0x1F4 .. +0x2B3
-    byte m_specialShot;       // +0x2B4 alternate shot texture/damage flag
+    VAPI *m_api;
+    SERVICE *m_service;
+    long m_effectTexture;
+    long m_spriteTexture;
+    byte m_drawSprite;
+    byte m_drawKnippel;
+    byte m_drawCloud;
+    byte m_drawTrail;
+    dword m_projectileKind;
+    float m_horizontalSpeed;
+    float m_verticalSpeed;
+    float m_yawCos;
+    float m_yawSin;
+    float m_flightTime;
+    float m_halfGravity;
+    float m_startX;
+    float m_startY;
+    float m_startZ;
+    float m_maxRange;
+    float m_damage;
+    BALLISTIC_TRAIL m_trail;
+    BALLISTIC_CLOUD m_cloud;
+    byte m_specialShot;
 };
 
 #endif

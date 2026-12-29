@@ -8,22 +8,11 @@
 #include "vapi.h"
 #include "service.h"
 
-// Typed cursor over the message payload starting at message->reserved.
-// One face of a six-face box, same field order as the other WS modules.
-// slot 0x30 twice (three faces per call). SetBox takes the rectangle by value:
-// the reference returns with `ret 10h`, with the box pointer in ecx via
-// __fastcall and the rectangle as the leading stack argument.
-
 void __fastcall SetBox(RECT_F r, WS_BOX *box);
 
-// The v1 button widget: a 0x1000-byte text buffer, one background handle and one
-// texture. Object is 0x10F4 bytes.
 class WS_BUTTON : public Entity
 {
 public:
-    // The reference's slot 0 is one 73-byte body: derived vptr, the vapi 0xB4
-    // unregister, base vptr, then the optional free. The body lives in the class
-    // so VC6 can splice it into ??_G instead of calling out.
     virtual ~WS_BUTTON()
     {
         if ((long)m_bg > 0)
@@ -39,30 +28,30 @@ public:
     void Update(RECT_F r, long a, long b, dword c);
     void SetText();
 
-    dword m_id;           // +0x004
-    dword m_unused08;     // +0x008
-    dword m_visible;      // +0x00C
-    char m_pad[0x74];     // +0x010 .. +0x083
-    VAPI *m_api;          // +0x084
-    SERVICE *m_service;   // +0x088
-    char m_data[0x1000];  // +0x08C .. +0x108B
-    dword m_108C;         // +0x108C
-    char m_pad2[0x10];    // +0x1090 .. +0x109F
-    long m_10A0;          // +0x10A0
-    long m_10A4;          // +0x10A4
-    dword m_10A8;         // +0x10A8
-    RECT_F m_textRect;    // +0x10AC .. +0x10BB
-    long m_10BC;          // +0x10BC
-    dword m_10C0;         // +0x10C0
-    dword m_ready;        // +0x10C4
-    long m_screenWidth;   // +0x10C8
-    long m_screenHeight;  // +0x10CC
-    long m_texture;       // +0x10D0
-    RECT_F m_rect;        // +0x10D4 .. +0x10E3
-    dword m_10E4;         // +0x10E4
-    long m_target;        // +0x10E8
-    dword m_bg;           // +0x10EC
-    void *m_handle;       // +0x10F0
+    dword m_id;
+    dword m_unused08;
+    dword m_visible;
+    char m_pad[0x74];
+    VAPI *m_api;
+    SERVICE *m_service;
+    char m_data[0x1000];
+    dword m_108C;
+    char m_pad2[0x10];
+    long m_10A0;
+    long m_10A4;
+    dword m_10A8;
+    RECT_F m_textRect;
+    long m_10BC;
+    dword m_10C0;
+    dword m_ready;
+    long m_screenWidth;
+    long m_screenHeight;
+    long m_texture;
+    RECT_F m_rect;
+    dword m_10E4;
+    long m_target;
+    dword m_bg;
+    void *m_handle;
 };
 
 #endif

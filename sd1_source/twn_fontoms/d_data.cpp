@@ -1,4 +1,3 @@
-// The module's floating constants, in reference .rdata order.
 extern const double g_dist2 = 0.25;
 extern const float g_zeroF = 0.0f;
 extern const float g_nearDist = 0.7f;

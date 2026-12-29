@@ -4,8 +4,6 @@
 #include "CANCLOUDS.h"
 #include "message_cursor.h"
 
-// The texture index the module keeps for its lifetime (0xFFFFFFFF until the
-// first load).
 static long g_texture = INVALID_TEXTURE;
 static dword g_eventData;
 static const float s_rand_scale = 0.000030518509f;

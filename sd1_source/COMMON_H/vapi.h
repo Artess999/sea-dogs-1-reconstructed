@@ -3,9 +3,6 @@
 
 #include "d_types.h"
 
-// The engine interface's raw dispatch entries for slots 45..47. Unlike the
-// thiscall methods of VAPI below, these entries are __cdecl functions that
-// receive the interface pointer as their first stack argument.
 typedef dword(__cdecl *VAPI_SEND_COMMAND_FN)(void *api, long message, long destination, long source, char *fmt, ...);
 typedef long(__cdecl *VAPI_SEND_MESSAGE_FN)(void *api, long message, long destination, long source, char *fmt, ...);
 typedef void *(__cdecl *VAPI_SEND_EVENT_FOR_REPLY_FN)(void *api, long message, long destination, long source, char *fmt,
@@ -13,27 +10,21 @@ typedef void *(__cdecl *VAPI_SEND_EVENT_FOR_REPLY_FN)(void *api, long message, l
 
 struct VAPI_DISPATCH_TABLE
 {
-    void *unk_00[0xB4 / 4];                             // +0x000 .. +0x0B3
-    VAPI_SEND_COMMAND_FN Send_Command;                  // +0x0B4
-    VAPI_SEND_MESSAGE_FN Send_Message;                  // +0x0B8
-    VAPI_SEND_EVENT_FOR_REPLY_FN Send_Event_For_Reply;  // +0x0BC
+    void *unk_00[0xB4 / 4];
+    VAPI_SEND_COMMAND_FN Send_Command;
+    VAPI_SEND_MESSAGE_FN Send_Message;
+    VAPI_SEND_EVENT_FOR_REPLY_FN Send_Event_For_Reply;
 };
 
 struct VAPI_DISPATCH_OBJECT
 {
-    VAPI_DISPATCH_TABLE *table;  // +0x000
+    VAPI_DISPATCH_TABLE *table;
 };
 
 #define VAPI_SEND_COMMAND_OF(iface) (((VAPI_DISPATCH_OBJECT *)(iface))->table->Send_Command)
 #define VAPI_SEND_MESSAGE_OF(iface) (((VAPI_DISPATCH_OBJECT *)(iface))->table->Send_Message)
 #define VAPI_SEND_EVENT_FOR_REPLY_OF(iface) (((VAPI_DISPATCH_OBJECT *)(iface))->table->Send_Event_For_Reply)
 
-// The v1 engine interface object shared by all modules. The slot order is the
-// reference order; slot 0 is the virtual destructor, so slot N sits at vtable
-// offset N*4. Names and signatures mirror the ENGINE IEngineApi/API_BASE_CON
-// interface; slots 15/54 are unconfirmed placeholders, and slot 45/47 names
-// are inferred from the dispatch roles (slot 46 Send_Message has a reference
-// trace-string signature).
 class VAPI
 {
 public:
@@ -83,11 +74,6 @@ public:
     virtual long FindEntityByName(const char *moduleName, const char *dataName);
     virtual long SelectNextEntity();
     virtual long MoveEntityToEdge(long id, long down);
-    // Module-facing declaration keeps the dword result: module callers consume
-    // it (e.g. CANNON AcceptStateChanges returns it directly). ENGINE's
-    // IEngineApi/API_BASE_CON declaration is deliberately void (reference base
-    // stub is a bare `ret`; the implementation leaves EAX as the queue/append
-    // status). Vtable layout is unaffected by the return type.
     virtual dword __cdecl Send_Command(long message, long destination, long source, char *fmt, ...);
     virtual long __cdecl Send_Message(long message, long destination, long source, char *fmt, ...);
     virtual void *__cdecl Send_Event_For_Reply(long message, long destination, long source, char *fmt, ...);
@@ -106,7 +92,6 @@ public:
     virtual void *GetCoreInterface(long handle);
     virtual long GetLayerMode();
     virtual long SetWatcher(long add, long handle, long limit);
-    // Matches IEngineApi::SetWatcherLimit (void); module callers ignore the result.
     virtual void SetWatcherLimit(dword limit);
     virtual long SetEvent(long add, long handle, long eventCode, long fieldIndex, long mask);
     virtual long SetControlledEntity(long handle);

@@ -4,8 +4,6 @@
 #include <string.h>
 #include "WATER_TRAIL.h"
 
-// ---- TRAIL_POINT ---------------------------------------------------------
-
 TRAIL_POINT::TRAIL_POINT()
 {
     active = 0;
@@ -26,7 +24,6 @@ int TRAIL_POINT::Reset(int slotIndex, float px, float pz, float power, float sin
     age = 0.0f;
     life = lifeValue;
     invLife = 1.0f / lifeValue;
-    // The reference reuses the power argument as the scaled velocity factor.
     power = ((0.7f - (float)rand() * 4.2725911e-5f) * sizeScale + 1.0f) * power;
     vx = power * sinv;
     vz = power * cosv;
@@ -116,8 +113,6 @@ void TRAIL_POINT::Append(TRAIL_CORE_VERTEX *buffer, int *count, float alpha, flo
     buffer[index].z = z;
     *count = index + 1;
 }
-
-// ---- TRAIL_PARTICLE ------------------------------------------------------
 
 TRAIL_PARTICLE::TRAIL_PARTICLE()
 {
@@ -288,8 +283,6 @@ void TRAIL_PARTICLE::Render(SERVICE *renderer, float alpha, float *color)
         current = current->prev;
     }
 }
-
-// ---- BuildStrip ----------------------------------------------------------
 
 static inline void SetVertexDiffuse(TRAIL_MESH_VERTEX *vertex, float alphaValue, float *color)
 {
@@ -683,4 +676,3 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
     }
     return outCount;
 }
-

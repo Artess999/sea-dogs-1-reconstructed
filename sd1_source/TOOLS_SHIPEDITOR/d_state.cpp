@@ -2,9 +2,6 @@
 #include <string.h>
 #include "TOOLS_SHIPEDITOR.h"
 
-// ---------------------------------------------------------------------------
-// Global module state (reference .bss order).
-// ---------------------------------------------------------------------------
 VAPI *g_widgetApi;
 VAPI *g_api;
 VAPI *g_extraApi;

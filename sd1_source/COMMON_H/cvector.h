@@ -3,7 +3,6 @@
 
 #include <math.h>
 
-// Three-float vector shared by the geometry, camera and boarding code.
 struct CVECTOR
 {
     union
@@ -40,8 +39,6 @@ struct CVECTOR
         z = (float)a;
     }
 
-// SHIP's reference carries out-of-line CVECTOR::Set and LengthSq symbols
-// (z_vec.cpp), while the other modules inline them.
 #ifdef CVECTOR_OUT_OF_LINE
     CVECTOR(float vx, float vy, float vz)
     {

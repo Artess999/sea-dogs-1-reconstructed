@@ -15,10 +15,6 @@ class PLAYER;
 class SOUND_API;
 class VAPI;
 
-// Shared module globals declared by multiple DLLs. Definitions stay in each
-// module's own translation unit so every DLL keeps its reference address/size.
-
-// Engine configuration, player and UI state.
 extern ENGINE_CONFIG *g_gameInfo;
 extern PLAYER *g_player;
 extern UI_MANAGER g_uiManager;
@@ -32,7 +28,6 @@ extern int *g_goldPtr;
 extern void *g_crewCurPtr;
 extern void *g_dialogWindow;
 
-// Engine service pointers.
 extern VAPI *g_api;
 extern API2D *g_api2d;
 extern API2D *g_api2dGlobal;
@@ -47,7 +42,6 @@ extern LOG *g_log;
 extern LOG *g_logObject;
 extern KEY_TABLE *g_keyTable;
 
-// Screen/layout scale and timing state.
 extern float g_scaleX;
 extern float g_scaleY;
 extern float g_uiScaleX;
@@ -88,7 +82,6 @@ extern dword g_trackedSurfaces[0x400];
 extern dword g_surfaceDefault;
 extern dword g_curSurface;
 
-// Surface/delimiter and introduction wrapper state.
 extern char g_assetDelimiter;
 extern char g_readKeyDefault[4];
 extern char g_getKeyDefault[4];

@@ -3,10 +3,6 @@
 #include <string.h>
 #include "NSEA.h"
 
-// Four global vectors and the wave clock.  The vectors are dynamically
-// initialized (the reference has four compiler-generated initializer pairs).
-// Declaration order sets the initializer order; the linker places the
-// symbols at 0x1000b7d0..0x1000b80c as in the reference image.
 CVECTOR g_deadVecC = MakeVec(-5.0f / (float)sqrt(51.0), 1.0f / (float)sqrt(51.0), -5.0f / (float)sqrt(51.0));
 CVECTOR g_deadVecB = MakeVec(2.0f, 1.86f, 1.52f);
 CVECTOR g_deadVecA = MakeVec(0.0f, 0.2f, 0.1f);
@@ -59,10 +55,6 @@ long GAME_ENTITY::Realize(dword, long)
 {
     return 1;
 }
-
-// ---------------------------------------------------------------------------
-// Small vector / 3x3 matrix helpers.
-// ---------------------------------------------------------------------------
 
 CVECTOR *__fastcall Vec3Set(CVECTOR *out, float x, float y, float z)
 {

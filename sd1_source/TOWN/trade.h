@@ -4,13 +4,12 @@
 #include "TOWN.h"
 #include "ui_types.h"
 
-// Region/port stock entry addressed by g_regionEntry.
 struct TWN_TRADE_REGION_VIEW
 {
-    byte name[0x48];           // +0x000 .. +0x047
-    signed char stockA[0x80];  // +0x048
-    signed char stockB[0x80];  // +0x0C8
-    unsigned short stock[32];  // +0x148
+    byte name[0x48];
+    signed char stockA[0x80];
+    signed char stockB[0x80];
+    unsigned short stock[32];
 };
 
 class TWN_TRADE : public UI_WINDOW_BASE
@@ -38,78 +37,78 @@ public:
     void ChangeQuantity(int delta);
     int SelectGoodsRow(int row);
 
-    UI_FORMAT_BLOCK m_slotExit;        // +0x060
-    UI_FORMAT_BLOCK m_slotSell;        // +0x230
-    UI_FORMAT_BLOCK m_slotBuy;         // +0x400
-    UI_FORMAT_BLOCK m_slotSCancel;     // +0x5D0
-    UI_FORMAT_BLOCK m_slotBCancel;     // +0x7A0
-    UI_FORMAT_BLOCK m_slotLeft;        // +0x970
-    UI_FORMAT_BLOCK m_slotRight;       // +0xB40
-    UI_FORMAT_BLOCK m_slotWOnboard;    // +0xD10
-    UI_FORMAT_BLOCK m_slotWAllowed;    // +0xEE0
-    UI_FORMAT_BLOCK m_slotPrevShip;    // +0x10B0
-    UI_FORMAT_BLOCK m_slotNextShip;    // +0x1280
-    UI_FORMAT_BLOCK m_slotTovarUp;     // +0x1450
-    UI_FORMAT_BLOCK m_slotTovarDown;   // +0x1620
-    UI_FORMAT_BLOCK m_slotTovarUp1;    // +0x17F0
-    UI_FORMAT_BLOCK m_slotTovarDown1;  // +0x19C0
-    UI_FORMAT_BLOCK m_slotAll;         // +0x1B90
-    UI_FORMAT_BLOCK m_slotDescUp;      // +0x1D60
-    UI_FORMAT_BLOCK m_slotDescDown;    // +0x1F30
-    UI_FORMAT_BLOCK m_slotReserved;    // +0x2100
-    UI_FORMAT_BLOCK m_titleSlots[64];  // +0x22D0 .. +0x96CF
+    UI_FORMAT_BLOCK m_slotExit;
+    UI_FORMAT_BLOCK m_slotSell;
+    UI_FORMAT_BLOCK m_slotBuy;
+    UI_FORMAT_BLOCK m_slotSCancel;
+    UI_FORMAT_BLOCK m_slotBCancel;
+    UI_FORMAT_BLOCK m_slotLeft;
+    UI_FORMAT_BLOCK m_slotRight;
+    UI_FORMAT_BLOCK m_slotWOnboard;
+    UI_FORMAT_BLOCK m_slotWAllowed;
+    UI_FORMAT_BLOCK m_slotPrevShip;
+    UI_FORMAT_BLOCK m_slotNextShip;
+    UI_FORMAT_BLOCK m_slotTovarUp;
+    UI_FORMAT_BLOCK m_slotTovarDown;
+    UI_FORMAT_BLOCK m_slotTovarUp1;
+    UI_FORMAT_BLOCK m_slotTovarDown1;
+    UI_FORMAT_BLOCK m_slotAll;
+    UI_FORMAT_BLOCK m_slotDescUp;
+    UI_FORMAT_BLOCK m_slotDescDown;
+    UI_FORMAT_BLOCK m_slotReserved;
+    UI_FORMAT_BLOCK m_titleSlots[64];
 
-    UI_FORMAT m_fmtQuant;     // +0x96D0
-    UI_FORMAT m_fmtSum;       // +0x9844
-    UI_FORMAT m_fmtCost;      // +0x99B8
-    UI_FORMAT m_fmtQuantity;  // +0x9B2C
-    UI_FORMAT m_fmtMoney;     // +0x9CA0
-    UI_FORMAT m_fmtWeight;    // +0x9E14
-    UI_FORMAT m_fmtCapacity;  // +0x9F88
+    UI_FORMAT m_fmtQuant;
+    UI_FORMAT m_fmtSum;
+    UI_FORMAT m_fmtCost;
+    UI_FORMAT m_fmtQuantity;
+    UI_FORMAT m_fmtMoney;
+    UI_FORMAT m_fmtWeight;
+    UI_FORMAT m_fmtCapacity;
 
-    RECT m_rect0;         // +0xA0FC
-    RECT m_rect1;         // +0xA10C
-    RECT m_rect2;         // +0xA11C
-    RECT m_rectTovar;     // +0xA12C
-    RECT m_rectReserved;  // +0xA13C
+    RECT m_rect0;
+    RECT m_rect1;
+    RECT m_rect2;
+    RECT m_rectTovar;
+    RECT m_rectReserved;
 
-    int m_pShipTovarName;        // +0xA14C
-    int m_pShipPrice;            // +0xA150
-    int m_pShipOnBoard;          // +0xA154
-    int m_pShopStore;            // +0xA158
-    int m_pShopBuyPrice;         // +0xA15C
-    int m_pShopBalance;          // +0xA160
-    int m_selectedRow;           // +0xA164
-    int m_goodsSurface;          // +0xA168
-    int m_pixelSurface;          // +0xA16C
-    char m_exportLabel[256];     // +0xA170
-    char m_importLabel[256];     // +0xA270
-    char m_moneyFmt[512];        // +0xA370
-    GAME_GOODS m_goods[32];      // +0xA570 .. +0xF66F
+    int m_pShipTovarName;
+    int m_pShipPrice;
+    int m_pShipOnBoard;
+    int m_pShopStore;
+    int m_pShopBuyPrice;
+    int m_pShopBalance;
+    int m_selectedRow;
+    int m_goodsSurface;
+    int m_pixelSurface;
+    char m_exportLabel[256];
+    char m_importLabel[256];
+    char m_moneyFmt[512];
+    GAME_GOODS m_goods[32];
 
-    int m_goodsCount;                   // +0xF670
-    int m_goodsCount2;                  // +0xF674
-    int m_tradeMode;                    // +0xF678 (-1 none, 0 buy, 1 sell)
-    int m_unitPrice;                    // +0xF67C
-    int m_quantity;                     // +0xF680
-    int m_totalSum;                     // +0xF684
-    int m_fleetShipIndex;               // +0xF688
-    char m_titleTxt[256];               // +0xF68C
-    char m_tradeText[10][256];          // +0xF78C .. +0x1018B
-    UI_EDITBOX_LAYOUT m_editBoxLayout;  // +0x1018C
-    byte pad_101DC[4];                  // +0x101DC
-    CScrollBar *m_scrollEdit;           // +0x101E0
-    CEdit *m_editHelp;                  // +0x101E4
-    CEdit *m_editShipTovars;            // +0x101E8
-    CEdit *m_editShopTovars;            // +0x101EC
-    CEdit *m_editDesc;                  // +0x101F0
-    CEdit *m_editChars;                 // +0x101F4
-    byte pad_101F8[0x0C];               // +0x101F8
-    CEdit *m_editTitle;                 // +0x10204
-    CEdit *m_editShipName;              // +0x10208
-    CEdit *m_editShopName;              // +0x1020C
-    dword pad_10210;                    // +0x10210
-    UI_2D *m_ui2d;                      // +0x10214
+    int m_goodsCount;
+    int m_goodsCount2;
+    int m_tradeMode;
+    int m_unitPrice;
+    int m_quantity;
+    int m_totalSum;
+    int m_fleetShipIndex;
+    char m_titleTxt[256];
+    char m_tradeText[10][256];
+    UI_EDITBOX_LAYOUT m_editBoxLayout;
+    byte pad_101DC[4];
+    CScrollBar *m_scrollEdit;
+    CEdit *m_editHelp;
+    CEdit *m_editShipTovars;
+    CEdit *m_editShopTovars;
+    CEdit *m_editDesc;
+    CEdit *m_editChars;
+    byte pad_101F8[0x0C];
+    CEdit *m_editTitle;
+    CEdit *m_editShipName;
+    CEdit *m_editShopName;
+    dword pad_10210;
+    UI_2D *m_ui2d;
 };
 
 void __fastcall TwnTradeButtonNotify(CButton *button, TWN_TRADE *trade);

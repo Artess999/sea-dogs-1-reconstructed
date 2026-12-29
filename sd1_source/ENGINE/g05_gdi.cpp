@@ -10,21 +10,15 @@
 #include "g05_gdi.h"
 #pragma optimize("w", on)
 
-// ---------------------------------------------------------------------------
-// Shared render scratch vertex (same layout as G12's ENGINE_G12_VERTEX) and
-// area accumulator.  Both are owned by other translation units.
-// ---------------------------------------------------------------------------
-extern ENGINE_G12_VERTEX g_screenVertices[256];  // 0x44FF58 (g12_math.cpp)
-extern float g_accumulatedArea;                  // 0x44D5CC (g04_data.cpp)
-extern const double g_d_one;                     // 0x4312D0 (g12_math.cpp)
-extern const float g_f_zero;                     // 0x4312A0 (g12_math.cpp)
-extern const float g_f_half;                     // 0x43130C (g12_math.cpp)
-extern float g_depthFogScale;                    // 0x437404 (g04 owner)
+extern ENGINE_G12_VERTEX g_screenVertices[256];
+extern float g_accumulatedArea;
+extern const double g_d_one;
+extern const float g_f_zero;
+extern const float g_f_half;
+extern float g_depthFogScale;
 
-static int g_lastGamma = 1;  // 0x436EA8
+static int g_lastGamma = 1;
 
-// 0x40D4D0: set the text colour for the six vertices.  The reference code
-// keeps the m_color load aliased across the vertex loop (/Ow does not apply).
 #pragma optimize("w", off)
 
 dword FontTexturePage::SetColor(byte red, byte green, byte blue)
@@ -45,10 +39,6 @@ dword FontTexturePage::SetColor(byte red, byte green, byte blue)
 
 #pragma optimize("w", on)
 
-// ---------------------------------------------------------------------------
-// RECT_F::Offset (0x40EC20): add (dx, dy) to the rectangle.
-// The reference adds dy to top (+0x0C) before bottom (+0x08).
-// ---------------------------------------------------------------------------
 void RECT_F::Offset(float dx, float dy)
 {
     left = left + dx;
@@ -57,9 +47,6 @@ void RECT_F::Offset(float dx, float dy)
     bottom = bottom + dy;
 }
 
-// ---------------------------------------------------------------------------
-// 0x40C2F0: project and submit a batch of textured sprite quads.
-// ---------------------------------------------------------------------------
 void ENGINE::DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, int count,
                              ENGINE_SPRITE_INSTANCE *sprites)
 {
@@ -190,9 +177,6 @@ void ENGINE::DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, 
     m_renderer->m_vtable->m_setRenderState(m_renderer, D3DRENDERSTATE_CULLMODE, D3DCULL_CCW);
 }
 
-// ---------------------------------------------------------------------------
-// 0x40C790: rebuild and upload the gamma ramp when the gamma value changes.
-// ---------------------------------------------------------------------------
 void ENGINE::SetGamma(float gamma)
 {
     if (gamma == 1.0f && g_lastGamma == 1.0f)
@@ -215,11 +199,6 @@ void ENGINE::SetGamma(float gamma)
     device->m_vtable->m_setGammaRamp(device, 0, ramp);
 }
 
-// ---------------------------------------------------------------------------
-// ENGINE_GDIFONT: GDI font atlas builder / measuring / drawing.
-// ---------------------------------------------------------------------------
-
-// 0x40C850
 FontTexturePage::FontTexturePage()
 {
     m_device = 0;
@@ -241,7 +220,6 @@ FontTexturePage::FontTexturePage()
     m_maxTextureSize = -1;
 }
 
-// 0x40C8A0
 FontTexturePage::~FontTexturePage()
 {
     for (int i = 0; i < 4; ++i)
@@ -251,7 +229,6 @@ FontTexturePage::~FontTexturePage()
     }
 }
 
-// 0x40C8D0
 void FontTexturePage::AttachDevice(IDirect3DDevice3 *device)
 {
     m_device = device;
@@ -289,7 +266,6 @@ void FontTexturePage::AttachDevice(IDirect3DDevice3 *device)
     }
 }
 
-// 0x40C9B0: build one engine texture from a 32-bit GDI DIB.
 int FontTexturePage::CreatePageTexture(int slot, int width, int height, void *bits)
 {
     char name[256];
@@ -349,8 +325,6 @@ int FontTexturePage::CreatePageTexture(int slot, int width, int height, void *bi
     return m_textureHandle[slot];
 }
 
-// 0x40CB70: render a contiguous range of characters into a DIB and create the
-// atlas page texture from it.
 int FontTexturePage::BuildAtlasPage(HDC hdc, int slot, int firstChar, int lastChar, int width, int height)
 {
     char str[2];
@@ -399,8 +373,6 @@ int FontTexturePage::BuildAtlasPage(HDC hdc, int slot, int firstChar, int lastCh
             m_glyphs[first].m_rect.top = 0;
             m_glyphs[first].m_rect.right = size.cx;
             m_glyphs[first].m_rect.bottom = size.cy;
-            // The reference offsets v0 by half the width and u1 by half the
-            // height; preserve the original swap.
             m_glyphs[first].m_uv.m_u0 = (float)x / fWidth + halfW;
             m_glyphs[first].m_uv.m_v0 = (float)y / fHeight + halfW;
             m_glyphs[first].m_uv.m_u1 = (float)(x + size.cx) / fWidth + halfH;
@@ -427,7 +399,6 @@ int FontTexturePage::BuildAtlasPage(HDC hdc, int slot, int firstChar, int lastCh
     return 1;
 }
 
-// 0x40CDD0: create the GDI font and build its glyph atlas pages.
 int FontTexturePage::Load(const char *faceName, int pointSize, int flags)
 {
     m_flags = flags;
@@ -560,7 +531,6 @@ int FontTexturePage::Load(const char *faceName, int pointSize, int flags)
     return 1;
 }
 
-// 0x40D0B0: draw a text string with the GDI atlas font.
 int FontTexturePage::Draw(int x, int y, byte *text)
 {
     ENGINE *g03 = ViewAs<ENGINE>(lpContext);
@@ -617,7 +587,6 @@ int FontTexturePage::Draw(int x, int y, byte *text)
     return advance;
 }
 
-// 0x40D210: draw one glyph and return the clipped advance width.
 int FontTexturePage::DrawGlyph(unsigned char ch, int x, int y)
 {
     if (!m_device || ch < 0x20 || ch >= 0x100)
@@ -670,7 +639,6 @@ int FontTexturePage::DrawGlyph(unsigned char ch, int x, int y)
         }
     }
 
-    // Triangle 1: (left, top), (left, bottom), (right, top)
     m_vertices[0].m_x = (float)m_glyphRectTemp.left;
     m_vertices[0].m_y = (float)m_glyphRectTemp.top;
     m_vertices[1].m_x = (float)m_glyphRectTemp.left;
@@ -678,7 +646,6 @@ int FontTexturePage::DrawGlyph(unsigned char ch, int x, int y)
     m_vertices[2].m_x = (float)m_glyphRectTemp.right;
     m_vertices[2].m_y = (float)m_glyphRectTemp.top;
 
-    // Triangle 2: (right, top), (left, bottom), (right, bottom)
     m_vertices[3].m_x = (float)m_glyphRectTemp.right;
     m_vertices[3].m_y = (float)m_glyphRectTemp.top;
     m_vertices[4].m_x = (float)m_glyphRectTemp.left;
@@ -705,7 +672,6 @@ int FontTexturePage::DrawGlyph(unsigned char ch, int x, int y)
     return m_glyphRectTemp.right - m_glyphRectTemp.left;
 }
 
-// 0x40D520: width of text with the GDI atlas font.
 int FontTexturePage::MeasureText(byte *text)
 {
     int total = 0;
@@ -717,7 +683,6 @@ int FontTexturePage::MeasureText(byte *text)
     return total;
 }
 
-// 0x40D560 / 0x40D570 / 0x40D580: reference counter accessors.
 int FontTexturePage::GetRefCount()
 {
     return m_refCount;

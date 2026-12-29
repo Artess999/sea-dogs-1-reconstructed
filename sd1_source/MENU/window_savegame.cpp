@@ -15,18 +15,12 @@
 #include "w_savegame.h"
 #include "w_messagebox.h"
 
-// ---------------------------------------------------------------------------
-// Save game screen (vtable 0x1001A2BC, 0x29860 bytes).
-// ---------------------------------------------------------------------------
-
-// ref 0x1000A700
 SaveGameWindow::SaveGameWindow()
 {
     m_lastClickTick = GetTickCount();
     m_ui2d = 0;
 }
 
-// ref 0x1000A750
 SaveGameWindow::~SaveGameWindow()
 {
     for (int i = 0; i < m_count; ++i)
@@ -42,7 +36,6 @@ SaveGameWindow::~SaveGameWindow()
     }
 }
 
-// ref 0x1000A7B0 (slot 0)
 void SaveGameWindow::Create()
 {
     char Buffer[256];
@@ -120,7 +113,6 @@ void SaveGameWindow::Create()
     g_menuPath->GetText(m_overwriteText);
 }
 
-// ref 0x1000AC90
 BOOL SaveGameWindow::RefreshFileList()
 {
     char Buffer[256];
@@ -201,7 +193,6 @@ BOOL SaveGameWindow::RefreshFileList()
     return (BOOL)FindClose(hFind);
 }
 
-// ref 0x1000B0B0 (slot 1)
 void SaveGameWindow::Show()
 {
     if (!m_created)
@@ -216,7 +207,6 @@ void SaveGameWindow::Show()
     m_refresh = 1;
 }
 
-// ref 0x1000B100 (slot 4)
 int SaveGameWindow::Update()
 {
     if (m_refresh)
@@ -236,7 +226,6 @@ int SaveGameWindow::Update()
     return 1;
 }
 
-// ref 0x1000B1B0 (slot 5)
 int SaveGameWindow::MouseMove(int delta)
 {
     POINT point;
@@ -248,7 +237,6 @@ int SaveGameWindow::MouseMove(int delta)
     return 1;
 }
 
-// ref 0x1000B250
 BOOL SaveGameWindow::DeleteSelectedFile()
 {
     char FileName[256];
@@ -267,7 +255,6 @@ BOOL SaveGameWindow::DeleteSelectedFile()
     return RefreshFileList();
 }
 
-// ref 0x1000B350 (slot 6)
 int SaveGameWindow::Input(int msg, int wParam, int lParam)
 {
     POINT point;
@@ -452,7 +439,6 @@ int SaveGameWindow::Input(int msg, int wParam, int lParam)
     return 1;
 }
 
-// ref 0x1000B950
 void SaveGameWindow::RenderFileList()
 {
     char *fontName = m_editFiles->m_fontName;
@@ -513,13 +499,11 @@ void SaveGameWindow::RenderFileList()
     m_redraw = 1;
 }
 
-// ref 0x1000BC40
 void __fastcall SaveGameScrollNotify(CScrollBar *box, SaveGameWindow *window)
 {
     window->m_redraw = 1;
 }
 
-// ref 0x1000BC50
 void __fastcall SaveGameButtonNotify(CButton *button, SaveGameWindow *window)
 {
     BOOL clicked = button->m_result == 1;
@@ -593,7 +577,6 @@ void __fastcall SaveGameButtonNotify(CButton *button, SaveGameWindow *window)
     window->m_redraw = 1;
 }
 
-// ref 0x1000BE70
 int SaveGameWindow::SaveSelectedFile()
 {
     char Buffer[256];
@@ -615,7 +598,6 @@ int SaveGameWindow::SaveSelectedFile()
     return RequestScreenSwitch(0);
 }
 
-// ref 0x1000BF70
 void __fastcall SaveGameFilesNotify(CEdit *panel, SaveGameWindow *window)
 {
     if (panel->m_result == 100)
@@ -632,7 +614,6 @@ void __fastcall SaveGameFilesNotify(CEdit *panel, SaveGameWindow *window)
     }
 }
 
-// ref 0x1000BFF0
 void __fastcall SaveGameDescNotify(CEdit *panel, SaveGameWindow *window)
 {
     char Destination[256];
@@ -674,7 +655,6 @@ void __fastcall SaveGameDescNotify(CEdit *panel, SaveGameWindow *window)
     }
 }
 
-// ref 0x1000C210
 void __fastcall SaveGameFileNameNotify(CEdit *panel, SaveGameWindow *window)
 {
     char Destination[256];
@@ -707,7 +687,6 @@ void __fastcall SaveGameFileNameNotify(CEdit *panel, SaveGameWindow *window)
     }
 }
 
-// ref 0x1000C3E0
 void __fastcall SaveGameFileTextNotify(CEdit *panel, SaveGameWindow *window)
 {
     char Destination[256];
@@ -730,7 +709,6 @@ void __fastcall SaveGameFileTextNotify(CEdit *panel, SaveGameWindow *window)
     }
 }
 
-// ref 0x1000C520
 void __fastcall SaveGameMessageNotify(int id, int button)
 {
     switch (button)

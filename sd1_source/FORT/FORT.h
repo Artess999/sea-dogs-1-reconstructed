@@ -16,45 +16,37 @@ struct FORT_RAW_VEC3;
 struct FORT_TARGET_GROUP;
 struct FORT_POINT;
 
-// Fort system data is the shared 0xA60 PLAYER layout (partial prefix view).
-
 struct FORT_HIT
 {
-    int group;  // +0x00
-    int point;  // +0x04
+    int group;
+    int point;
 };
 
 struct FORT_RECORD
 {
-    int id;              // +0x00 (object +0x16C)
-    dword key;           // +0x04
-    int count;           // +0x08
-    FORT_HIT hits[128];  // +0x0C .. +0x40B
+    int id;
+    dword key;
+    int count;
+    FORT_HIT hits[128];
 };
 
-// One entry of a group's point array (0x28 bytes stride).
 struct FORT_POINT
 {
-    float x;            // +0x00
-    float y;            // +0x04
-    float z;            // +0x08
-    byte unk_0C[0x08];  // +0x0C .. +0x13
-    dword unk_14;       // +0x14
-    dword unk_18;       // +0x18
-    byte unk_1C[0x0C];  // +0x1C .. +0x27
+    float x;
+    float y;
+    float z;
+    byte unk_0C[0x08];
+    dword unk_14;
+    dword unk_18;
+    byte unk_1C[0x0C];
 };
 
-// The group object returned by v21; its point count is at +0x08.
 struct FORT_TARGET_GROUP
 {
-    dword m_unk_00;  // +0x00
-    dword m_unk_04;  // +0x04
-    int count;       // +0x08
+    dword m_unk_00;
+    dword m_unk_04;
+    int count;
 };
-
-// Typed cursor over the message payload starting at MESSAGE::reserved
-// (+0x10). Hit event 0x19: long, x, y, z, long, two skipped floats,
-// direction x/y/z, hit kind, owner entity id, scale; 0xF0AA: five floats.
 
 class FORT : public GAME_ENTITY
 {
@@ -78,12 +70,12 @@ public:
     void CollectTargets(int index, float x, float y, float z);
     void ReleaseTargets(int index);
 
-    VAPI *m_api;                // +0x158
-    SERVICE *m_meshService;     // +0x15C context-2 model/group service
-    SOUND_API *m_soundService;  // +0x160 context-3 sound service
-    long m_damageHandle;        // +0x164 "damage" entity handle
-    long m_smokeHandle;         // +0x168 "smoke" entity handle
-    FORT_RECORD m_records[16];  // +0x16C .. +0x422B
+    VAPI *m_api;
+    SERVICE *m_meshService;
+    SOUND_API *m_soundService;
+    long m_damageHandle;
+    long m_smokeHandle;
+    FORT_RECORD m_records[16];
 };
 
 #endif

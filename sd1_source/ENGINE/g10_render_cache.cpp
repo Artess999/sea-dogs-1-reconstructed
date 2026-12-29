@@ -6,15 +6,9 @@
 #include "g10_render3d.h"
 static const char g_strTraceRemoveLight[38] = "RemoveLight(long Layer_code, long id)";
 
-// Counters incremented by the per-vertex light passes (0x44D6EC, 0x44D6F0).
 int g_lightPassCounterA = 0;
 int g_lightPassCounterB = 0;
 
-// ---------------------------------------------------------------------------
-// ENGINE_LIGHT_CACHE (global object at 0x77DD20) methods 0x415D00 .. 0x416740.
-// ---------------------------------------------------------------------------
-
-// 0x415D00: initialise the cache header and the 64 empty light clusters.
 ENGINE_LIGHT_CACHE::ENGINE_LIGHT_CACHE(void *contextPtr, void *cachePtr)
 {
     context = contextPtr;
@@ -31,8 +25,6 @@ ENGINE_LIGHT_CACHE::~ENGINE_LIGHT_CACHE()
 {
 }
 
-// 0x415D40: drop all cached geometry bindings of one layer slot and refresh
-// the lights attached to the layer's renderable nodes.
 void ENGINE_LIGHT_CACHE::ResetLayer(int layerSlot)
 {
     int i;
@@ -66,7 +58,6 @@ void ENGINE_LIGHT_CACHE::ResetLayer(int layerSlot)
     }
 }
 
-// 0x415E10: realize one render node into the light cluster of layerSlot.
 void ENGINE_LIGHT_CACHE::RealizeNode(G10_LAYER_NODE *node, int, int layerSlot)
 {
     int layerIndex = G10_Server()->GetCoreIndex(layerSlot);
@@ -124,7 +115,6 @@ void ENGINE_LIGHT_CACHE::RealizeNode(G10_LAYER_NODE *node, int, int layerSlot)
     }
 }
 
-// 0x415FC0: realize one layer slot's nodes into its light cluster.
 void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
 {
     int i;
@@ -137,8 +127,6 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
     G10_RENDER_CLUSTER *cluster = &clusters[layerSlot];
     ENGINE_LIGHT_ITEM **items = cluster->items;
 
-    // First pass: swap every dynamic (bit 2) item with following non-dynamic
-    // items, keeping the slot-to-item id table in sync.
     for (i = 0; i < cluster->count; ++i)
     {
         if ((items[i]->flags & 2) == 0)
@@ -163,7 +151,6 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
         }
     }
 
-    // Find the first settled item that has to stay dynamic.
     for (i = 0; i < cluster->count; ++i)
     {
         ENGINE_LIGHT_ITEM *item = items[i];
@@ -242,11 +229,9 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
         }
     }
 
-    // Discard outdated items at and after dynamicStart.
     for (i = cluster->count - 1; i > dynamicStart - 1; --i)
         items[i]->FreeData();
 
-    // Refresh the remaining dynamic items and snapshot their state.
     for (n = 0; n < g_server.m_layerPtrs[layerIndex]->m_entityCount; ++n)
     {
         G10_LAYER_NODE *node = g_server.m_layerPtrs[layerIndex]->m_nodes[n];
@@ -276,8 +261,6 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
     }
 }
 
-// 0x416480: allocate a light item and register it in a free slot of the
-// layerSlot cluster; returns the slot index.
 int ENGINE_LIGHT_CACHE::AddLight(int layerSlot, int)
 {
     if (clusters[layerSlot].count == 64)
@@ -294,7 +277,6 @@ int ENGINE_LIGHT_CACHE::AddLight(int layerSlot, int)
     return slot;
 }
 
-// 0x416530: remove the light registered in slot of layerSlot.
 void ENGINE_LIGHT_CACHE::RemoveLight(long Layer_code, long id)
 {
     try
@@ -334,7 +316,6 @@ void ENGINE_LIGHT_CACHE::RemoveLight(long Layer_code, long id)
     }
 }
 
-// 0x4166B0: locate the light item stored in the given cluster slot.
 ENGINE_LIGHT_ITEM *ENGINE_LIGHT_CACHE::GetLight(int layerSlot, int slot)
 {
     if (slot < 0)
@@ -342,7 +323,6 @@ ENGINE_LIGHT_ITEM *ENGINE_LIGHT_CACHE::GetLight(int layerSlot, int slot)
     return clusters[layerSlot].items[clusters[layerSlot].ids[slot]];
 }
 
-// 0x4166E0: drop the cached bindings for one geometry id from every cluster.
 void ENGINE_LIGHT_CACHE::RemoveMeshLights(int meshId)
 {
     for (int clusterIndex = 0; clusterIndex < 64; ++clusterIndex)
@@ -352,7 +332,6 @@ void ENGINE_LIGHT_CACHE::RemoveMeshLights(int meshId)
     }
 }
 
-// 0x416740: reset a node's geometry vertex colours for the given layer.
 void ENGINE_LIGHT_CACHE::InitLight(G10_LAYER_NODE *node, int layerSlot)
 {
     int layerIndex = G10_Server()->GetCoreIndex(layerSlot);

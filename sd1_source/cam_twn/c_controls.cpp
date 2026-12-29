@@ -1,9 +1,6 @@
 #include <windows.h>
 #include "CAM_TWN.h"
 
-// Original control-loading constants; no live body in this module references
-// them, but they remain in the module .data block before the CRT closure.
-
 dword KEY_TABLE::Find(dword type, dword code)
 {
     for (int entryIndex = 0; entryIndex < 0x60; ++entryIndex)

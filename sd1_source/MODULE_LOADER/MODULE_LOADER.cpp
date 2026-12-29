@@ -5,27 +5,10 @@
 #include <ctype.h>
 #include "MODULE_LOADER.h"
 
-// The reference translation unit is scheduled with /Ow: Init expects the
-// GetCoreInterface argument push before the CreateCore result store to
-// m_contextIndex.
 #pragma optimize("w", on)
 
-// vapi slot 0xB8 takes the interface pointer as its first stack argument and a
-// printf-style format ("ffl", "ll", "s", ...); it is reached through the
-// interface's own table, not as a thiscall member.
-
-// Set by Init, consumed by the first Realize: the world may only be populated
-// after the engine has finished creating the module. Lives at 0x10007800.
 static dword g_pending = 0;
 
-// The original translation unit carries a text/number helper that nothing in
-// the image calls. /OPT:REF discards its body, but the undefined symbols it
-// carries still pull their CRT members: the whole printf float-conversion
-// cluster (__cfltcvt_init, __cftoe/f/g, __fltout, __fptostr, ___strgtold12,
-// __ld12cvt, _$I10_OUTPUT, the FPU control word package) and the ctype tables
-// (__isctype/_tolower -> __setmbcp). The reference .text is 0x4372 bytes and
-// .rdata 0x856 because of it; without it ours is 0x2a6e / 0x7c6. The same
-// closure shape is what notes/player.md records for the empty PLAYER module.
 float MODULE_LOADER_TextValue(char *inputText)
 {
     char normalizedText[64];
@@ -41,10 +24,6 @@ float MODULE_LOADER_TextValue(char *inputText)
 
     return (float)value;
 }
-
-// The world's view descriptor (slot 0x110): the canonical ENGINE_CAMERA_RECORD,
-// a flags dword, then an integer rectangle at +0x30. The reference frame is
-// 0x6C: the eight-byte screen size at +0x04 and this record at +0x0C.
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {

@@ -2,8 +2,6 @@
 #include <math.h>
 #include "Marker_Element.h"
 
-// The texture index the module keeps for its lifetime (0xFFFFFFFF until the
-// first successful load), shared by all sixteen markers.
 static long g_texture = INVALID_TEXTURE;
 
 MARKER_ELEMENT::MARKER_ELEMENT()

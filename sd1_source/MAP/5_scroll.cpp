@@ -1,4 +1,3 @@
-// Scroll/edit box control (0x1BC bytes).
 #include <windows.h>
 #include "MAP.h"
 

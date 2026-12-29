@@ -7,19 +7,16 @@
 #include "s_ship.h"
 #include "ui_2d.h"
 
-// Empty texture/text buffers local to the ship panel (reference .bss).
-char g_shipWeaponImagePrefix[4];  // 0x10025F18
-char g_shipSpriteImagePrefix[4];  // 0x10025F1C
-char g_shipNoLeakText[4];         // 0x10025F20
-char g_shipNoMastBrokenText[4];   // 0x10025F24
+char g_shipWeaponImagePrefix[4];
+char g_shipSpriteImagePrefix[4];
+char g_shipNoLeakText[4];
+char g_shipNoMastBrokenText[4];
 
-// 0x10009D30
 CSShip::CSShip()
 {
     m_wrapper = 0;
 }
 
-// 0x10009D70
 CSShip::~CSShip()
 {
     try
@@ -44,7 +41,6 @@ CSShip::~CSShip()
     }
 }
 
-// 0x10009E20
 #pragma inline_depth(0)
 
 void CSShip::Init()
@@ -211,7 +207,6 @@ void CSShip::Init()
 
 #pragma inline_depth()
 
-// 0x1000A900
 void CSShip::Start()
 {
     try
@@ -285,7 +280,6 @@ void CSShip::Start()
     }
 }
 
-// 0x1000ABB0
 void CSShip::DrawInfo()
 {
     try
@@ -400,7 +394,6 @@ void CSShip::DrawInfo()
     }
 }
 
-// 0x1000B370
 BOOL CSShip::Realize()
 {
     try
@@ -431,7 +424,6 @@ BOOL CSShip::Realize()
     }
 }
 
-// 0x1000B450
 BOOL CSShip::Execute(DWORD DeltaTime)
 {
     try
@@ -454,7 +446,6 @@ BOOL CSShip::Execute(DWORD DeltaTime)
     }
 }
 
-// 0x1000B510
 BOOL CSShip::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
 {
     try
@@ -479,7 +470,6 @@ BOOL CSShip::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
     }
 }
 
-// 0x1000B5E0
 void __fastcall CSShip::ButtonCallback(CButton *b, char *Temp)
 {
     try
@@ -546,7 +536,6 @@ void __fastcall CSShip::ButtonCallback(CButton *b, char *Temp)
     }
 }
 
-// 0x1000B7D0
 void __fastcall CSShip::EditHelpCallback(CEdit *e, char *Temp)
 {
     try
@@ -587,7 +576,6 @@ void __fastcall CSShip::EditHelpCallback(CEdit *e, char *Temp)
     }
 }
 
-// 0x1000B970
 void __fastcall CSShip::EditShipNameCallback(CEdit *e, char *Temp)
 {
     try

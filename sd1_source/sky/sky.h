@@ -8,23 +8,18 @@
 #include "vapi.h"
 #include "service.h"
 
-// sky.dll: a procedural sky dome. One class (0xD8 bytes) drawing a radial
-// grid of textured quads with Service::v10, coloured by a directional
-// light/exponent pair supplied by message type 0x0E.
-// never written by this module.
 struct SKY_FACE
 {
-    float x;      // +0x00
-    float y;      // +0x04
-    float z;      // +0x08
-    float u;      // +0x0C
-    dword color;  // +0x10
-    dword shade;  // +0x14
-    float tw;     // +0x18
-    float th;     // +0x1C
+    float x;
+    float y;
+    float z;
+    float u;
+    dword color;
+    dword shade;
+    float tw;
+    float th;
 };
 
-// Typed cursor over the type 0x0E payload starting at message->reserved.
 class SKY : public Entity
 {
 public:
@@ -34,30 +29,30 @@ public:
     virtual long Realize(dword, long);
     virtual long ProcessMessage(LPBYTE pData);
 
-    dword m_id;            // +0x004
-    dword m_serviceId;     // +0x008 engine service id
-    dword m_flags;         // +0x00C
-    long m_handle;         // +0x010
-    char pad_014[0x70];    // +0x014 .. +0x083
-    float m_phase;         // +0x084 animation phase
-    float unk_88;          // +0x088
-    float unk_8C;          // +0x08C
-    VAPI *m_api;           // +0x090
-    SERVICE *m_service;    // +0x094
-    float unk_98;          // +0x098
-    float m_texelScale;    // +0x09C texel scale
-    float m_phaseSpeed;    // +0x0A0 phase speed
-    float m_exponent;      // +0x0A4 pow exponent
-    long m_rangeHigh;      // +0x0A8 colour range high
-    long m_colorPacked;    // +0x0AC packed message dword
-    long m_rangeLow;       // +0x0B0 colour range low
-    dword m_color;         // +0x0B4 colour
-    long m_randomTimer;    // +0x0B8 timer
-    long m_randomEnabled;  // +0x0BC randomize enable
-    CVECTOR m_light;       // +0x0C0 light x/y/z
-    long m_redScale;       // +0x0CC red scale
-    long m_greenScale;     // +0x0D0 green scale
-    long m_blueScale;      // +0x0D4 blue scale
+    dword m_id;
+    dword m_serviceId;
+    dword m_flags;
+    long m_handle;
+    char pad_014[0x70];
+    float m_phase;
+    float unk_88;
+    float unk_8C;
+    VAPI *m_api;
+    SERVICE *m_service;
+    float unk_98;
+    float m_texelScale;
+    float m_phaseSpeed;
+    float m_exponent;
+    long m_rangeHigh;
+    long m_colorPacked;
+    long m_rangeLow;
+    dword m_color;
+    long m_randomTimer;
+    long m_randomEnabled;
+    CVECTOR m_light;
+    long m_redScale;
+    long m_greenScale;
+    long m_blueScale;
 };
 
 #endif

@@ -5,15 +5,7 @@
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
-// The engine object the module registers itself with: api slot 0x34 in Init.
-// DrawList refuses to run until it is set.
 static ENGINE_FONT_DATA *g_widget = 0;
-
-// vapi slot 0xB8 takes the interface pointer as its first stack argument and a
-// printf-style format ("l", "ll", "s", "lsl"); it is reached through the
-// interface's own table, not as a thiscall member.
-// The slot as the reference reaches it: one indirection to the interface's
-// table, then the entry.
 
 BOOL WS_VMENU::Init(void *api)
 {
@@ -78,7 +70,6 @@ BOOL WS_VMENU::Init(void *api)
     return 1;
 }
 
-// The i-th row's six faces, laid out from the row's screen box.
 void WS_VMENU::Layout(long index)
 {
     if (index < 0)
@@ -137,7 +128,6 @@ void WS_VMENU::DrawList()
     }
 }
 
-// Slot 4.
 long WS_VMENU::Realize(dword a, long b)
 {
 
@@ -145,9 +135,6 @@ long WS_VMENU::Realize(dword a, long b)
     return 0;
 }
 
-// Slot 5: the pointer drives the selection. A button up inside a row selects it
-// and tells the owner (0x38D for the left button, 0x38F for the right); a move
-// only tracks the row under the pointer, clearing the selection outside.
 long WS_VMENU::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 
@@ -218,9 +205,6 @@ long WS_VMENU::ProcessMessage(dword msg, dword wparam, dword lparam)
     return 0;
 }
 
-// The six handlers (0x385, 0x387, 0x388, 0x38A, 0x38B, 0x392) the widget
-// answers, in the reference's emission order: 0x38A, 0x385, 0x387, 0x388,
-// 0x392, 0x38B.
 long WS_VMENU::ProcessMessage(LPBYTE pData)
 {
     long size[2];

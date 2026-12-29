@@ -1,12 +1,10 @@
 #include <windows.h>
 #include "api2d.h"
 #include "STATUS.h"
-char g_strFormatInt4_0[12] = "%d,%d,%d,%d";           // 0x100233e4
-char g_strFormatInt2_5[6] = "%d,%d";                  // 0x10023400
-char g_strTokenDelimiters[17] = ".,;:\"'()^%$!?<>&";  // 0x10023358
-char g_strZero[2] = "0";                              // 0x100216dc
-
-// Module string data, in reference order.
+char g_strFormatInt4_0[12] = "%d,%d,%d,%d";
+char g_strFormatInt2_5[6] = "%d,%d";
+char g_strTokenDelimiters[17] = ".,;:\"'()^%$!?<>&";
+char g_strZero[2] = "0";
 
 const char g_strLogCSStuffEditHelpCallback[48] = "CSStuff::EditHelpCallback(CEdit *e, char *Temp)";
 const char g_strLogCSStuffButtonCallback[48] = "CSStuff::ButtonCallback(CButton *b, char *Temp)";
@@ -94,10 +92,7 @@ const char g_strLogCSGoodsProcessMessage[67] = "BOOL CSGoods::ProcessMessage(DWO
 const char g_strLogCSGoodsEditShipTovarCallback[58] = "void CSGoods::EditShipTovarCallback(CEdit *e, char *Temp)";
 const char g_strLogCSShipProcessMessage[66] = "BOOL CSShip::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)";
 const char g_strLogCSStuffGetSkills[70] = "CSStuff::GetSkills(long code, long *our_points, long *officer_points)";
-char g_playerTitle[14] = "Jonh Gorynuch";                                                                  // 0x10021938
+char g_playerTitle[14] = "Jonh Gorynuch";
 
-// Additional single-character/short literals not listed by IDA.
-
-// Additional single-character/short literals not listed by IDA.
-char g_iniKeyDelim[2] = "#";       // 0x1002339c
-char g_atKeyDelim[2] = "@";        // 0x100233c0
+char g_iniKeyDelim[2] = "#";
+char g_atKeyDelim[2] = "@";

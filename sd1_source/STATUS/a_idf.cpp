@@ -7,7 +7,6 @@
 
 extern char g_strZero[2];
 
-// 0x10001130
 IDF::~IDF()
 {
     if (m_hFile)
@@ -23,7 +22,6 @@ IDF::~IDF()
     m_cacheNext = 0;
 }
 
-// 0x100011A0
 BOOL IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
@@ -49,7 +47,6 @@ fail:
     return 0;
 }
 
-// 0x100012D0
 BOOL IDF::LoadIndex()
 {
     if (m_offsets)
@@ -77,7 +74,6 @@ BOOL IDF::LoadIndex()
     return 1;
 }
 
-// 0x100013A0
 BOOL IDF::LoadRecord(int index)
 {
     if (!m_hFile)
@@ -124,10 +120,8 @@ BOOL IDF::LoadRecord(int index)
     return 1;
 }
 
-// 0x10002B20
 WORLD_DATA::WORLD_DATA()
 {
-    // m_idf is constructed first (vtable 0x1001d144).
     m_nationCount = 0;
     m_cannonCount = 0;
     unk_25B24 = 0;
@@ -136,9 +130,6 @@ WORLD_DATA::WORLD_DATA()
     unk_2AB34 = 0;
 }
 
-// ---------------------------------------------------------------------------
-// WORLD_DATA
-// ---------------------------------------------------------------------------
 static void __fastcall SetString(char *dst, const char *src)
 {
     if (dst)
@@ -159,7 +150,6 @@ const char *WORLD_DATA::GetField(int index, const char *name)
     return value;
 }
 
-// 0x10002B70
 int WORLD_DATA::LoadShips()
 {
     m_maxShipClass = -1;
@@ -216,7 +206,6 @@ int WORLD_DATA::LoadShips()
     return m_shipCount;
 }
 
-// 0x100032D0
 int WORLD_DATA::LoadCannons()
 {
     if (!m_idf.Open("RESOURCE\\WORLDS\\cannons.idf"))
@@ -249,7 +238,6 @@ int WORLD_DATA::LoadCannons()
     return m_cannonCount;
 }
 
-// 0x10003630
 int WORLD_DATA::LoadNations()
 {
     if (!m_idf.Open("RESOURCE\\WORLDS\\nations.idf"))
@@ -275,7 +263,6 @@ int WORLD_DATA::LoadNations()
     return m_nationCount;
 }
 
-// 0x100037B0
 int WORLD_DATA::LoadOfficers()
 {
     if (!m_idf.Open("RESOURCE\\WORLDS\\officer.idf"))
@@ -310,7 +297,6 @@ int WORLD_DATA::LoadOfficers()
     return m_officerCount;
 }
 
-// 0x10003B30
 int WORLD_DATA::LoadItems()
 {
     int i = 0;
@@ -347,7 +333,6 @@ int WORLD_DATA::LoadItems()
     return i;
 }
 
-// 0x10003D60
 int WORLD_DATA::LoadSkills()
 {
     int i = 0;
@@ -379,7 +364,6 @@ int WORLD_DATA::LoadSkills()
     return i;
 }
 
-// 0x10003FA0
 int WORLD_DATA::LoadIslands()
 {
     int i = 0;
@@ -418,7 +402,6 @@ int WORLD_DATA::LoadIslands()
     return i;
 }
 
-// 0x100042D0
 void WORLD_DATA::CheckAll()
 {
     if (LoadShips() <= 0)
@@ -437,7 +420,6 @@ void WORLD_DATA::CheckAll()
         OutputDebugStringA("ERROR: Check islands_x.idf\n");
 }
 
-// 0x10003CA0
 int WORLD_DATA::FindSkill(const char *name)
 {
     if (!name)
@@ -450,7 +432,6 @@ int WORLD_DATA::FindSkill(const char *name)
     return -1;
 }
 
-// 0x10003D00
 int WORLD_DATA::FindIsland(const char *name)
 {
     if (!name)

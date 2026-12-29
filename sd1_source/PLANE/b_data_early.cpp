@@ -180,8 +180,6 @@ char *IDF::GetValue(int index, const char *key)
     return 0;
 }
 
-// Early module data block: the eight fleet task-name string buffers that
-// precede the string literals of the main translation unit in .data.
 char g_taskNames[8][32] = {"Run Away",   "Group",  "Follow",        "WayPoints",
                            "Goto Point", "Attack", "Select Target", "Defend"};
 

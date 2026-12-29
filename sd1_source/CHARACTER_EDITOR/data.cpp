@@ -1,4 +1,3 @@
-// CHARACTER_EDITOR module static data in reference address order.
 #include "CHARACTER_EDITOR.h"
 
 char *g_menuStrings[3] = {" Delete ", " Save_curent ", " Exit "};
@@ -9,7 +8,6 @@ char *g_fieldLabels[21] = {
 byte g_fieldFlags[21] = {0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 char *g_ranks[7] = {"NO_OFFICER_RANK", "FIRST_MATE", "BOATSWAIN", "MASTER_PURSER",
                     "MASTER_GUNNER",   "SURGEON",    "CARPENTER"};
-
 
 char g_textBuffer[0x104];
 PLAYER g_characterData;

@@ -195,50 +195,24 @@ void SHIP::PointMove()
     }
 }
 
-// Full reconstruction of SHIP::OnWave(float value) (reference 0x1000D990).
-//
-// Assumed existing context: SHIP.h and the module includes are already present.
-//
-// Required SHIP.h additions/signature fixes for this translation:
-//   VAPI::v05(char * name, dword a) -> dword                 (vtable +0x14)
-//   VAPI::v41(dword a) -> dword                              (vtable +0xA4)
-//   VAPI::v43() already returns dword                         (vtable +0xAC)
-//   SERVICE::QueryCollision(CVECTOR * pos, CVECTOR * ang, float * box,
-//                       int * count, dword flags, dword * types) -> void *
-//                                                                 (vtable +0x7C)
-//   SHIP_MESH_RESULT needs: dword m_vertexCount;                 (+0x08)
-//     (the existing dword m_triangleCount stays at +0x0C)
-//
-// The reference returns a pointer from SERVICE2 slot 0x7C to an array of
-// 8-byte collision records:
-//   +0x00 dword entity id
-//   +0x04 low 16 bits: triangle index, high 16 bits: mesh group index
-//
-// Note on the local array allocations in the island/fort block:
-// reference allocates ten arrays and frees all ten.  The sixth allocation
-// (a CVECTOR[n] kept in stack slot [ebp-22Ch]) is allocated and deleted
-// without any read or write in the reference; unusedScratch preserves that
-// allocation/free sequence.  scratchVec/scratchScalar are zeroed per record
-// in the reference and are not read afterwards; they are preserved as well.
-
 struct SHIP_COLLISION_RECORD
 {
-    dword m_entityId;           // +0x00
-    unsigned short m_triangle;  // +0x04 low 16 bits
-    unsigned short m_group;     // +0x06 high 16 bits
+    dword m_entityId;
+    unsigned short m_triangle;
+    unsigned short m_group;
 };
 
 struct SHIP_ROT_AXES
 {
-    float worldXX;  //  sinZ*sinX*sinY + cosZ*cosY
-    float worldXY;  //  cosZ*sinX*sinY - sinZ*cosY
-    float worldXZ;  //  cosX*sinY
-    float worldYX;  //  sinZ*cosX
-    float worldYY;  //  cosZ*cosX
-    float worldYZ;  // -sinX
-    float worldZX;  //  sinZ*sinX*cosY - cosZ*sinY
-    float worldZY;  //  cosZ*sinX*cosY + sinZ*sinY
-    float worldZZ;  //  cosX*cosY
+    float worldXX;
+    float worldXY;
+    float worldXZ;
+    float worldYX;
+    float worldYY;
+    float worldYZ;
+    float worldZX;
+    float worldZY;
+    float worldZZ;
 };
 
 static SHIP_ROT_AXES SHIP_MakeRotAxes(const CVECTOR &ang)
@@ -309,14 +283,8 @@ static void SHIP_BuildBoundsXZ(const CVECTOR &pos, const GAME_MATRIX &matrix, fl
 
 void SHIP::OnWave(float value)
 {
-    // -----------------------------------------------------------------------
-    // Current-state rotation axes (same entries as SHIP::Update).
-    // -----------------------------------------------------------------------
     SHIP_ROT_AXES curAxes = SHIP_MakeRotAxes(m_state.m_ang);
 
-    // -----------------------------------------------------------------------
-    // Ship-vs-ship OBB collision loop.
-    // -----------------------------------------------------------------------
     CVECTOR shipCorners[4];
     SHIP_BuildBoundsXZ(m_state.m_pos, m_matrix, m_boundsB.x, m_boundsB.z, shipCorners);
     float savedPosY = m_state.m_pos.y;
@@ -342,7 +310,6 @@ void SHIP::OnWave(float value)
         if (!(other->m_radius + m_radius > dist && m_owner->m_ship.m_hullCur > 0))
             continue;
 
-        // Collision response mass ratio: other's box norm over both boxes.
         float ratio = (other->m_boundsB.x * other->m_boundsB.x + other->m_boundsB.y * other->m_boundsB.y
                        + other->m_boundsB.z * other->m_boundsB.z)
                       / (m_boundsB.x * m_boundsB.x + other->m_boundsB.x * other->m_boundsB.x + m_boundsB.y * m_boundsB.y
@@ -352,7 +319,6 @@ void SHIP::OnWave(float value)
         CVECTOR otherCorners[4];
         SHIP_BuildBoundsXZ(other->m_state.m_pos, other->m_matrix, other->m_boundsB.x, other->m_boundsB.z, otherCorners);
 
-        // ---- First SAT: a ship corner inside the other ship polygon. ------
         int ownCornerIdx;
         for (ownCornerIdx = 0; ownCornerIdx < 4; ++ownCornerIdx)
         {
@@ -419,7 +385,6 @@ void SHIP::OnWave(float value)
                 }
             }
 
-            // Apply first response.
             m_state.m_pos.x += ownPenetration.x * 0.5f * ratio;
             m_state.m_pos.y += ownPenetration.y * 0.5f * ratio;
             m_state.m_pos.z += ownPenetration.z * 0.5f * ratio;
@@ -438,7 +403,6 @@ void SHIP::OnWave(float value)
             applied = true;
         }
 
-        // ---- Second SAT: another ship corner inside our ship polygon. -----
         int otherCornerIdx = -1;
         for (int otherCornerCandidate = 0; otherCornerCandidate < 4; ++otherCornerCandidate)
         {
@@ -512,8 +476,6 @@ void SHIP::OnWave(float value)
 
             if (applied)
             {
-                // Undo the first response (position and speed only; angular
-                // speed is not undone by the reference).
                 m_state.m_pos.x -= ownPenetration.x * 0.5f * ratio;
                 m_state.m_pos.y -= ownPenetration.y * 0.5f * ratio;
                 m_state.m_pos.z -= ownPenetration.z * 0.5f * ratio;
@@ -568,7 +530,6 @@ void SHIP::OnWave(float value)
                 else
                     secondPenetration = penetrationA;
 
-                // Reference recomputes the torque from closestA here.
                 float torqueOffsetX = closestA.x - m_state.m_pos.x;
                 float torqueOffsetY = closestA.y - m_state.m_pos.y;
                 float torqueOffsetZ = closestA.z - m_state.m_pos.z;
@@ -580,7 +541,6 @@ void SHIP::OnWave(float value)
                     secondTorque = -secondTorque;
             }
 
-            // Apply second response.
             m_state.m_pos.x -= secondPenetration.x * 0.5f * ratio;
             m_state.m_pos.y -= secondPenetration.y * 0.5f * ratio;
             m_state.m_pos.z -= secondPenetration.z * 0.5f * ratio;
@@ -638,9 +598,6 @@ void SHIP::OnWave(float value)
 
     m_state.m_pos.y = savedPosY;
 
-    // -----------------------------------------------------------------------
-    // Island / fort triangle collision block.
-    // -----------------------------------------------------------------------
     dword typeIds[3];
     typeIds[0] = m_api->FindResourceHandle("island", 0);
     typeIds[1] = m_api->FindResourceHandle("fort", 0);
@@ -658,10 +615,10 @@ void SHIP::OnWave(float value)
 
             CVECTOR *triP0 = new CVECTOR[hitRecordCount];
             CVECTOR *triP1 = new CVECTOR[hitRecordCount];
-            CVECTOR *triEdge01 = new CVECTOR[hitRecordCount];          // V1 - V0
-            CVECTOR *triEdge02 = new CVECTOR[hitRecordCount];          // V2 - V0
-            CVECTOR *triEdge12 = new CVECTOR[hitRecordCount];          // V2 - V1
-            CVECTOR *scratchAllocation = new CVECTOR[hitRecordCount];  // allocation 6 (unused)
+            CVECTOR *triEdge01 = new CVECTOR[hitRecordCount];
+            CVECTOR *triEdge02 = new CVECTOR[hitRecordCount];
+            CVECTOR *triEdge12 = new CVECTOR[hitRecordCount];
+            CVECTOR *scratchAllocation = new CVECTOR[hitRecordCount];
             CVECTOR *triNormals = new CVECTOR[hitRecordCount];
             float *triPlaneD = new float[hitRecordCount];
             CVECTOR *scratchVec = new CVECTOR[hitRecordCount];

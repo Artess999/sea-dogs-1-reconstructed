@@ -9,10 +9,6 @@
 #include "vapi.h"
 #include "service.h"
 
-// Typed cursor over the message payload starting at message->reserved.
-// A radio-button column: one of the rows is selected (m_current), there is no
-// per-row state array, which is why the object is 0x40 bytes smaller than the
-// checkbox.
 class WS_VRADIO : public Entity
 {
 public:
@@ -24,28 +20,28 @@ public:
     void DrawList();
     void Layout(long index);
 
-    dword m_id;               // +0x004
-    dword m_unused08;         // +0x008
-    dword m_visible;          // +0x00C
-    char m_pad[0x74];         // +0x010 .. +0x083
-    VAPI *m_api;              // +0x084
-    SERVICE *m_service;       // +0x088
-    TEXTURED_FACE m_face[6];  // +0x08C .. +0x14B
-    long m_font;              // +0x14C
-    long m_fontDim;           // +0x150
-    long m_count;             // +0x154
-    long m_current;           // +0x158
-    byte m_data[64][0x40];    // +0x15C .. +0x115B
-    RECT_F m_pos[64];         // +0x115C .. +0x155B
-    RECT_F m_area;            // +0x155C
-    RECT_F m_clip;            // +0x156C
-    float m_rowHeight;        // +0x157C
-    void *m_bg;               // +0x1580
-    dword m_flags;            // +0x1584
-    long m_texture;           // +0x1588
-    float m_lastWidth;        // +0x158C
-    dword m_target;           // +0x1590
-    void *m_handle;           // +0x1594
+    dword m_id;
+    dword m_unused08;
+    dword m_visible;
+    char m_pad[0x74];
+    VAPI *m_api;
+    SERVICE *m_service;
+    TEXTURED_FACE m_face[6];
+    long m_font;
+    long m_fontDim;
+    long m_count;
+    long m_current;
+    byte m_data[64][0x40];
+    RECT_F m_pos[64];
+    RECT_F m_area;
+    RECT_F m_clip;
+    float m_rowHeight;
+    void *m_bg;
+    dword m_flags;
+    long m_texture;
+    float m_lastWidth;
+    dword m_target;
+    void *m_handle;
 };
 
 #endif

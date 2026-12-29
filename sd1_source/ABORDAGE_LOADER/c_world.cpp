@@ -5,8 +5,6 @@
 #include <string.h>
 #include "ABORDAGE_LOADER.h"
 
-// Module strings in reference .data order.
-
 static void __fastcall SetString(char *destination, const char *source)
 {
     if (destination)

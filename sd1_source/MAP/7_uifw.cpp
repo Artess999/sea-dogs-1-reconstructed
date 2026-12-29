@@ -1,11 +1,9 @@
-// UI format / control creation helpers.
 #include <windows.h>
 #include "ui_types.h"
 #include <stdio.h>
 #include <string.h>
 #include "MAP.h"
 
-// ref 0x1001bb20
 double g_unk_1bb20 = 1.2;
 
 void __fastcall MapLoadLayoutRect(const char *app, const char *key, int id, int dx, int dy, int image, RECT *out)
@@ -356,8 +354,6 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
     char fontName[256];
     char fileName[256];
     char savedCaption[256];
-    // Reference frame reserves five 4-byte entries for the button colours;
-    // only the four states are initialised and used.
     COLORREF colors[5];
     RECT rc;
     RECT imageRect;

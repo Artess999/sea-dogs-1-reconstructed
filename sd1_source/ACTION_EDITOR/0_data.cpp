@@ -1,4 +1,3 @@
-// ACTION_EDITOR module static data in reference address order.
 #include "ACTION_EDITOR.h"
 
 char *g_commands[13] = {"CLOSE",  "ADD",   "DELETE",  "SET FOR", "COMPLETE",    "DESTROY", "PLAY",

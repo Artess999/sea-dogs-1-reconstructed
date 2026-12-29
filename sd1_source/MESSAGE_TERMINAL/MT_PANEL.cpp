@@ -1,7 +1,3 @@
-// The panel geometry lives in its own translation unit, as in the
-// reference (three module objects): the terminal constructs the panels
-// through external calls, which is what makes VC6 keep the constructor
-// unwind frame in CreateEntity.
 #include <windows.h>
 #include <string.h>
 #include "MESSAGE_TERMINAL.h"
@@ -13,7 +9,6 @@ PANEL::PANEL()
     memset(&m_destRect, 0, sizeof(m_destRect));
 }
 
-// Draw the panel's two triangles through the owner's SERVICE::DrawProjectedTriangles.
 void PANEL::Draw()
 {
     if (!m_owner)
@@ -23,8 +18,6 @@ void PANEL::Draw()
     m_owner->DrawProjectedTriangles((dword)&m_face[3], (dword)m_handle);
 }
 
-// Place the panel on a rectangle and fill in its vertices. Returns 0 when the
-// owner or the handle is missing.
 dword PANEL::Setup(long handle, RECT destRect, SERVICE *owner)
 {
     m_owner = owner;
@@ -80,8 +73,6 @@ dword PANEL::Setup(long handle, RECT destRect, SERVICE *owner)
     return 1;
 }
 
-// Place the panel on a rectangle with two texture sub-rectangles and recompute
-// the gradient ends.
 dword PANEL::SetupTextured(long texture, RECT destRect, SERVICE *owner, RECT textureRect, RECT sourceRect)
 {
     if (!Setup(texture, destRect, owner))
@@ -112,7 +103,6 @@ dword PANEL::SetupTextured(long texture, RECT destRect, SERVICE *owner, RECT tex
     return 1;
 }
 
-// Move the panel to a rectangle and redraw it.
 void PANEL::SetRect(RECT *destRect)
 {
     m_destRect = *destRect;

@@ -9,24 +9,16 @@
 #include "vapi.h"
 #include "service.h"
 
-// SHADOW.dll: the ground shadow under the player. One class, 0x9C bytes,
-// deriving straight from Entity (there is no base-with-setters layer here).
-// The texture index is cached in a module global, the coordinator node in
-// +0x90 and the current target id in +0x84 (init -1 in the constructor).
-
-// One quad corner (0x20 bytes): position, the u the shadow uses fixed at 0.5,
-// the shade colour and 0xFF000000, then the two texture coordinates.
 struct SHADOW_FACE
 {
-    float x, y, z;    // +0x00 .. +0x0B
-    float u;          // +0x0C
-    dword color;      // +0x10
-    dword backColor;  // +0x14
-    float texU;       // +0x18
-    float texV;       // +0x1C
+    float x, y, z;
+    float u;
+    dword color;
+    dword backColor;
+    float texU;
+    float texV;
 };
 
-// The descriptor SERVICE::GetLayerData returns: the 0..255 shade ramp is at +0x04.
 struct SHADOW_PALETTE
 {
     dword unk_00;
@@ -46,12 +38,12 @@ public:
     virtual long Realize(dword, long viewContext);
     virtual long ProcessMessage(LPBYTE pData);
 
-    dword m_target;            // +0x084 target id, -1 when unset
-    VAPI *m_api;               // +0x088
-    SERVICE *m_service;        // +0x08C
-    GAME_ENTITY *m_node;       // +0x090 the coordinator node
-    float m_offset;            // +0x094 vertical offset, 0.001 .. 0.007
-    unsigned char *m_palette;  // +0x098 the shade ramp
+    dword m_target;
+    VAPI *m_api;
+    SERVICE *m_service;
+    GAME_ENTITY *m_node;
+    float m_offset;
+    unsigned char *m_palette;
 };
 
 #endif

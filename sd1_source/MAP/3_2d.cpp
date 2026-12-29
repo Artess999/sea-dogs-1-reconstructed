@@ -1,4 +1,3 @@
-// 2D UI manager (0x838 bytes, global pointer at CMainMap+0x167B80).
 #include <windows.h>
 #include "sound_api.h"
 #include "api2d.h"

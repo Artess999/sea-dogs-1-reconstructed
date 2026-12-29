@@ -4,14 +4,6 @@
 #include "g08_geometry.h"
 #include "g05_gdi.h"
 
-// ---------------------------------------------------------------------------
-// Font glyph-page cache.  Reference bodies: 0x4084D0 .. 0x408850.
-// Pages are the shared G05 FontTexturePage objects (ctor 0x40C850,
-// Release 0x40C8A0, Init 0x40C8D0, Create 0x40CDD0, DrawText 0x40D0B0,
-// SetColor 0x40D4D0, MeasureText 0x40D520, GetRefCount/AddRef/ReleaseRef
-// 0x40D560..40D580) declared in g05_gdi.h (size 0x2A90).
-// ---------------------------------------------------------------------------
-
 FontTextureCache *FontTextureCache::Initialize()
 {
     m_initialized = 0;

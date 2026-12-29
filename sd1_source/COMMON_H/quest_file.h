@@ -4,41 +4,36 @@
 #include <windows.h>
 #include "d_types.h"
 
-// Shared editor descriptor records for quest/action type and resource tables.
 struct QUEST_TYPE
 {
-    char *name;    // +0x00
-    char *format;  // +0x04
+    char *name;
+    char *format;
 };
 
 struct QUEST_RESOURCE
 {
-    char *dir;     // +0x00
-    char *filter;  // +0x04
+    char *dir;
+    char *filter;
 };
 
-// The 0x48-byte island/address block used by location and address messages.
 struct AREA_INFO
 {
-    char name[0x40];  // +0x00 .. +0x3F
-    dword value;      // +0x40
-    dword spare;      // +0x44
+    char name[0x40];
+    dword value;
+    dword spare;
 };
 
-// One record of a binary .ql quest file (0x10C bytes on disk).
 struct QUEST_RECORD
 {
-    dword unk_00;         // +0x000
-    int size;             // +0x004, dynamic data length
-    void *data;           // +0x008, loaded data pointer
-    char name[0x40];      // +0x00C .. +0x04B
-    char begin[0x40];     // +0x04C .. +0x08B
-    char complete[0x40];  // +0x08C .. +0x0CB
-    char unk_C0[0x40];    // +0x0CC .. +0x10B
+    dword unk_00;
+    int size;
+    void *data;
+    char name[0x40];
+    char begin[0x40];
+    char complete[0x40];
+    char unk_C0[0x40];
 };
 
-// The 0x434-byte binary quest-file reader shared by ACTION_EDITOR and
-// QUEST_EDITOR.
 class QUEST_FILE
 {
 public:
@@ -57,15 +52,15 @@ public:
     int ReadHeader();
     const char *GetRecordName(int recordIndex);
 
-    dword m_header[3];      // +0x000 .. +0x00B
-    QUEST_RECORD m_record;  // +0x00C .. +0x117
-    int m_index;            // +0x118
-    char m_dir[0x104];      // +0x11C .. +0x21F
-    char m_file[0x104];     // +0x220 .. +0x323
-    char m_path[0x104];     // +0x324 .. +0x427
-    int m_opened;           // +0x428
-    void *m_data;           // +0x42C
-    int m_dataSize;         // +0x430
+    dword m_header[3];
+    QUEST_RECORD m_record;
+    int m_index;
+    char m_dir[0x104];
+    char m_file[0x104];
+    char m_path[0x104];
+    int m_opened;
+    void *m_data;
+    int m_dataSize;
 };
 
 #endif

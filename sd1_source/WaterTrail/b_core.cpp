@@ -4,8 +4,6 @@
 #include <string.h>
 #include "WATER_TRAIL.h"
 
-// ---- WATER_TRAIL_CORE ----------------------------------------------------
-
 WATER_TRAIL_CORE::WATER_TRAIL_CORE()
 {
     accumTime = 0;

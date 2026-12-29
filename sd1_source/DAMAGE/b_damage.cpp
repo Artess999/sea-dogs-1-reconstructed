@@ -7,8 +7,6 @@
 #include "DAMAGE.h"
 #include "message_cursor.h"
 
-// Module initialized data in reference address order.
-
 const char g_funcInit[] = "BOOL DAMAGE::Init(void * _API)";
 const char g_funcProcess[] = "long DAMAGE::ProcessMessage(BYTE* pData)";
 const char g_funcExecute[] = "long DAMAGE::Execute(DWORD DeltaTime)";
@@ -134,7 +132,7 @@ long DAMAGE::ProcessMessage(BYTE *pData)
                         ownerEntity = (GAME_ENTITY *)m_api->GetEntity(m_refId);
                         if (ownerEntity)
                         {
-                            geoID = ownerEntity->m_handle;  // +0x10: geometry record handle used by SetStain
+                            geoID = ownerEntity->m_handle;
                             if (geoID != -1)
                                 SetStain(geoID, subObj, trg, x, y, z);
                         }
@@ -151,7 +149,7 @@ long DAMAGE::ProcessMessage(BYTE *pData)
         ownerEntity = (GAME_ENTITY *)m_api->GetEntity(m_refId);
         if (!ownerEntity)
             return 1;
-        geoID = ownerEntity->m_handle;  // +0x10: geometry record handle used by RestoreStain
+        geoID = ownerEntity->m_handle;
         if (geoID != -1 && m_owner)
         {
             for (slot = 0; slot < 16; ++slot)

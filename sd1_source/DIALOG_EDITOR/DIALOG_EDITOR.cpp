@@ -4,9 +4,6 @@
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
-// vapi slot 0xB8 takes the interface pointer as its first stack argument and a
-// printf-style format; it is reached through the interface's own table.
-
 static ENGINE_FONT_DATA *g_widget = 0;
 static char *g_exit = " Exit ";
 static char g_status[0x104];

@@ -15,23 +15,17 @@
 #include "w_messagebox.h"
 #include "w_loadgame.h"
 
-// ---------------------------------------------------------------------------
-// Load game screen (vtable 0x1001A1A0, 0x29648 bytes).
-// ---------------------------------------------------------------------------
-
 static void AppendSaveExtension(char *buffer)
 {
     strcat(buffer, ".sav");
 }
 
-// ref 0x100034E0
 LoadGameWindow::LoadGameWindow()
 {
     m_lastClickTick = GetTickCount();
     m_ui2d = 0;
 }
 
-// ref 0x10003530
 LoadGameWindow::~LoadGameWindow()
 {
     UI_2D *d = m_ui2d;
@@ -42,7 +36,6 @@ LoadGameWindow::~LoadGameWindow()
     }
 }
 
-// ref 0x10003560 (slot 0)
 void LoadGameWindow::Create()
 {
     char Buffer[256];
@@ -112,7 +105,6 @@ void LoadGameWindow::Create()
     g_menuPath->GetText(m_deleteFormat);
 }
 
-// ref 0x100039A0
 int LoadGameWindow::RefreshFiles()
 {
     for (int i = 0; i < 256; ++i)
@@ -170,7 +162,6 @@ int LoadGameWindow::RefreshFiles()
     }
 }
 
-// ref 0x10003E00
 int LoadGameWindow::DeleteSelectedFile()
 {
     if (m_selected < 0)
@@ -194,7 +185,6 @@ int LoadGameWindow::DeleteSelectedFile()
     return result;
 }
 
-// ref 0x10003C40 (slot 1)
 void LoadGameWindow::Show()
 {
     if (!m_created)
@@ -209,7 +199,6 @@ void LoadGameWindow::Show()
     m_refresh = 1;
 }
 
-// ref 0x10003C90 (slot 4)
 int LoadGameWindow::Update()
 {
     if (m_refresh)
@@ -229,7 +218,6 @@ int LoadGameWindow::Update()
     return 1;
 }
 
-// ref 0x10003D40 (slot 5)
 int LoadGameWindow::MouseMove(int delta)
 {
     POINT point;
@@ -243,9 +231,6 @@ int LoadGameWindow::MouseMove(int delta)
     return 1;
 }
 
-// ref 0x10003EF0 (slot 6)
-// The byte/word table at 0x100043AC is the compiler-emitted switch jump
-// table for the key codes below (data, not a function).
 int LoadGameWindow::Input(int msg, int wParam, int lParam)
 {
     POINT point;
@@ -392,8 +377,6 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
     return 1;
 }
 
-// ref 0x100043D0
-// 0x100043AC (above) is switch-table data, not a function body.
 void LoadGameWindow::RenderFiles()
 {
     char *fontName = m_editFiles->m_fontName;
@@ -454,7 +437,6 @@ void LoadGameWindow::RenderFiles()
     m_redraw = 1;
 }
 
-// ref 0x100046C0
 void __fastcall LoadGameButtonNotify(CButton *button, LoadGameWindow *window)
 {
     char Buffer[256];
@@ -502,7 +484,6 @@ void __fastcall LoadGameButtonNotify(CButton *button, LoadGameWindow *window)
     window->m_redraw = 1;
 }
 
-// ref 0x100048A0
 void __fastcall LoadGameEditFilesNotify(CEdit *panel, LoadGameWindow *window)
 {
     if (panel->m_result == 100)
@@ -533,7 +514,6 @@ void __fastcall LoadGameEditFilesNotify(CEdit *panel, LoadGameWindow *window)
     }
 }
 
-// ref 0x100049E0
 void __fastcall LoadGameEditTextNotify(CEdit *panel, LoadGameWindow *window)
 {
     char Destination[256];
@@ -556,7 +536,6 @@ void __fastcall LoadGameEditTextNotify(CEdit *panel, LoadGameWindow *window)
     }
 }
 
-// ref 0x10004B20
 int __fastcall LoadGameEditFileNameNotify(CEdit *panel, LoadGameWindow *window)
 {
     char Destination[256];
@@ -589,7 +568,6 @@ int __fastcall LoadGameEditFileNameNotify(CEdit *panel, LoadGameWindow *window)
     }
 }
 
-// ref 0x10004CF0
 void __fastcall LoadGameDeleteConfirm(int data, int button)
 {
     switch (button)

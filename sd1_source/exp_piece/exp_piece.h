@@ -8,10 +8,6 @@
 #include "vapi.h"
 #include "service.h"
 
-// Typed cursor over the 0x0E payload starting at message->reserved.
-// The vapi event entries (0xB4/0xB8/0xBC) take the interface pointer as their
-// first stack argument and a printf-style format.
-
 class EXP_PIECE : public GAME_ENTITY
 {
 public:
@@ -19,14 +15,14 @@ public:
     virtual long ProcessMessage(LPBYTE pData);
     virtual long Execute(dword delta);
 
-    VAPI *m_api;         // +0x158
-    SERVICE *m_service;  // +0x15C
-    float m_vx;          // +0x160
-    float m_vy;          // +0x164
-    float m_vz;          // +0x168
-    char pad_16C[0x28];  // +0x16C .. +0x193
-    long m_fireHandle;   // +0x194 fire effect handle
-    long m_lifetimeMs;   // +0x198 remaining life in milliseconds
+    VAPI *m_api;
+    SERVICE *m_service;
+    float m_vx;
+    float m_vy;
+    float m_vz;
+    char pad_16C[0x28];
+    long m_fireHandle;
+    long m_lifetimeMs;
 };
 
 #endif

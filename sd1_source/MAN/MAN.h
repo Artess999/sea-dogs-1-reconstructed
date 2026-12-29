@@ -17,29 +17,25 @@
 #include "service.h"
 #include "sound_api.h"
 
-// Segment descriptor returned by SERVICE::GetTrack.
 struct MAN_SEGMENT
 {
-    int m_count;      // +0x00
-    int m_unk_04;     // +0x04
-    int m_frameBase;  // +0x08
-    int m_keyOffset;  // +0x0C
-    float m_radius;   // +0x10
-    float m_centerX;  // +0x14
-    float m_centerY;  // +0x18
-    float m_centerZ;  // +0x1C
-    dword m_flags;    // +0x20
-    char m_name[4];   // +0x24 .. +0x27
+    int m_count;
+    int m_unk_04;
+    int m_frameBase;
+    int m_keyOffset;
+    float m_radius;
+    float m_centerX;
+    float m_centerY;
+    float m_centerZ;
+    dword m_flags;
+    char m_name[4];
 };
 
-// Control groups stored in KEY_TABLE::KEY_ENTRY::m_type.
 enum MAN_CONTROL_GROUP
 {
     MAN_CONTROL_GROUP_MAN = 1
 };
 
-// Fixed slots used by MAN's movement keys (the raw table indices returned
-// by KEY_TABLE::Find).
 enum MAN_CONTROL_SLOT
 {
     MAN_CONTROL_SLOT_FORWARD = 24,
@@ -50,30 +46,24 @@ enum MAN_CONTROL_SLOT
     MAN_CONTROL_SLOT_TURN_RIGHT = 39
 };
 
-// ---------------------------------------------------------------------------
-// The shared v1 entity base (11 virtual slots: Entity's nine + two setters).
-// ---------------------------------------------------------------------------
-
-// Intermediate base class: same vtable as GAME_ENTITY, adds the cached position
-// fields at +0x158..+0x16F.
 class MAN_CORE : public GAME_ENTITY
 {
 public:
-    float m_cachedX;            // +0x158
-    float m_cachedZ;            // +0x15C
-    float m_cachedAngle;        // +0x160
-    dword unk_164;              // +0x164
-    ENGINE_CONFIG *m_gameInfo;  // +0x168
-    dword unk_16C;              // +0x16C
+    float m_cachedX;
+    float m_cachedZ;
+    float m_cachedAngle;
+    dword unk_164;
+    ENGINE_CONFIG *m_gameInfo;
+    dword unk_16C;
 };
 
 struct MAN_ACTION
 {
-    char name[0x18];   // +0x00 .. +0x17
-    int start_action;  // +0x18
-    int end_action;    // +0x1C
-    int unk_20;        // +0x20
-    int speed;         // +0x24
+    char name[0x18];
+    int start_action;
+    int end_action;
+    int unk_20;
+    int speed;
 };
 
 union MAN_VALUE
@@ -102,144 +92,142 @@ public:
     void LoadActions(const char *filename);
     void LoadSnd(const char *name);
 
-    IDF m_idf;  // +0x0170 .. +0x2242F
+    IDF m_idf;
 
-    dword unk_22430;            // +0x22430
-    dword unk_22434;            // +0x22434
-    byte pad_22438[0x24];       // +0x22438 .. +0x2245B
-    VAPI *m_api;                // +0x2245C
-    SERVICE *m_meshService;     // +0x22460
-    dword m_accumulatedTime;     // +0x22464
-    long m_modelId;              // +0x22468
-    dword m_modelHandle;        // +0x2246C
-    dword unk_22470;            // +0x22470
-    dword m_actionId;           // +0x22474
-    dword m_actionEnd;          // +0x22478
-    dword unk_2247C;            // +0x2247C
-    dword unk_22480;            // +0x22480
-    dword unk_22484;            // +0x22484
-    GAME_ENTITY *m_model;       // +0x22488
-    byte pad_2248C[0x10];       // +0x2248C .. +0x2249B
-    dword m_segmentPoints;      // +0x2249C
-    dword m_segmentOther;       // +0x224A0
-    MAN_SEGMENT *m_sab1[2];     // +0x224A4 .. +0x224AB
-    MAN_SEGMENT *m_sab2[2];     // +0x224AC .. +0x224B3
-    float m_lookDeltaX;         // +0x224B4
-    float m_mouseX;             // +0x224B8
-    float m_cursorX;            // +0x224BC
-    float m_lookDeltaY;         // +0x224C0
-    float m_mouseY;             // +0x224C4
-    float m_cursorY;            // +0x224C8
-    SOUND_API *m_soundService;  // +0x224CC
-    byte pad_224D0[0x0C];       // +0x224D0 .. +0x224DB
-    dword unk_224DC;            // +0x224DC
-    byte pad_224E0[8];          // +0x224E0 .. +0x224E7
-    MAN_ACTION m_actions[39];   // +0x224E8 .. +0x22AFF
-    byte pad_22B00[0xC8];       // +0x22B00 .. +0x22BC7
-    dword m_actionRing[17];     // +0x22BC8 .. +0x22C0B
-    char m_actionRingIndex;     // +0x22C0C
-    byte pad_22C0D[7];          // +0x22C0D .. +0x22C13
-    dword unk_22C14;            // +0x22C14
-    dword unk_22C18;            // +0x22C18
-    dword unk_22C1C;            // +0x22C1C
-    dword m_turnRight;          // +0x22C20
-    dword m_turnLeft;           // +0x22C24
-    dword unk_22C28;            // +0x22C28
-    dword unk_22C2C;            // +0x22C2C
-    dword unk_22C30;            // +0x22C30
-    dword unk_22C34;            // +0x22C34
-    dword unk_22C38;            // +0x22C38
-    dword unk_22C3C;            // +0x22C3C
-    dword unk_22C40;            // +0x22C40
-    dword unk_22C44;            // +0x22C44
-    byte pad_22C48[0x0C];       // +0x22C48 .. +0x22C53
-    dword m_collisionTargetId;  // +0x22C54
-    dword unk_22C58;            // +0x22C58
-    dword m_actionNotifyTargetId;  // +0x22C5C
-    byte pad_22C60[0x10];       // +0x22C60 .. +0x22C6F
-    dword m_animationHandle;    // +0x22C70
-    dword m_visible;            // +0x22C74
-    MAN_VALUE m_payloadValue;   // +0x22C78
-    float m_moveSpeed;          // +0x22C7C
-    dword m_toolbarId;          // +0x22C80
-    char unk_22C84;             // +0x22C84
-    byte pad_22C85[3];          // +0x22C85 .. +0x22C87
-    dword unk_22C88;            // +0x22C88
-    byte pad_22C8C[0x0C];       // +0x22C8C .. +0x22C97
-    dword unk_22C98;            // +0x22C98
-    byte unk_22C9C;             // +0x22C9C
-    char unk_22C9D;             // +0x22C9D
-    byte unk_22C9E;             // +0x22C9E
-    byte m_walkForward;         // +0x22C9F
-    byte unk_22CA0;             // +0x22CA0
-    byte m_walkBack;            // +0x22CA1
-    byte unk_22CA2;             // +0x22CA2
-    byte unk_22CA3;             // +0x22CA3
-    byte unk_22CA4;             // +0x22CA4
-    byte pad_22CA5[0x0B];       // +0x22CA5 .. +0x22CAF
-    dword unk_22CB0;            // +0x22CB0
-    dword m_scriptMode;         // +0x22CB4
-    dword m_runEnabled;         // +0x22CB8
-    dword m_stepRemainder;      // +0x22CBC
-    dword unk_22CC0;            // +0x22CC0
-    dword m_screenWidth;        // +0x22CC4 (screen width)
-    dword m_screenHeight;       // +0x22CC8 (screen height)
-    float m_probePositions[21];  // +0x22CCC .. +0x22D1C
-    byte pad_22D20[0x30];       // +0x22D20 .. +0x22D4F
-    float m_hitOut[3];          // +0x22D50 .. +0x22D5B
-    float m_hitScratch;         // +0x22D5C
-    MAN_SEGMENT *m_currentSegment;  // +0x22D60
-    dword m_modelReady;             // +0x22D64
-    byte pad_22D68[0x18];       // +0x22D68 .. +0x22D7F
-    dword unk_22D80;            // +0x22D80
-    dword unk_22D84;            // +0x22D84
-    dword m_remainingActions;   // +0x22D88
-    dword m_updateTime;         // +0x22D8C
-    byte pad_22D90[0x0C];       // +0x22D90 .. +0x22D9B
-    dword unk_22D9C;            // +0x22D9C
-    dword unk_22DA0;            // +0x22DA0
-    char m_soundFileName[0x50];  // +0x22DA4 .. +0x22DF3
-    char m_modelFileName[0x50];  // +0x22DF4 .. +0x22E43
-    dword m_sab1Count;          // +0x22E44
-    dword m_sab2Count;          // +0x22E48
-    dword m_forwardKeyDown;     // +0x22E4C
-    dword m_stepPeriod;         // +0x22E50
-    float unk_22E54;            // +0x22E54
-    float unk_22E58;            // +0x22E58
-    dword unk_22E5C[8];         // +0x22E5C .. +0x22E7B
-    dword m_avoidTurnLeft;      // +0x22E7C
-    dword m_avoidTurnRight;     // +0x22E80
-    dword m_blockedByZombie;    // +0x22E84
-    byte pad_22E88[4];          // +0x22E88 .. +0x22E8B
-    dword m_zombieInFront;      // +0x22E8C
-    float m_angleOffset;        // +0x22E90
-    dword m_controlsLocked;     // +0x22E94
-    dword m_scriptedRotation;   // +0x22E98
-    char m_actionsPath[0x34];   // +0x22E9C .. +0x22ECF
-    dword m_rotateLeftKey;      // +0x22ED0
-    dword m_rotateRightKey;     // +0x22ED4
-    byte pad_22ED8[8];          // +0x22ED8 .. +0x22EDF
-    dword m_autoTurnLeft;       // +0x22EE0
-    dword m_isFakel2;           // +0x22EE4
-    float m_rotationStartAngle;  // +0x22EE8
-    dword m_rotationTarget;      // +0x22EEC
-    float m_rotationStep;        // +0x22EF0
-    float unk_22EF4;             // +0x22EF4
-    float unk_22EF8;             // +0x22EF8
-    dword m_stepDelay;           // +0x22EFC
-    dword m_walkBackLatched;     // +0x22F00
-    dword m_idleTime;            // +0x22F04
-    byte pad_22F08[0x14];       // +0x22F08 .. +0x22F1B
-    char m_soundName[0x50];     // +0x22F1C .. +0x22F6B
-    char m_sndNames[12][0x50];  // +0x22F6C .. +0x2332B
-    dword m_collisionBlocked;   // +0x2332C
-    float m_lastLookDelta;      // +0x23330
-    KEY_TABLE *m_controls;      // +0x23334
-    VAPI *m_extra;              // +0x23338
+    dword unk_22430;
+    dword unk_22434;
+    byte pad_22438[0x24];
+    VAPI *m_api;
+    SERVICE *m_meshService;
+    dword m_accumulatedTime;
+    long m_modelId;
+    dword m_modelHandle;
+    dword unk_22470;
+    dword m_actionId;
+    dword m_actionEnd;
+    dword unk_2247C;
+    dword unk_22480;
+    dword unk_22484;
+    GAME_ENTITY *m_model;
+    byte pad_2248C[0x10];
+    dword m_segmentPoints;
+    dword m_segmentOther;
+    MAN_SEGMENT *m_sab1[2];
+    MAN_SEGMENT *m_sab2[2];
+    float m_lookDeltaX;
+    float m_mouseX;
+    float m_cursorX;
+    float m_lookDeltaY;
+    float m_mouseY;
+    float m_cursorY;
+    SOUND_API *m_soundService;
+    byte pad_224D0[0x0C];
+    dword unk_224DC;
+    byte pad_224E0[8];
+    MAN_ACTION m_actions[39];
+    byte pad_22B00[0xC8];
+    dword m_actionRing[17];
+    char m_actionRingIndex;
+    byte pad_22C0D[7];
+    dword unk_22C14;
+    dword unk_22C18;
+    dword unk_22C1C;
+    dword m_turnRight;
+    dword m_turnLeft;
+    dword unk_22C28;
+    dword unk_22C2C;
+    dword unk_22C30;
+    dword unk_22C34;
+    dword unk_22C38;
+    dword unk_22C3C;
+    dword unk_22C40;
+    dword unk_22C44;
+    byte pad_22C48[0x0C];
+    dword m_collisionTargetId;
+    dword unk_22C58;
+    dword m_actionNotifyTargetId;
+    byte pad_22C60[0x10];
+    dword m_animationHandle;
+    dword m_visible;
+    MAN_VALUE m_payloadValue;
+    float m_moveSpeed;
+    dword m_toolbarId;
+    char unk_22C84;
+    byte pad_22C85[3];
+    dword unk_22C88;
+    byte pad_22C8C[0x0C];
+    dword unk_22C98;
+    byte unk_22C9C;
+    char unk_22C9D;
+    byte unk_22C9E;
+    byte m_walkForward;
+    byte unk_22CA0;
+    byte m_walkBack;
+    byte unk_22CA2;
+    byte unk_22CA3;
+    byte unk_22CA4;
+    byte pad_22CA5[0x0B];
+    dword unk_22CB0;
+    dword m_scriptMode;
+    dword m_runEnabled;
+    dword m_stepRemainder;
+    dword unk_22CC0;
+    dword m_screenWidth;
+    dword m_screenHeight;
+    float m_probePositions[21];
+    byte pad_22D20[0x30];
+    float m_hitOut[3];
+    float m_hitScratch;
+    MAN_SEGMENT *m_currentSegment;
+    dword m_modelReady;
+    byte pad_22D68[0x18];
+    dword unk_22D80;
+    dword unk_22D84;
+    dword m_remainingActions;
+    dword m_updateTime;
+    byte pad_22D90[0x0C];
+    dword unk_22D9C;
+    dword unk_22DA0;
+    char m_soundFileName[0x50];
+    char m_modelFileName[0x50];
+    dword m_sab1Count;
+    dword m_sab2Count;
+    dword m_forwardKeyDown;
+    dword m_stepPeriod;
+    float unk_22E54;
+    float unk_22E58;
+    dword unk_22E5C[8];
+    dword m_avoidTurnLeft;
+    dword m_avoidTurnRight;
+    dword m_blockedByZombie;
+    byte pad_22E88[4];
+    dword m_zombieInFront;
+    float m_angleOffset;
+    dword m_controlsLocked;
+    dword m_scriptedRotation;
+    char m_actionsPath[0x34];
+    dword m_rotateLeftKey;
+    dword m_rotateRightKey;
+    byte pad_22ED8[8];
+    dword m_autoTurnLeft;
+    dword m_isFakel2;
+    float m_rotationStartAngle;
+    dword m_rotationTarget;
+    float m_rotationStep;
+    float unk_22EF4;
+    float unk_22EF8;
+    dword m_stepDelay;
+    dword m_walkBackLatched;
+    dword m_idleTime;
+    byte pad_22F08[0x14];
+    char m_soundName[0x50];
+    char m_sndNames[12][0x50];
+    dword m_collisionBlocked;
+    float m_lastLookDelta;
+    KEY_TABLE *m_controls;
+    VAPI *m_extra;
 };
 
-// ---------------------------------------------------------------------------
-// Dead controls strings and month names (.data globals).
 extern int g_deadControlCount;
 extern char *g_months[12];
 

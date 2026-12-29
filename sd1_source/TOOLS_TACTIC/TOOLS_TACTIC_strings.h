@@ -1,4 +1,3 @@
-// Data declarations generated for TOOLS_TACTIC.
 extern int g_widgetOwner;
 extern char g_strWeatherNames[4][32];
 extern int g_compassTexture;

@@ -4,9 +4,6 @@
 #include "SPYGLASS.h"
 #include "message_cursor.h"
 
-// vapi slot 0xB8 takes the interface pointer as its first stack argument and a
-// printf-style format ("f"); it is reached through the interface's own table.
-
 BOOL SPYGLASS::Init(void *api)
 {
     m_api = (VAPI *)api;

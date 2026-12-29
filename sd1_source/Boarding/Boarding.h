@@ -22,50 +22,40 @@
 #include "ui_globals.h"
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 
-// ---------------------------------------------------------------------------
-// Small engine-side structures used by this module.
-// ---------------------------------------------------------------------------
-
-// A text/logging interface returned by API slot 0x30.
-
 struct BRD_POINT
 {
-    int x;  // +0x00
-    int y;  // +0x04
+    int x;
+    int y;
 };
 
-// The light descriptor filled by CBoarding::CreateLight.
 struct BRD_LIGHT
 {
-    dword unk_00;       // +0x00
-    dword unk_04;       // +0x04
-    dword flags;        // +0x08
-    CVECTOR pos;        // +0x0C .. +0x17
-    float unk_18;       // +0x18
-    dword unk_1C;       // +0x1C
-    dword unk_20;       // +0x20
-    CVECTOR color;      // +0x24 .. +0x2F
-    float intensity;    // +0x30
-    float attenuation;  // +0x34
+    dword unk_00;
+    dword unk_04;
+    dword flags;
+    CVECTOR pos;
+    float unk_18;
+    dword unk_1C;
+    dword unk_20;
+    CVECTOR color;
+    float intensity;
+    float attenuation;
 };
 
-// ---------------------------------------------------------------------------
-// Geometry and data records.
-// ---------------------------------------------------------------------------
 struct BRD_ACTION_ENTRY
 {
-    int id;       // +0x00
-    float start;  // +0x04
-    float end;    // +0x08
-    float speed;  // +0x0C
-    float power;  // +0x10
+    int id;
+    float start;
+    float end;
+    float speed;
+    float power;
 };
 
 struct BRD_ACTION_DEF
 {
-    char *name;   // +0x00
-    int id;       // +0x04
-    float power;  // +0x08
+    char *name;
+    int id;
+    float power;
 };
 
 enum BRD_ACTION_ID
@@ -90,120 +80,110 @@ enum BRD_ACTION_ID
     BRD_ACTION_TO_ATTACK_POS = 0x82
 };
 
-// One field of an IDF record (132 bytes).
-
 struct BRD_ATTACH_ITEM
 {
-    int m_count;      // +0x00
-    int m_unk_04;     // +0x04
-    int m_frameBase;  // +0x08
-    int m_keyOffset;  // +0x0C
-    float m_radius;   // +0x10
-    float m_centerX;  // +0x14
-    float m_centerY;  // +0x18
-    float m_centerZ;  // +0x1C
-    dword flags;      // +0x20
-    dword tag;        // +0x24
+    int m_count;
+    int m_unk_04;
+    int m_frameBase;
+    int m_keyOffset;
+    float m_radius;
+    float m_centerX;
+    float m_centerY;
+    float m_centerZ;
+    dword flags;
+    dword tag;
 };
 
 struct BRD_VIEW_STATE
 {
-    dword unk_00;  // +0x00
-    byte *m_alphaRamp;        // +0x04
-    dword m_depthAlphaScale;  // +0x08
-    dword m_lightScale;       // +0x0C
-    dword m_lightR;           // +0x10
-    dword m_lightG;           // +0x14
-    dword m_lightB;           // +0x18
-    dword m_fogColor;         // +0x1C
+    dword unk_00;
+    byte *m_alphaRamp;
+    dword m_depthAlphaScale;
+    dword m_lightScale;
+    dword m_lightR;
+    dword m_lightG;
+    dword m_lightB;
+    dword m_fogColor;
 };
 
-// The 16-byte callback object used by actors (vtable 0x1000f4f0).
 class CBOARDING_HOOK
 {
 public:
     CBOARDING_HOOK(GAME_ENTITY *entity, VAPI *api, SERVICE *service);
-    virtual void SetAnimationPosition(float position);    // +0x00  (0x10005b20)
-    virtual void SetPosition(float x, float y, float z);  // +0x04
-    virtual void SetRotation(float x, float y, float z);  // +0x08
-    virtual ~CBOARDING_HOOK();                   // +0x0C
+    virtual void SetAnimationPosition(float position);
+    virtual void SetPosition(float x, float y, float z);
+    virtual void SetRotation(float x, float y, float z);
+    virtual ~CBOARDING_HOOK();
     void ToggleSwords(char side);
 
-    GAME_ENTITY *m_entity;   // +0x04
-    VAPI *m_api;             // +0x08
-    SERVICE *m_service;      // +0x0C
+    GAME_ENTITY *m_entity;
+    VAPI *m_api;
+    SERVICE *m_service;
 };
 
-// The orbit/camera helper target stored in the base value block.
 struct BRD_ORBIT
 {
-    float x;       // +0x00
-    float y;       // +0x04
-    float z;       // +0x08
-    float elevation;  // +0x0C
-    float yaw;        // +0x10
-    float unk_14;     // +0x14
+    float x;
+    float y;
+    float z;
+    float elevation;
+    float yaw;
+    float unk_14;
 };
 
-// The mouse/orbit controller at CBoarding+0x190 (vtable 0x1000f4d0).
 class CBOARDING_CAMERA
 {
 public:
     CBOARDING_CAMERA(BRD_ORBIT *target);
-    virtual ~CBOARDING_CAMERA();  // +0x00
+    virtual ~CBOARDING_CAMERA();
 
     void SetAngles(float elevation, float yaw);
     void AddDelta(float dx, float dy);
     void UpdateOrbit();
     void Update(float delta);
 
-    byte m_locked;        // +0x04
-    BRD_ORBIT *m_target;  // +0x08
-    float m_sensitivity;  // +0x0C
-    float m_elevationDelta;  // +0x10
-    float m_yawDelta;        // +0x14
+    byte m_locked;
+    BRD_ORBIT *m_target;
+    float m_sensitivity;
+    float m_elevationDelta;
+    float m_yawDelta;
 };
 
-// The HUD bar/status widget at CBoarding+0x1E4 and +0x4D4.
 class CBOARDING_HUD
 {
 public:
     CBOARDING_HUD();
-    virtual void SetHealth(float value);           // +0x00 (0x10006290)
-    virtual void SetPower(float value, int mode);  // +0x04 (0x10006440)
-    virtual void SetAlpha(float alpha);            // +0x08 (0x10006590)
-    virtual ~CBOARDING_HUD();                      // +0x0C
+    virtual void SetHealth(float value);
+    virtual void SetPower(float value, int mode);
+    virtual void SetAlpha(float alpha);
+    virtual ~CBOARDING_HUD();
 
     byte Setup(VAPI *api, SERVICE *service, PLAYER *player, float x, float y, byte isLeft);
     void SetPosition(float x, float y);
     void Draw();
 
-    VAPI *m_api;                // +0x04
-    SERVICE *m_service;         // +0x08
-    PLAYER *m_player;           // +0x0C
-    long m_texBg;               // +0x10
-    long m_texMask;             // +0x14
-    long m_font;                // +0x18
-    long m_texEnergy;           // +0x1C
-    TEXTURED_FACE m_panelFaces[4];   // +0x20 .. +0x9F
-    TEXTURED_FACE m_shadowFaces[4];  // +0xA0 .. +0x11F
-    TEXTURED_FACE m_healthFaces[4];  // +0x120 .. +0x19F
-    TEXTURED_FACE m_powerFaces[4];   // +0x1A0 .. +0x21F
-    TEXTURED_FACE m_energyFaces[4];  // +0x220 .. +0x29F
-    char m_crewText[0x10];           // +0x2A0 .. +0x2AF
-    RECT_F m_crewRect;               // +0x2B0 .. +0x2BF
-    char m_maxCrewText[0x10];        // +0x2C0 .. +0x2CF
-    RECT_F m_maxCrewRect;            // +0x2D0 .. +0x2DF
-    byte m_isLeft;                   // +0x2E0
-    byte pad_2E1[3];            // +0x2E1 .. +0x2E3
-    int m_maxCrew;              // +0x2E4
-    dword unk_2E8;              // +0x2E8
-    float m_alpha;              // +0x2EC
+    VAPI *m_api;
+    SERVICE *m_service;
+    PLAYER *m_player;
+    long m_texBg;
+    long m_texMask;
+    long m_font;
+    long m_texEnergy;
+    TEXTURED_FACE m_panelFaces[4];
+    TEXTURED_FACE m_shadowFaces[4];
+    TEXTURED_FACE m_healthFaces[4];
+    TEXTURED_FACE m_powerFaces[4];
+    TEXTURED_FACE m_energyFaces[4];
+    char m_crewText[0x10];
+    RECT_F m_crewRect;
+    char m_maxCrewText[0x10];
+    RECT_F m_maxCrewRect;
+    byte m_isLeft;
+    byte pad_2E1[3];
+    int m_maxCrew;
+    dword unk_2E8;
+    float m_alpha;
 };
-
-// ---------------------------------------------------------------------------
-// Actor classes.
-// ---------------------------------------------------------------------------
 
 class CActorController
 {
@@ -243,37 +223,37 @@ public:
         return m_power;
     }
 
-    const char *m_stepSound;      // +0x04
-    CBOARDING_HUD *m_hud;         // +0x08
-    CActorController *m_opponent;  // +0x0C
-    CBOARDING_HOOK *m_hook;       // +0x10
-    BRD_ACTION_ENTRY *m_actions;  // +0x14
-    int m_actionCount;            // +0x18
-    int m_currentAction;          // +0x1C
-    float m_actionPos;            // +0x20
-    float m_actionStart;          // +0x24
-    float m_actionEnd;            // +0x28
-    float m_startDelay;           // +0x2C
-    float m_hitPos;               // +0x30
-    dword m_actionFlags;          // +0x34
-    float m_power;                // +0x38
-    float m_powerRegen;           // +0x3C
-    float m_health;               // +0x40
-    float m_lastDamage;           // +0x44
-    float m_attackSkill;          // +0x48
-    float m_damageTakenScale;     // +0x4C
-    float m_energyLevel;          // +0x50
-    float m_invCrew;              // +0x54
-    float m_eventPos;             // +0x58
-    byte m_stopped;               // +0x5C
-    byte m_deathStarted;          // +0x5D
-    byte m_dying;                 // +0x5E
-    byte pad_5F;             // +0x5F
-    float m_minAttackPower;  // +0x60
-    float m_maxAttackPower;  // +0x64
-    float m_minBlockPower;   // +0x68
-    float m_maxBlockPower;   // +0x6C
-    PLAYER *m_player;        // +0x70
+    const char *m_stepSound;
+    CBOARDING_HUD *m_hud;
+    CActorController *m_opponent;
+    CBOARDING_HOOK *m_hook;
+    BRD_ACTION_ENTRY *m_actions;
+    int m_actionCount;
+    int m_currentAction;
+    float m_actionPos;
+    float m_actionStart;
+    float m_actionEnd;
+    float m_startDelay;
+    float m_hitPos;
+    dword m_actionFlags;
+    float m_power;
+    float m_powerRegen;
+    float m_health;
+    float m_lastDamage;
+    float m_attackSkill;
+    float m_damageTakenScale;
+    float m_energyLevel;
+    float m_invCrew;
+    float m_eventPos;
+    byte m_stopped;
+    byte m_deathStarted;
+    byte m_dying;
+    byte pad_5F;
+    float m_minAttackPower;
+    float m_maxAttackPower;
+    float m_minBlockPower;
+    float m_maxBlockPower;
+    PLAYER *m_player;
 };
 
 class CBOARDING_PLAYER : public CActorController
@@ -287,14 +267,14 @@ public:
 
     byte CheckAction(int id);
 
-    byte m_hit2Request;       // +0x74
-    byte m_hit1Request;       // +0x75
-    byte m_hit3Request;       // +0x76
-    byte m_hit4Request;       // +0x77
-    byte m_attackModifier;    // +0x78
-    byte m_blockLowRequest;   // +0x79
-    byte m_blockHighRequest;  // +0x7A
-    byte m_modifierHeld;      // +0x7B
+    byte m_hit2Request;
+    byte m_hit1Request;
+    byte m_hit3Request;
+    byte m_hit4Request;
+    byte m_attackModifier;
+    byte m_blockLowRequest;
+    byte m_blockHighRequest;
+    byte m_modifierHeld;
 };
 
 class CBOARDING_FIGHTER : public CActorController
@@ -307,53 +287,47 @@ public:
     virtual void Update(float delta);
     virtual void OnHit(char flag);
 
-    float m_attackWeights[4];      // +0x74 .. +0x83
-    float m_attackCooldownFactor;  // +0x84
-    float m_attackWeightMax;       // +0x88
-    float m_attackWeightMin;       // +0x8C
-    float m_specialChance;         // +0x90
-    byte m_followUpAttack;         // +0x94
-    byte m_canAct;                 // +0x95
-    word pad_96;    // +0x96
-    float m_blockWeights[4];        // +0x98 .. +0xA7
-    float m_blockWeightMax;         // +0xA8
-    float m_blockWeightMin;         // +0xAC
-    float m_parryWeights[4];        // +0xB0 .. +0xBF
-    float m_parryWeightMax;         // +0xC0
-    float m_parryWeightMin;         // +0xC4
-    float m_attackPowerThreshold;   // +0xC8
-    float m_specialPowerThreshold;  // +0xCC
-    float m_attackCooldown;         // +0xD0
+    float m_attackWeights[4];
+    float m_attackCooldownFactor;
+    float m_attackWeightMax;
+    float m_attackWeightMin;
+    float m_specialChance;
+    byte m_followUpAttack;
+    byte m_canAct;
+    word pad_96;
+    float m_blockWeights[4];
+    float m_blockWeightMax;
+    float m_blockWeightMin;
+    float m_parryWeights[4];
+    float m_parryWeightMax;
+    float m_parryWeightMin;
+    float m_attackPowerThreshold;
+    float m_specialPowerThreshold;
+    float m_attackCooldown;
 
     void ChooseAttack(int index);
     void ChooseSpecial(int index);
     void AttackHit(int index);
 };
 
-// ---------------------------------------------------------------------------
-// Main entity.
-// ---------------------------------------------------------------------------
-
-
 class CActorController;
 
 class CBOARDING_IFACE
 {
 public:
-    virtual void OnActorEvent(CActorController *actor) = 0;            // +0x00 (0x10004a50)
-    virtual void OnActorSide(char side, CActorController *actor) = 0;  // +0x04 (0x10004ac0)
-    virtual void OnActorHit(CActorController *actor) = 0;              // +0x08 (0x10004b20)
-    virtual void OnInvoke(void *soundName) = 0;                      // +0x0C (0x10004fc0)
-    virtual byte IsFort() = 0;                                       // +0x10 (0x10004fe0)
+    virtual void OnActorEvent(CActorController *actor) = 0;
+    virtual void OnActorSide(char side, CActorController *actor) = 0;
+    virtual void OnActorHit(CActorController *actor) = 0;
+    virtual void OnInvoke(void *soundName) = 0;
+    virtual byte IsFort() = 0;
 };
 
-// The player-model record used by LoadDecoration's output array.
 struct BRD_PREDEF_MANS_POSITION
 {
-    GAME_VECTOR m_leftPos;   // +0x00 .. +0x0B
-    GAME_VECTOR m_leftRot;   // +0x0C .. +0x17
-    GAME_VECTOR m_rightPos;  // +0x18 .. +0x23
-    GAME_VECTOR m_rightRot;  // +0x24 .. +0x2F
+    GAME_VECTOR m_leftPos;
+    GAME_VECTOR m_leftRot;
+    GAME_VECTOR m_rightPos;
+    GAME_VECTOR m_rightRot;
 };
 
 class CBoarding : public CBOARDING_IFACE, public GAME_ENTITY
@@ -362,21 +336,18 @@ public:
     CBoarding();
     virtual ~CBoarding();
 
-    // Entity / GAME_ENTITY overrides.
     virtual BOOL Init(void *_api);
     virtual long Execute(dword DeltaTime);
     virtual long Realize(dword DeltaTime, long viewport_code);
     virtual long ProcessMessage(dword Msg, dword wParam, dword lParam);
     virtual long ProcessMessage(LPBYTE data);
 
-    // CBOARDING_IFACE overrides.
     virtual void OnActorEvent(CActorController *actor);
     virtual void OnActorSide(char side, CActorController *actor);
     virtual void OnActorHit(CActorController *actor);
     virtual void OnInvoke(void *soundName);
     virtual byte IsFort();
 
-    // Module methods.
     byte Init(PLAYER *RealPlayer, PLAYER *RivalPlayer);
     byte LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PREDEF_MANS_POSITION *pdef);
     int LoadMan(PLAYER *player, char *name);
@@ -387,67 +358,63 @@ public:
     void PlayMovie(char *actionName);
     byte HitCheck(float health, float damage, float opponentHealth);
 
-    VAPI *m_api;                      // +0x15C
-    SERVICE *m_renderService;         // +0x160
-    SOUND_API *m_soundService;        // +0x164
-    KEY_TABLE *m_keyTable;            // +0x168
-    int m_screenW;                    // +0x16C
-    int m_screenH;                    // +0x170
-    long m_texBlood;                  // +0x174
-    long m_modelId;                   // +0x178
-    int m_modelLeft;                  // +0x17C
-    int m_modelRight;                 // +0x180
-    long m_texShadow1;                // +0x184
-    long m_texShadow2;                // +0x188
-    long m_viewId;                    // +0x18C
-    CBOARDING_CAMERA m_camera;        // +0x190 .. +0x1A7
-    CBOARDING_HOOK *m_hookLeft;       // +0x1A8
-    CBOARDING_HOOK *m_hookRight;      // +0x1AC
-    CActorController *m_actorLeft;    // +0x1B0
-    CActorController *m_actorRight;   // +0x1B4
-    int m_startTimer;                 // +0x1B8
-    byte m_started;                   // +0x1BC
-    byte pad_1BD[3];                  // +0x1BD .. +0x1BF
-    int m_light1;                     // +0x1C0
-    int m_light2;                     // +0x1C4
-    BRD_LIGHT *m_lightObj;            // +0x1C8
-    byte m_battleOn;                  // +0x1CC
-    byte pad_1CD[3];                  // +0x1CD .. +0x1CF
-    int m_battleTimeLeft;             // +0x1D0
-    int m_endKeyDelay;                // +0x1D4
-    byte m_cameraDirection;           // +0x1D8
-    float m_orbitSpeed;               // +0x1DC
-    byte m_playerWon;                 // +0x1E0
-    byte m_ended;                     // +0x1E1
-    byte pad_1E2[2];                  // +0x1E2 .. +0x1E3
-    CBOARDING_HUD m_hudLeft;          // +0x1E4 .. +0x4D3
-    CBOARDING_HUD m_hudRight;         // +0x4D4 .. +0x7C3
-    PLAYER *m_rival;                  // +0x7C4
-    BRD_VIEW_STATE m_viewSave;        // +0x7C8 .. +0x7E7
-    byte m_savedViewChar;             // +0x7E8
-    byte m_restoreView;               // +0x7E9
-    byte pad_7EA[2];                  // +0x7EA .. +0x7EB
-    int m_introTimer;                 // +0x7EC
-    float m_lightScale;               // +0x7F0
-    long m_texLight;                  // +0x7F4
-    int m_lightTimer;                 // +0x7F8
-    byte m_fort;                      // +0x7FC
-    byte m_movieStarted;              // +0x7FD
-    char m_movieAction[0x20];         // +0x7FE .. +0x81D
-    char m_endAction[0x20];           // +0x81E .. +0x83D
-    char pad_83E[2];                  // +0x83E .. +0x83F
-    int m_ratio;                      // +0x840
-    long m_texShader;                 // +0x844
-    byte m_hitEnabled;                // +0x848
-    byte pad_849[3];                  // +0x849 .. +0x84B
-    int m_hitTimer;                   // +0x84C
-    CActorController *m_hitActor;     // +0x850
-    float m_totalTime;                // +0x854
+    VAPI *m_api;
+    SERVICE *m_renderService;
+    SOUND_API *m_soundService;
+    KEY_TABLE *m_keyTable;
+    int m_screenW;
+    int m_screenH;
+    long m_texBlood;
+    long m_modelId;
+    int m_modelLeft;
+    int m_modelRight;
+    long m_texShadow1;
+    long m_texShadow2;
+    long m_viewId;
+    CBOARDING_CAMERA m_camera;
+    CBOARDING_HOOK *m_hookLeft;
+    CBOARDING_HOOK *m_hookRight;
+    CActorController *m_actorLeft;
+    CActorController *m_actorRight;
+    int m_startTimer;
+    byte m_started;
+    byte pad_1BD[3];
+    int m_light1;
+    int m_light2;
+    BRD_LIGHT *m_lightObj;
+    byte m_battleOn;
+    byte pad_1CD[3];
+    int m_battleTimeLeft;
+    int m_endKeyDelay;
+    byte m_cameraDirection;
+    float m_orbitSpeed;
+    byte m_playerWon;
+    byte m_ended;
+    byte pad_1E2[2];
+    CBOARDING_HUD m_hudLeft;
+    CBOARDING_HUD m_hudRight;
+    PLAYER *m_rival;
+    BRD_VIEW_STATE m_viewSave;
+    byte m_savedViewChar;
+    byte m_restoreView;
+    byte pad_7EA[2];
+    int m_introTimer;
+    float m_lightScale;
+    long m_texLight;
+    int m_lightTimer;
+    byte m_fort;
+    byte m_movieStarted;
+    char m_movieAction[0x20];
+    char m_endAction[0x20];
+    char pad_83E[2];
+    int m_ratio;
+    long m_texShader;
+    byte m_hitEnabled;
+    byte pad_849[3];
+    int m_hitTimer;
+    CActorController *m_hitActor;
+    float m_totalTime;
 };
-
-// ---------------------------------------------------------------------------
-// Internal helpers and module data.
-// ---------------------------------------------------------------------------
 
 int __stdcall BoardingStrHash(const char *s);
 void AdjustWeights(float *weights, int index, float factor);
@@ -457,7 +424,6 @@ extern CBoarding *g_boarding;
 extern byte g_blockKey;
 extern byte g_attackKey;
 
-// Module data block.
 extern BRD_ACTION_DEF g_actionDefs[19];
 
 #endif

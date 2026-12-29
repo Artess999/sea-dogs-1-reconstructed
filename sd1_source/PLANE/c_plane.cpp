@@ -12,29 +12,17 @@ union PLANE_ORDER_DATA
 
     struct
     {
-        dword code;  // +0x00
-        float x;     // +0x04
-        dword zero;  // +0x08
-        float z;     // +0x0C
+        dword code;
+        float x;
+        dword zero;
+        float z;
     } fields;
 };
-
-// ---------------------------------------------------------------------------
-// IDF: Cannons.idf / goods.idf group reader
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-// Entity factory
-// ---------------------------------------------------------------------------
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
     return new PLANE;
 }
-
-// ---------------------------------------------------------------------------
-// PLANE methods in reference code order
-// ---------------------------------------------------------------------------
 
 BOOL PLANE::Init(void *api)
 {

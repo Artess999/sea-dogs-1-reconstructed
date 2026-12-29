@@ -23,10 +23,6 @@ static __inline void SetCoreMenu(LCORE *self, const char *menuPtr, int state)
     }
 }
 
-// ---------------------------------------------------------------------------
-// 0x10003AA0 . 0x10003D80: factory, constructor, destructor, Init.
-// ---------------------------------------------------------------------------
-
 LCORE::LCORE()
 {
     m_selectedPlayer = -1;
@@ -203,10 +199,6 @@ BOOL LCORE::Init(void *_API)
     }
 }
 
-// ---------------------------------------------------------------------------
-// 0x10004170 . 0x10004440: status message and update.
-// ---------------------------------------------------------------------------
-
 void LCORE::Tick(int delta)
 {
     if (!strlen(m_message) && strlen(m_pendingMessage) && (m_pendingMessageFlags & 1) != 0)
@@ -349,10 +341,6 @@ long LCORE::Execute(dword DeltaTime)
     return 1;
 }
 
-// ---------------------------------------------------------------------------
-// 0x10004680: ProcessMessage(iMsg, wParam, lParam).
-// ---------------------------------------------------------------------------
-
 long LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 {
     try
@@ -489,10 +477,6 @@ long LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     }
     return 0;
 }
-
-// ---------------------------------------------------------------------------
-// 0x10006750 . 0x10006F30.
-// ---------------------------------------------------------------------------
 
 long LCORE::Realize(dword delta, long viewIndex)
 {

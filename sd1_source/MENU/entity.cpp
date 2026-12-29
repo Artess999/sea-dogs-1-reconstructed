@@ -21,14 +21,11 @@
 #include "w_entity.h"
 #include "message_cursor.h"
 
-// 0x10005740
 __declspec(dllexport) Entity *CreateEntity(char *)
 {
     return new MenuEntity;
 }
 
-// 0x100057D0 (non-deleting destructor; scalar deleting destructor 0x10005780
-// is emitted by the compiler for the virtual destructor).
 MenuEntity::~MenuEntity()
 {
     FreeMenuHelpers();
@@ -59,7 +56,6 @@ MenuEntity::~MenuEntity()
         delete g_menuWorld;
 }
 
-// 0x10005930
 BOOL MenuEntity::Init(void *api)
 {
     g_vapi = reinterpret_cast<VAPI *>(api);
@@ -174,7 +170,6 @@ BOOL MenuEntity::Init(void *api)
     return 1;
 }
 
-// 0x10006120
 long MenuEntity::Execute(dword delta)
 {
     if (!g_gameObject)
@@ -233,9 +228,6 @@ long MenuEntity::Execute(dword delta)
     return 1;
 }
 
-// 0x10006280
-// The reference timing read after Update is an inline rdtsc that stores EAX
-// back into the view-index slot (user-approved 2026-12-26; see notes/menu.md).
 long MenuEntity::Realize(dword delta, long viewIndex)
 {
     POINT point;
@@ -253,7 +245,6 @@ long MenuEntity::Realize(dword delta, long viewIndex)
     return 1;
 }
 
-// 0x100062F0
 long MenuEntity::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
@@ -278,7 +269,6 @@ long MenuEntity::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-// 0x100063D0
 long MenuEntity::ProcessMessage(dword msg, dword wParam, dword lParam)
 {
     g_uiManager.Dispatch((int)msg, (int)wParam, (int)lParam);

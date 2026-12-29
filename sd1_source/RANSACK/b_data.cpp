@@ -7,8 +7,6 @@
 #include "idf_reader.h"
 #include "RANSACK_data.h"
 
-// Unnamed "%f" format strings in the reference .data segment.
-
 static __inline void SetString(char *dst, const char *src)
 {
     if (dst)

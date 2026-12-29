@@ -3,10 +3,6 @@
 
 #include "d_types.h"
 
-// Compatible local view of the G06 interface classes (owner G06).
-// Declarations match g06_interfaces.h so mangled method/vtable symbols align;
-// the API_BASE_CON constructor 0x41e470 is a G01 addition.
-
 struct ENGINE_FLOAT3
 {
     float x;
@@ -22,11 +18,6 @@ struct ENGINE_CONTEXT_SLOT
 extern const float g_f_zero;
 extern float g_f_negOne;
 
-// TUs that instantiate the API objects inline these empty base destructors so
-// their implicit derived destructors emit the reference base-vtable body;
-// g06_layer.cpp keeps the out-of-line base destructor bodies and declares the
-// derived destructors explicitly so LAYER::~LAYER inlines their vtable resets
-// in the reference schedule.
 class IEngineApi
 {
 public:
@@ -246,8 +237,6 @@ public:
         return 0;
     }
 
-    // Deliberately void here while module-facing VAPI::Send_Command keeps a
-    // dword result (see COMMON_H/vapi.h); the reference base stub is a bare ret.
     virtual void __cdecl Send_Command(long message, long destination, long source, char *fmt, ...)
     {
     }
@@ -490,8 +479,8 @@ public:
         return 0;
     }
 
-    long m_nLayerIndex;  // +0x04
-    long m_nLayerId;     // +0x08
+    long m_nLayerIndex;
+    long m_nLayerId;
 };
 
 class API_BASE_CON : public IEngineApi

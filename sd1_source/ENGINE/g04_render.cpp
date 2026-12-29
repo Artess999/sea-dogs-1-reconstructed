@@ -3,37 +3,33 @@
 #include "g04_common.h"
 static const char g_strTraceEngineSpriteLock[28] = "ENGINE::SpriteLock(long id)";
 
-// ---------------------------------------------------------------------------
-// Engine renderer / sprite / texture methods (0x40A000..0x40C2C0).
-// ---------------------------------------------------------------------------
-
 #pragma pack(push, 1)
 
 struct G04_TGA_HEADER
 {
-    byte m_idLength;        // +0x00
-    byte m_colorMapType;    // +0x01
-    byte m_imageType;       // +0x02
-    word m_colorMapOrigin;  // +0x03
-    word m_colorMapLength;  // +0x05
-    byte m_colorMapDepth;   // +0x07
-    word m_xOrigin;         // +0x08
-    word m_yOrigin;         // +0x0A
-    word m_width;           // +0x0C
-    word m_height;          // +0x0E
-    byte m_depth;           // +0x10
-    byte m_descriptor;      // +0x11
+    byte m_idLength;
+    byte m_colorMapType;
+    byte m_imageType;
+    word m_colorMapOrigin;
+    word m_colorMapLength;
+    byte m_colorMapDepth;
+    word m_xOrigin;
+    word m_yOrigin;
+    word m_width;
+    word m_height;
+    byte m_depth;
+    byte m_descriptor;
 };
 
 #pragma pack(pop)
 
 struct G04_TEXTURE_FILE_HEADER
 {
-    byte m_pad0[6];  // +0x00
-    byte m_bpp;      // +0x06
-    byte m_pad1;     // +0x07
-    dword m_width;   // +0x08
-    dword m_height;  // +0x0C
+    byte m_pad0[6];
+    byte m_bpp;
+    byte m_pad1;
+    dword m_width;
+    dword m_height;
 };
 
 BOOL CALLBACK G04_DDrawEnumCallback(GUID *lpGUID, LPSTR lpDescription, LPSTR lpDriverName, LPVOID lpContext)
@@ -356,7 +352,6 @@ char *ENGINE::CreateSprite(int *outIndex, const RECT *rect)
 
     IDirectDrawSurface4 *surface = (IDirectDrawSurface4 *)m_sprites[index];
     DDCOLORKEY colorKey;
-    // The reference initializes only the low color-space value (0x40AC4C).
     colorKey.dwColorSpaceLowValue = 0;
     hr = surface->SetColorKey(8, &colorKey);
     if (hr != 0)
@@ -650,8 +645,6 @@ void ENGINE::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect
             {
                 DWORD *srcRow = &sourceData[(srcRect->top + y) * srcWidth + srcRect->left];
                 WORD *dstRow = &targetBase[(destRect->top + y) * pitch + destLeft];
-                // Reference 565 pixel loop: hand-written x87 blend with three
-                // 32-bit fistp conversions (user-approved inline asm exception).
                 __asm
                 {
                     mov ecx, dstW

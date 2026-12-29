@@ -2,7 +2,6 @@
 #include "ui_types.h"
 #include "RANSACK_win.h"
 
-// 0x10002FB0
 int __fastcall RansackLayoutPositions(const char *layout, RECT *rect, int *xOut, int *yOut)
 {
     int x;
@@ -80,7 +79,6 @@ int __fastcall RansackLayoutPositions(const char *layout, RECT *rect, int *xOut,
     return (int)xOut;
 }
 
-// 0x100031E0
 int __fastcall RansackParseFormat(const char *app, const char *key, int surface, void *out)
 {
     int scaleFlag = 1;
@@ -208,7 +206,6 @@ int __fastcall RansackParseFormat(const char *app, const char *key, int surface,
     return 1;
 }
 
-// 0x100035F0
 int __fastcall RansackCreateText(const char *app, const char *key, int surface, int tag, int callback, int owner,
                                  UI_2D *r2d)
 {
@@ -317,7 +314,6 @@ int __fastcall RansackCreateText(const char *app, const char *key, int surface, 
     return (int)panel;
 }
 
-// 0x10003970
 int __fastcall RansackParseFormatEx(const char *app, const char *key, int surface, void *out, int offsetX, int offsetY,
                                     int flags, int draw)
 {
@@ -465,7 +461,6 @@ int __fastcall RansackParseFormatEx(const char *app, const char *key, int surfac
     return 1;
 }
 
-// 0x10003E40
 int __fastcall RansackCreateButton(const char *app, const char *key, int surface, int id, int style, int widgetFlags,
                                    int callback, int owner, void *slot, UI_2D *r2d)
 {
@@ -485,8 +480,6 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
     char fontName[256];
     char fileName[256];
     char savedCaption[256];
-    // Reference frame reserves five 4-byte entries for the button colours;
-    // only the four states are initialised and used.
     COLORREF colors[5];
     RECT rc;
     RECT imageRect;
@@ -695,7 +688,6 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
     return 1;
 }
 
-// 0x10004610
 int __fastcall RansackDrawTextBlock(CEdit *panel, UI_DIALOG_WINDOW *window)
 {
     int fontId;
@@ -832,7 +824,6 @@ int __fastcall RansackDrawTextBlock(CEdit *panel, UI_DIALOG_WINDOW *window)
     return result;
 }
 
-// 0x100049E0
 int __fastcall RansackCreateTextBox(const char *app, const char *key, void *surface, UI_2D *r2d, int id, void *desc,
                                     int callback, int owner)
 {

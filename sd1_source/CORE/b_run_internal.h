@@ -1,5 +1,3 @@
-// Helper used by CORE_ACTION::RunAction (kept as an inline TU helper so the
-// parser keeps the reference's quoted-token shape).
 static inline bool ParseQuotedValue(char **cursor, int *remain, char *out)
 {
     char *token = *cursor;

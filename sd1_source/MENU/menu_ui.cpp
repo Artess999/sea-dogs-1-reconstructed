@@ -7,7 +7,6 @@
 #include "MENU_path.h"
 #include "MENU_helpers.h"
 
-// 0x10005F00: parse "id,..." and query three icon surfaces.
 int __fastcall QueryIconSurfaceRects(const char *lpAppName, const char *lpKeyName, int)
 {
     int iconSetIndex;
@@ -24,7 +23,6 @@ int __fastcall QueryIconSurfaceRects(const char *lpAppName, const char *lpKeyNam
     return (int)g_api2d->GetSpriteRect(g_iconSets[iconSetIndex].surfaceB, &rectC);
 }
 
-// 0x10006000: load a five-value layout record and fill the rectangle.
 void __fastcall LoadLayoutRect(const char *lpAppName, const char *lpKeyName, int forcedType, int offsetX, int offsetY,
                                int surface, RECT *out)
 {
@@ -47,7 +45,6 @@ void __fastcall LoadLayoutRect(const char *lpAppName, const char *lpKeyName, int
                    (int)(bottom * g_uiScaleY), out);
 }
 
-// 0x100060F0: request a screen switch.
 int __fastcall RequestScreenSwitch(int screenIndex)
 {
     if (screenIndex >= 0)
@@ -59,7 +56,6 @@ int __fastcall RequestScreenSwitch(int screenIndex)
     }
 }
 
-// 0x10006400: parse xo/yo/xl/yl/xr/yr layout offsets.
 int __fastcall ParseLayoutPosition(const char *layout, RECT *rect, int *xOut, int *yOut)
 {
     const char *found;
@@ -136,7 +132,6 @@ int __fastcall ParseLayoutPosition(const char *layout, RECT *rect, int *xOut, in
     return (int)xOut;
 }
 
-// 0x10006630: parse a text/image format descriptor.
 int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface, MENU_UI_SLOT *slot)
 {
     UI_FORMAT_BLOCK *formatBlock = (UI_FORMAT_BLOCK *)slot;
@@ -263,7 +258,6 @@ int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface
     return 1;
 }
 
-// 0x10006A40: create a text panel from layout text.
 int __fastcall CreateLayoutTextPanel(const char *app, const char *key, int surface, int id, int callback, int owner,
                                      UI_2D *menu2d)
 {
@@ -376,7 +370,6 @@ int __fastcall CreateLayoutTextPanel(const char *app, const char *key, int surfa
     return (int)panel;
 }
 
-// 0x10006DC0: run 0x10006E10 with a temporary replacement for g_menuPath.
 int __fastcall ParseTextFormatWithPath(LOCALIZED_PATH *path, const char *app, const char *key, int surface,
                                        UI_FORMAT *format, int x, int y, int flags, int draw)
 {
@@ -390,7 +383,6 @@ int __fastcall ParseTextFormatWithPath(LOCALIZED_PATH *path, const char *app, co
     return result;
 }
 
-// 0x10006E10: parse an extended text format descriptor.
 int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int surface, UI_FORMAT *formatDesc,
                                int offsetX, int offsetY, int textFlags, int draw)
 {
@@ -539,7 +531,6 @@ int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int
     return 1;
 }
 
-// 0x100072E0: create a button from a layout descriptor.
 int __fastcall CreateLayoutButton(const char *app, const char *key, int surface, int id, int style, int flags,
                                   int callback, int owner, MENU_UI_SLOT *slot, UI_2D *menu2d)
 {
@@ -559,8 +550,6 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
     char fontName[256];
     char fileName[256];
     char savedCaption[256];
-    // Reference frame reserves five 4-byte entries for the button colours;
-    // only the four states are initialised and used.
     COLORREF colors[5];
     RECT rc;
     RECT imageRect;
@@ -771,7 +760,6 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
     return 1;
 }
 
-// 0x10007AB0: parse a 0x16C-byte key-control entry.
 int __fastcall ParseControlEntry(const char *app, const char *key, void *out)
 {
     MENU_CONTROL_ENTRY *controlFormat = (MENU_CONTROL_ENTRY *)out;
@@ -913,7 +901,6 @@ int __fastcall ParseControlEntry(const char *app, const char *key, void *out)
     return 1;
 }
 
-// 0x10007EF0: create an edit box with attached scroll buttons.
 int __fastcall CreateLayoutEditBox(const char *app, const char *key, int surface, UI_2D *menu2d, int id, void *desc,
                                    int callback, int owner)
 {

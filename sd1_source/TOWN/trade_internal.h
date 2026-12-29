@@ -6,8 +6,6 @@
 #include "sound_api.h"
 #include "trade.h"
 
-// Sound API view: reference slot 1 plays a UI sound by name.
-
 static PLAYER *TradePlayerShip()
 {
     return reinterpret_cast<PLAYER *>(g_playerShip);

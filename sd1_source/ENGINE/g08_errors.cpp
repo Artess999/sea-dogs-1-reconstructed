@@ -2,9 +2,6 @@
 #include "ENGINE_strings.h"
 #include "g08_geometry.h"
 
-// ---------------------------------------------------------------------------
-// Direct3D error code -> message string (reference 0x407A70).
-// ---------------------------------------------------------------------------
 char *__fastcall D3DErrorMessage(int errorCode)
 {
     switch (errorCode)
@@ -124,9 +121,6 @@ char *__fastcall D3DErrorMessage(int errorCode)
     }
 }
 
-// ---------------------------------------------------------------------------
-// DirectDraw error code -> message string (reference 0x407D20).
-// ---------------------------------------------------------------------------
 char *__fastcall DirectDrawErrorMessage(int errorCode)
 {
     switch (errorCode)

@@ -7,9 +7,6 @@
 #include <string.h>
 #include "INTRODUCTION_NEW.h"
 
-// ---------------------------------------------------------------------------
-// API2D wrapper (0x838 bytes).
-// ---------------------------------------------------------------------------
 UI_2D::UI_2D(VAPI *api, void *cookie)
 {
     g_wrapperApi = (dword)api;
@@ -46,9 +43,6 @@ CEdit *UI_2D::CreateTextPanel(int controlId, RECT *rect, FONT *font, const char 
     return w;
 }
 
-// ---------------------------------------------------------------------------
-// Font manager (0x9FD6C bytes).
-// ---------------------------------------------------------------------------
 FONT::FONT(VAPI *api, API2D *)
 {
     RECT r;
@@ -219,10 +213,6 @@ void FONT::BlendSurfaces(int destSurface, int srcSurface)
     m_api2d->GetSpriteRect(destSurface, &dstBounds);
     g_blendWidth = dstBounds.right;
     g_blendHeight = dstBounds.bottom;
-    // The reference pixel loop is hand-written assembly (identical to the
-    // INTRODUCTION/TOWN/MENU/RANSACK/STATUS/MAP BlendSurfaces bodies,
-    // user-approved 2026-12-25); the __asm block reproduces its EBP frame,
-    // register allocation and instruction stream exactly.
     __asm
         {
         mov g_blendRow, 0

@@ -7,9 +7,6 @@
 #include <string.h>
 #include "INTRODUCTION.h"
 
-// ---------------------------------------------------------------------------
-// API2D wrapper (0x838 bytes).
-// ---------------------------------------------------------------------------
 UI_2D::UI_2D(VAPI *api, void *cookie)
 {
     g_wrapperApi = (dword)api;
@@ -46,9 +43,6 @@ CEdit *UI_2D::CreateTextPanel(int controlId, RECT *rect, FONT *font, const char 
     return w;
 }
 
-// ---------------------------------------------------------------------------
-// Font manager (0x9FD6C bytes).
-// ---------------------------------------------------------------------------
 FONT::FONT(VAPI *api, API2D *)
 {
     RECT r;

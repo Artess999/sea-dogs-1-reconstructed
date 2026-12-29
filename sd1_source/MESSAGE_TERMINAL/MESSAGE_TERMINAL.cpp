@@ -1,7 +1,3 @@
-// MESSAGE_TERMINAL: the reference links the C++ exception runtime (its Init,
-// ProcessMessage and the big handlers are SEH-wrapped and throw/catch), so this
-// target builds with /GX (targets.json cflags) while the other modules keep
-// /GX-.
 #include <windows.h>
 #include <d3dtypes.h>
 #include "log.h"
@@ -17,9 +13,6 @@ static const char g_traceMessageTerminalRealize[] = "MESSAGE_TERMINAL::Realize(D
 
 static void *g_log = 0;
 static KEY_TABLE *g_keytable = 0;
-
-// The vapi event entry (slot 0xB8) is cdecl with the interface as its first
-// stack argument, the same shape the other WS modules use.
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -153,8 +146,6 @@ BOOL MESSAGE_TERMINAL::Init(void *_API)
     }
 }
 
-// Realize: switch the panel textures on, draw the visible panels, and pump the
-// three text lines through the frame.
 long MESSAGE_TERMINAL::Execute(dword delta)
 {
     return 0;
@@ -356,7 +347,6 @@ long MESSAGE_TERMINAL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     return 0;
 }
 
-// Add one line to the terminal and measure the block height.
 long MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)
 {
     try

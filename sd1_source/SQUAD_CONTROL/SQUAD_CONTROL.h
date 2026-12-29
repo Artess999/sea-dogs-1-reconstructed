@@ -21,25 +21,19 @@
 #include "vapi.h"
 #include "ui_globals.h"
 
-// ---------------------------------------------------------------------------
-// Engine interfaces used by SQUAD_CONTROL.
-// ---------------------------------------------------------------------------
-
 struct SQC_ICON_BAR
 {
-    int m_topOffset;       // +0x00 top edge within the icon
-    int m_bottomOffset;    // +0x04 bottom edge within the icon
-    float m_uvTop;         // +0x08 atlas V of the top edge
-    float m_uvBottom;      // +0x0C atlas V of the bottom edge
-    float m_value;         // +0x10 current bar fill ratio
+    int m_topOffset;
+    int m_bottomOffset;
+    float m_uvTop;
+    float m_uvBottom;
+    float m_value;
 };
 
-// The render/log object returned by VAPI::v60(-1): its first dword is the
-// dispatch table and the three event entries live at +0xB4/+0xB8/+0xBC.
 class SQC_DISPATCH
 {
 public:
-    VAPI_DISPATCH_TABLE *m_table;  // +0x00
+    VAPI_DISPATCH_TABLE *m_table;
 
     void Cmd(dword cmd, dword arg0, dword arg1, void *fmt)
     {
@@ -66,9 +60,6 @@ public:
     }
 };
 
-// ---------------------------------------------------------------------------
-// Geometry / face helpers.
-// ---------------------------------------------------------------------------
 class SQC_QUAD
 {
 public:
@@ -79,15 +70,14 @@ public:
     void SetRect(const RECT *rc);
     void Draw();
 
-    SERVICE *m_service;        // +0x00
-    TEXTURED_FACE m_faces[6];  // +0x04 .. +0xC3
-    long m_texture;            // +0xC4
-    RECT m_rect;               // +0xC8 .. +0xD7
-    RECT m_texRect;            // +0xD8 .. +0xE7
-    RECT m_srcRect;            // +0xE8 .. +0xF7
+    SERVICE *m_service;
+    TEXTURED_FACE m_faces[6];
+    long m_texture;
+    RECT m_rect;
+    RECT m_texRect;
+    RECT m_srcRect;
 };
 
-// The 12-face ship status icon (0x20C bytes).
 class ICON_HP
 {
 public:
@@ -100,24 +90,21 @@ public:
     void SetState(BOOL _state);
     void Flash(BOOL set_new);
 
-    SERVICE *m_service;         // +0x000
-    dword m_flashOn;            // +0x004
-    dword m_healthChecks;       // +0x008
-    dword m_flashTimer;         // +0x00C
-    TEXTURED_FACE m_faces[12];  // +0x010 .. +0x18F
-    long m_texNormal;           // +0x190
-    long m_texDisabled;         // +0x194
-    RECT m_rect;                // +0x198 .. +0x1A7
-    RECT m_texRect;             // +0x1A8 .. +0x1B7
-    RECT m_srcRect;             // +0x1B8 .. +0x1C7
-    void *m_owner;              // +0x1C8 (engine ship object)
-    SQC_ICON_BAR m_bars[3];     // +0x1CC .. +0x207
-    dword m_state;              // +0x208
+    SERVICE *m_service;
+    dword m_flashOn;
+    dword m_healthChecks;
+    dword m_flashTimer;
+    TEXTURED_FACE m_faces[12];
+    long m_texNormal;
+    long m_texDisabled;
+    RECT m_rect;
+    RECT m_texRect;
+    RECT m_srcRect;
+    void *m_owner;
+    SQC_ICON_BAR m_bars[3];
+    dword m_state;
 };
 
-// Engine ship/system data uses the shared 0xA60 PLAYER layout.
-
-// The ship-info panel (0x224 bytes in the control object).
 class SQC_SHIP_INFO
 {
 public:
@@ -127,17 +114,16 @@ public:
     void Draw(RECT *rc);
     void SetFormat(const char *text);
 
-    VAPI *m_api;           // +0x000
-    SERVICE *m_service;    // +0x004
-    char m_format[0x100];  // +0x008 .. +0x107
-    PLAYER *m_system;      // +0x108
-    SQC_QUAD m_quad;       // +0x10C .. +0x203
-    long m_texture;        // +0x204
-    long m_font;           // +0x208
-    byte pad_20C[0x18];    // +0x20C .. +0x223
+    VAPI *m_api;
+    SERVICE *m_service;
+    char m_format[0x100];
+    PLAYER *m_system;
+    SQC_QUAD m_quad;
+    long m_texture;
+    long m_font;
+    byte pad_20C[0x18];
 };
 
-// The generic %-named icon button (0x120 bytes stride).
 class SQC_ACTION_ICON
 {
 public:
@@ -146,17 +132,16 @@ public:
     dword SetActive(dword active);
     void Draw(RECT *rc);
 
-    VAPI *m_api;          // +0x000
-    SERVICE *m_service;   // +0x004
-    dword unk_08;         // +0x008
-    SQC_QUAD m_quad;      // +0x00C .. +0x103
-    dword m_active;       // +0x104
-    long m_texNormal;     // +0x108
-    long m_texActive;     // +0x10C
-    byte pad_110[0x10];   // +0x110 .. +0x11F
+    VAPI *m_api;
+    SERVICE *m_service;
+    dword unk_08;
+    SQC_QUAD m_quad;
+    dword m_active;
+    long m_texNormal;
+    long m_texActive;
+    byte pad_110[0x10];
 };
 
-// The top-left command button (0x148 bytes).
 class SQC_COMMAND
 {
 public:
@@ -166,19 +151,18 @@ public:
     dword SetText(const char *text);
     void Draw(RECT *rc);
 
-    VAPI *m_api;          // +0x000
-    SERVICE *m_service;   // +0x004
-    dword unk_08;         // +0x008
-    SQC_QUAD m_quad;      // +0x00C .. +0x103
-    dword m_visible;      // +0x104
-    long m_texture;       // +0x108
-    long m_font;          // +0x10C
-    byte pad_110[0x14];   // +0x110 .. +0x123
-    char m_text[0x20];    // +0x124 .. +0x143
-    dword m_textWidth;    // +0x144
+    VAPI *m_api;
+    SERVICE *m_service;
+    dword unk_08;
+    SQC_QUAD m_quad;
+    dword m_visible;
+    long m_texture;
+    long m_font;
+    byte pad_110[0x14];
+    char m_text[0x20];
+    dword m_textWidth;
 };
 
-// One of the 256 squad members (0x658 bytes).
 class SQC_ENTRY;
 
 class SQC_SHIP_DATA
@@ -190,40 +174,33 @@ public:
     int Draw(RECT *rc);
     dword SetSelected(dword selected);
 
-    SERVICE *m_service;       // +0x000
-    VAPI *m_api;              // +0x004
-    PLAYER *m_ship;           // +0x008
-    SQC_QUAD m_quad1;         // +0x00C .. +0x103
-    SQC_QUAD m_quad2;         // +0x104 .. +0x1FB
-    SQC_QUAD m_quad3;         // +0x1FC .. +0x2F3
-    byte pad_2F4[0x10];       // +0x2F4 .. +0x303
-    dword m_selected;         // +0x304
-    long m_font;              // +0x308
-    dword unk_30C;            // +0x30C
-    char m_class[0x20];       // +0x310 .. +0x32F
-    dword unk_330;            // +0x330
-    int m_actionIndex;        // +0x334
-    PLAYER *m_target;         // +0x338 target ship pointer
+    SERVICE *m_service;
+    VAPI *m_api;
+    PLAYER *m_ship;
+    SQC_QUAD m_quad1;
+    SQC_QUAD m_quad2;
+    SQC_QUAD m_quad3;
+    byte pad_2F4[0x10];
+    dword m_selected;
+    long m_font;
+    dword unk_30C;
+    char m_class[0x20];
+    dword unk_330;
+    int m_actionIndex;
+    PLAYER *m_target;
 };
 
 class SQC_ENTRY
 {
 public:
-    PLAYER *m_ship;           // +0x000
-    long m_shipId;            // +0x004
-    dword m_active;           // +0x008
-    dword unk_00C[3];         // +0x00C .. +0x017
-    SQC_QUAD m_quad;          // +0x018 .. +0x10F
-    ICON_HP m_icon;           // +0x110 .. +0x31B
-    SQC_SHIP_DATA m_data;     // +0x31C .. +0x657
+    PLAYER *m_ship;
+    long m_shipId;
+    dword m_active;
+    dword unk_00C[3];
+    SQC_QUAD m_quad;
+    ICON_HP m_icon;
+    SQC_SHIP_DATA m_data;
 };
-
-// The localized path / INI helper (0x700 bytes).
-
-// Cursor over the payload words passed to ProcessMessage.
-// ---------------------------------------------------------------------------
-// The squad control entity (0x66844 bytes).
-// ---------------------------------------------------------------------------
 
 class SQUAD_CONTROL : public Entity
 {
@@ -238,7 +215,6 @@ public:
     virtual long ProcessMessage(dword iMsg, dword wParam, dword lParam);
     virtual long ProcessMessage(LPBYTE pMData);
 
-    // helpers
     void ADD_sco(long engine_id);
     void ADDALL_sco();
     void DELALL_sco();
@@ -255,41 +231,37 @@ public:
     int FindPlayerIndex();
     int SetSquadActive(int active);
 
-    dword m_id;                         // +0x004
-    dword m_serviceId;                  // +0x008 engine service id
-    dword m_flags;                      // +0x00C
-    byte pad_10[0x40];                  // +0x010 .. +0x04F
-    PLAYER *m_playerShip;               // +0x050
-    byte pad_54[0x30];                  // +0x054 .. +0x083
-    VAPI *m_api;                        // +0x084
-    SQC_DISPATCH *m_dispatch;           // +0x088
-    SERVICE *m_renderService;           // +0x08C
-    SOUND_API *m_soundService;          // +0x090
-    int m_shipCount;                    // +0x094
-    SQC_ENTRY m_entries[256];           // +0x098 .. +0x65897
-    int m_uiMode;                       // +0x65898 1=normal 3=select ship 4=select action 5=select command
-    int m_rebuildList;                  // +0x6589C
-    int unk_658A0;                      // +0x658A0
-    SQC_SHIP_INFO m_shipInfo;           // +0x658A4 .. +0x65AC7
-    SQC_ACTION_ICON m_actionIcons[4];   // +0x65AC8 .. +0x65F47
-    SQC_ACTION_ICON m_commandIcons[5];  // +0x65F48 .. +0x664E7
-    SQC_COMMAND m_command;              // +0x664E8 .. +0x6662F
-    SQC_QUAD m_quadTime;                // +0x66630 .. +0x66727
-    SQC_QUAD m_quadInfo;                // +0x66728 .. +0x6681F
-    dword m_currentShip;                // +0x66820 active ship/system pointer
-    int m_selectedIndex;                // +0x66824
-    int m_commandIndex;                 // +0x66828
-    int unk_6682C;                      // +0x6682C
-    int m_showCommand;                  // +0x66830
-    int m_hasSpyglass;                  // +0x66834
-    int m_viewMode;                     // +0x66838
-    dword m_markerHandle;               // +0x6683C
-    dword m_hideInterface;              // +0x66840
+    dword m_id;
+    dword m_serviceId;
+    dword m_flags;
+    byte pad_10[0x40];
+    PLAYER *m_playerShip;
+    byte pad_54[0x30];
+    VAPI *m_api;
+    SQC_DISPATCH *m_dispatch;
+    SERVICE *m_renderService;
+    SOUND_API *m_soundService;
+    int m_shipCount;
+    SQC_ENTRY m_entries[256];
+    int m_uiMode;
+    int m_rebuildList;
+    int unk_658A0;
+    SQC_SHIP_INFO m_shipInfo;
+    SQC_ACTION_ICON m_actionIcons[4];
+    SQC_ACTION_ICON m_commandIcons[5];
+    SQC_COMMAND m_command;
+    SQC_QUAD m_quadTime;
+    SQC_QUAD m_quadInfo;
+    dword m_currentShip;
+    int m_selectedIndex;
+    int m_commandIndex;
+    int unk_6682C;
+    int m_showCommand;
+    int m_hasSpyglass;
+    int m_viewMode;
+    dword m_markerHandle;
+    dword m_hideInterface;
 };
-
-// ---------------------------------------------------------------------------
-// Global module data (0_data.cpp).
-// ---------------------------------------------------------------------------
 
 extern char g_textBuffer[0x104];
 extern char g_iniDefaultString[12];
@@ -302,7 +274,6 @@ extern char *g_actionNames[4];
 extern char *g_commandNames[5];
 extern char *g_glassNames[3];
 
-// helpers
 const char *__fastcall SQC_FindChar(const char *text, const char *substring);
 const char *__fastcall SQC_SkipToChar(const char *text, char *out, const char *stop);
 

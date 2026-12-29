@@ -6,13 +6,8 @@
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
-// The two module-level slots the reference keeps in .data: the widget pointer
-// the layout code reads and the height Init computes from the screen width.
 static ENGINE_FONT_DATA *g_widget = 0;
 static float g_height = 0.0f;
-
-// vapi slot 0xB8 takes the interface pointer as its first stack argument and a
-// printf-style format ("l", "ll", "s"); reached through the interface's table.
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -74,8 +69,6 @@ BOOL WS_SLIDER::Init(void *api)
     return 1;
 }
 
-// The two boxes: six faces over a rectangle, white faces with a black
-// transparent back and the texture corner flags in the last four arguments.
 void WS_SLIDER::BuildBox(RECT_F rect, RECT_F uv, WS_BOX *out)
 {
     memset(out, 0, sizeof(WS_BOX));
@@ -119,8 +112,6 @@ void WS_SLIDER::BuildBox(RECT_F rect, RECT_F uv, WS_BOX *out)
     out->face[5].b = uv.bottom;
 }
 
-// The visible pass: a horizontal bar across the track and the vertical knob at
-// its current position, each drawn as two three-face halves.
 static __inline RECT_F SliderUV()
 {
     RECT_F uv = {0, 1.0f, 1.0f, 0};

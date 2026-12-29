@@ -5,15 +5,7 @@
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
-// The engine object the module registers itself with: api slot 0x34 in Init.
-// DrawList refuses to run until it is set.
 static ENGINE_FONT_DATA *g_widget = 0;
-
-// vapi slot 0xB8 takes the interface pointer as its first stack argument and a
-// printf-style format ("l", "ll", "s", "lsl"); it is reached through the
-// interface's own table, not as a thiscall member.
-// The slot as the reference reaches it: one indirection to the interface's
-// table, then the entry.
 
 BOOL WS_VRADIO::Init(void *api)
 {
@@ -83,7 +75,6 @@ BOOL WS_VRADIO::Init(void *api)
     return 1;
 }
 
-// The i-th row's six faces, laid out from the row's screen box.
 void WS_VRADIO::Layout(long index)
 {
     if (index < 0)
@@ -142,7 +133,6 @@ void WS_VRADIO::DrawList()
     }
 }
 
-// Slot 4.
 long WS_VRADIO::Realize(dword a, long b)
 {
 
@@ -150,7 +140,6 @@ long WS_VRADIO::Realize(dword a, long b)
     return 0;
 }
 
-// Slot 5: a button-up inside a row selects it and tells the owner.
 long WS_VRADIO::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 
@@ -185,8 +174,6 @@ long WS_VRADIO::ProcessMessage(dword msg, dword wparam, dword lparam)
     return 0;
 }
 
-// The seven handlers (0x385..0x38E) the widget answers, in the reference's
-// emission order: 0x38D, 0x38E, 0x38A, 0x385, 0x387, 0x388, 0x38B.
 long WS_VRADIO::ProcessMessage(LPBYTE pData)
 {
     long size[2];

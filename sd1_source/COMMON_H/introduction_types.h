@@ -21,9 +21,6 @@
 #include "message.h"
 #include "vapi.h"
 
-// ---------------------------------------------------------------------------
-// World data tables loaded from the resource IDF files.
-// ---------------------------------------------------------------------------
 #include "world_data.h"
 
 inline const char *WORLD_DATA::GetField(int index, const char *name)
@@ -35,29 +32,14 @@ inline const char *WORLD_DATA::GetField(int index, const char *name)
     return value;
 }
 
-// ---------------------------------------------------------------------------
-// Localized INI path helper (0x700 bytes).
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-// Font manager / HDC text renderer (0x9FD6C bytes).
-// ---------------------------------------------------------------------------
-
-
 struct INTRO_SIZE
 {
-    int width;   // +0x00
-    int height;  // +0x04
+    int width;
+    int height;
 };
 
-// ---------------------------------------------------------------------------
-// UI 2D layer (0x838 bytes).
-// ---------------------------------------------------------------------------
 #include "ui_2d.h"
 
-// ---------------------------------------------------------------------------
-// The intro entity (0x34CCC bytes).
-// ---------------------------------------------------------------------------
 class INTRODUCTION : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
@@ -77,73 +59,66 @@ public:
     void LoadRecord(const char *name);
     char *LoadTextResource(const char *name);
 
-    FONT *m_font;                    // +0x084
-    int m_surfaceA;                  // +0x088
-    int m_surfaceB;                  // +0x08C
-    WORLD_DATA m_data;               // +0x090 .. +0x33913
-    INTRO_SIZE m_size;               // +0x33914
-    CEdit *m_textBox;                // +0x3391C
-    UI_2D *m_wrapper;                // +0x33920
-    VAPI *m_api;                     // +0x33924
-    VAPI *m_dispatch;                // +0x33928 core dispatch interface (GetCoreInterface(-1))
-    API2D *m_api2d;                  // +0x3392C
-    SERVICE *m_renderApi;            // +0x33930
-    SOUND_API *m_sound;              // +0x33934
-    dword unk_33938;                 // +0x33938
-    int m_time2Shade;                // +0x3393C
-    dword unk_33940;                 // +0x33940
-    dword unk_33944;                 // +0x33944
-    int m_pendingStop;               // +0x33948
-    int unk_3394C;                   // +0x3394C
-    RECT m_clientRect;               // +0x33950
-    dword m_lastTime;                // +0x33960
-    float m_scroll;                  // +0x33964
-    float m_scrollDelay;             // +0x33968
-    float m_scaleX;                  // +0x3396C
-    float m_scaleY;                  // +0x33970
-    char *m_textBuffer;              // +0x33974
-    int m_lineIds[1024];             // +0x33978 .. +0x34977
-    RECT m_rectA;                    // +0x34978
-    RECT m_rectB;                    // +0x34988
-    RECT m_rectC;                    // +0x34998
-    char m_recordName[256];          // +0x349A8 .. +0x34AA7
-    dword m_delta;                   // +0x34AA8
-    dword unk_34AAC;                 // +0x34AAC
-    dword m_shade;                   // +0x34AB0
-    TEXTURED_FACE m_faces[5];        // +0x34AB4 .. +0x34B53
-    byte pad_34B54[0x20];            // +0x34B54 .. +0x34B73
-    float m_fade;                    // +0x34B74
-    float m_alpha;                   // +0x34B78
-    float m_baseAlpha;               // +0x34B7C
-    float m_lineSpeed;               // +0x34B80
-    int m_state;                     // +0x34B84
-    long m_texture;                  // +0x34B88
-    float m_elapsed;                 // +0x34B8C
-    float m_fracLeft;                // +0x34B90
-    float m_fracRight;               // +0x34B94
-    float m_fracBottom;              // +0x34B98
-    float m_fracTop;                 // +0x34B9C
-    float m_fadeA;                   // +0x34BA0
-    float m_fadeB;                   // +0x34BA4
-    float m_colA;                    // +0x34BA8
-    float m_colB;                    // +0x34BAC
-    char m_fontName[256];            // +0x34BB0 .. +0x34CAF
-    int m_fontSize;                  // +0x34CB0
-    dword m_fontColor;               // +0x34CB4
-    byte pad_34CB8[4];               // +0x34CB8
-    int m_textX;                     // +0x34CBC
-    int m_textY;                     // +0x34CC0
-    dword m_navId;                   // +0x34CC4
-    dword m_surfaceId;               // +0x34CC8
+    FONT *m_font;
+    int m_surfaceA;
+    int m_surfaceB;
+    WORLD_DATA m_data;
+    INTRO_SIZE m_size;
+    CEdit *m_textBox;
+    UI_2D *m_wrapper;
+    VAPI *m_api;
+    VAPI *m_dispatch;
+    API2D *m_api2d;
+    SERVICE *m_renderApi;
+    SOUND_API *m_sound;
+    dword unk_33938;
+    int m_time2Shade;
+    dword unk_33940;
+    dword unk_33944;
+    int m_pendingStop;
+    int unk_3394C;
+    RECT m_clientRect;
+    dword m_lastTime;
+    float m_scroll;
+    float m_scrollDelay;
+    float m_scaleX;
+    float m_scaleY;
+    char *m_textBuffer;
+    int m_lineIds[1024];
+    RECT m_rectA;
+    RECT m_rectB;
+    RECT m_rectC;
+    char m_recordName[256];
+    dword m_delta;
+    dword unk_34AAC;
+    dword m_shade;
+    TEXTURED_FACE m_faces[5];
+    byte pad_34B54[0x20];
+    float m_fade;
+    float m_alpha;
+    float m_baseAlpha;
+    float m_lineSpeed;
+    int m_state;
+    long m_texture;
+    float m_elapsed;
+    float m_fracLeft;
+    float m_fracRight;
+    float m_fracBottom;
+    float m_fracTop;
+    float m_fadeA;
+    float m_fadeB;
+    float m_colA;
+    float m_colB;
+    char m_fontName[256];
+    int m_fontSize;
+    dword m_fontColor;
+    byte pad_34CB8[4];
+    int m_textX;
+    int m_textY;
+    dword m_navId;
+    dword m_surfaceId;
 };
 
-// ---------------------------------------------------------------------------
-// Module globals (0_data.cpp).
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-// Module helpers.
-// ---------------------------------------------------------------------------
 const char *__fastcall FindMarker(const char *text, const char *marker);
 
 void __fastcall RegisterApi2D(API2D *api2d);

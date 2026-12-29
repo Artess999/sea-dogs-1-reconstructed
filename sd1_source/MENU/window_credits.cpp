@@ -12,8 +12,6 @@
 #include "MENU_helpers.h"
 #include "w_credits.h"
 
-// 0x10006630 / 0x10006DC0 / 0x100072E0 / 0x100060F0 are implemented by the
-// menu helper screen translation units (MENU_menu.h is not present yet).
 int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface, MENU_UI_SLOT *slot);
 int __fastcall ParseTextFormatWithPath(LOCALIZED_PATH *path, const char *app, const char *key, int surface,
                                        UI_FORMAT *format, int x, int y, int flags, int draw);
@@ -21,11 +19,6 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
                                   int callback, int owner, MENU_UI_SLOT *slot, UI_2D *menu2d);
 int __fastcall RequestScreenSwitch(int screenIndex);
 
-// ---------------------------------------------------------------------------
-// Engine key binding table entry accessor (g_keyTable).
-// ---------------------------------------------------------------------------
-
-// ref 0x10001000
 MENU_KEY_LINE *MenuKeyTable::GetLineAt(int index)
 {
     if (index < 0 || index >= 0x60)
@@ -33,17 +26,11 @@ MENU_KEY_LINE *MenuKeyTable::GetLineAt(int index)
     return &m_lines[index];
 }
 
-// ---------------------------------------------------------------------------
-// Credits screen (vtable 0x1001A120, 0x36EB4 bytes).
-// ---------------------------------------------------------------------------
-
-// ref 0x10001020
 CreditsWindow::CreditsWindow()
 {
     m_ui2d = 0;
 }
 
-// ref 0x10001090
 CreditsWindow::~CreditsWindow()
 {
     UI_2D *d = m_ui2d;
@@ -54,7 +41,6 @@ CreditsWindow::~CreditsWindow()
     }
 }
 
-// ref 0x100010C0 (slot 0)
 void CreditsWindow::Create()
 {
     m_ui2d = new UI_2D(g_vapi, 0);
@@ -128,7 +114,6 @@ void CreditsWindow::Create()
                        &m_buttonSlots[0], m_ui2d);
 }
 
-// ref 0x10001430 (slot 1)
 void CreditsWindow::Show()
 {
     if (!m_created)
@@ -144,7 +129,6 @@ void CreditsWindow::Show()
     m_redraw = 1;
 }
 
-// ref 0x100014A0 (slot 4)
 int CreditsWindow::Update()
 {
     if (m_refresh)
@@ -162,7 +146,6 @@ int CreditsWindow::Update()
     return 1;
 }
 
-// ref 0x10001500 (slot 5)
 int CreditsWindow::MouseMove(int delta)
 {
     POINT pt;
@@ -190,7 +173,6 @@ int CreditsWindow::MouseMove(int delta)
     return 1;
 }
 
-// ref 0x10001670 (slot 6)
 int CreditsWindow::Input(int msg, int wParam, int lParam)
 {
     POINT pt;
@@ -230,7 +212,6 @@ int CreditsWindow::Input(int msg, int wParam, int lParam)
     return 1;
 }
 
-// ref 0x10001760
 void __fastcall CreditsWindowButtonNotify(CButton *button, CreditsWindow *window)
 {
     int state = button->m_state;

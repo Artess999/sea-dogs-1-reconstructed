@@ -4,41 +4,35 @@
 #include "MENU.h"
 #include "MENU_ui.h"
 
-// Button notification callback stored by MessageBoxWindow::OpenDialog.
 typedef void(__fastcall *MENU_BOX_CALLBACK)(dword data, dword button);
 
-// ---------------------------------------------------------------------------
-// Message box window (0x9B4 bytes, reference vtable 0x1001A258).
-// ---------------------------------------------------------------------------
 class MessageBoxWindow : public UI_WINDOW_BASE
 {
 public:
-    MessageBoxWindow();   // 0x10008190
-    ~MessageBoxWindow();  // 0x100081E0
+    MessageBoxWindow();
+    ~MessageBoxWindow();
 
-    virtual void Create();                                                    // slot 0  0x10008220
-    virtual void Show();                                                      // slot 1  0x10008410
-    virtual int Update();                                                     // slot 4  0x10008470
-    virtual int MouseMove(int delta);                                         // slot 5  0x10008500
-    virtual int Input(int msg, int wParam, int lParam);                       // slot 6  0x10008540
-    void OpenDialog(int surface, char *source, int callbackData, int flags, int callback);  // 0x10008710
+    virtual void Create();
+    virtual void Show();
+    virtual int Update();
+    virtual int MouseMove(int delta);
+    virtual int Input(int msg, int wParam, int lParam);
+    void OpenDialog(int surface, char *source, int callbackData, int flags, int callback);
 
-    MENU_UI_SLOT m_slots[5];       // +0x060 .. +0x96F slots 0 Yes,1 No,2 Ok,3 Cancel,4 Retry
-    int m_buttonOrder[5];          // +0x970 .. +0x983 active button ids
-    int m_currentButton;           // +0x984 index into m_buttonOrder
-    int m_buttonCount;             // +0x988 active button count
-    UI_2D *m_ui2d;                 // +0x98C overlay manager
-    CEdit *m_editControl;          // +0x990 dialog text panel
-    int m_backgroundImage;         // +0x994 dialog background image handle
-    RECT m_frameRect;              // +0x998 .. +0x9A7 "fon_rect" dialog frame
-    dword m_callbackData;          // +0x9A8 first callback argument
-    dword m_dialogFlags;           // +0x9AC button/flag mask
-    MENU_BOX_CALLBACK m_callback;  // +0x9B0 button notification callback
-};  // size 0x9B4
+    MENU_UI_SLOT m_slots[5];
+    int m_buttonOrder[5];
+    int m_currentButton;
+    int m_buttonCount;
+    UI_2D *m_ui2d;
+    CEdit *m_editControl;
+    int m_backgroundImage;
+    RECT m_frameRect;
+    dword m_callbackData;
+    dword m_dialogFlags;
+    MENU_BOX_CALLBACK m_callback;
+};
 
-// 0x10008A20 button notification callback.
 void __fastcall MessageBoxButtonNotify(CButton *button, MessageBoxWindow *window);
-// 0x10008B40 EditText render callback.
 void __fastcall MessageBoxEditNotify(CEdit *edit, MessageBoxWindow *window);
 
 #endif

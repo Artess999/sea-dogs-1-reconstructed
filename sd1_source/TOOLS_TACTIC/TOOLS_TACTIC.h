@@ -20,47 +20,40 @@
 #include "ui_globals.h"
 #include "math_constants.h"
 
-// ---------------------------------------------------------------------------
-// TACTIC data structures.
-// ---------------------------------------------------------------------------
-// One textured vertex (0x20 bytes), three per drawn face/sector.
 struct TACTIC_FORT
 {
-    char name[0x40];       // +0x00 .. +0x3F
-    char className[0x40];  // +0x40 .. +0x7F
-    int nation;            // +0x80
+    char name[0x40];
+    char className[0x40];
+    int nation;
 };
 
-// The 0x550-byte tactic file block stored at TACTIC +0x488C.
 struct TACTIC_SAVE_BLOCK
 {
-    dword fog;                 // +0x000
-    dword wind;                // +0x004
-    dword time;                // +0x008
-    dword weather;             // +0x00C
-    char islandClass[0x100];   // +0x010
-    dword fortNation;          // +0x110
-    float ourX;                // +0x114
-    float ourY;                // +0x118
-    float enemyX;              // +0x11C
-    float enemyY;              // +0x120
-    float compassAngle;        // +0x124 (stored as angle + pi)
-    float ourAngle;            // +0x128
-    float enemyAngle;          // +0x12C
-    dword ourFlags;            // +0x130
-    dword enemyFlags;          // +0x134
-    dword ourCount;            // +0x138
-    dword enemyCount;          // +0x13C
-    dword task;                // +0x140
-    dword rain;                // +0x144
-    dword tornado;             // +0x148
-    dword lensflare;           // +0x14C
-    char ourNames[8][0x40];    // +0x150 .. +0x34F
-    char enemyNames[8][0x40];  // +0x350 .. +0x54F
+    dword fog;
+    dword wind;
+    dword time;
+    dword weather;
+    char islandClass[0x100];
+    dword fortNation;
+    float ourX;
+    float ourY;
+    float enemyX;
+    float enemyY;
+    float compassAngle;
+    float ourAngle;
+    float enemyAngle;
+    dword ourFlags;
+    dword enemyFlags;
+    dword ourCount;
+    dword enemyCount;
+    dword task;
+    dword rain;
+    dword tornado;
+    dword lensflare;
+    char ourNames[8][0x40];
+    char enemyNames[8][0x40];
 };
 
-// Cursor over the MESSAGE payload starting at message->reserved (+0x10).
-// The exported tactic editor entity (0x85BC bytes).
 class TACTIC : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
@@ -80,96 +73,92 @@ public:
     void RefreshShipMenus();
     void OnMouseMove(float x, float y);
 
-    VAPI *m_api;                      // +0x0084
-    SERVICE *m_service;               // +0x0088
-    TEXTURED_FACE m_sectors[192];     // +0x008C .. +0x188B
-    TEXTURED_FACE m_extraFaces[192];  // +0x188C .. +0x308B (192 x 0x20-byte faces)
-    TEXTURED_FACE m_screen[192];      // +0x308C .. +0x488B
-    TACTIC_SAVE_BLOCK m_save;         // +0x488C .. +0x4DDB
-    char m_ourShipNames[8][0x100];    // +0x4DDC .. +0x55DB
-    char m_enemyShipNames[8][0x100];  // +0x55DC .. +0x5DDB
-    dword m_taskId;                   // +0x5DDC
-    VAPI *m_taskApi;                  // +0x5DE0
-    dword unk_5DE4;                   // +0x5DE4
-    dword unk_5DE8;                   // +0x5DE8
-    int m_selectedMode;               // +0x5DEC
-    int m_mouseState;                 // +0x5DF0
-    float m_compassAngle;             // +0x5DF4
-    long m_windTexture;               // +0x5DF8
-    long m_enemyTexture;              // +0x5DFC
-    long m_ourTexture;                // +0x5E00
-    long m_mapTexture;                // +0x5E04
-    float m_ourX;                     // +0x5E08
-    float m_ourY;                     // +0x5E0C
-    float m_enemyX;                   // +0x5E10
-    float m_enemyY;                   // +0x5E14
-    float m_ourAngle;                 // +0x5E18
-    float m_enemyAngle;               // +0x5E1C
-    long m_profileEdit;               // +0x5E20
-    long m_saveButton;                // +0x5E24
-    long m_menu;                      // +0x5E28
-    long m_shipList;                  // +0x5E2C
-    long m_fileList;                  // +0x5E30
-    long m_weatherSlider;             // +0x5E34
-    long m_fogSlider;                 // +0x5E38
-    long m_windSlider;                // +0x5E3C
-    long m_timeSlider;                // +0x5E40
-    long m_weatherLabel;              // +0x5E44
-    long m_fogLabel;                  // +0x5E48
-    long m_windLabel;                 // +0x5E4C
-    long m_timeLabel;                 // +0x5E50
-    long m_mapRadio;                  // +0x5E54
-    long m_fortSpin;                  // +0x5E58
-    long m_nationSpin1;               // +0x5E5C
-    long m_nationSpin2;               // +0x5E60
-    long m_nationSpin3;               // +0x5E64
-    long m_ourCountSpin;              // +0x5E68
-    long m_enemyCountSpin;            // +0x5E6C
-    long m_ourMenu;                   // +0x5E70
-    long m_enemyMenu;                 // +0x5E74
-    long m_windButton;                // +0x5E78
-    long m_ourButton;                 // +0x5E7C
-    long m_enemyButton;               // +0x5E80
-    long m_taskRadio;                 // +0x5E84
-    long m_startButton;               // +0x5E88
-    long m_rainCheck;                 // +0x5E8C
-    long m_tornadoCheck;              // +0x5E90
-    long m_lensflareCheck;            // +0x5E94
-    int m_fortCount;                  // +0x5E98
-    int m_nationCount;                // +0x5E9C
-    int m_selectedShipIndex;          // +0x5EA0
-    char m_selectedName[0x100];       // +0x5EA4 .. +0x5FA3
-    TACTIC_FORT m_forts[64];          // +0x5FA4 .. +0x80A3
-    char m_nations[16][0x40];         // +0x80A4 .. +0x84A3
-    char m_tacticName[0x104];         // +0x84A4 .. +0x85A7
-    byte unk_85A8[0x14];              // +0x85A8 .. +0x85BB
+    VAPI *m_api;
+    SERVICE *m_service;
+    TEXTURED_FACE m_sectors[192];
+    TEXTURED_FACE m_extraFaces[192];
+    TEXTURED_FACE m_screen[192];
+    TACTIC_SAVE_BLOCK m_save;
+    char m_ourShipNames[8][0x100];
+    char m_enemyShipNames[8][0x100];
+    dword m_taskId;
+    VAPI *m_taskApi;
+    dword unk_5DE4;
+    dword unk_5DE8;
+    int m_selectedMode;
+    int m_mouseState;
+    float m_compassAngle;
+    long m_windTexture;
+    long m_enemyTexture;
+    long m_ourTexture;
+    long m_mapTexture;
+    float m_ourX;
+    float m_ourY;
+    float m_enemyX;
+    float m_enemyY;
+    float m_ourAngle;
+    float m_enemyAngle;
+    long m_profileEdit;
+    long m_saveButton;
+    long m_menu;
+    long m_shipList;
+    long m_fileList;
+    long m_weatherSlider;
+    long m_fogSlider;
+    long m_windSlider;
+    long m_timeSlider;
+    long m_weatherLabel;
+    long m_fogLabel;
+    long m_windLabel;
+    long m_timeLabel;
+    long m_mapRadio;
+    long m_fortSpin;
+    long m_nationSpin1;
+    long m_nationSpin2;
+    long m_nationSpin3;
+    long m_ourCountSpin;
+    long m_enemyCountSpin;
+    long m_ourMenu;
+    long m_enemyMenu;
+    long m_windButton;
+    long m_ourButton;
+    long m_enemyButton;
+    long m_taskRadio;
+    long m_startButton;
+    long m_rainCheck;
+    long m_tornadoCheck;
+    long m_lensflareCheck;
+    int m_fortCount;
+    int m_nationCount;
+    int m_selectedShipIndex;
+    char m_selectedName[0x100];
+    TACTIC_FORT m_forts[64];
+    char m_nations[16][0x40];
+    char m_tacticName[0x104];
+    byte unk_85A8[0x14];
 };
 
-// ---------------------------------------------------------------------------
-// Global state (reference BSS at 0x1000FBB0..0x1000FC1B).
-// ---------------------------------------------------------------------------
-
-extern dword unk_fbb4;            // 0x1000FBB4
-extern int g_started;             // 0x1000FBC0
-extern dword unk_fbc4;            // 0x1000FBC4
-extern RECT_F g_mapRect;          // 0x1000FBC8 .. 0x1000FBD7
-extern int g_screenWidth;         // 0x1000FBD8
-extern int g_screenHeight;        // 0x1000FBDC
-extern dword g_mapPixelDataSize;  // 0x1000FBE0
-extern dword unk_fbe4;            // 0x1000FBE4
-extern dword unk_fbe8;            // 0x1000FBE8
-extern dword unk_fbec;            // 0x1000FBEC
-extern float g_drawScale;         // 0x1000FBF0
-extern dword g_tornadoEnabled;    // 0x1000FBF4
-extern dword g_rainEnabled;       // 0x1000FBF8
-extern dword g_lensflareEnabled;  // 0x1000FBFC
-extern char g_emptyText0[4];      // 0x1000FC00
-extern char g_emptyText1[4];      // 0x1000FC04
-extern char g_emptyText2[4];      // 0x1000FC08
-extern char g_emptyText3[4];      // 0x1000FC0C
-extern char g_emptyText4[4];      // 0x1000FC10
-extern char g_emptyText5[4];      // 0x1000FC14
-extern char g_emptyText6[4];      // 0x1000FC18
+extern dword unk_fbb4;
+extern int g_started;
+extern dword unk_fbc4;
+extern RECT_F g_mapRect;
+extern int g_screenWidth;
+extern int g_screenHeight;
+extern dword g_mapPixelDataSize;
+extern dword unk_fbe4;
+extern dword unk_fbe8;
+extern dword unk_fbec;
+extern float g_drawScale;
+extern dword g_tornadoEnabled;
+extern dword g_rainEnabled;
+extern dword g_lensflareEnabled;
+extern char g_emptyText0[4];
+extern char g_emptyText1[4];
+extern char g_emptyText2[4];
+extern char g_emptyText3[4];
+extern char g_emptyText4[4];
+extern char g_emptyText5[4];
+extern char g_emptyText6[4];
 
 extern int g_compassTexture;
 extern float g_mapScale;
@@ -181,7 +170,6 @@ extern int g_formation6[6][6];
 extern int g_formation7[6][7];
 extern int g_formation8[6][8];
 
-// Widget builders.
 void __fastcall SetWidgetContext(VAPI *api, dword owner);
 int __fastcall CreateRadioControl(int id, float x, float y, float w, float h, int style);
 int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, const char *text, int param);

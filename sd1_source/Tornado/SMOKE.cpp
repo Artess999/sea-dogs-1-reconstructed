@@ -3,8 +3,6 @@
 #include <math.h>
 #include "TORNADO.h"
 
-// The 0x83B0-byte smoke mesh object allocated by Tornado::Init.
-
 TORNADO_SMOKE::TORNADO_SMOKE(int texture)
 {
     int i;

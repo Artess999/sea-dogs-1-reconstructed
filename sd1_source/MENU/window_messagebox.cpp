@@ -14,18 +14,12 @@
 #include "MENU_helpers.h"
 #include "w_messagebox.h"
 
-// ---------------------------------------------------------------------------
-// Message box window (vtable 0x1001A258, 0x9B4 bytes).
-// ---------------------------------------------------------------------------
-
-// ref 0x10008190
 MessageBoxWindow::MessageBoxWindow()
 {
     m_ui2d = 0;
     m_backgroundImage = -1;
 }
 
-// ref 0x100081E0
 MessageBoxWindow::~MessageBoxWindow()
 {
     UI_2D *d = m_ui2d;
@@ -38,7 +32,6 @@ MessageBoxWindow::~MessageBoxWindow()
         g_api2d->ReleaseSprite(m_backgroundImage);
 }
 
-// ref 0x10008220 (slot 0)
 void MessageBoxWindow::Create()
 {
     m_ui2d = new UI_2D(g_vapi, 0);
@@ -66,7 +59,6 @@ void MessageBoxWindow::Create()
     m_buttonCount = 0;
 }
 
-// ref 0x10008410 (slot 1)
 void MessageBoxWindow::Show()
 {
     if (!m_created)
@@ -81,7 +73,6 @@ void MessageBoxWindow::Show()
     m_redraw = 1;
 }
 
-// ref 0x10008470 (slot 4)
 int MessageBoxWindow::Update()
 {
     if (m_refresh)
@@ -101,7 +92,6 @@ int MessageBoxWindow::Update()
     return 1;
 }
 
-// ref 0x10008500 (slot 5)
 int MessageBoxWindow::MouseMove(int delta)
 {
     POINT pt;
@@ -110,10 +100,6 @@ int MessageBoxWindow::MouseMove(int delta)
     return 1;
 }
 
-// ref 0x10008540 (slot 6)
-// The reference switch tables at 0x100086D4 (jump targets) and 0x100086E8
-// (27-byte case index map, listed as sub_100086E8 in the IDA inventory) are
-// compiler-generated data for this switch, not a separate source function.
 int MessageBoxWindow::Input(int msg, int wParam, int lParam)
 {
     POINT pt;
@@ -163,7 +149,6 @@ int MessageBoxWindow::Input(int msg, int wParam, int lParam)
     return 1;
 }
 
-// ref 0x10008710
 void MessageBoxWindow::OpenDialog(int surface, char *source, int callbackData, int flags, int callback)
 {
     m_callbackData = callbackData;
@@ -234,7 +219,6 @@ void MessageBoxWindow::OpenDialog(int surface, char *source, int callbackData, i
     m_callback = (MENU_BOX_CALLBACK)callback;
 }
 
-// ref 0x10008A20
 void __fastcall MessageBoxButtonNotify(CButton *button, MessageBoxWindow *window)
 {
     int state = button->m_state;
@@ -286,7 +270,6 @@ void __fastcall MessageBoxButtonNotify(CButton *button, MessageBoxWindow *window
     window->m_redraw = 1;
 }
 
-// ref 0x10008B40
 void __fastcall MessageBoxEditNotify(CEdit *edit, MessageBoxWindow *window)
 {
     window->m_redraw = 1;

@@ -16,13 +16,6 @@ static const char *__fastcall FindMarker(const char *text, const char *marker)
     int textLength;
     int markerLength;
     int scanPosition;
-    /*
-     * Mirrors the reference's spilled-length tail test: spilledLength is
-     * assigned the same non-empty length inside the loop guard and is only
-     * read on the unreachable textLength <= 0 path (the earlier strlen guard
-     * already rejected empty strings). VC6 emits C4700 for that dead path, but
-     * this is the exact source shape that produces the reference 177-byte code.
-     */
     int spilledLength;
     if (!text || !marker)
         goto fail;

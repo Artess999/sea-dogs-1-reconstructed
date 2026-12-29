@@ -3,7 +3,6 @@
 #include <math.h>
 #include "EXPLOSION_X.h"
 
-// The "fire.tf" texture handle shared by all sprite effects (init -1).
 static long g_fireTexture = INVALID_TEXTURE;
 
 EXPLOSION_X_ITEM::EXPLOSION_X_ITEM(EXPLOSION_X_MANAGER *owner)

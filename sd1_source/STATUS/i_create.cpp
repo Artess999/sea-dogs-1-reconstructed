@@ -4,7 +4,6 @@
 #include "STATUS.h"
 #include "ui_2d.h"
 
-// 0x100049D0
 void __fastcall STATUS_GetIniRect(const char *app, const char *key, int flags, int dx, int dy, int surface, RECT *out)
 {
     const char *value = g_path->GetString(app, key);
@@ -30,7 +29,6 @@ void __fastcall STATUS_GetIniRect(const char *app, const char *key, int flags, i
     }
 }
 
-// 0x100052B0
 void __fastcall STATUS_ParseRect(const char *value, RECT *rect, int *outX, int *outY)
 {
     int coordY;
@@ -98,7 +96,6 @@ void __fastcall STATUS_ParseRect(const char *value, RECT *rect, int *outX, int *
     *outY = resultY;
 }
 
-// 0x100054E0
 int __fastcall STATUS_CreateText(const char *app, const char *key, int surface, STATUS_ITEM_DESC *desc)
 {
     int alreadyScaled = 1;
@@ -209,7 +206,6 @@ int __fastcall STATUS_CreateText(const char *app, const char *key, int surface, 
     return 1;
 }
 
-// 0x100058F0
 CEdit *__fastcall STATUS_CreateEdit(const char *app, const char *key, int surface, int id, int callback, void *thisArg,
                                     UI_2D *wrapper)
 {
@@ -304,7 +300,6 @@ CEdit *__fastcall STATUS_CreateEdit(const char *app, const char *key, int surfac
     return edit;
 }
 
-// 0x10005C40
 int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface, STATUS_LABEL_DESC *desc, int baseX,
                                   int baseY, int textFlags, int drawNow)
 {
@@ -319,7 +314,7 @@ int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface,
     if (!desc)
         return 0;
     memset(desc, 0, 0x174);
-    desc->m_color = 6541055;  // 0x63CEFF
+    desc->m_color = 6541055;
     value = g_path->GetString(app, key);
     if (!strlen(value))
         return 0;
@@ -423,7 +418,6 @@ int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface,
     return 1;
 }
 
-// 0x10006110
 int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface, int id, int stateFlags,
                                    int buttonFlags, int callback, void *thisArg, STATUS_ITEM_DESC *desc, UI_2D *wrapper)
 {

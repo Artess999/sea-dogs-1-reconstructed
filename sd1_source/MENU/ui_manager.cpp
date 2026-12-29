@@ -1,9 +1,5 @@
 #include "MENU_helpers.h"
 
-// UI_MANAGER methods (reference 0x100124A0..0x10012820).  Kept in a
-// separate TU from GetMenuCursorPos so /Ob2 does not inline the cursor helper.
-
-// 0x100124A0
 UI_MANAGER::UI_MANAGER()
 {
     m_count = 0;
@@ -16,7 +12,6 @@ UI_MANAGER::~UI_MANAGER()
 {
 }
 
-// 0x100124C0
 void UI_MANAGER::Add(void *widget)
 {
     if (!widget)
@@ -45,7 +40,6 @@ void UI_MANAGER::Add(void *widget)
     m_pressed = 0;
 }
 
-// 0x10012540
 int UI_MANAGER::Remove(void *widget)
 {
     if (widget)
@@ -80,7 +74,6 @@ int UI_MANAGER::Remove(void *widget)
     return result;
 }
 
-// 0x100125C0
 int UI_MANAGER::Update()
 {
     if (m_count <= 0)
@@ -109,7 +102,6 @@ int UI_MANAGER::Update()
     return 1;
 }
 
-// 0x100126A0
 int UI_MANAGER::MouseMove(int delta)
 {
     if (m_count <= 0)
@@ -142,7 +134,6 @@ int UI_MANAGER::MouseMove(int delta)
     return 1;
 }
 
-// 0x10012770
 int UI_MANAGER::Notify(void *message)
 {
     int n = m_count;
@@ -154,7 +145,6 @@ int UI_MANAGER::Notify(void *message)
     return 1;
 }
 
-// 0x100127B0
 void UI_MANAGER::BringToFront(int index)
 {
     if (index < 0)
@@ -180,7 +170,6 @@ void UI_MANAGER::BringToFront(int index)
     m_pressed = 0;
 }
 
-// 0x10012820
 int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
 {
     if (m_count <= 0)

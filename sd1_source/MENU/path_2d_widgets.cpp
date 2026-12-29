@@ -2,10 +2,6 @@
 #include "MENU.h"
 #include "MENU_2d.h"
 
-// Kept out of path_2d.cpp so /Ob2 does not inline CControl::~CControl
-// into the widget creation failure paths; the reference calls it out of line.
-
-// 0x1000FEE0
 CButton *UI_2D::CreateButton(int id, RECT *rc, int state, int flags, UI_NOTIFY callback, dword user)
 {
     CButton *w = new CButton((API2D *)m_owner);
@@ -23,7 +19,6 @@ CButton *UI_2D::CreateButton(int id, RECT *rc, int state, int flags, UI_NOTIFY c
     return w;
 }
 
-// 0x1000FF80
 CEdit *UI_2D::CreateTextPanel(int id, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
                               UI_NOTIFY callback, dword user)
 {
@@ -43,7 +38,6 @@ CEdit *UI_2D::CreateTextPanel(int id, RECT *rc, FONT *font, const char *fontName
     return w;
 }
 
-// 0x10010020
 CScrollBar *UI_2D::CreateEditBox(int id, RECT *rc, int pageSize, UI_NOTIFY callback, dword user)
 {
     CScrollBar *w = new CScrollBar;
@@ -62,7 +56,6 @@ CScrollBar *UI_2D::CreateEditBox(int id, RECT *rc, int pageSize, UI_NOTIFY callb
     return w;
 }
 
-// 0x100100C0
 void UI_2D::AttachEditBoxButtons(CScrollBar *edit, RECT *rc1, RECT *rc2, int state, int baseFlags)
 {
     if (!edit)

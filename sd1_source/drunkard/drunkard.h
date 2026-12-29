@@ -12,18 +12,8 @@
 #include "service.h"
 #include "sound_api.h"
 
-// drunkard.dll: tavern drunkard entity.  The 0x2333C-byte object is a
-// multiple-inheritance class:
-//   +0x000  DRUNKARD_MIDDLE (Entity -> shared 0x158 base -> 0x14-byte layer)
-//   +0x16C  DRUNKARD_IDF    (IDF record file reader, 0x222C8 bytes)
-//   +0x22434 DRUNKARD own state (animation table, queues, handles, buffers)
-
 #define DRUNKARD_MAX_ANIMS 35
 
-// Animation-types IDF reader (0x222C8 bytes): the 0x222C0 IDF layout plus the
-// two trailing dwords at +0x222C0.  It stays standalone because deriving from
-// IDF changes the constructor's vtable setup and breaks the reference
-// DRUNKARD/CreateEntity codegen and vtables.
 class DRUNKARD_IDF
 {
 public:
@@ -36,63 +26,48 @@ public:
     BOOL LoadRecord(int index);
     const char *FindField(int record, const char *fieldName);
 
-    dword m_header0;                               // +0x0004
-    int m_recordCount;                             // +0x0008
-    dword m_header2;                               // +0x000C
-    dword m_fieldCount;                            // +0x0010
-    IDF_FIELD m_fields[32];                        // +0x0014 .. +0x1093
-    dword m_cacheEnabled;                          // +0x1094
-    int m_cacheCount;                              // +0x1098
-    int m_cacheNext;                               // +0x109C
-    int m_cacheIds[32];                            // +0x10A0 .. +0x111F
-    IDF_CACHE_ENTRY m_cache[32];                   // +0x1120 .. +0x2219F
-    HANDLE m_hFile;                                // +0x221A0
-    int m_currentRecord;                           // +0x221A4
-    dword unk_221A8;                               // +0x221A8
-    char m_filename[MAX_PATH];                     // +0x221AC .. +0x222AF
-    dword *m_offsets;                              // +0x222B0
-    dword *m_keys;                                 // +0x222B4
-    dword m_lastFindRecord;                        // +0x222B8
-    int m_lastFieldIndex;                          // +0x222BC
-    dword unk_222C0[2];                            // +0x222C0 .. +0x222C7
+    dword m_header0;
+    int m_recordCount;
+    dword m_header2;
+    dword m_fieldCount;
+    IDF_FIELD m_fields[32];
+    dword m_cacheEnabled;
+    int m_cacheCount;
+    int m_cacheNext;
+    int m_cacheIds[32];
+    IDF_CACHE_ENTRY m_cache[32];
+    HANDLE m_hFile;
+    int m_currentRecord;
+    dword unk_221A8;
+    char m_filename[MAX_PATH];
+    dword *m_offsets;
+    dword *m_keys;
+    dword m_lastFindRecord;
+    int m_lastFieldIndex;
+    dword unk_222C0[2];
 };
 
-// One animation-table entry (76 bytes) parsed from the character animation
-// IDF file.  The matched 45x45 name table row index selects the slot; the
-// file's "class" field is the selection weight.
 struct DRUNKARD_ANIM
 {
-    char name[56];     // +0x00
-    int start_action;  // +0x38
-    int end_action;    // +0x3C
-    dword unk_40;      // +0x40
-    dword unk_44;      // +0x44
-    int priority;      // +0x48
+    char name[56];
+    int start_action;
+    int end_action;
+    dword unk_40;
+    dword unk_44;
+    int priority;
 };
 
-// Model/frame object returned through VAPI and the animation service.
 struct DRUNKARD_FRAME
 {
-    byte unk_00[0x20];  // +0x00 .. +0x1F
-    dword flags;        // +0x20
-    char name[4];       // +0x24
+    byte unk_00[0x20];
+    dword flags;
+    char name[4];
 };
 
-// Typed cursor over the variable-length type 0x7E9 payload. The word view
-// reads the leading length and the tail dwords; the byte view skips the
-// variable-length model name between them.
-// Model instance returned by VAPI::v40: flags at +0x0C, current render
-// object at +0x10, animation outputs at +0x110..+0x150.
-
-// The shared 0x158-byte base prefix (same family as the shared GAME_ENTITY base):
-// nine Entity slots followed by the SetValue/SetAllValues pair.
-
-// Intermediate derived class (vtable identical to the base); its 0x14 bytes
-// move the second base to +0x16C.
 class DRUNKARD_MIDDLE : public GAME_ENTITY
 {
 public:
-    dword unk_158[5];  // +0x158 .. +0x16B
+    dword unk_158[5];
 };
 
 class DRUNKARD : public DRUNKARD_MIDDLE
@@ -110,60 +85,60 @@ public:
 
     void LoadAnimSet(const char *filename);
 
-    DRUNKARD_IDF m_file;                        // +0x16C .. +0x22433
-    VAPI *m_api;                                // +0x22434
-    SERVICE *m_service;                         // +0x22438
-    dword m_accum;                              // +0x2243C
-    dword m_modelHandle;                        // +0x22440
-    dword m_animObject;                         // +0x22444
-    dword unk_22448;                            // +0x22448
-    dword m_frame;                              // +0x2244C
-    dword m_frameEnd;                           // +0x22450
-    byte unk_22454[0x0C];                       // +0x22454 .. +0x2245F
-    GAME_ENTITY *m_target;                      // +0x22460
-    byte unk_22464[0x0C];                       // +0x22464 .. +0x2246F
-    dword m_trackKeyBase;                       // +0x22470
-    dword m_trackKeyBase2;                      // +0x22474
-    DRUNKARD_FRAME *m_btl1[5];                  // +0x22478 .. +0x2248B
-    DRUNKARD_FRAME *m_btl2[5];                  // +0x2248C .. +0x2249F
-    DRUNKARD_FRAME *m_mug1[5];                  // +0x224A0 .. +0x224B3
-    DRUNKARD_FRAME *m_mug2[5];                  // +0x224B4 .. +0x224C7
-    int m_btl1Count;                            // +0x224C8
-    int m_btl2Count;                            // +0x224CC
-    int m_mug1Count;                            // +0x224D0
-    int m_mug2Count;                            // +0x224D4
-    SOUND_API *m_soundService;                  // +0x224D8
-    dword unk_224DC;                            // +0x224DC
-    dword unk_224E0;                            // +0x224E0 (Init -1)
-    byte unk_224E4[8];                          // +0x224E4 .. +0x224EB
-    DRUNKARD_ANIM m_anims[DRUNKARD_MAX_ANIMS];  // +0x224EC .. +0x22F4F
-    byte unk_22F50[0x17C];                      // +0x22F50 .. +0x230CB
-    int m_totalWeight;                          // +0x230CC
-    dword m_queue[17];                          // +0x230D0 .. +0x23113 (indices 0..14 used)
-    byte unk_23114[0x34];                       // +0x23114 .. +0x23147
-    char m_slot;                                // +0x23148
-    byte unk_23149[7];                          // +0x23149 .. +0x2314F
-    dword unk_23150;                            // +0x23150
-    byte unk_23154[0x18];                       // +0x23154 .. +0x2316B
-    dword m_animHandle;                         // +0x2316C
+    DRUNKARD_IDF m_file;
+    VAPI *m_api;
+    SERVICE *m_service;
+    dword m_accum;
+    dword m_modelHandle;
+    dword m_animObject;
+    dword unk_22448;
+    dword m_frame;
+    dword m_frameEnd;
+    byte unk_22454[0x0C];
+    GAME_ENTITY *m_target;
+    byte unk_22464[0x0C];
+    dword m_trackKeyBase;
+    dword m_trackKeyBase2;
+    DRUNKARD_FRAME *m_btl1[5];
+    DRUNKARD_FRAME *m_btl2[5];
+    DRUNKARD_FRAME *m_mug1[5];
+    DRUNKARD_FRAME *m_mug2[5];
+    int m_btl1Count;
+    int m_btl2Count;
+    int m_mug1Count;
+    int m_mug2Count;
+    SOUND_API *m_soundService;
+    dword unk_224DC;
+    dword unk_224E0;
+    byte unk_224E4[8];
+    DRUNKARD_ANIM m_anims[DRUNKARD_MAX_ANIMS];
+    byte unk_22F50[0x17C];
+    int m_totalWeight;
+    dword m_queue[17];
+    byte unk_23114[0x34];
+    char m_slot;
+    byte unk_23149[7];
+    dword unk_23150;
+    byte unk_23154[0x18];
+    dword m_animHandle;
 
     union
     {
         dword u;
         float f;
-    } m_wordFloat;  // +0x23170
+    } m_wordFloat;
 
-    byte unk_23174[8];               // +0x23174 .. +0x2317B
-    dword unk_2317C;                 // +0x2317C
-    byte unk_23180[4];               // +0x23180 .. +0x23183
-    dword m_screenSize[2];           // +0x23184 .. +0x2318B
-    DRUNKARD_FRAME *m_currentFrame;  // +0x2318C
-    dword m_active;                  // +0x23190
-    char m_modelName[0x50];          // +0x23194 .. +0x231E3
-    char m_modelPath[0x50];          // +0x231E4 .. +0x23233
-    dword m_mode;                    // +0x23234
-    int m_prevChoice;                // +0x23238
-    char m_animFile[0x100];          // +0x2323C .. +0x2333B
+    byte unk_23174[8];
+    dword unk_2317C;
+    byte unk_23180[4];
+    dword m_screenSize[2];
+    DRUNKARD_FRAME *m_currentFrame;
+    dword m_active;
+    char m_modelName[0x50];
+    char m_modelPath[0x50];
+    dword m_mode;
+    int m_prevChoice;
+    char m_animFile[0x100];
 };
 
 #endif

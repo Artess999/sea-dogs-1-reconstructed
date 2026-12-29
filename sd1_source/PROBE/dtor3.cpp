@@ -1,9 +1,5 @@
 #include <windows.h>
 
-// Probe: does VC6 put a non-empty virtual destructor body inside the scalar
-// deleting destructor (??_G), or does it emit ??_G as a wrapper that calls
-// ??1Derived? The reference's slot 0 is one 73-byte body with the work inline.
-
 int g_counter = 0;
 
 extern "C" void g_work(int v)
@@ -30,7 +26,6 @@ public:
     char pad[0x40];
 };
 
-// A: destructor with a body, defined in the class
 class A : public Base
 {
 public:
@@ -49,7 +44,6 @@ public:
     }
 };
 
-// B: destructor with a body, defined out of line
 class B : public Base
 {
 public:

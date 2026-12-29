@@ -1,5 +1,3 @@
-// Module initialized data and strings, reference address order.
-// Generated from the reference .data block (module code-referenced entries).
 #include "INTRODUCTION_NEW.h"
 #include "api2d.h"
 
@@ -7,7 +5,6 @@ char g_strDefaultValue[2] = "0";
 char g_iniKeyDelim[4] = "#";
 char g_atKeyDelim[4] = "@";
 
-// Module BSS globals and state.
 dword g_surfaceDefault = -1;
 float g_scaleX = 1.0f;
 float g_scaleY = 1.0f;

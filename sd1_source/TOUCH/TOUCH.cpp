@@ -90,5 +90,3 @@ long TOUCH::ProcessMessage(LPBYTE pData)
     }
     return 1;
 }
-
-// Hook smoke test: the pre-commit report refresh must cover TOUCH.

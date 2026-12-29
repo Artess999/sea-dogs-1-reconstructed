@@ -6,9 +6,6 @@ static ENGINE_SERVER *EngineServer()
     return ViewAs<ENGINE_SERVER>(&g_server);
 }
 
-// ---------------------------------------------------------------------------
-// WinMain 0x417b20.
-// ---------------------------------------------------------------------------
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int)
 {
 
@@ -61,9 +58,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int)
     return Msg.wParam;
 }
 
-// ---------------------------------------------------------------------------
-// Engine window procedure 0x417c80.
-// ---------------------------------------------------------------------------
 LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam)
 {
     RECT Rect;
@@ -86,8 +80,6 @@ LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam
                 g_server.m_cursorMode = g_server.m_savedCursorMode;
                 g_server.SetFrameFlags(g_savedFrameFlags);
                 g_server.SetSoundEnabled(1);
-                // A float-typed zero store yields the reference allocation
-                // (wParam=ebx, lParam=edi) in the VC6 build (notes/engine.md).
                 *(float *)&Rect.left = 0.0f;
                 Rect.top = 0;
                 Rect.right = g_server.m_config.windowWidth;
@@ -167,10 +159,6 @@ defproc:
     return DefWindowProcA(hWnd, Msg, wParam, lParam);
 }
 
-// ---------------------------------------------------------------------------
-// MCI AVI player: 0x417f30 Play, 0x418060 Stop.
-// (0x417f20 SetWnd is already implemented in b_small_classes.cpp.)
-// ---------------------------------------------------------------------------
 MCIERROR ENGINE_MCI_VIDEO::Play(const char *fileName)
 {
     if (m_device)
@@ -214,9 +202,6 @@ MCIERROR ENGINE_MCI_VIDEO::Stop()
     return err;
 }
 
-// ---------------------------------------------------------------------------
-// 0x418100: store a global dword and return it.
-// ---------------------------------------------------------------------------
 dword ENGINE::SetClipScaleB(dword value)
 {
     memcpy(&g_clipScaleB, &value, sizeof(g_clipScaleB));

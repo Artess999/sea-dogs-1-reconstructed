@@ -1,6 +1,3 @@
-// The engine's key table lives in its own translation unit, as in the
-// reference (three module objects): the terminal's slot-5 handler then calls it
-// as an external function, so VC6 keeps the try/catch frame.
 #include <windows.h>
 #include "MESSAGE_TERMINAL.h"
 

@@ -7,14 +7,10 @@
 extern const float g_f_zero;
 extern const double g_d_zero;
 
-// Canonical owners for shared core objects:
-//   0x77DD28  G01 g_server (SERVER; 0x421D90 is G02 ENGINE_SERVER::GetCoreIndex)
-//   0x7C55DC  G01 g_layerList (LAYER*[0x400]; 0x4125C0 is G09 LAYER::GetEntity)
 class ENGINE_ENTITY;
 
-extern SERVER g_server;  // 0x77DD28 (G01)
+extern SERVER g_server;
 
-// Global collision query workspace (reference 0x439E20).
 CollisionQueryState g_collisionQuery;
 
 static inline GAME_VECTOR MakeCollisionVector(float x, float y, float z)
@@ -22,7 +18,6 @@ static inline GAME_VECTOR MakeCollisionVector(float x, float y, float z)
     GAME_VECTOR result = {x, y, z};
     return result;
 }
-
 
 void *CollisionWorld::TestObject(CollisionObject *obj)
 {

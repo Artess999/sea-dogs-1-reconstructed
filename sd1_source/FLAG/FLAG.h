@@ -12,18 +12,12 @@
 #include "vapi.h"
 #include "service.h"
 
-// FLAG.dll: cloth flag entity. The object is 0x1B0 bytes: the shared 0x158
-// entity base (render parameters, matrix and 6 values), then the flag mesh,
-// wave and wind state.
-
-// Four-double homogeneous vector (x, y, z, w). w is 1 for points and 0 for
-// directions; the constructor helpers below are emitted out of line.
 struct FLAG_VEC4
 {
-    double x;  // +0x00
-    double y;  // +0x08
-    double z;  // +0x10
-    double w;  // +0x18
+    double x;
+    double y;
+    double z;
+    double w;
 
     FLAG_VEC4()
     {
@@ -34,7 +28,6 @@ struct FLAG_VEC4
     FLAG_VEC4 &operator=(const FLAG_VEC4 &other);
 };
 
-// Point (w = 1) and direction (w = 0) constructors.
 struct FLAG_POINT : FLAG_VEC4
 {
     FLAG_POINT(double xValue, double yValue, double zValue);
@@ -45,12 +38,8 @@ struct FLAG_DIRECTION : FLAG_VEC4
     FLAG_DIRECTION(double xValue, double yValue, double zValue);
 };
 
-// out = left + right, w = 1.
 FLAG_VEC4 &__fastcall FLAG_AddVectors(FLAG_VEC4 &out, const FLAG_VEC4 &left, const FLAG_VEC4 &right);
 
-// Inline vector helpers. Returning by value goes through the out-of-line copy
-// constructor/operator= (folded to one body by the linker), producing the
-// same construct/copy/assign sequence as the reference.
 inline FLAG_VEC4 FLAG_ScaleVec(const FLAG_VEC4 &vec, double scale, double wCoord)
 {
     return FLAG_VEC4(vec.x * scale, vec.y * scale, vec.z * scale, wCoord);
@@ -98,63 +87,56 @@ inline FLAG_DIRECTION FLAG_DirNeg(const FLAG_VEC4 &vec)
     return FLAG_DIRECTION(-vec.x, -vec.y, -vec.z);
 }
 
-// Ship entity fetched by VAPI::v40(m_refId) for the 'Z' message.
 struct FLAG_SHIP
 {
-    byte pad_000[0x120];  // +0x00 .. +0x11F
-    float m_boundsBY;     // +0x120 GAME_ENTITY::m_boundsB.y
+    byte pad_000[0x120];
+    float m_boundsBY;
 };
 
 extern float g_waveBase;
 
-// Camera/view record returned by VAPI::v75(VAPI::v73(index)).
 struct FLAG_VIEW
 {
-    byte pad_000[0x18];  // +0x00 .. +0x17
-    CVECTOR pos;         // +0x18 .. +0x20
-    byte pad_024[0x20];  // +0x24 .. +0x43
-    float m_tan;         // +0x44
-    byte pad_048[0x0C];  // +0x48 .. +0x53
-    int m_width;         // +0x54
+    byte pad_000[0x18];
+    CVECTOR pos;
+    byte pad_024[0x20];
+    float m_tan;
+    byte pad_048[0x0C];
+    int m_width;
 };
 
-// One cloth vertex (0x28 bytes): x/y/z, surface normal, uv, colour.
 struct FLAG_VERTEX
 {
-    float x;         // +0x00
-    float y;         // +0x04
-    float z;         // +0x08
-    float m_normalX;  // +0x0C (1.0)
-    float m_normalY;  // +0x10 (0.0)
-    float m_normalZ;  // +0x14 (0.0)
-    float u;         // +0x18
-    float v;         // +0x1C
-    dword color;     // +0x20
-    dword specular;  // +0x24 (0)
+    float x;
+    float y;
+    float z;
+    float m_normalX;
+    float m_normalY;
+    float m_normalZ;
+    float u;
+    float v;
+    dword color;
+    dword specular;
 };
 
-// One cloth triangle (0x10 bytes).
 struct FLAG_FACE
 {
-    dword i0;     // +0x00
-    dword i1;     // +0x04
-    dword i2;     // +0x08
-    dword color;  // +0x0C
+    dword i0;
+    dword i1;
+    dword i2;
+    dword color;
 };
 
-// Mesh container pointed to by the base +0x10 slot (0x1C bytes).
 struct FLAG_MESH
 {
-    dword m_flags;          // +0x00 (0)
-    FLAG_VERTEX *vertices;  // +0x04
-    FLAG_FACE *faces;       // +0x08
-    int vertexCount;        // +0x0C
-    int faceCount;          // +0x10
-    dword unk_14;           // +0x14 (0)
-    dword unk_18;           // +0x18 (-1)
+    dword m_flags;
+    FLAG_VERTEX *vertices;
+    FLAG_FACE *faces;
+    int vertexCount;
+    int faceCount;
+    dword unk_14;
+    dword unk_18;
 };
-
-// The shared 0x158 entity base with SetValue/SetAllValues virtuals.
 
 class FLAG : public GAME_ENTITY
 {
@@ -179,30 +161,30 @@ public:
     int Render(dword timeAccum, dword viewIndex);
     void UpdateWave(dword delta);
 
-    SERVICE *m_service;              // +0x158 context 2 service (rendering)
-    COORDINATOR *m_coordinator;      // +0x15C coordinator entity
-    int m_lastCoord;                 // +0x160 last coordinator GetInt(1)
-    byte m_ready;                    // +0x164 timer expired / LOD enabled
-    byte pad_165[3];                 // +0x165 .. +0x167
-    int m_timer;                     // +0x168 100-frame warm-up countdown
-    dword m_timeAccum;               // +0x16C accumulated delta (Realize)
-    int m_countdown;                 // +0x170 state-2 skip countdown
-    int unk_174;                     // +0x174 (-1 after Init, cleared by Render)
-    dword m_segments;                // +0x178 segments (10 / 30)
-    float m_width;                   // +0x17C width (0.02 / 0.006)
-    float m_length;                  // +0x180 length (0.05 / 0.15)
-    dword m_phase;                   // +0x184 phase accumulator
-    dword m_waveTimer;               // +0x188 wave timer
-    float m_angleOffset;             // +0x18C coordinator angle offset
-    int m_waveActive;                // +0x190 wave active flag
-    float m_waveStart;               // +0x194 wave start value
-    float m_waveTarget;              // +0x198 wave target value
-    float m_waveValue;               // +0x19C current wave value
-    int m_mode;                      // +0x1A0 0 default, 1 ("O"), 2 ("Q")
-    int m_state;                     // +0x1A4 LOD state (1/2/3, -1 init)
-    byte m_stopped;                  // +0x1A8 stopped flag
-    byte pad_1A9[3];                 // +0x1A9 .. +0x1AB
-    VAPI *m_api;                     // +0x1AC
+    SERVICE *m_service;
+    COORDINATOR *m_coordinator;
+    int m_lastCoord;
+    byte m_ready;
+    byte pad_165[3];
+    int m_timer;
+    dword m_timeAccum;
+    int m_countdown;
+    int unk_174;
+    dword m_segments;
+    float m_width;
+    float m_length;
+    dword m_phase;
+    dword m_waveTimer;
+    float m_angleOffset;
+    int m_waveActive;
+    float m_waveStart;
+    float m_waveTarget;
+    float m_waveValue;
+    int m_mode;
+    int m_state;
+    byte m_stopped;
+    byte pad_1A9[3];
+    VAPI *m_api;
 };
 
 #endif

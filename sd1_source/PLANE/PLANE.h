@@ -17,61 +17,47 @@
 #include "sound_api.h"
 #include "NAVIGATOR/NAVIGATOR.h"
 
-// PLANE.dll: fleet/ship AI controller. The object (0x34A4 bytes) owns a
-// 48-entry ship record table, three cannon descriptors and four ammunition
-// descriptors read from Cannons.idf and goods.idf, plus the fleet command
-// state and the two local IDF reader objects.
-
 struct PLANE_ENTITY : GAME_ENTITY
 {
-    SHIP_STATE m_state;  // +0x158 .. +0x22F
+    SHIP_STATE m_state;
 };
-
-// Ship logic objects use the shared 0xA60 PLAYER layout.
 
 struct PLANE_CANNON
 {
-    int m_id;           // +0x00 index from Cannons.idf (-1 none)
-    char m_name[64];    // +0x04
-    int m_reloadTime;   // +0x44
-    float m_fireRange;  // +0x48
-    int m_damage;       // +0x4C
+    int m_id;
+    char m_name[64];
+    int m_reloadTime;
+    float m_fireRange;
+    int m_damage;
 };
 
 struct PLANE_AMMO
 {
-    int m_id;           // +0x00 index from goods.idf (-1 none)
-    char m_name[64];    // +0x04
-    float m_rangeMod;   // +0x44
-    float m_damageMod;  // +0x48
-    float m_maxRange;   // +0x4C computed trajectory range
+    int m_id;
+    char m_name[64];
+    float m_rangeMod;
+    float m_damageMod;
+    float m_maxRange;
 };
 
 struct PLANE_RECORD
 {
-    int m_id;            // +0x00 entity id (-1 empty)
-    PLAYER *m_ship;      // +0x04 ship state
-    dword unk_08;        // +0x08
-    dword m_flags;       // +0x0C
-    int m_issued;        // +0x10 order issued this tick
-    int m_extCmd;        // +0x14 external command type
-    int m_extArg;        // +0x18 external command argument
-    dword unk_1C;        // +0x1C
-    dword unk_20;        // +0x20
-    dword unk_24;        // +0x24
-    int m_order;         // +0x28 current order type
-    int m_orderArg;      // +0x2C current order argument
-    dword m_payload[3];  // +0x30 order payload
-    int m_timer;         // +0x3C fire/tick timer
-    int m_targets[48];   // +0x40 linked group ids, terminated by <= 0
+    int m_id;
+    PLAYER *m_ship;
+    dword unk_08;
+    dword m_flags;
+    int m_issued;
+    int m_extCmd;
+    int m_extArg;
+    dword unk_1C;
+    dword unk_20;
+    dword unk_24;
+    int m_order;
+    int m_orderArg;
+    dword m_payload[3];
+    int m_timer;
+    int m_targets[48];
 };
-
-
-
-// IDF reader for the cannon and goods definition files. The object is
-// 0x222C0 bytes.
-
-// The base v1 entity class: Entity's nine slots plus SetValue/SetAllValues.
 
 class PLANE : public GAME_ENTITY
 {
@@ -81,42 +67,41 @@ public:
     virtual long ProcessMessage(dword, dword, dword);
     virtual long ProcessMessage(LPBYTE pData);
 
-    VAPI *m_api;                    // +0x158
-    SOUND_API *m_secondaryService;  // +0x15C
-    SERVICE *m_renderService;       // +0x160
-    int m_mode;                     // +0x164
-    int m_targetCursor;             // +0x168
-    PLAYER *m_currentShip;          // +0x16C current ship state
-    int *m_sideFlags;               // +0x170 current ship side flags array
-    PLANE_CANNON m_cannons[3];      // +0x174 .. +0x263
-    PLANE_AMMO m_ammo[4];           // +0x264 .. +0x3A3
-    PLANE_RECORD m_records[48];     // +0x3A4 .. +0x33A3
-    int m_count;                    // +0x33A4
-    NAV_SKY_EVENT m_command;        // +0x33A8 .. +0x348F
-    dword unk_3490;                 // +0x3490
-    dword unk_3494;                 // +0x3494
-    dword m_active;                 // +0x3498
-    int m_currentId;                // +0x349C
-    int m_hostileTargetCursor;      // +0x34A0
+    VAPI *m_api;
+    SOUND_API *m_secondaryService;
+    SERVICE *m_renderService;
+    int m_mode;
+    int m_targetCursor;
+    PLAYER *m_currentShip;
+    int *m_sideFlags;
+    PLANE_CANNON m_cannons[3];
+    PLANE_AMMO m_ammo[4];
+    PLANE_RECORD m_records[48];
+    int m_count;
+    NAV_SKY_EVENT m_command;
+    dword unk_3490;
+    dword unk_3494;
+    dword m_active;
+    int m_currentId;
+    int m_hostileTargetCursor;
 
-    // Non-virtual helpers (listed in reference code order).
-    int TickRecords();                                    // 0x10001DE0
-    int EvaluateOrders();                                 // 0x10001EB0
-    void UpdateAmmoSelection(int index, float distance);  // 0x10002010
-    float GetGroupRatio(int id, int *outSum, int *outTargetersStrength);  // 0x10002200
-    int BuildTargeters(int id, int *out);                 // 0x100022E0
-    void ChooseShipOrder(int index);                      // 0x100023D0
-    void AdvanceGroupOrder(int index, int delta);         // 0x10002650
-    int ProcessEngagements();                             // 0x100028C0
-    void UpdateFleetOrders();                             // 0x10002970
-    int UpdateShipEffects();                              // 0x10002B30
-    void HandleCommand2000(int id, int cmd, dword *arg);  // 0x10002D10
-    void SetShipOrder(int id, int cmd, dword *arg);       // 0x10002DB0
-    float GetFleetRatio();                                // 0x10003090
-    int UpdateTactics();                                  // 0x10003150
-    int AddShip(int id);                                  // 0x10003700
-    int IsOwnShip(int id);                                // 0x100037F0
-    int IsHostile(int idA, int idB);                      // 0x10003860
+    int TickRecords();
+    int EvaluateOrders();
+    void UpdateAmmoSelection(int index, float distance);
+    float GetGroupRatio(int id, int *outSum, int *outTargetersStrength);
+    int BuildTargeters(int id, int *out);
+    void ChooseShipOrder(int index);
+    void AdvanceGroupOrder(int index, int delta);
+    int ProcessEngagements();
+    void UpdateFleetOrders();
+    int UpdateShipEffects();
+    void HandleCommand2000(int id, int cmd, dword *arg);
+    void SetShipOrder(int id, int cmd, dword *arg);
+    float GetFleetRatio();
+    int UpdateTactics();
+    int AddShip(int id);
+    int IsOwnShip(int id);
+    int IsHostile(int idA, int idB);
 };
 
 #endif

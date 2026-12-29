@@ -1,11 +1,6 @@
 #ifndef _ENGINE_SERVER_TYPES_H_
 #define _ENGINE_SERVER_TYPES_H_
 
-// Canonical shared engine object layout and API declarations for the
-// reconstructed ENGINE groups.  The original engine had one declaration for
-// these objects; keeping a single definition here prevents the g01/g02/g06/
-// g03/g04/g05/g07/g10 views from drifting apart.
-
 #include <windows.h>
 #include <mmsystem.h>
 #include <stdlib.h>
@@ -20,7 +15,6 @@
 #include "cvector.h"
 #include "game_vector.h"
 
-// Forward declarations for platform interfaces used through pointers.
 struct IDirectDraw4;
 struct IDirectDrawSurface4;
 struct IDirectDrawGammaControl;
@@ -35,19 +29,6 @@ struct IDirectDrawClipper;
 class FontTexturePage;
 class PLAYER;
 
-// ---------------------------------------------------------------------------
-// Indexed data file reader (embedded in SERVER at +0x0824).
-// ---------------------------------------------------------------------------
-
-// Small API object embedded in SERVER at +0x498F4.
-// Its virtual slots mirror the nine-slot Entity layout (see entity.h):
-// slot 2 (+0x08) f2, slot 3 (+0x0C) Execute, slot 4 (+0x10) Realize,
-// slot 5 (+0x14) ProcessMessage(DWORD,DWORD,DWORD), slot 6 (+0x18)
-// ProcessMessage(LPBYTE), slot 7 (+0x1C) LoadState, slot 8 (+0x20)
-// CreateState.  Slot 2 stays the f2 placeholder: its reference body is a bare
-// zero return with no semantic name evidence.  The ProcessMessage overloads
-// are declared pointer-first because VC6 emits overloaded virtuals in reverse
-// declaration order, which keeps slot 5 = three DWORDs and slot 6 = LPBYTE.
 class ENGINE_BASE
 {
 public:
@@ -112,132 +93,122 @@ public:
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
-    dword m_id;             // +0x04
-    dword m_serviceId;      // +0x08
-    dword m_flags;          // +0x0C
-    int m_texture;          // +0x10 (-1 when no cursor texture)
-    dword m_unk_14;         // +0x14
-    dword m_active;         // +0x18 (1)
-    dword unk_1C;           // +0x1C
-    dword m_refId;          // +0x20
-    dword unk_24;           // +0x24
-    dword m_level;          // +0x28
-    byte pad_02C[0x08];     // +0x2C .. +0x33
-    long m_linkId;          // +0x34
-    byte pad_038[0x08];     // +0x38 .. +0x3F
-    dword m_categoryFlags;  // +0x40
-    byte pad_044[0x0C];     // +0x44 .. +0x4F
-    PLAYER *m_owner;        // +0x50
-    byte pad_054[0x28];     // +0x54 .. +0x7B
-    dword unk_7C;           // +0x7C
-    byte pad_080[0x04];     // +0x80 .. +0x83
-    int m_matrix[16];       // +0x84 .. +0xC3 (camera matrix)
-    byte pad_0C4[0x20];     // +0xC4 .. +0xE3
-    float unk_E4;           // +0xE4
-    byte pad_0E8[0x1C];     // +0xE8 .. +0x103
-    dword m_angles[3];     // +0x104 .. +0x10F
-    CVECTOR m_boundsB;     // +0x110 .. +0x11B
-    CVECTOR m_boundsA;     // +0x11C .. +0x127
-    CVECTOR unk_128;       // +0x128 .. +0x133
-    float m_boundsRadius;  // +0x134
-    dword m_unk_138;       // +0x138
-    dword m_unk_13C;       // +0x13C
+    dword m_id;
+    dword m_serviceId;
+    dword m_flags;
+    int m_texture;
+    dword m_unk_14;
+    dword m_active;
+    dword unk_1C;
+    dword m_refId;
+    dword unk_24;
+    dword m_level;
+    byte pad_02C[0x08];
+    long m_linkId;
+    byte pad_038[0x08];
+    dword m_categoryFlags;
+    byte pad_044[0x0C];
+    PLAYER *m_owner;
+    byte pad_054[0x28];
+    dword unk_7C;
+    byte pad_080[0x04];
+    int m_matrix[16];
+    byte pad_0C4[0x20];
+    float unk_E4;
+    byte pad_0E8[0x1C];
+    dword m_angles[3];
+    CVECTOR m_boundsB;
+    CVECTOR m_boundsA;
+    CVECTOR unk_128;
+    float m_boundsRadius;
+    dword m_unk_138;
+    dword m_unk_13C;
 
     union
     {
-        float m_cameraParams[6];  // +0x140 .. +0x157
+        float m_cameraParams[6];
 
         struct
         {
-            float m_cameraPosX;    // +0x140
-            float m_cameraPosY;    // +0x144
-            float m_cameraPosZ;    // +0x148
-            float m_cameraAngleX;  // +0x14C
-            float m_cameraAngleY;  // +0x150
-            float m_cameraAngleZ;  // +0x154
+            float m_cameraPosX;
+            float m_cameraPosY;
+            float m_cameraPosZ;
+            float m_cameraAngleX;
+            float m_cameraAngleY;
+            float m_cameraAngleZ;
         };
     };
 
-    dword m_endSceneCountdown;  // +0x158
-    dword m_soundEnabled;       // +0x15C (sound enabled)
+    dword m_endSceneCountdown;
+    dword m_soundEnabled;
 };
 
-// Frame timer embedded in SERVER at +0x36B1C / +0x36B44.
 struct CSOUND_TIMER
 {
-    dword m_lastTick;          // +0x00
-    dword m_prevTick;          // +0x04
-    dword m_delta;             // +0x08
-    dword m_lastSecondFrames;  // +0x0C
-    dword m_framesThisSecond;  // +0x10
-    dword m_msThisSecond;      // +0x14
-    dword m_totalMs;           // +0x18
-    dword m_rolledOver;        // +0x1C
-    int m_scaleEnabled;        // +0x20
-    float m_scale;             // +0x24
+    dword m_lastTick;
+    dword m_prevTick;
+    dword m_delta;
+    dword m_lastSecondFrames;
+    dword m_framesThisSecond;
+    dword m_msThisSecond;
+    dword m_totalMs;
+    dword m_rolledOver;
+    int m_scaleEnabled;
+    float m_scale;
 
-    CSOUND_TIMER();  // 0x426350 (G03)
+    CSOUND_TIMER();
 
     ~CSOUND_TIMER()
     {
     }
 
-    dword Update();  // 0x426370 (G03)
+    dword Update();
 };
 
-// System message queue entry (SERVER +0x36B80, 12 bytes each).
 struct SYSTEM_MESSAGE
 {
-    dword message;  // +0x00
-    dword wParam;   // +0x04
-    dword lParam;   // +0x08
+    dword message;
+    dword wParam;
+    dword lParam;
 };
-
-// ---------------------------------------------------------------------------
-// G02 server support records.
-// ---------------------------------------------------------------------------
 
 struct SERVER_LAYER
 {
-    dword unk_00;       // +0x00 (printed as layer value)
-    byte unk_04[0x10];  // +0x04..+0x13
-    char name[0x20];    // +0x14..+0x33
+    dword unk_00;
+    byte unk_04[0x10];
+    char name[0x20];
 };
 
 struct SERVER_EVENT
 {
-    dword message;  // +0x00
-    dword wParam;   // +0x04
-    dword lParam;   // +0x08
+    dword message;
+    dword wParam;
+    dword lParam;
 };
 
 struct SERVER_MODULE
 {
-    HMODULE hModule;           // +0x00
-    void *(*createProc)(int);  // +0x04 (__cdecl, arg 0)
-    char name[0x20];           // +0x08..+0x27
-    dword refCount;            // +0x28
+    HMODULE hModule;
+    void *(*createProc)(int);
+    char name[0x20];
+    dword refCount;
 };
 
 struct SERVER_DATA
 {
-    char name[0x20];  // +0x00..+0x1F
-    int refCount;     // +0x20
+    char name[0x20];
+    int refCount;
 };
 
-// Message buffer used by SERVER at +0x37784 and LAYER at +0x3D4C.
 struct ENGINE_MESSAGE_BUFFER
 {
-    dword m_size;         // +0x00
-    dword m_message;      // +0x04
-    dword m_destination;  // +0x08
-    dword m_source;       // +0x0C
-    byte m_data[0x3FF0];  // +0x10
+    dword m_size;
+    dword m_message;
+    dword m_destination;
+    dword m_source;
+    byte m_data[0x3FF0];
 };
 
-// ---------------------------------------------------------------------------
-// Small API objects embedded in SERVER at +0x4778C .. +0x477BB.
-// ---------------------------------------------------------------------------
 class SERVER_API_BASE_4
 {
 public:
@@ -258,46 +229,34 @@ public:
     {
     }
 
-    virtual ~SERVER_API_4();                        // 0x41e710 / 0x41e740
-    virtual dword PlayMovie(const char *fileName);  // 0x4030d0
+    virtual ~SERVER_API_4();
+    virtual dword PlayMovie(const char *fileName);
 
-    dword m_unk_04;       // +0x04
-    dword m_monitorPage;  // +0x08 system-monitor debug page selector
+    dword m_unk_04;
+    dword m_monitorPage;
 };
 
-// Pointer view used by SERVER::m_exclusiveEntity (+0x36B14). Only the vtable
-// slot 3 Execute(delta) is called through this view (g01_server.cpp); slots
-// 1/2 (v01/v02) have no definitions, callers, or reference-name evidence and
-// keep the numbered placeholders.
 class EXCLUSIVE_ENTITY
 {
 public:
-    virtual ~EXCLUSIVE_ENTITY();        // slot 0
-    virtual void v01();                 // slot 1
-    virtual void v02();                 // slot 2
-    virtual void Execute(dword delta);  // slot 3 (+0x0C)
+    virtual ~EXCLUSIVE_ENTITY();
+    virtual void v01();
+    virtual void v02();
+    virtual void Execute(dword delta);
 };
 
 class LAYER;
 class ENGINE_ENTITY;
 
-// ---------------------------------------------------------------------------
-// Canonical SERVER implementation layout (0x49A80 bytes).  Alternate-view
-// field names that survive in individual reconstruction groups are kept as
-// anonymous unions at the same offsets; all layout differences now live in one
-// place.
-// ---------------------------------------------------------------------------
-// SERVER object layout and front-end methods.
 class SERVER
 {
 public:
-    // layout: layers A (20 x 52) and B (20 x 52)
     SERVER_LAYER m_layersA[20];
     SERVER_LAYER m_layersB[20];
 
     int m_tableLayerCount;
 
-    IDF m_idf;  // +0x0824..+0x22AE3 (0x222C0)
+    IDF m_idf;
 
     union
     {
@@ -305,10 +264,10 @@ public:
         byte m_zero_22AE4[0xB000];
     };
 
-    SERVER_DATA m_data[1024];  // +0x2DAE4..+0x36AE3
-    HANDLE m_mutex;            // +0x36AE4
+    SERVER_DATA m_data[1024];
+    HANDLE m_mutex;
 
-    dword m_exitCode;  // +0x36AE8
+    dword m_exitCode;
 
     int m_moduleCount;
     int m_dataCount;
@@ -320,9 +279,9 @@ public:
         EXCLUSIVE_ENTITY *m_exclusiveEntity;
     };
 
-    HWND m_hwnd;                    // +0x36B18
-    CSOUND_TIMER m_frameTimer;      // +0x36B1C..+0x36B43
-    CSOUND_TIMER m_secondaryTimer;  // +0x36B44..+0x36B6B
+    HWND m_hwnd;
+    CSOUND_TIMER m_frameTimer;
+    CSOUND_TIMER m_secondaryTimer;
 
     union
     {
@@ -330,11 +289,11 @@ public:
         dword m_deltaTime;
     };
 
-    dword m_unk_36B70;  // +0x36B70
+    dword m_unk_36B70;
 
     float m_timeScale;
 
-    dword m_unk_36B78;  // +0x36B78
+    dword m_unk_36B78;
 
     dword m_quitFlag;
 
@@ -350,8 +309,8 @@ public:
         dword m_messageCount;
     };
 
-    ENGINE_MESSAGE_BUFFER m_defaultMessage;  // +0x37784..+0x3B783
-    byte m_unk_3B784[0xC000];                // +0x3B784..+0x47783
+    ENGINE_MESSAGE_BUFFER m_defaultMessage;
+    byte m_unk_3B784[0xC000];
 
     union
     {
@@ -365,19 +324,19 @@ public:
         dword m_traceSize;
     };
 
-    ENGINE_CORE_API m_coreApi;    // +0x4778C..+0x47797
-    ENGINE_2D_API m_render2dApi;  // +0x47798..+0x477A3
-    ENGINE_SOUND_API m_soundApi;  // +0x477A4..+0x477AF
-    SERVER_API_4 m_movieApi;      // +0x477B0..+0x477BB
+    ENGINE_CORE_API m_coreApi;
+    ENGINE_2D_API m_render2dApi;
+    ENGINE_SOUND_API m_soundApi;
+    SERVER_API_4 m_movieApi;
 
     int m_savedState;
 
     int m_objectCount;
 
-    dword m_unk_477C4;       // +0x477C4
-    dword m_unk_477C8;       // +0x477C8
-    int m_messageAbort;      // +0x477CC
-    ENGINE_CONFIG m_config;  // +0x477D0..+0x478B3
+    dword m_unk_477C4;
+    dword m_unk_477C8;
+    int m_messageAbort;
+    ENGINE_CONFIG m_config;
 
     union
     {
@@ -397,9 +356,9 @@ public:
         dword m_layerCount;
     };
 
-    HANDLE m_auxHandle;  // +0x498B8
+    HANDLE m_auxHandle;
 
-    dword m_unk_498BC;  // +0x498BC
+    dword m_unk_498BC;
 
     union
     {
@@ -407,7 +366,7 @@ public:
         dword m_frameFlags;
     };
 
-    dword m_cursorTexture;  // +0x498C4 active cursor texture handle
+    dword m_cursorTexture;
 
     union
     {
@@ -415,64 +374,61 @@ public:
         dword m_cursorMode;
     };
 
-    POINT m_cursorPos;        // +0x498CC
-    POINT m_cursorCenter;     // +0x498D4
-    POINT m_cursorSaved;      // +0x498DC
-    dword m_timing[4];        // +0x498E4..+0x498F3
-    ENGINE_API_OBJECT m_api;  // +0x498F4..+0x49A53
+    POINT m_cursorPos;
+    POINT m_cursorCenter;
+    POINT m_cursorSaved;
+    dword m_timing[4];
+    ENGINE_API_OBJECT m_api;
 
-    dword m_restartRequested;  // +0x49A54
+    dword m_restartRequested;
 
-    dword m_overrideDelta;  // +0x49A58
+    dword m_overrideDelta;
 
-    int m_overrideDeltaValue;  // +0x49A5C
+    int m_overrideDeltaValue;
 
-    dword m_unk_49A60;  // +0x49A60
-    dword m_unk_49A64;  // +0x49A64
-    dword m_currentLayerIndex;  // +0x49A68
+    dword m_unk_49A60;
+    dword m_unk_49A64;
+    dword m_currentLayerIndex;
 
     int m_loadedModules;
 
     int m_logLoading;
 
-    dword m_frameActive;  // +0x49A74
+    dword m_frameActive;
 
-    dword m_exclusiveLayerActive;  // +0x49A78
+    dword m_exclusiveLayerActive;
 
-    dword m_savedCursorMode;  // +0x49A7C
-    SERVER();           // 0x41e530
-    ~SERVER();          // 0x41e760
+    dword m_savedCursorMode;
+    SERVER();
+    ~SERVER();
 
-    MCIERROR PlayMovie(const char *fileName);                                   // 0x41e7a0
-    dword ProcessSystemMessages_Direct(DWORD Msg, DWORD wParam, DWORD lParam);  // 0x41e820
-    int HardwareRestart();                                                      // 0x41ef10
-    int Init(HWND hwnd);                                                        // 0x41f390
-    void Realize();                                                             // 0x420120
-    void Realize_Core();                                                        // 0x420220
-    void Realize_Layers();                                                      // 0x4205c0
-    void ProcessSystemMessages();                                               // 0x420d80
-    void *Transfer_Message(MESSAGE *message);                                   // 0x421770
-    int ProcessMessages();                                                      // 0x421940
-    int Execute();                                                              // 0x422240
-    dword SetFrameFlags(dword flags);                                           // 0x422910
-    dword SetCursorValue(dword value);                                          // 0x422930
-    void SetupCursor(dword mode, POINT *pos);                                   // 0x422950
-    dword GetCursorValue();                                                     // 0x422a10
-    POINT *GetCursorPosPtr();                                                   // 0x422a20
-    void AppendTrace(const char *text);                                         // 0x422a30
-    void NotifyExclusiveLayer();                                                // 0x422b90
-    void SetSoundEnabled(dword enabled);                                        // 0x422bc0
+    MCIERROR PlayMovie(const char *fileName);
+    dword ProcessSystemMessages_Direct(DWORD Msg, DWORD wParam, DWORD lParam);
+    int HardwareRestart();
+    int Init(HWND hwnd);
+    void Realize();
+    void Realize_Core();
+    void Realize_Layers();
+    void ProcessSystemMessages();
+    void *Transfer_Message(MESSAGE *message);
+    int ProcessMessages();
+    int Execute();
+    dword SetFrameFlags(dword flags);
+    dword SetCursorValue(dword value);
+    void SetupCursor(dword mode, POINT *pos);
+    dword GetCursorValue();
+    POINT *GetCursorPosPtr();
+    void AppendTrace(const char *text);
+    void NotifyExclusiveLayer();
+    void SetSoundEnabled(dword enabled);
 
-    // Inline view forwarders for SERVER methods that invoke core server calls.
     int LoadModule(const char *name);
     void *ProcessSystemMessage(MESSAGE *message);
 };
 
-// Server core/runtime methods layered on the shared SERVER layout.
 class ENGINE_SERVER : public SERVER
 {
 public:
-    // runtime / init
     void ChangeMode(const ENGINE_CONFIG *config, int directCopy);
     int Shutdown();
     int OpenResourceStub(int type, dword name);
@@ -480,10 +436,8 @@ public:
     void ReleaseLoadedResource(void *resource);
     int SetErrorText(const char *text);
 
-    // frame
     int SetWorldState(int mode, int handle, int value);
 
-    // messages / cores
     int QueueMessage(const void *message);
     int PushEvent(dword message, dword wParam, dword lParam);
     void *ProcessSystemMessage(MESSAGE *message);
@@ -497,7 +451,6 @@ public:
     int MoveCoreZOrder(int handle, int direction);
     void RenderCoreItem(int handle, int itemIndex);
 
-    // modules / resource names
     int LoadModule(const char *name);
     int RegisterData(const char *name);
     int OpenResourceByName(const char *moduleName, const char *dataName);
@@ -521,12 +474,6 @@ inline void *SERVER::ProcessSystemMessage(MESSAGE *message)
     return static_cast<ENGINE_SERVER *>(this)->ProcessSystemMessage(message);
 }
 
-// ---------------------------------------------------------------------------
-// Canonical shared engine objects used by multiple reconstruction groups.
-// ---------------------------------------------------------------------------
-
-// Log sink (global g_log at 0x9a2c68, sizeof 0x1008; next global g_mciVideo is
-// at 0x9a3c70, so the size is confirmed by the reference global spacing).
 class LOG_BASE
 {
 public:
@@ -546,40 +493,34 @@ public:
     virtual ~LOG_OBJECT();
     virtual void AppendTrace(const char *text);
 
-    byte m_unk_004[0x1004];  // +0x004 .. +0x1007
+    byte m_unk_004[0x1004];
 };
 
-// Font rendering structures (G05/G08).  LAYOUT NOTES: the reference
-// ENGINE_FONT_MANAGER ctor at 0x40d590 zeros +0x404..+0x4c3 (the six
-// ENGINE_GDRAW_VERTEX entries) and writes vertex color fields at +0x40c,
-// +0x410, +0x414, +0x418, stride 0x20; DrawGlyphQuad uses +0x4c4/+0x4d4/
-// +0x4e4 as temp/glyph/clip rects.
-// A glyph texture rectangle: left(x0), right(x1), bottom(y0), top(y1).
 typedef RECT_F ENGINE_GLYPH_BOUNDS;
 
 struct ENGINE_FONT_DATA
 {
-    int m_glyphCount;                   // +0x0000
-    ENGINE_GLYPH_BOUNDS m_glyphs[256];  // +0x0004 .. +0x1003
-    byte m_charMap[256];                // +0x1004
-    char m_fontName[260];               // +0x1104
-    char m_fileName[260];               // +0x1208
-    int m_textureHandle;                // +0x130C
-    int m_refCount;                     // +0x1310
-    int m_fontHeight;                   // +0x1314
-    int m_spacing;                      // +0x1318
+    int m_glyphCount;
+    ENGINE_GLYPH_BOUNDS m_glyphs[256];
+    byte m_charMap[256];
+    char m_fontName[260];
+    char m_fileName[260];
+    int m_textureHandle;
+    int m_refCount;
+    int m_fontHeight;
+    int m_spacing;
 };
 
 struct ENGINE_GDRAW_VERTEX
 {
-    float m_x;         // +0x00
-    float m_y;         // +0x04
-    float m_z;         // +0x08
-    float m_rhw;       // +0x0C
-    dword m_diffuse;   // +0x10
-    dword m_specular;  // +0x14
-    float m_u;         // +0x18
-    float m_v;         // +0x1C
+    float m_x;
+    float m_y;
+    float m_z;
+    float m_rhw;
+    dword m_diffuse;
+    dword m_specular;
+    float m_u;
+    float m_v;
 };
 
 class ENGINE_FONT_MANAGER
@@ -596,18 +537,17 @@ public:
     void DrawText(int fontIndex, float *rect, const char *text, int flags);
     int WrapText(int fontIndex, void **lineStarts, const char *text);
 
-    ENGINE_FONT_DATA *m_fonts[256];     // +0x0004 .. +0x0403
-    ENGINE_GDRAW_VERTEX m_vertices[6];  // +0x0404 .. +0x04C3
-    RECT_F m_tempRect;                  // +0x04C4 .. +0x04D3
-    RECT_F m_glyphRect;                 // +0x04D4 .. +0x04E3
-    RECT_F m_clipRect;                  // +0x04E4 .. +0x04F3
-    int m_lineStarts[0x400];            // +0x04F4 .. +0x14F3
-    float m_scaleX;                     // +0x14F4
-    float m_scaleY;                     // +0x14F8
-    dword m_unk_14FC;                   // +0x14FC
+    ENGINE_FONT_DATA *m_fonts[256];
+    ENGINE_GDRAW_VERTEX m_vertices[6];
+    RECT_F m_tempRect;
+    RECT_F m_glyphRect;
+    RECT_F m_clipRect;
+    int m_lineStarts[0x400];
+    float m_scaleX;
+    float m_scaleY;
+    dword m_unk_14FC;
 };
 
-// Font glyph texture cache (global g_dataTable at 0x7c8900, sizeof 0x428).
 class FontTextureCache
 {
 public:
@@ -624,13 +564,13 @@ public:
     dword MeasureCurrentText(byte *text);
     dword DrawCurrentPage(int x, int y, byte *text);
 
-    int m_initialized;                // +0x000
-    int m_current;                    // +0x004
-    IDirect3DDevice3 *m_device;       // +0x008
-    FontTexturePage *m_pages[0x100];  // +0x00C .. +0x40B
-    RECT m_clipRect;                  // +0x40C .. +0x41B
-    dword m_hasPose;                  // +0x41C
-    dword m_unk_420;                  // +0x420
+    int m_initialized;
+    int m_current;
+    IDirect3DDevice3 *m_device;
+    FontTexturePage *m_pages[0x100];
+    RECT m_clipRect;
+    dword m_hasPose;
+    dword m_unk_420;
 };
 
 class ENGINE_DATA_TABLE : public FontTextureCache
@@ -646,11 +586,10 @@ public:
     }
 };
 
-// Renderer cache (global g_renderCache at 0x7c77a8, sizeof 0x1058).
 struct ENGINE_FONT_COLOR_ENTRY
 {
-    byte m_bytes[6];        // +0x00 .. +0x05
-    byte m_handleBytes[4];  // +0x06 .. +0x09 (unaligned texture index)
+    byte m_bytes[6];
+    byte m_handleBytes[4];
 
     int GetHandle() const
     {
@@ -673,26 +612,23 @@ public:
                  unsigned char fallbackGreen, unsigned char fallbackBlue);
     int ResetColors();
 
-    ENGINE_FONT_COLOR_ENTRY m_entries[4];  // +0x0000 .. +0x0027
-    int m_colorCount;                      // +0x0028
-    int m_loaded;                          // +0x002C
-    int m_header[5];                       // +0x0030
-    RECT m_glyphRects[256];                // +0x0044 .. +0x1043
-    const void *m_pixelData;               // +0x1044
-    int m_currentHandle;                   // +0x1048
-    int m_lineHeight;                      // +0x104C
-    int m_targetLayer;                     // +0x1050
-    byte m_maxComponent;                   // +0x1054
-    byte m_pad_1055[3];                    // +0x1055
+    ENGINE_FONT_COLOR_ENTRY m_entries[4];
+    int m_colorCount;
+    int m_loaded;
+    int m_header[5];
+    RECT m_glyphRects[256];
+    const void *m_pixelData;
+    int m_currentHandle;
+    int m_lineHeight;
+    int m_targetLayer;
+    byte m_maxComponent;
+    byte m_pad_1055[3];
 };
 
-// Renderer device (global lpContext object at 0x906390).  The COM interfaces
-// are used only through pointers; declarations remain compatible with both
-// the C++ DDraw view (G04/G05) and the CINTERFACE view (G08).
 struct EngineTexSlot
 {
-    void *m_ptr;     // +0x00
-    dword m_pad[3];  // +0x04
+    void *m_ptr;
+    dword m_pad[3];
 };
 
 class EngineRenderDevice
@@ -702,62 +638,58 @@ public:
     void ShutdownDirect3D();
     void FlipToGDISurface();
 
-    byte m_pad_00000[0x90164];              // +0x00000 .. +0x90163
-    IDirectDraw4 *m_ddraw;                  // +0x90164
-    IDirectDrawSurface4 *m_primarySurface;  // +0x90168
-    IDirectDrawSurface4 *m_renderSurface;   // +0x9016C
-    IDirectDrawSurface4 *m_zbufferSurface;  // +0x90170
-    IDirectDrawGammaControl *m_gammaControl;  // +0x90174
-    EngineTexSlot m_texSlots[0x800];        // +0x90178 .. +0x98177
-    void *m_modelPtrs[0x400];               // +0x98178 .. +0x99177
-    dword m_modelFlags[0x400];              // +0x99178 .. +0x9A177
-    byte m_pad_9A178[0x2000];               // +0x9A178 .. +0x9C177
-    IDirect3D3 *m_d3d;                      // +0x9C178
-    IDirect3DDevice3 *m_device;             // +0x9C17C
-    IDirect3DViewport3 *m_viewport;         // +0x9C180
-    IDirectDrawClipper *m_clipper;          // +0x9C184
-    dword m_vidMemCaps10002000Free;         // +0x9C188
-    dword m_vidMemCaps1000Free;             // +0x9C18C
-    dword m_unk_9C190;                      // +0x9C190
-    GUID m_adapterGuids[16];                // +0x9C194 .. +0x9C293
-    byte m_pad_9C294[0x9C36C - 0x9C294];    // +0x9C294 .. +0x9C36B
-    dword m_lockedScreen;                   // +0x9C36C
-    dword m_is565;                          // +0x9C370
-    float m_halfWidth;                      // +0x9C374
-    float m_halfHeight;                     // +0x9C378
-    byte m_pad_9C37C[0x9C38C - 0x9C37C];    // +0x9C37C .. +0x9C38B
-    float m_projScale;                      // +0x9C38C (ENGINE::m_projScale)
-    byte m_pad_9C390[0x9C3F0 - 0x9C390];    // +0x9C390 .. +0x9C3EF
-    int m_width;                            // +0x9C3F0
-    int m_height;                           // +0x9C3F4
-    dword m_flags;                          // +0x9C3F8
-    HWND m_hwnd;                            // +0x9C3FC
-    byte m_pad_9C400[0x9C4AC - 0x9C400];    // +0x9C400 .. +0x9C4AB
-    float m_gamma;                          // +0x9C4AC
+    byte m_pad_00000[0x90164];
+    IDirectDraw4 *m_ddraw;
+    IDirectDrawSurface4 *m_primarySurface;
+    IDirectDrawSurface4 *m_renderSurface;
+    IDirectDrawSurface4 *m_zbufferSurface;
+    IDirectDrawGammaControl *m_gammaControl;
+    EngineTexSlot m_texSlots[0x800];
+    void *m_modelPtrs[0x400];
+    dword m_modelFlags[0x400];
+    byte m_pad_9A178[0x2000];
+    IDirect3D3 *m_d3d;
+    IDirect3DDevice3 *m_device;
+    IDirect3DViewport3 *m_viewport;
+    IDirectDrawClipper *m_clipper;
+    dword m_vidMemCaps10002000Free;
+    dword m_vidMemCaps1000Free;
+    dword m_unk_9C190;
+    GUID m_adapterGuids[16];
+    byte m_pad_9C294[0x9C36C - 0x9C294];
+    dword m_lockedScreen;
+    dword m_is565;
+    float m_halfWidth;
+    float m_halfHeight;
+    byte m_pad_9C37C[0x9C38C - 0x9C37C];
+    float m_projScale;
+    byte m_pad_9C390[0x9C3F0 - 0x9C390];
+    int m_width;
+    int m_height;
+    dword m_flags;
+    HWND m_hwnd;
+    byte m_pad_9C400[0x9C4AC - 0x9C400];
+    float m_gamma;
 };
 
-// Model/geometry cache (global g_geometryCache at 0x7c9388).  Reference
-// GEOMETRY::GEOMETRY (0x40ec50) clears +0 (count), +4 (total), and
-// for each of 0x1000 records clears +0x2c (partCount) and +0x40 (extra);
-// LoadFile (0x40ecd0) indexes records at index*0x13c and tests +0x2c.
 struct ENGINE_GEOM_VERTEX
 {
-    float m_x;         // +0x00
-    float m_y;         // +0x04
-    float m_z;         // +0x08
-    float m_u;         // +0x0C
-    float m_v;         // +0x10
-    dword m_color;     // +0x14
-    dword m_specular;  // +0x18
-    float m_nx;        // +0x1C
-    float m_ny;        // +0x20
-    float m_nz;        // +0x24
+    float m_x;
+    float m_y;
+    float m_z;
+    float m_u;
+    float m_v;
+    dword m_color;
+    dword m_specular;
+    float m_nx;
+    float m_ny;
+    float m_nz;
 };
 
 struct ENGINE_GEOM_MATERIAL
 {
-    dword m_unk[9];        // +0x00 .. +0x23
-    int m_subRecordCount;  // +0x24
+    dword m_unk[9];
+    int m_subRecordCount;
 };
 
 struct ENGINE_GEOM_RAW_VECTOR
@@ -767,38 +699,38 @@ struct ENGINE_GEOM_RAW_VECTOR
 
 struct ENGINE_GEOM_SUBMESH
 {
-    dword m_skinCount;                // +0x00
-    int m_textureHandle;              // +0x04
-    int m_vertexCount;                // +0x08
-    dword m_indexCount;               // +0x0C
-    dword m_radius;                   // +0x10
-    ENGINE_GEOM_RAW_VECTOR m_center;  // +0x14 .. +0x1F
-    dword m_flags;                    // +0x20
-    dword m_unk_24;                   // +0x24
-    ENGINE_GEOM_MATERIAL m_material;  // +0x28 .. +0x4F
-    void *m_subRecords;               // +0x50
-    byte m_zero54[0x40];              // +0x54 .. +0x93
+    dword m_skinCount;
+    int m_textureHandle;
+    int m_vertexCount;
+    dword m_indexCount;
+    dword m_radius;
+    ENGINE_GEOM_RAW_VECTOR m_center;
+    dword m_flags;
+    dword m_unk_24;
+    ENGINE_GEOM_MATERIAL m_material;
+    void *m_subRecords;
+    byte m_zero54[0x40];
 };
 
 struct ENGINE_GEOM_SUBHDR
 {
-    ENGINE_GEOM_RAW_VECTOR m_center;  // +0x00 .. +0x0B
-    float m_scale;          // +0x0C
-    dword m_radius;         // +0x10
-    dword m_materialIndex;  // +0x14
-    int m_vertexCount;      // +0x18
-    dword m_indexCount;     // +0x1C
-    dword m_flags;          // +0x20
-    dword m_skinCount;      // +0x24
-    dword m_unk_28;         // +0x28
+    ENGINE_GEOM_RAW_VECTOR m_center;
+    float m_scale;
+    dword m_radius;
+    dword m_materialIndex;
+    int m_vertexCount;
+    dword m_indexCount;
+    dword m_flags;
+    dword m_skinCount;
+    dword m_unk_28;
 };
 
 struct ENGINE_GEOM_PART
 {
-    dword m_submeshCount;                 // +0x00
-    dword m_maxSkinCount;                 // +0x04
-    dword m_totalSize;                    // +0x08
-    ENGINE_GEOM_SUBMESH *m_submeshes[1];  // +0x0C (trailing variable array)
+    dword m_submeshCount;
+    dword m_maxSkinCount;
+    dword m_totalSize;
+    ENGINE_GEOM_SUBMESH *m_submeshes[1];
 
     ENGINE_GEOM_SUBMESH **Submeshes()
     {
@@ -819,15 +751,15 @@ union ENGINE_GEOM_EXTRA
 
 struct ENGINE_GEOM_RECORD
 {
-    int m_unk_00;                  // +0x0000
-    int m_unk_04;                  // +0x0004
-    CVECTOR m_extent;              // +0x0008 .. +0x0013
-    CVECTOR m_min;                 // +0x0014 .. +0x001F
-    float m_radius;                // +0x0020
-    int m_partCount;               // +0x0024
-    ENGINE_GEOM_PART *m_parts[4];  // +0x0028 .. +0x0037
-    ENGINE_GEOM_EXTRA m_extra;     // +0x0038
-    char m_fileName[256];          // +0x003C .. +0x013B
+    int m_unk_00;
+    int m_unk_04;
+    CVECTOR m_extent;
+    CVECTOR m_min;
+    float m_radius;
+    int m_partCount;
+    ENGINE_GEOM_PART *m_parts[4];
+    ENGINE_GEOM_EXTRA m_extra;
+    char m_fileName[256];
 };
 
 class GEOMETRY
@@ -837,89 +769,86 @@ public:
     ~GEOMETRY();
     int LoadFile(char *fname, long pos);
 
-    int m_count;                           // +0x0000
-    int m_cacheLimit;                      // +0x0004
-    ENGINE_GEOM_RECORD m_records[0x1000];  // +0x0008
+    int m_count;
+    int m_cacheLimit;
+    ENGINE_GEOM_RECORD m_records[0x1000];
 };
 
-// Engine.ini file-name holder (global g_iniName at 0x7c8d30).
 class ENGINE_INI_NAME
 {
 public:
     ENGINE_INI_NAME(const char *fileName);
     ~ENGINE_INI_NAME();
 
-    char m_fileName[0x108];  // +0x0000 .. +0x0107
+    char m_fileName[0x108];
 };
 
-// MCI AVI playback helper (global g_mciVideo at 0x9a3c70).
 class ENGINE_MCI_VIDEO
 {
 public:
     ENGINE_MCI_VIDEO();
     ~ENGINE_MCI_VIDEO();
 
-    void SetWnd(HWND hwnd);               // 0x417f20
-    MCIERROR Play(const char *fileName);  // 0x417f30
-    MCIERROR Stop();                      // 0x418060
+    void SetWnd(HWND hwnd);
+    MCIERROR Play(const char *fileName);
+    MCIERROR Stop();
 
-    MCIDEVICEID m_device;             // +0x000
-    dword m_closeParms;               // +0x004
-    MCI_PLAY_PARMS m_play;            // +0x008 .. +0x013
-    MCI_OPEN_PARMSA m_open;           // +0x014 .. +0x027
-    MCI_ANIM_WINDOW_PARMSA m_window;  // +0x028 .. +0x037
-    MCI_ANIM_RECT_PARMS m_rect;       // +0x038 .. +0x04B
-    MCI_BREAK_PARMS m_break;          // +0x04C .. +0x057
-    HWND m_hwnd;                      // +0x058
-    char m_errorText[0x100];          // +0x05C .. +0x15B
-    byte m_pad_15C[4];                // +0x15C .. +0x15F
+    MCIDEVICEID m_device;
+    dword m_closeParms;
+    MCI_PLAY_PARMS m_play;
+    MCI_OPEN_PARMSA m_open;
+    MCI_ANIM_WINDOW_PARMSA m_window;
+    MCI_ANIM_RECT_PARMS m_rect;
+    MCI_BREAK_PARMS m_break;
+    HWND m_hwnd;
+    char m_errorText[0x100];
+    byte m_pad_15C[4];
 };
 
-// G04 animation/geometry cache types.
 struct G04_TEXTURE_ENTRY
 {
-    void *m_data;    // +0x00
-    dword m_width;   // +0x04
-    dword m_height;  // +0x08
-    dword m_bpp;     // +0x0C
+    void *m_data;
+    dword m_width;
+    dword m_height;
+    dword m_bpp;
 };
 
 struct G04_RENDER_SLOT
 {
-    byte m_name[0x100];         // +0x000 .. +0x0FF
-    dword m_width;              // +0x100
-    dword m_height;             // +0x104
-    dword m_usage;              // +0x108
-    dword m_pixelFormat;        // +0x10C
-    dword m_lastUsedFrame;      // +0x110
-    G04_TEXTURE_ENTRY *m_data;  // +0x114
-    IUnknown *m_surface;        // +0x118
-    IUnknown *m_texture;        // +0x11C
+    byte m_name[0x100];
+    dword m_width;
+    dword m_height;
+    dword m_usage;
+    dword m_pixelFormat;
+    dword m_lastUsedFrame;
+    G04_TEXTURE_ENTRY *m_data;
+    IUnknown *m_surface;
+    IUnknown *m_texture;
 };
 
 struct G04_KEYFRAME
 {
-    GAME_VECTOR m_pos;  // +0x00 .. +0x0B
-    GAME_VECTOR m_rot;  // +0x0C .. +0x17
-    float m_unk_18;     // +0x18
+    GAME_VECTOR m_pos;
+    GAME_VECTOR m_rot;
+    float m_unk_18;
 };
 
 struct G04_TRACK
 {
-    int m_count;         // +0x00
-    int m_unk_04;        // +0x04
-    int m_frameBase;     // +0x08
-    int m_keyOffset;     // +0x0C
-    float m_radius;      // +0x10
-    float m_centerX;     // +0x14
-    float m_centerY;     // +0x18
-    float m_centerZ;     // +0x1C
-    dword m_flags;       // +0x20 (bit 0x10: skip lighting)
-    byte m_pad24[0x30];  // +0x24 .. +0x53
+    int m_count;
+    int m_unk_04;
+    int m_frameBase;
+    int m_keyOffset;
+    float m_radius;
+    float m_centerX;
+    float m_centerY;
+    float m_centerZ;
+    dword m_flags;
+    byte m_pad24[0x30];
 
-    GAME_MATRIX m_matrix;  // +0x54 .. +0x93 (translation at m[12..14])
+    GAME_MATRIX m_matrix;
 
-    byte m_keyData[1];  // +0x94 (variable keyframe table)
+    byte m_keyData[1];
 
     G04_KEYFRAME *KeyframeAt(int frame)
     {
@@ -930,31 +859,31 @@ struct G04_TRACK
 
 struct G04_ANIM_SET
 {
-    int m_count;              // +0x00
-    int m_length;             // +0x04
-    int m_unk_08;             // +0x08
-    G04_TRACK *m_tracks[64];  // +0x0C ..
+    int m_count;
+    int m_length;
+    int m_unk_08;
+    G04_TRACK *m_tracks[64];
 };
 
 struct G04_TEXTURE_INSTANCE;
 
 struct G04_CACHE_RECORD
 {
-    int m_headerCount;           // +0x00 (cache destructor count for record 0)
-    int m_headerMax;             // +0x04 (cache record count for record 0)
-    int m_animIndex;             // +0x08
-    float m_animTime;            // +0x0C
-    float m_boundsAX;            // +0x10
-    float m_boundsAY;            // +0x14
-    float m_boundsAZ;            // +0x18
-    float m_boundsBX;            // +0x1C
-    float m_boundsBY;            // +0x20
-    float m_boundsBZ;            // +0x24
-    float m_boundsRadius;        // +0x28
-    int m_count;                 // +0x2C
-    G04_ANIM_SET *m_frames[4];   // +0x30 .. +0x3F
-    void *m_extra;               // +0x40
-    byte m_pad44[0x13C - 0x44];  // +0x44 .. +0x13B
+    int m_headerCount;
+    int m_headerMax;
+    int m_animIndex;
+    float m_animTime;
+    float m_boundsAX;
+    float m_boundsAY;
+    float m_boundsAZ;
+    float m_boundsBX;
+    float m_boundsBY;
+    float m_boundsBZ;
+    float m_boundsRadius;
+    int m_count;
+    G04_ANIM_SET *m_frames[4];
+    void *m_extra;
+    byte m_pad44[0x13C - 0x44];
 };
 
 class G04_CACHE
@@ -974,22 +903,22 @@ public:
     float GetInstanceDistance(int modelHandle, int coreItemId);
     int AnimateInstance(int modelHandle, int index);
 
-    G04_CACHE_RECORD m_records[0x1000];  // +0x0000
+    G04_CACHE_RECORD m_records[0x1000];
 };
 
 struct G04_TEXTURE_INSTANCE
 {
     byte pad_00[0x0C];
-    dword m_flags;      // +0x0C
-    int m_recordIndex;  // +0x10
+    dword m_flags;
+    int m_recordIndex;
     byte pad_14[0xB4 - 0x14];
-    float m_posX;  // +0xB4
-    float m_posY;  // +0xB8
-    float m_posZ;  // +0xBC
+    float m_posX;
+    float m_posY;
+    float m_posZ;
     byte pad_C0[0x120 - 0xC0];
-    float m_zOffset;  // +0x120
+    float m_zOffset;
     byte pad_124[0x134 - 0x124];
-    float m_radius;  // +0x134
+    float m_radius;
 };
 
 class G04_INI_FILE
@@ -998,49 +927,48 @@ public:
     int Parse(ENGINE_CONFIG *config);
     int Save(ENGINE_CONFIG *config);
 
-    char m_fileName[0x108];  // +0x0000
+    char m_fileName[0x108];
 };
 
-// G12 math/renderer data (renderer object lives at +0x9C17C-sized state).
 struct ENGINE_G12_VERTEX
 {
-    float x;       // +0x00
-    float y;       // +0x04
-    float z;       // +0x08
-    float rhw;     // +0x0C
-    dword color0;  // +0x10
-    dword color1;  // +0x14
-    float u;       // +0x18
-    float v;       // +0x1C
+    float x;
+    float y;
+    float z;
+    float rhw;
+    dword color0;
+    dword color1;
+    float u;
+    float v;
 };
 
 struct ENGINE_G12_MODEL_VERTEX
 {
-    float x;          // +0x00
-    float y;          // +0x04
-    float z;          // +0x08
-    float m_normalX;  // +0x0C
-    float m_normalY;  // +0x10
-    float m_normalZ;  // +0x14
-    float u;          // +0x18
-    float v;          // +0x1C
-    dword color0;     // +0x20
-    dword color1;     // +0x24
+    float x;
+    float y;
+    float z;
+    float m_normalX;
+    float m_normalY;
+    float m_normalZ;
+    float u;
+    float v;
+    dword color0;
+    dword color1;
 };
 
 struct ENGINE_G12_TRIANGLE
 {
-    int index[3];  // +0x00, +0x04, +0x08
-    int group;     // +0x0C
+    int index[3];
+    int group;
 };
 
 struct ENGINE_G12_MESH
 {
-    dword flags;                     // +0x00
-    ENGINE_G12_MODEL_VERTEX *verts;  // +0x04
-    ENGINE_G12_TRIANGLE *tris;       // +0x08
-    int vertCount;                   // +0x0C
-    int triCount;                    // +0x10
+    dword flags;
+    ENGINE_G12_MODEL_VERTEX *verts;
+    ENGINE_G12_TRIANGLE *tris;
+    int vertCount;
+    int triCount;
 };
 
 class ENGINE_G12_DEVICE
@@ -1092,63 +1020,62 @@ public:
     void DrawMesh(ENGINE_G12_MESH *mesh);
     void ApplyTransform(const GAME_MATRIX *matrix);
 
-    byte m_unk_0000[0x9C17C];             // +0x000000
-    ENGINE_G12_DEVICE *m_device;          // +0x9C17C
-    byte m_unk_9C180[0x9C1D8 - 0x9C180];  // +0x9C180
-    double m_clipX[10];                   // +0x9C1D8
-    double m_clipY[10];                   // +0x9C228
-    double m_clipZ[10];                   // +0x9C278
-    float m_polyU[10];                    // +0x9C2C8
-    float m_polyV[10];                    // +0x9C2F0
-    dword m_polyColor0[10];               // +0x9C318
-    dword m_polyColor1[10];               // +0x9C340
-    int m_polyCount;                      // +0x9C368
-    dword m_lockedScreen;                 // +0x9C36C
-    dword m_is565;                        // +0x9C370
-    float m_centerX;                      // +0x9C374
-    float m_centerY;                      // +0x9C378
-    float m_clipLeft;                     // +0x9C37C
-    float m_clipRight;                    // +0x9C380
-    float m_clipTop;                      // +0x9C384
-    float m_clipBottom;                   // +0x9C388
-    float m_projScale;                    // +0x9C38C
-    float m_orient[9];                    // +0x9C390
-    dword m_unk_9C3B4;                    // +0x9C3B4
-    dword m_unk_9C3B8;                    // +0x9C3B8
-    int m_statVertices;                   // +0x9C3BC
-    CVECTOR m_frustum[4];                 // +0x9C3C0 .. +0x9C3EC
-    int m_screenWidth;                    // +0x9C3F0
-    int m_screenHeight;                   // +0x9C3F4
-    int m_flags;                          // +0x9C3F8
-    int m_hwnd;                           // +0x9C3FC
-    float m_angleX;                       // +0x9C400
-    float m_angleY;                       // +0x9C404
-    float m_angleZ;                       // +0x9C408
-    float m_posX;                         // +0x9C40C
-    float m_posY;                         // +0x9C410
-    float m_posZ;                         // +0x9C414
-    float m_cosY;                         // +0x9C418
-    float m_sinY;                         // +0x9C41C
-    float m_cosX;                         // +0x9C420
-    float m_sinX;                         // +0x9C424
-    float m_cosZ;                         // +0x9C428
-    float m_sinZ;                         // +0x9C42C
-    float m_cosNegY;                      // +0x9C430
-    float m_sinNegY;                      // +0x9C434
-    float m_cosNegX;                      // +0x9C438
-    float m_sinNegX;                      // +0x9C43C
-    float m_cosNegZ;                      // +0x9C440
-    float m_sinNegZ;                      // +0x9C444
-    float m_projTan;                      // +0x9C448
-    float m_projAspect;                   // +0x9C44C
-    float m_projInvTan;                   // +0x9C450
-    float m_projInvAspect;                // +0x9C454
-    float m_view[9];                      // +0x9C458
-    float m_cameraRotation[3][3];         // +0x9C47C .. +0x9C49F
-    float m_cameraPosition[3];            // +0x9C4A0 .. +0x9C4AB
+    byte m_unk_0000[0x9C17C];
+    ENGINE_G12_DEVICE *m_device;
+    byte m_unk_9C180[0x9C1D8 - 0x9C180];
+    double m_clipX[10];
+    double m_clipY[10];
+    double m_clipZ[10];
+    float m_polyU[10];
+    float m_polyV[10];
+    dword m_polyColor0[10];
+    dword m_polyColor1[10];
+    int m_polyCount;
+    dword m_lockedScreen;
+    dword m_is565;
+    float m_centerX;
+    float m_centerY;
+    float m_clipLeft;
+    float m_clipRight;
+    float m_clipTop;
+    float m_clipBottom;
+    float m_projScale;
+    float m_orient[9];
+    dword m_unk_9C3B4;
+    dword m_unk_9C3B8;
+    int m_statVertices;
+    CVECTOR m_frustum[4];
+    int m_screenWidth;
+    int m_screenHeight;
+    int m_flags;
+    int m_hwnd;
+    float m_angleX;
+    float m_angleY;
+    float m_angleZ;
+    float m_posX;
+    float m_posY;
+    float m_posZ;
+    float m_cosY;
+    float m_sinY;
+    float m_cosX;
+    float m_sinX;
+    float m_cosZ;
+    float m_sinZ;
+    float m_cosNegY;
+    float m_sinNegY;
+    float m_cosNegX;
+    float m_sinNegX;
+    float m_cosNegZ;
+    float m_sinNegZ;
+    float m_projTan;
+    float m_projAspect;
+    float m_projInvTan;
+    float m_projInvAspect;
+    float m_view[9];
+    float m_cameraRotation[3][3];
+    float m_cameraPosition[3];
 };
 
-// Geometry queries (G07) operate on the shared GEOMETRY.
 struct BspNode;
 struct GeometryMesh;
 
@@ -1163,37 +1090,36 @@ public:
     char IntersectMesh(GeometryMesh *mesh, const float *start, const float *end);
 };
 
-// Collision workspace (G08) shared with G07 view.
 struct CollisionObject
 {
-    byte m_unk_00[4];        // +0x00
-    dword m_id;              // +0x04
-    dword m_filterIdB;       // +0x08
-    dword m_flags;           // +0x0C
-    int m_sectorIndex;       // +0x10
-    byte m_unk_14[0x20];     // +0x14 .. +0x33
-    dword m_filterIdC;       // +0x34
-    byte m_unk_38[0x4C];     // +0x38 .. +0x83
-    float m_rotation[3][4];  // +0x84 .. +0xB3
-    float m_position[3];     // +0xB4 .. +0xBF
-    byte m_unk_C0[0x74];     // +0xC0 .. +0x133
-    float m_radius;          // +0x134
+    byte m_unk_00[4];
+    dword m_id;
+    dword m_filterIdB;
+    dword m_flags;
+    int m_sectorIndex;
+    byte m_unk_14[0x20];
+    dword m_filterIdC;
+    byte m_unk_38[0x4C];
+    float m_rotation[3][4];
+    float m_position[3];
+    byte m_unk_C0[0x74];
+    float m_radius;
 };
 
 struct CollisionMeshVertex
 {
-    float x;         // +0x00
-    float y;         // +0x04
-    float z;         // +0x08
-    byte m_pad[28];  // +0x0C .. +0x27
+    float x;
+    float y;
+    float z;
+    byte m_pad[28];
 };
 
 struct CollisionMesh
 {
-    byte m_unk_00[8];                   // +0x00
-    dword m_vertexCount;                // +0x08
-    byte m_unk_0C[0x88];                // +0x0C .. +0x93
-    CollisionMeshVertex m_vertices[1];  // +0x94
+    byte m_unk_00[8];
+    dword m_vertexCount;
+    byte m_unk_0C[0x88];
+    CollisionMeshVertex m_vertices[1];
 
     CollisionMeshVertex *VertexAt(unsigned short index)
     {
@@ -1208,63 +1134,63 @@ struct CollisionMesh
 
 struct CollisionMeshTable
 {
-    byte m_unk_00[0x0C];              // +0x00
-    CollisionMesh *m_meshes[0x8000];  // +0x0C
+    byte m_unk_00[0x0C];
+    CollisionMesh *m_meshes[0x8000];
 };
 
 struct CollisionNode
 {
-    CollisionNode *m_left;   // +0x00
-    CollisionNode *m_right;  // +0x04
-    float m_plane[3];        // +0x08
-    float m_planeDist;       // +0x14
-    dword m_faces[1024];     // +0x18 (bit 31 marks the last face)
+    CollisionNode *m_left;
+    CollisionNode *m_right;
+    float m_plane[3];
+    float m_planeDist;
+    dword m_faces[1024];
 };
 
 struct CollisionSector
 {
-    byte m_unk_00[0x30];              // +0x00
-    CollisionMeshTable *m_meshTable;  // +0x30
-    byte m_unk_34[0x0C];              // +0x34 .. +0x3F
-    CollisionNode *m_rootNode;        // +0x40
-    byte m_unk_44[0x13C - 0x44];      // +0x44 .. +0x13B
+    byte m_unk_00[0x30];
+    CollisionMeshTable *m_meshTable;
+    byte m_unk_34[0x0C];
+    CollisionNode *m_rootNode;
+    byte m_unk_44[0x13C - 0x44];
 };
 
 struct CollisionHit
 {
-    dword m_objectId;   // +0x00
-    dword m_faceIndex;  // +0x04
+    dword m_objectId;
+    dword m_faceIndex;
 };
 
 struct CollisionQueryState
 {
-    float m_origin[3];             // +0x000
-    byte m_pad_0C[0x0C];           // +0x00C
-    GAME_VECTOR m_corner0;         // +0x018
-    byte m_pad_24[4];              // +0x024
-    GAME_VECTOR m_corner1;         // +0x028
-    byte m_pad_34[4];              // +0x034
-    GAME_VECTOR m_corner2;         // +0x038
-    byte m_pad_44[0x20];           // +0x044
-    int m_scanStart;               // +0x064
-    float m_slabWidth[3];          // +0x068
-    byte m_pad_74[4];              // +0x074
-    float m_planes[3][3];          // +0x078
-    int m_hitCount;                // +0x09C
-    dword m_endMarker;             // +0x0A0
-    dword m_flags;                 // +0x0A4
-    CollisionMesh **m_meshTable;   // +0x0A8
-    byte m_pad_AC[0x0C];           // +0x0AC
-    float m_transformedOrigin[3];  // +0x0B8
-    float m_tolerance;             // +0x0C4
-    GAME_VECTOR m_rotRow0;         // +0x0C8
-    byte m_pad_D4[4];              // +0x0D4
-    GAME_VECTOR m_rotRow1;         // +0x0D8
-    byte m_pad_E4[4];              // +0x0E4
-    GAME_VECTOR m_rotRow2;         // +0x0E8
-    byte m_pad_F4[4];              // +0x0F4
-    CollisionHit m_hits[0x400];    // +0x0F8 .. +0x20F7
-    byte m_pad_20F8[4];            // +0x20F8
+    float m_origin[3];
+    byte m_pad_0C[0x0C];
+    GAME_VECTOR m_corner0;
+    byte m_pad_24[4];
+    GAME_VECTOR m_corner1;
+    byte m_pad_34[4];
+    GAME_VECTOR m_corner2;
+    byte m_pad_44[0x20];
+    int m_scanStart;
+    float m_slabWidth[3];
+    byte m_pad_74[4];
+    float m_planes[3][3];
+    int m_hitCount;
+    dword m_endMarker;
+    dword m_flags;
+    CollisionMesh **m_meshTable;
+    byte m_pad_AC[0x0C];
+    float m_transformedOrigin[3];
+    float m_tolerance;
+    GAME_VECTOR m_rotRow0;
+    byte m_pad_D4[4];
+    GAME_VECTOR m_rotRow1;
+    byte m_pad_E4[4];
+    GAME_VECTOR m_rotRow2;
+    byte m_pad_F4[4];
+    CollisionHit m_hits[0x400];
+    byte m_pad_20F8[4];
 };
 
 class CollisionWorld
@@ -1276,38 +1202,29 @@ public:
     CollisionSector m_sectors[0x400];
 };
 
-// G11 engine renderer state object.
 class ENGINE_RENDER_DEVICE;
 
-// G03 texture-cache descriptors (view over ENGINE texture slots).
 struct G03_TEXTURE_DATA
 {
-    byte *m_pixels;  // +0x00
-    int m_width;     // +0x04
-    int m_height;    // +0x08
-    int m_flags;     // +0x0C
+    byte *m_pixels;
+    int m_width;
+    int m_height;
+    int m_flags;
 };
 
 struct G03_TEXTURE_ENTRY
 {
-    char m_name[256];                // +0x000
-    int m_width;                     // +0x100
-    int m_height;                    // +0x104
-    int m_usage;                     // +0x108
-    int m_pixelFormat;               // +0x10C
-    int m_lastUsedFrame;             // +0x110
-    G03_TEXTURE_DATA *m_data;        // +0x114
-    IDirectDrawSurface4 *m_surface;  // +0x118
-    IDirect3DTexture2 *m_texture;    // +0x11C
+    char m_name[256];
+    int m_width;
+    int m_height;
+    int m_usage;
+    int m_pixelFormat;
+    int m_lastUsedFrame;
+    G03_TEXTURE_DATA *m_data;
+    IDirectDrawSurface4 *m_surface;
+    IDirect3DTexture2 *m_texture;
 };
 
-// Canonical engine context (global lpContext at 0x906390).
-// Verified offsets: ctor 0x41e240 calls FontTextureCache::Initialize at
-// +0x9c4b0 and writes vtable 0x431c90; g02 SetDisplayMode uses slot +4;
-// g03 texture cache uses +0x9000c/+0x90010..+0x90164 and +0x9c3f0/+0x9c3f4;
-// g04 renderer uses +0x9c164..+0x9c4ac; g05/G12 view uses +0x9c374..+0x9c4ab.
-// The 8-byte clip-plane doubles sit at +4-aligned reference offsets inside a
-// polymorphic class; pack(4) keeps VC6 from padding the vfptr/data area to 8.
 #pragma pack(push, 4)
 
 class ENGINE
@@ -1372,96 +1289,96 @@ public:
     int CreateTexture(char *fname);
     struct _DDSURFACEDESC2 *GetTextureDesc(int index);
 
-    byte m_unk_0004[0x0008];  // +0x000004 .. +0x00000B (vptr at +0)
+    byte m_unk_0004[0x0008];
 
     union
     {
-        G04_RENDER_SLOT m_slots[0x800];             // +0x00000C .. +0x09000B
-        G03_TEXTURE_ENTRY m_textureEntries[0x800];  // G03 view
+        G04_RENDER_SLOT m_slots[0x800];
+        G03_TEXTURE_ENTRY m_textureEntries[0x800];
     };
 
     union
     {
-        int m_deviceCount;  // +0x09000C (G04)
-        int m_modeCounter;  // +0x09000C (G02)
+        int m_deviceCount;
+        int m_modeCounter;
     };
 
-    int m_textureTimeout;    // +0x090010
-    int m_textureStages[8];  // +0x090014 .. +0x090033
+    int m_textureTimeout;
+    int m_textureStages[8];
 
     union
     {
-        dword m_unk_90034[0x4C];  // +0x090034 .. +0x090163
+        dword m_unk_90034[0x4C];
 
         struct
         {
-            dword m_reserved90034[0x48];  // +0x090034 .. +0x090153
-            int m_lowDetail;              // +0x090154
-            int m_frameCounter;           // +0x090158
-            int m_availableVidMem;        // +0x09015C
-            dword m_unk_90160;            // +0x090160
+            dword m_reserved90034[0x48];
+            int m_lowDetail;
+            int m_frameCounter;
+            int m_availableVidMem;
+            dword m_unk_90160;
         };
     };
 
-    IDirectDraw4 *m_ddraw;                  // +0x090164
-    IDirectDrawSurface4 *m_primarySurface;  // +0x090168
-    IDirectDrawSurface4 *m_renderSurface;   // +0x09016C
-    IDirectDrawSurface4 *m_zbufferSurface;  // +0x090170
+    IDirectDraw4 *m_ddraw;
+    IDirectDrawSurface4 *m_primarySurface;
+    IDirectDrawSurface4 *m_renderSurface;
+    IDirectDrawSurface4 *m_zbufferSurface;
 
     union
     {
-        ENGINE_RENDERER *m_gammaDevice;  // +0x090174 (G05)
+        ENGINE_RENDERER *m_gammaDevice;
         IDirectDrawGammaControl *m_gammaControl;
     };
 
     union
     {
-        G04_TEXTURE_ENTRY m_textures[0x800];  // +0x090178 .. +0x098177
+        G04_TEXTURE_ENTRY m_textures[0x800];
         G03_TEXTURE_DATA m_textureData[0x800];
     };
 
     union
     {
-        void *m_sprites[0x400];  // +0x098178 .. +0x099177
+        void *m_sprites[0x400];
         void *m_modelPtrs[0x400];
         dword m_textureHandles[0x400];
     };
 
     union
     {
-        dword m_spriteFlags[0x400];  // +0x099178 .. +0x09A177
+        dword m_spriteFlags[0x400];
         dword m_modelFlags[0x400];
     };
 
-    dword m_spriteHeights[0x400];  // +0x09A178 .. +0x09B177
-    dword m_spriteWidths[0x400];   // +0x09B178 .. +0x09C177
-    IDirect3D3 *m_d3d;             // +0x09C178
+    dword m_spriteHeights[0x400];
+    dword m_spriteWidths[0x400];
+    IDirect3D3 *m_d3d;
 
     union
     {
-        IDirect3DDevice3 *m_device;  // +0x09C17C
+        IDirect3DDevice3 *m_device;
         RENDER_DEVICE *m_renderDevice;
         ENGINE_RENDER_DEVICE *m_renderDeviceInterface;
         ENGINE_RENDERER *m_renderer;
     };
 
-    IDirect3DViewport3 *m_viewport;  // +0x09C180
-    IDirectDrawClipper *m_clipper;   // +0x09C184
-    dword m_vidMemCaps10002000Free;  // +0x09C188
-    dword m_vidMemCaps1000Free;      // +0x09C18C
-    dword m_unk_9C190;               // +0x09C190
-    GUID m_deviceGuids[4];           // +0x09C194 .. +0x09C1D3
-    char *m_deviceNames;             // +0x09C1D4
-    double m_clipA[10];              // +0x09C1D8
-    double m_clipB[10];              // +0x09C228
-    double m_clipC[10];              // +0x09C278
-    float m_clipU[10];               // +0x09C2C8
-    float m_clipV[10];               // +0x09C2F0
-    dword m_clipColor0[10];          // +0x09C318
-    dword m_clipColor1[10];          // +0x09C340
-    int m_clipCount;                 // +0x09C368
+    IDirect3DViewport3 *m_viewport;
+    IDirectDrawClipper *m_clipper;
+    dword m_vidMemCaps10002000Free;
+    dword m_vidMemCaps1000Free;
+    dword m_unk_9C190;
+    GUID m_deviceGuids[4];
+    char *m_deviceNames;
+    double m_clipA[10];
+    double m_clipB[10];
+    double m_clipC[10];
+    float m_clipU[10];
+    float m_clipV[10];
+    dword m_clipColor0[10];
+    dword m_clipColor1[10];
+    int m_clipCount;
 
-    void *m_lockedScreen;  // +0x09C36C
+    void *m_lockedScreen;
 
     union
     {
@@ -1471,14 +1388,14 @@ public:
 
     union
     {
-        float m_centerX;  // +0x09C374
+        float m_centerX;
         float m_screenCenterX;
         float m_screenOffsetX;
     };
 
     union
     {
-        float m_centerY;  // +0x09C378
+        float m_centerY;
         float m_screenCenterY;
         float m_screenOffsetY;
     };
@@ -1487,105 +1404,103 @@ public:
     {
         float m_boundLeft;
         float m_clipLeft;
-    };  // +0x09C37C
+    };
 
     union
     {
         float m_boundRight;
         float m_clipRight;
-    };  // +0x09C380
+    };
 
     union
     {
         float m_boundTop;
         float m_clipTop;
-    };  // +0x09C384
+    };
 
     union
     {
         float m_boundBottom;
         float m_clipBottom;
-    };  // +0x09C388
+    };
 
     union
     {
-        float m_projScale;  // +0x09C38C
+        float m_projScale;
         float m_projectionScale;
     };
 
-    byte m_pad_9C390[0x9C3BC - 0x9C390];  // +0x09C390 .. +0x09C3BB
+    byte m_pad_9C390[0x9C3BC - 0x9C390];
 
     union
     {
-        dword m_renderCounter;  // +0x09C3BC
+        dword m_renderCounter;
         dword m_processedTriangles;
     };
 
-    CVECTOR m_frustumPlane[4];  // +0x09C3C0 .. +0x09C3EF
+    CVECTOR m_frustumPlane[4];
 
     union
     {
-        int m_width;  // +0x09C3F0
+        int m_width;
         int m_screenWidth;
     };
 
     union
     {
-        int m_height;  // +0x09C3F4
+        int m_height;
         int m_screenHeight;
     };
 
-    dword m_flags;  // +0x09C3F8
+    dword m_flags;
 
-    // Keep the single-member union: collapsing it changes VC6's
-    // SERVER::Realize_Layers scheduling.
     union
     {
-        HWND m_hwnd;  // +0x09C3FC
+        HWND m_hwnd;
     };
 
-    byte m_pad_9C400[0x9C40C - 0x9C400];  // +0x09C400 .. +0x09C40B
+    byte m_pad_9C400[0x9C40C - 0x9C400];
 
     union
     {
         float m_camX;
         float m_cameraX;
-    };  // +0x09C40C
+    };
 
     union
     {
         float m_camY;
         float m_cameraY;
-    };  // +0x09C410
+    };
 
     union
     {
         float m_camZ;
         float m_cameraZ;
-    };  // +0x09C414
+    };
 
-    float m_invProj[6];                   // +0x09C418 .. +0x09C42F
-    byte m_pad_9C430[0x9C448 - 0x9C430];  // +0x09C430 .. +0x09C447
+    float m_invProj[6];
+    byte m_pad_9C430[0x9C448 - 0x9C430];
 
     union
     {
-        float m_tanHalfFov;  // +0x09C448
+        float m_tanHalfFov;
         float m_planeScaleA;
     };
 
-    float m_planeScaleB;  // +0x09C44C
+    float m_planeScaleB;
 
     union
     {
-        float m_projInvTan;  // +0x09C450
+        float m_projInvTan;
         float m_planeInvA;
     };
 
-    float m_planeInvB;  // +0x09C454
+    float m_planeInvB;
 
     union
     {
-        float m_camMatrix[9];  // +0x09C458 .. +0x09C47B
+        float m_camMatrix[9];
 
         struct
         {
@@ -1602,21 +1517,21 @@ public:
         };
     };
 
-    float m_cameraRotation[3][3];  // +0x09C47C .. +0x09C49F
+    float m_cameraRotation[3][3];
 
     union
     {
-        float m_lightDir[3];  // +0x09C4A0 .. +0x09C4AB
+        float m_lightDir[3];
         float m_cameraPosition[3];
     };
 
     union
     {
-        float m_gamma;  // +0x09C4AC
+        float m_gamma;
         float m_value;
     };
 
-    ENGINE_DATA_TABLE m_dataTable;  // +0x09C4B0 .. +0x09C8D7
+    ENGINE_DATA_TABLE m_dataTable;
 };
 
 #pragma pack(pop)

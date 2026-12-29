@@ -107,7 +107,6 @@ long AlphaBlender::ProcessMessage(LPBYTE pData)
                     return 1;
                 }
             }
-            /* fall through to 0x10004 when the pointer was not found */
         }
         case 0x10004:
         {

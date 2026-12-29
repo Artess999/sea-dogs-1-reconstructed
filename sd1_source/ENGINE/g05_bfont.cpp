@@ -9,17 +9,8 @@
 #include <math.h>
 #include "g05_gdi.h"
 
-// ---------------------------------------------------------------------------
-// Global format scratch buffer (0x44D5D4).  The bitmap font object itself
-// (0x7C77A8) is the shared global declared extern in g05_gdi.h.
-// ---------------------------------------------------------------------------
 char g_textFormatBuffer[256];
 
-// ---------------------------------------------------------------------------
-// ENGINE_BITMAP_FONT
-// ---------------------------------------------------------------------------
-
-// 0x40E1D0
 ENGINE_RENDER_CACHE::ENGINE_RENDER_CACHE()
 {
     m_loaded = 0;
@@ -33,14 +24,12 @@ ENGINE_RENDER_CACHE::ENGINE_RENDER_CACHE()
     m_colorCount = 0;
 }
 
-// 0x40E230
 ENGINE_RENDER_CACHE::~ENGINE_RENDER_CACHE()
 {
     for (int i = 0; i < m_colorCount; ++i)
         ViewAs<ENGINE>(lpContext)->ReleaseSprite(m_entries[i].GetHandle());
 }
 
-// 0x40E260
 int ENGINE_RENDER_CACHE::Load(const void *data)
 {
     const byte *p = (const byte *)data;
@@ -49,9 +38,6 @@ int ENGINE_RENDER_CACHE::Load(const void *data)
 
     memcpy(m_header, p, 0x14);
     m_lineHeight = m_header[4];
-    // Original defect: zero-length fill with sizeof(m_glyphRects) as the fill
-    // value. VC6 emits only the dead setup (0x40e287/0x40e28d/0x40e299) and no
-    // stores; see docs/original-engine-bugs.md.
     memset(m_glyphRects, sizeof(m_glyphRects), 0);
 
     const byte *glyphData = p + 0x14;
@@ -89,7 +75,6 @@ int ENGINE_RENDER_CACHE::Load(const void *data)
     return 1;
 }
 
-// 0x40E3B0
 int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsigned char blue, unsigned char fallbackRed,
                                   unsigned char fallbackGreen, unsigned char fallbackBlue)
 {
@@ -220,7 +205,6 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsign
     return index;
 }
 
-// 0x40EB90
 int ENGINE_RENDER_CACHE::ResetColors()
 {
     int count = m_colorCount;
@@ -243,9 +227,6 @@ int ENGINE_RENDER_CACHE::ResetColors()
     return 1;
 }
 
-// ---------------------------------------------------------------------------
-// 0x40E860: draw formatted text with the bitmap font.
-// ---------------------------------------------------------------------------
 void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE *font, int x, int y, const char *format, ...)
 {
     if (!format)

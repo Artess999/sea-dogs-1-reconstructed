@@ -12,10 +12,6 @@ static int IsTokenDelimiter(char c)
     return 0;
 }
 
-// ---------------------------------------------------------------------------
-// 0x10003580 . 0x10003680: action token parsing.
-// ---------------------------------------------------------------------------
-
 int CORE_ACTION::FindCommand(char *text, dword *outPos)
 {
     int start = 0;

@@ -3,30 +3,22 @@
 #include "MENU_ui.h"
 #include "MENU_font.h"
 
-// ---------------------------------------------------------------------------
-// CControl
-// ---------------------------------------------------------------------------
-
-// 0x1000DDA0
 void CControl::SetTitle(const char *text)
 {
     if (text)
         strcpy(m_title, text);
 }
 
-// 0x1000DDE0
 dword CControl::ProcessMessage(int *, dword, dword, dword)
 {
     return 1;
 }
 
-// 0x1000DDF0
 void CControl::SetEnabled(dword value)
 {
     m_enabled = value;
 }
 
-// 0x1000DE00
 dword CControl::PointInRect(int *point, int *rect)
 {
     if (point[0] >= rect[0] && point[0] <= rect[2])
@@ -37,7 +29,6 @@ dword CControl::PointInRect(int *point, int *rect)
     return 0;
 }
 
-// 0x1000DE40
 dword CControl::SetWidth(dword value)
 {
     if (value > 0u)
@@ -45,7 +36,6 @@ dword CControl::SetWidth(dword value)
     return value;
 }
 
-// 0x1000DE50
 dword CControl::OffsetRect(int dx, int dy)
 {
     LONG top = m_rect.top;
@@ -56,11 +46,6 @@ dword CControl::OffsetRect(int dx, int dy)
     return ::OffsetRect(&m_rect, dx, dy);
 }
 
-// ---------------------------------------------------------------------------
-// CButton
-// ---------------------------------------------------------------------------
-
-// 0x1000DE90
 CButton::CButton(API2D *api2d)
 {
     m_api2d = api2d;
@@ -72,7 +57,6 @@ CButton::CButton(API2D *api2d)
     strcpy(m_title, "click");
 }
 
-// 0x1000DF10
 int CButton::Setup(dword id, RECT *rect, dword state, dword flags, UI_NOTIFY callback, dword user)
 {
     m_id = id;
@@ -84,7 +68,6 @@ int CButton::Setup(dword id, RECT *rect, dword state, dword flags, UI_NOTIFY cal
     return 1;
 }
 
-// 0x1000DF60
 void CButton::Update()
 {
     if (m_enabled)
@@ -100,7 +83,6 @@ void CButton::Update()
     }
 }
 
-// 0x1000DFA0
 void CButton::SetState(int state)
 {
     m_state = state;
@@ -109,7 +91,6 @@ void CButton::SetState(int state)
     Update();
 }
 
-// 0x1000DFC0
 void CButton::SetEnabledState(int enabled)
 {
     if (enabled)
@@ -135,7 +116,6 @@ void CButton::SetEnabledState(int enabled)
     }
 }
 
-// 0x1000E010
 void CButton::SetEnabled(dword value)
 {
     m_enabled = value;
@@ -148,13 +128,11 @@ void CButton::SetEnabled(dword value)
     Update();
 }
 
-// 0x1000E040
 dword CButton::PointInRect(int *, int *)
 {
     return 0;
 }
 
-// 0x1000E050
 dword CButton::ProcessMessage(int *point, dword event, dword wParam, dword lParam)
 {
     POINT *pt = (POINT *)point;
@@ -244,11 +222,6 @@ dword CButton::ProcessMessage(int *point, dword event, dword wParam, dword lPara
     }
 }
 
-// ---------------------------------------------------------------------------
-// CEdit
-// ---------------------------------------------------------------------------
-
-// 0x1000E3A0
 CEdit::CEdit()
 {
     m_callback = 0;
@@ -256,7 +229,6 @@ CEdit::CEdit()
     m_relayout = 1;
 }
 
-// 0x1000E3D0
 int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword surface, UI_NOTIFY callback,
                  dword user)
 {
@@ -293,7 +265,6 @@ int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword
     return 1;
 }
 
-// 0x1000E520
 int CEdit::Layout(int, const char *text, int)
 {
     const char *scan = text;
@@ -395,7 +366,6 @@ int CEdit::Layout(int, const char *text, int)
     }
 }
 
-// 0x1000E710
 void CEdit::SetText(const char *text)
 {
     if (text)
@@ -414,7 +384,6 @@ void CEdit::SetText(const char *text)
     }
 }
 
-// 0x1000E790
 int CEdit::SetInputEnabled(int value)
 {
     m_inputActive = value;
@@ -422,7 +391,6 @@ int CEdit::SetInputEnabled(int value)
     return value;
 }
 
-// 0x1000E7A0
 void CEdit::Update()
 {
     if (m_enabled)
@@ -479,7 +447,6 @@ void CEdit::Update()
     }
 }
 
-// 0x1000E8F0
 void CEdit::SetEnabled(dword value)
 {
     if (m_enabled != (int)value)
@@ -490,7 +457,6 @@ void CEdit::SetEnabled(dword value)
     }
 }
 
-// 0x1000E910
 int CEdit::InputChar(unsigned int ch)
 {
     int result = 0;
@@ -547,7 +513,6 @@ done:
     return result;
 }
 
-// 0x1000EA10
 void CEdit::HandleKey(int key)
 {
     switch (key)
@@ -619,8 +584,6 @@ void CEdit::HandleKey(int key)
     }
 }
 
-// 0x1000EC30 (IDA also has an interior entry at 0x1000EC36 after the leading
-// m_blinkState load; both belong to this single OnNotify body)
 void CEdit::OnNotify()
 {
     if (m_blinkState)
@@ -631,7 +594,6 @@ void CEdit::OnNotify()
     Update();
 }
 
-// 0x1000EC60
 dword CEdit::ProcessMessage(int *point, dword event, dword wParam, dword lParam)
 {
     POINT *pt = (POINT *)point;
@@ -717,7 +679,6 @@ dword CEdit::ProcessMessage(int *point, dword event, dword wParam, dword lParam)
     return 0;
 }
 
-// 0x1000EE30
 const char *__fastcall FindLayoutToken(const char *text, const char *needle)
 {
     const char *cursor = text;
@@ -770,27 +731,19 @@ fail:
     return 0;
 }
 
-// ---------------------------------------------------------------------------
-// CScrollBar
-// ---------------------------------------------------------------------------
-
-// 0x1000EEF0 (MenuEmptyCallback), slot 1 Update
 void CScrollBar::Update()
 {
 }
 
-// 0x10011840, slot 2 ProcessMessage (empty returning 0)
 dword CScrollBar::ProcessMessage(int *, dword, dword, dword)
 {
     return 0;
 }
 
-// 0x10011560
 CScrollBar::CScrollBar()
 {
 }
 
-// 0x10011580
 int CScrollBar::Setup(int id, RECT *rect, int pageSize, UI_NOTIFY callback, dword user)
 {
     m_id = id;
@@ -812,12 +765,10 @@ int CScrollBar::Setup(int id, RECT *rect, int pageSize, UI_NOTIFY callback, dwor
     return 1;
 }
 
-// 0x10011610, slot 4 SetEnabled (empty body)
 void CScrollBar::SetEnabled(dword)
 {
 }
 
-// 0x10011620
 void CScrollBar::UpdateScrollBar()
 {
     int top = m_rect.top;
@@ -843,14 +794,12 @@ void CScrollBar::UpdateScrollBar()
     SetEnabled(m_scrollMax - start >= page);
 }
 
-// 0x10011740
 void CScrollBar::SetPageSize(int pageSize)
 {
     m_pageSize = pageSize;
     UpdateScrollBar();
 }
 
-// 0x10011760
 void CScrollBar::SetScrollPos(int scrollPos)
 {
     int old = m_scrollPos;
@@ -875,7 +824,6 @@ void CScrollBar::SetScrollPos(int scrollPos)
     UpdateScrollBar();
 }
 
-// 0x100117E0
 void CScrollBar::SetScrollRange(int scrollPos, int scrollMin, int scrollMax)
 {
     m_scrollPos = scrollPos;

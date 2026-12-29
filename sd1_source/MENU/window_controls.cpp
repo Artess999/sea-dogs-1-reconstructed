@@ -15,17 +15,11 @@
 #include "w_credits.h"
 #include "w_controls.h"
 
-// ---------------------------------------------------------------------------
-// Key controls screen (vtable 0x1001A158, 0x2A4E4 bytes).
-// ---------------------------------------------------------------------------
-
-// ref 0x10001D60
 KeyControlsWindow::KeyControlsWindow()
 {
     m_ui2d = 0;
 }
 
-// ref 0x10001DA0
 KeyControlsWindow::~KeyControlsWindow()
 {
     UI_2D *d = m_ui2d;
@@ -36,7 +30,6 @@ KeyControlsWindow::~KeyControlsWindow()
     }
 }
 
-// ref 0x10001DD0 (slot 0)
 void KeyControlsWindow::Create()
 {
     m_ui2d = new UI_2D(g_vapi, 0);
@@ -91,7 +84,6 @@ void KeyControlsWindow::Create()
     BuildControls();
 }
 
-// ref 0x10002050
 void KeyControlsWindow::BuildControls()
 {
     LOCALIZED_PATH *controlPath = new LOCALIZED_PATH("controls.ini", "RESOURCE\\INI\\", 0);
@@ -178,7 +170,6 @@ void KeyControlsWindow::BuildControls()
     }
 }
 
-// ref 0x10002380 (slot 1)
 void KeyControlsWindow::Show()
 {
     if (!m_created)
@@ -192,7 +183,6 @@ void KeyControlsWindow::Show()
     m_refresh = 1;
 }
 
-// ref 0x100023D0 (slot 4)
 int KeyControlsWindow::Update()
 {
     if (m_refresh)
@@ -220,7 +210,6 @@ int KeyControlsWindow::Update()
     return 1;
 }
 
-// ref 0x100024E0
 void KeyControlsWindow::SelectItem(int group, int item, int highlight)
 {
     RECT rc;
@@ -267,7 +256,6 @@ void KeyControlsWindow::SelectItem(int group, int item, int highlight)
     m_selectedItem = item;
 }
 
-// ref 0x10002740
 int KeyControlsWindow::HitTest(POINT *pt)
 {
     KeyControlsWindow *self = this;
@@ -300,7 +288,6 @@ int KeyControlsWindow::HitTest(POINT *pt)
     return -1;
 }
 
-// ref 0x100028D0
 void KeyControlsWindow::RenderItem(int group, int item)
 {
     MENU_CONTROL_ENTRY *entry = &m_groups[group].items[item];
@@ -343,7 +330,6 @@ void KeyControlsWindow::RenderItem(int group, int item)
     g_menuFont->m_hasAvg = savedHasAvg;
 }
 
-// ref 0x10002B00
 void KeyControlsWindow::ClampScroll()
 {
     int y = m_scrollY;
@@ -376,7 +362,6 @@ void KeyControlsWindow::ClampScroll()
     m_refresh = 1;
 }
 
-// ref 0x10002C50 (slot 6)
 int KeyControlsWindow::Input(int msg, int wParam, int lParam)
 {
     POINT pt;
@@ -594,7 +579,6 @@ int KeyControlsWindow::Input(int msg, int wParam, int lParam)
     return 1;
 }
 
-// ref 0x100031E0
 void KeyControlsWindow::RestoreDefaults()
 {
     for (int g = 0; g < 6; ++g)
@@ -618,7 +602,6 @@ void KeyControlsWindow::RestoreDefaults()
     m_refresh = 1;
 }
 
-// ref 0x10003260
 void KeyControlsWindow::SaveControls()
 {
     LOCALIZED_PATH *controlPath = new LOCALIZED_PATH("controls.ini", "RESOURCE\\INI\\", 0);
@@ -651,7 +634,6 @@ void KeyControlsWindow::SaveControls()
     }
 }
 
-// ref 0x10003360
 void __fastcall KeyControlsButtonNotify(CButton *button, KeyControlsWindow *window)
 {
     BOOL pressed = button->m_result == 1;

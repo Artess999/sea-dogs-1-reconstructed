@@ -5,10 +5,6 @@
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
-// vapi slot 0xB8 takes the interface pointer as its first stack argument and a
-// printf-style format ("l", "ll", "s"); it is reached through the interface's
-// own table, not as a thiscall member.
-
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
 
@@ -130,8 +126,6 @@ BOOL WS_BACKGROUND::Init(void *api)
     return 1;
 }
 
-// 0x100013F0: the two textured boxes, with the palette switch the flag byte 8
-// asks for.
 void WS_BACKGROUND::DrawBorders()
 {
     dword old;
@@ -160,7 +154,6 @@ void WS_BACKGROUND::DrawBorders()
         m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, old1B);
 }
 
-// 0x100014E0: the panel body, its border and the one-line text.
 void WS_BACKGROUND::DrawFrame()
 {
     dword old;
@@ -200,14 +193,12 @@ void WS_BACKGROUND::DrawFrame()
     }
 }
 
-// Slot 5 is a stub in this module.
 long WS_BACKGROUND::ProcessMessage(dword a, dword b, dword c)
 {
 
     return 0;
 }
 
-// Slot 4: draw by flag.
 long WS_BACKGROUND::Realize(dword a, long b)
 {
 
@@ -226,9 +217,6 @@ long WS_BACKGROUND::Realize(dword a, long b)
     return 0;
 }
 
-// The ten handlers the widget answers, in the reference's emission order:
-// 0x398, 0x397, 0x385, 0x386, 0x399, 0x387, 0x388, 0x389, 0x39A, 0x38A,
-// 0x38C.
 long WS_BACKGROUND::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
@@ -316,7 +304,6 @@ long WS_BACKGROUND::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-// 0x10001960: the six faces of the first box, expanded by the screen scale.
 void WS_BACKGROUND::Faces(dword a, float b)
 {
     float w = (m_area.right - m_area.left) * 0.00390625f;
@@ -337,8 +324,6 @@ void WS_BACKGROUND::Faces(dword a, float b)
     m_face[5].b = b;
 }
 
-// 0x100019E0: the eight band quads, their texture coordinates and the initial
-// corner pairs.
 void WS_BACKGROUND::QuadInit()
 {
     memset(m_quad, 0, sizeof(m_quad));
@@ -413,10 +398,6 @@ void WS_BACKGROUND::QuadInit()
     }
 }
 
-// 0x10001BF0: recompute the three boxes and the eight band quads from m_area.
-// The reference keeps the scaled width (screen width * m_k) and twice the widget
-// font height in the FP stack, so the expressions are written out where they are
-// used instead of in named locals.
 void WS_BACKGROUND::QuadBand()
 {
     float band_w = (float)m_width * m_k;
@@ -552,7 +533,6 @@ void WS_BACKGROUND::QuadBand()
     }
 }
 
-// 0x10002070: the band quads, with the full palette save/restore.
 void WS_BACKGROUND::DrawQuads()
 {
     dword old17, out17;

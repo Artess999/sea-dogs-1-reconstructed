@@ -4,7 +4,6 @@
 #include <string.h>
 #include "STATUS.h"
 
-// 0x10012B70
 int __fastcall STATUS_FileExists(const char *name)
 {
     FILE *f = fopen(name, "r");
@@ -16,7 +15,6 @@ int __fastcall STATUS_FileExists(const char *name)
     return 0;
 }
 
-// 0x10012BA0
 void __fastcall STATUS_ScaleRect(RECT *rect)
 {
     rect->left = (int)((float)rect->left * g_scaleX);
@@ -25,7 +23,6 @@ void __fastcall STATUS_ScaleRect(RECT *rect)
     rect->bottom = (int)((float)rect->bottom * g_scaleY);
 }
 
-// 0x10012E90
 void __fastcall LoadTextFromFile(char *fileName, void *buffer, unsigned int size)
 {
     memset(buffer, 0, size);

@@ -4,8 +4,6 @@
 #include <string.h>
 #include "WATER_TRAIL.h"
 
-// ---- TRAIL_CLIP_VERTEX / TRAIL_LINE helpers ------------------------------
-
 void TRAIL_CLIP_VERTEX::CopyXYZ(const TRAIL_CLIP_VERTEX &src)
 {
     x = src.x;

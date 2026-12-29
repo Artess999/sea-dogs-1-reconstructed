@@ -16,10 +16,6 @@ void InitNoise()
     }
 }
 
-// ---------------------------------------------------------------------------
-// PLAYER helpers
-// ---------------------------------------------------------------------------
-
 int PLAYER::GetStat(int index)
 {
     if (index == 9)
@@ -82,10 +78,6 @@ int PLAYER::ConsumeItem(const char *name, int count)
     return 0;
 }
 
-// ---------------------------------------------------------------------------
-// GAME_ENTITY
-// ---------------------------------------------------------------------------
-
 GAME_ENTITY::GAME_ENTITY()
 {
     memset(&m_matrix, 0, sizeof(m_matrix));
@@ -132,10 +124,6 @@ dword GAME_ENTITY::SetAllValues(float value0, float value1, float value2, float 
     m_value[5] = value5;
     return 1;
 }
-
-// ---------------------------------------------------------------------------
-// SAIL lifecycle
-// ---------------------------------------------------------------------------
 
 SAIL::SAIL()
 {
@@ -201,10 +189,6 @@ BOOL SAIL::Init(void *api)
     m_timeObj = (PLAYER *)VAPI_SEND_MESSAGE_OF(dispatch)(dispatch, 0xBC5, 0, -1, 0);
     return 1;
 }
-
-// ---------------------------------------------------------------------------
-// Resource loader (binary sail descriptor)
-// ---------------------------------------------------------------------------
 
 char SAIL::LoadResource(const char *name, int key)
 {
@@ -411,10 +395,6 @@ float SAIL::BlockRandom(int index)
     }
     return afterValue;
 }
-
-// ---------------------------------------------------------------------------
-// SAIL::ProcessMessage
-// ---------------------------------------------------------------------------
 
 static __inline float SailEdgeLengthSquared(const float *from, const float *to)
 {
@@ -629,10 +609,6 @@ long SAIL::ProcessMessage(LPBYTE pData)
     }
 }
 
-// ---------------------------------------------------------------------------
-// SAIL::Realize
-// ---------------------------------------------------------------------------
-
 long SAIL::Realize(dword delta, long viewIndex)
 {
     int viewportId = (int)m_api->GetCameraSlotByIndex(viewIndex);
@@ -696,10 +672,6 @@ long SAIL::Realize(dword delta, long viewIndex)
     m_renderService->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_CCW);
     return 1;
 }
-
-// ---------------------------------------------------------------------------
-// SAIL::Execute
-// ---------------------------------------------------------------------------
 
 long SAIL::Execute(dword delta)
 {

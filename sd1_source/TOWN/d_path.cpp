@@ -3,9 +3,6 @@
 #include <string.h>
 #include "TOWN.h"
 
-// 0x1000BA60
-// Find the first occurrence of token in text.  On success returns the
-// character following the token with leading spaces skipped.
 const char *__fastcall TWN_FindToken(const char *text, const char *token)
 {
     const char *cursor = text;
@@ -13,14 +10,6 @@ const char *__fastcall TWN_FindToken(const char *text, const char *token)
     int textLength;
     int tokenLength;
     int scanPosition;
-    /*
-     * Mirrors the reference's spilled-length tail test: spilledLength is
-     * assigned the same non-empty length inside the loop guard and is only
-     * read on the unreachable textLength <= 0 path (the earlier strlen
-     * guard already rejected empty strings). VC6 emits C4700 for that dead
-     * path, but this is the exact source shape that produces the reference
-     * 177-byte code.
-     */
     int spilledLength;
     if (!text || !token)
         goto fail;
@@ -87,7 +76,6 @@ LOCALIZED_PATH::~LOCALIZED_PATH()
 {
 }
 
-// 0x1000BB20
 LOCALIZED_PATH::LOCALIZED_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
@@ -106,8 +94,6 @@ LOCALIZED_PATH::LOCALIZED_PATH(const char *file, const char *dir, const char *la
         sprintf(m_ini, "RESOURCE\\TEXTS\\%s\\INI\\interface.ini", lang);
 }
 
-// 0x1000BC00
-// Expand #key# tokens from the localized interface.ini file.
 void LOCALIZED_PATH::ResolveTemplate(char *source)
 {
     char destination[1024];
@@ -134,7 +120,6 @@ void LOCALIZED_PATH::ResolveTemplate(char *source)
     }
 }
 
-// 0x1000BD80
 void LOCALIZED_PATH::ResolveKey(char *buffer, const char *token)
 {
     if (buffer && token)
@@ -144,7 +129,6 @@ void LOCALIZED_PATH::ResolveKey(char *buffer, const char *token)
     }
 }
 
-// 0x1000F270
 void LOCALIZED_PATH::GetText(char *source)
 {
     if (!source)
@@ -171,8 +155,6 @@ void LOCALIZED_PATH::GetText(char *source)
     source[out] = 0;
 }
 
-// 0x1000BDB0
-// Expand @key@ tokens from the main INI file (m_dir).
 void LOCALIZED_PATH::ResolveApp(const char *app, char *source)
 {
     char returned[1024];
@@ -198,7 +180,6 @@ void LOCALIZED_PATH::ResolveApp(const char *app, char *source)
         {
             for (unsigned int in = 0; in < strlen(returned) + 1; ++in)
             {
-                // Keep the token cursor anchored to the current segment while expanding.
                 next = segment;
                 char c = returned[in];
                 if (c == '$')
@@ -223,7 +204,6 @@ void LOCALIZED_PATH::ResolveApp(const char *app, char *source)
     strcpy(source, destination);
 }
 
-// 0x1000eee0
 void LOCALIZED_PATH::ReadKey(const char *app, const char *key, char *out)
 {
     char expanded[1024];
@@ -258,7 +238,6 @@ void LOCALIZED_PATH::ReadKey(const char *app, const char *key, char *out)
     }
 }
 
-// 0x1000C130
 char *LOCALIZED_PATH::GetKey(const char *app, const char *key)
 {
     char expanded[1024];
@@ -290,7 +269,6 @@ char *LOCALIZED_PATH::GetKey(const char *app, const char *key)
     return m_key;
 }
 
-// 0x1000C250
 void LOCALIZED_PATH::GetKey(const char *app, const char *key, char *source)
 {
     char expanded[1024];
@@ -341,7 +319,6 @@ void LOCALIZED_PATH::GetKey(const char *app, const char *key, char *source)
     ResolveTemplate(source);
 }
 
-// 0x1000C3B0
 void LOCALIZED_PATH::GetRectKey(const char *app, const char *key, int *out, float scaleX, float scaleY)
 {
     char expanded[1024];
@@ -386,7 +363,6 @@ void LOCALIZED_PATH::GetRectKey(const char *app, const char *key, int *out, floa
     out[3] = (int)((height + top) * scaleY);
 }
 
-// 0x1000C550
 void LOCALIZED_PATH::GetIntList(const char *app, const char *key, int *out, int trailingDest)
 {
     char expanded[1024];
@@ -424,8 +400,6 @@ void LOCALIZED_PATH::GetIntList(const char *app, const char *key, int *out, int 
     int top;
     int width;
     int height;
-    // The reference uses the fourth stack argument as the %s destination
-    // pointer (callers pass 0 when no trailing token is expected).
     char *trailing = (char *)trailingDest;
     sscanf(m_key, "%d,%d,%d,%d,%s", &left, &top, &width, &height, trailing);
     out[0] = left;

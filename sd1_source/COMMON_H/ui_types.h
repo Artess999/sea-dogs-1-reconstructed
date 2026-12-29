@@ -4,10 +4,8 @@
 #include <windows.h>
 #include "d_types.h"
 
-// UI notification callback shared by the UI controls and the introduction text box.
 typedef void(__fastcall *UI_NOTIFY)(void *sender, dword user);
 
-// One wrapped text line shared by the in-game UI controls.
 struct TEXT_LINE
 {
     const char *start;
@@ -15,7 +13,6 @@ struct TEXT_LINE
     int width;
 };
 
-// Extended line descriptor used by MENU/RANSACK/TOWN screen layouts.
 struct UI_FORMAT
 {
     char text[0x100];
@@ -29,7 +26,6 @@ struct UI_FORMAT
     dword color;
 };
 
-// 0x1D0-byte descriptor block used while parsing a UI layout (MAP/MENU).
 struct UI_FORMAT_BLOCK
 {
     union
@@ -68,7 +64,6 @@ struct UI_BUTTON_STATE
     int surfaces[4];
 };
 
-// Output descriptor written by the RANSACK/TOWN edit-box layout helpers.
 struct UI_EDITBOX_LAYOUT
 {
     int unk_00;

@@ -3,7 +3,6 @@
 #include <string.h>
 #include "STATUS.h"
 
-// 0x10002970
 int PLAYER::UpdateExperience(int delta)
 {
     PLAYER *cur = this;
@@ -66,7 +65,6 @@ int PLAYER::UpdateExperience(int delta)
     }
 }
 
-// 0x10002AD0
 int PLAYER::FireSlot(PLAYER *officer)
 {
     if (!officer)

@@ -4,10 +4,6 @@
 #include <string.h>
 #include "CORE.h"
 
-// ---------------------------------------------------------------------------
-// 0x10001000 . 0x10001150, 0x100037B0: action script manager.
-// ---------------------------------------------------------------------------
-
 CORE_ACTION::CORE_ACTION()
 {
     m_api = 0;
@@ -812,10 +808,6 @@ int CORE_ACTION::RunAction(char *text)
     return 1;
 }
 
-// ---------------------------------------------------------------------------
-// 0x10003680 . 0x10003970: action location/control parsing.
-// ---------------------------------------------------------------------------
-
 int CORE_ACTION::ParseLocation(PLAYER_LOCATION *out, char *text)
 {
     int dot = 0;
@@ -848,10 +840,6 @@ int CORE_ACTION::ParseLocation(PLAYER_LOCATION *out, char *text)
         out->m_type = 8;
     return 1;
 }
-
-// ---------------------------------------------------------------------------
-// 0x10003970 . 0x10003A70: controls.ini table.
-// ---------------------------------------------------------------------------
 
 KEY_TABLE::KEY_TABLE()
 {

@@ -8,10 +8,6 @@
 ENGINE_FONT_DATA *g_widget = 0;
 char g_fileName[260] = "";
 
-// ---------------------------------------------------------------------------
-// ACTION_EDITOR::CreateEntity and entity methods
-// ---------------------------------------------------------------------------
-
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
     return new ACTION_EDITOR;
@@ -369,10 +365,6 @@ long ACTION_EDITOR::Realize(dword, long)
 {
     return 0;
 }
-
-// ---------------------------------------------------------------------------
-// UI builders
-// ---------------------------------------------------------------------------
 
 int ACTION_EDITOR::BuildMenu()
 {
@@ -841,10 +833,6 @@ void ACTION_EDITOR::BuildGoods()
         idf.Close();
     }
 }
-
-// ---------------------------------------------------------------------------
-// Action file editing
-// ---------------------------------------------------------------------------
 
 char *ACTION_EDITOR::FormatAction()
 {

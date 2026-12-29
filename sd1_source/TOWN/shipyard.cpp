@@ -7,16 +7,11 @@
 #include <math.h>
 #include "shipyard.h"
 
-// ---------------------------------------------------------------------------
-// Game ship helpers.
-// ---------------------------------------------------------------------------
-
 static int *TwnShipyardGold()
 {
     return g_goldPtr;
 }
 
-// 0x10005270
 float TWN_SHIPYARD::GetRigPercent()
 {
     if (reinterpret_cast<PLAYER *>(g_selectedShip)->m_rig.m_maxRig <= 0)
@@ -47,17 +42,11 @@ float TWN_SHIPYARD::GetRigPercent()
     return total / static_cast<float>(count) * 100.0f;
 }
 
-// ---------------------------------------------------------------------------
-// Shipyard window.
-// ---------------------------------------------------------------------------
-
-// 0x10003CA0
 TWN_SHIPYARD::TWN_SHIPYARD()
 {
     m_ui2d = 0;
 }
 
-// 0x10003CE0
 TWN_SHIPYARD::~TWN_SHIPYARD()
 {
     UI_2D *ui2d = m_ui2d;
@@ -68,13 +57,11 @@ TWN_SHIPYARD::~TWN_SHIPYARD()
     }
 }
 
-// 0x10004CB0 (slot 2)
 int TWN_SHIPYARD::Activate()
 {
     return 1;
 }
 
-// 0x10003D10 (slot 0)
 void TWN_SHIPYARD::Create()
 {
     char Buffer[256];
@@ -348,7 +335,6 @@ void TWN_SHIPYARD::Create()
     m_dragTarget = -1;
 }
 
-// 0x10004CC0 (slot 1)
 void TWN_SHIPYARD::Show()
 {
     char buffer[256];
@@ -492,7 +478,6 @@ void TWN_SHIPYARD::Show()
     m_refresh = 1;
 }
 
-// 0x10005310
 void TWN_SHIPYARD::UpdateCost()
 {
     char buffer[256];
@@ -509,8 +494,6 @@ void TWN_SHIPYARD::UpdateCost()
     if (lowPrice > highPrice)
         lowPrice = highPrice;
 
-    // Reuse the sell-price local for the rounded price to match the reference
-    // stack slot layout.
     sellPrice = 100 * (lowPrice / 100);
     int rigBase = m_rigBase;
     int hullBase = m_hullBase;
@@ -579,7 +562,6 @@ void TWN_SHIPYARD::UpdateCost()
     m_editRig->SetText(buffer);
 }
 
-// 0x10005600 (slot 4)
 int TWN_SHIPYARD::Update()
 {
     char buffer[256];
@@ -605,7 +587,6 @@ int TWN_SHIPYARD::Update()
     return 1;
 }
 
-// 0x100056C0
 void TWN_SHIPYARD::UpdateMode(int selectedRow)
 {
     char buffer[256];
@@ -728,7 +709,6 @@ void TWN_SHIPYARD::UpdateMode(int selectedRow)
     m_refresh = 1;
 }
 
-// 0x10005C00
 void TWN_SHIPYARD::SelectItem(int index)
 {
     if (index < 0 || index >= m_itemCount)
@@ -820,7 +800,6 @@ void TWN_SHIPYARD::SelectItem(int index)
     TWN_BlitRect(m_backgroundSurface, static_cast<int>(m_shipImages[m_selectedShip]), &m_shipSpriteRect, 0);
 }
 
-// 0x10005F10
 void TWN_SHIPYARD::UpdateWeaponDisplay()
 {
     char buffer[256];
@@ -853,7 +832,6 @@ void TWN_SHIPYARD::UpdateWeaponDisplay()
                        0, 0, 0);
 }
 
-// 0x10006120
 void TWN_SHIPYARD::UpdateInfo()
 {
     int height;
@@ -970,7 +948,6 @@ void TWN_SHIPYARD::UpdateInfo()
     m_redraw = 1;
 }
 
-// 0x10006830 (slot 5)
 int TWN_SHIPYARD::MouseMove(int delta)
 {
     POINT pt;
@@ -994,7 +971,6 @@ int TWN_SHIPYARD::MouseMove(int delta)
     return 1;
 }
 
-// 0x100068F0 (slot 7)
 BOOL TWN_SHIPYARD::OnNotify(void *message)
 {
     if (!message)
@@ -1005,7 +981,6 @@ BOOL TWN_SHIPYARD::OnNotify(void *message)
     return TRUE;
 }
 
-// 0x10006940 (slot 6)
 int TWN_SHIPYARD::Input(int event, int wParam, int lParam)
 {
     POINT pt;
@@ -1103,7 +1078,6 @@ int TWN_SHIPYARD::Input(int event, int wParam, int lParam)
     return result;
 }
 
-// 0x10006BA0
 void TWN_SHIPYARD::ApplyRepair()
 {
     char buffer[256];
@@ -1178,7 +1152,6 @@ void TWN_SHIPYARD::ApplyRepair()
     m_editHelp2->SetText(buffer);
 }
 
-// 0x10006E10
 int TWN_SHIPYARD::SelectShip(int index)
 {
     if (index < 0)
@@ -1227,11 +1200,6 @@ int TWN_SHIPYARD::SelectShip(int index)
     return result;
 }
 
-// ---------------------------------------------------------------------------
-// Callbacks.
-// ---------------------------------------------------------------------------
-
-// 0x10006FA0
 void __fastcall TWN_ShipyardButtonNotify(CButton *button, TWN_SHIPYARD *self)
 {
     char buffer[256];
@@ -1313,7 +1281,6 @@ void __fastcall TWN_ShipyardButtonNotify(CButton *button, TWN_SHIPYARD *self)
                     --shipyard->m_rigTarget;
                     shipyard->UpdateCost();
                 }
-                /* fall through */
             case 2:
                 shipyard->ApplyRepair();
                 break;
@@ -1464,7 +1431,6 @@ void __fastcall TWN_ShipyardButtonNotify(CButton *button, TWN_SHIPYARD *self)
     shipyard->m_redraw = 1;
 }
 
-// 0x10007710
 void __fastcall TWN_ShipyardEditNotify(CEdit *edit, TWN_SHIPYARD *self)
 {
     char text[256];
@@ -1492,7 +1458,6 @@ void __fastcall TWN_ShipyardEditNotify(CEdit *edit, TWN_SHIPYARD *self)
     }
 }
 
-// 0x10007860
 void __fastcall TWN_ShipyardEditBuyNotify(CEdit *edit, TWN_SHIPYARD *self)
 {
     char text[256];
@@ -1518,7 +1483,6 @@ void __fastcall TWN_ShipyardEditBuyNotify(CEdit *edit, TWN_SHIPYARD *self)
     }
 }
 
-// 0x100079A0
 void __fastcall TWN_ShipyardShipSelectNotify(CEdit *edit, TWN_SHIPYARD *self)
 {
     if (edit->m_result != 100)
@@ -1538,7 +1502,6 @@ void __fastcall TWN_ShipyardShipSelectNotify(CEdit *edit, TWN_SHIPYARD *self)
     self->m_refresh = 1;
 }
 
-// 0x10007A00
 void __fastcall TWN_ShipyardSumNotify(CEdit *edit, TWN_SHIPYARD *self)
 {
     char text[256];
@@ -1563,7 +1526,6 @@ void __fastcall TWN_ShipyardSumNotify(CEdit *edit, TWN_SHIPYARD *self)
     }
 }
 
-// 0x10007B00
 int __fastcall TWN_ShipyardDialogCallback(int callbackData, int button)
 {
     int result;

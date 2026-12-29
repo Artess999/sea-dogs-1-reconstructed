@@ -11,18 +11,15 @@
 #include "vapi.h"
 #include "service.h"
 
-// One 0x70-byte record in a .dem file.
 struct DEMOLOGIC_RECORD
 {
-    dword type;        // +0x00 0=model, 1=ship, 2=camera, 3=island
-    char name[0x40];   // +0x04
-    float values[6];   // +0x44 .. +0x5B
-    byte pad_05C[0x0C];  // +0x5C .. +0x67
-    byte flag;         // +0x68
-    byte pad_069[7];   // +0x69 .. +0x6F
+    dword type;
+    char name[0x40];
+    float values[6];
+    byte pad_05C[0x0C];
+    byte flag;
+    byte pad_069[7];
 };
-
-// Ship/clock objects use the shared 0xA60 PLAYER layout and GAME_DATE.
 
 class DEMOLOGIC : public Entity, public ENTITY_BASE_FIELDS
 {
@@ -44,23 +41,23 @@ public:
     dword Load(const char *name);
     void Cleanup();
 
-    VAPI *m_api;                  // +0x084
-    SERVICE *m_renderService;     // +0x088
-    dword m_camera;               // +0x08C
-    dword unk_90;                 // +0x090
-    void *unk_94;                 // +0x094
-    dword m_viewHandle;           // +0x098
-    long m_shipCount;             // +0x09C
-    PLAYER *m_ships[32];          // +0x0A0 .. +0x11F
-    long m_shipIds[32];           // +0x120 .. +0x19F
-    long m_islandCount;           // +0x1A0
-    long m_islandIds[16];         // +0x1A4 .. +0x1E3
-    long m_modelCount;            // +0x1E4
-    long m_modelIds[32];          // +0x1E8 .. +0x267
-    long m_touchPending;          // +0x268
-    long m_elapsed;               // +0x26C
-    long m_duration;              // +0x270
-    long m_titleId;               // +0x274
+    VAPI *m_api;
+    SERVICE *m_renderService;
+    dword m_camera;
+    dword unk_90;
+    void *unk_94;
+    dword m_viewHandle;
+    long m_shipCount;
+    PLAYER *m_ships[32];
+    long m_shipIds[32];
+    long m_islandCount;
+    long m_islandIds[16];
+    long m_modelCount;
+    long m_modelIds[32];
+    long m_touchPending;
+    long m_elapsed;
+    long m_duration;
+    long m_titleId;
 };
 
 #endif

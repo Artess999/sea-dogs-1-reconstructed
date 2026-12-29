@@ -10,27 +10,16 @@
 #include "vapi.h"
 #include "service.h"
 
-// Typed cursor over the 0x0E payload starting at message->reserved.
-// l_flare.dll: a lens-flare entity. Init loads the four lensflareN.tf
-// textures and copies the 17-entry flare layout table; ProcessMessage type
-// 0x0E stores the sun position; Realize converts the millisecond delta;
-// f4 projects the sun and draws the 17 textured flare quads along the line
-// from the screen centre to the projected sun.
-
-// One entry of the built-in lens-flare layout table (28 bytes).
 struct LFLARE_RECORD
 {
-    long texture;  // +0x00 texture slot 0..3
-    float pos;     // +0x04 position along centre -> sun
-    float size;    // +0x08 size as a fraction of the screen width
-    float r;       // +0x0C red
-    float g;       // +0x10 green
-    float b;       // +0x14 blue
-    float pad;     // +0x18
+    long texture;
+    float pos;
+    float size;
+    float r;
+    float g;
+    float b;
+    float pad;
 };
-
-// Shared base class in the first translation unit (BASE.cpp), the same shape
-// as the other entity bases: Entity's nine slots plus SetValue and Set6.
 
 class L_FLARE : public GAME_ENTITY
 {
@@ -46,22 +35,22 @@ public:
     virtual long ProcessMessage(LPBYTE pData);
     void DrawQuad(long x, long y, long size, dword color, dword texture);
 
-    long m_tex[4];                // +0x158 .. +0x167 texture handles
-    CVECTOR m_sun;                // +0x168
-    dword m_sunValid;             // +0x174
-    float m_baseAlpha;            // +0x178 0.5
-    float m_fade;                 // +0x17C 0..1
-    float m_deltaSeconds;         // +0x180 delta in seconds
-    CVECTOR m_lastCenter;         // +0x184 last projected sun
-    float m_alpha;                // +0x190
-    CVECTOR m_screenCenter;       // +0x194
-    CVECTOR m_sunOffset;          // +0x1A0
-    float unk_1AC;                // +0x1AC unused
-    dword m_visible;              // +0x1B0
-    ENGINE_CAMERA_RECORD *m_view;  // +0x1B4
-    LFLARE_RECORD m_records[17];  // +0x1B8 .. +0x393
-    VAPI *m_api;                  // +0x394
-    SERVICE *m_renderer;          // +0x398
+    long m_tex[4];
+    CVECTOR m_sun;
+    dword m_sunValid;
+    float m_baseAlpha;
+    float m_fade;
+    float m_deltaSeconds;
+    CVECTOR m_lastCenter;
+    float m_alpha;
+    CVECTOR m_screenCenter;
+    CVECTOR m_sunOffset;
+    float unk_1AC;
+    dword m_visible;
+    ENGINE_CAMERA_RECORD *m_view;
+    LFLARE_RECORD m_records[17];
+    VAPI *m_api;
+    SERVICE *m_renderer;
 };
 
 #endif

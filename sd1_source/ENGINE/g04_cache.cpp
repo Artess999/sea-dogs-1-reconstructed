@@ -5,14 +5,10 @@
 
 struct G04_CACHE_BOUNDS
 {
-    CVECTOR m_boundsA;  // +0x00
-    CVECTOR m_boundsB;  // +0x0C
-    float m_radius;     // +0x18
+    CVECTOR m_boundsA;
+    CVECTOR m_boundsB;
+    float m_radius;
 };
-
-// ---------------------------------------------------------------------------
-// Geometry / animation cache methods (0x410110..0x410AC0).
-// ---------------------------------------------------------------------------
 
 void G04_CACHE::DeleteRecord(int index)
 {
@@ -77,8 +73,6 @@ float G04_CACHE::GetAnimTime(int index)
     return m_records[index].m_animTime;
 }
 
-// The reference schedule keeps the animation counter as a load/inc/store split
-// around the matrix math; it needs the non-aliasing/no-Oa model of this TU.
 #pragma optimize("aw", off)
 double G04_CACHE::ComputeAnimation(int index, float time)
 {

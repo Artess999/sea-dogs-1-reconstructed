@@ -11,34 +11,27 @@
 #include "vapi.h"
 #include "service.h"
 
-// CinemaSun.dll: weather preset holder and sun/moon sky controller.
-// The object is 0x7354 bytes: 25 weather presets (0x468 bytes each),
-// a current-preset copy, texture handles and the active flag.
-
-// The sky entity reached through VAPI v42/v40: texture handle at +0x10.
 struct CINEMASUN_SKY
 {
-    char pad0[0x10];  // +0x00 .. +0x0F
-    long m_texture;   // +0x10
+    char pad0[0x10];
+    long m_texture;
 };
 
-// Type 0x0E / id 0x13C message: 20-byte prefix then compact weather state.
 struct CINEMASUN_MESSAGE_STATE
 {
-    MESSAGE_HEAD head;              // +0x00 .. +0x0F
-    dword reserved;                 // +0x10
-    CINEMASUN_COMPACT_STATE state;  // +0x14
+    MESSAGE_HEAD head;
+    dword reserved;
+    CINEMASUN_COMPACT_STATE state;
 };
 
-// Type 0x0E / id 0x58 payload (starts at message->argument, +0x14).
 struct CINEMASUN_MESSAGE_SEA
 {
-    float m_seaSpeed;           // +0x00
-    float m_seaAmplitude;       // +0x04
-    int m_seaFrequency;         // +0x08
-    float m_waterTransparency;  // +0x0C
-    float m_seaTile;            // +0x10
-    char m_textureSea[0x30];    // +0x14 (only copied when non-empty)
+    float m_seaSpeed;
+    float m_seaAmplitude;
+    int m_seaFrequency;
+    float m_waterTransparency;
+    float m_seaTile;
+    char m_textureSea[0x30];
 };
 
 class CINEMASUN : public Entity, public ENTITY_BASE_FIELDS
@@ -54,22 +47,22 @@ public:
     void Apply();
     void LoadWeatherIni();
 
-    dword m_active;                  // +0x084
-    VAPI *m_api;                     // +0x088
-    SERVICE *m_renderer;             // +0x08C
-    GAME_VECTOR m_sun;               // +0x090 .. +0x09B
-    float m_sunAzimuth;              // +0x09C
-    float m_sunElevation;            // +0x0A0
-    float m_sunSize;                 // +0x0A4
-    WEATHER_PRESET m_presets[25];    // +0x0A8 .. +0x6ECF
-    WEATHER_PRESET m_current;        // +0x6ED0 .. +0x7337
-    int m_count;                     // +0x7338
-    long m_textureSun;               // +0x733C
-    long m_textureMoon;              // +0x7340
-    int m_presetIndex;               // +0x7344
-    dword unk_7348;                  // +0x7348
-    dword m_dayFlag;                 // +0x734C
-    dword unk_7350;                  // +0x7350
+    dword m_active;
+    VAPI *m_api;
+    SERVICE *m_renderer;
+    GAME_VECTOR m_sun;
+    float m_sunAzimuth;
+    float m_sunElevation;
+    float m_sunSize;
+    WEATHER_PRESET m_presets[25];
+    WEATHER_PRESET m_current;
+    int m_count;
+    long m_textureSun;
+    long m_textureMoon;
+    int m_presetIndex;
+    dword unk_7348;
+    dword m_dayFlag;
+    dword unk_7350;
 };
 
 #endif

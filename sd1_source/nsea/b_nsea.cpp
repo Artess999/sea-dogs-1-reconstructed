@@ -4,13 +4,7 @@
 #include "camera.h"
 #include "NSEA.h"
 
-// Linker placement (see a_base.cpp): 0x1000b7e0 holds the ambient colour the
-// terrain shading uses.
 extern CVECTOR g_deadVecA;
-
-// ---------------------------------------------------------------------------
-// Entity base / intermediate / NSEA methods.
-// ---------------------------------------------------------------------------
 
 float NSEA_MID::GetHeight(dword x, dword z)
 {
@@ -184,10 +178,6 @@ long NSEA::Realize(dword, long)
     GeneratePatch(0, 0, 0);
     return 1;
 }
-
-// ---------------------------------------------------------------------------
-// Camera / terrain transform.
-// ---------------------------------------------------------------------------
 
 void NSEA::UpdateTransform(float x, float y, float z, float ax, float ay, float az, float invTan, float aspect,
                            float viewWidth, float viewHeight)
@@ -417,10 +407,6 @@ int NSEA::TestBox(CVECTOR min, CVECTOR max)
     return result;
 }
 
-// ---------------------------------------------------------------------------
-// Quadtree visibility / LOD map.
-// ---------------------------------------------------------------------------
-
 void NSEA::BuildQuadtree(int x, int y, int level, int visible)
 {
     int cells = m_gridSize >> level;
@@ -637,7 +623,6 @@ char NSEA::NeighborTopRight(int x, int y, int level)
     return result;
 }
 
-// Walk the quadtree and emit one mesh patch for every leaf.
 void NSEA::GeneratePatch(int x, int y, int level)
 {
     unsigned char cell = m_heightMap[level][((unsigned int)y << level) + x];
@@ -780,10 +765,6 @@ subdivide:
     }
 }
 
-// ---------------------------------------------------------------------------
-// Vertex colour / environment mapping.
-// ---------------------------------------------------------------------------
-
 void NSEA::ColorizeVertices()
 {
     NSEA_VERTEX *v = m_mesh.m_vertices;
@@ -820,10 +801,6 @@ void NSEA::ColorizeVertices()
         ++v;
     }
 }
-
-// ---------------------------------------------------------------------------
-// Patch vertex assembly (0x10003320, 0x38B0, 0x3B10, 0x3DA0).
-// ---------------------------------------------------------------------------
 
 void NSEA::FillPatchVertices(NSEA_VERTEX *verts, int x0, int z0, int cells, int lod)
 {
@@ -1261,11 +1238,6 @@ void NSEA::AddCornerVertex(NSEA_VERTEX *vert, int x, int z, int lod)
     } while (layer < 4);
 }
 
-// ---------------------------------------------------------------------------
-// One render patch: vertices, boundary corrections, triangle list, colours
-// and submission to SERVICE::DrawMesh.
-// ---------------------------------------------------------------------------
-
 void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
 {
     int cells = size >> lod;
@@ -1302,7 +1274,6 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
 
     NSEA_TRI *t = m_mesh.m_triangles;
 
-    // Interior grid quads.
     if (1 < cells - 1)
     {
         int r = 1;
@@ -1350,7 +1321,6 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
 
     int half = cells >> 1;
 
-    // Top edge band.
     if ((flags & 0x200) == 0)
     {
         if (half > 0)
@@ -1395,7 +1365,6 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
 
     int hm1 = half - 1;
 
-    // Top inner band.
     if (hm1 > 0)
     {
         int topEven = 2;
@@ -1419,7 +1388,6 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
         } while (cnt);
     }
 
-    // Right / left edge bands.
     int stepRows = rowLen * 2;
     int sideEdgeVertex = stepRows - 1;
     int cnt = half;
@@ -1463,7 +1431,6 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
         } while (cnt);
     }
 
-    // Bottom inner band.
     {
         int innerVertex = cells + rowLen * 2;
         if (hm1 > 0)
@@ -1490,7 +1457,6 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
         }
     }
 
-    // Bottom edge band.
     if ((flags & 0x100) == 0)
     {
         if (half > 0)
@@ -1531,7 +1497,6 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
         } while (n);
     }
 
-    // Bottom inner band.
     {
         int edgeVertex = rowLen * rowLen - 3;
         if (hm1 > 0)
@@ -1556,7 +1521,6 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
         }
     }
 
-    // Left / right inner bands (lower half).
     if ((flags & 0x400) == 0)
     {
         int edgeVertex = (cells - 1) * rowLen;
@@ -1605,7 +1569,6 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
         }
     }
 
-    // Left inner band (lower half).
     {
         int edgeVertex = (cells - 2) * rowLen;
         if (hm1 > 0)
@@ -1637,7 +1600,6 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
     cam.x = m_cam.x;
     cam.z = m_cam.z;
 
-    // Top skirt.
     if (flags & 0x2000)
     {
         if (rowLen > 0)
@@ -1678,7 +1640,6 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
         }
     }
 
-    // Bottom skirt.
     if (flags & 0x1000)
     {
         int last = total - 1;
@@ -1726,7 +1687,6 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
         }
     }
 
-    // Right skirt.
     if (flags & 0x8000)
     {
         if (rowLen > 0)
@@ -1773,7 +1733,6 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
         }
     }
 
-    // Left skirt.
     if (flags & 0x4000)
     {
         int edgeStart = (cells + 1) * cells;

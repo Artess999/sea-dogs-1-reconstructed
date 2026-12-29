@@ -15,9 +15,6 @@
 #include "w_messagebox.h"
 #include "w_options.h"
 
-// IDA names for fields of the 0xE4-byte settings block at g_optionSettings.
-// The shared definitions in 0_globals.cpp cover the same reference addresses;
-// inside this unit they name the corresponding struct fields.
 #define g_optionWidth g_optionSettings.windowWidth
 #define g_optionHeight g_optionSettings.windowHeight
 #define g_optionColorDepth g_optionSettings.bpp
@@ -33,7 +30,6 @@
 #define g_optionTextureLow g_optionSettings.textureDetail
 #define g_optionLanguageMask g_optionSettings.languageMask
 
-// Bits 2..4 of ENGINE_CONFIG::languageMask hold the selected language choice.
 enum MenuLanguageMask
 {
     MENU_LANGUAGE_MASK_CHOICES = 0x1C,
@@ -42,11 +38,6 @@ enum MenuLanguageMask
     MENU_LANGUAGE_MASK_CHOICE_2 = 0x10,
 };
 
-// ---------------------------------------------------------------------------
-// Options screen (vtable 0x1001A288, 0x127DC bytes).
-// ---------------------------------------------------------------------------
-
-// ref 0x10008C90
 OptionsWindow::OptionsWindow()
 {
     m_ui2d = 0;
@@ -65,7 +56,6 @@ OptionsWindow::OptionsWindow()
     m_resolutionCount = 4;
 }
 
-// ref 0x10008DD0
 OptionsWindow::~OptionsWindow()
 {
     UI_2D *d = m_ui2d;
@@ -76,7 +66,6 @@ OptionsWindow::~OptionsWindow()
     }
 }
 
-// ref 0x10008E00 (slot 0)
 void OptionsWindow::Create()
 {
     m_ui2d = new UI_2D(g_vapi, 0);
@@ -285,7 +274,6 @@ void OptionsWindow::Create()
     g_menuPath->GetKey("Options", "t_Apply", m_applyText);
 }
 
-// ref 0x100099F0 (slot 1)
 void OptionsWindow::Show()
 {
     if (!m_created)
@@ -312,7 +300,6 @@ void OptionsWindow::Show()
     m_redraw = 1;
 }
 
-// ref 0x10009AE0 (slot 4)
 int OptionsWindow::Update()
 {
     if (m_refresh)
@@ -328,7 +315,6 @@ int OptionsWindow::Update()
     return 1;
 }
 
-// ref 0x10009B40 (slot 5)
 int OptionsWindow::MouseMove(int delta)
 {
     POINT pt;
@@ -356,7 +342,6 @@ int OptionsWindow::MouseMove(int delta)
     return 1;
 }
 
-// ref 0x10009C40 (slot 6)
 int OptionsWindow::Input(int msg, int wParam, int lParam)
 {
     POINT pt;
@@ -367,7 +352,6 @@ int OptionsWindow::Input(int msg, int wParam, int lParam)
     return 1;
 }
 
-// ref 0x10009CA0
 void __fastcall OptionsButtonNotify(CButton *button, OptionsWindow *window)
 {
     BOOL clicked = button->m_result == 1;
@@ -442,7 +426,6 @@ void __fastcall OptionsButtonNotify(CButton *button, OptionsWindow *window)
             ((CButton *)window->m_slots[nextId].m_widget)->SetEnabled(1);
             ENGINE_CONFIG *game = g_gameInfo;
             int languageIndex = nextId - 27;
-            // Bits 2..4 of languageMask encode the selected language.
             game->languageMask &= ~MENU_LANGUAGE_MASK_CHOICES;
             if (languageIndex == 0)
                 game->languageMask |= MENU_LANGUAGE_MASK_CHOICE_0;
@@ -465,7 +448,6 @@ void __fastcall OptionsButtonNotify(CButton *button, OptionsWindow *window)
     window->m_redraw = 1;
 }
 
-// ref 0x10009FE0
 void __fastcall OptionsCheckNotify(CButton *button, OptionsWindow *window)
 {
     BOOL clicked = button->m_result == 1;
@@ -548,7 +530,6 @@ void __fastcall OptionsCheckNotify(CButton *button, OptionsWindow *window)
     window->m_redraw = 1;
 }
 
-// ref 0x1000A250
 void __fastcall OptionsSliderNotify(CButton *button, OptionsWindow *window)
 {
     POINT pt;
@@ -637,7 +618,6 @@ void __fastcall OptionsSliderNotify(CButton *button, OptionsWindow *window)
     window->m_redraw = 1;
 }
 
-// ref 0x1000A550
 void __fastcall OptionsEditNotify(CEdit *edit, OptionsWindow *window)
 {
     window->m_redraw = 1;
@@ -662,7 +642,6 @@ void __fastcall OptionsEditNotify(CEdit *edit, OptionsWindow *window)
     }
 }
 
-// ref 0x1000A690
 void __fastcall OptionsApplyConfirm(int data, int button)
 {
     switch (button)

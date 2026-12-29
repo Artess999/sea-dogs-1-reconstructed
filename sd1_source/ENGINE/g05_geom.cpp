@@ -10,49 +10,46 @@
 #include "g09_layer.h"
 static const char g_strTraceGeometryLoadFile[47] = "long GEOMETRY::LoadFile(char *fname, long pos)";
 
-// ---------------------------------------------------------------------------
-// Geometry model cache methods (0x40ECD0, file format loader).
-// ---------------------------------------------------------------------------
 struct ENGINE_GEOM_FILEHDR
 {
-    CVECTOR m_min;       // +0x00 .. +0x0B
-    CVECTOR m_extent;    // +0x0C .. +0x17
-    int m_textureCount;  // +0x18
-    int m_meshCount;     // +0x1C
-    int m_partCount;     // +0x20
-    int m_extraOffset;   // +0x24
-    float m_radius;      // +0x28
-};  // 0x2C bytes
+    CVECTOR m_min;
+    CVECTOR m_extent;
+    int m_textureCount;
+    int m_meshCount;
+    int m_partCount;
+    int m_extraOffset;
+    float m_radius;
+};
 
 #pragma pack(push, 1)
 
 struct ENGINE_GEOM_RAW_VERTEX
 {
-    short m_x;         // +0x00
-    short m_y;         // +0x02
-    short m_z;         // +0x04
-    short m_u;         // +0x06
-    short m_v;         // +0x08
-    signed char m_nx;  // +0x0A
-    signed char m_ny;  // +0x0B
-    signed char m_nz;  // +0x0C
+    short m_x;
+    short m_y;
+    short m_z;
+    short m_u;
+    short m_v;
+    signed char m_nx;
+    signed char m_ny;
+    signed char m_nz;
 };
 
 #pragma pack(pop)
 
 struct ENGINE_GEOM_SUBRECORD
 {
-    int m_textureIndex;    // +0x00
-    dword m_unk[4];        // +0x04 .. +0x13
+    int m_textureIndex;
+    dword m_unk[4];
 };
 
 struct ENGINE_GEOM_SKIN
 {
-    dword m_unk_00;     // +0x00
-    dword m_unk_04;     // +0x04
-    dword m_unk_08;     // +0x08
-    GAME_VECTOR m_angles;  // +0x0C .. +0x17
-    dword m_unk_18;     // +0x18
+    dword m_unk_00;
+    dword m_unk_04;
+    dword m_unk_08;
+    GAME_VECTOR m_angles;
+    dword m_unk_18;
 };
 
 struct ENGINE_GEOM_INDEX_TRIANGLE
@@ -85,7 +82,6 @@ static inline void NormalizeAngles(ENGINE_GEOM_SKIN *skin)
     skin->m_angles.z = skin->m_angles.z - (float)floor(scaled2) * 6.2831854820251465f;
 }
 
-// 0x40ECD0: load a geometry resource into the cache.
 int GEOMETRY::LoadFile(char *fname, long pos)
 {
     try

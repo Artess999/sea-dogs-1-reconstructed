@@ -69,8 +69,6 @@ SHELF::SHELF()
     }
 }
 
-// Module-global zero vector, initialised through an inline helper so the
-// compiler emits its dynamic initializer beside the module functions.
 inline CVECTOR MakeZeroVec()
 {
     CVECTOR zeroVec;

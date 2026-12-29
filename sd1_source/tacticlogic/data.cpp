@@ -1,7 +1,5 @@
 #include "tacticlogic.h"
 
-// Module initialized data in reference address order.
-
 dword g_resultOwner = -1;
 
 char *g_months[12] = {"January", "February", "March",     "April",   "May",      "June",
@@ -13,7 +11,6 @@ long g_fortCannonId = -1;
 char *g_idfPaths[5] = {"resource\\worlds\\ships.idf", "resource\\worlds\\ship_names.idf", "resource\\worlds\\goods.idf",
                        "resource\\worlds\\items.idf", "resource\\worlds\\nations.idf"};
 
-// BSS globals, rounded out to the reference internal layout.
 VAPI *g_widgetApi;
 VAPI *g_api;
 byte g_padC23C[0x84];

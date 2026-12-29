@@ -8,14 +8,11 @@
 #define RAIN_MAX_DROPS 700
 #define RAIN_MAX_SPLASHES 1000
 
-// The drop mesh is built into a pair of module-local buffers. The reference
-// leaves an unreferenced 8-byte slot between the vertices and the triangles;
-// keep the slot so the buffers sit at the module's .data offsets.
 struct RAIN_DRAW_BUFFER
 {
-    RAIN_VERTEX vertices[RAIN_MAX_DROPS * 8];  // 700 * 8 * 40 = 0x36B00
-    dword unk_36B00[2];                        // +0x36B00 .. +0x36B07, unreferenced slot
-    RAIN_TRI triangles[RAIN_MAX_DROPS * 4];    // 700 * 4 * 16 = 0xAF00
+    RAIN_VERTEX vertices[RAIN_MAX_DROPS * 8];
+    dword unk_36B00[2];
+    RAIN_TRI triangles[RAIN_MAX_DROPS * 4];
 
     ~RAIN_DRAW_BUFFER()
     {

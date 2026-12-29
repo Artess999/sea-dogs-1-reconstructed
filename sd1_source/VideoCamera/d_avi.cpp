@@ -130,10 +130,6 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
             int y = (int)m_bih.biHeight;
             BYTE *src = (BYTE *)pixels;
             BYTE *dst = m_buffer + (y - 1) * bmpPtch;
-            // The reference pixel loop is hand-written assembly (the same
-            // Copy555/Copy565/Copy888/Copy8888 shape as the AVI writer); the
-            // __asm block reproduces its EBP frame, register allocation and
-            // instruction stream exactly.
             __asm
             {
             outloop1:

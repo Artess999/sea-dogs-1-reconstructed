@@ -14,11 +14,6 @@ extern const float g_cameraAngleSpeed;
 float g_lightColor2Scale = 0.1f;
 float g_lightMinAttenuation = 0.0039215689f;
 
-// ---------------------------------------------------------------------------
-// ENGINE_LIGHT_ITEM (0x74 bytes) methods 0x4168A0 .. 0x417800.
-// ---------------------------------------------------------------------------
-
-// 0x4168A0: initialise a fresh light item.
 ENGINE_LIGHT_ITEM::ENGINE_LIGHT_ITEM()
 {
     CVECTOR v;
@@ -26,12 +21,10 @@ ENGINE_LIGHT_ITEM::ENGINE_LIGHT_ITEM()
     unk_40 = 1.0f;
     flags = 0;
 
-    // Snapshot of the light position (old at +0x50, current at +0x0C).
     v = CVECTOR(0.0f, 0.0f, 0.0f);
     memcpy(&m_oldX, &v, 12);
     memcpy(&x, &v, 12);
 
-    // Snapshot of the light colour (old at +0x5C, current at +0x24).
     v = CVECTOR(1.0f, 1.0f, 1.0f);
     memcpy(&m_oldR, &v, 12);
     memcpy(&r, &v, 12);
@@ -40,7 +33,6 @@ ENGINE_LIGHT_ITEM::ENGINE_LIGHT_ITEM()
     exponent = 1.0f;
     m_oldScale = -1.0f;
 
-    // Snapshot of the light direction (old at +0x68, current at +0x18).
     v = CVECTOR(0.0f, 1.0f, 0.0f);
     memcpy(&m_oldDirX, &v, 12);
     memcpy(&m_dirX, &v, 12);
@@ -57,7 +49,6 @@ ENGINE_LIGHT_ITEM::~ENGINE_LIGHT_ITEM()
 {
 }
 
-// 0x416990: per-vertex diffuse light pass with optional shadow ray test.
 void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *node)
 {
     float dx, dy, dz;
@@ -226,8 +217,6 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
     }
 }
 
-// 0x417040: squared-distance specular light pass for geometry with per-submesh
-// transforms.
 void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE *node)
 {
     float dx, dy, dz;
@@ -336,8 +325,6 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE *node)
             rec->color1 = ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].color1;
             rec->color2 = ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].color2;
 
-            // Reference colour accumulation: one x87 block with six direct
-            // 32-bit fistp conversions (user-approved inline asm exception).
             __asm
                 {
                 mov esi, vi
@@ -428,8 +415,6 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE *node)
     }
 }
 
-// 0x417800: light pass over a pre-rendered mesh vertex buffer.  The reference
-// walks a vertex pointer while x is read through the indexed base pointer.
 void ENGINE_LIGHT_ITEM::ApplyMesh(int, int layerSlot, G10_LAYER_NODE *node)
 {
     float dx, dy, dz;
@@ -527,8 +512,6 @@ void ENGINE_LIGHT_ITEM::ApplyMesh(int, int layerSlot, G10_LAYER_NODE *node)
         ++g_lightPassCounterA;
     }
 }
-// 0x417540: remove one mesh's cached vertex bindings from the light and
-// restore the snapshot colours.
 void ENGINE_LIGHT_ITEM::RemoveMesh(int meshId)
 {
     if (count == 0)
@@ -573,7 +556,6 @@ void ENGINE_LIGHT_ITEM::RemoveMesh(int meshId)
     }
 }
 
-// 0x4176D0: release all per-mesh bindings of the light and restore colours.
 void ENGINE_LIGHT_ITEM::FreeData()
 {
     if (count == 0)

@@ -7,7 +7,6 @@
 
 void MAN::Update(int delta)
 {
-    // Disjoint temporary offsets share storage.
     union OffsetStorage
     {
         float forwardOffset;

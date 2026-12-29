@@ -19,7 +19,7 @@ public:
     virtual long ProcessMessage(dword event, dword wParam, dword lParam);
     virtual long ProcessMessage(LPBYTE pData);
 
-    int m_cursorImage;    // +0x84
+    int m_cursorImage;
 };
 
 __declspec(dllexport) Entity *__cdecl CreateEntity(char *)
@@ -279,8 +279,6 @@ long TOWN::Execute(dword delta)
     return 1;
 }
 
-// The reference timing read after Update is an inline rdtsc that stores EAX
-// back into the key slot (user-approved 2026-12-26; see notes/town.md).
 long TOWN::Realize(dword, long key)
 {
     POINT Point;

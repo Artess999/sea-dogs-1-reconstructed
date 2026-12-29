@@ -6,7 +6,6 @@
 #include "entity.h"
 #include "cvector.h"
 
-// Render node returned by the context-2 service of CANNON/FORT_CANNON.
 struct RENDER_NODE
 {
     byte unk_00[0x08];
@@ -18,8 +17,6 @@ struct RENDER_NODE
     float m_exponent;
 };
 
-// Key table returned by the dispatch event 3028 (0x104 prefix plus 96
-// 0x14-byte entries).  CORE also uses the prefix as the controls.ini path.
 class KEY_TABLE
 {
 public:

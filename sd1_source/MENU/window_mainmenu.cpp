@@ -13,17 +13,11 @@
 #include "w_messagebox.h"
 #include "w_mainmenu.h"
 
-// ---------------------------------------------------------------------------
-// Main menu screen (vtable 0x1001A1CC, 0x8A88 bytes).
-// ---------------------------------------------------------------------------
-
-// ref 0x10004D30
 MainMenuWindow::MainMenuWindow()
 {
     m_ui2d = 0;
 }
 
-// ref 0x10004D70
 MainMenuWindow::~MainMenuWindow()
 {
     UI_2D *d = m_ui2d;
@@ -34,7 +28,6 @@ MainMenuWindow::~MainMenuWindow()
     }
 }
 
-// ref 0x10004DA0 (slot 0)
 void MainMenuWindow::Create()
 {
     char Buffer[256];
@@ -85,7 +78,6 @@ void MainMenuWindow::Create()
     m_currentButton = 0;
 }
 
-// ref 0x10005050 (slot 1)
 void MainMenuWindow::Show()
 {
     if (!m_created)
@@ -102,7 +94,6 @@ void MainMenuWindow::Show()
     m_redraw = 1;
 }
 
-// ref 0x100050E0 (slot 4)
 int MainMenuWindow::Update()
 {
     if (m_refresh)
@@ -118,7 +109,6 @@ int MainMenuWindow::Update()
     return 1;
 }
 
-// ref 0x10005140 (slot 7)
 BOOL MainMenuWindow::OnNotify(void *p)
 {
     if (!p)
@@ -132,7 +122,6 @@ BOOL MainMenuWindow::OnNotify(void *p)
     return 1;
 }
 
-// ref 0x100051B0 (slot 6)
 int MainMenuWindow::Input(int msg, int wParam, int lParam)
 {
     POINT point;
@@ -194,9 +183,6 @@ int MainMenuWindow::Input(int msg, int wParam, int lParam)
     return 1;
 }
 
-// ref 0x100053D0
-// 0x100053A8 (before this body) is the switch jump table for MainMenuWindow::
-// Input; it is compiler-emitted data, not a function.
 void __fastcall MainMenuButtonNotify(CButton *button, MainMenuWindow *window)
 {
     BOOL clicked = button->m_result == 1;
@@ -286,7 +272,6 @@ void __fastcall MainMenuButtonNotify(CButton *button, MainMenuWindow *window)
     window->m_redraw = 1;
 }
 
-// ref 0x10005640
 void __fastcall MainMenuConfirmNotify(int data, int button)
 {
     switch (button)

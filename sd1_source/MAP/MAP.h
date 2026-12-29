@@ -27,36 +27,10 @@
 #include "log.h"
 #include "MAP_data.h"
 
-// ---------------------------------------------------------------------------
-// IDF record file (0x222B8 bytes).
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-// Path/localization helper (0x700 bytes).
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-// Font manager (0x9FD6C bytes).
-// ---------------------------------------------------------------------------
-
-
-
-
-// ---------------------------------------------------------------------------
-// UI controls (same layout as the SD1 UI framework).
-// ---------------------------------------------------------------------------
-
 #include "ui_controls.h"
 
-// ---------------------------------------------------------------------------
-// UI 2D manager (0x838 bytes).
-// ---------------------------------------------------------------------------
 #include "ui_2d.h"
 #include "ui_manager.h"
-
-// ---------------------------------------------------------------------------
-// UI format structs.
-// ---------------------------------------------------------------------------
 
 struct MAP_EDITBOX_LAYOUT
 {
@@ -72,29 +46,19 @@ struct MAP_EDITBOX_LAYOUT
     int unk_50;
 };
 
-// ---------------------------------------------------------------------------
-// Shared panel base used by the UI manager (0x60-byte prefix, 10-slot vtable).
-// ---------------------------------------------------------------------------
 #define UI_PANEL_CONCRETE
 #include "ui_panel.h"
 #include "ui_globals.h"
 #undef UI_PANEL_CONCRETE
 
-// ---------------------------------------------------------------------------
-// UI manager (0x50 bytes at 0x10020778).
-// ---------------------------------------------------------------------------
-
 struct MAP_TYPE_ICON
 {
-    int surface;  // +0x00
-    int unk[7];   // +0x04
+    int surface;
+    int unk[7];
 };
 
 class CMainMap;
 
-// ---------------------------------------------------------------------------
-// Entity implemented by MAP (0x84 bytes).
-// ---------------------------------------------------------------------------
 class MAP : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
@@ -107,11 +71,9 @@ public:
     virtual long ProcessMessage(LPBYTE pData);
 };
 
-// View of the player date block at player+0xB0 (0x78 bytes): the canonical
-// GAME_DATE (0x5C) followed by PLAYER_TIME_TAIL (0x1C, player+0x10C).
 struct MAP_PLAYER_TIME : public GAME_DATE
 {
-    PLAYER_TIME_TAIL m_timeTail;  // +0x5C .. +0x77
+    PLAYER_TIME_TAIL m_timeTail;
 
     int TimeSet(float value);
     void TimeUpdate(int delta);
@@ -119,53 +81,50 @@ struct MAP_PLAYER_TIME : public GAME_DATE
 
 struct MAP_PLAYER_ISLAND_ENTRY
 {
-    int count;           // +0x00 (also the list count for entry 0)
-    char name[0x40];     // +0x04
-    int nation;          // +0x44
-    byte pad_48[0x2CC];  // +0x48
+    int count;
+    char name[0x40];
+    int nation;
+    byte pad_48[0x2CC];
 };
 
-// ---------------------------------------------------------------------------
-// CMainMap layout (0x167EA4 bytes).
-// ---------------------------------------------------------------------------
 struct MAP_ISLAND_ENTRY
 {
-    int active;            // +0x000
-    int mapCell;           // +0x004
-    char className[0x40];  // +0x008
-    char displayName[0x40];  // +0x048
-    char name[0x40];       // +0x088
-    char text[0x200];      // +0x0C8
-    int nation;            // +0x2C8
-    char town[0x40];       // +0x2CC
-    int flagX;             // +0x30C
-    int flagY;             // +0x310
+    int active;
+    int mapCell;
+    char className[0x40];
+    char displayName[0x40];
+    char name[0x40];
+    char text[0x200];
+    int nation;
+    char town[0x40];
+    int flagX;
+    int flagY;
 };
 
 struct MAP_SPRITE_ENTRY
 {
-    int unk_00[3];   // +0x00
-    int active;      // +0x0C
-    int count;       // +0x10
-    word cells[98];  // +0x14
+    int unk_00[3];
+    int active;
+    int count;
+    word cells[98];
 };
 
 struct MAP_ANCHOR
 {
-    char pos[0x40];  // +0x00
-    int island;      // +0x40
+    char pos[0x40];
+    int island;
 };
 
 struct MAP_MESSAGE_ENTRY
 {
-    int unk_0;         // +0x000
-    int number;        // +0x004
-    char text[0x800];  // +0x008
+    int unk_0;
+    int number;
+    char text[0x800];
 };
 
 struct MAP_PATTERN_INFO
 {
-    int merchantCount, merchantMaxClass, merchantMinClass, enemyCount, enemyMaxClass, enemyMinClass;  // +0x00
+    int merchantCount, merchantMaxClass, merchantMinClass, enemyCount, enemyMaxClass, enemyMinClass;
 };
 
 class CMainMap : public UI_PANEL
@@ -317,7 +276,7 @@ public:
     int m_selectedNation;
     int m_anchorExpireDay;
     int m_pendingMessage;
-    int m_crewSalary;  // monthly crew payment due (gold)
+    int m_crewSalary;
     int m_crewAngryFlag;
     char m_armadaLabel[0x100];
     char m_fleetLabel[0x100];
@@ -325,89 +284,85 @@ public:
     MAP_EDITBOX_LAYOUT m_editLayout;
 };
 
-// ---------------------------------------------------------------------------
-// Module globals.
-// ---------------------------------------------------------------------------
-extern SOUND_API *g_soundApi;               // 0x100559E8 (MAP::Init event sound service)
-extern FONT *g_font;                        // 0x10055A08
-extern SOUND_API *g_sound;                  // 0x10055A38 (UI_2D UI sound service)
-extern API2D *g_blitApi2d;                  // 0x100781A4
-extern VAPI_DISPATCH_OBJECT *g_uiDispatch;  // 0x10055A2C
+extern SOUND_API *g_soundApi;
+extern FONT *g_font;
+extern SOUND_API *g_sound;
+extern API2D *g_blitApi2d;
+extern VAPI_DISPATCH_OBJECT *g_uiDispatch;
 
-extern char ReturnedString[4096];        // 0x1005409C
-extern int g_surfaceHandles[1024];       // 0x10075A98 (initialized -1234 by reset)
-extern char g_surfaceNames[1024][0x80];  // 0x10055A98
-extern char g_imagePrefix[2];            // 0x100781AC
-extern MAP_TYPE_ICON g_typeIcons[32];    // 0x10055140
-extern WORLD_DATA g_worldData;           // 0x10020810
-extern CMainMap *g_mainMapA;             // 0x10055A04
-extern CMainMap *g_maps[20];             // 0x10055738
-extern int g_cursorIndex;                // 0x10055544
-extern int g_unk_100555A0;               // 0x100555A0
-extern int g_unk_100555A4;               // 0x100555A4
-extern int g_unk_100555A8;               // 0x100555A8
-extern int g_unk_1005570C;               // 0x1005570C
-extern int g_unk_10055710;               // 0x10055710
-extern int g_unk_10055714;               // 0x10055714
-extern int g_unk_10055720;               // 0x10055720
-extern int g_unk_10055724;               // 0x10055724
-extern int g_unk_10055728;               // 0x10055728
-extern int g_unk_10055734;               // 0x10055734
-extern int g_unk_10055788;               // 0x10055788
-extern int g_unk_10020730;               // 0x10020730
-extern int g_unk_10020734;               // 0x10020734
-extern int g_unk_1002073C;               // 0x1002073C
-extern int g_unk_10020740;               // 0x10020740
-extern int g_unk_10020744;               // 0x10020744
-extern int g_unk_10020748;               // 0x10020748
-extern int g_unk_1002074C;               // 0x1002074C
-extern int g_unk_10020750;               // 0x10020750
-extern int g_unk_10020754;               // 0x10020754
-extern int g_unk_10020758;               // 0x10020758
-extern int g_unk_1002075C;               // 0x1002075C
-extern int g_shadowTexture;              // 0x10020774
-extern int g_unk_100207C8;               // 0x100207C8
-extern int g_unk_100207CC;               // 0x100207CC
-extern int g_unk_100207D0;               // 0x100207D0
+extern char ReturnedString[4096];
+extern int g_surfaceHandles[1024];
+extern char g_surfaceNames[1024][0x80];
+extern char g_imagePrefix[2];
+extern MAP_TYPE_ICON g_typeIcons[32];
+extern WORLD_DATA g_worldData;
+extern CMainMap *g_mainMapA;
+extern CMainMap *g_maps[20];
+extern int g_cursorIndex;
+extern int g_unk_100555A0;
+extern int g_unk_100555A4;
+extern int g_unk_100555A8;
+extern int g_unk_1005570C;
+extern int g_unk_10055710;
+extern int g_unk_10055714;
+extern int g_unk_10055720;
+extern int g_unk_10055724;
+extern int g_unk_10055728;
+extern int g_unk_10055734;
+extern int g_unk_10055788;
+extern int g_unk_10020730;
+extern int g_unk_10020734;
+extern int g_unk_1002073C;
+extern int g_unk_10020740;
+extern int g_unk_10020744;
+extern int g_unk_10020748;
+extern int g_unk_1002074C;
+extern int g_unk_10020750;
+extern int g_unk_10020754;
+extern int g_unk_10020758;
+extern int g_unk_1002075C;
+extern int g_shadowTexture;
+extern int g_unk_100207C8;
+extern int g_unk_100207CC;
+extern int g_unk_100207D0;
 
-extern int g_activeMapIndex;         // 0x1001EDA8
-extern int g_prevMapIndex;           // 0x10055118
-extern int g_mapActive;              // 0x100559EC
-extern int g_pendingIslandOpen;      // 0x100559F4
-extern int g_playerMonth;            // 0x100555F0
-extern int g_screenSurface;          // 0x100555F4
-extern int g_scrollTexUp[3];         // 0x100555F8
-extern char g_islandNameBuf[0x100];  // 0x1005560C
-extern int g_scrollUpTex[3];         // 0x1005570C
-extern int g_scrollDownTex[3];       // 0x10055720
-extern int g_cursorTex[9];           // 0x100207D0
-extern char g_emptyDirs[6][4];       // 0x10020740..57
-extern char g_emptyDescription[4];   // 0x10020758
-extern char g_emptyMessage[4];       // 0x1002075C
-extern RECT g_cursorRects[8];        // 0x10055798
-extern byte g_unk_10055818[0x70];    // 0x10055818
-extern int g_unk_10055888[0x55];     // 0x10055888
-extern char g_emptyPath2[4];         // 0x10055A20
-extern int g_facesTex[27];           // 0x1005509C
-extern RECT g_screenRect2;           // 0x10055120
-extern RECT g_messageEditRect;       // 0x10020720
-extern int g_flagCounts[4];          // 0x100206F8
-extern int g_flagTextures[40];       // 0x10020630
-extern int g_flagMissing[4];         // 0x1002070C
-extern int g_cursorOffsetX;          // 0x10054094
-extern int g_cursorOffsetY;          // 0x10054098
-extern int g_sectorActive;           // 0x10020730
-extern float g_timeRate;             // 0x10020734
-extern int g_moveSpeedRemainder;     // 0x1002073C
-extern int g_savedCursorMode;        // 0x100207C8
-extern int g_highlightTexture;       // 0x100207CC
+extern int g_activeMapIndex;
+extern int g_prevMapIndex;
+extern int g_mapActive;
+extern int g_pendingIslandOpen;
+extern int g_playerMonth;
+extern int g_screenSurface;
+extern int g_scrollTexUp[3];
+extern char g_islandNameBuf[0x100];
+extern int g_scrollUpTex[3];
+extern int g_scrollDownTex[3];
+extern int g_cursorTex[9];
+extern char g_emptyDirs[6][4];
+extern char g_emptyDescription[4];
+extern char g_emptyMessage[4];
+extern RECT g_cursorRects[8];
+extern byte g_unk_10055818[0x70];
+extern int g_unk_10055888[0x55];
+extern char g_emptyPath2[4];
+extern int g_facesTex[27];
+extern RECT g_screenRect2;
+extern RECT g_messageEditRect;
+extern int g_flagCounts[4];
+extern int g_flagTextures[40];
+extern int g_flagMissing[4];
+extern int g_cursorOffsetX;
+extern int g_cursorOffsetY;
+extern int g_sectorActive;
+extern float g_timeRate;
+extern int g_moveSpeedRemainder;
+extern int g_savedCursorMode;
+extern int g_highlightTexture;
 extern int g_lastDelta;
 extern int g_fps;
 extern int g_frameTimeAccum;
 extern int g_frameCount;
-extern RECT g_cursorBaseRect;  // 0x10055788
+extern RECT g_cursorBaseRect;
 
-// framework entry points
 char *__fastcall MapFindToken(const char *text, const char *token);
 char *__fastcall MapSplitToken(const char *source, char *out, const char *delim);
 int __fastcall MapFileExists(const char *name);

@@ -1,10 +1,5 @@
 #include "shipyard.h"
 
-// ---------------------------------------------------------------------------
-// PLAYER methods.
-// ---------------------------------------------------------------------------
-
-// 0x100021C0
 int PLAYER::FleetRemove(PLAYER *other)
 {
     for (int index = 1; index < 8; ++index)
@@ -29,7 +24,6 @@ int PLAYER::FleetRemove(PLAYER *other)
     return 1;
 }
 
-// 0x10002220
 int PLAYER::UpdateExperience(int amount)
 {
     PLAYER *ship = this;
@@ -110,7 +104,6 @@ int PLAYER::UpdateExperience(int amount)
     }
 }
 
-// 0x10002380
 int PLAYER::FleetAssign(PLAYER *other)
 {
     if (!other)
@@ -141,7 +134,6 @@ int PLAYER::FleetAssign(PLAYER *other)
     return 0;
 }
 
-// 0x10002400
 int PLAYER::GetSkill(int index)
 {
     if (index == 9)

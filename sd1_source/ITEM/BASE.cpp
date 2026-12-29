@@ -2,9 +2,6 @@
 #include <string.h>
 #include "ITEM.h"
 
-// GAME_ENTITY and the module export. The base class is the first translation
-// unit so the linker places its constructor and stubs before the export.
-
 GAME_ENTITY::GAME_ENTITY()
 {
     memset(&m_matrix, 0, 0x40);

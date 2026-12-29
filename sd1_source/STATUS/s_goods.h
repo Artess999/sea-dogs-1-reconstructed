@@ -3,15 +3,11 @@
 
 #include "STATUS.h"
 
-// One row of the goods table loaded from RESOURCE\WORLDS\goods.idf (0x28C bytes).
 struct STATUS_GOODS_ENTRY : public GAME_GOODS
 {
-    int unk_288;  // +0x288
+    int unk_288;
 };
 
-// ---------------------------------------------------------------------------
-// The CSGoods panel (0x15458 bytes), vtable 0x1001da3c.
-// ---------------------------------------------------------------------------
 class CSGoods : public UI_PANEL
 {
 public:
@@ -50,52 +46,48 @@ public:
         BUTTON_ITEMDOWN = 10
     };
 
-    STATUS_ITEM_DESC m_buttons[64];        // +0x0060 .. +0x745F
-    STATUS_ITEM_DESC m_titles[64];         // +0x7460 .. +0xE85F
-    byte unk_E860[0xBFC];                  // +0xE860 .. +0xF45B
-    STATUS_LABEL_DESC m_labelMaxWeight;    // +0xF45C .. +0xF5CF
-    STATUS_LABEL_DESC m_labelTotalWeight;  // +0xF5D0 .. +0xF743
-    RECT m_rect0;                          // +0xF744 .. +0xF753
-    RECT m_rect1;                          // +0xF754 .. +0xF763
-    byte unk_F764[0x20];                   // +0xF764 .. +0xF783
-    int m_xTovarName;                      // +0xF784
-    int m_xTovarPrice;                     // +0xF788
-    int m_xTovarOnBoard;                   // +0xF78C
-    byte unk_F790[0xC];                    // +0xF790 .. +0xF79B
-    int m_selectedIndex;                   // +0xF79C
-    int unk_F7A0;                          // +0xF7A0
-    int m_pixelSurface;                    // +0xF7A4
-    int m_goodIndexList[32];               // +0xF7A8 .. +0xF827
-    STATUS_GOODS_ENTRY m_goods[32];        // +0xF828 .. +0x149A7
-    int m_goodCount;                       // +0x149A8
-    int m_goodVisibleCount;                // +0x149AC
-    int m_selectLockFlag;                  // +0x149B0
-    int m_pendingAmount;                   // +0x149B4
-    int unk_149B8;                         // +0x149B8
-    int unk_149BC;                         // +0x149BC
-    int unk_149C0;                         // +0x149C0
-    char m_templates[10][0x100];           // +0x149C4 .. +0x153C3
-    int m_redrawGoods;                     // +0x153C4
-    byte m_scrollData[0x54];               // +0x153C8 .. +0x1541B passed to STATUS_CreateScroll
-    CScroll *m_scroll;                     // +0x1541C
-    int unk_15420;                         // +0x15420
-    CEdit *m_editShipTovars;               // +0x15424
-    byte unk_15428[0x1C];                  // +0x15428 .. +0x15443
-    CEdit *m_editThrow;                    // +0x15444
-    CEdit *m_editInvText;                  // +0x15448
-    CEdit *m_editTovarName;                // +0x1544C
-    CEdit *m_editInvChars;                 // +0x15450
-    UI_2D *m_wrapper;                      // +0x15454
+    STATUS_ITEM_DESC m_buttons[64];
+    STATUS_ITEM_DESC m_titles[64];
+    byte unk_E860[0xBFC];
+    STATUS_LABEL_DESC m_labelMaxWeight;
+    STATUS_LABEL_DESC m_labelTotalWeight;
+    RECT m_rect0;
+    RECT m_rect1;
+    byte unk_F764[0x20];
+    int m_xTovarName;
+    int m_xTovarPrice;
+    int m_xTovarOnBoard;
+    byte unk_F790[0xC];
+    int m_selectedIndex;
+    int unk_F7A0;
+    int m_pixelSurface;
+    int m_goodIndexList[32];
+    STATUS_GOODS_ENTRY m_goods[32];
+    int m_goodCount;
+    int m_goodVisibleCount;
+    int m_selectLockFlag;
+    int m_pendingAmount;
+    int unk_149B8;
+    int unk_149BC;
+    int unk_149C0;
+    char m_templates[10][0x100];
+    int m_redrawGoods;
+    byte m_scrollData[0x54];
+    CScroll *m_scroll;
+    int unk_15420;
+    CEdit *m_editShipTovars;
+    byte unk_15428[0x1C];
+    CEdit *m_editThrow;
+    CEdit *m_editInvText;
+    CEdit *m_editTovarName;
+    CEdit *m_editInvChars;
+    UI_2D *m_wrapper;
 };
 
-// Module helpers implemented outside this translation unit (reference addresses).
-// Names/signatures match the shared declarations in s_chest.h / s_ship.h.
-void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel);  // 0x100068C0
+void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel);
 CScroll *__fastcall STATUS_CreateScroll(const char *app, const char *key, int surface, UI_2D *wrapper, int id, void *,
-                                        int callback,
-                                        void *user);  // 0x10006C90
-void __fastcall LoadTextFromFile(char *fileName, void *buffer,
-                                 unsigned int size);         // 0x10012E90
-void __fastcall STATUS_ScaleRect(RECT *rect);                // 0x10012BA0
+                                        int callback, void *user);
+void __fastcall LoadTextFromFile(char *fileName, void *buffer, unsigned int size);
+void __fastcall STATUS_ScaleRect(RECT *rect);
 
 #endif

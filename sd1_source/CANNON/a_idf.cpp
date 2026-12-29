@@ -5,7 +5,6 @@
 #include <string.h>
 #include "CANNON.h"
 
-// Key table lookup (96 entries of 0x14 bytes at +0x104).
 dword KEY_TABLE::Find(dword type, dword code)
 {
     for (int i = 0; i < 96; ++i)

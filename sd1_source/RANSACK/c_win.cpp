@@ -9,29 +9,21 @@
 #include "RANSACK_uifw.h"
 #include "RANSACK_win.h"
 
-// ---------------------------------------------------------------------------
-// UI_DIALOG_WINDOW (message-box window, 0x9B4 bytes)
-// ---------------------------------------------------------------------------
-
-// 0x10001610
 UI_DIALOG_WINDOW::UI_DIALOG_WINDOW()
 {
     m_frameImage = -1;
     m_ui2d = 0;
 }
 
-// 0x10001660 (slot 3)
 int UI_WINDOW_BASE::AlwaysOne()
 {
     return 1;
 }
 
-// 0x10001670 (slot 8)
 void UI_WINDOW_BASE::NoopArg(int)
 {
 }
 
-// 0x10001690
 UI_DIALOG_WINDOW::~UI_DIALOG_WINDOW()
 {
     UI_2D *d = m_ui2d;
@@ -44,7 +36,6 @@ UI_DIALOG_WINDOW::~UI_DIALOG_WINDOW()
         g_api2d->ReleaseSprite(m_frameImage);
 }
 
-// 0x100016D0 (slot 0)
 void UI_DIALOG_WINDOW::Create()
 {
     m_ui2d = new UI_2D(g_api, 0);
@@ -72,7 +63,6 @@ void UI_DIALOG_WINDOW::Create()
     m_buttonCount = 0;
 }
 
-// 0x100018C0 (slot 1)
 void UI_DIALOG_WINDOW::Show()
 {
     if (!m_created)
@@ -87,14 +77,12 @@ void UI_DIALOG_WINDOW::Show()
     m_redraw = 1;
 }
 
-// 0x10001920 (slot 2)
 int UI_DIALOG_WINDOW::Activate()
 {
     m_active = 1;
     return 1;
 }
 
-// 0x10001930 (slot 4)
 int UI_DIALOG_WINDOW::Update()
 {
     if (m_refresh)
@@ -114,7 +102,6 @@ int UI_DIALOG_WINDOW::Update()
     return 1;
 }
 
-// 0x100019C0 (slot 5)
 int UI_DIALOG_WINDOW::MouseMove(int delta)
 {
     POINT pt;
@@ -123,13 +110,11 @@ int UI_DIALOG_WINDOW::MouseMove(int delta)
     return 1;
 }
 
-// 0x10001A00 (slot 7)
 BOOL UI_DIALOG_WINDOW::OnNotify(void *message)
 {
     return message != 0;
 }
 
-// 0x10001A10 (slot 6)
 int UI_DIALOG_WINDOW::Input(int event, int wParam, int lParam)
 {
     POINT pt;
@@ -179,7 +164,6 @@ int UI_DIALOG_WINDOW::Input(int event, int wParam, int lParam)
     return 1;
 }
 
-// 0x10001BE0
 void UI_DIALOG_WINDOW::OpenDialog(int image, char *source, int callbackData, int flags, int callback)
 {
     m_callbackData = (dword)callbackData;
@@ -245,7 +229,6 @@ void UI_DIALOG_WINDOW::OpenDialog(int image, char *source, int callbackData, int
     m_callback = (UI_WINDOW_CALLBACK)callback;
 }
 
-// 0x10001EF0
 #pragma warning(push)
 #pragma warning(disable : 4716)
 
@@ -302,7 +285,6 @@ int __fastcall RansackWindowButtonNotify(CButton *button, UI_DIALOG_WINDOW *win)
 
 #pragma warning(pop)
 
-// 0x10002010
 #pragma warning(push)
 #pragma warning(disable : 4716)
 
@@ -332,7 +314,6 @@ int __fastcall RansackWindowEditNotify(CEdit *edit, UI_DIALOG_WINDOW *win)
 
 #pragma warning(pop)
 
-// 0x100021C0
 int PLAYER::AddShip(void *shipPtr)
 {
     if (!shipPtr)
@@ -371,7 +352,6 @@ int PLAYER::AddShip(void *shipPtr)
     return 0;
 }
 
-// 0x10002280
 int PLAYER::RemoveSlot(void *shipPtr)
 {
     PLAYER *ship = reinterpret_cast<PLAYER *>(shipPtr);

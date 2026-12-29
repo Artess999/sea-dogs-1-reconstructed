@@ -6,7 +6,6 @@
 #include "FLAG.h"
 #include "message_cursor.h"
 
-// Floating base added to the wave target draw (13.0 in the reference image).
 float g_waveBase = 13.0f;
 
 GAME_ENTITY::GAME_ENTITY()
@@ -210,7 +209,6 @@ BOOL FLAG::Init(void *api)
     return 1;
 }
 
-// Rebuild the mesh for the "Q" (mode 2) layout: 62 vertices, 60 faces.
 void FLAG::RebuildMesh()
 {
     FLAG_MESH *mesh = (FLAG_MESH *)m_handle;
@@ -300,8 +298,6 @@ void FLAG::RebuildMesh()
     }
 }
 
-// Virtual Realize (0x10001800): accumulates delta, renders once the interval
-// threshold is exceeded, and sets the two render states.
 long FLAG::Realize(dword deltaTime, long viewIndex)
 {
     if (m_stopped)
@@ -348,7 +344,6 @@ long FLAG::Realize(dword deltaTime, long viewIndex)
     return 1;
 }
 
-// Cloth animation and render (0x100018F0).
 int FLAG::Render(dword timeAccum, dword viewIndex)
 {
     unk_174 = 0;
@@ -696,7 +691,6 @@ FLAG_DIRECTION::FLAG_DIRECTION(double xValue, double yValue, double zValue)
     w = 0.0;
 }
 
-// Wave state update (0x10003410).
 void FLAG::UpdateWave(dword delta)
 {
     m_waveTimer += delta;
@@ -732,7 +726,6 @@ void FLAG::UpdateWave(dword delta)
     }
 }
 
-// Message processing (0x10003530): types 13 and single-character commands.
 long FLAG::ProcessMessage(LPBYTE pData)
 {
     if (!pData)

@@ -6,10 +6,6 @@
 #include "player_types.h"
 #include "message_cursor.h"
 
-// vapi slot 0xB8 takes the interface pointer as its first stack argument and a
-// printf-style format ("l", "s", "ll", ...); it is reached through the
-// interface's own table, not as a thiscall member.
-
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
     return new SEA_SECTOR;

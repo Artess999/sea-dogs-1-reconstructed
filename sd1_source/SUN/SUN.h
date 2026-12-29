@@ -14,31 +14,23 @@
 #include "service.h"
 #include "sound_api.h"
 
-// SUN.dll: sun/moon/sky controller.  The object holds 64 weather presets,
-// each 0x46C bytes, and the current time-of-day state used by f4 to drive the
-// coordinator, the sky/l_flare events and the sun/moon billboards.
-
-// One vertex of the three-vertex face SERVICE::DrawClippedPolygon draws (0x20 bytes).
-// and 0x0E: floats for time and speed, a dword for the flags.
 union SUN_MESSAGE_FIELD
 {
-    float m_float;  // message +0x10 (time), +0x14 (speed)
-    dword m_dword;  // message +0x18 (flags)
+    float m_float;
+    dword m_dword;
 };
 
-// Object returned by the type 0x0E weather event (message +0xE8/+0xEC).
 struct SUN_TIME_SOURCE
 {
-    byte pad0[0xE8];  // +0x00 .. +0xE7
-    dword m_minute;   // +0xE8
-    dword m_hour;     // +0xEC
+    byte pad0[0xE8];
+    dword m_minute;
+    dword m_hour;
 };
 
-// The sky entity reached through VAPI v42/v40: texture handle at +0x10.
 struct SUN_SKY
 {
-    byte pad0[0x10];  // +0x00 .. +0x0F
-    long m_texture;   // +0x10
+    byte pad0[0x10];
+    long m_texture;
 };
 
 class SUN : public Entity
@@ -63,36 +55,36 @@ public:
     void LoadWeatherIni();
     void UpdateWeather();
 
-    dword m_id;          // +0x004
-    dword m_serviceId;   // +0x008 engine service id
-    dword m_visible;     // +0x00C
-    byte pad_010[0x74];  // +0x010 .. +0x083
+    dword m_id;
+    dword m_serviceId;
+    dword m_visible;
+    byte pad_010[0x74];
 
-    int m_presetIndex;  // +0x084
-    int m_dayFlag;      // +0x088
-    int unk_08C;        // +0x08C
-    int m_count;        // +0x090
-    int m_cycleDays;    // +0x094
+    int m_presetIndex;
+    int m_dayFlag;
+    int unk_08C;
+    int m_count;
+    int m_cycleDays;
 
-    SUN_PRESET m_presets[64];  // +0x098 .. +0x11B97
+    SUN_PRESET m_presets[64];
 
-    float m_angle;                   // +0x11B98
-    float m_time;                    // +0x11B9C
-    float m_speed;                   // +0x11BA0
-    dword m_flags;                   // +0x11BA4
-    long m_textureSun;               // +0x11BA8
-    long m_textureMoon;              // +0x11BAC
-    VAPI *m_api;                     // +0x11BB0
-    SERVICE *m_renderer;             // +0x11BB4
-    SOUND_API *m_soundService;       // +0x11BB8
-    COORDINATOR *m_coordinator;      // +0x11BBC
-    dword m_counter;                 // +0x11BC0
-    dword unk_11BC4;                 // +0x11BC4
-    dword unk_11BC8;                 // +0x11BC8
-    float unk_11BCC;                 // +0x11BCC
-    float m_sunSize;                 // +0x11BD0
-    float m_moonSize;                // +0x11BD4
-    float m_fade;                    // +0x11BD8 10.0 after a time message, cleared by f4
+    float m_angle;
+    float m_time;
+    float m_speed;
+    dword m_flags;
+    long m_textureSun;
+    long m_textureMoon;
+    VAPI *m_api;
+    SERVICE *m_renderer;
+    SOUND_API *m_soundService;
+    COORDINATOR *m_coordinator;
+    dword m_counter;
+    dword unk_11BC4;
+    dword unk_11BC8;
+    float unk_11BCC;
+    float m_sunSize;
+    float m_moonSize;
+    float m_fade;
 };
 
 #endif

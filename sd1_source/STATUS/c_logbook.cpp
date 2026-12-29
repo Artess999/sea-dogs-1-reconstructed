@@ -5,14 +5,12 @@
 #include "STATUS.h"
 #include "ui_2d.h"
 
-// 0x100015F0
 CLogBook::CLogBook()
 {
     m_questText = 0;
     m_wrapper = 0;
 }
 
-// 0x10001680
 CLogBook::~CLogBook()
 {
     UI_2D *wrapper = m_wrapper;
@@ -25,7 +23,6 @@ CLogBook::~CLogBook()
         free(m_questText);
 }
 
-// 0x100016C0
 #pragma inline_depth(0)
 
 void CLogBook::Init()
@@ -120,7 +117,6 @@ void CLogBook::Init()
 
 #pragma inline_depth()
 
-// 0x10001C90
 void CLogBook::Start()
 {
     try
@@ -155,7 +151,6 @@ void CLogBook::Start()
     }
 }
 
-// 0x10001E50
 char *CLogBook::LoadFile(char *filename)
 {
     HANDLE h = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
@@ -199,7 +194,6 @@ char *CLogBook::LoadFile(char *filename)
     return out;
 }
 
-// 0x10001F20
 void CLogBook::ListPages(char *t)
 {
     try
@@ -298,7 +292,6 @@ void CLogBook::ListPages(char *t)
     }
 }
 
-// 0x10002130
 BOOL CLogBook::Realize()
 {
     try
@@ -343,7 +336,6 @@ BOOL CLogBook::Realize()
     }
 }
 
-// 0x10002280
 BOOL CLogBook::Execute(DWORD DeltaTime)
 {
     try
@@ -371,7 +363,6 @@ BOOL CLogBook::Execute(DWORD DeltaTime)
     }
 }
 
-// 0x10002370
 BOOL CLogBook::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
 {
     try
@@ -396,7 +387,6 @@ BOOL CLogBook::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
     }
 }
 
-// 0x10002440
 void CLogBook::NewPage(long delta)
 {
     try
@@ -450,7 +440,6 @@ void CLogBook::NewPage(long delta)
     }
 }
 
-// 0x10002650
 void __fastcall CLogBook::ButtonCallback(CButton *b, char *Temp)
 {
     try
@@ -510,7 +499,6 @@ void __fastcall CLogBook::ButtonCallback(CButton *b, char *Temp)
     }
 }
 
-// 0x100027B0
 void __fastcall CLogBook::EditHelpCallback(CEdit *e, char *Temp)
 {
     try

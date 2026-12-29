@@ -9,23 +9,17 @@
 
 extern char g_strTokenDelimiters[17];
 
-// ---------------------------------------------------------------------------
-// CControl (0x17C bytes)
-// ---------------------------------------------------------------------------
-// 0x1000ED10
 void CControl::SetTitle(const char *text)
 {
     if (text)
         strcpy(m_title, text);
 }
 
-// 0x1000ED50
 dword CControl::ProcessMessage(int *, dword, dword, dword)
 {
     return 1;
 }
 
-// 0x1000ED70
 dword CControl::PointInRect(int *point, int *rect)
 {
     if (point[0] >= rect[0] && point[0] <= rect[2])
@@ -37,13 +31,11 @@ dword CControl::PointInRect(int *point, int *rect)
     return 0;
 }
 
-// 0x1000ED60
 void CControl::SetEnabled(dword enabled)
 {
     m_enabled = enabled;
 }
 
-// 0x1000EDB0
 dword CControl::SetWidth(dword width)
 {
     if (width > 0)
@@ -51,7 +43,6 @@ dword CControl::SetWidth(dword width)
     return width;
 }
 
-// 0x1000EDC0
 dword CControl::OffsetRect(int dx, int dy)
 {
     m_rect.right -= m_rect.left;
@@ -61,15 +52,10 @@ dword CControl::OffsetRect(int dx, int dy)
     return ::OffsetRect(&m_rect, dx, dy);
 }
 
-// ---------------------------------------------------------------------------
-// CButton (0x198 bytes)
-// ---------------------------------------------------------------------------
-// 0x1000EE70 (base destructor shared by CButton/CEdit)
 CControl::~CControl()
 {
 }
 
-// 0x10011190
 void UI_2D::ReleaseWidgets()
 {
     int i;
@@ -84,7 +70,6 @@ void UI_2D::ReleaseWidgets()
     m_mouseDown = 0;
 }
 
-// 0x1000EE00
 CButton::CButton(API2D *api2d)
 {
     m_api2d = api2d;
@@ -96,7 +81,6 @@ CButton::CButton(API2D *api2d)
     strcpy(m_title, "click");
 }
 
-// 0x1000EE80
 int CButton::Setup(dword id, RECT *rect, dword state, dword flags, UI_NOTIFY callback, dword user)
 {
     m_id = (int)id;
@@ -108,7 +92,6 @@ int CButton::Setup(dword id, RECT *rect, dword state, dword flags, UI_NOTIFY cal
     return 1;
 }
 
-// 0x1000EF10
 void CButton::SetEnabledState(int state)
 {
     if (state)
@@ -134,7 +117,6 @@ void CButton::SetEnabledState(int state)
     }
 }
 
-// 0x1000EED0
 void CButton::Update()
 {
     if (m_enabled)
@@ -150,7 +132,6 @@ void CButton::Update()
     }
 }
 
-// 0x1000EF60
 void CButton::SetEnabled(dword enabled)
 {
     m_enabled = (int)enabled;
@@ -163,13 +144,11 @@ void CButton::SetEnabled(dword enabled)
     Update();
 }
 
-// 0x1000EF90
 dword CButton::PointInRect(int *, int *)
 {
     return 0;
 }
 
-// 0x1000EFA0
 dword CButton::ProcessMessage(int *point, dword event, dword x, dword y)
 {
     if (!m_enabled)
@@ -252,10 +231,6 @@ dword CButton::ProcessMessage(int *point, dword event, dword x, dword y)
     }
 }
 
-// ---------------------------------------------------------------------------
-// CEdit (0x39D4 bytes)
-// ---------------------------------------------------------------------------
-// 0x1000F2F0
 CEdit::CEdit()
 {
     m_callback = 0;
@@ -263,7 +238,6 @@ CEdit::CEdit()
     m_relayout = 1;
 }
 
-// 0x1000F320
 int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword surface, UI_NOTIFY callback,
                  dword user)
 {
@@ -300,7 +274,6 @@ int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword
     return 1;
 }
 
-// 0x1000F490
 BOOL __fastcall IsEditCharAllowed(unsigned char ch)
 {
     if (!ch)
@@ -312,7 +285,6 @@ BOOL __fastcall IsEditCharAllowed(unsigned char ch)
     return strchr(g_strTokenDelimiters, ch) != 0;
 }
 
-// 0x1000F4F0
 int CEdit::Layout(int, const char *text, int)
 {
     const char *scan = text;
@@ -414,7 +386,6 @@ int CEdit::Layout(int, const char *text, int)
     }
 }
 
-// 0x1000F470
 int CEdit::SetLineHeight(int lineHeight)
 {
     int result = (m_rect.bottom - m_rect.top) / lineHeight;
@@ -423,7 +394,6 @@ int CEdit::SetLineHeight(int lineHeight)
     return result;
 }
 
-// 0x1000F6E0
 int CEdit::SetMaxLen(int maxLen)
 {
     m_maxLen = maxLen;
@@ -434,7 +404,6 @@ int CEdit::SetMaxLen(int maxLen)
     return 4096;
 }
 
-// 0x1000F710
 void CEdit::SetText(const char *text)
 {
     if (!text)
@@ -452,7 +421,6 @@ void CEdit::SetText(const char *text)
         Update();
 }
 
-// 0x1000F790
 void CEdit::SetIntText(int value)
 {
     char buffer[256];
@@ -475,7 +443,6 @@ void CEdit::SetIntText(int value)
     }
 }
 
-// 0x1000F850
 int CEdit::SetInputEnabled(int value)
 {
     m_inputActive = value;
@@ -483,7 +450,6 @@ int CEdit::SetInputEnabled(int value)
     return value;
 }
 
-// 0x1000F860
 void CEdit::Update()
 {
     if (m_enabled)
@@ -538,7 +504,6 @@ void CEdit::Update()
     }
 }
 
-// 0x1000F9B0
 void CEdit::SetEnabled(dword enabled)
 {
     if (m_enabled != (int)enabled)
@@ -549,7 +514,6 @@ void CEdit::SetEnabled(dword enabled)
     }
 }
 
-// 0x1000F9D0
 int CEdit::InputChar(unsigned int ch)
 {
     int result = 0;
@@ -601,7 +565,6 @@ int CEdit::InputChar(unsigned int ch)
     return result;
 }
 
-// 0x1000FAD0
 void CEdit::HandleKey(int key)
 {
     switch (key)
@@ -673,7 +636,6 @@ void CEdit::HandleKey(int key)
     }
 }
 
-// 0x1000FCF0
 void CEdit::OnNotify()
 {
     if (m_blinkState)
@@ -684,7 +646,6 @@ void CEdit::OnNotify()
     Update();
 }
 
-// 0x1000FD20
 dword CEdit::ProcessMessage(int *point, dword event, dword x, dword y)
 {
     if (!m_enabled)
@@ -761,15 +722,10 @@ dword CEdit::ProcessMessage(int *point, dword event, dword x, dword y)
     return 0;
 }
 
-// ---------------------------------------------------------------------------
-// CScroll (scrollbar, 0x1BC bytes)
-// ---------------------------------------------------------------------------
-// 0x10012830
 CScroll::CScroll()
 {
 }
 
-// 0x10012810
 CScroll::~CScroll()
 {
     m_enabled = 1;
@@ -777,7 +733,6 @@ CScroll::~CScroll()
     m_orientation = 0;
 }
 
-// 0x10012850
 int CScroll::Setup(dword id, RECT *rect, dword pageSize, dword orientation, dword user)
 {
     m_id = (int)id;
@@ -799,7 +754,6 @@ int CScroll::Setup(dword id, RECT *rect, dword pageSize, dword orientation, dwor
     return 1;
 }
 
-// 0x100128F0
 void CScroll::UpdateThumb()
 {
     int top = m_rect.top;
@@ -823,14 +777,12 @@ void CScroll::UpdateThumb()
     SetEnabled((dword)((m_max - m_min) >= pageSize));
 }
 
-// 0x10012A10
 void CScroll::SetPageSize(int pageSize)
 {
     m_pageSize = pageSize;
     UpdateThumb();
 }
 
-// 0x10012A30
 void CScroll::SetPos(int pos)
 {
     int oldPosition = m_pos;
@@ -848,7 +800,6 @@ void CScroll::SetPos(int pos)
     UpdateThumb();
 }
 
-// 0x10012AB0
 void CScroll::SetRange(int pos, int minPos, int maxPos)
 {
     m_pos = pos;
@@ -863,13 +814,11 @@ void CScroll::SetRange(int pos, int minPos, int maxPos)
     UpdateThumb();
 }
 
-// 0x10012B10
 dword CScroll::ProcessMessage(int *, dword, dword, dword)
 {
     return 0;
 }
 
-// 0x10013500
 void CScroll::Update()
 {
 }

@@ -26,21 +26,21 @@ public:
     void ReleaseWidgets();
     CScroll *CreateCustomControl(dword id, RECT *rect, int pageSize, int orientation, int user);
 
-    VAPI *m_api;               // +0x000
-    void *m_owner;             // +0x004
-    int m_closeFlag;           // +0x008
-    POINT m_drawPos;           // +0x00C
-    int m_moveX;               // +0x014
-    int m_moveY;               // +0x018
-    CControl *m_widgets[512];  // +0x01C .. +0x81B
-    int m_widgetCount;         // +0x81C
-    int m_active;              // +0x820
-    int m_viewportX;           // +0x824
-    int m_viewportY;           // +0x828
-    int m_mouseDown;           // +0x82C
-    int m_modal;               // +0x830
+    VAPI *m_api;
+    void *m_owner;
+    int m_closeFlag;
+    POINT m_drawPos;
+    int m_moveX;
+    int m_moveY;
+    CControl *m_widgets[512];
+    int m_widgetCount;
+    int m_active;
+    int m_viewportX;
+    int m_viewportY;
+    int m_mouseDown;
+    int m_modal;
 
-    UI_NOTIFY m_callback;  // +0x834
+    UI_NOTIFY m_callback;
 };
 
 #endif

@@ -5,10 +5,6 @@
 #include "CORE.h"
 #include "log.h"
 
-// ---------------------------------------------------------------------------
-// 0x1000AEB0: LCORE::WriteChunk - write a named file chunk to a save file.
-// ---------------------------------------------------------------------------
-
 int LCORE::WriteChunk(HANDLE hSaveFile, const char *fileName)
 {
     if (!fileName)
@@ -36,10 +32,6 @@ int LCORE::WriteChunk(HANDLE hSaveFile, const char *fileName)
     free(buf);
     return 1;
 }
-
-// ---------------------------------------------------------------------------
-// 0x1000AFD0: CORE_ReadChunk - extract a named file chunk from a save file.
-// ---------------------------------------------------------------------------
 
 int LCORE::ReadChunk(HANDLE hFile)
 {
@@ -76,10 +68,6 @@ int LCORE::ReadChunk(HANDLE hFile)
 fail:
     return 0;
 }
-
-// ---------------------------------------------------------------------------
-// 0x1000C000: CORE_CompressFile - run-length compress a file.
-// ---------------------------------------------------------------------------
 
 int LCORE::CORE_CompressFile(const char *lpFileName, const char *outName)
 {
@@ -155,10 +143,6 @@ int LCORE::CORE_CompressFile(const char *lpFileName, const char *outName)
     return 1;
 }
 
-// ---------------------------------------------------------------------------
-// 0x1000C210: CORE_DecompressFile - expand a compressed file.
-// ---------------------------------------------------------------------------
-
 int LCORE::CORE_DecompressFile(const char *lpFileName, const char *outName)
 {
     HANDLE src = CreateFileA(lpFileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
@@ -192,9 +176,6 @@ int LCORE::CORE_DecompressFile(const char *lpFileName, const char *outName)
         }
         int pos = 4;
         int outPos = 0;
-        // Keep the shared run-length temporary memory-resident as in the
-        // reference; a plain byte local is treated as a spilled register by
-        // the scheduler and emits the surrounding moves in a different order.
         byte lenValue;
         byte &len = lenValue;
         while (pos < (int)size)
@@ -234,10 +215,6 @@ read_fail:
     return 0;
 }
 
-// ---------------------------------------------------------------------------
-// 0x1000BE30: SaveDialogFiles.
-// ---------------------------------------------------------------------------
-
 int LCORE::SaveDialogFiles(HANDLE hFile)
 {
     dword count = 0;
@@ -268,10 +245,6 @@ int LCORE::SaveDialogFiles(HANDLE hFile)
     return 1;
 }
 
-// ---------------------------------------------------------------------------
-// 0x1000BF90: FindPlayerByLocation.
-// ---------------------------------------------------------------------------
-
 PLAYER *LCORE::FindPlayerByLocation(PLAYER_LOCATION *loc)
 {
     for (int playerIndex = 0; playerIndex < m_playerCount; ++playerIndex)
@@ -289,10 +262,6 @@ PLAYER *LCORE::FindPlayerByLocation(PLAYER_LOCATION *loc)
     }
     return 0;
 }
-
-// ---------------------------------------------------------------------------
-// 0x10009FF0: RestoreGameState.
-// ---------------------------------------------------------------------------
 
 void LCORE::RestoreGameState()
 {
@@ -410,10 +379,6 @@ void LCORE::RestoreGameState()
             break;
     }
 }
-
-// ---------------------------------------------------------------------------
-// 0x1000A430: SaveGame.
-// ---------------------------------------------------------------------------
 
 static void ClearStringTail(char *str, int capacity)
 {
@@ -717,10 +682,6 @@ int LCORE::SaveGame(const char *file)
     }
     return 1;
 }
-
-// ---------------------------------------------------------------------------
-// 0x1000B0F0: LoadGame.
-// ---------------------------------------------------------------------------
 
 static int FindPlayerIndexByName(PLAYER **players, int count, const char *name)
 {
@@ -1070,9 +1031,6 @@ int LCORE::LoadGame(const char *file)
     return 1;
 }
 
-// 0x1000C420: GetLocationText.
-// ---------------------------------------------------------------------------
-
 void LCORE::GetLocationText(PLAYER_LOCATION *loc, char *out)
 {
     char locationBuffer[256];
@@ -1143,12 +1101,6 @@ void LCORE::GetLocationText(PLAYER_LOCATION *loc, char *out)
     wsprintfA(out, "%s, %s", locationText, locationBuffer);
 }
 
-// ---------------------------------------------------------------------------
-// 0x1000C690: SetPause.
-// ---------------------------------------------------------------------------
-
-// The reference schedules the fade/paused stores between the GetSetTimeScale
-// argument pushes; VC6 /Ow reproduces that ordering for this tail of the TU.
 #pragma optimize("w", on)
 void LCORE::SetPause(int pause)
 {
@@ -1184,12 +1136,6 @@ void LCORE::SetPause(int pause)
     }
 }
 
-// ---------------------------------------------------------------------------
-// 0x1000C810: UpdateLoadingScreen - check for a fixed drive (GOG no-CD patch).
-// The reference image patches the CreateFile handle test to an unconditional
-// jump, so the first fixed drive succeeds even when seadogs.dat is absent.
-// ---------------------------------------------------------------------------
-
 int LCORE::UpdateLoadingScreen()
 {
     m_cdPresent = 0;
@@ -1211,9 +1157,6 @@ int LCORE::UpdateLoadingScreen()
             strcpy(path, &driveBuf[pos]);
             strcat(path, "seadogs.dat");
             HANDLE h = CreateFileA(path, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-            // DRIVE_FIXED implies a non-empty root string; the second test
-            // keeps the GOG no-CD patch's unconditional success path while
-            // preserving the reference handle-test code shape.
             if (h != INVALID_HANDLE_VALUE || driveBuf[pos] != 0)
             {
                 m_api->SetFrameFlags(4);
@@ -1231,10 +1174,6 @@ int LCORE::UpdateLoadingScreen()
     }
     return 0;
 }
-
-// ---------------------------------------------------------------------------
-// 0x1000C950: SaveAuto.
-// ---------------------------------------------------------------------------
 
 void LCORE::SaveAuto()
 {

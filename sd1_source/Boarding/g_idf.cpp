@@ -189,10 +189,6 @@ int IDF::FindName(const char *name)
 
 #pragma optimize("t", on)
 
-// ---------------------------------------------------------------------------
-// CBOARDING_HOOK
-// ---------------------------------------------------------------------------
-
 CBOARDING_HOOK::CBOARDING_HOOK(GAME_ENTITY *entity, VAPI *api, SERVICE *service)
 {
     m_entity = entity;
@@ -252,10 +248,6 @@ void CBOARDING_HOOK::ToggleSwords(char side)
         }
     }
 }
-
-// ---------------------------------------------------------------------------
-// CBOARDING_CAMERA
-// ---------------------------------------------------------------------------
 
 CBOARDING_CAMERA::CBOARDING_CAMERA(BRD_ORBIT *target)
 {

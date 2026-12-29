@@ -7,15 +7,11 @@
 #include "s_chest.h"
 #include "ui_2d.h"
 
-// Module globals introduced by this translation unit.
-int g_chestGoodsWeight[128];   // 0x100240AC
-int g_chestGoodsType[128];     // 0x1002431C
-char g_chestEmptyText[4];      // 0x10025F08
-char g_chestTexturePrefix[4];  // 0x10025F0C
+int g_chestGoodsWeight[128];
+int g_chestGoodsType[128];
+char g_chestEmptyText[4];
+char g_chestTexturePrefix[4];
 
-// ---------------------------------------------------------------------------
-// Shared edit-text layout callback (0x100068C0).
-// ---------------------------------------------------------------------------
 void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
 {
     char line[1024];
@@ -98,7 +94,7 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
                 spacing = ((float)(edit->m_rect.right - edit->m_rect.left) - totalWidth - (float)wordCount)
                           / (float)(wordCount - 1);
 
-            totalWidth = 0.0f;  // reuse the width accumulator as the horizontal cursor
+            totalWidth = 0.0f;
             for (int wi = 0; wi < wordCount; ++wi)
             {
                 size_t len = wordLength[wi];
@@ -114,9 +110,6 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
     }
 }
 
-// ---------------------------------------------------------------------------
-// Shared scrollbar creation helper (0x10006C90).
-// ---------------------------------------------------------------------------
 CScroll *__fastcall STATUS_CreateScroll(const char *app, const char *key, int surface, UI_2D *wrapper, int id, void *,
                                         int callback, void *user)
 {
@@ -130,9 +123,6 @@ CScroll *__fastcall STATUS_CreateScroll(const char *app, const char *key, int su
     return wrapper->CreateCustomControl(id, &rect, 10, callback, (int)user);
 }
 
-// ---------------------------------------------------------------------------
-// Shared ship lookup helper (0x10006CF0).
-// ---------------------------------------------------------------------------
 int __fastcall STATUS_FindShipIndex(PLAYER *player)
 {
     if (!player)
@@ -145,9 +135,6 @@ int __fastcall STATUS_FindShipIndex(PLAYER *player)
     return -1;
 }
 
-// ---------------------------------------------------------------------------
-// STATUS_LoadGoods (0x10006D50): reads resource\worlds\goods.idf.
-// ---------------------------------------------------------------------------
 void __fastcall STATUS_LoadGoods()
 {
     memset(g_chestGoodsWeight, 0, sizeof(g_chestGoodsWeight));
@@ -167,9 +154,6 @@ void __fastcall STATUS_LoadGoods()
     idf.Close();
 }
 
-// ---------------------------------------------------------------------------
-// Shared cargo-weight helper (0x10006E80).
-// ---------------------------------------------------------------------------
 int __fastcall STATUS_CalcCargoWeight(PLAYER *player)
 {
     int total = 0;
@@ -186,9 +170,6 @@ int __fastcall STATUS_CalcCargoWeight(PLAYER *player)
     return total;
 }
 
-// ---------------------------------------------------------------------------
-// CSChest (0xED5C bytes), vtable 0x1001D798.
-// ---------------------------------------------------------------------------
 CSChest::CSChest()
 {
     m_wrapper = 0;
@@ -218,7 +199,6 @@ CSChest::~CSChest()
     }
 }
 
-// 0x10006FD0 (slot 0)
 #pragma inline_depth(0)
 
 void CSChest::Init()
@@ -305,7 +285,6 @@ void CSChest::Init()
 
 #pragma inline_depth()
 
-// 0x10007470 (slot 1)
 void CSChest::Start()
 {
     try
@@ -346,14 +325,12 @@ void CSChest::Start()
     }
 }
 
-// 0x100075A0 (slot 2)
 BOOL CSChest::Stop()
 {
     m_stopRequested = 1;
     return 1;
 }
 
-// 0x100075B0 (slot 4)
 BOOL CSChest::Realize()
 {
     try
@@ -384,7 +361,6 @@ BOOL CSChest::Realize()
     }
 }
 
-// 0x10007690 (slot 5)
 BOOL CSChest::Execute(DWORD DeltaTime)
 {
     try
@@ -410,7 +386,6 @@ BOOL CSChest::Execute(DWORD DeltaTime)
     }
 }
 
-// 0x100079B0 (slot 6)
 BOOL CSChest::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
 {
     try
@@ -472,7 +447,6 @@ BOOL CSChest::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
     }
 }
 
-// 0x10007B60
 void __fastcall CSChest::ButtonCallback(CButton *b, char *Temp)
 {
     try
@@ -546,7 +520,6 @@ void __fastcall CSChest::ButtonCallback(CButton *b, char *Temp)
     }
 }
 
-// 0x10007D40
 void CSChest::NewInventorySelect(long clikstr)
 {
     char buffer[1024];
@@ -644,7 +617,6 @@ void CSChest::NewInventorySelect(long clikstr)
     }
 }
 
-// 0x10007F70
 void __fastcall CSChest::EditInventoryCallback(CEdit *e, char *Temp)
 {
     try
@@ -673,7 +645,6 @@ void __fastcall CSChest::EditInventoryCallback(CEdit *e, char *Temp)
     }
 }
 
-// 0x10007790
 void CSChest::DrawInventory()
 {
     try
@@ -727,7 +698,6 @@ void CSChest::DrawInventory()
     }
 }
 
-// 0x10013500 (folded empty scroll callback used by Init).
 void __fastcall CSChest::Scroll_Tovar(CScroll *s, char *Temp)
 {
 }

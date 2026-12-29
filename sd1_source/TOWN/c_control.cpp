@@ -1,6 +1,3 @@
-// CControl base constructor in its own translation unit so the derived
-// widget constructors emit a call to it (reference 0x1000A8C0), matching the
-// original project's per-class source layout.
 #include "TOWN.h"
 
 BOOL __fastcall TWN_GetCursor(POINT *pt)

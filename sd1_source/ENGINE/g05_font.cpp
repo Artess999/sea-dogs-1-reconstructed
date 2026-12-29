@@ -8,13 +8,6 @@
 #include <math.h>
 #include "g05_gdi.h"
 
-// Float literals pool to the shared .rdata constant at 0x4312DC.
-
-// ---------------------------------------------------------------------------
-// ENGINE_FONT_MANAGER methods (global g_fontManager, 0x711F78).
-// ---------------------------------------------------------------------------
-
-// 0x40D680: get a loaded font by slot index.
 ENGINE_FONT_DATA *ENGINE_FONT_MANAGER::GetFont(int index)
 {
     if (index < 0 || index >= 0x100)
@@ -22,7 +15,6 @@ ENGINE_FONT_DATA *ENGINE_FONT_MANAGER::GetFont(int index)
     return m_fonts[index];
 }
 
-// 0x40D6A0: load (or reference) a bitmap font resource.
 int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
 {
     if (!name)
@@ -102,7 +94,6 @@ int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
     return slot;
 }
 
-// 0x40D9B0: draw one glyph as two textured triangles.
 int ENGINE_FONT_MANAGER::DrawGlyphQuad(int fontIndex, float *position, unsigned char ch)
 {
     if (fontIndex < 0 || fontIndex >= 0x100)
@@ -160,7 +151,6 @@ int ENGINE_FONT_MANAGER::DrawGlyphQuad(int fontIndex, float *position, unsigned 
 
     m_glyphRect.Offset(0.0015625f, 0.0015625f);
 
-    // Triangle 1: (left,top), (left,bottom), (right,top)
     m_vertices[0].m_x = m_tempRect.left;
     m_vertices[0].m_y = m_tempRect.top;
     m_vertices[0].m_u = m_glyphRect.left;
@@ -174,7 +164,6 @@ int ENGINE_FONT_MANAGER::DrawGlyphQuad(int fontIndex, float *position, unsigned 
     m_vertices[2].m_u = m_glyphRect.right;
     m_vertices[2].m_v = m_glyphRect.top;
 
-    // Triangle 2: (right,top), (left,bottom), (right,bottom)
     m_vertices[3].m_x = m_tempRect.right;
     m_vertices[3].m_y = m_tempRect.top;
     m_vertices[3].m_u = m_glyphRect.right;
@@ -196,7 +185,6 @@ int ENGINE_FONT_MANAGER::DrawGlyphQuad(int fontIndex, float *position, unsigned 
     return roundedWidth;
 }
 
-// 0x40DD30: measure one word (stops at space, CR, LF or NUL).
 int ENGINE_FONT_MANAGER::MeasureWord(int fontIndex, const char *text)
 {
     if (fontIndex < 0 || fontIndex >= 0x100)
@@ -228,7 +216,6 @@ int ENGINE_FONT_MANAGER::MeasureWord(int fontIndex, const char *text)
     return (int)total;
 }
 
-// 0x40DE30: measure a whole string (space included, +1 pixel per glyph).
 int ENGINE_FONT_MANAGER::MeasureText(int fontIndex, const char *text)
 {
     if (fontIndex < 0 || fontIndex >= 0x100)
@@ -254,7 +241,6 @@ int ENGINE_FONT_MANAGER::MeasureText(int fontIndex, const char *text)
     return (int)total;
 }
 
-// 0x40DF20: draw a string scaled into a rectangle.
 void ENGINE_FONT_MANAGER::DrawText(int fontIndex, float *rect, const char *text, int flags)
 {
     if (fontIndex < 0 || fontIndex >= 0x100)
@@ -306,7 +292,6 @@ void ENGINE_FONT_MANAGER::DrawText(int fontIndex, float *rect, const char *text,
     }
 }
 
-// 0x40E0B0: word-wrap a string, writing byte offsets of line starts.
 int ENGINE_FONT_MANAGER::WrapText(int fontIndex, void **lineStarts, const char *text)
 {
     *lineStarts = m_lineStarts;

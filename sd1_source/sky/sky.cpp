@@ -7,8 +7,6 @@
 #include "sky.h"
 #include "message_cursor.h"
 
-// sky.dll: procedural sky dome (one translation unit).
-
 __declspec(dllexport) Entity *CreateEntity()
 {
     return new SKY;
@@ -54,9 +52,6 @@ SKY::SKY()
     m_color = 0xFFFFFF;
 }
 
-// Fill the shade/rendering part of one sky face vertex. The position and
-// shade are computed in the unshifted dome space, then the camera translation
-// is applied to x/z.
 #define SKY_SET_SHADE(faceVertex, radius)                                                                              \
     {                                                                                                                  \
         float dot = (faceVertex).x * m_light.x;                                                                        \

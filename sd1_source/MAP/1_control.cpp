@@ -1,4 +1,3 @@
-// SD1 UI control classes (CControl, CButton, CEdit) and cursor helper.
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
@@ -9,9 +8,6 @@ BOOL __fastcall MapGetCursor(POINT *pt)
     return GetCursorPos(pt);
 }
 
-// ---------------------------------------------------------------------------
-// CControl
-// ---------------------------------------------------------------------------
 CControl::CControl()
 {
     m_dragAccum = 0;
@@ -31,8 +27,6 @@ CControl::~CControl()
 {
 }
 
-// Defined in the same translation unit as CControl::~CControl so the widget
-// destructor calls inline to the reference vptr reset plus operator delete.
 UI_2D::~UI_2D()
 {
     for (int i = 0; i < m_widgetCount; ++i)
@@ -89,9 +83,6 @@ dword CControl::OffsetRect(int dx, int dy)
     return ::OffsetRect(&m_rect, dx, dy);
 }
 
-// ---------------------------------------------------------------------------
-// CButton
-// ---------------------------------------------------------------------------
 int CButton::Setup(dword id, RECT *rect, dword state, dword flags, UI_NOTIFY callback, dword user)
 {
     m_id = (int)id;
@@ -246,9 +237,6 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
     }
 }
 
-// ---------------------------------------------------------------------------
-// CEdit (multi-line editable text panel)
-// ---------------------------------------------------------------------------
 int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword surface, UI_NOTIFY callback,
                  dword user)
 {
@@ -734,8 +722,6 @@ dword CEdit::ProcessMessage(int *point, dword event, dword wParam, dword lParam)
     return 0;
 }
 
-// Defined in the same translation unit as CControl::~CControl so the explicit
-// base destructor call inlines to the vptr reset seen in the reference.
 int CScrollBar::Reset()
 {
     m_enabled = 1;

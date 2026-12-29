@@ -8,7 +8,6 @@
 #include "trade.h"
 #include "trade_internal.h"
 
-// 0x1000CFC0
 void __fastcall TwnTradeButtonNotify(CButton *button, TWN_TRADE *trade)
 {
     char Buffer[256];
@@ -183,7 +182,6 @@ void __fastcall TwnTradeButtonNotify(CButton *button, TWN_TRADE *trade)
     trade->m_redraw = 1;
 }
 
-// 0x1000D5C0
 void __fastcall TwnTradeTextDraw(CEdit *panel, TWN_TRADE *trade)
 {
     trade->m_redraw = 1;
@@ -221,7 +219,6 @@ void __fastcall TwnTradeTextDraw(CEdit *panel, TWN_TRADE *trade)
     }
 }
 
-// 0x1000D7D0
 int __fastcall TwnTradeEditNotify(CEdit *panel, TWN_TRADE *trade)
 {
     int result = panel->m_result;

@@ -33,82 +33,82 @@ public:
     void xyztoaxay(float x, float y, float z, float x1, float y1, float z1, float *ax, float *ay);
     float chaek_free_pos(int id1, int id2);
 
-    byte pad_158[0x1F4 - 0x158];  // +0x158 .. +0x1F3
-    VAPI *m_api;                  // +0x1F4
-    byte pad_1F8[0x2B8 - 0x1F8];  // +0x1F8 .. +0x2B7
-    dword unk_2B8;                // +0x2B8
-    byte pad_2BC[0x2CC - 0x2BC];  // +0x2BC .. +0x2CB
-    dword unk_2CC;                // +0x2CC
-    dword unk_2D0;                // +0x2D0
-    byte pad_2D4[0x2DC - 0x2D4];  // +0x2D4 .. +0x2DB
-    dword unk_2DC;                // +0x2DC
-    byte pad_2E0[0x330 - 0x2E0];  // +0x2E0 .. +0x32F
-    float m_mouseSensitivity;     // +0x330
-    dword unk_334;                // +0x334
-    dword unk_338;                // +0x338
-    dword m_cursorX;              // +0x33C
-    dword m_cursorY;              // +0x340
-    dword unk_344;                // +0x344
-    dword unk_348;                // +0x348
-    dword unk_34C;                // +0x34C
-    dword m_lastCursorX;          // +0x350
-    dword m_lastCursorY;          // +0x354
-    dword m_freeCursor;           // +0x358
-    dword unk_35C;                // +0x35C
-    dword unk_360;                // +0x360
-    dword m_contextId;            // +0x364
-    float m_mouseDeltaY;          // +0x368
-    float m_mouseDeltaX;          // +0x36C
-    float unk_370;                // +0x370
-    dword unk_374;                // +0x374
-    float unk_378;                // +0x378
-    dword unk_37C;                // +0x37C
-    SERVICE *m_renderService;     // +0x380
-    dword unk_384;                // +0x384
-    dword m_cameraLocked;         // +0x388
-    byte pad_38C[0x3A0 - 0x38C];  // +0x38C .. +0x39F
-    float unk_3A0;                // +0x3A0
-    float unk_3A4;                // +0x3A4
-    float unk_3A8;                // +0x3A8
-    dword unk_3AC;                // +0x3AC
-    byte pad_3B0[0x3B8 - 0x3B0];  // +0x3B0 .. +0x3B7
-    GAME_ENTITY *m_man;           // +0x3B8
-    GAME_ENTITY *m_entity;        // +0x3BC
-    float m_cameraTargetX;        // +0x3C0
-    float m_freePosHeight;        // +0x3C4
-    float m_cameraTargetZ;        // +0x3C8
-    byte pad_3CC[0x3D0 - 0x3CC];  // +0x3CC .. +0x3CF
-    float m_manAngle;             // +0x3D0
-    byte pad_3D4[0x3DC - 0x3D4];  // +0x3D4 .. +0x3DB
-    dword m_entityId;             // +0x3DC
-    dword unk_3E0;                // +0x3E0
-    byte m_active;                // +0x3E4
-    byte pad_3E5[0x02];           // +0x3E5 .. +0x3E6
-    byte unk_3E7;                 // +0x3E7
-    float m_freePosAngle;         // +0x3E8 free-position probe angle
-    float m_cameraHeight;         // +0x3EC
-    dword unk_3F0;                // +0x3F0
-    SOUND_API *m_soundService;    // +0x3F4
-    dword unk_3F8;                // +0x3F8
-    dword unk_3FC;                // +0x3FC
-    dword m_positionInitialized;  // +0x400
-    dword unk_404;                // +0x404
-    dword unk_408;                // +0x408
-    dword m_freePosActive;        // +0x40C
-    float m_savedFreeX;           // +0x410
-    float m_savedFreeZ;           // +0x414
-    float m_lookAtX;              // +0x418
-    float m_lookAtY;              // +0x41C
-    float m_lookAtZ;              // +0x420
-    dword m_fixedManId;           // +0x424
-    byte pad_428[0x4F0 - 0x428];  // +0x428 .. +0x4EF
-    dword m_useFixedMan;          // +0x4F0
-    byte pad_4F4[0x04];           // +0x4F4 .. +0x4F7
-    float unk_4F8;                // +0x4F8
-    dword unk_4FC;                // +0x4FC
-    dword unk_500;                // +0x500
-    dword unk_504;                // +0x504
-    byte pad_508[0x08];           // +0x508 .. +0x50F
+    byte pad_158[0x1F4 - 0x158];
+    VAPI *m_api;
+    byte pad_1F8[0x2B8 - 0x1F8];
+    dword unk_2B8;
+    byte pad_2BC[0x2CC - 0x2BC];
+    dword unk_2CC;
+    dword unk_2D0;
+    byte pad_2D4[0x2DC - 0x2D4];
+    dword unk_2DC;
+    byte pad_2E0[0x330 - 0x2E0];
+    float m_mouseSensitivity;
+    dword unk_334;
+    dword unk_338;
+    dword m_cursorX;
+    dword m_cursorY;
+    dword unk_344;
+    dword unk_348;
+    dword unk_34C;
+    dword m_lastCursorX;
+    dword m_lastCursorY;
+    dword m_freeCursor;
+    dword unk_35C;
+    dword unk_360;
+    dword m_contextId;
+    float m_mouseDeltaY;
+    float m_mouseDeltaX;
+    float unk_370;
+    dword unk_374;
+    float unk_378;
+    dword unk_37C;
+    SERVICE *m_renderService;
+    dword unk_384;
+    dword m_cameraLocked;
+    byte pad_38C[0x3A0 - 0x38C];
+    float unk_3A0;
+    float unk_3A4;
+    float unk_3A8;
+    dword unk_3AC;
+    byte pad_3B0[0x3B8 - 0x3B0];
+    GAME_ENTITY *m_man;
+    GAME_ENTITY *m_entity;
+    float m_cameraTargetX;
+    float m_freePosHeight;
+    float m_cameraTargetZ;
+    byte pad_3CC[0x3D0 - 0x3CC];
+    float m_manAngle;
+    byte pad_3D4[0x3DC - 0x3D4];
+    dword m_entityId;
+    dword unk_3E0;
+    byte m_active;
+    byte pad_3E5[0x02];
+    byte unk_3E7;
+    float m_freePosAngle;
+    float m_cameraHeight;
+    dword unk_3F0;
+    SOUND_API *m_soundService;
+    dword unk_3F8;
+    dword unk_3FC;
+    dword m_positionInitialized;
+    dword unk_404;
+    dword unk_408;
+    dword m_freePosActive;
+    float m_savedFreeX;
+    float m_savedFreeZ;
+    float m_lookAtX;
+    float m_lookAtY;
+    float m_lookAtZ;
+    dword m_fixedManId;
+    byte pad_428[0x4F0 - 0x428];
+    dword m_useFixedMan;
+    byte pad_4F4[0x04];
+    float unk_4F8;
+    dword unk_4FC;
+    dword unk_500;
+    dword unk_504;
+    byte pad_508[0x08];
 };
 
 extern KEY_TABLE *g_controls;

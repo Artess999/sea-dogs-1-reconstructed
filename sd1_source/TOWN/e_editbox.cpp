@@ -1,5 +1,3 @@
-// CScrollBar implementation (separate translation unit so UI_2D's
-// factory emits the reference's out-of-line constructor/Setup/Reset calls).
 #include "TOWN.h"
 
 CScrollBar::CScrollBar() : CControl()

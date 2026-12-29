@@ -6,10 +6,6 @@
 #include "exp_piece.h"
 #include "message_cursor.h"
 
-// exp_piece.dll: explosion piece entity. The derived translation unit holds
-// Init, ProcessMessage and Realize; the base class and export live in
-// exp_piece_base.cpp.
-
 BOOL EXP_PIECE::Init(void *api)
 {
     m_api = (VAPI *)api;

@@ -7,8 +7,6 @@
 #include "ABORDAGE_LOADER.h"
 #include "message_cursor.h"
 
-// Module strings in reference .data order.
-
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
     return new ABORDAGE_LOADER;

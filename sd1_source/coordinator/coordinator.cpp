@@ -6,12 +6,6 @@
 #include "coordinator.h"
 #include "message_cursor.h"
 
-// vapi slot 0xB8 takes the interface pointer as its first stack argument and a
-// printf-style format; it is reached through the interface's own table.
-
-// The nine encoded cheat strings (each byte is XORed with a position-dependent
-// key at comparison time).  They live in .rdata as const character arrays; the
-// pointer table lives in .data.
 static const char g_cheatNeedInThis[] = "\170\350\021\263\310\140\233\033\247\240\103\346\014\217\163";
 static const char g_cheatGetMeMagic[] = "\166\215\013\326\300\141\233\037\250\307\136\355\105";
 static const char g_cheatFireFromCamera[] = "\167\201\015\263\255\142\351\035\244\240\124\357\010\231\041\113\241";

@@ -1,7 +1,6 @@
 #include <windows.h>
 #include "ABORDAGE_LOADER.h"
 
-// Module initialised data, in reference .data order.
 static long g_extraNodeHandle = -1;
 static int unk_3000a = 3000;
 static int unk_3000b = 3000;
@@ -9,7 +8,6 @@ static float g_scaleX = 1.0f;
 static float g_scaleY = 1.0f;
 static long g_currentNode = -1;
 
-// Module BSS.
 static API2D *g_nodeApi;
 static long g_handles[0x400];
 static int g_handleCount;

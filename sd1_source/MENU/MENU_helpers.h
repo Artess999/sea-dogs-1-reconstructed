@@ -5,25 +5,22 @@
 #include "api2d.h"
 #include "MENU_ui.h"
 
-// 18-byte TGA header at 0x1001CF88. The reference also names its width and
-// height fields at +0x0C and +0x0E.
 struct MENU_TGA_HEADER
 {
-    byte idLength;         // +0x00
-    byte colorMapType;     // +0x01
-    byte imageType;        // +0x02
-    byte colorMapSpec[5];  // +0x03 .. +0x07
-    word xOrigin;          // +0x08
-    word yOrigin;          // +0x0A
-    word width;            // +0x0C
-    word height;           // +0x0E
-    byte pixelDepth;       // +0x10
-    byte descriptor;       // +0x11
+    byte idLength;
+    byte colorMapType;
+    byte imageType;
+    byte colorMapSpec[5];
+    word xOrigin;
+    word yOrigin;
+    word width;
+    word height;
+    byte pixelDepth;
+    byte descriptor;
 };
 
 extern MENU_TGA_HEADER g_tgaHeader;
 
-// 0x10011850 .. 0x10012490 free helpers (reference calling conventions).
 int __fastcall InitMenuHelpers(API2D *api2d);
 void __fastcall SetHelperSurface(dword surface);
 void __stdcall SetHelperScale(float sx, float sy);

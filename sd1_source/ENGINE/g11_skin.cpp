@@ -2,32 +2,15 @@
 #include "service.h"
 #include "g11_skin.h"
 
-// ---------------------------------------------------------------------------
-// Canonical owners of the two reference calls used by this unit:
-//   0x4251F0 ENGINE::BindTexture  (G03)
-//   0x4101B0 G04_CACHE::GetTrack             (G04)
-// ---------------------------------------------------------------------------
-
 static int G11_BindTexture(ENGINE *self, int textureIndex, int stage)
 {
     return self->BindTexture(textureIndex, stage);
 }
 
-// ---------------------------------------------------------------------------
-// Globals owned by this translation unit.
-// ---------------------------------------------------------------------------
+ENGINE_SCREEN_VERTEX g_geometryVertexBuffer[32768];
+ENGINE_SCREEN_VERTEX g_clippedVertexBuffer[256];
+dword g_geometryCullFlag;
 
-ENGINE_SCREEN_VERTEX g_geometryVertexBuffer[32768];  // 0x451F58
-ENGINE_SCREEN_VERTEX g_clippedVertexBuffer[256];     // 0x44D740
-dword g_geometryCullFlag;                            // 0x44D720
-
-// ---------------------------------------------------------------------------
-// Internal helpers for the clip-polygon routine.
-// ---------------------------------------------------------------------------
-
-// Inlined helpers.  The reference body has each clip stage expanded in place,
-// so these are statement macros to keep the four copies identical to the
-// reference instruction stream.
 static __forceinline dword LerpColor(dword color0, dword color1, double blend)
 {
     int alpha = (int)((double)((int)(color1 >> 24) - (int)(color0 >> 24)) * blend + (double)(int)(color0 >> 24));
@@ -55,8 +38,6 @@ static __forceinline dword LerpColor(dword color0, dword color1, double blend)
         self->m_clipColor1[dst] = self->m_clipColor1[src];                                                             \
     }
 
-// Intersect the edge prev -> cur with the plane Y = scale * X and write the
-// result to a scratch slot of the polygon arrays.
 #define COMPUTE_INTERSECTION(X, Y, OTHER, SCALE, cur, prev, scratch)                                                   \
     {                                                                                                                  \
         if (self->X[cur] == self->X[prev])                                                                             \
@@ -75,10 +56,6 @@ static __forceinline dword LerpColor(dword color0, dword color1, double blend)
         self->m_clipColor1[scratch] = LerpColor(self->m_clipColor1[prev], self->m_clipColor1[cur], ratio);             \
     }
 
-// Clip the current polygon against one of the four frustum planes:
-//   plane 0: A*scaleA > C        plane 1: -A*scaleA > C
-//   plane 2: C*scaleB < B        plane 3: -C*scaleB > B
-// The scale fields already carry the sign the reference expects.
 #define CLIP_AGAINST_PLANE(X, Y, OTHER, SCALE, OUT_TEST, INSIDE_TEST)                                                  \
     {                                                                                                                  \
         int i = 0;                                                                                                     \
@@ -169,11 +146,6 @@ static __forceinline int ClipPlane1(ENGINE *self)
     CLIP_AGAINST_PLANE(m_clipA, m_clipC, m_clipB, m_planeScaleA, <, >)
 }
 
-// ---------------------------------------------------------------------------
-// 0x418110: draw indexed geometry, or switch to the clipped path when the
-// bounding sphere crosses a frustum plane.
-// ---------------------------------------------------------------------------
-
 void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
 {
     if (flags & 1)
@@ -257,9 +229,6 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
     float offY = m_screenOffsetY;
     word fpuCw;
 
-    // Reference body: hand-written x87 transform loop with 24-bit FPU
-    // precision (same idiom as SEA::Realize in PotC), approved exception in
-    // AGENTS.md.
     __asm
         {
         fnstcw fpuCw
@@ -382,11 +351,6 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
                                                   indexStart, (dword)(3 * header.triangleCount), 28);
     m_renderDeviceInterface->SetTextureStageState(1, TEXTURE_STAGE_COLOROP, RENDER_TOP_DISABLE);
 }
-
-// ---------------------------------------------------------------------------
-// 0x418770: transform and clip a complete geometry mesh, then submit the
-// accumulated triangle batches.
-// ---------------------------------------------------------------------------
 
 extern const double g_d_zero;
 
@@ -681,11 +645,6 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
 
     m_renderDeviceInterface->SetTextureStageState(1, TEXTURE_STAGE_COLOROP, RENDER_TOP_DISABLE);
 }
-
-// ---------------------------------------------------------------------------
-// 0x4191A0: clip the current clip-space polygon against the four frustum
-// planes.  The four plane counts are maintained in g_clipCounts.
-// ---------------------------------------------------------------------------
 
 int ENGINE::ClipPolygon()
 {

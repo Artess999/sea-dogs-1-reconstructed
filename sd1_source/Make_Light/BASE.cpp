@@ -2,10 +2,6 @@
 #include <string.h>
 #include "Make_Light.h"
 
-// GAME_ENTITY and the module export. The base class is the first
-// translation unit so the linker places its constructor and stubs where the
-// reference has them (0x10001000..0x10001140, with the export at 0x10001150).
-
 GAME_ENTITY::GAME_ENTITY()
 {
     memset(&m_matrix, 0, 0x40);

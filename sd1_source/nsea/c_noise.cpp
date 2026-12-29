@@ -3,7 +3,6 @@
 #include <string.h>
 #include "NSEA.h"
 
-// Complex arithmetic helpers used by the FFT butterfly.
 __inline NSEA_COMPLEX FFTMul(const NSEA_COMPLEX &b, float wr, float wi)
 {
     NSEA_COMPLEX r;
@@ -27,10 +26,6 @@ __inline NSEA_COMPLEX FFTAdd(const NSEA_COMPLEX &a, const NSEA_COMPLEX &b)
     r.m_im = a.m_im + b.m_im;
     return r;
 }
-
-// ---------------------------------------------------------------------------
-// Noise / spectrum generation and the 2D FFT wave update.
-// ---------------------------------------------------------------------------
 
 static float NormalRandom()
 {
@@ -93,8 +88,6 @@ void NSEA_LOD::GenerateSpectrum(float angleCount, float amplitudeScale, float wi
     z->m_im = 0.0f;
 }
 
-// 1D radix-2 FFT over a strided array of 16-byte cells.  Each cell holds two
-// independent complex values (height/phase and slope normal).
 void __fastcall FFT1D(int n, NSEA_GRID_CELL *data, int stride)
 {
     int j = 0;

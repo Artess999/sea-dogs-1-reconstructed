@@ -6,8 +6,6 @@
 #include "face.h"
 #include "service.h"
 
-// Textured 0xF8-byte panel shared by MESSAGE_TERMINAL, TARGET and WSPOPUP:
-// owner service, six faces (two triangles), texture handle and three rects.
 class PANEL
 {
 public:
@@ -22,12 +20,12 @@ public:
     void SetRect(RECT *rect);
     void Draw();
 
-    SERVICE *m_owner;         // +0x000
-    TEXTURED_FACE m_face[6];  // +0x004 .. +0x0C3
-    long m_handle;            // +0x0C4
-    RECT m_destRect;          // +0x0C8
-    RECT m_textureRect;       // +0x0D8
-    RECT m_sourceRect;        // +0x0E8
+    SERVICE *m_owner;
+    TEXTURED_FACE m_face[6];
+    long m_handle;
+    RECT m_destRect;
+    RECT m_textureRect;
+    RECT m_sourceRect;
 };
 
 #endif

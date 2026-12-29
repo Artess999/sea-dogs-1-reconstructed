@@ -1,6 +1,5 @@
 #include "MENU_idf.h"
 
-// ref 0x100017D0
 IDF::IDF()
 {
     m_recordCount = 0;
@@ -14,8 +13,6 @@ IDF::IDF()
     m_cacheEnabled = 1;
 }
 
-// ref 0x10001820 (slot 0 scalar deleting destructor)
-// ref 0x100018A0 (destructor body)
 IDF::~IDF()
 {
     if (m_hFile)
@@ -31,7 +28,6 @@ IDF::~IDF()
     m_cacheNext = 0;
 }
 
-// ref 0x10001910 (slot 1)
 int IDF::Open(const char *filename)
 {
     HANDLE h = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
@@ -58,7 +54,6 @@ fail:
     return 0;
 }
 
-// ref 0x100019E0
 void IDF::Close()
 {
     if (m_hFile)
@@ -74,7 +69,6 @@ void IDF::Close()
     m_cacheNext = 0;
 }
 
-// ref 0x10001A40
 int IDF::LoadIndex()
 {
     if (m_offsets)
@@ -102,7 +96,6 @@ int IDF::LoadIndex()
     return 1;
 }
 
-// ref 0x10001B10
 int IDF::LoadRecord(int index)
 {
     HANDLE hFile = m_hFile;
@@ -150,7 +143,6 @@ int IDF::LoadRecord(int index)
     return 1;
 }
 
-// ref 0x10001CF0
 const char *IDF::FindField(int index, const char *field)
 {
     if (index < m_recordCount && index >= 0)

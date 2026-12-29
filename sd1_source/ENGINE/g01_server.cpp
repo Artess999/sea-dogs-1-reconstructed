@@ -3,15 +3,12 @@
 #include "log.h"
 #include "g_view.h"
 
-// ---------------------------------------------------------------------------
-// CSOUND (global 0x713488).
-// ---------------------------------------------------------------------------
-void *__fastcall SoundVoiceConstruct(void *voice)  // 0x422c70
+void *__fastcall SoundVoiceConstruct(void *voice)
 {
     return voice;
 }
 
-CSOUND::CSOUND()  // 0x422bf0
+CSOUND::CSOUND()
 {
     for (int i = 0; i < 0x300; ++i)
     {
@@ -34,41 +31,32 @@ CSOUND::CSOUND()  // 0x422bf0
     LoadConfig();
 }
 
-CSOUND::~CSOUND()  // 0x422c80
+CSOUND::~CSOUND()
 {
     StopAllVoices();
     ReleaseStreams();
 }
 
-// ---------------------------------------------------------------------------
-// LOG object helpers (global 0x9a2c68).
-// ---------------------------------------------------------------------------
-LOG_OBJECT::LOG_OBJECT()  // 0x41e3b0
+LOG_OBJECT::LOG_OBJECT()
 {
 }
 
-LOG_OBJECT::~LOG_OBJECT()  // 0x41e3e0
+LOG_OBJECT::~LOG_OBJECT()
 {
 }
 
-// 0x41e710/0x41e740: complete destructor body and scalar deleting destructor
-// of the PlayMovie interface object.
 SERVER_API_4::~SERVER_API_4()
 {
 }
 
-// ---------------------------------------------------------------------------
-// ENGINE (global 0x906390).
-// ---------------------------------------------------------------------------
-ENGINE::ENGINE()  // 0x41e240
+ENGINE::ENGINE()
 {
 }
 
-ENGINE::~ENGINE()  // 0x41e280
+ENGINE::~ENGINE()
 {
 }
 
-// 0x4180a0: queue a rectangle/entity command through the render subsystem.
 dword ENGINE::SendEntityCommand(dword vertices, int vertexCount, dword textureId)
 {
     m_renderCounter += (dword)(vertexCount / 3);
@@ -78,10 +66,7 @@ dword ENGINE::SendEntityCommand(dword vertices, int vertexCount, dword textureId
     return dev->m_vtable->m_drawPrimitive(dev, 4, 0x1C4, vertices, (dword)vertexCount, 0x1C);
 }
 
-// ---------------------------------------------------------------------------
-// SERVER (global 0x77dd28).
-// ---------------------------------------------------------------------------
-SERVER::SERVER()  // 0x41e530
+SERVER::SERVER()
 {
     for (int i = 0; i < 0x400; ++i)
     {
@@ -129,11 +114,10 @@ SERVER::SERVER()  // 0x41e530
     m_exclusiveLayerActive = 0;
 }
 
-SERVER::~SERVER()  // 0x41e760
+SERVER::~SERVER()
 {
 }
 
-// 0x41e7a0: play an AVI through the MCI player.
 MCIERROR SERVER::PlayMovie(const char *fileName)
 {
     if (GetAsyncKeyState(VK_SHIFT) < 0)
@@ -149,8 +133,6 @@ MCIERROR SERVER::PlayMovie(const char *fileName)
     return err;
 }
 
-// 0x41e820: process one system message directly (keyboard / mouse / MCI
-// notification).
 dword SERVER::ProcessSystemMessages_Direct(DWORD Msg, DWORD wParam, DWORD lParam)
 {
     switch (Msg)
@@ -274,7 +256,6 @@ dword SERVER::ProcessSystemMessages_Direct(DWORD Msg, DWORD wParam, DWORD lParam
     return 1;
 }
 
-// 0x422240: one server frame.
 int SERVER::Execute()
 {
     try
@@ -428,8 +409,6 @@ int SERVER::Execute()
     }
 }
 
-// 0x422910: set the frame flags; a non-zero value also arms message
-// processing.
 dword SERVER::SetFrameFlags(dword flags)
 {
     m_frameFlags = flags;
@@ -438,14 +417,12 @@ dword SERVER::SetFrameFlags(dword flags)
     return flags;
 }
 
-// 0x422930.
 dword SERVER::SetCursorValue(dword value)
 {
     m_cursorTexture = value;
     return 1;
 }
 
-// 0x422950: change the cursor mode / store its reference positions.
 void SERVER::SetupCursor(dword mode, POINT *pos)
 {
     if (mode == 4)
@@ -476,19 +453,16 @@ void SERVER::SetupCursor(dword mode, POINT *pos)
     }
 }
 
-// 0x422a10.
 dword SERVER::GetCursorValue()
 {
     return m_cursorTexture;
 }
 
-// 0x422a20.
 POINT *SERVER::GetCursorPosPtr()
 {
     return &m_cursorPos;
 }
 
-// Trace buffer append helper (Block / g_traceLength).
 static void AppendTracePart(const char *text)
 {
     if (!text)
@@ -510,7 +484,6 @@ static void AppendTracePart(const char *text)
     }
 }
 
-// 0x422a30: append one line to the global trace buffer.
 void SERVER::AppendTrace(const char *text)
 {
     if (!text)
@@ -519,7 +492,6 @@ void SERVER::AppendTrace(const char *text)
     AppendTracePart(g_strTraceNewline);
 }
 
-// 0x422b90.
 void SERVER::NotifyExclusiveLayer()
 {
     if (!m_exclusiveLayerActive)
@@ -529,7 +501,6 @@ void SERVER::NotifyExclusiveLayer()
     g_apiBaseCon.Send_Message(0x2A, 3, -1, 0);
 }
 
-// 0x422bc0.
 void SERVER::SetSoundEnabled(dword enabled)
 {
     if (!enabled)

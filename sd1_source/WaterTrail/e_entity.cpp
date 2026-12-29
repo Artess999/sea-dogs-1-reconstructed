@@ -7,20 +7,20 @@
 
 struct TRAIL_ADJUST_MESSAGE
 {
-    MESSAGE_HEAD head;  // +0x00 .. +0x0F
-    dword selector;     // +0x10
-    float value;        // +0x14
+    MESSAGE_HEAD head;
+    dword selector;
+    float value;
 };
 
 struct TRAIL_CONFIGURE_MESSAGE
 {
-    MESSAGE_HEAD head;  // +0x00 .. +0x0F
-    float trailOffset;  // +0x10
-    float pointAY;      // +0x14
-    float pointAZ;      // +0x18
-    float baseSize;     // +0x1C
-    float pointBY;      // +0x20
-    float pointBZ;      // +0x24
+    MESSAGE_HEAD head;
+    float trailOffset;
+    float pointAY;
+    float pointAZ;
+    float baseSize;
+    float pointBY;
+    float pointBZ;
 };
 
 BOOL WATER_TRAIL::Init(void *api)
@@ -54,7 +54,6 @@ long WATER_TRAIL::ProcessMessage(LPBYTE pData)
     {
         case 0x0D:
         {
-            // Message ids are compared relative to the 0x10-byte message header.
             if (!enabled || head.id - 0x10 != 8)
                 break;
             TRAIL_ADJUST_MESSAGE *msg = (TRAIL_ADJUST_MESSAGE *)pData;
@@ -70,7 +69,6 @@ long WATER_TRAIL::ProcessMessage(LPBYTE pData)
         }
         case 0x0E:
         {
-            // Message ids are compared relative to the 0x10-byte message header.
             if (enabled || head.id - 0x10 != 0x18)
                 break;
             TRAIL_CONFIGURE_MESSAGE *msg = (TRAIL_CONFIGURE_MESSAGE *)pData;

@@ -4,11 +4,7 @@
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
-// The row height the module caches from the screen width in Init.
 static float g_rowHeight = 0;
-
-// vapi slot 0xB8: the cdecl command/event entry, api as its first stack
-// argument. Same shape the other WS modules use.
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -24,9 +20,6 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return item;
 }
 
-// The six-vertex box for one row. The reference zeroes the whole array and
-// then fills every vertex: same u/v/colour values for all six, and the
-// rectangle's corners in the order the two triangles need them.
 void __fastcall SetBox(RECT_F rect, WS_BOX *box)
 {
     memset(box, 0, sizeof(*box));
@@ -120,7 +113,6 @@ BOOL WS_HMENU::Init(void *api)
     return 1;
 }
 
-// Realize only refreshes the cursor position the engine keeps.
 long WS_HMENU::Execute(dword delta)
 {
 
@@ -130,8 +122,6 @@ long WS_HMENU::Execute(dword delta)
     return 0;
 }
 
-// Draw the bar: the background quad for the whole rectangle, then every row,
-// the selected one with its own highlight box.
 long WS_HMENU::Realize(dword a, long b)
 {
 
@@ -181,8 +171,6 @@ long WS_HMENU::Realize(dword a, long b)
     return 0;
 }
 
-// Recompute the row origins from the rectangle the engine sent with 0x387 and
-// publish the normalised clip rectangle back with a 0x387 command.
 void WS_HMENU::Layout()
 {
     if ((m_flags & 0x80) && m_widget)
@@ -217,7 +205,6 @@ void WS_HMENU::Layout()
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
 }
 
-// The six handlers (0x385, 0x387, 0x388, 0x38A, 0x38B) the bar answers.
 long WS_HMENU::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
@@ -292,9 +279,6 @@ long WS_HMENU::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-// The pointer drives the selection: a movement tracks the row under the
-// cursor, a press inside it arms the bar and a release inside the selected
-// row tells the owner (0x38D).
 long WS_HMENU::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 

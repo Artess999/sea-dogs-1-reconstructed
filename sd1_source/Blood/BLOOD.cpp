@@ -120,8 +120,6 @@ dword BLOOD::Spawn(dword index, dword targetId)
                     {
                         if (_strcmpi(frameRecord->name, "sab2") == 0)
                         {
-                            // Accumulate each product through a temporary in
-                            // the reference's x87 operand and add order.
                             float sum;
                             float product;
                             product = frameRecord->matrix[3];

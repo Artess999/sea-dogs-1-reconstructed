@@ -20,13 +20,11 @@ inline void *operator new(unsigned int, void *placement)
     return placement;
 }
 
-// 0x100022D0
 __declspec(dllexport) Entity *CreateEntity(char *)
 {
     return new RansackEntity;
 }
 
-// 0x10002340
 RansackEntity::~RansackEntity()
 {
     RansackReleaseSurfaces();
@@ -45,7 +43,6 @@ RansackEntity::~RansackEntity()
     g_api->RemoveCamera(m_viewId);
 }
 
-// 0x10002410
 BOOL RansackEntity::Init(void *api)
 {
     g_api = reinterpret_cast<VAPI *>(api);
@@ -172,7 +169,6 @@ BOOL RansackEntity::Init(void *api)
     return 1;
 }
 
-// 0x10002B70
 #pragma warning(push)
 #pragma warning(disable : 4715)
 int __fastcall RansackSwitchScreen(int index)
@@ -202,7 +198,6 @@ int __fastcall RansackFindShipIndex(const void *shipObject)
     return -1;
 }
 
-// 0x10002BA0
 long RansackEntity::Execute(dword delta)
 {
     if (!g_targetShip)
@@ -261,9 +256,6 @@ long RansackEntity::Execute(dword delta)
     return 1;
 }
 
-// 0x10002DD0
-// The reference timing read after Update is an inline rdtsc that stores EAX
-// back into the view-index slot (user-approved 2026-12-26; see notes/ransack.md).
 long RansackEntity::Realize(dword delta, long viewIndex)
 {
     POINT Point;
@@ -282,7 +274,6 @@ long RansackEntity::Realize(dword delta, long viewIndex)
     return 1;
 }
 
-// 0x10002E50
 long RansackEntity::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
@@ -322,7 +313,6 @@ long RansackEntity::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-// 0x10002F80 (its shared return-1 epilogue is 0x10002FA2)
 long RansackEntity::ProcessMessage(dword event, dword wParam, dword lParam)
 {
     if (g_targetShip)

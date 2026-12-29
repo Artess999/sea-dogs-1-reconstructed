@@ -1,5 +1,3 @@
-// Module string data, reference address order.
-// Byte contents are taken from ref/ENGINE.exe at the listed addresses.
 #include "ENGINE_strings.h"
 char g_strTraceServerInit[15] = "SERVER::Init()";
 

@@ -6,22 +6,18 @@ static const char g_strTraceEngineCreateTextureFile[35] = "ENGINE::CreateTexture
 
 void *__cdecl operator new(unsigned int size);
 
-// ---------------------------------------------------------------------------
-// Globals owned by the texture/render-context translation unit.
-// ---------------------------------------------------------------------------
-int g_textureNameCount;                // named texture entries
-int g_loadedTextureCount;              // loaded textures
-int g_loadedTextureBytes;              // loaded texture bytes
-DDSURFACEDESC2 g_surfaceDescScratch;   // scratch surface descriptor
-char g_emptyTextureName[4];            // empty texture name
-char g_emptySlotName[4];               // empty slot name
-byte g_scanlineConvertBuffer[0x2000];  // scanline conversion buffer
+int g_textureNameCount;
+int g_loadedTextureCount;
+int g_loadedTextureBytes;
+DDSURFACEDESC2 g_surfaceDescScratch;
+char g_emptyTextureName[4];
+char g_emptySlotName[4];
+byte g_scanlineConvertBuffer[0x2000];
 
 G03_TGA_HEADER g_tgaHeader = {0, 0, 2, {0, 0, 0, 0, 0}, 0, 0, 0, 0, 0x10, 0, {0, 0}};
 
 static const GUID g03_iidTexture2 = {0x93281502, 0x8cf8, 0x11d0, {0x89, 0xab, 0x00, 0xa0, 0xc9, 0x05, 0x41, 0x29}};
 
-// 0x424AF0
 void ENGINE::InitTextureCache()
 {
     DDSCAPS2 caps;
@@ -50,7 +46,6 @@ void ENGINE::InitTextureCache()
     }
 }
 
-// 0x424BF0
 int ENGINE::ReleaseTextures()
 {
     int result = 0;
@@ -67,7 +62,6 @@ int ENGINE::ReleaseTextures()
     return result;
 }
 
-// 0x424C50
 int ENGINE::CreateTexture(char *uni_name, int, int width, int height, int format, int *outDataIndex)
 {
     try
@@ -128,7 +122,6 @@ int ENGINE::CreateTexture(char *uni_name, int, int width, int height, int format
     }
 }
 
-// 0x424E90
 int ENGINE::CreateTexture(char *fname)
 {
     try
@@ -211,7 +204,6 @@ int ENGINE::CreateTexture(char *fname)
     }
 }
 
-// 0x425190
 void ENGINE::ReleaseLostTextures()
 {
     for (int j = 0; j < 8; ++j)
@@ -228,8 +220,6 @@ void ENGINE::ReleaseLostTextures()
     }
 }
 
-// 0x4251F0
-// The reference body for this function is generated without optimization.
 #pragma optimize("", off)
 int ENGINE::BindTexture(int texIndex, int stage)
 {
@@ -286,7 +276,6 @@ int ENGINE::BindTexture(int texIndex, int stage)
     m_textureEntries[texIndex].m_lastUsedFrame = m_frameCounter;
     if (m_textureStages[stage] == texIndex)
     {
-        // The reference falls out of the function here without setting a result.
     }
     else
     {
@@ -454,7 +443,6 @@ reload:
                             }
                         }
                     }
-                    // Preserved store from the reference (the value is not read).
                     pendingReload = 0;
                     if (m_lowDetail == 0)
                     {
@@ -505,7 +493,6 @@ reload:
 
 #pragma optimize("", on)
 
-// 0x426050
 int ENGINE::UpdateTextureCache()
 {
     DDSCAPS2 caps;
@@ -569,7 +556,6 @@ int ENGINE::UpdateTextureCache()
     return m_frameCounter;
 }
 
-// 0x426220
 DDSURFACEDESC2 *ENGINE::GetTextureDesc(int index)
 {
     memset(&g_surfaceDescScratch, 0, sizeof(g_surfaceDescScratch));
@@ -611,7 +597,6 @@ DDSURFACEDESC2 *ENGINE::GetTextureDesc(int index)
     return &g_surfaceDescScratch;
 }
 
-// 0x4264E0
 void TakeScreenshot()
 {
     G03_TGA_HEADER *header = &g_tgaHeader;

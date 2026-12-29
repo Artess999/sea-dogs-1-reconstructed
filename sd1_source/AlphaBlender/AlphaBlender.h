@@ -12,79 +12,74 @@
 #include "service.h"
 #include "alphablender_item.h"
 
-// Query block passed to ALPHABLENDER_GEOMETRY_VTABLE::QueryGeometry (0x7C bytes).
 struct ALPHABLENDER_QUERY
 {
-    dword m_size;       // +0x00 = 0x7C
-    byte unk_04[0x60];  // +0x04 .. +0x63
-    dword m_result;     // +0x64
-    byte unk_68[0x14];  // +0x68 .. +0x7B
+    dword m_size;
+    byte unk_04[0x60];
+    dword m_result;
+    byte unk_68[0x14];
 };
 
 struct ALPHABLENDER_GEOMETRY;
 
 struct ALPHABLENDER_GEOMETRY_VTABLE
 {
-    void *unk_slots[22];  // +0x00 .. +0x57
+    void *unk_slots[22];
     void(__stdcall *QueryGeometry)(ALPHABLENDER_GEOMETRY *self, ALPHABLENDER_QUERY *query);
 };
 
 struct ALPHABLENDER_GEOMETRY
 {
-    ALPHABLENDER_GEOMETRY_VTABLE *m_vtable;  // +0x00
+    ALPHABLENDER_GEOMETRY_VTABLE *m_vtable;
 };
 
 struct ALPHABLENDER_MODEL
 {
-    byte unk_000[0x118];                // +0x000 .. +0x117
-    ALPHABLENDER_GEOMETRY *m_geometry;  // +0x118
+    byte unk_000[0x118];
+    ALPHABLENDER_GEOMETRY *m_geometry;
 };
 
-// Segment descriptor returned by SERVICE::GetTrack.
 struct ALPHABLENDER_SEGMENT
 {
-    int m_matrixValid;             // +0x00 (>0 means matrix at +0x54 is valid)
-    dword m_modelId;               // +0x04 model id
-    int m_vertexCount;             // +0x08 vertex count
-    int m_triangleCount;           // +0x0C triangle count
-    float m_radius;                // +0x10
-    float m_centerX;               // +0x14
-    float m_centerY;               // +0x18
-    float m_centerZ;               // +0x1C
-    dword m_flags;                 // +0x20
-    char m_name[4];                // +0x24 .. +0x27
-    byte pad_28[0x2C];             // +0x28 .. +0x53
-    GAME_MATRIX m_matrix;          // +0x54
+    int m_matrixValid;
+    dword m_modelId;
+    int m_vertexCount;
+    int m_triangleCount;
+    float m_radius;
+    float m_centerX;
+    float m_centerY;
+    float m_centerZ;
+    dword m_flags;
+    char m_name[4];
+    byte pad_28[0x2C];
+    GAME_MATRIX m_matrix;
 };
 
-// One index entry in the render list (0x10 bytes).
 struct ALPHABLENDER_INDEX_ENTRY
 {
-    dword m_vertex0;   // +0x00
-    dword m_vertex1;   // +0x04
-    dword m_vertex2;   // +0x08
-    dword m_recordId;  // +0x0C (record id)
+    dword m_vertex0;
+    dword m_vertex1;
+    dword m_vertex2;
+    dword m_recordId;
 };
 
-// Render descriptor submitted through SERVICE::DrawMesh.
 struct ALPHABLENDER_RENDER_INFO
 {
-    dword m_flags;                           // +0x00
-    ALPHABLENDER_RECORD_VERTEX *m_vertices;  // +0x04
-    ALPHABLENDER_INDEX_ENTRY *m_indices;     // +0x08
-    dword m_vertexCount;                     // +0x0C
-    dword m_primitiveCount;                  // +0x10
-    dword unk_14;                            // +0x14
-    dword unk_18;                            // +0x18
+    dword m_flags;
+    ALPHABLENDER_RECORD_VERTEX *m_vertices;
+    ALPHABLENDER_INDEX_ENTRY *m_indices;
+    dword m_vertexCount;
+    dword m_primitiveCount;
+    dword unk_14;
+    dword unk_18;
 };
 
 struct ALPHABLENDER_DRAW_ITEM
 {
-    float m_key;                    // +0x00
-    ALPHABLENDER_RECORD *m_record;  // +0x04
+    float m_key;
+    ALPHABLENDER_RECORD *m_record;
 };
 
-// Per-entity render queue (0x98 bytes at AlphaBlender+0x16C).
 class ALPHABLENDER_RENDER_MANAGER
 {
 public:
@@ -95,25 +90,22 @@ public:
     void AddRecord(ALPHABLENDER_RECORD *record);
     ALPHABLENDER_RENDER_INFO *BuildRenderList();
 
-    ALPHABLENDER_DRAW_ITEM *m_entries;       // +0x00
-    dword m_count;                           // +0x04
-    dword m_capacity;                        // +0x08
-    ALPHABLENDER_DRAW_ITEM *m_temp;          // +0x0C
-    dword m_tempCapacity;                    // +0x10
-    float *m_transform;                      // +0x14
-    ALPHABLENDER_RENDER_INFO m_info;         // +0x18 .. +0x33
-    ALPHABLENDER_INDEX_ENTRY *m_indices;     // +0x34
-    ALPHABLENDER_RECORD_VERTEX *m_vertices;  // +0x38
-    dword m_indexCapacity;                   // +0x3C
-    GAME_MATRIX *m_cachedA;                  // +0x40
-    GAME_MATRIX *m_cachedB;                  // +0x44
-    GAME_MATRIX m_cached;                    // +0x48 .. +0x87
-    float m_plane[4];                        // +0x88 .. +0x97
+    ALPHABLENDER_DRAW_ITEM *m_entries;
+    dword m_count;
+    dword m_capacity;
+    ALPHABLENDER_DRAW_ITEM *m_temp;
+    dword m_tempCapacity;
+    float *m_transform;
+    ALPHABLENDER_RENDER_INFO m_info;
+    ALPHABLENDER_INDEX_ENTRY *m_indices;
+    ALPHABLENDER_RECORD_VERTEX *m_vertices;
+    dword m_indexCapacity;
+    GAME_MATRIX *m_cachedA;
+    GAME_MATRIX *m_cachedB;
+    GAME_MATRIX m_cached;
+    float m_plane[4];
 };
 
-// The shared v1 entity base (0x158 bytes) with SetValue/Set6 virtuals.
-
-// The alpha-blended geometry entity (0x208 bytes).
 class AlphaBlender : public GAME_ENTITY
 {
 public:
@@ -167,13 +159,13 @@ public:
         }
     }
 
-    VAPI *m_api;                           // +0x158
-    SERVICE *m_service;                    // +0x15C
-    ALPHABLENDER_ITEM **m_items;           // +0x160
-    dword m_itemCount;                     // +0x164
-    dword m_itemCapacity;                  // +0x168
-    ALPHABLENDER_RENDER_MANAGER m_render;  // +0x16C .. +0x203
-    dword m_nextId;                        // +0x204
+    VAPI *m_api;
+    SERVICE *m_service;
+    ALPHABLENDER_ITEM **m_items;
+    dword m_itemCount;
+    dword m_itemCapacity;
+    ALPHABLENDER_RENDER_MANAGER m_render;
+    dword m_nextId;
 };
 
 extern SERVICE *g_service;

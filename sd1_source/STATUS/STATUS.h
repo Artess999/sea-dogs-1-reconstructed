@@ -40,21 +40,7 @@ class CSShip;
 class CSStuff;
 class STATUS;
 
-// ---------------------------------------------------------------------------
-// World data tables (0x33884 bytes).
-// ---------------------------------------------------------------------------
 #include "world_data.h"
-
-// ---------------------------------------------------------------------------
-// Localized INI path helper (0x700 bytes) and font manager (0x9FD6C bytes).
-// ---------------------------------------------------------------------------
-
-
-
-
-// ---------------------------------------------------------------------------
-// UI control classes.
-// ---------------------------------------------------------------------------
 
 #include "ui_controls.h"
 #include "ui_globals.h"
@@ -76,82 +62,72 @@ public:
     {
     }
 
-    byte pad_17C[8];    // +0x17C .. +0x183
-    int m_pos;          // +0x184
-    int m_min;          // +0x188
-    int m_max;          // +0x18C
-    int m_thumbSize;    // +0x190
-    int m_thumbPos;     // +0x194
-    int m_pageSize;     // +0x198
-    CControl *m_buttons[2];  // +0x19C
-    int m_drawMode;          // +0x1A4
-    int unk_1A8;         // +0x1A8
-    int unk_1AC;        // +0x1AC
-    int unk_1B0;        // +0x1B0
-    int m_orientation;  // +0x1B4
-    int m_dirty;        // +0x1B8
+    byte pad_17C[8];
+    int m_pos;
+    int m_min;
+    int m_max;
+    int m_thumbSize;
+    int m_thumbPos;
+    int m_pageSize;
+    CControl *m_buttons[2];
+    int m_drawMode;
+    int unk_1A8;
+    int unk_1AC;
+    int unk_1B0;
+    int m_orientation;
+    int m_dirty;
 };
 
-// ---------------------------------------------------------------------------
-// Per-panel UI 2D layer (0x838 bytes).
-// ---------------------------------------------------------------------------
 class UI_2D;
 
-// ---------------------------------------------------------------------------
-// Game player object reached through dispatch event 0xBC5 (0x10025EF4).
-// Layout matches the shared PLAYER record.
-// ---------------------------------------------------------------------------
 struct STATUS_TAVERN_INFO
 {
-    char m_name[0x44];    // +0x000 .. +0x043
-    int m_crewAvailable;  // +0x044
-    byte unk_048[0x200];  // +0x048 .. +0x247
-    int m_year;           // +0x248
-    int m_month;          // +0x24C
-    int m_day;            // +0x250
-    byte unk_254[0xC0];   // +0x254 .. +0x313
+    char m_name[0x44];
+    int m_crewAvailable;
+    byte unk_048[0x200];
+    int m_year;
+    int m_month;
+    int m_day;
+    byte unk_254[0xC0];
 };
 
 struct STATUS_TAVERN_LIST
 {
-    int m_count;                      // +0x000
-    STATUS_TAVERN_INFO m_entries[1];  // +0x004
+    int m_count;
+    STATUS_TAVERN_INFO m_entries[1];
 };
 
-// UI item descriptor (0x1D0 bytes), shared by buttons/text/create helpers.
 struct STATUS_ITEM_DESC
 {
-    char m_text[0x80];      // +0x000
-    char m_altText[0x80];   // +0x080
-    char m_fontName[0x80];  // +0x100
-    int m_dx;               // +0x180
-    int m_dy;               // +0x184
-    int unk_188;            // +0x188
-    int unk_18C;            // +0x18C
-    int m_type;             // +0x190
-    int m_surfaces[4];      // +0x194 .. +0x1A3
-    int unk_1A4[10];        // +0x1A4 .. +0x1CB
-    CControl *m_control;    // +0x1CC
+    char m_text[0x80];
+    char m_altText[0x80];
+    char m_fontName[0x80];
+    int m_dx;
+    int m_dy;
+    int unk_188;
+    int unk_18C;
+    int m_type;
+    int m_surfaces[4];
+    int unk_1A4[10];
+    CControl *m_control;
 };
 
-// Label descriptor (0x174 bytes).
 struct STATUS_LABEL_DESC
 {
-    char m_text[0x100];     // +0x000
-    RECT m_rect;            // +0x100
-    int m_x;                // +0x110
-    int m_y;                // +0x114
-    char m_fontName[0x40];  // +0x118
-    int m_fontSize;         // +0x158
-    int m_flags;            // +0x15C
-    int unk_160;            // +0x160
-    int unk_164;            // +0x164
-    int unk_168;            // +0x168
-    int unk_16C;            // +0x16C
-    dword m_color;          // +0x170
+    char m_text[0x100];
+    RECT m_rect;
+    int m_x;
+    int m_y;
+    char m_fontName[0x40];
+    int m_fontSize;
+    int m_flags;
+    int unk_160;
+    int unk_164;
+    int unk_168;
+    int unk_16C;
+    dword m_color;
 };
 
-// UI manager object at 0x100242C8.
 class STATUS_UI_MANAGER
 {
 public:
@@ -165,16 +141,13 @@ public:
     void BringToFront(int index);
     dword Dispatch(dword iMsg, dword wParam, dword lParam);
 
-    UI_PANEL *m_widgets[16];  // +0x00 .. +0x3F
-    int m_modal;              // +0x40
-    int m_count;              // +0x44
-    int m_hover;              // +0x48
-    int m_prevHover;          // +0x4C
+    UI_PANEL *m_widgets[16];
+    int m_modal;
+    int m_count;
+    int m_hover;
+    int m_prevHover;
 };
 
-// ---------------------------------------------------------------------------
-// The CLogBook panel (0x19EB0 bytes), vtable 0x1001d2f8.
-// ---------------------------------------------------------------------------
 class CLogBook : public UI_PANEL
 {
 public:
@@ -203,27 +176,23 @@ public:
         MARQUE_NOT_ACCEPTED = 4
     };
 
-    // Indexed by the player's marque-state value (g_player->m_pMarqueStates).
-    char m_marqueText[5][0x100];     // +0x060 .. +0x55F
-    STATUS_LABEL_DESC m_labels[4];   // +0x560 .. +0x0B2F
-    STATUS_ITEM_DESC m_buttons[16];  // +0x0B30 .. +0x282F
-    STATUS_ITEM_DESC m_titles[64];   // +0x2830 .. +0x9C2F
-    STATUS_ITEM_DESC m_itemDesc;     // +0x9C30 .. +0x9DFF
-    char *m_questText;               // +0x9E00
-    RECT m_nationRects[5];           // +0x9E04 .. +0x9E53
-    byte pad_9E54[0x40];             // +0x9E54 .. +0x9E93
-    CEdit *m_editPage1;              // +0x9E94
-    CEdit *m_editPage2;              // +0x9E98
-    char *m_lines[16385];            // +0x9E9C .. +0x19E9F
-    int m_lineCount;                 // +0x19EA0
-    int m_firstLine;                 // +0x19EA4
-    int m_currentQuest;              // +0x19EA8
-    UI_2D *m_wrapper;                // +0x19EAC
+    char m_marqueText[5][0x100];
+    STATUS_LABEL_DESC m_labels[4];
+    STATUS_ITEM_DESC m_buttons[16];
+    STATUS_ITEM_DESC m_titles[64];
+    STATUS_ITEM_DESC m_itemDesc;
+    char *m_questText;
+    RECT m_nationRects[5];
+    byte pad_9E54[0x40];
+    CEdit *m_editPage1;
+    CEdit *m_editPage2;
+    char *m_lines[16385];
+    int m_lineCount;
+    int m_firstLine;
+    int m_currentQuest;
+    UI_2D *m_wrapper;
 };
 
-// ---------------------------------------------------------------------------
-// The STATUS entity (0x88 bytes), vtable 0x1001d45c.
-// ---------------------------------------------------------------------------
 class STATUS : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
@@ -234,58 +203,55 @@ public:
     virtual long ProcessMessage(dword iMsg, dword wParam, dword lParam);
     virtual long ProcessMessage(LPBYTE pMData);
 
-    int m_cursorImage;   // +0x84
+    int m_cursorImage;
 };
 
-// ---------------------------------------------------------------------------
-// Module global state and helpers.
-// ---------------------------------------------------------------------------
 BOOL __fastcall IsEditCharAllowed(unsigned char ch);
-extern FONT *g_uiFont;                    // 0x10025EDC
-extern WORLD_DATA *g_data;                // 0x1002451C
-extern STATUS_UI_MANAGER g_ui;            // 0x100242C8
-extern char g_cacheNames[0x400][0x80];    // 0x10025FB8
-extern int g_defaultValueB;               // 0x10023464
-extern int g_defaultValueC;               // 0x10023468
-extern char g_texturePath[0x1000];        // 0x10024528
+extern FONT *g_uiFont;
+extern WORLD_DATA *g_data;
+extern STATUS_UI_MANAGER g_ui;
+extern char g_cacheNames[0x400][0x80];
+extern int g_defaultValueB;
+extern int g_defaultValueC;
+extern char g_texturePath[0x1000];
 
-extern CLogBook *g_logBook;  // 0x10025EF0
-extern CSChest *g_chest;     // 0x10025EEC
-extern CSGoods *g_goods;     // 0x10025EE4
-extern CSShip *g_ship;       // 0x10025EE8
-extern CSStuff *g_stuff;     // 0x10025EE0
+extern CLogBook *g_logBook;
+extern CSChest *g_chest;
+extern CSGoods *g_goods;
+extern CSShip *g_ship;
+extern CSStuff *g_stuff;
 
-extern int g_textureTrans;          // 0x100242C0
-extern int g_textureWhite;          // 0x10024318
-extern struct ENGINE_CONFIG *g_localeInfo;  // 0x10025C14
-extern char g_languageName[0x100];  // 0x10025C68
-extern byte g_unk_25D68[0x154];     // 0x10025D68 .. 0x10025EBB
+extern int g_textureTrans;
+extern int g_textureWhite;
+extern struct ENGINE_CONFIG *g_localeInfo;
+extern char g_languageName[0x100];
+extern byte g_unk_25D68[0x154];
 
-extern float g_scaleXBase;                  // 0x10025A48
-extern float g_scaleYBase;                  // 0x10025A90
-extern int g_fontScale;                     // 0x10025A4C
-extern int *g_playerCrewPtr;                // 0x1002563C
-extern int *g_playerRankNumPtr;             // 0x10025644
-extern int g_typeImages[64];                // 0x10025658
-extern int g_scrollThumbTopImage;           // 0x10025BD8
-extern int g_scrollThumbMiddleImage;        // 0x10025BDC
-extern int g_scrollThumbBottomImage;        // 0x10025BE0
-extern int g_scrollButtonImages;            // 0x10025BEC
-extern char g_logbookEmptyText[4];          // 0x10024080
-extern char g_logbookNoPageText[4];         // 0x10024084
-extern int *g_playerGoldPtr;                // 0x10024088
-extern STATUS_TAVERN_INFO *g_tavernInfo;    // 0x10025ED0
-extern PLAYER *g_party[8];                  // 0x1002408C
-extern PLAYER *g_partyPlayer;               // 0x10025EF8
-extern int g_partyShipIndex;                // 0x10025EFC
-extern int g_partyCount;                    // 0x10025528
-extern int g_partyIndex;                    // 0x10024520
-extern UI_PANEL *g_screens[5];              // 0x10025C18 .. 0x10025C2B
-extern int g_prevScreen;                    // 0x10025640
-extern int g_screenChanged;                 // 0x10025ECC
-extern int g_screenFlag;                    // 0x10025ED8
-extern char g_emptyPathDir[8];              // 0x10025F00
-extern int g_goodsSelectCounter;            // 0x10025F10
+extern float g_scaleXBase;
+extern float g_scaleYBase;
+extern int g_fontScale;
+extern int *g_playerCrewPtr;
+extern int *g_playerRankNumPtr;
+extern int g_typeImages[64];
+extern int g_scrollThumbTopImage;
+extern int g_scrollThumbMiddleImage;
+extern int g_scrollThumbBottomImage;
+extern int g_scrollButtonImages;
+extern char g_logbookEmptyText[4];
+extern char g_logbookNoPageText[4];
+extern int *g_playerGoldPtr;
+extern STATUS_TAVERN_INFO *g_tavernInfo;
+extern PLAYER *g_party[8];
+extern PLAYER *g_partyPlayer;
+extern int g_partyShipIndex;
+extern int g_partyCount;
+extern int g_partyIndex;
+extern UI_PANEL *g_screens[5];
+extern int g_prevScreen;
+extern int g_screenChanged;
+extern int g_screenFlag;
+extern char g_emptyPathDir[8];
+extern int g_goodsSelectCounter;
 extern int g_goodsTexturePrefix;
 extern char g_officerNormalPrefix[4];
 extern char g_officerSelectedPrefix[4];
@@ -297,38 +263,35 @@ extern char g_crewAvailableEmptyText[4];
 extern char g_crewModeEmptyText[4];
 extern char g_crewPriceEmptyText[4];
 extern char g_crewAmountEmptyText[4];
-extern VAPI_DISPATCH_OBJECT *g_dispatchUi;  // 0x10025F50
-extern SOUND_API *g_sound;                  // 0x10025F5C
+extern VAPI_DISPATCH_OBJECT *g_dispatchUi;
+extern SOUND_API *g_sound;
 
-// Read-only module constants (reference .rdata).
-extern float g_editHelpExtraWidth;  // 0x1001d320
-extern const float g_zeroFloat;    // 0x1001d324
-extern float g_rankThresholdScale;  // 0x1001d328
-extern float g_scaleYBaseFactor;   // 0x1001d480
-extern float g_scaleXBaseFactor;   // 0x1001d484
-extern float g_fontScaleBias;      // 0x1001d488
-extern double g_typeIconScale;     // 0x1001d498
-extern float g_cargoWeightScale;   // 0x1001d4a0
-extern float g_wheelDeltaScale;    // 0x1001d7c0
-extern float g_riggingBitScale;    // 0x1001dc5c
-extern float g_percentScale;       // 0x1001dc60
-extern float g_cursorOffsetScale;  // 0x1001dc64
-extern float g_scrollThumbPadding;  // 0x1001df68
-extern float g_screenRoundingBias;  // 0x1001df70
+extern float g_editHelpExtraWidth;
+extern const float g_zeroFloat;
+extern float g_rankThresholdScale;
+extern float g_scaleYBaseFactor;
+extern float g_scaleXBaseFactor;
+extern float g_fontScaleBias;
+extern double g_typeIconScale;
+extern float g_cargoWeightScale;
+extern float g_wheelDeltaScale;
+extern float g_riggingBitScale;
+extern float g_percentScale;
+extern float g_cursorOffsetScale;
+extern float g_scrollThumbPadding;
+extern float g_screenRoundingBias;
 
-// Blend state (0x10025F6C..0x10025FB0) and texture prefixes.
-extern char g_stateSuffixes[4][20];  // 0x100218e0
-extern char g_defaultStrings[12];    // 0x10025F60
-extern char g_emptyLanguage[8];      // 0x10025FB0
-extern word g_texturePrefixA;        // 0x100486C8
-extern word g_texturePrefixB;        // 0x100486CC
-extern dword g_blendColorKey;        // 0x10025F74
-extern dword g_blendAvg;             // 0x10025FAC
-extern byte g_blendShift;            // 0x10025FA4
-extern dword g_blendPixA;            // 0x10025F6C
-extern dword g_blendPixB;            // 0x10025F94
+extern char g_stateSuffixes[4][20];
+extern char g_defaultStrings[12];
+extern char g_emptyLanguage[8];
+extern word g_texturePrefixA;
+extern word g_texturePrefixB;
+extern dword g_blendColorKey;
+extern dword g_blendAvg;
+extern byte g_blendShift;
+extern dword g_blendPixA;
+extern dword g_blendPixB;
 
-// Screen creation helper prototypes.
 char *__fastcall STATUS_CutToken(const char *src, char *dst, const char *delims);
 void __fastcall STATUS_GetIniRect(const char *app, const char *key, int flags, int dx, int dy, int surface, RECT *out);
 void __fastcall STATUS_ParseRect(const char *value, RECT *rect, int *outX, int *outY);
@@ -349,9 +312,6 @@ int __fastcall STATUS_FileExists(const char *name);
 void __fastcall STATUS_LoadGoods(void);
 void __fastcall STATUS_LoadShipList(void);
 
-// ---------------------------------------------------------------------------
-// Module helpers.
-// ---------------------------------------------------------------------------
 const char *__fastcall FindMarker(const char *text, const char *marker);
 void __fastcall RegisterApi2D(API2D *api2d);
 void __fastcall SetCurrentSurface(dword surface);

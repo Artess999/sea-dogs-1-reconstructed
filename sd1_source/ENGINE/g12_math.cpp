@@ -6,56 +6,41 @@
 #include "g12_math.h"
 #include "g07_geometry.h"
 
-// Overlay views of the shared engine object for the owner-class methods called
-// from G12 (G03/G01 own these implementations).
+extern const float g_f_zero = 0.0f;
+extern const double g_d_zero = 0.0;
+extern const double g_d_one = 1.0;
+extern const float g_f_half = 0.5f;
+extern const float g_f_depthMask = 0.99998999f;
+extern const double g_d_256 = 256.0;
+extern const float g_f_minTriangleArea = 48000.0f;
+extern const float g_f_areaLimit = 960000.0f;
+extern const float g_f_neg255 = -255.0f;
 
-// ---------------------------------------------------------------------------
-// Reference constants (.rdata).
-// ---------------------------------------------------------------------------
-extern const float g_f_zero = 0.0f;                 // 0x4312A0
-extern const double g_d_zero = 0.0;                 // 0x4312A8
-extern const double g_d_one = 1.0;                  // 0x4312D0
-extern const float g_f_half = 0.5f;                 // 0x43130C
-extern const float g_f_depthMask = 0.99998999f;     // 0x431B50
-extern const double g_d_256 = 256.0;                // 0x431B78
-extern const float g_f_minTriangleArea = 48000.0f;  // 0x431B80
-extern const float g_f_areaLimit = 960000.0f;       // 0x431B84
-extern const float g_f_neg255 = -255.0f;            // 0x431B88
+float g_invZScale = 1.0f;
+byte *g_alphaRamp = 0;
+float g_projScaleCached = 0.0f;
+float g_planeScaleACached = 0.0f;
+float g_planeScaleBCached = 0.0f;
+float g_activeDepthAlphaScale = 0.0f;
+float g_clipTz = 0.0f;
+float g_clipTx = 0.0f;
+float g_clipTy = 0.0f;
+float g_clipM01 = 0.0f;
+float g_clipM00 = 0.0f;
+float g_clipM02 = 0.0f;
+float g_clipM11 = 0.0f;
+float g_clipM10 = 0.0f;
+float g_clipM12 = 0.0f;
+float g_clipM21 = 0.0f;
+float g_clipM20 = 0.0f;
+float g_clipM22 = 0.0f;
+float g_screenCenterX = 0.0f;
+float g_screenCenterY = 0.0f;
+ENGINE_CLIP_COUNTS g_clipCounts;
+float g_clipScaleB = 0.0f;
+ENGINE_TRANSFORMED_VERTEX g_transformedVertices[32768];
+ENGINE_G12_VERTEX g_screenVertices[256];
 
-// ---------------------------------------------------------------------------
-// Shared renderer globals.  0x4373F8 is owned here (g_invZScale); 0x437404 is
-// owned by G04 (g_depthFogScale).
-// ---------------------------------------------------------------------------
-float g_invZScale = 1.0f;                                // 0x4373F8
-byte *g_alphaRamp = 0;                                   // 0x44D710
-float g_projScaleCached = 0.0f;                          // 0x44D714
-float g_planeScaleACached = 0.0f;                        // 0x44D718
-float g_planeScaleBCached = 0.0f;                        // 0x44D71C
-float g_activeDepthAlphaScale = 0.0f;                    // 0x44D724
-float g_clipTz = 0.0f;                                   // 0x44D728
-float g_clipTx = 0.0f;                                   // 0x44D72C
-float g_clipTy = 0.0f;                                   // 0x44D730
-float g_clipM01 = 0.0f;                                  // 0x44D734
-float g_clipM00 = 0.0f;                                  // 0x44D738
-float g_clipM02 = 0.0f;                                  // 0x44D73C
-float g_clipM11 = 0.0f;                                  // 0x44FF40
-float g_clipM10 = 0.0f;                                  // 0x44FF44
-float g_clipM12 = 0.0f;                                  // 0x44FF48
-float g_clipM21 = 0.0f;                                  // 0x44FF4C
-float g_clipM20 = 0.0f;                                  // 0x44FF50
-float g_clipM22 = 0.0f;                                  // 0x44FF54
-float g_screenCenterX = 0.0f;                            // 0x711F58
-float g_screenCenterY = 0.0f;                            // 0x711F5C
-ENGINE_CLIP_COUNTS g_clipCounts;                         // 0x711F6C
-float g_clipScaleB = 0.0f;                               // 0x711F70
-ENGINE_TRANSFORMED_VERTEX g_transformedVertices[32768];  // 0x591F58
-ENGINE_G12_VERTEX g_screenVertices[256];                 // 0x44FF58
-
-// ---------------------------------------------------------------------------
-// 0x41B470: set camera position/angles, build the camera rotation matrix and
-// derive the four frustum planes.  GeometryVec3::Set and
-// GeometryLengthSquared (0x406550 and 0x406600) come from G07.
-// ---------------------------------------------------------------------------
 static __inline CVECTOR CrossProduct(const CVECTOR &lhs, const CVECTOR &rhs)
 {
     CVECTOR result;
@@ -145,10 +130,6 @@ void ENGINE_G12_RENDERER::SetupCamera(float posX, float posY, float posZ, float 
     }
 }
 
-// ---------------------------------------------------------------------------
-// 0x41B870: update the orientation matrix and the combined world-to-clip
-// transform from the current position and angles.
-// ---------------------------------------------------------------------------
 void ENGINE_G12_RENDERER::UpdateCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ)
 {
     float cosY = cos(angleY);
@@ -243,10 +224,6 @@ void ENGINE_G12_RENDERER::UpdateCamera(float posX, float posY, float posZ, float
     g_planeScaleBCached = m_projAspect;
 }
 
-// ---------------------------------------------------------------------------
-// 0x41BC40: update the camera from an external matrix (useMatrix != 0) or
-// consume the matrix as the new camera orientation/position.
-// ---------------------------------------------------------------------------
 void ENGINE_G12_RENDERER::ApplyCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ,
                                       GAME_MATRIX *matrix, int useMatrix)
 {
@@ -381,10 +358,6 @@ void ENGINE_G12_RENDERER::ApplyCamera(float posX, float posY, float posZ, float 
     g_planeScaleBCached = m_projAspect;
 }
 
-// ---------------------------------------------------------------------------
-// 0x41CAE0: clip a convex polygon against one plane.  Returns the resulting
-// vertex count (stdcall, 4 arguments).
-// ---------------------------------------------------------------------------
 static __inline dword LerpColor(dword cur, dword prev, double blend)
 {
     int alpha = (int)((double)((int)(prev >> 24) - (int)(cur >> 24)) * blend + (double)(int)(cur >> 24));
@@ -509,9 +482,6 @@ int ENGINE_G12_RENDERER::ClipPolygonVertices(ENGINE_G12_VERTEX *verts, const flo
     return count;
 }
 
-// ---------------------------------------------------------------------------
-// 0x41C170: project and render a clipped screen polygon.
-// ---------------------------------------------------------------------------
 void ENGINE_G12_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_G12_VERTEX *verts, int mode)
 {
     int i;
@@ -628,9 +598,6 @@ void ENGINE_G12_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_G12_VER
     }
 }
 
-// ---------------------------------------------------------------------------
-// 0x41C600: render a textured, alpha-blended screen quad from a sprite grid.
-// ---------------------------------------------------------------------------
 void ENGINE_G12_RENDERER::DrawGridSprite(float x, float y, float z, float size, int layer, float alpha, int columns,
                                          int rows, int frame)
 {
@@ -757,10 +724,6 @@ void ENGINE_G12_RENDERER::DrawGridSprite(float x, float y, float z, float size, 
     }
 }
 
-// ---------------------------------------------------------------------------
-// 0x41D160: draw a textured screen triangle (clipping it when any vertex
-// falls outside the screen).
-// ---------------------------------------------------------------------------
 void ENGINE_G12_RENDERER::DrawProjectedTriangles(const ENGINE_G12_VERTEX *verts, int textureId)
 {
     m_device->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
@@ -838,9 +801,6 @@ static __inline dword LoadTransformedClipFlags(const ENGINE_TRANSFORMED_VERTEX *
     return flags;
 }
 
-// ---------------------------------------------------------------------------
-// 0x41D5A0: project and clip a triangle mesh, batching triangles by group.
-// ---------------------------------------------------------------------------
 #pragma optimize("g", off)
 void ENGINE_G12_RENDERER::DrawMesh(ENGINE_G12_MESH *mesh)
 {
@@ -854,8 +814,6 @@ void ENGINE_G12_RENDERER::DrawMesh(ENGINE_G12_MESH *mesh)
     word fpuCw;
     int alphaIndex;
 
-    // Reference body: hand-written x87 transform loop with 24-bit FPU
-    // precision and 32-bit fistp, approved exception in AGENTS.md.
     __asm
     {
         fnstcw fpuCw
@@ -1146,9 +1104,6 @@ restart:
 
 #pragma optimize("g", on)
 
-// ---------------------------------------------------------------------------
-// 0x41DF50: compose the stored view matrix with an external transform.
-// ---------------------------------------------------------------------------
 void ENGINE_G12_RENDERER::ApplyTransform(const GAME_MATRIX *matrix)
 {
     float deltaX = matrix->m4[3][0] - m_posX;

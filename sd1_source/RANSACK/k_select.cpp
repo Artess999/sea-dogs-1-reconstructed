@@ -1,6 +1,5 @@
 #include "RANSACK_trans.h"
 
-// 0x1000A7B0
 int RansackTransfer::SelectItem(int index)
 {
     if (m_selectionLocked >= 0)

@@ -9,7 +9,6 @@
 #include "RANSACK_data.h"
 #include "RANSACK_trans.h"
 
-// Implemented in b_layout.cpp and the entity translation unit.
 void __fastcall RansackLoadLayoutRect(const char *app, const char *key, int id, int dx, int dy, int image, RECT *out);
 int __fastcall RansackSwitchScreen(int index);
 
@@ -28,7 +27,6 @@ static __inline RANSACK_TRANSFER_INT_OVERLAY *TransferIntOverlay(int *address)
     return reinterpret_cast<RANSACK_TRANSFER_INT_OVERLAY *>(address);
 }
 
-// 0x100080C0
 RansackTransfer::RansackTransfer()
 {
     m_ui2d = 0;
@@ -37,14 +35,12 @@ RansackTransfer::RansackTransfer()
     m_titleSurface = -1;
 }
 
-// 0x10008110 (slot 2)
 int RansackTransfer::Activate()
 {
     m_active = 1;
     return 1;
 }
 
-// 0x10008120
 RansackTransfer::~RansackTransfer()
 {
     if (m_titleSurface >= 0)
@@ -57,7 +53,6 @@ RansackTransfer::~RansackTransfer()
     }
 }
 
-// 0x10008160 (slot 0)
 void RansackTransfer::Create()
 {
     m_ui2d = new UI_2D(g_api, 0);
@@ -246,7 +241,6 @@ void RansackTransfer::Create()
     }
 }
 
-// 0x100093E0
 FONT *RansackTransfer::Render()
 {
     int outWidth;
@@ -281,7 +275,6 @@ FONT *RansackTransfer::Render()
     return g_ransackFont;
 }
 
-// 0x10009610
 int RansackTransfer::UpdateRow(int itemIndex, int)
 {
     int fontSize = m_editShipTovars->m_fontSize;
@@ -306,7 +299,6 @@ int RansackTransfer::UpdateRow(int itemIndex, int)
                                 TransferShipPlayer(g_targetShip)->m_ship.m_goods[itemIndex]);
 }
 
-// 0x100097D0
 #pragma warning(push)
 #pragma warning(disable : 4716)
 int RansackTransfer::RenderList()
@@ -368,7 +360,6 @@ int RansackTransfer::RenderList()
 
 #pragma warning(pop)
 
-// 0x10009B00 (slot 5)
 int RansackTransfer::MouseMove(int delta)
 {
     POINT pt;
@@ -389,7 +380,6 @@ int RansackTransfer::MouseMove(int delta)
     return 1;
 }
 
-// 0x10009BC0 (slot 7)
 BOOL RansackTransfer::OnNotify(void *message)
 {
     if (!message)
@@ -404,7 +394,6 @@ BOOL RansackTransfer::OnNotify(void *message)
     return 1;
 }
 
-// 0x10009C20 (slot 6)
 int RansackTransfer::Input(int event, int wParam, int lParam)
 {
     POINT pt;
@@ -466,7 +455,6 @@ int RansackTransfer::Input(int event, int wParam, int lParam)
     return 1;
 }
 
-// 0x10009DC0
 void RansackTransfer::AdjustItem(int amount, int itemIndex)
 {
     int moved = 0;
@@ -575,7 +563,6 @@ void RansackTransfer::AdjustItem(int amount, int itemIndex)
     m_editEnemyCapacity->SetIntText(g_worldData->m_ships[g_targetShipIndex].m_capacity);
 }
 
-// 0x1000A170
 void __fastcall RansackTransferButtonNotify(CButton *button, RansackTransfer *transfer)
 {
     BOOL clicked = button->m_result == 1;
@@ -672,7 +659,6 @@ void __fastcall RansackTransferButtonNotify(CButton *button, RansackTransfer *tr
     transfer->m_redraw = 1;
 }
 
-// 0x1000A3D0
 int __fastcall RansackTransferEditNotify(CEdit *edit, RansackTransfer *transfer)
 {
     CEdit *panel = edit;
@@ -710,7 +696,6 @@ int __fastcall RansackTransferEditNotify(CEdit *edit, RansackTransfer *transfer)
     return result;
 }
 
-// 0x1000A520
 int __fastcall RansackTransferShipDescNotify(CEdit *panel, RansackTransfer *transfer)
 {
     CEdit *edit = panel;
@@ -747,7 +732,6 @@ int __fastcall RansackTransferShipDescNotify(CEdit *panel, RansackTransfer *tran
     return result;
 }
 
-// 0x1000A660
 int __fastcall RansackTransferShopDescNotify(CEdit *panel, RansackTransfer *transfer)
 {
     transfer->m_redraw = 1;
@@ -780,12 +764,10 @@ int __fastcall RansackTransferShopDescNotify(CEdit *panel, RansackTransfer *tran
     return result;
 }
 
-// 0x1000A7A0
 void __fastcall RansackNoopCallback(void *)
 {
 }
 
-// 0x1000A870
 int __fastcall RansackTransferListNotify(CEdit *panel, RansackTransfer *transfer)
 {
     int result = panel->m_result;
@@ -799,7 +781,6 @@ int __fastcall RansackTransferListNotify(CEdit *panel, RansackTransfer *transfer
     return result;
 }
 
-// 0x10008DF0 (slot 1)
 void RansackTransfer::Show()
 {
     IDF idf;
@@ -866,7 +847,6 @@ void RansackTransfer::Show()
     m_redraw = 1;
 }
 
-// 0x100090E0 (slot 4)
 int RansackTransfer::Update()
 {
     if (m_refresh)

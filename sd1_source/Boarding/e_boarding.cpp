@@ -19,10 +19,6 @@ static const char g_traceBoardingCreateLight[] =
 static const char g_traceBoardingEndBoarding[] = "CBoarding::EndBoarding()";
 static const char g_traceBoardingPlayMovie[] = "CBoarding::PlayMovie(char * actionName)";
 
-// ---------------------------------------------------------------------------
-// CBoarding construction / destruction
-// ---------------------------------------------------------------------------
-
 CBoarding::CBoarding() : m_camera((BRD_ORBIT *)&m_value)
 {
     m_started = 0;
@@ -67,10 +63,6 @@ CBoarding::~CBoarding()
 {
     Release();
 }
-
-// ---------------------------------------------------------------------------
-// GAME_ENTITY overrides
-// ---------------------------------------------------------------------------
 
 BOOL CBoarding::Init(void *_api)
 {
@@ -268,8 +260,6 @@ long CBoarding::Execute(dword DeltaTime)
                     m_lightTimer += (int)DeltaTime;
                     if (m_lightTimer > 50)
                     {
-                        // The shipped code has identical arms: the 1.0 test
-                        // is dead and both paths reset unk_18 to 0.0f.
                         if (m_lightObj->unk_18 == 1.0f)
                         {
                             m_lightObj->unk_18 = 1.0f;
@@ -405,10 +395,6 @@ long CBoarding::Execute(dword DeltaTime)
     }
 }
 
-// ---------------------------------------------------------------------------
-// CBoarding_IFACE overrides
-// ---------------------------------------------------------------------------
-
 void CBoarding::OnActorEvent(CActorController *actor)
 {
     if (m_actorLeft == actor)
@@ -472,10 +458,6 @@ byte CBoarding::IsFort()
 {
     return m_fort;
 }
-
-// ---------------------------------------------------------------------------
-// Loading / initialization
-// ---------------------------------------------------------------------------
 
 void CBoarding::Release()
 {
@@ -681,10 +663,6 @@ byte CBoarding::HitCheck(float health, float damage, float opponentHealth)
     float chance = (float)randomValue * 0.000030518509f;
     return chance > 0.100000001f && chance < value + 0.100000001f;
 }
-
-// ---------------------------------------------------------------------------
-// Entity factory
-// ---------------------------------------------------------------------------
 
 __declspec(dllexport) Entity *CreateEntity()
 {

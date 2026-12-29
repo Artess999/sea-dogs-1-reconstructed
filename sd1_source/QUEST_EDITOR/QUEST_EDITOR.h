@@ -11,30 +11,24 @@
 #include "vapi.h"
 #include "quest_file.h"
 
-// Binary IDF field and cached record layout shared by the items/goods reader.
-
-// 0x38D list-selection payload tail: length at message+0x18, text at +0x1C.
 struct QUEST_MESSAGE_LIST_TAIL
 {
-    dword length;  // +0x00 (message +0x18)
-    char text[1];  // +0x04 (message +0x1C)
+    dword length;
+    char text[1];
 };
 
-// 0x393 edit-field payload: value at message+0x10, text/bytes at +0x14.
 struct QUEST_MESSAGE_EDIT
 {
-    dword value;   // +0x00 (message +0x10)
-    char text[1];  // +0x04 (message +0x14)
+    dword value;
+    char text[1];
 };
 
-// 0x1F40 payload: value at message+0x10, area block at +0x14.
 struct QUEST_MESSAGE_AREA
 {
-    dword value;     // +0x00 (message +0x10)
-    AREA_INFO info;  // +0x04 (message +0x14)
+    dword value;
+    AREA_INFO info;
 };
 
-// The exported quest editor entity (0x42C8 bytes).
 class QUEST_EDITOR : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
@@ -80,32 +74,32 @@ public:
     void BuildQuests();
     int BuildRanks();
 
-    VAPI *m_api;            // +0x084
-    void *m_eventApi;       // +0x088
-    char m_name[0x104];     // +0x08C .. +0x18F
-    RECT_F m_leftPaneRect;  // +0x190 .. +0x19F
-    RECT_F m_rightPaneRect;    // +0x1A0 .. +0x1AF
-    RECT_F m_wizardRect;       // +0x1B0 .. +0x1BF
-    RECT_F m_contentListRect;  // +0x1C0 .. +0x1CF
-    RECT_F m_questListRect;    // +0x1D0 .. +0x1DF
-    RECT_F m_recordListRect;   // +0x1E0 .. +0x1EF
-    char m_buffer[0x4097];  // +0x1F0 .. +0x4286
-    int m_used;             // +0x4288
-    dword m_building;       // +0x428C
-    int m_selectedType;     // +0x4290
-    int m_fieldIndex;       // +0x4294
-    long m_recordList;      // +0x4298
-    long m_editMode;        // +0x429C
-    long unk_42A0;          // +0x42A0
-    long m_rightList;       // +0x42A4
-    long m_questList;       // +0x42A8
-    long m_hmenu;           // +0x42AC
-    long m_nameEdit;        // +0x42B0
-    long m_wizardEdit;      // +0x42B4
-    long m_fontHeight;      // +0x42B8
-    long m_rightMode;       // +0x42BC
-    long m_contentList;     // +0x42C0
-    float m_lineHeight;     // +0x42C4
+    VAPI *m_api;
+    void *m_eventApi;
+    char m_name[0x104];
+    RECT_F m_leftPaneRect;
+    RECT_F m_rightPaneRect;
+    RECT_F m_wizardRect;
+    RECT_F m_contentListRect;
+    RECT_F m_questListRect;
+    RECT_F m_recordListRect;
+    char m_buffer[0x4097];
+    int m_used;
+    dword m_building;
+    int m_selectedType;
+    int m_fieldIndex;
+    long m_recordList;
+    long m_editMode;
+    long unk_42A0;
+    long m_rightList;
+    long m_questList;
+    long m_hmenu;
+    long m_nameEdit;
+    long m_wizardEdit;
+    long m_fontHeight;
+    long m_rightMode;
+    long m_contentList;
+    float m_lineHeight;
 };
 
 #include "QUEST_EDITOR_data.h"

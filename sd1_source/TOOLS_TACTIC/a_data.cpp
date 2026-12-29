@@ -1,4 +1,3 @@
-// Module initialized data generated from the reference .data block.
 #include "TOOLS_TACTIC.h"
 
 char g_strSpace[] = " ";
@@ -21,7 +20,6 @@ int g_formation8[6][8] = {{40, 36, 37, 38, 39, 41, 42, 43}, {40, 67, 31, 22, 49,
                           {57, 0, 19, 38, 59, 42, 25, 8},   {21, 23, 38, 55, 72, 80, 61, 42},
                           {40, 10, 20, 30, 50, 60, 70, 80}, {40, 16, 24, 32, 48, 56, 64, 72}};
 
-// Module BSS state (reference 0x1000FBB0..0x1000FC1B).
 VAPI *g_widgetApi;
 dword unk_fbb4;
 VAPI *g_api;

@@ -9,10 +9,6 @@
 #include "service.h"
 #include "Marker_Element.h"
 
-// MARKER.dll: sixteen pointer markers that rise from a target and fade out.
-// Object 0x50C: the api/service pair at +0x84 and an array of sixteen
-// MARKER_ELEMENT objects at +0x8C (stride 0x48, the array ends exactly at the
-// end of the object).
 class MARKER : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
@@ -24,9 +20,9 @@ public:
     virtual long Realize(dword deltaMs, long mode);
     virtual long ProcessMessage(LPBYTE pData);
 
-    VAPI *m_api;                   // +0x084
-    SERVICE *m_service;            // +0x088
-    MARKER_ELEMENT m_entries[16];  // +0x08C .. +0x50B
+    VAPI *m_api;
+    SERVICE *m_service;
+    MARKER_ELEMENT m_entries[16];
 };
 
 #endif

@@ -1,8 +1,6 @@
-// MENU.dll 2D helpers and UI window manager (reference 0x10011840..0x10012A50).
 #include "MENU_helpers.h"
 #include "api2d.h"
 
-// 0x10011850
 int __fastcall InitMenuHelpers(API2D *api2d)
 {
     g_helperApi2d = api2d;
@@ -11,20 +9,17 @@ int __fastcall InitMenuHelpers(API2D *api2d)
     return -1234;
 }
 
-// 0x10011870
 void __fastcall SetHelperSurface(dword surface)
 {
     g_helperTargetSurface = surface;
 }
 
-// 0x10011880
 void __stdcall SetHelperScale(float sx, float sy)
 {
     g_helperScaleX = sx;
     g_helperScaleY = sy;
 }
 
-// 0x100118A0
 int __fastcall MenuFileExists(const char *name)
 {
     FILE *f = fopen(name, "r");
@@ -36,7 +31,6 @@ int __fastcall MenuFileExists(const char *name)
     return 0;
 }
 
-// 0x100118D0
 void DrawDraggedImage()
 {
     RECT src;
@@ -54,13 +48,11 @@ void DrawDraggedImage()
     }
 }
 
-// 0x10011960
 BOOL __fastcall GetMenuCursorPos(POINT *pt)
 {
     return GetCursorPos(pt);
 }
 
-// 0x10011970
 int __fastcall LoadSuffixedImage(const char *name, const char *suffix, const char *prefix)
 {
     char base[256];
@@ -71,7 +63,6 @@ int __fastcall LoadSuffixedImage(const char *name, const char *suffix, const cha
     return LoadImageCached(buffer, prefix);
 }
 
-// 0x10011A10
 void FreeMenuHelpers()
 {
     for (int i = 0; i < (int)g_trackedSurfaceCount; ++i)
@@ -84,7 +75,6 @@ void FreeMenuHelpers()
     g_trackedSurfaceCount = 0;
 }
 
-// 0x10011A70
 int __fastcall CreateTrackedSurface(RECT *rect)
 {
     int result = (int)g_helperApi2d->CreateSprite(rect);
@@ -97,7 +87,6 @@ int __fastcall CreateTrackedSurface(RECT *rect)
     return result;
 }
 
-// 0x10011AA0
 int __fastcall LoadImageUncached(const char *name, const char *prefix)
 {
     char path[256];
@@ -110,7 +99,6 @@ int __fastcall LoadImageUncached(const char *name, const char *prefix)
     return (int)g_helperApi2d->LoadSprite(path);
 }
 
-// 0x10011B50
 int __fastcall LoadImageCached(const char *name, const char *prefix)
 {
     char path[256];
@@ -136,7 +124,6 @@ int __fastcall LoadImageCached(const char *name, const char *prefix)
     return result;
 }
 
-// 0x10011CA0
 const char *__fastcall CopyToken(const char *text, char *out, const char *delim)
 {
     const char *src = text;
@@ -157,7 +144,6 @@ const char *__fastcall CopyToken(const char *text, char *out, const char *delim)
     return count > 0 ? src + 1 : src;
 }
 
-// 0x10011D00
 void __fastcall ClipRectToScreen(RECT *src, RECT *dst)
 {
     int screenWidth = (int)(g_virtualScreenWidth * g_helperScaleX + g_screenRoundBias);
@@ -194,7 +180,6 @@ void __fastcall ClipRectToScreen(RECT *src, RECT *dst)
     }
 }
 
-// 0x10011E50
 void __fastcall ClipRectToBounds(RECT *src, RECT *dst, RECT *bounds)
 {
     int boundsRight = bounds->right;
@@ -234,7 +219,6 @@ void __fastcall ClipRectToBounds(RECT *src, RECT *dst, RECT *bounds)
     }
 }
 
-// 0x10011FD0
 void __fastcall DrawSurfaceAt(int surface, int x, int y, int flag)
 {
     if (surface >= 0)
@@ -249,7 +233,6 @@ void __fastcall DrawSurfaceAt(int surface, int x, int y, int flag)
     }
 }
 
-// 0x10012060
 void __fastcall DrawImageAt(int surface, int image, int x, int y, int flag)
 {
     if (surface >= -2 && image >= 0)
@@ -264,7 +247,6 @@ void __fastcall DrawImageAt(int surface, int image, int x, int y, int flag)
     }
 }
 
-// 0x100120F0
 void __fastcall DrawImageClipped(int surface, int image, RECT *bounds, int x, int y, int flag)
 {
     if (surface >= -2 && image >= 0)
@@ -279,7 +261,6 @@ void __fastcall DrawImageClipped(int surface, int image, RECT *bounds, int x, in
     }
 }
 
-// 0x10012180
 void __fastcall DrawImageRect(int surface, int image, RECT *rect, int flag)
 {
     if (surface >= -2 && image >= 0)
@@ -291,7 +272,6 @@ void __fastcall DrawImageRect(int surface, int image, RECT *rect, int flag)
     }
 }
 
-// 0x100121E0
 void __fastcall DrawImageRectOffset(int surface, int image, RECT *rect, int x, int y, int flag)
 {
     if (surface >= -2 && image >= 0)
@@ -303,7 +283,6 @@ void __fastcall DrawImageRectOffset(int surface, int image, RECT *rect, int x, i
     }
 }
 
-// 0x10012240
 void __fastcall DrawImageClippedToSurface(int surface, int image, RECT *rect, int, int, int flag)
 {
     if (surface >= -2 && image >= 0)
@@ -319,7 +298,6 @@ void __fastcall DrawImageClippedToSurface(int surface, int image, RECT *rect, in
     }
 }
 
-// 0x100122E0
 void __fastcall BlitClipped(int surface, int image, RECT *dst, RECT *src, int flag)
 {
     if (surface >= -2 && image >= 0)
@@ -329,10 +307,6 @@ void __fastcall BlitClipped(int surface, int image, RECT *dst, RECT *src, int fl
     }
 }
 
-// 0x10012320
-// The reference inlines the 16-bit flipped-screen row conversion (565 -> 555)
-// as x86 assembly; the __asm block also supplies the reference EBP frame and
-// register spills around it.
 void __fastcall SaveSurfaceAsTga(int surface, const char *filename)
 {
     if (surface < 0)
@@ -397,7 +371,6 @@ void __fastcall SaveSurfaceAsTga(int surface, const char *filename)
     fclose(stream);
 }
 
-// 0x10012490
 int __fastcall QueryDisplayMode(API2D *api2d)
 {
     return (int)api2d->IsScreenFlipped();

@@ -10,7 +10,6 @@
 #include "SUN.h"
 #include "message_cursor.h"
 
-// BSS data.
 static dword g_funderTime;
 static char g_defaultTexture[] = "";
 

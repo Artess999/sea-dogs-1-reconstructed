@@ -20,12 +20,12 @@ public:
     virtual long ProcessMessage(LPBYTE pData);
 
 private:
-    dword m_field4;      // +0x004
-    char m_pad0[0x7C];   // +0x008 .. +0x083
-    dword m_items[256];  // +0x084
-    long m_count;        // +0x484
-    VAPI *m_api;         // +0x488
-    SERVICE *m_service;  // +0x48C
+    dword m_field4;
+    char m_pad0[0x7C];
+    dword m_items[256];
+    long m_count;
+    VAPI *m_api;
+    SERVICE *m_service;
 };
 
 #endif

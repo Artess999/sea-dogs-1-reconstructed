@@ -6,13 +6,11 @@
 #include "RANSACK_win.h"
 #include "RANSACK_uifw.h"
 
-// Typed view of the int pointed to by g_goldPtr (own ship gold).
 struct RANSACK_TRANSFER_INT_OVERLAY
 {
-    int m_value;  // +0x00
+    int m_value;
 };
 
-// RansackTransfer window (0xFA4C bytes) behind vtable 0x100171D8.
 class RansackTransfer : public UI_WINDOW_BASE
 {
 public:
@@ -27,98 +25,89 @@ public:
     virtual int Input(int event, int wParam, int lParam);
     virtual BOOL OnNotify(void *message);
 
-    // Helper bodies in the reference address order.
-    FONT *Render();                             // 0x100093E0
-    int UpdateRow(int itemIndex, int moved);    // 0x10009610
-    int RenderList();                           // 0x100097D0
-    void AdjustItem(int amount, int itemIndex);  // 0x10009DC0
-    int SelectItem(int index);                  // 0x1000A7B0
+    FONT *Render();
+    int UpdateRow(int itemIndex, int moved);
+    int RenderList();
+    void AdjustItem(int amount, int itemIndex);
+    int SelectItem(int index);
 
-    // +0x060: button/text descriptors (13 slots; slot 6 and slot 12 unused).
-    UI_FORMAT_BLOCK m_slots[13];  // +0x060 .. +0x17EF (0x1D0 each)
-    // +0x17F0: title descriptors (title0 is stored at m_titles[63],
-    // title1..title63 at m_titles[0..62]).
-    UI_FORMAT_BLOCK m_titles[64];    // +0x17F0 .. +0x8BEF
-    byte pad_8BF0[0xA2C];            // +0x8BF0 .. +0x961B
+    UI_FORMAT_BLOCK m_slots[13];
+    UI_FORMAT_BLOCK m_titles[64];
+    byte pad_8BF0[0xA2C];
 
     union
     {
-        RECT m_rect0;  // +0x961C .. +0x962B (rect_0)
+        RECT m_rect0;
         int m_rect0Coords[4];
     };
 
     union
     {
-        RECT m_rect1;  // +0x962C .. +0x963B (rect_1)
+        RECT m_rect1;
         int m_rect1Coords[4];
     };
 
-    byte pad_963C[0x10];  // +0x963C .. +0x964B
+    byte pad_963C[0x10];
 
     union
     {
-        RECT m_rectTovar;  // +0x964C .. +0x965B (rect_tovar)
+        RECT m_rectTovar;
         int m_rectTovarCoords[4];
     };
 
-    int m_xShipTovarName;                   // +0x965C p_ShipTovarName
-    int m_xShipPrice;                       // +0x9660 p_ShipPrice
-    int m_xShipOnBoard;                     // +0x9664 p_ShipOnBoard
-    int m_xShopStore;                       // +0x9668 p_ShopStore
-    int m_xShopBuyPrice;                    // +0x966C p_ShopBuyPrice
-    int m_xShopBalance;                     // +0x9670 p_ShopBalance
-    int m_selectedIndex;                    // +0x9674 selected goods index
-    int m_xShipTovarName1;                  // +0x9678 p_ShipTovarName1
-    int m_titleSurface;                     // +0x967C render surface handle (-1)
-    int m_pixelSurface;                     // +0x9680 1x1 temp surface handle
-    int unk_9684;                           // +0x9684 unused padding
-    int m_itemPrices[63];                   // +0x9688 .. +0x9783 stride-2 price slots
-    GAME_GOODS m_items[32];                 // +0x9784 .. +0xE883
-    int m_itemCount;                        // +0xE884 goods count
-    int m_weightItemCount;                  // +0xE888 goods count for weight loops
-    int m_selectionLocked;                  // +0xE88C <0 allows SelectItem (-1)
-    int m_showFoundFlag;                    // +0xE890 show found-items message (1)
-    int unk_E894;                           // +0xE894
-    int unk_E898;                           // +0xE898
-    int unk_E89C;                           // +0xE89C
-    int m_prevHover;                        // +0xE8A0 previous hover button id
-    int m_hover;                            // +0xE8A4 current hover button id (-1)
-    char m_moneyFormat[0x200];              // +0xE8A8 "#RansackMoneyFound#" template
-    char m_itemFormat[0x200];               // +0xEAA8 "#RansackItemFound#" template
-    char m_moreItemFormat[0x200];           // +0xECA8 "#RansackMoreItemFound#" template
-    byte unk_EEA8[0x100];                   // +0xEEA8 .. +0xEFA7 unused padding
-    char m_typeFormats[10][0x100];          // +0xEFA8 .. +0xF9A7 t_%d templates
-    UI_EDITBOX_LAYOUT m_scrollLayout;       // +0xF9A8 .. +0xF9F7
-    int unk_F9F8;                           // +0xF9F8
-    CScrollBar *m_scrollBox;                // +0xF9FC scrollbar/edit widget
-    int unk_FA00;                           // +0xFA00
-    CEdit *m_editShipTovars;                // +0xFA04
-    CEdit *m_editShopTovars;                // +0xFA08
-    CEdit *m_editDesc;                      // +0xFA0C
-    CEdit *m_editChars;                     // +0xFA10
-    byte pad_FA14[0x10];                    // +0xFA14 .. +0xFA23
-    CEdit *m_editShipName;                  // +0xFA24
-    CEdit *m_editShopName;                  // +0xFA28
-    CEdit *m_editOurMoney;                  // +0xFA2C
-    CEdit *m_editOurWeight;                 // +0xFA30
-    CEdit *m_editOurCapacity;               // +0xFA34
-    CEdit *m_editEnemyWeight;               // +0xFA38
-    CEdit *m_editEnemyCapacity;             // +0xFA3C
-    CEdit *m_editShipDesc;                  // +0xFA40
-    CEdit *m_editShopDesc;                  // +0xFA44
-    UI_2D *m_ui2d;                          // +0xFA48
+    int m_xShipTovarName;
+    int m_xShipPrice;
+    int m_xShipOnBoard;
+    int m_xShopStore;
+    int m_xShopBuyPrice;
+    int m_xShopBalance;
+    int m_selectedIndex;
+    int m_xShipTovarName1;
+    int m_titleSurface;
+    int m_pixelSurface;
+    int unk_9684;
+    int m_itemPrices[63];
+    GAME_GOODS m_items[32];
+    int m_itemCount;
+    int m_weightItemCount;
+    int m_selectionLocked;
+    int m_showFoundFlag;
+    int unk_E894;
+    int unk_E898;
+    int unk_E89C;
+    int m_prevHover;
+    int m_hover;
+    char m_moneyFormat[0x200];
+    char m_itemFormat[0x200];
+    char m_moreItemFormat[0x200];
+    byte unk_EEA8[0x100];
+    char m_typeFormats[10][0x100];
+    UI_EDITBOX_LAYOUT m_scrollLayout;
+    int unk_F9F8;
+    CScrollBar *m_scrollBox;
+    int unk_FA00;
+    CEdit *m_editShipTovars;
+    CEdit *m_editShopTovars;
+    CEdit *m_editDesc;
+    CEdit *m_editChars;
+    byte pad_FA14[0x10];
+    CEdit *m_editShipName;
+    CEdit *m_editShopName;
+    CEdit *m_editOurMoney;
+    CEdit *m_editOurWeight;
+    CEdit *m_editOurCapacity;
+    CEdit *m_editEnemyWeight;
+    CEdit *m_editEnemyCapacity;
+    CEdit *m_editShipDesc;
+    CEdit *m_editShopDesc;
+    UI_2D *m_ui2d;
 };
 
-void __fastcall RansackTransferButtonNotify(CButton *button,
-                                            RansackTransfer *transfer);  // 0x1000A170
-int __fastcall RansackTransferEditNotify(CEdit *edit,
-                                         RansackTransfer *transfer);  // 0x1000A3D0
-int __fastcall RansackTransferShipDescNotify(CEdit *panel,
-                                             RansackTransfer *transfer);  // 0x1000A520
-int __fastcall RansackTransferShopDescNotify(CEdit *panel,
-                                             RansackTransfer *transfer);  // 0x1000A660
-void __fastcall RansackNoopCallback(void *);                              // 0x1000A7A0
-int __fastcall RansackTransferListNotify(CEdit *panel,
-                                         RansackTransfer *transfer);  // 0x1000A870
+void __fastcall RansackTransferButtonNotify(CButton *button, RansackTransfer *transfer);
+int __fastcall RansackTransferEditNotify(CEdit *edit, RansackTransfer *transfer);
+int __fastcall RansackTransferShipDescNotify(CEdit *panel, RansackTransfer *transfer);
+int __fastcall RansackTransferShopDescNotify(CEdit *panel, RansackTransfer *transfer);
+void __fastcall RansackNoopCallback(void *);
+int __fastcall RansackTransferListNotify(CEdit *panel, RansackTransfer *transfer);
 
 #endif

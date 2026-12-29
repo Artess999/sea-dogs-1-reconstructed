@@ -5,8 +5,6 @@
 #include "Shadow.h"
 #include "message_cursor.h"
 
-// The texture index the module keeps for its lifetime (0xFFFFFFFF until the
-// first successful load).
 static long g_texture = INVALID_TEXTURE;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
@@ -40,8 +38,6 @@ BOOL SHADOW::Init(void *api)
     return 1;
 }
 
-// The reference translation unit schedules ProcessMessage with /Ow: the
-// GetEntity argument push comes before the target-id store.
 #pragma optimize("w", on)
 
 long SHADOW::ProcessMessage(LPBYTE pData)
