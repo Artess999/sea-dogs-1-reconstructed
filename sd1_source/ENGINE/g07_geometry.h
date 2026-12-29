@@ -65,11 +65,16 @@ struct GeometryTriangleIndices
 
 struct GeometryGroup
 {
-    dword m_unk_00;                // +0x00
-    dword m_unk_04;                // +0x04
+    int m_count;                   // +0x00
+    int m_unk_04;                  // +0x04
     int m_vertexCount;             // +0x08
     dword m_triangleCount;         // +0x0c
-    byte m_unk_10[0x44];           // +0x10 .. +0x53
+    float m_radius;                // +0x10
+    float m_centerX;               // +0x14
+    float m_centerY;               // +0x18
+    float m_centerZ;               // +0x1c
+    dword m_flags;                 // +0x20
+    byte m_pad24[0x30];            // +0x24 .. +0x53
     GAME_MATRIX m_matrix;          // +0x54 .. +0x93
     GeometryVertex m_vertices[1];  // +0x94 (variable length)
 
@@ -109,9 +114,11 @@ struct GeometryMesh
     int m_triangleCount;                // +0x10
 };
 
+class PLAYER;
+
 struct GeometryObject
 {
-    dword m_unk_00;  // +0x00
+    void *m_vtable;  // +0x00
     dword m_id;      // +0x04
     dword m_id2;     // +0x08
     dword m_flags;   // +0x0c
@@ -122,18 +129,37 @@ struct GeometryObject
         GeometryMesh *m_mesh;  // +0x10 when flags & 0x40
     } m_geometry;              // +0x10
 
-    dword m_unk_14[8];    // +0x14 .. +0x33
-    dword m_id3;          // +0x34
-    byte m_unk_38[0x4c];  // +0x38 .. +0x83
-    float m_row0[3];      // +0x84
-    float m_m03;          // +0x90
-    float m_row1[3];      // +0x94
-    float m_m13;          // +0xa0
-    float m_row2[3];      // +0xa4
-    float m_m23;          // +0xb0
-    float m_pos[3];       // +0xb4
-    byte m_unk_c0[0x74];  // +0xc0 .. +0x133
-    float m_radius;       // +0x134
+    dword m_configId;       // +0x14
+    dword m_active;         // +0x18
+    dword unk_1C;           // +0x1c
+    dword m_refId;          // +0x20
+    dword unk_24;           // +0x24
+    dword m_level;          // +0x28
+    byte pad_02C[0x08];     // +0x2c .. +0x33
+    dword m_id3;            // +0x34
+    byte pad_038[0x08];     // +0x38 .. +0x3f
+    dword m_categoryFlags;  // +0x40
+    byte pad_044[0x0c];     // +0x44 .. +0x4f
+    PLAYER *m_owner;        // +0x50
+    byte pad_054[0x28];     // +0x54 .. +0x7b
+    dword unk_7C;           // +0x7c
+    byte pad_080[0x04];     // +0x80 .. +0x83
+    float m_row0[3];        // +0x84
+    float m_m03;            // +0x90
+    float m_row1[3];        // +0x94
+    float m_m13;            // +0xa0
+    float m_row2[3];        // +0xa4
+    float m_m23;            // +0xb0
+    float m_pos[3];         // +0xb4
+    float m_m33;            // +0xc0
+    byte pad_0C4[0x20];     // +0xc4 .. +0xe3
+    float unk_E4;           // +0xe4
+    byte pad_0E8[0x1c];     // +0xe8 .. +0x103
+    GAME_VECTOR m_angles;   // +0x104 .. +0x10f
+    CVECTOR m_boundsA;      // +0x110 .. +0x11b
+    CVECTOR m_boundsB;      // +0x11c .. +0x127
+    CVECTOR unk_128;        // +0x128 .. +0x133
+    float m_radius;         // +0x134
 };
 
 // ---------------------------------------------------------------------------

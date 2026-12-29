@@ -5,6 +5,15 @@
 #include <string.h>
 #include "g02_server.h"
 
+// Capacity of the SERVER core slot/index tables (m_cores, m_coreIndexMap).
+struct G02_ServerLimits
+{
+    enum
+    {
+        CoreSlotCount = 1024,
+    };
+};
+
 // ---------------------------------------------------------------------------
 // Group-owned globals.
 // ---------------------------------------------------------------------------
@@ -1037,7 +1046,7 @@ void SERVER::Realize_Layers()
         if (m_showIntroFlag == 1 && m_coreCount > 0)
         {
             int idx = m_coreIndexMap[0];
-            if (idx >= 0 && idx < 0x400 && idx < m_coreCount && m_cores[idx])
+            if (idx >= 0 && idx < G02_ServerLimits::CoreSlotCount && idx < m_coreCount && m_cores[idx])
             {
                 int size = 5 * lpContext->m_width / 100;
                 float fsize = (float)size;
