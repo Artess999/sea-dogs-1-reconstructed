@@ -16,6 +16,4 @@ char g_strTraceNewline[] = "\n";
 const char g_strProcessorFeaturePresent[26] = "IsProcessorFeaturePresent";
 const char g_strKernel32ModuleName[9] = "KERNEL32";
 const char g_strPositiveExponentZero[6] = "e+000";
-char g_strNoneAlt[5] = "none";
-char g_strNone[5] = "none";
 char g_strScreenshotTgaName[13] = "shot0000.tga";

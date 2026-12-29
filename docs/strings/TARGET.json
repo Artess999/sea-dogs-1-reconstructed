@@ -3602,7 +3602,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_strDefaultFieldValue",
    "reason": "",
    "code_refs": 45,
    "pointer_refs": 0,
@@ -5029,7 +5029,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_strSpace",
    "reason": "",
    "code_refs": 0,
    "pointer_refs": 2,

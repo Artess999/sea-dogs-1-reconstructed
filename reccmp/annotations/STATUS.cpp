@@ -318,6 +318,8 @@ const char g_strLogCSStuffEditHelpCallback[48];
 // "RESOURCE\\QUESTS\\english.qst"
 // STRING: STATUS 0x10021264
 // "%s"
+// GLOBAL: STATUS 0x10021284
+char *g_months[12];
 // STRING: STATUS 0x100212b4
 // "January"
 // STRING: STATUS 0x100212bc

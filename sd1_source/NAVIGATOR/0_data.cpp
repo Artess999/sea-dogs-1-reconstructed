@@ -2,6 +2,9 @@
 #include "NAVIGATOR.h"
 #include "NAVIGATOR_data.h"
 
+char *g_months[12] = {"January", "February", "March",     "April",   "May",      "June",
+                      "July",    "August",   "September", "October", "November", "December"};
+
 float g_minZoomScale = 0.300000012f;
 float g_gridStep = 3.0f;
 float g_minDistanceToEnemy = 7.0f;

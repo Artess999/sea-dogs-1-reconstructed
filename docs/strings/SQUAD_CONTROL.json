@@ -408,7 +408,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceIconHpRealize",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -427,7 +427,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceIconHpSetState",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -446,7 +446,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceIconHpFlash",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -465,7 +465,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceSquadControlInit",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -484,7 +484,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceSquadControlProcessMessageArgs",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -503,7 +503,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceSquadControlProcessMessageData",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -522,7 +522,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceSquadControlExecute",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -541,7 +541,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceSquadControlRealize",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -560,7 +560,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceSquadControlAddSco",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -579,7 +579,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceSquadControlAddAllSco",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -598,7 +598,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceSquadControlDelAllSco",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -617,7 +617,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceSquadControlDelSco",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -636,7 +636,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceSquadControlSelectOtherPrev",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,

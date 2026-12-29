@@ -2592,11 +2592,10 @@ char * g04_iniKeys[17];
 // STRING: ENGINE 0x004372b8
 // "[%s / %s] ID:%d  illegal operation (deleted)"
 
-// GLOBAL: ENGINE 0x004372E8
-char g_strNoneAlt[5];
-
-// GLOBAL: ENGINE 0x004372F0
-char g_strNone[5];
+// STRING: ENGINE 0x004372E8
+// "none"
+// STRING: ENGINE 0x004372F0
+// "none"
 
 // STRING: ENGINE 0x004372f8
 // "obsolete function call : CreateEntity_By_LogicName()"

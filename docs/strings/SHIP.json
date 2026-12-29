@@ -390,24 +390,19 @@
     ".data": 305
    },
    "our_raw_counts_by_section": {
-    ".rdata": 193,
+    ".rdata": 191,
     ".data": 278
    },
    "reference_unique_raw": 316,
-   "our_unique_raw": 296,
-   "raw_strings_only_in_ours_count": 19,
-   "raw_strings_only_in_reference_count": 42
+   "our_unique_raw": 297,
+   "raw_strings_only_in_ours_count": 18,
+   "raw_strings_only_in_reference_count": 41
   },
   "raw_only_in_ours": [
    {
-    "text": "r",
-    "our_count": 4,
-    "ref_count": 1
-   },
-   {
-    "text": "A",
-    "our_count": 3,
-    "ref_count": 2
+    "text": ">",
+    "our_count": 5,
+    "ref_count": 4
    },
    {
     "text": ",",
@@ -440,7 +435,7 @@
     "ref_count": 0
    },
    {
-    "text": "#<SHIP::Move(float ftime)",
+    "text": "#=SHIP::ProcessMessage(BYTE* pData)",
     "our_count": 1,
     "ref_count": 0
    },
@@ -470,12 +465,12 @@
     "ref_count": 0
    },
    {
-    "text": "D;SHIP::ProcessMessage(BYTE* pData)",
+    "text": "D;SHIP::PointMove()",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "FSHIP::PointMove()",
+    "text": "FSHIP::Move(float ftime)",
     "our_count": 1,
     "ref_count": 0
    },
@@ -545,11 +540,6 @@
     "text": "pr_prost",
     "ref_count": 2,
     "our_count": 1
-   },
-   {
-    "text": "#<",
-    "ref_count": 1,
-    "our_count": 0
    },
    {
     "text": "#=",
@@ -754,7 +744,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceShipUpdate",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -773,7 +763,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceShipWaveMotion",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -792,7 +782,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceShipExecuteZeroLogic",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -811,7 +801,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceShipAdvancedExecute",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -830,7 +820,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceShipMove",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -849,7 +839,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceShipRequestRoute",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -868,7 +858,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceShipShipMove",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -887,7 +877,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceShipProcessMessage",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -906,7 +896,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceShipPointMove",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -925,7 +915,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceShipCriticalHit",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -2922,7 +2912,7 @@
    "evidence": [
     "IDENTITY"
    ],
-   "symbol": null,
+   "symbol": "g_iniHashDelimiter",
    "reason": "",
    "code_refs": 1,
    "pointer_refs": 0,
@@ -4846,7 +4836,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_strFormatLong",
    "reason": "",
    "code_refs": 5,
    "pointer_refs": 0,

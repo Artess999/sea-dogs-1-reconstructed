@@ -1355,7 +1355,7 @@ int g_unk_1fa38 = 0x10;
 // STRING: MAP 0x1001fa3c
 // "r"
 // GLOBAL: MAP 0x1001fa40
-char g_imageNameDelimiter[4];
+char g_imageNameDelimiter[2];
 // STRING: MAP 0x1001fa44
 // "%s%s"
 // STRING: MAP 0x1001fa4c

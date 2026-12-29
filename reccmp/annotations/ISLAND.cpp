@@ -119,7 +119,7 @@
 // STRING: ISLAND 0x1000a058
 // "#"
 // GLOBAL: ISLAND 0x1000a05c
-char g_iniKeyDelim[4];
+char g_iniKeyDelim[2];
 // STRING: ISLAND 0x1000a060
 // "main"
 // STRING: ISLAND 0x1000a068

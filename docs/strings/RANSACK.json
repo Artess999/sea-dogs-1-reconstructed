@@ -611,8 +611,8 @@
     "text": " ",
     "reference_game_count": 2,
     "reference_raw_count_same_section": 34,
-    "our_count": 35,
-    "extra_count": 33,
+    "our_count": 34,
+    "extra_count": 32,
     "possible_service_occurrence": true
    },
    {
@@ -620,8 +620,8 @@
     "text": ".",
     "reference_game_count": 1,
     "reference_raw_count_same_section": 2,
-    "our_count": 3,
-    "extra_count": 2,
+    "our_count": 2,
+    "extra_count": 1,
     "possible_service_occurrence": true
    },
    {
@@ -659,19 +659,14 @@
    },
    "our_raw_counts_by_section": {
     ".rdata": 175,
-    ".data": 687
+    ".data": 685
    },
    "reference_unique_raw": 458,
    "our_unique_raw": 433,
-   "raw_strings_only_in_ours_count": 25,
+   "raw_strings_only_in_ours_count": 23,
    "raw_strings_only_in_reference_count": 57
   },
   "raw_only_in_ours": [
-   {
-    "text": " ",
-    "our_count": 35,
-    "ref_count": 34
-   },
    {
     "text": "0",
     "our_count": 9,
@@ -701,11 +696,6 @@
     "text": "01",
     "our_count": 4,
     "ref_count": 0
-   },
-   {
-    "text": ".",
-    "our_count": 3,
-    "ref_count": 2
    },
    {
     "text": "C",
@@ -748,7 +738,7 @@
     "ref_count": 0
    },
    {
-    "text": "3k",
+    "text": "4k",
     "our_count": 1,
     "ref_count": 0
    },
@@ -6768,7 +6758,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_strZero",
    "reason": "",
    "code_refs": 45,
    "pointer_refs": 0,
@@ -12435,7 +12425,7 @@
    "pointer_refs": 0,
    "independent_refs": 0,
    "dead_no_xref": true,
-   "our_occurrences_same_section": 35
+   "our_occurrences_same_section": 34
   },
   {
    "ref_addr": "0x10019a90",
@@ -12455,7 +12445,7 @@
    "pointer_refs": 0,
    "independent_refs": 0,
    "dead_no_xref": true,
-   "our_occurrences_same_section": 3
+   "our_occurrences_same_section": 2
   },
   {
    "ref_addr": "0x10019a94",
@@ -13411,7 +13401,7 @@
    "pointer_refs": 2,
    "independent_refs": 2,
    "dead_no_xref": false,
-   "our_occurrences_same_section": 35
+   "our_occurrences_same_section": 34
   },
   {
    "ref_addr": "0x1001a828",

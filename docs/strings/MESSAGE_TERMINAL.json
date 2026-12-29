@@ -399,7 +399,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceMessageTerminalInit",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -418,7 +418,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceMessageTerminalProcessMessageArgs",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -437,7 +437,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceMessageTerminalProcessMessageData",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -456,7 +456,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceMessageTerminalRealize",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,

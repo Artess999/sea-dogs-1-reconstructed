@@ -1319,7 +1319,7 @@ char g_idfDelims[4] = {10, 13, 32, 9};
 // STRING: CORE 0x1001a500
 // "#"
 // GLOBAL: CORE 0x1001a504
-char g_iniHashDelimiter[4];
+char g_iniHashDelimiter[2];
 // STRING: CORE 0x1001a508
 // "main"
 // STRING: CORE 0x1001a510

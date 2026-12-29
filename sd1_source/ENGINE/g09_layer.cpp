@@ -1125,12 +1125,12 @@ void LAYER::SetExclusiveEntity(int mode, const char *name)
         }
         else
         {
-            strcpy(m_moduleName, g_strNone);
+            strcpy(m_moduleName, "none");
         }
     }
     else
     {
-        strcpy(m_moduleName, g_strNoneAlt);
+        strcpy(m_moduleName, "none");
     }
     int eventMode = mode;
     BYTE *eventModePtr = (BYTE *)&eventMode;

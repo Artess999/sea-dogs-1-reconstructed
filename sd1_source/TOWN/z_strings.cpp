@@ -1,8 +1,9 @@
 #include <windows.h>
 #include "api2d.h"
 #include "TOWN.h"
+char *g_months[12] = {"January", "February", "March",     "April",   "May",      "June",
+                      "July",    "August",   "September", "October", "November", "December"};
 char g_strZero[2] = "0";
-char g_strSpace[] = " ";
 
 char g_strButtonImageSuffixes[4][20] = {"-nor", "-hi", "-down", "-dis"};
 int g_requestedScreen = -1;

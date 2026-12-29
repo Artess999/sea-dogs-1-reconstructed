@@ -31,7 +31,7 @@ extern char g_menuLandSector[12];
 extern char g_menuBoarding[9];
 extern char g_scriptRecordPathFormat[6];
 extern char g_idfDelims[4];
-extern char g_iniHashDelimiter[4];
+extern char g_iniHashDelimiter[2];
 extern char g_defaultIniValue[16];
 extern CORE_ARG_DESC g_argDesc[29];
 extern char *g_cmdNames[14];

@@ -876,38 +876,18 @@
     ".data": 694
    },
    "our_raw_counts_by_section": {
-    ".rdata": 284,
+    ".rdata": 262,
     ".data": 628
    },
    "reference_unique_raw": 544,
-   "our_unique_raw": 533,
-   "raw_strings_only_in_ours_count": 80,
-   "raw_strings_only_in_reference_count": 109
+   "our_unique_raw": 528,
+   "raw_strings_only_in_ours_count": 70,
+   "raw_strings_only_in_reference_count": 106
   },
   "raw_only_in_ours": [
    {
-    "text": "\"",
-    "our_count": 21,
-    "ref_count": 14
-   },
-   {
-    "text": "(",
-    "our_count": 8,
-    "ref_count": 6
-   },
-   {
-    "text": "`\"",
-    "our_count": 8,
-    "ref_count": 0
-   },
-   {
-    "text": "s",
-    "our_count": 6,
-    "ref_count": 5
-   },
-   {
-    "text": "r",
-    "our_count": 5,
+    "text": ">",
+    "our_count": 4,
     "ref_count": 2
    },
    {
@@ -916,24 +896,29 @@
     "ref_count": 3
    },
    {
+    "text": "!",
+    "our_count": 3,
+    "ref_count": 2
+   },
+   {
+    "text": "9",
+    "our_count": 3,
+    "ref_count": 1
+   },
+   {
     "text": "A",
     "our_count": 3,
     "ref_count": 2
    },
    {
-    "text": "W",
+    "text": "p",
     "our_count": 3,
     "ref_count": 1
    },
    {
-    "text": "u",
-    "our_count": 3,
-    "ref_count": 1
-   },
-   {
-    "text": "x",
-    "our_count": 3,
-    "ref_count": 2
+    "text": "%",
+    "our_count": 2,
+    "ref_count": 0
    },
    {
     "text": "'",
@@ -941,24 +926,14 @@
     "ref_count": 0
    },
    {
-    "text": "0",
-    "our_count": 2,
-    "ref_count": 1
-   },
-   {
     "text": "6",
     "our_count": 2,
     "ref_count": 1
    },
    {
-    "text": "I",
+    "text": "E",
     "our_count": 2,
     "ref_count": 1
-   },
-   {
-    "text": "J",
-    "our_count": 2,
-    "ref_count": 0
    },
    {
     "text": "O",
@@ -966,7 +941,7 @@
     "ref_count": 0
    },
    {
-    "text": "V",
+    "text": "W",
     "our_count": 2,
     "ref_count": 1
    },
@@ -976,62 +951,67 @@
     "ref_count": 1
    },
    {
-    "text": "k",
-    "our_count": 2,
-    "ref_count": 0
-   },
-   {
-    "text": "z",
+    "text": "\\",
     "our_count": 2,
     "ref_count": 1
    },
    {
-    "text": "\"Y",
+    "text": "a",
+    "our_count": 2,
+    "ref_count": 1
+   },
+   {
+    "text": "d",
+    "our_count": 2,
+    "ref_count": 1
+   },
+   {
+    "text": "n",
+    "our_count": 2,
+    "ref_count": 1
+   },
+   {
+    "text": "q",
+    "our_count": 2,
+    "ref_count": 0
+   },
+   {
+    "text": "u",
+    "our_count": 2,
+    "ref_count": 1
+   },
+   {
+    "text": "\no",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "#M",
+    "text": " 9",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "']",
+    "text": "!N",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "'t",
+    "text": "#Y",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "(}",
+    "text": "$a",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": ").",
+    "text": "&e",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": ",m",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "/h",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "3c",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "3f",
+    "text": ", ",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1041,7 +1021,12 @@
     "ref_count": 0
    },
    {
-    "text": "5#",
+    "text": "4d",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "5j",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1051,7 +1036,12 @@
     "ref_count": 0
    },
    {
-    "text": "=8",
+    "text": "84",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "<C",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1061,32 +1051,12 @@
     "ref_count": 0
    },
    {
-    "text": "?L",
+    "text": "BH",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "AJ",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "B\"",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "B*",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "D2",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "DP",
+    "text": "C<",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1096,7 +1066,27 @@
     "ref_count": 0
    },
    {
-    "text": "LU",
+    "text": "GL",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "Gc",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "Hl",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "J",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "L\\",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1106,52 +1096,27 @@
     "ref_count": 0
    },
    {
-    "text": "PZ",
+    "text": "OW",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "Pa",
+    "text": "Qq",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "Pc",
+    "text": "SR",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "S[",
+    "text": "SU",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "UE",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "VG",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "VY",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "WM",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "Ww",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "YT",
+    "text": "X",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1161,17 +1126,12 @@
     "ref_count": 0
    },
    {
-    "text": "[]",
+    "text": "]'",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "^",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "_",
+    "text": "_;",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1181,37 +1141,27 @@
     "ref_count": 0
    },
    {
+    "text": "a9",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
     "text": "b",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "ch",
+    "text": "d!",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "e}",
+    "text": "d?",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "f.",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "gf",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "i",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "i#",
+    "text": "f",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1221,32 +1171,32 @@
     "ref_count": 0
    },
    {
-    "text": "p\"",
+    "text": "lD",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "q",
+    "text": "pI",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "sL",
+    "text": "pP",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "t",
+    "text": "pR",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "t`",
+    "text": "sJ",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "uJ",
+    "text": "u4",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1256,32 +1206,32 @@
     "ref_count": 0
    },
    {
-    "text": "v*",
+    "text": "v6",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "w",
+    "text": "vH",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "x2",
+    "text": "w<",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "y6",
+    "text": "wf",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "z8",
+    "text": "yC",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "{",
+    "text": "{L",
     "our_count": 1,
     "ref_count": 0
    }
@@ -1301,6 +1251,11 @@
     "text": "%d,%d,%d",
     "ref_count": 15,
     "our_count": 13
+   },
+   {
+    "text": "\"",
+    "ref_count": 14,
+    "our_count": 11
    },
    {
     "text": "%s",
@@ -1323,11 +1278,6 @@
     "our_count": 5
    },
    {
-    "text": "?",
-    "ref_count": 6,
-    "our_count": 5
-   },
-   {
     "text": ")",
     "ref_count": 4,
     "our_count": 2
@@ -1344,6 +1294,11 @@
    },
    {
     "text": "C",
+    "ref_count": 3,
+    "our_count": 2
+   },
+   {
+    "text": "P",
     "ref_count": 3,
     "our_count": 2
    },
@@ -1410,7 +1365,7 @@
    {
     "text": ";",
     "ref_count": 2,
-    "our_count": 0
+    "our_count": 1
    },
    {
     "text": "B",
@@ -1423,17 +1378,7 @@
     "our_count": 1
    },
    {
-    "text": "R",
-    "ref_count": 2,
-    "our_count": 1
-   },
-   {
     "text": "buy",
-    "ref_count": 2,
-    "our_count": 0
-   },
-   {
-    "text": "g",
     "ref_count": 2,
     "our_count": 0
    },
@@ -1444,6 +1389,11 @@
    },
    {
     "text": "weight",
+    "ref_count": 2,
+    "our_count": 1
+   },
+   {
+    "text": "x",
     "ref_count": 2,
     "our_count": 1
    },
@@ -1513,6 +1463,11 @@
     "our_count": 0
    },
    {
+    "text": "1",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
     "text": "3",
     "ref_count": 1,
     "our_count": 0
@@ -1529,11 +1484,6 @@
    },
    {
     "text": "8y",
-    "ref_count": 1,
-    "our_count": 0
-   },
-   {
-    "text": "9",
     "ref_count": 1,
     "our_count": 0
    },
@@ -1558,17 +1508,7 @@
     "our_count": 0
    },
    {
-    "text": "D",
-    "ref_count": 1,
-    "our_count": 0
-   },
-   {
     "text": "DS",
-    "ref_count": 1,
-    "our_count": 0
-   },
-   {
-    "text": "F",
     "ref_count": 1,
     "our_count": 0
    },
@@ -1594,11 +1534,6 @@
    },
    {
     "text": "L:",
-    "ref_count": 1,
-    "our_count": 0
-   },
-   {
-    "text": "M",
     "ref_count": 1,
     "our_count": 0
    },
@@ -1638,7 +1573,17 @@
     "our_count": 0
    },
    {
+    "text": "T",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
     "text": "T3",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "V",
     "ref_count": 1,
     "our_count": 0
    },
@@ -1649,11 +1594,6 @@
    },
    {
     "text": "`O",
-    "ref_count": 1,
-    "our_count": 0
-   },
-   {
-    "text": "c",
     "ref_count": 1,
     "our_count": 0
    },
@@ -1684,11 +1624,6 @@
    },
    {
     "text": "c{",
-    "ref_count": 1,
-    "our_count": 0
-   },
-   {
-    "text": "d",
     "ref_count": 1,
     "our_count": 0
    },
@@ -3344,7 +3279,7 @@
    "pointer_refs": 1,
    "independent_refs": 1,
    "dead_no_xref": false,
-   "our_occurrences_same_section": 3
+   "our_occurrences_same_section": 1
   },
   {
    "ref_addr": "0x1001bd1c",
@@ -15015,7 +14950,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_defaultFieldValue",
    "reason": "",
    "code_refs": 45,
    "pointer_refs": 0,
@@ -15853,7 +15788,7 @@
    "evidence": [
     "IDENTITY"
    ],
-   "symbol": null,
+   "symbol": "g_templateDelimiter",
    "reason": "",
    "code_refs": 1,
    "pointer_refs": 0,
@@ -15968,7 +15903,7 @@
    "evidence": [
     "IDENTITY"
    ],
-   "symbol": null,
+   "symbol": "g_appDelimiter",
    "reason": "",
    "code_refs": 1,
    "pointer_refs": 0,
@@ -16405,7 +16340,7 @@
    "evidence": [
     "IDENTITY"
    ],
-   "symbol": null,
+   "symbol": "g_imageNameDelimiter",
    "reason": "",
    "code_refs": 1,
    "pointer_refs": 0,

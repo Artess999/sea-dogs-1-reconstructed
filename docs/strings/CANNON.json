@@ -990,7 +990,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonInit",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1009,7 +1009,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonCalculateAngleForCannon",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1028,7 +1028,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonCalculateAngle",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1047,7 +1047,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonCheckAngleX",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1066,7 +1066,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonGetFirstCannonIdxFromBort",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1085,7 +1085,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonExecute",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1104,7 +1104,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonFireSingleCannon",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1123,7 +1123,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonProcessMessageData",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1142,7 +1142,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonAcceptStateChanges",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1161,7 +1161,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonLoadWeaponTypes",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1180,7 +1180,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonAddCannon",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1199,7 +1199,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonAddObject",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1218,7 +1218,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonDelObject",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1237,7 +1237,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonUnloadCannons",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1256,7 +1256,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonLoadCannon",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1275,7 +1275,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonIsFriend",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1294,7 +1294,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonIsEnemy",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1313,7 +1313,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonGetBortFromAngle",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1332,7 +1332,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonGetBortFromAngleForShip",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1351,7 +1351,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonGetMaximumDistance",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1370,7 +1370,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonGetMaximumDistanceBort",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1389,7 +1389,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonIsCanFire",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1408,7 +1408,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonCalculateAllSkills",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1427,7 +1427,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonFire",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1446,7 +1446,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonProcessMessageArgs",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -1465,7 +1465,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_traceCannonAddLight",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,

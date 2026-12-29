@@ -6936,7 +6936,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_questPathFormatCreate",
    "reason": "",
    "code_refs": 3,
    "pointer_refs": 0,
@@ -6955,7 +6955,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_questPathFormatOpen",
    "reason": "",
    "code_refs": 4,
    "pointer_refs": 0,
@@ -6974,7 +6974,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_questPathFormatHeaderRead",
    "reason": "",
    "code_refs": 6,
    "pointer_refs": 0,
@@ -6993,7 +6993,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_questPathFormatHeaderWrite",
    "reason": "",
    "code_refs": 3,
    "pointer_refs": 0,

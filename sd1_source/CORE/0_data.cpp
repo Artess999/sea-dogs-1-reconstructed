@@ -36,7 +36,7 @@ char g_menuLandSector[12] = "land_sector";
 char g_menuBoarding[9] = "boarding";
 char g_scriptRecordPathFormat[6] = "%s\\%s";
 char g_idfDelims[4] = {10, 13, 32, 9};
-char g_iniHashDelimiter[4] = "#";
+char g_iniHashDelimiter[2] = "#";
 
 char g_emptyProfileDefault[1];
 

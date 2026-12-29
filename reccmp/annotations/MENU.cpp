@@ -1169,7 +1169,7 @@ float g_virtualScreenWidth;
 // STRING: MENU 0x1001b564
 // ".sav"
 // GLOBAL: MENU 0x1001b56c
-char g_strSaveRequestTag[4];
+char g_strSaveRequestTag[2];
 // STRING: MENU 0x1001b570
 // "click"
 // STRING: MENU 0x1001b578

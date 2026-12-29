@@ -2,8 +2,8 @@
 #include "api2d.h"
 
 char g_strDefaultValue[2] = "0";
-char g_iniKeyDelim[4] = "#";
-char g_atKeyDelim[4] = "@";
+char g_iniKeyDelim[2] = "#";
+char g_atKeyDelim[2] = "@";
 
 dword g_surfaceDefault = -1;
 int g_unkE834 = 3000;

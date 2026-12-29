@@ -404,7 +404,7 @@
 // STRING: land_sector 0x10010068
 // "#"
 // GLOBAL: land_sector 0x1001006c
-char g_iniKeyDelim[4];
+char g_iniKeyDelim[2];
 // STRING: land_sector 0x10010070
 // "main"
 // STRING: land_sector 0x10010078
@@ -429,8 +429,8 @@ int g_unusedConst64C;
 // "%d,%d,%d,%d,%s"
 // STRING: land_sector 0x100100d0
 // "%d,%d"
-// GLOBAL: land_sector 0x100100d8
-char g_strZombi[6];
+// STRING: land_sector 0x100100d8
+// "zombi"
 // GLOBAL: land_sector 0x100100e0
 int g_unusedConst1;
 // STRING: land_sector 0x100100e4

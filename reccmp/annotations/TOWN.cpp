@@ -76,6 +76,8 @@
 // "ABCD"
 // STRING: TOWN 0x1001b0fc
 // "%s"
+// GLOBAL: TOWN 0x1001b100
+char *g_months[12];
 // STRING: TOWN 0x1001b130
 // "January"
 // STRING: TOWN 0x1001b138
@@ -1578,8 +1580,6 @@ int g_currentSurface;
 char g_assetDelimiter;
 // GLOBAL: TOWN 0x1001d030
 dword dword_1001D030;
-// GLOBAL: TOWN 0x1001d06e
-char g_strSpace[2];
 // GLOBAL: TOWN 0x1001dbc0
 char g_emptyWeaponPrefix[4];
 // GLOBAL: TOWN 0x1001dbc4

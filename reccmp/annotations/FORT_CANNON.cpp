@@ -168,7 +168,7 @@
 // STRING: FORT_CANNON 0x1000b170
 // "#"
 // GLOBAL: FORT_CANNON 0x1000b174
-char g_iniKeyDelim[4];
+char g_iniKeyDelim[2];
 // STRING: FORT_CANNON 0x1000b178
 // "main"
 // STRING: FORT_CANNON 0x1000b180

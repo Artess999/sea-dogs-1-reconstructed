@@ -725,12 +725,30 @@
    },
    {
     "section": ".data",
+    "text": "ffl",
+    "reference_game_count": 1,
+    "reference_raw_count_same_section": 1,
+    "our_count": 2,
+    "extra_count": 1,
+    "possible_service_occurrence": false
+   },
+   {
+    "section": ".data",
     "text": "l",
     "reference_game_count": 3,
     "reference_raw_count_same_section": 4,
     "our_count": 4,
     "extra_count": 1,
     "possible_service_occurrence": true
+   },
+   {
+    "section": ".data",
+    "text": "sun",
+    "reference_game_count": 1,
+    "reference_raw_count_same_section": 1,
+    "our_count": 2,
+    "extra_count": 1,
+    "possible_service_occurrence": false
    }
   ],
   "raw_service": {
@@ -740,11 +758,11 @@
    },
    "our_raw_counts_by_section": {
     ".rdata": 154,
-    ".data": 560
+    ".data": 562
    },
    "reference_unique_raw": 380,
    "our_unique_raw": 342,
-   "raw_strings_only_in_ours_count": 9,
+   "raw_strings_only_in_ours_count": 11,
    "raw_strings_only_in_reference_count": 60
   },
   "raw_only_in_ours": [
@@ -769,12 +787,22 @@
     "ref_count": 2
    },
    {
+    "text": "ffl",
+    "our_count": 2,
+    "ref_count": 1
+   },
+   {
+    "text": "sun",
+    "our_count": 2,
+    "ref_count": 1
+   },
+   {
     "text": " t",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "3k",
+    "text": "4k",
     "our_count": 1,
     "ref_count": 0
    },
@@ -3226,7 +3254,7 @@
    "pointer_refs": 0,
    "independent_refs": 2,
    "dead_no_xref": false,
-   "our_occurrences_same_section": 1
+   "our_occurrences_same_section": 2
   },
   {
    "ref_addr": "0x1001587c",
@@ -3245,7 +3273,7 @@
    "pointer_refs": 0,
    "independent_refs": 2,
    "dead_no_xref": false,
-   "our_occurrences_same_section": 1
+   "our_occurrences_same_section": 2
   },
   {
    "ref_addr": "0x10015880",
@@ -4306,7 +4334,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_ammoItemNameCannonballs",
    "reason": "",
    "code_refs": 3,
    "pointer_refs": 0,
@@ -4325,7 +4353,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_ammoItemNameGrapes",
    "reason": "",
    "code_refs": 3,
    "pointer_refs": 0,
@@ -4344,7 +4372,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_ammoItemNameKnippels",
    "reason": "",
    "code_refs": 3,
    "pointer_refs": 0,
@@ -4363,7 +4391,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_ammoItemNameBombs",
    "reason": "",
    "code_refs": 3,
    "pointer_refs": 0,
@@ -7484,7 +7512,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_defaultFieldValue",
    "reason": "",
    "code_refs": 45,
    "pointer_refs": 0,

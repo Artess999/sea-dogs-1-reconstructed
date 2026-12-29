@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "FORT_CANNON.h"
-static char g_iniKeyDelim[4] = "#";
+static char g_iniKeyDelim[2] = "#";
 
 static int g_unusedConst64A = 0x40;
 static int g_unusedConst64B = 0x40;

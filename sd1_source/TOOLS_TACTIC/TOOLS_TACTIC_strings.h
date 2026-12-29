@@ -9,4 +9,3 @@ extern int g_formation5[6][5];
 extern int g_formation6[6][6];
 extern int g_formation7[6][7];
 extern int g_formation8[6][8];
-extern char g_strDltExtension[5];

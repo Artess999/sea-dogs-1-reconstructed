@@ -274,6 +274,8 @@ dword g_backgroundOffsetY;
 // "ABCD"
 // STRING: RANSACK 0x100180fc
 // "%s"
+// GLOBAL: RANSACK 0x10018100
+char *g_months[12];
 // STRING: RANSACK 0x10018130
 // "January"
 // STRING: RANSACK 0x10018138

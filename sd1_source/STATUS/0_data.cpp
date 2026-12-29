@@ -1,6 +1,8 @@
 #include <windows.h>
 #include "api2d.h"
 #include "STATUS.h"
+char *g_months[12] = {"January", "February", "March",     "April",   "May",      "June",
+                      "July",    "August",   "September", "October", "November", "December"};
 char g_strFormatInt4_0[12] = "%d,%d,%d,%d";
 char g_strFormatInt2_5[6] = "%d,%d";
 char g_strTokenDelimiters[17] = ".,;:\"'()^%$!?<>&";

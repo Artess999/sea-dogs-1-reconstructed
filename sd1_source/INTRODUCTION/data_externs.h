@@ -4,8 +4,8 @@
 #define _INTRO_DATA_EXTERNS_H_
 
 extern char g_strDefaultValue[2];
-extern char g_iniKeyDelim[4];
-extern char g_atKeyDelim[4];
+extern char g_iniKeyDelim[2];
+extern char g_atKeyDelim[2];
 
 extern int g_unkE834;
 extern int g_unkE838;

@@ -470,7 +470,7 @@
 // STRING: TARGET 0x1000e068
 // "#"
 // GLOBAL: TARGET 0x1000e06c
-char g_iniTagDelimiter[4];
+char g_iniTagDelimiter[2];
 // STRING: TARGET 0x1000e070
 // "main"
 // STRING: TARGET 0x1000e078
@@ -863,8 +863,6 @@ char g_strDefaultFieldValue[2];
 
 // Data: BSS globals.
 
-// GLOBAL: TARGET 0x1000ea12
-char g_strSpace[2];
 // GLOBAL: TARGET 0x1000f540
 TARGET_DEFAULT Default;
 // GLOBAL: TARGET 0x1000f870

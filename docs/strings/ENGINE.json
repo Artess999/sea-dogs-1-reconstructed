@@ -823,8 +823,8 @@
     "text": "\n",
     "reference_game_count": 1,
     "reference_raw_count_same_section": 10,
-    "our_count": 16,
-    "extra_count": 15,
+    "our_count": 10,
+    "extra_count": 9,
     "possible_service_occurrence": true
    },
    {
@@ -844,12 +844,12 @@
    },
    "our_raw_counts_by_section": {
     ".rdata": 906,
-    ".data": 582
+    ".data": 577
    },
    "reference_unique_raw": 747,
-   "our_unique_raw": 766,
-   "raw_strings_only_in_ours_count": 201,
-   "raw_strings_only_in_reference_count": 204
+   "our_unique_raw": 765,
+   "raw_strings_only_in_ours_count": 202,
+   "raw_strings_only_in_reference_count": 203
   },
   "raw_only_in_ours": [
    {
@@ -868,8 +868,8 @@
     "ref_count": 2
    },
    {
-    "text": "\n",
-    "our_count": 17,
+    "text": "?",
+    "our_count": 13,
     "ref_count": 10
    },
    {
@@ -878,8 +878,8 @@
     "ref_count": 4
    },
    {
-    "text": "?",
-    "our_count": 12,
+    "text": "\n",
+    "our_count": 11,
     "ref_count": 10
    },
    {
@@ -903,22 +903,22 @@
     "ref_count": 4
    },
    {
+    "text": "0A",
+    "our_count": 6,
+    "ref_count": 1
+   },
+   {
     "text": "&@",
     "our_count": 5,
     "ref_count": 0
    },
    {
-    "text": "0A",
-    "our_count": 5,
-    "ref_count": 1
-   },
-   {
-    "text": "1A",
+    "text": "&A",
     "our_count": 5,
     "ref_count": 0
    },
    {
-    "text": "2A",
+    "text": "(A",
     "our_count": 5,
     "ref_count": 0
    },
@@ -943,16 +943,6 @@
     "ref_count": 1
    },
    {
-    "text": "%A",
-    "our_count": 4,
-    "ref_count": 0
-   },
-   {
-    "text": "&A",
-    "our_count": 4,
-    "ref_count": 0
-   },
-   {
     "text": "&C",
     "our_count": 4,
     "ref_count": 3
@@ -963,17 +953,12 @@
     "ref_count": 0
    },
    {
-    "text": "(A",
-    "our_count": 4,
-    "ref_count": 0
-   },
-   {
-    "text": "+A",
-    "our_count": 4,
-    "ref_count": 0
-   },
-   {
     "text": "/A",
+    "our_count": 4,
+    "ref_count": 0
+   },
+   {
+    "text": "1A",
     "our_count": 4,
     "ref_count": 0
    },
@@ -983,12 +968,37 @@
     "ref_count": 2
    },
    {
-    "text": "4A",
+    "text": "2A",
     "our_count": 4,
     "ref_count": 0
    },
    {
+    "text": "3A",
+    "our_count": 4,
+    "ref_count": 1
+   },
+   {
     "text": "$A",
+    "our_count": 3,
+    "ref_count": 0
+   },
+   {
+    "text": "%A",
+    "our_count": 3,
+    "ref_count": 0
+   },
+   {
+    "text": ")A",
+    "our_count": 3,
+    "ref_count": 0
+   },
+   {
+    "text": "*A",
+    "our_count": 3,
+    "ref_count": 0
+   },
+   {
+    "text": "+A",
     "our_count": 3,
     "ref_count": 0
    },
@@ -998,14 +1008,14 @@
     "ref_count": 0
    },
    {
-    "text": "3A",
+    "text": "3C",
     "our_count": 3,
     "ref_count": 1
    },
    {
-    "text": "3C",
+    "text": "4A",
     "our_count": 3,
-    "ref_count": 1
+    "ref_count": 0
    },
    {
     "text": "5A",
@@ -1013,29 +1023,19 @@
     "ref_count": 1
    },
    {
-    "text": "jB",
-    "our_count": 3,
-    "ref_count": 0
-   },
-   {
-    "text": " A",
-    "our_count": 2,
-    "ref_count": 0
-   },
-   {
     "text": "\"@",
     "our_count": 2,
     "ref_count": 1
    },
    {
-    "text": "#A",
+    "text": ",A",
     "our_count": 2,
-    "ref_count": 0
+    "ref_count": 1
    },
    {
-    "text": ")A",
+    "text": "6A",
     "our_count": 2,
-    "ref_count": 0
+    "ref_count": 1
    },
    {
     "text": "<@",
@@ -1043,7 +1043,12 @@
     "ref_count": 0
    },
    {
-    "text": "M@",
+    "text": "?jB",
+    "our_count": 2,
+    "ref_count": 0
+   },
+   {
+    "text": "T@",
     "our_count": 2,
     "ref_count": 0
    },
@@ -1068,7 +1073,12 @@
     "ref_count": 0
    },
    {
-    "text": "\tC",
+    "text": "\t A",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": " \tC",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1088,12 +1098,12 @@
     "ref_count": 0
    },
    {
-    "text": " &A",
+    "text": " %A",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": " )A",
+    "text": " /A",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1108,17 +1118,7 @@
     "ref_count": 0
    },
    {
-    "text": " 2A",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
     "text": " 2C",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": " 3A",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1133,7 +1133,17 @@
     "ref_count": 0
    },
    {
-    "text": "!A",
+    "text": " A",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": " W@",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "#A",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1143,12 +1153,7 @@
     "ref_count": 0
    },
    {
-    "text": "$b@",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "%~B",
+    "text": "$J@",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1183,7 +1188,7 @@
     "ref_count": 0
    },
    {
-    "text": "*A",
+    "text": "(jB",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1203,17 +1208,7 @@
     "ref_count": 0
    },
    {
-    "text": "0\"A",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
     "text": "0$A",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "0%A",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1228,12 +1223,12 @@
     "ref_count": 0
    },
    {
-    "text": "0'A",
+    "text": "0'C",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "0'C",
+    "text": "0)A",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1243,22 +1238,12 @@
     "ref_count": 0
    },
    {
-    "text": "0.A",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "0/A",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
     "text": "0/C",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "06A",
+    "text": "02A",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1274,11 +1259,6 @@
    },
    {
     "text": "4AC",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "7`@",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1308,16 +1288,6 @@
     "ref_count": 0
    },
    {
-    "text": "8J@",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "9~B",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
     "text": ";RemoveLight(long Layer_code, long id < 0)",
     "our_count": 1,
     "ref_count": 0
@@ -1333,7 +1303,7 @@
     "ref_count": 0
    },
    {
-    "text": "?sqrt",
+    "text": "= A",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1344,6 +1314,11 @@
    },
    {
     "text": "@ C",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "@\"A",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1368,12 +1343,7 @@
     "ref_count": 0
    },
    {
-    "text": "@'A",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "@(A",
+    "text": "@&A",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1388,17 +1358,7 @@
     "ref_count": 0
    },
    {
-    "text": "@*A",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
     "text": "@*C",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "@+A",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1423,12 +1383,17 @@
     "ref_count": 0
    },
    {
+    "text": "@2A",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
     "text": "@3A",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "@5A",
+    "text": "@4A",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1463,12 +1428,17 @@
     "ref_count": 0
    },
    {
-    "text": "F@",
+    "text": "Db@",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "GC",
+    "text": "E~B",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "F@",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1503,17 +1473,22 @@
     "ref_count": 0
    },
    {
-    "text": "J@",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
     "text": "LAC",
     "our_count": 1,
     "ref_count": 0
    },
    {
     "text": "M-@",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "M@",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "N@",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1533,12 +1508,12 @@
     "ref_count": 0
    },
    {
-    "text": "P%A",
+    "text": "P$A",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "P&A",
+    "text": "P%A",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1568,22 +1543,12 @@
     "ref_count": 0
    },
    {
-    "text": "P2A",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "P4A",
+    "text": "P6A",
     "our_count": 1,
     "ref_count": 0
    },
    {
     "text": "Seadogs v 1.0",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "T@",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1598,7 +1563,7 @@
     "ref_count": 0
    },
    {
-    "text": "W@",
+    "text": "W`@",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1628,7 +1593,12 @@
     "ref_count": 0
    },
    {
-    "text": "Xb@",
+    "text": "XJ@",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "Y~B",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1648,12 +1618,32 @@
     "ref_count": 0
    },
    {
+    "text": "`#A",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "`'A",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "`(A",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
     "text": "`)A",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "`,A",
+    "text": "`*A",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "`+A",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1664,11 +1654,6 @@
    },
    {
     "text": "`.C",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "`/A",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1693,12 +1678,12 @@
     "ref_count": 0
    },
    {
-    "text": "`6A",
+    "text": "`5A",
     "our_count": 1,
     "ref_count": 0
    },
    {
-    "text": "`T@",
+    "text": "`6A",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1778,7 +1763,7 @@
     "ref_count": 0
    },
    {
-    "text": "p(A",
+    "text": "p'A",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1788,12 +1773,7 @@
     "ref_count": 0
    },
    {
-    "text": "p)A",
-    "our_count": 1,
-    "ref_count": 0
-   },
-   {
-    "text": "p*A",
+    "text": "p,A",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1803,12 +1783,27 @@
     "ref_count": 0
    },
    {
+    "text": "p/A",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
     "text": "p/C",
     "our_count": 1,
     "ref_count": 0
    },
    {
+    "text": "p2A",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
     "text": "p3C",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "p4A",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1819,6 +1814,11 @@
    },
    {
     "text": "pAENGINE::SpriteLock(long id)",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "pGC",
     "our_count": 1,
     "ref_count": 0
    },
@@ -1853,6 +1853,11 @@
     "ref_count": 0
    },
    {
+    "text": "xb@",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
     "text": "yDRemoveLight(long Layer_code, long id)",
     "our_count": 1,
     "ref_count": 0
@@ -1862,7 +1867,7 @@
    {
     "text": "A",
     "ref_count": 206,
-    "our_count": 84
+    "our_count": 83
    },
    {
     "text": "B",
@@ -1897,7 +1902,7 @@
    {
     "text": "0@",
     "ref_count": 6,
-    "our_count": 0
+    "our_count": 1
    },
    {
     "text": "0C",
@@ -1997,7 +2002,7 @@
    {
     "text": "/@",
     "ref_count": 3,
-    "our_count": 1
+    "our_count": 0
    },
    {
     "text": "<A",
@@ -2166,11 +2171,6 @@
    },
    {
     "text": "rb",
-    "ref_count": 2,
-    "our_count": 1
-   },
-   {
-    "text": "sqrt",
     "ref_count": 2,
     "our_count": 1
    },
@@ -3418,7 +3418,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_strTraceServerHardwareRestart",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -3438,7 +3438,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_strTraceServerRealize",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -3458,7 +3458,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_strTraceServerRealizeCore",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -3498,7 +3498,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_strTraceServerProcessSystemMessages",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -3518,7 +3518,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": null,
+   "symbol": "g_strTraceServerProcessMessages",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -11317,7 +11317,7 @@
    "evidence": [
     "IDENTITY"
    ],
-   "symbol": null,
+   "symbol": "g_strTraceServerInit",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -11739,7 +11739,7 @@
    "evidence": [
     "IDENTITY"
    ],
-   "symbol": null,
+   "symbol": "g_strTraceServerExecute",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -11799,13 +11799,13 @@
    "evidence": [
     "IDENTITY"
    ],
-   "symbol": null,
+   "symbol": "g_strTraceNewline",
    "reason": "",
    "code_refs": 10,
    "pointer_refs": 0,
    "independent_refs": 10,
    "dead_no_xref": false,
-   "our_occurrences_same_section": 16,
+   "our_occurrences_same_section": 10,
    "note": "POOLED_EQUAL_REFS_NOT_PROOF"
   },
   {

@@ -118,4 +118,4 @@ int g_unk_1fa2c = 0;
 int g_unk_1fa30 = 0;
 int g_unk_1fa34 = 0;
 int g_unk_1fa38 = 0x10;
-char g_imageNameDelimiter[4] = ",";
+char g_imageNameDelimiter[2] = ",";

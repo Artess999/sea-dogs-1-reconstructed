@@ -10076,7 +10076,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_strZero",
    "reason": "",
    "code_refs": 45,
    "pointer_refs": 0,
@@ -22973,7 +22973,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_strTokenDelimiters",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -23261,7 +23261,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_strFormatInt4_0",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -23299,7 +23299,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_strFormatInt2_5",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,

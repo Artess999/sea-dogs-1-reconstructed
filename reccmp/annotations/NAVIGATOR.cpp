@@ -958,6 +958,8 @@ char g_ammoItemNameBombs[6];
 // "id = %d, x = %.2f, y = %.2f, z = %.2f\n"
 // STRING: NAVIGATOR 0x10015c4c
 // "player_PTR->v_location.y = %.2f\n"
+// GLOBAL: NAVIGATOR 0x10015c90
+char *g_months[12];
 // STRING: NAVIGATOR 0x10015cc0
 // "January"
 // STRING: NAVIGATOR 0x10015cc8

@@ -1069,8 +1069,6 @@ int g_formation8;
 // "l"
 // STRING: TOOLS_TACTIC 0x1000eee0
 // "l"
-// GLOBAL: TOOLS_TACTIC 0x1000f04a
-char g_strSpace[2];
 // GLOBAL: TOOLS_TACTIC 0x1000fbb0
 VAPI * g_widgetApi;
 // GLOBAL: TOOLS_TACTIC 0x1000fbb4

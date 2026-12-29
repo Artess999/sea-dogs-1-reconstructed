@@ -455,7 +455,7 @@
     "ref_count": 0
    },
    {
-    "text": "3k",
+    "text": "4k",
     "our_count": 1,
     "ref_count": 0
    },
@@ -3099,7 +3099,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_actionLogTerminalLookup",
    "reason": "",
    "code_refs": 30,
    "pointer_refs": 0,
@@ -3118,7 +3118,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_actionLogTerminalCreate",
    "reason": "",
    "code_refs": 27,
    "pointer_refs": 0,
@@ -3137,7 +3137,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_actionLogArgType",
    "reason": "",
    "code_refs": 24,
    "pointer_refs": 0,
@@ -5494,7 +5494,7 @@
    "evidence": [
     "IDENTITY"
    ],
-   "symbol": null,
+   "symbol": "g_menuEsc",
    "reason": "",
    "code_refs": 1,
    "pointer_refs": 0,
@@ -5513,7 +5513,7 @@
    "evidence": [
     "IDENTITY"
    ],
-   "symbol": null,
+   "symbol": "g_menuStatus",
    "reason": "",
    "code_refs": 1,
    "pointer_refs": 0,
@@ -5722,7 +5722,7 @@
    "evidence": [
     "IDENTITY"
    ],
-   "symbol": null,
+   "symbol": "g_menuQuit",
    "reason": "",
    "code_refs": 1,
    "pointer_refs": 0,
@@ -5779,7 +5779,7 @@
    "evidence": [
     "IDENTITY"
    ],
-   "symbol": null,
+   "symbol": "g_menuReturn",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -9007,7 +9007,7 @@
    "evidence": [
     "IDENTITY"
    ],
-   "symbol": null,
+   "symbol": "g_iniHashDelimiter",
    "reason": "",
    "code_refs": 1,
    "pointer_refs": 0,
@@ -9746,7 +9746,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_scriptRecordPathFormat",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,

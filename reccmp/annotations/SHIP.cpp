@@ -1316,7 +1316,7 @@
 // "#"
 
 // GLOBAL: SHIP 0x1001d214
-char g_iniHashDelimiter[4];
+char g_iniHashDelimiter[2];
 
 // STRING: SHIP 0x1001d218
 // "main"
@@ -1345,6 +1345,8 @@ char g_iniHashDelimiter[4];
 // STRING: SHIP 0x1001d278
 // "%d,%d"
 
+// GLOBAL: SHIP 0x1001d280
+char *g_months[12];
 // STRING: SHIP 0x1001d2b0
 // "January"
 
@@ -1607,7 +1609,7 @@ char g_iniHashDelimiter[4];
 // STRING: SHIP 0x1001d6c0
 // "l_l_fff"
 // GLOBAL: SHIP 0x1001d6c8
-char g_strFormatLong[4];
+char g_strFormatLong[2];
 
 // STRING: SHIP 0x1001d6cc
 // "l"

@@ -21,9 +21,6 @@ extern const char g_strTraceSoundExecute[26];
 
 extern char *g04_iniKeys[17];
 
-extern char g_strNoneAlt[5];
-extern char g_strNone[5];
-
 extern char g_strScreenshotTgaName[13];
 
 extern char g_strTraceServerInit[15];

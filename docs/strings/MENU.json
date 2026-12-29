@@ -1184,7 +1184,7 @@
     "ref_count": 0
    },
    {
-    "text": "3k",
+    "text": "4k",
     "our_count": 1,
     "ref_count": 0
    },
@@ -5264,7 +5264,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_strMapDataFile",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -5283,7 +5283,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_strResourceIniMapparamIni",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -5302,7 +5302,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_strMapDataTarget",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -5321,7 +5321,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_strMapDataBackup",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -5340,7 +5340,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_strResourceIniMapparamIniTarget",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -5359,7 +5359,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_strResourceIniMapparamBackup",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -11252,7 +11252,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_strFormatFloat2",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -14888,7 +14888,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_str0",
    "reason": "",
    "code_refs": 45,
    "pointer_refs": 0,
@@ -15726,7 +15726,7 @@
    "evidence": [
     "IDENTITY"
    ],
-   "symbol": null,
+   "symbol": "g_strTemplateCloseMarker",
    "reason": "",
    "code_refs": 1,
    "pointer_refs": 0,
@@ -15916,7 +15916,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_strFormatInt4_3",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,

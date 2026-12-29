@@ -3688,7 +3688,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_defaultFieldValue",
    "reason": "",
    "code_refs": 45,
    "pointer_refs": 0,

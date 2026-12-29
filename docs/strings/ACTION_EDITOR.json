@@ -6571,7 +6571,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": null,
+   "symbol": "g_questPathFormatHeader",
    "reason": "",
    "code_refs": 3,
    "pointer_refs": 0,

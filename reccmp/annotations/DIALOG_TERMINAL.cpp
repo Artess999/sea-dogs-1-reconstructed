@@ -276,7 +276,7 @@ char g_tagSeparators[4];
 // STRING: DIALOG_TERMINAL 0x1000d368
 // "#"
 // GLOBAL: DIALOG_TERMINAL 0x1000d36c
-char g_iniKeyDelim[4];
+char g_iniKeyDelim[2];
 // STRING: DIALOG_TERMINAL 0x1000d370
 // "main"
 // STRING: DIALOG_TERMINAL 0x1000d378
@@ -288,7 +288,7 @@ char g_iniKeyDelim[4];
 // STRING: DIALOG_TERMINAL 0x1000d38c
 // "@"
 // GLOBAL: DIALOG_TERMINAL 0x1000d390
-char g_iniAtKeyDelim[4];
+char g_iniAtKeyDelim[2];
 // STRING: DIALOG_TERMINAL 0x1000d394
 // "@"
 // STRING: DIALOG_TERMINAL 0x1000d398

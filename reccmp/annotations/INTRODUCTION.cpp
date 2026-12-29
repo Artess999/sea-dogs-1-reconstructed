@@ -870,7 +870,7 @@ char g_strDefaultValue[2];
 // STRING: INTRODUCTION 0x1000e764
 // "#"
 // GLOBAL: INTRODUCTION 0x1000e768
-char g_iniKeyDelim[4];
+char g_iniKeyDelim[2];
 // STRING: INTRODUCTION 0x1000e76c
 // "main"
 // STRING: INTRODUCTION 0x1000e774
@@ -882,7 +882,7 @@ char g_iniKeyDelim[4];
 // STRING: INTRODUCTION 0x1000e788
 // "@"
 // GLOBAL: INTRODUCTION 0x1000e78c
-char g_atKeyDelim[4];
+char g_atKeyDelim[2];
 // STRING: INTRODUCTION 0x1000e790
 // "@"
 // STRING: INTRODUCTION 0x1000e794
