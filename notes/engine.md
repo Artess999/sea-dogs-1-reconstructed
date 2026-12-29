@@ -61,14 +61,16 @@ differences are compiler tie-breaks and implementation-detail residues.
   - `ENGINE_FONT_MANAGER` ctor `0x40d590` zeros vertices `+0x404..+0x4c3`
     and writes vertex color fields `+0x40c/+0x410/+0x414/+0x418` stride 0x20;
     temp/glyph/clip rects are `+0x4c4/+0x4d4/+0x4e4`.
-  - `ENGINE_API_OBJECT` keeps the placeholder arrays (`m_pad_04`, `m_unk_1C`,
-    `m_unk_C4`, `m_unk_128..130`; size 0x160): splitting `+0x1C..+0x83` into
-    the canonical `GAME_ENTITY` prefix fields changes VC6's
-    `SERVER::Realize_Layers` instruction order (one `mov eax,[ebp-0x28]` /
-    `mov edi,[ebp-0x2c]` swap) and drops that row's raw match to 99.79%
-    (`100.00%*`, effective 1.0). The `m_id`/`m_serviceId` and
-    `pad_0C4`/`unk_E4`/`pad_0E8` renames alone keep it at 100%; the whole view
-    migration is left reverted for a uniform class layout description.
+  - `ENGINE_API_OBJECT` (size 0x160) now uses the canonical `GAME_ENTITY`
+    fields: `m_id`/`m_serviceId` at `+0x04`/`+0x08`, the shared prefix
+    `unk_1C`/`m_refId`/`unk_24`/`m_level`/`pad_02C`/`m_linkId`/`pad_038`/
+    `m_categoryFlags`/`pad_044`/`m_owner`/`pad_054`/`unk_7C`/`pad_080` at
+    `+0x1C..+0x83`, `pad_0C4`/`unk_E4`/`pad_0E8` at `+0xC4..+0x103`, and
+    `CVECTOR unk_128` at `+0x128..+0x133`. Moving the `G02_ServerLimits`
+    declaration next to its `SERVER::Realize_Layers` use preserves the
+    reference inner-loop exit reload order (`mov edi,[ebp-0x2c]` before
+    `mov eax,[ebp-0x28]`); all 560 ENGINE rows match baseline (including
+    `Realize_Layers` at 100%).
 - `/OPT:ICF` + `/O2` default function-level COMDAT reproduces the reference's
   folded identical virtual/default stubs and yields **13/13 vtables at 100%**.
   `/Gy-` is not accepted by VC6 (`D4002 ignoring unknown option '/G-'`), and

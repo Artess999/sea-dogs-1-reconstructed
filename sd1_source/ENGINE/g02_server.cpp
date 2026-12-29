@@ -6,15 +6,6 @@
 #include "game_entity.h"
 #include "g02_server.h"
 
-// Capacity of the SERVER core slot/index tables (m_cores, m_coreIndexMap).
-struct G02_ServerLimits
-{
-    enum
-    {
-        CoreSlotCount = 1024,
-    };
-};
-
 // ---------------------------------------------------------------------------
 // Group-owned globals.
 // ---------------------------------------------------------------------------
@@ -279,8 +270,8 @@ int SERVER::HardwareRestart()
         m_api.m_texture = g_geometryCache.LoadFile(g_strCursorClf, -1);
         m_api.m_flags = 18;
         m_api.m_boundsRadius =
-            ViewAs<G04_CACHE>(&g_geometryCache)->GetBounds((int)m_api.m_texture, &m_api.m_boundsA0, &m_api.m_boundsB0);
-        memset(&m_api.m_unk_128, 0, 12);
+            ViewAs<G04_CACHE>(&g_geometryCache)->GetBounds((int)m_api.m_texture, m_api.m_boundsA.v, m_api.m_boundsB.v);
+        memset(&m_api.unk_128, 0, 12);
         m_api.m_cameraPosZ = 2.0f;
         m_api.m_cameraPosX = -0.2f;
         m_api.m_cameraPosY = 0.2f;
@@ -449,8 +440,8 @@ int SERVER::Init(HWND hwnd)
         m_api.m_texture = g_geometryCache.LoadFile(g_strCursorClfAlt, -1);
         m_api.m_flags = 18;
         m_api.m_boundsRadius =
-            ViewAs<G04_CACHE>(&g_geometryCache)->GetBounds((int)m_api.m_texture, &m_api.m_boundsA0, &m_api.m_boundsB0);
-        memset(&m_api.m_unk_128, 0, 12);
+            ViewAs<G04_CACHE>(&g_geometryCache)->GetBounds((int)m_api.m_texture, m_api.m_boundsA.v, m_api.m_boundsB.v);
+        memset(&m_api.unk_128, 0, 12);
         m_api.m_cameraPosZ = 2.0f;
         m_api.m_cameraPosX = -0.2f;
         m_api.m_cameraPosY = 0.2f;
@@ -890,6 +881,15 @@ void SERVER::Realize_Core()
         throw;
     }
 }
+
+// Capacity of the SERVER core slot/index tables (m_cores, m_coreIndexMap).
+struct G02_ServerLimits
+{
+    enum
+    {
+        CoreSlotCount = 1024,
+    };
+};
 
 // ---------------------------------------------------------------------------
 // 0x4205C0

@@ -33,6 +33,7 @@ struct IDirect3DDevice3;
 struct IDirect3DViewport3;
 struct IDirectDrawClipper;
 class FontTexturePage;
+class PLAYER;
 
 // ---------------------------------------------------------------------------
 // Indexed data file reader (embedded in SERVER at +0x0824).
@@ -111,24 +112,33 @@ public:
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
-    dword m_pad_04[2];     // +0x04 .. +0x0B
-    dword m_flags;         // +0x0C
-    int m_texture;         // +0x10 (-1 when no cursor texture)
-    dword m_unk_14;        // +0x14
-    dword m_active;        // +0x18 (1)
-    byte m_unk_1C[0x68];   // +0x1C .. +0x83
-    int m_matrix[16];      // +0x84 .. +0xC3 (camera matrix)
-    byte m_unk_C4[0x40];   // +0xC4 .. +0x103
+    dword m_id;             // +0x04
+    dword m_serviceId;      // +0x08
+    dword m_flags;          // +0x0C
+    int m_texture;          // +0x10 (-1 when no cursor texture)
+    dword m_unk_14;         // +0x14
+    dword m_active;         // +0x18 (1)
+    dword unk_1C;           // +0x1C
+    dword m_refId;          // +0x20
+    dword unk_24;           // +0x24
+    dword m_level;          // +0x28
+    byte pad_02C[0x08];     // +0x2C .. +0x33
+    long m_linkId;          // +0x34
+    byte pad_038[0x08];     // +0x38 .. +0x3F
+    dword m_categoryFlags;  // +0x40
+    byte pad_044[0x0C];     // +0x44 .. +0x4F
+    PLAYER *m_owner;        // +0x50
+    byte pad_054[0x28];     // +0x54 .. +0x7B
+    dword unk_7C;           // +0x7C
+    byte pad_080[0x04];     // +0x80 .. +0x83
+    int m_matrix[16];       // +0x84 .. +0xC3 (camera matrix)
+    byte pad_0C4[0x20];     // +0xC4 .. +0xE3
+    float unk_E4;           // +0xE4
+    byte pad_0E8[0x1C];     // +0xE8 .. +0x103
     dword m_angles[3];     // +0x104 .. +0x10F
-    float m_boundsB0;      // +0x110
-    float m_boundsB1;      // +0x114
-    dword m_boundsB2;      // +0x118
-    float m_boundsA0;      // +0x11C
-    int m_boundsA1;        // +0x120
-    dword m_boundsA2;      // +0x124
-    int m_unk_128;         // +0x128
-    int m_unk_12C;         // +0x12C
-    int m_unk_130;         // +0x130
+    CVECTOR m_boundsB;     // +0x110 .. +0x11B
+    CVECTOR m_boundsA;     // +0x11C .. +0x127
+    CVECTOR unk_128;       // +0x128 .. +0x133
     float m_boundsRadius;  // +0x134
     dword m_unk_138;       // +0x138
     dword m_unk_13C;       // +0x13C
