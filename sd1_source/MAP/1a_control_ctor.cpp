@@ -12,7 +12,7 @@ CButton::CButton(API2D *api2d)
     unk_17C = 0;
     m_result = 0;
     m_callback = 0;
-    strcpy(m_title, g_buttonDefaultTitle);
+    strcpy(m_title, "click");
 }
 
 CEdit::CEdit()

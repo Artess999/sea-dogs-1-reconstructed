@@ -34,7 +34,7 @@ UI_DIALOG_WINDOW::~UI_DIALOG_WINDOW()
 void UI_DIALOG_WINDOW::Create()
 {
     m_ui2d = new UI_2D(g_api, 0);
-    m_frameImage = TWN_CreateImage(g_townPath->GetKey(g_strMessageBox, g_strBackground), g_pathPrefix);
+    m_frameImage = TWN_CreateImage(g_townPath->GetKey("MessageBox", "background"), g_pathPrefix);
     m_offsetX = 0;
     m_offsetY = 0;
     m_ui2d->SetViewport(0, 0);
@@ -42,18 +42,18 @@ void UI_DIALOG_WINDOW::Create()
     m_screenSurface = TWN_CreateSurface(&m_screenRect);
     m_backgroundSurface = TWN_CreateSurface(&m_screenRect);
     m_modal = 1;
-    g_townPath->GetRectKey(g_strMessageBox_2, g_strFonRect, reinterpret_cast<int *>(&m_frame), g_uiScaleX, g_uiScaleY);
-    m_editControl = (CEdit *)TWN_CreateText(g_strMessageBox_3, g_strEditText, m_backgroundSurface, 1,
-                                            (int)TWN_WindowEditNotify, (int)this, m_ui2d);
-    TWN_CreateButton(g_strMessageBox_4, g_strLbYes, -1, 0, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
+    g_townPath->GetRectKey("MessageBox", "fon_rect", reinterpret_cast<int *>(&m_frame), g_uiScaleX, g_uiScaleY);
+    m_editControl = (CEdit *)TWN_CreateText("MessageBox", "EditText", m_backgroundSurface, 1, (int)TWN_WindowEditNotify,
+                                            (int)this, m_ui2d);
+    TWN_CreateButton("MessageBox", "lb_Yes", -1, 0, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
                      reinterpret_cast<char *>(&m_slots[0]), m_ui2d);
-    TWN_CreateButton(g_strMessageBox_5, g_strLbOk, -1, 2, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
+    TWN_CreateButton("MessageBox", "lb_Ok", -1, 2, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
                      reinterpret_cast<char *>(&m_slots[2]), m_ui2d);
-    TWN_CreateButton(g_strMessageBox_6, g_strLbNo, -1, 1, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
+    TWN_CreateButton("MessageBox", "lb_No", -1, 1, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
                      reinterpret_cast<char *>(&m_slots[1]), m_ui2d);
-    TWN_CreateButton(g_strMessageBox_7, g_strLbCancel, -1, 3, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
+    TWN_CreateButton("MessageBox", "lb_Cancel", -1, 3, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
                      reinterpret_cast<char *>(&m_slots[3]), m_ui2d);
-    TWN_CreateButton(g_strMessageBox_8, g_strLbRetry, -1, 4, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
+    TWN_CreateButton("MessageBox", "lb_Retry", -1, 4, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
                      reinterpret_cast<char *>(&m_slots[4]), m_ui2d);
     m_buttonCount = 0;
 }
@@ -281,7 +281,7 @@ void __fastcall TWN_WindowEditNotify(CEdit *edit, UI_DIALOG_WINDOW *win)
     TWN_BlitScaled(win->m_screenSurface, win->m_backgroundSurface, &edit->m_rect, 0, 0, 0);
     int top = edit->m_rect.top;
     int lineHeight;
-    g_townFont->MeasureText(edit->m_fontName, edit->m_fontSize, 1, g_strSampleText, 0, &lineHeight);
+    g_townFont->MeasureText(edit->m_fontName, edit->m_fontSize, 1, "ABCD", 0, &lineHeight);
     int yOffset = (int)((edit->m_rect.bottom - edit->m_lineCount * lineHeight - edit->m_rect.top) * 0.5f);
     for (int lineIndex = edit->m_topLine; lineIndex < edit->m_topLine + edit->m_visibleLines; ++lineIndex)
     {
@@ -294,7 +294,7 @@ void __fastcall TWN_WindowEditNotify(CEdit *edit, UI_DIALOG_WINDOW *win)
             int x = (int)((edit->m_rect.left + edit->m_rect.right) * 0.5f);
             int y = top + yOffset + lineHeight * (lineIndex - edit->m_topLine);
             TWN_DrawText(g_townFont, edit->m_fontName, edit->m_fontSize, win->m_screenSurface, x, y, 1, 1,
-                         edit->m_color, g_strFormatStr, text);
+                         edit->m_color, "%s", text);
         }
     }
 }

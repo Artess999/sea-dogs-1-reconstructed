@@ -42,7 +42,7 @@ BOOL QUEST_EDITOR::Init(void *api)
     m_fontHeight = g_widget->m_fontHeight;
     m_api->GetScreenSize(screenSize);
     m_lineHeight = ((float)m_fontHeight * 2.0f) / screenSize[1];
-    strcpy(m_name, g_defaultQuestName);
+    strcpy(m_name, "none");
     BuildMenu();
 
     float middleBottom;
@@ -73,14 +73,14 @@ BOOL QUEST_EDITOR::Init(void *api)
     m_recordListRect = m_leftPaneRect;
     m_recordListRect.top = 0.5f;
 
-    m_questList = BuildList(m_questList, m_questListRect, g_questDirInitial, g_questFilterInitial);
+    m_questList = BuildList(m_questList, m_questListRect, "RESOURCE\\QUESTS", "*.ql");
 
     memset(m_buffer, 0, sizeof(m_buffer));
     m_used = 0;
     memset(&g_record, 0, sizeof(g_record));
     BuildContent();
     BuildQuestTypes();
-    g_questFile.SetDirectory(g_questDirectory);
+    g_questFile.SetDirectory("resource\\quests");
     return 1;
 }
 
@@ -137,11 +137,11 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                         break;
                     case 2:
                         m_editMode = 2;
-                        m_rightList = BuildList(m_rightList, m_rightPaneRect, g_beginDir, g_beginFilter);
+                        m_rightList = BuildList(m_rightList, m_rightPaneRect, "RESOURCE\\ACTIONS", "*.a");
                         break;
                     case 3:
                         m_editMode = 3;
-                        m_rightList = BuildList(m_rightList, m_rightPaneRect, g_completeDir, g_completeFilter);
+                        m_rightList = BuildList(m_rightList, m_rightPaneRect, "RESOURCE\\ACTIONS", "*.a");
                         break;
                     case 4:
                         m_editMode = -1;
@@ -175,7 +175,7 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
             {
                 strcpy(m_name, reinterpret_cast<QUEST_MESSAGE_LIST_TAIL *>(cursor.bytes)->text);
                 BuildMenu();
-                wsprintfA(g_textBuffer, g_questFileNameFormatList, m_name);
+                wsprintfA(g_textBuffer, "%s.ql", m_name);
                 g_questFile.Open(g_textBuffer);
                 BuildQuests();
                 return 0;
@@ -245,9 +245,8 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                                 m_rightMode = 5;
                                 if (m_rightList > 0)
                                     VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_rightList, 0);
-                                m_rightList = m_api->CreateEntityDefault(g_addressMakerType, 0x200, 0);
-                                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_rightList, m_id, g_addressMakerEventFormat,
-                                                              m_id);
+                                m_rightList = m_api->CreateEntityDefault("address_maker", 0x200, 0);
+                                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_rightList, m_id, "l", m_id);
                                 break;
                             case 13:
                                 m_rightMode = 2;
@@ -348,11 +347,11 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                 // The reference copies m_name onto itself here (original no-op).
                 strcpy(m_name, m_name);
                 BuildMenu();
-                wsprintfA(g_textBuffer, g_questFileNameFormat, m_name);
+                wsprintfA(g_textBuffer, "%s.ql", m_name);
                 g_questFile.Open(g_textBuffer);
                 BuildQuests();
                 BuildMenu();
-                m_questList = BuildList(m_questList, m_questListRect, g_questDirReload, g_questFilterReload);
+                m_questList = BuildList(m_questList, m_questListRect, "RESOURCE\\QUESTS", "*.ql");
                 VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_nameEdit, 0);
             }
 

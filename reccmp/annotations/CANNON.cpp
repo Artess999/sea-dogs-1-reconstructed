@@ -144,422 +144,422 @@
 
 // GLOBAL: CANNON 0x10013040
 char g_cannonballs[4][32];
-// GLOBAL: CANNON 0x100130c0
-char g_strDefaultShipName[2];
-// GLOBAL: CANNON 0x100130c4
-char g_strReloadspeed[12];
-// GLOBAL: CANNON 0x100130d0
-char g_strAccuracy[9];
-// GLOBAL: CANNON 0x100130dc
-char g_strCoordination[13];
-// GLOBAL: CANNON 0x100130ec
-char g_strTarget[7];
-// GLOBAL: CANNON 0x100130f4
-char g_strCameraFollow[14];
-// GLOBAL: CANNON 0x10013104
-char g_strPlane[6];
-// GLOBAL: CANNON 0x1001310c
-char g_strNavigator[10];
-// GLOBAL: CANNON 0x10013118
-char g_strFortCannon[12];
-// GLOBAL: CANNON 0x10013124
-char g_strFort[5];
-// GLOBAL: CANNON 0x1001312c
-char g_strFormatL[2];
-// GLOBAL: CANNON 0x10013130
-char g_strFormatL_2[2];
-// GLOBAL: CANNON 0x10013134
-char g_strFormatLl[3];
-// GLOBAL: CANNON 0x10013138
-char g_strGunReadyLeft[13];
-// GLOBAL: CANNON 0x10013148
-char g_strGunReadyRight[14];
-// GLOBAL: CANNON 0x10013158
-char g_strFormatS[2];
-// GLOBAL: CANNON 0x1001315c
-char g_strFormatS_2[2];
-// GLOBAL: CANNON 0x10013160
-char g_strBallistic[10];
-// GLOBAL: CANNON 0x1001316c
-char g_strFormatLFffFfFf[12];
-// GLOBAL: CANNON 0x10013178
-char g_strCanclouds[10];
-// GLOBAL: CANNON 0x10013184
-char g_strFormatFfffff[7];
-// GLOBAL: CANNON 0x1001318c
-char g_strSfire[6];
-// GLOBAL: CANNON 0x10013194
-char g_strFormatFf[3];
-// GLOBAL: CANNON 0x10013198
-char g_strResourceWorldsGoodsIdf[26];
-// GLOBAL: CANNON 0x100131b4
-char g_strName[5];
-// GLOBAL: CANNON 0x100131bc
-char g_strFirerangeModificator[22];
-// GLOBAL: CANNON 0x100131d4
-char g_strFormatF[2];
-// GLOBAL: CANNON 0x100131d8
-char g_strFormatL_3[2];
-// GLOBAL: CANNON 0x100131dc
-char g_strFormatF_2[2];
-// GLOBAL: CANNON 0x100131e0
-char g_strResourceWorldsCannonsIdf[28];
-// GLOBAL: CANNON 0x100131fc
-char g_strReloadtime[11];
-// GLOBAL: CANNON 0x10013208
-char g_strFirerange[10];
-// GLOBAL: CANNON 0x10013214
-char g_strDamage[7];
-// GLOBAL: CANNON 0x1001321c
-char g_strKnippels[9];
-// GLOBAL: CANNON 0x10013228
-char g_strFormatL_4[2];
-// GLOBAL: CANNON 0x1001322c
-char g_strGnr[4];
-// GLOBAL: CANNON 0x10013230
-char g_strGnr_2[4];
-// GLOBAL: CANNON 0x10013234
-char g_strModel[6];
-// GLOBAL: CANNON 0x1001323c
-char g_strFort_2[5];
-// GLOBAL: CANNON 0x10013244
-char g_strIsland[7];
-// GLOBAL: CANNON 0x1001324c
-char g_strFormatLl_2[3];
-// GLOBAL: CANNON 0x10013250
-char g_strFormatLl_3[3];
-// GLOBAL: CANNON 0x10013254
-char g_strGnr_3[4];
-// GLOBAL: CANNON 0x10013258
-char g_strGnr_4[4];
-// GLOBAL: CANNON 0x1001325c
-char g_strFormatFlagShipStr[12];
-// GLOBAL: CANNON 0x10013268
-char g_strFormatS_3[2];
-// GLOBAL: CANNON 0x1001326c
-char g_strSquadControl[14];
-// GLOBAL: CANNON 0x1001327c
-char g_strFormatLl_4[3];
-// GLOBAL: CANNON 0x1001329c
-char g_strControlsIni[26];
-// GLOBAL: CANNON 0x100132b8
-char g_strFormatControlInt[10];
-// GLOBAL: CANNON 0x100132c4
-char g_strControls[9];
-// GLOBAL: CANNON 0x100132d0
-char g_strFormatInt5[15];
-// GLOBAL: CANNON 0x10013310
-char g_strJanuary[8];
-// GLOBAL: CANNON 0x10013318
-char g_strFebruary[9];
-// GLOBAL: CANNON 0x10013324
-char g_strMarch[6];
-// GLOBAL: CANNON 0x1001332c
-char g_strApril[6];
-// GLOBAL: CANNON 0x10013334
-char g_strMay[4];
-// GLOBAL: CANNON 0x10013338
-char g_strJune[5];
-// GLOBAL: CANNON 0x10013340
-char g_strJuly[5];
-// GLOBAL: CANNON 0x10013348
-char g_strAugust[7];
-// GLOBAL: CANNON 0x10013350
-char g_strSeptember[10];
-// GLOBAL: CANNON 0x1001335c
-char g_strOctober[8];
-// GLOBAL: CANNON 0x10013364
-char g_strNovember[9];
-// GLOBAL: CANNON 0x10013370
-char g_strDecember[9];
-// GLOBAL: CANNON 0x1001337c
-char g_strFormatDate[17];
-// GLOBAL: CANNON 0x10013390
-char g_strResourceWorldsShipsIdf[26];
-// GLOBAL: CANNON 0x100133ac
-char g_strClass[6];
-// GLOBAL: CANNON 0x100133b4
-char g_strFormatInt[3];
-// GLOBAL: CANNON 0x100133b8
-char g_strClass_2[6];
-// GLOBAL: CANNON 0x100133c0
-char g_strFormatInt_2[3];
-// GLOBAL: CANNON 0x100133c4
-char g_strName_2[5];
-// GLOBAL: CANNON 0x100133cc
-char g_strType[5];
-// GLOBAL: CANNON 0x100133d4
-char g_strFormatInt_3[3];
-// GLOBAL: CANNON 0x100133d8
-char g_strCapacity[9];
-// GLOBAL: CANNON 0x100133e4
-char g_strFormatInt_4[3];
-// GLOBAL: CANNON 0x100133e8
-char g_strMaxcrew[8];
-// GLOBAL: CANNON 0x100133f0
-char g_strFormatInt_5[3];
-// GLOBAL: CANNON 0x100133f4
-char g_strMincrew[8];
-// GLOBAL: CANNON 0x100133fc
-char g_strFormatInt_6[3];
-// GLOBAL: CANNON 0x10013400
-char g_strLength[7];
-// GLOBAL: CANNON 0x10013408
-char g_strFormatFloat[3];
-// GLOBAL: CANNON 0x1001340c
-char g_strSpeedrate[10];
-// GLOBAL: CANNON 0x10013418
-char g_strFormatFloat_2[3];
-// GLOBAL: CANNON 0x1001341c
-char g_strTurnrate[9];
-// GLOBAL: CANNON 0x10013428
-char g_strFormatInt_7[3];
-// GLOBAL: CANNON 0x1001342c
-char g_strHitpoint[9];
-// GLOBAL: CANNON 0x10013438
-char g_strFormatInt2[6];
-// GLOBAL: CANNON 0x10013440
-char g_strDraft[6];
-// GLOBAL: CANNON 0x10013448
-char g_strFormatInt_8[3];
-// GLOBAL: CANNON 0x1001344c
-char g_strDamagemin[10];
-// GLOBAL: CANNON 0x10013458
-char g_strFormatInt3[9];
-// GLOBAL: CANNON 0x10013464
-char g_strCannonback[11];
-// GLOBAL: CANNON 0x10013470
-char g_strFormatInt_9[3];
-// GLOBAL: CANNON 0x10013474
-char g_strCannonforward[14];
-// GLOBAL: CANNON 0x10013484
-char g_strFormatInt_10[3];
-// GLOBAL: CANNON 0x10013488
-char g_strCannonstotal[13];
-// GLOBAL: CANNON 0x10013498
-char g_strFormatInt_11[3];
-// GLOBAL: CANNON 0x1001349c
-char g_strBuyprice[9];
-// GLOBAL: CANNON 0x100134a8
-char g_strFormatInt_12[3];
-// GLOBAL: CANNON 0x100134ac
-char g_strSellprice[10];
-// GLOBAL: CANNON 0x100134b8
-char g_strFormatInt_13[3];
-// GLOBAL: CANNON 0x100134bc
-char g_strWeaponType[12];
-// GLOBAL: CANNON 0x100134c8
-char g_strFormatInt3_2[9];
-// GLOBAL: CANNON 0x100134d4
-char g_strDeckcannons[12];
-// GLOBAL: CANNON 0x100134e0
-char g_strFilename[9];
-// GLOBAL: CANNON 0x100134ec
-char g_strResourceWorldsCannonsIdf_2[28];
-// GLOBAL: CANNON 0x10013508
-char g_strName_3[5];
-// GLOBAL: CANNON 0x10013510
-char g_strFilename_2[9];
-// GLOBAL: CANNON 0x1001351c
-char g_strFormatInt_14[3];
-// GLOBAL: CANNON 0x10013520
-char g_strFirerange_2[10];
-// GLOBAL: CANNON 0x1001352c
-char g_strFormatFloat_3[3];
-// GLOBAL: CANNON 0x10013530
-char g_strDamage_2[7];
-// GLOBAL: CANNON 0x10013538
-char g_strFormatInt_15[3];
-// GLOBAL: CANNON 0x1001353c
-char g_strReloadtime_2[11];
-// GLOBAL: CANNON 0x10013548
-char g_strFormatInt_16[3];
-// GLOBAL: CANNON 0x1001354c
-char g_strWeight[7];
-// GLOBAL: CANNON 0x10013554
-char g_strFormatInt_17[3];
-// GLOBAL: CANNON 0x10013558
-char g_strPrice[6];
-// GLOBAL: CANNON 0x10013560
-char g_strFormatInt5_2[15];
-// GLOBAL: CANNON 0x10013570
-char g_strParams[7];
-// GLOBAL: CANNON 0x10013578
-char g_strFilename_3[9];
-// GLOBAL: CANNON 0x10013584
-char g_strResourceWorldsShellsIdf[27];
-// GLOBAL: CANNON 0x100135a0
-char g_strShelltypes[11];
-// GLOBAL: CANNON 0x100135ac
-char g_strFormatInt_18[3];
-// GLOBAL: CANNON 0x100135b0
-char g_strClass_3[6];
-// GLOBAL: CANNON 0x100135b8
-char g_strFormatShellInt[8];
-// GLOBAL: CANNON 0x100135c0
-char g_strFormatInt_19[3];
-// GLOBAL: CANNON 0x100135c4
-char g_strHull[5];
-// GLOBAL: CANNON 0x100135cc
-char g_strFormatInt_20[3];
-// GLOBAL: CANNON 0x100135d0
-char g_strRigging[8];
-// GLOBAL: CANNON 0x100135d8
-char g_strFormatInt_21[3];
-// GLOBAL: CANNON 0x100135dc
-char g_strCrew[5];
-// GLOBAL: CANNON 0x100135e4
-char g_strFormatInt_22[3];
-// GLOBAL: CANNON 0x100135e8
-char g_strWeight_2[7];
-// GLOBAL: CANNON 0x100135f0
-char g_strFormatInt_23[3];
-// GLOBAL: CANNON 0x100135f4
-char g_strBuy[4];
-// GLOBAL: CANNON 0x100135f8
-char g_strFormatInt_24[3];
-// GLOBAL: CANNON 0x100135fc
-char g_strSell[5];
-// GLOBAL: CANNON 0x10013604
-char g_strFormatInt_25[3];
-// GLOBAL: CANNON 0x10013608
-char g_strRangeadjust[12];
-// GLOBAL: CANNON 0x10013614
-char g_strFilename_4[9];
-// GLOBAL: CANNON 0x10013620
-char g_strResourceWorldsNationsIdf[28];
-// GLOBAL: CANNON 0x1001363c
-char g_strName_4[5];
-// GLOBAL: CANNON 0x10013644
-char g_strFilename_5[9];
-// GLOBAL: CANNON 0x10013650
-char g_strText[5];
-// GLOBAL: CANNON 0x10013658
-char g_strMusic[6];
-// GLOBAL: CANNON 0x10013660
-char g_strResourceWorldsCrewIdf[25];
-// GLOBAL: CANNON 0x1001367c
-char g_strCrewtypes[10];
-// GLOBAL: CANNON 0x10013688
-char g_strFormatInt_26[3];
-// GLOBAL: CANNON 0x1001368c
-char g_strClass_4[6];
-// GLOBAL: CANNON 0x10013694
-char g_strFormatCrewInt[7];
-// GLOBAL: CANNON 0x1001369c
-char g_strFormatInt_27[3];
-// GLOBAL: CANNON 0x100136a0
-char g_strBuy_2[4];
-// GLOBAL: CANNON 0x100136a4
-char g_strResourceWorldsOfficerIdf[28];
-// GLOBAL: CANNON 0x100136c0
-char g_strName_5[5];
-// GLOBAL: CANNON 0x100136c8
-char g_strFormatInt_28[3];
-// GLOBAL: CANNON 0x100136cc
-char g_strClass_5[6];
-// GLOBAL: CANNON 0x100136d4
-char g_strFormatInt_29[3];
-// GLOBAL: CANNON 0x100136d8
-char g_strShipclass[10];
-// GLOBAL: CANNON 0x100136e4
-char g_strFormatInt_30[3];
-// GLOBAL: CANNON 0x100136e8
-char g_strGradation[10];
-// GLOBAL: CANNON 0x100136f4
-char g_strFormatInt_31[3];
-// GLOBAL: CANNON 0x100136f8
-char g_strMin[4];
-// GLOBAL: CANNON 0x100136fc
-char g_strFormatInt_32[3];
-// GLOBAL: CANNON 0x10013700
-char g_strMax[4];
-// GLOBAL: CANNON 0x10013704
-char g_strFormatInt_33[3];
-// GLOBAL: CANNON 0x10013708
-char g_strSalary[7];
-// GLOBAL: CANNON 0x10013710
-char g_strText_2[5];
-// GLOBAL: CANNON 0x10013718
-char g_strNoExitsText[14];
-// GLOBAL: CANNON 0x10013728
-char g_strFormatStr[3];
-// GLOBAL: CANNON 0x1001372c
-char g_strFilename_6[9];
+// STRING: CANNON 0x100130c0
+// "n"
+// STRING: CANNON 0x100130c4
+// "reloadspeed"
+// STRING: CANNON 0x100130d0
+// "accuracy"
+// STRING: CANNON 0x100130dc
+// "coordination"
+// STRING: CANNON 0x100130ec
+// "target"
+// STRING: CANNON 0x100130f4
+// "camera_follow"
+// STRING: CANNON 0x10013104
+// "plane"
+// STRING: CANNON 0x1001310c
+// "navigator"
+// STRING: CANNON 0x10013118
+// "fort_cannon"
+// STRING: CANNON 0x10013124
+// "fort"
+// STRING: CANNON 0x1001312c
+// "l"
+// STRING: CANNON 0x10013130
+// "l"
+// STRING: CANNON 0x10013134
+// "ll"
+// STRING: CANNON 0x10013138
+// "gunreadyleft"
+// STRING: CANNON 0x10013148
+// "gunreadyright"
+// STRING: CANNON 0x10013158
+// "s"
+// STRING: CANNON 0x1001315c
+// "s"
+// STRING: CANNON 0x10013160
+// "ballistic"
+// STRING: CANNON 0x1001316c
+// "l_fff_ff_ff"
+// STRING: CANNON 0x10013178
+// "canclouds"
+// STRING: CANNON 0x10013184
+// "ffffff"
+// STRING: CANNON 0x1001318c
+// "sfire"
+// STRING: CANNON 0x10013194
+// "ff"
+// STRING: CANNON 0x10013198
+// "resource\\worlds\\goods.idf"
+// STRING: CANNON 0x100131b4
+// "name"
+// STRING: CANNON 0x100131bc
+// "firerange_modificator"
+// STRING: CANNON 0x100131d4
+// "f"
+// STRING: CANNON 0x100131d8
+// "l"
+// STRING: CANNON 0x100131dc
+// "f"
+// STRING: CANNON 0x100131e0
+// "resource\\worlds\\cannons.idf"
+// STRING: CANNON 0x100131fc
+// "reloadtime"
+// STRING: CANNON 0x10013208
+// "firerange"
+// STRING: CANNON 0x10013214
+// "damage"
+// STRING: CANNON 0x1001321c
+// "knippels"
+// STRING: CANNON 0x10013228
+// "l"
+// STRING: CANNON 0x1001322c
+// "gnr"
+// STRING: CANNON 0x10013230
+// "gnr"
+// STRING: CANNON 0x10013234
+// "model"
+// STRING: CANNON 0x1001323c
+// "fort"
+// STRING: CANNON 0x10013244
+// "island"
+// STRING: CANNON 0x1001324c
+// "ll"
+// STRING: CANNON 0x10013250
+// "ll"
+// STRING: CANNON 0x10013254
+// "gnr"
+// STRING: CANNON 0x10013258
+// "gnr"
+// STRING: CANNON 0x1001325c
+// "FlagShip_%s"
+// STRING: CANNON 0x10013268
+// "s"
+// STRING: CANNON 0x1001326c
+// "squad_control"
+// STRING: CANNON 0x1001327c
+// "ll"
+// STRING: CANNON 0x1001329c
+// "RESOURCE\\INI\\controls.ini"
+// STRING: CANNON 0x100132b8
+// "control%d"
+// STRING: CANNON 0x100132c4
+// "Controls"
+// STRING: CANNON 0x100132d0
+// "%d,%d,%d,%d,%d"
+// STRING: CANNON 0x10013310
+// "January"
+// STRING: CANNON 0x10013318
+// "February"
+// STRING: CANNON 0x10013324
+// "March"
+// STRING: CANNON 0x1001332c
+// "April"
+// STRING: CANNON 0x10013334
+// "May"
+// STRING: CANNON 0x10013338
+// "June"
+// STRING: CANNON 0x10013340
+// "July"
+// STRING: CANNON 0x10013348
+// "August"
+// STRING: CANNON 0x10013350
+// "September"
+// STRING: CANNON 0x1001335c
+// "October"
+// STRING: CANNON 0x10013364
+// "November"
+// STRING: CANNON 0x10013370
+// "December"
+// STRING: CANNON 0x1001337c
+// "%s %d, %d, %d.%d"
+// STRING: CANNON 0x10013390
+// "RESOURCE\\WORLDS\\ships.idf"
+// STRING: CANNON 0x100133ac
+// "class"
+// STRING: CANNON 0x100133b4
+// "%d"
+// STRING: CANNON 0x100133b8
+// "class"
+// STRING: CANNON 0x100133c0
+// "%d"
+// STRING: CANNON 0x100133c4
+// "name"
+// STRING: CANNON 0x100133cc
+// "type"
+// STRING: CANNON 0x100133d4
+// "%d"
+// STRING: CANNON 0x100133d8
+// "capacity"
+// STRING: CANNON 0x100133e4
+// "%d"
+// STRING: CANNON 0x100133e8
+// "maxcrew"
+// STRING: CANNON 0x100133f0
+// "%d"
+// STRING: CANNON 0x100133f4
+// "mincrew"
+// STRING: CANNON 0x100133fc
+// "%d"
+// STRING: CANNON 0x10013400
+// "length"
+// STRING: CANNON 0x10013408
+// "%f"
+// STRING: CANNON 0x1001340c
+// "speedrate"
+// STRING: CANNON 0x10013418
+// "%f"
+// STRING: CANNON 0x1001341c
+// "turnrate"
+// STRING: CANNON 0x10013428
+// "%d"
+// STRING: CANNON 0x1001342c
+// "hitpoint"
+// STRING: CANNON 0x10013438
+// "%d,%d"
+// STRING: CANNON 0x10013440
+// "draft"
+// STRING: CANNON 0x10013448
+// "%d"
+// STRING: CANNON 0x1001344c
+// "damagemin"
+// STRING: CANNON 0x10013458
+// "%d,%d,%d"
+// STRING: CANNON 0x10013464
+// "cannonback"
+// STRING: CANNON 0x10013470
+// "%d"
+// STRING: CANNON 0x10013474
+// "cannonforward"
+// STRING: CANNON 0x10013484
+// "%d"
+// STRING: CANNON 0x10013488
+// "cannonstotal"
+// STRING: CANNON 0x10013498
+// "%d"
+// STRING: CANNON 0x1001349c
+// "buyprice"
+// STRING: CANNON 0x100134a8
+// "%d"
+// STRING: CANNON 0x100134ac
+// "sellprice"
+// STRING: CANNON 0x100134b8
+// "%d"
+// STRING: CANNON 0x100134bc
+// "weapon_type"
+// STRING: CANNON 0x100134c8
+// "%d,%d,%d"
+// STRING: CANNON 0x100134d4
+// "deckcannons"
+// STRING: CANNON 0x100134e0
+// "filename"
+// STRING: CANNON 0x100134ec
+// "RESOURCE\\WORLDS\\cannons.idf"
+// STRING: CANNON 0x10013508
+// "name"
+// STRING: CANNON 0x10013510
+// "filename"
+// STRING: CANNON 0x1001351c
+// "%d"
+// STRING: CANNON 0x10013520
+// "firerange"
+// STRING: CANNON 0x1001352c
+// "%f"
+// STRING: CANNON 0x10013530
+// "damage"
+// STRING: CANNON 0x10013538
+// "%d"
+// STRING: CANNON 0x1001353c
+// "reloadtime"
+// STRING: CANNON 0x10013548
+// "%d"
+// STRING: CANNON 0x1001354c
+// "weight"
+// STRING: CANNON 0x10013554
+// "%d"
+// STRING: CANNON 0x10013558
+// "price"
+// STRING: CANNON 0x10013560
+// "%d,%d,%d,%d,%d"
+// STRING: CANNON 0x10013570
+// "params"
+// STRING: CANNON 0x10013578
+// "filename"
+// STRING: CANNON 0x10013584
+// "RESOURCE\\WORLDS\\shells.idf"
+// STRING: CANNON 0x100135a0
+// "shelltypes"
+// STRING: CANNON 0x100135ac
+// "%d"
+// STRING: CANNON 0x100135b0
+// "class"
+// STRING: CANNON 0x100135b8
+// "shell%d"
+// STRING: CANNON 0x100135c0
+// "%d"
+// STRING: CANNON 0x100135c4
+// "hull"
+// STRING: CANNON 0x100135cc
+// "%d"
+// STRING: CANNON 0x100135d0
+// "rigging"
+// STRING: CANNON 0x100135d8
+// "%d"
+// STRING: CANNON 0x100135dc
+// "crew"
+// STRING: CANNON 0x100135e4
+// "%d"
+// STRING: CANNON 0x100135e8
+// "weight"
+// STRING: CANNON 0x100135f0
+// "%d"
+// STRING: CANNON 0x100135f4
+// "buy"
+// STRING: CANNON 0x100135f8
+// "%d"
+// STRING: CANNON 0x100135fc
+// "sell"
+// STRING: CANNON 0x10013604
+// "%d"
+// STRING: CANNON 0x10013608
+// "rangeadjust"
+// STRING: CANNON 0x10013614
+// "filename"
+// STRING: CANNON 0x10013620
+// "RESOURCE\\WORLDS\\nations.idf"
+// STRING: CANNON 0x1001363c
+// "name"
+// STRING: CANNON 0x10013644
+// "filename"
+// STRING: CANNON 0x10013650
+// "text"
+// STRING: CANNON 0x10013658
+// "music"
+// STRING: CANNON 0x10013660
+// "RESOURCE\\WORLDS\\crew.idf"
+// STRING: CANNON 0x1001367c
+// "crewtypes"
+// STRING: CANNON 0x10013688
+// "%d"
+// STRING: CANNON 0x1001368c
+// "class"
+// STRING: CANNON 0x10013694
+// "crew%d"
+// STRING: CANNON 0x1001369c
+// "%d"
+// STRING: CANNON 0x100136a0
+// "buy"
+// STRING: CANNON 0x100136a4
+// "RESOURCE\\WORLDS\\officer.idf"
+// STRING: CANNON 0x100136c0
+// "name"
+// STRING: CANNON 0x100136c8
+// "%d"
+// STRING: CANNON 0x100136cc
+// "class"
+// STRING: CANNON 0x100136d4
+// "%d"
+// STRING: CANNON 0x100136d8
+// "shipclass"
+// STRING: CANNON 0x100136e4
+// "%d"
+// STRING: CANNON 0x100136e8
+// "gradation"
+// STRING: CANNON 0x100136f4
+// "%d"
+// STRING: CANNON 0x100136f8
+// "min"
+// STRING: CANNON 0x100136fc
+// "%d"
+// STRING: CANNON 0x10013700
+// "max"
+// STRING: CANNON 0x10013704
+// "%d"
+// STRING: CANNON 0x10013708
+// "Salary"
+// STRING: CANNON 0x10013710
+// "text"
+// STRING: CANNON 0x10013718
+// "no_exits_text"
+// STRING: CANNON 0x10013728
+// "%s"
+// STRING: CANNON 0x1001372c
+// "filename"
 // GLOBAL: CANNON 0x10013738
 char g_strDefaultValue[2];
-// GLOBAL: CANNON 0x1001373c
-char g_strResourceWorldsItemsIdf[26];
-// GLOBAL: CANNON 0x10013758
-char g_strName_6[5];
-// GLOBAL: CANNON 0x10013760
-char g_strFilename_7[9];
-// GLOBAL: CANNON 0x1001376c
-char g_strFormatStr_2[3];
-// GLOBAL: CANNON 0x10013770
-char g_strDescription[12];
-// GLOBAL: CANNON 0x1001377c
-char g_strFormatStr_3[3];
-// GLOBAL: CANNON 0x10013780
-char g_strResourceWorldsSkillsIdf[27];
-// GLOBAL: CANNON 0x1001379c
-char g_strName_7[5];
-// GLOBAL: CANNON 0x100137a4
-char g_strFormatStr_4[3];
-// GLOBAL: CANNON 0x100137a8
-char g_strFilename_8[9];
-// GLOBAL: CANNON 0x100137b4
-char g_strFormatInt_34[3];
-// GLOBAL: CANNON 0x100137b8
-char g_strUpgradePerPoint[18];
-// GLOBAL: CANNON 0x100137cc
-char g_strFormatInt_35[3];
-// GLOBAL: CANNON 0x100137d0
-char g_strMinValue[10];
-// GLOBAL: CANNON 0x100137dc
-char g_strFormatInt_36[3];
-// GLOBAL: CANNON 0x100137e0
-char g_strMaxValue[10];
-// GLOBAL: CANNON 0x100137ec
-char g_strFormatStr_5[3];
-// GLOBAL: CANNON 0x100137f0
-char g_strText_3[5];
-// GLOBAL: CANNON 0x100137f8
-char g_strResourceWorldsIslandsXIdf[30];
-// GLOBAL: CANNON 0x10013818
-char g_strName_8[5];
-// GLOBAL: CANNON 0x10013820
-char g_strClass_6[6];
-// GLOBAL: CANNON 0x10013828
-char g_strFormatInt_37[3];
-// GLOBAL: CANNON 0x1001382c
-char g_strMapCell[9];
-// GLOBAL: CANNON 0x10013838
-char g_strFormatInt3_3[9];
-// GLOBAL: CANNON 0x10013844
-char g_strType_2[5];
-// GLOBAL: CANNON 0x1001384c
-char g_strTradeName[11];
-// GLOBAL: CANNON 0x10013858
-char g_strTown[5];
-// GLOBAL: CANNON 0x10013860
-char g_strFormatInt_38[3];
-// GLOBAL: CANNON 0x10013864
-char g_strNation[7];
-// GLOBAL: CANNON 0x1001386c
-char g_strErrorCheckShips[24];
-// GLOBAL: CANNON 0x10013884
-char g_strErrorCheckCannons[26];
-// GLOBAL: CANNON 0x100138a0
-char g_strErrorCheckNations[26];
-// GLOBAL: CANNON 0x100138bc
-char g_strErrorCheckOfficers[27];
-// GLOBAL: CANNON 0x100138d8
-char g_strErrorCheckItems[24];
-// GLOBAL: CANNON 0x100138f0
-char g_strErrorCheckSkills[25];
-// GLOBAL: CANNON 0x1001390c
-char g_strErrorCheckIslands[28];
+// STRING: CANNON 0x1001373c
+// "RESOURCE\\WORLDS\\items.idf"
+// STRING: CANNON 0x10013758
+// "name"
+// STRING: CANNON 0x10013760
+// "filename"
+// STRING: CANNON 0x1001376c
+// "%s"
+// STRING: CANNON 0x10013770
+// "description"
+// STRING: CANNON 0x1001377c
+// "%s"
+// STRING: CANNON 0x10013780
+// "RESOURCE\\WORLDS\\skills.idf"
+// STRING: CANNON 0x1001379c
+// "name"
+// STRING: CANNON 0x100137a4
+// "%s"
+// STRING: CANNON 0x100137a8
+// "filename"
+// STRING: CANNON 0x100137b4
+// "%d"
+// STRING: CANNON 0x100137b8
+// "upgrade_per_point"
+// STRING: CANNON 0x100137cc
+// "%d"
+// STRING: CANNON 0x100137d0
+// "min_value"
+// STRING: CANNON 0x100137dc
+// "%d"
+// STRING: CANNON 0x100137e0
+// "max_value"
+// STRING: CANNON 0x100137ec
+// "%s"
+// STRING: CANNON 0x100137f0
+// "text"
+// STRING: CANNON 0x100137f8
+// "RESOURCE\\WORLDS\\islands_x.idf"
+// STRING: CANNON 0x10013818
+// "name"
+// STRING: CANNON 0x10013820
+// "class"
+// STRING: CANNON 0x10013828
+// "%d"
+// STRING: CANNON 0x1001382c
+// "map_cell"
+// STRING: CANNON 0x10013838
+// "%d,%d,%d"
+// STRING: CANNON 0x10013844
+// "type"
+// STRING: CANNON 0x1001384c
+// "trade_name"
+// STRING: CANNON 0x10013858
+// "town"
+// STRING: CANNON 0x10013860
+// "%d"
+// STRING: CANNON 0x10013864
+// "nation"
+// STRING: CANNON 0x1001386c
+// "ERROR: Check ships.idf\n"
+// STRING: CANNON 0x10013884
+// "ERROR: Check cannons.idf\n"
+// STRING: CANNON 0x100138a0
+// "ERROR: Check Nations.idf\n"
+// STRING: CANNON 0x100138bc
+// "ERROR: Check officers.idf\n"
+// STRING: CANNON 0x100138d8
+// "ERROR: Check items.idf\n"
+// STRING: CANNON 0x100138f0
+// "ERROR: Check skills.idf\n"
+// STRING: CANNON 0x1001390c
+// "ERROR: Check islands_x.idf\n"
 // GLOBAL: CANNON 0x100132e0
 char * g_months[12];
 // GLOBAL: CANNON 0x10014500

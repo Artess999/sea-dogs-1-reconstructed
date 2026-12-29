@@ -4,7 +4,7 @@ Shared `CVECTOR` definition lives in `COMMON_H/cvector.h` (layout and inline ope
 
 Status: **IN PROGRESS** (2026-12-27). `Camera::trace`, both `Camera::ProcessMessage` overloads and sixteen other rows are exact **100.00%** matches; target accuracy is **98.94%**. The remaining residues are `Camera::Execute` (81.67%) and `Camera::Move` (96.07%).
 
-`datacmp` **29 variables / 0 issues**; `verexp` empty; all three module tables
+`datacmp` **4 variables / 0 issues**; `verexp` empty; all three module tables
 100%; PE structural missed-method audit has no strong structure-only start in
 the module range (one documented jump-table-edge byte). Nineteen rows are exact
 (including `CVECTOR::CVECTOR`, `Camera::ProcessMessage(unsigned char *)` and `Camera::trace`); two rows remain
@@ -16,7 +16,7 @@ compiler/source-shape residues, none with missing logic or a missing call.
 |---|---|
 | `reccmp --nolib` | Accuracy **98.94%**, Progress **98.94%**, Implemented **100.00% (21 / 21)** |
 | exact rows | `CVECTOR::CVECTOR` and all module rows at 100% except the two open rows: `Camera::Execute` 81.67, `Camera::Move` 96.07 |
-| `datacmp --all --verbose` | **29 variables, 0 issues**, all MATCH: 5 function-name strings, 20 `.data` strings (including dead `g_llE`), `g_log`, `g_eventData`, `_TI1H`, `_TI2PAD`; module `.data` block bytes and zero BSS pair match |
+| `datacmp --all --verbose` | **4 variables, 0 issues**, all MATCH: `g_log`, `g_eventData`, `_TI1H`, `_TI2PAD`; all 25 module strings (20 data + 5 function-name) are direct literals catalogued as `STRING` markers (dead `0x1000e0dc` `"ll"` has no recompiled counterpart) |
 | `verexp` | empty (0 lines, exit 0) |
 | `vtable` | **3 tables, 100%**: `CAMERA_FOLLOW_BASE` `0x1000c0d0`, `Entity` `0x1000c0fc`, `Camera` `0x1000c218` |
 | `.text` | reference `0xae4a`; accepted and analysis builds both **`0xae4a`**; `build_debug_vc6.py --target CAMERA_FOLLOW --skip-build` reports `.text 0xae4a bytes on both sides` |
@@ -108,7 +108,7 @@ compiler/source-shape residues, none with missing logic or a missing call.
 The catalogue marks 21 `FUNCTION`, 13 `LIBRARY` (`??3`, `__fpmath`,
 `__cfltcvt_init`, `??2`, `__CxxThrowException@8`, `__CRT_INIT@12`,
 `DllEntryPoint`, `_DllMain@12`, `__CIacos`, `__ftol`, `_strcpy`, `_memset`,
-`_memcpy`), 27 `GLOBAL` and 3 `VTABLE` markers. `0x100013d0` is catalogued
+`_memcpy`), 4 `GLOBAL`, 25 `STRING` and 3 `VTABLE` markers. `0x100013d0` is catalogued
 with the PDB survivor `??_GCamera@@UAEPAXI@Z`. `CAMERA_FOLLOW_BASE::f4`
 is defined in `a_base.cpp` and linked at `0x10001140` in our image, catalogued
 at its reference address `0x100046b0`; the base `Realize`/`ProcessMessage`
@@ -160,8 +160,12 @@ No reference call, handler or field write is missing.
   inside the `f5` key-up jump-table pointer dword, no strong structure-only
   starts; code spans `0x10007245` and `0x10009385` are CRT outside the module
   range; all other spans are CRT/library.
-- `.data`/`.rdata` string constants and float constants remain in reference
-  order; `datacmp --all --verbose` confirms 29/29 MATCH and 0 issues.
+- Float constants remain in reference order; all 25 module strings (20 data +
+  5 function-name) are direct literals emitted by the compiler at source-use
+  order and catalogued by reference address as `STRING` markers. `datacmp --all
+  --verbose` confirms 4/4 MATCH and 0 issues. Removing the `.rdata` function-name
+  arrays shifts the accepted vtables (`Camera::`vftable'` recomp address
+  `0x1000c234` -> `0x1000c13c`); matching remains 100%.
 - `tools/recon/annotations_lint.py reccmp\annotations\CAMERA_FOLLOW.cpp` is
   clean.
 

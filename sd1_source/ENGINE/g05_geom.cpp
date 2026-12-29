@@ -112,7 +112,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
             strcpy(m_records[index].m_fileName, fname);
 
             char pathBuffer[256];
-            strcpy(pathBuffer, g_strResourceModelsDir);
+            strcpy(pathBuffer, "RESOURCE\\MODELS\\");
             strcat(pathBuffer, fname);
             pathBuffer[strlen(pathBuffer) - 2] = 'f';
 
@@ -389,12 +389,12 @@ int GEOMETRY::LoadFile(char *fname, long pos)
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace(g_strTraceGeometryLoadFile);
+        g_logPointer->AppendTrace("long GEOMETRY::LoadFile(char *fname, long pos)");
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(g_strTraceGeometryLoadFile);
+        g_logPointer->AppendTrace("long GEOMETRY::LoadFile(char *fname, long pos)");
         throw;
     }
 }

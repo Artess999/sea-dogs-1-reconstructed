@@ -956,290 +956,290 @@ float g_virtualScreenHeight;
 float g_screenRoundBias;
 // GLOBAL: MENU 0x1001a36c
 float g_virtualScreenWidth;
-// GLOBAL: MENU 0x1001b040
-char g_strResourceIniControlsIni[26];
-// GLOBAL: MENU 0x1001b05c
-char g_strControlD[10];
-// GLOBAL: MENU 0x1001b068
-char g_strControls[9];
-// GLOBAL: MENU 0x1001b074
-char g_strFormatInt5[15];
-// GLOBAL: MENU 0x1001b084
-char g_strBackground[11];
-// GLOBAL: MENU 0x1001b090
-char g_strCredits[8];
-// GLOBAL: MENU 0x1001b098
-char g_strTitleD[8];
-// GLOBAL: MENU 0x1001b0a0
-char g_strCredits_2[8];
-// GLOBAL: MENU 0x1001b0a8
-char g_strResourceTextsSIniCreditsIni[34];
-// GLOBAL: MENU 0x1001b0cc
-char g_strRectCredits[13];
-// GLOBAL: MENU 0x1001b0dc
-char g_strCredits_3[8];
-// GLOBAL: MENU 0x1001b0e4
-char g_strDefaultDyFormat[3];
-// GLOBAL: MENU 0x1001b0e8
-char g_strDefaultDy[11];
-// GLOBAL: MENU 0x1001b0f4
-char g_strCredits_4[8];
-// GLOBAL: MENU 0x1001b0fc
-char g_strFormatFloat[1];
-// GLOBAL: MENU 0x1001b100
-char g_strDeltatimeDiv[14];
-// GLOBAL: MENU 0x1001b110
-char g_strCredits_5[8];
-// GLOBAL: MENU 0x1001b118
-char g_strSCreditsD[12];
-// GLOBAL: MENU 0x1001b124
-char g_strCredits_6[8];
-// GLOBAL: MENU 0x1001b12c
-char g_strSCreditsD_2[12];
-// GLOBAL: MENU 0x1001b138
-char g_strCredits_7[8];
-// GLOBAL: MENU 0x1001b140
-char g_strLbExit[8];
-// GLOBAL: MENU 0x1001b148
-char g_strCredits_8[8];
-// GLOBAL: MENU 0x1001b150
-char g_strBackground_2[11];
-// GLOBAL: MENU 0x1001b15c
-char g_strKeyControls[12];
-// GLOBAL: MENU 0x1001b168
-char g_strLbOk[6];
-// GLOBAL: MENU 0x1001b170
-char g_strKeyControls_2[12];
-// GLOBAL: MENU 0x1001b17c
-char g_strLbDefault[11];
-// GLOBAL: MENU 0x1001b188
-char g_strKeyControls_3[12];
-// GLOBAL: MENU 0x1001b194
-char g_strLbScrollUp[12];
-// GLOBAL: MENU 0x1001b1a0
-char g_strKeyControls_4[12];
-// GLOBAL: MENU 0x1001b1ac
-char g_strLbScrollDown[14];
-// GLOBAL: MENU 0x1001b1bc
-char g_strKeyControls_5[12];
-// GLOBAL: MENU 0x1001b1c8
-char g_strEditControlsDesc[17];
-// GLOBAL: MENU 0x1001b1dc
-char g_strKeyControls_6[12];
-// GLOBAL: MENU 0x1001b1e8
-char g_strEditControlsKeys[17];
-// GLOBAL: MENU 0x1001b1fc
-char g_strKeyControls_7[12];
-// GLOBAL: MENU 0x1001b208
-char g_strRectControls[14];
-// GLOBAL: MENU 0x1001b218
-char g_strKeyControls_8[12];
-// GLOBAL: MENU 0x1001b224
-char g_strTitleD_2[8];
-// GLOBAL: MENU 0x1001b22c
-char g_strKeyControls_9[12];
-// GLOBAL: MENU 0x1001b238
-char g_strResourceIni[14];
-// GLOBAL: MENU 0x1001b248
-char g_strControlsIni[13];
-// GLOBAL: MENU 0x1001b258
-char g_strKeyD[9];
-// GLOBAL: MENU 0x1001b264
-char g_strControlD_2[10];
-// GLOBAL: MENU 0x1001b270
-char g_strKeyControls_10[12];
-// GLOBAL: MENU 0x1001b27c
-char g_strFormatStr[3];
-// GLOBAL: MENU 0x1001b280
-char g_strFormatStrOrStr[9];
-// GLOBAL: MENU 0x1001b28c
-char g_strResourceIni_2[14];
-// GLOBAL: MENU 0x1001b29c
-char g_strControlsIni_2[13];
-// GLOBAL: MENU 0x1001b2ac
-char g_strControlD_3[10];
-// GLOBAL: MENU 0x1001b2b8
-char g_strFormatInt5_2[15];
-// GLOBAL: MENU 0x1001b2c8
-char g_strControls_2[9];
-// GLOBAL: MENU 0x1001b2d4
-char g_strAbcd[5];
-// GLOBAL: MENU 0x1001b2dc
-char g_strFormatStr_2[3];
-// GLOBAL: MENU 0x1001b2e0
-char g_strAbcd_2[5];
-// GLOBAL: MENU 0x1001b2e8
-char g_strFormatStr_3[3];
-// GLOBAL: MENU 0x1001b2ec
-char g_strBackground_3[11];
-// GLOBAL: MENU 0x1001b2f8
-char g_strLoadGame[9];
-// GLOBAL: MENU 0x1001b304
-char g_strLbLoad[8];
-// GLOBAL: MENU 0x1001b30c
-char g_strLoadGame_2[9];
-// GLOBAL: MENU 0x1001b318
-char g_strLbDelete[10];
-// GLOBAL: MENU 0x1001b324
-char g_strLoadGame_3[9];
-// GLOBAL: MENU 0x1001b330
-char g_strLbExit_2[8];
-// GLOBAL: MENU 0x1001b338
-char g_strLoadGame_4[9];
-// GLOBAL: MENU 0x1001b344
-char g_strLbScrollUp_2[12];
-// GLOBAL: MENU 0x1001b350
-char g_strSaveGame[9];
-// GLOBAL: MENU 0x1001b35c
-char g_strLbScrollDown_2[14];
-// GLOBAL: MENU 0x1001b36c
-char g_strSaveGame_2[9];
-// GLOBAL: MENU 0x1001b378
-char g_strEditFiles[10];
-// GLOBAL: MENU 0x1001b384
-char g_strLoadGame_5[9];
-// GLOBAL: MENU 0x1001b390
-char g_strEditFileName[13];
-// GLOBAL: MENU 0x1001b3a0
-char g_strSaveGame_3[9];
-// GLOBAL: MENU 0x1001b3ac
-char g_strEditFileText[13];
-// GLOBAL: MENU 0x1001b3bc
-char g_strSaveGame_4[9];
-// GLOBAL: MENU 0x1001b3c8
-char g_strEditDesc[9];
-// GLOBAL: MENU 0x1001b3d4
-char g_strSaveGame_5[9];
-// GLOBAL: MENU 0x1001b3e0
-char g_strScrollFiles[13];
-// GLOBAL: MENU 0x1001b3f0
-char g_strLoadGame_6[9];
-// GLOBAL: MENU 0x1001b3fc
-char g_strTitleD_3[8];
-// GLOBAL: MENU 0x1001b404
-char g_strLoadGame_7[9];
-// GLOBAL: MENU 0x1001b410
-char g_strRamka[6];
-// GLOBAL: MENU 0x1001b418
-char g_strLoadGame_8[9];
-// GLOBAL: MENU 0x1001b424
-char g_strIconsRect[10];
-// GLOBAL: MENU 0x1001b430
-char g_strSaveGame_6[9];
-// GLOBAL: MENU 0x1001b43c
-char g_strIcon1[6];
-// GLOBAL: MENU 0x1001b444
-char g_strSaveGame_7[9];
-// GLOBAL: MENU 0x1001b450
-char g_strIcon2[6];
-// GLOBAL: MENU 0x1001b458
-char g_strSaveGame_8[9];
-// GLOBAL: MENU 0x1001b464
-char g_strSavespriteRect[16];
-// GLOBAL: MENU 0x1001b474
-char g_strSaveGame_9[9];
-// GLOBAL: MENU 0x1001b480
-char g_strFileNameRect[13];
-// GLOBAL: MENU 0x1001b490
-char g_strSaveGame_10[9];
-// GLOBAL: MENU 0x1001b49c
-char g_strFileTextRect[13];
-// GLOBAL: MENU 0x1001b4ac
-char g_strSaveGame_11[9];
-// GLOBAL: MENU 0x1001b4b8
-char g_strSaveTDelete[14];
-// GLOBAL: MENU 0x1001b4c8
-char g_strResourceSavesSav[21];
-// GLOBAL: MENU 0x1001b4e0
-char g_strSavesSTga[16];
-// GLOBAL: MENU 0x1001b4f0
-char g_strResourceSavesSTxt[22];
-// GLOBAL: MENU 0x1001b508
-char g_strRb[3];
-// GLOBAL: MENU 0x1001b50c
-char g_strResourceSavesSSav[22];
-// GLOBAL: MENU 0x1001b524
-char g_strResourceSavesSTga[22];
-// GLOBAL: MENU 0x1001b53c
-char g_strResourceSavesSTxt_2[22];
-// GLOBAL: MENU 0x1001b554
-char g_strClick[6];
-// GLOBAL: MENU 0x1001b55c
-char g_strWicked[7];
+// STRING: MENU 0x1001b040
+// "RESOURCE\\INI\\controls.ini"
+// STRING: MENU 0x1001b05c
+// "control%d"
+// STRING: MENU 0x1001b068
+// "Controls"
+// STRING: MENU 0x1001b074
+// "%d,%d,%d,%d,%d"
+// STRING: MENU 0x1001b084
+// "background"
+// STRING: MENU 0x1001b090
+// "Credits"
+// STRING: MENU 0x1001b098
+// "title%d"
+// STRING: MENU 0x1001b0a0
+// "Credits"
+// STRING: MENU 0x1001b0a8
+// "RESOURCE\\TEXTS\\%s\\INI\\credits.ini"
+// STRING: MENU 0x1001b0cc
+// "rect_credits"
+// STRING: MENU 0x1001b0dc
+// "Credits"
+// STRING: MENU 0x1001b0e4
+// "%d"
+// STRING: MENU 0x1001b0e8
+// "default_dy"
+// STRING: MENU 0x1001b0f4
+// "Credits"
+// STRING: MENU 0x1001b0fc
+// "%f"
+// STRING: MENU 0x1001b100
+// "deltatime_div"
+// STRING: MENU 0x1001b110
+// "Credits"
+// STRING: MENU 0x1001b118
+// "s_credits%d"
+// STRING: MENU 0x1001b124
+// "Credits"
+// STRING: MENU 0x1001b12c
+// "s_credits%d"
+// STRING: MENU 0x1001b138
+// "Credits"
+// STRING: MENU 0x1001b140
+// "lb_Exit"
+// STRING: MENU 0x1001b148
+// "Credits"
+// STRING: MENU 0x1001b150
+// "background"
+// STRING: MENU 0x1001b15c
+// "KeyControls"
+// STRING: MENU 0x1001b168
+// "lb_Ok"
+// STRING: MENU 0x1001b170
+// "KeyControls"
+// STRING: MENU 0x1001b17c
+// "lb_Default"
+// STRING: MENU 0x1001b188
+// "KeyControls"
+// STRING: MENU 0x1001b194
+// "lb_ScrollUp"
+// STRING: MENU 0x1001b1a0
+// "KeyControls"
+// STRING: MENU 0x1001b1ac
+// "lb_ScrollDown"
+// STRING: MENU 0x1001b1bc
+// "KeyControls"
+// STRING: MENU 0x1001b1c8
+// "EditControlsDesc"
+// STRING: MENU 0x1001b1dc
+// "KeyControls"
+// STRING: MENU 0x1001b1e8
+// "EditControlsKeys"
+// STRING: MENU 0x1001b1fc
+// "KeyControls"
+// STRING: MENU 0x1001b208
+// "rect_controls"
+// STRING: MENU 0x1001b218
+// "KeyControls"
+// STRING: MENU 0x1001b224
+// "title%d"
+// STRING: MENU 0x1001b22c
+// "KeyControls"
+// STRING: MENU 0x1001b238
+// "RESOURCE\\INI\\"
+// STRING: MENU 0x1001b248
+// "controls.ini"
+// STRING: MENU 0x1001b258
+// "#Key_%d#"
+// STRING: MENU 0x1001b264
+// "control%d"
+// STRING: MENU 0x1001b270
+// "KeyControls"
+// STRING: MENU 0x1001b27c
+// "%s"
+// STRING: MENU 0x1001b280
+// "%s or %s"
+// STRING: MENU 0x1001b28c
+// "RESOURCE\\INI\\"
+// STRING: MENU 0x1001b29c
+// "controls.ini"
+// STRING: MENU 0x1001b2ac
+// "control%d"
+// STRING: MENU 0x1001b2b8
+// "%d,%d,%d,%d,%d"
+// STRING: MENU 0x1001b2c8
+// "Controls"
+// STRING: MENU 0x1001b2d4
+// "ABCD"
+// STRING: MENU 0x1001b2dc
+// "%s"
+// STRING: MENU 0x1001b2e0
+// "ABCD"
+// STRING: MENU 0x1001b2e8
+// "%s"
+// STRING: MENU 0x1001b2ec
+// "background"
+// STRING: MENU 0x1001b2f8
+// "LoadGame"
+// STRING: MENU 0x1001b304
+// "lb_Load"
+// STRING: MENU 0x1001b30c
+// "LoadGame"
+// STRING: MENU 0x1001b318
+// "lb_Delete"
+// STRING: MENU 0x1001b324
+// "LoadGame"
+// STRING: MENU 0x1001b330
+// "lb_Exit"
+// STRING: MENU 0x1001b338
+// "LoadGame"
+// STRING: MENU 0x1001b344
+// "lb_ScrollUp"
+// STRING: MENU 0x1001b350
+// "SaveGame"
+// STRING: MENU 0x1001b35c
+// "lb_ScrollDown"
+// STRING: MENU 0x1001b36c
+// "SaveGame"
+// STRING: MENU 0x1001b378
+// "EditFiles"
+// STRING: MENU 0x1001b384
+// "LoadGame"
+// STRING: MENU 0x1001b390
+// "EditFileName"
+// STRING: MENU 0x1001b3a0
+// "SaveGame"
+// STRING: MENU 0x1001b3ac
+// "EditFileText"
+// STRING: MENU 0x1001b3bc
+// "SaveGame"
+// STRING: MENU 0x1001b3c8
+// "EditDesc"
+// STRING: MENU 0x1001b3d4
+// "SaveGame"
+// STRING: MENU 0x1001b3e0
+// "scroll_files"
+// STRING: MENU 0x1001b3f0
+// "LoadGame"
+// STRING: MENU 0x1001b3fc
+// "title%d"
+// STRING: MENU 0x1001b404
+// "LoadGame"
+// STRING: MENU 0x1001b410
+// "Ramka"
+// STRING: MENU 0x1001b418
+// "LoadGame"
+// STRING: MENU 0x1001b424
+// "IconsRect"
+// STRING: MENU 0x1001b430
+// "SaveGame"
+// STRING: MENU 0x1001b43c
+// "icon1"
+// STRING: MENU 0x1001b444
+// "SaveGame"
+// STRING: MENU 0x1001b450
+// "icon2"
+// STRING: MENU 0x1001b458
+// "SaveGame"
+// STRING: MENU 0x1001b464
+// "savesprite_rect"
+// STRING: MENU 0x1001b474
+// "SaveGame"
+// STRING: MENU 0x1001b480
+// "FileNameRect"
+// STRING: MENU 0x1001b490
+// "SaveGame"
+// STRING: MENU 0x1001b49c
+// "FileTextRect"
+// STRING: MENU 0x1001b4ac
+// "SaveGame"
+// STRING: MENU 0x1001b4b8
+// "#SaveTDelete#"
+// STRING: MENU 0x1001b4c8
+// "RESOURCE\\SAVES\\*.sav"
+// STRING: MENU 0x1001b4e0
+// "..\\SAVES\\%s.tga"
+// STRING: MENU 0x1001b4f0
+// "RESOURCE\\SAVES\\%s.txt"
+// STRING: MENU 0x1001b508
+// "rb"
+// STRING: MENU 0x1001b50c
+// "RESOURCE\\SAVES\\%s.sav"
+// STRING: MENU 0x1001b524
+// "RESOURCE\\SAVES\\%s.tga"
+// STRING: MENU 0x1001b53c
+// "RESOURCE\\SAVES\\%s.txt"
+// STRING: MENU 0x1001b554
+// "click"
+// STRING: MENU 0x1001b55c
+// "WICKED"
 // STRING: MENU 0x1001b564
 // ".sav"
 // GLOBAL: MENU 0x1001b56c
 char g_strSaveRequestTag[4];
-// GLOBAL: MENU 0x1001b570
-char g_strClick_2[6];
-// GLOBAL: MENU 0x1001b578
-char g_strClick_3[6];
-// GLOBAL: MENU 0x1001b580
-char g_strAbcd_3[5];
-// GLOBAL: MENU 0x1001b588
-char g_strFormatStr_4[3];
-// GLOBAL: MENU 0x1001b58c
-char g_strLoadGameCursor[1];
-// GLOBAL: MENU 0x1001b590
-char g_strBackground_4[11];
-// GLOBAL: MENU 0x1001b59c
-char g_strMainMenu[9];
-// GLOBAL: MENU 0x1001b5a8
-char g_strTitleD_4[8];
-// GLOBAL: MENU 0x1001b5b0
-char g_strMainMenu_2[9];
-// GLOBAL: MENU 0x1001b5bc
-char g_strRamka_2[6];
-// GLOBAL: MENU 0x1001b5c4
-char g_strMainMenu_3[9];
-// GLOBAL: MENU 0x1001b5d0
-char g_strLbNewGame[11];
-// GLOBAL: MENU 0x1001b5dc
-char g_strMainMenu_4[9];
-// GLOBAL: MENU 0x1001b5e8
-char g_strLbLoadGame[12];
-// GLOBAL: MENU 0x1001b5f4
-char g_strMainMenu_5[9];
-// GLOBAL: MENU 0x1001b600
-char g_strLbSaveGame[12];
-// GLOBAL: MENU 0x1001b60c
-char g_strMainMenu_6[9];
-// GLOBAL: MENU 0x1001b618
-char g_strLbResumegame[14];
-// GLOBAL: MENU 0x1001b628
-char g_strMainMenu_7[9];
-// GLOBAL: MENU 0x1001b634
-char g_strLbOptions[11];
-// GLOBAL: MENU 0x1001b640
-char g_strMainMenu_8[9];
-// GLOBAL: MENU 0x1001b64c
-char g_strLbCredits[11];
-// GLOBAL: MENU 0x1001b658
-char g_strMainMenu_9[9];
-// GLOBAL: MENU 0x1001b664
-char g_strLbExit_3[8];
-// GLOBAL: MENU 0x1001b66c
-char g_strMainMenu_10[9];
-// GLOBAL: MENU 0x1001b678
-char g_strExitConfirmKey[7];
-// GLOBAL: MENU 0x1001b680
-char g_strMainMenu_11[9];
-// GLOBAL: MENU 0x1001b68c
-char g_strTNewGame[10];
-// GLOBAL: MENU 0x1001b698
-char g_strMainMenu_12[9];
-// GLOBAL: MENU 0x1001b6a4
-char g_strMapDataFile[28];
-// GLOBAL: MENU 0x1001b6c0
-char g_strResourceIniMapparamIni[26];
-// GLOBAL: MENU 0x1001b6dc
-char g_strMapDataTarget[28];
-// GLOBAL: MENU 0x1001b6f8
-char g_strMapDataBackup[28];
-// GLOBAL: MENU 0x1001b714
-char g_strResourceIniMapparamIni_2[26];
-// GLOBAL: MENU 0x1001b730
-char g_strResourceIniMapparamCpy[26];
+// STRING: MENU 0x1001b570
+// "click"
+// STRING: MENU 0x1001b578
+// "click"
+// STRING: MENU 0x1001b580
+// "ABCD"
+// STRING: MENU 0x1001b588
+// "%s"
+// STRING: MENU 0x1001b58c
+// "| "
+// STRING: MENU 0x1001b590
+// "background"
+// STRING: MENU 0x1001b59c
+// "MainMenu"
+// STRING: MENU 0x1001b5a8
+// "title%d"
+// STRING: MENU 0x1001b5b0
+// "MainMenu"
+// STRING: MENU 0x1001b5bc
+// "Ramka"
+// STRING: MENU 0x1001b5c4
+// "MainMenu"
+// STRING: MENU 0x1001b5d0
+// "lb_NewGame"
+// STRING: MENU 0x1001b5dc
+// "MainMenu"
+// STRING: MENU 0x1001b5e8
+// "lb_LoadGame"
+// STRING: MENU 0x1001b5f4
+// "MainMenu"
+// STRING: MENU 0x1001b600
+// "lb_SaveGame"
+// STRING: MENU 0x1001b60c
+// "MainMenu"
+// STRING: MENU 0x1001b618
+// "lb_resumegame"
+// STRING: MENU 0x1001b628
+// "MainMenu"
+// STRING: MENU 0x1001b634
+// "lb_Options"
+// STRING: MENU 0x1001b640
+// "MainMenu"
+// STRING: MENU 0x1001b64c
+// "lb_Credits"
+// STRING: MENU 0x1001b658
+// "MainMenu"
+// STRING: MENU 0x1001b664
+// "lb_Exit"
+// STRING: MENU 0x1001b66c
+// "MainMenu"
+// STRING: MENU 0x1001b678
+// "t_Exit"
+// STRING: MENU 0x1001b680
+// "MainMenu"
+// STRING: MENU 0x1001b68c
+// "t_NewGame"
+// STRING: MENU 0x1001b698
+// "MainMenu"
+// STRING: MENU 0x1001b6a4
+// "RESOURCE\\IMAGES\\MAP\\map.dat"
+// STRING: MENU 0x1001b6c0
+// "RESOURCE\\INI\\mapparam.ini"
+// STRING: MENU 0x1001b6dc
+// "RESOURCE\\IMAGES\\MAP\\map.dat"
+// STRING: MENU 0x1001b6f8
+// "RESOURCE\\IMAGES\\MAP\\map.cpy"
+// STRING: MENU 0x1001b714
+// "RESOURCE\\INI\\mapparam.ini"
+// STRING: MENU 0x1001b730
+// "RESOURCE\\INI\\mapparam.cpy"
 // GLOBAL: MENU 0x1001b760
 char MenuButtonSuffixes[4][20];
 // GLOBAL: MENU 0x1001b7b0
@@ -1250,1114 +1250,1114 @@ dword g_defaultFaceImage;
 char g_strJonhGorynuch[14];
 // GLOBAL: MENU 0x1001b7dc
 dword g_playerExperience;
-// GLOBAL: MENU 0x1001b8d8
-char g_strEnglish[8];
-// GLOBAL: MENU 0x1001b8e0
-char g_strResourceIniMenuIni[22];
-// GLOBAL: MENU 0x1001b8f8
-char g_strMenuIniNotFoundError[39];
-// GLOBAL: MENU 0x1001b920
-char g_strPath[5];
-// GLOBAL: MENU 0x1001b928
-char g_strCommon[7];
-// GLOBAL: MENU 0x1001b930
-char g_strCursor[7];
-// GLOBAL: MENU 0x1001b938
-char g_strCommon_2[7];
-// GLOBAL: MENU 0x1001b940
-char g_strTrans137Tga[14];
-// GLOBAL: MENU 0x1001b950
-char g_strWhite137Tga[14];
-// GLOBAL: MENU 0x1001b960
-char g_strScrollUp[10];
-// GLOBAL: MENU 0x1001b96c
-char g_strCommon_3[7];
-// GLOBAL: MENU 0x1001b974
-char g_strNorTga[9];
-// GLOBAL: MENU 0x1001b980
-char g_strHiTga[8];
-// GLOBAL: MENU 0x1001b988
-char g_strDownTga[10];
-// GLOBAL: MENU 0x1001b994
-char g_strScrollDown[12];
-// GLOBAL: MENU 0x1001b9a0
-char g_strCommon_4[7];
-// GLOBAL: MENU 0x1001b9a8
-char g_strNorTga_2[9];
-// GLOBAL: MENU 0x1001b9b4
-char g_strHiTga_2[8];
-// GLOBAL: MENU 0x1001b9bc
-char g_strDownTga_2[10];
-// GLOBAL: MENU 0x1001b9c8
-char g_strScrollPolzunD[16];
-// GLOBAL: MENU 0x1001b9d8
-char g_strCommon_5[7];
-// GLOBAL: MENU 0x1001b9e0
-char g_strFramesSDTga[16];
-// GLOBAL: MENU 0x1001b9f0
-char g_strFramesDecorSDTga[22];
-// GLOBAL: MENU 0x1001ba08
-char g_strFormatInt4[12];
-// GLOBAL: MENU 0x1001ba14
-char g_strFormatInt5_3[15];
-// GLOBAL: MENU 0x1001ba24
-char g_strFaces[7];
-// GLOBAL: MENU 0x1001ba2c
-char g_strFace0Tga[10];
-// GLOBAL: MENU 0x1001ba38
-char g_strMain[5];
-// GLOBAL: MENU 0x1001ba40
-char g_strMain_2[5];
-// GLOBAL: MENU 0x1001ba48
-char g_strSll[4];
-// GLOBAL: MENU 0x1001ba4c
-char g_strXo[4];
-// GLOBAL: MENU 0x1001ba50
-char g_strComma[1];
-// GLOBAL: MENU 0x1001ba54
-char g_strFormatInt[3];
-// GLOBAL: MENU 0x1001ba58
-char g_strYo[4];
-// GLOBAL: MENU 0x1001ba5c
-char g_strComma_2[1];
-// GLOBAL: MENU 0x1001ba60
-char g_strFormatInt_2[3];
-// GLOBAL: MENU 0x1001ba64
-char g_strXl[4];
-// GLOBAL: MENU 0x1001ba68
-char g_strComma_3[1];
-// GLOBAL: MENU 0x1001ba6c
-char g_strFormatInt_3[3];
-// GLOBAL: MENU 0x1001ba70
-char g_strYl[4];
-// GLOBAL: MENU 0x1001ba74
-char g_strComma_4[1];
-// GLOBAL: MENU 0x1001ba78
-char g_strFormatInt_4[3];
-// GLOBAL: MENU 0x1001ba7c
-char g_strXr[4];
-// GLOBAL: MENU 0x1001ba80
-char g_strComma_5[1];
-// GLOBAL: MENU 0x1001ba84
-char g_strFormatInt_5[3];
-// GLOBAL: MENU 0x1001ba88
-char g_strYr[4];
-// GLOBAL: MENU 0x1001ba8c
-char g_strComma_6[1];
-// GLOBAL: MENU 0x1001ba90
-char g_strFormatInt_6[3];
-// GLOBAL: MENU 0x1001ba94
-char g_strFont[7];
-// GLOBAL: MENU 0x1001ba9c
-char g_strComma_7[1];
-// GLOBAL: MENU 0x1001baa0
-char g_strFormatInt2[6];
-// GLOBAL: MENU 0x1001baa8
-char g_strFile[7];
-// GLOBAL: MENU 0x1001bab0
-char g_strQuote[1];
-// GLOBAL: MENU 0x1001bab4
-char g_strRgb[6];
-// GLOBAL: MENU 0x1001babc
-char g_strFormatInt3[9];
-// GLOBAL: MENU 0x1001bac8
-char g_strTxt[6];
-// GLOBAL: MENU 0x1001bad0
-char g_strQuote_2[1];
-// GLOBAL: MENU 0x1001bad4
-char g_strRun[6];
-// GLOBAL: MENU 0x1001badc
-char g_strQuote_3[1];
-// GLOBAL: MENU 0x1001bae0
-char g_strRgbfont[10];
-// GLOBAL: MENU 0x1001baec
-char g_strFormatInt3_2[9];
-// GLOBAL: MENU 0x1001baf8
-char g_strFont_2[7];
-// GLOBAL: MENU 0x1001bb00
-char g_strComma_8[1];
-// GLOBAL: MENU 0x1001bb04
-char g_strFormatInt2_2[6];
-// GLOBAL: MENU 0x1001bb0c
-char g_strType[6];
-// GLOBAL: MENU 0x1001bb14
-char g_strComma_9[1];
-// GLOBAL: MENU 0x1001bb18
-char g_strFormatInt_7[3];
-// GLOBAL: MENU 0x1001bb1c
-char g_strShadow[8];
-// GLOBAL: MENU 0x1001bb24
-char g_strComma_10[1];
-// GLOBAL: MENU 0x1001bb28
-char g_strFormatInt_8[3];
-// GLOBAL: MENU 0x1001bb2c
-char g_strDx[4];
-// GLOBAL: MENU 0x1001bb30
-char g_strQuote_4[1];
-// GLOBAL: MENU 0x1001bb34
-char g_strFormatInt_9[3];
-// GLOBAL: MENU 0x1001bb38
-char g_strDy[4];
-// GLOBAL: MENU 0x1001bb3c
-char g_strQuote_5[1];
-// GLOBAL: MENU 0x1001bb40
-char g_strFormatInt_10[3];
-// GLOBAL: MENU 0x1001bb44
-char g_strRgb_2[6];
-// GLOBAL: MENU 0x1001bb4c
-char g_strFormatInt3_3[9];
-// GLOBAL: MENU 0x1001bb58
-char g_strRgb1[7];
-// GLOBAL: MENU 0x1001bb60
-char g_strFormatInt3_4[9];
-// GLOBAL: MENU 0x1001bb6c
-char g_strFont_3[7];
-// GLOBAL: MENU 0x1001bb74
-char g_strComma_11[1];
-// GLOBAL: MENU 0x1001bb78
-char g_strFormatInt2_3[6];
-// GLOBAL: MENU 0x1001bb80
-char g_strTxt_2[6];
-// GLOBAL: MENU 0x1001bb88
-char g_strQuote_6[1];
-// GLOBAL: MENU 0x1001bb8c
-char g_strDx_2[4];
-// GLOBAL: MENU 0x1001bb90
-char g_strQuote_7[1];
-// GLOBAL: MENU 0x1001bb94
-char g_strFormatInt_11[3];
-// GLOBAL: MENU 0x1001bb98
-char g_strDy_2[4];
-// GLOBAL: MENU 0x1001bb9c
-char g_strQuote_8[1];
-// GLOBAL: MENU 0x1001bba0
-char g_strFormatInt_12[3];
-// GLOBAL: MENU 0x1001bba4
-char g_strXo_2[4];
-// GLOBAL: MENU 0x1001bba8
-char g_strYo_2[4];
-// GLOBAL: MENU 0x1001bbac
-char g_strXl_2[4];
-// GLOBAL: MENU 0x1001bbb0
-char g_strYl_2[4];
-// GLOBAL: MENU 0x1001bbb4
-char g_strXr_2[4];
-// GLOBAL: MENU 0x1001bbb8
-char g_strYr_2[4];
-// GLOBAL: MENU 0x1001bbbc
-char g_strRgb_3[6];
-// GLOBAL: MENU 0x1001bbc4
-char g_strFormatInt3_5[9];
-// GLOBAL: MENU 0x1001bbd0
-char g_strRgbfont_2[10];
-// GLOBAL: MENU 0x1001bbdc
-char g_strFormatInt3_6[9];
-// GLOBAL: MENU 0x1001bbe8
-char g_strFormatInt_13[3];
-// GLOBAL: MENU 0x1001bbec
-char g_strFormatInt_14[3];
-// GLOBAL: MENU 0x1001bbf0
-char g_strFont_4[7];
-// GLOBAL: MENU 0x1001bbf8
-char g_strComma_12[1];
-// GLOBAL: MENU 0x1001bbfc
-char g_strFormatInt2_4[6];
-// GLOBAL: MENU 0x1001bc04
-char g_strFile_2[7];
-// GLOBAL: MENU 0x1001bc0c
-char g_strQuote_9[1];
-// GLOBAL: MENU 0x1001bc10
-char g_strFormatImageTga[9];
-// GLOBAL: MENU 0x1001bc1c
-char g_strType_2[6];
-// GLOBAL: MENU 0x1001bc24
-char g_strComma_13[1];
-// GLOBAL: MENU 0x1001bc28
-char g_strFormatInt_15[3];
-// GLOBAL: MENU 0x1001bc2c
-char g_strTxt1[7];
-// GLOBAL: MENU 0x1001bc34
-char g_strQuote_10[1];
-// GLOBAL: MENU 0x1001bc38
-char g_strTxt_3[6];
-// GLOBAL: MENU 0x1001bc40
-char g_strQuote_11[1];
-// GLOBAL: MENU 0x1001bc44
-char g_strASA[5];
-// GLOBAL: MENU 0x1001bc4c
-char g_strFormatStr_5[3];
-// GLOBAL: MENU 0x1001bc50
-char g_strDx_3[4];
-// GLOBAL: MENU 0x1001bc54
-char g_strFormatInt_16[3];
-// GLOBAL: MENU 0x1001bc58
-char g_strDy_3[4];
-// GLOBAL: MENU 0x1001bc5c
-char g_strFormatInt_17[3];
-// GLOBAL: MENU 0x1001bc60
-char g_strRun_2[6];
-// GLOBAL: MENU 0x1001bc68
-char g_strQuote_12[1];
-// GLOBAL: MENU 0x1001bc6c
-char g_strRgbn[7];
-// GLOBAL: MENU 0x1001bc74
-char g_strFormatInt3_7[9];
-// GLOBAL: MENU 0x1001bc80
-char g_strRgba[7];
-// GLOBAL: MENU 0x1001bc88
-char g_strFormatInt3_8[9];
-// GLOBAL: MENU 0x1001bc94
-char g_strRgbd[7];
-// GLOBAL: MENU 0x1001bc9c
-char g_strFormatInt3_9[9];
-// GLOBAL: MENU 0x1001bca8
-char g_strRgbi[7];
-// GLOBAL: MENU 0x1001bcb0
-char g_strFormatInt3_10[9];
-// GLOBAL: MENU 0x1001bcbc
-char g_strRgbfont_3[10];
-// GLOBAL: MENU 0x1001bcc8
-char g_strFormatInt3_11[9];
-// GLOBAL: MENU 0x1001bcd4
-char g_strFormatStr_6[3];
-// GLOBAL: MENU 0x1001bcd8
-char g_strFormatStr_7[3];
-// GLOBAL: MENU 0x1001bcdc
-char g_strFont_5[7];
-// GLOBAL: MENU 0x1001bce4
-char g_strComma_14[1];
-// GLOBAL: MENU 0x1001bce8
-char g_strFormatInt2_5[6];
-// GLOBAL: MENU 0x1001bcf0
-char g_strTxt_4[6];
-// GLOBAL: MENU 0x1001bcf8
-char g_strQuote_13[1];
-// GLOBAL: MENU 0x1001bcfc
-char g_strDx_4[4];
-// GLOBAL: MENU 0x1001bd00
-char g_strQuote_14[1];
-// GLOBAL: MENU 0x1001bd04
-char g_strFormatInt_18[3];
-// GLOBAL: MENU 0x1001bd08
-char g_strDy_4[4];
-// GLOBAL: MENU 0x1001bd0c
-char g_strQuote_15[1];
-// GLOBAL: MENU 0x1001bd10
-char g_strFormatInt_19[3];
-// GLOBAL: MENU 0x1001bd14
-char g_strXo_3[4];
-// GLOBAL: MENU 0x1001bd18
-char g_strYo_3[4];
-// GLOBAL: MENU 0x1001bd1c
-char g_strXl_3[4];
-// GLOBAL: MENU 0x1001bd20
-char g_strYl_3[4];
-// GLOBAL: MENU 0x1001bd24
-char g_strXr_3[4];
-// GLOBAL: MENU 0x1001bd28
-char g_strYr_3[4];
-// GLOBAL: MENU 0x1001bd2c
-char g_strRgb_4[6];
-// GLOBAL: MENU 0x1001bd34
-char g_strFormatInt3_12[9];
-// GLOBAL: MENU 0x1001bd40
-char g_strCode[6];
-// GLOBAL: MENU 0x1001bd48
-char g_strFormatInt_20[3];
-// GLOBAL: MENU 0x1001bd4c
-char g_strKey[5];
-// GLOBAL: MENU 0x1001bd54
-char g_strFormatInt_21[3];
-// GLOBAL: MENU 0x1001bd58
-char g_strFormatInt_22[3];
-// GLOBAL: MENU 0x1001bd5c
-char g_strFormatInt_23[3];
-// GLOBAL: MENU 0x1001bd60
-char g_strFormatInt8[24];
-// GLOBAL: MENU 0x1001bd78
-char g_strFormatInt3_13[9];
-// GLOBAL: MENU 0x1001bd84
-char g_strAbelard[8];
-// GLOBAL: MENU 0x1001bd8c
-char g_strYon[4];
-// GLOBAL: MENU 0x1001bd90
-char g_strTancrede[9];
-// GLOBAL: MENU 0x1001bd9c
-char g_strVarocher[9];
-// GLOBAL: MENU 0x1001bda8
-char g_strJean[5];
-// GLOBAL: MENU 0x1001bdb0
-char g_strEustache[9];
-// GLOBAL: MENU 0x1001bdbc
-char g_strBegon[6];
-// GLOBAL: MENU 0x1001bdc4
-char g_strFouqueret[10];
-// GLOBAL: MENU 0x1001bdd0
-char g_strFromondin[10];
-// GLOBAL: MENU 0x1001bddc
-char g_strRichard[8];
-// GLOBAL: MENU 0x1001bde4
-char g_strMainet[7];
-// GLOBAL: MENU 0x1001bdec
-char g_strBeaudonnier[12];
-// GLOBAL: MENU 0x1001bdf8
-char g_strBrantome[9];
-// GLOBAL: MENU 0x1001be04
-char g_strHuidemar[9];
-// GLOBAL: MENU 0x1001be10
-char g_strRichard_2[8];
-// GLOBAL: MENU 0x1001be18
-char g_strRobert[7];
-// GLOBAL: MENU 0x1001be20
-char g_strTurpin[7];
-// GLOBAL: MENU 0x1001be28
-char g_strGalien[7];
-// GLOBAL: MENU 0x1001be30
-char g_strGaidon[7];
-// GLOBAL: MENU 0x1001be38
-char g_strFiebras[8];
-// GLOBAL: MENU 0x1001be40
-char g_strAyol[5];
-// GLOBAL: MENU 0x1001be48
-char g_strBourbonne[11];
-// GLOBAL: MENU 0x1001be54
-char g_strChoisi[8];
-// GLOBAL: MENU 0x1001be5c
-char g_strColigny[9];
-// GLOBAL: MENU 0x1001be68
-char g_strIbelin[8];
-// GLOBAL: MENU 0x1001be70
-char g_strBracieux[10];
-// GLOBAL: MENU 0x1001be7c
-char g_strBrienne[9];
-// GLOBAL: MENU 0x1001be88
-char g_strChoisi_2[8];
-// GLOBAL: MENU 0x1001be90
-char g_strColemi[8];
-// GLOBAL: MENU 0x1001be98
-char g_strColigny_2[9];
-// GLOBAL: MENU 0x1001bea4
-char g_strCornaut[9];
-// GLOBAL: MENU 0x1001beb0
-char g_strCressonsacq[13];
-// GLOBAL: MENU 0x1001bec0
-char g_strFontaines[11];
-// GLOBAL: MENU 0x1001becc
-char g_strFrouville[11];
-// GLOBAL: MENU 0x1001bed8
-char g_strFuligny[9];
-// GLOBAL: MENU 0x1001bee4
-char g_strHam[5];
-// GLOBAL: MENU 0x1001beec
-char g_strHeumont[9];
-// GLOBAL: MENU 0x1001bef8
-char g_strHoudain[9];
-// GLOBAL: MENU 0x1001bf04
-char g_strIbelin_2[8];
-// GLOBAL: MENU 0x1001bf0c
-char g_strJenlain[9];
-// GLOBAL: MENU 0x1001bf18
-char g_strJoinville[11];
-// GLOBAL: MENU 0x1001bf24
-char g_strJouy[6];
-// GLOBAL: MENU 0x1001bf2c
-char g_strBackground_5[11];
-// GLOBAL: MENU 0x1001bf38
-char g_strMessageBox[11];
-// GLOBAL: MENU 0x1001bf44
-char g_strFonRect[9];
-// GLOBAL: MENU 0x1001bf50
-char g_strMessageBox_2[11];
-// GLOBAL: MENU 0x1001bf5c
-char g_strEditText[9];
-// GLOBAL: MENU 0x1001bf68
-char g_strMessageBox_3[11];
-// GLOBAL: MENU 0x1001bf74
-char g_strLbYes[7];
-// GLOBAL: MENU 0x1001bf7c
-char g_strMessageBox_4[11];
-// GLOBAL: MENU 0x1001bf88
-char g_strLbOk_2[6];
-// GLOBAL: MENU 0x1001bf90
-char g_strMessageBox_5[11];
-// GLOBAL: MENU 0x1001bf9c
-char g_strLbNo[6];
-// GLOBAL: MENU 0x1001bfa4
-char g_strMessageBox_6[11];
-// GLOBAL: MENU 0x1001bfb0
-char g_strLbCancel[10];
-// GLOBAL: MENU 0x1001bfbc
-char g_strMessageBox_7[11];
-// GLOBAL: MENU 0x1001bfc8
-char g_strLbRetry[9];
-// GLOBAL: MENU 0x1001bfd4
-char g_strMessageBox_8[11];
-// GLOBAL: MENU 0x1001bfe0
-char g_strAbcd_4[5];
-// GLOBAL: MENU 0x1001bfe8
-char g_strFormatStr_8[3];
-// GLOBAL: MENU 0x1001bfec
-char g_str640x480[8];
-// GLOBAL: MENU 0x1001bff4
-char g_str800x600[8];
-// GLOBAL: MENU 0x1001bffc
-char g_str1024x768[9];
-// GLOBAL: MENU 0x1001c008
-char g_str1280x1024[10];
-// GLOBAL: MENU 0x1001c014
-char g_strBackground_6[11];
-// GLOBAL: MENU 0x1001c020
-char g_strOptions[8];
-// GLOBAL: MENU 0x1001c028
-char g_strLbSoundOn[11];
-// GLOBAL: MENU 0x1001c034
-char g_strOptions_2[8];
-// GLOBAL: MENU 0x1001c03c
-char g_strLbMusicOn[11];
-// GLOBAL: MENU 0x1001c048
-char g_strOptions_3[8];
-// GLOBAL: MENU 0x1001c050
-char g_strLbAliasing[12];
-// GLOBAL: MENU 0x1001c05c
-char g_strOptions_4[8];
-// GLOBAL: MENU 0x1001c064
-char g_strLbWindowed[12];
-// GLOBAL: MENU 0x1001c070
-char g_strOptions_5[8];
-// GLOBAL: MENU 0x1001c078
-char g_strLbTextureLow[14];
-// GLOBAL: MENU 0x1001c088
-char g_strOptions_6[8];
-// GLOBAL: MENU 0x1001c090
-char g_strLbSwapMouseX[14];
-// GLOBAL: MENU 0x1001c0a0
-char g_strOptions_7[8];
-// GLOBAL: MENU 0x1001c0a8
-char g_strLbSwapMouseY[14];
-// GLOBAL: MENU 0x1001c0b8
-char g_strOptions_8[8];
-// GLOBAL: MENU 0x1001c0c0
-char g_strLbAutoSave[12];
-// GLOBAL: MENU 0x1001c0cc
-char g_strOptions_9[8];
-// GLOBAL: MENU 0x1001c0d4
-char g_strChange[7];
-// GLOBAL: MENU 0x1001c0dc
-char g_strChange_2[7];
-// GLOBAL: MENU 0x1001c0e4
-char g_strChange_3[7];
-// GLOBAL: MENU 0x1001c0ec
-char g_strChange_4[7];
-// GLOBAL: MENU 0x1001c0f4
-char g_strChange_5[7];
-// GLOBAL: MENU 0x1001c0fc
-char g_strLb16Bit[9];
-// GLOBAL: MENU 0x1001c108
-char g_strOptions_10[8];
-// GLOBAL: MENU 0x1001c110
-char g_strLb32Bit[9];
-// GLOBAL: MENU 0x1001c11c
-char g_strOptions_11[8];
-// GLOBAL: MENU 0x1001c124
-char g_strChange_6[7];
-// GLOBAL: MENU 0x1001c12c
-char g_strChange_7[7];
-// GLOBAL: MENU 0x1001c134
-char g_strLbSoundPos[12];
-// GLOBAL: MENU 0x1001c140
-char g_strOptions_12[8];
-// GLOBAL: MENU 0x1001c148
-char g_strLbMusicPos[12];
-// GLOBAL: MENU 0x1001c154
-char g_strOptions_13[8];
-// GLOBAL: MENU 0x1001c15c
-char g_strLbGamma[9];
-// GLOBAL: MENU 0x1001c168
-char g_strOptions_14[8];
-// GLOBAL: MENU 0x1001c170
-char g_strRectPolsunLeft[17];
-// GLOBAL: MENU 0x1001c184
-char g_strOptions_15[8];
-// GLOBAL: MENU 0x1001c18c
-char g_strRectPolsunRight[18];
-// GLOBAL: MENU 0x1001c1a0
-char g_strOptions_16[8];
-// GLOBAL: MENU 0x1001c1a8
-char g_strPPolsunLeft[14];
-// GLOBAL: MENU 0x1001c1b8
-char g_strOptions_17[8];
-// GLOBAL: MENU 0x1001c1c0
-char g_strPPolsunRight[15];
-// GLOBAL: MENU 0x1001c1d0
-char g_strOptions_18[8];
-// GLOBAL: MENU 0x1001c1d8
-char g_strPolsunSprite[14];
-// GLOBAL: MENU 0x1001c1e8
-char g_strOptions_19[8];
-// GLOBAL: MENU 0x1001c1f0
-char g_strLbResolution[14];
-// GLOBAL: MENU 0x1001c200
-char g_strOptions_20[8];
-// GLOBAL: MENU 0x1001c208
-char g_strChange_8[7];
-// GLOBAL: MENU 0x1001c210
-char g_strLbApply[9];
-// GLOBAL: MENU 0x1001c21c
-char g_strOptions_21[8];
-// GLOBAL: MENU 0x1001c224
-char g_strLbExit_4[8];
-// GLOBAL: MENU 0x1001c22c
-char g_strOptions_22[8];
-// GLOBAL: MENU 0x1001c234
-char g_strLbControls[12];
-// GLOBAL: MENU 0x1001c240
-char g_strOptions_23[8];
-// GLOBAL: MENU 0x1001c248
-char g_strTitleD_5[8];
-// GLOBAL: MENU 0x1001c250
-char g_strOptions_24[8];
-// GLOBAL: MENU 0x1001c258
-char g_strVignetteSound[15];
-// GLOBAL: MENU 0x1001c268
-char g_strOptions_25[8];
-// GLOBAL: MENU 0x1001c270
-char g_strVignetteMusic[15];
-// GLOBAL: MENU 0x1001c280
-char g_strOptions_26[8];
-// GLOBAL: MENU 0x1001c288
-char g_strRamka_3[6];
-// GLOBAL: MENU 0x1001c290
-char g_strOptions_27[8];
-// GLOBAL: MENU 0x1001c298
-char g_strEditGamma[10];
-// GLOBAL: MENU 0x1001c2a4
-char g_strOptions_28[8];
-// GLOBAL: MENU 0x1001c2ac
-char g_strTGameType[11];
-// GLOBAL: MENU 0x1001c2b8
-char g_strComma_15[1];
-// GLOBAL: MENU 0x1001c2bc
-char g_strLbLanguages[13];
-// GLOBAL: MENU 0x1001c2cc
-char g_strOptions_29[8];
-// GLOBAL: MENU 0x1001c2d4
-char g_strChange_9[7];
-// GLOBAL: MENU 0x1001c2dc
-char g_strL[1];
-// GLOBAL: MENU 0x1001c2e0
-char g_strLbDevices[11];
-// GLOBAL: MENU 0x1001c2ec
-char g_strOptions_30[8];
-// GLOBAL: MENU 0x1001c2f4
-char g_strChange_10[7];
-// GLOBAL: MENU 0x1001c2fc
-char g_strTApply[8];
-// GLOBAL: MENU 0x1001c304
-char g_strOptions_31[8];
-// GLOBAL: MENU 0x1001c30c
-char g_strFormatFloat2[5];
-// GLOBAL: MENU 0x1001c314
-char g_strVolumeTest[12];
-// GLOBAL: MENU 0x1001c320
-char g_strAbcd_5[5];
-// GLOBAL: MENU 0x1001c328
-char g_strFormatStr_9[3];
-// GLOBAL: MENU 0x1001c35c
-char g_strJanuary[8];
-// GLOBAL: MENU 0x1001c364
-char g_strFebruary[9];
-// GLOBAL: MENU 0x1001c370
-char g_strMarch[6];
-// GLOBAL: MENU 0x1001c378
-char g_strApril[6];
-// GLOBAL: MENU 0x1001c380
-char g_strMay[4];
-// GLOBAL: MENU 0x1001c384
-char g_strJune[5];
-// GLOBAL: MENU 0x1001c38c
-char g_strJuly[5];
-// GLOBAL: MENU 0x1001c394
-char g_strAugust[7];
-// GLOBAL: MENU 0x1001c39c
-char g_strSeptember[10];
-// GLOBAL: MENU 0x1001c3a8
-char g_strOctober[8];
-// GLOBAL: MENU 0x1001c3b0
-char g_strNovember[9];
-// GLOBAL: MENU 0x1001c3bc
-char g_strDecember[9];
-// GLOBAL: MENU 0x1001c3c8
-char g_strFormatSaveTimestamp[17];
+// STRING: MENU 0x1001b8d8
+// "ENGLISH"
+// STRING: MENU 0x1001b8e0
+// "RESOURCE\\INI\\menu.ini"
+// STRING: MENU 0x1001b8f8
+// "ERROR: Not found INI\\ENGLISH\\menu.ini\n"
+// STRING: MENU 0x1001b920
+// "PATH"
+// STRING: MENU 0x1001b928
+// "Common"
+// STRING: MENU 0x1001b930
+// "cursor"
+// STRING: MENU 0x1001b938
+// "Common"
+// STRING: MENU 0x1001b940
+// "trans_137.tga"
+// STRING: MENU 0x1001b950
+// "white_137.tga"
+// STRING: MENU 0x1001b960
+// "scroll_up"
+// STRING: MENU 0x1001b96c
+// "Common"
+// STRING: MENU 0x1001b974
+// "-nor.tga"
+// STRING: MENU 0x1001b980
+// "-hi.tga"
+// STRING: MENU 0x1001b988
+// "-down.tga"
+// STRING: MENU 0x1001b994
+// "scroll_down"
+// STRING: MENU 0x1001b9a0
+// "Common"
+// STRING: MENU 0x1001b9a8
+// "-nor.tga"
+// STRING: MENU 0x1001b9b4
+// "-hi.tga"
+// STRING: MENU 0x1001b9bc
+// "-down.tga"
+// STRING: MENU 0x1001b9c8
+// "scroll_polzun%d"
+// STRING: MENU 0x1001b9d8
+// "Common"
+// STRING: MENU 0x1001b9e0
+// "frames\\%s%d.tga"
+// STRING: MENU 0x1001b9f0
+// "frames\\decor\\%s%d.tga"
+// STRING: MENU 0x1001ba08
+// "%d,%d,%d,%d"
+// STRING: MENU 0x1001ba14
+// "%d,%d,%d,%d,%d"
+// STRING: MENU 0x1001ba24
+// "FACES\\"
+// STRING: MENU 0x1001ba2c
+// "face0.tga"
+// STRING: MENU 0x1001ba38
+// "Main"
+// STRING: MENU 0x1001ba40
+// "Main"
+// STRING: MENU 0x1001ba48
+// "sll"
+// STRING: MENU 0x1001ba4c
+// "xo:"
+// STRING: MENU 0x1001ba50
+// ","
+// STRING: MENU 0x1001ba54
+// "%d"
+// STRING: MENU 0x1001ba58
+// "yo:"
+// STRING: MENU 0x1001ba5c
+// ","
+// STRING: MENU 0x1001ba60
+// "%d"
+// STRING: MENU 0x1001ba64
+// "xl:"
+// STRING: MENU 0x1001ba68
+// ","
+// STRING: MENU 0x1001ba6c
+// "%d"
+// STRING: MENU 0x1001ba70
+// "yl:"
+// STRING: MENU 0x1001ba74
+// ","
+// STRING: MENU 0x1001ba78
+// "%d"
+// STRING: MENU 0x1001ba7c
+// "xr:"
+// STRING: MENU 0x1001ba80
+// ","
+// STRING: MENU 0x1001ba84
+// "%d"
+// STRING: MENU 0x1001ba88
+// "yr:"
+// STRING: MENU 0x1001ba8c
+// ","
+// STRING: MENU 0x1001ba90
+// "%d"
+// STRING: MENU 0x1001ba94
+// "font:\""
+// STRING: MENU 0x1001ba9c
+// ","
+// STRING: MENU 0x1001baa0
+// "%d,%d"
+// STRING: MENU 0x1001baa8
+// "file:\""
+// STRING: MENU 0x1001bab0
+// "\""
+// STRING: MENU 0x1001bab4
+// "rgb:\""
+// STRING: MENU 0x1001babc
+// "%d,%d,%d"
+// STRING: MENU 0x1001bac8
+// "txt:\""
+// STRING: MENU 0x1001bad0
+// "\""
+// STRING: MENU 0x1001bad4
+// "run:\""
+// STRING: MENU 0x1001badc
+// "\""
+// STRING: MENU 0x1001bae0
+// "rgbfont:\""
+// STRING: MENU 0x1001baec
+// "%d,%d,%d"
+// STRING: MENU 0x1001baf8
+// "font:\""
+// STRING: MENU 0x1001bb00
+// ","
+// STRING: MENU 0x1001bb04
+// "%d,%d"
+// STRING: MENU 0x1001bb0c
+// "type:"
+// STRING: MENU 0x1001bb14
+// ","
+// STRING: MENU 0x1001bb18
+// "%d"
+// STRING: MENU 0x1001bb1c
+// "shadow:"
+// STRING: MENU 0x1001bb24
+// ","
+// STRING: MENU 0x1001bb28
+// "%d"
+// STRING: MENU 0x1001bb2c
+// "dx:"
+// STRING: MENU 0x1001bb30
+// "\""
+// STRING: MENU 0x1001bb34
+// "%d"
+// STRING: MENU 0x1001bb38
+// "dy:"
+// STRING: MENU 0x1001bb3c
+// "\""
+// STRING: MENU 0x1001bb40
+// "%d"
+// STRING: MENU 0x1001bb44
+// "rgb:\""
+// STRING: MENU 0x1001bb4c
+// "%d,%d,%d"
+// STRING: MENU 0x1001bb58
+// "rgb1:\""
+// STRING: MENU 0x1001bb60
+// "%d,%d,%d"
+// STRING: MENU 0x1001bb6c
+// "font:\""
+// STRING: MENU 0x1001bb74
+// ","
+// STRING: MENU 0x1001bb78
+// "%d,%d"
+// STRING: MENU 0x1001bb80
+// "txt:\""
+// STRING: MENU 0x1001bb88
+// "\""
+// STRING: MENU 0x1001bb8c
+// "dx:"
+// STRING: MENU 0x1001bb90
+// "\""
+// STRING: MENU 0x1001bb94
+// "%d"
+// STRING: MENU 0x1001bb98
+// "dy:"
+// STRING: MENU 0x1001bb9c
+// "\""
+// STRING: MENU 0x1001bba0
+// "%d"
+// STRING: MENU 0x1001bba4
+// "xo:"
+// STRING: MENU 0x1001bba8
+// "yo:"
+// STRING: MENU 0x1001bbac
+// "xl:"
+// STRING: MENU 0x1001bbb0
+// "yl:"
+// STRING: MENU 0x1001bbb4
+// "xr:"
+// STRING: MENU 0x1001bbb8
+// "yr:"
+// STRING: MENU 0x1001bbbc
+// "rgb:\""
+// STRING: MENU 0x1001bbc4
+// "%d,%d,%d"
+// STRING: MENU 0x1001bbd0
+// "rgbfont:\""
+// STRING: MENU 0x1001bbdc
+// "%d,%d,%d"
+// STRING: MENU 0x1001bbe8
+// "%d"
+// STRING: MENU 0x1001bbec
+// "%d"
+// STRING: MENU 0x1001bbf0
+// "font:\""
+// STRING: MENU 0x1001bbf8
+// ","
+// STRING: MENU 0x1001bbfc
+// "%d,%d"
+// STRING: MENU 0x1001bc04
+// "file:\""
+// STRING: MENU 0x1001bc0c
+// "\""
+// STRING: MENU 0x1001bc10
+// "%s%s.tga"
+// STRING: MENU 0x1001bc1c
+// "type:"
+// STRING: MENU 0x1001bc24
+// ","
+// STRING: MENU 0x1001bc28
+// "%d"
+// STRING: MENU 0x1001bc2c
+// "txt1:\""
+// STRING: MENU 0x1001bc34
+// "\""
+// STRING: MENU 0x1001bc38
+// "txt:\""
+// STRING: MENU 0x1001bc40
+// "\""
+// STRING: MENU 0x1001bc44
+// "A%sA"
+// STRING: MENU 0x1001bc4c
+// "%s"
+// STRING: MENU 0x1001bc50
+// "dx:"
+// STRING: MENU 0x1001bc54
+// "%d"
+// STRING: MENU 0x1001bc58
+// "dy:"
+// STRING: MENU 0x1001bc5c
+// "%d"
+// STRING: MENU 0x1001bc60
+// "run:\""
+// STRING: MENU 0x1001bc68
+// "\""
+// STRING: MENU 0x1001bc6c
+// "rgbn:\""
+// STRING: MENU 0x1001bc74
+// "%d,%d,%d"
+// STRING: MENU 0x1001bc80
+// "rgba:\""
+// STRING: MENU 0x1001bc88
+// "%d,%d,%d"
+// STRING: MENU 0x1001bc94
+// "rgbd:\""
+// STRING: MENU 0x1001bc9c
+// "%d,%d,%d"
+// STRING: MENU 0x1001bca8
+// "rgbi:\""
+// STRING: MENU 0x1001bcb0
+// "%d,%d,%d"
+// STRING: MENU 0x1001bcbc
+// "rgbfont:\""
+// STRING: MENU 0x1001bcc8
+// "%d,%d,%d"
+// STRING: MENU 0x1001bcd4
+// "%s"
+// STRING: MENU 0x1001bcd8
+// "%s"
+// STRING: MENU 0x1001bcdc
+// "font:\""
+// STRING: MENU 0x1001bce4
+// ","
+// STRING: MENU 0x1001bce8
+// "%d,%d"
+// STRING: MENU 0x1001bcf0
+// "txt:\""
+// STRING: MENU 0x1001bcf8
+// "\""
+// STRING: MENU 0x1001bcfc
+// "dx:"
+// STRING: MENU 0x1001bd00
+// "\""
+// STRING: MENU 0x1001bd04
+// "%d"
+// STRING: MENU 0x1001bd08
+// "dy:"
+// STRING: MENU 0x1001bd0c
+// "\""
+// STRING: MENU 0x1001bd10
+// "%d"
+// STRING: MENU 0x1001bd14
+// "xo:"
+// STRING: MENU 0x1001bd18
+// "yo:"
+// STRING: MENU 0x1001bd1c
+// "xl:"
+// STRING: MENU 0x1001bd20
+// "yl:"
+// STRING: MENU 0x1001bd24
+// "xr:"
+// STRING: MENU 0x1001bd28
+// "yr:"
+// STRING: MENU 0x1001bd2c
+// "rgb:\""
+// STRING: MENU 0x1001bd34
+// "%d,%d,%d"
+// STRING: MENU 0x1001bd40
+// "code:"
+// STRING: MENU 0x1001bd48
+// "%d"
+// STRING: MENU 0x1001bd4c
+// "key:"
+// STRING: MENU 0x1001bd54
+// "%d"
+// STRING: MENU 0x1001bd58
+// "%d"
+// STRING: MENU 0x1001bd5c
+// "%d"
+// STRING: MENU 0x1001bd60
+// "%d,%d,%d,%d,%d,%d,%d,%d"
+// STRING: MENU 0x1001bd78
+// "%d,%d,%d"
+// STRING: MENU 0x1001bd84
+// "Abelard"
+// STRING: MENU 0x1001bd8c
+// "Yon"
+// STRING: MENU 0x1001bd90
+// "Tancrede"
+// STRING: MENU 0x1001bd9c
+// "Varocher"
+// STRING: MENU 0x1001bda8
+// "Jean"
+// STRING: MENU 0x1001bdb0
+// "Eustache"
+// STRING: MENU 0x1001bdbc
+// "Begon"
+// STRING: MENU 0x1001bdc4
+// "Fouqueret"
+// STRING: MENU 0x1001bdd0
+// "Fromondin"
+// STRING: MENU 0x1001bddc
+// "Richard"
+// STRING: MENU 0x1001bde4
+// "Mainet"
+// STRING: MENU 0x1001bdec
+// "Beaudonnier"
+// STRING: MENU 0x1001bdf8
+// "Brantome"
+// STRING: MENU 0x1001be04
+// "Huidemar"
+// STRING: MENU 0x1001be10
+// "Richard"
+// STRING: MENU 0x1001be18
+// "Robert"
+// STRING: MENU 0x1001be20
+// "Turpin"
+// STRING: MENU 0x1001be28
+// "Galien"
+// STRING: MENU 0x1001be30
+// "Gaidon"
+// STRING: MENU 0x1001be38
+// "Fiebras"
+// STRING: MENU 0x1001be40
+// "Ayol"
+// STRING: MENU 0x1001be48
+// " Bourbonne"
+// STRING: MENU 0x1001be54
+// " Choisi"
+// STRING: MENU 0x1001be5c
+// " Coligny"
+// STRING: MENU 0x1001be68
+// " Ibelin"
+// STRING: MENU 0x1001be70
+// " Bracieux"
+// STRING: MENU 0x1001be7c
+// " Brienne"
+// STRING: MENU 0x1001be88
+// " Choisi"
+// STRING: MENU 0x1001be90
+// " Colemi"
+// STRING: MENU 0x1001be98
+// " Coligny"
+// STRING: MENU 0x1001bea4
+// " Cornaut"
+// STRING: MENU 0x1001beb0
+// " Cressonsacq"
+// STRING: MENU 0x1001bec0
+// " Fontaines"
+// STRING: MENU 0x1001becc
+// " Frouville"
+// STRING: MENU 0x1001bed8
+// " Fuligny"
+// STRING: MENU 0x1001bee4
+// " Ham"
+// STRING: MENU 0x1001beec
+// " Heumont"
+// STRING: MENU 0x1001bef8
+// " Houdain"
+// STRING: MENU 0x1001bf04
+// " Ibelin"
+// STRING: MENU 0x1001bf0c
+// " Jenlain"
+// STRING: MENU 0x1001bf18
+// " Joinville"
+// STRING: MENU 0x1001bf24
+// " Jouy"
+// STRING: MENU 0x1001bf2c
+// "background"
+// STRING: MENU 0x1001bf38
+// "MessageBox"
+// STRING: MENU 0x1001bf44
+// "fon_rect"
+// STRING: MENU 0x1001bf50
+// "MessageBox"
+// STRING: MENU 0x1001bf5c
+// "EditText"
+// STRING: MENU 0x1001bf68
+// "MessageBox"
+// STRING: MENU 0x1001bf74
+// "lb_Yes"
+// STRING: MENU 0x1001bf7c
+// "MessageBox"
+// STRING: MENU 0x1001bf88
+// "lb_Ok"
+// STRING: MENU 0x1001bf90
+// "MessageBox"
+// STRING: MENU 0x1001bf9c
+// "lb_No"
+// STRING: MENU 0x1001bfa4
+// "MessageBox"
+// STRING: MENU 0x1001bfb0
+// "lb_Cancel"
+// STRING: MENU 0x1001bfbc
+// "MessageBox"
+// STRING: MENU 0x1001bfc8
+// "lb_Retry"
+// STRING: MENU 0x1001bfd4
+// "MessageBox"
+// STRING: MENU 0x1001bfe0
+// "ABCD"
+// STRING: MENU 0x1001bfe8
+// "%s"
+// STRING: MENU 0x1001bfec
+// "640x480"
+// STRING: MENU 0x1001bff4
+// "800x600"
+// STRING: MENU 0x1001bffc
+// "1024x768"
+// STRING: MENU 0x1001c008
+// "1280x1024"
+// STRING: MENU 0x1001c014
+// "background"
+// STRING: MENU 0x1001c020
+// "Options"
+// STRING: MENU 0x1001c028
+// "lb_SoundOn"
+// STRING: MENU 0x1001c034
+// "Options"
+// STRING: MENU 0x1001c03c
+// "lb_MusicOn"
+// STRING: MENU 0x1001c048
+// "Options"
+// STRING: MENU 0x1001c050
+// "lb_Aliasing"
+// STRING: MENU 0x1001c05c
+// "Options"
+// STRING: MENU 0x1001c064
+// "lb_Windowed"
+// STRING: MENU 0x1001c070
+// "Options"
+// STRING: MENU 0x1001c078
+// "lb_TextureLow"
+// STRING: MENU 0x1001c088
+// "Options"
+// STRING: MENU 0x1001c090
+// "lb_SwapMouseX"
+// STRING: MENU 0x1001c0a0
+// "Options"
+// STRING: MENU 0x1001c0a8
+// "lb_SwapMouseY"
+// STRING: MENU 0x1001c0b8
+// "Options"
+// STRING: MENU 0x1001c0c0
+// "lb_AutoSave"
+// STRING: MENU 0x1001c0cc
+// "Options"
+// STRING: MENU 0x1001c0d4
+// "change"
+// STRING: MENU 0x1001c0dc
+// "change"
+// STRING: MENU 0x1001c0e4
+// "change"
+// STRING: MENU 0x1001c0ec
+// "change"
+// STRING: MENU 0x1001c0f4
+// "change"
+// STRING: MENU 0x1001c0fc
+// "lb_16Bit"
+// STRING: MENU 0x1001c108
+// "Options"
+// STRING: MENU 0x1001c110
+// "lb_32Bit"
+// STRING: MENU 0x1001c11c
+// "Options"
+// STRING: MENU 0x1001c124
+// "change"
+// STRING: MENU 0x1001c12c
+// "change"
+// STRING: MENU 0x1001c134
+// "lb_SoundPos"
+// STRING: MENU 0x1001c140
+// "Options"
+// STRING: MENU 0x1001c148
+// "lb_MusicPos"
+// STRING: MENU 0x1001c154
+// "Options"
+// STRING: MENU 0x1001c15c
+// "lb_Gamma"
+// STRING: MENU 0x1001c168
+// "Options"
+// STRING: MENU 0x1001c170
+// "rect_polsun_left"
+// STRING: MENU 0x1001c184
+// "Options"
+// STRING: MENU 0x1001c18c
+// "rect_polsun_right"
+// STRING: MENU 0x1001c1a0
+// "Options"
+// STRING: MENU 0x1001c1a8
+// "p_polsun_left"
+// STRING: MENU 0x1001c1b8
+// "Options"
+// STRING: MENU 0x1001c1c0
+// "p_polsun_right"
+// STRING: MENU 0x1001c1d0
+// "Options"
+// STRING: MENU 0x1001c1d8
+// "polsun_sprite"
+// STRING: MENU 0x1001c1e8
+// "Options"
+// STRING: MENU 0x1001c1f0
+// "lb_Resolution"
+// STRING: MENU 0x1001c200
+// "Options"
+// STRING: MENU 0x1001c208
+// "change"
+// STRING: MENU 0x1001c210
+// "lb_Apply"
+// STRING: MENU 0x1001c21c
+// "Options"
+// STRING: MENU 0x1001c224
+// "lb_Exit"
+// STRING: MENU 0x1001c22c
+// "Options"
+// STRING: MENU 0x1001c234
+// "lb_Controls"
+// STRING: MENU 0x1001c240
+// "Options"
+// STRING: MENU 0x1001c248
+// "title%d"
+// STRING: MENU 0x1001c250
+// "Options"
+// STRING: MENU 0x1001c258
+// "vignette_sound"
+// STRING: MENU 0x1001c268
+// "Options"
+// STRING: MENU 0x1001c270
+// "vignette_music"
+// STRING: MENU 0x1001c280
+// "Options"
+// STRING: MENU 0x1001c288
+// "Ramka"
+// STRING: MENU 0x1001c290
+// "Options"
+// STRING: MENU 0x1001c298
+// "EditGamma"
+// STRING: MENU 0x1001c2a4
+// "Options"
+// STRING: MENU 0x1001c2ac
+// "t_GameType"
+// STRING: MENU 0x1001c2b8
+// ","
+// STRING: MENU 0x1001c2bc
+// "lb_Languages"
+// STRING: MENU 0x1001c2cc
+// "Options"
+// STRING: MENU 0x1001c2d4
+// "change"
+// STRING: MENU 0x1001c2dc
+// "l"
+// STRING: MENU 0x1001c2e0
+// "lb_Devices"
+// STRING: MENU 0x1001c2ec
+// "Options"
+// STRING: MENU 0x1001c2f4
+// "change"
+// STRING: MENU 0x1001c2fc
+// "t_Apply"
+// STRING: MENU 0x1001c304
+// "Options"
+// STRING: MENU 0x1001c30c
+// "%.2f"
+// STRING: MENU 0x1001c314
+// "volume_test"
+// STRING: MENU 0x1001c320
+// "ABCD"
+// STRING: MENU 0x1001c328
+// "%s"
+// STRING: MENU 0x1001c35c
+// "January"
+// STRING: MENU 0x1001c364
+// "February"
+// STRING: MENU 0x1001c370
+// "March"
+// STRING: MENU 0x1001c378
+// "April"
+// STRING: MENU 0x1001c380
+// "May"
+// STRING: MENU 0x1001c384
+// "June"
+// STRING: MENU 0x1001c38c
+// "July"
+// STRING: MENU 0x1001c394
+// "August"
+// STRING: MENU 0x1001c39c
+// "September"
+// STRING: MENU 0x1001c3a8
+// "October"
+// STRING: MENU 0x1001c3b0
+// "November"
+// STRING: MENU 0x1001c3bc
+// "December"
+// STRING: MENU 0x1001c3c8
+// "%s %d, %d, %d.%d"
 // GLOBAL: MENU 0x1001c3dc
 byte g_monthNames;
-// GLOBAL: MENU 0x1001c57c
-char g_strBackground_7[11];
-// GLOBAL: MENU 0x1001c588
-char g_strSaveGame_12[9];
-// GLOBAL: MENU 0x1001c594
-char g_strLbSave[8];
-// GLOBAL: MENU 0x1001c59c
-char g_strSaveGame_13[9];
-// GLOBAL: MENU 0x1001c5a8
-char g_strLbDelete_2[10];
-// GLOBAL: MENU 0x1001c5b4
-char g_strSaveGame_14[9];
-// GLOBAL: MENU 0x1001c5c0
-char g_strLbExit_5[8];
-// GLOBAL: MENU 0x1001c5c8
-char g_strSaveGame_15[9];
-// GLOBAL: MENU 0x1001c5d4
-char g_strLbScrollUp_3[12];
-// GLOBAL: MENU 0x1001c5e0
-char g_strSaveGame_16[9];
-// GLOBAL: MENU 0x1001c5ec
-char g_strLbScrollDown_3[14];
-// GLOBAL: MENU 0x1001c5fc
-char g_strSaveGame_17[9];
-// GLOBAL: MENU 0x1001c608
-char g_strEditFiles_2[10];
-// GLOBAL: MENU 0x1001c614
-char g_strSaveGame_18[9];
-// GLOBAL: MENU 0x1001c620
-char g_strEditFileName_2[13];
-// GLOBAL: MENU 0x1001c630
-char g_strSaveGame_19[9];
-// GLOBAL: MENU 0x1001c63c
-char g_strEditFileText_2[13];
-// GLOBAL: MENU 0x1001c64c
-char g_strSaveGame_20[9];
-// GLOBAL: MENU 0x1001c658
-char g_strEditDesc_2[9];
-// GLOBAL: MENU 0x1001c664
-char g_strSaveGame_21[9];
-// GLOBAL: MENU 0x1001c670
-char g_strSaveGame_22[10];
-// GLOBAL: MENU 0x1001c67c
-char g_strScrollFiles_2[13];
-// GLOBAL: MENU 0x1001c68c
-char g_strSaveGame_23[9];
-// GLOBAL: MENU 0x1001c698
-char g_strTitleD_6[8];
-// GLOBAL: MENU 0x1001c6a0
-char g_strSaveGame_24[9];
-// GLOBAL: MENU 0x1001c6ac
-char g_strRamka_4[6];
-// GLOBAL: MENU 0x1001c6b4
-char g_strSaveGame_25[9];
-// GLOBAL: MENU 0x1001c6c0
-char g_strIconsRect_2[10];
-// GLOBAL: MENU 0x1001c6cc
-char g_strSaveGame_26[9];
-// GLOBAL: MENU 0x1001c6d8
-char g_strIcon1_2[6];
-// GLOBAL: MENU 0x1001c6e0
-char g_strSaveGame_27[9];
-// GLOBAL: MENU 0x1001c6ec
-char g_strIcon2_2[6];
-// GLOBAL: MENU 0x1001c6f4
-char g_strSaveGame_28[9];
-// GLOBAL: MENU 0x1001c700
-char g_strSavespriteRect_2[16];
-// GLOBAL: MENU 0x1001c710
-char g_strSaveGame_29[9];
-// GLOBAL: MENU 0x1001c71c
-char g_strFileNameRect_2[13];
-// GLOBAL: MENU 0x1001c72c
-char g_strSaveGame_30[9];
-// GLOBAL: MENU 0x1001c738
-char g_strFileTextRect_2[13];
-// GLOBAL: MENU 0x1001c748
-char g_strSaveGame_31[9];
-// GLOBAL: MENU 0x1001c754
-char g_strScreenshotRect[16];
-// GLOBAL: MENU 0x1001c764
-char g_strSaveGame_32[9];
-// GLOBAL: MENU 0x1001c770
-char g_strSaveTDelete_2[14];
-// GLOBAL: MENU 0x1001c780
-char g_strSaveTOverName[16];
-// GLOBAL: MENU 0x1001c790
-char g_strSaveTOverwrite[17];
-// GLOBAL: MENU 0x1001c7a4
-char g_strResourceSavesSav_2[21];
-// GLOBAL: MENU 0x1001c7bc
-char g_strSavesSTga_2[16];
-// GLOBAL: MENU 0x1001c7cc
-char g_strResourceSavesSTxt_3[22];
-// GLOBAL: MENU 0x1001c7e4
-char g_strReadBinaryMode[3];
-// GLOBAL: MENU 0x1001c7e8
-char g_strOpenSea[9];
-// GLOBAL: MENU 0x1001c7f4
-char g_strFormatSaveTitle[10];
-// GLOBAL: MENU 0x1001c800
-char g_strFormatSaveDate[8];
-// GLOBAL: MENU 0x1001c808
-char g_strResourceSavesSSav_2[22];
-// GLOBAL: MENU 0x1001c820
-char g_strResourceSavesSTga_2[22];
-// GLOBAL: MENU 0x1001c838
-char g_strResourceSavesSTxt_4[22];
-// GLOBAL: MENU 0x1001c850
-char g_strClick_4[6];
-// GLOBAL: MENU 0x1001c858
-char g_strWicked_2[7];
-// GLOBAL: MENU 0x1001c860
-char g_strResourceSavesSTxt_5[22];
-// GLOBAL: MENU 0x1001c878
-char g_strWB[4];
-// GLOBAL: MENU 0x1001c87c
-char g_strFormatSaveExt[7];
-// GLOBAL: MENU 0x1001c884
-char g_strS[2];
-// GLOBAL: MENU 0x1001c888
-char g_strResourceSavesSTga_3[22];
-// GLOBAL: MENU 0x1001c8a0
-char g_strClick_5[6];
-// GLOBAL: MENU 0x1001c8a8
-char g_strSaveDescCursor[1];
-// GLOBAL: MENU 0x1001c8ac
-char g_strSaveFileNameCursor[1];
-// GLOBAL: MENU 0x1001c8b0
-char g_strAbcd_6[5];
-// GLOBAL: MENU 0x1001c8b8
-char g_strFormatStr_10[3];
-// GLOBAL: MENU 0x1001c8bc
-char g_strResourceWorldsShipsIdf[26];
-// GLOBAL: MENU 0x1001c8d8
-char g_strClass[6];
-// GLOBAL: MENU 0x1001c8e0
-char g_strFormatInt_24[3];
-// GLOBAL: MENU 0x1001c8e4
-char g_strClass_2[6];
-// GLOBAL: MENU 0x1001c8ec
-char g_strFormatInt_25[3];
-// GLOBAL: MENU 0x1001c8f0
-char g_strName[5];
-// GLOBAL: MENU 0x1001c8f8
-char g_strType_3[5];
-// GLOBAL: MENU 0x1001c900
-char g_strFormatInt_26[3];
-// GLOBAL: MENU 0x1001c904
-char g_strCapacity[9];
-// GLOBAL: MENU 0x1001c910
-char g_strFormatInt_27[3];
-// GLOBAL: MENU 0x1001c914
-char g_strMaxcrew[8];
-// GLOBAL: MENU 0x1001c91c
-char g_strFormatInt_28[3];
-// GLOBAL: MENU 0x1001c920
-char g_strMincrew[8];
-// GLOBAL: MENU 0x1001c928
-char g_strFormatInt_29[3];
-// GLOBAL: MENU 0x1001c92c
-char g_strLength[7];
-// GLOBAL: MENU 0x1001c934
-char g_strFormatFloat_2[1];
-// GLOBAL: MENU 0x1001c938
-char g_strSpeedrate[10];
-// GLOBAL: MENU 0x1001c944
-char g_strFormatFloat_3[1];
-// GLOBAL: MENU 0x1001c948
-char g_strTurnrate[9];
-// GLOBAL: MENU 0x1001c954
-char g_strFormatInt_30[3];
-// GLOBAL: MENU 0x1001c958
-char g_strHitpoint[9];
-// GLOBAL: MENU 0x1001c964
-char g_strFormatInt2_6[6];
-// GLOBAL: MENU 0x1001c96c
-char g_strDraft[6];
-// GLOBAL: MENU 0x1001c974
-char g_strFormatInt_31[3];
-// GLOBAL: MENU 0x1001c978
-char g_strDamagemin[10];
-// GLOBAL: MENU 0x1001c984
-char g_strFormatInt3_14[9];
-// GLOBAL: MENU 0x1001c990
-char g_strCannonback[11];
-// GLOBAL: MENU 0x1001c99c
-char g_strFormatInt_32[3];
-// GLOBAL: MENU 0x1001c9a0
-char g_strCannonforward[14];
-// GLOBAL: MENU 0x1001c9b0
-char g_strFormatInt_33[3];
-// GLOBAL: MENU 0x1001c9b4
-char g_strCannonstotal[13];
-// GLOBAL: MENU 0x1001c9c4
-char g_strFormatInt_34[3];
-// GLOBAL: MENU 0x1001c9c8
-char g_strBuyprice[9];
-// GLOBAL: MENU 0x1001c9d4
-char g_strFormatInt_35[3];
-// GLOBAL: MENU 0x1001c9d8
-char g_strSellprice[10];
-// GLOBAL: MENU 0x1001c9e4
-char g_strFormatInt_36[3];
-// GLOBAL: MENU 0x1001c9e8
-char g_strWeaponType[12];
-// GLOBAL: MENU 0x1001c9f4
-char g_strFormatInt3_15[9];
-// GLOBAL: MENU 0x1001ca00
-char g_strDeckcannons[12];
-// GLOBAL: MENU 0x1001ca0c
-char g_strFilename[9];
-// GLOBAL: MENU 0x1001ca18
-char g_strResourceWorldsCannonsIdf[28];
-// GLOBAL: MENU 0x1001ca34
-char g_strName_2[5];
-// GLOBAL: MENU 0x1001ca3c
-char g_strFilename_2[9];
-// GLOBAL: MENU 0x1001ca48
-char g_strFormatInt_37[3];
-// GLOBAL: MENU 0x1001ca4c
-char g_strFirerange[10];
-// GLOBAL: MENU 0x1001ca58
-char g_strFormatFloat_4[1];
-// GLOBAL: MENU 0x1001ca5c
-char g_strDamage[7];
-// GLOBAL: MENU 0x1001ca64
-char g_strFormatInt_38[3];
-// GLOBAL: MENU 0x1001ca68
-char g_strReloadtime[11];
-// GLOBAL: MENU 0x1001ca74
-char g_strFormatInt_39[3];
-// GLOBAL: MENU 0x1001ca78
-char g_strWeight[7];
-// GLOBAL: MENU 0x1001ca80
-char g_strFormatInt_40[3];
-// GLOBAL: MENU 0x1001ca84
-char g_strPrice[6];
-// GLOBAL: MENU 0x1001ca8c
-char g_strFormatInt5_4[15];
-// GLOBAL: MENU 0x1001ca9c
-char g_strParams[7];
-// GLOBAL: MENU 0x1001caa4
-char g_strFilename_3[9];
-// GLOBAL: MENU 0x1001cab0
-char g_strResourceWorldsShellsIdf[27];
-// GLOBAL: MENU 0x1001cacc
-char g_strShelltypes[11];
-// GLOBAL: MENU 0x1001cad8
-char g_strFormatInt_41[3];
-// GLOBAL: MENU 0x1001cadc
-char g_strClass_3[6];
-// GLOBAL: MENU 0x1001cae4
-char g_strShellD[8];
-// GLOBAL: MENU 0x1001caec
-char g_strFormatInt_42[3];
-// GLOBAL: MENU 0x1001caf0
-char g_strHull[5];
-// GLOBAL: MENU 0x1001caf8
-char g_strFormatInt_43[3];
-// GLOBAL: MENU 0x1001cafc
-char g_strRigging[8];
-// GLOBAL: MENU 0x1001cb04
-char g_strFormatInt_44[3];
-// GLOBAL: MENU 0x1001cb08
-char g_strCrew[5];
-// GLOBAL: MENU 0x1001cb10
-char g_strFormatInt_45[3];
-// GLOBAL: MENU 0x1001cb14
-char g_strWeight_2[7];
-// GLOBAL: MENU 0x1001cb1c
-char g_strFormatInt_46[3];
-// GLOBAL: MENU 0x1001cb20
-char g_strBuy[4];
-// GLOBAL: MENU 0x1001cb24
-char g_strFormatInt_47[3];
-// GLOBAL: MENU 0x1001cb28
-char g_strSell[5];
-// GLOBAL: MENU 0x1001cb30
-char g_strFormatInt_48[3];
-// GLOBAL: MENU 0x1001cb34
-char g_strRangeadjust[12];
-// GLOBAL: MENU 0x1001cb40
-char g_strFilename_4[9];
-// GLOBAL: MENU 0x1001cb4c
-char g_strResourceWorldsNationsIdf[28];
-// GLOBAL: MENU 0x1001cb68
-char g_strName_3[5];
-// GLOBAL: MENU 0x1001cb70
-char g_strFilename_5[9];
-// GLOBAL: MENU 0x1001cb7c
-char g_strText[5];
-// GLOBAL: MENU 0x1001cb84
-char g_strMusic[6];
-// GLOBAL: MENU 0x1001cb8c
-char g_strResourceWorldsCrewIdf[25];
-// GLOBAL: MENU 0x1001cba8
-char g_strCrewtypes[10];
-// GLOBAL: MENU 0x1001cbb4
-char g_strFormatInt_49[3];
-// GLOBAL: MENU 0x1001cbb8
-char g_strClass_4[6];
-// GLOBAL: MENU 0x1001cbc0
-char g_strCrewD[7];
-// GLOBAL: MENU 0x1001cbc8
-char g_strFormatInt_50[3];
-// GLOBAL: MENU 0x1001cbcc
-char g_strBuy_2[4];
-// GLOBAL: MENU 0x1001cbd0
-char g_strResourceWorldsOfficerIdf[28];
-// GLOBAL: MENU 0x1001cbec
-char g_strName_4[5];
-// GLOBAL: MENU 0x1001cbf4
-char g_strFormatInt_51[3];
-// GLOBAL: MENU 0x1001cbf8
-char g_strClass_5[6];
-// GLOBAL: MENU 0x1001cc00
-char g_strFormatInt_52[3];
-// GLOBAL: MENU 0x1001cc04
-char g_strShipclass[10];
-// GLOBAL: MENU 0x1001cc10
-char g_strFormatInt_53[3];
-// GLOBAL: MENU 0x1001cc14
-char g_strGradation[10];
-// GLOBAL: MENU 0x1001cc20
-char g_strFormatInt_54[3];
-// GLOBAL: MENU 0x1001cc24
-char g_strMin[4];
-// GLOBAL: MENU 0x1001cc28
-char g_strFormatInt_55[3];
-// GLOBAL: MENU 0x1001cc2c
-char g_strMax[4];
-// GLOBAL: MENU 0x1001cc30
-char g_strFormatInt_56[3];
-// GLOBAL: MENU 0x1001cc34
-char g_strSalary[7];
-// GLOBAL: MENU 0x1001cc3c
-char g_strText_2[5];
-// GLOBAL: MENU 0x1001cc44
-char g_strNoExitsText[14];
-// GLOBAL: MENU 0x1001cc54
-char g_strFormatStr_11[3];
-// GLOBAL: MENU 0x1001cc58
-char g_strFilename_6[9];
-// GLOBAL: MENU 0x1001cc64
-char g_str0[2];
-// GLOBAL: MENU 0x1001cc68
-char g_strResourceWorldsItemsIdf[26];
-// GLOBAL: MENU 0x1001cc84
-char g_strName_5[5];
-// GLOBAL: MENU 0x1001cc8c
-char g_strFilename_7[9];
-// GLOBAL: MENU 0x1001cc98
-char g_strFormatStr_12[3];
-// GLOBAL: MENU 0x1001cc9c
-char g_strDescription[12];
-// GLOBAL: MENU 0x1001cca8
-char g_strFormatStr_13[3];
-// GLOBAL: MENU 0x1001ccac
-char g_strResourceWorldsSkillsIdf[27];
-// GLOBAL: MENU 0x1001ccc8
-char g_strName_6[5];
-// GLOBAL: MENU 0x1001ccd0
-char g_strFormatStr_14[3];
-// GLOBAL: MENU 0x1001ccd4
-char g_strFilename_8[9];
-// GLOBAL: MENU 0x1001cce0
-char g_strFormatInt_57[3];
-// GLOBAL: MENU 0x1001cce4
-char g_strUpgradePerPoint[18];
-// GLOBAL: MENU 0x1001ccf8
-char g_strFormatInt_58[3];
-// GLOBAL: MENU 0x1001ccfc
-char g_strMinValue[10];
-// GLOBAL: MENU 0x1001cd08
-char g_strFormatInt_59[3];
-// GLOBAL: MENU 0x1001cd0c
-char g_strMaxValue[10];
-// GLOBAL: MENU 0x1001cd18
-char g_strFormatStr_15[3];
-// GLOBAL: MENU 0x1001cd1c
-char g_strText_3[5];
-// GLOBAL: MENU 0x1001cd24
-char g_strResourceWorldsIslandsXIdf[30];
-// GLOBAL: MENU 0x1001cd44
-char g_strName_7[5];
-// GLOBAL: MENU 0x1001cd4c
-char g_strClass_6[6];
-// GLOBAL: MENU 0x1001cd54
-char g_strFormatInt_60[3];
-// GLOBAL: MENU 0x1001cd58
-char g_strMapCell[9];
-// GLOBAL: MENU 0x1001cd64
-char g_strFormatInt3_16[9];
-// GLOBAL: MENU 0x1001cd70
-char g_strType_4[5];
-// GLOBAL: MENU 0x1001cd78
-char g_strTradeName[11];
-// GLOBAL: MENU 0x1001cd84
-char g_strTown[5];
-// GLOBAL: MENU 0x1001cd8c
-char g_strFormatInt_61[3];
-// GLOBAL: MENU 0x1001cd90
-char g_strNation[7];
-// GLOBAL: MENU 0x1001cd98
-char g_strErrorCheckShipsIdf[24];
-// GLOBAL: MENU 0x1001cdb0
-char g_strErrorCheckCannonsIdf[26];
-// GLOBAL: MENU 0x1001cdcc
-char g_strErrorCheckNationsIdf[26];
-// GLOBAL: MENU 0x1001cde8
-char g_strErrorCheckOfficersIdf[27];
-// GLOBAL: MENU 0x1001ce04
-char g_strErrorCheckItemsIdf[24];
-// GLOBAL: MENU 0x1001ce1c
-char g_strErrorCheckSkillsIdf[25];
-// GLOBAL: MENU 0x1001ce38
-char g_strErrorCheckIslandsXIdf[28];
-// GLOBAL: MENU 0x1001ce54
-char g_strClick_6[6];
-// GLOBAL: MENU 0x1001ce5c
-char g_strAbcd_7[5];
-// GLOBAL: MENU 0x1001ce64
-char g_strPunctuationChars[1];
-// GLOBAL: MENU 0x1001ce78
-char g_strFormatInt_62[3];
+// STRING: MENU 0x1001c57c
+// "background"
+// STRING: MENU 0x1001c588
+// "SaveGame"
+// STRING: MENU 0x1001c594
+// "lb_Save"
+// STRING: MENU 0x1001c59c
+// "SaveGame"
+// STRING: MENU 0x1001c5a8
+// "lb_Delete"
+// STRING: MENU 0x1001c5b4
+// "SaveGame"
+// STRING: MENU 0x1001c5c0
+// "lb_Exit"
+// STRING: MENU 0x1001c5c8
+// "SaveGame"
+// STRING: MENU 0x1001c5d4
+// "lb_ScrollUp"
+// STRING: MENU 0x1001c5e0
+// "SaveGame"
+// STRING: MENU 0x1001c5ec
+// "lb_ScrollDown"
+// STRING: MENU 0x1001c5fc
+// "SaveGame"
+// STRING: MENU 0x1001c608
+// "EditFiles"
+// STRING: MENU 0x1001c614
+// "SaveGame"
+// STRING: MENU 0x1001c620
+// "EditFileName"
+// STRING: MENU 0x1001c630
+// "SaveGame"
+// STRING: MENU 0x1001c63c
+// "EditFileText"
+// STRING: MENU 0x1001c64c
+// "SaveGame"
+// STRING: MENU 0x1001c658
+// "EditDesc"
+// STRING: MENU 0x1001c664
+// "SaveGame"
+// STRING: MENU 0x1001c670
+// "save_game"
+// STRING: MENU 0x1001c67c
+// "scroll_files"
+// STRING: MENU 0x1001c68c
+// "SaveGame"
+// STRING: MENU 0x1001c698
+// "title%d"
+// STRING: MENU 0x1001c6a0
+// "SaveGame"
+// STRING: MENU 0x1001c6ac
+// "Ramka"
+// STRING: MENU 0x1001c6b4
+// "SaveGame"
+// STRING: MENU 0x1001c6c0
+// "IconsRect"
+// STRING: MENU 0x1001c6cc
+// "SaveGame"
+// STRING: MENU 0x1001c6d8
+// "icon1"
+// STRING: MENU 0x1001c6e0
+// "SaveGame"
+// STRING: MENU 0x1001c6ec
+// "icon2"
+// STRING: MENU 0x1001c6f4
+// "SaveGame"
+// STRING: MENU 0x1001c700
+// "savesprite_rect"
+// STRING: MENU 0x1001c710
+// "SaveGame"
+// STRING: MENU 0x1001c71c
+// "FileNameRect"
+// STRING: MENU 0x1001c72c
+// "SaveGame"
+// STRING: MENU 0x1001c738
+// "FileTextRect"
+// STRING: MENU 0x1001c748
+// "SaveGame"
+// STRING: MENU 0x1001c754
+// "screenshot_rect"
+// STRING: MENU 0x1001c764
+// "SaveGame"
+// STRING: MENU 0x1001c770
+// "#SaveTDelete#"
+// STRING: MENU 0x1001c780
+// "#SaveTOverName#"
+// STRING: MENU 0x1001c790
+// "#SaveTOverwrite#"
+// STRING: MENU 0x1001c7a4
+// "RESOURCE\\SAVES\\*.sav"
+// STRING: MENU 0x1001c7bc
+// "..\\SAVES\\%s.tga"
+// STRING: MENU 0x1001c7cc
+// "RESOURCE\\SAVES\\%s.txt"
+// STRING: MENU 0x1001c7e4
+// "rb"
+// STRING: MENU 0x1001c7e8
+// "Open sea"
+// STRING: MENU 0x1001c7f4
+// "%s. %d %s"
+// STRING: MENU 0x1001c800
+// "\n%d %s\n"
+// STRING: MENU 0x1001c808
+// "RESOURCE\\SAVES\\%s.sav"
+// STRING: MENU 0x1001c820
+// "RESOURCE\\SAVES\\%s.tga"
+// STRING: MENU 0x1001c838
+// "RESOURCE\\SAVES\\%s.txt"
+// STRING: MENU 0x1001c850
+// "click"
+// STRING: MENU 0x1001c858
+// "WICKED"
+// STRING: MENU 0x1001c860
+// "RESOURCE\\SAVES\\%s.txt"
+// STRING: MENU 0x1001c878
+// "w+b"
+// STRING: MENU 0x1001c87c
+// "%s.sav"
+// STRING: MENU 0x1001c884
+// "s"
+// STRING: MENU 0x1001c888
+// "RESOURCE\\SAVES\\%s.tga"
+// STRING: MENU 0x1001c8a0
+// "click"
+// STRING: MENU 0x1001c8a8
+// "| "
+// STRING: MENU 0x1001c8ac
+// "| "
+// STRING: MENU 0x1001c8b0
+// "ABCD"
+// STRING: MENU 0x1001c8b8
+// "%s"
+// STRING: MENU 0x1001c8bc
+// "RESOURCE\\WORLDS\\ships.idf"
+// STRING: MENU 0x1001c8d8
+// "class"
+// STRING: MENU 0x1001c8e0
+// "%d"
+// STRING: MENU 0x1001c8e4
+// "class"
+// STRING: MENU 0x1001c8ec
+// "%d"
+// STRING: MENU 0x1001c8f0
+// "name"
+// STRING: MENU 0x1001c8f8
+// "type"
+// STRING: MENU 0x1001c900
+// "%d"
+// STRING: MENU 0x1001c904
+// "capacity"
+// STRING: MENU 0x1001c910
+// "%d"
+// STRING: MENU 0x1001c914
+// "maxcrew"
+// STRING: MENU 0x1001c91c
+// "%d"
+// STRING: MENU 0x1001c920
+// "mincrew"
+// STRING: MENU 0x1001c928
+// "%d"
+// STRING: MENU 0x1001c92c
+// "length"
+// STRING: MENU 0x1001c934
+// "%f"
+// STRING: MENU 0x1001c938
+// "speedrate"
+// STRING: MENU 0x1001c944
+// "%f"
+// STRING: MENU 0x1001c948
+// "turnrate"
+// STRING: MENU 0x1001c954
+// "%d"
+// STRING: MENU 0x1001c958
+// "hitpoint"
+// STRING: MENU 0x1001c964
+// "%d,%d"
+// STRING: MENU 0x1001c96c
+// "draft"
+// STRING: MENU 0x1001c974
+// "%d"
+// STRING: MENU 0x1001c978
+// "damagemin"
+// STRING: MENU 0x1001c984
+// "%d,%d,%d"
+// STRING: MENU 0x1001c990
+// "cannonback"
+// STRING: MENU 0x1001c99c
+// "%d"
+// STRING: MENU 0x1001c9a0
+// "cannonforward"
+// STRING: MENU 0x1001c9b0
+// "%d"
+// STRING: MENU 0x1001c9b4
+// "cannonstotal"
+// STRING: MENU 0x1001c9c4
+// "%d"
+// STRING: MENU 0x1001c9c8
+// "buyprice"
+// STRING: MENU 0x1001c9d4
+// "%d"
+// STRING: MENU 0x1001c9d8
+// "sellprice"
+// STRING: MENU 0x1001c9e4
+// "%d"
+// STRING: MENU 0x1001c9e8
+// "weapon_type"
+// STRING: MENU 0x1001c9f4
+// "%d,%d,%d"
+// STRING: MENU 0x1001ca00
+// "deckcannons"
+// STRING: MENU 0x1001ca0c
+// "filename"
+// STRING: MENU 0x1001ca18
+// "RESOURCE\\WORLDS\\cannons.idf"
+// STRING: MENU 0x1001ca34
+// "name"
+// STRING: MENU 0x1001ca3c
+// "filename"
+// STRING: MENU 0x1001ca48
+// "%d"
+// STRING: MENU 0x1001ca4c
+// "firerange"
+// STRING: MENU 0x1001ca58
+// "%f"
+// STRING: MENU 0x1001ca5c
+// "damage"
+// STRING: MENU 0x1001ca64
+// "%d"
+// STRING: MENU 0x1001ca68
+// "reloadtime"
+// STRING: MENU 0x1001ca74
+// "%d"
+// STRING: MENU 0x1001ca78
+// "weight"
+// STRING: MENU 0x1001ca80
+// "%d"
+// STRING: MENU 0x1001ca84
+// "price"
+// STRING: MENU 0x1001ca8c
+// "%d,%d,%d,%d,%d"
+// STRING: MENU 0x1001ca9c
+// "params"
+// STRING: MENU 0x1001caa4
+// "filename"
+// STRING: MENU 0x1001cab0
+// "RESOURCE\\WORLDS\\shells.idf"
+// STRING: MENU 0x1001cacc
+// "shelltypes"
+// STRING: MENU 0x1001cad8
+// "%d"
+// STRING: MENU 0x1001cadc
+// "class"
+// STRING: MENU 0x1001cae4
+// "shell%d"
+// STRING: MENU 0x1001caec
+// "%d"
+// STRING: MENU 0x1001caf0
+// "hull"
+// STRING: MENU 0x1001caf8
+// "%d"
+// STRING: MENU 0x1001cafc
+// "rigging"
+// STRING: MENU 0x1001cb04
+// "%d"
+// STRING: MENU 0x1001cb08
+// "crew"
+// STRING: MENU 0x1001cb10
+// "%d"
+// STRING: MENU 0x1001cb14
+// "weight"
+// STRING: MENU 0x1001cb1c
+// "%d"
+// STRING: MENU 0x1001cb20
+// "buy"
+// STRING: MENU 0x1001cb24
+// "%d"
+// STRING: MENU 0x1001cb28
+// "sell"
+// STRING: MENU 0x1001cb30
+// "%d"
+// STRING: MENU 0x1001cb34
+// "rangeadjust"
+// STRING: MENU 0x1001cb40
+// "filename"
+// STRING: MENU 0x1001cb4c
+// "RESOURCE\\WORLDS\\nations.idf"
+// STRING: MENU 0x1001cb68
+// "name"
+// STRING: MENU 0x1001cb70
+// "filename"
+// STRING: MENU 0x1001cb7c
+// "text"
+// STRING: MENU 0x1001cb84
+// "music"
+// STRING: MENU 0x1001cb8c
+// "RESOURCE\\WORLDS\\crew.idf"
+// STRING: MENU 0x1001cba8
+// "crewtypes"
+// STRING: MENU 0x1001cbb4
+// "%d"
+// STRING: MENU 0x1001cbb8
+// "class"
+// STRING: MENU 0x1001cbc0
+// "crew%d"
+// STRING: MENU 0x1001cbc8
+// "%d"
+// STRING: MENU 0x1001cbcc
+// "buy"
+// STRING: MENU 0x1001cbd0
+// "RESOURCE\\WORLDS\\officer.idf"
+// STRING: MENU 0x1001cbec
+// "name"
+// STRING: MENU 0x1001cbf4
+// "%d"
+// STRING: MENU 0x1001cbf8
+// "class"
+// STRING: MENU 0x1001cc00
+// "%d"
+// STRING: MENU 0x1001cc04
+// "shipclass"
+// STRING: MENU 0x1001cc10
+// "%d"
+// STRING: MENU 0x1001cc14
+// "gradation"
+// STRING: MENU 0x1001cc20
+// "%d"
+// STRING: MENU 0x1001cc24
+// "min"
+// STRING: MENU 0x1001cc28
+// "%d"
+// STRING: MENU 0x1001cc2c
+// "max"
+// STRING: MENU 0x1001cc30
+// "%d"
+// STRING: MENU 0x1001cc34
+// "Salary"
+// STRING: MENU 0x1001cc3c
+// "text"
+// STRING: MENU 0x1001cc44
+// "no_exits_text"
+// STRING: MENU 0x1001cc54
+// "%s"
+// STRING: MENU 0x1001cc58
+// "filename"
+// STRING: MENU 0x1001cc64
+// "0"
+// STRING: MENU 0x1001cc68
+// "RESOURCE\\WORLDS\\items.idf"
+// STRING: MENU 0x1001cc84
+// "name"
+// STRING: MENU 0x1001cc8c
+// "filename"
+// STRING: MENU 0x1001cc98
+// "%s"
+// STRING: MENU 0x1001cc9c
+// "description"
+// STRING: MENU 0x1001cca8
+// "%s"
+// STRING: MENU 0x1001ccac
+// "RESOURCE\\WORLDS\\skills.idf"
+// STRING: MENU 0x1001ccc8
+// "name"
+// STRING: MENU 0x1001ccd0
+// "%s"
+// STRING: MENU 0x1001ccd4
+// "filename"
+// STRING: MENU 0x1001cce0
+// "%d"
+// STRING: MENU 0x1001cce4
+// "upgrade_per_point"
+// STRING: MENU 0x1001ccf8
+// "%d"
+// STRING: MENU 0x1001ccfc
+// "min_value"
+// STRING: MENU 0x1001cd08
+// "%d"
+// STRING: MENU 0x1001cd0c
+// "max_value"
+// STRING: MENU 0x1001cd18
+// "%s"
+// STRING: MENU 0x1001cd1c
+// "text"
+// STRING: MENU 0x1001cd24
+// "RESOURCE\\WORLDS\\islands_x.idf"
+// STRING: MENU 0x1001cd44
+// "name"
+// STRING: MENU 0x1001cd4c
+// "class"
+// STRING: MENU 0x1001cd54
+// "%d"
+// STRING: MENU 0x1001cd58
+// "map_cell"
+// STRING: MENU 0x1001cd64
+// "%d,%d,%d"
+// STRING: MENU 0x1001cd70
+// "type"
+// STRING: MENU 0x1001cd78
+// "trade_name"
+// STRING: MENU 0x1001cd84
+// "town"
+// STRING: MENU 0x1001cd8c
+// "%d"
+// STRING: MENU 0x1001cd90
+// "nation"
+// STRING: MENU 0x1001cd98
+// "ERROR: Check ships.idf\n"
+// STRING: MENU 0x1001cdb0
+// "ERROR: Check cannons.idf\n"
+// STRING: MENU 0x1001cdcc
+// "ERROR: Check Nations.idf\n"
+// STRING: MENU 0x1001cde8
+// "ERROR: Check officers.idf\n"
+// STRING: MENU 0x1001ce04
+// "ERROR: Check items.idf\n"
+// STRING: MENU 0x1001ce1c
+// "ERROR: Check skills.idf\n"
+// STRING: MENU 0x1001ce38
+// "ERROR: Check islands_x.idf\n"
+// STRING: MENU 0x1001ce54
+// "click"
+// STRING: MENU 0x1001ce5c
+// "ABCD"
+// STRING: MENU 0x1001ce64
+// ".,;:\"'()^%$!?<>&"
+// STRING: MENU 0x1001ce78
+// "%d"
 // STRING: MENU 0x1001ce7c
 // "\\"
-// GLOBAL: MENU 0x1001ce80
-char g_strResourceTextsSIniInterfaceIni[36];
-// GLOBAL: MENU 0x1001cea4
-char g_strTemplateOpenMarker[1];
-// GLOBAL: MENU 0x1001cea8
-char g_strTemplateCloseMarker[1];
-// GLOBAL: MENU 0x1001ceac
-char g_strIniAppName[5];
-// GLOBAL: MENU 0x1001ceb4
-char g_strNextTemplateOpenMarker[1];
-// GLOBAL: MENU 0x1001ceb8
-char g_strS_2[5];
-// GLOBAL: MENU 0x1001cec0
-char g_strS_3[5];
-// GLOBAL: MENU 0x1001cec8
-char g_strAppOpenMarker[1];
+// STRING: MENU 0x1001ce80
+// "RESOURCE\\TEXTS\\%s\\INI\\interface.ini"
+// STRING: MENU 0x1001cea4
+// "#"
+// STRING: MENU 0x1001cea8
+// "#"
+// STRING: MENU 0x1001ceac
+// "main"
+// STRING: MENU 0x1001ceb4
+// "#"
+// STRING: MENU 0x1001ceb8
+// "#%s#"
+// STRING: MENU 0x1001cec0
+// "#%s#"
+// STRING: MENU 0x1001cec8
+// "@"
 // GLOBAL: MENU 0x1001cecc
 byte g_appTokenDelimiter;
-// GLOBAL: MENU 0x1001ced0
-char g_strNextAppOpenMarker[1];
-// GLOBAL: MENU 0x1001ced4
-char g_strFormatInt4_2[12];
-// GLOBAL: MENU 0x1001cee0
-char g_strFormatInt4Str[15];
-// GLOBAL: MENU 0x1001cef0
-char g_strFormatInt4_3[12];
-// GLOBAL: MENU 0x1001cefc
-char g_strFormatInt4Str_2[15];
-// GLOBAL: MENU 0x1001cf0c
-char g_strFormatInt2_7[6];
-// GLOBAL: MENU 0x1001cf14
-char g_strErrorNewfontApiApi2dNull[39];
-// GLOBAL: MENU 0x1001cf3c
-char g_strResourceIni_3[14];
-// GLOBAL: MENU 0x1001cf4c
-char g_strFontsIni[10];
-// GLOBAL: MENU 0x1001cf58
-char g_strFormatFontSpec[12];
-// GLOBAL: MENU 0x1001cf64
-char g_strBoldFontName[8];
+// STRING: MENU 0x1001ced0
+// "@"
+// STRING: MENU 0x1001ced4
+// "%d,%d,%d,%d"
+// STRING: MENU 0x1001cee0
+// "%d,%d,%d,%d,%s"
+// STRING: MENU 0x1001cef0
+// "%d,%d,%d,%d"
+// STRING: MENU 0x1001cefc
+// "%d,%d,%d,%d,%s"
+// STRING: MENU 0x1001cf0c
+// "%d,%d"
+// STRING: MENU 0x1001cf14
+// "ERROR: Newfont - API || API2D == NULL\n"
+// STRING: MENU 0x1001cf3c
+// "RESOURCE\\INI\\"
+// STRING: MENU 0x1001cf4c
+// "fonts.ini"
+// STRING: MENU 0x1001cf58
+// "%f,%d,%d,%s"
+// STRING: MENU 0x1001cf64
+// "seadogs"
 // GLOBAL: MENU 0x1001cf70
 dword g_draggedSurface;
 // GLOBAL: MENU 0x1001cf74
@@ -2372,18 +2372,18 @@ float g_helperScaleY;
 dword g_helperTargetSurface;
 // GLOBAL: MENU 0x1001cf88
 char g_tgaHeader[1];
-// GLOBAL: MENU 0x1001cf9c
-char g_strR[2];
+// STRING: MENU 0x1001cf9c
+// "r"
 // GLOBAL: MENU 0x1001cfa0
 char g_assetDelimiter;
-// GLOBAL: MENU 0x1001cfa4
-char g_strFormatStr2[5];
-// GLOBAL: MENU 0x1001cfac
-char g_strFormatStr2_2[5];
-// GLOBAL: MENU 0x1001cfb4
-char g_strRb_2[3];
-// GLOBAL: MENU 0x1001cfb8
-char g_strWB_2[4];
+// STRING: MENU 0x1001cfa4
+// "%s%s"
+// STRING: MENU 0x1001cfac
+// "%s%s"
+// STRING: MENU 0x1001cfb4
+// "rb"
+// STRING: MENU 0x1001cfb8
+// "w+b"
 // GLOBAL: MENU 0x1001cfd0
 dword g_unk_1001CFD0;
 // GLOBAL: MENU 0x1001db54

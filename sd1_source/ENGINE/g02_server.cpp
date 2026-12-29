@@ -95,7 +95,7 @@ void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG *config, int directCopy)
             if (error)
             {
                 ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
-                MessageBoxA(lpContext->m_hwnd, error, g_strChangeModeTrace, 0);
+                MessageBoxA(lpContext->m_hwnd, error, "Change Mode", 0);
 
                 if (!g_traceBuffer)
                 {
@@ -212,7 +212,7 @@ int SERVER::HardwareRestart()
             if (lpContext->m_modeCounter <= 1)
             {
                 ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
-                MessageBoxA(lpContext->m_hwnd, error, g_strDxInitTitle, 0);
+                MessageBoxA(lpContext->m_hwnd, error, "DxInit", 0);
                 return 0;
             }
 
@@ -230,7 +230,7 @@ int SERVER::HardwareRestart()
             if (error)
             {
                 ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
-                MessageBoxA(lpContext->m_hwnd, error, g_strDxInitCaption, 0);
+                MessageBoxA(lpContext->m_hwnd, error, "DxInit", 0);
                 return 0;
             }
         }
@@ -267,7 +267,7 @@ int SERVER::HardwareRestart()
         }
 
         lpContext->SetClipScaleB(0x43800000u);
-        m_api.m_texture = g_geometryCache.LoadFile(g_strCursorClf, -1);
+        m_api.m_texture = g_geometryCache.LoadFile("cursor.clf", -1);
         m_api.m_flags = 18;
         m_api.m_boundsRadius =
             ViewAs<G04_CACHE>(&g_geometryCache)->GetBounds((int)m_api.m_texture, m_api.m_boundsA.v, m_api.m_boundsB.v);
@@ -284,12 +284,12 @@ int SERVER::HardwareRestart()
     catch (char *text)
     {
         g_logPointer->AppendTrace(text);
-        g_logPointer->AppendTrace(g_strTraceServerHardwareRestart);
+        g_logPointer->AppendTrace("SERVER::HardwareRestart()");
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(g_strTraceServerHardwareRestart);
+        g_logPointer->AppendTrace("SERVER::HardwareRestart()");
         throw;
     }
 }
@@ -338,13 +338,13 @@ int SERVER::Init(HWND hwnd)
                 if (error)
                 {
                     ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
-                    MessageBoxA(lpContext->m_hwnd, error, g_strDxInitAlt2, 0);
+                    MessageBoxA(lpContext->m_hwnd, error, "DxInit", 0);
                 }
             }
             else
             {
                 ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
-                MessageBoxA(lpContext->m_hwnd, error, g_strDxInitAlt1, 0);
+                MessageBoxA(lpContext->m_hwnd, error, "DxInit", 0);
             }
             return 0;
         }
@@ -352,7 +352,7 @@ int SERVER::Init(HWND hwnd)
         lpContext->SetRenderState(RENDER_STATE_FILLMODE, RENDER_FILL_SOLID);
         lpContext->SetGamma(m_config.gamma);
 
-        HRSRC resourceInfo = FindResourceA(0, (LPCSTR)0x66, g_strBinaryType);
+        HRSRC resourceInfo = FindResourceA(0, (LPCSTR)0x66, "BINARY");
         HGLOBAL resource = LoadResource(0, resourceInfo);
         void *data = LockResource(resource);
         g_renderCache.Load(data);
@@ -378,7 +378,7 @@ int SERVER::Init(HWND hwnd)
         m_timing[2] = (int)(lpContext->m_width * 6) / 100;
         m_timing[3] = m_timing[2];
 
-        m_mutex = CreateMutexA(0, 0, g_strThreadSyncName);
+        m_mutex = CreateMutexA(0, 0, "Threads_sync");
         ViewAs<SERVER>(this)->SetupCursor(2, 0);
         m_exitCode = 0;
 
@@ -397,7 +397,7 @@ int SERVER::Init(HWND hwnd)
         }
         else
         {
-            wsprintfA(g_sharedMessageBuffer, g_strNoCoreFormat, m_coreName);
+            wsprintfA(g_sharedMessageBuffer, "no core: %s", m_coreName);
 
             if (g_traceBuffer)
             {
@@ -437,7 +437,7 @@ int SERVER::Init(HWND hwnd)
         SetCursorPos(m_cursorPos.x, m_cursorSaved.y);
 
         ViewAs<FontTextureCache>(&g_dataTable)->SetDevice(lpContext->m_device);
-        m_api.m_texture = g_geometryCache.LoadFile(g_strCursorClfAlt, -1);
+        m_api.m_texture = g_geometryCache.LoadFile("cursor.clf", -1);
         m_api.m_flags = 18;
         m_api.m_boundsRadius =
             ViewAs<G04_CACHE>(&g_geometryCache)->GetBounds((int)m_api.m_texture, m_api.m_boundsA.v, m_api.m_boundsB.v);
@@ -453,7 +453,7 @@ int SERVER::Init(HWND hwnd)
             g_server.m_config.changeFlags |= 3;
             g_sound.StopAllVoices();
             g_sound.ReleaseStreams();
-            g_mciVideo.Play(g_strResourceWorldsLogo1Avi);
+            g_mciVideo.Play("resource\\worlds\\logo1.avi");
             m_frameActive = 0;
             ViewAs<EngineRenderDevice>(lpContext)->FlipToGDISurface();
             g_moviePlaying = 1;
@@ -496,8 +496,8 @@ int SERVER::Init(HWND hwnd)
     }
     catch (...)
     {
-        if (g_traceBuffer && g_traceLength > (int)strlen(g_strTraceServerInit))
-            strcpy(g_traceBuffer, g_strTraceServerInit);
+        if (g_traceBuffer && g_traceLength > (int)strlen("SERVER::Init()"))
+            strcpy(g_traceBuffer, "SERVER::Init()");
         else
         {
             if (g_traceBuffer)
@@ -506,7 +506,7 @@ int SERVER::Init(HWND hwnd)
                 g_traceBuffer = 0;
                 g_traceLength = 0;
             }
-            AppendTraceText(g_strTraceServerInit);
+            AppendTraceText("SERVER::Init()");
         }
         if (g_traceBuffer && g_traceLength > (int)strlen("\n"))
             strcpy(g_traceBuffer, "\n");
@@ -621,11 +621,11 @@ int ENGINE_SERVER::LoadResourceByName(int type, const char *name)
         {
             case 1:
                 if (m_logLoading)
-                    G03_LogNoop(this, g_strLoadingGeometry, resourceName);
+                    G03_LogNoop(this, "Loading geometry: %s", resourceName);
                 return g_geometryCache.LoadFile(resourceName, -1);
             case 2:
                 if (m_logLoading)
-                    G03_LogNoop(this, g_strLoadingTexture, resourceName);
+                    G03_LogNoop(this, "Loading texture: %s", resourceName);
                 return lpContext->CreateTexture(resourceName);
             default:
                 return -1;
@@ -633,7 +633,7 @@ int ENGINE_SERVER::LoadResourceByName(int type, const char *name)
     }
     catch (...)
     {
-        wsprintfA(g_traceMessageBuffer, g_strBadResourceNotLoaded, name);
+        wsprintfA(g_traceMessageBuffer, "Bad resource: %s not loaded", name);
 
         if (!g_traceBuffer)
         {
@@ -767,12 +767,12 @@ void SERVER::Realize()
     catch (char *text)
     {
         g_logPointer->AppendTrace(text);
-        g_logPointer->AppendTrace(g_strTraceServerRealize);
+        g_logPointer->AppendTrace("SERVER::Realize()");
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(g_strTraceServerRealize);
+        g_logPointer->AppendTrace("SERVER::Realize()");
         throw;
     }
 }
@@ -806,8 +806,9 @@ void SERVER::Realize_Core()
                         m_frameActive = 1;
                     m_quitFlag = 0;
                 }
-                ENGINE_DrawFormattedText(&g_renderCache, 0, 0, g_strStormEngineSplash, 1, 5);
-                ENGINE_DrawFormattedText(&g_renderCache, 0, g_debugLineHeight, g_strExceptionsStack, 1);
+                ENGINE_DrawFormattedText(&g_renderCache, 0, 0,
+                                         "STORM ENGINE v %d.%d Press Enter to continue... [ALT + F4 - exit]", 1, 5);
+                ENGINE_DrawFormattedText(&g_renderCache, 0, g_debugLineHeight, "%cexceptions stack", 1);
                 ENGINE_DrawFormattedText(&g_renderCache, 0, 2 * g_debugLineHeight, g_traceBuffer);
                 break;
             }
@@ -820,16 +821,20 @@ void SERVER::Realize_Core()
                         ++textures;
                 }
 
-                ENGINE_DrawFormattedText(&g_renderCache, 0, 0, g_strDebugLayersLoadedModules, 1, m_coreCount, 0, 1,
-                                         m_loadedModules, 0, 1, m_coreName, 0, 1, m_objectCount, 0, 1,
-                                         g_renderedItemCount);
+                ENGINE_DrawFormattedText(
+                    &g_renderCache, 0, 0,
+                    "Layers : %c%d  %cLoaded modules : %c%d  %cCore : [%c%s%c]  Objects : %c%d  %cViewports: %c%d", 1,
+                    m_coreCount, 0, 1, m_loadedModules, 0, 1, m_coreName, 0, 1, m_objectCount, 0, 1,
+                    g_renderedItemCount);
 
-                ENGINE_DrawFormattedText(&g_renderCache, 0, g_debugLineHeight, g_strDebugTexturesMemory, 1,
+                ENGINE_DrawFormattedText(&g_renderCache, 0, g_debugLineHeight,
+                                         "Textures Total : %c%d  %cvideo: %c%d  %cvideo_size : %c%f mb", 1,
                                          g_textureNameCount, 0, 1, g_loadedTextureCount, 0, 1,
                                          g_mbScale * (double)g_loadedTextureBytes);
 
-                ENGINE_DrawFormattedText(&g_renderCache, 0, 2 * g_debugLineHeight, g_strDebugSoundsBuffers, 1,
-                                         g_soundCount, 0, 1, g_soundBufferCount, 0, 1, textures);
+                ENGINE_DrawFormattedText(&g_renderCache, 0, 2 * g_debugLineHeight,
+                                         "Sounds : %c%d  %cbuffers: %c%d %cSprites num : %c%d", 1, g_soundCount, 0, 1,
+                                         g_soundBufferCount, 0, 1, textures);
 
                 line = 3;
                 x = 0;
@@ -837,7 +842,7 @@ void SERVER::Realize_Core()
                 {
                     if (m_modules[i].refCount > 0)
                     {
-                        ENGINE_DrawFormattedText(&g_renderCache, x, line * g_debugLineHeight, g_strFormatNameCharInt,
+                        ENGINE_DrawFormattedText(&g_renderCache, x, line * g_debugLineHeight, "%s : %c%d",
                                                  m_modules[i].name, 1, m_modules[i].refCount);
                         ++line;
                         if (line * g_debugLineHeight > (int)m_config.windowHeight - g_debugLineHeight)
@@ -851,17 +856,17 @@ void SERVER::Realize_Core()
             }
             case 2:
             {
-                ENGINE_DrawFormattedText(&g_renderCache, 0, 0, g_strTopSleepers, 0x14);
-                ENGINE_DrawFormattedText(&g_renderCache, 0, g_debugLineHeight, g_strDebugExecute, 0x14);
-                ENGINE_DrawFormattedText(&g_renderCache, 0x140, g_debugLineHeight, g_strDebugRealize, 0x14);
+                ENGINE_DrawFormattedText(&g_renderCache, 0, 0, "Top %d Sleepers", 0x14);
+                ENGINE_DrawFormattedText(&g_renderCache, 0, g_debugLineHeight, "[execute]", 0x14);
+                ENGINE_DrawFormattedText(&g_renderCache, 0x140, g_debugLineHeight, "[realize]", 0x14);
 
                 line = 2;
                 for (int i = 0; i < m_tableLayerCount; ++i)
                 {
-                    ENGINE_DrawFormattedText(&g_renderCache, 0, line * g_debugLineHeight, g_strFormatNameCharIntAlt1,
+                    ENGINE_DrawFormattedText(&g_renderCache, 0, line * g_debugLineHeight, "%s : %c%d",
                                              m_layersB[i].name, 1, m_layersB[i].unk_00);
-                    ENGINE_DrawFormattedText(&g_renderCache, 0x140, line * g_debugLineHeight,
-                                             g_strFormatNameCharIntAlt2, m_layersA[i].name, 1, m_layersA[i].unk_00);
+                    ENGINE_DrawFormattedText(&g_renderCache, 0x140, line * g_debugLineHeight, "%s : %c%d",
+                                             m_layersA[i].name, 1, m_layersA[i].unk_00);
                     ++line;
                 }
                 break;
@@ -872,12 +877,12 @@ void SERVER::Realize_Core()
     catch (char *text)
     {
         g_logPointer->AppendTrace(text);
-        g_logPointer->AppendTrace(g_strTraceServerRealizeCore);
+        g_logPointer->AppendTrace("SERVER::Realize_Core()");
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(g_strTraceServerRealizeCore);
+        g_logPointer->AppendTrace("SERVER::Realize_Core()");
         throw;
     }
 }
@@ -1057,7 +1062,7 @@ void SERVER::Realize_Layers()
         }
 
         if (GetAsyncKeyState('A') && GetAsyncKeyState('7'))
-            ENGINE_DrawFormattedText(&g_renderCache, 2, 2, g_strStormEngineVersion16);
+            ENGINE_DrawFormattedText(&g_renderCache, 2, 2, "STORM ENGINE v1.6");
 
         if (g_cheatFlag && GetAsyncKeyState('A') < 0 && GetAsyncKeyState('R') < 0 && GetAsyncKeyState('C') < 0
             && GetAsyncKeyState('T') < 0)
@@ -1160,12 +1165,12 @@ void SERVER::ProcessSystemMessages()
     catch (char *text)
     {
         g_logPointer->AppendTrace(text);
-        g_logPointer->AppendTrace(g_strTraceServerProcessSystemMessages);
+        g_logPointer->AppendTrace("SERVER::ProcessSystemMessages()");
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(g_strTraceServerProcessSystemMessages);
+        g_logPointer->AppendTrace("SERVER::ProcessSystemMessages()");
         throw;
     }
 }
@@ -1208,7 +1213,7 @@ int ENGINE_SERVER::LoadModule(const char *name)
     }
 
     char fileName[32];
-    strcpy(fileName, g_strModulesDir);
+    strcpy(fileName, "MODULES\\");
     strcpy(m_modules[index].name, name);
     _strlwr(m_modules[index].name);
     strcat(fileName, name);
@@ -1550,7 +1555,7 @@ void *SERVER::Transfer_Message(MESSAGE *message)
     }
     catch (...)
     {
-        wsprintfA(g_traceMessageBuffer, g_strTraceExceptionServerTransferMessage);
+        wsprintfA(g_traceMessageBuffer, "Exception: SERVER::Transfer_Message(...)");
 
         if (!g_traceBuffer)
         {
@@ -1624,12 +1629,12 @@ int SERVER::ProcessMessages()
     catch (char *text)
     {
         g_logPointer->AppendTrace(text);
-        g_logPointer->AppendTrace(g_strTraceServerProcessMessages);
+        g_logPointer->AppendTrace("SERVER::ProcessMessages()");
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(g_strTraceServerProcessMessages);
+        g_logPointer->AppendTrace("SERVER::ProcessMessages()");
         throw;
     }
 }

@@ -49,7 +49,7 @@ BOOL STATUS::Init(void *__api)
 {
     VAPI *api = (VAPI *)__api;
     g_log = (LOG *)api->GetLog();
-    DeleteFileA(g_strStatusErrFileName);
+    DeleteFileA("status.err");
     try
     {
         g_api = api;
@@ -92,20 +92,20 @@ BOOL STATUS::Init(void *__api)
         SetCurrentSurface((dword)g_mainSurface);
 
         g_localeInfo = (ENGINE_CONFIG *)g_api->GetGameConfig();
-        const char *lang = g_localeInfo ? g_localeInfo->language : g_strEnglish;
+        const char *lang = g_localeInfo ? g_localeInfo->language : "ENGLISH";
         strcpy(g_languageName, lang);
 
         char buffer[256];
-        sprintf(buffer, g_strResourceIniStatusIni);
+        sprintf(buffer, "RESOURCE\\INI\\status.ini");
         if (!STATUS_FileExists(buffer))
         {
-            OutputDebugStringA(g_strErrorNotFoundStatusIni);
+            OutputDebugStringA("ERROR: Not found INI\\status.ini\n");
             return 0;
         }
 
-        g_path = new LOCALIZED_PATH(buffer, g_emptyPathDir, g_localeInfo ? g_localeInfo->language : g_strEnglish_0);
-        g_path->GetKey(g_strCommon_0, g_strIniPathKey, g_texturePath);
-        const char *cursor = g_path->GetString(g_strCommon_1, g_strCursor);
+        g_path = new LOCALIZED_PATH(buffer, g_emptyPathDir, g_localeInfo ? g_localeInfo->language : "ENGLISH");
+        g_path->GetKey("Common", "PATH", g_texturePath);
+        const char *cursor = g_path->GetString("Common", "cursor");
         m_cursorImage = LoadCachedImage(cursor, g_texturePath);
 
         g_data = new WORLD_DATA();
@@ -129,8 +129,8 @@ BOOL STATUS::Init(void *__api)
         g_screenChanged = 1;
         g_currentScreen = 0;
 
-        g_textureTrans = LoadCachedImage(g_strTrans137Tga, g_texturePath);
-        g_textureWhite = LoadCachedImage(g_strWhite137Tga, g_texturePath);
+        g_textureTrans = LoadCachedImage("trans_137.tga", g_texturePath);
+        g_textureWhite = LoadCachedImage("white_137.tga", g_texturePath);
 
         memset(g_unk_25D68, 0, sizeof(g_unk_25D68));
         STATUS_LoadGoods();
@@ -141,12 +141,12 @@ BOOL STATUS::Init(void *__api)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace(g_strLogStatusInit);
+        g_log->AppendTrace("BOOL STATUS::Init(void * __api)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_strLogStatusInit);
+        g_log->AppendTrace("BOOL STATUS::Init(void * __api)");
         throw;
     }
 }
@@ -169,7 +169,7 @@ long STATUS::Execute(dword DeltaTime)
 
                 g_partyPlayer = g_player;
                 g_fontScale = 0;
-                g_faceImage = LoadCachedImage(g_strOurFaceTga, g_strFacesDir);
+                g_faceImage = LoadCachedImage("ourface.tga", "FACES\\");
                 g_playerGoldPtr = &g_player->m_profile.m_items[0];
                 strcpy(g_playerTitle, g_player->m_profile.m_title);
                 player = g_player;
@@ -198,12 +198,12 @@ found_ship:
             catch (int errorCode)
             {
                 g_log->AppendTrace((void *)errorCode);
-                g_log->AppendTrace(g_strLogStatusGetPlayer);
+                g_log->AppendTrace("Status - Get player");
                 throw 0;
             }
             catch (...)
             {
-                g_log->AppendTrace(g_strLogStatusGetPlayer);
+                g_log->AppendTrace("Status - Get player");
                 throw;
             }
 
@@ -262,12 +262,12 @@ found_ship:
             catch (int errorCode)
             {
                 g_log->AppendTrace((void *)errorCode);
-                g_log->AppendTrace(g_strLogStatusGetIslandInfo);
+                g_log->AppendTrace("Status - Get island info");
                 throw 0;
             }
             catch (...)
             {
-                g_log->AppendTrace(g_strLogStatusGetIslandInfo);
+                g_log->AppendTrace("Status - Get island info");
                 throw;
             }
 
@@ -326,12 +326,12 @@ found_ship:
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace(g_strLogStatusExecute);
+        g_log->AppendTrace("STATUS::Execute(DWORD DeltaTime)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_strLogStatusExecute);
+        g_log->AppendTrace("STATUS::Execute(DWORD DeltaTime)");
         throw;
     }
 }
@@ -352,12 +352,12 @@ long STATUS::Realize(dword DeltaTime, long viewport_index)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace(g_strLogStatusRealize);
+        g_log->AppendTrace("STATUS::Realize(DWORD DeltaTime,long viewport_index)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_strLogStatusRealize);
+        g_log->AppendTrace("STATUS::Realize(DWORD DeltaTime,long viewport_index)");
         throw;
     }
 }
@@ -389,12 +389,12 @@ long STATUS::ProcessMessage(LPBYTE pMData)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace(g_strLogStatusProcessMessage);
+        g_log->AppendTrace("STATUS::ProcessMessage(LPBYTE pMData)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_strLogStatusProcessMessage);
+        g_log->AppendTrace("STATUS::ProcessMessage(LPBYTE pMData)");
         throw;
     }
 }
@@ -410,12 +410,12 @@ long STATUS::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace(g_strLogStatusProcessMessage_0);
+        g_log->AppendTrace("STATUS::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_strLogStatusProcessMessage_0);
+        g_log->AppendTrace("STATUS::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
         throw;
     }
 }

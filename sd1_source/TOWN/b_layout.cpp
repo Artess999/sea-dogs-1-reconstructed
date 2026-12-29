@@ -9,7 +9,7 @@ int __fastcall TWN_SyncLayoutRect(const char *app, const char *key, int surface)
     int x2;
     int y1;
     int x1;
-    sscanf(g_townPath->GetKey(app, key), g_strFormatInt4, &entryId, &x1, &y1, &x2);
+    sscanf(g_townPath->GetKey(app, key), "%d,%d,%d,%d", &entryId, &x1, &y1, &x2);
     RECT leftRect;
     RECT rightRect;
     RECT centerRect;
@@ -28,7 +28,7 @@ void __fastcall TWN_LoadLayoutRect(const char *app, const char *key, int id, int
     int top;
     int left;
     int imageId;
-    sscanf(text, g_strFormatInt5_2, &imageId, &left, &top, &right, &bottom);
+    sscanf(text, "%d,%d,%d,%d,%d", &imageId, &left, &top, &right, &bottom);
     left += dx;
     top += dy;
     right += dx;

@@ -38,9 +38,9 @@ void ENGINE_SOUND_API::PlayMusic(char *name, void *loop)
     if (g_server.m_logLoading)
     {
         if (name)
-            Engine_Trace(&g_server, g_strLoadingMusic, name);
+            Engine_Trace(&g_server, "Loading music: %s", name);
         else
-            Engine_Trace(&g_server, g_strLoadingMusicNullName);
+            Engine_Trace(&g_server, "Loading music: error -> zero name pointer");
     }
 
     g_sound.PlayMusic((const char *)name, (char)(loop != 0));

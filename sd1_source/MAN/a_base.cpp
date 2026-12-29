@@ -3,12 +3,7 @@
 #include "MAN.h"
 
 // Dead controls strings (.data, reference order).
-char g_s_controlsIni[26] = "RESOURCE\\INI\\controls.ini";
-char g_s_controlFmt[10] = "control%d";
-char g_s_controls[9] = "Controls";
-char g_s_controlLayout[15] = "%d,%d,%d,%d,%d";
 int g_deadControlCount = 1;
-char g_s_deadModel[6] = "model";
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {

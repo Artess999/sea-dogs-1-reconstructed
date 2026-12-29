@@ -77,7 +77,7 @@ long ABORDAGE_LOADER::Execute(dword)
                 node->m_flags |= 4;
                 m_world.viewportBottom = (float)m_world.screenH;
                 m_world.viewportTop = 0.0f;
-                node->m_entityA = (int)m_world.api->FindEntityByName(g_cameraFollowKey, 0);
+                node->m_entityA = (int)m_world.api->FindEntityByName("camera_follow", 0);
                 m_world.api->UpdateCamera(0, node);
             }
 

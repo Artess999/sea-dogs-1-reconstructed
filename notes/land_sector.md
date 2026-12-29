@@ -5,7 +5,7 @@
 - reccmp (`--nolib`): **Accuracy 98.55%**, **Progress 98.55%**,
   **Implemented 100.00% (41 / 41)**, vtables 3 / 3 **100%**
   (`Entity`, `LAND_SECTOR_IDF`, `LAND_SECTOR`).
-- `datacmp --all --verbose`: **199 variables, 0 issues**.
+- `datacmp --all --verbose`: **14 variables, 0 issues**.
 - `verexp`: empty. `annotations_lint.py`: clean (exit 0).
 - `ref_inventory.py --target land_sector --check-catalogue
   reccmp/annotations/land_sector.cpp`: pass (exit 0); all 40 module bodies
@@ -21,16 +21,14 @@
 - Sections: accepted/analysis `.text` `0xc25a` vs reference `.text`
   `0xc2ba` (the clean Execute/ProcessMessage/Realize source still omits the
   reference-only dead locals, self-copy and dead rotation reassignments);
-  accepted and analysis `.text` are identical. `.rdata` accepted `0x1524`
-  == reference `0x1524`; analysis `.rdata` `0x1544` (+0x20 debug directory).
-  `.data` virtual size `0x2898` vs reference `0x2938`; raw size is `0x2000`
-  on both sides. The difference is the four literal-only string globals
-  described below: they are now call-site literals (compiler inlines
-  `strcmp`/`strcat` against literals), so the compiler literal pool is laid
-  out in `.data` ahead of the declared string block and the declared data
-  symbols are shifted relative to the reference (datacmp pairs by name).
-  `.reloc` `0xd10` vs reference `0xdfa` (same impact of shifted data/literal
-  references and our object split).
+  accepted and analysis `.text` are identical. `.rdata` accepted `0x1234`
+  vs reference `0x1524`; analysis `.rdata` `0x1254` (+0x20 debug directory).
+  `.data` virtual size `0x2e18` vs reference `0x2938`; raw size is `0x2000`
+  on both sides. The string definitions are direct literals, so the compiler
+  literal pool is laid out in `.data` ahead of the declared non-string block
+  and the declared data symbols are shifted relative to the reference
+  (datacmp pairs by name). `.reloc` `0xd10` vs reference `0xdfa` (same impact
+  of shifted data/literal references and our object split).
 - Warnings kept deliberately: C4530 (try/catch with `/GX-`), C4244 (double
   constants), C4700 `idNode` in `ProcessMessage` and `lengthCheck` in
   `FindMarker` (both are the reference's own uninitialized-local behaviour).
@@ -52,10 +50,11 @@
 - `d_strings.cpp`: module `.data` string/global block in reference order;
   `e_ehnames.cpp`: EH type/name strings; `z_state.cpp`: BSS/static state.
 - `reccmp/annotations/land_sector.cpp`: regenerated catalogue (module
-  functions, library markers, data globals, vtables). The four removed string
-  globals (`aNull`, `g_s12`, `g_s13`, `g_s14`) are represented by `STRING`
-  markers at their reference addresses, and `__alloca_probe` uses our PDB name
-  `__chkstk`.
+  functions, library markers, data globals, vtables). The earlier removed
+  string globals (`aNull`, `g_s12`, `g_s13`, `g_s14`) plus 185 of the 186
+  `d_strings.cpp`/`e_ehnames.cpp` definitions are represented by 190 `STRING`
+  markers at their reference addresses; `g_strZombi` remains `GLOBAL` and
+  `__alloca_probe` uses our PDB name `__chkstk`.
 
 Refinements made during matching:
 
@@ -583,11 +582,15 @@ described above.
 - `0x10003fe4` cannot be marked `FUNCTION` (reccmp would expect 42/41) and
   must not be `STUB`; it is kept as the `LIBRARY`/`embedded_switch_table`
   marker comment so `ref_inventory --check-catalogue` passes.
-- The four literal-only string globals were removed from `d_strings.cpp` and
-  header so `strcmp`/`strcat` against literals specialize as in the
-  reference; catalogue uses `STRING` markers at the reference addresses.
-  `datacmp` finds all 199 declared variables (by name) with 0 issues; raw
-  `.data` layout/symbol addresses are shifted by the literal pool.
+- All string definitions in `d_strings.cpp`/`e_ehnames.cpp` except
+  `g_strZombi` are inline literals with `STRING` markers at the reference
+  addresses; `g_strZombi` stays a `char[6]` `GLOBAL` array because converting
+  it grows `.text` 0xc25a -> 0xc26a and regresses
+  `LAND_SECTOR::ProcessMessage(unsigned char *)` 0.899746 -> 0.892698 (the
+  reference loads it once into `esi` for both the `unk_5188` store and the
+  return, while the literal form emits two immediate stores). `datacmp` finds
+  the 14 remaining declared variables (by name) with 0 issues; raw `.data`
+  layout/symbol addresses are shifted by the literal pool.
 - The remaining live difference is codegen tie-breaks (stack-slot order,
   register allocation, x87 spill temporaries, return-tail merging, and
   reference-only unaccessed locals) plus the clean-source omissions of the

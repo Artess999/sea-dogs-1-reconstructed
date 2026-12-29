@@ -64,36 +64,36 @@
 // LIBRARY: WS_LIST 0x10005020 SYMBOL
 // _strlen
 
-// GLOBAL: WS_LIST 0x10009030
-char g_wsBackground[14];
-// GLOBAL: WS_LIST 0x10009040
-char g_ll[3];
-// GLOBAL: WS_LIST 0x10009044
-char g_slineTf[9];
-// GLOBAL: WS_LIST 0x10009050
-char g_slineGrayTf[14];
-// GLOBAL: WS_LIST 0x10009060
-char g_arrowUpTf[12];
-// GLOBAL: WS_LIST 0x1000906c
-char g_arrowDnTf[12];
-// GLOBAL: WS_LIST 0x10009078
-char g_l398[2];
-// GLOBAL: WS_LIST 0x1000907c
-char g_l385[2];
-// GLOBAL: WS_LIST 0x10009080
-char g_lls38D[4];
-// GLOBAL: WS_LIST 0x10009084
-char g_s387[2];
-// GLOBAL: WS_LIST 0x10009088
-char g_s388[2];
-// GLOBAL: WS_LIST 0x1000908c
-char g_lls396[4];
-// GLOBAL: WS_LIST 0x10009090
-char g_l394[2];
-// GLOBAL: WS_LIST 0x10009094
-char g_llsHover[4];
-// GLOBAL: WS_LIST 0x10009098
-char g_l397[2];
+// STRING: WS_LIST 0x10009030
+// "ws_background"
+// STRING: WS_LIST 0x10009040
+// "ll"
+// STRING: WS_LIST 0x10009044
+// "sline.tf"
+// STRING: WS_LIST 0x10009050
+// "sline_gray.tf"
+// STRING: WS_LIST 0x10009060
+// "arrow_up.tf"
+// STRING: WS_LIST 0x1000906c
+// "arrow_dn.tf"
+// STRING: WS_LIST 0x10009078
+// "l"
+// STRING: WS_LIST 0x1000907c
+// "l"
+// STRING: WS_LIST 0x10009080
+// "lls"
+// STRING: WS_LIST 0x10009084
+// "s"
+// STRING: WS_LIST 0x10009088
+// "s"
+// STRING: WS_LIST 0x1000908c
+// "lls"
+// STRING: WS_LIST 0x10009090
+// "l"
+// STRING: WS_LIST 0x10009094
+// "lls"
+// STRING: WS_LIST 0x10009098
+// "l"
 
 // VTABLE: WS_LIST 0x100080a8
 class WS_LIST {};

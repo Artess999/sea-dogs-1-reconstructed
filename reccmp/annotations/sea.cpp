@@ -78,12 +78,12 @@
 // LIBRARY: sea 0x100069e0 SYMBOL
 // _memset
 
-// GLOBAL: sea 0x1000b030
-char g_strCoordinatorInit[12];
-// GLOBAL: sea 0x1000b03c
-char g_strCoordinator[12];
-// GLOBAL: sea 0x1000b048
-char g_strIsland[7];
+// STRING: sea 0x1000b030
+// "coordinator"
+// STRING: sea 0x1000b03c
+// "coordinator"
+// STRING: sea 0x1000b048
+// "island"
 // GLOBAL: sea 0x1000bb14
 float g_waveCoef[14];
 // GLOBAL: sea 0x1000bb50

@@ -570,14 +570,14 @@
 // BEGIN GLOBAL TEST
 // GLOBAL: NAVIGATOR 0x10014858
 void * _TI2PAD;
-// GLOBAL: NAVIGATOR 0x10015040
-char g_controlsIniPath[26];
-// GLOBAL: NAVIGATOR 0x1001505C
-char g_controlIdFormat[10];
-// GLOBAL: NAVIGATOR 0x10015068
-char g_controlsSection[9];
-// GLOBAL: NAVIGATOR 0x10015074
-char g_formatFiveIntsCommaUnused[15];
+// STRING: NAVIGATOR 0x10015040
+// "RESOURCE\\INI\\controls.ini"
+// STRING: NAVIGATOR 0x1001505C
+// "control%d"
+// STRING: NAVIGATOR 0x10015068
+// "Controls"
+// STRING: NAVIGATOR 0x10015074
+// "%d,%d,%d,%d,%d"
 // GLOBAL: NAVIGATOR 0x10015084
 float g_minZoomScale;
 // GLOBAL: NAVIGATOR 0x10015088
@@ -594,692 +594,692 @@ int g_unk_15098[12];
 char g_ammoItemNames[4][32];
 // GLOBAL: NAVIGATOR 0x10015148
 int g_townNationData[211];
-// GLOBAL: NAVIGATOR 0x10015494
-char g_coordinatorName[12];
-// GLOBAL: NAVIGATOR 0x100154A0
-char g_coordinatorClass[12];
-// GLOBAL: NAVIGATOR 0x100154AC
-char g_classNationsIdfPath[28];
-// GLOBAL: NAVIGATOR 0x100154C8
-char g_gunsStatusTexturePath[23];
-// GLOBAL: NAVIGATOR 0x100154E0
-char g_gunsInfoTexturePath[21];
-// GLOBAL: NAVIGATOR 0x100154F8
-char g_selectTexturePath[22];
-// GLOBAL: NAVIGATOR 0x10015510
-char g_enemySelectTexturePath[24];
-// GLOBAL: NAVIGATOR 0x10015528
-char g_objectLandTexturePath[23];
-// GLOBAL: NAVIGATOR 0x10015540
-char g_fieldMusic[6];
-// GLOBAL: NAVIGATOR 0x10015548
-char g_fieldColor[6];
-// GLOBAL: NAVIGATOR 0x10015550
-char g_checkerTexturePath[19];
-// GLOBAL: NAVIGATOR 0x10015564
-char g_upgradeSkillsIdfPath[27];
-// GLOBAL: NAVIGATOR 0x10015580
-char g_hookingSection[8];
-// GLOBAL: NAVIGATOR 0x10015588
-char g_fieldUpgradePerPoint[18];
-// GLOBAL: NAVIGATOR 0x1001559C
-char g_formatUpgradePerPointInt[3];
-// GLOBAL: NAVIGATOR 0x100155A0
-char g_fieldMinValue[10];
-// GLOBAL: NAVIGATOR 0x100155AC
-char g_formatMinValueInt[3];
-// GLOBAL: NAVIGATOR 0x100155B0
-char g_fieldMaxValue[10];
-// GLOBAL: NAVIGATOR 0x100155BC
-char g_formatMaxValueInt[3];
-// GLOBAL: NAVIGATOR 0x100155C0
-char g_compassGearTextureAPath[22];
-// GLOBAL: NAVIGATOR 0x100155D8
-char g_compassGearTextureBPath[20];
-// GLOBAL: NAVIGATOR 0x100155EC
-char g_babaTopTexturePath[16];
-// GLOBAL: NAVIGATOR 0x100155FC
-char g_babaBottomTexturePath[20];
-// GLOBAL: NAVIGATOR 0x10015610
-char g_windTexturePath[16];
-// GLOBAL: NAVIGATOR 0x10015620
-char g_toolbarIdfPath[28];
-// GLOBAL: NAVIGATOR 0x1001563C
-char g_damagePanelSection[13];
-// GLOBAL: NAVIGATOR 0x1001564C
-char g_fieldEmpty[6];
-// GLOBAL: NAVIGATOR 0x10015654
-char g_fieldFull[5];
-// GLOBAL: NAVIGATOR 0x1001565C
-char g_fieldDamageLeft[5];
-// GLOBAL: NAVIGATOR 0x10015664
-char g_fieldDamageRight[6];
-// GLOBAL: NAVIGATOR 0x1001566C
-char g_fieldDamageCenter[7];
-// GLOBAL: NAVIGATOR 0x10015674
-char g_formatDamageCenterPair[6];
-// GLOBAL: NAVIGATOR 0x1001567C
-char g_fieldDamageHeight[8];
-// GLOBAL: NAVIGATOR 0x10015684
-char g_fieldDamageD1[3];
-// GLOBAL: NAVIGATOR 0x10015688
-char g_fieldDamageD2[3];
-// GLOBAL: NAVIGATOR 0x1001568C
-char g_fieldDamageD3[3];
-// GLOBAL: NAVIGATOR 0x10015690
-char g_whiteTexturePath[28];
-// GLOBAL: NAVIGATOR 0x100156AC
-char g_cannonSideSection[12];
-// GLOBAL: NAVIGATOR 0x100156B8
-char g_fieldCannonCoordinates[12];
-// GLOBAL: NAVIGATOR 0x100156C4
-char g_formatSixFloatsComma[18];
-// GLOBAL: NAVIGATOR 0x100156D8
-char g_specialForOrzelSection[18];
-// GLOBAL: NAVIGATOR 0x100156EC
-char g_fieldMinDistanceToEnemy[22];
-// GLOBAL: NAVIGATOR 0x10015704
-char g_formatMinDistance[3];
-// GLOBAL: NAVIGATOR 0x10015708
-char g_fieldDistanceBetweenShips[23];
-// GLOBAL: NAVIGATOR 0x10015720
-char g_formatShipDistance[3];
+// STRING: NAVIGATOR 0x10015494
+// "coordinator"
+// STRING: NAVIGATOR 0x100154A0
+// "coordinator"
+// STRING: NAVIGATOR 0x100154AC
+// "resource\\worlds\\nations.idf"
+// STRING: NAVIGATOR 0x100154C8
+// "toolbar\\guns_status.tf"
+// STRING: NAVIGATOR 0x100154E0
+// "toolbar\\guns_info.tf"
+// STRING: NAVIGATOR 0x100154F8
+// "toolbar\\selection2.tf"
+// STRING: NAVIGATOR 0x10015510
+// "toolbar\\enemy_select.tf"
+// STRING: NAVIGATOR 0x10015528
+// "toolbar\\object_land.tf"
+// STRING: NAVIGATOR 0x10015540
+// "music"
+// STRING: NAVIGATOR 0x10015548
+// "color"
+// STRING: NAVIGATOR 0x10015550
+// "toolbar\\checker.tf"
+// STRING: NAVIGATOR 0x10015564
+// "resource\\worlds\\skills.idf"
+// STRING: NAVIGATOR 0x10015580
+// "hooking"
+// STRING: NAVIGATOR 0x10015588
+// "upgrade_per_point"
+// STRING: NAVIGATOR 0x1001559C
+// "%d"
+// STRING: NAVIGATOR 0x100155A0
+// "min_value"
+// STRING: NAVIGATOR 0x100155AC
+// "%d"
+// STRING: NAVIGATOR 0x100155B0
+// "max_value"
+// STRING: NAVIGATOR 0x100155BC
+// "%d"
+// STRING: NAVIGATOR 0x100155C0
+// "toolbar\\compas-new.tf"
+// STRING: NAVIGATOR 0x100155D8
+// "toolbar\\obrooch4.tf"
+// STRING: NAVIGATOR 0x100155EC
+// "toolbar\\baba.tf"
+// STRING: NAVIGATOR 0x100155FC
+// "toolbar\\baba_niz.tf"
+// STRING: NAVIGATOR 0x10015610
+// "toolbar\\wind.tf"
+// STRING: NAVIGATOR 0x10015620
+// "resource\\worlds\\toolbar.idf"
+// STRING: NAVIGATOR 0x1001563C
+// "damage_panel"
+// STRING: NAVIGATOR 0x1001564C
+// "empty"
+// STRING: NAVIGATOR 0x10015654
+// "full"
+// STRING: NAVIGATOR 0x1001565C
+// "left"
+// STRING: NAVIGATOR 0x10015664
+// "right"
+// STRING: NAVIGATOR 0x1001566C
+// "center"
+// STRING: NAVIGATOR 0x10015674
+// "%d,%d"
+// STRING: NAVIGATOR 0x1001567C
+// "dheight"
+// STRING: NAVIGATOR 0x10015684
+// "d1"
+// STRING: NAVIGATOR 0x10015688
+// "d2"
+// STRING: NAVIGATOR 0x1001568C
+// "d3"
+// STRING: NAVIGATOR 0x10015690
+// "toolbar\\white-zapolnenie.tf"
+// STRING: NAVIGATOR 0x100156AC
+// "cannon_side"
+// STRING: NAVIGATOR 0x100156B8
+// "coordinates"
+// STRING: NAVIGATOR 0x100156C4
+// "%f,%f,%f,%f,%f,%f"
+// STRING: NAVIGATOR 0x100156D8
+// "special_for_orzel"
+// STRING: NAVIGATOR 0x100156EC
+// "min_distance_to_enemy"
+// STRING: NAVIGATOR 0x10015704
+// "%f"
+// STRING: NAVIGATOR 0x10015708
+// "distance_between_ships"
+// STRING: NAVIGATOR 0x10015720
+// "%f"
 // GLOBAL: NAVIGATOR 0x10015724
 char g_keyLeftCharge[12];
 // GLOBAL: NAVIGATOR 0x10015730
 char g_keyBackCharge[12];
 // GLOBAL: NAVIGATOR 0x1001573C
 char g_keyRightCharge[13];
-// GLOBAL: NAVIGATOR 0x1001574C
-char g_chargeIndicatorSection[17];
-// GLOBAL: NAVIGATOR 0x10015760
-char g_formatFourFloatsComma[12];
-// GLOBAL: NAVIGATOR 0x1001576C
-char g_ourShipSection[9];
-// GLOBAL: NAVIGATOR 0x10015778
-char g_fieldAmmoText[5];
-// GLOBAL: NAVIGATOR 0x10015780
-char g_fieldChargeText[5];
-// GLOBAL: NAVIGATOR 0x10015788
-char g_chargesSection[8];
-// GLOBAL: NAVIGATOR 0x10015790
-char g_formatChargeBarInt[3];
-// GLOBAL: NAVIGATOR 0x10015794
-char g_commandSection[8];
-// GLOBAL: NAVIGATOR 0x1001579C
-char g_fieldOurPassiveCommand[8];
-// GLOBAL: NAVIGATOR 0x100157A4
-char g_fieldOurActiveCommand[8];
-// GLOBAL: NAVIGATOR 0x100157AC
-char g_fieldPartyPassiveCommand[10];
-// GLOBAL: NAVIGATOR 0x100157B8
-char g_fieldPartyActiveCommand[10];
-// GLOBAL: NAVIGATOR 0x100157C4
-char g_fieldCommandLineHeight[12];
-// GLOBAL: NAVIGATOR 0x100157D0
-char g_fieldCommandLeft[5];
-// GLOBAL: NAVIGATOR 0x100157D8
-char g_fieldCommandTopDelta[10];
-// GLOBAL: NAVIGATOR 0x100157E4
-char g_mainButtonSection[12];
-// GLOBAL: NAVIGATOR 0x100157F0
-char g_fieldMapButtonTexture[4];
-// GLOBAL: NAVIGATOR 0x100157F4
-char g_fieldCityButtonTexture[6];
-// GLOBAL: NAVIGATOR 0x100157FC
-char g_fieldBoardButtonTexture[6];
-// GLOBAL: NAVIGATOR 0x10015804
-char g_assaultButtonTexturePath[19];
-// GLOBAL: NAVIGATOR 0x10015818
-char g_fieldMainButtonLeft[5];
-// GLOBAL: NAVIGATOR 0x10015820
-char g_fieldMainButtonRight[6];
-// GLOBAL: NAVIGATOR 0x10015828
-char g_zoomSection[5];
-// GLOBAL: NAVIGATOR 0x10015830
-char g_fieldZoomSize[5];
-// GLOBAL: NAVIGATOR 0x10015838
-char g_fieldZoomIn[8];
-// GLOBAL: NAVIGATOR 0x10015840
-char g_fieldZoomOut[9];
-// GLOBAL: NAVIGATOR 0x1001584C
-char g_chargesQuantSection[14];
-// GLOBAL: NAVIGATOR 0x1001585C
-char g_fieldChargesPosition[4];
-// GLOBAL: NAVIGATOR 0x10015860
-char g_cameraEntityName[7];
-// GLOBAL: NAVIGATOR 0x10015868
-char g_unknownSpeedText[8];
-// GLOBAL: NAVIGATOR 0x10015870
-char g_fontNameArial[6];
+// STRING: NAVIGATOR 0x1001574C
+// "charge_indicator"
+// STRING: NAVIGATOR 0x10015760
+// "%f,%f,%f,%f"
+// STRING: NAVIGATOR 0x1001576C
+// "our_ship"
+// STRING: NAVIGATOR 0x10015778
+// "txt1"
+// STRING: NAVIGATOR 0x10015780
+// "txt2"
+// STRING: NAVIGATOR 0x10015788
+// "charges"
+// STRING: NAVIGATOR 0x10015790
+// "%d"
+// STRING: NAVIGATOR 0x10015794
+// "command"
+// STRING: NAVIGATOR 0x1001579C
+// "our_pas"
+// STRING: NAVIGATOR 0x100157A4
+// "our_act"
+// STRING: NAVIGATOR 0x100157AC
+// "party_pas"
+// STRING: NAVIGATOR 0x100157B8
+// "party_act"
+// STRING: NAVIGATOR 0x100157C4
+// "line_height"
+// STRING: NAVIGATOR 0x100157D0
+// "left"
+// STRING: NAVIGATOR 0x100157D8
+// "top_delta"
+// STRING: NAVIGATOR 0x100157E4
+// "main_button"
+// STRING: NAVIGATOR 0x100157F0
+// "map"
+// STRING: NAVIGATOR 0x100157F4
+// "gorod"
+// STRING: NAVIGATOR 0x100157FC
+// "board"
+// STRING: NAVIGATOR 0x10015804
+// "icons\\assault_a.tf"
+// STRING: NAVIGATOR 0x10015818
+// "left"
+// STRING: NAVIGATOR 0x10015820
+// "right"
+// STRING: NAVIGATOR 0x10015828
+// "zoom"
+// STRING: NAVIGATOR 0x10015830
+// "size"
+// STRING: NAVIGATOR 0x10015838
+// "zoom_in"
+// STRING: NAVIGATOR 0x10015840
+// "zoom_out"
+// STRING: NAVIGATOR 0x1001584C
+// "charges_quant"
+// STRING: NAVIGATOR 0x1001585C
+// "pos"
+// STRING: NAVIGATOR 0x10015860
+// "camera"
+// STRING: NAVIGATOR 0x10015868
+// "unknown"
+// STRING: NAVIGATOR 0x10015870
+// "arial"
 // GLOBAL: NAVIGATOR 0x10015878
 char g_sunEntityName[4];
 // GLOBAL: NAVIGATOR 0x1001587C
 char g_eventFormatFfl[4];
-// GLOBAL: NAVIGATOR 0x10015880
-char g_planeEntityName[6];
-// GLOBAL: NAVIGATOR 0x10015888
-char g_skyEventFormat[2];
-// GLOBAL: NAVIGATOR 0x1001588C
-char g_fantomEntityName[8];
-// GLOBAL: NAVIGATOR 0x10015894
-char g_oceanMapPathCompare[6];
-// GLOBAL: NAVIGATOR 0x1001589C
-char g_fantomEventFormat[3];
-// GLOBAL: NAVIGATOR 0x100158A0
-char g_statusFreeSailing[12];
-// GLOBAL: NAVIGATOR 0x100158AC
-char g_statusFg[3];
-// GLOBAL: NAVIGATOR 0x100158B0
-char g_statusSr[3];
-// GLOBAL: NAVIGATOR 0x100158B4
-char g_statusSt[3];
-// GLOBAL: NAVIGATOR 0x100158B8
-char g_statusEventFormat[4];
-// GLOBAL: NAVIGATOR 0x100158BC
-char g_compassFanTexturePath[20];
+// STRING: NAVIGATOR 0x10015880
+// "plane"
+// STRING: NAVIGATOR 0x10015888
+// "s"
+// STRING: NAVIGATOR 0x1001588C
+// "fantoms"
+// STRING: NAVIGATOR 0x10015894
+// "ocean"
+// STRING: NAVIGATOR 0x1001589C
+// "ls"
+// STRING: NAVIGATOR 0x100158A0
+// "Freesailing"
+// STRING: NAVIGATOR 0x100158AC
+// "Fg"
+// STRING: NAVIGATOR 0x100158B0
+// "Sr"
+// STRING: NAVIGATOR 0x100158B4
+// "St"
+// STRING: NAVIGATOR 0x100158B8
+// "sll"
+// STRING: NAVIGATOR 0x100158BC
+// "toolbar\\t256x256.tf"
 // STRING: NAVIGATOR 0x100158D0
 // ".tf"
-// GLOBAL: NAVIGATOR 0x100158D4
-char g_oceanMapNameCheck[6];
-// GLOBAL: NAVIGATOR 0x100158DC
-char g_defaultOceanMapName[6];
-// GLOBAL: NAVIGATOR 0x100158E4
-char g_oceanMapInitialPathCheck[6];
-// GLOBAL: NAVIGATOR 0x100158EC
-char g_islandEntityName[7];
-// GLOBAL: NAVIGATOR 0x100158F4
-char g_animalEntityName[7];
-// GLOBAL: NAVIGATOR 0x100158FC
-char g_mapPathEventFormat[2];
-// GLOBAL: NAVIGATOR 0x10015900
-char g_fortEntityName[5];
-// GLOBAL: NAVIGATOR 0x10015908
-char g_oceanMapFallbackCheck[6];
-// GLOBAL: NAVIGATOR 0x10015910
-char g_shelfEntityName[6];
-// GLOBAL: NAVIGATOR 0x10015918
-char g_shelfBlackTextureData[15];
-// GLOBAL: NAVIGATOR 0x10015928
-char g_shelfBlackTextureName[15];
-// GLOBAL: NAVIGATOR 0x10015938
-char g_shelfTextureEventFormat[2];
-// GLOBAL: NAVIGATOR 0x1001593C
-char g_oceanMapFallbackName[6];
-// GLOBAL: NAVIGATOR 0x10015944
-char g_oceanMapNameTrackCheck[6];
-// GLOBAL: NAVIGATOR 0x1001594C
-char g_fortCannonEntityName[12];
-// GLOBAL: NAVIGATOR 0x10015958
-char g_islandInfoIdfPath[30];
-// GLOBAL: NAVIGATOR 0x10015978
-char g_formatIslandInfoInt[3];
-// GLOBAL: NAVIGATOR 0x1001597C
-char g_fieldIslandNationInfo[7];
-// GLOBAL: NAVIGATOR 0x10015984
-char g_fieldIslandTownInfo[5];
-// GLOBAL: NAVIGATOR 0x1001598C
-char g_abordageResetEventFormat[4];
-// GLOBAL: NAVIGATOR 0x10015990
-char g_musicModeDieText[4];
-// GLOBAL: NAVIGATOR 0x10015994
-char g_musicModeWinText[4];
-// GLOBAL: NAVIGATOR 0x10015998
-char g_pendingMusicEventFormat[4];
-// GLOBAL: NAVIGATOR 0x1001599C
-char g_statusMusicEventFormat[4];
-// GLOBAL: NAVIGATOR 0x100159A0
-char g_targetNotifyEventFormat[3];
-// GLOBAL: NAVIGATOR 0x100159A4
-char g_fortEntityNameLifecycle[5];
-// GLOBAL: NAVIGATOR 0x100159AC
-char g_fortCannonEntityNameLifecycle[12];
-// GLOBAL: NAVIGATOR 0x100159B8
-char g_abordageLoaderData[16];
-// GLOBAL: NAVIGATOR 0x100159C8
-char g_abordageLoaderName[16];
-// GLOBAL: NAVIGATOR 0x100159D8
-char g_abordageLoaderEventFormat[2];
-// GLOBAL: NAVIGATOR 0x100159DC
-char g_abordagePairEventFormat[3];
-// GLOBAL: NAVIGATOR 0x100159E0
-char g_eventFormatInt[2];
-// GLOBAL: NAVIGATOR 0x100159E4
-char g_routesEventFormat[2];
-// GLOBAL: NAVIGATOR 0x100159E8
-char g_formatDecimalInt[3];
-// GLOBAL: NAVIGATOR 0x100159EC
-char g_formatSpeedFloat[5];
-// GLOBAL: NAVIGATOR 0x100159F4
-char g_formatWindSpeedFloat[5];
-// GLOBAL: NAVIGATOR 0x100159FC
-char g_target2SoundName[8];
-// GLOBAL: NAVIGATOR 0x10015A04
-char g_dglMapsDirPath[18];
+// STRING: NAVIGATOR 0x100158D4
+// "ocean"
+// STRING: NAVIGATOR 0x100158DC
+// "ocean"
+// STRING: NAVIGATOR 0x100158E4
+// "ocean"
+// STRING: NAVIGATOR 0x100158EC
+// "island"
+// STRING: NAVIGATOR 0x100158F4
+// "animal"
+// STRING: NAVIGATOR 0x100158FC
+// "s"
+// STRING: NAVIGATOR 0x10015900
+// "fort"
+// STRING: NAVIGATOR 0x10015908
+// "ocean"
+// STRING: NAVIGATOR 0x10015910
+// "shelf"
+// STRING: NAVIGATOR 0x10015918
+// "shelf_black.tf"
+// STRING: NAVIGATOR 0x10015928
+// "shelf_black.tf"
+// STRING: NAVIGATOR 0x10015938
+// "s"
+// STRING: NAVIGATOR 0x1001593C
+// "ocean"
+// STRING: NAVIGATOR 0x10015944
+// "ocean"
+// STRING: NAVIGATOR 0x1001594C
+// "fort_cannon"
+// STRING: NAVIGATOR 0x10015958
+// "RESOURCE\\WORLDS\\islands_x.idf"
+// STRING: NAVIGATOR 0x10015978
+// "%d"
+// STRING: NAVIGATOR 0x1001597C
+// "nation"
+// STRING: NAVIGATOR 0x10015984
+// "town"
+// STRING: NAVIGATOR 0x1001598C
+// "sll"
+// STRING: NAVIGATOR 0x10015990
+// "Die"
+// STRING: NAVIGATOR 0x10015994
+// "Win"
+// STRING: NAVIGATOR 0x10015998
+// "sll"
+// STRING: NAVIGATOR 0x1001599C
+// "sll"
+// STRING: NAVIGATOR 0x100159A0
+// "ll"
+// STRING: NAVIGATOR 0x100159A4
+// "fort"
+// STRING: NAVIGATOR 0x100159AC
+// "fort_cannon"
+// STRING: NAVIGATOR 0x100159B8
+// "abordage_loader"
+// STRING: NAVIGATOR 0x100159C8
+// "abordage_loader"
+// STRING: NAVIGATOR 0x100159D8
+// "s"
+// STRING: NAVIGATOR 0x100159DC
+// "ll"
+// STRING: NAVIGATOR 0x100159E0
+// "l"
+// STRING: NAVIGATOR 0x100159E4
+// "s"
+// STRING: NAVIGATOR 0x100159E8
+// "%d"
+// STRING: NAVIGATOR 0x100159EC
+// "%.1f"
+// STRING: NAVIGATOR 0x100159F4
+// "%.1f"
+// STRING: NAVIGATOR 0x100159FC
+// "target2"
+// STRING: NAVIGATOR 0x10015A04
+// "RESOURCE\\DGLMAPS\\"
 // STRING: NAVIGATOR 0x10015A18
 // ".dlm"
-// GLOBAL: NAVIGATOR 0x10015A20
-char g_oceanMapNameLoad[6];
-// GLOBAL: NAVIGATOR 0x10015A28
-char g_dglMapsDataDirPath[18];
+// STRING: NAVIGATOR 0x10015A20
+// "ocean"
+// STRING: NAVIGATOR 0x10015A28
+// "RESOURCE\\DGLMAPS\\"
 // STRING: NAVIGATOR 0x10015A3C
 // ".dlt"
-// GLOBAL: NAVIGATOR 0x10015A44
-char g_landTexturePath[9];
-// GLOBAL: NAVIGATOR 0x10015A50
-char g_ammoItemNameCannonballs[12];
-// GLOBAL: NAVIGATOR 0x10015A5C
-char g_ammoItemNameGrapes[7];
-// GLOBAL: NAVIGATOR 0x10015A64
-char g_ammoItemNameKnippels[9];
-// GLOBAL: NAVIGATOR 0x10015A70
-char g_ammoItemNameBombs[6];
-// GLOBAL: NAVIGATOR 0x10015A78
-char g_selectedAmmoEventFormat[2];
-// GLOBAL: NAVIGATOR 0x10015A7C
-char g_goodsIdfPath[26];
-// GLOBAL: NAVIGATOR 0x10015A98
-char g_fieldName[5];
-// GLOBAL: NAVIGATOR 0x10015AA0
-char g_fieldFireRangeModifier[22];
-// GLOBAL: NAVIGATOR 0x10015AB8
-char g_ammoKeyNameCannonballs[12];
-// GLOBAL: NAVIGATOR 0x10015AC4
-char g_ammoKeyNameGrapes[7];
-// GLOBAL: NAVIGATOR 0x10015ACC
-char g_ammoKeyNameKnippels[9];
-// GLOBAL: NAVIGATOR 0x10015AD8
-char g_ammoKeyNameBombs[6];
-// GLOBAL: NAVIGATOR 0x10015AE0
-char g_dglMapsTextureDirPath[18];
+// STRING: NAVIGATOR 0x10015A44
+// "land.tga"
+// STRING: NAVIGATOR 0x10015A50
+// "Cannonballs"
+// STRING: NAVIGATOR 0x10015A5C
+// "Grapes"
+// STRING: NAVIGATOR 0x10015A64
+// "Knippels"
+// STRING: NAVIGATOR 0x10015A70
+// "Bombs"
+// STRING: NAVIGATOR 0x10015A78
+// "s"
+// STRING: NAVIGATOR 0x10015A7C
+// "resource\\worlds\\goods.idf"
+// STRING: NAVIGATOR 0x10015A98
+// "name"
+// STRING: NAVIGATOR 0x10015AA0
+// "firerange_modificator"
+// STRING: NAVIGATOR 0x10015AB8
+// "Cannonballs"
+// STRING: NAVIGATOR 0x10015AC4
+// "Grapes"
+// STRING: NAVIGATOR 0x10015ACC
+// "Knippels"
+// STRING: NAVIGATOR 0x10015AD8
+// "Bombs"
+// STRING: NAVIGATOR 0x10015AE0
+// "RESOURCE\\DGLMAPS\\"
 // STRING: NAVIGATOR 0x10015AF4
 // ".dlt"
-// GLOBAL: NAVIGATOR 0x10015AFC
-char g_mapTextureFile[12];
-// GLOBAL: NAVIGATOR 0x10015B08
-char g_oceanMapNameSkipTargets[6];
-// GLOBAL: NAVIGATOR 0x10015B10
-char g_formatNameInParens[8];
-// GLOBAL: NAVIGATOR 0x10015B18
-char g_ammoNameBombsUnused[6];
-// GLOBAL: NAVIGATOR 0x10015B20
-char g_ammoNameKnippelsUnused[9];
-// GLOBAL: NAVIGATOR 0x10015B2C
-char g_ammoNameGrapesUnused[7];
-// GLOBAL: NAVIGATOR 0x10015B34
-char g_ammoNameCannonballsUnused[12];
-// GLOBAL: NAVIGATOR 0x10015B40
-char g_formatFourIntsDash[12];
-// GLOBAL: NAVIGATOR 0x10015B4C
-char g_formatThreeIntsDash[9];
-// GLOBAL: NAVIGATOR 0x10015B58
-char g_fieldModel[6];
-// GLOBAL: NAVIGATOR 0x10015B60
-char g_fortEntityNameUnused[5];
-// GLOBAL: NAVIGATOR 0x10015B68
-char g_planeEntityNameSendTarget[6];
-// GLOBAL: NAVIGATOR 0x10015B70
-char g_islandEntityNameNearby[7];
-// GLOBAL: NAVIGATOR 0x10015B78
-char g_fortEntityNameNearby[5];
-// GLOBAL: NAVIGATOR 0x10015B80
-char g_errorGridStepNonPositive[15];
-// GLOBAL: NAVIGATOR 0x10015B90
-char g_errorGridStepNan[17];
-// GLOBAL: NAVIGATOR 0x10015BA4
-char g_errorLocateXNan[17];
-// GLOBAL: NAVIGATOR 0x10015BB8
-char g_errorLocateYNan[17];
-// GLOBAL: NAVIGATOR 0x10015BCC
-char g_errorLocateZNan[17];
-// GLOBAL: NAVIGATOR 0x10015BE0
-char g_errorIterationOverflow[6];
-// GLOBAL: NAVIGATOR 0x10015BE8
-char g_eventFormatShipFloat[2];
-// GLOBAL: NAVIGATOR 0x10015BEC
-char g_shipEntityName[5];
-// GLOBAL: NAVIGATOR 0x10015BF4
-char g_targetFortEventFormat[3];
-// GLOBAL: NAVIGATOR 0x10015BF8
-char g_eventFormatTargetFloat[2];
-// GLOBAL: NAVIGATOR 0x10015BFC
-char g_targetLinkEventFormat[3];
-// GLOBAL: NAVIGATOR 0x10015C00
-char g_eventFormatShipSkyEvent[2];
-// GLOBAL: NAVIGATOR 0x10015C04
-char g_eventFormatAbordageSkyEvent[2];
-// GLOBAL: NAVIGATOR 0x10015C08
-char g_formatCharA[2];
-// GLOBAL: NAVIGATOR 0x10015C0C
-char g_errorsFileName[11];
-// GLOBAL: NAVIGATOR 0x10015C18
-char g_debugOurShipPrefix[11];
-// GLOBAL: NAVIGATOR 0x10015C24
-char g_debugTargetPositionFormat[39];
-// GLOBAL: NAVIGATOR 0x10015C4C
-char g_debugPlayerLocationFormat[33];
-// GLOBAL: NAVIGATOR 0x10015CC0
-char g_monthJanuary[8];
-// GLOBAL: NAVIGATOR 0x10015CC8
-char g_monthFebruary[9];
-// GLOBAL: NAVIGATOR 0x10015CD4
-char g_monthMarch[6];
-// GLOBAL: NAVIGATOR 0x10015CDC
-char g_monthApril[6];
-// GLOBAL: NAVIGATOR 0x10015CE4
-char g_monthMay[4];
-// GLOBAL: NAVIGATOR 0x10015CE8
-char g_monthJune[5];
-// GLOBAL: NAVIGATOR 0x10015CF0
-char g_monthJuly[5];
-// GLOBAL: NAVIGATOR 0x10015CF8
-char g_monthAugust[7];
-// GLOBAL: NAVIGATOR 0x10015D00
-char g_monthSeptember[10];
-// GLOBAL: NAVIGATOR 0x10015D0C
-char g_monthOctober[8];
-// GLOBAL: NAVIGATOR 0x10015D14
-char g_monthNovember[9];
-// GLOBAL: NAVIGATOR 0x10015D20
-char g_monthDecember[9];
-// GLOBAL: NAVIGATOR 0x10015D2C
-char g_formatDateString[17];
-// GLOBAL: NAVIGATOR 0x10015D40
-char g_shipsIdfPath[26];
-// GLOBAL: NAVIGATOR 0x10015D5C
-char g_fieldShipClassCheck[6];
-// GLOBAL: NAVIGATOR 0x10015D64
-char g_formatShipClassInt[3];
-// GLOBAL: NAVIGATOR 0x10015D68
-char g_fieldShipClass[6];
-// GLOBAL: NAVIGATOR 0x10015D70
-char g_formatShipNameInt[3];
-// GLOBAL: NAVIGATOR 0x10015D74
-char g_fieldShipName[5];
-// GLOBAL: NAVIGATOR 0x10015D7C
-char g_fieldShipType[5];
-// GLOBAL: NAVIGATOR 0x10015D84
-char g_formatShipCapacityInt[3];
-// GLOBAL: NAVIGATOR 0x10015D88
-char g_fieldShipCapacity[9];
-// GLOBAL: NAVIGATOR 0x10015D94
-char g_formatShipMaxCrewInt[3];
-// GLOBAL: NAVIGATOR 0x10015D98
-char g_fieldShipMaxCrew[8];
-// GLOBAL: NAVIGATOR 0x10015DA0
-char g_formatShipMinCrewInt[3];
-// GLOBAL: NAVIGATOR 0x10015DA4
-char g_fieldShipMinCrew[8];
-// GLOBAL: NAVIGATOR 0x10015DAC
-char g_formatShipLengthInt[3];
-// GLOBAL: NAVIGATOR 0x10015DB0
-char g_fieldShipLength[7];
-// GLOBAL: NAVIGATOR 0x10015DB8
-char g_formatSpeedRate[3];
-// GLOBAL: NAVIGATOR 0x10015DBC
-char g_fieldShipSpeedRate[10];
-// GLOBAL: NAVIGATOR 0x10015DC8
-char g_formatTurnRate[3];
-// GLOBAL: NAVIGATOR 0x10015DCC
-char g_fieldShipTurnRate[9];
-// GLOBAL: NAVIGATOR 0x10015DD8
-char g_formatShipHitPointInt[3];
-// GLOBAL: NAVIGATOR 0x10015DDC
-char g_fieldShipHitPoint[9];
-// GLOBAL: NAVIGATOR 0x10015DE8
-char g_formatShipDraftPair[6];
-// GLOBAL: NAVIGATOR 0x10015DF0
-char g_fieldShipDraft[6];
-// GLOBAL: NAVIGATOR 0x10015DF8
-char g_formatShipDamageMinInt[3];
-// GLOBAL: NAVIGATOR 0x10015DFC
-char g_fieldShipDamageMin[10];
-// GLOBAL: NAVIGATOR 0x10015E08
-char g_formatShipCannonBackTriple[9];
-// GLOBAL: NAVIGATOR 0x10015E14
-char g_fieldShipCannonBack[11];
-// GLOBAL: NAVIGATOR 0x10015E20
-char g_formatShipCannonForwardInt[3];
-// GLOBAL: NAVIGATOR 0x10015E24
-char g_fieldShipCannonForward[14];
-// GLOBAL: NAVIGATOR 0x10015E34
-char g_formatShipCannonsTotalInt[3];
-// GLOBAL: NAVIGATOR 0x10015E38
-char g_fieldShipCannonsTotal[13];
-// GLOBAL: NAVIGATOR 0x10015E48
-char g_formatShipBuyPriceInt[3];
-// GLOBAL: NAVIGATOR 0x10015E4C
-char g_fieldShipBuyPrice[9];
-// GLOBAL: NAVIGATOR 0x10015E58
-char g_formatShipSellPriceInt[3];
-// GLOBAL: NAVIGATOR 0x10015E5C
-char g_fieldShipSellPrice[10];
-// GLOBAL: NAVIGATOR 0x10015E68
-char g_formatShipWeaponTypeInt[3];
-// GLOBAL: NAVIGATOR 0x10015E6C
-char g_fieldShipWeaponType[12];
-// GLOBAL: NAVIGATOR 0x10015E78
-char g_formatShipDeckCannonsTriple[9];
-// GLOBAL: NAVIGATOR 0x10015E84
-char g_fieldShipDeckCannons[12];
-// GLOBAL: NAVIGATOR 0x10015E90
-char g_fieldShipFilename[9];
-// GLOBAL: NAVIGATOR 0x10015E9C
-char g_cannonsIdfPath[28];
-// GLOBAL: NAVIGATOR 0x10015EB8
-char g_fieldCannonNameCheck[5];
-// GLOBAL: NAVIGATOR 0x10015EC0
-char g_fieldCannonFilename[9];
-// GLOBAL: NAVIGATOR 0x10015ECC
-char g_formatCannonFireRangeInt[3];
-// GLOBAL: NAVIGATOR 0x10015ED0
-char g_fieldCannonFireRange[10];
-// GLOBAL: NAVIGATOR 0x10015EDC
-char g_formatCannonDamage[3];
-// GLOBAL: NAVIGATOR 0x10015EE0
-char g_fieldCannonDamage[7];
-// GLOBAL: NAVIGATOR 0x10015EE8
-char g_formatCannonReloadTimeInt[3];
-// GLOBAL: NAVIGATOR 0x10015EEC
-char g_fieldCannonReloadTime[11];
-// GLOBAL: NAVIGATOR 0x10015EF8
-char g_formatCannonWeightInt[3];
-// GLOBAL: NAVIGATOR 0x10015EFC
-char g_fieldCannonWeight[7];
-// GLOBAL: NAVIGATOR 0x10015F04
-char g_formatCannonPriceInt[3];
-// GLOBAL: NAVIGATOR 0x10015F08
-char g_fieldCannonPrice[6];
-// GLOBAL: NAVIGATOR 0x10015F10
-char g_formatCannonParamsFiveInts[15];
-// GLOBAL: NAVIGATOR 0x10015F20
-char g_fieldCannonParams[7];
-// GLOBAL: NAVIGATOR 0x10015F28
-char g_fieldCannonFilenameRaw[9];
-// GLOBAL: NAVIGATOR 0x10015F34
-char g_shellsIdfPath[27];
-// GLOBAL: NAVIGATOR 0x10015F50
-char g_fieldShellTypes[11];
-// GLOBAL: NAVIGATOR 0x10015F5C
-char g_formatShellClassInt[3];
-// GLOBAL: NAVIGATOR 0x10015F60
-char g_fieldShellClass[6];
-// GLOBAL: NAVIGATOR 0x10015F68
-char g_formatShellIndex[8];
-// GLOBAL: NAVIGATOR 0x10015F70
-char g_formatShellHullInt[3];
-// GLOBAL: NAVIGATOR 0x10015F74
-char g_fieldShellHull[5];
-// GLOBAL: NAVIGATOR 0x10015F7C
-char g_formatShellRiggingInt[3];
-// GLOBAL: NAVIGATOR 0x10015F80
-char g_fieldShellRigging[8];
-// GLOBAL: NAVIGATOR 0x10015F88
-char g_formatShellCrewInt[3];
-// GLOBAL: NAVIGATOR 0x10015F8C
-char g_fieldShellCrew[5];
-// GLOBAL: NAVIGATOR 0x10015F94
-char g_formatShellWeightInt[3];
-// GLOBAL: NAVIGATOR 0x10015F98
-char g_fieldShellWeight[7];
-// GLOBAL: NAVIGATOR 0x10015FA0
-char g_formatShellBuyInt[3];
-// GLOBAL: NAVIGATOR 0x10015FA4
-char g_fieldShellBuy[4];
-// GLOBAL: NAVIGATOR 0x10015FA8
-char g_formatShellSellInt[3];
-// GLOBAL: NAVIGATOR 0x10015FAC
-char g_fieldShellSell[5];
-// GLOBAL: NAVIGATOR 0x10015FB4
-char g_formatShellRangeAdjustInt[3];
-// GLOBAL: NAVIGATOR 0x10015FB8
-char g_fieldShellRangeAdjust[12];
-// GLOBAL: NAVIGATOR 0x10015FC4
-char g_fieldShellFilename[9];
-// GLOBAL: NAVIGATOR 0x10015FD0
-char g_nationsIdfPath[28];
-// GLOBAL: NAVIGATOR 0x10015FEC
-char g_fieldNationName[5];
-// GLOBAL: NAVIGATOR 0x10015FF4
-char g_fieldNationFilename[9];
-// GLOBAL: NAVIGATOR 0x10016000
-char g_fieldNationText[5];
-// GLOBAL: NAVIGATOR 0x10016008
-char g_fieldNationMusic[6];
-// GLOBAL: NAVIGATOR 0x10016010
-char g_crewIdfPath[25];
-// GLOBAL: NAVIGATOR 0x1001602C
-char g_fieldCrewTypes[10];
-// GLOBAL: NAVIGATOR 0x10016038
-char g_formatCrewClassInt[3];
-// GLOBAL: NAVIGATOR 0x1001603C
-char g_fieldCrewClass[6];
-// GLOBAL: NAVIGATOR 0x10016044
-char g_formatCrewIndex[7];
-// GLOBAL: NAVIGATOR 0x1001604C
-char g_formatCrewBuyInt[3];
-// GLOBAL: NAVIGATOR 0x10016050
-char g_fieldCrewBuy[4];
-// GLOBAL: NAVIGATOR 0x10016054
-char g_officersIdfPath[28];
-// GLOBAL: NAVIGATOR 0x10016070
-char g_fieldOfficerName[5];
-// GLOBAL: NAVIGATOR 0x10016078
-char g_formatOfficerClassInt[3];
-// GLOBAL: NAVIGATOR 0x1001607C
-char g_fieldOfficerClass[6];
-// GLOBAL: NAVIGATOR 0x10016084
-char g_formatOfficerShipClassInt[3];
-// GLOBAL: NAVIGATOR 0x10016088
-char g_fieldOfficerShipClass[10];
-// GLOBAL: NAVIGATOR 0x10016094
-char g_formatOfficerGradationInt[3];
-// GLOBAL: NAVIGATOR 0x10016098
-char g_fieldOfficerGradation[10];
-// GLOBAL: NAVIGATOR 0x100160A4
-char g_formatOfficerMinValueInt[3];
-// GLOBAL: NAVIGATOR 0x100160A8
-char g_fieldOfficerMin[4];
-// GLOBAL: NAVIGATOR 0x100160AC
-char g_formatOfficerMaxValueInt[3];
-// GLOBAL: NAVIGATOR 0x100160B0
-char g_fieldOfficerMax[4];
-// GLOBAL: NAVIGATOR 0x100160B4
-char g_formatOfficerSalaryInt[3];
-// GLOBAL: NAVIGATOR 0x100160B8
-char g_fieldOfficerSalary[7];
-// GLOBAL: NAVIGATOR 0x100160C0
-char g_fieldOfficerText[5];
-// GLOBAL: NAVIGATOR 0x100160C8
-char g_fieldOfficerNoExitsText[14];
-// GLOBAL: NAVIGATOR 0x100160D8
-char g_formatOfficerFilenameString[3];
-// GLOBAL: NAVIGATOR 0x100160DC
-char g_fieldOfficerFilename[9];
-// GLOBAL: NAVIGATOR 0x100160E8
-char g_defaultFieldValue[2];
-// GLOBAL: NAVIGATOR 0x100160EC
-char g_itemsIdfPath[26];
-// GLOBAL: NAVIGATOR 0x10016108
-char g_fieldItemName[5];
-// GLOBAL: NAVIGATOR 0x10016110
-char g_fieldItemFilename[9];
-// GLOBAL: NAVIGATOR 0x1001611C
-char g_formatItemFilenameString[3];
-// GLOBAL: NAVIGATOR 0x10016120
-char g_fieldItemDescription[12];
-// GLOBAL: NAVIGATOR 0x1001612C
-char g_formatItemDescriptionString[3];
-// GLOBAL: NAVIGATOR 0x10016130
-char g_skillsIdfPath[27];
-// GLOBAL: NAVIGATOR 0x1001614C
-char g_fieldSkillName[5];
-// GLOBAL: NAVIGATOR 0x10016154
-char g_formatSkillFilenameString[3];
-// GLOBAL: NAVIGATOR 0x10016158
-char g_fieldSkillFilename[9];
-// GLOBAL: NAVIGATOR 0x10016164
-char g_formatSkillUpgradePerPointInt[3];
-// GLOBAL: NAVIGATOR 0x10016168
-char g_fieldSkillUpgradePerPoint[18];
-// GLOBAL: NAVIGATOR 0x1001617C
-char g_formatSkillMinValueInt[3];
-// GLOBAL: NAVIGATOR 0x10016180
-char g_fieldSkillMinValue[10];
-// GLOBAL: NAVIGATOR 0x1001618C
-char g_formatSkillMaxValueInt[3];
-// GLOBAL: NAVIGATOR 0x10016190
-char g_fieldSkillMaxValue[10];
-// GLOBAL: NAVIGATOR 0x1001619C
-char g_formatSkillTextString[3];
-// GLOBAL: NAVIGATOR 0x100161A0
-char g_fieldSkillText[5];
-// GLOBAL: NAVIGATOR 0x100161A8
-char g_islandsIdfPath[30];
-// GLOBAL: NAVIGATOR 0x100161C8
-char g_fieldIslandName[5];
-// GLOBAL: NAVIGATOR 0x100161D0
-char g_fieldIslandClass[6];
-// GLOBAL: NAVIGATOR 0x100161D8
-char g_formatIslandMapCellInt[3];
-// GLOBAL: NAVIGATOR 0x100161DC
-char g_fieldIslandMapCell[9];
-// GLOBAL: NAVIGATOR 0x100161E8
-char g_formatIslandTypesTriple[9];
-// GLOBAL: NAVIGATOR 0x100161F4
-char g_fieldIslandType[5];
-// GLOBAL: NAVIGATOR 0x100161FC
-char g_fieldIslandTradeName[11];
-// GLOBAL: NAVIGATOR 0x10016208
-char g_fieldIslandTown[5];
-// GLOBAL: NAVIGATOR 0x10016210
-char g_formatIslandNationInt[3];
-// GLOBAL: NAVIGATOR 0x10016214
-char g_fieldIslandNation[7];
-// GLOBAL: NAVIGATOR 0x1001621C
-char g_errorShipsIdf[24];
-// GLOBAL: NAVIGATOR 0x10016234
-char g_errorCannonsIdf[26];
-// GLOBAL: NAVIGATOR 0x10016250
-char g_errorNationsIdf[26];
-// GLOBAL: NAVIGATOR 0x1001626C
-char g_errorOfficersIdf[27];
-// GLOBAL: NAVIGATOR 0x10016288
-char g_errorItemsIdf[24];
-// GLOBAL: NAVIGATOR 0x100162A0
-char g_errorSkillsIdf[25];
-// GLOBAL: NAVIGATOR 0x100162BC
-char g_errorIslandsIdf[28];
-// GLOBAL: NAVIGATOR 0x100162D8
-char g_textureSuffix[4];
-// GLOBAL: NAVIGATOR 0x100162DC
-char g_resourceSystemDirPath[17];
-// GLOBAL: NAVIGATOR 0x100162F0
-char g_layoutSuffix[5];
-// GLOBAL: NAVIGATOR 0x100162F8
-char g_resourceSystemDirPathUnused[17];
-// GLOBAL: NAVIGATOR 0x1001630C
-char g_filterSuffix[5];
+// STRING: NAVIGATOR 0x10015AFC
+// "t256x256.tf"
+// STRING: NAVIGATOR 0x10015B08
+// "ocean"
+// STRING: NAVIGATOR 0x10015B10
+// "%s (%s)"
+// STRING: NAVIGATOR 0x10015B18
+// "Bombs"
+// STRING: NAVIGATOR 0x10015B20
+// "Knippels"
+// STRING: NAVIGATOR 0x10015B2C
+// "Grapes"
+// STRING: NAVIGATOR 0x10015B34
+// "Cannonballs"
+// STRING: NAVIGATOR 0x10015B40
+// "%d-%d-%d-%d"
+// STRING: NAVIGATOR 0x10015B4C
+// "%d-%d-%d"
+// STRING: NAVIGATOR 0x10015B58
+// "model"
+// STRING: NAVIGATOR 0x10015B60
+// "fort"
+// STRING: NAVIGATOR 0x10015B68
+// "plane"
+// STRING: NAVIGATOR 0x10015B70
+// "island"
+// STRING: NAVIGATOR 0x10015B78
+// "fort"
+// STRING: NAVIGATOR 0x10015B80
+// "GRID_STEP <= 0"
+// STRING: NAVIGATOR 0x10015B90
+// "GRID_STEP is NAN"
+// STRING: NAVIGATOR 0x10015BA4
+// "locate->x is NAN"
+// STRING: NAVIGATOR 0x10015BB8
+// "locate->y is NAN"
+// STRING: NAVIGATOR 0x10015BCC
+// "locate->z is NAN"
+// STRING: NAVIGATOR 0x10015BE0
+// "65535"
+// STRING: NAVIGATOR 0x10015BE8
+// "f"
+// STRING: NAVIGATOR 0x10015BEC
+// "ship"
+// STRING: NAVIGATOR 0x10015BF4
+// "ll"
+// STRING: NAVIGATOR 0x10015BF8
+// "f"
+// STRING: NAVIGATOR 0x10015BFC
+// "ll"
+// STRING: NAVIGATOR 0x10015C00
+// "l"
+// STRING: NAVIGATOR 0x10015C04
+// "l"
+// STRING: NAVIGATOR 0x10015C08
+// "a"
+// STRING: NAVIGATOR 0x10015C0C
+// "errors.err"
+// STRING: NAVIGATOR 0x10015C18
+// "Our ship: "
+// STRING: NAVIGATOR 0x10015C24
+// "id = %d, x = %.2f, y = %.2f, z = %.2f\n"
+// STRING: NAVIGATOR 0x10015C4C
+// "player_PTR->v_location.y = %.2f\n"
+// STRING: NAVIGATOR 0x10015CC0
+// "January"
+// STRING: NAVIGATOR 0x10015CC8
+// "February"
+// STRING: NAVIGATOR 0x10015CD4
+// "March"
+// STRING: NAVIGATOR 0x10015CDC
+// "April"
+// STRING: NAVIGATOR 0x10015CE4
+// "May"
+// STRING: NAVIGATOR 0x10015CE8
+// "June"
+// STRING: NAVIGATOR 0x10015CF0
+// "July"
+// STRING: NAVIGATOR 0x10015CF8
+// "August"
+// STRING: NAVIGATOR 0x10015D00
+// "September"
+// STRING: NAVIGATOR 0x10015D0C
+// "October"
+// STRING: NAVIGATOR 0x10015D14
+// "November"
+// STRING: NAVIGATOR 0x10015D20
+// "December"
+// STRING: NAVIGATOR 0x10015D2C
+// "%s %d, %d, %d.%d"
+// STRING: NAVIGATOR 0x10015D40
+// "RESOURCE\\WORLDS\\ships.idf"
+// STRING: NAVIGATOR 0x10015D5C
+// "class"
+// STRING: NAVIGATOR 0x10015D64
+// "%d"
+// STRING: NAVIGATOR 0x10015D68
+// "class"
+// STRING: NAVIGATOR 0x10015D70
+// "%d"
+// STRING: NAVIGATOR 0x10015D74
+// "name"
+// STRING: NAVIGATOR 0x10015D7C
+// "type"
+// STRING: NAVIGATOR 0x10015D84
+// "%d"
+// STRING: NAVIGATOR 0x10015D88
+// "capacity"
+// STRING: NAVIGATOR 0x10015D94
+// "%d"
+// STRING: NAVIGATOR 0x10015D98
+// "maxcrew"
+// STRING: NAVIGATOR 0x10015DA0
+// "%d"
+// STRING: NAVIGATOR 0x10015DA4
+// "mincrew"
+// STRING: NAVIGATOR 0x10015DAC
+// "%d"
+// STRING: NAVIGATOR 0x10015DB0
+// "length"
+// STRING: NAVIGATOR 0x10015DB8
+// "%f"
+// STRING: NAVIGATOR 0x10015DBC
+// "speedrate"
+// STRING: NAVIGATOR 0x10015DC8
+// "%f"
+// STRING: NAVIGATOR 0x10015DCC
+// "turnrate"
+// STRING: NAVIGATOR 0x10015DD8
+// "%d"
+// STRING: NAVIGATOR 0x10015DDC
+// "hitpoint"
+// STRING: NAVIGATOR 0x10015DE8
+// "%d,%d"
+// STRING: NAVIGATOR 0x10015DF0
+// "draft"
+// STRING: NAVIGATOR 0x10015DF8
+// "%d"
+// STRING: NAVIGATOR 0x10015DFC
+// "damagemin"
+// STRING: NAVIGATOR 0x10015E08
+// "%d,%d,%d"
+// STRING: NAVIGATOR 0x10015E14
+// "cannonback"
+// STRING: NAVIGATOR 0x10015E20
+// "%d"
+// STRING: NAVIGATOR 0x10015E24
+// "cannonforward"
+// STRING: NAVIGATOR 0x10015E34
+// "%d"
+// STRING: NAVIGATOR 0x10015E38
+// "cannonstotal"
+// STRING: NAVIGATOR 0x10015E48
+// "%d"
+// STRING: NAVIGATOR 0x10015E4C
+// "buyprice"
+// STRING: NAVIGATOR 0x10015E58
+// "%d"
+// STRING: NAVIGATOR 0x10015E5C
+// "sellprice"
+// STRING: NAVIGATOR 0x10015E68
+// "%d"
+// STRING: NAVIGATOR 0x10015E6C
+// "weapon_type"
+// STRING: NAVIGATOR 0x10015E78
+// "%d,%d,%d"
+// STRING: NAVIGATOR 0x10015E84
+// "deckcannons"
+// STRING: NAVIGATOR 0x10015E90
+// "filename"
+// STRING: NAVIGATOR 0x10015E9C
+// "RESOURCE\\WORLDS\\cannons.idf"
+// STRING: NAVIGATOR 0x10015EB8
+// "name"
+// STRING: NAVIGATOR 0x10015EC0
+// "filename"
+// STRING: NAVIGATOR 0x10015ECC
+// "%d"
+// STRING: NAVIGATOR 0x10015ED0
+// "firerange"
+// STRING: NAVIGATOR 0x10015EDC
+// "%f"
+// STRING: NAVIGATOR 0x10015EE0
+// "damage"
+// STRING: NAVIGATOR 0x10015EE8
+// "%d"
+// STRING: NAVIGATOR 0x10015EEC
+// "reloadtime"
+// STRING: NAVIGATOR 0x10015EF8
+// "%d"
+// STRING: NAVIGATOR 0x10015EFC
+// "weight"
+// STRING: NAVIGATOR 0x10015F04
+// "%d"
+// STRING: NAVIGATOR 0x10015F08
+// "price"
+// STRING: NAVIGATOR 0x10015F10
+// "%d,%d,%d,%d,%d"
+// STRING: NAVIGATOR 0x10015F20
+// "params"
+// STRING: NAVIGATOR 0x10015F28
+// "filename"
+// STRING: NAVIGATOR 0x10015F34
+// "RESOURCE\\WORLDS\\shells.idf"
+// STRING: NAVIGATOR 0x10015F50
+// "shelltypes"
+// STRING: NAVIGATOR 0x10015F5C
+// "%d"
+// STRING: NAVIGATOR 0x10015F60
+// "class"
+// STRING: NAVIGATOR 0x10015F68
+// "shell%d"
+// STRING: NAVIGATOR 0x10015F70
+// "%d"
+// STRING: NAVIGATOR 0x10015F74
+// "hull"
+// STRING: NAVIGATOR 0x10015F7C
+// "%d"
+// STRING: NAVIGATOR 0x10015F80
+// "rigging"
+// STRING: NAVIGATOR 0x10015F88
+// "%d"
+// STRING: NAVIGATOR 0x10015F8C
+// "crew"
+// STRING: NAVIGATOR 0x10015F94
+// "%d"
+// STRING: NAVIGATOR 0x10015F98
+// "weight"
+// STRING: NAVIGATOR 0x10015FA0
+// "%d"
+// STRING: NAVIGATOR 0x10015FA4
+// "buy"
+// STRING: NAVIGATOR 0x10015FA8
+// "%d"
+// STRING: NAVIGATOR 0x10015FAC
+// "sell"
+// STRING: NAVIGATOR 0x10015FB4
+// "%d"
+// STRING: NAVIGATOR 0x10015FB8
+// "rangeadjust"
+// STRING: NAVIGATOR 0x10015FC4
+// "filename"
+// STRING: NAVIGATOR 0x10015FD0
+// "RESOURCE\\WORLDS\\nations.idf"
+// STRING: NAVIGATOR 0x10015FEC
+// "name"
+// STRING: NAVIGATOR 0x10015FF4
+// "filename"
+// STRING: NAVIGATOR 0x10016000
+// "text"
+// STRING: NAVIGATOR 0x10016008
+// "music"
+// STRING: NAVIGATOR 0x10016010
+// "RESOURCE\\WORLDS\\crew.idf"
+// STRING: NAVIGATOR 0x1001602C
+// "crewtypes"
+// STRING: NAVIGATOR 0x10016038
+// "%d"
+// STRING: NAVIGATOR 0x1001603C
+// "class"
+// STRING: NAVIGATOR 0x10016044
+// "crew%d"
+// STRING: NAVIGATOR 0x1001604C
+// "%d"
+// STRING: NAVIGATOR 0x10016050
+// "buy"
+// STRING: NAVIGATOR 0x10016054
+// "RESOURCE\\WORLDS\\officer.idf"
+// STRING: NAVIGATOR 0x10016070
+// "name"
+// STRING: NAVIGATOR 0x10016078
+// "%d"
+// STRING: NAVIGATOR 0x1001607C
+// "class"
+// STRING: NAVIGATOR 0x10016084
+// "%d"
+// STRING: NAVIGATOR 0x10016088
+// "shipclass"
+// STRING: NAVIGATOR 0x10016094
+// "%d"
+// STRING: NAVIGATOR 0x10016098
+// "gradation"
+// STRING: NAVIGATOR 0x100160A4
+// "%d"
+// STRING: NAVIGATOR 0x100160A8
+// "min"
+// STRING: NAVIGATOR 0x100160AC
+// "%d"
+// STRING: NAVIGATOR 0x100160B0
+// "max"
+// STRING: NAVIGATOR 0x100160B4
+// "%d"
+// STRING: NAVIGATOR 0x100160B8
+// "Salary"
+// STRING: NAVIGATOR 0x100160C0
+// "text"
+// STRING: NAVIGATOR 0x100160C8
+// "no_exits_text"
+// STRING: NAVIGATOR 0x100160D8
+// "%s"
+// STRING: NAVIGATOR 0x100160DC
+// "filename"
+// STRING: NAVIGATOR 0x100160E8
+// "0"
+// STRING: NAVIGATOR 0x100160EC
+// "RESOURCE\\WORLDS\\items.idf"
+// STRING: NAVIGATOR 0x10016108
+// "name"
+// STRING: NAVIGATOR 0x10016110
+// "filename"
+// STRING: NAVIGATOR 0x1001611C
+// "%s"
+// STRING: NAVIGATOR 0x10016120
+// "description"
+// STRING: NAVIGATOR 0x1001612C
+// "%s"
+// STRING: NAVIGATOR 0x10016130
+// "RESOURCE\\WORLDS\\skills.idf"
+// STRING: NAVIGATOR 0x1001614C
+// "name"
+// STRING: NAVIGATOR 0x10016154
+// "%s"
+// STRING: NAVIGATOR 0x10016158
+// "filename"
+// STRING: NAVIGATOR 0x10016164
+// "%d"
+// STRING: NAVIGATOR 0x10016168
+// "upgrade_per_point"
+// STRING: NAVIGATOR 0x1001617C
+// "%d"
+// STRING: NAVIGATOR 0x10016180
+// "min_value"
+// STRING: NAVIGATOR 0x1001618C
+// "%d"
+// STRING: NAVIGATOR 0x10016190
+// "max_value"
+// STRING: NAVIGATOR 0x1001619C
+// "%s"
+// STRING: NAVIGATOR 0x100161A0
+// "text"
+// STRING: NAVIGATOR 0x100161A8
+// "RESOURCE\\WORLDS\\islands_x.idf"
+// STRING: NAVIGATOR 0x100161C8
+// "name"
+// STRING: NAVIGATOR 0x100161D0
+// "class"
+// STRING: NAVIGATOR 0x100161D8
+// "%d"
+// STRING: NAVIGATOR 0x100161DC
+// "map_cell"
+// STRING: NAVIGATOR 0x100161E8
+// "%d,%d,%d"
+// STRING: NAVIGATOR 0x100161F4
+// "type"
+// STRING: NAVIGATOR 0x100161FC
+// "trade_name"
+// STRING: NAVIGATOR 0x10016208
+// "town"
+// STRING: NAVIGATOR 0x10016210
+// "%d"
+// STRING: NAVIGATOR 0x10016214
+// "nation"
+// STRING: NAVIGATOR 0x1001621C
+// "ERROR: Check ships.idf\n"
+// STRING: NAVIGATOR 0x10016234
+// "ERROR: Check cannons.idf\n"
+// STRING: NAVIGATOR 0x10016250
+// "ERROR: Check Nations.idf\n"
+// STRING: NAVIGATOR 0x1001626C
+// "ERROR: Check officers.idf\n"
+// STRING: NAVIGATOR 0x10016288
+// "ERROR: Check items.idf\n"
+// STRING: NAVIGATOR 0x100162A0
+// "ERROR: Check skills.idf\n"
+// STRING: NAVIGATOR 0x100162BC
+// "ERROR: Check islands_x.idf\n"
+// STRING: NAVIGATOR 0x100162D8
+// ".tf"
+// STRING: NAVIGATOR 0x100162DC
+// "RESOURCE\\SYSTEM\\"
+// STRING: NAVIGATOR 0x100162F0
+// ".lay"
+// STRING: NAVIGATOR 0x100162F8
+// "RESOURCE\\SYSTEM\\"
+// STRING: NAVIGATOR 0x1001630C
+// ".flt"
 // GLOBAL: NAVIGATOR 0x10016318
 int g_dirs[8][2];
 // GLOBAL: NAVIGATOR 0x10016F28

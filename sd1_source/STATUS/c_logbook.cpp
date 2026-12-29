@@ -33,7 +33,7 @@ void CLogBook::Init()
     try
     {
         m_wrapper = new UI_2D(g_api, 0);
-        m_backgroundSurface = LoadTextureName(g_path->GetString(g_strLogBook, g_strBackground), g_texturePath);
+        m_backgroundSurface = LoadTextureName(g_path->GetString("LogBook", "background"), g_texturePath);
         m_offsetX = 0;
         m_offsetY = 0;
         m_wrapper->SetViewport(0, 0);
@@ -44,76 +44,76 @@ void CLogBook::Init()
         g_api2d->ReleaseSprite(m_backgroundSurface);
         m_backgroundSurface = (int)copySurface;
 
-        STATUS_CreateButton(g_strSStuff, g_strLbChest, m_backgroundSurface, 4, 0, 0x0F, (int)CLogBook::ButtonCallback,
-                            this, &m_buttons[4], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_0, g_strLbStuff, m_backgroundSurface, 1, 0, 0x0F, (int)CLogBook::ButtonCallback,
-                            this, &m_buttons[1], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_1, g_strLbGoods, m_backgroundSurface, 2, 0, 0x0F, (int)CLogBook::ButtonCallback,
-                            this, &m_buttons[2], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_2, g_strLbShip, m_backgroundSurface, 3, 0, 0x0F, (int)CLogBook::ButtonCallback,
-                            this, &m_buttons[3], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_3, g_strLbLogbook, m_backgroundSurface, 5, 0, 0x0F,
-                            (int)CLogBook::ButtonCallback, this, &m_buttons[5], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_4, g_strLbExit, m_backgroundSurface, 0, 0, 0x0F, (int)CLogBook::ButtonCallback,
-                            this, &m_buttons[0], m_wrapper);
+        STATUS_CreateButton("SStuff", "lb_Chest", m_backgroundSurface, 4, 0, 0x0F, (int)CLogBook::ButtonCallback, this,
+                            &m_buttons[4], m_wrapper);
+        STATUS_CreateButton("SStuff", "lb_Stuff", m_backgroundSurface, 1, 0, 0x0F, (int)CLogBook::ButtonCallback, this,
+                            &m_buttons[1], m_wrapper);
+        STATUS_CreateButton("SStuff", "lb_Goods", m_backgroundSurface, 2, 0, 0x0F, (int)CLogBook::ButtonCallback, this,
+                            &m_buttons[2], m_wrapper);
+        STATUS_CreateButton("SStuff", "lb_Ship", m_backgroundSurface, 3, 0, 0x0F, (int)CLogBook::ButtonCallback, this,
+                            &m_buttons[3], m_wrapper);
+        STATUS_CreateButton("SStuff", "lb_Logbook", m_backgroundSurface, 5, 0, 0x0F, (int)CLogBook::ButtonCallback,
+                            this, &m_buttons[5], m_wrapper);
+        STATUS_CreateButton("SStuff", "lb_Exit", m_backgroundSurface, 0, 0, 0x0F, (int)CLogBook::ButtonCallback, this,
+                            &m_buttons[0], m_wrapper);
         ((CButton *)m_buttons[5].m_control)->SetEnabledState(0);
-        STATUS_DrawFrame(g_strCommon, g_strVignetteMain, m_backgroundSurface);
-        STATUS_CreateButton(g_strLogBook_0, g_strLbNext, m_backgroundSurface, 6, 0, 0x0F, (int)CLogBook::ButtonCallback,
-                            this, &m_buttons[6], m_wrapper);
-        STATUS_CreateButton(g_strLogBook_1, g_strLbPrev, m_backgroundSurface, 7, 0, 0x0F, (int)CLogBook::ButtonCallback,
-                            this, &m_buttons[7], m_wrapper);
+        STATUS_DrawFrame("Common", "vignette_main", m_backgroundSurface);
+        STATUS_CreateButton("LogBook", "lb_Next", m_backgroundSurface, 6, 0, 0x0F, (int)CLogBook::ButtonCallback, this,
+                            &m_buttons[6], m_wrapper);
+        STATUS_CreateButton("LogBook", "lb_Prev", m_backgroundSurface, 7, 0, 0x0F, (int)CLogBook::ButtonCallback, this,
+                            &m_buttons[7], m_wrapper);
 
         CButton *next = (CButton *)m_buttons[6].m_control;
         CButton *prev = (CButton *)m_buttons[7].m_control;
         next->m_flags |= 0x10;
         prev->m_flags |= 0x10;
-        strcpy(next->m_title, g_strPage1);
-        strcpy(prev->m_title, g_strPage1_0);
+        strcpy(next->m_title, "page1");
+        strcpy(prev->m_title, "page1");
 
-        g_path->GetKey(g_strSStuff_5, g_strKeyLoyal, m_marqueText[MARQUE_LOYAL]);
-        g_path->GetKey(g_strSStuff_6, g_strKeyNeutral, m_marqueText[MARQUE_NEUTRAL]);
-        g_path->GetKey(g_strSStuff_7, g_strKeyHostile, m_marqueText[MARQUE_HOSTILE]);
-        g_path->GetKey(g_strSStuff_8, g_strKeyAccepted, m_marqueText[MARQUE_ACCEPTED]);
-        g_path->GetKey(g_strSStuff_9, g_strKeyNotAccepted, m_marqueText[MARQUE_NOT_ACCEPTED]);
+        g_path->GetKey("SStuff", "s_Loyal", m_marqueText[MARQUE_LOYAL]);
+        g_path->GetKey("SStuff", "s_Neutral", m_marqueText[MARQUE_NEUTRAL]);
+        g_path->GetKey("SStuff", "s_Hostile", m_marqueText[MARQUE_HOSTILE]);
+        g_path->GetKey("SStuff", "s_Accepted", m_marqueText[MARQUE_ACCEPTED]);
+        g_path->GetKey("SStuff", "s_NotAccepted", m_marqueText[MARQUE_NOT_ACCEPTED]);
 
         char buffer[256];
         for (int i = 0; i < 4; ++i)
         {
-            sprintf(buffer, g_strFormatNationKey, i);
-            STATUS_CreateLabel(g_strLogBook_2, buffer, m_canvasSurface, &m_labels[i], 0, 0, 1, 0);
+            sprintf(buffer, "s_Nation%d", i);
+            STATUS_CreateLabel("LogBook", buffer, m_canvasSurface, &m_labels[i], 0, 0, 1, 0);
         }
 
-        m_editPage1 = STATUS_CreateEdit(g_strLogBook_3, g_strEditPage1, m_backgroundSurface, 0,
-                                        (int)CLogBook::EditHelpCallback, this, m_wrapper);
+        m_editPage1 = STATUS_CreateEdit("LogBook", "EditPage1", m_backgroundSurface, 0, (int)CLogBook::EditHelpCallback,
+                                        this, m_wrapper);
         m_editPage1->SetInputEnabled(0);
-        m_editPage2 = STATUS_CreateEdit(g_strLogBook_4, g_strEditPage2, m_backgroundSurface, 0,
-                                        (int)CLogBook::EditHelpCallback, this, m_wrapper);
+        m_editPage2 = STATUS_CreateEdit("LogBook", "EditPage2", m_backgroundSurface, 0, (int)CLogBook::EditHelpCallback,
+                                        this, m_wrapper);
         m_editPage2->SetInputEnabled(0);
 
-        STATUS_CreateText(g_strLogBook_5, g_strTitle0, m_backgroundSurface, &m_titles[0]);
+        STATUS_CreateText("LogBook", "title0", m_backgroundSurface, &m_titles[0]);
         for (int j = 1; j < 0x40; ++j)
         {
-            sprintf(buffer, g_strTitleD, j);
-            if (!STATUS_CreateText(g_strLogBook_6, buffer, m_backgroundSurface, &m_titles[j]))
+            sprintf(buffer, "title%d", j);
+            if (!STATUS_CreateText("LogBook", buffer, m_backgroundSurface, &m_titles[j]))
                 break;
         }
 
-        g_path->GetRectEx(g_strLogBook_7, g_strRectSpanish, (int *)&m_nationRects[0], g_scaleXBase, g_scaleYBase);
-        g_path->GetRectEx(g_strLogBook_8, g_strRectEnglish, (int *)&m_nationRects[1], g_scaleXBase, g_scaleYBase);
-        g_path->GetRectEx(g_strLogBook_9, g_strRectFrance, (int *)&m_nationRects[2], g_scaleXBase, g_scaleYBase);
-        g_path->GetRectEx(g_strLogBook_10, g_strRectPirate, (int *)&m_nationRects[3], g_scaleXBase, g_scaleYBase);
-        g_path->GetRectEx(g_strLogBook_11, g_strRectCivil, (int *)&m_nationRects[4], g_scaleXBase, g_scaleYBase);
-        STATUS_GetIniRect(g_strLogBook_12, g_strRamka, -1, 0, 0, m_backgroundSurface, 0);
+        g_path->GetRectEx("LogBook", "rect_spanish", (int *)&m_nationRects[0], g_scaleXBase, g_scaleYBase);
+        g_path->GetRectEx("LogBook", "rect_english", (int *)&m_nationRects[1], g_scaleXBase, g_scaleYBase);
+        g_path->GetRectEx("LogBook", "rect_france", (int *)&m_nationRects[2], g_scaleXBase, g_scaleYBase);
+        g_path->GetRectEx("LogBook", "rect_pirate", (int *)&m_nationRects[3], g_scaleXBase, g_scaleYBase);
+        g_path->GetRectEx("LogBook", "rect_civil", (int *)&m_nationRects[4], g_scaleXBase, g_scaleYBase);
+        STATUS_GetIniRect("LogBook", "ramka", -1, 0, 0, m_backgroundSurface, 0);
     }
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace(g_strLogCLogBookInit);
+        g_log->AppendTrace("CLogBook::Init()");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_strLogCLogBookInit);
+        g_log->AppendTrace("CLogBook::Init()");
         throw;
     }
 }
@@ -132,7 +132,7 @@ void CLogBook::Start()
         }
         if (m_questText)
             free(m_questText);
-        m_questText = LoadFile(g_strResourceQuestsEnglishQst);
+        m_questText = LoadFile("RESOURCE\\QUESTS\\english.qst");
         ListPages(m_questText);
         m_firstLine = (m_lineCount > 0) ? m_lineCount + 0x14 : 0;
         SetCurrentQuest(0);
@@ -145,12 +145,12 @@ void CLogBook::Start()
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace(g_strLogCLogBookStart);
+        g_log->AppendTrace("CLogBook::Start()");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_strLogCLogBookStart);
+        g_log->AppendTrace("CLogBook::Start()");
         throw;
     }
 }
@@ -288,12 +288,12 @@ void CLogBook::ListPages(char *t)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace(g_strLogCLogBookListPages);
+        g_log->AppendTrace("CLogBook::ListPages(char *t)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_strLogCLogBookListPages);
+        g_log->AppendTrace("CLogBook::ListPages(char *t)");
         throw;
     }
 }
@@ -333,12 +333,12 @@ BOOL CLogBook::Realize()
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace(g_strLogCLogBookRealize);
+        g_log->AppendTrace("CLogBook::Realize()");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_strLogCLogBookRealize);
+        g_log->AppendTrace("CLogBook::Realize()");
         throw;
     }
 }
@@ -361,12 +361,12 @@ BOOL CLogBook::Execute(DWORD DeltaTime)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace(g_strLogCLogBookExecute);
+        g_log->AppendTrace("CLogBook::Execute()");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_strLogCLogBookExecute);
+        g_log->AppendTrace("CLogBook::Execute()");
         throw;
     }
 }
@@ -386,12 +386,12 @@ BOOL CLogBook::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace(g_strLogCLogBookProcessMessage);
+        g_log->AppendTrace("CLogBook::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_strLogCLogBookProcessMessage);
+        g_log->AppendTrace("CLogBook::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
         throw;
     }
 }
@@ -440,12 +440,12 @@ void CLogBook::NewPage(long delta)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace(g_strLogCLogBookNewPage);
+        g_log->AppendTrace("CLogBook::NewPage(long delta)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_strLogCLogBookNewPage);
+        g_log->AppendTrace("CLogBook::NewPage(long delta)");
         throw;
     }
 }
@@ -500,12 +500,12 @@ void __fastcall CLogBook::ButtonCallback(CButton *b, char *Temp)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace(g_strLogCLogBookButtonCallback);
+        g_log->AppendTrace("CLogBook::ButtonCallback(Cbutton *b, char *Temp)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_strLogCLogBookButtonCallback);
+        g_log->AppendTrace("CLogBook::ButtonCallback(Cbutton *b, char *Temp)");
         throw;
     }
 }
@@ -537,20 +537,19 @@ void __fastcall CLogBook::EditHelpCallback(CEdit *e, char *Temp)
             strncpy(buffer, e->m_lines[i].start, len);
             buffer[len] = 0;
             STATUS_DrawText(g_uiFont, e->m_fontName, e->m_fontSize, self->m_canvasSurface, e->m_rect.left,
-                            e->m_rect.top + (i - e->m_topLine) * e->m_lineHeight, 0, 1, e->m_color, g_strFormatStr,
-                            buffer);
+                            e->m_rect.top + (i - e->m_topLine) * e->m_lineHeight, 0, 1, e->m_color, "%s", buffer);
         }
         g_uiFont->m_hasAvg = 0;
     }
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace(g_strLogCLogBookEditHelpCallback);
+        g_log->AppendTrace("CLogBook::EditHelpCallback(CEdit *e, char *Temp)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_strLogCLogBookEditHelpCallback);
+        g_log->AppendTrace("CLogBook::EditHelpCallback(CEdit *e, char *Temp)");
         throw;
     }
 }

@@ -63,7 +63,7 @@ int LAYER::Link(long child_id, long parent_id)
                 for (int i = 0; i < m_chainCount; ++i)
                 {
                     if (m_chain[i] == cur->u.f.nextSibling)
-                        throw g_strInfinityCycle;
+                        throw "infinity cycle";
                 }
                 m_chain[m_chainCount++] = cur->u.f.nextSibling;
             }
@@ -80,12 +80,12 @@ int LAYER::Link(long child_id, long parent_id)
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace(g_strTraceLayerLink);
+        g_logPointer->AppendTrace("LAYER::Link(long child_id,long parent_id)");
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(g_strTraceLayerLink);
+        g_logPointer->AppendTrace("LAYER::Link(long child_id,long parent_id)");
         throw;
     }
 }
@@ -143,12 +143,12 @@ int LAYER::Unlink(long child_id)
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace(g_strTraceLayerUnlink);
+        g_logPointer->AppendTrace("LAYER::Unlink(long child_id)");
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(g_strTraceLayerUnlink);
+        g_logPointer->AppendTrace("LAYER::Unlink(long child_id)");
         throw;
     }
 }
@@ -165,12 +165,12 @@ int LAYER::Build_ChainList(long root_id)
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace(g_strTraceLayerBuildChainList);
+        g_logPointer->AppendTrace("LAYER::Build_ChainList(long root_id)");
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(g_strTraceLayerBuildChainList);
+        g_logPointer->AppendTrace("LAYER::Build_ChainList(long root_id)");
         throw;
     }
 }
@@ -211,7 +211,7 @@ int LAYER::FindRoot(long child_id)
                 for (int i = 0; i < chainLen; ++i)
                 {
                     if (m_chain[i] == parent)
-                        throw g_strInfinityCycleAlt1;
+                        throw "infinity cycle";
                 }
                 m_chain[m_chainCount++] = parent;
             }
@@ -221,12 +221,12 @@ int LAYER::FindRoot(long child_id)
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace(g_strTraceLayerFindRoot);
+        g_logPointer->AppendTrace("LAYER::FindRoot(long child_id)");
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(g_strTraceLayerFindRoot);
+        g_logPointer->AppendTrace("LAYER::FindRoot(long child_id)");
         throw;
     }
 }
@@ -269,7 +269,7 @@ int LAYER::Add_ChainNode(long root_id)
             Add_ChainNode(sibling->u.f.id);
             int after = sibling->u.f.nextSibling;
             if (firstNext == after)
-                throw g_strInfinityCycleAlt2;
+                throw "infinity cycle";
             next = after;
         }
         return 1;
@@ -277,12 +277,12 @@ int LAYER::Add_ChainNode(long root_id)
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace(g_strTraceLayerAddChainNode);
+        g_logPointer->AppendTrace("LAYER::Add_ChainNode(long root_id)");
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(g_strTraceLayerAddChainNode);
+        g_logPointer->AppendTrace("LAYER::Add_ChainNode(long root_id)");
         throw;
     }
 }

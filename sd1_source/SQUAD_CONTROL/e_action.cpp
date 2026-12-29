@@ -18,9 +18,9 @@ int SQC_ACTION_ICON::Setup(VAPI *api, SERVICE *service, const char *name)
         return 0;
 
     char buf[260];
-    wsprintfA(buf, g_strIconsActionActiveTfFormat, name);
+    wsprintfA(buf, "icons\\%s_a.tf", name);
     m_texActive = m_service->LoadTextureResource((dword)buf);
-    wsprintfA(buf, g_strIconsActionNormalTfFormat, name);
+    wsprintfA(buf, "icons\\%s_n.tf", name);
     m_texNormal = m_service->LoadTextureResource((dword)buf);
     RECT rc;
     memset(&rc, 0, sizeof(rc));
@@ -89,8 +89,8 @@ int SQC_COMMAND::Setup(VAPI *api, SERVICE *service)
     if (!service)
         return 0;
 
-    strcpy(m_text, g_strNoCommand);
-    m_texture = m_service->LoadTextureResource((dword)g_strIconsCommandTextTf);
+    strcpy(m_text, "No command");
+    m_texture = m_service->LoadTextureResource((dword) "icons\\command_text.tf");
     RECT rc;
     memset(&rc, 0, sizeof(rc));
     rc.right = 128;
@@ -104,7 +104,7 @@ int SQC_COMMAND::Setup(VAPI *api, SERVICE *service)
     srcRect.right = 128;
     srcRect.bottom = 20;
     m_quad.SetupEx(m_texture, rc, m_service, texRect, srcRect);
-    m_font = m_api->LoadFontPage(g_strArial, 10, 0);
+    m_font = m_api->LoadFontPage("arial", 10, 0);
     m_api->SetCurrentFontPage(m_font);
     m_textWidth = m_api->MeasureCurrentText(m_text);
     return 1;

@@ -91,7 +91,7 @@ CButton::CButton(API2D *api2d)
     unk_17C = 0;
     m_result = 0;
     m_callback = 0;
-    strcpy(m_title, g_strDefaultTitleClick);
+    strcpy(m_title, "click");
 }
 
 // 0x1000EE80
@@ -284,7 +284,7 @@ int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword
 
     strcpy(m_fontName, fontName);
     m_mode = 0;
-    m_font->MeasureText(m_fontName, m_fontSize, 1, g_strSampleAbcd, 0, &m_measuredHeight);
+    m_font->MeasureText(m_fontName, m_fontSize, 1, "ABCD", 0, &m_measuredHeight);
     m_lineHeight = m_measuredHeight;
     if (m_lineHeight <= 0)
         m_lineHeight = m_fontSize;
@@ -307,7 +307,7 @@ BOOL __fastcall IsEditCharAllowed(unsigned char ch)
         return 1;
     if ((ch >= 0xC0 && ch <= 0xDF) || (ch >= 0xE0 && ch <= 0xFF))
         return 1;
-    return strchr(g_strTokenDelimiters, ch) != 0;
+    return strchr(".,;:\"'()^%$!?<>&", ch) != 0;
 }
 
 // 0x1000F4F0
@@ -362,7 +362,7 @@ int CEdit::Layout(int, const char *text, int)
                         && (prevChar < 0x30 || prevChar > 0x39) && (prevChar < 0xC0 || prevChar > 0xDF)
                         && (prevChar < 0xE0 || prevChar > 0xFF))
                     {
-                        if (!strchr(g_strTokenDelimiters, prevChar))
+                        if (!strchr(".,;:\"'()^%$!?<>&", prevChar))
                             break;
                     }
                     lineWidth -= glyphs[(unsigned char)*breakScan].cx;
@@ -456,7 +456,7 @@ void CEdit::SetIntText(int value)
     char buffer[256];
     m_relayout = 1;
     memset(m_text, 0, 0x1000);
-    sprintf(buffer, g_strFormatInt_69, value);
+    sprintf(buffer, "%d", value);
     if (buffer)
     {
         m_relayout = 1;

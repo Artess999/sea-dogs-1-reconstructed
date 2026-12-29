@@ -39,7 +39,7 @@
 
 inline const char *WORLD_DATA::GetField(int index, const char *name)
 {
-    strcpy(m_scratch, g_strZero);
+    strcpy(m_scratch, "0");
     const char *value = m_idf.FindField(index, name);
     if (!value)
         return m_scratch;
@@ -152,37 +152,6 @@ extern PLAYER *g_playerShip;
 extern void *g_selectedShip;
 extern int *g_shipRankNumPtr;
 extern dword g_unk_1F550;
-extern char g_fmtSpeedrate[3];
-extern char g_fmtTurnrate[3];
-extern char g_fmtDamage[3];
-extern char g_plusSign[2];
-extern char g_spaceChar[2];
-extern char g_xoDelim[2];
-extern char g_yoDelim[2];
-extern char g_xlDelim[2];
-extern char g_ylDelim[2];
-extern char g_xrDelim[2];
-extern char g_yrDelim[2];
-extern char g_textFontDelim[2];
-extern char g_textFileQuote[2];
-extern char g_textTextQuote[2];
-extern char g_textRunQuote[2];
-extern char g_controlFontDelim[2];
-extern char g_controlTypeDelim[2];
-extern char g_controlShadowDelim[2];
-extern char g_controlDxQuote[2];
-extern char g_controlDyQuote[2];
-extern char g_formatFontDelim[2];
-extern char g_formatTextQuote[2];
-extern char g_formatDxQuote[2];
-extern char g_formatDyQuote[2];
-extern char g_buttonFontDelim[2];
-extern char g_buttonFileQuote[2];
-extern char g_buttonTypeDelim[2];
-extern char g_buttonAltTextQuote[2];
-extern char g_buttonTextQuote[2];
-extern char g_buttonRunQuote[2];
-extern char g_strPunctuationChars[17];
 extern char g_emptyPathDir[4];
 extern char g_emptyFramePrefix[4];
 extern char g_emptyDecorPrefix[4];
@@ -200,11 +169,7 @@ extern char g_surfacePathCache[0x400][128];
 
 extern char g_templateDefault[4];
 
-extern char g_templateOpenMarker[4];
 extern char g_templateDelimiter;
-extern char g_templateCloseMarker[4];
-extern char g_appOpenMarker[4];
-extern char g_appCloseMarker[4];
 extern char g_appDelimiter;
 
 extern dword g_transparentOverlay;

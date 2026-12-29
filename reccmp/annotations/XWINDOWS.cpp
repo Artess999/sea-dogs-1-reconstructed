@@ -105,40 +105,40 @@
 // LIBRARY: XWINDOWS 0x10006490 SYMBOL
 // _strlen
 
-// GLOBAL: XWINDOWS 0x1000a030
-char g_sleTan105Tf[14];
-// GLOBAL: XWINDOWS 0x1000a040
-char g_cloud843Tf[12];
-// GLOBAL: XWINDOWS 0x1000a04c
-char g_gold429Tf[11];
-// GLOBAL: XWINDOWS 0x1000a058
-char g_sleBorderTf[14];
-// GLOBAL: XWINDOWS 0x1000a068
-char g_slineTf[9];
-// GLOBAL: XWINDOWS 0x1000a074
-char g_slineGrayTf[14];
-// GLOBAL: XWINDOWS 0x1000a084
-char g_arrowUpTf[12];
-// GLOBAL: XWINDOWS 0x1000a090
-char g_arrowDnTf[12];
-// GLOBAL: XWINDOWS 0x1000a09c
-char g_l398[2];
-// GLOBAL: XWINDOWS 0x1000a0a0
-char g_l385[2];
-// GLOBAL: XWINDOWS 0x1000a0a4
-char g_lls38D[4];
-// GLOBAL: XWINDOWS 0x1000a0a8
-char g_s387[2];
-// GLOBAL: XWINDOWS 0x1000a0ac
-char g_s388[2];
-// GLOBAL: XWINDOWS 0x1000a0b0
-char g_lls396[4];
-// GLOBAL: XWINDOWS 0x1000a0b4
-char g_l394[2];
-// GLOBAL: XWINDOWS 0x1000a0b8
-char g_llsHover[4];
-// GLOBAL: XWINDOWS 0x1000a0bc
-char g_l397[2];
+// STRING: XWINDOWS 0x1000a030
+// "sle\\tan105.tf"
+// STRING: XWINDOWS 0x1000a040
+// "cloud843.tf"
+// STRING: XWINDOWS 0x1000a04c
+// "gold429.tf"
+// STRING: XWINDOWS 0x1000a058
+// "sle\\border.tf"
+// STRING: XWINDOWS 0x1000a068
+// "sline.tf"
+// STRING: XWINDOWS 0x1000a074
+// "sline_gray.tf"
+// STRING: XWINDOWS 0x1000a084
+// "arrow_up.tf"
+// STRING: XWINDOWS 0x1000a090
+// "arrow_dn.tf"
+// STRING: XWINDOWS 0x1000a09c
+// "l"
+// STRING: XWINDOWS 0x1000a0a0
+// "l"
+// STRING: XWINDOWS 0x1000a0a4
+// "lls"
+// STRING: XWINDOWS 0x1000a0a8
+// "s"
+// STRING: XWINDOWS 0x1000a0ac
+// "s"
+// STRING: XWINDOWS 0x1000a0b0
+// "lls"
+// STRING: XWINDOWS 0x1000a0b4
+// "l"
+// STRING: XWINDOWS 0x1000a0b8
+// "lls"
+// STRING: XWINDOWS 0x1000a0bc
+// "l"
 // GLOBAL: XWINDOWS 0x1000a0c0
 char * g_widgetNames[2];
 // GLOBAL: XWINDOWS 0x1000a0c8

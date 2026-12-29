@@ -411,7 +411,7 @@ void CBoarding::OnActorEvent(CActorController *actor)
 
 void CBoarding::OnActorSide(char side, CActorController *actor)
 {
-    OnInvoke(side ? (void *)g_strSwout : (void *)g_strSwin);
+    OnInvoke(side ? (void *)"swout" : (void *)"swin");
     if (m_actorLeft == actor)
         m_hookLeft->ToggleSwords(side);
     if (m_actorRight == actor)
@@ -423,19 +423,19 @@ void CBoarding::OnActorHit(CActorController *actor)
     if (m_battleOn)
         return;
     m_endKeyDelay = 1000;
-    m_texShader = m_api->CreateEntityDefault(g_strShader, 0x200, 0);
+    m_texShader = m_api->CreateEntityDefault("shader", 0x200, 0);
     m_battleOn = 1;
     if (actor != m_actorLeft)
     {
         m_playerWon = 1;
         m_battleTimeLeft = 1800;
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_texShader, 0, g_strLll, -1, 1, 3000);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_texShader, 0, "lll", -1, 1, 3000);
     }
     else
     {
         m_playerWon = 0;
         m_battleTimeLeft = 2500;
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_texShader, 0, g_strLll_2, -1, 1, 4000);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_texShader, 0, "lll", -1, 1, 4000);
     }
 
     float angle = m_dir.y;
@@ -577,21 +577,21 @@ void CBoarding::EndBoarding()
                     PLAYER *player = (PLAYER *)m_owner;
                     strcat(player->m_profile.m_location.m_name, "_");
                     player->m_profile.m_location.m_type = 2;
-                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0x1F40, 5, 0, g_strS, 0x48,
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0x1F40, 5, 0, "s", 0x48,
                                                      player->m_profile.m_location.m_name);
                     (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBC2, 5, 0, (char *)0);
                 }
                 else
                 {
-                    char *ransack = g_strRansack;
-                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, g_strLl, 2018, m_rival);
-                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBB9, 5, 0, g_strSs, strlen(ransack) + 1, ransack,
+                    char *ransack = "ransack";
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, "ll", 2018, m_rival);
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBB9, 5, 0, "ss", strlen(ransack) + 1, ransack,
                                                      strlen(ransack) + 1, ransack);
                 }
             }
             else
             {
-                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, g_strLl_2, 2018, (PLAYER *)m_owner);
+                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, "ll", 2018, (PLAYER *)m_owner);
             }
         }
         else
@@ -603,21 +603,21 @@ void CBoarding::EndBoarding()
                 {
                     strcat(realPlayer->m_profile.m_location.m_name, "_");
                     realPlayer->m_profile.m_location.m_type = 2;
-                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0x1F40, 5, 0, g_strS_2, 0x48,
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0x1F40, 5, 0, "s", 0x48,
                                                      realPlayer->m_profile.m_location.m_name);
                     (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBC2, 5, 0, (char *)0);
                 }
                 else
                 {
-                    char *ransack = g_strRansack_2;
-                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, g_strLl_3, 2018, m_rival);
-                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBB9, 5, 0, g_strSs_2, strlen(ransack) + 1, ransack,
+                    char *ransack = "ransack";
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, "ll", 2018, m_rival);
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBB9, 5, 0, "ss", strlen(ransack) + 1, ransack,
                                                      strlen(ransack) + 1, ransack);
                 }
             }
             else
             {
-                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, g_strLl_4, 2018, (PLAYER *)m_owner);
+                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, "ll", 2018, (PLAYER *)m_owner);
             }
         }
         m_ended = 1;
@@ -642,7 +642,7 @@ void CBoarding::PlayMovie(char *actionName)
         if (!actionName || !actionName[0])
             return;
         void *dispatch = m_api->GetCoreInterface(-1);
-        (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0x323, 0, 0, g_strS_3, strlen(actionName) + 1, actionName);
+        (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0x323, 0, 0, "s", strlen(actionName) + 1, actionName);
     }
     catch (int e)
     {

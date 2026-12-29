@@ -3,12 +3,6 @@
 #include <string.h>
 #include "ABORDAGE_LOADER.h"
 
-static char g_interfaceIniFormat[] = "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
-static char g_markerOpen[4] = "#";
-static char g_markerToken[4] = "#";
-static char g_iniAppName[8] = "main";
-static char g_markerNext[4] = "#";
-
 char g_defaultPath[28];
 char g_iniDefaultValue[28];
 
@@ -111,7 +105,7 @@ LOCALIZED_PATH::LOCALIZED_PATH(const char *pathSuffix, const char *pathPrefix, c
 
     m_ini[0] = 0;
     if (languageName)
-        sprintf(m_ini, g_interfaceIniFormat, languageName);
+        sprintf(m_ini, "RESOURCE\\TEXTS\\%s\\INI\\interface.ini", languageName);
 }
 
 dword LOCALIZED_PATH::GetIniString(const char *appName, const char *keyName, char *output)
@@ -129,16 +123,16 @@ void LOCALIZED_PATH::ResolveIni(char *source)
 
     memset(destination, 0, sizeof(destination));
     scan = source;
-    const char *marker = FindMarker(source, g_markerOpen);
+    const char *marker = FindMarker(source, "#");
     if (marker)
     {
         do
         {
             strncat(destination, scan, marker - scan - 1);
-            scan = ExtractToken(marker, keyName, g_markerToken);
-            GetIniString(g_iniAppName, keyName, iniValue);
+            scan = ExtractToken(marker, keyName, "#");
+            GetIniString("main", keyName, iniValue);
             strcat(destination, iniValue);
-            marker = FindMarker(scan, g_markerNext);
+            marker = FindMarker(scan, "#");
         } while (marker);
 
         if (scan)

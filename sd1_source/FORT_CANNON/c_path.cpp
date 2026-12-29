@@ -3,21 +3,9 @@
 #include <string.h>
 #include "FORT_CANNON.h"
 
-static char g_strResourceTextsIniInterfaceIni[] = "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
-static char g_iniHashMarker[4] = "#";
-static char g_iniKeyDelim[4] = "#";
-static char g_strIniAppName[8] = "main";
-static char g_iniNextMarker[4] = "#";
-static char g_strFormatHashStrHash[5] = "#%s#";
-static char g_strFormatHashStrHash_2[5] = "#%s#";
 static int g_unusedConst64A = 0x40;
 static int g_unusedConst64B = 0x40;
 static int g_unusedConst64C = 0x40;
-static char g_strFormatInt4[12] = "%d,%d,%d,%d";
-static char g_strFormatInt4Str[15] = "%d,%d,%d,%d,%s";
-static char g_strFormatInt4_2[12] = "%d,%d,%d,%d";
-static char g_strFormatInt4Str_2[15] = "%d,%d,%d,%d,%s";
-static char g_strFormatInt2[6] = "%d,%d";
 char g_defaultStrings[28];
 
 static const char *__fastcall FindMarker(const char *text, const char *marker)
@@ -99,7 +87,7 @@ LOCALIZED_PATH::LOCALIZED_PATH(const char *file, const char *dir, const char *la
 
     m_ini[0] = 0;
     if (lang)
-        sprintf(m_ini, g_strResourceTextsIniInterfaceIni, lang);
+        sprintf(m_ini, "RESOURCE\\TEXTS\\%s\\INI\\interface.ini", lang);
 }
 
 static __inline char *ExtractIniToken(const char *source, char *out, const char *delim)
@@ -125,18 +113,18 @@ void LOCALIZED_PATH::ResolveIni(char *source)
     char returned[1024];
     memset(destination, 0, sizeof(destination));
     const char *cursor = source;
-    const char *marker = FindMarker(source, g_iniHashMarker);
+    const char *marker = FindMarker(source, "#");
     if (marker)
     {
         do
         {
             strncat(destination, cursor, (size_t)(marker - cursor - 1));
-            const char *next = ExtractIniToken(marker, keyName, g_iniKeyDelim);
+            const char *next = ExtractIniToken(marker, keyName, "#");
             cursor = next;
             returned[0] = 0;
-            GetPrivateProfileStringA(g_strIniAppName, keyName, &g_defaultStrings[12], returned, 0x400, m_ini);
+            GetPrivateProfileStringA("main", keyName, &g_defaultStrings[12], returned, 0x400, m_ini);
             strcat(destination, returned);
-            marker = FindMarker(cursor, g_iniNextMarker);
+            marker = FindMarker(cursor, "#");
         } while (marker);
         if (cursor)
             strcat(destination, cursor);
@@ -150,7 +138,7 @@ char *LOCALIZED_PATH::GetKey(const char *key)
     *buf = 0;
     if (key)
     {
-        sprintf(buf, g_strFormatHashStrHash, key);
+        sprintf(buf, "#%s#", key);
         ResolveIni(buf);
     }
     return buf;

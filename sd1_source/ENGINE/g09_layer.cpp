@@ -470,12 +470,12 @@ BOOL LAYER::_DeleteEntity(long Id, BOOL free_entity_memory)
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace(g_strTraceDeleteEntity);
+        g_logPointer->AppendTrace("_DeleteEntity(long Id,BOOL free_entity_memory)");
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(g_strTraceDeleteEntity);
+        g_logPointer->AppendTrace("_DeleteEntity(long Id,BOOL free_entity_memory)");
         throw;
     }
 }
@@ -536,8 +536,8 @@ int LAYER::CreateEntity(const char *name, const char *category, int configId, in
 {
     try
     {
-        wsprintfA(m_errorBuffer, g_strLayerCreateEntity, name);
-        ENGINE_TraceLog(&g_server, g_strCreatingEntity, category, name);
+        wsprintfA(m_errorBuffer, "LAYER::CreateEntity(%s)", name);
+        ENGINE_TraceLog(&g_server, "Creating entity: [%s/%s]", category, name);
 
         if (m_entityCount >= 10230)
             return -1;
@@ -626,11 +626,11 @@ done:
         catch (...)
         {
             if (name != 0)
-                wsprintfA(g_sharedMessageBuffer, g_strEntityDeleted, name);
+                wsprintfA(g_sharedMessageBuffer, "Entity deleted [%s] HPIO [pE->Init(api)]", name);
             else if (category != 0)
-                wsprintfA(g_sharedMessageBuffer, g_strEntityDeletedAlt, category);
+                wsprintfA(g_sharedMessageBuffer, "Entity deleted : [%s] HPIO [pE->Init(api)]", category);
             else
-                wsprintfA(g_sharedMessageBuffer, g_strEntityDeletedUnknown);
+                wsprintfA(g_sharedMessageBuffer, "Entity deleted :[unknown] HPIO [pE->Init(api)]");
             _DeleteEntity(entity->m.m_id, 1);
             throw;
         }
@@ -704,14 +704,14 @@ int LAYER::Transfer_Message(BYTE *pTemp)
         }
         if (entity == 0)
         {
-            wsprintfA(m_errorBuffer, g_strTraceLayerTransferMessageUnknown);
+            wsprintfA(m_errorBuffer, "LAYER::Transfer_Message(BYTE * pTemp) -> unk");
         }
         else
         {
             char *outA;
             char *outB;
             m_baseApi.GetResourceNames(entity->m.m_serviceId, &outA, &outB);
-            wsprintfA(m_errorBuffer, g_strTraceLayerTransferMessage, outB);
+            wsprintfA(m_errorBuffer, "LAYER::Transfer_Message(BYTE * pTemp) -> %s", outB);
         }
 
         switch (type)
@@ -833,12 +833,12 @@ int LAYER::ExecuteServerMessage(BYTE *pMData)
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace(g_strTraceLayerExecuteServerMessage);
+        g_logPointer->AppendTrace("LAYER::ExecuteServerMessage(BYTE* pMData)");
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(g_strTraceLayerExecuteServerMessage);
+        g_logPointer->AppendTrace("LAYER::ExecuteServerMessage(BYTE* pMData)");
         throw;
     }
 }
@@ -886,12 +886,12 @@ cleanup:
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace(g_strTraceLayerProcessMessages);
+        g_logPointer->AppendTrace("LAYER::ProcessMessages()");
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(g_strTraceLayerProcessMessages);
+        g_logPointer->AppendTrace("LAYER::ProcessMessages()");
         throw;
     }
 }
@@ -941,12 +941,12 @@ dword LAYER::Execute(dword DeltaTime)
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace(g_strTraceLayerExecute);
+        g_logPointer->AppendTrace("LAYER::Execute(DWORD DeltaTime)");
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(g_strTraceLayerExecute);
+        g_logPointer->AppendTrace("LAYER::Execute(DWORD DeltaTime)");
         throw;
     }
 }
@@ -963,12 +963,12 @@ int LAYER::ExecuteExclusive(dword DeltaTime)
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace(g_strTraceLayerExecuteExclusive);
+        g_logPointer->AppendTrace("LAYER::ExecuteExclusive(DWORD DeltaTime)");
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(g_strTraceLayerExecuteExclusive);
+        g_logPointer->AppendTrace("LAYER::ExecuteExclusive(DWORD DeltaTime)");
         throw;
     }
 }
@@ -982,7 +982,7 @@ int LAYER::ExecuteNormal(dword DeltaTime)
         for (int i = 0; i < m_entityCount; ++i)
         {
             if ((int)m_entities[i] <= 0)
-                throw g_strInvalidEntityPointer;
+                throw "invalid entity pointer";
             if (m_entities[i]->m.m_active != 0)
             {
                 ENGINE_ENTITY *entity = m_entities[i];
@@ -1004,7 +1004,8 @@ int LAYER::ExecuteNormal(dword DeltaTime)
                     char *outB;
                     m_executingId1 = -1;
                     m_baseApi.GetResourceNames(entity->m.m_serviceId, &outA, &outB);
-                    wsprintfA(g_sharedMessageBuffer, g_strEntityIllegalOperation, outA, outB, entity->m.m_id);
+                    wsprintfA(g_sharedMessageBuffer, "[%s / %s] ID:%d  illegal operation (deleted)", outA, outB,
+                              entity->m.m_id);
                     _DeleteEntity(entity->m.m_id, 1);
                     throw g_sharedMessageBuffer;
                 }
@@ -1038,12 +1039,12 @@ int LAYER::ExecuteNormal(dword DeltaTime)
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace(g_strTraceLayerExecuteNormal);
+        g_logPointer->AppendTrace("LAYER::ExecuteNormal(DWORD DeltaTime)");
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(g_strTraceLayerExecuteNormal);
+        g_logPointer->AppendTrace("LAYER::ExecuteNormal(DWORD DeltaTime)");
         throw;
     }
 }
@@ -1156,7 +1157,7 @@ void LAYER::SetExclusiveEntity(int mode, const char *name)
 
 long LAYER::CreateEntity_By_LogicName(const char *name, long category, long type)
 {
-    throw g_strObsoleteCreateEntityCall;
+    throw "obsolete function call : CreateEntity_By_LogicName()";
 }
 
 int LAYER::ProcessInput(int message, int wParam, int lParam)
@@ -1325,7 +1326,7 @@ void LAYER::ProcessEvent(long event_code, long event_data_size, BYTE *event_data
                 int fieldIndex = m_events[i].m_fieldIndex;
                 if (fieldIndex < 0 || fieldIndex >= 0x20)
                 {
-                    m_baseApi.Send_Message(0x15, m_events[i].m_entityHandle, event_code, g_strLetterS, event_data_size,
+                    m_baseApi.Send_Message(0x15, m_events[i].m_entityHandle, event_code, "s", event_data_size,
                                            event_data_PTR);
                 }
                 else
@@ -1338,8 +1339,8 @@ void LAYER::ProcessEvent(long event_code, long event_data_size, BYTE *event_data
                             ENGINE_ENTITY *entity = FindEntityInline(*eventValue);
                             if (entity != 0 && (entity->m_words[fieldIndex] & m_events[i].m_mask) != 0)
                             {
-                                m_baseApi.Send_Message(0x15, m_events[i].m_entityHandle, 1, g_strLetterSAlt1,
-                                                       event_data_size, event_data_PTR);
+                                m_baseApi.Send_Message(0x15, m_events[i].m_entityHandle, 1, "s", event_data_size,
+                                                       event_data_PTR);
                             }
                             break;
                         }
@@ -1349,8 +1350,8 @@ void LAYER::ProcessEvent(long event_code, long event_data_size, BYTE *event_data
                             ENGINE_ENTITY *entity = FindEntityInline(*eventValue);
                             if (entity != 0 && (entity->m_words[fieldIndex] & m_events[i].m_mask) != 0)
                             {
-                                m_baseApi.Send_Message(0x15, m_events[i].m_entityHandle, 2, g_strLetterSAlt2,
-                                                       event_data_size, event_data_PTR);
+                                m_baseApi.Send_Message(0x15, m_events[i].m_entityHandle, 2, "s", event_data_size,
+                                                       event_data_PTR);
                             }
                             break;
                         }
@@ -1362,12 +1363,12 @@ void LAYER::ProcessEvent(long event_code, long event_data_size, BYTE *event_data
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace(g_strTraceLayerProcessEvent);
+        g_logPointer->AppendTrace("LAYER::ProcessEvent(long event_code,long event_data_size,BYTE* event_data_PTR)");
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(g_strTraceLayerProcessEvent);
+        g_logPointer->AppendTrace("LAYER::ProcessEvent(long event_code,long event_data_size,BYTE* event_data_PTR)");
         throw;
     }
 }

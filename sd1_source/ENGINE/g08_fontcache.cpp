@@ -47,7 +47,7 @@ void FontTextureCache::ReleaseAllPages()
 int FontTextureCache::LoadPage(const char *faceName, int number, int style)
 {
     char name[256];
-    wsprintfA(name, g_strFormatStringIntInt, faceName, number, style);
+    wsprintfA(name, "%s%d%d", faceName, number, style);
 
     int i;
     for (i = 0; i < 0x100; ++i)

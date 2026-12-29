@@ -177,13 +177,13 @@ char *ENGINE::LoadSprite(int *outIndex, const char *fileName)
         return DirectDrawErrorMessage(hr);
 
     char fullName[256];
-    memcpy(fullName, g_strResourceImagesDirG04, 17);
+    memcpy(fullName, "RESOURCE\\IMAGES\\", 17);
     memset(fullName + 17, 0, sizeof(fullName) - 17);
     strcat(fullName, fileName);
     HANDLE hFile = CreateFileA(fullName, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (hFile == INVALID_HANDLE_VALUE)
     {
-        strcpy(g_localErrorText, g_strCannotOpenTgaFile);
+        strcpy(g_localErrorText, "Can't open TGA file\n");
         strcat(g_localErrorText, fullName);
         return g_localErrorText;
     }
@@ -385,7 +385,7 @@ void ENGINE::ReleaseSprite(int index)
     if (m_sprites[index] == 0)
         return;
     if ((m_spriteFlags[index] & 2) != 0)
-        throw (char *)g_strAttemptReleaseSystemLockedSprite;
+        throw (char *)"attempt to release system locked sprite";
     if (m_spriteFlags[index] == 0)
     {
         IDirectDrawSurface4 *surface = (IDirectDrawSurface4 *)m_sprites[index];
@@ -844,7 +844,7 @@ void *ENGINE::SpriteLock(long id)
         }
 
         if ((lpContext->m_spriteFlags[id] & 2) != 0)
-            throw (char *)g_strAttemptLockSystemLockedSprite;
+            throw (char *)"attempt to lock system locked sprite";
 
         if ((m_spriteFlags[id] & 1) != 0)
             return m_sprites[id];
@@ -860,12 +860,12 @@ void *ENGINE::SpriteLock(long id)
     catch (char *message)
     {
         g_logPointer->AppendTrace(message);
-        g_logPointer->AppendTrace(g_strTraceEngineSpriteLock);
+        g_logPointer->AppendTrace("ENGINE::SpriteLock(long id)");
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(g_strTraceEngineSpriteLock);
+        g_logPointer->AppendTrace("ENGINE::SpriteLock(long id)");
         throw;
     }
 }
@@ -957,12 +957,12 @@ char *ENGINE::LoadTexture(const char *fileName, int *outIndex)
 
     char path[256];
     GetCurrentDirectoryA(0x100, path);
-    strcpy(path, g_strResourceTexturesDir);
+    strcpy(path, "RESOURCE\\TEXTURES\\");
     strcat(path, fileName);
     HANDLE hFile = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (hFile == INVALID_HANDLE_VALUE)
     {
-        strcpy(g_localErrorText, g_strCannotOpenTgaFileAlt);
+        strcpy(g_localErrorText, "Can't open TGA file\n");
         strcat(g_localErrorText, path);
         return g_localErrorText;
     }

@@ -10,15 +10,6 @@
 #include "message_cursor.h"
 
 // Module string data (placed in .data like the reference literals).
-static char g_coordinatorClass[] = "coordinator";
-static char g_coordinatorType[] = "coordinator";
-static char g_sky[] = "sky";
-static char g_skyFormat[] = "ffllllffff";
-static char g_skyAgain[] = "sky";
-static char g_sea[] = "sea";
-static char g_model[] = "model";
-static char g_modelFormat[] = "ffff_ll_fff_f";
-static char g_weatherIni[] = "RESOURCE\\weather.ini";
 static char g_defaultTexture[] = "";
 
 static inline void ColorToVec(long color, CVECTOR *out)
@@ -189,7 +180,7 @@ long CINEMASUN::ProcessMessage(LPBYTE pData)
 
 void CINEMASUN::Apply()
 {
-    long coordinatorHandle = (long)m_api->FindEntityByName(g_coordinatorType, g_coordinatorClass);
+    long coordinatorHandle = (long)m_api->FindEntityByName("coordinator", "coordinator");
     COORDINATOR *coordinator = (COORDINATOR *)m_api->GetEntity(coordinatorHandle);
     if (!coordinator)
         return;
@@ -241,11 +232,11 @@ void CINEMASUN::Apply()
     coordinator->SetInt(5, m_current.m_skySpecular);
     coordinator->SetInt(6, (int)m_current.m_skyBrightArea);
 
-    long skyId = (long)m_api->FindEntityByName(g_sky, 0);
+    long skyId = (long)m_api->FindEntityByName("sky", 0);
     if (skyId != -1)
     {
         (VAPI_SEND_MESSAGE_OF(m_api))(
-            m_api, 0x0E, skyId & 0xFFFF, 0, g_skyFormat, m_current.m_skyTile, m_current.m_skySpeed,
+            m_api, 0x0E, skyId & 0xFFFF, 0, "ffllllffff", m_current.m_skyTile, m_current.m_skySpeed,
             ((-1 - m_current.m_skyFogNear) << 24), m_current.m_skySpecular, ((-1 - m_current.m_skyFogFar) << 24),
             m_current.m_skyColor, sunDirVector.x, sunDirVector.y, sunDirVector.z, m_current.m_skyBrightArea);
     }
@@ -253,7 +244,7 @@ void CINEMASUN::Apply()
     m_textureSun = m_renderer->LoadTextureResource((dword)m_current.m_textureSun);
     m_textureMoon = m_renderer->LoadTextureResource((dword)m_current.m_textureMoon);
 
-    CINEMASUN_SKY *sky = (CINEMASUN_SKY *)m_api->GetEntity(m_api->FindEntityByName(g_skyAgain, 0));
+    CINEMASUN_SKY *sky = (CINEMASUN_SKY *)m_api->GetEntity(m_api->FindEntityByName("sky", 0));
     if (sky)
     {
         long skyTexture = m_renderer->LoadTextureResource((dword)m_current.m_textureSky);
@@ -261,7 +252,7 @@ void CINEMASUN::Apply()
             sky->m_texture = skyTexture;
     }
 
-    long seaHandle = (long)m_api->FindEntityByName(g_sea, 0);
+    long seaHandle = (long)m_api->FindEntityByName("sea", 0);
     SEA *sea = (SEA *)m_api->GetEntity(seaHandle);
     if (sea)
     {
@@ -270,9 +261,9 @@ void CINEMASUN::Apply()
             sea->SetSaved((dword)seaTexture);
     }
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, seaHandle, 0, g_modelFormat, m_current.m_seaSpeed,
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, seaHandle, 0, "ffff_ll_fff_f", m_current.m_seaSpeed,
                                   m_current.m_seaAmplitude, m_current.m_seaTile, m_current.m_waterTransparency,
-                                  m_current.m_seaFrequency, (long)m_api->FindEntityByName(g_model, 0), m_sun.x, m_sun.y,
+                                  m_current.m_seaFrequency, (long)m_api->FindEntityByName("model", 0), m_sun.x, m_sun.y,
                                   m_sun.z, m_current.m_ambient);
 
     m_active = 1;
@@ -331,8 +322,8 @@ void CINEMASUN::LoadWeatherIni()
                              "texture_sea",
                              "wind_speed"};
 
-    fileHandle =
-        CreateFileA(g_weatherIni, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    fileHandle = CreateFileA("RESOURCE\\weather.ini", GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+                             FILE_ATTRIBUTE_NORMAL, NULL);
     if (fileHandle != INVALID_HANDLE_VALUE)
     {
         headerIndex = 0;

@@ -55,14 +55,9 @@ extern TRAIL_CLIP_VERTEX g_polyBufferA[16];
 extern TRAIL_CLIP_VERTEX g_polyBufferB[16];
 
 int g_frothTexture = INVALID_TEXTURE;
-char g_frothTextureName[] = "froth.tf";
 int g_trailTexture = INVALID_TEXTURE;
 TRAIL_CLIP_VERTEX *g_polyCur = g_polyBufferA;
 TRAIL_CLIP_VERTEX *g_polyOut = g_polyBufferB;
-char g_trailTextureName[] = "trail.tf";
-char g_coordinatorType[] = "coordinator";
-char g_coordinatorClass[] = "coordinator";
-char g_seaName[] = "sea";
 
 SEA *g_sea;
 dword g_unk_bb24;

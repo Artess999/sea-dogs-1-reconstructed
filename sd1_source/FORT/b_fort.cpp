@@ -6,23 +6,6 @@
 #include "message_cursor.h"
 #include "cvector.h"
 
-static const char g_funcInitName[] = "FORT::Init(void * _API)";
-static const char g_funcProcessName[] = "FORT::ProcessMessage(LPBYTE pData)";
-static const char g_funcExecuteName[] = "FORT::Execute(DWORD Time)";
-
-static char g_smoke[] = "smoke";
-static char g_damage[] = "damage";
-static char g_fortCannon1[] = "fort_cannon";
-static char g_fortCannon2[] = "fort_cannon";
-static char g_fort[] = "fort";
-static char g_fsll[] = "fsll";
-static char g_llFff[] = "ll_fff";
-static char g_fhit[] = "fhit";
-static char g_fortExecuteSys[] = "FORT::Execute(SystemData[LOGIC_POINTER] == 0)";
-static char g_ss[] = "ss";
-static char g_explosion[] = "explosion";
-char g_lLFffFf[] = "l_l_fff_ff";
-
 static void *g_log = 0;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
@@ -51,7 +34,7 @@ BOOL FORT::Init(void *_API)
         m_flags = 0x19;
         m_categoryFlags = 8;
         m_damageHandle = -1;
-        m_smokeHandle = (long)m_api->CreateEntityDefault(g_smoke, 0x21, 0);
+        m_smokeHandle = (long)m_api->CreateEntityDefault("smoke", 0x21, 0);
         GAME_ENTITY *handlePointer = (GAME_ENTITY *)m_api->GetEntity((dword)m_smokeHandle);
         if (handlePointer)
             handlePointer->m_refId = m_id;
@@ -64,12 +47,12 @@ BOOL FORT::Init(void *_API)
     catch (int errorValue)
     {
         ((LOG *)g_log)->AppendTrace((void *)errorValue);
-        ((LOG *)g_log)->AppendTrace((void *)g_funcInitName);
+        ((LOG *)g_log)->AppendTrace((void *)"FORT::Init(void * _API)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_funcInitName);
+        ((LOG *)g_log)->AppendTrace((void *)"FORT::Init(void * _API)");
         throw;
     }
 }
@@ -91,7 +74,7 @@ struct FORT_RAW_VEC3
 
 __inline dword FORT::SendFortEvent(CVECTOR hitPosition, FORT_RAW_VEC3 direction)
 {
-    dword eventId = (dword)m_api->Send_Event_For_Reply(0x0E, 0, 0, g_ss, 12, &hitPosition, 12, &direction);
+    dword eventId = (dword)m_api->Send_Event_For_Reply(0x0E, 0, 0, "ss", 12, &hitPosition, 12, &direction);
     return eventId;
 }
 
@@ -123,7 +106,7 @@ long FORT::ProcessMessage(LPBYTE pData)
 
         if (m_damageHandle == -1)
         {
-            m_damageHandle = (long)m_api->CreateEntityDefault(g_damage, m_level + 1, 0);
+            m_damageHandle = (long)m_api->CreateEntityDefault("damage", m_level + 1, 0);
             damageObject = (GAME_ENTITY *)m_api->GetEntity((dword)m_damageHandle);
             if (damageObject)
             {
@@ -159,11 +142,11 @@ long FORT::ProcessMessage(LPBYTE pData)
                 }
 
                 if (!hasRemainingTarget)
-                    m_api->Send_Command(0x3001, m_api->FindEntityByName(g_fortCannon1, 0), 0, 0);
+                    m_api->Send_Command(0x3001, m_api->FindEntityByName("fort_cannon", 0), 0, 0);
                 else
-                    m_api->Send_Command(0x3000, m_api->FindEntityByName(g_fortCannon2, 0), 0, 0);
+                    m_api->Send_Command(0x3000, m_api->FindEntityByName("fort_cannon", 0), 0, 0);
 
-                strcpy(m_owner->m_ship.m_model, g_fort);
+                strcpy(m_owner->m_ship.m_model, "fort");
                 m_owner->m_ship.m_shipClass = 0;
                 m_owner->m_ship.m_hullMax = 20000;
                 m_owner->m_ship.m_hullCur = 20000;
@@ -205,17 +188,17 @@ long FORT::ProcessMessage(LPBYTE pData)
                         break;
                 }
 
-                m_api->Send_Message(0x200, m_linkId, m_id, g_fsll, dmg, 12, &position, sourceHandle, m_id);
+                m_api->Send_Message(0x200, m_linkId, m_id, "fsll", dmg, 12, &position, sourceHandle, m_id);
 
-                m_api->CreateEntityDefault(g_explosion, 40, SendFortEvent(position, dirVector));
+                m_api->CreateEntityDefault("explosion", 40, SendFortEvent(position, dirVector));
 
                 if (m_damageHandle != -1)
                 {
-                    m_api->Send_Message(0x19, (dword)m_damageHandle, m_id, g_llFff, param0, hitArg4, position.x,
+                    m_api->Send_Message(0x19, (dword)m_damageHandle, m_id, "ll_fff", param0, hitArg4, position.x,
                                         position.y, position.z);
                 }
 
-                soundResult = m_soundService->PlaySoundByName(g_fhit, (dword)&position, 0);
+                soundResult = m_soundService->PlaySoundByName("fhit", (dword)&position, 0);
                 return 0;
             }
             case 0xF0AA:
@@ -235,12 +218,12 @@ long FORT::ProcessMessage(LPBYTE pData)
     catch (int errorValue)
     {
         ((LOG *)g_log)->AppendTrace((void *)errorValue);
-        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessName);
+        ((LOG *)g_log)->AppendTrace((void *)"FORT::ProcessMessage(LPBYTE pData)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessName);
+        ((LOG *)g_log)->AppendTrace((void *)"FORT::ProcessMessage(LPBYTE pData)");
         throw;
     }
 }
@@ -264,7 +247,7 @@ long FORT::Execute(dword Time)
     try
     {
         if (!m_owner)
-            throw g_fortExecuteSys;
+            throw "FORT::Execute(SystemData[LOGIC_POINTER] == 0)";
 
         for (int itemIndex = 0; itemIndex < 16; ++itemIndex)
         {
@@ -275,12 +258,12 @@ long FORT::Execute(dword Time)
     catch (int errorValue)
     {
         ((LOG *)g_log)->AppendTrace((void *)errorValue);
-        ((LOG *)g_log)->AppendTrace((void *)g_funcExecuteName);
+        ((LOG *)g_log)->AppendTrace((void *)"FORT::Execute(DWORD Time)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_funcExecuteName);
+        ((LOG *)g_log)->AppendTrace((void *)"FORT::Execute(DWORD Time)");
         throw;
     }
 

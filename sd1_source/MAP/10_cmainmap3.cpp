@@ -68,9 +68,9 @@ BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)
         dstPixels = (dword *)g_api2d->LockSprite(m_mapOpenImage);
         destWidth = m_mapCloseRect.right;
         if ((int)imagePixels < 10000)
-            MessageBoxA(0, g_showIslandCellSpriteLockErrorText, g_showIslandCellSpriteErrorCaption, 0);
+            MessageBoxA(0, "ShowIslandCell (DWORD*)_API_2D->SpriteLock(sprite) return < 10000", "Error", 0);
         if ((int)dstPixels < 10000)
-            MessageBoxA(0, g_showIslandCellMapLockErrorText, g_showIslandCellMapErrorCaption, 0);
+            MessageBoxA(0, "ShowIslandCell (DWORD*)_API_2D->SpriteLock(map_open) return < 10000", "Error", 0);
         lineOffset = destWidth * topY;
         readPos = 0;
         for (scanLine = 0; scanLine < rc.right; ++scanLine)
@@ -95,12 +95,12 @@ BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logShowIslandCell);
+        g_log->AppendTrace("BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logShowIslandCell);
+        g_log->AppendTrace("BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)");
         throw;
     }
 }
@@ -135,9 +135,9 @@ BOOL CMainMap::ShowCell(long x, long y, long flag, long sprite)
         dstPixels = (dword *)g_api2d->LockSprite(m_mapOpenImage);
         destWidth = m_mapCloseRect.right;
         if ((int)imagePixels < 10000)
-            MessageBoxA(0, g_showCellSpriteLockErrorText, g_showCellSpriteErrorCaption, 0);
+            MessageBoxA(0, "ShowCell (DWORD*)_API_2D->SpriteLock(sprite) return < 10000", "Error", 0);
         if ((int)dstPixels < 10000)
-            MessageBoxA(0, g_showCellMapLockErrorText, g_showCellMapErrorCaption, 0);
+            MessageBoxA(0, "ShowCell (DWORD*)_API_2D->SpriteLock(map_open) return < 10000", "Error", 0);
         lineOffset = destWidth * topY;
         readPos = 0;
         for (scanLine = 0; scanLine < rc.right; ++scanLine)
@@ -162,12 +162,12 @@ BOOL CMainMap::ShowCell(long x, long y, long flag, long sprite)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logShowCell);
+        g_log->AppendTrace("BOOL CMainMap::ShowCell(long x, long y, long flag, long sprite)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logShowCell);
+        g_log->AppendTrace("BOOL CMainMap::ShowCell(long x, long y, long flag, long sprite)");
         throw;
     }
 }
@@ -182,12 +182,12 @@ BOOL CMainMap::Stop()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logStop);
+        g_log->AppendTrace("BOOL CMainMap::Stop()");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logStop);
+        g_log->AppendTrace("BOOL CMainMap::Stop()");
         throw;
     }
 }
@@ -234,12 +234,12 @@ BOOL CMainMap::Realize()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logRealize);
+        g_log->AppendTrace("BOOL CMainMap::Realize()");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logRealize);
+        g_log->AppendTrace("BOOL CMainMap::Realize()");
         throw;
     }
 }
@@ -265,12 +265,12 @@ void CMainMap::CheckCell(long CELL)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logCheckCell);
+        g_log->AppendTrace("void CMainMap::CheckCell(long CELL)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logCheckCell);
+        g_log->AppendTrace("void CMainMap::CheckCell(long CELL)");
         throw;
     }
 }
@@ -321,12 +321,12 @@ void CMainMap::WaitForTime(DWORD DeltaTime)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logWaitForTime);
+        g_log->AppendTrace("void CMainMap::WaitForTime(DWORD DeltaTime)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logWaitForTime);
+        g_log->AppendTrace("void CMainMap::WaitForTime(DWORD DeltaTime)");
         throw;
     }
 }
@@ -340,17 +340,17 @@ void CMainMap::StartNewSector(long island)
         {
             try
             {
-                throw g_logStartNewSectorNoApiUnused;
+                throw "CMainMap::StartNewSector(long island); api_core == NULL";
             }
             catch (int e)
             {
                 g_log->AppendTrace((void *)e);
-                g_log->AppendTrace(g_logStartNewSectorNoApi);
+                g_log->AppendTrace("CMainMap::StartNewSector(long island); api_core == NULL");
                 throw 0;
             }
             catch (...)
             {
-                g_log->AppendTrace(g_logStartNewSectorNoApi);
+                g_log->AppendTrace("CMainMap::StartNewSector(long island); api_core == NULL");
                 throw;
             }
         }
@@ -384,7 +384,7 @@ void CMainMap::StartNewSector(long island)
                 for (int j = i; j < i + rand() % 4; ++j)
                 {
                 }
-                g_dispatch->table->Send_Message(g_dispatch, 0x204, 5, 0, g_sectorEventTag1, 0xE8, &m_eventType);
+                g_dispatch->table->Send_Message(g_dispatch, 0x204, 5, 0, "s", 0xE8, &m_eventType);
             }
         }
         else
@@ -393,19 +393,19 @@ void CMainMap::StartNewSector(long island)
             sector.type = 1;
             sector.sectorCell = sector.cell;
         }
-        g_dispatch->table->Send_Message(g_dispatch, 0x204, 5, 0, g_sectorEventTag2, 0xE8, &m_eventType);
-        g_dispatch->table->Send_Message(g_dispatch, 0x1F40, 5, 0, g_sectorEventTag3, 0x48, sector.name);
+        g_dispatch->table->Send_Message(g_dispatch, 0x204, 5, 0, "s", 0xE8, &m_eventType);
+        g_dispatch->table->Send_Message(g_dispatch, 0x1F40, 5, 0, "s", 0x48, sector.name);
         g_dispatch->table->Send_Message(g_dispatch, 0xBC2, 5, 0, 0);
     }
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logStartNewSector);
+        g_log->AppendTrace("void CMainMap::StartNewSector(long island)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logStartNewSector);
+        g_log->AppendTrace("void CMainMap::StartNewSector(long island)");
         throw;
     }
 }
@@ -471,12 +471,12 @@ long CMainMap::GetShipType(BOOL merchant, long class_code)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logGetShipTypeByClass);
+        g_log->AppendTrace("long CMainMap::GetShipType(BOOL merchant, long class_code)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logGetShipTypeByClass);
+        g_log->AppendTrace("long CMainMap::GetShipType(BOOL merchant, long class_code)");
         throw;
     }
 }
@@ -513,12 +513,12 @@ long CMainMap::GetShipType(BOOL merchant, long min_class, long max_class)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logGetShipTypeByClassRange);
+        g_log->AppendTrace("long CMainMap::GetShipType(BOOL merchant, long min_class, long max_class)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logGetShipTypeByClassRange);
+        g_log->AppendTrace("long CMainMap::GetShipType(BOOL merchant, long min_class, long max_class)");
         throw;
     }
 }
@@ -543,12 +543,12 @@ long CMainMap::ProcessPattern(long idx, long _nation, long _pattern)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logProcessPattern);
+        g_log->AppendTrace("long CMainMap::ProcessPattern(long idx, long _nation, long _pattern)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logProcessPattern);
+        g_log->AppendTrace("long CMainMap::ProcessPattern(long idx, long _nation, long _pattern)");
         throw;
     }
 }
@@ -587,12 +587,12 @@ void CMainMap::CalculateOurEnemyHP(long *our_hp, long *enemy_hp)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logCalculateOurEnemyHP);
+        g_log->AppendTrace("void CMainMap::CalculateOurEnemyHP(long *our_hp, long *enemy_hp)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logCalculateOurEnemyHP);
+        g_log->AppendTrace("void CMainMap::CalculateOurEnemyHP(long *our_hp, long *enemy_hp)");
         throw;
     }
 }
@@ -628,12 +628,12 @@ BOOL CMainMap::isEnemy(long nation1, long nation2)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logIsEnemy);
+        g_log->AppendTrace("BOOL CMainMap::isEnemy(long nation1, long nation2)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logIsEnemy);
+        g_log->AppendTrace("BOOL CMainMap::isEnemy(long nation1, long nation2)");
         throw;
     }
 }

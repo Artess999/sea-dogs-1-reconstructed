@@ -8,13 +8,6 @@
 #include "FALL.h"
 #include "message_cursor.h"
 
-static char g_sea[] = "sea";
-static char g_island[] = "island";
-static char g_fort[] = "fort";
-static char g_model[] = "model";
-static char g_alphablender[] = "alphablender";
-static char g_strAlphaParam[] = "l";
-
 static inline float Dot(const CVECTOR &left, const CVECTOR &right)
 {
     return left.x * right.x + left.y * right.y + left.z * right.z;
@@ -116,7 +109,7 @@ long FALL::Execute(dword delta)
     if (!obj)
         return -1;
 
-    SEA *sea = (SEA *)m_api->GetEntity(m_api->FindEntityByName(g_sea, 0));
+    SEA *sea = (SEA *)m_api->GetEntity(m_api->FindEntityByName("sea", 0));
 
     if (!sea || (m_state & 4))
     {
@@ -194,14 +187,14 @@ long FALL::Execute(dword delta)
         long targets[4];
         int targetCount = 0;
 
-        targets[targetCount] = m_api->FindResourceHandle(g_island, 0);
+        targets[targetCount] = m_api->FindResourceHandle("island", 0);
         if (targets[targetCount] != -1)
             targetCount++;
-        targets[targetCount] = m_api->FindResourceHandle(g_fort, 0);
+        targets[targetCount] = m_api->FindResourceHandle("fort", 0);
         if (targets[targetCount] != -1)
             targetCount++;
         if (m_state & 1)
-            targets[targetCount] = m_api->FindResourceHandle(g_model, 0);
+            targets[targetCount] = m_api->FindResourceHandle("model", 0);
         if (targets[targetCount] != -1)
             targetCount++;
         targets[targetCount] = -1;
@@ -306,12 +299,12 @@ long FALL::Execute(dword delta)
 
     if (pos.y < -3.0f)
     {
-        dword alphaId = m_api->FindEntityByName(g_alphablender, 0);
+        dword alphaId = m_api->FindEntityByName("alphablender", 0);
         for (int i = 1; i < (int)scanOut.count; ++i)
         {
             dword id = ids[i];
             GAME_ENTITY *otherObj = (GAME_ENTITY *)m_api->GetEntity(id);
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x10005, alphaId, 0, g_strAlphaParam, otherObj->m_handle);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x10005, alphaId, 0, "l", otherObj->m_handle);
             m_api->DeleteEntity(id);
         }
         (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);

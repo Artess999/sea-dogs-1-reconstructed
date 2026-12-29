@@ -69,7 +69,7 @@ CButton::CButton(API2D *api2d)
     unk_17C = 0;
     m_result = 0;
     m_callback = 0;
-    strcpy(m_title, g_strClick_6);
+    strcpy(m_title, "click");
 }
 
 // 0x1000DF10
@@ -279,7 +279,7 @@ int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword
 
     strcpy(m_fontName, fontName);
     m_mode = 0;
-    ((FONT *)m_font)->MeasureText(m_fontName, m_fontSize, 1, g_strAbcd_7, 0, &m_measuredHeight);
+    ((FONT *)m_font)->MeasureText(m_fontName, m_fontSize, 1, "ABCD", 0, &m_measuredHeight);
     m_lineHeight = m_measuredHeight;
     if (m_lineHeight <= 0)
         m_lineHeight = m_fontSize;
@@ -345,7 +345,7 @@ int CEdit::Layout(int, const char *text, int)
                         && (prevChar < 0x30 || prevChar > 0x39) && (prevChar < 0xC0 || prevChar > 0xDF)
                         && (prevChar < 0xE0 || prevChar > 0xFF))
                     {
-                        if (!strchr(g_strPunctuationChars, prevChar))
+                        if (!strchr(".,;:\"'()^%$!?<>&", prevChar))
                             break;
                     }
                     lineWidth -= glyphs[(unsigned char)*breakScan].cx;

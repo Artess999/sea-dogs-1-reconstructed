@@ -59,7 +59,7 @@ BOOL ABORDAGE_LOADER::Init(void *api)
     int nodeSize[2];
     m_world.api->GetScreenSize(nodeSize);
 
-    m_world.texture = m_world.service->LoadTextureResource((dword)g_toolbarWhiteTexture);
+    m_world.texture = m_world.service->LoadTextureResource((dword) "toolbar\\white-zapolnenie.tf");
 
     InitFace(&m_world.faces[0], 0.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0x00FFFFFF, 0xFF000000);
     InitFace(&m_world.faces[1], (float)m_world.screenW, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0x00FFFFFF, 0xFF000000);
@@ -104,9 +104,8 @@ BOOL ABORDAGE_LOADER::Init(void *api)
 
     srand((unsigned)GetTickCount());
     m_world.lastTick = GetTickCount();
-    m_world.navigatorId = (dword)m_world.api->FindEntityByName(g_navigatorKey, 0);
-    m_world.navigatorEvent =
-        (dword)m_world.api->Send_Message(2030, m_world.navigatorId, 0, g_navigationEventLl, 1, 900);
+    m_world.navigatorId = (dword)m_world.api->FindEntityByName("navigator", 0);
+    m_world.navigatorEvent = (dword)m_world.api->Send_Message(2030, m_world.navigatorId, 0, "ll", 1, 900);
 
     m_gameInfo = (ENGINE_CONFIG *)m_world.api->GetGameConfig();
 

@@ -19,8 +19,8 @@ int ICON_HP::Setup(int texture, RECT rc, RECT texRect, SERVICE *service)
     if (!service)
         return 0;
 
-    m_texNormal = service->LoadTextureResource((dword)g_strIconsShipStatusTf);
-    m_texDisabled = m_service->LoadTextureResource((dword)g_strIconsShipStatusDisabledTf);
+    m_texNormal = service->LoadTextureResource((dword) "icons\\ship_status.tf");
+    m_texDisabled = m_service->LoadTextureResource((dword) "icons\\ship_status_l.tf");
     m_rect = rc;
 
     memset(&m_faces[0], 0, 0xC0);

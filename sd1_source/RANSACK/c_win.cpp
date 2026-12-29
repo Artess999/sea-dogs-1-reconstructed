@@ -48,7 +48,7 @@ UI_DIALOG_WINDOW::~UI_DIALOG_WINDOW()
 void UI_DIALOG_WINDOW::Create()
 {
     m_ui2d = new UI_2D(g_api, 0);
-    m_frameImage = RansackCreateImage(g_ransackPath->GetKey(g_strMessageBox, g_strBackground), g_pathPrefix);
+    m_frameImage = RansackCreateImage(g_ransackPath->GetKey("MessageBox", "background"), g_pathPrefix);
     m_offsetX = 0;
     m_offsetY = 0;
     m_ui2d->SetViewport(0, 0);
@@ -56,18 +56,18 @@ void UI_DIALOG_WINDOW::Create()
     m_screenSurface = RansackCreateSurface(&m_screenRect);
     m_backgroundSurface = RansackCreateSurface(&m_screenRect);
     m_modal = 1;
-    g_ransackPath->GetRectKey(g_strMessageBox_2, g_strFonRect, m_frame, g_uiScaleX, g_uiScaleY);
-    m_editControl = (CEdit *)RansackCreateText(g_strMessageBox_3, g_strEditText, m_backgroundSurface, 1,
+    g_ransackPath->GetRectKey("MessageBox", "fon_rect", m_frame, g_uiScaleX, g_uiScaleY);
+    m_editControl = (CEdit *)RansackCreateText("MessageBox", "EditText", m_backgroundSurface, 1,
                                                (int)RansackWindowEditNotify, (int)this, m_ui2d);
-    RansackCreateButton(g_strMessageBox_4, g_strLbYes, -1, 0, 0, 15, (int)RansackWindowButtonNotify, (int)this,
+    RansackCreateButton("MessageBox", "lb_Yes", -1, 0, 0, 15, (int)RansackWindowButtonNotify, (int)this,
                         reinterpret_cast<char *>(&m_slots[0]), m_ui2d);
-    RansackCreateButton(g_strMessageBox_5, g_strLbOk, -1, 2, 0, 15, (int)RansackWindowButtonNotify, (int)this,
+    RansackCreateButton("MessageBox", "lb_Ok", -1, 2, 0, 15, (int)RansackWindowButtonNotify, (int)this,
                         reinterpret_cast<char *>(&m_slots[2]), m_ui2d);
-    RansackCreateButton(g_strMessageBox_6, g_strLbNo, -1, 1, 0, 15, (int)RansackWindowButtonNotify, (int)this,
+    RansackCreateButton("MessageBox", "lb_No", -1, 1, 0, 15, (int)RansackWindowButtonNotify, (int)this,
                         reinterpret_cast<char *>(&m_slots[1]), m_ui2d);
-    RansackCreateButton(g_strMessageBox_7, g_strLbCancel, -1, 3, 0, 15, (int)RansackWindowButtonNotify, (int)this,
+    RansackCreateButton("MessageBox", "lb_Cancel", -1, 3, 0, 15, (int)RansackWindowButtonNotify, (int)this,
                         reinterpret_cast<char *>(&m_slots[3]), m_ui2d);
-    RansackCreateButton(g_strMessageBox_8, g_strLbRetry, -1, 4, 0, 15, (int)RansackWindowButtonNotify, (int)this,
+    RansackCreateButton("MessageBox", "lb_Retry", -1, 4, 0, 15, (int)RansackWindowButtonNotify, (int)this,
                         reinterpret_cast<char *>(&m_slots[4]), m_ui2d);
     m_buttonCount = 0;
 }
@@ -312,7 +312,7 @@ int __fastcall RansackWindowEditNotify(CEdit *edit, UI_DIALOG_WINDOW *win)
     RansackBlitScaled(win->m_screenSurface, win->m_backgroundSurface, &edit->m_rect, 0, 0, 0);
     int top = edit->m_rect.top;
     int lineHeight;
-    RansackMeasureText(g_ransackFont, edit->m_fontName, edit->m_fontSize, 1, g_strABCD, 0, &lineHeight);
+    RansackMeasureText(g_ransackFont, edit->m_fontName, edit->m_fontSize, 1, "ABCD", 0, &lineHeight);
     int yOffset = (int)((edit->m_rect.bottom - edit->m_lineCount * lineHeight - edit->m_rect.top) * 0.5f);
     for (int lineIndex = edit->m_topLine; lineIndex < edit->m_topLine + edit->m_visibleLines; ++lineIndex)
     {
@@ -325,7 +325,7 @@ int __fastcall RansackWindowEditNotify(CEdit *edit, UI_DIALOG_WINDOW *win)
             int x = (int)((edit->m_rect.left + edit->m_rect.right) * 0.5f);
             int y = top + yOffset + lineHeight * (lineIndex - edit->m_topLine);
             RansackDrawText(g_ransackFont, edit->m_fontName, edit->m_fontSize, win->m_screenSurface, x, y, 1, 1,
-                            edit->m_color, g_strFormatStr, text);
+                            edit->m_color, "%s", text);
         }
     }
 }

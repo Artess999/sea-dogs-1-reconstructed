@@ -52,7 +52,7 @@ Results:
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
 | perfect function rows | 193 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
-| datacmp | **711 variables, 0 issues** |
+| datacmp | **103 variables, 0 issues** (609 module string globals converted to direct literals / STRING markers; `g_strMain` stays a GLOBAL for the `g_strLeft` array-end compare and `g_strJonhGorynuch` stays a mutable buffer) |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
 | annotation lint `--strict` | clean |
 | blindspots | inventory 378, annotated 371 at start + 1 interior, documented-unannotated 6, **blind 0 procedures / 0 bytes**, **gap-unexplained 0**, Ghidra 300 same_start / 0 Ghidra-only |

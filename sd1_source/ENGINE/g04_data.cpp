@@ -8,4 +8,3 @@ float g_secondTextureScale = 1.0f;
 float g_depthFogScale = 0.02f;
 
 // Module strings that are absent from the generated string table.
-char g_strResourceImagesDirG04[17] = "RESOURCE\\IMAGES\\";

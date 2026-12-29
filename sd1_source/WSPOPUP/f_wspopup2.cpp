@@ -2,9 +2,6 @@
 #include "api2d.h"
 #include "WSPOPUP.h"
 
-static char g_wspopup2Name[] = "wspopup2";
-static char g_wspopup2Class[] = "wspopup";
-
 BOOL WSPOPUP2::Init(void *api)
 {
     m_api = (VAPI *)api;
@@ -21,7 +18,7 @@ BOOL WSPOPUP2::Init(void *api)
 
     InitResources();
 
-    long existingId = (long)m_api->FindEntityByName(g_wspopup2Class, g_wspopup2Name);
+    long existingId = (long)m_api->FindEntityByName("wspopup", "wspopup2");
     if (existingId != (long)m_id)
         (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, existingId, 0);
 

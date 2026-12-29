@@ -44,53 +44,51 @@ int SQC_SHIP_DATA::Init(PLAYER *ship, SERVICE *service, VAPI *api)
     memset(&srcRect, 0, sizeof(srcRect));
     srcRect.right = 64;
     srcRect.bottom = 51;
-    m_font = api->LoadFontPage(g_strArial_3, 10, 0);
+    m_font = api->LoadFontPage("arial", 10, 0);
 
-    if (!idf.Open(g_strResourceWorldsShipsIdf))
+    if (!idf.Open("resource\\worlds\\ships.idf"))
     {
-        m_quad1.SetupEx(m_service->LoadTextureResource((dword)g_strIconsItemUnknownTf), rc, m_service, texRect,
-                        srcRect);
+        m_quad1.SetupEx(m_service->LoadTextureResource((dword) "icons\\it_unk.tf"), rc, m_service, texRect, srcRect);
     }
     else
     {
-        int record = idf.FindRecord(g_strFieldFilename, m_ship->m_ship.m_model);
+        int record = idf.FindRecord("filename", m_ship->m_ship.m_model);
         if (record < 0)
         {
-            m_quad1.SetupEx(m_service->LoadTextureResource((dword)g_strIconsUnknown1Tf), rc, m_service, texRect,
-                            srcRect);
+            m_quad1.SetupEx(m_service->LoadTextureResource((dword) "icons\\unk1.tf"), rc, m_service, texRect, srcRect);
         }
         else
         {
-            const char *cls = idf.FindField(record, g_strFieldClass);
+            const char *cls = idf.FindField(record, "class");
             if (!cls)
-                strcpy(m_class, g_strZero);
+                strcpy(m_class, "0");
             else
                 strcpy(m_class, cls);
 
-            const char *icon = idf.FindField(record, g_strFieldIcon);
+            const char *icon = idf.FindField(record, "icon");
             if (!icon)
             {
-                m_quad1.SetupEx(m_service->LoadTextureResource((dword)g_strIconsUnknown1Tf_2), rc, m_service, texRect,
+                m_quad1.SetupEx(m_service->LoadTextureResource((dword) "icons\\unk1.tf"), rc, m_service, texRect,
                                 srcRect);
             }
             else
             {
-                wsprintfA(buf, g_strIconsShipSelectedTfFormat, icon);
+                wsprintfA(buf, "icons\\%s1.tf", icon);
                 int texSelected = m_service->LoadTextureResource((dword)buf);
                 if (texSelected < 0)
                 {
-                    m_quad1.SetupEx(m_service->LoadTextureResource((dword)g_strIconsUnknown1Tf_3), rc, m_service,
-                                    texRect, srcRect);
+                    m_quad1.SetupEx(m_service->LoadTextureResource((dword) "icons\\unk1.tf"), rc, m_service, texRect,
+                                    srcRect);
                 }
                 else
                 {
                     m_quad1.SetupEx(texSelected, rc, m_service, texRect, srcRect);
                 }
-                wsprintfA(buf, g_strIconsShipNormalTfFormat, icon);
+                wsprintfA(buf, "icons\\%s2.tf", icon);
                 int texNormal = m_service->LoadTextureResource((dword)buf);
                 if (texNormal < 0)
                 {
-                    m_quad2.SetupEx(m_service->LoadTextureResource((dword)g_strIconsUnknown2Tf), rc, m_service, texRect,
+                    m_quad2.SetupEx(m_service->LoadTextureResource((dword) "icons\\unk2.tf"), rc, m_service, texRect,
                                     srcRect);
                 }
                 else
@@ -113,7 +111,7 @@ int SQC_SHIP_DATA::Init(PLAYER *ship, SERVICE *service, VAPI *api)
         int flagIcon = m_ship->m_profile.m_nation;
         if (flagIcon < 0)
             flagIcon = 0;
-        wsprintfA(buf, g_strIconsFlagTfFormat, flagIcon);
+        wsprintfA(buf, "icons\\tflag%d.tf", flagIcon);
         m_quad3.SetupEx(m_service->LoadTextureResource((dword)buf), rc, m_service, texRect, srcRect);
     }
     return 1;

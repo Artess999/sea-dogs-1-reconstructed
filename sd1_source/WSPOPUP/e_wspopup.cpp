@@ -7,23 +7,9 @@
 #include "WSPOPUP.h"
 #include "message_cursor.h"
 
-static char g_wspopupType[] = "wspopup";
-static char g_arial[] = "arial";
-static char g_arialFont[] = "arial";
-static char g_panelTexture[] = "icons\\message_terminal.tf";
-static char g_wspopupClass[] = "wspopup";
-static char g_idfFilename[] = "resource\\worlds\\wspopup.idf";
-static char g_fontField[] = "font";
-static char g_fontFormat[] = "%d,%s";
-static char g_timesNewRoman[] = "times new roman";
-static char g_fontRgb[] = "font_rgb";
-static char g_rgbFormat1[] = "%d,%d,%d";
-static char g_fontAntialias[] = "font_antialias";
-static char g_rgbFormat2[] = "%d,%d,%d";
-
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    if (name && _strcmpi(name, g_wspopupType) != 0)
+    if (name && _strcmpi(name, "wspopup") != 0)
         return new WSPOPUP2;
     return new WSPOPUP;
 }
@@ -44,7 +30,7 @@ WSPOPUP::WSPOPUP()
     m_enabled = 1;
     m_scrollMode = -1;
     m_fontHeight = 17;
-    strcpy(m_fontName, g_arial);
+    strcpy(m_fontName, "arial");
     m_font = INVALID_FONT;
 }
 
@@ -75,7 +61,7 @@ dword WSPOPUP::InitResources()
     unk_A4 = -1;
     memset(&m_rect, 0, sizeof(m_rect));
 
-    m_font = m_api->LoadFontPage(g_arialFont, 10, 2);
+    m_font = m_api->LoadFontPage("arial", 10, 2);
     m_api->SetCurrentFontPage(m_font);
     m_lineHeight = (long)m_api->GetFontHeight();
     return 1;
@@ -98,7 +84,7 @@ BOOL WSPOPUP::Init(void *api)
     long screenSize[2];
     m_api->GetScreenSize(screenSize);
 
-    m_panelTexture = m_service->LoadTextureResource((dword)g_panelTexture);
+    m_panelTexture = m_service->LoadTextureResource((dword) "icons\\message_terminal.tf");
 
     RECT panelRectC;
     memset(&panelRectC, 0, sizeof(panelRectC));
@@ -115,7 +101,7 @@ BOOL WSPOPUP::Init(void *api)
     if (!InitResources())
         return 0;
 
-    long existingId = (long)m_api->FindEntityByName(g_wspopupClass, 0);
+    long existingId = (long)m_api->FindEntityByName("wspopup", 0);
     if (existingId != (long)m_id)
         (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, existingId, 0);
 
@@ -345,31 +331,31 @@ long WSPOPUP::ProcessMessage(LPBYTE pData)
             m_rect.right = (float)(m_screenW - 5);
             m_rect.Floor();
 
-            if (messageHead.id > 0x14 && idfFile.Open(g_idfFilename))
+            if (messageHead.id > 0x14 && idfFile.Open("resource\\worlds\\wspopup.idf"))
             {
                 messageCursor.bytes += 0x14;
                 recordIndex = idfFile.FindRecord((char *)messageCursor.bytes);
                 if (recordIndex >= 0)
                 {
-                    const char *fieldValue = idfFile.FindField(recordIndex, g_fontField);
+                    const char *fieldValue = idfFile.FindField(recordIndex, "font");
                     if (fieldValue)
                     {
-                        sscanf(fieldValue, g_fontFormat, &m_fontHeight, m_fontName);
+                        sscanf(fieldValue, "%d,%s", &m_fontHeight, m_fontName);
                         m_fontHeight = (long)((float)m_fontHeight * 800.0f / (float)m_screenW);
-                        strcpy(m_fontName, g_timesNewRoman);
+                        strcpy(m_fontName, "times new roman");
                     }
 
-                    fieldValue = idfFile.FindField(recordIndex, g_fontRgb);
+                    fieldValue = idfFile.FindField(recordIndex, "font_rgb");
                     if (fieldValue)
                     {
-                        sscanf(fieldValue, g_rgbFormat1, &red, &green, &blue);
+                        sscanf(fieldValue, "%d,%d,%d", &red, &green, &blue);
                         m_color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
                     }
 
-                    fieldValue = idfFile.FindField(recordIndex, g_fontAntialias);
+                    fieldValue = idfFile.FindField(recordIndex, "font_antialias");
                     if (fieldValue)
                     {
-                        sscanf(fieldValue, g_rgbFormat2, &m_fontObj->m_avgR, &m_fontObj->m_avgG, &m_fontObj->m_avgB);
+                        sscanf(fieldValue, "%d,%d,%d", &m_fontObj->m_avgR, &m_fontObj->m_avgG, &m_fontObj->m_avgB);
                         m_fontObj->m_hasAvg = 1;
                     }
                 }

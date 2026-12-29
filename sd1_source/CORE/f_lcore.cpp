@@ -128,7 +128,7 @@ BOOL LCORE::Init(void *_API)
         i = 0;
         while (i < 3)
         {
-            wsprintfA(NewFileName, g_loadingFramePathFormat, i);
+            wsprintfA(NewFileName, "loading%d.tga", i);
             g_loadingTextures[i] = m_renderer->LoadSprite(NewFileName);
             ++i;
         }
@@ -193,12 +193,12 @@ BOOL LCORE::Init(void *_API)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace((void *)g_lcoreInitName);
+        g_log->AppendTrace((void *)"LCORE::Init(void* _API)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)g_lcoreInitName);
+        g_log->AppendTrace((void *)"LCORE::Init(void* _API)");
         throw;
     }
 }
@@ -338,12 +338,12 @@ long LCORE::Execute(dword DeltaTime)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace((void *)g_lcoreExecuteName);
+        g_log->AppendTrace((void *)"LCORE::Execute(DWORD DeltaTime)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)g_lcoreExecuteName);
+        g_log->AppendTrace((void *)"LCORE::Execute(DWORD DeltaTime)");
         throw;
     }
     return 1;
@@ -373,10 +373,9 @@ long LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                             m_sequenceTimer = 0;
                         if (!m_escapeBlocked && !m_mode)
                         {
-                            if (!m_slots[0].iface
-                                || m_slots[0].iface->FindEntityByName(g_dialogTerminalCheckName, 0) <= 0)
+                            if (!m_slots[0].iface || m_slots[0].iface->FindEntityByName("dialog_terminal", 0) <= 0)
                             {
-                                SetCoreMenu(this, g_menuEsc, 1);
+                                SetCoreMenu(this, "menu", 1);
                             }
                         }
                         return 0;
@@ -386,7 +385,7 @@ long LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                             case 20:
                                 if (m_mode != 1 && m_mode != 2)
                                 {
-                                    SetCoreMenu(this, g_menuStatus, 1);
+                                    SetCoreMenu(this, "status", 1);
                                 }
                                 break;
                             case 22:
@@ -394,14 +393,14 @@ long LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                 if (m_mode)
                                     break;
                                 if (!strlen(m_slots[0].name)
-                                    || m_slots[0].iface->FindEntityByName(g_dialogTerminalQuickSaveCheckName, 0) > 0)
+                                    || m_slots[0].iface->FindEntityByName("dialog_terminal", 0) > 0)
                                     return 0;
                                 m_api->DestroyCore(m_slots[1].handle);
                                 m_slots[1].handle = m_api->CreateCore(0);
                                 if (m_slots[1].handle > 0)
                                 {
                                     m_slots[1].iface = (VAPI *)m_api->GetCoreInterface(m_slots[1].handle);
-                                    strcpy(m_slots[1].name, g_emptySlotName);
+                                    strcpy(m_slots[1].name, "empty");
                                 }
                                 g_loadingFrame = 0;
                                 if (g_quickSaveImagePath)
@@ -422,7 +421,7 @@ long LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                         m_renderer->ReleaseSprite(tex);
                                     }
                                 }
-                                SaveGame(g_quickSavePath);
+                                SaveGame("resource\\saves\\quicksave.sav");
                                 int screen[2];
                                 m_api->GetScreenSize(screen);
                                 RECT fullRect;
@@ -449,7 +448,7 @@ long LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                 RECT uvRect;
                                 m_renderer->GetSpriteRect(m_screenTexture, &uvRect);
                                 m_renderer->DrawSpriteBlend(0, iconTexture, m_screenTexture, &iconRect, &uvRect, 0);
-                                m_renderer->SaveScreenTga(iconTexture, g_quickSaveThumbnailPath);
+                                m_renderer->SaveScreenTga(iconTexture, "resource\\saves\\quicksave.tga");
                                 m_renderer->ReleaseSprite(iconTexture);
                                 break;
                             }
@@ -459,9 +458,9 @@ long LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                 if (m_slots[1].handle > 0)
                                 {
                                     m_slots[1].iface = (VAPI *)m_api->GetCoreInterface(m_slots[1].handle);
-                                    strcpy(m_slots[1].name, g_loadSlotName);
+                                    strcpy(m_slots[1].name, "empty");
                                 }
-                                LoadGame(g_quickSaveLoadPath);
+                                LoadGame("resource\\saves\\quicksave.sav");
                                 break;
                             case 15:
                                 if (!m_mode && !m_paused)
@@ -480,12 +479,12 @@ long LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace((void *)g_lcoreProcessMessageArgsName);
+        g_log->AppendTrace((void *)"LCORE::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)g_lcoreProcessMessageArgsName);
+        g_log->AppendTrace((void *)"LCORE::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
         throw;
     }
     return 0;
@@ -555,11 +554,11 @@ int LCORE::LoadCharacterFiles()
     m_playerCount = 0;
     char fileName[256];
     WIN32_FIND_DATAA findData;
-    wsprintfA(fileName, g_characterFilePattern);
+    wsprintfA(fileName, "RESOURCE\\CHARACTERS\\*.mtx");
     HANDLE hFind = FindFirstFileA(fileName, &findData);
     if (hFind == INVALID_HANDLE_VALUE)
         return 0;
-    wsprintfA(fileName, g_characterFilePathFormat, findData.cFileName);
+    wsprintfA(fileName, "RESOURCE\\CHARACTERS\\%s", findData.cFileName);
     HANDLE hFile = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     DWORD fileSize = GetFileSize(hFile, 0);
     CloseHandle(hFile);
@@ -576,7 +575,7 @@ int LCORE::LoadCharacterFiles()
     DWORD read;
     for (int i = 0; i < m_playerCount; ++i)
     {
-        wsprintfA(fileName, g_characterFilePatternAlt);
+        wsprintfA(fileName, "RESOURCE\\CHARACTERS\\*.mtx");
         if (i == 0)
             hFind = FindFirstFileA(fileName, &findData);
         else
@@ -594,7 +593,7 @@ int LCORE::LoadCharacterFiles()
             free(buf);
             return 0;
         }
-        wsprintfA(fileName, g_characterFilePathFormatAlt, findData.cFileName);
+        wsprintfA(fileName, "RESOURCE\\CHARACTERS\\%s", findData.cFileName);
         HANDLE f = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
         ReadFile(f, buf, fileSize, &read, 0);
         CloseHandle(f);
@@ -625,7 +624,7 @@ int LCORE::LoadCharacterFiles()
         PLAYER *namePlayer = m_players[i];
         memcpy(namePlayer->m_profile.m_name, findData.cFileName, len);
         namePlayer->m_profile.m_name[len - 5] = 0;
-        wsprintfA(fileName, g_shipModelPathFormat, namePlayer->m_profile.m_shipName);
+        wsprintfA(fileName, "RESOURCE\\SHIPS\\%s", namePlayer->m_profile.m_shipName);
         HANDLE ship = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
         if (ship != INVALID_HANDLE_VALUE)
         {
@@ -681,43 +680,43 @@ int LCORE::SyncLocationToPlayers()
 int LCORE::LoadWorldTables()
 {
     IDF idf;
-    if (!idf.Open(g_goodsIdfPath))
+    if (!idf.Open("resource\\worlds\\goods.idf"))
         return 0;
     int count = (int)idf.m_recordCount;
     for (int i = 0; i < count; ++i)
     {
-        const char *value = idf.FindField(i, g_idfNameFieldGoods);
+        const char *value = idf.FindField(i, "name");
         if (value)
             strcpy(&g_goodsNames[i][0], value);
     }
     idf.Close();
-    if (!idf.Open(g_itemsIdfPath))
+    if (!idf.Open("resource\\worlds\\items.idf"))
         return 0;
     count = (int)idf.m_recordCount;
     for (int j = 0; j < count; ++j)
     {
-        const char *value = idf.FindField(j, g_idfNameFieldItems);
+        const char *value = idf.FindField(j, "name");
         if (value)
             strcpy(&g_itemNames[j][0], value);
     }
     idf.Close();
-    if (!idf.Open(g_islandsIdfPath))
+    if (!idf.Open("resource\\worlds\\islands_x.idf"))
         return 0;
     g_worldTable.count = idf.m_recordCount;
     if ((int)g_worldTable.count >= 64)
         g_worldTable.count = 64;
     for (int k = 0; k < (int)g_worldTable.count; ++k)
     {
-        const char *value = idf.FindField(k, g_idfNationField);
+        const char *value = idf.FindField(k, "nation");
         if (value)
             g_worldTable.islands[k].nation = atoi(value);
         else
             g_worldTable.islands[k].nation = 0;
-        const char *name = idf.FindField(k, g_idfNameFieldIslands);
+        const char *name = idf.FindField(k, "name");
         if (name)
             strcpy(g_worldTable.islands[k].name, name);
         else
-            strcpy(g_worldTable.islands[k].name, g_unknownIslandName);
+            strcpy(g_worldTable.islands[k].name, "unknown");
     }
     idf.Close();
     return 1;

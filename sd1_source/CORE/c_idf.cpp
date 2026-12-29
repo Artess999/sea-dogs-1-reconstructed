@@ -45,7 +45,7 @@ LOCALIZED_PATH::LOCALIZED_PATH(const char *sub, const char *logic, const char *l
         strcpy(m_language, lang);
     m_ini[0] = 0;
     if (lang)
-        sprintf(m_ini, g_interfaceIniPathFormat, lang);
+        sprintf(m_ini, "RESOURCE\\TEXTS\\%s\\INI\\interface.ini", lang);
 }
 
 LOCALIZED_PATH::~LOCALIZED_PATH()
@@ -127,18 +127,18 @@ void LOCALIZED_PATH::ResolveIni(char *source)
     char returned[1024];
     memset(destination, 0, sizeof(destination));
     const char *cursor = source;
-    const char *marker = CORE_FindDelimiter(source, g_iniHashDelimiter1);
+    const char *marker = CORE_FindDelimiter(source, "#");
     if (marker)
     {
         do
         {
             strncat(destination, cursor, (size_t)(marker - cursor - 1));
-            const char *next = CORE_ExtractIniToken(marker, keyName, g_iniHashDelimiter2);
+            const char *next = CORE_ExtractIniToken(marker, keyName, "#");
             cursor = next;
             returned[0] = 0;
-            GetPrivateProfileStringA(g_interfaceIniSection, keyName, g_defaultIniValue, returned, 0x400u, m_ini);
+            GetPrivateProfileStringA("main", keyName, g_defaultIniValue, returned, 0x400u, m_ini);
             strcat(destination, returned);
-            marker = CORE_FindDelimiter(cursor, g_iniHashDelimiter3);
+            marker = CORE_FindDelimiter(cursor, "#");
         } while (marker);
         if (cursor)
             strcat(destination, cursor);
@@ -150,7 +150,7 @@ void LOCALIZED_PATH::ResolveKey(char *buffer, const char *key)
 {
     if (buffer && key)
     {
-        sprintf(buffer, g_localizedKeyFormat, key);
+        sprintf(buffer, "#%s#", key);
         ResolveIni(buffer);
     }
 }
@@ -398,6 +398,6 @@ void GAME_DATE::Format(char *buffer)
     {
         if (m_month < 1 || m_month > 0xCu)
             m_month = 1;
-        wsprintfA(buffer, g_dateFormat, g_monthNames[m_month], m_day, m_year, m_hour, m_minute);
+        wsprintfA(buffer, "%s %d, %d, %d.%d", g_monthNames[m_month], m_day, m_year, m_hour, m_minute);
     }
 }

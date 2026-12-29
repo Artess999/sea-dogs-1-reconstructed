@@ -7,18 +7,10 @@
 // by this module's linked bodies but remain in the reference .data block.
 static int g_unk_b058 = 0x23;
 static int g_unk_b05c = 0x23;
-static char g_unk_b060[8] = "main";
 static int g_unk_b068 = 0x23;
-static char g_unk_b06c[5] = "#%s#";
-static char g_unk_b074[5] = "#%s#";
 static int g_unk_b07c = 0x40;
 static int g_unk_b080 = 0x40;
 static int g_unk_b084 = 0x40;
-static char g_unk_b088[12] = "%d,%d,%d,%d";
-static char g_unk_b094[15] = "%d,%d,%d,%d,%s";
-static char g_unk_b0a4[12] = "%d,%d,%d,%d";
-static char g_unk_b0b0[15] = "%d,%d,%d,%d,%s";
-static char g_unk_b0c0[6] = "%d,%d";
 
 IDF::IDF()
 {

@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-22). First pass done: **44/44** module
 bodies implemented and matched (`Implemented == function_count`); `datacmp`
-**183 variables / 0 issues**; `verexp` empty; all **5 vtables 100%**; PE
+**8 variables / 0 issues**; `verexp` empty; all **5 vtables 100%**; PE
 missed-method audit clean in the module code range. Forty-three function rows
 are exact; one row is an open compiler codegen tie-break residue
 (`CHARACTER_DATA::CalcExperience` 91.89), with every reference call, branch,
@@ -16,18 +16,18 @@ below).
 |---|---|
 | `reccmp --nolib` | Accuracy **99.82%**, Progress **99.82%**, Implemented **100.00% (44 / 44)** |
 | exact rows | **43 / 44** function rows at 1.0; **5 / 5** vtables at 100.00%; 1 open row listed below |
-| `reccmp-datacmp --all --verbose` | **183 variables, 0 issues** |
+| `reccmp-datacmp --all --verbose` | **8 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `Entity` `0x100090c0`, `CHARACTER_TIME` `0x100090e4`, `CHARACTER_EDITOR` `0x100090e8`, `CHARACTER_IDF` `0x10009134`, `CHARACTER_DATA` `0x1000913c` |
 | `.text` | ref **`0x771c`**, accepted/analysis **`0x7716`**; analysis parity `.text 0x7716 bytes on both sides` (`build_debug_vc6.py --target CHARACTER_EDITOR`) |
 | `.rdata` | ref **`0xa69`**, accepted **`0x9a9`** (analysis **`0x9c9`** from the debug-directory shift) |
-| `.data` | ref virtual **`0x20d8`**, ours **`0x1f98`**; all **183** GLOBAL variables (strings, pointer tables, months, rank/field tables, `g_textBuffer`, `g_characterData`) and the two NPC `STRING` literals match (`datacmp` 0 issues); remaining size is CRT/library data closure |
+| `.data` | ref virtual **`0x20d8`**, ours **`0x1f98`**; 8 remaining `GLOBAL` variables (pointer tables, `g_strDelete`, `g_fieldFlags`, `g_textBuffer`, `g_characterData`) and 177 `STRING` markers match (`datacmp` 0 issues); remaining size is CRT/library data closure |
 | `.reloc` | ref **`0x8ee`**, ours **`0x82c`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x5) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **`LIB-DIFF`** (ref 8 entries / ours 7, ref-only `0x0c1c7b` product 12 build 7291 x1; count diffs `0x10000` 49/48, `0xa1fe8` 51/43; `0x0b/8447` x5 match on both) |
 | target row | `tools/recon/targets.json`: minimal one-line cflags change from `[]` to `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; `/Ob2` reproduces the compiler static-init bodies and folded scalar-deleting destructors |
 | structure audit | module range `0x10001000..0x10004060` (first module `FUNCTION` to first `LIBRARY`): no `code`/`unclassified` span in the range and no strong structure-only start; the first unexplained span is `0x10005800` (CRT, above the module range); the only outside-IDA structure start is one weak start at `0x100075ef` inside CRT `___strgtold12` (**0 strong**); `structure_only_strong: 0` |
 | `blindspots` | 162 procedures, 64 annotated at start / 0 interior-only; `gap-unexplained: 1 (0 with non-padding bytes)`, blind 98 procedures / 15625 bytes (all CRT/library/startup); Ghidra 134 procedures / 134 same-start / 28 IDA-only / 0 Ghidra-only; span classes padding 2384B/21s, data 112B/4s, code 27B/1s, unclassified 91B/8s (all outside module range) |
-| catalogue | `ref_inventory --check-catalogue`: exit 0, **no missing module body**; annotation has **44 FUNCTION**, **20 LIBRARY**, **183 GLOBAL**, **2 STRING**, **5 VTABLE** markers |
+| catalogue | `ref_inventory --check-catalogue`: exit 0, **no missing module body**; annotation has **44 FUNCTION**, **20 LIBRARY**, **8 GLOBAL**, **177 STRING**, **5 VTABLE** markers |
 
 ## Inventory and catalogue
 
@@ -116,12 +116,16 @@ ctors/destructors, serialization and experience), `idf.cpp` (`CHARACTER_IDF`),
 reference address order). Headers are `CHARACTER_EDITOR.h` and the generated
 `CHARACTER_EDITOR_data.h`.
 
-- All module strings/months/rank/field/format tables are named global `char[]`
-  objects in `data.cpp`; `g_characterData` and `g_textBuffer` are likewise
-  named globals. This keeps `datacmp` at 183 variables / 0 issues and
-  validates every string by name. The two NPC comparison strings at
-  `0x1000a540`/`0x1000a544` are the reference pooled string literals annotated
-  as `STRING` markers and used directly in `SaveCharacter`.
+- Module strings/months/rank/field/format tables are inline literals with
+  `STRING` markers (177 markers) and the 8 remaining `GLOBAL` variables
+  (`g_menuStrings`, `g_fieldLabels`, `g_fieldFlags`, `g_ranks`, `g_strDelete`,
+  `g_months`, `g_textBuffer`, `g_characterData`) match `datacmp` (8 variables /
+  0 issues). `g_strDelete` stays a `char[]` global because it is the `g_ranks`
+  table-end address: converting it regresses `SaveCharacter` 1.0 -> 0.996805
+  and `ShowRanks` 1.0 -> 0.991597 (the table-end compare resolves to `g_months`
+  in our literal-pool layout instead of `" Delete "`). The two NPC comparison
+  strings at `0x1000a540`/`0x1000a544` remain `STRING` markers used directly in
+  `SaveCharacter`.
 - Key layouts in `CHARACTER_EDITOR.h`:
   - `CHARACTER_EDITOR : Entity` (0x1880 bytes): VAPI at `+0x084`, extra
     handle at `+0x088`, world service at `+0x08C`, `m_name[0x104]` at

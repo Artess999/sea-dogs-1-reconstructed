@@ -175,8 +175,6 @@ public:
 };
 
 extern char g_linkText[0x104];
-extern char g_punctuation[];
 extern char g_tagSeparators[4];
-extern char g_exit[];
 
 #endif

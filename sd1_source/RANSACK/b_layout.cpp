@@ -10,7 +10,7 @@ int __fastcall RansackSyncLayoutRect(const char *app, const char *key, int)
     int x2;
     int y2;
     int x1;
-    sscanf(g_ransackPath->GetKey(app, key), g_strFormatInt4, &entryId, &x1, &y2, &x2);
+    sscanf(g_ransackPath->GetKey(app, key), "%d,%d,%d,%d", &entryId, &x1, &y2, &x2);
     RECT leftRect;
     RECT rightRect;
     RECT centerRect;
@@ -30,7 +30,7 @@ void __fastcall RansackLoadLayoutRect(const char *app, const char *key, int id, 
     int top;
     int left;
     int imageId;
-    sscanf(text, g_strFormatInt5, &imageId, &left, &top, &right, &bottom);
+    sscanf(text, "%d,%d,%d,%d,%d", &imageId, &left, &top, &right, &bottom);
     left += dx;
     top += dy;
     right += dx;

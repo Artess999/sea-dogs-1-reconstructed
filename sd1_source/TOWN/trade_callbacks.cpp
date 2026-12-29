@@ -119,7 +119,7 @@ void __fastcall TwnTradeButtonNotify(CButton *button, TWN_TRADE *trade)
                 trade->m_unitPrice = 0;
                 TradeRegionStock()->stock[trade->m_selectedRow] += static_cast<unsigned short>(trade->m_quantity);
                 trade->m_quantity = 0;
-                PlayTradeSound(g_strSell_2);
+                PlayTradeSound("sell");
                 trade->ResetTradeMode(0);
             }
             break;
@@ -145,7 +145,7 @@ void __fastcall TwnTradeButtonNotify(CButton *button, TWN_TRADE *trade)
                 trade->m_unitPrice = 0;
                 TradeRegionStock()->stock[trade->m_selectedRow] -= static_cast<unsigned short>(trade->m_quantity);
                 trade->m_quantity = 0;
-                PlayTradeSound(g_strBuy_3);
+                PlayTradeSound("buy");
                 trade->ResetTradeMode(0);
             }
             break;
@@ -214,7 +214,7 @@ void __fastcall TwnTradeTextDraw(CEdit *panel, TWN_TRADE *trade)
                 int x = static_cast<int>((panel->m_rect.left + panel->m_rect.right) * 0.5f);
                 int y = rectTop + center + panel->m_lineHeight * (lineIndex - panel->m_topLine);
                 TWN_DrawText(g_townFont, panel->m_fontName, panel->m_fontSize, trade->m_screenSurface, x, y, 1, 1,
-                             panel->m_color, g_strFormatStr_19, Destination);
+                             panel->m_color, "%s", Destination);
             }
             ++lineIndex;
         } while (lineIndex < panel->m_topLine + panel->m_visibleLines);

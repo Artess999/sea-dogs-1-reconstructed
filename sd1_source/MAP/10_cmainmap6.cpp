@@ -30,15 +30,14 @@ void CMainMap::Start()
         memcpy(m_playerState, &((MAP_PLAYER_TIME *)&g_player->m_date)->m_milliseconds, sizeof(m_playerState));
         if (m_firstStart)
         {
-            OpenIsland(g_initialIslandAvilia, 0);
-            OpenIsland(g_initialIslandBelflor, 0);
-            OpenIsland(g_initialIslandHighrock, 1);
+            OpenIsland("avilia", 0);
+            OpenIsland("Belflor", 0);
+            OpenIsland("Highrock", 1);
             m_firstStart = 0;
         }
         srand(GetTickCount());
         MapBlitImage(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
-        g_dispatch->table->Send_Message(g_dispatch, 0x205, 5, 0, g_startScriptName, strlen(g_mapScriptNameUnused) + 1,
-                                        g_mapScriptName, 10, 0x5DC);
+        g_dispatch->table->Send_Message(g_dispatch, 0x205, 5, 0, "sll", strlen("Map") + 1, "Map", 10, 0x5DC);
         m_eventTimer = 0;
         m_lastEventType = -1;
         m_lastEventNation = -1;
@@ -63,31 +62,30 @@ void CMainMap::Start()
         m_map2d->SetModal(0);
         m_map2d->Reset();
         memset(Buffer, 0, sizeof(Buffer));
-        int planks = g_player->GetGoods(g_itemPlanks);
-        int sailCloth = g_player->GetGoods(g_itemSailcloth);
+        int planks = g_player->GetGoods("Planks");
+        int sailCloth = g_player->GetGoods("Sailcloth");
         float threshold = g_repairTimeFactor / (fabsf((float)g_player->GetSkill(1)) + g_oneFloat);
         if (g_player->m_ship.m_hullRatio < g_oneFloat)
         {
             if (g_player->m_ship.m_hullRatio < threshold || planks == 0)
             {
-                sprintf(Buffer, g_repairLineFormatUnused,
+                sprintf(Buffer, "%s\x0a",
                         (g_player->m_ship.m_hullRatio >= threshold) ? m_repairText[2] : m_repairText[4]);
             }
             else
             {
-                sprintf(Buffer, g_repairLineFormat, m_repairText[0]);
+                sprintf(Buffer, "%s\x0a", m_repairText[0]);
             }
         }
         if (g_player->m_rig.m_rigRatio < g_oneFloat)
         {
             if (g_player->GetSkill(1) > 0 && sailCloth != 0)
             {
-                sprintf(extra, g_sailRepairLineFormat, m_repairText[1]);
+                sprintf(extra, "%s\x0a", m_repairText[1]);
             }
             else
             {
-                sprintf(extra, g_sailRepairMissingLineFormat,
-                        (g_player->GetSkill(1) > 0) ? m_repairText[3] : m_repairText[5]);
+                sprintf(extra, "%s\x0a", (g_player->GetSkill(1) > 0) ? m_repairText[3] : m_repairText[5]);
             }
             strcat(Buffer, extra);
         }
@@ -101,12 +99,12 @@ void CMainMap::Start()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logStart);
+        g_log->AppendTrace("void CMainMap::Start()");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logStart);
+        g_log->AppendTrace("void CMainMap::Start()");
         throw;
     }
 }
@@ -213,7 +211,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                 {
                     nationIndex = rand() % (g_worldData.m_nationCount - 1);
                 } while (nationIndex == 1 && 1 < g_worldData.m_nationCount);
-                sprintf(textBuf, g_armadaNationTemplate, g_worldData.m_nations[nationIndex].m_name);
+                sprintf(textBuf, "#map%s#", g_worldData.m_nations[nationIndex].m_name);
                 g_path->ResolveTemplate(textBuf);
                 int shipTotal = rand() % 6 + 7;
                 sprintf(msgText, m_armadaLabel, textBuf, shipTotal);
@@ -234,7 +232,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                 {
                     nationIndex = rand() % (g_worldData.m_nationCount - 1);
                 } while (nationIndex == 1 && 1 < g_worldData.m_nationCount);
-                sprintf(textBuf, g_fleetNationTemplate, g_worldData.m_nations[nationIndex].m_name);
+                sprintf(textBuf, "#map%s#", g_worldData.m_nations[nationIndex].m_name);
                 g_path->ResolveTemplate(textBuf);
                 sprintf(msgText, m_fleetLabel, textBuf);
                 ProcessPattern(0, nationIndex, rand() % 3 + 0x10);
@@ -282,19 +280,18 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                 {
                     roll = 0;
                     eventType = 9;
-                    g_soundApi->PlaySoundByName(g_soundMapAttackHostile1, 0, 0);
+                    g_soundApi->PlaySoundByName("mapattack", 0, 0);
                 }
                 else
                 {
-                    g_soundApi->PlaySoundByName(roll ? g_soundMapAttackStrongNation : g_soundMapEnemyStrongNation, 0,
-                                                0);
+                    g_soundApi->PlaySoundByName(roll ? "mapattack" : "mapenemy", 0, 0);
                 }
             }
             else if (m_patternInfo[pattern].merchantCount != 0)
             {
                 eventType = 1;
                 shipsFound = (int)ProcessPattern(0, nationIndex, pattern);
-                g_soundApi->PlaySoundByName(g_soundMapShipMerchant, 0, 0);
+                g_soundApi->PlaySoundByName("mapship", 0, 0);
             }
             else
             {
@@ -318,15 +315,14 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                 {
                     roll = 0;
                     eventType = 9;
-                    g_soundApi->PlaySoundByName(g_soundMapAttackHostile2, 0, 0);
+                    g_soundApi->PlaySoundByName("mapattack", 0, 0);
                 }
                 else
                 {
                     if (relations && relations[nationIndex] != 2)
-                        g_soundApi->PlaySoundByName(g_soundMapShipNoRelation, 0, 0);
+                        g_soundApi->PlaySoundByName("mapship", 0, 0);
                     else
-                        g_soundApi->PlaySoundByName(roll ? g_soundMapAttackStrongOther : g_soundMapEnemyStrongOther, 0,
-                                                    0);
+                        g_soundApi->PlaySoundByName(roll ? "mapattack" : "mapenemy", 0, 0);
                 }
             }
             if (eventType >= 0)
@@ -337,34 +333,34 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                 m_eventType = eventType;
                 if (eventType == 9)
                 {
-                    strcpy(formatLine, g_warMessageTemplate);
+                    strcpy(formatLine, "#MapMessageWAR#");
                     g_path->ResolveTemplate(formatLine);
-                    sprintf(textBuf, g_warMessageNation1Template, g_worldData.m_nations[m_patternNations[0]].m_text);
+                    sprintf(textBuf, "#map%s#", g_worldData.m_nations[m_patternNations[0]].m_text);
                     g_path->ResolveTemplate(textBuf);
-                    sprintf(source, g_warMessageNation2Template, g_worldData.m_nations[m_patternNations[1]].m_text);
+                    sprintf(source, "#map%s#", g_worldData.m_nations[m_patternNations[1]].m_text);
                     g_path->ResolveTemplate(source);
                     sprintf(msgText, formatLine, textBuf, source);
                 }
                 else if (eventType == 3 || eventType == 4)
                 {
-                    strcpy(formatLine, g_attackMessageTemplate);
+                    strcpy(formatLine, "#MapMessageAttack#");
                     g_path->ResolveTemplate(formatLine);
-                    sprintf(source, g_attackCountTemplate, shipsFound);
+                    sprintf(source, "#attack%d#", shipsFound);
                     g_path->ResolveTemplate(source);
                     sprintf(stageText, formatLine, source);
-                    sprintf(textBuf, g_attackMessageNationTemplate, g_worldData.m_nations[m_patternNations[0]].m_text);
+                    sprintf(textBuf, "#map%s#", g_worldData.m_nations[m_patternNations[0]].m_text);
                     g_path->ResolveTemplate(textBuf);
                     sprintf(msgText, stageText, textBuf);
                 }
                 else
                 {
-                    sprintf(textBuf, g_shipMessageNationTemplate, g_worldData.m_nations[m_patternNations[0]].m_text);
+                    sprintf(textBuf, "#map%s1#", g_worldData.m_nations[m_patternNations[0]].m_text);
                     g_path->ResolveTemplate(textBuf);
-                    strcpy(formatLine, g_shipMessageTemplate);
+                    strcpy(formatLine, "#MapMessageShips#");
                     g_path->ResolveTemplate(formatLine);
-                    sprintf(source, g_shipCountTemplate, shipsFound);
+                    sprintf(source, "#mapships_%d#", shipsFound);
                     g_path->ResolveTemplate(source);
-                    sprintf(stageText, g_patternIdTemplate, pattern);
+                    sprintf(stageText, "#pattern%d#", pattern);
                     g_path->ResolveTemplate(stageText);
                     sprintf(msgText, formatLine, textBuf, source, stageText);
                 }
@@ -386,12 +382,12 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logMapSailAndEvent);
+        g_log->AppendTrace("void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logMapSailAndEvent);
+        g_log->AppendTrace("void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)");
         throw;
     }
 }

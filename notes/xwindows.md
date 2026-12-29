@@ -4,7 +4,7 @@ Status: **IN PROGRESS** (2026-12-27). 38 module functions implemented and
 matched (`Implemented 38/38`), Accuracy **98.42%**, Progress **98.42%**
 (effective sum 37.400 / 38; remaining raw rows are `WS_BACKGROUND::QuadBand`
 53.10 and `XWINDOWS::ProcessMessage` 86.89).
-`datacmp --all` 0 issues (21 variables, all MATCH); `verexp` empty; all four
+`datacmp --all` 0 issues (3 variables, all MATCH); `verexp` empty; all four
 vtables 100%; Rich set identical including counts (`COMPILER-MATCH`); module
 PE-range audit shows only data/padding, no strong missed start.
 
@@ -13,7 +13,7 @@ PE-range audit shows only data/padding, no strong missed start.
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **98.42%**, Progress **98.42%**, Implemented **38 / 38** |
-| `datacmp --all --verbose` | **21 variables, 0 issues** (all MATCH) |
+| `datacmp --all --verbose` | **3 variables, 0 issues** (all MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, **100%** (`WS_BACKGROUND` 0x10009098, `Entity` 0x100090bc, `WS_LIST` 0x100090ec, `XWINDOWS` 0x10009128) |
 | accepted vs reference | `.text` `0x77a2` vs `0x7762`, `.rdata` `0x981` equal, `.data` `0xfe0` equal, `.reloc` `0x6a8` vs `0x6b2` |
@@ -133,19 +133,18 @@ The other 36 module rows and the four vtables are raw 100:
 
 ## Data annotations
 
-`.data` at 0x1000a030..0x1000a0e4 is byte-identical to the reference on the
-accepted build; all 21 annotated variables MATCH in `datacmp`:
-
-- 4 background texture strings at 0xA030..0xA064 (`sle\tan105.tf`,
-  `cloud843.tf`, `gold429.tf`, `sle\border.tf`);
-- 4 list textures at 0xA068..0xA09C (`sline.tf`, `sline_gray.tf`,
-  `arrow_up.tf`, `arrow_dn.tf`);
-- 9 format strings at 0xA09C..0xA0C0 (`l`,`l`,`lls`,`s`,`s`,`lls`,`l`,`lls`,`l`);
-- pointer array `g_widgetNames` 0xA0C0, `ws_background` 0xA0C8, `ws_list`
-  0xA0D8;
-- `g_windowName` (uninitialized char[260]) at 0xA984.. source symbol lands at
-  0xA980; reference 0x1000A984 is inside the all-zero module bss range and
-  compares equal (datacmp MATCH).
+The 4 background texture, 4 list texture and 9 format strings are inline
+literals catalogued as `STRING` markers at their reference addresses
+(0x1000A030..0x1000A0C0). Four `GLOBAL` variables remain and MATCH in
+`datacmp`: pointer array `g_widgetNames` 0xA0C0, `g_wsBackground` 0xA0C8,
+`g_wsList` 0xA0D8, and `g_windowName` (uninitialized char[260]) at 0xA984..
+(source symbol lands at 0xA980; reference 0x1000A984 is inside the all-zero
+module bss range and compares equal). Both widget name slots stay `char[]`
+globals: `CreateWidget` compares the `g_widgetNames` table end against
+`g_wsBackground` in the reference layout, and converting either/both to
+literals puts `"ws_list"` at the table end, regressing
+`XWINDOWS::CreateWidget` 1.0 -> 0.9884. Keeping both globals is the
+consistent layout-preserving form.
 
 The accepted `.rdata` is 0x981 bytes, equal to the reference; module block at
 0x10009098..0x1000914c has the same offsets, vtable slot structure and float

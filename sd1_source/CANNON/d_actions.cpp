@@ -171,8 +171,8 @@ int CANNON::AcceptStateChanges()
         m_teamFlags = m_ship->m_pointers.m_teamFlags;
         if (m_ship && m_ship->m_profile.m_isPlayer == 1)
         {
-            m_api->Send_Message(0x7EB, m_navigatorId, 0, g_strFormatL_3, m_id);
-            m_api->Send_Message(0x7F2, m_navigatorId, m_id, g_strFormatF_2, GetMaximumDistance());
+            m_api->Send_Message(0x7EB, m_navigatorId, 0, "l", m_id);
+            m_api->Send_Message(0x7F2, m_navigatorId, m_id, "f", GetMaximumDistance());
         }
         CalculateAllSkills();
         if (!m_ship)
@@ -200,12 +200,12 @@ void CANNON::LoadWeaponTypes()
     try
     {
         IDF idf;
-        idf.Open(g_strResourceWorldsCannonsIdf);
+        idf.Open("resource\\worlds\\cannons.idf");
         for (int i = 0; i < idf.m_recordCount; ++i)
         {
-            m_weaponTypes[i].reloadTime = (float)strtod(idf.FindField(i, g_strReloadtime), 0) * 1000.0f;
-            m_weaponTypes[i].fireRange = (float)atof(idf.FindField(i, g_strFirerange));
-            m_weaponTypes[i].damage = (float)strtol(idf.FindField(i, g_strDamage), 0, 0);
+            m_weaponTypes[i].reloadTime = (float)strtod(idf.FindField(i, "reloadtime"), 0) * 1000.0f;
+            m_weaponTypes[i].fireRange = (float)atof(idf.FindField(i, "firerange"));
+            m_weaponTypes[i].damage = (float)strtol(idf.FindField(i, "damage"), 0, 0);
         }
         idf.Close();
     }
@@ -417,7 +417,7 @@ int CANNON::LoadCannon(long idx)
             return 1;
         int ammoIndex = m_ship->FindItemIndex(m_ship->m_ship.m_ammoName);
         m_guns[idx].m_active = m_ship->ConsumeItem(m_ship->m_ship.m_ammoName, 1);
-        m_usingKnippels = !_strcmpi(m_ship->m_ship.m_ammoName, g_strKnippels);
+        m_usingKnippels = !_strcmpi(m_ship->m_ship.m_ammoName, "knippels");
         return m_guns[idx].m_active;
     }
     catch (int exceptionCode)

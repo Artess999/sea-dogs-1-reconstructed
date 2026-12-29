@@ -6,49 +6,24 @@
 #include <math.h>
 #include "TOOLS_TACTIC.h"
 
-char g_strMapLoadTexturePath[12] = "t256x256.tf";
-char g_strFogFormat[11] = "Fog (%d%%)";
-char g_strFogLabelTextProp[2] = "s";
-char g_strWindPowerFormat[16] = "Wind Power (%d)";
-char g_strWindLabelTextProp[2] = "s";
-char g_strWeatherFormat[13] = "Weather (%s)";
-char g_strWeatherLabelTextProp[2] = "s";
-char g_strTimeFormat[13] = "Time (%d:00)";
-char g_strTimeLabelTextProp[2] = "s";
-char g_strCountFormat[3] = "%d";
-char g_strCountLabelTextProp[2] = "s";
-char g_strFortNameTextProp[2] = "s";
-char g_strNationNameTextProp[2] = "s";
-char g_strWindButtonActiveStyleProp[2] = "l";
-char g_strOurButtonInactiveStyleProp1[2] = "l";
-char g_strEnemyButtonInactiveStyleProp1[2] = "l";
-char g_strWindButtonInactiveStyleProp1[2] = "l";
-char g_strOurButtonActiveStyleProp[2] = "l";
-char g_strEnemyButtonInactiveStyleProp2[2] = "l";
-char g_strWindButtonInactiveStyleProp2[2] = "l";
-char g_strOurButtonInactiveStyleProp2[2] = "l";
-char g_strEnemyButtonActiveStyleProp[2] = "l";
-char g_strFileListVisibleProp[2] = "l";
-char g_strShipListVisibleProp[2] = "l";
-
 int TACTIC::LoadIslands()
 {
     IDF idf;
-    if (!idf.Open(g_strIslandsWorldsIdfPath))
+    if (!idf.Open("RESOURCE\\WORLDS\\islands.idf"))
         return 0;
 
     memset(m_forts, 0, sizeof(m_forts));
     int count = 0;
     while (1)
     {
-        const char *name = idf.FindField(count, g_strIslandClassNameField);
+        const char *name = idf.FindField(count, "name");
         if (!name)
             break;
 
         m_forts[count].nation = rand() % 3;
         strcpy(m_forts[count].className, name);
-        strcpy(m_forts[count].name, idf.FindField(count, g_strIslandDisplayNameField));
-        sscanf(idf.FindField(count, g_strIslandNationField), g_strIntegerScanFormat, &m_forts[count].nation);
+        strcpy(m_forts[count].name, idf.FindField(count, "class"));
+        sscanf(idf.FindField(count, "nation"), "%d", &m_forts[count].nation);
         ++count;
     }
 
@@ -285,13 +260,13 @@ long TACTIC::Realize(dword, long)
 static inline int LoadNationsInto(TACTIC *self)
 {
     IDF idf;
-    if (!idf.Open(g_strNationsWorldsIdfPath))
+    if (!idf.Open("RESOURCE\\WORLDS\\nations.idf"))
         return 0;
     memset(self->m_nations, 0, sizeof(self->m_nations));
     int nationIndex = 0;
     while (1)
     {
-        const char *name = idf.FindField(nationIndex, g_strNationNameField);
+        const char *name = idf.FindField(nationIndex, "name");
         if (!name)
             break;
         strcpy(self->m_nations[nationIndex], name);
@@ -315,11 +290,11 @@ int TACTIC::BuildUI()
     m_enemyX = 0.0f;
     m_enemyY = -10.0f;
 
-    g_compassTexture = (int)m_service->LoadTextureResource((dword)g_strCompassTexturePath);
-    m_windTexture = m_service->LoadTextureResource((dword)g_strWindTexturePath);
-    m_mapTexture = m_service->LoadTextureResource((dword)g_strMapTexturePath);
-    m_ourTexture = m_service->LoadTextureResource((dword)g_strOurTexturePath);
-    m_enemyTexture = m_service->LoadTextureResource((dword)g_strEnemyTexturePath);
+    g_compassTexture = (int)m_service->LoadTextureResource((dword) "toolbar\\compas-best.tf");
+    m_windTexture = m_service->LoadTextureResource((dword) "toolbar\\wind.tf");
+    m_mapTexture = m_service->LoadTextureResource((dword) "t256x256.tf");
+    m_ourTexture = m_service->LoadTextureResource((dword) "tactic-our.tf");
+    m_enemyTexture = m_service->LoadTextureResource((dword) "tactic-enemy.tf");
 
     m_fortCount = LoadIslands();
 
@@ -328,9 +303,9 @@ int TACTIC::BuildUI()
 
     SetWidgetContext(g_api, m_id);
 
-    CreateListControl((dword *)&m_shipList, -1, 0.0f, 30.0f, 215.0f, 540.0f, g_strShipListTitle, 7);
-    CreateListControl((dword *)&m_fileList, -1, 0.0f, 30.0f, 215.0f, 540.0f, g_strFileListTitle, 7);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x398, m_fileList, -1, g_strFileListSelectionProp, 0);
+    CreateListControl((dword *)&m_shipList, -1, 0.0f, 30.0f, 215.0f, 540.0f, "Ship List", 7);
+    CreateListControl((dword *)&m_fileList, -1, 0.0f, 30.0f, 215.0f, 540.0f, "Files List", 7);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x398, m_fileList, -1, "l", 0);
     CreateBackgroundControl(0x40, 220.0f, 30.0f, 579.0f, 540.0f, 3);
 
     g_mapRect.left = (float)g_screenWidth * 0.47499999f;
@@ -350,32 +325,32 @@ int TACTIC::BuildUI()
     }
 
     WIN32_FIND_DATAA findData;
-    HANDLE findHandle = FindFirstFileA(g_strShipFilesFilter, &findData);
+    HANDLE findHandle = FindFirstFileA("RESOURCE\\SHIPS\\*.shp", &findData);
     if (findHandle != INVALID_HANDLE_VALUE)
     {
         do
         {
-            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_shipList, -1, g_strShipListTextProp,
-                                          strlen(findData.cFileName) + 1, findData.cFileName);
+            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_shipList, -1, "s", strlen(findData.cFileName) + 1,
+                                          findData.cFileName);
         } while (FindNextFileA(findHandle, &findData));
         FindClose(findHandle);
     }
 
-    findHandle = FindFirstFileA(g_strTacticFilesFilter, &findData);
+    findHandle = FindFirstFileA("RESOURCE\\TACTICS\\*.tct", &findData);
     if (findHandle != INVALID_HANDLE_VALUE)
     {
         do
         {
-            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_fileList, -1, g_strTacticListTextProp,
-                                          strlen(findData.cFileName) + 1, findData.cFileName);
+            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_fileList, -1, "s", strlen(findData.cFileName) + 1,
+                                          findData.cFileName);
         } while (FindNextFileA(findHandle, &findData));
         FindClose(findHandle);
     }
 
-    CreateEditControl(-1, 410.0f, 40.0f, 200.0f, 0.0f, g_strTacticScreenTitle, 0x2080);
-    CreateEditControl(-1, 230.0f, 70.0f, 0.0f, 0.0f, g_strProfileNameLabel, 0x180);
+    CreateEditControl(-1, 410.0f, 40.0f, 200.0f, 0.0f, "T A C T I C  S C R E E N", 0x2080);
+    CreateEditControl(-1, 230.0f, 70.0f, 0.0f, 0.0f, "Profile name:", 0x180);
     m_profileEdit = CreateEditControl(-1, 360.0f, 65.0f, 210.0f, 30.0f, g_emptyText0, 0x882);
-    m_saveButton = CreateButtonControl(-1, 600.0f, 65.0f, 100.0f, 25.0f, g_strSaveTacticLabel, 386);
+    m_saveButton = CreateButtonControl(-1, 600.0f, 65.0f, 100.0f, 25.0f, "Save tactic", 386);
 
     m_weatherLabel = CreateEditControl(-1, 230.0f, 105.0f, 100.0f, 30.0f, g_emptyText1, 0x180);
     m_fogLabel = CreateEditControl(-1, 230.0f, 139.0f, 100.0f, 30.0f, g_emptyText2, 0x180);
@@ -387,29 +362,24 @@ int TACTIC::BuildUI()
     CreateSliderControl((dword *)&m_windSlider, 12, 0, 12, -1, 640.0f, 100.0f, 140.0f, 30.0f, 2);
     CreateSliderControl((dword *)&m_timeSlider, 12, 0, 23, -1, 640.0f, 132.0f, 140.0f, 30.0f, 2);
 
-    CreateEditControl(-1, 230.0f, 170.0f, 0.0f, 0.0f, g_strSfxLabel, 0x180);
+    CreateEditControl(-1, 230.0f, 170.0f, 0.0f, 0.0f, "SFX : ", 0x180);
     m_rainCheck = CreateCheckControl(-1, 360.0f, 165.0f, 0.0f, 0.0f, 386);
     m_tornadoCheck = CreateCheckControl(-1, 420.0f, 165.0f, 0.0f, 0.0f, 386);
     m_lensflareCheck = CreateCheckControl(-1, 500.0f, 165.0f, 0.0f, 0.0f, 386);
 
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_rainCheck, -1, g_strRainLabelProp, strlen(g_strRainLabel) + 1,
-                                  g_strRainDisplayLabel);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_tornadoCheck, -1, g_strTornadoLabelProp,
-                                  strlen(g_strTornadoLabel) + 1, g_strTornadoDisplayLabel);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_lensflareCheck, -1, g_strLensflareLabelProp,
-                                  strlen(g_strLensflareLabel) + 1, g_strLensflareDisplayLabel);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_rainCheck, -1, "s", strlen("Rain") + 1, "Rain");
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_tornadoCheck, -1, "s", strlen("Tornado") + 1, "Tornado");
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_lensflareCheck, -1, "s", strlen("Lensflare") + 1, "Lensflare");
 
     m_mapRadio = CreateRadioControl(-1, 230.0f, 190.0f, 80.0f, 50.0f, 0);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_mapRadio, -1, g_strOceanLabelProp, strlen(g_strOceanLabel) + 1,
-                                  g_strOceanDisplayLabel);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_mapRadio, -1, g_strIslandLabelProp, strlen(g_strIslandLabel) + 1,
-                                  g_strIslandDisplayLabel);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_mapRadio, -1, "s", strlen("Ocean") + 1, "Ocean");
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_mapRadio, -1, "s", strlen("Island") + 1, "Island");
 
     CreateSpinControl((dword *)&m_fortSpin, 0, 0, m_fortCount - 1, -1, 320.0f, 204.0f, 180.0f, 24.0f, 29186);
-    CreateEditControl(-1, 520.0f, 210.0f, 0.0f, 0.0f, g_strFortNationLabel, 0x180);
+    CreateEditControl(-1, 520.0f, 210.0f, 0.0f, 0.0f, "Fort nation:", 0x180);
     CreateSpinControl((dword *)&m_nationSpin1, 0, 0, m_nationCount - 1, -1, 620.0f, 204.0f, 160.0f, 24.0f, 29186);
-    CreateEditControl(-1, 265.0f, 250.0f, 0.0f, 0.0f, g_strOurShipsLabel, 0x180);
-    CreateEditControl(-1, 635.0f, 250.0f, 0.0f, 0.0f, g_strEnemyShipsLabel, 0x180);
+    CreateEditControl(-1, 265.0f, 250.0f, 0.0f, 0.0f, "Our Ships", 0x180);
+    CreateEditControl(-1, 635.0f, 250.0f, 0.0f, 0.0f, "Enemy Ships", 0x180);
     CreateSpinControl((dword *)&m_nationSpin2, 0, 0, m_nationCount - 1, -1, 230.0f, 270.0f, 140.0f, 24.0f, 29186);
     CreateSpinControl((dword *)&m_nationSpin3, 1, 0, m_nationCount - 1, -1, 640.0f, 270.0f, 140.0f, 24.0f, 29186);
     CreateSpinControl((dword *)&m_ourCountSpin, 0, 0, 5, -1, 230.0f, 295.0f, 140.0f, 24.0f, 29186);
@@ -418,37 +388,30 @@ int TACTIC::BuildUI()
     CreateVMenuControl((dword *)&m_ourMenu, -1, 230.0f, 320.0f, 140.0f, 144.0f, 130);
     CreateVMenuControl((dword *)&m_enemyMenu, -1, 640.0f, 320.0f, 140.0f, 144.0f, 130);
 
-    m_windButton = CreateButtonControl(-1, 430.0f, 230.0f, 190.0f, 30.0f, g_strWindButtonLabel, 386);
-    m_ourButton = CreateButtonControl(-1, 490.0f, 230.0f, 190.0f, 30.0f, g_strOurButtonLabel, 384);
-    m_enemyButton = CreateButtonControl(-1, 540.0f, 230.0f, 190.0f, 30.0f, g_strEnemyButtonLabel, 384);
+    m_windButton = CreateButtonControl(-1, 430.0f, 230.0f, 190.0f, 30.0f, "Wind", 386);
+    m_ourButton = CreateButtonControl(-1, 490.0f, 230.0f, 190.0f, 30.0f, "Our", 384);
+    m_enemyButton = CreateButtonControl(-1, 540.0f, 230.0f, 190.0f, 30.0f, "Enemy", 384);
 
     m_selectedMode = 0;
     for (int menuIndex = 0; menuIndex < 8; ++menuIndex)
     {
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_ourMenu, -1, g_strOurMenuTextProp, 2, g_strOurMenuItemBlank);
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_enemyMenu, -1, g_strEnemyMenuTextProp, 2,
-                                      g_strEnemyMenuItemBlank);
+        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_ourMenu, -1, "s", 2, " ");
+        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_enemyMenu, -1, "s", 2, " ");
     }
 
     CreateHMenuControl((dword *)&m_menu, -1, 0.0f, 0.0f, 799.0f, 25.0f, 3);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_menu, -1, g_strMenuTextProp, strlen(g_strFilesMenuTitle) + 1,
-                                  g_strFilesMenuItemText);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_menu, -1, g_strShipsMenuTextProp, strlen(g_strShipsMenuTitle) + 1,
-                                  g_strShipsMenuItemText);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_menu, -1, g_strExitMenuTextProp, strlen(g_strExitMenuTitle) + 1,
-                                  g_strExitMenuItemText);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_menu, -1, "s", strlen("Files List") + 1, "Files List");
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_menu, -1, "s", strlen("Ships List") + 1, "Ships List");
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_menu, -1, "s", strlen("Exit") + 1, "Exit ");
 
-    CreateEditControl(-1, 230.0f, 475.0f, 0.0f, 0.0f, g_strYourTaskLabel, 0x180);
+    CreateEditControl(-1, 230.0f, 475.0f, 0.0f, 0.0f, "Your Task:", 0x180);
     m_taskRadio = CreateRadioControl(-1, 250.0f, 490.0f, 160.0f, 50.0f, 128);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_taskRadio, -1, g_strKillEmAllTaskProp,
-                                  strlen(g_strKillEmAllTaskTitle) + 1, g_strKillEmAllTaskItemText);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_taskRadio, -1, g_strKillFortTaskProp,
-                                  strlen(g_strKillFortTaskTitle) + 1, g_strKillFortTaskItemText);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_taskRadio, -1, g_strKillEnemyShipsTaskProp,
-                                  strlen(g_strKillEnemyShipsTaskTitle) + 1, g_strKillEnemyShipsTaskItemText);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_taskRadio, -1, g_strAbordageTaskProp,
-                                  strlen(g_strAbordageTaskTitle) + 1, g_strAbordageTaskItemText);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_taskRadio, -1, "s", strlen("Kill'em all") + 1, "Kill'em all");
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_taskRadio, -1, "s", strlen("Kill fort") + 1, "Kill fort");
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_taskRadio, -1, "s", strlen("Kill enemy ships") + 1,
+                                  "Kill enemy ships");
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_taskRadio, -1, "s", strlen("Abordage") + 1, "Abordage");
 
-    m_startButton = CreateButtonControl(-1, 650.0f, 505.0f, 100.0f, 25.0f, g_strStartEngineLabel, 386);
+    m_startButton = CreateButtonControl(-1, 650.0f, 505.0f, 100.0f, 25.0f, "Start engine", 386);
     return 1;
 }

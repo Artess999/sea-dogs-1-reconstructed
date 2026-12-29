@@ -158,7 +158,7 @@ void WATER_TRAIL_CORE::Update(dword delta, float *pointA, float *pointB, float s
 void WATER_TRAIL_CORE::Render(SERVICE *renderer, float alpha, float *color)
 {
     if (g_frothTexture == INVALID_TEXTURE)
-        g_frothTexture = (int)renderer->LoadTextureResource((dword)g_frothTextureName);
+        g_frothTexture = (int)renderer->LoadTextureResource((dword) "froth.tf");
     int count = 0;
     for (int i = 0; i < 128; ++i)
         m_points[i].Append(m_vertices, &count, alpha, color);

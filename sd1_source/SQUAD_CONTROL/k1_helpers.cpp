@@ -88,7 +88,7 @@ void SQUAD_CONTROL::ADDALL_sco()
 {
     try
     {
-        int entityId = (int)m_api->FindEntityByName(g_strShip_3, 0);
+        int entityId = (int)m_api->FindEntityByName("ship", 0);
         if (entityId < 0)
             return;
         do
@@ -98,7 +98,7 @@ void SQUAD_CONTROL::ADDALL_sco()
         } while (entityId > 0);
         m_currentShip = (dword)m_playerShip;
         m_shipInfo.SetSystem((PLAYER *)m_playerShip);
-        entityId = (int)m_api->FindEntityByName(g_strFort, 0);
+        entityId = (int)m_api->FindEntityByName("fort", 0);
         if (entityId < 0)
             return;
         ADD_sco(entityId);

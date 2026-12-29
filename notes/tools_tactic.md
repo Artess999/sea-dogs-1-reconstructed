@@ -12,7 +12,7 @@ stack-slot choices), not missing statements, handlers or bodies.
 | check | result |
 |---|---|
 | `reccmp --nolib` | Implemented **100.00% (41/41)**; Accuracy **99.54%**; Progress **99.54%** |
-| `reccmp-datacmp --all --verbose` | **351 variables, 0 issues** (`asc_1000EE48` is now a `STRING` marker for the `.dlt` literal at 0x1000ee48) |
+| `reccmp-datacmp --all --verbose` | **37 variables, 0 issues** (314 module string globals converted to direct literals / STRING markers; `asc_1000EE48` is a `STRING` marker for the `.dlt` literal at 0x1000ee48) |
 | `reccmp-verexp` | empty (no version-export mismatches) |
 | `reccmp-vtable` | **3 vtables, 100% match** (`IDF` 0x1000d0c8, `TACTIC` 0x1000d0d0, `Entity` 0x1000d120) |
 | `build_debug_vc6.py` | `.text 0xb0f0 bytes on both sides` (accepted/analysis logical parity; module `.text` vsize `0xb0f0` vs ref `0xb0fc`) |

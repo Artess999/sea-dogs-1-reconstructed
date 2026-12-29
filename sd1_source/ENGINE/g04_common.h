@@ -49,7 +49,6 @@ extern float g_accumulatedArea;
 extern int g_animationUpdateCount;
 extern float g_secondTextureScale;
 extern float g_depthFogScale;
-extern char g_strResourceImagesDirG04[17];
 extern char g_strIniKeyBpp[4];
 extern char g_strIniKeyEax[4];
 extern char *g04_iniKeys[17];

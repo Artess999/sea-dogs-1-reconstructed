@@ -809,299 +809,299 @@ int g_previousFrameIndex;
 // GLOBAL: Cinema 0x1000d044
 int g_transitionTimer;
 
-// GLOBAL: Cinema 0x1000d048
-char g_strL[2];
+// STRING: Cinema 0x1000d048
+// "l"
 
-// GLOBAL: Cinema 0x1000d04c
-char g_strL_2[2];
+// STRING: Cinema 0x1000d04c
+// "l"
 
-// GLOBAL: Cinema 0x1000d050
-char g_strL_3[2];
+// STRING: Cinema 0x1000d050
+// "l"
 
-// GLOBAL: Cinema 0x1000d054
-char g_strShader[7];
+// STRING: Cinema 0x1000d054
+// "shader"
 
-// GLOBAL: Cinema 0x1000d05c
-char g_strLll[4];
+// STRING: Cinema 0x1000d05c
+// "lll"
 
-// GLOBAL: Cinema 0x1000d060
-char g_strL_4[2];
+// STRING: Cinema 0x1000d060
+// "l"
 
-// GLOBAL: Cinema 0x1000d064
-char g_strShader_2[7];
+// STRING: Cinema 0x1000d064
+// "shader"
 
-// GLOBAL: Cinema 0x1000d06c
-char g_strLll_2[4];
+// STRING: Cinema 0x1000d06c
+// "lll"
 
-// GLOBAL: Cinema 0x1000d070
-char g_strResourceDesc[17];
+// STRING: Cinema 0x1000d070
+// "Resource\\Desc\\"
 
 // STRING: Cinema 0x1000d080
 // ".ani"
 
-// GLOBAL: Cinema 0x1000d088
-char g_strResourceDesc_2[17];
+// STRING: Cinema 0x1000d088
+// "Resource\\Desc\\"
 
 // STRING: Cinema 0x1000d098
 // ".ani"
 
-// GLOBAL: Cinema 0x1000d0a0
-char g_strResourceDesc_3[17];
+// STRING: Cinema 0x1000d0a0
+// "Resource\\Desc\\"
 
 // STRING: Cinema 0x1000d0b0
 // ".ani"
 
-// GLOBAL: Cinema 0x1000d0b8
-char g_strResourceDesc_4[17];
+// STRING: Cinema 0x1000d0b8
+// "Resource\\Desc\\"
 
 // STRING: Cinema 0x1000d0c8
 // ".ani"
 
-// GLOBAL: Cinema 0x1000d0d0
-char g_strShader_3[7];
+// STRING: Cinema 0x1000d0d0
+// "shader"
 
-// GLOBAL: Cinema 0x1000d0d8
-char g_strLll_3[4];
+// STRING: Cinema 0x1000d0d8
+// "lll"
 
-// GLOBAL: Cinema 0x1000d0dc
-char g_strModel[6];
+// STRING: Cinema 0x1000d0dc
+// "model"
 
-// GLOBAL: Cinema 0x1000d0e4
-char g_strAlphaBlender[13];
+// STRING: Cinema 0x1000d0e4
+// "alphablender"
 
-// GLOBAL: Cinema 0x1000d0f4
-char g_strSky[4];
+// STRING: Cinema 0x1000d0f4
+// "sky"
 
-// GLOBAL: Cinema 0x1000d0f8
-char g_strCinemaSun[10];
+// STRING: Cinema 0x1000d0f8
+// "cinemasun"
 
-// GLOBAL: Cinema 0x1000d104
-char g_strSea[4];
+// STRING: Cinema 0x1000d104
+// "sea"
 
-// GLOBAL: Cinema 0x1000d108
-char g_strCoordinator[12];
+// STRING: Cinema 0x1000d108
+// "coordinator"
 
-// GLOBAL: Cinema 0x1000d114
-char g_strBinokular[10];
+// STRING: Cinema 0x1000d114
+// "binokular"
 
-// GLOBAL: Cinema 0x1000d120
-char g_strShader_4[7];
+// STRING: Cinema 0x1000d120
+// "shader"
 
-// GLOBAL: Cinema 0x1000d128
-char g_strAlphaBlender_2[13];
+// STRING: Cinema 0x1000d128
+// "alphablender"
 
-// GLOBAL: Cinema 0x1000d138
-char g_strFirePlace2[11];
+// STRING: Cinema 0x1000d138
+// "FirePlace2"
 
-// GLOBAL: Cinema 0x1000d144
-char g_strColorWhite[7];
+// STRING: Cinema 0x1000d144
+// "ffffff"
 
-// GLOBAL: Cinema 0x1000d14c
-char g_strFfl[4];
+// STRING: Cinema 0x1000d14c
+// "ffl"
 
-// GLOBAL: Cinema 0x1000d150
-char g_strCoordinator_2[12];
+// STRING: Cinema 0x1000d150
+// "coordinator"
 
-// GLOBAL: Cinema 0x1000d15c
-char g_strCoordinator_3[12];
+// STRING: Cinema 0x1000d15c
+// "coordinator"
 
-// GLOBAL: Cinema 0x1000d168
-char g_strSky_2[4];
+// STRING: Cinema 0x1000d168
+// "sky"
 
-// GLOBAL: Cinema 0x1000d16c
-char g_strSky_3[4];
+// STRING: Cinema 0x1000d16c
+// "sky"
 
-// GLOBAL: Cinema 0x1000d170
-char g_strCinemaSun_2[10];
+// STRING: Cinema 0x1000d170
+// "cinemasun"
 
-// GLOBAL: Cinema 0x1000d17c
-char g_strCinemaSun_3[10];
+// STRING: Cinema 0x1000d17c
+// "cinemasun"
 
-// GLOBAL: Cinema 0x1000d188
-char g_strCoordinator_4[12];
+// STRING: Cinema 0x1000d188
+// "coordinator"
 
-// GLOBAL: Cinema 0x1000d194
-char g_strCoordinator_5[12];
+// STRING: Cinema 0x1000d194
+// "coordinator"
 
-// GLOBAL: Cinema 0x1000d1a0
-char g_strCinemaSun_4[10];
+// STRING: Cinema 0x1000d1a0
+// "cinemasun"
 
-// GLOBAL: Cinema 0x1000d1ac
-char g_strCinemaSun_5[10];
+// STRING: Cinema 0x1000d1ac
+// "cinemasun"
 
-// GLOBAL: Cinema 0x1000d1b8
-char g_strSea_2[4];
+// STRING: Cinema 0x1000d1b8
+// "sea"
 
-// GLOBAL: Cinema 0x1000d1bc
-char g_strSea_3[4];
+// STRING: Cinema 0x1000d1bc
+// "sea"
 
-// GLOBAL: Cinema 0x1000d1c0
-char g_strSky_4[4];
+// STRING: Cinema 0x1000d1c0
+// "sky"
 
-// GLOBAL: Cinema 0x1000d1c4
-char g_strSky_5[4];
+// STRING: Cinema 0x1000d1c4
+// "sky"
 
-// GLOBAL: Cinema 0x1000d1c8
-char g_strShader_5[7];
+// STRING: Cinema 0x1000d1c8
+// "shader"
 
-// GLOBAL: Cinema 0x1000d1d0
-char g_strLll_4[4];
+// STRING: Cinema 0x1000d1d0
+// "lll"
 
-// GLOBAL: Cinema 0x1000d1d4
-char g_strBinokular_2[10];
+// STRING: Cinema 0x1000d1d4
+// "binokular"
 
-// GLOBAL: Cinema 0x1000d1e0
-char g_strShader_6[7];
+// STRING: Cinema 0x1000d1e0
+// "shader"
 
-// GLOBAL: Cinema 0x1000d1e8
-char g_strLll_5[4];
+// STRING: Cinema 0x1000d1e8
+// "lll"
 
-// GLOBAL: Cinema 0x1000d1ec
-char g_strShader_7[7];
+// STRING: Cinema 0x1000d1ec
+// "shader"
 
-// GLOBAL: Cinema 0x1000d1f4
-char g_strLll_6[4];
+// STRING: Cinema 0x1000d1f4
+// "lll"
 
-// GLOBAL: Cinema 0x1000d1f8
-char g_strFlag[5];
+// STRING: Cinema 0x1000d1f8
+// "flag"
 
-// GLOBAL: Cinema 0x1000d200
-char g_strBw[3];
+// STRING: Cinema 0x1000d200
+// "bw"
 
-// GLOBAL: Cinema 0x1000d204
-char g_strB[2];
+// STRING: Cinema 0x1000d204
+// "b"
 
-// GLOBAL: Cinema 0x1000d208
-char g_strCoordinator_6[12];
+// STRING: Cinema 0x1000d208
+// "coordinator"
 
-// GLOBAL: Cinema 0x1000d214
-char g_strCoordinator_7[12];
+// STRING: Cinema 0x1000d214
+// "coordinator"
 
-// GLOBAL: Cinema 0x1000d220
-char g_strBf[3];
+// STRING: Cinema 0x1000d220
+// "bf"
 
-// GLOBAL: Cinema 0x1000d224
-char g_strLinker[7];
+// STRING: Cinema 0x1000d224
+// "Linker"
 
-// GLOBAL: Cinema 0x1000d22c
-char g_strLlfff[6];
+// STRING: Cinema 0x1000d22c
+// "llfff"
 
-// GLOBAL: Cinema 0x1000d234
-char g_strFakelsGroup[13];
+// STRING: Cinema 0x1000d234
+// "Fakels_Group"
 
-// GLOBAL: Cinema 0x1000d244
-char g_strFireTexture[10];
+// STRING: Cinema 0x1000d244
+// "fire1.tga"
 
-// GLOBAL: Cinema 0x1000d250
-char g_strFireTexture_2[10];
+// STRING: Cinema 0x1000d250
+// "fire1.tga"
 
-// GLOBAL: Cinema 0x1000d25c
-char g_strLml[4];
+// STRING: Cinema 0x1000d25c
+// "lml"
 
-// GLOBAL: Cinema 0x1000d260
-char g_strEffectFormat[14];
+// STRING: Cinema 0x1000d260
+// "ss_ff_fff_l_f"
 
-// GLOBAL: Cinema 0x1000d270
-char g_strFireCandle2[13];
+// STRING: Cinema 0x1000d270
+// "Fire_Candle2"
 
-// GLOBAL: Cinema 0x1000d280
-char g_strFffl[5];
+// STRING: Cinema 0x1000d280
+// "fffl"
 
-// GLOBAL: Cinema 0x1000d288
-char g_strFakelsGroup_2[13];
+// STRING: Cinema 0x1000d288
+// "Fakels_Group"
 
-// GLOBAL: Cinema 0x1000d298
-char g_strFireTexture_3[10];
+// STRING: Cinema 0x1000d298
+// "fire1.tga"
 
-// GLOBAL: Cinema 0x1000d2a4
-char g_strFireTexture_4[10];
+// STRING: Cinema 0x1000d2a4
+// "fire1.tga"
 
-// GLOBAL: Cinema 0x1000d2b0
-char g_strFkl[4];
+// STRING: Cinema 0x1000d2b0
+// "fkl"
 
-// GLOBAL: Cinema 0x1000d2b4
-char g_strEffectFormat_2[14];
+// STRING: Cinema 0x1000d2b4
+// "ss_ff_fff_l_f"
 
-// GLOBAL: Cinema 0x1000d2c4
-char g_strFakelsGroup_3[13];
+// STRING: Cinema 0x1000d2c4
+// "Fakels_Group"
 
-// GLOBAL: Cinema 0x1000d2d4
-char g_strEffectFormat_3[14];
+// STRING: Cinema 0x1000d2d4
+// "ss_ff_fff_l_f"
 
-// GLOBAL: Cinema 0x1000d2e4
-char g_strCoordinator_8[12];
+// STRING: Cinema 0x1000d2e4
+// "coordinator"
 
-// GLOBAL: Cinema 0x1000d2f0
-char g_strCoordinator_9[12];
+// STRING: Cinema 0x1000d2f0
+// "coordinator"
 
-// GLOBAL: Cinema 0x1000d2fc
-char g_strCinemaSun_6[10];
+// STRING: Cinema 0x1000d2fc
+// "cinemasun"
 
-// GLOBAL: Cinema 0x1000d308
-char g_strCinemaSun_7[10];
+// STRING: Cinema 0x1000d308
+// "cinemasun"
 
-// GLOBAL: Cinema 0x1000d314
-char g_strS[2];
+// STRING: Cinema 0x1000d314
+// "s"
 
-// GLOBAL: Cinema 0x1000d318
-char g_strCinemaSun_8[10];
+// STRING: Cinema 0x1000d318
+// "cinemasun"
 
-// GLOBAL: Cinema 0x1000d324
-char g_strS_2[2];
+// STRING: Cinema 0x1000d324
+// "s"
 
-// GLOBAL: Cinema 0x1000d328
-char g_strCoordinator_10[12];
+// STRING: Cinema 0x1000d328
+// "coordinator"
 
-// GLOBAL: Cinema 0x1000d334
-char g_strCoordinator_11[12];
+// STRING: Cinema 0x1000d334
+// "coordinator"
 
-// GLOBAL: Cinema 0x1000d340
-char g_strCinemaSun_9[10];
+// STRING: Cinema 0x1000d340
+// "cinemasun"
 
-// GLOBAL: Cinema 0x1000d34c
-char g_strCinemaSun_10[10];
+// STRING: Cinema 0x1000d34c
+// "cinemasun"
 
-// GLOBAL: Cinema 0x1000d358
-char g_strFfl_2[4];
+// STRING: Cinema 0x1000d358
+// "ffl"
 
-// GLOBAL: Cinema 0x1000d35c
-char g_strCinemaSun_11[10];
+// STRING: Cinema 0x1000d35c
+// "cinemasun"
 
-// GLOBAL: Cinema 0x1000d368
-char g_strF[2];
+// STRING: Cinema 0x1000d368
+// "f"
 
-// GLOBAL: Cinema 0x1000d36c
-char g_strF_2[2];
+// STRING: Cinema 0x1000d36c
+// "f"
 
-// GLOBAL: Cinema 0x1000d370
-char g_strBlood[6];
+// STRING: Cinema 0x1000d370
+// "blood"
 
-// GLOBAL: Cinema 0x1000d378
-char g_strCanClouds[10];
+// STRING: Cinema 0x1000d378
+// "canclouds"
 
-// GLOBAL: Cinema 0x1000d384
-char g_strColorWhite_2[7];
+// STRING: Cinema 0x1000d384
+// "ffffff"
 
-// GLOBAL: Cinema 0x1000d38c
-char g_strExplosionX[12];
+// STRING: Cinema 0x1000d38c
+// "explosion_x"
 
-// GLOBAL: Cinema 0x1000d398
-char g_strS_3[2];
+// STRING: Cinema 0x1000d398
+// "s"
 
-// GLOBAL: Cinema 0x1000d39c
-char g_strModel_2[6];
+// STRING: Cinema 0x1000d39c
+// "model"
 
-// GLOBAL: Cinema 0x1000d3a4
-char g_strAlphaBlender_3[13];
+// STRING: Cinema 0x1000d3a4
+// "alphablender"
 
-// GLOBAL: Cinema 0x1000d3b4
-char g_strL_5[2];
+// STRING: Cinema 0x1000d3b4
+// "l"
 
-// GLOBAL: Cinema 0x1000d3b8
-char g_strAlphaBlender_4[13];
+// STRING: Cinema 0x1000d3b8
+// "alphablender"
 
-// GLOBAL: Cinema 0x1000d3c8
-char g_strL_6[2];
+// STRING: Cinema 0x1000d3c8
+// "l"
 
 // GLOBAL: Cinema 0x1000dffc
 unsigned long g_unk_DFFC;

@@ -118,7 +118,7 @@ SERVER::SERVER()  // 0x41e530
     m_config.musicOff = 1;
     m_config.systemMonitor = 0;
     m_config.sleepTime = 0;
-    strcpy(m_config.language, g_strEnglishLocale);
+    strcpy(m_config.language, "ENGLISH");
     g_logPointer = &g_log;
     m_config.unk_94 = 0;
     m_unk_49A64 = 0;
@@ -171,7 +171,7 @@ dword SERVER::ProcessSystemMessages_Direct(DWORD Msg, DWORD wParam, DWORD lParam
                             g_server.m_config.changeFlags |= 3;
                             g_sound.StopAllVoices();
                             g_sound.ReleaseStreams();
-                            g_mciVideo.Play(g_strResourceWorldsLogo2AviAlt);
+                            g_mciVideo.Play("resource\\worlds\\logo2.avi");
                             m_frameActive = 0;
                             ViewAs<EngineRenderDevice>(lpContext)->FlipToGDISurface();
                             g_moviePlaying = 1;
@@ -221,7 +221,7 @@ dword SERVER::ProcessSystemMessages_Direct(DWORD Msg, DWORD wParam, DWORD lParam
                     g_typedBuffer[idx] = (char)wParam;
                     g_typedBuffer[idx + 1] = 0;
                     g_typedCharCount = idx + 1;
-                    if (_strcmpi(g_typedBuffer, g_strCheatBeyondTheLimit) == 0)
+                    if (_strcmpi(g_typedBuffer, "beyond the limit") == 0)
                     {
                         g_cheatFlag = 1;
                         g_typedCharCount = 0;
@@ -249,7 +249,7 @@ dword SERVER::ProcessSystemMessages_Direct(DWORD Msg, DWORD wParam, DWORD lParam
                     g_server.m_config.changeFlags |= 3;
                     g_sound.StopAllVoices();
                     g_sound.ReleaseStreams();
-                    g_mciVideo.Play(g_strResourceWorldsLogo2Avi);
+                    g_mciVideo.Play("resource\\worlds\\logo2.avi");
                     m_frameActive = 0;
                     ViewAs<EngineRenderDevice>(lpContext)->FlipToGDISurface();
                     g_moviePlaying = 1;

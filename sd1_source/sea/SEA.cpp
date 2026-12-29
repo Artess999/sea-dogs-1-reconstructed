@@ -7,9 +7,6 @@
 
 // Module .data strings (the reference keeps two separate "coordinator"
 // copies, one for Init and one for Realize).
-static char g_strCoordinatorInit[] = "coordinator";
-static char g_strCoordinator[] = "coordinator";
-static char g_strIsland[] = "island";
 
 // Wave tables in .data/.bss, in the reference layout order.
 static float g_waveCoef[14] = {0};    // 0x1000BB14 (rows at +4..)
@@ -322,7 +319,7 @@ BOOL SEA::Init(void *api)
     Execute(1);
 
     unk_381A0 = 0;
-    COORDINATOR *coordinator = (COORDINATOR *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinatorInit, 0));
+    COORDINATOR *coordinator = (COORDINATOR *)m_api->GetEntity(m_api->FindEntityByName("coordinator", 0));
     if (coordinator)
         coordinator->SetInt(12, m_time);
 
@@ -331,7 +328,7 @@ BOOL SEA::Init(void *api)
 
 long SEA::Execute(dword delta)
 {
-    COORDINATOR *coordinator = (COORDINATOR *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinator, 0));
+    COORDINATOR *coordinator = (COORDINATOR *)m_api->GetEntity(m_api->FindEntityByName("coordinator", 0));
     if (coordinator)
     {
         m_time = coordinator->GetInt(12);
@@ -377,7 +374,7 @@ long SEA::Execute(dword delta)
             Execute(1);
         }
 
-        dword islandHandle = m_api->FindEntityByName(g_strIsland, 0);
+        dword islandHandle = m_api->FindEntityByName("island", 0);
         if (islandHandle != m_islandHandle)
         {
             m_islandHandle = islandHandle;

@@ -107,92 +107,92 @@
 // LIBRARY: FORT_CANNON 0x10005e06 SYMBOL
 // _DllMain@12
 
-// GLOBAL: FORT_CANNON 0x1000b030
-char g_strCoordinatorClass[12];
-// GLOBAL: FORT_CANNON 0x1000b03c
-char g_strCoordinatorType[12];
-// GLOBAL: FORT_CANNON 0x1000b048
-char g_strCannoball[10];
-// GLOBAL: FORT_CANNON 0x1000b054
-char g_strExplosionX[12];
-// GLOBAL: FORT_CANNON 0x1000b060
-char g_strExplosionX_2[12];
-// GLOBAL: FORT_CANNON 0x1000b06c
-char g_strIsland[7];
-// GLOBAL: FORT_CANNON 0x1000b074
-char g_strBallistic[10];
-// GLOBAL: FORT_CANNON 0x1000b080
-char g_strFormatL[4];
-// GLOBAL: FORT_CANNON 0x1000b084
-char g_strFormatBallistic[13];
-// GLOBAL: FORT_CANNON 0x1000b094
-char g_strCanClouds[10];
-// GLOBAL: FORT_CANNON 0x1000b0a0
-char g_strFormatFfffff[7];
-// GLOBAL: FORT_CANNON 0x1000b0a8
-char g_strFgun[5];
-// GLOBAL: FORT_CANNON 0x1000b0b0
-char g_messageTerminal[17];
-// GLOBAL: FORT_CANNON 0x1000b0c4
-char g_strFormatS[2];
-// GLOBAL: FORT_CANNON 0x1000b0c8
-char g_strFormatFffff[6];
-// GLOBAL: FORT_CANNON 0x1000b0d0
-char g_strFboom[6];
-// GLOBAL: FORT_CANNON 0x1000b0d8
-char g_fortcannonDestroyed[21];
-// GLOBAL: FORT_CANNON 0x1000b0f0
-char g_strFormatS_2[2];
-// GLOBAL: FORT_CANNON 0x1000b0f4
-char g_fortExp1000[14];
-// GLOBAL: FORT_CANNON 0x1000b104
-char g_strFormatS_3[2];
-// GLOBAL: FORT_CANNON 0x1000b108
-char g_strFormatS_4[2];
-// GLOBAL: FORT_CANNON 0x1000b10c
-char g_strFormatFffff_2[6];
-// GLOBAL: FORT_CANNON 0x1000b114
-char g_strKillboom[9];
-// GLOBAL: FORT_CANNON 0x1000b120
-char g_fortDestroyed[15];
-// GLOBAL: FORT_CANNON 0x1000b130
-char g_strFormatS_5[2];
-// GLOBAL: FORT_CANNON 0x1000b134
-char g_fortExp20000[15];
-// GLOBAL: FORT_CANNON 0x1000b144
-char g_strFormatS_6[2];
+// STRING: FORT_CANNON 0x1000b030
+// "coordinator"
+// STRING: FORT_CANNON 0x1000b03c
+// "coordinator"
+// STRING: FORT_CANNON 0x1000b048
+// "cannoball"
+// STRING: FORT_CANNON 0x1000b054
+// "explosion_x"
+// STRING: FORT_CANNON 0x1000b060
+// "explosion_x"
+// STRING: FORT_CANNON 0x1000b06c
+// "island"
+// STRING: FORT_CANNON 0x1000b074
+// "ballistic"
+// STRING: FORT_CANNON 0x1000b080
+// "l"
+// STRING: FORT_CANNON 0x1000b084
+// "l_fff_ff_f_f"
+// STRING: FORT_CANNON 0x1000b094
+// "canclouds"
+// STRING: FORT_CANNON 0x1000b0a0
+// "ffffff"
+// STRING: FORT_CANNON 0x1000b0a8
+// "fgun"
+// STRING: FORT_CANNON 0x1000b0b0
+// "message_terminal"
+// STRING: FORT_CANNON 0x1000b0c4
+// "s"
+// STRING: FORT_CANNON 0x1000b0c8
+// "fffff"
+// STRING: FORT_CANNON 0x1000b0d0
+// "fboom"
+// STRING: FORT_CANNON 0x1000b0d8
+// "fortcannon_destroyed"
+// STRING: FORT_CANNON 0x1000b0f0
+// "s"
+// STRING: FORT_CANNON 0x1000b0f4
+// "fort_exp_1000"
+// STRING: FORT_CANNON 0x1000b104
+// "s"
+// STRING: FORT_CANNON 0x1000b108
+// "s"
+// STRING: FORT_CANNON 0x1000b10c
+// "fffff"
+// STRING: FORT_CANNON 0x1000b114
+// "killboom"
+// STRING: FORT_CANNON 0x1000b120
+// "fort_destroyed"
+// STRING: FORT_CANNON 0x1000b130
+// "s"
+// STRING: FORT_CANNON 0x1000b134
+// "fort_exp_20000"
+// STRING: FORT_CANNON 0x1000b144
+// "s"
 // STRING: FORT_CANNON 0x1000b148
 // "\\"
-// GLOBAL: FORT_CANNON 0x1000b14c
-char g_strResourceTextsIniInterfaceIni[36];
-// GLOBAL: FORT_CANNON 0x1000b170
-char g_iniHashMarker[4];
-// GLOBAL: FORT_CANNON 0x1000b174
-char g_iniKeyDelim[4];
-// GLOBAL: FORT_CANNON 0x1000b178
-char g_strIniAppName[8];
-// GLOBAL: FORT_CANNON 0x1000b180
-char g_iniNextMarker[4];
-// GLOBAL: FORT_CANNON 0x1000b184
-char g_strFormatHashStrHash[5];
-// GLOBAL: FORT_CANNON 0x1000b18c
-char g_strFormatHashStrHash_2[5];
+// STRING: FORT_CANNON 0x1000b14c
+// "RESOURCE\\TEXTS\\%s\\INI\\interface.ini"
+// STRING: FORT_CANNON 0x1000b170
+// "#"
+// STRING: FORT_CANNON 0x1000b174
+// "#"
+// STRING: FORT_CANNON 0x1000b178
+// "main"
+// STRING: FORT_CANNON 0x1000b180
+// "#"
+// STRING: FORT_CANNON 0x1000b184
+// "#%s#"
+// STRING: FORT_CANNON 0x1000b18c
+// "#%s#"
 // GLOBAL: FORT_CANNON 0x1000b194
 int g_unusedConst64A;
 // GLOBAL: FORT_CANNON 0x1000b198
 int g_unusedConst64B;
 // GLOBAL: FORT_CANNON 0x1000b19c
 int g_unusedConst64C;
-// GLOBAL: FORT_CANNON 0x1000b1a0
-char g_strFormatInt4[12];
-// GLOBAL: FORT_CANNON 0x1000b1ac
-char g_strFormatInt4Str[15];
-// GLOBAL: FORT_CANNON 0x1000b1bc
-char g_strFormatInt4_2[12];
-// GLOBAL: FORT_CANNON 0x1000b1c8
-char g_strFormatInt4Str_2[15];
-// GLOBAL: FORT_CANNON 0x1000b1d8
-char g_strFormatInt2[6];
+// STRING: FORT_CANNON 0x1000b1a0
+// "%d,%d,%d,%d"
+// STRING: FORT_CANNON 0x1000b1ac
+// "%d,%d,%d,%d,%s"
+// STRING: FORT_CANNON 0x1000b1bc
+// "%d,%d,%d,%d"
+// STRING: FORT_CANNON 0x1000b1c8
+// "%d,%d,%d,%d,%s"
+// STRING: FORT_CANNON 0x1000b1d8
+// "%d,%d"
 // GLOBAL: FORT_CANNON 0x1000bf90
 float g_aimCos;
 // GLOBAL: FORT_CANNON 0x1000bf94

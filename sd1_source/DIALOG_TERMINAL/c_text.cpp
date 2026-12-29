@@ -320,7 +320,7 @@ int DT_TEXT::GetLink(int index, const char **out)
     }
     else
         *out = 0;
-    if (_strcmpi(targetName, g_exit) == 0)
+    if (_strcmpi(targetName, "exit") == 0)
         return 0;
     SelectRecord(targetName);
     return 1;

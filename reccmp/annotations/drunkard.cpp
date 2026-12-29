@@ -105,40 +105,40 @@
 // "error"
 // STRING: drunkard 0x1000a078
 // "max_prior=0"
-// GLOBAL: drunkard 0x1000a168
-char g_animTypes[31];
-// GLOBAL: drunkard 0x1000a188
-char g_nameRecord[5];
-// GLOBAL: drunkard 0x1000a190
-char g_characters[28];
-// GLOBAL: drunkard 0x1000a1ac
-char g_animFileField[10];
-// GLOBAL: drunkard 0x1000a1b8
-char g_nameWhile[5];
-// GLOBAL: drunkard 0x1000a1c0
-char g_nameMatch[5];
-// GLOBAL: drunkard 0x1000a1c8
-char g_zero[2];
-// GLOBAL: drunkard 0x1000a1cc
-char g_fmtString[3];
-// GLOBAL: drunkard 0x1000a1d0
-char g_nameScan[5];
-// GLOBAL: drunkard 0x1000a1d8
-char g_fmtInt0[3];
-// GLOBAL: drunkard 0x1000a1dc
-char g_startAction[13];
-// GLOBAL: drunkard 0x1000a1ec
-char g_fmtInt1[3];
-// GLOBAL: drunkard 0x1000a1f0
-char g_endAction[11];
-// GLOBAL: drunkard 0x1000a1fc
-char g_fmtInt2[3];
-// GLOBAL: drunkard 0x1000a200
-char g_class[6];
-// GLOBAL: drunkard 0x1000a208
-char g_loadError[26];
-// GLOBAL: drunkard 0x1000a224
-char g_errorLoad[6];
+// STRING: drunkard 0x1000a168
+// "RESOURCE\\WORLDS\\anim_types.idf"
+// STRING: drunkard 0x1000a188
+// "name"
+// STRING: drunkard 0x1000a190
+// "RESOURCE\\WORLDS\\CHARACTERS\\"
+// STRING: drunkard 0x1000a1ac
+// "anim_file"
+// STRING: drunkard 0x1000a1b8
+// "name"
+// STRING: drunkard 0x1000a1c0
+// "name"
+// STRING: drunkard 0x1000a1c8
+// "0"
+// STRING: drunkard 0x1000a1cc
+// "%s"
+// STRING: drunkard 0x1000a1d0
+// "name"
+// STRING: drunkard 0x1000a1d8
+// "%d"
+// STRING: drunkard 0x1000a1dc
+// "start_action"
+// STRING: drunkard 0x1000a1ec
+// "%d"
+// STRING: drunkard 0x1000a1f0
+// "end_action"
+// STRING: drunkard 0x1000a1fc
+// "%d"
+// STRING: drunkard 0x1000a200
+// "class"
+// STRING: drunkard 0x1000a208
+// "error load druncard prior"
+// STRING: drunkard 0x1000a224
+// "error"
 
 // VTABLE: drunkard 0x100090c0
 // class GAME_ENTITY {};

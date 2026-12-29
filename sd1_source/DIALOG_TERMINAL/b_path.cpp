@@ -3,21 +3,8 @@
 #include <string.h>
 #include "DIALOG_TERMINAL.h"
 
-static char g_strInterfaceIniFormat[] = "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
-static char g_iniHashMarker[4] = "#";
 static char g_iniKeyDelim[4] = "#";
-static char g_strIniAppName[8] = "main";
-static char g_iniNextMarker[4] = "#";
-static char g_strFormatHashStrHash_2[5] = "#%s#";
-static char g_strFormatHashStrHash[5] = "#%s#";
-static char g_iniAtMarker[4] = "@";
 static char g_iniAtKeyDelim[4] = "@";
-static char g_iniAtNextMarker[4] = "@";
-static char g_strFormatInt4[12] = "%d,%d,%d,%d";
-static char g_strFormatInt4Str[15] = "%d,%d,%d,%d,%s";
-static char g_strFormatInt4_2[12] = "%d,%d,%d,%d";
-static char g_strFormatInt4Str_2[15] = "%d,%d,%d,%d,%s";
-static char g_strFormatInt2[6] = "%d,%d";
 char g_iniDefaultValues[28];
 
 static const char *__fastcall FindMarker(const char *text, const char *marker)
@@ -92,7 +79,7 @@ LOCALIZED_PATH::LOCALIZED_PATH(const char *file, const char *dir, const char *la
 
     m_ini[0] = 0;
     if (lang)
-        sprintf(m_ini, g_strInterfaceIniFormat, lang);
+        sprintf(m_ini, "RESOURCE\\TEXTS\\%s\\INI\\interface.ini", lang);
 }
 
 void LOCALIZED_PATH::ResolveIni(char *source)
@@ -101,7 +88,7 @@ void LOCALIZED_PATH::ResolveIni(char *source)
     char keyName[1024];
     char iniValue[1024];
     memset(destination, 0, sizeof(destination));
-    const char *marker = FindMarker(source, g_iniHashMarker);
+    const char *marker = FindMarker(source, "#");
     if (marker)
     {
         const char *cursor = source;
@@ -128,9 +115,9 @@ void LOCALIZED_PATH::ResolveIni(char *source)
                 cursor = 0;
             }
             iniValue[0] = 0;
-            GetPrivateProfileStringA(g_strIniAppName, keyName, g_iniDefaultValues, iniValue, 0x400, m_ini);
+            GetPrivateProfileStringA("main", keyName, g_iniDefaultValues, iniValue, 0x400, m_ini);
             strcat(destination, iniValue);
-            marker = FindMarker(cursor, g_iniNextMarker);
+            marker = FindMarker(cursor, "#");
         } while (marker);
         if (cursor)
             strcat(destination, cursor);
@@ -142,7 +129,7 @@ void LOCALIZED_PATH::ResolveKey(char *buffer, const char *key)
 {
     if (buffer && key)
     {
-        sprintf(buffer, g_strFormatHashStrHash, key);
+        sprintf(buffer, "#%s#", key);
         ResolveIni(buffer);
     }
 }
@@ -158,7 +145,7 @@ void LOCALIZED_PATH::ResolveAt(const char *app, char *source)
     char keyName[1024];
     memset(destination, 0, sizeof(destination));
     const char *segmentStart = source;
-    const char *marker = FindMarker(source, g_iniAtMarker);
+    const char *marker = FindMarker(source, "@");
     const char *afterKey;
     const char *segmentResume;
     if (marker)
@@ -220,7 +207,7 @@ void LOCALIZED_PATH::ResolveAt(const char *app, char *source)
                 strcpy(returned, expanded);
             }
             strcat(destination, returned);
-            marker = FindMarker(afterKey, g_iniAtNextMarker);
+            marker = FindMarker(afterKey, "@");
             if (!marker)
                 break;
             segmentStart = afterKey;

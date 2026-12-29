@@ -24,8 +24,8 @@
   (no compiler-product mismatch; counts `0xa1fe8` 72/70, `0xb20ff` 9/10,
   `0xc1c7b` 1/0; ref-only `0xc1c7b` is a library/linker object).
 - Catalogue: `reccmp/annotations/CORE.cpp` - 113 `FUNCTION` markers,
-  148 CRT `LIBRARY` markers, 7 `VTABLE` markers, 461 `GLOBAL` markers,
-  3 `STRING` markers and 13 `UNCOVERED` audit notes.
+  148 CRT `LIBRARY` markers, 7 `VTABLE` markers, 168 `GLOBAL` markers,
+  296 `STRING` markers and 13 `UNCOVERED` audit notes.
   `ref_inventory.py --check-catalogue` exits 0 with no missing module bodies;
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
@@ -33,7 +33,7 @@
   - **Accuracy 98.89% / Progress 98.89%**
   - **101 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE`: `.text 0x156aa` bytes on both sides.
-- `reccmp-datacmp --target CORE --all --verbose`: **460 variables MATCH,
+- `reccmp-datacmp --target CORE --all --verbose`: **168 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
   100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
 - `blindspots --module CORE`: `blind: 66 procedures, 5532 bytes`,
@@ -51,6 +51,33 @@
 - Build warnings are only the expected `/GX-` `C4530` warnings in the three
   files with reference `try/catch` bodies (`f_lcore.cpp`, `g_lcore.cpp`,
   `h_lcore.cpp`).
+
+## Kept string globals
+
+- 292 `0_data.cpp` single-string `char[]` globals are inline literals with
+  `STRING` markers; 135 string arrays stay `GLOBAL` and 3 converter-unsafe
+  globals remain declared:
+  - static pointer-table targets (110): `g_command*` (13, `g_cmdNames`),
+    `g_arg*` (58, `g_argDesc`), `g_event*` (27, `g_eventNames`), `g_month*`
+    (12, `g_monthNames`) - inlining rewrites the table pointer targets and
+    breaks datacmp/pointer identity.
+  - boolean array-address tests (24): `g_menuDefault`,
+    `g_quickSaveImagePath`, `g_noCdMessageImagePath`, `g_menuCinemaPlay`,
+    `g_menuCinemaIntro`, `g_subMenuIntro`, `g_loadingScreenPath`/`Main`/
+    `Sublevel`, the six `g_menuCinemaDeath*`/`g_subMenu*` pairs and
+    `g_menuSeaSector`/`g_menuLandSector`/`g_menuBoarding` - inlining folds
+    the test to constant-true and removes the reference `mov/test/jz`
+    branch (`HandlePlayerDeath`, `RestoreGameState`, `LoadGame`,
+    `ProcessMessage`).
+  - `g_menuCinema` - passed to `_strcmpi` beside inlined `strcpy` in
+    `HandlePlayerDeath`, `ProcessMessage`, `RestoreGameState`, `LoadGame`
+    and `SaveGame`; a literal changes the compiler schedule.
+  - converter-unsafe (3): `g_tempSaveFilePathSave`, `g_tempSaveFilePathLoad`
+    (`sizeof`), `g_tokenDelimiters` (indexed).
+- Current verification: `.text` parity `0x156aa`, 121 report rows (114/114
+  implemented), Accuracy/Progress 98.89%, 13 residue rows below 100; all
+  row metrics and `.text` match clean HEAD, diffs are data-label to
+  string-label only.
 
 ## Source layout and corrections
 

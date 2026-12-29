@@ -208,18 +208,18 @@ BOOL MAP::Init(void *__API)
             MapSetScale(g_uiScaleX, g_uiScaleY);
             MapSetCurrentSurface(g_screenSurface);
             g_gameInfo = (ENGINE_CONFIG *)g_api->GetGameConfig();
-            sprintf(Buffer, g_mapIniPath);
+            sprintf(Buffer, "RESOURCE\\INI\\map.ini");
             if (!MapFileExists(Buffer))
             {
-                OutputDebugStringA(g_mapIniNotFoundMessage);
+                OutputDebugStringA("ERROR: Not found INI\\map.ini\x0a");
             }
             else
             {
                 g_path = new LOCALIZED_PATH(Buffer, g_emptyPath, g_gameInfo->language);
                 if (g_path)
                 {
-                    g_path->GetKey(g_commonSectionPath, g_pathKey, ReturnedString);
-                    g_cursorTex[0] = MapLoadImage(g_path->GetKey(g_commonSectionCursor, g_cursorKey), ReturnedString);
+                    g_path->GetKey("Common", "PATH", ReturnedString);
+                    g_cursorTex[0] = MapLoadImage(g_path->GetKey("Common", "cursor"), ReturnedString);
                     g_api2d->GetSpriteRect(g_cursorTex[0], &g_cursorBaseRect);
                     g_worldData.LoadAll();
                     g_font = new FONT(g_api, g_api2d);
@@ -229,32 +229,31 @@ BOOL MAP::Init(void *__API)
                     g_prevMapIndex = -1;
                     g_mapActive = 1;
                     g_activeMapIndex = 0;
-                    g_shadowTexture = MapLoadImage(g_shadowTextureFile, ReturnedString);
-                    g_highlightTexture = MapLoadImage(g_highlightTextureFile, ReturnedString);
-                    g_path->GetKey(g_commonSectionScrollUp, g_scrollUpKey, Buffer);
-                    g_scrollUpTex[0] = MapLoadImageVariant(Buffer, g_scrollUpNormalSuffix, ReturnedString);
-                    g_scrollUpTex[1] = MapLoadImageVariant(Buffer, g_scrollUpHighlightSuffix, ReturnedString);
-                    g_scrollUpTex[2] = MapLoadImageVariant(Buffer, g_scrollUpPressedSuffix, ReturnedString);
-                    g_path->GetKey(g_commonSectionScrollDown, g_scrollDownKey, Buffer);
-                    g_scrollDownTex[0] = MapLoadImageVariant(Buffer, g_scrollDownNormalSuffix, ReturnedString);
-                    g_scrollDownTex[1] = MapLoadImageVariant(Buffer, g_scrollDownHighlightSuffix, ReturnedString);
-                    g_scrollDownTex[2] = MapLoadImageVariant(Buffer, g_scrollDownPressedSuffix, ReturnedString);
+                    g_shadowTexture = MapLoadImage("trans_137.tga", ReturnedString);
+                    g_highlightTexture = MapLoadImage("white_137.tga", ReturnedString);
+                    g_path->GetKey("Common", "scroll_up", Buffer);
+                    g_scrollUpTex[0] = MapLoadImageVariant(Buffer, "-nor.tga", ReturnedString);
+                    g_scrollUpTex[1] = MapLoadImageVariant(Buffer, "-hi.tga", ReturnedString);
+                    g_scrollUpTex[2] = MapLoadImageVariant(Buffer, "-down.tga", ReturnedString);
+                    g_path->GetKey("Common", "scroll_down", Buffer);
+                    g_scrollDownTex[0] = MapLoadImageVariant(Buffer, "-nor.tga", ReturnedString);
+                    g_scrollDownTex[1] = MapLoadImageVariant(Buffer, "-hi.tga", ReturnedString);
+                    g_scrollDownTex[2] = MapLoadImageVariant(Buffer, "-down.tga", ReturnedString);
                     for (i = 0; i < 3; ++i)
                     {
-                        sprintf(Buffer, g_scrollThumbKeyFormat, i);
-                        g_scrollTexUp[i] =
-                            MapLoadImage(g_path->GetKey(g_commonSectionScrollThumb, Buffer), ReturnedString);
+                        sprintf(Buffer, "scroll_polzun%d", i);
+                        g_scrollTexUp[i] = MapLoadImage(g_path->GetKey("Common", Buffer), ReturnedString);
                     }
                     memset(g_unk_10055888, 0, sizeof(g_unk_10055888));
                     for (i = 0; i < 27; ++i)
                     {
-                        sprintf(Buffer, g_faceTextureFormat, i);
+                        sprintf(Buffer, "FACES\\face%d.tga", i);
                         g_facesTex[i] = MapLoadImage(Buffer, g_emptyPath2);
                     }
                     for (i = 0; i < g_worldData.m_nationCount; ++i)
                     {
-                        sprintf(Buffer, g_nationColorKeyFormat, g_worldData.m_nations[i].m_filename);
-                        MapLoadImage(g_path->GetKey(g_commonSectionNationColor, Buffer), ReturnedString);
+                        sprintf(Buffer, "Color_%s", g_worldData.m_nations[i].m_filename);
+                        MapLoadImage(g_path->GetKey("Common", Buffer), ReturnedString);
                     }
                     g_cursorOffsetX = g_cursorOffsetY = g_cursorIndex = 0;
                     return 1;
@@ -266,12 +265,12 @@ BOOL MAP::Init(void *__API)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logMapInit);
+        g_log->AppendTrace("MAP::Init(void * __API)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logMapInit);
+        g_log->AppendTrace("MAP::Init(void * __API)");
         throw;
     }
 }
@@ -360,7 +359,7 @@ long MAP::ProcessMessage(LPBYTE pData)
     {
         case 0x0E:
             payload += 4;
-            if (_strcmpi(payload, g_mapMessageName) != 0)
+            if (_strcmpi(payload, "map") != 0)
             {
                 g_pendingIslandOpen = 1;
                 strcpy(g_islandNameBuf, payload);

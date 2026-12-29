@@ -33,12 +33,12 @@ BOOL WATER_TRAIL::Init(void *api)
     if (!m_renderService)
         return 0;
 
-    dword coordId = m_api->FindEntityByName(g_coordinatorClass, g_coordinatorType);
+    dword coordId = m_api->FindEntityByName("coordinator", "coordinator");
     if ((int)coordId >= 0)
         m_coordinator = (COORDINATOR *)m_api->GetEntity(coordId);
 
     m_flags = 1;
-    g_sea = g_seaObject = (SEA *)m_api->GetEntity(m_api->FindEntityByName(g_seaName, 0));
+    g_sea = g_seaObject = (SEA *)m_api->GetEntity(m_api->FindEntityByName("sea", 0));
     m_radius = 1.0f;
 
     float particleHeight = (float)rand() * 6.1037021e-8f + 0.001f;

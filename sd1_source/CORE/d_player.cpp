@@ -450,7 +450,7 @@ int CORE_SCRIPT::SetBasePath(const char *path)
 int CORE_SCRIPT::Open(const char *fileName)
 {
     strcpy(m_fileName, fileName);
-    wsprintfA(m_fullPath, g_scriptOpenPathFormat, m_basePath, m_fileName);
+    wsprintfA(m_fullPath, "%s\\%s", m_basePath, m_fileName);
     HANDLE h = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (h == INVALID_HANDLE_VALUE)
         return 0;
@@ -474,7 +474,7 @@ BOOL CORE_SCRIPT::LoadRecordAt(int index)
         return 0;
     DWORD read;
     HANDLE h;
-    wsprintfA(m_fullPath, g_scriptRecordPathFormat, m_basePath, m_fileName);
+    wsprintfA(m_fullPath, "%s\\%s", m_basePath, m_fileName);
     h = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (h == INVALID_HANDLE_VALUE)
         return 0;
@@ -487,7 +487,7 @@ BOOL CORE_SCRIPT::LoadRecordAt(int index)
     CloseHandle(h);
     if (header[1] > 0)
     {
-        wsprintfA(m_fullPath, g_pathJoinFormatAlt2, m_basePath, m_fileName);
+        wsprintfA(m_fullPath, "%s\\%s", m_basePath, m_fileName);
         HANDLE f = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
         if (f == INVALID_HANDLE_VALUE)
             return 0;
@@ -557,7 +557,7 @@ int CORE_SCRIPT::LoadRecordByName(char *name)
     }
     if (!header)
         goto fail;
-    wsprintfA(m_fullPath, g_scriptRecordPathFormat, m_basePath, m_fileName);
+    wsprintfA(m_fullPath, "%s\\%s", m_basePath, m_fileName);
     h = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (h == INVALID_HANDLE_VALUE)
         goto fail;

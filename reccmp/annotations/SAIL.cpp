@@ -1080,65 +1080,65 @@ char g_group16[16];
 // GLOBAL: SAIL 0x10012040
 char * g_months[12];
 
-// GLOBAL: SAIL 0x10012070
-char g_month_jan[8];
+// STRING: SAIL 0x10012070
+// "January"
 
-// GLOBAL: SAIL 0x10012078
-char g_month_feb[9];
+// STRING: SAIL 0x10012078
+// "February"
 
-// GLOBAL: SAIL 0x10012084
-char g_month_mar[6];
+// STRING: SAIL 0x10012084
+// "March"
 
-// GLOBAL: SAIL 0x1001208c
-char g_month_apr[6];
+// STRING: SAIL 0x1001208c
+// "April"
 
-// GLOBAL: SAIL 0x10012094
-char g_month_may[4];
+// STRING: SAIL 0x10012094
+// "May"
 
-// GLOBAL: SAIL 0x10012098
-char g_month_jun[5];
+// STRING: SAIL 0x10012098
+// "June"
 
-// GLOBAL: SAIL 0x100120a0
-char g_month_jul[5];
+// STRING: SAIL 0x100120a0
+// "July"
 
-// GLOBAL: SAIL 0x100120a8
-char g_month_aug[7];
+// STRING: SAIL 0x100120a8
+// "August"
 
-// GLOBAL: SAIL 0x100120b0
-char g_month_sep[10];
+// STRING: SAIL 0x100120b0
+// "September"
 
-// GLOBAL: SAIL 0x100120bc
-char g_month_oct[8];
+// STRING: SAIL 0x100120bc
+// "October"
 
-// GLOBAL: SAIL 0x100120c4
-char g_month_nov[9];
+// STRING: SAIL 0x100120c4
+// "November"
 
-// GLOBAL: SAIL 0x100120d0
-char g_month_dec[9];
+// STRING: SAIL 0x100120d0
+// "December"
 
-// GLOBAL: SAIL 0x100120dc
-char g_dateFormat[17];
+// STRING: SAIL 0x100120dc
+// "%s %d, %d, %d.%d"
 
-// GLOBAL: SAIL 0x100120f0
-char g_coordinatorInit[12];
+// STRING: SAIL 0x100120f0
+// "coordinator"
 
-// GLOBAL: SAIL 0x100120fc
-char g_coordinator[12];
+// STRING: SAIL 0x100120fc
+// "coordinator"
 
-// GLOBAL: SAIL 0x10012108
-char g_sailInit[5];
+// STRING: SAIL 0x10012108
+// "sail"
 
-// GLOBAL: SAIL 0x10012110
-char g_sail[5];
+// STRING: SAIL 0x10012110
+// "sail"
 
-// GLOBAL: SAIL 0x10012118
-char g_sailclothInit[10];
+// STRING: SAIL 0x10012118
+// "Sailcloth"
 
-// GLOBAL: SAIL 0x10012124
-char g_sailcloth[10];
+// STRING: SAIL 0x10012124
+// "Sailcloth"
 
-// GLOBAL: SAIL 0x10012130
-char g_resourceDesc[15];
+// STRING: SAIL 0x10012130
+// "RESOURCE\\DESC\\"
 
 // GLOBAL: SAIL 0x10012ec4
 char g_noise[16384];

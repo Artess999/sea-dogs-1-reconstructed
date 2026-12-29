@@ -42,12 +42,12 @@ int LAND_SECTOR::Check_dlg(float x, float z, float ay)
     catch (int e)
     {
         ((LOG *)g_logger)->AppendTrace((void *)e);
-        ((LOG *)g_logger)->AppendTrace((void *)g_funcCheckDlg);
+        ((LOG *)g_logger)->AppendTrace((void *)"int LAND_SECTOR::Check_dlg(float x,float z,float ay)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)g_funcCheckDlg);
+        ((LOG *)g_logger)->AppendTrace((void *)"int LAND_SECTOR::Check_dlg(float x,float z,float ay)");
         throw;
     }
 }
@@ -67,7 +67,7 @@ int LAND_SECTOR::Check_exit(float x, float z, float ay, int mode)
                 && (m_locations[loopIndex].minX + m_locations[loopIndex].sizeX) > x && z > m_locations[loopIndex].minZ
                 && (m_locations[loopIndex].minZ + m_locations[loopIndex].sizeZ) > z)
             {
-                m_api->Send_Message(0x23E7, m_api->FindEntityByName(g_strMan_6, 0), 0, 0);
+                m_api->Send_Message(0x23E7, m_api->FindEntityByName("man", 0), 0, 0);
                 m_targetX = m_locations[loopIndex].sizeX * 0.5f + m_locations[loopIndex].minX;
                 m_targetY = 0.4f;
                 m_targetZ = m_locations[loopIndex].sizeZ * 0.5f + m_locations[loopIndex].minZ;
@@ -92,12 +92,12 @@ int LAND_SECTOR::Check_exit(float x, float z, float ay, int mode)
     catch (int e)
     {
         ((LOG *)g_logger)->AppendTrace((void *)e);
-        ((LOG *)g_logger)->AppendTrace((void *)g_funcCheckExit);
+        ((LOG *)g_logger)->AppendTrace((void *)"int LAND_SECTOR::Check_exit(float x,float z,float ay,int mode)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)g_funcCheckExit);
+        ((LOG *)g_logger)->AppendTrace((void *)"int LAND_SECTOR::Check_exit(float x,float z,float ay,int mode)");
         throw;
     }
 }
@@ -115,11 +115,11 @@ void LAND_SECTOR::setfantom()
             {
                 if (m_locations[locationIndex].type == 3 && m_locations[locationIndex].entityId == 0)
                 {
-                    entityId = m_api->CreateEntityDefault(g_strTwnFontoms, 5, 0);
+                    entityId = m_api->CreateEntityDefault("twn_fontoms", 5, 0);
                     if ((int)entityId < 0)
                         return;
-                    m_api->Send_Message(2025, entityId, 0, g_strLfff, m_activeModelId, m_locations[locationIndex].x,
-                                        0.0f, m_locations[locationIndex].z);
+                    m_api->Send_Message(2025, entityId, 0, "lfff", m_activeModelId, m_locations[locationIndex].x, 0.0f,
+                                        m_locations[locationIndex].z);
                     m_locations[locationIndex].entityId = (int)entityId;
                     --remaining;
                 }
@@ -131,12 +131,12 @@ void LAND_SECTOR::setfantom()
     catch (int e)
     {
         ((LOG *)g_logger)->AppendTrace((void *)e);
-        ((LOG *)g_logger)->AppendTrace((void *)g_funcSetFantom);
+        ((LOG *)g_logger)->AppendTrace((void *)"void LAND_SECTOR::setfantom()");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)g_funcSetFantom);
+        ((LOG *)g_logger)->AppendTrace((void *)"void LAND_SECTOR::setfantom()");
         throw;
     }
 }
@@ -163,7 +163,7 @@ int LAND_SECTOR::setzombie(long entity_id1, PLAYER *pl_ptr)
             }
             if (locationIndex >= m_locationCount)
             {
-                strcpy(m_locationName, g_strSea_5);
+                strcpy(m_locationName, "sea");
                 m_msgA.type = 2;
             }
         }
@@ -177,11 +177,11 @@ int LAND_SECTOR::setzombie(long entity_id1, PLAYER *pl_ptr)
                     && strcmp(m_locations[locationIndex].name, m_locationName) == 0)
                 {
                     strcpy(modelName, pl_ptr->m_profile.m_model);
-                    if (_strcmpi(m_locationTypeName, g_strCave) == 0)
-                        strcpy(modelName, g_strCharactersHeroFkCff);
+                    if (_strcmpi(m_locationTypeName, "cave") == 0)
+                        strcpy(modelName, "CHARACTERS\\hero_fk.cff");
                     spawnFlag = 0;
-                    entityId = (int)m_api->CreateEntityDefault(g_strMan_7, 4, 0);
-                    m_api->Send_Message(2025, (dword)entityId, 0, g_strSslffffl, strlen(modelName) + 1, modelName,
+                    entityId = (int)m_api->CreateEntityDefault("man", 4, 0);
+                    m_api->Send_Message(2025, (dword)entityId, 0, "sslffffl", strlen(modelName) + 1, modelName,
                                         strlen(m_locationTypeName) + 1, m_locationTypeName, m_activeModelId,
                                         m_locations[locationIndex].x, 0.0f, m_locations[locationIndex].z,
                                         m_locations[locationIndex].angle, 0);
@@ -202,20 +202,20 @@ int LAND_SECTOR::setzombie(long entity_id1, PLAYER *pl_ptr)
                     case 5:
                     case 6:
                     case 7:
-                        entityId = (int)m_api->CreateEntityDefault(g_strDrunkard, 4, 0);
+                        entityId = (int)m_api->CreateEntityDefault("drunkard", 4, 0);
                         m_locations[locationIndex].entityId = entityId;
-                        m_api->Send_Message(2025, (dword)entityId, 0, g_strSlffff,
-                                            strlen(pl_ptr->m_profile.m_model) + 1, pl_ptr->m_profile.m_model,
-                                            (dword)entityId, m_locations[locationIndex].x, m_locations[locationIndex].y,
-                                            m_locations[locationIndex].z, m_locations[locationIndex].angle);
+                        m_api->Send_Message(2025, (dword)entityId, 0, "slffff", strlen(pl_ptr->m_profile.m_model) + 1,
+                                            pl_ptr->m_profile.m_model, (dword)entityId, m_locations[locationIndex].x,
+                                            m_locations[locationIndex].y, m_locations[locationIndex].z,
+                                            m_locations[locationIndex].angle);
                         m_locations[locationIndex].player = pl_ptr;
                         return entityId;
                     case 11:
                     case 12:
                         spawnFlag = 0;
                         strcpy(modelName, pl_ptr->m_profile.m_model);
-                        entityId = (int)m_api->CreateEntityDefault(g_strZombi_3, 4, 0);
-                        m_api->Send_Message(2025, (dword)entityId, 0, g_strSslffffll, strlen(modelName) + 1, modelName,
+                        entityId = (int)m_api->CreateEntityDefault("zombi", 4, 0);
+                        m_api->Send_Message(2025, (dword)entityId, 0, "sslffffll", strlen(modelName) + 1, modelName,
                                             strlen(m_locationTypeName) + 1, m_locationTypeName, m_activeModelId,
                                             m_locations[locationIndex].x, 0.0f, m_locations[locationIndex].z,
                                             m_locations[locationIndex].angle, 0, entityClass);
@@ -230,8 +230,8 @@ int LAND_SECTOR::setzombie(long entity_id1, PLAYER *pl_ptr)
                         if (m_msgB.type == 3)
                             spawnFlag = 0;
                         strcpy(modelName, pl_ptr->m_profile.m_model);
-                        entityId = (int)m_api->CreateEntityDefault(g_strZombi_4, 4, 0);
-                        m_api->Send_Message(2025, (dword)entityId, 0, g_strSslffffl_2, strlen(modelName) + 1, modelName,
+                        entityId = (int)m_api->CreateEntityDefault("zombi", 4, 0);
+                        m_api->Send_Message(2025, (dword)entityId, 0, "sslffffl", strlen(modelName) + 1, modelName,
                                             strlen(m_locationTypeName) + 1, m_locationTypeName, m_activeModelId,
                                             m_locations[locationIndex].x, 0.0f, m_locations[locationIndex].z,
                                             m_locations[locationIndex].angle, spawnFlag, entityClass);
@@ -242,7 +242,7 @@ int LAND_SECTOR::setzombie(long entity_id1, PLAYER *pl_ptr)
                         {
                             if (m_locations[secondIndex].type == 3)
                             {
-                                m_api->Send_Message(0x2381, (dword)entityId, 0, g_strFf, m_locations[secondIndex].x,
+                                m_api->Send_Message(0x2381, (dword)entityId, 0, "ff", m_locations[secondIndex].x,
                                                     m_locations[secondIndex].z);
                             }
                             ++secondIndex;
@@ -259,12 +259,12 @@ int LAND_SECTOR::setzombie(long entity_id1, PLAYER *pl_ptr)
     catch (int e)
     {
         ((LOG *)g_logger)->AppendTrace((void *)e);
-        ((LOG *)g_logger)->AppendTrace((void *)g_funcSetZombie);
+        ((LOG *)g_logger)->AppendTrace((void *)"int LAND_SECTOR::setzombie(long entity_id1,PLAYER* pl_ptr)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)g_funcSetZombie);
+        ((LOG *)g_logger)->AppendTrace((void *)"int LAND_SECTOR::setzombie(long entity_id1,PLAYER* pl_ptr)");
         throw;
     }
 }
@@ -290,7 +290,7 @@ int LAND_SECTOR::LoadLocation()
         m_api->AddCamera(&m_view.m_camera);
 
         SERVICE *renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
-        m_primaryModelId = m_api->CreateEntityDefault(g_strModel, 2, 0);
+        m_primaryModelId = m_api->CreateEntityDefault("model", 2, 0);
         GAME_ENTITY *locationModel = (GAME_ENTITY *)m_api->GetEntity(m_primaryModelId);
         if (locationModel)
         {
@@ -298,7 +298,7 @@ int LAND_SECTOR::LoadLocation()
             if (m_alphaBlenderId >= 0)
             {
                 ALPHABLENDER_ITEM *alphaBlender =
-                    (ALPHABLENDER_ITEM *)m_api->Send_Message(0x10001, m_alphaBlenderId, 0, g_strL_9, 0);
+                    (ALPHABLENDER_ITEM *)m_api->Send_Message(0x10001, m_alphaBlenderId, 0, "l", 0);
                 alphaBlender->Load((dword)locationModel->m_handle);
                 if (alphaBlender->GetCount())
                     alphaBlender->SetMatrix(&locationModel->m_matrix);
@@ -313,16 +313,15 @@ int LAND_SECTOR::LoadLocation()
             locationModel->m_dir.v[1] = 0.0f;
 
             m_makeLightActive = 0;
-            GAME_ENTITY *coordinatorModel =
-                (GAME_ENTITY *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinator, 0));
+            GAME_ENTITY *coordinatorModel = (GAME_ENTITY *)m_api->GetEntity(m_api->FindEntityByName("coordinator", 0));
             if (coordinatorModel)
             {
                 int playerHour = m_owner->m_date.m_hour;
                 if (m_msgB.type == 2 && (playerHour > 20 || playerHour < 5))
                 {
                     m_makeLightActive = 1;
-                    dword makeLightId = m_api->CreateEntityDefault(g_strMakeLight, 4, 0);
-                    m_api->Send_Command(14, makeLightId, 0, g_strL_10, locationModel->m_handle);
+                    dword makeLightId = m_api->CreateEntityDefault("make_light", 4, 0);
+                    m_api->Send_Command(14, makeLightId, 0, "l", locationModel->m_handle);
                 }
             }
         }
@@ -332,8 +331,8 @@ int LAND_SECTOR::LoadLocation()
         {
             if (m_locations[locationScanIndex].type == 8 && m_locations[locationScanIndex].player == 0)
             {
-                fireId = m_api->CreateEntityDefault(g_strFire1, 4, 0);
-                m_api->Send_Command(14, fireId, 0, g_strFfffffl, m_locations[locationScanIndex].minX,
+                fireId = m_api->CreateEntityDefault("fire1", 4, 0);
+                m_api->Send_Command(14, fireId, 0, "ffffffl", m_locations[locationScanIndex].minX,
                                     m_locations[locationScanIndex].minY, m_locations[locationScanIndex].minZ,
                                     m_locations[locationScanIndex].sizeX, 0.8f,
                                     m_locations[locationScanIndex].angle * -1.0f, locationModel->m_id);
@@ -344,7 +343,7 @@ int LAND_SECTOR::LoadLocation()
 
         if (strcmp(m_secondaryModelName, "null") != 0)
         {
-            m_activeModelId = m_api->CreateEntityDefault(g_strModel_2, 2, 0);
+            m_activeModelId = m_api->CreateEntityDefault("model", 2, 0);
             m_secondaryModel = (GAME_ENTITY *)m_api->GetEntity(m_activeModelId);
             if (m_secondaryModel)
             {
@@ -365,18 +364,18 @@ int LAND_SECTOR::LoadLocation()
             m_activeModelId = m_primaryModelId;
         }
 
-        m_api->Send_Message(0x11CA, m_view.m_camera.m_entityA, 0, g_strL_11, m_activeModelId);
+        m_api->Send_Message(0x11CA, m_view.m_camera.m_entityA, 0, "l", m_activeModelId);
         return 1;
     }
     catch (int e)
     {
         ((LOG *)g_logger)->AppendTrace((void *)e);
-        ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadLocation);
+        ((LOG *)g_logger)->AppendTrace((void *)"int LAND_SECTOR::LoadLocation(void)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadLocation);
+        ((LOG *)g_logger)->AppendTrace((void *)"int LAND_SECTOR::LoadLocation(void)");
         throw;
     }
 }
@@ -386,7 +385,7 @@ void LAND_SECTOR::loadpoint(FILE *f_id, int i)
     try
     {
         char token[72];
-        fscanf(f_id, g_strFormatStr_3, token);
+        fscanf(f_id, "%s", token);
         m_locations[i].type = atoi(token);
         switch (m_locations[i].type)
         {
@@ -409,37 +408,37 @@ void LAND_SECTOR::loadpoint(FILE *f_id, int i)
         }
         m_locations[i].entityId = 0;
         m_locations[i].player = 0;
-        fscanf(f_id, g_strFormatStr_4, token);
+        fscanf(f_id, "%s", token);
         m_locations[i].x = (float)atof(token);
-        fscanf(f_id, g_strFormatStr_5, token);
+        fscanf(f_id, "%s", token);
         m_locations[i].y = (float)atof(token);
-        fscanf(f_id, g_strFormatStr_6, token);
+        fscanf(f_id, "%s", token);
         m_locations[i].z = (float)atof(token);
-        fscanf(f_id, g_strFormatStr_7, token);
+        fscanf(f_id, "%s", token);
         m_locations[i].angle = (float)atof(token);
-        fscanf(f_id, g_strFormatStr_8, token);
+        fscanf(f_id, "%s", token);
         m_locations[i].minX = (float)atof(token);
-        fscanf(f_id, g_strFormatStr_9, token);
+        fscanf(f_id, "%s", token);
         m_locations[i].minY = (float)atof(token);
-        fscanf(f_id, g_strFormatStr_10, token);
+        fscanf(f_id, "%s", token);
         m_locations[i].minZ = (float)atof(token);
-        fscanf(f_id, g_strFormatStr_11, token);
+        fscanf(f_id, "%s", token);
         m_locations[i].sizeX = (float)(atof(token) + 0.07f);
-        fscanf(f_id, g_strFormatStr_12, token);
+        fscanf(f_id, "%s", token);
         m_locations[i].sizeY = (float)(atof(token) + 0.07f);
-        fscanf(f_id, g_strFormatStr_13, token);
+        fscanf(f_id, "%s", token);
         m_locations[i].sizeZ = (float)(atof(token) + 0.07f);
-        fscanf(f_id, g_strFormatStr_14, m_locations[i].name);
+        fscanf(f_id, "%s", m_locations[i].name);
     }
     catch (int e)
     {
         ((LOG *)g_logger)->AppendTrace((void *)e);
-        ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadPoint);
+        ((LOG *)g_logger)->AppendTrace((void *)"void LAND_SECTOR::loadpoint(FILE * f_id,int i)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadPoint);
+        ((LOG *)g_logger)->AppendTrace((void *)"void LAND_SECTOR::loadpoint(FILE * f_id,int i)");
         throw;
     }
 }
@@ -453,41 +452,41 @@ int LAND_SECTOR::LoadLocatinFile(char *name)
         m_type5to7LocationCount = 0;
         m_type3LocationCount = 0;
         m_createEffects = 0;
-        if (!idfInfo.Open(g_strResourceWorldsIslandsXIdf))
+        if (!idfInfo.Open("RESOURCE\\WORLDS\\islands_x.idf"))
             return 1;
 
         int lookupRow = 0;
-        while (strcmp(m_msgB.name, idfInfo.FindField(lookupRow, g_strName)) != 0)
+        while (strcmp(m_msgB.name, idfInfo.FindField(lookupRow, "name")) != 0)
         {
             if (++lookupRow >= idfInfo.m_recordCount)
                 return 1;
         }
-        if (strlen(idfInfo.FindField(lookupRow, g_strTown_3)) <= 1)
+        if (strlen(idfInfo.FindField(lookupRow, "town")) <= 1)
             return 1;
 
         char templateBuf[256];
         char nation[368];
         char fileNameBuf[336];
         float playerEra;
-        sscanf(idfInfo.FindField(lookupRow, g_strTown_4), g_strFormatStr_15, templateBuf);
-        strcpy(nation, idfInfo.FindField(lookupRow, g_strNation));
+        sscanf(idfInfo.FindField(lookupRow, "town"), "%s", templateBuf);
+        strcpy(nation, idfInfo.FindField(lookupRow, "nation"));
         m_nationIndex = atoi(nation);
         idfInfo.Close();
         if (m_msgB.name[strlen(m_msgB.name) - 1] == '_')
             m_nationIndex = -1;
 
-        strcpy(fileNameBuf, g_strResourceWorldsLocations);
+        strcpy(fileNameBuf, "RESOURCE\\WORLDS\\locations\\");
         strcat(fileNameBuf, templateBuf);
         strcat(fileNameBuf, ".loc");
-        FILE *dataFile = fopen(fileNameBuf, g_strReadMode);
-        fscanf(dataFile, g_strFormatStr_16, m_primaryModelName);
-        fscanf(dataFile, g_strFormatStr_17, m_secondaryModelName);
-        fscanf(dataFile, g_strFormatStr_18, m_viewName);
-        fscanf(dataFile, g_strFormatStr_19, m_locationTypeName);
-        fscanf(dataFile, g_strFormatStr_20, m_tavernTemplate);
-        fscanf(dataFile, g_strFormatStr_21, m_storeTemplate);
-        fscanf(dataFile, g_strFormatStr_22, m_shipyardTemplate);
-        fscanf(dataFile, g_strFormatStr_23, m_townhallTemplate);
+        FILE *dataFile = fopen(fileNameBuf, "r");
+        fscanf(dataFile, "%s", m_primaryModelName);
+        fscanf(dataFile, "%s", m_secondaryModelName);
+        fscanf(dataFile, "%s", m_viewName);
+        fscanf(dataFile, "%s", m_locationTypeName);
+        fscanf(dataFile, "%s", m_tavernTemplate);
+        fscanf(dataFile, "%s", m_storeTemplate);
+        fscanf(dataFile, "%s", m_shipyardTemplate);
+        fscanf(dataFile, "%s", m_townhallTemplate);
         fclose(dataFile);
 
         switch (m_msgB.type)
@@ -520,7 +519,7 @@ int LAND_SECTOR::LoadLocatinFile(char *name)
 
         if (m_msgB.type == 2)
         {
-            if (_strcmpi(m_locationTypeName, g_strCave_2) == 0)
+            if (_strcmpi(m_locationTypeName, "cave") == 0)
             {
                 LAND_EFFECT_STATE *effectState = (LAND_EFFECT_STATE *)m_renderService->GetLayerData();
                 effectState->m_lightScale = 0.0f;
@@ -529,34 +528,34 @@ int LAND_SECTOR::LoadLocatinFile(char *name)
             else
             {
                 GAME_ENTITY *coordObject =
-                    (GAME_ENTITY *)m_api->GetEntity(m_api->CreateEntityDefault(g_strCoordinator_2, 0, 0));
-                m_api->CreateEntityDefault(g_strSky, 4, 0);
-                dword sunHandle = m_api->CreateEntityDefault(g_strSun, 5, 0);
+                    (GAME_ENTITY *)m_api->GetEntity(m_api->CreateEntityDefault("coordinator", 0, 0));
+                m_api->CreateEntityDefault("sky", 4, 0);
+                dword sunHandle = m_api->CreateEntityDefault("sun", 5, 0);
                 GAME_ENTITY *sunModel = (GAME_ENTITY *)m_api->GetEntity(sunHandle);
                 PLAYER *myPlayer = m_owner;
                 playerEra = (float)myPlayer->m_date.m_hour;
-                m_api->Send_Message(14, sunHandle, 0, g_strFfl, playerEra, 0.0f, -1);
+                m_api->Send_Message(14, sunHandle, 0, "ffl", playerEra, 0.0f, -1);
                 if (sunModel)
                     sunModel->Realize(1, 0);
             }
         }
 
-        strcpy(fileNameBuf, g_strResourceWorldsLocations_2);
+        strcpy(fileNameBuf, "RESOURCE\\WORLDS\\locations\\");
         strcat(fileNameBuf, templateBuf);
         strcat(fileNameBuf, ".loc");
-        dataFile = fopen(fileNameBuf, g_strReadMode_2);
-        fscanf(dataFile, g_strFormatStr_24, m_primaryModelName);
-        fscanf(dataFile, g_strFormatStr_25, m_secondaryModelName);
-        fscanf(dataFile, g_strFormatStr_26, m_viewName);
-        fscanf(dataFile, g_strFormatStr_27, m_locationTypeName);
+        dataFile = fopen(fileNameBuf, "r");
+        fscanf(dataFile, "%s", m_primaryModelName);
+        fscanf(dataFile, "%s", m_secondaryModelName);
+        fscanf(dataFile, "%s", m_viewName);
+        fscanf(dataFile, "%s", m_locationTypeName);
         if (m_msgB.type == 2)
         {
-            fscanf(dataFile, g_strFormatStr_28, m_tavernTemplate);
-            fscanf(dataFile, g_strFormatStr_29, m_storeTemplate);
-            fscanf(dataFile, g_strFormatStr_30, m_shipyardTemplate);
-            fscanf(dataFile, g_strFormatStr_31, m_townhallTemplate);
+            fscanf(dataFile, "%s", m_tavernTemplate);
+            fscanf(dataFile, "%s", m_storeTemplate);
+            fscanf(dataFile, "%s", m_shipyardTemplate);
+            fscanf(dataFile, "%s", m_townhallTemplate);
         }
-        fscanf(dataFile, g_strFormatStr_32, fileNameBuf);
+        fscanf(dataFile, "%s", fileNameBuf);
         m_locationCount = atoi(fileNameBuf);
         loopIndex = 0;
         while (loopIndex < m_locationCount)
@@ -572,12 +571,12 @@ int LAND_SECTOR::LoadLocatinFile(char *name)
     catch (int e)
     {
         ((LOG *)g_logger)->AppendTrace((void *)e);
-        ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadLocFile);
+        ((LOG *)g_logger)->AppendTrace((void *)"int LAND_SECTOR::LoadLocatinFile(char *name)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadLocFile);
+        ((LOG *)g_logger)->AppendTrace((void *)"int LAND_SECTOR::LoadLocatinFile(char *name)");
         throw;
     }
 }
@@ -588,37 +587,37 @@ void LAND_SECTOR::LoadLocSound(char *filename)
     {
         char fileName[80];
         FILE *fileHandle;
-        strcpy(fileName, g_strResourceWorldsLocationsSnd);
+        strcpy(fileName, "RESOURCE\\WORLDS\\locations\\snd\\");
         strcat(fileName, filename);
         strcat(fileName, ".snd");
-        fileHandle = fopen(fileName, g_strReadMode_3);
-        fscanf(fileHandle, g_strFormatStr_33, m_sound.soundNameA);
-        fscanf(fileHandle, g_strFormatStr_34, m_sound.soundNameB);
-        fscanf(fileHandle, g_strFormatStr_35, m_sound.soundNameC);
-        fscanf(fileHandle, g_strFormatStr_36, m_sound.soundNameD);
-        fscanf(fileHandle, g_strFormatStr_37, m_sound.soundNameE);
-        fscanf(fileHandle, g_strFormatStr_38, m_sound.soundNameF);
-        fscanf(fileHandle, g_strFormatStr_39, m_sound.soundNameG);
-        fscanf(fileHandle, g_strFormatStr_40, m_sound.soundNameH);
-        fscanf(fileHandle, g_strFormatStr_41, m_sound.soundNameI);
-        fscanf(fileHandle, g_strFormatStr_42, fileName);
+        fileHandle = fopen(fileName, "r");
+        fscanf(fileHandle, "%s", m_sound.soundNameA);
+        fscanf(fileHandle, "%s", m_sound.soundNameB);
+        fscanf(fileHandle, "%s", m_sound.soundNameC);
+        fscanf(fileHandle, "%s", m_sound.soundNameD);
+        fscanf(fileHandle, "%s", m_sound.soundNameE);
+        fscanf(fileHandle, "%s", m_sound.soundNameF);
+        fscanf(fileHandle, "%s", m_sound.soundNameG);
+        fscanf(fileHandle, "%s", m_sound.soundNameH);
+        fscanf(fileHandle, "%s", m_sound.soundNameI);
+        fscanf(fileHandle, "%s", fileName);
         m_sound.soundIntervalDefault = atoi(fileName);
-        fscanf(fileHandle, g_strFormatStr_43, m_sound.soundNameJ);
-        fscanf(fileHandle, g_strFormatStr_44, fileName);
+        fscanf(fileHandle, "%s", m_sound.soundNameJ);
+        fscanf(fileHandle, "%s", fileName);
         m_sound.soundIntervalMakeLight = atoi(fileName);
-        fscanf(fileHandle, g_strFormatStr_45, m_sound.soundNameK);
-        fscanf(fileHandle, g_strFormatStr_46, m_sound.soundNameL);
+        fscanf(fileHandle, "%s", m_sound.soundNameK);
+        fscanf(fileHandle, "%s", m_sound.soundNameL);
         fclose(fileHandle);
     }
     catch (int e)
     {
         ((LOG *)g_logger)->AppendTrace((void *)e);
-        ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadLocSound);
+        ((LOG *)g_logger)->AppendTrace((void *)"void LAND_SECTOR::LoadLocSound(char *filename)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadLocSound);
+        ((LOG *)g_logger)->AppendTrace((void *)"void LAND_SECTOR::LoadLocSound(char *filename)");
         throw;
     }
 }
@@ -641,18 +640,18 @@ int LAND_SECTOR::CheckModelType(char *name)
         strcpy(tailName, &pathBuf[loopIndex]);
         loopIndex = (int)strlen(pathBuf);
         pathBuf[loopIndex] = 0;
-        if (!idfInfo.Open(g_strResourceWorldsAnimTypesIdf))
+        if (!idfInfo.Open("RESOURCE\\WORLDS\\anim_types.idf"))
             return 0;
         modelClass = 0;
         for (loopIndex = 0;; ++loopIndex)
         {
             if (idfInfo.m_recordCount <= loopIndex)
                 break;
-            if (strlen(idfInfo.FindField(loopIndex, g_strName_2)) <= 1)
+            if (strlen(idfInfo.FindField(loopIndex, "name")) <= 1)
                 break;
-            if (_strcmpi(idfInfo.FindField(loopIndex, g_strName_3), tailName) == 0)
+            if (_strcmpi(idfInfo.FindField(loopIndex, "name"), tailName) == 0)
             {
-                sscanf(idfInfo.FindField(loopIndex, g_strClass), g_strFormatStr_47, tokenText);
+                sscanf(idfInfo.FindField(loopIndex, "class"), "%s", tokenText);
                 modelClass = atoi(tokenText);
                 break;
             }
@@ -663,12 +662,12 @@ int LAND_SECTOR::CheckModelType(char *name)
     catch (int e)
     {
         ((LOG *)g_logger)->AppendTrace((void *)e);
-        ((LOG *)g_logger)->AppendTrace((void *)g_funcCheckModelType);
+        ((LOG *)g_logger)->AppendTrace((void *)"int LAND_SECTOR::CheckModelType(char *name)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)g_funcCheckModelType);
+        ((LOG *)g_logger)->AppendTrace((void *)"int LAND_SECTOR::CheckModelType(char *name)");
         throw;
     }
 }
@@ -680,7 +679,7 @@ void LAND_SECTOR::LoadGoodsWeight()
         memset(m_weights, 0, 0x200);
         memset(m_types, 0, 0x200);
         IDF idf;
-        if (!idf.Open(g_strResourceWorldsGoodsIdf))
+        if (!idf.Open("resource\\worlds\\goods.idf"))
             return;
         {
             int recordIndex = 0;
@@ -688,11 +687,11 @@ void LAND_SECTOR::LoadGoodsWeight()
             {
                 if (recordIndex >= idf.m_recordCount)
                     break;
-                const char *nameValue = idf.FindField(recordIndex, g_strName_4);
+                const char *nameValue = idf.FindField(recordIndex, "name");
                 if (!nameValue)
                     break;
-                sscanf(idf.FindField(recordIndex, g_strType), g_strFormatInt_2, &m_types[recordIndex]);
-                sscanf(idf.FindField(recordIndex, g_strWeight), g_strFormatInt_3, &m_weights[recordIndex]);
+                sscanf(idf.FindField(recordIndex, "type"), "%d", &m_types[recordIndex]);
+                sscanf(idf.FindField(recordIndex, "weight"), "%d", &m_weights[recordIndex]);
                 ++recordIndex;
             }
         }
@@ -701,12 +700,12 @@ void LAND_SECTOR::LoadGoodsWeight()
     catch (int e)
     {
         ((LOG *)g_logger)->AppendTrace((void *)e);
-        ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadGoodsWeight);
+        ((LOG *)g_logger)->AppendTrace((void *)"void LAND_SECTOR::LoadGoodsWeight()");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadGoodsWeight);
+        ((LOG *)g_logger)->AppendTrace((void *)"void LAND_SECTOR::LoadGoodsWeight()");
         throw;
     }
 }
@@ -735,12 +734,12 @@ long LAND_SECTOR::CalculateVirtualWeight(PLAYER *p)
     catch (int e)
     {
         ((LOG *)g_logger)->AppendTrace((void *)e);
-        ((LOG *)g_logger)->AppendTrace((void *)g_funcCalcVirtualWeight);
+        ((LOG *)g_logger)->AppendTrace((void *)"long LAND_SECTOR::CalculateVirtualWeight(PLAYER *p)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)g_funcCalcVirtualWeight);
+        ((LOG *)g_logger)->AppendTrace((void *)"long LAND_SECTOR::CalculateVirtualWeight(PLAYER *p)");
         throw;
     }
 }

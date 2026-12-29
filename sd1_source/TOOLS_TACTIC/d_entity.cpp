@@ -316,20 +316,19 @@ void TACTIC::SaveTactic()
     BuildSaveBlock();
 
     char pathBuffer[256];
-    sprintf(pathBuffer, g_strTacticSavePathFormat, profileName);
+    sprintf(pathBuffer, "RESOURCE\\TACTICS\\%s.tct", profileName);
 
     int dirty = _strcmpi(m_tacticName, profileName) != 0;
 
-    FILE *file = fopen(pathBuffer, g_strWriteBinaryMode);
+    FILE *file = fopen(pathBuffer, "w+b");
     if (file)
     {
         fwrite(&m_save, 0x550, 1, file);
         fclose(file);
         if (dirty)
         {
-            sprintf(pathBuffer, g_strTacticFileFilter, profileName);
-            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_fileList, -1, g_strFileListTextProp, strlen(pathBuffer) + 1,
-                                          pathBuffer);
+            sprintf(pathBuffer, "%s.tct", profileName);
+            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_fileList, -1, "s", strlen(pathBuffer) + 1, pathBuffer);
         }
     }
     strcpy(m_tacticName, profileName);
@@ -343,35 +342,35 @@ void TACTIC::LoadTactic(const char *name)
     char fileName[256];
     char pathBuffer[256];
     strcpy(fileName, name);
-    sprintf(pathBuffer, g_strTacticLoadPathFormat, fileName);
+    sprintf(pathBuffer, "RESOURCE\\TACTICS\\%s", fileName);
 
-    FILE *file = fopen(pathBuffer, g_strReadBinaryMode);
+    FILE *file = fopen(pathBuffer, "r+b");
     if (!file)
         return;
 
     fread(&m_save, 0x550, 1, file);
     fclose(file);
 
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_weatherSlider, -1, g_strWeatherSliderValueProp, m_save.weather);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_fogSlider, -1, g_strFogSliderValueProp, m_save.fog);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_windSlider, -1, g_strWindSliderValueProp, m_save.wind);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_timeSlider, -1, g_strTimeSliderValueProp, m_save.time);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_weatherSlider, -1, "l", m_save.weather);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_fogSlider, -1, "l", m_save.fog);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_windSlider, -1, "l", m_save.wind);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_timeSlider, -1, "l", m_save.time);
 
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38D, m_mapRadio, -1, g_strMapRadioCheckProp, strlen(m_save.islandClass) > 0);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38D, m_mapRadio, -1, "l", strlen(m_save.islandClass) > 0);
 
     for (int fortIndex = 0; fortIndex < m_fortCount; ++fortIndex)
     {
         if (_strcmpi(m_save.islandClass, m_forts[fortIndex].className) == 0)
         {
-            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38D, m_fortSpin, -1, g_strFortSpinValueProp, fortIndex);
+            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38D, m_fortSpin, -1, "l", fortIndex);
             break;
         }
     }
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38D, m_nationSpin1, -1, g_strFortNationSpinProp, m_save.fortNation);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38D, m_nationSpin2, -1, g_strOurFlagsSpinProp, m_save.ourFlags);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38D, m_nationSpin3, -1, g_strEnemyFlagsSpinProp, m_save.enemyFlags);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38D, m_ourCountSpin, -1, g_strOurCountSpinProp, m_save.ourCount);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38D, m_enemyCountSpin, -1, g_strEnemyCountSpinProp, m_save.enemyCount);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38D, m_nationSpin1, -1, "l", m_save.fortNation);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38D, m_nationSpin2, -1, "l", m_save.ourFlags);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38D, m_nationSpin3, -1, "l", m_save.enemyFlags);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38D, m_ourCountSpin, -1, "l", m_save.ourCount);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38D, m_enemyCountSpin, -1, "l", m_save.enemyCount);
 
     m_ourX = m_save.ourX;
     m_ourY = m_save.ourY;
@@ -387,7 +386,7 @@ void TACTIC::LoadTactic(const char *name)
         strcpy(m_enemyShipNames[shipIndex], m_save.enemyNames[shipIndex]);
     }
 
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38D, m_taskRadio, -1, g_strTaskRadioProp, m_save.task);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38D, m_taskRadio, -1, "l", m_save.task);
 
     strcpy(pathBuffer, fileName);
     while (pathBuffer[strlen(pathBuffer) - 1] != '.')
@@ -395,8 +394,7 @@ void TACTIC::LoadTactic(const char *name)
     pathBuffer[strlen(pathBuffer) - 1] = 0;
 
     strcpy(m_tacticName, pathBuffer);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_profileEdit, -1, g_strProfileEditTextProp, strlen(pathBuffer) + 1,
-                                  pathBuffer);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_profileEdit, -1, "s", strlen(pathBuffer) + 1, pathBuffer);
     RefreshShipMenus();
 }
 
@@ -409,10 +407,9 @@ void TACTIC::RefreshShipMenus()
     int menuCount = 8;
     do
     {
-        const char *text = strlen(shipName) ? shipName : g_strBlankOurMenuItemText;
+        const char *text = strlen(shipName) ? shipName : " ";
         strcpy(textBuffer, text);
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_ourMenu, -1, g_strOurMenuShipNameProp, strlen(textBuffer) + 1,
-                                      textBuffer);
+        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_ourMenu, -1, "s", strlen(textBuffer) + 1, textBuffer);
         shipName += 0x100;
     } while (--menuCount);
 
@@ -421,10 +418,9 @@ void TACTIC::RefreshShipMenus()
     menuCount = 8;
     do
     {
-        const char *text = strlen(shipName) ? shipName : g_strBlankEnemyMenuItemText;
+        const char *text = strlen(shipName) ? shipName : " ";
         strcpy(textBuffer, text);
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_enemyMenu, -1, g_strEnemyMenuShipNameProp, strlen(textBuffer) + 1,
-                                      textBuffer);
+        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_enemyMenu, -1, "s", strlen(textBuffer) + 1, textBuffer);
         shipName += 0x100;
     } while (--menuCount);
 }
@@ -432,7 +428,7 @@ void TACTIC::RefreshShipMenus()
 int TACTIC::LoadMap(const char *name)
 {
     char mapPath[256];
-    strcpy(mapPath, g_strDglMapsPath);
+    strcpy(mapPath, "RESOURCE\\DGLMAPS\\");
     strcat(mapPath, name);
     strcat(mapPath, ".dlt");
 
@@ -442,7 +438,7 @@ int TACTIC::LoadMap(const char *name)
         return 0;
 
     dword texIndex;
-    m_service->LoadTexture((dword)g_strMapLoadTexturePath, (dword)&texIndex);
+    m_service->LoadTexture((dword) "t256x256.tf", (dword)&texIndex);
     if ((int)texIndex < 0)
         return 0;
 
@@ -515,66 +511,62 @@ long TACTIC::ProcessMessage(LPBYTE pData)
             }
             if (head.command == (dword)m_fogSlider)
             {
-                sprintf(textBuffer, g_strFogFormat, eventValue);
-                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_fogLabel, -1, g_strFogLabelTextProp,
-                                              strlen(textBuffer) + 1, textBuffer);
+                sprintf(textBuffer, "Fog (%d%%)", eventValue);
+                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_fogLabel, -1, "s", strlen(textBuffer) + 1, textBuffer);
             }
             if (head.command == (dword)m_windSlider)
             {
-                sprintf(textBuffer, g_strWindPowerFormat, eventValue);
-                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_windLabel, -1, g_strWindLabelTextProp,
-                                              strlen(textBuffer) + 1, textBuffer);
+                sprintf(textBuffer, "Wind Power (%d)", eventValue);
+                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_windLabel, -1, "s", strlen(textBuffer) + 1, textBuffer);
             }
             if (head.command == (dword)m_weatherSlider)
             {
-                sprintf(textBuffer, g_strWeatherFormat, g_strWeatherNames[eventValue]);
-                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_weatherLabel, -1, g_strWeatherLabelTextProp,
-                                              strlen(textBuffer) + 1, textBuffer);
+                sprintf(textBuffer, "Weather (%s)", g_strWeatherNames[eventValue]);
+                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_weatherLabel, -1, "s", strlen(textBuffer) + 1,
+                                              textBuffer);
             }
             if (head.command == (dword)m_timeSlider)
             {
-                sprintf(textBuffer, g_strTimeFormat, eventValue);
-                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_timeLabel, -1, g_strTimeLabelTextProp,
-                                              strlen(textBuffer) + 1, textBuffer);
+                sprintf(textBuffer, "Time (%d:00)", eventValue);
+                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_timeLabel, -1, "s", strlen(textBuffer) + 1, textBuffer);
             }
             if (head.command == (dword)m_ourCountSpin || head.command == (dword)m_enemyCountSpin)
             {
-                sprintf(textBuffer, g_strCountFormat, eventValue);
-                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, head.command, -1, g_strCountLabelTextProp,
-                                              strlen(textBuffer) + 1, textBuffer);
+                sprintf(textBuffer, "%d", eventValue);
+                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, head.command, -1, "s", strlen(textBuffer) + 1, textBuffer);
             }
             if (head.command == (dword)m_fortSpin)
             {
-                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_fortSpin, -1, g_strFortNameTextProp,
-                                              strlen(m_forts[eventValue].name) + 1, m_forts[eventValue].name);
+                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_fortSpin, -1, "s", strlen(m_forts[eventValue].name) + 1,
+                                              m_forts[eventValue].name);
                 LoadMap(m_forts[eventValue].className);
             }
             if (head.command == (dword)m_nationSpin1 || head.command == (dword)m_nationSpin2
                 || head.command == (dword)m_nationSpin3)
             {
-                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, head.command, -1, g_strNationNameTextProp,
-                                              strlen(m_nations[eventValue]) + 1, m_nations[eventValue]);
+                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, head.command, -1, "s", strlen(m_nations[eventValue]) + 1,
+                                              m_nations[eventValue]);
             }
             if (head.command == (dword)m_windButton)
             {
                 m_selectedMode = 0;
-                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x385, m_windButton, -1, g_strWindButtonActiveStyleProp, 386);
-                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x385, m_ourButton, -1, g_strOurButtonInactiveStyleProp1, 384);
-                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x385, m_enemyButton, -1, g_strEnemyButtonInactiveStyleProp1, 384);
+                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x385, m_windButton, -1, "l", 386);
+                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x385, m_ourButton, -1, "l", 384);
+                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x385, m_enemyButton, -1, "l", 384);
             }
             if (head.command == (dword)m_ourButton)
             {
                 m_selectedMode = 1;
-                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x385, m_windButton, -1, g_strWindButtonInactiveStyleProp1, 384);
-                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x385, m_ourButton, -1, g_strOurButtonActiveStyleProp, 386);
-                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x385, m_enemyButton, -1, g_strEnemyButtonInactiveStyleProp2, 384);
+                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x385, m_windButton, -1, "l", 384);
+                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x385, m_ourButton, -1, "l", 386);
+                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x385, m_enemyButton, -1, "l", 384);
             }
             if (head.command == (dword)m_enemyButton)
             {
                 m_selectedMode = 2;
-                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x385, m_windButton, -1, g_strWindButtonInactiveStyleProp2, 384);
-                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x385, m_ourButton, -1, g_strOurButtonInactiveStyleProp2, 384);
-                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x385, m_enemyButton, -1, g_strEnemyButtonActiveStyleProp, 386);
+                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x385, m_windButton, -1, "l", 384);
+                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x385, m_ourButton, -1, "l", 384);
+                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x385, m_enemyButton, -1, "l", 386);
             }
             if (head.command == (dword)m_startButton)
             {
@@ -586,9 +578,9 @@ long TACTIC::ProcessMessage(LPBYTE pData)
                     m_taskApi = (VAPI *)g_api->GetCoreInterface(taskId);
                     if (m_taskApi)
                     {
-                        dword scriptHandle = m_taskApi->CreateEntityDefault(g_strTacticLogicScript, 512, 0);
-                        (VAPI_SEND_MESSAGE_OF(m_taskApi))(m_taskApi, 3000, scriptHandle, m_id, g_strEventLS, g_api,
-                                                          1360, &m_save);
+                        dword scriptHandle = m_taskApi->CreateEntityDefault("tacticlogic", 512, 0);
+                        (VAPI_SEND_MESSAGE_OF(m_taskApi))(m_taskApi, 3000, scriptHandle, m_id, "ls", g_api, 1360,
+                                                          &m_save);
                     }
                 }
             }
@@ -596,9 +588,8 @@ long TACTIC::ProcessMessage(LPBYTE pData)
             {
                 if (eventValue == 0 || eventValue == 1)
                 {
-                    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x398, m_fileList, -1, g_strFileListVisibleProp,
-                                                  eventValue == 0);
-                    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x398, m_shipList, -1, g_strShipListVisibleProp, eventValue);
+                    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x398, m_fileList, -1, "l", eventValue == 0);
+                    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x398, m_shipList, -1, "l", eventValue);
                 }
                 if (eventValue == 2 && g_extraApi)
                     (VAPI_SEND_MESSAGE_OF(g_extraApi))(g_extraApi, 0x391, 3, m_id, 0);

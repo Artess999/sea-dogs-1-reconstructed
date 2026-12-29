@@ -41,7 +41,7 @@ static __inline void ProcessStoryPacket(LCORE *self, const char *scriptPath)
 {
     int index;
     char name[256];
-    wsprintfA(name, g_questScriptExtensionFormat, scriptPath);
+    wsprintfA(name, "%s.ql", scriptPath);
     index = FindScript(self, name);
     self->AdvanceStoryLine(index);
 }
@@ -153,13 +153,13 @@ long LCORE::ProcessMessage(LPBYTE pMData)
             case 3016:
                 value = *(dword *)payload;
                 payload += 4;
-                wsprintfA(NewFileName, g_saveLoadPathFormat, (const char *)payload);
+                wsprintfA(NewFileName, "resource\\saves\\%s", (const char *)payload);
                 SaveGame(NewFileName);
                 break;
             case 3015:
                 value = *(dword *)payload;
                 payload += 4;
-                wsprintfA(NewFileName, g_saveSavePathFormat, (const char *)payload);
+                wsprintfA(NewFileName, "resource\\saves\\%s", (const char *)payload);
                 LoadGame(NewFileName);
                 break;
             case 3023:
@@ -174,7 +174,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 unk_330 = 0;
                 if (m_returnToMenu)
                 {
-                    SetCoreMenu(this, g_menuQuit, 1);
+                    SetCoreMenu(this, "menu", 1);
                     m_cinemaMenu = 0;
                     break;
                 }
@@ -209,14 +209,13 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                         m_cinemaMenuReady = 0;
                         break;
                     }
-                    if (_strcmpi(m_slots[m_mode].name, g_menuCinemaCurrent))
+                    if (_strcmpi(m_slots[m_mode].name, "cinema"))
                         m_mode = 0;
                     else
                         m_mode = m_previousMode;
                     m_api->SetWorldState(2, m_slots[m_mode].handle, 0);
-                    VAPI_SEND_MESSAGE_OF(m_slots[m_mode].iface)(m_slots[m_mode].iface, 23,
-                                                                m_slots[m_mode].iface->GetSelectedEntityId(), 0,
-                                                                g_argTypeRefreshMainInterface, 1);
+                    VAPI_SEND_MESSAGE_OF(m_slots[m_mode].iface)(
+                        m_slots[m_mode].iface, 23, m_slots[m_mode].iface->GetSelectedEntityId(), 0, "l", 1);
                     coreSettings = (ENGINE_CONFIG *)m_api->GetGameConfig();
                     if (coreSettings->antialiasModeBytes[0] & 1)
                         m_service->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
@@ -267,7 +266,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 unk_330 = 0;
                 if (m_returnToMenu)
                 {
-                    SetCoreMenu(this, g_menuReturn, 1);
+                    SetCoreMenu(this, "menu", 1);
                 }
                 m_slots[0].iface->SetWatcherLimit(-1);
                 break;
@@ -429,8 +428,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 m_cinemaMenu = 0;
                 m_api->SetWorldState(2, m_slots[0].handle, 0);
                 VAPI_SEND_MESSAGE_OF(m_slots[m_mode].iface)(m_slots[m_mode].iface, 23,
-                                                            m_slots[m_mode].iface->GetSelectedEntityId(), 0,
-                                                            g_argTypeRefreshSubInterface, 1);
+                                                            m_slots[m_mode].iface->GetSelectedEntityId(), 0, "l", 1);
                 coreSettings = (ENGINE_CONFIG *)m_api->GetGameConfig();
                 if (coreSettings->antialiasModeBytes[0] & 1)
                     m_service->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
@@ -537,12 +535,12 @@ long LCORE::ProcessMessage(LPBYTE pMData)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace((void *)g_lcoreProcessMessageName);
+        g_log->AppendTrace((void *)"LCORE::ProcessMessage(LPBYTE pMData)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)g_lcoreProcessMessageName);
+        g_log->AppendTrace((void *)"LCORE::ProcessMessage(LPBYTE pMData)");
         throw;
     }
     return 1;

@@ -3,8 +3,6 @@
 #include <string.h>
 #include "FORT.h"
 
-extern char g_lLFffFf[];
-
 void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCosine)
 {
     int slot;
@@ -90,8 +88,8 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
 
     if (m_smokeHandle != -1)
     {
-        m_api->Send_Message(0x0E, (dword)m_smokeHandle, m_id, g_lLFffFf, 300, 0x0F0700, shellPosX, shellPosY, shellPosZ,
-                            dirYawSin, dirYawCosine);
+        m_api->Send_Message(0x0E, (dword)m_smokeHandle, m_id, "l_l_fff_ff", 300, 0x0F0700, shellPosX, shellPosY,
+                            shellPosZ, dirYawSin, dirYawCosine);
     }
 
     ReleaseTargets(slot);

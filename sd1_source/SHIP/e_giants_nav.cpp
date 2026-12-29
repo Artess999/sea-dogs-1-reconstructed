@@ -602,7 +602,7 @@ void SHIP::OnWave(float value)
             PLAYER *player = m_owner;
             if (player && m_state.m_speed.z > 0.029999999f)
             {
-                m_soundService->PlaySoundByName(g_strSoundShip2Ship, (dword)&m_state.m_pos, 0);
+                m_soundService->PlaySoundByName("ship2ship", (dword)&m_state.m_pos, 0);
 
                 int hullMax = player->m_ship.m_hullMax;
                 int hullCur = player->m_ship.m_hullCur;
@@ -640,8 +640,8 @@ void SHIP::OnWave(float value)
     // Island / fort triangle collision block.
     // -----------------------------------------------------------------------
     dword typeIds[3];
-    typeIds[0] = m_api->FindResourceHandle(g_strEntityTypeIsland, 0);
-    typeIds[1] = m_api->FindResourceHandle(g_strEntityTypeFort, 0);
+    typeIds[0] = m_api->FindResourceHandle("island", 0);
+    typeIds[1] = m_api->FindResourceHandle("fort", 0);
     typeIds[2] = -1;
 
     if (m_owner && m_owner->m_ship.m_hullCur)
@@ -821,8 +821,8 @@ void SHIP::OnWave(float value)
 
                                             if (m_owner && m_state.m_speed.z > 0.029999999f)
                                             {
-                                                m_soundService->PlaySoundByName(g_strSoundShip2Island,
-                                                                                (dword)&m_state.m_pos, 0);
+                                                m_soundService->PlaySoundByName("ship2island", (dword)&m_state.m_pos,
+                                                                                0);
 
                                                 PLAYER *player = m_owner;
                                                 int hullMax = player->m_ship.m_hullMax;

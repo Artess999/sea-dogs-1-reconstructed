@@ -22,12 +22,12 @@ void CMainMap::GoGoGo()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logGoGoGo);
+        g_log->AppendTrace("void CMainMap::GoGoGo()");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logGoGoGo);
+        g_log->AppendTrace("void CMainMap::GoGoGo()");
         throw;
     }
 }

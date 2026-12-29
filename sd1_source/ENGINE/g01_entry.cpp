@@ -24,13 +24,13 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int)
     wc.hCursor = LoadCursorA(NULL, (LPCSTR)0x7F00);
     wc.hbrBackground = (HBRUSH)GetStockObject(4);
     wc.lpszMenuName = NULL;
-    wc.lpszClassName = g_strWindowClassName;
+    wc.lpszClassName = "Seadogs v 1.0";
     wc.hIconSm = LoadIconA(NULL, (LPCSTR)0x7F00);
 
     RegisterClassExA(&wc);
 
-    HWND hWnd = CreateWindowExA(0, g_strWindowClassName, g_strWindowClassName, WS_POPUP, 0, 0, 800, 600, NULL, NULL,
-                                hInstance, NULL);
+    HWND hWnd =
+        CreateWindowExA(0, "Seadogs v 1.0", "Seadogs v 1.0", WS_POPUP, 0, 0, 800, 600, NULL, NULL, hInstance, NULL);
     g_hWnd = hWnd;
     ShowWindow(hWnd, 1);
     UpdateWindow(hWnd);
@@ -180,7 +180,7 @@ MCIERROR ENGINE_MCI_VIDEO::Play(const char *fileName)
         m_device = 0;
     }
 
-    m_open.lpstrDeviceType = g_strMciDeviceAvivideo;
+    m_open.lpstrDeviceType = "avivideo";
     m_open.lpstrElementName = fileName;
     MCIERROR err = mciSendCommandA(0, MCI_OPEN, MCI_OPEN_TYPE | MCI_OPEN_ELEMENT, (DWORD_PTR)&m_open);
     mciGetErrorStringA(err, m_errorText, 0x100);

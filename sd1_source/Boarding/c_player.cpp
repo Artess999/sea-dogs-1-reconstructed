@@ -16,7 +16,7 @@ CBOARDING_PLAYER::CBOARDING_PLAYER(CBOARDING_HOOK *hook, PLAYER *player, CBOARDI
     m_modifierHeld = 0;
     const char *stepSound;
     if (g_boarding->IsFort())
-        stepSound = g_strStoneStepLeft;
+        stepSound = "stonestepl";
     else
     {
         stepSound = g_strWoodStepLeft;

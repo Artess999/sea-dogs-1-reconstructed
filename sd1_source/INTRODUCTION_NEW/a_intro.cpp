@@ -64,7 +64,7 @@ BOOL INTRODUCTION::Init(void *api)
     m_api->GetScreenSize(&m_size);
     INTRO_SIZE clientSize;
     m_api->GetScreenSize(&clientSize);
-    m_texture = m_renderApi->LoadTextureResource((dword)g_strToolbarWhiteZapolnenieTf);
+    m_texture = m_renderApi->LoadTextureResource((dword) "toolbar\\white-zapolnenie.tf");
 
     InitFace(&m_faces[0], 0x00FFFFFF, 0.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0xFF000000);
     InitFace(&m_faces[1], 0x00FFFFFF, (float)m_size.width, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0xFF000000);
@@ -93,7 +93,7 @@ BOOL INTRODUCTION::Init(void *api)
     font->m_scale = m_scaleY;
     m_font = font;
     m_api->SetupCursor(2, 0);
-    m_dispatch->Send_Message(0x205, 5, 0, g_strSll, strlen(g_strMain_2) + 1, (dword)g_strMain, 2, 100);
+    m_dispatch->Send_Message(0x205, 5, 0, "sll", strlen("Main") + 1, (dword) "Main", 2, 100);
     m_textBox = 0;
     m_wrapper = new UI_2D(m_api, 0);
     LoadConfig(-1);
@@ -108,8 +108,8 @@ BOOL INTRODUCTION::Init(void *api)
     m_baseAlpha = 1.2f;
     srand(GetTickCount());
     m_lastTime = GetTickCount();
-    m_navId = m_api->FindEntityByName(g_strNavigator, 0);
-    m_surfaceId = (dword)m_api->Send_Message(0x7EE, m_navId, 0, (char *)g_strLl, 1, 0x384);
+    m_navId = m_api->FindEntityByName("navigator", 0);
+    m_surfaceId = (dword)m_api->Send_Message(0x7EE, m_navId, 0, (char *)"ll", 1, 0x384);
     m_scroll = 0.0f;
     m_scrollDelay = 0.0f;
     m_shade = 255;
@@ -168,13 +168,13 @@ long INTRODUCTION::Execute(dword delta)
         m_baseAlpha = m_alpha;
         if (m_state == -1)
         {
-            m_api->Send_Command(0x11, 0, 0, g_strS, (dword)strlen(g_strNone_2) + 1, (dword)g_strNone);
+            m_api->Send_Command(0x11, 0, 0, "s", (dword)strlen("none") + 1, (dword) "none");
             m_api->SetupCursor(2, 0);
             m_dispatch->Send_Message(0xBC3, 5, 0, 0);
             ENGINE_CONFIG *gi = (ENGINE_CONFIG *)m_api->GetGameConfig();
             if ((gi->antialiasMode & 1) != 0)
                 m_renderApi->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
-            m_api->Send_Message(2030, m_navId, 0, (char *)g_strLl_2, (m_surfaceId == 0) ? 1 : 0, 900);
+            m_api->Send_Message(2030, m_navId, 0, (char *)"ll", (m_surfaceId == 0) ? 1 : 0, 900);
         }
         if (m_state == 1)
         {
@@ -276,38 +276,38 @@ int INTRODUCTION::LoadConfig(int recordIndex)
     m_fracRight = 0.8f;
     m_fracBottom = 0.8f;
     m_fontColor = 0xFFFFFF;
-    strcpy(m_fontName, g_strSeaDogs);
+    strcpy(m_fontName, "SeaDogs");
     m_fontSize = 45;
 
-    if (!idf.Open(g_strResourceWorldsIntroductionIdf))
+    if (!idf.Open("resource\\worlds\\INTRODUCTION.idf"))
         return 0;
 
     int rec = recordIndex;
     if (rec < 0)
-        rec = idf.FindRecord(g_strDefaultSettings);
+        rec = idf.FindRecord("default_settings");
     if (rec < 0)
         return 0;
 
     const char *fieldValue;
-    fieldValue = idf.FindField(rec, g_strRect);
+    fieldValue = idf.FindField(rec, "rect");
     if (fieldValue)
-        sscanf(fieldValue, g_strFormatFloat4, &m_fracLeft, &m_fracTop, &m_fracRight, &m_fracBottom);
-    fieldValue = idf.FindField(rec, g_strFont);
+        sscanf(fieldValue, "%f,%f,%f,%f", &m_fracLeft, &m_fracTop, &m_fracRight, &m_fracBottom);
+    fieldValue = idf.FindField(rec, "font");
     if (fieldValue)
-        sscanf(fieldValue, g_strFormatIntStr, &m_fontSize, m_fontName);
-    fieldValue = idf.FindField(rec, g_strRgb1);
+        sscanf(fieldValue, "%d,%s", &m_fontSize, m_fontName);
+    fieldValue = idf.FindField(rec, "rgb1");
     if (fieldValue)
     {
         int r, g, b;
-        sscanf(fieldValue, g_strFormatInt3, &r, &g, &b);
+        sscanf(fieldValue, "%d,%d,%d", &r, &g, &b);
         m_fontColor = (r & 0xFF) | ((g & 0xFF) << 8) | ((b & 0xFF) << 16);
     }
-    fieldValue = idf.FindField(rec, g_strTime2shade);
+    fieldValue = idf.FindField(rec, "time2shade");
     if (fieldValue)
-        sscanf(fieldValue, g_strFormatInt, &m_time2Shade);
-    fieldValue = idf.FindField(rec, g_strLineSpeed);
+        sscanf(fieldValue, "%d", &m_time2Shade);
+    fieldValue = idf.FindField(rec, "line_speed");
     if (fieldValue)
-        sscanf(fieldValue, g_fmtLineSpeed, &m_lineSpeed);
+        sscanf(fieldValue, "%f", &m_lineSpeed);
 
     m_rectA.left = (long)(m_size.width * m_fracLeft);
     m_rectA.right = (long)(m_size.width * m_fracRight);
@@ -335,16 +335,16 @@ int INTRODUCTION::LoadConfig(int recordIndex)
 void INTRODUCTION::LoadRecord(const char *name)
 {
     IDF idf;
-    if (idf.Open(g_strResourceWorldsIntroductionIdf_2))
+    if (idf.Open("resource\\worlds\\INTRODUCTION.idf"))
     {
         int rec = idf.FindRecord(name);
         if (rec >= 0)
         {
-            const char *music = idf.FindField(rec, g_strMusic);
+            const char *music = idf.FindField(rec, "music");
             if (music)
                 m_sound->PlayMusic((char *)music, 1);
 
-            const char *text = idf.FindField(rec, g_strText);
+            const char *text = idf.FindField(rec, "text");
             if (text)
             {
                 char *textData = LoadTextResource(text);
@@ -366,9 +366,9 @@ void INTRODUCTION::LoadRecord(const char *name)
                     lineText[m_textBox->m_lines[i].count] = 0;
                     m_lineIds[i] = (int)CreateManagedSurface(&lineRect);
                     IntroDrawText(m_font, m_textBox->m_fontName, m_textBox->m_fontSize, m_lineIds[i],
-                                  (int)(m_textX + centerX), m_textY, 1, 0, 0x80808, g_strFormatStr, lineText);
+                                  (int)(m_textX + centerX), m_textY, 1, 0, 0x80808, "%s", lineText);
                     IntroDrawText(m_font, m_textBox->m_fontName, m_textBox->m_fontSize, m_lineIds[i], (int)centerX, 0,
-                                  1, 0, m_textBox->m_color, g_strFormatStr_2, lineText);
+                                  1, 0, m_textBox->m_color, "%s", lineText);
                 }
                 idf.Close();
             }
@@ -390,7 +390,7 @@ long INTRODUCTION::ProcessMessage(LPBYTE pData)
             break;
         }
         case 23:
-            m_dispatch->Send_Message(0x205, 5, 0, g_strSll_2, strlen(g_strMain_4) + 1, (dword)g_strMain_3, 2, 600);
+            m_dispatch->Send_Message(0x205, 5, 0, "sll", strlen("Main") + 1, (dword) "Main", 2, 600);
             m_api->SetupCursor(2, 0);
             break;
     }
@@ -432,7 +432,7 @@ char *INTRODUCTION::LoadTextResource(const char *name)
         return 0;
 
     char Buffer[512];
-    sprintf(Buffer, g_strResourceTextsLangFile, gi->language, name);
+    sprintf(Buffer, "RESOURCE\\TEXTS\\%s\\%s", gi->language, name);
     HANDLE h = CreateFileA(Buffer, GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (h == INVALID_HANDLE_VALUE)
         return 0;

@@ -71,57 +71,57 @@
 // LIBRARY: cam_twn 0x10005a40 SYMBOL
 // _memcpy
 
-// GLOBAL: cam_twn 0x10009110
-const char g_funcInitName[32];
-// GLOBAL: cam_twn 0x10009130
-const char g_funcCheckName[26];
-// GLOBAL: cam_twn 0x1000914c
-const char g_funcExecuteName[34];
+// STRING: cam_twn 0x10009110
+// "BOOL CAM_TWN::Init(void * _API)"
+// STRING: cam_twn 0x10009130
+// "int CAM_TWN::CheckZombi()"
+// STRING: cam_twn 0x1000914c
+// "long CAM_TWN::Execute(DWORD time)"
 // GLOBAL: cam_twn 0x10009170
 const char g_funcXyzName[96];
 // GLOBAL: cam_twn 0x100091d0
 const char g_funcSetVertName[97];
-// GLOBAL: cam_twn 0x10009234
-const char g_funcProcessName[66];
+// STRING: cam_twn 0x10009234
+// "long CAM_TWN::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)"
 // GLOBAL: cam_twn 0x10009278
 const char g_funcCheckPosName[43];
-// GLOBAL: cam_twn 0x100092a4
-const char g_funcFreePosName[47];
-// GLOBAL: cam_twn 0x100092d4
-const char g_funcProcessDataName[42];
+// STRING: cam_twn 0x100092a4
+// "float CAM_TWN::chaek_free_pos(int id1,int id2)"
+// STRING: cam_twn 0x100092d4
+// "long CAM_TWN::ProcessMessage(BYTE* pData)"
 
-// GLOBAL: cam_twn 0x1000b040
-char g_model[6];
-// GLOBAL: cam_twn 0x1000b048
-char g_ballCff[9];
-// GLOBAL: cam_twn 0x1000b054
-char g_zombi[6];
-// GLOBAL: cam_twn 0x1000b05c
-char g_drunkard[9];
-// GLOBAL: cam_twn 0x1000b068
-char g_manExec[4];
-// GLOBAL: cam_twn 0x1000b06c
-char g_lOn[2];
-// GLOBAL: cam_twn 0x1000b070
-char g_manOn[4];
-// GLOBAL: cam_twn 0x1000b074
-char g_lOff[2];
-// GLOBAL: cam_twn 0x1000b078
-char g_manOff[4];
-// GLOBAL: cam_twn 0x1000b07c
-char g_manDead[4];
-// GLOBAL: cam_twn 0x1000b080
-char g_manProcA[4];
-// GLOBAL: cam_twn 0x1000b084
-char g_manProcB[4];
-// GLOBAL: cam_twn 0x1000b0a4
-char g_controlsIni[26];
-// GLOBAL: cam_twn 0x1000b0c0
-char g_controlFormat[10];
-// GLOBAL: cam_twn 0x1000b0cc
-char g_controlsSection[9];
-// GLOBAL: cam_twn 0x1000b0d8
-char g_controlsValuesFormat[15];
+// STRING: cam_twn 0x1000b040
+// "model"
+// STRING: cam_twn 0x1000b048
+// "ball.cff"
+// STRING: cam_twn 0x1000b054
+// "zombi"
+// STRING: cam_twn 0x1000b05c
+// "drunkard"
+// STRING: cam_twn 0x1000b068
+// "man"
+// STRING: cam_twn 0x1000b06c
+// "l"
+// STRING: cam_twn 0x1000b070
+// "man"
+// STRING: cam_twn 0x1000b074
+// "l"
+// STRING: cam_twn 0x1000b078
+// "man"
+// STRING: cam_twn 0x1000b07c
+// "man"
+// STRING: cam_twn 0x1000b080
+// "man"
+// STRING: cam_twn 0x1000b084
+// "man"
+// STRING: cam_twn 0x1000b0a4
+// "RESOURCE\\INI\\controls.ini"
+// STRING: cam_twn 0x1000b0c0
+// "control%d"
+// STRING: cam_twn 0x1000b0cc
+// "Controls"
+// STRING: cam_twn 0x1000b0d8
+// "%d,%d,%d,%d,%d"
 // GLOBAL: cam_twn 0x1000bcb0
 LOG * g_log;
 // GLOBAL: cam_twn 0x1000bcb4

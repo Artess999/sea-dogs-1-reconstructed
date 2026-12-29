@@ -135,7 +135,7 @@ void NAVIGATOR::UpdateCompass()
                         && m_map.m_targets[targetIndex].m_alpha < 0.2f)
                     {
                         m_map.m_targets[targetIndex].m_alpha = 1.0f;
-                        m_soundService->PlaySoundByName(g_target2SoundName, 0, 0);
+                        m_soundService->PlaySoundByName("target2", 0, 0);
                     }
                 }
                 ++targetIndex;
@@ -151,11 +151,11 @@ int NAVIGATOR::LoadMap()
     int shipFilter[2];
     int hitResult[3];
     CVECTOR dir;
-    strcpy(m_world.m_mapPath, g_dglMapsDirPath);
+    strcpy(m_world.m_mapPath, "RESOURCE\\DGLMAPS\\");
     strcat(m_world.m_mapPath, m_world.m_mapName);
     strcat(m_world.m_mapPath, ".dlm");
 
-    if (!_strcmpi(m_world.m_mapName, g_oceanMapNameLoad))
+    if (!_strcmpi(m_world.m_mapName, "ocean"))
     {
         HANDLE file =
             CreateFileA(m_world.m_mapPath, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
@@ -241,7 +241,7 @@ int NAVIGATOR::LoadMap()
 
 int NAVIGATOR::BuildMapData()
 {
-    strcpy(m_world.m_mapPath, g_dglMapsDataDirPath);
+    strcpy(m_world.m_mapPath, "RESOURCE\\DGLMAPS\\");
     strcat(m_world.m_mapPath, m_world.m_mapName);
     strcat(m_world.m_mapPath, ".dlt");
 
@@ -280,7 +280,7 @@ int NAVIGATOR::BuildMapData()
     }
     hdr.size = 2 * sum;
 
-    int texId = (int)m_api2d->LoadSprite(g_landTexturePath);
+    int texId = (int)m_api2d->LoadSprite("land.tga");
     unsigned short *texData = (unsigned short *)m_api2d->LockSprite((dword)texId);
     unsigned short *mem = (unsigned short *)malloc(hdr.size);
     if (!mem)
@@ -389,10 +389,10 @@ void NAVIGATOR::SelectAmmo(char *name)
 {
     if (!m_ui.m_currentShip)
         return;
-    m_ui.m_ammoCounts[NAV_AMMO_CANNONBALLS] = m_ui.m_currentShip->GetItemCount(g_ammoItemNameCannonballs);
-    m_ui.m_ammoCounts[NAV_AMMO_GRAPES] = m_ui.m_currentShip->GetItemCount(g_ammoItemNameGrapes);
-    m_ui.m_ammoCounts[NAV_AMMO_KNIPPELS] = m_ui.m_currentShip->GetItemCount(g_ammoItemNameKnippels);
-    m_ui.m_ammoCounts[NAV_AMMO_BOMBS] = m_ui.m_currentShip->GetItemCount(g_ammoItemNameBombs);
+    m_ui.m_ammoCounts[NAV_AMMO_CANNONBALLS] = m_ui.m_currentShip->GetItemCount("Cannonballs");
+    m_ui.m_ammoCounts[NAV_AMMO_GRAPES] = m_ui.m_currentShip->GetItemCount("Grapes");
+    m_ui.m_ammoCounts[NAV_AMMO_KNIPPELS] = m_ui.m_currentShip->GetItemCount("Knippels");
+    m_ui.m_ammoCounts[NAV_AMMO_BOMBS] = m_ui.m_currentShip->GetItemCount("Bombs");
 
     int index = 0;
     while (index < 4 && _strcmpi(name, g_ammoItemNames[index]))
@@ -402,20 +402,19 @@ void NAVIGATOR::SelectAmmo(char *name)
     if (m_map.m_selectedAmmo != index && m_ui.m_ammoCounts[index] > 0)
     {
         m_map.m_selectedAmmo = index;
-        m_api->Send_Message(2028, (dword)m_ui.m_selectedAmmoType, 0, g_selectedAmmoEventFormat, (dword)strlen(name) + 1,
-                            name);
+        m_api->Send_Message(2028, (dword)m_ui.m_selectedAmmoType, 0, "s", (dword)strlen(name) + 1, name);
         strcpy(m_ui.m_currentShip->m_ship.m_ammoName, g_ammoItemNames[m_map.m_selectedAmmo]);
         IDF idf;
-        idf.Open(g_goodsIdfPath);
-        int rec = idf.FindRecord(g_fieldName, name);
-        g_fireRangeModifier = (float)strtod(idf.FindField(rec, g_fieldFireRangeModifier), 0);
+        idf.Open("resource\\worlds\\goods.idf");
+        int rec = idf.FindRecord("name", name);
+        g_fireRangeModifier = (float)strtod(idf.FindField(rec, "firerange_modificator"), 0);
         idf.Close();
     }
 }
 
 int NAVIGATOR::InitMapTexture(char *)
 {
-    strcpy(m_world.m_mapPath, g_dglMapsTextureDirPath);
+    strcpy(m_world.m_mapPath, "RESOURCE\\DGLMAPS\\");
     strcat(m_world.m_mapPath, m_world.m_mapName);
     strcat(m_world.m_mapPath, ".dlt");
 
@@ -424,7 +423,7 @@ int NAVIGATOR::InitMapTexture(char *)
     if (file == INVALID_HANDLE_VALUE)
         return 0;
 
-    m_renderService->LoadTexture((dword)g_mapTextureFile, (dword)&m_map.m_mapTextureId);
+    m_renderService->LoadTexture((dword) "t256x256.tf", (dword)&m_map.m_mapTextureId);
     if (m_map.m_mapTextureId < 0)
         return 0;
 
@@ -534,7 +533,7 @@ int NAVIGATOR::BuildMapMask()
 void NAVIGATOR::UpdateTargets(int delta)
 {
     int idx;
-    if (!_strcmpi(m_world.m_mapName, g_oceanMapNameSkipTargets))
+    if (!_strcmpi(m_world.m_mapName, "ocean"))
         return;
 
     if (!m_ui.m_filterEnemies)
@@ -922,7 +921,7 @@ int NAVIGATOR::SendTargetEvent(NAV_EVENT_PACKET *data, int, int)
         dword m_words[(0x800 - sizeof(MESSAGE)) / sizeof(dword)];
     };
 
-    int id = (int)m_api->FindEntityByName(g_planeEntityNameSendTarget, 0);
+    int id = (int)m_api->FindEntityByName("plane", 0);
     if (id > 0)
     {
         MESSAGE_HEAD header = data->m_message.head;
@@ -962,8 +961,8 @@ CVECTOR *NAVIGATOR::FindNearbyPoint(CVECTOR *out, int id, CVECTOR *locate)
 {
     CVECTOR origin = *locate;
     int ids[10];
-    ids[0] = (int)m_api->FindEntityByName(g_islandEntityNameNearby, 0);
-    ids[1] = (int)m_api->FindEntityByName(g_fortEntityNameNearby, 0);
+    ids[0] = (int)m_api->FindEntityByName("island", 0);
+    ids[1] = (int)m_api->FindEntityByName("fort", 0);
     ids[2] = -1;
     if (ids[0] >= 0)
         m_renderService->UpdateEntityTransform((dword)ids[0]);
@@ -973,15 +972,15 @@ CVECTOR *NAVIGATOR::FindNearbyPoint(CVECTOR *out, int id, CVECTOR *locate)
     int ringRadius = 1;
     int coordinateRadius = 1;
     if (g_gridStep <= 0.0f)
-        throw g_errorGridStepNonPositive;
+        throw "GRID_STEP <= 0";
     if (NavIsBadFloat(&g_gridStep))
-        throw g_errorGridStepNan;
+        throw "GRID_STEP is NAN";
     if (NavIsBadFloat(&locate->x))
-        throw g_errorLocateXNan;
+        throw "locate->x is NAN";
     if (NavIsBadFloat(&locate->y))
-        throw g_errorLocateYNan;
+        throw "locate->y is NAN";
     if (NavIsBadFloat(&locate->z))
-        throw g_errorLocateZNan;
+        throw "locate->z is NAN";
 
     int iteration = 0;
     float offset;
@@ -989,7 +988,7 @@ CVECTOR *NAVIGATOR::FindNearbyPoint(CVECTOR *out, int id, CVECTOR *locate)
     while (1)
     {
         if (iteration > 0xFFFF)
-            throw g_errorIterationOverflow;
+            throw "65535";
         ++iteration;
         pos = origin;
         dword scanExtents[3];
@@ -1101,7 +1100,7 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
             float evInit = 0.1f;
             if (m_ui.m_viewMap.m_mode == 2)
                 evInit = 0.0f;
-            m_api->Send_Message(14, (dword)m_map.m_currentId, 0, g_eventFormatShipFloat, evInit);
+            m_api->Send_Message(14, (dword)m_map.m_currentId, 0, "f", evInit);
             SHIP *updatedCur = (SHIP *)m_api->GetEntity((dword)m_map.m_currentId);
             if (updatedCur)
                 g_gridStep = updatedCur->m_boundsB.z * 4.3000002f;
@@ -1167,7 +1166,7 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
             cur->m_value[4] = shipHeading;
             m_renderService->UpdateEntityTransform((dword)m_map.m_currentId);
 
-            int shipClassId = (int)m_api->FindResourceHandle(g_shipEntityName, 0);
+            int shipClassId = (int)m_api->FindResourceHandle("ship", 0);
             int friendlyCount = 0;
             for (int t = 0; t < m_map.m_targetCount; ++t)
             {
@@ -1275,8 +1274,7 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                         m_map.m_selectedTargetId = m_map.m_targets[ti].id;
                         te->m_value[4] = (float)(randomAngle2 - 3) + shipHeading + 3.141592653589793;
                         NAV_EVENT_PACKET *eventPacket = (NAV_EVENT_PACKET *)m_api->Send_Event_For_Reply(
-                            2007, (dword)m_map.m_targets[ti].id, (dword)m_id, g_targetFortEventFormat, 2,
-                            (dword)m_map.m_fortId);
+                            2007, (dword)m_map.m_targets[ti].id, (dword)m_id, "ll", 2, (dword)m_map.m_fortId);
                         SendTargetEvent(eventPacket, 4, 0);
                         evArg = 0.0f;
                         --m_ui.m_fantomCount;
@@ -1295,7 +1293,7 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                     te->m_value[4] = shipHeading;
                 }
 
-                m_api->Send_Message(14, (dword)m_map.m_targets[ti].id, 0, g_eventFormatTargetFloat, evArg);
+                m_api->Send_Message(14, (dword)m_map.m_targets[ti].id, 0, "f", evArg);
                 SHIP *updatedTargetEntity = (SHIP *)m_api->GetEntity((dword)m_map.m_targets[ti].id);
                 if (updatedTargetEntity)
                     g_gridStep = updatedTargetEntity->m_boundsB.z * 4.0f;
@@ -1316,7 +1314,7 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                 int targetId = listA[li];
                 m_map.m_selectedTargetId = targetId;
                 NAV_EVENT_PACKET *eventPacket2 = (NAV_EVENT_PACKET *)m_api->Send_Event_For_Reply(
-                    2007, (dword)targetId, (dword)m_id, g_targetLinkEventFormat, 2, (dword)linkedTargetId);
+                    2007, (dword)targetId, (dword)m_id, "ll", 2, (dword)linkedTargetId);
                 if (m_map.m_skyEvent.m_state != 9)
                     SendTargetEvent(eventPacket2, 2, 0);
             }
@@ -1325,14 +1323,12 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
             {
                 int shipEntityId = m_ui.m_currentShip->m_profile.m_nodeHandle;
                 if (shipEntityId >= 0)
-                    m_api->Send_Message(1640, (dword)shipEntityId, 0, g_eventFormatShipSkyEvent,
-                                        m_map.m_skyEvent.m_name);
+                    m_api->Send_Message(1640, (dword)shipEntityId, 0, "l", m_map.m_skyEvent.m_name);
                 for (int j = 0; j < 8; ++j)
                 {
                     PLAYER *p = m_ui.m_currentShip->m_children[j];
                     if (p && p->m_profile.m_nodeHandle >= 0)
-                        m_api->Send_Message(1640, p->m_profile.m_nodeHandle, 0, g_eventFormatAbordageSkyEvent,
-                                            m_map.m_skyEvent.m_name);
+                        m_api->Send_Message(1640, p->m_profile.m_nodeHandle, 0, "l", m_map.m_skyEvent.m_name);
                 }
             }
 

@@ -25,7 +25,7 @@ FONT::FONT(VAPI *api, API2D *)
     m_api2d = reinterpret_cast<API2D *>(m_api->GetService(m_api->GetLayerId(), 1));
     if (m_api && m_api2d)
     {
-        m_path = new LOCALIZED_PATH(g_strFontsIni, g_strResourceIni_3, g_fontLanguage);
+        m_path = new LOCALIZED_PATH("fonts.ini", "RESOURCE\\INI\\", g_fontLanguage);
         m_tail.m_fontCount = 0;
         m_scale = 1.0f;
         m_surface = m_api2d->CreateSprite(&rc);
@@ -38,7 +38,7 @@ FONT::FONT(VAPI *api, API2D *)
     }
     else
     {
-        OutputDebugStringA(g_strErrorNewfontApiApi2dNull);
+        OutputDebugStringA("ERROR: Newfont - API || API2D == NULL\n");
     }
 }
 
@@ -72,7 +72,7 @@ int FONT::GetFont(char *faceName, int size)
     ENGINE_CONFIG *info = reinterpret_cast<ENGINE_CONFIG *>(m_api->GetGameConfig());
     if (info)
     {
-        sscanf(((LOCALIZED_PATH *)m_path)->GetKey(info->language, faceName), g_strFormatFontSpec, &userScale, &cWeight,
+        sscanf(((LOCALIZED_PATH *)m_path)->GetKey(info->language, faceName), "%f,%d,%d,%s", &userScale, &cWeight,
                &charset, pszFaceName);
     }
 
@@ -92,7 +92,7 @@ int FONT::GetFont(char *faceName, int size)
     m_fonts[index].height = height;
     strcpy(m_fonts[index].faceName, faceName);
     m_fonts[index].bold = 0;
-    if (!_strcmpi(_strlwr(m_fonts[index].faceName), g_strBoldFontName))
+    if (!_strcmpi(_strlwr(m_fonts[index].faceName), "seadogs"))
         m_fonts[index].bold = 1;
 
     HGDIOBJ oldFont = SelectObject(m_hdc, m_fonts[index].font);

@@ -58,7 +58,7 @@ void RansackShipExchange::Create()
     m_ui2d = new UI_2D(g_api, 0);
     m_host = reinterpret_cast<VAPI *>(VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 3018, 5, 0, 0));
 
-    m_backgroundSurface = RansackLoadImage(g_ransackPath->GetKey(g_strShipExchange, g_strBackground_2), g_pathPrefix);
+    m_backgroundSurface = RansackLoadImage(g_ransackPath->GetKey("ShipExchange", "background"), g_pathPrefix);
     m_offsetX = 0;
     m_offsetY = 0;
     m_ui2d->SetViewport(0, 0);
@@ -69,152 +69,149 @@ void RansackShipExchange::Create()
     RansackBlitRect(secondSurface, m_backgroundSurface, (RECT *)&g_screenLeft, 0);
     m_backgroundSurface = secondSurface;
 
-    m_editHelp = (CEdit *)RansackCreateText(g_strCommon_6, g_strEditHelp, m_backgroundSurface, 0,
+    m_editHelp = (CEdit *)RansackCreateText("Common", "EditHelp", m_backgroundSurface, 0,
                                             (int)RansackShipExchangeEditNotify, (int)this, m_ui2d);
 
-    RansackCreateButton(g_strTransfer, g_strLbExit, m_backgroundSurface, 0, 0, 15, (int)RansackShipExchangeButtonNotify,
+    RansackCreateButton("Transfer", "lb_Exit", m_backgroundSurface, 0, 0, 15, (int)RansackShipExchangeButtonNotify,
                         (int)this, reinterpret_cast<char *>(&m_buttonSlots[0]), m_ui2d);
-    RansackCreateButton(g_strTransfer_2, g_strLbGoods, m_backgroundSurface, 2, 0, 15,
-                        (int)RansackShipExchangeButtonNotify, (int)this, reinterpret_cast<char *>(&m_buttonSlots[2]),
-                        m_ui2d);
-    RansackCreateButton(g_strShipExchange_2, g_strLbChangeShip, m_backgroundSurface, 3, 0, 15,
+    RansackCreateButton("Transfer", "lb_Goods", m_backgroundSurface, 2, 0, 15, (int)RansackShipExchangeButtonNotify,
+                        (int)this, reinterpret_cast<char *>(&m_buttonSlots[2]), m_ui2d);
+    RansackCreateButton("ShipExchange", "lb_ChangeShip", m_backgroundSurface, 3, 0, 15,
                         (int)RansackShipExchangeButtonNotify, (int)this, reinterpret_cast<char *>(&m_buttonSlots[3]),
                         m_ui2d);
 
-    RansackParseFormat(g_strShipExchange_3, g_strTitle0, m_backgroundSurface,
-                       reinterpret_cast<char *>(&m_titleDescs[0]));
-    RansackSyncLayoutRect(g_strCommon_7, g_strVignetteMain, m_backgroundSurface);
-    RansackSyncLayoutRect(g_strShipExchange_4, g_strVignette0, m_backgroundSurface);
-    RansackSyncLayoutRect(g_strShipExchange_5, g_strVignette1, m_backgroundSurface);
-    RansackSyncLayoutRect(g_strCommon_8, g_strVignetteDesc, m_backgroundSurface);
+    RansackParseFormat("ShipExchange", "title0", m_backgroundSurface, reinterpret_cast<char *>(&m_titleDescs[0]));
+    RansackSyncLayoutRect("Common", "vignette_main", m_backgroundSurface);
+    RansackSyncLayoutRect("ShipExchange", "vignette0", m_backgroundSurface);
+    RansackSyncLayoutRect("ShipExchange", "vignette1", m_backgroundSurface);
+    RansackSyncLayoutRect("Common", "vignette_desc", m_backgroundSurface);
 
     for (int i = 1; i < 64; ++i)
     {
-        sprintf(buffer, g_strTitleD, i);
-        if (!RansackParseFormat(g_strShipExchange_6, buffer, m_backgroundSurface,
+        sprintf(buffer, "title%d", i);
+        if (!RansackParseFormat("ShipExchange", buffer, m_backgroundSurface,
                                 reinterpret_cast<char *>(&m_titleDescs[i])))
             break;
     }
 
-    RansackCreateButton(g_strShipExchange_7, g_strLbCurrentShip, m_backgroundSurface, 4, 0, 15,
+    RansackCreateButton("ShipExchange", "lb_CurrentShip", m_backgroundSurface, 4, 0, 15,
                         (int)RansackShipExchangeButtonNotify, (int)this, reinterpret_cast<char *>(&m_buttonSlots[4]),
                         m_ui2d);
-    RansackCreateButton(g_strShipExchange_8, g_strLbTargetShip, m_backgroundSurface, 5, 0, 15,
+    RansackCreateButton("ShipExchange", "lb_TargetShip", m_backgroundSurface, 5, 0, 15,
                         (int)RansackShipExchangeButtonNotify, (int)this, reinterpret_cast<char *>(&m_buttonSlots[5]),
                         m_ui2d);
-    RansackCreateButton(g_strShipExchange_9, g_strLbTakePrize, m_backgroundSurface, 6, 0, 15,
+    RansackCreateButton("ShipExchange", "lb_TakePrize", m_backgroundSurface, 6, 0, 15,
                         (int)RansackShipExchangeButtonNotify, (int)this, reinterpret_cast<char *>(&m_buttonSlots[6]),
                         m_ui2d);
-    RansackCreateButton(g_strShipExchange_10, g_strLbDescUp, m_backgroundSurface, 7, 0, 31,
+    RansackCreateButton("ShipExchange", "lb_DescUp", m_backgroundSurface, 7, 0, 31,
                         (int)RansackShipExchangeButtonNotify, (int)this, reinterpret_cast<char *>(&m_buttonSlots[7]),
                         m_ui2d);
-    RansackCreateButton(g_strShipExchange_11, g_strLbDescDown, m_backgroundSurface, 8, 0, 31,
+    RansackCreateButton("ShipExchange", "lb_DescDown", m_backgroundSurface, 8, 0, 31,
                         (int)RansackShipExchangeButtonNotify, (int)this, reinterpret_cast<char *>(&m_buttonSlots[8]),
                         m_ui2d);
 
-    m_editCenterSType = (CEdit *)RansackCreateText(g_strShipExchange_12, g_strEditCenterSType, m_backgroundSurface, 0,
+    m_editCenterSType = (CEdit *)RansackCreateText("ShipExchange", "EditCenterSType", m_backgroundSurface, 0,
                                                    (int)RansackShipExchangeEditNotify, (int)this, m_ui2d);
-    m_editCenterSName = (CEdit *)RansackCreateText(g_strShipExchange_13, g_strEditCenterSName, m_backgroundSurface, 0,
+    m_editCenterSName = (CEdit *)RansackCreateText("ShipExchange", "EditCenterSName", m_backgroundSurface, 0,
                                                    (int)RansackShipExchangeEditNotify, (int)this, m_ui2d);
 
-    RansackLoadLayoutRect(g_strShipExchange_14, g_strRamka, -1, 0, 0, m_backgroundSurface, 0);
+    RansackLoadLayoutRect("ShipExchange", "ramka", -1, 0, 0, m_backgroundSurface, 0);
 
-    m_editChar =
-        (CEdit *)RansackCreateText(g_strShipExchange_15, g_strEditChar, m_backgroundSurface, 0, 0, (int)this, m_ui2d);
-    m_editDesc = (CEdit *)RansackCreateText(g_strShipExchange_16, g_strEditDesc, m_backgroundSurface, 0,
+    m_editChar = (CEdit *)RansackCreateText("ShipExchange", "EditChar", m_backgroundSurface, 0, 0, (int)this, m_ui2d);
+    m_editDesc = (CEdit *)RansackCreateText("ShipExchange", "EditDesc", m_backgroundSurface, 0,
                                             (int)RansackDrawTextBlock, (int)this, m_ui2d);
     m_editDesc->SetInputEnabled(0);
 
     for (int shipSlot = 0; shipSlot < 32; ++shipSlot)
     {
-        sprintf(buffer, g_strSShipD, shipSlot);
-        RansackParseFormatEx(g_strShipExchange_17, buffer, m_backgroundSurface, format, 0, 0, 1, 1);
+        sprintf(buffer, "s_ship%d", shipSlot);
+        RansackParseFormatEx("ShipExchange", buffer, m_backgroundSurface, format, 0, 0, 1, 1);
     }
 
-    g_ransackPath->GetIntList(g_strShipExchange_18, g_strSRect, (int *)&m_shipRect, 0);
+    g_ransackPath->GetIntList("ShipExchange", "s_rect", (int *)&m_shipRect, 0);
     RansackScaleRect(&m_shipRect);
 
-    RansackParseFormatEx(g_strShipExchange_19, g_strSType, m_backgroundSurface,
-                         reinterpret_cast<char *>(&m_statTexts[20]), 0, 0, 1, 0);
-    RansackParseFormatEx(g_strShipExchange_20, g_strSClass, m_backgroundSurface,
-                         reinterpret_cast<char *>(&m_statTexts[0]), 0, 0, 1, 0);
-    RansackParseFormatEx(g_strShipExchange_21, g_strSHitpoints, m_backgroundSurface,
-                         reinterpret_cast<char *>(&m_statTexts[1]), 0, 0, 1, 0);
-    RansackParseFormatEx(g_strShipExchange_22, g_strSSpeedrate, m_backgroundSurface,
-                         reinterpret_cast<char *>(&m_statTexts[2]), 0, 0, 1, 0);
-    RansackParseFormatEx(g_strShipExchange_23, g_strSTurnrate, m_backgroundSurface,
-                         reinterpret_cast<char *>(&m_statTexts[3]), 0, 0, 1, 0);
-    RansackParseFormatEx(g_strShipExchange_24, g_strSMaxcrew, m_backgroundSurface,
-                         reinterpret_cast<char *>(&m_statTexts[4]), 0, 0, 1, 0);
-    RansackParseFormatEx(g_strShipExchange_25, g_strSMincrew, m_backgroundSurface,
-                         reinterpret_cast<char *>(&m_statTexts[5]), 0, 0, 1, 0);
-    RansackParseFormatEx(g_strShipExchange_26, g_strSCapacity, m_backgroundSurface,
-                         reinterpret_cast<char *>(&m_statTexts[6]), 0, 0, 1, 0);
-    RansackParseFormatEx(g_strShipExchange_27, g_strSGunports, m_backgroundSurface,
-                         reinterpret_cast<char *>(&m_statTexts[19]), 0, 0, 1, 0);
-    RansackParseFormatEx(g_strShipExchange_28, g_strSWeight, m_backgroundSurface,
-                         reinterpret_cast<char *>(&m_statTexts[15]), 0, 0, 1, 0);
-    RansackParseFormatEx(g_strShipExchange_29, g_strSHull, m_backgroundSurface,
-                         reinterpret_cast<char *>(&m_statTexts[12]), 0, 0, 1, 0);
-    RansackParseFormatEx(g_strShipExchange_30, g_strSRig, m_backgroundSurface,
-                         reinterpret_cast<char *>(&m_statTexts[13]), 0, 0, 1, 0);
-    RansackParseFormatEx(g_strShipExchange_31, g_strSShipTypeName, m_backgroundSurface,
+    RansackParseFormatEx("ShipExchange", "s_type", m_backgroundSurface, reinterpret_cast<char *>(&m_statTexts[20]), 0,
+                         0, 1, 0);
+    RansackParseFormatEx("ShipExchange", "s_class", m_backgroundSurface, reinterpret_cast<char *>(&m_statTexts[0]), 0,
+                         0, 1, 0);
+    RansackParseFormatEx("ShipExchange", "s_hitpoints", m_backgroundSurface, reinterpret_cast<char *>(&m_statTexts[1]),
+                         0, 0, 1, 0);
+    RansackParseFormatEx("ShipExchange", "s_speedrate", m_backgroundSurface, reinterpret_cast<char *>(&m_statTexts[2]),
+                         0, 0, 1, 0);
+    RansackParseFormatEx("ShipExchange", "s_turnrate", m_backgroundSurface, reinterpret_cast<char *>(&m_statTexts[3]),
+                         0, 0, 1, 0);
+    RansackParseFormatEx("ShipExchange", "s_maxcrew", m_backgroundSurface, reinterpret_cast<char *>(&m_statTexts[4]), 0,
+                         0, 1, 0);
+    RansackParseFormatEx("ShipExchange", "s_mincrew", m_backgroundSurface, reinterpret_cast<char *>(&m_statTexts[5]), 0,
+                         0, 1, 0);
+    RansackParseFormatEx("ShipExchange", "s_capacity", m_backgroundSurface, reinterpret_cast<char *>(&m_statTexts[6]),
+                         0, 0, 1, 0);
+    RansackParseFormatEx("ShipExchange", "s_gunports", m_backgroundSurface, reinterpret_cast<char *>(&m_statTexts[19]),
+                         0, 0, 1, 0);
+    RansackParseFormatEx("ShipExchange", "s_weight", m_backgroundSurface, reinterpret_cast<char *>(&m_statTexts[15]), 0,
+                         0, 1, 0);
+    RansackParseFormatEx("ShipExchange", "s_Hull", m_backgroundSurface, reinterpret_cast<char *>(&m_statTexts[12]), 0,
+                         0, 1, 0);
+    RansackParseFormatEx("ShipExchange", "s_Rig", m_backgroundSurface, reinterpret_cast<char *>(&m_statTexts[13]), 0, 0,
+                         1, 0);
+    RansackParseFormatEx("ShipExchange", "s_ShipTypeName", m_backgroundSurface,
                          reinterpret_cast<char *>(&m_statTexts[14]), 0, 0, 1, 0);
 
     m_shipCountPlus3 = g_worldData->m_shipCount + 3;
-    g_ransackPath->ReadKey(g_strShipExchange_32, g_strTGold, m_goldText);
+    g_ransackPath->ReadKey("ShipExchange", "t_gold", m_goldText);
 
     for (int ship = 0; ship < g_worldData->m_shipCount; ++ship)
     {
-        sprintf(buffer, g_strResourceTextsGoodsShipsNme, g_gameInfo->language, g_worldData->m_ships[ship].m_filename);
+        sprintf(buffer, "resource\\TEXTS\\%s\\GOODS\\SHIPS\\%s.nme", g_gameInfo->language,
+                g_worldData->m_ships[ship].m_filename);
         RansackReadFile(buffer, m_shipNames[ship], 0x40);
     }
     for (int shipDesc = 0; shipDesc < g_worldData->m_shipCount; ++shipDesc)
     {
-        sprintf(buffer, g_strResourceTextsGoodsShipsTxt, g_gameInfo->language,
+        sprintf(buffer, "resource\\TEXTS\\%s\\GOODS\\SHIPS\\%s.txt", g_gameInfo->language,
                 g_worldData->m_ships[shipDesc].m_filename);
         RansackReadFile(buffer, m_shipDescriptions[shipDesc], 0x200);
     }
 
-    m_editHullPercent[0] = (CEdit *)RansackCreateText(g_strShipExchange_33, g_strEditHullPercent, m_backgroundSurface,
-                                                      0, (int)RansackShipExchangeEditNotify, (int)this, m_ui2d);
-    m_editRigPercent[0] = (CEdit *)RansackCreateText(g_strShipExchange_34, g_strEditRigPercent, m_backgroundSurface, 0,
+    m_editHullPercent[0] = (CEdit *)RansackCreateText("ShipExchange", "EditHullPercent", m_backgroundSurface, 0,
+                                                      (int)RansackShipExchangeEditNotify, (int)this, m_ui2d);
+    m_editRigPercent[0] = (CEdit *)RansackCreateText("ShipExchange", "EditRigPercent", m_backgroundSurface, 0,
                                                      (int)RansackShipExchangeEditNotify, (int)this, m_ui2d);
-    m_editHullHP[0] = (CEdit *)RansackCreateText(g_strShipExchange_35, g_strEditHullHP, m_backgroundSurface, 0,
+    m_editHullHP[0] = (CEdit *)RansackCreateText("ShipExchange", "EditHullHP", m_backgroundSurface, 0,
                                                  (int)RansackShipExchangeEditNotify, (int)this, m_ui2d);
-    m_editRigHP[0] = (CEdit *)RansackCreateText(g_strShipExchange_36, g_strEditRigHP, m_backgroundSurface, 0,
+    m_editRigHP[0] = (CEdit *)RansackCreateText("ShipExchange", "EditRigHP", m_backgroundSurface, 0,
                                                 (int)RansackShipExchangeEditNotify, (int)this, m_ui2d);
-    m_editHullRepair[0] = (CEdit *)RansackCreateText(g_strShipExchange_37, g_strEditHullRepair, m_backgroundSurface, 0,
+    m_editHullRepair[0] = (CEdit *)RansackCreateText("ShipExchange", "EditHullRepair", m_backgroundSurface, 0,
                                                      (int)RansackShipExchangeEditNotify, (int)this, m_ui2d);
-    m_editRigRepair[0] = (CEdit *)RansackCreateText(g_strShipExchange_38, g_strEditRigRepair, m_backgroundSurface, 0,
+    m_editRigRepair[0] = (CEdit *)RansackCreateText("ShipExchange", "EditRigRepair", m_backgroundSurface, 0,
                                                     (int)RansackShipExchangeEditNotify, (int)this, m_ui2d);
-    m_editHullUpgrade[0] = (CEdit *)RansackCreateText(g_strShipExchange_39, g_strEditHullUpgrade, m_backgroundSurface,
-                                                      0, (int)RansackShipExchangeEditNotify, (int)this, m_ui2d);
-    m_editHullPercent[1] = (CEdit *)RansackCreateText(g_strShipExchange_40, g_strEditHullPercent1, m_backgroundSurface,
-                                                      0, (int)RansackShipExchangeEditNotify, (int)this, m_ui2d);
-    m_editRigPercent[1] = (CEdit *)RansackCreateText(g_strShipExchange_41, g_strEditRigPercent1, m_backgroundSurface, 0,
+    m_editHullUpgrade[0] = (CEdit *)RansackCreateText("ShipExchange", "EditHullUpgrade", m_backgroundSurface, 0,
+                                                      (int)RansackShipExchangeEditNotify, (int)this, m_ui2d);
+    m_editHullPercent[1] = (CEdit *)RansackCreateText("ShipExchange", "EditHullPercent1", m_backgroundSurface, 0,
+                                                      (int)RansackShipExchangeEditNotify, (int)this, m_ui2d);
+    m_editRigPercent[1] = (CEdit *)RansackCreateText("ShipExchange", "EditRigPercent1", m_backgroundSurface, 0,
                                                      (int)RansackShipExchangeEditNotify, (int)this, m_ui2d);
-    m_editHullHP[1] = (CEdit *)RansackCreateText(g_strShipExchange_42, g_strEditHullHP1, m_backgroundSurface, 0,
+    m_editHullHP[1] = (CEdit *)RansackCreateText("ShipExchange", "EditHullHP1", m_backgroundSurface, 0,
                                                  (int)RansackShipExchangeEditNotify, (int)this, m_ui2d);
-    m_editRigHP[1] = (CEdit *)RansackCreateText(g_strShipExchange_43, g_strEditRigHP1, m_backgroundSurface, 0,
+    m_editRigHP[1] = (CEdit *)RansackCreateText("ShipExchange", "EditRigHP1", m_backgroundSurface, 0,
                                                 (int)RansackShipExchangeEditNotify, (int)this, m_ui2d);
-    m_editHullRepair[1] = (CEdit *)RansackCreateText(g_strShipExchange_44, g_strEditHullRepair1, m_backgroundSurface, 0,
+    m_editHullRepair[1] = (CEdit *)RansackCreateText("ShipExchange", "EditHullRepair1", m_backgroundSurface, 0,
                                                      (int)RansackShipExchangeEditNotify, (int)this, m_ui2d);
-    m_editRigRepair[1] = (CEdit *)RansackCreateText(g_strShipExchange_45, g_strEditRigRepair1, m_backgroundSurface, 0,
+    m_editRigRepair[1] = (CEdit *)RansackCreateText("ShipExchange", "EditRigRepair1", m_backgroundSurface, 0,
                                                     (int)RansackShipExchangeEditNotify, (int)this, m_ui2d);
-    m_editHullUpgrade[1] = (CEdit *)RansackCreateText(g_strShipExchange_46, g_strEditHullUpgrade1, m_backgroundSurface,
-                                                      0, (int)RansackShipExchangeEditNotify, (int)this, m_ui2d);
+    m_editHullUpgrade[1] = (CEdit *)RansackCreateText("ShipExchange", "EditHullUpgrade1", m_backgroundSurface, 0,
+                                                      (int)RansackShipExchangeEditNotify, (int)this, m_ui2d);
 
-    strcpy(m_changeButtonText, g_strRansackChangeButClass);
+    strcpy(m_changeButtonText, "#RansackChangeButClass#");
     g_ransackPath->ResolveTemplate(m_changeButtonText);
-    strcpy(m_actionFormat, g_strRanShipBuyButClass);
+    strcpy(m_actionFormat, "#RanShip_BuyButClass#");
     g_ransackPath->ResolveTemplate(m_actionFormat);
-    g_ransackPath->ResolveKey(m_getShipButtonText, g_strRanSackGetShipButSkills);
-    strcpy(m_prizeButtonText, g_strRanShipPrizeButCrew);
+    g_ransackPath->ResolveKey(m_getShipButtonText, "RanSack_GetShipButSkills");
+    strcpy(m_prizeButtonText, "#RanShip_PrizeButCrew#");
     g_ransackPath->ResolveTemplate(m_prizeButtonText);
 
-    g_ransackPath->GetRectKey(g_strShipExchange_47, g_strShipspriteRect, (int *)&m_shipSpriteRect, g_uiScaleX,
-                              g_uiScaleY);
+    g_ransackPath->GetRectKey("ShipExchange", "shipsprite_rect", (int *)&m_shipSpriteRect, g_uiScaleX, g_uiScaleY);
     g_clearTargetHullOnExit = 1;
 }
 
@@ -228,7 +225,7 @@ void RansackShipExchange::UpdateShipDisplay(void *shipPtr)
     PLAYER *ship = static_cast<PLAYER *>(shipPtr);
     char buffer[256];
 
-    sprintf(buffer, g_strGoodsShipsSLgTga, ship->m_ship.m_model);
+    sprintf(buffer, "GOODS\\SHIPS\\%s_lg.tga", ship->m_ship.m_model);
     int image = RansackCreateImage(buffer, g_emptyShipImagePrefix);
     RansackBlitRect(m_screenSurface, image, &m_shipSpriteRect, 0);
     g_api2d->ReleaseSprite((dword)image);
@@ -300,71 +297,71 @@ int RansackShipExchange::UpdateShipInfo(void *shipPtr, int side)
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize - 2, m_screenSurface,
                     xOffset + m_statTexts[20].m_x, m_statTexts[20].m_y, (int)m_statTexts[20].m_flags, 1,
-                    m_statTexts[20].m_color, g_strFormatStr_10, m_shipNames[shipIndex]);
+                    m_statTexts[20].m_color, "%s", m_shipNames[shipIndex]);
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize, m_screenSurface,
                     xOffset + m_statTexts[0].m_x, m_statTexts[0].m_y, (int)m_statTexts[0].m_flags, 1,
-                    m_statTexts[0].m_color, g_strFormatInt_56, record->m_class);
+                    m_statTexts[0].m_color, "%d", record->m_class);
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize, m_screenSurface,
                     xOffset + m_statTexts[1].m_x, m_statTexts[1].m_y, (int)m_statTexts[1].m_flags, 1,
-                    m_statTexts[1].m_color, g_strFormatInt_57, static_cast<PLAYER *>(shipPtr)->m_ship.m_hullMax);
+                    m_statTexts[1].m_color, "%d", static_cast<PLAYER *>(shipPtr)->m_ship.m_hullMax);
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize, m_screenSurface,
                     xOffset + m_statTexts[2].m_x, m_statTexts[2].m_y, (int)m_statTexts[2].m_flags, 1,
-                    m_statTexts[2].m_color, g_strFormatFloat1, record->m_speedrate, m_statTexts[2].m_text);
+                    m_statTexts[2].m_color, "%.1f", record->m_speedrate, m_statTexts[2].m_text);
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize, m_screenSurface,
                     xOffset + m_statTexts[3].m_x, m_statTexts[3].m_y, (int)m_statTexts[3].m_flags, 1,
-                    m_statTexts[3].m_color, g_strFormatFloat1_2, record->m_turnrate);
+                    m_statTexts[3].m_color, "%.1f", record->m_turnrate);
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize, m_screenSurface,
                     xOffset + m_statTexts[4].m_x, m_statTexts[4].m_y, (int)m_statTexts[4].m_flags, 1,
-                    m_statTexts[4].m_color, g_strFormatInt_58, record->m_maxcrew, m_statTexts[4].m_text);
+                    m_statTexts[4].m_color, "%d", record->m_maxcrew, m_statTexts[4].m_text);
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize, m_screenSurface,
                     xOffset + m_statTexts[5].m_x, m_statTexts[5].m_y, (int)m_statTexts[5].m_flags, 1,
-                    m_statTexts[5].m_color, g_strFormatInt_59, record->m_mincrew, m_statTexts[5].m_text);
+                    m_statTexts[5].m_color, "%d", record->m_mincrew, m_statTexts[5].m_text);
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize, m_screenSurface,
                     xOffset + m_statTexts[6].m_x, m_statTexts[6].m_y, (int)m_statTexts[6].m_flags, 1,
-                    m_statTexts[6].m_color, g_strFormatInt_60, record->m_capacity, m_statTexts[6].m_text);
+                    m_statTexts[6].m_color, "%d", record->m_capacity, m_statTexts[6].m_text);
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize, m_screenSurface,
                     xOffset + m_statTexts[19].m_x, m_statTexts[19].m_y, (int)m_statTexts[19].m_flags, 1,
-                    m_statTexts[19].m_color, g_strFormatInt_61, record->m_cannonstotal);
+                    m_statTexts[19].m_color, "%d", record->m_cannonstotal);
 
     RansackDrawText(g_ransackFont, m_statTexts[14].m_fontName, m_statTexts[14].m_fontSize, m_screenSurface,
                     xOffset + m_statTexts[14].m_x, m_statTexts[14].m_y, (int)m_statTexts[14].m_flags, 1,
-                    m_statTexts[14].m_color, g_strFormatStr_11, static_cast<PLAYER *>(shipPtr)->m_ship.m_shipName);
+                    m_statTexts[14].m_color, "%s", static_cast<PLAYER *>(shipPtr)->m_ship.m_shipName);
 
-    strcpy(source, g_strRanShipHp);
+    strcpy(source, "#RanShipHP#");
     g_ransackPath->ResolveTemplate(source);
 
     static_cast<PLAYER *>(shipPtr)->m_rig.m_rigRatio =
         static_cast<PLAYER *>(shipPtr)->m_rig.m_curRig / static_cast<PLAYER *>(shipPtr)->m_rig.m_maxRig;
 
-    sprintf(buffer, g_strFormatFloat0Pct, static_cast<PLAYER *>(shipPtr)->m_ship.m_hullRatio * 100.0f);
+    sprintf(buffer, "%.0f%%", static_cast<PLAYER *>(shipPtr)->m_ship.m_hullRatio * 100.0f);
     m_editHullPercent[side]->SetText(buffer);
-    sprintf(buffer, g_strFormatFloat0Pct_2, static_cast<PLAYER *>(shipPtr)->m_rig.m_rigRatio * 100.0f);
+    sprintf(buffer, "%.0f%%", static_cast<PLAYER *>(shipPtr)->m_rig.m_rigRatio * 100.0f);
     m_editRigPercent[side]->SetText(buffer);
 
     sprintf(
-        buffer, g_strFormatParenIntIntStr,
+        buffer, "(%d/%d %s)",
         (int)(static_cast<PLAYER *>(shipPtr)->m_ship.m_hullMax * static_cast<PLAYER *>(shipPtr)->m_ship.m_hullRatio),
         static_cast<PLAYER *>(shipPtr)->m_ship.m_hullMax, source);
     m_editHullHP[side]->SetText(buffer);
 
-    sprintf(buffer, g_strFormatParenIntIntStr_2,
+    sprintf(buffer, "(%d/%d %s)",
             (int)(static_cast<PLAYER *>(shipPtr)->m_rig.m_maxRig * static_cast<PLAYER *>(shipPtr)->m_rig.m_rigRatio
                   * 100.0f),
             (int)(static_cast<PLAYER *>(shipPtr)->m_rig.m_maxRig * 100.0f), source);
     m_editRigHP[side]->SetText(buffer);
 
-    g_ransackPath->GetKeyInto(g_strShipExchange_48, g_strSHullRepair0, m_hullRepair0Text);
-    g_ransackPath->GetKeyInto(g_strShipExchange_49, g_strSHullRepair1, m_hullRepair1Text);
-    g_ransackPath->GetKeyInto(g_strShipExchange_50, g_strSRigRepair0, m_rigRepair0Text);
-    g_ransackPath->GetKeyInto(g_strShipExchange_51, g_strSRigRepair1, m_rigRepair1Text);
+    g_ransackPath->GetKeyInto("ShipExchange", "s_HullRepair0", m_hullRepair0Text);
+    g_ransackPath->GetKeyInto("ShipExchange", "s_HullRepair1", m_hullRepair1Text);
+    g_ransackPath->GetKeyInto("ShipExchange", "s_RigRepair0", m_rigRepair0Text);
+    g_ransackPath->GetKeyInto("ShipExchange", "s_RigRepair1", m_rigRepair1Text);
 }
 
 // ---------------------------------------------------------------------------
@@ -484,8 +481,8 @@ int RansackShipExchange::SwapShips()
         }
     }
 
-    m_host->Send_Message(0x7EB, m_host->FindEntityByName(g_strNavigator, 0), 0, g_strL, targetObject->m_cannonId);
-    m_host->Send_Message(0x7EC, targetObject->m_cannonId, 0, g_strS,
+    m_host->Send_Message(0x7EB, m_host->FindEntityByName("navigator", 0), 0, "l", targetObject->m_cannonId);
+    m_host->Send_Message(0x7EC, targetObject->m_cannonId, 0, "s",
                          (dword)(strlen(static_cast<PLAYER *>(g_ownShip)->m_ship.m_ammoName) + 1),
                          static_cast<PLAYER *>(g_ownShip)->m_ship.m_ammoName);
 
@@ -508,14 +505,13 @@ int RansackShipExchange::SwapShips()
     g_targetShipIndex = RansackFindShipIndex(static_cast<PLAYER *>(g_targetShip));
 
     int cameraNode = static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle;
-    m_host->Send_Message(0x7EA, m_host->FindEntityByName(g_strCameraFollow, 0), 0, g_strLl_2, 0, cameraNode);
+    m_host->Send_Message(0x7EA, m_host->FindEntityByName("camera_follow", 0), 0, "ll", 0, cameraNode);
 
     int currentObjectNode = static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle;
     SHIP *currentObject = reinterpret_cast<SHIP *>(m_host->GetEntity(currentObjectNode));
     if (currentObject)
     {
-        m_host->Send_Message(0x7EA, m_host->FindEntityByName(g_strCameraFollow_2, 0), 0, g_strLl_3, 1,
-                             currentObject->m_modelId);
+        m_host->Send_Message(0x7EA, m_host->FindEntityByName("camera_follow", 0), 0, "ll", 1, currentObject->m_modelId);
     }
 
     int ownShipNode = static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle;
@@ -529,7 +525,7 @@ int RansackShipExchange::SwapShips()
         m_host->Send_Message(0x669, targetShipNode, 0, 0);
     }
 
-    m_host->Send_Message(0x0E, m_host->FindEntityByName(g_strSquadControl, 0), 0, 0);
+    m_host->Send_Message(0x0E, m_host->FindEntityByName("squad_control", 0), 0, 0);
 
     int result = 6 - ((int)g_playerRankNum - 1) / 2;
     if (result < 1)
@@ -554,7 +550,7 @@ int __fastcall RansackShipExchangeEditNotify(CEdit *edit, RansackShipExchange *s
 
     int top = panel->m_rect.top;
     int lineHeight;
-    RansackMeasureText(g_ransackFont, panel->m_fontName, panel->m_fontSize, 1, g_strABCD_2, 0, &lineHeight);
+    RansackMeasureText(g_ransackFont, panel->m_fontName, panel->m_fontSize, 1, "ABCD", 0, &lineHeight);
 
     int lines = panel->m_lineCount;
     int visible = panel->m_visibleLines;
@@ -577,7 +573,7 @@ int __fastcall RansackShipExchangeEditNotify(CEdit *edit, RansackShipExchange *s
                 int x = (int)((panel->m_rect.left + panel->m_rect.right) * 0.5f);
                 int y = top + yOffset + lineHeight * (lineIndex - panel->m_topLine);
                 RansackDrawText(g_ransackFont, panel->m_fontName, panel->m_fontSize, self->m_screenSurface, x, y, 1, 1,
-                                panel->m_color, g_strFormatStr_12, text);
+                                panel->m_color, "%s", text);
             }
             ++lineIndex;
             result = panel->m_topLine + panel->m_visibleLines;
@@ -718,7 +714,7 @@ void __fastcall RansackShipExchangeButtonNotify(CButton *button, RansackShipExch
 
                     prizeShip->m_profile.m_nation = ownShip->m_profile.m_nation;
                     self->m_host->Send_Message(0x669, prizeShip->m_profile.m_nodeHandle, 0, 0);
-                    self->m_host->Send_Message(0x0E, self->m_host->FindEntityByName(g_strSquadControl_2, 0), 0, 0);
+                    self->m_host->Send_Message(0x0E, self->m_host->FindEntityByName("squad_control", 0), 0, 0);
                 }
                 self->m_redraw = 1;
                 return;

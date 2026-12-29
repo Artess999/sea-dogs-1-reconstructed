@@ -3,21 +3,10 @@
 #include <string.h>
 #include "TARGET.h"
 
-char g_strInterfaceIniPath[] = "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
-char g_iniTagOpenMarker[4] = "#";
 char g_iniTagDelimiter[4] = "#";
-char g_iniSectionName[8] = "main";
-char g_iniTagCloseMarker[4] = "#";
-char g_strIniKeyFormat[5] = "#%s#";
-char g_strIniKeyFormatUnused[5] = "#%s#";
 int g_dead40a = 0x40;
 int g_dead40b = 0x40;
 int g_dead40c = 0x40;
-char g_deadFormat1[12] = "%d,%d,%d,%d";
-char g_deadFormat2[15] = "%d,%d,%d,%d,%s";
-char g_deadFormat3[12] = "%d,%d,%d,%d";
-char g_deadFormat4[15] = "%d,%d,%d,%d,%s";
-char g_deadFormat5[6] = "%d,%d";
 
 static const char *__fastcall FindMarker(const char *text, const char *marker)
 {
@@ -91,7 +80,7 @@ LOCALIZED_PATH::LOCALIZED_PATH(const char *sub, const char *logic, const char *l
 
     m_ini[0] = 0;
     if (lang)
-        sprintf(m_ini, g_strInterfaceIniPath, lang);
+        sprintf(m_ini, "RESOURCE\\TEXTS\\%s\\INI\\interface.ini", lang);
 }
 
 void LOCALIZED_PATH::ResolveIni(char *source)
@@ -100,7 +89,7 @@ void LOCALIZED_PATH::ResolveIni(char *source)
     char keyName[1024];
     char returned[1024];
     memset(destination, 0, sizeof(destination));
-    const char *marker = FindMarker(source, g_iniTagOpenMarker);
+    const char *marker = FindMarker(source, "#");
     if (marker)
     {
         const char *cursor = source;
@@ -127,9 +116,9 @@ void LOCALIZED_PATH::ResolveIni(char *source)
                 cursor = 0;
             }
             returned[0] = 0;
-            GetPrivateProfileStringA(g_iniSectionName, keyName, Default.m_iniDefault, returned, 0x400, m_ini);
+            GetPrivateProfileStringA("main", keyName, Default.m_iniDefault, returned, 0x400, m_ini);
             strcat(destination, returned);
-            marker = FindMarker(cursor, g_iniTagCloseMarker);
+            marker = FindMarker(cursor, "#");
         } while (marker);
         if (cursor)
             strcat(destination, cursor);

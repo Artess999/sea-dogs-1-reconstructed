@@ -27,7 +27,7 @@ void __stdcall SetHelperScale(float sx, float sy)
 // 0x100118A0
 int __fastcall MenuFileExists(const char *name)
 {
-    FILE *f = fopen(name, g_strR);
+    FILE *f = fopen(name, "r");
     if (f)
     {
         fclose(f);
@@ -67,7 +67,7 @@ int __fastcall LoadSuffixedImage(const char *name, const char *suffix, const cha
     char buffer[256];
 
     CopyToken(name, base, &g_assetDelimiter);
-    sprintf(buffer, g_strFormatStr2, base, suffix);
+    sprintf(buffer, "%s%s", base, suffix);
     return LoadImageCached(buffer, prefix);
 }
 
@@ -343,7 +343,7 @@ void __fastcall SaveSurfaceAsTga(int surface, const char *filename)
     g_tgaHeader.width = (word)rect.right;
     g_tgaHeader.height = (word)rect.bottom;
 
-    FILE *stream = fopen(filename, g_strWB_2);
+    FILE *stream = fopen(filename, "w+b");
     if (!stream)
         return;
 

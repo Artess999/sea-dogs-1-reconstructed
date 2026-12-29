@@ -9,21 +9,8 @@
 
 // Module initialized data in reference address order.
 
-const char g_funcInit[] = "BOOL DAMAGE::Init(void * _API)";
-const char g_funcProcess[] = "long DAMAGE::ProcessMessage(BYTE* pData)";
-const char g_funcExecute[] = "long DAMAGE::Execute(DWORD DeltaTime)";
-const char g_funcRealize[] = "long DAMAGE::Realize(DWORD DeltaTime, long vp_ind)";
-const char g_funcCode[] = "DWORD DAMAGE::CodeDamageState(int trg, float tx, float ty)";
-const char g_funcDecode[] = "bool DAMAGE::DecodeDamageState(DWORD data, int &trg, float &tx, float &ty)";
 const char g_funcSetStain[] = "void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, "
                               "float z)";
-const char g_funcFreeStain[] = "void DAMAGE::FreeStain(UINT i)";
-const char g_funcFindFree[] = "int DAMAGE::FindFreeStain()";
-const char g_funcRestore[] = "void DAMAGE::RestoreStain(long geoID, DWORD state)";
-const char g_funcMoveByNormal[] = "void DAMAGE::MoveByNormal(UINT iTrg)";
-const char g_funcCopyVertex[] = "void DAMAGE::CopyVertex(TSET_VERTEX & vd, Vertex3DF & vs)";
-
-char g_holeTf[] = "hole.tf";
 
 LOG *g_log = 0;
 
@@ -72,7 +59,7 @@ BOOL DAMAGE::Init(void *_API)
 
         m_flags = 0x51;
 
-        dword texture = m_service->LoadTextureResource((dword)g_holeTf);
+        dword texture = m_service->LoadTextureResource((dword) "hole.tf");
         for (UINT i = 0; i < 16; ++i)
         {
             m_sets[i].m_texture = texture;
@@ -88,12 +75,12 @@ BOOL DAMAGE::Init(void *_API)
     catch (int e)
     {
         ((LOG *)g_log)->AppendTrace((void *)e);
-        ((LOG *)g_log)->AppendTrace((void *)g_funcInit);
+        ((LOG *)g_log)->AppendTrace((void *)"BOOL DAMAGE::Init(void * _API)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_funcInit);
+        ((LOG *)g_log)->AppendTrace((void *)"BOOL DAMAGE::Init(void * _API)");
         throw;
     }
 }
@@ -164,12 +151,12 @@ long DAMAGE::ProcessMessage(BYTE *pData)
     catch (int e)
     {
         ((LOG *)g_log)->AppendTrace((void *)e);
-        ((LOG *)g_log)->AppendTrace((void *)g_funcProcess);
+        ((LOG *)g_log)->AppendTrace((void *)"long DAMAGE::ProcessMessage(BYTE* pData)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_funcProcess);
+        ((LOG *)g_log)->AppendTrace((void *)"long DAMAGE::ProcessMessage(BYTE* pData)");
         throw;
     }
 }
@@ -192,12 +179,12 @@ long DAMAGE::Execute(dword DeltaTime)
     catch (int e)
     {
         ((LOG *)g_log)->AppendTrace((void *)e);
-        ((LOG *)g_log)->AppendTrace((void *)g_funcExecute);
+        ((LOG *)g_log)->AppendTrace((void *)"long DAMAGE::Execute(DWORD DeltaTime)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_funcExecute);
+        ((LOG *)g_log)->AppendTrace((void *)"long DAMAGE::Execute(DWORD DeltaTime)");
         throw;
     }
 }
@@ -272,12 +259,12 @@ long DAMAGE::Realize(dword DeltaTime, long vp_ind)
     catch (int e)
     {
         ((LOG *)g_log)->AppendTrace((void *)e);
-        ((LOG *)g_log)->AppendTrace((void *)g_funcRealize);
+        ((LOG *)g_log)->AppendTrace((void *)"long DAMAGE::Realize(DWORD DeltaTime, long vp_ind)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_funcRealize);
+        ((LOG *)g_log)->AppendTrace((void *)"long DAMAGE::Realize(DWORD DeltaTime, long vp_ind)");
         throw;
     }
 }
@@ -304,12 +291,12 @@ dword DAMAGE::CodeDamageState(int trg, float tx, float ty)
     catch (int e)
     {
         ((LOG *)g_log)->AppendTrace((void *)e);
-        ((LOG *)g_log)->AppendTrace((void *)g_funcCode);
+        ((LOG *)g_log)->AppendTrace((void *)"DWORD DAMAGE::CodeDamageState(int trg, float tx, float ty)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_funcCode);
+        ((LOG *)g_log)->AppendTrace((void *)"DWORD DAMAGE::CodeDamageState(int trg, float tx, float ty)");
         throw;
     }
 }
@@ -329,12 +316,14 @@ bool DAMAGE::DecodeDamageState(dword data, int &trg, float &tx, float &ty)
     catch (int e)
     {
         ((LOG *)g_log)->AppendTrace((void *)e);
-        ((LOG *)g_log)->AppendTrace((void *)g_funcDecode);
+        ((LOG *)g_log)
+            ->AppendTrace((void *)"bool DAMAGE::DecodeDamageState(DWORD data, int &trg, float &tx, float &ty)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_funcDecode);
+        ((LOG *)g_log)
+            ->AppendTrace((void *)"bool DAMAGE::DecodeDamageState(DWORD data, int &trg, float &tx, float &ty)");
         throw;
     }
 }
@@ -528,12 +517,12 @@ void DAMAGE::FreeStain(UINT i)
     catch (int e)
     {
         ((LOG *)g_log)->AppendTrace((void *)e);
-        ((LOG *)g_log)->AppendTrace((void *)g_funcFreeStain);
+        ((LOG *)g_log)->AppendTrace((void *)"void DAMAGE::FreeStain(UINT i)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_funcFreeStain);
+        ((LOG *)g_log)->AppendTrace((void *)"void DAMAGE::FreeStain(UINT i)");
         throw;
     }
 }
@@ -573,12 +562,12 @@ int DAMAGE::FindFreeStain()
     catch (int e)
     {
         ((LOG *)g_log)->AppendTrace((void *)e);
-        ((LOG *)g_log)->AppendTrace((void *)g_funcFindFree);
+        ((LOG *)g_log)->AppendTrace((void *)"int DAMAGE::FindFreeStain()");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_funcFindFree);
+        ((LOG *)g_log)->AppendTrace((void *)"int DAMAGE::FindFreeStain()");
         throw;
     }
 }
@@ -686,12 +675,12 @@ void DAMAGE::RestoreStain(long geoID, dword state)
     catch (int e)
     {
         ((LOG *)g_log)->AppendTrace((void *)e);
-        ((LOG *)g_log)->AppendTrace((void *)g_funcRestore);
+        ((LOG *)g_log)->AppendTrace((void *)"void DAMAGE::RestoreStain(long geoID, DWORD state)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_funcRestore);
+        ((LOG *)g_log)->AppendTrace((void *)"void DAMAGE::RestoreStain(long geoID, DWORD state)");
         throw;
     }
 }
@@ -742,12 +731,12 @@ void DAMAGE::MoveByNormal(UINT iTrg)
     catch (int e)
     {
         ((LOG *)g_log)->AppendTrace((void *)e);
-        ((LOG *)g_log)->AppendTrace((void *)g_funcMoveByNormal);
+        ((LOG *)g_log)->AppendTrace((void *)"void DAMAGE::MoveByNormal(UINT iTrg)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_funcMoveByNormal);
+        ((LOG *)g_log)->AppendTrace((void *)"void DAMAGE::MoveByNormal(UINT iTrg)");
         throw;
     }
 }
@@ -770,12 +759,12 @@ void DAMAGE::CopyVertex(TSET_VERTEX &vd, Vertex3DF &vs)
     catch (int e)
     {
         ((LOG *)g_log)->AppendTrace((void *)e);
-        ((LOG *)g_log)->AppendTrace((void *)g_funcCopyVertex);
+        ((LOG *)g_log)->AppendTrace((void *)"void DAMAGE::CopyVertex(TSET_VERTEX & vd, Vertex3DF & vs)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_funcCopyVertex);
+        ((LOG *)g_log)->AppendTrace((void *)"void DAMAGE::CopyVertex(TSET_VERTEX & vd, Vertex3DF & vs)");
         throw;
     }
 }

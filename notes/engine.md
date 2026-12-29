@@ -5,6 +5,33 @@ closure pending). All callable reference module bodies have a recompiled
 counterpart, all 13 reference vtables match at 100%, and remaining row
 differences are compiler tie-breaks and implementation-detail residues.
 
+## Kept string globals
+
+- 162 single-string globals are inline literals with `STRING` markers (161
+  `GLOBAL` markers converted; dead `g_strFileIsNot16Bit` had no marker); 193
+  string arrays remain `GLOBAL`:
+  - converter-unsafe (167): 166 returned-address error strings (108
+    `g_strDd*`, 56 `g_strD3d*`, 2 `g_strEngineErrorMaxSprites*`) and indexed/
+    incremented `g_strScreenshotTgaName`.
+  - `g_strIniKey*` (17) - static `g04_iniKeys` pointer-table targets;
+    inlining rewrites the table and mismatches datacmp.
+  - `g_strIniValueCore`, `g_strIniValueEnglish` (`G04_INI_FILE::Parse`) and
+    `g_strNone`, `g_strNoneAlt` (`LAYER::SetExclusiveEntity`) - passed to
+    inlined `strcpy`; a literal enables the constant-length path and shrinks
+    `.text` (Parse 1.0 -> 0.9975, SetExclusiveEntity 1.0 -> 0.9289).
+  - `g_strTraceServerRealizeLayers` (`SERVER::Realize_Layers`),
+    `g_strTraceExclusiveEntityExecute`, `g_strTraceServerExecuteLayers`,
+    `g_strTraceSoundExecute` (`SERVER::Execute`) - each used twice in the same
+    function; inlining duplicates literal addresses and shifts the reccmp
+    branch/placeholder match.
+  - `g_strStormEngineVersionFormat` - varargs format argument to
+    `ENGINE_DrawFormattedText` in `SERVER::Realize_Layers`; a literal changes
+    one instruction's schedule (1.0 -> 0.9979).
+- Current verification: `.text` parity `0x2f92a` (194858 bytes on both sides),
+  560 report rows (545/545 implemented), Accuracy/Progress 98.98%, `datacmp`
+  341 variables / 0 issues, 33 residue rows below 100; all row metrics and
+  `.text` match clean HEAD (the `SERVER::Init` diff change is label text only).
+
 ## Toolchain and build configuration
 
 - Target `ENGINE`, EXE, reference `ref/ENGINE.exe`, base `0x400000`, entry
@@ -174,7 +201,8 @@ differences are compiler tie-breaks and implementation-detail residues.
   `FUNCTION` markers): `0x401808`, `0x401814`, `0x402048`, `0x402360`,
   `0x402570`, `0x4026d8`, `0x402715`, `0x4083cc`, `0x40eb74`, `0x4135ac`,
   `0x41eac0`, `0x421bf0` (switch/index tables, alignment, tail fragments).
-- **503 GLOBAL markers** cover all module data. The 26 former GLOBAL
+- **341 GLOBAL markers** cover the remaining module data and **165 STRING
+  markers** cover the inline / existing literals. The 26 former GLOBAL
   aliases inside `SERVER` (`0x7B4840`..`0x7C77A4`) are removed so references
   resolve as `g_server+offset`, matching the reconstructed field accesses.
   `g_clipScaleB` at `0x711f70` is the single storage written by

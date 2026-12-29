@@ -61,24 +61,24 @@
 // LIBRARY: CinemaSun 0x10003750 SYMBOL
 // _strlen
 
-// GLOBAL: CinemaSun 0x10008030
-char g_coordinatorClass[12];
-// GLOBAL: CinemaSun 0x1000803c
-char g_coordinatorType[12];
-// GLOBAL: CinemaSun 0x10008048
-char g_sky[4];
-// GLOBAL: CinemaSun 0x1000804c
-char g_skyFormat[11];
-// GLOBAL: CinemaSun 0x10008058
-char g_skyAgain[4];
-// GLOBAL: CinemaSun 0x1000805c
-char g_sea[4];
-// GLOBAL: CinemaSun 0x10008060
-char g_model[6];
-// GLOBAL: CinemaSun 0x10008068
-char g_modelFormat[14];
-// GLOBAL: CinemaSun 0x10008218
-char g_weatherIni[21];
+// STRING: CinemaSun 0x10008030
+// "coordinator"
+// STRING: CinemaSun 0x1000803c
+// "coordinator"
+// STRING: CinemaSun 0x10008048
+// "sky"
+// STRING: CinemaSun 0x1000804c
+// "ffllllffff"
+// STRING: CinemaSun 0x10008058
+// "sky"
+// STRING: CinemaSun 0x1000805c
+// "sea"
+// STRING: CinemaSun 0x10008060
+// "model"
+// STRING: CinemaSun 0x10008068
+// "ffff_ll_fff_f"
+// STRING: CinemaSun 0x10008218
+// "RESOURCE\\weather.ini"
 // GLOBAL: CinemaSun 0x100089c0
 void * g_hInstance;
 // GLOBAL: CinemaSun 0x100089c8

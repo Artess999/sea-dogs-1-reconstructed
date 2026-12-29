@@ -20,7 +20,7 @@ LOCALIZED_PATH::LOCALIZED_PATH(const char *pathSuffix, const char *pathPrefix, c
         strcpy(m_language, language);
     m_ini[0] = 0;
     if (language)
-        sprintf(m_ini, g_strInterfaceIniPathFormat, language);
+        sprintf(m_ini, "RESOURCE\\TEXTS\\%s\\INI\\interface.ini", language);
 }
 
 dword LOCALIZED_PATH::GetIniString(const char *app, const char *key, char *out)

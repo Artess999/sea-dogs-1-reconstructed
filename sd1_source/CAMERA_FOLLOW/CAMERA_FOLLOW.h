@@ -55,10 +55,6 @@ struct CAMERA_FOLLOW_MESSAGE
 };
 
 
-extern char g_strGeometryError[];
-extern const char g_funcMoveName[];
-extern const char g_funcTraceName[];
-
 class Camera : public GAME_ENTITY
 {
 public:

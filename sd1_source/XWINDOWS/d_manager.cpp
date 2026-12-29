@@ -3,6 +3,9 @@
 #include "XWINDOWS.h"
 #include "message_cursor.h"
 
+// Both widget names stay GLOBAL arrays: CreateWidget compares the table end
+// with g_wsBackground and g_widgetNames[1] points at g_wsList in the
+// reference data layout.
 extern char g_wsBackground[];
 extern char g_wsList[];
 static char *g_widgetNames[] = {g_wsBackground, g_wsList};

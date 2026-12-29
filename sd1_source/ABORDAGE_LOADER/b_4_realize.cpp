@@ -46,21 +46,19 @@ long ABORDAGE_LOADER::Realize(dword, long eventId)
 
             char expFormat[256];
             char expText[256];
-            strcpy(expFormat, g_boardingExpFormat);
+            strcpy(expFormat, "#exp_point_for_abordage#");
             m_world.path->ResolveIni(expFormat);
             sprintf(expText, expFormat, experiencePoints);
 
-            m_world.api->Send_Message(0x0E, (dword)m_world.api->FindEntityByName(g_messageTerminalKey, 0), 0,
-                                      g_eventTypeString, strlen(expText) + 1, expText);
+            m_world.api->Send_Message(0x0E, (dword)m_world.api->FindEntityByName("message_terminal", 0), 0, "s",
+                                      strlen(expText) + 1, expText);
 
             m_world.entity2->m_pos.v[0] = m_world.entity2Pos.x;
             m_world.entity2->m_pos.v[2] = m_world.entity2Pos.z;
 
-            m_world.extra->Send_Message(3007, 5, 0, g_boardingCommandSl, strlen(g_boardingString) + 1,
-                                        g_boardingStringArg, m_world.entity2->m_owner);
+            m_world.extra->Send_Message(3007, 5, 0, "sl", strlen("boarding") + 1, "boarding", m_world.entity2->m_owner);
 
-            m_world.api->Send_Message(2030, m_world.navigatorId, 0, g_navigationResetLl, m_world.navigatorEvent == 0,
-                                      900);
+            m_world.api->Send_Message(2030, m_world.navigatorId, 0, "ll", m_world.navigatorEvent == 0, 900);
 
             m_world.fadeState = 0;
             m_world.active = 1;
@@ -71,7 +69,7 @@ long ABORDAGE_LOADER::Realize(dword, long eventId)
             node->m_flags = 1;
             m_world.api->UpdateCamera(0, node);
 
-            m_world.api->Send_Command(17, 0, 0, g_statusTypeString, strlen(g_noneString) + 1, g_noneStringArg);
+            m_world.api->Send_Command(17, 0, 0, "s", strlen("none") + 1, "none");
 
             m_gameInfo1.clearScreen = m_gameInfo2.clearScreen;
             m_gameInfo1.changeFlags = 0x10;

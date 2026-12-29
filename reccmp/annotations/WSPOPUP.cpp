@@ -123,76 +123,76 @@
 
 // STRING: WSPOPUP 0x1000b030
 // "\\"
-// GLOBAL: WSPOPUP 0x1000b034
-char g_interfacePathFormat[36];
+// STRING: WSPOPUP 0x1000b034
+// "RESOURCE\\TEXTS\\%s\\INI\\interface.ini"
 // GLOBAL: WSPOPUP 0x1000b058
 int g_unk_b058;
 // GLOBAL: WSPOPUP 0x1000b05c
 int g_unk_b05c;
-// GLOBAL: WSPOPUP 0x1000b060
-char g_unk_b060[8];
+// STRING: WSPOPUP 0x1000b060
+// "main"
 // GLOBAL: WSPOPUP 0x1000b068
 int g_unk_b068;
-// GLOBAL: WSPOPUP 0x1000b06c
-char g_unk_b06c[5];
-// GLOBAL: WSPOPUP 0x1000b074
-char g_unk_b074[5];
+// STRING: WSPOPUP 0x1000b06c
+// "#%s#"
+// STRING: WSPOPUP 0x1000b074
+// "#%s#"
 // GLOBAL: WSPOPUP 0x1000b07c
 int g_unk_b07c;
 // GLOBAL: WSPOPUP 0x1000b080
 int g_unk_b080;
 // GLOBAL: WSPOPUP 0x1000b084
 int g_unk_b084;
-// GLOBAL: WSPOPUP 0x1000b088
-char g_unk_b088[12];
-// GLOBAL: WSPOPUP 0x1000b094
-char g_unk_b094[15];
-// GLOBAL: WSPOPUP 0x1000b0a4
-char g_unk_b0a4[12];
-// GLOBAL: WSPOPUP 0x1000b0b0
-char g_unk_b0b0[15];
-// GLOBAL: WSPOPUP 0x1000b0c0
-char g_unk_b0c0[6];
-// GLOBAL: WSPOPUP 0x1000b0c8
-char g_wspopupType[8];
-// GLOBAL: WSPOPUP 0x1000b0d0
-char g_arial[6];
-// GLOBAL: WSPOPUP 0x1000b0d8
-char g_arialFont[6];
-// GLOBAL: WSPOPUP 0x1000b0e0
-char g_panelTexture[26];
-// GLOBAL: WSPOPUP 0x1000b0fc
-char g_wspopupClass[8];
-// GLOBAL: WSPOPUP 0x1000b104
-char g_idfFilename[28];
-// GLOBAL: WSPOPUP 0x1000b120
-char g_fontField[5];
-// GLOBAL: WSPOPUP 0x1000b128
-char g_fontFormat[6];
-// GLOBAL: WSPOPUP 0x1000b130
-char g_timesNewRoman[16];
-// GLOBAL: WSPOPUP 0x1000b140
-char g_fontRgb[9];
-// GLOBAL: WSPOPUP 0x1000b14c
-char g_rgbFormat1[9];
-// GLOBAL: WSPOPUP 0x1000b158
-char g_fontAntialias[15];
-// GLOBAL: WSPOPUP 0x1000b168
-char g_rgbFormat2[9];
-// GLOBAL: WSPOPUP 0x1000b174
-char g_wspopup2Name[9];
-// GLOBAL: WSPOPUP 0x1000b180
-char g_wspopup2Class[8];
-// GLOBAL: WSPOPUP 0x1000b188
-char g_newfontError[39];
-// GLOBAL: WSPOPUP 0x1000b1b0
-char g_resourceIni[14];
-// GLOBAL: WSPOPUP 0x1000b1c0
-char g_fontsIni[10];
-// GLOBAL: WSPOPUP 0x1000b1cc
-char g_fontsFormat[12];
-// GLOBAL: WSPOPUP 0x1000b1d8
-char g_languageName[8];
+// STRING: WSPOPUP 0x1000b088
+// "%d,%d,%d,%d"
+// STRING: WSPOPUP 0x1000b094
+// "%d,%d,%d,%d,%s"
+// STRING: WSPOPUP 0x1000b0a4
+// "%d,%d,%d,%d"
+// STRING: WSPOPUP 0x1000b0b0
+// "%d,%d,%d,%d,%s"
+// STRING: WSPOPUP 0x1000b0c0
+// "%d,%d"
+// STRING: WSPOPUP 0x1000b0c8
+// "wspopup"
+// STRING: WSPOPUP 0x1000b0d0
+// "arial"
+// STRING: WSPOPUP 0x1000b0d8
+// "arial"
+// STRING: WSPOPUP 0x1000b0e0
+// "icons\\message_terminal.tf"
+// STRING: WSPOPUP 0x1000b0fc
+// "wspopup"
+// STRING: WSPOPUP 0x1000b104
+// "resource\\worlds\\wspopup.idf"
+// STRING: WSPOPUP 0x1000b120
+// "font"
+// STRING: WSPOPUP 0x1000b128
+// "%d,%s"
+// STRING: WSPOPUP 0x1000b130
+// "times new roman"
+// STRING: WSPOPUP 0x1000b140
+// "font_rgb"
+// STRING: WSPOPUP 0x1000b14c
+// "%d,%d,%d"
+// STRING: WSPOPUP 0x1000b158
+// "font_antialias"
+// STRING: WSPOPUP 0x1000b168
+// "%d,%d,%d"
+// STRING: WSPOPUP 0x1000b174
+// "wspopup2"
+// STRING: WSPOPUP 0x1000b180
+// "wspopup"
+// STRING: WSPOPUP 0x1000b188
+// "ERROR: Newfont - API || API2D == NULL\n"
+// STRING: WSPOPUP 0x1000b1b0
+// "RESOURCE\\INI\\"
+// STRING: WSPOPUP 0x1000b1c0
+// "fonts.ini"
+// STRING: WSPOPUP 0x1000b1cc
+// "%f,%d,%d,%s"
+// STRING: WSPOPUP 0x1000b1d8
+// "seadogs"
 // GLOBAL: WSPOPUP 0x1000b1e0
 int g_unk_b1e0;
 // GLOBAL: WSPOPUP 0x1000b1e4

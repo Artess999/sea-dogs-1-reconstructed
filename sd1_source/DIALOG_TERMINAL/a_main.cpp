@@ -7,69 +7,11 @@
 #include "DIALOG_TERMINAL.h"
 #include "message_cursor.h"
 
-static char g_noTextData[] = "no text data";
 dword g_colorNpcName = 0x005A6464;
 dword g_colorNpcSpeech = 0x00BFF0E1;
 dword g_colorOurSpeechNormal = 0x00FFFFFF;
 dword g_colorOurSpeechActive = 0x000032C8;
-static char g_strFormatLong[] = "l";
-char g_idfFileName[] = "RESOURCE\\WORLDS\\town_toolbar.idf";
-static char g_colors[] = "colors";
-static char g_npcName[] = "npc_name";
-static char g_strFormatInt3[] = "%d,%d,%d";
-static char g_npcSpeech[] = "npc_speech";
-static char g_strFormatInt3_2[] = "%d,%d,%d";
-static char g_ourSpeechNormal[] = "our_speech_normal";
-static char g_strFormatInt3_3[] = "%d,%d,%d";
-static char g_ourSpeechActive[] = "our_speech_active";
-static char g_strFormatInt3_4[] = "%d,%d,%d";
-static char g_textures[] = "textures";
-static char g_background[] = "background";
-static char g_border[] = "border";
-static char g_font[] = "font";
-static char g_class[] = "class";
-static char g_logRussItalic[] = "log-russ-italic";
-static char g_fontsIni[] = "RESOURCE\\INI\\fonts.ini";
-static char g_rgbNpcSpeech[] = "rgb_npc_speech";
-static char g_strIniSectionDialogTerminal[] = "DialogTerminal";
-static char g_strFormatInt3_5[] = "%d,%d,%d";
-static char g_rgbOurSpeech[] = "rgb_our_speech";
-static char g_strIniSectionDialogTerminal_2[] = "DialogTerminal";
-static char g_strFormatInt3_6[] = "%d,%d,%d";
-static char g_strFormatIntIntStr[] = "%d,%d,%s";
-static char g_strIniKeyFont[] = "font";
-static char g_strIniSectionDialogTerminal_3[] = "DialogTerminal";
-static char g_fontShadow[] = "font_shadow";
-static char g_strIniSectionDialogTerminal_4[] = "DialogTerminal";
-static char g_strFormatInt[] = "%d";
-static char g_buttonTexture[] = "town_toolbar\\knopki.tf";
-static char g_wspopup[] = "wspopup";
-static char g_strFormatLong_2[] = "l";
-static char g_dtNext[] = "dt_next";
-static char g_dtPrev[] = "dt_prev";
-static char g_fmtDialogTexture[] = "TOWN_TOOLBAR\\dialog0%d.tf";
-static char g_strFormatLong_3[] = "l";
-static char g_strFormatLong_4[] = "l";
-static char g_fmtDialogPath[] = "RESOURCE\\DIALOGS\\%s_%s";
-static char g_strDialogFile[] = "dialog.dlg";
-static char g_strNs[] = "n/s";
-static char g_strDialogFile_2[] = "dialog.dlg";
-static char g_strUnknown[] = "unknown";
-static char g_strDialogResourceFormat[] = "RESOURCE\\DIALOGS\\%s_%s";
-static char g_strDialogResourceFormat_2[] = "RESOURCE\\DIALOGS\\%s_%s";
-static char g_strNode[] = "node";
-static char g_strUnknown_2[] = "unknown";
-static char g_strDialogResourceFormat_3[] = "RESOURCE\\DIALOGS\\%s_%s";
-static char g_strDialogResourceFormat_4[] = "RESOURCE\\DIALOGS\\%s_%s";
-static char g_strNode_2[] = "node";
-static char g_strUnknown_3[] = "unknown";
-static char g_strDialogResourceFormat_5[] = "RESOURCE\\DIALOGS\\%s_%s";
-static char g_strFormatIntDotStr[] = "%d. %s";
-static char g_strFormatS[] = "s";
-static char g_strFormatLong_5[] = "l";
-char g_punctuation[] = ".,;:\"'()^%$!?<>&";
 char g_tagSeparators[4] = {'\n', '\r', ' ', '\t'};
-char g_exit[] = "exit";
 
 LOCALIZED_PATH *g_path = 0;
 char g_dialogPath[0x104];
@@ -159,7 +101,7 @@ DIALOG_TERMINAL::~DIALOG_TERMINAL()
     m_api->ReleaseFontPage(m_font);
     m_api->ReleaseFontPage(m_fontShadow);
     if (m_popup > 0)
-        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 0x13, m_popup, m_id, g_strFormatLong, 1);
+        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 0x13, m_popup, m_id, "l", 1);
     m_api->SetupCursor(m_savedCursorMode, 0);
     m_api->SetWatcherLimit(-1);
     if (g_path)
@@ -263,34 +205,34 @@ BOOL DIALOG_TERMINAL::Init(void *api_)
     g_path = new LOCALIZED_PATH(&g_emptyStrings[4], &g_emptyStrings[0], info->language);
     m_scale = (float)m_screenH * 0.0016666667f;
 
-    if (!idf.Open(g_idfFileName))
+    if (!idf.Open("RESOURCE\\WORLDS\\town_toolbar.idf"))
         return 0;
 
-    int recordIndex = idf.FindRecord(g_colors);
+    int recordIndex = idf.FindRecord("colors");
     if (recordIndex >= 0)
     {
-        const char *fieldValue = idf.FindField(recordIndex, g_npcName);
+        const char *fieldValue = idf.FindField(recordIndex, "npc_name");
         if (fieldValue)
         {
-            sscanf(fieldValue, g_strFormatInt3, &red, &green, &blue);
+            sscanf(fieldValue, "%d,%d,%d", &red, &green, &blue);
             g_colorNpcName = (byte)red | (ByteToDword(green) << 8) | (ByteToDword(blue) << 16);
         }
-        fieldValue = idf.FindField(recordIndex, g_npcSpeech);
+        fieldValue = idf.FindField(recordIndex, "npc_speech");
         if (fieldValue)
         {
-            sscanf(fieldValue, g_strFormatInt3_2, &red, &green, &blue);
+            sscanf(fieldValue, "%d,%d,%d", &red, &green, &blue);
             g_colorNpcSpeech = (byte)red | (ByteToDword(green) << 8) | (ByteToDword(blue) << 16);
         }
-        fieldValue = idf.FindField(recordIndex, g_ourSpeechNormal);
+        fieldValue = idf.FindField(recordIndex, "our_speech_normal");
         if (fieldValue)
         {
-            sscanf(fieldValue, g_strFormatInt3_3, &red, &green, &blue);
+            sscanf(fieldValue, "%d,%d,%d", &red, &green, &blue);
             g_colorOurSpeechNormal = (byte)red | (ByteToDword(green) << 8) | (ByteToDword(blue) << 16);
         }
-        fieldValue = idf.FindField(recordIndex, g_ourSpeechActive);
+        fieldValue = idf.FindField(recordIndex, "our_speech_active");
         if (fieldValue)
         {
-            sscanf(fieldValue, g_strFormatInt3_4, &red, &green, &blue);
+            sscanf(fieldValue, "%d,%d,%d", &red, &green, &blue);
             g_colorOurSpeechActive = (byte)red | (ByteToDword(green) << 8) | (ByteToDword(blue) << 16);
         }
     }
@@ -298,49 +240,48 @@ BOOL DIALOG_TERMINAL::Init(void *api_)
     memset(m_bgTextureName, 0, sizeof(m_bgTextureName));
     memset(m_borderTextureName, 0, sizeof(m_borderTextureName));
 
-    recordIndex = idf.FindRecord(g_textures);
+    recordIndex = idf.FindRecord("textures");
     if (recordIndex >= 0)
     {
-        const char *fieldValue = idf.FindField(recordIndex, g_background);
+        const char *fieldValue = idf.FindField(recordIndex, "background");
         if (fieldValue)
             strcpy(m_bgTextureName, fieldValue);
-        fieldValue = idf.FindField(recordIndex, g_border);
+        fieldValue = idf.FindField(recordIndex, "border");
         if (fieldValue)
             strcpy(m_borderTextureName, fieldValue);
     }
 
-    recordIndex = idf.FindRecord(g_font);
+    recordIndex = idf.FindRecord("font");
     if (recordIndex >= 0)
     {
-        idf.FindField(recordIndex, g_class);
-        strcpy(m_fontName, g_logRussItalic);
+        idf.FindField(recordIndex, "class");
+        strcpy(m_fontName, "log-russ-italic");
     }
 
     idf.Close();
 
-    LOCALIZED_PATH *fontsPath = new LOCALIZED_PATH(g_fontsIni, &g_emptyStrings[12], &g_emptyStrings[8]);
+    LOCALIZED_PATH *fontsPath = new LOCALIZED_PATH("RESOURCE\\INI\\fonts.ini", &g_emptyStrings[12], &g_emptyStrings[8]);
     if (!fontsPath)
         return 0;
 
     fontSizeDefault = 4;
-    const char *iniValue = fontsPath->GetString(g_strIniSectionDialogTerminal, g_rgbNpcSpeech);
+    const char *iniValue = fontsPath->GetString("DialogTerminal", "rgb_npc_speech");
     if (iniValue && strlen(iniValue))
     {
-        sscanf(iniValue, g_strFormatInt3_5, &red, &green, &blue);
+        sscanf(iniValue, "%d,%d,%d", &red, &green, &blue);
         g_colorNpcSpeech = (byte)red | (ByteToDword(green) << 8) | (ByteToDword(blue) << 16);
     }
-    iniValue = fontsPath->GetString(g_strIniSectionDialogTerminal_2, g_rgbOurSpeech);
+    iniValue = fontsPath->GetString("DialogTerminal", "rgb_our_speech");
     if (iniValue && strlen(iniValue))
     {
-        sscanf(iniValue, g_strFormatInt3_6, &red, &green, &blue);
+        sscanf(iniValue, "%d,%d,%d", &red, &green, &blue);
         g_colorOurSpeechNormal = (byte)red | (ByteToDword(green) << 8) | (ByteToDword(blue) << 16);
     }
-    sscanf(fontsPath->GetString(g_strIniSectionDialogTerminal_3, g_strIniKeyFont), g_strFormatIntIntStr, &m_fontSize,
-           &fontSizeDefault, m_fontName);
+    sscanf(fontsPath->GetString("DialogTerminal", "font"), "%d,%d,%s", &m_fontSize, &fontSizeDefault, m_fontName);
     m_fontShadowFlag = 1;
-    iniValue = fontsPath->GetString(g_strIniSectionDialogTerminal_4, g_fontShadow);
+    iniValue = fontsPath->GetString("DialogTerminal", "font_shadow");
     if (iniValue && strlen(iniValue))
-        sscanf(iniValue, g_strFormatInt, &m_fontShadowFlag);
+        sscanf(iniValue, "%d", &m_fontShadowFlag);
 
     delete fontsPath;
 
@@ -358,7 +299,7 @@ BOOL DIALOG_TERMINAL::Init(void *api_)
         m_charWidths[i] = m_api->MeasureCurrentText(glyphText);
     }
 
-    m_buttonTexture = m_service->LoadTextureResource((dword)g_buttonTexture);
+    m_buttonTexture = m_service->LoadTextureResource((dword) "town_toolbar\\knopki.tf");
     unk_25CE8 = 0;
     unk_25D70 = -1;
     Layout(0.0f);
@@ -370,16 +311,16 @@ BOOL DIALOG_TERMINAL::Init(void *api_)
 
     for (int textureIndex = 0; textureIndex < 4; ++textureIndex)
     {
-        sprintf(texturePath, g_fmtDialogTexture, textureIndex);
+        sprintf(texturePath, "TOWN_TOOLBAR\\dialog0%d.tf", textureIndex);
         m_textures[textureIndex] = m_service->LoadTextureResource((dword)texturePath);
     }
 
     m_api->SetWatcher(1, m_id, 0);
     m_api->SetWatcherLimit(1);
     unk_69840 = 0;
-    m_popup = m_api->FindEntityByName(g_wspopup, 0);
+    m_popup = m_api->FindEntityByName("wspopup", 0);
     if (m_popup > 0)
-        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 0x13, m_popup, m_id, g_strFormatLong_2, 0);
+        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 0x13, m_popup, m_id, "l", 0);
 
     m_slideDuration = 500;
     m_slideState = 1;
@@ -388,7 +329,7 @@ BOOL DIALOG_TERMINAL::Init(void *api_)
     m_scrollDownHeld = 0;
     m_api->SetCurrentFontPage(m_font);
 
-    g_path->ResolveKey(m_dtNextText, g_dtNext);
+    g_path->ResolveKey(m_dtNextText, "dt_next");
     int nextW = (int)m_api->MeasureCurrentText(m_dtNextText) + 8;
     int nextH = m_lineHeight + 2;
     int nextCX = (int)((float)m_screenW - (float)m_screenW * 0.065f);
@@ -398,7 +339,7 @@ BOOL DIALOG_TERMINAL::Init(void *api_)
     m_btnNext.top = nextCY - nextH / 2;
     m_btnNext.bottom = nextH / 2 + nextCY;
 
-    g_path->ResolveKey(m_dtPrevText, g_dtPrev);
+    g_path->ResolveKey(m_dtPrevText, "dt_prev");
     int prevW = (int)m_api->MeasureCurrentText(m_dtPrevText);
     int prevH = m_lineHeight + 2;
     int prevCX = (int)((float)m_screenW - (float)m_screenW * 0.065f);
@@ -442,8 +383,7 @@ long DIALOG_TERMINAL::ProcessMessage(LPBYTE pData)
         case 8:
             if ((int)((MESSAGE_PAYLOAD_STRING *)message)->length <= 0)
             {
-                VAPI_SEND_COMMAND_OF(m_api)(m_api, 2010, m_api->GetSelectedEntityId(), m_id, g_strFormatLong_3,
-                                            (dword)m_dialogId);
+                VAPI_SEND_COMMAND_OF(m_api)(m_api, 2010, m_api->GetSelectedEntityId(), m_id, "l", (dword)m_dialogId);
                 VAPI_SEND_MESSAGE_OF(m_event)(m_event, 2010, 5, m_id, 0);
                 VAPI_SEND_MESSAGE_OF(m_api)(m_api, 32, 0, m_id, 0);
                 VAPI_SEND_MESSAGE_OF(m_event)(m_event, 32, 5, m_id, 0);
@@ -456,8 +396,7 @@ long DIALOG_TERMINAL::ProcessMessage(LPBYTE pData)
         case 2:
             if ((int)((MESSAGE_PAYLOAD_STRING *)message)->length <= 0)
             {
-                VAPI_SEND_COMMAND_OF(m_api)(m_api, 2010, m_api->GetSelectedEntityId(), m_id, g_strFormatLong_4,
-                                            (dword)m_dialogId);
+                VAPI_SEND_COMMAND_OF(m_api)(m_api, 2010, m_api->GetSelectedEntityId(), m_id, "l", (dword)m_dialogId);
                 VAPI_SEND_MESSAGE_OF(m_event)(m_event, 2010, 5, m_id, 0);
                 VAPI_SEND_MESSAGE_OF(m_api)(m_api, 32, 0, m_id, 0);
                 VAPI_SEND_MESSAGE_OF(m_event)(m_event, 32, 5, m_id, 0);
@@ -465,7 +404,7 @@ long DIALOG_TERMINAL::ProcessMessage(LPBYTE pData)
             else
             {
                 message = ((MESSAGE_PAYLOAD_STRING *)message)->text;
-                wsprintfA(g_dialogPath, g_fmtDialogPath, m_dialogName, message);
+                wsprintfA(g_dialogPath, "RESOURCE\\DIALOGS\\%s_%s", m_dialogName, message);
                 g_dialogPath[strlen(g_dialogPath) - 2] = 0;
                 m_text.LoadFile(g_dialogPath);
             }
@@ -915,7 +854,7 @@ int DIALOG_TERMINAL::WrapText(const char *text, int index)
                 if ((ch < 'A' || ch > 'Z') && (ch < 'a' || ch > 'z') && (ch < '0' || ch > '9') && (ch < -64 || ch > -33)
                     && (ch < -32 || ch > -1))
                 {
-                    if (!strchr(g_punctuation, ch))
+                    if (!strchr(".,;:\"'()^%$!?<>&", ch))
                         break;
                 }
                 usedWidth -= m_charWidths[(byte)*wrapPos];
@@ -977,7 +916,7 @@ int DIALOG_TERMINAL::LoadDialog(int index, char *name)
     m_scroll = 0.0f;
     m_header.m_text = m_text.m_recordTitle;
     if (!m_header.m_text)
-        m_header.m_text = g_noTextData;
+        m_header.m_text = "no text data";
     if (!m_header.m_text)
         return 0;
     int lineCount = WrapText(m_header.m_text, 0);
@@ -991,11 +930,11 @@ int DIALOG_TERMINAL::LoadDialog(int index, char *name)
         {
             m_nodes[i].m_text = m_text.m_links[i].m_title;
             if (!m_nodes[i].m_text)
-                m_nodes[i].m_text = g_noTextData;
+                m_nodes[i].m_text = "no text data";
             if (!m_nodes[i].m_text)
                 return 0;
             char entryBuffer[260];
-            sprintf(entryBuffer, g_strFormatIntDotStr, i + 1, m_nodes[i].m_text);
+            sprintf(entryBuffer, "%d. %s", i + 1, m_nodes[i].m_text);
             while (strlen(entryBuffer) && entryBuffer[strlen(entryBuffer) - 1] < 32)
                 entryBuffer[strlen(entryBuffer) - 1] = 0;
             m_nodes[i].m_height = WrapText(entryBuffer, i + 1) * m_lineHeight;
@@ -1015,14 +954,14 @@ int DIALOG_TERMINAL::SelectLink(int, int linkIndex)
     if (linkActionText && *linkActionText)
     {
         strcpy(actionText, linkActionText);
-        VAPI_SEND_MESSAGE_OF(m_event)(m_event, 0x323, 5, m_id, g_strFormatS, strlen(actionText) + 1, actionText);
+        VAPI_SEND_MESSAGE_OF(m_event)(m_event, 0x323, 5, m_id, "s", strlen(actionText) + 1, actionText);
         VAPI_SEND_MESSAGE_OF(m_event)(m_event, 0xBD0, 5, m_id, 0);
     }
     if (!linkFound)
     {
         m_slideState = -1;
         m_slideDuration = 500;
-        m_api->Send_Command(2010, m_api->GetSelectedEntityId(), m_id, g_strFormatLong_5, m_dialogId);
+        m_api->Send_Command(2010, m_api->GetSelectedEntityId(), m_id, "l", m_dialogId);
         VAPI_SEND_MESSAGE_OF(m_event)(m_event, 2010, 5, m_id, (char *)linkFound);
         VAPI_SEND_MESSAGE_OF(m_api)(m_api, 32, linkFound, m_id, (char *)linkFound);
         VAPI_SEND_MESSAGE_OF(m_event)(m_event, 32, 5, m_id, (char *)linkFound);

@@ -10,7 +10,7 @@
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x11`; reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`. No compiler mismatch. |
 | reccmp (`--nolib`) | **99.77% Accuracy / 99.77% Progress**, **115 / 115 Implemented** (100.00%); 2 rows below 100 |
 | `.text` | `0xdbca` accepted/analysis on both sides; reference `.text` `0xdbfa` |
-| datacmp | **124 variables, 0 issues** (all `MATCH`) |
+| datacmp | **8 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
 | verexp | **empty (0 differences)** |
 | inventory | 114 module bodies + 1 compiler-generated camera scalar deleting destructor (`0x100051c0`, inventory `unknown`); `--check-catalogue` reports no missing module body |
@@ -289,12 +289,16 @@ All 114 reference module bodies plus the camera scalar deleting destructor
   blocks, turns, pauses, deaths, terminator); `0x10011124..0x100116e0` are the
   module strings; `g_boarding` `0x100122d0`, `g_logObject` `0x100122d4`,
   `g_blockKey` `0x100122dc`, `g_attackKey` `0x100122dd`.
-- Module strings are marked as named `GLOBAL` character arrays at their
-  reference addresses, except the underscore literals `0x10011558` and
-  `0x10011574`, the `LoadMan` format/extension literals `0x10011528` (`%i`)
-  and `0x1001152c` (`.cff`), and the `LoadActionFile` filename literals
-  `0x10011218` (`"resource\\worlds\\characters\\"`) and `0x10011234`
-  (`"_b.idf"`), which use `STRING` markers (124 variables compared, 0 issues);
+- Module strings are direct string literals catalogued as `STRING` markers at
+  their reference addresses (122 `STRING` markers; 8 `GLOBAL` variables
+  compared, 0 issues). The two wood step arrays `g_strWoodStepLeft`
+  (`0x100116c8`) and `g_strWoodStepRight` (`0x100116e0`) remain `GLOBAL`
+  character arrays: converting either to a literal regresses its controller
+  constructor (`CBOARDING_PLAYER::CBOARDING_PLAYER` 1.0 -> 0.9714,
+  `CBOARDING_FIGHTER::CBOARDING_FIGHTER` 1.0 -> 0.9916) because the duplicate
+  assignment inside the non-fort branch compiles to an immediate literal store
+  instead of reusing the loaded `eax`. `g_strStoneStepLeft` and
+  `g_strStoneStepRight` converted cleanly with zero row changes;
   the compiler's int throw descriptor `__TI1H` at `0x1000fb20` is marked as
   `_TI1H` (the same convention as `ENGINE`), so every `catch (int e)` `throw 0`
   push resolves to the recompiled descriptor instead of an unnamed offset;
@@ -488,14 +492,11 @@ a dword flags argument (symbol `?StartAction@...QAEEHMMK@Z` is annotated).
    TU-safe symbols; `/Ob1` is required (with `/Ob2` VC6 inlined several small
    methods and dropped their public symbols, dropping Implemented below
    100%).
-4. **String arrays vs literals**: `0_data.cpp` declares named `char[]`
-   arrays for every reference string (needed for the PDB/data markers); some
-   reference functions used literal folding (`strcat(..., "_")`,
-   `strcat(..., ".cff")`, `sprintf(..., "%i", ...)`, filename construction in
-   `LoadActionFile`). `EndBoarding`, `LoadMan` and `LoadActionFile` use literal
-   arguments with `STRING` catalogue markers; the obsolete filename globals
-   `g_strResourceWorldsCharactersDir`/`g_strBIdfSuffix` were removed from
-   `0_data.cpp`, keeping datacmp at 124 variables / 0 issues.
+4. **String arrays vs literals**: module strings are inline literals with
+   `STRING` catalogue markers; only `g_strWoodStepLeft` and
+   `g_strWoodStepRight` stay `char[]` globals because their converted
+   constructors regress (see Data and catalogue). `datacmp` is 8 variables /
+   0 issues.
 5. **Unknown camera scalar dtor**: `0x100051c0` is marked as `FUNCTION`
    despite inventory class `unknown`; it is the compiler-generated scalar
    deleting destructor for `CBOARDING_CAMERA` and matches our PDB

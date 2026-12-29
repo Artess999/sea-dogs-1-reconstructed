@@ -1195,493 +1195,493 @@
 
 // Module data globals.
 
-// GLOBAL: SHIP 0x1001d040
-char g_strControlsIniPath[26];
+// STRING: SHIP 0x1001d040
+// "RESOURCE\\INI\\controls.ini"
 
-// GLOBAL: SHIP 0x1001d05c
-char g_strControlKeyFormat[10];
+// STRING: SHIP 0x1001d05c
+// "control%d"
 
-// GLOBAL: SHIP 0x1001d068
-char g_strControlsSection[9];
+// STRING: SHIP 0x1001d068
+// "Controls"
 
-// GLOBAL: SHIP 0x1001d074
-char g_strFormatInt5[15];
+// STRING: SHIP 0x1001d074
+// "%d,%d,%d,%d,%d"
 
-// GLOBAL: SHIP 0x1001d084
-char g_strEntityTypeSea[4];
+// STRING: SHIP 0x1001d084
+// "sea"
 
-// GLOBAL: SHIP 0x1001d088
-char g_strEntityTypeModel[6];
+// STRING: SHIP 0x1001d088
+// "model"
 
-// GLOBAL: SHIP 0x1001d090
-char g_strEntityTypeModel_0[6];
+// STRING: SHIP 0x1001d090
+// "model"
 
-// GLOBAL: SHIP 0x1001d098
-char g_strEntityTypeSail[5];
+// STRING: SHIP 0x1001d098
+// "sail"
 
-// GLOBAL: SHIP 0x1001d0a0
-char g_strEntityTypeCannon[7];
+// STRING: SHIP 0x1001d0a0
+// "cannon"
 
-// GLOBAL: SHIP 0x1001d0a8
-char g_strEntityTypeFlag[5];
+// STRING: SHIP 0x1001d0a8
+// "flag"
 
-// GLOBAL: SHIP 0x1001d0b0
-char g_strEntityTypeModel_1[6];
+// STRING: SHIP 0x1001d0b0
+// "model"
 
-// GLOBAL: SHIP 0x1001d0b8
-char g_strResourceDescDirectory[15];
+// STRING: SHIP 0x1001d0b8
+// "RESOURCE\\DESC\\"
 
-// GLOBAL: SHIP 0x1001d0d0
-char g_strMissingDefFileFormat[21];
+// STRING: SHIP 0x1001d0d0
+// "missing def file: %s"
 
-// GLOBAL: SHIP 0x1001d0e8
-char g_strWorldsNationsIdf[28];
+// STRING: SHIP 0x1001d0e8
+// "resource\\worlds\\nations.idf"
 
-// GLOBAL: SHIP 0x1001d104
-char g_strWatertrailEventFormat[8];
+// STRING: SHIP 0x1001d104
+// "fff_fff"
 
-// GLOBAL: SHIP 0x1001d10c
-char g_strCannonLinkEventFormat[7];
+// STRING: SHIP 0x1001d10c
+// "lsslff"
 
-// GLOBAL: SHIP 0x1001d114
-char g_strFormatSlice[2];
+// STRING: SHIP 0x1001d114
+// "s"
 
-// GLOBAL: SHIP 0x1001d118
-char g_strFormatLong2[3];
+// STRING: SHIP 0x1001d118
+// "ll"
 
-// GLOBAL: SHIP 0x1001d11c
-char g_strCameraFollowEntity[14];
+// STRING: SHIP 0x1001d11c
+// "camera_follow"
 
-// GLOBAL: SHIP 0x1001d130
-char g_strFieldSail_0[5];
+// STRING: SHIP 0x1001d130
+// "sail"
 
-// GLOBAL: SHIP 0x1001d138
-char g_strFieldEmbSail[9];
+// STRING: SHIP 0x1001d138
+// "emb_sail"
 
-// GLOBAL: SHIP 0x1001d144
-char g_strSailBaseFallback[9];
+// STRING: SHIP 0x1001d144
+// "pr_prost"
 
-// GLOBAL: SHIP 0x1001d150
-char g_strSailDirkTextureFormat[11];
+// STRING: SHIP 0x1001d150
+// "%s_dirk.ft"
 
-// GLOBAL: SHIP 0x1001d15c
-char g_strSailTextureFormat[6];
+// STRING: SHIP 0x1001d15c
+// "%s.ft"
 
-// GLOBAL: SHIP 0x1001d164
-char g_strSailEventFormat[8];
+// STRING: SHIP 0x1001d164
+// "llll_ll"
 
-// GLOBAL: SHIP 0x1001d16c
-char g_strFieldFlag_0[5];
+// STRING: SHIP 0x1001d16c
+// "flag"
 
-// GLOBAL: SHIP 0x1001d174
-char g_strCheckerTextureFile[11];
+// STRING: SHIP 0x1001d174
+// "checker.tf"
 
-// GLOBAL: SHIP 0x1001d180
-char g_strCommandBw[3];
+// STRING: SHIP 0x1001d180
+// "bw"
 
-// GLOBAL: SHIP 0x1001d184
-char g_strCommandB[2];
+// STRING: SHIP 0x1001d184
+// "b"
 
-// GLOBAL: SHIP 0x1001d188
-char g_strCommandB_0[2];
+// STRING: SHIP 0x1001d188
+// "b"
 
-// GLOBAL: SHIP 0x1001d18c
-char g_strCommandBf[3];
+// STRING: SHIP 0x1001d18c
+// "bf"
 
-// GLOBAL: SHIP 0x1001d190
-char g_strEntityTypeDamage[7];
+// STRING: SHIP 0x1001d190
+// "damage"
 
-// GLOBAL: SHIP 0x1001d198
-char g_strEntityTypeWatertrail[11];
+// STRING: SHIP 0x1001d198
+// "watertrail"
 
-// GLOBAL: SHIP 0x1001d1a4
-char g_strEntityTypeSmoke[6];
+// STRING: SHIP 0x1001d1a4
+// "smoke"
 
-// GLOBAL: SHIP 0x1001d1b0
-char g_strCommandB_1[2];
+// STRING: SHIP 0x1001d1b0
+// "b"
 
-// GLOBAL: SHIP 0x1001d1e0
-char g_strPaxFileExtension[5];
+// STRING: SHIP 0x1001d1e0
+// ".PAX"
 
 // STRING: SHIP 0x1001d1e8
 // "\\"
-// GLOBAL: SHIP 0x1001d1ec
-char g_strInterfaceIniPathFormat[36];
+// STRING: SHIP 0x1001d1ec
+// "RESOURCE\\TEXTS\\%s\\INI\\interface.ini"
 
-// GLOBAL: SHIP 0x1001d210
-char g_iniHashDelimiter1[4];
+// STRING: SHIP 0x1001d210
+// "#"
 
-// GLOBAL: SHIP 0x1001d214
-char g_iniHashDelimiter2[4];
+// STRING: SHIP 0x1001d214
+// "#"
 
-// GLOBAL: SHIP 0x1001d218
-char g_strIniSectionMain[5];
+// STRING: SHIP 0x1001d218
+// "main"
 
-// GLOBAL: SHIP 0x1001d220
-char g_iniHashDelimiter3[4];
+// STRING: SHIP 0x1001d220
+// "#"
 
-// GLOBAL: SHIP 0x1001d224
-char g_strIniKeyFormat[5];
+// STRING: SHIP 0x1001d224
+// "#%s#"
 
-// GLOBAL: SHIP 0x1001d22c
-char g_strIniKeyFormat_0[5];
+// STRING: SHIP 0x1001d22c
+// "#%s#"
 
-// GLOBAL: SHIP 0x1001d240
-char g_strFormatInt4[12];
+// STRING: SHIP 0x1001d240
+// "%d,%d,%d,%d"
 
-// GLOBAL: SHIP 0x1001d24c
-char g_strFormatInt4String[15];
+// STRING: SHIP 0x1001d24c
+// "%d,%d,%d,%d,%s"
 
-// GLOBAL: SHIP 0x1001d25c
-char g_strFormatInt4_0[12];
+// STRING: SHIP 0x1001d25c
+// "%d,%d,%d,%d"
 
-// GLOBAL: SHIP 0x1001d268
-char g_strFormatInt4String_0[15];
+// STRING: SHIP 0x1001d268
+// "%d,%d,%d,%d,%s"
 
-// GLOBAL: SHIP 0x1001d278
-char g_strFormatInt2[6];
+// STRING: SHIP 0x1001d278
+// "%d,%d"
 
-// GLOBAL: SHIP 0x1001d2b0
-char g_strMonthJanuary[8];
+// STRING: SHIP 0x1001d2b0
+// "January"
 
-// GLOBAL: SHIP 0x1001d2b8
-char g_strMonthFebruary[9];
+// STRING: SHIP 0x1001d2b8
+// "February"
 
-// GLOBAL: SHIP 0x1001d2c4
-char g_strMonthMarch[6];
+// STRING: SHIP 0x1001d2c4
+// "March"
 
-// GLOBAL: SHIP 0x1001d2cc
-char g_strMonthApril[6];
+// STRING: SHIP 0x1001d2cc
+// "April"
 
-// GLOBAL: SHIP 0x1001d2d4
-char g_strMonthMay[4];
+// STRING: SHIP 0x1001d2d4
+// "May"
 
-// GLOBAL: SHIP 0x1001d2d8
-char g_strMonthJune[5];
+// STRING: SHIP 0x1001d2d8
+// "June"
 
-// GLOBAL: SHIP 0x1001d2e0
-char g_strMonthJuly[5];
+// STRING: SHIP 0x1001d2e0
+// "July"
 
-// GLOBAL: SHIP 0x1001d2e8
-char g_strMonthAugust[7];
+// STRING: SHIP 0x1001d2e8
+// "August"
 
-// GLOBAL: SHIP 0x1001d2f0
-char g_strMonthSeptember[10];
+// STRING: SHIP 0x1001d2f0
+// "September"
 
-// GLOBAL: SHIP 0x1001d2fc
-char g_strMonthOctober[8];
+// STRING: SHIP 0x1001d2fc
+// "October"
 
-// GLOBAL: SHIP 0x1001d304
-char g_strMonthNovember[9];
+// STRING: SHIP 0x1001d304
+// "November"
 
-// GLOBAL: SHIP 0x1001d310
-char g_strMonthDecember[9];
+// STRING: SHIP 0x1001d310
+// "December"
 
-// GLOBAL: SHIP 0x1001d31c
-char g_strDateFormat[17];
+// STRING: SHIP 0x1001d31c
+// "%s %d, %d, %d.%d"
 
-// GLOBAL: SHIP 0x1001d338
-char g_strEntityTypeAlphablender[13];
+// STRING: SHIP 0x1001d338
+// "alphablender"
 
-// GLOBAL: SHIP 0x1001d348
-char g_strEntityNameExplosionX[12];
+// STRING: SHIP 0x1001d348
+// "explosion_x"
 
-// GLOBAL: SHIP 0x1001d354
-char g_strEntityTypeExplosionX[12];
+// STRING: SHIP 0x1001d354
+// "explosion_x"
 
-// GLOBAL: SHIP 0x1001d360
-char g_strEntityNameCoordinator_0[12];
+// STRING: SHIP 0x1001d360
+// "coordinator"
 
-// GLOBAL: SHIP 0x1001d36c
-char g_strTextKeyShipHoldIsFull[16];
+// STRING: SHIP 0x1001d36c
+// "ship_holdisfull"
 
-// GLOBAL: SHIP 0x1001d37c
-char g_strTextKeyShipYouGot[12];
+// STRING: SHIP 0x1001d37c
+// "ship_yougot"
 
-// GLOBAL: SHIP 0x1001d388
-char g_strTextKeyShipDestroy[13];
+// STRING: SHIP 0x1001d388
+// "ship_destroy"
 
-// GLOBAL: SHIP 0x1001d398
-char g_strTextKeyShipExpPoints[15];
+// STRING: SHIP 0x1001d398
+// "ship_exppoints"
 
-// GLOBAL: SHIP 0x1001d3a8
-char g_strTextKeyShipCriticalHit[18];
+// STRING: SHIP 0x1001d3a8
+// "ship_critical_hit"
 
-// GLOBAL: SHIP 0x1001d3bc
-char g_strWorldsGoodsIdf[26];
+// STRING: SHIP 0x1001d3bc
+// "resource\\worlds\\goods.idf"
 
-// GLOBAL: SHIP 0x1001d3d8
-char g_strFieldFileName[9];
+// STRING: SHIP 0x1001d3d8
+// "FileName"
 
-// GLOBAL: SHIP 0x1001d3e4
-char g_strPathGoodsNme[37];
+// STRING: SHIP 0x1001d3e4
+// "RESOURCE\\TEXTS\\%s\\GOODS\\GOODS\\%s.nme"
 
-// GLOBAL: SHIP 0x1001d40c
-char g_strFileModeReadBinary[3];
+// STRING: SHIP 0x1001d40c
+// "rb"
 
-// GLOBAL: SHIP 0x1001d410
-char g_strErrorShipExecuteZeroLogic[39];
+// STRING: SHIP 0x1001d410
+// "SHIP::Execute(...): zero logic pointer"
 
-// GLOBAL: SHIP 0x1001d438
-char g_strFormatLongSlice[3];
+// STRING: SHIP 0x1001d438
+// "ls"
 
-// GLOBAL: SHIP 0x1001d43c
-char g_strGoodsPlanks[7];
+// STRING: SHIP 0x1001d43c
+// "Planks"
 
-// GLOBAL: SHIP 0x1001d444
-char g_strSoundShip[11];
+// STRING: SHIP 0x1001d444
+// "ship_sound"
 
-// GLOBAL: SHIP 0x1001d450
-char g_strEntityNameItem[5];
+// STRING: SHIP 0x1001d450
+// "item"
 
-// GLOBAL: SHIP 0x1001d458
-char g_strWorldsGoodsIdf_0[26];
+// STRING: SHIP 0x1001d458
+// "resource\\worlds\\goods.idf"
 
-// GLOBAL: SHIP 0x1001d474
-char g_strFieldName[5];
+// STRING: SHIP 0x1001d474
+// "name"
 
-// GLOBAL: SHIP 0x1001d47c
-char g_strFormatInt[3];
+// STRING: SHIP 0x1001d47c
+// "%d"
 
-// GLOBAL: SHIP 0x1001d480
-char g_strFieldType[5];
+// STRING: SHIP 0x1001d480
+// "type"
 
-// GLOBAL: SHIP 0x1001d488
-char g_strFormatInt_0[3];
+// STRING: SHIP 0x1001d488
+// "%d"
 
-// GLOBAL: SHIP 0x1001d48c
-char g_strFieldWeight[7];
+// STRING: SHIP 0x1001d48c
+// "weight"
 
-// GLOBAL: SHIP 0x1001d494
-char g_strFormatLong2_0[3];
+// STRING: SHIP 0x1001d494
+// "ll"
 
-// GLOBAL: SHIP 0x1001d498
-char g_strFormatInt_1[3];
+// STRING: SHIP 0x1001d498
+// "%d"
 
-// GLOBAL: SHIP 0x1001d49c
-char g_strFieldWeight_0[7];
+// STRING: SHIP 0x1001d49c
+// "weight"
 
-// GLOBAL: SHIP 0x1001d4a4
-char g_strEntityNameMessageTerminal[17];
+// STRING: SHIP 0x1001d4a4
+// "message_terminal"
 
-// GLOBAL: SHIP 0x1001d4b8
-char g_strFormatSlice_0[2];
+// STRING: SHIP 0x1001d4b8
+// "s"
 
-// GLOBAL: SHIP 0x1001d4bc
-char g_strSoundShipItem[10];
+// STRING: SHIP 0x1001d4bc
+// "ship_item"
 
-// GLOBAL: SHIP 0x1001d4c8
-char g_strSoundCatch[6];
+// STRING: SHIP 0x1001d4c8
+// "catch"
 
-// GLOBAL: SHIP 0x1001d4d0
-char g_strEntityNameMessageTerminal_0[17];
+// STRING: SHIP 0x1001d4d0
+// "message_terminal"
 
-// GLOBAL: SHIP 0x1001d4e4
-char g_strFormatSlice_1[2];
+// STRING: SHIP 0x1001d4e4
+// "s"
 
-// GLOBAL: SHIP 0x1001d4e8
-char g_strSoundShipRotate[12];
+// STRING: SHIP 0x1001d4e8
+// "ship_rotate"
 
-// GLOBAL: SHIP 0x1001d4f4
-char g_strEntityNameCoordinator[12];
+// STRING: SHIP 0x1001d4f4
+// "coordinator"
 
-// GLOBAL: SHIP 0x1001d500
-char g_strEntityNameIsland[7];
+// STRING: SHIP 0x1001d500
+// "island"
 
-// GLOBAL: SHIP 0x1001d508
-char g_strEntityNameFort[5];
+// STRING: SHIP 0x1001d508
+// "fort"
 
-// GLOBAL: SHIP 0x1001d510
-char g_strEntityNameNavigator[10];
+// STRING: SHIP 0x1001d510
+// "navigator"
 
-// GLOBAL: SHIP 0x1001d51c
-char g_strFormatLongSlice2[4];
+// STRING: SHIP 0x1001d51c
+// "lss"
 
-// GLOBAL: SHIP 0x1001d520
-char g_strFormatLongSlice_0[3];
+// STRING: SHIP 0x1001d520
+// "ls"
 
-// GLOBAL: SHIP 0x1001d524
-char g_strWorldsGoodsIdf_1[26];
+// STRING: SHIP 0x1001d524
+// "resource\\worlds\\goods.idf"
 
-// GLOBAL: SHIP 0x1001d540
-char g_strFieldFirerange[10];
+// STRING: SHIP 0x1001d540
+// "firerange"
 
-// GLOBAL: SHIP 0x1001d54c
-char g_strFieldFirerange_0[10];
+// STRING: SHIP 0x1001d54c
+// "firerange"
 
-// GLOBAL: SHIP 0x1001d558
-char g_strFieldFirerange_1[10];
+// STRING: SHIP 0x1001d558
+// "firerange"
 
-// GLOBAL: SHIP 0x1001d564
-char g_strFieldFirerangeModifier[22];
+// STRING: SHIP 0x1001d564
+// "firerange_modificator"
 
-// GLOBAL: SHIP 0x1001d57c
-char g_strFieldFirerangeModifier_0[22];
+// STRING: SHIP 0x1001d57c
+// "firerange_modificator"
 
-// GLOBAL: SHIP 0x1001d594
-char g_strFieldFirerangeModifier_1[22];
+// STRING: SHIP 0x1001d594
+// "firerange_modificator"
 
-// GLOBAL: SHIP 0x1001d5ac
-char g_strFieldFirerangeModifier_2[22];
+// STRING: SHIP 0x1001d5ac
+// "firerange_modificator"
 
-// GLOBAL: SHIP 0x1001d5c4
-char g_strWorldsShipsIdf[26];
+// STRING: SHIP 0x1001d5c4
+// "resource\\worlds\\ships.idf"
 
-// GLOBAL: SHIP 0x1001d5e0
-char g_strFieldFilename[9];
+// STRING: SHIP 0x1001d5e0
+// "filename"
 
-// GLOBAL: SHIP 0x1001d5ec
-char g_strFieldSpeedrate[10];
+// STRING: SHIP 0x1001d5ec
+// "speedrate"
 
-// GLOBAL: SHIP 0x1001d5f8
-char g_strFieldTurnrate[9];
+// STRING: SHIP 0x1001d5f8
+// "turnrate"
 
-// GLOBAL: SHIP 0x1001d604
-char g_strFieldCapacity[9];
+// STRING: SHIP 0x1001d604
+// "capacity"
 
-// GLOBAL: SHIP 0x1001d610
-char g_strEntityNameShip[5];
+// STRING: SHIP 0x1001d610
+// "ship"
 
-// GLOBAL: SHIP 0x1001d618
-char g_strEntityNameIsland_0[7];
+// STRING: SHIP 0x1001d618
+// "island"
 
-// GLOBAL: SHIP 0x1001d624
-char g_strDamageHitEventFormat[7];
+// STRING: SHIP 0x1001d624
+// "ll_fff"
 
-// GLOBAL: SHIP 0x1001d62c
-char g_strFormatSlice2[3];
+// STRING: SHIP 0x1001d62c
+// "ss"
 
-// GLOBAL: SHIP 0x1001d630
-char g_strEntityTypeExplosion[10];
+// STRING: SHIP 0x1001d630
+// "explosion"
 
-// GLOBAL: SHIP 0x1001d63c
-char g_strEntityNameMessageTerminal_1[17];
+// STRING: SHIP 0x1001d63c
+// "message_terminal"
 
-// GLOBAL: SHIP 0x1001d650
-char g_strFormatSlice_2[2];
+// STRING: SHIP 0x1001d650
+// "s"
 
-// GLOBAL: SHIP 0x1001d654
-char g_strFormatSlice_3[2];
+// STRING: SHIP 0x1001d654
+// "s"
 
-// GLOBAL: SHIP 0x1001d658
-char g_strSoundShipDamage[12];
+// STRING: SHIP 0x1001d658
+// "ship_damage"
 
-// GLOBAL: SHIP 0x1001d664
-char g_strEntityTypeFall[5];
+// STRING: SHIP 0x1001d664
+// "fall"
 
-// GLOBAL: SHIP 0x1001d66c
-char g_strSoundMastFall[10];
+// STRING: SHIP 0x1001d66c
+// "mast_fall"
 
-// GLOBAL: SHIP 0x1001d678
-char g_strFallEventFormat[9];
+// STRING: SHIP 0x1001d678
+// "lfffffff"
 
-// GLOBAL: SHIP 0x1001d694
-char g_strFormatLongFloat[3];
+// STRING: SHIP 0x1001d694
+// "lf"
 
-// GLOBAL: SHIP 0x1001d698
-char g_strCommandSetSail[8];
+// STRING: SHIP 0x1001d698
+// "SetSail"
 
-// GLOBAL: SHIP 0x1001d6a0
-char g_strCommandSetSail_0[8];
+// STRING: SHIP 0x1001d6a0
+// "SetSail"
 
-// GLOBAL: SHIP 0x1001d6a8
-char g_strCommandBreakSail[10];
+// STRING: SHIP 0x1001d6a8
+// "BreakSail"
 
-// GLOBAL: SHIP 0x1001d6b4
-char g_strCommandBreakSail_0[10];
+// STRING: SHIP 0x1001d6b4
+// "BreakSail"
 
-// GLOBAL: SHIP 0x1001d6c0
-char g_strSmokeEventFormat[8];
+// STRING: SHIP 0x1001d6c0
+// "l_l_fff"
 
-// GLOBAL: SHIP 0x1001d6d0
-char g_strSoundShipDamageShort[6];
+// STRING: SHIP 0x1001d6d0
+// "shdmg"
 
-// GLOBAL: SHIP 0x1001d6d8
-char g_strSoundShipSink[10];
+// STRING: SHIP 0x1001d6d8
+// "ship_sink"
 
-// GLOBAL: SHIP 0x1001d6e4
-char g_strSoundSayShipSink[14];
+// STRING: SHIP 0x1001d6e4
+// "say_ship_sink"
 
-// GLOBAL: SHIP 0x1001d6f4
-char g_strEntityTypeItem[5];
+// STRING: SHIP 0x1001d6f4
+// "item"
 
-// GLOBAL: SHIP 0x1001d6fc
-char g_strItemDropEventFormat[14];
+// STRING: SHIP 0x1001d6fc
+// "llfff_fff_fff"
 
-// GLOBAL: SHIP 0x1001d710
-char g_strModelNameFort[5];
+// STRING: SHIP 0x1001d710
+// "fort"
 
-// GLOBAL: SHIP 0x1001d718
-char g_strFormatSlice_4[2];
+// STRING: SHIP 0x1001d718
+// "s"
 
-// GLOBAL: SHIP 0x1001d71c
-char g_strEntityNameMessageTerminal_2[17];
+// STRING: SHIP 0x1001d71c
+// "message_terminal"
 
-// GLOBAL: SHIP 0x1001d730
-char g_strFormatSlice_5[2];
+// STRING: SHIP 0x1001d730
+// "s"
 
-// GLOBAL: SHIP 0x1001d734
-char g_strFormatSlice_6[2];
+// STRING: SHIP 0x1001d734
+// "s"
 
-// GLOBAL: SHIP 0x1001d738
-char g_strEntityNameMessageTerminal_3[17];
+// STRING: SHIP 0x1001d738
+// "message_terminal"
 
-// GLOBAL: SHIP 0x1001d74c
-char g_strSoundMastFall_0[10];
+// STRING: SHIP 0x1001d74c
+// "mast_fall"
 
-// GLOBAL: SHIP 0x1001d758
-char g_strEntityTypeFall_0[5];
+// STRING: SHIP 0x1001d758
+// "fall"
 
-// GLOBAL: SHIP 0x1001d760
-char g_strFallEventFormat_0[9];
+// STRING: SHIP 0x1001d760
+// "lfffffff"
 
-// GLOBAL: SHIP 0x1001d770
-char g_strCheckerTextureFile_0[11];
+// STRING: SHIP 0x1001d770
+// "checker.tf"
 
-// GLOBAL: SHIP 0x1001d77c
-char g_strWorldsNationsIdf_0[28];
+// STRING: SHIP 0x1001d77c
+// "resource\\worlds\\nations.idf"
 
-// GLOBAL: SHIP 0x1001d798
-char g_strFieldFlag_1[5];
+// STRING: SHIP 0x1001d798
+// "flag"
 
-// GLOBAL: SHIP 0x1001d7a0
-char g_strCommandBw_0[3];
+// STRING: SHIP 0x1001d7a0
+// "bw"
 
-// GLOBAL: SHIP 0x1001d7a4
-char g_strSailBaseFallback_0[9];
+// STRING: SHIP 0x1001d7a4
+// "pr_prost"
 
-// GLOBAL: SHIP 0x1001d7b0
-char g_strFieldEmbSail_0[9];
+// STRING: SHIP 0x1001d7b0
+// "emb_sail"
 
-// GLOBAL: SHIP 0x1001d7bc
-char g_strFieldSail_1[5];
+// STRING: SHIP 0x1001d7bc
+// "sail"
 
-// GLOBAL: SHIP 0x1001d7c4
-char g_strSailDirkTextureFormat_0[11];
+// STRING: SHIP 0x1001d7c4
+// "%s_dirk.ft"
 
-// GLOBAL: SHIP 0x1001d7d0
-char g_strSailTextureFormat_0[6];
+// STRING: SHIP 0x1001d7d0
+// "%s.ft"
 
-// GLOBAL: SHIP 0x1001d7d8
-char g_strFormatLong3[4];
+// STRING: SHIP 0x1001d7d8
+// "lll"
 
-// GLOBAL: SHIP 0x1001d7dc
-char g_strSoundShip2Ship[10];
+// STRING: SHIP 0x1001d7dc
+// "ship2ship"
 
-// GLOBAL: SHIP 0x1001d7e8
-char g_strEntityTypeIsland[7];
+// STRING: SHIP 0x1001d7e8
+// "island"
 
-// GLOBAL: SHIP 0x1001d7f0
-char g_strEntityTypeFort[5];
+// STRING: SHIP 0x1001d7f0
+// "fort"
 
-// GLOBAL: SHIP 0x1001d7f8
-char g_strSoundShip2Island[12];
+// STRING: SHIP 0x1001d7f8
+// "ship2island"
 
 // STRING: SHIP 0x1001d0c8
 // ".def"
 
-// GLOBAL: SHIP 0x1001d334
-char g_alphablenderFormat[4];
+// STRING: SHIP 0x1001d334
+// "l"
 
 // GLOBAL: SHIP 0x1001d330
 char g_avoidRangeNeedsInit;

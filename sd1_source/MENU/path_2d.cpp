@@ -33,7 +33,7 @@ LOCALIZED_PATH::LOCALIZED_PATH(const char *file, const char *dir, const char *la
 
     m_ini[0] = 0;
     if (lang)
-        sprintf(m_ini, g_strResourceTextsSIniInterfaceIni, lang);
+        sprintf(m_ini, "RESOURCE\\TEXTS\\%s\\INI\\interface.ini", lang);
 }
 
 static __inline char *SplitTemplateToken(const char *source, char *out, const char *delim)
@@ -61,18 +61,18 @@ void LOCALIZED_PATH::ResolveTemplate(char *source)
 
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
-    const char *p = FindLayoutToken(source, g_strTemplateOpenMarker);
+    const char *p = FindLayoutToken(source, "#");
     if (p)
     {
         do
         {
             strncat(destination, segment, (size_t)(p - segment - 1));
-            const char *next = SplitTemplateToken(p, keyName, g_strTemplateCloseMarker);
+            const char *next = SplitTemplateToken(p, keyName, "#");
             segment = next;
             returned[0] = 0;
-            GetPrivateProfileStringA(g_strIniAppName, keyName, g_strDefaultProfileValue, returned, 0x400, m_ini);
+            GetPrivateProfileStringA("main", keyName, g_strDefaultProfileValue, returned, 0x400, m_ini);
             strcat(destination, returned);
-            p = FindLayoutToken(segment, g_strNextTemplateOpenMarker);
+            p = FindLayoutToken(segment, "#");
         } while (p);
         if (segment)
             strcat(destination, segment);
@@ -87,7 +87,7 @@ char *LOCALIZED_PATH::GetKeyByName(const char *name)
     m_key[0] = 0;
     if (name)
     {
-        sprintf(m_key, g_strS_2, name);
+        sprintf(m_key, "#%s#", name);
         ResolveTemplate(m_key);
     }
     return result;
@@ -106,7 +106,7 @@ void LOCALIZED_PATH::ResolveApp(const char *app, char *source)
 
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
-    const char *p = FindLayoutToken(source, g_strAppOpenMarker);
+    const char *p = FindLayoutToken(source, "@");
     if (p)
     {
         do
@@ -143,7 +143,7 @@ void LOCALIZED_PATH::ResolveApp(const char *app, char *source)
                 strcpy(returned, expanded);
             }
             strcat(destination, returned);
-            p = FindLayoutToken(next, g_strNextAppOpenMarker);
+            p = FindLayoutToken(next, "@");
         } while (p);
         if (segment)
             strcat(destination, segment);
@@ -349,7 +349,7 @@ int LOCALIZED_PATH::GetInt(const char *app, const char *key, int *out)
         }
         strcpy(value, expanded);
     }
-    return sscanf(value, g_strFormatInt4_2, out, out + 1, out + 2, out + 3);
+    return sscanf(value, "%d,%d,%d,%d", out, out + 1, out + 2, out + 3);
 }
 
 // 0x1000F990
@@ -386,7 +386,7 @@ int *LOCALIZED_PATH::GetIntList(const char *app, const char *key, int *out)
     int y;
     int width;
     int height;
-    sscanf(value, g_strFormatInt4_3, &x, &y, &width, &height);
+    sscanf(value, "%d,%d,%d,%d", &x, &y, &width, &height);
     out[0] = x;
     out[1] = y;
     out[2] = x + width;
@@ -428,7 +428,7 @@ void LOCALIZED_PATH::GetRect(const char *app, const char *key, RECT *out, float 
     int y;
     int width;
     int height;
-    sscanf(value, g_strFormatInt4_3, &x, &y, &width, &height);
+    sscanf(value, "%d,%d,%d,%d", &x, &y, &width, &height);
     out->left = (LONG)(x * sx);
     out->top = (LONG)(y * sy);
     out->right = (LONG)((width + x) * sx);
@@ -465,7 +465,7 @@ void LOCALIZED_PATH::GetPoint(const char *app, const char *key, int *out, float 
         }
         strcpy(value, expanded);
     }
-    sscanf(value, g_strFormatInt2_7, out, out + 1);
+    sscanf(value, "%d,%d", out, out + 1);
     out[0] = (int)(out[0] * sx);
     out[1] = (int)(out[1] * sx);
 }

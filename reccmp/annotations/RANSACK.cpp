@@ -229,77 +229,77 @@ word g_pathPrefixWordB;
 char g_templateDefault[4];
 // GLOBAL: RANSACK 0x10019c10
 dword g_backgroundOffsetY;
-// GLOBAL: RANSACK 0x100187ac
-char s_fmtSpeedRate[3];
-// GLOBAL: RANSACK 0x100187bc
-char s_fmtTurnRate[3];
-// GLOBAL: RANSACK 0x100188d0
-char s_fmtDamage[3];
+// STRING: RANSACK 0x100187ac
+// "%f"
+// STRING: RANSACK 0x100187bc
+// "%f"
+// STRING: RANSACK 0x100188d0
+// "%f"
 
 // Strings.
 
-// GLOBAL: RANSACK 0x10018040
-char g_strBackground[11];
-// GLOBAL: RANSACK 0x1001804c
-char g_strMessageBox[11];
-// GLOBAL: RANSACK 0x10018058
-char g_strFonRect[9];
-// GLOBAL: RANSACK 0x10018064
-char g_strMessageBox_2[11];
-// GLOBAL: RANSACK 0x10018070
-char g_strEditText[9];
-// GLOBAL: RANSACK 0x1001807c
-char g_strMessageBox_3[11];
-// GLOBAL: RANSACK 0x10018088
-char g_strLbYes[7];
-// GLOBAL: RANSACK 0x10018090
-char g_strMessageBox_4[11];
-// GLOBAL: RANSACK 0x1001809c
-char g_strLbOk[6];
-// GLOBAL: RANSACK 0x100180a4
-char g_strMessageBox_5[11];
-// GLOBAL: RANSACK 0x100180b0
-char g_strLbNo[6];
-// GLOBAL: RANSACK 0x100180b8
-char g_strMessageBox_6[11];
-// GLOBAL: RANSACK 0x100180c4
-char g_strLbCancel[10];
-// GLOBAL: RANSACK 0x100180d0
-char g_strMessageBox_7[11];
-// GLOBAL: RANSACK 0x100180dc
-char g_strLbRetry[9];
-// GLOBAL: RANSACK 0x100180e8
-char g_strMessageBox_8[11];
-// GLOBAL: RANSACK 0x100180f4
-char g_strABCD[5];
-// GLOBAL: RANSACK 0x100180fc
-char g_strFormatStr[3];
-// GLOBAL: RANSACK 0x10018130
-char g_strJanuary[8];
-// GLOBAL: RANSACK 0x10018138
-char g_strFebruary[9];
-// GLOBAL: RANSACK 0x10018144
-char g_strMarch[6];
-// GLOBAL: RANSACK 0x1001814c
-char g_strApril[6];
-// GLOBAL: RANSACK 0x10018154
-char g_strMay[4];
-// GLOBAL: RANSACK 0x10018158
-char g_strJune[5];
-// GLOBAL: RANSACK 0x10018160
-char g_strJuly[5];
-// GLOBAL: RANSACK 0x10018168
-char g_strAugust[7];
-// GLOBAL: RANSACK 0x10018170
-char g_strSeptember[10];
-// GLOBAL: RANSACK 0x1001817c
-char g_strOctober[8];
-// GLOBAL: RANSACK 0x10018184
-char g_strNovember[9];
-// GLOBAL: RANSACK 0x10018190
-char g_strDecember[9];
-// GLOBAL: RANSACK 0x1001819c
-char g_strFormatDate[17];
+// STRING: RANSACK 0x10018040
+// "background"
+// STRING: RANSACK 0x1001804c
+// "MessageBox"
+// STRING: RANSACK 0x10018058
+// "fon_rect"
+// STRING: RANSACK 0x10018064
+// "MessageBox"
+// STRING: RANSACK 0x10018070
+// "EditText"
+// STRING: RANSACK 0x1001807c
+// "MessageBox"
+// STRING: RANSACK 0x10018088
+// "lb_Yes"
+// STRING: RANSACK 0x10018090
+// "MessageBox"
+// STRING: RANSACK 0x1001809c
+// "lb_Ok"
+// STRING: RANSACK 0x100180a4
+// "MessageBox"
+// STRING: RANSACK 0x100180b0
+// "lb_No"
+// STRING: RANSACK 0x100180b8
+// "MessageBox"
+// STRING: RANSACK 0x100180c4
+// "lb_Cancel"
+// STRING: RANSACK 0x100180d0
+// "MessageBox"
+// STRING: RANSACK 0x100180dc
+// "lb_Retry"
+// STRING: RANSACK 0x100180e8
+// "MessageBox"
+// STRING: RANSACK 0x100180f4
+// "ABCD"
+// STRING: RANSACK 0x100180fc
+// "%s"
+// STRING: RANSACK 0x10018130
+// "January"
+// STRING: RANSACK 0x10018138
+// "February"
+// STRING: RANSACK 0x10018144
+// "March"
+// STRING: RANSACK 0x1001814c
+// "April"
+// STRING: RANSACK 0x10018154
+// "May"
+// STRING: RANSACK 0x10018158
+// "June"
+// STRING: RANSACK 0x10018160
+// "July"
+// STRING: RANSACK 0x10018168
+// "August"
+// STRING: RANSACK 0x10018170
+// "September"
+// STRING: RANSACK 0x1001817c
+// "October"
+// STRING: RANSACK 0x10018184
+// "November"
+// STRING: RANSACK 0x10018190
+// "December"
+// STRING: RANSACK 0x1001819c
+// "%s %d, %d, %d.%d"
 // GLOBAL: RANSACK 0x100181c0
 char RansackButtonSuffixes[4][20];
 // GLOBAL: RANSACK 0x10018220
@@ -310,1154 +310,1154 @@ char g_strUpLine[8][16];
 char g_strLeft[7][16];
 // GLOBAL: RANSACK 0x1001833c
 char g_strMain[5];
-// GLOBAL: RANSACK 0x10018344
-char g_strResourceIniRansackIni[25];
-// GLOBAL: RANSACK 0x10018360
-char g_strErrorNotFoundIniRansackIni[34];
-// GLOBAL: RANSACK 0x10018384
-char g_strPath[5];
-// GLOBAL: RANSACK 0x1001838c
-char g_strCommon[7];
-// GLOBAL: RANSACK 0x10018394
-char g_strCursor[7];
-// GLOBAL: RANSACK 0x1001839c
-char g_strCommon_2[7];
-// GLOBAL: RANSACK 0x100183a4
-char g_strTrans137Tga[14];
-// GLOBAL: RANSACK 0x100183b4
-char g_strWhite137Tga[14];
-// GLOBAL: RANSACK 0x100183c4
-char g_strScrollUp[10];
-// GLOBAL: RANSACK 0x100183d0
-char g_strCommon_3[7];
-// GLOBAL: RANSACK 0x100183d8
-char g_strNorTga[9];
-// GLOBAL: RANSACK 0x100183e4
-char g_strHiTga[8];
-// GLOBAL: RANSACK 0x100183ec
-char g_strDownTga[10];
-// GLOBAL: RANSACK 0x100183f8
-char g_strScrollDown[12];
-// GLOBAL: RANSACK 0x10018404
-char g_strCommon_4[7];
-// GLOBAL: RANSACK 0x1001840c
-char g_strNorTga_2[9];
-// GLOBAL: RANSACK 0x10018418
-char g_strHiTga_2[8];
-// GLOBAL: RANSACK 0x10018420
-char g_strDownTga_2[10];
-// GLOBAL: RANSACK 0x1001842c
-char g_strScrollPolzunD[16];
-// GLOBAL: RANSACK 0x1001843c
-char g_strCommon_5[7];
-// GLOBAL: RANSACK 0x10018444
-char g_strFramesSTga[16];
-// GLOBAL: RANSACK 0x10018454
-char g_strFramesDecorSTga[22];
-// GLOBAL: RANSACK 0x1001846c
-char g_strFormatInt4[12];
-// GLOBAL: RANSACK 0x10018478
-char g_strFormatInt5[15];
-// GLOBAL: RANSACK 0x10018488
-char g_strLl[3];
-// GLOBAL: RANSACK 0x1001848c
-char g_strXo[4];
-// GLOBAL: RANSACK 0x10018490
-char g_strComma[2];
-// GLOBAL: RANSACK 0x10018494
-char g_strFormatInt[3];
-// GLOBAL: RANSACK 0x10018498
-char g_strYo[4];
-// GLOBAL: RANSACK 0x1001849c
-char g_strComma_2[2];
-// GLOBAL: RANSACK 0x100184a0
-char g_strFormatInt_2[3];
-// GLOBAL: RANSACK 0x100184a4
-char g_strXl[4];
-// GLOBAL: RANSACK 0x100184a8
-char g_strComma_3[2];
-// GLOBAL: RANSACK 0x100184ac
-char g_strFormatInt_3[3];
-// GLOBAL: RANSACK 0x100184b0
-char g_strYl[4];
-// GLOBAL: RANSACK 0x100184b4
-char g_strComma_4[2];
-// GLOBAL: RANSACK 0x100184b8
-char g_strFormatInt_4[3];
-// GLOBAL: RANSACK 0x100184bc
-char g_strXr[4];
-// GLOBAL: RANSACK 0x100184c0
-char g_strComma_5[2];
-// GLOBAL: RANSACK 0x100184c4
-char g_strFormatInt_5[3];
-// GLOBAL: RANSACK 0x100184c8
-char g_strYr[4];
-// GLOBAL: RANSACK 0x100184cc
-char g_strComma_6[2];
-// GLOBAL: RANSACK 0x100184d0
-char g_strFormatInt_6[3];
-// GLOBAL: RANSACK 0x100184d4
-char g_strFont[7];
-// GLOBAL: RANSACK 0x100184dc
-char g_strComma_7[2];
-// GLOBAL: RANSACK 0x100184e0
-char g_strFormatInt2[6];
-// GLOBAL: RANSACK 0x100184e8
-char g_strFile[7];
-// GLOBAL: RANSACK 0x100184f0
-char g_strQuote[2];
-// GLOBAL: RANSACK 0x100184f4
-char g_strRgb[6];
-// GLOBAL: RANSACK 0x100184fc
-char g_strFormatInt3[9];
-// GLOBAL: RANSACK 0x10018508
-char g_strTxt[6];
-// GLOBAL: RANSACK 0x10018510
-char g_strQuote_2[2];
-// GLOBAL: RANSACK 0x10018514
-char g_strRun[6];
-// GLOBAL: RANSACK 0x1001851c
-char g_strQuote_3[2];
-// GLOBAL: RANSACK 0x10018520
-char g_strRgbfont[10];
-// GLOBAL: RANSACK 0x1001852c
-char g_strFormatInt3_2[9];
-// GLOBAL: RANSACK 0x10018538
-char g_strFont_2[7];
-// GLOBAL: RANSACK 0x10018540
-char g_strComma_8[2];
-// GLOBAL: RANSACK 0x10018544
-char g_strFormatInt2_2[6];
-// GLOBAL: RANSACK 0x1001854c
-char g_strType[6];
-// GLOBAL: RANSACK 0x10018554
-char g_strComma_9[2];
-// GLOBAL: RANSACK 0x10018558
-char g_strFormatInt_7[3];
-// GLOBAL: RANSACK 0x1001855c
-char g_strShadow[8];
-// GLOBAL: RANSACK 0x10018564
-char g_strComma_10[2];
-// GLOBAL: RANSACK 0x10018568
-char g_strFormatInt_8[3];
-// GLOBAL: RANSACK 0x1001856c
-char g_strDx[4];
-// GLOBAL: RANSACK 0x10018570
-char g_strQuote_4[2];
-// GLOBAL: RANSACK 0x10018574
-char g_strFormatInt_9[3];
-// GLOBAL: RANSACK 0x10018578
-char g_strDy[4];
-// GLOBAL: RANSACK 0x1001857c
-char g_strQuote_5[2];
-// GLOBAL: RANSACK 0x10018580
-char g_strFormatInt_10[3];
-// GLOBAL: RANSACK 0x10018584
-char g_strRgb_2[6];
-// GLOBAL: RANSACK 0x1001858c
-char g_strFormatInt3_3[9];
-// GLOBAL: RANSACK 0x10018598
-char g_strRgb1[7];
-// GLOBAL: RANSACK 0x100185a0
-char g_strFormatInt3_4[9];
-// GLOBAL: RANSACK 0x100185ac
-char g_strFont_3[7];
-// GLOBAL: RANSACK 0x100185b4
-char g_strComma_11[2];
-// GLOBAL: RANSACK 0x100185b8
-char g_strFormatInt2_3[6];
-// GLOBAL: RANSACK 0x100185c0
-char g_strTxt_2[6];
-// GLOBAL: RANSACK 0x100185c8
-char g_strQuote_6[2];
-// GLOBAL: RANSACK 0x100185cc
-char g_strDx_2[4];
-// GLOBAL: RANSACK 0x100185d0
-char g_strQuote_7[2];
-// GLOBAL: RANSACK 0x100185d4
-char g_strFormatInt_11[3];
-// GLOBAL: RANSACK 0x100185d8
-char g_strDy_2[4];
-// GLOBAL: RANSACK 0x100185dc
-char g_strQuote_8[2];
-// GLOBAL: RANSACK 0x100185e0
-char g_strFormatInt_12[3];
-// GLOBAL: RANSACK 0x100185e4
-char g_strXo_2[4];
-// GLOBAL: RANSACK 0x100185e8
-char g_strYo_2[4];
-// GLOBAL: RANSACK 0x100185ec
-char g_strXl_2[4];
-// GLOBAL: RANSACK 0x100185f0
-char g_strYl_2[4];
-// GLOBAL: RANSACK 0x100185f4
-char g_strXr_2[4];
-// GLOBAL: RANSACK 0x100185f8
-char g_strYr_2[4];
-// GLOBAL: RANSACK 0x100185fc
-char g_strRgb_3[6];
-// GLOBAL: RANSACK 0x10018604
-char g_strFormatInt3_5[9];
-// GLOBAL: RANSACK 0x10018610
-char g_strRgbfont_2[10];
-// GLOBAL: RANSACK 0x1001861c
-char g_strFormatInt3_6[9];
-// GLOBAL: RANSACK 0x10018628
-char g_strFormatInt_13[3];
-// GLOBAL: RANSACK 0x1001862c
-char g_strFormatInt_14[3];
-// GLOBAL: RANSACK 0x10018630
-char g_strFont_4[7];
-// GLOBAL: RANSACK 0x10018638
-char g_strComma_12[2];
-// GLOBAL: RANSACK 0x1001863c
-char g_strFormatInt2_4[6];
-// GLOBAL: RANSACK 0x10018644
-char g_strFile_2[7];
-// GLOBAL: RANSACK 0x1001864c
-char g_strQuote_9[2];
-// GLOBAL: RANSACK 0x10018650
-char g_strFormatStrStrTga[9];
-// GLOBAL: RANSACK 0x1001865c
-char g_strType_2[6];
-// GLOBAL: RANSACK 0x10018664
-char g_strComma_13[2];
-// GLOBAL: RANSACK 0x10018668
-char g_strFormatInt_15[3];
-// GLOBAL: RANSACK 0x1001866c
-char g_strTxt1[7];
-// GLOBAL: RANSACK 0x10018674
-char g_strQuote_10[2];
-// GLOBAL: RANSACK 0x10018678
-char g_strTxt_3[6];
-// GLOBAL: RANSACK 0x10018680
-char g_strQuote_11[2];
-// GLOBAL: RANSACK 0x10018684
-char g_strFormatASA[5];
-// GLOBAL: RANSACK 0x1001868c
-char g_strFormatStr_2[3];
-// GLOBAL: RANSACK 0x10018690
-char g_strDx_3[4];
-// GLOBAL: RANSACK 0x10018694
-char g_strFormatInt_16[3];
-// GLOBAL: RANSACK 0x10018698
-char g_strDy_3[4];
-// GLOBAL: RANSACK 0x1001869c
-char g_strFormatInt_17[3];
-// GLOBAL: RANSACK 0x100186a0
-char g_strRun_2[6];
-// GLOBAL: RANSACK 0x100186a8
-char g_strQuote_12[2];
-// GLOBAL: RANSACK 0x100186ac
-char g_strRgbn[7];
-// GLOBAL: RANSACK 0x100186b4
-char g_strFormatInt3_7[9];
-// GLOBAL: RANSACK 0x100186c0
-char g_strRgba[7];
-// GLOBAL: RANSACK 0x100186c8
-char g_strFormatInt3_8[9];
-// GLOBAL: RANSACK 0x100186d4
-char g_strRgbd[7];
-// GLOBAL: RANSACK 0x100186dc
-char g_strFormatInt3_9[9];
-// GLOBAL: RANSACK 0x100186e8
-char g_strRgbi[7];
-// GLOBAL: RANSACK 0x100186f0
-char g_strFormatInt3_10[9];
-// GLOBAL: RANSACK 0x100186fc
-char g_strRgbfont_3[10];
-// GLOBAL: RANSACK 0x10018708
-char g_strFormatInt3_11[9];
-// GLOBAL: RANSACK 0x10018714
-char g_strFormatStr_3[3];
-// GLOBAL: RANSACK 0x10018718
-char g_strFormatStr_4[3];
-// GLOBAL: RANSACK 0x1001871c
-char g_strFormatInt4_2[12];
-// GLOBAL: RANSACK 0x10018728
-char g_strFormatInt3_12[9];
-// GLOBAL: RANSACK 0x10018734
-char g_strResourceWorldsShipsIdf[26];
-// GLOBAL: RANSACK 0x10018750
-char g_strClass[6];
-// GLOBAL: RANSACK 0x10018758
-char g_strFormatInt_18[3];
-// GLOBAL: RANSACK 0x1001875c
-char g_strClass_2[6];
-// GLOBAL: RANSACK 0x10018764
-char g_strFormatInt_19[3];
-// GLOBAL: RANSACK 0x10018768
-char g_strName[5];
-// GLOBAL: RANSACK 0x10018770
-char g_strType_3[5];
-// GLOBAL: RANSACK 0x10018778
-char g_strFormatInt_20[3];
-// GLOBAL: RANSACK 0x1001877c
-char g_strCapacity[9];
-// GLOBAL: RANSACK 0x10018788
-char g_strFormatInt_21[3];
-// GLOBAL: RANSACK 0x1001878c
-char g_strMaxcrew[8];
-// GLOBAL: RANSACK 0x10018794
-char g_strFormatInt_22[3];
-// GLOBAL: RANSACK 0x10018798
-char g_strMincrew[8];
-// GLOBAL: RANSACK 0x100187a0
-char g_strFormatInt_23[3];
-// GLOBAL: RANSACK 0x100187a4
-char g_strLength[7];
-// GLOBAL: RANSACK 0x100187b0
-char g_strSpeedrate[10];
-// GLOBAL: RANSACK 0x100187c0
-char g_strTurnrate[9];
-// GLOBAL: RANSACK 0x100187cc
-char g_strFormatInt_24[3];
-// GLOBAL: RANSACK 0x100187d0
-char g_strHitpoint[9];
-// GLOBAL: RANSACK 0x100187dc
-char g_strFormatInt2_5[6];
-// GLOBAL: RANSACK 0x100187e4
-char g_strDraft[6];
-// GLOBAL: RANSACK 0x100187ec
-char g_strFormatInt_25[3];
-// GLOBAL: RANSACK 0x100187f0
-char g_strDamagemin[10];
-// GLOBAL: RANSACK 0x100187fc
-char g_strFormatInt3_13[9];
-// GLOBAL: RANSACK 0x10018808
-char g_strCannonback[11];
-// GLOBAL: RANSACK 0x10018814
-char g_strFormatInt_26[3];
-// GLOBAL: RANSACK 0x10018818
-char g_strCannonforward[14];
-// GLOBAL: RANSACK 0x10018828
-char g_strFormatInt_27[3];
-// GLOBAL: RANSACK 0x1001882c
-char g_strCannonstotal[13];
-// GLOBAL: RANSACK 0x1001883c
-char g_strFormatInt_28[3];
-// GLOBAL: RANSACK 0x10018840
-char g_strBuyprice[9];
-// GLOBAL: RANSACK 0x1001884c
-char g_strFormatInt_29[3];
-// GLOBAL: RANSACK 0x10018850
-char g_strSellprice[10];
-// GLOBAL: RANSACK 0x1001885c
-char g_strFormatInt_30[3];
-// GLOBAL: RANSACK 0x10018860
-char g_strWeaponType[12];
-// GLOBAL: RANSACK 0x1001886c
-char g_strFormatInt3_14[9];
-// GLOBAL: RANSACK 0x10018878
-char g_strDeckcannons[12];
-// GLOBAL: RANSACK 0x10018884
-char g_strFilename[9];
-// GLOBAL: RANSACK 0x10018890
-char g_strResourceWorldsCannonsIdf[28];
-// GLOBAL: RANSACK 0x100188ac
-char g_strName_2[5];
-// GLOBAL: RANSACK 0x100188b4
-char g_strFilename_2[9];
-// GLOBAL: RANSACK 0x100188c0
-char g_strFormatInt_31[3];
-// GLOBAL: RANSACK 0x100188c4
-char g_strFirerange[10];
-// GLOBAL: RANSACK 0x100188d4
-char g_strDamage[7];
-// GLOBAL: RANSACK 0x100188dc
-char g_strFormatInt_32[3];
-// GLOBAL: RANSACK 0x100188e0
-char g_strReloadtime[11];
-// GLOBAL: RANSACK 0x100188ec
-char g_strFormatInt_33[3];
-// GLOBAL: RANSACK 0x100188f0
-char g_strWeight[7];
-// GLOBAL: RANSACK 0x100188f8
-char g_strFormatInt_34[3];
-// GLOBAL: RANSACK 0x100188fc
-char g_strPrice[6];
-// GLOBAL: RANSACK 0x10018904
-char g_strFormatInt5_2[15];
-// GLOBAL: RANSACK 0x10018914
-char g_strParams[7];
-// GLOBAL: RANSACK 0x1001891c
-char g_strFilename_3[9];
-// GLOBAL: RANSACK 0x10018928
-char g_strResourceWorldsShellsIdf[27];
-// GLOBAL: RANSACK 0x10018944
-char g_strShelltypes[11];
-// GLOBAL: RANSACK 0x10018950
-char g_strFormatInt_35[3];
-// GLOBAL: RANSACK 0x10018954
-char g_strClass_3[6];
-// GLOBAL: RANSACK 0x1001895c
-char g_strShellD[8];
-// GLOBAL: RANSACK 0x10018964
-char g_strFormatInt_36[3];
-// GLOBAL: RANSACK 0x10018968
-char g_strHull[5];
-// GLOBAL: RANSACK 0x10018970
-char g_strFormatInt_37[3];
-// GLOBAL: RANSACK 0x10018974
-char g_strRigging[8];
-// GLOBAL: RANSACK 0x1001897c
-char g_strFormatInt_38[3];
-// GLOBAL: RANSACK 0x10018980
-char g_strCrew[5];
-// GLOBAL: RANSACK 0x10018988
-char g_strFormatInt_39[3];
-// GLOBAL: RANSACK 0x1001898c
-char g_strWeight_2[7];
-// GLOBAL: RANSACK 0x10018994
-char g_strFormatInt_40[3];
-// GLOBAL: RANSACK 0x10018998
-char g_strBuy[4];
-// GLOBAL: RANSACK 0x1001899c
-char g_strFormatInt_41[3];
-// GLOBAL: RANSACK 0x100189a0
-char g_strSell[5];
-// GLOBAL: RANSACK 0x100189a8
-char g_strFormatInt_42[3];
-// GLOBAL: RANSACK 0x100189ac
-char g_strRangeadjust[12];
-// GLOBAL: RANSACK 0x100189b8
-char g_strFilename_4[9];
-// GLOBAL: RANSACK 0x100189c4
-char g_strResourceWorldsNationsIdf[28];
-// GLOBAL: RANSACK 0x100189e0
-char g_strName_3[5];
-// GLOBAL: RANSACK 0x100189e8
-char g_strFilename_5[9];
-// GLOBAL: RANSACK 0x100189f4
-char g_strText[5];
-// GLOBAL: RANSACK 0x100189fc
-char g_strMusic[6];
-// GLOBAL: RANSACK 0x10018a04
-char g_strResourceWorldsCrewIdf[25];
-// GLOBAL: RANSACK 0x10018a20
-char g_strCrewtypes[10];
-// GLOBAL: RANSACK 0x10018a2c
-char g_strFormatInt_43[3];
-// GLOBAL: RANSACK 0x10018a30
-char g_strClass_4[6];
-// GLOBAL: RANSACK 0x10018a38
-char g_strCrewD[7];
-// GLOBAL: RANSACK 0x10018a40
-char g_strFormatInt_44[3];
-// GLOBAL: RANSACK 0x10018a44
-char g_strBuy_2[4];
-// GLOBAL: RANSACK 0x10018a48
-char g_strResourceWorldsOfficerIdf[28];
-// GLOBAL: RANSACK 0x10018a64
-char g_strName_4[5];
-// GLOBAL: RANSACK 0x10018a6c
-char g_strFormatInt_45[3];
-// GLOBAL: RANSACK 0x10018a70
-char g_strClass_5[6];
-// GLOBAL: RANSACK 0x10018a78
-char g_strFormatInt_46[3];
-// GLOBAL: RANSACK 0x10018a7c
-char g_strShipclass[10];
-// GLOBAL: RANSACK 0x10018a88
-char g_strFormatInt_47[3];
-// GLOBAL: RANSACK 0x10018a8c
-char g_strGradation[10];
-// GLOBAL: RANSACK 0x10018a98
-char g_strFormatInt_48[3];
-// GLOBAL: RANSACK 0x10018a9c
-char g_strMin[4];
-// GLOBAL: RANSACK 0x10018aa0
-char g_strFormatInt_49[3];
-// GLOBAL: RANSACK 0x10018aa4
-char g_strMax[4];
-// GLOBAL: RANSACK 0x10018aa8
-char g_strFormatInt_50[3];
-// GLOBAL: RANSACK 0x10018aac
-char g_strSalary[7];
-// GLOBAL: RANSACK 0x10018ab4
-char g_strText_2[5];
-// GLOBAL: RANSACK 0x10018abc
-char g_strNoExitsText[14];
-// GLOBAL: RANSACK 0x10018acc
-char g_strFormatStr_5[3];
-// GLOBAL: RANSACK 0x10018ad0
-char g_strFilename_6[9];
-// GLOBAL: RANSACK 0x10018adc
-char g_strZero[2];
-// GLOBAL: RANSACK 0x10018ae0
-char g_strResourceWorldsItemsIdf[26];
-// GLOBAL: RANSACK 0x10018afc
-char g_strName_5[5];
-// GLOBAL: RANSACK 0x10018b04
-char g_strFilename_7[9];
-// GLOBAL: RANSACK 0x10018b10
-char g_strFormatStr_6[3];
-// GLOBAL: RANSACK 0x10018b14
-char g_strDescription[12];
-// GLOBAL: RANSACK 0x10018b20
-char g_strFormatStr_7[3];
-// GLOBAL: RANSACK 0x10018b24
-char g_strResourceWorldsSkillsIdf[27];
-// GLOBAL: RANSACK 0x10018b40
-char g_strName_6[5];
-// GLOBAL: RANSACK 0x10018b48
-char g_strFormatStr_8[3];
-// GLOBAL: RANSACK 0x10018b4c
-char g_strFilename_8[9];
-// GLOBAL: RANSACK 0x10018b58
-char g_strFormatInt_51[3];
-// GLOBAL: RANSACK 0x10018b5c
-char g_strUpgradePerPoint[18];
-// GLOBAL: RANSACK 0x10018b70
-char g_strFormatInt_52[3];
-// GLOBAL: RANSACK 0x10018b74
-char g_strMinValue[10];
-// GLOBAL: RANSACK 0x10018b80
-char g_strFormatInt_53[3];
-// GLOBAL: RANSACK 0x10018b84
-char g_strMaxValue[10];
-// GLOBAL: RANSACK 0x10018b90
-char g_strFormatStr_9[3];
-// GLOBAL: RANSACK 0x10018b94
-char g_strText_3[5];
-// GLOBAL: RANSACK 0x10018b9c
-char g_strResourceWorldsIslandsXIdf[30];
-// GLOBAL: RANSACK 0x10018bbc
-char g_strName_7[5];
-// GLOBAL: RANSACK 0x10018bc4
-char g_strClass_6[6];
-// GLOBAL: RANSACK 0x10018bcc
-char g_strFormatInt_54[3];
-// GLOBAL: RANSACK 0x10018bd0
-char g_strMapCell[9];
-// GLOBAL: RANSACK 0x10018bdc
-char g_strFormatInt3_15[9];
-// GLOBAL: RANSACK 0x10018be8
-char g_strType_4[5];
-// GLOBAL: RANSACK 0x10018bf0
-char g_strTradeName[11];
-// GLOBAL: RANSACK 0x10018bfc
-char g_strTown[5];
-// GLOBAL: RANSACK 0x10018c04
-char g_strFormatInt_55[3];
-// GLOBAL: RANSACK 0x10018c08
-char g_strNation[7];
-// GLOBAL: RANSACK 0x10018c10
-char g_strErrorCheckShipsIdf[24];
-// GLOBAL: RANSACK 0x10018c28
-char g_strErrorCheckCannonsIdf[26];
-// GLOBAL: RANSACK 0x10018c44
-char g_strErrorCheckNationsIdf[26];
-// GLOBAL: RANSACK 0x10018c60
-char g_strErrorCheckOfficersIdf[27];
-// GLOBAL: RANSACK 0x10018c7c
-char g_strErrorCheckItemsIdf[24];
-// GLOBAL: RANSACK 0x10018c94
-char g_strErrorCheckSkillsIdf[25];
-// GLOBAL: RANSACK 0x10018cb0
-char g_strErrorCheckIslandsXIdf[28];
-// GLOBAL: RANSACK 0x10018cd0
-char g_strBackground_2[11];
-// GLOBAL: RANSACK 0x10018cdc
-char g_strShipExchange[13];
-// GLOBAL: RANSACK 0x10018cec
-char g_strEditHelp[9];
-// GLOBAL: RANSACK 0x10018cf8
-char g_strCommon_6[7];
-// GLOBAL: RANSACK 0x10018d00
-char g_strLbExit[8];
-// GLOBAL: RANSACK 0x10018d08
-char g_strTransfer[9];
-// GLOBAL: RANSACK 0x10018d14
-char g_strLbGoods[9];
-// GLOBAL: RANSACK 0x10018d20
-char g_strTransfer_2[9];
-// GLOBAL: RANSACK 0x10018d2c
-char g_strLbChangeShip[14];
-// GLOBAL: RANSACK 0x10018d3c
-char g_strShipExchange_2[13];
-// GLOBAL: RANSACK 0x10018d4c
-char g_strTitle0[7];
-// GLOBAL: RANSACK 0x10018d54
-char g_strShipExchange_3[13];
-// GLOBAL: RANSACK 0x10018d64
-char g_strVignetteMain[14];
-// GLOBAL: RANSACK 0x10018d74
-char g_strCommon_7[7];
-// GLOBAL: RANSACK 0x10018d7c
-char g_strVignette0[10];
-// GLOBAL: RANSACK 0x10018d88
-char g_strShipExchange_4[13];
-// GLOBAL: RANSACK 0x10018d98
-char g_strVignette1[10];
-// GLOBAL: RANSACK 0x10018da4
-char g_strShipExchange_5[13];
-// GLOBAL: RANSACK 0x10018db4
-char g_strVignetteDesc[14];
-// GLOBAL: RANSACK 0x10018dc4
-char g_strCommon_8[7];
-// GLOBAL: RANSACK 0x10018dcc
-char g_strTitleD[8];
-// GLOBAL: RANSACK 0x10018dd4
-char g_strShipExchange_6[13];
-// GLOBAL: RANSACK 0x10018de4
-char g_strLbCurrentShip[15];
-// GLOBAL: RANSACK 0x10018df4
-char g_strShipExchange_7[13];
-// GLOBAL: RANSACK 0x10018e04
-char g_strLbTargetShip[14];
-// GLOBAL: RANSACK 0x10018e14
-char g_strShipExchange_8[13];
-// GLOBAL: RANSACK 0x10018e24
-char g_strLbTakePrize[13];
-// GLOBAL: RANSACK 0x10018e34
-char g_strShipExchange_9[13];
-// GLOBAL: RANSACK 0x10018e44
-char g_strLbDescUp[10];
-// GLOBAL: RANSACK 0x10018e50
-char g_strShipExchange_10[13];
-// GLOBAL: RANSACK 0x10018e60
-char g_strLbDescDown[12];
-// GLOBAL: RANSACK 0x10018e6c
-char g_strShipExchange_11[13];
-// GLOBAL: RANSACK 0x10018e7c
-char g_strEditCenterSType[16];
-// GLOBAL: RANSACK 0x10018e8c
-char g_strShipExchange_12[13];
-// GLOBAL: RANSACK 0x10018e9c
-char g_strEditCenterSName[16];
-// GLOBAL: RANSACK 0x10018eac
-char g_strShipExchange_13[13];
-// GLOBAL: RANSACK 0x10018ebc
-char g_strRamka[6];
-// GLOBAL: RANSACK 0x10018ec4
-char g_strShipExchange_14[13];
-// GLOBAL: RANSACK 0x10018ed4
-char g_strEditChar[9];
-// GLOBAL: RANSACK 0x10018ee0
-char g_strShipExchange_15[13];
-// GLOBAL: RANSACK 0x10018ef0
-char g_strEditDesc[9];
-// GLOBAL: RANSACK 0x10018efc
-char g_strShipExchange_16[13];
-// GLOBAL: RANSACK 0x10018f0c
-char g_strSShipD[9];
-// GLOBAL: RANSACK 0x10018f18
-char g_strShipExchange_17[13];
-// GLOBAL: RANSACK 0x10018f28
-char g_strSRect[7];
-// GLOBAL: RANSACK 0x10018f30
-char g_strShipExchange_18[13];
-// GLOBAL: RANSACK 0x10018f40
-char g_strSType[7];
-// GLOBAL: RANSACK 0x10018f48
-char g_strShipExchange_19[13];
-// GLOBAL: RANSACK 0x10018f58
-char g_strSClass[8];
-// GLOBAL: RANSACK 0x10018f60
-char g_strShipExchange_20[13];
-// GLOBAL: RANSACK 0x10018f70
-char g_strSHitpoints[12];
-// GLOBAL: RANSACK 0x10018f7c
-char g_strShipExchange_21[13];
-// GLOBAL: RANSACK 0x10018f8c
-char g_strSSpeedrate[12];
-// GLOBAL: RANSACK 0x10018f98
-char g_strShipExchange_22[13];
-// GLOBAL: RANSACK 0x10018fa8
-char g_strSTurnrate[11];
-// GLOBAL: RANSACK 0x10018fb4
-char g_strShipExchange_23[13];
-// GLOBAL: RANSACK 0x10018fc4
-char g_strSMaxcrew[10];
-// GLOBAL: RANSACK 0x10018fd0
-char g_strShipExchange_24[13];
-// GLOBAL: RANSACK 0x10018fe0
-char g_strSMincrew[10];
-// GLOBAL: RANSACK 0x10018fec
-char g_strShipExchange_25[13];
-// GLOBAL: RANSACK 0x10018ffc
-char g_strSCapacity[11];
-// GLOBAL: RANSACK 0x10019008
-char g_strShipExchange_26[13];
-// GLOBAL: RANSACK 0x10019018
-char g_strSGunports[11];
-// GLOBAL: RANSACK 0x10019024
-char g_strShipExchange_27[13];
-// GLOBAL: RANSACK 0x10019034
-char g_strSWeight[9];
-// GLOBAL: RANSACK 0x10019040
-char g_strShipExchange_28[13];
-// GLOBAL: RANSACK 0x10019050
-char g_strSHull[7];
-// GLOBAL: RANSACK 0x10019058
-char g_strShipExchange_29[13];
-// GLOBAL: RANSACK 0x10019068
-char g_strSRig[6];
-// GLOBAL: RANSACK 0x10019070
-char g_strShipExchange_30[13];
-// GLOBAL: RANSACK 0x10019080
-char g_strSShipTypeName[15];
-// GLOBAL: RANSACK 0x10019090
-char g_strShipExchange_31[13];
-// GLOBAL: RANSACK 0x100190a0
-char g_strTGold[7];
-// GLOBAL: RANSACK 0x100190a8
-char g_strShipExchange_32[13];
-// GLOBAL: RANSACK 0x100190b8
-char g_strResourceTextsGoodsShipsNme[37];
-// GLOBAL: RANSACK 0x100190e0
-char g_strResourceTextsGoodsShipsTxt[37];
-// GLOBAL: RANSACK 0x10019108
-char g_strEditHullPercent[16];
-// GLOBAL: RANSACK 0x10019118
-char g_strShipExchange_33[13];
-// GLOBAL: RANSACK 0x10019128
-char g_strEditRigPercent[15];
-// GLOBAL: RANSACK 0x10019138
-char g_strShipExchange_34[13];
-// GLOBAL: RANSACK 0x10019148
-char g_strEditHullHP[11];
-// GLOBAL: RANSACK 0x10019154
-char g_strShipExchange_35[13];
-// GLOBAL: RANSACK 0x10019164
-char g_strEditRigHP[10];
-// GLOBAL: RANSACK 0x10019170
-char g_strShipExchange_36[13];
-// GLOBAL: RANSACK 0x10019180
-char g_strEditHullRepair[15];
-// GLOBAL: RANSACK 0x10019190
-char g_strShipExchange_37[13];
-// GLOBAL: RANSACK 0x100191a0
-char g_strEditRigRepair[14];
-// GLOBAL: RANSACK 0x100191b0
-char g_strShipExchange_38[13];
-// GLOBAL: RANSACK 0x100191c0
-char g_strEditHullUpgrade[16];
-// GLOBAL: RANSACK 0x100191d0
-char g_strShipExchange_39[13];
-// GLOBAL: RANSACK 0x100191e0
-char g_strEditHullPercent1[17];
-// GLOBAL: RANSACK 0x100191f4
-char g_strShipExchange_40[13];
-// GLOBAL: RANSACK 0x10019204
-char g_strEditRigPercent1[16];
-// GLOBAL: RANSACK 0x10019214
-char g_strShipExchange_41[13];
-// GLOBAL: RANSACK 0x10019224
-char g_strEditHullHP1[12];
-// GLOBAL: RANSACK 0x10019230
-char g_strShipExchange_42[13];
-// GLOBAL: RANSACK 0x10019240
-char g_strEditRigHP1[11];
-// GLOBAL: RANSACK 0x1001924c
-char g_strShipExchange_43[13];
-// GLOBAL: RANSACK 0x1001925c
-char g_strEditHullRepair1[16];
-// GLOBAL: RANSACK 0x1001926c
-char g_strShipExchange_44[13];
-// GLOBAL: RANSACK 0x1001927c
-char g_strEditRigRepair1[15];
-// GLOBAL: RANSACK 0x1001928c
-char g_strShipExchange_45[13];
-// GLOBAL: RANSACK 0x1001929c
-char g_strEditHullUpgrade1[17];
-// GLOBAL: RANSACK 0x100192b0
-char g_strShipExchange_46[13];
-// GLOBAL: RANSACK 0x100192c0
-char g_strRansackChangeButClass[24];
-// GLOBAL: RANSACK 0x100192d8
-char g_strRanShipBuyButClass[22];
-// GLOBAL: RANSACK 0x100192f0
-char g_strRanSackGetShipButSkills[25];
-// GLOBAL: RANSACK 0x1001930c
-char g_strRanShipPrizeButCrew[23];
-// GLOBAL: RANSACK 0x10019324
-char g_strShipspriteRect[16];
-// GLOBAL: RANSACK 0x10019334
-char g_strShipExchange_47[13];
-// GLOBAL: RANSACK 0x10019344
-char g_strGoodsShipsSLgTga[22];
-// GLOBAL: RANSACK 0x1001935c
-char g_strFormatStr_10[3];
-// GLOBAL: RANSACK 0x10019360
-char g_strFormatInt_56[3];
-// GLOBAL: RANSACK 0x10019364
-char g_strFormatInt_57[3];
-// GLOBAL: RANSACK 0x10019368
-char g_strFormatFloat1[5];
-// GLOBAL: RANSACK 0x10019370
-char g_strFormatFloat1_2[5];
-// GLOBAL: RANSACK 0x10019378
-char g_strFormatInt_58[3];
-// GLOBAL: RANSACK 0x1001937c
-char g_strFormatInt_59[3];
-// GLOBAL: RANSACK 0x10019380
-char g_strFormatInt_60[3];
-// GLOBAL: RANSACK 0x10019384
-char g_strFormatInt_61[3];
-// GLOBAL: RANSACK 0x10019388
-char g_strFormatStr_11[3];
-// GLOBAL: RANSACK 0x1001938c
-char g_strRanShipHp[12];
-// GLOBAL: RANSACK 0x10019398
-char g_strFormatFloat0Pct[7];
-// GLOBAL: RANSACK 0x100193a0
-char g_strFormatFloat0Pct_2[7];
-// GLOBAL: RANSACK 0x100193a8
-char g_strFormatParenIntIntStr[11];
-// GLOBAL: RANSACK 0x100193b4
-char g_strFormatParenIntIntStr_2[11];
-// GLOBAL: RANSACK 0x100193c0
-char g_strSHullRepair0[14];
-// GLOBAL: RANSACK 0x100193d0
-char g_strShipExchange_48[13];
-// GLOBAL: RANSACK 0x100193e0
-char g_strSHullRepair1[14];
-// GLOBAL: RANSACK 0x100193f0
-char g_strShipExchange_49[13];
-// GLOBAL: RANSACK 0x10019400
-char g_strSRigRepair0[13];
-// GLOBAL: RANSACK 0x10019410
-char g_strShipExchange_50[13];
-// GLOBAL: RANSACK 0x10019420
-char g_strSRigRepair1[13];
-// GLOBAL: RANSACK 0x10019430
-char g_strShipExchange_51[13];
-// GLOBAL: RANSACK 0x10019440
-char g_strL[2];
-// GLOBAL: RANSACK 0x10019444
-char g_strNavigator[10];
-// GLOBAL: RANSACK 0x10019450
-char g_strS[2];
-// GLOBAL: RANSACK 0x10019454
-char g_strLl_2[3];
-// GLOBAL: RANSACK 0x10019458
-char g_strCameraFollow[14];
-// GLOBAL: RANSACK 0x10019468
-char g_strLl_3[3];
-// GLOBAL: RANSACK 0x1001946c
-char g_strCameraFollow_2[14];
-// GLOBAL: RANSACK 0x1001947c
-char g_strSquadControl[14];
-// GLOBAL: RANSACK 0x1001948c
-char g_strSquadControl_2[14];
-// GLOBAL: RANSACK 0x1001949c
-char g_strABCD_2[5];
-// GLOBAL: RANSACK 0x100194a4
-char g_strFormatStr_12[3];
-// GLOBAL: RANSACK 0x100194a8
-char g_strBackground_3[11];
-// GLOBAL: RANSACK 0x100194b4
-char g_strTransfer_3[9];
-// GLOBAL: RANSACK 0x100194c0
-char g_strTitle0_2[7];
-// GLOBAL: RANSACK 0x100194c8
-char g_strTransfer_4[9];
-// GLOBAL: RANSACK 0x100194d4
-char g_strTitleD_2[8];
-// GLOBAL: RANSACK 0x100194dc
-char g_strTransfer_5[9];
-// GLOBAL: RANSACK 0x100194e8
-char g_strLbWOnboard[12];
-// GLOBAL: RANSACK 0x100194f4
-char g_strTransfer_6[9];
-// GLOBAL: RANSACK 0x10019500
-char g_strLbWAllowed[12];
-// GLOBAL: RANSACK 0x1001950c
-char g_strTransfer_7[9];
-// GLOBAL: RANSACK 0x10019518
-char g_strLbExit_2[8];
-// GLOBAL: RANSACK 0x10019520
-char g_strTransfer_8[9];
-// GLOBAL: RANSACK 0x1001952c
-char g_strLbLeft[8];
-// GLOBAL: RANSACK 0x10019534
-char g_strTransfer_9[9];
-// GLOBAL: RANSACK 0x10019540
-char g_strLbRight[9];
-// GLOBAL: RANSACK 0x1001954c
-char g_strTransfer_10[9];
-// GLOBAL: RANSACK 0x10019558
-char g_strLbShips[9];
-// GLOBAL: RANSACK 0x10019564
-char g_strTransfer_11[9];
-// GLOBAL: RANSACK 0x10019570
-char g_strLbLoadAll[11];
-// GLOBAL: RANSACK 0x1001957c
-char g_strTransfer_12[9];
-// GLOBAL: RANSACK 0x10019588
-char g_strLbTovarUp[11];
-// GLOBAL: RANSACK 0x10019594
-char g_strTransfer_13[9];
-// GLOBAL: RANSACK 0x100195a0
-char g_strLbTovarDown[13];
-// GLOBAL: RANSACK 0x100195b0
-char g_strTransfer_14[9];
-// GLOBAL: RANSACK 0x100195bc
-char g_strLbTovarUp1[12];
-// GLOBAL: RANSACK 0x100195c8
-char g_strTransfer_15[9];
-// GLOBAL: RANSACK 0x100195d4
-char g_strLbTovarDown1[14];
-// GLOBAL: RANSACK 0x100195e4
-char g_strTransfer_16[9];
-// GLOBAL: RANSACK 0x100195f0
-char g_strEditDesc_2[9];
-// GLOBAL: RANSACK 0x100195fc
-char g_strTransfer_17[9];
-// GLOBAL: RANSACK 0x10019608
-char g_strEditChars[10];
-// GLOBAL: RANSACK 0x10019614
-char g_strTransfer_18[9];
-// GLOBAL: RANSACK 0x10019620
-char g_strEditOurMoney[13];
-// GLOBAL: RANSACK 0x10019630
-char g_strTransfer_19[9];
-// GLOBAL: RANSACK 0x1001963c
-char g_strEditOurWeight[14];
-// GLOBAL: RANSACK 0x1001964c
-char g_strTransfer_20[9];
-// GLOBAL: RANSACK 0x10019658
-char g_strEditOurCapacity[16];
-// GLOBAL: RANSACK 0x10019668
-char g_strTransfer_21[9];
-// GLOBAL: RANSACK 0x10019674
-char g_strEditEnemyWeight[16];
-// GLOBAL: RANSACK 0x10019684
-char g_strTransfer_22[9];
-// GLOBAL: RANSACK 0x10019690
-char g_strEditEnemyCapacity[18];
-// GLOBAL: RANSACK 0x100196a4
-char g_strTransfer_23[9];
-// GLOBAL: RANSACK 0x100196b0
-char g_strRamka_2[6];
-// GLOBAL: RANSACK 0x100196b8
-char g_strTransfer_24[9];
-// GLOBAL: RANSACK 0x100196c4
-char g_strRamkaTavern[13];
-// GLOBAL: RANSACK 0x100196d4
-char g_strTransfer_25[9];
-// GLOBAL: RANSACK 0x100196e0
-char g_strRamkaShip[11];
-// GLOBAL: RANSACK 0x100196ec
-char g_strTransfer_26[9];
-// GLOBAL: RANSACK 0x100196f8
-char g_strRectTovar[11];
-// GLOBAL: RANSACK 0x10019704
-char g_strTransfer_27[9];
-// GLOBAL: RANSACK 0x10019710
-char g_strEditShipTovars[15];
-// GLOBAL: RANSACK 0x10019720
-char g_strTransfer_28[9];
-// GLOBAL: RANSACK 0x1001972c
-char g_strEditShopTovars[15];
-// GLOBAL: RANSACK 0x1001973c
-char g_strTransfer_29[9];
-// GLOBAL: RANSACK 0x10019748
-char g_strFormatInt_62[3];
-// GLOBAL: RANSACK 0x1001974c
-char g_strPShipTovarName[16];
-// GLOBAL: RANSACK 0x1001975c
-char g_strTransfer_30[9];
-// GLOBAL: RANSACK 0x10019768
-char g_strFormatInt_63[3];
-// GLOBAL: RANSACK 0x1001976c
-char g_strPShipTovarName1[17];
-// GLOBAL: RANSACK 0x10019780
-char g_strTransfer_31[9];
-// GLOBAL: RANSACK 0x1001978c
-char g_strFormatInt_64[3];
-// GLOBAL: RANSACK 0x10019790
-char g_strPShipPrice[12];
-// GLOBAL: RANSACK 0x1001979c
-char g_strTransfer_32[9];
-// GLOBAL: RANSACK 0x100197a8
-char g_strFormatInt_65[3];
-// GLOBAL: RANSACK 0x100197ac
-char g_strPShipOnBoard[14];
-// GLOBAL: RANSACK 0x100197bc
-char g_strTransfer_33[9];
-// GLOBAL: RANSACK 0x100197c8
-char g_strFormatInt_66[3];
-// GLOBAL: RANSACK 0x100197cc
-char g_strPShopStore[12];
-// GLOBAL: RANSACK 0x100197d8
-char g_strTransfer_34[9];
-// GLOBAL: RANSACK 0x100197e4
-char g_strFormatInt_67[3];
-// GLOBAL: RANSACK 0x100197e8
-char g_strPShopBuyPrice[15];
-// GLOBAL: RANSACK 0x100197f8
-char g_strTransfer_35[9];
-// GLOBAL: RANSACK 0x10019804
-char g_strFormatInt_68[3];
-// GLOBAL: RANSACK 0x10019808
-char g_strPShopBalance[14];
-// GLOBAL: RANSACK 0x10019818
-char g_strTransfer_36[9];
-// GLOBAL: RANSACK 0x10019824
-char g_strRansackMoneyFound[20];
-// GLOBAL: RANSACK 0x10019838
-char g_strRansackItemFound[19];
-// GLOBAL: RANSACK 0x1001984c
-char g_strRansackMoreItemFound[23];
-// GLOBAL: RANSACK 0x10019864
-char g_strResourceWorldsGoodsIdf[26];
-// GLOBAL: RANSACK 0x10019880
-char g_strResourceWorldsIslandsXIdf_2[30];
-// GLOBAL: RANSACK 0x100198a0
-char g_strName_8[5];
-// GLOBAL: RANSACK 0x100198a8
-char g_strType_5[5];
-// GLOBAL: RANSACK 0x100198b0
-char g_strName_9[5];
-// GLOBAL: RANSACK 0x100198b8
-char g_strFilename_9[9];
-// GLOBAL: RANSACK 0x100198c4
-char g_strResourceTextsGoodsGoodsTxt[37];
-// GLOBAL: RANSACK 0x100198ec
-char g_strGoodsGoodsS64Tga[21];
-// GLOBAL: RANSACK 0x10019904
-char g_strFormatInt_69[3];
-// GLOBAL: RANSACK 0x10019908
-char g_strClass_7[6];
-// GLOBAL: RANSACK 0x10019910
-char g_strResourceTextsGoodsGoodsNme[37];
-// GLOBAL: RANSACK 0x10019938
-char g_strFormatInt_70[3];
-// GLOBAL: RANSACK 0x1001993c
-char g_strPrice_2[6];
-// GLOBAL: RANSACK 0x10019944
-char g_strFormatInt_71[3];
-// GLOBAL: RANSACK 0x10019948
-char g_strType_6[5];
-// GLOBAL: RANSACK 0x10019950
-char g_strFormatInt5_3[15];
-// GLOBAL: RANSACK 0x10019960
-char g_strParams_2[7];
-// GLOBAL: RANSACK 0x10019968
-char g_strFormatInt_72[3];
-// GLOBAL: RANSACK 0x1001996c
-char g_strWeight_3[7];
-// GLOBAL: RANSACK 0x10019974
-char g_strScrollTovar[13];
-// GLOBAL: RANSACK 0x10019984
-char g_strTransfer_37[9];
-// GLOBAL: RANSACK 0x10019990
-char g_strEditShipName[13];
-// GLOBAL: RANSACK 0x100199a0
-char g_strTransfer_38[9];
-// GLOBAL: RANSACK 0x100199ac
-char g_strEditShopName[13];
-// GLOBAL: RANSACK 0x100199bc
-char g_strTransfer_39[9];
-// GLOBAL: RANSACK 0x100199c8
-char g_strEditShipSName[14];
-// GLOBAL: RANSACK 0x100199d8
-char g_strTransfer_40[9];
-// GLOBAL: RANSACK 0x100199e4
-char g_strEditShopSName[14];
-// GLOBAL: RANSACK 0x100199f4
-char g_strTransfer_41[9];
-// GLOBAL: RANSACK 0x10019a00
-char g_strRect0[7];
-// GLOBAL: RANSACK 0x10019a08
-char g_strTransfer_42[9];
-// GLOBAL: RANSACK 0x10019a14
-char g_strRect1[7];
-// GLOBAL: RANSACK 0x10019a1c
-char g_strTransfer_43[9];
-// GLOBAL: RANSACK 0x10019a28
-char g_strFormatTD[5];
-// GLOBAL: RANSACK 0x10019a30
-char g_strTransfer_44[9];
-// GLOBAL: RANSACK 0x10019a3c
-char g_strResourceTextsGoodsShipsNme_2[37];
-// GLOBAL: RANSACK 0x10019a64
-char g_strResourceTextsGoodsShipsNme_3[37];
-// GLOBAL: RANSACK 0x10019a94
-char g_strWICKED[7];
-// GLOBAL: RANSACK 0x10019a9c
-char g_strFormatInt_73[3];
-// GLOBAL: RANSACK 0x10019aa0
-char g_strFormatInt_74[3];
-// GLOBAL: RANSACK 0x10019aa4
-char g_strDigits[7];
-// GLOBAL: RANSACK 0x10019aac
-char g_strFormatInt_75[3];
-// GLOBAL: RANSACK 0x10019ab0
-char g_strFormatInt_76[3];
-// GLOBAL: RANSACK 0x10019ab4
-char g_strWICKED_2[7];
-// GLOBAL: RANSACK 0x10019abc
-char g_strFormatInt_77[3];
-// GLOBAL: RANSACK 0x10019ac0
-char g_strFormatInt_78[3];
-// GLOBAL: RANSACK 0x10019ac4
-char g_strABCD_3[5];
-// GLOBAL: RANSACK 0x10019acc
-char g_strFormatStr_13[3];
-// GLOBAL: RANSACK 0x10019ad0
-char g_strABCD_4[5];
-// GLOBAL: RANSACK 0x10019ad8
-char g_strFormatStr_14[3];
-// GLOBAL: RANSACK 0x10019adc
-char g_strABCD_5[5];
-// GLOBAL: RANSACK 0x10019ae4
-char g_strFormatStr_15[3];
-// GLOBAL: RANSACK 0x10019ae8
-char g_strClick[6];
-// GLOBAL: RANSACK 0x10019af0
-char g_strABCD_6[5];
-// GLOBAL: RANSACK 0x10019af8
-char g_strPunctuationChars[17];
-// GLOBAL: RANSACK 0x10019b0c
-char g_strFormatInt_79[3];
-// GLOBAL: RANSACK 0x10019b14
-char g_strResourceTextsIniInterfaceIni[36];
-// GLOBAL: RANSACK 0x10019b38
-char g_strHash[2];
-// GLOBAL: RANSACK 0x10019b40
-char g_strIniAppName[5];
-// GLOBAL: RANSACK 0x10019b48
-char g_strHash_2[2];
-// GLOBAL: RANSACK 0x10019b4c
-char g_strFormatHashStrHash[5];
-// GLOBAL: RANSACK 0x10019b54
-char g_strFormatHashStrHash_2[5];
-// GLOBAL: RANSACK 0x10019b5c
-char g_strAt[2];
-// GLOBAL: RANSACK 0x10019b64
-char g_strAt_2[2];
-// GLOBAL: RANSACK 0x10019b84
-char g_strFormatInt4_3[12];
-// GLOBAL: RANSACK 0x10019b90
-char g_strFormatInt4Str[15];
-// GLOBAL: RANSACK 0x10019ba0
-char g_strFormatInt2_6[6];
-// GLOBAL: RANSACK 0x10019ba8
-char g_strFormatInt_80[3];
-// GLOBAL: RANSACK 0x10019bac
-char g_strErrorNewfontApiApi2dNull[39];
-// GLOBAL: RANSACK 0x10019bd4
-char g_strResourceIni[14];
-// GLOBAL: RANSACK 0x10019be4
-char g_strFontsIni[10];
-// GLOBAL: RANSACK 0x10019bf0
-char g_strFormatFontSpec[12];
-// GLOBAL: RANSACK 0x10019bfc
-char g_strBoldFontName[8];
-// GLOBAL: RANSACK 0x10019c34
-char g_strReadMode[2];
-// GLOBAL: RANSACK 0x10019c3c
-char g_strFormatStr2[5];
-// GLOBAL: RANSACK 0x10019c44
-char g_strFormatStr2_2[5];
-// GLOBAL: RANSACK 0x10019c4c
-char g_strReadBinaryMode[3];
-// GLOBAL: RANSACK 0x10019c50
-char g_strWriteBinaryMode[4];
+// STRING: RANSACK 0x10018344
+// "RESOURCE\\INI\\ransack.ini"
+// STRING: RANSACK 0x10018360
+// "ERROR: Not found INI\\ransack.ini\n"
+// STRING: RANSACK 0x10018384
+// "PATH"
+// STRING: RANSACK 0x1001838c
+// "Common"
+// STRING: RANSACK 0x10018394
+// "cursor"
+// STRING: RANSACK 0x1001839c
+// "Common"
+// STRING: RANSACK 0x100183a4
+// "trans_137.tga"
+// STRING: RANSACK 0x100183b4
+// "white_137.tga"
+// STRING: RANSACK 0x100183c4
+// "scroll_up"
+// STRING: RANSACK 0x100183d0
+// "Common"
+// STRING: RANSACK 0x100183d8
+// "-nor.tga"
+// STRING: RANSACK 0x100183e4
+// "-hi.tga"
+// STRING: RANSACK 0x100183ec
+// "-down.tga"
+// STRING: RANSACK 0x100183f8
+// "scroll_down"
+// STRING: RANSACK 0x10018404
+// "Common"
+// STRING: RANSACK 0x1001840c
+// "-nor.tga"
+// STRING: RANSACK 0x10018418
+// "-hi.tga"
+// STRING: RANSACK 0x10018420
+// "-down.tga"
+// STRING: RANSACK 0x1001842c
+// "scroll_polzun%d"
+// STRING: RANSACK 0x1001843c
+// "Common"
+// STRING: RANSACK 0x10018444
+// "frames\\%s%d.tga"
+// STRING: RANSACK 0x10018454
+// "frames\\decor\\%s%d.tga"
+// STRING: RANSACK 0x1001846c
+// "%d,%d,%d,%d"
+// STRING: RANSACK 0x10018478
+// "%d,%d,%d,%d,%d"
+// STRING: RANSACK 0x10018488
+// "ll"
+// STRING: RANSACK 0x1001848c
+// "xo:"
+// STRING: RANSACK 0x10018490
+// ","
+// STRING: RANSACK 0x10018494
+// "%d"
+// STRING: RANSACK 0x10018498
+// "yo:"
+// STRING: RANSACK 0x1001849c
+// ","
+// STRING: RANSACK 0x100184a0
+// "%d"
+// STRING: RANSACK 0x100184a4
+// "xl:"
+// STRING: RANSACK 0x100184a8
+// ","
+// STRING: RANSACK 0x100184ac
+// "%d"
+// STRING: RANSACK 0x100184b0
+// "yl:"
+// STRING: RANSACK 0x100184b4
+// ","
+// STRING: RANSACK 0x100184b8
+// "%d"
+// STRING: RANSACK 0x100184bc
+// "xr:"
+// STRING: RANSACK 0x100184c0
+// ","
+// STRING: RANSACK 0x100184c4
+// "%d"
+// STRING: RANSACK 0x100184c8
+// "yr:"
+// STRING: RANSACK 0x100184cc
+// ","
+// STRING: RANSACK 0x100184d0
+// "%d"
+// STRING: RANSACK 0x100184d4
+// "font:\""
+// STRING: RANSACK 0x100184dc
+// ","
+// STRING: RANSACK 0x100184e0
+// "%d,%d"
+// STRING: RANSACK 0x100184e8
+// "file:\""
+// STRING: RANSACK 0x100184f0
+// "\""
+// STRING: RANSACK 0x100184f4
+// "rgb:\""
+// STRING: RANSACK 0x100184fc
+// "%d,%d,%d"
+// STRING: RANSACK 0x10018508
+// "txt:\""
+// STRING: RANSACK 0x10018510
+// "\""
+// STRING: RANSACK 0x10018514
+// "run:\""
+// STRING: RANSACK 0x1001851c
+// "\""
+// STRING: RANSACK 0x10018520
+// "rgbfont:\""
+// STRING: RANSACK 0x1001852c
+// "%d,%d,%d"
+// STRING: RANSACK 0x10018538
+// "font:\""
+// STRING: RANSACK 0x10018540
+// ","
+// STRING: RANSACK 0x10018544
+// "%d,%d"
+// STRING: RANSACK 0x1001854c
+// "type:"
+// STRING: RANSACK 0x10018554
+// ","
+// STRING: RANSACK 0x10018558
+// "%d"
+// STRING: RANSACK 0x1001855c
+// "shadow:"
+// STRING: RANSACK 0x10018564
+// ","
+// STRING: RANSACK 0x10018568
+// "%d"
+// STRING: RANSACK 0x1001856c
+// "dx:"
+// STRING: RANSACK 0x10018570
+// "\""
+// STRING: RANSACK 0x10018574
+// "%d"
+// STRING: RANSACK 0x10018578
+// "dy:"
+// STRING: RANSACK 0x1001857c
+// "\""
+// STRING: RANSACK 0x10018580
+// "%d"
+// STRING: RANSACK 0x10018584
+// "rgb:\""
+// STRING: RANSACK 0x1001858c
+// "%d,%d,%d"
+// STRING: RANSACK 0x10018598
+// "rgb1:\""
+// STRING: RANSACK 0x100185a0
+// "%d,%d,%d"
+// STRING: RANSACK 0x100185ac
+// "font:\""
+// STRING: RANSACK 0x100185b4
+// ","
+// STRING: RANSACK 0x100185b8
+// "%d,%d"
+// STRING: RANSACK 0x100185c0
+// "txt:\""
+// STRING: RANSACK 0x100185c8
+// "\""
+// STRING: RANSACK 0x100185cc
+// "dx:"
+// STRING: RANSACK 0x100185d0
+// "\""
+// STRING: RANSACK 0x100185d4
+// "%d"
+// STRING: RANSACK 0x100185d8
+// "dy:"
+// STRING: RANSACK 0x100185dc
+// "\""
+// STRING: RANSACK 0x100185e0
+// "%d"
+// STRING: RANSACK 0x100185e4
+// "xo:"
+// STRING: RANSACK 0x100185e8
+// "yo:"
+// STRING: RANSACK 0x100185ec
+// "xl:"
+// STRING: RANSACK 0x100185f0
+// "yl:"
+// STRING: RANSACK 0x100185f4
+// "xr:"
+// STRING: RANSACK 0x100185f8
+// "yr:"
+// STRING: RANSACK 0x100185fc
+// "rgb:\""
+// STRING: RANSACK 0x10018604
+// "%d,%d,%d"
+// STRING: RANSACK 0x10018610
+// "rgbfont:\""
+// STRING: RANSACK 0x1001861c
+// "%d,%d,%d"
+// STRING: RANSACK 0x10018628
+// "%d"
+// STRING: RANSACK 0x1001862c
+// "%d"
+// STRING: RANSACK 0x10018630
+// "font:\""
+// STRING: RANSACK 0x10018638
+// ","
+// STRING: RANSACK 0x1001863c
+// "%d,%d"
+// STRING: RANSACK 0x10018644
+// "file:\""
+// STRING: RANSACK 0x1001864c
+// "\""
+// STRING: RANSACK 0x10018650
+// "%s%s.tga"
+// STRING: RANSACK 0x1001865c
+// "type:"
+// STRING: RANSACK 0x10018664
+// ","
+// STRING: RANSACK 0x10018668
+// "%d"
+// STRING: RANSACK 0x1001866c
+// "txt1:\""
+// STRING: RANSACK 0x10018674
+// "\""
+// STRING: RANSACK 0x10018678
+// "txt:\""
+// STRING: RANSACK 0x10018680
+// "\""
+// STRING: RANSACK 0x10018684
+// "A%sA"
+// STRING: RANSACK 0x1001868c
+// "%s"
+// STRING: RANSACK 0x10018690
+// "dx:"
+// STRING: RANSACK 0x10018694
+// "%d"
+// STRING: RANSACK 0x10018698
+// "dy:"
+// STRING: RANSACK 0x1001869c
+// "%d"
+// STRING: RANSACK 0x100186a0
+// "run:\""
+// STRING: RANSACK 0x100186a8
+// "\""
+// STRING: RANSACK 0x100186ac
+// "rgbn:\""
+// STRING: RANSACK 0x100186b4
+// "%d,%d,%d"
+// STRING: RANSACK 0x100186c0
+// "rgba:\""
+// STRING: RANSACK 0x100186c8
+// "%d,%d,%d"
+// STRING: RANSACK 0x100186d4
+// "rgbd:\""
+// STRING: RANSACK 0x100186dc
+// "%d,%d,%d"
+// STRING: RANSACK 0x100186e8
+// "rgbi:\""
+// STRING: RANSACK 0x100186f0
+// "%d,%d,%d"
+// STRING: RANSACK 0x100186fc
+// "rgbfont:\""
+// STRING: RANSACK 0x10018708
+// "%d,%d,%d"
+// STRING: RANSACK 0x10018714
+// "%s"
+// STRING: RANSACK 0x10018718
+// "%s"
+// STRING: RANSACK 0x1001871c
+// "%d,%d,%d,%d"
+// STRING: RANSACK 0x10018728
+// "%d,%d,%d"
+// STRING: RANSACK 0x10018734
+// "RESOURCE\\WORLDS\\ships.idf"
+// STRING: RANSACK 0x10018750
+// "class"
+// STRING: RANSACK 0x10018758
+// "%d"
+// STRING: RANSACK 0x1001875c
+// "class"
+// STRING: RANSACK 0x10018764
+// "%d"
+// STRING: RANSACK 0x10018768
+// "name"
+// STRING: RANSACK 0x10018770
+// "type"
+// STRING: RANSACK 0x10018778
+// "%d"
+// STRING: RANSACK 0x1001877c
+// "capacity"
+// STRING: RANSACK 0x10018788
+// "%d"
+// STRING: RANSACK 0x1001878c
+// "maxcrew"
+// STRING: RANSACK 0x10018794
+// "%d"
+// STRING: RANSACK 0x10018798
+// "mincrew"
+// STRING: RANSACK 0x100187a0
+// "%d"
+// STRING: RANSACK 0x100187a4
+// "length"
+// STRING: RANSACK 0x100187b0
+// "speedrate"
+// STRING: RANSACK 0x100187c0
+// "turnrate"
+// STRING: RANSACK 0x100187cc
+// "%d"
+// STRING: RANSACK 0x100187d0
+// "hitpoint"
+// STRING: RANSACK 0x100187dc
+// "%d,%d"
+// STRING: RANSACK 0x100187e4
+// "draft"
+// STRING: RANSACK 0x100187ec
+// "%d"
+// STRING: RANSACK 0x100187f0
+// "damagemin"
+// STRING: RANSACK 0x100187fc
+// "%d,%d,%d"
+// STRING: RANSACK 0x10018808
+// "cannonback"
+// STRING: RANSACK 0x10018814
+// "%d"
+// STRING: RANSACK 0x10018818
+// "cannonforward"
+// STRING: RANSACK 0x10018828
+// "%d"
+// STRING: RANSACK 0x1001882c
+// "cannonstotal"
+// STRING: RANSACK 0x1001883c
+// "%d"
+// STRING: RANSACK 0x10018840
+// "buyprice"
+// STRING: RANSACK 0x1001884c
+// "%d"
+// STRING: RANSACK 0x10018850
+// "sellprice"
+// STRING: RANSACK 0x1001885c
+// "%d"
+// STRING: RANSACK 0x10018860
+// "weapon_type"
+// STRING: RANSACK 0x1001886c
+// "%d,%d,%d"
+// STRING: RANSACK 0x10018878
+// "deckcannons"
+// STRING: RANSACK 0x10018884
+// "filename"
+// STRING: RANSACK 0x10018890
+// "RESOURCE\\WORLDS\\cannons.idf"
+// STRING: RANSACK 0x100188ac
+// "name"
+// STRING: RANSACK 0x100188b4
+// "filename"
+// STRING: RANSACK 0x100188c0
+// "%d"
+// STRING: RANSACK 0x100188c4
+// "firerange"
+// STRING: RANSACK 0x100188d4
+// "damage"
+// STRING: RANSACK 0x100188dc
+// "%d"
+// STRING: RANSACK 0x100188e0
+// "reloadtime"
+// STRING: RANSACK 0x100188ec
+// "%d"
+// STRING: RANSACK 0x100188f0
+// "weight"
+// STRING: RANSACK 0x100188f8
+// "%d"
+// STRING: RANSACK 0x100188fc
+// "price"
+// STRING: RANSACK 0x10018904
+// "%d,%d,%d,%d,%d"
+// STRING: RANSACK 0x10018914
+// "params"
+// STRING: RANSACK 0x1001891c
+// "filename"
+// STRING: RANSACK 0x10018928
+// "RESOURCE\\WORLDS\\shells.idf"
+// STRING: RANSACK 0x10018944
+// "shelltypes"
+// STRING: RANSACK 0x10018950
+// "%d"
+// STRING: RANSACK 0x10018954
+// "class"
+// STRING: RANSACK 0x1001895c
+// "shell%d"
+// STRING: RANSACK 0x10018964
+// "%d"
+// STRING: RANSACK 0x10018968
+// "hull"
+// STRING: RANSACK 0x10018970
+// "%d"
+// STRING: RANSACK 0x10018974
+// "rigging"
+// STRING: RANSACK 0x1001897c
+// "%d"
+// STRING: RANSACK 0x10018980
+// "crew"
+// STRING: RANSACK 0x10018988
+// "%d"
+// STRING: RANSACK 0x1001898c
+// "weight"
+// STRING: RANSACK 0x10018994
+// "%d"
+// STRING: RANSACK 0x10018998
+// "buy"
+// STRING: RANSACK 0x1001899c
+// "%d"
+// STRING: RANSACK 0x100189a0
+// "sell"
+// STRING: RANSACK 0x100189a8
+// "%d"
+// STRING: RANSACK 0x100189ac
+// "rangeadjust"
+// STRING: RANSACK 0x100189b8
+// "filename"
+// STRING: RANSACK 0x100189c4
+// "RESOURCE\\WORLDS\\nations.idf"
+// STRING: RANSACK 0x100189e0
+// "name"
+// STRING: RANSACK 0x100189e8
+// "filename"
+// STRING: RANSACK 0x100189f4
+// "text"
+// STRING: RANSACK 0x100189fc
+// "music"
+// STRING: RANSACK 0x10018a04
+// "RESOURCE\\WORLDS\\crew.idf"
+// STRING: RANSACK 0x10018a20
+// "crewtypes"
+// STRING: RANSACK 0x10018a2c
+// "%d"
+// STRING: RANSACK 0x10018a30
+// "class"
+// STRING: RANSACK 0x10018a38
+// "crew%d"
+// STRING: RANSACK 0x10018a40
+// "%d"
+// STRING: RANSACK 0x10018a44
+// "buy"
+// STRING: RANSACK 0x10018a48
+// "RESOURCE\\WORLDS\\officer.idf"
+// STRING: RANSACK 0x10018a64
+// "name"
+// STRING: RANSACK 0x10018a6c
+// "%d"
+// STRING: RANSACK 0x10018a70
+// "class"
+// STRING: RANSACK 0x10018a78
+// "%d"
+// STRING: RANSACK 0x10018a7c
+// "shipclass"
+// STRING: RANSACK 0x10018a88
+// "%d"
+// STRING: RANSACK 0x10018a8c
+// "gradation"
+// STRING: RANSACK 0x10018a98
+// "%d"
+// STRING: RANSACK 0x10018a9c
+// "min"
+// STRING: RANSACK 0x10018aa0
+// "%d"
+// STRING: RANSACK 0x10018aa4
+// "max"
+// STRING: RANSACK 0x10018aa8
+// "%d"
+// STRING: RANSACK 0x10018aac
+// "Salary"
+// STRING: RANSACK 0x10018ab4
+// "text"
+// STRING: RANSACK 0x10018abc
+// "no_exits_text"
+// STRING: RANSACK 0x10018acc
+// "%s"
+// STRING: RANSACK 0x10018ad0
+// "filename"
+// STRING: RANSACK 0x10018adc
+// "0"
+// STRING: RANSACK 0x10018ae0
+// "RESOURCE\\WORLDS\\items.idf"
+// STRING: RANSACK 0x10018afc
+// "name"
+// STRING: RANSACK 0x10018b04
+// "filename"
+// STRING: RANSACK 0x10018b10
+// "%s"
+// STRING: RANSACK 0x10018b14
+// "description"
+// STRING: RANSACK 0x10018b20
+// "%s"
+// STRING: RANSACK 0x10018b24
+// "RESOURCE\\WORLDS\\skills.idf"
+// STRING: RANSACK 0x10018b40
+// "name"
+// STRING: RANSACK 0x10018b48
+// "%s"
+// STRING: RANSACK 0x10018b4c
+// "filename"
+// STRING: RANSACK 0x10018b58
+// "%d"
+// STRING: RANSACK 0x10018b5c
+// "upgrade_per_point"
+// STRING: RANSACK 0x10018b70
+// "%d"
+// STRING: RANSACK 0x10018b74
+// "min_value"
+// STRING: RANSACK 0x10018b80
+// "%d"
+// STRING: RANSACK 0x10018b84
+// "max_value"
+// STRING: RANSACK 0x10018b90
+// "%s"
+// STRING: RANSACK 0x10018b94
+// "text"
+// STRING: RANSACK 0x10018b9c
+// "RESOURCE\\WORLDS\\islands_x.idf"
+// STRING: RANSACK 0x10018bbc
+// "name"
+// STRING: RANSACK 0x10018bc4
+// "class"
+// STRING: RANSACK 0x10018bcc
+// "%d"
+// STRING: RANSACK 0x10018bd0
+// "map_cell"
+// STRING: RANSACK 0x10018bdc
+// "%d,%d,%d"
+// STRING: RANSACK 0x10018be8
+// "type"
+// STRING: RANSACK 0x10018bf0
+// "trade_name"
+// STRING: RANSACK 0x10018bfc
+// "town"
+// STRING: RANSACK 0x10018c04
+// "%d"
+// STRING: RANSACK 0x10018c08
+// "nation"
+// STRING: RANSACK 0x10018c10
+// "ERROR: Check ships.idf\n"
+// STRING: RANSACK 0x10018c28
+// "ERROR: Check cannons.idf\n"
+// STRING: RANSACK 0x10018c44
+// "ERROR: Check Nations.idf\n"
+// STRING: RANSACK 0x10018c60
+// "ERROR: Check officers.idf\n"
+// STRING: RANSACK 0x10018c7c
+// "ERROR: Check items.idf\n"
+// STRING: RANSACK 0x10018c94
+// "ERROR: Check skills.idf\n"
+// STRING: RANSACK 0x10018cb0
+// "ERROR: Check islands_x.idf\n"
+// STRING: RANSACK 0x10018cd0
+// "background"
+// STRING: RANSACK 0x10018cdc
+// "ShipExchange"
+// STRING: RANSACK 0x10018cec
+// "EditHelp"
+// STRING: RANSACK 0x10018cf8
+// "Common"
+// STRING: RANSACK 0x10018d00
+// "lb_Exit"
+// STRING: RANSACK 0x10018d08
+// "Transfer"
+// STRING: RANSACK 0x10018d14
+// "lb_Goods"
+// STRING: RANSACK 0x10018d20
+// "Transfer"
+// STRING: RANSACK 0x10018d2c
+// "lb_ChangeShip"
+// STRING: RANSACK 0x10018d3c
+// "ShipExchange"
+// STRING: RANSACK 0x10018d4c
+// "title0"
+// STRING: RANSACK 0x10018d54
+// "ShipExchange"
+// STRING: RANSACK 0x10018d64
+// "vignette_main"
+// STRING: RANSACK 0x10018d74
+// "Common"
+// STRING: RANSACK 0x10018d7c
+// "vignette0"
+// STRING: RANSACK 0x10018d88
+// "ShipExchange"
+// STRING: RANSACK 0x10018d98
+// "vignette1"
+// STRING: RANSACK 0x10018da4
+// "ShipExchange"
+// STRING: RANSACK 0x10018db4
+// "vignette_desc"
+// STRING: RANSACK 0x10018dc4
+// "Common"
+// STRING: RANSACK 0x10018dcc
+// "title%d"
+// STRING: RANSACK 0x10018dd4
+// "ShipExchange"
+// STRING: RANSACK 0x10018de4
+// "lb_CurrentShip"
+// STRING: RANSACK 0x10018df4
+// "ShipExchange"
+// STRING: RANSACK 0x10018e04
+// "lb_TargetShip"
+// STRING: RANSACK 0x10018e14
+// "ShipExchange"
+// STRING: RANSACK 0x10018e24
+// "lb_TakePrize"
+// STRING: RANSACK 0x10018e34
+// "ShipExchange"
+// STRING: RANSACK 0x10018e44
+// "lb_DescUp"
+// STRING: RANSACK 0x10018e50
+// "ShipExchange"
+// STRING: RANSACK 0x10018e60
+// "lb_DescDown"
+// STRING: RANSACK 0x10018e6c
+// "ShipExchange"
+// STRING: RANSACK 0x10018e7c
+// "EditCenterSType"
+// STRING: RANSACK 0x10018e8c
+// "ShipExchange"
+// STRING: RANSACK 0x10018e9c
+// "EditCenterSName"
+// STRING: RANSACK 0x10018eac
+// "ShipExchange"
+// STRING: RANSACK 0x10018ebc
+// "ramka"
+// STRING: RANSACK 0x10018ec4
+// "ShipExchange"
+// STRING: RANSACK 0x10018ed4
+// "EditChar"
+// STRING: RANSACK 0x10018ee0
+// "ShipExchange"
+// STRING: RANSACK 0x10018ef0
+// "EditDesc"
+// STRING: RANSACK 0x10018efc
+// "ShipExchange"
+// STRING: RANSACK 0x10018f0c
+// "s_ship%d"
+// STRING: RANSACK 0x10018f18
+// "ShipExchange"
+// STRING: RANSACK 0x10018f28
+// "s_rect"
+// STRING: RANSACK 0x10018f30
+// "ShipExchange"
+// STRING: RANSACK 0x10018f40
+// "s_type"
+// STRING: RANSACK 0x10018f48
+// "ShipExchange"
+// STRING: RANSACK 0x10018f58
+// "s_class"
+// STRING: RANSACK 0x10018f60
+// "ShipExchange"
+// STRING: RANSACK 0x10018f70
+// "s_hitpoints"
+// STRING: RANSACK 0x10018f7c
+// "ShipExchange"
+// STRING: RANSACK 0x10018f8c
+// "s_speedrate"
+// STRING: RANSACK 0x10018f98
+// "ShipExchange"
+// STRING: RANSACK 0x10018fa8
+// "s_turnrate"
+// STRING: RANSACK 0x10018fb4
+// "ShipExchange"
+// STRING: RANSACK 0x10018fc4
+// "s_maxcrew"
+// STRING: RANSACK 0x10018fd0
+// "ShipExchange"
+// STRING: RANSACK 0x10018fe0
+// "s_mincrew"
+// STRING: RANSACK 0x10018fec
+// "ShipExchange"
+// STRING: RANSACK 0x10018ffc
+// "s_capacity"
+// STRING: RANSACK 0x10019008
+// "ShipExchange"
+// STRING: RANSACK 0x10019018
+// "s_gunports"
+// STRING: RANSACK 0x10019024
+// "ShipExchange"
+// STRING: RANSACK 0x10019034
+// "s_weight"
+// STRING: RANSACK 0x10019040
+// "ShipExchange"
+// STRING: RANSACK 0x10019050
+// "s_Hull"
+// STRING: RANSACK 0x10019058
+// "ShipExchange"
+// STRING: RANSACK 0x10019068
+// "s_Rig"
+// STRING: RANSACK 0x10019070
+// "ShipExchange"
+// STRING: RANSACK 0x10019080
+// "s_ShipTypeName"
+// STRING: RANSACK 0x10019090
+// "ShipExchange"
+// STRING: RANSACK 0x100190a0
+// "t_gold"
+// STRING: RANSACK 0x100190a8
+// "ShipExchange"
+// STRING: RANSACK 0x100190b8
+// "resource\\TEXTS\\%s\\GOODS\\SHIPS\\%s.nme"
+// STRING: RANSACK 0x100190e0
+// "resource\\TEXTS\\%s\\GOODS\\SHIPS\\%s.txt"
+// STRING: RANSACK 0x10019108
+// "EditHullPercent"
+// STRING: RANSACK 0x10019118
+// "ShipExchange"
+// STRING: RANSACK 0x10019128
+// "EditRigPercent"
+// STRING: RANSACK 0x10019138
+// "ShipExchange"
+// STRING: RANSACK 0x10019148
+// "EditHullHP"
+// STRING: RANSACK 0x10019154
+// "ShipExchange"
+// STRING: RANSACK 0x10019164
+// "EditRigHP"
+// STRING: RANSACK 0x10019170
+// "ShipExchange"
+// STRING: RANSACK 0x10019180
+// "EditHullRepair"
+// STRING: RANSACK 0x10019190
+// "ShipExchange"
+// STRING: RANSACK 0x100191a0
+// "EditRigRepair"
+// STRING: RANSACK 0x100191b0
+// "ShipExchange"
+// STRING: RANSACK 0x100191c0
+// "EditHullUpgrade"
+// STRING: RANSACK 0x100191d0
+// "ShipExchange"
+// STRING: RANSACK 0x100191e0
+// "EditHullPercent1"
+// STRING: RANSACK 0x100191f4
+// "ShipExchange"
+// STRING: RANSACK 0x10019204
+// "EditRigPercent1"
+// STRING: RANSACK 0x10019214
+// "ShipExchange"
+// STRING: RANSACK 0x10019224
+// "EditHullHP1"
+// STRING: RANSACK 0x10019230
+// "ShipExchange"
+// STRING: RANSACK 0x10019240
+// "EditRigHP1"
+// STRING: RANSACK 0x1001924c
+// "ShipExchange"
+// STRING: RANSACK 0x1001925c
+// "EditHullRepair1"
+// STRING: RANSACK 0x1001926c
+// "ShipExchange"
+// STRING: RANSACK 0x1001927c
+// "EditRigRepair1"
+// STRING: RANSACK 0x1001928c
+// "ShipExchange"
+// STRING: RANSACK 0x1001929c
+// "EditHullUpgrade1"
+// STRING: RANSACK 0x100192b0
+// "ShipExchange"
+// STRING: RANSACK 0x100192c0
+// "#RansackChangeButClass#"
+// STRING: RANSACK 0x100192d8
+// "#RanShip_BuyButClass#"
+// STRING: RANSACK 0x100192f0
+// "RanSack_GetShipButSkills"
+// STRING: RANSACK 0x1001930c
+// "#RanShip_PrizeButCrew#"
+// STRING: RANSACK 0x10019324
+// "shipsprite_rect"
+// STRING: RANSACK 0x10019334
+// "ShipExchange"
+// STRING: RANSACK 0x10019344
+// "GOODS\\SHIPS\\%s_lg.tga"
+// STRING: RANSACK 0x1001935c
+// "%s"
+// STRING: RANSACK 0x10019360
+// "%d"
+// STRING: RANSACK 0x10019364
+// "%d"
+// STRING: RANSACK 0x10019368
+// "%.1f"
+// STRING: RANSACK 0x10019370
+// "%.1f"
+// STRING: RANSACK 0x10019378
+// "%d"
+// STRING: RANSACK 0x1001937c
+// "%d"
+// STRING: RANSACK 0x10019380
+// "%d"
+// STRING: RANSACK 0x10019384
+// "%d"
+// STRING: RANSACK 0x10019388
+// "%s"
+// STRING: RANSACK 0x1001938c
+// "#RanShipHP#"
+// STRING: RANSACK 0x10019398
+// "%.0f%%"
+// STRING: RANSACK 0x100193a0
+// "%.0f%%"
+// STRING: RANSACK 0x100193a8
+// "(%d/%d %s)"
+// STRING: RANSACK 0x100193b4
+// "(%d/%d %s)"
+// STRING: RANSACK 0x100193c0
+// "s_HullRepair0"
+// STRING: RANSACK 0x100193d0
+// "ShipExchange"
+// STRING: RANSACK 0x100193e0
+// "s_HullRepair1"
+// STRING: RANSACK 0x100193f0
+// "ShipExchange"
+// STRING: RANSACK 0x10019400
+// "s_RigRepair0"
+// STRING: RANSACK 0x10019410
+// "ShipExchange"
+// STRING: RANSACK 0x10019420
+// "s_RigRepair1"
+// STRING: RANSACK 0x10019430
+// "ShipExchange"
+// STRING: RANSACK 0x10019440
+// "l"
+// STRING: RANSACK 0x10019444
+// "navigator"
+// STRING: RANSACK 0x10019450
+// "s"
+// STRING: RANSACK 0x10019454
+// "ll"
+// STRING: RANSACK 0x10019458
+// "camera_follow"
+// STRING: RANSACK 0x10019468
+// "ll"
+// STRING: RANSACK 0x1001946c
+// "camera_follow"
+// STRING: RANSACK 0x1001947c
+// "squad_control"
+// STRING: RANSACK 0x1001948c
+// "squad_control"
+// STRING: RANSACK 0x1001949c
+// "ABCD"
+// STRING: RANSACK 0x100194a4
+// "%s"
+// STRING: RANSACK 0x100194a8
+// "background"
+// STRING: RANSACK 0x100194b4
+// "Transfer"
+// STRING: RANSACK 0x100194c0
+// "title0"
+// STRING: RANSACK 0x100194c8
+// "Transfer"
+// STRING: RANSACK 0x100194d4
+// "title%d"
+// STRING: RANSACK 0x100194dc
+// "Transfer"
+// STRING: RANSACK 0x100194e8
+// "lb_WOnboard"
+// STRING: RANSACK 0x100194f4
+// "Transfer"
+// STRING: RANSACK 0x10019500
+// "lb_WAllowed"
+// STRING: RANSACK 0x1001950c
+// "Transfer"
+// STRING: RANSACK 0x10019518
+// "lb_Exit"
+// STRING: RANSACK 0x10019520
+// "Transfer"
+// STRING: RANSACK 0x1001952c
+// "lb_Left"
+// STRING: RANSACK 0x10019534
+// "Transfer"
+// STRING: RANSACK 0x10019540
+// "lb_Right"
+// STRING: RANSACK 0x1001954c
+// "Transfer"
+// STRING: RANSACK 0x10019558
+// "lb_Ships"
+// STRING: RANSACK 0x10019564
+// "Transfer"
+// STRING: RANSACK 0x10019570
+// "lb_LoadAll"
+// STRING: RANSACK 0x1001957c
+// "Transfer"
+// STRING: RANSACK 0x10019588
+// "lb_TovarUp"
+// STRING: RANSACK 0x10019594
+// "Transfer"
+// STRING: RANSACK 0x100195a0
+// "lb_TovarDown"
+// STRING: RANSACK 0x100195b0
+// "Transfer"
+// STRING: RANSACK 0x100195bc
+// "lb_TovarUp1"
+// STRING: RANSACK 0x100195c8
+// "Transfer"
+// STRING: RANSACK 0x100195d4
+// "lb_TovarDown1"
+// STRING: RANSACK 0x100195e4
+// "Transfer"
+// STRING: RANSACK 0x100195f0
+// "EditDesc"
+// STRING: RANSACK 0x100195fc
+// "Transfer"
+// STRING: RANSACK 0x10019608
+// "EditChars"
+// STRING: RANSACK 0x10019614
+// "Transfer"
+// STRING: RANSACK 0x10019620
+// "EditOurMoney"
+// STRING: RANSACK 0x10019630
+// "Transfer"
+// STRING: RANSACK 0x1001963c
+// "EditOurWeight"
+// STRING: RANSACK 0x1001964c
+// "Transfer"
+// STRING: RANSACK 0x10019658
+// "EditOurCapacity"
+// STRING: RANSACK 0x10019668
+// "Transfer"
+// STRING: RANSACK 0x10019674
+// "EditEnemyWeight"
+// STRING: RANSACK 0x10019684
+// "Transfer"
+// STRING: RANSACK 0x10019690
+// "EditEnemyCapacity"
+// STRING: RANSACK 0x100196a4
+// "Transfer"
+// STRING: RANSACK 0x100196b0
+// "ramka"
+// STRING: RANSACK 0x100196b8
+// "Transfer"
+// STRING: RANSACK 0x100196c4
+// "ramka_tavern"
+// STRING: RANSACK 0x100196d4
+// "Transfer"
+// STRING: RANSACK 0x100196e0
+// "ramka_ship"
+// STRING: RANSACK 0x100196ec
+// "Transfer"
+// STRING: RANSACK 0x100196f8
+// "rect_tovar"
+// STRING: RANSACK 0x10019704
+// "Transfer"
+// STRING: RANSACK 0x10019710
+// "EditShipTovars"
+// STRING: RANSACK 0x10019720
+// "Transfer"
+// STRING: RANSACK 0x1001972c
+// "EditShopTovars"
+// STRING: RANSACK 0x1001973c
+// "Transfer"
+// STRING: RANSACK 0x10019748
+// "%d"
+// STRING: RANSACK 0x1001974c
+// "p_ShipTovarName"
+// STRING: RANSACK 0x1001975c
+// "Transfer"
+// STRING: RANSACK 0x10019768
+// "%d"
+// STRING: RANSACK 0x1001976c
+// "p_ShipTovarName1"
+// STRING: RANSACK 0x10019780
+// "Transfer"
+// STRING: RANSACK 0x1001978c
+// "%d"
+// STRING: RANSACK 0x10019790
+// "p_ShipPrice"
+// STRING: RANSACK 0x1001979c
+// "Transfer"
+// STRING: RANSACK 0x100197a8
+// "%d"
+// STRING: RANSACK 0x100197ac
+// "p_ShipOnBoard"
+// STRING: RANSACK 0x100197bc
+// "Transfer"
+// STRING: RANSACK 0x100197c8
+// "%d"
+// STRING: RANSACK 0x100197cc
+// "p_ShopStore"
+// STRING: RANSACK 0x100197d8
+// "Transfer"
+// STRING: RANSACK 0x100197e4
+// "%d"
+// STRING: RANSACK 0x100197e8
+// "p_ShopBuyPrice"
+// STRING: RANSACK 0x100197f8
+// "Transfer"
+// STRING: RANSACK 0x10019804
+// "%d"
+// STRING: RANSACK 0x10019808
+// "p_ShopBalance"
+// STRING: RANSACK 0x10019818
+// "Transfer"
+// STRING: RANSACK 0x10019824
+// "#RansackMoneyFound#"
+// STRING: RANSACK 0x10019838
+// "#RansackItemFound#"
+// STRING: RANSACK 0x1001984c
+// "#RansackMoreItemFound#"
+// STRING: RANSACK 0x10019864
+// "RESOURCE\\WORLDS\\goods.idf"
+// STRING: RANSACK 0x10019880
+// "RESOURCE\\WORLDS\\islands_x.idf"
+// STRING: RANSACK 0x100198a0
+// "name"
+// STRING: RANSACK 0x100198a8
+// "type"
+// STRING: RANSACK 0x100198b0
+// "name"
+// STRING: RANSACK 0x100198b8
+// "filename"
+// STRING: RANSACK 0x100198c4
+// "RESOURCE\\TEXTS\\%s\\GOODS\\GOODS\\%s.txt"
+// STRING: RANSACK 0x100198ec
+// "GOODS\\GOODS\\%s64.tga"
+// STRING: RANSACK 0x10019904
+// "%d"
+// STRING: RANSACK 0x10019908
+// "class"
+// STRING: RANSACK 0x10019910
+// "RESOURCE\\TEXTS\\%s\\GOODS\\GOODS\\%s.nme"
+// STRING: RANSACK 0x10019938
+// "%d"
+// STRING: RANSACK 0x1001993c
+// "price"
+// STRING: RANSACK 0x10019944
+// "%d"
+// STRING: RANSACK 0x10019948
+// "type"
+// STRING: RANSACK 0x10019950
+// "%d,%d,%d,%d,%d"
+// STRING: RANSACK 0x10019960
+// "params"
+// STRING: RANSACK 0x10019968
+// "%d"
+// STRING: RANSACK 0x1001996c
+// "weight"
+// STRING: RANSACK 0x10019974
+// "scroll_tovar"
+// STRING: RANSACK 0x10019984
+// "Transfer"
+// STRING: RANSACK 0x10019990
+// "EditShipName"
+// STRING: RANSACK 0x100199a0
+// "Transfer"
+// STRING: RANSACK 0x100199ac
+// "EditShopName"
+// STRING: RANSACK 0x100199bc
+// "Transfer"
+// STRING: RANSACK 0x100199c8
+// "EditShipSName"
+// STRING: RANSACK 0x100199d8
+// "Transfer"
+// STRING: RANSACK 0x100199e4
+// "EditShopSName"
+// STRING: RANSACK 0x100199f4
+// "Transfer"
+// STRING: RANSACK 0x10019a00
+// "rect_0"
+// STRING: RANSACK 0x10019a08
+// "Transfer"
+// STRING: RANSACK 0x10019a14
+// "rect_1"
+// STRING: RANSACK 0x10019a1c
+// "Transfer"
+// STRING: RANSACK 0x10019a28
+// "t_%d"
+// STRING: RANSACK 0x10019a30
+// "Transfer"
+// STRING: RANSACK 0x10019a3c
+// "RESOURCE\\TEXTS\\%s\\GOODS\\SHIPS\\%s.nme"
+// STRING: RANSACK 0x10019a64
+// "RESOURCE\\TEXTS\\%s\\GOODS\\SHIPS\\%s.nme"
+// STRING: RANSACK 0x10019a94
+// "WICKED"
+// STRING: RANSACK 0x10019a9c
+// "%d"
+// STRING: RANSACK 0x10019aa0
+// "%d"
+// STRING: RANSACK 0x10019aa4
+// "012345"
+// STRING: RANSACK 0x10019aac
+// "%d"
+// STRING: RANSACK 0x10019ab0
+// "%d"
+// STRING: RANSACK 0x10019ab4
+// "WICKED"
+// STRING: RANSACK 0x10019abc
+// "%d"
+// STRING: RANSACK 0x10019ac0
+// "%d"
+// STRING: RANSACK 0x10019ac4
+// "ABCD"
+// STRING: RANSACK 0x10019acc
+// "%s"
+// STRING: RANSACK 0x10019ad0
+// "ABCD"
+// STRING: RANSACK 0x10019ad8
+// "%s"
+// STRING: RANSACK 0x10019adc
+// "ABCD"
+// STRING: RANSACK 0x10019ae4
+// "%s"
+// STRING: RANSACK 0x10019ae8
+// "click"
+// STRING: RANSACK 0x10019af0
+// "ABCD"
+// STRING: RANSACK 0x10019af8
+// ".,;:\"'()^%$!?<>&"
+// STRING: RANSACK 0x10019b0c
+// "%d"
+// STRING: RANSACK 0x10019b14
+// "RESOURCE\\TEXTS\\%s\\INI\\interface.ini"
+// STRING: RANSACK 0x10019b38
+// "#"
+// STRING: RANSACK 0x10019b40
+// "main"
+// STRING: RANSACK 0x10019b48
+// "#"
+// STRING: RANSACK 0x10019b4c
+// "#%s#"
+// STRING: RANSACK 0x10019b54
+// "#%s#"
+// STRING: RANSACK 0x10019b5c
+// "@"
+// STRING: RANSACK 0x10019b64
+// "@"
+// STRING: RANSACK 0x10019b84
+// "%d,%d,%d,%d"
+// STRING: RANSACK 0x10019b90
+// "%d,%d,%d,%d,%s"
+// STRING: RANSACK 0x10019ba0
+// "%d,%d"
+// STRING: RANSACK 0x10019ba8
+// "%d"
+// STRING: RANSACK 0x10019bac
+// "ERROR: Newfont - API || API2D == NULL\n"
+// STRING: RANSACK 0x10019bd4
+// "RESOURCE\\INI\\"
+// STRING: RANSACK 0x10019be4
+// "fonts.ini"
+// STRING: RANSACK 0x10019bf0
+// "%f,%d,%d,%s"
+// STRING: RANSACK 0x10019bfc
+// "seadogs"
+// STRING: RANSACK 0x10019c34
+// "r"
+// STRING: RANSACK 0x10019c3c
+// "%s%s"
+// STRING: RANSACK 0x10019c44
+// "%s%s"
+// STRING: RANSACK 0x10019c4c
+// "rb"
+// STRING: RANSACK 0x10019c50
+// "w+b"
 // GLOBAL: RANSACK 0x1003FDD4
 void * __pRawDllMain;
 

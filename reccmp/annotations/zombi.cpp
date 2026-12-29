@@ -642,41 +642,41 @@
 // GLOBAL: zombi 0x1000d030
 char * g_months[12];
 
-// GLOBAL: zombi 0x1000d060
-char g_month_jan[8];
+// STRING: zombi 0x1000d060
+// "January"
 
-// GLOBAL: zombi 0x1000d068
-char g_month_feb[9];
+// STRING: zombi 0x1000d068
+// "February"
 
-// GLOBAL: zombi 0x1000d074
-char g_month_mar[6];
+// STRING: zombi 0x1000d074
+// "March"
 
-// GLOBAL: zombi 0x1000d07c
-char g_month_apr[6];
+// STRING: zombi 0x1000d07c
+// "April"
 
-// GLOBAL: zombi 0x1000d084
-char g_month_may[4];
+// STRING: zombi 0x1000d084
+// "May"
 
-// GLOBAL: zombi 0x1000d088
-char g_month_jun[5];
+// STRING: zombi 0x1000d088
+// "June"
 
-// GLOBAL: zombi 0x1000d090
-char g_month_jul[5];
+// STRING: zombi 0x1000d090
+// "July"
 
-// GLOBAL: zombi 0x1000d098
-char g_month_aug[7];
+// STRING: zombi 0x1000d098
+// "August"
 
-// GLOBAL: zombi 0x1000d0a0
-char g_month_sep[10];
+// STRING: zombi 0x1000d0a0
+// "September"
 
-// GLOBAL: zombi 0x1000d0ac
-char g_month_oct[8];
+// STRING: zombi 0x1000d0ac
+// "October"
 
-// GLOBAL: zombi 0x1000d0b4
-char g_month_nov[9];
+// STRING: zombi 0x1000d0b4
+// "November"
 
-// GLOBAL: zombi 0x1000d0c0
-char g_month_dec[9];
+// STRING: zombi 0x1000d0c0
+// "December"
 
 // GLOBAL: zombi 0x1000d0cc
 int g_deadOne;

@@ -20,7 +20,7 @@ int SQC_SHIP_INFO::Init(VAPI *api, SERVICE *service)
     if (!service)
         return 0;
 
-    m_texture = service->LoadTextureResource((dword)g_strIconsShipInfoTf);
+    m_texture = service->LoadTextureResource((dword) "icons\\ship_info.tf");
     RECT rc;
     memset(&rc, 0, sizeof(rc));
     rc.right = 320;
@@ -34,7 +34,7 @@ int SQC_SHIP_INFO::Init(VAPI *api, SERVICE *service)
     srcRect.right = 256;
     srcRect.bottom = 50;
     m_quad.SetupEx(m_texture, rc, m_service, texRect, srcRect);
-    m_font = m_api->LoadFontPage(g_strArial_2, 10, 0);
+    m_font = m_api->LoadFontPage("arial", 10, 0);
     return 1;
 }
 
@@ -98,8 +98,8 @@ void SQC_SHIP_INFO::Draw(RECT *rc)
     m_api->SetFontColor(255, 255, 255);
     m_api->DrawCurrentPageText(TruncToDword(box.left), TruncToDword(box.top), g_textBuffer);
 
-    dword count = m_system->GetGoodCountByName(g_strCannonballs);
-    wsprintfA(g_textBuffer, g_strFormatInt, count);
+    dword count = m_system->GetGoodCountByName("Cannonballs");
+    wsprintfA(g_textBuffer, "%d", count);
     box.top = (float)(rc->top + 28);
     box.left = (float)(rc->left + 30);
     if (weapon == 'C')
@@ -108,8 +108,8 @@ void SQC_SHIP_INFO::Draw(RECT *rc)
         m_api->SetFontColor(255, 255, 255);
     m_api->DrawCurrentPageText(TruncToDword(box.left), TruncToDword(box.top), g_textBuffer);
 
-    count = m_system->GetGoodCountByName(g_strGrapes);
-    wsprintfA(g_textBuffer, g_strFormatInt_2, count);
+    count = m_system->GetGoodCountByName("Grapes");
+    wsprintfA(g_textBuffer, "%d", count);
     box.top = (float)(rc->top + 28);
     box.left = (float)(rc->left + 92);
     if (weapon == 'G')
@@ -118,8 +118,8 @@ void SQC_SHIP_INFO::Draw(RECT *rc)
         m_api->SetFontColor(255, 255, 255);
     m_api->DrawCurrentPageText(TruncToDword(box.left), TruncToDword(box.top), g_textBuffer);
 
-    count = m_system->GetGoodCountByName(g_strKnippels);
-    wsprintfA(g_textBuffer, g_strFormatInt_3, count);
+    count = m_system->GetGoodCountByName("Knippels");
+    wsprintfA(g_textBuffer, "%d", count);
     box.top = (float)(rc->top + 28);
     box.left = (float)(rc->left + 154);
     if (weapon == 'K')
@@ -128,8 +128,8 @@ void SQC_SHIP_INFO::Draw(RECT *rc)
         m_api->SetFontColor(255, 255, 255);
     m_api->DrawCurrentPageText(TruncToDword(box.left), TruncToDword(box.top), g_textBuffer);
 
-    count = m_system->GetGoodCountByName(g_strBombs);
-    wsprintfA(g_textBuffer, g_strFormatInt_4, count);
+    count = m_system->GetGoodCountByName("Bombs");
+    wsprintfA(g_textBuffer, "%d", count);
     box.top = (float)(rc->top + 28);
     box.left = (float)(rc->left + 216);
     if (weapon == 'B')

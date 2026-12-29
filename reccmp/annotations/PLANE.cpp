@@ -187,56 +187,56 @@
 // Dead module data (task names, UI/debug strings, month table).
 // GLOBAL: PLANE 0x1000b030
 char g_taskNames[8][32];
-// GLOBAL: PLANE 0x1000b24c
-char g_strWspopup[8];
-// GLOBAL: PLANE 0x1000b254
-char g_strFormatL1[4];
-// GLOBAL: PLANE 0x1000b258
-char g_strFormatS1[4];
-// GLOBAL: PLANE 0x1000b25c
-char g_strFormatLllS[8];
-// GLOBAL: PLANE 0x1000b264
-char g_strFormatLl1[4];
-// GLOBAL: PLANE 0x1000b268
-char g_strHelloWorld1[16];
-// GLOBAL: PLANE 0x1000b278
-char g_strHelloWorld2[16];
-// GLOBAL: PLANE 0x1000b288
-char g_strFormatS2[4];
-// GLOBAL: PLANE 0x1000b28c
-char g_strFormatL2[4];
-// GLOBAL: PLANE 0x1000b290
-char g_strTaskDebug[52];
-// GLOBAL: PLANE 0x1000b2c4
-char g_strFormatS3[4];
+// STRING: PLANE 0x1000b24c
+// "wspopup"
+// STRING: PLANE 0x1000b254
+// "l"
+// STRING: PLANE 0x1000b258
+// "s"
+// STRING: PLANE 0x1000b25c
+// "l_lll_s"
+// STRING: PLANE 0x1000b264
+// "ll"
+// STRING: PLANE 0x1000b268
+// "Hello World!"
+// STRING: PLANE 0x1000b278
+// "Hello World!"
+// STRING: PLANE 0x1000b288
+// "s"
+// STRING: PLANE 0x1000b28c
+// "l"
+// STRING: PLANE 0x1000b290
+// "ID : %d  -  TASK : %s ID : %d, ACTION : %s ID : %d"
+// STRING: PLANE 0x1000b2c4
+// "s"
 // GLOBAL: PLANE 0x1000b2c8
 char *g_months[12];
-// GLOBAL: PLANE 0x1000b2f8
-char g_month_jan[8];
-// GLOBAL: PLANE 0x1000b300
-char g_month_feb[12];
-// GLOBAL: PLANE 0x1000b30c
-char g_month_mar[8];
-// GLOBAL: PLANE 0x1000b314
-char g_month_apr[8];
-// GLOBAL: PLANE 0x1000b31c
-char g_month_may[4];
-// GLOBAL: PLANE 0x1000b320
-char g_month_jun[8];
-// GLOBAL: PLANE 0x1000b328
-char g_month_jul[8];
-// GLOBAL: PLANE 0x1000b330
-char g_month_aug[8];
-// GLOBAL: PLANE 0x1000b338
-char g_month_sep[12];
-// GLOBAL: PLANE 0x1000b344
-char g_month_oct[8];
-// GLOBAL: PLANE 0x1000b34c
-char g_month_nov[12];
-// GLOBAL: PLANE 0x1000b358
-char g_month_dec[12];
-// GLOBAL: PLANE 0x1000b364
-char g_dateFormat[20];
+// STRING: PLANE 0x1000b2f8
+// "January"
+// STRING: PLANE 0x1000b300
+// "February"
+// STRING: PLANE 0x1000b30c
+// "March"
+// STRING: PLANE 0x1000b314
+// "April"
+// STRING: PLANE 0x1000b31c
+// "May"
+// STRING: PLANE 0x1000b320
+// "June"
+// STRING: PLANE 0x1000b328
+// "July"
+// STRING: PLANE 0x1000b330
+// "August"
+// STRING: PLANE 0x1000b338
+// "September"
+// STRING: PLANE 0x1000b344
+// "October"
+// STRING: PLANE 0x1000b34c
+// "November"
+// STRING: PLANE 0x1000b358
+// "December"
+// STRING: PLANE 0x1000b364
+// "%s %d, %d, %d.%d"
 
 // VTABLE: PLANE 0x1000a0b0
 // class GAME_ENTITY {};

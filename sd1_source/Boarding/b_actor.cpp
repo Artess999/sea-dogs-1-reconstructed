@@ -469,7 +469,7 @@ void CActorController::OnEvent(int type, int id, char flag)
                     m_deathStarted = 1;
                     int deathId = (rand() & 1) ? BRD_ACTION_DEATH_1 : BRD_ACTION_DEATH_2;
                     StartAction(deathId, 0.0f, 1.0f, 0);
-                    g_boarding->OnInvoke((void *)g_strDeath);
+                    g_boarding->OnInvoke((void *)"death");
                     ratio = deathId == BRD_ACTION_DEATH_1 ? 0.800000012f : 0.699999988f;
                     SetActionPos(ratio);
                 }
@@ -503,14 +503,14 @@ void CActorController::OnEvent(int type, int id, char flag)
                         ratio = opponent->GetActionPos() / opponent->GetActionDuration();
                         if (m_opponent->GetCurrentActionId() == id + 8 && ratio > 0.1f && ratio < 0.5f)
                         {
-                            g_boarding->OnInvoke((void *)g_strBlock);
+                            g_boarding->OnInvoke((void *)"block");
                             m_opponent->OnHit(1);
                             return;
                         }
                         if (m_opponent->GetCurrentActionId() < BRD_ACTION_HIT_2)
                             m_opponent->StartAction(id + 4, 0.0f, 0.699999988f, 8);
                         m_opponent->OnHit(0);
-                        g_boarding->OnInvoke((void *)g_strPain);
+                        g_boarding->OnInvoke((void *)"pain");
                     }
                     if (flag)
                         return;
@@ -525,9 +525,9 @@ void CActorController::OnEvent(int type, int id, char flag)
             if (id >= BRD_ACTION_BLOCK_2 && id <= BRD_ACTION_BLOCK_4)
                 g_boarding->OnInvoke((void *)m_stepSound);
             if (id >= BRD_ACTION_HIT_2 && id <= BRD_ACTION_TURN_RIGHT_ATTACK_4)
-                g_boarding->OnInvoke((void *)g_strFinch);
+                g_boarding->OnInvoke((void *)"finch");
             if (id >= BRD_ACTION_DEATH_1 && id <= BRD_ACTION_DEATH_2)
-                g_boarding->OnInvoke((void *)g_strBfall);
+                g_boarding->OnInvoke((void *)"bfall");
             return;
     }
 }

@@ -293,7 +293,7 @@ void FontTexturePage::AttachDevice(IDirect3DDevice3 *device)
 int FontTexturePage::CreatePageTexture(int slot, int width, int height, void *bits)
 {
     char name[256];
-    wsprintfA(name, g_strFormatStringInt, m_faceKey, slot);
+    wsprintfA(name, "%sr%d", m_faceKey, slot);
 
     int result = lpContext->CreateTexture(name, 1, width, height, 2, &m_textureBuffer[slot]);
     m_textureHandle[slot] = result;
@@ -491,7 +491,7 @@ int FontTexturePage::Load(const char *faceName, int pointSize, int flags)
         bit >>= 1;
     }
 
-    wsprintfA(m_faceKey, g_strFormatStringIntIntAlt, faceName, pointSize, flags);
+    wsprintfA(m_faceKey, "%s%d%d", faceName, pointSize, flags);
 
     if (m_maxTextureSize > 0)
     {

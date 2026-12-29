@@ -52,16 +52,16 @@ OptionsWindow::OptionsWindow()
     m_ui2d = 0;
     m_resolutions[0].width = 640;
     m_resolutions[0].height = 480;
-    strcpy(m_resolutions[0].name, g_str640x480);
+    strcpy(m_resolutions[0].name, "640x480");
     m_resolutions[1].width = 800;
     m_resolutions[1].height = 600;
-    strcpy(m_resolutions[1].name, g_str800x600);
+    strcpy(m_resolutions[1].name, "800x600");
     m_resolutions[2].width = 1024;
     m_resolutions[2].height = 768;
-    strcpy(m_resolutions[2].name, g_str1024x768);
+    strcpy(m_resolutions[2].name, "1024x768");
     m_resolutions[3].width = 1280;
     m_resolutions[3].height = 1024;
-    strcpy(m_resolutions[3].name, g_str1280x1024);
+    strcpy(m_resolutions[3].name, "1280x1024");
     m_resolutionCount = 4;
 }
 
@@ -80,7 +80,7 @@ OptionsWindow::~OptionsWindow()
 void OptionsWindow::Create()
 {
     m_ui2d = new UI_2D(g_vapi, 0);
-    m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey(g_strOptions, g_strBackground_6), g_pathPrefix);
+    m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey("Options", "background"), g_pathPrefix);
     m_offsetX = 0;
     m_offsetY = 0;
     m_ui2d->SetViewport(0, 0);
@@ -104,44 +104,44 @@ void OptionsWindow::Create()
     m_toggle[6] = (inv >> 1) & 1;
     m_toggle[7] = (inv >> 5) & 1;
 
-    CreateLayoutButton(g_strOptions_2, g_strLbSoundOn, m_backgroundSurface, 0, m_toggle[0], 15, (int)OptionsCheckNotify,
+    CreateLayoutButton("Options", "lb_SoundOn", m_backgroundSurface, 0, m_toggle[0], 15, (int)OptionsCheckNotify,
                        (int)this, &m_slots[0], m_ui2d);
-    CreateLayoutButton(g_strOptions_3, g_strLbMusicOn, m_backgroundSurface, 1, m_toggle[1], 15, (int)OptionsCheckNotify,
+    CreateLayoutButton("Options", "lb_MusicOn", m_backgroundSurface, 1, m_toggle[1], 15, (int)OptionsCheckNotify,
                        (int)this, &m_slots[1], m_ui2d);
-    CreateLayoutButton(g_strOptions_4, g_strLbAliasing, m_backgroundSurface, 2, m_toggle[2], 15,
-                       (int)OptionsCheckNotify, (int)this, &m_slots[2], m_ui2d);
-    CreateLayoutButton(g_strOptions_5, g_strLbWindowed, m_backgroundSurface, 3, m_toggle[3], 15,
-                       (int)OptionsCheckNotify, (int)this, &m_slots[3], m_ui2d);
-    CreateLayoutButton(g_strOptions_6, g_strLbTextureLow, m_backgroundSurface, 4, m_toggle[4], 15,
-                       (int)OptionsCheckNotify, (int)this, &m_slots[4], m_ui2d);
-    CreateLayoutButton(g_strOptions_7, g_strLbSwapMouseX, m_backgroundSurface, 5, m_toggle[5], 15,
-                       (int)OptionsCheckNotify, (int)this, &m_slots[5], m_ui2d);
-    CreateLayoutButton(g_strOptions_8, g_strLbSwapMouseY, m_backgroundSurface, 6, m_toggle[6], 15,
-                       (int)OptionsCheckNotify, (int)this, &m_slots[6], m_ui2d);
-    CreateLayoutButton(g_strOptions_9, g_strLbAutoSave, m_backgroundSurface, 7, m_toggle[7], 15,
-                       (int)OptionsCheckNotify, (int)this, &m_slots[7], m_ui2d);
+    CreateLayoutButton("Options", "lb_Aliasing", m_backgroundSurface, 2, m_toggle[2], 15, (int)OptionsCheckNotify,
+                       (int)this, &m_slots[2], m_ui2d);
+    CreateLayoutButton("Options", "lb_Windowed", m_backgroundSurface, 3, m_toggle[3], 15, (int)OptionsCheckNotify,
+                       (int)this, &m_slots[3], m_ui2d);
+    CreateLayoutButton("Options", "lb_TextureLow", m_backgroundSurface, 4, m_toggle[4], 15, (int)OptionsCheckNotify,
+                       (int)this, &m_slots[4], m_ui2d);
+    CreateLayoutButton("Options", "lb_SwapMouseX", m_backgroundSurface, 5, m_toggle[5], 15, (int)OptionsCheckNotify,
+                       (int)this, &m_slots[5], m_ui2d);
+    CreateLayoutButton("Options", "lb_SwapMouseY", m_backgroundSurface, 6, m_toggle[6], 15, (int)OptionsCheckNotify,
+                       (int)this, &m_slots[6], m_ui2d);
+    CreateLayoutButton("Options", "lb_AutoSave", m_backgroundSurface, 7, m_toggle[7], 15, (int)OptionsCheckNotify,
+                       (int)this, &m_slots[7], m_ui2d);
 
-    ((CButton *)m_slots[3].m_widget)->SetTitle(g_strChange);
-    ((CButton *)m_slots[2].m_widget)->SetTitle(g_strChange_2);
-    ((CButton *)m_slots[1].m_widget)->SetTitle(g_strChange_3);
-    ((CButton *)m_slots[0].m_widget)->SetTitle(g_strChange_4);
-    ((CButton *)m_slots[4].m_widget)->SetTitle(g_strChange_5);
+    ((CButton *)m_slots[3].m_widget)->SetTitle("change");
+    ((CButton *)m_slots[2].m_widget)->SetTitle("change");
+    ((CButton *)m_slots[1].m_widget)->SetTitle("change");
+    ((CButton *)m_slots[0].m_widget)->SetTitle("change");
+    ((CButton *)m_slots[4].m_widget)->SetTitle("change");
 
-    CreateLayoutButton(g_strOptions_10, g_strLb16Bit, m_backgroundSurface, 11, 0, 15, (int)OptionsButtonNotify,
-                       (int)this, &m_slots[11], m_ui2d);
-    CreateLayoutButton(g_strOptions_11, g_strLb32Bit, m_backgroundSurface, 12, 0, 15, (int)OptionsButtonNotify,
-                       (int)this, &m_slots[12], m_ui2d);
+    CreateLayoutButton("Options", "lb_16Bit", m_backgroundSurface, 11, 0, 15, (int)OptionsButtonNotify, (int)this,
+                       &m_slots[11], m_ui2d);
+    CreateLayoutButton("Options", "lb_32Bit", m_backgroundSurface, 12, 0, 15, (int)OptionsButtonNotify, (int)this,
+                       &m_slots[12], m_ui2d);
     ((CButton *)m_slots[11].m_widget)->SetEnabled(0);
     ((CButton *)m_slots[12].m_widget)->SetEnabled(0);
-    ((CButton *)m_slots[11].m_widget)->SetTitle(g_strChange_6);
-    ((CButton *)m_slots[12].m_widget)->SetTitle(g_strChange_7);
+    ((CButton *)m_slots[11].m_widget)->SetTitle("change");
+    ((CButton *)m_slots[12].m_widget)->SetTitle("change");
 
-    CreateLayoutButton(g_strOptions_12, g_strLbSoundPos, m_backgroundSurface, 8, 0, 15, (int)OptionsSliderNotify,
-                       (int)this, &m_slots[8], m_ui2d);
-    CreateLayoutButton(g_strOptions_13, g_strLbMusicPos, m_backgroundSurface, 9, 0, 15, (int)OptionsSliderNotify,
-                       (int)this, &m_slots[9], m_ui2d);
-    CreateLayoutButton(g_strOptions_14, g_strLbGamma, m_backgroundSurface, 10, 0, 15, (int)OptionsSliderNotify,
-                       (int)this, &m_slots[10], m_ui2d);
+    CreateLayoutButton("Options", "lb_SoundPos", m_backgroundSurface, 8, 0, 15, (int)OptionsSliderNotify, (int)this,
+                       &m_slots[8], m_ui2d);
+    CreateLayoutButton("Options", "lb_MusicPos", m_backgroundSurface, 9, 0, 15, (int)OptionsSliderNotify, (int)this,
+                       &m_slots[9], m_ui2d);
+    CreateLayoutButton("Options", "lb_Gamma", m_backgroundSurface, 10, 0, 15, (int)OptionsSliderNotify, (int)this,
+                       &m_slots[10], m_ui2d);
 
     ((CButton *)m_slots[8].m_widget)->SetTitle(g_soundSliderLabel);
     ((CButton *)m_slots[9].m_widget)->SetTitle(g_musicSliderLabel);
@@ -151,11 +151,11 @@ void OptionsWindow::Create()
     UI_BUTTON_STATE *soundButtonState = (UI_BUTTON_STATE *)m_slots[8].m_widget;
     g_api2d->GetSpriteRect(soundButtonState->surfaces[0], &sliderSurfaceRect);
     m_sliderWidth = sliderSurfaceRect.right - sliderSurfaceRect.left;
-    g_menuPath->GetInt(g_strOptions_15, g_strRectPolsunLeft, (int *)&m_rectPolsunLeft);
-    g_menuPath->GetInt(g_strOptions_16, g_strRectPolsunRight, (int *)&m_rectPolsunRight);
-    g_menuPath->GetPoint(g_strOptions_17, g_strPPolsunLeft, (int *)&m_pointPolsunLeft, g_uiScaleX, g_uiScaleY);
-    g_menuPath->GetPoint(g_strOptions_18, g_strPPolsunRight, (int *)&m_pointPolsunRight, g_uiScaleX, g_uiScaleY);
-    int polsunImage = LoadImageCached(g_menuPath->GetKey(g_strOptions_19, g_strPolsunSprite), g_pathPrefix);
+    g_menuPath->GetInt("Options", "rect_polsun_left", (int *)&m_rectPolsunLeft);
+    g_menuPath->GetInt("Options", "rect_polsun_right", (int *)&m_rectPolsunRight);
+    g_menuPath->GetPoint("Options", "p_polsun_left", (int *)&m_pointPolsunLeft, g_uiScaleX, g_uiScaleY);
+    g_menuPath->GetPoint("Options", "p_polsun_right", (int *)&m_pointPolsunRight, g_uiScaleX, g_uiScaleY);
+    int polsunImage = LoadImageCached(g_menuPath->GetKey("Options", "polsun_sprite"), g_pathPrefix);
     m_polsunHeight = (float)(m_rectPolsunLeft.bottom - m_rectPolsunLeft.top);
     m_polsunWidth = (float)(m_rectPolsunLeft.right - m_sliderWidth - m_rectPolsunLeft.left);
     OffsetRect(&m_rectPolsunLeft, (int)(m_pointPolsunLeft.x - m_polsunWidth * 0.5f),
@@ -189,45 +189,45 @@ void OptionsWindow::Create()
     for (int i = 0; i < m_resolutionCount; ++i)
     {
         strcpy(m_slots[16 + i].m_text1, m_resolutions[i].name);
-        CreateLayoutButton(g_strOptions_20, g_strLbResolution, m_backgroundSurface, i + 16, 0x80000, 15,
+        CreateLayoutButton("Options", "lb_Resolution", m_backgroundSurface, i + 16, 0x80000, 15,
                            (int)OptionsButtonNotify, (int)this, &m_slots[16 + i], m_ui2d);
         ((CButton *)m_slots[16 + i].m_widget)->SetEnabled(g_optionWidth == m_resolutions[i].width);
-        ((CButton *)m_slots[16 + i].m_widget)->SetTitle(g_strChange_8);
+        ((CButton *)m_slots[16 + i].m_widget)->SetTitle("change");
     }
 
-    CreateLayoutButton(g_strOptions_21, g_strLbApply, m_backgroundSurface, 13, 0, 15, (int)OptionsButtonNotify,
-                       (int)this, &m_slots[13], m_ui2d);
-    CreateLayoutButton(g_strOptions_22, g_strLbExit_4, m_backgroundSurface, 15, 0, 15, (int)OptionsButtonNotify,
-                       (int)this, &m_slots[15], m_ui2d);
-    CreateLayoutButton(g_strOptions_23, g_strLbControls, m_backgroundSurface, 14, 0, 15, (int)OptionsButtonNotify,
-                       (int)this, &m_slots[14], m_ui2d);
+    CreateLayoutButton("Options", "lb_Apply", m_backgroundSurface, 13, 0, 15, (int)OptionsButtonNotify, (int)this,
+                       &m_slots[13], m_ui2d);
+    CreateLayoutButton("Options", "lb_Exit", m_backgroundSurface, 15, 0, 15, (int)OptionsButtonNotify, (int)this,
+                       &m_slots[15], m_ui2d);
+    CreateLayoutButton("Options", "lb_Controls", m_backgroundSurface, 14, 0, 15, (int)OptionsButtonNotify, (int)this,
+                       &m_slots[14], m_ui2d);
 
     char Buffer[256];
     int index = 0;
     MENU_UI_SLOT *title = &m_titleSlots[0];
     while (index < 0x40)
     {
-        sprintf(Buffer, g_strTitleD_5, index);
-        if (!ParseTextFormatSlot(g_strOptions_24, Buffer, m_backgroundSurface, title))
+        sprintf(Buffer, "title%d", index);
+        if (!ParseTextFormatSlot("Options", Buffer, m_backgroundSurface, title))
             break;
         ++index;
         ++title;
     }
 
-    QueryIconSurfaceRects(g_strOptions_25, g_strVignetteSound, m_backgroundSurface);
-    QueryIconSurfaceRects(g_strOptions_26, g_strVignetteMusic, m_backgroundSurface);
-    LoadLayoutRect(g_strOptions_27, g_strRamka_3, -1, 0, 0, m_backgroundSurface, 0);
+    QueryIconSurfaceRects("Options", "vignette_sound", m_backgroundSurface);
+    QueryIconSurfaceRects("Options", "vignette_music", m_backgroundSurface);
+    LoadLayoutRect("Options", "Ramka", -1, 0, 0, m_backgroundSurface, 0);
 
-    m_gammaEdit = (CEdit *)CreateLayoutTextPanel(g_strOptions_28, g_strEditGamma, m_backgroundSurface, 0,
-                                                 (int)OptionsEditNotify, (int)this, m_ui2d);
+    m_gammaEdit = (CEdit *)CreateLayoutTextPanel("Options", "EditGamma", m_backgroundSurface, 0, (int)OptionsEditNotify,
+                                                 (int)this, m_ui2d);
 
-    const char *language = g_menuPath->GetKeyByName(g_strTGameType);
+    const char *language = g_menuPath->GetKeyByName("t_GameType");
     m_languageCount = 0;
     for (; language != 0; ++m_languageCount)
     {
         if (!strlen(language))
             break;
-        language = CopyToken(language, m_languages[m_languageCount], g_strComma_15);
+        language = CopyToken(language, m_languages[m_languageCount], ",");
     }
 
     g_gameInfo = (ENGINE_CONFIG *)g_vapi->GetGameConfig();
@@ -235,7 +235,7 @@ void OptionsWindow::Create()
     for (int langIdx = 0; langIdx < m_languageCount; ++langIdx)
     {
         strcpy(m_slots[27 + langIdx].m_text1, m_languages[langIdx]);
-        CreateLayoutButton(g_strOptions_29, g_strLbLanguages, m_backgroundSurface, langIdx + 27, 0x80000, 15,
+        CreateLayoutButton("Options", "lb_Languages", m_backgroundSurface, langIdx + 27, 0x80000, 15,
                            (int)OptionsButtonNotify, (int)this, &m_slots[27 + langIdx], m_ui2d);
         int active = 0;
         if (langIdx == 0)
@@ -269,20 +269,20 @@ void OptionsWindow::Create()
             }
         }
         ((CButton *)m_slots[27 + langIdx].m_widget)->SetEnabled(active);
-        ((CButton *)m_slots[27 + langIdx].m_widget)->SetTitle(g_strChange_9);
+        ((CButton *)m_slots[27 + langIdx].m_widget)->SetTitle("change");
     }
 
     m_deviceCount = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 44, 2, 0, 0);
     for (int deviceIndex = 0; deviceIndex < m_deviceCount; ++deviceIndex)
     {
         strcpy(m_slots[60 + deviceIndex].m_text1,
-               (const char *)VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 43, 2, 0, g_strL, deviceIndex));
-        CreateLayoutButton(g_strOptions_30, g_strLbDevices, m_backgroundSurface, deviceIndex + 60, 0x80000, 15,
+               (const char *)VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 43, 2, 0, "l", deviceIndex));
+        CreateLayoutButton("Options", "lb_Devices", m_backgroundSurface, deviceIndex + 60, 0x80000, 15,
                            (int)OptionsButtonNotify, (int)this, &m_slots[60 + deviceIndex], m_ui2d);
         ((CButton *)m_slots[60 + deviceIndex].m_widget)->SetEnabled(0);
-        ((CButton *)m_slots[60 + deviceIndex].m_widget)->SetTitle(g_strChange_10);
+        ((CButton *)m_slots[60 + deviceIndex].m_widget)->SetTitle("change");
     }
-    g_menuPath->GetKey(g_strOptions_31, g_strTApply, m_applyText);
+    g_menuPath->GetKey("Options", "t_Apply", m_applyText);
 }
 
 // ref 0x100099F0 (slot 1)
@@ -305,7 +305,7 @@ void OptionsWindow::Show()
     g_vapi->ChangeMode(&g_optionSettings, 0);
     g_optionFlags &= ~4;
     char Buffer[256];
-    sprintf(Buffer, g_strFormatFloat2, g_optionGamma);
+    sprintf(Buffer, "%.2f", g_optionGamma);
     m_gammaEdit->SetText(Buffer);
     m_ui2d->SetModal(0);
     m_ui2d->Reset();
@@ -568,7 +568,7 @@ void __fastcall OptionsSliderNotify(CButton *button, OptionsWindow *window)
     }
     if (button->m_id == 8 && state == 2 && window->m_soundTest < 0)
     {
-        window->m_soundTest = g_soundApi->PlaySoundByName(g_strVolumeTest, 0, 1);
+        window->m_soundTest = g_soundApi->PlaySoundByName("volume_test", 0, 1);
     }
     if (!button->m_dragging && button->m_id == 8 && (state == 0 || state == 1))
     {
@@ -627,7 +627,7 @@ void __fastcall OptionsSliderNotify(CButton *button, OptionsWindow *window)
             g_vapi->ChangeMode(&g_optionSettings, 0);
             g_optionFlags &= ~4;
             char Buffer[256];
-            sprintf(Buffer, g_strFormatFloat2, g_optionGamma);
+            sprintf(Buffer, "%.2f", g_optionGamma);
             window->m_gammaEdit->SetText(Buffer);
             break;
         }
@@ -644,7 +644,7 @@ void __fastcall OptionsEditNotify(CEdit *edit, OptionsWindow *window)
     DrawImageClippedToSurface(window->m_screenSurface, window->m_backgroundSurface, &edit->m_rect, 0, 0, 0);
     int lineHeight;
     int top = edit->m_rect.top;
-    g_menuFont->MeasureText(edit->m_fontName, edit->m_fontSize, 1, g_strAbcd_5, 0, &lineHeight);
+    g_menuFont->MeasureText(edit->m_fontName, edit->m_fontSize, 1, "ABCD", 0, &lineHeight);
     int lines = edit->m_lineCount <= edit->m_visibleLines ? edit->m_lineCount : edit->m_visibleLines;
     int yOffset = (int)((edit->m_rect.bottom - lineHeight * lines - edit->m_rect.top) * 0.5f);
     char Destination[256];
@@ -657,7 +657,7 @@ void __fastcall OptionsEditNotify(CEdit *edit, OptionsWindow *window)
             Destination[line->count] = 0;
             int y = top + yOffset + lineHeight * (i - edit->m_topLine);
             MenuDrawText(g_menuFont, edit->m_fontName, edit->m_fontSize, window->m_screenSurface, edit->m_rect.left, y,
-                         0, 1, edit->m_color, g_strFormatStr_9, Destination);
+                         0, 1, edit->m_color, "%s", Destination);
         }
     }
 }

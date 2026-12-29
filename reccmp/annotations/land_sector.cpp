@@ -399,366 +399,366 @@
 
 // STRING: land_sector 0x10010040
 // "\\"
-// GLOBAL: land_sector 0x10010044
-char g_strResourceTextsIniInterfaceIni[36];
-// GLOBAL: land_sector 0x10010068
-char g_iniHashMarker[4];
-// GLOBAL: land_sector 0x1001006c
-char g_iniKeyDelim[4];
-// GLOBAL: land_sector 0x10010070
-char g_strIniAppName[8];
-// GLOBAL: land_sector 0x10010078
-char g_iniNextMarker[4];
-// GLOBAL: land_sector 0x1001007c
-char g_strFormatHashStrHash[5];
-// GLOBAL: land_sector 0x10010084
-char g_strFormatHashStrHash_2[5];
+// STRING: land_sector 0x10010044
+// "RESOURCE\\TEXTS\\%s\\INI\\interface.ini"
+// STRING: land_sector 0x10010068
+// "#"
+// STRING: land_sector 0x1001006c
+// "#"
+// STRING: land_sector 0x10010070
+// "main"
+// STRING: land_sector 0x10010078
+// "#"
+// STRING: land_sector 0x1001007c
+// "#%s#"
+// STRING: land_sector 0x10010084
+// "#%s#"
 // GLOBAL: land_sector 0x1001008c
 int g_unusedConst64A;
 // GLOBAL: land_sector 0x10010090
 int g_unusedConst64B;
 // GLOBAL: land_sector 0x10010094
 int g_unusedConst64C;
-// GLOBAL: land_sector 0x10010098
-char g_strFormatInt4[12];
-// GLOBAL: land_sector 0x100100a4
-char g_strFormatInt4Str[15];
-// GLOBAL: land_sector 0x100100b4
-char g_strFormatInt4_2[12];
-// GLOBAL: land_sector 0x100100c0
-char g_strFormatInt4Str_2[15];
-// GLOBAL: land_sector 0x100100d0
-char g_strFormatInt2[6];
+// STRING: land_sector 0x10010098
+// "%d,%d,%d,%d"
+// STRING: land_sector 0x100100a4
+// "%d,%d,%d,%d,%s"
+// STRING: land_sector 0x100100b4
+// "%d,%d,%d,%d"
+// STRING: land_sector 0x100100c0
+// "%d,%d,%d,%d,%s"
+// STRING: land_sector 0x100100d0
+// "%d,%d"
 // GLOBAL: land_sector 0x100100d8
 char g_strZombi[6];
 // GLOBAL: land_sector 0x100100e0
 int g_unusedConst1;
-// GLOBAL: land_sector 0x100100e4
-char g_strTraceFileName[10];
+// STRING: land_sector 0x100100e4
+// "trace.txt"
 // GLOBAL: land_sector 0x100100f0
 int g_unusedConst13;
-// GLOBAL: land_sector 0x100100f4
-char g_strAlphaBlender[13];
-// GLOBAL: land_sector 0x10010104
-char g_strZombi_2[6];
-// GLOBAL: land_sector 0x1001010c
-char g_strWspopup[8];
-// GLOBAL: land_sector 0x10010114
-char g_strGorodCff[10];
-// GLOBAL: land_sector 0x10010120
-char g_strGorodCff_2[10];
-// GLOBAL: land_sector 0x1001012c
-char g_strSs[3];
-// GLOBAL: land_sector 0x10010130
-char g_strMan[4];
-// GLOBAL: land_sector 0x10010134
-char g_strL[2];
-// GLOBAL: land_sector 0x10010138
-char g_strFormatStr[3];
-// GLOBAL: land_sector 0x1001013c
-char g_strS[2];
-// GLOBAL: land_sector 0x10010140
-char g_strLll[4];
-// GLOBAL: land_sector 0x10010144
-char g_strL_2[2];
-// GLOBAL: land_sector 0x10010148
-char g_strWspopup_2[8];
-// GLOBAL: land_sector 0x10010150
-char g_strGorodCff_3[10];
-// GLOBAL: land_sector 0x1001015c
-char g_strGorodCff_4[10];
-// GLOBAL: land_sector 0x10010168
-char g_strSs_2[3];
-// GLOBAL: land_sector 0x1001016c
-char g_strS_2[2];
-// GLOBAL: land_sector 0x10010170
-char g_strLll_2[4];
-// GLOBAL: land_sector 0x10010174
-char g_strS_3[2];
-// GLOBAL: land_sector 0x10010178
-char g_strTavern[7];
-// GLOBAL: land_sector 0x10010180
-char g_strStore[6];
-// GLOBAL: land_sector 0x10010188
-char g_strShipyard[9];
-// GLOBAL: land_sector 0x10010194
-char g_strTownhall[9];
-// GLOBAL: land_sector 0x100101a0
-char g_strStreet[7];
-// GLOBAL: land_sector 0x100101a8
-char g_strSea[4];
-// GLOBAL: land_sector 0x100101ac
-char g_strResourceWorldsShipsIdf[26];
-// GLOBAL: land_sector 0x100101c8
-char g_strFilename[9];
-// GLOBAL: land_sector 0x100101d4
-char g_strFormatInt[3];
-// GLOBAL: land_sector 0x100101d8
-char g_strCapacity[9];
-// GLOBAL: land_sector 0x100101e4
-char g_strWspopup_3[8];
-// GLOBAL: land_sector 0x100101ec
-char g_strGorodCff_5[10];
-// GLOBAL: land_sector 0x100101f8
-char g_strGorodCff_6[10];
-// GLOBAL: land_sector 0x10010204
-char g_strSs_3[3];
-// GLOBAL: land_sector 0x10010208
-char g_strTownOverload1[15];
-// GLOBAL: land_sector 0x10010218
-char g_strS_4[2];
-// GLOBAL: land_sector 0x1001021c
-char g_strTownOverload2[15];
-// GLOBAL: land_sector 0x1001022c
-char g_strS_5[2];
-// GLOBAL: land_sector 0x10010230
-char g_strLll_3[4];
-// GLOBAL: land_sector 0x10010234
-char g_strL_3[2];
-// GLOBAL: land_sector 0x10010238
-char g_strMan_2[4];
-// GLOBAL: land_sector 0x1001023c
-char g_strTown[5];
-// GLOBAL: land_sector 0x10010244
-char g_strTown_2[5];
-// GLOBAL: land_sector 0x1001024c
-char g_strSs_4[3];
-// GLOBAL: land_sector 0x10010250
-char g_strL_4[2];
-// GLOBAL: land_sector 0x10010254
-char g_strL_5[2];
-// GLOBAL: land_sector 0x10010258
-char g_strMan_3[4];
-// GLOBAL: land_sector 0x1001025c
-char g_strSea_2[4];
-// GLOBAL: land_sector 0x10010260
-char g_strTavern_2[7];
-// GLOBAL: land_sector 0x10010268
-char g_strStore_2[6];
-// GLOBAL: land_sector 0x10010270
-char g_strShipyard_2[9];
-// GLOBAL: land_sector 0x1001027c
-char g_strTownhall_2[9];
-// GLOBAL: land_sector 0x10010288
-char g_strSea_3[4];
-// GLOBAL: land_sector 0x1001028c
-char g_strResourceWorldsNationsIdf[28];
-// GLOBAL: land_sector 0x100102a8
-char g_strTownMusic[11];
-// GLOBAL: land_sector 0x100102b4
-char g_strFormatStr_2[3];
-// GLOBAL: land_sector 0x100102b8
-char g_strSll[4];
-// GLOBAL: land_sector 0x100102bc
-char g_strSea_4[4];
-// GLOBAL: land_sector 0x100102c0
-char g_strL_6[2];
-// GLOBAL: land_sector 0x100102c4
-char g_strMan_4[4];
-// GLOBAL: land_sector 0x100102c8
-char g_strL_7[2];
-// GLOBAL: land_sector 0x100102cc
-char g_strL_8[2];
-// GLOBAL: land_sector 0x100102d0
-char g_strMan_5[4];
-// GLOBAL: land_sector 0x100102d4
-char g_strMan_6[4];
-// GLOBAL: land_sector 0x100102d8
-char g_strTwnFontoms[12];
-// GLOBAL: land_sector 0x100102e4
-char g_strLfff[5];
-// GLOBAL: land_sector 0x100102ec
-char g_strSea_5[4];
-// GLOBAL: land_sector 0x100102f0
-char g_strCave[5];
-// GLOBAL: land_sector 0x100102f8
-char g_strCharactersHeroFkCff[23];
-// GLOBAL: land_sector 0x10010310
-char g_strMan_7[4];
-// GLOBAL: land_sector 0x10010314
-char g_strSslffffl[9];
-// GLOBAL: land_sector 0x10010320
-char g_strDrunkard[9];
-// GLOBAL: land_sector 0x1001032c
-char g_strSlffff[7];
-// GLOBAL: land_sector 0x10010334
-char g_strZombi_3[6];
-// GLOBAL: land_sector 0x1001033c
-char g_strSslffffll[10];
-// GLOBAL: land_sector 0x10010348
-char g_strZombi_4[6];
-// GLOBAL: land_sector 0x10010350
-char g_strSslffffl_2[9];
-// GLOBAL: land_sector 0x1001035c
-char g_strFf[3];
-// GLOBAL: land_sector 0x10010360
-char g_strModel[6];
-// GLOBAL: land_sector 0x10010368
-char g_strL_9[2];
-// GLOBAL: land_sector 0x1001036c
-char g_strCoordinator[12];
-// GLOBAL: land_sector 0x10010378
-char g_strMakeLight[11];
-// GLOBAL: land_sector 0x10010384
-char g_strL_10[2];
-// GLOBAL: land_sector 0x10010388
-char g_strFire1[6];
-// GLOBAL: land_sector 0x10010390
-char g_strFfffffl[8];
+// STRING: land_sector 0x100100f4
+// "alphablender"
+// STRING: land_sector 0x10010104
+// "zombi"
+// STRING: land_sector 0x1001010c
+// "wspopup"
+// STRING: land_sector 0x10010114
+// "gorod_cff"
+// STRING: land_sector 0x10010120
+// "gorod_cff"
+// STRING: land_sector 0x1001012c
+// "ss"
+// STRING: land_sector 0x10010130
+// "man"
+// STRING: land_sector 0x10010134
+// "l"
+// STRING: land_sector 0x10010138
+// "%s"
+// STRING: land_sector 0x1001013c
+// "s"
+// STRING: land_sector 0x10010140
+// "lll"
+// STRING: land_sector 0x10010144
+// "l"
+// STRING: land_sector 0x10010148
+// "wspopup"
+// STRING: land_sector 0x10010150
+// "gorod_cff"
+// STRING: land_sector 0x1001015c
+// "gorod_cff"
+// STRING: land_sector 0x10010168
+// "ss"
+// STRING: land_sector 0x1001016c
+// "s"
+// STRING: land_sector 0x10010170
+// "lll"
+// STRING: land_sector 0x10010174
+// "s"
+// STRING: land_sector 0x10010178
+// "tavern"
+// STRING: land_sector 0x10010180
+// "store"
+// STRING: land_sector 0x10010188
+// "shipyard"
+// STRING: land_sector 0x10010194
+// "townhall"
+// STRING: land_sector 0x100101a0
+// "street"
+// STRING: land_sector 0x100101a8
+// "sea"
+// STRING: land_sector 0x100101ac
+// "RESOURCE\\WORLDS\\ships.idf"
+// STRING: land_sector 0x100101c8
+// "filename"
+// STRING: land_sector 0x100101d4
+// "%d"
+// STRING: land_sector 0x100101d8
+// "capacity"
+// STRING: land_sector 0x100101e4
+// "wspopup"
+// STRING: land_sector 0x100101ec
+// "gorod_cff"
+// STRING: land_sector 0x100101f8
+// "gorod_cff"
+// STRING: land_sector 0x10010204
+// "ss"
+// STRING: land_sector 0x10010208
+// "town_overload1"
+// STRING: land_sector 0x10010218
+// "s"
+// STRING: land_sector 0x1001021c
+// "town_overload2"
+// STRING: land_sector 0x1001022c
+// "s"
+// STRING: land_sector 0x10010230
+// "lll"
+// STRING: land_sector 0x10010234
+// "l"
+// STRING: land_sector 0x10010238
+// "man"
+// STRING: land_sector 0x1001023c
+// "town"
+// STRING: land_sector 0x10010244
+// "town"
+// STRING: land_sector 0x1001024c
+// "ss"
+// STRING: land_sector 0x10010250
+// "l"
+// STRING: land_sector 0x10010254
+// "l"
+// STRING: land_sector 0x10010258
+// "man"
+// STRING: land_sector 0x1001025c
+// "sea"
+// STRING: land_sector 0x10010260
+// "tavern"
+// STRING: land_sector 0x10010268
+// "store"
+// STRING: land_sector 0x10010270
+// "shipyard"
+// STRING: land_sector 0x1001027c
+// "townhall"
+// STRING: land_sector 0x10010288
+// "sea"
+// STRING: land_sector 0x1001028c
+// "RESOURCE\\WORLDS\\nations.idf"
+// STRING: land_sector 0x100102a8
+// "town_music"
+// STRING: land_sector 0x100102b4
+// "%s"
+// STRING: land_sector 0x100102b8
+// "sll"
+// STRING: land_sector 0x100102bc
+// "sea"
+// STRING: land_sector 0x100102c0
+// "l"
+// STRING: land_sector 0x100102c4
+// "man"
+// STRING: land_sector 0x100102c8
+// "l"
+// STRING: land_sector 0x100102cc
+// "l"
+// STRING: land_sector 0x100102d0
+// "man"
+// STRING: land_sector 0x100102d4
+// "man"
+// STRING: land_sector 0x100102d8
+// "twn_fontoms"
+// STRING: land_sector 0x100102e4
+// "lfff"
+// STRING: land_sector 0x100102ec
+// "sea"
+// STRING: land_sector 0x100102f0
+// "cave"
+// STRING: land_sector 0x100102f8
+// "CHARACTERS\\hero_fk.cff"
+// STRING: land_sector 0x10010310
+// "man"
+// STRING: land_sector 0x10010314
+// "sslffffl"
+// STRING: land_sector 0x10010320
+// "drunkard"
+// STRING: land_sector 0x1001032c
+// "slffff"
+// STRING: land_sector 0x10010334
+// "zombi"
+// STRING: land_sector 0x1001033c
+// "sslffffll"
+// STRING: land_sector 0x10010348
+// "zombi"
+// STRING: land_sector 0x10010350
+// "sslffffl"
+// STRING: land_sector 0x1001035c
+// "ff"
+// STRING: land_sector 0x10010360
+// "model"
+// STRING: land_sector 0x10010368
+// "l"
+// STRING: land_sector 0x1001036c
+// "coordinator"
+// STRING: land_sector 0x10010378
+// "make_light"
+// STRING: land_sector 0x10010384
+// "l"
+// STRING: land_sector 0x10010388
+// "fire1"
+// STRING: land_sector 0x10010390
+// "ffffffl"
 // STRING: land_sector 0x10010398
 // "null"
-// GLOBAL: land_sector 0x100103a0
-char g_strModel_2[6];
-// GLOBAL: land_sector 0x100103a8
-char g_strL_11[2];
-// GLOBAL: land_sector 0x100103ac
-char g_strFormatStr_3[3];
-// GLOBAL: land_sector 0x100103b0
-char g_strFormatStr_4[3];
-// GLOBAL: land_sector 0x100103b4
-char g_strFormatStr_5[3];
-// GLOBAL: land_sector 0x100103b8
-char g_strFormatStr_6[3];
-// GLOBAL: land_sector 0x100103bc
-char g_strFormatStr_7[3];
-// GLOBAL: land_sector 0x100103c0
-char g_strFormatStr_8[3];
-// GLOBAL: land_sector 0x100103c4
-char g_strFormatStr_9[3];
-// GLOBAL: land_sector 0x100103c8
-char g_strFormatStr_10[3];
-// GLOBAL: land_sector 0x100103cc
-char g_strFormatStr_11[3];
-// GLOBAL: land_sector 0x100103d0
-char g_strFormatStr_12[3];
-// GLOBAL: land_sector 0x100103d4
-char g_strFormatStr_13[3];
-// GLOBAL: land_sector 0x100103d8
-char g_strFormatStr_14[3];
-// GLOBAL: land_sector 0x100103dc
-char g_strResourceWorldsIslandsXIdf[30];
-// GLOBAL: land_sector 0x100103fc
-char g_strName[5];
-// GLOBAL: land_sector 0x10010404
-char g_strTown_3[5];
-// GLOBAL: land_sector 0x1001040c
-char g_strFormatStr_15[3];
-// GLOBAL: land_sector 0x10010410
-char g_strTown_4[5];
-// GLOBAL: land_sector 0x10010418
-char g_strNation[7];
-// GLOBAL: land_sector 0x10010420
-char g_strResourceWorldsLocations[27];
+// STRING: land_sector 0x100103a0
+// "model"
+// STRING: land_sector 0x100103a8
+// "l"
+// STRING: land_sector 0x100103ac
+// "%s"
+// STRING: land_sector 0x100103b0
+// "%s"
+// STRING: land_sector 0x100103b4
+// "%s"
+// STRING: land_sector 0x100103b8
+// "%s"
+// STRING: land_sector 0x100103bc
+// "%s"
+// STRING: land_sector 0x100103c0
+// "%s"
+// STRING: land_sector 0x100103c4
+// "%s"
+// STRING: land_sector 0x100103c8
+// "%s"
+// STRING: land_sector 0x100103cc
+// "%s"
+// STRING: land_sector 0x100103d0
+// "%s"
+// STRING: land_sector 0x100103d4
+// "%s"
+// STRING: land_sector 0x100103d8
+// "%s"
+// STRING: land_sector 0x100103dc
+// "RESOURCE\\WORLDS\\islands_x.idf"
+// STRING: land_sector 0x100103fc
+// "name"
+// STRING: land_sector 0x10010404
+// "town"
+// STRING: land_sector 0x1001040c
+// "%s"
+// STRING: land_sector 0x10010410
+// "town"
+// STRING: land_sector 0x10010418
+// "nation"
+// STRING: land_sector 0x10010420
+// "RESOURCE\\WORLDS\\locations\\"
 // STRING: land_sector 0x1001043c
 // ".loc"
-// GLOBAL: land_sector 0x10010444
-char g_strReadMode[2];
-// GLOBAL: land_sector 0x10010448
-char g_strFormatStr_16[3];
-// GLOBAL: land_sector 0x1001044c
-char g_strFormatStr_17[3];
-// GLOBAL: land_sector 0x10010450
-char g_strFormatStr_18[3];
-// GLOBAL: land_sector 0x10010454
-char g_strFormatStr_19[3];
-// GLOBAL: land_sector 0x10010458
-char g_strFormatStr_20[3];
-// GLOBAL: land_sector 0x1001045c
-char g_strFormatStr_21[3];
-// GLOBAL: land_sector 0x10010460
-char g_strFormatStr_22[3];
-// GLOBAL: land_sector 0x10010464
-char g_strFormatStr_23[3];
-// GLOBAL: land_sector 0x10010468
-char g_strCave_2[5];
-// GLOBAL: land_sector 0x10010470
-char g_strCoordinator_2[12];
-// GLOBAL: land_sector 0x1001047c
-char g_strSky[4];
-// GLOBAL: land_sector 0x10010480
-char g_strSun[4];
-// GLOBAL: land_sector 0x10010484
-char g_strFfl[4];
-// GLOBAL: land_sector 0x10010488
-char g_strResourceWorldsLocations_2[27];
+// STRING: land_sector 0x10010444
+// "r"
+// STRING: land_sector 0x10010448
+// "%s"
+// STRING: land_sector 0x1001044c
+// "%s"
+// STRING: land_sector 0x10010450
+// "%s"
+// STRING: land_sector 0x10010454
+// "%s"
+// STRING: land_sector 0x10010458
+// "%s"
+// STRING: land_sector 0x1001045c
+// "%s"
+// STRING: land_sector 0x10010460
+// "%s"
+// STRING: land_sector 0x10010464
+// "%s"
+// STRING: land_sector 0x10010468
+// "cave"
+// STRING: land_sector 0x10010470
+// "coordinator"
+// STRING: land_sector 0x1001047c
+// "sky"
+// STRING: land_sector 0x10010480
+// "sun"
+// STRING: land_sector 0x10010484
+// "ffl"
+// STRING: land_sector 0x10010488
+// "RESOURCE\\WORLDS\\locations\\"
 // STRING: land_sector 0x100104a4
 // ".loc"
-// GLOBAL: land_sector 0x100104ac
-char g_strReadMode_2[2];
-// GLOBAL: land_sector 0x100104b0
-char g_strFormatStr_24[3];
-// GLOBAL: land_sector 0x100104b4
-char g_strFormatStr_25[3];
-// GLOBAL: land_sector 0x100104b8
-char g_strFormatStr_26[3];
-// GLOBAL: land_sector 0x100104bc
-char g_strFormatStr_27[3];
-// GLOBAL: land_sector 0x100104c0
-char g_strFormatStr_28[3];
-// GLOBAL: land_sector 0x100104c4
-char g_strFormatStr_29[3];
-// GLOBAL: land_sector 0x100104c8
-char g_strFormatStr_30[3];
-// GLOBAL: land_sector 0x100104cc
-char g_strFormatStr_31[3];
-// GLOBAL: land_sector 0x100104d0
-char g_strFormatStr_32[3];
-// GLOBAL: land_sector 0x100104d4
-char g_strResourceWorldsLocationsSnd[31];
+// STRING: land_sector 0x100104ac
+// "r"
+// STRING: land_sector 0x100104b0
+// "%s"
+// STRING: land_sector 0x100104b4
+// "%s"
+// STRING: land_sector 0x100104b8
+// "%s"
+// STRING: land_sector 0x100104bc
+// "%s"
+// STRING: land_sector 0x100104c0
+// "%s"
+// STRING: land_sector 0x100104c4
+// "%s"
+// STRING: land_sector 0x100104c8
+// "%s"
+// STRING: land_sector 0x100104cc
+// "%s"
+// STRING: land_sector 0x100104d0
+// "%s"
+// STRING: land_sector 0x100104d4
+// "RESOURCE\\WORLDS\\locations\\snd\\"
 // STRING: land_sector 0x100104f4
 // ".snd"
-// GLOBAL: land_sector 0x100104fc
-char g_strReadMode_3[2];
-// GLOBAL: land_sector 0x10010500
-char g_strFormatStr_33[3];
-// GLOBAL: land_sector 0x10010504
-char g_strFormatStr_34[3];
-// GLOBAL: land_sector 0x10010508
-char g_strFormatStr_35[3];
-// GLOBAL: land_sector 0x1001050c
-char g_strFormatStr_36[3];
-// GLOBAL: land_sector 0x10010510
-char g_strFormatStr_37[3];
-// GLOBAL: land_sector 0x10010514
-char g_strFormatStr_38[3];
-// GLOBAL: land_sector 0x10010518
-char g_strFormatStr_39[3];
-// GLOBAL: land_sector 0x1001051c
-char g_strFormatStr_40[3];
-// GLOBAL: land_sector 0x10010520
-char g_strFormatStr_41[3];
-// GLOBAL: land_sector 0x10010524
-char g_strFormatStr_42[3];
-// GLOBAL: land_sector 0x10010528
-char g_strFormatStr_43[3];
-// GLOBAL: land_sector 0x1001052c
-char g_strFormatStr_44[3];
-// GLOBAL: land_sector 0x10010530
-char g_strFormatStr_45[3];
-// GLOBAL: land_sector 0x10010534
-char g_strFormatStr_46[3];
-// GLOBAL: land_sector 0x10010538
-char g_strResourceWorldsAnimTypesIdf[31];
-// GLOBAL: land_sector 0x10010558
-char g_strName_2[5];
-// GLOBAL: land_sector 0x10010560
-char g_strName_3[5];
-// GLOBAL: land_sector 0x10010568
-char g_strFormatStr_47[3];
-// GLOBAL: land_sector 0x1001056c
-char g_strClass[6];
-// GLOBAL: land_sector 0x10010574
-char g_strResourceWorldsGoodsIdf[26];
-// GLOBAL: land_sector 0x10010590
-char g_strName_4[5];
-// GLOBAL: land_sector 0x10010598
-char g_strFormatInt_2[3];
-// GLOBAL: land_sector 0x1001059c
-char g_strType[5];
-// GLOBAL: land_sector 0x100105a4
-char g_strFormatInt_3[3];
-// GLOBAL: land_sector 0x100105a8
-char g_strWeight[7];
+// STRING: land_sector 0x100104fc
+// "r"
+// STRING: land_sector 0x10010500
+// "%s"
+// STRING: land_sector 0x10010504
+// "%s"
+// STRING: land_sector 0x10010508
+// "%s"
+// STRING: land_sector 0x1001050c
+// "%s"
+// STRING: land_sector 0x10010510
+// "%s"
+// STRING: land_sector 0x10010514
+// "%s"
+// STRING: land_sector 0x10010518
+// "%s"
+// STRING: land_sector 0x1001051c
+// "%s"
+// STRING: land_sector 0x10010520
+// "%s"
+// STRING: land_sector 0x10010524
+// "%s"
+// STRING: land_sector 0x10010528
+// "%s"
+// STRING: land_sector 0x1001052c
+// "%s"
+// STRING: land_sector 0x10010530
+// "%s"
+// STRING: land_sector 0x10010534
+// "%s"
+// STRING: land_sector 0x10010538
+// "RESOURCE\\WORLDS\\anim_types.idf"
+// STRING: land_sector 0x10010558
+// "name"
+// STRING: land_sector 0x10010560
+// "name"
+// STRING: land_sector 0x10010568
+// "%s"
+// STRING: land_sector 0x1001056c
+// "class"
+// STRING: land_sector 0x10010574
+// "resource\\worlds\\goods.idf"
+// STRING: land_sector 0x10010590
+// "name"
+// STRING: land_sector 0x10010598
+// "%d"
+// STRING: land_sector 0x1001059c
+// "type"
+// STRING: land_sector 0x100105a4
+// "%d"
+// STRING: land_sector 0x100105a8
+// "weight"
 // GLOBAL: land_sector 0x10011230
 char g_defaultStrings[16];
 // GLOBAL: land_sector 0x10011240
@@ -774,36 +774,36 @@ char g_pathSubdir[4];
 // GLOBAL: land_sector 0x10011360
 char g_pathFile[16];
 
-// GLOBAL: land_sector 0x1000e10c
-const char g_funcInit[35];
-// GLOBAL: land_sector 0x1000e130
-const char g_funcExecute[43];
-// GLOBAL: land_sector 0x1000e15c
-const char g_funcProcDword[71];
-// GLOBAL: land_sector 0x1000e1a4
-const char g_funcProcDword2[71];
-// GLOBAL: land_sector 0x1000e1ec
-const char g_funcCheckDlg[53];
-// GLOBAL: land_sector 0x1000e224
-const char g_funcCheckExit[63];
-// GLOBAL: land_sector 0x1000e264
-const char g_funcSetFantom[30];
-// GLOBAL: land_sector 0x1000e284
-const char g_funcSetZombie[59];
-// GLOBAL: land_sector 0x1000e2c0
-const char g_funcLoadLocation[36];
-// GLOBAL: land_sector 0x1000e2e4
-const char g_funcLoadPoint[47];
-// GLOBAL: land_sector 0x1000e314
-const char g_funcLoadLocFile[45];
-// GLOBAL: land_sector 0x1000e344
-const char g_funcLoadLocSound[47];
-// GLOBAL: land_sector 0x1000e374
-const char g_funcCheckModelType[44];
-// GLOBAL: land_sector 0x1000e3a0
-const char g_funcLoadGoodsWeight[36];
-// GLOBAL: land_sector 0x1000e3c4
-const char g_funcCalcVirtualWeight[52];
+// STRING: land_sector 0x1000e10c
+// "BOOL LAND_SECTOR::Init(void* _API)"
+// STRING: land_sector 0x1000e130
+// "long LAND_SECTOR::Execute(DWORD DeltaTime)"
+// STRING: land_sector 0x1000e15c
+// "long LAND_SECTOR::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"
+// STRING: land_sector 0x1000e1a4
+// "long LAND_SECTOR::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"
+// STRING: land_sector 0x1000e1ec
+// "int LAND_SECTOR::Check_dlg(float x,float z,float ay)"
+// STRING: land_sector 0x1000e224
+// "int LAND_SECTOR::Check_exit(float x,float z,float ay,int mode)"
+// STRING: land_sector 0x1000e264
+// "void LAND_SECTOR::setfantom()"
+// STRING: land_sector 0x1000e284
+// "int LAND_SECTOR::setzombie(long entity_id1,PLAYER* pl_ptr)"
+// STRING: land_sector 0x1000e2c0
+// "int LAND_SECTOR::LoadLocation(void)"
+// STRING: land_sector 0x1000e2e4
+// "void LAND_SECTOR::loadpoint(FILE * f_id,int i)"
+// STRING: land_sector 0x1000e314
+// "int LAND_SECTOR::LoadLocatinFile(char *name)"
+// STRING: land_sector 0x1000e344
+// "void LAND_SECTOR::LoadLocSound(char *filename)"
+// STRING: land_sector 0x1000e374
+// "int LAND_SECTOR::CheckModelType(char *name)"
+// STRING: land_sector 0x1000e3a0
+// "void LAND_SECTOR::LoadGoodsWeight()"
+// STRING: land_sector 0x1000e3c4
+// "long LAND_SECTOR::CalculateVirtualWeight(PLAYER *p)"
 
 // GLOBAL: land_sector 0x1000e9b0
 void * _TI1H;

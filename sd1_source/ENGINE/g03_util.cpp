@@ -76,15 +76,15 @@ void __cdecl WriteTraceLog(const char *format, ...)
     va_start(args, format);
     if (g_traceLogFirstWrite)
     {
-        DeleteFileA(g_strTraceLogFileName);
+        DeleteFileA("trace.log");
         g_traceLogFirstWrite = 0;
     }
-    HANDLE hFile = CreateFileA(g_strTraceLogFileNameAlt, GENERIC_WRITE, FILE_SHARE_WRITE, NULL, OPEN_ALWAYS,
-                               FILE_ATTRIBUTE_NORMAL, NULL);
+    HANDLE hFile =
+        CreateFileA("trace.log", GENERIC_WRITE, FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     SetFilePointer(hFile, 0, NULL, FILE_END);
     char buffer[256];
     vsprintf(buffer, format, args);
-    lstrcatA(buffer, g_strCarriageReturn);
+    lstrcatA(buffer, "\r");
     OutputDebugStringA(buffer);
     DWORD written;
     WriteFile(hFile, buffer, lstrlenA(buffer), &written, NULL);

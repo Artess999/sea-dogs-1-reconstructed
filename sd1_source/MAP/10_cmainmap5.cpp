@@ -34,15 +34,15 @@ void CMainMap::SetMessages(BOOL flag, long message, char *txt)
         {
             ((MAP_PLAYER_TIME *)&g_player->m_date)->TimeSet(0.0f);
             static_cast<CButton *>(m_buttons[0].widget)->SetEnabledState(0);
-            static_cast<CControl *>(m_buttons[11].widget)->SetTitle(g_yes1DefaultTitle);
-            static_cast<CControl *>(m_buttons[12].widget)->SetTitle(g_no1DefaultTitle);
-            static_cast<CControl *>(m_buttons[5].widget)->SetTitle(g_yesDefaultTitle);
-            static_cast<CControl *>(m_buttons[6].widget)->SetTitle(g_noDefaultTitle);
+            static_cast<CControl *>(m_buttons[11].widget)->SetTitle("click");
+            static_cast<CControl *>(m_buttons[12].widget)->SetTitle("click");
+            static_cast<CControl *>(m_buttons[5].widget)->SetTitle("click");
+            static_cast<CControl *>(m_buttons[6].widget)->SetTitle("click");
             if (message == 6)
             {
-                g_soundApi->PlaySoundByName(g_soundMapEvent2, 0, 0);
-                static_cast<CControl *>(m_buttons[5].widget)->SetTitle(g_payYesTitle);
-                static_cast<CControl *>(m_buttons[6].widget)->SetTitle(g_payNoTitle);
+                g_soundApi->PlaySoundByName("mapevent2", 0, 0);
+                static_cast<CControl *>(m_buttons[5].widget)->SetTitle("pay_yes");
+                static_cast<CControl *>(m_buttons[6].widget)->SetTitle("pay_no");
             }
             m_messageType = (int)message;
             RECT rc = m_mapRect;
@@ -100,12 +100,12 @@ void CMainMap::SetMessages(BOOL flag, long message, char *txt)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logSetMessages);
+        g_log->AppendTrace("void CMainMap::SetMessages(BOOL flag,long message,char *txt)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logSetMessages);
+        g_log->AppendTrace("void CMainMap::SetMessages(BOOL flag,long message,char *txt)");
         throw;
     }
 }
@@ -127,12 +127,12 @@ void CMainMap::PressExit()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logPressExit);
+        g_log->AppendTrace("void CMainMap::PressExit()");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logPressExit);
+        g_log->AppendTrace("void CMainMap::PressExit()");
         throw;
     }
 }
@@ -159,12 +159,12 @@ BOOL CMainMap::Sail2Island(long island)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logSail2Island);
+        g_log->AppendTrace("BOOL CMainMap::Sail2Island(long island)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logSail2Island);
+        g_log->AppendTrace("BOOL CMainMap::Sail2Island(long island)");
         throw;
     }
 }
@@ -192,12 +192,12 @@ BOOL CMainMap::TryBuntInSea()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logTryBuntInSea);
+        g_log->AppendTrace("void CMainMap::TryBuntInSea()");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logTryBuntInSea);
+        g_log->AppendTrace("void CMainMap::TryBuntInSea()");
         throw;
     }
     return 0;
@@ -224,12 +224,12 @@ void CMainMap::TryBunt()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logTryBunt);
+        g_log->AppendTrace("void CMainMap::TryBunt()");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logTryBunt);
+        g_log->AppendTrace("void CMainMap::TryBunt()");
         throw;
     }
 }
@@ -270,7 +270,7 @@ void CMainMap::ProcessButtonYes()
                 }
                 break;
             case 0xC:
-                g_dispatch->table->Send_Message(g_dispatch, 0xBD3, 5, 0, g_buntEventTag, 7, g_buntEventString);
+                g_dispatch->table->Send_Message(g_dispatch, 0xBD3, 5, 0, "s", 7, "BuntR1");
                 break;
             case 0:
             case 1:
@@ -281,7 +281,7 @@ void CMainMap::ProcessButtonYes()
             case 9:
             case 10:
                 m_eventType = m_messageType;
-                g_dispatch->table->Send_Message(g_dispatch, 0x204, 5, 0, g_eventTagYes, 0xE8, &m_eventType);
+                g_dispatch->table->Send_Message(g_dispatch, 0x204, 5, 0, "s", 0xE8, &m_eventType);
                 StartNewSector(m_nearIsland);
                 break;
         }
@@ -289,12 +289,12 @@ void CMainMap::ProcessButtonYes()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logProcessButtonYes);
+        g_log->AppendTrace("void CMainMap::ProcessButtonYes()");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logProcessButtonYes);
+        g_log->AppendTrace("void CMainMap::ProcessButtonYes()");
         throw;
     }
 }
@@ -321,12 +321,12 @@ long CMainMap::SetReputationMessage()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logSetReputationMessage);
+        g_log->AppendTrace("long CMainMap::SetReputationMessage()");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logSetReputationMessage);
+        g_log->AppendTrace("long CMainMap::SetReputationMessage()");
         throw;
     }
 }
@@ -414,12 +414,12 @@ void __fastcall CMainMap::ButtonCallback(CButton *b, char *Temp)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logButtonCallback);
+        g_log->AppendTrace("void CMainMap::ButtonCallback(CButton *b, char *Temp)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logButtonCallback);
+        g_log->AppendTrace("void CMainMap::ButtonCallback(CButton *b, char *Temp)");
         throw;
     }
 }
@@ -446,19 +446,19 @@ void __fastcall CMainMap::EditCallback(CEdit *e, char *Temp)
             text[e->m_lines[i].count] = 0;
             MapDrawText(g_font, e->m_fontName, e->m_fontSize, mapOwner->m_canvasSurface,
                         (int)((float)(e->m_rect.left + e->m_rect.right) * g_half),
-                        (i - e->m_topLine) * e->m_measuredHeight + bottom + top, 1, 1, (COLORREF)e->m_color,
-                        g_editTextFormat, text);
+                        (i - e->m_topLine) * e->m_measuredHeight + bottom + top, 1, 1, (COLORREF)e->m_color, "%s",
+                        text);
         }
     }
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logEditCallback);
+        g_log->AppendTrace("void CMainMap::EditCallback(CEdit *e, char *Temp)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logEditCallback);
+        g_log->AppendTrace("void CMainMap::EditCallback(CEdit *e, char *Temp)");
         throw;
     }
 }
@@ -485,8 +485,7 @@ void __fastcall CMainMap::EditMessagesCallback(CEdit *e, char *Temp)
             text[e->m_lines[i].count] = 0;
             MapDrawText(g_font, e->m_fontName, e->m_fontSize, mapOwner->m_canvasSurface,
                         (int)((float)(e->m_rect.left + e->m_rect.right) * g_half),
-                        (i - e->m_topLine) * e->m_lineHeight + bottom + top, 1, 1, (COLORREF)e->m_color,
-                        g_editMessagesTextFormat, text);
+                        (i - e->m_topLine) * e->m_lineHeight + bottom + top, 1, 1, (COLORREF)e->m_color, "%s", text);
         }
 
         static_cast<CControl *>(mapOwner->m_buttons[4].widget)->Update();
@@ -500,12 +499,12 @@ void __fastcall CMainMap::EditMessagesCallback(CEdit *e, char *Temp)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logEditMessagesCallback);
+        g_log->AppendTrace("void CMainMap::EditMessagesCallback(CEdit *e, char *Temp)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logEditMessagesCallback);
+        g_log->AppendTrace("void CMainMap::EditMessagesCallback(CEdit *e, char *Temp)");
         throw;
     }
 }
@@ -522,7 +521,7 @@ void __fastcall CMainMap::EditAnchorCallback(CEdit *e, char *Temp)
                 return;
             if (owner->m_currentAnchor < 0)
             {
-                g_soundApi->PlaySoundByName(g_soundAnchor, 0, 0);
+                g_soundApi->PlaySoundByName("yakor", 0, 0);
                 owner->m_currentAnchor = line;
                 owner->m_timeFactor = 20.0f;
                 if (owner->m_anchors[owner->m_currentAnchor].island != -2)
@@ -549,12 +548,12 @@ void __fastcall CMainMap::EditAnchorCallback(CEdit *e, char *Temp)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logEditAnchorCallback);
+        g_log->AppendTrace("void CMainMap::EditAnchorCallback(CEdit *e, char *Temp)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logEditAnchorCallback);
+        g_log->AppendTrace("void CMainMap::EditAnchorCallback(CEdit *e, char *Temp)");
         throw;
     }
 }
@@ -577,12 +576,12 @@ void __fastcall CMainMap::EditIslandCallback(CEdit *e, char *Temp)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logEditIslandCallback);
+        g_log->AppendTrace("void CMainMap::EditIslandCallback(CEdit *e, char *Temp)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logEditIslandCallback);
+        g_log->AppendTrace("void CMainMap::EditIslandCallback(CEdit *e, char *Temp)");
         throw;
     }
 }

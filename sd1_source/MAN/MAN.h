@@ -240,24 +240,7 @@ public:
 
 // ---------------------------------------------------------------------------
 // Dead controls strings and month names (.data globals).
-extern char g_s_controlsIni[26];
-extern char g_s_controlFmt[10];
-extern char g_s_controls[9];
-extern char g_s_controlLayout[15];
 extern int g_deadControlCount;
 extern char *g_months[12];
-extern char g_month_jan[8];
-extern char g_month_feb[9];
-extern char g_month_mar[6];
-extern char g_month_apr[6];
-extern char g_month_may[4];
-extern char g_month_jun[5];
-extern char g_month_jul[5];
-extern char g_month_aug[7];
-extern char g_month_sep[10];
-extern char g_month_oct[8];
-extern char g_month_nov[9];
-extern char g_month_dec[9];
-extern char g_dateFormat[17];
 
 #endif

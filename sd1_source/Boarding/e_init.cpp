@@ -89,10 +89,10 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
         m_hookRight->SetPosition(mansPos.m_rightPos.x, mansPos.m_rightPos.y, mansPos.m_rightPos.z);
         m_hookRight->SetRotation(mansPos.m_rightRot.x, mansPos.m_rightRot.y, mansPos.m_rightRot.z);
 
-        m_texShadow1 = m_api->CreateEntityDefault(g_strShadow, 0, 0);
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_texShadow1, 0, g_strL, m_modelLeft);
-        m_texShadow2 = m_api->CreateEntityDefault(g_strShadow_2, 0, 0);
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_texShadow2, 0, g_strL_2, m_modelRight);
+        m_texShadow1 = m_api->CreateEntityDefault("shadow", 0, 0);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_texShadow1, 0, "l", m_modelLeft);
+        m_texShadow2 = m_api->CreateEntityDefault("shadow", 0, 0);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_texShadow2, 0, "l", m_modelRight);
 
         m_hudLeft.Setup(m_api, m_renderService, RealPlayer, 10.0f, (float)(m_screenH - 10) - 64.0f, 1);
         m_hudLeft.SetPosition(10.0f, 10.0f);
@@ -129,7 +129,7 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
             realPower = 1.0f;
         m_ratio = (int)((float)RivalPlayer->m_ship.m_hullMax * rivalPower / realPower);
 
-        m_texBlood = m_api->CreateEntityDefault(g_strBlood, 16, 0);
+        m_texBlood = m_api->CreateEntityDefault("blood", 16, 0);
 
         layerPtr = (BRD_VIEW_STATE *)m_renderService->GetLayerData();
         if (layerPtr)
@@ -167,10 +167,10 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
                     layerPtr->m_lightR = 0x3E4CCCCD;
                     layerPtr->m_lightG = 0x3E4CCCCD;
                     layerPtr->m_lightB = 0x3E99999A;
-                    m_texLight = m_api->CreateEntityDefault(g_strMakeLight, 10, 0);
+                    m_texLight = m_api->CreateEntityDefault("make_light", 10, 0);
                     lightEnt = (GAME_ENTITY *)m_api->GetEntity(m_modelId);
                     if (lightEnt && lightEnt->m_handle >= 0)
-                        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_texLight, 0, g_strL_3, lightEnt->m_handle);
+                        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_texLight, 0, "l", lightEnt->m_handle);
                 }
                 m_light1 = CreateLight(CVECTOR(0.0f, 5.0f, -4.2f), CVECTOR(0.25f, 0.25f, 1.0f), 2, 2.5f, 1.0f);
                 m_light2 = CreateLight(CVECTOR(0.4f, 1.0f, 0.4f), CVECTOR(1.0f, 0.4f, 0.1f), 2, 0.3f, 0.0f);

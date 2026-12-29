@@ -1,95 +1,13 @@
 #ifndef _ENGINE_STRINGS_H_
 #define _ENGINE_STRINGS_H_
 
-extern char g_strTraceApiBaseConSend[96];
-
-extern char g_strTraceEngineSpriteLock[28];
-
-extern char g_strTraceGeometryLoadFile[47];
-
-extern char g_strTraceDeleteEntity[47];
-
-extern char g_strTraceLayerExecuteServerMessage[42];
-
-extern char g_strTraceLayerProcessMessages[25];
-
-extern char g_strTraceLayerExecute[32];
-
-extern char g_strTraceLayerExecuteExclusive[41];
-
-extern char g_strTraceLayerExecuteNormal[38];
-
-extern char g_strTraceLayerProcessEvent[79];
-
-extern char g_strTraceLayerLink[42];
-
-extern char g_strTraceLayerUnlink[29];
-
-extern char g_strTraceLayerBuildChainList[37];
-
-extern char g_strTraceLayerFindRoot[31];
-
-extern char g_strTraceLayerAddChainNode[35];
-
-extern char g_strTraceRemoveLight[38];
-
-extern char g_strTraceServerHardwareRestart[26];
-
-extern char g_strTraceServerRealize[18];
-
-extern char g_strTraceServerRealizeCore[23];
-
 extern char g_strTraceServerRealizeLayers[25];
-
-extern char g_strTraceServerProcessSystemMessages[32];
-
-extern char g_strTraceServerProcessMessages[26];
 
 extern char g_strTraceExclusiveEntityExecute[36];
 
 extern char g_strTraceServerExecuteLayers[34];
 
 extern char g_strTraceSoundExecute[26];
-
-extern char g_strTraceEngineCreateTextureName[39];
-
-extern char g_strTraceEngineCreateTextureFile[35];
-
-extern char g_strProcessorFeaturePresent[26];
-
-extern char g_strKernel32ModuleName[9];
-
-extern char g_strPositiveExponentZero[6];
-
-extern char g_strLoadingSprite[19];
-
-extern char g_strLoadingSpriteNullName[43];
-
-extern char g_strCreatingSprite[27];
-
-extern char g_strCreatingSpriteNullRect[44];
-
-extern char g_strLoadingMusic[18];
-
-extern char g_strLoadingMusicNullName[42];
-
-extern char g_strKeyWindowWidth[13];
-
-extern char g_strKeyWindowHeight[14];
-
-extern char g_strKeyWindowMode[12];
-
-extern char g_strKeyDdrawDevice[13];
-
-extern char g_strKeyAntialiasMode[15];
-
-extern char g_strKeyFogMode[9];
-
-extern char g_strKeySoundOn[9];
-
-extern char g_strEngineIni[11];
-
-extern char g_strDxInit[7];
 
 extern char g_strD3dOk[7];
 
@@ -419,79 +337,9 @@ extern char g_strDdErrRectangleNotHorizontallyAligned[77];
 
 extern char g_strDdErrUnidentifiedError[19];
 
-extern char g_strDsSuccess[35];
-
-extern char g_strDsErrResourcesInUse[104];
-
-extern char g_strDsErrAlreadyInitialized[36];
-
-extern char g_strDsErrWaveFormatNotSupported[45];
-
-extern char g_strDsErrBufferLost[55];
-
-extern char g_strDsErrControlUnavailable[83];
-
-extern char g_strDsErrUndeterminedError[66];
-
-extern char g_strDsErrInvalidState[66];
-
-extern char g_strDsErrInvalidParameter[60];
-
-extern char g_strDsErrNoAggregation[42];
-
-extern char g_strDsErrNoSoundDriver[39];
-
-extern char g_strDsErrInterfaceNotAvailable[47];
-
-extern char g_strDsErrOtherApplicationHasPriority[87];
-
-extern char g_strDsErrOutOfMemory[98];
-
-extern char g_strDsErrPriorityLevelRequired[83];
-
-extern char g_strDsErrNotInitialized[127];
-
-extern char g_strDsErrUnsupportedFunction[52];
-
-extern char g_strDsErrUnknown[27];
-
-extern char g_strFormatStringIntInt[7];
-
 extern char g_strEngineErrorMaxSprites[26];
 
-extern char g_strCannotOpenTgaFile[21];
-
-extern char g_strFileIsNot16Bit[22];
-
 extern char g_strEngineErrorMaxSpritesAlt[26];
-
-extern char g_strAttemptReleaseSystemLockedSprite[40];
-
-extern char g_strAttemptLockSystemLockedSprite[37];
-
-extern char g_strResourceTexturesDir[19];
-
-extern char g_strCannotOpenTgaFileAlt[21];
-
-extern char g_strExtensionPax[5];
-
-extern char g_strExtensionTga[5];
-
-extern char g_strResourceImagesDir[17];
-
-extern char g_strExtensionLay[5];
-
-extern char g_strResourceImagesDirAlt[17];
-
-extern char g_strExtensionFls[5];
-
-extern char g_strFormatStringInt[6];
-
-extern char g_strFormatStringIntIntAlt[7];
-
-extern char g_strResourceTexturesDirAlt[19];
-
-extern char g_strResourceModelsDir[17];
 
 extern char g_strIniKeyCoreModule[12];
 
@@ -533,176 +381,12 @@ extern char g_strIniValueCore[5];
 
 extern char g_strIniValueEnglish[8];
 
-extern char g_strLayerCreateEntity[24];
-
-extern char g_strCreatingEntity[25];
-
-extern char g_strEntityDeleted[41];
-
-extern char g_strEntityDeletedAlt[43];
-
-extern char g_strEntityDeletedUnknown[47];
-
-extern char g_strTraceLayerTransferMessageUnknown[45];
-
-extern char g_strTraceLayerTransferMessage[44];
-
-extern char g_strInvalidEntityPointer[23];
-
-extern char g_strEntityIllegalOperation[45];
-
 extern char g_strNoneAlt[5];
 
 extern char g_strNone[5];
 
-extern char g_strObsoleteCreateEntityCall[53];
-
-extern char g_strLetterS[2];
-
-extern char g_strLetterSAlt1[2];
-
-extern char g_strLetterSAlt2[2];
-
-extern char g_strInfinityCycle[15];
-
-extern char g_strInfinityCycleAlt1[15];
-
-extern char g_strInfinityCycleAlt2[15];
-
-extern char g_strUnknown[8];
-
-extern char g_strFormatEntityPath[21];
-
-extern char g_strFormatEntityPathAlt[21];
-
-extern char g_strTraceRemoveLightNegativeId[42];
-
-extern char g_strWindowClassName[14];
-
-extern char g_strMciDeviceAvivideo[9];
-
-extern char g_strThreadSyncName[13];
-
-extern char g_strEngineIniAlt[11];
-
-extern char g_strEnglishLocale[8];
-
-extern char g_strResourceWorldsLogo2Avi[26];
-
-extern char g_strResourceWorldsLogo2AviAlt[26];
-
-extern char g_strCheatBeyondTheLimit[17];
-
-extern char g_strTraceServerAddSystemMessage[63];
-
-extern char g_strDxInitTitle[7];
-
-extern char g_strDxInitCaption[7];
-
-extern char g_strCursorClf[11];
-
-extern char g_strChangeModeTrace[12];
-
-extern char g_strDxInitAlt1[7];
-
-extern char g_strDxInitAlt2[7];
-
-extern char g_strBinaryType[7];
-
-extern char g_strNoCoreFormat[12];
-
-extern char g_strCursorClfAlt[11];
-
-extern char g_strResourceWorldsLogo1Avi[26];
-
-extern char g_strTraceServerInit[15];
-
-extern char g_strLoadingGeometry[21];
-
-extern char g_strLoadingTexture[20];
-
-extern char g_strBadResourceNotLoaded[28];
-
-extern char g_strDebugLayersLoadedModules[93];
-
-extern char g_strDebugTexturesMemory[61];
-
-extern char g_strDebugSoundsBuffers[52];
-
-extern char g_strFormatNameCharInt[10];
-
-extern char g_strTopSleepers[16];
-
-extern char g_strDebugExecute[10];
-
-extern char g_strDebugRealize[10];
-
-extern char g_strFormatNameCharIntAlt1[10];
-
-extern char g_strFormatNameCharIntAlt2[10];
-
-extern char g_strStormEngineSplash[66];
-
-extern char g_strExceptionsStack[19];
-
-extern char g_strStormEngineVersion16[18];
-
 extern char g_strStormEngineVersionFormat[24];
 
-extern char g_strTraceServerProcessSystemMessagesDirect[74];
-
-extern char g_strModulesDir[9];
-
-extern char g_strFormatSpaceStringInt[7];
-
-extern char g_strTraceExceptionServerTransferMessage[41];
-
-extern char g_strModulesDirAlt[9];
-
-extern char g_strExtensionDll[5];
-
-extern char g_strLoadingSound[18];
-
-extern char g_strLoadingSoundNullName[42];
-
-extern char g_strResourceSoundsWavFormat[23];
-
-extern char g_strResourceSoundsNumberedWavFormat[25];
-
-extern char g_strFileModeReadBinary[3];
-
-extern char g_strResourceSoundsIni[27];
-
-extern char g_strFileModeReadBinaryAlt[3];
-
-extern char g_strResourceMusicIni[26];
-
-extern char g_strResourceMusicMp3Format[22];
-
-extern char g_strTextureFileFormat[7];
-
-extern char g_strResourceTexturesDirAlt2[19];
-
-extern char g_strCannotOpenTextureFile[27];
-
-extern char g_strResourceSystemDir[17];
-
-extern char g_strExtensionLayAlt[5];
-
-extern char g_strResourceSystemDirAlt[17];
-
-extern char g_strExtensionFlt[5];
-
 extern char g_strScreenshotTgaName[13];
-
-extern char g_strTraceLogFileName[10];
-
-extern char g_strTraceLogFileNameAlt[10];
-
-extern char g_strCarriageReturn[2];
-
-extern char g_strFormatUnsignedLongK[6];
-
-extern char g_strTypeInfoTypeName[16];
 
 #endif

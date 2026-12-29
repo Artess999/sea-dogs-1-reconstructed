@@ -69,7 +69,7 @@ long TARGET::Realize(dword delta, long viewIndex)
     m_api->SetFontColor(0xFF, 0xFF, 0xC8);
 
     if (m_cameraEntityId < 0)
-        m_cameraEntityId = m_api->FindEntityByName(g_strCameraFollowEntity_0, 0);
+        m_cameraEntityId = m_api->FindEntityByName("camera_follow", 0);
 
     if (m_items)
     {
@@ -197,10 +197,10 @@ long TARGET::Realize(dword delta, long viewIndex)
 
             dword filterIds[8];
             int filterCount = 0;
-            dword entityId = m_api->FindResourceHandle(g_strEntityTypeModel, 0);
+            dword entityId = m_api->FindResourceHandle("model", 0);
             if (entityId != -1)
                 filterIds[filterCount++] = entityId;
-            entityId = m_api->FindResourceHandle(g_strEntityTypeFort, 0);
+            entityId = m_api->FindResourceHandle("fort", 0);
             if (entityId != -1)
                 filterIds[filterCount++] = entityId;
             filterIds[filterCount++] = -1;
@@ -222,15 +222,15 @@ long TARGET::Realize(dword delta, long viewIndex)
                 {
                     m_panelTimer = 1500;
 
-                    const char *suffix = (systemData->m_ship.m_shipClass == 7) ? g_strShipTypeBoat : g_emptySuffix;
+                    const char *suffix = (systemData->m_ship.m_shipClass == 7) ? "boat" : g_emptySuffix;
                     char targetLabel[256];
-                    sprintf(targetLabel, g_strTargetLabelFormat,
-                            g_targetData.m_nations[systemData->m_profile.m_nation].m_text, suffix);
+                    sprintf(targetLabel, "#target%s%s#", g_targetData.m_nations[systemData->m_profile.m_nation].m_text,
+                            suffix);
                     m_path->ResolveIni(targetLabel);
 
                     memset(m_textBuffers[0], 0, 0x800);
 
-                    if (_strcmpi(systemData->m_ship.m_model, g_strModelNameFort) == 0)
+                    if (_strcmpi(systemData->m_ship.m_model, "fort") == 0)
                     {
                         switch (glassLevel)
                         {
@@ -249,7 +249,7 @@ long TARGET::Realize(dword delta, long viewIndex)
                                 if (islandIndex >= 0)
                                     islandName = g_targetData.m_islands[islandIndex].m_class;
                                 else
-                                    islandName = g_strUnknownName;
+                                    islandName = "???";
                                 sprintf(m_textBuffers[0], m_fmtFortLocation, islandName);
                                 break;
                             }
@@ -262,7 +262,7 @@ long TARGET::Realize(dword delta, long viewIndex)
 
                         int goodsIndex = m_items->FindGoodsType(systemData->m_ship.m_ammoName);
                         if (goodsIndex <= 0 || goodsIndex >= 0x20)
-                            goodsIndex = m_items->FindGoodsType(g_strGoodsCannonballs);
+                            goodsIndex = m_items->FindGoodsType("Cannonballs");
 
                         float ownerSpeedZ;
                         if (ownerEntity)

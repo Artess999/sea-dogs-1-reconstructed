@@ -114,104 +114,104 @@
 
 // STRING: ISLAND 0x1000a030
 // "\\"
-// GLOBAL: ISLAND 0x1000a034
-char g_strResourceTextsIniInterfaceIni[36];
-// GLOBAL: ISLAND 0x1000a058
-char g_iniHashMarker[4];
-// GLOBAL: ISLAND 0x1000a05c
-char g_iniKeyDelim[4];
-// GLOBAL: ISLAND 0x1000a060
-char g_strIniAppName[8];
-// GLOBAL: ISLAND 0x1000a068
-char g_iniNextMarker[4];
-// GLOBAL: ISLAND 0x1000a06c
-char g_strFormatHashStrHash[5];
-// GLOBAL: ISLAND 0x1000a074
-char g_strFormatHashStrHash_2[5];
+// STRING: ISLAND 0x1000a034
+// "RESOURCE\\TEXTS\\%s\\INI\\interface.ini"
+// STRING: ISLAND 0x1000a058
+// "#"
+// STRING: ISLAND 0x1000a05c
+// "#"
+// STRING: ISLAND 0x1000a060
+// "main"
+// STRING: ISLAND 0x1000a068
+// "#"
+// STRING: ISLAND 0x1000a06c
+// "#%s#"
+// STRING: ISLAND 0x1000a074
+// "#%s#"
 // GLOBAL: ISLAND 0x1000a07c
 int g_unusedConst64A;
 // GLOBAL: ISLAND 0x1000a080
 int g_unusedConst64B;
 // GLOBAL: ISLAND 0x1000a084
 int g_unusedConst64C;
-// GLOBAL: ISLAND 0x1000a088
-char g_strFormatInt4[12];
-// GLOBAL: ISLAND 0x1000a094
-char g_strFormatInt4Str[15];
-// GLOBAL: ISLAND 0x1000a0a4
-char g_strFormatInt4_2[12];
-// GLOBAL: ISLAND 0x1000a0b0
-char g_strFormatInt4Str_2[15];
-// GLOBAL: ISLAND 0x1000a0c0
-char g_strFormatInt2[6];
-// GLOBAL: ISLAND 0x1000a0c8
-char g_strFormatS[2];
-// GLOBAL: ISLAND 0x1000a0cc
-char g_strFormatS_2[2];
-// GLOBAL: ISLAND 0x1000a0d0
-char g_strFormatFsll[5];
-// GLOBAL: ISLAND 0x1000a0d8
-char g_strFormatSs[3];
-// GLOBAL: ISLAND 0x1000a0dc
-char g_strExplosion[10];
-// GLOBAL: ISLAND 0x1000a0e8
-char g_strIslandHit[10];
-// GLOBAL: ISLAND 0x1000a0f4
-char g_strModel[6];
-// GLOBAL: ISLAND 0x1000a0fc
-char g_strModel_2[6];
-// GLOBAL: ISLAND 0x1000a104
-char g_strSail[5];
-// GLOBAL: ISLAND 0x1000a10c
-char g_strFortCannon[12];
-// GLOBAL: ISLAND 0x1000a118
-char g_strFlag[5];
-// GLOBAL: ISLAND 0x1000a120
-char g_strModel_3[6];
-// GLOBAL: ISLAND 0x1000a128
-char g_strModel_4[6];
-// GLOBAL: ISLAND 0x1000a130
-char g_strResourceDesc[15];
+// STRING: ISLAND 0x1000a088
+// "%d,%d,%d,%d"
+// STRING: ISLAND 0x1000a094
+// "%d,%d,%d,%d,%s"
+// STRING: ISLAND 0x1000a0a4
+// "%d,%d,%d,%d"
+// STRING: ISLAND 0x1000a0b0
+// "%d,%d,%d,%d,%s"
+// STRING: ISLAND 0x1000a0c0
+// "%d,%d"
+// STRING: ISLAND 0x1000a0c8
+// "s"
+// STRING: ISLAND 0x1000a0cc
+// "s"
+// STRING: ISLAND 0x1000a0d0
+// "fsll"
+// STRING: ISLAND 0x1000a0d8
+// "ss"
+// STRING: ISLAND 0x1000a0dc
+// "explosion"
+// STRING: ISLAND 0x1000a0e8
+// "islandhit"
+// STRING: ISLAND 0x1000a0f4
+// "model"
+// STRING: ISLAND 0x1000a0fc
+// "model"
+// STRING: ISLAND 0x1000a104
+// "sail"
+// STRING: ISLAND 0x1000a10c
+// "fort_cannon"
+// STRING: ISLAND 0x1000a118
+// "flag"
+// STRING: ISLAND 0x1000a120
+// "model"
+// STRING: ISLAND 0x1000a128
+// "model"
+// STRING: ISLAND 0x1000a130
+// "RESOURCE\\DESC\\"
 // STRING: ISLAND 0x1000a140
 // ".def"
-// GLOBAL: ISLAND 0x1000a148
-char g_strFormatLss[4];
-// GLOBAL: ISLAND 0x1000a14c
-char g_strFort[5];
-// GLOBAL: ISLAND 0x1000a154
-char g_strFort_2[5];
-// GLOBAL: ISLAND 0x1000a15c
-char g_strFormatBw[3];
-// GLOBAL: ISLAND 0x1000a160
-char g_strFormatB[2];
-// GLOBAL: ISLAND 0x1000a164
-char g_strFormatBf[3];
-// GLOBAL: ISLAND 0x1000a168
-char g_strNationsIdf[28];
-// GLOBAL: ISLAND 0x1000a184
-char g_strFlagField[5];
-// GLOBAL: ISLAND 0x1000a18c
-char g_strWhiteflag[13];
-// GLOBAL: ISLAND 0x1000a19c
-char g_strFormatS_3[2];
-// GLOBAL: ISLAND 0x1000a1a0
-char g_strFormatS_4[2];
-// GLOBAL: ISLAND 0x1000a1a4
-char g_strMessageTerminal[17];
-// GLOBAL: ISLAND 0x1000a1b8
-char g_strFortYouCanEnter[17];
-// GLOBAL: ISLAND 0x1000a1cc
-char g_strFormatS_5[2];
-// GLOBAL: ISLAND 0x1000a1d0
-char g_strWhiteflag_2[13];
-// GLOBAL: ISLAND 0x1000a1e0
-char g_strFormatBw_2[3];
-// GLOBAL: ISLAND 0x1000a1e4
-char g_strMessageTerminal_2[17];
-// GLOBAL: ISLAND 0x1000a1f8
-char g_strFortAssault[13];
-// GLOBAL: ISLAND 0x1000a208
-char g_strFormatS_6[2];
+// STRING: ISLAND 0x1000a148
+// "lss"
+// STRING: ISLAND 0x1000a14c
+// "fort"
+// STRING: ISLAND 0x1000a154
+// "fort"
+// STRING: ISLAND 0x1000a15c
+// "bw"
+// STRING: ISLAND 0x1000a160
+// "b"
+// STRING: ISLAND 0x1000a164
+// "bf"
+// STRING: ISLAND 0x1000a168
+// "resource\\worlds\\nations.idf"
+// STRING: ISLAND 0x1000a184
+// "flag"
+// STRING: ISLAND 0x1000a18c
+// "whiteflag.tf"
+// STRING: ISLAND 0x1000a19c
+// "s"
+// STRING: ISLAND 0x1000a1a0
+// "s"
+// STRING: ISLAND 0x1000a1a4
+// "message_terminal"
+// STRING: ISLAND 0x1000a1b8
+// "fort_youcanenter"
+// STRING: ISLAND 0x1000a1cc
+// "s"
+// STRING: ISLAND 0x1000a1d0
+// "whiteflag.tf"
+// STRING: ISLAND 0x1000a1e0
+// "bw"
+// STRING: ISLAND 0x1000a1e4
+// "message_terminal"
+// STRING: ISLAND 0x1000a1f8
+// "fort_assault"
+// STRING: ISLAND 0x1000a208
+// "s"
 // GLOBAL: ISLAND 0x1000ae40
 char g_defaultStrings[28];
 

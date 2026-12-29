@@ -22,6 +22,18 @@ non-padding bytes, 0 strong structure-only starts), and the Rich set is
 | `.reloc` | ref `0x72e`, ours `0x72a` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module object, **one** TU) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts, `COMPILER-MATCH`, no ref-only/ours-only |
 
+The nine `static const char` cheat arrays (`g_cheatNeedInThis` ..
+`g_cheatDenegDay`, `0x100080a0..0x1000811c`) stay `GLOBAL` arrays. Converting
+any of them to inline literals moves the encoded bytes into the literal pool
+and breaks `datacmp` on `g_cheatTable` `0x10009030`: the table entry at
+`0x10009058` becomes an unknown pointer / `Could not decode string from
+recomp` (even converting only `g_cheatTeleport` fails with 1 datacmp issue).
+The vtables also shift recomp addresses (Entity vftable
+`0x1000818c -> 0x10008180`, COORDINATOR vftable
+`0x10008144 -> 0x10008138`; all nine: `0x10008104`/`0x100080bc`, .rdata
+`0xa74 -> 0x9f4`). All nine arrays are kept as residue; all 10 `GLOBAL`
+markers match (`datacmp` 10 variables / 0 issues).
+
 ## Inventory
 
 The dump's `ref_inventory` reports 227 bodies, **1 module**, 208 library, 18

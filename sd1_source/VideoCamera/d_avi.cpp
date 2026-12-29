@@ -3,8 +3,6 @@
 #include <string.h>
 #include "VideoCamera.h"
 
-static char g_aviName[] = "Sea Dogs video";
-
 VIDEO_AVI::VIDEO_AVI()
 {
     m_open = 0;
@@ -64,7 +62,7 @@ byte VIDEO_AVI::Open(char *filename, unsigned int width, unsigned int height, by
     streamInfo.dwRate = 25;
     SetRect(&streamInfo.rcFrame, 0, 0, width, height);
     streamInfo.dwSuggestedBufferSize = m_bih.biSizeImage;
-    strcpy(streamInfo.szName, g_aviName);
+    strcpy(streamInfo.szName, "Sea Dogs video");
 
     result = AVIFileCreateStreamA(m_file, &m_stream, &streamInfo);
     if (result != AVIERR_OK)

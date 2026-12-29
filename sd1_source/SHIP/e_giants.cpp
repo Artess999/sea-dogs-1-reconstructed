@@ -45,8 +45,7 @@ void SHIP::Move(float ftime)
         {
             CVECTOR wind(0.0f, 0.0f, 0.7f);
 
-            COORDINATOR *coord =
-                (COORDINATOR *)m_api->GetEntity(m_api->FindEntityByName(g_strEntityNameCoordinator, 0));
+            COORDINATOR *coord = (COORDINATOR *)m_api->GetEntity(m_api->FindEntityByName("coordinator", 0));
             if (coord)
             {
                 float windSpeed = coord->GetFloat(0);
@@ -81,8 +80,8 @@ void SHIP::Move(float ftime)
                                     - CVECTOR(m_matrix.m20, m_matrix.m21, m_matrix.m22) * m_boundsB.z;
 
                 dword targetIds[3];
-                targetIds[0] = m_api->FindEntityByName(g_strEntityNameIsland, 0);
-                targetIds[1] = m_api->FindEntityByName(g_strEntityNameFort, 0);
+                targetIds[0] = m_api->FindEntityByName("island", 0);
+                targetIds[1] = m_api->FindEntityByName("fort", 0);
                 targetIds[2] = -1;
 
                 float scanRange = (m_state.m_speed.z + m_boundsB.z) * 10.0f;
@@ -385,7 +384,7 @@ void SHIP::Move(float ftime)
                         {
                             if (m_requestNavigator == 1)
                             {
-                                dword navigatorId = m_api->FindEntityByName(g_strEntityNameNavigator, 0);
+                                dword navigatorId = m_api->FindEntityByName("navigator", 0);
                                 srand(GetTickCount());
 
                                 CVECTOR navTarget;
@@ -395,8 +394,8 @@ void SHIP::Move(float ftime)
                                     navTarget = enemyTarget;
                                 navTarget.y = 0.0f;
 
-                                m_api->Send_Message(2020, navigatorId, m_id, g_strFormatLongSlice2, m_id, 12,
-                                                    &navTarget, 12, &m_state.m_pos);
+                                m_api->Send_Message(2020, navigatorId, m_id, "lss", m_id, 12, &navTarget, 12,
+                                                    &m_state.m_pos);
                                 m_requestNavigator = 0;
                             }
                         }

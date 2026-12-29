@@ -12,100 +12,6 @@
 
 static int g_previousFrameIndex = -1;
 static int g_transitionTimer = 1000;
-static char g_strL[] = "l";
-static char g_strL_2[] = "l";
-static char g_strL_3[] = "l";
-static char g_strShader[] = "shader";
-static char g_strLll[] = "lll";
-static char g_strL_4[] = "l";
-static char g_strShader_2[] = "shader";
-static char g_strLll_2[] = "lll";
-static char g_strResourceDesc[] = "Resource\\Desc\\";
-static char g_strResourceDesc_2[] = "Resource\\Desc\\";
-static char g_strResourceDesc_3[] = "Resource\\Desc\\";
-static char g_strResourceDesc_4[] = "Resource\\Desc\\";
-static char g_strShader_3[] = "shader";
-static char g_strLll_3[] = "lll";
-static char g_strModel[] = "model";
-static char g_strAlphaBlender[] = "alphablender";
-static char g_strSky[] = "sky";
-static char g_strCinemaSun[] = "cinemasun";
-static char g_strSea[] = "sea";
-static char g_strCoordinator[] = "coordinator";
-static char g_strBinokular[] = "binokular";
-static char g_strShader_4[] = "shader";
-static char g_strAlphaBlender_2[] = "alphablender";
-static char g_strFirePlace2[] = "FirePlace2";
-static char g_strColorWhite[] = "ffffff";
-static char g_strFfl[] = "ffl";
-static char g_strCoordinator_2[] = "coordinator";
-static char g_strCoordinator_3[] = "coordinator";
-static char g_strSky_2[] = "sky";
-static char g_strSky_3[] = "sky";
-static char g_strCinemaSun_2[] = "cinemasun";
-static char g_strCinemaSun_3[] = "cinemasun";
-static char g_strCoordinator_4[] = "coordinator";
-static char g_strCoordinator_5[] = "coordinator";
-static char g_strCinemaSun_4[] = "cinemasun";
-static char g_strCinemaSun_5[] = "cinemasun";
-static char g_strSea_2[] = "sea";
-static char g_strSea_3[] = "sea";
-static char g_strSky_4[] = "sky";
-static char g_strSky_5[] = "sky";
-static char g_strShader_5[] = "shader";
-static char g_strLll_4[] = "lll";
-static char g_strBinokular_2[] = "binokular";
-static char g_strShader_6[] = "shader";
-static char g_strLll_5[] = "lll";
-static char g_strShader_7[] = "shader";
-static char g_strLll_6[] = "lll";
-static char g_strFlag[] = "flag";
-static char g_strBw[] = "bw";
-static char g_strB[] = "b";
-static char g_strCoordinator_6[] = "coordinator";
-static char g_strCoordinator_7[] = "coordinator";
-static char g_strBf[] = "bf";
-static char g_strLinker[] = "Linker";
-static char g_strLlfff[] = "llfff";
-static char g_strFakelsGroup[] = "Fakels_Group";
-static char g_strFireTexture[] = "fire1.tga";
-static char g_strFireTexture_2[] = "fire1.tga";
-static char g_strLml[] = "lml";
-static char g_strEffectFormat[] = "ss_ff_fff_l_f";
-static char g_strFireCandle2[] = "Fire_Candle2";
-static char g_strFffl[] = "fffl";
-static char g_strFakelsGroup_2[] = "Fakels_Group";
-static char g_strFireTexture_3[] = "fire1.tga";
-static char g_strFireTexture_4[] = "fire1.tga";
-static char g_strFkl[] = "fkl";
-static char g_strEffectFormat_2[] = "ss_ff_fff_l_f";
-static char g_strFakelsGroup_3[] = "Fakels_Group";
-static char g_strEffectFormat_3[] = "ss_ff_fff_l_f";
-static char g_strCoordinator_8[] = "coordinator";
-static char g_strCoordinator_9[] = "coordinator";
-static char g_strCinemaSun_6[] = "cinemasun";
-static char g_strCinemaSun_7[] = "cinemasun";
-static char g_strS[] = "s";
-static char g_strCinemaSun_8[] = "cinemasun";
-static char g_strS_2[] = "s";
-static char g_strCoordinator_10[] = "coordinator";
-static char g_strCoordinator_11[] = "coordinator";
-static char g_strCinemaSun_9[] = "cinemasun";
-static char g_strCinemaSun_10[] = "cinemasun";
-static char g_strFfl_2[] = "ffl";
-static char g_strCinemaSun_11[] = "cinemasun";
-static char g_strF[] = "f";
-static char g_strF_2[] = "f";
-static char g_strBlood[] = "blood";
-static char g_strCanClouds[] = "canclouds";
-static char g_strColorWhite_2[] = "ffffff";
-static char g_strExplosionX[] = "explosion_x";
-static char g_strS_3[] = "s";
-static char g_strModel_2[] = "model";
-static char g_strAlphaBlender_3[] = "alphablender";
-static char g_strL_5[] = "l";
-static char g_strAlphaBlender_4[] = "alphablender";
-static char g_strL_6[] = "l";
 
 static dword g_unk_DFFC;
 static dword g_emptyFormat;
@@ -143,7 +49,7 @@ CINEMA::~CINEMA()
             view->DestroyCore((dword)m_ids[idIndex]);
     }
 
-    view->Send_Message(3021, 5, 0, g_strL_2, 0);
+    view->Send_Message(3021, 5, 0, "l", 0);
 }
 
 BOOL CINEMA::Init(void *api)
@@ -182,7 +88,7 @@ BOOL CINEMA::Init(void *api)
     }
 
     VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
-    view->Send_Message(3021, 5, 0, g_strL, 1);
+    view->Send_Message(3021, 5, 0, "l", 1);
     return 1;
 }
 
@@ -230,7 +136,7 @@ void CINEMA::Load(const char *name)
 
     char path[256];
     memset(path, 0, sizeof(path));
-    strcpy(path, g_strResourceDesc);
+    strcpy(path, "Resource\\Desc\\");
     strcat(path, name);
     if (!strrchr(path, '.'))
         strcat(path, ".ani");
@@ -382,9 +288,9 @@ void CINEMA::StartEffect(int mode)
             if (ratio <= 0.9f)
             {
                 int timeout = (int)(1000.0f / ratio);
-                dword shaderId = api->FindEntityByName(g_strShader, 0);
-                api->Send_Message(0x0D, shaderId, 0, g_strLll, -1, 1, timeout);
-                api->Send_Message(16454, shaderId, 0, g_strL_4, timeout - 1000);
+                dword shaderId = api->FindEntityByName("shader", 0);
+                api->Send_Message(0x0D, shaderId, 0, "lll", -1, 1, timeout);
+                api->Send_Message(16454, shaderId, 0, "l", timeout - 1000);
                 return;
             }
             mode = 4;
@@ -396,8 +302,8 @@ void CINEMA::StartEffect(int mode)
     }
 
     {
-        dword shaderId = api->CreateEntityDefault(g_strShader_2, 0x200, 0);
-        api->Send_Message(0x0D, shaderId, 0, g_strLll_2, -1, 1, 1000);
+        dword shaderId = api->CreateEntityDefault("shader", 0x200, 0);
+        api->Send_Message(0x0D, shaderId, 0, "lll", -1, 1, 1000);
         return;
     }
 
@@ -405,7 +311,7 @@ finish:
     VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
     m_api->RemoveCamera((dword)m_frames[m_currentFrame]->m_view);
     m_frames[m_currentFrame]->m_view = -1;
-    view->Send_Message(3021, 5, 0, g_strL_3, 0);
+    view->Send_Message(3021, 5, 0, "l", 0);
     view->Send_Command(3025, 5, 0, (char *)&g_unk_DFFC);
     m_api->Send_Command(0x0C, 0, m_id, 0);
 }
@@ -491,7 +397,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
             if (!data)
                 break;
             memset(local.path, 0, sizeof(local.path));
-            strcpy(local.path, g_strResourceDesc_2);
+            strcpy(local.path, "Resource\\Desc\\");
             strcat(local.path, (const char *)data);
             if (!strrchr(local.path, '.'))
                 strcat(local.path, ".ani");
@@ -502,7 +408,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
             if (!data)
                 break;
             memset(local.path, 0, sizeof(local.path));
-            strcpy(local.path, g_strResourceDesc_3);
+            strcpy(local.path, "Resource\\Desc\\");
             strcat(local.path, (const char *)data);
             if (!strrchr(local.path, '.'))
                 strcat(local.path, ".ani");
@@ -513,7 +419,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
             if (!data)
                 break;
             memset(local.path, 0, sizeof(local.path));
-            strcpy(local.path, g_strResourceDesc_4);
+            strcpy(local.path, "Resource\\Desc\\");
             strcat(local.path, (const char *)data);
             if (!strrchr(local.path, '.'))
                 strcat(local.path, ".ani");
@@ -684,8 +590,8 @@ void CINEMA::CreateFrameA(const char *FileName)
     view->SetCoreState(m_api->GetLayerId(), 0, 1, 0);
     m_renderService->ResetLayerLights();
     m_frameCount++;
-    dword shaderId = m_api->CreateEntityDefault(g_strShader_3, 0x200, 0);
-    m_api->Send_Message(0x0D, shaderId, 0, g_strLll_3, 1, 1, 1000);
+    dword shaderId = m_api->CreateEntityDefault("shader", 0x200, 0);
+    m_api->Send_Message(0x0D, shaderId, 0, "lll", 1, 1, 1000);
 }
 
 // 0x100024d0
@@ -776,25 +682,25 @@ CINEMA_FRAME::~CINEMA_FRAME()
         Cleanup();
 
     long entityId;
-    entityId = m_api->FindEntityByName(g_strSky, 0);
+    entityId = m_api->FindEntityByName("sky", 0);
     if (entityId >= 0)
         m_api->DeleteEntity(entityId);
-    entityId = m_api->FindEntityByName(g_strCinemaSun, 0);
+    entityId = m_api->FindEntityByName("cinemasun", 0);
     if (entityId >= 0)
         m_api->DeleteEntity(entityId);
-    entityId = m_api->FindEntityByName(g_strSea, 0);
+    entityId = m_api->FindEntityByName("sea", 0);
     if (entityId >= 0)
         m_api->DeleteEntity(entityId);
-    entityId = m_api->FindEntityByName(g_strCoordinator, 0);
+    entityId = m_api->FindEntityByName("coordinator", 0);
     if (entityId >= 0)
         m_api->DeleteEntity(entityId);
-    entityId = m_api->FindEntityByName(g_strBinokular, 0);
+    entityId = m_api->FindEntityByName("binokular", 0);
     if (entityId >= 0)
         m_api->DeleteEntity(entityId);
-    entityId = m_api->FindEntityByName(g_strShader_4, 0);
+    entityId = m_api->FindEntityByName("shader", 0);
     if (entityId >= 0)
         m_api->DeleteEntity(entityId);
-    entityId = m_api->FindEntityByName(g_strAlphaBlender_2, 0);
+    entityId = m_api->FindEntityByName("alphablender", 0);
     if (entityId >= 0)
         m_api->DeleteEntity(entityId);
 
@@ -834,7 +740,7 @@ BOOL CINEMA_FRAME::Init(void *api)
     m_flicker = 0;
     m_keepFlag = 0;
 
-    m_modelId = m_api->CreateEntityDefault(g_strModel, 0x200, 0);
+    m_modelId = m_api->CreateEntityDefault("model", 0x200, 0);
     GAME_ENTITY *model = (GAME_ENTITY *)m_api->GetEntity(m_modelId);
     if (model)
     {
@@ -843,7 +749,7 @@ BOOL CINEMA_FRAME::Init(void *api)
         model->m_boundsB.x = 1.0f;
     }
 
-    m_api->CreateEntityDefault(g_strAlphaBlender, 0x200, 0);
+    m_api->CreateEntityDefault("alphablender", 0x200, 0);
     CVECTOR vectorA(5.0f, 5.0f, 5.0f);
     CVECTOR vectorB(0.0f, 0.0f, 0.0f);
     m_soundService->SetSoundParams(vectorA, vectorB);
@@ -995,11 +901,11 @@ dword CINEMA_FRAME::CreateEvent(CINEMA_RECORD record, void *payload)
     {
         case 10:
         {
-            dword entityId = m_api->CreateEntityDefault(g_strFirePlace2, 10, 0);
-            m_api->Send_Message(0x0E, entityId, 0, g_strColorWhite, (double)payload36->m_posX,
-                                (double)payload36->m_posY, (double)payload36->m_posZ, (double)payload36->m_dirY,
-                                (double)payload36->m_radius, (double)payload36->m_height);
-            m_api->Send_Message(0x0D, entityId, 0, g_strFfl, (double)payload36->m_remainingX,
+            dword entityId = m_api->CreateEntityDefault("FirePlace2", 10, 0);
+            m_api->Send_Message(0x0E, entityId, 0, "ffffff", (double)payload36->m_posX, (double)payload36->m_posY,
+                                (double)payload36->m_posZ, (double)payload36->m_dirY, (double)payload36->m_radius,
+                                (double)payload36->m_height);
+            m_api->Send_Message(0x0D, entityId, 0, "ffl", (double)payload36->m_remainingX,
                                 (double)payload36->m_remainingZ, 1000 * (int)payload36->m_fadeFrames);
             GAME_ENTITY *model = (GAME_ENTITY *)m_api->GetEntity(entityId);
             if (model)
@@ -1061,24 +967,24 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             LoadModel(payload);
             return 0;
         case 2:
-            if ((long)m_api->FindEntityByName(g_strCoordinator_2, 0) < 0)
-                m_api->CreateEntityDefault(g_strCoordinator_3, 0, 0);
-            if ((long)m_api->FindEntityByName(g_strSky_2, 0) < 0)
-                m_api->CreateEntityDefault(g_strSky_3, 4, 0);
-            if ((long)m_api->FindEntityByName(g_strCinemaSun_2, 0) < 0)
-                m_api->CreateEntityDefault(g_strCinemaSun_3, 5, 0);
+            if ((long)m_api->FindEntityByName("coordinator", 0) < 0)
+                m_api->CreateEntityDefault("coordinator", 0, 0);
+            if ((long)m_api->FindEntityByName("sky", 0) < 0)
+                m_api->CreateEntityDefault("sky", 4, 0);
+            if ((long)m_api->FindEntityByName("cinemasun", 0) < 0)
+                m_api->CreateEntityDefault("cinemasun", 5, 0);
             return 0;
         case 3:
         {
-            if ((long)m_api->FindEntityByName(g_strCoordinator_4, 0) < 0)
-                m_api->CreateEntityDefault(g_strCoordinator_5, 0, 0);
-            long cinemaSunId = ((long)m_api->FindEntityByName(g_strCinemaSun_4, 0) < 0);
+            if ((long)m_api->FindEntityByName("coordinator", 0) < 0)
+                m_api->CreateEntityDefault("coordinator", 0, 0);
+            long cinemaSunId = ((long)m_api->FindEntityByName("cinemasun", 0) < 0);
             if (cinemaSunId)
-                cinemaSunId = (long)m_api->CreateEntityDefault(g_strCinemaSun_5, 5, 0);
-            if ((long)m_api->FindEntityByName(g_strSea_2, 0) < 0)
-                m_api->CreateEntityDefault(g_strSea_3, 30, 0);
-            if ((long)m_api->FindEntityByName(g_strSky_4, 0) < 0)
-                m_api->CreateEntityDefault(g_strSky_5, 4, 0);
+                cinemaSunId = (long)m_api->CreateEntityDefault("cinemasun", 5, 0);
+            if ((long)m_api->FindEntityByName("sea", 0) < 0)
+                m_api->CreateEntityDefault("sea", 30, 0);
+            if ((long)m_api->FindEntityByName("sky", 0) < 0)
+                m_api->CreateEntityDefault("sky", 4, 0);
             m_api->Send_Message(0x0E, (dword)cinemaSunId, 0, (char *)&g_emptyFormat);
             GAME_ENTITY *sunModel = (GAME_ENTITY *)m_api->GetEntity((dword)cinemaSunId);
             if (sunModel)
@@ -1091,51 +997,51 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
                 return 0;
             const CINEMA_INT_PAYLOAD *speedPayload = (const CINEMA_INT_PAYLOAD *)payload;
             int speedValue = speedPayload->value;
-            dword shaderId = m_api->CreateEntityDefault(g_strShader_5, 0x200, 0);
+            dword shaderId = m_api->CreateEntityDefault("shader", 0x200, 0);
             int direction = (speedValue > 0) ? -1 : 1;
-            m_api->Send_Message(0x0D, shaderId, 0, g_strLll_4, direction, 1, 1000 * abs(speedValue));
+            m_api->Send_Message(0x0D, shaderId, 0, "lll", direction, 1, 1000 * abs(speedValue));
             return 0;
         }
         case 30:
-            m_api->CreateEntityDefault(g_strBinokular_2, 0x200, 0);
+            m_api->CreateEntityDefault("binokular", 0x200, 0);
             return 0;
         case 29:
         {
-            dword shaderId = m_api->CreateEntityDefault(g_strShader_6, 0x200, 0);
+            dword shaderId = m_api->CreateEntityDefault("shader", 0x200, 0);
             const CINEMA_SPEED_PAYLOAD *speedPayload = (const CINEMA_SPEED_PAYLOAD *)payload;
             int speedValue = speedPayload->value;
             int direction = (speedValue > 0) ? -1 : 1;
-            m_api->Send_Message(0x0D, shaderId, 0, g_strLll_5, direction, speedPayload->m_applyAlpha,
+            m_api->Send_Message(0x0D, shaderId, 0, "lll", direction, speedPayload->m_applyAlpha,
                                 1000 * abs(speedValue));
             return 0;
         }
         case 31:
         {
-            dword shaderId = m_api->CreateEntityDefault(g_strShader_7, 0x200, 0);
+            dword shaderId = m_api->CreateEntityDefault("shader", 0x200, 0);
             const CINEMA_SPEED_PAYLOAD *speedPayload = (const CINEMA_SPEED_PAYLOAD *)payload;
             int speedValue = speedPayload->value;
             int direction = (speedValue > 0) ? -1 : 1;
-            m_api->Send_Message(0x0D, shaderId, 0, g_strLll_6, direction, speedPayload->m_applyAlpha, abs(speedValue));
+            m_api->Send_Message(0x0D, shaderId, 0, "lll", direction, speedPayload->m_applyAlpha, abs(speedValue));
             return 0;
         }
         case 6:
         {
-            dword flagId = m_api->CreateEntityDefault(g_strFlag, 10, 0);
+            dword flagId = m_api->CreateEntityDefault("flag", 10, 0);
             GAME_ENTITY *flag = (GAME_ENTITY *)m_api->GetEntity(flagId);
             if (!flag)
                 return 0;
             const CINEMA_EVENT6_PAYLOAD *flagPayload = (const CINEMA_EVENT6_PAYLOAD *)payload;
             dword texture = m_api->LoadResourceByName(2, flagPayload->name);
-            m_api->Send_Message(0x0D, flagId, 0, g_strBw, 75, texture & 0xFFFF);
-            m_api->Send_Message(0x0D, flagId, 0, g_strB, 79);
-            long coordId = (long)m_api->FindEntityByName(g_strCoordinator_7, g_strCoordinator_6);
+            m_api->Send_Message(0x0D, flagId, 0, "bw", 75, texture & 0xFFFF);
+            m_api->Send_Message(0x0D, flagId, 0, "b", 79);
+            long coordId = (long)m_api->FindEntityByName("coordinator", "coordinator");
             if (coordId >= 0)
             {
                 COORDINATOR *coord = (COORDINATOR *)m_api->GetEntity((dword)coordId);
                 if (coord)
                     coord->SetFloat(1, flagPayload->m_angleOffset.floatValue);
             }
-            m_api->Send_Message(0x0D, flagId, 0, g_strBf, 76, (double)flagPayload->m_angleOffset.floatValue);
+            m_api->Send_Message(0x0D, flagId, 0, "bf", 76, (double)flagPayload->m_angleOffset.floatValue);
             if (flagPayload->linkTargetId < 0)
             {
                 flag->m_pos.x = flagPayload->position.x;
@@ -1146,8 +1052,8 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             else
             {
                 flag->m_radius *= 30.0f;
-                dword linkerId = m_api->CreateEntityDefault(g_strLinker, 9, 0);
-                m_api->Send_Message(0x0E, linkerId, 0, g_strLlfff, m_modelIdA, (dword)flagPayload->linkTargetId,
+                dword linkerId = m_api->CreateEntityDefault("Linker", 9, 0);
+                m_api->Send_Message(0x0E, linkerId, 0, "llfff", m_modelIdA, (dword)flagPayload->linkTargetId,
                                     (double)flagPayload->position.x, (double)flagPayload->position.y,
                                     (double)flagPayload->position.z);
                 m_api->LinkEntity(flagId, linkerId);
@@ -1167,30 +1073,30 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
         {
             if (m_timeOfDay <= 19.0f && m_timeOfDay >= 6.0f)
                 return 0;
-            dword groupId = m_api->CreateEntityDefault(g_strFakelsGroup, 32, 0);
-            m_api->Send_Message(0x0E, groupId, 0, g_strEffectFormat, 3, g_strLml, strlen(g_strFireTexture_2),
-                                g_strFireTexture, 3.0f, 0.01f, 0.9f, 0.36f, 0.1f, m_modelTexB, 0.2f);
-            dword candleId = m_api->CreateEntityDefault(g_strFireCandle2, 32, 0);
-            m_api->Send_Message(0x0E, candleId, 0, g_strFffl, 0.0f, 0.0f, 0.0f, m_modelTexB);
+            dword groupId = m_api->CreateEntityDefault("Fakels_Group", 32, 0);
+            m_api->Send_Message(0x0E, groupId, 0, "ss_ff_fff_l_f", 3, "lml", strlen("fire1.tga"), "fire1.tga", 3.0f,
+                                0.01f, 0.9f, 0.36f, 0.1f, m_modelTexB, 0.2f);
+            dword candleId = m_api->CreateEntityDefault("Fire_Candle2", 32, 0);
+            m_api->Send_Message(0x0E, candleId, 0, "fffl", 0.0f, 0.0f, 0.0f, m_modelTexB);
             return 0;
         }
         case 11:
         {
             if (m_timeOfDay <= 19.0f && m_timeOfDay >= 6.0f)
                 return 0;
-            dword groupId = m_api->CreateEntityDefault(g_strFakelsGroup_2, 32, 0);
-            m_api->Send_Message(0x0E, groupId, 0, g_strEffectFormat_2, 3, g_strFkl, strlen(g_strFireTexture_4),
-                                g_strFireTexture_3, 3.0f, 0.01f, 0.9f, 0.36f, 0.1f, m_modelTexA, 0.2f);
+            dword groupId = m_api->CreateEntityDefault("Fakels_Group", 32, 0);
+            m_api->Send_Message(0x0E, groupId, 0, "ss_ff_fff_l_f", 3, "fkl", strlen("fire1.tga"), "fire1.tga", 3.0f,
+                                0.01f, 0.9f, 0.36f, 0.1f, m_modelTexA, 0.2f);
             return 0;
         }
         case 27:
         {
             if (m_timeOfDay <= 19.0f && m_timeOfDay >= 6.0f)
                 return 0;
-            dword groupId = m_api->CreateEntityDefault(g_strFakelsGroup_3, 32, 0);
+            dword groupId = m_api->CreateEntityDefault("Fakels_Group", 32, 0);
             CINEMA_EVENT27_PAYLOAD *eventPayload = (CINEMA_EVENT27_PAYLOAD *)payload;
             dword modelTexture = eventPayload->m_modelSelector ? m_modelTexA : m_modelTexB;
-            m_api->Send_Message(0x0E, groupId, 0, g_strEffectFormat_3, 3, eventPayload->m_tag,
+            m_api->Send_Message(0x0E, groupId, 0, "ss_ff_fff_l_f", 3, eventPayload->m_tag,
                                 strlen(eventPayload->m_textureName), eventPayload->m_textureName,
                                 (double)eventPayload->m_exponent, (double)eventPayload->m_scale,
                                 (double)eventPayload->m_red, (double)eventPayload->m_green,
@@ -1199,36 +1105,36 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
         }
         case 26:
         {
-            if ((long)m_api->FindEntityByName(g_strCoordinator_8, 0) < 0)
-                m_api->CreateEntityDefault(g_strCoordinator_9, 0, 0);
-            long cinemaSunId = (long)m_api->FindEntityByName(g_strCinemaSun_6, 0);
+            if ((long)m_api->FindEntityByName("coordinator", 0) < 0)
+                m_api->CreateEntityDefault("coordinator", 0, 0);
+            long cinemaSunId = (long)m_api->FindEntityByName("cinemasun", 0);
             if (cinemaSunId < 0)
-                cinemaSunId = (long)m_api->CreateEntityDefault(g_strCinemaSun_7, 5, 0);
-            m_api->Send_Message(0x0E, (dword)cinemaSunId, 0, g_strS, 0x128, (char *)payload);
+                cinemaSunId = (long)m_api->CreateEntityDefault("cinemasun", 5, 0);
+            m_api->Send_Message(0x0E, (dword)cinemaSunId, 0, "s", 0x128, (char *)payload);
             m_timeOfDay = 0.0f;
             return 0;
         }
         case 33:
         {
-            long cinemaSunId = (long)m_api->FindEntityByName(g_strCinemaSun_8, 0);
-            m_api->Send_Message(0x0E, (dword)cinemaSunId, 0, g_strS_2, 0x44, (char *)payload);
+            long cinemaSunId = (long)m_api->FindEntityByName("cinemasun", 0);
+            m_api->Send_Message(0x0E, (dword)cinemaSunId, 0, "s", 0x44, (char *)payload);
             return 0;
         }
         case 7:
         {
-            if ((long)m_api->FindEntityByName(g_strCoordinator_10, 0) < 0)
-                m_api->CreateEntityDefault(g_strCoordinator_11, 0, 0);
-            long cinemaSunId = (long)m_api->FindEntityByName(g_strCinemaSun_9, 0);
+            if ((long)m_api->FindEntityByName("coordinator", 0) < 0)
+                m_api->CreateEntityDefault("coordinator", 0, 0);
+            long cinemaSunId = (long)m_api->FindEntityByName("cinemasun", 0);
             if (cinemaSunId < 0)
-                cinemaSunId = (long)m_api->CreateEntityDefault(g_strCinemaSun_10, 5, 0);
-            m_api->Send_Message(0x0D, (dword)cinemaSunId, 0, g_strFfl_2,
+                cinemaSunId = (long)m_api->CreateEntityDefault("cinemasun", 5, 0);
+            m_api->Send_Message(0x0D, (dword)cinemaSunId, 0, "ffl",
                                 (double)((const CINEMA_FLOAT_PAYLOAD *)payload)->value, 0.0f, -1);
             m_timeOfDay = ((const CINEMA_FLOAT_PAYLOAD *)payload)->value;
             return 0;
         }
         case 32:
         {
-            long cinemaSunId = (long)m_api->FindEntityByName(g_strCinemaSun_11, 0);
+            long cinemaSunId = (long)m_api->FindEntityByName("cinemasun", 0);
             VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
             PLAYER *timeObject;
             if (view && (timeObject = (PLAYER *)view->Send_Message(0xBC5, 5, 0, 0)) != 0)
@@ -1236,13 +1142,13 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
                 m_timeOfDay = (float)timeObject->m_date.m_minute * 0.016666668f + timeObject->m_date.m_hour;
                 if (cinemaSunId >= 0)
                 {
-                    m_api->Send_Message(0x0D, (dword)cinemaSunId, 0, g_strF, (double)m_timeOfDay);
+                    m_api->Send_Message(0x0D, (dword)cinemaSunId, 0, "f", (double)m_timeOfDay);
                     return 0;
                 }
             }
             else if (cinemaSunId >= 0)
             {
-                m_api->Send_Message(0x0D, (dword)cinemaSunId, 0, g_strF_2, 12.0f);
+                m_api->Send_Message(0x0D, (dword)cinemaSunId, 0, "f", 12.0f);
                 return 0;
             }
             return 0;
@@ -1273,15 +1179,15 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             return 0;
         case 34:
         {
-            dword bloodId = m_api->CreateEntityDefault(g_strBlood, 40, 0);
+            dword bloodId = m_api->CreateEntityDefault("blood", 40, 0);
             m_api->Send_Message(0x1000, bloodId, m_modelIdA, (char *)&g_emptyFormat_2);
             return 0;
         }
         case 20:
         {
             const CINEMA_EVENT20_PAYLOAD *eventPayload = (const CINEMA_EVENT20_PAYLOAD *)payload;
-            dword cloudId = m_api->CreateEntityDefault(g_strCanClouds, 40, 0);
-            m_api->Send_Message(0x0E, cloudId, 0, g_strColorWhite_2, (double)eventPayload->m_offsetX,
+            dword cloudId = m_api->CreateEntityDefault("canclouds", 40, 0);
+            m_api->Send_Message(0x0E, cloudId, 0, "ffffff", (double)eventPayload->m_offsetX,
                                 (double)eventPayload->m_offsetY, (double)eventPayload->m_offsetZ,
                                 (double)eventPayload->m_elevation, (double)eventPayload->m_angle,
                                 (double)eventPayload->unk_14);
@@ -1299,8 +1205,8 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             sourcePosition.y = posY;
             sourcePosition.z = posZ;
             CVECTOR position = sourcePosition;
-            dword explosionId = m_api->CreateEntityDefault(g_strExplosionX, 45, 0);
-            m_api->Send_Message(0x0E, explosionId, 0, g_strS_3, 12, (char *)&position);
+            dword explosionId = m_api->CreateEntityDefault("explosion_x", 45, 0);
+            m_api->Send_Message(0x0E, explosionId, 0, "s", 12, (char *)&position);
             return 0;
         }
         case 28:
@@ -1344,7 +1250,7 @@ void CINEMA_FRAME::LoadModel(void *payload)
     if (Filename[nameLength - 1] == 'a' && Filename[nameLength - 2] == '_')
         isVariantA = 1;
 
-    long modelId = (long)m_api->CreateEntityDefault(g_strModel_2, 3, 0);
+    long modelId = (long)m_api->CreateEntityDefault("model", 3, 0);
     if (modelId < 0)
         return;
     GAME_ENTITY *model = (GAME_ENTITY *)m_api->GetEntity((dword)modelId);
@@ -1403,21 +1309,19 @@ void CINEMA_FRAME::LoadModel(void *payload)
         dword trackKeyBase, trackKeyBase2;
         m_renderService->GetTrack((dword)&trackKeyBase, (dword)&trackKeyBase2, m_modelTexA, 109);
         m_renderService->ComputeAnimation(m_modelTexA, 0.0f);
-        long alphaId = (long)m_api->FindEntityByName(g_strAlphaBlender_3, 0);
+        long alphaId = (long)m_api->FindEntityByName("alphablender", 0);
         if (alphaId < 0)
             return;
-        ALPHABLENDER_ITEM *alpha =
-            (ALPHABLENDER_ITEM *)m_api->Send_Message(0x10001, (dword)alphaId, 0, g_strL_5, 0);
+        ALPHABLENDER_ITEM *alpha = (ALPHABLENDER_ITEM *)m_api->Send_Message(0x10001, (dword)alphaId, 0, "l", 0);
         alpha->Load(model->m_handle);
         alpha->SetMatrix(&model->m_matrix);
     }
     else
     {
-        long alphaId = (long)m_api->FindEntityByName(g_strAlphaBlender_4, 0);
+        long alphaId = (long)m_api->FindEntityByName("alphablender", 0);
         if (alphaId < 0)
             return;
-        ALPHABLENDER_ITEM *alpha =
-            (ALPHABLENDER_ITEM *)m_api->Send_Message(0x10001, (dword)alphaId, 0, g_strL_6, 0);
+        ALPHABLENDER_ITEM *alpha = (ALPHABLENDER_ITEM *)m_api->Send_Message(0x10001, (dword)alphaId, 0, "l", 0);
         alpha->Load(model->m_handle);
         alpha->SetMatrix(&model->m_matrix);
     }

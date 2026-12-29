@@ -242,7 +242,7 @@ int LCORE::SaveDialogFiles(HANDLE hFile)
 {
     dword count = 0;
     WIN32_FIND_DATAA findData;
-    wsprintfA(ExistingFileName, g_dialogFilePatternUpperAlt1);
+    wsprintfA(ExistingFileName, "RESOURCE\\DIALOGS\\*.d");
     HANDLE findHandle = FindFirstFileA(ExistingFileName, &findData);
     dword written;
     if (findHandle == INVALID_HANDLE_VALUE)
@@ -254,15 +254,15 @@ int LCORE::SaveDialogFiles(HANDLE hFile)
     while (FindNextFileA(findHandle, &findData))
         ++count;
     WriteFile(hFile, &count, 4, &written, 0);
-    wsprintfA(ExistingFileName, g_dialogFilePatternUpperAlt2);
+    wsprintfA(ExistingFileName, "RESOURCE\\DIALOGS\\*.d");
     HANDLE dialogFindHandle = FindFirstFileA(ExistingFileName, &findData);
     if (dialogFindHandle == INVALID_HANDLE_VALUE)
         return 0;
-    wsprintfA(ExistingFileName, g_dialogFileUpperPathFormatAlt1, findData.cFileName);
+    wsprintfA(ExistingFileName, "RESOURCE\\DIALOGS\\%s", findData.cFileName);
     WriteChunk(hFile, ExistingFileName);
     while (FindNextFileA(dialogFindHandle, &findData))
     {
-        wsprintfA(ExistingFileName, g_dialogFileUpperPathFormatAlt2, findData.cFileName);
+        wsprintfA(ExistingFileName, "RESOURCE\\DIALOGS\\%s", findData.cFileName);
         WriteChunk(hFile, ExistingFileName);
     }
     return 1;
@@ -301,24 +301,24 @@ void LCORE::RestoreGameState()
     int i;
     m_sequenceTimer = 0;
     m_returnToMenu = 0;
-    DeleteFileA(g_defaultQuestFilePathDelete);
+    DeleteFileA("resource\\quests\\english.qst");
     memset(g_marqueStates, 0, sizeof(g_marqueStates));
     g_marqueStates[0] = 0;
     g_marqueStates[2] = 0;
     g_marqueStates[1] = 2;
     g_marqueStates[3] = 2;
     g_marqueStates[4] = 1;
-    wsprintfA(ExistingFileName, g_dialogIniPattern);
+    wsprintfA(ExistingFileName, "RESOURCE\\INI\\DIALOGS\\*.d");
     HANDLE findHandle = FindFirstFileA(ExistingFileName, &findData);
     if (findHandle != INVALID_HANDLE_VALUE)
     {
-        wsprintfA(ExistingFileName, g_dialogIniPathFormat, findData.cFileName);
-        wsprintfA(NewFileName, g_dialogCopyPathFormat, findData.cFileName);
+        wsprintfA(ExistingFileName, "RESOURCE\\INI\\DIALOGS\\%s", findData.cFileName);
+        wsprintfA(NewFileName, "RESOURCE\\DIALOGS\\%s", findData.cFileName);
         CopyFileA(ExistingFileName, NewFileName, 0);
         while (FindNextFileA(findHandle, &findData))
         {
-            wsprintfA(ExistingFileName, g_dialogIniPathFormatAlt, findData.cFileName);
-            wsprintfA(NewFileName, g_dialogCopyPathFormatAlt, findData.cFileName);
+            wsprintfA(ExistingFileName, "RESOURCE\\INI\\DIALOGS\\%s", findData.cFileName);
+            wsprintfA(NewFileName, "RESOURCE\\DIALOGS\\%s", findData.cFileName);
             CopyFileA(ExistingFileName, NewFileName, 0);
         }
         FindClose(findHandle);
@@ -341,10 +341,10 @@ void LCORE::RestoreGameState()
     }
     m_scriptCount = 0;
     LoadCharacterFiles();
-    idf.Open(g_storyLinesIdfPath);
+    idf.Open("resource\\worlds\\story_lines.idf");
     for (i = 0; i < (int)idf.m_recordCount; ++i)
     {
-        const char *name = idf.FindField(i, g_idfNameFieldStoryLines);
+        const char *name = idf.FindField(i, "name");
         if (*name)
         {
             strcpy(NewFileName, name);
@@ -482,7 +482,7 @@ int LCORE::SaveGame(const char *file)
         if (buf)
             free(buf);
     }
-    wsprintfA(ExistingFileName, g_questFilePatternSaveList);
+    wsprintfA(ExistingFileName, "RESOURCE\\QUESTS\\*.qst");
     ClearStringTail(ExistingFileName, 0x100);
     findHandle = FindFirstFileA(ExistingFileName, &findData);
     if (findHandle == INVALID_HANDLE_VALUE)
@@ -498,14 +498,14 @@ int LCORE::SaveGame(const char *file)
         FindClose(findHandle);
         WriteFile(h, &questCount, 4, &written, 0);
     }
-    wsprintfA(ExistingFileName, g_questFilePatternSave);
+    wsprintfA(ExistingFileName, "RESOURCE\\QUESTS\\*.qst");
     for (int questIndex = 0; questIndex < questCount; ++questIndex)
     {
         if (questIndex == 0)
             findHandle = FindFirstFileA(ExistingFileName, &findData);
         else
             FindNextFileA(findHandle, &findData);
-        wsprintfA(ExistingFileName, g_questFileSavePathFormat, findData.cFileName);
+        wsprintfA(ExistingFileName, "RESOURCE\\QUESTS\\%s", findData.cFileName);
         questFile = CreateFileA(ExistingFileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
         if (questFile != INVALID_HANDLE_VALUE)
         {
@@ -554,7 +554,7 @@ int LCORE::SaveGame(const char *file)
         {
             WriteFile(h, &count, 4, &written, 0);
         }
-        else if (!iface || iface->FindEntityByName(g_shipWindowCheckName, 0) < 0)
+        else if (!iface || iface->FindEntityByName("ship", 0) < 0)
         {
             WriteFile(h, &count, 4, &written, 0);
         }
@@ -568,7 +568,7 @@ int LCORE::SaveGame(const char *file)
             for (int j = 0; j < count; ++j)
             {
                 if (j == 0)
-                    windowHandle = iface->FindEntityByName(g_shipWindowDataName, 0);
+                    windowHandle = iface->FindEntityByName("ship", 0);
                 else
                     windowHandle = iface->SelectNextEntity();
                 valid = 0;
@@ -622,7 +622,7 @@ int LCORE::SaveGame(const char *file)
             if (worldState)
                 memcpy(worldData, worldState, sizeof(worldData));
             WriteFile(h, worldData, 0x61, &written, 0);
-            coordinatorHandle = iface->FindEntityByName(g_coordinatorWindowNameSave, 0);
+            coordinatorHandle = iface->FindEntityByName("coordinator", 0);
             if (coordinatorHandle)
             {
                 coordinatorNode = (CORE_UI_NODE *)iface->GetEntity(coordinatorHandle);
@@ -636,7 +636,7 @@ int LCORE::SaveGame(const char *file)
     else
     {
         int count = 0;
-        int found = iface && iface->FindEntityByName(g_manWindowName, 0) >= 0;
+        int found = iface && iface->FindEntityByName("man", 0) >= 0;
         if (!found)
         {
             WriteFile(h, &count, 4, &written, 0);
@@ -644,14 +644,14 @@ int LCORE::SaveGame(const char *file)
         else
         {
             count = 1;
-            if (iface->FindEntityByName(g_zombieWindowName, 0) > 0)
+            if (iface->FindEntityByName("zombi", 0) > 0)
             {
                 do
                     ++count;
                 while (iface->SelectNextEntity() > 0);
             }
             zombieEnd = count;
-            k = iface->FindEntityByName(g_drunkardWindowName, 0);
+            k = iface->FindEntityByName("drunkard", 0);
             while (k > 0)
             {
                 ++count;
@@ -663,13 +663,13 @@ int LCORE::SaveGame(const char *file)
             {
                 valid = 0;
                 if (j == 0)
-                    windowHandle = iface->FindEntityByName(g_manWindowDataName, 0);
+                    windowHandle = iface->FindEntityByName("man", 0);
                 else if (j == 1)
-                    windowHandle = iface->FindEntityByName(g_zombieWindowDataName, 0);
+                    windowHandle = iface->FindEntityByName("zombi", 0);
                 else if (j > 1 && j < zombieEnd)
                     windowHandle = iface->SelectNextEntity();
                 if (j == zombieEnd)
-                    windowHandle = iface->FindEntityByName(g_drunkardWindowDataName, 0);
+                    windowHandle = iface->FindEntityByName("drunkard", 0);
                 else if (j > zombieEnd)
                     windowHandle = iface->SelectNextEntity();
                 node = (CORE_UI_NODE *)iface->GetEntity(windowHandle);
@@ -704,8 +704,8 @@ int LCORE::SaveGame(const char *file)
             WriteFile(h, worldData, 0x61, &written, 0);
         }
     }
-    WriteChunk(h, g_mapParamIniPath);
-    WriteChunk(h, g_mapImageDataPath);
+    WriteChunk(h, "resource\\ini\\mapparam.ini");
+    WriteChunk(h, "resource\\images\\map\\map.dat");
     CloseHandle(h);
     CORE_CompressFile(fileName, file);
     DeleteFileA(fileName);
@@ -713,8 +713,8 @@ int LCORE::SaveGame(const char *file)
     if (m_slots[0].iface)
     {
         VAPI_SEND_MESSAGE_OF(m_slots[0].iface)(m_slots[0].iface, 14,
-                                               m_slots[0].iface->FindEntityByName(g_saveGameMessageTerminal, 0), 0,
-                                               g_saveGameMessageArgType, (dword)strlen(NewFileName) + 1, NewFileName);
+                                               m_slots[0].iface->FindEntityByName("message_terminal", 0), 0, "s",
+                                               (dword)strlen(NewFileName) + 1, NewFileName);
     }
     return 1;
 }
@@ -890,7 +890,7 @@ int LCORE::LoadGame(const char *file)
                 return 0;
             }
             ReadFile(hFile, questBuffer, questSize, &read, 0);
-            wsprintfA(ExistingFileName, g_questFileLoadPathFormat, questName);
+            wsprintfA(ExistingFileName, "RESOURCE\\QUESTS\\%s", questName);
             questFile = CreateFileA(ExistingFileName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
             if (questFile != INVALID_HANDLE_VALUE)
             {
@@ -1082,18 +1082,18 @@ void LCORE::GetLocationText(PLAYER_LOCATION *loc, char *out)
     char name[256];
     if (!loc->m_type)
     {
-        strcpy(out, g_vacuumLocationName);
+        strcpy(out, "Vacuum");
         return;
     }
     strcpy(name, loc->m_name);
     int len = (int)strlen(name);
     if (len > 0 && name[len - 1] == '_')
         name[len - 1] = 0;
-    wsprintfA(locationText, g_locationNameFormat, name);
+    wsprintfA(locationText, "%s", name);
     ENGINE_CONFIG *env = (ENGINE_CONFIG *)m_api->GetGameConfig();
     if (env)
     {
-        wsprintfA(locationBuffer, g_islandLocationTextFormat, env->language, locationText);
+        wsprintfA(locationBuffer, "resource\\texts\\%s\\goods\\islands\\%s.nme", env->language, locationText);
         HANDLE f = CreateFileA(locationBuffer, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
         if (f != INVALID_HANDLE_VALUE)
         {
@@ -1118,7 +1118,7 @@ void LCORE::GetLocationText(PLAYER_LOCATION *loc, char *out)
                 strcpy(out, g_eventText[20]);
                 return;
             }
-            wsprintfA(out, g_seaLocationTextFormat, locationText);
+            wsprintfA(out, "%s", locationText);
             return;
         case 2:
             strcpy(locationBuffer, g_eventText[21]);
@@ -1139,10 +1139,10 @@ void LCORE::GetLocationText(PLAYER_LOCATION *loc, char *out)
             strcpy(locationBuffer, g_eventText[26]);
             break;
         default:
-            wsprintfA(out, g_unknownLocationText);
+            wsprintfA(out, "Unknown location");
             return;
     }
-    wsprintfA(out, g_locationSuffixFormat, locationText, locationBuffer);
+    wsprintfA(out, "%s, %s", locationText, locationBuffer);
 }
 
 // ---------------------------------------------------------------------------
@@ -1162,8 +1162,8 @@ void LCORE::SetPause(int pause)
         if (m_slots[0].iface)
         {
             VAPI_SEND_MESSAGE_OF(m_slots[0].iface)(m_slots[0].iface, 14,
-                                                   m_slots[0].iface->FindEntityByName(g_pauseTerminal, 0), 0,
-                                                   g_pauseArgType, (dword)strlen(NewFileName) + 1, NewFileName);
+                                                   m_slots[0].iface->FindEntityByName("message_terminal", 0), 0, "s",
+                                                   (dword)strlen(NewFileName) + 1, NewFileName);
         }
         m_api->GetSetTimeScale(m_fadeLevel, 0);
         if (m_selectedPlayer >= 0 && m_players[m_selectedPlayer])
@@ -1175,8 +1175,8 @@ void LCORE::SetPause(int pause)
         if (m_slots[0].iface)
         {
             VAPI_SEND_MESSAGE_OF(m_slots[0].iface)(m_slots[0].iface, 14,
-                                                   m_slots[0].iface->FindEntityByName(g_unpauseTerminal, 0), 0,
-                                                   g_unpauseArgType, (dword)strlen(NewFileName) + 1, NewFileName);
+                                                   m_slots[0].iface->FindEntityByName("message_terminal", 0), 0, "s",
+                                                   (dword)strlen(NewFileName) + 1, NewFileName);
         }
         m_fadeLevel = 1.0f;
         m_paused = 0;
@@ -1248,7 +1248,7 @@ void LCORE::SaveAuto()
         return;
     if (!strlen(m_slots[0].name))
         return;
-    if (m_slots[0].iface->FindEntityByName(g_dialogTerminalAutoSaveCheckName, 0) > 0)
+    if (m_slots[0].iface->FindEntityByName("dialog_terminal", 0) > 0)
         return;
     m_api->DestroyCore(m_slots[1].handle);
     int h = m_api->CreateCore(0);
@@ -1256,9 +1256,9 @@ void LCORE::SaveAuto()
     if (h > 0)
     {
         m_slots[1].iface = (VAPI *)m_api->GetCoreInterface(h);
-        strcpy(m_slots[1].name, g_autoSaveSlotName);
+        strcpy(m_slots[1].name, "empty");
     }
-    SaveGame(g_autoSavePath);
+    SaveGame("resource\\saves\\autosave.sav");
     int screen[2];
     m_api->GetScreenSize(screen);
     RECT fullRect;
@@ -1285,7 +1285,7 @@ void LCORE::SaveAuto()
         RECT uv;
         m_renderer->GetSpriteRect(m_screenTexture, &uv);
         m_renderer->DrawSpriteBlend(0, tex, m_screenTexture, &rc, &uv, 0);
-        m_renderer->SaveScreenTga(tex, g_autoSaveThumbnailPath);
+        m_renderer->SaveScreenTga(tex, "resource\\saves\\autosave.tga");
         m_renderer->ReleaseSprite(tex);
     }
 }

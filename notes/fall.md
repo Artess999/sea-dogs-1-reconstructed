@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-27). First pass done: **15/15**
 catalogued module bodies implemented and matched
-(`Implemented == function_count`); `datacmp` **6 variables / 0 issues**;
+(`Implemented == function_count`); `datacmp` **0 variables / 0 issues**;
 `verexp` empty; all three vtables 100%; Rich `COMPILER-MATCH`; PE structural
 audit clean in the module range. Fourteen function rows and all three tables
 are exact (100.00%); the only open row is `FALL::Execute` (catalog symbol
@@ -17,12 +17,12 @@ x87 scheduling).
 |---|---|
 | `reccmp --nolib` | Accuracy **97.11%**, Progress **97.11%**, Implemented **15 / 15** (`function_count` 15) |
 | exact rows | 14/15 functions at 100.00% + 3 vtables 100%; open row `FALL::Execute` 0.5662 |
-| `reccmp-datacmp --all --verbose` | **6 variables, 0 issues**, all MATCH: `g_sea`, `g_island`, `g_fort`, `g_model`, `g_alphablender`, `g_l` at `0x1000a030..0x1000a05d` |
+| `reccmp-datacmp --all --verbose` | **0 variables, 0 issues**; the six module strings are direct literals catalogued as `STRING` markers at `0x1000a030..0x1000a05f` |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%** (`FALL_BASE` `0x100090a0`, `Entity` `0x100090cc`, `FALL` `0x100090f0`) |
 | `.text` | ref **0x7522**, accepted/analysis **0x7502** (-0x20) |
 | `.rdata` | ref **0x9fd**, accepted **0x9fd** (equal size; analysis `0xa0d` = +0x10 debug directory) |
-| `.data` | ref/accepted/analysis **0x1060** (module strings `sea`, `island`, `fort`, `model`, `alphablender`, `l` at the reference offsets `0x1000a030..0x1000a05f`) |
+| `.data` | ref/accepted/analysis **0x1060** (reference module strings `sea`, `island`, `fort`, `model`, `alphablender`, `l` at `0x1000a030..0x1000a05f`, catalogued as `STRING` markers; accepted literals fill the same-size `.data` in compiler emission order) |
 | `.reloc` | ref **0x782**, accepted/analysis **0x77e** (-4) |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects x2) + RTM `VC98\LIB`, `/ML /GX-`; target flag **`/Ow`**; Rich **COMPILER-MATCH**, all 7 entries and counts identical |
 | analysis parity | `.text 0x7502` bytes on both sides (`build_debug_vc6.py --target FALL --skip-build`) |
@@ -49,7 +49,7 @@ code prefix is `0x10001000..0x1000257f`; the first library body is `??3` at
 The catalogue marks all 15 module bodies, 9 LIBRARY markers (`??3`, `__fpmath`,
 `__cfltcvt_init`, `??2`, `__CIpow`, `_pow`, `__CRT_INIT@12`,
 `__DllMainCRTStartup@12` at the inventory's `DllEntryPoint` address, and
-`_DllMain@12`), 6 GLOBAL string/array markers, and the 3 VTABLE markers.
+`_DllMain@12`), 6 `STRING` markers, and the 3 VTABLE markers.
 `ref_inventory --check-catalogue reccmp\annotations\FALL.cpp` reports no missing
 module body; the review list is exactly the 9 library markers.
 `annotations_lint.py reccmp\annotations\FALL.cpp` is clean.
@@ -80,7 +80,8 @@ The catalogue uses the PDB survivor names for the folded Entity/base COMDATs
 
 Two module TUs: `a_base.cpp` (`FALL_BASE` ctor/methods; shared Entity inline
 stubs as COMDAT) and `b_fall.cpp` (`CreateEntity`, derived `Init`/`Realize`/
-`ProcessMessage`, six `.data` string arrays, static inline vector helpers).
+`ProcessMessage`, six direct `.data` string literals, static inline vector
+helpers).
 
 ## Object and interface layout
 

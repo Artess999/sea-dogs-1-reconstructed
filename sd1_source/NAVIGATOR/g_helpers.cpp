@@ -388,10 +388,10 @@ int NAVIGATOR::UpdateModeText(int mode, int musicIndex)
                 strcpy(pendingText, m_world.m_musicNames[musicIndex]);
                 break;
             case 2:
-                strcpy(pendingText, g_musicModeWinText);
+                strcpy(pendingText, "Win");
                 break;
             case 3:
-                strcpy(pendingText, g_musicModeDieText);
+                strcpy(pendingText, "Die");
                 break;
             default:
                 break;
@@ -418,10 +418,9 @@ int NAVIGATOR::UpdateModeText(int mode, int musicIndex)
             }
             if (send)
             {
-                m_dispatch->Send_Message(517, 5, 0, g_pendingMusicEventFormat, strlen(pendingText) + 1, pendingText, 0,
-                                         0);
-                result = (int)m_dispatch->Send_Message(517, 5, 0, g_statusMusicEventFormat,
-                                                       strlen(m_world.m_statusText) + 1, m_world.m_statusText, 9, 0);
+                m_dispatch->Send_Message(517, 5, 0, "sll", strlen(pendingText) + 1, pendingText, 0, 0);
+                result = (int)m_dispatch->Send_Message(517, 5, 0, "sll", strlen(m_world.m_statusText) + 1,
+                                                       m_world.m_statusText, 9, 0);
             }
         }
     }

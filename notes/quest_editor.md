@@ -3,7 +3,7 @@
 Status: **IN PROGRESS**. All 49 module bodies are implemented and matched;
 remaining rows are compiler tie-breaks only (listed below). Accuracy/Progress
 **99.28%**, 44 / 49 function rows raw exact, 3 / 3 vtables 100%, `datacmp`
-314/0, `verexp` empty, missed-method audit clean in the module code range.
+12/0, `verexp` empty, missed-method audit clean in the module code range.
 
 ## Numbers
 
@@ -11,16 +11,16 @@ remaining rows are compiler tie-breaks only (listed below). Accuracy/Progress
 |---|---|
 | `reccmp --nolib` | Accuracy **99.28%**, Progress **99.28%**, Implemented **100.00% (49 / 49)** |
 | exact rows | **44 / 49** rows at 1.0; `QUEST_EDITOR::ProcessMessage(unsigned char *)` 96.96; `QUEST_FILE::SaveRecord` 96.00; `QUEST_FILE::DeleteRecord` 90.78; `QUEST_FILE::ReplaceRecord` 87.68; `QUEST_FILE::ReadHeader` 93.33; **3 / 3** vtables at 100.00%; open rows below |
-| `reccmp-datacmp --all --verbose` | **314 variables, 0 issues** |
+| `reccmp-datacmp --all --verbose` | **12 variables, 0 issues** (302 module string globals converted to direct literals / STRING markers) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `QUEST_EDITOR`, `Entity`, `QUEST_IDF` |
 | `.text` | ref **`0x895c`**, accepted/analysis **`0x8996`** (+0x3a) |
 | `.rdata` | ref **`0xa25`**, accepted **`0x975`** (analysis **`0x9a5`** from debug-directory shift) |
-| `.data` | ref virtual **`0x2078`** / raw `0x2000`, ours virtual **`0x1f18`** / raw `0x2000`; 314 module globals/strings/tables annotated and match by name; remainder is CRT/library data and literal-pool placement |
+| `.data` | ref virtual **`0x2078`** / raw `0x2000`, ours virtual **`0x1f18`** / raw `0x2000`; 12 module GLOBAL variables compare by name and the 303 module strings are STRING markers; remainder is CRT/library data and literal-pool placement |
 | `.reloc` | ref **`0xb00`**, ours **`0xa44`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x5) + RTM `VC98\LIB`, `/ML`; Rich **`LIB-DIFF`** (ref 8 entries / ours 7; 5 module `0x0b/8447` objects match; ref-only `0x0c1c7b` product 12 build 7291 x1; count diffs `0x10000` 50/49, `0xa1fe8` 51/43) |
 | target row | `tools/recon/targets.json`: `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` (matching ACTION_EDITOR / CHARACTER_EDITOR) |
-| catalogue | **49 FUNCTION**, **117 LIBRARY**, **314 GLOBAL**, **1 STRING**, **3 VTABLE** markers; `ref_inventory --check-catalogue`: exit 0, no missing module body |
+| catalogue | **49 FUNCTION**, **117 LIBRARY**, **12 GLOBAL**, **303 STRING**, **3 VTABLE** markers; `ref_inventory --check-catalogue`: exit 0, no missing module body |
 | structure audit | module range `0x10001000..0x100052bf`: no `code`/`unclassified` span and no strong structure-only start; all in-range unexplained spans are padding or data; `structure_only_strong: 0`, weak structure-only starts outside module code `0x10002430`, `0x100084f8` (jump tables); overall code span `0x10009609` is CRT (`__except_handler3` region) |
 | `blindspots` | 166 procedures, 166 annotated at start / 0 interior-only; `gap-unexplained: 2 (0 with non-padding bytes)` (CRT); blind 0 procedures / 0 bytes; Ghidra 140 / 140 same-start / 26 IDA-only / 0 Ghidra-only |
 
@@ -40,10 +40,11 @@ of 5:
   `FormatContent`;
 - `quest_idf.cpp` - `QUEST_IDF` binary reader;
 - `quest_file.cpp` - `QUEST_FILE` embedded `.ql` reader/writer;
-- `data.cpp` - all module initialized data in reference address order
+- `data.cpp` - module aggregate tables in reference address order
   (`g_commands`, `g_types`, `g_resources`, `g_questTypes`, `g_ranks`,
-  `g_menuStrings`, `g_record`, `g_widget`, `g_textBuffer`, `g_questFile`, and
-  the reference string literals).
+  `g_menuStrings`, `g_record`, `g_widget`, `g_textBuffer`, `g_questFile`) and
+  the kept `g_questTypeNoCondition` string global; all other module strings
+  are direct literals at use sites.
 
 Catalogue keeps the surviving PDB folded names for the ICF Entity stubs
 (`?Realize@Entity@@UAEKK@Z`, `?Init@Entity@@UAEKPAX@Z`,

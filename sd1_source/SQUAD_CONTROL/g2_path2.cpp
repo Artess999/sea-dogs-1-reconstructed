@@ -18,7 +18,7 @@ void LOCALIZED_PATH::ResolveIni(char *source)
         {
             strncat(destination, cursor, marker - cursor - 1);
             cursor = (char *)SQC_SkipToChar(marker, keyBuffer, "#");
-            GetIniString(g_strIniAppName, keyBuffer, iniValue);
+            GetIniString("main", keyBuffer, iniValue);
             strcat(destination, iniValue);
             marker = SQC_FindChar(cursor, "#");
         } while (marker);
@@ -34,7 +34,7 @@ void LOCALIZED_PATH::ResolveKey(char *buffer, const char *key)
     {
         if (key)
         {
-            sprintf(buffer, g_strKeyTemplate, key);
+            sprintf(buffer, "#%s#", key);
             ResolveIni(buffer);
         }
     }

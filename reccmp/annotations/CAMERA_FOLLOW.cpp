@@ -73,57 +73,57 @@
 // LIBRARY: CAMERA_FOLLOW 0x10008f30 SYMBOL
 // _memcpy
 
-// GLOBAL: CAMERA_FOLLOW 0x1000c120
-const char g_funcExecuteName[28];
-// GLOBAL: CAMERA_FOLLOW 0x1000c13c
-const char g_funcProcessName[60];
-// GLOBAL: CAMERA_FOLLOW 0x1000c178
-const char g_funcProcessDataName[36];
-// GLOBAL: CAMERA_FOLLOW 0x1000c19c
-const char g_funcMoveName[44];
-// GLOBAL: CAMERA_FOLLOW 0x1000c1c8
-const char g_funcTraceName[78];
+// STRING: CAMERA_FOLLOW 0x1000c120
+// "Camera::Execute(DWORD time)"
+// STRING: CAMERA_FOLLOW 0x1000c13c
+// "Camera::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)"
+// STRING: CAMERA_FOLLOW 0x1000c178
+// "Camera::ProcessMessage(BYTE* pData)"
+// STRING: CAMERA_FOLLOW 0x1000c19c
+// "Camera::Move(CVECTOR prev_pos, CVECTOR pos)"
+// STRING: CAMERA_FOLLOW 0x1000c1c8
+// "Camera::trace(long geoid, Vertex3DF** _vrt, Triangle3DF** _trg, CVECTOR *pos)"
 
-// GLOBAL: CAMERA_FOLLOW 0x1000e040
-char g_strLl[4];
-// GLOBAL: CAMERA_FOLLOW 0x1000e044
-char g_strTarget[8];
-// GLOBAL: CAMERA_FOLLOW 0x1000e04c
-char g_strIsland[8];
-// GLOBAL: CAMERA_FOLLOW 0x1000e054
-char g_strModel[8];
-// GLOBAL: CAMERA_FOLLOW 0x1000e05c
-char g_strFort[8];
-// GLOBAL: CAMERA_FOLLOW 0x1000e064
-char g_strSea[4];
-// GLOBAL: CAMERA_FOLLOW 0x1000e068
-char g_strCoordinator[12];
-// GLOBAL: CAMERA_FOLLOW 0x1000e074
-char g_strShip[8];
-// GLOBAL: CAMERA_FOLLOW 0x1000e07c
-char g_strBallistic[12];
-// GLOBAL: CAMERA_FOLLOW 0x1000e088
-char g_strFireFormat[12];
-// GLOBAL: CAMERA_FOLLOW 0x1000e094
-char g_strLl_2[4];
-// GLOBAL: CAMERA_FOLLOW 0x1000e098
-char g_strLl_3[4];
-// GLOBAL: CAMERA_FOLLOW 0x1000e09c
-char g_strL[4];
-// GLOBAL: CAMERA_FOLLOW 0x1000e0a0
-char g_strL_2[4];
-// GLOBAL: CAMERA_FOLLOW 0x1000e0a4
-char g_strLl_4[4];
-// GLOBAL: CAMERA_FOLLOW 0x1000e0a8
-char g_strTarget_2[8];
-// GLOBAL: CAMERA_FOLLOW 0x1000e0b0
-char g_strLl_5[4];
-// GLOBAL: CAMERA_FOLLOW 0x1000e0b4
-char g_strSea_2[4];
-// GLOBAL: CAMERA_FOLLOW 0x1000e0b8
-char g_strGeometryError[36];
-// GLOBAL: CAMERA_FOLLOW 0x1000e0dc
-char g_strLl_6[4];
+// STRING: CAMERA_FOLLOW 0x1000e040
+// "ll"
+// STRING: CAMERA_FOLLOW 0x1000e044
+// "target"
+// STRING: CAMERA_FOLLOW 0x1000e04c
+// "island"
+// STRING: CAMERA_FOLLOW 0x1000e054
+// "model"
+// STRING: CAMERA_FOLLOW 0x1000e05c
+// "fort"
+// STRING: CAMERA_FOLLOW 0x1000e064
+// "sea"
+// STRING: CAMERA_FOLLOW 0x1000e068
+// "coordinator"
+// STRING: CAMERA_FOLLOW 0x1000e074
+// "ship"
+// STRING: CAMERA_FOLLOW 0x1000e07c
+// "ballistic"
+// STRING: CAMERA_FOLLOW 0x1000e088
+// "l_fff_ff_ff"
+// STRING: CAMERA_FOLLOW 0x1000e094
+// "ll"
+// STRING: CAMERA_FOLLOW 0x1000e098
+// "ll"
+// STRING: CAMERA_FOLLOW 0x1000e09c
+// "l"
+// STRING: CAMERA_FOLLOW 0x1000e0a0
+// "l"
+// STRING: CAMERA_FOLLOW 0x1000e0a4
+// "ll"
+// STRING: CAMERA_FOLLOW 0x1000e0a8
+// "target"
+// STRING: CAMERA_FOLLOW 0x1000e0b0
+// "ll"
+// STRING: CAMERA_FOLLOW 0x1000e0b4
+// "sea"
+// STRING: CAMERA_FOLLOW 0x1000e0b8
+// "a head of geometry does not exists"
+// STRING: CAMERA_FOLLOW 0x1000e0dc
+// "ll"
 // GLOBAL: CAMERA_FOLLOW 0x1000ef20
 LOG * g_log;
 // GLOBAL: CAMERA_FOLLOW 0x1000ef24

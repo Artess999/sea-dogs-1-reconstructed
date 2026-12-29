@@ -147,7 +147,7 @@ void SHIP::WaveMotion(float ftime)
         float cellStepZ;
         float relativeHeight;
 
-        seaInterface = (SEA *)m_api->GetEntity(m_api->FindEntityByName(g_strEntityTypeSea, 0));
+        seaInterface = (SEA *)m_api->GetEntity(m_api->FindEntityByName("sea", 0));
         if (!seaInterface)
             return;
 

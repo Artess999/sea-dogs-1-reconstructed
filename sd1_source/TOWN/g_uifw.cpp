@@ -14,11 +14,11 @@ int __fastcall TWN_LayoutPositions(const char *layout, RECT *rect, int *xOut, in
     char Buffer[256];
     const char *found;
 
-    found = TWN_FindToken(layout, g_strXo);
+    found = TWN_FindToken(layout, "xo:");
     if (found)
     {
-        TWN_SplitToken(found, Buffer, g_xoDelim);
-        sscanf(Buffer, g_strFormatInt_48, &valueX);
+        TWN_SplitToken(found, Buffer, ",");
+        sscanf(Buffer, "%d", &valueX);
         centerX = rect->right / 2;
         x = (int)(valueX * g_uiScaleX - centerX);
     }
@@ -27,11 +27,11 @@ int __fastcall TWN_LayoutPositions(const char *layout, RECT *rect, int *xOut, in
         x = centerX;
     }
 
-    found = TWN_FindToken(layout, g_strYo);
+    found = TWN_FindToken(layout, "yo:");
     if (found)
     {
-        TWN_SplitToken(found, Buffer, g_yoDelim);
-        sscanf(Buffer, g_strFormatInt_49, &valueY);
+        TWN_SplitToken(found, Buffer, ",");
+        sscanf(Buffer, "%d", &valueY);
         centerY = rect->bottom / 2;
         y = (int)(valueY * g_uiScaleY - centerY);
     }
@@ -40,35 +40,35 @@ int __fastcall TWN_LayoutPositions(const char *layout, RECT *rect, int *xOut, in
         y = centerY;
     }
 
-    found = TWN_FindToken(layout, g_strXl);
+    found = TWN_FindToken(layout, "xl:");
     if (found)
     {
-        TWN_SplitToken(found, Buffer, g_xlDelim);
-        sscanf(Buffer, g_strFormatInt_50, &valueX);
+        TWN_SplitToken(found, Buffer, ",");
+        sscanf(Buffer, "%d", &valueX);
         x = (int)(valueX * g_uiScaleX);
     }
 
-    found = TWN_FindToken(layout, g_strYl);
+    found = TWN_FindToken(layout, "yl:");
     if (found)
     {
-        TWN_SplitToken(found, Buffer, g_ylDelim);
-        sscanf(Buffer, g_strFormatInt_51, &valueY);
+        TWN_SplitToken(found, Buffer, ",");
+        sscanf(Buffer, "%d", &valueY);
         y = (int)(valueY * g_uiScaleY);
     }
 
-    found = TWN_FindToken(layout, g_strXr);
+    found = TWN_FindToken(layout, "xr:");
     if (found)
     {
-        TWN_SplitToken(found, Buffer, g_xrDelim);
-        sscanf(Buffer, g_strFormatInt_52, &valueX);
+        TWN_SplitToken(found, Buffer, ",");
+        sscanf(Buffer, "%d", &valueX);
         x = (int)(valueX * g_uiScaleX - rect->right);
     }
 
-    found = TWN_FindToken(layout, g_strYr);
+    found = TWN_FindToken(layout, "yr:");
     if (found)
     {
-        TWN_SplitToken(found, Buffer, g_yrDelim);
-        sscanf(Buffer, g_strFormatInt_53, &valueY);
+        TWN_SplitToken(found, Buffer, ",");
+        sscanf(Buffer, "%d", &valueY);
         y = (int)(valueY * g_uiScaleY - rect->bottom);
         *xOut = x;
         *yOut = y;
@@ -115,36 +115,36 @@ int __fastcall TWN_ParseFormat(const char *app, const char *key, int surface, vo
     if (!strlen(layout))
         return 0;
 
-    found = TWN_FindToken(layout, g_strFont);
+    found = TWN_FindToken(layout, "font:\"");
     if (found)
     {
-        rest = TWN_SplitToken(found, fontName, g_textFontDelim);
-        sscanf(rest, g_strFormatInt2_2, &fontSize, &scaleFlag);
+        rest = TWN_SplitToken(found, fontName, ",");
+        sscanf(rest, "%d,%d", &fontSize, &scaleFlag);
         if (!scaleFlag && g_uiScaleX != 0.0f)
             fontSize = (int)((double)fontSize / (g_uiScaleX + 0.1f));
     }
 
-    found = TWN_FindToken(layout, g_strFile);
+    found = TWN_FindToken(layout, "file:\"");
     if (found)
     {
-        TWN_SplitToken(found, fileName, g_textFileQuote);
+        TWN_SplitToken(found, fileName, "\"");
         image = TWN_LoadImage(fileName, g_pathPrefix);
         formatDesc->surfaces[0] = image;
         g_api2d->GetSpriteRect((dword)image, &imageRect);
         hasImage = 1;
     }
 
-    found = TWN_FindToken(layout, g_strRgb);
+    found = TWN_FindToken(layout, "rgb:\"");
     if (found)
     {
-        sscanf(found, g_strFormatInt3_4, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
-    found = TWN_FindToken(layout, g_strTxt);
+    found = TWN_FindToken(layout, "txt:\"");
     if (found)
     {
-        TWN_SplitToken(found, formatDesc->head.text, g_textTextQuote);
+        TWN_SplitToken(found, formatDesc->head.text, "\"");
         g_townFont->MeasureText(fontName, fontSize, 0, formatDesc->head.text, &width, &height);
         textRect.top = 0;
         textRect.left = 0;
@@ -152,17 +152,17 @@ int __fastcall TWN_ParseFormat(const char *app, const char *key, int surface, vo
         textRect.bottom = height;
     }
 
-    found = TWN_FindToken(layout, g_strRun);
+    found = TWN_FindToken(layout, "run:\"");
     if (found)
     {
-        TWN_SplitToken(found, formatDesc->run, g_textRunQuote);
+        TWN_SplitToken(found, formatDesc->run, "\"");
         _strlwr(formatDesc->run);
     }
 
-    found = TWN_FindToken(layout, g_strRgbfont);
+    found = TWN_FindToken(layout, "rgbfont:\"");
     if (found)
     {
-        sscanf(found, g_strFormatInt3_5, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         g_townFont->m_hasAvg = 1;
         g_townFont->m_avgR = red;
         g_townFont->m_avgG = green;
@@ -236,60 +236,60 @@ int __fastcall TWN_CreateText(const char *app, const char *key, int surface, int
     if (!strlen(layout))
         return 0;
 
-    found = TWN_FindToken(layout, g_strFont_2);
+    found = TWN_FindToken(layout, "font:\"");
     if (found)
     {
-        rest = TWN_SplitToken(found, fontName, g_controlFontDelim);
-        sscanf(rest, g_strFormatInt2_3, &fontSize, &scaleFlag);
+        rest = TWN_SplitToken(found, fontName, ",");
+        sscanf(rest, "%d,%d", &fontSize, &scaleFlag);
         if (!scaleFlag && g_uiScaleX != 0.0f)
             fontSize = (int)((double)fontSize / (g_uiScaleX + 0.1f));
     }
 
-    found = TWN_FindToken(layout, g_strType_3);
+    found = TWN_FindToken(layout, "type:");
     if (found)
     {
-        TWN_SplitToken(found, token, g_controlTypeDelim);
-        sscanf(token, g_strFormatInt_54, &type);
+        TWN_SplitToken(found, token, ",");
+        sscanf(token, "%d", &type);
     }
 
-    found = TWN_FindToken(layout, g_strShadow);
+    found = TWN_FindToken(layout, "shadow:");
     if (found)
     {
-        TWN_SplitToken(found, token, g_controlShadowDelim);
-        sscanf(token, g_strFormatInt_55, &shadow);
+        TWN_SplitToken(found, token, ",");
+        sscanf(token, "%d", &shadow);
     }
 
-    found = TWN_FindToken(layout, g_strDx);
+    found = TWN_FindToken(layout, "dx:");
     if (found)
     {
-        TWN_SplitToken(found, token, g_controlDxQuote);
-        sscanf(token, g_strFormatInt_56, &dxValue);
+        TWN_SplitToken(found, token, "\"");
+        sscanf(token, "%d", &dxValue);
         scale = scaleFlag ? g_uiScaleX : 1.0f;
         rc.right = (LONG)(dxValue * scale);
     }
 
-    found = TWN_FindToken(layout, g_strDy);
+    found = TWN_FindToken(layout, "dy:");
     if (found)
     {
-        TWN_SplitToken(found, token, g_controlDyQuote);
-        sscanf(token, g_strFormatInt_57, &dyValue);
+        TWN_SplitToken(found, token, "\"");
+        sscanf(token, "%d", &dyValue);
         scale = scaleFlag ? g_uiScaleY : 1.0f;
         rc.bottom = (LONG)(dyValue * scale);
     }
 
-    found = TWN_FindToken(layout, g_strRgb_2);
+    found = TWN_FindToken(layout, "rgb:\"");
     if (found)
     {
         int red, green, blue;
-        sscanf(found, g_strFormatInt3_6, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
-    found = TWN_FindToken(layout, g_strRgb1);
+    found = TWN_FindToken(layout, "rgb1:\"");
     if (found)
     {
         int red, green, blue;
-        sscanf(found, g_strFormatInt3_7, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         color2 = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
@@ -348,19 +348,19 @@ int __fastcall TWN_ParseFormatEx(const char *app, const char *key, int surface, 
     if (!strlen(layout))
         return 0;
 
-    found = TWN_FindToken(layout, g_strFont_3);
+    found = TWN_FindToken(layout, "font:\"");
     if (found)
     {
-        rest = TWN_SplitToken(found, formatDesc->fontName, g_formatFontDelim);
-        sscanf(rest, g_strFormatInt2_4, &formatDesc->fontSize, &scaleFlag);
+        rest = TWN_SplitToken(found, formatDesc->fontName, ",");
+        sscanf(rest, "%d,%d", &formatDesc->fontSize, &scaleFlag);
         if (!scaleFlag && g_uiScaleX != 0.0f)
             formatDesc->fontSize = (int)((double)formatDesc->fontSize / (g_uiScaleX + 0.1f));
     }
 
-    found = TWN_FindToken(layout, g_strTxt_2);
+    found = TWN_FindToken(layout, "txt:\"");
     if (found)
     {
-        TWN_SplitToken(found, formatDesc->text, g_formatTextQuote);
+        TWN_SplitToken(found, formatDesc->text, "\"");
         g_townFont->MeasureText(formatDesc->fontName, formatDesc->fontSize, flags, formatDesc->text, &width, &height);
         formatDesc->rect.top = 0;
         formatDesc->rect.left = 0;
@@ -368,73 +368,73 @@ int __fastcall TWN_ParseFormatEx(const char *app, const char *key, int surface, 
         formatDesc->rect.bottom = height;
     }
 
-    found = TWN_FindToken(layout, g_strDx_2);
+    found = TWN_FindToken(layout, "dx:");
     if (found)
     {
-        TWN_SplitToken(found, Buffer, g_formatDxQuote);
-        sscanf(Buffer, g_strFormatInt_58, &dxValue);
+        TWN_SplitToken(found, Buffer, "\"");
+        sscanf(Buffer, "%d", &dxValue);
         scaleX = scaleFlag ? g_uiScaleX : 1.0f;
         formatDesc->rect.right = (LONG)(dxValue * scaleX);
     }
 
-    found = TWN_FindToken(layout, g_strDy_2);
+    found = TWN_FindToken(layout, "dy:");
     if (found)
     {
-        TWN_SplitToken(found, Buffer, g_formatDyQuote);
-        sscanf(Buffer, g_strFormatInt_59, &dyValue);
+        TWN_SplitToken(found, Buffer, "\"");
+        sscanf(Buffer, "%d", &dyValue);
         scaleY = scaleFlag ? g_uiScaleY : 1.0f;
         formatDesc->rect.bottom = (LONG)(dyValue * scaleY);
     }
 
-    found = TWN_FindToken(layout, g_strXo_2);
+    found = TWN_FindToken(layout, "xo:");
     if (found)
     {
         xToken = found;
         formatDesc->flags |= 1;
     }
-    found = TWN_FindToken(layout, g_strYo_2);
+    found = TWN_FindToken(layout, "yo:");
     if (found)
     {
         yToken = found;
         formatDesc->flags |= 4;
     }
-    found = TWN_FindToken(layout, g_strXl_2);
+    found = TWN_FindToken(layout, "xl:");
     if (found)
         xToken = found;
-    found = TWN_FindToken(layout, g_strYl_2);
+    found = TWN_FindToken(layout, "yl:");
     if (found)
         yToken = found;
-    found = TWN_FindToken(layout, g_strXr_2);
+    found = TWN_FindToken(layout, "xr:");
     if (found)
     {
         xToken = found;
         formatDesc->flags |= 2;
     }
-    found = TWN_FindToken(layout, g_strYr_2);
+    found = TWN_FindToken(layout, "yr:");
     if (found)
     {
         yToken = found;
         formatDesc->flags |= 8;
     }
 
-    found = TWN_FindToken(layout, g_strRgb_3);
+    found = TWN_FindToken(layout, "rgb:\"");
     if (found)
     {
         int red, green, blue;
 
-        sscanf(found, g_strFormatInt3_8, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         formatDesc->color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
-    found = TWN_FindToken(layout, g_strRgbfont_2);
+    found = TWN_FindToken(layout, "rgbfont:\"");
     if (found)
     {
-        sscanf(found, g_strFormatInt3_9, &g_townFont->m_avgR, &g_townFont->m_avgG, &g_townFont->m_avgB);
+        sscanf(found, "%d,%d,%d", &g_townFont->m_avgR, &g_townFont->m_avgG, &g_townFont->m_avgB);
         g_townFont->m_hasAvg = 1;
     }
 
-    sscanf(xToken, g_strFormatInt_60, &rawX);
-    sscanf(yToken, g_strFormatInt_61, &rawY);
+    sscanf(xToken, "%d", &rawX);
+    sscanf(yToken, "%d", &rawY);
 
     scaleX = scaleFlag ? g_uiScaleX : 1.0f;
     formatDesc->x = (int)((offsetX + rawX) * scaleX);
@@ -517,26 +517,26 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
         return 0;
     formatDesc->type = -1;
 
-    found = TWN_FindToken(layout, g_strFont_4);
+    found = TWN_FindToken(layout, "font:\"");
     if (found)
     {
-        rest = TWN_SplitToken(found, fontName, g_buttonFontDelim);
-        sscanf(rest, g_strFormatInt2_5, &fontSize, &scaleFlag);
+        rest = TWN_SplitToken(found, fontName, ",");
+        sscanf(rest, "%d,%d", &fontSize, &scaleFlag);
         if (!scaleFlag && g_uiScaleX != 0.0f)
             fontSize = (int)((double)fontSize / (g_uiScaleX + 0.1f));
     }
 
-    found = TWN_FindToken(layout, g_strFile_2);
+    found = TWN_FindToken(layout, "file:\"");
     if (found)
     {
-        TWN_SplitToken(found, fileName, g_buttonFileQuote);
+        TWN_SplitToken(found, fileName, "\"");
         if (strlen(fileName))
         {
             suffix = g_strButtonImageSuffixes[0];
             surfaceSlot = &formatDesc->surfaces[0];
             do
             {
-                sprintf(Buffer, g_strFormatStrStrTga, fileName, suffix);
+                sprintf(Buffer, "%s%s.tga", fileName, suffix);
                 image = TWN_LoadImage(Buffer, g_pathPrefix);
                 if (image >= 0)
                 {
@@ -552,27 +552,27 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
         }
     }
 
-    found = TWN_FindToken(layout, g_strType_4);
+    found = TWN_FindToken(layout, "type:");
     if (found)
     {
-        TWN_SplitToken(found, Buffer, g_buttonTypeDelim);
-        sscanf(Buffer, g_strFormatInt_62, &formatDesc->type);
+        TWN_SplitToken(found, Buffer, ",");
+        sscanf(Buffer, "%d", &formatDesc->type);
     }
 
-    found = TWN_FindToken(layout, g_strTxt1);
+    found = TWN_FindToken(layout, "txt1:\"");
     if (found)
-        TWN_SplitToken(found, formatDesc->head.button.caption2, g_buttonAltTextQuote);
+        TWN_SplitToken(found, formatDesc->head.button.caption2, "\"");
 
-    found = TWN_FindToken(layout, g_strTxt_3);
+    found = TWN_FindToken(layout, "txt:\"");
     if (found)
     {
-        TWN_SplitToken(found, formatDesc->head.button.caption, g_buttonTextQuote);
+        TWN_SplitToken(found, formatDesc->head.button.caption, "\"");
         if (copyCaption2)
             strcpy(formatDesc->head.button.caption, savedCaption);
         if (strlen(formatDesc->head.button.caption) > 1)
-            sprintf(Buffer, g_strFormatASA, formatDesc->head.button.caption);
+            sprintf(Buffer, "A%sA", formatDesc->head.button.caption);
         else
-            sprintf(Buffer, g_strFormatStr_14, formatDesc->head.button.caption);
+            sprintf(Buffer, "%s", formatDesc->head.button.caption);
         g_townFont->MeasureText(fontName, fontSize, 0, Buffer, &width, &height);
         rc.top = 0;
         rc.left = 0;
@@ -588,56 +588,56 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
 
     style &= 0xFFF7FFFF;
 
-    found = TWN_FindToken(layout, g_strDx_3);
+    found = TWN_FindToken(layout, "dx:");
     if (found)
     {
-        sscanf(found, g_strFormatInt_63, &dxValue);
+        sscanf(found, "%d", &dxValue);
         rc.right = (LONG)(dxValue * (scaleFlag ? g_uiScaleX : 1.0f));
     }
 
-    found = TWN_FindToken(layout, g_strDy_3);
+    found = TWN_FindToken(layout, "dy:");
     if (found)
     {
-        sscanf(found, g_strFormatInt_64, &dyValue);
+        sscanf(found, "%d", &dyValue);
         rc.bottom = (LONG)(dyValue * (scaleFlag ? g_uiScaleY : 1.0f));
     }
 
-    found = TWN_FindToken(layout, g_strRun_2);
+    found = TWN_FindToken(layout, "run:\"");
     if (found)
-        TWN_SplitToken(found, formatDesc->run, g_buttonRunQuote);
+        TWN_SplitToken(found, formatDesc->run, "\"");
 
-    found = TWN_FindToken(layout, g_strRgbn);
+    found = TWN_FindToken(layout, "rgbn:\"");
     if (found)
     {
-        sscanf(found, g_strFormatInt3_10, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         colors[0] = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
-    found = TWN_FindToken(layout, g_strRgba);
+    found = TWN_FindToken(layout, "rgba:\"");
     if (found)
     {
-        sscanf(found, g_strFormatInt3_11, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         colors[1] = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
-    found = TWN_FindToken(layout, g_strRgbd);
+    found = TWN_FindToken(layout, "rgbd:\"");
     if (found)
     {
-        sscanf(found, g_strFormatInt3_12, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         colors[2] = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
-    found = TWN_FindToken(layout, g_strRgbi);
+    found = TWN_FindToken(layout, "rgbi:\"");
     if (found)
     {
-        sscanf(found, g_strFormatInt3_13, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         colors[3] = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
-    found = TWN_FindToken(layout, g_strRgbfont_3);
+    found = TWN_FindToken(layout, "rgbfont:\"");
     if (found)
     {
-        sscanf(found, g_strFormatInt3_14, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         g_townFont->m_hasAvg = 1;
         g_townFont->m_avgR = red;
         g_townFont->m_avgG = green;
@@ -761,7 +761,7 @@ int __fastcall TWN_DrawTextBlock(CEdit *panel, UI_DIALOG_WINDOW *window)
                     }
                     lineY = top + centerY + panel->m_lineHeight * (lineIndex - panel->m_topLine);
                     TWN_DrawText(g_townFont, panel->m_fontName, panel->m_fontSize, window->m_screenSurface,
-                                 panel->m_rect.left, lineY, 0, 1, panel->m_color, g_strFormatStr_15, destination);
+                                 panel->m_rect.left, lineY, 0, 1, panel->m_color, "%s", destination);
                 }
                 else
                 {
@@ -815,7 +815,7 @@ int __fastcall TWN_DrawTextBlock(CEdit *panel, UI_DIALOG_WINDOW *window)
                         lineY = top + centerY + panel->m_lineHeight * (lineIndex - panel->m_topLine);
                         x = (int)((double)panel->m_rect.left + (double)offset);
                         TWN_DrawText(g_townFont, panel->m_fontName, panel->m_fontSize, window->m_screenSurface, x,
-                                     lineY, 0, 1, panel->m_color, g_strFormatStr_16, word);
+                                     lineY, 0, 1, panel->m_color, "%s", word);
                         offset = (float)wordWidths[wordIndex] + spacing + offset;
                     }
                 }
@@ -850,7 +850,7 @@ int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface
     UI_EDITBOX_LAYOUT *layout;
 
     layout = reinterpret_cast<UI_EDITBOX_LAYOUT *>(desc);
-    sscanf(g_townPath->GetKey(app, key), g_strFormatInt8, &selector, &xCoord, &yCoord, &bottomCoord);
+    sscanf(g_townPath->GetKey(app, key), "%d,%d,%d,%d,%d,%d,%d,%d", &selector, &xCoord, &yCoord, &bottomCoord);
     g_api2d->GetSpriteRect(g_scrollUpNormal, &rectA);
     g_api2d->GetSpriteRect(g_scrollDownNormal, &rectB);
 

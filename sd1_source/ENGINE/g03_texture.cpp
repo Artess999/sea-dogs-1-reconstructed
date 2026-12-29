@@ -17,11 +17,6 @@ byte g_scanlineConvertBuffer[0x2000];  // scanline conversion buffer
 
 G03_TGA_HEADER g_tgaHeader = {0, 0, 2, {0, 0, 0, 0, 0}, 0, 0, 0, 0, 0x10, 0, {0, 0}};
 
-char g_strFileModeWriteBinary[4] = "w+b";
-
-char g_strExtensionTf[4] = ".tf";
-char g_strAsterisk[2] = "*";
-
 static const GUID g03_iidTexture2 = {0x93281502, 0x8cf8, 0x11d0, {0x89, 0xab, 0x00, 0xa0, 0xc9, 0x05, 0x41, 0x29}};
 
 // 0x424AF0
@@ -76,7 +71,7 @@ int ENGINE::CreateTexture(char *uni_name, int, int width, int height, int format
     try
     {
         char uniqueName[256];
-        wsprintfA(uniqueName, g_strTextureFileFormat, uni_name);
+        wsprintfA(uniqueName, "@%s.tf", uni_name);
 
         int dataIndex = 0;
         while (dataIndex < 2048 && m_textureData[dataIndex].m_pixels)
@@ -121,12 +116,12 @@ int ENGINE::CreateTexture(char *uni_name, int, int width, int height, int format
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace(g_strTraceEngineCreateTextureName);
+        g_logPointer->AppendTrace("ENGINE::CreateTexture(char * uni_name)");
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(g_strTraceEngineCreateTextureName);
+        g_logPointer->AppendTrace("ENGINE::CreateTexture(char * uni_name)");
         throw;
     }
 }
@@ -137,9 +132,9 @@ int ENGINE::CreateTexture(char *fname)
     try
     {
         char str[256];
-        strcpy(str, g_strResourceTexturesDirAlt2);
+        strcpy(str, "RESOURCE\\TEXTURES\\");
         strcat(str, fname);
-        strcpy(strrchr(str, '.'), g_strExtensionTf);
+        strcpy(strrchr(str, '.'), ".tf");
 
         for (int i = 0; i < 2048; ++i)
         {
@@ -166,9 +161,9 @@ int ENGINE::CreateTexture(char *fname)
         if (hFile == INVALID_HANDLE_VALUE)
         {
             char message[256];
-            sprintf(message, g_strCannotOpenTextureFile, m_textureEntries[empty].m_name);
+            sprintf(message, "Can't open texture file %s", m_textureEntries[empty].m_name);
             ViewAs<ENGINE_SERVER>(&g_server)->SetErrorText(message);
-            strcpy(m_textureEntries[empty].m_name, g_strAsterisk);
+            strcpy(m_textureEntries[empty].m_name, "*");
             return INVALID_TEXTURE;
         }
 
@@ -204,12 +199,12 @@ int ENGINE::CreateTexture(char *fname)
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace(g_strTraceEngineCreateTextureFile);
+        g_logPointer->AppendTrace("ENGINE::CreateTexture(char *fname)");
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(g_strTraceEngineCreateTextureFile);
+        g_logPointer->AppendTrace("ENGINE::CreateTexture(char *fname)");
         throw;
     }
 }
@@ -621,7 +616,7 @@ void TakeScreenshot()
     header->m_width = (word)lpContext->m_screenWidth;
     header->m_height = (word)lpContext->m_screenHeight;
 
-    FILE *stream = fopen(g_strScreenshotTgaName, g_strFileModeWriteBinary);
+    FILE *stream = fopen(g_strScreenshotTgaName, "w+b");
     if (!stream)
         return;
     fwrite(header, 0x14, 1, stream);

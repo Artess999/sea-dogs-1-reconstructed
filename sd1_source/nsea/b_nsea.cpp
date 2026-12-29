@@ -8,8 +8,6 @@
 // terrain shading uses.
 extern CVECTOR g_deadVecA;
 
-static char g_skyEnv[] = "\\sky\\sky_env.tf";
-
 // ---------------------------------------------------------------------------
 // Entity base / intermediate / NSEA methods.
 // ---------------------------------------------------------------------------
@@ -127,7 +125,7 @@ BOOL NSEA::Init(void *api)
     m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
-    m_material = m_service->LoadTextureResource((dword)g_skyEnv);
+    m_material = m_service->LoadTextureResource((dword) "\\sky\\sky_env.tf");
     int n = 3;
     NSEA_LOD *lod = m_lods;
     do

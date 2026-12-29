@@ -100,8 +100,8 @@
 
 // GLOBAL: Smoke 0x100080f8
 const float s_firePhaseSpeed[4];
-// GLOBAL: Smoke 0x10008178
-const char s_processMessageName[45];
+// STRING: Smoke 0x10008178
+// "CSmokeContainer::ProcessMessage(LPBYTE data)"
 // GLOBAL: Smoke 0x100086b8
 void * _TI1H;
 // GLOBAL: Smoke 0x10009030

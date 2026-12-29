@@ -25,7 +25,7 @@ void __stdcall MapSetScale(float scaleX, float scaleY)
 
 int __fastcall MapFileExists(const char *name)
 {
-    FILE *f = fopen(name, g_readMode);
+    FILE *f = fopen(name, "r");
     if (f)
     {
         fclose(f);
@@ -113,7 +113,7 @@ char *__fastcall MapSplitToken(const char *source, char *out, const char *delim)
 void __fastcall MapReadFile(const char *name, void *buf, size_t size)
 {
     memset(buf, 0, size);
-    FILE *f = fopen(name, g_readBinaryMode);
+    FILE *f = fopen(name, "rb");
     if (f)
     {
         fread(buf, size, 1, f);
@@ -125,8 +125,8 @@ int __fastcall MapLoadImageVariant(const char *name, const char *suffix, const c
 {
     char base[256];
     char buffer[256];
-    MapSplitToken(name, base, g_imageNameDelimiter);
-    sprintf(buffer, g_imageVariantNameFormat, base, suffix);
+    MapSplitToken(name, base, ",");
+    sprintf(buffer, "%s%s", base, suffix);
     return MapLoadImage(buffer, prefix);
 }
 

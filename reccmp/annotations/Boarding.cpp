@@ -669,252 +669,252 @@
 
 // GLOBAL: Boarding 0x10011040
 BRD_ACTION_DEF g_actionDefs[19];
-// GLOBAL: Boarding 0x10011124
-char g_strToAttackPos[13];
-// GLOBAL: Boarding 0x10011134
-char g_strHit2[6];
-// GLOBAL: Boarding 0x1001113c
-char g_strHit1[6];
-// GLOBAL: Boarding 0x10011144
-char g_strHit3[6];
-// GLOBAL: Boarding 0x1001114c
-char g_strHit4[6];
-// GLOBAL: Boarding 0x10011154
-char g_strBlock2[8];
-// GLOBAL: Boarding 0x1001115c
-char g_strBlock1[8];
-// GLOBAL: Boarding 0x10011164
-char g_strBlock3[8];
-// GLOBAL: Boarding 0x1001116c
-char g_strBlock4[8];
-// GLOBAL: Boarding 0x10011174
-char g_strTurnRightAttack[17];
-// GLOBAL: Boarding 0x10011188
-char g_strTurnRightAttack_2[17];
-// GLOBAL: Boarding 0x1001119c
-char g_strTurnRightAttack_3[17];
-// GLOBAL: Boarding 0x100111b0
-char g_strTurnRightAttack_4[17];
-// GLOBAL: Boarding 0x100111c4
-char g_strPause1[8];
-// GLOBAL: Boarding 0x100111cc
-char g_strPause2[8];
-// GLOBAL: Boarding 0x100111d4
-char g_strPause3[8];
-// GLOBAL: Boarding 0x100111dc
-char g_strDeath1[8];
-// GLOBAL: Boarding 0x100111e4
-char g_strDeath2[8];
-// GLOBAL: Boarding 0x100111f0
-char g_strPain[5];
-// GLOBAL: Boarding 0x100111f8
-char g_strBlock[6];
-// GLOBAL: Boarding 0x10011200
-char g_strFinch[6];
-// GLOBAL: Boarding 0x10011208
-char g_strBfall[6];
-// GLOBAL: Boarding 0x10011210
-char g_strDeath[6];
+// STRING: Boarding 0x10011124
+// "to_atack_pos"
+// STRING: Boarding 0x10011134
+// "hit_2"
+// STRING: Boarding 0x1001113c
+// "hit_1"
+// STRING: Boarding 0x10011144
+// "hit_3"
+// STRING: Boarding 0x1001114c
+// "hit_4"
+// STRING: Boarding 0x10011154
+// "block_2"
+// STRING: Boarding 0x1001115c
+// "block_1"
+// STRING: Boarding 0x10011164
+// "block_3"
+// STRING: Boarding 0x1001116c
+// "block_4"
+// STRING: Boarding 0x10011174
+// "turn_right_atack"
+// STRING: Boarding 0x10011188
+// "turn_right_atack"
+// STRING: Boarding 0x1001119c
+// "turn_right_atack"
+// STRING: Boarding 0x100111b0
+// "turn_right_atack"
+// STRING: Boarding 0x100111c4
+// "pause_1"
+// STRING: Boarding 0x100111cc
+// "pause_2"
+// STRING: Boarding 0x100111d4
+// "pause_3"
+// STRING: Boarding 0x100111dc
+// "death_1"
+// STRING: Boarding 0x100111e4
+// "death_2"
+// STRING: Boarding 0x100111f0
+// "pain"
+// STRING: Boarding 0x100111f8
+// "block"
+// STRING: Boarding 0x10011200
+// "finch"
+// STRING: Boarding 0x10011208
+// "bfall"
+// STRING: Boarding 0x10011210
+// "death"
 // STRING: Boarding 0x10011218
 // "resource\\worlds\\characters\\"
 // STRING: Boarding 0x10011234
 // "_b.idf"
-// GLOBAL: Boarding 0x1001123c
-char g_strResourceWorldsCharactersBrdAnimIdf[40];
-// GLOBAL: Boarding 0x10011264
-char g_strAt[3];
-// GLOBAL: Boarding 0x10011268
-char g_strBoardLog[10];
-// GLOBAL: Boarding 0x10011274
-char g_strNotFoundActionFormat[30];
-// GLOBAL: Boarding 0x10011294
-char g_strStartAction[13];
-// GLOBAL: Boarding 0x100112a4
-char g_strEndAction[11];
-// GLOBAL: Boarding 0x100112b0
-char g_strSpeed[6];
-// GLOBAL: Boarding 0x100112b8
-char g_strPower[6];
-// GLOBAL: Boarding 0x100112c0
-char g_strAt_2[3];
-// GLOBAL: Boarding 0x100112c4
-char g_strBoardLog_2[10];
-// GLOBAL: Boarding 0x100112d0
-char g_strErrorActionFormat[26];
-// GLOBAL: Boarding 0x1001130c
-char g_strShadow[7];
-// GLOBAL: Boarding 0x10011314
-char g_strL[2];
-// GLOBAL: Boarding 0x10011318
-char g_strShadow_2[7];
-// GLOBAL: Boarding 0x10011320
-char g_strL_2[2];
-// GLOBAL: Boarding 0x10011324
-char g_strBlood[6];
-// GLOBAL: Boarding 0x1001132c
-char g_strMakeLight[11];
-// GLOBAL: Boarding 0x10011338
-char g_strL_3[2];
-// GLOBAL: Boarding 0x1001133c
-char g_strEngland[8];
-// GLOBAL: Boarding 0x10011344
-char g_strFortBeginEnglishActionRecordKey[8];
-// GLOBAL: Boarding 0x1001134c
-char g_strFortEndEnglishActionRecordKey[8];
-// GLOBAL: Boarding 0x10011354
-char g_strPirate[7];
-// GLOBAL: Boarding 0x1001135c
-char g_strFortBeginPirateActionRecordKey[9];
-// GLOBAL: Boarding 0x10011368
-char g_strFortEndPirateActionRecordKey[9];
-// GLOBAL: Boarding 0x10011374
-char g_strFrance[7];
-// GLOBAL: Boarding 0x1001137c
-char g_strFortBeginFrenchActionRecordKey[10];
-// GLOBAL: Boarding 0x10011388
-char g_strFortEndFrenchActionRecordKey[10];
-// GLOBAL: Boarding 0x10011394
-char g_strSpain[6];
-// GLOBAL: Boarding 0x1001139c
-char g_strFortBeginSpanishActionRecordKey[9];
-// GLOBAL: Boarding 0x100113a8
-char g_strFortEndSpanishActionRecordKey[9];
-// GLOBAL: Boarding 0x100113b4
-char g_strError[6];
-// GLOBAL: Boarding 0x100113bc
-char g_strResourceWorldsFortBrdIdf[28];
-// GLOBAL: Boarding 0x100113d8
-char g_strToAll[7];
-// GLOBAL: Boarding 0x100113e0
-char g_strBeginEnglishActionRecordKey[7];
-// GLOBAL: Boarding 0x100113e8
-char g_strEndEnglishActionRecordKey[7];
-// GLOBAL: Boarding 0x100113f0
-char g_strBeginPirateActionRecordKey[8];
-// GLOBAL: Boarding 0x100113f8
-char g_strEndPirateActionRecordKey[8];
-// GLOBAL: Boarding 0x10011400
-char g_strBeginFrenchActionRecordKey[9];
-// GLOBAL: Boarding 0x1001140c
-char g_strEndFrenchActionRecordKey[9];
-// GLOBAL: Boarding 0x10011418
-char g_strBeginSpanishActionRecordKey[8];
-// GLOBAL: Boarding 0x10011420
-char g_strEndSpanishActionRecordKey[8];
-// GLOBAL: Boarding 0x10011428
-char g_strKayutaCff[11];
-// GLOBAL: Boarding 0x10011434
-char g_strModel[6];
-// GLOBAL: Boarding 0x1001143c
-char g_strLs[3];
-// GLOBAL: Boarding 0x10011440
-char g_strResourceWorldsBrdMovesIdf[30];
-// GLOBAL: Boarding 0x10011460
-char g_strClass[6];
-// GLOBAL: Boarding 0x10011468
-char g_strClass_2[6];
-// GLOBAL: Boarding 0x10011470
-char g_strModelMan[6];
-// GLOBAL: Boarding 0x10011478
-char g_strResourceWorldsCharactersBrdMansIdf[40];
-// GLOBAL: Boarding 0x100114a0
-char g_strEnglishRecordKey[5];
-// GLOBAL: Boarding 0x100114a8
-char g_strEnglishModelField[6];
-// GLOBAL: Boarding 0x100114b0
-char g_strFrenchRecordKey[5];
-// GLOBAL: Boarding 0x100114b8
-char g_strFrenchModelField[6];
-// GLOBAL: Boarding 0x100114c0
-char g_strSpanishRecordKey[5];
-// GLOBAL: Boarding 0x100114c8
-char g_strSpanishModelField[6];
-// GLOBAL: Boarding 0x100114d0
-char g_strPirateRecordKey[5];
-// GLOBAL: Boarding 0x100114d8
-char g_strPirateModelField[6];
-// GLOBAL: Boarding 0x100114e0
-char g_strOtherRecordKey[5];
-// GLOBAL: Boarding 0x100114e8
-char g_strOtherModelField[6];
-// GLOBAL: Boarding 0x100114f0
-char g_strOtherModelNextField[6];
-// GLOBAL: Boarding 0x100114f8
-char g_strEnglishFallbackRecordKey[5];
-// GLOBAL: Boarding 0x10011500
-char g_strPirateFallbackRecordKey[5];
-// GLOBAL: Boarding 0x10011508
-char g_strFrenchFallbackRecordKey[5];
-// GLOBAL: Boarding 0x10011510
-char g_strSpanishFallbackRecordKey[5];
-// GLOBAL: Boarding 0x10011518
-char g_strModelTemplate[6];
-// GLOBAL: Boarding 0x10011520
-char g_strModels[7];
+// STRING: Boarding 0x1001123c
+// "resource\\worlds\\characters\\brd_anim.idf"
+// STRING: Boarding 0x10011264
+// "at"
+// STRING: Boarding 0x10011268
+// "board.log"
+// STRING: Boarding 0x10011274
+// "not found action %s, file %s\n"
+// STRING: Boarding 0x10011294
+// "start_action"
+// STRING: Boarding 0x100112a4
+// "end_action"
+// STRING: Boarding 0x100112b0
+// "speed"
+// STRING: Boarding 0x100112b8
+// "power"
+// STRING: Boarding 0x100112c0
+// "at"
+// STRING: Boarding 0x100112c4
+// "board.log"
+// STRING: Boarding 0x100112d0
+// "error action %s, file %s\n"
+// STRING: Boarding 0x1001130c
+// "shadow"
+// STRING: Boarding 0x10011314
+// "l"
+// STRING: Boarding 0x10011318
+// "shadow"
+// STRING: Boarding 0x10011320
+// "l"
+// STRING: Boarding 0x10011324
+// "blood"
+// STRING: Boarding 0x1001132c
+// "make_light"
+// STRING: Boarding 0x10011338
+// "l"
+// STRING: Boarding 0x1001133c
+// "england"
+// STRING: Boarding 0x10011344
+// "b_fengl"
+// STRING: Boarding 0x1001134c
+// "e_fengl"
+// STRING: Boarding 0x10011354
+// "pirate"
+// STRING: Boarding 0x1001135c
+// "b_fpirat"
+// STRING: Boarding 0x10011368
+// "e_fpirat"
+// STRING: Boarding 0x10011374
+// "france"
+// STRING: Boarding 0x1001137c
+// "b_ffrance"
+// STRING: Boarding 0x10011388
+// "e_ffrance"
+// STRING: Boarding 0x10011394
+// "spain"
+// STRING: Boarding 0x1001139c
+// "b_fspain"
+// STRING: Boarding 0x100113a8
+// "e_fspain"
+// STRING: Boarding 0x100113b4
+// "error"
+// STRING: Boarding 0x100113bc
+// "resource\\worlds\\fortbrd.idf"
+// STRING: Boarding 0x100113d8
+// "to_all"
+// STRING: Boarding 0x100113e0
+// "b_engl"
+// STRING: Boarding 0x100113e8
+// "e_engl"
+// STRING: Boarding 0x100113f0
+// "b_pirat"
+// STRING: Boarding 0x100113f8
+// "e_pirat"
+// STRING: Boarding 0x10011400
+// "b_france"
+// STRING: Boarding 0x1001140c
+// "e_france"
+// STRING: Boarding 0x10011418
+// "b_spain"
+// STRING: Boarding 0x10011420
+// "e_spain"
+// STRING: Boarding 0x10011428
+// "kayuta.cff"
+// STRING: Boarding 0x10011434
+// "model"
+// STRING: Boarding 0x1001143c
+// "ls"
+// STRING: Boarding 0x10011440
+// "resource\\worlds\\brd_moves.idf"
+// STRING: Boarding 0x10011460
+// "class"
+// STRING: Boarding 0x10011468
+// "class"
+// STRING: Boarding 0x10011470
+// "model"
+// STRING: Boarding 0x10011478
+// "resource\\worlds\\characters\\brd_mans.idf"
+// STRING: Boarding 0x100114a0
+// "engl"
+// STRING: Boarding 0x100114a8
+// "model"
+// STRING: Boarding 0x100114b0
+// "frnc"
+// STRING: Boarding 0x100114b8
+// "model"
+// STRING: Boarding 0x100114c0
+// "span"
+// STRING: Boarding 0x100114c8
+// "model"
+// STRING: Boarding 0x100114d0
+// "pira"
+// STRING: Boarding 0x100114d8
+// "model"
+// STRING: Boarding 0x100114e0
+// "othe"
+// STRING: Boarding 0x100114e8
+// "model"
+// STRING: Boarding 0x100114f0
+// "model"
+// STRING: Boarding 0x100114f8
+// "engl"
+// STRING: Boarding 0x10011500
+// "pira"
+// STRING: Boarding 0x10011508
+// "frnc"
+// STRING: Boarding 0x10011510
+// "span"
+// STRING: Boarding 0x10011518
+// "model"
+// STRING: Boarding 0x10011520
+// "models"
 // STRING: Boarding 0x10011528
 // "%i"
 // STRING: Boarding 0x1001152c
 // ".cff"
-// GLOBAL: Boarding 0x10011534
-char g_strLsModel[3];
-// GLOBAL: Boarding 0x10011538
-char g_strSwout[6];
-// GLOBAL: Boarding 0x10011540
-char g_strSwin[5];
-// GLOBAL: Boarding 0x10011548
-char g_strShader[7];
-// GLOBAL: Boarding 0x10011550
-char g_strLll[4];
-// GLOBAL: Boarding 0x10011554
-char g_strLll_2[4];
+// STRING: Boarding 0x10011534
+// "ls"
+// STRING: Boarding 0x10011538
+// "swout"
+// STRING: Boarding 0x10011540
+// "swin"
+// STRING: Boarding 0x10011548
+// "shader"
+// STRING: Boarding 0x10011550
+// "lll"
+// STRING: Boarding 0x10011554
+// "lll"
 // STRING: Boarding 0x10011558
 // "_"
-// GLOBAL: Boarding 0x1001155c
-char g_strS[2];
-// GLOBAL: Boarding 0x10011560
-char g_strRansack[8];
-// GLOBAL: Boarding 0x10011568
-char g_strLl[3];
-// GLOBAL: Boarding 0x1001156c
-char g_strSs[3];
-// GLOBAL: Boarding 0x10011570
-char g_strLl_2[3];
+// STRING: Boarding 0x1001155c
+// "s"
+// STRING: Boarding 0x10011560
+// "ransack"
+// STRING: Boarding 0x10011568
+// "ll"
+// STRING: Boarding 0x1001156c
+// "ss"
+// STRING: Boarding 0x10011570
+// "ll"
 // STRING: Boarding 0x10011574
 // "_"
-// GLOBAL: Boarding 0x10011578
-char g_strS_2[2];
-// GLOBAL: Boarding 0x1001157c
-char g_strRansack_2[8];
-// GLOBAL: Boarding 0x10011584
-char g_strLl_3[3];
-// GLOBAL: Boarding 0x10011588
-char g_strSs_2[3];
-// GLOBAL: Boarding 0x1001158c
-char g_strLl_4[3];
-// GLOBAL: Boarding 0x10011590
-char g_strS_3[2];
-// GLOBAL: Boarding 0x10011594
-char g_strBoardingBrdLeftTf[21];
-// GLOBAL: Boarding 0x100115ac
-char g_strBoardingBrdRightTf[22];
-// GLOBAL: Boarding 0x100115c4
-char g_strBoardingBrdMaskTf[21];
-// GLOBAL: Boarding 0x100115dc
-char g_strBoardingEngybrTf[20];
-// GLOBAL: Boarding 0x100115f0
-char g_strFontsFont10hTff[19];
-// GLOBAL: Boarding 0x10011604
-char g_strFontsFont10hTf[18];
-// GLOBAL: Boarding 0x10011618
-char g_strFormatInt_2[3];
-// GLOBAL: Boarding 0x1001161c
-char g_strFormatInt_3[3];
-// GLOBAL: Boarding 0x100116bc
-char g_strStoneStepLeft[11];
+// STRING: Boarding 0x10011578
+// "s"
+// STRING: Boarding 0x1001157c
+// "ransack"
+// STRING: Boarding 0x10011584
+// "ll"
+// STRING: Boarding 0x10011588
+// "ss"
+// STRING: Boarding 0x1001158c
+// "ll"
+// STRING: Boarding 0x10011590
+// "s"
+// STRING: Boarding 0x10011594
+// "boarding\\brd_left.tf"
+// STRING: Boarding 0x100115ac
+// "boarding\\brd_right.tf"
+// STRING: Boarding 0x100115c4
+// "boarding\\brd_mask.tf"
+// STRING: Boarding 0x100115dc
+// "boarding\\engybrr.tf"
+// STRING: Boarding 0x100115f0
+// "fonts\\_font10h.tff"
+// STRING: Boarding 0x10011604
+// "fonts\\_font10h.tf"
+// STRING: Boarding 0x10011618
+// "%i"
+// STRING: Boarding 0x1001161c
+// "%i"
+// STRING: Boarding 0x100116bc
+// "stonestepl"
 // GLOBAL: Boarding 0x100116c8
 char g_strWoodStepLeft[10];
-// GLOBAL: Boarding 0x100116d4
-char g_strStoneStepRight[11];
+// STRING: Boarding 0x100116d4
+// "stonestepr"
 // GLOBAL: Boarding 0x100116e0
 char g_strWoodStepRight[10];
 // GLOBAL: Boarding 0x100122d0

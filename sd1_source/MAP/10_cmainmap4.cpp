@@ -37,12 +37,12 @@ void CMainMap::OpenIsland(char *_NewIslandName, BOOL set_ship)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logOpenIslandByName);
+        g_log->AppendTrace("void CMainMap::OpenIsland(char *_NewIslandName,BOOL set_ship)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logOpenIslandByName);
+        g_log->AppendTrace("void CMainMap::OpenIsland(char *_NewIslandName,BOOL set_ship)");
         throw;
     }
 }
@@ -70,12 +70,12 @@ void CMainMap::OpenIsland(long i, long cell)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logOpenIslandByIndex);
+        g_log->AppendTrace("void CMainMap::OpenIsland(long i, long cell)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logOpenIslandByIndex);
+        g_log->AppendTrace("void CMainMap::OpenIsland(long i, long cell)");
         throw;
     }
 }
@@ -171,12 +171,12 @@ BOOL CMainMap::ProcessMessage(LPBYTE pMData)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logProcessMessageData);
+        g_log->AppendTrace("BOOL CMainMap::ProcessMessage(LPBYTE pMData)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logProcessMessageData);
+        g_log->AppendTrace("BOOL CMainMap::ProcessMessage(LPBYTE pMData)");
         throw;
     }
 }
@@ -284,12 +284,12 @@ BOOL CMainMap::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logProcessMessage);
+        g_log->AppendTrace("BOOL CMainMap::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logProcessMessage);
+        g_log->AppendTrace("BOOL CMainMap::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
         throw;
     }
 }
@@ -306,8 +306,7 @@ void CMainMap::DrawIslands()
         MapBlitScaled(m_canvasSurface, m_backgroundSurface, &m_editIsland->m_rect, 0, 0, 0);
         int textWidth;
         int textHeight;
-        g_font->MeasureText(m_editIsland->m_fontName, m_editIsland->m_fontSize, 1, g_islandListMeasureChars, &textWidth,
-                            &textHeight);
+        g_font->MeasureText(m_editIsland->m_fontName, m_editIsland->m_fontSize, 1, "WICKED", &textWidth, &textHeight);
         int lineNo = 0;
         int slot = m_scroll->m_scrollPos;
         for (; slot < m_scroll->m_scrollPos + m_scroll->m_pageSize; ++slot)
@@ -325,8 +324,7 @@ void CMainMap::DrawIslands()
                 MapBlitRect(m_canvasSurface, g_highlightTexture, &rc, 0);
             }
             MapDrawText(g_font, m_editIsland->m_fontName, m_editIsland->m_fontSize, m_canvasSurface, x, y, 0, 1,
-                        (COLORREF)m_editIsland->m_color, g_islandListTextFormat,
-                        m_islands[m_visibleIslands[slot]].displayName);
+                        (COLORREF)m_editIsland->m_color, "%s", m_islands[m_visibleIslands[slot]].displayName);
             ++lineNo;
         }
         m_redraw = 1;
@@ -334,12 +332,12 @@ void CMainMap::DrawIslands()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logDrawIslands);
+        g_log->AppendTrace("void CMainMap::DrawIslands()");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logDrawIslands);
+        g_log->AppendTrace("void CMainMap::DrawIslands()");
         throw;
     }
 }
@@ -354,8 +352,7 @@ void CMainMap::DrawAnchors()
         MapBlitScaled(m_canvasSurface, m_backgroundSurface, &m_editAnchor->m_rect, 0, 0, 0);
         int drawWidth;
         int drawHeight;
-        g_font->MeasureText(m_editAnchor->m_fontName, m_editAnchor->m_fontSize, 1, g_anchorListMeasureChars, &drawWidth,
-                            &drawHeight);
+        g_font->MeasureText(m_editAnchor->m_fontName, m_editAnchor->m_fontSize, 1, "WICKED", &drawWidth, &drawHeight);
         int linePos = 0;
         for (int i = 0; i < m_anchorCount; ++i)
         {
@@ -370,7 +367,7 @@ void CMainMap::DrawAnchors()
                 MapBlitRect(m_canvasSurface, g_highlightTexture, &highlightBox, 0);
             }
             MapDrawText(g_font, m_editAnchor->m_fontName, m_editAnchor->m_fontSize, m_canvasSurface, x, y, 0, 1,
-                        (COLORREF)m_editAnchor->m_color, g_anchorListTextFormat, m_anchors[i].pos);
+                        (COLORREF)m_editAnchor->m_color, "%s", m_anchors[i].pos);
             ++linePos;
         }
         m_redraw = 1;
@@ -378,12 +375,12 @@ void CMainMap::DrawAnchors()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logDrawAnchors);
+        g_log->AppendTrace("void CMainMap::DrawAnchors()");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logDrawAnchors);
+        g_log->AppendTrace("void CMainMap::DrawAnchors()");
         throw;
     }
 }
@@ -419,12 +416,12 @@ void CMainMap::DrawIslandsFlags()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logDrawIslandsFlags);
+        g_log->AppendTrace("void CMainMap::DrawIslandsFlags()");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logDrawIslandsFlags);
+        g_log->AppendTrace("void CMainMap::DrawIslandsFlags()");
         throw;
     }
 }

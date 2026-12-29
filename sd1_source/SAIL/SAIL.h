@@ -381,14 +381,6 @@ extern byte g_scaleReady;
 extern float g_colorScaleLod1[15];
 extern byte g_scaleReadyLod1;
 
-extern char g_coordinatorInit[];
-extern char g_coordinator[];
-extern char g_sailInit[];
-extern char g_sail[];
-extern char g_sailclothInit[];
-extern char g_sailcloth[];
-extern char g_resourceDesc[];
-
 void InitNoise();
 
 #endif

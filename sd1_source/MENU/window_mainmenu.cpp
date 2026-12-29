@@ -40,7 +40,7 @@ void MainMenuWindow::Create()
     char Buffer[256];
 
     m_ui2d = new UI_2D(g_vapi, 0);
-    m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey(g_strMainMenu, g_strBackground_4), g_pathPrefix);
+    m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey("MainMenu", "background"), g_pathPrefix);
     m_offsetX = 0;
     m_offsetY = 0;
     m_ui2d->SetViewport(0, 0);
@@ -56,32 +56,32 @@ void MainMenuWindow::Create()
     MENU_UI_SLOT *title = &m_titles[0];
     while (i < 0x40)
     {
-        sprintf(Buffer, g_strTitleD_4, i);
-        if (!ParseTextFormatSlot(g_strMainMenu_2, Buffer, m_backgroundSurface, title))
+        sprintf(Buffer, "title%d", i);
+        if (!ParseTextFormatSlot("MainMenu", Buffer, m_backgroundSurface, title))
             break;
         ++i;
         ++title;
     }
 
-    LoadLayoutRect(g_strMainMenu_3, g_strRamka_2, -1, 0, 0, m_backgroundSurface, 0);
+    LoadLayoutRect("MainMenu", "Ramka", -1, 0, 0, m_backgroundSurface, 0);
 
-    CreateLayoutButton(g_strMainMenu_4, g_strLbNewGame, m_backgroundSurface, 0, 0, 15, (int)MainMenuButtonNotify,
-                       (int)this, &m_buttonSlots[0], m_ui2d);
-    CreateLayoutButton(g_strMainMenu_5, g_strLbLoadGame, m_backgroundSurface, 1, 0, 15, (int)MainMenuButtonNotify,
-                       (int)this, &m_buttonSlots[1], m_ui2d);
-    CreateLayoutButton(g_strMainMenu_6, g_strLbSaveGame, m_backgroundSurface, 2, 0, 15, (int)MainMenuButtonNotify,
-                       (int)this, &m_buttonSlots[2], m_ui2d);
-    CreateLayoutButton(g_strMainMenu_7, g_strLbResumegame, m_backgroundSurface, 3, 0, 15, (int)MainMenuButtonNotify,
-                       (int)this, &m_buttonSlots[3], m_ui2d);
-    CreateLayoutButton(g_strMainMenu_8, g_strLbOptions, m_backgroundSurface, 4, 0, 15, (int)MainMenuButtonNotify,
-                       (int)this, &m_buttonSlots[4], m_ui2d);
-    CreateLayoutButton(g_strMainMenu_9, g_strLbCredits, m_backgroundSurface, 5, 0, 15, (int)MainMenuButtonNotify,
-                       (int)this, &m_buttonSlots[5], m_ui2d);
-    CreateLayoutButton(g_strMainMenu_10, g_strLbExit_3, m_backgroundSurface, 6, 0, 15, (int)MainMenuButtonNotify,
-                       (int)this, &m_buttonSlots[6], m_ui2d);
+    CreateLayoutButton("MainMenu", "lb_NewGame", m_backgroundSurface, 0, 0, 15, (int)MainMenuButtonNotify, (int)this,
+                       &m_buttonSlots[0], m_ui2d);
+    CreateLayoutButton("MainMenu", "lb_LoadGame", m_backgroundSurface, 1, 0, 15, (int)MainMenuButtonNotify, (int)this,
+                       &m_buttonSlots[1], m_ui2d);
+    CreateLayoutButton("MainMenu", "lb_SaveGame", m_backgroundSurface, 2, 0, 15, (int)MainMenuButtonNotify, (int)this,
+                       &m_buttonSlots[2], m_ui2d);
+    CreateLayoutButton("MainMenu", "lb_resumegame", m_backgroundSurface, 3, 0, 15, (int)MainMenuButtonNotify, (int)this,
+                       &m_buttonSlots[3], m_ui2d);
+    CreateLayoutButton("MainMenu", "lb_Options", m_backgroundSurface, 4, 0, 15, (int)MainMenuButtonNotify, (int)this,
+                       &m_buttonSlots[4], m_ui2d);
+    CreateLayoutButton("MainMenu", "lb_Credits", m_backgroundSurface, 5, 0, 15, (int)MainMenuButtonNotify, (int)this,
+                       &m_buttonSlots[5], m_ui2d);
+    CreateLayoutButton("MainMenu", "lb_Exit", m_backgroundSurface, 6, 0, 15, (int)MainMenuButtonNotify, (int)this,
+                       &m_buttonSlots[6], m_ui2d);
 
-    g_menuPath->ReadKey(g_strMainMenu_11, g_strExitConfirmKey, m_exitText);
-    g_menuPath->GetKey(g_strMainMenu_12, g_strTNewGame, m_newGameText);
+    g_menuPath->ReadKey("MainMenu", "t_Exit", m_exitText);
+    g_menuPath->GetKey("MainMenu", "t_NewGame", m_newGameText);
     m_currentButton = 0;
 }
 
@@ -248,10 +248,10 @@ void __fastcall MainMenuButtonNotify(CButton *button, MainMenuWindow *window)
                 }
                 else
                 {
-                    SetFileAttributesA(g_strMapDataFile, 0x80);
-                    SetFileAttributesA(g_strResourceIniMapparamIni, 0x80);
-                    CopyFileA(g_strMapDataBackup, g_strMapDataTarget, 0);
-                    CopyFileA(g_strResourceIniMapparamCpy, g_strResourceIniMapparamIni_2, 0);
+                    SetFileAttributesA("RESOURCE\\IMAGES\\MAP\\map.dat", 0x80);
+                    SetFileAttributesA("RESOURCE\\INI\\mapparam.ini", 0x80);
+                    CopyFileA("RESOURCE\\IMAGES\\MAP\\map.cpy", "RESOURCE\\IMAGES\\MAP\\map.dat", 0);
+                    CopyFileA("RESOURCE\\INI\\mapparam.cpy", "RESOURCE\\INI\\mapparam.ini", 0);
                     if (g_gameObject)
                     {
                         reinterpret_cast<PLAYER *>(g_gameObject)->m_ship.m_hullCur =
@@ -301,10 +301,10 @@ void __fastcall MainMenuConfirmNotify(int data, int button)
             }
             else
             {
-                SetFileAttributesA(g_strMapDataFile, 0x80);
-                SetFileAttributesA(g_strResourceIniMapparamIni, 0x80);
-                CopyFileA(g_strMapDataBackup, g_strMapDataTarget, 0);
-                CopyFileA(g_strResourceIniMapparamCpy, g_strResourceIniMapparamIni_2, 0);
+                SetFileAttributesA("RESOURCE\\IMAGES\\MAP\\map.dat", 0x80);
+                SetFileAttributesA("RESOURCE\\INI\\mapparam.ini", 0x80);
+                CopyFileA("RESOURCE\\IMAGES\\MAP\\map.cpy", "RESOURCE\\IMAGES\\MAP\\map.dat", 0);
+                CopyFileA("RESOURCE\\INI\\mapparam.cpy", "RESOURCE\\INI\\mapparam.ini", 0);
                 if (g_gameObject)
                 {
                     reinterpret_cast<PLAYER *>(g_gameObject)->m_ship.m_hullCur =

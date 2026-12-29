@@ -74,7 +74,7 @@ LOCALIZED_PATH::LOCALIZED_PATH(const char *file, const char *dir, const char *la
         strcpy(m_language, lang);
     m_ini[0] = 0;
     if (lang)
-        sprintf(m_ini, g_strResourceTextsIniInterfaceIni, lang);
+        sprintf(m_ini, "RESOURCE\\TEXTS\\%s\\INI\\interface.ini", lang);
 }
 
 // 0x10010090
@@ -87,7 +87,7 @@ void LOCALIZED_PATH::ResolveIni(char *source)
     char keyName[1024];
     char returned[1024];
     memset(destination, 0, sizeof(destination));
-    const char *mark = FindMarker(source, g_iniHashMarker);
+    const char *mark = FindMarker(source, "#");
     if (mark)
     {
         const char *cursor = source;
@@ -114,9 +114,9 @@ void LOCALIZED_PATH::ResolveIni(char *source)
                 cursor = 0;
             }
             returned[0] = 0;
-            GetPrivateProfileStringA(g_strIniMainSection, keyName, g_defaultStrings, returned, 0x400, m_ini);
+            GetPrivateProfileStringA("main", keyName, g_defaultStrings, returned, 0x400, m_ini);
             strcat(destination, returned);
-            mark = FindMarker(cursor, g_iniNextMarker);
+            mark = FindMarker(cursor, "#");
         } while (mark);
         if (cursor)
             strcat(destination, cursor);
@@ -131,7 +131,7 @@ void LOCALIZED_PATH::ResolveHashString(char *buffer, const char *text)
 {
     if (buffer && text)
     {
-        sprintf(buffer, g_strFormatHashTag_13, text);
+        sprintf(buffer, "#%s#", text);
         ResolveIni(buffer);
     }
 }
@@ -148,7 +148,7 @@ void LOCALIZED_PATH::ResolveAt(const char *app, char *source)
     char keyName[1024];
     memset(destination, 0, sizeof(destination));
     const char *segmentResume = source;
-    const char *marker = FindMarker(segmentResume, g_atMarker);
+    const char *marker = FindMarker(segmentResume, "@");
     if (marker)
     {
         do
@@ -199,7 +199,7 @@ void LOCALIZED_PATH::ResolveAt(const char *app, char *source)
                 strcpy(returned, expanded);
             }
             strcat(destination, returned);
-            marker = FindMarker(marker, g_atNextMarker);
+            marker = FindMarker(marker, "@");
         } while (marker);
         if (segmentResume)
             strcat(destination, segmentResume);
@@ -385,7 +385,7 @@ void LOCALIZED_PATH::GetRectKey(const char *app, const char *key, int *out, floa
         strcpy(tmp, expanded);
     }
 
-    sscanf(tmp, g_strFormatInt4, out, out + 1, out + 2, out + 3);
+    sscanf(tmp, "%d,%d,%d,%d", out, out + 1, out + 2, out + 3);
     out[0] = (int)(out[0] * sx);
     out[1] = (int)(out[1] * sy);
     out[2] = (int)(out[2] * sx);
@@ -423,7 +423,7 @@ void LOCALIZED_PATH::GetRect(const char *app, const char *key, int *out)
     }
 
     int left, top, width, height;
-    sscanf(tmp, g_strFormatInt4_0, &left, &top, &width, &height);
+    sscanf(tmp, "%d,%d,%d,%d", &left, &top, &width, &height);
     out[0] = left;
     out[1] = top;
     out[2] = width + left;
@@ -461,7 +461,7 @@ void LOCALIZED_PATH::GetRectEx(const char *app, const char *key, int *out, float
     }
 
     int left, top, width, height;
-    sscanf(tmp, g_strFormatInt4_0, &left, &top, &width, &height);
+    sscanf(tmp, "%d,%d,%d,%d", &left, &top, &width, &height);
     out[0] = (int)((double)left * sx);
     out[1] = (int)((double)top * sy);
     out[2] = (int)((double)(width + left) * sx);
@@ -499,7 +499,7 @@ void LOCALIZED_PATH::GetRectWithText(const char *app, const char *key, int *out,
     }
 
     int left, top, width, height;
-    sscanf(tmp, g_strFormatInt4Str, &left, &top, &width, &height, extra);
+    sscanf(tmp, "%d,%d,%d,%d,%s", &left, &top, &width, &height, extra);
     out[0] = left;
     out[1] = top;
     out[2] = width + left;
@@ -535,7 +535,7 @@ int LOCALIZED_PATH::GetPair(const char *app, const char *key, int *out)
         }
         strcpy(tmp, expanded);
     }
-    return sscanf(tmp, g_strFormatInt2_5, out, out + 1);
+    return sscanf(tmp, "%d,%d", out, out + 1);
 }
 
 // 0x10010FB0
@@ -567,7 +567,7 @@ void LOCALIZED_PATH::GetPairScaled(const char *app, const char *key, int *out, f
         }
         strcpy(tmp, expanded);
     }
-    sscanf(tmp, g_strFormatInt2_5, out, out + 1);
+    sscanf(tmp, "%d,%d", out, out + 1);
     // Reference bug: the shipped function takes sy but scales both axes by sx.
     // Keep this behavior to match the original binary.
     out[0] = (int)((double)out[0] * sx);

@@ -283,21 +283,20 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
                 m_nearIsland = nearIslandPos;
                 if (m_islands[nearIslandPos].nation >= 0)
                 {
-                    sprintf(nationBuf, g_islandMessageNationTemplate,
-                            g_worldData.m_nations[m_islands[nearIslandPos].nation].m_name);
+                    sprintf(nationBuf, "#map%s#", g_worldData.m_nations[m_islands[nearIslandPos].nation].m_name);
                     g_path->ResolveTemplate(nationBuf);
                     sprintf(source, m_messages[8].text, m_islands[nearIslandPos].displayName, nationBuf);
                 }
                 else
                 {
-                    strcpy(format, g_islandNoNationTemplate);
+                    strcpy(format, "#MapparamIslandNoNation#");
                     g_path->ResolveTemplate(format);
                     sprintf(source, format, m_islands[nearIslandPos].displayName);
                 }
                 if (m_suppressIslandMessage == 0)
                 {
                     SetMessages(1, 8, source);
-                    g_soundApi->PlaySoundByName(g_soundMapIsland, 0, 0);
+                    g_soundApi->PlaySoundByName("mapisland", 0, 0);
                 }
             }
             m_nearIsland = nearIslandPos;
@@ -308,7 +307,7 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
                 || m_cachedDays != ((MAP_PLAYER_TIME *)&g_player->m_date)->m_day
                 || m_cachedMonths != ((MAP_PLAYER_TIME *)&g_player->m_date)->m_month)
             {
-                sprintf(source, g_intAndStringFormat, ((MAP_PLAYER_TIME *)&g_player->m_date)->m_day,
+                sprintf(source, "%d %s", ((MAP_PLAYER_TIME *)&g_player->m_date)->m_day,
                         g_monthTable[((MAP_PLAYER_TIME *)&g_player->m_date)->m_month]);
                 m_editTime->SetText(source);
                 memcpy(&m_cachedSeconds, &((MAP_PLAYER_TIME *)&g_player->m_date)->m_milliseconds, 6 * sizeof(int));
@@ -327,24 +326,23 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
         {
             if ((unsigned)((MAP_PLAYER_TIME *)&g_player->m_date)->m_minute < 10)
             {
-                sprintf(source, g_timeFormatSingleDigitMinute, ((MAP_PLAYER_TIME *)&g_player->m_date)->m_day,
+                sprintf(source, "%d %s\x0a%d:0%d %s", ((MAP_PLAYER_TIME *)&g_player->m_date)->m_day,
                         g_monthTable[((MAP_PLAYER_TIME *)&g_player->m_date)->m_month],
                         (unsigned)((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour >= 12
                             ? ((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour - 12
                             : ((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour,
                         ((MAP_PLAYER_TIME *)&g_player->m_date)->m_minute,
-                        (unsigned)((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour >= 12 ? g_periodPm : g_periodAm);
+                        (unsigned)((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour >= 12 ? "pm" : "am");
             }
             else
             {
-                sprintf(source, g_timeFormatDoubleDigitMinute, ((MAP_PLAYER_TIME *)&g_player->m_date)->m_day,
+                sprintf(source, "%d %s\x0a%d:%d %s", ((MAP_PLAYER_TIME *)&g_player->m_date)->m_day,
                         g_monthTable[((MAP_PLAYER_TIME *)&g_player->m_date)->m_month],
                         (unsigned)((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour >= 12
                             ? ((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour - 12
                             : ((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour,
                         ((MAP_PLAYER_TIME *)&g_player->m_date)->m_minute,
-                        (unsigned)(unsigned)((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour >= 12 ? g_periodPmUnused
-                                                                                                 : g_periodAmUnused);
+                        (unsigned)(unsigned)((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour >= 12 ? "pm" : "am");
             }
             m_editTime->SetText(source);
             memcpy(&m_cachedSeconds, &((MAP_PLAYER_TIME *)&g_player->m_date)->m_milliseconds, 6 * sizeof(int));
@@ -371,7 +369,7 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
                     if (m_lastWeek != week)
                     {
                         m_lastWeek = week;
-                        g_soundApi->PlaySoundByName(g_soundMapWeek, 0, 0);
+                        g_soundApi->PlaySoundByName("mapweek", 0, 0);
                         if (m_crewAngryFlag != 0 && week != 0)
                         {
                             TryBunt();
@@ -397,12 +395,12 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logExecute);
+        g_log->AppendTrace("BOOL CMainMap::Execute(DWORD DeltaTime)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logExecute);
+        g_log->AppendTrace("BOOL CMainMap::Execute(DWORD DeltaTime)");
         throw;
     }
 }

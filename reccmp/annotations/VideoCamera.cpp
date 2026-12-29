@@ -115,56 +115,56 @@
 // LIBRARY: VideoCamera 0x10005c29 SYMBOL
 // _DllMain@12
 
-// GLOBAL: VideoCamera 0x1000b030
-char g_ll[3];
-// GLOBAL: VideoCamera 0x1000b034
-char g_target[7];
-// GLOBAL: VideoCamera 0x1000b03c
-char g_island[7];
-// GLOBAL: VideoCamera 0x1000b044
-char g_model[6];
-// GLOBAL: VideoCamera 0x1000b04c
-char g_fort[5];
-// GLOBAL: VideoCamera 0x1000b054
-char g_sea[4];
-// GLOBAL: VideoCamera 0x1000b058
-char g_lKeyDown[2];
-// GLOBAL: VideoCamera 0x1000b05c
-char g_llEnter[3];
-// GLOBAL: VideoCamera 0x1000b060
-char g_llLeave[3];
-// GLOBAL: VideoCamera 0x1000b064
-char g_ship[5];
-// GLOBAL: VideoCamera 0x1000b06c
-char g_fireFmt[13];
-// GLOBAL: VideoCamera 0x1000b07c
-char g_cannonball[11];
-// GLOBAL: VideoCamera 0x1000b088
-char g_videoFmt[13];
-// GLOBAL: VideoCamera 0x1000b098
-char g_lRecordStart[2];
-// GLOBAL: VideoCamera 0x1000b09c
-char g_lRecordStop[2];
-// GLOBAL: VideoCamera 0x1000b0a0
-char g_lKeyUp[2];
-// GLOBAL: VideoCamera 0x1000b0a4
-char g_llMsg[3];
-// GLOBAL: VideoCamera 0x1000b0a8
-char g_targetMsg[7];
-// GLOBAL: VideoCamera 0x1000b0b0
-char g_llMsg2[3];
-// GLOBAL: VideoCamera 0x1000b0b4
-char g_seaMsg[4];
-// GLOBAL: VideoCamera 0x1000b0b8
-char g_arial[6];
-// GLOBAL: VideoCamera 0x1000b0c0
-char g_frames[11];
-// GLOBAL: VideoCamera 0x1000b0cc
-char g_size[14];
-// GLOBAL: VideoCamera 0x1000b0dc
-char g_record[7];
-// GLOBAL: VideoCamera 0x1000b0e4
-char g_aviName[15];
+// STRING: VideoCamera 0x1000b030
+// "ll"
+// STRING: VideoCamera 0x1000b034
+// "target"
+// STRING: VideoCamera 0x1000b03c
+// "island"
+// STRING: VideoCamera 0x1000b044
+// "model"
+// STRING: VideoCamera 0x1000b04c
+// "fort"
+// STRING: VideoCamera 0x1000b054
+// "sea"
+// STRING: VideoCamera 0x1000b058
+// "l"
+// STRING: VideoCamera 0x1000b05c
+// "ll"
+// STRING: VideoCamera 0x1000b060
+// "ll"
+// STRING: VideoCamera 0x1000b064
+// "ship"
+// STRING: VideoCamera 0x1000b06c
+// "l_fff_fff_ff"
+// STRING: VideoCamera 0x1000b07c
+// "cannonball"
+// STRING: VideoCamera 0x1000b088
+// "video_%x.avi"
+// STRING: VideoCamera 0x1000b098
+// "l"
+// STRING: VideoCamera 0x1000b09c
+// "l"
+// STRING: VideoCamera 0x1000b0a0
+// "l"
+// STRING: VideoCamera 0x1000b0a4
+// "ll"
+// STRING: VideoCamera 0x1000b0a8
+// "target"
+// STRING: VideoCamera 0x1000b0b0
+// "ll"
+// STRING: VideoCamera 0x1000b0b4
+// "sea"
+// STRING: VideoCamera 0x1000b0b8
+// "Arial"
+// STRING: VideoCamera 0x1000b0c0
+// "Frames: %d"
+// STRING: VideoCamera 0x1000b0cc
+// "Size: %.1f Mb"
+// STRING: VideoCamera 0x1000b0dc
+// "Record"
+// STRING: VideoCamera 0x1000b0e4
+// "Sea Dogs video"
 
 // GLOBAL: VideoCamera 0x1000bdfc
 int _errno;

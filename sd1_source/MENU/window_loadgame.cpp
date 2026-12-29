@@ -48,7 +48,7 @@ void LoadGameWindow::Create()
     char Buffer[256];
 
     m_ui2d = new UI_2D(g_vapi, 0);
-    m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey(g_strLoadGame, g_strBackground_3), g_pathPrefix);
+    m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey("LoadGame", "background"), g_pathPrefix);
     m_offsetX = 0;
     m_offsetY = 0;
     m_ui2d->SetViewport(0, 0);
@@ -60,55 +60,55 @@ void LoadGameWindow::Create()
     g_api2d->ReleaseSprite(m_backgroundSurface);
     m_backgroundSurface = backgroundSurface;
 
-    CreateLayoutButton(g_strLoadGame_2, g_strLbLoad, m_backgroundSurface, 1, 0, 15, (int)LoadGameButtonNotify,
-                       (int)this, &m_buttonSlots[1], m_ui2d);
-    CreateLayoutButton(g_strLoadGame_3, g_strLbDelete, m_backgroundSurface, 4, 0, 15, (int)LoadGameButtonNotify,
-                       (int)this, &m_buttonSlots[4], m_ui2d);
-    CreateLayoutButton(g_strLoadGame_4, g_strLbExit_2, m_backgroundSurface, 0, 0, 15, (int)LoadGameButtonNotify,
-                       (int)this, &m_buttonSlots[0], m_ui2d);
-    CreateLayoutButton(g_strSaveGame, g_strLbScrollUp_2, m_backgroundSurface, 2, 0, 15, (int)LoadGameButtonNotify,
-                       (int)this, &m_buttonSlots[2], m_ui2d);
-    CreateLayoutButton(g_strSaveGame_2, g_strLbScrollDown_2, m_backgroundSurface, 3, 0, 15, (int)LoadGameButtonNotify,
-                       (int)this, &m_buttonSlots[3], m_ui2d);
+    CreateLayoutButton("LoadGame", "lb_Load", m_backgroundSurface, 1, 0, 15, (int)LoadGameButtonNotify, (int)this,
+                       &m_buttonSlots[1], m_ui2d);
+    CreateLayoutButton("LoadGame", "lb_Delete", m_backgroundSurface, 4, 0, 15, (int)LoadGameButtonNotify, (int)this,
+                       &m_buttonSlots[4], m_ui2d);
+    CreateLayoutButton("LoadGame", "lb_Exit", m_backgroundSurface, 0, 0, 15, (int)LoadGameButtonNotify, (int)this,
+                       &m_buttonSlots[0], m_ui2d);
+    CreateLayoutButton("SaveGame", "lb_ScrollUp", m_backgroundSurface, 2, 0, 15, (int)LoadGameButtonNotify, (int)this,
+                       &m_buttonSlots[2], m_ui2d);
+    CreateLayoutButton("SaveGame", "lb_ScrollDown", m_backgroundSurface, 3, 0, 15, (int)LoadGameButtonNotify, (int)this,
+                       &m_buttonSlots[3], m_ui2d);
 
-    m_editFiles = (CEdit *)CreateLayoutTextPanel(g_strLoadGame_5, g_strEditFiles, m_backgroundSurface, 1,
+    m_editFiles = (CEdit *)CreateLayoutTextPanel("LoadGame", "EditFiles", m_backgroundSurface, 1,
                                                  (int)LoadGameEditFilesNotify, (int)this, m_ui2d);
-    m_editFileName = (CEdit *)CreateLayoutTextPanel(g_strSaveGame_3, g_strEditFileName, m_backgroundSurface, 2,
+    m_editFileName = (CEdit *)CreateLayoutTextPanel("SaveGame", "EditFileName", m_backgroundSurface, 2,
                                                     (int)LoadGameEditFileNameNotify, (int)this, m_ui2d);
-    m_editFileText = (CEdit *)CreateLayoutTextPanel(g_strSaveGame_4, g_strEditFileText, m_backgroundSurface, 3,
+    m_editFileText = (CEdit *)CreateLayoutTextPanel("SaveGame", "EditFileText", m_backgroundSurface, 3,
                                                     (int)LoadGameEditTextNotify, (int)this, m_ui2d);
-    m_editDesc = (CEdit *)CreateLayoutTextPanel(g_strSaveGame_5, g_strEditDesc, m_backgroundSurface, 4,
+    m_editDesc = (CEdit *)CreateLayoutTextPanel("SaveGame", "EditDesc", m_backgroundSurface, 4,
                                                 (int)LoadGameEditTextNotify, (int)this, m_ui2d);
 
-    m_scrollBox = (CScrollBar *)CreateLayoutEditBox(g_strLoadGame_6, g_strScrollFiles, m_backgroundSurface, m_ui2d, 0,
+    m_scrollBox = (CScrollBar *)CreateLayoutEditBox("LoadGame", "scroll_files", m_backgroundSurface, m_ui2d, 0,
                                                     &m_scrollLayout, (int)MenuEmptyCallback, (int)this);
 
     int i = 0;
     MENU_UI_SLOT *title = &m_titles[0];
     while (i < 0x40)
     {
-        sprintf(Buffer, g_strTitleD_3, i);
-        if (!ParseTextFormatSlot(g_strLoadGame_7, Buffer, m_backgroundSurface, title))
+        sprintf(Buffer, "title%d", i);
+        if (!ParseTextFormatSlot("LoadGame", Buffer, m_backgroundSurface, title))
             break;
         ++i;
         ++title;
     }
 
     m_count = 0;
-    LoadLayoutRect(g_strLoadGame_8, g_strRamka, -1, 0, 0, m_backgroundSurface, 0);
+    LoadLayoutRect("LoadGame", "Ramka", -1, 0, 0, m_backgroundSurface, 0);
 
-    g_menuPath->GetRect(g_strSaveGame_6, g_strIconsRect, &m_iconsRect, g_uiScaleX, g_uiScaleY);
-    m_icons[0] = LoadImageCached(g_menuPath->GetKey(g_strSaveGame_7, g_strIcon1), g_pathPrefix);
-    m_icons[1] = LoadImageCached(g_menuPath->GetKey(g_strSaveGame_8, g_strIcon2), g_pathPrefix);
+    g_menuPath->GetRect("SaveGame", "IconsRect", &m_iconsRect, g_uiScaleX, g_uiScaleY);
+    m_icons[0] = LoadImageCached(g_menuPath->GetKey("SaveGame", "icon1"), g_pathPrefix);
+    m_icons[1] = LoadImageCached(g_menuPath->GetKey("SaveGame", "icon2"), g_pathPrefix);
     g_api2d->GetSpriteRect(m_icons[0], &m_iconRect);
     m_iconRect.right += 10;
     m_columns = (m_iconsRect.right - m_iconsRect.left) / m_iconRect.right;
     m_rows = (m_iconsRect.bottom - m_iconsRect.top) / m_iconRect.bottom;
-    g_menuPath->GetIntList(g_strSaveGame_9, g_strSavespriteRect, (int *)&m_spriteRect);
-    g_menuPath->GetIntList(g_strSaveGame_10, g_strFileNameRect, (int *)&m_fileNameRect);
-    g_menuPath->GetIntList(g_strSaveGame_11, g_strFileTextRect, (int *)&m_fileTextRect);
+    g_menuPath->GetIntList("SaveGame", "savesprite_rect", (int *)&m_spriteRect);
+    g_menuPath->GetIntList("SaveGame", "FileNameRect", (int *)&m_fileNameRect);
+    g_menuPath->GetIntList("SaveGame", "FileTextRect", (int *)&m_fileTextRect);
 
-    strcpy(m_deleteFormat, g_strSaveTDelete);
+    strcpy(m_deleteFormat, "#SaveTDelete#");
     g_menuPath->GetText(m_deleteFormat);
 }
 
@@ -123,7 +123,7 @@ int LoadGameWindow::RefreshFiles()
     }
 
     WIN32_FIND_DATAA findData;
-    HANDLE hFind = FindFirstFileA(g_strResourceSavesSav, &findData);
+    HANDLE hFind = FindFirstFileA("RESOURCE\\SAVES\\*.sav", &findData);
     memset(m_saveFiles, 0, sizeof(m_saveFiles));
     m_count = 0;
     if (hFind != INVALID_HANDLE_VALUE)
@@ -134,10 +134,10 @@ int LoadGameWindow::RefreshFiles()
             strncpy(m_saveFiles[m_count].name, findData.cFileName, strlen(findData.cFileName) - 4);
 
             char Buffer[256];
-            sprintf(Buffer, g_strSavesSTga, m_saveFiles[m_count].name);
+            sprintf(Buffer, "..\\SAVES\\%s.tga", m_saveFiles[m_count].name);
             m_saveFiles[m_count].surface = LoadImageUncached(Buffer, g_loadPreviewPrefix);
-            sprintf(Buffer, g_strResourceSavesSTxt, m_saveFiles[m_count].name);
-            FILE *file = fopen(Buffer, g_strRb);
+            sprintf(Buffer, "RESOURCE\\SAVES\\%s.txt", m_saveFiles[m_count].name);
+            FILE *file = fopen(Buffer, "rb");
             if (file)
             {
                 fread(m_saveFiles[m_count].description, 1, 0x100, file);
@@ -179,15 +179,15 @@ int LoadGameWindow::DeleteSelectedFile()
         return m_selected;
 
     char Buffer[256];
-    sprintf(Buffer, g_strResourceSavesSSav, m_saveFiles[m_selected].name);
+    sprintf(Buffer, "RESOURCE\\SAVES\\%s.sav", m_saveFiles[m_selected].name);
     int result = DeleteFileA(Buffer);
     if (result)
         m_refresh = 1;
-    sprintf(Buffer, g_strResourceSavesSTga, m_saveFiles[m_selected].name);
+    sprintf(Buffer, "RESOURCE\\SAVES\\%s.tga", m_saveFiles[m_selected].name);
     result = DeleteFileA(Buffer);
     if (result)
         m_refresh = 1;
-    sprintf(Buffer, g_strResourceSavesSTxt_2, m_saveFiles[m_selected].name);
+    sprintf(Buffer, "RESOURCE\\SAVES\\%s.txt", m_saveFiles[m_selected].name);
     result = DeleteFileA(Buffer);
     if (result)
         m_refresh = 1;
@@ -336,7 +336,7 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
                     if (point.x < x || point.x > x + m_iconRect.right || point.y < y || point.y > y + m_iconRect.bottom)
                         continue;
 
-                    g_soundApi->PlaySoundByName(g_strClick, 0, 0);
+                    g_soundApi->PlaySoundByName("click", 0, 0);
                     DWORD elapsed = GetTickCount() - m_lastClickTick;
                     m_lastClickTick = GetTickCount();
                     if (m_selected == index && elapsed <= 0x190)
@@ -401,7 +401,7 @@ void LoadGameWindow::RenderFiles()
     DrawImageClippedToSurface(m_screenSurface, m_backgroundSurface, &m_iconsRect, 0, 0, 0);
     int measuredWidth;
     int measuredHeight;
-    g_menuFont->MeasureText(fontName, fontSize, 1, g_strWicked, &measuredWidth, &measuredHeight);
+    g_menuFont->MeasureText(fontName, fontSize, 1, "WICKED", &measuredWidth, &measuredHeight);
 
     RECT rc;
     for (int row = m_scrollBox->m_scrollPos; row < m_scrollBox->m_scrollPos + m_rows; ++row)
@@ -516,11 +516,11 @@ void __fastcall LoadGameEditFilesNotify(CEdit *panel, LoadGameWindow *window)
             {
                 window->m_selected = index;
                 window->RenderFiles();
-                g_soundApi->PlaySoundByName(g_strClick_2, 0, 0);
+                g_soundApi->PlaySoundByName("click", 0, 0);
             }
             else if (elapsed <= 0x190)
             {
-                g_soundApi->PlaySoundByName(g_strClick_3, 0, 0);
+                g_soundApi->PlaySoundByName("click", 0, 0);
                 char Buffer[256];
                 sprintf(Buffer, window->m_saveFiles[window->m_selected].name);
                 AppendSaveExtension(Buffer);
@@ -540,7 +540,7 @@ void __fastcall LoadGameEditTextNotify(CEdit *panel, LoadGameWindow *window)
     int lineHeight;
     window->m_redraw = 1;
     int top = panel->m_rect.top;
-    g_menuFont->MeasureText(panel->m_fontName, panel->m_fontSize, 1, g_strAbcd_3, 0, &lineHeight);
+    g_menuFont->MeasureText(panel->m_fontName, panel->m_fontSize, 1, "ABCD", 0, &lineHeight);
     int topOffset = (int)((panel->m_rect.bottom - panel->m_lineCount * lineHeight - panel->m_rect.top) * 0.5f);
     for (int line = panel->m_topLine; line < panel->m_topLine + panel->m_visibleLines; ++line)
     {
@@ -551,7 +551,7 @@ void __fastcall LoadGameEditTextNotify(CEdit *panel, LoadGameWindow *window)
             int x = (int)((panel->m_rect.left + panel->m_rect.right) * 0.5f);
             int y = top + topOffset + (line - panel->m_topLine) * lineHeight;
             MenuDrawText(g_menuFont, panel->m_fontName, panel->m_fontSize, window->m_screenSurface, x, y, 1, 1,
-                         panel->m_color, g_strFormatStr_4, Destination);
+                         panel->m_color, "%s", Destination);
         }
     }
 }
@@ -585,7 +585,7 @@ int __fastcall LoadGameEditFileNameNotify(CEdit *panel, LoadGameWindow *window)
                             (int)((double)(widthPrefix - widthFull / 2)
                                   + (panel->m_rect.left + panel->m_rect.right) * 0.5f
                                   - g_cursorBlinkOffset * g_uiScaleX),
-                            centerY - panel->m_fontSize / 2, 0, 1, panel->m_color, g_strLoadGameCursor);
+                            centerY - panel->m_fontSize / 2, 0, 1, panel->m_color, "| ");
     }
 }
 

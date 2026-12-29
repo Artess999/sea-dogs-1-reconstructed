@@ -465,397 +465,397 @@
 
 // STRING: TARGET 0x1000e040
 // "\\"
-// GLOBAL: TARGET 0x1000e044
-char g_strInterfaceIniPath[36];
-// GLOBAL: TARGET 0x1000e068
-char g_iniTagOpenMarker[4];
+// STRING: TARGET 0x1000e044
+// "RESOURCE\\TEXTS\\%s\\INI\\interface.ini"
+// STRING: TARGET 0x1000e068
+// "#"
 // GLOBAL: TARGET 0x1000e06c
 char g_iniTagDelimiter[4];
-// GLOBAL: TARGET 0x1000e070
-char g_iniSectionName[8];
-// GLOBAL: TARGET 0x1000e078
-char g_iniTagCloseMarker[4];
-// GLOBAL: TARGET 0x1000e07c
-char g_strIniKeyFormat[5];
-// GLOBAL: TARGET 0x1000e084
-char g_strIniKeyFormatUnused[5];
+// STRING: TARGET 0x1000e070
+// "main"
+// STRING: TARGET 0x1000e078
+// "#"
+// STRING: TARGET 0x1000e07c
+// "#%s#"
+// STRING: TARGET 0x1000e084
+// "#%s#"
 // GLOBAL: TARGET 0x1000e08c
 int g_dead40a;
 // GLOBAL: TARGET 0x1000e090
 int g_dead40b;
 // GLOBAL: TARGET 0x1000e094
 int g_dead40c;
-// GLOBAL: TARGET 0x1000e098
-char g_deadFormat1[12];
-// GLOBAL: TARGET 0x1000e0a4
-char g_deadFormat2[15];
-// GLOBAL: TARGET 0x1000e0b4
-char g_deadFormat3[12];
-// GLOBAL: TARGET 0x1000e0c0
-char g_deadFormat4[15];
-// GLOBAL: TARGET 0x1000e0d0
-char g_deadFormat5[6];
+// STRING: TARGET 0x1000e098
+// "%d,%d,%d,%d"
+// STRING: TARGET 0x1000e0a4
+// "%d,%d,%d,%d,%s"
+// STRING: TARGET 0x1000e0b4
+// "%d,%d,%d,%d"
+// STRING: TARGET 0x1000e0c0
+// "%d,%d,%d,%d,%s"
+// STRING: TARGET 0x1000e0d0
+// "%d,%d"
 
 // Data: module string block.
 
-// GLOBAL: TARGET 0x1000e188
-char g_strWorldsShipsIdf[26];
-// GLOBAL: TARGET 0x1000e1a4
-char g_strFieldClass[6];
-// GLOBAL: TARGET 0x1000e1ac
-char g_strFormatInt[3];
-// GLOBAL: TARGET 0x1000e1b0
-char g_strFieldClass_0[6];
-// GLOBAL: TARGET 0x1000e1b8
-char g_strFormatInt_0[3];
-// GLOBAL: TARGET 0x1000e1bc
-char g_strFieldName[5];
-// GLOBAL: TARGET 0x1000e1c4
-char g_strFieldType[5];
-// GLOBAL: TARGET 0x1000e1cc
-char g_strFormatInt_1[3];
-// GLOBAL: TARGET 0x1000e1d0
-char g_strFieldCapacity[9];
-// GLOBAL: TARGET 0x1000e1dc
-char g_strFormatInt_2[3];
-// GLOBAL: TARGET 0x1000e1e0
-char g_strFieldMaxcrew[8];
-// GLOBAL: TARGET 0x1000e1e8
-char g_strFormatInt_3[3];
-// GLOBAL: TARGET 0x1000e1ec
-char g_strFieldMincrew[8];
-// GLOBAL: TARGET 0x1000e1f4
-char g_strFormatInt_4[3];
-// GLOBAL: TARGET 0x1000e1f8
-char g_strFieldLength[7];
-// GLOBAL: TARGET 0x1000e200
-char g_strFormatFloat[3];
-// GLOBAL: TARGET 0x1000e204
-char g_strFieldSpeedrate[10];
-// GLOBAL: TARGET 0x1000e210
-char g_strFormatFloat_0[3];
-// GLOBAL: TARGET 0x1000e214
-char g_strFieldTurnrate[9];
-// GLOBAL: TARGET 0x1000e220
-char g_strFormatInt_5[3];
-// GLOBAL: TARGET 0x1000e224
-char g_strFieldHitpoint[9];
-// GLOBAL: TARGET 0x1000e230
-char g_strFormatInt2[6];
-// GLOBAL: TARGET 0x1000e238
-char g_strFieldDraft[6];
-// GLOBAL: TARGET 0x1000e240
-char g_strFormatInt_6[3];
-// GLOBAL: TARGET 0x1000e244
-char g_strFieldDamagemin[10];
-// GLOBAL: TARGET 0x1000e250
-char g_strFormatInt3[9];
-// GLOBAL: TARGET 0x1000e25c
-char g_strFieldCannonback[11];
-// GLOBAL: TARGET 0x1000e268
-char g_strFormatInt_7[3];
-// GLOBAL: TARGET 0x1000e26c
-char g_strFieldCannonforward[14];
-// GLOBAL: TARGET 0x1000e27c
-char g_strFormatInt_8[3];
-// GLOBAL: TARGET 0x1000e280
-char g_strFieldCannonstotal[13];
-// GLOBAL: TARGET 0x1000e290
-char g_strFormatInt_9[3];
-// GLOBAL: TARGET 0x1000e294
-char g_strFieldBuyprice[9];
-// GLOBAL: TARGET 0x1000e2a0
-char g_strFormatInt_10[3];
-// GLOBAL: TARGET 0x1000e2a4
-char g_strFieldSellprice[10];
-// GLOBAL: TARGET 0x1000e2b0
-char g_strFormatInt_11[3];
-// GLOBAL: TARGET 0x1000e2b4
-char g_strFieldWeaponType[12];
-// GLOBAL: TARGET 0x1000e2c0
-char g_strFormatInt3_0[9];
-// GLOBAL: TARGET 0x1000e2cc
-char g_strFieldDeckcannons[12];
-// GLOBAL: TARGET 0x1000e2d8
-char g_strFieldFilename[9];
-// GLOBAL: TARGET 0x1000e2e4
-char g_strWorldsCannonsIdf[28];
-// GLOBAL: TARGET 0x1000e300
-char g_strFieldName_0[5];
-// GLOBAL: TARGET 0x1000e308
-char g_strFieldFilename_0[9];
-// GLOBAL: TARGET 0x1000e314
-char g_strFormatInt_12[3];
-// GLOBAL: TARGET 0x1000e318
-char g_strFieldFirerange[10];
-// GLOBAL: TARGET 0x1000e324
-char g_strFormatFloat_1[3];
-// GLOBAL: TARGET 0x1000e328
-char g_strFieldDamage[7];
-// GLOBAL: TARGET 0x1000e330
-char g_strFormatInt_13[3];
-// GLOBAL: TARGET 0x1000e334
-char g_strFieldReloadtime[11];
-// GLOBAL: TARGET 0x1000e340
-char g_strFormatInt_14[3];
-// GLOBAL: TARGET 0x1000e344
-char g_strFieldWeight[7];
-// GLOBAL: TARGET 0x1000e34c
-char g_strFormatInt_15[3];
-// GLOBAL: TARGET 0x1000e350
-char g_strFieldPrice[6];
-// GLOBAL: TARGET 0x1000e358
-char g_strFormatInt5[15];
-// GLOBAL: TARGET 0x1000e368
-char g_strFieldParams[7];
-// GLOBAL: TARGET 0x1000e370
-char g_strFieldFilename_1[9];
-// GLOBAL: TARGET 0x1000e37c
-char g_strWorldsShellsIdf[27];
-// GLOBAL: TARGET 0x1000e398
-char g_strFieldShelltypes[11];
-// GLOBAL: TARGET 0x1000e3a4
-char g_strFormatInt_27[3];
-// GLOBAL: TARGET 0x1000e3a8
-char g_strFieldClass_3[6];
-// GLOBAL: TARGET 0x1000e3b0
-char g_strFormatShellIndex[8];
-// GLOBAL: TARGET 0x1000e3b8
-char g_strFormatInt_28[3];
-// GLOBAL: TARGET 0x1000e3bc
-char g_strFieldHull[5];
-// GLOBAL: TARGET 0x1000e3c4
-char g_strFormatInt_29[3];
-// GLOBAL: TARGET 0x1000e3c8
-char g_strFieldRigging[8];
-// GLOBAL: TARGET 0x1000e3d0
-char g_strFormatInt_30[3];
-// GLOBAL: TARGET 0x1000e3d4
-char g_strFieldCrew[5];
-// GLOBAL: TARGET 0x1000e3dc
-char g_strFormatInt_31[3];
-// GLOBAL: TARGET 0x1000e3e0
-char g_strFieldWeight_0[7];
-// GLOBAL: TARGET 0x1000e3e8
-char g_strFormatInt_32[3];
-// GLOBAL: TARGET 0x1000e3ec
-char g_strFieldBuy[4];
-// GLOBAL: TARGET 0x1000e3f0
-char g_strFormatInt_33[3];
-// GLOBAL: TARGET 0x1000e3f4
-char g_strFieldSell[5];
-// GLOBAL: TARGET 0x1000e3fc
-char g_strFormatInt_34[3];
-// GLOBAL: TARGET 0x1000e400
-char g_strFieldRangeadjust[12];
-// GLOBAL: TARGET 0x1000e40c
-char g_strFieldFilename_7[9];
-// GLOBAL: TARGET 0x1000e418
-char g_strWorldsNationsIdf[28];
-// GLOBAL: TARGET 0x1000e434
-char g_strFieldName_1[5];
-// GLOBAL: TARGET 0x1000e43c
-char g_strFieldFilename_2[9];
-// GLOBAL: TARGET 0x1000e448
-char g_strFieldText[5];
-// GLOBAL: TARGET 0x1000e450
-char g_strFieldMusic[6];
-// GLOBAL: TARGET 0x1000e458
-char g_strWorldsCrewIdf[25];
-// GLOBAL: TARGET 0x1000e474
-char g_strFieldCrewtypes[10];
-// GLOBAL: TARGET 0x1000e480
-char g_strFormatInt_35[3];
-// GLOBAL: TARGET 0x1000e484
-char g_strFieldClass_4[6];
-// GLOBAL: TARGET 0x1000e48c
-char g_strFormatCrewIndex[7];
-// GLOBAL: TARGET 0x1000e494
-char g_strFormatInt_36[3];
-// GLOBAL: TARGET 0x1000e498
-char g_strFieldBuy_0[4];
-// GLOBAL: TARGET 0x1000e49c
-char g_strWorldsOfficerIdf[28];
-// GLOBAL: TARGET 0x1000e4b8
-char g_strFieldName_2[5];
-// GLOBAL: TARGET 0x1000e4c0
-char g_strFormatInt_16[3];
-// GLOBAL: TARGET 0x1000e4c4
-char g_strFieldClass_1[6];
-// GLOBAL: TARGET 0x1000e4cc
-char g_strFormatInt_17[3];
-// GLOBAL: TARGET 0x1000e4d0
-char g_strFieldShipclass[10];
-// GLOBAL: TARGET 0x1000e4dc
-char g_strFormatInt_18[3];
-// GLOBAL: TARGET 0x1000e4e0
-char g_strFieldGradation[10];
-// GLOBAL: TARGET 0x1000e4ec
-char g_strFormatInt_19[3];
-// GLOBAL: TARGET 0x1000e4f0
-char g_strFieldMin[4];
-// GLOBAL: TARGET 0x1000e4f4
-char g_strFormatInt_20[3];
-// GLOBAL: TARGET 0x1000e4f8
-char g_strFieldMax[4];
-// GLOBAL: TARGET 0x1000e4fc
-char g_strFormatInt_26[3];
-// GLOBAL: TARGET 0x1000e500
-char g_strFieldSalary[7];
-// GLOBAL: TARGET 0x1000e508
-char g_strFieldText_0[5];
-// GLOBAL: TARGET 0x1000e510
-char g_strFieldNoExitsText[14];
-// GLOBAL: TARGET 0x1000e520
-char g_strFormatString[3];
-// GLOBAL: TARGET 0x1000e524
-char g_strFieldFilename_3[9];
-// GLOBAL: TARGET 0x1000e530
-char g_strDefaultFieldValue[2];
-// GLOBAL: TARGET 0x1000e534
-char g_strWorldsItemsIdf[26];
-// GLOBAL: TARGET 0x1000e550
-char g_strFieldName_3[5];
-// GLOBAL: TARGET 0x1000e558
-char g_strFieldFilename_4[9];
-// GLOBAL: TARGET 0x1000e564
-char g_strFormatString_0[3];
-// GLOBAL: TARGET 0x1000e568
-char g_strFieldDescription[12];
-// GLOBAL: TARGET 0x1000e574
-char g_strFormatString_1[3];
-// GLOBAL: TARGET 0x1000e578
-char g_strWorldsSkillsIdf[27];
-// GLOBAL: TARGET 0x1000e594
-char g_strFieldName_4[5];
-// GLOBAL: TARGET 0x1000e59c
-char g_strFormatString_2[3];
-// GLOBAL: TARGET 0x1000e5a0
-char g_strFieldFilename_5[9];
-// GLOBAL: TARGET 0x1000e5ac
-char g_strFormatInt_21[3];
-// GLOBAL: TARGET 0x1000e5b0
-char g_strFieldUpgradePerPoint[18];
-// GLOBAL: TARGET 0x1000e5c4
-char g_strFormatInt_22[3];
-// GLOBAL: TARGET 0x1000e5c8
-char g_strFieldMinValue[10];
-// GLOBAL: TARGET 0x1000e5d4
-char g_strFormatInt_23[3];
-// GLOBAL: TARGET 0x1000e5d8
-char g_strFieldMaxValue[10];
-// GLOBAL: TARGET 0x1000e5e4
-char g_strFormatString_3[3];
-// GLOBAL: TARGET 0x1000e5e8
-char g_strFieldText_1[5];
-// GLOBAL: TARGET 0x1000e5f0
-char g_strWorldsIslandsIdf[30];
-// GLOBAL: TARGET 0x1000e610
-char g_strFieldName_5[5];
-// GLOBAL: TARGET 0x1000e618
-char g_strFieldClass_2[6];
-// GLOBAL: TARGET 0x1000e620
-char g_strFormatInt_24[3];
-// GLOBAL: TARGET 0x1000e624
-char g_strFieldMapCell[9];
-// GLOBAL: TARGET 0x1000e630
-char g_strFormatInt3_1[9];
-// GLOBAL: TARGET 0x1000e63c
-char g_strFieldType_0[5];
-// GLOBAL: TARGET 0x1000e644
-char g_strFieldTradeName[11];
-// GLOBAL: TARGET 0x1000e650
-char g_strFieldTown[5];
-// GLOBAL: TARGET 0x1000e658
-char g_strFormatInt_25[3];
-// GLOBAL: TARGET 0x1000e65c
-char g_strFieldNation[7];
-// GLOBAL: TARGET 0x1000e664
-char g_strErrorShipsIdf[24];
-// GLOBAL: TARGET 0x1000e67c
-char g_strErrorCannonsIdf[26];
-// GLOBAL: TARGET 0x1000e698
-char g_strErrorNationsIdf[26];
-// GLOBAL: TARGET 0x1000e6b4
-char g_strErrorOfficersIdf[27];
-// GLOBAL: TARGET 0x1000e6d0
-char g_strErrorItemsIdf[24];
-// GLOBAL: TARGET 0x1000e6e8
-char g_strErrorSkillsIdf[25];
-// GLOBAL: TARGET 0x1000e704
-char g_strErrorIslandsIdf[28];
-// GLOBAL: TARGET 0x1000e720
-char g_strFileModeReadBinary[3];
-// GLOBAL: TARGET 0x1000e724
-char g_strFontNameArial[6];
-// GLOBAL: TARGET 0x1000e72c
-char g_strPathShipsNme[37];
-// GLOBAL: TARGET 0x1000e754
-char g_strPathIslandsNme[39];
-// GLOBAL: TARGET 0x1000e77c
-char g_strCameraFollowEntity[14];
-// GLOBAL: TARGET 0x1000e78c
-char g_strPriceListAnimationFile[15];
-// GLOBAL: TARGET 0x1000e79c
-char g_strTrubaTextureFile[9];
-// GLOBAL: TARGET 0x1000e7a8
-char g_strToolbarWhiteFillTextureFile[28];
-// GLOBAL: TARGET 0x1000e7c4
-char g_strMessageTerminalTexture[26];
-// GLOBAL: TARGET 0x1000e7e0
-char g_strMessageTerminalTexture_0[26];
-// GLOBAL: TARGET 0x1000e7fc
-char g_strMessageTerminalSegmentTexture[20];
-// GLOBAL: TARGET 0x1000e810
-char g_strKeyFortGarrison[17];
-// GLOBAL: TARGET 0x1000e824
-char g_strKeyFortCannons[16];
-// GLOBAL: TARGET 0x1000e834
-char g_strKeyFortDestruct[17];
-// GLOBAL: TARGET 0x1000e848
-char g_strKeyFortLocation[17];
-// GLOBAL: TARGET 0x1000e85c
-char g_strKeyShipSkills[15];
-// GLOBAL: TARGET 0x1000e86c
-char g_strKeyShipDamage[15];
-// GLOBAL: TARGET 0x1000e87c
-char g_strKeyShipCrew[13];
-// GLOBAL: TARGET 0x1000e88c
-char g_strKeyShipRealShip[18];
-// GLOBAL: TARGET 0x1000e8a0
-char g_strKeyShipBoat[13];
-// GLOBAL: TARGET 0x1000e8b0
-char g_strWorldsGoodsIdf[26];
-// GLOBAL: TARGET 0x1000e8cc
-char g_strFieldName_6[5];
-// GLOBAL: TARGET 0x1000e8d4
-char g_strFieldFilename_6[9];
-// GLOBAL: TARGET 0x1000e8e0
-char g_strPathGoodsNme[37];
-// GLOBAL: TARGET 0x1000e908
-char g_strGoodsSuperiorGlass[15];
-// GLOBAL: TARGET 0x1000e918
-char g_strGoodsFineCraftedGlass[19];
-// GLOBAL: TARGET 0x1000e92c
-char g_strGoodsGoodGlass[11];
-// GLOBAL: TARGET 0x1000e938
-char g_strGoodsOrdinaryGlass[15];
-// GLOBAL: TARGET 0x1000e948
-char g_strCameraFollowEntity_0[14];
-// GLOBAL: TARGET 0x1000e958
-char g_strEntityTypeModel[6];
-// GLOBAL: TARGET 0x1000e960
-char g_strEntityTypeFort[5];
-// GLOBAL: TARGET 0x1000e968
-char g_strShipTypeBoat[5];
-// GLOBAL: TARGET 0x1000e970
-char g_strTargetLabelFormat[13];
-// GLOBAL: TARGET 0x1000e980
-char g_strModelNameFort[5];
-// GLOBAL: TARGET 0x1000e988
-char g_strUnknownName[4];
-// GLOBAL: TARGET 0x1000e98c
-char g_strGoodsCannonballs[12];
+// STRING: TARGET 0x1000e188
+// "RESOURCE\\WORLDS\\ships.idf"
+// STRING: TARGET 0x1000e1a4
+// "class"
+// STRING: TARGET 0x1000e1ac
+// "%d"
+// STRING: TARGET 0x1000e1b0
+// "class"
+// STRING: TARGET 0x1000e1b8
+// "%d"
+// STRING: TARGET 0x1000e1bc
+// "name"
+// STRING: TARGET 0x1000e1c4
+// "type"
+// STRING: TARGET 0x1000e1cc
+// "%d"
+// STRING: TARGET 0x1000e1d0
+// "capacity"
+// STRING: TARGET 0x1000e1dc
+// "%d"
+// STRING: TARGET 0x1000e1e0
+// "maxcrew"
+// STRING: TARGET 0x1000e1e8
+// "%d"
+// STRING: TARGET 0x1000e1ec
+// "mincrew"
+// STRING: TARGET 0x1000e1f4
+// "%d"
+// STRING: TARGET 0x1000e1f8
+// "length"
+// STRING: TARGET 0x1000e200
+// "%f"
+// STRING: TARGET 0x1000e204
+// "speedrate"
+// STRING: TARGET 0x1000e210
+// "%f"
+// STRING: TARGET 0x1000e214
+// "turnrate"
+// STRING: TARGET 0x1000e220
+// "%d"
+// STRING: TARGET 0x1000e224
+// "hitpoint"
+// STRING: TARGET 0x1000e230
+// "%d,%d"
+// STRING: TARGET 0x1000e238
+// "draft"
+// STRING: TARGET 0x1000e240
+// "%d"
+// STRING: TARGET 0x1000e244
+// "damagemin"
+// STRING: TARGET 0x1000e250
+// "%d,%d,%d"
+// STRING: TARGET 0x1000e25c
+// "cannonback"
+// STRING: TARGET 0x1000e268
+// "%d"
+// STRING: TARGET 0x1000e26c
+// "cannonforward"
+// STRING: TARGET 0x1000e27c
+// "%d"
+// STRING: TARGET 0x1000e280
+// "cannonstotal"
+// STRING: TARGET 0x1000e290
+// "%d"
+// STRING: TARGET 0x1000e294
+// "buyprice"
+// STRING: TARGET 0x1000e2a0
+// "%d"
+// STRING: TARGET 0x1000e2a4
+// "sellprice"
+// STRING: TARGET 0x1000e2b0
+// "%d"
+// STRING: TARGET 0x1000e2b4
+// "weapon_type"
+// STRING: TARGET 0x1000e2c0
+// "%d,%d,%d"
+// STRING: TARGET 0x1000e2cc
+// "deckcannons"
+// STRING: TARGET 0x1000e2d8
+// "filename"
+// STRING: TARGET 0x1000e2e4
+// "RESOURCE\\WORLDS\\cannons.idf"
+// STRING: TARGET 0x1000e300
+// "name"
+// STRING: TARGET 0x1000e308
+// "filename"
+// STRING: TARGET 0x1000e314
+// "%d"
+// STRING: TARGET 0x1000e318
+// "firerange"
+// STRING: TARGET 0x1000e324
+// "%f"
+// STRING: TARGET 0x1000e328
+// "damage"
+// STRING: TARGET 0x1000e330
+// "%d"
+// STRING: TARGET 0x1000e334
+// "reloadtime"
+// STRING: TARGET 0x1000e340
+// "%d"
+// STRING: TARGET 0x1000e344
+// "weight"
+// STRING: TARGET 0x1000e34c
+// "%d"
+// STRING: TARGET 0x1000e350
+// "price"
+// STRING: TARGET 0x1000e358
+// "%d,%d,%d,%d,%d"
+// STRING: TARGET 0x1000e368
+// "params"
+// STRING: TARGET 0x1000e370
+// "filename"
+// STRING: TARGET 0x1000e37c
+// "RESOURCE\\WORLDS\\shells.idf"
+// STRING: TARGET 0x1000e398
+// "shelltypes"
+// STRING: TARGET 0x1000e3a4
+// "%d"
+// STRING: TARGET 0x1000e3a8
+// "class"
+// STRING: TARGET 0x1000e3b0
+// "shell%d"
+// STRING: TARGET 0x1000e3b8
+// "%d"
+// STRING: TARGET 0x1000e3bc
+// "hull"
+// STRING: TARGET 0x1000e3c4
+// "%d"
+// STRING: TARGET 0x1000e3c8
+// "rigging"
+// STRING: TARGET 0x1000e3d0
+// "%d"
+// STRING: TARGET 0x1000e3d4
+// "crew"
+// STRING: TARGET 0x1000e3dc
+// "%d"
+// STRING: TARGET 0x1000e3e0
+// "weight"
+// STRING: TARGET 0x1000e3e8
+// "%d"
+// STRING: TARGET 0x1000e3ec
+// "buy"
+// STRING: TARGET 0x1000e3f0
+// "%d"
+// STRING: TARGET 0x1000e3f4
+// "sell"
+// STRING: TARGET 0x1000e3fc
+// "%d"
+// STRING: TARGET 0x1000e400
+// "rangeadjust"
+// STRING: TARGET 0x1000e40c
+// "filename"
+// STRING: TARGET 0x1000e418
+// "RESOURCE\\WORLDS\\nations.idf"
+// STRING: TARGET 0x1000e434
+// "name"
+// STRING: TARGET 0x1000e43c
+// "filename"
+// STRING: TARGET 0x1000e448
+// "text"
+// STRING: TARGET 0x1000e450
+// "music"
+// STRING: TARGET 0x1000e458
+// "RESOURCE\\WORLDS\\crew.idf"
+// STRING: TARGET 0x1000e474
+// "crewtypes"
+// STRING: TARGET 0x1000e480
+// "%d"
+// STRING: TARGET 0x1000e484
+// "class"
+// STRING: TARGET 0x1000e48c
+// "crew%d"
+// STRING: TARGET 0x1000e494
+// "%d"
+// STRING: TARGET 0x1000e498
+// "buy"
+// STRING: TARGET 0x1000e49c
+// "RESOURCE\\WORLDS\\officer.idf"
+// STRING: TARGET 0x1000e4b8
+// "name"
+// STRING: TARGET 0x1000e4c0
+// "%d"
+// STRING: TARGET 0x1000e4c4
+// "class"
+// STRING: TARGET 0x1000e4cc
+// "%d"
+// STRING: TARGET 0x1000e4d0
+// "shipclass"
+// STRING: TARGET 0x1000e4dc
+// "%d"
+// STRING: TARGET 0x1000e4e0
+// "gradation"
+// STRING: TARGET 0x1000e4ec
+// "%d"
+// STRING: TARGET 0x1000e4f0
+// "min"
+// STRING: TARGET 0x1000e4f4
+// "%d"
+// STRING: TARGET 0x1000e4f8
+// "max"
+// STRING: TARGET 0x1000e4fc
+// "%d"
+// STRING: TARGET 0x1000e500
+// "Salary"
+// STRING: TARGET 0x1000e508
+// "text"
+// STRING: TARGET 0x1000e510
+// "no_exits_text"
+// STRING: TARGET 0x1000e520
+// "%s"
+// STRING: TARGET 0x1000e524
+// "filename"
+// STRING: TARGET 0x1000e530
+// "0"
+// STRING: TARGET 0x1000e534
+// "RESOURCE\\WORLDS\\items.idf"
+// STRING: TARGET 0x1000e550
+// "name"
+// STRING: TARGET 0x1000e558
+// "filename"
+// STRING: TARGET 0x1000e564
+// "%s"
+// STRING: TARGET 0x1000e568
+// "description"
+// STRING: TARGET 0x1000e574
+// "%s"
+// STRING: TARGET 0x1000e578
+// "RESOURCE\\WORLDS\\skills.idf"
+// STRING: TARGET 0x1000e594
+// "name"
+// STRING: TARGET 0x1000e59c
+// "%s"
+// STRING: TARGET 0x1000e5a0
+// "filename"
+// STRING: TARGET 0x1000e5ac
+// "%d"
+// STRING: TARGET 0x1000e5b0
+// "upgrade_per_point"
+// STRING: TARGET 0x1000e5c4
+// "%d"
+// STRING: TARGET 0x1000e5c8
+// "min_value"
+// STRING: TARGET 0x1000e5d4
+// "%d"
+// STRING: TARGET 0x1000e5d8
+// "max_value"
+// STRING: TARGET 0x1000e5e4
+// "%s"
+// STRING: TARGET 0x1000e5e8
+// "text"
+// STRING: TARGET 0x1000e5f0
+// "RESOURCE\\WORLDS\\islands_x.idf"
+// STRING: TARGET 0x1000e610
+// "name"
+// STRING: TARGET 0x1000e618
+// "class"
+// STRING: TARGET 0x1000e620
+// "%d"
+// STRING: TARGET 0x1000e624
+// "map_cell"
+// STRING: TARGET 0x1000e630
+// "%d,%d,%d"
+// STRING: TARGET 0x1000e63c
+// "type"
+// STRING: TARGET 0x1000e644
+// "trade_name"
+// STRING: TARGET 0x1000e650
+// "town"
+// STRING: TARGET 0x1000e658
+// "%d"
+// STRING: TARGET 0x1000e65c
+// "nation"
+// STRING: TARGET 0x1000e664
+// "ERROR: Check ships.idf\n"
+// STRING: TARGET 0x1000e67c
+// "ERROR: Check cannons.idf\n"
+// STRING: TARGET 0x1000e698
+// "ERROR: Check Nations.idf\n"
+// STRING: TARGET 0x1000e6b4
+// "ERROR: Check officers.idf\n"
+// STRING: TARGET 0x1000e6d0
+// "ERROR: Check items.idf\n"
+// STRING: TARGET 0x1000e6e8
+// "ERROR: Check skills.idf\n"
+// STRING: TARGET 0x1000e704
+// "ERROR: Check islands_x.idf\n"
+// STRING: TARGET 0x1000e720
+// "rb"
+// STRING: TARGET 0x1000e724
+// "arial"
+// STRING: TARGET 0x1000e72c
+// "resource\\TEXTS\\%s\\GOODS\\SHIPS\\%s.nme"
+// STRING: TARGET 0x1000e754
+// "resource\\TEXTS\\%s\\GOODS\\ISLANDS\\%s.nme"
+// STRING: TARGET 0x1000e77c
+// "camera_follow"
+// STRING: TARGET 0x1000e78c
+// "pricel_ani.cff"
+// STRING: TARGET 0x1000e79c
+// "truba.tf"
+// STRING: TARGET 0x1000e7a8
+// "toolbar\\white-zapolnenie.tf"
+// STRING: TARGET 0x1000e7c4
+// "icons\\message_terminal.tf"
+// STRING: TARGET 0x1000e7e0
+// "icons\\message_terminal.tf"
+// STRING: TARGET 0x1000e7fc
+// "icons\\mt_segment.tf"
+// STRING: TARGET 0x1000e810
+// "#_fort_garrison#"
+// STRING: TARGET 0x1000e824
+// "#_fort_cannons#"
+// STRING: TARGET 0x1000e834
+// "#_fort_destruct#"
+// STRING: TARGET 0x1000e848
+// "#_fort_location#"
+// STRING: TARGET 0x1000e85c
+// "#_ship_skills#"
+// STRING: TARGET 0x1000e86c
+// "#_ship_damage#"
+// STRING: TARGET 0x1000e87c
+// "#_ship_crew#"
+// STRING: TARGET 0x1000e88c
+// "#_ship_real_ship#"
+// STRING: TARGET 0x1000e8a0
+// "#_ship_boat#"
+// STRING: TARGET 0x1000e8b0
+// "RESOURCE\\WORLDS\\goods.idf"
+// STRING: TARGET 0x1000e8cc
+// "name"
+// STRING: TARGET 0x1000e8d4
+// "filename"
+// STRING: TARGET 0x1000e8e0
+// "resource\\TEXTS\\%s\\GOODS\\GOODS\\%s.nme"
+// STRING: TARGET 0x1000e908
+// "Superior Glass"
+// STRING: TARGET 0x1000e918
+// "Fine-crafted Glass"
+// STRING: TARGET 0x1000e92c
+// "Good Glass"
+// STRING: TARGET 0x1000e938
+// "Ordinary Glass"
+// STRING: TARGET 0x1000e948
+// "camera_follow"
+// STRING: TARGET 0x1000e958
+// "model"
+// STRING: TARGET 0x1000e960
+// "fort"
+// STRING: TARGET 0x1000e968
+// "boat"
+// STRING: TARGET 0x1000e970
+// "#target%s%s#"
+// STRING: TARGET 0x1000e980
+// "fort"
+// STRING: TARGET 0x1000e988
+// "???"
+// STRING: TARGET 0x1000e98c
+// "Cannonballs"
 // STRING: TARGET 0x1000e998
 // " "
 // STRING: TARGET 0x1000e99c

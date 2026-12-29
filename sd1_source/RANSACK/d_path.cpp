@@ -86,7 +86,7 @@ RansackPath::RansackPath(const char *file, const char *dir, const char *lang)
 
     m_interface[0] = 0;
     if (lang)
-        sprintf(m_interface, g_strResourceTextsIniInterfaceIni, lang);
+        sprintf(m_interface, "RESOURCE\\TEXTS\\%s\\INI\\interface.ini", lang);
 }
 
 RansackPath::~RansackPath()
@@ -118,7 +118,7 @@ void RansackPath::ResolveTemplate(char *source)
     char returned[1024];
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
-    const char *p = RansackFindToken(source, g_strHash);
+    const char *p = RansackFindToken(source, "#");
     if (p)
     {
         do
@@ -127,9 +127,9 @@ void RansackPath::ResolveTemplate(char *source)
             const char *next = SplitPathToken(p, keyName, &g_templateDelimiter);
             segment = next;
             returned[0] = 0;
-            GetPrivateProfileStringA(g_strIniAppName, keyName, g_templateDefault, returned, 0x400, m_interface);
+            GetPrivateProfileStringA("main", keyName, g_templateDefault, returned, 0x400, m_interface);
             strcat(destination, returned);
-            p = RansackFindToken(segment, g_strHash_2);
+            p = RansackFindToken(segment, "#");
         } while (p);
         if (segment)
             strcat(destination, segment);
@@ -142,7 +142,7 @@ void RansackPath::ResolveKey(char *buffer, const char *token)
 {
     if (buffer && token)
     {
-        sprintf(buffer, g_strFormatHashStrHash_2, token);
+        sprintf(buffer, "#%s#", token);
         ResolveTemplate(buffer);
     }
 }
@@ -159,7 +159,7 @@ const char *RansackPath::ResolveApp(const char *app, char *source)
     char keyName[1024];
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
-    const char *p = RansackFindToken(source, g_strAt);
+    const char *p = RansackFindToken(source, "@");
     if (p)
     {
         do
@@ -196,7 +196,7 @@ const char *RansackPath::ResolveApp(const char *app, char *source)
                 strcpy(returned, expanded);
             }
             strcat(destination, returned);
-            p = RansackFindToken(next, g_strAt_2);
+            p = RansackFindToken(next, "@");
         } while (p);
         if (segment)
             strcat(destination, segment);
@@ -359,7 +359,7 @@ void RansackPath::GetRectKey(const char *app, const char *key, int *out, float s
         strcpy(m_value, expanded);
     }
     int left, top, width, height;
-    sscanf(m_value, g_strFormatInt4_3, &left, &top, &width, &height);
+    sscanf(m_value, "%d,%d,%d,%d", &left, &top, &width, &height);
     out[0] = (int)(left * scaleX);
     out[1] = (int)(top * scaleY);
     out[2] = (int)((width + left) * scaleX);
@@ -398,7 +398,7 @@ void RansackPath::GetIntList(const char *app, const char *key, int *out, int tra
     int left, top, width, height;
     // The reference uses the fourth stack argument as the %s destination
     // pointer (callers pass 0 when no trailing token is expected).
-    sscanf(m_value, g_strFormatInt4Str, &left, &top, &width, &height, (char *)trailingDest);
+    sscanf(m_value, "%d,%d,%d,%d,%s", &left, &top, &width, &height, (char *)trailingDest);
     out[0] = left;
     out[1] = top;
     out[2] = width + left;

@@ -123,23 +123,23 @@ void CANNON::FireSingleCannon(long idx)
                              + spreadYaw;
         float localRoll = 0.0f;
 
-        int cannonBall = (int)m_api->CreateEntityDefault(g_strBallistic, 33, 0);
+        int cannonBall = (int)m_api->CreateEntityDefault("ballistic", 33, 0);
         maximumRange *= ((float)(rand() + rand() - 0x8000) * 1.5258789e-5f) * rangeVariance + 1.0f;
-        m_api->Send_Message(14, cannonBall, m_id, g_strFormatLFffFfFf, m_linkId, shotPosition.x, shotPosition.y,
+        m_api->Send_Message(14, cannonBall, m_id, "l_fff_ff_ff", m_linkId, shotPosition.x, shotPosition.y,
                             shotPosition.z, projectilePitch, shellHeading, maximumRange,
                             m_borts[m_guns[idx].m_bort].m_damage);
 
-        int smokeId = (int)m_api->CreateEntityDefault(g_strCanclouds, 40, 0);
-        m_api->Send_Message(14, smokeId, 0, g_strFormatFfffff, shotPosition.x, shotPosition.y, shotPosition.z,
-                            axesRotation.x, shellHeading, localRoll);
+        int smokeId = (int)m_api->CreateEntityDefault("canclouds", 40, 0);
+        m_api->Send_Message(14, smokeId, 0, "ffffff", shotPosition.x, shotPosition.y, shotPosition.z, axesRotation.x,
+                            shellHeading, localRoll);
 
         AddLight(shotPosition.x, shotPosition.y, shotPosition.z, (float)(sinf(axesRotation.y) * cosf(axesRotation.x)),
                  (float)sinf(axesRotation.x), (float)(cosf(axesRotation.y) * cosf(axesRotation.x)),
                  m_guns[idx].m_localRotation.y);
 
-        m_soundService->PlaySoundByName(g_strSfire, (dword)&shotPosition, 0);
+        m_soundService->PlaySoundByName("sfire", (dword)&shotPosition, 0);
         if (m_manualAim)
-            m_api->Send_Message(0x666, m_ship->m_profile.m_nodeHandle, m_id, g_strFormatFf, 0.3f, 0.02f);
+            m_api->Send_Message(0x666, m_ship->m_profile.m_nodeHandle, m_id, "ff", 0.3f, 0.02f);
 
         m_guns[idx].m_active = 0;
         m_borts[m_guns[idx].m_bort].m_reloadTimer =
@@ -210,8 +210,7 @@ void CANNON::Fire()
 
             if (m_planeId > 0 && m_ship->m_profile.m_isPlayer != 1)
             {
-                traceOut[1] =
-                    (dword)m_api->Send_Message(2300, m_planeId, m_id, g_strFormatL_4, m_ship->m_profile.m_nodeHandle);
+                traceOut[1] = (dword)m_api->Send_Message(2300, m_planeId, m_id, "l", m_ship->m_profile.m_nodeHandle);
                 if (!traceOut[1] || (((CANNON_HIT_RECORD *)traceOut[1])->m_flags & 6))
                     return;
             }
@@ -254,10 +253,10 @@ void CANNON::Fire()
                         continue;
 
                     if (m_gunReadyTimer <= 0 && !didFire && m_ship->m_profile.m_isPlayer == 1
-                        && m_borts[bort].m_reloadTimer > 0 && !m_soundService->IsSoundPlaying(g_strGnr))
+                        && m_borts[bort].m_reloadTimer > 0 && !m_soundService->IsSoundPlaying("gnr"))
                     {
                         m_gunReadyTimer = 4000;
-                        m_soundService->PlaySoundByName(g_strGnr_2, 0, 0);
+                        m_soundService->PlaySoundByName("gnr", 0, 0);
                     }
 
                     if (m_borts[bort].m_reloadTimer > 0 && shells != 0)
@@ -271,13 +270,13 @@ void CANNON::Fire()
                     targetEnd.z = targetEntity->m_posZ;
 
                     filterSize = 0;
-                    filterList[filterSize] = m_api->FindResourceHandle(g_strModel, 0);
+                    filterList[filterSize] = m_api->FindResourceHandle("model", 0);
                     if (filterList[filterSize] != -1)
                         ++filterSize;
-                    filterList[filterSize] = m_api->FindResourceHandle(g_strFort_2, 0);
+                    filterList[filterSize] = m_api->FindResourceHandle("fort", 0);
                     if (filterList[filterSize] != -1)
                         ++filterSize;
-                    filterList[filterSize] = m_api->FindResourceHandle(g_strIsland, 0);
+                    filterList[filterSize] = m_api->FindResourceHandle("island", 0);
                     if (filterList[filterSize] != -1)
                         ++filterSize;
                     filterList[filterSize++] = -1;
@@ -317,8 +316,8 @@ void CANNON::Fire()
                                         m_guns[iterIdx].m_timer = rand() % m_fireDelayMax;
                                     }
                                 }
-                                aimMessage = (dword)m_api->Send_Event_For_Reply(
-                                    2007, m_ship->m_profile.m_nodeHandle, 0, g_strFormatLl_2, 5, m_targets[index].id);
+                                aimMessage = (dword)m_api->Send_Event_For_Reply(2007, m_ship->m_profile.m_nodeHandle, 0,
+                                                                                "ll", 5, m_targets[index].id);
                                 eventUnit = (CANNON_ENTITY *)m_api->GetEntity((dword)m_planeId);
                                 if (eventUnit)
                                     eventUnit->ProcessMessage((LPBYTE)aimMessage);
@@ -371,7 +370,7 @@ void CANNON::Fire()
                                 }
                             }
                             fortMessage = (dword)m_api->Send_Event_For_Reply(2007, m_ship->m_profile.m_nodeHandle, 0,
-                                                                             g_strFormatLl_3, 5, m_fortCannonId);
+                                                                             "ll", 5, m_fortCannonId);
                             fortTargetPlane = (CANNON_ENTITY *)m_api->GetEntity((dword)m_planeId);
                             if (fortTargetPlane)
                                 fortTargetPlane->ProcessMessage((LPBYTE)fortMessage);
@@ -386,10 +385,10 @@ void CANNON::Fire()
                 yaw = NormalizeAngleF(cameraObj->m_axisY - m_angles.y);
                 bort = GetBortFromAngle(yaw);
                 if (m_gunReadyTimer <= 0 && bort >= 0 && m_borts[bort].m_reloadTimer > 0
-                    && !m_soundService->IsSoundPlaying(g_strGnr_3))
+                    && !m_soundService->IsSoundPlaying("gnr"))
                 {
                     m_gunReadyTimer = 4000;
-                    m_soundService->PlaySoundByName(g_strGnr_4, 0, 0);
+                    m_soundService->PlaySoundByName("gnr", 0, 0);
                 }
                 if (bort < 0)
                 {
@@ -440,10 +439,10 @@ void CANNON::Fire()
                                 shipIdentifier = targetShipData->m_profile.m_nodeHandle;
                                 if (!isFriend((long)shipIdentifier))
                                 {
-                                    sprintf(buffer, g_strFormatFlagShipStr,
+                                    sprintf(buffer, "FlagShip_%s",
                                             m_world.m_nations[targetShipData->m_profile.m_nation].m_name);
-                                    VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 0x323, 5, 0, g_strFormatS_3,
-                                                                     strlen(buffer) + 1, buffer);
+                                    VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 0x323, 5, 0, "s", strlen(buffer) + 1,
+                                                                     buffer);
                                     ship = m_ship;
                                     ship->m_profile.m_nation = 1;
                                     shipId = ship->m_profile.m_nodeHandle;
@@ -461,13 +460,13 @@ void CANNON::Fire()
                                                                                   0, 0);
                                         }
                                     }
-                                    m_api->Send_Message(14, (int)m_api->FindEntityByName(g_strSquadControl, 0), 0, 0);
+                                    m_api->Send_Message(14, (int)m_api->FindEntityByName("squad_control", 0), 0, 0);
                                 }
                             }
                         }
                     }
-                    manualSignal = (dword)m_api->Send_Event_For_Reply(2007, m_ship->m_profile.m_nodeHandle, 0,
-                                                                      g_strFormatLl_4, 5, m_aimTargetId);
+                    manualSignal = (dword)m_api->Send_Event_For_Reply(2007, m_ship->m_profile.m_nodeHandle, 0, "ll", 5,
+                                                                      m_aimTargetId);
                     manualEntity = (CANNON_ENTITY *)m_api->GetEntity((dword)m_planeId);
                     if (manualEntity)
                         manualEntity->ProcessMessage((LPBYTE)manualSignal);

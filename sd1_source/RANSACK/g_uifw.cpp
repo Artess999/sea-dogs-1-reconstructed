@@ -14,11 +14,11 @@ int __fastcall RansackLayoutPositions(const char *layout, RECT *rect, int *xOut,
     char Buffer[256];
     const char *found;
 
-    found = RansackFindToken(layout, g_strXo);
+    found = RansackFindToken(layout, "xo:");
     if (found)
     {
-        RansackSplitToken(found, Buffer, g_strComma);
-        sscanf(Buffer, g_strFormatInt, &valueX);
+        RansackSplitToken(found, Buffer, ",");
+        sscanf(Buffer, "%d", &valueX);
         centerX = rect->right / 2;
         x = (int)(valueX * g_uiScaleX - centerX);
     }
@@ -27,11 +27,11 @@ int __fastcall RansackLayoutPositions(const char *layout, RECT *rect, int *xOut,
         x = centerX;
     }
 
-    found = RansackFindToken(layout, g_strYo);
+    found = RansackFindToken(layout, "yo:");
     if (found)
     {
-        RansackSplitToken(found, Buffer, g_strComma_2);
-        sscanf(Buffer, g_strFormatInt_2, &valueY);
+        RansackSplitToken(found, Buffer, ",");
+        sscanf(Buffer, "%d", &valueY);
         centerY = rect->bottom / 2;
         y = (int)(valueY * g_uiScaleY - centerY);
     }
@@ -40,35 +40,35 @@ int __fastcall RansackLayoutPositions(const char *layout, RECT *rect, int *xOut,
         y = centerY;
     }
 
-    found = RansackFindToken(layout, g_strXl);
+    found = RansackFindToken(layout, "xl:");
     if (found)
     {
-        RansackSplitToken(found, Buffer, g_strComma_3);
-        sscanf(Buffer, g_strFormatInt_3, &valueX);
+        RansackSplitToken(found, Buffer, ",");
+        sscanf(Buffer, "%d", &valueX);
         x = (int)(valueX * g_uiScaleX);
     }
 
-    found = RansackFindToken(layout, g_strYl);
+    found = RansackFindToken(layout, "yl:");
     if (found)
     {
-        RansackSplitToken(found, Buffer, g_strComma_4);
-        sscanf(Buffer, g_strFormatInt_4, &valueY);
+        RansackSplitToken(found, Buffer, ",");
+        sscanf(Buffer, "%d", &valueY);
         y = (int)(valueY * g_uiScaleY);
     }
 
-    found = RansackFindToken(layout, g_strXr);
+    found = RansackFindToken(layout, "xr:");
     if (found)
     {
-        RansackSplitToken(found, Buffer, g_strComma_5);
-        sscanf(Buffer, g_strFormatInt_5, &valueX);
+        RansackSplitToken(found, Buffer, ",");
+        sscanf(Buffer, "%d", &valueX);
         x = (int)(valueX * g_uiScaleX - rect->right);
     }
 
-    found = RansackFindToken(layout, g_strYr);
+    found = RansackFindToken(layout, "yr:");
     if (found)
     {
-        RansackSplitToken(found, Buffer, g_strComma_6);
-        sscanf(Buffer, g_strFormatInt_6, &valueY);
+        RansackSplitToken(found, Buffer, ",");
+        sscanf(Buffer, "%d", &valueY);
         y = (int)(valueY * g_uiScaleY - rect->bottom);
         *xOut = x;
         *yOut = y;
@@ -115,36 +115,36 @@ int __fastcall RansackParseFormat(const char *app, const char *key, int surface,
     if (!strlen(layout))
         return 0;
 
-    found = RansackFindToken(layout, g_strFont);
+    found = RansackFindToken(layout, "font:\"");
     if (found)
     {
-        rest = RansackSplitToken(found, fontName, g_strComma_7);
-        sscanf(rest, g_strFormatInt2, &fontSize, &scaleFlag);
+        rest = RansackSplitToken(found, fontName, ",");
+        sscanf(rest, "%d,%d", &fontSize, &scaleFlag);
         if (!scaleFlag && g_uiScaleX != 0.0f)
             fontSize = (int)((double)fontSize / (g_uiScaleX + 0.1f));
     }
 
-    found = RansackFindToken(layout, g_strFile);
+    found = RansackFindToken(layout, "file:\"");
     if (found)
     {
-        RansackSplitToken(found, fileName, g_strQuote);
+        RansackSplitToken(found, fileName, "\"");
         image = RansackLoadImage(fileName, g_pathPrefix);
         formatDesc->surfaces[0] = image;
         g_api2d->GetSpriteRect((dword)image, &imageRect);
         hasImage = 1;
     }
 
-    found = RansackFindToken(layout, g_strRgb);
+    found = RansackFindToken(layout, "rgb:\"");
     if (found)
     {
-        sscanf(found, g_strFormatInt3, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
-    found = RansackFindToken(layout, g_strTxt);
+    found = RansackFindToken(layout, "txt:\"");
     if (found)
     {
-        RansackSplitToken(found, formatDesc->head.text, g_strQuote_2);
+        RansackSplitToken(found, formatDesc->head.text, "\"");
         g_ransackFont->MeasureText(fontName, fontSize, 0, formatDesc->head.text, &width, &height);
         textRect.top = 0;
         textRect.left = 0;
@@ -152,17 +152,17 @@ int __fastcall RansackParseFormat(const char *app, const char *key, int surface,
         textRect.bottom = height;
     }
 
-    found = RansackFindToken(layout, g_strRun);
+    found = RansackFindToken(layout, "run:\"");
     if (found)
     {
-        RansackSplitToken(found, formatDesc->run, g_strQuote_3);
+        RansackSplitToken(found, formatDesc->run, "\"");
         _strlwr(formatDesc->run);
     }
 
-    found = RansackFindToken(layout, g_strRgbfont);
+    found = RansackFindToken(layout, "rgbfont:\"");
     if (found)
     {
-        sscanf(found, g_strFormatInt3_2, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         g_ransackFont->m_hasAvg = 1;
         g_ransackFont->m_avgR = red;
         g_ransackFont->m_avgG = green;
@@ -237,60 +237,60 @@ int __fastcall RansackCreateText(const char *app, const char *key, int surface, 
     if (!strlen(layout))
         return 0;
 
-    found = RansackFindToken(layout, g_strFont_2);
+    found = RansackFindToken(layout, "font:\"");
     if (found)
     {
-        rest = RansackSplitToken(found, fontName, g_strComma_8);
-        sscanf(rest, g_strFormatInt2_2, &fontSize, &scaleFlag);
+        rest = RansackSplitToken(found, fontName, ",");
+        sscanf(rest, "%d,%d", &fontSize, &scaleFlag);
         if (!scaleFlag && g_uiScaleX != 0.0f)
             fontSize = (int)((double)fontSize / (g_uiScaleX + 0.1f));
     }
 
-    found = RansackFindToken(layout, g_strType);
+    found = RansackFindToken(layout, "type:");
     if (found)
     {
-        RansackSplitToken(found, token, g_strComma_9);
-        sscanf(token, g_strFormatInt_7, &type);
+        RansackSplitToken(found, token, ",");
+        sscanf(token, "%d", &type);
     }
 
-    found = RansackFindToken(layout, g_strShadow);
+    found = RansackFindToken(layout, "shadow:");
     if (found)
     {
-        RansackSplitToken(found, token, g_strComma_10);
-        sscanf(token, g_strFormatInt_8, &shadow);
+        RansackSplitToken(found, token, ",");
+        sscanf(token, "%d", &shadow);
     }
 
-    found = RansackFindToken(layout, g_strDx);
+    found = RansackFindToken(layout, "dx:");
     if (found)
     {
-        RansackSplitToken(found, token, g_strQuote_4);
-        sscanf(token, g_strFormatInt_9, &dxValue);
+        RansackSplitToken(found, token, "\"");
+        sscanf(token, "%d", &dxValue);
         scale = scaleFlag ? g_uiScaleX : 1.0f;
         rc.right = (LONG)(dxValue * scale);
     }
 
-    found = RansackFindToken(layout, g_strDy);
+    found = RansackFindToken(layout, "dy:");
     if (found)
     {
-        RansackSplitToken(found, token, g_strQuote_5);
-        sscanf(token, g_strFormatInt_10, &dyValue);
+        RansackSplitToken(found, token, "\"");
+        sscanf(token, "%d", &dyValue);
         scale = scaleFlag ? g_uiScaleY : 1.0f;
         rc.bottom = (LONG)(dyValue * scale);
     }
 
-    found = RansackFindToken(layout, g_strRgb_2);
+    found = RansackFindToken(layout, "rgb:\"");
     if (found)
     {
         int red, green, blue;
-        sscanf(found, g_strFormatInt3_3, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
-    found = RansackFindToken(layout, g_strRgb1);
+    found = RansackFindToken(layout, "rgb1:\"");
     if (found)
     {
         int red, green, blue;
-        sscanf(found, g_strFormatInt3_4, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         color2 = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
@@ -350,19 +350,19 @@ int __fastcall RansackParseFormatEx(const char *app, const char *key, int surfac
     if (!strlen(layout))
         return 0;
 
-    found = RansackFindToken(layout, g_strFont_3);
+    found = RansackFindToken(layout, "font:\"");
     if (found)
     {
-        rest = RansackSplitToken(found, formatDesc->fontName, g_strComma_11);
-        sscanf(rest, g_strFormatInt2_3, &formatDesc->fontSize, &scaleFlag);
+        rest = RansackSplitToken(found, formatDesc->fontName, ",");
+        sscanf(rest, "%d,%d", &formatDesc->fontSize, &scaleFlag);
         if (!scaleFlag && g_uiScaleX != 0.0f)
             formatDesc->fontSize = (int)((double)formatDesc->fontSize / (g_uiScaleX + 0.1f));
     }
 
-    found = RansackFindToken(layout, g_strTxt_2);
+    found = RansackFindToken(layout, "txt:\"");
     if (found)
     {
-        RansackSplitToken(found, formatDesc->text, g_strQuote_6);
+        RansackSplitToken(found, formatDesc->text, "\"");
         g_ransackFont->MeasureText(formatDesc->fontName, formatDesc->fontSize, flags, formatDesc->text, &width,
                                    &height);
         formatDesc->rect.top = 0;
@@ -371,73 +371,73 @@ int __fastcall RansackParseFormatEx(const char *app, const char *key, int surfac
         formatDesc->rect.bottom = height;
     }
 
-    found = RansackFindToken(layout, g_strDx_2);
+    found = RansackFindToken(layout, "dx:");
     if (found)
     {
-        RansackSplitToken(found, Buffer, g_strQuote_7);
-        sscanf(Buffer, g_strFormatInt_11, &dxValue);
+        RansackSplitToken(found, Buffer, "\"");
+        sscanf(Buffer, "%d", &dxValue);
         scaleX = scaleFlag ? g_uiScaleX : 1.0f;
         formatDesc->rect.right = (LONG)(dxValue * scaleX);
     }
 
-    found = RansackFindToken(layout, g_strDy_2);
+    found = RansackFindToken(layout, "dy:");
     if (found)
     {
-        RansackSplitToken(found, Buffer, g_strQuote_8);
-        sscanf(Buffer, g_strFormatInt_12, &dyValue);
+        RansackSplitToken(found, Buffer, "\"");
+        sscanf(Buffer, "%d", &dyValue);
         scaleY = scaleFlag ? g_uiScaleY : 1.0f;
         formatDesc->rect.bottom = (LONG)(dyValue * scaleY);
     }
 
-    found = RansackFindToken(layout, g_strXo_2);
+    found = RansackFindToken(layout, "xo:");
     if (found)
     {
         xToken = found;
         formatDesc->flags |= 1;
     }
-    found = RansackFindToken(layout, g_strYo_2);
+    found = RansackFindToken(layout, "yo:");
     if (found)
     {
         yToken = found;
         formatDesc->flags |= 4;
     }
-    found = RansackFindToken(layout, g_strXl_2);
+    found = RansackFindToken(layout, "xl:");
     if (found)
         xToken = found;
-    found = RansackFindToken(layout, g_strYl_2);
+    found = RansackFindToken(layout, "yl:");
     if (found)
         yToken = found;
-    found = RansackFindToken(layout, g_strXr_2);
+    found = RansackFindToken(layout, "xr:");
     if (found)
     {
         xToken = found;
         formatDesc->flags |= 2;
     }
-    found = RansackFindToken(layout, g_strYr_2);
+    found = RansackFindToken(layout, "yr:");
     if (found)
     {
         yToken = found;
         formatDesc->flags |= 8;
     }
 
-    found = RansackFindToken(layout, g_strRgb_3);
+    found = RansackFindToken(layout, "rgb:\"");
     if (found)
     {
         int red, green, blue;
 
-        sscanf(found, g_strFormatInt3_5, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         formatDesc->color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
-    found = RansackFindToken(layout, g_strRgbfont_2);
+    found = RansackFindToken(layout, "rgbfont:\"");
     if (found)
     {
-        sscanf(found, g_strFormatInt3_6, &g_ransackFont->m_avgR, &g_ransackFont->m_avgG, &g_ransackFont->m_avgB);
+        sscanf(found, "%d,%d,%d", &g_ransackFont->m_avgR, &g_ransackFont->m_avgG, &g_ransackFont->m_avgB);
         g_ransackFont->m_hasAvg = 1;
     }
 
-    sscanf(xToken, g_strFormatInt_13, &rawX);
-    sscanf(yToken, g_strFormatInt_14, &rawY);
+    sscanf(xToken, "%d", &rawX);
+    sscanf(yToken, "%d", &rawY);
 
     scaleX = scaleFlag ? g_uiScaleX : 1.0f;
     formatDesc->x = (int)((offsetX + rawX) * scaleX);
@@ -522,26 +522,26 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
         return 0;
     formatDesc->type = -1;
 
-    found = RansackFindToken(layout, g_strFont_4);
+    found = RansackFindToken(layout, "font:\"");
     if (found)
     {
-        rest = RansackSplitToken(found, fontName, g_strComma_12);
-        sscanf(rest, g_strFormatInt2_4, &fontSize, &scaleFlag);
+        rest = RansackSplitToken(found, fontName, ",");
+        sscanf(rest, "%d,%d", &fontSize, &scaleFlag);
         if (!scaleFlag && g_uiScaleX != 0.0f)
             fontSize = (int)((double)fontSize / (g_uiScaleX + 0.1f));
     }
 
-    found = RansackFindToken(layout, g_strFile_2);
+    found = RansackFindToken(layout, "file:\"");
     if (found)
     {
-        RansackSplitToken(found, fileName, g_strQuote_9);
+        RansackSplitToken(found, fileName, "\"");
         if (strlen(fileName))
         {
             suffix = RansackButtonSuffixes[0];
             surfaceSlot = &formatDesc->surfaces[0];
             do
             {
-                sprintf(Buffer, ::g_strFormatStrStrTga, fileName, suffix);
+                sprintf(Buffer, "%s%s.tga", fileName, suffix);
                 image = RansackLoadImage(Buffer, g_pathPrefix);
                 if (image >= 0)
                 {
@@ -557,27 +557,27 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
         }
     }
 
-    found = RansackFindToken(layout, g_strType_2);
+    found = RansackFindToken(layout, "type:");
     if (found)
     {
-        RansackSplitToken(found, Buffer, g_strComma_13);
-        sscanf(Buffer, g_strFormatInt_15, &formatDesc->type);
+        RansackSplitToken(found, Buffer, ",");
+        sscanf(Buffer, "%d", &formatDesc->type);
     }
 
-    found = RansackFindToken(layout, g_strTxt1);
+    found = RansackFindToken(layout, "txt1:\"");
     if (found)
-        RansackSplitToken(found, formatDesc->head.button.caption2, g_strQuote_10);
+        RansackSplitToken(found, formatDesc->head.button.caption2, "\"");
 
-    found = RansackFindToken(layout, g_strTxt_3);
+    found = RansackFindToken(layout, "txt:\"");
     if (found)
     {
-        RansackSplitToken(found, formatDesc->head.button.caption, g_strQuote_11);
+        RansackSplitToken(found, formatDesc->head.button.caption, "\"");
         if (copyCaption2)
             strcpy(formatDesc->head.button.caption, savedCaption);
         if (strlen(formatDesc->head.button.caption) > 1)
-            sprintf(Buffer, g_strFormatASA, formatDesc->head.button.caption);
+            sprintf(Buffer, "A%sA", formatDesc->head.button.caption);
         else
-            sprintf(Buffer, g_strFormatStr_2, formatDesc->head.button.caption);
+            sprintf(Buffer, "%s", formatDesc->head.button.caption);
         g_ransackFont->MeasureText(fontName, fontSize, 0, Buffer, &width, &height);
         rc.top = 0;
         rc.left = 0;
@@ -593,56 +593,56 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
 
     style &= 0xFFF7FFFF;
 
-    found = RansackFindToken(layout, g_strDx_3);
+    found = RansackFindToken(layout, "dx:");
     if (found)
     {
-        sscanf(found, g_strFormatInt_16, &dxValue);
+        sscanf(found, "%d", &dxValue);
         rc.right = (LONG)(dxValue * (scaleFlag ? g_uiScaleX : 1.0f));
     }
 
-    found = RansackFindToken(layout, g_strDy_3);
+    found = RansackFindToken(layout, "dy:");
     if (found)
     {
-        sscanf(found, g_strFormatInt_17, &dyValue);
+        sscanf(found, "%d", &dyValue);
         rc.bottom = (LONG)(dyValue * (scaleFlag ? g_uiScaleY : 1.0f));
     }
 
-    found = RansackFindToken(layout, g_strRun_2);
+    found = RansackFindToken(layout, "run:\"");
     if (found)
-        RansackSplitToken(found, formatDesc->run, g_strQuote_12);
+        RansackSplitToken(found, formatDesc->run, "\"");
 
-    found = RansackFindToken(layout, g_strRgbn);
+    found = RansackFindToken(layout, "rgbn:\"");
     if (found)
     {
-        sscanf(found, g_strFormatInt3_7, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         colors[0] = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
-    found = RansackFindToken(layout, g_strRgba);
+    found = RansackFindToken(layout, "rgba:\"");
     if (found)
     {
-        sscanf(found, g_strFormatInt3_8, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         colors[1] = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
-    found = RansackFindToken(layout, g_strRgbd);
+    found = RansackFindToken(layout, "rgbd:\"");
     if (found)
     {
-        sscanf(found, g_strFormatInt3_9, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         colors[2] = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
-    found = RansackFindToken(layout, g_strRgbi);
+    found = RansackFindToken(layout, "rgbi:\"");
     if (found)
     {
-        sscanf(found, g_strFormatInt3_10, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         colors[3] = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
-    found = RansackFindToken(layout, g_strRgbfont_3);
+    found = RansackFindToken(layout, "rgbfont:\"");
     if (found)
     {
-        sscanf(found, g_strFormatInt3_11, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         g_ransackFont->m_hasAvg = 1;
         g_ransackFont->m_avgR = red;
         g_ransackFont->m_avgG = green;
@@ -766,7 +766,7 @@ int __fastcall RansackDrawTextBlock(CEdit *panel, UI_DIALOG_WINDOW *window)
                     }
                     lineY = top + centerY + panel->m_lineHeight * (lineIndex - panel->m_topLine);
                     RansackDrawText(g_ransackFont, panel->m_fontName, panel->m_fontSize, window->m_screenSurface,
-                                    panel->m_rect.left, lineY, 0, 1, panel->m_color, g_strFormatStr_3, destination);
+                                    panel->m_rect.left, lineY, 0, 1, panel->m_color, "%s", destination);
                 }
                 else
                 {
@@ -820,7 +820,7 @@ int __fastcall RansackDrawTextBlock(CEdit *panel, UI_DIALOG_WINDOW *window)
                         lineY = top + centerY + panel->m_lineHeight * (lineIndex - panel->m_topLine);
                         x = (int)((double)panel->m_rect.left + (double)offset);
                         RansackDrawText(g_ransackFont, panel->m_fontName, panel->m_fontSize, window->m_screenSurface, x,
-                                        lineY, 0, 1, panel->m_color, g_strFormatStr_4, word);
+                                        lineY, 0, 1, panel->m_color, "%s", word);
                         offset = (float)wordWidths[wordIndex] + spacing + offset;
                     }
                 }
@@ -853,7 +853,7 @@ int __fastcall RansackCreateTextBox(const char *app, const char *key, void *surf
     UI_EDITBOX_LAYOUT *layout;
 
     layout = reinterpret_cast<UI_EDITBOX_LAYOUT *>(desc);
-    sscanf(g_ransackPath->GetKey(app, key), g_strFormatInt4_2, &selector, &xCoord, &yCoord, &bottomCoord);
+    sscanf(g_ransackPath->GetKey(app, key), "%d,%d,%d,%d", &selector, &xCoord, &yCoord, &bottomCoord);
     g_api2d->GetSpriteRect(g_scrollUpNormal, &rectA);
     g_api2d->GetSpriteRect(g_scrollDownNormal, &rectB);
 

@@ -34,1930 +34,1930 @@
 // destructor thunk for g_ui (mov ecx, offset g_ui; jmp CRT nullsub).
 
 // Module strings and data (reference addresses, generated from the source declarations).
-// GLOBAL: STATUS 0x1001d14c
-char g_strLogCLogBookInit[17];
-// GLOBAL: STATUS 0x1001d160
-char g_strLogCLogBookStart[18];
-// GLOBAL: STATUS 0x1001d174
-char g_strLogCLogBookSetCurrentQuest[39];
-// GLOBAL: STATUS 0x1001d19c
-char g_strLogCLogBookLoadFile[35];
-// GLOBAL: STATUS 0x1001d1c0
-char g_strLogCLogBookListPages[29];
-// GLOBAL: STATUS 0x1001d1e0
-char g_strLogCLogBookRealize[20];
-// GLOBAL: STATUS 0x1001d1f4
-char g_strLogCLogBookExecute[20];
-// GLOBAL: STATUS 0x1001d208
-char g_strLogCLogBookProcessMessage_0[40];
-// GLOBAL: STATUS 0x1001d230
-char g_strLogCLogBookProcessMessage[63];
-// GLOBAL: STATUS 0x1001d270
-char g_strLogCLogBookNewPage[30];
-// GLOBAL: STATUS 0x1001d290
-char g_strLogCLogBookButtonCallback[49];
-// GLOBAL: STATUS 0x1001d2c4
-char g_strLogCLogBookEditHelpCallback[49];
-// GLOBAL: STATUS 0x1001d32c
-char g_strLogStatusInit[32];
-// GLOBAL: STATUS 0x1001d34c
-char g_strLogStatusExecute[33];
-// GLOBAL: STATUS 0x1001d370
-char g_strLogStatusGetPlayer[20];
-// GLOBAL: STATUS 0x1001d384
-char g_strLogStatusGetIslandInfo[25];
-// GLOBAL: STATUS 0x1001d3a0
-char g_strLogStatusFillPartyList[25];
-// GLOBAL: STATUS 0x1001d3bc
-char g_strLogStatusRealize[53];
-// GLOBAL: STATUS 0x1001d3f4
-char g_strLogStatusProcessMessage[38];
-// GLOBAL: STATUS 0x1001d41c
-char g_strLogStatusProcessMessage_0[61];
-// GLOBAL: STATUS 0x1001d4a4
-char g_strLogCSChestConstructor[19];
-// GLOBAL: STATUS 0x1001d4b8
-char g_strLogCSChestDestructor[20];
-// GLOBAL: STATUS 0x1001d4cc
-char g_strLogCSChestInit[21];
-// GLOBAL: STATUS 0x1001d4e4
-char g_strLogCSChestStart[22];
-// GLOBAL: STATUS 0x1001d4fc
-char g_strLogCSChestStop[21];
-// GLOBAL: STATUS 0x1001d514
-char g_strLogCSChestRealize[24];
-// GLOBAL: STATUS 0x1001d52c
-char g_strLogCSChestExecute[39];
-// GLOBAL: STATUS 0x1001d554
-char g_strLogCSChestDrawInventory[30];
-// GLOBAL: STATUS 0x1001d574
-char g_strLogCSChestProcessMessage_0[44];
-// GLOBAL: STATUS 0x1001d5a0
-char g_strLogCSChestProcessMessage[67];
-// GLOBAL: STATUS 0x1001d5e4
-char g_strLogCSChestButtonCallback[53];
-// GLOBAL: STATUS 0x1001d61c
-char g_strLogCSChestEditHelpCallback[53];
-// GLOBAL: STATUS 0x1001d654
-char g_strLogCSChestEditLetterCallback[55];
-// GLOBAL: STATUS 0x1001d68c
-char g_strLogCSChestNewInventorySelect[47];
-// GLOBAL: STATUS 0x1001d6bc
-char g_strSprintf[8];
-// GLOBAL: STATUS 0x1001d6c4
-char g_strLogLoadTextFromFile[41];
-// GLOBAL: STATUS 0x1001d6f0
-char g_strLogEditInvTextSetText[28];
-// GLOBAL: STATUS 0x1001d70c
-char g_strLogEditInvTextClearCursor[27];
-// GLOBAL: STATUS 0x1001d728
-char g_strLogCSChestEditInventoryCallback[58];
-// GLOBAL: STATUS 0x1001d764
-char g_strLogCSChestScrollTovar[51];
-// GLOBAL: STATUS 0x1001d7c4
-char g_strLogCSGoodsConstructor[19];
-// GLOBAL: STATUS 0x1001d7d8
-char g_strLogCSGoodsDestructor[20];
-// GLOBAL: STATUS 0x1001d7ec
-char g_strLogCSGoodsInit[21];
-// GLOBAL: STATUS 0x1001d804
-char g_strLogCSGoodsStart[22];
-// GLOBAL: STATUS 0x1001d81c
-char g_strLogCSGoodsRealize[24];
-// GLOBAL: STATUS 0x1001d834
-char g_strLogCSGoodsCalculateVirtualWeight[39];
-// GLOBAL: STATUS 0x1001d85c
-char g_strLogCSGoodsDrawTovars[27];
-// GLOBAL: STATUS 0x1001d878
-char g_strLogCSGoodsExecute[39];
-// GLOBAL: STATUS 0x1001d8a0
-char g_strLogCSGoodsProcessMessage_0[44];
-// GLOBAL: STATUS 0x1001d8cc
-char g_strLogCSGoodsProcessMessage[67];
-// GLOBAL: STATUS 0x1001d910
-char g_strLogCSGoodsButtonCallback[53];
-// GLOBAL: STATUS 0x1001d948
-char g_strLogCSGoodsEditHelpCallback[53];
-// GLOBAL: STATUS 0x1001d980
-char g_strLogCSGoodsScrollTovar[51];
-// GLOBAL: STATUS 0x1001d9b4
-char g_strLogCSGoodsNewTovarSelect[44];
-// GLOBAL: STATUS 0x1001d9e0
-char g_strLogCSGoodsIsDrawTovars[29];
-// GLOBAL: STATUS 0x1001da00
-char g_strLogCSGoodsEditShipTovarCallback[58];
-// GLOBAL: STATUS 0x1001da64
-char g_strLogCSShipConstructor[17];
-// GLOBAL: STATUS 0x1001da78
-char g_strLogCSShipDestructor[18];
-// GLOBAL: STATUS 0x1001da8c
-char g_strLogCSShipInit[20];
-// GLOBAL: STATUS 0x1001daa0
-char g_strLogCSShipStop[20];
-// GLOBAL: STATUS 0x1001dab4
-char g_strLogCSShipStart[21];
-// GLOBAL: STATUS 0x1001dacc
-char g_strLogCSShipDrawInfo[24];
-// GLOBAL: STATUS 0x1001dae4
-char g_strLogCSShipRealize[23];
-// GLOBAL: STATUS 0x1001dafc
-char g_strLogCSShipExecute[38];
-// GLOBAL: STATUS 0x1001db24
-char g_strLogCSShipProcessMessage_0[43];
-// GLOBAL: STATUS 0x1001db50
-char g_strLogCSShipProcessMessage[66];
-// GLOBAL: STATUS 0x1001db94
-char g_strLogCSShipButtonCallback[52];
-// GLOBAL: STATUS 0x1001dbc8
-char g_strLogCSShipEditHelpCallback[52];
-// GLOBAL: STATUS 0x1001dbfc
-char g_strLogCSShipEditShipNameCallback[56];
-// GLOBAL: STATUS 0x1001dc68
-char g_strLogCSStuffInit[16];
-// GLOBAL: STATUS 0x1001dc78
-char g_strLogCSStuffStart[17];
-// GLOBAL: STATUS 0x1001dc8c
-char g_strLogCSStuffGetSkillDefine[36];
-// GLOBAL: STATUS 0x1001dcb0
-char g_strLogCSStuffGetSkills[70];
-// GLOBAL: STATUS 0x1001dcf8
-char g_strLogCSStuffDrawSkills[22];
-// GLOBAL: STATUS 0x1001dd10
-char g_strLogCSStuffAddOneSkillPoint[28];
-// GLOBAL: STATUS 0x1001dd2c
-char g_strLogCSStuffDelOneSkillPoint[28];
-// GLOBAL: STATUS 0x1001dd48
-char g_strLogCSStuffProcessOfficersOrder[32];
-// GLOBAL: STATUS 0x1001dd68
-char g_strLogCSStuffRealize[19];
-// GLOBAL: STATUS 0x1001dd7c
-char g_strLogCSStuffExecute[34];
-// GLOBAL: STATUS 0x1001dda0
-char g_strLogCSStuffProcessMessage_1[39];
-// GLOBAL: STATUS 0x1001ddc8
-char g_strLogCSStuffFireCurrentOfficer[30];
-// GLOBAL: STATUS 0x1001dde8
-char g_strLogCSStuffProcessMessage[62];
-// GLOBAL: STATUS 0x1001de28
-char g_strLogCSStuffDrawCrew[20];
-// GLOBAL: STATUS 0x1001de3c
-char g_strLogCSStuffCalculateVirtualMoney[33];
-// GLOBAL: STATUS 0x1001de60
-char g_strLogCSStuffButtonCallback[48];
-// GLOBAL: STATUS 0x1001de90
-char g_strLogCSStuffEditHelpCallback[48];
-// GLOBAL: STATUS 0x10021040
-char g_strBackground[11];
-// GLOBAL: STATUS 0x1002104c
-char g_strLogBook[8];
-// GLOBAL: STATUS 0x10021054
-char g_strLbChest[9];
-// GLOBAL: STATUS 0x10021060
-char g_strSStuff[7];
-// GLOBAL: STATUS 0x10021068
-char g_strLbStuff[9];
-// GLOBAL: STATUS 0x10021074
-char g_strSStuff_0[7];
-// GLOBAL: STATUS 0x1002107c
-char g_strLbGoods[9];
-// GLOBAL: STATUS 0x10021088
-char g_strSStuff_1[7];
-// GLOBAL: STATUS 0x10021090
-char g_strLbShip[8];
-// GLOBAL: STATUS 0x10021098
-char g_strSStuff_2[7];
-// GLOBAL: STATUS 0x100210a0
-char g_strLbLogbook[11];
-// GLOBAL: STATUS 0x100210ac
-char g_strSStuff_3[7];
-// GLOBAL: STATUS 0x100210b4
-char g_strLbExit[8];
-// GLOBAL: STATUS 0x100210bc
-char g_strSStuff_4[7];
-// GLOBAL: STATUS 0x100210c4
-char g_strVignetteMain[14];
-// GLOBAL: STATUS 0x100210d4
-char g_strCommon[7];
-// GLOBAL: STATUS 0x100210dc
-char g_strLbNext[8];
-// GLOBAL: STATUS 0x100210e4
-char g_strLogBook_0[8];
-// GLOBAL: STATUS 0x100210ec
-char g_strLbPrev[8];
-// GLOBAL: STATUS 0x100210f4
-char g_strLogBook_1[8];
-// GLOBAL: STATUS 0x100210fc
-char g_strPage1[6];
-// GLOBAL: STATUS 0x10021104
-char g_strPage1_0[6];
-// GLOBAL: STATUS 0x1002110c
-char g_strKeyLoyal[8];
-// GLOBAL: STATUS 0x10021114
-char g_strSStuff_5[7];
-// GLOBAL: STATUS 0x1002111c
-char g_strKeyNeutral[10];
-// GLOBAL: STATUS 0x10021128
-char g_strSStuff_6[7];
-// GLOBAL: STATUS 0x10021130
-char g_strKeyHostile[10];
-// GLOBAL: STATUS 0x1002113c
-char g_strSStuff_7[7];
-// GLOBAL: STATUS 0x10021144
-char g_strKeyAccepted[11];
-// GLOBAL: STATUS 0x10021150
-char g_strSStuff_8[7];
-// GLOBAL: STATUS 0x10021158
-char g_strKeyNotAccepted[14];
-// GLOBAL: STATUS 0x10021168
-char g_strSStuff_9[7];
-// GLOBAL: STATUS 0x10021170
-char g_strFormatNationKey[11];
-// GLOBAL: STATUS 0x1002117c
-char g_strLogBook_2[8];
-// GLOBAL: STATUS 0x10021184
-char g_strEditPage1[10];
-// GLOBAL: STATUS 0x10021190
-char g_strLogBook_3[8];
-// GLOBAL: STATUS 0x10021198
-char g_strEditPage2[10];
-// GLOBAL: STATUS 0x100211a4
-char g_strLogBook_4[8];
-// GLOBAL: STATUS 0x100211ac
-char g_strTitle0[7];
-// GLOBAL: STATUS 0x100211b4
-char g_strLogBook_5[8];
-// GLOBAL: STATUS 0x100211bc
-char g_strTitleD[8];
-// GLOBAL: STATUS 0x100211c4
-char g_strLogBook_6[8];
-// GLOBAL: STATUS 0x100211cc
-char g_strRectSpanish[13];
-// GLOBAL: STATUS 0x100211dc
-char g_strLogBook_7[8];
-// GLOBAL: STATUS 0x100211e4
-char g_strRectEnglish[13];
-// GLOBAL: STATUS 0x100211f4
-char g_strLogBook_8[8];
-// GLOBAL: STATUS 0x100211fc
-char g_strRectFrance[12];
-// GLOBAL: STATUS 0x10021208
-char g_strLogBook_9[8];
-// GLOBAL: STATUS 0x10021210
-char g_strRectPirate[12];
-// GLOBAL: STATUS 0x1002121c
-char g_strLogBook_10[8];
-// GLOBAL: STATUS 0x10021224
-char g_strRectCivil[11];
-// GLOBAL: STATUS 0x10021230
-char g_strLogBook_11[8];
-// GLOBAL: STATUS 0x10021238
-char g_strRamka[6];
-// GLOBAL: STATUS 0x10021240
-char g_strLogBook_12[8];
-// GLOBAL: STATUS 0x10021248
-char g_strResourceQuestsEnglishQst[28];
-// GLOBAL: STATUS 0x10021264
-char g_strFormatStr[3];
-// GLOBAL: STATUS 0x100212b4
-char g_strJanuary[8];
-// GLOBAL: STATUS 0x100212bc
-char g_strFebruary[9];
-// GLOBAL: STATUS 0x100212c8
-char g_strMarch[6];
-// GLOBAL: STATUS 0x100212d0
-char g_strApril[6];
-// GLOBAL: STATUS 0x100212d8
-char g_strMay[4];
-// GLOBAL: STATUS 0x100212dc
-char g_strJune[5];
-// GLOBAL: STATUS 0x100212e4
-char g_strJuly[5];
-// GLOBAL: STATUS 0x100212ec
-char g_strAugust[7];
-// GLOBAL: STATUS 0x100212f4
-char g_strSeptember[10];
-// GLOBAL: STATUS 0x10021300
-char g_strOctober[8];
-// GLOBAL: STATUS 0x10021308
-char g_strNovember[9];
-// GLOBAL: STATUS 0x10021314
-char g_strDecember[9];
-// GLOBAL: STATUS 0x10021320
-char g_strFormatDate[17];
-// GLOBAL: STATUS 0x10021334
-char g_strResourceWorldsShipsIdf[26];
-// GLOBAL: STATUS 0x10021350
-char g_strClass[6];
-// GLOBAL: STATUS 0x10021358
-char g_strFormatInt[3];
-// GLOBAL: STATUS 0x1002135c
-char g_strClass_0[6];
-// GLOBAL: STATUS 0x10021364
-char g_strFormatInt_0[3];
-// GLOBAL: STATUS 0x10021368
-char g_strName[5];
-// GLOBAL: STATUS 0x10021370
-char g_strType[5];
-// GLOBAL: STATUS 0x10021378
-char g_strFormatInt_1[3];
-// GLOBAL: STATUS 0x1002137c
-char g_strCapacity[9];
-// GLOBAL: STATUS 0x10021388
-char g_strFormatInt_2[3];
-// GLOBAL: STATUS 0x1002138c
-char g_strMaxcrew[8];
-// GLOBAL: STATUS 0x10021394
-char g_strFormatInt_3[3];
-// GLOBAL: STATUS 0x10021398
-char g_strMincrew[8];
-// GLOBAL: STATUS 0x100213a0
-char g_strFormatInt_4[3];
-// GLOBAL: STATUS 0x100213a4
-char g_strLength[7];
-// GLOBAL: STATUS 0x100213b0
-char g_strSpeedrate[10];
-// GLOBAL: STATUS 0x100213c0
-char g_strTurnrate[9];
-// GLOBAL: STATUS 0x100213cc
-char g_strFormatInt_5[3];
-// GLOBAL: STATUS 0x100213d0
-char g_strHitpoint[9];
-// GLOBAL: STATUS 0x100213dc
-char g_strFormatInt2[6];
-// GLOBAL: STATUS 0x100213e4
-char g_strDraft[6];
-// GLOBAL: STATUS 0x100213ec
-char g_strFormatInt_6[3];
-// GLOBAL: STATUS 0x100213f0
-char g_strDamagemin[10];
-// GLOBAL: STATUS 0x100213fc
-char g_strFormatInt3[9];
-// GLOBAL: STATUS 0x10021408
-char g_strCannonback[11];
-// GLOBAL: STATUS 0x10021414
-char g_strFormatInt_7[3];
-// GLOBAL: STATUS 0x10021418
-char g_strCannonforward[14];
-// GLOBAL: STATUS 0x10021428
-char g_strFormatInt_8[3];
-// GLOBAL: STATUS 0x1002142c
-char g_strCannonstotal[13];
-// GLOBAL: STATUS 0x1002143c
-char g_strFormatInt_9[3];
-// GLOBAL: STATUS 0x10021440
-char g_strBuyprice[9];
-// GLOBAL: STATUS 0x1002144c
-char g_strFormatInt_10[3];
-// GLOBAL: STATUS 0x10021450
-char g_strSellprice[10];
-// GLOBAL: STATUS 0x1002145c
-char g_strFormatInt_11[3];
-// GLOBAL: STATUS 0x10021460
-char g_strWeaponType[12];
-// GLOBAL: STATUS 0x1002146c
-char g_strFormatInt3_0[9];
-// GLOBAL: STATUS 0x10021478
-char g_strDeckcannons[12];
-// GLOBAL: STATUS 0x10021484
-char g_strFilename[9];
-// GLOBAL: STATUS 0x10021490
-char g_strResourceWorldsCannonsIdf[28];
-// GLOBAL: STATUS 0x100214ac
-char g_strName_0[5];
-// GLOBAL: STATUS 0x100214b4
-char g_strFilename_0[9];
-// GLOBAL: STATUS 0x100214c0
-char g_strFormatInt_12[3];
-// GLOBAL: STATUS 0x100214c4
-char g_strFirerange[10];
-// GLOBAL: STATUS 0x100214d4
-char g_strDamage[7];
-// GLOBAL: STATUS 0x100214dc
-char g_strFormatInt_13[3];
-// GLOBAL: STATUS 0x100214e0
-char g_strReloadtime[11];
-// GLOBAL: STATUS 0x100214ec
-char g_strFormatInt_14[3];
-// GLOBAL: STATUS 0x100214f0
-char g_strWeight[7];
-// GLOBAL: STATUS 0x100214f8
-char g_strFormatInt_15[3];
-// GLOBAL: STATUS 0x100214fc
-char g_strPrice[6];
-// GLOBAL: STATUS 0x10021504
-char g_strFormatInt5[15];
-// GLOBAL: STATUS 0x10021514
-char g_strParams[7];
-// GLOBAL: STATUS 0x1002151c
-char g_strFilename_1[9];
-// GLOBAL: STATUS 0x10021528
-char g_strResourceWorldsShellsIdf[27];
-// GLOBAL: STATUS 0x10021544
-char g_strShelltypes[11];
-// GLOBAL: STATUS 0x10021550
-char g_strFormatInt_72[3];
-// GLOBAL: STATUS 0x10021554
-char g_strClass_3[6];
-// GLOBAL: STATUS 0x1002155c
-char g_strFormatShellName[8];
-// GLOBAL: STATUS 0x10021564
-char g_strFormatInt_73[3];
-// GLOBAL: STATUS 0x10021568
-char g_strHull[5];
-// GLOBAL: STATUS 0x10021570
-char g_strFormatInt_74[3];
-// GLOBAL: STATUS 0x10021574
-char g_strRigging[8];
-// GLOBAL: STATUS 0x1002157c
-char g_strFormatInt_75[3];
-// GLOBAL: STATUS 0x10021580
-char g_strCrew[5];
-// GLOBAL: STATUS 0x10021588
-char g_strFormatInt_76[3];
-// GLOBAL: STATUS 0x1002158c
-char g_strWeight_2[7];
-// GLOBAL: STATUS 0x10021594
-char g_strFormatInt_77[3];
-// GLOBAL: STATUS 0x10021598
-char g_strBuy[4];
-// GLOBAL: STATUS 0x1002159c
-char g_strFormatInt_78[3];
-// GLOBAL: STATUS 0x100215a0
-char g_strSell[5];
-// GLOBAL: STATUS 0x100215a8
-char g_strFormatInt_79[3];
-// GLOBAL: STATUS 0x100215ac
-char g_strRangeadjust[12];
-// GLOBAL: STATUS 0x100215b8
-char g_strFilename_7[9];
-// GLOBAL: STATUS 0x100215c4
-char g_strResourceWorldsNationsIdf[28];
-// GLOBAL: STATUS 0x100215e0
-char g_strName_1[5];
-// GLOBAL: STATUS 0x100215e8
-char g_strFilename_2[9];
-// GLOBAL: STATUS 0x100215f4
-char g_strText[5];
-// GLOBAL: STATUS 0x100215fc
-char g_strMusic[6];
-// GLOBAL: STATUS 0x10021604
-char g_strResourceWorldsCrewIdf[25];
-// GLOBAL: STATUS 0x10021620
-char g_strCrewtypes[10];
-// GLOBAL: STATUS 0x1002162c
-char g_strFormatInt_80[3];
-// GLOBAL: STATUS 0x10021630
-char g_strClass_4[6];
-// GLOBAL: STATUS 0x10021638
-char g_strFormatCrewName[7];
-// GLOBAL: STATUS 0x10021640
-char g_strFormatInt_81[3];
-// GLOBAL: STATUS 0x10021644
-char g_strBuy_0[4];
-// GLOBAL: STATUS 0x10021648
-char g_strResourceWorldsOfficerIdf[28];
-// GLOBAL: STATUS 0x10021664
-char g_strName_2[5];
-// GLOBAL: STATUS 0x1002166c
-char g_strFormatInt_16[3];
-// GLOBAL: STATUS 0x10021670
-char g_strClass_1[6];
-// GLOBAL: STATUS 0x10021678
-char g_strFormatInt_17[3];
-// GLOBAL: STATUS 0x1002167c
-char g_strShipclass[10];
-// GLOBAL: STATUS 0x10021688
-char g_strFormatInt_18[3];
-// GLOBAL: STATUS 0x1002168c
-char g_strGradation[10];
-// GLOBAL: STATUS 0x10021698
-char g_strFormatInt_19[3];
-// GLOBAL: STATUS 0x1002169c
-char g_strMin[4];
-// GLOBAL: STATUS 0x100216a0
-char g_strFormatInt_70[3];
-// GLOBAL: STATUS 0x100216a4
-char g_strMax[4];
-// GLOBAL: STATUS 0x100216a8
-char g_strFormatInt_71[3];
-// GLOBAL: STATUS 0x100216ac
-char g_strSalary[7];
-// GLOBAL: STATUS 0x100216b4
-char g_strText_0[5];
-// GLOBAL: STATUS 0x100216bc
-char g_strNoExitsText[14];
-// GLOBAL: STATUS 0x100216cc
-char g_strFormatStr_0[3];
-// GLOBAL: STATUS 0x100216d0
-char g_strFilename_3[9];
-// GLOBAL: STATUS 0x100216dc
-char g_strZero[2];
-// GLOBAL: STATUS 0x100216e0
-char g_strResourceWorldsItemsIdf[26];
-// GLOBAL: STATUS 0x100216fc
-char g_strName_3[5];
-// GLOBAL: STATUS 0x10021704
-char g_strFilename_4[9];
-// GLOBAL: STATUS 0x10021710
-char g_strFormatStr_1[3];
-// GLOBAL: STATUS 0x10021714
-char g_strDescription[12];
-// GLOBAL: STATUS 0x10021720
-char g_strFormatStr_2[3];
-// GLOBAL: STATUS 0x10021724
-char g_strResourceWorldsSkillsIdf[27];
-// GLOBAL: STATUS 0x10021740
-char g_strName_4[5];
-// GLOBAL: STATUS 0x10021748
-char g_strFormatStr_3[3];
-// GLOBAL: STATUS 0x1002174c
-char g_strFilename_5[9];
-// GLOBAL: STATUS 0x10021758
-char g_strFormatInt_20[3];
-// GLOBAL: STATUS 0x1002175c
-char g_strUpgradePerPoint[18];
-// GLOBAL: STATUS 0x10021770
-char g_strFormatInt_21[3];
-// GLOBAL: STATUS 0x10021774
-char g_strMinValue[10];
-// GLOBAL: STATUS 0x10021780
-char g_strFormatInt_22[3];
-// GLOBAL: STATUS 0x10021784
-char g_strMaxValue[10];
-// GLOBAL: STATUS 0x10021790
-char g_strFormatStr_4[3];
-// GLOBAL: STATUS 0x10021794
-char g_strText_1[5];
-// GLOBAL: STATUS 0x1002179c
-char g_strResourceWorldsIslandsXIdf[30];
-// GLOBAL: STATUS 0x100217bc
-char g_strName_5[5];
-// GLOBAL: STATUS 0x100217c4
-char g_strClass_2[6];
-// GLOBAL: STATUS 0x100217cc
-char g_strFormatInt_23[3];
-// GLOBAL: STATUS 0x100217d0
-char g_strMapCell[9];
-// GLOBAL: STATUS 0x100217dc
-char g_strFormatInt3_1[9];
-// GLOBAL: STATUS 0x100217e8
-char g_strType_0[5];
-// GLOBAL: STATUS 0x100217f0
-char g_strTradeName[11];
-// GLOBAL: STATUS 0x100217fc
-char g_strTown[5];
-// GLOBAL: STATUS 0x10021804
-char g_strFormatInt_24[3];
-// GLOBAL: STATUS 0x10021808
-char g_strNation[7];
-// GLOBAL: STATUS 0x10021810
-char g_strErrorCheckShips[24];
-// GLOBAL: STATUS 0x10021828
-char g_strErrorCheckCannons[26];
-// GLOBAL: STATUS 0x10021844
-char g_strErrorCheckNations[26];
-// GLOBAL: STATUS 0x10021860
-char g_strErrorCheckOfficers[27];
-// GLOBAL: STATUS 0x1002187c
-char g_strErrorCheckItems[24];
-// GLOBAL: STATUS 0x10021894
-char g_strErrorCheckSkills[25];
-// GLOBAL: STATUS 0x100218b0
-char g_strErrorCheckIslandsX[28];
+// STRING: STATUS 0x1001d14c
+// "CLogBook::Init()"
+// STRING: STATUS 0x1001d160
+// "CLogBook::Start()"
+// STRING: STATUS 0x1001d174
+// "void CLogBook::SetCurrentQuest(long q)"
+// STRING: STATUS 0x1001d19c
+// "CLogBook::LoadFile(char *filename)"
+// STRING: STATUS 0x1001d1c0
+// "CLogBook::ListPages(char *t)"
+// STRING: STATUS 0x1001d1e0
+// "CLogBook::Realize()"
+// STRING: STATUS 0x1001d1f4
+// "CLogBook::Execute()"
+// STRING: STATUS 0x1001d208
+// "CLogBook::ProcessMessage(LPBYTE pMData)"
+// STRING: STATUS 0x1001d230
+// "CLogBook::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"
+// STRING: STATUS 0x1001d270
+// "CLogBook::NewPage(long delta)"
+// STRING: STATUS 0x1001d290
+// "CLogBook::ButtonCallback(Cbutton *b, char *Temp)"
+// STRING: STATUS 0x1001d2c4
+// "CLogBook::EditHelpCallback(CEdit *e, char *Temp)"
+// STRING: STATUS 0x1001d32c
+// "BOOL STATUS::Init(void * __api)"
+// STRING: STATUS 0x1001d34c
+// "STATUS::Execute(DWORD DeltaTime)"
+// STRING: STATUS 0x1001d370
+// "Status - Get player"
+// STRING: STATUS 0x1001d384
+// "Status - Get island info"
+// STRING: STATUS 0x1001d3a0
+// "Status - fill party list"
+// STRING: STATUS 0x1001d3bc
+// "STATUS::Realize(DWORD DeltaTime,long viewport_index)"
+// STRING: STATUS 0x1001d3f4
+// "STATUS::ProcessMessage(LPBYTE pMData)"
+// STRING: STATUS 0x1001d41c
+// "STATUS::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"
+// STRING: STATUS 0x1001d4a4
+// "CSChest::CSChest()"
+// STRING: STATUS 0x1001d4b8
+// "CSChest::~CSChest()"
+// STRING: STATUS 0x1001d4cc
+// "void CSChest::Init()"
+// STRING: STATUS 0x1001d4e4
+// "void CSChest::Start()"
+// STRING: STATUS 0x1001d4fc
+// "BOOL CSChest::Stop()"
+// STRING: STATUS 0x1001d514
+// "BOOL CSChest::Realize()"
+// STRING: STATUS 0x1001d52c
+// "BOOL CSChest::Execute(DWORD DeltaTime)"
+// STRING: STATUS 0x1001d554
+// "void CSChest::DrawInventory()"
+// STRING: STATUS 0x1001d574
+// "BOOL CSChest::ProcessMessage(LPBYTE pMData)"
+// STRING: STATUS 0x1001d5a0
+// "BOOL CSChest::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"
+// STRING: STATUS 0x1001d5e4
+// "void CSChest::ButtonCallback(CButton *b, char *Temp)"
+// STRING: STATUS 0x1001d61c
+// "void CSChest::EditHelpCallback(CEdit *e, char *Temp)"
+// STRING: STATUS 0x1001d654
+// "void CSChest::EditLetterCallback(CEdit *e, char *Temp)"
+// STRING: STATUS 0x1001d68c
+// "void CSChest::NewInventorySelect(long clikstr)"
+// STRING: STATUS 0x1001d6bc
+// "sprintf"
+// STRING: STATUS 0x1001d6c4
+// "LoadTextFromFile(str,str1,sizeof(str1));"
+// STRING: STATUS 0x1001d6f0
+// "EditInvText->SetText(str1);"
+// STRING: STATUS 0x1001d70c
+// "EditInvText->curmystr = 0;"
+// STRING: STATUS 0x1001d728
+// "void CSChest::EditInventoryCallback(CEdit *e, char *Temp)"
+// STRING: STATUS 0x1001d764
+// "void CSChest::Scroll_Tovar(CScroll *s, char *Temp)"
+// STRING: STATUS 0x1001d7c4
+// "CSGoods::CSGoods()"
+// STRING: STATUS 0x1001d7d8
+// "CSGoods::~CSGoods()"
+// STRING: STATUS 0x1001d7ec
+// "void CSGoods::Init()"
+// STRING: STATUS 0x1001d804
+// "void CSGoods::Start()"
+// STRING: STATUS 0x1001d81c
+// "BOOL CSGoods::Realize()"
+// STRING: STATUS 0x1001d834
+// "long CSGoods::CalculateVirtualWeight()"
+// STRING: STATUS 0x1001d85c
+// "void CSGoods::DrawTovars()"
+// STRING: STATUS 0x1001d878
+// "BOOL CSGoods::Execute(DWORD DeltaTime)"
+// STRING: STATUS 0x1001d8a0
+// "BOOL CSGoods::ProcessMessage(LPBYTE pMData)"
+// STRING: STATUS 0x1001d8cc
+// "BOOL CSGoods::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"
+// STRING: STATUS 0x1001d910
+// "void CSGoods::ButtonCallback(CButton *b, char *Temp)"
+// STRING: STATUS 0x1001d948
+// "void CSGoods::EditHelpCallback(CEdit *e, char *Temp)"
+// STRING: STATUS 0x1001d980
+// "void CSGoods::Scroll_Tovar(CScroll *s, char *Temp)"
+// STRING: STATUS 0x1001d9b4
+// "void CSGoods::NewTovarSelect(long numtovar)"
+// STRING: STATUS 0x1001d9e0
+// "void CSGoods::isDrawTovars()"
+// STRING: STATUS 0x1001da00
+// "void CSGoods::EditShipTovarCallback(CEdit *e, char *Temp)"
+// STRING: STATUS 0x1001da64
+// "CSShip::CSShip()"
+// STRING: STATUS 0x1001da78
+// "CSShip::~CSShip()"
+// STRING: STATUS 0x1001da8c
+// "void CSShip::Init()"
+// STRING: STATUS 0x1001daa0
+// "BOOL CSShip::Stop()"
+// STRING: STATUS 0x1001dab4
+// "void CSShip::Start()"
+// STRING: STATUS 0x1001dacc
+// "void CSShip::DrawInfo()"
+// STRING: STATUS 0x1001dae4
+// "BOOL CSShip::Realize()"
+// STRING: STATUS 0x1001dafc
+// "BOOL CSShip::Execute(DWORD DeltaTime)"
+// STRING: STATUS 0x1001db24
+// "BOOL CSShip::ProcessMessage(LPBYTE pMData)"
+// STRING: STATUS 0x1001db50
+// "BOOL CSShip::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"
+// STRING: STATUS 0x1001db94
+// "void CSShip::ButtonCallback(CButton *b, char *Temp)"
+// STRING: STATUS 0x1001dbc8
+// "void CSShip::EditHelpCallback(CEdit *e, char *Temp)"
+// STRING: STATUS 0x1001dbfc
+// "void CSShip::EditShipNameCallback(CEdit *e, char *Temp)"
+// STRING: STATUS 0x1001dc68
+// "CSStuff::Init()"
+// STRING: STATUS 0x1001dc78
+// "CSStuff::Start()"
+// STRING: STATUS 0x1001dc8c
+// "CSStuff::GetSkillDefine(char *name)"
+// STRING: STATUS 0x1001dcb0
+// "CSStuff::GetSkills(long code, long *our_points, long *officer_points)"
+// STRING: STATUS 0x1001dcf8
+// "CSStuff::DrawSkills()"
+// STRING: STATUS 0x1001dd10
+// "CSStuff::AddOneSkillPoint()"
+// STRING: STATUS 0x1001dd2c
+// "CSStuff::DelOneSkillPoint()"
+// STRING: STATUS 0x1001dd48
+// "CSStuff::ProcessOfficersOrder()"
+// STRING: STATUS 0x1001dd68
+// "CSStuff::Realize()"
+// STRING: STATUS 0x1001dd7c
+// "CSStuff::Execute(DWORD DeltaTime)"
+// STRING: STATUS 0x1001dda0
+// "CSStuff::ProcessMessage(LPBYTE pMData)"
+// STRING: STATUS 0x1001ddc8
+// "CSStuff::FireCurrentOfficer()"
+// STRING: STATUS 0x1001dde8
+// "CSStuff::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"
+// STRING: STATUS 0x1001de28
+// "CSStuff::DrawCrew()"
+// STRING: STATUS 0x1001de3c
+// "CSStuff::CalculateVirtualMoney()"
+// STRING: STATUS 0x1001de60
+// "CSStuff::ButtonCallback(CButton *b, char *Temp)"
+// STRING: STATUS 0x1001de90
+// "CSStuff::EditHelpCallback(CEdit *e, char *Temp)"
+// STRING: STATUS 0x10021040
+// "background"
+// STRING: STATUS 0x1002104c
+// "LogBook"
+// STRING: STATUS 0x10021054
+// "lb_Chest"
+// STRING: STATUS 0x10021060
+// "SStuff"
+// STRING: STATUS 0x10021068
+// "lb_Stuff"
+// STRING: STATUS 0x10021074
+// "SStuff"
+// STRING: STATUS 0x1002107c
+// "lb_Goods"
+// STRING: STATUS 0x10021088
+// "SStuff"
+// STRING: STATUS 0x10021090
+// "lb_Ship"
+// STRING: STATUS 0x10021098
+// "SStuff"
+// STRING: STATUS 0x100210a0
+// "lb_Logbook"
+// STRING: STATUS 0x100210ac
+// "SStuff"
+// STRING: STATUS 0x100210b4
+// "lb_Exit"
+// STRING: STATUS 0x100210bc
+// "SStuff"
+// STRING: STATUS 0x100210c4
+// "vignette_main"
+// STRING: STATUS 0x100210d4
+// "Common"
+// STRING: STATUS 0x100210dc
+// "lb_Next"
+// STRING: STATUS 0x100210e4
+// "LogBook"
+// STRING: STATUS 0x100210ec
+// "lb_Prev"
+// STRING: STATUS 0x100210f4
+// "LogBook"
+// STRING: STATUS 0x100210fc
+// "page1"
+// STRING: STATUS 0x10021104
+// "page1"
+// STRING: STATUS 0x1002110c
+// "s_Loyal"
+// STRING: STATUS 0x10021114
+// "SStuff"
+// STRING: STATUS 0x1002111c
+// "s_Neutral"
+// STRING: STATUS 0x10021128
+// "SStuff"
+// STRING: STATUS 0x10021130
+// "s_Hostile"
+// STRING: STATUS 0x1002113c
+// "SStuff"
+// STRING: STATUS 0x10021144
+// "s_Accepted"
+// STRING: STATUS 0x10021150
+// "SStuff"
+// STRING: STATUS 0x10021158
+// "s_NotAccepted"
+// STRING: STATUS 0x10021168
+// "SStuff"
+// STRING: STATUS 0x10021170
+// "s_Nation%d"
+// STRING: STATUS 0x1002117c
+// "LogBook"
+// STRING: STATUS 0x10021184
+// "EditPage1"
+// STRING: STATUS 0x10021190
+// "LogBook"
+// STRING: STATUS 0x10021198
+// "EditPage2"
+// STRING: STATUS 0x100211a4
+// "LogBook"
+// STRING: STATUS 0x100211ac
+// "title0"
+// STRING: STATUS 0x100211b4
+// "LogBook"
+// STRING: STATUS 0x100211bc
+// "title%d"
+// STRING: STATUS 0x100211c4
+// "LogBook"
+// STRING: STATUS 0x100211cc
+// "rect_spanish"
+// STRING: STATUS 0x100211dc
+// "LogBook"
+// STRING: STATUS 0x100211e4
+// "rect_english"
+// STRING: STATUS 0x100211f4
+// "LogBook"
+// STRING: STATUS 0x100211fc
+// "rect_france"
+// STRING: STATUS 0x10021208
+// "LogBook"
+// STRING: STATUS 0x10021210
+// "rect_pirate"
+// STRING: STATUS 0x1002121c
+// "LogBook"
+// STRING: STATUS 0x10021224
+// "rect_civil"
+// STRING: STATUS 0x10021230
+// "LogBook"
+// STRING: STATUS 0x10021238
+// "ramka"
+// STRING: STATUS 0x10021240
+// "LogBook"
+// STRING: STATUS 0x10021248
+// "RESOURCE\\QUESTS\\english.qst"
+// STRING: STATUS 0x10021264
+// "%s"
+// STRING: STATUS 0x100212b4
+// "January"
+// STRING: STATUS 0x100212bc
+// "February"
+// STRING: STATUS 0x100212c8
+// "March"
+// STRING: STATUS 0x100212d0
+// "April"
+// STRING: STATUS 0x100212d8
+// "May"
+// STRING: STATUS 0x100212dc
+// "June"
+// STRING: STATUS 0x100212e4
+// "July"
+// STRING: STATUS 0x100212ec
+// "August"
+// STRING: STATUS 0x100212f4
+// "September"
+// STRING: STATUS 0x10021300
+// "October"
+// STRING: STATUS 0x10021308
+// "November"
+// STRING: STATUS 0x10021314
+// "December"
+// STRING: STATUS 0x10021320
+// "%s %d, %d, %d.%d"
+// STRING: STATUS 0x10021334
+// "RESOURCE\\WORLDS\\ships.idf"
+// STRING: STATUS 0x10021350
+// "class"
+// STRING: STATUS 0x10021358
+// "%d"
+// STRING: STATUS 0x1002135c
+// "class"
+// STRING: STATUS 0x10021364
+// "%d"
+// STRING: STATUS 0x10021368
+// "name"
+// STRING: STATUS 0x10021370
+// "type"
+// STRING: STATUS 0x10021378
+// "%d"
+// STRING: STATUS 0x1002137c
+// "capacity"
+// STRING: STATUS 0x10021388
+// "%d"
+// STRING: STATUS 0x1002138c
+// "maxcrew"
+// STRING: STATUS 0x10021394
+// "%d"
+// STRING: STATUS 0x10021398
+// "mincrew"
+// STRING: STATUS 0x100213a0
+// "%d"
+// STRING: STATUS 0x100213a4
+// "length"
+// STRING: STATUS 0x100213b0
+// "speedrate"
+// STRING: STATUS 0x100213c0
+// "turnrate"
+// STRING: STATUS 0x100213cc
+// "%d"
+// STRING: STATUS 0x100213d0
+// "hitpoint"
+// STRING: STATUS 0x100213dc
+// "%d,%d"
+// STRING: STATUS 0x100213e4
+// "draft"
+// STRING: STATUS 0x100213ec
+// "%d"
+// STRING: STATUS 0x100213f0
+// "damagemin"
+// STRING: STATUS 0x100213fc
+// "%d,%d,%d"
+// STRING: STATUS 0x10021408
+// "cannonback"
+// STRING: STATUS 0x10021414
+// "%d"
+// STRING: STATUS 0x10021418
+// "cannonforward"
+// STRING: STATUS 0x10021428
+// "%d"
+// STRING: STATUS 0x1002142c
+// "cannonstotal"
+// STRING: STATUS 0x1002143c
+// "%d"
+// STRING: STATUS 0x10021440
+// "buyprice"
+// STRING: STATUS 0x1002144c
+// "%d"
+// STRING: STATUS 0x10021450
+// "sellprice"
+// STRING: STATUS 0x1002145c
+// "%d"
+// STRING: STATUS 0x10021460
+// "weapon_type"
+// STRING: STATUS 0x1002146c
+// "%d,%d,%d"
+// STRING: STATUS 0x10021478
+// "deckcannons"
+// STRING: STATUS 0x10021484
+// "filename"
+// STRING: STATUS 0x10021490
+// "RESOURCE\\WORLDS\\cannons.idf"
+// STRING: STATUS 0x100214ac
+// "name"
+// STRING: STATUS 0x100214b4
+// "filename"
+// STRING: STATUS 0x100214c0
+// "%d"
+// STRING: STATUS 0x100214c4
+// "firerange"
+// STRING: STATUS 0x100214d4
+// "damage"
+// STRING: STATUS 0x100214dc
+// "%d"
+// STRING: STATUS 0x100214e0
+// "reloadtime"
+// STRING: STATUS 0x100214ec
+// "%d"
+// STRING: STATUS 0x100214f0
+// "weight"
+// STRING: STATUS 0x100214f8
+// "%d"
+// STRING: STATUS 0x100214fc
+// "price"
+// STRING: STATUS 0x10021504
+// "%d,%d,%d,%d,%d"
+// STRING: STATUS 0x10021514
+// "params"
+// STRING: STATUS 0x1002151c
+// "filename"
+// STRING: STATUS 0x10021528
+// "RESOURCE\\WORLDS\\shells.idf"
+// STRING: STATUS 0x10021544
+// "shelltypes"
+// STRING: STATUS 0x10021550
+// "%d"
+// STRING: STATUS 0x10021554
+// "class"
+// STRING: STATUS 0x1002155c
+// "shell%d"
+// STRING: STATUS 0x10021564
+// "%d"
+// STRING: STATUS 0x10021568
+// "hull"
+// STRING: STATUS 0x10021570
+// "%d"
+// STRING: STATUS 0x10021574
+// "rigging"
+// STRING: STATUS 0x1002157c
+// "%d"
+// STRING: STATUS 0x10021580
+// "crew"
+// STRING: STATUS 0x10021588
+// "%d"
+// STRING: STATUS 0x1002158c
+// "weight"
+// STRING: STATUS 0x10021594
+// "%d"
+// STRING: STATUS 0x10021598
+// "buy"
+// STRING: STATUS 0x1002159c
+// "%d"
+// STRING: STATUS 0x100215a0
+// "sell"
+// STRING: STATUS 0x100215a8
+// "%d"
+// STRING: STATUS 0x100215ac
+// "rangeadjust"
+// STRING: STATUS 0x100215b8
+// "filename"
+// STRING: STATUS 0x100215c4
+// "RESOURCE\\WORLDS\\nations.idf"
+// STRING: STATUS 0x100215e0
+// "name"
+// STRING: STATUS 0x100215e8
+// "filename"
+// STRING: STATUS 0x100215f4
+// "text"
+// STRING: STATUS 0x100215fc
+// "music"
+// STRING: STATUS 0x10021604
+// "RESOURCE\\WORLDS\\crew.idf"
+// STRING: STATUS 0x10021620
+// "crewtypes"
+// STRING: STATUS 0x1002162c
+// "%d"
+// STRING: STATUS 0x10021630
+// "class"
+// STRING: STATUS 0x10021638
+// "crew%d"
+// STRING: STATUS 0x10021640
+// "%d"
+// STRING: STATUS 0x10021644
+// "buy"
+// STRING: STATUS 0x10021648
+// "RESOURCE\\WORLDS\\officer.idf"
+// STRING: STATUS 0x10021664
+// "name"
+// STRING: STATUS 0x1002166c
+// "%d"
+// STRING: STATUS 0x10021670
+// "class"
+// STRING: STATUS 0x10021678
+// "%d"
+// STRING: STATUS 0x1002167c
+// "shipclass"
+// STRING: STATUS 0x10021688
+// "%d"
+// STRING: STATUS 0x1002168c
+// "gradation"
+// STRING: STATUS 0x10021698
+// "%d"
+// STRING: STATUS 0x1002169c
+// "min"
+// STRING: STATUS 0x100216a0
+// "%d"
+// STRING: STATUS 0x100216a4
+// "max"
+// STRING: STATUS 0x100216a8
+// "%d"
+// STRING: STATUS 0x100216ac
+// "Salary"
+// STRING: STATUS 0x100216b4
+// "text"
+// STRING: STATUS 0x100216bc
+// "no_exits_text"
+// STRING: STATUS 0x100216cc
+// "%s"
+// STRING: STATUS 0x100216d0
+// "filename"
+// STRING: STATUS 0x100216dc
+// "0"
+// STRING: STATUS 0x100216e0
+// "RESOURCE\\WORLDS\\items.idf"
+// STRING: STATUS 0x100216fc
+// "name"
+// STRING: STATUS 0x10021704
+// "filename"
+// STRING: STATUS 0x10021710
+// "%s"
+// STRING: STATUS 0x10021714
+// "description"
+// STRING: STATUS 0x10021720
+// "%s"
+// STRING: STATUS 0x10021724
+// "RESOURCE\\WORLDS\\skills.idf"
+// STRING: STATUS 0x10021740
+// "name"
+// STRING: STATUS 0x10021748
+// "%s"
+// STRING: STATUS 0x1002174c
+// "filename"
+// STRING: STATUS 0x10021758
+// "%d"
+// STRING: STATUS 0x1002175c
+// "upgrade_per_point"
+// STRING: STATUS 0x10021770
+// "%d"
+// STRING: STATUS 0x10021774
+// "min_value"
+// STRING: STATUS 0x10021780
+// "%d"
+// STRING: STATUS 0x10021784
+// "max_value"
+// STRING: STATUS 0x10021790
+// "%s"
+// STRING: STATUS 0x10021794
+// "text"
+// STRING: STATUS 0x1002179c
+// "RESOURCE\\WORLDS\\islands_x.idf"
+// STRING: STATUS 0x100217bc
+// "name"
+// STRING: STATUS 0x100217c4
+// "class"
+// STRING: STATUS 0x100217cc
+// "%d"
+// STRING: STATUS 0x100217d0
+// "map_cell"
+// STRING: STATUS 0x100217dc
+// "%d,%d,%d"
+// STRING: STATUS 0x100217e8
+// "type"
+// STRING: STATUS 0x100217f0
+// "trade_name"
+// STRING: STATUS 0x100217fc
+// "town"
+// STRING: STATUS 0x10021804
+// "%d"
+// STRING: STATUS 0x10021808
+// "nation"
+// STRING: STATUS 0x10021810
+// "ERROR: Check ships.idf\n"
+// STRING: STATUS 0x10021828
+// "ERROR: Check cannons.idf\n"
+// STRING: STATUS 0x10021844
+// "ERROR: Check Nations.idf\n"
+// STRING: STATUS 0x10021860
+// "ERROR: Check officers.idf\n"
+// STRING: STATUS 0x1002187c
+// "ERROR: Check items.idf\n"
+// STRING: STATUS 0x10021894
+// "ERROR: Check skills.idf\n"
+// STRING: STATUS 0x100218b0
+// "ERROR: Check islands_x.idf\n"
 // GLOBAL: STATUS 0x10021938
 char g_playerTitle[14];
-// GLOBAL: STATUS 0x10021a50
-char g_strStatusErrFileName[11];
-// GLOBAL: STATUS 0x10021a5c
-char g_strEnglish[8];
-// GLOBAL: STATUS 0x10021a64
-char g_strResourceIniStatusIni[24];
-// GLOBAL: STATUS 0x10021a7c
-char g_strErrorNotFoundStatusIni[33];
-// GLOBAL: STATUS 0x10021aa0
-char g_strEnglish_0[8];
-// GLOBAL: STATUS 0x10021aa8
-char g_strIniPathKey[5];
-// GLOBAL: STATUS 0x10021ab0
-char g_strCommon_0[7];
-// GLOBAL: STATUS 0x10021ab8
-char g_strCursor[7];
-// GLOBAL: STATUS 0x10021ac0
-char g_strCommon_1[7];
-// GLOBAL: STATUS 0x10021ac8
-char g_strTrans137Tga[14];
-// GLOBAL: STATUS 0x10021ad8
-char g_strWhite137Tga[14];
-// GLOBAL: STATUS 0x10021ae8
-char g_strFormatFramesTga[16];
-// GLOBAL: STATUS 0x10021af8
-char g_strFormatFramesDecorTga[22];
-// GLOBAL: STATUS 0x10021b10
-char g_strFormatInt5_0[15];
-// GLOBAL: STATUS 0x10021b20
-char g_strFacesDir[7];
-// GLOBAL: STATUS 0x10021b28
-char g_strOurFaceTga[12];
-// GLOBAL: STATUS 0x10021b34
-char g_strTextXoMarker[4];
-// GLOBAL: STATUS 0x10021b3c
-char g_strFormatInt_25[3];
-// GLOBAL: STATUS 0x10021b40
-char g_strTextYoMarker[4];
-// GLOBAL: STATUS 0x10021b48
-char g_strFormatInt_26[3];
-// GLOBAL: STATUS 0x10021b4c
-char g_strTextXlMarker[4];
-// GLOBAL: STATUS 0x10021b54
-char g_strFormatInt_27[3];
-// GLOBAL: STATUS 0x10021b58
-char g_strTextYlMarker[4];
-// GLOBAL: STATUS 0x10021b60
-char g_strFormatInt_28[3];
-// GLOBAL: STATUS 0x10021b64
-char g_strTextXrMarker[4];
-// GLOBAL: STATUS 0x10021b6c
-char g_strFormatInt_29[3];
-// GLOBAL: STATUS 0x10021b70
-char g_strTextYrMarker[4];
-// GLOBAL: STATUS 0x10021b78
-char g_strFormatInt_30[3];
-// GLOBAL: STATUS 0x10021b7c
-char g_strTextFontTag[7];
-// GLOBAL: STATUS 0x10021b88
-char g_strFormatInt2_0[6];
-// GLOBAL: STATUS 0x10021b90
-char g_strTextFileTag[7];
-// GLOBAL: STATUS 0x10021b9c
-char g_strTextRgbTag[6];
-// GLOBAL: STATUS 0x10021ba4
-char g_strFormatInt3_2[9];
-// GLOBAL: STATUS 0x10021bb0
-char g_strTextTextTag[6];
-// GLOBAL: STATUS 0x10021bbc
-char g_strTextRunTag[6];
-// GLOBAL: STATUS 0x10021bc8
-char g_strTextRgbFontTag[10];
-// GLOBAL: STATUS 0x10021bd4
-char g_strFormatInt3_3[9];
-// GLOBAL: STATUS 0x10021be0
-char g_strEditFontTag[7];
-// GLOBAL: STATUS 0x10021bec
-char g_strFormatInt2_1[6];
-// GLOBAL: STATUS 0x10021bf4
-char g_strEditTypeTag[6];
-// GLOBAL: STATUS 0x10021c00
-char g_strFormatInt_31[3];
-// GLOBAL: STATUS 0x10021c04
-char g_strEditShadowTag[8];
-// GLOBAL: STATUS 0x10021c10
-char g_strFormatInt_32[3];
-// GLOBAL: STATUS 0x10021c14
-char g_strEditDxTag[4];
-// GLOBAL: STATUS 0x10021c1c
-char g_strFormatInt_33[3];
-// GLOBAL: STATUS 0x10021c20
-char g_strEditDyTag[4];
-// GLOBAL: STATUS 0x10021c28
-char g_strFormatInt_34[3];
-// GLOBAL: STATUS 0x10021c2c
-char g_strEditRgbTag[6];
-// GLOBAL: STATUS 0x10021c34
-char g_strFormatInt3_4[9];
-// GLOBAL: STATUS 0x10021c40
-char g_strEditRgbBgrTag[7];
-// GLOBAL: STATUS 0x10021c48
-char g_strFormatInt3_5[9];
-// GLOBAL: STATUS 0x10021c54
-char g_strLabelFontTag[7];
-// GLOBAL: STATUS 0x10021c60
-char g_strFormatInt2_2[6];
-// GLOBAL: STATUS 0x10021c68
-char g_strLabelTextTag[6];
-// GLOBAL: STATUS 0x10021c74
-char g_strLabelDxTag[4];
-// GLOBAL: STATUS 0x10021c7c
-char g_strFormatInt_35[3];
-// GLOBAL: STATUS 0x10021c80
-char g_strLabelDyTag[4];
-// GLOBAL: STATUS 0x10021c88
-char g_strFormatInt_36[3];
-// GLOBAL: STATUS 0x10021c8c
-char g_strLabelXoMarker[4];
-// GLOBAL: STATUS 0x10021c90
-char g_strLabelYoMarker[4];
-// GLOBAL: STATUS 0x10021c94
-char g_strLabelXlMarker[4];
-// GLOBAL: STATUS 0x10021c98
-char g_strLabelYlMarker[4];
-// GLOBAL: STATUS 0x10021c9c
-char g_strLabelXrMarker[4];
-// GLOBAL: STATUS 0x10021ca0
-char g_strLabelYrMarker[4];
-// GLOBAL: STATUS 0x10021ca4
-char g_strLabelRgbTag[6];
-// GLOBAL: STATUS 0x10021cac
-char g_strFormatInt3_6[9];
-// GLOBAL: STATUS 0x10021cb8
-char g_strLabelRgbFontTag[10];
-// GLOBAL: STATUS 0x10021cc4
-char g_strFormatInt3_7[9];
-// GLOBAL: STATUS 0x10021cd0
-char g_strFormatInt_37[3];
-// GLOBAL: STATUS 0x10021cd4
-char g_strFormatInt_38[3];
-// GLOBAL: STATUS 0x10021cd8
-char g_strButtonFontTag[7];
-// GLOBAL: STATUS 0x10021ce4
-char g_strFormatInt2_3[6];
-// GLOBAL: STATUS 0x10021cec
-char g_strButtonFileTag[7];
-// GLOBAL: STATUS 0x10021cf8
-char g_strFormatStrStrTga[9];
-// GLOBAL: STATUS 0x10021d04
-char g_strButtonTypeTag[6];
-// GLOBAL: STATUS 0x10021d10
-char g_strFormatInt_39[3];
-// GLOBAL: STATUS 0x10021d14
-char g_strButtonAltTextTag[7];
-// GLOBAL: STATUS 0x10021d20
-char g_strButtonTextTag[6];
-// GLOBAL: STATUS 0x10021d2c
-char g_strFormatMeasureSample[5];
-// GLOBAL: STATUS 0x10021d34
-char g_strFormatStr_5[3];
-// GLOBAL: STATUS 0x10021d38
-char g_strButtonDxTag[4];
-// GLOBAL: STATUS 0x10021d3c
-char g_strFormatInt_40[3];
-// GLOBAL: STATUS 0x10021d40
-char g_strButtonDyTag[4];
-// GLOBAL: STATUS 0x10021d44
-char g_strFormatInt_41[3];
-// GLOBAL: STATUS 0x10021d48
-char g_strButtonRunTag[6];
-// GLOBAL: STATUS 0x10021d54
-char g_strButtonRgbNormalTag[7];
-// GLOBAL: STATUS 0x10021d5c
-char g_strFormatInt3_8[9];
-// GLOBAL: STATUS 0x10021d68
-char g_strButtonRgbHighlightTag[7];
-// GLOBAL: STATUS 0x10021d70
-char g_strFormatInt3_9[9];
-// GLOBAL: STATUS 0x10021d7c
-char g_strButtonRgbDownTag[7];
-// GLOBAL: STATUS 0x10021d84
-char g_strFormatInt3_10[9];
-// GLOBAL: STATUS 0x10021d90
-char g_strButtonRgbDisabledTag[7];
-// GLOBAL: STATUS 0x10021d98
-char g_strFormatInt3_11[9];
-// GLOBAL: STATUS 0x10021da4
-char g_strButtonRgbFontTag[10];
-// GLOBAL: STATUS 0x10021db0
-char g_strFormatInt3_12[9];
-// GLOBAL: STATUS 0x10021dbc
-char g_strFormatStr_14[3];
-// GLOBAL: STATUS 0x10021dc0
-char g_strFormatStr_17[3];
-// GLOBAL: STATUS 0x10021dc4
-char g_strFormatInt8[24];
-// GLOBAL: STATUS 0x10021ddc
-char g_strAbelard[8];
-// GLOBAL: STATUS 0x10021de4
-char g_strYon[4];
-// GLOBAL: STATUS 0x10021de8
-char g_strTancrede[9];
-// GLOBAL: STATUS 0x10021df4
-char g_strVarocher[9];
-// GLOBAL: STATUS 0x10021e00
-char g_strJean[5];
-// GLOBAL: STATUS 0x10021e08
-char g_strEustache[9];
-// GLOBAL: STATUS 0x10021e14
-char g_strBegon[6];
-// GLOBAL: STATUS 0x10021e1c
-char g_strFouqueret[10];
-// GLOBAL: STATUS 0x10021e28
-char g_strFromondin[10];
-// GLOBAL: STATUS 0x10021e34
-char g_strRichard[8];
-// GLOBAL: STATUS 0x10021e3c
-char g_strMainet[7];
-// GLOBAL: STATUS 0x10021e44
-char g_strBeaudonnier[12];
-// GLOBAL: STATUS 0x10021e50
-char g_strBrantome[9];
-// GLOBAL: STATUS 0x10021e5c
-char g_strHuidemar[9];
-// GLOBAL: STATUS 0x10021e68
-char g_strRichard_0[8];
-// GLOBAL: STATUS 0x10021e70
-char g_strRobert[7];
-// GLOBAL: STATUS 0x10021e78
-char g_strTurpin[7];
-// GLOBAL: STATUS 0x10021e80
-char g_strGalien[7];
-// GLOBAL: STATUS 0x10021e88
-char g_strGaidon[7];
-// GLOBAL: STATUS 0x10021e90
-char g_strFiebras[8];
-// GLOBAL: STATUS 0x10021e98
-char g_strAyol[5];
-// GLOBAL: STATUS 0x10021ea0
-char g_strBourbonne[11];
-// GLOBAL: STATUS 0x10021eac
-char g_strChoisi[8];
-// GLOBAL: STATUS 0x10021eb4
-char g_strColigny[9];
-// GLOBAL: STATUS 0x10021ec0
-char g_strIbelin[8];
-// GLOBAL: STATUS 0x10021ec8
-char g_strBracieux[10];
-// GLOBAL: STATUS 0x10021ed4
-char g_strBrienne[9];
-// GLOBAL: STATUS 0x10021ee0
-char g_strChoisi_0[8];
-// GLOBAL: STATUS 0x10021ee8
-char g_strColemi[8];
-// GLOBAL: STATUS 0x10021ef0
-char g_strColigny_0[9];
-// GLOBAL: STATUS 0x10021efc
-char g_strCornaut[9];
-// GLOBAL: STATUS 0x10021f08
-char g_strCressonsacq[13];
-// GLOBAL: STATUS 0x10021f18
-char g_strFontaines[11];
-// GLOBAL: STATUS 0x10021f24
-char g_strFrouville[11];
-// GLOBAL: STATUS 0x10021f30
-char g_strFuligny[9];
-// GLOBAL: STATUS 0x10021f3c
-char g_strHam[5];
-// GLOBAL: STATUS 0x10021f44
-char g_strHeumont[9];
-// GLOBAL: STATUS 0x10021f50
-char g_strHoudain[9];
-// GLOBAL: STATUS 0x10021f5c
-char g_strIbelin_0[8];
-// GLOBAL: STATUS 0x10021f64
-char g_strJenlain[9];
-// GLOBAL: STATUS 0x10021f70
-char g_strJoinville[11];
-// GLOBAL: STATUS 0x10021f7c
-char g_strJouy[6];
-// GLOBAL: STATUS 0x10021f84
-char g_strResourceWorldsGoodsIdfLower[26];
-// GLOBAL: STATUS 0x10021fa0
-char g_strName_6[5];
-// GLOBAL: STATUS 0x10021fa8
-char g_strFormatInt_42[3];
-// GLOBAL: STATUS 0x10021fac
-char g_strType_3[5];
-// GLOBAL: STATUS 0x10021fb4
-char g_strFormatInt_43[3];
-// GLOBAL: STATUS 0x10021fb8
-char g_strWeight_0[7];
-// GLOBAL: STATUS 0x10021fc0
-char g_strBackground_0[11];
-// GLOBAL: STATUS 0x10021fcc
-char g_strSChest[7];
-// GLOBAL: STATUS 0x10021fd4
-char g_strTitle0_0[7];
-// GLOBAL: STATUS 0x10021fdc
-char g_strSChest_0[7];
-// GLOBAL: STATUS 0x10021fe4
-char g_strTitleD_0[8];
-// GLOBAL: STATUS 0x10021fec
-char g_strSChest_1[7];
-// GLOBAL: STATUS 0x10021ff4
-char g_strLbStuff_0[9];
-// GLOBAL: STATUS 0x10022000
-char g_strSStuff_10[7];
-// GLOBAL: STATUS 0x10022008
-char g_strLbGoods_0[9];
-// GLOBAL: STATUS 0x10022014
-char g_strSStuff_11[7];
-// GLOBAL: STATUS 0x1002201c
-char g_strLbShip_0[8];
-// GLOBAL: STATUS 0x10022024
-char g_strSStuff_12[7];
-// GLOBAL: STATUS 0x1002202c
-char g_strLbLogBook_0[11];
-// GLOBAL: STATUS 0x10022038
-char g_strSStuff_13[7];
-// GLOBAL: STATUS 0x10022040
-char g_strLbChest_0[9];
-// GLOBAL: STATUS 0x1002204c
-char g_strSStuff_14[7];
-// GLOBAL: STATUS 0x10022054
-char g_strLbExit_0[8];
-// GLOBAL: STATUS 0x1002205c
-char g_strSStuff_15[7];
-// GLOBAL: STATUS 0x10022064
-char g_strLbItemUp[10];
-// GLOBAL: STATUS 0x10022070
-char g_strSChest_2[7];
-// GLOBAL: STATUS 0x10022078
-char g_strLbItemDown[12];
-// GLOBAL: STATUS 0x10022084
-char g_strSChest_3[7];
-// GLOBAL: STATUS 0x1002208c
-char g_strLbDescUp[10];
-// GLOBAL: STATUS 0x10022098
-char g_strSChest_4[7];
-// GLOBAL: STATUS 0x100220a0
-char g_strLbDescDown[12];
-// GLOBAL: STATUS 0x100220ac
-char g_strSChest_5[7];
-// GLOBAL: STATUS 0x100220b4
-char g_strEditInventory[14];
-// GLOBAL: STATUS 0x100220c4
-char g_strSChest_6[7];
-// GLOBAL: STATUS 0x100220cc
-char g_strScrollInventory[17];
-// GLOBAL: STATUS 0x100220e0
-char g_strSChest_7[7];
-// GLOBAL: STATUS 0x100220e8
-char g_strEditInvText[12];
-// GLOBAL: STATUS 0x100220f4
-char g_strSChest_8[7];
-// GLOBAL: STATUS 0x100220fc
-char g_strInvPictRect[14];
-// GLOBAL: STATUS 0x1002210c
-char g_strSChest_9[7];
-// GLOBAL: STATUS 0x10022114
-char g_strSampleWicked[7];
-// GLOBAL: STATUS 0x1002211c
-char g_strResourceTextsGoodsItemsNme[37];
-// GLOBAL: STATUS 0x10022144
-char g_strFormatStr_6[3];
-// GLOBAL: STATUS 0x10022148
-char g_strFormatStr_18[3];
-// GLOBAL: STATUS 0x1002214c
-char g_strSampleAbcd_2[5];
-// GLOBAL: STATUS 0x10022154
-char g_strFormatStr_19[3];
-// GLOBAL: STATUS 0x10022158
-char g_strGoodsItemsTga[19];
-// GLOBAL: STATUS 0x1002216c
-char g_strResourceTextsGoodsItemsTxt[37];
-// GLOBAL: STATUS 0x10022194
-char g_strBackground_1[11];
-// GLOBAL: STATUS 0x100221a0
-char g_strSGoods[7];
-// GLOBAL: STATUS 0x100221a8
-char g_strLbOk[6];
-// GLOBAL: STATUS 0x100221b0
-char g_strSGoods_0[7];
-// GLOBAL: STATUS 0x100221b8
-char g_strLbLeft[8];
-// GLOBAL: STATUS 0x100221c0
-char g_strSGoods_1[7];
-// GLOBAL: STATUS 0x100221c8
-char g_strLbRight[9];
-// GLOBAL: STATUS 0x100221d4
-char g_strSGoods_2[7];
-// GLOBAL: STATUS 0x100221dc
-char g_strLbChest_1[9];
-// GLOBAL: STATUS 0x100221e8
-char g_strSStuff_16[7];
-// GLOBAL: STATUS 0x100221f0
-char g_strLbStuff_1[9];
-// GLOBAL: STATUS 0x100221fc
-char g_strSStuff_17[7];
-// GLOBAL: STATUS 0x10022204
-char g_strLbShip_1[8];
-// GLOBAL: STATUS 0x1002220c
-char g_strSStuff_18[7];
-// GLOBAL: STATUS 0x10022214
-char g_strLbLogBook_1[11];
-// GLOBAL: STATUS 0x10022220
-char g_strSStuff_19[7];
-// GLOBAL: STATUS 0x10022228
-char g_strLbGoods_1[9];
-// GLOBAL: STATUS 0x10022234
-char g_strSStuff_20[7];
-// GLOBAL: STATUS 0x1002223c
-char g_strLbExit_1[8];
-// GLOBAL: STATUS 0x10022244
-char g_strSStuff_21[7];
-// GLOBAL: STATUS 0x1002224c
-char g_strLbItemUp_0[10];
-// GLOBAL: STATUS 0x10022258
-char g_strSGoods_3[7];
-// GLOBAL: STATUS 0x10022260
-char g_strLbItemDown_0[12];
-// GLOBAL: STATUS 0x1002226c
-char g_strSGoods_4[7];
-// GLOBAL: STATUS 0x10022274
-char g_strTitle0_1[7];
-// GLOBAL: STATUS 0x1002227c
-char g_strSGoods_5[7];
-// GLOBAL: STATUS 0x10022284
-char g_strVignetteDesc[14];
-// GLOBAL: STATUS 0x10022294
-char g_strCommon_2[7];
-// GLOBAL: STATUS 0x1002229c
-char g_strVignette1[10];
-// GLOBAL: STATUS 0x100222a8
-char g_strSGoods_6[7];
-// GLOBAL: STATUS 0x100222b0
-char g_strVignette2[10];
-// GLOBAL: STATUS 0x100222bc
-char g_strSGoods_7[7];
-// GLOBAL: STATUS 0x100222c4
-char g_strTitleD_1[8];
-// GLOBAL: STATUS 0x100222cc
-char g_strSGoods_8[7];
-// GLOBAL: STATUS 0x100222d4
-char g_strEditInvChars[13];
-// GLOBAL: STATUS 0x100222e4
-char g_strSGoods_9[7];
-// GLOBAL: STATUS 0x100222ec
-char g_strEditInvText_0[12];
-// GLOBAL: STATUS 0x100222f8
-char g_strSGoods_10[7];
-// GLOBAL: STATUS 0x10022300
-char g_strEditTovarName[14];
-// GLOBAL: STATUS 0x10022310
-char g_strSGoods_11[7];
-// GLOBAL: STATUS 0x10022318
-char g_strEditThrow[10];
-// GLOBAL: STATUS 0x10022324
-char g_strSGoods_12[7];
-// GLOBAL: STATUS 0x1002232c
-char g_strRamka_0[6];
-// GLOBAL: STATUS 0x10022334
-char g_strSGoods_13[7];
-// GLOBAL: STATUS 0x1002233c
-char g_strRamkaTavern[13];
-// GLOBAL: STATUS 0x1002234c
-char g_strSGoods_14[7];
-// GLOBAL: STATUS 0x10022354
-char g_strRamkaShip[11];
-// GLOBAL: STATUS 0x10022360
-char g_strSGoods_15[7];
-// GLOBAL: STATUS 0x10022368
-char g_strEditShipTovars[15];
-// GLOBAL: STATUS 0x10022378
-char g_strSGoods_16[7];
-// GLOBAL: STATUS 0x10022380
-char g_strFormatInt_44[3];
-// GLOBAL: STATUS 0x10022384
-char g_strPositionShipTovarName[16];
-// GLOBAL: STATUS 0x10022394
-char g_strSGoods_17[7];
-// GLOBAL: STATUS 0x1002239c
-char g_strFormatInt_45[3];
-// GLOBAL: STATUS 0x100223a0
-char g_strPositionShipPrice[12];
-// GLOBAL: STATUS 0x100223ac
-char g_strSGoods_18[7];
-// GLOBAL: STATUS 0x100223b4
-char g_strFormatInt_46[3];
-// GLOBAL: STATUS 0x100223b8
-char g_strPositionShipOnBoard[14];
-// GLOBAL: STATUS 0x100223c8
-char g_strSGoods_19[7];
-// GLOBAL: STATUS 0x100223d0
-char g_strResourceWorldsGoodsIdf[26];
-// GLOBAL: STATUS 0x100223ec
-char g_strName_7[5];
-// GLOBAL: STATUS 0x100223f4
-char g_strFilename_6[9];
-// GLOBAL: STATUS 0x10022400
-char g_strResourceTextsGoodsGoodsTxt[37];
-// GLOBAL: STATUS 0x10022428
-char g_strResourceTextsGoodsGoodsNme[37];
-// GLOBAL: STATUS 0x10022450
-char g_strGoodsGoodsS138Tga[22];
-// GLOBAL: STATUS 0x10022468
-char g_strFormatInt_47[3];
-// GLOBAL: STATUS 0x1002246c
-char g_strType_4[5];
-// GLOBAL: STATUS 0x10022474
-char g_strFormatInt5_1[15];
-// GLOBAL: STATUS 0x10022484
-char g_strParams_0[7];
-// GLOBAL: STATUS 0x1002248c
-char g_strFormatInt_48[3];
-// GLOBAL: STATUS 0x10022490
-char g_strWeight_1[7];
-// GLOBAL: STATUS 0x10022498
-char g_strScrollTovar[13];
-// GLOBAL: STATUS 0x100224a8
-char g_strSGoods_20[7];
-// GLOBAL: STATUS 0x100224b0
-char g_strKeyMaxWeight[12];
-// GLOBAL: STATUS 0x100224bc
-char g_strSGoods_21[7];
-// GLOBAL: STATUS 0x100224c4
-char g_strKeyTotalWeight[14];
-// GLOBAL: STATUS 0x100224d4
-char g_strSGoods_22[7];
-// GLOBAL: STATUS 0x100224dc
-char g_strRect0[7];
-// GLOBAL: STATUS 0x100224e4
-char g_strSGoods_23[7];
-// GLOBAL: STATUS 0x100224ec
-char g_strRect1[7];
-// GLOBAL: STATUS 0x100224f4
-char g_strSGoods_24[7];
-// GLOBAL: STATUS 0x100224fc
-char g_strFormatTemplateGoodsKey[10];
-// GLOBAL: STATUS 0x10022508
-char g_strVignetteMain_0[14];
-// GLOBAL: STATUS 0x10022518
-char g_strCommon_3[7];
-// GLOBAL: STATUS 0x10022520
-char g_strSampleWicked_0[7];
-// GLOBAL: STATUS 0x10022528
-char g_strFormatInt_49[3];
-// GLOBAL: STATUS 0x1002252c
-char g_strFormatInt_50[3];
-// GLOBAL: STATUS 0x10022530
-char g_strRectTovar[11];
-// GLOBAL: STATUS 0x1002253c
-char g_strSGoods_25[7];
-// GLOBAL: STATUS 0x10022544
-char g_strFormatStr_7[3];
-// GLOBAL: STATUS 0x10022548
-char g_strBackground_2[11];
-// GLOBAL: STATUS 0x10022554
-char g_strSShip[6];
-// GLOBAL: STATUS 0x1002255c
-char g_strLbChest_2[9];
-// GLOBAL: STATUS 0x10022568
-char g_strSStuff_22[7];
-// GLOBAL: STATUS 0x10022570
-char g_strLbStuff_2[9];
-// GLOBAL: STATUS 0x1002257c
-char g_strSStuff_23[7];
-// GLOBAL: STATUS 0x10022584
-char g_strLbGoods_2[9];
-// GLOBAL: STATUS 0x10022590
-char g_strSStuff_24[7];
-// GLOBAL: STATUS 0x10022598
-char g_strLbLogBook_2[11];
-// GLOBAL: STATUS 0x100225a4
-char g_strSStuff_25[7];
-// GLOBAL: STATUS 0x100225ac
-char g_strLbShip_2[8];
-// GLOBAL: STATUS 0x100225b4
-char g_strSStuff_26[7];
-// GLOBAL: STATUS 0x100225bc
-char g_strLbExit_2[8];
-// GLOBAL: STATUS 0x100225c4
-char g_strSStuff_27[7];
-// GLOBAL: STATUS 0x100225cc
-char g_strLbPrevShip[12];
-// GLOBAL: STATUS 0x100225d8
-char g_strSShip_0[6];
-// GLOBAL: STATUS 0x100225e0
-char g_strLbNextShip[12];
-// GLOBAL: STATUS 0x100225ec
-char g_strSShip_1[6];
-// GLOBAL: STATUS 0x100225f4
-char g_strTitle0_2[7];
-// GLOBAL: STATUS 0x100225fc
-char g_strSShip_2[6];
-// GLOBAL: STATUS 0x10022604
-char g_strVignette0[10];
-// GLOBAL: STATUS 0x10022610
-char g_strSShip_3[6];
-// GLOBAL: STATUS 0x10022618
-char g_strVignette1_0[10];
-// GLOBAL: STATUS 0x10022624
-char g_strSShip_4[6];
-// GLOBAL: STATUS 0x1002262c
-char g_strVignette2_0[10];
-// GLOBAL: STATUS 0x10022638
-char g_strSShip_5[6];
-// GLOBAL: STATUS 0x10022640
-char g_strVignette3[10];
-// GLOBAL: STATUS 0x1002264c
-char g_strSShip_6[6];
-// GLOBAL: STATUS 0x10022654
-char g_strVignetteDesc_0[14];
-// GLOBAL: STATUS 0x10022664
-char g_strCommon_4[7];
-// GLOBAL: STATUS 0x1002266c
-char g_strTitleD_2[8];
-// GLOBAL: STATUS 0x10022674
-char g_strSShip_7[6];
-// GLOBAL: STATUS 0x1002267c
-char g_strRamka_1[6];
-// GLOBAL: STATUS 0x10022684
-char g_strSShip_8[6];
-// GLOBAL: STATUS 0x1002268c
-char g_strEditChar[9];
-// GLOBAL: STATUS 0x10022698
-char g_strSShip_9[6];
-// GLOBAL: STATUS 0x100226a0
-char g_strEditHullPercent[16];
-// GLOBAL: STATUS 0x100226b0
-char g_strSShip_10[6];
-// GLOBAL: STATUS 0x100226b8
-char g_strEditRigPercent[15];
-// GLOBAL: STATUS 0x100226c8
-char g_strSShip_11[6];
-// GLOBAL: STATUS 0x100226d0
-char g_strEditHullHP[11];
-// GLOBAL: STATUS 0x100226dc
-char g_strSShip_12[6];
-// GLOBAL: STATUS 0x100226e4
-char g_strEditRigHP[10];
-// GLOBAL: STATUS 0x100226f0
-char g_strSShip_13[6];
-// GLOBAL: STATUS 0x100226f8
-char g_strEditHullRepair[15];
-// GLOBAL: STATUS 0x10022708
-char g_strSShip_14[6];
-// GLOBAL: STATUS 0x10022710
-char g_strEditRigRepair[14];
-// GLOBAL: STATUS 0x10022720
-char g_strSShip_15[6];
-// GLOBAL: STATUS 0x10022728
-char g_strEditLeaking[12];
-// GLOBAL: STATUS 0x10022734
-char g_strSShip_16[6];
-// GLOBAL: STATUS 0x1002273c
-char g_strEditMastBroken[15];
-// GLOBAL: STATUS 0x1002274c
-char g_strSShip_17[6];
-// GLOBAL: STATUS 0x10022754
-char g_strFormatShipKey[9];
-// GLOBAL: STATUS 0x10022760
-char g_strSShip_18[6];
-// GLOBAL: STATUS 0x10022768
-char g_strKeyRect[7];
-// GLOBAL: STATUS 0x10022770
-char g_strSShip_19[6];
-// GLOBAL: STATUS 0x10022778
-char g_strKeyLeaking[10];
-// GLOBAL: STATUS 0x10022784
-char g_strSShip_20[6];
-// GLOBAL: STATUS 0x1002278c
-char g_strTextHP[5];
-// GLOBAL: STATUS 0x10022794
-char g_strSShip_21[6];
-// GLOBAL: STATUS 0x1002279c
-char g_strKeyClass[8];
-// GLOBAL: STATUS 0x100227a4
-char g_strSShip_22[6];
-// GLOBAL: STATUS 0x100227ac
-char g_strKeySpeedrate[12];
-// GLOBAL: STATUS 0x100227b8
-char g_strSShip_23[6];
-// GLOBAL: STATUS 0x100227c0
-char g_strKeyTurnrate[11];
-// GLOBAL: STATUS 0x100227cc
-char g_strSShip_24[6];
-// GLOBAL: STATUS 0x100227d4
-char g_strKeyMaxcrew[10];
-// GLOBAL: STATUS 0x100227e0
-char g_strSShip_25[6];
-// GLOBAL: STATUS 0x100227e8
-char g_strKeyMincrew[10];
-// GLOBAL: STATUS 0x100227f4
-char g_strSShip_26[6];
-// GLOBAL: STATUS 0x100227fc
-char g_strKeyCapacity[11];
-// GLOBAL: STATUS 0x10022808
-char g_strSShip_27[6];
-// GLOBAL: STATUS 0x10022810
-char g_strKeyWeight[9];
-// GLOBAL: STATUS 0x1002281c
-char g_strSShip_28[6];
-// GLOBAL: STATUS 0x10022824
-char g_strKeyHull[7];
-// GLOBAL: STATUS 0x1002282c
-char g_strSShip_29[6];
-// GLOBAL: STATUS 0x10022834
-char g_strKeyRig[6];
-// GLOBAL: STATUS 0x1002283c
-char g_strSShip_30[6];
-// GLOBAL: STATUS 0x10022844
-char g_strKeyShipTypeName[15];
-// GLOBAL: STATUS 0x10022854
-char g_strSShip_31[6];
-// GLOBAL: STATUS 0x1002285c
-char g_strKeyGunports[11];
-// GLOBAL: STATUS 0x10022868
-char g_strSShip_32[6];
-// GLOBAL: STATUS 0x10022870
-char g_strKeyBoard[8];
-// GLOBAL: STATUS 0x10022878
-char g_strSShip_33[6];
-// GLOBAL: STATUS 0x10022880
-char g_strKeyStern[8];
-// GLOBAL: STATUS 0x10022888
-char g_strSShip_34[6];
-// GLOBAL: STATUS 0x10022890
-char g_strKeyCaliberSet[13];
-// GLOBAL: STATUS 0x100228a0
-char g_strSShip_35[6];
-// GLOBAL: STATUS 0x100228a8
-char g_strKeyCaliberAllowed[17];
-// GLOBAL: STATUS 0x100228bc
-char g_strSShip_36[6];
-// GLOBAL: STATUS 0x100228c4
-char g_strKeyShotweight[13];
-// GLOBAL: STATUS 0x100228d4
-char g_strSShip_37[6];
-// GLOBAL: STATUS 0x100228dc
-char g_strKeyFirerange[12];
-// GLOBAL: STATUS 0x100228e8
-char g_strSShip_38[6];
-// GLOBAL: STATUS 0x100228f0
-char g_strKeyReloadrate[13];
-// GLOBAL: STATUS 0x10022900
-char g_strSShip_39[6];
-// GLOBAL: STATUS 0x10022908
-char g_strEditShipTypeName[17];
-// GLOBAL: STATUS 0x1002291c
-char g_strSShip_40[6];
-// GLOBAL: STATUS 0x10022924
-char g_strEditShipName[13];
-// GLOBAL: STATUS 0x10022934
-char g_strSShip_41[6];
-// GLOBAL: STATUS 0x1002293c
-char g_strEditCannon[11];
-// GLOBAL: STATUS 0x10022948
-char g_strSShip_42[6];
-// GLOBAL: STATUS 0x10022950
-char g_strEditShipDesc[13];
-// GLOBAL: STATUS 0x10022960
-char g_strSShip_43[6];
-// GLOBAL: STATUS 0x10022968
-char g_strEditBuyButClass[14];
-// GLOBAL: STATUS 0x10022978
-char g_strSShip_44[6];
-// GLOBAL: STATUS 0x10022980
-char g_strTextGold[7];
-// GLOBAL: STATUS 0x10022988
-char g_strSShip_45[6];
-// GLOBAL: STATUS 0x10022990
-char g_strResourceTextsGoodsShipsNme[37];
-// GLOBAL: STATUS 0x100229b8
-char g_strResourceTextsGoodsShipsTxt[37];
-// GLOBAL: STATUS 0x100229e0
-char g_strShipspriteRect[16];
-// GLOBAL: STATUS 0x100229f0
-char g_strSShip_46[6];
-// GLOBAL: STATUS 0x100229f8
-char g_strRectCannon[9];
-// GLOBAL: STATUS 0x10022a04
-char g_strSShip_47[6];
-// GLOBAL: STATUS 0x10022a0c
-char g_strFormatShipyardWeaponKey[19];
-// GLOBAL: STATUS 0x10022a20
-char g_strGoodsGoodsS64Tga[21];
-// GLOBAL: STATUS 0x10022a38
-char g_strGoodsShipsLgTga[22];
-// GLOBAL: STATUS 0x10022a50
-char g_strFormatInt_51[3];
-// GLOBAL: STATUS 0x10022a54
-char g_strFormatFloat1[5];
-// GLOBAL: STATUS 0x10022a5c
-char g_strFormatFloat1_0[5];
-// GLOBAL: STATUS 0x10022a64
-char g_strFormatInt_52[3];
-// GLOBAL: STATUS 0x10022a68
-char g_strFormatInt_53[3];
-// GLOBAL: STATUS 0x10022a6c
-char g_strFormatInt_54[3];
-// GLOBAL: STATUS 0x10022a70
-char g_strFormatInt_55[3];
-// GLOBAL: STATUS 0x10022a74
-char g_strFormatPercent_56[5];
-// GLOBAL: STATUS 0x10022a7c
-char g_strFormatPercent_57[5];
-// GLOBAL: STATUS 0x10022a84
-char g_strFormatParenFraction[11];
-// GLOBAL: STATUS 0x10022a90
-char g_strFormatParenFraction_0[11];
-// GLOBAL: STATUS 0x10022a9c
-char g_strFormatParenFraction_1[11];
-// GLOBAL: STATUS 0x10022aa8
-char g_strKeyHullRepair0[14];
-// GLOBAL: STATUS 0x10022ab8
-char g_strSShip_48[6];
-// GLOBAL: STATUS 0x10022ac0
-char g_strKeyHullRepair1[14];
-// GLOBAL: STATUS 0x10022ad0
-char g_strSShip_49[6];
-// GLOBAL: STATUS 0x10022ad8
-char g_strKeyRigRepair0[13];
-// GLOBAL: STATUS 0x10022ae8
-char g_strSShip_50[6];
-// GLOBAL: STATUS 0x10022af0
-char g_strKeyRigRepair1[13];
-// GLOBAL: STATUS 0x10022b00
-char g_strSShip_51[6];
-// GLOBAL: STATUS 0x10022b08
-char g_strFormatInt_58[3];
-// GLOBAL: STATUS 0x10022b0c
-char g_strFormatIntPlusInt[8];
-// GLOBAL: STATUS 0x10022b14
-char g_strFormatInt_59[3];
-// GLOBAL: STATUS 0x10022b18
-char g_strFormatInt_60[3];
-// GLOBAL: STATUS 0x10022b1c
-char g_strFormatInt_61[3];
-// GLOBAL: STATUS 0x10022b20
-char g_strFormatInt_62[3];
-// GLOBAL: STATUS 0x10022b24
-char g_strFormatInt_63[3];
-// GLOBAL: STATUS 0x10022b28
-char g_strFormatInt_64[3];
-// GLOBAL: STATUS 0x10022b2c
-char g_strFormatStr_8[3];
-// GLOBAL: STATUS 0x10022b34
-char g_strBackground_3[11];
-// GLOBAL: STATUS 0x10022b40
-char g_strSStuff_28[7];
-// GLOBAL: STATUS 0x10022b48
-char g_strLbChest_3[9];
-// GLOBAL: STATUS 0x10022b54
-char g_strSStuff_29[7];
-// GLOBAL: STATUS 0x10022b5c
-char g_strLbStuff_3[9];
-// GLOBAL: STATUS 0x10022b68
-char g_strSStuff_30[7];
-// GLOBAL: STATUS 0x10022b70
-char g_strLbGoods_3[9];
-// GLOBAL: STATUS 0x10022b7c
-char g_strSStuff_31[7];
-// GLOBAL: STATUS 0x10022b84
-char g_strLbShip_3[8];
-// GLOBAL: STATUS 0x10022b8c
-char g_strSStuff_32[7];
-// GLOBAL: STATUS 0x10022b94
-char g_strLbLogBook_3[11];
-// GLOBAL: STATUS 0x10022ba0
-char g_strSStuff_33[7];
-// GLOBAL: STATUS 0x10022ba8
-char g_strLbExit_3[8];
-// GLOBAL: STATUS 0x10022bb0
-char g_strSStuff_34[7];
-// GLOBAL: STATUS 0x10022bb8
-char g_strLbOfficerFire[15];
-// GLOBAL: STATUS 0x10022bc8
-char g_strSStuff_35[7];
-// GLOBAL: STATUS 0x10022bd0
-char g_strLbOfficerUp[13];
-// GLOBAL: STATUS 0x10022be0
-char g_strSStuff_36[7];
-// GLOBAL: STATUS 0x10022be8
-char g_strLbOfficerDown[15];
-// GLOBAL: STATUS 0x10022bf8
-char g_strSStuff_37[7];
-// GLOBAL: STATUS 0x10022c00
-char g_strLbSkillUp[11];
-// GLOBAL: STATUS 0x10022c0c
-char g_strSStuff_38[7];
-// GLOBAL: STATUS 0x10022c14
-char g_strLbSkillDown[13];
-// GLOBAL: STATUS 0x10022c24
-char g_strSStuff_39[7];
-// GLOBAL: STATUS 0x10022c2c
-char g_strTitle0_3[7];
-// GLOBAL: STATUS 0x10022c34
-char g_strSStuff_40[7];
-// GLOBAL: STATUS 0x10022c3c
-char g_strRamkaCaptain[14];
-// GLOBAL: STATUS 0x10022c4c
-char g_strSStuff_41[7];
-// GLOBAL: STATUS 0x10022c54
-char g_strKeyCrewNum[10];
-// GLOBAL: STATUS 0x10022c60
-char g_strSStuff_42[7];
-// GLOBAL: STATUS 0x10022c68
-char g_strRectCrew[10];
-// GLOBAL: STATUS 0x10022c74
-char g_strSStuff_43[7];
-// GLOBAL: STATUS 0x10022c7c
-char g_strCrewIconTga[14];
-// GLOBAL: STATUS 0x10022c8c
-char g_strTitleD_3[8];
-// GLOBAL: STATUS 0x10022c94
-char g_strSStuff_44[7];
-// GLOBAL: STATUS 0x10022c9c
-char g_strEditSkillDesc[14];
-// GLOBAL: STATUS 0x10022cac
-char g_strSStuff_45[7];
-// GLOBAL: STATUS 0x10022cb4
-char g_strEditOfficerDesc[16];
-// GLOBAL: STATUS 0x10022cc4
-char g_strSStuff_46[7];
-// GLOBAL: STATUS 0x10022ccc
-char g_strEditCrewHireOnTavern[21];
-// GLOBAL: STATUS 0x10022ce4
-char g_strSStuff_47[7];
-// GLOBAL: STATUS 0x10022cec
-char g_strEditCrewAvail[14];
-// GLOBAL: STATUS 0x10022cfc
-char g_strSStuff_48[7];
-// GLOBAL: STATUS 0x10022d04
-char g_strEditCrewHFire[14];
-// GLOBAL: STATUS 0x10022d14
-char g_strSStuff_49[7];
-// GLOBAL: STATUS 0x10022d1c
-char g_strEditCrewPrice[14];
-// GLOBAL: STATUS 0x10022d2c
-char g_strSStuff_50[7];
-// GLOBAL: STATUS 0x10022d34
-char g_strEditHireFire[13];
-// GLOBAL: STATUS 0x10022d44
-char g_strSStuff_51[7];
-// GLOBAL: STATUS 0x10022d4c
-char g_strLbCrewHire[12];
-// GLOBAL: STATUS 0x10022d58
-char g_strSStuff_52[7];
-// GLOBAL: STATUS 0x10022d60
-char g_strLbCrewFire[12];
-// GLOBAL: STATUS 0x10022d6c
-char g_strSStuff_53[7];
-// GLOBAL: STATUS 0x10022d74
-char g_strLbCrewOk[10];
-// GLOBAL: STATUS 0x10022d80
-char g_strSStuff_54[7];
-// GLOBAL: STATUS 0x10022d88
-char g_strLbCrewCancel[14];
-// GLOBAL: STATUS 0x10022d98
-char g_strSStuff_55[7];
-// GLOBAL: STATUS 0x10022da0
-char g_strLbCrewLeft[12];
-// GLOBAL: STATUS 0x10022dac
-char g_strSStuff_56[7];
-// GLOBAL: STATUS 0x10022db4
-char g_strLbCrewRight[13];
-// GLOBAL: STATUS 0x10022dc4
-char g_strSStuff_57[7];
-// GLOBAL: STATUS 0x10022dcc
-char g_strTextCrewAvailable[16];
-// GLOBAL: STATUS 0x10022ddc
-char g_strSStuff_58[7];
-// GLOBAL: STATUS 0x10022de4
-char g_strTextCrewHire[11];
-// GLOBAL: STATUS 0x10022df0
-char g_strSStuff_59[7];
-// GLOBAL: STATUS 0x10022df8
-char g_strTextCrewFire[11];
-// GLOBAL: STATUS 0x10022e04
-char g_strSStuff_60[7];
-// GLOBAL: STATUS 0x10022e0c
-char g_strTextCrewPrice[12];
-// GLOBAL: STATUS 0x10022e18
-char g_strSStuff_61[7];
-// GLOBAL: STATUS 0x10022e20
-char g_strOfficersRect[14];
-// GLOBAL: STATUS 0x10022e30
-char g_strSStuff_62[7];
-// GLOBAL: STATUS 0x10022e38
-char g_strKeyOfficerName[14];
-// GLOBAL: STATUS 0x10022e48
-char g_strSStuff_63[7];
-// GLOBAL: STATUS 0x10022e50
-char g_strKeyOfficerType[14];
-// GLOBAL: STATUS 0x10022e60
-char g_strSStuff_64[7];
-// GLOBAL: STATUS 0x10022e68
-char g_strKeyOfficerRank[14];
-// GLOBAL: STATUS 0x10022e78
-char g_strSStuff_65[7];
-// GLOBAL: STATUS 0x10022e80
-char g_strKeyOfficerRankNum[17];
-// GLOBAL: STATUS 0x10022e94
-char g_strSStuff_66[7];
-// GLOBAL: STATUS 0x10022e9c
-char g_strKeyOfficerSalary[16];
-// GLOBAL: STATUS 0x10022eac
-char g_strSStuff_67[7];
-// GLOBAL: STATUS 0x10022eb4
-char g_strKeyOfficerGold[14];
-// GLOBAL: STATUS 0x10022ec4
-char g_strSStuff_68[7];
-// GLOBAL: STATUS 0x10022ecc
-char g_strKeyOfficerGoldNum[17];
-// GLOBAL: STATUS 0x10022ee0
-char g_strSStuff_69[7];
-// GLOBAL: STATUS 0x10022ee8
-char g_strKeyOfficerSkill[15];
-// GLOBAL: STATUS 0x10022ef8
-char g_strSStuff_70[7];
-// GLOBAL: STATUS 0x10022f00
-char g_strGoodsOfficersS1Tga[23];
-// GLOBAL: STATUS 0x10022f18
-char g_strGoodsOfficersS2Tga[23];
-// GLOBAL: STATUS 0x10022f30
-char g_strResourceTextsGoodsOfficersTxt[40];
-// GLOBAL: STATUS 0x10022f58
-char g_strResourceTextsGoodsOfficersNme[40];
-// GLOBAL: STATUS 0x10022f80
-char g_strGerbRect[10];
-// GLOBAL: STATUS 0x10022f8c
-char g_strSStuff_71[7];
-// GLOBAL: STATUS 0x10022f94
-char g_strKeyGerbName[11];
-// GLOBAL: STATUS 0x10022fa0
-char g_strSStuff_72[7];
-// GLOBAL: STATUS 0x10022fa8
-char g_strEditOfficer[12];
-// GLOBAL: STATUS 0x10022fb4
-char g_strSStuff_73[7];
-// GLOBAL: STATUS 0x10022fbc
-char g_strSkillsRect[12];
-// GLOBAL: STATUS 0x10022fc8
-char g_strSStuff_74[7];
-// GLOBAL: STATUS 0x10022fd0
-char g_strSkillDxdy[11];
-// GLOBAL: STATUS 0x10022fdc
-char g_strSStuff_75[7];
-// GLOBAL: STATUS 0x10022fe4
-char g_strSkillStart[12];
-// GLOBAL: STATUS 0x10022ff0
-char g_strSStuff_76[7];
-// GLOBAL: STATUS 0x10022ff8
-char g_strSkillEstart[13];
-// GLOBAL: STATUS 0x10023008
-char g_strSStuff_77[7];
-// GLOBAL: STATUS 0x10023010
-char g_strSkillBstart[13];
-// GLOBAL: STATUS 0x10023020
-char g_strSStuff_78[7];
-// GLOBAL: STATUS 0x10023028
-char g_strLbSkillAdd[12];
-// GLOBAL: STATUS 0x10023034
-char g_strSStuff_79[7];
-// GLOBAL: STATUS 0x1002303c
-char g_strLbSkillDel[12];
-// GLOBAL: STATUS 0x10023048
-char g_strSStuff_80[7];
-// GLOBAL: STATUS 0x10023050
-char g_strWhiteRect[11];
-// GLOBAL: STATUS 0x1002305c
-char g_strSStuff_81[7];
-// GLOBAL: STATUS 0x10023064
-char g_strPositionSkillAdd[11];
-// GLOBAL: STATUS 0x10023070
-char g_strSStuff_82[7];
-// GLOBAL: STATUS 0x10023078
-char g_strPositionSkillDel[11];
-// GLOBAL: STATUS 0x10023084
-char g_strSStuff_83[7];
-// GLOBAL: STATUS 0x1002308c
-char g_strKeySkillName[12];
-// GLOBAL: STATUS 0x10023098
-char g_strSStuff_84[7];
-// GLOBAL: STATUS 0x100230a0
-char g_strKeySkillPoints[14];
-// GLOBAL: STATUS 0x100230b0
-char g_strSStuff_85[7];
-// GLOBAL: STATUS 0x100230b8
-char g_strSkillsOrder[13];
-// GLOBAL: STATUS 0x100230c8
-char g_strSStuff_86[7];
-// GLOBAL: STATUS 0x100230d4
-char g_strGoodsSkillsS1Tga[21];
-// GLOBAL: STATUS 0x100230ec
-char g_strGoodsSkillsS2Tga[21];
-// GLOBAL: STATUS 0x10023104
-char g_strResourceTextsGoodsSkillsTxt[38];
-// GLOBAL: STATUS 0x1002312c
-char g_strResourceTextsGoodsSkillsNme[38];
-// GLOBAL: STATUS 0x10023154
-char g_strTextReputation[13];
-// GLOBAL: STATUS 0x10023164
-char g_strSStuff_87[7];
-// GLOBAL: STATUS 0x10023170
-char g_strKeyStaffCanHireOnTavern[23];
-// GLOBAL: STATUS 0x10023188
-char g_strSailing[8];
-// GLOBAL: STATUS 0x10023190
-char g_strCommerce[9];
-// GLOBAL: STATUS 0x1002319c
-char g_strRepair[7];
-// GLOBAL: STATUS 0x100231a4
-char g_strAccuracy[9];
-// GLOBAL: STATUS 0x100231b0
-char g_strReloadspeed[12];
-// GLOBAL: STATUS 0x100231bc
-char g_strHooking[8];
-// GLOBAL: STATUS 0x100231c4
-char g_strShielding[10];
-// GLOBAL: STATUS 0x100231d0
-char g_strCombat[7];
-// GLOBAL: STATUS 0x100231d8
-char g_strCoordination[13];
-// GLOBAL: STATUS 0x100231f0
-char g_strFormatIntStrInt[7];
-// GLOBAL: STATUS 0x100231f8
-char g_strFormatInt_65[3];
-// GLOBAL: STATUS 0x100231fc
-char g_strOfficerRect[13];
-// GLOBAL: STATUS 0x1002320c
-char g_strSStuff_97[7];
-// GLOBAL: STATUS 0x10023214
-char g_strFormatInt_66[3];
-// GLOBAL: STATUS 0x10023218
-char g_strDyOfficer[11];
-// GLOBAL: STATUS 0x10023224
-char g_strSStuff_98[7];
-// GLOBAL: STATUS 0x1002322c
-char g_strRamkaOfficer[14];
-// GLOBAL: STATUS 0x1002323c
-char g_strSStuff_99[7];
-// GLOBAL: STATUS 0x10023244
-char g_strFormatInt_67[3];
-// GLOBAL: STATUS 0x10023248
-char g_strFormatInt_68[3];
-// GLOBAL: STATUS 0x1002324c
-char g_strSampleAaa[4];
-// GLOBAL: STATUS 0x10023254
-char g_strFormatStrIntStrLine[9];
-// GLOBAL: STATUS 0x10023260
-char g_strKeyCaptain[10];
-// GLOBAL: STATUS 0x1002326c
-char g_strSStuff_88[7];
-// GLOBAL: STATUS 0x10023274
-char g_strKeyRank[7];
-// GLOBAL: STATUS 0x1002327c
-char g_strSStuff_89[7];
-// GLOBAL: STATUS 0x10023284
-char g_strKeyMoney[8];
-// GLOBAL: STATUS 0x1002328c
-char g_strSStuff_90[7];
-// GLOBAL: STATUS 0x10023294
-char g_strKeyFreeSkillPoints[18];
-// GLOBAL: STATUS 0x100232a8
-char g_strSStuff_91[7];
-// GLOBAL: STATUS 0x100232b0
-char g_strKeyExperience[13];
-// GLOBAL: STATUS 0x100232c0
-char g_strSStuff_92[7];
-// GLOBAL: STATUS 0x100232c8
-char g_strKeyNextRank[11];
-// GLOBAL: STATUS 0x100232d4
-char g_strSStuff_93[7];
-// GLOBAL: STATUS 0x100232dc
-char g_strKeyCrewNum_0[10];
-// GLOBAL: STATUS 0x100232e8
-char g_strSStuff_94[7];
-// GLOBAL: STATUS 0x100232f0
-char g_strKeyCrewSalary[13];
-// GLOBAL: STATUS 0x10023300
-char g_strSStuff_95[7];
-// GLOBAL: STATUS 0x10023308
-char g_strKeyReputation[13];
-// GLOBAL: STATUS 0x10023318
-char g_strSStuff_96[7];
-// GLOBAL: STATUS 0x10023320
-char g_strFormatStr_9[3];
-// GLOBAL: STATUS 0x10023324
-char g_strCharS[2];
-// GLOBAL: STATUS 0x10023328
-char g_strFormatStr_11[3];
-// GLOBAL: STATUS 0x1002332c
-char g_strFormatStr_12[3];
-// GLOBAL: STATUS 0x10023330
-char g_strSampleAbcd_0[5];
-// GLOBAL: STATUS 0x10023338
-char g_strFormatStr_15[3];
-// GLOBAL: STATUS 0x1002333c
-char g_strSampleAbcd_1[5];
-// GLOBAL: STATUS 0x10023344
-char g_strFormatStr_16[3];
-// GLOBAL: STATUS 0x10023348
-char g_strDefaultTitleClick[6];
-// GLOBAL: STATUS 0x10023350
-char g_strSampleAbcd[5];
-// GLOBAL: STATUS 0x10023358
-char g_strTokenDelimiters[17];
-// GLOBAL: STATUS 0x1002336c
-char g_strFormatInt_69[3];
-// GLOBAL: STATUS 0x10023374
-char g_strResourceTextsIniInterfaceIni[36];
-// GLOBAL: STATUS 0x100233a0
-char g_strIniMainSection[5];
-// GLOBAL: STATUS 0x100233ac
-char g_strFormatHashTag_20[5];
-// GLOBAL: STATUS 0x100233b4
-char g_strFormatHashTag_13[5];
-// GLOBAL: STATUS 0x100233c8
-char g_strFormatInt4[12];
-// GLOBAL: STATUS 0x100233d4
-char g_strFormatInt4Str_0[15];
-// GLOBAL: STATUS 0x100233e4
-char g_strFormatInt4_0[12];
-// GLOBAL: STATUS 0x100233f0
-char g_strFormatInt4Str[15];
-// GLOBAL: STATUS 0x10023400
-char g_strFormatInt2_5[6];
-// GLOBAL: STATUS 0x10023408
-char g_strErrorNewFontNoApi[39];
-// GLOBAL: STATUS 0x10023430
-char g_strResourceIniDir[14];
-// GLOBAL: STATUS 0x10023440
-char g_strFontsIni[10];
-// GLOBAL: STATUS 0x1002344c
-char g_strFormatFontConfig[12];
-// GLOBAL: STATUS 0x10023458
-char g_strAppNameSeaDogs[8];
-// GLOBAL: STATUS 0x1002348c
-char g_strReadMode[2];
-// GLOBAL: STATUS 0x10023494
-char g_strFormatStrStr[5];
-// GLOBAL: STATUS 0x1002349c
-char g_strFormatStrStr_0[5];
-// GLOBAL: STATUS 0x100234a4
-char g_strReadBinaryMode[3];
-// GLOBAL: STATUS 0x100234a8
-char g_strWriteBinaryMode[4];
-// GLOBAL: STATUS 0x100213ac
-char g_fmtSpeedrate[3];
-// GLOBAL: STATUS 0x100213bc
-char g_fmtTurnrate[3];
-// GLOBAL: STATUS 0x100214d0
-char g_fmtDamage[3];
-// GLOBAL: STATUS 0x10021b38
-char g_xoDelim[2];
-// GLOBAL: STATUS 0x10021b44
-char g_yoDelim[2];
-// GLOBAL: STATUS 0x10021b50
-char g_xlDelim[2];
-// GLOBAL: STATUS 0x10021b5c
-char g_ylDelim[2];
-// GLOBAL: STATUS 0x10021b68
-char g_xrDelim[2];
-// GLOBAL: STATUS 0x10021b74
-char g_yrDelim[2];
-// GLOBAL: STATUS 0x10021b84
-char g_textFontDelim[2];
-// GLOBAL: STATUS 0x10021b98
-char g_textFileQuote[2];
-// GLOBAL: STATUS 0x10021bb8
-char g_textTextQuote[2];
-// GLOBAL: STATUS 0x10021bc4
-char g_textRunQuote[2];
-// GLOBAL: STATUS 0x10021be8
-char g_editFontDelim[2];
-// GLOBAL: STATUS 0x10021bfc
-char g_editTypeDelim[2];
-// GLOBAL: STATUS 0x10021c0c
-char g_editShadowDelim[2];
-// GLOBAL: STATUS 0x10021c18
-char g_editDxQuote[2];
-// GLOBAL: STATUS 0x10021c24
-char g_editDyQuote[2];
-// GLOBAL: STATUS 0x10021c5c
-char g_labelFontDelim[2];
-// GLOBAL: STATUS 0x10021c70
-char g_labelTextQuote[2];
-// GLOBAL: STATUS 0x10021c78
-char g_labelDxQuote[2];
-// GLOBAL: STATUS 0x10021c84
-char g_labelDyQuote[2];
-// GLOBAL: STATUS 0x10021ce0
-char g_buttonFontDelim[2];
-// GLOBAL: STATUS 0x10021cf4
-char g_buttonFileQuote[2];
-// GLOBAL: STATUS 0x10021d0c
-char g_buttonTypeDelim[2];
-// GLOBAL: STATUS 0x10021d1c
-char g_buttonAltTextQuote[2];
-// GLOBAL: STATUS 0x10021d28
-char g_buttonTextQuote[2];
-// GLOBAL: STATUS 0x10021d50
-char g_buttonRunQuote[2];
-// GLOBAL: STATUS 0x10022b30
-char g_pipeSpace[3];
-// GLOBAL: STATUS 0x100230d0
-char g_skillOrderDelim[2];
-// GLOBAL: STATUS 0x1002316c
-char g_reputationDelim[2];
-// GLOBAL: STATUS 0x100231e8
-char g_skillPointsPlus[2];
-// GLOBAL: STATUS 0x100231ec
-char g_skillPointsMinus[2];
-// GLOBAL: STATUS 0x10023250
-char g_officerSkillPlus[2];
+// STRING: STATUS 0x10021a50
+// "status.err"
+// STRING: STATUS 0x10021a5c
+// "ENGLISH"
+// STRING: STATUS 0x10021a64
+// "RESOURCE\\INI\\status.ini"
+// STRING: STATUS 0x10021a7c
+// "ERROR: Not found INI\\status.ini\n"
+// STRING: STATUS 0x10021aa0
+// "ENGLISH"
+// STRING: STATUS 0x10021aa8
+// "PATH"
+// STRING: STATUS 0x10021ab0
+// "Common"
+// STRING: STATUS 0x10021ab8
+// "cursor"
+// STRING: STATUS 0x10021ac0
+// "Common"
+// STRING: STATUS 0x10021ac8
+// "trans_137.tga"
+// STRING: STATUS 0x10021ad8
+// "white_137.tga"
+// STRING: STATUS 0x10021ae8
+// "frames\\%s%d.tga"
+// STRING: STATUS 0x10021af8
+// "frames\\decor\\%s%d.tga"
+// STRING: STATUS 0x10021b10
+// "%d,%d,%d,%d,%d"
+// STRING: STATUS 0x10021b20
+// "FACES\\"
+// STRING: STATUS 0x10021b28
+// "ourface.tga"
+// STRING: STATUS 0x10021b34
+// "xo:"
+// STRING: STATUS 0x10021b3c
+// "%d"
+// STRING: STATUS 0x10021b40
+// "yo:"
+// STRING: STATUS 0x10021b48
+// "%d"
+// STRING: STATUS 0x10021b4c
+// "xl:"
+// STRING: STATUS 0x10021b54
+// "%d"
+// STRING: STATUS 0x10021b58
+// "yl:"
+// STRING: STATUS 0x10021b60
+// "%d"
+// STRING: STATUS 0x10021b64
+// "xr:"
+// STRING: STATUS 0x10021b6c
+// "%d"
+// STRING: STATUS 0x10021b70
+// "yr:"
+// STRING: STATUS 0x10021b78
+// "%d"
+// STRING: STATUS 0x10021b7c
+// "font:\""
+// STRING: STATUS 0x10021b88
+// "%d,%d"
+// STRING: STATUS 0x10021b90
+// "file:\""
+// STRING: STATUS 0x10021b9c
+// "rgb:\""
+// STRING: STATUS 0x10021ba4
+// "%d,%d,%d"
+// STRING: STATUS 0x10021bb0
+// "txt:\""
+// STRING: STATUS 0x10021bbc
+// "run:\""
+// STRING: STATUS 0x10021bc8
+// "rgbfont:\""
+// STRING: STATUS 0x10021bd4
+// "%d,%d,%d"
+// STRING: STATUS 0x10021be0
+// "font:\""
+// STRING: STATUS 0x10021bec
+// "%d,%d"
+// STRING: STATUS 0x10021bf4
+// "type:"
+// STRING: STATUS 0x10021c00
+// "%d"
+// STRING: STATUS 0x10021c04
+// "shadow:"
+// STRING: STATUS 0x10021c10
+// "%d"
+// STRING: STATUS 0x10021c14
+// "dx:"
+// STRING: STATUS 0x10021c1c
+// "%d"
+// STRING: STATUS 0x10021c20
+// "dy:"
+// STRING: STATUS 0x10021c28
+// "%d"
+// STRING: STATUS 0x10021c2c
+// "rgb:\""
+// STRING: STATUS 0x10021c34
+// "%d,%d,%d"
+// STRING: STATUS 0x10021c40
+// "rgb1:\""
+// STRING: STATUS 0x10021c48
+// "%d,%d,%d"
+// STRING: STATUS 0x10021c54
+// "font:\""
+// STRING: STATUS 0x10021c60
+// "%d,%d"
+// STRING: STATUS 0x10021c68
+// "txt:\""
+// STRING: STATUS 0x10021c74
+// "dx:"
+// STRING: STATUS 0x10021c7c
+// "%d"
+// STRING: STATUS 0x10021c80
+// "dy:"
+// STRING: STATUS 0x10021c88
+// "%d"
+// STRING: STATUS 0x10021c8c
+// "xo:"
+// STRING: STATUS 0x10021c90
+// "yo:"
+// STRING: STATUS 0x10021c94
+// "xl:"
+// STRING: STATUS 0x10021c98
+// "yl:"
+// STRING: STATUS 0x10021c9c
+// "xr:"
+// STRING: STATUS 0x10021ca0
+// "yr:"
+// STRING: STATUS 0x10021ca4
+// "rgb:\""
+// STRING: STATUS 0x10021cac
+// "%d,%d,%d"
+// STRING: STATUS 0x10021cb8
+// "rgbfont:\""
+// STRING: STATUS 0x10021cc4
+// "%d,%d,%d"
+// STRING: STATUS 0x10021cd0
+// "%d"
+// STRING: STATUS 0x10021cd4
+// "%d"
+// STRING: STATUS 0x10021cd8
+// "font:\""
+// STRING: STATUS 0x10021ce4
+// "%d,%d"
+// STRING: STATUS 0x10021cec
+// "file:\""
+// STRING: STATUS 0x10021cf8
+// "%s%s.tga"
+// STRING: STATUS 0x10021d04
+// "type:"
+// STRING: STATUS 0x10021d10
+// "%d"
+// STRING: STATUS 0x10021d14
+// "txt1:\""
+// STRING: STATUS 0x10021d20
+// "txt:\""
+// STRING: STATUS 0x10021d2c
+// "A%sA"
+// STRING: STATUS 0x10021d34
+// "%s"
+// STRING: STATUS 0x10021d38
+// "dx:"
+// STRING: STATUS 0x10021d3c
+// "%d"
+// STRING: STATUS 0x10021d40
+// "dy:"
+// STRING: STATUS 0x10021d44
+// "%d"
+// STRING: STATUS 0x10021d48
+// "run:\""
+// STRING: STATUS 0x10021d54
+// "rgbn:\""
+// STRING: STATUS 0x10021d5c
+// "%d,%d,%d"
+// STRING: STATUS 0x10021d68
+// "rgba:\""
+// STRING: STATUS 0x10021d70
+// "%d,%d,%d"
+// STRING: STATUS 0x10021d7c
+// "rgbd:\""
+// STRING: STATUS 0x10021d84
+// "%d,%d,%d"
+// STRING: STATUS 0x10021d90
+// "rgbi:\""
+// STRING: STATUS 0x10021d98
+// "%d,%d,%d"
+// STRING: STATUS 0x10021da4
+// "rgbfont:\""
+// STRING: STATUS 0x10021db0
+// "%d,%d,%d"
+// STRING: STATUS 0x10021dbc
+// "%s"
+// STRING: STATUS 0x10021dc0
+// "%s"
+// STRING: STATUS 0x10021dc4
+// "%d,%d,%d,%d,%d,%d,%d,%d"
+// STRING: STATUS 0x10021ddc
+// "Abelard"
+// STRING: STATUS 0x10021de4
+// "Yon"
+// STRING: STATUS 0x10021de8
+// "Tancrede"
+// STRING: STATUS 0x10021df4
+// "Varocher"
+// STRING: STATUS 0x10021e00
+// "Jean"
+// STRING: STATUS 0x10021e08
+// "Eustache"
+// STRING: STATUS 0x10021e14
+// "Begon"
+// STRING: STATUS 0x10021e1c
+// "Fouqueret"
+// STRING: STATUS 0x10021e28
+// "Fromondin"
+// STRING: STATUS 0x10021e34
+// "Richard"
+// STRING: STATUS 0x10021e3c
+// "Mainet"
+// STRING: STATUS 0x10021e44
+// "Beaudonnier"
+// STRING: STATUS 0x10021e50
+// "Brantome"
+// STRING: STATUS 0x10021e5c
+// "Huidemar"
+// STRING: STATUS 0x10021e68
+// "Richard"
+// STRING: STATUS 0x10021e70
+// "Robert"
+// STRING: STATUS 0x10021e78
+// "Turpin"
+// STRING: STATUS 0x10021e80
+// "Galien"
+// STRING: STATUS 0x10021e88
+// "Gaidon"
+// STRING: STATUS 0x10021e90
+// "Fiebras"
+// STRING: STATUS 0x10021e98
+// "Ayol"
+// STRING: STATUS 0x10021ea0
+// " Bourbonne"
+// STRING: STATUS 0x10021eac
+// " Choisi"
+// STRING: STATUS 0x10021eb4
+// " Coligny"
+// STRING: STATUS 0x10021ec0
+// " Ibelin"
+// STRING: STATUS 0x10021ec8
+// " Bracieux"
+// STRING: STATUS 0x10021ed4
+// " Brienne"
+// STRING: STATUS 0x10021ee0
+// " Choisi"
+// STRING: STATUS 0x10021ee8
+// " Colemi"
+// STRING: STATUS 0x10021ef0
+// " Coligny"
+// STRING: STATUS 0x10021efc
+// " Cornaut"
+// STRING: STATUS 0x10021f08
+// " Cressonsacq"
+// STRING: STATUS 0x10021f18
+// " Fontaines"
+// STRING: STATUS 0x10021f24
+// " Frouville"
+// STRING: STATUS 0x10021f30
+// " Fuligny"
+// STRING: STATUS 0x10021f3c
+// " Ham"
+// STRING: STATUS 0x10021f44
+// " Heumont"
+// STRING: STATUS 0x10021f50
+// " Houdain"
+// STRING: STATUS 0x10021f5c
+// " Ibelin"
+// STRING: STATUS 0x10021f64
+// " Jenlain"
+// STRING: STATUS 0x10021f70
+// " Joinville"
+// STRING: STATUS 0x10021f7c
+// " Jouy"
+// STRING: STATUS 0x10021f84
+// "resource\\worlds\\goods.idf"
+// STRING: STATUS 0x10021fa0
+// "name"
+// STRING: STATUS 0x10021fa8
+// "%d"
+// STRING: STATUS 0x10021fac
+// "type"
+// STRING: STATUS 0x10021fb4
+// "%d"
+// STRING: STATUS 0x10021fb8
+// "weight"
+// STRING: STATUS 0x10021fc0
+// "background"
+// STRING: STATUS 0x10021fcc
+// "SChest"
+// STRING: STATUS 0x10021fd4
+// "title0"
+// STRING: STATUS 0x10021fdc
+// "SChest"
+// STRING: STATUS 0x10021fe4
+// "title%d"
+// STRING: STATUS 0x10021fec
+// "SChest"
+// STRING: STATUS 0x10021ff4
+// "lb_Stuff"
+// STRING: STATUS 0x10022000
+// "SStuff"
+// STRING: STATUS 0x10022008
+// "lb_Goods"
+// STRING: STATUS 0x10022014
+// "SStuff"
+// STRING: STATUS 0x1002201c
+// "lb_Ship"
+// STRING: STATUS 0x10022024
+// "SStuff"
+// STRING: STATUS 0x1002202c
+// "lb_LogBook"
+// STRING: STATUS 0x10022038
+// "SStuff"
+// STRING: STATUS 0x10022040
+// "lb_Chest"
+// STRING: STATUS 0x1002204c
+// "SStuff"
+// STRING: STATUS 0x10022054
+// "lb_Exit"
+// STRING: STATUS 0x1002205c
+// "SStuff"
+// STRING: STATUS 0x10022064
+// "lb_ItemUp"
+// STRING: STATUS 0x10022070
+// "SChest"
+// STRING: STATUS 0x10022078
+// "lb_ItemDown"
+// STRING: STATUS 0x10022084
+// "SChest"
+// STRING: STATUS 0x1002208c
+// "lb_DescUp"
+// STRING: STATUS 0x10022098
+// "SChest"
+// STRING: STATUS 0x100220a0
+// "lb_DescDown"
+// STRING: STATUS 0x100220ac
+// "SChest"
+// STRING: STATUS 0x100220b4
+// "EditInventory"
+// STRING: STATUS 0x100220c4
+// "SChest"
+// STRING: STATUS 0x100220cc
+// "scroll_inventory"
+// STRING: STATUS 0x100220e0
+// "SChest"
+// STRING: STATUS 0x100220e8
+// "EditInvText"
+// STRING: STATUS 0x100220f4
+// "SChest"
+// STRING: STATUS 0x100220fc
+// "inv_pict_rect"
+// STRING: STATUS 0x1002210c
+// "SChest"
+// STRING: STATUS 0x10022114
+// "WICKED"
+// STRING: STATUS 0x1002211c
+// "RESOURCE\\TEXTS\\%s\\GOODS\\ITEMS\\%s.nme"
+// STRING: STATUS 0x10022144
+// "%s"
+// STRING: STATUS 0x10022148
+// "%s"
+// STRING: STATUS 0x1002214c
+// "ABCD"
+// STRING: STATUS 0x10022154
+// "%s"
+// STRING: STATUS 0x10022158
+// "GOODS\\ITEMS\\%s.tga"
+// STRING: STATUS 0x1002216c
+// "RESOURCE\\TEXTS\\%s\\GOODS\\ITEMS\\%s.txt"
+// STRING: STATUS 0x10022194
+// "background"
+// STRING: STATUS 0x100221a0
+// "SGoods"
+// STRING: STATUS 0x100221a8
+// "lb_Ok"
+// STRING: STATUS 0x100221b0
+// "SGoods"
+// STRING: STATUS 0x100221b8
+// "lb_Left"
+// STRING: STATUS 0x100221c0
+// "SGoods"
+// STRING: STATUS 0x100221c8
+// "lb_Right"
+// STRING: STATUS 0x100221d4
+// "SGoods"
+// STRING: STATUS 0x100221dc
+// "lb_Chest"
+// STRING: STATUS 0x100221e8
+// "SStuff"
+// STRING: STATUS 0x100221f0
+// "lb_Stuff"
+// STRING: STATUS 0x100221fc
+// "SStuff"
+// STRING: STATUS 0x10022204
+// "lb_Ship"
+// STRING: STATUS 0x1002220c
+// "SStuff"
+// STRING: STATUS 0x10022214
+// "lb_LogBook"
+// STRING: STATUS 0x10022220
+// "SStuff"
+// STRING: STATUS 0x10022228
+// "lb_Goods"
+// STRING: STATUS 0x10022234
+// "SStuff"
+// STRING: STATUS 0x1002223c
+// "lb_Exit"
+// STRING: STATUS 0x10022244
+// "SStuff"
+// STRING: STATUS 0x1002224c
+// "lb_ItemUp"
+// STRING: STATUS 0x10022258
+// "SGoods"
+// STRING: STATUS 0x10022260
+// "lb_ItemDown"
+// STRING: STATUS 0x1002226c
+// "SGoods"
+// STRING: STATUS 0x10022274
+// "title0"
+// STRING: STATUS 0x1002227c
+// "SGoods"
+// STRING: STATUS 0x10022284
+// "vignette_desc"
+// STRING: STATUS 0x10022294
+// "Common"
+// STRING: STATUS 0x1002229c
+// "vignette1"
+// STRING: STATUS 0x100222a8
+// "SGoods"
+// STRING: STATUS 0x100222b0
+// "vignette2"
+// STRING: STATUS 0x100222bc
+// "SGoods"
+// STRING: STATUS 0x100222c4
+// "title%d"
+// STRING: STATUS 0x100222cc
+// "SGoods"
+// STRING: STATUS 0x100222d4
+// "EditInvChars"
+// STRING: STATUS 0x100222e4
+// "SGoods"
+// STRING: STATUS 0x100222ec
+// "EditInvText"
+// STRING: STATUS 0x100222f8
+// "SGoods"
+// STRING: STATUS 0x10022300
+// "EditTovarName"
+// STRING: STATUS 0x10022310
+// "SGoods"
+// STRING: STATUS 0x10022318
+// "EditThrow"
+// STRING: STATUS 0x10022324
+// "SGoods"
+// STRING: STATUS 0x1002232c
+// "ramka"
+// STRING: STATUS 0x10022334
+// "SGoods"
+// STRING: STATUS 0x1002233c
+// "ramka_tavern"
+// STRING: STATUS 0x1002234c
+// "SGoods"
+// STRING: STATUS 0x10022354
+// "ramka_ship"
+// STRING: STATUS 0x10022360
+// "SGoods"
+// STRING: STATUS 0x10022368
+// "EditShipTovars"
+// STRING: STATUS 0x10022378
+// "SGoods"
+// STRING: STATUS 0x10022380
+// "%d"
+// STRING: STATUS 0x10022384
+// "p_ShipTovarName"
+// STRING: STATUS 0x10022394
+// "SGoods"
+// STRING: STATUS 0x1002239c
+// "%d"
+// STRING: STATUS 0x100223a0
+// "p_ShipPrice"
+// STRING: STATUS 0x100223ac
+// "SGoods"
+// STRING: STATUS 0x100223b4
+// "%d"
+// STRING: STATUS 0x100223b8
+// "p_ShipOnBoard"
+// STRING: STATUS 0x100223c8
+// "SGoods"
+// STRING: STATUS 0x100223d0
+// "RESOURCE\\WORLDS\\goods.idf"
+// STRING: STATUS 0x100223ec
+// "name"
+// STRING: STATUS 0x100223f4
+// "filename"
+// STRING: STATUS 0x10022400
+// "RESOURCE\\TEXTS\\%s\\GOODS\\GOODS\\%s.txt"
+// STRING: STATUS 0x10022428
+// "RESOURCE\\TEXTS\\%s\\GOODS\\GOODS\\%s.nme"
+// STRING: STATUS 0x10022450
+// "GOODS\\GOODS\\%s138.tga"
+// STRING: STATUS 0x10022468
+// "%d"
+// STRING: STATUS 0x1002246c
+// "type"
+// STRING: STATUS 0x10022474
+// "%d,%d,%d,%d,%d"
+// STRING: STATUS 0x10022484
+// "params"
+// STRING: STATUS 0x1002248c
+// "%d"
+// STRING: STATUS 0x10022490
+// "weight"
+// STRING: STATUS 0x10022498
+// "scroll_tovar"
+// STRING: STATUS 0x100224a8
+// "SGoods"
+// STRING: STATUS 0x100224b0
+// "s_MaxWeight"
+// STRING: STATUS 0x100224bc
+// "SGoods"
+// STRING: STATUS 0x100224c4
+// "s_TotalWeight"
+// STRING: STATUS 0x100224d4
+// "SGoods"
+// STRING: STATUS 0x100224dc
+// "rect_0"
+// STRING: STATUS 0x100224e4
+// "SGoods"
+// STRING: STATUS 0x100224ec
+// "rect_1"
+// STRING: STATUS 0x100224f4
+// "SGoods"
+// STRING: STATUS 0x100224fc
+// "t_%dGoods"
+// STRING: STATUS 0x10022508
+// "vignette_main"
+// STRING: STATUS 0x10022518
+// "Common"
+// STRING: STATUS 0x10022520
+// "WICKED"
+// STRING: STATUS 0x10022528
+// "%d"
+// STRING: STATUS 0x1002252c
+// "%d"
+// STRING: STATUS 0x10022530
+// "rect_tovar"
+// STRING: STATUS 0x1002253c
+// "SGoods"
+// STRING: STATUS 0x10022544
+// "%s"
+// STRING: STATUS 0x10022548
+// "background"
+// STRING: STATUS 0x10022554
+// "SShip"
+// STRING: STATUS 0x1002255c
+// "lb_Chest"
+// STRING: STATUS 0x10022568
+// "SStuff"
+// STRING: STATUS 0x10022570
+// "lb_Stuff"
+// STRING: STATUS 0x1002257c
+// "SStuff"
+// STRING: STATUS 0x10022584
+// "lb_Goods"
+// STRING: STATUS 0x10022590
+// "SStuff"
+// STRING: STATUS 0x10022598
+// "lb_LogBook"
+// STRING: STATUS 0x100225a4
+// "SStuff"
+// STRING: STATUS 0x100225ac
+// "lb_Ship"
+// STRING: STATUS 0x100225b4
+// "SStuff"
+// STRING: STATUS 0x100225bc
+// "lb_Exit"
+// STRING: STATUS 0x100225c4
+// "SStuff"
+// STRING: STATUS 0x100225cc
+// "lb_PrevShip"
+// STRING: STATUS 0x100225d8
+// "SShip"
+// STRING: STATUS 0x100225e0
+// "lb_NextShip"
+// STRING: STATUS 0x100225ec
+// "SShip"
+// STRING: STATUS 0x100225f4
+// "title0"
+// STRING: STATUS 0x100225fc
+// "SShip"
+// STRING: STATUS 0x10022604
+// "vignette0"
+// STRING: STATUS 0x10022610
+// "SShip"
+// STRING: STATUS 0x10022618
+// "vignette1"
+// STRING: STATUS 0x10022624
+// "SShip"
+// STRING: STATUS 0x1002262c
+// "vignette2"
+// STRING: STATUS 0x10022638
+// "SShip"
+// STRING: STATUS 0x10022640
+// "vignette3"
+// STRING: STATUS 0x1002264c
+// "SShip"
+// STRING: STATUS 0x10022654
+// "vignette_desc"
+// STRING: STATUS 0x10022664
+// "Common"
+// STRING: STATUS 0x1002266c
+// "title%d"
+// STRING: STATUS 0x10022674
+// "SShip"
+// STRING: STATUS 0x1002267c
+// "ramka"
+// STRING: STATUS 0x10022684
+// "SShip"
+// STRING: STATUS 0x1002268c
+// "EditChar"
+// STRING: STATUS 0x10022698
+// "SShip"
+// STRING: STATUS 0x100226a0
+// "EditHullPercent"
+// STRING: STATUS 0x100226b0
+// "SShip"
+// STRING: STATUS 0x100226b8
+// "EditRigPercent"
+// STRING: STATUS 0x100226c8
+// "SShip"
+// STRING: STATUS 0x100226d0
+// "EditHullHP"
+// STRING: STATUS 0x100226dc
+// "SShip"
+// STRING: STATUS 0x100226e4
+// "EditRigHP"
+// STRING: STATUS 0x100226f0
+// "SShip"
+// STRING: STATUS 0x100226f8
+// "EditHullRepair"
+// STRING: STATUS 0x10022708
+// "SShip"
+// STRING: STATUS 0x10022710
+// "EditRigRepair"
+// STRING: STATUS 0x10022720
+// "SShip"
+// STRING: STATUS 0x10022728
+// "EditLeaking"
+// STRING: STATUS 0x10022734
+// "SShip"
+// STRING: STATUS 0x1002273c
+// "EditMastBroken"
+// STRING: STATUS 0x1002274c
+// "SShip"
+// STRING: STATUS 0x10022754
+// "s_ship%d"
+// STRING: STATUS 0x10022760
+// "SShip"
+// STRING: STATUS 0x10022768
+// "s_rect"
+// STRING: STATUS 0x10022770
+// "SShip"
+// STRING: STATUS 0x10022778
+// "s_leaking"
+// STRING: STATUS 0x10022784
+// "SShip"
+// STRING: STATUS 0x1002278c
+// "t_HP"
+// STRING: STATUS 0x10022794
+// "SShip"
+// STRING: STATUS 0x1002279c
+// "s_class"
+// STRING: STATUS 0x100227a4
+// "SShip"
+// STRING: STATUS 0x100227ac
+// "s_speedrate"
+// STRING: STATUS 0x100227b8
+// "SShip"
+// STRING: STATUS 0x100227c0
+// "s_turnrate"
+// STRING: STATUS 0x100227cc
+// "SShip"
+// STRING: STATUS 0x100227d4
+// "s_maxcrew"
+// STRING: STATUS 0x100227e0
+// "SShip"
+// STRING: STATUS 0x100227e8
+// "s_mincrew"
+// STRING: STATUS 0x100227f4
+// "SShip"
+// STRING: STATUS 0x100227fc
+// "s_capacity"
+// STRING: STATUS 0x10022808
+// "SShip"
+// STRING: STATUS 0x10022810
+// "s_weight"
+// STRING: STATUS 0x1002281c
+// "SShip"
+// STRING: STATUS 0x10022824
+// "s_Hull"
+// STRING: STATUS 0x1002282c
+// "SShip"
+// STRING: STATUS 0x10022834
+// "s_Rig"
+// STRING: STATUS 0x1002283c
+// "SShip"
+// STRING: STATUS 0x10022844
+// "s_ShipTypeName"
+// STRING: STATUS 0x10022854
+// "SShip"
+// STRING: STATUS 0x1002285c
+// "s_gunports"
+// STRING: STATUS 0x10022868
+// "SShip"
+// STRING: STATUS 0x10022870
+// "s_Board"
+// STRING: STATUS 0x10022878
+// "SShip"
+// STRING: STATUS 0x10022880
+// "s_Stern"
+// STRING: STATUS 0x10022888
+// "SShip"
+// STRING: STATUS 0x10022890
+// "s_CaliberSet"
+// STRING: STATUS 0x100228a0
+// "SShip"
+// STRING: STATUS 0x100228a8
+// "s_CaliberAllowed"
+// STRING: STATUS 0x100228bc
+// "SShip"
+// STRING: STATUS 0x100228c4
+// "s_shotweight"
+// STRING: STATUS 0x100228d4
+// "SShip"
+// STRING: STATUS 0x100228dc
+// "s_firerange"
+// STRING: STATUS 0x100228e8
+// "SShip"
+// STRING: STATUS 0x100228f0
+// "s_reloadrate"
+// STRING: STATUS 0x10022900
+// "SShip"
+// STRING: STATUS 0x10022908
+// "EditShipTypeName"
+// STRING: STATUS 0x1002291c
+// "SShip"
+// STRING: STATUS 0x10022924
+// "EditShipName"
+// STRING: STATUS 0x10022934
+// "SShip"
+// STRING: STATUS 0x1002293c
+// "EditCannon"
+// STRING: STATUS 0x10022948
+// "SShip"
+// STRING: STATUS 0x10022950
+// "EditShipDesc"
+// STRING: STATUS 0x10022960
+// "SShip"
+// STRING: STATUS 0x10022968
+// "e_BuyButClass"
+// STRING: STATUS 0x10022978
+// "SShip"
+// STRING: STATUS 0x10022980
+// "t_gold"
+// STRING: STATUS 0x10022988
+// "SShip"
+// STRING: STATUS 0x10022990
+// "resource\\TEXTS\\%s\\GOODS\\SHIPS\\%s.nme"
+// STRING: STATUS 0x100229b8
+// "resource\\TEXTS\\%s\\GOODS\\SHIPS\\%s.txt"
+// STRING: STATUS 0x100229e0
+// "shipsprite_rect"
+// STRING: STATUS 0x100229f0
+// "SShip"
+// STRING: STATUS 0x100229f8
+// "r_cannon"
+// STRING: STATUS 0x10022a04
+// "SShip"
+// STRING: STATUS 0x10022a0c
+// "#ShipYardWeapon%d#"
+// STRING: STATUS 0x10022a20
+// "GOODS\\GOODS\\%s64.tga"
+// STRING: STATUS 0x10022a38
+// "GOODS\\SHIPS\\%s_lg.tga"
+// STRING: STATUS 0x10022a50
+// "%d"
+// STRING: STATUS 0x10022a54
+// "%.1f"
+// STRING: STATUS 0x10022a5c
+// "%.1f"
+// STRING: STATUS 0x10022a64
+// "%d"
+// STRING: STATUS 0x10022a68
+// "%d"
+// STRING: STATUS 0x10022a6c
+// "%d"
+// STRING: STATUS 0x10022a70
+// "%d"
+// STRING: STATUS 0x10022a74
+// "%d%%"
+// STRING: STATUS 0x10022a7c
+// "%d%%"
+// STRING: STATUS 0x10022a84
+// "(%d/%d %s)"
+// STRING: STATUS 0x10022a90
+// "(%d/%d %s)"
+// STRING: STATUS 0x10022a9c
+// "(%d/%d %s)"
+// STRING: STATUS 0x10022aa8
+// "s_HullRepair0"
+// STRING: STATUS 0x10022ab8
+// "SShip"
+// STRING: STATUS 0x10022ac0
+// "s_HullRepair1"
+// STRING: STATUS 0x10022ad0
+// "SShip"
+// STRING: STATUS 0x10022ad8
+// "s_RigRepair0"
+// STRING: STATUS 0x10022ae8
+// "SShip"
+// STRING: STATUS 0x10022af0
+// "s_RigRepair1"
+// STRING: STATUS 0x10022b00
+// "SShip"
+// STRING: STATUS 0x10022b08
+// "%d"
+// STRING: STATUS 0x10022b0c
+// "%d + %d"
+// STRING: STATUS 0x10022b14
+// "%d"
+// STRING: STATUS 0x10022b18
+// "%d"
+// STRING: STATUS 0x10022b1c
+// "%d"
+// STRING: STATUS 0x10022b20
+// "%d"
+// STRING: STATUS 0x10022b24
+// "%d"
+// STRING: STATUS 0x10022b28
+// "%d"
+// STRING: STATUS 0x10022b2c
+// "%s"
+// STRING: STATUS 0x10022b34
+// "background"
+// STRING: STATUS 0x10022b40
+// "SStuff"
+// STRING: STATUS 0x10022b48
+// "lb_Chest"
+// STRING: STATUS 0x10022b54
+// "SStuff"
+// STRING: STATUS 0x10022b5c
+// "lb_Stuff"
+// STRING: STATUS 0x10022b68
+// "SStuff"
+// STRING: STATUS 0x10022b70
+// "lb_Goods"
+// STRING: STATUS 0x10022b7c
+// "SStuff"
+// STRING: STATUS 0x10022b84
+// "lb_Ship"
+// STRING: STATUS 0x10022b8c
+// "SStuff"
+// STRING: STATUS 0x10022b94
+// "lb_LogBook"
+// STRING: STATUS 0x10022ba0
+// "SStuff"
+// STRING: STATUS 0x10022ba8
+// "lb_Exit"
+// STRING: STATUS 0x10022bb0
+// "SStuff"
+// STRING: STATUS 0x10022bb8
+// "lb_OfficerFire"
+// STRING: STATUS 0x10022bc8
+// "SStuff"
+// STRING: STATUS 0x10022bd0
+// "lb_OfficerUp"
+// STRING: STATUS 0x10022be0
+// "SStuff"
+// STRING: STATUS 0x10022be8
+// "lb_OfficerDown"
+// STRING: STATUS 0x10022bf8
+// "SStuff"
+// STRING: STATUS 0x10022c00
+// "lb_SkillUp"
+// STRING: STATUS 0x10022c0c
+// "SStuff"
+// STRING: STATUS 0x10022c14
+// "lb_SkillDown"
+// STRING: STATUS 0x10022c24
+// "SStuff"
+// STRING: STATUS 0x10022c2c
+// "title0"
+// STRING: STATUS 0x10022c34
+// "SStuff"
+// STRING: STATUS 0x10022c3c
+// "ramka_captain"
+// STRING: STATUS 0x10022c4c
+// "SStuff"
+// STRING: STATUS 0x10022c54
+// "s_CrewNum"
+// STRING: STATUS 0x10022c60
+// "SStuff"
+// STRING: STATUS 0x10022c68
+// "rect_crew"
+// STRING: STATUS 0x10022c74
+// "SStuff"
+// STRING: STATUS 0x10022c7c
+// "crew_icon.tga"
+// STRING: STATUS 0x10022c8c
+// "title%d"
+// STRING: STATUS 0x10022c94
+// "SStuff"
+// STRING: STATUS 0x10022c9c
+// "EditSkillDesc"
+// STRING: STATUS 0x10022cac
+// "SStuff"
+// STRING: STATUS 0x10022cb4
+// "EditOfficerDesc"
+// STRING: STATUS 0x10022cc4
+// "SStuff"
+// STRING: STATUS 0x10022ccc
+// "EditCrewHireOnTavern"
+// STRING: STATUS 0x10022ce4
+// "SStuff"
+// STRING: STATUS 0x10022cec
+// "EditCrewAvail"
+// STRING: STATUS 0x10022cfc
+// "SStuff"
+// STRING: STATUS 0x10022d04
+// "EditCrewHFire"
+// STRING: STATUS 0x10022d14
+// "SStuff"
+// STRING: STATUS 0x10022d1c
+// "EditCrewPrice"
+// STRING: STATUS 0x10022d2c
+// "SStuff"
+// STRING: STATUS 0x10022d34
+// "EditHireFire"
+// STRING: STATUS 0x10022d44
+// "SStuff"
+// STRING: STATUS 0x10022d4c
+// "lb_CrewHire"
+// STRING: STATUS 0x10022d58
+// "SStuff"
+// STRING: STATUS 0x10022d60
+// "lb_CrewFire"
+// STRING: STATUS 0x10022d6c
+// "SStuff"
+// STRING: STATUS 0x10022d74
+// "lb_CrewOk"
+// STRING: STATUS 0x10022d80
+// "SStuff"
+// STRING: STATUS 0x10022d88
+// "lb_CrewCancel"
+// STRING: STATUS 0x10022d98
+// "SStuff"
+// STRING: STATUS 0x10022da0
+// "lb_CrewLeft"
+// STRING: STATUS 0x10022dac
+// "SStuff"
+// STRING: STATUS 0x10022db4
+// "lb_CrewRight"
+// STRING: STATUS 0x10022dc4
+// "SStuff"
+// STRING: STATUS 0x10022dcc
+// "t_CrewAvailable"
+// STRING: STATUS 0x10022ddc
+// "SStuff"
+// STRING: STATUS 0x10022de4
+// "t_CrewHire"
+// STRING: STATUS 0x10022df0
+// "SStuff"
+// STRING: STATUS 0x10022df8
+// "t_CrewFire"
+// STRING: STATUS 0x10022e04
+// "SStuff"
+// STRING: STATUS 0x10022e0c
+// "t_CrewPrice"
+// STRING: STATUS 0x10022e18
+// "SStuff"
+// STRING: STATUS 0x10022e20
+// "Officers_rect"
+// STRING: STATUS 0x10022e30
+// "SStuff"
+// STRING: STATUS 0x10022e38
+// "s_OfficerName"
+// STRING: STATUS 0x10022e48
+// "SStuff"
+// STRING: STATUS 0x10022e50
+// "s_OfficerType"
+// STRING: STATUS 0x10022e60
+// "SStuff"
+// STRING: STATUS 0x10022e68
+// "s_OfficerRank"
+// STRING: STATUS 0x10022e78
+// "SStuff"
+// STRING: STATUS 0x10022e80
+// "s_OfficerRankNum"
+// STRING: STATUS 0x10022e94
+// "SStuff"
+// STRING: STATUS 0x10022e9c
+// "s_OfficerSalary"
+// STRING: STATUS 0x10022eac
+// "SStuff"
+// STRING: STATUS 0x10022eb4
+// "s_OfficerGold"
+// STRING: STATUS 0x10022ec4
+// "SStuff"
+// STRING: STATUS 0x10022ecc
+// "s_OfficerGoldNum"
+// STRING: STATUS 0x10022ee0
+// "SStuff"
+// STRING: STATUS 0x10022ee8
+// "s_OfficerSkill"
+// STRING: STATUS 0x10022ef8
+// "SStuff"
+// STRING: STATUS 0x10022f00
+// "GOODS\\OFFICERS\\%s1.tga"
+// STRING: STATUS 0x10022f18
+// "GOODS\\OFFICERS\\%s2.tga"
+// STRING: STATUS 0x10022f30
+// "RESOURCE\\TEXTS\\%s\\GOODS\\OFFICERS\\%s.txt"
+// STRING: STATUS 0x10022f58
+// "RESOURCE\\TEXTS\\%s\\GOODS\\OFFICERS\\%s.nme"
+// STRING: STATUS 0x10022f80
+// "gerb_rect"
+// STRING: STATUS 0x10022f8c
+// "SStuff"
+// STRING: STATUS 0x10022f94
+// "s_GerbName"
+// STRING: STATUS 0x10022fa0
+// "SStuff"
+// STRING: STATUS 0x10022fa8
+// "EditOfficer"
+// STRING: STATUS 0x10022fb4
+// "SStuff"
+// STRING: STATUS 0x10022fbc
+// "skills_rect"
+// STRING: STATUS 0x10022fc8
+// "SStuff"
+// STRING: STATUS 0x10022fd0
+// "skill_dxdy"
+// STRING: STATUS 0x10022fdc
+// "SStuff"
+// STRING: STATUS 0x10022fe4
+// "skill_start"
+// STRING: STATUS 0x10022ff0
+// "SStuff"
+// STRING: STATUS 0x10022ff8
+// "skill_estart"
+// STRING: STATUS 0x10023008
+// "SStuff"
+// STRING: STATUS 0x10023010
+// "skill_bstart"
+// STRING: STATUS 0x10023020
+// "SStuff"
+// STRING: STATUS 0x10023028
+// "lb_SkillAdd"
+// STRING: STATUS 0x10023034
+// "SStuff"
+// STRING: STATUS 0x1002303c
+// "lb_SkillDel"
+// STRING: STATUS 0x10023048
+// "SStuff"
+// STRING: STATUS 0x10023050
+// "white_rect"
+// STRING: STATUS 0x1002305c
+// "SStuff"
+// STRING: STATUS 0x10023064
+// "p_SkillAdd"
+// STRING: STATUS 0x10023070
+// "SStuff"
+// STRING: STATUS 0x10023078
+// "p_SkillDel"
+// STRING: STATUS 0x10023084
+// "SStuff"
+// STRING: STATUS 0x1002308c
+// "s_SkillName"
+// STRING: STATUS 0x10023098
+// "SStuff"
+// STRING: STATUS 0x100230a0
+// "s_SkillPoints"
+// STRING: STATUS 0x100230b0
+// "SStuff"
+// STRING: STATUS 0x100230b8
+// "skills_order"
+// STRING: STATUS 0x100230c8
+// "SStuff"
+// STRING: STATUS 0x100230d4
+// "GOODS\\SKILLS\\%s1.tga"
+// STRING: STATUS 0x100230ec
+// "GOODS\\SKILLS\\%s2.tga"
+// STRING: STATUS 0x10023104
+// "RESOURCE\\TEXTS\\%s\\GOODS\\SKILLS\\%s.txt"
+// STRING: STATUS 0x1002312c
+// "RESOURCE\\TEXTS\\%s\\GOODS\\SKILLS\\%s.nme"
+// STRING: STATUS 0x10023154
+// "t_Reputation"
+// STRING: STATUS 0x10023164
+// "SStuff"
+// STRING: STATUS 0x10023170
+// "#StaffCanHireOnTavern#"
+// STRING: STATUS 0x10023188
+// "sailing"
+// STRING: STATUS 0x10023190
+// "commerce"
+// STRING: STATUS 0x1002319c
+// "repair"
+// STRING: STATUS 0x100231a4
+// "accuracy"
+// STRING: STATUS 0x100231b0
+// "reloadspeed"
+// STRING: STATUS 0x100231bc
+// "hooking"
+// STRING: STATUS 0x100231c4
+// "shielding"
+// STRING: STATUS 0x100231d0
+// "combat"
+// STRING: STATUS 0x100231d8
+// "coordination"
+// STRING: STATUS 0x100231f0
+// "%d%s%d"
+// STRING: STATUS 0x100231f8
+// "%d"
+// STRING: STATUS 0x100231fc
+// "Officer_rect"
+// STRING: STATUS 0x1002320c
+// "SStuff"
+// STRING: STATUS 0x10023214
+// "%d"
+// STRING: STATUS 0x10023218
+// "dy_officer"
+// STRING: STATUS 0x10023224
+// "SStuff"
+// STRING: STATUS 0x1002322c
+// "ramka_officer"
+// STRING: STATUS 0x1002323c
+// "SStuff"
+// STRING: STATUS 0x10023244
+// "%d"
+// STRING: STATUS 0x10023248
+// "%d"
+// STRING: STATUS 0x1002324c
+// "AAA"
+// STRING: STATUS 0x10023254
+// "%s%d %s\n"
+// STRING: STATUS 0x10023260
+// "s_Captain"
+// STRING: STATUS 0x1002326c
+// "SStuff"
+// STRING: STATUS 0x10023274
+// "s_Rank"
+// STRING: STATUS 0x1002327c
+// "SStuff"
+// STRING: STATUS 0x10023284
+// "s_Money"
+// STRING: STATUS 0x1002328c
+// "SStuff"
+// STRING: STATUS 0x10023294
+// "s_FreeSkillPoints"
+// STRING: STATUS 0x100232a8
+// "SStuff"
+// STRING: STATUS 0x100232b0
+// "s_Experience"
+// STRING: STATUS 0x100232c0
+// "SStuff"
+// STRING: STATUS 0x100232c8
+// "s_NextRank"
+// STRING: STATUS 0x100232d4
+// "SStuff"
+// STRING: STATUS 0x100232dc
+// "s_CrewNum"
+// STRING: STATUS 0x100232e8
+// "SStuff"
+// STRING: STATUS 0x100232f0
+// "s_CrewSalary"
+// STRING: STATUS 0x10023300
+// "SStuff"
+// STRING: STATUS 0x10023308
+// "s_Reputation"
+// STRING: STATUS 0x10023318
+// "SStuff"
+// STRING: STATUS 0x10023320
+// "%s"
+// STRING: STATUS 0x10023324
+// "s"
+// STRING: STATUS 0x10023328
+// "%s"
+// STRING: STATUS 0x1002332c
+// "%s"
+// STRING: STATUS 0x10023330
+// "ABCD"
+// STRING: STATUS 0x10023338
+// "%s"
+// STRING: STATUS 0x1002333c
+// "ABCD"
+// STRING: STATUS 0x10023344
+// "%s"
+// STRING: STATUS 0x10023348
+// "click"
+// STRING: STATUS 0x10023350
+// "ABCD"
+// STRING: STATUS 0x10023358
+// ".,;:\"'()^%$!?<>&"
+// STRING: STATUS 0x1002336c
+// "%d"
+// STRING: STATUS 0x10023374
+// "RESOURCE\\TEXTS\\%s\\INI\\interface.ini"
+// STRING: STATUS 0x100233a0
+// "main"
+// STRING: STATUS 0x100233ac
+// "#%s#"
+// STRING: STATUS 0x100233b4
+// "#%s#"
+// STRING: STATUS 0x100233c8
+// "%d,%d,%d,%d"
+// STRING: STATUS 0x100233d4
+// "%d,%d,%d,%d,%s"
+// STRING: STATUS 0x100233e4
+// "%d,%d,%d,%d"
+// STRING: STATUS 0x100233f0
+// "%d,%d,%d,%d,%s"
+// STRING: STATUS 0x10023400
+// "%d,%d"
+// STRING: STATUS 0x10023408
+// "ERROR: Newfont - API || API2D == NULL\n"
+// STRING: STATUS 0x10023430
+// "RESOURCE\\INI\\"
+// STRING: STATUS 0x10023440
+// "fonts.ini"
+// STRING: STATUS 0x1002344c
+// "%f,%d,%d,%s"
+// STRING: STATUS 0x10023458
+// "seadogs"
+// STRING: STATUS 0x1002348c
+// "r"
+// STRING: STATUS 0x10023494
+// "%s%s"
+// STRING: STATUS 0x1002349c
+// "%s%s"
+// STRING: STATUS 0x100234a4
+// "rb"
+// STRING: STATUS 0x100234a8
+// "w+b"
+// STRING: STATUS 0x100213ac
+// "%f"
+// STRING: STATUS 0x100213bc
+// "%f"
+// STRING: STATUS 0x100214d0
+// "%f"
+// STRING: STATUS 0x10021b38
+// ","
+// STRING: STATUS 0x10021b44
+// ","
+// STRING: STATUS 0x10021b50
+// ","
+// STRING: STATUS 0x10021b5c
+// ","
+// STRING: STATUS 0x10021b68
+// ","
+// STRING: STATUS 0x10021b74
+// ","
+// STRING: STATUS 0x10021b84
+// ","
+// STRING: STATUS 0x10021b98
+// "\""
+// STRING: STATUS 0x10021bb8
+// "\""
+// STRING: STATUS 0x10021bc4
+// "\""
+// STRING: STATUS 0x10021be8
+// ","
+// STRING: STATUS 0x10021bfc
+// ","
+// STRING: STATUS 0x10021c0c
+// ","
+// STRING: STATUS 0x10021c18
+// "\""
+// STRING: STATUS 0x10021c24
+// "\""
+// STRING: STATUS 0x10021c5c
+// ","
+// STRING: STATUS 0x10021c70
+// "\""
+// STRING: STATUS 0x10021c78
+// "\""
+// STRING: STATUS 0x10021c84
+// "\""
+// STRING: STATUS 0x10021ce0
+// ","
+// STRING: STATUS 0x10021cf4
+// "\""
+// STRING: STATUS 0x10021d0c
+// ","
+// STRING: STATUS 0x10021d1c
+// "\""
+// STRING: STATUS 0x10021d28
+// "\""
+// STRING: STATUS 0x10021d50
+// "\""
+// STRING: STATUS 0x10022b30
+// "| "
+// STRING: STATUS 0x100230d0
+// ","
+// STRING: STATUS 0x1002316c
+// ","
+// STRING: STATUS 0x100231e8
+// "+"
+// STRING: STATUS 0x100231ec
+// "-"
+// STRING: STATUS 0x10023250
+// "+"
 // STRING: STATUS 0x10023370
 // "\\"
-// GLOBAL: STATUS 0x10023398
-char g_iniHashMarker[2];
+// STRING: STATUS 0x10023398
+// "#"
 // GLOBAL: STATUS 0x1002339c
 char g_iniKeyDelim[2];
-// GLOBAL: STATUS 0x100233a8
-char g_iniNextMarker[2];
-// GLOBAL: STATUS 0x100233bc
-char g_atMarker[2];
+// STRING: STATUS 0x100233a8
+// "#"
+// STRING: STATUS 0x100233bc
+// "@"
 // GLOBAL: STATUS 0x100233c0
 char g_atKeyDelim[2];
-// GLOBAL: STATUS 0x100233c4
-char g_atNextMarker[2];
+// STRING: STATUS 0x100233c4
+// "@"
 // GLOBAL: STATUS 0x1001d320
 float g_editHelpExtraWidth;
 // GLOBAL: STATUS 0x1001d324

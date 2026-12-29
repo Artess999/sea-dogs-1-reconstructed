@@ -65,7 +65,7 @@ int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
     }
 
     char path[260];
-    strcpy(path, g_strResourceTexturesDirAlt);
+    strcpy(path, "RESOURCE\\TEXTURES\\");
     strcat(path, m_fonts[slot]->m_fileName);
 
     HANDLE file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);

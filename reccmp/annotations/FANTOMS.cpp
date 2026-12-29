@@ -447,8 +447,8 @@
 // "%s"
 // STRING: FANTOMS 0x1000d674
 // "filename"
-// GLOBAL: FANTOMS 0x1000d680
-char g_defaultFieldValue[2];
+// STRING: FANTOMS 0x1000d680
+// "0"
 // STRING: FANTOMS 0x1000d684
 // "RESOURCE\\WORLDS\\items.idf"
 // STRING: FANTOMS 0x1000d6a0

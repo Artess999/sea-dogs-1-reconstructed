@@ -108,20 +108,20 @@ BOOL MenuEntity::Init(void *api)
     g_gameInfo = (ENGINE_CONFIG *)g_vapi->GetGameConfig();
     const char *language = g_gameInfo->language;
     if (!g_gameInfo)
-        language = g_strEnglish;
+        language = "ENGLISH";
     strcpy(g_currentLanguage, language);
 
     char Buffer[256];
-    sprintf(Buffer, g_strResourceIniMenuIni);
+    sprintf(Buffer, "RESOURCE\\INI\\menu.ini");
     if (!MenuFileExists(Buffer))
     {
-        OutputDebugStringA(g_strMenuIniNotFoundError);
+        OutputDebugStringA("ERROR: Not found INI\\ENGLISH\\menu.ini\n");
         return 0;
     }
 
     g_menuPath = new LOCALIZED_PATH(Buffer, g_menuExtraDir, g_gameInfo->language);
-    g_menuPath->ReadKey(g_strCommon, g_strPath, g_pathPrefix);
-    m_cursorImage = LoadImageCached(g_menuPath->GetKey(g_strCommon_2, g_strCursor), g_pathPrefix);
+    g_menuPath->ReadKey("Common", "PATH", g_pathPrefix);
+    m_cursorImage = LoadImageCached(g_menuPath->GetKey("Common", "cursor"), g_pathPrefix);
 
     g_menuWorld = new WORLD_DATA;
     g_menuWorld->CheckAll();
@@ -149,23 +149,23 @@ BOOL MenuEntity::Init(void *api)
     g_screenSwitchPending = 1;
     g_pendingScreen = 0;
 
-    g_textShadowImage = LoadImageCached(g_strTrans137Tga, g_pathPrefix);
-    g_whiteOverlayImage = LoadImageCached(g_strWhite137Tga, g_pathPrefix);
+    g_textShadowImage = LoadImageCached("trans_137.tga", g_pathPrefix);
+    g_whiteOverlayImage = LoadImageCached("white_137.tga", g_pathPrefix);
 
-    g_menuPath->ReadKey(g_strCommon_3, g_strScrollUp, Buffer);
-    g_scrollUpNormal = LoadSuffixedImage(Buffer, g_strNorTga, g_pathPrefix);
-    g_scrollUpHot = LoadSuffixedImage(Buffer, g_strHiTga, g_pathPrefix);
-    g_scrollUpDown = LoadSuffixedImage(Buffer, g_strDownTga, g_pathPrefix);
+    g_menuPath->ReadKey("Common", "scroll_up", Buffer);
+    g_scrollUpNormal = LoadSuffixedImage(Buffer, "-nor.tga", g_pathPrefix);
+    g_scrollUpHot = LoadSuffixedImage(Buffer, "-hi.tga", g_pathPrefix);
+    g_scrollUpDown = LoadSuffixedImage(Buffer, "-down.tga", g_pathPrefix);
 
-    g_menuPath->ReadKey(g_strCommon_4, g_strScrollDown, Buffer);
-    g_scrollDownNormal = LoadSuffixedImage(Buffer, g_strNorTga_2, g_pathPrefix);
-    g_scrollDownHot = LoadSuffixedImage(Buffer, g_strHiTga_2, g_pathPrefix);
-    g_scrollDownDown = LoadSuffixedImage(Buffer, g_strDownTga_2, g_pathPrefix);
+    g_menuPath->ReadKey("Common", "scroll_down", Buffer);
+    g_scrollDownNormal = LoadSuffixedImage(Buffer, "-nor.tga", g_pathPrefix);
+    g_scrollDownHot = LoadSuffixedImage(Buffer, "-hi.tga", g_pathPrefix);
+    g_scrollDownDown = LoadSuffixedImage(Buffer, "-down.tga", g_pathPrefix);
 
     for (int i = 0; i < 3; ++i)
     {
-        sprintf(Buffer, g_strScrollPolzunD, i);
-        g_sliderImages[i] = (dword)LoadImageCached(g_menuPath->GetKey(g_strCommon_5, Buffer), g_pathPrefix);
+        sprintf(Buffer, "scroll_polzun%d", i);
+        g_sliderImages[i] = (dword)LoadImageCached(g_menuPath->GetKey("Common", Buffer), g_pathPrefix);
     }
 
     g_vapi->SetupCursor(1, 0);
@@ -183,7 +183,7 @@ long MenuEntity::Execute(dword delta)
         if (!g_gameObject)
             return 0;
 
-        g_defaultFaceImage = (dword)LoadImageCached(g_strFace0Tga, g_strFaces);
+        g_defaultFaceImage = (dword)LoadImageCached("face0.tga", "FACES\\");
 
         PLAYER *player = reinterpret_cast<PLAYER *>(g_gameObject);
         g_playerItems = reinterpret_cast<dword>(&player->m_profile.m_items[0]);
@@ -266,8 +266,7 @@ long MenuEntity::ProcessMessage(LPBYTE pData)
     {
         g_soundApi->SetMasterVolume(1.0f);
         g_gameObject = 0;
-        VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 517, 5, 0, g_strSll, strlen(g_strMain_2) + 1, g_strMain,
-                                             10, 600);
+        VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 517, 5, 0, "sll", strlen("Main") + 1, "Main", 10, 600);
         if (g_pendingScreen >= 0)
         {
             g_screenSwitchPending = 1;

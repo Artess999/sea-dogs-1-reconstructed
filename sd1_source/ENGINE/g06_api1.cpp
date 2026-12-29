@@ -408,12 +408,14 @@ long __cdecl API_BASE_CON::Send_Message(long _Message, long _Destination, long _
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace(g_strTraceApiBaseConSend);
+        g_logPointer->AppendTrace(
+            "API_BASE_CON::Send_Message(long _Message,long _Destination,long _Source,char *_Data_Format,...)");
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(g_strTraceApiBaseConSend);
+        g_logPointer->AppendTrace(
+            "API_BASE_CON::Send_Message(long _Message,long _Destination,long _Source,char *_Data_Format,...)");
         throw;
     }
 }

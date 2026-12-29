@@ -321,7 +321,7 @@ void __stdcall TWN_SetScale(float sx, float sy)
 
 int __fastcall TWN_FileExists(const char *name)
 {
-    FILE *f = fopen(name, g_strReadMode2);
+    FILE *f = fopen(name, "r");
     if (f)
     {
         fclose(f);
@@ -360,7 +360,7 @@ int __fastcall TWN_LoadImageVariant(const char *name, const char *suffix, const 
     char base[256];
     char buffer[256];
     TWN_SplitToken(name, base, &g_assetDelimiter);
-    sprintf(buffer, g_strFormatStr2, base, suffix);
+    sprintf(buffer, "%s%s", base, suffix);
     return TWN_LoadImage(buffer, prefix);
 }
 
@@ -429,7 +429,7 @@ int __fastcall TWN_LoadImage(const char *name, const char *prefix)
 void __fastcall TWN_ReadFile(const char *name, void *buf, size_t size)
 {
     memset(buf, 0, size);
-    FILE *f = fopen(name, g_strReadBinaryMode);
+    FILE *f = fopen(name, "rb");
     if (f)
     {
         fread(buf, size, 1, f);

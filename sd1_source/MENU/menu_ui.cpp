@@ -18,7 +18,7 @@ int __fastcall QueryIconSurfaceRects(const char *lpAppName, const char *lpKeyNam
     RECT rectB;
     RECT rectC;
 
-    sscanf(g_menuPath->GetKey(lpAppName, lpKeyName), g_strFormatInt4, &iconSetIndex, &field2, &field3, &field4);
+    sscanf(g_menuPath->GetKey(lpAppName, lpKeyName), "%d,%d,%d,%d", &iconSetIndex, &field2, &field3, &field4);
     g_api2d->GetSpriteRect(g_iconSets[iconSetIndex].surfaceA, &rectA);
     g_api2d->GetSpriteRect(g_iconSets[iconSetIndex].surfaceC, &rectB);
     return (int)g_api2d->GetSpriteRect(g_iconSets[iconSetIndex].surfaceB, &rectC);
@@ -36,7 +36,7 @@ void __fastcall LoadLayoutRect(const char *lpAppName, const char *lpKeyName, int
     int top;
     int left;
     int type;
-    sscanf(text, g_strFormatInt5_3, &type, &left, &top, &right, &bottom);
+    sscanf(text, "%d,%d,%d,%d,%d", &type, &left, &top, &right, &bottom);
     left += offsetX;
     top += offsetY;
     right += offsetX;
@@ -71,11 +71,11 @@ int __fastcall ParseLayoutPosition(const char *layout, RECT *rect, int *xOut, in
     int y;
     char Buffer[256];
 
-    found = FindLayoutToken(layout, g_strXo);
+    found = FindLayoutToken(layout, "xo:");
     if (found)
     {
-        CopyToken(found, Buffer, g_strComma);
-        sscanf(Buffer, g_strFormatInt, &valueX);
+        CopyToken(found, Buffer, ",");
+        sscanf(Buffer, "%d", &valueX);
         centerX = rect->right / 2;
         x = (int)(valueX * g_uiScaleX - centerX);
     }
@@ -84,11 +84,11 @@ int __fastcall ParseLayoutPosition(const char *layout, RECT *rect, int *xOut, in
         x = centerX;
     }
 
-    found = FindLayoutToken(layout, g_strYo);
+    found = FindLayoutToken(layout, "yo:");
     if (found)
     {
-        CopyToken(found, Buffer, g_strComma_2);
-        sscanf(Buffer, g_strFormatInt_2, &valueY);
+        CopyToken(found, Buffer, ",");
+        sscanf(Buffer, "%d", &valueY);
         centerY = rect->bottom / 2;
         y = (int)(valueY * g_uiScaleY - centerY);
     }
@@ -97,35 +97,35 @@ int __fastcall ParseLayoutPosition(const char *layout, RECT *rect, int *xOut, in
         y = centerY;
     }
 
-    found = FindLayoutToken(layout, g_strXl);
+    found = FindLayoutToken(layout, "xl:");
     if (found)
     {
-        CopyToken(found, Buffer, g_strComma_3);
-        sscanf(Buffer, g_strFormatInt_3, &valueX);
+        CopyToken(found, Buffer, ",");
+        sscanf(Buffer, "%d", &valueX);
         x = (int)(valueX * g_uiScaleX);
     }
 
-    found = FindLayoutToken(layout, g_strYl);
+    found = FindLayoutToken(layout, "yl:");
     if (found)
     {
-        CopyToken(found, Buffer, g_strComma_4);
-        sscanf(Buffer, g_strFormatInt_4, &valueY);
+        CopyToken(found, Buffer, ",");
+        sscanf(Buffer, "%d", &valueY);
         y = (int)(valueY * g_uiScaleY);
     }
 
-    found = FindLayoutToken(layout, g_strXr);
+    found = FindLayoutToken(layout, "xr:");
     if (found)
     {
-        CopyToken(found, Buffer, g_strComma_5);
-        sscanf(Buffer, g_strFormatInt_5, &valueX);
+        CopyToken(found, Buffer, ",");
+        sscanf(Buffer, "%d", &valueX);
         x = (int)(valueX * g_uiScaleX - rect->right);
     }
 
-    found = FindLayoutToken(layout, g_strYr);
+    found = FindLayoutToken(layout, "yr:");
     if (found)
     {
-        CopyToken(found, Buffer, g_strComma_6);
-        sscanf(Buffer, g_strFormatInt_6, &valueY);
+        CopyToken(found, Buffer, ",");
+        sscanf(Buffer, "%d", &valueY);
         y = (int)(valueY * g_uiScaleY - rect->bottom);
         *xOut = x;
         *yOut = y;
@@ -168,11 +168,11 @@ int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface
     if (!strlen(layout))
         return 0;
 
-    found = FindLayoutToken(layout, g_strFont);
+    found = FindLayoutToken(layout, "font:\"");
     if (found)
     {
-        rest = CopyToken(found, fontName, g_strComma_7);
-        sscanf(rest, g_strFormatInt2, &fontSize, &scaleFlag);
+        rest = CopyToken(found, fontName, ",");
+        sscanf(rest, "%d,%d", &fontSize, &scaleFlag);
         if (!scaleFlag && g_uiScaleX != g_zeroFloat)
         {
             float denom = g_uiScaleX;
@@ -181,27 +181,27 @@ int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface
         }
     }
 
-    found = FindLayoutToken(layout, g_strFile);
+    found = FindLayoutToken(layout, "file:\"");
     if (found)
     {
-        CopyToken(found, fileName, g_strQuote);
+        CopyToken(found, fileName, "\"");
         newSurface = LoadImageCached(fileName, g_pathPrefix);
         formatBlock->surfaces[0] = newSurface;
         g_api2d->GetSpriteRect((dword)newSurface, &imageRect);
         hasImage = 1;
     }
 
-    found = FindLayoutToken(layout, g_strRgb);
+    found = FindLayoutToken(layout, "rgb:\"");
     if (found)
     {
-        sscanf(found, g_strFormatInt3, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
-    found = FindLayoutToken(layout, g_strTxt);
+    found = FindLayoutToken(layout, "txt:\"");
     if (found)
     {
-        CopyToken(found, formatBlock->head.text, g_strQuote_2);
+        CopyToken(found, formatBlock->head.text, "\"");
         g_menuFont->MeasureText(fontName, fontSize, 0, formatBlock->head.text, &textWidth, &textHeight);
         textRect.top = 0;
         textRect.left = 0;
@@ -209,17 +209,17 @@ int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface
         textRect.bottom = textHeight;
     }
 
-    found = FindLayoutToken(layout, g_strRun);
+    found = FindLayoutToken(layout, "run:\"");
     if (found)
     {
-        CopyToken(found, formatBlock->run, g_strQuote_3);
+        CopyToken(found, formatBlock->run, "\"");
         _strlwr(formatBlock->run);
     }
 
-    found = FindLayoutToken(layout, g_strRgbfont);
+    found = FindLayoutToken(layout, "rgbfont:\"");
     if (found)
     {
-        sscanf(found, g_strFormatInt3_2, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         g_menuFont->m_hasAvg = 1;
         g_menuFont->m_avgR = red;
         g_menuFont->m_avgG = green;
@@ -292,11 +292,11 @@ int __fastcall CreateLayoutTextPanel(const char *app, const char *key, int surfa
     if (!strlen(layout))
         return 0;
 
-    found = FindLayoutToken(layout, g_strFont_2);
+    found = FindLayoutToken(layout, "font:\"");
     if (found)
     {
-        rest = CopyToken(found, fontName, g_strComma_8);
-        sscanf(rest, g_strFormatInt2_2, &fontSize, &scaleFlag);
+        rest = CopyToken(found, fontName, ",");
+        sscanf(rest, "%d,%d", &fontSize, &scaleFlag);
         if (!scaleFlag && g_uiScaleX != g_zeroFloat)
         {
             float denom = g_uiScaleX;
@@ -305,51 +305,51 @@ int __fastcall CreateLayoutTextPanel(const char *app, const char *key, int surfa
         }
     }
 
-    found = FindLayoutToken(layout, g_strType);
+    found = FindLayoutToken(layout, "type:");
     if (found)
     {
-        CopyToken(found, Buffer, g_strComma_9);
-        sscanf(Buffer, g_strFormatInt_7, &type);
+        CopyToken(found, Buffer, ",");
+        sscanf(Buffer, "%d", &type);
     }
 
-    found = FindLayoutToken(layout, g_strShadow);
+    found = FindLayoutToken(layout, "shadow:");
     if (found)
     {
-        CopyToken(found, Buffer, g_strComma_10);
-        sscanf(Buffer, g_strFormatInt_8, &shadow);
+        CopyToken(found, Buffer, ",");
+        sscanf(Buffer, "%d", &shadow);
     }
 
-    found = FindLayoutToken(layout, g_strDx);
+    found = FindLayoutToken(layout, "dx:");
     if (found)
     {
-        CopyToken(found, Buffer, g_strQuote_4);
-        sscanf(Buffer, g_strFormatInt_9, &dxValue);
+        CopyToken(found, Buffer, "\"");
+        sscanf(Buffer, "%d", &dxValue);
         scale = scaleFlag ? g_uiScaleX : g_oneFloat;
         rc.right = (LONG)(dxValue * scale);
     }
 
-    found = FindLayoutToken(layout, g_strDy);
+    found = FindLayoutToken(layout, "dy:");
     if (found)
     {
-        CopyToken(found, Buffer, g_strQuote_5);
-        sscanf(Buffer, g_strFormatInt_10, &dyValue);
+        CopyToken(found, Buffer, "\"");
+        sscanf(Buffer, "%d", &dyValue);
         scale = scaleFlag ? g_uiScaleY : g_oneFloat;
         rc.bottom = (LONG)(dyValue * scale);
     }
 
-    found = FindLayoutToken(layout, g_strRgb_2);
+    found = FindLayoutToken(layout, "rgb:\"");
     if (found)
     {
         int red, green, blue;
-        sscanf(found, g_strFormatInt3_3, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
-    found = FindLayoutToken(layout, g_strRgb1);
+    found = FindLayoutToken(layout, "rgb1:\"");
     if (found)
     {
         int red, green, blue;
-        sscanf(found, g_strFormatInt3_4, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         color2 = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
@@ -418,11 +418,11 @@ int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int
     if (!strlen(layout))
         return 0;
 
-    found = FindLayoutToken(layout, g_strFont_3);
+    found = FindLayoutToken(layout, "font:\"");
     if (found)
     {
-        rest = CopyToken(found, formatDesc->fontName, g_strComma_11);
-        sscanf(rest, g_strFormatInt2_3, &formatDesc->fontSize, &scaleFlag);
+        rest = CopyToken(found, formatDesc->fontName, ",");
+        sscanf(rest, "%d,%d", &formatDesc->fontSize, &scaleFlag);
         if (!scaleFlag && g_uiScaleX != g_zeroFloat)
         {
             float denom = g_uiScaleX;
@@ -431,10 +431,10 @@ int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int
         }
     }
 
-    found = FindLayoutToken(layout, g_strTxt_2);
+    found = FindLayoutToken(layout, "txt:\"");
     if (found)
     {
-        CopyToken(found, formatDesc->text, g_strQuote_6);
+        CopyToken(found, formatDesc->text, "\"");
         g_menuFont->MeasureText(formatDesc->fontName, formatDesc->fontSize, textFlags, formatDesc->text, &width,
                                 &height);
         formatDesc->rect.top = 0;
@@ -443,77 +443,77 @@ int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int
         formatDesc->rect.bottom = height;
     }
 
-    found = FindLayoutToken(layout, g_strDx_2);
+    found = FindLayoutToken(layout, "dx:");
     if (found)
     {
-        CopyToken(found, Buffer, g_strQuote_7);
-        sscanf(Buffer, g_strFormatInt_11, &dxValue);
+        CopyToken(found, Buffer, "\"");
+        sscanf(Buffer, "%d", &dxValue);
         formatDesc->rect.right = (LONG)(dxValue * (scaleFlag ? g_uiScaleX : g_oneFloat));
     }
 
-    found = FindLayoutToken(layout, g_strDy_2);
+    found = FindLayoutToken(layout, "dy:");
     if (found)
     {
-        CopyToken(found, Buffer, g_strQuote_8);
-        sscanf(Buffer, g_strFormatInt_12, &dyValue);
+        CopyToken(found, Buffer, "\"");
+        sscanf(Buffer, "%d", &dyValue);
         formatDesc->rect.bottom = (LONG)(dyValue * (scaleFlag ? g_uiScaleY : g_oneFloat));
     }
 
-    found = FindLayoutToken(layout, g_strXo_2);
+    found = FindLayoutToken(layout, "xo:");
     if (found)
     {
         xToken = found;
         formatDesc->flags |= 1;
     }
 
-    found = FindLayoutToken(layout, g_strYo_2);
+    found = FindLayoutToken(layout, "yo:");
     if (found)
     {
         yToken = found;
         formatDesc->flags |= 4;
     }
 
-    found = FindLayoutToken(layout, g_strXl_2);
+    found = FindLayoutToken(layout, "xl:");
     if (found)
         xToken = found;
 
-    found = FindLayoutToken(layout, g_strYl_2);
+    found = FindLayoutToken(layout, "yl:");
     if (found)
         yToken = found;
 
-    found = FindLayoutToken(layout, g_strXr_2);
+    found = FindLayoutToken(layout, "xr:");
     if (found)
     {
         xToken = found;
         formatDesc->flags |= 2;
     }
 
-    found = FindLayoutToken(layout, g_strYr_2);
+    found = FindLayoutToken(layout, "yr:");
     if (found)
     {
         yToken = found;
         formatDesc->flags |= 8;
     }
 
-    found = FindLayoutToken(layout, g_strRgb_3);
+    found = FindLayoutToken(layout, "rgb:\"");
     if (found)
     {
         int red;
         int green;
         int blue;
-        sscanf(found, g_strFormatInt3_5, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         formatDesc->color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
-    found = FindLayoutToken(layout, g_strRgbfont_2);
+    found = FindLayoutToken(layout, "rgbfont:\"");
     if (found)
     {
-        sscanf(found, g_strFormatInt3_6, &g_menuFont->m_avgR, &g_menuFont->m_avgG, &g_menuFont->m_avgB);
+        sscanf(found, "%d,%d,%d", &g_menuFont->m_avgR, &g_menuFont->m_avgG, &g_menuFont->m_avgB);
         g_menuFont->m_hasAvg = 1;
     }
 
-    sscanf(xToken, g_strFormatInt_13, &rawX);
-    sscanf(yToken, g_strFormatInt_14, &rawY);
+    sscanf(xToken, "%d", &rawX);
+    sscanf(yToken, "%d", &rawY);
 
     formatDesc->x = (int)((offsetX + rawX) * (scaleFlag ? g_uiScaleX : g_oneFloat));
     formatDesc->y = (int)((offsetY + rawY) * (scaleFlag ? g_uiScaleY : g_oneFloat));
@@ -595,11 +595,11 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
         return 0;
     formatBlock->type = -1;
 
-    found = FindLayoutToken(layout, g_strFont_4);
+    found = FindLayoutToken(layout, "font:\"");
     if (found)
     {
-        rest = CopyToken(found, fontName, g_strComma_12);
-        sscanf(rest, g_strFormatInt2_4, &fontSize, &scaleFlag);
+        rest = CopyToken(found, fontName, ",");
+        sscanf(rest, "%d,%d", &fontSize, &scaleFlag);
         if (!scaleFlag && g_uiScaleX != g_zeroFloat)
         {
             float denom = g_uiScaleX;
@@ -608,17 +608,17 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
         }
     }
 
-    found = FindLayoutToken(layout, g_strFile_2);
+    found = FindLayoutToken(layout, "file:\"");
     if (found)
     {
-        CopyToken(found, fileName, g_strQuote_9);
+        CopyToken(found, fileName, "\"");
         if (strlen(fileName))
         {
             suffix = MenuButtonSuffixes[0];
             surfaceSlot = &formatBlock->surfaces[0];
             do
             {
-                sprintf(Buffer, g_strFormatImageTga, fileName, suffix);
+                sprintf(Buffer, "%s%s.tga", fileName, suffix);
                 image = LoadImageCached(Buffer, g_pathPrefix);
                 if (image >= 0)
                 {
@@ -634,27 +634,27 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
         }
     }
 
-    found = FindLayoutToken(layout, g_strType_2);
+    found = FindLayoutToken(layout, "type:");
     if (found)
     {
-        CopyToken(found, Buffer, g_strComma_13);
-        sscanf(Buffer, g_strFormatInt_15, &formatBlock->type);
+        CopyToken(found, Buffer, ",");
+        sscanf(Buffer, "%d", &formatBlock->type);
     }
 
-    found = FindLayoutToken(layout, g_strTxt1);
+    found = FindLayoutToken(layout, "txt1:\"");
     if (found)
-        CopyToken(found, formatBlock->head.button.caption2, g_strQuote_10);
+        CopyToken(found, formatBlock->head.button.caption2, "\"");
 
-    found = FindLayoutToken(layout, g_strTxt_3);
+    found = FindLayoutToken(layout, "txt:\"");
     if (found)
     {
-        CopyToken(found, formatBlock->head.button.caption, g_strQuote_11);
+        CopyToken(found, formatBlock->head.button.caption, "\"");
         if (copyCaption2)
             strcpy(formatBlock->head.button.caption, savedCaption);
         if (strlen(formatBlock->head.button.caption) > 1)
-            sprintf(Buffer, g_strASA, formatBlock->head.button.caption);
+            sprintf(Buffer, "A%sA", formatBlock->head.button.caption);
         else
-            sprintf(Buffer, g_strFormatStr_5, formatBlock->head.button.caption);
+            sprintf(Buffer, "%s", formatBlock->head.button.caption);
         g_menuFont->MeasureText(fontName, fontSize, 0, Buffer, &width, &height);
         rc.top = 0;
         rc.left = 0;
@@ -670,56 +670,56 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
 
     style &= 0xFFF7FFFF;
 
-    found = FindLayoutToken(layout, g_strDx_3);
+    found = FindLayoutToken(layout, "dx:");
     if (found)
     {
-        sscanf(found, g_strFormatInt_16, &dxValue);
+        sscanf(found, "%d", &dxValue);
         rc.right = (LONG)(dxValue * (scaleFlag ? g_uiScaleX : g_oneFloat));
     }
 
-    found = FindLayoutToken(layout, g_strDy_3);
+    found = FindLayoutToken(layout, "dy:");
     if (found)
     {
-        sscanf(found, g_strFormatInt_17, &dyValue);
+        sscanf(found, "%d", &dyValue);
         rc.bottom = (LONG)(dyValue * (scaleFlag ? g_uiScaleY : g_oneFloat));
     }
 
-    found = FindLayoutToken(layout, g_strRun_2);
+    found = FindLayoutToken(layout, "run:\"");
     if (found)
-        CopyToken(found, formatBlock->run, g_strQuote_12);
+        CopyToken(found, formatBlock->run, "\"");
 
-    found = FindLayoutToken(layout, g_strRgbn);
+    found = FindLayoutToken(layout, "rgbn:\"");
     if (found)
     {
-        sscanf(found, g_strFormatInt3_7, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         colors[0] = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
-    found = FindLayoutToken(layout, g_strRgba);
+    found = FindLayoutToken(layout, "rgba:\"");
     if (found)
     {
-        sscanf(found, g_strFormatInt3_8, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         colors[1] = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
-    found = FindLayoutToken(layout, g_strRgbd);
+    found = FindLayoutToken(layout, "rgbd:\"");
     if (found)
     {
-        sscanf(found, g_strFormatInt3_9, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         colors[2] = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
-    found = FindLayoutToken(layout, g_strRgbi);
+    found = FindLayoutToken(layout, "rgbi:\"");
     if (found)
     {
-        sscanf(found, g_strFormatInt3_10, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         colors[3] = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
-    found = FindLayoutToken(layout, g_strRgbfont_3);
+    found = FindLayoutToken(layout, "rgbfont:\"");
     if (found)
     {
-        sscanf(found, g_strFormatInt3_11, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         g_menuFont->m_hasAvg = 1;
         g_menuFont->m_avgR = red;
         g_menuFont->m_avgG = green;
@@ -798,11 +798,11 @@ int __fastcall ParseControlEntry(const char *app, const char *key, void *out)
     if (!strlen(layout))
         return 0;
 
-    found = FindLayoutToken(layout, g_strFont_5);
+    found = FindLayoutToken(layout, "font:\"");
     if (found)
     {
-        rest = CopyToken(found, controlFormat->fontName, g_strComma_14);
-        sscanf(rest, g_strFormatInt2_5, &controlFormat->fontSize, &scaleFlag);
+        rest = CopyToken(found, controlFormat->fontName, ",");
+        sscanf(rest, "%d,%d", &controlFormat->fontSize, &scaleFlag);
         if (!scaleFlag && g_uiScaleX != g_zeroFloat)
         {
             float denom = g_uiScaleX;
@@ -811,10 +811,10 @@ int __fastcall ParseControlEntry(const char *app, const char *key, void *out)
         }
     }
 
-    found = FindLayoutToken(layout, g_strTxt_4);
+    found = FindLayoutToken(layout, "txt:\"");
     if (found)
     {
-        CopyToken(found, controlFormat->text, g_strQuote_13);
+        CopyToken(found, controlFormat->text, "\"");
         g_menuFont->MeasureText(controlFormat->fontName, controlFormat->fontSize, 0, controlFormat->text, &width,
                                 &height);
         controlFormat->rect.top = 0;
@@ -823,78 +823,78 @@ int __fastcall ParseControlEntry(const char *app, const char *key, void *out)
         controlFormat->rect.bottom = height;
     }
 
-    found = FindLayoutToken(layout, g_strDx_4);
+    found = FindLayoutToken(layout, "dx:");
     if (found)
     {
-        CopyToken(found, Buffer, g_strQuote_14);
-        sscanf(Buffer, g_strFormatInt_18, &dxValue);
+        CopyToken(found, Buffer, "\"");
+        sscanf(Buffer, "%d", &dxValue);
         controlFormat->rect.right = (LONG)(dxValue * (scaleFlag ? g_uiScaleX : g_oneFloat));
     }
 
-    found = FindLayoutToken(layout, g_strDy_4);
+    found = FindLayoutToken(layout, "dy:");
     if (found)
     {
-        CopyToken(found, Buffer, g_strQuote_15);
-        sscanf(Buffer, g_strFormatInt_19, &dyValue);
+        CopyToken(found, Buffer, "\"");
+        sscanf(Buffer, "%d", &dyValue);
         controlFormat->rect.bottom = (LONG)(dyValue * (scaleFlag ? g_uiScaleY : g_oneFloat));
     }
 
-    found = FindLayoutToken(layout, g_strXo_3);
+    found = FindLayoutToken(layout, "xo:");
     if (found)
     {
         xToken = found;
         controlFormat->flags |= 1;
     }
 
-    found = FindLayoutToken(layout, g_strYo_3);
+    found = FindLayoutToken(layout, "yo:");
     if (found)
     {
         yToken = found;
         controlFormat->flags |= 4;
     }
 
-    found = FindLayoutToken(layout, g_strXl_3);
+    found = FindLayoutToken(layout, "xl:");
     if (found)
         xToken = found;
 
-    found = FindLayoutToken(layout, g_strYl_3);
+    found = FindLayoutToken(layout, "yl:");
     if (found)
         yToken = found;
 
-    found = FindLayoutToken(layout, g_strXr_3);
+    found = FindLayoutToken(layout, "xr:");
     if (found)
     {
         xToken = found;
         controlFormat->flags |= 2;
     }
 
-    found = FindLayoutToken(layout, g_strYr_3);
+    found = FindLayoutToken(layout, "yr:");
     if (found)
     {
         yToken = found;
         controlFormat->flags |= 8;
     }
 
-    found = FindLayoutToken(layout, g_strRgb_4);
+    found = FindLayoutToken(layout, "rgb:\"");
     if (found)
     {
         int red;
         int green;
         int blue;
-        sscanf(found, g_strFormatInt3_12, &red, &green, &blue);
+        sscanf(found, "%d,%d,%d", &red, &green, &blue);
         controlFormat->color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
-    found = FindLayoutToken(layout, g_strCode);
+    found = FindLayoutToken(layout, "code:");
     if (found)
-        sscanf(found, g_strFormatInt_20, &controlFormat->code);
+        sscanf(found, "%d", &controlFormat->code);
 
-    found = FindLayoutToken(layout, g_strKey);
+    found = FindLayoutToken(layout, "key:");
     if (found)
-        sscanf(found, g_strFormatInt_21, &controlFormat->keyIndex);
+        sscanf(found, "%d", &controlFormat->keyIndex);
 
-    sscanf(xToken, g_strFormatInt_22, &rawX);
-    sscanf(yToken, g_strFormatInt_23, &rawY);
+    sscanf(xToken, "%d", &rawX);
+    sscanf(yToken, "%d", &rawY);
 
     controlFormat->x = (int)(rawX * (scaleFlag ? g_uiScaleX : g_oneFloat));
     controlFormat->y = (int)(rawY * (scaleFlag ? g_uiScaleY : g_oneFloat));
@@ -933,7 +933,7 @@ int __fastcall CreateLayoutEditBox(const char *app, const char *key, int surface
     UI_EDITBOX_LAYOUT *layout;
 
     layout = reinterpret_cast<UI_EDITBOX_LAYOUT *>(desc);
-    sscanf(g_menuPath->GetKey(app, key), g_strFormatInt8, &selector, &xCoord, &yCoord, &bottomCoord);
+    sscanf(g_menuPath->GetKey(app, key), "%d,%d,%d,%d,%d,%d,%d,%d", &selector, &xCoord, &yCoord, &bottomCoord);
     g_api2d->GetSpriteRect(g_scrollUpNormal, &rectA);
     g_api2d->GetSpriteRect(g_scrollDownNormal, &rectB);
 

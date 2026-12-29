@@ -301,7 +301,7 @@ void ENGINE_LIGHT_CACHE::RemoveLight(long Layer_code, long id)
         if (id >= 0)
         {
             if (clusters[Layer_code].count <= 0)
-                throw g_strTraceRemoveLightNegativeId;
+                throw "RemoveLight(long Layer_code, long id < 0)";
             clusters[Layer_code].count--;
             int i = clusters[Layer_code].count;
             while (i > clusters[Layer_code].ids[id] - 1)
@@ -323,12 +323,12 @@ void ENGINE_LIGHT_CACHE::RemoveLight(long Layer_code, long id)
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace(g_strTraceRemoveLight);
+        g_logPointer->AppendTrace("RemoveLight(long Layer_code, long id)");
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(g_strTraceRemoveLight);
+        g_logPointer->AppendTrace("RemoveLight(long Layer_code, long id)");
         throw;
     }
 }

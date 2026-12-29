@@ -54,18 +54,18 @@
 // LIBRARY: FALL 0x10003e08 SYMBOL
 // _DllMain@12
 
-// GLOBAL: FALL 0x1000a030
-char g_sea[4];
-// GLOBAL: FALL 0x1000a034
-char g_island[7];
-// GLOBAL: FALL 0x1000a03c
-char g_fort[5];
-// GLOBAL: FALL 0x1000a044
-char g_model[6];
-// GLOBAL: FALL 0x1000a04c
-char g_alphablender[13];
-// GLOBAL: FALL 0x1000a05c
-char g_strAlphaParam[2];
+// STRING: FALL 0x1000a030
+// "sea"
+// STRING: FALL 0x1000a034
+// "island"
+// STRING: FALL 0x1000a03c
+// "fort"
+// STRING: FALL 0x1000a044
+// "model"
+// STRING: FALL 0x1000a04c
+// "alphablender"
+// STRING: FALL 0x1000a05c
+// "l"
 
 // VTABLE: FALL 0x100090a0
 // class GAME_ENTITY {};

@@ -87,7 +87,7 @@ BOOL NAVIGATOR::Init(void *api)
     m_map.m_mapMode = 7;
     m_map.m_coordinator = 0;
     {
-        dword id = m_api->FindEntityByName(g_coordinatorClass, g_coordinatorName);
+        dword id = m_api->FindEntityByName("coordinator", "coordinator");
         if ((int)id >= 0)
             m_map.m_coordinator = (COORDINATOR *)m_api->GetEntity(id);
     }
@@ -137,45 +137,45 @@ BOOL NAVIGATOR::Init(void *api)
     m_map.InitMap(&m_world.m_mapGrid[0][0], 256, 256);
     m_map.m_waypointCount = 0;
     m_map.m_classCount = 0;
-    m_idf.Open(g_classNationsIdfPath);
+    m_idf.Open("resource\\worlds\\nations.idf");
     m_map.m_classCount = m_idf.m_recordCount;
     if (m_map.m_classCount >= 32)
         m_map.m_classCount = 32;
-    m_map.m_gunsStatusTexture = m_renderService->LoadTextureResource((dword)g_gunsStatusTexturePath);
-    m_map.m_gunsInfoTexture = m_renderService->LoadTextureResource((dword)g_gunsInfoTexturePath);
-    m_map.m_selectTexture = m_renderService->LoadTextureResource((dword)g_selectTexturePath);
-    m_map.m_enemySelectTexture = m_renderService->LoadTextureResource((dword)g_enemySelectTexturePath);
-    m_map.m_objectLandTexture = m_renderService->LoadTextureResource((dword)g_objectLandTexturePath);
+    m_map.m_gunsStatusTexture = m_renderService->LoadTextureResource((dword) "toolbar\\guns_status.tf");
+    m_map.m_gunsInfoTexture = m_renderService->LoadTextureResource((dword) "toolbar\\guns_info.tf");
+    m_map.m_selectTexture = m_renderService->LoadTextureResource((dword) "toolbar\\selection2.tf");
+    m_map.m_enemySelectTexture = m_renderService->LoadTextureResource((dword) "toolbar\\enemy_select.tf");
+    m_map.m_objectLandTexture = m_renderService->LoadTextureResource((dword) "toolbar\\object_land.tf");
     for (i = 0; i < m_map.m_classCount; ++i)
     {
-        const char *music = m_idf.FindField(i, g_fieldMusic);
+        const char *music = m_idf.FindField(i, "music");
         if (music)
             strcpy(m_world.m_musicNames[i], music);
-        const char *color = m_idf.FindField(i, g_fieldColor);
+        const char *color = m_idf.FindField(i, "color");
         if (color)
             m_map.m_classTextures[i] = m_renderService->LoadTextureResource((dword)color);
         else
-            m_map.m_classTextures[i] = m_renderService->LoadTextureResource((dword)g_checkerTexturePath);
+            m_map.m_classTextures[i] = m_renderService->LoadTextureResource((dword) "toolbar\\checker.tf");
     }
     m_idf.Close();
 
     m_ui.m_boardingUpgradePerPoint = 5;
     m_ui.m_boardingUpgradeMin = 5;
     m_ui.m_boardingUpgradeMax = 30;
-    if (m_idf.Open(g_upgradeSkillsIdfPath))
+    if (m_idf.Open("resource\\worlds\\skills.idf"))
     {
-        record = m_idf.FindKey(g_hookingSection);
+        record = m_idf.FindKey("hooking");
         if (record >= 0)
         {
-            const char *value = m_idf.FindField(record, g_fieldUpgradePerPoint);
+            const char *value = m_idf.FindField(record, "upgrade_per_point");
             if (value)
-                sscanf(value, g_formatUpgradePerPointInt, &m_ui.m_boardingUpgradePerPoint);
-            value = m_idf.FindField(record, g_fieldMinValue);
+                sscanf(value, "%d", &m_ui.m_boardingUpgradePerPoint);
+            value = m_idf.FindField(record, "min_value");
             if (value)
-                sscanf(value, g_formatMinValueInt, &m_ui.m_boardingUpgradeMin);
-            value = m_idf.FindField(record, g_fieldMaxValue);
+                sscanf(value, "%d", &m_ui.m_boardingUpgradeMin);
+            value = m_idf.FindField(record, "max_value");
             if (value)
-                sscanf(value, g_formatMaxValueInt, &m_ui.m_boardingUpgradeMax);
+                sscanf(value, "%d", &m_ui.m_boardingUpgradeMax);
         }
         m_idf.Close();
     }
@@ -192,8 +192,8 @@ BOOL NAVIGATOR::Init(void *api)
         m_map.m_panelBars[i].m_v1 = 0.0f;
         m_map.m_panelBars[i].m_u1 = 1.0f;
     }
-    m_map.m_compassGearTextureA = m_renderService->LoadTextureResource((dword)g_compassGearTextureAPath);
-    m_map.m_compassGearTextureB = m_renderService->LoadTextureResource((dword)g_compassGearTextureBPath);
+    m_map.m_compassGearTextureA = m_renderService->LoadTextureResource((dword) "toolbar\\compas-new.tf");
+    m_map.m_compassGearTextureB = m_renderService->LoadTextureResource((dword) "toolbar\\obrooch4.tf");
     m_map.m_compassRadius = 63.0f;
     for (i = 0; i < 28; ++i)
     {
@@ -223,9 +223,9 @@ BOOL NAVIGATOR::Init(void *api)
         m_map.m_compassA[i * 3 + 2].u = cosNext * 0.5f;
         m_map.m_compassA[i * 3 + 2].v = sinNext * 0.5f;
     }
-    g_babaTopTexture = (int)m_renderService->LoadTextureResource((dword)g_babaTopTexturePath);
-    g_babaBottomTexture = (int)m_renderService->LoadTextureResource((dword)g_babaBottomTexturePath);
-    m_map.m_windTexture = m_renderService->LoadTextureResource((dword)g_windTexturePath);
+    g_babaTopTexture = (int)m_renderService->LoadTextureResource((dword) "toolbar\\baba.tf");
+    g_babaBottomTexture = (int)m_renderService->LoadTextureResource((dword) "toolbar\\baba_niz.tf");
+    m_map.m_windTexture = m_renderService->LoadTextureResource((dword) "toolbar\\wind.tf");
     {
         const float us[4] = {0.0f, 1.0f, 1.0f, 0.0f};
         const float vs[4] = {0.0f, 0.0f, 1.0f, 1.0f};
@@ -251,24 +251,24 @@ BOOL NAVIGATOR::Init(void *api)
         m_map.m_compassSrc[i] = *vertex;
         m_map.m_compassB[i] = *vertex;
     }
-    m_idf.Open(g_toolbarIdfPath);
+    m_idf.Open("resource\\worlds\\toolbar.idf");
     {
-        record = m_idf.FindKey(g_damagePanelSection);
-        m_idf.FindField(record, g_fieldEmpty);
-        m_idf.FindField(record, g_fieldFull);
-        const char *text = m_idf.FindField(record, g_fieldDamageLeft);
+        record = m_idf.FindKey("damage_panel");
+        m_idf.FindField(record, "empty");
+        m_idf.FindField(record, "full");
+        const char *text = m_idf.FindField(record, "left");
         if (text)
             m_idf.NavParseFloat(&left, text);
-        text = m_idf.FindField(record, g_fieldDamageRight);
+        text = m_idf.FindField(record, "right");
         if (text)
             m_idf.NavParseFloat(&right, text);
-        text = m_idf.FindField(record, g_fieldDamageCenter);
+        text = m_idf.FindField(record, "center");
         if (text)
-            sscanf(text, g_formatDamageCenterPair, &m_map.m_damagePanelCenterX, &m_map.m_damagePanelCenterY);
+            sscanf(text, "%d,%d", &m_map.m_damagePanelCenterX, &m_map.m_damagePanelCenterY);
         quarter = (float)m_ui.m_width * 0.25f;
         heightStep = (float)m_ui.m_height * 17.0f;
         heightStep = heightStep * 0.01f;
-        text = m_idf.FindField(record, g_fieldDamageHeight);
+        text = m_idf.FindField(record, "dheight");
         if (text)
             m_idf.NavParseFloat(&dheight, text);
         float leftPix = quarter * left;
@@ -280,7 +280,7 @@ BOOL NAVIGATOR::Init(void *api)
             m_map.m_damageLayout.m_levels[i].m_right = rightPix;
             m_map.m_damageLayout.m_levels[i].m_alphaRight = right;
         }
-        text = m_idf.FindField(record, g_fieldDamageD1);
+        text = m_idf.FindField(record, "d1");
         if (text)
             m_idf.NavParseFloat(&damageFraction, text);
         float y1 = (float)m_ui.m_height - damageFraction * heightStep;
@@ -290,7 +290,7 @@ BOOL NAVIGATOR::Init(void *api)
         m_map.m_damageLayout.m_levels[0].m_top = dheight * heightStep + y1;
         m_map.m_damageLayout.m_levels[0].m_uvLeft = uvRight + dheight;
 
-        text = m_idf.FindField(record, g_fieldDamageD2);
+        text = m_idf.FindField(record, "d2");
         if (text)
             m_idf.NavParseFloat(&damageFraction, text);
         float y2 = (float)m_ui.m_height - damageFraction * heightStep;
@@ -300,7 +300,7 @@ BOOL NAVIGATOR::Init(void *api)
         m_map.m_damageLayout.m_levels[1].m_top = dheight * heightStep + y2;
         m_map.m_damageLayout.m_levels[1].m_uvLeft = uvRight + dheight;
 
-        text = m_idf.FindField(record, g_fieldDamageD3);
+        text = m_idf.FindField(record, "d3");
         if (text)
             m_idf.NavParseFloat(&damageFraction, text);
         float y3 = (float)m_ui.m_height - damageFraction * heightStep;
@@ -310,22 +310,22 @@ BOOL NAVIGATOR::Init(void *api)
         m_map.m_damageLayout.m_levels[2].m_top = dheight * heightStep + y3;
         m_map.m_damageLayout.m_levels[2].m_uvLeft = uvRight + dheight;
     }
-    m_map.m_whiteTexture = m_renderService->LoadTextureResource((dword)g_whiteTexturePath);
+    m_map.m_whiteTexture = m_renderService->LoadTextureResource((dword) "toolbar\\white-zapolnenie.tf");
     {
-        record = m_idf.FindKey(g_cannonSideSection);
-        const char *text = m_idf.FindField(record, g_fieldCannonCoordinates);
+        record = m_idf.FindKey("cannon_side");
+        const char *text = m_idf.FindField(record, "coordinates");
         if (text)
-            sscanf(text, g_formatSixFloatsComma, &m_map.m_cannonSideX0, &m_map.m_cannonSideY0, &m_map.m_cannonSideX1,
+            sscanf(text, "%f,%f,%f,%f,%f,%f", &m_map.m_cannonSideX0, &m_map.m_cannonSideY0, &m_map.m_cannonSideX1,
                    &m_map.m_cannonSideY1, &m_map.m_cannonSideX2, &m_map.m_mapScaleFactor);
     }
     {
-        record = m_idf.FindKey(g_specialForOrzelSection);
-        const char *text = m_idf.FindField(record, g_fieldMinDistanceToEnemy);
+        record = m_idf.FindKey("special_for_orzel");
+        const char *text = m_idf.FindField(record, "min_distance_to_enemy");
         if (text)
-            sscanf(text, g_formatMinDistance, &g_minDistanceToEnemy);
-        text = m_idf.FindField(record, g_fieldDistanceBetweenShips);
+            sscanf(text, "%f", &g_minDistanceToEnemy);
+        text = m_idf.FindField(record, "distance_between_ships");
         if (text)
-            sscanf(text, g_formatShipDistance, &g_distanceBetweenShips);
+            sscanf(text, "%f", &g_distanceBetweenShips);
     }
     {
         char names[3][256];
@@ -335,7 +335,7 @@ BOOL NAVIGATOR::Init(void *api)
         memset(&names[1][sizeof(g_keyBackCharge)], 0, sizeof(names[1]) - sizeof(g_keyBackCharge));
         memcpy(names[2], g_keyRightCharge, sizeof(g_keyRightCharge));
         memset(&names[2][sizeof(g_keyRightCharge)], 0, sizeof(names[2]) - sizeof(g_keyRightCharge));
-        record = m_idf.FindKey(g_chargeIndicatorSection);
+        record = m_idf.FindKey("charge_indicator");
         float *chargeRight = &m_map.m_chargeIndicator[0].right;
         char *name = names[0];
         for (i = 0; i < 3; ++i)
@@ -343,24 +343,24 @@ BOOL NAVIGATOR::Init(void *api)
             RECT_F *rect = CONTAINING_RECORD(chargeRight, RECT_F, right);
             const char *text = m_idf.FindField(record, name);
             if (text)
-                sscanf(text, g_formatFourFloatsComma, &rect->left, &rect->top, &rect->right, &rect->bottom);
+                sscanf(text, "%f,%f,%f,%f", &rect->left, &rect->top, &rect->right, &rect->bottom);
             name += sizeof(names[0]);
             chargeRight += sizeof(RECT_F) / sizeof(float);
         }
     }
     memset(m_map.m_ammoText, 0, 0x200);
     {
-        record = m_idf.FindKey(g_ourShipSection);
-        const char *text = m_idf.FindField(record, g_fieldAmmoText);
+        record = m_idf.FindKey("our_ship");
+        const char *text = m_idf.FindField(record, "txt1");
         if (text)
             strcpy(m_map.m_ammoText, text);
-        text = m_idf.FindField(record, g_fieldChargeText);
+        text = m_idf.FindField(record, "txt2");
         if (text)
             strcpy(m_map.m_chargeText, text);
     }
     m_map.m_selectedAmmo = -1;
     {
-        record = m_idf.FindKey(g_chargesSection);
+        record = m_idf.FindKey("charges");
         for (i = 0; i < 4; ++i)
         {
             m_map.m_chargeBars[i].m_rect = m_map.m_panelBars[1].m_rect;
@@ -370,7 +370,7 @@ BOOL NAVIGATOR::Init(void *api)
         }
         for (i = 0; i < 4; ++i)
         {
-            wsprintfA(number, g_formatChargeBarInt, i + 1);
+            wsprintfA(number, "%d", i + 1);
             const char *text = m_idf.FindField(record, number);
             if (text)
             {
@@ -390,22 +390,22 @@ BOOL NAVIGATOR::Init(void *api)
     m_ui.m_scrollTop = -1;
     m_ui.m_scrollBottom = -1;
     {
-        record = m_idf.FindKey(g_commandSection);
-        m_idf.FindField(record, g_fieldOurPassiveCommand);
-        m_idf.FindField(record, g_fieldOurActiveCommand);
-        m_idf.FindField(record, g_fieldPartyPassiveCommand);
-        m_idf.FindField(record, g_fieldPartyActiveCommand);
-        const char *lineHeightText = m_idf.FindField(record, g_fieldCommandLineHeight);
+        record = m_idf.FindKey("command");
+        m_idf.FindField(record, "our_pas");
+        m_idf.FindField(record, "our_act");
+        m_idf.FindField(record, "party_pas");
+        m_idf.FindField(record, "party_act");
+        const char *lineHeightText = m_idf.FindField(record, "line_height");
         m_idf.NavParseInt(&m_ui.m_commandLineHeight, lineHeightText);
         m_ui.m_commandState = 0;
         m_ui.m_commandUVLeft = 1.0f;
         m_ui.m_commandUVTop = 1.0f;
         m_ui.m_commandUVRight = 0;
         m_ui.m_commandRect = m_map.m_panelBars[0].m_rect;
-        const char *text = m_idf.FindField(record, g_fieldCommandLeft);
+        const char *text = m_idf.FindField(record, "left");
         if (text)
             m_idf.NavParseFloat(&leftUI, text);
-        text = m_idf.FindField(record, g_fieldCommandTopDelta);
+        text = m_idf.FindField(record, "top_delta");
         if (text)
             m_idf.NavParseFloat(&topDelta, text);
         float leftPix = (float)m_ui.m_width * leftUI;
@@ -431,27 +431,27 @@ BOOL NAVIGATOR::Init(void *api)
         }
     }
     {
-        record = m_idf.FindKey(g_mainButtonSection);
-        const char *text = m_idf.FindField(record, g_fieldMapButtonTexture);
+        record = m_idf.FindKey("main_button");
+        const char *text = m_idf.FindField(record, "map");
         if (text)
             m_ui.m_mapButtonTexture = m_renderService->LoadTextureResource((dword)text);
-        text = m_idf.FindField(record, g_fieldCityButtonTexture);
+        text = m_idf.FindField(record, "gorod");
         if (text)
             m_ui.m_cityButtonTexture = m_renderService->LoadTextureResource((dword)text);
-        text = m_idf.FindField(record, g_fieldBoardButtonTexture);
+        text = m_idf.FindField(record, "board");
         if (text)
             m_ui.m_boardButtonTexture = m_renderService->LoadTextureResource((dword)text);
-        m_ui.m_assaultButtonTexture = m_renderService->LoadTextureResource((dword)g_assaultButtonTexturePath);
+        m_ui.m_assaultButtonTexture = m_renderService->LoadTextureResource((dword) "icons\\assault_a.tf");
         m_ui.m_mainButtonU0 = 0.0f;
         m_ui.m_mainButtonU1 = 1.0f;
         m_ui.m_mainButtonV1 = 0.0f;
         m_ui.m_mainButtonV0 = 1.0f;
-        const char *value = m_idf.FindField(record, g_fieldMainButtonLeft);
+        const char *value = m_idf.FindField(record, "left");
         if (value)
             m_idf.NavParseFloat(&leftUI, value);
         m_ui.m_mainButtonRect = m_map.m_panelBars[0].m_rect;
         m_ui.m_mainButtonRect.left = (float)m_ui.m_width * leftUI;
-        value = m_idf.FindField(record, g_fieldMainButtonRight);
+        value = m_idf.FindField(record, "right");
         if (value)
             m_idf.NavParseFloat(&leftUI, value);
         m_ui.m_mainButtonRect.right = (float)m_ui.m_width * leftUI;
@@ -461,8 +461,8 @@ BOOL NAVIGATOR::Init(void *api)
         zoomOut = &m_ui.m_zoomOut;
         memset(zoomIn, 0, sizeof(*zoomIn));
         memset(zoomOut, 0, sizeof(*zoomOut));
-        record = m_idf.FindKey(g_zoomSection);
-        const char *value = m_idf.FindField(record, g_fieldZoomSize);
+        record = m_idf.FindKey("zoom");
+        const char *value = m_idf.FindField(record, "size");
         if (value)
             m_idf.NavParseFloat(&size, value);
         float sizePix = (float)m_ui.m_width * size;
@@ -470,7 +470,7 @@ BOOL NAVIGATOR::Init(void *api)
         m_ui.m_zoomIn.bottom = sizePix;
         m_ui.m_zoomOut.right = sizePix;
         m_ui.m_zoomOut.bottom = sizePix;
-        value = m_idf.FindField(record, g_fieldZoomIn);
+        value = m_idf.FindField(record, "zoom_in");
         if (value)
         {
             const char *rest = m_idf.NavParseFloat(&x, value);
@@ -483,7 +483,7 @@ BOOL NAVIGATOR::Init(void *api)
         zoomIn->right += xin;
         zoomIn->top += yin;
         zoomIn->bottom += yin;
-        value = m_idf.FindField(record, g_fieldZoomOut);
+        value = m_idf.FindField(record, "zoom_out");
         if (value)
         {
             const char *rest = m_idf.NavParseFloat(&x, value);
@@ -498,10 +498,10 @@ BOOL NAVIGATOR::Init(void *api)
         zoomOut->bottom += yo;
     }
     {
-        record = m_idf.FindKey(g_chargesQuantSection);
+        record = m_idf.FindKey("charges_quant");
         pos = &m_ui.m_chargePos;
         memset(pos, 0, sizeof(*pos));
-        const char *value = m_idf.FindField(record, g_fieldChargesPosition);
+        const char *value = m_idf.FindField(record, "pos");
         if (value)
         {
             const char *rest = m_idf.NavParseFloat(&x, value);
@@ -518,7 +518,7 @@ BOOL NAVIGATOR::Init(void *api)
     m_idf.Close();
 
     m_map.m_cameraEntityId = -1;
-    m_map.m_cameraViewId = (int)m_api->FindEntityByName(g_cameraEntityName, 0);
+    m_map.m_cameraViewId = (int)m_api->FindEntityByName("camera", 0);
     m_map.m_cameraMode = 0;
     m_map.m_cameraSubMode = 0;
     m_map.m_currentId = -1;
@@ -526,8 +526,8 @@ BOOL NAVIGATOR::Init(void *api)
     m_map.m_showCompass = 1;
     m_map.m_trackTargets = 1;
     m_map.m_trackedTargetId = -1;
-    wsprintfA(m_map.m_speedText, g_unknownSpeedText);
-    m_map.m_font = m_api->LoadFontPage(g_fontNameArial, 8, 0);
+    wsprintfA(m_map.m_speedText, "unknown");
+    m_map.m_font = m_api->LoadFontPage("arial", 8, 0);
     memset(&m_ui.m_camX, 0, sizeof(float) * 3);
     return 1;
 }
@@ -609,7 +609,7 @@ long NAVIGATOR::Execute(dword delta)
                                                 2;
                                     }
                                     if (ts->m_profile.m_isPlayer != 2)
-                                        m_dispatch->Send_Message(21, 5, 0, g_targetNotifyEventFormat, 2011, ts);
+                                        m_dispatch->Send_Message(21, 5, 0, "ll", 2011, ts);
                                 }
                             }
                         }
@@ -631,10 +631,10 @@ long NAVIGATOR::Execute(dword delta)
             currentIndex = -1;
         m_map.m_currentIndex = currentIndex;
         if (m_map.m_fortId < 0)
-            m_map.m_fortId = (int)m_api->FindEntityByName(g_fortEntityNameLifecycle, 0);
+            m_map.m_fortId = (int)m_api->FindEntityByName("fort", 0);
         if (m_map.m_fortCannonId < 0)
         {
-            int id = (int)m_api->FindEntityByName(g_fortCannonEntityNameLifecycle, 0);
+            int id = (int)m_api->FindEntityByName("fort_cannon", 0);
             m_map.m_fortCannonId = id;
             if (CanTarget(id))
                 m_ui.m_currentShip->m_pointers.m_stateFlags |= 0x20;
@@ -813,10 +813,9 @@ long NAVIGATOR::Execute(dword delta)
                                                 enemyCrewPower = enemyCrewPower + enemyCrewPower;
                                             if (enemyCrewPower >= ourCrewPower)
                                             {
-                                                m_api->Send_Message(17, 0, 2, g_abordageLoaderEventFormat,
-                                                                    strlen(g_abordageLoaderName) + 1,
-                                                                    g_abordageLoaderData);
-                                                m_api->Send_Message(14, 3, 0, g_abordagePairEventFormat,
+                                                m_api->Send_Message(17, 0, 2, "s", strlen("abordage_loader") + 1,
+                                                                    "abordage_loader");
+                                                m_api->Send_Message(14, 3, 0, "ll",
                                                                     m_ui.m_currentShip->m_profile.m_nodeHandle,
                                                                     m_ui.m_selectedTargetShip->m_profile.m_nodeHandle);
                                                 m_map.m_abordageTriggered = 1;
@@ -825,8 +824,7 @@ long NAVIGATOR::Execute(dword delta)
                                     }
                                     if (m_dispatch)
                                     {
-                                        m_dispatch->Send_Message(3005, 2, m_id, g_eventFormatInt,
-                                                                 ((PLAYER *)e->m_owner));
+                                        m_dispatch->Send_Message(3005, 2, m_id, "l", ((PLAYER *)e->m_owner));
                                     }
                                 }
                             }
@@ -931,8 +929,8 @@ long NAVIGATOR::Execute(dword delta)
                     m_map.m_routes[i].x = (float)m_map.m_path[i].x * m_map.m_worldToMapScale;
                     m_map.m_routes[i].y = (float)m_map.m_path[i].y * m_map.m_worldToMapScale;
                 }
-                m_api->Send_Message(2021, (dword)m_map.m_waypoints[0].id, m_id, g_routesEventFormat,
-                                    12 * m_map.m_pathCount, m_map.m_routes);
+                m_api->Send_Message(2021, (dword)m_map.m_waypoints[0].id, m_id, "s", 12 * m_map.m_pathCount,
+                                    m_map.m_routes);
             }
             else
             {
@@ -1096,7 +1094,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                     for (i = 1; i < 4; ++i)
                     {
                         m_api->SetCurrentFontPage(m_map.m_font);
-                        sprintf(buffer, g_formatDecimalInt, m_ui.m_currentShip->m_borts[i].m_count);
+                        sprintf(buffer, "%d", m_ui.m_currentShip->m_borts[i].m_count);
                         x = panelLeft + xOffsets[i - 1] + 2.0f;
                         textWidth = (int)(float)m_api->MeasureCurrentText(buffer);
                         float drawX = x - (float)textWidth * 0.5f;
@@ -1119,10 +1117,10 @@ long NAVIGATOR::Realize(dword, long viewIndex)
         m_renderService->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_SRCCOLOR);
         if (m_map.m_currentId > 0 && m_ui.m_currentShip)
         {
-            m_ui.m_ammoCounts[NAV_AMMO_CANNONBALLS] = m_ui.m_currentShip->GetItemCount(g_ammoItemNameCannonballs);
-            m_ui.m_ammoCounts[NAV_AMMO_GRAPES] = m_ui.m_currentShip->GetItemCount(g_ammoItemNameGrapes);
-            m_ui.m_ammoCounts[NAV_AMMO_KNIPPELS] = m_ui.m_currentShip->GetItemCount(g_ammoItemNameKnippels);
-            m_ui.m_ammoCounts[NAV_AMMO_BOMBS] = m_ui.m_currentShip->GetItemCount(g_ammoItemNameBombs);
+            m_ui.m_ammoCounts[NAV_AMMO_CANNONBALLS] = m_ui.m_currentShip->GetItemCount("Cannonballs");
+            m_ui.m_ammoCounts[NAV_AMMO_GRAPES] = m_ui.m_currentShip->GetItemCount("Grapes");
+            m_ui.m_ammoCounts[NAV_AMMO_KNIPPELS] = m_ui.m_currentShip->GetItemCount("Knippels");
+            m_ui.m_ammoCounts[NAV_AMMO_BOMBS] = m_ui.m_currentShip->GetItemCount("Bombs");
         }
         float buttonX = 5.0f;
         quadUV.vTop = 0.7875000238f;
@@ -1222,8 +1220,8 @@ long NAVIGATOR::Realize(dword, long viewIndex)
             {
                 m_api->SetCurrentFontPage(m_map.m_font);
                 float windSpeed = m_map.m_coordinator->GetFloat(0);
-                sprintf(m_map.m_speedText, g_formatSpeedFloat, current ? current->m_state.m_speed.z * 33.0f : -1.0f);
-                sprintf(m_map.m_windSpeedText, g_formatWindSpeedFloat, windSpeed * 12.0f);
+                sprintf(m_map.m_speedText, "%.1f", current ? current->m_state.m_speed.z * 33.0f : -1.0f);
+                sprintf(m_map.m_windSpeedText, "%.1f", windSpeed * 12.0f);
                 int speedWidth = (int)(float)m_api->MeasureCurrentText(m_map.m_speedText);
                 int speedX = (int)((float)(m_map.m_compassCenterX - 46) - (float)speedWidth * 0.5f);
                 int speedY = (int)(float)(m_map.m_compassCenterY + 49);
@@ -1281,16 +1279,16 @@ long NAVIGATOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                     m_ui.m_filterEnemies ^= 1;
                     break;
                 case 5:
-                    SelectAmmo(g_ammoKeyNameCannonballs);
+                    SelectAmmo("Cannonballs");
                     break;
                 case 6:
-                    SelectAmmo(g_ammoKeyNameGrapes);
+                    SelectAmmo("Grapes");
                     break;
                 case 7:
-                    SelectAmmo(g_ammoKeyNameKnippels);
+                    SelectAmmo("Knippels");
                     break;
                 case 8:
-                    SelectAmmo(g_ammoKeyNameBombs);
+                    SelectAmmo("Bombs");
                     break;
                 default:
                     break;

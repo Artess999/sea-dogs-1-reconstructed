@@ -41,7 +41,7 @@ void KeyControlsWindow::Create()
 {
     m_ui2d = new UI_2D(g_vapi, 0);
     g_keyTable = (KEY_TABLE *)VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 0xBD4, 5, 0, 0);
-    m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey(g_strKeyControls, g_strBackground_2), g_pathPrefix);
+    m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey("KeyControls", "background"), g_pathPrefix);
     m_offsetX = 0;
     m_offsetY = 0;
     m_ui2d->SetViewport(0, 0);
@@ -60,29 +60,29 @@ void KeyControlsWindow::Create()
     overlayRect.bottom = 1;
     m_overlaySurface = CreateTrackedSurface(&overlayRect);
 
-    CreateLayoutButton(g_strKeyControls_2, g_strLbOk, m_backgroundSurface, 0, 0, 15, (int)KeyControlsButtonNotify,
-                       (int)this, &m_buttonSlots[0], m_ui2d);
-    CreateLayoutButton(g_strKeyControls_3, g_strLbDefault, m_backgroundSurface, 1, 0, 15, (int)KeyControlsButtonNotify,
+    CreateLayoutButton("KeyControls", "lb_Ok", m_backgroundSurface, 0, 0, 15, (int)KeyControlsButtonNotify, (int)this,
+                       &m_buttonSlots[0], m_ui2d);
+    CreateLayoutButton("KeyControls", "lb_Default", m_backgroundSurface, 1, 0, 15, (int)KeyControlsButtonNotify,
                        (int)this, &m_buttonSlots[1], m_ui2d);
-    CreateLayoutButton(g_strKeyControls_4, g_strLbScrollUp, m_backgroundSurface, 2, 0, 31, (int)KeyControlsButtonNotify,
+    CreateLayoutButton("KeyControls", "lb_ScrollUp", m_backgroundSurface, 2, 0, 31, (int)KeyControlsButtonNotify,
                        (int)this, &m_buttonSlots[2], m_ui2d);
-    CreateLayoutButton(g_strKeyControls_5, g_strLbScrollDown, m_backgroundSurface, 3, 0, 31,
-                       (int)KeyControlsButtonNotify, (int)this, &m_buttonSlots[3], m_ui2d);
+    CreateLayoutButton("KeyControls", "lb_ScrollDown", m_backgroundSurface, 3, 0, 31, (int)KeyControlsButtonNotify,
+                       (int)this, &m_buttonSlots[3], m_ui2d);
 
-    m_descControl = (CEdit *)CreateLayoutTextPanel(g_strKeyControls_6, g_strEditControlsDesc, m_backgroundSurface, 3, 0,
-                                                   (int)this, m_ui2d);
-    m_keysControl = (CEdit *)CreateLayoutTextPanel(g_strKeyControls_7, g_strEditControlsKeys, m_backgroundSurface, 3, 0,
-                                                   (int)this, m_ui2d);
+    m_descControl =
+        (CEdit *)CreateLayoutTextPanel("KeyControls", "EditControlsDesc", m_backgroundSurface, 3, 0, (int)this, m_ui2d);
+    m_keysControl =
+        (CEdit *)CreateLayoutTextPanel("KeyControls", "EditControlsKeys", m_backgroundSurface, 3, 0, (int)this, m_ui2d);
 
-    g_menuPath->GetRect(g_strKeyControls_8, g_strRectControls, &m_controlsRect, g_uiScaleX, g_uiScaleY);
+    g_menuPath->GetRect("KeyControls", "rect_controls", &m_controlsRect, g_uiScaleX, g_uiScaleY);
 
     char Buffer[256];
     int i = 0;
     MENU_UI_SLOT *title = &m_titles[0];
     while (i < 0x40)
     {
-        sprintf(Buffer, g_strTitleD_2, i);
-        if (!ParseTextFormatSlot(g_strKeyControls_9, Buffer, m_backgroundSurface, title))
+        sprintf(Buffer, "title%d", i);
+        if (!ParseTextFormatSlot("KeyControls", Buffer, m_backgroundSurface, title))
             break;
         ++i;
         ++title;
@@ -94,13 +94,13 @@ void KeyControlsWindow::Create()
 // ref 0x10002050
 void KeyControlsWindow::BuildControls()
 {
-    LOCALIZED_PATH *controlPath = new LOCALIZED_PATH(g_strControlsIni, g_strResourceIni, 0);
+    LOCALIZED_PATH *controlPath = new LOCALIZED_PATH("controls.ini", "RESOURCE\\INI\\", 0);
 
     m_contentHeight = 0;
     memset(m_keyFields, 0, sizeof(m_keyFields));
     for (int i = 0; i < 256; ++i)
     {
-        sprintf(m_keyFields[i].name, g_strKeyD, i);
+        sprintf(m_keyFields[i].name, "#Key_%d#", i);
         g_menuPath->ResolveTemplate(m_keyFields[i].name);
         if (strlen(m_keyFields[i].name))
             m_keyFields[i].id = 1;
@@ -120,8 +120,8 @@ void KeyControlsWindow::BuildControls()
     MENU_CONTROL_ENTRY desc;
     for (int control = 0; control < 288; ++control)
     {
-        sprintf(Buffer, g_strControlD_2, control);
-        if (ParseControlEntry(g_strKeyControls_10, Buffer, &desc) && desc.code >= 0 && desc.code < 6)
+        sprintf(Buffer, "control%d", control);
+        if (ParseControlEntry("KeyControls", Buffer, &desc) && desc.code >= 0 && desc.code < 6)
             m_groups[desc.code].items[m_groups[desc.code].count++] = desc;
     }
 
@@ -319,10 +319,9 @@ void KeyControlsWindow::RenderItem(int group, int item)
     {
         Buffer[0] = 0;
         if (line->m_primaryKey >= 0 && line->m_secondaryKey < 0)
-            sprintf(Buffer, g_strFormatStr, m_keyFields[line->m_primaryKey].name);
+            sprintf(Buffer, "%s", m_keyFields[line->m_primaryKey].name);
         if (line->m_primaryKey >= 0 && line->m_secondaryKey >= 0)
-            sprintf(Buffer, g_strFormatStrOrStr, m_keyFields[line->m_primaryKey].name,
-                    m_keyFields[line->m_secondaryKey].name);
+            sprintf(Buffer, "%s or %s", m_keyFields[line->m_primaryKey].name, m_keyFields[line->m_secondaryKey].name);
 
         RECT rc;
         rc.left = (int)(g_keyColumnOffset * g_uiScaleX + (double)entry->x);
@@ -622,7 +621,7 @@ void KeyControlsWindow::RestoreDefaults()
 // ref 0x10003260
 void KeyControlsWindow::SaveControls()
 {
-    LOCALIZED_PATH *controlPath = new LOCALIZED_PATH(g_strControlsIni_2, g_strResourceIni_2, 0);
+    LOCALIZED_PATH *controlPath = new LOCALIZED_PATH("controls.ini", "RESOURCE\\INI\\", 0);
     char Buffer[256];
     char String[256];
     for (int i = 0; i < 0x60; ++i)
@@ -640,10 +639,10 @@ void KeyControlsWindow::SaveControls()
             line->m_defaultAltKey = -1;
         if (line->m_type < 0)
             line->m_type = -1;
-        sprintf(Buffer, g_strControlD_3, i);
-        sprintf(String, g_strFormatInt5_2, line->m_type, line->m_defaultKey, line->m_defaultAltKey, line->m_primaryKey,
+        sprintf(Buffer, "control%d", i);
+        sprintf(String, "%d,%d,%d,%d,%d", line->m_type, line->m_defaultKey, line->m_defaultAltKey, line->m_primaryKey,
                 line->m_secondaryKey);
-        controlPath->WriteKey(g_strControls_2, Buffer, String);
+        controlPath->WriteKey("Controls", Buffer, String);
     }
     if (controlPath)
     {

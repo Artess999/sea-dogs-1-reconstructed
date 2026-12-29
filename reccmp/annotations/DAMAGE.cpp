@@ -72,32 +72,32 @@
 // LIBRARY: DAMAGE 0x1000344f SYMBOL
 // __DllMainCRTStartup@12
 
-// GLOBAL: DAMAGE 0x10008100
-const char g_funcInit[31];
-// GLOBAL: DAMAGE 0x10008120
-const char g_funcProcess[41];
-// GLOBAL: DAMAGE 0x1000814c
-const char g_funcExecute[38];
-// GLOBAL: DAMAGE 0x10008174
-const char g_funcRealize[51];
-// GLOBAL: DAMAGE 0x100081a8
-const char g_funcCode[59];
-// GLOBAL: DAMAGE 0x100081e4
-const char g_funcDecode[75];
+// STRING: DAMAGE 0x10008100
+// "BOOL DAMAGE::Init(void * _API)"
+// STRING: DAMAGE 0x10008120
+// "long DAMAGE::ProcessMessage(BYTE* pData)"
+// STRING: DAMAGE 0x1000814c
+// "long DAMAGE::Execute(DWORD DeltaTime)"
+// STRING: DAMAGE 0x10008174
+// "long DAMAGE::Realize(DWORD DeltaTime, long vp_ind)"
+// STRING: DAMAGE 0x100081a8
+// "DWORD DAMAGE::CodeDamageState(int trg, float tx, float ty)"
+// STRING: DAMAGE 0x100081e4
+// "bool DAMAGE::DecodeDamageState(DWORD data, int &trg, float &tx, float &ty)"
 // GLOBAL: DAMAGE 0x10008230
 const char g_funcSetStain[82];
-// GLOBAL: DAMAGE 0x10008284
-const char g_funcFreeStain[31];
-// GLOBAL: DAMAGE 0x100082a4
-const char g_funcFindFree[28];
-// GLOBAL: DAMAGE 0x100082c0
-const char g_funcRestore[51];
-// GLOBAL: DAMAGE 0x100082f4
-const char g_funcMoveByNormal[37];
-// GLOBAL: DAMAGE 0x1000831c
-const char g_funcCopyVertex[58];
-// GLOBAL: DAMAGE 0x1000a030
-char g_holeTf[8];
+// STRING: DAMAGE 0x10008284
+// "void DAMAGE::FreeStain(UINT i)"
+// STRING: DAMAGE 0x100082a4
+// "int DAMAGE::FindFreeStain()"
+// STRING: DAMAGE 0x100082c0
+// "void DAMAGE::RestoreStain(long geoID, DWORD state)"
+// STRING: DAMAGE 0x100082f4
+// "void DAMAGE::MoveByNormal(UINT iTrg)"
+// STRING: DAMAGE 0x1000831c
+// "void DAMAGE::CopyVertex(TSET_VERTEX & vd, Vertex3DF & vs)"
+// STRING: DAMAGE 0x1000a030
+// "hole.tf"
 // GLOBAL: DAMAGE 0x1000a820
 LOG * g_log;
 // GLOBAL: DAMAGE 0x100088a0

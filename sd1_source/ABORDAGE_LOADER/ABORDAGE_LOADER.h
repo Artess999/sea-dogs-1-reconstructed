@@ -24,20 +24,6 @@
 // ---------------------------------------------------------------------------
 // Strings and zero-initialised module globals shared between translation units.
 // ---------------------------------------------------------------------------
-extern char g_toolbarWhiteTexture[28];
-extern char g_navigatorKey[10];
-extern char g_navigationEventLl[3];
-extern char g_cameraFollowKey[14];
-extern char g_boardingExpFormat[25];
-extern char g_eventTypeString[2];
-extern char g_messageTerminalKey[17];
-extern char g_boardingStringArg[9];
-extern char g_boardingString[9];
-extern char g_boardingCommandSl[3];
-extern char g_navigationResetLl[3];
-extern char g_noneStringArg[5];
-extern char g_noneString[5];
-extern char g_statusTypeString[2];
 extern char g_defaultPath[28];
 extern char g_iniDefaultValue[28];
 

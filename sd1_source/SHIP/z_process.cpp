@@ -57,17 +57,17 @@ long SHIP::ProcessMessage(BYTE *pData)
                 if (g_avoidRangeNeedsInit == 1)
                 {
                     IDF goodsIdf;
-                    goodsIdf.Open(g_strWorldsGoodsIdf_1);
+                    goodsIdf.Open("resource\\worlds\\goods.idf");
 
                     float fireRanges[4];
                     float mods[4];
-                    fireRanges[0] = strtod(goodsIdf.FindField(0, g_strFieldFirerange), 0);
-                    fireRanges[1] = strtod(goodsIdf.FindField(1, g_strFieldFirerange_0), 0);
-                    fireRanges[2] = strtod(goodsIdf.FindField(2, g_strFieldFirerange_1), 0);
-                    mods[0] = strtod(goodsIdf.FindField(3, g_strFieldFirerangeModifier), 0);
-                    mods[1] = strtod(goodsIdf.FindField(4, g_strFieldFirerangeModifier_0), 0);
-                    mods[2] = strtod(goodsIdf.FindField(5, g_strFieldFirerangeModifier_1), 0);
-                    mods[3] = strtod(goodsIdf.FindField(6, g_strFieldFirerangeModifier_2), 0);
+                    fireRanges[0] = strtod(goodsIdf.FindField(0, "firerange"), 0);
+                    fireRanges[1] = strtod(goodsIdf.FindField(1, "firerange"), 0);
+                    fireRanges[2] = strtod(goodsIdf.FindField(2, "firerange"), 0);
+                    mods[0] = strtod(goodsIdf.FindField(3, "firerange_modificator"), 0);
+                    mods[1] = strtod(goodsIdf.FindField(4, "firerange_modificator"), 0);
+                    mods[2] = strtod(goodsIdf.FindField(5, "firerange_modificator"), 0);
+                    mods[3] = strtod(goodsIdf.FindField(6, "firerange_modificator"), 0);
 
                     goodsIdf.Close();
                     g_avoidRangeNeedsInit = 0;
@@ -113,21 +113,21 @@ long SHIP::ProcessMessage(BYTE *pData)
                 {
                     PLAYER *owner = m_owner;
                     IDF shipsIdf;
-                    shipsIdf.Open(g_strWorldsShipsIdf);
-                    int shipRecord = shipsIdf.FindRecord(g_strFieldFilename, owner->m_ship.m_model);
+                    shipsIdf.Open("resource\\worlds\\ships.idf");
+                    int shipRecord = shipsIdf.FindRecord("filename", owner->m_ship.m_model);
                     const char *field;
                     float crewStat;
                     float divisor;
                     if (shipRecord != IDF_INVALID_RECORD)
                     {
-                        field = shipsIdf.FindField(shipRecord, g_strFieldSpeedrate);
+                        field = shipsIdf.FindField(shipRecord, "speedrate");
                         m_state.m_forwardDrag = 0.0028f / (float)strtod(field, 0) * 33.0f;
                         m_state.m_secondaryDrag = m_state.m_forwardDrag * 4.0f;
 
-                        field = shipsIdf.FindField(shipRecord, g_strFieldTurnrate);
+                        field = shipsIdf.FindField(shipRecord, "turnrate");
                         m_state.m_turnDrag = 9.0f / (float)strtod(field, 0);
 
-                        field = shipsIdf.FindField(shipRecord, g_strFieldCapacity);
+                        field = shipsIdf.FindField(shipRecord, "capacity");
                         m_state.m_cargoCapacity = (int)strtol(field, 0, 0);
 
                         crewStat = (float)owner->GetStat(2);
@@ -183,7 +183,7 @@ long SHIP::ProcessMessage(BYTE *pData)
 
                 if (m_owner)
                 {
-                    int shipId = (int)m_api->FindEntityByName(g_strEntityNameShip, 0);
+                    int shipId = (int)m_api->FindEntityByName("ship", 0);
                     while (shipId >= 0)
                     {
                         GAME_ENTITY *holder = (GAME_ENTITY *)(dword)m_api->GetEntity((dword)shipId);
@@ -234,7 +234,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                     case 0:
                     {
                         GAME_ENTITY *island =
-                            (GAME_ENTITY *)(dword)m_api->GetEntity(m_api->FindEntityByName(g_strEntityNameIsland_0, 0));
+                            (GAME_ENTITY *)(dword)m_api->GetEntity(m_api->FindEntityByName("island", 0));
                         if (island)
                         {
                             CVECTOR islandPos(island->m_matrix.m30, island->m_matrix.m31, island->m_matrix.m32);
@@ -312,13 +312,12 @@ long SHIP::ProcessMessage(BYTE *pData)
 
                 if (m_damageHandle != -1)
                 {
-                    m_api->Send_Message(0x19, (dword)m_damageHandle, head.command, g_strDamageHitEventFormat, hitFirst,
-                                        hitParam4, hitPos.x, hitPos.y, hitPos.z);
+                    m_api->Send_Message(0x19, (dword)m_damageHandle, head.command, "ll_fff", hitFirst, hitParam4,
+                                        hitPos.x, hitPos.y, hitPos.z);
                 }
 
-                explosionEffect =
-                    (dword)m_api->Send_Event_For_Reply(0x0E, 0, 0, g_strFormatSlice2, 12, &hitPos, 12, &direction);
-                m_api->CreateEntityDefault(g_strEntityTypeExplosion, 40, explosionEffect);
+                explosionEffect = (dword)m_api->Send_Event_For_Reply(0x0E, 0, 0, "ss", 12, &hitPos, 12, &direction);
+                m_api->CreateEntityDefault("explosion", 40, explosionEffect);
 
                 ownerPlayerRef = (GAME_ENTITY *)(dword)m_api->GetEntity(sourceEntityId);
                 ownerCharacter = ownerPlayerRef->m_owner;
@@ -334,7 +333,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                     {
                         m_damageTimer = 0;
                         if (rand() % 40 == 20)
-                            m_soundService->PlaySoundByName(g_strSoundShipDamageShort, 0, 0);
+                            m_soundService->PlaySoundByName("shdmg", 0, 0);
                     }
                 }
 
@@ -424,16 +423,16 @@ long SHIP::ProcessMessage(BYTE *pData)
                         }
                         else
                         {
-                            int msgId = (int)m_api->FindEntityByName(g_strEntityNameMessageTerminal_1, 0);
+                            int msgId = (int)m_api->FindEntityByName("message_terminal", 0);
                             if (msgId >= 0)
                             {
-                                m_api->Send_Message(0x0E, (dword)msgId, 0, g_strFormatSlice_2,
-                                                    strlen(m_textDestroy) + 1, m_textDestroy);
+                                m_api->Send_Message(0x0E, (dword)msgId, 0, "s", strlen(m_textDestroy) + 1,
+                                                    m_textDestroy);
                                 if (ownerCharacter->m_profile.m_isPlayer == 1)
                                 {
                                     sprintf(m_formatBuffer, m_textExp, hitPlayer->m_ship.m_hullMax);
-                                    m_api->Send_Message(0x0E, (dword)msgId, 0, g_strFormatSlice_3,
-                                                        strlen(m_formatBuffer) + 1, m_formatBuffer);
+                                    m_api->Send_Message(0x0E, (dword)msgId, 0, "s", strlen(m_formatBuffer) + 1,
+                                                        m_formatBuffer);
                                 }
                             }
                             ownerCharacter->UpdateExperienceFor(2 * hitPlayer->m_ship.m_hullMax, hitPlayer, 2);
@@ -441,7 +440,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                     }
                 }
 
-                m_soundService->PlaySoundByName(g_strSoundShipDamage, (dword)&m_state.m_pos, 0);
+                m_soundService->PlaySoundByName("ship_damage", (dword)&m_state.m_pos, 0);
 
                 if (hitPlayer->m_ship.m_hullRatio < 0.1f && (m_state.m_flags & 0x11) == 0)
                 {
@@ -495,7 +494,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                     return 0;
 
                 GAME_ENTITY *target = (GAME_ENTITY *)(dword)m_api->GetEntity(head.command);
-                dword fallId = m_api->CreateEntityDefault(g_strEntityTypeFall, 2, 0);
+                dword fallId = m_api->CreateEntityDefault("fall", 2, 0);
                 GAME_ENTITY *fall = (GAME_ENTITY *)(dword)m_api->GetEntity(fallId);
                 if (!fall)
                     return 0;
@@ -507,7 +506,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                 fall->m_dir.y = target->m_angles.y;
                 fall->m_dir.z = target->m_angles.z;
 
-                m_soundService->PlaySoundByName(g_strSoundMastFall, (dword)&m_state.m_pos, 0);
+                m_soundService->PlaySoundByName("mast_fall", (dword)&m_state.m_pos, 0);
                 HitEffect(fall->m_pos.x, fall->m_pos.y, fall->m_pos.z, 1);
 
                 hitPos.y = 1.0f;
@@ -533,8 +532,8 @@ long SHIP::ProcessMessage(BYTE *pData)
                     velZ -= offZ;
 
                 float spin = (cz <= 0.0f) ? -0.001f : 0.001f;
-                m_api->Send_Message(0x0E, fall->m_id, 0, g_strFallEventFormat, 260, (double)velX, (double)0.2f,
-                                    (double)velZ, 0.0, 0.0, (double)spin, 0.5);
+                m_api->Send_Message(0x0E, fall->m_id, 0, "lfffffff", 260, (double)velX, (double)0.2f, (double)velZ, 0.0,
+                                    0.0, (double)spin, 0.5);
                 m_api->UnlinkEntity(target->m_id);
                 m_api->LinkEntity(target->m_id, fall->m_id);
 
@@ -633,8 +632,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                 for (int damageEntryIndex = 0; damageEntryIndex < m_entryCount; ++damageEntryIndex)
                 {
                     if (m_entries[damageEntryIndex].m_type == 202)
-                        m_api->Send_Message(0x15, m_entries[damageEntryIndex].m_entityId, m_id, g_strFormatLongFloat,
-                                            4102, value);
+                        m_api->Send_Message(0x15, m_entries[damageEntryIndex].m_entityId, m_id, "lf", 4102, value);
                 }
 
                 hitPlayer = m_owner;
@@ -681,8 +679,8 @@ long SHIP::ProcessMessage(BYTE *pData)
                         for (dateLoopIndex = 0; dateLoopIndex < m_entryCount; ++dateLoopIndex)
                         {
                             if (m_entries[dateLoopIndex].m_type == 202)
-                                m_api->Send_Message(0x15, m_entries[dateLoopIndex].m_entityId, 0,
-                                                    g_strFormatLongSlice_0, 4101, 8, &m_lastDate);
+                                m_api->Send_Message(0x15, m_entries[dateLoopIndex].m_entityId, 0, "ls", 4101, 8,
+                                                    &m_lastDate);
                         }
                     }
                 }

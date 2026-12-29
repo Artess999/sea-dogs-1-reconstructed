@@ -17,7 +17,7 @@ byte CActorController::LoadActionFile(const char *name)
     FILE *log = 0;
     BOOL opened = idf.Open(filename);
     if (!opened)
-        opened = idf.Open(g_strResourceWorldsCharactersBrdAnimIdf);
+        opened = idf.Open("resource\\worlds\\characters\\brd_anim.idf");
     if (!opened)
         return 0;
 
@@ -30,15 +30,15 @@ byte CActorController::LoadActionFile(const char *name)
             if (rec == IDF_INVALID_RECORD)
             {
                 if (!log)
-                    log = fopen(g_strBoardLog, g_strAt);
+                    log = fopen("board.log", "at");
                 if (log)
-                    fprintf(log, g_strNotFoundActionFormat, g_actionDefs[i].name, filename);
+                    fprintf(log, "not found action %s, file %s\n", g_actionDefs[i].name, filename);
             }
 
-            const char *start = idf.FindField(rec, g_strStartAction);
-            const char *end = idf.FindField(rec, g_strEndAction);
-            const char *speed = idf.FindField(rec, g_strSpeed);
-            const char *power = idf.FindField(rec, g_strPower);
+            const char *start = idf.FindField(rec, "start_action");
+            const char *end = idf.FindField(rec, "end_action");
+            const char *speed = idf.FindField(rec, "speed");
+            const char *power = idf.FindField(rec, "power");
             if (start && end)
             {
                 if (m_actionCount >= cap)
@@ -106,9 +106,9 @@ byte CActorController::LoadActionFile(const char *name)
             else
             {
                 if (!log)
-                    log = fopen(g_strBoardLog_2, g_strAt_2);
+                    log = fopen("board.log", "at");
                 if (log)
-                    fprintf(log, g_strErrorActionFormat, g_actionDefs[i].name, filename);
+                    fprintf(log, "error action %s, file %s\n", g_actionDefs[i].name, filename);
             }
         }
     }
@@ -164,34 +164,34 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
             switch (RivalPlayer->m_profile.m_nation)
             {
                 case 0:
-                    nationName = g_strEngland;
-                    bName = g_strFortBeginEnglishActionRecordKey;
-                    endName = g_strFortEndEnglishActionRecordKey;
+                    nationName = "england";
+                    bName = "b_fengl";
+                    endName = "e_fengl";
                     break;
                 case 1:
-                    nationName = g_strPirate;
-                    bName = g_strFortBeginPirateActionRecordKey;
-                    endName = g_strFortEndPirateActionRecordKey;
+                    nationName = "pirate";
+                    bName = "b_fpirat";
+                    endName = "e_fpirat";
                     break;
                 case 2:
-                    nationName = g_strFrance;
-                    bName = g_strFortBeginFrenchActionRecordKey;
-                    endName = g_strFortEndFrenchActionRecordKey;
+                    nationName = "france";
+                    bName = "b_ffrance";
+                    endName = "e_ffrance";
                     break;
                 case 3:
-                    nationName = g_strSpain;
-                    bName = g_strFortBeginSpanishActionRecordKey;
-                    endName = g_strFortEndSpanishActionRecordKey;
+                    nationName = "spain";
+                    bName = "b_fspain";
+                    endName = "e_fspain";
                     break;
                 default:
-                    nationName = g_strError;
+                    nationName = "error";
                     break;
             }
-            if (idf.Open(g_strResourceWorldsFortBrdIdf))
+            if (idf.Open("resource\\worlds\\fortbrd.idf"))
             {
                 int rec = idf.FindName(RealPlayer->m_profile.m_location.m_name);
                 if (rec < 0)
-                    rec = idf.FindName(g_strToAll);
+                    rec = idf.FindName("to_all");
                 nationName = (char *)idf.FindField(rec, nationName);
                 if (nationName && *(const dword *)nationName == 0x656e6f6eUL)
                     nationName = 0;
@@ -203,20 +203,20 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
             switch (RivalPlayer->m_profile.m_nation)
             {
                 case 0:
-                    bName = g_strBeginEnglishActionRecordKey;
-                    endName = g_strEndEnglishActionRecordKey;
+                    bName = "b_engl";
+                    endName = "e_engl";
                     break;
                 case 1:
-                    bName = g_strBeginPirateActionRecordKey;
-                    endName = g_strEndPirateActionRecordKey;
+                    bName = "b_pirat";
+                    endName = "e_pirat";
                     break;
                 case 2:
-                    bName = g_strBeginFrenchActionRecordKey;
-                    endName = g_strEndFrenchActionRecordKey;
+                    bName = "b_france";
+                    endName = "e_france";
                     break;
                 case 3:
-                    bName = g_strBeginSpanishActionRecordKey;
-                    endName = g_strEndSpanishActionRecordKey;
+                    bName = "b_spain";
+                    endName = "e_spain";
                     break;
                 default:
                     break;
@@ -225,9 +225,9 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
 
         m_fort = (nationName != 0);
         if (!m_fort)
-            nationName = g_strKayutaCff;
+            nationName = "kayuta.cff";
 
-        m_modelId = m_api->CreateEntityDefault(g_strModel, 0, 0);
+        m_modelId = m_api->CreateEntityDefault("model", 0, 0);
         if (m_modelId < 0)
         {
             return 0;
@@ -237,7 +237,7 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
         if (entityPtr)
             entityPtr->m_pos.y = entityPtr->m_pos.y - 0.00100000005f;
 
-        if ((int)(VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x1A, m_modelId, m_id, g_strLs, 0, strlen(nationName) + 1,
+        if ((int)(VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x1A, m_modelId, m_id, "ls", 0, strlen(nationName) + 1,
                                                nationName)
             < 0)
         {
@@ -260,14 +260,14 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
 
         m_api->MoveEntityToEdge(m_id, 1);
 
-        if (idf.Open(g_strResourceWorldsBrdMovesIdf))
+        if (idf.Open("resource\\worlds\\brd_moves.idf"))
         {
             int rec = idf.FindName(bName);
-            const char *field = idf.FindField(rec, g_strClass);
+            const char *field = idf.FindField(rec, "class");
             if (field && *(const dword *)field != 0x656e6f6eUL)
                 strcpy(m_movieAction, field);
             rec = idf.FindName(endName);
-            field = idf.FindField(rec, g_strClass_2);
+            field = idf.FindField(rec, "class");
             if (field && *(const dword *)field != 0x656e6f6eUL)
                 strcpy(m_endAction, field);
         }
@@ -296,12 +296,12 @@ int CBoarding::LoadMan(PLAYER *player, char *name)
 {
     try
     {
-        int model = (int)m_api->CreateEntityDefault(g_strModelMan, 0, 0);
+        int model = (int)m_api->CreateEntityDefault("model", 0, 0);
         if (model < 0)
             return -1;
 
         IDF manFile;
-        if (!manFile.Open(g_strResourceWorldsCharactersBrdMansIdf))
+        if (!manFile.Open("resource\\worlds\\characters\\brd_mans.idf"))
             return -1;
 
         const char *field;
@@ -318,41 +318,40 @@ int CBoarding::LoadMan(PLAYER *player, char *name)
                 if (name[nameLen - 5] >= '1' && name[nameLen - 5] <= '9')
                     name[nameLen - 5] = 0;
 
-                index = manFile.FindName(g_strEnglishRecordKey);
-                field = manFile.FindField(index, g_strEnglishModelField);
+                index = manFile.FindName("engl");
+                field = manFile.FindField(index, "model");
                 if (field && !_strcmpi(field, name))
                 {
                     strcpy(name, player->m_profile.m_model);
                     goto send;
                 }
 
-                index = manFile.FindName(g_strFrenchRecordKey);
-                field = manFile.FindField(index, g_strFrenchModelField);
+                index = manFile.FindName("frnc");
+                field = manFile.FindField(index, "model");
                 if (field && !_strcmpi(field, name))
                 {
                     strcpy(name, player->m_profile.m_model);
                     goto send;
                 }
 
-                index = manFile.FindName(g_strSpanishRecordKey);
-                field = manFile.FindField(index, g_strSpanishModelField);
+                index = manFile.FindName("span");
+                field = manFile.FindField(index, "model");
                 if (field && !_strcmpi(field, name))
                 {
                     strcpy(name, player->m_profile.m_model);
                     goto send;
                 }
 
-                index = manFile.FindName(g_strPirateRecordKey);
-                field = manFile.FindField(index, g_strPirateModelField);
+                index = manFile.FindName("pira");
+                field = manFile.FindField(index, "model");
                 if (field && !_strcmpi(field, name))
                 {
                     strcpy(name, player->m_profile.m_model);
                     goto send;
                 }
 
-                index = manFile.FindName(g_strOtherRecordKey);
-                for (field = manFile.FindField(index, g_strOtherModelField); field;
-                     field = manFile.NextField(index, g_strOtherModelNextField))
+                index = manFile.FindName("othe");
+                for (field = manFile.FindField(index, "model"); field; field = manFile.NextField(index, "model"))
                 {
                     if (!_strcmpi(field, name))
                     {
@@ -366,26 +365,26 @@ int CBoarding::LoadMan(PLAYER *player, char *name)
         switch (player->m_profile.m_nation)
         {
             case 0:
-                index = manFile.FindName(g_strEnglishFallbackRecordKey);
+                index = manFile.FindName("engl");
                 break;
             case 1:
-                index = manFile.FindName(g_strPirateFallbackRecordKey);
+                index = manFile.FindName("pira");
                 break;
             case 2:
-                index = manFile.FindName(g_strFrenchFallbackRecordKey);
+                index = manFile.FindName("frnc");
                 break;
             case 3:
-                index = manFile.FindName(g_strSpanishFallbackRecordKey);
+                index = manFile.FindName("span");
                 break;
             default:
                 return -1;
         }
 
-        field = manFile.FindField(index, g_strModelTemplate);
+        field = manFile.FindField(index, "model");
         if (!field)
             return -1;
         strcpy(name, field);
-        field = manFile.FindField(index, g_strModels);
+        field = manFile.FindField(index, "models");
         index = 0;
         if (field)
         {
@@ -402,7 +401,7 @@ int CBoarding::LoadMan(PLAYER *player, char *name)
         strcat(name, ".cff");
 
 send:
-        if ((int)(VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x1A, model, m_id, g_strLsModel, 0, strlen(name) + 1, name) < 0)
+        if ((int)(VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x1A, model, m_id, "ls", 0, strlen(name) + 1, name) < 0)
         {
             m_api->DeleteEntity(model);
             return -1;

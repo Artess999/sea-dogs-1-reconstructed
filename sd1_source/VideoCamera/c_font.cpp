@@ -1,11 +1,6 @@
 #include <windows.h>
 #include "VideoCamera.h"
 
-static char g_arial[] = "Arial";
-static char g_frames[] = "Frames: %d";
-static char g_size[] = "Size: %.1f Mb";
-static char g_record[] = "Record";
-
 VIDEO_HUD::VIDEO_HUD()
 {
     m_time = 0;
@@ -28,7 +23,7 @@ void VIDEO_HUD::InitFont(unsigned int width, unsigned int height)
     int charWidth = (int)(width * 0.02f);
     int charHeight = (int)(height * 0.05f);
 
-    m_font = CreateFontA(charHeight, charWidth, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 1, g_arial);
+    m_font = CreateFontA(charHeight, charWidth, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 1, "Arial");
     unk_0C = 5;
     unk_10 = 5;
     unk_18 = 5;

@@ -119,22 +119,22 @@
 
 // GLOBAL: WaterTrail 0x1000b030
 int g_frothTexture;
-// GLOBAL: WaterTrail 0x1000b034
-char g_frothTextureName[9];
+// STRING: WaterTrail 0x1000b034
+// "froth.tf"
 // GLOBAL: WaterTrail 0x1000b040
 int g_trailTexture;
 // GLOBAL: WaterTrail 0x1000b044
 void * g_polyCur;
 // GLOBAL: WaterTrail 0x1000b048
 void * g_polyOut;
-// GLOBAL: WaterTrail 0x1000b04c
-char g_trailTextureName[9];
-// GLOBAL: WaterTrail 0x1000b058
-char g_coordinatorType[12];
-// GLOBAL: WaterTrail 0x1000b064
-char g_coordinatorClass[12];
-// GLOBAL: WaterTrail 0x1000b070
-char g_seaName[4];
+// STRING: WaterTrail 0x1000b04c
+// "trail.tf"
+// STRING: WaterTrail 0x1000b058
+// "coordinator"
+// STRING: WaterTrail 0x1000b064
+// "coordinator"
+// STRING: WaterTrail 0x1000b070
+// "sea"
 // GLOBAL: WaterTrail 0x1000bb20
 SEA *g_sea;
 // GLOBAL: WaterTrail 0x1000bb24

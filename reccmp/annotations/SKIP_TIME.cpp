@@ -305,354 +305,354 @@
 // LIBRARY: SKIP_TIME 0x10009c00 SYMBOL
 // __strcmpi
 
-// GLOBAL: SKIP_TIME 0x1000b060
-char g_month_jan[8];
-// GLOBAL: SKIP_TIME 0x1000b068
-char g_month_feb[9];
-// GLOBAL: SKIP_TIME 0x1000b074
-char g_month_mar[6];
-// GLOBAL: SKIP_TIME 0x1000b07c
-char g_month_apr[6];
-// GLOBAL: SKIP_TIME 0x1000b084
-char g_month_may[4];
-// GLOBAL: SKIP_TIME 0x1000b088
-char g_month_jun[5];
-// GLOBAL: SKIP_TIME 0x1000b090
-char g_month_jul[5];
-// GLOBAL: SKIP_TIME 0x1000b098
-char g_month_aug[7];
-// GLOBAL: SKIP_TIME 0x1000b0a0
-char g_month_sep[10];
-// GLOBAL: SKIP_TIME 0x1000b0ac
-char g_month_oct[8];
-// GLOBAL: SKIP_TIME 0x1000b0b4
-char g_month_nov[9];
-// GLOBAL: SKIP_TIME 0x1000b0c0
-char g_month_dec[9];
-// GLOBAL: SKIP_TIME 0x1000b0cc
-char g_dateFormat[17];
-// GLOBAL: SKIP_TIME 0x1000b0e0
-char g_shipsIdfPath[26];
-// GLOBAL: SKIP_TIME 0x1000b0fc
-char g_classKey[6];
-// GLOBAL: SKIP_TIME 0x1000b104
-char g_shipClassFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b108
-char g_shipClassKey[6];
-// GLOBAL: SKIP_TIME 0x1000b110
-char g_shipNameFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b114
-char g_shipNameKey[5];
-// GLOBAL: SKIP_TIME 0x1000b11c
-char g_shipTypeKey[5];
-// GLOBAL: SKIP_TIME 0x1000b124
-char g_shipCapacityFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b128
-char g_shipCapacityKey[9];
-// GLOBAL: SKIP_TIME 0x1000b134
-char g_shipMaxCrewFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b138
-char g_shipMaxCrewKey[8];
-// GLOBAL: SKIP_TIME 0x1000b140
-char g_shipMinCrewFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b144
-char g_shipMinCrewKey[8];
-// GLOBAL: SKIP_TIME 0x1000b14c
-char g_shipLengthFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b150
-char g_shipLengthKey[7];
-// GLOBAL: SKIP_TIME 0x1000b158
-char g_shipSpeedRateFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b15c
-char g_shipSpeedRateKey[10];
-// GLOBAL: SKIP_TIME 0x1000b168
-char g_shipTurnRateFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b16c
-char g_shipTurnRateKey[9];
-// GLOBAL: SKIP_TIME 0x1000b178
-char g_shipHitPointFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b17c
-char g_shipHitPointKey[9];
-// GLOBAL: SKIP_TIME 0x1000b188
-char g_shipDraftFormat[6];
-// GLOBAL: SKIP_TIME 0x1000b190
-char g_shipDraftKey[6];
-// GLOBAL: SKIP_TIME 0x1000b198
-char g_shipDamageMinFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b19c
-char g_shipDamageMinKey[10];
-// GLOBAL: SKIP_TIME 0x1000b1a8
-char g_shipCannonBackFormat[9];
-// GLOBAL: SKIP_TIME 0x1000b1b4
-char g_shipCannonBackKey[11];
-// GLOBAL: SKIP_TIME 0x1000b1c0
-char g_shipCannonForwardFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b1c4
-char g_shipCannonForwardKey[14];
-// GLOBAL: SKIP_TIME 0x1000b1d4
-char g_shipCannonTotalFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b1d8
-char g_shipCannonTotalKey[13];
-// GLOBAL: SKIP_TIME 0x1000b1e8
-char g_shipBuyPriceFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b1ec
-char g_shipBuyPriceKey[9];
-// GLOBAL: SKIP_TIME 0x1000b1f8
-char g_shipSellPriceFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b1fc
-char g_shipSellPriceKey[10];
-// GLOBAL: SKIP_TIME 0x1000b208
-char g_shipWeaponTypeFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b20c
-char g_shipWeaponTypeKey[12];
-// GLOBAL: SKIP_TIME 0x1000b218
-char g_shipDeckCannonsFormat[9];
-// GLOBAL: SKIP_TIME 0x1000b224
-char g_shipDeckCannonsKey[12];
-// GLOBAL: SKIP_TIME 0x1000b230
-char g_shipFilenameKey[9];
-// GLOBAL: SKIP_TIME 0x1000b23c
-char g_cannonsIdfPath[28];
-// GLOBAL: SKIP_TIME 0x1000b258
-char g_cannonNameKey[5];
-// GLOBAL: SKIP_TIME 0x1000b260
-char g_cannonFilenameLookupKey[9];
-// GLOBAL: SKIP_TIME 0x1000b26c
-char g_cannonFireRangeFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b270
-char g_cannonFireRangeKey[10];
-// GLOBAL: SKIP_TIME 0x1000b27c
-char g_cannonDamageFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b280
-char g_cannonDamageKey[7];
-// GLOBAL: SKIP_TIME 0x1000b288
-char g_cannonReloadTimeFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b28c
-char g_cannonReloadTimeKey[11];
-// GLOBAL: SKIP_TIME 0x1000b298
-char g_cannonWeightFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b29c
-char g_cannonWeightKey[7];
-// GLOBAL: SKIP_TIME 0x1000b2a4
-char g_cannonPriceFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b2a8
-char g_cannonPriceKey[6];
-// GLOBAL: SKIP_TIME 0x1000b2b0
-char g_cannonParamsFormat[15];
-// GLOBAL: SKIP_TIME 0x1000b2c0
-char g_cannonParamsKey[7];
-// GLOBAL: SKIP_TIME 0x1000b2c8
-char g_cannonFilenameKey[9];
-// GLOBAL: SKIP_TIME 0x1000b2d4
-char g_shellsIdfPath[27];
-// GLOBAL: SKIP_TIME 0x1000b2f0
-char g_shellTypesKey[11];
-// GLOBAL: SKIP_TIME 0x1000b2fc
-char g_shellTypesFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b300
-char g_shellClassKey[6];
-// GLOBAL: SKIP_TIME 0x1000b308
-char g_shellNameFormat[8];
-// GLOBAL: SKIP_TIME 0x1000b310
-char g_shellClassFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b314
-char g_shellHullKey[5];
-// GLOBAL: SKIP_TIME 0x1000b31c
-char g_shellHullFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b320
-char g_shellRiggingKey[8];
-// GLOBAL: SKIP_TIME 0x1000b328
-char g_shellRiggingFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b32c
-char g_shellCrewKey[5];
-// GLOBAL: SKIP_TIME 0x1000b334
-char g_shellCrewFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b338
-char g_shellWeightKey[7];
-// GLOBAL: SKIP_TIME 0x1000b340
-char g_shellWeightFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b344
-char g_shellBuyKey[4];
-// GLOBAL: SKIP_TIME 0x1000b348
-char g_shellBuyFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b34c
-char g_shellSellKey[5];
-// GLOBAL: SKIP_TIME 0x1000b354
-char g_shellSellFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b358
-char g_shellRangeAdjustKey[12];
-// GLOBAL: SKIP_TIME 0x1000b364
-char g_shellFilenameKey[9];
-// GLOBAL: SKIP_TIME 0x1000b370
-char g_nationsIdfPath[28];
-// GLOBAL: SKIP_TIME 0x1000b38c
-char g_nationNameKey[5];
-// GLOBAL: SKIP_TIME 0x1000b394
-char g_nationFilenameKey[9];
-// GLOBAL: SKIP_TIME 0x1000b3a0
-char g_nationTextKey[5];
-// GLOBAL: SKIP_TIME 0x1000b3a8
-char g_nationMusicKey[6];
-// GLOBAL: SKIP_TIME 0x1000b3b0
-char g_crewIdfPath[25];
-// GLOBAL: SKIP_TIME 0x1000b3cc
-char g_crewTypesKey[10];
-// GLOBAL: SKIP_TIME 0x1000b3d8
-char g_crewTypesFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b3dc
-char g_crewClassKey[6];
-// GLOBAL: SKIP_TIME 0x1000b3e4
-char g_crewNameFormat[7];
-// GLOBAL: SKIP_TIME 0x1000b3ec
-char g_crewClassFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b3f0
-char g_crewBuyKey[4];
-// GLOBAL: SKIP_TIME 0x1000b3f4
-char g_officersIdfPath[28];
-// GLOBAL: SKIP_TIME 0x1000b410
-char g_officerNameKey[5];
-// GLOBAL: SKIP_TIME 0x1000b418
-char g_officerClassFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b41c
-char g_officerClassKey[6];
-// GLOBAL: SKIP_TIME 0x1000b424
-char g_officerShipClassFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b428
-char g_officerShipClassKey[10];
-// GLOBAL: SKIP_TIME 0x1000b434
-char g_officerGradationFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b438
-char g_officerGradationKey[10];
-// GLOBAL: SKIP_TIME 0x1000b444
-char g_officerMinFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b448
-char g_officerMinKey[4];
-// GLOBAL: SKIP_TIME 0x1000b44c
-char g_officerMaxFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b450
-char g_officerMaxKey[4];
-// GLOBAL: SKIP_TIME 0x1000b454
-char g_officerSalaryFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b458
-char g_officerSalaryKey[7];
-// GLOBAL: SKIP_TIME 0x1000b460
-char g_officerTextKey[5];
-// GLOBAL: SKIP_TIME 0x1000b468
-char g_officerNoExitsTextKey[14];
-// GLOBAL: SKIP_TIME 0x1000b478
-char g_officerFilenameFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b47c
-char g_officerFilenameKey[9];
-// GLOBAL: SKIP_TIME 0x1000b488
-char g_defaultFieldValue[2];
-// GLOBAL: SKIP_TIME 0x1000b48c
-char g_itemsIdfPath[26];
-// GLOBAL: SKIP_TIME 0x1000b4a8
-char g_itemNameKey[5];
-// GLOBAL: SKIP_TIME 0x1000b4b0
-char g_itemFilenameKey[9];
-// GLOBAL: SKIP_TIME 0x1000b4bc
-char g_itemFilenameFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b4c0
-char g_itemDescriptionKey[12];
-// GLOBAL: SKIP_TIME 0x1000b4cc
-char g_itemDescriptionFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b4d0
-char g_skillsIdfPath[27];
-// GLOBAL: SKIP_TIME 0x1000b4ec
-char g_skillNameKey[5];
-// GLOBAL: SKIP_TIME 0x1000b4f4
-char g_skillFilenameFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b4f8
-char g_skillFilenameKey[9];
-// GLOBAL: SKIP_TIME 0x1000b504
-char g_skillUpgradePerPointFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b508
-char g_skillUpgradePerPointKey[18];
-// GLOBAL: SKIP_TIME 0x1000b51c
-char g_skillMinValueFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b520
-char g_skillMinValueKey[10];
-// GLOBAL: SKIP_TIME 0x1000b52c
-char g_skillMaxValueFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b530
-char g_skillMaxValueKey[10];
-// GLOBAL: SKIP_TIME 0x1000b53c
-char g_skillTextFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b540
-char g_skillTextKey[5];
-// GLOBAL: SKIP_TIME 0x1000b548
-char g_islandsIdfPath[30];
-// GLOBAL: SKIP_TIME 0x1000b568
-char g_islandNameKey[5];
-// GLOBAL: SKIP_TIME 0x1000b570
-char g_islandClassKey[6];
-// GLOBAL: SKIP_TIME 0x1000b578
-char g_islandMapCellFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b57c
-char g_islandMapCellKey[9];
-// GLOBAL: SKIP_TIME 0x1000b588
-char g_islandTypeFormat[9];
-// GLOBAL: SKIP_TIME 0x1000b594
-char g_islandTypeKey[5];
-// GLOBAL: SKIP_TIME 0x1000b59c
-char g_islandTradeNameKey[11];
-// GLOBAL: SKIP_TIME 0x1000b5a8
-char g_islandTownKey[5];
-// GLOBAL: SKIP_TIME 0x1000b5b0
-char g_islandNationFormat[3];
-// GLOBAL: SKIP_TIME 0x1000b5b4
-char g_islandNationKey[7];
-// GLOBAL: SKIP_TIME 0x1000b5bc
-char g_errorShipsIdf[24];
-// GLOBAL: SKIP_TIME 0x1000b5d4
-char g_errorCannonsIdf[26];
-// GLOBAL: SKIP_TIME 0x1000b5f0
-char g_errorNationsIdf[26];
-// GLOBAL: SKIP_TIME 0x1000b60c
-char g_errorOfficersIdf[27];
-// GLOBAL: SKIP_TIME 0x1000b628
-char g_errorItemsIdf[24];
-// GLOBAL: SKIP_TIME 0x1000b640
-char g_errorSkillsIdf[25];
-// GLOBAL: SKIP_TIME 0x1000b65c
-char g_errorIslandsIdf[28];
+// STRING: SKIP_TIME 0x1000b060
+// "January"
+// STRING: SKIP_TIME 0x1000b068
+// "February"
+// STRING: SKIP_TIME 0x1000b074
+// "March"
+// STRING: SKIP_TIME 0x1000b07c
+// "April"
+// STRING: SKIP_TIME 0x1000b084
+// "May"
+// STRING: SKIP_TIME 0x1000b088
+// "June"
+// STRING: SKIP_TIME 0x1000b090
+// "July"
+// STRING: SKIP_TIME 0x1000b098
+// "August"
+// STRING: SKIP_TIME 0x1000b0a0
+// "September"
+// STRING: SKIP_TIME 0x1000b0ac
+// "October"
+// STRING: SKIP_TIME 0x1000b0b4
+// "November"
+// STRING: SKIP_TIME 0x1000b0c0
+// "December"
+// STRING: SKIP_TIME 0x1000b0cc
+// "%s %d, %d, %d.%d"
+// STRING: SKIP_TIME 0x1000b0e0
+// "RESOURCE\\WORLDS\\ships.idf"
+// STRING: SKIP_TIME 0x1000b0fc
+// "class"
+// STRING: SKIP_TIME 0x1000b104
+// "%d"
+// STRING: SKIP_TIME 0x1000b108
+// "class"
+// STRING: SKIP_TIME 0x1000b110
+// "%d"
+// STRING: SKIP_TIME 0x1000b114
+// "name"
+// STRING: SKIP_TIME 0x1000b11c
+// "type"
+// STRING: SKIP_TIME 0x1000b124
+// "%d"
+// STRING: SKIP_TIME 0x1000b128
+// "capacity"
+// STRING: SKIP_TIME 0x1000b134
+// "%d"
+// STRING: SKIP_TIME 0x1000b138
+// "maxcrew"
+// STRING: SKIP_TIME 0x1000b140
+// "%d"
+// STRING: SKIP_TIME 0x1000b144
+// "mincrew"
+// STRING: SKIP_TIME 0x1000b14c
+// "%d"
+// STRING: SKIP_TIME 0x1000b150
+// "length"
+// STRING: SKIP_TIME 0x1000b158
+// "%f"
+// STRING: SKIP_TIME 0x1000b15c
+// "speedrate"
+// STRING: SKIP_TIME 0x1000b168
+// "%f"
+// STRING: SKIP_TIME 0x1000b16c
+// "turnrate"
+// STRING: SKIP_TIME 0x1000b178
+// "%d"
+// STRING: SKIP_TIME 0x1000b17c
+// "hitpoint"
+// STRING: SKIP_TIME 0x1000b188
+// "%d,%d"
+// STRING: SKIP_TIME 0x1000b190
+// "draft"
+// STRING: SKIP_TIME 0x1000b198
+// "%d"
+// STRING: SKIP_TIME 0x1000b19c
+// "damagemin"
+// STRING: SKIP_TIME 0x1000b1a8
+// "%d,%d,%d"
+// STRING: SKIP_TIME 0x1000b1b4
+// "cannonback"
+// STRING: SKIP_TIME 0x1000b1c0
+// "%d"
+// STRING: SKIP_TIME 0x1000b1c4
+// "cannonforward"
+// STRING: SKIP_TIME 0x1000b1d4
+// "%d"
+// STRING: SKIP_TIME 0x1000b1d8
+// "cannonstotal"
+// STRING: SKIP_TIME 0x1000b1e8
+// "%d"
+// STRING: SKIP_TIME 0x1000b1ec
+// "buyprice"
+// STRING: SKIP_TIME 0x1000b1f8
+// "%d"
+// STRING: SKIP_TIME 0x1000b1fc
+// "sellprice"
+// STRING: SKIP_TIME 0x1000b208
+// "%d"
+// STRING: SKIP_TIME 0x1000b20c
+// "weapon_type"
+// STRING: SKIP_TIME 0x1000b218
+// "%d,%d,%d"
+// STRING: SKIP_TIME 0x1000b224
+// "deckcannons"
+// STRING: SKIP_TIME 0x1000b230
+// "filename"
+// STRING: SKIP_TIME 0x1000b23c
+// "RESOURCE\\WORLDS\\cannons.idf"
+// STRING: SKIP_TIME 0x1000b258
+// "name"
+// STRING: SKIP_TIME 0x1000b260
+// "filename"
+// STRING: SKIP_TIME 0x1000b26c
+// "%d"
+// STRING: SKIP_TIME 0x1000b270
+// "firerange"
+// STRING: SKIP_TIME 0x1000b27c
+// "%f"
+// STRING: SKIP_TIME 0x1000b280
+// "damage"
+// STRING: SKIP_TIME 0x1000b288
+// "%d"
+// STRING: SKIP_TIME 0x1000b28c
+// "reloadtime"
+// STRING: SKIP_TIME 0x1000b298
+// "%d"
+// STRING: SKIP_TIME 0x1000b29c
+// "weight"
+// STRING: SKIP_TIME 0x1000b2a4
+// "%d"
+// STRING: SKIP_TIME 0x1000b2a8
+// "price"
+// STRING: SKIP_TIME 0x1000b2b0
+// "%d,%d,%d,%d,%d"
+// STRING: SKIP_TIME 0x1000b2c0
+// "params"
+// STRING: SKIP_TIME 0x1000b2c8
+// "filename"
+// STRING: SKIP_TIME 0x1000b2d4
+// "RESOURCE\\WORLDS\\shells.idf"
+// STRING: SKIP_TIME 0x1000b2f0
+// "shelltypes"
+// STRING: SKIP_TIME 0x1000b2fc
+// "%d"
+// STRING: SKIP_TIME 0x1000b300
+// "class"
+// STRING: SKIP_TIME 0x1000b308
+// "shell%d"
+// STRING: SKIP_TIME 0x1000b310
+// "%d"
+// STRING: SKIP_TIME 0x1000b314
+// "hull"
+// STRING: SKIP_TIME 0x1000b31c
+// "%d"
+// STRING: SKIP_TIME 0x1000b320
+// "rigging"
+// STRING: SKIP_TIME 0x1000b328
+// "%d"
+// STRING: SKIP_TIME 0x1000b32c
+// "crew"
+// STRING: SKIP_TIME 0x1000b334
+// "%d"
+// STRING: SKIP_TIME 0x1000b338
+// "weight"
+// STRING: SKIP_TIME 0x1000b340
+// "%d"
+// STRING: SKIP_TIME 0x1000b344
+// "buy"
+// STRING: SKIP_TIME 0x1000b348
+// "%d"
+// STRING: SKIP_TIME 0x1000b34c
+// "sell"
+// STRING: SKIP_TIME 0x1000b354
+// "%d"
+// STRING: SKIP_TIME 0x1000b358
+// "rangeadjust"
+// STRING: SKIP_TIME 0x1000b364
+// "filename"
+// STRING: SKIP_TIME 0x1000b370
+// "RESOURCE\\WORLDS\\nations.idf"
+// STRING: SKIP_TIME 0x1000b38c
+// "name"
+// STRING: SKIP_TIME 0x1000b394
+// "filename"
+// STRING: SKIP_TIME 0x1000b3a0
+// "text"
+// STRING: SKIP_TIME 0x1000b3a8
+// "music"
+// STRING: SKIP_TIME 0x1000b3b0
+// "RESOURCE\\WORLDS\\crew.idf"
+// STRING: SKIP_TIME 0x1000b3cc
+// "crewtypes"
+// STRING: SKIP_TIME 0x1000b3d8
+// "%d"
+// STRING: SKIP_TIME 0x1000b3dc
+// "class"
+// STRING: SKIP_TIME 0x1000b3e4
+// "crew%d"
+// STRING: SKIP_TIME 0x1000b3ec
+// "%d"
+// STRING: SKIP_TIME 0x1000b3f0
+// "buy"
+// STRING: SKIP_TIME 0x1000b3f4
+// "RESOURCE\\WORLDS\\officer.idf"
+// STRING: SKIP_TIME 0x1000b410
+// "name"
+// STRING: SKIP_TIME 0x1000b418
+// "%d"
+// STRING: SKIP_TIME 0x1000b41c
+// "class"
+// STRING: SKIP_TIME 0x1000b424
+// "%d"
+// STRING: SKIP_TIME 0x1000b428
+// "shipclass"
+// STRING: SKIP_TIME 0x1000b434
+// "%d"
+// STRING: SKIP_TIME 0x1000b438
+// "gradation"
+// STRING: SKIP_TIME 0x1000b444
+// "%d"
+// STRING: SKIP_TIME 0x1000b448
+// "min"
+// STRING: SKIP_TIME 0x1000b44c
+// "%d"
+// STRING: SKIP_TIME 0x1000b450
+// "max"
+// STRING: SKIP_TIME 0x1000b454
+// "%d"
+// STRING: SKIP_TIME 0x1000b458
+// "Salary"
+// STRING: SKIP_TIME 0x1000b460
+// "text"
+// STRING: SKIP_TIME 0x1000b468
+// "no_exits_text"
+// STRING: SKIP_TIME 0x1000b478
+// "%s"
+// STRING: SKIP_TIME 0x1000b47c
+// "filename"
+// STRING: SKIP_TIME 0x1000b488
+// "0"
+// STRING: SKIP_TIME 0x1000b48c
+// "RESOURCE\\WORLDS\\items.idf"
+// STRING: SKIP_TIME 0x1000b4a8
+// "name"
+// STRING: SKIP_TIME 0x1000b4b0
+// "filename"
+// STRING: SKIP_TIME 0x1000b4bc
+// "%s"
+// STRING: SKIP_TIME 0x1000b4c0
+// "description"
+// STRING: SKIP_TIME 0x1000b4cc
+// "%s"
+// STRING: SKIP_TIME 0x1000b4d0
+// "RESOURCE\\WORLDS\\skills.idf"
+// STRING: SKIP_TIME 0x1000b4ec
+// "name"
+// STRING: SKIP_TIME 0x1000b4f4
+// "%s"
+// STRING: SKIP_TIME 0x1000b4f8
+// "filename"
+// STRING: SKIP_TIME 0x1000b504
+// "%d"
+// STRING: SKIP_TIME 0x1000b508
+// "upgrade_per_point"
+// STRING: SKIP_TIME 0x1000b51c
+// "%d"
+// STRING: SKIP_TIME 0x1000b520
+// "min_value"
+// STRING: SKIP_TIME 0x1000b52c
+// "%d"
+// STRING: SKIP_TIME 0x1000b530
+// "max_value"
+// STRING: SKIP_TIME 0x1000b53c
+// "%s"
+// STRING: SKIP_TIME 0x1000b540
+// "text"
+// STRING: SKIP_TIME 0x1000b548
+// "RESOURCE\\WORLDS\\islands_x.idf"
+// STRING: SKIP_TIME 0x1000b568
+// "name"
+// STRING: SKIP_TIME 0x1000b570
+// "class"
+// STRING: SKIP_TIME 0x1000b578
+// "%d"
+// STRING: SKIP_TIME 0x1000b57c
+// "map_cell"
+// STRING: SKIP_TIME 0x1000b588
+// "%d,%d,%d"
+// STRING: SKIP_TIME 0x1000b594
+// "type"
+// STRING: SKIP_TIME 0x1000b59c
+// "trade_name"
+// STRING: SKIP_TIME 0x1000b5a8
+// "town"
+// STRING: SKIP_TIME 0x1000b5b0
+// "%d"
+// STRING: SKIP_TIME 0x1000b5b4
+// "nation"
+// STRING: SKIP_TIME 0x1000b5bc
+// "ERROR: Check ships.idf\n"
+// STRING: SKIP_TIME 0x1000b5d4
+// "ERROR: Check cannons.idf\n"
+// STRING: SKIP_TIME 0x1000b5f0
+// "ERROR: Check Nations.idf\n"
+// STRING: SKIP_TIME 0x1000b60c
+// "ERROR: Check officers.idf\n"
+// STRING: SKIP_TIME 0x1000b628
+// "ERROR: Check items.idf\n"
+// STRING: SKIP_TIME 0x1000b640
+// "ERROR: Check skills.idf\n"
+// STRING: SKIP_TIME 0x1000b65c
+// "ERROR: Check islands_x.idf\n"
 // GLOBAL: SKIP_TIME 0x1000b678
 char g_monthTable[13][32];
-// GLOBAL: SKIP_TIME 0x1000b818
-char g_toolbarWhiteTexture[28];
-// GLOBAL: SKIP_TIME 0x1000b834
-char g_navigatorKey[10];
-// GLOBAL: SKIP_TIME 0x1000b840
-char g_navigationEventLl[3];
-// GLOBAL: SKIP_TIME 0x1000b844
-char g_noneStringArg[5];
-// GLOBAL: SKIP_TIME 0x1000b84c
-char g_noneString[5];
-// GLOBAL: SKIP_TIME 0x1000b854
-char g_eventTypeString[2];
-// GLOBAL: SKIP_TIME 0x1000b858
-char g_navigationResetLl[3];
-// GLOBAL: SKIP_TIME 0x1000b85c
-char g_formationFlag0[2];
-// GLOBAL: SKIP_TIME 0x1000b860
-char g_navigatorLink0[3];
-// GLOBAL: SKIP_TIME 0x1000b864
-char g_formationFlag1[2];
-// GLOBAL: SKIP_TIME 0x1000b868
-char g_navigatorLink1[3];
-// GLOBAL: SKIP_TIME 0x1000b86c
-char g_formationFlag2[2];
-// GLOBAL: SKIP_TIME 0x1000b870
-char g_navigatorLink2[3];
-// GLOBAL: SKIP_TIME 0x1000b874
-char g_formationFlag3[2];
-// GLOBAL: SKIP_TIME 0x1000b878
-char g_navigatorLink3[3];
-// GLOBAL: SKIP_TIME 0x1000b87c
-char g_formationFlag4[2];
-// GLOBAL: SKIP_TIME 0x1000b880
-char g_navigatorLink4[3];
+// STRING: SKIP_TIME 0x1000b818
+// "toolbar\\white-zapolnenie.tf"
+// STRING: SKIP_TIME 0x1000b834
+// "navigator"
+// STRING: SKIP_TIME 0x1000b840
+// "ll"
+// STRING: SKIP_TIME 0x1000b844
+// "none"
+// STRING: SKIP_TIME 0x1000b84c
+// "none"
+// STRING: SKIP_TIME 0x1000b854
+// "s"
+// STRING: SKIP_TIME 0x1000b858
+// "ll"
+// STRING: SKIP_TIME 0x1000b85c
+// "f"
+// STRING: SKIP_TIME 0x1000b860
+// "ls"
+// STRING: SKIP_TIME 0x1000b864
+// "f"
+// STRING: SKIP_TIME 0x1000b868
+// "ls"
+// STRING: SKIP_TIME 0x1000b86c
+// "f"
+// STRING: SKIP_TIME 0x1000b870
+// "ls"
+// STRING: SKIP_TIME 0x1000b874
+// "f"
+// STRING: SKIP_TIME 0x1000b878
+// "ls"
+// STRING: SKIP_TIME 0x1000b87c
+// "f"
+// STRING: SKIP_TIME 0x1000b880
+// "ls"
 
 // GLOBAL: SKIP_TIME 0x1000a0c0
 const float g_zeroF;

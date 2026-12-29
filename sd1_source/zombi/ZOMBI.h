@@ -221,18 +221,6 @@ float __stdcall CalcDistance(float x1, float y1, float x2, float y2);
 
 // Month names and the byte-identical module .data block.
 extern char *g_months[12];
-extern char g_month_jan[8];
-extern char g_month_feb[9];
-extern char g_month_mar[6];
-extern char g_month_apr[6];
-extern char g_month_may[4];
-extern char g_month_jun[5];
-extern char g_month_jul[5];
-extern char g_month_aug[7];
-extern char g_month_sep[10];
-extern char g_month_oct[8];
-extern char g_month_nov[9];
-extern char g_month_dec[9];
 extern int g_deadOne;
 
 #endif

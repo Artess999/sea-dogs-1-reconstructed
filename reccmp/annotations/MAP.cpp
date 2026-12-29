@@ -34,104 +34,104 @@
 // it is deliberately not given a LIBRARY marker here.
 
 // Module data and strings (reference addresses, declarations from 0_data.cpp).
-// GLOBAL: MAP 0x1001B14C
-char g_logCMainMapCtor[21] = "CMainMap::CMainMap()";
-// GLOBAL: MAP 0x1001B164
-char g_logSaveAllFiles[30] = "void CMainMap::SaveAllFiles()";
-// GLOBAL: MAP 0x1001B184
-char g_logCMainMapDtor[22] = "CMainMap::~CMainMap()";
-// GLOBAL: MAP 0x1001B19C
-char g_logLoadFlags[27] = "void CMainMap::LoadFlags()";
-// GLOBAL: MAP 0x1001B1B8
-char g_logInit[22] = "void CMainMap::Init()";
-// GLOBAL: MAP 0x1001B1D0
-char g_logUpdateIslandsLayer[36] = "void CMainMap::UpdateIslandsLayer()";
-// GLOBAL: MAP 0x1001B1F4
-char g_logLoadPatterns[30] = "void CMainMap::LoadPatterns()";
-// GLOBAL: MAP 0x1001B214
-char g_logLoadMessages[30] = "void CMainMap::LoadMessages()";
-// GLOBAL: MAP 0x1001B234
-char g_logLoadSprites[29] = "void CMainMap::LoadSprites()";
-// GLOBAL: MAP 0x1001B254
-char g_logLoadIslands[29] = "void CMainMap::LoadIslands()";
-// GLOBAL: MAP 0x1001B274
-char g_logLoadAnchors[29] = "void CMainMap::LoadAnchors()";
-// GLOBAL: MAP 0x1001B294
-char g_logShowIslandCell[70] = "BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)";
-// GLOBAL: MAP 0x1001B2DC
-char g_logShowCell[64] = "BOOL CMainMap::ShowCell(long x, long y, long flag, long sprite)";
-// GLOBAL: MAP 0x1001B31C
-char g_logStart[23] = "void CMainMap::Start()";
-// GLOBAL: MAP 0x1001B334
-char g_logStop[22] = "BOOL CMainMap::Stop()";
-// GLOBAL: MAP 0x1001B34C
-char g_logRealize[25] = "BOOL CMainMap::Realize()";
-// GLOBAL: MAP 0x1001B368
-char g_logCheckCell[36] = "void CMainMap::CheckCell(long CELL)";
-// GLOBAL: MAP 0x1001B38C
-char g_logWaitForTime[44] = "void CMainMap::WaitForTime(DWORD DeltaTime)";
-// GLOBAL: MAP 0x1001B3B8
-char g_logStartNewSector[43] = "void CMainMap::StartNewSector(long island)";
-// GLOBAL: MAP 0x1001B3E4
-char g_logStartNewSectorNoApi[56] = "CMainMap::StartNewSector(long island);
+// STRING: MAP 0x1001B14C
+// "CMainMap::CMainMap()"
+// STRING: MAP 0x1001B164
+// "void CMainMap::SaveAllFiles()"
+// STRING: MAP 0x1001B184
+// "CMainMap::~CMainMap()"
+// STRING: MAP 0x1001B19C
+// "void CMainMap::LoadFlags()"
+// STRING: MAP 0x1001B1B8
+// "void CMainMap::Init()"
+// STRING: MAP 0x1001B1D0
+// "void CMainMap::UpdateIslandsLayer()"
+// STRING: MAP 0x1001B1F4
+// "void CMainMap::LoadPatterns()"
+// STRING: MAP 0x1001B214
+// "void CMainMap::LoadMessages()"
+// STRING: MAP 0x1001B234
+// "void CMainMap::LoadSprites()"
+// STRING: MAP 0x1001B254
+// "void CMainMap::LoadIslands()"
+// STRING: MAP 0x1001B274
+// "void CMainMap::LoadAnchors()"
+// STRING: MAP 0x1001B294
+// "BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)"
+// STRING: MAP 0x1001B2DC
+// "BOOL CMainMap::ShowCell(long x, long y, long flag, long sprite)"
+// STRING: MAP 0x1001B31C
+// "void CMainMap::Start()"
+// STRING: MAP 0x1001B334
+// "BOOL CMainMap::Stop()"
+// STRING: MAP 0x1001B34C
+// "BOOL CMainMap::Realize()"
+// STRING: MAP 0x1001B368
+// "void CMainMap::CheckCell(long CELL)"
+// STRING: MAP 0x1001B38C
+// "void CMainMap::WaitForTime(DWORD DeltaTime)"
+// STRING: MAP 0x1001B3B8
+// "void CMainMap::StartNewSector(long island)"
+// STRING: MAP 0x1001B3E4
+// "CMainMap::StartNewSector(long island); api_core == NULL"
 // GLOBAL: MAP 0x1001B41C
 char g_logGetNationFromLayer[95] = "long CMainMap::GetNationFromLayer(long layer, long x, long z, long near_island, long *pattern)";
-// GLOBAL: MAP 0x1001B47C
-char g_logGetShipTypeByClassRange[74] = "long CMainMap::GetShipType(BOOL merchant, long min_class, long max_class)";
-// GLOBAL: MAP 0x1001B4C8
-char g_logGetShipTypeByClass[59] = "long CMainMap::GetShipType(BOOL merchant, long class_code)";
-// GLOBAL: MAP 0x1001B504
-char g_logProcessPattern[69] = "long CMainMap::ProcessPattern(long idx, long _nation, long _pattern)";
-// GLOBAL: MAP 0x1001B54C
-char g_logCalculateOurEnemyHP[65] = "void CMainMap::CalculateOurEnemyHP(long *our_hp, long *enemy_hp)";
-// GLOBAL: MAP 0x1001B590
-char g_logIsEnemy[51] = "BOOL CMainMap::isEnemy(long nation1, long nation2)";
+// STRING: MAP 0x1001B47C
+// "long CMainMap::GetShipType(BOOL merchant, long min_class, long max_class)"
+// STRING: MAP 0x1001B4C8
+// "long CMainMap::GetShipType(BOOL merchant, long class_code)"
+// STRING: MAP 0x1001B504
+// "long CMainMap::ProcessPattern(long idx, long _nation, long _pattern)"
+// STRING: MAP 0x1001B54C
+// "void CMainMap::CalculateOurEnemyHP(long *our_hp, long *enemy_hp)"
+// STRING: MAP 0x1001B590
+// "BOOL CMainMap::isEnemy(long nation1, long nation2)"
 // GLOBAL: MAP 0x1001B5C4
 char g_logGetWar[107] = "BOOL CMainMap::GetWar(long exist_layer, long x, long y, long first_nation, long near_island, long *nation)";
-// GLOBAL: MAP 0x1001B630
-char g_logMapSailAndEvent[66] = "void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)";
-// GLOBAL: MAP 0x1001B674
-char g_logOpenIslandByName[62] = "void CMainMap::OpenIsland(char *_NewIslandName,BOOL set_ship)";
-// GLOBAL: MAP 0x1001B6B4
-char g_logOpenIslandByIndex[45] = "void CMainMap::OpenIsland(long i, long cell)";
-// GLOBAL: MAP 0x1001B6E4
-char g_logExecute[40] = "BOOL CMainMap::Execute(DWORD DeltaTime)";
-// GLOBAL: MAP 0x1001B70C
-char g_logProcessMessageData[45] = "BOOL CMainMap::ProcessMessage(LPBYTE pMData)";
-// GLOBAL: MAP 0x1001B73C
-char g_logGoGoGo[24] = "void CMainMap::GoGoGo()";
-// GLOBAL: MAP 0x1001B754
-char g_logProcessMessage[68] = "BOOL CMainMap::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)";
-// GLOBAL: MAP 0x1001B798
-char g_logDrawIslands[29] = "void CMainMap::DrawIslands()";
-// GLOBAL: MAP 0x1001B7B8
-char g_logDrawAnchors[29] = "void CMainMap::DrawAnchors()";
-// GLOBAL: MAP 0x1001B7D8
-char g_logDrawIslandsFlags[34] = "void CMainMap::DrawIslandsFlags()";
-// GLOBAL: MAP 0x1001B7FC
-char g_logSetMessages[61] = "void CMainMap::SetMessages(BOOL flag,long message,char *txt)";
-// GLOBAL: MAP 0x1001B83C
-char g_logSetReputationMessage[38] = "long CMainMap::SetReputationMessage()";
-// GLOBAL: MAP 0x1001B864
-char g_logTryBuntInSea[30] = "void CMainMap::TryBuntInSea()";
-// GLOBAL: MAP 0x1001B884
-char g_logTryBunt[25] = "void CMainMap::TryBunt()";
-// GLOBAL: MAP 0x1001B8A0
-char g_logProcessButtonYes[34] = "void CMainMap::ProcessButtonYes()";
-// GLOBAL: MAP 0x1001B8C4
-char g_logPressExit[27] = "void CMainMap::PressExit()";
-// GLOBAL: MAP 0x1001B8E0
-char g_logButtonCallback[54] = "void CMainMap::ButtonCallback(CButton *b, char *Temp)";
-// GLOBAL: MAP 0x1001B918
-char g_logEditCallback[50] = "void CMainMap::EditCallback(CEdit *e, char *Temp)";
-// GLOBAL: MAP 0x1001B94C
-char g_logEditMessagesCallback[58] = "void CMainMap::EditMessagesCallback(CEdit *e, char *Temp)";
-// GLOBAL: MAP 0x1001B988
-char g_logEditAnchorCallback[56] = "void CMainMap::EditAnchorCallback(CEdit *e, char *Temp)";
-// GLOBAL: MAP 0x1001B9C0
-char g_logSail2Island[40] = "BOOL CMainMap::Sail2Island(long island)";
-// GLOBAL: MAP 0x1001B9E8
-char g_logEditIslandCallback[56] = "void CMainMap::EditIslandCallback(CEdit *e, char *Temp)";
+// STRING: MAP 0x1001B630
+// "void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)"
+// STRING: MAP 0x1001B674
+// "void CMainMap::OpenIsland(char *_NewIslandName,BOOL set_ship)"
+// STRING: MAP 0x1001B6B4
+// "void CMainMap::OpenIsland(long i, long cell)"
+// STRING: MAP 0x1001B6E4
+// "BOOL CMainMap::Execute(DWORD DeltaTime)"
+// STRING: MAP 0x1001B70C
+// "BOOL CMainMap::ProcessMessage(LPBYTE pMData)"
+// STRING: MAP 0x1001B73C
+// "void CMainMap::GoGoGo()"
+// STRING: MAP 0x1001B754
+// "BOOL CMainMap::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"
+// STRING: MAP 0x1001B798
+// "void CMainMap::DrawIslands()"
+// STRING: MAP 0x1001B7B8
+// "void CMainMap::DrawAnchors()"
+// STRING: MAP 0x1001B7D8
+// "void CMainMap::DrawIslandsFlags()"
+// STRING: MAP 0x1001B7FC
+// "void CMainMap::SetMessages(BOOL flag,long message,char *txt)"
+// STRING: MAP 0x1001B83C
+// "long CMainMap::SetReputationMessage()"
+// STRING: MAP 0x1001B864
+// "void CMainMap::TryBuntInSea()"
+// STRING: MAP 0x1001B884
+// "void CMainMap::TryBunt()"
+// STRING: MAP 0x1001B8A0
+// "void CMainMap::ProcessButtonYes()"
+// STRING: MAP 0x1001B8C4
+// "void CMainMap::PressExit()"
+// STRING: MAP 0x1001B8E0
+// "void CMainMap::ButtonCallback(CButton *b, char *Temp)"
+// STRING: MAP 0x1001B918
+// "void CMainMap::EditCallback(CEdit *e, char *Temp)"
+// STRING: MAP 0x1001B94C
+// "void CMainMap::EditMessagesCallback(CEdit *e, char *Temp)"
+// STRING: MAP 0x1001B988
+// "void CMainMap::EditAnchorCallback(CEdit *e, char *Temp)"
+// STRING: MAP 0x1001B9C0
+// "BOOL CMainMap::Sail2Island(long island)"
+// STRING: MAP 0x1001B9E8
+// "void CMainMap::EditIslandCallback(CEdit *e, char *Temp)"
 // GLOBAL: MAP 0x1001BA20
 double g_angleThreeHalfPi = 4.7123889803846897;
 // GLOBAL: MAP 0x1001BA28
@@ -178,8 +178,8 @@ float g_cellCenterOffset = 0.400000006f;
 float g_shipCenterOffset = 20.0f;
 // GLOBAL: MAP 0x1001BAD4
 float g_sailingTimeRate = 96000.0f;
-// GLOBAL: MAP 0x1001BAD8
-char g_logMapInit[24] = "MAP::Init(void * __API)";
+// STRING: MAP 0x1001BAD8
+// "MAP::Init(void * __API)"
 // GLOBAL: MAP 0x1001BB14
 float g_uiBaseScaleY = 0.00166666671f;
 // GLOBAL: MAP 0x1001BB18
@@ -220,1116 +220,1116 @@ char g_monthTable[13][32] = {"", "January", "February", "March", "April", "May",
 int g_firstMovePending = 1;
 // GLOBAL: MAP 0x1001E204
 int g_unk_1e204 = 97;
-// GLOBAL: MAP 0x1001E208
-char g_errorPath[14] = "c:\\errors.err";
-// GLOBAL: MAP 0x1001E218
-char g_unk_1e218[3] = "%s";
-// GLOBAL: MAP 0x1001E21C
-char g_mapDataWriteMode[4] = "w+b";
-// GLOBAL: MAP 0x1001E220
-char g_mapDataPath[28] = "RESOURCE\\IMAGES\\MAP\\map.dat";
-// GLOBAL: MAP 0x1001E23C
-char g_saveAllFilesErrorCaption[6] = "Error";
-// GLOBAL: MAP 0x1001E244
-char g_saveAllFilesPixelLockErrorText[21] = "Destructor DST<10000";
-// GLOBAL: MAP 0x1001E25C
-char g_mapParamPath[26] = "RESOURCE\\INI\\mapparam.ini";
-// GLOBAL: MAP 0x1001E278
-char g_islandActiveListFormat[6] = "%s%d,";
-// GLOBAL: MAP 0x1001E280
-char g_islandsSectionKey[8] = "islands";
-// GLOBAL: MAP 0x1001E288
-char g_islandsSection[8] = "Islands";
-// GLOBAL: MAP 0x1001E290
-char g_pointWriteFormat[10] = "%.2f,%.2f";
-// GLOBAL: MAP 0x1001E29C
-char g_pointWriteKey[4] = "pnt";
-// GLOBAL: MAP 0x1001E2A0
-char g_commonSectionPointWrite[7] = "Common";
-// GLOBAL: MAP 0x1001E2A8
-char g_mapShiftWriteFormat[10] = "%.2f,%.2f";
-// GLOBAL: MAP 0x1001E2B4
-char g_mapShiftWriteKey[10] = "map_shift";
-// GLOBAL: MAP 0x1001E2C0
-char g_commonSectionShiftWrite[7] = "Common";
-// GLOBAL: MAP 0x1001E2C8
-char g_firstStartWriteFormat[3] = "%d";
-// GLOBAL: MAP 0x1001E2CC
-char g_firstStartWriteKey[12] = "first_start";
-// GLOBAL: MAP 0x1001E2D8
-char g_commonSectionFirstStartWrite[7] = "Common";
-// GLOBAL: MAP 0x1001E2E0
-char g_crewAngryWriteFormat[3] = "%d";
-// GLOBAL: MAP 0x1001E2E4
-char g_crewAngryWriteKey[25] = "crew_angry_event_message";
-// GLOBAL: MAP 0x1001E300
-char g_commonSectionCrewAngryWrite[7] = "Common";
-// GLOBAL: MAP 0x1001E308
-char g_spriteKeyFormat[9] = "sprite%d";
-// GLOBAL: MAP 0x1001E314
-char g_spritesSectionRead[8] = "Sprites";
-// GLOBAL: MAP 0x1001E31C
-char g_unk_1e31c[2] = ",";
-// GLOBAL: MAP 0x1001E320
-char g_spriteValueFormat[6] = "%d,%s";
-// GLOBAL: MAP 0x1001E328
-char g_spritesSectionWrite[8] = "Sprites";
-// GLOBAL: MAP 0x1001E330
-char g_flagTexturePathFormat[20] = "flags\\gerb%d-%d.tga";
-// GLOBAL: MAP 0x1001E344
-char g_backgroundKey[11] = "background";
-// GLOBAL: MAP 0x1001E350
-char g_mainMapSectionBackground[8] = "MainMap";
-// GLOBAL: MAP 0x1001E358
-char g_titleKeyFormat[8] = "title%d";
-// GLOBAL: MAP 0x1001E360
-char g_mainMapSectionTitles[8] = "MainMap";
-// GLOBAL: MAP 0x1001E368
-char g_frameKey[7] = "ramka0";
-// GLOBAL: MAP 0x1001E370
-char g_mainMapSectionFrame[8] = "MainMap";
-// GLOBAL: MAP 0x1001E378
-char g_cursorsKey[8] = "cursors";
-// GLOBAL: MAP 0x1001E380
-char g_mainMapSectionCursors[8] = "MainMap";
-// GLOBAL: MAP 0x1001E388
-char g_cursorTextureFormat[9] = "%s%d.tga";
-// GLOBAL: MAP 0x1001E394
-char g_anchorTextureFile[10] = "yakor.tga";
-// GLOBAL: MAP 0x1001E3A0
-char g_mapCloseTextureFile[14] = "map_close.tga";
-// GLOBAL: MAP 0x1001E3B0
-char g_texturePrefixFormat[6] = "%s%s\\";
-// GLOBAL: MAP 0x1001E3B8
-char g_mapOpenTextureFile[13] = "map_open.tga";
-// GLOBAL: MAP 0x1001E3C8
-char g_mapRectKey[9] = "map_rect";
-// GLOBAL: MAP 0x1001E3D4
-char g_mainMapSectionMapRect[8] = "MainMap";
-// GLOBAL: MAP 0x1001E3DC
-char g_mapPosKey[8] = "map_pos";
-// GLOBAL: MAP 0x1001E3E4
-char g_mainMapSectionMapPos[8] = "MainMap";
-// GLOBAL: MAP 0x1001E3EC
-char g_maskBlackTextureFile[15] = "mask_black.tga";
-// GLOBAL: MAP 0x1001E3FC
-char g_maskBlackIslandTextureFile[22] = "mask_black_island.tga";
-// GLOBAL: MAP 0x1001E414
-char g_mapCellSizeFormat[6] = "%d,%d";
-// GLOBAL: MAP 0x1001E41C
-char g_mapCellSizeKey[7] = "D_CELL";
-// GLOBAL: MAP 0x1001E424
-char g_mainMapSectionCellSize[8] = "MainMap";
-// GLOBAL: MAP 0x1001E42C
-char g_shipTextureFile[9] = "ship.tga";
-// GLOBAL: MAP 0x1001E438
-char g_islandUpKey[12] = "lb_IslandUp";
-// GLOBAL: MAP 0x1001E444
-char g_mainMapSectionIslandUp[8] = "MainMap";
-// GLOBAL: MAP 0x1001E44C
-char g_islandDownKey[14] = "lb_IslandDown";
-// GLOBAL: MAP 0x1001E45C
-char g_mainMapSectionIslandDown[8] = "MainMap";
-// GLOBAL: MAP 0x1001E464
-char g_exitButtonKey[8] = "lb_Exit";
-// GLOBAL: MAP 0x1001E46C
-char g_mainMapSectionExit[8] = "MainMap";
-// GLOBAL: MAP 0x1001E474
-char g_menuButtonKey[8] = "lb_Menu";
-// GLOBAL: MAP 0x1001E47C
-char g_mainMapSectionMenu[8] = "MainMap";
-// GLOBAL: MAP 0x1001E484
-char g_navigationsButtonKey[15] = "lb_Navigations";
-// GLOBAL: MAP 0x1001E494
-char g_mainMapSectionNavigations[8] = "MainMap";
-// GLOBAL: MAP 0x1001E49C
-char g_setAnchorButtonKey[13] = "lb_SetAnchor";
-// GLOBAL: MAP 0x1001E4AC
-char g_mainMapSectionSetAnchor[8] = "MainMap";
-// GLOBAL: MAP 0x1001E4B4
-char g_editDescKey[9] = "EditDesc";
-// GLOBAL: MAP 0x1001E4C0
-char g_mainMapSectionEditDesc[8] = "MainMap";
-// GLOBAL: MAP 0x1001E4C8
-char g_editTimeKey[9] = "EditTime";
-// GLOBAL: MAP 0x1001E4D4
-char g_mainMapSectionEditTime[8] = "MainMap";
-// GLOBAL: MAP 0x1001E4DC
-char g_editIslandKey[11] = "EditIsland";
-// GLOBAL: MAP 0x1001E4E8
-char g_mainMapSectionEditIsland[8] = "MainMap";
-// GLOBAL: MAP 0x1001E4F0
-char g_editAnchorKey[11] = "EditAnchor";
-// GLOBAL: MAP 0x1001E4FC
-char g_mainMapSectionEditAnchor[8] = "MainMap";
-// GLOBAL: MAP 0x1001E504
-char g_scrollIslandsKey[15] = "scroll_islands";
-// GLOBAL: MAP 0x1001E514
-char g_mainMapSectionScrollIslands[8] = "MainMap";
-// GLOBAL: MAP 0x1001E51C
-char g_editMessagesKey[13] = "EditMessages";
-// GLOBAL: MAP 0x1001E52C
-char g_mainMapSectionEditMessages[8] = "MainMap";
-// GLOBAL: MAP 0x1001E534
-char g_okButtonKey[6] = "lb_Ok";
-// GLOBAL: MAP 0x1001E53C
-char g_mainMapSectionOk[8] = "MainMap";
-// GLOBAL: MAP 0x1001E544
-char g_yesButtonKey[7] = "lb_Yes";
-// GLOBAL: MAP 0x1001E54C
-char g_mainMapSectionYes[8] = "MainMap";
-// GLOBAL: MAP 0x1001E554
-char g_noButtonKey[6] = "lb_No";
-// GLOBAL: MAP 0x1001E55C
-char g_mainMapSectionNo[8] = "MainMap";
-// GLOBAL: MAP 0x1001E564
-char g_yes1ButtonKey[8] = "lb_Yes1";
-// GLOBAL: MAP 0x1001E56C
-char g_mainMapSectionYes1[8] = "MainMap";
-// GLOBAL: MAP 0x1001E574
-char g_no1ButtonKey[7] = "lb_No1";
-// GLOBAL: MAP 0x1001E57C
-char g_mainMapSectionNo1[8] = "MainMap";
-// GLOBAL: MAP 0x1001E584
-char g_continueButtonKey[12] = "lb_Continue";
-// GLOBAL: MAP 0x1001E590
-char g_mainMapSectionContinue[8] = "MainMap";
-// GLOBAL: MAP 0x1001E598
-char g_sail2IslandButtonKey[15] = "lb_Sail2Island";
-// GLOBAL: MAP 0x1001E5A8
-char g_mainMapSectionSail2Island[8] = "MainMap";
-// GLOBAL: MAP 0x1001E5B0
-char g_armadaLabelTemplate[14] = "#t_MapArmada#";
-// GLOBAL: MAP 0x1001E5C0
-char g_fleetLabelTemplate[13] = "#t_MapFleet#";
-// GLOBAL: MAP 0x1001E5D0
-char g_whiteMessagesTextureFile[19] = "white_messages.tga";
-// GLOBAL: MAP 0x1001E5E4
-char g_messageSpriteKey[19] = "map_message_sprite";
-// GLOBAL: MAP 0x1001E5F8
-char g_mainMapSectionMessageSprite[8] = "MainMap";
-// GLOBAL: MAP 0x1001E600
-char g_mapDataReadMode[3] = "rb";
-// GLOBAL: MAP 0x1001E604
-char g_mapDataReadPath[28] = "RESOURCE\\IMAGES\\MAP\\map.dat";
-// GLOBAL: MAP 0x1001E620
-char g_mapInitErrorCaption[6] = "Error";
-// GLOBAL: MAP 0x1001E628
-char g_mapOpenLockErrorText[58] = "Init (DWORD*)_API_2D->SpriteLock(map_open) return < 10000";
-// GLOBAL: MAP 0x1001E664
-char g_repairHullStartedKey[14] = "t_HullStarted";
-// GLOBAL: MAP 0x1001E674
-char g_repairRigStartedKey[13] = "t_RigStarted";
-// GLOBAL: MAP 0x1001E684
-char g_repairCannotPlanksKey[19] = "t_CantRepairPlanks";
-// GLOBAL: MAP 0x1001E698
-char g_repairCannotSailclothKey[22] = "t_CantRepairSailcloth";
-// GLOBAL: MAP 0x1001E6B0
-char g_repairCannotDamagesKey[20] = "t_CantRepairDamages";
-// GLOBAL: MAP 0x1001E6C4
-char g_repairCannotSkillKey[18] = "t_CantRepairSkill";
-// GLOBAL: MAP 0x1001E6D8
-char g_mapParamPathPatterns[26] = "RESOURCE\\INI\\mapparam.ini";
-// GLOBAL: MAP 0x1001E6F4
-char g_patternKeyFormat[10] = "pattern%d";
-// GLOBAL: MAP 0x1001E700
-char g_mapPatternsSection[12] = "MapPatterns";
-// GLOBAL: MAP 0x1001E70C
-char g_patternInfoFormat[18] = "%d,%d,%d,%d,%d,%d";
-// GLOBAL: MAP 0x1001E720
-char g_nationPatternSectionFormat[10] = "Pattern%s";
-// GLOBAL: MAP 0x1001E72C
-char g_patternRowKeyFormat[6] = "map%d";
-// GLOBAL: MAP 0x1001E734
-char g_patternRowDelim[2] = ",";
-// GLOBAL: MAP 0x1001E738
-char g_patternCellFormat[3] = "%d";
-// GLOBAL: MAP 0x1001E73C
-char g_patternSizeFormat[6] = "%d,%d";
-// GLOBAL: MAP 0x1001E744
-char g_patternSizeKey[5] = "dxdy";
-// GLOBAL: MAP 0x1001E74C
-char g_patternIslandSizeSection[14] = "PatternIsland";
-// GLOBAL: MAP 0x1001E75C
-char g_patternIslandRowKeyFormat[6] = "map%d";
-// GLOBAL: MAP 0x1001E764
-char g_patternIslandSection[14] = "PatternIsland";
-// GLOBAL: MAP 0x1001E774
-char g_patternIslandDelim[2] = ",";
-// GLOBAL: MAP 0x1001E778
-char g_patternIslandCellFormat[3] = "%d";
-// GLOBAL: MAP 0x1001E77C
-char g_mapParamPathMessages[26] = "RESOURCE\\INI\\mapparam.ini";
-// GLOBAL: MAP 0x1001E798
-char g_firstStartLoadFormat[3] = "%d";
-// GLOBAL: MAP 0x1001E79C
-char g_firstStartLoadKey[12] = "first_start";
-// GLOBAL: MAP 0x1001E7A8
-char g_commonSectionFirstStartLoad[7] = "Common";
-// GLOBAL: MAP 0x1001E7B0
-char g_messageCountFormat[3] = "%d";
-// GLOBAL: MAP 0x1001E7B4
-char g_numMessagesKey[12] = "nummessages";
-// GLOBAL: MAP 0x1001E7C0
-char g_messagesSectionRead[9] = "Messages";
-// GLOBAL: MAP 0x1001E7CC
-char g_messageKeyFormat[10] = "message%d";
-// GLOBAL: MAP 0x1001E7D8
-char g_messagesSectionGet[9] = "Messages";
-// GLOBAL: MAP 0x1001E7E4
-char g_messageNumberFormat[3] = "%d";
-// GLOBAL: MAP 0x1001E7E8
-char g_messageNumberDelim[2] = ",";
-// GLOBAL: MAP 0x1001E7EC
-char g_monthsTemplateKey[9] = "#months#";
-// GLOBAL: MAP 0x1001E7F8
-char g_monthDelim[2] = ",";
-// GLOBAL: MAP 0x1001E7FC
-char g_mapParamPathSprites[26] = "RESOURCE\\INI\\mapparam.ini";
-// GLOBAL: MAP 0x1001E818
-char g_pointLoadFormat[6] = "%f,%f";
-// GLOBAL: MAP 0x1001E820
-char g_pointLoadKey[4] = "pnt";
-// GLOBAL: MAP 0x1001E824
-char g_commonSectionPointLoad[7] = "Common";
-// GLOBAL: MAP 0x1001E82C
-char g_mapShiftLoadFormat[6] = "%f,%f";
-// GLOBAL: MAP 0x1001E834
-char g_mapShiftLoadKey[10] = "map_shift";
-// GLOBAL: MAP 0x1001E840
-char g_commonSectionShiftLoad[7] = "Common";
-// GLOBAL: MAP 0x1001E848
-char g_crewAngryLoadFormat[3] = "%d";
-// GLOBAL: MAP 0x1001E84C
-char g_crewAngryLoadKey[25] = "crew_angry_event_message";
-// GLOBAL: MAP 0x1001E868
-char g_commonSectionCrewAngryLoad[7] = "Common";
-// GLOBAL: MAP 0x1001E870
-char g_mapParamPathIslands[26] = "RESOURCE\\INI\\mapparam.ini";
-// GLOBAL: MAP 0x1001E88C
-char g_mapIslandsIdfPath[30] = "RESOURCE\\WORLDS\\islands_x.idf";
-// GLOBAL: MAP 0x1001E8AC
-char g_islandsListKey[8] = "islands";
-// GLOBAL: MAP 0x1001E8B4
-char g_islandsSectionLoad[8] = "Islands";
-// GLOBAL: MAP 0x1001E8BC
-char g_islandNameFieldKey[5] = "name";
-// GLOBAL: MAP 0x1001E8C4
-char g_islandActiveFormat[3] = "%d";
-// GLOBAL: MAP 0x1001E8C8
-char g_islandListDelim[2] = ",";
-// GLOBAL: MAP 0x1001E8CC
-char g_islandMapCellParseFormat[9] = "%d,%d,%d";
-// GLOBAL: MAP 0x1001E8D8
-char g_islandMapCellParseKey[9] = "map_cell";
-// GLOBAL: MAP 0x1001E8E4
-char g_islandClassFieldKey[6] = "class";
-// GLOBAL: MAP 0x1001E8EC
-char g_islandTownFieldKey[5] = "town";
-// GLOBAL: MAP 0x1001E8F4
-char g_islandNationLoadFormat[3] = "%d";
-// GLOBAL: MAP 0x1001E8F8
-char g_islandNationFieldKey[7] = "nation";
-// GLOBAL: MAP 0x1001E900
-char g_islandTextFilePathFormat[39] = "RESOURCE\\TEXTS\\%s\\GOODS\\ISLANDS\\%s.txt";
-// GLOBAL: MAP 0x1001E928
-char g_islandNameFilePathFormat[39] = "RESOURCE\\TEXTS\\%s\\GOODS\\ISLANDS\\%s.nme";
-// GLOBAL: MAP 0x1001E950
-char g_mapParamPathAnchors[26] = "RESOURCE\\INI\\mapparam.ini";
-// GLOBAL: MAP 0x1001E96C
-char g_anchorCountFormat[3] = "%d";
-// GLOBAL: MAP 0x1001E970
-char g_numAnchorsKey[11] = "numanchors";
-// GLOBAL: MAP 0x1001E97C
-char g_anchorsSectionRead[8] = "Anchors";
-// GLOBAL: MAP 0x1001E984
-char g_anchorKeyFormat[9] = "anchor%d";
-// GLOBAL: MAP 0x1001E990
-char g_anchorsSectionGet[8] = "Anchors";
-// GLOBAL: MAP 0x1001E998
-char g_anchorIslandFormat[3] = "%d";
-// GLOBAL: MAP 0x1001E99C
-char g_anchorQuoteSearch[2] = "\"";
-// GLOBAL: MAP 0x1001E9A0
-char g_anchorQuoteDelim[2] = "\"";
-// GLOBAL: MAP 0x1001E9A4
-char g_showIslandCellSpriteErrorCaption[6] = "Error";
-// GLOBAL: MAP 0x1001E9AC
-char g_showIslandCellSpriteLockErrorText[66] = "ShowIslandCell (DWORD*)_API_2D->SpriteLock(sprite) return < 10000";
-// GLOBAL: MAP 0x1001E9F0
-char g_showIslandCellMapErrorCaption[6] = "Error";
-// GLOBAL: MAP 0x1001E9F8
-char g_showIslandCellMapLockErrorText[68] = "ShowIslandCell (DWORD*)_API_2D->SpriteLock(map_open) return < 10000";
-// GLOBAL: MAP 0x1001EA3C
-char g_showCellSpriteErrorCaption[6] = "Error";
-// GLOBAL: MAP 0x1001EA44
-char g_showCellSpriteLockErrorText[60] = "ShowCell (DWORD*)_API_2D->SpriteLock(sprite) return < 10000";
-// GLOBAL: MAP 0x1001EA80
-char g_showCellMapErrorCaption[6] = "Error";
-// GLOBAL: MAP 0x1001EA88
-char g_showCellMapLockErrorText[62] = "ShowCell (DWORD*)_API_2D->SpriteLock(map_open) return < 10000";
-// GLOBAL: MAP 0x1001EAC8
-char g_initialIslandAvilia[7] = "avilia";
-// GLOBAL: MAP 0x1001EAD0
-char g_initialIslandBelflor[8] = "Belflor";
-// GLOBAL: MAP 0x1001EAD8
-char g_initialIslandHighrock[9] = "Highrock";
-// GLOBAL: MAP 0x1001EAE4
-char g_mapScriptName[4] = "Map";
-// GLOBAL: MAP 0x1001EAE8
-char g_mapScriptNameUnused[4] = "Map";
-// GLOBAL: MAP 0x1001EAEC
-char g_startScriptName[4] = "sll";
-// GLOBAL: MAP 0x1001EAF0
-char g_itemPlanks[7] = "Planks";
-// GLOBAL: MAP 0x1001EAF8
-char g_itemSailcloth[10] = "Sailcloth";
-// GLOBAL: MAP 0x1001EB04
-char g_repairLineFormat[4] = "%s\x0a";
-// GLOBAL: MAP 0x1001EB08
-char g_repairLineFormatUnused[4] = "%s\x0a";
-// GLOBAL: MAP 0x1001EB0C
-char g_sailRepairLineFormat[4] = "%s\x0a";
-// GLOBAL: MAP 0x1001EB10
-char g_sailRepairMissingLineFormat[4] = "%s\x0a";
-// GLOBAL: MAP 0x1001EB14
-char g_logStartNewSectorNoApiUnused[56] = "CMainMap::StartNewSector(long island);
-// GLOBAL: MAP 0x1001EB4C
-char g_sectorEventTag1[2] = "s";
-// GLOBAL: MAP 0x1001EB50
-char g_sectorEventTag2[2] = "s";
-// GLOBAL: MAP 0x1001EB54
-char g_sectorEventTag3[2] = "s";
-// GLOBAL: MAP 0x1001EB58
-char g_armadaNationTemplate[8] = "#map%s#";
-// GLOBAL: MAP 0x1001EB60
-char g_fleetNationTemplate[8] = "#map%s#";
-// GLOBAL: MAP 0x1001EB68
-char g_soundMapAttackHostile1[10] = "mapattack";
-// GLOBAL: MAP 0x1001EB74
-char g_soundMapAttackStrongNation[10] = "mapattack";
-// GLOBAL: MAP 0x1001EB80
-char g_soundMapEnemyStrongNation[9] = "mapenemy";
-// GLOBAL: MAP 0x1001EB8C
-char g_soundMapShipMerchant[8] = "mapship";
-// GLOBAL: MAP 0x1001EB94
-char g_soundMapAttackHostile2[10] = "mapattack";
-// GLOBAL: MAP 0x1001EBA0
-char g_soundMapShipNoRelation[8] = "mapship";
-// GLOBAL: MAP 0x1001EBA8
-char g_soundMapAttackStrongOther[10] = "mapattack";
-// GLOBAL: MAP 0x1001EBB4
-char g_soundMapEnemyStrongOther[9] = "mapenemy";
-// GLOBAL: MAP 0x1001EBC0
-char g_warMessageTemplate[16] = "#MapMessageWAR#";
-// GLOBAL: MAP 0x1001EBD0
-char g_warMessageNation1Template[8] = "#map%s#";
-// GLOBAL: MAP 0x1001EBD8
-char g_warMessageNation2Template[8] = "#map%s#";
-// GLOBAL: MAP 0x1001EBE0
-char g_shipMessageNationTemplate[9] = "#map%s1#";
-// GLOBAL: MAP 0x1001EBEC
-char g_shipMessageTemplate[18] = "#MapMessageShips#";
-// GLOBAL: MAP 0x1001EC00
-char g_shipCountTemplate[14] = "#mapships_%d#";
-// GLOBAL: MAP 0x1001EC10
-char g_patternIdTemplate[12] = "#pattern%d#";
-// GLOBAL: MAP 0x1001EC1C
-char g_attackMessageTemplate[19] = "#MapMessageAttack#";
-// GLOBAL: MAP 0x1001EC30
-char g_attackCountTemplate[11] = "#attack%d#";
-// GLOBAL: MAP 0x1001EC3C
-char g_attackMessageNationTemplate[8] = "#map%s#";
-// GLOBAL: MAP 0x1001EC44
-char g_islandMessageNationTemplate[8] = "#map%s#";
-// GLOBAL: MAP 0x1001EC4C
-char g_islandNoNationTemplate[25] = "#MapparamIslandNoNation#";
-// GLOBAL: MAP 0x1001EC68
-char g_soundMapIsland[10] = "mapisland";
-// GLOBAL: MAP 0x1001EC74
-char g_intAndStringFormat[6] = "%d %s";
-// GLOBAL: MAP 0x1001EC7C
-char g_periodPm[3] = "pm";
-// GLOBAL: MAP 0x1001EC80
-char g_periodAm[3] = "am";
-// GLOBAL: MAP 0x1001EC84
-char g_timeFormatSingleDigitMinute[16] = "%d %s\x0a%d:0%d %s";
-// GLOBAL: MAP 0x1001EC94
-char g_periodPmUnused[3] = "pm";
-// GLOBAL: MAP 0x1001EC98
-char g_periodAmUnused[3] = "am";
-// GLOBAL: MAP 0x1001EC9C
-char g_timeFormatDoubleDigitMinute[15] = "%d %s\x0a%d:%d %s";
-// GLOBAL: MAP 0x1001ECAC
-char g_soundMapWeek[8] = "mapweek";
-// GLOBAL: MAP 0x1001ECB4
-char g_islandListMeasureChars[7] = "WICKED";
-// GLOBAL: MAP 0x1001ECBC
-char g_islandListTextFormat[3] = "%s";
-// GLOBAL: MAP 0x1001ECC0
-char g_anchorListMeasureChars[7] = "WICKED";
-// GLOBAL: MAP 0x1001ECC8
-char g_anchorListTextFormat[3] = "%s";
-// GLOBAL: MAP 0x1001ECCC
-char g_yes1DefaultTitle[6] = "click";
-// GLOBAL: MAP 0x1001ECD4
-char g_no1DefaultTitle[6] = "click";
-// GLOBAL: MAP 0x1001ECDC
-char g_yesDefaultTitle[6] = "click";
-// GLOBAL: MAP 0x1001ECE4
-char g_noDefaultTitle[6] = "click";
-// GLOBAL: MAP 0x1001ECEC
-char g_soundMapEvent2[10] = "mapevent2";
-// GLOBAL: MAP 0x1001ECF8
-char g_payYesTitle[8] = "pay_yes";
-// GLOBAL: MAP 0x1001ED00
-char g_payNoTitle[7] = "pay_no";
-// GLOBAL: MAP 0x1001ED08
-char g_buntEventString[7] = "BuntR1";
-// GLOBAL: MAP 0x1001ED10
-char g_buntEventTag[2] = "s";
-// GLOBAL: MAP 0x1001ED14
-char g_eventTagYes[2] = "s";
-// GLOBAL: MAP 0x1001ED18
-char g_editTextFormat[3] = "%s";
-// GLOBAL: MAP 0x1001ED1C
-char g_editMessagesTextFormat[3] = "%s";
-// GLOBAL: MAP 0x1001ED20
-char g_soundAnchor[6] = "yakor";
-// GLOBAL: MAP 0x1001ED50
-char g_paxExtensionUnused[5] = ".PAX";
+// STRING: MAP 0x1001E208
+// "c:\\errors.err"
+// STRING: MAP 0x1001E218
+// "%s"
+// STRING: MAP 0x1001E21C
+// "w+b"
+// STRING: MAP 0x1001E220
+// "RESOURCE\\IMAGES\\MAP\\map.dat"
+// STRING: MAP 0x1001E23C
+// "Error"
+// STRING: MAP 0x1001E244
+// "Destructor DST<10000"
+// STRING: MAP 0x1001E25C
+// "RESOURCE\\INI\\mapparam.ini"
+// STRING: MAP 0x1001E278
+// "%s%d,"
+// STRING: MAP 0x1001E280
+// "islands"
+// STRING: MAP 0x1001E288
+// "Islands"
+// STRING: MAP 0x1001E290
+// "%.2f,%.2f"
+// STRING: MAP 0x1001E29C
+// "pnt"
+// STRING: MAP 0x1001E2A0
+// "Common"
+// STRING: MAP 0x1001E2A8
+// "%.2f,%.2f"
+// STRING: MAP 0x1001E2B4
+// "map_shift"
+// STRING: MAP 0x1001E2C0
+// "Common"
+// STRING: MAP 0x1001E2C8
+// "%d"
+// STRING: MAP 0x1001E2CC
+// "first_start"
+// STRING: MAP 0x1001E2D8
+// "Common"
+// STRING: MAP 0x1001E2E0
+// "%d"
+// STRING: MAP 0x1001E2E4
+// "crew_angry_event_message"
+// STRING: MAP 0x1001E300
+// "Common"
+// STRING: MAP 0x1001E308
+// "sprite%d"
+// STRING: MAP 0x1001E314
+// "Sprites"
+// STRING: MAP 0x1001E31C
+// ","
+// STRING: MAP 0x1001E320
+// "%d,%s"
+// STRING: MAP 0x1001E328
+// "Sprites"
+// STRING: MAP 0x1001E330
+// "flags\\gerb%d-%d.tga"
+// STRING: MAP 0x1001E344
+// "background"
+// STRING: MAP 0x1001E350
+// "MainMap"
+// STRING: MAP 0x1001E358
+// "title%d"
+// STRING: MAP 0x1001E360
+// "MainMap"
+// STRING: MAP 0x1001E368
+// "ramka0"
+// STRING: MAP 0x1001E370
+// "MainMap"
+// STRING: MAP 0x1001E378
+// "cursors"
+// STRING: MAP 0x1001E380
+// "MainMap"
+// STRING: MAP 0x1001E388
+// "%s%d.tga"
+// STRING: MAP 0x1001E394
+// "yakor.tga"
+// STRING: MAP 0x1001E3A0
+// "map_close.tga"
+// STRING: MAP 0x1001E3B0
+// "%s%s\\"
+// STRING: MAP 0x1001E3B8
+// "map_open.tga"
+// STRING: MAP 0x1001E3C8
+// "map_rect"
+// STRING: MAP 0x1001E3D4
+// "MainMap"
+// STRING: MAP 0x1001E3DC
+// "map_pos"
+// STRING: MAP 0x1001E3E4
+// "MainMap"
+// STRING: MAP 0x1001E3EC
+// "mask_black.tga"
+// STRING: MAP 0x1001E3FC
+// "mask_black_island.tga"
+// STRING: MAP 0x1001E414
+// "%d,%d"
+// STRING: MAP 0x1001E41C
+// "D_CELL"
+// STRING: MAP 0x1001E424
+// "MainMap"
+// STRING: MAP 0x1001E42C
+// "ship.tga"
+// STRING: MAP 0x1001E438
+// "lb_IslandUp"
+// STRING: MAP 0x1001E444
+// "MainMap"
+// STRING: MAP 0x1001E44C
+// "lb_IslandDown"
+// STRING: MAP 0x1001E45C
+// "MainMap"
+// STRING: MAP 0x1001E464
+// "lb_Exit"
+// STRING: MAP 0x1001E46C
+// "MainMap"
+// STRING: MAP 0x1001E474
+// "lb_Menu"
+// STRING: MAP 0x1001E47C
+// "MainMap"
+// STRING: MAP 0x1001E484
+// "lb_Navigations"
+// STRING: MAP 0x1001E494
+// "MainMap"
+// STRING: MAP 0x1001E49C
+// "lb_SetAnchor"
+// STRING: MAP 0x1001E4AC
+// "MainMap"
+// STRING: MAP 0x1001E4B4
+// "EditDesc"
+// STRING: MAP 0x1001E4C0
+// "MainMap"
+// STRING: MAP 0x1001E4C8
+// "EditTime"
+// STRING: MAP 0x1001E4D4
+// "MainMap"
+// STRING: MAP 0x1001E4DC
+// "EditIsland"
+// STRING: MAP 0x1001E4E8
+// "MainMap"
+// STRING: MAP 0x1001E4F0
+// "EditAnchor"
+// STRING: MAP 0x1001E4FC
+// "MainMap"
+// STRING: MAP 0x1001E504
+// "scroll_islands"
+// STRING: MAP 0x1001E514
+// "MainMap"
+// STRING: MAP 0x1001E51C
+// "EditMessages"
+// STRING: MAP 0x1001E52C
+// "MainMap"
+// STRING: MAP 0x1001E534
+// "lb_Ok"
+// STRING: MAP 0x1001E53C
+// "MainMap"
+// STRING: MAP 0x1001E544
+// "lb_Yes"
+// STRING: MAP 0x1001E54C
+// "MainMap"
+// STRING: MAP 0x1001E554
+// "lb_No"
+// STRING: MAP 0x1001E55C
+// "MainMap"
+// STRING: MAP 0x1001E564
+// "lb_Yes1"
+// STRING: MAP 0x1001E56C
+// "MainMap"
+// STRING: MAP 0x1001E574
+// "lb_No1"
+// STRING: MAP 0x1001E57C
+// "MainMap"
+// STRING: MAP 0x1001E584
+// "lb_Continue"
+// STRING: MAP 0x1001E590
+// "MainMap"
+// STRING: MAP 0x1001E598
+// "lb_Sail2Island"
+// STRING: MAP 0x1001E5A8
+// "MainMap"
+// STRING: MAP 0x1001E5B0
+// "#t_MapArmada#"
+// STRING: MAP 0x1001E5C0
+// "#t_MapFleet#"
+// STRING: MAP 0x1001E5D0
+// "white_messages.tga"
+// STRING: MAP 0x1001E5E4
+// "map_message_sprite"
+// STRING: MAP 0x1001E5F8
+// "MainMap"
+// STRING: MAP 0x1001E600
+// "rb"
+// STRING: MAP 0x1001E604
+// "RESOURCE\\IMAGES\\MAP\\map.dat"
+// STRING: MAP 0x1001E620
+// "Error"
+// STRING: MAP 0x1001E628
+// "Init (DWORD*)_API_2D->SpriteLock(map_open) return < 10000"
+// STRING: MAP 0x1001E664
+// "t_HullStarted"
+// STRING: MAP 0x1001E674
+// "t_RigStarted"
+// STRING: MAP 0x1001E684
+// "t_CantRepairPlanks"
+// STRING: MAP 0x1001E698
+// "t_CantRepairSailcloth"
+// STRING: MAP 0x1001E6B0
+// "t_CantRepairDamages"
+// STRING: MAP 0x1001E6C4
+// "t_CantRepairSkill"
+// STRING: MAP 0x1001E6D8
+// "RESOURCE\\INI\\mapparam.ini"
+// STRING: MAP 0x1001E6F4
+// "pattern%d"
+// STRING: MAP 0x1001E700
+// "MapPatterns"
+// STRING: MAP 0x1001E70C
+// "%d,%d,%d,%d,%d,%d"
+// STRING: MAP 0x1001E720
+// "Pattern%s"
+// STRING: MAP 0x1001E72C
+// "map%d"
+// STRING: MAP 0x1001E734
+// ","
+// STRING: MAP 0x1001E738
+// "%d"
+// STRING: MAP 0x1001E73C
+// "%d,%d"
+// STRING: MAP 0x1001E744
+// "dxdy"
+// STRING: MAP 0x1001E74C
+// "PatternIsland"
+// STRING: MAP 0x1001E75C
+// "map%d"
+// STRING: MAP 0x1001E764
+// "PatternIsland"
+// STRING: MAP 0x1001E774
+// ","
+// STRING: MAP 0x1001E778
+// "%d"
+// STRING: MAP 0x1001E77C
+// "RESOURCE\\INI\\mapparam.ini"
+// STRING: MAP 0x1001E798
+// "%d"
+// STRING: MAP 0x1001E79C
+// "first_start"
+// STRING: MAP 0x1001E7A8
+// "Common"
+// STRING: MAP 0x1001E7B0
+// "%d"
+// STRING: MAP 0x1001E7B4
+// "nummessages"
+// STRING: MAP 0x1001E7C0
+// "Messages"
+// STRING: MAP 0x1001E7CC
+// "message%d"
+// STRING: MAP 0x1001E7D8
+// "Messages"
+// STRING: MAP 0x1001E7E4
+// "%d"
+// STRING: MAP 0x1001E7E8
+// ","
+// STRING: MAP 0x1001E7EC
+// "#months#"
+// STRING: MAP 0x1001E7F8
+// ","
+// STRING: MAP 0x1001E7FC
+// "RESOURCE\\INI\\mapparam.ini"
+// STRING: MAP 0x1001E818
+// "%f,%f"
+// STRING: MAP 0x1001E820
+// "pnt"
+// STRING: MAP 0x1001E824
+// "Common"
+// STRING: MAP 0x1001E82C
+// "%f,%f"
+// STRING: MAP 0x1001E834
+// "map_shift"
+// STRING: MAP 0x1001E840
+// "Common"
+// STRING: MAP 0x1001E848
+// "%d"
+// STRING: MAP 0x1001E84C
+// "crew_angry_event_message"
+// STRING: MAP 0x1001E868
+// "Common"
+// STRING: MAP 0x1001E870
+// "RESOURCE\\INI\\mapparam.ini"
+// STRING: MAP 0x1001E88C
+// "RESOURCE\\WORLDS\\islands_x.idf"
+// STRING: MAP 0x1001E8AC
+// "islands"
+// STRING: MAP 0x1001E8B4
+// "Islands"
+// STRING: MAP 0x1001E8BC
+// "name"
+// STRING: MAP 0x1001E8C4
+// "%d"
+// STRING: MAP 0x1001E8C8
+// ","
+// STRING: MAP 0x1001E8CC
+// "%d,%d,%d"
+// STRING: MAP 0x1001E8D8
+// "map_cell"
+// STRING: MAP 0x1001E8E4
+// "class"
+// STRING: MAP 0x1001E8EC
+// "town"
+// STRING: MAP 0x1001E8F4
+// "%d"
+// STRING: MAP 0x1001E8F8
+// "nation"
+// STRING: MAP 0x1001E900
+// "RESOURCE\\TEXTS\\%s\\GOODS\\ISLANDS\\%s.txt"
+// STRING: MAP 0x1001E928
+// "RESOURCE\\TEXTS\\%s\\GOODS\\ISLANDS\\%s.nme"
+// STRING: MAP 0x1001E950
+// "RESOURCE\\INI\\mapparam.ini"
+// STRING: MAP 0x1001E96C
+// "%d"
+// STRING: MAP 0x1001E970
+// "numanchors"
+// STRING: MAP 0x1001E97C
+// "Anchors"
+// STRING: MAP 0x1001E984
+// "anchor%d"
+// STRING: MAP 0x1001E990
+// "Anchors"
+// STRING: MAP 0x1001E998
+// "%d"
+// STRING: MAP 0x1001E99C
+// "\""
+// STRING: MAP 0x1001E9A0
+// "\""
+// STRING: MAP 0x1001E9A4
+// "Error"
+// STRING: MAP 0x1001E9AC
+// "ShowIslandCell (DWORD*)_API_2D->SpriteLock(sprite) return < 10000"
+// STRING: MAP 0x1001E9F0
+// "Error"
+// STRING: MAP 0x1001E9F8
+// "ShowIslandCell (DWORD*)_API_2D->SpriteLock(map_open) return < 10000"
+// STRING: MAP 0x1001EA3C
+// "Error"
+// STRING: MAP 0x1001EA44
+// "ShowCell (DWORD*)_API_2D->SpriteLock(sprite) return < 10000"
+// STRING: MAP 0x1001EA80
+// "Error"
+// STRING: MAP 0x1001EA88
+// "ShowCell (DWORD*)_API_2D->SpriteLock(map_open) return < 10000"
+// STRING: MAP 0x1001EAC8
+// "avilia"
+// STRING: MAP 0x1001EAD0
+// "Belflor"
+// STRING: MAP 0x1001EAD8
+// "Highrock"
+// STRING: MAP 0x1001EAE4
+// "Map"
+// STRING: MAP 0x1001EAE8
+// "Map"
+// STRING: MAP 0x1001EAEC
+// "sll"
+// STRING: MAP 0x1001EAF0
+// "Planks"
+// STRING: MAP 0x1001EAF8
+// "Sailcloth"
+// STRING: MAP 0x1001EB04
+// "%s\x0a"
+// STRING: MAP 0x1001EB08
+// "%s\x0a"
+// STRING: MAP 0x1001EB0C
+// "%s\x0a"
+// STRING: MAP 0x1001EB10
+// "%s\x0a"
+// STRING: MAP 0x1001EB14
+// "CMainMap::StartNewSector(long island); api_core == NULL"
+// STRING: MAP 0x1001EB4C
+// "s"
+// STRING: MAP 0x1001EB50
+// "s"
+// STRING: MAP 0x1001EB54
+// "s"
+// STRING: MAP 0x1001EB58
+// "#map%s#"
+// STRING: MAP 0x1001EB60
+// "#map%s#"
+// STRING: MAP 0x1001EB68
+// "mapattack"
+// STRING: MAP 0x1001EB74
+// "mapattack"
+// STRING: MAP 0x1001EB80
+// "mapenemy"
+// STRING: MAP 0x1001EB8C
+// "mapship"
+// STRING: MAP 0x1001EB94
+// "mapattack"
+// STRING: MAP 0x1001EBA0
+// "mapship"
+// STRING: MAP 0x1001EBA8
+// "mapattack"
+// STRING: MAP 0x1001EBB4
+// "mapenemy"
+// STRING: MAP 0x1001EBC0
+// "#MapMessageWAR#"
+// STRING: MAP 0x1001EBD0
+// "#map%s#"
+// STRING: MAP 0x1001EBD8
+// "#map%s#"
+// STRING: MAP 0x1001EBE0
+// "#map%s1#"
+// STRING: MAP 0x1001EBEC
+// "#MapMessageShips#"
+// STRING: MAP 0x1001EC00
+// "#mapships_%d#"
+// STRING: MAP 0x1001EC10
+// "#pattern%d#"
+// STRING: MAP 0x1001EC1C
+// "#MapMessageAttack#"
+// STRING: MAP 0x1001EC30
+// "#attack%d#"
+// STRING: MAP 0x1001EC3C
+// "#map%s#"
+// STRING: MAP 0x1001EC44
+// "#map%s#"
+// STRING: MAP 0x1001EC4C
+// "#MapparamIslandNoNation#"
+// STRING: MAP 0x1001EC68
+// "mapisland"
+// STRING: MAP 0x1001EC74
+// "%d %s"
+// STRING: MAP 0x1001EC7C
+// "pm"
+// STRING: MAP 0x1001EC80
+// "am"
+// STRING: MAP 0x1001EC84
+// "%d %s\x0a%d:0%d %s"
+// STRING: MAP 0x1001EC94
+// "pm"
+// STRING: MAP 0x1001EC98
+// "am"
+// STRING: MAP 0x1001EC9C
+// "%d %s\x0a%d:%d %s"
+// STRING: MAP 0x1001ECAC
+// "mapweek"
+// STRING: MAP 0x1001ECB4
+// "WICKED"
+// STRING: MAP 0x1001ECBC
+// "%s"
+// STRING: MAP 0x1001ECC0
+// "WICKED"
+// STRING: MAP 0x1001ECC8
+// "%s"
+// STRING: MAP 0x1001ECCC
+// "click"
+// STRING: MAP 0x1001ECD4
+// "click"
+// STRING: MAP 0x1001ECDC
+// "click"
+// STRING: MAP 0x1001ECE4
+// "click"
+// STRING: MAP 0x1001ECEC
+// "mapevent2"
+// STRING: MAP 0x1001ECF8
+// "pay_yes"
+// STRING: MAP 0x1001ED00
+// "pay_no"
+// STRING: MAP 0x1001ED08
+// "BuntR1"
+// STRING: MAP 0x1001ED10
+// "s"
+// STRING: MAP 0x1001ED14
+// "s"
+// STRING: MAP 0x1001ED18
+// "%s"
+// STRING: MAP 0x1001ED1C
+// "%s"
+// STRING: MAP 0x1001ED20
+// "yakor"
+// STRING: MAP 0x1001ED50
+// ".PAX"
 // GLOBAL: MAP 0x1001ED58
 char g_buttonSuffixes[4][20] = { "-nor", "-hi", "-down", "-dis" };
 // GLOBAL: MAP 0x1001EDA8
 int g_activeMapIndex = -1;
 // GLOBAL: MAP 0x1001EDAC
 int g_unk_1edac = -1;
-// GLOBAL: MAP 0x1001EEA0
-char g_mapIniPath[21] = "RESOURCE\\INI\\map.ini";
-// GLOBAL: MAP 0x1001EEB8
-char g_mapIniNotFoundMessage[30] = "ERROR: Not found INI\\map.ini\x0a";
-// GLOBAL: MAP 0x1001EED8
-char g_pathKey[5] = "PATH";
-// GLOBAL: MAP 0x1001EEE0
-char g_commonSectionPath[7] = "Common";
-// GLOBAL: MAP 0x1001EEE8
-char g_cursorKey[7] = "cursor";
-// GLOBAL: MAP 0x1001EEF0
-char g_commonSectionCursor[7] = "Common";
-// GLOBAL: MAP 0x1001EEF8
-char g_shadowTextureFile[14] = "trans_137.tga";
-// GLOBAL: MAP 0x1001EF08
-char g_highlightTextureFile[14] = "white_137.tga";
-// GLOBAL: MAP 0x1001EF18
-char g_scrollUpKey[10] = "scroll_up";
-// GLOBAL: MAP 0x1001EF24
-char g_commonSectionScrollUp[7] = "Common";
-// GLOBAL: MAP 0x1001EF2C
-char g_scrollUpNormalSuffix[9] = "-nor.tga";
-// GLOBAL: MAP 0x1001EF38
-char g_scrollUpHighlightSuffix[8] = "-hi.tga";
-// GLOBAL: MAP 0x1001EF40
-char g_scrollUpPressedSuffix[10] = "-down.tga";
-// GLOBAL: MAP 0x1001EF4C
-char g_scrollDownKey[12] = "scroll_down";
-// GLOBAL: MAP 0x1001EF58
-char g_commonSectionScrollDown[7] = "Common";
-// GLOBAL: MAP 0x1001EF60
-char g_scrollDownNormalSuffix[9] = "-nor.tga";
-// GLOBAL: MAP 0x1001EF6C
-char g_scrollDownHighlightSuffix[8] = "-hi.tga";
-// GLOBAL: MAP 0x1001EF74
-char g_scrollDownPressedSuffix[10] = "-down.tga";
-// GLOBAL: MAP 0x1001EF80
-char g_scrollThumbKeyFormat[16] = "scroll_polzun%d";
-// GLOBAL: MAP 0x1001EF90
-char g_commonSectionScrollThumb[7] = "Common";
-// GLOBAL: MAP 0x1001EF98
-char g_faceTextureFormat[17] = "FACES\\face%d.tga";
-// GLOBAL: MAP 0x1001EFAC
-char g_nationColorKeyFormat[9] = "Color_%s";
-// GLOBAL: MAP 0x1001EFB8
-char g_commonSectionNationColor[7] = "Common";
-// GLOBAL: MAP 0x1001EFC0
-char g_frameTextureFormatUnused[16] = "frames\\%s%d.tga";
-// GLOBAL: MAP 0x1001EFD0
-char g_decorFrameTextureFormatUnused[22] = "frames\\decor\\%s%d.tga";
-// GLOBAL: MAP 0x1001EFE8
-char g_rectFormatUnused1[12] = "%d,%d,%d,%d";
-// GLOBAL: MAP 0x1001EFF4
-char g_layoutRectFormat[15] = "%d,%d,%d,%d,%d";
-// GLOBAL: MAP 0x1001F004
-char g_mapMessageName[4] = "map";
-// GLOBAL: MAP 0x1001F008
-char g_layoutXOffsetToken[4] = "xo:";
-// GLOBAL: MAP 0x1001F00C
-char g_layoutXoDelim[2] = ",";
-// GLOBAL: MAP 0x1001F010
-char g_layoutXOffsetFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F014
-char g_layoutYOffsetToken[4] = "yo:";
-// GLOBAL: MAP 0x1001F018
-char g_layoutYoDelim[2] = ",";
-// GLOBAL: MAP 0x1001F01C
-char g_layoutYOffsetFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F020
-char g_layoutLeftToken[4] = "xl:";
-// GLOBAL: MAP 0x1001F024
-char g_layoutXlDelim[2] = ",";
-// GLOBAL: MAP 0x1001F028
-char g_layoutLeftFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F02C
-char g_layoutTopToken[4] = "yl:";
-// GLOBAL: MAP 0x1001F030
-char g_layoutYlDelim[2] = ",";
-// GLOBAL: MAP 0x1001F034
-char g_layoutTopFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F038
-char g_layoutRightToken[4] = "xr:";
-// GLOBAL: MAP 0x1001F03C
-char g_layoutXrDelim[2] = ",";
-// GLOBAL: MAP 0x1001F040
-char g_layoutRightFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F044
-char g_layoutBottomToken[4] = "yr:";
-// GLOBAL: MAP 0x1001F048
-char g_layoutYrDelim[2] = ",";
-// GLOBAL: MAP 0x1001F04C
-char g_layoutBottomFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F050
-char g_formatFontToken[7] = "font:\"";
-// GLOBAL: MAP 0x1001F058
-char g_formatFontDelim[2] = ",";
-// GLOBAL: MAP 0x1001F05C
-char g_formatFontSizeFormat[6] = "%d,%d";
-// GLOBAL: MAP 0x1001F064
-char g_formatFileToken[7] = "file:\"";
-// GLOBAL: MAP 0x1001F06C
-char g_formatFileQuote[2] = "\"";
-// GLOBAL: MAP 0x1001F070
-char g_formatRgbToken[6] = "rgb:\"";
-// GLOBAL: MAP 0x1001F078
-char g_formatColorFormat[9] = "%d,%d,%d";
-// GLOBAL: MAP 0x1001F084
-char g_formatTextToken[6] = "txt:\"";
-// GLOBAL: MAP 0x1001F08C
-char g_formatTxtQuote[2] = "\"";
-// GLOBAL: MAP 0x1001F090
-char g_formatRunToken[6] = "run:\"";
-// GLOBAL: MAP 0x1001F098
-char g_formatRunQuote[2] = "\"";
-// GLOBAL: MAP 0x1001F09C
-char g_formatRgbFontToken[10] = "rgbfont:\"";
-// GLOBAL: MAP 0x1001F0A8
-char g_formatRgbFontColorFormat[9] = "%d,%d,%d";
-// GLOBAL: MAP 0x1001F0B4
-char g_textFontToken[7] = "font:\"";
-// GLOBAL: MAP 0x1001F0BC
-char g_textFontDelim[2] = ",";
-// GLOBAL: MAP 0x1001F0C0
-char g_textFontSizeFormat[6] = "%d,%d";
-// GLOBAL: MAP 0x1001F0C8
-char g_textTypeToken[6] = "type:";
-// GLOBAL: MAP 0x1001F0D0
-char g_textTypeDelim[2] = ",";
-// GLOBAL: MAP 0x1001F0D4
-char g_textTypeFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F0D8
-char g_textShadowToken[8] = "shadow:";
-// GLOBAL: MAP 0x1001F0E0
-char g_textShadowDelim[2] = ",";
-// GLOBAL: MAP 0x1001F0E4
-char g_textShadowFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F0E8
-char g_textDxToken[4] = "dx:";
-// GLOBAL: MAP 0x1001F0EC
-char g_textDxQuote[2] = "\"";
-// GLOBAL: MAP 0x1001F0F0
-char g_textDxFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F0F4
-char g_textDyToken[4] = "dy:";
-// GLOBAL: MAP 0x1001F0F8
-char g_textDyQuote[2] = "\"";
-// GLOBAL: MAP 0x1001F0FC
-char g_textDyFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F100
-char g_textRgbToken[6] = "rgb:\"";
-// GLOBAL: MAP 0x1001F108
-char g_textColorFormat[9] = "%d,%d,%d";
-// GLOBAL: MAP 0x1001F114
-char g_textRgb1Token[7] = "rgb1:\"";
-// GLOBAL: MAP 0x1001F11C
-char g_textColor2Format[9] = "%d,%d,%d";
-// GLOBAL: MAP 0x1001F128
-char g_unusedFontToken[7] = "font:\"";
-// GLOBAL: MAP 0x1001F134
-char g_unusedFontSizeFormat[6] = "%d,%d";
-// GLOBAL: MAP 0x1001F13C
-char g_unusedTextToken[6] = "txt:\"";
-// GLOBAL: MAP 0x1001F148
-char g_unusedDxToken[4] = "dx:";
-// GLOBAL: MAP 0x1001F150
-char g_unusedDxFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F154
-char g_unusedDyToken[4] = "dy:";
-// GLOBAL: MAP 0x1001F15C
-char g_unusedDyFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F160
-char g_unusedXOffsetToken[4] = "xo:";
-// GLOBAL: MAP 0x1001F164
-char g_unusedYOffsetToken[4] = "yo:";
-// GLOBAL: MAP 0x1001F168
-char g_unusedLeftToken[4] = "xl:";
-// GLOBAL: MAP 0x1001F16C
-char g_unusedTopToken[4] = "yl:";
-// GLOBAL: MAP 0x1001F170
-char g_unusedRightToken[4] = "xr:";
-// GLOBAL: MAP 0x1001F174
-char g_unusedBottomToken[4] = "yr:";
-// GLOBAL: MAP 0x1001F178
-char g_unusedRgbToken[6] = "rgb:\"";
-// GLOBAL: MAP 0x1001F180
-char g_unusedColorFormat[9] = "%d,%d,%d";
-// GLOBAL: MAP 0x1001F18C
-char g_unusedRgbFontToken[10] = "rgbfont:\"";
-// GLOBAL: MAP 0x1001F198
-char g_unusedRgbFontColorFormat[9] = "%d,%d,%d";
-// GLOBAL: MAP 0x1001F1A4
-char g_unusedFormatInt1[3] = "%d";
-// GLOBAL: MAP 0x1001F1A8
-char g_unusedFormatInt2[3] = "%d";
-// GLOBAL: MAP 0x1001F1AC
-char g_buttonFontToken[7] = "font:\"";
-// GLOBAL: MAP 0x1001F1B4
-char g_buttonFontDelim[2] = ",";
-// GLOBAL: MAP 0x1001F1B8
-char g_buttonFontSizeFormat[6] = "%d,%d";
-// GLOBAL: MAP 0x1001F1C0
-char g_buttonFileToken[7] = "file:\"";
-// GLOBAL: MAP 0x1001F1C8
-char g_buttonFileQuote[2] = "\"";
-// GLOBAL: MAP 0x1001F1CC
-char g_buttonTextureFormat[9] = "%s%s.tga";
-// GLOBAL: MAP 0x1001F1D8
-char g_buttonTypeToken[6] = "type:";
-// GLOBAL: MAP 0x1001F1E0
-char g_buttonTypeDelim[2] = ",";
-// GLOBAL: MAP 0x1001F1E4
-char g_buttonTypeFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F1E8
-char g_buttonCaption2Token[7] = "txt1:\"";
-// GLOBAL: MAP 0x1001F1F0
-char g_buttonCaption2Quote[2] = "\"";
-// GLOBAL: MAP 0x1001F1F4
-char g_buttonCaptionToken[6] = "txt:\"";
-// GLOBAL: MAP 0x1001F1FC
-char g_buttonCaptionQuote[2] = "\"";
-// GLOBAL: MAP 0x1001F200
-char g_buttonWideCaptionFormat[5] = "A%sA";
-// GLOBAL: MAP 0x1001F208
-char g_buttonNarrowCaptionFormat[3] = "%s";
-// GLOBAL: MAP 0x1001F20C
-char g_buttonDxToken[4] = "dx:";
-// GLOBAL: MAP 0x1001F210
-char g_buttonDxFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F214
-char g_buttonDyToken[4] = "dy:";
-// GLOBAL: MAP 0x1001F218
-char g_buttonDyFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F21C
-char g_buttonRunToken[6] = "run:\"";
-// GLOBAL: MAP 0x1001F224
-char g_buttonRunQuote[2] = "\"";
-// GLOBAL: MAP 0x1001F228
-char g_buttonNormalColorToken[7] = "rgbn:\"";
-// GLOBAL: MAP 0x1001F230
-char g_buttonNormalColorFormat[9] = "%d,%d,%d";
-// GLOBAL: MAP 0x1001F23C
-char g_buttonActiveColorToken[7] = "rgba:\"";
-// GLOBAL: MAP 0x1001F244
-char g_buttonActiveColorFormat[9] = "%d,%d,%d";
-// GLOBAL: MAP 0x1001F250
-char g_buttonDisabledColorToken[7] = "rgbd:\"";
-// GLOBAL: MAP 0x1001F258
-char g_buttonDisabledColorFormat[9] = "%d,%d,%d";
-// GLOBAL: MAP 0x1001F264
-char g_buttonInactiveColorToken[7] = "rgbi:\"";
-// GLOBAL: MAP 0x1001F26C
-char g_buttonInactiveColorFormat[9] = "%d,%d,%d";
-// GLOBAL: MAP 0x1001F278
-char g_buttonRgbFontToken[10] = "rgbfont:\"";
-// GLOBAL: MAP 0x1001F284
-char g_buttonRgbFontColorFormat[9] = "%d,%d,%d";
-// GLOBAL: MAP 0x1001F290
-char g_stringFormatUnused1[3] = "%s";
-// GLOBAL: MAP 0x1001F294
-char g_stringFormatUnused2[3] = "%s";
-// GLOBAL: MAP 0x1001F298
-char g_textBoxLayoutFormat[24] = "%d,%d,%d,%d,%d,%d,%d,%d";
+// STRING: MAP 0x1001EEA0
+// "RESOURCE\\INI\\map.ini"
+// STRING: MAP 0x1001EEB8
+// "ERROR: Not found INI\\map.ini\x0a"
+// STRING: MAP 0x1001EED8
+// "PATH"
+// STRING: MAP 0x1001EEE0
+// "Common"
+// STRING: MAP 0x1001EEE8
+// "cursor"
+// STRING: MAP 0x1001EEF0
+// "Common"
+// STRING: MAP 0x1001EEF8
+// "trans_137.tga"
+// STRING: MAP 0x1001EF08
+// "white_137.tga"
+// STRING: MAP 0x1001EF18
+// "scroll_up"
+// STRING: MAP 0x1001EF24
+// "Common"
+// STRING: MAP 0x1001EF2C
+// "-nor.tga"
+// STRING: MAP 0x1001EF38
+// "-hi.tga"
+// STRING: MAP 0x1001EF40
+// "-down.tga"
+// STRING: MAP 0x1001EF4C
+// "scroll_down"
+// STRING: MAP 0x1001EF58
+// "Common"
+// STRING: MAP 0x1001EF60
+// "-nor.tga"
+// STRING: MAP 0x1001EF6C
+// "-hi.tga"
+// STRING: MAP 0x1001EF74
+// "-down.tga"
+// STRING: MAP 0x1001EF80
+// "scroll_polzun%d"
+// STRING: MAP 0x1001EF90
+// "Common"
+// STRING: MAP 0x1001EF98
+// "FACES\\face%d.tga"
+// STRING: MAP 0x1001EFAC
+// "Color_%s"
+// STRING: MAP 0x1001EFB8
+// "Common"
+// STRING: MAP 0x1001EFC0
+// "frames\\%s%d.tga"
+// STRING: MAP 0x1001EFD0
+// "frames\\decor\\%s%d.tga"
+// STRING: MAP 0x1001EFE8
+// "%d,%d,%d,%d"
+// STRING: MAP 0x1001EFF4
+// "%d,%d,%d,%d,%d"
+// STRING: MAP 0x1001F004
+// "map"
+// STRING: MAP 0x1001F008
+// "xo:"
+// STRING: MAP 0x1001F00C
+// ","
+// STRING: MAP 0x1001F010
+// "%d"
+// STRING: MAP 0x1001F014
+// "yo:"
+// STRING: MAP 0x1001F018
+// ","
+// STRING: MAP 0x1001F01C
+// "%d"
+// STRING: MAP 0x1001F020
+// "xl:"
+// STRING: MAP 0x1001F024
+// ","
+// STRING: MAP 0x1001F028
+// "%d"
+// STRING: MAP 0x1001F02C
+// "yl:"
+// STRING: MAP 0x1001F030
+// ","
+// STRING: MAP 0x1001F034
+// "%d"
+// STRING: MAP 0x1001F038
+// "xr:"
+// STRING: MAP 0x1001F03C
+// ","
+// STRING: MAP 0x1001F040
+// "%d"
+// STRING: MAP 0x1001F044
+// "yr:"
+// STRING: MAP 0x1001F048
+// ","
+// STRING: MAP 0x1001F04C
+// "%d"
+// STRING: MAP 0x1001F050
+// "font:\""
+// STRING: MAP 0x1001F058
+// ","
+// STRING: MAP 0x1001F05C
+// "%d,%d"
+// STRING: MAP 0x1001F064
+// "file:\""
+// STRING: MAP 0x1001F06C
+// "\""
+// STRING: MAP 0x1001F070
+// "rgb:\""
+// STRING: MAP 0x1001F078
+// "%d,%d,%d"
+// STRING: MAP 0x1001F084
+// "txt:\""
+// STRING: MAP 0x1001F08C
+// "\""
+// STRING: MAP 0x1001F090
+// "run:\""
+// STRING: MAP 0x1001F098
+// "\""
+// STRING: MAP 0x1001F09C
+// "rgbfont:\""
+// STRING: MAP 0x1001F0A8
+// "%d,%d,%d"
+// STRING: MAP 0x1001F0B4
+// "font:\""
+// STRING: MAP 0x1001F0BC
+// ","
+// STRING: MAP 0x1001F0C0
+// "%d,%d"
+// STRING: MAP 0x1001F0C8
+// "type:"
+// STRING: MAP 0x1001F0D0
+// ","
+// STRING: MAP 0x1001F0D4
+// "%d"
+// STRING: MAP 0x1001F0D8
+// "shadow:"
+// STRING: MAP 0x1001F0E0
+// ","
+// STRING: MAP 0x1001F0E4
+// "%d"
+// STRING: MAP 0x1001F0E8
+// "dx:"
+// STRING: MAP 0x1001F0EC
+// "\""
+// STRING: MAP 0x1001F0F0
+// "%d"
+// STRING: MAP 0x1001F0F4
+// "dy:"
+// STRING: MAP 0x1001F0F8
+// "\""
+// STRING: MAP 0x1001F0FC
+// "%d"
+// STRING: MAP 0x1001F100
+// "rgb:\""
+// STRING: MAP 0x1001F108
+// "%d,%d,%d"
+// STRING: MAP 0x1001F114
+// "rgb1:\""
+// STRING: MAP 0x1001F11C
+// "%d,%d,%d"
+// STRING: MAP 0x1001F128
+// "font:\""
+// STRING: MAP 0x1001F134
+// "%d,%d"
+// STRING: MAP 0x1001F13C
+// "txt:\""
+// STRING: MAP 0x1001F148
+// "dx:"
+// STRING: MAP 0x1001F150
+// "%d"
+// STRING: MAP 0x1001F154
+// "dy:"
+// STRING: MAP 0x1001F15C
+// "%d"
+// STRING: MAP 0x1001F160
+// "xo:"
+// STRING: MAP 0x1001F164
+// "yo:"
+// STRING: MAP 0x1001F168
+// "xl:"
+// STRING: MAP 0x1001F16C
+// "yl:"
+// STRING: MAP 0x1001F170
+// "xr:"
+// STRING: MAP 0x1001F174
+// "yr:"
+// STRING: MAP 0x1001F178
+// "rgb:\""
+// STRING: MAP 0x1001F180
+// "%d,%d,%d"
+// STRING: MAP 0x1001F18C
+// "rgbfont:\""
+// STRING: MAP 0x1001F198
+// "%d,%d,%d"
+// STRING: MAP 0x1001F1A4
+// "%d"
+// STRING: MAP 0x1001F1A8
+// "%d"
+// STRING: MAP 0x1001F1AC
+// "font:\""
+// STRING: MAP 0x1001F1B4
+// ","
+// STRING: MAP 0x1001F1B8
+// "%d,%d"
+// STRING: MAP 0x1001F1C0
+// "file:\""
+// STRING: MAP 0x1001F1C8
+// "\""
+// STRING: MAP 0x1001F1CC
+// "%s%s.tga"
+// STRING: MAP 0x1001F1D8
+// "type:"
+// STRING: MAP 0x1001F1E0
+// ","
+// STRING: MAP 0x1001F1E4
+// "%d"
+// STRING: MAP 0x1001F1E8
+// "txt1:\""
+// STRING: MAP 0x1001F1F0
+// "\""
+// STRING: MAP 0x1001F1F4
+// "txt:\""
+// STRING: MAP 0x1001F1FC
+// "\""
+// STRING: MAP 0x1001F200
+// "A%sA"
+// STRING: MAP 0x1001F208
+// "%s"
+// STRING: MAP 0x1001F20C
+// "dx:"
+// STRING: MAP 0x1001F210
+// "%d"
+// STRING: MAP 0x1001F214
+// "dy:"
+// STRING: MAP 0x1001F218
+// "%d"
+// STRING: MAP 0x1001F21C
+// "run:\""
+// STRING: MAP 0x1001F224
+// "\""
+// STRING: MAP 0x1001F228
+// "rgbn:\""
+// STRING: MAP 0x1001F230
+// "%d,%d,%d"
+// STRING: MAP 0x1001F23C
+// "rgba:\""
+// STRING: MAP 0x1001F244
+// "%d,%d,%d"
+// STRING: MAP 0x1001F250
+// "rgbd:\""
+// STRING: MAP 0x1001F258
+// "%d,%d,%d"
+// STRING: MAP 0x1001F264
+// "rgbi:\""
+// STRING: MAP 0x1001F26C
+// "%d,%d,%d"
+// STRING: MAP 0x1001F278
+// "rgbfont:\""
+// STRING: MAP 0x1001F284
+// "%d,%d,%d"
+// STRING: MAP 0x1001F290
+// "%s"
+// STRING: MAP 0x1001F294
+// "%s"
+// STRING: MAP 0x1001F298
+// "%d,%d,%d,%d,%d,%d,%d,%d"
 // GLOBAL: MAP 0x1001F2B0
 char *g_monthNames[12] = {g_month_jan, g_month_feb, g_month_mar, g_month_apr, g_month_may, g_month_jun, g_month_jul, g_month_aug, g_month_sep, g_month_oct, g_month_nov, g_month_dec};
-// GLOBAL: MAP 0x1001F2E0
-char g_month_jan[8] = "January";
-// GLOBAL: MAP 0x1001F2E8
-char g_month_feb[9] = "February";
-// GLOBAL: MAP 0x1001F2F4
-char g_month_mar[6] = "March";
-// GLOBAL: MAP 0x1001F2FC
-char g_month_apr[6] = "April";
-// GLOBAL: MAP 0x1001F304
-char g_month_may[4] = "May";
-// GLOBAL: MAP 0x1001F308
-char g_month_jun[5] = "June";
-// GLOBAL: MAP 0x1001F310
-char g_month_jul[5] = "July";
-// GLOBAL: MAP 0x1001F318
-char g_month_aug[7] = "August";
-// GLOBAL: MAP 0x1001F320
-char g_month_sep[10] = "September";
-// GLOBAL: MAP 0x1001F32C
-char g_month_oct[8] = "October";
-// GLOBAL: MAP 0x1001F334
-char g_month_nov[9] = "November";
-// GLOBAL: MAP 0x1001F340
-char g_month_dec[9] = "December";
-// GLOBAL: MAP 0x1001F34C
-char g_dateFormat[17] = "%s %d, %d, %d.%d";
-// GLOBAL: MAP 0x1001F360
-char g_shipsIdfPath[26] = "RESOURCE\\WORLDS\\ships.idf";
-// GLOBAL: MAP 0x1001F37C
-char g_classKey[6] = "class";
-// GLOBAL: MAP 0x1001F384
-char g_shipClassFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F388
-char g_shipClassKey[6] = "class";
-// GLOBAL: MAP 0x1001F390
-char g_shipNameFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F394
-char g_shipNameKey[5] = "name";
-// GLOBAL: MAP 0x1001F39C
-char g_shipTypeKey[5] = "type";
-// GLOBAL: MAP 0x1001F3A4
-char g_shipCapacityFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F3A8
-char g_shipCapacityKey[9] = "capacity";
-// GLOBAL: MAP 0x1001F3B4
-char g_shipMaxCrewFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F3B8
-char g_shipMaxCrewKey[8] = "maxcrew";
-// GLOBAL: MAP 0x1001F3C0
-char g_shipMinCrewFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F3C4
-char g_shipMinCrewKey[8] = "mincrew";
-// GLOBAL: MAP 0x1001F3CC
-char g_shipLengthFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F3D0
-char g_shipLengthKey[7] = "length";
-// GLOBAL: MAP 0x1001F3D8
-char g_speedRateFormat[3] = "%f";
-// GLOBAL: MAP 0x1001F3DC
-char g_shipSpeedRateKey[10] = "speedrate";
-// GLOBAL: MAP 0x1001F3E8
-char g_turnRateFormat[3] = "%f";
-// GLOBAL: MAP 0x1001F3EC
-char g_shipTurnRateKey[9] = "turnrate";
-// GLOBAL: MAP 0x1001F3F8
-char g_shipHitPointFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F3FC
-char g_shipHitPointKey[9] = "hitpoint";
-// GLOBAL: MAP 0x1001F408
-char g_shipDraftFormat[6] = "%d,%d";
-// GLOBAL: MAP 0x1001F410
-char g_shipDraftKey[6] = "draft";
-// GLOBAL: MAP 0x1001F418
-char g_shipDamageMinFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F41C
-char g_shipDamageMinKey[10] = "damagemin";
-// GLOBAL: MAP 0x1001F428
-char g_shipCannonBackFormat[9] = "%d,%d,%d";
-// GLOBAL: MAP 0x1001F434
-char g_shipCannonBackKey[11] = "cannonback";
-// GLOBAL: MAP 0x1001F440
-char g_shipCannonForwardFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F444
-char g_shipCannonForwardKey[14] = "cannonforward";
-// GLOBAL: MAP 0x1001F454
-char g_shipCannonTotalFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F458
-char g_shipCannonTotalKey[13] = "cannonstotal";
-// GLOBAL: MAP 0x1001F468
-char g_shipBuyPriceFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F46C
-char g_shipBuyPriceKey[9] = "buyprice";
-// GLOBAL: MAP 0x1001F478
-char g_shipSellPriceFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F47C
-char g_shipSellPriceKey[10] = "sellprice";
-// GLOBAL: MAP 0x1001F488
-char g_shipWeaponTypeFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F48C
-char g_shipWeaponTypeKey[12] = "weapon_type";
-// GLOBAL: MAP 0x1001F498
-char g_shipDeckCannonsFormat[9] = "%d,%d,%d";
-// GLOBAL: MAP 0x1001F4A4
-char g_shipDeckCannonsKey[12] = "deckcannons";
-// GLOBAL: MAP 0x1001F4B0
-char g_shipFilenameKey[9] = "filename";
-// GLOBAL: MAP 0x1001F4BC
-char g_cannonsIdfPath[28] = "RESOURCE\\WORLDS\\cannons.idf";
-// GLOBAL: MAP 0x1001F4D8
-char g_cannonNameKey[5] = "name";
-// GLOBAL: MAP 0x1001F4E0
-char g_cannonFilenameLookupKey[9] = "filename";
-// GLOBAL: MAP 0x1001F4EC
-char g_cannonFireRangeFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F4F0
-char g_cannonFireRangeKey[10] = "firerange";
-// GLOBAL: MAP 0x1001F4FC
-char g_cannonDamageFormat[3] = "%f";
-// GLOBAL: MAP 0x1001F500
-char g_cannonDamageKey[7] = "damage";
-// GLOBAL: MAP 0x1001F508
-char g_cannonReloadTimeFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F50C
-char g_cannonReloadTimeKey[11] = "reloadtime";
-// GLOBAL: MAP 0x1001F518
-char g_cannonWeightFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F51C
-char g_cannonWeightKey[7] = "weight";
-// GLOBAL: MAP 0x1001F524
-char g_cannonPriceFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F528
-char g_cannonPriceKey[6] = "price";
-// GLOBAL: MAP 0x1001F530
-char g_cannonParamsFormat[15] = "%d,%d,%d,%d,%d";
-// GLOBAL: MAP 0x1001F540
-char g_cannonParamsKey[7] = "params";
-// GLOBAL: MAP 0x1001F548
-char g_cannonFilenameKey[9] = "filename";
-// GLOBAL: MAP 0x1001F554
-char g_shellsIdfPath[27] = "RESOURCE\\WORLDS\\shells.idf";
-// GLOBAL: MAP 0x1001F570
-char g_shellTypesKey[11] = "shelltypes";
-// GLOBAL: MAP 0x1001F57C
-char g_shellTypesFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F580
-char g_shellClassKey[6] = "class";
-// GLOBAL: MAP 0x1001F588
-char g_shellNameFormat[8] = "shell%d";
-// GLOBAL: MAP 0x1001F590
-char g_shellClassFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F594
-char g_shellHullKey[5] = "hull";
-// GLOBAL: MAP 0x1001F59C
-char g_shellHullFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F5A0
-char g_shellRiggingKey[8] = "rigging";
-// GLOBAL: MAP 0x1001F5A8
-char g_shellRiggingFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F5AC
-char g_shellCrewKey[5] = "crew";
-// GLOBAL: MAP 0x1001F5B4
-char g_shellCrewFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F5B8
-char g_shellWeightKey[7] = "weight";
-// GLOBAL: MAP 0x1001F5C0
-char g_shellWeightFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F5C4
-char g_shellBuyKey[4] = "buy";
-// GLOBAL: MAP 0x1001F5C8
-char g_shellBuyFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F5CC
-char g_shellSellKey[5] = "sell";
-// GLOBAL: MAP 0x1001F5D4
-char g_shellSellFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F5D8
-char g_shellRangeAdjustKey[12] = "rangeadjust";
-// GLOBAL: MAP 0x1001F5E4
-char g_shellFilenameKey[9] = "filename";
-// GLOBAL: MAP 0x1001F5F0
-char g_nationsIdfPath[28] = "RESOURCE\\WORLDS\\nations.idf";
-// GLOBAL: MAP 0x1001F60C
-char g_nationNameKey[5] = "name";
-// GLOBAL: MAP 0x1001F614
-char g_nationFilenameKey[9] = "filename";
-// GLOBAL: MAP 0x1001F620
-char g_nationTextKey[5] = "text";
-// GLOBAL: MAP 0x1001F628
-char g_nationMusicKey[6] = "music";
-// GLOBAL: MAP 0x1001F630
-char g_crewIdfPath[25] = "RESOURCE\\WORLDS\\crew.idf";
-// GLOBAL: MAP 0x1001F64C
-char g_crewTypesKey[10] = "crewtypes";
-// GLOBAL: MAP 0x1001F658
-char g_crewTypesFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F65C
-char g_crewClassKey[6] = "class";
-// GLOBAL: MAP 0x1001F664
-char g_crewNameFormat[7] = "crew%d";
-// GLOBAL: MAP 0x1001F66C
-char g_crewClassFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F670
-char g_crewBuyKey[4] = "buy";
-// GLOBAL: MAP 0x1001F674
-char g_officersIdfPath[28] = "RESOURCE\\WORLDS\\officer.idf";
-// GLOBAL: MAP 0x1001F690
-char g_officerNameKey[5] = "name";
-// GLOBAL: MAP 0x1001F698
-char g_officerClassFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F69C
-char g_officerClassKey[6] = "class";
-// GLOBAL: MAP 0x1001F6A4
-char g_officerShipClassFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F6A8
-char g_officerShipClassKey[10] = "shipclass";
-// GLOBAL: MAP 0x1001F6B4
-char g_officerGradationFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F6B8
-char g_officerGradationKey[10] = "gradation";
-// GLOBAL: MAP 0x1001F6C4
-char g_officerMinFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F6C8
-char g_officerMinKey[4] = "min";
-// GLOBAL: MAP 0x1001F6CC
-char g_officerMaxFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F6D0
-char g_officerMaxKey[4] = "max";
-// GLOBAL: MAP 0x1001F6D4
-char g_officerSalaryFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F6D8
-char g_officerSalaryKey[7] = "Salary";
-// GLOBAL: MAP 0x1001F6E0
-char g_officerTextKey[5] = "text";
-// GLOBAL: MAP 0x1001F6E8
-char g_officerNoExitsTextKey[14] = "no_exits_text";
-// GLOBAL: MAP 0x1001F6F8
-char g_officerFilenameFormat[3] = "%s";
-// GLOBAL: MAP 0x1001F6FC
-char g_officerFilenameKey[9] = "filename";
-// GLOBAL: MAP 0x1001F708
-char g_defaultFieldValue[2] = "0";
-// GLOBAL: MAP 0x1001F70C
-char g_itemsIdfPath[26] = "RESOURCE\\WORLDS\\items.idf";
-// GLOBAL: MAP 0x1001F728
-char g_itemNameKey[5] = "name";
-// GLOBAL: MAP 0x1001F730
-char g_itemFilenameKey[9] = "filename";
-// GLOBAL: MAP 0x1001F73C
-char g_itemFilenameFormat[3] = "%s";
-// GLOBAL: MAP 0x1001F740
-char g_itemDescriptionKey[12] = "description";
-// GLOBAL: MAP 0x1001F74C
-char g_itemDescriptionFormat[3] = "%s";
-// GLOBAL: MAP 0x1001F750
-char g_skillsIdfPath[27] = "RESOURCE\\WORLDS\\skills.idf";
-// GLOBAL: MAP 0x1001F76C
-char g_skillNameKey[5] = "name";
-// GLOBAL: MAP 0x1001F774
-char g_skillFilenameFormat[3] = "%s";
-// GLOBAL: MAP 0x1001F778
-char g_skillFilenameKey[9] = "filename";
-// GLOBAL: MAP 0x1001F784
-char g_skillUpgradePerPointFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F788
-char g_skillUpgradePerPointKey[18] = "upgrade_per_point";
-// GLOBAL: MAP 0x1001F79C
-char g_skillMinValueFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F7A0
-char g_skillMinValueKey[10] = "min_value";
-// GLOBAL: MAP 0x1001F7AC
-char g_skillMaxValueFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F7B0
-char g_skillMaxValueKey[10] = "max_value";
-// GLOBAL: MAP 0x1001F7BC
-char g_skillTextFormat[3] = "%s";
-// GLOBAL: MAP 0x1001F7C0
-char g_skillTextKey[5] = "text";
-// GLOBAL: MAP 0x1001F7C8
-char g_islandsIdfPath[30] = "RESOURCE\\WORLDS\\islands_x.idf";
-// GLOBAL: MAP 0x1001F7E8
-char g_islandNameKey[5] = "name";
-// GLOBAL: MAP 0x1001F7F0
-char g_islandClassKey[6] = "class";
-// GLOBAL: MAP 0x1001F7F8
-char g_islandMapCellFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F7FC
-char g_islandMapCellKey[9] = "map_cell";
-// GLOBAL: MAP 0x1001F808
-char g_islandTypeFormat[9] = "%d,%d,%d";
-// GLOBAL: MAP 0x1001F814
-char g_islandTypeKey[5] = "type";
-// GLOBAL: MAP 0x1001F81C
-char g_islandTradeNameKey[11] = "trade_name";
-// GLOBAL: MAP 0x1001F828
-char g_islandTownKey[5] = "town";
-// GLOBAL: MAP 0x1001F830
-char g_islandNationFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F834
-char g_islandNationKey[7] = "nation";
-// GLOBAL: MAP 0x1001F83C
-char g_errorShipsIdf[24] = "ERROR: Check ships.idf\x0a";
-// GLOBAL: MAP 0x1001F854
-char g_errorCannonsIdf[26] = "ERROR: Check cannons.idf\x0a";
-// GLOBAL: MAP 0x1001F870
-char g_errorNationsIdf[26] = "ERROR: Check Nations.idf\x0a";
-// GLOBAL: MAP 0x1001F88C
-char g_errorOfficersIdf[27] = "ERROR: Check officers.idf\x0a";
-// GLOBAL: MAP 0x1001F8A8
-char g_errorItemsIdf[24] = "ERROR: Check items.idf\x0a";
-// GLOBAL: MAP 0x1001F8C0
-char g_errorSkillsIdf[25] = "ERROR: Check skills.idf\x0a";
-// GLOBAL: MAP 0x1001F8DC
-char g_errorIslandsIdf[28] = "ERROR: Check islands_x.idf\x0a";
-// GLOBAL: MAP 0x1001F8F8
-char g_buttonDefaultTitle[6] = "click";
-// GLOBAL: MAP 0x1001F900
-char g_lineHeightSampleText[5] = "ABCD";
-// GLOBAL: MAP 0x1001F908
-char g_wordBreakChars[17] = ".,;
-// GLOBAL: MAP 0x1001F91C
-char g_integerTextFormat[3] = "%d";
+// STRING: MAP 0x1001F2E0
+// "January"
+// STRING: MAP 0x1001F2E8
+// "February"
+// STRING: MAP 0x1001F2F4
+// "March"
+// STRING: MAP 0x1001F2FC
+// "April"
+// STRING: MAP 0x1001F304
+// "May"
+// STRING: MAP 0x1001F308
+// "June"
+// STRING: MAP 0x1001F310
+// "July"
+// STRING: MAP 0x1001F318
+// "August"
+// STRING: MAP 0x1001F320
+// "September"
+// STRING: MAP 0x1001F32C
+// "October"
+// STRING: MAP 0x1001F334
+// "November"
+// STRING: MAP 0x1001F340
+// "December"
+// STRING: MAP 0x1001F34C
+// "%s %d, %d, %d.%d"
+// STRING: MAP 0x1001F360
+// "RESOURCE\\WORLDS\\ships.idf"
+// STRING: MAP 0x1001F37C
+// "class"
+// STRING: MAP 0x1001F384
+// "%d"
+// STRING: MAP 0x1001F388
+// "class"
+// STRING: MAP 0x1001F390
+// "%d"
+// STRING: MAP 0x1001F394
+// "name"
+// STRING: MAP 0x1001F39C
+// "type"
+// STRING: MAP 0x1001F3A4
+// "%d"
+// STRING: MAP 0x1001F3A8
+// "capacity"
+// STRING: MAP 0x1001F3B4
+// "%d"
+// STRING: MAP 0x1001F3B8
+// "maxcrew"
+// STRING: MAP 0x1001F3C0
+// "%d"
+// STRING: MAP 0x1001F3C4
+// "mincrew"
+// STRING: MAP 0x1001F3CC
+// "%d"
+// STRING: MAP 0x1001F3D0
+// "length"
+// STRING: MAP 0x1001F3D8
+// "%f"
+// STRING: MAP 0x1001F3DC
+// "speedrate"
+// STRING: MAP 0x1001F3E8
+// "%f"
+// STRING: MAP 0x1001F3EC
+// "turnrate"
+// STRING: MAP 0x1001F3F8
+// "%d"
+// STRING: MAP 0x1001F3FC
+// "hitpoint"
+// STRING: MAP 0x1001F408
+// "%d,%d"
+// STRING: MAP 0x1001F410
+// "draft"
+// STRING: MAP 0x1001F418
+// "%d"
+// STRING: MAP 0x1001F41C
+// "damagemin"
+// STRING: MAP 0x1001F428
+// "%d,%d,%d"
+// STRING: MAP 0x1001F434
+// "cannonback"
+// STRING: MAP 0x1001F440
+// "%d"
+// STRING: MAP 0x1001F444
+// "cannonforward"
+// STRING: MAP 0x1001F454
+// "%d"
+// STRING: MAP 0x1001F458
+// "cannonstotal"
+// STRING: MAP 0x1001F468
+// "%d"
+// STRING: MAP 0x1001F46C
+// "buyprice"
+// STRING: MAP 0x1001F478
+// "%d"
+// STRING: MAP 0x1001F47C
+// "sellprice"
+// STRING: MAP 0x1001F488
+// "%d"
+// STRING: MAP 0x1001F48C
+// "weapon_type"
+// STRING: MAP 0x1001F498
+// "%d,%d,%d"
+// STRING: MAP 0x1001F4A4
+// "deckcannons"
+// STRING: MAP 0x1001F4B0
+// "filename"
+// STRING: MAP 0x1001F4BC
+// "RESOURCE\\WORLDS\\cannons.idf"
+// STRING: MAP 0x1001F4D8
+// "name"
+// STRING: MAP 0x1001F4E0
+// "filename"
+// STRING: MAP 0x1001F4EC
+// "%d"
+// STRING: MAP 0x1001F4F0
+// "firerange"
+// STRING: MAP 0x1001F4FC
+// "%f"
+// STRING: MAP 0x1001F500
+// "damage"
+// STRING: MAP 0x1001F508
+// "%d"
+// STRING: MAP 0x1001F50C
+// "reloadtime"
+// STRING: MAP 0x1001F518
+// "%d"
+// STRING: MAP 0x1001F51C
+// "weight"
+// STRING: MAP 0x1001F524
+// "%d"
+// STRING: MAP 0x1001F528
+// "price"
+// STRING: MAP 0x1001F530
+// "%d,%d,%d,%d,%d"
+// STRING: MAP 0x1001F540
+// "params"
+// STRING: MAP 0x1001F548
+// "filename"
+// STRING: MAP 0x1001F554
+// "RESOURCE\\WORLDS\\shells.idf"
+// STRING: MAP 0x1001F570
+// "shelltypes"
+// STRING: MAP 0x1001F57C
+// "%d"
+// STRING: MAP 0x1001F580
+// "class"
+// STRING: MAP 0x1001F588
+// "shell%d"
+// STRING: MAP 0x1001F590
+// "%d"
+// STRING: MAP 0x1001F594
+// "hull"
+// STRING: MAP 0x1001F59C
+// "%d"
+// STRING: MAP 0x1001F5A0
+// "rigging"
+// STRING: MAP 0x1001F5A8
+// "%d"
+// STRING: MAP 0x1001F5AC
+// "crew"
+// STRING: MAP 0x1001F5B4
+// "%d"
+// STRING: MAP 0x1001F5B8
+// "weight"
+// STRING: MAP 0x1001F5C0
+// "%d"
+// STRING: MAP 0x1001F5C4
+// "buy"
+// STRING: MAP 0x1001F5C8
+// "%d"
+// STRING: MAP 0x1001F5CC
+// "sell"
+// STRING: MAP 0x1001F5D4
+// "%d"
+// STRING: MAP 0x1001F5D8
+// "rangeadjust"
+// STRING: MAP 0x1001F5E4
+// "filename"
+// STRING: MAP 0x1001F5F0
+// "RESOURCE\\WORLDS\\nations.idf"
+// STRING: MAP 0x1001F60C
+// "name"
+// STRING: MAP 0x1001F614
+// "filename"
+// STRING: MAP 0x1001F620
+// "text"
+// STRING: MAP 0x1001F628
+// "music"
+// STRING: MAP 0x1001F630
+// "RESOURCE\\WORLDS\\crew.idf"
+// STRING: MAP 0x1001F64C
+// "crewtypes"
+// STRING: MAP 0x1001F658
+// "%d"
+// STRING: MAP 0x1001F65C
+// "class"
+// STRING: MAP 0x1001F664
+// "crew%d"
+// STRING: MAP 0x1001F66C
+// "%d"
+// STRING: MAP 0x1001F670
+// "buy"
+// STRING: MAP 0x1001F674
+// "RESOURCE\\WORLDS\\officer.idf"
+// STRING: MAP 0x1001F690
+// "name"
+// STRING: MAP 0x1001F698
+// "%d"
+// STRING: MAP 0x1001F69C
+// "class"
+// STRING: MAP 0x1001F6A4
+// "%d"
+// STRING: MAP 0x1001F6A8
+// "shipclass"
+// STRING: MAP 0x1001F6B4
+// "%d"
+// STRING: MAP 0x1001F6B8
+// "gradation"
+// STRING: MAP 0x1001F6C4
+// "%d"
+// STRING: MAP 0x1001F6C8
+// "min"
+// STRING: MAP 0x1001F6CC
+// "%d"
+// STRING: MAP 0x1001F6D0
+// "max"
+// STRING: MAP 0x1001F6D4
+// "%d"
+// STRING: MAP 0x1001F6D8
+// "Salary"
+// STRING: MAP 0x1001F6E0
+// "text"
+// STRING: MAP 0x1001F6E8
+// "no_exits_text"
+// STRING: MAP 0x1001F6F8
+// "%s"
+// STRING: MAP 0x1001F6FC
+// "filename"
+// STRING: MAP 0x1001F708
+// "0"
+// STRING: MAP 0x1001F70C
+// "RESOURCE\\WORLDS\\items.idf"
+// STRING: MAP 0x1001F728
+// "name"
+// STRING: MAP 0x1001F730
+// "filename"
+// STRING: MAP 0x1001F73C
+// "%s"
+// STRING: MAP 0x1001F740
+// "description"
+// STRING: MAP 0x1001F74C
+// "%s"
+// STRING: MAP 0x1001F750
+// "RESOURCE\\WORLDS\\skills.idf"
+// STRING: MAP 0x1001F76C
+// "name"
+// STRING: MAP 0x1001F774
+// "%s"
+// STRING: MAP 0x1001F778
+// "filename"
+// STRING: MAP 0x1001F784
+// "%d"
+// STRING: MAP 0x1001F788
+// "upgrade_per_point"
+// STRING: MAP 0x1001F79C
+// "%d"
+// STRING: MAP 0x1001F7A0
+// "min_value"
+// STRING: MAP 0x1001F7AC
+// "%d"
+// STRING: MAP 0x1001F7B0
+// "max_value"
+// STRING: MAP 0x1001F7BC
+// "%s"
+// STRING: MAP 0x1001F7C0
+// "text"
+// STRING: MAP 0x1001F7C8
+// "RESOURCE\\WORLDS\\islands_x.idf"
+// STRING: MAP 0x1001F7E8
+// "name"
+// STRING: MAP 0x1001F7F0
+// "class"
+// STRING: MAP 0x1001F7F8
+// "%d"
+// STRING: MAP 0x1001F7FC
+// "map_cell"
+// STRING: MAP 0x1001F808
+// "%d,%d,%d"
+// STRING: MAP 0x1001F814
+// "type"
+// STRING: MAP 0x1001F81C
+// "trade_name"
+// STRING: MAP 0x1001F828
+// "town"
+// STRING: MAP 0x1001F830
+// "%d"
+// STRING: MAP 0x1001F834
+// "nation"
+// STRING: MAP 0x1001F83C
+// "ERROR: Check ships.idf\x0a"
+// STRING: MAP 0x1001F854
+// "ERROR: Check cannons.idf\x0a"
+// STRING: MAP 0x1001F870
+// "ERROR: Check Nations.idf\x0a"
+// STRING: MAP 0x1001F88C
+// "ERROR: Check officers.idf\x0a"
+// STRING: MAP 0x1001F8A8
+// "ERROR: Check items.idf\x0a"
+// STRING: MAP 0x1001F8C0
+// "ERROR: Check skills.idf\x0a"
+// STRING: MAP 0x1001F8DC
+// "ERROR: Check islands_x.idf\x0a"
+// STRING: MAP 0x1001F8F8
+// "click"
+// STRING: MAP 0x1001F900
+// "ABCD"
+// STRING: MAP 0x1001F908
+// ".,;:\"'()^%$!?<>&"
+// STRING: MAP 0x1001F91C
+// "%d"
 // STRING: MAP 0x1001F920
 // "\\"
-// GLOBAL: MAP 0x1001F924
-char g_interfaceIniPathFormat[36] = "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
-// GLOBAL: MAP 0x1001F948
-char g_templateStartToken[2] = "#";
-// GLOBAL: MAP 0x1001F94C
-char g_templateDelimiter[2] = "#";
-// GLOBAL: MAP 0x1001F950
-char g_interfaceIniSection[5] = "main";
-// GLOBAL: MAP 0x1001F958
-char g_templateEndToken[2] = "#";
-// GLOBAL: MAP 0x1001F95C
-char g_localizedKeyFormatUnused[5] = "#%s#";
-// GLOBAL: MAP 0x1001F964
-char g_localizedKeyFormat[5] = "#%s#";
-// GLOBAL: MAP 0x1001F96C
-char g_appTokenStart[2] = "@";
-// GLOBAL: MAP 0x1001F970
-char g_appDelimiter[2] = "@";
-// GLOBAL: MAP 0x1001F974
-char g_appTokenEnd[2] = "@";
-// GLOBAL: MAP 0x1001F978
-char g_rectKeyFormat[12] = "%d,%d,%d,%d";
-// GLOBAL: MAP 0x1001F984
-char g_rectStringFormatUnused1[15] = "%d,%d,%d,%d,%s";
-// GLOBAL: MAP 0x1001F994
-char g_rectFormatUnused2[12] = "%d,%d,%d,%d";
-// GLOBAL: MAP 0x1001F9A0
-char g_rectStringFormatUnused2[15] = "%d,%d,%d,%d,%s";
-// GLOBAL: MAP 0x1001F9B0
-char g_pointKeyFormat[6] = "%d,%d";
-// GLOBAL: MAP 0x1001F9B8
-char g_fontInitErrorMessage[39] = "ERROR: Newfont - API || API2D == NULL\x0a";
-// GLOBAL: MAP 0x1001F9E0
-char g_iniResourceDir[14] = "RESOURCE\\INI\\";
-// GLOBAL: MAP 0x1001F9F0
-char g_fontsIniFilename[10] = "fonts.ini";
-// GLOBAL: MAP 0x1001F9FC
-char g_fontConfigFormat[12] = "%f,%d,%d,%s";
-// GLOBAL: MAP 0x1001FA08
-char g_boldFontName[8] = "seadogs";
+// STRING: MAP 0x1001F924
+// "RESOURCE\\TEXTS\\%s\\INI\\interface.ini"
+// STRING: MAP 0x1001F948
+// "#"
+// STRING: MAP 0x1001F94C
+// "#"
+// STRING: MAP 0x1001F950
+// "main"
+// STRING: MAP 0x1001F958
+// "#"
+// STRING: MAP 0x1001F95C
+// "#%s#"
+// STRING: MAP 0x1001F964
+// "#%s#"
+// STRING: MAP 0x1001F96C
+// "@"
+// STRING: MAP 0x1001F970
+// "@"
+// STRING: MAP 0x1001F974
+// "@"
+// STRING: MAP 0x1001F978
+// "%d,%d,%d,%d"
+// STRING: MAP 0x1001F984
+// "%d,%d,%d,%d,%s"
+// STRING: MAP 0x1001F994
+// "%d,%d,%d,%d"
+// STRING: MAP 0x1001F9A0
+// "%d,%d,%d,%d,%s"
+// STRING: MAP 0x1001F9B0
+// "%d,%d"
+// STRING: MAP 0x1001F9B8
+// "ERROR: Newfont - API || API2D == NULL\x0a"
+// STRING: MAP 0x1001F9E0
+// "RESOURCE\\INI\\"
+// STRING: MAP 0x1001F9F0
+// "fonts.ini"
+// STRING: MAP 0x1001F9FC
+// "%f,%d,%d,%s"
+// STRING: MAP 0x1001FA08
+// "seadogs"
 // GLOBAL: MAP 0x1001FA10
 int g_bgSurface = -1;
 // GLOBAL: MAP 0x1001FA14
@@ -1352,18 +1352,18 @@ int g_unk_1fa30 = 0;
 int g_unk_1fa34 = 0;
 // GLOBAL: MAP 0x1001FA38
 int g_unk_1fa38 = 0x10;
-// GLOBAL: MAP 0x1001FA3C
-char g_readMode[2] = "r";
-// GLOBAL: MAP 0x1001FA40
-char g_imageNameDelimiter[4] = ",";
-// GLOBAL: MAP 0x1001FA44
-char g_imageVariantNameFormat[5] = "%s%s";
-// GLOBAL: MAP 0x1001FA4C
-char g_imageVariantNameFormatUnused[5] = "%s%s";
-// GLOBAL: MAP 0x1001FA54
-char g_readBinaryMode[3] = "rb";
-// GLOBAL: MAP 0x1001FA58
-char g_writeBinaryModeUnused[4] = "w+b";
+// STRING: MAP 0x1001FA3C
+// "r"
+// STRING: MAP 0x1001FA40
+// ","
+// STRING: MAP 0x1001FA44
+// "%s%s"
+// STRING: MAP 0x1001FA4C
+// "%s%s"
+// STRING: MAP 0x1001FA54
+// "rb"
+// STRING: MAP 0x1001FA58
+// "w+b"
 
 // Module vtables.
 // VTABLE: MAP 0x1001B120

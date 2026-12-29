@@ -2,7 +2,7 @@
 
 Status: **CLOSED** (2026-12-18). `reccmp --nolib` reads Accuracy
 **100.00%**, Progress **100.00%**, Implemented **53/53**. All 53 function rows
-and all 5 vtables are raw exact at 100.00%; `datacmp` **326 variables / 0
+and all 5 vtables are raw exact at 100.00%; `datacmp` **13 variables / 0
 issues**; `verexp` empty; PE missed-method audit clean in the module code
 range. The final `SHIP_EDITOR::BuildUI` residue was closed by restoring the
 reference parameter order of `CreateEditControl` and
@@ -16,18 +16,18 @@ ABI- and instruction-identical.
 |---|---|
 | `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **100.00% (53 / 53)** |
 | exact rows | **53 / 53** function rows at 1.0; **5 / 5** vtables at 100.00%; 0 open rows |
-| `reccmp-datacmp --all --verbose` | **326 variables, 0 issues** |
+| `reccmp-datacmp --all --verbose` | **13 variables, 0 issues** (313 module string globals converted to direct literals / STRING markers) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `Entity` `0x1000f0d0`, `SHIP_EDITOR_IDF` `0x1000f0fc`, `SHIP_EDITOR_TIME` `0x1000f104`, `SHIP_EDITOR_STATE` `0x1000f108`, `SHIP_EDITOR` `0x1000f12c` |
 | `.text` | ref PE virtual size **`0xd29c`**, accepted/analysis **`0xd26a`**; analysis parity `.text 0xd26a bytes on both sides` (`build_debug_vc6.py --target TOOLS_SHIPEDITOR`) |
 | `.rdata` | ref **`0xb99`**, accepted **`0xb99`** (analysis **`0xba9`** from the debug-directory shift) |
-| `.data` | ref virtual **`0x393f8`**, ours **`0x393d8`**; all **326** GLOBAL variables (315 initialized string/table/months/weather objects at `0x10010040..0x10010c4c`, the two IDF scaling constants, and BSS globals) match by name (`datacmp` 0 issues); remaining 0x20 is CRT/library data closure |
+| `.data` | ref virtual **`0x393f8`**, ours **`0x393d8`**; the 13 remaining GLOBAL variables match by name (`datacmp` 0 issues), the 313 module string globals are direct literals catalogued as STRING markers, and the remaining 0x20 is CRT/library data closure |
 | `.reloc` | ref **`0x1148`**, ours **`0xfdc`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x6) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **`LIB-DIFF`** (ref 8 entries / ours 7, ref-only `0x0c1c7b` product 12 build 7291 x2; count diffs `0x10000` 54/53, `0xa1fe8` 91/86, `0x131f62` 5/3; `0x0b/8447` x6 match on both) |
 | target row | `tools/recon/targets.json`: minimal one-line cflags change from `[]` to `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` |
 | structure audit | module range `0x10001000..0x10005170` (first module `FUNCTION` through the last module body before the first `LIBRARY` marker): no unexplained span starts in the range (all 52 spans start at `0x10005429` or above, CRT/library); `structure_only_strong: 0`; the only outside-IDA structure starts are two weak starts `0x10007f13`, `0x1000af28` (0 strong) |
 | `blindspots` | 321 procedures, 321 annotated at start / 0 interior-only; documented-unannotated 0; blind 0 procedures / 0 bytes; `gap-unexplained: 2 (0 with non-padding bytes)`; Ghidra 222 procedures / 220 same-start / 101 IDA-only / 0 Ghidra-only; structure 1117 starts, 254 IDA starts reached, 256 confirmed, 2 outside-IDA (0 strong); span classes padding 3687B/28s, data 86B/3s, code 2024B/4s, unclassified 732B/17s (all outside module range) |
-| catalogue | `ref_inventory --check-catalogue`: exit 0, no missing module body; annotation has **53 FUNCTION**, **268 LIBRARY**, **326 GLOBAL**, **5 VTABLE** markers; the check lists the module bodies inventory classified `unknown`/`library` for review, accepted as marked |
+| catalogue | `ref_inventory --check-catalogue`: exit 0, no missing module body; annotation has **53 FUNCTION**, **268 LIBRARY**, **13 GLOBAL**, **313 STRING**, **5 VTABLE** markers; the check lists the module bodies inventory classified `unknown`/`library` for review, accepted as marked |
 
 ## Inventory and catalogue
 
@@ -126,11 +126,10 @@ BSS globals), `e_widgets.cpp` (widget-control helpers), and `f_main.cpp`
 (export, `SHIP_EDITOR` methods and `ProcessMessage`). Headers are
 `TOOLS_SHIPEDITOR.h` and the generated `TOOLS_SHIPEDITOR_strings.h`.
 
-- `a_data.cpp` reproduces the reference `.data` block
-  `0x10010040..0x10010c60`: 315 initialized objects (strings, format tables,
-  `g_months` pointer table, weather arrays, `g_eventOwner = -1`). Short
-  literals without IDA names are named `aL_*`, `aF_*`, `aDull`,
-  `aStorm`, `aHurricane`. BSS globals are `g_widgetApi`, `g_api`,
+- `a_data.cpp` retains the non-string initialized module globals
+  (`g_eventOwner = -1`, `g_months[12]` pointer table); the 313 module string
+  globals are direct literals at use sites / in reference table order and are
+  catalogued as `STRING` markers. BSS globals are `g_widgetApi`, `g_api`,
   `g_extraApi`, `g_world`, `g_shipEditorState`, `g_goods`, `g_items`,
   `g_emptyText1/2`.
 - Key layouts in `TOOLS_SHIPEDITOR.h`:

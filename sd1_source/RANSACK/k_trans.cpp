@@ -61,7 +61,7 @@ RansackTransfer::~RansackTransfer()
 void RansackTransfer::Create()
 {
     m_ui2d = new UI_2D(g_api, 0);
-    m_backgroundSurface = RansackLoadImage(g_ransackPath->GetKey(g_strTransfer_3, g_strBackground_3), g_pathPrefix);
+    m_backgroundSurface = RansackLoadImage(g_ransackPath->GetKey("Transfer", "background"), g_pathPrefix);
     m_offsetX = 0;
     m_offsetY = 0;
     m_ui2d->SetViewport(0, 0);
@@ -71,102 +71,102 @@ void RansackTransfer::Create()
     RansackBlitRect(secondSurface, m_backgroundSurface, reinterpret_cast<RECT *>(&g_screenLeft), 0);
     m_backgroundSurface = secondSurface;
     m_showFoundFlag = 1;
-    RansackParseFormat(g_strTransfer_4, g_strTitle0_2, m_backgroundSurface, &m_titles[63]);
+    RansackParseFormat("Transfer", "title0", m_backgroundSurface, &m_titles[63]);
 
     char Buffer[256];
     for (int i = 1; i < 64; ++i)
     {
-        sprintf(Buffer, g_strTitleD_2, i);
-        if (!RansackParseFormat(g_strTransfer_5, Buffer, m_backgroundSurface, &m_titles[i - 1]))
+        sprintf(Buffer, "title%d", i);
+        if (!RansackParseFormat("Transfer", Buffer, m_backgroundSurface, &m_titles[i - 1]))
             break;
     }
 
-    RansackCreateButton(g_strTransfer_6, g_strLbWOnboard, m_backgroundSurface, 3, 0, 15,
-                        (int)RansackTransferButtonNotify, (int)this, &m_slots[3], m_ui2d);
+    RansackCreateButton("Transfer", "lb_WOnboard", m_backgroundSurface, 3, 0, 15, (int)RansackTransferButtonNotify,
+                        (int)this, &m_slots[3], m_ui2d);
     UI_BUTTON_STATE *buttonState = reinterpret_cast<UI_BUTTON_STATE *>(m_slots[3].widget);
     memset(buttonState->surfaces, 0xFF, sizeof(buttonState->surfaces));
-    RansackCreateButton(g_strTransfer_7, g_strLbWAllowed, m_backgroundSurface, 4, 0, 15,
-                        (int)RansackTransferButtonNotify, (int)this, &m_slots[4], m_ui2d);
+    RansackCreateButton("Transfer", "lb_WAllowed", m_backgroundSurface, 4, 0, 15, (int)RansackTransferButtonNotify,
+                        (int)this, &m_slots[4], m_ui2d);
     buttonState = reinterpret_cast<UI_BUTTON_STATE *>(m_slots[4].widget);
     memset(buttonState->surfaces, 0xFF, sizeof(buttonState->surfaces));
-    RansackCreateButton(g_strTransfer_8, g_strLbExit_2, m_backgroundSurface, 0, 0, 15, (int)RansackTransferButtonNotify,
+    RansackCreateButton("Transfer", "lb_Exit", m_backgroundSurface, 0, 0, 15, (int)RansackTransferButtonNotify,
                         (int)this, &m_slots[0], m_ui2d);
-    RansackCreateButton(g_strTransfer_9, g_strLbLeft, m_backgroundSurface, 1, 0, 31, (int)RansackTransferButtonNotify,
+    RansackCreateButton("Transfer", "lb_Left", m_backgroundSurface, 1, 0, 31, (int)RansackTransferButtonNotify,
                         (int)this, &m_slots[1], m_ui2d);
-    RansackCreateButton(g_strTransfer_10, g_strLbRight, m_backgroundSurface, 2, 0, 31, (int)RansackTransferButtonNotify,
+    RansackCreateButton("Transfer", "lb_Right", m_backgroundSurface, 2, 0, 31, (int)RansackTransferButtonNotify,
                         (int)this, &m_slots[2], m_ui2d);
-    RansackCreateButton(g_strTransfer_11, g_strLbShips, m_backgroundSurface, 5, 0, 15, (int)RansackTransferButtonNotify,
+    RansackCreateButton("Transfer", "lb_Ships", m_backgroundSurface, 5, 0, 15, (int)RansackTransferButtonNotify,
                         (int)this, &m_slots[5], m_ui2d);
-    RansackCreateButton(g_strTransfer_12, g_strLbLoadAll, m_backgroundSurface, 7, 0, 15,
-                        (int)RansackTransferButtonNotify, (int)this, &m_slots[7], m_ui2d);
-    RansackCreateButton(g_strTransfer_13, g_strLbTovarUp, m_backgroundSurface, 8, 0, 31,
-                        (int)RansackTransferButtonNotify, (int)this, &m_slots[8], m_ui2d);
-    RansackCreateButton(g_strTransfer_14, g_strLbTovarDown, m_backgroundSurface, 9, 0, 31,
-                        (int)RansackTransferButtonNotify, (int)this, &m_slots[9], m_ui2d);
-    RansackCreateButton(g_strTransfer_15, g_strLbTovarUp1, m_backgroundSurface, 10, 0, 31,
-                        (int)RansackTransferButtonNotify, (int)this, &m_slots[10], m_ui2d);
-    RansackCreateButton(g_strTransfer_16, g_strLbTovarDown1, m_backgroundSurface, 11, 0, 31,
-                        (int)RansackTransferButtonNotify, (int)this, &m_slots[11], m_ui2d);
+    RansackCreateButton("Transfer", "lb_LoadAll", m_backgroundSurface, 7, 0, 15, (int)RansackTransferButtonNotify,
+                        (int)this, &m_slots[7], m_ui2d);
+    RansackCreateButton("Transfer", "lb_TovarUp", m_backgroundSurface, 8, 0, 31, (int)RansackTransferButtonNotify,
+                        (int)this, &m_slots[8], m_ui2d);
+    RansackCreateButton("Transfer", "lb_TovarDown", m_backgroundSurface, 9, 0, 31, (int)RansackTransferButtonNotify,
+                        (int)this, &m_slots[9], m_ui2d);
+    RansackCreateButton("Transfer", "lb_TovarUp1", m_backgroundSurface, 10, 0, 31, (int)RansackTransferButtonNotify,
+                        (int)this, &m_slots[10], m_ui2d);
+    RansackCreateButton("Transfer", "lb_TovarDown1", m_backgroundSurface, 11, 0, 31, (int)RansackTransferButtonNotify,
+                        (int)this, &m_slots[11], m_ui2d);
 
-    m_editDesc = (CEdit *)RansackCreateText(g_strTransfer_17, g_strEditDesc_2, m_backgroundSurface, 1,
+    m_editDesc = (CEdit *)RansackCreateText("Transfer", "EditDesc", m_backgroundSurface, 1,
                                             (int)RansackTransferEditNotify, (int)this, m_ui2d);
-    m_editChars = (CEdit *)RansackCreateText(g_strTransfer_18, g_strEditChars, m_backgroundSurface, 2,
+    m_editChars = (CEdit *)RansackCreateText("Transfer", "EditChars", m_backgroundSurface, 2,
                                              (int)RansackTransferEditNotify, (int)this, m_ui2d);
-    m_editOurMoney = (CEdit *)RansackCreateText(g_strTransfer_19, g_strEditOurMoney, m_backgroundSurface, 3,
+    m_editOurMoney = (CEdit *)RansackCreateText("Transfer", "EditOurMoney", m_backgroundSurface, 3,
                                                 (int)RansackTransferEditNotify, (int)this, m_ui2d);
-    m_editOurWeight = (CEdit *)RansackCreateText(g_strTransfer_20, g_strEditOurWeight, m_backgroundSurface, 3,
+    m_editOurWeight = (CEdit *)RansackCreateText("Transfer", "EditOurWeight", m_backgroundSurface, 3,
                                                  (int)RansackTransferEditNotify, (int)this, m_ui2d);
-    m_editOurCapacity = (CEdit *)RansackCreateText(g_strTransfer_21, g_strEditOurCapacity, m_backgroundSurface, 3,
+    m_editOurCapacity = (CEdit *)RansackCreateText("Transfer", "EditOurCapacity", m_backgroundSurface, 3,
                                                    (int)RansackTransferEditNotify, (int)this, m_ui2d);
-    m_editEnemyWeight = (CEdit *)RansackCreateText(g_strTransfer_22, g_strEditEnemyWeight, m_backgroundSurface, 3,
+    m_editEnemyWeight = (CEdit *)RansackCreateText("Transfer", "EditEnemyWeight", m_backgroundSurface, 3,
                                                    (int)RansackTransferEditNotify, (int)this, m_ui2d);
-    m_editEnemyCapacity = (CEdit *)RansackCreateText(g_strTransfer_23, g_strEditEnemyCapacity, m_backgroundSurface, 3,
+    m_editEnemyCapacity = (CEdit *)RansackCreateText("Transfer", "EditEnemyCapacity", m_backgroundSurface, 3,
                                                      (int)RansackTransferEditNotify, (int)this, m_ui2d);
 
-    RansackLoadLayoutRect(g_strTransfer_24, g_strRamka_2, -1, 0, 0, m_backgroundSurface, 0);
-    RansackLoadLayoutRect(g_strTransfer_25, g_strRamkaTavern, -1, 0, 0, m_backgroundSurface, 0);
-    RansackLoadLayoutRect(g_strTransfer_26, g_strRamkaShip, -1, 0, 0, m_backgroundSurface, 0);
-    g_ransackPath->GetRectKey(g_strTransfer_27, g_strRectTovar, m_rectTovarCoords, g_uiScaleX, g_uiScaleY);
+    RansackLoadLayoutRect("Transfer", "ramka", -1, 0, 0, m_backgroundSurface, 0);
+    RansackLoadLayoutRect("Transfer", "ramka_tavern", -1, 0, 0, m_backgroundSurface, 0);
+    RansackLoadLayoutRect("Transfer", "ramka_ship", -1, 0, 0, m_backgroundSurface, 0);
+    g_ransackPath->GetRectKey("Transfer", "rect_tovar", m_rectTovarCoords, g_uiScaleX, g_uiScaleY);
 
-    m_editShipTovars = (CEdit *)RansackCreateText(g_strTransfer_28, g_strEditShipTovars, m_backgroundSurface, 2,
+    m_editShipTovars = (CEdit *)RansackCreateText("Transfer", "EditShipTovars", m_backgroundSurface, 2,
                                                   (int)RansackTransferListNotify, (int)this, m_ui2d);
-    m_editShopTovars = (CEdit *)RansackCreateText(g_strTransfer_29, g_strEditShopTovars, m_backgroundSurface, 2,
+    m_editShopTovars = (CEdit *)RansackCreateText("Transfer", "EditShopTovars", m_backgroundSurface, 2,
                                                   (int)RansackTransferListNotify, (int)this, m_ui2d);
 
-    sscanf(g_ransackPath->GetKey(g_strTransfer_30, g_strPShipTovarName), g_strFormatInt_62, &m_xShipTovarName);
+    sscanf(g_ransackPath->GetKey("Transfer", "p_ShipTovarName"), "%d", &m_xShipTovarName);
     m_xShipTovarName = (int)(m_xShipTovarName * g_uiScaleX);
-    sscanf(g_ransackPath->GetKey(g_strTransfer_31, g_strPShipTovarName1), g_strFormatInt_63, &m_xShipTovarName1);
+    sscanf(g_ransackPath->GetKey("Transfer", "p_ShipTovarName1"), "%d", &m_xShipTovarName1);
     m_xShipTovarName1 = (int)(m_xShipTovarName1 * g_uiScaleX);
-    sscanf(g_ransackPath->GetKey(g_strTransfer_32, g_strPShipPrice), g_strFormatInt_64, &m_xShipPrice);
+    sscanf(g_ransackPath->GetKey("Transfer", "p_ShipPrice"), "%d", &m_xShipPrice);
     m_xShipPrice = (int)(m_xShipPrice * g_uiScaleX);
-    sscanf(g_ransackPath->GetKey(g_strTransfer_33, g_strPShipOnBoard), g_strFormatInt_65, &m_xShipOnBoard);
+    sscanf(g_ransackPath->GetKey("Transfer", "p_ShipOnBoard"), "%d", &m_xShipOnBoard);
     m_xShipOnBoard = (int)(m_xShipOnBoard * g_uiScaleX);
-    sscanf(g_ransackPath->GetKey(g_strTransfer_34, g_strPShopStore), g_strFormatInt_66, &m_xShopStore);
+    sscanf(g_ransackPath->GetKey("Transfer", "p_ShopStore"), "%d", &m_xShopStore);
     m_xShopStore = (int)(m_xShopStore * g_uiScaleX);
-    sscanf(g_ransackPath->GetKey(g_strTransfer_35, g_strPShopBuyPrice), g_strFormatInt_67, &m_xShopBuyPrice);
+    sscanf(g_ransackPath->GetKey("Transfer", "p_ShopBuyPrice"), "%d", &m_xShopBuyPrice);
     m_xShopBuyPrice = (int)(m_xShopBuyPrice * g_uiScaleX);
-    sscanf(g_ransackPath->GetKey(g_strTransfer_36, g_strPShopBalance), g_strFormatInt_68, &m_xShopBalance);
+    sscanf(g_ransackPath->GetKey("Transfer", "p_ShopBalance"), "%d", &m_xShopBalance);
     m_xShopBalance = (int)(m_xShopBalance * g_uiScaleX);
 
-    strcpy(m_moneyFormat, g_strRansackMoneyFound);
+    strcpy(m_moneyFormat, "#RansackMoneyFound#");
     g_ransackPath->ResolveTemplate(m_moneyFormat);
-    strcpy(m_itemFormat, g_strRansackItemFound);
+    strcpy(m_itemFormat, "#RansackItemFound#");
     g_ransackPath->ResolveTemplate(m_itemFormat);
-    strcpy(m_moreItemFormat, g_strRansackMoreItemFound);
+    strcpy(m_moreItemFormat, "#RansackMoreItemFound#");
     g_ransackPath->ResolveTemplate(m_moreItemFormat);
 
     IDF goodsIdf;
     IDF islandsIdf;
-    if (goodsIdf.Open(g_strResourceWorldsGoodsIdf) && islandsIdf.Open(g_strResourceWorldsIslandsXIdf_2))
+    if (goodsIdf.Open("RESOURCE\\WORLDS\\goods.idf") && islandsIdf.Open("RESOURCE\\WORLDS\\islands_x.idf"))
     {
         int bit = 0;
         int classMask = 0;
         if (strlen(TransferShipPlayer(g_ownShip)->m_islandName))
         {
-            int islandIndex = islandsIdf.FindRecord(g_strName_8, TransferShipPlayer(g_ownShip)->m_islandName);
+            int islandIndex = islandsIdf.FindRecord("name", TransferShipPlayer(g_ownShip)->m_islandName);
             if (islandIndex >= 0)
             {
-                strcpy(Buffer, islandsIdf.FindField(islandIndex, g_strType_5));
+                strcpy(Buffer, islandsIdf.FindField(islandIndex, "type"));
                 while (strlen(Buffer))
                 {
                     if (Buffer[strlen(Buffer) - 1] != '0')
@@ -182,55 +182,57 @@ void RansackTransfer::Create()
         char imageName[256];
         for (; itemIndex < 32; ++itemIndex)
         {
-            const char *itemName = goodsIdf.FindField(itemIndex, g_strName_9);
+            const char *itemName = goodsIdf.FindField(itemIndex, "name");
             if (!itemName)
                 break;
             strcpy(m_items[itemIndex].m_name, itemName);
-            const char *filename = goodsIdf.FindField(itemIndex, g_strFilename_9);
-            sprintf(Buffer, g_strResourceTextsGoodsGoodsTxt, TransferLocaleOverlay(g_gameInfo)->language, filename);
-            sprintf(imageName, g_strGoodsGoodsS64Tga, filename);
+            const char *filename = goodsIdf.FindField(itemIndex, "filename");
+            sprintf(Buffer, "RESOURCE\\TEXTS\\%s\\GOODS\\GOODS\\%s.txt", TransferLocaleOverlay(g_gameInfo)->language,
+                    filename);
+            sprintf(imageName, "GOODS\\GOODS\\%s64.tga", filename);
             int classValue;
-            sscanf(goodsIdf.FindField(itemIndex, g_strClass_7), g_strFormatInt_69, &classValue);
+            sscanf(goodsIdf.FindField(itemIndex, "class"), "%d", &classValue);
             RansackReadFile(Buffer, m_items[itemIndex].m_description, 0x200);
-            sprintf(Buffer, g_strResourceTextsGoodsGoodsNme, TransferLocaleOverlay(g_gameInfo)->language, filename);
+            sprintf(Buffer, "RESOURCE\\TEXTS\\%s\\GOODS\\GOODS\\%s.nme", TransferLocaleOverlay(g_gameInfo)->language,
+                    filename);
             RansackReadFile(Buffer, m_items[itemIndex].m_name, 0x40);
             int parsedPrice;
-            sscanf(goodsIdf.FindField(itemIndex, g_strPrice_2), g_strFormatInt_70, &parsedPrice);
+            sscanf(goodsIdf.FindField(itemIndex, "price"), "%d", &parsedPrice);
             int roll = (rand() % 2) ? (rand() % 20) : 0;
             m_itemPrices[itemIndex * 2] = roll;
             m_items[itemIndex].m_classMask = classMask & classValue;
             m_items[itemIndex].m_image = RansackLoadImage(imageName, g_emptyGoodsPrefix);
-            sscanf(goodsIdf.FindField(itemIndex, g_strType_6), g_strFormatInt_71, &m_items[itemIndex].m_type);
-            sscanf(goodsIdf.FindField(itemIndex, g_strParams_2), g_strFormatInt5_3, &m_items[itemIndex].m_params[0],
+            sscanf(goodsIdf.FindField(itemIndex, "type"), "%d", &m_items[itemIndex].m_type);
+            sscanf(goodsIdf.FindField(itemIndex, "params"), "%d,%d,%d,%d,%d", &m_items[itemIndex].m_params[0],
                    &m_items[itemIndex].m_params[1], &m_items[itemIndex].m_params[2], &m_items[itemIndex].m_params[3],
                    &m_items[itemIndex].m_params[4]);
-            sscanf(goodsIdf.FindField(itemIndex, g_strWeight_3), g_strFormatInt_72, &m_items[itemIndex].m_weight);
+            sscanf(goodsIdf.FindField(itemIndex, "weight"), "%d", &m_items[itemIndex].m_weight);
         }
         goodsIdf.Close();
         islandsIdf.Close();
         m_itemCount = itemIndex;
         m_weightItemCount = itemIndex;
-        m_scrollBox = (CScrollBar *)RansackCreateTextBox(g_strTransfer_37, g_strScrollTovar,
+        m_scrollBox = (CScrollBar *)RansackCreateTextBox("Transfer", "scroll_tovar",
                                                          reinterpret_cast<void *>(m_backgroundSurface), m_ui2d, 0,
                                                          &m_scrollLayout, (int)RansackNoopCallback, (int)this);
         m_scrollBox->SetScrollRange(0, 3, m_itemCount);
         m_scrollBox->SetPageSize(m_editShipTovars->m_visibleLines);
         m_selectedIndex = m_scrollBox->m_scrollMin;
         m_selectionLocked = -1;
-        m_editShipName = (CEdit *)RansackCreateText(g_strTransfer_38, g_strEditShipName, m_backgroundSurface, 0,
+        m_editShipName = (CEdit *)RansackCreateText("Transfer", "EditShipName", m_backgroundSurface, 0,
                                                     (int)RansackTransferEditNotify, (int)this, m_ui2d);
-        m_editShopName = (CEdit *)RansackCreateText(g_strTransfer_39, g_strEditShopName, m_backgroundSurface, 0,
+        m_editShopName = (CEdit *)RansackCreateText("Transfer", "EditShopName", m_backgroundSurface, 0,
                                                     (int)RansackTransferEditNotify, (int)this, m_ui2d);
-        m_editShipDesc = (CEdit *)RansackCreateText(g_strTransfer_40, g_strEditShipSName, m_backgroundSurface, 0,
+        m_editShipDesc = (CEdit *)RansackCreateText("Transfer", "EditShipSName", m_backgroundSurface, 0,
                                                     (int)RansackTransferShipDescNotify, (int)this, m_ui2d);
-        m_editShopDesc = (CEdit *)RansackCreateText(g_strTransfer_41, g_strEditShopSName, m_backgroundSurface, 0,
+        m_editShopDesc = (CEdit *)RansackCreateText("Transfer", "EditShopSName", m_backgroundSurface, 0,
                                                     (int)RansackTransferShopDescNotify, (int)this, m_ui2d);
-        g_ransackPath->GetRectKey(g_strTransfer_42, g_strRect0, m_rect0Coords, g_uiScaleX, g_uiScaleY);
-        g_ransackPath->GetRectKey(g_strTransfer_43, g_strRect1, m_rect1Coords, g_uiScaleX, g_uiScaleY);
+        g_ransackPath->GetRectKey("Transfer", "rect_0", m_rect0Coords, g_uiScaleX, g_uiScaleY);
+        g_ransackPath->GetRectKey("Transfer", "rect_1", m_rect1Coords, g_uiScaleX, g_uiScaleY);
         for (int i = 0; i < 10; ++i)
         {
-            sprintf(Buffer, g_strFormatTD, i);
-            g_ransackPath->GetKeyInto(g_strTransfer_44, Buffer, m_typeFormats[i]);
+            sprintf(Buffer, "t_%d", i);
+            g_ransackPath->GetKeyInto("Transfer", Buffer, m_typeFormats[i]);
         }
         RECT oneByOne;
         oneByOne.left = 0;
@@ -256,7 +258,7 @@ FONT *RansackTransfer::Render()
     g_ransackFont->m_avgR = 160;
     g_ransackFont->m_avgG = 129;
     g_ransackFont->m_avgB = 95;
-    RansackMeasureText(g_ransackFont, fontName, fontSize, 1, g_strWICKED, &outWidth, &outHeight);
+    RansackMeasureText(g_ransackFont, fontName, fontSize, 1, "WICKED", &outWidth, &outHeight);
     rc.right = (LONG)(g_uiScaleX * 800.0f);
     rc.bottom = (LONG)(outHeight * (m_itemCount + 1));
     if (m_titleSurface >= 0)
@@ -270,10 +272,9 @@ FONT *RansackTransfer::Render()
         RansackDrawText(g_ransackFont, fontName, fontSize, m_titleSurface, m_xShipTovarName1, rowY, 2, 1,
                         m_editShipTovars->m_color, m_items[i].m_name);
         RansackDrawText(g_ransackFont, fontName, fontSize + 2, m_titleSurface, m_xShipOnBoard, rowY, 2, 1,
-                        m_editShipTovars->m_color, g_strFormatInt_73, TransferShipPlayer(g_ownShip)->m_ship.m_goods[i]);
+                        m_editShipTovars->m_color, "%d", TransferShipPlayer(g_ownShip)->m_ship.m_goods[i]);
         RansackDrawText(g_ransackFont, fontName, fontSize + 2, m_titleSurface, m_xShopStore, rowY, 2, 1,
-                        m_editShipTovars->m_color, g_strFormatInt_74,
-                        TransferShipPlayer(g_targetShip)->m_ship.m_goods[i]);
+                        m_editShipTovars->m_color, "%d", TransferShipPlayer(g_targetShip)->m_ship.m_goods[i]);
     }
     m_editDesc->SetText(m_items[m_selectedIndex].m_description);
     g_ransackFont->m_hasAvg = 1;
@@ -287,7 +288,7 @@ int RansackTransfer::UpdateRow(int itemIndex, int)
     char *fontName = m_editShipTovars->m_fontName;
     int outWidth;
     int outHeight;
-    RansackMeasureText(g_ransackFont, fontName, fontSize, 1, g_strDigits, &outWidth, &outHeight);
+    RansackMeasureText(g_ransackFont, fontName, fontSize, 1, "012345", &outWidth, &outHeight);
     RECT surfaceRect;
     g_api2d->GetSpriteRect((dword)m_pixelSurface, &surfaceRect);
     RECT sizeRect = {0, 0, outWidth, outHeight};
@@ -299,10 +300,9 @@ int RansackTransfer::UpdateRow(int itemIndex, int)
     g_api2d->DrawSpriteBlend(0, (dword)m_titleSurface, (dword)m_pixelSurface, &rc, &surfaceRect, 0);
     int textSize = fontSize + 2;
     RansackDrawText(g_ransackFont, fontName, textSize, m_titleSurface, m_xShipOnBoard, itemIndex * outHeight, 2, 1,
-                    m_editShipTovars->m_color, g_strFormatInt_75,
-                    TransferShipPlayer(g_ownShip)->m_ship.m_goods[itemIndex]);
+                    m_editShipTovars->m_color, "%d", TransferShipPlayer(g_ownShip)->m_ship.m_goods[itemIndex]);
     return (int)RansackDrawText(g_ransackFont, fontName, textSize, m_titleSurface, m_xShopStore, itemIndex * outHeight,
-                                2, 1, m_editShipTovars->m_color, g_strFormatInt_76,
+                                2, 1, m_editShipTovars->m_color, "%d",
                                 TransferShipPlayer(g_targetShip)->m_ship.m_goods[itemIndex]);
 }
 
@@ -319,7 +319,7 @@ int RansackTransfer::RenderList()
     int fontSize = m_editShipTovars->m_fontSize;
     int outWidth;
     int outHeight;
-    RansackMeasureText(g_ransackFont, fontName, fontSize, 1, g_strWICKED_2, &outWidth, &outHeight);
+    RansackMeasureText(g_ransackFont, fontName, fontSize, 1, "WICKED", &outWidth, &outHeight);
     int row = m_scrollBox->m_scrollPos;
     while (row < m_scrollBox->m_scrollPos + m_editShipTovars->m_visibleLines)
     {
@@ -353,11 +353,9 @@ int RansackTransfer::RenderList()
             RansackDrawText(g_ransackFont, fontName, fontSize, m_screenSurface, m_xShipTovarName1, rowY, 2, 1, color,
                             m_items[row].m_name);
             RansackDrawText(g_ransackFont, fontName, fontSize + 2, m_screenSurface, m_xShipOnBoard, rowY, 2, 1,
-                            m_editShipTovars->m_color, g_strFormatInt_77,
-                            TransferShipPlayer(g_ownShip)->m_ship.m_goods[row]);
+                            m_editShipTovars->m_color, "%d", TransferShipPlayer(g_ownShip)->m_ship.m_goods[row]);
             RansackDrawText(g_ransackFont, fontName, fontSize + 2, m_screenSurface, m_xShopStore, rowY, 2, 1,
-                            m_editShipTovars->m_color, g_strFormatInt_78,
-                            TransferShipPlayer(g_targetShip)->m_ship.m_goods[row]);
+                            m_editShipTovars->m_color, "%d", TransferShipPlayer(g_targetShip)->m_ship.m_goods[row]);
         }
         ++row;
     }
@@ -682,7 +680,7 @@ int __fastcall RansackTransferEditNotify(CEdit *edit, RansackTransfer *transfer)
     RansackBlitScaled(transfer->m_screenSurface, transfer->m_backgroundSurface, &panel->m_rect, 0, 0, 0);
     int top = panel->m_rect.top;
     int lineHeight;
-    RansackMeasureText(g_ransackFont, panel->m_fontName, panel->m_fontSize, 1, g_strABCD_3, 0, &lineHeight);
+    RansackMeasureText(g_ransackFont, panel->m_fontName, panel->m_fontSize, 1, "ABCD", 0, &lineHeight);
     int lines = panel->m_lineCount;
     int visible = panel->m_visibleLines;
     if (lines > visible)
@@ -703,7 +701,7 @@ int __fastcall RansackTransferEditNotify(CEdit *edit, RansackTransfer *transfer)
                 int x = (int)((panel->m_rect.left + panel->m_rect.right) * 0.5f);
                 int y = top + yOffset + lineHeight * (lineIndex - panel->m_topLine);
                 RansackDrawText(g_ransackFont, panel->m_fontName, panel->m_fontSize, transfer->m_screenSurface, x, y, 1,
-                                1, panel->m_color, g_strFormatStr_13, destination);
+                                1, panel->m_color, "%s", destination);
             }
             ++lineIndex;
             result = panel->m_topLine + panel->m_visibleLines;
@@ -720,7 +718,7 @@ int __fastcall RansackTransferShipDescNotify(CEdit *panel, RansackTransfer *tran
     RansackBlitScaled(transfer->m_screenSurface, transfer->m_backgroundSurface, &edit->m_rect, 0, 0, 0);
     int top = edit->m_rect.top;
     int lineHeight;
-    RansackMeasureText(g_ransackFont, edit->m_fontName, edit->m_fontSize, 1, g_strABCD_4, 0, &lineHeight);
+    RansackMeasureText(g_ransackFont, edit->m_fontName, edit->m_fontSize, 1, "ABCD", 0, &lineHeight);
     int lines = edit->m_lineCount;
     int visible = edit->m_visibleLines;
     if (lines > visible)
@@ -740,7 +738,7 @@ int __fastcall RansackTransferShipDescNotify(CEdit *panel, RansackTransfer *tran
                 destination[line->count] = 0;
                 int y = top + yOffset + lineHeight * (lineIndex - edit->m_topLine);
                 RansackDrawText(g_ransackFont, edit->m_fontName, edit->m_fontSize, transfer->m_screenSurface,
-                                edit->m_rect.left, y, 0, 1, edit->m_color, g_strFormatStr_14, destination);
+                                edit->m_rect.left, y, 0, 1, edit->m_color, "%s", destination);
             }
             ++lineIndex;
             result = edit->m_topLine + edit->m_visibleLines;
@@ -756,7 +754,7 @@ int __fastcall RansackTransferShopDescNotify(CEdit *panel, RansackTransfer *tran
     RansackBlitScaled(transfer->m_screenSurface, transfer->m_backgroundSurface, &panel->m_rect, 0, 0, 0);
     int top = panel->m_rect.top;
     int lineHeight;
-    RansackMeasureText(g_ransackFont, panel->m_fontName, panel->m_fontSize, 1, g_strABCD_5, 0, &lineHeight);
+    RansackMeasureText(g_ransackFont, panel->m_fontName, panel->m_fontSize, 1, "ABCD", 0, &lineHeight);
     int lines = panel->m_lineCount > panel->m_visibleLines ? panel->m_visibleLines : panel->m_lineCount;
     int yOffset = (int)((panel->m_rect.bottom - lineHeight * lines - panel->m_rect.top) * 0.5f);
     int result = panel->m_topLine + panel->m_visibleLines;
@@ -774,7 +772,7 @@ int __fastcall RansackTransferShopDescNotify(CEdit *panel, RansackTransfer *tran
                 result = (int)RansackDrawText(g_ransackFont, panel->m_fontName, panel->m_fontSize,
                                               transfer->m_screenSurface, panel->m_rect.right,
                                               top + yOffset + lineHeight * (lineIndex - panel->m_topLine), 2, 1,
-                                              panel->m_color, g_strFormatStr_15, destination);
+                                              panel->m_color, "%s", destination);
             }
             ++lineIndex;
         } while (lineIndex < panel->m_topLine + panel->m_visibleLines);
@@ -818,7 +816,7 @@ void RansackTransfer::Show()
     char Source[256];
     if (g_ownShipIndex >= 0)
     {
-        sprintf(Buffer, g_strResourceTextsGoodsShipsNme_2, TransferLocaleOverlay(g_gameInfo)->language,
+        sprintf(Buffer, "RESOURCE\\TEXTS\\%s\\GOODS\\SHIPS\\%s.nme", TransferLocaleOverlay(g_gameInfo)->language,
                 g_worldData->m_ships[g_ownShipIndex].m_filename);
         RansackReadFile(Buffer, Source, 0x100);
         m_editShipDesc->SetText(Source);
@@ -826,7 +824,7 @@ void RansackTransfer::Show()
     m_editShopName->SetText(TransferShipPlayer(g_targetShip)->m_ship.m_shipName);
     if (g_targetShipIndex >= 0)
     {
-        sprintf(Buffer, g_strResourceTextsGoodsShipsNme_3, TransferLocaleOverlay(g_gameInfo)->language,
+        sprintf(Buffer, "RESOURCE\\TEXTS\\%s\\GOODS\\SHIPS\\%s.nme", TransferLocaleOverlay(g_gameInfo)->language,
                 g_worldData->m_ships[g_targetShipIndex].m_filename);
         RansackReadFile(Buffer, Source, 0x100);
         m_editShopDesc->SetText(Source);

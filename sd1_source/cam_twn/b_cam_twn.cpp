@@ -3,30 +3,11 @@
 #include <math.h>
 #include "CAM_TWN.h"
 
-static const char g_funcInitName[] = "BOOL CAM_TWN::Init(void * _API)";
-static const char g_funcCheckName[] = "int CAM_TWN::CheckZombi()";
-static const char g_funcExecuteName[] = "long CAM_TWN::Execute(DWORD time)";
 static const char g_funcXyzName[] =
     "void CAM_TWN::xyztoaxay(float x,float y,float z,float x1,float y1,float z1,float* ax,float* ay)";
 extern const char g_funcSetVertName[] =
     "void CAM_TWN::SetVertByaXaY(CVECTOR *a,float ax,float ay,float _rad,float _ht,float dx,float dz)";
-static const char g_funcProcessName[] = "long CAM_TWN::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)";
 extern const char g_funcCheckPosName[] = "float CAM_TWN::check_pozition(float angle)";
-static const char g_funcFreePosName[] = "float CAM_TWN::chaek_free_pos(int id1,int id2)";
-static const char g_funcProcessDataName[] = "long CAM_TWN::ProcessMessage(BYTE* pData)";
-
-static char g_model[] = "model";
-static char g_ballCff[] = "ball.cff";
-static char g_zombi[] = "zombi";
-static char g_drunkard[] = "drunkard";
-static char g_manExec[] = "man";
-static char g_lOn[] = "l";
-static char g_manOn[] = "man";
-static char g_lOff[] = "l";
-static char g_manOff[] = "man";
-static char g_manDead[] = "man";
-static char g_manProcA[] = "man";
-static char g_manProcB[] = "man";
 
 LOG *g_log = 0;
 KEY_TABLE *g_controls = 0;
@@ -135,12 +116,12 @@ BOOL CAM_TWN::Init(void *_API)
     catch (char *errorText)
     {
         ((LOG *)g_log)->AppendTrace((void *)errorText);
-        ((LOG *)g_log)->AppendTrace((void *)g_funcInitName);
+        ((LOG *)g_log)->AppendTrace((void *)"BOOL CAM_TWN::Init(void * _API)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_funcInitName);
+        ((LOG *)g_log)->AppendTrace((void *)"BOOL CAM_TWN::Init(void * _API)");
         throw;
     }
 }
@@ -152,7 +133,7 @@ int CAM_TWN::CheckZombi()
         int entityId;
         GAME_ENTITY *entity;
 
-        entityId = (int)m_api->FindEntityByName(g_zombi, 0);
+        entityId = (int)m_api->FindEntityByName("zombi", 0);
         while (1)
         {
             entity = (GAME_ENTITY *)m_api->GetEntity((dword)entityId);
@@ -167,7 +148,7 @@ int CAM_TWN::CheckZombi()
             entityId = (int)m_api->SelectNextEntity();
         }
 
-        entityId = (int)m_api->FindEntityByName(g_drunkard, 0);
+        entityId = (int)m_api->FindEntityByName("drunkard", 0);
         while (1)
         {
             entity = (GAME_ENTITY *)m_api->GetEntity((dword)entityId);
@@ -187,12 +168,12 @@ int CAM_TWN::CheckZombi()
     catch (char *errorText)
     {
         ((LOG *)g_log)->AppendTrace((void *)errorText);
-        ((LOG *)g_log)->AppendTrace((void *)g_funcCheckName);
+        ((LOG *)g_log)->AppendTrace((void *)"int CAM_TWN::CheckZombi()");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_funcCheckName);
+        ((LOG *)g_log)->AppendTrace((void *)"int CAM_TWN::CheckZombi()");
         throw;
     }
 }
@@ -223,7 +204,7 @@ long CAM_TWN::Execute(dword time)
         if (m_active)
         {
             if (!m_useFixedMan)
-                manId = (int)m_api->FindEntityByName(g_manExec, 0);
+                manId = (int)m_api->FindEntityByName("man", 0);
             else
                 manId = (int)m_fixedManId;
             if (manId > 0)
@@ -354,12 +335,12 @@ long CAM_TWN::Execute(dword time)
     catch (char *errorText)
     {
         ((LOG *)g_log)->AppendTrace((void *)errorText);
-        ((LOG *)g_log)->AppendTrace((void *)g_funcExecuteName);
+        ((LOG *)g_log)->AppendTrace((void *)"long CAM_TWN::Execute(DWORD time)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_funcExecuteName);
+        ((LOG *)g_log)->AppendTrace((void *)"long CAM_TWN::Execute(DWORD time)");
         throw;
     }
 }
@@ -440,11 +421,11 @@ long CAM_TWN::ProcessMessage(dword Msg, dword wParam, dword lParam)
                         unk_408 = 1;
                         if (m_cameraLocked)
                         {
-                            m_api->Send_Message(0x77F, m_api->FindEntityByName(g_manOn, 0), 0, g_lOn, 1);
+                            m_api->Send_Message(0x77F, m_api->FindEntityByName("man", 0), 0, "l", 1);
                         }
                         else
                         {
-                            m_api->Send_Message(0x77F, m_api->FindEntityByName(g_manOff, 0), 0, g_lOff, 0);
+                            m_api->Send_Message(0x77F, m_api->FindEntityByName("man", 0), 0, "l", 0);
                         }
                     }
                     return 0;
@@ -467,12 +448,12 @@ long CAM_TWN::ProcessMessage(dword Msg, dword wParam, dword lParam)
     catch (char *errorText)
     {
         ((LOG *)g_log)->AppendTrace((void *)errorText);
-        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessName);
+        ((LOG *)g_log)->AppendTrace((void *)"long CAM_TWN::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessName);
+        ((LOG *)g_log)->AppendTrace((void *)"long CAM_TWN::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)");
         throw;
     }
 }
@@ -561,12 +542,12 @@ float CAM_TWN::chaek_free_pos(int id1, int id2)
     catch (char *errorText)
     {
         ((LOG *)g_log)->AppendTrace((void *)errorText);
-        ((LOG *)g_log)->AppendTrace((void *)g_funcFreePosName);
+        ((LOG *)g_log)->AppendTrace((void *)"float CAM_TWN::chaek_free_pos(int id1,int id2)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_funcFreePosName);
+        ((LOG *)g_log)->AppendTrace((void *)"float CAM_TWN::chaek_free_pos(int id1,int id2)");
         throw;
     }
 }
@@ -630,7 +611,7 @@ long CAM_TWN::ProcessMessage(BYTE *pData)
                 dword targetId = param[0].d;
                 ++param;
                 GAME_ENTITY *targetEntity = (GAME_ENTITY *)m_api->GetEntity(targetId);
-                dword manEntityId = m_api->FindEntityByName(g_manProcA, 0);
+                dword manEntityId = m_api->FindEntityByName("man", 0);
                 GAME_ENTITY *manEntity = (GAME_ENTITY *)m_api->GetEntity(manEntityId);
                 m_freePosActive = 1;
                 m_freePosAngle = chaek_free_pos((int)targetId, (int)manEntityId);
@@ -642,7 +623,7 @@ long CAM_TWN::ProcessMessage(BYTE *pData)
                 if (m_cameraLocked)
                 {
                     m_cameraLocked = 0;
-                    m_api->Send_Message(0x77F, m_api->FindEntityByName(g_manProcB, 0), 0, 0, 0);
+                    m_api->Send_Message(0x77F, m_api->FindEntityByName("man", 0), 0, 0, 0);
                 }
                 break;
         }
@@ -652,12 +633,12 @@ long CAM_TWN::ProcessMessage(BYTE *pData)
     catch (char *errorText)
     {
         ((LOG *)g_log)->AppendTrace((void *)errorText);
-        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessDataName);
+        ((LOG *)g_log)->AppendTrace((void *)"long CAM_TWN::ProcessMessage(BYTE* pData)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessDataName);
+        ((LOG *)g_log)->AppendTrace((void *)"long CAM_TWN::ProcessMessage(BYTE* pData)");
         throw;
     }
 }

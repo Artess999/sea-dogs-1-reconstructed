@@ -3,7 +3,7 @@
 Status: **IN PROGRESS** (2026-12-26). First pass was committed at
 `501e0ad` (94.94%), second pass at **97.61%**; the current pass is at
 **Accuracy 99.86% / Progress 99.86%**, **46 / 47** rows raw exact, 47 / 47
-implemented, all 3 vtables 100%, `datacmp` 285/0, `verexp` empty,
+implemented, all 3 vtables 100%, `datacmp` 7/0, `verexp` empty,
 missed-method audit clean in the module code range. The single remaining open
 row is `ACTION_QUEST_FILE::ReadHeader` (93.33).
 
@@ -13,16 +13,16 @@ row is `ACTION_QUEST_FILE::ReadHeader` (93.33).
 |---|---|
 | `reccmp --nolib` | Accuracy **99.86%**, Progress **99.86%**, Implemented **100.00% (47 / 47)** |
 | exact rows | **46 / 47** rows at 1.0; **3 / 3** vtables at 100.00%; 1 open row below |
-| `reccmp-datacmp --all --verbose` | **285 variables, 0 issues** |
+| `reccmp-datacmp --all --verbose` | **7 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `ACTION_EDITOR` `0x100090c0`, `Entity` `0x100090e4`, `ACTION_IDF` `0x10009110` |
 | `.text` | ref **`0x7dbc`**, accepted/analysis **`0x7db6`** (-0x06); `build_debug_vc6.py`: `.text 0x7db6 bytes on both sides` |
 | `.rdata` | ref **`0xa16`**, accepted **`0x966`** (analysis **`0x986`** from the debug-directory shift); sizes unchanged from pass 1 |
-| `.data` | ref virtual **`0x1a38`** / raw `0x2000`, ours virtual **`0x18d8`** / raw `0x2000`; module globals/strings/tables all annotated and match by name (`datacmp` 285/0); remainder is CRT/library data and literal-pool placement |
+| `.data` | ref virtual **`0x1a38`** / raw `0x2000`, ours virtual **`0x18b8`** / raw `0x2000`; module globals/strings/tables all annotated and match by name (`datacmp` 7/0); remainder is CRT/library data and literal-pool placement |
 | `.reloc` | ref **`0xa9e`**, ours **`0x91c`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x5) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **`LIB-DIFF`** (ref 8 entries / ours 7; 5 module `0x0b/8447` objects match; ref-only `0x0c1c7b` product 12 build 7291 x1; count diffs `0x10000` 49/48, `0xa1fe8` 48/40) |
 | target row | `tools/recon/targets.json`: `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` (already in `501e0ad`; no target-row change in pass 2) |
-| catalogue | **47 FUNCTION**, **111 LIBRARY**, **285 GLOBAL**, **8 STRING**, **3 VTABLE** markers; `ref_inventory --check-catalogue`: exit 0, no missing module body |
+| catalogue | **47 FUNCTION**, **111 LIBRARY**, **7 GLOBAL**, **286 STRING**, **3 VTABLE** markers; `ref_inventory --check-catalogue`: exit 0, no missing module body |
 | structure audit | module range `0x10001000..0x10004c10`: only in-range unexplained span `0x10001b9d` size 3 = padding; no `code`/`unclassified`, `structure_only_strong: 0`, weak structure-only starts outside module code `0x10001ba0`, `0x10007958`; overall strong 0 |
 | `blindspots` | 158 procedures, 158 annotated at start / 0 interior-only; `gap-unexplained: 1 (0 with non-padding bytes)` (CRT); blind 0 procedures / 0 bytes; Ghidra 137 / 137 same-start / 21 IDA-only / 0 Ghidra-only |
 
@@ -400,8 +400,14 @@ reference rotation; the 93.33 form is kept as a documented block-layout residue.
   are outside module code.
 - `ref_inventory --check-catalogue` exit 0; all 47 module bodies marked and
   all 111 library bodies marked LIBRARY in the full report.
-- `datacmp --all --verbose`: 285 variables, 0 issues (including the
-  `m_buffer` 0x4097 layout change has the same overall class offsets).
+- `datacmp --all --verbose`: 7 variables, 0 issues (including the
+  `m_buffer` 0x4097 layout change has the same overall class offsets); the 278
+  other file-scope `char[]` string globals are inline literals with 286
+  `STRING` markers. `g_menuDeleteLabel` stays `GLOBAL`: converting it regresses
+  `ACTION_EDITOR::BuildMenu` 1.0 -> 0.9907407 because the `g_menuStrings`
+  pointer-table end resolves to `" Delete "` in the reference but to `"CLOSE"`
+  in our literal pool. `g_fileName` is skipped as a mutable buffer (empty
+  literal).
 - All module data/string/global markers remain in `reccmp/annotations/ACTION_EDITOR.cpp`;
   no new module bodies were added (5 TUs unchanged; no new helper methods).
 - `tools/recon/targets.json` has unrelated unstaged working-tree formatting

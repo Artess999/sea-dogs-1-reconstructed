@@ -368,7 +368,7 @@ void __stdcall RansackSetScale(float sx, float sy)
 
 int __fastcall RansackFileExists(const char *name)
 {
-    FILE *file = fopen(name, g_strReadMode);
+    FILE *file = fopen(name, "r");
     if (file)
     {
         fclose(file);
@@ -407,7 +407,7 @@ int __fastcall RansackLoadImageVariant(const char *name, const char *suffix, con
     char base[256];
     char buffer[256];
     RansackSplitToken(name, base, &g_assetDelimiter);
-    sprintf(buffer, g_strFormatStr2, base, suffix);
+    sprintf(buffer, "%s%s", base, suffix);
     return RansackLoadImage(buffer, prefix);
 }
 
@@ -476,7 +476,7 @@ int __fastcall RansackLoadImage(const char *name, const char *prefix)
 void __fastcall RansackReadFile(const char *name, void *buf, size_t size)
 {
     memset(buf, 0, size);
-    FILE *file = fopen(name, g_strReadBinaryMode);
+    FILE *file = fopen(name, "rb");
     if (file)
     {
         fread(buf, size, 1, file);

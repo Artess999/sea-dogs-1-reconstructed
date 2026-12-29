@@ -5,8 +5,6 @@
 #include <stdio.h>
 #include "FANTOMS.h"
 
-char g_defaultFieldValue[] = "0";
-
 static void __fastcall SetString(char *dst, const char *src)
 {
     if (dst)

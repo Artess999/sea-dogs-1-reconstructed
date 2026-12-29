@@ -40,8 +40,11 @@
     and its callbacks (split so VC6 does not inline the callbacks into the
     trade methods).
   - `TOWN.h`, `TOWN_strings.h`, `z_strings.cpp`, `z_extra.cpp`,
-    `z_globals.cpp` - module interfaces, all 720 named reference strings,
-    unnamed punctuation/format strings, and all module globals/initial values.
+    `z_globals.cpp` - module interfaces, remaining string globals/tables
+    (`g_strButtonImageSuffixes`, `g_frameLineNames`, `g_strDecorNames`,
+    `g_strJonhGorynuch`, kept `g_strResourceIniTownIni`), unnamed punctuation
+    globals, and module globals/initial values; the other 750 named module
+    strings are direct literals at use sites.
 
 ## Measured state (final analysis build, default SP3 toolchain)
 
@@ -72,7 +75,7 @@ Results:
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
 | perfect function rows | 173 of 210 (37 rows below 100%, 25 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
-| datacmp | **861 variables, 0 issues** |
+| datacmp | **112 variables, 0 issues** (750 module string globals converted to direct literals / STRING markers) |
 | verexp | empty (no export mismatches) |
 | annotation lint `--strict` | clean (exit 0) |
 | blindspots | inventory 392, annotated 386 at start + 1 interior, documented-unannotated 5, **blind 0 procedures / 0 bytes**, **gap-unexplained 0 (0 non-padding)**, Ghidra 314 procedures / 314 same-start / 78 IDA-only / 0 Ghidra-only, outside-IDA 7 starts **0 strong** |

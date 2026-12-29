@@ -3,11 +3,6 @@
 #include <string.h>
 #include "WSPOPUP.h"
 
-static char g_newfontError[] = "ERROR: Newfont - API || API2D == NULL\n";
-static char g_resourceIni[] = "RESOURCE\\INI\\";
-static char g_fontsIni[] = "fonts.ini";
-static char g_fontsFormat[] = "%f,%d,%d,%s";
-static char g_languageName[] = "seadogs";
 static char g_language[0x100];
 
 static int g_unk_b1e0 = -1;
@@ -27,7 +22,7 @@ WSPOPUP_FONT::WSPOPUP_FONT(VAPI *api, void *api2d)
     m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
     if (m_api && m_api2d)
     {
-        m_path = new LOCALIZED_PATH(g_fontsIni, g_resourceIni, g_language);
+        m_path = new LOCALIZED_PATH("fonts.ini", "RESOURCE\\INI\\", g_language);
         m_count = 0;
         m_scale = 1.0f;
         m_surface = m_api2d->CreateSprite(&surfaceRect);
@@ -40,7 +35,7 @@ WSPOPUP_FONT::WSPOPUP_FONT(VAPI *api, void *api2d)
     }
     else
     {
-        OutputDebugStringA(g_newfontError);
+        OutputDebugStringA("ERROR: Newfont - API || API2D == NULL\n");
     }
 }
 

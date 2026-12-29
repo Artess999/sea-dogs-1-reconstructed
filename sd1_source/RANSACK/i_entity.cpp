@@ -94,16 +94,16 @@ BOOL RansackEntity::Init(void *api)
 
     char Buffer[256];
     char frameBuffer[256];
-    sprintf(Buffer, g_strResourceIniRansackIni);
+    sprintf(Buffer, "RESOURCE\\INI\\ransack.ini");
     if (!RansackFileExists(Buffer))
     {
-        OutputDebugStringA(g_strErrorNotFoundIniRansackIni);
+        OutputDebugStringA("ERROR: Not found INI\\ransack.ini\n");
         return 0;
     }
 
     g_ransackPath = new RansackPath(Buffer, g_emptyPathDir, g_gameInfo->language);
-    g_ransackPath->ReadKey(g_strCommon, g_strPath, g_pathPrefix);
-    m_cursorImage = RansackLoadImage(g_ransackPath->GetKey(g_strCommon_2, g_strCursor), g_pathPrefix);
+    g_ransackPath->ReadKey("Common", "PATH", g_pathPrefix);
+    m_cursorImage = RansackLoadImage(g_ransackPath->GetKey("Common", "cursor"), g_pathPrefix);
 
     g_worldData = new WORLD_DATA;
     g_worldData->CheckAll();
@@ -135,7 +135,7 @@ BOOL RansackEntity::Init(void *api)
     {
         for (int col = 0; col < 8; ++col)
         {
-            sprintf(frameBuffer, g_strFramesSTga, g_strUpLine[col], row);
+            sprintf(frameBuffer, "frames\\%s%d.tga", g_strUpLine[col], row);
             g_frameImages[row][col] = (dword)RansackLoadImage(frameBuffer, g_emptyFramePrefix);
         }
     }
@@ -144,27 +144,27 @@ BOOL RansackEntity::Init(void *api)
     {
         for (int decorCol = 0; decorCol < 7; ++decorCol)
         {
-            sprintf(frameBuffer, g_strFramesDecorSTga, g_strLeft[decorCol], decorRow);
+            sprintf(frameBuffer, "frames\\decor\\%s%d.tga", g_strLeft[decorCol], decorRow);
             g_decorImages[decorRow][decorCol] = (dword)RansackLoadImage(frameBuffer, g_emptyDecorPrefix);
         }
     }
 
-    g_shadowImage = (dword)RansackLoadImage(g_strTrans137Tga, g_pathPrefix);
-    g_whiteImage = (dword)RansackLoadImage(g_strWhite137Tga, g_pathPrefix);
+    g_shadowImage = (dword)RansackLoadImage("trans_137.tga", g_pathPrefix);
+    g_whiteImage = (dword)RansackLoadImage("white_137.tga", g_pathPrefix);
 
-    g_ransackPath->ReadKey(g_strCommon_3, g_strScrollUp, Buffer);
-    g_scrollUpNormal = (dword)RansackLoadImageVariant(Buffer, g_strNorTga, g_pathPrefix);
-    g_scrollUpHot = (dword)RansackLoadImageVariant(Buffer, g_strHiTga, g_pathPrefix);
-    g_scrollUpDown = (dword)RansackLoadImageVariant(Buffer, g_strDownTga, g_pathPrefix);
-    g_ransackPath->ReadKey(g_strCommon_4, g_strScrollDown, Buffer);
-    g_scrollDownNormal = (dword)RansackLoadImageVariant(Buffer, g_strNorTga_2, g_pathPrefix);
-    g_scrollDownHot = (dword)RansackLoadImageVariant(Buffer, g_strHiTga_2, g_pathPrefix);
-    g_scrollDownDown = (dword)RansackLoadImageVariant(Buffer, g_strDownTga_2, g_pathPrefix);
+    g_ransackPath->ReadKey("Common", "scroll_up", Buffer);
+    g_scrollUpNormal = (dword)RansackLoadImageVariant(Buffer, "-nor.tga", g_pathPrefix);
+    g_scrollUpHot = (dword)RansackLoadImageVariant(Buffer, "-hi.tga", g_pathPrefix);
+    g_scrollUpDown = (dword)RansackLoadImageVariant(Buffer, "-down.tga", g_pathPrefix);
+    g_ransackPath->ReadKey("Common", "scroll_down", Buffer);
+    g_scrollDownNormal = (dword)RansackLoadImageVariant(Buffer, "-nor.tga", g_pathPrefix);
+    g_scrollDownHot = (dword)RansackLoadImageVariant(Buffer, "-hi.tga", g_pathPrefix);
+    g_scrollDownDown = (dword)RansackLoadImageVariant(Buffer, "-down.tga", g_pathPrefix);
 
     for (int slider = 0; slider < 3; ++slider)
     {
-        sprintf(Buffer, g_strScrollPolzunD, slider);
-        g_sliderImages[slider] = (dword)RansackLoadImage(g_ransackPath->GetKey(g_strCommon_5, Buffer), g_pathPrefix);
+        sprintf(Buffer, "scroll_polzun%d", slider);
+        g_sliderImages[slider] = (dword)RansackLoadImage(g_ransackPath->GetKey("Common", Buffer), g_pathPrefix);
     }
 
     g_api->SetupCursor(1, 0);
@@ -311,7 +311,7 @@ long RansackEntity::ProcessMessage(LPBYTE pData)
             target->m_state &= ~2u;
             if (g_dispatch && target->m_profile.m_isPlayer != 2)
             {
-                VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 21, 5, 0, g_strLl, 2011, target);
+                VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 21, 5, 0, "ll", 2011, target);
             }
             reinterpret_cast<PLAYER *>(g_targetShip)->m_ship.m_goods[0] = 0;
             reinterpret_cast<PLAYER *>(g_targetShip)->m_ship.m_goods[1] = 0;

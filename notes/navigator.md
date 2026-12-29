@@ -5,8 +5,23 @@ Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 - `Implemented: 100.00% (97/97)`
 - `Accuracy: 96.35%`, `Progress: 96.35%`
 - `.text` accepted/analysis parity: `0x12520` bytes on both sides
-- `datacmp` 359 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
+- `datacmp` 21 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## Kept string globals
+
+- 340 of the 342 convertible `0_data.cpp` single-string `char[]` globals are
+  inline literals with `STRING` markers; 5 remain `GLOBAL`:
+  - `g_keyLeftCharge`, `g_keyBackCharge`, `g_keyRightCharge` - `sizeof`
+    `memcpy`/`memset` key buffers (`e_entity.cpp`).
+  - `g_sunEntityName` and `g_eventFormatFfl` - each used twice in
+    `NAVIGATOR::ProcessMessage(LPBYTE)`; inlining emits two literal
+    addresses where the reference has one global address, shifting the
+    reccmp jump-table placeholder (ProcessMessage 0.951103 -> 0.950238).
+- Current verification: `.text` parity `0x12520`, 103 report rows (97/97
+  implemented), Accuracy/Progress 96.35%, 16 residue rows below 100; all
+  row metrics and `.text` match clean HEAD, diffs are data-label to
+  string-label only.
 
 ## `NAVIGATOR_MAP::ScanBlock` 41.31% -> 51.32% (2026-12-27)
 

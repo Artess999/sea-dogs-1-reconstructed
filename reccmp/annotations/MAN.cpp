@@ -625,65 +625,65 @@
 
 // Module globals (.data).
 
-// GLOBAL: MAN 0x1000d030
-char g_s_controlsIni[26];
+// STRING: MAN 0x1000d030
+// "RESOURCE\\INI\\controls.ini"
 
-// GLOBAL: MAN 0x1000d04c
-char g_s_controlFmt[10];
+// STRING: MAN 0x1000d04c
+// "control%d"
 
-// GLOBAL: MAN 0x1000d058
-char g_s_controls[9];
+// STRING: MAN 0x1000d058
+// "Controls"
 
-// GLOBAL: MAN 0x1000d064
-char g_s_controlLayout[15];
+// STRING: MAN 0x1000d064
+// "%d,%d,%d,%d,%d"
 
 // GLOBAL: MAN 0x1000d074
 int g_deadControlCount;
 
-// GLOBAL: MAN 0x1000d078
-char g_s_deadModel[6];
+// STRING: MAN 0x1000d078
+// "model"
 
 // GLOBAL: MAN 0x1000d398
 char * g_months[12];
 
-// GLOBAL: MAN 0x1000d3c8
-char g_month_jan[8];
+// STRING: MAN 0x1000d3c8
+// "January"
 
-// GLOBAL: MAN 0x1000d3d0
-char g_month_feb[9];
+// STRING: MAN 0x1000d3d0
+// "February"
 
-// GLOBAL: MAN 0x1000d3dc
-char g_month_mar[6];
+// STRING: MAN 0x1000d3dc
+// "March"
 
-// GLOBAL: MAN 0x1000d3e4
-char g_month_apr[6];
+// STRING: MAN 0x1000d3e4
+// "April"
 
-// GLOBAL: MAN 0x1000d3ec
-char g_month_may[4];
+// STRING: MAN 0x1000d3ec
+// "May"
 
-// GLOBAL: MAN 0x1000d3f0
-char g_month_jun[5];
+// STRING: MAN 0x1000d3f0
+// "June"
 
-// GLOBAL: MAN 0x1000d3f8
-char g_month_jul[5];
+// STRING: MAN 0x1000d3f8
+// "July"
 
-// GLOBAL: MAN 0x1000d400
-char g_month_aug[7];
+// STRING: MAN 0x1000d400
+// "August"
 
-// GLOBAL: MAN 0x1000d408
-char g_month_sep[10];
+// STRING: MAN 0x1000d408
+// "September"
 
-// GLOBAL: MAN 0x1000d414
-char g_month_oct[8];
+// STRING: MAN 0x1000d414
+// "October"
 
-// GLOBAL: MAN 0x1000d41c
-char g_month_nov[9];
+// STRING: MAN 0x1000d41c
+// "November"
 
-// GLOBAL: MAN 0x1000d428
-char g_month_dec[9];
+// STRING: MAN 0x1000d428
+// "December"
 
-// GLOBAL: MAN 0x1000d434
-char g_dateFormat[17];
+// STRING: MAN 0x1000d434
+// "%s %d, %d, %d.%d"
 
 // Module string literals (.data).
 

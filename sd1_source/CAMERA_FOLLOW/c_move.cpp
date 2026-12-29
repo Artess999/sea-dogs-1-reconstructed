@@ -66,7 +66,7 @@ CVECTOR Camera::Move(CVECTOR prev_pos, CVECTOR pos)
                     (dword)&points, (dword)&triList, hitEntity->m_handle, hitList[hitIndex].packedInfo >> 16);
                 m_renderService->SetAnimIndex(hitEntity->m_handle, oldState);
                 if (!mesh)
-                    throw g_strGeometryError;
+                    throw "a head of geometry does not exists";
 
                 triangleIndex = hitList[hitIndex].packedInfo & 0xFFFF;
                 firstPoint = &points[triList[triangleIndex].indices[0]];
@@ -121,12 +121,12 @@ CVECTOR Camera::Move(CVECTOR prev_pos, CVECTOR pos)
     catch (char *error)
     {
         ((LOG *)g_log)->AppendTrace((void *)error);
-        ((LOG *)g_log)->AppendTrace((void *)g_funcMoveName);
+        ((LOG *)g_log)->AppendTrace((void *)"Camera::Move(CVECTOR prev_pos, CVECTOR pos)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_funcMoveName);
+        ((LOG *)g_log)->AppendTrace((void *)"Camera::Move(CVECTOR prev_pos, CVECTOR pos)");
         throw;
     }
 }

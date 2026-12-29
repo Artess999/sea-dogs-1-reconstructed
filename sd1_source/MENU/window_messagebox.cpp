@@ -42,7 +42,7 @@ MessageBoxWindow::~MessageBoxWindow()
 void MessageBoxWindow::Create()
 {
     m_ui2d = new UI_2D(g_vapi, 0);
-    m_backgroundImage = LoadImageUncached(g_menuPath->GetKey(g_strMessageBox, g_strBackground_5), g_pathPrefix);
+    m_backgroundImage = LoadImageUncached(g_menuPath->GetKey("MessageBox", "background"), g_pathPrefix);
     m_offsetX = 0;
     m_offsetY = 0;
     m_ui2d->SetViewport(0, 0);
@@ -50,19 +50,19 @@ void MessageBoxWindow::Create()
     m_screenSurface = CreateTrackedSurface(&m_screenRect);
     m_backgroundSurface = CreateTrackedSurface(&m_screenRect);
     m_modal = 1;
-    g_menuPath->GetRect(g_strMessageBox_2, g_strFonRect, &m_frameRect, g_uiScaleX, g_uiScaleY);
-    m_editControl = (CEdit *)CreateLayoutTextPanel(g_strMessageBox_3, g_strEditText, m_backgroundSurface, 1,
+    g_menuPath->GetRect("MessageBox", "fon_rect", &m_frameRect, g_uiScaleX, g_uiScaleY);
+    m_editControl = (CEdit *)CreateLayoutTextPanel("MessageBox", "EditText", m_backgroundSurface, 1,
                                                    (int)MessageBoxEditNotify, (int)this, m_ui2d);
-    CreateLayoutButton(g_strMessageBox_4, g_strLbYes, -1, 0, 0, 15, (int)MessageBoxButtonNotify, (int)this, &m_slots[0],
+    CreateLayoutButton("MessageBox", "lb_Yes", -1, 0, 0, 15, (int)MessageBoxButtonNotify, (int)this, &m_slots[0],
                        m_ui2d);
-    CreateLayoutButton(g_strMessageBox_5, g_strLbOk_2, -1, 2, 0, 15, (int)MessageBoxButtonNotify, (int)this,
-                       &m_slots[2], m_ui2d);
-    CreateLayoutButton(g_strMessageBox_6, g_strLbNo, -1, 1, 0, 15, (int)MessageBoxButtonNotify, (int)this, &m_slots[1],
+    CreateLayoutButton("MessageBox", "lb_Ok", -1, 2, 0, 15, (int)MessageBoxButtonNotify, (int)this, &m_slots[2],
                        m_ui2d);
-    CreateLayoutButton(g_strMessageBox_7, g_strLbCancel, -1, 3, 0, 15, (int)MessageBoxButtonNotify, (int)this,
-                       &m_slots[3], m_ui2d);
-    CreateLayoutButton(g_strMessageBox_8, g_strLbRetry, -1, 4, 0, 15, (int)MessageBoxButtonNotify, (int)this,
-                       &m_slots[4], m_ui2d);
+    CreateLayoutButton("MessageBox", "lb_No", -1, 1, 0, 15, (int)MessageBoxButtonNotify, (int)this, &m_slots[1],
+                       m_ui2d);
+    CreateLayoutButton("MessageBox", "lb_Cancel", -1, 3, 0, 15, (int)MessageBoxButtonNotify, (int)this, &m_slots[3],
+                       m_ui2d);
+    CreateLayoutButton("MessageBox", "lb_Retry", -1, 4, 0, 15, (int)MessageBoxButtonNotify, (int)this, &m_slots[4],
+                       m_ui2d);
     m_buttonCount = 0;
 }
 
@@ -293,7 +293,7 @@ void __fastcall MessageBoxEditNotify(CEdit *edit, MessageBoxWindow *window)
     DrawImageClippedToSurface(window->m_screenSurface, window->m_backgroundSurface, &edit->m_rect, 0, 0, 0);
     int lineHeight;
     int top = edit->m_rect.top;
-    g_menuFont->MeasureText(edit->m_fontName, edit->m_fontSize, 1, g_strAbcd_4, 0, &lineHeight);
+    g_menuFont->MeasureText(edit->m_fontName, edit->m_fontSize, 1, "ABCD", 0, &lineHeight);
     int yOffset = (int)((edit->m_rect.bottom - edit->m_lineCount * lineHeight - edit->m_rect.top) * 0.5f);
     char Destination[256];
     for (int i = edit->m_topLine; i < edit->m_topLine + edit->m_visibleLines; ++i)
@@ -306,7 +306,7 @@ void __fastcall MessageBoxEditNotify(CEdit *edit, MessageBoxWindow *window)
             int x = (int)((edit->m_rect.left + edit->m_rect.right) * 0.5f);
             int y = top + yOffset + lineHeight * (i - edit->m_topLine);
             MenuDrawText(g_menuFont, edit->m_fontName, edit->m_fontSize, window->m_screenSurface, x, y, 1, 1,
-                         edit->m_color, g_strFormatStr_8, Destination);
+                         edit->m_color, "%s", Destination);
         }
     }
 }

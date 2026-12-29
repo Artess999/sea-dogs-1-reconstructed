@@ -3,7 +3,7 @@
 Status: **IN PROGRESS**. Current: **99.50%**, **53 / 56** function rows exact,
 4/4 vtables exact, 3 open rows (`ResolveIni` 0.9319, `UpdateGeometry` 0.9518,
 `Realize` 0.8362); `TARGET::Init` and `TARGET_QUAD::Setup` are closed at
-**100.00%**. `datacmp` **203 variables / 0 issues**; `verexp` empty; all
+**100.00%**. `datacmp` **13 variables / 0 issues**; `verexp` empty; all
 **4 vtables 100%**; module range clean except the documented embedded
 `TARGET::Realize` jump-table byte.
 
@@ -13,7 +13,7 @@ Status: **IN PROGRESS**. Current: **99.50%**, **53 / 56** function rows exact,
 |---|---|
 | `reccmp --nolib` | Accuracy **99.50%**, Progress **99.50%**, Implemented **100.00% (56 / 56)** |
 | exact rows | **53 / 56** function rows raw 1.0 + **4 / 4** vtables 100.00%; 3 open rows listed below |
-| `reccmp-datacmp --all --verbose` | **203 variables, 0 issues** (the two `" "` separators are `STRING` markers at `0x1000e998`/`0x1000e99c`, no longer named `GLOBAL`s) |
+| `reccmp-datacmp --all --verbose` | **13 variables, 0 issues** (190 module string globals are direct literals catalogued as `STRING` markers; the two `" "` separators are `STRING` markers at `0x1000e998`/`0x1000e99c`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `TARGET_BASE` `0x1000d0d0`, `Entity` `0x1000d0fc`, `IDF` `0x1000d128`, `TARGET` `0x1000d134` |
 | `.text` | ref **`0xb2fc`**, accepted/analysis **`0xb300`** (`+0x4`; analysis parity equal) |
@@ -30,15 +30,15 @@ Status: **IN PROGRESS**. Current: **99.50%**, **53 / 56** function rows exact,
 `python tools\recon\ref_inventory.py --target TARGET`: **227** bodies,
 **53 module**, **170 library**, **4 unknown**; export `0x10003630` is
 `?CreateEntity@@YAPAVEntity@@PAD@Z`. The catalogue has **56 FUNCTION**
-markers, **171 LIBRARY** markers, **203 GLOBAL** markers, **3 STRING** markers
+markers, **171 LIBRARY** markers, **13 GLOBAL** markers, **193 STRING** markers
 and **4 VTABLE** markers; `--check-catalogue` reports `module bodies: 53,
 marked: 227` with no missing module body and the same four documented
 unknown-body review rows. `annotations_lint.py --strict` passes.
 
-The module strings and the 16 path/dead-format globals are defined in
-`d_strings.cpp` / `b_path.cpp` in reference address order; the two `" "`
-separator literals are emitted from `g_ui.cpp` and are marked `STRING` at
-`0x1000e998`/`0x1000e99c`. All 203 compared globals compare MATCH.
+The 13 remaining GLOBAL variables (including the indexed `g_iniTagDelimiter`)
+compare MATCH; the 190 converted module strings are direct literals at use
+sites catalogued as STRING markers, and the two `" "` separator literals are
+emitted from `g_ui.cpp` at `0x1000e998`/`0x1000e99c` (193 STRING markers).
 `TEXTURED_FACE` uses the reference layout x/y/u/v, color(+0x10), back(+0x14),
 a(+0x18), b(+0x1c); `TARGET_PANEL` is 0xF8 bytes and copies the
 `MESSAGE_TERMINAL` `MT_PANEL` layout; `IDF` (`COMMON_H/idf_reader.h`) is

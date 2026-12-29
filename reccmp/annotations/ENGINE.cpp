@@ -1686,8 +1686,8 @@
 // Module globals (module objects, scalars, arrays and string data,
 // reference address order).
 
-// GLOBAL: ENGINE 0x00431240
-char g_strTraceApiBaseConSend[96];
+// STRING: ENGINE 0x00431240
+// "API_BASE_CON::Send_Message(long _Message,long _Destination,long _Source,char *_Data_Format,...)"
 
 // GLOBAL: ENGINE 0x004312A0
 const float g_f_zero;
@@ -1701,53 +1701,53 @@ const double g_d_zero;
 // GLOBAL: ENGINE 0x004312D0
 const double g_d_one;
 
-// GLOBAL: ENGINE 0x004312E8
-char g_strTraceEngineSpriteLock[28];
+// STRING: ENGINE 0x004312E8
+// "ENGINE::SpriteLock(long id)"
 
 // GLOBAL: ENGINE 0x0043130C
 const float g_f_half;
 
-// GLOBAL: ENGINE 0x0043135C
-char g_strTraceGeometryLoadFile[47];
+// STRING: ENGINE 0x0043135C
+// "long GEOMETRY::LoadFile(char *fname, long pos)"
 
-// GLOBAL: ENGINE 0x004313C8
-char g_strTraceDeleteEntity[47];
+// STRING: ENGINE 0x004313C8
+// "_DeleteEntity(long Id,BOOL free_entity_memory)"
 
-// GLOBAL: ENGINE 0x004313F8
-char g_strTraceLayerExecuteServerMessage[42];
+// STRING: ENGINE 0x004313F8
+// "LAYER::ExecuteServerMessage(BYTE* pMData)"
 
-// GLOBAL: ENGINE 0x00431424
-char g_strTraceLayerProcessMessages[25];
+// STRING: ENGINE 0x00431424
+// "LAYER::ProcessMessages()"
 
-// GLOBAL: ENGINE 0x00431440
-char g_strTraceLayerExecute[32];
+// STRING: ENGINE 0x00431440
+// "LAYER::Execute(DWORD DeltaTime)"
 
-// GLOBAL: ENGINE 0x00431460
-char g_strTraceLayerExecuteExclusive[41];
+// STRING: ENGINE 0x00431460
+// "LAYER::ExecuteExclusive(DWORD DeltaTime)"
 
-// GLOBAL: ENGINE 0x0043148C
-char g_strTraceLayerExecuteNormal[38];
+// STRING: ENGINE 0x0043148C
+// "LAYER::ExecuteNormal(DWORD DeltaTime)"
 
-// GLOBAL: ENGINE 0x004314B4
-char g_strTraceLayerProcessEvent[79];
+// STRING: ENGINE 0x004314B4
+// "LAYER::ProcessEvent(long event_code,long event_data_size,BYTE* event_data_PTR)"
 
-// GLOBAL: ENGINE 0x00431504
-char g_strTraceLayerLink[42];
+// STRING: ENGINE 0x00431504
+// "LAYER::Link(long child_id,long parent_id)"
 
-// GLOBAL: ENGINE 0x00431530
-char g_strTraceLayerUnlink[29];
+// STRING: ENGINE 0x00431530
+// "LAYER::Unlink(long child_id)"
 
-// GLOBAL: ENGINE 0x00431550
-char g_strTraceLayerBuildChainList[37];
+// STRING: ENGINE 0x00431550
+// "LAYER::Build_ChainList(long root_id)"
 
-// GLOBAL: ENGINE 0x00431578
-char g_strTraceLayerFindRoot[31];
+// STRING: ENGINE 0x00431578
+// "LAYER::FindRoot(long child_id)"
 
-// GLOBAL: ENGINE 0x00431598
-char g_strTraceLayerAddChainNode[35];
+// STRING: ENGINE 0x00431598
+// "LAYER::Add_ChainNode(long root_id)"
 
-// GLOBAL: ENGINE 0x00431B0C
-char g_strTraceRemoveLight[38];
+// STRING: ENGINE 0x00431B0C
+// "RemoveLight(long Layer_code, long id)"
 
 // GLOBAL: ENGINE 0x00431B50
 const float g_f_depthMask;
@@ -1767,23 +1767,23 @@ const float g_f_areaLimit;
 // GLOBAL: ENGINE 0x00431B88
 const float g_f_neg255;
 
-// GLOBAL: ENGINE 0x00431B8C
-char g_strTraceServerHardwareRestart[26];
+// STRING: ENGINE 0x00431B8C
+// "SERVER::HardwareRestart()"
 
-// GLOBAL: ENGINE 0x00431BA8
-char g_strTraceServerRealize[18];
+// STRING: ENGINE 0x00431BA8
+// "SERVER::Realize()"
 
-// GLOBAL: ENGINE 0x00431BBC
-char g_strTraceServerRealizeCore[23];
+// STRING: ENGINE 0x00431BBC
+// "SERVER::Realize_Core()"
 
 // GLOBAL: ENGINE 0x00431BD4
 char g_strTraceServerRealizeLayers[25];
 
-// GLOBAL: ENGINE 0x00431BF0
-char g_strTraceServerProcessSystemMessages[32];
+// STRING: ENGINE 0x00431BF0
+// "SERVER::ProcessSystemMessages()"
 
-// GLOBAL: ENGINE 0x00431C10
-char g_strTraceServerProcessMessages[26];
+// STRING: ENGINE 0x00431C10
+// "SERVER::ProcessMessages()"
 
 // GLOBAL: ENGINE 0x00431C2C
 char g_strTraceExclusiveEntityExecute[36];
@@ -1797,11 +1797,11 @@ char g_strTraceSoundExecute[26];
 // GLOBAL: ENGINE 0x00431CB8
 const float g_mbScale;
 
-// GLOBAL: ENGINE 0x00431CCC
-char g_strTraceEngineCreateTextureName[39];
+// STRING: ENGINE 0x00431CCC
+// "ENGINE::CreateTexture(char * uni_name)"
 
-// GLOBAL: ENGINE 0x00431CF4
-char g_strTraceEngineCreateTextureFile[35];
+// STRING: ENGINE 0x00431CF4
+// "ENGINE::CreateTexture(char *fname)"
 
 // GLOBAL: ENGINE 0x00431D1C
 GUID g03_iidTexture2;
@@ -1836,14 +1836,14 @@ GUID g03_clsidFilterGraph;
 // GLOBAL: ENGINE 0x00431DC0
 GUID g03_iidGraphBuilder;
 
-// GLOBAL: ENGINE 0x00431E18
-char g_strProcessorFeaturePresent[26];
+// STRING: ENGINE 0x00431E18
+// "IsProcessorFeaturePresent"
 
-// GLOBAL: ENGINE 0x00431E34
-char g_strKernel32ModuleName[9];
+// STRING: ENGINE 0x00431E34
+// "KERNEL32"
 
-// GLOBAL: ENGINE 0x00431E40
-char g_strPositiveExponentZero[6];
+// STRING: ENGINE 0x00431E40
+// "e+000"
 
 // GLOBAL: ENGINE 0x00432420
 void * _TI1H;
@@ -1851,50 +1851,50 @@ void * _TI1H;
 // GLOBAL: ENGINE 0x00432510
 void * _TI2PAD;
 
-// GLOBAL: ENGINE 0x00434080
-char g_strLoadingSprite[19];
+// STRING: ENGINE 0x00434080
+// "Loading sprite: %s"
 
-// GLOBAL: ENGINE 0x00434094
-char g_strLoadingSpriteNullName[43];
+// STRING: ENGINE 0x00434094
+// "Loading sprite: error -> zero name pointer"
 
-// GLOBAL: ENGINE 0x004340C0
-char g_strCreatingSprite[27];
+// STRING: ENGINE 0x004340C0
+// "Creating sprite: [%d x %d]"
 
-// GLOBAL: ENGINE 0x004340DC
-char g_strCreatingSpriteNullRect[44];
+// STRING: ENGINE 0x004340DC
+// "Creating sprite: error -> zero rect pointer"
 
-// GLOBAL: ENGINE 0x00434124
-char g_strLoadingMusic[18];
+// STRING: ENGINE 0x00434124
+// "Loading music: %s"
 
-// GLOBAL: ENGINE 0x00434138
-char g_strLoadingMusicNullName[42];
+// STRING: ENGINE 0x00434138
+// "Loading music: error -> zero name pointer"
 
-// GLOBAL: ENGINE 0x00434164
-char g_strKeyWindowWidth[13];
+// STRING: ENGINE 0x00434164
+// "WINDOW_WIDTH"
 
-// GLOBAL: ENGINE 0x00434174
-char g_strKeyWindowHeight[14];
+// STRING: ENGINE 0x00434174
+// "WINDOW_HEIGHT"
 
-// GLOBAL: ENGINE 0x00434184
-char g_strKeyWindowMode[12];
+// STRING: ENGINE 0x00434184
+// "WINDOW_MODE"
 
-// GLOBAL: ENGINE 0x00434190
-char g_strKeyDdrawDevice[13];
+// STRING: ENGINE 0x00434190
+// "DDRAW_DEVICE"
 
-// GLOBAL: ENGINE 0x004341A0
-char g_strKeyAntialiasMode[15];
+// STRING: ENGINE 0x004341A0
+// "ANTIALIAS_MODE"
 
-// GLOBAL: ENGINE 0x004341B0
-char g_strKeyFogMode[9];
+// STRING: ENGINE 0x004341B0
+// "FOG_MODE"
 
-// GLOBAL: ENGINE 0x004341BC
-char g_strKeySoundOn[9];
+// STRING: ENGINE 0x004341BC
+// "SOUND_ON"
 
-// GLOBAL: ENGINE 0x004341C8
-char g_strEngineIni[11];
+// STRING: ENGINE 0x004341C8
+// "engine.ini"
 
-// GLOBAL: ENGINE 0x004341D4
-char g_strDxInit[7];
+// STRING: ENGINE 0x004341D4
+// "DxInit"
 
 // GLOBAL: ENGINE 0x004341DC
 char g_strD3dOk[7];
@@ -2388,62 +2388,62 @@ char g_strDdErrRectangleNotHorizontallyAligned[77];
 // GLOBAL: ENGINE 0x004369F8
 char g_strDdErrUnidentifiedError[19];
 
-// GLOBAL: ENGINE 0x00436A0C
-char g_strDsSuccess[35];
+// STRING: ENGINE 0x00436A0C
+// "The request completed successfully"
 
-// GLOBAL: ENGINE 0x00436A30
-char g_strDsErrResourcesInUse[104];
+// STRING: ENGINE 0x00436A30
+// "The request failed because resources, such as a priority level, were already in use by another caller. "
 
-// GLOBAL: ENGINE 0x00436A98
-char g_strDsErrAlreadyInitialized[36];
+// STRING: ENGINE 0x00436A98
+// "The object is already initialized. "
 
-// GLOBAL: ENGINE 0x00436ABC
-char g_strDsErrWaveFormatNotSupported[45];
+// STRING: ENGINE 0x00436ABC
+// "The specified wave format is not supported. "
 
-// GLOBAL: ENGINE 0x00436AEC
-char g_strDsErrBufferLost[55];
+// STRING: ENGINE 0x00436AEC
+// "The buffer memory has been lost and must be restored. "
 
-// GLOBAL: ENGINE 0x00436B24
-char g_strDsErrControlUnavailable[83];
+// STRING: ENGINE 0x00436B24
+// "The control (volume, pan, and so forth) requested by the caller is not available. "
 
-// GLOBAL: ENGINE 0x00436B78
-char g_strDsErrUndeterminedError[66];
+// STRING: ENGINE 0x00436B78
+// "An undetermined error occurred inside the DirectSound subsystem. "
 
-// GLOBAL: ENGINE 0x00436BBC
-char g_strDsErrInvalidState[66];
+// STRING: ENGINE 0x00436BBC
+// "This function is not valid for the current state of this object. "
 
-// GLOBAL: ENGINE 0x00436C00
-char g_strDsErrInvalidParameter[60];
+// STRING: ENGINE 0x00436C00
+// "An invalid parameter was passed to the returning function. "
 
-// GLOBAL: ENGINE 0x00436C3C
-char g_strDsErrNoAggregation[42];
+// STRING: ENGINE 0x00436C3C
+// "The object does not support aggregation. "
 
-// GLOBAL: ENGINE 0x00436C68
-char g_strDsErrNoSoundDriver[39];
+// STRING: ENGINE 0x00436C68
+// "No sound driver is available for use. "
 
-// GLOBAL: ENGINE 0x00436C90
-char g_strDsErrInterfaceNotAvailable[47];
+// STRING: ENGINE 0x00436C90
+// "The requested COM interface is not available. "
 
-// GLOBAL: ENGINE 0x00436CC0
-char g_strDsErrOtherApplicationHasPriority[87];
+// STRING: ENGINE 0x00436CC0
+// "Another application has a higher priority level, preventing this call from succeeding "
 
-// GLOBAL: ENGINE 0x00436D18
-char g_strDsErrOutOfMemory[98];
+// STRING: ENGINE 0x00436D18
+// "The DirectSound subsystem could not allocate sufficient memory to complete the caller's request. "
 
-// GLOBAL: ENGINE 0x00436D7C
-char g_strDsErrPriorityLevelRequired[83];
+// STRING: ENGINE 0x00436D7C
+// "The caller does not have the priority level required for the function to succeed. "
 
-// GLOBAL: ENGINE 0x00436DD0
-char g_strDsErrNotInitialized[127];
+// STRING: ENGINE 0x00436DD0
+// "The IDirectSound::Initialize method has not been called or has not been called successfully before other methods were called. "
 
-// GLOBAL: ENGINE 0x00436E50
-char g_strDsErrUnsupportedFunction[52];
+// STRING: ENGINE 0x00436E50
+// "The function called is not supported at this time. "
 
-// GLOBAL: ENGINE 0x00436E84
-char g_strDsErrUnknown[27];
+// STRING: ENGINE 0x00436E84
+// "Unknown Direct Sound Error"
 
-// GLOBAL: ENGINE 0x00436EA0
-char g_strFormatStringIntInt[7];
+// STRING: ENGINE 0x00436EA0
+// "%s%d%d"
 
 // GLOBAL: ENGINE 0x00436EA8
 static int g_lastGamma;
@@ -2451,11 +2451,11 @@ static int g_lastGamma;
 // GLOBAL: ENGINE 0x00436EAC
 char g_strEngineErrorMaxSprites[26];
 
-// GLOBAL: ENGINE 0x00436EC8
-char g_strResourceImagesDirG04[17];
+// STRING: ENGINE 0x00436EC8
+// "RESOURCE\\IMAGES\\"
 
-// GLOBAL: ENGINE 0x00436EDC
-char g_strCannotOpenTgaFile[21];
+// STRING: ENGINE 0x00436EDC
+// "Can't open TGA file\n"
 
 // STRING: ENGINE 0x00436EF4
 // "\nfile is not a 16 bit"
@@ -2463,47 +2463,47 @@ char g_strCannotOpenTgaFile[21];
 // GLOBAL: ENGINE 0x00436F0C
 char g_strEngineErrorMaxSpritesAlt[26];
 
-// GLOBAL: ENGINE 0x00436F28
-char g_strAttemptReleaseSystemLockedSprite[40];
+// STRING: ENGINE 0x00436F28
+// "attempt to release system locked sprite"
 
-// GLOBAL: ENGINE 0x00436F50
-char g_strAttemptLockSystemLockedSprite[37];
+// STRING: ENGINE 0x00436F50
+// "attempt to lock system locked sprite"
 
-// GLOBAL: ENGINE 0x00436F78
-char g_strResourceTexturesDir[19];
+// STRING: ENGINE 0x00436F78
+// "RESOURCE\\TEXTURES\\"
 
-// GLOBAL: ENGINE 0x00436F8C
-char g_strCannotOpenTgaFileAlt[21];
+// STRING: ENGINE 0x00436F8C
+// "Can't open TGA file\n"
 
-// GLOBAL: ENGINE 0x00436FB0
-char g_strExtensionPax[5];
+// STRING: ENGINE 0x00436FB0
+// ".PAX"
 
-// GLOBAL: ENGINE 0x00436FB8
-char g_strExtensionTga[5];
+// STRING: ENGINE 0x00436FB8
+// ".tga"
 
-// GLOBAL: ENGINE 0x00436FC0
-char g_strResourceImagesDir[17];
+// STRING: ENGINE 0x00436FC0
+// "RESOURCE\\IMAGES\\"
 
-// GLOBAL: ENGINE 0x00436FD4
-char g_strExtensionLay[5];
+// STRING: ENGINE 0x00436FD4
+// ".lay"
 
-// GLOBAL: ENGINE 0x00436FDC
-char g_strResourceImagesDirAlt[17];
+// STRING: ENGINE 0x00436FDC
+// "RESOURCE\\IMAGES\\"
 
-// GLOBAL: ENGINE 0x00436FF0
-char g_strExtensionFls[5];
+// STRING: ENGINE 0x00436FF0
+// ".fls"
 
-// GLOBAL: ENGINE 0x0043702C
-char g_strFormatStringInt[6];
+// STRING: ENGINE 0x0043702C
+// "%sr%d"
 
-// GLOBAL: ENGINE 0x00437034
-char g_strFormatStringIntIntAlt[7];
+// STRING: ENGINE 0x00437034
+// "%s%d%d"
 
-// GLOBAL: ENGINE 0x0043703C
-char g_strResourceTexturesDirAlt[19];
+// STRING: ENGINE 0x0043703C
+// "RESOURCE\\TEXTURES\\"
 
-// GLOBAL: ENGINE 0x00437050
-char g_strResourceModelsDir[17];
+// STRING: ENGINE 0x00437050
+// "RESOURCE\\MODELS\\"
 
 // GLOBAL: ENGINE 0x00437064
 char * g04_iniKeys[17];
@@ -2565,32 +2565,32 @@ char g_strIniValueCore[5];
 // GLOBAL: ENGINE 0x00437180
 char g_strIniValueEnglish[8];
 
-// GLOBAL: ENGINE 0x00437188
-char g_strLayerCreateEntity[24];
+// STRING: ENGINE 0x00437188
+// "LAYER::CreateEntity(%s)"
 
-// GLOBAL: ENGINE 0x004371A0
-char g_strCreatingEntity[25];
+// STRING: ENGINE 0x004371A0
+// "Creating entity: [%s/%s]"
 
-// GLOBAL: ENGINE 0x004371BC
-char g_strEntityDeleted[41];
+// STRING: ENGINE 0x004371BC
+// "Entity deleted [%s] HPIO [pE->Init(api)]"
 
-// GLOBAL: ENGINE 0x004371E8
-char g_strEntityDeletedAlt[43];
+// STRING: ENGINE 0x004371E8
+// "Entity deleted : [%s] HPIO [pE->Init(api)]"
 
-// GLOBAL: ENGINE 0x00437214
-char g_strEntityDeletedUnknown[47];
+// STRING: ENGINE 0x00437214
+// "Entity deleted :[unknown] HPIO [pE->Init(api)]"
 
-// GLOBAL: ENGINE 0x00437244
-char g_strTraceLayerTransferMessageUnknown[45];
+// STRING: ENGINE 0x00437244
+// "LAYER::Transfer_Message(BYTE * pTemp) -> unk"
 
-// GLOBAL: ENGINE 0x00437274
-char g_strTraceLayerTransferMessage[44];
+// STRING: ENGINE 0x00437274
+// "LAYER::Transfer_Message(BYTE * pTemp) -> %s"
 
-// GLOBAL: ENGINE 0x004372A0
-char g_strInvalidEntityPointer[23];
+// STRING: ENGINE 0x004372A0
+// "invalid entity pointer"
 
-// GLOBAL: ENGINE 0x004372B8
-char g_strEntityIllegalOperation[45];
+// STRING: ENGINE 0x004372B8
+// "[%s / %s] ID:%d  illegal operation (deleted)"
 
 // GLOBAL: ENGINE 0x004372E8
 char g_strNoneAlt[5];
@@ -2598,38 +2598,38 @@ char g_strNoneAlt[5];
 // GLOBAL: ENGINE 0x004372F0
 char g_strNone[5];
 
-// GLOBAL: ENGINE 0x004372F8
-char g_strObsoleteCreateEntityCall[53];
+// STRING: ENGINE 0x004372F8
+// "obsolete function call : CreateEntity_By_LogicName()"
 
-// GLOBAL: ENGINE 0x00437330
-char g_strLetterS[2];
+// STRING: ENGINE 0x00437330
+// "s"
 
-// GLOBAL: ENGINE 0x00437334
-char g_strLetterSAlt1[2];
+// STRING: ENGINE 0x00437334
+// "s"
 
-// GLOBAL: ENGINE 0x00437338
-char g_strLetterSAlt2[2];
+// STRING: ENGINE 0x00437338
+// "s"
 
-// GLOBAL: ENGINE 0x0043733C
-char g_strInfinityCycle[15];
+// STRING: ENGINE 0x0043733C
+// "infinity cycle"
 
-// GLOBAL: ENGINE 0x0043734C
-char g_strInfinityCycleAlt1[15];
+// STRING: ENGINE 0x0043734C
+// "infinity cycle"
 
-// GLOBAL: ENGINE 0x0043735C
-char g_strInfinityCycleAlt2[15];
+// STRING: ENGINE 0x0043735C
+// "infinity cycle"
 
-// GLOBAL: ENGINE 0x0043736C
-char g_strUnknown[8];
+// STRING: ENGINE 0x0043736C
+// "unknown"
 
-// GLOBAL: ENGINE 0x00437374
-char g_strFormatEntityPath[21];
+// STRING: ENGINE 0x00437374
+// "%s  / Entity [%s/%s]"
 
-// GLOBAL: ENGINE 0x0043738C
-char g_strFormatEntityPathAlt[21];
+// STRING: ENGINE 0x0043738C
+// "%s  / Entity [%s/%s]"
 
-// GLOBAL: ENGINE 0x004373A4
-char g_strTraceRemoveLightNegativeId[42];
+// STRING: ENGINE 0x004373A4
+// "RemoveLight(long Layer_code, long id < 0)"
 
 // GLOBAL: ENGINE 0x004373D0
 float g_lightColor2Scale;
@@ -2637,11 +2637,11 @@ float g_lightColor2Scale;
 // GLOBAL: ENGINE 0x004373D4
 float g_lightMinAttenuation;
 
-// GLOBAL: ENGINE 0x004373D8
-char g_strWindowClassName[14];
+// STRING: ENGINE 0x004373D8
+// "Seadogs v 1.0"
 
-// GLOBAL: ENGINE 0x004373E8
-char g_strMciDeviceAvivideo[9];
+// STRING: ENGINE 0x004373E8
+// "avivideo"
 
 // GLOBAL: ENGINE 0x004373F4
 float g_secondTextureScale;
@@ -2652,191 +2652,191 @@ float g_invZScale;
 // GLOBAL: ENGINE 0x00437404
 float g_depthFogScale;
 
-// GLOBAL: ENGINE 0x00437410
-char g_strThreadSyncName[13];
+// STRING: ENGINE 0x00437410
+// "Threads_sync"
 
 // GLOBAL: ENGINE 0x00437420
 const unsigned char g_creditsEncoded[0x25];
 
-// GLOBAL: ENGINE 0x00437448
-char g_strEngineIniAlt[11];
+// STRING: ENGINE 0x00437448
+// "engine.ini"
 
-// GLOBAL: ENGINE 0x00437454
-char g_strEnglishLocale[8];
+// STRING: ENGINE 0x00437454
+// "ENGLISH"
 
-// GLOBAL: ENGINE 0x0043745C
-char g_strResourceWorldsLogo2Avi[26];
+// STRING: ENGINE 0x0043745C
+// "resource\\worlds\\logo2.avi"
 
-// GLOBAL: ENGINE 0x00437478
-char g_strResourceWorldsLogo2AviAlt[26];
+// STRING: ENGINE 0x00437478
+// "resource\\worlds\\logo2.avi"
 
-// GLOBAL: ENGINE 0x00437494
-char g_strCheatBeyondTheLimit[17];
+// STRING: ENGINE 0x00437494
+// "beyond the limit"
 
-// GLOBAL: ENGINE 0x004374A8
-char g_strTraceServerAddSystemMessage[63];
+// STRING: ENGINE 0x004374A8
+// "SERVER::AddSystemMessage(DWORD iMSG,DWORD wParam,DWORD lParam)"
 
-// GLOBAL: ENGINE 0x004374E8
-char g_strDxInitTitle[7];
+// STRING: ENGINE 0x004374E8
+// "DxInit"
 
-// GLOBAL: ENGINE 0x004374F0
-char g_strDxInitCaption[7];
+// STRING: ENGINE 0x004374F0
+// "DxInit"
 
-// GLOBAL: ENGINE 0x004374F8
-char g_strCursorClf[11];
+// STRING: ENGINE 0x004374F8
+// "cursor.clf"
 
-// GLOBAL: ENGINE 0x00437504
-char g_strChangeModeTrace[12];
+// STRING: ENGINE 0x00437504
+// "Change Mode"
 
-// GLOBAL: ENGINE 0x00437510
-char g_strDxInitAlt1[7];
+// STRING: ENGINE 0x00437510
+// "DxInit"
 
-// GLOBAL: ENGINE 0x00437518
-char g_strDxInitAlt2[7];
+// STRING: ENGINE 0x00437518
+// "DxInit"
 
-// GLOBAL: ENGINE 0x00437520
-char g_strBinaryType[7];
+// STRING: ENGINE 0x00437520
+// "BINARY"
 
-// GLOBAL: ENGINE 0x00437528
-char g_strNoCoreFormat[12];
+// STRING: ENGINE 0x00437528
+// "no core: %s"
 
-// GLOBAL: ENGINE 0x00437534
-char g_strCursorClfAlt[11];
+// STRING: ENGINE 0x00437534
+// "cursor.clf"
 
-// GLOBAL: ENGINE 0x00437540
-char g_strResourceWorldsLogo1Avi[26];
+// STRING: ENGINE 0x00437540
+// "resource\\worlds\\logo1.avi"
 
-// GLOBAL: ENGINE 0x0043755C
-char g_strTraceServerInit[15];
+// STRING: ENGINE 0x0043755C
+// "SERVER::Init()"
 
-// GLOBAL: ENGINE 0x0043756C
-char g_strLoadingGeometry[21];
+// STRING: ENGINE 0x0043756C
+// "Loading geometry: %s"
 
-// GLOBAL: ENGINE 0x00437584
-char g_strLoadingTexture[20];
+// STRING: ENGINE 0x00437584
+// "Loading texture: %s"
 
-// GLOBAL: ENGINE 0x00437598
-char g_strBadResourceNotLoaded[28];
+// STRING: ENGINE 0x00437598
+// "Bad resource: %s not loaded"
 
-// GLOBAL: ENGINE 0x004375B4
-char g_strDebugLayersLoadedModules[93];
+// STRING: ENGINE 0x004375B4
+// "Layers : %c%d  %cLoaded modules : %c%d  %cCore : [%c%s%c]  Objects : %c%d  %cViewports: %c%d"
 
-// GLOBAL: ENGINE 0x00437614
-char g_strDebugTexturesMemory[61];
+// STRING: ENGINE 0x00437614
+// "Textures Total : %c%d  %cvideo: %c%d  %cvideo_size : %c%f mb"
 
-// GLOBAL: ENGINE 0x00437654
-char g_strDebugSoundsBuffers[52];
+// STRING: ENGINE 0x00437654
+// "Sounds : %c%d  %cbuffers: %c%d %cSprites num : %c%d"
 
-// GLOBAL: ENGINE 0x00437688
-char g_strFormatNameCharInt[10];
+// STRING: ENGINE 0x00437688
+// "%s : %c%d"
 
-// GLOBAL: ENGINE 0x00437694
-char g_strTopSleepers[16];
+// STRING: ENGINE 0x00437694
+// "Top %d Sleepers"
 
-// GLOBAL: ENGINE 0x004376A4
-char g_strDebugExecute[10];
+// STRING: ENGINE 0x004376A4
+// "[execute]"
 
-// GLOBAL: ENGINE 0x004376B0
-char g_strDebugRealize[10];
+// STRING: ENGINE 0x004376B0
+// "[realize]"
 
-// GLOBAL: ENGINE 0x004376BC
-char g_strFormatNameCharIntAlt1[10];
+// STRING: ENGINE 0x004376BC
+// "%s : %c%d"
 
-// GLOBAL: ENGINE 0x004376C8
-char g_strFormatNameCharIntAlt2[10];
+// STRING: ENGINE 0x004376C8
+// "%s : %c%d"
 
-// GLOBAL: ENGINE 0x004376D4
-char g_strStormEngineSplash[66];
+// STRING: ENGINE 0x004376D4
+// "STORM ENGINE v %d.%d Press Enter to continue... [ALT + F4 - exit]"
 
-// GLOBAL: ENGINE 0x00437718
-char g_strExceptionsStack[19];
+// STRING: ENGINE 0x00437718
+// "%cexceptions stack"
 
-// GLOBAL: ENGINE 0x0043772C
-char g_strStormEngineVersion16[18];
+// STRING: ENGINE 0x0043772C
+// "STORM ENGINE v1.6"
 
 // GLOBAL: ENGINE 0x00437740
 char g_strStormEngineVersionFormat[24];
 
-// GLOBAL: ENGINE 0x00437758
-char g_strTraceServerProcessSystemMessagesDirect[74];
+// STRING: ENGINE 0x00437758
+// "SERVER::ProcessSystemMessages_Direct(DWORD Msg,DWORD wParam,DWORD lParam)"
 
-// GLOBAL: ENGINE 0x004377A4
-char g_strModulesDir[9];
+// STRING: ENGINE 0x004377A4
+// "MODULES\\"
 
 // STRING: ENGINE 0x004377B0
 // ".dll"
 
-// GLOBAL: ENGINE 0x004377B8
-char g_strFormatSpaceStringInt[7];
+// STRING: ENGINE 0x004377B8
+// " %s %d"
 
-// GLOBAL: ENGINE 0x004377C0
-char g_strTraceExceptionServerTransferMessage[41];
+// STRING: ENGINE 0x004377C0
+// "Exception: SERVER::Transfer_Message(...)"
 
 // STRING: ENGINE 0x004377EC
 // "SERVER::Execute()"
 
-// GLOBAL: ENGINE 0x00437800
-char g_strModulesDirAlt[9];
+// STRING: ENGINE 0x00437800
+// "MODULES\\"
 
-// GLOBAL: ENGINE 0x0043780C
-char g_strExtensionDll[5];
+// STRING: ENGINE 0x0043780C
+// ".dll"
 
 // STRING: ENGINE 0x00437814
 // "\n"
 
-// GLOBAL: ENGINE 0x00437818
-char g_strLoadingSound[18];
+// STRING: ENGINE 0x00437818
+// "Loading sound: %s"
 
-// GLOBAL: ENGINE 0x0043782C
-char g_strLoadingSoundNullName[42];
+// STRING: ENGINE 0x0043782C
+// "Loading sound: error -> zero name pointer"
 
-// GLOBAL: ENGINE 0x00437858
-char g_strResourceSoundsWavFormat[23];
+// STRING: ENGINE 0x00437858
+// "Resource\\Sounds\\%s.wav"
 
-// GLOBAL: ENGINE 0x00437870
-char g_strResourceSoundsNumberedWavFormat[25];
+// STRING: ENGINE 0x00437870
+// "Resource\\Sounds\\%s%d.wav"
 
-// GLOBAL: ENGINE 0x0043788C
-char g_strFileModeReadBinary[3];
+// STRING: ENGINE 0x0043788C
+// "rb"
 
-// GLOBAL: ENGINE 0x00437890
-char g_strResourceSoundsIni[27];
+// STRING: ENGINE 0x00437890
+// "Resource\\Sounds\\msound.ini"
 
-// GLOBAL: ENGINE 0x004378AC
-char g_strFileModeReadBinaryAlt[3];
+// STRING: ENGINE 0x004378AC
+// "rb"
 
-// GLOBAL: ENGINE 0x004378B0
-char g_strResourceMusicIni[26];
+// STRING: ENGINE 0x004378B0
+// "Resource\\Music\\mmusic.ini"
 
-// GLOBAL: ENGINE 0x004378CC
-char g_strResourceMusicMp3Format[22];
+// STRING: ENGINE 0x004378CC
+// "Resource\\Music\\%s.mp3"
 
-// GLOBAL: ENGINE 0x004378E4
-char g_strTextureFileFormat[7];
+// STRING: ENGINE 0x004378E4
+// "@%s.tf"
 
-// GLOBAL: ENGINE 0x004378EC
-char g_strResourceTexturesDirAlt2[19];
+// STRING: ENGINE 0x004378EC
+// "RESOURCE\\TEXTURES\\"
 
-// GLOBAL: ENGINE 0x00437900
-char g_strExtensionTf[4];
+// STRING: ENGINE 0x00437900
+// ".tf"
 
-// GLOBAL: ENGINE 0x00437904
-char g_strCannotOpenTextureFile[27];
+// STRING: ENGINE 0x00437904
+// "Can't open texture file %s"
 
-// GLOBAL: ENGINE 0x00437920
-char g_strAsterisk[2];
+// STRING: ENGINE 0x00437920
+// "*"
 
-// GLOBAL: ENGINE 0x00437928
-char g_strResourceSystemDir[17];
+// STRING: ENGINE 0x00437928
+// "RESOURCE\\SYSTEM\\"
 
-// GLOBAL: ENGINE 0x0043793C
-char g_strExtensionLayAlt[5];
+// STRING: ENGINE 0x0043793C
+// ".lay"
 
-// GLOBAL: ENGINE 0x00437944
-char g_strResourceSystemDirAlt[17];
+// STRING: ENGINE 0x00437944
+// "RESOURCE\\SYSTEM\\"
 
-// GLOBAL: ENGINE 0x00437958
-char g_strExtensionFlt[5];
+// STRING: ENGINE 0x00437958
+// ".flt"
 
 // GLOBAL: ENGINE 0x00437960
 int g_traceLogFirstWrite;
@@ -2847,23 +2847,23 @@ char g_strScreenshotTgaName[13];
 // GLOBAL: ENGINE 0x00437978
 G03_TGA_HEADER g_tgaHeader;
 
-// GLOBAL: ENGINE 0x0043798C
-char g_strTraceLogFileName[10];
+// STRING: ENGINE 0x0043798C
+// "trace.log"
 
-// GLOBAL: ENGINE 0x00437998
-char g_strTraceLogFileNameAlt[10];
+// STRING: ENGINE 0x00437998
+// "trace.log"
 
-// GLOBAL: ENGINE 0x004379A4
-char g_strCarriageReturn[2];
+// STRING: ENGINE 0x004379A4
+// "\r"
 
-// GLOBAL: ENGINE 0x004379A8
-char g_strFileModeWriteBinary[4];
+// STRING: ENGINE 0x004379A8
+// "w+b"
 
-// GLOBAL: ENGINE 0x004379B0
-char g_strFormatUnsignedLongK[6];
+// STRING: ENGINE 0x004379B0
+// "%lu k"
 
-// GLOBAL: ENGINE 0x004379D8
-char g_strTypeInfoTypeName[16];
+// STRING: ENGINE 0x004379D8
+// ".?AVtype_info@@"
 
 // GLOBAL: ENGINE 0x004388B0
 word g_screenSaveBuffer[0x800];

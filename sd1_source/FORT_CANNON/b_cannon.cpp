@@ -10,34 +10,6 @@
 
 extern char g_defaultStrings[28];
 
-static char g_strCoordinatorClass[12] = "coordinator";
-static char g_strCoordinatorType[12] = "coordinator";
-static char g_strCannoball[10] = "cannoball";
-static char g_strExplosionX[12] = "explosion_x";
-static char g_strExplosionX_2[12] = "explosion_x";
-static char g_strIsland[7] = "island";
-static char g_strBallistic[10] = "ballistic";
-static char g_strFormatL[4] = "l";
-static char g_strFormatBallistic[13] = "l_fff_ff_f_f";
-static char g_strCanClouds[10] = "canclouds";
-static char g_strFormatFfffff[7] = "ffffff";
-static char g_strFgun[5] = "fgun";
-static char g_messageTerminal[17] = "message_terminal";
-static char g_strFormatS[2] = "s";
-static char g_strFormatFffff[6] = "fffff";
-static char g_strFboom[6] = "fboom";
-static char g_fortcannonDestroyed[21] = "fortcannon_destroyed";
-static char g_strFormatS_2[2] = "s";
-static char g_fortExp1000[14] = "fort_exp_1000";
-static char g_strFormatS_3[2] = "s";
-static char g_strFormatS_4[2] = "s";
-static char g_strFormatFffff_2[6] = "fffff";
-static char g_strKillboom[9] = "killboom";
-static char g_fortDestroyed[15] = "fort_destroyed";
-static char g_strFormatS_5[2] = "s";
-static char g_fortExp20000[15] = "fort_exp_20000";
-static char g_strFormatS_6[2] = "s";
-
 float g_aimCos = (float)cos(0.6f);
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
@@ -76,7 +48,7 @@ BOOL FORT_CANNON::Init(void *api)
 
     m_flags = 0x11;
 
-    dword coordId = m_api->FindEntityByName(g_strCoordinatorType, g_strCoordinatorClass);
+    dword coordId = m_api->FindEntityByName("coordinator", "coordinator");
     GAME_ENTITY *coord = 0;
     if ((int)coordId >= 0)
         coord = (GAME_ENTITY *)m_api->GetEntity(coordId);
@@ -87,7 +59,7 @@ BOOL FORT_CANNON::Init(void *api)
 
     m_started = 0;
     m_shotCount = 0;
-    strcpy(m_name, g_strCannoball);
+    strcpy(m_name, "cannoball");
     m_api->SetEvent(1, m_id, 1, 15, 4);
     m_api->SetEvent(1, m_id, 2, 15, 4);
 
@@ -116,9 +88,9 @@ BOOL FORT_CANNON::Init(void *api)
     m_shotSpread = (int)(m_shotInterval * 0.2f);
 
     m_startEventSent = 0;
-    m_explosionId = (long)m_api->FindEntityByName(g_strExplosionX, 0);
+    m_explosionId = (long)m_api->FindEntityByName("explosion_x", 0);
     if (m_explosionId == -1)
-        m_explosionId = (long)m_api->CreateEntityDefault(g_strExplosionX_2, 45, 0);
+        m_explosionId = (long)m_api->CreateEntityDefault("explosion_x", 45, 0);
 
     ENGINE_CONFIG *game = (ENGINE_CONFIG *)m_api->GetGameConfig();
     if (!game)
@@ -395,7 +367,7 @@ dword FORT_CANNON::SpawnShot(CVECTOR pos, CVECTOR angles, dword extra)
     CVECTOR rayStart = m_shots[m_shotCount].pos;
 
     dword targetPair[2];
-    targetPair[0] = (dword)m_api->FindEntityByName(g_strIsland, 0);
+    targetPair[0] = (dword)m_api->FindEntityByName("island", 0);
     targetPair[1] = -1;
 
     CVECTOR rayEnd;
@@ -473,18 +445,18 @@ void FORT_CANNON::FireShot(int shotIndex, float *targetPos)
                 jitter.y = (float)(rand() + rand() - 0x8000) * 1.5258789e-5f;
                 jitter.y = (jitter.y * spread + 1.0f) * aim;
 
-                dword ballisticId = m_api->CreateEntityDefault(g_strBallistic, -1, 0);
-                m_api->Send_Message(0xBABA, ballisticId, m_id, g_strFormatL, kind);
-                m_api->Send_Message(0x0E, ballisticId, m_id, g_strFormatBallistic, m_linkId, shotPos.x, shotPos.y,
-                                    shotPos.z, jitter.x, jitter.y, speed, m_falloffScale);
+                dword ballisticId = m_api->CreateEntityDefault("ballistic", -1, 0);
+                m_api->Send_Message(0xBABA, ballisticId, m_id, "l", kind);
+                m_api->Send_Message(0x0E, ballisticId, m_id, "l_fff_ff_f_f", m_linkId, shotPos.x, shotPos.y, shotPos.z,
+                                    jitter.x, jitter.y, speed, m_falloffScale);
                 m_shots[shotIndex].m_timer =
                     m_shotInterval
                     - (int)((float)(rand() * m_shotSpread) * 3.0518509e-5f + (float)m_shotSpread * -0.5f);
 
-                dword cloudId = m_api->CreateEntityDefault(g_strCanClouds, 40, 0);
-                m_api->Send_Message(0x0E, cloudId, 0, g_strFormatFfffff, m_shots[shotIndex].pos.x,
-                                    m_shots[shotIndex].pos.y, m_shots[shotIndex].pos.z, m_shots[shotIndex].m_pitch,
-                                    m_shots[shotIndex].m_yaw, m_shots[shotIndex].m_roll);
+                dword cloudId = m_api->CreateEntityDefault("canclouds", 40, 0);
+                m_api->Send_Message(0x0E, cloudId, 0, "ffffff", m_shots[shotIndex].pos.x, m_shots[shotIndex].pos.y,
+                                    m_shots[shotIndex].pos.z, m_shots[shotIndex].m_pitch, m_shots[shotIndex].m_yaw,
+                                    m_shots[shotIndex].m_roll);
 
                 CVECTOR pos = m_shots[shotIndex].pos;
                 float sinPitch = (float)sin(m_shots[shotIndex].m_pitch);
@@ -507,7 +479,7 @@ void FORT_CANNON::FireShot(int shotIndex, float *targetPos)
                     m_guns[best].Launch(pos.x, pos.y, pos.z, cosPitch * sinYaw, sinPitch, velocityZ);
                 }
                 pos = m_shots[shotIndex].pos;
-                m_soundService->PlaySoundByName(g_strFgun, (dword)&pos, 0);
+                m_soundService->PlaySoundByName("fgun", (dword)&pos, 0);
             }
         }
     }
@@ -698,7 +670,7 @@ void FORT_CANNON::ApplyDamage(float damage, CVECTOR pos, dword sourceId, dword t
     if (m_destroyed)
         return;
 
-    dword messageTerminalId = m_api->FindEntityByName(g_messageTerminal, 0);
+    dword messageTerminalId = m_api->FindEntityByName("message_terminal", 0);
     const char *expMessage = 0;
     GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity(targetId);
     PLAYER *targetLogic = 0;
@@ -726,12 +698,12 @@ void FORT_CANNON::ApplyDamage(float damage, CVECTOR pos, dword sourceId, dword t
             if (newHealth <= 0.0f)
             {
                 m_shots[shotIndex].m_health = 0.0f;
-                m_api->Send_Message(14, (dword)m_explosionId, 0, g_strFormatS, 12, &m_shots[shotIndex].pos.x);
+                m_api->Send_Message(14, (dword)m_explosionId, 0, "s", 12, &m_shots[shotIndex].pos.x);
                 float shotYawSin = (float)sin(m_shots[shotIndex].m_yaw);
                 float shotYawCos = (float)cos(m_shots[shotIndex].m_yaw);
-                m_api->Send_Message(61610, sourceId, m_id, g_strFormatFffff, m_shots[shotIndex].pos.x,
-                                    m_shots[shotIndex].pos.y, m_shots[shotIndex].pos.z, shotYawSin, shotYawCos);
-                m_soundService->PlaySoundByName(g_strFboom, (dword)&pos.x, 0);
+                m_api->Send_Message(61610, sourceId, m_id, "fffff", m_shots[shotIndex].pos.x, m_shots[shotIndex].pos.y,
+                                    m_shots[shotIndex].pos.z, shotYawSin, shotYawCos);
+                m_soundService->PlaySoundByName("fboom", (dword)&pos.x, 0);
 
                 float sinPitch = (float)sin(m_shots[shotIndex].m_pitch);
                 float sinYaw = (float)sin(m_shots[shotIndex].m_yaw);
@@ -759,15 +731,14 @@ void FORT_CANNON::ApplyDamage(float damage, CVECTOR pos, dword sourceId, dword t
 
                 if (!expMessage)
                 {
-                    const char *destroyedKey = m_path->GetKey(g_fortcannonDestroyed);
-                    m_api->Send_Message(14, messageTerminalId, 0, g_strFormatS_2, (dword)strlen(destroyedKey) + 1,
+                    const char *destroyedKey = m_path->GetKey("fortcannon_destroyed");
+                    m_api->Send_Message(14, messageTerminalId, 0, "s", (dword)strlen(destroyedKey) + 1,
                                         (dword)destroyedKey);
                 }
                 if (targetLogic)
                     targetLogic->UpdateExperience(1000);
-                expMessage = m_path->GetKey(g_fortExp1000);
-                m_api->Send_Message(14, messageTerminalId, 0, g_strFormatS_3, (dword)strlen(expMessage) + 1,
-                                    (dword)expMessage);
+                expMessage = m_path->GetKey("fort_exp_1000");
+                m_api->Send_Message(14, messageTerminalId, 0, "s", (dword)strlen(expMessage) + 1, (dword)expMessage);
             }
             healthTotal += m_shots[shotIndex].m_health;
         }
@@ -791,23 +762,21 @@ void FORT_CANNON::ApplyDamage(float damage, CVECTOR pos, dword sourceId, dword t
                 for (int explosionIndex = 0; explosionIndex < 8; ++explosionIndex)
                 {
                     int randomShotIndex = rand() % m_shotCount;
-                    m_api->Send_Message(14, (dword)m_explosionId, 0, g_strFormatS_4, 12,
-                                        (dword)&m_shots[randomShotIndex].pos.x);
+                    m_api->Send_Message(14, (dword)m_explosionId, 0, "s", 12, (dword)&m_shots[randomShotIndex].pos.x);
                     float shotYawSin = (float)sin(m_shots[explosionIndex].m_yaw);
                     float shotYawCos = (float)cos(m_shots[explosionIndex].m_yaw);
-                    m_api->Send_Message(61610, sourceId, m_id, g_strFormatFffff_2, m_shots[explosionIndex].pos.x,
+                    m_api->Send_Message(61610, sourceId, m_id, "fffff", m_shots[explosionIndex].pos.x,
                                         m_shots[explosionIndex].pos.y, m_shots[explosionIndex].pos.z, shotYawSin,
                                         shotYawCos);
                 }
             }
-            m_soundService->PlaySoundByName(g_strKillboom, (dword)&pos.x, 0);
+            m_soundService->PlaySoundByName("killboom", (dword)&pos.x, 0);
         }
         healthTotal = 0.0f;
-        const char *destroyedKey = m_path->GetKey(g_fortDestroyed);
-        m_api->Send_Message(14, messageTerminalId, 0, g_strFormatS_5, (dword)strlen(destroyedKey) + 1,
-                            (dword)destroyedKey);
-        const char *expKey = m_path->GetKey(g_fortExp20000);
-        m_api->Send_Message(14, messageTerminalId, 0, g_strFormatS_6, (dword)strlen(expKey) + 1, (dword)expKey);
+        const char *destroyedKey = m_path->GetKey("fort_destroyed");
+        m_api->Send_Message(14, messageTerminalId, 0, "s", (dword)strlen(destroyedKey) + 1, (dword)destroyedKey);
+        const char *expKey = m_path->GetKey("fort_exp_20000");
+        m_api->Send_Message(14, messageTerminalId, 0, "s", (dword)strlen(expKey) + 1, (dword)expKey);
     }
 
     if (m_owner)

@@ -176,258 +176,258 @@
 
 // Module data (strings and tables in reference order).
 
-// GLOBAL: SQUAD_CONTROL 0x10010040
-char g_strNoCommand[11];
-// GLOBAL: SQUAD_CONTROL 0x1001004c
-char g_strIconsCommandTextTf[22];
-// GLOBAL: SQUAD_CONTROL 0x10010064
-char g_strArial[6];
-// GLOBAL: SQUAD_CONTROL 0x1001006c
-char g_strIconsShipStatusTf[21];
-// GLOBAL: SQUAD_CONTROL 0x10010084
-char g_strIconsShipStatusDisabledTf[23];
-// GLOBAL: SQUAD_CONTROL 0x100100bc
-char g_strIconsShipInfoTf[19];
-// GLOBAL: SQUAD_CONTROL 0x100100d0
-char g_strArial_2[6];
-// GLOBAL: SQUAD_CONTROL 0x100100d8
-char g_strCannonballs[12];
-// GLOBAL: SQUAD_CONTROL 0x100100e4
-char g_strFormatInt[3];
-// GLOBAL: SQUAD_CONTROL 0x100100e8
-char g_strGrapes[7];
-// GLOBAL: SQUAD_CONTROL 0x100100f0
-char g_strFormatInt_2[3];
-// GLOBAL: SQUAD_CONTROL 0x100100f4
-char g_strKnippels[9];
-// GLOBAL: SQUAD_CONTROL 0x10010100
-char g_strFormatInt_3[3];
-// GLOBAL: SQUAD_CONTROL 0x10010104
-char g_strBombs[6];
-// GLOBAL: SQUAD_CONTROL 0x1001010c
-char g_strFormatInt_4[3];
-// GLOBAL: SQUAD_CONTROL 0x10010110
-char g_strIconsActionActiveTfFormat[14];
-// GLOBAL: SQUAD_CONTROL 0x10010120
-char g_strIconsActionNormalTfFormat[14];
-// GLOBAL: SQUAD_CONTROL 0x10010130
-char g_strArial_3[6];
-// GLOBAL: SQUAD_CONTROL 0x10010138
-char g_strResourceWorldsShipsIdf[26];
-// GLOBAL: SQUAD_CONTROL 0x10010154
-char g_strIconsItemUnknownTf[16];
-// GLOBAL: SQUAD_CONTROL 0x10010164
-char g_strFieldFilename[9];
-// GLOBAL: SQUAD_CONTROL 0x10010170
-char g_strIconsUnknown1Tf[14];
-// GLOBAL: SQUAD_CONTROL 0x10010180
-char g_strFieldClass[6];
-// GLOBAL: SQUAD_CONTROL 0x10010188
-char g_strZero[2];
-// GLOBAL: SQUAD_CONTROL 0x1001018c
-char g_strFieldIcon[5];
-// GLOBAL: SQUAD_CONTROL 0x10010194
-char g_strIconsUnknown1Tf_2[14];
-// GLOBAL: SQUAD_CONTROL 0x100101a4
-char g_strIconsShipSelectedTfFormat[13];
-// GLOBAL: SQUAD_CONTROL 0x100101b4
-char g_strIconsUnknown1Tf_3[14];
-// GLOBAL: SQUAD_CONTROL 0x100101c4
-char g_strIconsShipNormalTfFormat[13];
-// GLOBAL: SQUAD_CONTROL 0x100101d4
-char g_strIconsUnknown2Tf[14];
-// GLOBAL: SQUAD_CONTROL 0x100101e4
-char g_strIconsFlagTfFormat[17];
-// GLOBAL: SQUAD_CONTROL 0x100101fc
-char g_strInterfaceIniPathFormat[36];
-// GLOBAL: SQUAD_CONTROL 0x10010228
-char g_strIniAppName[5];
-// GLOBAL: SQUAD_CONTROL 0x10010234
-char g_strKeyTemplate[5];
-// GLOBAL: SQUAD_CONTROL 0x1001026c
-char g_strJanuary[8];
-// GLOBAL: SQUAD_CONTROL 0x10010274
-char g_strFebruary[9];
-// GLOBAL: SQUAD_CONTROL 0x10010280
-char g_strMarch[6];
-// GLOBAL: SQUAD_CONTROL 0x10010288
-char g_strApril[6];
-// GLOBAL: SQUAD_CONTROL 0x10010290
-char g_strMay[4];
-// GLOBAL: SQUAD_CONTROL 0x10010294
-char g_strJune[5];
-// GLOBAL: SQUAD_CONTROL 0x1001029c
-char g_strJuly[5];
-// GLOBAL: SQUAD_CONTROL 0x100102a4
-char g_strAugust[7];
-// GLOBAL: SQUAD_CONTROL 0x100102ac
-char g_strSeptember[10];
-// GLOBAL: SQUAD_CONTROL 0x100102b8
-char g_strOctober[8];
-// GLOBAL: SQUAD_CONTROL 0x100102c0
-char g_strNovember[9];
-// GLOBAL: SQUAD_CONTROL 0x100102cc
-char g_strDecember[9];
-// GLOBAL: SQUAD_CONTROL 0x10010308
-char g_strFollowMe[10];
-// GLOBAL: SQUAD_CONTROL 0x10010314
-char g_strDestroy[8];
-// GLOBAL: SQUAD_CONTROL 0x1001031c
-char g_strCapture[8];
-// GLOBAL: SQUAD_CONTROL 0x10010324
-char g_strRunAway[9];
-// GLOBAL: SQUAD_CONTROL 0x10010330
-char g_strSeaMap[8];
-// GLOBAL: SQUAD_CONTROL 0x10010338
-char g_strLand[5];
-// GLOBAL: SQUAD_CONTROL 0x10010340
-char g_strBoarding[9];
-// GLOBAL: SQUAD_CONTROL 0x1001034c
-char g_strSailTo[8];
-// GLOBAL: SQUAD_CONTROL 0x10010354
-char g_strAssault[8];
-// GLOBAL: SQUAD_CONTROL 0x1001035c
-char g_strSuperiorGlass[15];
-// GLOBAL: SQUAD_CONTROL 0x1001036c
-char g_strFineCraftedGlass[19];
-// GLOBAL: SQUAD_CONTROL 0x10010380
-char g_strGoodGlass[11];
-// GLOBAL: SQUAD_CONTROL 0x1001038c
-char g_strIconFollowMe[9];
-// GLOBAL: SQUAD_CONTROL 0x10010398
-char g_strIconDestroy[8];
-// GLOBAL: SQUAD_CONTROL 0x100103a0
-char g_strIconBoard[6];
-// GLOBAL: SQUAD_CONTROL 0x100103a8
-char g_strIconRunaway[8];
-// GLOBAL: SQUAD_CONTROL 0x100103b0
-char g_strIconMap[5];
-// GLOBAL: SQUAD_CONTROL 0x100103b8
-char g_strIconTown[5];
-// GLOBAL: SQUAD_CONTROL 0x100103c0
-char g_strIconBoard_2[6];
-// GLOBAL: SQUAD_CONTROL 0x100103c8
-char g_strIconChase[6];
-// GLOBAL: SQUAD_CONTROL 0x100103d0
-char g_strIconAssault[8];
-// GLOBAL: SQUAD_CONTROL 0x100103d8
-char g_strIconsTimeActiveTf[16];
-// GLOBAL: SQUAD_CONTROL 0x100103e8
-char g_strMarker[7];
-// GLOBAL: SQUAD_CONTROL 0x100103f0
-char g_strInfoBar[9];
-// GLOBAL: SQUAD_CONTROL 0x100103fc
-char g_strFormatLb[3];
-// GLOBAL: SQUAD_CONTROL 0x10010400
-char g_strFormatLl[3];
-// GLOBAL: SQUAD_CONTROL 0x10010404
-char g_strPlane[6];
-// GLOBAL: SQUAD_CONTROL 0x1001040c
-char g_strAbordageLoader[16];
-// GLOBAL: SQUAD_CONTROL 0x1001041c
-char g_strAbordageLoader_2[16];
-// GLOBAL: SQUAD_CONTROL 0x1001042c
-char g_strFormatS[2];
-// GLOBAL: SQUAD_CONTROL 0x10010430
-char g_strFormatLl_2[3];
-// GLOBAL: SQUAD_CONTROL 0x10010434
-char g_strGotoBoard[10];
-// GLOBAL: SQUAD_CONTROL 0x10010440
-char g_strFormatS_2[2];
-// GLOBAL: SQUAD_CONTROL 0x10010444
-char g_strGotoTown[9];
-// GLOBAL: SQUAD_CONTROL 0x10010450
-char g_strGotoTown_2[9];
-// GLOBAL: SQUAD_CONTROL 0x1001045c
-char g_strFormatS_3[2];
-// GLOBAL: SQUAD_CONTROL 0x10010460
-char g_strFormatS_4[2];
-// GLOBAL: SQUAD_CONTROL 0x10010464
-char g_strGotoTown_3[9];
-// GLOBAL: SQUAD_CONTROL 0x10010470
-char g_strGotoTown_4[9];
-// GLOBAL: SQUAD_CONTROL 0x1001047c
-char g_strFormatS_5[2];
-// GLOBAL: SQUAD_CONTROL 0x10010480
-char g_strMap[4];
-// GLOBAL: SQUAD_CONTROL 0x10010484
-char g_strMap_2[4];
-// GLOBAL: SQUAD_CONTROL 0x10010488
-char g_strMap_3[4];
-// GLOBAL: SQUAD_CONTROL 0x1001048c
-char g_strMap_4[4];
-// GLOBAL: SQUAD_CONTROL 0x10010490
-char g_strFormatSs[3];
-// GLOBAL: SQUAD_CONTROL 0x10010494
-char g_strGotoMap[8];
-// GLOBAL: SQUAD_CONTROL 0x1001049c
-char g_strGotoMap_2[8];
-// GLOBAL: SQUAD_CONTROL 0x100104a4
-char g_strFormatS_6[2];
-// GLOBAL: SQUAD_CONTROL 0x100104a8
-char g_strFormatS_7[2];
-// GLOBAL: SQUAD_CONTROL 0x100104ac
-char g_strGotoTown_5[9];
-// GLOBAL: SQUAD_CONTROL 0x100104b8
-char g_strGotoTown_6[9];
-// GLOBAL: SQUAD_CONTROL 0x100104c4
-char g_strFormatS_8[2];
-// GLOBAL: SQUAD_CONTROL 0x100104c8
-char g_strAbordageLoader_3[16];
-// GLOBAL: SQUAD_CONTROL 0x100104d8
-char g_strAbordageLoader_4[16];
-// GLOBAL: SQUAD_CONTROL 0x100104e8
-char g_strFormatS_9[2];
-// GLOBAL: SQUAD_CONTROL 0x100104ec
-char g_strFormatLl_3[3];
-// GLOBAL: SQUAD_CONTROL 0x100104f0
-char g_strGotoBoard_2[10];
-// GLOBAL: SQUAD_CONTROL 0x100104fc
-char g_strFormatS_10[2];
-// GLOBAL: SQUAD_CONTROL 0x10010500
-char g_strGotoTown_7[9];
-// GLOBAL: SQUAD_CONTROL 0x1001050c
-char g_strGotoTown_8[9];
-// GLOBAL: SQUAD_CONTROL 0x10010518
-char g_strFormatS_11[2];
-// GLOBAL: SQUAD_CONTROL 0x1001051c
-char g_strFormatLl_4[3];
-// GLOBAL: SQUAD_CONTROL 0x10010520
-char g_strFormatL[2];
-// GLOBAL: SQUAD_CONTROL 0x10010524
-char g_strFormatLb_2[3];
-// GLOBAL: SQUAD_CONTROL 0x10010528
-char g_strFormatLl_5[3];
-// GLOBAL: SQUAD_CONTROL 0x1001052c
-char g_strFormatLl_6[3];
-// GLOBAL: SQUAD_CONTROL 0x10010530
-char g_strSkipTime[10];
-// GLOBAL: SQUAD_CONTROL 0x1001053c
-char g_strSkipTime_2[10];
-// GLOBAL: SQUAD_CONTROL 0x10010548
-char g_strFormatS_12[2];
-// GLOBAL: SQUAD_CONTROL 0x1001054c
-char g_strShip[5];
-// GLOBAL: SQUAD_CONTROL 0x10010554
-char g_strShip_2[5];
-// GLOBAL: SQUAD_CONTROL 0x1001055c
-char g_strFormatLl_7[3];
-// GLOBAL: SQUAD_CONTROL 0x10010560
-char g_strFormatLl_8[3];
-// GLOBAL: SQUAD_CONTROL 0x10010564
-char g_strIconsShipStatusTf_2[21];
-// GLOBAL: SQUAD_CONTROL 0x1001057c
-char g_strShip_3[5];
-// GLOBAL: SQUAD_CONTROL 0x10010584
-char g_strFort[5];
-// GLOBAL: SQUAD_CONTROL 0x1001058c
-char g_strFormatLb_3[3];
-// GLOBAL: SQUAD_CONTROL 0x10010590
-char g_strFormatLb_4[3];
-// GLOBAL: SQUAD_CONTROL 0x10010594
-char g_strFormatLb_5[3];
-// GLOBAL: SQUAD_CONTROL 0x10010598
-char g_strFormatLb_6[3];
+// STRING: SQUAD_CONTROL 0x10010040
+// "No command"
+// STRING: SQUAD_CONTROL 0x1001004c
+// "icons\\command_text.tf"
+// STRING: SQUAD_CONTROL 0x10010064
+// "arial"
+// STRING: SQUAD_CONTROL 0x1001006c
+// "icons\\ship_status.tf"
+// STRING: SQUAD_CONTROL 0x10010084
+// "icons\\ship_status_l.tf"
+// STRING: SQUAD_CONTROL 0x100100bc
+// "icons\\ship_info.tf"
+// STRING: SQUAD_CONTROL 0x100100d0
+// "arial"
+// STRING: SQUAD_CONTROL 0x100100d8
+// "Cannonballs"
+// STRING: SQUAD_CONTROL 0x100100e4
+// "%d"
+// STRING: SQUAD_CONTROL 0x100100e8
+// "Grapes"
+// STRING: SQUAD_CONTROL 0x100100f0
+// "%d"
+// STRING: SQUAD_CONTROL 0x100100f4
+// "Knippels"
+// STRING: SQUAD_CONTROL 0x10010100
+// "%d"
+// STRING: SQUAD_CONTROL 0x10010104
+// "Bombs"
+// STRING: SQUAD_CONTROL 0x1001010c
+// "%d"
+// STRING: SQUAD_CONTROL 0x10010110
+// "icons\\%s_a.tf"
+// STRING: SQUAD_CONTROL 0x10010120
+// "icons\\%s_n.tf"
+// STRING: SQUAD_CONTROL 0x10010130
+// "arial"
+// STRING: SQUAD_CONTROL 0x10010138
+// "resource\\worlds\\ships.idf"
+// STRING: SQUAD_CONTROL 0x10010154
+// "icons\\it_unk.tf"
+// STRING: SQUAD_CONTROL 0x10010164
+// "filename"
+// STRING: SQUAD_CONTROL 0x10010170
+// "icons\\unk1.tf"
+// STRING: SQUAD_CONTROL 0x10010180
+// "class"
+// STRING: SQUAD_CONTROL 0x10010188
+// "0"
+// STRING: SQUAD_CONTROL 0x1001018c
+// "icon"
+// STRING: SQUAD_CONTROL 0x10010194
+// "icons\\unk1.tf"
+// STRING: SQUAD_CONTROL 0x100101a4
+// "icons\\%s1.tf"
+// STRING: SQUAD_CONTROL 0x100101b4
+// "icons\\unk1.tf"
+// STRING: SQUAD_CONTROL 0x100101c4
+// "icons\\%s2.tf"
+// STRING: SQUAD_CONTROL 0x100101d4
+// "icons\\unk2.tf"
+// STRING: SQUAD_CONTROL 0x100101e4
+// "icons\\tflag%d.tf"
+// STRING: SQUAD_CONTROL 0x100101fc
+// "RESOURCE\\TEXTS\\%s\\INI\\interface.ini"
+// STRING: SQUAD_CONTROL 0x10010228
+// "main"
+// STRING: SQUAD_CONTROL 0x10010234
+// "#%s#"
+// STRING: SQUAD_CONTROL 0x1001026c
+// "January"
+// STRING: SQUAD_CONTROL 0x10010274
+// "February"
+// STRING: SQUAD_CONTROL 0x10010280
+// "March"
+// STRING: SQUAD_CONTROL 0x10010288
+// "April"
+// STRING: SQUAD_CONTROL 0x10010290
+// "May"
+// STRING: SQUAD_CONTROL 0x10010294
+// "June"
+// STRING: SQUAD_CONTROL 0x1001029c
+// "July"
+// STRING: SQUAD_CONTROL 0x100102a4
+// "August"
+// STRING: SQUAD_CONTROL 0x100102ac
+// "September"
+// STRING: SQUAD_CONTROL 0x100102b8
+// "October"
+// STRING: SQUAD_CONTROL 0x100102c0
+// "November"
+// STRING: SQUAD_CONTROL 0x100102cc
+// "December"
+// STRING: SQUAD_CONTROL 0x10010308
+// "follow_me"
+// STRING: SQUAD_CONTROL 0x10010314
+// "destroy"
+// STRING: SQUAD_CONTROL 0x1001031c
+// "capture"
+// STRING: SQUAD_CONTROL 0x10010324
+// "run_away"
+// STRING: SQUAD_CONTROL 0x10010330
+// "sea_map"
+// STRING: SQUAD_CONTROL 0x10010338
+// "land"
+// STRING: SQUAD_CONTROL 0x10010340
+// "boarding"
+// STRING: SQUAD_CONTROL 0x1001034c
+// "sail_to"
+// STRING: SQUAD_CONTROL 0x10010354
+// "assault"
+// STRING: SQUAD_CONTROL 0x1001035c
+// "Superior Glass"
+// STRING: SQUAD_CONTROL 0x1001036c
+// "Fine-crafted Glass"
+// STRING: SQUAD_CONTROL 0x10010380
+// "Good Glass"
+// STRING: SQUAD_CONTROL 0x1001038c
+// "followme"
+// STRING: SQUAD_CONTROL 0x10010398
+// "destroy"
+// STRING: SQUAD_CONTROL 0x100103a0
+// "board"
+// STRING: SQUAD_CONTROL 0x100103a8
+// "runaway"
+// STRING: SQUAD_CONTROL 0x100103b0
+// "map2"
+// STRING: SQUAD_CONTROL 0x100103b8
+// "town"
+// STRING: SQUAD_CONTROL 0x100103c0
+// "board"
+// STRING: SQUAD_CONTROL 0x100103c8
+// "chase"
+// STRING: SQUAD_CONTROL 0x100103d0
+// "assault"
+// STRING: SQUAD_CONTROL 0x100103d8
+// "icons\\time_a.tf"
+// STRING: SQUAD_CONTROL 0x100103e8
+// "marker"
+// STRING: SQUAD_CONTROL 0x100103f0
+// "info_bar"
+// STRING: SQUAD_CONTROL 0x100103fc
+// "lb"
+// STRING: SQUAD_CONTROL 0x10010400
+// "ll"
+// STRING: SQUAD_CONTROL 0x10010404
+// "plane"
+// STRING: SQUAD_CONTROL 0x1001040c
+// "abordage_loader"
+// STRING: SQUAD_CONTROL 0x1001041c
+// "abordage_loader"
+// STRING: SQUAD_CONTROL 0x1001042c
+// "s"
+// STRING: SQUAD_CONTROL 0x10010430
+// "ll"
+// STRING: SQUAD_CONTROL 0x10010434
+// "GotoBoard"
+// STRING: SQUAD_CONTROL 0x10010440
+// "s"
+// STRING: SQUAD_CONTROL 0x10010444
+// "gototown"
+// STRING: SQUAD_CONTROL 0x10010450
+// "gototown"
+// STRING: SQUAD_CONTROL 0x1001045c
+// "s"
+// STRING: SQUAD_CONTROL 0x10010460
+// "s"
+// STRING: SQUAD_CONTROL 0x10010464
+// "gototown"
+// STRING: SQUAD_CONTROL 0x10010470
+// "gototown"
+// STRING: SQUAD_CONTROL 0x1001047c
+// "s"
+// STRING: SQUAD_CONTROL 0x10010480
+// "map"
+// STRING: SQUAD_CONTROL 0x10010484
+// "map"
+// STRING: SQUAD_CONTROL 0x10010488
+// "map"
+// STRING: SQUAD_CONTROL 0x1001048c
+// "map"
+// STRING: SQUAD_CONTROL 0x10010490
+// "ss"
+// STRING: SQUAD_CONTROL 0x10010494
+// "gotomap"
+// STRING: SQUAD_CONTROL 0x1001049c
+// "gotomap"
+// STRING: SQUAD_CONTROL 0x100104a4
+// "s"
+// STRING: SQUAD_CONTROL 0x100104a8
+// "s"
+// STRING: SQUAD_CONTROL 0x100104ac
+// "gototown"
+// STRING: SQUAD_CONTROL 0x100104b8
+// "gototown"
+// STRING: SQUAD_CONTROL 0x100104c4
+// "s"
+// STRING: SQUAD_CONTROL 0x100104c8
+// "abordage_loader"
+// STRING: SQUAD_CONTROL 0x100104d8
+// "abordage_loader"
+// STRING: SQUAD_CONTROL 0x100104e8
+// "s"
+// STRING: SQUAD_CONTROL 0x100104ec
+// "ll"
+// STRING: SQUAD_CONTROL 0x100104f0
+// "GotoBoard"
+// STRING: SQUAD_CONTROL 0x100104fc
+// "s"
+// STRING: SQUAD_CONTROL 0x10010500
+// "gototown"
+// STRING: SQUAD_CONTROL 0x1001050c
+// "gototown"
+// STRING: SQUAD_CONTROL 0x10010518
+// "s"
+// STRING: SQUAD_CONTROL 0x1001051c
+// "ll"
+// STRING: SQUAD_CONTROL 0x10010520
+// "l"
+// STRING: SQUAD_CONTROL 0x10010524
+// "lb"
+// STRING: SQUAD_CONTROL 0x10010528
+// "ll"
+// STRING: SQUAD_CONTROL 0x1001052c
+// "ll"
+// STRING: SQUAD_CONTROL 0x10010530
+// "skip_time"
+// STRING: SQUAD_CONTROL 0x1001053c
+// "skip_time"
+// STRING: SQUAD_CONTROL 0x10010548
+// "s"
+// STRING: SQUAD_CONTROL 0x1001054c
+// "ship"
+// STRING: SQUAD_CONTROL 0x10010554
+// "ship"
+// STRING: SQUAD_CONTROL 0x1001055c
+// "ll"
+// STRING: SQUAD_CONTROL 0x10010560
+// "ll"
+// STRING: SQUAD_CONTROL 0x10010564
+// "icons\\ship_status.tf"
+// STRING: SQUAD_CONTROL 0x1001057c
+// "ship"
+// STRING: SQUAD_CONTROL 0x10010584
+// "fort"
+// STRING: SQUAD_CONTROL 0x1001058c
+// "lb"
+// STRING: SQUAD_CONTROL 0x10010590
+// "lb"
+// STRING: SQUAD_CONTROL 0x10010594
+// "lb"
+// STRING: SQUAD_CONTROL 0x10010598
+// "lb"
 // GLOBAL: SQUAD_CONTROL 0x1001023c
 char * g_monthNames[12];
 // GLOBAL: SQUAD_CONTROL 0x100102d8

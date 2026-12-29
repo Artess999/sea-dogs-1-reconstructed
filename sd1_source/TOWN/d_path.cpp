@@ -103,7 +103,7 @@ LOCALIZED_PATH::LOCALIZED_PATH(const char *file, const char *dir, const char *la
 
     m_ini[0] = 0;
     if (lang)
-        sprintf(m_ini, g_strResourceTextsIniInterfaceIni, lang);
+        sprintf(m_ini, "RESOURCE\\TEXTS\\%s\\INI\\interface.ini", lang);
 }
 
 // 0x1000BC00
@@ -115,7 +115,7 @@ void LOCALIZED_PATH::ResolveTemplate(char *source)
     char returned[1024];
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
-    const char *p = TWN_FindToken(source, g_templateOpenMarker);
+    const char *p = TWN_FindToken(source, "#");
     if (p)
     {
         do
@@ -124,9 +124,9 @@ void LOCALIZED_PATH::ResolveTemplate(char *source)
             const char *next = SplitPathToken(p, keyName, &g_templateDelimiter);
             segment = next;
             returned[0] = 0;
-            GetPrivateProfileStringA(g_strIniAppName, keyName, g_templateDefault, returned, 0x400, m_ini);
+            GetPrivateProfileStringA("main", keyName, g_templateDefault, returned, 0x400, m_ini);
             strcat(destination, returned);
-            p = TWN_FindToken(segment, g_templateCloseMarker);
+            p = TWN_FindToken(segment, "#");
         } while (p);
         if (segment)
             strcat(destination, segment);
@@ -139,7 +139,7 @@ void LOCALIZED_PATH::ResolveKey(char *buffer, const char *token)
 {
     if (buffer && token)
     {
-        sprintf(buffer, g_strFormatHashStrHash, token);
+        sprintf(buffer, "#%s#", token);
         ResolveTemplate(buffer);
     }
 }
@@ -181,7 +181,7 @@ void LOCALIZED_PATH::ResolveApp(const char *app, char *source)
     char keyName[1024];
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
-    const char *p = TWN_FindToken(source, g_appOpenMarker);
+    const char *p = TWN_FindToken(source, "@");
     if (!p)
         return;
     do
@@ -216,7 +216,7 @@ void LOCALIZED_PATH::ResolveApp(const char *app, char *source)
             strcpy(returned, expanded);
         }
         strcat(destination, returned);
-        p = TWN_FindToken(next, g_appCloseMarker);
+        p = TWN_FindToken(next, "@");
     } while (p);
     if (segment)
         strcat(destination, segment);
@@ -379,7 +379,7 @@ void LOCALIZED_PATH::GetRectKey(const char *app, const char *key, int *out, floa
     int top;
     int width;
     int height;
-    sscanf(m_key, g_strFormatInt4_2, &left, &top, &width, &height);
+    sscanf(m_key, "%d,%d,%d,%d", &left, &top, &width, &height);
     out[0] = (int)(left * scaleX);
     out[1] = (int)(top * scaleY);
     out[2] = (int)((width + left) * scaleX);
@@ -427,7 +427,7 @@ void LOCALIZED_PATH::GetIntList(const char *app, const char *key, int *out, int 
     // The reference uses the fourth stack argument as the %s destination
     // pointer (callers pass 0 when no trailing token is expected).
     char *trailing = (char *)trailingDest;
-    sscanf(m_key, g_strFormatInt4Str, &left, &top, &width, &height, trailing);
+    sscanf(m_key, "%d,%d,%d,%d,%s", &left, &top, &width, &height, trailing);
     out[0] = left;
     out[1] = top;
     out[2] = width + left;

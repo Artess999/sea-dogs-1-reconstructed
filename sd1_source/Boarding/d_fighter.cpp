@@ -69,7 +69,7 @@ CBOARDING_FIGHTER::CBOARDING_FIGHTER(CBOARDING_HOOK *hook, PLAYER *player, CBOAR
 
     char *stepSound;
     if (g_boarding->IsFort())
-        stepSound = g_strStoneStepRight;
+        stepSound = "stonestepr";
     else
     {
         stepSound = g_strWoodStepRight;

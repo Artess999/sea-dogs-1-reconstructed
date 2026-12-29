@@ -58,7 +58,7 @@ CreditsWindow::~CreditsWindow()
 void CreditsWindow::Create()
 {
     m_ui2d = new UI_2D(g_vapi, 0);
-    m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey(g_strCredits, g_strBackground), g_pathPrefix);
+    m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey("Credits", "background"), g_pathPrefix);
     m_offsetX = 0;
     m_offsetY = 0;
     m_ui2d->SetViewport(0, 0);
@@ -75,19 +75,19 @@ void CreditsWindow::Create()
     MENU_UI_SLOT *title = &m_titles[0];
     while (i < 0x40)
     {
-        sprintf(Buffer, g_strTitleD, i);
-        if (!ParseTextFormatSlot(g_strCredits_2, Buffer, m_backgroundSurface, title))
+        sprintf(Buffer, "title%d", i);
+        if (!ParseTextFormatSlot("Credits", Buffer, m_backgroundSurface, title))
             break;
         ++i;
         ++title;
     }
 
-    sprintf(Buffer, g_strResourceTextsSIniCreditsIni, g_gameInfo->language);
+    sprintf(Buffer, "RESOURCE\\TEXTS\\%s\\INI\\credits.ini", g_gameInfo->language);
     LOCALIZED_PATH *creditsPath = new LOCALIZED_PATH(Buffer, g_creditsDir, g_gameInfo->language);
 
-    g_menuPath->GetRect(g_strCredits_3, g_strRectCredits, &m_viewRect, g_uiScaleX, g_uiScaleY);
-    sscanf(g_menuPath->GetKey(g_strCredits_4, g_strDefaultDy), g_strDefaultDyFormat, &m_defaultDy);
-    sscanf(g_menuPath->GetKey(g_strCredits_5, g_strDeltatimeDiv), g_strFormatFloat, &m_scrollDiv);
+    g_menuPath->GetRect("Credits", "rect_credits", &m_viewRect, g_uiScaleX, g_uiScaleY);
+    sscanf(g_menuPath->GetKey("Credits", "default_dy"), "%d", &m_defaultDy);
+    sscanf(g_menuPath->GetKey("Credits", "deltatime_div"), "%f", &m_scrollDiv);
     if (m_scrollDiv <= g_zeroFloat)
         m_scrollDiv = 1.0f;
     m_defaultDy = (int)((float)m_defaultDy * g_uiScaleY);
@@ -95,8 +95,8 @@ void CreditsWindow::Create()
     int totalHeight = 0;
     for (i = 0; i < 0x200; ++i)
     {
-        sprintf(Buffer, g_strSCreditsD, i);
-        if (ParseTextFormatWithPath(creditsPath, g_strCredits_6, Buffer, m_backgroundSurface, &m_lines[i], 0, 0, 1, 0))
+        sprintf(Buffer, "s_credits%d", i);
+        if (ParseTextFormatWithPath(creditsPath, "Credits", Buffer, m_backgroundSurface, &m_lines[i], 0, 0, 1, 0))
             totalHeight += m_lines[i].y + m_defaultDy;
     }
 
@@ -112,9 +112,8 @@ void CreditsWindow::Create()
     int lineY = 0;
     for (int drawIndex = 0; drawIndex < 0x200; ++drawIndex)
     {
-        sprintf(Buffer, g_strSCreditsD_2, drawIndex);
-        if (ParseTextFormatWithPath(creditsPath, g_strCredits_7, Buffer, m_contentSurface, &temporaryLine, 0, lineY, 1,
-                                    1))
+        sprintf(Buffer, "s_credits%d", drawIndex);
+        if (ParseTextFormatWithPath(creditsPath, "Credits", Buffer, m_contentSurface, &temporaryLine, 0, lineY, 1, 1))
             lineY += m_lines[drawIndex].y + m_defaultDy;
     }
 
@@ -125,8 +124,8 @@ void CreditsWindow::Create()
     }
 
     m_scrollPos = (float)(m_viewRect.bottom - m_viewRect.top + 10);
-    CreateLayoutButton(g_strCredits_8, g_strLbExit, m_backgroundSurface, 0, 0, 15, (int)CreditsWindowButtonNotify,
-                       (int)this, &m_buttonSlots[0], m_ui2d);
+    CreateLayoutButton("Credits", "lb_Exit", m_backgroundSurface, 0, 0, 15, (int)CreditsWindowButtonNotify, (int)this,
+                       &m_buttonSlots[0], m_ui2d);
 }
 
 // ref 0x10001430 (slot 1)

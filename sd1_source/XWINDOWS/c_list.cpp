@@ -4,20 +4,6 @@
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
-static char g_slineTf[] = "sline.tf";
-static char g_slineGrayTf[] = "sline_gray.tf";
-static char g_arrowUpTf[] = "arrow_up.tf";
-static char g_arrowDnTf[] = "arrow_dn.tf";
-static char g_l398[] = "l";
-static char g_l385[] = "l";
-static char g_lls38D[] = "lls";
-static char g_s387[] = "s";
-static char g_s388[] = "s";
-static char g_lls396[] = "lls";
-static char g_l394[] = "l";
-static char g_llsHover[] = "lls";
-static char g_l397[] = "l";
-
 WS_LIST::WS_LIST()
 {
     m_count = 0;
@@ -144,10 +130,10 @@ BOOL WS_LIST::Init(void *api)
     m_arrowDnFace[5].a = 1.0f;
     m_arrowDnFace[5].b = 1.0f;
 
-    m_texNormal = m_service->LoadTextureResource((dword)g_slineTf);
-    m_texGray = m_service->LoadTextureResource((dword)g_slineGrayTf);
-    m_texArrowUp = m_service->LoadTextureResource((dword)g_arrowUpTf);
-    m_texArrowDn = m_service->LoadTextureResource((dword)g_arrowDnTf);
+    m_texNormal = m_service->LoadTextureResource((dword) "sline.tf");
+    m_texGray = m_service->LoadTextureResource((dword) "sline_gray.tf");
+    m_texArrowUp = m_service->LoadTextureResource((dword) "arrow_up.tf");
+    m_texArrowDn = m_service->LoadTextureResource((dword) "arrow_dn.tf");
 
     return 1;
 }
@@ -277,7 +263,7 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
         {
             dword value = *cursor.words;
             m_enabled = value;
-            dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x398, 0, m_id, g_l398, value);
+            dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x398, 0, m_id, "l", value);
             m_bgChild->ProcessMessage((LPBYTE)ev);
             return 0;
         }
@@ -291,7 +277,7 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
         {
             dword value = *cursor.words;
             m_flags = value;
-            dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x385, 0, m_id, g_l385, value);
+            dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x385, 0, m_id, "l", value);
             m_bgChild->ProcessMessage((LPBYTE)ev);
             break;
         }
@@ -303,7 +289,7 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
             if (m_hover >= 0 && m_owner)
             {
                 char *text = m_items[m_selected];
-                (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, 0x38D, m_notifyId, m_id, g_lls38D, m_selected, (dword)m_api,
+                (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, 0x38D, m_notifyId, m_id, "lls", m_selected, (dword)m_api,
                                                 strlen(text) + 1, text);
             }
             return 0;
@@ -319,7 +305,7 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
         {
             ++cursor.words;
             m_normRect = *cursor.rect;
-            dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x387, 0, m_id, g_s387, 0x10, &m_normRect);
+            dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x387, 0, m_id, "s", 0x10, &m_normRect);
             m_bgChild->ProcessMessage((LPBYTE)ev);
 
             long size[2];
@@ -378,8 +364,7 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
             memset(text, 0, sizeof(text));
             memcpy(text, cursor.text, len);
 
-            dword ev =
-                (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x388, 0, m_id, g_s388, strlen(text) + 1, text);
+            dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x388, 0, m_id, "s", strlen(text) + 1, text);
             m_bgChild->ProcessMessage((LPBYTE)ev);
             break;
         }
@@ -419,8 +404,8 @@ long WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
                 if (m_inside && m_selected >= 0 && m_selected < m_count && m_owner)
                 {
                     char *text = m_items[m_selected];
-                    (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, 0x396, m_notifyId, m_id, g_lls396, m_selected,
-                                                    (dword)m_api, strlen(text) + 1, text);
+                    (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, 0x396, m_notifyId, m_id, "lls", m_selected, (dword)m_api,
+                                                    strlen(text) + 1, text);
                 }
             }
             return 0;
@@ -439,7 +424,7 @@ long WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
                 m_inside = 0;
 
             dword inside = (dword)m_inside;
-            dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x397, 0, m_id, g_l397, inside);
+            dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x397, 0, m_id, "l", inside);
             m_bgChild->ProcessMessage((LPBYTE)ev);
 
             if ((float)x > m_upRect.left && (float)x < m_upRect.right && (float)y > m_upRect.top
@@ -476,7 +461,7 @@ long WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
                 m_inside = 0;
 
             dword inside = (dword)m_inside;
-            dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x397, 0, m_id, g_l397, inside);
+            dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x397, 0, m_id, "l", inside);
             m_bgChild->ProcessMessage((LPBYTE)ev);
 
             m_scrollDnPressed = 0;
@@ -509,7 +494,7 @@ long WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
             if (m_hover >= 0 && m_owner)
             {
                 char *text = m_items[m_hover];
-                (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, 0x38D, m_notifyId, m_id, g_llsHover, m_hover, (dword)m_api,
+                (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, 0x38D, m_notifyId, m_id, "lls", m_hover, (dword)m_api,
                                                 strlen(text) + 1, text);
             }
 
@@ -531,7 +516,7 @@ long WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
             {
                 m_inside = 1;
                 if (m_owner)
-                    (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, 0x394, m_notifyId, m_id, g_l394, (dword)m_selected);
+                    (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, 0x394, m_notifyId, m_id, "l", (dword)m_selected);
             }
             else
             {
@@ -539,7 +524,7 @@ long WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
             }
 
             dword inside = (dword)m_inside;
-            dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x397, 0, m_id, g_l397, inside);
+            dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x397, 0, m_id, "l", inside);
             m_bgChild->ProcessMessage((LPBYTE)ev);
             goto done;
         }

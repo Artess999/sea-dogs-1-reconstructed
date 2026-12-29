@@ -68,16 +68,16 @@ int CSOUND::LoadSound(int variant)
     {
         const char *name = m_sounds[m_currentSound].m_fileName;
         if (name)
-            G03_LogNoop(&g_server, g_strLoadingSound, name);
+            G03_LogNoop(&g_server, "Loading sound: %s", name);
         else
-            G03_LogNoop(&g_server, g_strLoadingSoundNullName);
+            G03_LogNoop(&g_server, "Loading sound: error -> zero name pointer");
     }
 
     char fileName[256];
     if (variant < 0)
-        wsprintfA(fileName, g_strResourceSoundsWavFormat, m_sounds[m_currentSound].m_fileName);
+        wsprintfA(fileName, "Resource\\Sounds\\%s.wav", m_sounds[m_currentSound].m_fileName);
     else
-        wsprintfA(fileName, g_strResourceSoundsNumberedWavFormat, m_sounds[m_currentSound].m_fileName, variant);
+        wsprintfA(fileName, "Resource\\Sounds\\%s%d.wav", m_sounds[m_currentSound].m_fileName, variant);
 
     HMMIO hmmio = mmioOpenA(fileName, NULL, 0x10000u);
     if (hmmio)
@@ -673,7 +673,7 @@ int CSOUND::ReadIniLine(FILE *stream, char *buffer)
 // 0x424110
 dword CSOUND::LoadConfig()
 {
-    FILE *stream = fopen(g_strResourceSoundsIni, g_strFileModeReadBinary);
+    FILE *stream = fopen("Resource\\Sounds\\msound.ini", "rb");
     if (!stream)
         return 0;
 
@@ -718,7 +718,7 @@ dword CSOUND::LoadConfig()
     }
     fclose(stream);
 
-    stream = fopen(g_strResourceMusicIni, g_strFileModeReadBinaryAlt);
+    stream = fopen("Resource\\Music\\mmusic.ini", "rb");
     if (!stream)
         return 0;
 
@@ -729,7 +729,7 @@ dword CSOUND::LoadConfig()
         if (ReadIniLine(stream, buffer))
         {
             strcpy(m_musicEntries[i].m_name, buffer);
-            wsprintfA(multiByte, g_strResourceMusicMp3Format, &buffer[strlen(buffer) + 1]);
+            wsprintfA(multiByte, "Resource\\Music\\%s.mp3", &buffer[strlen(buffer) + 1]);
             MultiByteToWideChar(0, 0, multiByte, -1, m_musicEntries[i].m_wzFileName, 260);
             m_musicCount = i + 1;
         }

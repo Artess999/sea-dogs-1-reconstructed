@@ -265,14 +265,9 @@ public:
 // ---- module data ---------------------------------------------------------
 
 extern int g_frothTexture;
-extern char g_frothTextureName[];
 extern int g_trailTexture;
 extern TRAIL_CLIP_VERTEX *g_polyCur;
 extern TRAIL_CLIP_VERTEX *g_polyOut;
-extern char g_trailTextureName[];
-extern char g_coordinatorType[];
-extern char g_coordinatorClass[];
-extern char g_seaName[];
 
 extern SEA *g_sea;
 extern dword g_unk_bb24;

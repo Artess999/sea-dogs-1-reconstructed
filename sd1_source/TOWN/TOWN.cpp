@@ -97,13 +97,13 @@ BOOL TOWN::Init(void *apiArg)
     sprintf(Buffer, g_strResourceIniTownIni);
     if (!TWN_FileExists(Buffer))
     {
-        OutputDebugStringA(g_strErrorNotFoundIniTownIni);
+        OutputDebugStringA("ERROR: Not found INI\\town.ini\n");
         return 0;
     }
 
     g_townPath = new LOCALIZED_PATH(Buffer, g_emptyPathDir, g_gameInfo->language);
-    g_townPath->ReadKey(g_strCommon_5, g_strPath, g_pathPrefix);
-    m_cursorImage = TWN_LoadImage(g_townPath->GetKey(g_strCommon_6, g_strCursor), g_pathPrefix);
+    g_townPath->ReadKey("Common", "PATH", g_pathPrefix);
+    m_cursorImage = TWN_LoadImage(g_townPath->GetKey("Common", "cursor"), g_pathPrefix);
 
     g_worldData = new WORLD_DATA;
     g_worldData->CheckAll();
@@ -125,7 +125,7 @@ BOOL TOWN::Init(void *apiArg)
     {
         for (int col = 0; col < 8; ++col)
         {
-            sprintf(framePath, g_strFramesSDTga, g_frameLineNames[col], row);
+            sprintf(framePath, "frames\\%s%d.tga", g_frameLineNames[col], row);
             g_frameImages[row][col] = (dword)TWN_LoadImage(framePath, g_emptyFramePrefix);
         }
     }
@@ -133,28 +133,28 @@ BOOL TOWN::Init(void *apiArg)
     {
         for (int decorCol = 0; decorCol < 7; ++decorCol)
         {
-            sprintf(framePath, g_strFramesDecorSDTga, g_strDecorNames[decorCol], decorRow);
+            sprintf(framePath, "frames\\decor\\%s%d.tga", g_strDecorNames[decorCol], decorRow);
             g_decorImages[decorRow][decorCol] = (dword)TWN_LoadImage(framePath, g_emptyDecorPrefix);
         }
     }
 
-    g_transparentOverlay = (dword)TWN_LoadImage(g_strTrans137Tga, g_pathPrefix);
-    g_whiteOverlayImage = (dword)TWN_LoadImage(g_strWhite137Tga, g_pathPrefix);
+    g_transparentOverlay = (dword)TWN_LoadImage("trans_137.tga", g_pathPrefix);
+    g_whiteOverlayImage = (dword)TWN_LoadImage("white_137.tga", g_pathPrefix);
 
-    g_townPath->ReadKey(g_strCommon_7, g_strScrollUp, Buffer);
-    g_scrollUpNormal = (dword)TWN_LoadImageVariant(Buffer, g_strNorTga, g_pathPrefix);
-    g_scrollUpHot = (dword)TWN_LoadImageVariant(Buffer, g_strHiTga, g_pathPrefix);
-    g_scrollUpDown = (dword)TWN_LoadImageVariant(Buffer, g_strDownTga, g_pathPrefix);
+    g_townPath->ReadKey("Common", "scroll_up", Buffer);
+    g_scrollUpNormal = (dword)TWN_LoadImageVariant(Buffer, "-nor.tga", g_pathPrefix);
+    g_scrollUpHot = (dword)TWN_LoadImageVariant(Buffer, "-hi.tga", g_pathPrefix);
+    g_scrollUpDown = (dword)TWN_LoadImageVariant(Buffer, "-down.tga", g_pathPrefix);
 
-    g_townPath->ReadKey(g_strCommon_8, g_strScrollDown, Buffer);
-    g_scrollDownNormal = (dword)TWN_LoadImageVariant(Buffer, g_strNorTga_2, g_pathPrefix);
-    g_scrollDownHot = (dword)TWN_LoadImageVariant(Buffer, g_strHiTga_2, g_pathPrefix);
-    g_scrollDownDown = (dword)TWN_LoadImageVariant(Buffer, g_strDownTga_2, g_pathPrefix);
+    g_townPath->ReadKey("Common", "scroll_down", Buffer);
+    g_scrollDownNormal = (dword)TWN_LoadImageVariant(Buffer, "-nor.tga", g_pathPrefix);
+    g_scrollDownHot = (dword)TWN_LoadImageVariant(Buffer, "-hi.tga", g_pathPrefix);
+    g_scrollDownDown = (dword)TWN_LoadImageVariant(Buffer, "-down.tga", g_pathPrefix);
 
     for (int i = 0; i < 3; ++i)
     {
-        sprintf(Buffer, g_strScrollPolzunD, i);
-        g_sliderImages[i] = (dword)TWN_LoadImage(g_townPath->GetKey(g_strCommon_9, Buffer), g_pathPrefix);
+        sprintf(Buffer, "scroll_polzun%d", i);
+        g_sliderImages[i] = (dword)TWN_LoadImage(g_townPath->GetKey("Common", Buffer), g_pathPrefix);
     }
 
     g_api->SetupCursor(1, 0);
@@ -231,7 +231,7 @@ long TOWN::Execute(dword delta)
             }
         }
 
-        g_faceImage = TWN_LoadImage(g_strFace0Tga, g_strFaces);
+        g_faceImage = TWN_LoadImage("face0.tga", "FACES\\");
         g_goldPtr = &g_playerShip->m_profile.m_items[0];
         strcpy(g_strJonhGorynuch, g_playerShip->m_profile.m_title);
         g_shipRankNumPtr = &g_playerShip->m_profile.m_rankNum;
@@ -314,14 +314,14 @@ long TOWN::ProcessMessage(LPBYTE pData)
             message = ((MESSAGE_PAYLOAD_STRING *)message)->text;
             g_unk_1F550 = 0;
             g_selectedShip = g_playerShip;
-            if (!_strcmpi(message, g_strTrade))
+            if (!_strcmpi(message, "trade"))
             {
                 g_screenSwitchPending = 1;
                 g_requestedScreen = 1;
                 if (g_activeScreen >= 0)
                     g_screenWindows[g_activeScreen]->Activate();
             }
-            else if (!_strcmpi(message, g_strShipyard))
+            else if (!_strcmpi(message, "shipyard"))
             {
                 g_screenSwitchPending = 1;
                 g_requestedScreen = 2;

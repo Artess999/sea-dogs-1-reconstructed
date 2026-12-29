@@ -364,8 +364,8 @@
 // LIBRARY: nsea 0x10009c3c SYMBOL
 // RtlUnwind
 
-// GLOBAL: nsea 0x1000b040
-char g_skyEnv[17];
+// STRING: nsea 0x1000b040
+// "\\sky\\sky_env.tf"
 // GLOBAL: nsea 0x1000b7d0
 NSEA_VEC3 g_ambientColor;
 // GLOBAL: nsea 0x1000b7e0

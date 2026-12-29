@@ -130,294 +130,294 @@
 
 // GLOBAL: tacticlogic 0x1000b040
 dword g_resultOwner;
-// GLOBAL: tacticlogic 0x1000b044
-char g_vradioClass[10];
-// GLOBAL: tacticlogic 0x1000b050
-char g_vradioFormatLL[3];
-// GLOBAL: tacticlogic 0x1000b054
-char g_vradioFormatL[2];
-// GLOBAL: tacticlogic 0x1000b058
-char g_vradioFormatS[2];
-// GLOBAL: tacticlogic 0x1000b05c
-char g_buttonClass[10];
-// GLOBAL: tacticlogic 0x1000b068
-char g_buttonFormatLL[3];
-// GLOBAL: tacticlogic 0x1000b06c
-char g_buttonFormatL[2];
-// GLOBAL: tacticlogic 0x1000b070
-char g_buttonFormatS[2];
-// GLOBAL: tacticlogic 0x1000b074
-char g_buttonTextFormatS[2];
-// GLOBAL: tacticlogic 0x1000b078
-char g_vcheckClass[10];
-// GLOBAL: tacticlogic 0x1000b084
-char g_vcheckFormatLL[3];
-// GLOBAL: tacticlogic 0x1000b088
-char g_vcheckFormatL[2];
-// GLOBAL: tacticlogic 0x1000b08c
-char g_vcheckFormatS[2];
-// GLOBAL: tacticlogic 0x1000b090
-char g_editClass[14];
-// GLOBAL: tacticlogic 0x1000b0a0
-char g_editFormatLL[3];
-// GLOBAL: tacticlogic 0x1000b0a4
-char g_editFormatL[2];
-// GLOBAL: tacticlogic 0x1000b0a8
-char g_editFormatS[2];
-// GLOBAL: tacticlogic 0x1000b0ac
-char g_editTextFormatS[2];
-// GLOBAL: tacticlogic 0x1000b0b0
-char g_progressClass[12];
-// GLOBAL: tacticlogic 0x1000b0bc
-char g_progressFormatLL[3];
-// GLOBAL: tacticlogic 0x1000b0c0
-char g_progressFormatL[2];
-// GLOBAL: tacticlogic 0x1000b0c4
-char g_progressFormatS[2];
-// GLOBAL: tacticlogic 0x1000b0c8
-char g_unusedFormatLL[3];
-// GLOBAL: tacticlogic 0x1000b0cc
-char g_backgroundClass[14];
-// GLOBAL: tacticlogic 0x1000b0dc
-char g_backgroundFormatLL[3];
-// GLOBAL: tacticlogic 0x1000b0e0
-char g_backgroundFormatL[2];
-// GLOBAL: tacticlogic 0x1000b0e4
-char g_backgroundFormatS[2];
-// GLOBAL: tacticlogic 0x1000b0e8
-char g_spinClass[8];
-// GLOBAL: tacticlogic 0x1000b0f0
-char g_spinFormatLL[3];
-// GLOBAL: tacticlogic 0x1000b0f4
-char g_spinFormatL[2];
-// GLOBAL: tacticlogic 0x1000b0f8
-char g_spinFormatS[2];
-// GLOBAL: tacticlogic 0x1000b0fc
-char g_spinFormatLLL[4];
-// GLOBAL: tacticlogic 0x1000b100
-char g_vmenuClass[9];
-// GLOBAL: tacticlogic 0x1000b10c
-char g_vmenuFormatLL[3];
-// GLOBAL: tacticlogic 0x1000b110
-char g_vmenuFormatL[2];
-// GLOBAL: tacticlogic 0x1000b114
-char g_vmenuFormatS[2];
-// GLOBAL: tacticlogic 0x1000b118
-char g_hmenuClass[9];
-// GLOBAL: tacticlogic 0x1000b124
-char g_hmenuFormatLL[3];
-// GLOBAL: tacticlogic 0x1000b128
-char g_hmenuFormatL[2];
-// GLOBAL: tacticlogic 0x1000b12c
-char g_hmenuFormatS[2];
-// GLOBAL: tacticlogic 0x1000b130
-char g_sliderClass[10];
-// GLOBAL: tacticlogic 0x1000b13c
-char g_sliderFormatLL[3];
-// GLOBAL: tacticlogic 0x1000b140
-char g_sliderFormatS[2];
-// GLOBAL: tacticlogic 0x1000b144
-char g_sliderFormatLLL[4];
-// GLOBAL: tacticlogic 0x1000b148
-char g_sliderFormatL[2];
-// GLOBAL: tacticlogic 0x1000b14c
-char g_listClass[8];
-// GLOBAL: tacticlogic 0x1000b154
-char g_listFormatL[2];
-// GLOBAL: tacticlogic 0x1000b158
-char g_listFormatS[2];
-// GLOBAL: tacticlogic 0x1000b15c
-char g_listTextFormatS[2];
-// GLOBAL: tacticlogic 0x1000b160
-char g_listFormatLL[3];
+// STRING: tacticlogic 0x1000b044
+// "ws_vradio"
+// STRING: tacticlogic 0x1000b050
+// "ll"
+// STRING: tacticlogic 0x1000b054
+// "l"
+// STRING: tacticlogic 0x1000b058
+// "s"
+// STRING: tacticlogic 0x1000b05c
+// "ws_button"
+// STRING: tacticlogic 0x1000b068
+// "ll"
+// STRING: tacticlogic 0x1000b06c
+// "l"
+// STRING: tacticlogic 0x1000b070
+// "s"
+// STRING: tacticlogic 0x1000b074
+// "s"
+// STRING: tacticlogic 0x1000b078
+// "ws_vcheck"
+// STRING: tacticlogic 0x1000b084
+// "ll"
+// STRING: tacticlogic 0x1000b088
+// "l"
+// STRING: tacticlogic 0x1000b08c
+// "s"
+// STRING: tacticlogic 0x1000b090
+// "ws_editstring"
+// STRING: tacticlogic 0x1000b0a0
+// "ll"
+// STRING: tacticlogic 0x1000b0a4
+// "l"
+// STRING: tacticlogic 0x1000b0a8
+// "s"
+// STRING: tacticlogic 0x1000b0ac
+// "s"
+// STRING: tacticlogic 0x1000b0b0
+// "ws_progress"
+// STRING: tacticlogic 0x1000b0bc
+// "ll"
+// STRING: tacticlogic 0x1000b0c0
+// "l"
+// STRING: tacticlogic 0x1000b0c4
+// "s"
+// STRING: tacticlogic 0x1000b0c8
+// "ll"
+// STRING: tacticlogic 0x1000b0cc
+// "ws_background"
+// STRING: tacticlogic 0x1000b0dc
+// "ll"
+// STRING: tacticlogic 0x1000b0e0
+// "l"
+// STRING: tacticlogic 0x1000b0e4
+// "s"
+// STRING: tacticlogic 0x1000b0e8
+// "ws_spin"
+// STRING: tacticlogic 0x1000b0f0
+// "ll"
+// STRING: tacticlogic 0x1000b0f4
+// "l"
+// STRING: tacticlogic 0x1000b0f8
+// "s"
+// STRING: tacticlogic 0x1000b0fc
+// "lll"
+// STRING: tacticlogic 0x1000b100
+// "ws_vmenu"
+// STRING: tacticlogic 0x1000b10c
+// "ll"
+// STRING: tacticlogic 0x1000b110
+// "l"
+// STRING: tacticlogic 0x1000b114
+// "s"
+// STRING: tacticlogic 0x1000b118
+// "ws_hmenu"
+// STRING: tacticlogic 0x1000b124
+// "ll"
+// STRING: tacticlogic 0x1000b128
+// "l"
+// STRING: tacticlogic 0x1000b12c
+// "s"
+// STRING: tacticlogic 0x1000b130
+// "ws_slider"
+// STRING: tacticlogic 0x1000b13c
+// "ll"
+// STRING: tacticlogic 0x1000b140
+// "s"
+// STRING: tacticlogic 0x1000b144
+// "lll"
+// STRING: tacticlogic 0x1000b148
+// "l"
+// STRING: tacticlogic 0x1000b14c
+// "ws_list"
+// STRING: tacticlogic 0x1000b154
+// "l"
+// STRING: tacticlogic 0x1000b158
+// "s"
+// STRING: tacticlogic 0x1000b15c
+// "s"
+// STRING: tacticlogic 0x1000b160
+// "ll"
 // GLOBAL: tacticlogic 0x1000b164
 char * g_months[12];
-// GLOBAL: tacticlogic 0x1000b194
-char g_january[8];
-// GLOBAL: tacticlogic 0x1000b19c
-char g_february[9];
-// GLOBAL: tacticlogic 0x1000b1a8
-char g_march[6];
-// GLOBAL: tacticlogic 0x1000b1b0
-char g_april[6];
-// GLOBAL: tacticlogic 0x1000b1b8
-char g_may[4];
-// GLOBAL: tacticlogic 0x1000b1bc
-char g_june[5];
-// GLOBAL: tacticlogic 0x1000b1c4
-char g_july[5];
-// GLOBAL: tacticlogic 0x1000b1cc
-char g_august[7];
-// GLOBAL: tacticlogic 0x1000b1d4
-char g_september[10];
-// GLOBAL: tacticlogic 0x1000b1e0
-char g_october[8];
-// GLOBAL: tacticlogic 0x1000b1e8
-char g_november[9];
-// GLOBAL: tacticlogic 0x1000b1f4
-char g_december[9];
-// GLOBAL: tacticlogic 0x1000b200
-char g_dateFormat[17];
+// STRING: tacticlogic 0x1000b194
+// "January"
+// STRING: tacticlogic 0x1000b19c
+// "February"
+// STRING: tacticlogic 0x1000b1a8
+// "March"
+// STRING: tacticlogic 0x1000b1b0
+// "April"
+// STRING: tacticlogic 0x1000b1b8
+// "May"
+// STRING: tacticlogic 0x1000b1bc
+// "June"
+// STRING: tacticlogic 0x1000b1c4
+// "July"
+// STRING: tacticlogic 0x1000b1cc
+// "August"
+// STRING: tacticlogic 0x1000b1d4
+// "September"
+// STRING: tacticlogic 0x1000b1e0
+// "October"
+// STRING: tacticlogic 0x1000b1e8
+// "November"
+// STRING: tacticlogic 0x1000b1f4
+// "December"
+// STRING: tacticlogic 0x1000b200
+// "%s %d, %d, %d.%d"
 // GLOBAL: tacticlogic 0x1000b214
 int unk_0B214;
 // GLOBAL: tacticlogic 0x1000b218
 long g_fortCannonId;
 // GLOBAL: tacticlogic 0x1000b21c
 char * g_idfPaths[5];
-// GLOBAL: tacticlogic 0x1000b230
-char g_idfShips[26];
-// GLOBAL: tacticlogic 0x1000b24c
-char g_idfShipNames[31];
-// GLOBAL: tacticlogic 0x1000b26c
-char g_idfGoods[26];
-// GLOBAL: tacticlogic 0x1000b288
-char g_idfItems[26];
-// GLOBAL: tacticlogic 0x1000b2a4
-char g_idfNations[28];
-// GLOBAL: tacticlogic 0x1000b2c0
-char g_fontWork[21];
-// GLOBAL: tacticlogic 0x1000b2d8
-char g_fontRed[18];
-// GLOBAL: tacticlogic 0x1000b2ec
-char g_msgWinAll[57];
-// GLOBAL: tacticlogic 0x1000b328
-char g_msgWinFort[56];
-// GLOBAL: tacticlogic 0x1000b360
-char g_msgWinShips[57];
-// GLOBAL: tacticlogic 0x1000b39c
-char g_msgWinBoard[51];
-// GLOBAL: tacticlogic 0x1000b3d0
-char g_msgLose[26];
-// GLOBAL: tacticlogic 0x1000b3ec
-char g_cameraFollow[14];
-// GLOBAL: tacticlogic 0x1000b3fc
-char g_resultTable[23];
-// GLOBAL: tacticlogic 0x1000b414
-char g_shipsSunk[11];
-// GLOBAL: tacticlogic 0x1000b420
-char g_shipsLost[11];
-// GLOBAL: tacticlogic 0x1000b42c
-char g_damageInflicted[17];
-// GLOBAL: tacticlogic 0x1000b440
-char g_experienceGained[18];
-// GLOBAL: tacticlogic 0x1000b454
-char g_classObtained[15];
-// GLOBAL: tacticlogic 0x1000b464
-char g_timeFormat[44];
-// GLOBAL: tacticlogic 0x1000b490
-char g_we[3];
-// GLOBAL: tacticlogic 0x1000b494
-char g_enemy[6];
-// GLOBAL: tacticlogic 0x1000b49c
-char g_resultIntFormat1[3];
-// GLOBAL: tacticlogic 0x1000b4a0
-char g_resultIntFormat2[3];
-// GLOBAL: tacticlogic 0x1000b4a4
-char g_resultIntFormat3[3];
-// GLOBAL: tacticlogic 0x1000b4a8
-char g_resultIntFormat4[3];
-// GLOBAL: tacticlogic 0x1000b4ac
-char g_resultIntFormat5[3];
-// GLOBAL: tacticlogic 0x1000b4b0
-char g_resultIntFormat6[3];
-// GLOBAL: tacticlogic 0x1000b4b4
-char g_resultPairFormat1[7];
-// GLOBAL: tacticlogic 0x1000b4bc
-char g_resultIntFormat7[3];
-// GLOBAL: tacticlogic 0x1000b4c0
-char g_resultPairFormat2[7];
-// GLOBAL: tacticlogic 0x1000b4c8
-char g_resultIntFormat8[3];
-// GLOBAL: tacticlogic 0x1000b4cc
-char g_close[6];
-// GLOBAL: tacticlogic 0x1000b4d4
-char g_toolsTactic[13];
-// GLOBAL: tacticlogic 0x1000b4e4
-char g_toolsTacticFormatL[2];
-// GLOBAL: tacticlogic 0x1000b4e8
-char g_toolsTactic2[13];
-// GLOBAL: tacticlogic 0x1000b4f8
-char g_toolsTactic2FormatL[2];
-// GLOBAL: tacticlogic 0x1000b4fc
-char g_ocean[6];
-// GLOBAL: tacticlogic 0x1000b504
-char g_loading[11];
-// GLOBAL: tacticlogic 0x1000b510
-char g_loadingFormatS[2];
-// GLOBAL: tacticlogic 0x1000b514
-char g_seaSector[11];
-// GLOBAL: tacticlogic 0x1000b520
-char g_missingModule[19];
-// GLOBAL: tacticlogic 0x1000b534
-char g_missingModuleFormatS[2];
-// GLOBAL: tacticlogic 0x1000b538
-char g_seaSectorEventFormatL[2];
-// GLOBAL: tacticlogic 0x1000b53c
-char g_oceanNameFormatS[2];
-// GLOBAL: tacticlogic 0x1000b540
-char g_seaSectorEventFormatL2[2];
-// GLOBAL: tacticlogic 0x1000b544
-char g_fortCannon[12];
-// GLOBAL: tacticlogic 0x1000b550
-char g_fortCannonFormatL[2];
-// GLOBAL: tacticlogic 0x1000b554
-char g_goodsIdf[26];
-// GLOBAL: tacticlogic 0x1000b570
-char g_nameField1[5];
-// GLOBAL: tacticlogic 0x1000b578
-char g_itemsIdf[26];
-// GLOBAL: tacticlogic 0x1000b594
-char g_nameField2[5];
-// GLOBAL: tacticlogic 0x1000b59c
-char g_fantomFormat[10];
-// GLOBAL: tacticlogic 0x1000b5a8
-char g_cannonballsDead1[12];
-// GLOBAL: tacticlogic 0x1000b5b4
-char g_grapes[7];
-// GLOBAL: tacticlogic 0x1000b5bc
-char g_knippels[9];
-// GLOBAL: tacticlogic 0x1000b5c8
-char g_bombs[6];
-// GLOBAL: tacticlogic 0x1000b5d0
-char g_money[6];
-// GLOBAL: tacticlogic 0x1000b5d8
-char g_filename[9];
-// GLOBAL: tacticlogic 0x1000b5e4
-char g_battleship[11];
-// GLOBAL: tacticlogic 0x1000b5f0
-char g_pink[5];
-// GLOBAL: tacticlogic 0x1000b5f8
-char g_nameDead[5];
-// GLOBAL: tacticlogic 0x1000b600
-char g_shipNamesError[24];
-// GLOBAL: tacticlogic 0x1000b618
-char g_filename2[9];
-// GLOBAL: tacticlogic 0x1000b624
-char g_hitpoint[9];
-// GLOBAL: tacticlogic 0x1000b630
-char g_mincrew[8];
-// GLOBAL: tacticlogic 0x1000b638
-char g_maxcrew[8];
-// GLOBAL: tacticlogic 0x1000b640
-char g_cannonballsDead2[12];
-// GLOBAL: tacticlogic 0x1000b64c
-char g_resourceShips1[18];
-// GLOBAL: tacticlogic 0x1000b660
-char g_mode1[4];
-// GLOBAL: tacticlogic 0x1000b664
-char g_cannonballs1[12];
-// GLOBAL: tacticlogic 0x1000b670
-char g_playerShipSpawnFormatLLF[4];
-// GLOBAL: tacticlogic 0x1000b674
-char g_resourceShips2[18];
-// GLOBAL: tacticlogic 0x1000b688
-char g_mode2[4];
-// GLOBAL: tacticlogic 0x1000b68c
-char g_cannonballs2[12];
-// GLOBAL: tacticlogic 0x1000b698
-char g_enemyShipSpawnFormatLLF[4];
-// GLOBAL: tacticlogic 0x1000b69c
-char g_resultFormatS[2];
+// STRING: tacticlogic 0x1000b230
+// "resource\\worlds\\ships.idf"
+// STRING: tacticlogic 0x1000b24c
+// "resource\\worlds\\ship_names.idf"
+// STRING: tacticlogic 0x1000b26c
+// "resource\\worlds\\goods.idf"
+// STRING: tacticlogic 0x1000b288
+// "resource\\worlds\\items.idf"
+// STRING: tacticlogic 0x1000b2a4
+// "resource\\worlds\\nations.idf"
+// STRING: tacticlogic 0x1000b2c0
+// "sle\\_font_workv2.tff"
+// STRING: tacticlogic 0x1000b2d8
+// "sle\\font12_red.tf"
+// STRING: tacticlogic 0x1000b2ec
+// "You've wasted all enemy forces. You have won the battle!"
+// STRING: tacticlogic 0x1000b328
+// "Enemy fort has been destroyed. You have won the battle!"
+// STRING: tacticlogic 0x1000b360
+// "All enemy ships have been sunk. You have won the battle!"
+// STRING: tacticlogic 0x1000b39c
+// "You have won the boarding and captured enemy ship!"
+// STRING: tacticlogic 0x1000b3d0
+// "You have lost the battle!"
+// STRING: tacticlogic 0x1000b3ec
+// "camera_follow"
+// STRING: tacticlogic 0x1000b3fc
+// "R e s u l t  t a b l e"
+// STRING: tacticlogic 0x1000b414
+// "Ships sunk"
+// STRING: tacticlogic 0x1000b420
+// "Ships lost"
+// STRING: tacticlogic 0x1000b42c
+// "Damage inflicted"
+// STRING: tacticlogic 0x1000b440
+// "Experience gained"
+// STRING: tacticlogic 0x1000b454
+// "Class obtained"
+// STRING: tacticlogic 0x1000b464
+// "Time passed: %d hours %d minutes %d seconds"
+// STRING: tacticlogic 0x1000b490
+// "We"
+// STRING: tacticlogic 0x1000b494
+// "Enemy"
+// STRING: tacticlogic 0x1000b49c
+// "%d"
+// STRING: tacticlogic 0x1000b4a0
+// "%d"
+// STRING: tacticlogic 0x1000b4a4
+// "%d"
+// STRING: tacticlogic 0x1000b4a8
+// "%d"
+// STRING: tacticlogic 0x1000b4ac
+// "%d"
+// STRING: tacticlogic 0x1000b4b0
+// "%d"
+// STRING: tacticlogic 0x1000b4b4
+// "%d(%d)"
+// STRING: tacticlogic 0x1000b4bc
+// "%d"
+// STRING: tacticlogic 0x1000b4c0
+// "%d(%d)"
+// STRING: tacticlogic 0x1000b4c8
+// "%d"
+// STRING: tacticlogic 0x1000b4cc
+// "Close"
+// STRING: tacticlogic 0x1000b4d4
+// "tools_tactic"
+// STRING: tacticlogic 0x1000b4e4
+// "l"
+// STRING: tacticlogic 0x1000b4e8
+// "tools_tactic"
+// STRING: tacticlogic 0x1000b4f8
+// "l"
+// STRING: tacticlogic 0x1000b4fc
+// "ocean"
+// STRING: tacticlogic 0x1000b504
+// "Loading..."
+// STRING: tacticlogic 0x1000b510
+// "s"
+// STRING: tacticlogic 0x1000b514
+// "sea_sector"
+// STRING: tacticlogic 0x1000b520
+// "Missing module: %s"
+// STRING: tacticlogic 0x1000b534
+// "s"
+// STRING: tacticlogic 0x1000b538
+// "l"
+// STRING: tacticlogic 0x1000b53c
+// "s"
+// STRING: tacticlogic 0x1000b540
+// "l"
+// STRING: tacticlogic 0x1000b544
+// "fort_cannon"
+// STRING: tacticlogic 0x1000b550
+// "l"
+// STRING: tacticlogic 0x1000b554
+// "resource\\worlds\\goods.idf"
+// STRING: tacticlogic 0x1000b570
+// "name"
+// STRING: tacticlogic 0x1000b578
+// "resource\\worlds\\items.idf"
+// STRING: tacticlogic 0x1000b594
+// "name"
+// STRING: tacticlogic 0x1000b59c
+// "fantom %d"
+// STRING: tacticlogic 0x1000b5a8
+// "Cannonballs"
+// STRING: tacticlogic 0x1000b5b4
+// "Grapes"
+// STRING: tacticlogic 0x1000b5bc
+// "Knippels"
+// STRING: tacticlogic 0x1000b5c8
+// "Bombs"
+// STRING: tacticlogic 0x1000b5d0
+// "money"
+// STRING: tacticlogic 0x1000b5d8
+// "filename"
+// STRING: tacticlogic 0x1000b5e4
+// "Battleship"
+// STRING: tacticlogic 0x1000b5f0
+// "Pink"
+// STRING: tacticlogic 0x1000b5f8
+// "name"
+// STRING: tacticlogic 0x1000b600
+// "Error in ship_names.idf"
+// STRING: tacticlogic 0x1000b618
+// "filename"
+// STRING: tacticlogic 0x1000b624
+// "hitpoint"
+// STRING: tacticlogic 0x1000b630
+// "mincrew"
+// STRING: tacticlogic 0x1000b638
+// "maxcrew"
+// STRING: tacticlogic 0x1000b640
+// "Cannonballs"
+// STRING: tacticlogic 0x1000b64c
+// "RESOURCE\\SHIPS\\%s"
+// STRING: tacticlogic 0x1000b660
+// "r+b"
+// STRING: tacticlogic 0x1000b664
+// "Cannonballs"
+// STRING: tacticlogic 0x1000b670
+// "llf"
+// STRING: tacticlogic 0x1000b674
+// "RESOURCE\\SHIPS\\%s"
+// STRING: tacticlogic 0x1000b688
+// "r+b"
+// STRING: tacticlogic 0x1000b68c
+// "Cannonballs"
+// STRING: tacticlogic 0x1000b698
+// "llf"
+// STRING: tacticlogic 0x1000b69c
+// "s"
 // GLOBAL: tacticlogic 0x1000a0e4
 const float g_inv600;
 // GLOBAL: tacticlogic 0x1000a0e8

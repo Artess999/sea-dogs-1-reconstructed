@@ -12,34 +12,6 @@ inline CVECTOR operator-(const CVECTOR &lhs, const GAME_VECTOR &rhs)
     return CVECTOR(lhs.x - rhs.x, lhs.y - rhs.y, lhs.z - rhs.z);
 }
 
-static const char g_funcExecuteName[] = "Camera::Execute(DWORD time)";
-static const char g_funcProcessName[] = "Camera::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)";
-static const char g_funcProcessDataName[] = "Camera::ProcessMessage(BYTE* pData)";
-const char g_funcMoveName[] = "Camera::Move(CVECTOR prev_pos, CVECTOR pos)";
-const char g_funcTraceName[] = "Camera::trace(long geoid, Vertex3DF** _vrt, Triangle3DF** _trg, CVECTOR *pos)";
-
-// Module string data, declaration order matches the reference .data block.
-static char g_strLl[] = "ll";
-static char g_strTarget[] = "target";
-static char g_strIsland[] = "island";
-static char g_strModel[] = "model";
-static char g_strFort[] = "fort";
-static char g_strSea[] = "sea";
-static char g_strCoordinator[] = "coordinator";
-static char g_strShip[] = "ship";
-static char g_strBallistic[] = "ballistic";
-static char g_strFireFormat[] = "l_fff_ff_ff";
-static char g_strLl_2[] = "ll";
-static char g_strLl_3[] = "ll";
-static char g_strL[] = "l";
-static char g_strL_2[] = "l";
-static char g_strLl_4[] = "ll";
-static char g_strTarget_2[] = "target";
-static char g_strLl_5[] = "ll";
-static char g_strSea_2[] = "sea";
-char g_strGeometryError[] = "a head of geometry does not exists";
-static char g_strLl_6[] = "ll";
-
 LOG *g_log = 0;
 static char g_eventData[4];
 
@@ -136,7 +108,7 @@ long Camera::Execute(dword time)
         float elapsedTime = (float)time * 0.001f;
         if (m_targetMarkerId > 0 && m_viewScale != 1.2f)
         {
-            (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 13, m_targetMarkerId, -1, g_strLl, 0, 0);
+            (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 13, m_targetMarkerId, -1, "ll", 0, 0);
         }
 
         if ((m_lookMode != 0 || m_targetId == -1) && (m_controlFlags & 1) != 0)
@@ -303,7 +275,7 @@ long Camera::Execute(dword time)
                 m_pos.y = lookAtPos.y;
                 m_pos.z = lookAtPos.z;
                 m_renderService->UpdateEntityTransform(m_id);
-                targetId = m_api->FindEntityByName(g_strTarget, 0);
+                targetId = m_api->FindEntityByName("target", 0);
                 m_renderService->UpdateEntityTransform(targetId);
                 m_currentPos = lookAtPos;
             }
@@ -312,19 +284,19 @@ long Camera::Execute(dword time)
         else
         {
             targetCount = 0;
-            foundId = (int)m_api->FindEntityByName(g_strIsland, 0);
+            foundId = (int)m_api->FindEntityByName("island", 0);
             if (foundId != -1)
             {
                 GAME_ENTITY *islandRef = (GAME_ENTITY *)m_api->GetEntity((dword)foundId);
                 m_targetIds[targetCount++] = islandRef->m_serviceId;
             }
-            foundId = (int)m_api->FindEntityByName(g_strModel, 0);
+            foundId = (int)m_api->FindEntityByName("model", 0);
             if (foundId != -1)
             {
                 GAME_ENTITY *modelEntity = (GAME_ENTITY *)m_api->GetEntity((dword)foundId);
                 m_targetIds[targetCount++] = modelEntity->m_serviceId;
             }
-            foundId = (int)m_api->FindEntityByName(g_strFort, 0);
+            foundId = (int)m_api->FindEntityByName("fort", 0);
             if (foundId != -1)
             {
                 GAME_ENTITY *fortObject = (GAME_ENTITY *)m_api->GetEntity((dword)foundId);
@@ -389,7 +361,7 @@ long Camera::Execute(dword time)
                     }
                 }
 
-                SEA *seaApi = (SEA *)m_api->GetEntity((dword)m_api->FindEntityByName(g_strSea, 0));
+                SEA *seaApi = (SEA *)m_api->GetEntity((dword)m_api->FindEntityByName("sea", 0));
                 if (seaApi)
                 {
                     float waveLevel = seaApi->WaveHeight(localPos.x, localPos.z);
@@ -502,12 +474,12 @@ long Camera::Execute(dword time)
     catch (char *error)
     {
         ((LOG *)g_log)->AppendTrace((void *)error);
-        ((LOG *)g_log)->AppendTrace((void *)g_funcExecuteName);
+        ((LOG *)g_log)->AppendTrace((void *)"Camera::Execute(DWORD time)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_funcExecuteName);
+        ((LOG *)g_log)->AppendTrace((void *)"Camera::Execute(DWORD time)");
         throw;
     }
 }
@@ -519,13 +491,13 @@ long Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
         long cursorPos[2];
         if (!m_coordinator)
         {
-            m_coordinator = (COORDINATOR *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinator, 0));
+            m_coordinator = (COORDINATOR *)m_api->GetEntity(m_api->FindEntityByName("coordinator", 0));
         }
 
         if (GetAsyncKeyState(VK_CONTROL) != 0 && Msg == WM_KEYDOWN && wParam == 'L' && m_coordinator != 0
             && (m_coordinator->GetInt(13) & 0x10) != 0)
         {
-            dword entityId = m_api->FindEntityByName(g_strShip, 0);
+            dword entityId = m_api->FindEntityByName("ship", 0);
             while (true)
             {
                 GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity(entityId);
@@ -573,9 +545,9 @@ long Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
         {
             if (m_coordinator != 0 && (m_coordinator->GetInt(13) & 4) != 0)
             {
-                dword ballisticId = m_api->CreateEntityDefault(g_strBallistic, 0x21, 0);
+                dword ballisticId = m_api->CreateEntityDefault("ballistic", 0x21, 0);
                 (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(
-                    m_api, 0xE, ballisticId, m_id, g_strFireFormat, m_linkId, m_matrix.m[12], m_matrix.m[13],
+                    m_api, 0xE, ballisticId, m_id, "l_fff_ff_ff", m_linkId, m_matrix.m[12], m_matrix.m[13],
                     m_matrix.m[14], -m_angles.x, m_angles.y, 8.0, 50.0);
             }
         }
@@ -637,8 +609,7 @@ long Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
                         break;
                     case 0x15:
                         m_controlFlags &= ~1u;
-                        (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 0xE, m_targetMarkerId, -1,
-                                                                              g_strL_2, 0);
+                        (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 0xE, m_targetMarkerId, -1, "l", 0);
                         break;
                     case 0x23:
                         m_controlFlags &= ~2u;
@@ -665,8 +636,8 @@ long Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
                         m_lookMode = 0;
                         if (m_targetMarkerId > 0)
                         {
-                            (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 13, m_targetMarkerId, -1,
-                                                                                  g_strLl_2, 0, 0);
+                            (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 13, m_targetMarkerId, -1, "ll",
+                                                                                  0, 0);
                         }
                         GAME_ENTITY *attachedEntity = (GAME_ENTITY *)m_api->GetEntity((dword)m_refId);
                         m_refId = -1;
@@ -723,8 +694,8 @@ long Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
                             m_currentPos = CVECTOR(m_pos.x, m_pos.y, m_pos.z);
                             m_refId = m_lookTargetId;
                             m_lookMode = 1;
-                            (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 13, m_targetMarkerId, -1,
-                                                                                  g_strLl_3, 1, 0);
+                            (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 13, m_targetMarkerId, -1, "ll",
+                                                                                  1, 0);
                             m_dir.y = m_dir.y - lookEntity->m_angles.y;
                         }
                     }
@@ -742,8 +713,8 @@ long Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
                         m_controlFlags |= 1;
                         if (m_lookMode)
                         {
-                            (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 0xE, m_targetMarkerId, -1,
-                                                                                  g_strL, 1);
+                            (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 0xE, m_targetMarkerId, -1, "l",
+                                                                                  1);
                         }
                         break;
                     case 0x25:
@@ -774,12 +745,12 @@ long Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
     catch (char *error)
     {
         ((LOG *)g_log)->AppendTrace((void *)error);
-        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessName);
+        ((LOG *)g_log)->AppendTrace((void *)"Camera::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessName);
+        ((LOG *)g_log)->AppendTrace((void *)"Camera::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)");
         throw;
     }
 }
@@ -851,7 +822,7 @@ long Camera::ProcessMessage(LPBYTE pData)
                     m_lastTargetId = (long)payloadPtr[0].d;
                     if (m_targetMarkerId < 0)
                     {
-                        m_targetMarkerId = (long)m_api->CreateEntityDefault(g_strTarget_2, 0x1ff, 0);
+                        m_targetMarkerId = (long)m_api->CreateEntityDefault("target", 0x1ff, 0);
                         if (m_targetId > 0 && m_targetMarkerId > 0)
                         {
                             marker = (GAME_ENTITY *)m_api->GetEntity((dword)m_targetMarkerId);
@@ -898,8 +869,7 @@ long Camera::ProcessMessage(LPBYTE pData)
                 m_lookMode = 0;
                 if (m_targetMarkerId > 0)
                 {
-                    (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 13, m_targetMarkerId, -1, g_strLl_5, 0,
-                                                                          0);
+                    (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 13, m_targetMarkerId, -1, "ll", 0, 0);
                 }
                 m_refId = -1;
                 m_savedLookPos = CVECTOR(m_pos.x, m_pos.y, m_pos.z);
@@ -915,7 +885,7 @@ long Camera::ProcessMessage(LPBYTE pData)
                     m_pos.y = pTarget->m_matrix.m31 - m_matrix.m[9] * m_viewDistance;
                     m_pos.z = pTarget->m_matrix.m32 - m_viewDistance * (m_matrix.m[10]);
 
-                    seaIface = (SEA *)m_api->GetEntity((dword)m_api->FindEntityByName(g_strSea_2, 0));
+                    seaIface = (SEA *)m_api->GetEntity((dword)m_api->FindEntityByName("sea", 0));
                     if (seaIface)
                     {
                         height = seaIface->WaveHeight(m_pos.x, m_pos.z);
@@ -952,8 +922,8 @@ long Camera::ProcessMessage(LPBYTE pData)
             case 0x7ED:
             {
                 dataArg = payloadPtr[0].d;
-                (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 13, m_targetMarkerId, -1, g_strLl_4,
-                                                                      dataArg, 0);
+                (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 13, m_targetMarkerId, -1, "ll", dataArg,
+                                                                      0);
                 break;
             }
 
@@ -965,12 +935,12 @@ long Camera::ProcessMessage(LPBYTE pData)
     catch (char *error)
     {
         ((LOG *)g_log)->AppendTrace((void *)error);
-        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessDataName);
+        ((LOG *)g_log)->AppendTrace((void *)"Camera::ProcessMessage(BYTE* pData)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessDataName);
+        ((LOG *)g_log)->AppendTrace((void *)"Camera::ProcessMessage(BYTE* pData)");
         throw;
     }
 }

@@ -102,7 +102,7 @@ CButton::CButton(API2D *api2d)
     unk_17C = 0;
     m_result = 0;
     m_callback = 0;
-    strcpy(m_title, g_strClick);
+    strcpy(m_title, "click");
 }
 
 // 0x1000AA70
@@ -311,7 +311,7 @@ int CEdit::Setup(dword tag, RECT *rect, const char *fontName, int fontSize, dwor
 
     strcpy(m_fontName, fontName);
     m_mode = 0;
-    RansackMeasureText(m_font, m_fontName, m_fontSize, 1, g_strABCD_6, 0, &m_measuredHeight);
+    RansackMeasureText(m_font, m_fontName, m_fontSize, 1, "ABCD", 0, &m_measuredHeight);
     m_lineHeight = m_measuredHeight;
     if (m_lineHeight <= 0)
         m_lineHeight = m_fontSize;
@@ -377,7 +377,7 @@ int CEdit::Layout(int, const char *text, int)
                         && (prevChar < 0x30 || prevChar > 0x39) && (prevChar < 0xC0 || prevChar > 0xDF)
                         && (prevChar < 0xE0 || prevChar > 0xFF))
                     {
-                        if (!strchr(g_strPunctuationChars, prevChar))
+                        if (!strchr(".,;:\"'()^%$!?<>&", prevChar))
                             break;
                     }
                     lineWidth -= glyphs[(unsigned char)*wrapPos].cx;
@@ -452,7 +452,7 @@ void CEdit::SetIntText(int value)
     char source[256];
     m_relayout = 1;
     memset(m_text, 0, 0x1000);
-    sprintf(source, g_strFormatInt_79, value);
+    sprintf(source, "%d", value);
     if (source)
     {
         m_relayout = 1;

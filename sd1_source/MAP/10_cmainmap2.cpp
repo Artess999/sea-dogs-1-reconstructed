@@ -24,7 +24,7 @@ void CMainMap::Init()
         int tileY, xCell;
 
         m_map2d = new UI_2D(g_api, 0);
-        m_backgroundSurface = MapLoadImage(g_path->GetKey(g_mainMapSectionBackground, g_backgroundKey), ReturnedString);
+        m_backgroundSurface = MapLoadImage(g_path->GetKey("MainMap", "background"), ReturnedString);
         m_offsetX = 0;
         m_offsetY = 0;
         m_map2d->SetViewport(0, 0);
@@ -36,77 +36,76 @@ void CMainMap::Init()
 
         for (curIdx = 0; curIdx < 64; ++curIdx)
         {
-            sprintf(textLine, g_titleKeyFormat, curIdx);
-            if (!MapParseFormat(g_mainMapSectionTitles, textLine, m_backgroundSurface, &m_titles[curIdx]))
+            sprintf(textLine, "title%d", curIdx);
+            if (!MapParseFormat("MainMap", textLine, m_backgroundSurface, &m_titles[curIdx]))
                 break;
         }
-        MapLoadLayoutRect(g_mainMapSectionFrame, g_frameKey, -1, 0, 0, m_backgroundSurface, &frameRect);
+        MapLoadLayoutRect("MainMap", "ramka0", -1, 0, 0, m_backgroundSurface, &frameRect);
 
         for (curIdx = 0; curIdx < 8; ++curIdx)
         {
-            sprintf(textLine, g_cursorTextureFormat, g_path->GetKey(g_mainMapSectionCursors, g_cursorsKey), curIdx);
+            sprintf(textLine, "%s%d.tga", g_path->GetKey("MainMap", "cursors"), curIdx);
             g_cursorTex[curIdx + 1] = MapLoadImage(textLine, ReturnedString);
             g_api2d->GetSpriteRect(g_cursorTex[curIdx + 1], &g_cursorRects[curIdx]);
         }
-        m_anchorTexture = MapLoadImage(g_anchorTextureFile, ReturnedString);
+        m_anchorTexture = MapLoadImage("yakor.tga", ReturnedString);
         g_api2d->GetSpriteRect(m_anchorTexture, &m_anchorRect);
 
-        m_mapCloseImage = MapLoadImage(g_mapCloseTextureFile, ReturnedString);
+        m_mapCloseImage = MapLoadImage("map_close.tga", ReturnedString);
         g_api2d->GetSpriteRect(m_mapCloseImage, &m_mapCloseRect);
         m_mapCloseSurface = MapCreateSurface(&m_mapCloseRect);
         MapBlitImage(m_mapCloseSurface, m_mapCloseImage, 0, 0, 1);
 
-        sprintf(basePrefix, g_texturePrefixFormat, ReturnedString, g_gameInfo->language);
-        m_mapOpenImage = MapLoadImage(g_mapOpenTextureFile, basePrefix);
+        sprintf(basePrefix, "%s%s\\", ReturnedString, g_gameInfo->language);
+        m_mapOpenImage = MapLoadImage("map_open.tga", basePrefix);
         m_cursorMode = (int)g_api->GetCursorState(0);
 
-        g_path->GetRectKey(g_mainMapSectionMapRect, g_mapRectKey, (int *)&m_mapRect, g_uiScaleX, g_uiScaleY);
-        g_path->GetPoint(g_mainMapSectionMapPos, g_mapPosKey, mapCoord, g_uiScaleX, g_uiScaleY);
+        g_path->GetRectKey("MainMap", "map_rect", (int *)&m_mapRect, g_uiScaleX, g_uiScaleY);
+        g_path->GetPoint("MainMap", "map_pos", mapCoord, g_uiScaleX, g_uiScaleY);
         m_mapPosX = (float)mapCoord[0];
         m_mapPosY = (float)mapCoord[1];
         m_mapShiftX = 0.0f;
         m_mapShiftY = 0.0f;
 
-        m_maskBlackImage = MapLoadImage(g_maskBlackTextureFile, ReturnedString);
-        m_islandMaskImage = MapLoadImage(g_maskBlackIslandTextureFile, ReturnedString);
+        m_maskBlackImage = MapLoadImage("mask_black.tga", ReturnedString);
+        m_islandMaskImage = MapLoadImage("mask_black_island.tga", ReturnedString);
         g_api2d->GetSpriteRect(m_maskBlackImage, &frameRect);
         g_mapWidth = frameRect.right;
         g_mapHeight = frameRect.bottom;
-        sscanf(g_path->GetKey(g_mainMapSectionCellSize, g_mapCellSizeKey), g_mapCellSizeFormat, &g_mapCellWidth,
-               &g_mapCellHeight);
+        sscanf(g_path->GetKey("MainMap", "D_CELL"), "%d,%d", &g_mapCellWidth, &g_mapCellHeight);
         m_nearIsland = -1;
-        m_shipImage = MapLoadImage(g_shipTextureFile, ReturnedString);
+        m_shipImage = MapLoadImage("ship.tga", ReturnedString);
         g_api2d->GetSpriteRect(m_shipImage, &m_shipRect);
         m_moving = 0;
         m_shipX = 200.0f;
         m_shipY = 145.0f;
 
-        MapCreateButton(g_mainMapSectionIslandUp, g_islandUpKey, m_backgroundSurface, 9, 0, flags | 0x10,
-                        (UI_NOTIFY)ButtonCallback, (dword)this, &m_buttons[9], m_map2d);
-        MapCreateButton(g_mainMapSectionIslandDown, g_islandDownKey, m_backgroundSurface, 10, 0, flags | 0x10,
-                        (UI_NOTIFY)ButtonCallback, (dword)this, &m_buttons[10], m_map2d);
-        MapCreateButton(g_mainMapSectionExit, g_exitButtonKey, m_backgroundSurface, 0, 0, flags,
-                        (UI_NOTIFY)ButtonCallback, (dword)this, &m_buttons[0], m_map2d);
-        MapCreateButton(g_mainMapSectionMenu, g_menuButtonKey, m_backgroundSurface, 1, 0, flags,
-                        (UI_NOTIFY)ButtonCallback, (dword)this, &m_buttons[1], m_map2d);
-        MapCreateButton(g_mainMapSectionNavigations, g_navigationsButtonKey, m_backgroundSurface, 2, 0, flags,
-                        (UI_NOTIFY)ButtonCallback, (dword)this, &m_buttons[2], m_map2d);
-        MapCreateButton(g_mainMapSectionSetAnchor, g_setAnchorButtonKey, m_backgroundSurface, 3, 0, flags,
-                        (UI_NOTIFY)ButtonCallback, (dword)this, &m_buttons[3], m_map2d);
+        MapCreateButton("MainMap", "lb_IslandUp", m_backgroundSurface, 9, 0, flags | 0x10, (UI_NOTIFY)ButtonCallback,
+                        (dword)this, &m_buttons[9], m_map2d);
+        MapCreateButton("MainMap", "lb_IslandDown", m_backgroundSurface, 10, 0, flags | 0x10, (UI_NOTIFY)ButtonCallback,
+                        (dword)this, &m_buttons[10], m_map2d);
+        MapCreateButton("MainMap", "lb_Exit", m_backgroundSurface, 0, 0, flags, (UI_NOTIFY)ButtonCallback, (dword)this,
+                        &m_buttons[0], m_map2d);
+        MapCreateButton("MainMap", "lb_Menu", m_backgroundSurface, 1, 0, flags, (UI_NOTIFY)ButtonCallback, (dword)this,
+                        &m_buttons[1], m_map2d);
+        MapCreateButton("MainMap", "lb_Navigations", m_backgroundSurface, 2, 0, flags, (UI_NOTIFY)ButtonCallback,
+                        (dword)this, &m_buttons[2], m_map2d);
+        MapCreateButton("MainMap", "lb_SetAnchor", m_backgroundSurface, 3, 0, flags, (UI_NOTIFY)ButtonCallback,
+                        (dword)this, &m_buttons[3], m_map2d);
 
         static_cast<CControl *>(m_buttons[2].widget)->SetEnabled(0);
         static_cast<CControl *>(m_buttons[3].widget)->SetEnabled(0);
 
-        m_editDesc = MapCreateText(g_mainMapSectionEditDesc, g_editDescKey, m_backgroundSurface, 0,
-                                   (UI_NOTIFY)EditCallback, (dword)this, m_map2d);
+        m_editDesc =
+            MapCreateText("MainMap", "EditDesc", m_backgroundSurface, 0, (UI_NOTIFY)EditCallback, (dword)this, m_map2d);
         m_editDesc->SetInputEnabled(0);
-        m_editTime = MapCreateText(g_mainMapSectionEditTime, g_editTimeKey, m_backgroundSurface, 0,
-                                   (UI_NOTIFY)EditCallback, (dword)this, m_map2d);
+        m_editTime =
+            MapCreateText("MainMap", "EditTime", m_backgroundSurface, 0, (UI_NOTIFY)EditCallback, (dword)this, m_map2d);
         m_editTime->SetInputEnabled(0);
-        m_editIsland = MapCreateText(g_mainMapSectionEditIsland, g_editIslandKey, m_backgroundSurface, 0,
-                                     (UI_NOTIFY)EditIslandCallback, (dword)this, m_map2d);
-        m_editAnchor = MapCreateText(g_mainMapSectionEditAnchor, g_editAnchorKey, m_backgroundSurface, 0,
-                                     (UI_NOTIFY)EditAnchorCallback, (dword)this, m_map2d);
+        m_editIsland = MapCreateText("MainMap", "EditIsland", m_backgroundSurface, 0, (UI_NOTIFY)EditIslandCallback,
+                                     (dword)this, m_map2d);
+        m_editAnchor = MapCreateText("MainMap", "EditAnchor", m_backgroundSurface, 0, (UI_NOTIFY)EditAnchorCallback,
+                                     (dword)this, m_map2d);
 
         m_editIsland->SetEnabled(1);
         m_editIsland->OffsetRect(m_editIsland->m_rect.left,
@@ -119,30 +118,30 @@ void CMainMap::Init()
         m_editAnchor->OffsetRect(m_editAnchor->m_rect.left,
                                  static_cast<CControl *>(m_buttons[3].widget)->m_rect.bottom + 1);
 
-        m_scroll = MapCreateTextBox(g_mainMapSectionScrollIslands, g_scrollIslandsKey, m_backgroundSurface, m_map2d, 0,
-                                    &m_editLayout, 0, (dword)this);
+        m_scroll = MapCreateTextBox("MainMap", "scroll_islands", m_backgroundSurface, m_map2d, 0, &m_editLayout, 0,
+                                    (dword)this);
         m_scroll->SetPageSize(m_editIsland->m_visibleLines);
 
-        m_editMessages = MapCreateText(g_mainMapSectionEditMessages, g_editMessagesKey, m_backgroundSurface, 0,
+        m_editMessages = MapCreateText("MainMap", "EditMessages", m_backgroundSurface, 0,
                                        (UI_NOTIFY)EditMessagesCallback, (dword)this, m_map2d);
         m_editMessages->SetEnabled(0);
         m_editMessages->SetInputEnabled(0);
         m_editMessages->SetLineHeight(m_editMessages->m_lineHeight - 2);
 
-        MapCreateButton(g_mainMapSectionOk, g_okButtonKey, -1, 4, 0, flags, (UI_NOTIFY)ButtonCallback, (dword)this,
-                        &m_buttons[4], m_map2d);
-        MapCreateButton(g_mainMapSectionYes, g_yesButtonKey, -1, 5, 0, flags, (UI_NOTIFY)ButtonCallback, (dword)this,
-                        &m_buttons[5], m_map2d);
-        MapCreateButton(g_mainMapSectionNo, g_noButtonKey, -1, 6, 0, flags, (UI_NOTIFY)ButtonCallback, (dword)this,
-                        &m_buttons[6], m_map2d);
-        MapCreateButton(g_mainMapSectionYes1, g_yes1ButtonKey, -1, 0xB, 0, flags, (UI_NOTIFY)ButtonCallback,
-                        (dword)this, &m_buttons[11], m_map2d);
-        MapCreateButton(g_mainMapSectionNo1, g_no1ButtonKey, -1, 0xC, 0, flags, (UI_NOTIFY)ButtonCallback, (dword)this,
-                        &m_buttons[12], m_map2d);
-        MapCreateButton(g_mainMapSectionContinue, g_continueButtonKey, -1, 7, 0, flags, (UI_NOTIFY)ButtonCallback,
-                        (dword)this, &m_buttons[7], m_map2d);
-        MapCreateButton(g_mainMapSectionSail2Island, g_sail2IslandButtonKey, -1, 8, 0, flags, (UI_NOTIFY)ButtonCallback,
-                        (dword)this, &m_buttons[8], m_map2d);
+        MapCreateButton("MainMap", "lb_Ok", -1, 4, 0, flags, (UI_NOTIFY)ButtonCallback, (dword)this, &m_buttons[4],
+                        m_map2d);
+        MapCreateButton("MainMap", "lb_Yes", -1, 5, 0, flags, (UI_NOTIFY)ButtonCallback, (dword)this, &m_buttons[5],
+                        m_map2d);
+        MapCreateButton("MainMap", "lb_No", -1, 6, 0, flags, (UI_NOTIFY)ButtonCallback, (dword)this, &m_buttons[6],
+                        m_map2d);
+        MapCreateButton("MainMap", "lb_Yes1", -1, 0xB, 0, flags, (UI_NOTIFY)ButtonCallback, (dword)this, &m_buttons[11],
+                        m_map2d);
+        MapCreateButton("MainMap", "lb_No1", -1, 0xC, 0, flags, (UI_NOTIFY)ButtonCallback, (dword)this, &m_buttons[12],
+                        m_map2d);
+        MapCreateButton("MainMap", "lb_Continue", -1, 7, 0, flags, (UI_NOTIFY)ButtonCallback, (dword)this,
+                        &m_buttons[7], m_map2d);
+        MapCreateButton("MainMap", "lb_Sail2Island", -1, 8, 0, flags, (UI_NOTIFY)ButtonCallback, (dword)this,
+                        &m_buttons[8], m_map2d);
 
         static_cast<CControl *>(m_buttons[7].widget)->SetEnabled(0);
         static_cast<CControl *>(m_buttons[8].widget)->SetEnabled(0);
@@ -152,14 +151,13 @@ void CMainMap::Init()
         static_cast<CControl *>(m_buttons[11].widget)->SetEnabled(0);
         static_cast<CControl *>(m_buttons[12].widget)->SetEnabled(0);
 
-        strcpy(m_armadaLabel, g_armadaLabelTemplate);
+        strcpy(m_armadaLabel, "#t_MapArmada#");
         g_path->ResolveTemplate(m_armadaLabel);
-        strcpy(m_fleetLabel, g_fleetLabelTemplate);
+        strcpy(m_fleetLabel, "#t_MapFleet#");
         g_path->ResolveTemplate(m_fleetLabel);
 
-        g_whiteMessagesTexture = MapLoadImage(g_whiteMessagesTextureFile, ReturnedString);
-        m_messageTexture =
-            MapLoadImage(g_path->GetKey(g_mainMapSectionMessageSprite, g_messageSpriteKey), ReturnedString);
+        g_whiteMessagesTexture = MapLoadImage("white_messages.tga", ReturnedString);
+        m_messageTexture = MapLoadImage(g_path->GetKey("MainMap", "map_message_sprite"), ReturnedString);
         g_api2d->GetSpriteRect(m_messageTexture, &m_messageRect);
         m_messageRect.right = (int)(((float)m_messageRect.right * 1.0f) * g_screenRect.right * g_messageWidthScale);
         m_messageRect.bottom = (int)(((float)m_messageRect.bottom * 1.0f) * g_screenRect.bottom * g_messageHeightScale);
@@ -172,7 +170,7 @@ void CMainMap::Init()
             for (cellX = 0; cellX < 900; ++cellX)
                 m_cells[curIdx][cellX] = 0;
         }
-        fpFile = fopen(g_mapDataReadPath, g_mapDataReadMode);
+        fpFile = fopen("RESOURCE\\IMAGES\\MAP\\map.dat", "rb");
         if (fpFile)
         {
             fread(&m_cells[0][0], 0x107AC0, 1, fpFile);
@@ -180,7 +178,7 @@ void CMainMap::Init()
             g_api2d->GetSpriteRect(m_mapOpenImage, &frameRect);
             surfaceAddr = (dword *)g_api2d->LockSprite(m_mapOpenImage);
             if ((int)surfaceAddr < 10000)
-                MessageBoxA(0, g_mapOpenLockErrorText, g_mapInitErrorCaption, 0);
+                MessageBoxA(0, "Init (DWORD*)_API_2D->SpriteLock(map_open) return < 10000", "Error", 0);
             pixelWidth = frameRect.right;
             for (pixRow = 0; pixRow < frameRect.bottom; ++pixRow)
             {
@@ -217,22 +215,22 @@ void CMainMap::Init()
         m_messageOpen = 0;
         unk_167C20 = 0;
         unk_167C1C = 0;
-        g_path->ResolveKey(m_repairText[0], g_repairHullStartedKey);
-        g_path->ResolveKey(m_repairText[1], g_repairRigStartedKey);
-        g_path->ResolveKey(m_repairText[2], g_repairCannotPlanksKey);
-        g_path->ResolveKey(m_repairText[3], g_repairCannotSailclothKey);
-        g_path->ResolveKey(m_repairText[4], g_repairCannotDamagesKey);
-        g_path->ResolveKey(m_repairText[5], g_repairCannotSkillKey);
+        g_path->ResolveKey(m_repairText[0], "t_HullStarted");
+        g_path->ResolveKey(m_repairText[1], "t_RigStarted");
+        g_path->ResolveKey(m_repairText[2], "t_CantRepairPlanks");
+        g_path->ResolveKey(m_repairText[3], "t_CantRepairSailcloth");
+        g_path->ResolveKey(m_repairText[4], "t_CantRepairDamages");
+        g_path->ResolveKey(m_repairText[5], "t_CantRepairSkill");
     }
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logInit);
+        g_log->AppendTrace("void CMainMap::Init()");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logInit);
+        g_log->AppendTrace("void CMainMap::Init()");
         throw;
     }
 }

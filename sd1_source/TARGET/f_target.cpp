@@ -59,7 +59,7 @@ BOOL TARGET::Init(void *api)
     if (!m_service)
         return 0;
 
-    m_font = m_api->LoadFontPage(g_strFontNameArial, 10, 2);
+    m_font = m_api->LoadFontPage("arial", 10, 2);
     g_targetData.CheckAll();
 
     char pathBuffer[256];
@@ -72,9 +72,9 @@ BOOL TARGET::Init(void *api)
             GAME_SHIP *ship = g_targetData.m_ships;
             while (entryIndex < g_targetData.m_shipCount)
             {
-                sprintf(pathBuffer, g_strPathShipsNme, info->language, ship->m_filename);
+                sprintf(pathBuffer, "resource\\TEXTS\\%s\\GOODS\\SHIPS\\%s.nme", info->language, ship->m_filename);
                 memset(ship->m_type, 0, 0x40);
-                FILE *file = fopen(pathBuffer, g_strFileModeReadBinary);
+                FILE *file = fopen(pathBuffer, "rb");
                 if (file)
                 {
                     fread(ship->m_type, 0x40, 1, file);
@@ -90,9 +90,9 @@ BOOL TARGET::Init(void *api)
             while (entryIndex < g_targetData.m_islandCount)
             {
                 GAME_ISLAND *island = &g_targetData.m_islands[entryIndex];
-                sprintf(pathBuffer, g_strPathIslandsNme, info->language, island->m_name);
+                sprintf(pathBuffer, "resource\\TEXTS\\%s\\GOODS\\ISLANDS\\%s.nme", info->language, island->m_name);
                 memset(island->m_class, 0, 0x40);
-                FILE *file = fopen(pathBuffer, g_strFileModeReadBinary);
+                FILE *file = fopen(pathBuffer, "rb");
                 if (file)
                 {
                     fread(island->m_class, 0x40, 1, file);
@@ -104,8 +104,8 @@ BOOL TARGET::Init(void *api)
     }
 
     m_flags = 0x213;
-    m_refId = (dword)m_api->FindEntityByName(g_strCameraFollowEntity, 0);
-    m_handle = (long)m_api->LoadResourceByName(1, g_strPriceListAnimationFile);
+    m_refId = (dword)m_api->FindEntityByName("camera_follow", 0);
+    m_handle = (long)m_api->LoadResourceByName(1, "pricel_ani.cff");
     m_scrollMax = (int)m_service->ComputeAnimation((dword)m_handle, 0.0f);
 
     {
@@ -125,8 +125,8 @@ BOOL TARGET::Init(void *api)
     m_stateA = 0;
     m_stateB = 0;
 
-    g_textureFill = m_service->LoadTextureResource((dword)g_strTrubaTextureFile);
-    g_textureTube = m_service->LoadTextureResource((dword)g_strToolbarWhiteFillTextureFile);
+    g_textureFill = m_service->LoadTextureResource((dword) "truba.tf");
+    g_textureTube = m_service->LoadTextureResource((dword) "toolbar\\white-zapolnenie.tf");
 
     UpdateGeometry();
     m_showFlag = 0;
@@ -138,7 +138,7 @@ BOOL TARGET::Init(void *api)
         RECT sourceRect = {0, 1, 0x100, 0x34};
         RECT textureRect = {0, 0, 0x100, 0x40};
         OffsetRect(&panelRect, 5, 5);
-        m_leftPanel.SetupTextured(m_service->LoadTextureResource((dword)g_strMessageTerminalTexture), panelRect,
+        m_leftPanel.SetupTextured(m_service->LoadTextureResource((dword) "icons\\message_terminal.tf"), panelRect,
                                   m_service, textureRect, sourceRect);
 
         panelRect.left = 0;
@@ -146,7 +146,7 @@ BOOL TARGET::Init(void *api)
         panelRect.right = 0x100;
         panelRect.bottom = 0x32;
         OffsetRect(&panelRect, size[2] - 0x105, 5);
-        m_rightPanel.SetupTextured(m_service->LoadTextureResource((dword)g_strMessageTerminalTexture_0), panelRect,
+        m_rightPanel.SetupTextured(m_service->LoadTextureResource((dword) "icons\\message_terminal.tf"), panelRect,
                                    m_service, textureRect, sourceRect);
 
         RECT smallSourceRect = {0, 1, 0x40, 0x34};
@@ -158,50 +158,50 @@ BOOL TARGET::Init(void *api)
         if (panelRect.right < 0x40)
             panelRect.right = 0x50;
         OffsetRect(&panelRect, (size[2] - panelRect.right) / 2, 5);
-        m_centerPanel.SetupTextured(m_service->LoadTextureResource((dword)g_strMessageTerminalSegmentTexture),
-                                    panelRect, m_service, smallTextureRect, smallSourceRect);
+        m_centerPanel.SetupTextured(m_service->LoadTextureResource((dword) "icons\\mt_segment.tf"), panelRect,
+                                    m_service, smallTextureRect, smallSourceRect);
     }
 
     m_panelTimer = 0;
 
     m_path = new LOCALIZED_PATH(g_emptySub, g_emptyLogic, info->language);
 
-    strcpy(m_fmtFortGarrison, g_strKeyFortGarrison);
+    strcpy(m_fmtFortGarrison, "#_fort_garrison#");
     m_path->ResolveIni(m_fmtFortGarrison);
-    strcpy(m_fmtFortCannons, g_strKeyFortCannons);
+    strcpy(m_fmtFortCannons, "#_fort_cannons#");
     m_path->ResolveIni(m_fmtFortCannons);
-    strcpy(m_fmtFortDestruct, g_strKeyFortDestruct);
+    strcpy(m_fmtFortDestruct, "#_fort_destruct#");
     m_path->ResolveIni(m_fmtFortDestruct);
-    strcpy(m_fmtFortLocation, g_strKeyFortLocation);
+    strcpy(m_fmtFortLocation, "#_fort_location#");
     m_path->ResolveIni(m_fmtFortLocation);
-    strcpy(m_fmtShipSkills, g_strKeyShipSkills);
+    strcpy(m_fmtShipSkills, "#_ship_skills#");
     m_path->ResolveIni(m_fmtShipSkills);
-    strcpy(m_fmtShipDamage, g_strKeyShipDamage);
+    strcpy(m_fmtShipDamage, "#_ship_damage#");
     m_path->ResolveIni(m_fmtShipDamage);
-    strcpy(m_fmtShipCrew, g_strKeyShipCrew);
+    strcpy(m_fmtShipCrew, "#_ship_crew#");
     m_path->ResolveIni(m_fmtShipCrew);
-    strcpy(m_fmtShipRealShip, g_strKeyShipRealShip);
+    strcpy(m_fmtShipRealShip, "#_ship_real_ship#");
     m_path->ResolveIni(m_fmtShipRealShip);
-    strcpy(m_fmtShipBoat, g_strKeyShipBoat);
+    strcpy(m_fmtShipBoat, "#_ship_boat#");
     m_path->ResolveIni(m_fmtShipBoat);
 
     memset(m_goodsNames, 0, sizeof(m_goodsNames));
 
     IDF goodsFile;
-    if (goodsFile.Open(g_strWorldsGoodsIdf))
+    if (goodsFile.Open("RESOURCE\\WORLDS\\goods.idf"))
     {
         m_goodsCount = 0;
         while (1)
         {
-            if (m_goodsCount >= 32 || !goodsFile.FindField(m_goodsCount, g_strFieldName_6))
+            if (m_goodsCount >= 32 || !goodsFile.FindField(m_goodsCount, "name"))
                 break;
-            const char *fileName = goodsFile.FindField(m_goodsCount, g_strFieldFilename_6);
+            const char *fileName = goodsFile.FindField(m_goodsCount, "filename");
             if (fileName)
             {
-                sprintf(pathBuffer, g_strPathGoodsNme, info->language, fileName);
+                sprintf(pathBuffer, "resource\\TEXTS\\%s\\GOODS\\GOODS\\%s.nme", info->language, fileName);
                 char *goodsName = m_goodsNames[m_goodsCount];
                 memset(goodsName, 0, 0x40);
-                FILE *file = fopen(pathBuffer, g_strFileModeReadBinary);
+                FILE *file = fopen(pathBuffer, "rb");
                 if (file)
                 {
                     fread(goodsName, 0x40, 1, file);
@@ -332,10 +332,10 @@ long TARGET::Execute(dword delta)
     if (!m_items)
     {
         m_items = (TARGET_SYSTEMDATA *)m_owner;
-        m_superiorIdx = m_items->FindItemType(g_strGoodsSuperiorGlass);
-        m_fineIdx = m_items->FindItemType(g_strGoodsFineCraftedGlass);
-        m_goodIdx = m_items->FindItemType(g_strGoodsGoodGlass);
-        m_ordinaryIdx = m_items->FindItemType(g_strGoodsOrdinaryGlass);
+        m_superiorIdx = m_items->FindItemType("Superior Glass");
+        m_fineIdx = m_items->FindItemType("Fine-crafted Glass");
+        m_goodIdx = m_items->FindItemType("Good Glass");
+        m_ordinaryIdx = m_items->FindItemType("Ordinary Glass");
     }
 
     if (m_stateB != 0 || m_scroll != 0.0f)

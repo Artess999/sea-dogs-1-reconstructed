@@ -271,7 +271,7 @@ int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword
 
     strcpy(m_fontName, fontName);
     m_mode = 0;
-    m_font->MeasureText(m_fontName, m_fontSize, 1, g_lineHeightSampleText, 0, &m_measuredHeight);
+    m_font->MeasureText(m_fontName, m_fontSize, 1, "ABCD", 0, &m_measuredHeight);
     m_lineHeight = m_measuredHeight;
     if (m_lineHeight <= 0)
         m_lineHeight = m_fontSize;
@@ -344,7 +344,7 @@ int CEdit::Layout(int, const char *text, int)
                         && (prevChar < 0x30 || prevChar > 0x39) && (prevChar < 0xC0 || prevChar > 0xDF)
                         && (prevChar < 0xE0 || prevChar > 0xFF))
                     {
-                        if (!strchr(g_wordBreakChars, prevChar))
+                        if (!strchr(".,;:\"'()^%$!?<>&", prevChar))
                             break;
                     }
                     lineWidth -= glyphs[(unsigned char)*wordEnd].cx;
@@ -415,7 +415,7 @@ void CEdit::SetIntText(int value)
     char source[256];
     m_relayout = 1;
     memset(m_text, 0, 0x1000);
-    sprintf(source, g_integerTextFormat, value);
+    sprintf(source, "%d", value);
     if (source)
     {
         m_relayout = 1;

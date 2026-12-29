@@ -49,15 +49,15 @@ BOOL SQUAD_CONTROL::Init(void *_API)
         m_shipInfo.SetSystem((PLAYER *)m_playerShip);
         m_command.Setup(m_api, m_renderService);
         m_command.SetText(g_commandText[0]);
-        m_actionIcons[0].Setup(m_api, m_renderService, g_strIconFollowMe);
-        m_actionIcons[1].Setup(m_api, m_renderService, g_strIconDestroy);
-        m_actionIcons[2].Setup(m_api, m_renderService, g_strIconBoard);
-        m_actionIcons[3].Setup(m_api, m_renderService, g_strIconRunaway);
-        m_commandIcons[0].Setup(m_api, m_renderService, g_strIconMap);
-        m_commandIcons[1].Setup(m_api, m_renderService, g_strIconTown);
-        m_commandIcons[2].Setup(m_api, m_renderService, g_strIconBoard_2);
-        m_commandIcons[3].Setup(m_api, m_renderService, g_strIconChase);
-        m_commandIcons[4].Setup(m_api, m_renderService, g_strIconAssault);
+        m_actionIcons[0].Setup(m_api, m_renderService, "followme");
+        m_actionIcons[1].Setup(m_api, m_renderService, "destroy");
+        m_actionIcons[2].Setup(m_api, m_renderService, "board");
+        m_actionIcons[3].Setup(m_api, m_renderService, "runaway");
+        m_commandIcons[0].Setup(m_api, m_renderService, "map2");
+        m_commandIcons[1].Setup(m_api, m_renderService, "town");
+        m_commandIcons[2].Setup(m_api, m_renderService, "board");
+        m_commandIcons[3].Setup(m_api, m_renderService, "chase");
+        m_commandIcons[4].Setup(m_api, m_renderService, "assault");
 
         RECT rc;
         rc.left = 0;
@@ -75,7 +75,7 @@ BOOL SQUAD_CONTROL::Init(void *_API)
         imageRect.top = 0;
         imageRect.right = 64;
         imageRect.bottom = 64;
-        m_quadTime.SetupEx(m_renderService->LoadTextureResource((dword)g_strIconsTimeActiveTf), rc, m_renderService,
+        m_quadTime.SetupEx(m_renderService->LoadTextureResource((dword) "icons\\time_a.tf"), rc, m_renderService,
                            imageRect, sourceArea);
 
         rc.left = 0;
@@ -110,7 +110,7 @@ BOOL SQUAD_CONTROL::Init(void *_API)
             m_viewMode = shipPtr->m_shipSkills.m_viewMode;
         }
 
-        m_markerHandle = m_api->CreateEntityDefault(g_strMarker, 128, 0);
+        m_markerHandle = m_api->CreateEntityDefault("marker", 128, 0);
         ENGINE_CONFIG *configData = (ENGINE_CONFIG *)m_api->GetGameConfig();
         if (!configData)
             return 0;
@@ -131,7 +131,7 @@ BOOL SQUAD_CONTROL::Init(void *_API)
             resolver->ResolveKey(g_commandText[i], g_commandNames[i]);
         }
         m_command.SetText(g_commandText[0]);
-        resolver->ResolveKey(infoBuf, g_strInfoBar);
+        resolver->ResolveKey(infoBuf, "info_bar");
         m_shipInfo.SetFormat(infoBuf);
         delete resolver;
         return 1;
@@ -239,7 +239,7 @@ long SQUAD_CONTROL::Execute(dword DeltaTime)
                 imageSourceRegion.bottom = 20;
                 m_entries[entryNumber].m_icon.SetupEx(
                     m_entries[entryNumber].m_ship,
-                    m_renderService->LoadTextureResource((dword)g_strIconsShipStatusTf_2), targetRect, m_renderService,
+                    m_renderService->LoadTextureResource((dword) "icons\\ship_status.tf"), targetRect, m_renderService,
                     imageRegion, imageSourceRegion);
 
                 PLAYER *ownerShip = m_playerShip;
@@ -333,38 +333,34 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                 {
                                     targetObj = ship->m_targetShip;
                                     messagePtr = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(
-                                        m_api, 2007, ship->m_profile.m_nodeHandle, 0, g_strFormatLl, 5,
+                                        m_api, 2007, ship->m_profile.m_nodeHandle, 0, "ll", 5,
                                         targetObj->m_profile.m_nodeHandle);
-                                    planeEntity = (Entity *)m_api->GetEntity(m_api->FindEntityByName(g_strPlane, 0));
+                                    planeEntity = (Entity *)m_api->GetEntity(m_api->FindEntityByName("plane", 0));
                                     if (planeEntity)
                                         planeEntity->ProcessMessage((LPBYTE)messagePtr);
-                                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 17, 0, 2, g_strFormatS,
-                                                                  strlen(g_strAbordageLoader_2) + 1,
-                                                                  g_strAbordageLoader);
-                                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, 3, 0, g_strFormatLl_2,
-                                                                  ship->m_profile.m_nodeHandle,
+                                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 17, 0, 2, "s", strlen("abordage_loader") + 1,
+                                                                  "abordage_loader");
+                                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, 3, 0, "ll", ship->m_profile.m_nodeHandle,
                                                                   targetObj->m_profile.m_nodeHandle);
-                                    m_soundService->PlaySoundByName(g_strGotoBoard, 0, 0);
+                                    m_soundService->PlaySoundByName("GotoBoard", 0, 0);
                                 }
                                 else if ((flags & 2) && (flags & 0x40))
                                 {
                                     memcpy(eventBuf, &ship->m_profile.m_location, sizeof(eventBuf));
                                     eventBuf[16] = 2;
-                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 8000, 5, 0, g_strFormatS_2, 72,
-                                                                       eventBuf);
+                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 8000, 5, 0, "s", 72, eventBuf);
                                     (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3010, 5, 0, 0);
-                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3022, 5, 0, g_strFormatS_3,
-                                                                       strlen(g_strGotoTown_2) + 1, g_strGotoTown);
+                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3022, 5, 0, "s",
+                                                                       strlen("gototown") + 1, "gototown");
                                 }
                                 else if ((flags & 0x10) && (flags & 0x40))
                                 {
                                     memcpy(eventBuf, &ship->m_profile.m_location, sizeof(eventBuf));
                                     eventBuf[16] = 8;
-                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 8000, 5, 0, g_strFormatS_4, 72,
-                                                                       eventBuf);
+                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 8000, 5, 0, "s", 72, eventBuf);
                                     (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3010, 5, 0, 0);
-                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3022, 5, 0, g_strFormatS_5,
-                                                                       strlen(g_strGotoTown_4) + 1, g_strGotoTown_3);
+                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3022, 5, 0, "s",
+                                                                       strlen("gototown") + 1, "gototown");
                                     return 0;
                                 }
                             }
@@ -440,12 +436,11 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                     switch (m_commandIndex)
                                     {
                                         case 0:
-                                            (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3001, 5, 0, g_strFormatSs,
-                                                                               strlen(g_strMap_4) + 1, g_strMap_3,
-                                                                               strlen(g_strMap_2) + 1, g_strMap);
-                                            (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3022, 5, 0, g_strFormatS_6,
-                                                                               strlen(g_strGotoMap_2) + 1,
-                                                                               g_strGotoMap);
+                                            (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3001, 5, 0, "ss",
+                                                                               strlen("map") + 1, "map",
+                                                                               strlen("map") + 1, "map");
+                                            (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3022, 5, 0, "s",
+                                                                               strlen("gotomap") + 1, "gotomap");
                                             break;
                                         case 1:
                                         {
@@ -457,12 +452,12 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                                 {
                                                     memcpy(eventBuf, &ship->m_profile.m_location, sizeof(eventBuf));
                                                     eventBuf[16] = 2;
-                                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 8000, 5, 0,
-                                                                                       g_strFormatS_7, 72, eventBuf);
+                                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 8000, 5, 0, "s", 72,
+                                                                                       eventBuf);
                                                     (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3010, 5, 0, 0);
-                                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(
-                                                        m_dispatch, 3022, 5, 0, g_strFormatS_8,
-                                                        strlen(g_strGotoTown_6) + 1, g_strGotoTown_5);
+                                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3022, 5, 0, "s",
+                                                                                       strlen("gototown") + 1,
+                                                                                       "gototown");
                                                 }
                                             }
                                             break;
@@ -470,13 +465,12 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                         case 2:
                                             ship = m_playerShip;
                                             targetObj = ship->m_targetShip;
-                                            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 17, 0, 2, g_strFormatS_9,
-                                                                          strlen(g_strAbordageLoader_4) + 1,
-                                                                          g_strAbordageLoader_3);
-                                            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, 3, 0, g_strFormatLl_3,
+                                            (VAPI_SEND_MESSAGE_OF(m_api))(
+                                                m_api, 17, 0, 2, "s", strlen("abordage_loader") + 1, "abordage_loader");
+                                            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, 3, 0, "ll",
                                                                           ship->m_profile.m_nodeHandle,
                                                                           targetObj->m_profile.m_nodeHandle);
-                                            m_soundService->PlaySoundByName(g_strGotoBoard_2, 0, 0);
+                                            m_soundService->PlaySoundByName("GotoBoard", 0, 0);
                                             break;
                                         case 3:
                                             m_uiMode = 3;
@@ -494,12 +488,12 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                                 {
                                                     memcpy(eventBuf, &ship->m_profile.m_location, sizeof(eventBuf));
                                                     eventBuf[16] = 8;
-                                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 8000, 5, 0,
-                                                                                       g_strFormatS_10, 72, eventBuf);
+                                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 8000, 5, 0, "s", 72,
+                                                                                       eventBuf);
                                                     (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3010, 5, 0, 0);
-                                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(
-                                                        m_dispatch, 3022, 5, 0, g_strFormatS_11,
-                                                        strlen(g_strGotoTown_8) + 1, g_strGotoTown_7);
+                                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3022, 5, 0, "s",
+                                                                                       strlen("gototown") + 1,
+                                                                                       "gototown");
                                                 }
                                             }
                                             break;
@@ -517,9 +511,9 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                             SetSquadActive(0);
                                             playerIdx = FindPlayerIndex();
                                             if (playerIdx >= 0)
-                                                (VAPI_SEND_MESSAGE_OF(m_api))(
-                                                    m_api, 2007, m_entries[m_selectedIndex].m_shipId, m_id,
-                                                    g_strFormatLl_4, 2, m_entries[playerIdx].m_shipId);
+                                                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 2007,
+                                                                              m_entries[m_selectedIndex].m_shipId, m_id,
+                                                                              "ll", 2, m_entries[playerIdx].m_shipId);
                                             break;
                                         }
                                         case 1:
@@ -533,9 +527,8 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                         case 3:
                                             m_uiMode = 1;
                                             SetSquadActive(0);
-                                            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 2007,
-                                                                          m_entries[m_selectedIndex].m_shipId, m_id,
-                                                                          g_strFormatL, 0);
+                                            (VAPI_SEND_MESSAGE_OF(m_api))(
+                                                m_api, 2007, m_entries[m_selectedIndex].m_shipId, m_id, "l", 0);
                                             break;
                                         default:
                                             return 0;
@@ -543,7 +536,7 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                     break;
                                 case 3:
                                 {
-                                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_markerHandle, 0, g_strFormatLb_2, -1, 0);
+                                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_markerHandle, 0, "lb", -1, 0);
                                     m_uiMode = 1;
                                     SetSquadActive(0);
                                     if (m_selectedIndex != FindPlayerIndex())
@@ -554,15 +547,15 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                                 targetObj = (PLAYER *)m_entries[m_selectedIndex].m_data.m_target;
                                                 if (targetObj)
                                                     (VAPI_SEND_MESSAGE_OF(m_api))(
-                                                        m_api, 2007, m_entries[m_selectedIndex].m_shipId, m_id,
-                                                        g_strFormatLl_5, 5, targetObj->m_profile.m_nodeHandle);
+                                                        m_api, 2007, m_entries[m_selectedIndex].m_shipId, m_id, "ll", 5,
+                                                        targetObj->m_profile.m_nodeHandle);
                                                 break;
                                             case 2:
                                                 targetObj = (PLAYER *)m_entries[m_selectedIndex].m_data.m_target;
                                                 if (targetObj)
                                                     (VAPI_SEND_MESSAGE_OF(m_api))(
-                                                        m_api, 2007, m_entries[m_selectedIndex].m_shipId, m_id,
-                                                        g_strFormatLl_6, 5, targetObj->m_profile.m_nodeHandle);
+                                                        m_api, 2007, m_entries[m_selectedIndex].m_shipId, m_id, "ll", 5,
+                                                        targetObj->m_profile.m_nodeHandle);
                                                 break;
                                         }
                                     }
@@ -577,17 +570,15 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                                     m_entries[m_selectedIndex].m_data.m_target->m_profile.m_nodeHandle);
                                                 if (entity)
                                                 {
-                                                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 17, 0, 2, g_strFormatS_12,
-                                                                                  strlen(g_strSkipTime_2) + 1,
-                                                                                  g_strSkipTime);
+                                                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 17, 0, 2, "s",
+                                                                                  strlen("skip_time") + 1, "skip_time");
                                                     if (entity->m_serviceId
-                                                        == m_api->FindResourceHandle(g_strShip_2, g_strShip))
+                                                        == m_api->FindResourceHandle("ship", "ship"))
                                                         (VAPI_SEND_MESSAGE_OF(m_api))(
-                                                            m_api, 2007, 3, 0, g_strFormatLl_7, 8,
+                                                            m_api, 2007, 3, 0, "ll", 8,
                                                             targetObj->m_profile.m_nodeHandle);
                                                     else
-                                                        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 2007, 3, 0,
-                                                                                      g_strFormatLl_8, 7, -1);
+                                                        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 2007, 3, 0, "ll", 7, -1);
                                                 }
                                             }
                                         }
@@ -605,7 +596,7 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                 else
                 {
                     m_uiMode = 1;
-                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_markerHandle, 0, g_strFormatLb, -1, 0);
+                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_markerHandle, 0, "lb", -1, 0);
                     SetSquadActive(0);
                 }
                 break;

@@ -37,7 +37,7 @@ int CEdit::Setup(dword controlId, RECT *rect, const char *fontName, int fontSize
 
     strcpy(m_fontName, fontName);
     m_mode = 0;
-    m_font->MeasureText(m_fontName, m_fontSize, 1, g_strSampleText, 0, &m_measuredHeight);
+    m_font->MeasureText(m_fontName, m_fontSize, 1, "ABCD", 0, &m_measuredHeight);
     m_lineHeight = m_measuredHeight;
     if (m_lineHeight <= 0)
         m_lineHeight = m_fontSize;
@@ -102,7 +102,7 @@ int CEdit::Layout(int mode, const char *text, int maxHeight)
                         && (prevChar < 0x30 || prevChar > 0x39) && (prevChar < 0xC0 || prevChar > 0xDF)
                         && (prevChar < 0xE0 || prevChar > 0xFF))
                     {
-                        if (!strchr(g_strPunctuationChars, prevChar))
+                        if (!strchr(".,;:\"'()^%$!?<>&", prevChar))
                             break;
                     }
                     lineWidth -= glyphs[(unsigned char)*breakScan].cx;

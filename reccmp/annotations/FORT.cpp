@@ -71,36 +71,36 @@
 // LIBRARY: FORT 0x10005100 SYMBOL
 // _memset
 
-// GLOBAL: FORT 0x100080f8
-const char g_funcInitName[24];
-// GLOBAL: FORT 0x10008110
-const char g_funcProcessName[35];
-// GLOBAL: FORT 0x10008134
-const char g_funcExecuteName[26];
-// GLOBAL: FORT 0x10009030
-char g_smoke[6];
-// GLOBAL: FORT 0x10009038
-char g_damage[7];
-// GLOBAL: FORT 0x10009040
-char g_fortCannon1[12];
-// GLOBAL: FORT 0x1000904c
-char g_fortCannon2[12];
-// GLOBAL: FORT 0x10009058
-char g_fort[5];
-// GLOBAL: FORT 0x10009060
-char g_fsll[5];
-// GLOBAL: FORT 0x10009068
-char g_llFff[7];
-// GLOBAL: FORT 0x10009070
-char g_fhit[5];
-// GLOBAL: FORT 0x10009078
-char g_fortExecuteSys[46];
-// GLOBAL: FORT 0x100090a8
-char g_ss[3];
-// GLOBAL: FORT 0x100090ac
-char g_explosion[10];
-// GLOBAL: FORT 0x100090b8
-char g_lLFffFf[11];
+// STRING: FORT 0x100080f8
+// "FORT::Init(void * _API)"
+// STRING: FORT 0x10008110
+// "FORT::ProcessMessage(LPBYTE pData)"
+// STRING: FORT 0x10008134
+// "FORT::Execute(DWORD Time)"
+// STRING: FORT 0x10009030
+// "smoke"
+// STRING: FORT 0x10009038
+// "damage"
+// STRING: FORT 0x10009040
+// "fort_cannon"
+// STRING: FORT 0x1000904c
+// "fort_cannon"
+// STRING: FORT 0x10009058
+// "fort"
+// STRING: FORT 0x10009060
+// "fsll"
+// STRING: FORT 0x10009068
+// "ll_fff"
+// STRING: FORT 0x10009070
+// "fhit"
+// STRING: FORT 0x10009078
+// "FORT::Execute(SystemData[LOGIC_POINTER] == 0)"
+// STRING: FORT 0x100090a8
+// "ss"
+// STRING: FORT 0x100090ac
+// "explosion"
+// STRING: FORT 0x100090b8
+// "l_l_fff_ff"
 // GLOBAL: FORT 0x10009960
 void * g_log;
 // GLOBAL: FORT 0x10008678

@@ -94,7 +94,7 @@ LOCALIZED_PATH::LOCALIZED_PATH(const char *sub, const char *logic, const char *l
         strcpy(m_language, lang);
     m_ini[0] = 0;
     if (lang)
-        sprintf(m_ini, g_strInterfaceIniPathFormat, lang);
+        sprintf(m_ini, "RESOURCE\\TEXTS\\%s\\INI\\interface.ini", lang);
 }
 
 static __inline char *ExtractIniToken(const char *source, char *out, const char *delim)
@@ -120,18 +120,18 @@ void LOCALIZED_PATH::ResolveIni(char *source)
     char returnedString[1024];
     memset(destination, 0, sizeof(destination));
     const char *cursor = source;
-    const char *marker = SHIP_FindDelimiter(source, g_iniHashDelimiter1);
+    const char *marker = SHIP_FindDelimiter(source, "#");
     if (marker)
     {
         do
         {
             strncat(destination, cursor, (size_t)(marker - cursor - 1));
-            const char *next = ExtractIniToken(marker, keyName, g_iniHashDelimiter2);
+            const char *next = ExtractIniToken(marker, keyName, "#");
             cursor = next;
             returnedString[0] = 0;
-            GetPrivateProfileStringA(g_strIniSectionMain, keyName, g_strIniDefaultValue, returnedString, 0x400u, m_ini);
+            GetPrivateProfileStringA("main", keyName, g_strIniDefaultValue, returnedString, 0x400u, m_ini);
             strcat(destination, returnedString);
-            marker = SHIP_FindDelimiter(cursor, g_iniHashDelimiter3);
+            marker = SHIP_FindDelimiter(cursor, "#");
         } while (marker);
         if (cursor)
             strcat(destination, cursor);
@@ -143,7 +143,7 @@ void LOCALIZED_PATH::ResolveKey(char *buffer, const char *key)
 {
     if (buffer && key)
     {
-        sprintf(buffer, g_strIniKeyFormat_0, key);
+        sprintf(buffer, "#%s#", key);
         ResolveIni(buffer);
     }
 }
@@ -554,7 +554,7 @@ SHIP::~SHIP()
         m_api->DeleteEntity((dword)m_watertrailHandle);
 
     if (m_alphablenderHandle >= 0)
-        m_api->Send_Message(0x10004, (dword)m_alphablenderHandle, m_id, g_alphablenderFormat, m_alphablenderData);
+        m_api->Send_Message(0x10004, (dword)m_alphablenderHandle, m_id, "l", m_alphablenderData);
 
     if (m_damageHandle != -1)
         m_api->DeleteEntity((dword)m_damageHandle);

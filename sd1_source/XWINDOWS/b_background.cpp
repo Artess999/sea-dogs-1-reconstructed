@@ -5,11 +5,6 @@
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
-static char g_sleTan105Tf[] = "sle\\tan105.tf";
-static char g_cloud843Tf[] = "cloud843.tf";
-static char g_gold429Tf[] = "gold429.tf";
-static char g_sleBorderTf[] = "sle\\border.tf";
-
 WS_BACKGROUND::WS_BACKGROUND()
 {
     m_texture0 = INVALID_TEXTURE;
@@ -106,10 +101,10 @@ BOOL WS_BACKGROUND::Init(void *api)
     m_face3[5].a = 0.25f;
     m_face3[5].b = 0.25f;
 
-    m_texture0 = m_service->LoadTextureResource((dword)g_sleTan105Tf);
-    m_texture1 = m_service->LoadTextureResource((dword)g_cloud843Tf);
-    m_texture2 = m_service->LoadTextureResource((dword)g_gold429Tf);
-    m_border = m_service->LoadTextureResource((dword)g_sleBorderTf);
+    m_texture0 = m_service->LoadTextureResource((dword) "sle\\tan105.tf");
+    m_texture1 = m_service->LoadTextureResource((dword) "cloud843.tf");
+    m_texture2 = m_service->LoadTextureResource((dword) "gold429.tf");
+    m_border = m_service->LoadTextureResource((dword) "sle\\border.tf");
 
     m_font = 0;
     m_widget = (ENGINE_FONT_DATA *)m_api->GetFont(0);

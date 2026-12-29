@@ -68,7 +68,7 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
 {
     try
     {
-        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, g_argTypeLoadInterfaceStart, 1);
+        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, "l", 1);
         if (m_paused)
             SetPause(0);
         ENGINE_CONFIG view;
@@ -82,18 +82,18 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
         catch (int e)
         {
             g_log->AppendTrace((void *)e);
-            g_log->AppendTrace((void *)g_soundName);
+            g_log->AppendTrace((void *)"sound");
             throw 0;
         }
         catch (...)
         {
-            g_log->AppendTrace((void *)g_soundName);
+            g_log->AppendTrace((void *)"sound");
             throw;
         }
         m_previousMode = m_mode;
         m_previousViewMode = m_api->GetCursorState(0);
         m_mode = 1;
-        if (_strcmpi(logic_name, g_logicCinema) == 0)
+        if (_strcmpi(logic_name, "cinema") == 0)
         {
             m_api->SetupCursor(2, 0);
             m_audio->ControlMusic(0);
@@ -105,17 +105,16 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
         if (!m_forceInterfaceReload && !strcmp(m_slots[m_mode].name, logic_name))
         {
             m_service->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_NONE);
-            VAPI_SEND_MESSAGE_OF(iface)(iface, 2001, iface->GetSelectedEntityId(), 0, g_argTypeReuseInterface,
-                                        m_subPlayer);
-            VAPI_SEND_MESSAGE_OF(iface)(iface, 23, iface->GetSelectedEntityId(), 0, g_argTypeReuseInterfaceReady, 1);
+            VAPI_SEND_MESSAGE_OF(iface)(iface, 2001, iface->GetSelectedEntityId(), 0, "l", m_subPlayer);
+            VAPI_SEND_MESSAGE_OF(iface)(iface, 23, iface->GetSelectedEntityId(), 0, "l", 1);
             if (sub_name)
             {
-                VAPI_SEND_MESSAGE_OF(iface)(iface, 14, iface->GetSelectedEntityId(), 0, g_interfaceSubArgTypeReuse,
-                                            CoreStrLen(sub_name) + 1, sub_name);
+                VAPI_SEND_MESSAGE_OF(iface)(iface, 14, iface->GetSelectedEntityId(), 0, "s", CoreStrLen(sub_name) + 1,
+                                            sub_name);
             }
             m_api->SetWorldState(2, m_slots[m_mode].handle, 0);
             m_api->SetFrameFlags(4);
-            VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, g_argTypeLoadInterfaceEnd, 0);
+            VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, "l", 0);
             m_audio->SetMasterVolume(1.0f);
             return 1;
         }
@@ -157,27 +156,26 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
         coreDesc.node = (CORE_UI_NODE *)iface->GetEntity(m_slots[m_mode].window);
         if (coreDesc.node && m_selectedPlayer >= 0)
             coreDesc.node->m_owner = m_players[m_selectedPlayer];
-        VAPI_SEND_MESSAGE_OF(iface)(iface, 19, m_slots[m_mode].window, 0, g_argTypeCreateInterfaceLayout, windowId);
-        VAPI_SEND_MESSAGE_OF(iface)(iface, 2001, iface->GetSelectedEntityId(), 0, g_argTypeInterfaceData, m_subPlayer);
+        VAPI_SEND_MESSAGE_OF(iface)(iface, 19, m_slots[m_mode].window, 0, "l", windowId);
+        VAPI_SEND_MESSAGE_OF(iface)(iface, 2001, iface->GetSelectedEntityId(), 0, "l", m_subPlayer);
         if (sub_name)
-            VAPI_SEND_MESSAGE_OF(iface)(iface, 14, m_slots[m_mode].window, 0, g_interfaceSubArgType,
-                                        CoreStrLen(sub_name) + 1, sub_name);
-        VAPI_SEND_MESSAGE_OF(iface)(iface, 23, iface->GetSelectedEntityId(), 0, g_argTypeNewInterfaceReady, 1);
+            VAPI_SEND_MESSAGE_OF(iface)(iface, 14, m_slots[m_mode].window, 0, "s", CoreStrLen(sub_name) + 1, sub_name);
+        VAPI_SEND_MESSAGE_OF(iface)(iface, 23, iface->GetSelectedEntityId(), 0, "l", 1);
         m_api->SetWorldState(2, m_slots[m_mode].handle, 0);
         m_api->SetFrameFlags(4);
-        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, g_argTypeLoadInterfaceDone, 0);
+        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, "l", 0);
         m_audio->SetMasterVolume(1.0f);
         return 1;
     }
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace((void *)g_lcoreLoadInterfaceName);
+        g_log->AppendTrace((void *)"LCORE::LoadInterface(char * logic_name,char * sub_name)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)g_lcoreLoadInterfaceName);
+        g_log->AppendTrace((void *)"LCORE::LoadInterface(char * logic_name,char * sub_name)");
         throw;
     }
 }
@@ -190,7 +188,7 @@ int LCORE::LoadMain(char *logic_name, char *sub_name)
 {
     try
     {
-        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, g_argTypeLoadMainStart, 1);
+        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, "l", 1);
         ENGINE_CONFIG *settings;
         if (m_selectedPlayer >= 0)
         {
@@ -248,8 +246,8 @@ int LCORE::LoadMain(char *logic_name, char *sub_name)
         if (!m_slots[m_mode].iface)
             return 0;
         coreInterface = m_slots[m_mode].iface;
-        int shaderWidget = coreInterface->CreateEntityDefault(g_shaderWidgetType, 512, 0);
-        VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, 13, shaderWidget, 0, g_shaderEventArgTypes, 1, 1, 2000);
+        int shaderWidget = coreInterface->CreateEntityDefault("shader", 512, 0);
+        VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, 13, shaderWidget, 0, "lll", 1, 1, 2000);
         if (m_selectedPlayer >= 0)
             m_location = m_players[m_selectedPlayer]->m_profile.m_location;
         strcpy(m_slots[m_mode].name, logic_name);
@@ -259,13 +257,11 @@ int LCORE::LoadMain(char *logic_name, char *sub_name)
         if (coreNode && m_selectedPlayer >= 0)
             coreNode->m_owner = m_players[m_selectedPlayer];
         VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, 14, coreInterface->GetSelectedEntityId(), 0, 0);
-        VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, 2009, m_slots[m_mode].window, 0, g_prevLocationArgType, 72,
-                                            &m_prevLocation);
-        VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, 3000, m_slots[m_mode].window, 0, g_locationArgType, 72,
-                                            &m_location);
+        VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, 2009, m_slots[m_mode].window, 0, "s", 72, &m_prevLocation);
+        VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, 3000, m_slots[m_mode].window, 0, "s", 72, &m_location);
         if (m_interfaceDataSize > 0)
-            VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, 516, m_slots[m_mode].window, 0, g_interfaceDataArgType,
-                                                m_interfaceDataSize, m_interfaceData);
+            VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, 516, m_slots[m_mode].window, 0, "s", m_interfaceDataSize,
+                                                m_interfaceData);
         m_interfaceDataSize = 0;
         if (m_interfaceData)
             free(m_interfaceData);
@@ -281,26 +277,25 @@ int LCORE::LoadMain(char *logic_name, char *sub_name)
             m_questCheckPending = 0;
         }
         LoadCharacters();
-        VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, 23, coreInterface->GetSelectedEntityId(), 0,
-                                            g_argTypeMainReady, 1);
+        VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, 23, coreInterface->GetSelectedEntityId(), 0, "l", 1);
         m_api->SetWorldState(2, m_slots[m_mode].handle, 0);
         m_api->SetFrameFlags(4);
         g_action.SetInterface(m_slots[0].iface, 5000);
         char locationDisplay[260];
         GetLocationText(&m_location, locationDisplay);
-        wsprintfA(NewFileName, g_locationTextFormat, locationDisplay);
+        wsprintfA(NewFileName, "%s", locationDisplay);
         g_action.LogMessage((int)m_slots[0].iface, NewFileName);
-        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, g_argTypeLoadMainEnd, 0);
+        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, "l", 0);
     }
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace((void *)g_lcoreLoadMainName);
+        g_log->AppendTrace((void *)"LCORE::LoadMain(char * logic_name,char * sub_name)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)g_lcoreLoadMainName);
+        g_log->AppendTrace((void *)"LCORE::LoadMain(char * logic_name,char * sub_name)");
         throw;
     }
     return 1;
@@ -314,7 +309,7 @@ int LCORE::LoadSublevel(char *logic_name, PLAYER *sub_PTR)
 {
     try
     {
-        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, g_argTypeLoadSublevelStart, 1);
+        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, "l", 1);
         ENGINE_CONFIG view;
         view.changeFlags = 16;
         view.clearScreen = 0;
@@ -361,9 +356,8 @@ int LCORE::LoadSublevel(char *logic_name, PLAYER *sub_PTR)
             return 0;
         coreInterface = m_slots[m_mode].iface;
         strcpy(m_slots[m_mode].name, logic_name);
-        int shaderWidget = coreInterface->CreateEntityDefault(g_sublevelShaderWidgetType, 512, 0);
-        VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, 13, shaderWidget, 0, g_sublevelShaderEventArgTypes, 1, 1,
-                                            5000);
+        int shaderWidget = coreInterface->CreateEntityDefault("shader", 512, 0);
+        VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, 13, shaderWidget, 0, "lll", 1, 1, 5000);
         m_slots[m_mode].window = coreInterface->CreateEntityDefault(m_slots[m_mode].name, 0, 0);
         coreInterface->SetControlledEntity(m_slots[m_mode].window);
         CORE_UI_NODE *coreNode = (CORE_UI_NODE *)coreInterface->GetEntity(m_slots[m_mode].window);
@@ -372,23 +366,23 @@ int LCORE::LoadSublevel(char *logic_name, PLAYER *sub_PTR)
         VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, 14, coreInterface->GetSelectedEntityId(), 0, 0);
         coreInterface = m_slots[m_mode].iface;
         int resultNodeHandle = (int)VAPI_SEND_MESSAGE_OF(coreInterface)(
-            coreInterface, 2001, coreInterface->GetSelectedEntityId(), 0, g_argTypeSublevelNode, sub_PTR);
+            coreInterface, 2001, coreInterface->GetSelectedEntityId(), 0, "l", sub_PTR);
         coreNode = (CORE_UI_NODE *)coreInterface->GetEntity(resultNodeHandle);
         if (coreNode)
             coreNode->m_owner = m_players[m_selectedPlayer];
         m_api->SetWorldState(2, m_slots[m_mode].handle, 0);
         m_api->SetFrameFlags(4);
-        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, g_argTypeLoadSublevelEnd, 0);
+        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, "l", 0);
     }
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace((void *)g_lcoreLoadSublevelName);
+        g_log->AppendTrace((void *)"LCORE::LoadSublevel(char * logic_name,PLAYER * sub_PTR)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)g_lcoreLoadSublevelName);
+        g_log->AppendTrace((void *)"LCORE::LoadSublevel(char * logic_name,PLAYER * sub_PTR)");
         throw;
     }
     return 1;
@@ -466,18 +460,18 @@ int LCORE::LoadCharacters()
                         continue;
                     if (!PlayerLocationMatches(this, playerIdx))
                         continue;
-                    eventId = (int)iface->Send_Message(2001, iface->GetSelectedEntityId(), 0, g_argTypeAddCharacter,
-                                                       m_players[playerIdx]);
+                    eventId =
+                        (int)iface->Send_Message(2001, iface->GetSelectedEntityId(), 0, "l", m_players[playerIdx]);
                     m_players[playerIdx]->SetNodeHandle(eventId);
                     uiNode = (CORE_UI_NODE *)iface->GetEntity(eventId);
                     if (uiNode)
                     {
                         uiNode->m_owner = m_players[playerIdx];
-                        iface->Send_Message(704, iface->GetSelectedEntityId(), 0, g_characterDataArgTypes,
+                        iface->Send_Message(704, iface->GetSelectedEntityId(), 0, "lss",
                                             uiNode->m_owner->GetNodeHandle(), 12, zeroArgBlock, 12, zeroArgBlock);
                     }
                 }
-                iface->Send_Message(2004, iface->GetSelectedEntityId(), m_id, g_seaWorldDataArgType, 12, zeroArgBlock);
+                iface->Send_Message(2004, iface->GetSelectedEntityId(), m_id, "s", 12, zeroArgBlock);
                 return 1;
             }
         }
@@ -485,13 +479,13 @@ int LCORE::LoadCharacters()
         {
             CORE_UI_NODE *coreDataNode;
             CORE_UI_NODE *coordinatorNode;
-            iface->Send_Message(3020, iface->FindEntityByName(g_navigatorWindowName, 0), 0, 0);
+            iface->Send_Message(3020, iface->FindEntityByName("navigator", 0), 0, 0);
             m_loadedSeaWorld = 0;
             for (playerIdx = 0; playerIdx < g_coreTable.count; ++playerIdx)
             {
                 if (!g_coreTable.chars[playerIdx].player)
                     continue;
-                eventId = (int)iface->Send_Message(2001, iface->GetSelectedEntityId(), 0, g_argTypeAddCoreCharacter,
+                eventId = (int)iface->Send_Message(2001, iface->GetSelectedEntityId(), 0, "l",
                                                    g_coreTable.chars[playerIdx].player);
                 g_coreTable.chars[playerIdx].player->SetNodeHandle(eventId);
                 uiNode = (CORE_UI_NODE *)iface->GetEntity(eventId);
@@ -501,10 +495,10 @@ int LCORE::LoadCharacters()
                 uiNode->m_owner->SetNameTables(&g_goodsNames[0][0], &g_itemNames[0][0]);
                 g_coreTable.chars[playerIdx].player->m_pMarqueStates = &g_marqueStates[0];
                 g_coreTable.chars[playerIdx].player->m_pWorldTable = &g_worldTable.count;
-                iface->Send_Message(704, iface->GetSelectedEntityId(), 0, g_coreCharacterDataArgTypes,
+                iface->Send_Message(704, iface->GetSelectedEntityId(), 0, "lss",
                                     g_coreTable.chars[playerIdx].player->GetNodeHandle(), 12, zeroArgBlock, 12,
                                     zeroArgBlock);
-                iface->Send_Message(14, eventId, 0, g_argTypeCoreCharacterData, 0);
+                iface->Send_Message(14, eventId, 0, "f", 0);
                 coreDataNode = uiNode;
                 memcpy(coreDataNode->data, g_coreTable.chars[playerIdx].data,
                        sizeof(g_coreTable.chars[playerIdx].data));
@@ -522,7 +516,7 @@ int LCORE::LoadCharacters()
                     iface->Send_Message(3026, g_coreTable.chars[playerIdx].player->GetNodeHandle(), 0, 0);
                 }
             }
-            iface->Send_Message(2004, iface->GetSelectedEntityId(), m_id, g_seaWorldFinalizeArgType, 12, zeroArgBlock);
+            iface->Send_Message(2004, iface->GetSelectedEntityId(), m_id, "s", 12, zeroArgBlock);
             iface->SetCameraVectors(0, &g_coreTable.world.m_vecA, &g_coreTable.world.m_vecB);
             worldInfo = (CORE_WORLD_STATE *)iface->GetCamera(0);
             if (worldInfo)
@@ -540,7 +534,7 @@ int LCORE::LoadCharacters()
             }
             if (g_coreTable.hasCoordData)
             {
-                coordinatorNode = (CORE_UI_NODE *)iface->GetEntity(iface->FindEntityByName(g_coordinatorWindowName, 0));
+                coordinatorNode = (CORE_UI_NODE *)iface->GetEntity(iface->FindEntityByName("coordinator", 0));
                 if (coordinatorNode)
                 {
                     memcpy(((COORDINATOR *)coordinatorNode)->GetData(), g_coreTable.coordData,
@@ -548,7 +542,7 @@ int LCORE::LoadCharacters()
                     iface->Send_Message(3026, coordinatorNode->m_id, 0, 0);
                 }
             }
-            iface->Send_Message(3026, iface->FindEntityByName(g_planeWindowName, 0), 0, 0);
+            iface->Send_Message(3026, iface->FindEntityByName("plane", 0), 0, 0);
             return 1;
         }
         if (m_loadedLandWorld)
@@ -559,21 +553,21 @@ int LCORE::LoadCharacters()
             {
                 if (!g_townRecords[playerIdx].active)
                     continue;
-                eventId = (int)iface->Send_Message(2001, iface->GetSelectedEntityId(), 0, g_argTypeAddTown,
+                eventId = (int)iface->Send_Message(2001, iface->GetSelectedEntityId(), 0, "l",
                                                    g_townRecords[playerIdx].player);
                 g_townRecords[playerIdx].player->SetNodeHandle(eventId);
                 uiNode = (CORE_UI_NODE *)iface->GetEntity(eventId);
                 if (!uiNode)
                     continue;
                 uiNode->m_owner = g_townRecords[playerIdx].player;
-                iface->Send_Message(704, iface->GetSelectedEntityId(), 0, g_townDataArgTypes,
-                                    uiNode->m_owner->GetNodeHandle(), 12, zeroArgBlock, 12, zeroArgBlock);
-                iface->Send_Message(14, eventId, 0, g_argTypeTownData, 0);
+                iface->Send_Message(704, iface->GetSelectedEntityId(), 0, "lss", uiNode->m_owner->GetNodeHandle(), 12,
+                                    zeroArgBlock, 12, zeroArgBlock);
+                iface->Send_Message(14, eventId, 0, "f", 0);
                 branchTemp.node = uiNode;
                 memcpy(branchTemp.node->data, g_townRecords[playerIdx].data, sizeof(g_townRecords[playerIdx].data));
                 iface->Send_Message(3026, eventId, 0, 0);
             }
-            iface->Send_Message(2004, iface->GetSelectedEntityId(), m_id, g_landWorldFinalizeArgType, 12, zeroArgBlock);
+            iface->Send_Message(2004, iface->GetSelectedEntityId(), m_id, "s", 12, zeroArgBlock);
             iface->SetCameraVectors(0, &g_townWorldBlock.m_vecA, &g_townWorldBlock.m_vecB);
             worldInfo = (CORE_WORLD_STATE *)iface->GetCamera(0);
             if (worldInfo)
@@ -595,12 +589,12 @@ int LCORE::LoadCharacters()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace((void *)g_lcoreLoadCharactersName);
+        g_log->AppendTrace((void *)"LCORE::LoadCharacters()");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)g_lcoreLoadCharactersName);
+        g_log->AppendTrace((void *)"LCORE::LoadCharacters()");
         throw;
     }
     return 1;
@@ -630,22 +624,21 @@ int LCORE::OpenDialogTerminal(PLAYER *player)
     }
     if (idx < 0)
         return 0;
-    if (iface->FindEntityByName(g_dialogTerminalOpenCheckName, 0) > 0)
+    if (iface->FindEntityByName("dialog_terminal", 0) > 0)
         return 0;
-    m_dialogWindow = iface->CreateEntityDefault(g_dialogTerminalWindowTitle, 512, 0);
+    m_dialogWindow = iface->CreateEntityDefault("dialog_terminal", 512, 0);
     VAPI_SEND_MESSAGE_OF(iface)(iface, 32, 0, 0, 0);
-    wsprintfA(NewFileName, g_dialogCharacterPathFormat, m_players[idx]->m_profile.m_name,
+    wsprintfA(NewFileName, "resource\\dialogs\\%s_%s", m_players[idx]->m_profile.m_name,
               m_players[idx]->m_profile.m_dialog);
     NewFileName[strlen(NewFileName) - 2] = 0;
-    if (VAPI_SEND_MESSAGE_OF(iface)(iface, 8, m_dialogWindow, m_id, g_dialogDataArgType, strlen(NewFileName) + 1,
-                                    NewFileName))
+    if (VAPI_SEND_MESSAGE_OF(iface)(iface, 8, m_dialogWindow, m_id, "s", strlen(NewFileName) + 1, NewFileName))
     {
         if (m_dialogWindow > 0)
             VAPI_SEND_COMMAND_OF(iface)(iface, 12, 0, m_dialogWindow, 0);
         m_dialogWindow = -1;
         return 0;
     }
-    VAPI_SEND_MESSAGE_OF(iface)(iface, 6, m_dialogWindow, m_id, g_argTypeDialogTerminal, 0);
+    VAPI_SEND_MESSAGE_OF(iface)(iface, 6, m_dialogWindow, m_id, "l", 0);
     m_api->SetupCursor(1, 0);
     m_audio->PlaySoundByName(m_players[idx]->m_profile.m_name, 0, 0);
     return 1;
@@ -666,7 +659,7 @@ int LCORE::LoadQuest(const char *name, int loadAction)
     m_scripts[m_scriptCount] = script;
     if (!m_scripts[m_scriptCount])
         return 0;
-    m_scripts[m_scriptCount]->SetBasePath(g_questDirectory);
+    m_scripts[m_scriptCount]->SetBasePath("resource\\quests");
     if (!m_scripts[m_scriptCount]->Open(name))
     {
         CORE_SCRIPT *failedScript = m_scripts[m_scriptCount];
@@ -711,7 +704,7 @@ int LCORE::AdvanceStoryLine(long sl_index)
             return 0;
         if (!m_scripts[sl_index]->m_isOpen)
             return 0;
-        CORE_Trace(this, g_checkOkTrace);
+        CORE_Trace(this, "Check Ok");
         int cur = m_scripts[sl_index]->GetCurrentRecord();
         char name[260];
         name[0] = 0;
@@ -732,18 +725,19 @@ int LCORE::AdvanceStoryLine(long sl_index)
             g_action.LoadAction(m_slots[0].iface, name);
             g_action.LoadAction(m_slots[0].iface, m_scripts[sl_index]->m_recCommand);
             m_questAdvanced = 1;
-            CORE_Trace(this, g_storyAdvancedFormat, m_scripts[sl_index]->m_fileName, m_scripts[sl_index]->m_recName);
+            CORE_Trace(this, "Story %s advanced, current quest %s ", m_scripts[sl_index]->m_fileName,
+                       m_scripts[sl_index]->m_recName);
         }
     }
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace((void *)g_lcoreAdvanceStoryLineName);
+        g_log->AppendTrace((void *)"LCORE::AdvanceStoryLine(long sl_index)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)g_lcoreAdvanceStoryLineName);
+        g_log->AppendTrace((void *)"LCORE::AdvanceStoryLine(long sl_index)");
         throw;
     }
     return 1;
@@ -772,7 +766,7 @@ int LCORE::SetStoryLineQuest(char *story_name, char *quest_name)
     {
         m_questCheckPending = 1;
         char fileName[256];
-        wsprintfA(fileName, g_storyFileNameFormat, story_name);
+        wsprintfA(fileName, "%s.ql", story_name);
         index = FindScriptByName(this, fileName);
         if (index < 0)
             return 0;
@@ -780,11 +774,11 @@ int LCORE::SetStoryLineQuest(char *story_name, char *quest_name)
         int cur = m_scripts[index]->GetCurrentRecord();
         if (cur >= (int)m_scripts[index]->m_recordCount)
         {
-            CORE_Trace(this, g_storyClosedFormat, m_scripts[index]->m_fileName);
+            CORE_Trace(this, "Story %s closed", m_scripts[index]->m_fileName);
             return 1;
         }
         g_action.LoadAction(m_slots[0].iface, m_scripts[index]->m_recCommand);
-        CORE_Trace(this, g_setStoryQuestFormat, m_scripts[index]->m_recName, m_scripts[index]->m_fileName);
+        CORE_Trace(this, "Set quest %s for sl %s ", m_scripts[index]->m_recName, m_scripts[index]->m_fileName);
         if (m_questCheckPending)
         {
             g_action.SetInterface(m_slots[0].iface, 5000);
@@ -799,12 +793,12 @@ int LCORE::SetStoryLineQuest(char *story_name, char *quest_name)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace((void *)g_lcoreSetStoryLineQuestName);
+        g_log->AppendTrace((void *)"LCORE::SetStoryLineQuest(char * story_name, char * quest_name)");
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)g_lcoreSetStoryLineQuestName);
+        g_log->AppendTrace((void *)"LCORE::SetStoryLineQuest(char * story_name, char * quest_name)");
         throw;
     }
     return 1;
@@ -819,7 +813,7 @@ void LCORE::CheckQuests()
     char dataBuffer[72];
     char name[256];
     IDF idf;
-    CORE_Trace(this, g_questsCheckingTrace);
+    CORE_Trace(this, "-------------Quests Checking---------------");
     for (int cmd = 0; cmd < 5; ++cmd)
     {
         for (int scriptIdx = 0; scriptIdx < m_scriptCount; ++scriptIdx)
@@ -834,7 +828,7 @@ void LCORE::CheckQuests()
             unsigned char type = *cursor++;
             if (type != cmd)
                 continue;
-            CORE_Trace(this, g_storyLineQuestTrace, script->m_fileName, script->m_recName);
+            CORE_Trace(this, "Story line: %s Quest: %s", script->m_fileName, script->m_recName);
             sub = *cursor++;
             if (type == 1)
             {
@@ -842,7 +836,7 @@ void LCORE::CheckQuests()
                 {
                     case 12:
                     {
-                        CORE_Trace(this, g_traceObtainRank);
+                        CORE_Trace(this, "OBTAIN Rank:");
                         dword value;
                         memcpy(&value, cursor, sizeof(value));
                         cursor += sizeof(value);
@@ -853,7 +847,7 @@ void LCORE::CheckQuests()
                     }
                     case 0:
                     {
-                        CORE_Trace(this, g_traceObtainPerson);
+                        CORE_Trace(this, "OBTAIN Person:");
                         cursor += sizeof(dword);
                         dword len = *(const dword *)(cursor - sizeof(dword));
                         memcpy(name, cursor, len);
@@ -875,7 +869,7 @@ void LCORE::CheckQuests()
                     }
                     case 24:
                     {
-                        CORE_Trace(this, g_traceObtainOfficer);
+                        CORE_Trace(this, "OBTAIN Officer:");
                         int slot;
                         memcpy(&slot, cursor, sizeof(slot));
                         cursor += sizeof(slot);
@@ -886,7 +880,7 @@ void LCORE::CheckQuests()
                     }
                     case 20:
                     {
-                        CORE_Trace(this, g_traceObtainReputation);
+                        CORE_Trace(this, "OBTAIN Reputation:");
                         dword value;
                         memcpy(&value, cursor, sizeof(value));
                         cursor += sizeof(value);
@@ -897,7 +891,7 @@ void LCORE::CheckQuests()
                     }
                     case 3:
                     {
-                        CORE_Trace(this, g_traceObtainItem);
+                        CORE_Trace(this, "OBTAIN Item:");
                         dword len;
                         memcpy(&len, cursor, sizeof(len));
                         cursor += sizeof(len);
@@ -914,7 +908,7 @@ void LCORE::CheckQuests()
                     }
                     case 4:
                     {
-                        CORE_Trace(this, g_traceObtainGoods);
+                        CORE_Trace(this, "OBTAIN Goods:");
                         dword len;
                         memcpy(&len, cursor, sizeof(len));
                         cursor += sizeof(len);
@@ -937,7 +931,7 @@ void LCORE::CheckQuests()
             {
                 if (!sub)
                 {
-                    CORE_Trace(this, g_traceKillPerson);
+                    CORE_Trace(this, "KILL Person:");
                     cursor += sizeof(dword);
                     dword len = *(const dword *)(cursor - sizeof(dword));
                     memcpy(name, cursor, len);
@@ -964,7 +958,7 @@ void LCORE::CheckQuests()
             {
                 if (!sub)
                 {
-                    CORE_Trace(this, g_traceEscortPerson);
+                    CORE_Trace(this, "ESCORT Person:");
                     dword len;
                     memcpy(&len, cursor, sizeof(len));
                     cursor += sizeof(len);
@@ -996,14 +990,14 @@ void LCORE::CheckQuests()
             }
             else if (type == 4 && sub == 18)
             {
-                CORE_Trace(this, g_traceMatch);
+                CORE_Trace(this, "MATCH:");
                 dword len;
                 memcpy(&len, cursor, sizeof(len));
                 cursor += sizeof(len);
                 memcpy(name, cursor, len);
                 cursor += len;
-                idf.Open(g_nationsIdfPathQuest);
-                int found = idf.FindRecord(g_idfNameFieldQuest, name);
+                idf.Open("resource\\worlds\\nations.idf");
+                int found = idf.FindRecord("name", name);
                 idf.Close();
                 if (found < 0)
                     found = 0;
@@ -1130,7 +1124,7 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
                 if (m_slots[0].iface)
                 {
                     VAPI_SEND_MESSAGE_OF(m_slots[0].iface)(
-                        m_slots[0].iface, 19, m_slots[0].iface->FindEntityByName(g_cameraFollowWindowNameAlt, 0), 0, 0);
+                        m_slots[0].iface, 19, m_slots[0].iface->FindEntityByName("camera_follow", 0), 0, 0);
                 }
                 m_sequenceTimer = 10000;
                 return;
@@ -1216,7 +1210,7 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
                 if (m_slots[0].iface)
                 {
                     VAPI_SEND_MESSAGE_OF(m_slots[0].iface)(
-                        m_slots[0].iface, 19, m_slots[0].iface->FindEntityByName(g_cameraFollowWindowName, 0), 0, 0);
+                        m_slots[0].iface, 19, m_slots[0].iface->FindEntityByName("camera_follow", 0), 0, 0);
                 }
                 m_sequenceTimer = 0;
                 return;
@@ -1253,11 +1247,11 @@ void LCORE::CheckMarques()
 {
     if (m_selectedPlayer >= 0 && m_players[m_selectedPlayer])
     {
-        if (m_players[m_selectedPlayer]->GetItem(g_englishLetterOfMarque) > 0 && g_marqueStates[0] != 1)
-            m_players[m_selectedPlayer]->TakeItem(g_englishLetterOfMarqueTake, 1);
-        if (m_players[m_selectedPlayer]->GetItem(g_spanishLetterOfMarque) > 0 && g_marqueStates[3] != 1)
-            m_players[m_selectedPlayer]->TakeItem(g_spanishLetterOfMarqueTake, 1);
-        if (m_players[m_selectedPlayer]->GetItem(g_frenchLetterOfMarque) > 0 && g_marqueStates[2] != 1)
-            m_players[m_selectedPlayer]->TakeItem(g_frenchLetterOfMarqueTake, 1);
+        if (m_players[m_selectedPlayer]->GetItem("English Letter of Marque") > 0 && g_marqueStates[0] != 1)
+            m_players[m_selectedPlayer]->TakeItem("English Letter of Marque", 1);
+        if (m_players[m_selectedPlayer]->GetItem("Spanish Letter of Marque") > 0 && g_marqueStates[3] != 1)
+            m_players[m_selectedPlayer]->TakeItem("Spanish Letter of Marque", 1);
+        if (m_players[m_selectedPlayer]->GetItem("French Letter of Marque") > 0 && g_marqueStates[2] != 1)
+            m_players[m_selectedPlayer]->TakeItem("French Letter of Marque", 1);
     }
 }

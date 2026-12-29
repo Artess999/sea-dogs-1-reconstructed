@@ -194,7 +194,7 @@ BOOL SAIL::Init(void *api)
     m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
     if (!m_soundService)
         return 0;
-    dword coordinatorId = m_api->FindEntityByName(g_coordinator, g_coordinatorInit);
+    dword coordinatorId = m_api->FindEntityByName("coordinator", "coordinator");
     if ((int)coordinatorId >= 0)
         m_coordinator = (COORDINATOR *)m_api->GetEntity(coordinatorId);
     VAPI_DISPATCH_OBJECT *dispatch = (VAPI_DISPATCH_OBJECT *)m_api->GetCoreInterface(-1);
@@ -213,7 +213,7 @@ char SAIL::LoadResource(const char *name, int key)
     SAIL_FILE_SECTION secRec;
     SAIL_FILE_FACE faceRec;
     long material;
-    memcpy(FileName, g_resourceDesc, 15);
+    memcpy(FileName, "RESOURCE\\DESC\\", 15);
     memset(&FileName[15], 0, 0xF0);
     strcat(FileName, name);
     ifstream file(FileName, 0xA0, filebuf::openprot);
@@ -549,7 +549,7 @@ long SAIL::ProcessMessage(LPBYTE pData)
                         position[0] = m_matrix.m[12];
                         position[1] = m_matrix.m[13];
                         position[2] = m_matrix.m[14];
-                        m_soundService->PlaySoundByName(g_sailInit, (dword)position, 0);
+                        m_soundService->PlaySoundByName("sail", (dword)position, 0);
                         do
                         {
                             m_furlTimer += 1.0f;
@@ -608,7 +608,7 @@ long SAIL::ProcessMessage(LPBYTE pData)
                     break;
             }
             m_furlTimer = m_furlTimer - scale * 4.0f;
-            m_soundService->PlaySoundByName(g_sail, (dword)eventData, 0);
+            m_soundService->PlaySoundByName("sail", (dword)eventData, 0);
             if (m_furlTimer > 0.0f)
                 return 1;
             do
@@ -787,7 +787,7 @@ long SAIL::Execute(dword delta)
                         m_wearAccum = 0.0;
                         break;
                     }
-                    if (m_owner->GetGoods(g_sailclothInit))
+                    if (m_owner->GetGoods("Sailcloth"))
                     {
                         float before;
                         if (m_cloth && !m_clothReleased)
@@ -835,7 +835,7 @@ long SAIL::Execute(dword delta)
                         m_owner->m_rig.m_curRig += after - before;
                         m_owner->m_rig.m_rigRatio = m_owner->m_rig.m_curRig / (float)m_owner->m_rig.m_maxRig;
                         m_owner->m_rig.m_rigDamage[m_slotIndex] = m_cloth->m_mask;
-                        m_owner->ConsumeItem(g_sailcloth, 1);
+                        m_owner->ConsumeItem("Sailcloth", 1);
                     }
                     m_wearAccum -= 1.0;
                 }

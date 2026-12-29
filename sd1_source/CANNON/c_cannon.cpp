@@ -64,7 +64,7 @@ BOOL CANNON::Init(void *api)
         m_fortShotCount = 0;
         m_fortShots = 0;
         m_preserveReload = 0;
-        strcpy(m_lastAmmoName, g_strDefaultShipName);
+        strcpy(m_lastAmmoName, "n");
         memset(m_borts, 0, sizeof(m_borts));
         m_fortId = -1;
         m_fortCannonId = -1;
@@ -107,16 +107,16 @@ BOOL CANNON::Init(void *api)
             InitLight(lightArrayPos);
         m_world.LoadAll();
 
-        int skillKeyIndex = m_world.FindSkill(g_strReloadspeed);
+        int skillKeyIndex = m_world.FindSkill("reloadspeed");
         if (skillKeyIndex >= 0)
         {
             m_reloadUpgrade = m_world.m_skills[skillKeyIndex].m_upgradePerPoint;
             m_reloadMin = m_world.m_skills[skillKeyIndex].m_minValue;
         }
-        skillKeyIndex = m_world.FindSkill(g_strAccuracy);
+        skillKeyIndex = m_world.FindSkill("accuracy");
         if (skillKeyIndex >= 0)
             m_accuracyUpgrade = m_world.m_skills[skillKeyIndex].m_upgradePerPoint;
-        skillKeyIndex = m_world.FindSkill(g_strCoordination);
+        skillKeyIndex = m_world.FindSkill("coordination");
         if (skillKeyIndex >= 0)
         {
             m_coordinationUpgrade = m_world.m_skills[skillKeyIndex].m_upgradePerPoint;
@@ -171,13 +171,13 @@ long CANNON::ProcessMessage(LPBYTE pMData)
                 if (strlen(payloadIterator.chars))
                 {
                     IDF idf;
-                    if (idf.Open(g_strResourceWorldsGoodsIdf))
+                    if (idf.Open("resource\\worlds\\goods.idf"))
                     {
-                        int recordIndex = idf.FindRecord(g_strName, payloadIterator.chars);
-                        m_fireRangeMod = (float)strtod(idf.FindField(recordIndex, g_strFirerangeModificator), 0);
+                        int recordIndex = idf.FindRecord("name", payloadIterator.chars);
+                        m_fireRangeMod = (float)strtod(idf.FindField(recordIndex, "firerange_modificator"), 0);
                         idf.Close();
                         if (m_ship && m_ship->m_profile.m_isPlayer == 1)
-                            m_api->Send_Message(2034, m_navigatorId, m_id, g_strFormatF, GetMaximumDistance());
+                            m_api->Send_Message(2034, m_navigatorId, m_id, "f", GetMaximumDistance());
                     }
                 }
                 break;
@@ -303,20 +303,20 @@ long CANNON::Execute(dword dtime)
         }
 
         if (m_targetId < 0)
-            m_targetId = m_api->FindEntityByName(g_strTarget, 0);
+            m_targetId = m_api->FindEntityByName("target", 0);
         if (m_cameraId < 0)
-            m_cameraId = m_api->FindEntityByName(g_strCameraFollow, 0);
+            m_cameraId = m_api->FindEntityByName("camera_follow", 0);
         if (m_planeId < 0)
-            m_planeId = m_api->FindEntityByName(g_strPlane, 0);
+            m_planeId = m_api->FindEntityByName("plane", 0);
         if (m_navigatorId < 0)
-            m_navigatorId = m_api->FindEntityByName(g_strNavigator, 0);
+            m_navigatorId = m_api->FindEntityByName("navigator", 0);
         if (m_fortCannonId < 0)
-            m_fortCannonId = m_api->FindEntityByName(g_strFortCannon, 0);
+            m_fortCannonId = m_api->FindEntityByName("fort_cannon", 0);
         if (m_fortId < 0)
-            m_fortId = m_api->FindEntityByName(g_strFort, 0);
+            m_fortId = m_api->FindEntityByName("fort", 0);
         if (!m_fortShots && m_fortCannonId > 0)
         {
-            m_fortShotCount = (dword)m_api->Send_Message(0xCA00, m_fortCannonId, 0, g_strFormatL, &m_fortShots);
+            m_fortShotCount = (dword)m_api->Send_Message(0xCA00, m_fortCannonId, 0, "l", &m_fortShots);
         }
         m_aimTargetId = -1;
         for (int lampId = 0; lampId < 4; ++lampId)
@@ -332,7 +332,7 @@ long CANNON::Execute(dword dtime)
             int bort = GetBortFromAngle(NormalizeAngleF(camera->m_axisY - m_angles.y));
             if (!CheckAngleX(bort, camera->m_axisX))
                 camUsable = 0;
-            m_api->Send_Message(2029, m_cameraId, -1, g_strFormatL_2, bort >= 0 && camUsable);
+            m_api->Send_Message(2029, m_cameraId, -1, "l", bort >= 0 && camUsable);
             if (camUsable)
             {
                 CANNON_ENTITY *entityPtr;
@@ -433,7 +433,7 @@ long CANNON::Execute(dword dtime)
                     }
                 }
             }
-            m_api->Send_Message(13, m_targetId, 0, g_strFormatLl, bort >= 0 && camUsable, hit);
+            m_api->Send_Message(13, m_targetId, 0, "ll", bort >= 0 && camUsable, hit);
         }
 
         if (!m_ready)
@@ -466,10 +466,10 @@ long CANNON::Execute(dword dtime)
                         switch (i)
                         {
                             case 1:
-                                strcpy(m_message, g_strGunReadyLeft);
+                                strcpy(m_message, "gunreadyleft");
                                 break;
                             case 3:
-                                strcpy(m_message, g_strGunReadyRight);
+                                strcpy(m_message, "gunreadyright");
                                 break;
                         }
                     }
@@ -508,8 +508,7 @@ long CANNON::Execute(dword dtime)
                 {
                     if (m_ship->m_profile.m_isPlayer != 1)
                     {
-                        m_api->Send_Message(2028, m_id, 0, g_strFormatS, strlen(g_cannonballs[i]) + 1,
-                                            g_cannonballs[i]);
+                        m_api->Send_Message(2028, m_id, 0, "s", strlen(g_cannonballs[i]) + 1, g_cannonballs[i]);
                         if (!strlen(m_ship->m_ship.m_ammoName))
                             m_bortsLoaded = 1;
                         strcpy(m_ship->m_ship.m_ammoName, g_cannonballs[i]);
@@ -518,7 +517,7 @@ long CANNON::Execute(dword dtime)
                     {
                         if (!strlen(m_ship->m_ship.m_ammoName))
                             m_bortsLoaded = 1;
-                        m_api->Send_Message(2028, m_navigatorId, 0, g_strFormatS_2, strlen(g_cannonballs[i]) + 1,
+                        m_api->Send_Message(2028, m_navigatorId, 0, "s", strlen(g_cannonballs[i]) + 1,
                                             g_cannonballs[i]);
                     }
                     break;
