@@ -5435,8 +5435,7 @@
    "length": 4,
    "decision": "GLOBAL_CHAR_ARRAY",
    "evidence": [
-    "IDENTITY",
-    "MULTI_REF_UNPOOLED"
+    "IDENTITY"
    ],
    "symbol": "g_menuDefault",
    "reason": "",
@@ -5569,8 +5568,7 @@
    "length": 14,
    "decision": "GLOBAL_CHAR_ARRAY",
    "evidence": [
-    "IDENTITY",
-    "MULTI_REF_UNPOOLED"
+    "IDENTITY"
    ],
    "symbol": "g_quickSaveImagePath",
    "reason": "",
@@ -5665,8 +5663,7 @@
    "length": 6,
    "decision": "GLOBAL_CHAR_ARRAY",
    "evidence": [
-    "IDENTITY",
-    "MULTI_REF_UNPOOLED"
+    "IDENTITY"
    ],
    "symbol": "g_menuCinemaPlay",
    "reason": "",
@@ -5780,8 +5777,7 @@
    "length": 4,
    "decision": "GLOBAL_CHAR_ARRAY",
    "evidence": [
-    "IDENTITY",
-    "MULTI_REF_UNPOOLED"
+    "IDENTITY"
    ],
    "symbol": null,
    "reason": "",
@@ -5877,8 +5873,7 @@
    "length": 16,
    "decision": "GLOBAL_CHAR_ARRAY",
    "evidence": [
-    "IDENTITY",
-    "MULTI_REF_UNPOOLED"
+    "IDENTITY"
    ],
    "symbol": "g_noCdMessageImagePath",
    "reason": "",
@@ -6391,8 +6386,7 @@
    "length": 12,
    "decision": "GLOBAL_CHAR_ARRAY",
    "evidence": [
-    "IDENTITY",
-    "MULTI_REF_UNPOOLED"
+    "IDENTITY"
    ],
    "symbol": "g_loadingScreenPathMain",
    "reason": "",
@@ -6582,8 +6576,7 @@
    "length": 12,
    "decision": "GLOBAL_CHAR_ARRAY",
    "evidence": [
-    "IDENTITY",
-    "MULTI_REF_UNPOOLED"
+    "IDENTITY"
    ],
    "symbol": "g_loadingScreenPathSublevel",
    "reason": "",

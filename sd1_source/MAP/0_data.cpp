@@ -45,7 +45,7 @@ const char g_logStartNewSector[43] = "void CMainMap::StartNewSector(long island)
 // ref 0x1001b3e4
 const char g_logStartNewSectorNoApi[56] = "CMainMap::StartNewSector(long island); api_core == NULL";
 // ref 0x1001b41c
-char g_logGetNationFromLayer[95] =
+const char g_logGetNationFromLayer[95] =
     "long CMainMap::GetNationFromLayer(long layer, long x, long z, long near_island, long *pattern)";
 // ref 0x1001b47c
 const char g_logGetShipTypeByClassRange[74] =
@@ -59,7 +59,7 @@ const char g_logCalculateOurEnemyHP[65] = "void CMainMap::CalculateOurEnemyHP(lo
 // ref 0x1001b590
 const char g_logIsEnemy[51] = "BOOL CMainMap::isEnemy(long nation1, long nation2)";
 // ref 0x1001b5c4
-char g_logGetWar[107] =
+const char g_logGetWar[107] =
     "BOOL CMainMap::GetWar(long exist_layer, long x, long y, long first_nation, long near_island, long *nation)";
 // ref 0x1001b630
 const char g_logMapSailAndEvent[66] = "void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)";
@@ -691,6 +691,8 @@ char *g_monthNames[12] = {"January", "February", "March",     "April",   "May", 
 // ref 0x1001f6f8
 // ref 0x1001f6fc
 // ref 0x1001f708
+char g_defaultFieldValue[2] = "0";
+// ref 0x1001f708
 // ref 0x1001f70c
 // ref 0x1001f728
 // ref 0x1001f730
@@ -735,11 +737,15 @@ char *g_monthNames[12] = {"January", "February", "March",     "April",   "May", 
 // ref 0x1001f924
 // ref 0x1001f948
 // ref 0x1001f94c
+char g_templateDelimiter[2] = "#";
+// ref 0x1001f94c
 // ref 0x1001f950
 // ref 0x1001f958
 // ref 0x1001f95c
 // ref 0x1001f964
 // ref 0x1001f96c
+// ref 0x1001f970
+char g_appDelimiter[2] = "@";
 // ref 0x1001f970
 // ref 0x1001f974
 // ref 0x1001f978
@@ -775,6 +781,8 @@ int g_unk_1fa34 = 0;
 // ref 0x1001fa38
 int g_unk_1fa38 = 0x10;
 // ref 0x1001fa3c
+// ref 0x1001fa40
+char g_imageNameDelimiter[4] = ",";
 // ref 0x1001fa40
 // ref 0x1001fa44
 // ref 0x1001fa4c

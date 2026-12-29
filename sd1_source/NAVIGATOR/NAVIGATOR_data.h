@@ -69,11 +69,8 @@ extern int g_townNationData[211];
 // ref 0x10015708
 // ref 0x10015720
 // ref 0x10015724
-extern char g_keyLeftCharge[12];
 // ref 0x10015730
-extern char g_keyBackCharge[12];
 // ref 0x1001573c
-extern char g_keyRightCharge[13];
 // ref 0x1001574c
 // ref 0x10015760
 // ref 0x1001576c
@@ -106,9 +103,7 @@ extern char g_keyRightCharge[13];
 // ref 0x10015868
 // ref 0x10015870
 // ref 0x10015878
-extern char g_sunEntityName[4];
 // ref 0x1001587c
-extern char g_eventFormatFfl[4];
 // ref 0x10015880
 // ref 0x10015888
 // ref 0x1001588c
@@ -165,9 +160,13 @@ extern char g_eventFormatFfl[4];
 // ref 0x10015a3c
 // ref 0x10015a44
 // ref 0x10015a50
+extern char g_ammoItemNameCannonballs[12];
 // ref 0x10015a5c
+extern char g_ammoItemNameGrapes[7];
 // ref 0x10015a64
+extern char g_ammoItemNameKnippels[9];
 // ref 0x10015a70
+extern char g_ammoItemNameBombs[6];
 // ref 0x10015a78
 // ref 0x10015a7c
 // ref 0x10015a98
@@ -332,6 +331,7 @@ extern char *g_months[12];
 // ref 0x100160d8
 // ref 0x100160dc
 // ref 0x100160e8
+extern char g_defaultFieldValue[2];
 // ref 0x100160ec
 // ref 0x10016108
 // ref 0x10016110

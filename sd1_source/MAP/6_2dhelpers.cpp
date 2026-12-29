@@ -125,7 +125,7 @@ int __fastcall MapLoadImageVariant(const char *name, const char *suffix, const c
 {
     char base[256];
     char buffer[256];
-    MapSplitToken(name, base, ",");
+    MapSplitToken(name, base, g_imageNameDelimiter);
     sprintf(buffer, "%s%s", base, suffix);
     return MapLoadImage(buffer, prefix);
 }

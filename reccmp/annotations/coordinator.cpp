@@ -97,6 +97,14 @@ const char g_cheatExpuMne[10];
 const char g_cheatDenegDay[11];
 // GLOBAL: coordinator 0x10009030
 char * g_cheatTable[10];
+// STRING: coordinator 0x10009058
+// "rain"
+// STRING: coordinator 0x10009060
+// "l_flare"
+// STRING: coordinator 0x10009068
+// "tornado"
+// STRING: coordinator 0x10009070
+// "lightning"
 
 // VTABLE: coordinator 0x1000814c
 // class COORDINATOR {};

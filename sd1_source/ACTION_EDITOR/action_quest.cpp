@@ -3,6 +3,8 @@
 #include <string.h>
 #include "ACTION_EDITOR.h"
 
+char g_questPathFormatHeader[6] = "%s\\%s";
+
 QUEST_FILE::QUEST_FILE()
 {
     memset(m_header, 0, sizeof(m_header));
@@ -61,7 +63,7 @@ int QUEST_FILE::LoadRecord(int recordIndex)
     if (!fileHeader)
         return 0;
 
-    wsprintfA(m_path, "%s\\%s", m_dir, m_file);
+    wsprintfA(m_path, g_questPathFormatHeader, m_dir, m_file);
     hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
@@ -128,7 +130,7 @@ int QUEST_FILE::ReadHeader()
         return 0;
     if (!headerBuffer)
         goto fail;
-    wsprintfA(m_path, "%s\\%s", m_dir, m_file);
+    wsprintfA(m_path, g_questPathFormatHeader, m_dir, m_file);
     hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         goto fail;
@@ -154,7 +156,7 @@ const char *QUEST_FILE::GetRecordName(int recordIndex)
         return 0;
     if (!headerBuffer)
         goto fail;
-    wsprintfA(m_path, "%s\\%s", m_dir, m_file);
+    wsprintfA(m_path, g_questPathFormatHeader, m_dir, m_file);
     hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         goto fail;

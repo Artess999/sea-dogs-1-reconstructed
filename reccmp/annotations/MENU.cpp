@@ -1228,18 +1228,18 @@ char g_strSaveRequestTag[4];
 // "t_NewGame"
 // STRING: MENU 0x1001b698
 // "MainMenu"
-// STRING: MENU 0x1001b6a4
-// "RESOURCE\\IMAGES\\MAP\\map.dat"
-// STRING: MENU 0x1001b6c0
-// "RESOURCE\\INI\\mapparam.ini"
-// STRING: MENU 0x1001b6dc
-// "RESOURCE\\IMAGES\\MAP\\map.dat"
-// STRING: MENU 0x1001b6f8
-// "RESOURCE\\IMAGES\\MAP\\map.cpy"
-// STRING: MENU 0x1001b714
-// "RESOURCE\\INI\\mapparam.ini"
-// STRING: MENU 0x1001b730
-// "RESOURCE\\INI\\mapparam.cpy"
+// GLOBAL: MENU 0x1001b6a4
+char g_strMapDataFile[28];
+// GLOBAL: MENU 0x1001b6c0
+char g_strResourceIniMapparamIni[26];
+// GLOBAL: MENU 0x1001b6dc
+char g_strMapDataTarget[28];
+// GLOBAL: MENU 0x1001b6f8
+char g_strMapDataBackup[28];
+// GLOBAL: MENU 0x1001b714
+char g_strResourceIniMapparamIniTarget[26];
+// GLOBAL: MENU 0x1001b730
+char g_strResourceIniMapparamBackup[26];
 // GLOBAL: MENU 0x1001b760
 char MenuButtonSuffixes[4][20];
 // GLOBAL: MENU 0x1001b7b0
@@ -1854,8 +1854,8 @@ dword g_playerExperience;
 // "t_Apply"
 // STRING: MENU 0x1001c304
 // "Options"
-// STRING: MENU 0x1001c30c
-// "%.2f"
+// GLOBAL: MENU 0x1001c30c
+char g_strFormatFloat2[5];
 // STRING: MENU 0x1001c314
 // "volume_test"
 // STRING: MENU 0x1001c320
@@ -2234,8 +2234,8 @@ byte g_monthNames;
 // "%s"
 // STRING: MENU 0x1001cc58
 // "filename"
-// STRING: MENU 0x1001cc64
-// "0"
+// GLOBAL: MENU 0x1001cc64
+char g_str0[2];
 // STRING: MENU 0x1001cc68
 // "RESOURCE\\WORLDS\\items.idf"
 // STRING: MENU 0x1001cc84
@@ -2322,8 +2322,8 @@ byte g_monthNames;
 // "RESOURCE\\TEXTS\\%s\\INI\\interface.ini"
 // STRING: MENU 0x1001cea4
 // "#"
-// STRING: MENU 0x1001cea8
-// "#"
+// GLOBAL: MENU 0x1001cea8
+char g_strTemplateCloseMarker[2];
 // STRING: MENU 0x1001ceac
 // "main"
 // STRING: MENU 0x1001ceb4
@@ -2342,8 +2342,8 @@ byte g_appTokenDelimiter;
 // "%d,%d,%d,%d"
 // STRING: MENU 0x1001cee0
 // "%d,%d,%d,%d,%s"
-// STRING: MENU 0x1001cef0
-// "%d,%d,%d,%d"
+// GLOBAL: MENU 0x1001cef0
+char g_strFormatInt4_3[12];
 // STRING: MENU 0x1001cefc
 // "%d,%d,%d,%d,%s"
 // STRING: MENU 0x1001cf0c
@@ -2387,13 +2387,13 @@ char g_assetDelimiter;
 // GLOBAL: MENU 0x1001cfd0
 dword g_unk_1001CFD0;
 // GLOBAL: MENU 0x1001db54
-char g_creditsDir[1];
+char g_creditsDir[4];
 // GLOBAL: MENU 0x1001db58
 KEY_TABLE * g_keyTable;
 // GLOBAL: MENU 0x1001db5c
 dword g_keyCaptureFlag;
 // GLOBAL: MENU 0x1001db60
-char g_loadPreviewPrefix[1];
+char g_loadPreviewPrefix[4];
 // GLOBAL: MENU 0x1001db90
 RECT g_screenRect;
 // GLOBAL: MENU 0x1001dba0
@@ -2445,7 +2445,7 @@ ENGINE_CONFIG * g_gameInfo;
 // GLOBAL: MENU 0x1001f4bc
 dword g_screenWindows;
 // GLOBAL: MENU 0x1001f50c
-byte g_currentLanguage;
+char g_currentLanguage[0x100];
 // GLOBAL: MENU 0x1001f764
 void * g_menuPath;
 // GLOBAL: MENU 0x1001f768
@@ -2489,15 +2489,15 @@ dword g_secondAccumulator;
 // GLOBAL: MENU 0x1001f7bc
 dword g_frameCounter;
 // GLOBAL: MENU 0x1001f7c0
-char g_menuExtraDir[1];
+char g_menuExtraDir[4];
 // GLOBAL: MENU 0x1001f7d4
-char g_soundSliderLabel[1];
+char g_soundSliderLabel[4];
 // GLOBAL: MENU 0x1001f7d8
-char g_musicSliderLabel[1];
+char g_musicSliderLabel[4];
 // GLOBAL: MENU 0x1001f7dc
-char g_gammaSliderLabel[1];
+char g_gammaSliderLabel[4];
 // GLOBAL: MENU 0x1001f7e0
-char g_savePreviewPrefix[1];
+char g_savePreviewPrefix[4];
 // GLOBAL: MENU 0x1001f7e4
 dword g_menu2dDispatch;
 // GLOBAL: MENU 0x1001f7e8
@@ -2509,9 +2509,9 @@ dword g_menu2dSound;
 // GLOBAL: MENU 0x1001f7f8
 char g_strDefaultProfileValue[4];
 // GLOBAL: MENU 0x1001f7fc
-char g_readKeyDefault;
+char g_readKeyDefault[4];
 // GLOBAL: MENU 0x1001f800
-char g_getKeyDefault;
+char g_getKeyDefault[4];
 // GLOBAL: MENU 0x1001f804
 dword g_blendPixel0;
 // GLOBAL: MENU 0x1001f808
@@ -2535,7 +2535,7 @@ dword g_blendRow;
 // GLOBAL: MENU 0x1001f844
 dword g_blendFillColor;
 // GLOBAL: MENU 0x1001f848
-char g_fontLanguage;
+char g_fontLanguage[4];
 // GLOBAL: MENU 0x1001f850
 char g_surfacePathCache[1];
 // GLOBAL: MENU 0x1003f850

@@ -5,6 +5,8 @@
 #include <math.h>
 #include "SHIP.h"
 
+static const char g_traceShipPointMove[] = "SHIP::PointMove()";
+
 void SHIP::PointMove()
 {
     try
@@ -183,12 +185,12 @@ void SHIP::PointMove()
     catch (int errorValue)
     {
         g_log->AppendTrace((void *)errorValue);
-        g_log->AppendTrace((void *)"SHIP::PointMove()");
+        g_log->AppendTrace((void *)g_traceShipPointMove);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"SHIP::PointMove()");
+        g_log->AppendTrace((void *)g_traceShipPointMove);
         throw;
     }
 }

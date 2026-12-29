@@ -49,6 +49,16 @@
 // LIBRARY: Make_Light 0x1000244f SYMBOL
 // _DllMain@12
 
+// STRING: Make_Light 0x10007030
+// "lm"
+// STRING: Make_Light 0x10007034
+// "fakel"
+// STRING: Make_Light 0x1000703c
+// "fff"
+// STRING: Make_Light 0x10007040
+// "fly"
+// STRING: Make_Light 0x10007044
+// "fff"
 // GLOBAL: Make_Light 0x100077d4
 dword g_eventData;
 

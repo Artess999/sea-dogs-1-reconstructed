@@ -174,7 +174,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 unk_330 = 0;
                 if (m_returnToMenu)
                 {
-                    SetCoreMenu(this, "menu", 1);
+                    SetCoreMenu(this, g_menuQuit, 1);
                     m_cinemaMenu = 0;
                     break;
                 }
@@ -266,7 +266,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 unk_330 = 0;
                 if (m_returnToMenu)
                 {
-                    SetCoreMenu(this, "menu", 1);
+                    SetCoreMenu(this, g_menuReturn, 1);
                 }
                 m_slots[0].iface->SetWatcherLimit(-1);
                 break;

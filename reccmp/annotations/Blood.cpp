@@ -68,8 +68,12 @@
 // LIBRARY: Blood 0x10005d90 SYMBOL
 // __strcmpi
 
+// STRING: Blood 0x10007030
+// "sab2"
 // GLOBAL: Blood 0x10007038
 long s_texture;
+// STRING: Blood 0x1000703c
+// "blood.tf"
 
 // VTABLE: Blood 0x10006098
 // class BLOOD {};

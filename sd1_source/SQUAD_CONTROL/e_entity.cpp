@@ -6,6 +6,13 @@
 #include "SQUAD_CONTROL.h"
 #include "message_cursor.h"
 
+static const char g_traceSquadControlInit[] = "SQUAD_CONTROL::Init(void * _API)";
+static const char g_traceSquadControlProcessMessageArgs[] =
+    "SQUAD_CONTROL::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)";
+static const char g_traceSquadControlProcessMessageData[] = "SQUAD_CONTROL::ProcessMessage(LPBYTE pMData)";
+static const char g_traceSquadControlExecute[] = "SQUAD_CONTROL::Execute(DWORD DeltaTime)";
+static const char g_traceSquadControlRealize[] = "SQUAD_CONTROL::Realize(DWORD DeltaTime,long viewport_code)";
+
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
     return new SQUAD_CONTROL;
@@ -139,12 +146,12 @@ BOOL SQUAD_CONTROL::Init(void *_API)
     catch (int errorCode)
     {
         ((LOG *)g_logObject)->AppendTrace((void *)errorCode);
-        ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::Init(void * _API)");
+        ((LOG *)g_logObject)->AppendTrace((void *)g_traceSquadControlInit);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::Init(void * _API)");
+        ((LOG *)g_logObject)->AppendTrace((void *)g_traceSquadControlInit);
         throw;
     }
 }
@@ -190,12 +197,12 @@ long SQUAD_CONTROL::ProcessMessage(LPBYTE pMData)
     catch (int errorCode)
     {
         ((LOG *)g_logObject)->AppendTrace((void *)errorCode);
-        ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::ProcessMessage(LPBYTE pMData)");
+        ((LOG *)g_logObject)->AppendTrace((void *)g_traceSquadControlProcessMessageData);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::ProcessMessage(LPBYTE pMData)");
+        ((LOG *)g_logObject)->AppendTrace((void *)g_traceSquadControlProcessMessageData);
         throw;
     }
 }
@@ -275,12 +282,12 @@ long SQUAD_CONTROL::Execute(dword DeltaTime)
     catch (int errorCode)
     {
         ((LOG *)g_logObject)->AppendTrace((void *)errorCode);
-        ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::Execute(DWORD DeltaTime)");
+        ((LOG *)g_logObject)->AppendTrace((void *)g_traceSquadControlExecute);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::Execute(DWORD DeltaTime)");
+        ((LOG *)g_logObject)->AppendTrace((void *)g_traceSquadControlExecute);
         throw;
     }
     return 0;
@@ -610,14 +617,12 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     catch (int errorCode)
     {
         ((LOG *)g_logObject)->AppendTrace((void *)errorCode);
-        ((LOG *)g_logObject)
-            ->AppendTrace((void *)"SQUAD_CONTROL::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        ((LOG *)g_logObject)->AppendTrace((void *)g_traceSquadControlProcessMessageArgs);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logObject)
-            ->AppendTrace((void *)"SQUAD_CONTROL::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        ((LOG *)g_logObject)->AppendTrace((void *)g_traceSquadControlProcessMessageArgs);
         throw;
     }
 }
@@ -880,12 +885,12 @@ long SQUAD_CONTROL::Realize(dword DeltaTime, long viewport_code)
     catch (int errorCode)
     {
         ((LOG *)g_logObject)->AppendTrace((void *)errorCode);
-        ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::Realize(DWORD DeltaTime,long viewport_code)");
+        ((LOG *)g_logObject)->AppendTrace((void *)g_traceSquadControlRealize);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::Realize(DWORD DeltaTime,long viewport_code)");
+        ((LOG *)g_logObject)->AppendTrace((void *)g_traceSquadControlRealize);
         throw;
     }
 }

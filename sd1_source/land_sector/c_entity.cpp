@@ -439,8 +439,8 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                 return (dword)idNode;
             }
             case 19:
-                unk_5188 = (dword)g_strZombi;
-                return (dword)g_strZombi;
+                unk_5188 = g_strZombi;
+                return (long)g_strZombi;
             case 2010:
                 m_api->Send_Message(0x2397, m_api->FindEntityByName("man", 0), 0, "l", 1);
                 m_api->Send_Message(0x2397, m_api->FindEntityByName(m_viewName, 0), 0, "l", 1);

@@ -23,13 +23,13 @@ extern const char g_logCheckCell[36];
 extern const char g_logWaitForTime[44];
 extern const char g_logStartNewSector[43];
 extern const char g_logStartNewSectorNoApi[56];
-extern char g_logGetNationFromLayer[95];
+extern const char g_logGetNationFromLayer[95];
 extern const char g_logGetShipTypeByClassRange[74];
 extern const char g_logGetShipTypeByClass[59];
 extern const char g_logProcessPattern[69];
 extern const char g_logCalculateOurEnemyHP[65];
 extern const char g_logIsEnemy[51];
-extern char g_logGetWar[107];
+extern const char g_logGetWar[107];
 extern const char g_logMapSailAndEvent[66];
 extern const char g_logOpenIslandByName[62];
 extern const char g_logOpenIslandByIndex[45];
@@ -102,5 +102,9 @@ extern int g_unk_1fa2c;
 extern int g_unk_1fa30;
 extern int g_unk_1fa34;
 extern int g_unk_1fa38;
+extern char g_imageNameDelimiter[4];
 
+extern char g_defaultFieldValue[2];
+extern char g_templateDelimiter[2];
+extern char g_appDelimiter[2];
 #endif

@@ -447,8 +447,8 @@
 // "%s"
 // STRING: FANTOMS 0x1000d674
 // "filename"
-// STRING: FANTOMS 0x1000d680
-// "0"
+// GLOBAL: FANTOMS 0x1000d680
+char g_defaultFieldValue[2];
 // STRING: FANTOMS 0x1000d684
 // "RESOURCE\\WORLDS\\items.idf"
 // STRING: FANTOMS 0x1000d6a0
@@ -508,6 +508,20 @@
 // STRING: FANTOMS 0x1000d7ac
 // "nation"
 
+// STRING: FANTOMS 0x1000d7b4
+// "ERROR: Check ships.idf\n"
+// STRING: FANTOMS 0x1000d7cc
+// "ERROR: Check cannons.idf\n"
+// STRING: FANTOMS 0x1000d7e8
+// "ERROR: Check Nations.idf\n"
+// STRING: FANTOMS 0x1000d804
+// "ERROR: Check officers.idf\n"
+// STRING: FANTOMS 0x1000d820
+// "ERROR: Check items.idf\n"
+// STRING: FANTOMS 0x1000d838
+// "ERROR: Check skills.idf\n"
+// STRING: FANTOMS 0x1000d854
+// "ERROR: Check islands_x.idf\n"
 // GLOBAL: FANTOMS 0x1000e408
 int __adjust_fdiv;
 // GLOBAL: FANTOMS 0x1000f9b4

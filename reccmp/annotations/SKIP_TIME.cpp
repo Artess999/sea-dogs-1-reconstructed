@@ -543,8 +543,8 @@
 // "%s"
 // STRING: SKIP_TIME 0x1000b47c
 // "filename"
-// STRING: SKIP_TIME 0x1000b488
-// "0"
+// GLOBAL: SKIP_TIME 0x1000b488
+char g_defaultFieldValue[2];
 // STRING: SKIP_TIME 0x1000b48c
 // "RESOURCE\\WORLDS\\items.idf"
 // STRING: SKIP_TIME 0x1000b4a8

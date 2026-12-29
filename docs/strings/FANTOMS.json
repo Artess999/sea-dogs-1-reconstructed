@@ -26,8 +26,8 @@
   "ambiguous_entries": 1,
   "excluded_entries": 28,
   "game_decisions": {
-   "INLINE_STRING": 178,
-   "GLOBAL_CHAR_ARRAY": 23
+   "INLINE_STRING": 200,
+   "GLOBAL_CHAR_ARRAY": 1
   },
   "ambiguous_decisions": {
    "GLOBAL_CHAR_ARRAY": 1
@@ -787,9 +787,9 @@
    "kind": "string",
    "text": "Planks",
    "length": 6,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",
@@ -806,9 +806,9 @@
    "kind": "string",
    "text": "Sailcloth",
    "length": 9,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",
@@ -825,9 +825,9 @@
    "kind": "string",
    "text": "Cannonballs",
    "length": 11,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",
@@ -844,9 +844,9 @@
    "kind": "string",
    "text": "Grapes",
    "length": 6,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",
@@ -863,9 +863,9 @@
    "kind": "string",
    "text": "Knippels",
    "length": 8,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",
@@ -882,9 +882,9 @@
    "kind": "string",
    "text": "Bombs",
    "length": 5,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",
@@ -939,9 +939,9 @@
    "kind": "string",
    "text": "Ebony",
    "length": 5,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",
@@ -958,9 +958,9 @@
    "kind": "string",
    "text": "Mahogany",
    "length": 8,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",
@@ -977,9 +977,9 @@
    "kind": "string",
    "text": "Planks",
    "length": 6,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",
@@ -996,9 +996,9 @@
    "kind": "string",
    "text": "Sailcloth",
    "length": 9,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",
@@ -1015,9 +1015,9 @@
    "kind": "string",
    "text": "Cannonballs",
    "length": 11,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",
@@ -1034,9 +1034,9 @@
    "kind": "string",
    "text": "Grapes",
    "length": 6,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",
@@ -1053,9 +1053,9 @@
    "kind": "string",
    "text": "Knippels",
    "length": 8,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",
@@ -1072,9 +1072,9 @@
    "kind": "string",
    "text": "Bombs",
    "length": 5,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",
@@ -1091,9 +1091,9 @@
    "kind": "string",
    "text": "Chocolate",
    "length": 9,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",
@@ -1110,9 +1110,9 @@
    "kind": "string",
    "text": "Sugar",
    "length": 5,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",
@@ -1129,9 +1129,9 @@
    "kind": "string",
    "text": "Linen",
    "length": 5,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",
@@ -1148,9 +1148,9 @@
    "kind": "string",
    "text": "Wine",
    "length": 4,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",
@@ -1167,9 +1167,9 @@
    "kind": "string",
    "text": "Tabacco",
    "length": 7,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",
@@ -1186,9 +1186,9 @@
    "kind": "string",
    "text": "Coffee",
    "length": 6,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",
@@ -1205,9 +1205,9 @@
    "kind": "string",
    "text": "Wheat",
    "length": 5,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",
@@ -1262,9 +1262,9 @@
    "kind": "string",
    "text": "Rum",
    "length": 3,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",

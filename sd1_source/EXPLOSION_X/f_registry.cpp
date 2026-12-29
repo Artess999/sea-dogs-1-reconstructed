@@ -1,12 +1,8 @@
 #include <windows.h>
 #include "EXPLOSION_X.h"
 
-extern char g_particle0[];
-
-static char *s_particleTextureNames[5] = {g_particle0, "particle1.cff", "particle2.cff", "particle3.cff",
+static char *s_particleTextureNames[5] = {"particle0.cff", "particle1.cff", "particle2.cff", "particle3.cff",
                                           "particle4.cff"};
-
-char g_particle0[] = "particle0.cff";
 
 EXPLOSION_X_REGISTRY::EXPLOSION_X_REGISTRY()
 {

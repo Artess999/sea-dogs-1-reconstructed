@@ -63,6 +63,38 @@
 // LIBRARY: WS_VRADIO 0x10005300 SYMBOL
 // _strncpy
 
+// STRING: WS_VRADIO 0x10008030
+// "ws_background"
+// STRING: WS_VRADIO 0x10008040
+// "sle\\_font_workv2.tff"
+// STRING: WS_VRADIO 0x10008058
+// "sle\\font12_black.tf"
+// STRING: WS_VRADIO 0x1000806c
+// "sle\\_font_workv2.tff"
+// STRING: WS_VRADIO 0x10008084
+// "sle\\font12_gray.tf"
+// STRING: WS_VRADIO 0x10008098
+// "ll"
+// STRING: WS_VRADIO 0x1000809c
+// "cloud843.tf"
+// STRING: WS_VRADIO 0x100080a8
+// "sle\\medium_fon.tf"
+// STRING: WS_VRADIO 0x100080bc
+// "sline.tf"
+// STRING: WS_VRADIO 0x100080c8
+// "ll"
+// STRING: WS_VRADIO 0x100080cc
+// "l"
+// STRING: WS_VRADIO 0x100080d0
+// "s"
+// STRING: WS_VRADIO 0x100080d4
+// "s"
+// STRING: WS_VRADIO 0x100080d8
+// "s"
+// STRING: WS_VRADIO 0x100080dc
+// "s"
+// STRING: WS_VRADIO 0x100080e0
+// "ll"
 // GLOBAL: WS_VRADIO 0x10008980
 void * g_widget;
 

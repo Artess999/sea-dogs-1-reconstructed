@@ -328,13 +328,7 @@ BOOL NAVIGATOR::Init(void *api)
             sscanf(text, "%f", &g_distanceBetweenShips);
     }
     {
-        char names[3][256];
-        memcpy(names[0], g_keyLeftCharge, sizeof(g_keyLeftCharge));
-        memset(&names[0][sizeof(g_keyLeftCharge)], 0, sizeof(names[0]) - sizeof(g_keyLeftCharge));
-        memcpy(names[1], g_keyBackCharge, sizeof(g_keyBackCharge));
-        memset(&names[1][sizeof(g_keyBackCharge)], 0, sizeof(names[1]) - sizeof(g_keyBackCharge));
-        memcpy(names[2], g_keyRightCharge, sizeof(g_keyRightCharge));
-        memset(&names[2][sizeof(g_keyRightCharge)], 0, sizeof(names[2]) - sizeof(g_keyRightCharge));
+        char names[3][256] = {"left_charge", "back_charge", "right_charge"};
         record = m_idf.FindKey("charge_indicator");
         float *chargeRight = &m_map.m_chargeIndicator[0].right;
         char *name = names[0];
@@ -1117,10 +1111,10 @@ long NAVIGATOR::Realize(dword, long viewIndex)
         m_renderService->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_SRCCOLOR);
         if (m_map.m_currentId > 0 && m_ui.m_currentShip)
         {
-            m_ui.m_ammoCounts[NAV_AMMO_CANNONBALLS] = m_ui.m_currentShip->GetItemCount("Cannonballs");
-            m_ui.m_ammoCounts[NAV_AMMO_GRAPES] = m_ui.m_currentShip->GetItemCount("Grapes");
-            m_ui.m_ammoCounts[NAV_AMMO_KNIPPELS] = m_ui.m_currentShip->GetItemCount("Knippels");
-            m_ui.m_ammoCounts[NAV_AMMO_BOMBS] = m_ui.m_currentShip->GetItemCount("Bombs");
+            m_ui.m_ammoCounts[NAV_AMMO_CANNONBALLS] = m_ui.m_currentShip->GetItemCount(g_ammoItemNameCannonballs);
+            m_ui.m_ammoCounts[NAV_AMMO_GRAPES] = m_ui.m_currentShip->GetItemCount(g_ammoItemNameGrapes);
+            m_ui.m_ammoCounts[NAV_AMMO_KNIPPELS] = m_ui.m_currentShip->GetItemCount(g_ammoItemNameKnippels);
+            m_ui.m_ammoCounts[NAV_AMMO_BOMBS] = m_ui.m_currentShip->GetItemCount(g_ammoItemNameBombs);
         }
         float buttonX = 5.0f;
         quadUV.vTop = 0.7875000238f;

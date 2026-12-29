@@ -26,8 +26,7 @@
   "ambiguous_entries": 13,
   "excluded_entries": 20,
   "game_decisions": {
-   "GLOBAL_CHAR_ARRAY": 1,
-   "INLINE_STRING": 42
+   "INLINE_STRING": 43
   },
   "ambiguous_decisions": {
    "INLINE_STRING": 12,
@@ -839,9 +838,9 @@
    "kind": "string",
    "text": "ship",
    "length": 4,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",

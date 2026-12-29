@@ -141,8 +141,8 @@ char * g_fieldLabels[21];
 byte g_fieldFlags[21];
 // GLOBAL: CHARACTER_EDITOR 0x1000a0a8
 char * g_ranks[7];
-// GLOBAL: CHARACTER_EDITOR 0x1000a0c4
-char g_strDelete[9];
+// STRING: CHARACTER_EDITOR 0x1000a0c4
+// " Delete "
 // STRING: CHARACTER_EDITOR 0x1000a0d0
 // " Save_curent "
 // STRING: CHARACTER_EDITOR 0x1000a0e0

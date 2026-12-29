@@ -426,7 +426,6 @@ static void ClearStringTail(char *str, int capacity)
 
 int LCORE::SaveGame(const char *file)
 {
-    char fileName[24];
     byte marker;
     byte worldData[0x61];
     int block[54];
@@ -459,7 +458,7 @@ int LCORE::SaveGame(const char *file)
         if (env && m_players[m_selectedPlayer])
             m_players[m_selectedPlayer]->m_block.m_flags = env->languageMask;
     }
-    memcpy(fileName, g_tempSaveFilePathSave, sizeof(g_tempSaveFilePathSave));
+    char fileName[24] = "resource\\saves\\temp.dat";
     h = CreateFileA(fileName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
     if (h == INVALID_HANDLE_VALUE)
         return 0;
@@ -745,7 +744,7 @@ static int FindScriptByName(CORE_SCRIPT **scripts, int count, const char *fileNa
 
 int LCORE::LoadGame(const char *file)
 {
-    char fileName[24];
+    char fileName[24] = "resource\\saves\\temp.dat";
     char questName[276];
     char scriptName[304];
     char nameBuffer[32];
@@ -780,7 +779,6 @@ int LCORE::LoadGame(const char *file)
     PLAYER_SAVE *seaBuffer;
     int seaPlayerIndex;
 
-    memcpy(fileName, g_tempSaveFilePathLoad, sizeof(g_tempSaveFilePathLoad));
     m_sequenceTimer = 0;
     m_cinemaMenu = 0;
     CORE_DecompressFile(file, fileName);

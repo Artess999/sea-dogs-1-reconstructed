@@ -7,6 +7,9 @@
 #include "CANNON.h"
 #include "CANNON_data.h"
 
+static const char g_traceCannonFireSingleCannon[] = "CANNON::FireSingleCannon(long idx)";
+static const char g_traceCannonFire[] = "CANNON::Fire()";
+
 static inline float NormalizeAngleF(float angle)
 {
     int fullCycles;
@@ -150,12 +153,12 @@ void CANNON::FireSingleCannon(long idx)
     catch (int exceptionCode)
     {
         g_log->AppendTrace((void *)exceptionCode);
-        g_log->AppendTrace("CANNON::FireSingleCannon(long idx)");
+        g_log->AppendTrace((void *)g_traceCannonFireSingleCannon);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("CANNON::FireSingleCannon(long idx)");
+        g_log->AppendTrace((void *)g_traceCannonFireSingleCannon);
         throw;
     }
 }
@@ -477,12 +480,12 @@ void CANNON::Fire()
     catch (int exceptionCode)
     {
         g_log->AppendTrace((void *)exceptionCode);
-        g_log->AppendTrace("CANNON::Fire()");
+        g_log->AppendTrace((void *)g_traceCannonFire);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("CANNON::Fire()");
+        g_log->AppendTrace((void *)g_traceCannonFire);
         throw;
     }
 }

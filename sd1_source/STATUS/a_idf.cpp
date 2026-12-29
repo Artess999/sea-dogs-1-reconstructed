@@ -5,6 +5,8 @@
 #include <string.h>
 #include "STATUS.h"
 
+extern char g_strZero[2];
+
 // 0x10001130
 IDF::~IDF()
 {
@@ -150,7 +152,7 @@ static void __fastcall SetString(char *dst, const char *src)
 
 const char *WORLD_DATA::GetField(int index, const char *name)
 {
-    strcpy(m_scratch, "0");
+    strcpy(m_scratch, g_strZero);
     const char *value = m_idf.FindField(index, name);
     if (!value)
         return m_scratch;

@@ -31,8 +31,7 @@
   "excluded_entries": 60,
   "game_decisions": {
    "GLOBAL_CONST_CHAR_ARRAY": 13,
-   "INLINE_STRING": 122,
-   "GLOBAL_CHAR_ARRAY": 2
+   "INLINE_STRING": 124
   },
   "ambiguous_decisions": {
    "INLINE_STRING": 12,
@@ -3777,9 +3776,9 @@
    "kind": "string",
    "text": "ransack",
    "length": 7,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",
@@ -3892,9 +3891,9 @@
    "kind": "string",
    "text": "ransack",
    "length": 7,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",

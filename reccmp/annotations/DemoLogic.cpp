@@ -69,6 +69,88 @@
 
 // GLOBAL: DemoLogic 0x1000953c
 // filebuf::openprot
+// STRING: DemoLogic 0x1000a040
+// "camera_follow"
+// STRING: DemoLogic 0x1000a050
+// "coordinator"
+// STRING: DemoLogic 0x1000a05c
+// "touch"
+// STRING: DemoLogic 0x1000a064
+// "sea"
+// STRING: DemoLogic 0x1000a068
+// "sky"
+// STRING: DemoLogic 0x1000a06c
+// "sun"
+// STRING: DemoLogic 0x1000a070
+// " "
+// STRING: DemoLogic 0x1000a074
+// " "
+// STRING: DemoLogic 0x1000a078
+// "menu"
+// STRING: DemoLogic 0x1000a080
+// "menu"
+// STRING: DemoLogic 0x1000a088
+// "ss"
+// STRING: DemoLogic 0x1000a08c
+// "Resource\\Desc\\"
+// STRING: DemoLogic 0x1000a09c
+// ".dem"
+// STRING: DemoLogic 0x1000a0ac
+// "coordinator"
+// STRING: DemoLogic 0x1000a0b8
+// "coordinator"
+// STRING: DemoLogic 0x1000a0c4
+// "touch"
+// STRING: DemoLogic 0x1000a0cc
+// "touch"
+// STRING: DemoLogic 0x1000a0d4
+// "touch"
+// STRING: DemoLogic 0x1000a0dc
+// "sea"
+// STRING: DemoLogic 0x1000a0e0
+// "sea"
+// STRING: DemoLogic 0x1000a0e4
+// "sky"
+// STRING: DemoLogic 0x1000a0e8
+// "sky"
+// STRING: DemoLogic 0x1000a0ec
+// "sun"
+// STRING: DemoLogic 0x1000a0f0
+// "sun"
+// STRING: DemoLogic 0x1000a0f4
+// "touch"
+// STRING: DemoLogic 0x1000a0fc
+// "sun"
+// STRING: DemoLogic 0x1000a100
+// "ffl"
+// STRING: DemoLogic 0x1000a104
+// "Ship"
+// STRING: DemoLogic 0x1000a10c
+// "f"
+// STRING: DemoLogic 0x1000a110
+// "island"
+// STRING: DemoLogic 0x1000a118
+// "s"
+// STRING: DemoLogic 0x1000a11c
+// "model"
+// STRING: DemoLogic 0x1000a124
+// "ffffff"
+// STRING: DemoLogic 0x1000a12c
+// "touch"
+// STRING: DemoLogic 0x1000a134
+// "title"
+// STRING: DemoLogic 0x1000a13c
+// "touch"
+// STRING: DemoLogic 0x1000a144
+// " "
+// STRING: DemoLogic 0x1000a148
+// " "
+// STRING: DemoLogic 0x1000a14c
+// "menu"
+// STRING: DemoLogic 0x1000a154
+// "menu"
+// STRING: DemoLogic 0x1000a15c
+// "ss"
 // GLOBAL: DemoLogic 0x1000c3f4
 void * __pRawDllMain;
 

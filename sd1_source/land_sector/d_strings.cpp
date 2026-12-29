@@ -1,5 +1,6 @@
 // Module string data, declaration order matches the reference .data block.
 #include "LAND_SECTOR.h"
+char g_iniKeyDelim[4] = "#";
 
 int g_unusedConst64A = 0x40;
 int g_unusedConst64B = 0x40;

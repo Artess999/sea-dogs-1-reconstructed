@@ -53,6 +53,8 @@
 // LIBRARY: FirePlace2 0x10001abf SYMBOL
 // __DllMainCRTStartup@12
 
+// STRING: FirePlace2 0x10007030
+// "fire2.tf"
 // VTABLE: FirePlace2 0x10006098
 // class GAME_ENTITY {};
 // VTABLE: FirePlace2 0x100060c4

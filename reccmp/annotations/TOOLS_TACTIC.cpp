@@ -792,19 +792,19 @@ int g_widgetOwner;
 // STRING: TOOLS_TACTIC 0x1000e628
 // "nation"
 // STRING: TOOLS_TACTIC 0x1000e630
-// "ERROR: Check ships.idf\x0a"
+// "ERROR: Check ships.idf\n"
 // STRING: TOOLS_TACTIC 0x1000e648
-// "ERROR: Check cannons.idf\x0a"
+// "ERROR: Check cannons.idf\n"
 // STRING: TOOLS_TACTIC 0x1000e664
-// "ERROR: Check Nations.idf\x0a"
+// "ERROR: Check Nations.idf\n"
 // STRING: TOOLS_TACTIC 0x1000e680
-// "ERROR: Check officers.idf\x0a"
+// "ERROR: Check officers.idf\n"
 // STRING: TOOLS_TACTIC 0x1000e69c
-// "ERROR: Check items.idf\x0a"
+// "ERROR: Check items.idf\n"
 // STRING: TOOLS_TACTIC 0x1000e6b4
-// "ERROR: Check skills.idf\x0a"
+// "ERROR: Check skills.idf\n"
 // STRING: TOOLS_TACTIC 0x1000e6d0
-// "ERROR: Check islands_x.idf\x0a"
+// "ERROR: Check islands_x.idf\n"
 // GLOBAL: TOOLS_TACTIC 0x1000e6ec
 char g_strWeatherNames[4][32];
 // GLOBAL: TOOLS_TACTIC 0x1000e76c
@@ -1069,6 +1069,8 @@ int g_formation8;
 // "l"
 // STRING: TOOLS_TACTIC 0x1000eee0
 // "l"
+// GLOBAL: TOOLS_TACTIC 0x1000f04a
+char g_strSpace[2];
 // GLOBAL: TOOLS_TACTIC 0x1000fbb0
 VAPI * g_widgetApi;
 // GLOBAL: TOOLS_TACTIC 0x1000fbb4

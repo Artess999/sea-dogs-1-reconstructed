@@ -34,104 +34,104 @@
 // it is deliberately not given a LIBRARY marker here.
 
 // Module data and strings (reference addresses, declarations from 0_data.cpp).
-// GLOBAL: MAP 0x1001B14C
-char g_logCMainMapCtor[21] = "CMainMap::CMainMap()";
-// GLOBAL: MAP 0x1001B164
-char g_logSaveAllFiles[30] = "void CMainMap::SaveAllFiles()";
-// GLOBAL: MAP 0x1001B184
-char g_logCMainMapDtor[22] = "CMainMap::~CMainMap()";
-// GLOBAL: MAP 0x1001B19C
-char g_logLoadFlags[27] = "void CMainMap::LoadFlags()";
-// GLOBAL: MAP 0x1001B1B8
-char g_logInit[22] = "void CMainMap::Init()";
-// GLOBAL: MAP 0x1001B1D0
-char g_logUpdateIslandsLayer[36] = "void CMainMap::UpdateIslandsLayer()";
-// GLOBAL: MAP 0x1001B1F4
-char g_logLoadPatterns[30] = "void CMainMap::LoadPatterns()";
-// GLOBAL: MAP 0x1001B214
-char g_logLoadMessages[30] = "void CMainMap::LoadMessages()";
-// GLOBAL: MAP 0x1001B234
-char g_logLoadSprites[29] = "void CMainMap::LoadSprites()";
-// GLOBAL: MAP 0x1001B254
-char g_logLoadIslands[29] = "void CMainMap::LoadIslands()";
-// GLOBAL: MAP 0x1001B274
-char g_logLoadAnchors[29] = "void CMainMap::LoadAnchors()";
-// GLOBAL: MAP 0x1001B294
-char g_logShowIslandCell[70] = "BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)";
-// GLOBAL: MAP 0x1001B2DC
-char g_logShowCell[64] = "BOOL CMainMap::ShowCell(long x, long y, long flag, long sprite)";
-// GLOBAL: MAP 0x1001B31C
-char g_logStart[23] = "void CMainMap::Start()";
-// GLOBAL: MAP 0x1001B334
-char g_logStop[22] = "BOOL CMainMap::Stop()";
-// GLOBAL: MAP 0x1001B34C
-char g_logRealize[25] = "BOOL CMainMap::Realize()";
-// GLOBAL: MAP 0x1001B368
-char g_logCheckCell[36] = "void CMainMap::CheckCell(long CELL)";
-// GLOBAL: MAP 0x1001B38C
-char g_logWaitForTime[44] = "void CMainMap::WaitForTime(DWORD DeltaTime)";
-// GLOBAL: MAP 0x1001B3B8
-char g_logStartNewSector[43] = "void CMainMap::StartNewSector(long island)";
-// GLOBAL: MAP 0x1001B3E4
-char g_logStartNewSectorNoApi[56] = "CMainMap::StartNewSector(long island);
-// GLOBAL: MAP 0x1001B41C
-char g_logGetNationFromLayer[95] = "long CMainMap::GetNationFromLayer(long layer, long x, long z, long near_island, long *pattern)";
-// GLOBAL: MAP 0x1001B47C
-char g_logGetShipTypeByClassRange[74] = "long CMainMap::GetShipType(BOOL merchant, long min_class, long max_class)";
-// GLOBAL: MAP 0x1001B4C8
-char g_logGetShipTypeByClass[59] = "long CMainMap::GetShipType(BOOL merchant, long class_code)";
-// GLOBAL: MAP 0x1001B504
-char g_logProcessPattern[69] = "long CMainMap::ProcessPattern(long idx, long _nation, long _pattern)";
-// GLOBAL: MAP 0x1001B54C
-char g_logCalculateOurEnemyHP[65] = "void CMainMap::CalculateOurEnemyHP(long *our_hp, long *enemy_hp)";
-// GLOBAL: MAP 0x1001B590
-char g_logIsEnemy[51] = "BOOL CMainMap::isEnemy(long nation1, long nation2)";
-// GLOBAL: MAP 0x1001B5C4
-char g_logGetWar[107] = "BOOL CMainMap::GetWar(long exist_layer, long x, long y, long first_nation, long near_island, long *nation)";
-// GLOBAL: MAP 0x1001B630
-char g_logMapSailAndEvent[66] = "void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)";
-// GLOBAL: MAP 0x1001B674
-char g_logOpenIslandByName[62] = "void CMainMap::OpenIsland(char *_NewIslandName,BOOL set_ship)";
-// GLOBAL: MAP 0x1001B6B4
-char g_logOpenIslandByIndex[45] = "void CMainMap::OpenIsland(long i, long cell)";
-// GLOBAL: MAP 0x1001B6E4
-char g_logExecute[40] = "BOOL CMainMap::Execute(DWORD DeltaTime)";
-// GLOBAL: MAP 0x1001B70C
-char g_logProcessMessageData[45] = "BOOL CMainMap::ProcessMessage(LPBYTE pMData)";
-// GLOBAL: MAP 0x1001B73C
-char g_logGoGoGo[24] = "void CMainMap::GoGoGo()";
-// GLOBAL: MAP 0x1001B754
-char g_logProcessMessage[68] = "BOOL CMainMap::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)";
-// GLOBAL: MAP 0x1001B798
-char g_logDrawIslands[29] = "void CMainMap::DrawIslands()";
-// GLOBAL: MAP 0x1001B7B8
-char g_logDrawAnchors[29] = "void CMainMap::DrawAnchors()";
-// GLOBAL: MAP 0x1001B7D8
-char g_logDrawIslandsFlags[34] = "void CMainMap::DrawIslandsFlags()";
-// GLOBAL: MAP 0x1001B7FC
-char g_logSetMessages[61] = "void CMainMap::SetMessages(BOOL flag,long message,char *txt)";
-// GLOBAL: MAP 0x1001B83C
-char g_logSetReputationMessage[38] = "long CMainMap::SetReputationMessage()";
-// GLOBAL: MAP 0x1001B864
-char g_logTryBuntInSea[30] = "void CMainMap::TryBuntInSea()";
-// GLOBAL: MAP 0x1001B884
-char g_logTryBunt[25] = "void CMainMap::TryBunt()";
-// GLOBAL: MAP 0x1001B8A0
-char g_logProcessButtonYes[34] = "void CMainMap::ProcessButtonYes()";
-// GLOBAL: MAP 0x1001B8C4
-char g_logPressExit[27] = "void CMainMap::PressExit()";
-// GLOBAL: MAP 0x1001B8E0
-char g_logButtonCallback[54] = "void CMainMap::ButtonCallback(CButton *b, char *Temp)";
-// GLOBAL: MAP 0x1001B918
-char g_logEditCallback[50] = "void CMainMap::EditCallback(CEdit *e, char *Temp)";
-// GLOBAL: MAP 0x1001B94C
-char g_logEditMessagesCallback[58] = "void CMainMap::EditMessagesCallback(CEdit *e, char *Temp)";
-// GLOBAL: MAP 0x1001B988
-char g_logEditAnchorCallback[56] = "void CMainMap::EditAnchorCallback(CEdit *e, char *Temp)";
-// GLOBAL: MAP 0x1001B9C0
-char g_logSail2Island[40] = "BOOL CMainMap::Sail2Island(long island)";
-// GLOBAL: MAP 0x1001B9E8
-char g_logEditIslandCallback[56] = "void CMainMap::EditIslandCallback(CEdit *e, char *Temp)";
+// GLOBAL: MAP 0x1001b14c
+const char g_logCMainMapCtor[21];
+// GLOBAL: MAP 0x1001b164
+const char g_logSaveAllFiles[30];
+// GLOBAL: MAP 0x1001b184
+const char g_logCMainMapDtor[22];
+// GLOBAL: MAP 0x1001b19c
+const char g_logLoadFlags[27];
+// GLOBAL: MAP 0x1001b1b8
+const char g_logInit[22];
+// GLOBAL: MAP 0x1001b1d0
+const char g_logUpdateIslandsLayer[36];
+// GLOBAL: MAP 0x1001b1f4
+const char g_logLoadPatterns[30];
+// GLOBAL: MAP 0x1001b214
+const char g_logLoadMessages[30];
+// GLOBAL: MAP 0x1001b234
+const char g_logLoadSprites[29];
+// GLOBAL: MAP 0x1001b254
+const char g_logLoadIslands[29];
+// GLOBAL: MAP 0x1001b274
+const char g_logLoadAnchors[29];
+// GLOBAL: MAP 0x1001b294
+const char g_logShowIslandCell[70];
+// GLOBAL: MAP 0x1001b2dc
+const char g_logShowCell[64];
+// GLOBAL: MAP 0x1001b31c
+const char g_logStart[23];
+// GLOBAL: MAP 0x1001b334
+const char g_logStop[22];
+// GLOBAL: MAP 0x1001b34c
+const char g_logRealize[25];
+// GLOBAL: MAP 0x1001b368
+const char g_logCheckCell[36];
+// GLOBAL: MAP 0x1001b38c
+const char g_logWaitForTime[44];
+// GLOBAL: MAP 0x1001b3b8
+const char g_logStartNewSector[43];
+// GLOBAL: MAP 0x1001b3e4
+const char g_logStartNewSectorNoApi[56];
+// GLOBAL: MAP 0x1001b41c
+const char g_logGetNationFromLayer[95];
+// GLOBAL: MAP 0x1001b47c
+const char g_logGetShipTypeByClassRange[74];
+// GLOBAL: MAP 0x1001b4c8
+const char g_logGetShipTypeByClass[59];
+// GLOBAL: MAP 0x1001b504
+const char g_logProcessPattern[69];
+// GLOBAL: MAP 0x1001b54c
+const char g_logCalculateOurEnemyHP[65];
+// GLOBAL: MAP 0x1001b590
+const char g_logIsEnemy[51];
+// GLOBAL: MAP 0x1001b5c4
+const char g_logGetWar[107];
+// GLOBAL: MAP 0x1001b630
+const char g_logMapSailAndEvent[66];
+// GLOBAL: MAP 0x1001b674
+const char g_logOpenIslandByName[62];
+// GLOBAL: MAP 0x1001b6b4
+const char g_logOpenIslandByIndex[45];
+// GLOBAL: MAP 0x1001b6e4
+const char g_logExecute[40];
+// GLOBAL: MAP 0x1001b70c
+const char g_logProcessMessageData[45];
+// GLOBAL: MAP 0x1001b73c
+const char g_logGoGoGo[24];
+// GLOBAL: MAP 0x1001b754
+const char g_logProcessMessage[68];
+// GLOBAL: MAP 0x1001b798
+const char g_logDrawIslands[29];
+// GLOBAL: MAP 0x1001b7b8
+const char g_logDrawAnchors[29];
+// GLOBAL: MAP 0x1001b7d8
+const char g_logDrawIslandsFlags[34];
+// GLOBAL: MAP 0x1001b7fc
+const char g_logSetMessages[61];
+// GLOBAL: MAP 0x1001b83c
+const char g_logSetReputationMessage[38];
+// GLOBAL: MAP 0x1001b864
+const char g_logTryBuntInSea[30];
+// GLOBAL: MAP 0x1001b884
+const char g_logTryBunt[25];
+// GLOBAL: MAP 0x1001b8a0
+const char g_logProcessButtonYes[34];
+// GLOBAL: MAP 0x1001b8c4
+const char g_logPressExit[27];
+// GLOBAL: MAP 0x1001b8e0
+const char g_logButtonCallback[54];
+// GLOBAL: MAP 0x1001b918
+const char g_logEditCallback[50];
+// GLOBAL: MAP 0x1001b94c
+const char g_logEditMessagesCallback[58];
+// GLOBAL: MAP 0x1001b988
+const char g_logEditAnchorCallback[56];
+// GLOBAL: MAP 0x1001b9c0
+const char g_logSail2Island[40];
+// GLOBAL: MAP 0x1001b9e8
+const char g_logEditIslandCallback[56];
 // GLOBAL: MAP 0x1001BA20
 double g_angleThreeHalfPi = 4.7123889803846897;
 // GLOBAL: MAP 0x1001BA28
@@ -178,8 +178,8 @@ float g_cellCenterOffset = 0.400000006f;
 float g_shipCenterOffset = 20.0f;
 // GLOBAL: MAP 0x1001BAD4
 float g_sailingTimeRate = 96000.0f;
-// GLOBAL: MAP 0x1001BAD8
-char g_logMapInit[24] = "MAP::Init(void * __API)";
+// GLOBAL: MAP 0x1001bad8
+const char g_logMapInit[24];
 // GLOBAL: MAP 0x1001BB14
 float g_uiBaseScaleY = 0.00166666671f;
 // GLOBAL: MAP 0x1001BB18
@@ -220,483 +220,483 @@ char g_monthTable[13][32] = {"", "January", "February", "March", "April", "May",
 int g_firstMovePending = 1;
 // GLOBAL: MAP 0x1001E204
 int g_unk_1e204 = 97;
-// STRING: MAP 0x1001E208
+// STRING: MAP 0x1001e208
 // "c:\\errors.err"
-// STRING: MAP 0x1001E218
+// STRING: MAP 0x1001e218
 // "%s"
-// STRING: MAP 0x1001E21C
+// STRING: MAP 0x1001e21c
 // "w+b"
-// STRING: MAP 0x1001E220
+// STRING: MAP 0x1001e220
 // "RESOURCE\\IMAGES\\MAP\\map.dat"
-// STRING: MAP 0x1001E23C
+// STRING: MAP 0x1001e23c
 // "Error"
-// STRING: MAP 0x1001E244
+// STRING: MAP 0x1001e244
 // "Destructor DST<10000"
-// STRING: MAP 0x1001E25C
+// STRING: MAP 0x1001e25c
 // "RESOURCE\\INI\\mapparam.ini"
-// STRING: MAP 0x1001E278
+// STRING: MAP 0x1001e278
 // "%s%d,"
-// STRING: MAP 0x1001E280
+// STRING: MAP 0x1001e280
 // "islands"
-// STRING: MAP 0x1001E288
+// STRING: MAP 0x1001e288
 // "Islands"
-// STRING: MAP 0x1001E290
+// STRING: MAP 0x1001e290
 // "%.2f,%.2f"
-// STRING: MAP 0x1001E29C
+// STRING: MAP 0x1001e29c
 // "pnt"
-// STRING: MAP 0x1001E2A0
+// STRING: MAP 0x1001e2a0
 // "Common"
-// STRING: MAP 0x1001E2A8
+// STRING: MAP 0x1001e2a8
 // "%.2f,%.2f"
-// STRING: MAP 0x1001E2B4
+// STRING: MAP 0x1001e2b4
 // "map_shift"
-// STRING: MAP 0x1001E2C0
+// STRING: MAP 0x1001e2c0
 // "Common"
-// STRING: MAP 0x1001E2C8
+// STRING: MAP 0x1001e2c8
 // "%d"
-// STRING: MAP 0x1001E2CC
+// STRING: MAP 0x1001e2cc
 // "first_start"
-// STRING: MAP 0x1001E2D8
+// STRING: MAP 0x1001e2d8
 // "Common"
-// STRING: MAP 0x1001E2E0
+// STRING: MAP 0x1001e2e0
 // "%d"
-// STRING: MAP 0x1001E2E4
+// STRING: MAP 0x1001e2e4
 // "crew_angry_event_message"
-// STRING: MAP 0x1001E300
+// STRING: MAP 0x1001e300
 // "Common"
-// STRING: MAP 0x1001E308
+// STRING: MAP 0x1001e308
 // "sprite%d"
-// STRING: MAP 0x1001E314
+// STRING: MAP 0x1001e314
 // "Sprites"
-// STRING: MAP 0x1001E31C
+// STRING: MAP 0x1001e31c
 // ","
-// STRING: MAP 0x1001E320
+// STRING: MAP 0x1001e320
 // "%d,%s"
-// STRING: MAP 0x1001E328
+// STRING: MAP 0x1001e328
 // "Sprites"
-// STRING: MAP 0x1001E330
+// STRING: MAP 0x1001e330
 // "flags\\gerb%d-%d.tga"
-// STRING: MAP 0x1001E344
+// STRING: MAP 0x1001e344
 // "background"
-// STRING: MAP 0x1001E350
+// STRING: MAP 0x1001e350
 // "MainMap"
-// STRING: MAP 0x1001E358
+// STRING: MAP 0x1001e358
 // "title%d"
-// STRING: MAP 0x1001E360
+// STRING: MAP 0x1001e360
 // "MainMap"
-// STRING: MAP 0x1001E368
+// STRING: MAP 0x1001e368
 // "ramka0"
-// STRING: MAP 0x1001E370
+// STRING: MAP 0x1001e370
 // "MainMap"
-// STRING: MAP 0x1001E378
+// STRING: MAP 0x1001e378
 // "cursors"
-// STRING: MAP 0x1001E380
+// STRING: MAP 0x1001e380
 // "MainMap"
-// STRING: MAP 0x1001E388
+// STRING: MAP 0x1001e388
 // "%s%d.tga"
-// STRING: MAP 0x1001E394
+// STRING: MAP 0x1001e394
 // "yakor.tga"
-// STRING: MAP 0x1001E3A0
+// STRING: MAP 0x1001e3a0
 // "map_close.tga"
-// STRING: MAP 0x1001E3B0
+// STRING: MAP 0x1001e3b0
 // "%s%s\\"
-// STRING: MAP 0x1001E3B8
+// STRING: MAP 0x1001e3b8
 // "map_open.tga"
-// STRING: MAP 0x1001E3C8
+// STRING: MAP 0x1001e3c8
 // "map_rect"
-// STRING: MAP 0x1001E3D4
+// STRING: MAP 0x1001e3d4
 // "MainMap"
-// STRING: MAP 0x1001E3DC
+// STRING: MAP 0x1001e3dc
 // "map_pos"
-// STRING: MAP 0x1001E3E4
+// STRING: MAP 0x1001e3e4
 // "MainMap"
-// STRING: MAP 0x1001E3EC
+// STRING: MAP 0x1001e3ec
 // "mask_black.tga"
-// STRING: MAP 0x1001E3FC
+// STRING: MAP 0x1001e3fc
 // "mask_black_island.tga"
-// STRING: MAP 0x1001E414
+// STRING: MAP 0x1001e414
 // "%d,%d"
-// STRING: MAP 0x1001E41C
+// STRING: MAP 0x1001e41c
 // "D_CELL"
-// STRING: MAP 0x1001E424
+// STRING: MAP 0x1001e424
 // "MainMap"
-// STRING: MAP 0x1001E42C
+// STRING: MAP 0x1001e42c
 // "ship.tga"
-// STRING: MAP 0x1001E438
+// STRING: MAP 0x1001e438
 // "lb_IslandUp"
-// STRING: MAP 0x1001E444
+// STRING: MAP 0x1001e444
 // "MainMap"
-// STRING: MAP 0x1001E44C
+// STRING: MAP 0x1001e44c
 // "lb_IslandDown"
-// STRING: MAP 0x1001E45C
+// STRING: MAP 0x1001e45c
 // "MainMap"
-// STRING: MAP 0x1001E464
+// STRING: MAP 0x1001e464
 // "lb_Exit"
-// STRING: MAP 0x1001E46C
+// STRING: MAP 0x1001e46c
 // "MainMap"
-// STRING: MAP 0x1001E474
+// STRING: MAP 0x1001e474
 // "lb_Menu"
-// STRING: MAP 0x1001E47C
+// STRING: MAP 0x1001e47c
 // "MainMap"
-// STRING: MAP 0x1001E484
+// STRING: MAP 0x1001e484
 // "lb_Navigations"
-// STRING: MAP 0x1001E494
+// STRING: MAP 0x1001e494
 // "MainMap"
-// STRING: MAP 0x1001E49C
+// STRING: MAP 0x1001e49c
 // "lb_SetAnchor"
-// STRING: MAP 0x1001E4AC
+// STRING: MAP 0x1001e4ac
 // "MainMap"
-// STRING: MAP 0x1001E4B4
+// STRING: MAP 0x1001e4b4
 // "EditDesc"
-// STRING: MAP 0x1001E4C0
+// STRING: MAP 0x1001e4c0
 // "MainMap"
-// STRING: MAP 0x1001E4C8
+// STRING: MAP 0x1001e4c8
 // "EditTime"
-// STRING: MAP 0x1001E4D4
+// STRING: MAP 0x1001e4d4
 // "MainMap"
-// STRING: MAP 0x1001E4DC
+// STRING: MAP 0x1001e4dc
 // "EditIsland"
-// STRING: MAP 0x1001E4E8
+// STRING: MAP 0x1001e4e8
 // "MainMap"
-// STRING: MAP 0x1001E4F0
+// STRING: MAP 0x1001e4f0
 // "EditAnchor"
-// STRING: MAP 0x1001E4FC
+// STRING: MAP 0x1001e4fc
 // "MainMap"
-// STRING: MAP 0x1001E504
+// STRING: MAP 0x1001e504
 // "scroll_islands"
-// STRING: MAP 0x1001E514
+// STRING: MAP 0x1001e514
 // "MainMap"
-// STRING: MAP 0x1001E51C
+// STRING: MAP 0x1001e51c
 // "EditMessages"
-// STRING: MAP 0x1001E52C
+// STRING: MAP 0x1001e52c
 // "MainMap"
-// STRING: MAP 0x1001E534
+// STRING: MAP 0x1001e534
 // "lb_Ok"
-// STRING: MAP 0x1001E53C
+// STRING: MAP 0x1001e53c
 // "MainMap"
-// STRING: MAP 0x1001E544
+// STRING: MAP 0x1001e544
 // "lb_Yes"
-// STRING: MAP 0x1001E54C
+// STRING: MAP 0x1001e54c
 // "MainMap"
-// STRING: MAP 0x1001E554
+// STRING: MAP 0x1001e554
 // "lb_No"
-// STRING: MAP 0x1001E55C
+// STRING: MAP 0x1001e55c
 // "MainMap"
-// STRING: MAP 0x1001E564
+// STRING: MAP 0x1001e564
 // "lb_Yes1"
-// STRING: MAP 0x1001E56C
+// STRING: MAP 0x1001e56c
 // "MainMap"
-// STRING: MAP 0x1001E574
+// STRING: MAP 0x1001e574
 // "lb_No1"
-// STRING: MAP 0x1001E57C
+// STRING: MAP 0x1001e57c
 // "MainMap"
-// STRING: MAP 0x1001E584
+// STRING: MAP 0x1001e584
 // "lb_Continue"
-// STRING: MAP 0x1001E590
+// STRING: MAP 0x1001e590
 // "MainMap"
-// STRING: MAP 0x1001E598
+// STRING: MAP 0x1001e598
 // "lb_Sail2Island"
-// STRING: MAP 0x1001E5A8
+// STRING: MAP 0x1001e5a8
 // "MainMap"
-// STRING: MAP 0x1001E5B0
+// STRING: MAP 0x1001e5b0
 // "#t_MapArmada#"
-// STRING: MAP 0x1001E5C0
+// STRING: MAP 0x1001e5c0
 // "#t_MapFleet#"
-// STRING: MAP 0x1001E5D0
+// STRING: MAP 0x1001e5d0
 // "white_messages.tga"
-// STRING: MAP 0x1001E5E4
+// STRING: MAP 0x1001e5e4
 // "map_message_sprite"
-// STRING: MAP 0x1001E5F8
+// STRING: MAP 0x1001e5f8
 // "MainMap"
-// STRING: MAP 0x1001E600
+// STRING: MAP 0x1001e600
 // "rb"
-// STRING: MAP 0x1001E604
+// STRING: MAP 0x1001e604
 // "RESOURCE\\IMAGES\\MAP\\map.dat"
-// STRING: MAP 0x1001E620
+// STRING: MAP 0x1001e620
 // "Error"
-// STRING: MAP 0x1001E628
+// STRING: MAP 0x1001e628
 // "Init (DWORD*)_API_2D->SpriteLock(map_open) return < 10000"
-// STRING: MAP 0x1001E664
+// STRING: MAP 0x1001e664
 // "t_HullStarted"
-// STRING: MAP 0x1001E674
+// STRING: MAP 0x1001e674
 // "t_RigStarted"
-// STRING: MAP 0x1001E684
+// STRING: MAP 0x1001e684
 // "t_CantRepairPlanks"
-// STRING: MAP 0x1001E698
+// STRING: MAP 0x1001e698
 // "t_CantRepairSailcloth"
-// STRING: MAP 0x1001E6B0
+// STRING: MAP 0x1001e6b0
 // "t_CantRepairDamages"
-// STRING: MAP 0x1001E6C4
+// STRING: MAP 0x1001e6c4
 // "t_CantRepairSkill"
-// STRING: MAP 0x1001E6D8
+// STRING: MAP 0x1001e6d8
 // "RESOURCE\\INI\\mapparam.ini"
-// STRING: MAP 0x1001E6F4
+// STRING: MAP 0x1001e6f4
 // "pattern%d"
-// STRING: MAP 0x1001E700
+// STRING: MAP 0x1001e700
 // "MapPatterns"
-// STRING: MAP 0x1001E70C
+// STRING: MAP 0x1001e70c
 // "%d,%d,%d,%d,%d,%d"
-// STRING: MAP 0x1001E720
+// STRING: MAP 0x1001e720
 // "Pattern%s"
-// STRING: MAP 0x1001E72C
+// STRING: MAP 0x1001e72c
 // "map%d"
-// STRING: MAP 0x1001E734
+// STRING: MAP 0x1001e734
 // ","
-// STRING: MAP 0x1001E738
+// STRING: MAP 0x1001e738
 // "%d"
-// STRING: MAP 0x1001E73C
+// STRING: MAP 0x1001e73c
 // "%d,%d"
-// STRING: MAP 0x1001E744
+// STRING: MAP 0x1001e744
 // "dxdy"
-// STRING: MAP 0x1001E74C
+// STRING: MAP 0x1001e74c
 // "PatternIsland"
-// STRING: MAP 0x1001E75C
+// STRING: MAP 0x1001e75c
 // "map%d"
-// STRING: MAP 0x1001E764
+// STRING: MAP 0x1001e764
 // "PatternIsland"
-// STRING: MAP 0x1001E774
+// STRING: MAP 0x1001e774
 // ","
-// STRING: MAP 0x1001E778
+// STRING: MAP 0x1001e778
 // "%d"
-// STRING: MAP 0x1001E77C
+// STRING: MAP 0x1001e77c
 // "RESOURCE\\INI\\mapparam.ini"
-// STRING: MAP 0x1001E798
+// STRING: MAP 0x1001e798
 // "%d"
-// STRING: MAP 0x1001E79C
+// STRING: MAP 0x1001e79c
 // "first_start"
-// STRING: MAP 0x1001E7A8
+// STRING: MAP 0x1001e7a8
 // "Common"
-// STRING: MAP 0x1001E7B0
+// STRING: MAP 0x1001e7b0
 // "%d"
-// STRING: MAP 0x1001E7B4
+// STRING: MAP 0x1001e7b4
 // "nummessages"
-// STRING: MAP 0x1001E7C0
+// STRING: MAP 0x1001e7c0
 // "Messages"
-// STRING: MAP 0x1001E7CC
+// STRING: MAP 0x1001e7cc
 // "message%d"
-// STRING: MAP 0x1001E7D8
+// STRING: MAP 0x1001e7d8
 // "Messages"
-// STRING: MAP 0x1001E7E4
+// STRING: MAP 0x1001e7e4
 // "%d"
-// STRING: MAP 0x1001E7E8
+// STRING: MAP 0x1001e7e8
 // ","
-// STRING: MAP 0x1001E7EC
+// STRING: MAP 0x1001e7ec
 // "#months#"
-// STRING: MAP 0x1001E7F8
+// STRING: MAP 0x1001e7f8
 // ","
-// STRING: MAP 0x1001E7FC
+// STRING: MAP 0x1001e7fc
 // "RESOURCE\\INI\\mapparam.ini"
-// STRING: MAP 0x1001E818
+// STRING: MAP 0x1001e818
 // "%f,%f"
-// STRING: MAP 0x1001E820
+// STRING: MAP 0x1001e820
 // "pnt"
-// STRING: MAP 0x1001E824
+// STRING: MAP 0x1001e824
 // "Common"
-// STRING: MAP 0x1001E82C
+// STRING: MAP 0x1001e82c
 // "%f,%f"
-// STRING: MAP 0x1001E834
+// STRING: MAP 0x1001e834
 // "map_shift"
-// STRING: MAP 0x1001E840
+// STRING: MAP 0x1001e840
 // "Common"
-// STRING: MAP 0x1001E848
+// STRING: MAP 0x1001e848
 // "%d"
-// STRING: MAP 0x1001E84C
+// STRING: MAP 0x1001e84c
 // "crew_angry_event_message"
-// STRING: MAP 0x1001E868
+// STRING: MAP 0x1001e868
 // "Common"
-// STRING: MAP 0x1001E870
+// STRING: MAP 0x1001e870
 // "RESOURCE\\INI\\mapparam.ini"
-// STRING: MAP 0x1001E88C
+// STRING: MAP 0x1001e88c
 // "RESOURCE\\WORLDS\\islands_x.idf"
-// STRING: MAP 0x1001E8AC
+// STRING: MAP 0x1001e8ac
 // "islands"
-// STRING: MAP 0x1001E8B4
+// STRING: MAP 0x1001e8b4
 // "Islands"
-// STRING: MAP 0x1001E8BC
+// STRING: MAP 0x1001e8bc
 // "name"
-// STRING: MAP 0x1001E8C4
+// STRING: MAP 0x1001e8c4
 // "%d"
-// STRING: MAP 0x1001E8C8
+// STRING: MAP 0x1001e8c8
 // ","
-// STRING: MAP 0x1001E8CC
+// STRING: MAP 0x1001e8cc
 // "%d,%d,%d"
-// STRING: MAP 0x1001E8D8
+// STRING: MAP 0x1001e8d8
 // "map_cell"
-// STRING: MAP 0x1001E8E4
+// STRING: MAP 0x1001e8e4
 // "class"
-// STRING: MAP 0x1001E8EC
+// STRING: MAP 0x1001e8ec
 // "town"
-// STRING: MAP 0x1001E8F4
+// STRING: MAP 0x1001e8f4
 // "%d"
-// STRING: MAP 0x1001E8F8
+// STRING: MAP 0x1001e8f8
 // "nation"
-// STRING: MAP 0x1001E900
+// STRING: MAP 0x1001e900
 // "RESOURCE\\TEXTS\\%s\\GOODS\\ISLANDS\\%s.txt"
-// STRING: MAP 0x1001E928
+// STRING: MAP 0x1001e928
 // "RESOURCE\\TEXTS\\%s\\GOODS\\ISLANDS\\%s.nme"
-// STRING: MAP 0x1001E950
+// STRING: MAP 0x1001e950
 // "RESOURCE\\INI\\mapparam.ini"
-// STRING: MAP 0x1001E96C
+// STRING: MAP 0x1001e96c
 // "%d"
-// STRING: MAP 0x1001E970
+// STRING: MAP 0x1001e970
 // "numanchors"
-// STRING: MAP 0x1001E97C
+// STRING: MAP 0x1001e97c
 // "Anchors"
-// STRING: MAP 0x1001E984
+// STRING: MAP 0x1001e984
 // "anchor%d"
-// STRING: MAP 0x1001E990
+// STRING: MAP 0x1001e990
 // "Anchors"
-// STRING: MAP 0x1001E998
+// STRING: MAP 0x1001e998
 // "%d"
-// STRING: MAP 0x1001E99C
+// STRING: MAP 0x1001e99c
 // "\""
-// STRING: MAP 0x1001E9A0
+// STRING: MAP 0x1001e9a0
 // "\""
-// STRING: MAP 0x1001E9A4
+// STRING: MAP 0x1001e9a4
 // "Error"
-// STRING: MAP 0x1001E9AC
+// STRING: MAP 0x1001e9ac
 // "ShowIslandCell (DWORD*)_API_2D->SpriteLock(sprite) return < 10000"
-// STRING: MAP 0x1001E9F0
+// STRING: MAP 0x1001e9f0
 // "Error"
-// STRING: MAP 0x1001E9F8
+// STRING: MAP 0x1001e9f8
 // "ShowIslandCell (DWORD*)_API_2D->SpriteLock(map_open) return < 10000"
-// STRING: MAP 0x1001EA3C
+// STRING: MAP 0x1001ea3c
 // "Error"
-// STRING: MAP 0x1001EA44
+// STRING: MAP 0x1001ea44
 // "ShowCell (DWORD*)_API_2D->SpriteLock(sprite) return < 10000"
-// STRING: MAP 0x1001EA80
+// STRING: MAP 0x1001ea80
 // "Error"
-// STRING: MAP 0x1001EA88
+// STRING: MAP 0x1001ea88
 // "ShowCell (DWORD*)_API_2D->SpriteLock(map_open) return < 10000"
-// STRING: MAP 0x1001EAC8
+// STRING: MAP 0x1001eac8
 // "avilia"
-// STRING: MAP 0x1001EAD0
+// STRING: MAP 0x1001ead0
 // "Belflor"
-// STRING: MAP 0x1001EAD8
+// STRING: MAP 0x1001ead8
 // "Highrock"
-// STRING: MAP 0x1001EAE4
+// STRING: MAP 0x1001eae4
 // "Map"
-// STRING: MAP 0x1001EAE8
+// STRING: MAP 0x1001eae8
 // "Map"
-// STRING: MAP 0x1001EAEC
+// STRING: MAP 0x1001eaec
 // "sll"
-// STRING: MAP 0x1001EAF0
+// STRING: MAP 0x1001eaf0
 // "Planks"
-// STRING: MAP 0x1001EAF8
+// STRING: MAP 0x1001eaf8
 // "Sailcloth"
-// STRING: MAP 0x1001EB04
-// "%s\x0a"
-// STRING: MAP 0x1001EB08
-// "%s\x0a"
-// STRING: MAP 0x1001EB0C
-// "%s\x0a"
-// STRING: MAP 0x1001EB10
-// "%s\x0a"
-// STRING: MAP 0x1001EB14
+// STRING: MAP 0x1001eb04
+// "%s\n"
+// STRING: MAP 0x1001eb08
+// "%s\n"
+// STRING: MAP 0x1001eb0c
+// "%s\n"
+// STRING: MAP 0x1001eb10
+// "%s\n"
+// STRING: MAP 0x1001eb14
 // "CMainMap::StartNewSector(long island); api_core == NULL"
-// STRING: MAP 0x1001EB4C
+// STRING: MAP 0x1001eb4c
 // "s"
-// STRING: MAP 0x1001EB50
+// STRING: MAP 0x1001eb50
 // "s"
-// STRING: MAP 0x1001EB54
+// STRING: MAP 0x1001eb54
 // "s"
-// STRING: MAP 0x1001EB58
+// STRING: MAP 0x1001eb58
 // "#map%s#"
-// STRING: MAP 0x1001EB60
+// STRING: MAP 0x1001eb60
 // "#map%s#"
-// STRING: MAP 0x1001EB68
+// STRING: MAP 0x1001eb68
 // "mapattack"
-// STRING: MAP 0x1001EB74
+// STRING: MAP 0x1001eb74
 // "mapattack"
-// STRING: MAP 0x1001EB80
+// STRING: MAP 0x1001eb80
 // "mapenemy"
-// STRING: MAP 0x1001EB8C
+// STRING: MAP 0x1001eb8c
 // "mapship"
-// STRING: MAP 0x1001EB94
+// STRING: MAP 0x1001eb94
 // "mapattack"
-// STRING: MAP 0x1001EBA0
+// STRING: MAP 0x1001eba0
 // "mapship"
-// STRING: MAP 0x1001EBA8
+// STRING: MAP 0x1001eba8
 // "mapattack"
-// STRING: MAP 0x1001EBB4
+// STRING: MAP 0x1001ebb4
 // "mapenemy"
-// STRING: MAP 0x1001EBC0
+// STRING: MAP 0x1001ebc0
 // "#MapMessageWAR#"
-// STRING: MAP 0x1001EBD0
+// STRING: MAP 0x1001ebd0
 // "#map%s#"
-// STRING: MAP 0x1001EBD8
+// STRING: MAP 0x1001ebd8
 // "#map%s#"
-// STRING: MAP 0x1001EBE0
+// STRING: MAP 0x1001ebe0
 // "#map%s1#"
-// STRING: MAP 0x1001EBEC
+// STRING: MAP 0x1001ebec
 // "#MapMessageShips#"
-// STRING: MAP 0x1001EC00
+// STRING: MAP 0x1001ec00
 // "#mapships_%d#"
-// STRING: MAP 0x1001EC10
+// STRING: MAP 0x1001ec10
 // "#pattern%d#"
-// STRING: MAP 0x1001EC1C
+// STRING: MAP 0x1001ec1c
 // "#MapMessageAttack#"
-// STRING: MAP 0x1001EC30
+// STRING: MAP 0x1001ec30
 // "#attack%d#"
-// STRING: MAP 0x1001EC3C
+// STRING: MAP 0x1001ec3c
 // "#map%s#"
-// STRING: MAP 0x1001EC44
+// STRING: MAP 0x1001ec44
 // "#map%s#"
-// STRING: MAP 0x1001EC4C
+// STRING: MAP 0x1001ec4c
 // "#MapparamIslandNoNation#"
-// STRING: MAP 0x1001EC68
+// STRING: MAP 0x1001ec68
 // "mapisland"
-// STRING: MAP 0x1001EC74
+// STRING: MAP 0x1001ec74
 // "%d %s"
-// STRING: MAP 0x1001EC7C
+// STRING: MAP 0x1001ec7c
 // "pm"
-// STRING: MAP 0x1001EC80
+// STRING: MAP 0x1001ec80
 // "am"
-// STRING: MAP 0x1001EC84
-// "%d %s\x0a%d:0%d %s"
-// STRING: MAP 0x1001EC94
+// STRING: MAP 0x1001ec84
+// "%d %s\n%d:0%d %s"
+// STRING: MAP 0x1001ec94
 // "pm"
-// STRING: MAP 0x1001EC98
+// STRING: MAP 0x1001ec98
 // "am"
-// STRING: MAP 0x1001EC9C
-// "%d %s\x0a%d:%d %s"
-// STRING: MAP 0x1001ECAC
+// STRING: MAP 0x1001ec9c
+// "%d %s\n%d:%d %s"
+// STRING: MAP 0x1001ecac
 // "mapweek"
-// STRING: MAP 0x1001ECB4
+// STRING: MAP 0x1001ecb4
 // "WICKED"
-// STRING: MAP 0x1001ECBC
+// STRING: MAP 0x1001ecbc
 // "%s"
-// STRING: MAP 0x1001ECC0
+// STRING: MAP 0x1001ecc0
 // "WICKED"
-// STRING: MAP 0x1001ECC8
+// STRING: MAP 0x1001ecc8
 // "%s"
-// STRING: MAP 0x1001ECCC
+// STRING: MAP 0x1001eccc
 // "click"
-// STRING: MAP 0x1001ECD4
+// STRING: MAP 0x1001ecd4
 // "click"
-// STRING: MAP 0x1001ECDC
+// STRING: MAP 0x1001ecdc
 // "click"
-// STRING: MAP 0x1001ECE4
+// STRING: MAP 0x1001ece4
 // "click"
-// STRING: MAP 0x1001ECEC
+// STRING: MAP 0x1001ecec
 // "mapevent2"
-// STRING: MAP 0x1001ECF8
+// STRING: MAP 0x1001ecf8
 // "pay_yes"
-// STRING: MAP 0x1001ED00
+// STRING: MAP 0x1001ed00
 // "pay_no"
-// STRING: MAP 0x1001ED08
+// STRING: MAP 0x1001ed08
 // "BuntR1"
-// STRING: MAP 0x1001ED10
+// STRING: MAP 0x1001ed10
 // "s"
-// STRING: MAP 0x1001ED14
+// STRING: MAP 0x1001ed14
 // "s"
-// STRING: MAP 0x1001ED18
+// STRING: MAP 0x1001ed18
 // "%s"
-// STRING: MAP 0x1001ED1C
+// STRING: MAP 0x1001ed1c
 // "%s"
-// STRING: MAP 0x1001ED20
+// STRING: MAP 0x1001ed20
 // "yakor"
-// STRING: MAP 0x1001ED50
+// STRING: MAP 0x1001ed50
 // ".PAX"
 // GLOBAL: MAP 0x1001ED58
 char g_buttonSuffixes[4][20] = { "-nor", "-hi", "-down", "-dis" };
@@ -704,631 +704,631 @@ char g_buttonSuffixes[4][20] = { "-nor", "-hi", "-down", "-dis" };
 int g_activeMapIndex = -1;
 // GLOBAL: MAP 0x1001EDAC
 int g_unk_1edac = -1;
-// STRING: MAP 0x1001EEA0
+// STRING: MAP 0x1001eea0
 // "RESOURCE\\INI\\map.ini"
-// STRING: MAP 0x1001EEB8
-// "ERROR: Not found INI\\map.ini\x0a"
-// STRING: MAP 0x1001EED8
+// STRING: MAP 0x1001eeb8
+// "ERROR: Not found INI\\map.ini\n"
+// STRING: MAP 0x1001eed8
 // "PATH"
-// STRING: MAP 0x1001EEE0
+// STRING: MAP 0x1001eee0
 // "Common"
-// STRING: MAP 0x1001EEE8
+// STRING: MAP 0x1001eee8
 // "cursor"
-// STRING: MAP 0x1001EEF0
+// STRING: MAP 0x1001eef0
 // "Common"
-// STRING: MAP 0x1001EEF8
+// STRING: MAP 0x1001eef8
 // "trans_137.tga"
-// STRING: MAP 0x1001EF08
+// STRING: MAP 0x1001ef08
 // "white_137.tga"
-// STRING: MAP 0x1001EF18
+// STRING: MAP 0x1001ef18
 // "scroll_up"
-// STRING: MAP 0x1001EF24
+// STRING: MAP 0x1001ef24
 // "Common"
-// STRING: MAP 0x1001EF2C
+// STRING: MAP 0x1001ef2c
 // "-nor.tga"
-// STRING: MAP 0x1001EF38
+// STRING: MAP 0x1001ef38
 // "-hi.tga"
-// STRING: MAP 0x1001EF40
+// STRING: MAP 0x1001ef40
 // "-down.tga"
-// STRING: MAP 0x1001EF4C
+// STRING: MAP 0x1001ef4c
 // "scroll_down"
-// STRING: MAP 0x1001EF58
+// STRING: MAP 0x1001ef58
 // "Common"
-// STRING: MAP 0x1001EF60
+// STRING: MAP 0x1001ef60
 // "-nor.tga"
-// STRING: MAP 0x1001EF6C
+// STRING: MAP 0x1001ef6c
 // "-hi.tga"
-// STRING: MAP 0x1001EF74
+// STRING: MAP 0x1001ef74
 // "-down.tga"
-// STRING: MAP 0x1001EF80
+// STRING: MAP 0x1001ef80
 // "scroll_polzun%d"
-// STRING: MAP 0x1001EF90
+// STRING: MAP 0x1001ef90
 // "Common"
-// STRING: MAP 0x1001EF98
+// STRING: MAP 0x1001ef98
 // "FACES\\face%d.tga"
-// STRING: MAP 0x1001EFAC
+// STRING: MAP 0x1001efac
 // "Color_%s"
-// STRING: MAP 0x1001EFB8
+// STRING: MAP 0x1001efb8
 // "Common"
-// STRING: MAP 0x1001EFC0
+// STRING: MAP 0x1001efc0
 // "frames\\%s%d.tga"
-// STRING: MAP 0x1001EFD0
+// STRING: MAP 0x1001efd0
 // "frames\\decor\\%s%d.tga"
-// STRING: MAP 0x1001EFE8
+// STRING: MAP 0x1001efe8
 // "%d,%d,%d,%d"
-// STRING: MAP 0x1001EFF4
+// STRING: MAP 0x1001eff4
 // "%d,%d,%d,%d,%d"
-// STRING: MAP 0x1001F004
+// STRING: MAP 0x1001f004
 // "map"
-// STRING: MAP 0x1001F008
+// STRING: MAP 0x1001f008
 // "xo:"
-// STRING: MAP 0x1001F00C
+// STRING: MAP 0x1001f00c
 // ","
-// STRING: MAP 0x1001F010
+// STRING: MAP 0x1001f010
 // "%d"
-// STRING: MAP 0x1001F014
+// STRING: MAP 0x1001f014
 // "yo:"
-// STRING: MAP 0x1001F018
+// STRING: MAP 0x1001f018
 // ","
-// STRING: MAP 0x1001F01C
+// STRING: MAP 0x1001f01c
 // "%d"
-// STRING: MAP 0x1001F020
+// STRING: MAP 0x1001f020
 // "xl:"
-// STRING: MAP 0x1001F024
+// STRING: MAP 0x1001f024
 // ","
-// STRING: MAP 0x1001F028
+// STRING: MAP 0x1001f028
 // "%d"
-// STRING: MAP 0x1001F02C
+// STRING: MAP 0x1001f02c
 // "yl:"
-// STRING: MAP 0x1001F030
+// STRING: MAP 0x1001f030
 // ","
-// STRING: MAP 0x1001F034
+// STRING: MAP 0x1001f034
 // "%d"
-// STRING: MAP 0x1001F038
+// STRING: MAP 0x1001f038
 // "xr:"
-// STRING: MAP 0x1001F03C
+// STRING: MAP 0x1001f03c
 // ","
-// STRING: MAP 0x1001F040
+// STRING: MAP 0x1001f040
 // "%d"
-// STRING: MAP 0x1001F044
+// STRING: MAP 0x1001f044
 // "yr:"
-// STRING: MAP 0x1001F048
+// STRING: MAP 0x1001f048
 // ","
-// STRING: MAP 0x1001F04C
+// STRING: MAP 0x1001f04c
 // "%d"
-// STRING: MAP 0x1001F050
+// STRING: MAP 0x1001f050
 // "font:\""
-// STRING: MAP 0x1001F058
+// STRING: MAP 0x1001f058
 // ","
-// STRING: MAP 0x1001F05C
+// STRING: MAP 0x1001f05c
 // "%d,%d"
-// STRING: MAP 0x1001F064
+// STRING: MAP 0x1001f064
 // "file:\""
-// STRING: MAP 0x1001F06C
+// STRING: MAP 0x1001f06c
 // "\""
-// STRING: MAP 0x1001F070
+// STRING: MAP 0x1001f070
 // "rgb:\""
-// STRING: MAP 0x1001F078
+// STRING: MAP 0x1001f078
 // "%d,%d,%d"
-// STRING: MAP 0x1001F084
+// STRING: MAP 0x1001f084
 // "txt:\""
-// STRING: MAP 0x1001F08C
+// STRING: MAP 0x1001f08c
 // "\""
-// STRING: MAP 0x1001F090
+// STRING: MAP 0x1001f090
 // "run:\""
-// STRING: MAP 0x1001F098
+// STRING: MAP 0x1001f098
 // "\""
-// STRING: MAP 0x1001F09C
+// STRING: MAP 0x1001f09c
 // "rgbfont:\""
-// STRING: MAP 0x1001F0A8
+// STRING: MAP 0x1001f0a8
 // "%d,%d,%d"
-// STRING: MAP 0x1001F0B4
+// STRING: MAP 0x1001f0b4
 // "font:\""
-// STRING: MAP 0x1001F0BC
+// STRING: MAP 0x1001f0bc
 // ","
-// STRING: MAP 0x1001F0C0
+// STRING: MAP 0x1001f0c0
 // "%d,%d"
-// STRING: MAP 0x1001F0C8
+// STRING: MAP 0x1001f0c8
 // "type:"
-// STRING: MAP 0x1001F0D0
+// STRING: MAP 0x1001f0d0
 // ","
-// STRING: MAP 0x1001F0D4
+// STRING: MAP 0x1001f0d4
 // "%d"
-// STRING: MAP 0x1001F0D8
+// STRING: MAP 0x1001f0d8
 // "shadow:"
-// STRING: MAP 0x1001F0E0
+// STRING: MAP 0x1001f0e0
 // ","
-// STRING: MAP 0x1001F0E4
+// STRING: MAP 0x1001f0e4
 // "%d"
-// STRING: MAP 0x1001F0E8
+// STRING: MAP 0x1001f0e8
 // "dx:"
-// STRING: MAP 0x1001F0EC
+// STRING: MAP 0x1001f0ec
 // "\""
-// STRING: MAP 0x1001F0F0
+// STRING: MAP 0x1001f0f0
 // "%d"
-// STRING: MAP 0x1001F0F4
+// STRING: MAP 0x1001f0f4
 // "dy:"
-// STRING: MAP 0x1001F0F8
+// STRING: MAP 0x1001f0f8
 // "\""
-// STRING: MAP 0x1001F0FC
+// STRING: MAP 0x1001f0fc
 // "%d"
-// STRING: MAP 0x1001F100
+// STRING: MAP 0x1001f100
 // "rgb:\""
-// STRING: MAP 0x1001F108
+// STRING: MAP 0x1001f108
 // "%d,%d,%d"
-// STRING: MAP 0x1001F114
+// STRING: MAP 0x1001f114
 // "rgb1:\""
-// STRING: MAP 0x1001F11C
+// STRING: MAP 0x1001f11c
 // "%d,%d,%d"
-// STRING: MAP 0x1001F128
+// STRING: MAP 0x1001f128
 // "font:\""
-// STRING: MAP 0x1001F134
+// STRING: MAP 0x1001f134
 // "%d,%d"
-// STRING: MAP 0x1001F13C
+// STRING: MAP 0x1001f13c
 // "txt:\""
-// STRING: MAP 0x1001F148
+// STRING: MAP 0x1001f148
 // "dx:"
-// STRING: MAP 0x1001F150
+// STRING: MAP 0x1001f150
 // "%d"
-// STRING: MAP 0x1001F154
+// STRING: MAP 0x1001f154
 // "dy:"
-// STRING: MAP 0x1001F15C
+// STRING: MAP 0x1001f15c
 // "%d"
-// STRING: MAP 0x1001F160
+// STRING: MAP 0x1001f160
 // "xo:"
-// STRING: MAP 0x1001F164
+// STRING: MAP 0x1001f164
 // "yo:"
-// STRING: MAP 0x1001F168
+// STRING: MAP 0x1001f168
 // "xl:"
-// STRING: MAP 0x1001F16C
+// STRING: MAP 0x1001f16c
 // "yl:"
-// STRING: MAP 0x1001F170
+// STRING: MAP 0x1001f170
 // "xr:"
-// STRING: MAP 0x1001F174
+// STRING: MAP 0x1001f174
 // "yr:"
-// STRING: MAP 0x1001F178
+// STRING: MAP 0x1001f178
 // "rgb:\""
-// STRING: MAP 0x1001F180
+// STRING: MAP 0x1001f180
 // "%d,%d,%d"
-// STRING: MAP 0x1001F18C
+// STRING: MAP 0x1001f18c
 // "rgbfont:\""
-// STRING: MAP 0x1001F198
+// STRING: MAP 0x1001f198
 // "%d,%d,%d"
-// STRING: MAP 0x1001F1A4
+// STRING: MAP 0x1001f1a4
 // "%d"
-// STRING: MAP 0x1001F1A8
+// STRING: MAP 0x1001f1a8
 // "%d"
-// STRING: MAP 0x1001F1AC
+// STRING: MAP 0x1001f1ac
 // "font:\""
-// STRING: MAP 0x1001F1B4
+// STRING: MAP 0x1001f1b4
 // ","
-// STRING: MAP 0x1001F1B8
+// STRING: MAP 0x1001f1b8
 // "%d,%d"
-// STRING: MAP 0x1001F1C0
+// STRING: MAP 0x1001f1c0
 // "file:\""
-// STRING: MAP 0x1001F1C8
+// STRING: MAP 0x1001f1c8
 // "\""
-// STRING: MAP 0x1001F1CC
+// STRING: MAP 0x1001f1cc
 // "%s%s.tga"
-// STRING: MAP 0x1001F1D8
+// STRING: MAP 0x1001f1d8
 // "type:"
-// STRING: MAP 0x1001F1E0
+// STRING: MAP 0x1001f1e0
 // ","
-// STRING: MAP 0x1001F1E4
+// STRING: MAP 0x1001f1e4
 // "%d"
-// STRING: MAP 0x1001F1E8
+// STRING: MAP 0x1001f1e8
 // "txt1:\""
-// STRING: MAP 0x1001F1F0
+// STRING: MAP 0x1001f1f0
 // "\""
-// STRING: MAP 0x1001F1F4
+// STRING: MAP 0x1001f1f4
 // "txt:\""
-// STRING: MAP 0x1001F1FC
+// STRING: MAP 0x1001f1fc
 // "\""
-// STRING: MAP 0x1001F200
+// STRING: MAP 0x1001f200
 // "A%sA"
-// STRING: MAP 0x1001F208
+// STRING: MAP 0x1001f208
 // "%s"
-// STRING: MAP 0x1001F20C
+// STRING: MAP 0x1001f20c
 // "dx:"
-// STRING: MAP 0x1001F210
+// STRING: MAP 0x1001f210
 // "%d"
-// STRING: MAP 0x1001F214
+// STRING: MAP 0x1001f214
 // "dy:"
-// STRING: MAP 0x1001F218
+// STRING: MAP 0x1001f218
 // "%d"
-// STRING: MAP 0x1001F21C
+// STRING: MAP 0x1001f21c
 // "run:\""
-// STRING: MAP 0x1001F224
+// STRING: MAP 0x1001f224
 // "\""
-// STRING: MAP 0x1001F228
+// STRING: MAP 0x1001f228
 // "rgbn:\""
-// STRING: MAP 0x1001F230
+// STRING: MAP 0x1001f230
 // "%d,%d,%d"
-// STRING: MAP 0x1001F23C
+// STRING: MAP 0x1001f23c
 // "rgba:\""
-// STRING: MAP 0x1001F244
+// STRING: MAP 0x1001f244
 // "%d,%d,%d"
-// STRING: MAP 0x1001F250
+// STRING: MAP 0x1001f250
 // "rgbd:\""
-// STRING: MAP 0x1001F258
+// STRING: MAP 0x1001f258
 // "%d,%d,%d"
-// STRING: MAP 0x1001F264
+// STRING: MAP 0x1001f264
 // "rgbi:\""
-// STRING: MAP 0x1001F26C
+// STRING: MAP 0x1001f26c
 // "%d,%d,%d"
-// STRING: MAP 0x1001F278
+// STRING: MAP 0x1001f278
 // "rgbfont:\""
-// STRING: MAP 0x1001F284
+// STRING: MAP 0x1001f284
 // "%d,%d,%d"
-// STRING: MAP 0x1001F290
+// STRING: MAP 0x1001f290
 // "%s"
-// STRING: MAP 0x1001F294
+// STRING: MAP 0x1001f294
 // "%s"
-// STRING: MAP 0x1001F298
+// STRING: MAP 0x1001f298
 // "%d,%d,%d,%d,%d,%d,%d,%d"
 // GLOBAL: MAP 0x1001F2B0
 char *g_monthNames[12] = {g_month_jan, g_month_feb, g_month_mar, g_month_apr, g_month_may, g_month_jun, g_month_jul, g_month_aug, g_month_sep, g_month_oct, g_month_nov, g_month_dec};
-// STRING: MAP 0x1001F2E0
+// STRING: MAP 0x1001f2e0
 // "January"
-// STRING: MAP 0x1001F2E8
+// STRING: MAP 0x1001f2e8
 // "February"
-// STRING: MAP 0x1001F2F4
+// STRING: MAP 0x1001f2f4
 // "March"
-// STRING: MAP 0x1001F2FC
+// STRING: MAP 0x1001f2fc
 // "April"
-// STRING: MAP 0x1001F304
+// STRING: MAP 0x1001f304
 // "May"
-// STRING: MAP 0x1001F308
+// STRING: MAP 0x1001f308
 // "June"
-// STRING: MAP 0x1001F310
+// STRING: MAP 0x1001f310
 // "July"
-// STRING: MAP 0x1001F318
+// STRING: MAP 0x1001f318
 // "August"
-// STRING: MAP 0x1001F320
+// STRING: MAP 0x1001f320
 // "September"
-// STRING: MAP 0x1001F32C
+// STRING: MAP 0x1001f32c
 // "October"
-// STRING: MAP 0x1001F334
+// STRING: MAP 0x1001f334
 // "November"
-// STRING: MAP 0x1001F340
+// STRING: MAP 0x1001f340
 // "December"
-// STRING: MAP 0x1001F34C
+// STRING: MAP 0x1001f34c
 // "%s %d, %d, %d.%d"
-// STRING: MAP 0x1001F360
+// STRING: MAP 0x1001f360
 // "RESOURCE\\WORLDS\\ships.idf"
-// STRING: MAP 0x1001F37C
+// STRING: MAP 0x1001f37c
 // "class"
-// STRING: MAP 0x1001F384
+// STRING: MAP 0x1001f384
 // "%d"
-// STRING: MAP 0x1001F388
+// STRING: MAP 0x1001f388
 // "class"
-// STRING: MAP 0x1001F390
+// STRING: MAP 0x1001f390
 // "%d"
-// STRING: MAP 0x1001F394
+// STRING: MAP 0x1001f394
 // "name"
-// STRING: MAP 0x1001F39C
+// STRING: MAP 0x1001f39c
 // "type"
-// STRING: MAP 0x1001F3A4
+// STRING: MAP 0x1001f3a4
 // "%d"
-// STRING: MAP 0x1001F3A8
+// STRING: MAP 0x1001f3a8
 // "capacity"
-// STRING: MAP 0x1001F3B4
+// STRING: MAP 0x1001f3b4
 // "%d"
-// STRING: MAP 0x1001F3B8
+// STRING: MAP 0x1001f3b8
 // "maxcrew"
-// STRING: MAP 0x1001F3C0
+// STRING: MAP 0x1001f3c0
 // "%d"
-// STRING: MAP 0x1001F3C4
+// STRING: MAP 0x1001f3c4
 // "mincrew"
-// STRING: MAP 0x1001F3CC
+// STRING: MAP 0x1001f3cc
 // "%d"
-// STRING: MAP 0x1001F3D0
+// STRING: MAP 0x1001f3d0
 // "length"
-// STRING: MAP 0x1001F3D8
+// STRING: MAP 0x1001f3d8
 // "%f"
-// STRING: MAP 0x1001F3DC
+// STRING: MAP 0x1001f3dc
 // "speedrate"
-// STRING: MAP 0x1001F3E8
+// STRING: MAP 0x1001f3e8
 // "%f"
-// STRING: MAP 0x1001F3EC
+// STRING: MAP 0x1001f3ec
 // "turnrate"
-// STRING: MAP 0x1001F3F8
+// STRING: MAP 0x1001f3f8
 // "%d"
-// STRING: MAP 0x1001F3FC
+// STRING: MAP 0x1001f3fc
 // "hitpoint"
-// STRING: MAP 0x1001F408
+// STRING: MAP 0x1001f408
 // "%d,%d"
-// STRING: MAP 0x1001F410
+// STRING: MAP 0x1001f410
 // "draft"
-// STRING: MAP 0x1001F418
+// STRING: MAP 0x1001f418
 // "%d"
-// STRING: MAP 0x1001F41C
+// STRING: MAP 0x1001f41c
 // "damagemin"
-// STRING: MAP 0x1001F428
+// STRING: MAP 0x1001f428
 // "%d,%d,%d"
-// STRING: MAP 0x1001F434
+// STRING: MAP 0x1001f434
 // "cannonback"
-// STRING: MAP 0x1001F440
+// STRING: MAP 0x1001f440
 // "%d"
-// STRING: MAP 0x1001F444
+// STRING: MAP 0x1001f444
 // "cannonforward"
-// STRING: MAP 0x1001F454
+// STRING: MAP 0x1001f454
 // "%d"
-// STRING: MAP 0x1001F458
+// STRING: MAP 0x1001f458
 // "cannonstotal"
-// STRING: MAP 0x1001F468
+// STRING: MAP 0x1001f468
 // "%d"
-// STRING: MAP 0x1001F46C
+// STRING: MAP 0x1001f46c
 // "buyprice"
-// STRING: MAP 0x1001F478
+// STRING: MAP 0x1001f478
 // "%d"
-// STRING: MAP 0x1001F47C
+// STRING: MAP 0x1001f47c
 // "sellprice"
-// STRING: MAP 0x1001F488
+// STRING: MAP 0x1001f488
 // "%d"
-// STRING: MAP 0x1001F48C
+// STRING: MAP 0x1001f48c
 // "weapon_type"
-// STRING: MAP 0x1001F498
+// STRING: MAP 0x1001f498
 // "%d,%d,%d"
-// STRING: MAP 0x1001F4A4
+// STRING: MAP 0x1001f4a4
 // "deckcannons"
-// STRING: MAP 0x1001F4B0
+// STRING: MAP 0x1001f4b0
 // "filename"
-// STRING: MAP 0x1001F4BC
+// STRING: MAP 0x1001f4bc
 // "RESOURCE\\WORLDS\\cannons.idf"
-// STRING: MAP 0x1001F4D8
+// STRING: MAP 0x1001f4d8
 // "name"
-// STRING: MAP 0x1001F4E0
+// STRING: MAP 0x1001f4e0
 // "filename"
-// STRING: MAP 0x1001F4EC
+// STRING: MAP 0x1001f4ec
 // "%d"
-// STRING: MAP 0x1001F4F0
+// STRING: MAP 0x1001f4f0
 // "firerange"
-// STRING: MAP 0x1001F4FC
+// STRING: MAP 0x1001f4fc
 // "%f"
-// STRING: MAP 0x1001F500
+// STRING: MAP 0x1001f500
 // "damage"
-// STRING: MAP 0x1001F508
+// STRING: MAP 0x1001f508
 // "%d"
-// STRING: MAP 0x1001F50C
+// STRING: MAP 0x1001f50c
 // "reloadtime"
-// STRING: MAP 0x1001F518
+// STRING: MAP 0x1001f518
 // "%d"
-// STRING: MAP 0x1001F51C
+// STRING: MAP 0x1001f51c
 // "weight"
-// STRING: MAP 0x1001F524
+// STRING: MAP 0x1001f524
 // "%d"
-// STRING: MAP 0x1001F528
+// STRING: MAP 0x1001f528
 // "price"
-// STRING: MAP 0x1001F530
+// STRING: MAP 0x1001f530
 // "%d,%d,%d,%d,%d"
-// STRING: MAP 0x1001F540
+// STRING: MAP 0x1001f540
 // "params"
-// STRING: MAP 0x1001F548
+// STRING: MAP 0x1001f548
 // "filename"
-// STRING: MAP 0x1001F554
+// STRING: MAP 0x1001f554
 // "RESOURCE\\WORLDS\\shells.idf"
-// STRING: MAP 0x1001F570
+// STRING: MAP 0x1001f570
 // "shelltypes"
-// STRING: MAP 0x1001F57C
+// STRING: MAP 0x1001f57c
 // "%d"
-// STRING: MAP 0x1001F580
+// STRING: MAP 0x1001f580
 // "class"
-// STRING: MAP 0x1001F588
+// STRING: MAP 0x1001f588
 // "shell%d"
-// STRING: MAP 0x1001F590
+// STRING: MAP 0x1001f590
 // "%d"
-// STRING: MAP 0x1001F594
+// STRING: MAP 0x1001f594
 // "hull"
-// STRING: MAP 0x1001F59C
+// STRING: MAP 0x1001f59c
 // "%d"
-// STRING: MAP 0x1001F5A0
+// STRING: MAP 0x1001f5a0
 // "rigging"
-// STRING: MAP 0x1001F5A8
+// STRING: MAP 0x1001f5a8
 // "%d"
-// STRING: MAP 0x1001F5AC
+// STRING: MAP 0x1001f5ac
 // "crew"
-// STRING: MAP 0x1001F5B4
+// STRING: MAP 0x1001f5b4
 // "%d"
-// STRING: MAP 0x1001F5B8
+// STRING: MAP 0x1001f5b8
 // "weight"
-// STRING: MAP 0x1001F5C0
+// STRING: MAP 0x1001f5c0
 // "%d"
-// STRING: MAP 0x1001F5C4
+// STRING: MAP 0x1001f5c4
 // "buy"
-// STRING: MAP 0x1001F5C8
+// STRING: MAP 0x1001f5c8
 // "%d"
-// STRING: MAP 0x1001F5CC
+// STRING: MAP 0x1001f5cc
 // "sell"
-// STRING: MAP 0x1001F5D4
+// STRING: MAP 0x1001f5d4
 // "%d"
-// STRING: MAP 0x1001F5D8
+// STRING: MAP 0x1001f5d8
 // "rangeadjust"
-// STRING: MAP 0x1001F5E4
+// STRING: MAP 0x1001f5e4
 // "filename"
-// STRING: MAP 0x1001F5F0
+// STRING: MAP 0x1001f5f0
 // "RESOURCE\\WORLDS\\nations.idf"
-// STRING: MAP 0x1001F60C
+// STRING: MAP 0x1001f60c
 // "name"
-// STRING: MAP 0x1001F614
+// STRING: MAP 0x1001f614
 // "filename"
-// STRING: MAP 0x1001F620
+// STRING: MAP 0x1001f620
 // "text"
-// STRING: MAP 0x1001F628
+// STRING: MAP 0x1001f628
 // "music"
-// STRING: MAP 0x1001F630
+// STRING: MAP 0x1001f630
 // "RESOURCE\\WORLDS\\crew.idf"
-// STRING: MAP 0x1001F64C
+// STRING: MAP 0x1001f64c
 // "crewtypes"
-// STRING: MAP 0x1001F658
+// STRING: MAP 0x1001f658
 // "%d"
-// STRING: MAP 0x1001F65C
+// STRING: MAP 0x1001f65c
 // "class"
-// STRING: MAP 0x1001F664
+// STRING: MAP 0x1001f664
 // "crew%d"
-// STRING: MAP 0x1001F66C
+// STRING: MAP 0x1001f66c
 // "%d"
-// STRING: MAP 0x1001F670
+// STRING: MAP 0x1001f670
 // "buy"
-// STRING: MAP 0x1001F674
+// STRING: MAP 0x1001f674
 // "RESOURCE\\WORLDS\\officer.idf"
-// STRING: MAP 0x1001F690
+// STRING: MAP 0x1001f690
 // "name"
-// STRING: MAP 0x1001F698
+// STRING: MAP 0x1001f698
 // "%d"
-// STRING: MAP 0x1001F69C
+// STRING: MAP 0x1001f69c
 // "class"
-// STRING: MAP 0x1001F6A4
+// STRING: MAP 0x1001f6a4
 // "%d"
-// STRING: MAP 0x1001F6A8
+// STRING: MAP 0x1001f6a8
 // "shipclass"
-// STRING: MAP 0x1001F6B4
+// STRING: MAP 0x1001f6b4
 // "%d"
-// STRING: MAP 0x1001F6B8
+// STRING: MAP 0x1001f6b8
 // "gradation"
-// STRING: MAP 0x1001F6C4
+// STRING: MAP 0x1001f6c4
 // "%d"
-// STRING: MAP 0x1001F6C8
+// STRING: MAP 0x1001f6c8
 // "min"
-// STRING: MAP 0x1001F6CC
+// STRING: MAP 0x1001f6cc
 // "%d"
-// STRING: MAP 0x1001F6D0
+// STRING: MAP 0x1001f6d0
 // "max"
-// STRING: MAP 0x1001F6D4
+// STRING: MAP 0x1001f6d4
 // "%d"
-// STRING: MAP 0x1001F6D8
+// STRING: MAP 0x1001f6d8
 // "Salary"
-// STRING: MAP 0x1001F6E0
+// STRING: MAP 0x1001f6e0
 // "text"
-// STRING: MAP 0x1001F6E8
+// STRING: MAP 0x1001f6e8
 // "no_exits_text"
-// STRING: MAP 0x1001F6F8
+// STRING: MAP 0x1001f6f8
 // "%s"
-// STRING: MAP 0x1001F6FC
+// STRING: MAP 0x1001f6fc
 // "filename"
-// STRING: MAP 0x1001F708
-// "0"
-// STRING: MAP 0x1001F70C
+// GLOBAL: MAP 0x1001f708
+char g_defaultFieldValue[2];
+// STRING: MAP 0x1001f70c
 // "RESOURCE\\WORLDS\\items.idf"
-// STRING: MAP 0x1001F728
+// STRING: MAP 0x1001f728
 // "name"
-// STRING: MAP 0x1001F730
+// STRING: MAP 0x1001f730
 // "filename"
-// STRING: MAP 0x1001F73C
+// STRING: MAP 0x1001f73c
 // "%s"
-// STRING: MAP 0x1001F740
+// STRING: MAP 0x1001f740
 // "description"
-// STRING: MAP 0x1001F74C
+// STRING: MAP 0x1001f74c
 // "%s"
-// STRING: MAP 0x1001F750
+// STRING: MAP 0x1001f750
 // "RESOURCE\\WORLDS\\skills.idf"
-// STRING: MAP 0x1001F76C
+// STRING: MAP 0x1001f76c
 // "name"
-// STRING: MAP 0x1001F774
+// STRING: MAP 0x1001f774
 // "%s"
-// STRING: MAP 0x1001F778
+// STRING: MAP 0x1001f778
 // "filename"
-// STRING: MAP 0x1001F784
+// STRING: MAP 0x1001f784
 // "%d"
-// STRING: MAP 0x1001F788
+// STRING: MAP 0x1001f788
 // "upgrade_per_point"
-// STRING: MAP 0x1001F79C
+// STRING: MAP 0x1001f79c
 // "%d"
-// STRING: MAP 0x1001F7A0
+// STRING: MAP 0x1001f7a0
 // "min_value"
-// STRING: MAP 0x1001F7AC
+// STRING: MAP 0x1001f7ac
 // "%d"
-// STRING: MAP 0x1001F7B0
+// STRING: MAP 0x1001f7b0
 // "max_value"
-// STRING: MAP 0x1001F7BC
+// STRING: MAP 0x1001f7bc
 // "%s"
-// STRING: MAP 0x1001F7C0
+// STRING: MAP 0x1001f7c0
 // "text"
-// STRING: MAP 0x1001F7C8
+// STRING: MAP 0x1001f7c8
 // "RESOURCE\\WORLDS\\islands_x.idf"
-// STRING: MAP 0x1001F7E8
+// STRING: MAP 0x1001f7e8
 // "name"
-// STRING: MAP 0x1001F7F0
+// STRING: MAP 0x1001f7f0
 // "class"
-// STRING: MAP 0x1001F7F8
+// STRING: MAP 0x1001f7f8
 // "%d"
-// STRING: MAP 0x1001F7FC
+// STRING: MAP 0x1001f7fc
 // "map_cell"
-// STRING: MAP 0x1001F808
+// STRING: MAP 0x1001f808
 // "%d,%d,%d"
-// STRING: MAP 0x1001F814
+// STRING: MAP 0x1001f814
 // "type"
-// STRING: MAP 0x1001F81C
+// STRING: MAP 0x1001f81c
 // "trade_name"
-// STRING: MAP 0x1001F828
+// STRING: MAP 0x1001f828
 // "town"
-// STRING: MAP 0x1001F830
+// STRING: MAP 0x1001f830
 // "%d"
-// STRING: MAP 0x1001F834
+// STRING: MAP 0x1001f834
 // "nation"
-// STRING: MAP 0x1001F83C
-// "ERROR: Check ships.idf\x0a"
-// STRING: MAP 0x1001F854
-// "ERROR: Check cannons.idf\x0a"
-// STRING: MAP 0x1001F870
-// "ERROR: Check Nations.idf\x0a"
-// STRING: MAP 0x1001F88C
-// "ERROR: Check officers.idf\x0a"
-// STRING: MAP 0x1001F8A8
-// "ERROR: Check items.idf\x0a"
-// STRING: MAP 0x1001F8C0
-// "ERROR: Check skills.idf\x0a"
-// STRING: MAP 0x1001F8DC
-// "ERROR: Check islands_x.idf\x0a"
-// STRING: MAP 0x1001F8F8
+// STRING: MAP 0x1001f83c
+// "ERROR: Check ships.idf\n"
+// STRING: MAP 0x1001f854
+// "ERROR: Check cannons.idf\n"
+// STRING: MAP 0x1001f870
+// "ERROR: Check Nations.idf\n"
+// STRING: MAP 0x1001f88c
+// "ERROR: Check officers.idf\n"
+// STRING: MAP 0x1001f8a8
+// "ERROR: Check items.idf\n"
+// STRING: MAP 0x1001f8c0
+// "ERROR: Check skills.idf\n"
+// STRING: MAP 0x1001f8dc
+// "ERROR: Check islands_x.idf\n"
+// STRING: MAP 0x1001f8f8
 // "click"
-// STRING: MAP 0x1001F900
+// STRING: MAP 0x1001f900
 // "ABCD"
-// STRING: MAP 0x1001F908
+// STRING: MAP 0x1001f908
 // ".,;:\"'()^%$!?<>&"
-// STRING: MAP 0x1001F91C
+// STRING: MAP 0x1001f91c
 // "%d"
-// STRING: MAP 0x1001F920
+// STRING: MAP 0x1001f920
 // "\\"
-// STRING: MAP 0x1001F924
+// STRING: MAP 0x1001f924
 // "RESOURCE\\TEXTS\\%s\\INI\\interface.ini"
-// STRING: MAP 0x1001F948
+// STRING: MAP 0x1001f948
 // "#"
-// STRING: MAP 0x1001F94C
-// "#"
-// STRING: MAP 0x1001F950
+// GLOBAL: MAP 0x1001f94c
+char g_templateDelimiter[2];
+// STRING: MAP 0x1001f950
 // "main"
-// STRING: MAP 0x1001F958
+// STRING: MAP 0x1001f958
 // "#"
-// STRING: MAP 0x1001F95C
+// STRING: MAP 0x1001f95c
 // "#%s#"
-// STRING: MAP 0x1001F964
+// STRING: MAP 0x1001f964
 // "#%s#"
-// STRING: MAP 0x1001F96C
+// STRING: MAP 0x1001f96c
 // "@"
-// STRING: MAP 0x1001F970
+// GLOBAL: MAP 0x1001f970
+char g_appDelimiter[2];
+// STRING: MAP 0x1001f974
 // "@"
-// STRING: MAP 0x1001F974
-// "@"
-// STRING: MAP 0x1001F978
+// STRING: MAP 0x1001f978
 // "%d,%d,%d,%d"
-// STRING: MAP 0x1001F984
+// STRING: MAP 0x1001f984
 // "%d,%d,%d,%d,%s"
-// STRING: MAP 0x1001F994
+// STRING: MAP 0x1001f994
 // "%d,%d,%d,%d"
-// STRING: MAP 0x1001F9A0
+// STRING: MAP 0x1001f9a0
 // "%d,%d,%d,%d,%s"
-// STRING: MAP 0x1001F9B0
+// STRING: MAP 0x1001f9b0
 // "%d,%d"
-// STRING: MAP 0x1001F9B8
-// "ERROR: Newfont - API || API2D == NULL\x0a"
-// STRING: MAP 0x1001F9E0
+// STRING: MAP 0x1001f9b8
+// "ERROR: Newfont - API || API2D == NULL\n"
+// STRING: MAP 0x1001f9e0
 // "RESOURCE\\INI\\"
-// STRING: MAP 0x1001F9F0
+// STRING: MAP 0x1001f9f0
 // "fonts.ini"
-// STRING: MAP 0x1001F9FC
+// STRING: MAP 0x1001f9fc
 // "%f,%d,%d,%s"
-// STRING: MAP 0x1001FA08
+// STRING: MAP 0x1001fa08
 // "seadogs"
 // GLOBAL: MAP 0x1001FA10
 int g_bgSurface = -1;
@@ -1352,17 +1352,17 @@ int g_unk_1fa30 = 0;
 int g_unk_1fa34 = 0;
 // GLOBAL: MAP 0x1001FA38
 int g_unk_1fa38 = 0x10;
-// STRING: MAP 0x1001FA3C
+// STRING: MAP 0x1001fa3c
 // "r"
-// STRING: MAP 0x1001FA40
-// ","
-// STRING: MAP 0x1001FA44
+// GLOBAL: MAP 0x1001fa40
+char g_imageNameDelimiter[4];
+// STRING: MAP 0x1001fa44
 // "%s%s"
-// STRING: MAP 0x1001FA4C
+// STRING: MAP 0x1001fa4c
 // "%s%s"
-// STRING: MAP 0x1001FA54
+// STRING: MAP 0x1001fa54
 // "rb"
-// STRING: MAP 0x1001FA58
+// STRING: MAP 0x1001fa58
 // "w+b"
 
 // Module vtables.
@@ -1996,7 +1996,7 @@ int g_moveSpeedRemainder;
 char g_emptyDirs[6][4];
 // GLOBAL: MAP 0x10020758
 char g_emptyDescription[4];
-// GLOBAL: MAP 0x1002075C
+// GLOBAL: MAP 0x1002075c
 char g_emptyMessage[4];
 // GLOBAL: MAP 0x10020760
 RECT g_screenRect;
@@ -2022,7 +2022,7 @@ int g_cursorOffsetY;
 void * _TI1H;
 // GLOBAL: MAP 0x1001C8C0
 void * _TI2PAD;
-// GLOBAL: MAP 0x1005409C
+// GLOBAL: MAP 0x1005409c
 char ReturnedString[4096];
 // GLOBAL: MAP 0x1005509C
 int g_facesTex[27];
@@ -2046,7 +2046,7 @@ int g_unk_100555A8;
 int g_playerMonth;
 // GLOBAL: MAP 0x100555F4
 int g_screenSurface;
-// GLOBAL: MAP 0x1005560C
+// GLOBAL: MAP 0x1005560c
 char g_islandNameBuf[0x100];
 // GLOBAL: MAP 0x100555F8
 int g_scrollTexUp[3];
@@ -2094,9 +2094,9 @@ int g_fps;
 int g_frameTimeAccum;
 // GLOBAL: MAP 0x10055A18
 int g_frameCount;
-// GLOBAL: MAP 0x10055A1C
+// GLOBAL: MAP 0x10055a1c
 char g_emptyPath[4];
-// GLOBAL: MAP 0x10055A20
+// GLOBAL: MAP 0x10055a20
 char g_emptyPath2[4];
 // GLOBAL: MAP 0x10055A2C
 VAPI_DISPATCH_OBJECT *g_uiDispatch;
@@ -2106,11 +2106,11 @@ VAPI *g_uiApi;
 API2D *g_uiApi2d;
 // GLOBAL: MAP 0x10055A38
 SOUND_API *g_sound;
-// GLOBAL: MAP 0x10055A40
+// GLOBAL: MAP 0x10055a40
 char Default[4];
-// GLOBAL: MAP 0x10055A44
+// GLOBAL: MAP 0x10055a44
 char g_empty1[4];
-// GLOBAL: MAP 0x10055A48
+// GLOBAL: MAP 0x10055a48
 char g_empty2[4];
 // GLOBAL: MAP 0x10055A4C
 dword g_blendP0;
@@ -2134,7 +2134,7 @@ byte g_blendShift;
 dword g_blendRow;
 // GLOBAL: MAP 0x10055A8C
 dword g_blendAverage;
-// GLOBAL: MAP 0x10055A90
+// GLOBAL: MAP 0x10055a90
 char g_fontLang[4];
 // GLOBAL: MAP 0x10055A98
 char g_surfaceNames[1024][0x80];
@@ -2144,7 +2144,7 @@ int g_surfaceHandles[1024];
 int g_surfaceCount;
 // GLOBAL: MAP 0x100781A4
 API2D *g_blitApi2d;
-// GLOBAL: MAP 0x100781AC
+// GLOBAL: MAP 0x100781ac
 char g_imagePrefix[2];
 // GLOBAL: MAP 0x10079784
 void * __pRawDllMain;

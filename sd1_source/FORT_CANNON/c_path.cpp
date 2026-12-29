@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "FORT_CANNON.h"
+static char g_iniKeyDelim[4] = "#";
 
 static int g_unusedConst64A = 0x40;
 static int g_unusedConst64B = 0x40;
@@ -119,7 +120,7 @@ void LOCALIZED_PATH::ResolveIni(char *source)
         do
         {
             strncat(destination, cursor, (size_t)(marker - cursor - 1));
-            const char *next = ExtractIniToken(marker, keyName, "#");
+            const char *next = ExtractIniToken(marker, keyName, g_iniKeyDelim);
             cursor = next;
             returned[0] = 0;
             GetPrivateProfileStringA("main", keyName, &g_defaultStrings[12], returned, 0x400, m_ini);

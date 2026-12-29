@@ -569,6 +569,59 @@ KEY_TABLE * g_keyTable;
 // GLOBAL: CANNON 0x10011b90
 void * _TI1H;
 
+// GLOBAL: CANNON 0x10011118
+const char g_traceCannonInit[12];
+// GLOBAL: CANNON 0x10011124
+const char g_traceCannonCalculateAngleForCannon[31];
+// GLOBAL: CANNON 0x10011144
+const char g_traceCannonCalculateAngle[22];
+// GLOBAL: CANNON 0x1001115c
+const char g_traceCannonCheckAngleX[45];
+// GLOBAL: CANNON 0x1001118c
+const char g_traceCannonGetFirstCannonIdxFromBort[45];
+// GLOBAL: CANNON 0x100111bc
+const char g_traceCannonExecute[29];
+// GLOBAL: CANNON 0x100111dc
+const char g_traceCannonFireSingleCannon[35];
+// GLOBAL: CANNON 0x10011200
+const char g_traceCannonProcessMessageData[38];
+// GLOBAL: CANNON 0x10011228
+const char g_traceCannonAcceptStateChanges[29];
+// GLOBAL: CANNON 0x10011248
+const char g_traceCannonLoadWeaponTypes[26];
+// GLOBAL: CANNON 0x10011264
+const char g_traceCannonAddCannon[96];
+// GLOBAL: CANNON 0x100112c4
+const char g_traceCannonAddObject[28];
+// GLOBAL: CANNON 0x100112e0
+const char g_traceCannonDelObject[28];
+// GLOBAL: CANNON 0x100112fc
+const char g_traceCannonUnloadCannons[24];
+// GLOBAL: CANNON 0x10011314
+const char g_traceCannonLoadCannon[29];
+// GLOBAL: CANNON 0x10011334
+const char g_traceCannonIsFriend[26];
+// GLOBAL: CANNON 0x10011350
+const char g_traceCannonIsEnemy[25];
+// GLOBAL: CANNON 0x1001136c
+const char g_traceCannonGetBortFromAngle[38];
+// GLOBAL: CANNON 0x10011394
+const char g_traceCannonGetBortFromAngleForShip[45];
+// GLOBAL: CANNON 0x100113c4
+const char g_traceCannonGetMaximumDistance[29];
+// GLOBAL: CANNON 0x100113e4
+const char g_traceCannonGetMaximumDistanceBort[38];
+// GLOBAL: CANNON 0x1001140c
+const char g_traceCannonIsCanFire[61];
+// GLOBAL: CANNON 0x1001144c
+const char g_traceCannonCalculateAllSkills[29];
+// GLOBAL: CANNON 0x1001146c
+const char g_traceCannonFire[15];
+// GLOBAL: CANNON 0x1001147c
+const char g_traceCannonProcessMessageArgs[61];
+// GLOBAL: CANNON 0x100114bc
+const char g_traceCannonAddLight[87];
+
 // VTABLE: CANNON 0x100110c8
 class GAME_ENTITY {};
 // VTABLE: CANNON 0x100110f4

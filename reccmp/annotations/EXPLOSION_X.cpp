@@ -119,12 +119,16 @@
 // LIBRARY: EXPLOSION_X 0x10002437 SYMBOL
 // __DllMainCRTStartup@12
 
+// STRING: EXPLOSION_X 0x10008030
+// "fountain"
 // GLOBAL: EXPLOSION_X 0x1000803c
 long g_fireTexture;
+// STRING: EXPLOSION_X 0x10008040
+// "fire.tf"
 // GLOBAL: EXPLOSION_X 0x10008048
 char * s_particleTextureNames[5];
-// GLOBAL: EXPLOSION_X 0x1000805c
-char g_particle0[16];
+// STRING: EXPLOSION_X 0x1000805c
+// "particle0.cff"
 // STRING: EXPLOSION_X 0x1000806c
 // "particle1.cff"
 // STRING: EXPLOSION_X 0x1000807c
@@ -133,6 +137,8 @@ char g_particle0[16];
 // "particle3.cff"
 // STRING: EXPLOSION_X 0x1000809c
 // "particle4.cff"
+// STRING: EXPLOSION_X 0x100080ac
+// "ff"
 // GLOBAL: EXPLOSION_X 0x10008838
 EXPLOSION_X_MANAGER g_manager;
 // GLOBAL: EXPLOSION_X 0x10008888

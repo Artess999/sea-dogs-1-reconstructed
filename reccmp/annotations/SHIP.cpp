@@ -1252,6 +1252,8 @@
 // STRING: SHIP 0x1001d11c
 // "camera_follow"
 
+// STRING: SHIP 0x1001d12c
+// "l"
 // STRING: SHIP 0x1001d130
 // "sail"
 
@@ -1297,6 +1299,8 @@
 // STRING: SHIP 0x1001d1a4
 // "smoke"
 
+// STRING: SHIP 0x1001d1ac
+// "l"
 // STRING: SHIP 0x1001d1b0
 // "b"
 
@@ -1311,8 +1315,8 @@
 // STRING: SHIP 0x1001d210
 // "#"
 
-// STRING: SHIP 0x1001d214
-// "#"
+// GLOBAL: SHIP 0x1001d214
+char g_iniHashDelimiter[4];
 
 // STRING: SHIP 0x1001d218
 // "main"
@@ -1545,6 +1549,8 @@
 // STRING: SHIP 0x1001d618
 // "island"
 
+// STRING: SHIP 0x1001d620
+// "l"
 // STRING: SHIP 0x1001d624
 // "ll_fff"
 
@@ -1575,6 +1581,14 @@
 // STRING: SHIP 0x1001d678
 // "lfffffff"
 
+// STRING: SHIP 0x1001d684
+// "l"
+// STRING: SHIP 0x1001d688
+// "l"
+// STRING: SHIP 0x1001d68c
+// "l"
+// STRING: SHIP 0x1001d690
+// "l"
 // STRING: SHIP 0x1001d694
 // "lf"
 
@@ -1592,7 +1606,11 @@
 
 // STRING: SHIP 0x1001d6c0
 // "l_l_fff"
+// GLOBAL: SHIP 0x1001d6c8
+char g_strFormatLong[4];
 
+// STRING: SHIP 0x1001d6cc
+// "l"
 // STRING: SHIP 0x1001d6d0
 // "shdmg"
 
@@ -1608,6 +1626,8 @@
 // STRING: SHIP 0x1001d6fc
 // "llfff_fff_fff"
 
+// STRING: SHIP 0x1001d70c
+// "l"
 // STRING: SHIP 0x1001d710
 // "fort"
 
@@ -1635,6 +1655,8 @@
 // STRING: SHIP 0x1001d760
 // "lfffffff"
 
+// STRING: SHIP 0x1001d76c
+// "l"
 // STRING: SHIP 0x1001d770
 // "checker.tf"
 
@@ -1726,6 +1748,27 @@ void * _TI1H;
 void * _TI2PAD;
 
 // Vtables.
+
+// GLOBAL: SHIP 0x1001b130
+const char g_traceShipUpdate[60];
+// GLOBAL: SHIP 0x1001b16c
+const char g_traceShipWaveMotion[30];
+// GLOBAL: SHIP 0x1001b228
+const char g_traceShipExecuteZeroLogic[52];
+// GLOBAL: SHIP 0x1001b25c
+const char g_traceShipAdvancedExecute[35];
+// GLOBAL: SHIP 0x1001b280
+const char g_traceShipMove[24];
+// GLOBAL: SHIP 0x1001b298
+const char g_traceShipRequestRoute[20];
+// GLOBAL: SHIP 0x1001b2ac
+const char g_traceShipShipMove[21];
+// GLOBAL: SHIP 0x1001b2c4
+const char g_traceShipProcessMessage[34];
+// GLOBAL: SHIP 0x1001b2e8
+const char g_traceShipPointMove[18];
+// GLOBAL: SHIP 0x1001b2fc
+const char g_traceShipCriticalHit[59];
 
 // VTABLE: SHIP 0x1001b0e0
 class GAME_ENTITY {};

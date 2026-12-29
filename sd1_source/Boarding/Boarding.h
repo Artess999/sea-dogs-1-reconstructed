@@ -459,7 +459,5 @@ extern byte g_attackKey;
 
 // Module data block.
 extern BRD_ACTION_DEF g_actionDefs[19];
-extern char g_strWoodStepLeft[];
-extern char g_strWoodStepRight[];
 
 #endif

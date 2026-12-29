@@ -77,7 +77,7 @@ struct TARGET_ENTITY : GAME_ENTITY
 
 inline const char *WORLD_DATA::GetField(int recordIndex, const char *fieldName)
 {
-    strcpy(m_scratch, "0");
+    strcpy(m_scratch, g_strDefaultFieldValue);
     const char *value = m_idf.FindField(recordIndex, fieldName);
     if (!value)
         return m_scratch;

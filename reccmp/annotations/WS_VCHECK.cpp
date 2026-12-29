@@ -63,6 +63,36 @@
 // LIBRARY: WS_VCHECK 0x10005340 SYMBOL
 // _strncpy
 
+// STRING: WS_VCHECK 0x10008030
+// "ws_background"
+// STRING: WS_VCHECK 0x10008040
+// "sle\\_font_workv2.tff"
+// STRING: WS_VCHECK 0x10008058
+// "sle\\font12_black.tf"
+// STRING: WS_VCHECK 0x1000806c
+// "sle\\_font_workv2.tff"
+// STRING: WS_VCHECK 0x10008084
+// "sle\\font12_gray.tf"
+// STRING: WS_VCHECK 0x10008098
+// "ll"
+// STRING: WS_VCHECK 0x1000809c
+// "cloud843.tf"
+// STRING: WS_VCHECK 0x100080a8
+// "sle\\medium_fon.tf"
+// STRING: WS_VCHECK 0x100080bc
+// "sline.tf"
+// STRING: WS_VCHECK 0x100080c8
+// "lsl"
+// STRING: WS_VCHECK 0x100080cc
+// "l"
+// STRING: WS_VCHECK 0x100080d0
+// "s"
+// STRING: WS_VCHECK 0x100080d4
+// "s"
+// STRING: WS_VCHECK 0x100080d8
+// "s"
+// STRING: WS_VCHECK 0x100080dc
+// "s"
 // GLOBAL: WS_VCHECK 0x10008980
 void * g_widget;
 

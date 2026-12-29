@@ -1,6 +1,8 @@
 // Module initialized data generated from the reference .data block.
 #include "TOOLS_TACTIC.h"
 
+char g_strSpace[] = " ";
+
 int g_widgetOwner = -1;
 char g_strWeatherNames[4][32] = {"fair", "dull", "storm", "hurricane"};
 int g_compassTexture = INVALID_TEXTURE;

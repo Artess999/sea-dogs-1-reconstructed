@@ -280,6 +280,8 @@ char g_strMain[5] = "Main";
 // ref 0x10018acc
 // ref 0x10018ad0
 // ref 0x10018adc
+char g_strZero[2] = "0";
+// ref 0x10018adc
 // ref 0x10018ae0
 // ref 0x10018afc
 // ref 0x10018b04

@@ -1,5 +1,7 @@
 #include "Boarding.h"
 
+static const char g_traceBoardingInitPlayers[] = "CBoarding::Init(PLAYER * RealPlayer, PLAYER * RivalPlayer)";
+
 static inline void InitActorState(CActorController *actor, byte stopped)
 {
     if (actor->m_health > 0.0f)
@@ -213,12 +215,12 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
     catch (int e)
     {
         g_logObject->AppendTrace((void *)e);
-        g_logObject->AppendTrace((void *)"CBoarding::Init(PLAYER * RealPlayer, PLAYER * RivalPlayer)");
+        g_logObject->AppendTrace((void *)g_traceBoardingInitPlayers);
         throw 0;
     }
     catch (...)
     {
-        g_logObject->AppendTrace((void *)"CBoarding::Init(PLAYER * RealPlayer, PLAYER * RivalPlayer)");
+        g_logObject->AppendTrace((void *)g_traceBoardingInitPlayers);
         throw;
     }
 }

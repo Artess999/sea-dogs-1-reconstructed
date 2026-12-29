@@ -9,6 +9,12 @@
 #include "MESSAGE_TERMINAL.h"
 #include "message_cursor.h"
 
+static const char g_traceMessageTerminalInit[] = "MESSAGE_TERMINAL::Init(void * _API)";
+static const char g_traceMessageTerminalProcessMessageArgs[] =
+    "MESSAGE_TERMINAL::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)";
+static const char g_traceMessageTerminalProcessMessageData[] = "MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)";
+static const char g_traceMessageTerminalRealize[] = "MESSAGE_TERMINAL::Realize(DWORD DeltaTime,long viewport_code)";
+
 static void *g_log = 0;
 static KEY_TABLE *g_keytable = 0;
 
@@ -137,12 +143,12 @@ BOOL MESSAGE_TERMINAL::Init(void *_API)
     catch (int e)
     {
         ((LOG *)g_log)->AppendTrace((void *)e);
-        ((LOG *)g_log)->AppendTrace((void *)"MESSAGE_TERMINAL::Init(void * _API)");
+        ((LOG *)g_log)->AppendTrace((void *)g_traceMessageTerminalInit);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)"MESSAGE_TERMINAL::Init(void * _API)");
+        ((LOG *)g_log)->AppendTrace((void *)g_traceMessageTerminalInit);
         throw;
     }
 }
@@ -299,12 +305,12 @@ long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
     catch (int e)
     {
         ((LOG *)g_log)->AppendTrace((void *)e);
-        ((LOG *)g_log)->AppendTrace((void *)"MESSAGE_TERMINAL::Realize(DWORD DeltaTime,long viewport_code)");
+        ((LOG *)g_log)->AppendTrace((void *)g_traceMessageTerminalRealize);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)"MESSAGE_TERMINAL::Realize(DWORD DeltaTime,long viewport_code)");
+        ((LOG *)g_log)->AppendTrace((void *)g_traceMessageTerminalRealize);
         throw;
     }
 }
@@ -338,12 +344,12 @@ long MESSAGE_TERMINAL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     catch (int e)
     {
         ((LOG *)g_log)->AppendTrace((void *)e);
-        ((LOG *)g_log)->AppendTrace((void *)"MESSAGE_TERMINAL::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        ((LOG *)g_log)->AppendTrace((void *)g_traceMessageTerminalProcessMessageArgs);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)"MESSAGE_TERMINAL::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        ((LOG *)g_log)->AppendTrace((void *)g_traceMessageTerminalProcessMessageArgs);
         throw;
     }
 
@@ -395,12 +401,12 @@ long MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)
     catch (int e)
     {
         ((LOG *)g_log)->AppendTrace((void *)e);
-        ((LOG *)g_log)->AppendTrace((void *)"MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)");
+        ((LOG *)g_log)->AppendTrace((void *)g_traceMessageTerminalProcessMessageData);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)"MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)");
+        ((LOG *)g_log)->AppendTrace((void *)g_traceMessageTerminalProcessMessageData);
         throw;
     }
 

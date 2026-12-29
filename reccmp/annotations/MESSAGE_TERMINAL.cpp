@@ -74,12 +74,31 @@
 // LIBRARY: MESSAGE_TERMINAL 0x100067d0 SYMBOL
 // _strncpy
 
+// STRING: MESSAGE_TERMINAL 0x1000b05c
+// "icons\\uskorenie_frame1.tf"
+// STRING: MESSAGE_TERMINAL 0x1000b078
+// "icons\\time_a.tf"
+// STRING: MESSAGE_TERMINAL 0x1000b088
+// "arial"
+// STRING: MESSAGE_TERMINAL 0x1000b090
+// "icons\\message_terminal_ext.tf"
+// STRING: MESSAGE_TERMINAL 0x1000b0b0
+// "icons\\message_terminal.tf"
 // GLOBAL: MESSAGE_TERMINAL 0x1000c0a4
 void * g_log;
 // GLOBAL: MESSAGE_TERMINAL 0x1000c0a8
 void * g_keytable;
 // GLOBAL: MESSAGE_TERMINAL 0x10009970
 void * _TI1H;
+
+// GLOBAL: MESSAGE_TERMINAL 0x100090f8
+const char g_traceMessageTerminalInit[36];
+// GLOBAL: MESSAGE_TERMINAL 0x1000911c
+const char g_traceMessageTerminalProcessMessageArgs[71];
+// GLOBAL: MESSAGE_TERMINAL 0x10009164
+const char g_traceMessageTerminalProcessMessageData[48];
+// GLOBAL: MESSAGE_TERMINAL 0x10009194
+const char g_traceMessageTerminalRealize[62];
 
 // VTABLE: MESSAGE_TERMINAL 0x100091d4
 class MESSAGE_TERMINAL {};

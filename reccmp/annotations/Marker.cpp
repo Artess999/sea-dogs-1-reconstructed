@@ -74,3 +74,5 @@
 
 // GLOBAL: Marker 0x10007030
 long g_texture;
+// STRING: Marker 0x10007034
+// "pointer.tf"

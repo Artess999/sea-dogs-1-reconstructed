@@ -61,6 +61,20 @@
 // LIBRARY: WS_HMENU 0x10001ca0 SYMBOL
 // _strncpy
 
+// STRING: WS_HMENU 0x10008030
+// "ws_background"
+// STRING: WS_HMENU 0x10008040
+// "l"
+// STRING: WS_HMENU 0x10008044
+// "sline.tf"
+// STRING: WS_HMENU 0x10008050
+// "s"
+// STRING: WS_HMENU 0x10008054
+// "l"
+// STRING: WS_HMENU 0x10008058
+// "s"
+// STRING: WS_HMENU 0x1000805c
+// "l"
 // GLOBAL: WS_HMENU 0x10008904
 float g_rowHeight;
 

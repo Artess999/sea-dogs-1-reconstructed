@@ -9592,8 +9592,7 @@
    "length": 21,
    "decision": "GLOBAL_CHAR_ARRAY",
    "evidence": [
-    "IDENTITY",
-    "MULTI_REF_UNPOOLED"
+    "IDENTITY"
    ],
    "symbol": "g_strResourceIniTownIni",
    "reason": "",

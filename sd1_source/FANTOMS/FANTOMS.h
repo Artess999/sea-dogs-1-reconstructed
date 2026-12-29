@@ -34,13 +34,15 @@ struct FANTOMS_NAME_ROW
     dword used;     // +0x60
 };
 
+extern char g_defaultFieldValue[];
+
 // The global data object embedded at +0x84 of FANTOMS. Its first member is
 // the IDF reader; the game tables loaded in Init follow it.
 #include "world_data.h"
 
 inline const char *WORLD_DATA::GetField(int record, const char *name)
 {
-    strcpy(m_scratch, "0");
+    strcpy(m_scratch, g_defaultFieldValue);
     const char *value = m_idf.FindField(record, name);
     return value ? value : m_scratch;
 }

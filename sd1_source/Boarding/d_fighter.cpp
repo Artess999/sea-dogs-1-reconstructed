@@ -72,8 +72,8 @@ CBOARDING_FIGHTER::CBOARDING_FIGHTER(CBOARDING_HOOK *hook, PLAYER *player, CBOAR
         stepSound = "stonestepr";
     else
     {
-        stepSound = g_strWoodStepRight;
-        m_stepSound = g_strWoodStepRight;
+        stepSound = "woodstepr";
+        m_stepSound = stepSound;
     }
     m_stepSound = stepSound;
     m_canAct = 1;

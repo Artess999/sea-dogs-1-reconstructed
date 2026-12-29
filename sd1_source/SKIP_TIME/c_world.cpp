@@ -7,7 +7,7 @@
 
 inline const char *WORLD_DATA::GetField(int recordIndex, const char *fieldName)
 {
-    strcpy(m_scratch, "0");
+    strcpy(m_scratch, g_defaultFieldValue);
 
     const char *value = m_idf.FindField(recordIndex, fieldName);
     if (!value)

@@ -67,7 +67,7 @@ void LOCALIZED_PATH::ResolveTemplate(char *source)
         do
         {
             strncat(destination, segment, (size_t)(p - segment - 1));
-            const char *next = SplitTemplateToken(p, keyName, "#");
+            const char *next = SplitTemplateToken(p, keyName, g_strTemplateCloseMarker);
             segment = next;
             returned[0] = 0;
             GetPrivateProfileStringA("main", keyName, g_strDefaultProfileValue, returned, 0x400, m_ini);
@@ -386,7 +386,7 @@ int *LOCALIZED_PATH::GetIntList(const char *app, const char *key, int *out)
     int y;
     int width;
     int height;
-    sscanf(value, "%d,%d,%d,%d", &x, &y, &width, &height);
+    sscanf(value, g_strFormatInt4_3, &x, &y, &width, &height);
     out[0] = x;
     out[1] = y;
     out[2] = x + width;
@@ -428,7 +428,7 @@ void LOCALIZED_PATH::GetRect(const char *app, const char *key, RECT *out, float 
     int y;
     int width;
     int height;
-    sscanf(value, "%d,%d,%d,%d", &x, &y, &width, &height);
+    sscanf(value, g_strFormatInt4_3, &x, &y, &width, &height);
     out->left = (LONG)(x * sx);
     out->top = (LONG)(y * sy);
     out->right = (LONG)((width + x) * sx);

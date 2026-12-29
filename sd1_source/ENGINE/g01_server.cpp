@@ -414,7 +414,7 @@ int SERVER::Execute()
     }
     catch (...)
     {
-        AppendTrace("SERVER::Execute()");
+        AppendTrace(g_strTraceServerExecute);
         WriteTraceLog(g_traceBuffer);
         if (m_config.systemMonitor)
         {
@@ -516,7 +516,7 @@ void SERVER::AppendTrace(const char *text)
     if (!text)
         return;
     AppendTracePart(text);
-    AppendTracePart("\n");
+    AppendTracePart(g_strTraceNewline);
 }
 
 // 0x422b90.

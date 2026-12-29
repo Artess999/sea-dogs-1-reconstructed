@@ -6,6 +6,10 @@
 #define CVECTOR_CONST_REF_DOT
 #include "SHIP.h"
 
+static const char g_traceShipMove[] = "SHIP::Move(float ftime)";
+static const char g_traceShipRequestRoute[] = "SHIP::request_route";
+static const char g_traceShipShipMove[] = "SHIP::ship-ship_move";
+
 void SHIP::Move(float ftime)
 {
     try
@@ -469,12 +473,12 @@ void SHIP::Move(float ftime)
                 catch (int exceptionCode)
                 {
                     g_log->AppendTrace((void *)exceptionCode);
-                    g_log->AppendTrace((void *)"SHIP::request_route");
+                    g_log->AppendTrace((void *)g_traceShipRequestRoute);
                     throw 0;
                 }
                 catch (...)
                 {
-                    g_log->AppendTrace((void *)"SHIP::request_route");
+                    g_log->AppendTrace((void *)g_traceShipRequestRoute);
                     throw;
                 }
 
@@ -565,12 +569,12 @@ void SHIP::Move(float ftime)
                 catch (int exceptionCode)
                 {
                     g_log->AppendTrace((void *)exceptionCode);
-                    g_log->AppendTrace((void *)"SHIP::ship-ship_move");
+                    g_log->AppendTrace((void *)g_traceShipShipMove);
                     throw 0;
                 }
                 catch (...)
                 {
-                    g_log->AppendTrace((void *)"SHIP::ship-ship_move");
+                    g_log->AppendTrace((void *)g_traceShipShipMove);
                     throw;
                 }
 
@@ -619,7 +623,7 @@ void SHIP::Move(float ftime)
                                 break;
                         }
 
-                        m_api->Send_Message(21, entry->m_entityId, 0, (char *)"l", 4098 - (active ? 1 : 0));
+                        m_api->Send_Message(21, entry->m_entityId, 0, g_strFormatLong, 4098 - (active ? 1 : 0));
                     }
                 }
             }
@@ -642,12 +646,12 @@ void SHIP::Move(float ftime)
     catch (int exceptionCode)
     {
         g_log->AppendTrace((void *)exceptionCode);
-        g_log->AppendTrace((void *)"SHIP::Move(float ftime)");
+        g_log->AppendTrace((void *)g_traceShipMove);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"SHIP::Move(float ftime)");
+        g_log->AppendTrace((void *)g_traceShipMove);
         throw;
     }
 }

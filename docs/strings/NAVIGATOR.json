@@ -30,8 +30,8 @@
   "ambiguous_entries": 1,
   "excluded_entries": 38,
   "game_decisions": {
-   "INLINE_STRING": 340,
-   "GLOBAL_CHAR_ARRAY": 7
+   "INLINE_STRING": 342,
+   "GLOBAL_CHAR_ARRAY": 5
   },
   "ambiguous_decisions": {
    "GLOBAL_CHAR_ARRAY": 1
@@ -3216,11 +3216,11 @@
    "kind": "string",
    "text": "sun",
    "length": 3,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
-   "symbol": "g_sunEntityName",
+   "symbol": null,
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -3235,11 +3235,11 @@
    "kind": "string",
    "text": "ffl",
    "length": 3,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
-   "symbol": "g_eventFormatFfl",
+   "symbol": null,
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,

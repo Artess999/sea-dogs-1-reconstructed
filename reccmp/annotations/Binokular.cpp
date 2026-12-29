@@ -42,6 +42,8 @@
 // LIBRARY: Binokular 0x10001451 SYMBOL
 // __DllMainCRTStartup@12
 
+// STRING: Binokular 0x10007030
+// "Binokular2.tf"
 // VTABLE: Binokular 0x10006098
 class BINOKULAR {};
 // VTABLE: Binokular 0x100060bc

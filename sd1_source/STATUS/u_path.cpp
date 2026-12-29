@@ -3,6 +3,9 @@
 #include <string.h>
 #include "STATUS.h"
 
+extern char g_strFormatInt4_0[12];
+extern char g_strFormatInt2_5[6];
+
 // 0x1000FEF0
 const char *__fastcall FindMarker(const char *text, const char *marker)
 {
@@ -423,7 +426,7 @@ void LOCALIZED_PATH::GetRect(const char *app, const char *key, int *out)
     }
 
     int left, top, width, height;
-    sscanf(tmp, "%d,%d,%d,%d", &left, &top, &width, &height);
+    sscanf(tmp, g_strFormatInt4_0, &left, &top, &width, &height);
     out[0] = left;
     out[1] = top;
     out[2] = width + left;
@@ -461,7 +464,7 @@ void LOCALIZED_PATH::GetRectEx(const char *app, const char *key, int *out, float
     }
 
     int left, top, width, height;
-    sscanf(tmp, "%d,%d,%d,%d", &left, &top, &width, &height);
+    sscanf(tmp, g_strFormatInt4_0, &left, &top, &width, &height);
     out[0] = (int)((double)left * sx);
     out[1] = (int)((double)top * sy);
     out[2] = (int)((double)(width + left) * sx);
@@ -535,7 +538,7 @@ int LOCALIZED_PATH::GetPair(const char *app, const char *key, int *out)
         }
         strcpy(tmp, expanded);
     }
-    return sscanf(tmp, "%d,%d", out, out + 1);
+    return sscanf(tmp, g_strFormatInt2_5, out, out + 1);
 }
 
 // 0x10010FB0
@@ -567,7 +570,7 @@ void LOCALIZED_PATH::GetPairScaled(const char *app, const char *key, int *out, f
         }
         strcpy(tmp, expanded);
     }
-    sscanf(tmp, "%d,%d", out, out + 1);
+    sscanf(tmp, g_strFormatInt2_5, out, out + 1);
     // Reference bug: the shipped function takes sy but scales both axes by sx.
     // Keep this behavior to match the original binary.
     out[0] = (int)((double)out[0] * sx);

@@ -59,6 +59,10 @@
 // LIBRARY: SHADER 0x10002659 SYMBOL
 // _DllMain@12
 
+// STRING: SHADER 0x10007030
+// "toolbar\\white-zapolnenie.tf"
+// STRING: SHADER 0x1000704c
+// "shader"
 // GLOBAL: SHADER 0x100077d0
 TEXTURED_FACE g_face[5];
 // GLOBAL: SHADER 0x10007878

@@ -133,18 +133,21 @@ The other 36 module rows and the four vtables are raw 100:
 
 ## Data annotations
 
-The 4 background texture, 4 list texture and 9 format strings are inline
-literals catalogued as `STRING` markers at their reference addresses
-(0x1000A030..0x1000A0C0). Four `GLOBAL` variables remain and MATCH in
-`datacmp`: pointer array `g_widgetNames` 0xA0C0, `g_wsBackground` 0xA0C8,
-`g_wsList` 0xA0D8, and `g_windowName` (uninitialized char[260]) at 0xA984..
-(source symbol lands at 0xA980; reference 0x1000A984 is inside the all-zero
-module bss range and compares equal). Both widget name slots stay `char[]`
-globals: `CreateWidget` compares the `g_widgetNames` table end against
-`g_wsBackground` in the reference layout, and converting either/both to
-literals puts `"ws_list"` at the table end, regressing
-`XWINDOWS::CreateWidget` 1.0 -> 0.9884. Keeping both globals is the
-consistent layout-preserving form.
+The 4 background texture, 4 list texture, 2 widget-name strings and 9 format
+strings are inline literals catalogued as `STRING` markers at their reference
+addresses (0x1000A030..0x1000A0D8). Two `GLOBAL` variables remain and MATCH in
+`datacmp`: pointer array `g_widgetNames` 0xA0C0 and `g_windowName`
+(uninitialized char[260]) at 0xA984.. (source symbol lands at 0xA980; reference
+0x1000A984 is inside the all-zero module bss range and compares equal).
+
+The target flags are `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`: `/Od` clears the
+default `/O2` `/Gf` string pooling while the following flags keep the `/O2`
+optimizations. The reference `.data` string block keeps duplicates and source
+order (`ws_background` immediately after the two-slot `g_widgetNames` table,
+then `ws_list`), which `/Gf` pooling would reverse/reorder under COMDAT and
+make `CreateWidget`'s table-end bound resolve to `"ws_list"` (matching
+1.0 -> 0.9884). With `/Gf` off the natural literal table matches every row
+unchanged (sum 41.3999216, `CreateWidget` 1.0, accepted `.rdata` size equal).
 
 The accepted `.rdata` is 0x981 bytes, equal to the reference; module block at
 0x10009098..0x1000914c has the same offsets, vtable slot structure and float

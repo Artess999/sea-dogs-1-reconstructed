@@ -432,12 +432,12 @@ long CMainMap::GetNationFromLayer(long layer, long x, long z, long near_island, 
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logGetNationFromLayer);
+        g_log->AppendTrace((void *)g_logGetNationFromLayer);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logGetNationFromLayer);
+        g_log->AppendTrace((void *)g_logGetNationFromLayer);
         throw;
     }
 }
@@ -688,12 +688,12 @@ BOOL CMainMap::GetWar(long exist_layer, long x, long y, long first_nation, long 
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace(g_logGetWar);
+        g_log->AppendTrace((void *)g_logGetWar);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace(g_logGetWar);
+        g_log->AppendTrace((void *)g_logGetWar);
         throw;
     }
 }

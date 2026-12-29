@@ -403,13 +403,18 @@ reference rotation; the 93.33 form is kept as a documented block-layout residue.
 - `datacmp --all --verbose`: 7 variables, 0 issues (including the
   `m_buffer` 0x4097 layout change has the same overall class offsets); the 278
   other file-scope `char[]` string globals are inline literals with 286
-  `STRING` markers. `g_menuDeleteLabel` stays `GLOBAL`: converting it regresses
-  `ACTION_EDITOR::BuildMenu` 1.0 -> 0.9907407 because the `g_menuStrings`
-  pointer-table end resolves to `" Delete "` in the reference but to `"CLOSE"`
-  in our literal pool. `g_fileName` is skipped as a mutable buffer (empty
-  literal).
+  `STRING` markers. `g_menuStrings` is defined in its own data TU
+  (`sd1_source/ACTION_EDITOR/0a_menu.cpp`, compiled/linked after `0_data.cpp`
+  and before `ACTION_EDITOR.cpp`) as the clean literal table
+  `{" Delete ", " Save ", " New ", " Exit "}`; `" Delete "` at `0x1000a5b0`
+  is a `STRING` literal, not a global array. Keeping the table in `0_data.cpp`
+  makes its end resolve to `"CLOSE"` (`BuildMenu` 0.9907407), moving it into
+  `ACTION_EDITOR.cpp` adds a `BuildQuests` scheduling regression, while the
+  separate data TU reproduces the reference `.data` layout and keeps every row
+  at baseline (`BuildMenu` 1.0, `BuildQuests` 1.0, rows 47/47, sum 49.933333).
+  `g_fileName` is skipped as a mutable buffer (empty literal).
 - All module data/string/global markers remain in `reccmp/annotations/ACTION_EDITOR.cpp`;
-  no new module bodies were added (5 TUs unchanged; no new helper methods).
+  no new module bodies were added (6 TUs, the new `0a_menu.cpp` data TU; no new helper methods).
 - `tools/recon/targets.json` has unrelated unstaged working-tree formatting
   changes; only ACTION_EDITOR source/header, `action_quest.cpp`,
   `reccmp/annotations/ACTION_EDITOR.cpp` (unchanged) and this note belong to

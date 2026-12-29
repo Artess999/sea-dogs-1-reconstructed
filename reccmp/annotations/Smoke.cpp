@@ -106,6 +106,16 @@ const char s_processMessageName[45];
 void * _TI1H;
 // GLOBAL: Smoke 0x10009030
 long g_fireFortTexture;
+// STRING: Smoke 0x10009034
+// "fortfire"
+// STRING: Smoke 0x10009040
+// "fire_fort.tf"
+// STRING: Smoke 0x10009050
+// "smoke_n.tf"
+// STRING: Smoke 0x1000905c
+// "coordinator"
+// STRING: Smoke 0x10009068
+// "coordinator"
 // GLOBAL: Smoke 0x10009860
 SOUND_API * g_soundService;
 // GLOBAL: Smoke 0x10009864

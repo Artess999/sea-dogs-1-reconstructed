@@ -54,6 +54,10 @@
 // LIBRARY: shelf 0x10003261 SYMBOL
 // _DllMain@12
 
+// STRING: shelf 0x10008030
+// "shelf.tf"
+// STRING: shelf 0x1000803c
+// "ISLAND"
 // GLOBAL: shelf 0x100087d0
 CVECTOR g_zero;
 // GLOBAL: shelf 0x100087e0

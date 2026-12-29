@@ -710,8 +710,8 @@ int g_dead40c;
 // "%s"
 // STRING: TARGET 0x1000e524
 // "filename"
-// STRING: TARGET 0x1000e530
-// "0"
+// GLOBAL: TARGET 0x1000e530
+char g_strDefaultFieldValue[2];
 // STRING: TARGET 0x1000e534
 // "RESOURCE\\WORLDS\\items.idf"
 // STRING: TARGET 0x1000e550
@@ -863,6 +863,8 @@ int g_dead40c;
 
 // Data: BSS globals.
 
+// GLOBAL: TARGET 0x1000ea12
+char g_strSpace[2];
 // GLOBAL: TARGET 0x1000f540
 TARGET_DEFAULT Default;
 // GLOBAL: TARGET 0x1000f870

@@ -750,8 +750,8 @@ char * g_questTypes[5];
 char * g_ranks[7];
 // GLOBAL: QUEST_EDITOR 0x1000b5d0
 char * g_menuStrings[4];
-// GLOBAL: QUEST_EDITOR 0x1000b5e0
-char g_questTypeNoCondition[13];
+// STRING: QUEST_EDITOR 0x1000b5e0
+// "NO CONDITION"
 // STRING: QUEST_EDITOR 0x1000b5f0
 // "OBTAIN"
 // STRING: QUEST_EDITOR 0x1000b5f8
@@ -1106,14 +1106,14 @@ char g_questTypeNoCondition[13];
 // "%s"
 // STRING: QUEST_EDITOR 0x1000bb90
 // "s"
-// STRING: QUEST_EDITOR 0x1000bb94
-// "%s\\%s"
-// STRING: QUEST_EDITOR 0x1000bb9c
-// "%s\\%s"
-// STRING: QUEST_EDITOR 0x1000bba4
-// "%s\\%s"
-// STRING: QUEST_EDITOR 0x1000bbac
-// "%s\\%s"
+// GLOBAL: QUEST_EDITOR 0x1000bb94
+char g_questPathFormatCreate[6];
+// GLOBAL: QUEST_EDITOR 0x1000bb9c
+char g_questPathFormatOpen[6];
+// GLOBAL: QUEST_EDITOR 0x1000bba4
+char g_questPathFormatHeaderRead[6];
+// GLOBAL: QUEST_EDITOR 0x1000bbac
+char g_questPathFormatHeaderWrite[6];
 // STRING: QUEST_EDITOR 0x1000bbb4
 // "%s\\%s"
 // STRING: QUEST_EDITOR 0x1000bbbc

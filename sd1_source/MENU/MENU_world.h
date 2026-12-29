@@ -25,7 +25,7 @@
 
 inline const char *WORLD_DATA::GetField(int index, const char *name)
 {
-    strcpy(m_scratch, "0");
+    strcpy(m_scratch, g_str0);
     const char *value = m_idf.FindField(index, name);
     if (!value)
         return m_scratch;

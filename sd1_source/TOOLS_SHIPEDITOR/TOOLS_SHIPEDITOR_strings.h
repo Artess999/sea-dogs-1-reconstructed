@@ -4,4 +4,7 @@
 extern int g_eventOwner;
 extern char *g_months[12];
 
+extern char g_strZero[2];
+extern char g_strShipFilePattern[21];
+extern char g_strFormatS[2];
 #endif

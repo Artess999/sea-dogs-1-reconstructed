@@ -1,6 +1,10 @@
 #include <windows.h>
 #include "api2d.h"
 #include "STATUS.h"
+char g_strFormatInt4_0[12] = "%d,%d,%d,%d";           // 0x100233e4
+char g_strFormatInt2_5[6] = "%d,%d";                  // 0x10023400
+char g_strTokenDelimiters[17] = ".,;:\"'()^%$!?<>&";  // 0x10023358
+char g_strZero[2] = "0";                              // 0x100216dc
 
 // Module string data, in reference order.
 

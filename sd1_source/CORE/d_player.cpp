@@ -474,7 +474,7 @@ BOOL CORE_SCRIPT::LoadRecordAt(int index)
         return 0;
     DWORD read;
     HANDLE h;
-    wsprintfA(m_fullPath, "%s\\%s", m_basePath, m_fileName);
+    wsprintfA(m_fullPath, g_scriptRecordPathFormat, m_basePath, m_fileName);
     h = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (h == INVALID_HANDLE_VALUE)
         return 0;
@@ -557,7 +557,7 @@ int CORE_SCRIPT::LoadRecordByName(char *name)
     }
     if (!header)
         goto fail;
-    wsprintfA(m_fullPath, "%s\\%s", m_basePath, m_fileName);
+    wsprintfA(m_fullPath, g_scriptRecordPathFormat, m_basePath, m_fileName);
     h = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (h == INVALID_HANDLE_VALUE)
         goto fail;

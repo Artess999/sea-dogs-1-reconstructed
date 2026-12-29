@@ -18,8 +18,8 @@ int G04_INI_FILE::Parse(ENGINE_CONFIG *config)
     config->windowWidth = 640;
     config->windowHeight = 480;
     config->textureDetail = 1;
-    strcpy(config->moduleName, g_strIniValueCore);
-    strcpy(config->language, g_strIniValueEnglish);
+    strcpy(config->moduleName, "core");
+    strcpy(config->language, "ENGLISH");
 
     HANDLE hFile = CreateFileA(m_fileName, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (hFile == INVALID_HANDLE_VALUE)

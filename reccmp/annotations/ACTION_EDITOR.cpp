@@ -721,8 +721,8 @@ QUEST_RESOURCE g_resources[26];
 // "*.ani"
 // GLOBAL: ACTION_EDITOR 0x1000a5a0
 char * g_menuStrings[4];
-// GLOBAL: ACTION_EDITOR 0x1000a5b0
-char g_menuDeleteLabel[9];
+// STRING: ACTION_EDITOR 0x1000a5b0
+// " Delete "
 // STRING: ACTION_EDITOR 0x1000a5bc
 // " Save "
 // STRING: ACTION_EDITOR 0x1000a5c4
@@ -1049,8 +1049,8 @@ char g_menuDeleteLabel[9];
 // "%s\\%s"
 // STRING: ACTION_EDITOR 0x1000aaac
 // "%s\\%s"
-// STRING: ACTION_EDITOR 0x1000aab4
-// "%s\\%s"
+// GLOBAL: ACTION_EDITOR 0x1000aab4
+char g_questPathFormatHeader[6];
 // STRING: ACTION_EDITOR 0x1000aabc
 // "%s\\%s"
 // STRING: ACTION_EDITOR 0x1000aac4

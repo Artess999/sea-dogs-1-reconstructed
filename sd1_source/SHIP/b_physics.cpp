@@ -11,6 +11,9 @@
 #include "SHIP.h"
 #include "sea_entity.h"
 
+static const char g_traceShipUpdate[] = "SHIP::Update(SHIP_STATE *state, CVECTOR *wind, float dtime)";
+static const char g_traceShipWaveMotion[] = "SHIP::WaveMotion(float ftime)";
+
 static inline float ShipVectorLength(const CVECTOR *vec)
 {
     return (float)sqrt(vec->x * vec->x + vec->y * vec->y + vec->z * vec->z);
@@ -113,12 +116,12 @@ int SHIP::Update(SHIP_STATE *state, CVECTOR *wind, float dtime)
     catch (int exceptionCode)
     {
         g_log->AppendTrace((void *)exceptionCode);
-        g_log->AppendTrace((void *)"SHIP::Update(SHIP_STATE *state, CVECTOR *wind, float dtime)");
+        g_log->AppendTrace((void *)g_traceShipUpdate);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"SHIP::Update(SHIP_STATE *state, CVECTOR *wind, float dtime)");
+        g_log->AppendTrace((void *)g_traceShipUpdate);
         throw;
     }
     return state->m_sailLevel;
@@ -227,12 +230,12 @@ void SHIP::WaveMotion(float ftime)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace((void *)"SHIP::WaveMotion(float ftime)");
+        g_log->AppendTrace((void *)g_traceShipWaveMotion);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"SHIP::WaveMotion(float ftime)");
+        g_log->AppendTrace((void *)g_traceShipWaveMotion);
         throw;
     }
 }

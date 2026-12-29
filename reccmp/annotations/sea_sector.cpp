@@ -54,6 +54,92 @@
 // LIBRARY: sea_sector 0x10003ebd SYMBOL
 // _DllMain@12
 
+// STRING: sea_sector 0x100090e0
+// "ship"
+// STRING: sea_sector 0x100090e8
+// "alphablender"
+// STRING: sea_sector 0x100090f8
+// "explosion_x"
+// STRING: sea_sector 0x10009104
+// "fountain"
+// STRING: sea_sector 0x10009110
+// "fish"
+// STRING: sea_sector 0x10009118
+// "ballistic"
+// STRING: sea_sector 0x10009124
+// "canclouds"
+// STRING: sea_sector 0x10009130
+// "explosion"
+// STRING: sea_sector 0x1000913c
+// "alphablender"
+// STRING: sea_sector 0x1000914c
+// "explosion_x"
+// STRING: sea_sector 0x10009158
+// "explosion_x"
+// STRING: sea_sector 0x10009164
+// "camera_follow"
+// STRING: sea_sector 0x10009174
+// "sea"
+// STRING: sea_sector 0x10009178
+// "a"
+// STRING: sea_sector 0x1000917c
+// "errors.err"
+// STRING: sea_sector 0x10009188
+// "sea_id < 0\n"
+// STRING: sea_sector 0x10009194
+// "shelf"
+// STRING: sea_sector 0x1000919c
+// "touch"
+// STRING: sea_sector 0x100091a4
+// "plane"
+// STRING: sea_sector 0x100091ac
+// "coordinator"
+// STRING: sea_sector 0x100091b8
+// "sky"
+// STRING: sea_sector 0x100091bc
+// "sun"
+// STRING: sea_sector 0x100091c0
+// "navigator"
+// STRING: sea_sector 0x100091cc
+// "squad_control"
+// STRING: sea_sector 0x100091dc
+// "fountain"
+// STRING: sea_sector 0x100091e8
+// "fish"
+// STRING: sea_sector 0x100091f0
+// "ballistic"
+// STRING: sea_sector 0x100091fc
+// "canclouds"
+// STRING: sea_sector 0x10009208
+// "explosion"
+// STRING: sea_sector 0x10009214
+// "sea"
+// STRING: sea_sector 0x10009218
+// "Cannonballs"
+// STRING: sea_sector 0x10009224
+// "l"
+// STRING: sea_sector 0x10009228
+// "ll"
+// STRING: sea_sector 0x1000922c
+// "l"
+// STRING: sea_sector 0x10009230
+// "s"
+// STRING: sea_sector 0x10009234
+// "s"
+// STRING: sea_sector 0x10009238
+// "s"
+// STRING: sea_sector 0x1000923c
+// "s"
+// STRING: sea_sector 0x10009240
+// "l"
+// STRING: sea_sector 0x10009244
+// "l"
+// STRING: sea_sector 0x10009248
+// "sun"
+// STRING: sea_sector 0x1000924c
+// "s"
+// STRING: sea_sector 0x10009250
+// "l"
 // VTABLE: sea_sector 0x100080b8
 // class Entity {};
 // VTABLE: sea_sector 0x100080dc

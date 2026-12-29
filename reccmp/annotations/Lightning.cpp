@@ -64,6 +64,10 @@
 // LIBRARY: Lightning 0x100023c3 SYMBOL
 // __DllMainCRTStartup@12
 
+// STRING: Lightning 0x10008030
+// "lightning.tf"
+// STRING: Lightning 0x10008040
+// "thunder"
 // VTABLE: Lightning 0x10007098
 // class GAME_ENTITY {};
 // VTABLE: Lightning 0x100070c4

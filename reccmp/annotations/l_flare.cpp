@@ -55,6 +55,8 @@
 
 // GLOBAL: l_flare 0x10007030
 LFLARE_RECORD g_records[17];
+// STRING: l_flare 0x1000720c
+// "lensflare%d.tf"
 
 // VTABLE: l_flare 0x100060a0
 // class GAME_ENTITY {};

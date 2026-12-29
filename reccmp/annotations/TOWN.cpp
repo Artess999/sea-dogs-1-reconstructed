@@ -308,8 +308,8 @@
 // "%s"
 // STRING: TOWN 0x1001b54c
 // "filename"
-// STRING: TOWN 0x1001b558
-// "0"
+// GLOBAL: TOWN 0x1001b558
+char g_strZero[2];
 // STRING: TOWN 0x1001b55c
 // "RESOURCE\\WORLDS\\items.idf"
 // STRING: TOWN 0x1001b578
@@ -1578,6 +1578,8 @@ int g_currentSurface;
 char g_assetDelimiter;
 // GLOBAL: TOWN 0x1001d030
 dword dword_1001D030;
+// GLOBAL: TOWN 0x1001d06e
+char g_strSpace[2];
 // GLOBAL: TOWN 0x1001dbc0
 char g_emptyWeaponPrefix[4];
 // GLOBAL: TOWN 0x1001dbc4

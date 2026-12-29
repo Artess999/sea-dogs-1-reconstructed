@@ -375,7 +375,7 @@ long LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                         {
                             if (!m_slots[0].iface || m_slots[0].iface->FindEntityByName("dialog_terminal", 0) <= 0)
                             {
-                                SetCoreMenu(this, "menu", 1);
+                                SetCoreMenu(this, g_menuEsc, 1);
                             }
                         }
                         return 0;
@@ -385,7 +385,7 @@ long LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                             case 20:
                                 if (m_mode != 1 && m_mode != 2)
                                 {
-                                    SetCoreMenu(this, "status", 1);
+                                    SetCoreMenu(this, g_menuStatus, 1);
                                 }
                                 break;
                             case 22:

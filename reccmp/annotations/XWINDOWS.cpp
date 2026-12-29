@@ -141,10 +141,10 @@
 // "l"
 // GLOBAL: XWINDOWS 0x1000a0c0
 char * g_widgetNames[2];
-// GLOBAL: XWINDOWS 0x1000a0c8
-char g_wsBackground[14];
-// GLOBAL: XWINDOWS 0x1000a0d8
-char g_wsList[8];
+// STRING: XWINDOWS 0x1000a0c8
+// "ws_background"
+// STRING: XWINDOWS 0x1000a0d8
+// "ws_list"
 // GLOBAL: XWINDOWS 0x1000a984
 char g_windowName[260];
 

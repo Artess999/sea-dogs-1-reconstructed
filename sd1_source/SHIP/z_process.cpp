@@ -7,6 +7,8 @@
 #define CVECTOR_INLINE_CTOR
 #include "SHIP.h"
 
+static const char g_traceShipProcessMessage[] = "SHIP::ProcessMessage(BYTE* pData)";
+
 // Helper view for the six-dword date record passed in message 0x668 payload[0].
 // Only +0x04..+0x14 are read by the reference body.
 struct SHIP_DATE_PAYLOAD
@@ -175,7 +177,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                                 active = false;
                                 break;
                         }
-                        m_api->Send_Message(0x15, m_entries[coordinatorEntryIndex].m_entityId, 0, (char *)"l",
+                        m_api->Send_Message(0x15, m_entries[coordinatorEntryIndex].m_entityId, 0, g_strFormatLong,
                                             active ? 4097 : 4098);
                         m_api->Send_Message(0x15, m_entries[coordinatorEntryIndex].m_entityId, 0, (char *)"l", 4103);
                     }
@@ -723,7 +725,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                                 active = false;
                                 break;
                         }
-                        m_api->Send_Message(0x15, m_entries[sailStateEntryIndex].m_entityId, 0, (char *)"l",
+                        m_api->Send_Message(0x15, m_entries[sailStateEntryIndex].m_entityId, 0, g_strFormatLong,
                                             active ? 4097 : 4098);
                     }
                 }
@@ -737,12 +739,12 @@ long SHIP::ProcessMessage(BYTE *pData)
     catch (int exceptionCode)
     {
         g_log->AppendTrace((void *)exceptionCode);
-        g_log->AppendTrace((void *)"SHIP::ProcessMessage(BYTE* pData)");
+        g_log->AppendTrace((void *)g_traceShipProcessMessage);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"SHIP::ProcessMessage(BYTE* pData)");
+        g_log->AppendTrace((void *)g_traceShipProcessMessage);
         throw;
     }
 }

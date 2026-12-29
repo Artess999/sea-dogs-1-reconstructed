@@ -305,7 +305,7 @@ void OptionsWindow::Show()
     g_vapi->ChangeMode(&g_optionSettings, 0);
     g_optionFlags &= ~4;
     char Buffer[256];
-    sprintf(Buffer, "%.2f", g_optionGamma);
+    sprintf(Buffer, g_strFormatFloat2, g_optionGamma);
     m_gammaEdit->SetText(Buffer);
     m_ui2d->SetModal(0);
     m_ui2d->Reset();
@@ -627,7 +627,7 @@ void __fastcall OptionsSliderNotify(CButton *button, OptionsWindow *window)
             g_vapi->ChangeMode(&g_optionSettings, 0);
             g_optionFlags &= ~4;
             char Buffer[256];
-            sprintf(Buffer, "%.2f", g_optionGamma);
+            sprintf(Buffer, g_strFormatFloat2, g_optionGamma);
             window->m_gammaEdit->SetText(Buffer);
             break;
         }

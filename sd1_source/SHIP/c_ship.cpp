@@ -12,6 +12,10 @@
 #include "game_views.h"
 #include "alphablender_item.h"
 
+static const char g_traceShipExecuteZeroLogic[] = "SHIP::Execute(...)state.enemy_id:zero logic pointer";
+static const char g_traceShipAdvancedExecute[] = "SHIP::AdvancedExecute(DWORD dtime)";
+static const char g_traceShipCriticalHit[] = "SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)";
+
 struct SHIP_DATE_PAYLOAD
 {
     dword unk_00;
@@ -166,7 +170,7 @@ BOOL SHIP::Init(void *apiPtr)
 //   g_log and rethrow (throw 0 / throw).  Translated as a natural
 //   try/catch around that exact range.
 // - The catch log string is a .rdata literal in the reference:
-//   "SHIP::Execute(...)state.enemy_id:zero logic pointer" (0x1001B227);
+//   g_traceShipExecuteZeroLogic (0x1001B227);
 //   like the other SHIP methods it is written as a literal here.
 // - Uses existing GAME_ENTITY (PLAYER* at +0x50), PLAYER,
 //   SHIP_STATE doubles m_hullRepairFraction/m_plankCredit and dword fields.
@@ -190,12 +194,12 @@ long SHIP::Execute(dword delta)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace((void *)"SHIP::Execute(...)state.enemy_id:zero logic pointer");
+        g_log->AppendTrace((void *)g_traceShipExecuteZeroLogic);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"SHIP::Execute(...)state.enemy_id:zero logic pointer");
+        g_log->AppendTrace((void *)g_traceShipExecuteZeroLogic);
         throw;
     }
 
@@ -336,7 +340,7 @@ long SHIP::Execute(dword delta)
 // - SEH: the reference FuncInfo has one whole-body try block (state-0 range
 //   0x1000483D..0x10005123) with catch(int) and catch(...) handlers that log
 //   via g_log and rethrow (throw 0 / throw).  The catch log string
-//   is the .rdata literal "SHIP::AdvancedExecute(DWORD dtime)"
+//   is the .rdata literal g_traceShipAdvancedExecute
 //   (0x1001B25C), written as a literal here like the other SHIP methods.
 // - The reference event-0x15 query block at [ebp-0x22308] is laid out as an
 //   int goods index followed by four float defaults (0.3f, 0.7f, 0.1f, 0.0f)
@@ -534,12 +538,12 @@ int SHIP::AdvancedExecute(dword dtime)
     catch (int exceptionCode)
     {
         g_log->AppendTrace((void *)exceptionCode);
-        g_log->AppendTrace((void *)"SHIP::AdvancedExecute(DWORD dtime)");
+        g_log->AppendTrace((void *)g_traceShipAdvancedExecute);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"SHIP::AdvancedExecute(DWORD dtime)");
+        g_log->AppendTrace((void *)g_traceShipAdvancedExecute);
         throw;
     }
     return 1;
@@ -606,7 +610,7 @@ long SHIP::ProcessMessage(dword msg, dword key, dword flags)
                                     sailFlag = 0;
                                     break;
                             }
-                            m_api->Send_Message(21, m_entries[entryIndex].m_entityId, 0, (char *)"l",
+                            m_api->Send_Message(21, m_entries[entryIndex].m_entityId, 0, g_strFormatLong,
                                                 sailFlag ? 4097 : 4098);
                         }
                     }
@@ -641,7 +645,7 @@ long SHIP::ProcessMessage(dword msg, dword key, dword flags)
                                     sailFlag = 0;
                                     break;
                             }
-                            m_api->Send_Message(21, m_entries[entryIndex].m_entityId, 0, (char *)"l",
+                            m_api->Send_Message(21, m_entries[entryIndex].m_entityId, 0, g_strFormatLong,
                                                 sailFlag ? 4097 : 4098);
                         }
                     }
@@ -666,7 +670,7 @@ long SHIP::ProcessMessage(dword msg, dword key, dword flags)
 //  - The reference wraps the body in a C++ try/catch: catch(int exceptionCode) logs it and
 //    the function signature then rethrows as throw 0 (SEH __TI1H); catch(...)
 //    logs the signature and rethrows. The signature string is the literal
-//    "SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)" at
+//    g_traceShipCriticalHit at
 //    0x1001b2fc (IDA aShipCriticalhi). There is no named global for it in
 //    SHIP_data.h; like b_physics.cpp, use the literal (or add a global).
 //  - All PLAYER / SHIP_PLAYER_SHIP / GAME_ENTITY / SHIP fields used below
@@ -791,12 +795,12 @@ bool SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace((void *)"SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)");
+        g_log->AppendTrace((void *)g_traceShipCriticalHit);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)");
+        g_log->AppendTrace((void *)g_traceShipCriticalHit);
         throw;
     }
 }

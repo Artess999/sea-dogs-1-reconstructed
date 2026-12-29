@@ -50,6 +50,12 @@
 const float s_rand_scale;
 // GLOBAL: CANCLOUDS 0x10007030
 long g_texture;
+// STRING: CANCLOUDS 0x10007034
+// "coordinator"
+// STRING: CANCLOUDS 0x10007040
+// "coordinator"
+// STRING: CANCLOUDS 0x1000704c
+// "smoke.tf"
 // GLOBAL: CANCLOUDS 0x100077e4
 dword g_eventData;
 

@@ -1687,7 +1687,7 @@
 // reference address order).
 
 // GLOBAL: ENGINE 0x00431240
-char g_strTraceApiBaseConSend[96];
+const char g_strTraceApiBaseConSend[96];
 
 // GLOBAL: ENGINE 0x004312A0
 const float g_f_zero;
@@ -1701,53 +1701,53 @@ const double g_d_zero;
 // GLOBAL: ENGINE 0x004312D0
 const double g_d_one;
 
-// GLOBAL: ENGINE 0x004312E8
-char g_strTraceEngineSpriteLock[28];
+// GLOBAL: ENGINE 0x004312e8
+const char g_strTraceEngineSpriteLock[28];
 
 // GLOBAL: ENGINE 0x0043130C
 const float g_f_half;
 
-// GLOBAL: ENGINE 0x0043135C
-char g_strTraceGeometryLoadFile[47];
+// GLOBAL: ENGINE 0x0043135c
+const char g_strTraceGeometryLoadFile[47];
 
-// GLOBAL: ENGINE 0x004313C8
-char g_strTraceDeleteEntity[47];
+// GLOBAL: ENGINE 0x004313c8
+const char g_strTraceDeleteEntity[47];
 
-// GLOBAL: ENGINE 0x004313F8
-char g_strTraceLayerExecuteServerMessage[42];
+// GLOBAL: ENGINE 0x004313f8
+const char g_strTraceLayerExecuteServerMessage[42];
 
 // GLOBAL: ENGINE 0x00431424
-char g_strTraceLayerProcessMessages[25];
+const char g_strTraceLayerProcessMessages[25];
 
 // GLOBAL: ENGINE 0x00431440
-char g_strTraceLayerExecute[32];
+const char g_strTraceLayerExecute[32];
 
 // GLOBAL: ENGINE 0x00431460
-char g_strTraceLayerExecuteExclusive[41];
+const char g_strTraceLayerExecuteExclusive[41];
 
-// GLOBAL: ENGINE 0x0043148C
-char g_strTraceLayerExecuteNormal[38];
+// GLOBAL: ENGINE 0x0043148c
+const char g_strTraceLayerExecuteNormal[38];
 
-// GLOBAL: ENGINE 0x004314B4
-char g_strTraceLayerProcessEvent[79];
+// GLOBAL: ENGINE 0x004314b4
+const char g_strTraceLayerProcessEvent[79];
 
 // GLOBAL: ENGINE 0x00431504
-char g_strTraceLayerLink[42];
+const char g_strTraceLayerLink[42];
 
 // GLOBAL: ENGINE 0x00431530
-char g_strTraceLayerUnlink[29];
+const char g_strTraceLayerUnlink[29];
 
 // GLOBAL: ENGINE 0x00431550
-char g_strTraceLayerBuildChainList[37];
+const char g_strTraceLayerBuildChainList[37];
 
 // GLOBAL: ENGINE 0x00431578
-char g_strTraceLayerFindRoot[31];
+const char g_strTraceLayerFindRoot[31];
 
 // GLOBAL: ENGINE 0x00431598
-char g_strTraceLayerAddChainNode[35];
+const char g_strTraceLayerAddChainNode[35];
 
-// GLOBAL: ENGINE 0x00431B0C
-char g_strTraceRemoveLight[38];
+// GLOBAL: ENGINE 0x00431b0c
+const char g_strTraceRemoveLight[38];
 
 // GLOBAL: ENGINE 0x00431B50
 const float g_f_depthMask;
@@ -1767,41 +1767,41 @@ const float g_f_areaLimit;
 // GLOBAL: ENGINE 0x00431B88
 const float g_f_neg255;
 
-// STRING: ENGINE 0x00431B8C
-// "SERVER::HardwareRestart()"
+// GLOBAL: ENGINE 0x00431b8c
+const char g_strTraceServerHardwareRestart[26];
 
-// STRING: ENGINE 0x00431BA8
-// "SERVER::Realize()"
+// GLOBAL: ENGINE 0x00431ba8
+const char g_strTraceServerRealize[18];
 
-// STRING: ENGINE 0x00431BBC
-// "SERVER::Realize_Core()"
+// GLOBAL: ENGINE 0x00431bbc
+const char g_strTraceServerRealizeCore[23];
 
-// GLOBAL: ENGINE 0x00431BD4
-char g_strTraceServerRealizeLayers[25];
+// GLOBAL: ENGINE 0x00431bd4
+const char g_strTraceServerRealizeLayers[25];
 
-// STRING: ENGINE 0x00431BF0
-// "SERVER::ProcessSystemMessages()"
+// GLOBAL: ENGINE 0x00431bf0
+const char g_strTraceServerProcessSystemMessages[32];
 
-// STRING: ENGINE 0x00431C10
-// "SERVER::ProcessMessages()"
+// GLOBAL: ENGINE 0x00431c10
+const char g_strTraceServerProcessMessages[26];
 
-// GLOBAL: ENGINE 0x00431C2C
-char g_strTraceExclusiveEntityExecute[36];
+// GLOBAL: ENGINE 0x00431c2c
+const char g_strTraceExclusiveEntityExecute[36];
 
-// GLOBAL: ENGINE 0x00431C50
-char g_strTraceServerExecuteLayers[34];
+// GLOBAL: ENGINE 0x00431c50
+const char g_strTraceServerExecuteLayers[34];
 
-// GLOBAL: ENGINE 0x00431C74
-char g_strTraceSoundExecute[26];
+// GLOBAL: ENGINE 0x00431c74
+const char g_strTraceSoundExecute[26];
 
 // GLOBAL: ENGINE 0x00431CB8
 const float g_mbScale;
 
-// GLOBAL: ENGINE 0x00431CCC
-char g_strTraceEngineCreateTextureName[39];
+// GLOBAL: ENGINE 0x00431ccc
+const char g_strTraceEngineCreateTextureName[39];
 
-// GLOBAL: ENGINE 0x00431CF4
-char g_strTraceEngineCreateTextureFile[35];
+// GLOBAL: ENGINE 0x00431cf4
+const char g_strTraceEngineCreateTextureFile[35];
 
 // GLOBAL: ENGINE 0x00431D1C
 GUID g03_iidTexture2;
@@ -1836,14 +1836,14 @@ GUID g03_clsidFilterGraph;
 // GLOBAL: ENGINE 0x00431DC0
 GUID g03_iidGraphBuilder;
 
-// GLOBAL: ENGINE 0x00431E18
-char g_strProcessorFeaturePresent[26];
+// GLOBAL: ENGINE 0x00431e18
+const char g_strProcessorFeaturePresent[26];
 
-// GLOBAL: ENGINE 0x00431E34
-char g_strKernel32ModuleName[9];
+// GLOBAL: ENGINE 0x00431e34
+const char g_strKernel32ModuleName[9];
 
-// GLOBAL: ENGINE 0x00431E40
-char g_strPositiveExponentZero[6];
+// GLOBAL: ENGINE 0x00431e40
+const char g_strPositiveExponentZero[6];
 
 // GLOBAL: ENGINE 0x00432420
 void * _TI1H;
@@ -1857,10 +1857,10 @@ void * _TI2PAD;
 // STRING: ENGINE 0x00434094
 // "Loading sprite: error -> zero name pointer"
 
-// STRING: ENGINE 0x004340C0
+// STRING: ENGINE 0x004340c0
 // "Creating sprite: [%d x %d]"
 
-// STRING: ENGINE 0x004340DC
+// STRING: ENGINE 0x004340dc
 // "Creating sprite: error -> zero rect pointer"
 
 // STRING: ENGINE 0x00434124
@@ -1881,55 +1881,55 @@ void * _TI2PAD;
 // STRING: ENGINE 0x00434190
 // "DDRAW_DEVICE"
 
-// STRING: ENGINE 0x004341A0
+// STRING: ENGINE 0x004341a0
 // "ANTIALIAS_MODE"
 
-// STRING: ENGINE 0x004341B0
+// STRING: ENGINE 0x004341b0
 // "FOG_MODE"
 
-// STRING: ENGINE 0x004341BC
+// STRING: ENGINE 0x004341bc
 // "SOUND_ON"
 
-// STRING: ENGINE 0x004341C8
+// STRING: ENGINE 0x004341c8
 // "engine.ini"
 
-// STRING: ENGINE 0x004341D4
+// STRING: ENGINE 0x004341d4
 // "DxInit"
 
-// STRING: ENGINE 0x004341DC
+// STRING: ENGINE 0x004341dc
 // "D3D_OK"
 
-// STRING: ENGINE 0x004341E4
+// STRING: ENGINE 0x004341e4
 // "D3DERR_BADMAJORVERSION"
 
-// STRING: ENGINE 0x004341FC
+// STRING: ENGINE 0x004341fc
 // "D3DERR_BADMINORVERSION"
 
 // STRING: ENGINE 0x00434214
 // "D3DERR_DEVICEAGGREGATED"
 
-// STRING: ENGINE 0x0043422C
+// STRING: ENGINE 0x0043422c
 // "D3DERR_EXECUTE_CLIPPED_FAILED"
 
-// STRING: ENGINE 0x0043424C
+// STRING: ENGINE 0x0043424c
 // "D3DERR_EXECUTE_CREATE_FAILED"
 
-// STRING: ENGINE 0x0043426C
+// STRING: ENGINE 0x0043426c
 // "D3DERR_EXECUTE_DESTROY_FAILED"
 
-// STRING: ENGINE 0x0043428C
+// STRING: ENGINE 0x0043428c
 // "D3DERR_EXECUTE_FAILED"
 
-// STRING: ENGINE 0x004342A4
+// STRING: ENGINE 0x004342a4
 // "D3DERR_EXECUTE_LOCK_FAILED"
 
-// STRING: ENGINE 0x004342C0
+// STRING: ENGINE 0x004342c0
 // "D3DERR_EXECUTE_LOCKED"
 
-// STRING: ENGINE 0x004342D8
+// STRING: ENGINE 0x004342d8
 // "D3DERR_EXECUTE_NOT_LOCKED"
 
-// STRING: ENGINE 0x004342F4
+// STRING: ENGINE 0x004342f4
 // "D3DERR_EXECUTE_UNLOCK_FAILED"
 
 // STRING: ENGINE 0x00434314
@@ -1950,40 +1950,40 @@ void * _TI2PAD;
 // STRING: ENGINE 0x00434388
 // "D3DERR_INVALIDPRIMITIVETYPE"
 
-// STRING: ENGINE 0x004343A4
+// STRING: ENGINE 0x004343a4
 // "D3DERR_INVALIDRAMPTEXTURE"
 
-// STRING: ENGINE 0x004343C0
+// STRING: ENGINE 0x004343c0
 // "D3DERR_INVALIDVERTEXTYPE"
 
-// STRING: ENGINE 0x004343DC
+// STRING: ENGINE 0x004343dc
 // "D3DERR_LIGHT_SET_FAILED"
 
-// STRING: ENGINE 0x004343F4
+// STRING: ENGINE 0x004343f4
 // "D3DERR_LIGHTHASVIEWPORT"
 
-// STRING: ENGINE 0x0043440C
+// STRING: ENGINE 0x0043440c
 // "D3DERR_LIGHTNOTINTHISVIEWPORT"
 
-// STRING: ENGINE 0x0043442C
+// STRING: ENGINE 0x0043442c
 // "D3DERR_MATERIAL_CREATE_FAILED"
 
-// STRING: ENGINE 0x0043444C
+// STRING: ENGINE 0x0043444c
 // "D3DERR_MATERIAL_DESTROY_FAILED"
 
-// STRING: ENGINE 0x0043446C
+// STRING: ENGINE 0x0043446c
 // "D3DERR_MATERIAL_GETDATA_FAILED"
 
-// STRING: ENGINE 0x0043448C
+// STRING: ENGINE 0x0043448c
 // "D3DERR_MATERIAL_SETDATA_FAILED"
 
-// STRING: ENGINE 0x004344AC
+// STRING: ENGINE 0x004344ac
 // "D3DERR_MATRIX_CREATE_FAILED"
 
-// STRING: ENGINE 0x004344C8
+// STRING: ENGINE 0x004344c8
 // "D3DERR_MATRIX_DESTROY_FAILED"
 
-// STRING: ENGINE 0x004344E8
+// STRING: ENGINE 0x004344e8
 // "D3DERR_MATRIX_GETDATA_FAILED"
 
 // STRING: ENGINE 0x00434508
@@ -1998,22 +1998,22 @@ void * _TI2PAD;
 // STRING: ENGINE 0x00434558
 // "D3DERR_NOVIEWPORTS"
 
-// STRING: ENGINE 0x0043456C
+// STRING: ENGINE 0x0043456c
 // "D3DERR_SCENE_BEGIN_FAILED"
 
 // STRING: ENGINE 0x00434588
 // "D3DERR_SCENE_END_FAILED"
 
-// STRING: ENGINE 0x004345A0
+// STRING: ENGINE 0x004345a0
 // "D3DERR_SCENE_IN_SCENE"
 
-// STRING: ENGINE 0x004345B8
+// STRING: ENGINE 0x004345b8
 // "D3DERR_SCENE_NOT_IN_SCENE"
 
-// STRING: ENGINE 0x004345D4
+// STRING: ENGINE 0x004345d4
 // "D3DERR_SETVIEWPORTDATA_FAILED"
 
-// STRING: ENGINE 0x004345F4
+// STRING: ENGINE 0x004345f4
 // "D3DERR_SURFACENOTINVIDMEM"
 
 // STRING: ENGINE 0x00434610
@@ -2031,25 +2031,25 @@ void * _TI2PAD;
 // STRING: ENGINE 0x00434688
 // "D3DERR_TEXTURE_LOAD_FAILED"
 
-// STRING: ENGINE 0x004346A4
+// STRING: ENGINE 0x004346a4
 // "D3DERR_TEXTURE_LOCK_FAILED"
 
-// STRING: ENGINE 0x004346C0
+// STRING: ENGINE 0x004346c0
 // "D3DERR_TEXTURE_LOCKED"
 
-// STRING: ENGINE 0x004346D8
+// STRING: ENGINE 0x004346d8
 // "D3DERR_TEXTURE_NO_SUPPORT"
 
-// STRING: ENGINE 0x004346F4
+// STRING: ENGINE 0x004346f4
 // "D3DERR_TEXTURE_NOT_LOCKED"
 
 // STRING: ENGINE 0x00434710
 // "D3DERR_TEXTURE_SWAP_FAILED"
 
-// STRING: ENGINE 0x0043472C
+// STRING: ENGINE 0x0043472c
 // "D3DERR_TEXTURE_UNLOCK_FAILED"
 
-// STRING: ENGINE 0x0043474C
+// STRING: ENGINE 0x0043474c
 // "D3DERR_VIEWPORTDATANOTSET"
 
 // STRING: ENGINE 0x00434768
@@ -2058,85 +2058,85 @@ void * _TI2PAD;
 // STRING: ENGINE 0x00434784
 // "D3DERR_ZBUFF_NEEDS_SYSTEMMEMORY"
 
-// STRING: ENGINE 0x004347A4
+// STRING: ENGINE 0x004347a4
 // "D3DERR_ZBUFF_NEEDS_VIDEOMEMORY"
 
-// STRING: ENGINE 0x004347C4
+// STRING: ENGINE 0x004347c4
 // "UNKNOWN ERROR"
 
-// STRING: ENGINE 0x004347D4
+// STRING: ENGINE 0x004347d4
 // "The request completed successfully"
 
-// STRING: ENGINE 0x004347F8
+// STRING: ENGINE 0x004347f8
 // "The object has already been initialized"
 
 // STRING: ENGINE 0x00434820
 // "A DirectDrawClipper object is attached to a source surface that has passed into a call to the IDirectDrawSurface3::BltFast method"
 
-// STRING: ENGINE 0x004348A4
+// STRING: ENGINE 0x004348a4
 // "A surface cannot be attached to another requested surface"
 
-// STRING: ENGINE 0x004348E0
+// STRING: ENGINE 0x004348e0
 // "A surface cannot be detached from another requested surface"
 
-// STRING: ENGINE 0x0043491C
+// STRING: ENGINE 0x0043491c
 // "Windows cannot create any more device contexts (DCs)"
 
 // STRING: ENGINE 0x00434954
 // "Primary and 3-D surfaces, or surfaces that are implicitly created, cannot be duplicated"
 
-// STRING: ENGINE 0x004349AC
+// STRING: ENGINE 0x004349ac
 // "Access to this surface is refused because an attempt was made to lock the primary surface without DCI support"
 
-// STRING: ENGINE 0x00434A1C
+// STRING: ENGINE 0x00434a1c
 // "An attempt to page lock a surface failed. Page lock will not work on a display-memory surface or an emulated primary surface"
 
-// STRING: ENGINE 0x00434A9C
+// STRING: ENGINE 0x00434a9c
 // "An attempt to page unlock a surface failed. Page unlock will not work on a display-memory surface or an emulated primary surface"
 
-// STRING: ENGINE 0x00434B20
+// STRING: ENGINE 0x00434b20
 // "An attempt was made to set a clip list for a DirectDrawClipper object that is already monitoring a window handle"
 
-// STRING: ENGINE 0x00434B94
+// STRING: ENGINE 0x00434b94
 // "No source color key is specified for this operation"
 
-// STRING: ENGINE 0x00434BC8
+// STRING: ENGINE 0x00434bc8
 // "No support is currently available"
 
-// STRING: ENGINE 0x00434BEC
+// STRING: ENGINE 0x00434bec
 // "A device context (DC) has already been returned for this surface. Only one DC can be retrieved for each surface"
 
-// STRING: ENGINE 0x00434C5C
+// STRING: ENGINE 0x00434c5c
 // "Surfaces created by one direct draw device cannot be used directly by another direct draw device"
 
-// STRING: ENGINE 0x00434CC0
+// STRING: ENGINE 0x00434cc0
 // "A DirectDraw object representing this driver has already been created for this process"
 
-// STRING: ENGINE 0x00434D18
+// STRING: ENGINE 0x00434d18
 // "An exception was encountered while performing the requested operation"
 
-// STRING: ENGINE 0x00434D60
+// STRING: ENGINE 0x00434d60
 // "An attempt was made to set the cooperative level when it was already set to exclusive"
 
-// STRING: ENGINE 0x00434DB8
+// STRING: ENGINE 0x00434db8
 // "There is an undefined error condition"
 
-// STRING: ENGINE 0x00434DE0
+// STRING: ENGINE 0x00434de0
 // "The height of the provided rectangle is not a multiple of the required alignment"
 
-// STRING: ENGINE 0x00434E34
+// STRING: ENGINE 0x00434e34
 // "The DirectDraw cooperative level window handle has already been set. It cannot be reset while the process has surfaces or palettes created"
 
-// STRING: ENGINE 0x00434EC0
+// STRING: ENGINE 0x00434ec0
 // "DirectDraw is prevented from restoring state because the DirectDraw cooperative level window handle has been subclassed"
 
-// STRING: ENGINE 0x00434F38
+// STRING: ENGINE 0x00434f38
 // "The surface cannot be restored because it is an implicitly created surface"
 
-// STRING: ENGINE 0x00434F84
+// STRING: ENGINE 0x00434f84
 // "The primary surface creation request does not match with the existing primary surface"
 
-// STRING: ENGINE 0x00434FDC
+// STRING: ENGINE 0x00434fdc
 // "One or more of the capability bits passed to the callback function are incorrect"
 
 // STRING: ENGINE 0x00435030
@@ -2145,7 +2145,7 @@ void * _TI2PAD;
 // STRING: ENGINE 0x00435068
 // "The globally unique identifier (GUID) passed to the DirectDrawCreate function is not a valid DirectDraw driver identifier. "
 
-// STRING: ENGINE 0x004350E4
+// STRING: ENGINE 0x004350e4
 // "DirectDraw does not support the requested mode. "
 
 // STRING: ENGINE 0x00435118
@@ -2154,22 +2154,22 @@ void * _TI2PAD;
 // STRING: ENGINE 0x00435160
 // "One or more of the parameters passed to the method are incorrect "
 
-// STRING: ENGINE 0x004351A4
+// STRING: ENGINE 0x004351a4
 // "The pixel format was invalid as specified. "
 
-// STRING: ENGINE 0x004351D0
+// STRING: ENGINE 0x004351d0
 // "The position of the overlay on the destination is no longer legal. "
 
 // STRING: ENGINE 0x00435214
 // "The provided rectangle was invalid. "
 
-// STRING: ENGINE 0x0043523C
+// STRING: ENGINE 0x0043523c
 // "The requested operation could not be performed because the surface was of the wrong type. "
 
 // STRING: ENGINE 0x00435298
 // "One or more surfaces are locked, causing the failure of the requested operation. "
 
-// STRING: ENGINE 0x004352EC
+// STRING: ENGINE 0x004352ec
 // "There is more data available than the specified buffer size can hold."
 
 // STRING: ENGINE 0x00435334
@@ -2178,31 +2178,31 @@ void * _TI2PAD;
 // STRING: ENGINE 0x00435360
 // "No alpha acceleration hardware is present or available, causing the failure of the requested operation. "
 
-// STRING: ENGINE 0x004353CC
+// STRING: ENGINE 0x004353cc
 // "No blitter hardware is present. "
 
-// STRING: ENGINE 0x004353F0
+// STRING: ENGINE 0x004353f0
 // "No clip list is available. "
 
-// STRING: ENGINE 0x0043540C
+// STRING: ENGINE 0x0043540c
 // "No DirectDrawClipper object is attached to the surface object. "
 
-// STRING: ENGINE 0x0043544C
+// STRING: ENGINE 0x0043544c
 // "The operation cannot be carried out because no color-conversion hardware is present or available. "
 
-// STRING: ENGINE 0x004354B0
+// STRING: ENGINE 0x004354b0
 // "The surface does not currently have a color key. "
 
-// STRING: ENGINE 0x004354E4
+// STRING: ENGINE 0x004354e4
 // "The operation cannot be carried out because there is no hardware support for the destination color key. "
 
 // STRING: ENGINE 0x00435550
 // "A create function is called without the IDirectDraw2::SetCooperativeLevel method being called. "
 
-// STRING: ENGINE 0x004355B0
+// STRING: ENGINE 0x004355b0
 // "No DC has ever been created for this surface. "
 
-// STRING: ENGINE 0x004355E0
+// STRING: ENGINE 0x004355e0
 // "No DirectDraw raster operation (ROP) hardware is available. "
 
 // STRING: ENGINE 0x00435620
@@ -2211,85 +2211,85 @@ void * _TI2PAD;
 // STRING: ENGINE 0x00435688
 // "DirectDraw support is not possible with the current display driver. "
 
-// STRING: ENGINE 0x004356D0
+// STRING: ENGINE 0x004356d0
 // "Software emulation is not available. "
 
-// STRING: ENGINE 0x004356F8
+// STRING: ENGINE 0x004356f8
 // "The operation requires the application to have exclusive mode, but the application does not have exclusive mode. "
 
-// STRING: ENGINE 0x0043576C
+// STRING: ENGINE 0x0043576c
 // "Flipping visible surfaces is not supported. "
 
-// STRING: ENGINE 0x0043579C
+// STRING: ENGINE 0x0043579c
 // "No GDI is present. "
 
-// STRING: ENGINE 0x004357B0
+// STRING: ENGINE 0x004357b0
 // "Clipper notification requires a window handle, or no window handle has been previously set as the cooperative level window handle. "
 
 // STRING: ENGINE 0x00435834
 // "The operation cannot be carried out because no mipmap texture mapping hardware is present or available. "
 
-// STRING: ENGINE 0x004358A0
+// STRING: ENGINE 0x004358a0
 // "The operation cannot be carried out because no mirroring hardware is present or available. "
 
-// STRING: ENGINE 0x004358FC
+// STRING: ENGINE 0x004358fc
 // "An attempt was made to allocate non-local video memory from a device that does not support non-local video memory."
 
 // STRING: ENGINE 0x00435970
 // "The device does not support optimized surfaces."
 
-// STRING: ENGINE 0x004359A0
+// STRING: ENGINE 0x004359a0
 // "The IDirectDrawSurface3::GetOverlayPosition method is called on an overlay that the IDirectDrawSurface3::UpdateOverlay method has not been called on to establish a destination. "
 
-// STRING: ENGINE 0x00435A54
+// STRING: ENGINE 0x00435a54
 // "The operation cannot be carried out because no overlay hardware is present or available. "
 
-// STRING: ENGINE 0x00435AB0
+// STRING: ENGINE 0x00435ab0
 // "No palette object is attached to this surface. "
 
-// STRING: ENGINE 0x00435AE0
+// STRING: ENGINE 0x00435ae0
 // "There is no hardware support for 16- or 256-color palettes. "
 
-// STRING: ENGINE 0x00435B20
+// STRING: ENGINE 0x00435b20
 // "The operation cannot be carried out because no appropriate raster operation hardware is present or available. "
 
-// STRING: ENGINE 0x00435B90
+// STRING: ENGINE 0x00435b90
 // "The operation cannot be carried out because no rotation hardware is present or available. "
 
-// STRING: ENGINE 0x00435BEC
+// STRING: ENGINE 0x00435bec
 // "The operation cannot be carried out because there is no hardware support for stretching. "
 
-// STRING: ENGINE 0x00435C48
+// STRING: ENGINE 0x00435c48
 // "The DirectDrawSurface object is not using a 4-bit color palette and the requested operation requires a 4-bit color palette. "
 
-// STRING: ENGINE 0x00435CC8
+// STRING: ENGINE 0x00435cc8
 // "The DirectDrawSurface object is not using a 4-bit color index palette and the requested operation requires a 4-bit color index palette. "
 
-// STRING: ENGINE 0x00435D54
+// STRING: ENGINE 0x00435d54
 // "The DirectDrawSurface object is not using an 8-bit color palette and the requested operation requires an 8-bit color palette. "
 
-// STRING: ENGINE 0x00435DD4
+// STRING: ENGINE 0x00435dd4
 // "An overlay component is called for a non-overlay surface. "
 
-// STRING: ENGINE 0x00435E10
+// STRING: ENGINE 0x00435e10
 // "The operation cannot be carried out because no texture-mapping hardware is present or available. "
 
-// STRING: ENGINE 0x00435E74
+// STRING: ENGINE 0x00435e74
 // "An attempt has been made to flip a surface that cannot be flipped. "
 
-// STRING: ENGINE 0x00435EB8
+// STRING: ENGINE 0x00435eb8
 // "The requested item was not found. "
 
-// STRING: ENGINE 0x00435EDC
+// STRING: ENGINE 0x00435edc
 // "An attempt was made to call an interface method of a DirectDraw object created by CoCreateInstance before the object was initialized. "
 
-// STRING: ENGINE 0x00435F64
+// STRING: ENGINE 0x00435f64
 // "The surface is an optimized surface, but it has not yet been allocated any memory."
 
-// STRING: ENGINE 0x00435FB8
+// STRING: ENGINE 0x00435fb8
 // "An attempt is made to unlock a surface that was not locked. "
 
-// STRING: ENGINE 0x00435FF8
+// STRING: ENGINE 0x00435ff8
 // "An attempt is made to page unlock a surface with no outstanding page locks. "
 
 // STRING: ENGINE 0x00436048
@@ -2298,10 +2298,10 @@ void * _TI2PAD;
 // STRING: ENGINE 0x00436080
 // "The operation cannot be carried out because there is no hardware support for vertical blank synchronized operations. "
 
-// STRING: ENGINE 0x004360F8
+// STRING: ENGINE 0x004360f8
 // "The operation to create a z-buffer in display memory or to perform a blit using a z-buffer cannot be carried out because there is no hardware support for z-buffers. "
 
-// STRING: ENGINE 0x004361A0
+// STRING: ENGINE 0x004361a0
 // "The overlay surfaces cannot be z-layered based on the z-order because the hardware does not support z-ordering of overlays. "
 
 // STRING: ENGINE 0x00436220
@@ -2310,7 +2310,7 @@ void * _TI2PAD;
 // STRING: ENGINE 0x00436270
 // "DirectDraw does not have enough memory to perform the operation. "
 
-// STRING: ENGINE 0x004362B4
+// STRING: ENGINE 0x004362b4
 // "DirectDraw does not have enough display memory to perform the operation. "
 
 // STRING: ENGINE 0x00436300
@@ -2322,7 +2322,7 @@ void * _TI2PAD;
 // STRING: ENGINE 0x00436380
 // "The IDirectDrawSurface3::GetOverlayPosition method is called on a hidden overlay. "
 
-// STRING: ENGINE 0x004363D4
+// STRING: ENGINE 0x004363d4
 // "Access to this palette is refused because the palette is locked by another thread. "
 
 // STRING: ENGINE 0x00436428
@@ -2331,25 +2331,25 @@ void * _TI2PAD;
 // STRING: ENGINE 0x00436460
 // "The region passed to the IDirectDrawClipper::GetClipList method is too small. "
 
-// STRING: ENGINE 0x004364B0
+// STRING: ENGINE 0x004364b0
 // "An attempt was made to attach a surface to another surface to which it is already attached. "
 
 // STRING: ENGINE 0x00436510
 // "An attempt was made to make a surface a dependency of another surface to which it is already dependent. "
 
-// STRING: ENGINE 0x0043657C
+// STRING: ENGINE 0x0043657c
 // "Access to the surface is refused because the surface is locked by another thread. "
 
-// STRING: ENGINE 0x004365D0
+// STRING: ENGINE 0x004365d0
 // "Access to the surface is refused because the surface is obscured. "
 
 // STRING: ENGINE 0x00436614
 // "Access to the surface is refused because the surface memory is gone. The DirectDrawSurface object representing this surface should have the IDirectDrawSurface3::Restore method called on it. "
 
-// STRING: ENGINE 0x004366D4
+// STRING: ENGINE 0x004366d4
 // "The requested surface is not attached. "
 
-// STRING: ENGINE 0x004366FC
+// STRING: ENGINE 0x004366fc
 // "The height requested by DirectDraw is too large. "
 
 // STRING: ENGINE 0x00436730
@@ -2358,148 +2358,148 @@ void * _TI2PAD;
 // STRING: ENGINE 0x00436794
 // "The width requested by DirectDraw is too large. "
 
-// STRING: ENGINE 0x004367C8
+// STRING: ENGINE 0x004367c8
 // "The operation is not supported. "
 
-// STRING: ENGINE 0x004367EC
+// STRING: ENGINE 0x004367ec
 // "The FourCC format requested is not supported by DirectDraw. "
 
-// STRING: ENGINE 0x0043682C
+// STRING: ENGINE 0x0043682c
 // "The bitmask in the pixel format requested is not supported by DirectDraw. "
 
 // STRING: ENGINE 0x00436878
 // "The display is currently in an unsupported mode. "
 
-// STRING: ENGINE 0x004368AC
+// STRING: ENGINE 0x004368ac
 // "A vertical blank is in progress. "
 
-// STRING: ENGINE 0x004368D0
+// STRING: ENGINE 0x004368d0
 // "The video port is not active."
 
-// STRING: ENGINE 0x004368F0
+// STRING: ENGINE 0x004368f0
 // "The previous blit operation that is transferring information to or from this surface is incomplete. "
 
 // STRING: ENGINE 0x00436958
 // "This surface cannot be restored because it was created in a different mode. "
 
-// STRING: ENGINE 0x004369A8
+// STRING: ENGINE 0x004369a8
 // "The provided rectangle was not horizontally aligned on a required boundary. "
 
-// STRING: ENGINE 0x004369F8
+// STRING: ENGINE 0x004369f8
 // "Unidentified error"
 
-// STRING: ENGINE 0x00436A0C
+// STRING: ENGINE 0x00436a0c
 // "The request completed successfully"
 
-// STRING: ENGINE 0x00436A30
+// STRING: ENGINE 0x00436a30
 // "The request failed because resources, such as a priority level, were already in use by another caller. "
 
-// STRING: ENGINE 0x00436A98
+// STRING: ENGINE 0x00436a98
 // "The object is already initialized. "
 
-// STRING: ENGINE 0x00436ABC
+// STRING: ENGINE 0x00436abc
 // "The specified wave format is not supported. "
 
-// STRING: ENGINE 0x00436AEC
+// STRING: ENGINE 0x00436aec
 // "The buffer memory has been lost and must be restored. "
 
-// STRING: ENGINE 0x00436B24
+// STRING: ENGINE 0x00436b24
 // "The control (volume, pan, and so forth) requested by the caller is not available. "
 
-// STRING: ENGINE 0x00436B78
+// STRING: ENGINE 0x00436b78
 // "An undetermined error occurred inside the DirectSound subsystem. "
 
-// STRING: ENGINE 0x00436BBC
+// STRING: ENGINE 0x00436bbc
 // "This function is not valid for the current state of this object. "
 
-// STRING: ENGINE 0x00436C00
+// STRING: ENGINE 0x00436c00
 // "An invalid parameter was passed to the returning function. "
 
-// STRING: ENGINE 0x00436C3C
+// STRING: ENGINE 0x00436c3c
 // "The object does not support aggregation. "
 
-// STRING: ENGINE 0x00436C68
+// STRING: ENGINE 0x00436c68
 // "No sound driver is available for use. "
 
-// STRING: ENGINE 0x00436C90
+// STRING: ENGINE 0x00436c90
 // "The requested COM interface is not available. "
 
-// STRING: ENGINE 0x00436CC0
+// STRING: ENGINE 0x00436cc0
 // "Another application has a higher priority level, preventing this call from succeeding "
 
-// STRING: ENGINE 0x00436D18
+// STRING: ENGINE 0x00436d18
 // "The DirectSound subsystem could not allocate sufficient memory to complete the caller's request. "
 
-// STRING: ENGINE 0x00436D7C
+// STRING: ENGINE 0x00436d7c
 // "The caller does not have the priority level required for the function to succeed. "
 
-// STRING: ENGINE 0x00436DD0
+// STRING: ENGINE 0x00436dd0
 // "The IDirectSound::Initialize method has not been called or has not been called successfully before other methods were called. "
 
-// STRING: ENGINE 0x00436E50
+// STRING: ENGINE 0x00436e50
 // "The function called is not supported at this time. "
 
-// STRING: ENGINE 0x00436E84
+// STRING: ENGINE 0x00436e84
 // "Unknown Direct Sound Error"
 
-// STRING: ENGINE 0x00436EA0
+// STRING: ENGINE 0x00436ea0
 // "%s%d%d"
 
 // GLOBAL: ENGINE 0x00436EA8
 static int g_lastGamma;
 
-// STRING: ENGINE 0x00436EAC
+// STRING: ENGINE 0x00436eac
 // "Engine: ERROR MAX_SPRITES"
 
-// STRING: ENGINE 0x00436EC8
+// STRING: ENGINE 0x00436ec8
 // "RESOURCE\\IMAGES\\"
 
-// STRING: ENGINE 0x00436EDC
+// STRING: ENGINE 0x00436edc
 // "Can't open TGA file\n"
 
-// STRING: ENGINE 0x00436EF4
+// STRING: ENGINE 0x00436ef4
 // "\nfile is not a 16 bit"
 
-// STRING: ENGINE 0x00436F0C
+// STRING: ENGINE 0x00436f0c
 // "Engine: ERROR MAX_SPRITES"
 
-// STRING: ENGINE 0x00436F28
+// STRING: ENGINE 0x00436f28
 // "attempt to release system locked sprite"
 
-// STRING: ENGINE 0x00436F50
+// STRING: ENGINE 0x00436f50
 // "attempt to lock system locked sprite"
 
-// STRING: ENGINE 0x00436F78
+// STRING: ENGINE 0x00436f78
 // "RESOURCE\\TEXTURES\\"
 
-// STRING: ENGINE 0x00436F8C
+// STRING: ENGINE 0x00436f8c
 // "Can't open TGA file\n"
 
-// STRING: ENGINE 0x00436FB0
+// STRING: ENGINE 0x00436fb0
 // ".PAX"
 
-// STRING: ENGINE 0x00436FB8
+// STRING: ENGINE 0x00436fb8
 // ".tga"
 
-// STRING: ENGINE 0x00436FC0
+// STRING: ENGINE 0x00436fc0
 // "RESOURCE\\IMAGES\\"
 
-// STRING: ENGINE 0x00436FD4
+// STRING: ENGINE 0x00436fd4
 // ".lay"
 
-// STRING: ENGINE 0x00436FDC
+// STRING: ENGINE 0x00436fdc
 // "RESOURCE\\IMAGES\\"
 
-// STRING: ENGINE 0x00436FF0
+// STRING: ENGINE 0x00436ff0
 // ".fls"
 
-// STRING: ENGINE 0x0043702C
+// STRING: ENGINE 0x0043702c
 // "%sr%d"
 
 // STRING: ENGINE 0x00437034
 // "%s%d%d"
 
-// STRING: ENGINE 0x0043703C
+// STRING: ENGINE 0x0043703c
 // "RESOURCE\\TEXTURES\\"
 
 // STRING: ENGINE 0x00437050
@@ -2508,73 +2508,73 @@ static int g_lastGamma;
 // GLOBAL: ENGINE 0x00437064
 char * g04_iniKeys[17];
 
-// GLOBAL: ENGINE 0x004370A8
-char g_strIniKeyCoreModule[12];
+// STRING: ENGINE 0x004370a8
+// "CORE_MODULE"
 
-// GLOBAL: ENGINE 0x004370B4
-char g_strIniKeyWindowWidth[13];
+// STRING: ENGINE 0x004370b4
+// "WINDOW_WIDTH"
 
-// GLOBAL: ENGINE 0x004370C4
-char g_strIniKeyWindowHeight[14];
+// STRING: ENGINE 0x004370c4
+// "WINDOW_HEIGHT"
 
-// GLOBAL: ENGINE 0x004370D4
-char g_strIniKeyWindowMode[12];
+// STRING: ENGINE 0x004370d4
+// "WINDOW_MODE"
 
-// GLOBAL: ENGINE 0x004370E0
-char g_strIniKeyDdrawDevice[13];
+// STRING: ENGINE 0x004370e0
+// "DDRAW_DEVICE"
 
-// GLOBAL: ENGINE 0x004370F0
-char g_strIniKeyAntialiasMode[15];
+// STRING: ENGINE 0x004370f0
+// "ANTIALIAS_MODE"
 
-// GLOBAL: ENGINE 0x00437100
-char g_strIniKeySoundOn[9];
+// STRING: ENGINE 0x00437100
+// "SOUND_ON"
 
-// GLOBAL: ENGINE 0x0043710C
-char g_strIniKeyMusicOn[9];
+// STRING: ENGINE 0x0043710c
+// "MUSIC_ON"
 
-// GLOBAL: ENGINE 0x00437118
-char g_strIniKeyBpp[4];
+// STRING: ENGINE 0x00437118
+// "BPP"
 
-// GLOBAL: ENGINE 0x0043711C
-char g_strIniKeyGamma[6];
+// STRING: ENGINE 0x0043711c
+// "GAMMA"
 
-// GLOBAL: ENGINE 0x00437124
-char g_strIniKeySoundVol[10];
+// STRING: ENGINE 0x00437124
+// "SOUND_VOL"
 
-// GLOBAL: ENGINE 0x00437130
-char g_strIniKeyMusicVol[10];
+// STRING: ENGINE 0x00437130
+// "MUSIC_VOL"
 
-// GLOBAL: ENGINE 0x0043713C
-char g_strIniKeyTextureDetail[15];
+// STRING: ENGINE 0x0043713c
+// "TEXTURE_DETAIL"
 
-// GLOBAL: ENGINE 0x0043714C
-char g_strIniKeySystemMonitor[15];
+// STRING: ENGINE 0x0043714c
+// "SYSTEM_MONITOR"
 
-// GLOBAL: ENGINE 0x0043715C
-char g_strIniKeySleepTime[11];
+// STRING: ENGINE 0x0043715c
+// "SLEEP_TIME"
 
-// GLOBAL: ENGINE 0x00437168
-char g_strIniKeyEax[4];
+// STRING: ENGINE 0x00437168
+// "EAX"
 
-// GLOBAL: ENGINE 0x0043716C
-char g_strIniKeyLanguage[9];
+// STRING: ENGINE 0x0043716c
+// "LANGUAGE"
 
-// GLOBAL: ENGINE 0x00437178
-char g_strIniValueCore[5];
+// STRING: ENGINE 0x00437178
+// "core"
 
-// GLOBAL: ENGINE 0x00437180
-char g_strIniValueEnglish[8];
+// STRING: ENGINE 0x00437180
+// "ENGLISH"
 
 // STRING: ENGINE 0x00437188
 // "LAYER::CreateEntity(%s)"
 
-// STRING: ENGINE 0x004371A0
+// STRING: ENGINE 0x004371a0
 // "Creating entity: [%s/%s]"
 
-// STRING: ENGINE 0x004371BC
+// STRING: ENGINE 0x004371bc
 // "Entity deleted [%s] HPIO [pE->Init(api)]"
 
-// STRING: ENGINE 0x004371E8
+// STRING: ENGINE 0x004371e8
 // "Entity deleted : [%s] HPIO [pE->Init(api)]"
 
 // STRING: ENGINE 0x00437214
@@ -2586,10 +2586,10 @@ char g_strIniValueEnglish[8];
 // STRING: ENGINE 0x00437274
 // "LAYER::Transfer_Message(BYTE * pTemp) -> %s"
 
-// STRING: ENGINE 0x004372A0
+// STRING: ENGINE 0x004372a0
 // "invalid entity pointer"
 
-// STRING: ENGINE 0x004372B8
+// STRING: ENGINE 0x004372b8
 // "[%s / %s] ID:%d  illegal operation (deleted)"
 
 // GLOBAL: ENGINE 0x004372E8
@@ -2598,7 +2598,7 @@ char g_strNoneAlt[5];
 // GLOBAL: ENGINE 0x004372F0
 char g_strNone[5];
 
-// STRING: ENGINE 0x004372F8
+// STRING: ENGINE 0x004372f8
 // "obsolete function call : CreateEntity_By_LogicName()"
 
 // STRING: ENGINE 0x00437330
@@ -2610,25 +2610,25 @@ char g_strNone[5];
 // STRING: ENGINE 0x00437338
 // "s"
 
-// STRING: ENGINE 0x0043733C
+// STRING: ENGINE 0x0043733c
 // "infinity cycle"
 
-// STRING: ENGINE 0x0043734C
+// STRING: ENGINE 0x0043734c
 // "infinity cycle"
 
-// STRING: ENGINE 0x0043735C
+// STRING: ENGINE 0x0043735c
 // "infinity cycle"
 
-// STRING: ENGINE 0x0043736C
+// STRING: ENGINE 0x0043736c
 // "unknown"
 
 // STRING: ENGINE 0x00437374
 // "%s  / Entity [%s/%s]"
 
-// STRING: ENGINE 0x0043738C
+// STRING: ENGINE 0x0043738c
 // "%s  / Entity [%s/%s]"
 
-// STRING: ENGINE 0x004373A4
+// STRING: ENGINE 0x004373a4
 // "RemoveLight(long Layer_code, long id < 0)"
 
 // GLOBAL: ENGINE 0x004373D0
@@ -2637,10 +2637,10 @@ float g_lightColor2Scale;
 // GLOBAL: ENGINE 0x004373D4
 float g_lightMinAttenuation;
 
-// STRING: ENGINE 0x004373D8
+// STRING: ENGINE 0x004373d8
 // "Seadogs v 1.0"
 
-// STRING: ENGINE 0x004373E8
+// STRING: ENGINE 0x004373e8
 // "avivideo"
 
 // GLOBAL: ENGINE 0x004373F4
@@ -2664,7 +2664,7 @@ const unsigned char g_creditsEncoded[0x25];
 // STRING: ENGINE 0x00437454
 // "ENGLISH"
 
-// STRING: ENGINE 0x0043745C
+// STRING: ENGINE 0x0043745c
 // "resource\\worlds\\logo2.avi"
 
 // STRING: ENGINE 0x00437478
@@ -2673,16 +2673,16 @@ const unsigned char g_creditsEncoded[0x25];
 // STRING: ENGINE 0x00437494
 // "beyond the limit"
 
-// STRING: ENGINE 0x004374A8
+// STRING: ENGINE 0x004374a8
 // "SERVER::AddSystemMessage(DWORD iMSG,DWORD wParam,DWORD lParam)"
 
-// STRING: ENGINE 0x004374E8
+// STRING: ENGINE 0x004374e8
 // "DxInit"
 
-// STRING: ENGINE 0x004374F0
+// STRING: ENGINE 0x004374f0
 // "DxInit"
 
-// STRING: ENGINE 0x004374F8
+// STRING: ENGINE 0x004374f8
 // "cursor.clf"
 
 // STRING: ENGINE 0x00437504
@@ -2706,10 +2706,10 @@ const unsigned char g_creditsEncoded[0x25];
 // STRING: ENGINE 0x00437540
 // "resource\\worlds\\logo1.avi"
 
-// STRING: ENGINE 0x0043755C
-// "SERVER::Init()"
+// GLOBAL: ENGINE 0x0043755c
+char g_strTraceServerInit[15];
 
-// STRING: ENGINE 0x0043756C
+// STRING: ENGINE 0x0043756c
 // "Loading geometry: %s"
 
 // STRING: ENGINE 0x00437584
@@ -2718,7 +2718,7 @@ const unsigned char g_creditsEncoded[0x25];
 // STRING: ENGINE 0x00437598
 // "Bad resource: %s not loaded"
 
-// STRING: ENGINE 0x004375B4
+// STRING: ENGINE 0x004375b4
 // "Layers : %c%d  %cLoaded modules : %c%d  %cCore : [%c%s%c]  Objects : %c%d  %cViewports: %c%d"
 
 // STRING: ENGINE 0x00437614
@@ -2733,61 +2733,61 @@ const unsigned char g_creditsEncoded[0x25];
 // STRING: ENGINE 0x00437694
 // "Top %d Sleepers"
 
-// STRING: ENGINE 0x004376A4
+// STRING: ENGINE 0x004376a4
 // "[execute]"
 
-// STRING: ENGINE 0x004376B0
+// STRING: ENGINE 0x004376b0
 // "[realize]"
 
-// STRING: ENGINE 0x004376BC
+// STRING: ENGINE 0x004376bc
 // "%s : %c%d"
 
-// STRING: ENGINE 0x004376C8
+// STRING: ENGINE 0x004376c8
 // "%s : %c%d"
 
-// STRING: ENGINE 0x004376D4
+// STRING: ENGINE 0x004376d4
 // "STORM ENGINE v %d.%d Press Enter to continue... [ALT + F4 - exit]"
 
 // STRING: ENGINE 0x00437718
 // "%cexceptions stack"
 
-// STRING: ENGINE 0x0043772C
+// STRING: ENGINE 0x0043772c
 // "STORM ENGINE v1.6"
 
-// GLOBAL: ENGINE 0x00437740
-char g_strStormEngineVersionFormat[24];
+// STRING: ENGINE 0x00437740
+// "STORM ENGINE v %d.%d %s"
 
 // STRING: ENGINE 0x00437758
 // "SERVER::ProcessSystemMessages_Direct(DWORD Msg,DWORD wParam,DWORD lParam)"
 
-// STRING: ENGINE 0x004377A4
+// STRING: ENGINE 0x004377a4
 // "MODULES\\"
 
-// STRING: ENGINE 0x004377B0
+// STRING: ENGINE 0x004377b0
 // ".dll"
 
-// STRING: ENGINE 0x004377B8
+// STRING: ENGINE 0x004377b8
 // " %s %d"
 
-// STRING: ENGINE 0x004377C0
+// STRING: ENGINE 0x004377c0
 // "Exception: SERVER::Transfer_Message(...)"
 
-// STRING: ENGINE 0x004377EC
-// "SERVER::Execute()"
+// GLOBAL: ENGINE 0x004377ec
+char g_strTraceServerExecute[18];
 
 // STRING: ENGINE 0x00437800
 // "MODULES\\"
 
-// STRING: ENGINE 0x0043780C
+// STRING: ENGINE 0x0043780c
 // ".dll"
 
-// STRING: ENGINE 0x00437814
-// "\n"
+// GLOBAL: ENGINE 0x00437814
+char g_strTraceNewline[2];
 
 // STRING: ENGINE 0x00437818
 // "Loading sound: %s"
 
-// STRING: ENGINE 0x0043782C
+// STRING: ENGINE 0x0043782c
 // "Loading sound: error -> zero name pointer"
 
 // STRING: ENGINE 0x00437858
@@ -2796,25 +2796,25 @@ char g_strStormEngineVersionFormat[24];
 // STRING: ENGINE 0x00437870
 // "Resource\\Sounds\\%s%d.wav"
 
-// STRING: ENGINE 0x0043788C
+// STRING: ENGINE 0x0043788c
 // "rb"
 
 // STRING: ENGINE 0x00437890
 // "Resource\\Sounds\\msound.ini"
 
-// STRING: ENGINE 0x004378AC
+// STRING: ENGINE 0x004378ac
 // "rb"
 
-// STRING: ENGINE 0x004378B0
+// STRING: ENGINE 0x004378b0
 // "Resource\\Music\\mmusic.ini"
 
-// STRING: ENGINE 0x004378CC
+// STRING: ENGINE 0x004378cc
 // "Resource\\Music\\%s.mp3"
 
-// STRING: ENGINE 0x004378E4
+// STRING: ENGINE 0x004378e4
 // "@%s.tf"
 
-// STRING: ENGINE 0x004378EC
+// STRING: ENGINE 0x004378ec
 // "RESOURCE\\TEXTURES\\"
 
 // STRING: ENGINE 0x00437900
@@ -2829,7 +2829,7 @@ char g_strStormEngineVersionFormat[24];
 // STRING: ENGINE 0x00437928
 // "RESOURCE\\SYSTEM\\"
 
-// STRING: ENGINE 0x0043793C
+// STRING: ENGINE 0x0043793c
 // ".lay"
 
 // STRING: ENGINE 0x00437944
@@ -2847,19 +2847,19 @@ char g_strScreenshotTgaName[13];
 // GLOBAL: ENGINE 0x00437978
 G03_TGA_HEADER g_tgaHeader;
 
-// STRING: ENGINE 0x0043798C
+// STRING: ENGINE 0x0043798c
 // "trace.log"
 
 // STRING: ENGINE 0x00437998
 // "trace.log"
 
-// STRING: ENGINE 0x004379A4
+// STRING: ENGINE 0x004379a4
 // "\r"
 
-// STRING: ENGINE 0x004379A8
+// STRING: ENGINE 0x004379a8
 // "w+b"
 
-// STRING: ENGINE 0x004379B0
+// STRING: ENGINE 0x004379b0
 // "%lu k"
 
 // STRING: ENGINE 0x004379D8
@@ -2970,13 +2970,13 @@ CollisionQueryState g_collisionQuery;
 // GLOBAL: ENGINE 0x0043D4CC
 unsigned int g_gammaRamp[0x4000];
 
-// GLOBAL: ENGINE 0x0044D4CC
+// GLOBAL: ENGINE 0x0044d4cc
 char g_localErrorText[256];
 
 // GLOBAL: ENGINE 0x0044D5CC
 float g_accumulatedArea;
 
-// GLOBAL: ENGINE 0x0044D5D4
+// GLOBAL: ENGINE 0x0044d5d4
 char g_textFormatBuffer[256];
 
 // GLOBAL: ENGINE 0x0044D6D4
@@ -3111,7 +3111,7 @@ dword g_soundVarsB[3];
 // GLOBAL: ENGINE 0x0077DC18
 int  g_renderedItemCount;
 
-// GLOBAL: ENGINE 0x0077DC1C
+// GLOBAL: ENGINE 0x0077dc1c
 char g_traceMessageBuffer[260];
 
 // GLOBAL: ENGINE 0x0077DD1C
@@ -3150,13 +3150,13 @@ char * g_traceBuffer;
 // GLOBAL: ENGINE 0x007C8E3C
 int g_traceLength;
 
-// GLOBAL: ENGINE 0x007C8E44
-char g_sharedMessageBuffer[256];
+// GLOBAL: ENGINE 0x007c8e44
+char g_sharedMessageBuffer[0x100];
 
 // GLOBAL: ENGINE 0x007C8F44
 char g_consoleLines[4][256];
 
-// GLOBAL: ENGINE 0x007C9344
+// GLOBAL: ENGINE 0x007c9344
 char g_typedBuffer[0x40];
 
 // GLOBAL: ENGINE 0x007C9388
@@ -3195,10 +3195,10 @@ int g_loadedTextureBytes;
 // GLOBAL: ENGINE 0x009A3DF8
 DDSURFACEDESC2 g_surfaceDescScratch;
 
-// GLOBAL: ENGINE 0x009A3E80
+// GLOBAL: ENGINE 0x009a3e80
 char g_emptyTextureName[4];
 
-// GLOBAL: ENGINE 0x009A3E84
+// GLOBAL: ENGINE 0x009a3e84
 char g_emptySlotName[4];
 
 // GLOBAL: ENGINE 0x009A3E88

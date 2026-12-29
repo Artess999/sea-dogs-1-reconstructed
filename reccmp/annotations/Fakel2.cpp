@@ -53,6 +53,12 @@
 // LIBRARY: Fakel2 0x10001821 SYMBOL
 // __DllMainCRTStartup@12
 
+// STRING: Fakel2 0x10007030
+// "fire1.tf"
+// STRING: Fakel2 0x1000703c
+// "fkl"
+// STRING: Fakel2 0x10007040
+// "fire_fkl"
 // VTABLE: Fakel2 0x10006098
 // class GAME_ENTITY {};
 // VTABLE: Fakel2 0x100060c4

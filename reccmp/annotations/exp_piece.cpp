@@ -53,6 +53,20 @@
 // LIBRARY: exp_piece 0x10002a45 SYMBOL
 // _DllMain@12
 
+// STRING: exp_piece 0x10007080
+// "fire"
+// STRING: exp_piece 0x10007088
+// "lfff"
+// STRING: exp_piece 0x10007090
+// "lfff"
+// STRING: exp_piece 0x10007098
+// "fire"
+// STRING: exp_piece 0x100070a0
+// "ff"
+// STRING: exp_piece 0x100070a4
+// "fountain"
+// STRING: exp_piece 0x100070b0
+// "lfff"
 // VTABLE: exp_piece 0x10006098
 // class GAME_ENTITY {};
 // VTABLE: exp_piece 0x100060c4

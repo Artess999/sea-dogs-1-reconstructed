@@ -50,6 +50,14 @@
 // LIBRARY: Fire2 0x100016cf SYMBOL
 // __DllMainCRTStartup@12
 
+// STRING: Fire2 0x10007030
+// "svecha%d.cff"
+// STRING: Fire2 0x10007040
+// "fire3.tf"
+// STRING: Fire2 0x1000704c
+// "fire4.tf"
+// STRING: Fire2 0x10007058
+// "up"
 // VTABLE: Fire2 0x100060a0
 // class GAME_ENTITY {};
 // VTABLE: Fire2 0x100060cc

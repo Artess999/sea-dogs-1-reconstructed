@@ -70,6 +70,30 @@
 
 // GLOBAL: BALLISTIC 0x10008030
 long g_textures[6];
+// STRING: BALLISTIC 0x10008048
+// "cannonball.tf"
+// STRING: BALLISTIC 0x10008058
+// "bl_plsm.tf"
+// STRING: BALLISTIC 0x10008064
+// "shrapnel.tf"
+// STRING: BALLISTIC 0x10008070
+// "bl_shrp.tf"
+// STRING: BALLISTIC 0x1000807c
+// "gantel.cff"
+// STRING: BALLISTIC 0x10008088
+// "fire.tf"
+// STRING: BALLISTIC 0x10008090
+// "coordinator"
+// STRING: BALLISTIC 0x1000809c
+// "coordinator"
+// STRING: BALLISTIC 0x100080a8
+// "bl_plsm.tf"
+// STRING: BALLISTIC 0x100080b4
+// "l_fff_l_ff_fff_l_lf"
+// STRING: BALLISTIC 0x100080c8
+// "ff"
+// STRING: BALLISTIC 0x100080cc
+// "fountain"
 // GLOBAL: BALLISTIC 0x10008874
 BALLISTIC_RESOURCE g_resource;
 

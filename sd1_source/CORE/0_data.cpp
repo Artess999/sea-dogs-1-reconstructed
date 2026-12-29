@@ -3,32 +3,6 @@
 #include "log.h"
 #include "CORE.h"
 
-// ref 0x10019178
-char g_commandClose[6] = "CLOSE";
-// ref 0x10019180
-char g_commandAdd[4] = "ADD";
-// ref 0x10019184
-char g_commandDelete[7] = "DELETE";
-// ref 0x1001918c
-char g_commandSetFor[8] = "SET_FOR";
-// ref 0x10019194
-char g_commandComplete[9] = "COMPLETE";
-// ref 0x100191a0
-char g_commandDestroy[8] = "DESTROY";
-// ref 0x100191a8
-char g_commandPlay[5] = "PLAY";
-// ref 0x100191b0
-char g_commandLaunch[7] = "LAUNCH";
-// ref 0x100191b8
-char g_commandCheck[6] = "CHECK";
-// ref 0x100191c0
-char g_commandAdvance[8] = "ADVANCE";
-// ref 0x100191c8
-char g_commandOpen[5] = "OPEN";
-// ref 0x100191d0
-char g_commandMessageBox[12] = "MESSAGE BOX";
-// ref 0x100191dc
-char g_commandSet[4] = "SET";
 // ref 0x100191e0
 // ref 0x100191e8
 // ref 0x100191ec
@@ -42,6 +16,12 @@ char g_commandSet[4] = "SET";
 // ref 0x1001921c
 // ref 0x10019224
 // ref 0x10019370
+// ref 0x10019370
+char g_actionLogTerminalLookup[17] = "message_terminal";
+// ref 0x10019384
+char g_actionLogTerminalCreate[17] = "message_terminal";
+// ref 0x10019398
+char g_actionLogArgType[2] = "s";
 // ref 0x10019384
 // ref 0x10019398
 // ref 0x1001939c
@@ -127,66 +107,16 @@ char g_commandSet[4] = "SET";
 // ref 0x100198c4
 // ref 0x100198d0
 // ref 0x100198e0
-// ref 0x10019960
-char g_eventLevelUp[9] = "level_up";
-// ref 0x1001996c
-char g_eventGameSaved[11] = "game_saved";
-// ref 0x10019978
-char g_eventGamePaused[12] = "game_paused";
-// ref 0x10019984
-char g_eventGameUnpaused[14] = "game_unpaused";
-// ref 0x10019994
-char g_eventExpPoints[11] = "exp_points";
-// ref 0x100199a0
-char g_eventJournal[8] = "journal";
-// ref 0x100199a8
-char g_eventGotItem[9] = "got_item";
-// ref 0x100199b4
-char g_eventLostItem[10] = "lost_item";
-// ref 0x100199c0
-char g_eventGotGold[9] = "got_gold";
-// ref 0x100199cc
-char g_eventLostGold[10] = "lost_gold";
-// ref 0x100199d8
-char g_eventGotGoods[10] = "got_goods";
-// ref 0x100199e4
-char g_eventLostGoods[11] = "lost_goods";
-// ref 0x100199f0
-char g_eventIslandOpened[14] = "island_opened";
-// ref 0x10019a00
-char g_eventOfficerJoined[15] = "officer_joined";
-// ref 0x10019a10
-char g_eventOfficerLeave[14] = "officer_leave";
-// ref 0x10019a20
-char g_eventJoined[7] = "joined";
-// ref 0x10019a28
-char g_eventLeave[6] = "leave";
-// ref 0x10019a30
-char g_eventReputationsUp[15] = "reputations_up";
-// ref 0x10019a40
-char g_eventReputationsDown[17] = "reputations_down";
-// ref 0x10019a54
-char g_eventGotShip[9] = "got_ship";
-// ref 0x10019a60
-char g_eventOpenSea[9] = "open_sea";
-// ref 0x10019a6c
-char g_eventStreet[7] = "street";
-// ref 0x10019a74
-char g_eventTavern[7] = "tavern";
-// ref 0x10019a7c
-char g_eventStore[6] = "store";
-// ref 0x10019a84
-char g_eventShipyard[9] = "shipyard";
-// ref 0x10019a90
-char g_eventTownhall[9] = "townhall";
-// ref 0x10019a9c
-char g_eventFort[5] = "fort";
 // ref 0x10019aa4
 // ref 0x10019ab4
 char g_menuDefault[5] = "menu";
 // ref 0x10019abc
 char g_menuCinema[7] = "cinema";
 // ref 0x10019ac4
+// ref 0x10019ad4
+char g_menuEsc[5] = "menu";
+// ref 0x10019adc
+char g_menuStatus[7] = "status";
 // ref 0x10019ad4
 // ref 0x10019adc
 // ref 0x10019ae4
@@ -202,7 +132,11 @@ char g_menuCinemaPlay[7] = "cinema";
 // ref 0x10019b7c
 // ref 0x10019b90
 // ref 0x10019ba4
+char g_menuQuit[5] = "menu";
+// ref 0x10019ba4
 // ref 0x10019bac
+// ref 0x10019bb8
+char g_menuReturn[5] = "menu";
 // ref 0x10019bb8
 // ref 0x10019bc4
 char g_subMenuIntro[6] = "intro";
@@ -309,7 +243,6 @@ char g_menuBoarding[9] = "boarding";
 // ref 0x1001a058
 // ref 0x1001a078
 // ref 0x1001a084
-char g_tempSaveFilePathSave[24] = "resource\\saves\\temp.dat";
 // ref 0x1001a09c
 // ref 0x1001a0b4
 // ref 0x1001a0cc
@@ -327,7 +260,6 @@ char g_tempSaveFilePathSave[24] = "resource\\saves\\temp.dat";
 // ref 0x1001a164
 // ref 0x1001a168
 // ref 0x1001a17c
-char g_tempSaveFilePathLoad[24] = "resource\\saves\\temp.dat";
 // ref 0x1001a194
 // ref 0x1001a1a8
 // ref 0x1001a1c4
@@ -388,33 +320,11 @@ char g_tempSaveFilePathLoad[24] = "resource\\saves\\temp.dat";
 // ref 0x1001a62c
 // ref 0x1001a634
 // ref 0x1001a650
-// ref 0x1001a69c
-char g_monthJanuary[8] = "January";
-// ref 0x1001a6a4
-char g_monthFebruary[9] = "February";
-// ref 0x1001a6b0
-char g_monthMarch[6] = "March";
-// ref 0x1001a6b8
-char g_monthApril[6] = "April";
-// ref 0x1001a6c0
-char g_monthMay[4] = "May";
-// ref 0x1001a6c4
-char g_monthJune[5] = "June";
-// ref 0x1001a6cc
-char g_monthJuly[5] = "July";
-// ref 0x1001a6d4
-char g_monthAugust[7] = "August";
-// ref 0x1001a6dc
-char g_monthSeptember[10] = "September";
-// ref 0x1001a6e8
-char g_monthOctober[8] = "October";
-// ref 0x1001a6f0
-char g_monthNovember[9] = "November";
-// ref 0x1001a6fc
-char g_monthDecember[9] = "December";
 // ref 0x1001a708
 // ref 0x1001a71c
 // ref 0x1001a724
+// ref 0x1001a72c
+char g_scriptRecordPathFormat[6] = "%s\\%s";
 // ref 0x1001a72c
 // ref 0x1001a734
 // ref 0x1001a73c
@@ -426,6 +336,8 @@ char g_idfDelims[4] = {10, 13, 32, 9};
 // ref 0x1001a4d0
 // ref 0x1001a4d8 is the string literal "\\" used by LOCALIZED_PATH::LOCALIZED_PATH.
 // ref 0x1001a500
+// ref 0x1001a504
+char g_iniHashDelimiter[4] = "#";
 // ref 0x1001a504
 // ref 0x1001a510
 
@@ -461,13 +373,8 @@ char g_idfDelims[4] = {10, 13, 32, 9};
 char g_emptyProfileDefault[1];
 
 // ref 0x10019050
-char *g_cmdNames[14] = {g_commandClose,    g_commandAdd,
-                        g_commandDelete,   g_commandSetFor,
-                        g_commandComplete, g_commandDestroy,
-                        g_commandPlay,     g_commandLaunch,
-                        g_commandCheck,    g_commandAdvance,
-                        g_commandOpen,     g_commandMessageBox,
-                        g_commandSet,      0};
+char *g_cmdNames[14] = {"CLOSE",  "ADD",   "DELETE",  "SET_FOR", "COMPLETE",    "DESTROY", "PLAY",
+                        "LAUNCH", "CHECK", "ADVANCE", "OPEN",    "MESSAGE BOX", "SET",     0};
 // ref 0x10019088
 CORE_ARG_DESC g_argDesc[29] = {
     {"Person", "s"},          {"Game", "s"},     {"Ship", "s"},      {"Item", "sl"},      {"Goods", "sl"},
@@ -481,16 +388,14 @@ CORE_ARG_DESC g_argDesc[29] = {
 char g_tokenDelimiters[5] = " \t\n\r";
 // ref 0x100198f4
 char *g_eventNames[27] = {
-    g_eventLevelUp,  g_eventGameSaved, g_eventGamePaused,    g_eventGameUnpaused,    g_eventExpPoints,
-    g_eventJournal,  g_eventGotItem,   g_eventLostItem,      g_eventGotGold,         g_eventLostGold,
-    g_eventGotGoods, g_eventLostGoods, g_eventIslandOpened,  g_eventOfficerJoined,   g_eventOfficerLeave,
-    g_eventJoined,   g_eventLeave,     g_eventReputationsUp, g_eventReputationsDown, g_eventGotShip,
-    g_eventOpenSea,  g_eventStreet,    g_eventTavern,        g_eventStore,           g_eventShipyard,
-    g_eventTownhall, g_eventFort};
+    "level_up",         "game_saved",     "game_paused",   "game_unpaused", "exp_points", "journal",
+    "got_item",         "lost_item",      "got_gold",      "lost_gold",     "got_goods",  "lost_goods",
+    "island_opened",    "officer_joined", "officer_leave", "joined",        "leave",      "reputations_up",
+    "reputations_down", "got_ship",       "open_sea",      "street",        "tavern",     "store",
+    "shipyard",         "townhall",       "fort"};
 // ref 0x1001a66c
-char *g_monthNames[12] = {g_monthJanuary,   g_monthFebruary, g_monthMarch,    g_monthApril,
-                          g_monthMay,       g_monthJune,     g_monthJuly,     g_monthAugust,
-                          g_monthSeptember, g_monthOctober,  g_monthNovember, g_monthDecember};
+char *g_monthNames[12] = {"January", "February", "March",     "April",   "May",      "June",
+                          "July",    "August",   "September", "October", "November", "December"};
 
 // Function-name strings logged by the LCORE exception handlers.
 // ref 0x1001710c

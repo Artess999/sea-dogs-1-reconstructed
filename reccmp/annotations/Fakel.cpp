@@ -51,6 +51,8 @@
 // LIBRARY: Fakel 0x1000235d SYMBOL
 // _DllMain@12
 
+// STRING: Fakel 0x10007030
+// "fire1.tf"
 // VTABLE: Fakel 0x10006098
 // class GAME_ENTITY {};
 // VTABLE: Fakel 0x100060c4

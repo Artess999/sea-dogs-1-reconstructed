@@ -2178,8 +2178,7 @@
    "length": 4,
    "decision": "GLOBAL_CHAR_ARRAY",
    "evidence": [
-    "IDENTITY",
-    "MULTI_REF_UNPOOLED"
+    "IDENTITY"
    ],
    "symbol": "g_strMain",
    "reason": "",

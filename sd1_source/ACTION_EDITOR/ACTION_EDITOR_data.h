@@ -5,6 +5,6 @@ extern char *g_commands[13];
 extern QUEST_TYPE g_types[26];
 extern QUEST_RESOURCE g_resources[26];
 extern char *g_menuStrings[4];
-extern char g_menuDeleteLabel[9];
 
+extern char g_questPathFormatHeader[6];
 #endif

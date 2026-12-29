@@ -24,9 +24,6 @@ BRD_ACTION_DEF g_actionDefs[19] = {{"to_atack_pos", BRD_ACTION_TO_ATTACK_POS, 0.
                                    {"death_2", BRD_ACTION_DEATH_2, 0.0f},
                                    {0, 0, 0.0f}};
 
-char g_strWoodStepLeft[] = "woodstepl";
-char g_strWoodStepRight[] = "woodstepr";
-
 // BSS block: module state and cross-reference pointer.
 CBoarding *g_boarding;
 LOG *g_logObject;

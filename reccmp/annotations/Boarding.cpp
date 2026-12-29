@@ -640,6 +640,33 @@
 // __strcmpi
 
 // Vtables.
+// GLOBAL: Boarding 0x1000f178
+const char g_traceBoardingInitApi[29];
+// GLOBAL: Boarding 0x1000f198
+const char g_traceBoardingProcessMessageData[39];
+// GLOBAL: Boarding 0x1000f1c0
+const char g_traceBoardingProcessMessageArgs[63];
+// GLOBAL: Boarding 0x1000f200
+const char g_traceBoardingRealize[55];
+// GLOBAL: Boarding 0x1000f238
+const char g_traceBoardingExecute[36];
+// GLOBAL: Boarding 0x1000f25c
+const char g_traceBoardingInitPlayers[59];
+// GLOBAL: Boarding 0x1000f298
+const char g_traceBoardingLoadDecoration[102];
+// GLOBAL: Boarding 0x1000f300
+const char g_traceBoardingLoadMan[49];
+// GLOBAL: Boarding 0x1000f334
+const char g_traceBoardingLoadActions[59];
+// GLOBAL: Boarding 0x1000f370
+const char g_traceBoardingRelease[21];
+// GLOBAL: Boarding 0x1000f388
+const char g_traceBoardingCreateLight[103];
+// GLOBAL: Boarding 0x1000f3f0
+const char g_traceBoardingEndBoarding[25];
+// GLOBAL: Boarding 0x1000f40c
+const char g_traceBoardingPlayMovie[40];
+
 // VTABLE: Boarding 0x1000f0d8
 // class GAME_ENTITY {};
 // VTABLE: Boarding 0x1000f104
@@ -911,12 +938,12 @@ BRD_ACTION_DEF g_actionDefs[19];
 // "%i"
 // STRING: Boarding 0x100116bc
 // "stonestepl"
-// GLOBAL: Boarding 0x100116c8
-char g_strWoodStepLeft[10];
+// STRING: Boarding 0x100116c8
+// "woodstepl"
 // STRING: Boarding 0x100116d4
 // "stonestepr"
-// GLOBAL: Boarding 0x100116e0
-char g_strWoodStepRight[10];
+// STRING: Boarding 0x100116e0
+// "woodstepr"
 // GLOBAL: Boarding 0x100122d0
 CBoarding * g_boarding;
 // GLOBAL: Boarding 0x100122d4

@@ -57,6 +57,12 @@
 // LIBRARY: Fly 0x100025bd SYMBOL
 // _DllMain@12
 
+// STRING: Fly 0x10007030
+// "fly.tf"
+// STRING: Fly 0x10007038
+// "fly"
+// STRING: Fly 0x1000703c
+// "fly"
 // VTABLE: Fly 0x10006098
 // class GAME_ENTITY {};
 // VTABLE: Fly 0x100060c4

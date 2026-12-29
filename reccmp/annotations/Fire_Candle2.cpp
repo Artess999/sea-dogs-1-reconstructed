@@ -55,6 +55,12 @@
 // LIBRARY: Fire_Candle2 0x100017f0 SYMBOL
 // __DllMainCRTStartup@12
 
+// STRING: Fire_Candle2 0x10007030
+// "fire3.tf"
+// STRING: Fire_Candle2 0x1000703c
+// "fire4.tf"
+// STRING: Fire_Candle2 0x10007048
+// "LS"
 // VTABLE: Fire_Candle2 0x10006098
 // class GAME_ENTITY {};
 // VTABLE: Fire_Candle2 0x100060c4

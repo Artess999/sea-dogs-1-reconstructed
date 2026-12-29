@@ -9,6 +9,10 @@
 #include "CANNON_data.h"
 #include "message_cursor.h"
 
+static const char g_traceCannonInit[] = "Cannon Init";
+static const char g_traceCannonExecute[] = "CANNON::Execute(DWORD dtime)";
+static const char g_traceCannonProcessMessageData[] = "CANNON::ProcessMessage(LPBYTE pMData)";
+
 LOG *g_log = 0;
 KEY_TABLE *g_keyTable = 0;
 
@@ -129,12 +133,12 @@ BOOL CANNON::Init(void *api)
     catch (int exceptionCode)
     {
         g_log->AppendTrace((void *)exceptionCode);
-        g_log->AppendTrace("Cannon Init");
+        g_log->AppendTrace((void *)g_traceCannonInit);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("Cannon Init");
+        g_log->AppendTrace((void *)g_traceCannonInit);
         throw;
     }
 }
@@ -229,12 +233,12 @@ long CANNON::ProcessMessage(LPBYTE pMData)
     catch (int exceptionCode)
     {
         g_log->AppendTrace((void *)exceptionCode);
-        g_log->AppendTrace("CANNON::ProcessMessage(LPBYTE pMData)");
+        g_log->AppendTrace((void *)g_traceCannonProcessMessageData);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("CANNON::ProcessMessage(LPBYTE pMData)");
+        g_log->AppendTrace((void *)g_traceCannonProcessMessageData);
         throw;
     }
 }
@@ -542,12 +546,12 @@ long CANNON::Execute(dword dtime)
     catch (int exceptionCode)
     {
         g_log->AppendTrace((void *)exceptionCode);
-        g_log->AppendTrace("CANNON::Execute(DWORD dtime)");
+        g_log->AppendTrace((void *)g_traceCannonExecute);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("CANNON::Execute(DWORD dtime)");
+        g_log->AppendTrace((void *)g_traceCannonExecute);
         throw;
     }
 }

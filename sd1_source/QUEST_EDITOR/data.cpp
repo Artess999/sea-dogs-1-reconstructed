@@ -2,7 +2,6 @@
 #include "QUEST_EDITOR.h"
 
 extern char *g_commands[13];
-extern char g_questTypeNoCondition[13];
 dword unk_A064 = 0;
 
 char *g_commands[13] = {"CLOSE",  "ADD",   "DELETE",  "SET FOR", "COMPLETE",    "DESTROY", "PLAY",
@@ -41,12 +40,7 @@ QUEST_RESOURCE g_resources[26] = {{"RESOURCE\\CHARACTERS", "*.mtx"},
                                   {"null", "*.*"},
                                   {"RESOURCE\\DESC", "*.ani"}};
 
-char *g_questTypes[5] = {g_questTypeNoCondition, "OBTAIN", "KILL", "ESCORT", "MATCH"};
-char *g_ranks[7] = {"NO_OFFICER_RANK", "FIRST_MATE", "BOATSWAIN", "MASTER_PURSER",
-                    "MASTER_GUNNER",   "SURGEON",    "CARPENTER"};
-char *g_menuStrings[4] = {" Delete ", " Save ", " New ", " Exit "};
 
-char g_questTypeNoCondition[13] = "NO CONDITION";
 
 // Zero-initialized module globals.
 QUEST_RECORD g_record;

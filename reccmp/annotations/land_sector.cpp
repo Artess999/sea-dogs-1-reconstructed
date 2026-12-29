@@ -403,8 +403,8 @@
 // "RESOURCE\\TEXTS\\%s\\INI\\interface.ini"
 // STRING: land_sector 0x10010068
 // "#"
-// STRING: land_sector 0x1001006c
-// "#"
+// GLOBAL: land_sector 0x1001006c
+char g_iniKeyDelim[4];
 // STRING: land_sector 0x10010070
 // "main"
 // STRING: land_sector 0x10010078

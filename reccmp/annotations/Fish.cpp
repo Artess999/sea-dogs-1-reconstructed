@@ -74,6 +74,14 @@
 // LIBRARY: Fish 0x10002c61 SYMBOL
 // _DllMain@12
 
+// STRING: Fish 0x10007030
+// "shark.cff"
+// STRING: Fish 0x1000703c
+// "island"
+// STRING: Fish 0x10007044
+// "coordinator"
+// STRING: Fish 0x10007050
+// "sea"
 // GLOBAL: Fish 0x10007d1c
 void * __pRawDllMain;
 

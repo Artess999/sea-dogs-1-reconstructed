@@ -782,8 +782,8 @@ char g_strMain[5];
 // "%s"
 // STRING: RANSACK 0x10018ad0
 // "filename"
-// STRING: RANSACK 0x10018adc
-// "0"
+// GLOBAL: RANSACK 0x10018adc
+char g_strZero[2];
 // STRING: RANSACK 0x10018ae0
 // "RESOURCE\\WORLDS\\items.idf"
 // STRING: RANSACK 0x10018afc

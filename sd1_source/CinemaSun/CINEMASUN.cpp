@@ -9,8 +9,9 @@
 #include "coordinator.h"
 #include "message_cursor.h"
 
-// Module string data (placed in .data like the reference literals).
 static char g_defaultTexture[] = "";
+
+// Module string data (placed in .data like the reference literals).
 
 static inline void ColorToVec(long color, CVECTOR *out)
 {

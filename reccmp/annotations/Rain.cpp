@@ -60,6 +60,14 @@
 // LIBRARY: Rain 0x10002f44 SYMBOL
 // _DllMain@12
 
+// STRING: Rain 0x10008030
+// "sea"
+// STRING: Rain 0x10008034
+// "spl_rain.tf"
+// STRING: Rain 0x10008040
+// "cloud.tf"
+// STRING: Rain 0x1000804c
+// "rain"
 // GLOBAL: Rain 0x1004a1e8
 // ?$S1@?1??DrawDrops@RAIN@@QAEXXZ@4EA
 

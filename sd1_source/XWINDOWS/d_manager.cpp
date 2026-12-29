@@ -3,14 +3,9 @@
 #include "XWINDOWS.h"
 #include "message_cursor.h"
 
-// Both widget names stay GLOBAL arrays: CreateWidget compares the table end
-// with g_wsBackground and g_widgetNames[1] points at g_wsList in the
-// reference data layout.
-extern char g_wsBackground[];
-extern char g_wsList[];
-static char *g_widgetNames[] = {g_wsBackground, g_wsList};
-char g_wsBackground[] = "ws_background";
-char g_wsList[] = "ws_list";
+// The reference XWINDOWS build is unpooled (/Gf off), so the literals stay
+// in source order; CreateWidget's table end resolves to "ws_background".
+static char *g_widgetNames[] = {"ws_background", "ws_list"};
 
 char g_windowName[260];
 

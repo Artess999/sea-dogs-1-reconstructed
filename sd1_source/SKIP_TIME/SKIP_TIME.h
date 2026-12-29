@@ -158,4 +158,5 @@ public:
     SKIP_TIME_WORLD_DATA m_world;  // +0x25C .. +0x356A7
 };  // 0x356A8
 
+extern char g_defaultFieldValue[2];
 #endif

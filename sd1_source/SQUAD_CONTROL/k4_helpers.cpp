@@ -5,6 +5,8 @@
 #include <string.h>
 #include "SQUAD_CONTROL.h"
 
+static const char g_traceSquadControlSelectOtherPrev[] = "SQUAD_CONTROL::SelectOtherPrev()";
+
 static __inline long GetShipId(PLAYER *ship)
 {
     return ship->m_profile.m_nodeHandle;
@@ -335,12 +337,12 @@ int SQUAD_CONTROL::SelectOtherPrev()
     catch (int errorCode)
     {
         ((LOG *)g_logObject)->AppendTrace((void *)errorCode);
-        ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::SelectOtherPrev()");
+        ((LOG *)g_logObject)->AppendTrace((void *)g_traceSquadControlSelectOtherPrev);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::SelectOtherPrev()");
+        ((LOG *)g_logObject)->AppendTrace((void *)g_traceSquadControlSelectOtherPrev);
         throw;
     }
     return i;

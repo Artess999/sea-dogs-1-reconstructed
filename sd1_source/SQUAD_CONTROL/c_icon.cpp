@@ -3,6 +3,10 @@
 #include <string.h>
 #include "SQUAD_CONTROL.h"
 
+static const char g_traceIconHpRealize[] = "ICON_HP::Realize()";
+static const char g_traceIconHpSetState[] = "ICON_HP::SetState(BOOL _state)";
+static const char g_traceIconHpFlash[] = "ICON_HP::Flash(BOOL set_new)";
+
 ICON_HP::ICON_HP()
 {
     m_service = 0;
@@ -174,12 +178,12 @@ void ICON_HP::Realize()
     catch (int errorCode)
     {
         ((LOG *)g_logObject)->AppendTrace((void *)errorCode);
-        ((LOG *)g_logObject)->AppendTrace((void *)"ICON_HP::Realize()");
+        ((LOG *)g_logObject)->AppendTrace((void *)g_traceIconHpRealize);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logObject)->AppendTrace((void *)"ICON_HP::Realize()");
+        ((LOG *)g_logObject)->AppendTrace((void *)g_traceIconHpRealize);
         throw;
     }
 }
@@ -280,12 +284,12 @@ void ICON_HP::SetState(BOOL _state)
     catch (int errorCode)
     {
         ((LOG *)g_logObject)->AppendTrace((void *)errorCode);
-        ((LOG *)g_logObject)->AppendTrace((void *)"ICON_HP::SetState(BOOL _state)");
+        ((LOG *)g_logObject)->AppendTrace((void *)g_traceIconHpSetState);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logObject)->AppendTrace((void *)"ICON_HP::SetState(BOOL _state)");
+        ((LOG *)g_logObject)->AppendTrace((void *)g_traceIconHpSetState);
         throw;
     }
 }
@@ -325,12 +329,12 @@ void ICON_HP::Flash(BOOL set_new)
     catch (int errorCode)
     {
         ((LOG *)g_logObject)->AppendTrace((void *)errorCode);
-        ((LOG *)g_logObject)->AppendTrace((void *)"ICON_HP::Flash(BOOL set_new)");
+        ((LOG *)g_logObject)->AppendTrace((void *)g_traceIconHpFlash);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logObject)->AppendTrace((void *)"ICON_HP::Flash(BOOL set_new)");
+        ((LOG *)g_logObject)->AppendTrace((void *)g_traceIconHpFlash);
         throw;
     }
 }

@@ -77,6 +77,8 @@
 // "model"
 // STRING: CinemaSun 0x10008068
 // "ffff_ll_fff_f"
+// STRING: CinemaSun 0x10008078
+// "__THE__NEXT__TIME__PERIOD__"
 // STRING: CinemaSun 0x10008218
 // "RESOURCE\\weather.ini"
 // GLOBAL: CinemaSun 0x100089c0

@@ -51,6 +51,36 @@
 // LIBRARY: ITEM 0x100023bf SYMBOL
 // _DllMain@12
 
+// STRING: ITEM 0x10007030
+// "inv_gold.cff"
+// STRING: ITEM 0x10007040
+// "inv_box.cff"
+// STRING: ITEM 0x1000704c
+// "inv_box.cff"
+// STRING: ITEM 0x10007058
+// "inv_bochka.cff"
+// STRING: ITEM 0x10007068
+// "inv_linen.cff"
+// STRING: ITEM 0x10007078
+// "inv_bochka.cff"
+// STRING: ITEM 0x10007088
+// "inv_box.cff"
+// STRING: ITEM 0x10007094
+// "inv_linen.cff"
+// STRING: ITEM 0x100070a4
+// "inv_box.cff"
+// STRING: ITEM 0x100070b0
+// "inv_linen.cff"
+// STRING: ITEM 0x100070c0
+// "inv_box.cff"
+// STRING: ITEM 0x100070cc
+// "inv_linen.cff"
+// STRING: ITEM 0x100070dc
+// "inv_box.cff"
+// STRING: ITEM 0x100070e8
+// "fall"
+// STRING: ITEM 0x100070f0
+// "lfffffff"
 // VTABLE: ITEM 0x10006098
 // class GAME_ENTITY {};
 // VTABLE: ITEM 0x100060c4

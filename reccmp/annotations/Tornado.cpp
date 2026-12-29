@@ -78,6 +78,18 @@
 long g_tornadoTex;
 // GLOBAL: Tornado 0x1000a034
 long g_smokeTex;
+// STRING: Tornado 0x1000a038
+// "coordinator"
+// STRING: Tornado 0x1000a044
+// "coordinator"
+// STRING: Tornado 0x1000a050
+// "tornado.tf"
+// STRING: Tornado 0x1000a05c
+// "smoke.tf"
+// STRING: Tornado 0x1000a068
+// "ship"
+// STRING: Tornado 0x1000a070
+// "f"
 
 // VTABLE: Tornado 0x100090a0
 // class GAME_ENTITY {};

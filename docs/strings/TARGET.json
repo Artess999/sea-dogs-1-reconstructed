@@ -26,8 +26,8 @@
   "ambiguous_entries": 12,
   "excluded_entries": 32,
   "game_decisions": {
-   "INLINE_STRING": 191,
-   "GLOBAL_CHAR_ARRAY": 7
+   "INLINE_STRING": 192,
+   "GLOBAL_CHAR_ARRAY": 6
   },
   "ambiguous_decisions": {
    "INLINE_STRING": 12
@@ -4301,9 +4301,9 @@
    "kind": "string",
    "text": "rb",
    "length": 2,
-   "decision": "GLOBAL_CHAR_ARRAY",
+   "decision": "INLINE_STRING",
    "evidence": [
-    "MULTI_REF_UNPOOLED"
+    "SINGLE_READONLY_DATA"
    ],
    "symbol": null,
    "reason": "",

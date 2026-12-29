@@ -5,6 +5,11 @@
 #include <math.h>
 #include "Boarding.h"
 
+static const char g_traceBoardingLoadDecoration[] =
+    "CBoarding::LoadDecoration(PLAYER * RealPlayer, PLAYER * RivalPlayer, BRD_PREDEF_MANS_POSITION * pdef)";
+static const char g_traceBoardingLoadMan[] = "CBoarding::LoadMan(PLAYER * player, char * name)";
+static const char g_traceBoardingLoadActions[] = "CBoarding::LoadActions(char * name, CActorController * ac)";
+
 byte CActorController::LoadActionFile(const char *name)
 {
     char filename[MAX_PATH];
@@ -141,12 +146,12 @@ void CBoarding::LoadActions(char *name, CActorController *ac)
     catch (int e)
     {
         g_logObject->AppendTrace((void *)e);
-        g_logObject->AppendTrace((void *)"CBoarding::LoadActions(char * name, CActorController * ac)");
+        g_logObject->AppendTrace((void *)g_traceBoardingLoadActions);
         throw 0;
     }
     catch (...)
     {
-        g_logObject->AppendTrace((void *)"CBoarding::LoadActions(char * name, CActorController * ac)");
+        g_logObject->AppendTrace((void *)g_traceBoardingLoadActions);
         throw;
     }
 }
@@ -276,17 +281,13 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
     catch (int e)
     {
         g_logObject->AppendTrace((void *)e);
-        g_logObject->AppendTrace((
-            void
-                *)"CBoarding::LoadDecoration(PLAYER * RealPlayer, PLAYER * RivalPlayer, BRD_PREDEF_MANS_POSITION * pdef)");
+        g_logObject->AppendTrace((void *)g_traceBoardingLoadDecoration);
         throw 0;
         return 0;
     }
     catch (...)
     {
-        g_logObject->AppendTrace((
-            void
-                *)"CBoarding::LoadDecoration(PLAYER * RealPlayer, PLAYER * RivalPlayer, BRD_PREDEF_MANS_POSITION * pdef)");
+        g_logObject->AppendTrace((void *)g_traceBoardingLoadDecoration);
         throw;
         return 0;
     }
@@ -411,13 +412,13 @@ send:
     catch (int e)
     {
         g_logObject->AppendTrace((void *)e);
-        g_logObject->AppendTrace((void *)"CBoarding::LoadMan(PLAYER * player, char * name)");
+        g_logObject->AppendTrace((void *)g_traceBoardingLoadMan);
         throw 0;
         return -1;
     }
     catch (...)
     {
-        g_logObject->AppendTrace((void *)"CBoarding::LoadMan(PLAYER * player, char * name)");
+        g_logObject->AppendTrace((void *)g_traceBoardingLoadMan);
         throw;
     }
 }

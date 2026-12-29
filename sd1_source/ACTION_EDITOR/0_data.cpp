@@ -36,5 +36,3 @@ QUEST_RESOURCE g_resources[26] = {{"RESOURCE\\CHARACTERS", "*.mtx"},
                                   {"RESOURCE\\CHARACTERS", "*.mtx"},
                                   {"null", "*.*"},
                                   {"RESOURCE\\DESC", "*.ani"}};
-char *g_menuStrings[4] = {g_menuDeleteLabel, " Save ", " New ", " Exit "};
-char g_menuDeleteLabel[9] = " Delete ";

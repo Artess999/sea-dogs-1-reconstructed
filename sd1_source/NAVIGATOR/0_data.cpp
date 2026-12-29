@@ -77,11 +77,8 @@ int g_townNationData[211] = {
 // ref 0x10015708
 // ref 0x10015720
 // ref 0x10015724
-char g_keyLeftCharge[12] = "left_charge";
 // ref 0x10015730
-char g_keyBackCharge[12] = "back_charge";
 // ref 0x1001573c
-char g_keyRightCharge[13] = "right_charge";
 // ref 0x1001574c
 // ref 0x10015760
 // ref 0x1001576c
@@ -114,9 +111,7 @@ char g_keyRightCharge[13] = "right_charge";
 // ref 0x10015868
 // ref 0x10015870
 // ref 0x10015878
-char g_sunEntityName[4] = "sun";
 // ref 0x1001587c
-char g_eventFormatFfl[4] = "ffl";
 // ref 0x10015880
 // ref 0x10015888
 // ref 0x1001588c
@@ -172,6 +167,14 @@ char g_eventFormatFfl[4] = "ffl";
 // ref 0x10015a28
 // ref 0x10015a3c
 // ref 0x10015a44
+// ref 0x10015a50
+char g_ammoItemNameCannonballs[12] = "Cannonballs";
+// ref 0x10015a5c
+char g_ammoItemNameGrapes[7] = "Grapes";
+// ref 0x10015a64
+char g_ammoItemNameKnippels[9] = "Knippels";
+// ref 0x10015a70
+char g_ammoItemNameBombs[6] = "Bombs";
 // ref 0x10015a50
 // ref 0x10015a5c
 // ref 0x10015a64
@@ -337,6 +340,8 @@ char g_eventFormatFfl[4] = "ffl";
 // ref 0x100160c8
 // ref 0x100160d8
 // ref 0x100160dc
+// ref 0x100160e8
+char g_defaultFieldValue[2] = "0";
 // ref 0x100160e8
 // ref 0x100160ec
 // ref 0x10016108

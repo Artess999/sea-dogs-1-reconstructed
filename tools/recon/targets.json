@@ -116,6 +116,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob1",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -161,6 +169,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob1",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -313,6 +329,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob2",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -430,6 +454,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob2",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -540,6 +572,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob2",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -636,6 +676,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob2",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -653,7 +701,14 @@
     ],
     "libs": [],
     "cflags": [
-      "/Ob2"
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob2",
+      "/Gs",
+      "/Gy"
     ],
     "file_cflags": {
       "b_group.cpp": [
@@ -675,6 +730,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob1",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -717,6 +780,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob1",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -734,6 +805,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob2",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -776,6 +855,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob1",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -793,6 +880,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob1",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -835,6 +930,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob1",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -851,7 +954,16 @@
       "FIREPLACE2_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob1",
+      "/Gs",
+      "/Gy"
+    ],
     "ldflags": []
   },
   "Fish": {
@@ -867,6 +979,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob1",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -915,6 +1035,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob1",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -1119,6 +1247,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob1",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -1161,6 +1297,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob1",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -1178,6 +1322,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob1",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -1322,6 +1474,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob1",
+      "/Gs",
+      "/Gy",
       "/MT",
       "/GX"
     ],
@@ -1353,6 +1513,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob1",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -1369,7 +1537,16 @@
       "MODULE_LOADER_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob2",
+      "/Gs",
+      "/Gy"
+    ],
     "ldflags": []
   },
   "NAVIGATOR": {
@@ -1468,7 +1645,16 @@
       "PLAYER_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob2",
+      "/Gs",
+      "/Gy"
+    ],
     "ldflags": [
       "/MAP"
     ]
@@ -1511,6 +1697,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob2",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -1566,6 +1760,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob1",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -1583,6 +1785,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob1",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -1600,6 +1810,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob2",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": [
@@ -1620,6 +1838,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob1",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -1636,7 +1862,16 @@
       "SHADOW_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob2",
+      "/Gs",
+      "/Gy"
+    ],
     "ldflags": []
   },
   "shelf": {
@@ -1652,7 +1887,14 @@
     ],
     "libs": [],
     "cflags": [
-      "/Ob2"
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob2",
+      "/Gs",
+      "/Gy"
     ],
     "ldflags": []
   },
@@ -1699,7 +1941,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
       "/Ob2",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": [
@@ -1745,7 +1994,14 @@
     ],
     "libs": [],
     "cflags": [
-      "/Ob2"
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob2",
+      "/Gs",
+      "/Gy"
     ],
     "ldflags": []
   },
@@ -1932,6 +2188,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob2",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -2023,7 +2287,16 @@
       "TOUCH_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob2",
+      "/Gs",
+      "/Gy"
+    ],
     "ldflags": []
   },
   "TOWN": {
@@ -2129,8 +2402,15 @@
     ],
     "libs": [],
     "cflags": [
-      "/Ow",
-      "/Ob2"
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob2",
+      "/Gs",
+      "/Gy",
+      "/Ow"
     ],
     "ldflags": []
   },
@@ -2147,6 +2427,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob2",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -2164,6 +2452,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob2",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -2208,6 +2504,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob2",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -2250,6 +2554,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob2",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -2267,6 +2579,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob2",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -2309,6 +2629,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob2",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -2403,6 +2731,14 @@
     ],
     "libs": [],
     "cflags": [
+      "/Od",
+      "/Og",
+      "/Oi",
+      "/Ot",
+      "/Oy",
+      "/Ob2",
+      "/Gs",
+      "/Gy",
       "/Ow"
     ],
     "ldflags": []
@@ -2489,6 +2825,16 @@
         "/Gs",
         "/Gy",
         "/Ow"
+      ],
+      "d_strings_keys.cpp": [
+        "/Od",
+        "/Og",
+        "/Oi",
+        "/Ot",
+        "/Oy",
+        "/Ob2",
+        "/Gs",
+        "/Gy"
       ]
     },
     "ldflags": [

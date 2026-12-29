@@ -240,8 +240,14 @@
 // "icons\\tflag%d.tf"
 // STRING: SQUAD_CONTROL 0x100101fc
 // "RESOURCE\\TEXTS\\%s\\INI\\interface.ini"
+// STRING: SQUAD_CONTROL 0x10010220
+// "#"
+// STRING: SQUAD_CONTROL 0x10010224
+// "#"
 // STRING: SQUAD_CONTROL 0x10010228
 // "main"
+// STRING: SQUAD_CONTROL 0x10010230
+// "#"
 // STRING: SQUAD_CONTROL 0x10010234
 // "#%s#"
 // STRING: SQUAD_CONTROL 0x1001026c
@@ -436,8 +442,12 @@ char * g_actionNames[4];
 char * g_commandNames[5];
 // GLOBAL: SQUAD_CONTROL 0x100102fc
 char * g_glassNames[3];
+// STRING: SQUAD_CONTROL 0x1001059c
+// "l"
+// STRING: SQUAD_CONTROL 0x100105a0
+// "l"
 // GLOBAL: SQUAD_CONTROL 0x10011164
-char g_textBuffer[260];
+char g_textBuffer[0x104];
 // GLOBAL: SQUAD_CONTROL 0x10011268
 char g_iniDefaultString[12];
 // GLOBAL: SQUAD_CONTROL 0x10011274
@@ -451,11 +461,38 @@ KEY_TABLE * g_keyTable;
 // GLOBAL: SQUAD_CONTROL 0x100116fc
 char g_pathPrefix[4];
 // GLOBAL: SQUAD_CONTROL 0x10011700
-char g_pathSuffix[16];
+char g_pathSuffix[0x10];
 // GLOBAL: SQUAD_CONTROL 0x1000e8b0
 void * _TI1H;
 
 // Vtables.
+// GLOBAL: SQUAD_CONTROL 0x1000e0e8
+const char g_traceIconHpRealize[19];
+// GLOBAL: SQUAD_CONTROL 0x1000e0fc
+const char g_traceIconHpSetState[31];
+// GLOBAL: SQUAD_CONTROL 0x1000e11c
+const char g_traceIconHpFlash[29];
+// GLOBAL: SQUAD_CONTROL 0x1000e190
+const char g_traceSquadControlInit[33];
+// GLOBAL: SQUAD_CONTROL 0x1000e1b4
+const char g_traceSquadControlProcessMessageArgs[68];
+// GLOBAL: SQUAD_CONTROL 0x1000e1f8
+const char g_traceSquadControlProcessMessageData[45];
+// GLOBAL: SQUAD_CONTROL 0x1000e228
+const char g_traceSquadControlExecute[40];
+// GLOBAL: SQUAD_CONTROL 0x1000e250
+const char g_traceSquadControlRealize[59];
+// GLOBAL: SQUAD_CONTROL 0x1000e28c
+const char g_traceSquadControlAddSco[39];
+// GLOBAL: SQUAD_CONTROL 0x1000e2b4
+const char g_traceSquadControlAddAllSco[28];
+// GLOBAL: SQUAD_CONTROL 0x1000e2d0
+const char g_traceSquadControlDelAllSco[28];
+// GLOBAL: SQUAD_CONTROL 0x1000e2ec
+const char g_traceSquadControlDelSco[39];
+// GLOBAL: SQUAD_CONTROL 0x1000e314
+const char g_traceSquadControlSelectOtherPrev[33];
+
 // VTABLE: SQUAD_CONTROL 0x1000e164
 class IDF {};
 // VTABLE: SQUAD_CONTROL 0x1000e16c

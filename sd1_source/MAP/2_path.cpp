@@ -55,7 +55,7 @@ void LOCALIZED_PATH::ResolveTemplate(char *source)
         do
         {
             strncat(destination, segment, (size_t)(marker - segment - 1));
-            const char *next = SplitTemplateToken(marker, keyName, "#");
+            const char *next = SplitTemplateToken(marker, keyName, g_templateDelimiter);
             segment = next;
             returned[0] = 0;
             GetPrivateProfileStringA("main", keyName, Default, returned, 0x400, m_ini);
@@ -82,7 +82,7 @@ void LOCALIZED_PATH::ResolveApp(const char *app, char *source)
     do
     {
         strncat(destination, segment, (size_t)(p - segment - 1));
-        const char *next = SplitTemplateToken(p, keyName, "@");
+        const char *next = SplitTemplateToken(p, keyName, g_appDelimiter);
         segment = next;
         GetPrivateProfileStringA(app, keyName, g_empty1, returned, 0x400, m_dir);
         ResolveTemplate(returned);

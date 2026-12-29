@@ -118,8 +118,8 @@
 // "RESOURCE\\TEXTS\\%s\\INI\\interface.ini"
 // STRING: ISLAND 0x1000a058
 // "#"
-// STRING: ISLAND 0x1000a05c
-// "#"
+// GLOBAL: ISLAND 0x1000a05c
+char g_iniKeyDelim[4];
 // STRING: ISLAND 0x1000a060
 // "main"
 // STRING: ISLAND 0x1000a068

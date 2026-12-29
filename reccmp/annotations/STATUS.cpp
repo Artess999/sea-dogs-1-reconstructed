@@ -35,177 +35,177 @@
 
 // Module strings and data (reference addresses, generated from the source declarations).
 // GLOBAL: STATUS 0x1001d14c
-char g_strLogCLogBookInit[17];
+const char g_strLogCLogBookInit[17];
 // GLOBAL: STATUS 0x1001d160
-char g_strLogCLogBookStart[18];
+const char g_strLogCLogBookStart[18];
 // GLOBAL: STATUS 0x1001d174
-char g_strLogCLogBookSetCurrentQuest[39];
+const char g_strLogCLogBookSetCurrentQuest[39];
 // GLOBAL: STATUS 0x1001d19c
-char g_strLogCLogBookLoadFile[35];
+const char g_strLogCLogBookLoadFile[35];
 // GLOBAL: STATUS 0x1001d1c0
-char g_strLogCLogBookListPages[29];
+const char g_strLogCLogBookListPages[29];
 // GLOBAL: STATUS 0x1001d1e0
-char g_strLogCLogBookRealize[20];
+const char g_strLogCLogBookRealize[20];
 // GLOBAL: STATUS 0x1001d1f4
-char g_strLogCLogBookExecute[20];
+const char g_strLogCLogBookExecute[20];
 // GLOBAL: STATUS 0x1001d208
-char g_strLogCLogBookProcessMessage_0[40];
+const char g_strLogCLogBookProcessMessage_0[40];
 // GLOBAL: STATUS 0x1001d230
-char g_strLogCLogBookProcessMessage[63];
+const char g_strLogCLogBookProcessMessage[63];
 // GLOBAL: STATUS 0x1001d270
-char g_strLogCLogBookNewPage[30];
+const char g_strLogCLogBookNewPage[30];
 // GLOBAL: STATUS 0x1001d290
-char g_strLogCLogBookButtonCallback[49];
+const char g_strLogCLogBookButtonCallback[49];
 // GLOBAL: STATUS 0x1001d2c4
-char g_strLogCLogBookEditHelpCallback[49];
+const char g_strLogCLogBookEditHelpCallback[49];
 // GLOBAL: STATUS 0x1001d32c
-char g_strLogStatusInit[32];
+const char g_strLogStatusInit[32];
 // GLOBAL: STATUS 0x1001d34c
-char g_strLogStatusExecute[33];
+const char g_strLogStatusExecute[33];
 // GLOBAL: STATUS 0x1001d370
-char g_strLogStatusGetPlayer[20];
+const char g_strLogStatusGetPlayer[20];
 // GLOBAL: STATUS 0x1001d384
-char g_strLogStatusGetIslandInfo[25];
+const char g_strLogStatusGetIslandInfo[25];
 // GLOBAL: STATUS 0x1001d3a0
-char g_strLogStatusFillPartyList[25];
+const char g_strLogStatusFillPartyList[25];
 // GLOBAL: STATUS 0x1001d3bc
-char g_strLogStatusRealize[53];
+const char g_strLogStatusRealize[53];
 // GLOBAL: STATUS 0x1001d3f4
-char g_strLogStatusProcessMessage[38];
+const char g_strLogStatusProcessMessage[38];
 // GLOBAL: STATUS 0x1001d41c
-char g_strLogStatusProcessMessage_0[61];
+const char g_strLogStatusProcessMessage_0[61];
 // GLOBAL: STATUS 0x1001d4a4
-char g_strLogCSChestConstructor[19];
+const char g_strLogCSChestConstructor[19];
 // GLOBAL: STATUS 0x1001d4b8
-char g_strLogCSChestDestructor[20];
+const char g_strLogCSChestDestructor[20];
 // GLOBAL: STATUS 0x1001d4cc
-char g_strLogCSChestInit[21];
+const char g_strLogCSChestInit[21];
 // GLOBAL: STATUS 0x1001d4e4
-char g_strLogCSChestStart[22];
+const char g_strLogCSChestStart[22];
 // GLOBAL: STATUS 0x1001d4fc
-char g_strLogCSChestStop[21];
+const char g_strLogCSChestStop[21];
 // GLOBAL: STATUS 0x1001d514
-char g_strLogCSChestRealize[24];
+const char g_strLogCSChestRealize[24];
 // GLOBAL: STATUS 0x1001d52c
-char g_strLogCSChestExecute[39];
+const char g_strLogCSChestExecute[39];
 // GLOBAL: STATUS 0x1001d554
-char g_strLogCSChestDrawInventory[30];
+const char g_strLogCSChestDrawInventory[30];
 // GLOBAL: STATUS 0x1001d574
-char g_strLogCSChestProcessMessage_0[44];
+const char g_strLogCSChestProcessMessage_0[44];
 // GLOBAL: STATUS 0x1001d5a0
-char g_strLogCSChestProcessMessage[67];
+const char g_strLogCSChestProcessMessage[67];
 // GLOBAL: STATUS 0x1001d5e4
-char g_strLogCSChestButtonCallback[53];
+const char g_strLogCSChestButtonCallback[53];
 // GLOBAL: STATUS 0x1001d61c
-char g_strLogCSChestEditHelpCallback[53];
+const char g_strLogCSChestEditHelpCallback[53];
 // GLOBAL: STATUS 0x1001d654
-char g_strLogCSChestEditLetterCallback[55];
+const char g_strLogCSChestEditLetterCallback[55];
 // GLOBAL: STATUS 0x1001d68c
-char g_strLogCSChestNewInventorySelect[47];
+const char g_strLogCSChestNewInventorySelect[47];
 // GLOBAL: STATUS 0x1001d6bc
-char g_strSprintf[8];
+const char g_strSprintf[8];
 // GLOBAL: STATUS 0x1001d6c4
-char g_strLogLoadTextFromFile[41];
+const char g_strLogLoadTextFromFile[41];
 // GLOBAL: STATUS 0x1001d6f0
-char g_strLogEditInvTextSetText[28];
+const char g_strLogEditInvTextSetText[28];
 // GLOBAL: STATUS 0x1001d70c
-char g_strLogEditInvTextClearCursor[27];
+const char g_strLogEditInvTextClearCursor[27];
 // GLOBAL: STATUS 0x1001d728
-char g_strLogCSChestEditInventoryCallback[58];
+const char g_strLogCSChestEditInventoryCallback[58];
 // GLOBAL: STATUS 0x1001d764
-char g_strLogCSChestScrollTovar[51];
+const char g_strLogCSChestScrollTovar[51];
 // GLOBAL: STATUS 0x1001d7c4
-char g_strLogCSGoodsConstructor[19];
+const char g_strLogCSGoodsConstructor[19];
 // GLOBAL: STATUS 0x1001d7d8
-char g_strLogCSGoodsDestructor[20];
+const char g_strLogCSGoodsDestructor[20];
 // GLOBAL: STATUS 0x1001d7ec
-char g_strLogCSGoodsInit[21];
+const char g_strLogCSGoodsInit[21];
 // GLOBAL: STATUS 0x1001d804
-char g_strLogCSGoodsStart[22];
+const char g_strLogCSGoodsStart[22];
 // GLOBAL: STATUS 0x1001d81c
-char g_strLogCSGoodsRealize[24];
+const char g_strLogCSGoodsRealize[24];
 // GLOBAL: STATUS 0x1001d834
-char g_strLogCSGoodsCalculateVirtualWeight[39];
+const char g_strLogCSGoodsCalculateVirtualWeight[39];
 // GLOBAL: STATUS 0x1001d85c
-char g_strLogCSGoodsDrawTovars[27];
+const char g_strLogCSGoodsDrawTovars[27];
 // GLOBAL: STATUS 0x1001d878
-char g_strLogCSGoodsExecute[39];
+const char g_strLogCSGoodsExecute[39];
 // GLOBAL: STATUS 0x1001d8a0
-char g_strLogCSGoodsProcessMessage_0[44];
+const char g_strLogCSGoodsProcessMessage_0[44];
 // GLOBAL: STATUS 0x1001d8cc
-char g_strLogCSGoodsProcessMessage[67];
+const char g_strLogCSGoodsProcessMessage[67];
 // GLOBAL: STATUS 0x1001d910
-char g_strLogCSGoodsButtonCallback[53];
+const char g_strLogCSGoodsButtonCallback[53];
 // GLOBAL: STATUS 0x1001d948
-char g_strLogCSGoodsEditHelpCallback[53];
+const char g_strLogCSGoodsEditHelpCallback[53];
 // GLOBAL: STATUS 0x1001d980
-char g_strLogCSGoodsScrollTovar[51];
+const char g_strLogCSGoodsScrollTovar[51];
 // GLOBAL: STATUS 0x1001d9b4
-char g_strLogCSGoodsNewTovarSelect[44];
+const char g_strLogCSGoodsNewTovarSelect[44];
 // GLOBAL: STATUS 0x1001d9e0
-char g_strLogCSGoodsIsDrawTovars[29];
+const char g_strLogCSGoodsIsDrawTovars[29];
 // GLOBAL: STATUS 0x1001da00
-char g_strLogCSGoodsEditShipTovarCallback[58];
+const char g_strLogCSGoodsEditShipTovarCallback[58];
 // GLOBAL: STATUS 0x1001da64
-char g_strLogCSShipConstructor[17];
+const char g_strLogCSShipConstructor[17];
 // GLOBAL: STATUS 0x1001da78
-char g_strLogCSShipDestructor[18];
+const char g_strLogCSShipDestructor[18];
 // GLOBAL: STATUS 0x1001da8c
-char g_strLogCSShipInit[20];
+const char g_strLogCSShipInit[20];
 // GLOBAL: STATUS 0x1001daa0
-char g_strLogCSShipStop[20];
+const char g_strLogCSShipStop[20];
 // GLOBAL: STATUS 0x1001dab4
-char g_strLogCSShipStart[21];
+const char g_strLogCSShipStart[21];
 // GLOBAL: STATUS 0x1001dacc
-char g_strLogCSShipDrawInfo[24];
+const char g_strLogCSShipDrawInfo[24];
 // GLOBAL: STATUS 0x1001dae4
-char g_strLogCSShipRealize[23];
+const char g_strLogCSShipRealize[23];
 // GLOBAL: STATUS 0x1001dafc
-char g_strLogCSShipExecute[38];
+const char g_strLogCSShipExecute[38];
 // GLOBAL: STATUS 0x1001db24
-char g_strLogCSShipProcessMessage_0[43];
+const char g_strLogCSShipProcessMessage_0[43];
 // GLOBAL: STATUS 0x1001db50
-char g_strLogCSShipProcessMessage[66];
+const char g_strLogCSShipProcessMessage[66];
 // GLOBAL: STATUS 0x1001db94
-char g_strLogCSShipButtonCallback[52];
+const char g_strLogCSShipButtonCallback[52];
 // GLOBAL: STATUS 0x1001dbc8
-char g_strLogCSShipEditHelpCallback[52];
+const char g_strLogCSShipEditHelpCallback[52];
 // GLOBAL: STATUS 0x1001dbfc
-char g_strLogCSShipEditShipNameCallback[56];
+const char g_strLogCSShipEditShipNameCallback[56];
 // GLOBAL: STATUS 0x1001dc68
-char g_strLogCSStuffInit[16];
+const char g_strLogCSStuffInit[16];
 // GLOBAL: STATUS 0x1001dc78
-char g_strLogCSStuffStart[17];
+const char g_strLogCSStuffStart[17];
 // GLOBAL: STATUS 0x1001dc8c
-char g_strLogCSStuffGetSkillDefine[36];
+const char g_strLogCSStuffGetSkillDefine[36];
 // GLOBAL: STATUS 0x1001dcb0
-char g_strLogCSStuffGetSkills[70];
+const char g_strLogCSStuffGetSkills[70];
 // GLOBAL: STATUS 0x1001dcf8
-char g_strLogCSStuffDrawSkills[22];
+const char g_strLogCSStuffDrawSkills[22];
 // GLOBAL: STATUS 0x1001dd10
-char g_strLogCSStuffAddOneSkillPoint[28];
+const char g_strLogCSStuffAddOneSkillPoint[28];
 // GLOBAL: STATUS 0x1001dd2c
-char g_strLogCSStuffDelOneSkillPoint[28];
+const char g_strLogCSStuffDelOneSkillPoint[28];
 // GLOBAL: STATUS 0x1001dd48
-char g_strLogCSStuffProcessOfficersOrder[32];
+const char g_strLogCSStuffProcessOfficersOrder[32];
 // GLOBAL: STATUS 0x1001dd68
-char g_strLogCSStuffRealize[19];
+const char g_strLogCSStuffRealize[19];
 // GLOBAL: STATUS 0x1001dd7c
-char g_strLogCSStuffExecute[34];
+const char g_strLogCSStuffExecute[34];
 // GLOBAL: STATUS 0x1001dda0
-char g_strLogCSStuffProcessMessage_1[39];
+const char g_strLogCSStuffProcessMessage_1[39];
 // GLOBAL: STATUS 0x1001ddc8
-char g_strLogCSStuffFireCurrentOfficer[30];
+const char g_strLogCSStuffFireCurrentOfficer[30];
 // GLOBAL: STATUS 0x1001dde8
-char g_strLogCSStuffProcessMessage[62];
+const char g_strLogCSStuffProcessMessage[62];
 // GLOBAL: STATUS 0x1001de28
-char g_strLogCSStuffDrawCrew[20];
+const char g_strLogCSStuffDrawCrew[20];
 // GLOBAL: STATUS 0x1001de3c
-char g_strLogCSStuffCalculateVirtualMoney[33];
+const char g_strLogCSStuffCalculateVirtualMoney[33];
 // GLOBAL: STATUS 0x1001de60
-char g_strLogCSStuffButtonCallback[48];
+const char g_strLogCSStuffButtonCallback[48];
 // GLOBAL: STATUS 0x1001de90
-char g_strLogCSStuffEditHelpCallback[48];
+const char g_strLogCSStuffEditHelpCallback[48];
 // STRING: STATUS 0x10021040
 // "background"
 // STRING: STATUS 0x1002104c
@@ -550,8 +550,8 @@ char g_strLogCSStuffEditHelpCallback[48];
 // "%s"
 // STRING: STATUS 0x100216d0
 // "filename"
-// STRING: STATUS 0x100216dc
-// "0"
+// GLOBAL: STATUS 0x100216dc
+char g_strZero[2];
 // STRING: STATUS 0x100216e0
 // "RESOURCE\\WORLDS\\items.idf"
 // STRING: STATUS 0x100216fc
@@ -1834,8 +1834,8 @@ char g_playerTitle[14];
 // "click"
 // STRING: STATUS 0x10023350
 // "ABCD"
-// STRING: STATUS 0x10023358
-// ".,;:\"'()^%$!?<>&"
+// GLOBAL: STATUS 0x10023358
+char g_strTokenDelimiters[17];
 // STRING: STATUS 0x1002336c
 // "%d"
 // STRING: STATUS 0x10023374
@@ -1850,12 +1850,12 @@ char g_playerTitle[14];
 // "%d,%d,%d,%d"
 // STRING: STATUS 0x100233d4
 // "%d,%d,%d,%d,%s"
-// STRING: STATUS 0x100233e4
-// "%d,%d,%d,%d"
+// GLOBAL: STATUS 0x100233e4
+char g_strFormatInt4_0[12];
 // STRING: STATUS 0x100233f0
 // "%d,%d,%d,%d,%s"
-// STRING: STATUS 0x10023400
-// "%d,%d"
+// GLOBAL: STATUS 0x10023400
+char g_strFormatInt2_5[6];
 // STRING: STATUS 0x10023408
 // "ERROR: Newfont - API || API2D == NULL\n"
 // STRING: STATUS 0x10023430

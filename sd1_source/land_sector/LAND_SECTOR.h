@@ -138,7 +138,7 @@ public:
     int m_locationCount;            // +0x4DB8
     LAND_SOUND m_sound;             // +0x4DBC .. +0x5183
     int m_lastExitId;               // +0x5184
-    dword unk_5188;                 // +0x5188
+    char *unk_5188;                 // +0x5188
     int m_locationLoaded;           // +0x518C
     byte pad_5190[8];               // +0x5190 .. +0x5197
     dword m_inputTargetId;          // +0x5198 simulated key-event target id (uninitialized in reference)

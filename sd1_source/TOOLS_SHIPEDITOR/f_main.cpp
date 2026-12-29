@@ -125,13 +125,13 @@ int SHIP_EDITOR::BuildUI()
 
     CreateListControl((dword *)&m_list, -1, 0.0f, 30.0f, 175.0f, 540.0f, "Ship List", 7);
     WIN32_FIND_DATAA findData;
-    HANDLE findHandle = FindFirstFileA("RESOURCE\\SHIPS\\*.shp", &findData);
+    HANDLE findHandle = FindFirstFileA(g_strShipFilePattern, &findData);
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x392, m_list, -1, 0);
     if (findHandle != INVALID_HANDLE_VALUE)
     {
         do
         {
-            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_list, -1, "s", strlen(findData.cFileName) + 1,
+            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_list, -1, g_strFormatS, strlen(findData.cFileName) + 1,
                                           findData.cFileName);
         } while (FindNextFileA(findHandle, &findData));
         FindClose(findHandle);
@@ -499,14 +499,14 @@ long SHIP_EDITOR::ProcessMessage(LPBYTE pData)
                 sprintf(pathBuffer, "RESOURCE\\SHIPS\\%s", cursor.text);
                 DeleteFileA(pathBuffer);
                 WIN32_FIND_DATAA findData;
-                HANDLE findHandle = FindFirstFileA("RESOURCE\\SHIPS\\*.shp", &findData);
+                HANDLE findHandle = FindFirstFileA(g_strShipFilePattern, &findData);
                 (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x392, m_list, -1, 0);
                 if (findHandle != INVALID_HANDLE_VALUE)
                 {
                     do
                     {
-                        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_list, -1, "s", strlen(findData.cFileName) + 1,
-                                                      findData.cFileName);
+                        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_list, -1, g_strFormatS,
+                                                      strlen(findData.cFileName) + 1, findData.cFileName);
                     } while (FindNextFileA(findHandle, &findData));
                     FindClose(findHandle);
                 }

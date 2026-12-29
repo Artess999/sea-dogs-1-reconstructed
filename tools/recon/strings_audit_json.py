@@ -104,10 +104,16 @@ def classify_entry(e, mode, ptr_table_bounds):
     str_val = e.get('str')
     old_ev = set(e.get('evidence') or [])
     code_refs = e.get('code_refs') or 0
+    code_fns = e.get('code_fns') or 0
     ptr_sites = e.get('ptr_sites') or []
     identities = e.get('identities') or []
     other_ends = e.get('other_ends') or []
     array_ends = e.get('array_end_refs') or []
+
+    # Multiple references from one function are not proof of a named shared
+    # variable: VC6 can reuse one literal address through a local pointer
+    # (e.g. Boarding g_strRansack / g_strRansack_2). Count distinct referencing
+    # functions plus pointer-table refs as independent references instead.
 
     # pointer-table boundary coincidence: string immediately after a pointer table,
     # and code compares the table cursor against that address.
@@ -120,7 +126,14 @@ def classify_entry(e, mode, ptr_table_bounds):
     # array_end immediate that is merely the end of a pointer table (layout coincidence)
     array_end_spurious = any(x.get('target') in ptr_table_bounds for x in array_ends)
 
-    independent_refs = max(0, code_refs - spurious_identity_count) + len(ptr_sites)
+    effective_code_refs = max(0, code_refs - spurious_identity_count)
+    effective_code_fns = 0 if effective_code_refs == 0 else min(code_fns, effective_code_refs)
+    multi_unpooled = (
+        effective_code_fns >= 2
+        or (effective_code_fns >= 1 and len(ptr_sites) >= 1)
+        or len(ptr_sites) >= 2
+    )
+    independent_refs = effective_code_refs + len(ptr_sites)
     dead_no_xref = (code_refs == 0 and not ptr_sites)
 
     evidence = []
@@ -137,7 +150,7 @@ def classify_entry(e, mode, ptr_table_bounds):
         evidence.append('IDENTITY')
     if 'array_end' in old_ev and not array_end_spurious:
         evidence.append('ARRAY_END_IDENTITY')
-    if mode == 'od_unpooled' and independent_refs > 1:
+    if mode == 'od_unpooled' and multi_unpooled:
         evidence.append('MULTI_REF_UNPOOLED')
 
     # determine kind / zero-buffer

@@ -304,11 +304,11 @@ char g_iniAtKeyDelim[4];
 // GLOBAL: DIALOG_TERMINAL 0x1000e084
 void * g_path;
 // GLOBAL: DIALOG_TERMINAL 0x1000e088
-char g_dialogPath[260];
+char g_dialogPath[0x104];
 // GLOBAL: DIALOG_TERMINAL 0x1000e18c
 char g_emptyStrings[16];
 // GLOBAL: DIALOG_TERMINAL 0x1000e19c
-char g_linkText[260];
+char g_linkText[0x104];
 // GLOBAL: DIALOG_TERMINAL 0x1000e2a0
 char g_iniDefaultValues[28];
 

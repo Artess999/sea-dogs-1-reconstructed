@@ -527,27 +527,27 @@
 // __strcmpi
 
 // GLOBAL: CORE 0x1001710c
-char g_lcoreInitName[24] = "LCORE::Init(void* _API)";
+const char g_lcoreInitName[24];
 // GLOBAL: CORE 0x10017124
-char g_lcoreExecuteName[32] = "LCORE::Execute(DWORD DeltaTime)";
+const char g_lcoreExecuteName[32];
 // GLOBAL: CORE 0x10017144
-char g_lcoreProcessMessageArgsName[60] = "LCORE::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)";
+const char g_lcoreProcessMessageArgsName[60];
 // GLOBAL: CORE 0x10017180
-char g_lcoreProcessMessageName[37] = "LCORE::ProcessMessage(LPBYTE pMData)";
+const char g_lcoreProcessMessageName[37];
 // GLOBAL: CORE 0x100171a8
-char g_lcoreLoadInterfaceName[56] = "LCORE::LoadInterface(char * logic_name,char * sub_name)";
+const char g_lcoreLoadInterfaceName[56];
 // GLOBAL: CORE 0x100171e0
-char g_soundName[6] = "sound";
+const char g_soundName[6];
 // GLOBAL: CORE 0x100171e8
-char g_lcoreLoadMainName[51] = "LCORE::LoadMain(char * logic_name,char * sub_name)";
+const char g_lcoreLoadMainName[51];
 // GLOBAL: CORE 0x1001721c
-char g_lcoreLoadSublevelName[56] = "LCORE::LoadSublevel(char * logic_name,PLAYER * sub_PTR)";
+const char g_lcoreLoadSublevelName[56];
 // GLOBAL: CORE 0x10017254
-char g_lcoreLoadCharactersName[24] = "LCORE::LoadCharacters()";
+const char g_lcoreLoadCharactersName[24];
 // GLOBAL: CORE 0x1001726c
-char g_lcoreAdvanceStoryLineName[39] = "LCORE::AdvanceStoryLine(long sl_index)";
+const char g_lcoreAdvanceStoryLineName[39];
 // GLOBAL: CORE 0x10017294
-char g_lcoreSetStoryLineQuestName[63] = "LCORE::SetStoryLineQuest(char * story_name, char * quest_name)";
+const char g_lcoreSetStoryLineQuestName[63];
 // GLOBAL: CORE 0x100178d0
 void * _TI1H;
 // GLOBAL: CORE 0x10019050
@@ -555,33 +555,33 @@ char *g_cmdNames[14] = {
 // GLOBAL: CORE 0x10019088
 CORE_ARG_DESC g_argDesc[29] = {
 // GLOBAL: CORE 0x10019170
-char g_tokenDelimiters[5] = " \t\n\r";
-// GLOBAL: CORE 0x10019178
-char g_commandClose[6] = "CLOSE";
-// GLOBAL: CORE 0x10019180
-char g_commandAdd[4] = "ADD";
-// GLOBAL: CORE 0x10019184
-char g_commandDelete[7] = "DELETE";
-// GLOBAL: CORE 0x1001918c
-char g_commandSetFor[8] = "SET_FOR";
-// GLOBAL: CORE 0x10019194
-char g_commandComplete[9] = "COMPLETE";
-// GLOBAL: CORE 0x100191a0
-char g_commandDestroy[8] = "DESTROY";
-// GLOBAL: CORE 0x100191a8
-char g_commandPlay[5] = "PLAY";
-// GLOBAL: CORE 0x100191b0
-char g_commandLaunch[7] = "LAUNCH";
-// GLOBAL: CORE 0x100191b8
-char g_commandCheck[6] = "CHECK";
-// GLOBAL: CORE 0x100191c0
-char g_commandAdvance[8] = "ADVANCE";
-// GLOBAL: CORE 0x100191c8
-char g_commandOpen[5] = "OPEN";
-// GLOBAL: CORE 0x100191d0
-char g_commandMessageBox[12] = "MESSAGE BOX";
-// GLOBAL: CORE 0x100191dc
-char g_commandSet[4] = "SET";
+char g_tokenDelimiters[5];
+// STRING: CORE 0x10019178
+// "CLOSE"
+// STRING: CORE 0x10019180
+// "ADD"
+// STRING: CORE 0x10019184
+// "DELETE"
+// STRING: CORE 0x1001918c
+// "SET_FOR"
+// STRING: CORE 0x10019194
+// "COMPLETE"
+// STRING: CORE 0x100191a0
+// "DESTROY"
+// STRING: CORE 0x100191a8
+// "PLAY"
+// STRING: CORE 0x100191b0
+// "LAUNCH"
+// STRING: CORE 0x100191b8
+// "CHECK"
+// STRING: CORE 0x100191c0
+// "ADVANCE"
+// STRING: CORE 0x100191c8
+// "OPEN"
+// STRING: CORE 0x100191d0
+// "MESSAGE BOX"
+// STRING: CORE 0x100191dc
+// "SET"
 // STRING: CORE 0x100191e0
 // "Person"
 // STRING: CORE 0x100191e8
@@ -698,12 +698,12 @@ char g_commandSet[4] = "SET";
 // "team_hp"
 // STRING: CORE 0x1001936c
 // "l"
-// STRING: CORE 0x10019370
-// "message_terminal"
-// STRING: CORE 0x10019384
-// "message_terminal"
-// STRING: CORE 0x10019398
-// "s"
+// GLOBAL: CORE 0x10019370
+char g_actionLogTerminalLookup[17];
+// GLOBAL: CORE 0x10019384
+char g_actionLogTerminalCreate[17];
+// GLOBAL: CORE 0x10019398
+char g_actionLogArgType[2];
 // STRING: CORE 0x1001939c
 // "RESOURCE\\QUESTS\\english.qst"
 // STRING: CORE 0x100193b8
@@ -888,78 +888,78 @@ char g_commandSet[4] = "SET";
 // "resource\\programs\\"
 // GLOBAL: CORE 0x100198f4
 char *g_eventNames[27] = {
-// GLOBAL: CORE 0x10019960
-char g_eventLevelUp[9] = "level_up";
-// GLOBAL: CORE 0x1001996c
-char g_eventGameSaved[11] = "game_saved";
-// GLOBAL: CORE 0x10019978
-char g_eventGamePaused[12] = "game_paused";
-// GLOBAL: CORE 0x10019984
-char g_eventGameUnpaused[14] = "game_unpaused";
-// GLOBAL: CORE 0x10019994
-char g_eventExpPoints[11] = "exp_points";
-// GLOBAL: CORE 0x100199a0
-char g_eventJournal[8] = "journal";
-// GLOBAL: CORE 0x100199a8
-char g_eventGotItem[9] = "got_item";
-// GLOBAL: CORE 0x100199b4
-char g_eventLostItem[10] = "lost_item";
-// GLOBAL: CORE 0x100199c0
-char g_eventGotGold[9] = "got_gold";
-// GLOBAL: CORE 0x100199cc
-char g_eventLostGold[10] = "lost_gold";
-// GLOBAL: CORE 0x100199d8
-char g_eventGotGoods[10] = "got_goods";
-// GLOBAL: CORE 0x100199e4
-char g_eventLostGoods[11] = "lost_goods";
-// GLOBAL: CORE 0x100199f0
-char g_eventIslandOpened[14] = "island_opened";
-// GLOBAL: CORE 0x10019a00
-char g_eventOfficerJoined[15] = "officer_joined";
-// GLOBAL: CORE 0x10019a10
-char g_eventOfficerLeave[14] = "officer_leave";
-// GLOBAL: CORE 0x10019a20
-char g_eventJoined[7] = "joined";
-// GLOBAL: CORE 0x10019a28
-char g_eventLeave[6] = "leave";
-// GLOBAL: CORE 0x10019a30
-char g_eventReputationsUp[15] = "reputations_up";
-// GLOBAL: CORE 0x10019a40
-char g_eventReputationsDown[17] = "reputations_down";
-// GLOBAL: CORE 0x10019a54
-char g_eventGotShip[9] = "got_ship";
-// GLOBAL: CORE 0x10019a60
-char g_eventOpenSea[9] = "open_sea";
-// GLOBAL: CORE 0x10019a6c
-char g_eventStreet[7] = "street";
-// GLOBAL: CORE 0x10019a74
-char g_eventTavern[7] = "tavern";
-// GLOBAL: CORE 0x10019a7c
-char g_eventStore[6] = "store";
-// GLOBAL: CORE 0x10019a84
-char g_eventShipyard[9] = "shipyard";
-// GLOBAL: CORE 0x10019a90
-char g_eventTownhall[9] = "townhall";
-// GLOBAL: CORE 0x10019a9c
-char g_eventFort[5] = "fort";
+// STRING: CORE 0x10019960
+// "level_up"
+// STRING: CORE 0x1001996c
+// "game_saved"
+// STRING: CORE 0x10019978
+// "game_paused"
+// STRING: CORE 0x10019984
+// "game_unpaused"
+// STRING: CORE 0x10019994
+// "exp_points"
+// STRING: CORE 0x100199a0
+// "journal"
+// STRING: CORE 0x100199a8
+// "got_item"
+// STRING: CORE 0x100199b4
+// "lost_item"
+// STRING: CORE 0x100199c0
+// "got_gold"
+// STRING: CORE 0x100199cc
+// "lost_gold"
+// STRING: CORE 0x100199d8
+// "got_goods"
+// STRING: CORE 0x100199e4
+// "lost_goods"
+// STRING: CORE 0x100199f0
+// "island_opened"
+// STRING: CORE 0x10019a00
+// "officer_joined"
+// STRING: CORE 0x10019a10
+// "officer_leave"
+// STRING: CORE 0x10019a20
+// "joined"
+// STRING: CORE 0x10019a28
+// "leave"
+// STRING: CORE 0x10019a30
+// "reputations_up"
+// STRING: CORE 0x10019a40
+// "reputations_down"
+// STRING: CORE 0x10019a54
+// "got_ship"
+// STRING: CORE 0x10019a60
+// "open_sea"
+// STRING: CORE 0x10019a6c
+// "street"
+// STRING: CORE 0x10019a74
+// "tavern"
+// STRING: CORE 0x10019a7c
+// "store"
+// STRING: CORE 0x10019a84
+// "shipyard"
+// STRING: CORE 0x10019a90
+// "townhall"
+// STRING: CORE 0x10019a9c
+// "fort"
 // STRING: CORE 0x10019aa4
 // "loading%d.tga"
 // GLOBAL: CORE 0x10019ab4
-char g_menuDefault[5] = "menu";
+char g_menuDefault[5];
 // GLOBAL: CORE 0x10019abc
-char g_menuCinema[7] = "cinema";
+char g_menuCinema[7];
 // STRING: CORE 0x10019ac4
 // "dialog_terminal"
-// STRING: CORE 0x10019ad4
-// "menu"
-// STRING: CORE 0x10019adc
-// "status"
+// GLOBAL: CORE 0x10019ad4
+char g_menuEsc[5];
+// GLOBAL: CORE 0x10019adc
+char g_menuStatus[7];
 // STRING: CORE 0x10019ae4
 // "dialog_terminal"
 // STRING: CORE 0x10019af4
 // "empty"
 // GLOBAL: CORE 0x10019afc
-char g_quickSaveImagePath[15] = "quick_save.tga";
+char g_quickSaveImagePath[15];
 // STRING: CORE 0x10019b0c
 // "resource\\saves\\quicksave.sav"
 // STRING: CORE 0x10019b2c
@@ -969,29 +969,29 @@ char g_quickSaveImagePath[15] = "quick_save.tga";
 // STRING: CORE 0x10019b54
 // "resource\\saves\\quicksave.sav"
 // GLOBAL: CORE 0x10019b74
-char g_menuCinemaPlay[7] = "cinema";
+char g_menuCinemaPlay[7];
 // STRING: CORE 0x10019b7c
 // "resource\\saves\\%s"
 // STRING: CORE 0x10019b90
 // "resource\\saves\\%s"
-// STRING: CORE 0x10019ba4
-// "menu"
+// GLOBAL: CORE 0x10019ba4
+char g_menuQuit[5];
 // STRING: CORE 0x10019bac
 // "cinema"
 // STRING: CORE 0x10019bb4
 // "l"
-// STRING: CORE 0x10019bb8
-// "menu"
+// GLOBAL: CORE 0x10019bb8
+char g_menuReturn[5];
 // STRING: CORE 0x10019bc0
 // ".ql"
 // GLOBAL: CORE 0x10019bc4
-char g_subMenuIntro[6] = "intro";
+char g_subMenuIntro[6];
 // GLOBAL: CORE 0x10019bcc
-char g_menuCinemaIntro[7] = "cinema";
+char g_menuCinemaIntro[7];
 // STRING: CORE 0x10019bd4
 // "l"
 // GLOBAL: CORE 0x10019bd8
-char g_noCdMessageImagePath[17] = "message_nocd.tga";
+char g_noCdMessageImagePath[17];
 // STRING: CORE 0x10019bec
 // "RESOURCE\\CHARACTERS\\*.mtx"
 // STRING: CORE 0x10019c08
@@ -1031,7 +1031,7 @@ char g_noCdMessageImagePath[17] = "message_nocd.tga";
 // STRING: CORE 0x10019d00
 // "l"
 // GLOBAL: CORE 0x10019d04
-char g_loadingScreenPath[13] = "loading0.tga";
+char g_loadingScreenPath[13];
 // STRING: CORE 0x10019d14
 // "l"
 // STRING: CORE 0x10019d18
@@ -1045,7 +1045,7 @@ char g_loadingScreenPath[13] = "loading0.tga";
 // STRING: CORE 0x10019d28
 // "l"
 // GLOBAL: CORE 0x10019d2c
-char g_loadingScreenPathMain[13] = "loading0.tga";
+char g_loadingScreenPathMain[13];
 // STRING: CORE 0x10019d3c
 // "shader"
 // STRING: CORE 0x10019d44
@@ -1065,7 +1065,7 @@ char g_loadingScreenPathMain[13] = "loading0.tga";
 // STRING: CORE 0x10019d60
 // "l"
 // GLOBAL: CORE 0x10019d64
-char g_loadingScreenPathSublevel[13] = "loading0.tga";
+char g_loadingScreenPathSublevel[13];
 // STRING: CORE 0x10019d74
 // "shader"
 // STRING: CORE 0x10019d7c
@@ -1153,47 +1153,47 @@ char g_loadingScreenPathSublevel[13] = "loading0.tga";
 // STRING: CORE 0x10019f80
 // "name"
 // GLOBAL: CORE 0x10019f88
-char g_subMenuDeath[6] = "death";
+char g_subMenuDeath[6];
 // GLOBAL: CORE 0x10019f90
-char g_menuCinemaDeath[7] = "cinema";
+char g_menuCinemaDeath[7];
 // GLOBAL: CORE 0x10019f98
-char g_subMenuDeathShark[12] = "death_shark";
+char g_subMenuDeathShark[12];
 // GLOBAL: CORE 0x10019fa4
-char g_menuCinemaDeathShark[7] = "cinema";
+char g_menuCinemaDeathShark[7];
 // GLOBAL: CORE 0x10019fac
-char g_subMenuUnderwater[11] = "underwater";
+char g_subMenuUnderwater[11];
 // GLOBAL: CORE 0x10019fb8
-char g_menuCinemaUnderwater[7] = "cinema";
+char g_menuCinemaUnderwater[7];
 // STRING: CORE 0x10019fc0
 // "camera_follow"
 // GLOBAL: CORE 0x10019fd0
-char g_subMenuDeathAlt[6] = "death";
+char g_subMenuDeathAlt[6];
 // GLOBAL: CORE 0x10019fd8
-char g_menuCinemaDeathAlt[7] = "cinema";
+char g_menuCinemaDeathAlt[7];
 // GLOBAL: CORE 0x10019fe0
-char g_subMenuDeathSharkAlt[12] = "death_shark";
+char g_subMenuDeathSharkAlt[12];
 // GLOBAL: CORE 0x10019fec
-char g_menuCinemaDeathSharkAlt[7] = "cinema";
+char g_menuCinemaDeathSharkAlt[7];
 // GLOBAL: CORE 0x10019ff4
-char g_subMenuUnderwaterAlt[11] = "underwater";
+char g_subMenuUnderwaterAlt[11];
 // GLOBAL: CORE 0x1001a000
-char g_menuCinemaUnderwaterAlt[7] = "cinema";
+char g_menuCinemaUnderwaterAlt[7];
 // STRING: CORE 0x1001a008
 // "camera_follow"
 // GLOBAL: CORE 0x1001a018
-char g_menuSeaSector[11] = "sea_sector";
+char g_menuSeaSector[11];
 // GLOBAL: CORE 0x1001a024
-char g_menuLandSector[12] = "land_sector";
+char g_menuLandSector[12];
 // GLOBAL: CORE 0x1001a030
-char g_menuBoarding[9] = "boarding";
+char g_menuBoarding[9];
 // STRING: CORE 0x1001a03c
 // "resource\\quests\\english.qst"
 // STRING: CORE 0x1001a058
 // "resource\\worlds\\story_lines.idf"
 // STRING: CORE 0x1001a078
 // "name"
-// GLOBAL: CORE 0x1001a084
-char g_tempSaveFilePathSave[24] = "resource\\saves\\temp.dat";
+// STRING: CORE 0x1001a084
+// "resource\\saves\\temp.dat"
 // STRING: CORE 0x1001a09c
 // "RESOURCE\\QUESTS\\*.qst"
 // STRING: CORE 0x1001a0b4
@@ -1226,8 +1226,8 @@ char g_tempSaveFilePathSave[24] = "resource\\saves\\temp.dat";
 // "s"
 // STRING: CORE 0x1001a168
 // "message_terminal"
-// GLOBAL: CORE 0x1001a17c
-char g_tempSaveFilePathLoad[24] = "resource\\saves\\temp.dat";
+// STRING: CORE 0x1001a17c
+// "resource\\saves\\temp.dat"
 // STRING: CORE 0x1001a194
 // "RESOURCE\\QUESTS\\%s"
 // STRING: CORE 0x1001a1a8
@@ -1318,8 +1318,8 @@ char g_idfDelims[4] = {10, 13, 32, 9};
 // "RESOURCE\\TEXTS\\%s\\INI\\interface.ini"
 // STRING: CORE 0x1001a500
 // "#"
-// STRING: CORE 0x1001a504
-// "#"
+// GLOBAL: CORE 0x1001a504
+char g_iniHashDelimiter[4];
 // STRING: CORE 0x1001a508
 // "main"
 // STRING: CORE 0x1001a510
@@ -1364,38 +1364,38 @@ char g_idfDelims[4] = {10, 13, 32, 9};
 // "resource\\worlds\\towns.idf"
 // GLOBAL: CORE 0x1001a66c
 char *g_monthNames[12] = {
-// GLOBAL: CORE 0x1001a69c
-char g_monthJanuary[8] = "January";
-// GLOBAL: CORE 0x1001a6a4
-char g_monthFebruary[9] = "February";
-// GLOBAL: CORE 0x1001a6b0
-char g_monthMarch[6] = "March";
-// GLOBAL: CORE 0x1001a6b8
-char g_monthApril[6] = "April";
-// GLOBAL: CORE 0x1001a6c0
-char g_monthMay[4] = "May";
-// GLOBAL: CORE 0x1001a6c4
-char g_monthJune[5] = "June";
-// GLOBAL: CORE 0x1001a6cc
-char g_monthJuly[5] = "July";
-// GLOBAL: CORE 0x1001a6d4
-char g_monthAugust[7] = "August";
-// GLOBAL: CORE 0x1001a6dc
-char g_monthSeptember[10] = "September";
-// GLOBAL: CORE 0x1001a6e8
-char g_monthOctober[8] = "October";
-// GLOBAL: CORE 0x1001a6f0
-char g_monthNovember[9] = "November";
-// GLOBAL: CORE 0x1001a6fc
-char g_monthDecember[9] = "December";
+// STRING: CORE 0x1001a69c
+// "January"
+// STRING: CORE 0x1001a6a4
+// "February"
+// STRING: CORE 0x1001a6b0
+// "March"
+// STRING: CORE 0x1001a6b8
+// "April"
+// STRING: CORE 0x1001a6c0
+// "May"
+// STRING: CORE 0x1001a6c4
+// "June"
+// STRING: CORE 0x1001a6cc
+// "July"
+// STRING: CORE 0x1001a6d4
+// "August"
+// STRING: CORE 0x1001a6dc
+// "September"
+// STRING: CORE 0x1001a6e8
+// "October"
+// STRING: CORE 0x1001a6f0
+// "November"
+// STRING: CORE 0x1001a6fc
+// "December"
 // STRING: CORE 0x1001a708
 // "%s %d, %d, %d.%d"
 // STRING: CORE 0x1001a71c
 // "%s\\%s"
 // STRING: CORE 0x1001a724
 // "%s\\%s"
-// STRING: CORE 0x1001a72c
-// "%s\\%s"
+// GLOBAL: CORE 0x1001a72c
+char g_scriptRecordPathFormat[6];
 // STRING: CORE 0x1001a734
 // "%s\\%s"
 // STRING: CORE 0x1001a73c

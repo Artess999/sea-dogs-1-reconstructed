@@ -19,8 +19,8 @@ CBOARDING_PLAYER::CBOARDING_PLAYER(CBOARDING_HOOK *hook, PLAYER *player, CBOARDI
         stepSound = "stonestepl";
     else
     {
-        stepSound = g_strWoodStepLeft;
-        m_stepSound = g_strWoodStepLeft;
+        stepSound = "woodstepl";
+        m_stepSound = stepSound;
     }
     m_stepSound = stepSound;
 }

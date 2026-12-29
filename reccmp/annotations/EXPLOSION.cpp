@@ -43,6 +43,10 @@
 float s_rand_scale;
 // GLOBAL: EXPLOSION 0x10007034
 long s_texture;
+// STRING: EXPLOSION 0x10007038
+// "fire.tf"
+// STRING: EXPLOSION 0x10007040
+// "eboom"
 
 // VTABLE: EXPLOSION 0x10006098
 // class EXPLOSION {};

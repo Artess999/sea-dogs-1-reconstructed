@@ -47,3 +47,9 @@
 
 // GLOBAL: Shadow 0x10007030
 long g_texture;
+// STRING: Shadow 0x10007034
+// "shadow.tf"
+// STRING: Shadow 0x10007040
+// "coordinator"
+// STRING: Shadow 0x1000704c
+// "coordinator"

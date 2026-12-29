@@ -206,7 +206,7 @@ float g_scaleY;
 // GLOBAL: WSPOPUP 0x1000b1f4
 int g_fontFlag;
 // GLOBAL: WSPOPUP 0x1000bf44
-char g_language[256];
+char g_language[0x100];
 // GLOBAL: WSPOPUP 0x1002bf48
 int g_fontTable[1024];
 // GLOBAL: WSPOPUP 0x1002e654

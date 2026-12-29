@@ -248,10 +248,10 @@ void __fastcall MainMenuButtonNotify(CButton *button, MainMenuWindow *window)
                 }
                 else
                 {
-                    SetFileAttributesA("RESOURCE\\IMAGES\\MAP\\map.dat", 0x80);
-                    SetFileAttributesA("RESOURCE\\INI\\mapparam.ini", 0x80);
-                    CopyFileA("RESOURCE\\IMAGES\\MAP\\map.cpy", "RESOURCE\\IMAGES\\MAP\\map.dat", 0);
-                    CopyFileA("RESOURCE\\INI\\mapparam.cpy", "RESOURCE\\INI\\mapparam.ini", 0);
+                    SetFileAttributesA(g_strMapDataFile, 0x80);
+                    SetFileAttributesA(g_strResourceIniMapparamIni, 0x80);
+                    CopyFileA(g_strMapDataBackup, g_strMapDataTarget, 0);
+                    CopyFileA(g_strResourceIniMapparamBackup, g_strResourceIniMapparamIniTarget, 0);
                     if (g_gameObject)
                     {
                         reinterpret_cast<PLAYER *>(g_gameObject)->m_ship.m_hullCur =
@@ -301,10 +301,10 @@ void __fastcall MainMenuConfirmNotify(int data, int button)
             }
             else
             {
-                SetFileAttributesA("RESOURCE\\IMAGES\\MAP\\map.dat", 0x80);
-                SetFileAttributesA("RESOURCE\\INI\\mapparam.ini", 0x80);
-                CopyFileA("RESOURCE\\IMAGES\\MAP\\map.cpy", "RESOURCE\\IMAGES\\MAP\\map.dat", 0);
-                CopyFileA("RESOURCE\\INI\\mapparam.cpy", "RESOURCE\\INI\\mapparam.ini", 0);
+                SetFileAttributesA(g_strMapDataFile, 0x80);
+                SetFileAttributesA(g_strResourceIniMapparamIni, 0x80);
+                CopyFileA(g_strMapDataBackup, g_strMapDataTarget, 0);
+                CopyFileA(g_strResourceIniMapparamBackup, g_strResourceIniMapparamIniTarget, 0);
                 if (g_gameObject)
                 {
                     reinterpret_cast<PLAYER *>(g_gameObject)->m_ship.m_hullCur =

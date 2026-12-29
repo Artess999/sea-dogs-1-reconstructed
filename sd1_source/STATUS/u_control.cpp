@@ -7,6 +7,8 @@
 #include "sound_api.h"
 #include "ui_2d.h"
 
+extern char g_strTokenDelimiters[17];
+
 // ---------------------------------------------------------------------------
 // CControl (0x17C bytes)
 // ---------------------------------------------------------------------------
@@ -307,7 +309,7 @@ BOOL __fastcall IsEditCharAllowed(unsigned char ch)
         return 1;
     if ((ch >= 0xC0 && ch <= 0xDF) || (ch >= 0xE0 && ch <= 0xFF))
         return 1;
-    return strchr(".,;:\"'()^%$!?<>&", ch) != 0;
+    return strchr(g_strTokenDelimiters, ch) != 0;
 }
 
 // 0x1000F4F0
@@ -362,7 +364,7 @@ int CEdit::Layout(int, const char *text, int)
                         && (prevChar < 0x30 || prevChar > 0x39) && (prevChar < 0xC0 || prevChar > 0xDF)
                         && (prevChar < 0xE0 || prevChar > 0xFF))
                     {
-                        if (!strchr(".,;:\"'()^%$!?<>&", prevChar))
+                        if (!strchr(g_strTokenDelimiters, prevChar))
                             break;
                     }
                     lineWidth -= glyphs[(unsigned char)*breakScan].cx;

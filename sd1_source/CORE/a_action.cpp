@@ -38,11 +38,11 @@ void CORE_ACTION::LogMessage(int, const char *text)
 
 void CORE_ACTION::LogActionMessage(const char *text)
 {
-    int handle = m_api->FindEntityByName("message_terminal", 0);
+    int handle = m_api->FindEntityByName(g_actionLogTerminalLookup, 0);
     m_msgTerminal = handle;
     if (handle < 0)
-        m_msgTerminal = m_api->CreateEntityDefault("message_terminal", 510, 0);
-    VAPI_SEND_MESSAGE_OF(m_api)(m_api, 14, m_msgTerminal, 0, "s", (dword)strlen(text) + 1, text);
+        m_msgTerminal = m_api->CreateEntityDefault(g_actionLogTerminalCreate, 510, 0);
+    VAPI_SEND_MESSAGE_OF(m_api)(m_api, 14, m_msgTerminal, 0, g_actionLogArgType, (dword)strlen(text) + 1, text);
 }
 
 void CORE_ACTION::SetInterface(VAPI *api, int interfaceValue)
@@ -81,11 +81,11 @@ int CORE_ACTION::LoadAction(VAPI *api, const char *name)
     wsprintfA(m_text, "Action: %s.a", name);
     if (m_logEnabled)
     {
-        int handle = m_api->FindEntityByName("message_terminal", 0);
+        int handle = m_api->FindEntityByName(g_actionLogTerminalLookup, 0);
         m_msgTerminal = handle;
         if (handle < 0)
-            m_msgTerminal = m_api->CreateEntityDefault("message_terminal", 510, 0);
-        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 14, m_msgTerminal, 0, "s", (dword)strlen(m_text) + 1, m_text);
+            m_msgTerminal = m_api->CreateEntityDefault(g_actionLogTerminalCreate, 510, 0);
+        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 14, m_msgTerminal, 0, g_actionLogArgType, (dword)strlen(m_text) + 1, m_text);
     }
 
     wsprintfA(m_text, "RESOURCE\\ACTIONS\\%s.a", name);
@@ -99,11 +99,11 @@ int CORE_ACTION::LoadAction(VAPI *api, const char *name)
     if (size == -1)
     {
         wsprintfA(m_text, "Invalid action file: %s", name);
-        int handle = m_api->FindEntityByName("message_terminal", 0);
+        int handle = m_api->FindEntityByName(g_actionLogTerminalLookup, 0);
         m_msgTerminal = handle;
         if (handle < 0)
-            m_msgTerminal = m_api->CreateEntityDefault("message_terminal", 510, 0);
-        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 14, m_msgTerminal, 0, "s", (dword)strlen(m_text) + 1, m_text);
+            m_msgTerminal = m_api->CreateEntityDefault(g_actionLogTerminalCreate, 510, 0);
+        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 14, m_msgTerminal, 0, g_actionLogArgType, (dword)strlen(m_text) + 1, m_text);
         CloseHandle(h);
         return 0;
     }

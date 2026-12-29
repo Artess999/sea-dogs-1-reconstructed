@@ -52,6 +52,10 @@
 // LIBRARY: animal 0x1000174f SYMBOL
 // __DllMainCRTStartup@12
 
+// STRING: animal 0x10007030
+// "albatros.cff"
+// STRING: animal 0x10007040
+// "seal"
 // VTABLE: animal 0x10006098
 // class GAME_ENTITY {};
 // VTABLE: animal 0x100060c4

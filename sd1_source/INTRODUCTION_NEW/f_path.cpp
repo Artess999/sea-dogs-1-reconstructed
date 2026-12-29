@@ -111,7 +111,7 @@ void LOCALIZED_PATH::ResolveIni(char *source)
         do
         {
             strncat(destination, cursor, (size_t)(marker - cursor - 1));
-            const char *next = ExtractIniToken(marker, keyName, "#");
+            const char *next = ExtractIniToken(marker, keyName, g_iniKeyDelim);
             cursor = next;
             returned[0] = 0;
             GetPrivateProfileStringA("main", keyName, g_defaultStrings, returned, 0x400, m_ini);
