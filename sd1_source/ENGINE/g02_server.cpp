@@ -451,10 +451,10 @@ int SERVER::Init(HWND hwnd)
                 AppendTraceText(text);
             }
         }
-        if (g_traceBuffer && g_traceLength > (int)strlen(g_strTraceNewline))
-            strcpy(g_traceBuffer, g_strTraceNewline);
+        if (g_traceBuffer && g_traceLength > (int)strlen("\n"))
+            strcpy(g_traceBuffer, "\n");
         else
-            AppendTraceText(g_strTraceNewline);
+            AppendTraceText("\n");
 
         WriteTraceLog(g_traceBuffer);
         if (m_config.systemMonitor)
@@ -470,8 +470,8 @@ int SERVER::Init(HWND hwnd)
     }
     catch (...)
     {
-        if (g_traceBuffer && g_traceLength > (int)strlen(g_strTraceServerInit))
-            strcpy(g_traceBuffer, g_strTraceServerInit);
+        if (g_traceBuffer && g_traceLength > (int)strlen("SERVER::Init()"))
+            strcpy(g_traceBuffer, "SERVER::Init()");
         else
         {
             if (g_traceBuffer)
@@ -480,12 +480,12 @@ int SERVER::Init(HWND hwnd)
                 g_traceBuffer = 0;
                 g_traceLength = 0;
             }
-            AppendTraceText(g_strTraceServerInit);
+            AppendTraceText("SERVER::Init()");
         }
-        if (g_traceBuffer && g_traceLength > (int)strlen(g_strTraceNewline))
-            strcpy(g_traceBuffer, g_strTraceNewline);
+        if (g_traceBuffer && g_traceLength > (int)strlen("\n"))
+            strcpy(g_traceBuffer, "\n");
         else
-            AppendTraceText(g_strTraceNewline);
+            AppendTraceText("\n");
 
         WriteTraceLog(g_traceBuffer);
         if (m_config.systemMonitor)

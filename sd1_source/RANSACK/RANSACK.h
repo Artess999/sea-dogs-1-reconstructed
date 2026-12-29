@@ -67,6 +67,7 @@ extern dword g_ransack2dApi2d;
 extern dword g_ransack2dSound;
 
 extern char g_pathPrefix[4112];
+extern char *g_months[12];
 extern char g_templateDelimiter;
 extern char g_appDelimiter;
 extern char g_emptyShipName[4];

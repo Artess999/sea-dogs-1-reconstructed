@@ -1,5 +1,4 @@
 #include "ENGINE_strings.h"
-char g_strTraceServerInit[15] = "SERVER::Init()";
 
 extern const char g_strTraceServerHardwareRestart[] = "SERVER::HardwareRestart()";
 extern const char g_strTraceServerRealize[] = "SERVER::Realize()";
@@ -11,8 +10,6 @@ const char g_strTraceServerRealizeLayers[25] = "SERVER::Realize_Layers()";
 const char g_strTraceExclusiveEntityExecute[36] = "ExclusiveEntity->Execute(DeltaTime)";
 const char g_strTraceServerExecuteLayers[34] = "SERVER::Execute(): Layers execute";
 const char g_strTraceSoundExecute[26] = "CSound.Execute(DeltaTime)";
-char g_strTraceServerExecute[] = "SERVER::Execute()";
-char g_strTraceNewline[] = "\n";
 const char g_strProcessorFeaturePresent[26] = "IsProcessorFeaturePresent";
 const char g_strKernel32ModuleName[9] = "KERNEL32";
 const char g_strPositiveExponentZero[6] = "e+000";

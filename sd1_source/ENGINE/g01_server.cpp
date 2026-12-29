@@ -395,7 +395,7 @@ int SERVER::Execute()
     }
     catch (...)
     {
-        AppendTrace(g_strTraceServerExecute);
+        AppendTrace("SERVER::Execute()");
         WriteTraceLog(g_traceBuffer);
         if (m_config.systemMonitor)
         {
@@ -489,7 +489,7 @@ void SERVER::AppendTrace(const char *text)
     if (!text)
         return;
     AppendTracePart(text);
-    AppendTracePart(g_strTraceNewline);
+    AppendTracePart("\n");
 }
 
 void SERVER::NotifyExclusiveLayer()

@@ -2705,8 +2705,8 @@ const unsigned char g_creditsEncoded[0x25];
 // STRING: ENGINE 0x00437540
 // "resource\\worlds\\logo1.avi"
 
-// GLOBAL: ENGINE 0x0043755c
-char g_strTraceServerInit[15];
+// STRING: ENGINE 0x0043755c
+// "SERVER::Init()"
 
 // STRING: ENGINE 0x0043756c
 // "Loading geometry: %s"
@@ -2771,8 +2771,8 @@ char g_strTraceServerInit[15];
 // STRING: ENGINE 0x004377c0
 // "Exception: SERVER::Transfer_Message(...)"
 
-// GLOBAL: ENGINE 0x004377ec
-char g_strTraceServerExecute[18];
+// STRING: ENGINE 0x004377ec
+// "SERVER::Execute()"
 
 // STRING: ENGINE 0x00437800
 // "MODULES\\"
@@ -2780,8 +2780,8 @@ char g_strTraceServerExecute[18];
 // STRING: ENGINE 0x0043780c
 // ".dll"
 
-// GLOBAL: ENGINE 0x00437814
-char g_strTraceNewline[2];
+// STRING: ENGINE 0x00437814
+// "\n"
 
 // STRING: ENGINE 0x00437818
 // "Loading sound: %s"

@@ -16,6 +16,8 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
     CVECTOR locate;
     CVECTOR nearbyOut;
     IDF idf;
+    char *sunEntityName = "sun";
+    char *eventFormatFfl = "ffl";
     if (!pData)
         return -1;
 
@@ -146,8 +148,8 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
                 if (m_ui.m_currentShip)
                 {
                     float hourValue = DwordToFloat(m_ui.m_currentShip->m_date.m_hour);
-                    dword sunId = m_api->FindEntityByName("sun", 0);
-                    m_api->Send_Message(14, sunId, -1, "ffl", (double)hourValue, 1.0, -1);
+                    dword sunId = m_api->FindEntityByName(sunEntityName, 0);
+                    m_api->Send_Message(14, sunId, -1, eventFormatFfl, (double)hourValue, 1.0, -1);
                 }
                 return 0;
             }
@@ -201,8 +203,8 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
             if (m_ui.m_currentShip)
             {
                 float hourValue = DwordToFloat(m_ui.m_currentShip->m_date.m_hour);
-                dword sunId = m_api->FindEntityByName("sun", 0);
-                m_api->Send_Message(14, sunId, -1, "ffl", (double)hourValue, 1.0, -1);
+                dword sunId = m_api->FindEntityByName(sunEntityName, 0);
+                m_api->Send_Message(14, sunId, -1, eventFormatFfl, (double)hourValue, 1.0, -1);
             }
             int coordinatorValue0 = (int)m_map.m_coordinator->GetInt(0);
             float coordinatorValue3 = m_map.m_coordinator->GetFloat(3);

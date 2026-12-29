@@ -1097,6 +1097,8 @@ int LAYER::UpdateCameras()
 
 void LAYER::SetExclusiveEntity(int mode, const char *name)
 {
+    static char invalidModeName[] = "none";
+    static char zeroModeName[] = "none";
     if (m_layerMode == 1 || m_layerMode == 2)
     {
         if (m_exclusiveEntity != 0)
@@ -1125,12 +1127,12 @@ void LAYER::SetExclusiveEntity(int mode, const char *name)
         }
         else
         {
-            strcpy(m_moduleName, "none");
+            strcpy(m_moduleName, invalidModeName);
         }
     }
     else
     {
-        strcpy(m_moduleName, "none");
+        strcpy(m_moduleName, zeroModeName);
     }
     int eventMode = mode;
     BYTE *eventModePtr = (BYTE *)&eventMode;
