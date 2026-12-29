@@ -167,15 +167,6 @@ public:
     static void __fastcall ButtonCallback(CButton *b, char *Temp);
     static void __fastcall EditHelpCallback(CEdit *e, char *Temp);
 
-    enum
-    {
-        MARQUE_NEUTRAL = 0,
-        MARQUE_LOYAL = 1,
-        MARQUE_HOSTILE = 2,
-        MARQUE_ACCEPTED = 3,
-        MARQUE_NOT_ACCEPTED = 4
-    };
-
     char m_marqueText[5][0x100];
     STATUS_LABEL_DESC m_labels[4];
     STATUS_ITEM_DESC m_buttons[16];

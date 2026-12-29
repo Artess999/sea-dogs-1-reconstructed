@@ -153,7 +153,7 @@ int LAND_SECTOR::setzombie(long entity_id1, PLAYER *pl_ptr)
         int entityId = -1;
         int spawnFlag = 1;
 
-        if (pl_ptr->m_profile.m_isPlayer == 1)
+        if (pl_ptr->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
         {
             locationIndex = 0;
             for (; locationIndex < m_locationCount; ++locationIndex)
@@ -169,7 +169,7 @@ int LAND_SECTOR::setzombie(long entity_id1, PLAYER *pl_ptr)
             }
         }
 
-        if (pl_ptr->m_profile.m_isPlayer == 1)
+        if (pl_ptr->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
         {
             locationIndex = 0;
             for (; locationIndex < m_locationCount; ++locationIndex)
@@ -723,7 +723,7 @@ long LAND_SECTOR::CalculateVirtualWeight(PLAYER *p)
             return 0;
         for (int itemIndex = 0; itemIndex < 128; ++itemIndex)
         {
-            if (m_types[itemIndex] != 1)
+            if (m_types[itemIndex] != GOODS_TYPE_AMMUNITION)
             {
                 totalWeight += m_weights[itemIndex] * p->m_ship.m_goods[itemIndex];
             }

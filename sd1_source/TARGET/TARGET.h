@@ -23,6 +23,15 @@
 #include "world_data.h"
 #include "ui_globals.h"
 
+enum TARGET_GLASS_LEVEL
+{
+    TARGET_GLASS_NONE = 0,
+    TARGET_GLASS_ORDINARY = 1,
+    TARGET_GLASS_GOOD = 2,
+    TARGET_GLASS_FINE = 3,
+    TARGET_GLASS_SUPERIOR = 4
+};
+
 struct TARGET_QUAD
 {
     TEXTURED_FACE face[6];

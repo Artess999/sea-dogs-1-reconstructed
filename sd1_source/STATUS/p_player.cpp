@@ -56,7 +56,7 @@ int PLAYER::UpdateExperience(int delta)
         cur->m_block.m_level = result;
         if (cur->m_block.m_level < 0)
             cur->m_block.m_level = 0;
-        if (cur->m_profile.m_isPlayer == 1)
+        if (cur->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
             return result;
         cur = cur->m_parent;
         if (!cur)

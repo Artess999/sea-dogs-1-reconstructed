@@ -305,7 +305,7 @@ BOOL CLogBook::Realize()
             {
                 for (int i = 0; i < 4; ++i)
                 {
-                    if (i == 1)
+                    if (i == NATION_PIRATE)
                         continue;
                     int state = flags[i];
                     STATUS_DrawText(g_uiFont, m_labels[i].m_fontName, m_labels[i].m_fontSize, m_canvasSurface,

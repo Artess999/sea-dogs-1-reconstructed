@@ -431,7 +431,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                             {
                                 m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)msgId, 0, "s",
                                                     strlen(m_textDestroy) + 1, m_textDestroy);
-                                if (ownerCharacter->m_profile.m_isPlayer == 1)
+                                if (ownerCharacter->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
                                 {
                                     sprintf(m_formatBuffer, m_textExp, hitPlayer->m_ship.m_hullMax);
                                     m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)msgId, 0, "s",

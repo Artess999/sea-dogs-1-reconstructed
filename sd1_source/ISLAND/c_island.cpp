@@ -60,7 +60,7 @@ long ISLAND::Execute(dword delta)
         return 0;
 
     if ((activeFort->m_profile.m_nation == worldFort->m_profile.m_nation
-         || worldFort->m_pointers.m_teamFlags[activeFort->m_profile.m_nation] != 2)
+         || worldFort->m_pointers.m_teamFlags[activeFort->m_profile.m_nation] != MARQUE_HOSTILE)
         && !(worldFort->m_pointers.m_stateFlags & 0x10))
     {
         worldFort->m_pointers.m_stateFlags |= 2;

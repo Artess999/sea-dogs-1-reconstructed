@@ -564,7 +564,8 @@ long NAVIGATOR::Execute(dword delta)
                     {
                         if ((ts->m_stateByte & 2) == 0)
                         {
-                            if (ts->m_profile.m_isPlayer != 1 || (m_map.m_targets[i].m_eventFlags & 1) != 0)
+                            if (ts->m_profile.m_isPlayer != PLAYER_KIND_HUMAN
+                                || (m_map.m_targets[i].m_eventFlags & 1) != 0)
                             {
                                 if (m_ui.m_nearestTargetDist > 220.0f)
                                 {
@@ -587,7 +588,8 @@ long NAVIGATOR::Execute(dword delta)
                                 if ((m_map.m_targets[i].m_eventFlags & 2) == 0)
                                 {
                                     m_map.m_targets[i].m_eventFlags |= 2;
-                                    if (m_ui.m_currentShip->m_pointers.m_abordageResults && ts->m_profile.m_nation != 1)
+                                    if (m_ui.m_currentShip->m_pointers.m_abordageResults
+                                        && ts->m_profile.m_nation != NATION_PIRATE)
                                     {
                                         int found = 0;
                                         for (k = 0; k < 8; ++k)
@@ -602,7 +604,7 @@ long NAVIGATOR::Execute(dword delta)
                                             m_ui.m_currentShip->m_pointers.m_abordageResults[ts->m_profile.m_nation] =
                                                 2;
                                     }
-                                    if (ts->m_profile.m_isPlayer != 2)
+                                    if (ts->m_profile.m_isPlayer != PLAYER_KIND_AI)
                                         m_dispatch->Send_Message(MSG_ENGINE_EVENT, 5, 0, "ll",
                                                                  ENGINE_EVENT_PLAYER_SHIP_DESTROYED, ts);
                                 }
@@ -654,7 +656,7 @@ long NAVIGATOR::Execute(dword delta)
                     m_map.m_fortEventState = 1;
                 }
                 else if (m_ui.m_currentShip->m_pointers.m_abordageResults
-                         && m_ui.m_currentShip->m_pointers.m_abordageResults[idx] != 2)
+                         && m_ui.m_currentShip->m_pointers.m_abordageResults[idx] != MARQUE_HOSTILE)
                 {
                     m_map.m_fortEventState = 1;
                 }
@@ -744,7 +746,7 @@ long NAVIGATOR::Execute(dword delta)
                         if (e && (e->m_categoryFlags & 0xC))
                         {
                             PLAYER *ts = ((PLAYER *)e->m_owner);
-                            if (ts && ts->m_ship.m_shipClass != 7)
+                            if (ts && ts->m_ship.m_shipClass != SHIP_CLASS_BOAT)
                             {
                                 float dx = e->m_value[0] - cur->m_value[0];
                                 float dz = e->m_value[2] - cur->m_value[2];
@@ -804,7 +806,7 @@ long NAVIGATOR::Execute(dword delta)
                                                 (float)(m_ui.m_selectedTargetShip->m_ship.m_crewCur
                                                         * (m_ui.m_selectedTargetShip->GetSkill(6) + 1))
                                                 * 1.2f;
-                                            if (m_ui.m_selectedTargetShip->m_profile.m_nation == 1)
+                                            if (m_ui.m_selectedTargetShip->m_profile.m_nation == NATION_PIRATE)
                                                 enemyCrewPower = enemyCrewPower + enemyCrewPower;
                                             if (enemyCrewPower >= ourCrewPower)
                                             {
@@ -880,7 +882,7 @@ long NAVIGATOR::Execute(dword delta)
                 m_ui.m_currentShip->m_pointers.m_stateFlags = statusFlags | 1;
                 break;
             case NAV_TARGET_MODE_NEARBY:
-                if (m_ui.m_nearestTargetDist > 220.0f && g_townNationData[0] != 1)
+                if (m_ui.m_nearestTargetDist > 220.0f && g_townNationData[0] != NATION_PIRATE)
                     m_ui.m_currentShip->m_pointers.m_stateFlags = statusFlags | 1;
                 break;
             case NAV_TARGET_MODE_BOARDING:

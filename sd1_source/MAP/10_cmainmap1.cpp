@@ -404,8 +404,8 @@ void CMainMap::LoadIslands()
                     if (!_strcmpi(namePtr, worldTable[j].name))
                     {
                         m_islands[position].nation = worldTable[j].nation;
-                        if (m_islands[position].nation == 4)
-                            m_islands[position].nation = 1;
+                        if (m_islands[position].nation == NATION_AMERICA)
+                            m_islands[position].nation = NATION_PIRATE;
                         break;
                     }
                 }

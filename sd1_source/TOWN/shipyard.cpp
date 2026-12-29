@@ -1173,7 +1173,7 @@ int TWN_SHIPYARD::SelectShip(int index)
     UpdateCost();
 
     reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_shipClass = g_worldData->m_ships[g_shipIndex].m_class;
-    if (reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_shipClass == 7)
+    if (reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_shipClass == SHIP_CLASS_BOAT)
         reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_shipClass = 6;
     strcpy(reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_model, g_worldData->m_ships[g_shipIndex].m_filename);
     if (reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_crewCur < g_worldData->m_ships[g_shipIndex].m_mincrew)

@@ -63,7 +63,7 @@ long TARGET::ProcessMessage(dword msg, dword wParam, dword lParam)
 
 long TARGET::Realize(dword delta, long viewIndex)
 {
-    int glassLevel = 0;
+    int glassLevel = TARGET_GLASS_NONE;
 
     m_api->SetFontCacheClipRect(0);
     m_api->SetFontColor(0xFF, 0xFF, 0xC8);
@@ -74,13 +74,13 @@ long TARGET::Realize(dword delta, long viewIndex)
     if (m_items)
     {
         if (m_items->GetItemCount(m_ordinaryIdx))
-            glassLevel = 1;
+            glassLevel = TARGET_GLASS_ORDINARY;
         if (m_items->GetItemCount(m_goodIdx))
-            glassLevel = 2;
+            glassLevel = TARGET_GLASS_GOOD;
         if (m_items->GetItemCount(m_fineIdx))
-            glassLevel = 3;
+            glassLevel = TARGET_GLASS_FINE;
         if (m_items->GetItemCount(m_superiorIdx))
-            glassLevel = 4;
+            glassLevel = TARGET_GLASS_SUPERIOR;
     }
 
     m_service->SetRenderState(RENDER_STATE_ZENABLE, 0);
@@ -222,7 +222,7 @@ long TARGET::Realize(dword delta, long viewIndex)
                 {
                     m_panelTimer = 1500;
 
-                    const char *suffix = (systemData->m_ship.m_shipClass == 7) ? "boat" : g_emptySuffix;
+                    const char *suffix = (systemData->m_ship.m_shipClass == SHIP_CLASS_BOAT) ? "boat" : g_emptySuffix;
                     char targetLabel[256];
                     sprintf(targetLabel, "#target%s%s#", g_targetData.m_nations[systemData->m_profile.m_nation].m_text,
                             suffix);
@@ -234,15 +234,15 @@ long TARGET::Realize(dword delta, long viewIndex)
                     {
                         switch (glassLevel)
                         {
-                            case 3:
-                            case 4:
+                            case TARGET_GLASS_FINE:
+                            case TARGET_GLASS_SUPERIOR:
                                 sprintf(m_textBuffers[2], m_fmtFortGarrison, (int)systemData->m_ship.m_crewCur);
-                            case 2:
+                            case TARGET_GLASS_GOOD:
                                 sprintf(m_textBuffers[1], m_fmtFortCannons, systemData->m_fortCannonCount);
-                            case 1:
+                            case TARGET_GLASS_ORDINARY:
                                 sprintf(m_textBuffers[4], m_fmtFortDestruct,
                                         TruncToDword((1.0f - systemData->m_ship.m_hullRatio) * 100.0f));
-                            case 0:
+                            case TARGET_GLASS_NONE:
                             {
                                 int islandIndex = g_targetData.FindIsland(systemData->m_profile.m_location.m_name);
                                 const char *islandName;
@@ -274,22 +274,22 @@ long TARGET::Realize(dword delta, long viewIndex)
 
                         switch (glassLevel)
                         {
-                            case 3:
-                            case 4:
+                            case TARGET_GLASS_FINE:
+                            case TARGET_GLASS_SUPERIOR:
                                 sprintf(m_textBuffers[3], m_fmtShipSkills, systemData->m_block.m_stats[0],
                                         systemData->m_block.m_stats[3], systemData->m_block.m_stats[4]);
-                            case 2:
+                            case TARGET_GLASS_GOOD:
                             {
                                 int rigDamagePercent = (int)((1.0f - systemData->m_rig.m_rigRatio) * 100.0f);
                                 int hullDamagePercent = (int)((1.0f - systemData->m_ship.m_hullRatio) * 100.0f);
                                 sprintf(m_textBuffers[2], m_fmtShipDamage, m_goodsNames[goodsIndex], hullDamagePercent,
                                         rigDamagePercent);
                             }
-                            case 1:
+                            case TARGET_GLASS_ORDINARY:
                                 sprintf(m_textBuffers[1], m_fmtShipCrew, (int)systemData->m_ship.m_crewCur,
                                         (double)(ownerSpeedZ * 33.0f));
-                            case 0:
-                                if (systemData->m_ship.m_shipClass != 7)
+                            case TARGET_GLASS_NONE:
+                                if (systemData->m_ship.m_shipClass != SHIP_CLASS_BOAT)
                                     sprintf(m_textBuffers[0], m_fmtShipRealShip, targetLabel,
                                             g_targetData.m_ships[shipIndex].m_type, systemData->m_ship.m_shipName,
                                             systemData->m_ship.m_shipClass,

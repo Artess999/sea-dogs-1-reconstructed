@@ -121,7 +121,7 @@ int FANTOMS::CalcWeight(PLAYER *ship)
     int goodsIndex = 0;
     while (goodsIndex < 128)
     {
-        if (m_goodsType[goodsIndex] != 1)
+        if (m_goodsType[goodsIndex] != GOODS_TYPE_AMMUNITION)
             totalWeight += m_goodsWeight[goodsIndex] * ship->m_ship.m_goods[goodsIndex];
         else
             totalWeight =
@@ -170,7 +170,7 @@ long FANTOMS::ProcessMessage(LPBYTE pData)
                         m_ships[m_shipIndex]->SetTables(owner->m_goodsNames, owner->m_itemNames);
                         m_ships[m_shipIndex]->m_pointers.m_pMarqueStates = owner->m_pointers.m_pMarqueStates;
                         m_ships[m_shipIndex]->m_profile.m_nation = m_event.m_nation[group];
-                        m_ships[m_shipIndex]->m_profile.m_isPlayer = 2;
+                        m_ships[m_shipIndex]->m_profile.m_isPlayer = PLAYER_KIND_AI;
                         char nameBuffer[256];
                         sprintf(nameBuffer, "fantom %d", fantomNumber++);
                         m_ships[m_shipIndex]->SetName(nameBuffer);
@@ -179,13 +179,13 @@ long FANTOMS::ProcessMessage(LPBYTE pData)
                         int shipClass = m_data.m_ships[recordIndex].m_class;
                         if (shipClass)
                         {
-                            if (m_event.m_nation[group] == 0 && !isLarge && shipClass <= 3)
+                            if (m_event.m_nation[group] == NATION_ENGLAND && !isLarge && shipClass <= 3)
                             {
                                 char prefixedName[256];
                                 sprintf(prefixedName, "HMS %s", shipName);
                                 strcpy(shipName, prefixedName);
                             }
-                            if (shipClass != 7)
+                            if (shipClass != SHIP_CLASS_BOAT)
                                 strcpy(m_ships[m_shipIndex]->m_ship.m_shipName, shipName);
                             m_maxWeight = m_data.m_ships[recordIndex].m_capacity;
                             m_ships[m_shipIndex]->m_ship.m_shipClass = shipClass;

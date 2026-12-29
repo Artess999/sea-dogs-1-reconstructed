@@ -301,7 +301,7 @@ long RansackEntity::ProcessMessage(LPBYTE pData)
 
             PLAYER *target = reinterpret_cast<PLAYER *>(g_targetShip);
             target->m_state &= ~2u;
-            if (g_dispatch && target->m_profile.m_isPlayer != 2)
+            if (g_dispatch && target->m_profile.m_isPlayer != PLAYER_KIND_AI)
             {
                 VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, MSG_ENGINE_EVENT, 5, 0, "ll",
                                                  ENGINE_EVENT_PLAYER_SHIP_DESTROYED, target);

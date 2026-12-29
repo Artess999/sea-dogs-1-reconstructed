@@ -458,7 +458,7 @@ int RansackTransfer::Input(int event, int wParam, int lParam)
 void RansackTransfer::AdjustItem(int amount, int itemIndex)
 {
     int moved = 0;
-    amount = amount * (m_items[itemIndex].m_type == 1 ? 20 : 1);
+    amount = amount * (m_items[itemIndex].m_type == GOODS_TYPE_AMMUNITION ? 20 : 1);
     if (GetAsyncKeyState(VK_SHIFT) < 0)
         amount *= 10;
     int count = 0;
@@ -484,7 +484,7 @@ void RansackTransfer::AdjustItem(int amount, int itemIndex)
                     {
                         for (int i = 0; i < itemCount; ++i)
                         {
-                            if (m_items[i].m_type != 1)
+                            if (m_items[i].m_type != GOODS_TYPE_AMMUNITION)
                                 total = m_items[i].m_weight * ownShip->m_ship.m_goods[i] + total;
                             else
                                 total = (int)((float)m_items[i].m_weight * ownShip->m_ship.m_goods[i] * 0.05f + total);
@@ -512,7 +512,7 @@ void RansackTransfer::AdjustItem(int amount, int itemIndex)
                     {
                         for (int i = 0; i < itemCount; ++i)
                         {
-                            if (m_items[i].m_type != 1)
+                            if (m_items[i].m_type != GOODS_TYPE_AMMUNITION)
                                 total = shopShip->m_ship.m_goods[i] * m_items[i].m_weight + total;
                             else
                                 total = (int)((float)shopShip->m_ship.m_goods[i] * m_items[i].m_weight * 0.05f + total);
@@ -537,7 +537,7 @@ void RansackTransfer::AdjustItem(int amount, int itemIndex)
     {
         for (int i = 0; i < itemCount; ++i)
         {
-            if (m_items[i].m_type != 1)
+            if (m_items[i].m_type != GOODS_TYPE_AMMUNITION)
                 total = m_items[i].m_weight * TransferShipPlayer(g_ownShip)->m_ship.m_goods[i] + total;
             else
                 total = (int)((float)m_items[i].m_weight * TransferShipPlayer(g_ownShip)->m_ship.m_goods[i] * 0.05f
@@ -552,7 +552,7 @@ void RansackTransfer::AdjustItem(int amount, int itemIndex)
     {
         for (int j = 0; j < itemCount; ++j)
         {
-            if (m_items[j].m_type != 1)
+            if (m_items[j].m_type != GOODS_TYPE_AMMUNITION)
                 total = TransferShipPlayer(g_targetShip)->m_ship.m_goods[j] * m_items[j].m_weight + total;
             else
                 total = (int)((float)TransferShipPlayer(g_targetShip)->m_ship.m_goods[j] * m_items[j].m_weight * 0.05f
@@ -620,7 +620,7 @@ void __fastcall RansackTransferButtonNotify(CButton *button, RansackTransfer *tr
                             int itemCount = transfer->m_weightItemCount;
                             for (int i = 0; i < itemCount; ++i)
                             {
-                                if (transfer->m_items[i].m_type != 1)
+                                if (transfer->m_items[i].m_type != GOODS_TYPE_AMMUNITION)
                                     total = ownShip->m_ship.m_goods[i] * transfer->m_items[i].m_weight + total;
                                 else
                                     total =
@@ -818,7 +818,7 @@ void RansackTransfer::Show()
     {
         for (int i = 0; i < itemCount; ++i)
         {
-            if (m_items[i].m_type != 1)
+            if (m_items[i].m_type != GOODS_TYPE_AMMUNITION)
                 total = m_items[i].m_weight * TransferShipPlayer(g_ownShip)->m_ship.m_goods[i] + total;
             else
                 total = (int)(TransferShipPlayer(g_ownShip)->m_ship.m_goods[i] * (float)m_items[i].m_weight * 0.05f
@@ -831,7 +831,7 @@ void RansackTransfer::Show()
     itemCount = m_weightItemCount;
     for (int j = 0; j < itemCount; ++j)
     {
-        if (m_items[j].m_type != 1)
+        if (m_items[j].m_type != GOODS_TYPE_AMMUNITION)
             total = TransferShipPlayer(g_targetShip)->m_ship.m_goods[j] * m_items[j].m_weight + total;
         else
             total =
@@ -858,7 +858,7 @@ int RansackTransfer::Update()
         int itemCount = m_weightItemCount;
         for (int i = 0; i < itemCount; ++i)
         {
-            if (m_items[i].m_type != 1)
+            if (m_items[i].m_type != GOODS_TYPE_AMMUNITION)
                 total = m_items[i].m_weight * TransferShipPlayer(g_ownShip)->m_ship.m_goods[i] + total;
             else
                 total = (int)(TransferShipPlayer(g_ownShip)->m_ship.m_goods[i] * (float)m_items[i].m_weight * 0.05f
@@ -870,7 +870,7 @@ int RansackTransfer::Update()
         int enemyCount = m_weightItemCount;
         for (int j = 0; j < enemyCount; ++j)
         {
-            if (m_items[j].m_type != 1)
+            if (m_items[j].m_type != GOODS_TYPE_AMMUNITION)
                 total = m_items[j].m_weight * TransferShipPlayer(g_targetShip)->m_ship.m_goods[j] + total;
             else
                 total = (int)(TransferShipPlayer(g_targetShip)->m_ship.m_goods[j] * (float)m_items[j].m_weight * 0.05f

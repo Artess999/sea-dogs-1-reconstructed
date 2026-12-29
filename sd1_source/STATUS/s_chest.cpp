@@ -161,7 +161,7 @@ int __fastcall STATUS_CalcCargoWeight(PLAYER *player)
         return 0;
     for (int i = 0; i < 128; ++i)
     {
-        if (g_chestGoodsType[i] != 1)
+        if (g_chestGoodsType[i] != GOODS_TYPE_AMMUNITION)
             total += player->m_ship.m_goods[i] * g_chestGoodsWeight[i];
         else
             total = (int)((double)g_chestGoodsWeight[i] * (double)player->m_ship.m_goods[i] * g_cargoWeightScale

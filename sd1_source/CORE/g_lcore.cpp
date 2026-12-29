@@ -88,7 +88,7 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
         }
         m_previousMode = m_mode;
         m_previousViewMode = m_api->GetCursorState(0);
-        m_mode = 1;
+        m_mode = LCORE_MODE_INTERFACE;
         if (_strcmpi(logic_name, "cinema") == 0)
         {
             m_api->SetupCursor(2, 0);
@@ -209,7 +209,7 @@ int LCORE::LoadMain(char *logic_name, char *sub_name)
             m_renderer->ReleaseSprite(m_screenTexture);
             m_screenTexture = INVALID_TEXTURE;
         }
-        m_mode = 0;
+        m_mode = LCORE_MODE_MAIN;
         m_api->SetupCursor(3, 0);
         VAPI *coreInterface = m_slots[m_mode].iface;
         settings = (ENGINE_CONFIG *)m_api->GetGameConfig();
@@ -319,7 +319,7 @@ int LCORE::LoadSublevel(char *logic_name, PLAYER *sub_PTR)
             m_audio->PlaySoundByName(m_musicName, 0, 0);
             m_musicPending = 0;
         }
-        m_mode = 2;
+        m_mode = LCORE_MODE_SUBLEVEL;
         m_api->SetupCursor(2, 0);
         VAPI *coreInterface = m_slots[m_mode].iface;
         ENGINE_CONFIG *settings = (ENGINE_CONFIG *)m_api->GetGameConfig();
@@ -1026,7 +1026,7 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
     {
         case ENGINE_EVENT_PLAYER_SHIP_DESTROYED:
             p = fields[0].player;
-            if (p->m_profile.m_isPlayer == 1)
+            if (p->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
             {
                 if (GetTickCount() & 1)
                 {
@@ -1113,7 +1113,7 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
             break;
         case ENGINE_EVENT_BOARDING_ENDED:
             p = fields[0].player;
-            if (p && p->m_profile.m_isPlayer == 1)
+            if (p && p->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
             {
                 if (GetTickCount() & 1)
                 {
@@ -1215,11 +1215,11 @@ void LCORE::CheckMarques()
 {
     if (m_selectedPlayer >= 0 && m_players[m_selectedPlayer])
     {
-        if (m_players[m_selectedPlayer]->GetItem("English Letter of Marque") > 0 && g_marqueStates[0] != 1)
+        if (m_players[m_selectedPlayer]->GetItem("English Letter of Marque") > 0 && g_marqueStates[0] != MARQUE_LOYAL)
             m_players[m_selectedPlayer]->TakeItem("English Letter of Marque", 1);
-        if (m_players[m_selectedPlayer]->GetItem("Spanish Letter of Marque") > 0 && g_marqueStates[3] != 1)
+        if (m_players[m_selectedPlayer]->GetItem("Spanish Letter of Marque") > 0 && g_marqueStates[3] != MARQUE_LOYAL)
             m_players[m_selectedPlayer]->TakeItem("Spanish Letter of Marque", 1);
-        if (m_players[m_selectedPlayer]->GetItem("French Letter of Marque") > 0 && g_marqueStates[2] != 1)
+        if (m_players[m_selectedPlayer]->GetItem("French Letter of Marque") > 0 && g_marqueStates[2] != MARQUE_LOYAL)
             m_players[m_selectedPlayer]->TakeItem("French Letter of Marque", 1);
     }
 }

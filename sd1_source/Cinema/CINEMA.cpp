@@ -68,10 +68,10 @@ BOOL CINEMA::Init(void *api)
     m_currentFrame = 0;
     m_elapsedTime = 0;
     unk_1C0 = 0;
-    m_state = 0;
+    m_state = CINEMA_STATE_IDLE;
     unk_1C8 = 0;
     m_seekTime = 0;
-    m_effectState = 0;
+    m_effectState = CINEMA_EFFECT_NONE;
     m_keepResources = 0;
 
     for (int idIndex = 0; idIndex < 32; ++idIndex)
@@ -148,7 +148,7 @@ void CINEMA::Load(const char *name)
     {
         file.close();
         CreateFrameA(path);
-        m_state = 2;
+        m_state = CINEMA_STATE_STARTING;
     }
     else
     {
@@ -161,16 +161,16 @@ void CINEMA::Load(const char *name)
         unk_124 = 0;
         m_recordIndex = 0;
         m_recordCount = header.recordCount;
-        m_state = 1;
+        m_state = CINEMA_STATE_READY;
         file.close();
     }
 }
 
 long CINEMA::Execute(dword delta)
 {
-    if (m_state == 0)
+    if (m_state == CINEMA_STATE_IDLE)
         return 1;
-    if (m_state == 1)
+    if (m_state == CINEMA_STATE_READY)
     {
         if (!Seek(m_seekTime))
             return 1;
@@ -183,7 +183,7 @@ long CINEMA::Execute(dword delta)
         {
             CINEMA_FRAME *frame = m_frames[frameIndex];
             if (frame)
-                frame->m_state = 1;
+                frame->m_state = CINEMA_FRAME_STATE_START;
             if (frameIndex == 0)
                 view->SetCoreState(m_api->GetLayerId(), 0, 0, 0);
             else
@@ -197,24 +197,24 @@ long CINEMA::Execute(dword delta)
         return 1;
     }
 
-    if (m_effectState == 1)
+    if (m_effectState == CINEMA_EFFECT_START)
     {
-        m_effectState = 2;
+        m_effectState = CINEMA_EFFECT_ACTIVE;
         g_transitionTimer = 900;
     }
 
     if (m_effectState)
         g_transitionTimer -= delta;
 
-    if (m_state == 2)
+    if (m_state == CINEMA_STATE_STARTING)
     {
-        m_state = 3;
+        m_state = CINEMA_STATE_PLAYING;
         VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
         for (int frameIndex = m_currentFrame; frameIndex < m_frameCount; ++frameIndex)
         {
             CINEMA_FRAME *frame = m_frames[frameIndex];
             if (frame)
-                frame->m_state = 1;
+                frame->m_state = CINEMA_FRAME_STATE_START;
             if (frameIndex == 0)
                 view->SetCoreState(m_api->GetLayerId(), 0, 0, 0);
             else if (frameIndex == m_currentFrame)
@@ -270,7 +270,7 @@ void CINEMA::StartEffect(int mode)
         {
             if (m_effectState)
                 return;
-            m_effectState = 1;
+            m_effectState = CINEMA_EFFECT_START;
             CINEMA_FRAME *frame = m_frames[frameIndex];
             if (!frame)
                 return;
@@ -536,7 +536,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
             }
             view->SetCoreState(m_api->GetLayerId(), 0, 1, 0);
             m_frameCount = 1;
-            m_state = 1;
+            m_state = CINEMA_STATE_READY;
             m_currentFrame = 1;
             break;
         }
@@ -715,7 +715,7 @@ BOOL CINEMA_FRAME::Init(void *api)
     m_tracks = 0;
     m_records = 0;
     m_time = 0;
-    m_state = 0;
+    m_state = CINEMA_FRAME_STATE_IDLE;
     m_done = 0;
     unk_B0 = 0;
     m_fovDegrees = 0.0f;
@@ -1423,9 +1423,9 @@ long CINEMA_FRAME::Execute(dword delta)
     if (!m_state || m_done)
         return 0;
 
-    if (m_state == 1)
+    if (m_state == CINEMA_FRAME_STATE_START)
     {
-        m_state = 2;
+        m_state = CINEMA_FRAME_STATE_ACTIVE;
         ENGINE_CAMERA_RECORD view;
         view.m_flags = 9;
         view.m_rect = m_rect;

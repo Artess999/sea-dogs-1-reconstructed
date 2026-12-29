@@ -94,7 +94,7 @@ int PLAYER::UpdateExperience(int amount)
         ship->m_block.m_level = result;
         if (result < 0)
             ship->m_block.m_level = 0;
-        if (ship->m_profile.m_isPlayer == 1)
+        if (ship->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
             return result;
 
         ship = ship->m_parent;

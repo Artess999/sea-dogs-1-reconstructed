@@ -299,7 +299,7 @@ long CSGoods::CalculateVirtualWeight()
         for (int listIndex = 0; listIndex < count; ++listIndex)
         {
             int idx = m_goodIndexList[listIndex];
-            if (m_goods[idx].m_type != 1)
+            if (m_goods[idx].m_type != GOODS_TYPE_AMMUNITION)
             {
                 total += m_goods[idx].m_weight * g_player->m_ship.m_goods[idx];
             }
@@ -352,7 +352,7 @@ void CSGoods::DrawTovars()
                 STATUS_DrawText(g_uiFont, fontName, fontSize + 2, m_canvasSurface, m_xTovarOnBoard, y, 2, 1,
                                 m_editShipTovars->m_color, "%d",
                                 g_player->m_ship.m_goods[m_goodIndexList[row]]
-                                    / ((m_goods[m_goodIndexList[row]].m_type == 1) ? 20 : 1)
+                                    / ((m_goods[m_goodIndexList[row]].m_type == GOODS_TYPE_AMMUNITION) ? 20 : 1)
                                     * m_goods[m_goodIndexList[row]].m_weight);
 
                 STATUS_DrawText(g_uiFont, fontName, fontSize + 2, m_canvasSurface, m_xTovarPrice, y, 2, 1,

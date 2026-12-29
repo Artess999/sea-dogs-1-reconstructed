@@ -21,6 +21,25 @@
 #include "vapi.h"
 #include "ui_globals.h"
 
+enum SQUAD_COMMAND
+{
+    SQUAD_COMMAND_SEA_MAP = 0,
+    SQUAD_COMMAND_LAND = 1,
+    SQUAD_COMMAND_BOARDING = 2,
+    SQUAD_COMMAND_SAIL_TO = 3,
+    SQUAD_COMMAND_ASSAULT = 4,
+    SQUAD_COMMAND_COUNT = 5
+};
+
+enum SQUAD_ACTION
+{
+    SQUAD_ACTION_FOLLOW_ME = 0,
+    SQUAD_ACTION_DESTROY = 1,
+    SQUAD_ACTION_CAPTURE = 2,
+    SQUAD_ACTION_RUN_AWAY = 3,
+    SQUAD_ACTION_COUNT = 4
+};
+
 struct SQC_ICON_BAR
 {
     int m_topOffset;

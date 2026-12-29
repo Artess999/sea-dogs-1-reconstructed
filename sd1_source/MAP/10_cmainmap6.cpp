@@ -177,7 +177,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
             intervalMultiplier = 1.5f;
         randInterval *= intervalMultiplier;
         int initial = 1;
-        int nationIndex = 1;
+        int nationIndex = NATION_PIRATE;
         long pattern = -1;
         int patternNum = 0;
         for (patternLayer = 0; patternLayer < 5; ++patternLayer)
@@ -210,7 +210,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                 do
                 {
                     nationIndex = rand() % (g_worldData.m_nationCount - 1);
-                } while (nationIndex == 1 && 1 < g_worldData.m_nationCount);
+                } while (nationIndex == NATION_PIRATE && 1 < g_worldData.m_nationCount);
                 sprintf(textBuf, "#map%s#", g_worldData.m_nations[nationIndex].m_name);
                 g_path->ResolveTemplate(textBuf);
                 int shipTotal = rand() % 6 + 7;
@@ -231,7 +231,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                 do
                 {
                     nationIndex = rand() % (g_worldData.m_nationCount - 1);
-                } while (nationIndex == 1 && 1 < g_worldData.m_nationCount);
+                } while (nationIndex == NATION_PIRATE && 1 < g_worldData.m_nationCount);
                 sprintf(textBuf, "#map%s#", g_worldData.m_nations[nationIndex].m_name);
                 g_path->ResolveTemplate(textBuf);
                 sprintf(msgText, m_fleetLabel, textBuf);
@@ -261,22 +261,22 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                 m_eventTimer = 0;
                 return;
             }
-            if (nationIndex == 1)
+            if (nationIndex == NATION_PIRATE)
             {
                 int threshold = 0;
                 if ((g_gameInfo->languageMask & 4) != 0)
                     threshold = 200;
                 if ((g_gameInfo->languageMask & 8) != 0)
                     threshold = 110;
-                if (MapPlayerNation() == 1)
+                if (MapPlayerNation() == NATION_PIRATE)
                     threshold += 40;
                 int roll = ((int)rand() % 300 > threshold + 30);
-                shipsFound = (int)ProcessPattern(0, 1, pattern);
+                shipsFound = (int)ProcessPattern(0, NATION_PIRATE, pattern);
                 CalculateOurEnemyHP(&ourHitPoints, &adversaryHP);
                 if ((float)ourHitPoints * g_enemyStrongHpRatio > (float)adversaryHP)
                     roll = 0;
                 eventType = roll ? MAP_MESSAGE_ATTACKED_BY_PIRATES : MAP_MESSAGE_PIRATES_ON_HORIZON;
-                if (GetWar(pickedIdx, (int)x, (int)z, 1, nearIslandIndex, 0) != 0)
+                if (GetWar(pickedIdx, (int)x, (int)z, NATION_PIRATE, nearIslandIndex, 0) != 0)
                 {
                     roll = 0;
                     eventType = MAP_MESSAGE_WAR;
@@ -304,7 +304,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                 if (MapPlayerNation() == nationIndex)
                     roll = 0;
                 int *relations = (int *)g_player->m_pMarqueStates;
-                if (relations && relations[nationIndex] != 2)
+                if (relations && relations[nationIndex] != MARQUE_HOSTILE)
                     roll = 0;
                 shipsFound = (int)ProcessPattern(0, nationIndex, pattern);
                 CalculateOurEnemyHP(&ourHitPoints, &adversaryHP);
@@ -319,7 +319,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                 }
                 else
                 {
-                    if (relations && relations[nationIndex] != 2)
+                    if (relations && relations[nationIndex] != MARQUE_HOSTILE)
                         g_soundApi->PlaySoundByName("mapship", 0, 0);
                     else
                         g_soundApi->PlaySoundByName(roll ? "mapattack" : "mapenemy", 0, 0);

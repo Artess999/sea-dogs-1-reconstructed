@@ -588,7 +588,7 @@ long VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                     {
                         entity = (GAME_ENTITY *)m_api->GetEntity(entityId);
                         PLAYER *owner = entity->m_owner;
-                        if (entity && owner && owner->m_profile.m_isPlayer == 1)
+                        if (entity && owner && owner->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
                             break;
                         entityId = m_api->SelectNextEntity();
                         if ((long)entityId <= 0)

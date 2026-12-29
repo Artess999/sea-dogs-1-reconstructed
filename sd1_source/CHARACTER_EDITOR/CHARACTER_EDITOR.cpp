@@ -628,17 +628,17 @@ dword CHARACTER_EDITOR::SaveCharacter()
 
     if (strcmp(m_values[10], "NPC") == 0)
     {
-        g_characterData.m_profile.m_isPlayer = 0;
+        g_characterData.m_profile.m_isPlayer = PLAYER_KIND_NPC;
         g_characterData.m_profile.m_flags &= ~1;
     }
     else if (strcmp(m_values[10], "Undead NPC") == 0)
     {
-        g_characterData.m_profile.m_isPlayer = 0;
+        g_characterData.m_profile.m_isPlayer = PLAYER_KIND_NPC;
         g_characterData.m_profile.m_flags |= 1;
     }
     else
     {
-        g_characterData.m_profile.m_isPlayer = 1;
+        g_characterData.m_profile.m_isPlayer = PLAYER_KIND_HUMAN;
         g_characterData.m_profile.m_flags &= ~1;
     }
 

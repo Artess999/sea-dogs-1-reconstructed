@@ -377,7 +377,7 @@ void CMainMap::StartNewSector(long island)
                 for (i = 0; i < rand() % 3; ++i)
                 {
                     int roll = rand() % 2;
-                    if (m_islands[island].nation == 1 && (rand() % 100) > 20)
+                    if (m_islands[island].nation == NATION_PIRATE && (rand() % 100) > 20)
                         roll = 0;
                 }
                 for (int j = i; j < i + rand() % 4; ++j)
@@ -421,7 +421,7 @@ long CMainMap::GetNationFromLayer(long layer, long x, long z, long near_island, 
             if (layer == 4)
             {
                 nation = (near_island >= 0) ? m_islands[near_island].nation : -1;
-                if (nation == 1 && pattern && *pattern <= 0x14)
+                if (nation == NATION_PIRATE && pattern && *pattern <= 0x14)
                     *pattern = rand() % m_patternCount2 + 0x15;
             }
             return nation;
@@ -611,14 +611,14 @@ BOOL CMainMap::isEnemy(long nation1, long nation2)
             return 0;
         if (nation1 == nation2)
             return 0;
-        BOOL withPlayer = (nation1 == 1 || nation2 == 1);
+        BOOL withPlayer = (nation1 == NATION_PIRATE || nation2 == NATION_PIRATE);
         int *relations = (int *)g_player->m_pMarqueStates;
         if (!withPlayer)
         {
             if ((MapPlayerNation() == nation1 || MapPlayerNation() == nation2) && relations != 0)
             {
                 long enemyNation = (MapPlayerNation() == nation1) ? nation2 : nation1;
-                if (relations[enemyNation] != 2)
+                if (relations[enemyNation] != MARQUE_HOSTILE)
                     return 0;
             }
         }

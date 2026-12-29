@@ -51,7 +51,7 @@ BOOL MAN::Init(void *api)
     unk_2247C = 0;
     unk_22430 = 0;
     unk_22480 = 0;
-    int actionIndex = 0;
+    int actionIndex = MAN_ACTION_STAND_ATTACK;
     m_actionId = (dword)m_actions[actionIndex].start_action;
     m_actionEnd = (dword)m_actions[actionIndex].end_action;
     m_accumulatedTime = 0;
@@ -83,7 +83,7 @@ BOOL MAN::Init(void *api)
     m_toolbarId = m_api->FindEntityByName("toolbarB", 0);
 
     for (int ringIndex = 0; ringIndex < 17; ++ringIndex)
-        m_actionRing[ringIndex] = 1;
+        m_actionRing[ringIndex] = MAN_ACTION_STAND_CALM;
 
     unk_22C9D = 1;
     m_actionRingIndex = 0;
@@ -223,7 +223,7 @@ long MAN::ProcessMessage(LPBYTE pData)
 
             m_meshService->ComputeAnimation(m_modelHandle, 1.0f);
 
-            m_actionRing[(m_actionRingIndex + 1) % 15] = 27;
+            m_actionRing[(m_actionRingIndex + 1) % 15] = MAN_ACTION_HI_1;
             m_actionId = 0;
             m_actionEnd = 0;
             m_modelReady = 1;

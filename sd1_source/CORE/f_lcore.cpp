@@ -136,11 +136,11 @@ BOOL LCORE::Init(void *_API)
         m_api->SetFrameFlags(2);
         m_screenTexture = INVALID_TEXTURE;
         memset(g_marqueStates, 0, sizeof(g_marqueStates));
-        g_marqueStates[0] = 0;
-        g_marqueStates[2] = 0;
-        g_marqueStates[1] = 2;
-        g_marqueStates[3] = 2;
-        g_marqueStates[4] = 1;
+        g_marqueStates[NATION_ENGLAND] = MARQUE_NEUTRAL;
+        g_marqueStates[NATION_FRANCE] = MARQUE_NEUTRAL;
+        g_marqueStates[NATION_PIRATE] = MARQUE_HOSTILE;
+        g_marqueStates[NATION_SPAIN] = MARQUE_HOSTILE;
+        g_marqueStates[NATION_AMERICA] = MARQUE_LOYAL;
         m_previousViewMode = 1;
         for (i = 0; i < 3; ++i)
         {
@@ -307,7 +307,7 @@ long LCORE::Execute(dword DeltaTime)
         {
             case LCORE_STATE_MAIN:
                 unk_994 = 1;
-                if (m_mode == 2)
+                if (m_mode == LCORE_MODE_SUBLEVEL)
                 {
                     m_api->DestroyCore(m_slots[2].handle);
                     m_slots[m_mode].handle = m_api->CreateCore(0);
@@ -371,7 +371,7 @@ long LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                         switch (g_controls.Find(0, wParam))
                         {
                             case 20:
-                                if (m_mode != 1 && m_mode != 2)
+                                if (m_mode != LCORE_MODE_INTERFACE && m_mode != LCORE_MODE_SUBLEVEL)
                                 {
                                     SetCoreMenu(this, g_menuStatus, LCORE_STATE_INTERFACE);
                                 }
@@ -583,7 +583,7 @@ int LCORE::LoadCharacterFiles()
         CloseHandle(f);
         m_players[i]->LoadFromBuffer(buf);
         PLAYER *current = m_players[i];
-        if (current->m_profile.m_isPlayer == 1)
+        if (current->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
         {
             m_selectedPlayer = i;
             m_prevLocation = current->m_profile.m_location;
@@ -620,7 +620,7 @@ int LCORE::LoadCharacterFiles()
         m_players[i]->UpdateExperience(0);
         m_players[i]->m_date.Set(1601, 6, 12, 17, 0);
         m_players[i]->m_state = 3;
-        if (m_players[i]->m_profile.m_isPlayer == 1)
+        if (m_players[i]->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
             m_players[i]->m_shipSkills.m_unk_000[2] = 5;
     }
     FindClose(hFind);
@@ -697,7 +697,7 @@ int LCORE::LoadWorldTables()
         if (value)
             g_worldTable.islands[k].nation = atoi(value);
         else
-            g_worldTable.islands[k].nation = 0;
+            g_worldTable.islands[k].nation = NATION_ENGLAND;
         const char *name = idf.FindField(k, "name");
         if (name)
             strcpy(g_worldTable.islands[k].name, name);

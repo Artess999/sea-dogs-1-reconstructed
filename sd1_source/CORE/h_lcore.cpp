@@ -206,7 +206,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                         break;
                     }
                     if (_strcmpi(m_slots[m_mode].name, "cinema"))
-                        m_mode = 0;
+                        m_mode = LCORE_MODE_MAIN;
                     else
                         m_mode = m_previousMode;
                     m_api->SetWorldState(2, m_slots[m_mode].handle, 0);
@@ -316,13 +316,13 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 if ((int)value != m_selectedPlayer)
                     break;
                 if (m_players[m_selectedPlayer]->m_profile.m_nation < 0
-                    || m_players[m_selectedPlayer]->m_profile.m_nation >= 5)
-                    m_players[m_selectedPlayer]->m_profile.m_nation = 0;
-                if (marqueIdx < 0 || marqueIdx >= 5)
+                    || m_players[m_selectedPlayer]->m_profile.m_nation >= NATION_COUNT)
+                    m_players[m_selectedPlayer]->m_profile.m_nation = NATION_ENGLAND;
+                if (marqueIdx < 0 || marqueIdx >= NATION_COUNT)
                     marqueIdx = 0;
-                if (g_marqueStates[marqueIdx] == 1)
-                    g_marqueStates[marqueIdx] = 2;
-                g_marqueStates[m_players[m_selectedPlayer]->m_profile.m_nation] = 1;
+                if (g_marqueStates[marqueIdx] == MARQUE_LOYAL)
+                    g_marqueStates[marqueIdx] = MARQUE_HOSTILE;
+                g_marqueStates[m_players[m_selectedPlayer]->m_profile.m_nation] = MARQUE_LOYAL;
                 break;
             case MSG_CORE_SET_PLAYER_LOCATION:
                 targetIndex = *(int *)payload;
@@ -421,7 +421,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 ProcessStoryPacket(this, (const char *)payload);
                 break;
             case MSG_CORE_RETURN_TO_MAIN_MENU:
-                m_mode = 0;
+                m_mode = LCORE_MODE_MAIN;
                 m_cinemaMenu = 0;
                 m_api->SetWorldState(2, m_slots[0].handle, 0);
                 VAPI_SEND_MESSAGE_OF(m_slots[m_mode].iface)(m_slots[m_mode].iface, MSG_ENGINE_DEACTIVATE_INTERFACE,

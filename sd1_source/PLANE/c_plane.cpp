@@ -145,7 +145,7 @@ int PLANE::TickRecords()
         PLANE_RECORD *record = m_records;
         do
         {
-            if (record->m_ship && record->m_ship->m_ship.m_shipClass == 7 && !IsOwnShip(record->m_id)
+            if (record->m_ship && record->m_ship->m_ship.m_shipClass == SHIP_CLASS_BOAT && !IsOwnShip(record->m_id)
                 && record->m_timer <= 0)
             {
                 PLANE_ORDER_DATA orderData;
@@ -707,7 +707,7 @@ void PLANE::SetShipOrder(int id, int cmd, dword *arg)
                 {
                     case SHIP_ORDER_ATTACK:
                         if (IsOwnShip(m_records[index].m_id) || !m_records[index].m_ship
-                            || m_records[index].m_ship->m_ship.m_shipClass != 7)
+                            || m_records[index].m_ship->m_ship.m_shipClass != SHIP_CLASS_BOAT)
                         {
                             orderArg = (int)*arg;
                             m_records[index].m_order = cmd;
@@ -759,7 +759,7 @@ void PLANE::SetShipOrder(int id, int cmd, dword *arg)
                     case SHIP_ORDER_REGROUP:
                     case SHIP_ORDER_INTERCEPT:
                         if (IsOwnShip(m_records[index].m_id) || !m_records[index].m_ship
-                            || m_records[index].m_ship->m_ship.m_shipClass != 7)
+                            || m_records[index].m_ship->m_ship.m_shipClass != SHIP_CLASS_BOAT)
                         {
                             m_records[index].m_order = cmd;
                             m_records[index].m_orderArg = (int)*arg;
@@ -825,7 +825,7 @@ int PLANE::UpdateTactics()
                     PLAYER *ship = entity->m_owner;
                     if (!ship)
                         continue;
-                    if (ship->m_profile.m_isPlayer == 2
+                    if (ship->m_profile.m_isPlayer == PLAYER_KIND_AI
                         && (!IsHostile(m_currentId, m_records[i].m_id) || m_command.m_state == MAP_MESSAGE_MERCHANT))
                     {
                         m_records[i].m_flags |= 2;
@@ -856,7 +856,7 @@ int PLANE::UpdateTactics()
                             if (!otherShip)
                                 continue;
                             if (otherShip->m_profile.m_nation == m_command.m_nationA
-                                && otherShip->m_ship.m_shipClass != 7)
+                                && otherShip->m_ship.m_shipClass != SHIP_CLASS_BOAT)
                             {
                                 SetShipOrder(m_records[i].m_id, SHIP_ORDER_INTERCEPT, (dword *)&m_currentId);
                                 break;
@@ -899,11 +899,11 @@ int PLANE::UpdateTactics()
                     {
                         switch (side)
                         {
-                            case 0:
-                                if (side == 0 && ratio < 0.9f && limit < -5)
+                            case MARQUE_NEUTRAL:
+                                if (side == MARQUE_NEUTRAL && ratio < 0.9f && limit < -5)
                                     SetShipOrder(m_records[i].m_id, SHIP_ORDER_ATTACK, (dword *)&m_currentId);
                                 break;
-                            case 1:
+                            case MARQUE_LOYAL:
                                 continue;
                         }
                     }
@@ -1099,12 +1099,12 @@ int PLANE::IsHostile(int idA, int idB)
     if (!shipB)
         return 0;
     sideA = shipA->m_profile.m_nation;
-    neutral = (sideA == 1 || shipB->m_profile.m_nation == 1);
+    neutral = (sideA == NATION_PIRATE || shipB->m_profile.m_nation == NATION_PIRATE);
     if (!neutral && shipB->m_profile.m_nation == sideA)
         return 0;
     if ((shipB->m_stateByte & 2)
         && (neutral || sideA != m_currentShip->m_profile.m_nation || !m_sideFlags
-            || m_sideFlags[shipB->m_profile.m_nation] == 2))
+            || m_sideFlags[shipB->m_profile.m_nation] == MARQUE_HOSTILE))
         return 1;
     return 0;
 }

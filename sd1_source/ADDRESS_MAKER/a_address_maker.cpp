@@ -78,7 +78,7 @@ BOOL ADDRESS_MAKER::Init(void *api)
         ++typeName;
     }
 
-    m_listState = 0;
+    m_listState = ADDRESS_MAKER_LIST_ADDRESS_TYPE;
     return 1;
 }
 
@@ -115,7 +115,7 @@ long ADDRESS_MAKER::ProcessMessage(LPBYTE pData)
 
             switch (m_listState)
             {
-                case 0:
+                case ADDRESS_MAKER_LIST_ADDRESS_TYPE:
                     m_data.value = index;
 
                     if (m_data.value == 0)
@@ -129,10 +129,10 @@ long ADDRESS_MAKER::ProcessMessage(LPBYTE pData)
                                                       (dword)m_listHandle, "l", m_listHandle);
 
                     LoadIslands();
-                    m_listState = 1;
+                    m_listState = ADDRESS_MAKER_LIST_ISLAND;
                     break;
 
-                case 1:
+                case ADDRESS_MAKER_LIST_ISLAND:
                     strcpy(m_data.name, ((MESSAGE_STRING_1C *)pData)->text);
                     UpdateAddress();
                     return 0;

@@ -506,7 +506,7 @@ long Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
             {
                 GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity(entityId);
                 PLAYER *owner = entity->m_owner;
-                if (entity && owner && owner->m_profile.m_isPlayer == 1)
+                if (entity && owner && owner->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
                 {
                     entity->m_pos.x = m_pos.x;
                     entity->m_pos.z = m_pos.z;

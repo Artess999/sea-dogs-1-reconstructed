@@ -12,6 +12,7 @@
 #include "entity.h"
 #include "game_entity.h"
 #include "message.h"
+#include "game_codes.h"
 #include "vapi.h"
 #include "service.h"
 #include "sound_api.h"

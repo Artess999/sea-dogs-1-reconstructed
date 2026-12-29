@@ -394,7 +394,7 @@ target_found:
                     if (e)
                     {
                         PLAYER *ship = ((PLAYER *)e->m_owner);
-                        if (ship && ship->m_profile.m_isPlayer == 2)
+                        if (ship && ship->m_profile.m_isPlayer == PLAYER_KIND_AI)
                         {
                             g_combatShips.m_ships[g_combatShips.m_count] = ship;
                             ++g_combatShips.m_count;

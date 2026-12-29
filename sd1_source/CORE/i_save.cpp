@@ -250,7 +250,7 @@ PLAYER *LCORE::FindPlayerByLocation(PLAYER_LOCATION *loc)
     for (int playerIndex = 0; playerIndex < m_playerCount; ++playerIndex)
     {
         PLAYER *player = m_players[playerIndex];
-        if (player->m_profile.m_isPlayer != 1)
+        if (player->m_profile.m_isPlayer != PLAYER_KIND_HUMAN)
         {
             int locationType = player->m_profile.m_location.m_type;
             if (locationType)
@@ -272,11 +272,11 @@ void LCORE::RestoreGameState()
     m_returnToMenu = 0;
     DeleteFileA("resource\\quests\\english.qst");
     memset(g_marqueStates, 0, sizeof(g_marqueStates));
-    g_marqueStates[0] = 0;
-    g_marqueStates[2] = 0;
-    g_marqueStates[1] = 2;
-    g_marqueStates[3] = 2;
-    g_marqueStates[4] = 1;
+    g_marqueStates[NATION_ENGLAND] = MARQUE_NEUTRAL;
+    g_marqueStates[NATION_FRANCE] = MARQUE_NEUTRAL;
+    g_marqueStates[NATION_PIRATE] = MARQUE_HOSTILE;
+    g_marqueStates[NATION_SPAIN] = MARQUE_HOSTILE;
+    g_marqueStates[NATION_AMERICA] = MARQUE_LOYAL;
     wsprintfA(ExistingFileName, "RESOURCE\\INI\\DIALOGS\\*.d");
     HANDLE findHandle = FindFirstFileA(ExistingFileName, &findData);
     if (findHandle != INVALID_HANDLE_VALUE)
@@ -774,7 +774,7 @@ int LCORE::LoadGame(const char *file)
         }
         ReadFile(hFile, saveBuffer, size, &read, 0);
         m_players[playerIndex]->LoadFromBuffer(saveBuffer);
-        if (m_players[playerIndex]->m_profile.m_isPlayer == 1)
+        if (m_players[playerIndex]->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
         {
             m_selectedPlayer = playerIndex;
             g_action.SetData(m_players[playerIndex], m_players, m_playerCount, (int)m_audio);

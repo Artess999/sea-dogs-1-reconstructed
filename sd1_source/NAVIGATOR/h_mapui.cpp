@@ -622,17 +622,18 @@ int NAVIGATOR::CanTarget(int id)
     if (!sd || IsFriendlyTarget(id))
         return 0;
     dword cat = sd->m_profile.m_isPlayer;
-    if (cat != 2 && cat != 0 && cat != 1)
+    if (cat != PLAYER_KIND_AI && cat != PLAYER_KIND_NPC && cat != PLAYER_KIND_HUMAN)
         return 0;
     int nation = sd->m_profile.m_nation;
     int ownNation;
-    int specialNation = (nation == 1 || (ownNation = m_ui.m_currentShip->m_profile.m_nation) == 1);
+    int specialNation =
+        (nation == NATION_PIRATE || (ownNation = m_ui.m_currentShip->m_profile.m_nation) == NATION_PIRATE);
     if (!specialNation && nation == ownNation)
         return 0;
     if (sd->m_stateByte & 2)
     {
         dword *abordageResults = m_ui.m_currentShip->m_pointers.m_abordageResults;
-        if (specialNation || !abordageResults || abordageResults[nation] == 2)
+        if (specialNation || !abordageResults || abordageResults[nation] == MARQUE_HOSTILE)
             return 1;
     }
     return 0;
@@ -1229,7 +1230,7 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                     double offsetZ = sin(angleDelta) * angleOffset;
                     baseZ = baseZ + offsetZ;
                     te->m_value[4] = (float)angleBase;
-                    if (ts->m_ship.m_shipClass == 7)
+                    if (ts->m_ship.m_shipClass == SHIP_CLASS_BOAT)
                     {
                         baseX = (float)(rand() % 5) + m_ui.m_camX - 2.0f;
                         baseZ = (float)(rand() % 5) + m_ui.m_camZ - 2.0f;
@@ -1251,9 +1252,9 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                     float offsetAlongBase = spacing * cosBase;
                     tgtPos.x = spacing * sinBase + baseX;
                     tgtPos.z = offsetAlongBase + baseZ;
-                    if (m_ui.m_cameraActive || g_townNationData[0] == 1
-                        || g_townNationData[0] != (int)ts->m_profile.m_nation || ts->m_ship.m_shipClass == 7
-                        || m_ui.m_fantomCount <= 0)
+                    if (m_ui.m_cameraActive || g_townNationData[0] == NATION_PIRATE
+                        || g_townNationData[0] != (int)ts->m_profile.m_nation
+                        || ts->m_ship.m_shipClass == SHIP_CLASS_BOAT || m_ui.m_fantomCount <= 0)
                     {
                         if (pendingId >= 0)
                         {
@@ -1261,7 +1262,7 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                             listA[listCount] = m_map.m_targets[ti].id;
                             ++listCount;
                         }
-                        else if (ts->m_ship.m_shipClass != 7)
+                        else if (ts->m_ship.m_shipClass != SHIP_CLASS_BOAT)
                         {
                             pendingId = m_map.m_targets[ti].id;
                         }
@@ -1280,7 +1281,7 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                         evArg = 0.0f;
                         --m_ui.m_fantomCount;
                     }
-                    if (ts->m_ship.m_shipClass != 7)
+                    if (ts->m_ship.m_shipClass != SHIP_CLASS_BOAT)
                         --spawnOffsetCount;
                 }
                 else

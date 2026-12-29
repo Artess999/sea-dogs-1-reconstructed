@@ -193,7 +193,7 @@ int CANNON::AcceptStateChanges()
         m_ship = (PLAYER *)m_owner;
         CalculateAllSkills();
         m_teamFlags = m_ship->m_pointers.m_teamFlags;
-        if (m_ship && m_ship->m_profile.m_isPlayer == 1)
+        if (m_ship && m_ship->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
         {
             m_api->Send_Message(MSG_NAVIGATOR_SET_CANNON, m_navigatorId, 0, "l", m_id);
             m_api->Send_Message(MSG_NAVIGATOR_SET_MAP_SCALE, m_navigatorId, m_id, "f", GetMaximumDistance());
@@ -317,7 +317,7 @@ int CANNON::Add_Object(long id)
         ship = cannonEntity->m_ship;
         m_targets[m_targetCount].id = id;
         m_targets[m_targetCount].ship = ship;
-        if (ship && ship->m_profile.m_isPlayer == 1)
+        if (ship && ship->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
             m_flagship = ship;
         ++m_targetCount;
         return 1;
@@ -512,11 +512,12 @@ int CANNON::isEnemy(long id)
             if (cannonObject)
             {
                 otherShip = cannonObject->m_ship;
-                if (otherShip && otherShip->m_ship.m_shipClass != 7 && m_ship->m_ship.m_shipClass != 7)
+                if (otherShip && otherShip->m_ship.m_shipClass != SHIP_CLASS_BOAT
+                    && m_ship->m_ship.m_shipClass != SHIP_CLASS_BOAT)
                 {
-                    targetIsOne = (GetShipNation(otherShip) == 1);
-                    shipIs1 = (GetShipNation(m_ship) == 1);
-                    eitherIs1 = (GetShipNation(otherShip) == 1 || GetShipNation(m_ship) == 1);
+                    targetIsOne = (GetShipNation(otherShip) == NATION_PIRATE);
+                    shipIs1 = (GetShipNation(m_ship) == NATION_PIRATE);
+                    eitherIs1 = (GetShipNation(otherShip) == NATION_PIRATE || GetShipNation(m_ship) == NATION_PIRATE);
                     if (targetIsOne && shipIs1)
                     {
                         ownShipFriend = isFriend(GetShipFlagId(m_ship));
@@ -531,13 +532,13 @@ int CANNON::isEnemy(long id)
                             if (GetShipNation(m_ship) == GetShipNation(m_flagship) || m_flagship == m_ship)
                             {
                                 targetNationForFlag = GetShipNation(otherShip);
-                                if (m_teamFlags[targetNationForFlag] != 2)
+                                if (m_teamFlags[targetNationForFlag] != MARQUE_HOSTILE)
                                     return 0;
                             }
                             else if (GetShipNation(otherShip) == GetShipNation(m_flagship))
                             {
                                 ourNationValue = GetShipNation(m_ship);
-                                if (m_teamFlags[ourNationValue] != 2)
+                                if (m_teamFlags[ourNationValue] != MARQUE_HOSTILE)
                                     return 0;
                             }
                         }
@@ -792,7 +793,7 @@ long CANNON::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     {
         if (!m_ship)
             return 0;
-        if (m_ship->m_profile.m_isPlayer != 1)
+        if (m_ship->m_profile.m_isPlayer != PLAYER_KIND_HUMAN)
             return 0;
         if (iMsg != WM_KEYDOWN)
             return 0;

@@ -11,6 +11,12 @@
 #include "vapi.h"
 #include "quest_file.h"
 
+enum ADDRESS_MAKER_LIST_STATE
+{
+    ADDRESS_MAKER_LIST_ADDRESS_TYPE = 0,
+    ADDRESS_MAKER_LIST_ISLAND = 1
+};
+
 class ADDRESS_MAKER : public Entity, public ENTITY_BASE_FIELDS
 {
 public:

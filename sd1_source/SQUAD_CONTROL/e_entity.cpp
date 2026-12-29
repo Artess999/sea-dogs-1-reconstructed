@@ -56,16 +56,16 @@ BOOL SQUAD_CONTROL::Init(void *_API)
         m_shipInfo.Init(m_api, m_renderService);
         m_shipInfo.SetSystem((PLAYER *)m_playerShip);
         m_command.Setup(m_api, m_renderService);
-        m_command.SetText(g_commandText[0]);
-        m_actionIcons[0].Setup(m_api, m_renderService, "followme");
-        m_actionIcons[1].Setup(m_api, m_renderService, "destroy");
-        m_actionIcons[2].Setup(m_api, m_renderService, "board");
-        m_actionIcons[3].Setup(m_api, m_renderService, "runaway");
-        m_commandIcons[0].Setup(m_api, m_renderService, "map2");
-        m_commandIcons[1].Setup(m_api, m_renderService, "town");
-        m_commandIcons[2].Setup(m_api, m_renderService, "board");
-        m_commandIcons[3].Setup(m_api, m_renderService, "chase");
-        m_commandIcons[4].Setup(m_api, m_renderService, "assault");
+        m_command.SetText(g_commandText[SQUAD_COMMAND_SEA_MAP]);
+        m_actionIcons[SQUAD_ACTION_FOLLOW_ME].Setup(m_api, m_renderService, "followme");
+        m_actionIcons[SQUAD_ACTION_DESTROY].Setup(m_api, m_renderService, "destroy");
+        m_actionIcons[SQUAD_ACTION_CAPTURE].Setup(m_api, m_renderService, "board");
+        m_actionIcons[SQUAD_ACTION_RUN_AWAY].Setup(m_api, m_renderService, "runaway");
+        m_commandIcons[SQUAD_COMMAND_SEA_MAP].Setup(m_api, m_renderService, "map2");
+        m_commandIcons[SQUAD_COMMAND_LAND].Setup(m_api, m_renderService, "town");
+        m_commandIcons[SQUAD_COMMAND_BOARDING].Setup(m_api, m_renderService, "board");
+        m_commandIcons[SQUAD_COMMAND_SAIL_TO].Setup(m_api, m_renderService, "chase");
+        m_commandIcons[SQUAD_COMMAND_ASSAULT].Setup(m_api, m_renderService, "assault");
 
         RECT rc;
         rc.left = 0;
@@ -100,8 +100,8 @@ BOOL SQUAD_CONTROL::Init(void *_API)
         imageRect.right = 32;
         imageRect.bottom = 16;
 
-        m_commandIndex = 0;
-        m_commandIcons[0].SetActive(1);
+        m_commandIndex = SQUAD_COMMAND_SEA_MAP;
+        m_commandIcons[SQUAD_COMMAND_SEA_MAP].SetActive(1);
         m_hasSpyglass = 0;
         m_viewMode = 0;
         PLAYER *shipPtr = m_playerShip;
@@ -128,17 +128,17 @@ BOOL SQUAD_CONTROL::Init(void *_API)
             return 0;
         char infoBuf[256];
 
-        for (i = 0; i < 4; ++i)
+        for (i = 0; i < SQUAD_ACTION_COUNT; ++i)
         {
             g_actionText[i][0] = 0;
             resolver->ResolveKey(g_actionText[i], g_actionNames[i]);
         }
-        for (i = 0; i < 5; ++i)
+        for (i = 0; i < SQUAD_COMMAND_COUNT; ++i)
         {
             g_commandText[i][0] = 0;
             resolver->ResolveKey(g_commandText[i], g_commandNames[i]);
         }
-        m_command.SetText(g_commandText[0]);
+        m_command.SetText(g_commandText[SQUAD_COMMAND_SEA_MAP]);
         resolver->ResolveKey(infoBuf, "info_bar");
         m_shipInfo.SetFormat(infoBuf);
         delete resolver;
@@ -448,14 +448,14 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                     SetSquadActive(0);
                                     switch (m_commandIndex)
                                     {
-                                        case 0:
+                                        case SQUAD_COMMAND_SEA_MAP:
                                             (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, MSG_CORE_SHOW_INTERFACE, 5,
                                                                                0, "ss", strlen("map") + 1, "map",
                                                                                strlen("map") + 1, "map");
                                             (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, MSG_CORE_SET_MUSIC, 5, 0,
                                                                                "s", strlen("gotomap") + 1, "gotomap");
                                             break;
-                                        case 1:
+                                        case SQUAD_COMMAND_LAND:
                                         {
                                             ship = m_playerShip;
                                             if (ship)
@@ -476,7 +476,7 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                             }
                                             break;
                                         }
-                                        case 2:
+                                        case SQUAD_COMMAND_BOARDING:
                                             ship = m_playerShip;
                                             targetObj = ship->m_targetShip;
                                             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_EXCLUSIVE_ENTITY, 0, 2,
@@ -487,12 +487,12 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                                                           targetObj->m_profile.m_nodeHandle);
                                             m_soundService->PlaySoundByName("GotoBoard", 0, 0);
                                             break;
-                                        case 3:
+                                        case SQUAD_COMMAND_SAIL_TO:
                                             m_uiMode = 3;
                                             SelectNextShip();
                                             SetSquadActive(1);
                                             break;
-                                        case 4:
+                                        case SQUAD_COMMAND_ASSAULT:
                                         {
                                             m_uiMode = 1;
                                             ship = m_playerShip;
@@ -521,7 +521,7 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                 case 4:
                                     switch (m_entries[m_selectedIndex].m_data.m_actionIndex)
                                     {
-                                        case 0:
+                                        case SQUAD_ACTION_FOLLOW_ME:
                                         {
                                             m_uiMode = 1;
                                             SetSquadActive(0);
@@ -532,15 +532,15 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                                     m_id, "ll", SHIP_ORDER_FOLLOW, m_entries[playerIdx].m_shipId);
                                             break;
                                         }
-                                        case 1:
+                                        case SQUAD_ACTION_DESTROY:
                                             m_uiMode = 3;
                                             SelectNextShip();
                                             break;
-                                        case 2:
+                                        case SQUAD_ACTION_CAPTURE:
                                             m_uiMode = 3;
                                             SelectNextShip();
                                             break;
-                                        case 3:
+                                        case SQUAD_ACTION_RUN_AWAY:
                                             m_uiMode = 1;
                                             SetSquadActive(0);
                                             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_PLANE_SHIP_ORDER,
@@ -561,7 +561,7 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                     {
                                         switch (m_entries[m_selectedIndex].m_data.m_actionIndex)
                                         {
-                                            case 1:
+                                            case SQUAD_ACTION_DESTROY:
                                                 targetObj = (PLAYER *)m_entries[m_selectedIndex].m_data.m_target;
                                                 if (targetObj)
                                                     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_PLANE_SHIP_ORDER,
@@ -569,7 +569,7 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                                                                   m_id, "ll", SHIP_ORDER_ATTACK,
                                                                                   targetObj->m_profile.m_nodeHandle);
                                                 break;
-                                            case 2:
+                                            case SQUAD_ACTION_CAPTURE:
                                                 targetObj = (PLAYER *)m_entries[m_selectedIndex].m_data.m_target;
                                                 if (targetObj)
                                                     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_PLANE_SHIP_ORDER,
@@ -581,7 +581,7 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                     }
                                     if (m_selectedIndex == FindPlayerIndex())
                                     {
-                                        if (m_commandIndex == 3)
+                                        if (m_commandIndex == SQUAD_COMMAND_SAIL_TO)
                                         {
                                             targetObj = (PLAYER *)m_entries[m_selectedIndex].m_data.m_target;
                                             if (targetObj)

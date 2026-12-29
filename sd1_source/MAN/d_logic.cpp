@@ -361,20 +361,20 @@ long MAN::Execute(dword delta)
                 }
                 if (actionState >= 10 && actionState <= 30)
                     m_moveSpeed = (float)m_actions[m_actionRing[(int)m_actionRingIndex]].speed * 0.001f;
-                if (m_actionRing[(int)m_actionRingIndex] == 0)
+                if (m_actionRing[(int)m_actionRingIndex] == MAN_ACTION_STAND_ATTACK)
                     m_moveSpeed = 0.0f;
-                if (m_actionRing[(int)m_actionRingIndex] == 10)
-                    m_moveSpeed = (float)m_actions[10].speed * 0.0005f;
-                if (m_actionRing[(int)m_actionRingIndex] == 11)
-                    m_moveSpeed = (float)(-m_actions[11].speed) * 0.0005f;
-                if (m_actionRing[(int)m_actionRingIndex] == 0)
+                if (m_actionRing[(int)m_actionRingIndex] == MAN_ACTION_STEP_FORWARD_ATTACK)
+                    m_moveSpeed = (float)m_actions[MAN_ACTION_STEP_FORWARD_ATTACK].speed * 0.0005f;
+                if (m_actionRing[(int)m_actionRingIndex] == MAN_ACTION_STEP_BACK_ATTACK)
+                    m_moveSpeed = (float)(-m_actions[MAN_ACTION_STEP_BACK_ATTACK].speed) * 0.0005f;
+                if (m_actionRing[(int)m_actionRingIndex] == MAN_ACTION_STAND_ATTACK)
                     m_moveSpeed = 0.0f;
-                if (m_actionRing[(int)m_actionRingIndex] == 5)
-                    m_moveSpeed = (float)(-m_actions[5].speed) * 0.0005f;
+                if (m_actionRing[(int)m_actionRingIndex] == MAN_ACTION_STEP_BACK_CALM)
+                    m_moveSpeed = (float)(-m_actions[MAN_ACTION_STEP_BACK_CALM].speed) * 0.0005f;
                 dword ringAction = m_actionRing[(int)m_actionRingIndex];
-                if (ringAction < 0x24 || ringAction > 0x26)
+                if (ringAction < MAN_ACTION_START_RUN || ringAction > MAN_ACTION_END_RUN)
                 {
-                    if (ringAction == 34 || ringAction == 33)
+                    if (ringAction == MAN_ACTION_RIGHT_ROT || ringAction == MAN_ACTION_LEFT_ROT)
                         m_stepDelay = 20;
                     else
                         m_stepDelay = 0;
@@ -396,19 +396,19 @@ long MAN::Execute(dword delta)
                     int ringIndex = (int)m_actionRingIndex;
                     switch (m_actionRing[ringIndex])
                     {
-                        case 1:
-                        case 0x19:
-                        case 0x1A:
-                        case 0x1B:
+                        case MAN_ACTION_STAND_CALM:
+                        case MAN_ACTION_DO_SOME_2:
+                        case MAN_ACTION_DO_SOME_3:
+                        case MAN_ACTION_HI_1:
                             m_actionId = m_actionEnd;
-                            m_actionRing[(ringIndex + 1) % 15] = 2;
+                            m_actionRing[(ringIndex + 1) % 15] = MAN_ACTION_START_WALK;
                             break;
-                        case 2:
-                        case 3:
-                            m_actionRing[(ringIndex + 1) % 15] = 3;
+                        case MAN_ACTION_START_WALK:
+                        case MAN_ACTION_CIRCLE_WALK:
+                            m_actionRing[(ringIndex + 1) % 15] = MAN_ACTION_CIRCLE_WALK;
                             break;
                         default:
-                            m_actionRing[(ringIndex + 1) % 15] = 2;
+                            m_actionRing[(ringIndex + 1) % 15] = MAN_ACTION_START_WALK;
                             break;
                     }
 
@@ -416,14 +416,14 @@ long MAN::Execute(dword delta)
                     {
                         switch (m_actionRing[(int)m_actionRingIndex])
                         {
-                            case 2:
-                            case 3:
-                                m_actionRing[((int)m_actionRingIndex + 1) % 15] = 36;
-                                m_actionRing[((int)m_actionRingIndex + 2) % 15] = 37;
+                            case MAN_ACTION_START_WALK:
+                            case MAN_ACTION_CIRCLE_WALK:
+                                m_actionRing[((int)m_actionRingIndex + 1) % 15] = MAN_ACTION_START_RUN;
+                                m_actionRing[((int)m_actionRingIndex + 2) % 15] = MAN_ACTION_CIRCLE_RUN;
                                 break;
-                            case 0x24:
-                            case 0x25:
-                                m_actionRing[((int)m_actionRingIndex + 1) % 15] = 37;
+                            case MAN_ACTION_START_RUN:
+                            case MAN_ACTION_CIRCLE_RUN:
+                                m_actionRing[((int)m_actionRingIndex + 1) % 15] = MAN_ACTION_CIRCLE_RUN;
                                 break;
                             default:
                                 break;
@@ -433,16 +433,16 @@ long MAN::Execute(dword delta)
                     {
                         int endRunIndex = (int)m_actionRingIndex;
                         dword ringActionValue = m_actionRing[endRunIndex];
-                        if (ringActionValue >= 0x24)
+                        if (ringActionValue >= MAN_ACTION_START_RUN)
                         {
-                            if (ringActionValue > 0x25)
+                            if (ringActionValue > MAN_ACTION_CIRCLE_RUN)
                             {
-                                if (ringActionValue == 38)
-                                    m_actionRing[(endRunIndex + 1) % 15] = 3;
+                                if (ringActionValue == MAN_ACTION_END_RUN)
+                                    m_actionRing[(endRunIndex + 1) % 15] = MAN_ACTION_CIRCLE_WALK;
                             }
                             else
                             {
-                                m_actionRing[(endRunIndex + 1) % 15] = 38;
+                                m_actionRing[(endRunIndex + 1) % 15] = MAN_ACTION_END_RUN;
                             }
                         }
                     }
@@ -458,31 +458,31 @@ long MAN::Execute(dword delta)
                     int ringIndex = (int)m_actionRingIndex;
                     switch (m_actionRing[ringIndex])
                     {
-                        case 0x24:
-                        case 0x25:
-                            m_actionRing[(ringIndex + 1) % 15] = 38;
+                        case MAN_ACTION_START_RUN:
+                        case MAN_ACTION_CIRCLE_RUN:
+                            m_actionRing[(ringIndex + 1) % 15] = MAN_ACTION_END_RUN;
                             break;
-                        case 0x26:
-                            m_actionRing[(ringIndex + 1) % 15] = 3;
-                            m_actionRing[((int)m_actionRingIndex + 2) % 15] = 4;
+                        case MAN_ACTION_END_RUN:
+                            m_actionRing[(ringIndex + 1) % 15] = MAN_ACTION_CIRCLE_WALK;
+                            m_actionRing[((int)m_actionRingIndex + 2) % 15] = MAN_ACTION_FINISH_WALK;
                             break;
-                        case 2:
-                        case 3:
-                            m_actionRing[(ringIndex + 1) % 15] = 4;
+                        case MAN_ACTION_START_WALK:
+                        case MAN_ACTION_CIRCLE_WALK:
+                            m_actionRing[(ringIndex + 1) % 15] = MAN_ACTION_FINISH_WALK;
                             break;
-                        case 1:
-                        case 4:
-                        case 0x19:
-                        case 0x1A:
-                        case 0x1B:
-                        case 0x1D:
-                        case 0x1E:
-                        case 0x1F:
-                        case 0x20:
+                        case MAN_ACTION_STAND_CALM:
+                        case MAN_ACTION_FINISH_WALK:
+                        case MAN_ACTION_DO_SOME_2:
+                        case MAN_ACTION_DO_SOME_3:
+                        case MAN_ACTION_HI_1:
+                        case MAN_ACTION_TALK_1:
+                        case MAN_ACTION_TALK_2:
+                        case MAN_ACTION_TALK_3:
+                        case MAN_ACTION_TALK_4:
                             if (rand() % 70)
-                                m_actionRing[((int)m_actionRingIndex + 1) % 15] = 31;
+                                m_actionRing[((int)m_actionRingIndex + 1) % 15] = MAN_ACTION_TALK_3;
                             else
-                                m_actionRing[((int)m_actionRingIndex + 1) % 15] = 25;
+                                m_actionRing[((int)m_actionRingIndex + 1) % 15] = MAN_ACTION_DO_SOME_2;
                             break;
                     }
 
@@ -491,15 +491,15 @@ long MAN::Execute(dword delta)
                         int currentRingIndex = (int)m_actionRingIndex;
                         switch (m_actionRing[currentRingIndex])
                         {
-                            case 1:
-                            case 0x19:
-                            case 0x1A:
-                            case 0x1B:
-                            case 0x1D:
-                            case 0x1E:
-                            case 0x1F:
-                            case 0x20:
-                                m_actionRing[(currentRingIndex + 1) % 15] = 5;
+                            case MAN_ACTION_STAND_CALM:
+                            case MAN_ACTION_DO_SOME_2:
+                            case MAN_ACTION_DO_SOME_3:
+                            case MAN_ACTION_HI_1:
+                            case MAN_ACTION_TALK_1:
+                            case MAN_ACTION_TALK_2:
+                            case MAN_ACTION_TALK_3:
+                            case MAN_ACTION_TALK_4:
+                                m_actionRing[(currentRingIndex + 1) % 15] = MAN_ACTION_STEP_BACK_CALM;
                                 break;
                             default:
                                 break;
@@ -509,39 +509,40 @@ long MAN::Execute(dword delta)
 
                 int ringIndex = (int)m_actionRingIndex;
                 dword ringState = m_actionRing[ringIndex];
-                if (ringState == 1 || ringState == 27 || ringState == 7 || ringState == 6)
+                if (ringState == MAN_ACTION_STAND_CALM || ringState == MAN_ACTION_HI_1
+                    || ringState == MAN_ACTION_TURN_LEFT_CALM || ringState == MAN_ACTION_TURN_RIGHT_CALM)
                 {
                     if (m_turnRight)
                     {
-                        m_actionRing[(ringIndex + 1) % 15] = 6;
-                        m_actionRing[((int)m_actionRingIndex + 2) % 15] = 27;
+                        m_actionRing[(ringIndex + 1) % 15] = MAN_ACTION_TURN_RIGHT_CALM;
+                        m_actionRing[((int)m_actionRingIndex + 2) % 15] = MAN_ACTION_HI_1;
                     }
                     if (m_turnLeft)
                     {
-                        m_actionRing[((int)m_actionRingIndex + 1) % 15] = 7;
-                        m_actionRing[((int)m_actionRingIndex + 2) % 15] = 27;
+                        m_actionRing[((int)m_actionRingIndex + 1) % 15] = MAN_ACTION_TURN_LEFT_CALM;
+                        m_actionRing[((int)m_actionRingIndex + 2) % 15] = MAN_ACTION_HI_1;
                     }
                 }
 
                 int currentRingIndex = (int)m_actionRingIndex;
                 dword currentRingState = m_actionRing[currentRingIndex];
-                if (m_actionRing[currentRingIndex] == 6)
+                if (m_actionRing[currentRingIndex] == MAN_ACTION_TURN_RIGHT_CALM)
                     m_model->m_dir.y += 0.052359879f;
-                if (m_actionRing[currentRingIndex] == 7)
+                if (m_actionRing[currentRingIndex] == MAN_ACTION_TURN_LEFT_CALM)
                     m_model->m_dir.y -= 0.052359879f;
                 if (m_scriptedRotation)
                 {
-                    if (currentRingState != 35)
+                    if (currentRingState != MAN_ACTION_OPEN_DOOR)
                         m_actionId = m_actionEnd;
-                    m_actionRing[(currentRingIndex + 1) % 15] = 35;
+                    m_actionRing[(currentRingIndex + 1) % 15] = MAN_ACTION_OPEN_DOOR;
                 }
                 if (m_autoTurnLeft)
                 {
                     m_moveSpeed = 0.0f;
-                    if (m_actionRing[(int)m_actionRingIndex] != 33)
+                    if (m_actionRing[(int)m_actionRingIndex] != MAN_ACTION_LEFT_ROT)
                     {
                         m_actionId = m_actionEnd;
-                        m_actionRing[((int)m_actionRingIndex + 1) % 15] = 33;
+                        m_actionRing[((int)m_actionRingIndex + 1) % 15] = MAN_ACTION_LEFT_ROT;
                     }
                 }
                 else if (m_moveSpeed * 100.0f == 0.0f)
@@ -549,19 +550,19 @@ long MAN::Execute(dword delta)
                     if (m_rotateLeftKey)
                     {
                         int turnIndex = (int)m_actionRingIndex;
-                        if (m_actionRing[turnIndex] != 33)
+                        if (m_actionRing[turnIndex] != MAN_ACTION_LEFT_ROT)
                         {
                             m_actionId = m_actionEnd;
-                            m_actionRing[(turnIndex + 1) % 15] = 33;
+                            m_actionRing[(turnIndex + 1) % 15] = MAN_ACTION_LEFT_ROT;
                         }
                     }
                     if (m_rotateRightKey)
                     {
                         int turnIndex = (int)m_actionRingIndex;
-                        if (m_actionRing[turnIndex] != 34)
+                        if (m_actionRing[turnIndex] != MAN_ACTION_RIGHT_ROT)
                         {
                             m_actionId = m_actionEnd;
-                            m_actionRing[(turnIndex + 1) % 15] = 34;
+                            m_actionRing[(turnIndex + 1) % 15] = MAN_ACTION_RIGHT_ROT;
                         }
                     }
                 }
@@ -571,7 +572,7 @@ long MAN::Execute(dword delta)
                     int nextRingIndex = (int)m_actionRingIndex;
                     m_turnLeft = 0;
                     m_turnRight = 0;
-                    m_actionRing[nextRingIndex] = 27;
+                    m_actionRing[nextRingIndex] = MAN_ACTION_HI_1;
                     char nextIndex = (char)(m_actionRingIndex + 1) % 15;
                     m_actionRingIndex = nextIndex;
                     m_actionId = (dword)m_actions[m_actionRing[(int)nextIndex]].start_action;
@@ -640,7 +641,7 @@ long MAN::Execute(dword delta)
                 if (m_scriptedRotation)
                     m_model->m_dir.y += m_rotationStep;
 
-                if (m_actionId == m_actions[35].end_action - 2)
+                if (m_actionId == m_actions[MAN_ACTION_OPEN_DOOR].end_action - 2)
                     m_api->Send_Message(MSG_LAND_SECTOR_ACTION_FINISHED, m_api->FindEntityByName("land_sector", 0), 0,
                                         "l", 0);
 

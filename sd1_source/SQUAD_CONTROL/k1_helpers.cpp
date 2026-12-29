@@ -23,7 +23,7 @@ void SQUAD_CONTROL::ADD_sco(long engine_id)
         m_entries[m_shipCount].m_shipId = engine_id;
         m_entries[m_shipCount].m_ship = 0;
         m_entries[m_shipCount].m_data.m_target = 0;
-        m_entries[m_shipCount].m_data.m_actionIndex = 0;
+        m_entries[m_shipCount].m_data.m_actionIndex = SQUAD_ACTION_FOLLOW_ME;
         memset(m_entries[m_shipCount].unk_00C, 0, sizeof(m_entries[m_shipCount].unk_00C));
         m_shipCount++;
         m_rebuildList = 1;

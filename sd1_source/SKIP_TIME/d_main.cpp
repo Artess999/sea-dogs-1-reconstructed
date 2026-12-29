@@ -173,7 +173,7 @@ int SKIP_TIME::AddShip(int shipId)
     m_world.shipLinks[m_world.shipLinkCount].id = (dword)shipId;
     m_world.shipLinks[m_world.shipLinkCount].data = shipData;
 
-    if (shipData && shipData->m_profile.m_isPlayer == 1)
+    if (shipData && shipData->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
         m_world.primaryShip = shipData;
 
     ++m_world.shipLinkCount;

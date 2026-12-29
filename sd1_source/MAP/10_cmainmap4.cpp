@@ -140,8 +140,8 @@ BOOL CMainMap::ProcessMessage(LPBYTE pMData)
                         if (list[i].count > 0)
                         {
                             m_islands[i].nation = list[i].nation;
-                            if (m_islands[i].nation == 4)
-                                m_islands[i].nation = 1;
+                            if (m_islands[i].nation == NATION_AMERICA)
+                                m_islands[i].nation = NATION_PIRATE;
                         }
                     }
                 }

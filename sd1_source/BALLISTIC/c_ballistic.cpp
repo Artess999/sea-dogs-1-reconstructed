@@ -141,7 +141,7 @@ long BALLISTIC::ProcessMessage(LPBYTE pData)
                         break;
                 }
 
-                if (ship->m_profile.m_isPlayer == 1)
+                if (ship->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
                 {
                     if (coord)
                         m_specialShot = (byte)((coord->GetInt(13) >> 1) & 1);

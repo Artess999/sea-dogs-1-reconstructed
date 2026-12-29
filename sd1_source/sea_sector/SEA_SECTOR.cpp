@@ -214,7 +214,7 @@ long SEA_SECTOR::ProcessMessage(LPBYTE pData)
                 if (!strlen(shipData->m_ship.m_ammoName))
                     strcpy(shipData->m_ship.m_ammoName, "Cannonballs");
 
-                if (shipData->m_profile.m_isPlayer == 1)
+                if (shipData->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
                 {
                     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_NAVIGATOR_SET_TARGET, m_navigatorHandle, m_id, "l",
                                                   shipHandle);

@@ -69,12 +69,17 @@ void CMainMap::SetMessages(BOOL flag, long message, char *txt)
             MapBlitRect(g_mapMessageTexture2, m_messageTexture, &rc, 0);
             m_editMessages->SetText(txt ? txt : g_emptyMessage);
             m_editMessages->SetEnabled(1);
-            static_cast<CControl *>(m_buttons[4].widget)->SetEnabled(m_messages[message].number == 1 ? 1 : 0);
-            static_cast<CControl *>(m_buttons[5].widget)->SetEnabled(m_messages[message].number == 0 ? 1 : 0);
-            static_cast<CControl *>(m_buttons[6].widget)->SetEnabled(m_messages[message].number == 0 ? 1 : 0);
-            static_cast<CControl *>(m_buttons[11].widget)->SetEnabled(m_messages[message].number == 4 ? 1 : 0);
-            static_cast<CControl *>(m_buttons[12].widget)->SetEnabled(m_messages[message].number == 4 ? 1 : 0);
-            if (m_messages[message].number == 3)
+            static_cast<CControl *>(m_buttons[4].widget)
+                ->SetEnabled(m_messages[message].number == MAP_MESSAGE_BUTTON_OK ? 1 : 0);
+            static_cast<CControl *>(m_buttons[5].widget)
+                ->SetEnabled(m_messages[message].number == MAP_MESSAGE_BUTTON_ENGAGE_IGNORE ? 1 : 0);
+            static_cast<CControl *>(m_buttons[6].widget)
+                ->SetEnabled(m_messages[message].number == MAP_MESSAGE_BUTTON_ENGAGE_IGNORE ? 1 : 0);
+            static_cast<CControl *>(m_buttons[11].widget)
+                ->SetEnabled(m_messages[message].number == MAP_MESSAGE_BUTTON_YES_NO ? 1 : 0);
+            static_cast<CControl *>(m_buttons[12].widget)
+                ->SetEnabled(m_messages[message].number == MAP_MESSAGE_BUTTON_YES_NO ? 1 : 0);
+            if (m_messages[message].number == MAP_MESSAGE_BUTTON_ISLAND_MENU)
             {
                 static_cast<CControl *>(m_buttons[7].widget)->SetEnabled(1);
                 static_cast<CControl *>(m_buttons[8].widget)->SetEnabled(1);

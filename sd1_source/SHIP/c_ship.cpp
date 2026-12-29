@@ -211,7 +211,7 @@ long SHIP::Execute(dword delta)
 
     m_damageTimer += delta;
 
-    if (!m_owner || m_owner->m_profile.m_isPlayer != 1)
+    if (!m_owner || m_owner->m_profile.m_isPlayer != PLAYER_KIND_HUMAN)
     {
         if (m_state.m_flags & 1)
         {
@@ -385,7 +385,7 @@ int SHIP::AdvancedExecute(dword dtime)
                                 int goodsWeight;
                                 sscanf(idf.FindField(goodsTypeIndex, "type"), "%d", &goodsType);
                                 sscanf(idf.FindField(goodsTypeIndex, "weight"), "%d", &goodsWeight);
-                                if (goodsType != 1)
+                                if (goodsType != GOODS_TYPE_AMMUNITION)
                                 {
                                     cargoAmount += player->m_ship.m_goods[goodsTypeIndex] * goodsWeight;
                                 }
@@ -619,7 +619,7 @@ bool SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
         if (rand() % divisor)
             return 0;
 
-        if (iam && (iam->m_profile.m_isPlayer == 1 || enemy->m_profile.m_isPlayer == 1))
+        if (iam && (iam->m_profile.m_isPlayer == PLAYER_KIND_HUMAN || enemy->m_profile.m_isPlayer == PLAYER_KIND_HUMAN))
         {
             m_api->Send_Message(MSG_ENGINE_SET_DATA, m_api->FindEntityByName("message_terminal", 0), 0, "s",
                                 strlen(m_textCritical) + 1, m_textCritical);
@@ -640,7 +640,7 @@ bool SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
             multiplier = diff;
         int exp = multiplier * (iam->m_ship.m_hullMax / 4);
 
-        if (enemy->m_profile.m_isPlayer == 1)
+        if (enemy->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
         {
             sprintf(m_formatBuffer, m_textExp, exp);
             m_api->Send_Message(MSG_ENGINE_SET_DATA, m_api->FindEntityByName("message_terminal", 0), 0, "s",
@@ -1159,7 +1159,7 @@ int SHIP::LoadDef()
                     memset(&entity->unk_128, 0, sizeof(entity->unk_128));
                     m_modelId = m_entries[defRecordIndex].m_entityId;
                 }
-                if (player->m_profile.m_isPlayer == 1)
+                if (player->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
                 {
                     m_api->SetWatcher(1, m_id, 2);
                     m_state.m_flags = 1;

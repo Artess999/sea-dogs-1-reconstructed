@@ -4,6 +4,7 @@
 #include "d_types.h"
 #include "entity.h"
 #include "game_date.h"
+#include "game_codes.h"
 
 class PLAYER;
 

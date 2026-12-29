@@ -182,7 +182,7 @@ long CANNON::ProcessMessage(LPBYTE pMData)
                         int recordIndex = idf.FindRecord("name", payloadIterator.chars);
                         m_fireRangeMod = (float)strtod(idf.FindField(recordIndex, "firerange_modificator"), 0);
                         idf.Close();
-                        if (m_ship && m_ship->m_profile.m_isPlayer == 1)
+                        if (m_ship && m_ship->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
                             m_api->Send_Message(MSG_NAVIGATOR_SET_MAP_SCALE, m_navigatorId, m_id, "f",
                                                 GetMaximumDistance());
                     }
@@ -292,7 +292,7 @@ long CANNON::Execute(dword dtime)
             {
                 UnloadCannons();
                 strcpy(m_lastAmmoName, m_ship->m_ship.m_ammoName);
-                if (m_ship->m_profile.m_isPlayer == 1)
+                if (m_ship->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
                 {
                     if (m_soundHandle >= 0 && m_soundService->IsSoundPlayingById(m_soundHandle))
                         m_soundService->ControlSound(m_soundHandle, 0);
@@ -469,7 +469,8 @@ long CANNON::Execute(dword dtime)
                         if (i == m_guns[item].m_bort)
                             LoadCannon(item);
                     }
-                    if (!m_initialReloadPending && previousReloadTimer > 0 && m_ship->m_profile.m_isPlayer == 1)
+                    if (!m_initialReloadPending && previousReloadTimer > 0
+                        && m_ship->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
                     {
                         switch (i)
                         {
@@ -505,7 +506,7 @@ long CANNON::Execute(dword dtime)
                 }
             }
         }
-        if (m_ship->m_profile.m_isPlayer != 1 && ammo < inactive)
+        if (m_ship->m_profile.m_isPlayer != PLAYER_KIND_HUMAN && ammo < inactive)
             inactiveNoAmmo = m_cannonCount;
 
         if (inactiveNoAmmo == m_cannonCount)
@@ -514,7 +515,7 @@ long CANNON::Execute(dword dtime)
             {
                 if ((int)m_ship->GetItemCount(g_cannonballs[i]) >= m_cannonCount)
                 {
-                    if (m_ship->m_profile.m_isPlayer != 1)
+                    if (m_ship->m_profile.m_isPlayer != PLAYER_KIND_HUMAN)
                     {
                         m_api->Send_Message(MSG_CANNON_SET_AMMO, m_id, 0, "s", strlen(g_cannonballs[i]) + 1,
                                             g_cannonballs[i]);
@@ -535,7 +536,7 @@ long CANNON::Execute(dword dtime)
         }
 
         player = m_ship->m_profile.m_isPlayer;
-        if ((player == 0 || player == 2) && (m_ship->m_stateByte & 2))
+        if ((player == PLAYER_KIND_NPC || player == PLAYER_KIND_AI) && (m_ship->m_stateByte & 2))
         {
             m_autoFireTimer -= (int)dtime;
             if (m_autoFireTimer < 0)

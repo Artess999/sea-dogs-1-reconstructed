@@ -212,7 +212,7 @@ void CANNON::Fire()
             CANNON_ENTITY *target;
             char surfaceNormal[12];
 
-            if (m_planeId > 0 && m_ship->m_profile.m_isPlayer != 1)
+            if (m_planeId > 0 && m_ship->m_profile.m_isPlayer != PLAYER_KIND_HUMAN)
             {
                 traceOut[1] = (dword)m_api->Send_Message(MSG_PLANE_GET_RECORD, m_planeId, m_id, "l",
                                                          m_ship->m_profile.m_nodeHandle);
@@ -257,7 +257,7 @@ void CANNON::Fire()
                     if (GetMaximumDistance(bort) < targetSpan)
                         continue;
 
-                    if (m_gunReadyTimer <= 0 && !didFire && m_ship->m_profile.m_isPlayer == 1
+                    if (m_gunReadyTimer <= 0 && !didFire && m_ship->m_profile.m_isPlayer == PLAYER_KIND_HUMAN
                         && m_borts[bort].m_reloadTimer > 0 && !m_soundService->IsSoundPlaying("gnr"))
                     {
                         m_gunReadyTimer = 4000;
@@ -386,7 +386,7 @@ void CANNON::Fire()
                 }
             }
 
-            if (m_ship->m_profile.m_isPlayer == 1 && !didFire && m_manualAim)
+            if (m_ship->m_profile.m_isPlayer == PLAYER_KIND_HUMAN && !didFire && m_manualAim)
             {
                 rawBearingAngle = BearingRaw(m_aimPointX, m_aimPointZ, m_matrix.m[12], m_matrix.m[14]);
                 yaw = NormalizeAngleF(cameraObj->m_axisY - m_angles.y);
@@ -431,10 +431,10 @@ void CANNON::Fire()
                                 if (m_teamFlags && targetShipData)
                                 {
                                     targetNation = targetShipData->m_profile.m_nation;
-                                    m_teamFlags[targetNation] = 2;
+                                    m_teamFlags[targetNation] = MARQUE_HOSTILE;
                                 }
                                 myNation = m_ship->m_profile.m_nation;
-                                if (myNation != 1)
+                                if (myNation != NATION_PIRATE)
                                 {
                                     targetSide = targetShipData->m_profile.m_nation;
                                     if (targetSide == myNation)
@@ -447,7 +447,7 @@ void CANNON::Fire()
                                             VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, MSG_CORE_LOAD_ACTION, 5, 0,
                                                                              "s", strlen(buffer) + 1, buffer);
                                             ship = m_ship;
-                                            ship->m_profile.m_nation = 1;
+                                            ship->m_profile.m_nation = NATION_PIRATE;
                                             shipId = ship->m_profile.m_nodeHandle;
                                             if (shipId >= 0)
                                                 VAPI_SEND_MESSAGE_OF(m_dispatch2)(m_dispatch2, MSG_SHIP_UPDATE_SAILS,
@@ -457,7 +457,7 @@ void CANNON::Fire()
                                                 allyVessel = m_ship->m_children[index];
                                                 if (allyVessel)
                                                 {
-                                                    allyVessel->m_profile.m_nation = 1;
+                                                    allyVessel->m_profile.m_nation = NATION_PIRATE;
                                                     friendlyObjectId = allyVessel->m_profile.m_nodeHandle;
                                                     if (friendlyObjectId >= 0)
                                                         VAPI_SEND_MESSAGE_OF(m_dispatch2)(

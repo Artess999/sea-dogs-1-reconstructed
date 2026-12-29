@@ -513,7 +513,7 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
                                 PLAYER *targetData = m_targets[targetIndex].entity->m_owner;
                                 if (targetData)
                                 {
-                                    if (!m_worldFort && targetData->m_profile.m_isPlayer == 1)
+                                    if (!m_worldFort && targetData->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
                                         m_worldFort = targetData;
                                     if (targetData->m_stateByte & 2)
                                     {

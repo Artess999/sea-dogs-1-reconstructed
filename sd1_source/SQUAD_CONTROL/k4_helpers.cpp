@@ -34,7 +34,7 @@ void SQUAD_CONTROL::ActivateSelection()
                 m_entries[index].m_data.SetSelected(1);
                 m_entries[index].m_icon.SetState(1);
                 m_shipInfo.SetSystem((PLAYER *)m_currentShip);
-                for (j = 0; j < 4; ++j)
+                for (j = 0; j < SQUAD_ACTION_COUNT; ++j)
                     m_actionIcons[j].SetActive(0);
                 action = m_entries[m_selectedIndex].m_data.m_actionIndex;
                 m_actionIcons[action].SetActive(1);
@@ -67,7 +67,7 @@ void SQUAD_CONTROL::ActivateSelection()
             m_entries[selected].m_data.SetSelected(1);
             m_entries[selected].m_icon.SetState(1);
             m_shipInfo.SetSystem((PLAYER *)m_currentShip);
-            for (j = 0; j < 4; ++j)
+            for (j = 0; j < SQUAD_ACTION_COUNT; ++j)
                 m_actionIcons[j].SetActive(0);
             action = m_entries[m_selectedIndex].m_data.m_actionIndex;
             m_actionIcons[action].SetActive(1);
@@ -90,7 +90,7 @@ void SQUAD_CONTROL::ActivateSelection()
 
     m_currentShip = (dword)m_playerShip;
     m_shipInfo.SetSystem((PLAYER *)m_currentShip);
-    for (j = 0; j < 4; ++j)
+    for (j = 0; j < SQUAD_ACTION_COUNT; ++j)
         m_actionIcons[j].SetActive(0);
     action = m_entries[m_selectedIndex].m_data.m_actionIndex;
     m_actionIcons[action].SetActive(1);
@@ -112,22 +112,22 @@ void SQUAD_CONTROL::ActivateSelection()
 
 int SQUAD_CONTROL::CycleActionNext()
 {
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < SQUAD_ACTION_COUNT; ++i)
         m_actionIcons[i].SetActive(0);
     m_entries[m_selectedIndex].m_data.m_actionIndex++;
-    if (m_entries[m_selectedIndex].m_data.m_actionIndex >= 4)
-        m_entries[m_selectedIndex].m_data.m_actionIndex = 0;
+    if (m_entries[m_selectedIndex].m_data.m_actionIndex >= SQUAD_ACTION_COUNT)
+        m_entries[m_selectedIndex].m_data.m_actionIndex = SQUAD_ACTION_FOLLOW_ME;
     m_actionIcons[m_entries[m_selectedIndex].m_data.m_actionIndex].SetActive(1);
     return (int)m_command.SetText(g_actionText[m_entries[m_selectedIndex].m_data.m_actionIndex]);
 }
 
 int SQUAD_CONTROL::CycleActionPrev()
 {
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < SQUAD_ACTION_COUNT; ++i)
         m_actionIcons[i].SetActive(0);
     m_entries[m_selectedIndex].m_data.m_actionIndex--;
     if (m_entries[m_selectedIndex].m_data.m_actionIndex < 0)
-        m_entries[m_selectedIndex].m_data.m_actionIndex = 3;
+        m_entries[m_selectedIndex].m_data.m_actionIndex = SQUAD_ACTION_RUN_AWAY;
     m_actionIcons[m_entries[m_selectedIndex].m_data.m_actionIndex].SetActive(1);
     return (int)m_command.SetText(g_actionText[m_entries[m_selectedIndex].m_data.m_actionIndex]);
 }
@@ -135,7 +135,7 @@ int SQUAD_CONTROL::CycleActionPrev()
 int SQUAD_CONTROL::CycleCommandNext()
 {
     int attempts = 0;
-    for (int i = 0; i < 5; ++i)
+    for (int i = 0; i < SQUAD_COMMAND_COUNT; ++i)
         m_commandIcons[i].SetActive(0);
     PLAYER *ship = m_playerShip;
     int commandEnabled;
@@ -145,27 +145,27 @@ int SQUAD_CONTROL::CycleCommandNext()
         int nextCommand = m_commandIndex + 1;
         commandEnabled = 1;
         m_commandIndex = nextCommand;
-        if (m_commandIndex >= 5)
-            m_commandIndex = 0;
+        if (m_commandIndex >= SQUAD_COMMAND_COUNT)
+            m_commandIndex = SQUAD_COMMAND_SEA_MAP;
         switch (m_commandIndex)
         {
-            case 0:
+            case SQUAD_COMMAND_SEA_MAP:
                 if (!(flags & 1))
                     commandEnabled = 0;
                 break;
-            case 1:
+            case SQUAD_COMMAND_LAND:
                 if (!(flags & 2) || !(flags & 0x40))
                     commandEnabled = 0;
                 break;
-            case 2:
+            case SQUAD_COMMAND_BOARDING:
                 if (!(flags & 4))
                     commandEnabled = 0;
                 break;
-            case 3:
+            case SQUAD_COMMAND_SAIL_TO:
                 if (!CountInactive())
                     commandEnabled = 0;
                 break;
-            case 4:
+            case SQUAD_COMMAND_ASSAULT:
                 if (!(flags & 0x10) || !(flags & 0x40))
                     commandEnabled = 0;
                 break;
@@ -179,15 +179,15 @@ int SQUAD_CONTROL::CycleCommandNext()
             return attempts;
         }
     } while (!commandEnabled);
-    if (m_commandIndex >= 5)
-        m_commandIndex = 0;
+    if (m_commandIndex >= SQUAD_COMMAND_COUNT)
+        m_commandIndex = SQUAD_COMMAND_SEA_MAP;
     m_commandIcons[m_commandIndex].SetActive(1);
     return (int)m_command.SetText(g_commandText[m_commandIndex]);
 }
 
 int SQUAD_CONTROL::CycleCommandPrev()
 {
-    for (int i = 0; i < 5; ++i)
+    for (int i = 0; i < SQUAD_COMMAND_COUNT; ++i)
         m_commandIcons[i].SetActive(0);
     PLAYER *ship = m_playerShip;
     for (;;)
@@ -195,27 +195,27 @@ int SQUAD_CONTROL::CycleCommandPrev()
         int flags = (int)ship->m_stateFlags;
         m_commandIndex--;
         if (m_commandIndex < 0)
-            m_commandIndex = 4;
+            m_commandIndex = SQUAD_COMMAND_ASSAULT;
         int commandEnabled = 1;
         switch (m_commandIndex)
         {
-            case 0:
+            case SQUAD_COMMAND_SEA_MAP:
                 if (!(flags & 1))
                     commandEnabled = 0;
                 break;
-            case 1:
+            case SQUAD_COMMAND_LAND:
                 if (!(flags & 2) || !(flags & 0x40))
                     commandEnabled = 0;
                 break;
-            case 2:
+            case SQUAD_COMMAND_BOARDING:
                 if (!(flags & 4))
                     commandEnabled = 0;
                 break;
-            case 3:
+            case SQUAD_COMMAND_SAIL_TO:
                 if (!CountInactive())
                     commandEnabled = 0;
                 break;
-            case 4:
+            case SQUAD_COMMAND_ASSAULT:
                 if (!(flags & 0x10) || !(flags & 0x40))
                     commandEnabled = 0;
                 break;
@@ -225,8 +225,8 @@ int SQUAD_CONTROL::CycleCommandPrev()
         if (commandEnabled)
             break;
     }
-    if (m_commandIndex >= 5)
-        m_commandIndex = 0;
+    if (m_commandIndex >= SQUAD_COMMAND_COUNT)
+        m_commandIndex = SQUAD_COMMAND_SEA_MAP;
     m_commandIcons[m_commandIndex].SetActive(1);
     return (int)m_command.SetText(g_commandText[m_commandIndex]);
 }
@@ -237,24 +237,24 @@ int SQUAD_CONTROL::UpdateCommandState()
     int result = m_commandIndex;
     switch (result)
     {
-        case 0:
+        case SQUAD_COMMAND_SEA_MAP:
             if (!(flags & 1))
                 result = CycleCommandNext();
             break;
-        case 1:
+        case SQUAD_COMMAND_LAND:
             if (!(flags & 2))
                 result = CycleCommandNext();
             break;
-        case 2:
+        case SQUAD_COMMAND_BOARDING:
             if (!(flags & 4))
                 result = CycleCommandNext();
             break;
-        case 3:
+        case SQUAD_COMMAND_SAIL_TO:
             result = CountInactive();
             if (!result)
                 result = CycleCommandNext();
             break;
-        case 4:
+        case SQUAD_COMMAND_ASSAULT:
             if (!(flags & 0x10))
                 result = CycleCommandNext();
             break;

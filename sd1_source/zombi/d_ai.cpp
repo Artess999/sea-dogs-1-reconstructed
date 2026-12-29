@@ -27,7 +27,7 @@ int ZOMBI::CheckPathPoint()
     else
     {
         dword ringAction = m_actionRing[(signed char)m_actionRingIndex];
-        if (ringAction > 1 && ringAction < 5)
+        if (ringAction > MAN_ACTION_STAND_CALM && ringAction < MAN_ACTION_STEP_BACK_CALM)
         {
             float targetX = m_filtered[m_pathPointIndex].x;
             float modelX = m_model->m_pos.x;
@@ -568,13 +568,13 @@ long ZOMBI::Execute(dword delta)
             if (m_frame >= 40.0f && m_frame <= 55.0f)
                 m_moveSpeed = -m_actions[(int)m_actionRing[(signed char)m_actionRingIndex]].speed * 0.0005f;
 
-            if (m_actionRing[(signed char)m_actionRingIndex] == 0)
+            if (m_actionRing[(signed char)m_actionRingIndex] == MAN_ACTION_STAND_ATTACK)
                 m_moveSpeed = 0.0f;
-            if (m_actionRing[(signed char)m_actionRingIndex] == 10)
-                m_moveSpeed = m_actions[10].speed * 0.0005f;
-            if (m_actionRing[(signed char)m_actionRingIndex] == 11)
-                m_moveSpeed = -m_actions[11].speed * 0.0005f;
-            if (m_actionRing[(signed char)m_actionRingIndex] == 0)
+            if (m_actionRing[(signed char)m_actionRingIndex] == MAN_ACTION_STEP_FORWARD_ATTACK)
+                m_moveSpeed = m_actions[MAN_ACTION_STEP_FORWARD_ATTACK].speed * 0.0005f;
+            if (m_actionRing[(signed char)m_actionRingIndex] == MAN_ACTION_STEP_BACK_ATTACK)
+                m_moveSpeed = -m_actions[MAN_ACTION_STEP_BACK_ATTACK].speed * 0.0005f;
+            if (m_actionRing[(signed char)m_actionRingIndex] == MAN_ACTION_STAND_ATTACK)
                 m_moveSpeed = 0.0f;
 
             m_moveSpeed *= 0.5f;
@@ -654,12 +654,12 @@ long ZOMBI::Execute(dword delta)
 
             if (m_canMove)
             {
-                if (m_actionRing[(signed char)m_actionRingIndex] != 1
-                    && m_actionRing[(signed char)m_actionRingIndex] > 1
-                    && m_actionRing[(signed char)m_actionRingIndex] <= 3)
-                    SetRingActions(3, -1, -1, -1);
+                if (m_actionRing[(signed char)m_actionRingIndex] != MAN_ACTION_STAND_CALM
+                    && m_actionRing[(signed char)m_actionRingIndex] > MAN_ACTION_STAND_CALM
+                    && m_actionRing[(signed char)m_actionRingIndex] <= MAN_ACTION_CIRCLE_WALK)
+                    SetRingActions(MAN_ACTION_CIRCLE_WALK, -1, -1, -1);
                 else
-                    SetRingActions(2, -1, -1, -1);
+                    SetRingActions(MAN_ACTION_START_WALK, -1, -1, -1);
                 if (m_turnRight)
                     m_model->m_dir.y += 0.052359879f;
                 if (m_turnLeft)
@@ -667,45 +667,45 @@ long ZOMBI::Execute(dword delta)
             }
             if (!m_canMove)
             {
-                if (m_actionRing[(signed char)m_actionRingIndex] >= 2
-                    && m_actionRing[(signed char)m_actionRingIndex] <= 3)
+                if (m_actionRing[(signed char)m_actionRingIndex] >= MAN_ACTION_START_WALK
+                    && m_actionRing[(signed char)m_actionRingIndex] <= MAN_ACTION_CIRCLE_WALK)
                 {
-                    SetRingActions(4, -1, -1, -1);
+                    SetRingActions(MAN_ACTION_FINISH_WALK, -1, -1, -1);
                 }
                 else
                 {
                     if (unk_23864)
                     {
                         m_actionState = 0;
-                        int nextAction = rand() % 4 + 29;
-                        SetRingActions(nextAction, 1, -1, -1);
+                        int nextAction = rand() % 4 + MAN_ACTION_TALK_1;
+                        SetRingActions(nextAction, MAN_ACTION_STAND_CALM, -1, -1);
                     }
                     if (m_actionState)
                     {
                         unk_23864 = 0;
                         if (rand() % 5)
-                            SetRingActions(1, 1, -1, -1);
+                            SetRingActions(MAN_ACTION_STAND_CALM, MAN_ACTION_STAND_CALM, -1, -1);
                         else
                         {
-                            int nextAction = rand() % 3 + 24;
-                            SetRingActions(nextAction, 1, -1, -1);
+                            int nextAction = rand() % 3 + MAN_ACTION_DO_SOME_1;
+                            SetRingActions(nextAction, MAN_ACTION_STAND_CALM, -1, -1);
                         }
                     }
                     if (m_attackPending)
                     {
                         unk_23864 = 0;
                         m_actionState = 0;
-                        int nextAction = rand() % 2 + 27;
-                        SetRingActions(nextAction, 1, -1, -1);
+                        int nextAction = rand() % 2 + MAN_ACTION_HI_1;
+                        SetRingActions(nextAction, MAN_ACTION_STAND_CALM, -1, -1);
                     }
                     if (!m_attackPending && !m_actionState && !unk_23864)
-                        SetRingActions(1, -1, -1, -1);
+                        SetRingActions(MAN_ACTION_STAND_CALM, -1, -1, -1);
                 }
             }
 
             if ((float)(m_actions[(int)m_actionRing[(signed char)m_actionRingIndex]].end_action - 1) == m_frame
-                && (m_actionRing[(signed char)m_actionRingIndex] == 27
-                    || m_actionRing[(signed char)m_actionRingIndex] == 28))
+                && (m_actionRing[(signed char)m_actionRingIndex] == MAN_ACTION_HI_1
+                    || m_actionRing[(signed char)m_actionRingIndex] == MAN_ACTION_HI_2))
             {
                 m_actionState = 1;
                 m_attackPending = 0;
@@ -757,7 +757,7 @@ long ZOMBI::Execute(dword delta)
 
             if ((float)m_actionEnd == m_frame)
             {
-                m_actionRing[(signed char)m_actionRingIndex] = 1;
+                m_actionRing[(signed char)m_actionRingIndex] = MAN_ACTION_STAND_CALM;
                 m_actionRingIndex = (char)(m_actionRingIndex + 1) % 15;
                 m_frame = (float)m_actions[(int)m_actionRing[(signed char)m_actionRingIndex]].start_action;
                 m_actionEnd = (dword)m_actions[(int)m_actionRing[(signed char)m_actionRingIndex]].end_action;

@@ -477,12 +477,12 @@ int TACTICLOGIC::LoadShips()
             (*shipSlot)->m_profile.m_nation = m_result.m_playerTeam;
             if ((int)shipSlot > (int)g_allShips)
             {
-                (*shipSlot)->m_profile.m_isPlayer = 0;
+                (*shipSlot)->m_profile.m_isPlayer = PLAYER_KIND_NPC;
                 g_allShips[0]->AddLink(*shipSlot);
             }
             else
             {
-                (*shipSlot)->m_profile.m_isPlayer = 1;
+                (*shipSlot)->m_profile.m_isPlayer = PLAYER_KIND_HUMAN;
             }
             (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_CORE_SPAWN_PLAYER_ENTITY, (dword)m_seaSectorId, m_id, "llf",
                                           *shipSlot, cannonballs, 0.3f);
@@ -518,7 +518,7 @@ int TACTICLOGIC::LoadShips()
             cannonballs = (*shipSlot)->m_ship.m_ammoName;
             fclose(file);
             strcpy(cannonballs, "Cannonballs");
-            (*shipSlot)->m_profile.m_isPlayer = 0;
+            (*shipSlot)->m_profile.m_isPlayer = PLAYER_KIND_NPC;
             (*shipSlot)->m_profile.m_nation = m_result.m_enemyTeam;
             (*shipSlot)->m_state = 3;
             (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_CORE_SPAWN_PLAYER_ENTITY, (dword)m_seaSectorId, m_id, "llf",

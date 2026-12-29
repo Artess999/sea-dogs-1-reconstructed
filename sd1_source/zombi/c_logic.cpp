@@ -39,8 +39,8 @@ BOOL ZOMBI::Init(void *api)
     unk_2246C = 0;
     m_pointCount = 0;
     unk_22470 = 0;
-    m_frame = m_actions[0].start_action;
-    dword actionEnd = (dword)m_actions[0].end_action;
+    m_frame = m_actions[MAN_ACTION_STAND_ATTACK].start_action;
+    dword actionEnd = (dword)m_actions[MAN_ACTION_STAND_ATTACK].end_action;
     m_accumulatedTime = 0;
     m_actionEnd = actionEnd;
     unk_22464 = 1;
@@ -63,7 +63,7 @@ BOOL ZOMBI::Init(void *api)
     m_entityMode = 0;
 
     for (int ringIndex = 0; ringIndex < 17; ++ringIndex)
-        m_actionRing[ringIndex] = 1;
+        m_actionRing[ringIndex] = MAN_ACTION_STAND_CALM;
 
     m_actionRingIndex = 0;
     unk_224BC = -1;
@@ -266,7 +266,7 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
             } while ((signed char)m_canMove < 15);
 
             m_meshService->ComputeAnimation(m_modelHandle, 1.0f);
-            SetRingActions(1, -1, -1, -1);
+            SetRingActions(MAN_ACTION_STAND_CALM, -1, -1, -1);
 
             m_canMove = 1;
             m_modelReady = 1;

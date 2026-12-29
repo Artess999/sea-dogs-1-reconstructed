@@ -330,9 +330,9 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
             int day = lastDay;
             int month = lastMonth;
             int quantity = baseQuantity;
-            if (m_goods[goodIndex].m_type == 1)
+            if (m_goods[goodIndex].m_type == GOODS_TYPE_AMMUNITION)
                 quantity = 30 * baseQuantity;
-            if (m_goods[goodIndex].m_type == 3)
+            if (m_goods[goodIndex].m_type == GOODS_TYPE_MATERIAL)
                 quantity = 5 * baseQuantity;
             int baseStock = quantity / m_goods[goodIndex].m_weight;
 
@@ -569,14 +569,14 @@ int TWN_TRADE::CalcShipWeight()
         GAME_GOODS *goods = m_goods;
         for (int i = 0; i < count; ++i)
         {
-            if (goods[i].m_type != 1)
+            if (goods[i].m_type != GOODS_TYPE_AMMUNITION)
                 total = goods[i].m_weight * TradeSelectedShip()->m_ship.m_goods[i] + total;
             else
                 total = static_cast<int>(
                     static_cast<float>(goods[i].m_weight) * TradeSelectedShip()->m_ship.m_goods[i] * 0.05f + total);
         }
     }
-    if (m_goods[m_selectedRow].m_type != 1)
+    if (m_goods[m_selectedRow].m_type != GOODS_TYPE_AMMUNITION)
         total = m_quantity * m_goods[m_selectedRow].m_weight * sign + total;
     else
         total =
@@ -858,7 +858,7 @@ void TWN_TRADE::ResetTradeMode(int active)
 void TWN_TRADE::ChangeQuantity(int delta)
 {
     int scaled = (GetAsyncKeyState(VK_SHIFT) < 0) ? 10 * delta : delta;
-    int step = (m_goods[m_selectedRow].m_type == 1) ? 20 * scaled : scaled;
+    int step = (m_goods[m_selectedRow].m_type == GOODS_TYPE_AMMUNITION) ? 20 * scaled : scaled;
     m_quantity += step;
     if (m_quantity < 0)
         m_quantity = 0;
@@ -880,12 +880,12 @@ void TWN_TRADE::ChangeQuantity(int delta)
         {
             if (weight <= g_worldData->m_ships[g_shipIndex].m_capacity)
                 break;
-            m_quantity -= (m_goods[m_selectedRow].m_type == 1) ? 20 : 1;
+            m_quantity -= (m_goods[m_selectedRow].m_type == GOODS_TYPE_AMMUNITION) ? 20 : 1;
             weight = CalcShipWeight();
         }
 
         float qtyFactor = static_cast<float>(m_quantity);
-        if (m_goods[m_selectedRow].m_type == 1)
+        if (m_goods[m_selectedRow].m_type == GOODS_TYPE_AMMUNITION)
             qtyFactor *= 0.05f;
         int total = static_cast<int>(m_unitPrice * qtyFactor);
         m_totalSum = total;
@@ -893,9 +893,10 @@ void TWN_TRADE::ChangeQuantity(int delta)
         int gold = *TradeGoldPtr();
         while (gold + total <= 0 && m_quantity > 0)
         {
-            m_quantity -= (m_goods[m_selectedRow].m_type == 1) ? 20 : 1;
-            qtyFactor = (m_goods[m_selectedRow].m_type == 1) ? static_cast<float>(m_quantity) * 0.05f
-                                                             : static_cast<float>(m_quantity);
+            m_quantity -= (m_goods[m_selectedRow].m_type == GOODS_TYPE_AMMUNITION) ? 20 : 1;
+            qtyFactor = (m_goods[m_selectedRow].m_type == GOODS_TYPE_AMMUNITION)
+                            ? static_cast<float>(m_quantity) * 0.05f
+                            : static_cast<float>(m_quantity);
             m_totalSum = static_cast<int>(m_unitPrice * qtyFactor);
             total = m_totalSum;
         }
@@ -904,7 +905,7 @@ void TWN_TRADE::ChangeQuantity(int delta)
     if (m_quantity < 0)
         m_quantity = 0;
     float finalFactor = static_cast<float>(m_quantity);
-    if (m_goods[m_selectedRow].m_type == 1)
+    if (m_goods[m_selectedRow].m_type == GOODS_TYPE_AMMUNITION)
         finalFactor *= 0.05f;
     m_totalSum = static_cast<int>(m_unitPrice * finalFactor);
     DrawTradeInfo();

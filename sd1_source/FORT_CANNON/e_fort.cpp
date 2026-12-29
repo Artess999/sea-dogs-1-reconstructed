@@ -80,7 +80,7 @@ int PLAYER::UpdateExperience(int amount)
         current->m_block.m_level = result;
         if (result < 0)
             current->m_block.m_level = 0;
-        if (current->m_profile.m_isPlayer == 1)
+        if (current->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
             return result;
         current = current->m_parent;
         if (!current)

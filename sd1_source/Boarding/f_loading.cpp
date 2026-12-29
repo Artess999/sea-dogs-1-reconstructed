@@ -168,22 +168,22 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
         {
             switch (RivalPlayer->m_profile.m_nation)
             {
-                case 0:
+                case NATION_ENGLAND:
                     nationName = "england";
                     bName = "b_fengl";
                     endName = "e_fengl";
                     break;
-                case 1:
+                case NATION_PIRATE:
                     nationName = "pirate";
                     bName = "b_fpirat";
                     endName = "e_fpirat";
                     break;
-                case 2:
+                case NATION_FRANCE:
                     nationName = "france";
                     bName = "b_ffrance";
                     endName = "e_ffrance";
                     break;
-                case 3:
+                case NATION_SPAIN:
                     nationName = "spain";
                     bName = "b_fspain";
                     endName = "e_fspain";
@@ -207,19 +207,19 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
         {
             switch (RivalPlayer->m_profile.m_nation)
             {
-                case 0:
+                case NATION_ENGLAND:
                     bName = "b_engl";
                     endName = "e_engl";
                     break;
-                case 1:
+                case NATION_PIRATE:
                     bName = "b_pirat";
                     endName = "e_pirat";
                     break;
-                case 2:
+                case NATION_FRANCE:
                     bName = "b_france";
                     endName = "e_france";
                     break;
-                case 3:
+                case NATION_SPAIN:
                     bName = "b_spain";
                     endName = "e_spain";
                     break;
@@ -365,16 +365,16 @@ int CBoarding::LoadMan(PLAYER *player, char *name)
 
         switch (player->m_profile.m_nation)
         {
-            case 0:
+            case NATION_ENGLAND:
                 index = manFile.FindName("engl");
                 break;
-            case 1:
+            case NATION_PIRATE:
                 index = manFile.FindName("pira");
                 break;
-            case 2:
+            case NATION_FRANCE:
                 index = manFile.FindName("frnc");
                 break;
-            case 3:
+            case NATION_SPAIN:
                 index = manFile.FindName("span");
                 break;
             default:
