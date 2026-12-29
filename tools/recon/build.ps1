@@ -48,7 +48,8 @@ $libs = ((@('kernel32.lib', 'user32.lib', 'gdi32.lib', 'winspool.lib', 'comdlg32
         'advapi32.lib', 'shell32.lib', 'ole32.lib', 'oleaut32.lib', 'uuid.lib',
         'odbc32.lib', 'odbccp32.lib') + @($t.libs)) | Where-Object { $_ }) -join ' '
 $subsystem = if ($t.kind -eq 'dll') { '/dll' } else { '/subsystem:windows' }
-$ldflags = ((@('/nologo', '/machine:I386', '/incremental:no', '/FIXED:NO', '/OPT:REF', '/OPT:ICF') + @($t.ldflags)) | Where-Object { $_ }) -join ' '
+$fixedFlag = if ($t.kind -eq 'exe') { '/FIXED' } else { '/FIXED:NO' }
+$ldflags = ((@('/nologo', '/machine:I386', '/incremental:no', $fixedFlag, '/OPT:REF', '/OPT:ICF') + @($t.ldflags)) | Where-Object { $_ }) -join ' '
 
 function Run-Cmd([string]$body, [string]$label) {
     Write-Host "== $Target $label"
