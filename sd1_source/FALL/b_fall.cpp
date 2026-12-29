@@ -228,7 +228,7 @@ long FALL::Execute(dword delta)
                 FALL_GROUP *group =
                     (FALL_GROUP *)m_service->GetTrack((dword)&points, (dword)&otherInfo, obj->m_handle, gi);
 
-                for (int pi = 0; pi < group->count; ++pi)
+                for (int pi = 0; pi < group->m_vertexCount; ++pi)
                 {
                     FALL_POINT *point = points + pi;
 

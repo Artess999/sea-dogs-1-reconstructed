@@ -12,6 +12,7 @@
 #include "idf_reader.h"
 #include "entity.h"
 #include "entity_base.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "engine_config.h"
@@ -213,16 +214,8 @@ union CORE_PACKET_FIELD
 
 struct CORE_UI_NODE;
 
-struct CORE_UI_NODE
+struct CORE_UI_NODE : public GAME_ENTITY
 {
-    void *vtable;              // +0x000
-    int id;                    // +0x004
-    byte unk_008[0x24];        // +0x008 .. +0x02B
-    int unk_2C;                // +0x02C
-    byte unk_030[0x20];        // +0x030 .. +0x04F
-    PLAYER *player;            // +0x050
-    byte unk_054[0xEC];        // +0x054 .. +0x13F
-    int fieldValues[6];        // +0x140 .. +0x157
     int data[54];              // +0x158 .. +0x22F
 };
 

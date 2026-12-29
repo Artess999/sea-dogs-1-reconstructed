@@ -3,24 +3,17 @@
 
 #include "d_types.h"
 #include "camera.h"
+#include "engine_config.h"
 #include "entity.h"
 #include "entity_base.h"
 #include "message.h"
 #include "vapi.h"
 
-// The descriptor interface slot 0x80 consumes: 0xE4 bytes with the module name
-// at +0x2C, a mode dword at +0x6C and a flag at +0xA0. Init fills a fresh one
-// and pushes it with the flag 0; the "core" branch of ProcessMessage takes the
-// current descriptor (slot 0x7C), renames it and pushes it with the flag 1.
-struct LAUNCHER_DESC
-{
-    dword pad_000[0x2C / 4];  // +0x000 .. +0x02B
-    char name[0x40];          // +0x02C
-    dword mode;               // +0x06C
-    dword pad_070[0x30 / 4];  // +0x070 .. +0x09F
-    dword flag;               // +0x0A0
-    dword pad_0A4[0x40 / 4];  // +0x0A4 .. +0x0E3
-};
+// The descriptor interface slot 0x80 consumes is the canonical 0xE4-byte
+// ENGINE_CONFIG: module name at +0x2C, changeFlags at +0x6C and clearScreen at
+// +0xA0. Init fills a fresh one and pushes it with the flag 0; the "core"
+// branch of ProcessMessage takes the current descriptor (slot 0x7C), renames
+// it and pushes it with the flag 1.
 
 // One engine context the module can own: the interface slot 0x51 handle (a
 // 32-bit value, -2 before the first request, -1 after the last release) and

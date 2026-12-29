@@ -114,7 +114,7 @@ CreateState, SetValue, Set6), `Entity` at `0x100090e4` (9 slots),
   (0x222C0 bytes; 12-byte header, 32x132 field buffer, 32-entry cache,
   `m_hFile` +0x221A0, filename MAX_PATH +0x221AC, offsets/sizes
   +0x222B0/+0x222B4), `m_api` +0x22418, `m_meshService` +0x2241C, `m_target`
-  +0x22420 (`GAME_TARGET`), `m_soundService` +0x22424, 35 `TWN_ACTION` rows
+  +0x22420 (`GAME_ENTITY`), `m_soundService` +0x22424, 35 `TWN_ACTION` rows
   (40 bytes each: name[24], start +0x18, end +0x1C, unk +0x20, speed
   +0x24) at +0x22428, accumulator +0x229A0, anim handle +0x229A4,
   frame/end +0x229A8/+0x229AC, 17-dword queue region +0x229B0 (indices
@@ -125,7 +125,7 @@ CreateState, SetValue, Set6), `Entity` at `0x100090e4` (9 slots),
   padding with offset comments.
 - `TWN_FONTOMS::ProcessMessage` type `0x7E9` payload is a typed dword
   cursor over `&message->reserved`: context dword, then x/y/z copied to
-  `m_target->m_140/144/148` with `m_flag=1`, `m_active=1`. It now matches
+  `m_target->m_pos.x/y/z` with `m_flag=1`, `m_active=1`. It now matches
   all 81 instructions / 141 bytes exactly: a single shared `TWN_WORD_FLOAT`
   union temporary drives the three word-to-float coordinate stores (which
   produces the reference stack spill/reload pattern), and `m_active=1` is
@@ -142,7 +142,7 @@ CreateState, SetValue, Set6), `Entity` at `0x100090e4` (9 slots),
 - `TWN_FONTOMS_BASE` is the reconstruction-side base name; `TWN_IDF`,
   `TWN_ACTION` and `TWN_VECTOR` are reconstruction-side layout names; the
   interface fields use the shared `COMMON_H` `SERVICE`, `SOUND_API` and
-  `GAME_TARGET` types. Reference-visible
+  `GAME_ENTITY` types. Reference-visible
   strings are byte-identical.
 
 ## Residues
@@ -190,7 +190,7 @@ CRT library range).
   and all LoadActions name-table/field literals).
 - `.text` is -0x36 vs reference; accepted/analysis `.text` parity is exact
   (`0x7646`), and every module body is matched. The `GetBounds` call in
-  `Init` uses the shared typed interface (`m_animHandle`, `m_boundsB.v`,
+  `Init` uses the shared typed interface (`m_handle`, `m_boundsB.v`,
   `m_boundsA.v`), which matches the reference pointer-argument call setup.
 - Rich `LIB-DIFF` is the CRT/linker closure only: three module objects
   match `0x0b/8447`, the reference-only `0x0c1c7b` LNK entry and 3

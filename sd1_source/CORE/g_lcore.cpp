@@ -156,7 +156,7 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
         iface->SetControlledEntity(m_slots[m_mode].window);
         coreDesc.node = (CORE_UI_NODE *)iface->GetEntity(m_slots[m_mode].window);
         if (coreDesc.node && m_selectedPlayer >= 0)
-            coreDesc.node->player = m_players[m_selectedPlayer];
+            coreDesc.node->m_owner = m_players[m_selectedPlayer];
         VAPI_SEND_MESSAGE_OF(iface)(iface, 19, m_slots[m_mode].window, 0, g_argTypeCreateInterfaceLayout, windowId);
         VAPI_SEND_MESSAGE_OF(iface)(iface, 2001, iface->GetSelectedEntityId(), 0, g_argTypeInterfaceData, m_subPlayer);
         if (sub_name)
@@ -257,7 +257,7 @@ int LCORE::LoadMain(char *logic_name, char *sub_name)
         coreInterface->SetControlledEntity(m_slots[m_mode].window);
         CORE_UI_NODE *coreNode = (CORE_UI_NODE *)coreInterface->GetEntity(m_slots[m_mode].window);
         if (coreNode && m_selectedPlayer >= 0)
-            coreNode->player = m_players[m_selectedPlayer];
+            coreNode->m_owner = m_players[m_selectedPlayer];
         VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, 14, coreInterface->GetSelectedEntityId(), 0, 0);
         VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, 2009, m_slots[m_mode].window, 0, g_prevLocationArgType, 72,
                                             &m_prevLocation);
@@ -368,14 +368,14 @@ int LCORE::LoadSublevel(char *logic_name, PLAYER *sub_PTR)
         coreInterface->SetControlledEntity(m_slots[m_mode].window);
         CORE_UI_NODE *coreNode = (CORE_UI_NODE *)coreInterface->GetEntity(m_slots[m_mode].window);
         if (coreNode && m_selectedPlayer >= 0)
-            coreNode->player = m_players[m_selectedPlayer];
+            coreNode->m_owner = m_players[m_selectedPlayer];
         VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, 14, coreInterface->GetSelectedEntityId(), 0, 0);
         coreInterface = m_slots[m_mode].iface;
         int resultNodeHandle = (int)VAPI_SEND_MESSAGE_OF(coreInterface)(
             coreInterface, 2001, coreInterface->GetSelectedEntityId(), 0, g_argTypeSublevelNode, sub_PTR);
         coreNode = (CORE_UI_NODE *)coreInterface->GetEntity(resultNodeHandle);
         if (coreNode)
-            coreNode->player = m_players[m_selectedPlayer];
+            coreNode->m_owner = m_players[m_selectedPlayer];
         m_api->SetWorldState(2, m_slots[m_mode].handle, 0);
         m_api->SetFrameFlags(4);
         VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, g_argTypeLoadSublevelEnd, 0);
@@ -472,9 +472,9 @@ int LCORE::LoadCharacters()
                     uiNode = (CORE_UI_NODE *)iface->GetEntity(eventId);
                     if (uiNode)
                     {
-                        uiNode->player = m_players[playerIdx];
+                        uiNode->m_owner = m_players[playerIdx];
                         iface->Send_Message(704, iface->GetSelectedEntityId(), 0, g_characterDataArgTypes,
-                                            uiNode->player->GetNodeHandle(), 12, zeroArgBlock, 12, zeroArgBlock);
+                                            uiNode->m_owner->GetNodeHandle(), 12, zeroArgBlock, 12, zeroArgBlock);
                     }
                 }
                 iface->Send_Message(2004, iface->GetSelectedEntityId(), m_id, g_seaWorldDataArgType, 12, zeroArgBlock);
@@ -497,8 +497,8 @@ int LCORE::LoadCharacters()
                 uiNode = (CORE_UI_NODE *)iface->GetEntity(eventId);
                 if (!uiNode)
                     continue;
-                uiNode->player = g_coreTable.chars[playerIdx].player;
-                uiNode->player->SetNameTables(&g_goodsNames[0][0], &g_itemNames[0][0]);
+                uiNode->m_owner = g_coreTable.chars[playerIdx].player;
+                uiNode->m_owner->SetNameTables(&g_goodsNames[0][0], &g_itemNames[0][0]);
                 g_coreTable.chars[playerIdx].player->m_pMarqueStates = &g_marqueStates[0];
                 g_coreTable.chars[playerIdx].player->m_pWorldTable = &g_worldTable.count;
                 iface->Send_Message(704, iface->GetSelectedEntityId(), 0, g_coreCharacterDataArgTypes,
@@ -508,12 +508,12 @@ int LCORE::LoadCharacters()
                 coreDataNode = uiNode;
                 memcpy(coreDataNode->data, g_coreTable.chars[playerIdx].data,
                        sizeof(g_coreTable.chars[playerIdx].data));
-                coreDataNode->fieldValues[0] = coreDataNode->data[9];
-                coreDataNode->fieldValues[1] = coreDataNode->data[10];
-                coreDataNode->fieldValues[2] = coreDataNode->data[11];
-                coreDataNode->fieldValues[3] = coreDataNode->data[12];
-                coreDataNode->fieldValues[4] = coreDataNode->data[13];
-                coreDataNode->fieldValues[5] = coreDataNode->data[14];
+                coreDataNode->m_bits[0] = coreDataNode->data[9];
+                coreDataNode->m_bits[1] = coreDataNode->data[10];
+                coreDataNode->m_bits[2] = coreDataNode->data[11];
+                coreDataNode->m_bits[3] = coreDataNode->data[12];
+                coreDataNode->m_bits[4] = coreDataNode->data[13];
+                coreDataNode->m_bits[5] = coreDataNode->data[14];
             }
             for (playerIdx = 0; playerIdx < g_coreTable.count; ++playerIdx)
             {
@@ -530,12 +530,12 @@ int LCORE::LoadCharacters()
                 worldNode = (CORE_UI_NODE *)iface->GetEntity(worldInfo->nodeHandle);
                 if (worldNode)
                 {
-                    worldNode->fieldValues[0] = g_coreTable.world.m_vecA.bits[0];
-                    worldNode->fieldValues[1] = g_coreTable.world.m_vecA.bits[1];
-                    worldNode->fieldValues[2] = g_coreTable.world.m_vecA.bits[2];
-                    worldNode->fieldValues[3] = g_coreTable.world.m_vecB.bits[0];
-                    worldNode->fieldValues[4] = g_coreTable.world.m_vecB.bits[1];
-                    worldNode->fieldValues[5] = g_coreTable.world.m_vecB.bits[2];
+                    worldNode->m_bits[0] = g_coreTable.world.m_vecA.bits[0];
+                    worldNode->m_bits[1] = g_coreTable.world.m_vecA.bits[1];
+                    worldNode->m_bits[2] = g_coreTable.world.m_vecA.bits[2];
+                    worldNode->m_bits[3] = g_coreTable.world.m_vecB.bits[0];
+                    worldNode->m_bits[4] = g_coreTable.world.m_vecB.bits[1];
+                    worldNode->m_bits[5] = g_coreTable.world.m_vecB.bits[2];
                 }
             }
             if (g_coreTable.hasCoordData)
@@ -545,7 +545,7 @@ int LCORE::LoadCharacters()
                 {
                     memcpy(((COORDINATOR *)coordinatorNode)->GetData(), g_coreTable.coordData,
                            sizeof(g_coreTable.coordData));
-                    iface->Send_Message(3026, coordinatorNode->id, 0, 0);
+                    iface->Send_Message(3026, coordinatorNode->m_id, 0, 0);
                 }
             }
             iface->Send_Message(3026, iface->FindEntityByName(g_planeWindowName, 0), 0, 0);
@@ -565,9 +565,9 @@ int LCORE::LoadCharacters()
                 uiNode = (CORE_UI_NODE *)iface->GetEntity(eventId);
                 if (!uiNode)
                     continue;
-                uiNode->player = g_townRecords[playerIdx].player;
+                uiNode->m_owner = g_townRecords[playerIdx].player;
                 iface->Send_Message(704, iface->GetSelectedEntityId(), 0, g_townDataArgTypes,
-                                    uiNode->player->GetNodeHandle(), 12, zeroArgBlock, 12, zeroArgBlock);
+                                    uiNode->m_owner->GetNodeHandle(), 12, zeroArgBlock, 12, zeroArgBlock);
                 iface->Send_Message(14, eventId, 0, g_argTypeTownData, 0);
                 branchTemp.node = uiNode;
                 memcpy(branchTemp.node->data, g_townRecords[playerIdx].data, sizeof(g_townRecords[playerIdx].data));
@@ -581,12 +581,12 @@ int LCORE::LoadCharacters()
                 worldNode = (CORE_UI_NODE *)iface->GetEntity(worldInfo->nodeHandle);
                 if (worldNode)
                 {
-                    worldNode->fieldValues[0] = g_townWorldBlock.m_vecA.bits[0];
-                    worldNode->fieldValues[1] = g_townWorldBlock.m_vecA.bits[1];
-                    worldNode->fieldValues[2] = g_townWorldBlock.m_vecA.bits[2];
-                    worldNode->fieldValues[3] = g_townWorldBlock.m_vecB.bits[0];
-                    worldNode->fieldValues[4] = g_townWorldBlock.m_vecB.bits[1];
-                    worldNode->fieldValues[5] = g_townWorldBlock.m_vecB.bits[2];
+                    worldNode->m_bits[0] = g_townWorldBlock.m_vecA.bits[0];
+                    worldNode->m_bits[1] = g_townWorldBlock.m_vecA.bits[1];
+                    worldNode->m_bits[2] = g_townWorldBlock.m_vecA.bits[2];
+                    worldNode->m_bits[3] = g_townWorldBlock.m_vecB.bits[0];
+                    worldNode->m_bits[4] = g_townWorldBlock.m_vecB.bits[1];
+                    worldNode->m_bits[5] = g_townWorldBlock.m_vecB.bits[2];
                 }
             }
             return 1;

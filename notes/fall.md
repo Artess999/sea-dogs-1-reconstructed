@@ -152,7 +152,7 @@ a handle at `+0x10` and its 4x4 matrix at `+0x84`.
    `+=`/`-=`/`*=` updates, direct `m_values` component adds, the
    `(normal + normal) * dot` reflection form, named `upAxis`, named collision
    direction components in reference order, and direct `obj->m_handle` /
-   `group->count` loop expressions. The `~m_size` forms on the squared extent
+   `group->m_vertexCount` loop expressions. The `~m_size` forms on the squared extent
    denominator and the collision extent length prevent VC6 from CSE-ing the
    repeated scalar extent-length sum across the grid force terms (the
    reference evaluates it separately in each place). All 21 call sites match

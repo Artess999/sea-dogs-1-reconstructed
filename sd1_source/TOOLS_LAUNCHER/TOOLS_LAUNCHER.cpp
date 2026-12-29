@@ -32,9 +32,9 @@ BOOL TOOLS_LAUNCHER::Init(void *api)
     for (int screenIndex = 0; screenIndex < 2; ++screenIndex)
         m_screen[screenIndex].index = -2;
 
-    LAUNCHER_DESC desc;
-    desc.mode = 0x10;
-    desc.flag = 1;
+    ENGINE_CONFIG desc;
+    desc.changeFlags = 0x10;
+    desc.clearScreen = 1;
     m_api->ChangeMode(&desc, 0);
 
     m_api->LoadFont("fonts\\_font12h.tf", "fonts\\_font12.tff");
@@ -102,14 +102,14 @@ long TOOLS_LAUNCHER::ProcessMessage(LPBYTE pData)
 
                 case 7:
                 {
-                    LAUNCHER_DESC *currentDesc = (LAUNCHER_DESC *)m_api->GetGameConfig();
+                    ENGINE_CONFIG *currentDesc = (ENGINE_CONFIG *)m_api->GetGameConfig();
 
                     if (!currentDesc)
                         return 0;
 
-                    LAUNCHER_DESC updatedDesc;
+                    ENGINE_CONFIG updatedDesc;
                     memcpy(&updatedDesc, currentDesc, sizeof(updatedDesc));
-                    strcpy(updatedDesc.name, "core");
+                    strcpy(updatedDesc.moduleName, "core");
                     m_api->ChangeMode(&updatedDesc, 1);
                     return 0;
                 }

@@ -591,7 +591,7 @@ int LCORE::SaveGame(const char *file)
                     if (!lookupNode)
                         player = 0;
                     else
-                        player = lookupNode->player;
+                        player = lookupNode->m_owner;
                 }
                 int found = 0;
                 for (k = 0; k < m_playerCount; ++k)
@@ -683,7 +683,7 @@ int LCORE::SaveGame(const char *file)
                     if (!lookupNode)
                         player = 0;
                     else
-                        player = lookupNode->player;
+                        player = lookupNode->m_owner;
                 }
                 if (node && player)
                 {

@@ -97,25 +97,4 @@ struct GAME_ISLAND
     int unk_118;             // +0x118
 };  // size 0x11C
 
-// Target entity data block embedded by drunkard/twn_fontoms.
-struct GAME_TARGET
-{
-    byte unk_000[0x0C];
-    dword flags;
-    dword m_animHandle;
-    byte unk_014[0xD0];
-    float unk_E4;
-    byte unk_0E8[0x28];
-    GAME_VECTOR m_boundsA;
-    GAME_VECTOR m_boundsB;
-    GAME_VECTOR unk_128;
-    float m_boundsRadius;
-    byte unk_138[8];
-    float m_x;
-    float m_y;
-    float m_z;
-    float m_dirX;
-    float m_angle;
-};
-
 #endif

@@ -20,20 +20,13 @@
 #include "service.h"
 #include "sound_api.h"
 #include "ui_globals.h"
+#include "ENGINE/ENGINE_SERVER_TYPES.h"
 
 // ---------------------------------------------------------------------------
 // Small engine-side structures used by this module.
 // ---------------------------------------------------------------------------
 
 // A text/logging interface returned by API slot 0x30.
-
-// The font/UI control object returned by API slot 0x34. Only the height
-// at +0x1314 is read.
-struct BRD_FONT_OBJECT
-{
-    byte unk_0000[0x1314];  // +0x0000 .. +0x1313
-    int fontHeight;         // +0x1314
-};
 
 struct BRD_POINT
 {

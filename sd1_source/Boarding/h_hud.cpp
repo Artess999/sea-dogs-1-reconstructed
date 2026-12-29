@@ -91,16 +91,16 @@ byte CBOARDING_HUD::Setup(VAPI *api, SERVICE *service, PLAYER *player, float x, 
     m_powerFaces[3].b = 1.0f;
 
     sprintf(m_maxCrewText, g_strFormatInt_2, m_player->GetStat(6));
-    BRD_FONT_OBJECT *fontObj = (BRD_FONT_OBJECT *)m_api->GetFont(m_font);
+    ENGINE_FONT_DATA *fontObj = (ENGINE_FONT_DATA *)m_api->GetFont(m_font);
     int width = m_api->MeasureText(m_font, m_maxCrewText);
     float leftOffset = m_isLeft ? 238.0f : 46.0f;
     m_maxCrew = m_player->m_ship.m_crewCur;
     m_maxCrewRect.left = leftOffset + x;
     m_maxCrewRect.top = y + 48.0f;
     m_maxCrewRect.right = (float)width + m_maxCrewRect.left;
-    m_maxCrewRect.bottom = (float)fontObj->fontHeight + m_maxCrewRect.top;
+    m_maxCrewRect.bottom = (float)fontObj->m_fontHeight + m_maxCrewRect.top;
 
-    float fontHeight = (float)fontObj->fontHeight;
+    float fontHeight = (float)fontObj->m_fontHeight;
     m_crewRect.top = (32.0f - fontHeight) * 0.5f + y;
     m_crewRect.bottom = m_crewRect.top + fontHeight;
 

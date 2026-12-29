@@ -86,11 +86,12 @@ size 0xBC
 | 0x110 | v68 | `v68(view box)` — the canonical `ENGINE_CAMERA_RECORD` MODULE_LOADER uses |
 | 0x134 | v77 | `v77(4, size)` / `v77(1, size)` — both with the halved screen size |
 
-The `Init`/`ProcessMessage` descriptor (0xE4 bytes) has the module name at
-+0x2C, a mode at +0x6C and a flag at +0xA0: `Init` fills a fresh one with
-mode `0x10`, flag `1` and pushes it with 0; the "Game" row takes the current
-descriptor (slot 0x7C), copies all 0xE4 bytes, writes `"core"` over the name
-and pushes it back with flag 1.
+The `Init`/`ProcessMessage` descriptor is the canonical `ENGINE_CONFIG`
+(0xE4 bytes) with `moduleName` at +0x2C, `changeFlags` at +0x6C and
+`clearScreen` at +0xA0: `Init` fills a fresh one with `changeFlags = 0x10`,
+`clearScreen = 1` and pushes it with 0; the "Game" row takes the current
+descriptor (slot 0x7C), copies all 0xE4 bytes, writes `"core"` over
+`moduleName` and pushes it back with flag 1.
 
 Events 0x385/0x387/0x388/0x38A/0x38B go through the **view** object in
 `BuildMenu` (its vtable and address), while the "Exit" event `0x0B` in

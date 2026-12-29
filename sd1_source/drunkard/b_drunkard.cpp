@@ -95,23 +95,23 @@ long DRUNKARD::ProcessMessage(LPBYTE pData)
             LoadAnimSet(m_modelPath);
 
             m_modelHandle = m_api->CreateEntityDefault("model", 2, 0);
-            m_target = (GAME_TARGET *)m_api->GetEntity(m_modelHandle);
+            m_target = (GAME_ENTITY *)m_api->GetEntity(m_modelHandle);
 
             if (m_target)
             {
-                m_api->ReleaseGeometryRecord(m_target->m_animHandle);
+                m_api->ReleaseGeometryRecord(m_target->m_handle);
                 m_animObject = m_api->LoadResourceByName(1, m_modelName);
-                m_target->m_animHandle = m_animObject;
-                m_target->flags |= 0x802;
-                m_target->m_boundsRadius =
-                    m_service->GetBounds(m_target->m_animHandle, m_target->m_boundsB.v, m_target->m_boundsA.v);
+                m_target->m_handle = m_animObject;
+                m_target->m_flags |= 0x802;
+                m_target->m_radius =
+                    m_service->GetBounds(m_target->m_handle, m_target->m_boundsB.v, m_target->m_boundsA.v);
                 memset(m_target->unk_128.v, 0, sizeof(m_target->unk_128.v));
-                m_target->m_x = 0.0f;
-                m_target->m_y = 0.0f;
-                m_target->m_z = 4.0f;
+                m_target->m_pos.x = 0.0f;
+                m_target->m_pos.y = 0.0f;
+                m_target->m_pos.z = 4.0f;
             }
 
-            int frameCount = (int)m_service->GetFrameCount(m_target->m_animHandle);
+            int frameCount = (int)m_service->GetFrameCount(m_target->m_handle);
             m_btl1Count = 0;
             m_btl2Count = 0;
             m_mug1Count = 0;
@@ -120,7 +120,7 @@ long DRUNKARD::ProcessMessage(LPBYTE pData)
             for (int frameIndex = 0; frameIndex < frameCount; ++frameIndex)
             {
                 DRUNKARD_FRAME *framePtr = (DRUNKARD_FRAME *)m_service->GetTrack(
-                    (dword)&m_trackKeyBase, (dword)&m_trackKeyBase2, m_target->m_animHandle, (dword)frameIndex);
+                    (dword)&m_trackKeyBase, (dword)&m_trackKeyBase2, m_target->m_handle, (dword)frameIndex);
 
                 memcpy(m_modelName, framePtr->name, 4);
                 m_currentFrame = framePtr;
@@ -142,18 +142,18 @@ long DRUNKARD::ProcessMessage(LPBYTE pData)
 
             unk_23150 = *cursor.words++;
             m_wordFloat.u = *cursor.words++;
-            m_target->m_x = m_wordFloat.f;
+            m_target->m_pos.x = m_wordFloat.f;
             m_wordFloat.u = *cursor.words++;
-            m_target->m_y = m_wordFloat.f;
+            m_target->m_pos.y = m_wordFloat.f;
             m_wordFloat.u = *cursor.words++;
-            m_target->m_z = m_wordFloat.f;
+            m_target->m_pos.z = m_wordFloat.f;
             m_wordFloat.u = *cursor.words;
             unk_2317C = cursor.words[1];
             unk_7C = cursor.words[1];
-            m_value[4] = m_target->m_angle = m_wordFloat.f;
-            m_value[0] = m_target->m_x;
-            m_value[1] = m_target->m_y;
-            m_value[2] = m_target->m_z;
+            m_value[4] = m_target->m_dir.y = m_wordFloat.f;
+            m_value[0] = m_target->m_pos.x;
+            m_value[1] = m_target->m_pos.y;
+            m_value[2] = m_target->m_pos.z;
 
             m_queue[(m_slot + 1) % 15] = 1;
             m_frameEnd = 0;

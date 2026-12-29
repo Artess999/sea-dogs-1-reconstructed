@@ -120,7 +120,7 @@ public:
     dword m_frame;                              // +0x2244C
     dword m_frameEnd;                           // +0x22450
     byte unk_22454[0x0C];                       // +0x22454 .. +0x2245F
-    GAME_TARGET *m_target;                      // +0x22460
+    GAME_ENTITY *m_target;                      // +0x22460
     byte unk_22464[0x0C];                       // +0x22464 .. +0x2246F
     dword m_trackKeyBase;                       // +0x22470
     dword m_trackKeyBase2;                      // +0x22474

@@ -26,12 +26,13 @@ struct FALL_SCAN_OUT
 // The "sea" object reached through VAPI s40(s42("sea", 0)). Slot 0x2C
 // returns the water height at (x, z).
 
-// Group descriptor returned by SERVICE::GetTrack; point count is at +0x08.
+// Group descriptor returned by SERVICE::GetTrack; matches the GeometryGroup
+// prefix with the vertex count at +0x08.
 struct FALL_GROUP
 {
-    dword unk_00;  // +0x00
-    dword unk_04;  // +0x04
-    int count;     // +0x08
+    dword m_unk_00;     // +0x00
+    dword m_unk_04;     // +0x04
+    int m_vertexCount;  // +0x08
 };
 
 // One group point (stride 0x28). Only x/y/z are read.

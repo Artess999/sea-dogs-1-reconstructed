@@ -55,21 +55,21 @@ BOOL TWN_FONTOMS::Init(void *api)
                 LoadActions("RESOURCE\\WORLDS\\CHARACTERS\\Chicken.idf");
 
                 dword modelId = m_api->CreateEntityDefault("model", 2, 0);
-                m_target = (GAME_TARGET *)m_api->GetEntity(modelId);
+                m_target = (GAME_ENTITY *)m_api->GetEntity(modelId);
                 if (m_target)
                 {
-                    m_api->ReleaseGeometryRecord(m_target->m_animHandle);
+                    m_api->ReleaseGeometryRecord(m_target->m_handle);
                     m_animHandle = m_api->LoadResourceByName(1, "CHARACTERS\\chicken.cff");
-                    m_target->m_animHandle = m_animHandle;
-                    m_target->flags |= 0x802;
-                    m_target->m_boundsRadius =
-                        m_meshService->GetBounds(m_target->m_animHandle, m_target->m_boundsB.v, m_target->m_boundsA.v);
+                    m_target->m_handle = m_animHandle;
+                    m_target->m_flags |= 0x802;
+                    m_target->m_radius =
+                        m_meshService->GetBounds(m_target->m_handle, m_target->m_boundsB.v, m_target->m_boundsA.v);
 
                     m_timer = 0;
                     memset(m_target->unk_128.v, 0, sizeof(m_target->unk_128.v));
-                    m_target->m_x = 0.0f;
-                    m_target->m_y = 0.0f;
-                    m_target->m_z = 0.0f;
+                    m_target->m_pos.x = 0.0f;
+                    m_target->m_pos.y = 0.0f;
+                    m_target->m_pos.z = 0.0f;
 
                     srand(GetTickCount());
                     m_timer = 8 * (25 * (rand() % 10));
@@ -103,12 +103,12 @@ long TWN_FONTOMS::ProcessMessage(LPBYTE pData)
         m_flag = 1;
         TWN_WORD_FLOAT value;
         value.word = *cursor.words++;
-        GAME_TARGET *target = m_target;
-        target->m_x = value.value;
+        GAME_ENTITY *target = m_target;
+        target->m_pos.x = value.value;
         value.word = *cursor.words++;
-        target->m_y = value.value;
+        target->m_pos.y = value.value;
         value.word = *cursor.words;
-        target->m_z = value.value;
+        target->m_pos.z = value.value;
         m_active = 1;
     }
     return 1;
@@ -131,13 +131,13 @@ int TWN_FONTOMS::CheckZombi()
     {
         if (id != (int)m_id)
         {
-            GAME_TARGET *target = (GAME_TARGET *)m_api->GetEntity((dword)id);
-            if (TwnDist(m_pos.x, m_pos.z, target->m_x, target->m_z) < g_farDist)
+            GAME_ENTITY *target = (GAME_ENTITY *)m_api->GetEntity((dword)id);
+            if (TwnDist(m_pos.x, m_pos.z, target->m_pos.x, target->m_pos.z) < g_farDist)
                 nearby = 1;
-            if (TwnDist(m_pos.x, m_pos.z, target->m_x, target->m_z) < g_nearDist)
+            if (TwnDist(m_pos.x, m_pos.z, target->m_pos.x, target->m_pos.z) < g_nearDist)
             {
-                float dx = target->m_x - m_pos.x;
-                float dz = target->m_z - m_pos.z;
+                float dx = target->m_pos.x - m_pos.x;
+                float dz = target->m_pos.z - m_pos.z;
                 const float &fwd = (float)(dx * sin(m_dir.y) + dz * cos(m_dir.y));
                 float side = (float)(dx * cos(m_dir.y) - dz * sin(m_dir.y));
                 if (fwd > g_zeroF)
@@ -174,13 +174,13 @@ int TWN_FONTOMS::CheckMan()
     {
         if (id != (int)m_id)
         {
-            GAME_TARGET *target = (GAME_TARGET *)m_api->GetEntity((dword)id);
-            if (TwnDist(m_pos.x, m_pos.z, target->m_x, target->m_z) < g_farDist)
+            GAME_ENTITY *target = (GAME_ENTITY *)m_api->GetEntity((dword)id);
+            if (TwnDist(m_pos.x, m_pos.z, target->m_pos.x, target->m_pos.z) < g_farDist)
                 nearby = 1;
-            if (TwnDist(m_pos.x, m_pos.z, target->m_x, target->m_z) < g_nearDist)
+            if (TwnDist(m_pos.x, m_pos.z, target->m_pos.x, target->m_pos.z) < g_nearDist)
             {
-                float dx = target->m_x - m_pos.x;
-                float dz = target->m_z - m_pos.z;
+                float dx = target->m_pos.x - m_pos.x;
+                float dz = target->m_pos.z - m_pos.z;
                 const float &fwd = (float)(dx * sin(m_dir.y) + dz * cos(m_dir.y));
                 float side = (float)(dx * cos(m_dir.y) - dz * sin(m_dir.y));
                 if (fwd > g_zeroF)
@@ -216,26 +216,26 @@ int TWN_FONTOMS::CheckTrace()
     int forwardResult = 0;
     float outScalar;
 
-    GAME_TARGET *target = m_target;
+    GAME_ENTITY *target = m_target;
 
-    m_tracePoints[0].x = target->m_x;
+    m_tracePoints[0].x = target->m_pos.x;
     m_tracePoints[0].y = 0.5f;
-    m_tracePoints[0].z = target->m_z;
+    m_tracePoints[0].z = target->m_pos.z;
 
-    float plusAngle = target->m_angle;
+    float plusAngle = target->m_dir.y;
     plusAngle += g_pi6F;
-    m_tracePoints[3].x = (float)(sin(plusAngle) * g_halfD + target->m_x);
+    m_tracePoints[3].x = (float)(sin(plusAngle) * g_halfD + target->m_pos.x);
     m_tracePoints[3].y = 0.5f;
-    m_tracePoints[3].z = (float)(cos(plusAngle) * g_halfD + target->m_z);
+    m_tracePoints[3].z = (float)(cos(plusAngle) * g_halfD + target->m_pos.z);
 
-    float minusAngle = target->m_angle - g_pi6F;
-    m_tracePoints[4].x = (float)(sin(minusAngle) * g_halfD + target->m_x);
+    float minusAngle = target->m_dir.y - g_pi6F;
+    m_tracePoints[4].x = (float)(sin(minusAngle) * g_halfD + target->m_pos.x);
     m_tracePoints[4].y = 0.5f;
-    m_tracePoints[4].z = (float)(cos(minusAngle) * g_halfD + target->m_z);
+    m_tracePoints[4].z = (float)(cos(minusAngle) * g_halfD + target->m_pos.z);
 
-    m_tracePoints[5].x = (float)(sin(target->m_angle) * g_traceRadius + target->m_x);
+    m_tracePoints[5].x = (float)(sin(target->m_dir.y) * g_traceRadius + target->m_pos.x);
     m_tracePoints[5].y = 0.5f;
-    m_tracePoints[5].z = (float)(cos(target->m_angle) * g_traceRadius + target->m_z);
+    m_tracePoints[5].z = (float)(cos(target->m_dir.y) * g_traceRadius + target->m_pos.z);
 
     if (m_meshService->TraceModel((dword)&m_tracePoints[0], (dword)&m_tracePoints[3], (dword)&outScalar,
                                   (dword)&outScalar, (dword)&outScalar, (dword)m_traceOut, 1, (dword)context)
@@ -268,7 +268,7 @@ void TWN_FONTOMS::UpdateDirection(dword)
     m_flag = 1;
     if ((mask & 1) > 0)
     {
-        m_target->m_angle = (float)((float)m_direction * g_turnMul + m_target->m_angle);
+        m_target->m_dir.y = (float)((float)m_direction * g_turnMul + m_target->m_dir.y);
         m_flag = 0;
         m_speed = 0.0f;
     }
@@ -276,11 +276,11 @@ void TWN_FONTOMS::UpdateDirection(dword)
     {
         if (((mask & 2) > 0) && m_speed > g_zeroF)
         {
-            float angle = m_target->m_angle;
-            m_target->m_angle = angle + g_turnStep;
+            float angle = m_target->m_dir.y;
+            m_target->m_dir.y = angle + g_turnStep;
         }
         if (((mask & 4) > 0) && m_speed > g_zeroF)
-            m_target->m_angle -= g_turnStep;
+            m_target->m_dir.y -= g_turnStep;
     }
 }
 
@@ -360,13 +360,13 @@ long TWN_FONTOMS::Execute(dword delta)
             m_meshService->ComputeAnimation(m_activeAnim, (float)m_frame--);
         }
 
-        m_target->m_z = (float)(cos(m_target->m_angle) * m_speed) + m_target->m_z;
-        m_target->m_x = (float)(sin(m_target->m_angle) * m_speed) + m_target->m_x;
+        m_target->m_pos.z = (float)(cos(m_target->m_dir.y) * m_speed) + m_target->m_pos.z;
+        m_target->m_pos.x = (float)(sin(m_target->m_dir.y) * m_speed) + m_target->m_pos.x;
 
-        m_pos.x = m_target->m_x;
-        m_pos.y = m_target->m_y;
-        m_pos.z = m_target->m_z;
-        m_dir.y = m_target->m_angle;
+        m_pos.x = m_target->m_pos.x;
+        m_pos.y = m_target->m_pos.y;
+        m_pos.z = m_target->m_pos.z;
+        m_dir.y = m_target->m_dir.y;
     }
 
     if (m_accum / 33)

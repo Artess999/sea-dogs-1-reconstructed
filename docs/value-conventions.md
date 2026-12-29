@@ -336,8 +336,8 @@ value.
 - The camera and video entity views use canonical `GAME_ENTITY::m_owner`
   (`PLAYER *`) and read the owner state at +0x1C4 through
   `PLAYER_PROFILE::m_isPlayer`.
-- Remaining descriptor flag fields were reviewed: `TOOLS_LAUNCHER::LAUNCHER_DESC::flag`
-  is a dword 0/1 flag matching `ENGINE_CONFIG` flags; `LAND_SECTOR::m_view.m_camera.m_entityB`
+- Remaining descriptor flag fields were reviewed: `TOOLS_LAUNCHER` uses the
+  canonical `ENGINE_CONFIG::clearScreen` dword 0/1 flag; `LAND_SECTOR::m_view.m_camera.m_entityB`
   is an int `-1` sentinel matching `ENGINE_CAMERA_RECORD::m_entityB`.
 
 ### Accepted x87 tie-break from the full `SHIP_ENTITY` migration

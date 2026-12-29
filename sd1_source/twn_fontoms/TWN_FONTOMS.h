@@ -65,7 +65,7 @@ public:
     IDF m_file;                                 // +0x158 .. +0x22417
     VAPI *m_api;                                // +0x22418
     SERVICE *m_meshService;                     // +0x2241C
-    GAME_TARGET *m_target;                      // +0x22420
+    GAME_ENTITY *m_target;                      // +0x22420
     SOUND_API *m_soundService;                  // +0x22424
     TWN_ACTION m_actions[TWN_FONTOMS_ACTIONS];  // +0x22428 .. +0x2299F
     dword m_accum;                              // +0x229A0
