@@ -18,7 +18,8 @@ Accuracy is **100.00%**, Progress **100.00%**.
 | `reccmp-vtable` | **4 tables, 100%** (`0x1000c0c8` CINEMA, `0x1000c0ec` Entity, `0x1000c11c` CINEMA_FRAME, `0x1000c188` ifstream) |
 | `.text` | ref `0xa250`; accepted/analysis **`0xa260`** (+0x10 on both sides); `build_debug_vc6.py` reports `.text 0xa260 bytes on both sides` |
 | `.rdata` | ref `0xd6f`; accepted **`0xd6f`** (equal), analysis `0xd8f` (+0x20 debug directory) |
-| `.data` | ref `0x25cc`; accepted/analysis `0x25ec` (+0x20: literal/CRT tail; module initialized/global symbol block matches by datacmp) |
+| `.data` | ref `0x25cc`; accepted/analysis **`0x25cc`** (equal); `datacmp` **100 variables / 0 issues** |
+| file size | ref and accepted **61440 bytes**, same four-section raw layout (`.text`, `.rdata`, `.data`, `.reloc`) |
 | `.reloc` | ref `0xb68`; accepted/analysis `0xb60` (-0x8) |
 | toolchain | VS6 **SP3** (`0x0b/8447` module object, 1 TU) + RTM `VC98\LIB`, `/ML`, `/GX-`; flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` |
 | Rich (`toolchain_fingerprint.py --ours accepted/Cinema.dll`) | **`COMPILER-MATCH`**: all 7 reference entries match exactly; ref-only -, ours-only -, count diffs - |
@@ -254,8 +255,10 @@ vtable row is 100.00%.
   matches; `/Ob2` inlines UpdateModel's Lerp calls and changes the target).
 - The string globals (`g_*`) remain in `.data` for `datacmp`; code uses
   `".ani"` literals at the selected `strcat` sites because that matches the
-  reference compiler's known-length inline expansion, leaving only operand
-  label differences in `Load`/`Dispatch`.
+  reference compiler's known-length inline expansion. The four duplicate
+  `static char g_strAniExt*[]` arrays were removed: the literals provide the
+  four `.ani` entries, bringing `.data` to the reference `0x25cc` virtual size
+  and the DLL to the reference **61440 bytes** while reccmp stays at 100.00%.
 
 - The Cinema position/bounds fields and parse locals use the original common
   `CVECTOR` (`COMMON_H/cvector.h`).
