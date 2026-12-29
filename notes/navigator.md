@@ -2365,8 +2365,9 @@ Module measured **95.17% / 95.17%**, Implemented **100.00% (97/97)**,
 other modules that embed `GAME_DATE`), and the 0x10014130 vtable is the canonical
 `GAME_DATE` vtable. The old 0x78-byte clock member was the 0x5C `GAME_DATE`
 embedded at `PLAYER::m_date` (+0xB0) plus the 0x1C `PLAYER` time tail; its fields
-use the canonical `GAME_DATE` names (`m_unk_04[6]`, `m_unk_1C[6]`, `m_unk_34`,
-`m_minute`..`m_year`, `m_unk_4C`, `m_unk_50`..`m_unk_58`).
+use the canonical `GAME_DATE` names (`m_divisors[6]`, `m_resets[6]`,
+`m_milliseconds`, `m_minute`..`m_year`, `m_rate`, `m_watchUnit`, `m_rolloverFlag`,
+`m_waitForSavedDate`).
 
 ## Shared 0xA60 player/ship canonicalization (2026-12-28)
 

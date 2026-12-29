@@ -569,15 +569,15 @@ void ISLAND::FortYouCanEnter()
         if (m_owner)
         {
             m_owner->m_ship.m_crewCur = 0;
-            memcpy(m_owner->m_date.m_unk_04, globalFort->m_date.m_unk_04, 24);
-            memcpy(m_owner->m_date.m_unk_1C, globalFort->m_date.m_unk_1C, 24);
-            memcpy(&m_owner->m_date.m_unk_34, &globalFort->m_date.m_unk_34, 24);
-            m_owner->m_date.m_unk_4C = globalFort->m_date.m_unk_4C;
-            m_owner->m_date.m_unk_50 = globalFort->m_date.m_unk_50;
-            m_owner->m_date.m_unk_54 = globalFort->m_date.m_unk_54;
-            m_owner->m_date.m_unk_58 = globalFort->m_date.m_unk_58;
-            m_owner->m_timeTail.m_unk_10C = globalFort->m_timeTail.m_unk_10C;
-            memcpy(m_owner->m_timeTail.m_unk_110, globalFort->m_timeTail.m_unk_110, 24);
+            memcpy(m_owner->m_date.m_divisors, globalFort->m_date.m_divisors, 24);
+            memcpy(m_owner->m_date.m_resets, globalFort->m_date.m_resets, 24);
+            memcpy(&m_owner->m_date.m_milliseconds, &globalFort->m_date.m_milliseconds, 24);
+            m_owner->m_date.m_rate = globalFort->m_date.m_rate;
+            m_owner->m_date.m_watchUnit = globalFort->m_date.m_watchUnit;
+            m_owner->m_date.m_rolloverFlag = globalFort->m_date.m_rolloverFlag;
+            m_owner->m_date.m_waitForSavedDate = globalFort->m_date.m_waitForSavedDate;
+            m_owner->m_timeTail.m_savedDateReached = globalFort->m_timeTail.m_savedDateReached;
+            memcpy(m_owner->m_timeTail.m_savedParts, globalFort->m_timeTail.m_savedParts, 24);
         }
     }
 }
@@ -608,15 +608,15 @@ void ISLAND::FortAssault()
         globalFort->m_pointers.m_stateFlags |= 0x10;
         if (m_owner)
         {
-            memcpy(m_owner->m_date.m_unk_04, globalFort->m_date.m_unk_04, 24);
-            memcpy(m_owner->m_date.m_unk_1C, globalFort->m_date.m_unk_1C, 24);
-            memcpy(&m_owner->m_date.m_unk_34, &globalFort->m_date.m_unk_34, 24);
-            m_owner->m_date.m_unk_4C = globalFort->m_date.m_unk_4C;
-            m_owner->m_date.m_unk_50 = globalFort->m_date.m_unk_50;
-            m_owner->m_date.m_unk_54 = globalFort->m_date.m_unk_54;
-            m_owner->m_date.m_unk_58 = globalFort->m_date.m_unk_58;
-            m_owner->m_timeTail.m_unk_10C = globalFort->m_timeTail.m_unk_10C;
-            memcpy(m_owner->m_timeTail.m_unk_110, globalFort->m_timeTail.m_unk_110, 24);
+            memcpy(m_owner->m_date.m_divisors, globalFort->m_date.m_divisors, 24);
+            memcpy(m_owner->m_date.m_resets, globalFort->m_date.m_resets, 24);
+            memcpy(&m_owner->m_date.m_milliseconds, &globalFort->m_date.m_milliseconds, 24);
+            m_owner->m_date.m_rate = globalFort->m_date.m_rate;
+            m_owner->m_date.m_watchUnit = globalFort->m_date.m_watchUnit;
+            m_owner->m_date.m_rolloverFlag = globalFort->m_date.m_rolloverFlag;
+            m_owner->m_date.m_waitForSavedDate = globalFort->m_date.m_waitForSavedDate;
+            m_owner->m_timeTail.m_savedDateReached = globalFort->m_timeTail.m_savedDateReached;
+            memcpy(m_owner->m_timeTail.m_savedParts, globalFort->m_timeTail.m_savedParts, 24);
 
             float skillFactor = (float)m_owner->GetSkill(7) * 0.06666667f;
             if (skillFactor > 0.6f)

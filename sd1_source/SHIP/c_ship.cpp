@@ -262,7 +262,7 @@ long SHIP::Execute(dword delta)
         {
             if (m_lastDate != 0.0)
             {
-                double date = ShipDateValue((SHIP_DATE_PAYLOAD *)&m_mainPlayer->m_date.m_unk_34);
+                double date = ShipDateValue((SHIP_DATE_PAYLOAD *)&m_mainPlayer->m_date.m_milliseconds);
                 if (date - m_lastDate > 0.0)
                 {
                     double power = (repairTarget->m_ship.m_crewCur * 0.7f) * ((date - m_lastDate) * 372.0);
@@ -296,7 +296,7 @@ long SHIP::Execute(dword delta)
             }
             else
             {
-                m_lastDate = ShipDateValue((SHIP_DATE_PAYLOAD *)&m_mainPlayer->m_date.m_unk_34);
+                m_lastDate = ShipDateValue((SHIP_DATE_PAYLOAD *)&m_mainPlayer->m_date.m_milliseconds);
             }
         }
     }

@@ -6,16 +6,6 @@
 #include "RANSACK_win.h"
 #include "RANSACK_uifw.h"
 
-// Minimal view for the home island name read at object +0x14C. That 0x40-byte
-// range overlaps PLAYER's +0x14C health bits, +0x16C tail and +0x178 profile
-// title, so only this conflicting field keeps a local view; the other ship
-// fields use PLAYER directly.
-struct RANSACK_TRANSFER_ISLAND_OVERLAY
-{
-    byte pad_000[0x14C];      // +0x000 .. +0x14B
-    char m_islandName[0x40];  // +0x14C home island name ("name" lookup)
-};
-
 // Typed view of the int pointed to by g_goldPtr (own ship gold).
 struct RANSACK_TRANSFER_INT_OVERLAY
 {

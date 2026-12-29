@@ -528,15 +528,15 @@ void __fastcall CMainMap::EditAnchorCallback(CEdit *e, char *Temp)
                 if (owner->m_anchors[owner->m_currentAnchor].island != -2)
                 {
                     if (owner->m_anchors[owner->m_currentAnchor].island == -1
-                        && ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2] == 6)
-                        ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2] = 7;
+                        && ((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour == 6)
+                        ((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour = 7;
                 }
-                else if (((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2] == 0x12)
+                else if (((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour == 0x12)
                 {
-                    ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2] = 0x13;
+                    ((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour = 0x13;
                 }
                 if (owner->m_anchors[owner->m_currentAnchor].island > 0)
-                    owner->m_anchorExpireDay = (dword)(((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[3]
+                    owner->m_anchorExpireDay = (dword)(((MAP_PLAYER_TIME *)&g_player->m_date)->m_day
                                                        + owner->m_anchors[owner->m_currentAnchor].island)
                                                % 0x1F;
                 owner->DrawAnchors();

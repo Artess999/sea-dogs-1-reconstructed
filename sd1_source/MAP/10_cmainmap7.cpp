@@ -304,14 +304,14 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
             m_prevShipX = m_shipX;
             m_prevShipY = m_shipY;
 
-            if (m_cachedYears != ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[5]
-                || m_cachedDays != ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[3]
-                || m_cachedMonths != ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[4])
+            if (m_cachedYears != ((MAP_PLAYER_TIME *)&g_player->m_date)->m_year
+                || m_cachedDays != ((MAP_PLAYER_TIME *)&g_player->m_date)->m_day
+                || m_cachedMonths != ((MAP_PLAYER_TIME *)&g_player->m_date)->m_month)
             {
-                sprintf(source, g_intAndStringFormat, ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[3],
-                        g_monthTable[((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[4]]);
+                sprintf(source, g_intAndStringFormat, ((MAP_PLAYER_TIME *)&g_player->m_date)->m_day,
+                        g_monthTable[((MAP_PLAYER_TIME *)&g_player->m_date)->m_month]);
                 m_editTime->SetText(source);
-                memcpy(&m_cachedSeconds, &((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[0], 6 * sizeof(int));
+                memcpy(&m_cachedSeconds, &((MAP_PLAYER_TIME *)&g_player->m_date)->m_milliseconds, 6 * sizeof(int));
             }
         }
 
@@ -319,46 +319,45 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
             g_flagCounts[loopIdx] += (int)DeltaTime;
 
         if (m_moving == 0
-            && (m_cachedYears != ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[5]
-                || m_cachedDays != ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[3]
-                || m_cachedHours != ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2]
-                || m_cachedMinutes != ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[1]
-                || m_cachedMonths != ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[4]))
+            && (m_cachedYears != ((MAP_PLAYER_TIME *)&g_player->m_date)->m_year
+                || m_cachedDays != ((MAP_PLAYER_TIME *)&g_player->m_date)->m_day
+                || m_cachedHours != ((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour
+                || m_cachedMinutes != ((MAP_PLAYER_TIME *)&g_player->m_date)->m_minute
+                || m_cachedMonths != ((MAP_PLAYER_TIME *)&g_player->m_date)->m_month))
         {
-            if ((unsigned)((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[1] < 10)
+            if ((unsigned)((MAP_PLAYER_TIME *)&g_player->m_date)->m_minute < 10)
             {
-                sprintf(source, g_timeFormatSingleDigitMinute, ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[3],
-                        g_monthTable[((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[4]],
-                        (unsigned)((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2] >= 12
-                            ? ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2] - 12
-                            : ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2],
-                        ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[1],
-                        (unsigned)((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2] >= 12 ? g_periodPm : g_periodAm);
+                sprintf(source, g_timeFormatSingleDigitMinute, ((MAP_PLAYER_TIME *)&g_player->m_date)->m_day,
+                        g_monthTable[((MAP_PLAYER_TIME *)&g_player->m_date)->m_month],
+                        (unsigned)((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour >= 12
+                            ? ((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour - 12
+                            : ((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour,
+                        ((MAP_PLAYER_TIME *)&g_player->m_date)->m_minute,
+                        (unsigned)((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour >= 12 ? g_periodPm : g_periodAm);
             }
             else
             {
-                sprintf(source, g_timeFormatDoubleDigitMinute, ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[3],
-                        g_monthTable[((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[4]],
-                        (unsigned)((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2] >= 12
-                            ? ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2] - 12
-                            : ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2],
-                        ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[1],
-                        (unsigned)(unsigned)((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2] >= 12
-                            ? g_periodPmUnused
-                            : g_periodAmUnused);
+                sprintf(source, g_timeFormatDoubleDigitMinute, ((MAP_PLAYER_TIME *)&g_player->m_date)->m_day,
+                        g_monthTable[((MAP_PLAYER_TIME *)&g_player->m_date)->m_month],
+                        (unsigned)((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour >= 12
+                            ? ((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour - 12
+                            : ((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour,
+                        ((MAP_PLAYER_TIME *)&g_player->m_date)->m_minute,
+                        (unsigned)(unsigned)((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour >= 12 ? g_periodPmUnused
+                                                                                                 : g_periodAmUnused);
             }
             m_editTime->SetText(source);
-            memcpy(&m_cachedSeconds, &((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[0], 6 * sizeof(int));
+            memcpy(&m_cachedSeconds, &((MAP_PLAYER_TIME *)&g_player->m_date)->m_milliseconds, 6 * sizeof(int));
         }
 
         if (m_messageDelay == 0)
         {
-            if (((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[4] != g_playerMonth)
+            if (((MAP_PLAYER_TIME *)&g_player->m_date)->m_month != g_playerMonth)
             {
                 char work[256];
                 int msgIndex;
                 m_crewSalary = CalculateCrewSalary();
-                g_playerMonth = ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[4];
+                g_playerMonth = ((MAP_PLAYER_TIME *)&g_player->m_date)->m_month;
                 msgIndex = (int)SetReputationMessage();
                 sprintf(work, m_messages[6].text, m_crewSalary);
                 SetMessages(0, 0, 0);
@@ -368,7 +367,7 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
             {
                 if ((m_moving != 0 && m_messageOpen == 0) || m_messageType == 7)
                 {
-                    int week = (int)((unsigned)((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[3] / 7);
+                    int week = (int)((unsigned)((MAP_PLAYER_TIME *)&g_player->m_date)->m_day / 7);
                     if (m_lastWeek != week)
                     {
                         m_lastWeek = week;

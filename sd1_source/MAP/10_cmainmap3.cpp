@@ -290,7 +290,7 @@ void CMainMap::WaitForTime(DWORD DeltaTime)
             SetMessages(1, 7, m_messages[7].text);
         if (m_anchors[m_currentAnchor].island != -2)
         {
-            if (m_anchors[m_currentAnchor].island == -1 && ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2] == 6)
+            if (m_anchors[m_currentAnchor].island == -1 && ((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour == 6)
             {
                 SetMessages(0, 0, 0);
                 m_currentAnchor = -1;
@@ -299,15 +299,14 @@ void CMainMap::WaitForTime(DWORD DeltaTime)
         }
         else
         {
-            if (((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2] == 0x12)
+            if (((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour == 0x12)
             {
                 SetMessages(0, 0, 0);
                 m_currentAnchor = -1;
                 DrawAnchors();
             }
         }
-        if (m_anchors[m_currentAnchor].island > 0
-            && ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[3] == m_anchorExpireDay)
+        if (m_anchors[m_currentAnchor].island > 0 && ((MAP_PLAYER_TIME *)&g_player->m_date)->m_day == m_anchorExpireDay)
         {
             SetMessages(0, 0, 0);
             m_currentAnchor = -1;

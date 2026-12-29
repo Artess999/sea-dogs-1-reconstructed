@@ -5,26 +5,26 @@
 
 GAME_DATE::GAME_DATE()
 {
-    memset(&m_unk_34, 0, 0x18);
-    memset(m_unk_04, 0, sizeof(m_unk_04));
-    memset(m_unk_1C, 0, sizeof(m_unk_1C));
+    memset(&m_milliseconds, 0, 0x18);
+    memset(m_divisors, 0, sizeof(m_divisors));
+    memset(m_resets, 0, sizeof(m_resets));
 
-    m_unk_04[0] = 60000;
-    m_unk_1C[0] = 0;
-    m_unk_1C[1] = 1;
-    m_unk_1C[2] = 0;
-    m_unk_1C[3] = 1;
-    m_unk_1C[4] = 1;
-    m_unk_1C[5] = 0;
-    m_unk_4C = 1.0f;
-    m_unk_04[1] = 60;
-    m_unk_04[2] = 24;
-    m_unk_04[3] = 31;
-    m_unk_04[4] = 12;
-    m_unk_04[5] = -1;
-    m_unk_50 = -1;
-    m_unk_54 = 0;
-    m_unk_58 = 0;
+    m_divisors[0] = 60000;
+    m_resets[0] = 0;
+    m_resets[1] = 1;
+    m_resets[2] = 0;
+    m_resets[3] = 1;
+    m_resets[4] = 1;
+    m_resets[5] = 0;
+    m_rate = 1.0f;
+    m_divisors[1] = 60;
+    m_divisors[2] = 24;
+    m_divisors[3] = 31;
+    m_divisors[4] = 12;
+    m_divisors[5] = -1;
+    m_watchUnit = -1;
+    m_rolloverFlag = 0;
+    m_waitForSavedDate = 0;
 }
 
 PLAYER::PLAYER()
@@ -90,7 +90,7 @@ void *PLAYER::SerializeData(int *size)
     if (!size)
         return 0;
 
-    dword *cursor = (dword *)malloc(sizeof(CHARACTER_DATA_RECORD));
+    dword *cursor = (dword *)malloc(sizeof(PLAYER_SAVE));
     if (!cursor)
         return 0;
 
@@ -114,7 +114,7 @@ void *PLAYER::SerializeData(int *size)
     cursor += 10;
     memcpy(cursor, &m_rig, sizeof(m_rig));
     cursor += sizeof(m_rig) / sizeof(dword);
-    memcpy(cursor, &m_date.m_unk_34, 6 * sizeof(dword));
+    memcpy(cursor, &m_date.m_milliseconds, 6 * sizeof(dword));
     cursor += 6;
     memcpy(cursor, &m_block, sizeof(m_block));
     cursor += sizeof(m_block) / sizeof(dword);
@@ -152,7 +152,7 @@ int PLAYER::DeserializeData(void *data)
     cursor += 10;
     memcpy(&m_rig, cursor, sizeof(m_rig));
     cursor += sizeof(m_rig) / sizeof(dword);
-    memcpy(&m_date.m_unk_34, cursor, 6 * sizeof(dword));
+    memcpy(&m_date.m_milliseconds, cursor, 6 * sizeof(dword));
     cursor += 6;
     memcpy(&m_block, cursor, sizeof(m_block));
     cursor += sizeof(m_block) / sizeof(dword);

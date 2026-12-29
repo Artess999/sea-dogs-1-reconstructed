@@ -18,18 +18,18 @@ public:
     void Set(int year, int month, int day, int hour, int minute);
     void Format(char *buffer);
 
-    dword m_unk_04[6];  // +0x04 .. +0x1B time unit factors
-    dword m_unk_1C[6];  // +0x1C .. +0x33 calendar state
-    dword m_unk_34;     // +0x34
-    dword m_minute;     // +0x38
-    dword m_hour;       // +0x3C
-    dword m_day;        // +0x40
-    dword m_month;      // +0x44
-    dword m_year;       // +0x48
-    float m_unk_4C;     // +0x4C (1.0f)
-    dword m_unk_50;     // +0x50 (-1)
-    dword m_unk_54;     // +0x54
-    dword m_unk_58;     // +0x58
+    dword m_divisors[6];       // +0x04 .. +0x1B time-unit carry divisors
+    dword m_resets[6];         // +0x1C .. +0x33 values reset after a carry
+    dword m_milliseconds;      // +0x34 milliseconds within minute (0..59999; divisor 60000)
+    dword m_minute;            // +0x38
+    dword m_hour;              // +0x3C
+    dword m_day;               // +0x40
+    dword m_month;             // +0x44
+    dword m_year;              // +0x48
+    float m_rate;              // +0x4C time rate (1.0f)
+    dword m_watchUnit;         // +0x50 1-based watched unit (-1 = disabled)
+    dword m_rolloverFlag;      // +0x54 watched unit carried flag
+    dword m_waitForSavedDate;  // +0x58 wait until the saved date is reached
 };
 
 #endif

@@ -159,13 +159,39 @@ Changed rows: `0x10003f0e` ___crtGetStringTypeA, `0x10004057` ___crtLCMapStringA
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
 
-## Shared PLAYER_SAVE layout views
+## Canonical PLAYER layout and derived views
 
-`PLAYER_SAVE` (`COMMON_H/player_types.h`, 0x950 bytes) mirrors the PLAYER
-unions at the same offsets: `+0x02C` is
-`union { int m_unk_14C[8]; char m_shotHealthBits[0x20]; }` and `+0x04C` is
-`union { int m_unk_16C[3]; PLAYER_TAIL m_tail; }`. VC6 layout probe confirms
-`sizeof(PLAYER_SAVE) == 0x950` with unchanged `profile` (`+0x058`) and `ship`
-(`+0x3B4`) offsets; no source references the renamed save fields directly.
-`CORE` rebuilt: all 121 report rows and diffs match baseline, `datacmp` 460
-variables / 0 issues, `.text` parity `0x156aa` bytes on both sides.
+- `GAME_DATE` (`COMMON_H/game_date.h`, 0x5C bytes) exposes the canonical field
+  names `m_divisors[6]` (+0x04), `m_resets[6]` (+0x1C), `m_milliseconds` (+0x34,
+  date part 0), `m_minute`..`m_year` (+0x38..+0x48), `m_rate` (+0x4C),
+  `m_watchUnit` (+0x50), `m_rolloverFlag` (+0x54) and `m_waitForSavedDate`
+  (+0x58). Layout and types are unchanged from the shared date block; all
+  module-local `GAME_DATE::GAME_DATE` constructors use the same names.
+- `PLAYER_TIME_TAIL` (`COMMON_H/player_types.h`, 0x1C bytes at player+0x10C)
+  exposes `int m_savedDateReached` and `int m_savedParts[6]` (matching MAP's
+  signed comparisons and pointer walk).
+- The PLAYER +0x14C union and the matching `PLAYER_SAVE` +0x02C union add
+  `char m_islandName[0x20]` beside `int m_unk_14C[8]` and
+  `char m_shotHealthBits[0x20]`. Reference evidence: RANSACK
+  `RansackTransfer::Create` (`ref/rea/ida/RANSACK/asm/10008160.asm:563`)
+  loads `lea edx,[ecx+14Ch]` and passes it to `strlen`/`FindRecord("name", ...)`;
+  the canonical slot width is 0x20 bytes from the CORE/CHARACTER serialized
+  8-dword block and the ISLAND/FORT_CANNON 0x20-byte health-bit range. The
+  former 0x40-byte RANSACK view was unproven and crossed the +0x16C sector tail
+  and +0x178 profile title; it is removed.
+- `PLAYER_SAVE` (0x950 bytes) keeps the canonical `PLAYER_*` subrecords and
+  unions (`+0x02C` health bits/island name, `+0x04C` tail, `profile` +0x058,
+  `ship` +0x3B4). CHARACTER_EDITOR's local `CHARACTER_DATA_RECORD` mirror was
+  removed; `PLAYER::SerializeData` allocates `sizeof(PLAYER_SAVE)` (same 0x950
+  bytes and cursor order).
+- `MAP_PLAYER_TIME` (`MAP/MAP.h`) is now a thin 0x78-byte view derived from
+  canonical `GAME_DATE` with a `PLAYER_TIME_TAIL m_timeTail` member; `TimeSet`
+  and `TimeUpdate` keep their symbols and use the canonical fields through a
+  file-local inline `PlayerDateParts` accessor for the contiguous date-part
+  array view.
+- Retained non-mirror views: `SHIP_DATE_PAYLOAD` in `SHIP/c_ship.cpp` and
+  `SHIP/z_process.cpp` is a local six-dword message/pointer payload (not a
+  PLAYER layout copy; its pointer offset preserves reference codegen), and
+  `RANSACK_TRANSFER_INT_OVERLAY` is a one-int pointer view, not a layout
+  mirror. `SQUAD_CONTROL`'s `SQC_SHIP_DATA` is a 0x33C UI panel, unrelated to
+  the 0xA60 PLAYER record.

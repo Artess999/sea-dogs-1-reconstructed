@@ -107,18 +107,11 @@ public:
     virtual long ProcessMessage(LPBYTE pData);
 };
 
-struct MAP_PLAYER_TIME
+// View of the player date block at player+0xB0 (0x78 bytes): the canonical
+// GAME_DATE (0x5C) followed by PLAYER_TIME_TAIL (0x1C, player+0x10C).
+struct MAP_PLAYER_TIME : public GAME_DATE
 {
-    byte pad_000[0x04];  // +0x00
-    int divisors[6];     // +0x04 .. +0x1B GAME_DATE::m_unk_04 time unit factors
-    int resets[6];       // +0x1C .. +0x33 GAME_DATE::m_unk_1C calendar state
-    int dateParts[6];    // +0x34 .. +0x4B
-    float rate;          // +0x4C
-    int m_watchUnit;     // +0x50 1-based watched date unit (-1 = disabled)
-    int m_rolloverFlag;  // +0x54 set when the watched unit carries
-    int m_waitForSavedDate;  // +0x58 wait until savedParts is reached
-    int m_savedDateReached;  // +0x5C saved date reached flag
-    int savedParts[6];       // +0x60 .. +0x77
+    PLAYER_TIME_TAIL m_timeTail;  // +0x5C .. +0x77
 
     int TimeSet(float value);
     void TimeUpdate(int delta);

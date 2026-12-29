@@ -16,26 +16,8 @@
 
 // The 0x48-byte island/address block copied from message type 0x1F40.
 
-// Character data uses the shared 0xA60 PLAYER layout.
-
-// The 0x950-byte on-disk record built by PLAYER::SerializeData.
-struct CHARACTER_DATA_RECORD
-{
-    dword size;                        // +0x000
-    dword playerState;                 // +0x004 serialized PLAYER m_state
-    dword parent;                      // +0x008
-    dword children[8];                 // +0x00C .. +0x02B
-    dword unk_14C[8];                  // +0x02C .. +0x04B
-    dword unk_16C[3];                  // +0x04C .. +0x057
-    PLAYER_PROFILE body;               // +0x058 .. +0x38F
-    dword shipSkills[9];               // +0x390 .. +0x3B3
-    PLAYER_SHIP state;                 // +0x3B4 .. +0x6A3
-    dword shipExtras[10];              // +0x6A4 .. +0x6CB
-    PLAYER_RIG_DATA block7EC;          // +0x6CC .. +0x71B
-    dword date[6];                     // +0x71C .. +0x733
-    PLAYER_BLOCK skills;               // +0x734 .. +0x933
-    dword slotBlock[7];                // +0x934 .. +0x94F
-};
+// Character data uses the shared 0xA60 PLAYER layout. The 0x950-byte on-disk
+// record built by PLAYER::SerializeData is PLAYER_SAVE (player_types.h).
 
 // Binary IDF field and cached record layout shared by the records reader.
 

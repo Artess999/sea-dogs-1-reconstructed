@@ -18,11 +18,6 @@ static __inline PLAYER *TransferShipPlayer(void *object)
     return static_cast<PLAYER *>(object);
 }
 
-static __inline RANSACK_TRANSFER_ISLAND_OVERLAY *TransferIslandOverlay(void *object)
-{
-    return static_cast<RANSACK_TRANSFER_ISLAND_OVERLAY *>(object);
-}
-
 static __inline ENGINE_CONFIG *TransferLocaleOverlay(ENGINE_CONFIG *address)
 {
     return address;
@@ -166,9 +161,9 @@ void RansackTransfer::Create()
     {
         int bit = 0;
         int classMask = 0;
-        if (strlen(TransferIslandOverlay(g_ownShip)->m_islandName))
+        if (strlen(TransferShipPlayer(g_ownShip)->m_islandName))
         {
-            int islandIndex = islandsIdf.FindRecord(g_strName_8, TransferIslandOverlay(g_ownShip)->m_islandName);
+            int islandIndex = islandsIdf.FindRecord(g_strName_8, TransferShipPlayer(g_ownShip)->m_islandName);
             if (islandIndex >= 0)
             {
                 strcpy(Buffer, islandsIdf.FindField(islandIndex, g_strType_5));

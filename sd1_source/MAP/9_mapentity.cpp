@@ -22,11 +22,16 @@ WORLD_DATA::WORLD_DATA()
 // ---------------------------------------------------------------------------
 // Player state helpers (originally methods of the player object).
 // ---------------------------------------------------------------------------
+static __inline dword *PlayerDateParts(MAP_PLAYER_TIME *time)
+{
+    return &time->m_milliseconds;
+}
+
 int MAP_PLAYER_TIME::TimeSet(float value)
 {
     if (value < g_zeroFloat)
         return 0;
-    rate = value;
+    m_rate = value;
     return 1;
 }
 
@@ -34,20 +39,20 @@ void MAP_PLAYER_TIME::TimeUpdate(int deltaTime)
 {
     if (m_waitForSavedDate)
     {
-        if (m_savedDateReached)
-            m_savedDateReached = 0;
+        if (m_timeTail.m_savedDateReached)
+            m_timeTail.m_savedDateReached = 0;
     }
     if (m_waitForSavedDate)
     {
         bool updateState = true;
-        int *savedBase = savedParts;
+        int *savedBase = m_timeTail.m_savedParts;
         if (savedBase != 0)
         {
             int i = 5;
             int *saved = &savedBase[5];
             while (i >= 0)
             {
-                int diff = *saved - dateParts[i];
+                int diff = *saved - PlayerDateParts(this)[i];
                 if (diff)
                 {
                     if (diff > 0)
@@ -60,23 +65,23 @@ void MAP_PLAYER_TIME::TimeUpdate(int deltaTime)
         }
         if (updateState)
         {
-            m_savedDateReached = 1;
+            m_timeTail.m_savedDateReached = 1;
             m_waitForSavedDate = 0;
         }
     }
-    int elapsed = (int)((float)deltaTime * rate);
-    dateParts[0] += elapsed;
+    int elapsed = (int)((float)deltaTime * m_rate);
+    PlayerDateParts(this)[0] += elapsed;
     m_rolloverFlag = 0;
     int i = 0;
     while (i < 5)
     {
-        unsigned int carry = (unsigned int)dateParts[i] / (unsigned int)divisors[i];
+        unsigned int carry = (unsigned int)PlayerDateParts(this)[i] / (unsigned int)m_divisors[i];
         if (carry == 0)
             return;
         if (m_watchUnit == i + 1 && carry > 0)
             m_rolloverFlag = 1;
-        dateParts[i] = resets[i];
-        dateParts[i + 1] += (int)carry;
+        PlayerDateParts(this)[i] = m_resets[i];
+        PlayerDateParts(this)[i + 1] += (int)carry;
         ++i;
     }
 }
@@ -278,7 +283,7 @@ long MAP::Execute(dword delta)
         g_player = (PLAYER *)m_owner;
         if (!g_player)
             return 0;
-        g_playerMonth = ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[4];
+        g_playerMonth = ((MAP_PLAYER_TIME *)&g_player->m_date)->m_month;
     }
     if (g_mapActive)
     {

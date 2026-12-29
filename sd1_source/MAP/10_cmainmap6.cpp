@@ -27,7 +27,7 @@ void CMainMap::Start()
             m_moving = 0;
         }
         g_timeRate = 0.0f;
-        memcpy(m_playerState, ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts, sizeof(m_playerState));
+        memcpy(m_playerState, &((MAP_PLAYER_TIME *)&g_player->m_date)->m_milliseconds, sizeof(m_playerState));
         if (m_firstStart)
         {
             OpenIsland(g_initialIslandAvilia, 0);
@@ -141,7 +141,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
         char msgText[256];
         int fleetIndex;
         int previousHour = m_prevHour;
-        m_prevHour = ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2];
+        m_prevHour = ((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour;
         if (m_pendingMessage >= 0)
         {
             m_lastSailX = x;
@@ -191,7 +191,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
         m_eventTimer += (int)DeltaTime;
         if (previousHour != m_prevHour && TryBuntInSea())
             return;
-        if (previousHour != 0xF && ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2] == 0xF)
+        if (previousHour != 0xF && ((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour == 0xF)
         {
             if ((int)rand() % 0x180 == 0x80)
             {

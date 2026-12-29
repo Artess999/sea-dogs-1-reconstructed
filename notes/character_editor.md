@@ -137,8 +137,8 @@ reference address order). Headers are `CHARACTER_EDITOR.h` and the generated
     `+0x0AC`, embedded `CHARACTER_TIME` at `+0x0B0`, field blocks at
     `+0x12C/+0x14C/+0x16C`, body `+0x178`, `m_4B0` at `+0x4B0`, state
     `+0x4D4`, block `+0x7EC`, skills `+0x83C`, tail `+0xA3C`,
-    `m_A58/m_A5C` at the end. `CHARACTER_DATA_RECORD` is the 0x950-byte
-    on-disk layout in `SerializeData`/`DeserializeData`; the cursor walks the
+    `m_A58/m_A5C` at the end. The 0x950-byte
+    on-disk layout in `SerializeData`/`DeserializeData` is the shared `PLAYER_SAVE`; the cursor walks the
     fields sequentially with a typed `dword *` pointer, matching the
     reference `rep movsd`/`add eax` sequence in the same order.
   - `CHARACTER_TIME` (0x5C bytes): three 6-dword blocks at `+0x04/+0x1C/

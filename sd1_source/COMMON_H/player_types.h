@@ -196,10 +196,11 @@ struct PLAYER_POINTERS
     dword m_unk_0A8;  // +0x01C (player+0x0A8)
 };
 
+// Tail of the player date block at player+0x10C .. +0x127.
 struct PLAYER_TIME_TAIL
 {
-    dword m_unk_10C;
-    dword m_unk_110[6];
+    int m_savedDateReached;  // +0x00 (player+0x10C)
+    int m_savedParts[6];     // +0x04 .. +0x1B (player+0x110 .. +0x127)
 };
 
 struct PLAYER_SLOT_BLOCK
@@ -354,6 +355,7 @@ public:
     {
         int m_unk_14C[8];             // +0x14C .. +0x16B
         char m_shotHealthBits[0x20];  // +0x14C .. +0x16B fort cannon health bits
+        char m_islandName[0x20];      // +0x14C .. +0x16B home island name string
     };
 
     union
@@ -418,6 +420,7 @@ struct PLAYER_SAVE
     {
         int m_unk_14C[8];             // 11
         char m_shotHealthBits[0x20];  // +0x14C fort cannon health bits
+        char m_islandName[0x20];      // +0x14C home island name string
     };
 
     union

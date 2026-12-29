@@ -2959,12 +2959,15 @@ The non-conflicting fields of the former `RANSACK_TRANSFER_SHIP_OVERLAY`
 `TransferShipPlayer`: `+0x1D4` money is `m_profile.m_items[0]` (matches
 `g_goldPtr`), `+0x1D8..+0x3D3` item flags are `m_profile.m_items[1..127]`,
 `+0x4D8` display name is `m_ship.m_shipName`, and `+0x560` goods are
-`m_ship.m_goods`. Only the home-island name at `+0x14C` keeps the minimal
-`RANSACK_TRANSFER_ISLAND_OVERLAY` (`0x14C` padding + `m_islandName[0x40]`,
-size `0x18C`): its `0x40`-byte range overlaps PLAYER's `+0x14C` health bits
-(`m_unk_14C`/`m_shotHealthBits`), `+0x16C` tail (`m_tail`) and the first
-`0x14` bytes of `+0x178` `m_profile.m_title`, so a canonical PLAYER field
-cannot represent it without resolving that layout conflict in the
-PLAYER-layout pass. All 206 report rows and diffs match baseline (196/196
-implemented, Accuracy/Progress 99.87%, `datacmp` 711 variables / 0 issues,
-`.text` parity `0x1553a` bytes on both sides).
+`m_ship.m_goods`.
+
+`RANSACK_TRANSFER_ISLAND_OVERLAY` is also removed. The reference
+`RansackTransfer::Create` (`ref/rea/ida/RANSACK/asm/10008160.asm:563`) only
+loads the address `+0x14C` of `g_ownShip` and passes it to `strlen` and
+`islandsIdf.FindRecord("name", ...)`; it does not establish a 0x40-byte object.
+The canonical 0x20-byte slot at PLAYER+0x14C (`m_unk_14C[8]`/`m_shotHealthBits`)
+now exposes `m_islandName[0x20]`, shared by `PLAYER` and `PLAYER_SAVE`, and
+`RansackTransfer::Create` reads `TransferShipPlayer(g_ownShip)->m_islandName`.
+All 196 report rows and diffs match baseline (196/196 implemented,
+Accuracy/Progress 99.87%, `datacmp` 711 variables / 0 issues, `.text` parity
+`0x1553a` bytes on both sides).

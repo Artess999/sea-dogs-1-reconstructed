@@ -3386,3 +3386,18 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 report rows (199/199 implemented, Accuracy/Progress 99.89%, `.text` parity
 `0x1912a` bytes on both sides, `datacmp` 749 variables / 0 issues) are unchanged
 against the pre-pass baseline.
+
+## MAP_PLAYER_TIME canonical view
+
+`MAP_PLAYER_TIME` (`MAP/MAP.h`) is now a 0x78-byte derived view of canonical
+`GAME_DATE` (0x5C) plus a `PLAYER_TIME_TAIL m_timeTail` member (0x1C at
+player+0x10C), replacing the duplicated manual field layout. The canonical
+names are used throughout MAP: `m_divisors[6]`, `m_resets[6]`,
+`m_milliseconds`/`m_minute`/`m_hour`/`m_day`/`m_month`/`m_year`, `m_rate`,
+`m_watchUnit`, `m_rolloverFlag`, `m_waitForSavedDate`, and
+`m_timeTail.m_savedDateReached`/`m_savedParts[6]`. `TimeSet`/`TimeUpdate` keep
+the `MAP_PLAYER_TIME` symbols, and `TimeUpdate` uses a file-local
+`PlayerDateParts` inline accessor for the six contiguous date fields so the
+reference base-pointer register shape is preserved at 100%. MAP current report:
+199/199 implemented, Accuracy/Progress 99.89%, `.text` parity `0x1912a` bytes
+on both sides, `TimeSet`/`TimeUpdate` 100%, `datacmp` 749 variables / 0 issues.
