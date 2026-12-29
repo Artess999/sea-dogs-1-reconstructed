@@ -9,7 +9,9 @@ Usage:
     python tools/recon/strings_audit_json.py [--audit-json PATH] [--out-dir DIR] [TARGET ...]
 
 The bundled evidence snapshot (strings_audit_evidence.json.gz) is used by
-default; pass --audit-json to regenerate from a fresh evidence JSON.
+default; regenerate it from the reference binaries with
+tools/recon/strings_audit_collect.py, or pass --audit-json to use another
+evidence JSON.
 """
 import argparse, gzip, json, os, re, collections, pefile, sys
 from pathlib import Path
