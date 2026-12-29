@@ -148,8 +148,10 @@ the matrix is initialised by the ctor and not read by the module).
 | COORD 0x2C | GetFloat(5) | half-gravity `* -0.5f` (default `-4.9f`) |
 | COORD 0x34 | GetInt(13) | bit1 -> `m_2B4`; bit 0x40 -> `m_198 = 0` |
 
-Ship logic reached from `v40(head.command)` at entity `+0x50`: `+0x1C4 == 1`
-gates the coordinator bit-1 query; `+0x534` is a 4-char code compared as a dword
+Ship logic reached from `v40(head.command)` at entity `+0x50` (`GAME_ENTITY::m_owner`,
+typed `PLAYER *`): `m_profile.m_isPlayer` (`+0x1C4`) == 1 gates the coordinator
+bit-1 query; `m_ship.m_cannonType` (`+0x534`, the first dword of
+`PLAYER_SHIP::m_ammoName`) is a 4-char code compared as a dword
 (`0x6E6E6143 "Cann"` -> kind 0, `0x70617247 "Grap"` -> 1, `0x70696E4B "Knip"`
 -> 2, `0x626D6F42 "Bomb"` -> 3).
 

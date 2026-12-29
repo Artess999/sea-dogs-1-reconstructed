@@ -4,6 +4,7 @@
 #include <math.h>
 #include <string.h>
 #include "BALLISTIC.h"
+#include "player_types.h"
 #include "coordinator.h"
 #include "cvector.h"
 #include "message_cursor.h"
@@ -119,11 +120,11 @@ long BALLISTIC::ProcessMessage(LPBYTE pData)
         m_owner = 0;
         if (entity)
         {
-            BALLISTIC_SHIP *ship = (BALLISTIC_SHIP *)entity->m_owner;
-            m_owner = (PLAYER *)ship;
+            PLAYER *ship = entity->m_owner;
+            m_owner = ship;
             if (ship)
             {
-                switch (ship->m_cannonType)
+                switch (ship->m_ship.m_cannonType)
                 {
                     case 0x6E6E6143:
                         m_projectileKind = 0;
@@ -139,7 +140,7 @@ long BALLISTIC::ProcessMessage(LPBYTE pData)
                         break;
                 }
 
-                if (ship->m_shipCategory == 1)
+                if (ship->m_profile.m_isPlayer == 1)
                 {
                     if (coord)
                         m_specialShot = (byte)((coord->GetInt(13) >> 1) & 1);

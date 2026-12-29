@@ -95,7 +95,12 @@ struct PLAYER_SHIP
     int m_minCrew;          // +0x054 (player+0x528)
     int m_crewCur;          // +0x058 (player+0x52C)
     float m_crewRatio;      // +0x05C (player+0x530)
-    char m_ammoName[0x20];  // +0x060 (player+0x534 .. +0x553)
+
+    union
+    {
+        char m_ammoName[0x20];  // +0x060 (player+0x534 .. +0x553)
+        dword m_cannonType;     // +0x060 low dword view (ammo fourcc)
+    };
     int m_weaponIndex;      // +0x080 (player+0x554)
     byte m_pad_558[8];      // +0x084 .. +0x08B (player+0x558 .. +0x55F)
     int m_goods[128];       // +0x08C (player+0x560 .. +0x75F)

@@ -49,14 +49,6 @@ public:
     BALLISTIC_CLOUD_RECORD m_records[4];  // +0x00 .. +0xBF
 };
 
-struct BALLISTIC_SHIP
-{
-    char pad_000[0x1C4];   // +0x000 .. +0x1C3
-    dword m_shipCategory;  // +0x1C4 ship category
-    char pad_1C8[0x36C];   // +0x1C8 .. +0x533
-    dword m_cannonType;    // +0x534 first four chars of the loaded ammo type
-};
-
 class BALLISTIC : public GAME_ENTITY
 {
 public:
