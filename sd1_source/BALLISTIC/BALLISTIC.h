@@ -57,14 +57,6 @@ struct BALLISTIC_SHIP
     dword m_cannonType;    // +0x534 first four chars of the loaded ammo type
 };
 
-struct BALLISTIC_ENTITY
-{
-    char pad_000[0x0C];      // +0x00 .. +0x0B
-    byte m_flags;            // +0x0C entity flags
-    char pad_00D[0x43];      // +0x0D .. +0x4F
-    BALLISTIC_SHIP *m_ship;  // +0x50 ship logic pointer
-};
-
 class BALLISTIC : public GAME_ENTITY
 {
 public:

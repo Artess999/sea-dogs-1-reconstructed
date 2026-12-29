@@ -115,11 +115,11 @@ long BALLISTIC::ProcessMessage(LPBYTE pData)
         m_horizontalSpeed = (float)cos(m_value[3]);
         m_verticalSpeed = (float)sin(m_value[3]);
 
-        BALLISTIC_ENTITY *entity = (BALLISTIC_ENTITY *)m_api->GetEntity(head.command);
+        GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity(head.command);
         m_owner = 0;
         if (entity)
         {
-            BALLISTIC_SHIP *ship = entity->m_ship;
+            BALLISTIC_SHIP *ship = (BALLISTIC_SHIP *)entity->m_owner;
             m_owner = (PLAYER *)ship;
             if (ship)
             {
@@ -273,7 +273,7 @@ long BALLISTIC::Execute(dword delta)
                                                 (dword)&hitParam, (dword)&out, 0x1B, (dword)info);
     if (traceFraction <= 1.0f)
     {
-        BALLISTIC_ENTITY *hit = (BALLISTIC_ENTITY *)m_api->GetEntity(hitId);
+        GAME_ENTITY *hit = (GAME_ENTITY *)m_api->GetEntity(hitId);
         if (hit && (hit->m_flags & 0x40))
             hitFlag = -1;
 

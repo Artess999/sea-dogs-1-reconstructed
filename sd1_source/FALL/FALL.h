@@ -37,10 +37,10 @@ struct FALL_GROUP
 // One group point (stride 0x28). Only x/y/z are read.
 struct FALL_POINT
 {
-    float x;            // +0x00
-    float y;            // +0x04
-    float z;            // +0x08
-    byte unk_0C[0x1C];  // +0x0C .. +0x27
+    float x;         // +0x00
+    float y;         // +0x04
+    float z;         // +0x08
+    float m_unk[7];  // +0x0C .. +0x27
 };
 
 class FALL : public GAME_ENTITY

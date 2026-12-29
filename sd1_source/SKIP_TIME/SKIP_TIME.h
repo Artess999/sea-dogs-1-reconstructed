@@ -333,7 +333,8 @@ public:
     void SelectBehavior7();
 
     long m_spriteHandle;         // +0x084
-    byte unk_088[8];             // +0x088 .. +0x08F
+    VAPI *m_api;                 // +0x088
+    SERVICE *m_service;          // +0x08C
     ENGINE_CONFIG *m_gameInfo;   // +0x090
     ENGINE_CONFIG m_gameInfo1;   // +0x094 .. +0x177
     ENGINE_CONFIG m_gameInfo2;   // +0x178 .. +0x25B

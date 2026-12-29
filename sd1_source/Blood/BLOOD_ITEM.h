@@ -13,7 +13,15 @@
 // affine matrix (15 stored floats, row stride 4) at +0x54.
 struct BLOOD_FRAME
 {
-    char pad_00[0x24];  // +0x00 .. +0x23
+    int m_count;       // +0x00
+    int m_unk_04;      // +0x04
+    int m_frameBase;   // +0x08
+    int m_keyOffset;   // +0x0C
+    float m_radius;    // +0x10
+    float m_centerX;   // +0x14
+    float m_centerY;   // +0x18
+    float m_centerZ;   // +0x1C
+    dword m_flags;     // +0x20
     char name[0x30];   // +0x24 .. +0x53
     float matrix[15];  // +0x54 .. +0x8F
 };

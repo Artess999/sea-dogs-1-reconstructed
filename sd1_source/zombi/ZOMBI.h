@@ -24,9 +24,16 @@ union ZOMBI_VALUE
 
 struct ZOMBI_SEGMENT
 {
-    byte pad_00[0x20];  // +0x00 .. +0x1F
-    dword m_flags;      // +0x20
-    char m_name[4];     // +0x24 .. +0x27
+    int m_count;      // +0x00
+    int m_unk_04;     // +0x04
+    int m_frameBase;  // +0x08
+    int m_keyOffset;  // +0x0C
+    float m_radius;   // +0x10
+    float m_centerX;  // +0x14
+    float m_centerY;  // +0x18
+    float m_centerZ;  // +0x1C
+    dword m_flags;    // +0x20
+    char m_name[4];   // +0x24 .. +0x27
 };
 
 // Shared v1 entity base (11 virtual slots: Entity's nine + two setters).

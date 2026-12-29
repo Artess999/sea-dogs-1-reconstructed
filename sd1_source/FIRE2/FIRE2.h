@@ -18,10 +18,16 @@
 // The frame record: the message pass looks for "up" at +0x24.
 struct FIRE2_FRAME
 {
-    char pad_00[0x18];  // +0x00 .. +0x17
-    float height;       // +0x18
-    char pad_1C[0x08];  // +0x1C .. +0x23
-    char name[4];       // +0x24
+    int m_count;      // +0x00
+    int m_unk_04;     // +0x04
+    int m_frameBase;  // +0x08
+    int m_keyOffset;  // +0x0C
+    float m_radius;   // +0x10
+    float m_centerX;  // +0x14
+    float height;     // +0x18
+    float m_centerZ;  // +0x1C
+    dword m_flags;    // +0x20
+    char name[4];     // +0x24
 };
 
 class FIRE2 : public GAME_ENTITY

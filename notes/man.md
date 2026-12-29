@@ -128,7 +128,9 @@ value directly.
   through `v32`) interfaces; `MAN::m_model` is the shared `GAME_ENTITY *` view
   (`m_flags` `+0xC`, `m_handle` `+0x10`, `m_boundsA/B` `+0x110/+0x11C`,
   `unk_128` `+0x128`, `m_radius` `+0x134`, `m_pos` `+0x140`, `m_dir.y` `+0x150`).
-  `MAN_SEGMENT` (`m_flags` `+0x20`, `m_name[4]` `+0x24`) and
+  `MAN_SEGMENT` (G04_TRACK prefix `+0x00..+0x1F`: `m_count`, `m_unk_04`,
+  `m_frameBase`, `m_keyOffset`, `m_radius`, `m_centerX/Y/Z`; `m_flags` `+0x20`,
+  `m_name[4]` `+0x24`) and
   `MAN_CONTROL_ENTRY` (`m_00`, `m_0C`, `m_10`) are typed in `MAN.h`; no raw
   pointer arithmetic or dummy/volatile hacks are used.
 - `CreateEntity` lives in `a_base.cpp`, separate from `MAN::MAN` in

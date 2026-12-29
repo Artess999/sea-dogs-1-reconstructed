@@ -23,7 +23,9 @@
 
 struct CAMERA_MESH_INFO
 {
-    byte unk_00[0x0C];  // +0x00 .. +0x0B
+    dword m_unk_00;     // +0x00
+    dword m_unk_04;     // +0x04
+    int m_vertexCount;  // +0x08
     int triangleCount;  // +0x0C
 };
 

@@ -97,7 +97,9 @@ vertex type is what places the array at +5; normal 4-byte alignment would place
 it at +8. Velocities then realign to +0x408, ending exactly at 0x588.
 
 Engine frame/target layouts:
-- `BLOOD_FRAME` (SERVICE::v21 result): name at +0x24, 15-float affine matrix at
+- `BLOOD_FRAME` (SERVICE::v21 result): G04_TRACK prefix at `+0x00..+0x23`
+  (`m_count`, `m_unk_04`, `m_frameBase`, `m_keyOffset`, `m_radius`,
+  `m_centerX/Y/Z`, `m_flags`), name at +0x24, 15-float affine matrix at
   +0x54 (`matrix[0..14]`, row stride 4; last-row w implicit 1).
 - `BLOOD_NODE` (VAPI::v40 target): texture/frame id at +0x10, 15-float affine
   matrix at +0x84.

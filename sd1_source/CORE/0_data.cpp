@@ -933,7 +933,7 @@ char g_pathSub[4];
 char g_defaultSubName[64];
 int g_townRecordCount;
 CORE_TOWN_RECORD g_townRecords[32];
-CORE_WORLD_BLOCK g_townWorldBlock;
+ENGINE_CAMERA_RECORD g_townWorldBlock;
 int g_loadingTextures[3];
 SCRIPT_ARG_SLOT g_scriptArgs[16];
 char g_eventText[27][128];

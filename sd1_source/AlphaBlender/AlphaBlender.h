@@ -45,11 +45,15 @@ struct ALPHABLENDER_SEGMENT
 {
     int m_matrixValid;             // +0x00 (>0 means matrix at +0x54 is valid)
     dword m_modelId;               // +0x04 model id
-    byte unk_08[0x04];             // +0x08 .. +0x0B
+    int m_vertexCount;             // +0x08 vertex count
     int m_triangleCount;           // +0x0C triangle count
-    byte unk_10[0x10];             // +0x10 .. +0x1F
+    float m_radius;                // +0x10
+    float m_centerX;               // +0x14
+    float m_centerY;               // +0x18
+    float m_centerZ;               // +0x1C
     dword m_flags;                 // +0x20
-    byte unk_24[0x30];             // +0x24 .. +0x53
+    char m_name[4];                // +0x24 .. +0x27
+    byte pad_28[0x2C];             // +0x28 .. +0x53
     GAME_MATRIX m_matrix;          // +0x54
 };
 

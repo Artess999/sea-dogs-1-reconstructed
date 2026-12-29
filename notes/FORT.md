@@ -93,7 +93,8 @@ is clean.
 - `FORT_SYSTEMDATA` (`m_50`): name at `+0x4F8`, `+0x518=20000`,
   `+0x51C=20000`, `+0x520=1.0f`, `+0x7C0=0`, `targets[16]` at `+0x7FC`.
 - `FORT_POINT` stride `0x28`: `x/y/z`, 8 bytes padding, `unk_14`, `unk_18`,
-  12 bytes padding. `FORT_TARGET_GROUP`: count at `+0x08`.
+  12 bytes padding. `FORT_TARGET_GROUP`: GeometryGroup header prefix
+  `m_unk_00/m_unk_04` `+0x00/+0x04`, count at `+0x08`.
 - Engine API slots used: `v12` `+0x30` (log), `v35` `+0x8C` (create named
   object `"smoke"` / `"damage"` / `"explosion"`), `v37` `+0x94` (release),
   `v40` `+0xA0` (handle object, owner at `+0x20`), `v42` `+0xA8` (lookup),

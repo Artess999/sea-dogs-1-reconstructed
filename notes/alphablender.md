@@ -132,8 +132,10 @@ Key layouts:
   `m_info` at `+0x18`, indices `+0x34`, vertices `+0x38`, index capacity
   `+0x3c`, cached A/B `+0x40/+0x44`, cached matrix `+0x48`, plane `+0x88`.
 - `GAME_MATRIX` is 16 floats (affine row-vector, translation at 12..14;
-  shared in `COMMON_H/game_vector.h`); `ALPHABLENDER_SEGMENT` has matrix at
-  `+0x54`;
+  shared in `COMMON_H/game_vector.h`); `ALPHABLENDER_SEGMENT` is the
+  geometry-header overlay: `m_vertexCount` `+0x08`, `m_triangleCount` `+0x0C`,
+  `m_radius/m_centerX/Y/Z` `+0x10..+0x1F`, `m_flags` `+0x20`, `m_name[4]`
+  `+0x24`, matrix at `+0x54`;
   `ALPHABLENDER_QUERY` is 0x7c bytes with result at `+0x64`;
   `ALPHABLENDER_GEOMETRY_VTABLE::m_58` is `__stdcall`.
 - Render manager literals (`0.5f`, `1/3f` where used) are emitted in the

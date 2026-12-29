@@ -20,11 +20,14 @@
 struct FGROUP_FRAME
 {
     dword m_isAnimated;  // +0x00
-    char pad_04[0x10];   // +0x04 .. +0x13
+    int m_unk_04;        // +0x04
+    int m_frameBase;     // +0x08
+    int m_keyOffset;     // +0x0C
+    float m_radius;      // +0x10
     float x;             // +0x14
     float y;             // +0x18
     float z;             // +0x1C
-    char pad_20[0x04];   // +0x20 .. +0x23
+    dword m_flags;       // +0x20
     char name[4];        // +0x24
     char pad_28[0x2C];   // +0x28 .. +0x53
     float matrix[16];    // +0x54 .. +0x93

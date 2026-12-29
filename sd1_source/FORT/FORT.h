@@ -47,8 +47,9 @@ struct FORT_POINT
 // The group object returned by v21; its point count is at +0x08.
 struct FORT_TARGET_GROUP
 {
-    byte unk_00[0x08];  // +0x00 .. +0x07
-    int count;          // +0x08
+    dword m_unk_00;  // +0x00
+    dword m_unk_04;  // +0x04
+    int count;       // +0x08
 };
 
 // Typed cursor over the message payload starting at MESSAGE::reserved

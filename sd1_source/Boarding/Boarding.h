@@ -101,9 +101,16 @@ enum BRD_ACTION_ID
 
 struct BRD_ATTACH_ITEM
 {
-    byte unk_00[0x20];  // +0x00 .. +0x1F
-    dword flags;        // +0x20
-    dword tag;          // +0x24
+    int m_count;      // +0x00
+    int m_unk_04;     // +0x04
+    int m_frameBase;  // +0x08
+    int m_keyOffset;  // +0x0C
+    float m_radius;   // +0x10
+    float m_centerX;  // +0x14
+    float m_centerY;  // +0x18
+    float m_centerZ;  // +0x1C
+    dword flags;      // +0x20
+    dword tag;        // +0x24
 };
 
 struct BRD_VIEW_STATE

@@ -16,7 +16,16 @@
 // 0x10) and the translation at +0x84.
 struct LINKER_MATRIX
 {
-    char pad_054[0x54];
+    int m_count;          // +0x00
+    int m_unk_04;         // +0x04
+    int m_frameBase;      // +0x08
+    int m_keyOffset;      // +0x0C
+    float m_radius;       // +0x10
+    float m_centerX;      // +0x14
+    float m_centerY;      // +0x18
+    float m_centerZ;      // +0x1C
+    dword m_flags;        // +0x20
+    byte m_pad24[0x30];   // +0x24 .. +0x53
     float m00, m01, m02;  // +0x54
     char m03[4];
     float m10, m11, m12;  // +0x64

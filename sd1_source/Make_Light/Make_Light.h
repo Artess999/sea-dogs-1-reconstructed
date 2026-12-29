@@ -17,7 +17,11 @@
 // the frame name/type bytes at +0x24.
 struct MAKE_LIGHT_FRAME
 {
-    char pad_000[0x14];  // +0x00 .. +0x13
+    int m_count;         // +0x00
+    int m_unk_04;        // +0x04
+    int m_frameBase;     // +0x08
+    int m_keyOffset;     // +0x0C
+    float m_radius;      // +0x10
     CVECTOR pos;         // +0x14 .. +0x1F
     byte flags;          // +0x20
     char pad_021[3];     // +0x21 .. +0x23

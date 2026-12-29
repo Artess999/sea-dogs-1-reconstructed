@@ -523,19 +523,19 @@ int LCORE::LoadCharacters()
                 }
             }
             iface->Send_Message(2004, iface->GetSelectedEntityId(), m_id, g_seaWorldFinalizeArgType, 12, zeroArgBlock);
-            iface->SetCameraVectors(0, &g_coreTable.world.fieldValues[0], &g_coreTable.world.fieldValues[3]);
+            iface->SetCameraVectors(0, &g_coreTable.world.m_vecA, &g_coreTable.world.m_vecB);
             worldInfo = (CORE_WORLD_STATE *)iface->GetCamera(0);
             if (worldInfo)
             {
                 worldNode = (CORE_UI_NODE *)iface->GetEntity(worldInfo->nodeHandle);
                 if (worldNode)
                 {
-                    worldNode->fieldValues[0] = g_coreTable.world.fieldValues[0];
-                    worldNode->fieldValues[1] = g_coreTable.world.fieldValues[1];
-                    worldNode->fieldValues[2] = g_coreTable.world.fieldValues[2];
-                    worldNode->fieldValues[3] = g_coreTable.world.fieldValues[3];
-                    worldNode->fieldValues[4] = g_coreTable.world.fieldValues[4];
-                    worldNode->fieldValues[5] = g_coreTable.world.fieldValues[5];
+                    worldNode->fieldValues[0] = g_coreTable.world.m_vecA.bits[0];
+                    worldNode->fieldValues[1] = g_coreTable.world.m_vecA.bits[1];
+                    worldNode->fieldValues[2] = g_coreTable.world.m_vecA.bits[2];
+                    worldNode->fieldValues[3] = g_coreTable.world.m_vecB.bits[0];
+                    worldNode->fieldValues[4] = g_coreTable.world.m_vecB.bits[1];
+                    worldNode->fieldValues[5] = g_coreTable.world.m_vecB.bits[2];
                 }
             }
             if (g_coreTable.hasCoordData)
@@ -574,19 +574,19 @@ int LCORE::LoadCharacters()
                 iface->Send_Message(3026, eventId, 0, 0);
             }
             iface->Send_Message(2004, iface->GetSelectedEntityId(), m_id, g_landWorldFinalizeArgType, 12, zeroArgBlock);
-            iface->SetCameraVectors(0, &g_townWorldBlock.fieldValues[0], &g_townWorldBlock.fieldValues[3]);
+            iface->SetCameraVectors(0, &g_townWorldBlock.m_vecA, &g_townWorldBlock.m_vecB);
             worldInfo = (CORE_WORLD_STATE *)iface->GetCamera(0);
             if (worldInfo)
             {
                 worldNode = (CORE_UI_NODE *)iface->GetEntity(worldInfo->nodeHandle);
                 if (worldNode)
                 {
-                    worldNode->fieldValues[0] = g_townWorldBlock.fieldValues[0];
-                    worldNode->fieldValues[1] = g_townWorldBlock.fieldValues[1];
-                    worldNode->fieldValues[2] = g_townWorldBlock.fieldValues[2];
-                    worldNode->fieldValues[3] = g_townWorldBlock.fieldValues[3];
-                    worldNode->fieldValues[4] = g_townWorldBlock.fieldValues[4];
-                    worldNode->fieldValues[5] = g_townWorldBlock.fieldValues[5];
+                    worldNode->fieldValues[0] = g_townWorldBlock.m_vecA.bits[0];
+                    worldNode->fieldValues[1] = g_townWorldBlock.m_vecA.bits[1];
+                    worldNode->fieldValues[2] = g_townWorldBlock.m_vecA.bits[2];
+                    worldNode->fieldValues[3] = g_townWorldBlock.m_vecB.bits[0];
+                    worldNode->fieldValues[4] = g_townWorldBlock.m_vecB.bits[1];
+                    worldNode->fieldValues[5] = g_townWorldBlock.m_vecB.bits[2];
                 }
             }
             return 1;

@@ -68,16 +68,23 @@ struct SHIP_DEF_RECORD
 
 struct SHIP_MESH_VERTEX
 {
-    float x;           // +0x00
-    float y;           // +0x04
-    float z;           // +0x08
-    byte unk_0C[0x1C];  // +0x0C .. +0x27
+    float x;          // +0x00
+    float y;          // +0x04
+    float z;          // +0x08
+    float m_normalX;  // +0x0C
+    float m_normalY;  // +0x10
+    float m_normalZ;  // +0x14
+    float u;          // +0x18
+    float v;          // +0x1C
+    dword diffuse;    // +0x20
+    dword specular;   // +0x24
 };
 
 struct SHIP_MESH_RESULT
 {
-    byte unk_00[0x08];
-    dword m_vertexCount;  // +0x08
+    dword m_unk_00;         // +0x00
+    dword m_unk_04;         // +0x04
+    dword m_vertexCount;    // +0x08
     dword m_triangleCount;  // +0x0C
 };
 

@@ -130,8 +130,10 @@ Reverse-engineered layout:
   (`m_api` slots `0x14/0x8C/0xA0/0xA4/0xA8/0xAC/0xB4/0xB8/0xBC/0xF0/0xF8/0x144/0x148/0x154`,
   `m_renderService` slots `0x18/0x4C/0x50/0x54/0x64/0x7C/0x80/0x94`,
   `m_soundService` slots `0x04/0x0C/0x34`, coordinator `0x2C/0x34/0x38`).
-  `SHIP_MESH_RESULT`
-  models `m_vertexCount` at `+0x08` and `m_count` at `+0x0C`.
+  `SHIP_MESH_RESULT` models the GeometryGroup header prefix (`m_unk_00/m_unk_04`
+  at `+0x00/+0x04`), `m_vertexCount` at `+0x08` and `m_triangleCount` at
+  `+0x0C`; `SHIP_MESH_VERTEX` is the 40-byte `x/y/z`, normal, UV and
+  diffuse/specular vertex layout.
 - Local typed containers used by the restored routines: `SHIP_DATE_PAYLOAD`
   (`e_giants.cpp`, message 0x668 date payload), `SHIP_COLLISION_RECORD`,
   `SHIP_ROT_AXES` and geometry helpers (`e_giants.cpp`, OnWave/Move),

@@ -1646,10 +1646,10 @@ which reproduce the reference 0x2b8 frame and the two 304/276-byte stack
 slots around the 24-byte file name and 32-byte name buffer. `CORE_READChunk`
 was corrected to member `LCORE::ReadChunk(HANDLE)` (call sites emit the
 reference `mov ecx,ebx; call` sequence; body remains 100.00% and the
-catalogue symbol is `?ReadChunk@LCORE@@QAEHPAX@Z`). `CORE_WORLD_BLOCK` is
-packed to 0x61 bytes, restoring the reference `CORE_CORE_TABLE` offsets
-(`g_coreTable+0x1D69` coordinate data and `g_coreTable+0x1FEC`
-`hasCoordData`). `datacmp`: 461 variables MATCH, 0 issues.
+catalogue symbol is `?ReadChunk@LCORE@@QAEHPAX@Z`). The world block uses the
+0x61-byte packed `ENGINE_CAMERA_RECORD`, preserving the reference
+`CORE_CORE_TABLE` offsets (`g_coreTable+0x1D69` coordinate data and
+`g_coreTable+0x1FEC` `hasCoordData`). `datacmp`: 460 variables MATCH, 0 issues.
 
 REA IDA/Ghidra at `0x1000B0F0` plus the reccmp diff found one missing guard:
 the sea branch loads `g_coreTable.chars` (`offset g_coreTable+8`), tests it and

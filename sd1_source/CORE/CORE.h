@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "d_types.h"
+#include "camera.h"
 #include "path.h"
 #include "log.h"
 #include "idf_reader.h"
@@ -242,22 +243,12 @@ struct CORE_CHAR_RECORD
     int data[54];         // +0x10 .. +0xE7
 };
 
-#pragma pack(push, 1)
-struct CORE_WORLD_BLOCK
-{
-    byte unk_00[0x18];  // +0x00 .. +0x17
-    int fieldValues[6];  // +0x18 .. +0x2F
-    byte unk_30[0x31];  // +0x30 .. +0x60
-};
-
-#pragma pack(pop)
-
 struct CORE_CORE_TABLE
 {
     int count;                   // +0x0000
     int unk_04;                  // +0x0004
     CORE_CHAR_RECORD chars[32];  // +0x0008 .. +0x1D07
-    CORE_WORLD_BLOCK world;      // +0x1D08 .. +0x1D68
+    ENGINE_CAMERA_RECORD world;  // +0x1D08 .. +0x1D68
     byte coordData[0x280];       // +0x1D69 .. +0x1FE8
     byte pad_1FE9[3];            // +0x1FE9 .. +0x1FEB
     int hasCoordData;            // +0x1FEC
@@ -274,7 +265,7 @@ struct CORE_TOWN_RECORD
 extern CORE_CORE_TABLE g_coreTable;
 extern int g_townRecordCount;
 extern CORE_TOWN_RECORD g_townRecords[32];
-extern CORE_WORLD_BLOCK g_townWorldBlock;
+extern ENGINE_CAMERA_RECORD g_townWorldBlock;
 extern int g_loadingFrame;
 extern int g_lastLoadingTick;
 extern char g_pathLogic[4];
