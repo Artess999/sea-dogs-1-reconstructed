@@ -2,12 +2,13 @@
 #include "face.h"
 #include <string.h>
 #include "WS_BUTTON.h"
+#include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
 // The engine object the module registers itself with: api slot 0x34 in Init.
 // The caption height is a module-level float (0x10007908) and the widget
 // pointer another (0x10007900).
-static WIDGET_OBJECT *g_widget = 0;
+static ENGINE_FONT_DATA *g_widget = 0;
 static float g_height = 0.0f;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
@@ -95,7 +96,7 @@ BOOL WS_BUTTON::Init(void *api)
 
     memset(m_data, 0, sizeof(m_data));
 
-    g_widget = (WIDGET_OBJECT *)m_api->GetFont(0);
+    g_widget = (ENGINE_FONT_DATA *)m_api->GetFont(0);
 
     if (!g_widget)
         return 0;
@@ -120,10 +121,10 @@ void WS_BUTTON::SetText()
 
     if (flags & 0x80)
     {
-        WIDGET_OBJECT *widget = g_widget;
+        ENGINE_FONT_DATA *widget = g_widget;
 
         if (widget)
-            m_rect.bottom = (float)(widget->fontHeight) + m_rect.top;
+            m_rect.bottom = (float)(widget->m_fontHeight) + m_rect.top;
 
         if (flags & 2)
         {
@@ -133,7 +134,7 @@ void WS_BUTTON::SetText()
 
         if (flags & 4)
         {
-            long h = widget->fontHeight * 2 + 4;
+            long h = widget->m_fontHeight * 2 + 4;
             m_rect.bottom = (float)h + m_rect.bottom;
         }
     }
@@ -207,7 +208,7 @@ long WS_BUTTON::Realize(dword a, long b)
     }
 
     if ((m_10A8 & 4) && g_widget)
-        r.top = (float)(g_widget->fontHeight * 2) + r.top;
+        r.top = (float)(g_widget->m_fontHeight * 2) + r.top;
 
     if (m_108C == 1 || m_108C == 2)
     {
@@ -216,7 +217,7 @@ long WS_BUTTON::Realize(dword a, long b)
         box.left = r.left + 3.0f;
         box.right = r.right - 3.0f;
         box.top = r.top - 1.0f;
-        box.bottom = (float)g_widget->fontHeight + box.top + 1.0f;
+        box.bottom = (float)g_widget->m_fontHeight + box.top + 1.0f;
 
         dword state = m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)&old);
         m_service->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_ALWAYS);

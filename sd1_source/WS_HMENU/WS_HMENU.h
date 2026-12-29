@@ -8,6 +8,8 @@
 #include "vapi.h"
 #include "service.h"
 
+struct ENGINE_FONT_DATA;
+
 // Typed cursor over the message payload starting at message->reserved.
 // The vapi release entry (slot 0xB4): cdecl, api as its first stack argument.
 
@@ -49,7 +51,7 @@ public:
     char m_pad[0x74];         // +0x010 .. +0x083
     VAPI *m_api;              // +0x084
     SERVICE *m_service;       // +0x088
-    WIDGET_OBJECT *m_widget;  // +0x08C
+    ENGINE_FONT_DATA *m_widget;  // +0x08C
     long m_count;             // +0x090
     long m_current;           // +0x094
     WS_ROW m_rows[32];        // +0x098 .. +0x2197

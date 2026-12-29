@@ -2,6 +2,7 @@
 #include <math.h>
 #include <string.h>
 #include "WS_BACKGROUND.h"
+#include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
@@ -118,7 +119,7 @@ BOOL WS_BACKGROUND::Init(void *api)
     m_border = m_service->LoadTextureResource((dword) "sle\\border.tf");
 
     m_font = m_api->LoadFont("fonts\\_font12h.tf", "fonts\\_font12.tff");
-    m_widget = (WIDGET_OBJECT *)m_api->GetFont(m_font);
+    m_widget = (ENGINE_FONT_DATA *)m_api->GetFont(m_font);
 
     m_k = 0.0027f;
 
@@ -190,7 +191,7 @@ void WS_BACKGROUND::DrawFrame()
 
         RECT_F rect;
         rect.left = (m_area.right - m_area.left - (float)width) * 0.5f + m_area.left;
-        rect.top = (float)(m_widget->fontHeight / 2) + m_area.top + 1.0f;
+        rect.top = (float)(m_widget->m_fontHeight / 2) + m_area.top + 1.0f;
         rect.right = m_area.right;
         rect.bottom = m_area.bottom;
 
@@ -438,7 +439,7 @@ void WS_BACKGROUND::QuadBand()
     long h2 = 0;
 
     if (m_widget)
-        h2 = m_widget->fontHeight * 2;
+        h2 = m_widget->m_fontHeight * 2;
 
     m_face2[0].x = m_area.left;
     m_face2[0].y = m_area.top;

@@ -9,6 +9,8 @@
 #include "vapi.h"
 #include "service.h"
 
+struct ENGINE_FONT_DATA;
+
 // Common widget prefix: the id/counter fields the XWINDOWS manager uses to
 // identify and order the window objects. No new virtuals, so the v1 nine-slot
 // table is unchanged.
@@ -66,7 +68,7 @@ public:
     long m_altTexture;              // +0xA08
     long m_current;                 // +0xA0C
     long m_enabled;                 // +0xA10
-    WIDGET_OBJECT *m_widget;        // +0xA14
+    ENGINE_FONT_DATA *m_widget;     // +0xA14
 };
 
 #undef WS_BACKGROUND_HAS_CTOR

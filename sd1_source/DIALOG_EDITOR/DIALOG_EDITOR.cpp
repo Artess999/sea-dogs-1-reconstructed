@@ -1,12 +1,13 @@
 #include <windows.h>
 #include <string.h>
 #include "DIALOG_EDITOR.h"
+#include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format; it is reached through the interface's own table.
 
-static WIDGET_OBJECT *g_widget = 0;
+static ENGINE_FONT_DATA *g_widget = 0;
 static char *g_exit = " Exit ";
 static char g_status[0x104];
 
@@ -47,12 +48,12 @@ BOOL DIALOG_EDITOR::Init(void *api)
     unk_5E4 = 0;
     m_rebuild = 0;
 
-    g_widget = (WIDGET_OBJECT *)m_api->GetFont(0);
+    g_widget = (ENGINE_FONT_DATA *)m_api->GetFont(0);
 
     if (!g_widget)
         return 0;
 
-    m_fontHeight = g_widget->fontHeight;
+    m_fontHeight = g_widget->m_fontHeight;
 
     long screenSize[2];
     m_api->GetScreenSize(screenSize);

@@ -2,12 +2,13 @@
 #include "face.h"
 #include <string.h>
 #include "WS_PROGRESS.h"
+#include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
 // The two module-level slots the reference keeps in .data: the widget pointer
 // the layout code reads (only ever read in this module) and the caption height
 // Init computes from the screen width.
-static WIDGET_OBJECT *g_widget = 0;
+static ENGINE_FONT_DATA *g_widget = 0;
 static float g_height = 0.0f;
 
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
@@ -203,11 +204,11 @@ void WS_PROGRESS::SetText()
         if (flags & 2)
             m_rect.bottom = (float)m_height * 0.0054f + m_rect.bottom + 8.0f;
 
-        WIDGET_OBJECT *widget = g_widget;
+        ENGINE_FONT_DATA *widget = g_widget;
 
         if (widget && (flags & 4))
         {
-            float fontHeight = (float)widget->fontHeight;
+            float fontHeight = (float)widget->m_fontHeight;
 
             m_rect.bottom = fontHeight * 2 + m_rect.bottom + 4.0f;
         }

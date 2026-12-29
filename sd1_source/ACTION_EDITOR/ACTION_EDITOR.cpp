@@ -2,9 +2,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include "ACTION_EDITOR.h"
+#include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
-WIDGET_OBJECT *g_widget = 0;
+ENGINE_FONT_DATA *g_widget = 0;
 char g_fileName[260] = "";
 
 // ---------------------------------------------------------------------------
@@ -36,11 +37,11 @@ BOOL ACTION_EDITOR::Init(void *api)
     m_nameEdit = -1;
     m_wizardEdit = -1;
 
-    g_widget = (WIDGET_OBJECT *)m_api->GetFont(0);
+    g_widget = (ENGINE_FONT_DATA *)m_api->GetFont(0);
     if (!g_widget)
         return 0;
 
-    m_fontHeight = g_widget->fontHeight;
+    m_fontHeight = g_widget->m_fontHeight;
     m_api->GetScreenSize(screenSize);
     m_lineHeight = ((float)m_fontHeight * 2.0f) / screenSize[1];
     strcpy(m_name, g_defaultActionName);

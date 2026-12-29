@@ -2,6 +2,7 @@
 #include <math.h>
 #include <string.h>
 #include "XWINDOWS.h"
+#include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
 static char g_sleTan105Tf[] = "sle\\tan105.tf";
@@ -111,7 +112,7 @@ BOOL WS_BACKGROUND::Init(void *api)
     m_border = m_service->LoadTextureResource((dword)g_sleBorderTf);
 
     m_font = 0;
-    m_widget = (WIDGET_OBJECT *)m_api->GetFont(0);
+    m_widget = (ENGINE_FONT_DATA *)m_api->GetFont(0);
 
     if (!m_widget)
         return 0;
@@ -183,7 +184,7 @@ void WS_BACKGROUND::DrawFrame()
 
         RECT_F rect;
         rect.left = (m_area.right - m_area.left - (float)width) * 0.5f + m_area.left;
-        rect.top = (float)(m_widget->fontHeight / 2) + m_area.top + 1.0f;
+        rect.top = (float)(m_widget->m_fontHeight / 2) + m_area.top + 1.0f;
         rect.right = m_area.right;
         rect.bottom = m_area.bottom;
 
@@ -397,7 +398,7 @@ void WS_BACKGROUND::QuadBand()
     m_face[5].x = m_area.right;
     m_face[5].y = m_area.bottom;
 
-    float h2 = (float)(m_widget->fontHeight * 2);
+    float h2 = (float)(m_widget->m_fontHeight * 2);
 
     m_face2[0].x = m_area.left;
     m_face2[0].y = m_area.top;

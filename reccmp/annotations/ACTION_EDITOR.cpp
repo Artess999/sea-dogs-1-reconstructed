@@ -1062,7 +1062,7 @@ char g_pathJoinFormatUnused5[6];
 // GLOBAL: ACTION_EDITOR 0x1000aadc
 char g_questPathFormatLoad[6];
 // GLOBAL: ACTION_EDITOR 0x1000b3a4
-WIDGET_OBJECT * g_widget;
+ENGINE_FONT_DATA * g_widget;
 // GLOBAL: ACTION_EDITOR 0x1000b3a8
 char g_fileName[260];
 

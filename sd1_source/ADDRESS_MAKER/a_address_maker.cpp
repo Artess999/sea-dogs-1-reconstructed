@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <string.h>
 #include "ADDRESS_MAKER.h"
+#include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
 // The nine rows of the first list, in the order Init adds them.
@@ -8,7 +9,7 @@ static char *g_addrTypes[] = {"void",     "On board", "Outdoor",    "Tavern", "S
                               "Shipyard", "Townhall", "Reflection", "Fort"};
 
 // The engine widget (api slot 0x34) the caption height is read from.
-static WIDGET_OBJECT *g_widget = 0;
+static ENGINE_FONT_DATA *g_widget = 0;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -45,7 +46,7 @@ BOOL ADDRESS_MAKER::Init(void *api)
     m_api->LoadFont("fonts\\_font12.tf", "fonts\\_font12.tff");
 
     m_echoEnabled = 0;
-    g_widget = (WIDGET_OBJECT *)m_api->GetFont(0);
+    g_widget = (ENGINE_FONT_DATA *)m_api->GetFont(0);
 
     if (!g_widget)
         return 0;
@@ -53,7 +54,7 @@ BOOL ADDRESS_MAKER::Init(void *api)
     long screenSize[2];
     m_api->GetScreenSize(screenSize);
 
-    long fontHeight = g_widget->fontHeight;
+    long fontHeight = g_widget->m_fontHeight;
     long height = 11 * (fontHeight + 4);
     float lineH = (float)height / screenSize[1];
 

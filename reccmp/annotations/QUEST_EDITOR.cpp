@@ -1125,7 +1125,7 @@ char g_questPathFormatRecordRead[6];
 // GLOBAL: QUEST_EDITOR 0x1000c4a0
 QUEST_RECORD g_record;
 // GLOBAL: QUEST_EDITOR 0x1000c5b0
-WIDGET_OBJECT * g_widget;
+ENGINE_FONT_DATA * g_widget;
 // GLOBAL: QUEST_EDITOR 0x1000c5b4
 char g_textBuffer[0x104];
 // GLOBAL: QUEST_EDITOR 0x1000c6b8

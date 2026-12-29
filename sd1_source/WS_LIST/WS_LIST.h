@@ -9,6 +9,8 @@
 #include "vapi.h"
 #include "service.h"
 
+struct ENGINE_FONT_DATA;
+
 // Typed cursor over the message payload starting at message->reserved.
 class WS_LIST : public Entity
 {
@@ -71,7 +73,7 @@ public:
     long m_delayCounter;              // +0x28424
     long m_inside;                    // +0x28428
     long m_enabled;                   // +0x2842C
-    WIDGET_OBJECT *m_widget;          // +0x28430
+    ENGINE_FONT_DATA *m_widget;       // +0x28430
 };
 
 #endif

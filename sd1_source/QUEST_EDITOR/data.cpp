@@ -677,6 +677,6 @@ char g_questPathFormatRecordRead[6] = "%s\\%s";
 
 // Zero-initialized module globals.
 QUEST_RECORD g_record;
-WIDGET_OBJECT *g_widget = 0;
+ENGINE_FONT_DATA *g_widget = 0;
 char g_textBuffer[0x104] = "";
 QUEST_FILE g_questFile;

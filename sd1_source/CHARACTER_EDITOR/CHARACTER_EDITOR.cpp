@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "CHARACTER_EDITOR.h"
+#include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
@@ -43,11 +44,11 @@ BOOL CHARACTER_EDITOR::Init(void *api)
     memset(m_values, 0, sizeof(m_values));
     strcpy(m_name, g_strNone);
 
-    WIDGET_OBJECT *widget = (WIDGET_OBJECT *)m_api->GetFont(0);
+    ENGINE_FONT_DATA *widget = (ENGINE_FONT_DATA *)m_api->GetFont(0);
     if (!widget)
         return 0;
 
-    long fontHeight = widget->fontHeight;
+    long fontHeight = widget->m_fontHeight;
     long size[2];
     m_api->GetScreenSize(size);
     float lineH = ((float)fontHeight * 2.0f) / size[1];

@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <string.h>
 #include "XWINDOWS.h"
+#include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
 static char g_slineTf[] = "sline.tf";
@@ -43,7 +44,7 @@ BOOL WS_LIST::Init(void *api)
     m_font = 0;
     m_count = 0;
 
-    m_widget = (WIDGET_OBJECT *)m_api->GetFont(0);
+    m_widget = (ENGINE_FONT_DATA *)m_api->GetFont(0);
 
     if (!m_widget)
         return 0;
@@ -334,7 +335,7 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
             memset(&m_upRect, 0, sizeof(m_upRect));
             memset(&m_downRect, 0, sizeof(m_downRect));
 
-            float height2 = (float)(m_widget->fontHeight * 2);
+            float height2 = (float)(m_widget->m_fontHeight * 2);
             m_upRect.right = height2;
             m_upRect.bottom = height2 - m_rowHeight * 2.0f;
             m_downRect.right = height2 - m_rowHeight;
@@ -346,22 +347,22 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
 
             float avail = m_rect.bottom - m_rect.top - (m_rowHeight + m_rowHeight);
             if (m_flags & 4)
-                avail = avail - (float)(m_widget->fontHeight * 2);
+                avail = avail - (float)(m_widget->m_fontHeight * 2);
 
-            if (m_widget->fontHeight > 0)
-                m_visibleRows = (long)(avail / (float)(m_widget->fontHeight + 4));
+            if (m_widget->m_fontHeight > 0)
+                m_visibleRows = (long)(avail / (float)(m_widget->m_fontHeight + 4));
 
             for (long i = 0; i < m_visibleRows; ++i)
             {
                 m_rowRects[i].left = m_rect.left + m_rowHeight;
                 m_rowRects[i].right = m_rect.right - m_rowHeight;
-                m_rowRects[i].top = (float)(i * (m_widget->fontHeight + 4)) + m_rect.top + 4.0f;
-                m_rowRects[i].bottom = (float)m_widget->fontHeight + m_rowRects[i].top + 4.0f;
+                m_rowRects[i].top = (float)(i * (m_widget->m_fontHeight + 4)) + m_rect.top + 4.0f;
+                m_rowRects[i].bottom = (float)m_widget->m_fontHeight + m_rowRects[i].top + 4.0f;
 
                 if (m_flags & 4)
                 {
-                    m_rowRects[i].top = (float)(m_widget->fontHeight * 2) + m_rowRects[i].top;
-                    m_rowRects[i].bottom = (float)(m_widget->fontHeight * 2) + m_rowRects[i].bottom;
+                    m_rowRects[i].top = (float)(m_widget->m_fontHeight * 2) + m_rowRects[i].top;
+                    m_rowRects[i].bottom = (float)(m_widget->m_fontHeight * 2) + m_rowRects[i].bottom;
                 }
             }
             return 0;

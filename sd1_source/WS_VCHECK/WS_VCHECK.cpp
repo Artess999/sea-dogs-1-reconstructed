@@ -2,11 +2,12 @@
 #include <math.h>
 #include <string.h>
 #include "WS_VCHECK.h"
+#include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
 // The engine object the module registers itself with: api slot 0x34 in Init.
 // DrawList refuses to run until it is set.
-static WIDGET_OBJECT *g_widget = 0;
+static ENGINE_FONT_DATA *g_widget = 0;
 
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format ("l", "ll", "s", "lsl"); it is reached through the
@@ -28,7 +29,7 @@ BOOL WS_VCHECK::Init(void *api)
     m_font = 0;
     m_count = 0;
 
-    g_widget = (WIDGET_OBJECT *)m_api->GetFont(0);
+    g_widget = (ENGINE_FONT_DATA *)m_api->GetFont(0);
 
     if (!g_widget)
         return 0;
@@ -295,7 +296,7 @@ long WS_VCHECK::ProcessMessage(LPBYTE pData)
             m_pos[m_count].left = m_rowHeight + m_area.left;
             m_pos[m_count].right = m_area.right - m_rowHeight;
 
-            long fontHeight = g_widget->fontHeight;
+            long fontHeight = g_widget->m_fontHeight;
 
             m_pos[m_count].top = (float)((fontHeight + 4) * m_count) + m_area.top + 4.0f;
             m_pos[m_count].bottom = (float)fontHeight + m_pos[m_count].top + 4.0f;

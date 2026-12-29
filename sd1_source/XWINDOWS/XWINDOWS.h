@@ -9,6 +9,8 @@
 #include "vapi.h"
 #include "service.h"
 
+struct ENGINE_FONT_DATA;
+
 // Typed cursor over the message payload starting at message->reserved.
 #define WS_BACKGROUND_HAS_CTOR
 #include "ws_background_types.h"
@@ -73,7 +75,7 @@ public:
     long m_delayCounter;              // +0x541C
     long m_inside;                    // +0x5420
     long m_enabled;                   // +0x5424
-    WIDGET_OBJECT *m_widget;          // +0x5428
+    ENGINE_FONT_DATA *m_widget;       // +0x5428
     WS_BACKGROUND *m_bgChild;         // +0x542C
 };
 

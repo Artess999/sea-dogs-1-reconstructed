@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <string.h>
 #include "WS_HMENU.h"
+#include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
 // The row height the module caches from the screen width in Init.
@@ -99,12 +100,12 @@ BOOL WS_HMENU::Init(void *api)
     m_handle = 0;
     m_current = -1;
 
-    m_widget = (WIDGET_OBJECT *)m_api->GetFont(0);
+    m_widget = (ENGINE_FONT_DATA *)m_api->GetFont(0);
 
     if (!m_widget)
         return 0;
 
-    m_height = (float)m_widget->fontHeight;
+    m_height = (float)m_widget->m_fontHeight;
 
     m_bg = (long)m_api->CreateEntityDefault("ws_background", 0x40, 0);
 
@@ -185,7 +186,7 @@ long WS_HMENU::Realize(dword a, long b)
 void WS_HMENU::Layout()
 {
     if ((m_flags & 0x80) && m_widget)
-        m_rect.bottom = (float)(m_widget->fontHeight * 2) + m_rect.top;
+        m_rect.bottom = (float)(m_widget->m_fontHeight * 2) + m_rect.top;
 
     m_top = m_rect.top;
 
@@ -193,7 +194,7 @@ void WS_HMENU::Layout()
         m_top += (double)m_size[1] * 0.0027 + 4.0;
 
     if ((m_flags & 4) && m_widget)
-        m_top = (float)(m_widget->fontHeight * 2) + m_top;
+        m_top = (float)(m_widget->m_fontHeight * 2) + m_top;
 
     float x = m_rect.left + ((m_flags & 2) ? (double)m_size[0] * 0.0027 + 4.0 : 0.0);
 

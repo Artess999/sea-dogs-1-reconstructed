@@ -1,11 +1,12 @@
 #include <windows.h>
 #include <string.h>
 #include "WS_EDITSTRING.h"
+#include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
 // The engine widget the caption font is measured from; Init caches it and the
 // screen-scaled row height next to it.
-static WIDGET_OBJECT *g_widget = 0;
+static ENGINE_FONT_DATA *g_widget = 0;
 static float g_rowHeight = 0;
 
 // vapi slot 0xB8: the cdecl command/event entry, api as its first stack
@@ -62,7 +63,7 @@ BOOL WS_EDITSTRING::Init(void *api)
 
     m_limit = 0x1000;
 
-    g_widget = (WIDGET_OBJECT *)m_api->GetFont(0);
+    g_widget = (ENGINE_FONT_DATA *)m_api->GetFont(0);
 
     m_bg = (long)m_api->CreateEntityDefault("ws_background", m_type - 1, 0);
 
@@ -108,7 +109,7 @@ long WS_EDITSTRING::Realize(dword, long)
         drawRect.top = drawRect.top + (float)m_size[1] * m_scale + 4.0f;
 
     if ((m_flags & 4) && g_widget)
-        drawRect.top = (float)(g_widget->fontHeight * 2) + drawRect.top;
+        drawRect.top = (float)(g_widget->m_fontHeight * 2) + drawRect.top;
 
     drawRect.right = drawRect.right - 4.0f;
 
@@ -160,13 +161,13 @@ void WS_EDITSTRING::Layout()
     if (m_flags & 0x80)
     {
         if (g_widget)
-            m_rect.bottom = (float)g_widget->fontHeight + m_rect.top;
+            m_rect.bottom = (float)g_widget->m_fontHeight + m_rect.top;
 
         if (m_flags & 2)
             m_rect.bottom = (float)m_size[1] * m_scale * 2.0f + m_rect.bottom + 8.0f;
 
         if (m_flags & 4)
-            m_rect.bottom = (float)(g_widget->fontHeight * 2 + 4) + m_rect.bottom;
+            m_rect.bottom = (float)(g_widget->m_fontHeight * 2 + 4) + m_rect.bottom;
     }
 
     if (m_flags & 0x100)

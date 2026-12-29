@@ -3,11 +3,12 @@
 #include <math.h>
 #include <string.h>
 #include "WS_SLIDER.h"
+#include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
 // The two module-level slots the reference keeps in .data: the widget pointer
 // the layout code reads and the height Init computes from the screen width.
-static WIDGET_OBJECT *g_widget = 0;
+static ENGINE_FONT_DATA *g_widget = 0;
 static float g_height = 0.0f;
 
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
@@ -49,7 +50,7 @@ BOOL WS_SLIDER::Init(void *api)
     m_texture = INVALID_TEXTURE;
     m_owner = 0;
 
-    g_widget = (WIDGET_OBJECT *)m_api->GetFont(0);
+    g_widget = (ENGINE_FONT_DATA *)m_api->GetFont(0);
 
     if (!g_widget)
         return 0;
@@ -138,7 +139,7 @@ void WS_SLIDER::Draw()
     }
 
     if ((m_flags & 4) && g_widget)
-        rect.top += (float)(g_widget->fontHeight * 2);
+        rect.top += (float)(g_widget->m_fontHeight * 2);
 
     float barTop = (rect.bottom - rect.top) * 0.5f + rect.top - g_height * 2.0f;
     float barBottom = g_height * 4.0f + barTop;
@@ -277,7 +278,7 @@ void WS_SLIDER::SetText()
 
     if ((flags & 0x80) && g_widget)
     {
-        long fontHeight = g_widget->fontHeight;
+        long fontHeight = g_widget->m_fontHeight;
 
         m_rect.bottom = (float)fontHeight + m_rect.top;
 

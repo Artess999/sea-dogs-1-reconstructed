@@ -182,7 +182,7 @@ therefore counts: 90.25 -> 90.39 (and 90.58 after the band pass).
 `WS_BACKGROUND::Init` (0x10001160, 656 B) is raw 100.00. The source now uses
 `memset(&m_area, 0, sizeof(m_area))` (which VC6 inlines as the reference's
 `lea ecx,[esi+0xA0]; xor eax,eax; mov [ecx]...` four-dword clear),
-`m_widget = (WIDGET_OBJECT *)m_api->GetFont(m_font)` (the reference pushes the
+`m_widget = (ENGINE_FONT_DATA *)m_api->GetFont(m_font)` (the reference pushes the
 `LoadFont` result `eax` into `[edx+0x34]`, not 0; the pseudocode also passes
 `v22`/m_font), and the module row carries `/Ow` (`tools/recon/targets.json`).
 `/Ow` removes the store/load alias edge that kept the texture-call setup after
