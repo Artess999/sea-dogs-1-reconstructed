@@ -23,7 +23,7 @@ static inline float NormalizeAngleF(float angle)
     return angle;
 }
 
-static inline float BearingRaw(float fromZ, float fromX, float toZ, float toX)
+static inline float BearingRaw(float toX, float toZ, float fromX, float fromZ)
 {
     float xShift = toX - fromX;
     float zShift = toZ - fromZ;
@@ -32,7 +32,7 @@ static inline float BearingRaw(float fromZ, float fromX, float toZ, float toX)
     float slope = zShift / xShift;
     float direction;
     if (toX > fromX)
-        direction = (float)(1.570796326794897 - atan(slope));
+        direction = (float)(1.5707963267948966 - atan(slope));
     else
         direction = (float)(4.71238898038469 - atan(slope));
     return (float)(direction - 3.141592653589793);
@@ -244,8 +244,8 @@ void CANNON::Fire()
                     targetSpan = zDisplacement * zDisplacement + dx * dx;
 
                     shotAngle = NormalizeAngleF(sourceEntity->m_yaw
-                                                - BearingRaw(targetEntity->m_posZ, targetEntity->m_posX,
-                                                             sourceEntity->m_posZ, sourceEntity->m_posX));
+                                                - BearingRaw(sourceEntity->m_posX, sourceEntity->m_posZ,
+                                                             targetEntity->m_posX, targetEntity->m_posZ));
                     bort = GetBortFromAngleForShip(shotAngle);
                     if (bort < 0)
                         continue;
@@ -290,7 +290,7 @@ void CANNON::Fire()
                         <= 1.0f)
                     {
                         struckObject = ((CANNON_ENTITY *)m_api->GetEntity(traceOut[0]))->m_ship;
-                        if (struckObject && isEnemy((long)struckObject->m_profile.m_nodeHandle))
+                        if (struckObject && isEnemy(struckObject->m_profile.m_nodeHandle))
                         {
                             if (targetSpan <= m_borts[bort].m_targetDistance)
                             {
@@ -305,8 +305,8 @@ void CANNON::Fire()
                                     m_borts[bort].aim.y = 0.0f;
 
                                 m_borts[bort].m_yaw =
-                                    NormalizeAngleF(BearingRaw(targetEntity->m_posZ, targetEntity->m_posX,
-                                                               sourceEntity->m_posZ, sourceEntity->m_posX));
+                                    NormalizeAngleF(BearingRaw(sourceEntity->m_posX, sourceEntity->m_posZ,
+                                                               targetEntity->m_posX, targetEntity->m_posZ));
                                 for (iterIdx = 0; iterIdx < m_cannonCount; ++iterIdx)
                                 {
                                     if (m_guns[iterIdx].m_bort == bort)
@@ -340,8 +340,8 @@ void CANNON::Fire()
                             fortDistance = zDisplacement * zDisplacement + dx * dx;
                             shotAngle =
                                 NormalizeAngleF(sourceEntity->m_yaw
-                                                - BearingRaw(m_fortShots[iterIdx].pos.z, m_fortShots[iterIdx].pos.x,
-                                                             sourceEntity->m_posZ, sourceEntity->m_posX));
+                                                - BearingRaw(sourceEntity->m_posX, sourceEntity->m_posZ,
+                                                             m_fortShots[iterIdx].pos.x, m_fortShots[iterIdx].pos.z));
                             bort = GetBortFromAngleForShip(shotAngle);
                             if (bort < 0)
                                 continue;
@@ -358,8 +358,8 @@ void CANNON::Fire()
                             m_borts[bort].aim = *(CVECTOR *)&m_fortShots[iterIdx];
                             m_borts[bort].aim.y += 0.05f;
                             m_borts[bort].m_yaw =
-                                NormalizeAngleF(BearingRaw(m_fortShots[iterIdx].pos.z, m_fortShots[iterIdx].pos.x,
-                                                           sourceEntity->m_posZ, sourceEntity->m_posX));
+                                NormalizeAngleF(BearingRaw(sourceEntity->m_posX, sourceEntity->m_posZ,
+                                                           m_fortShots[iterIdx].pos.x, m_fortShots[iterIdx].pos.z));
                             didFire = 1;
                             for (index = 0; index < m_cannonCount; ++index)
                             {
@@ -381,7 +381,7 @@ void CANNON::Fire()
 
             if (m_ship->m_profile.m_isPlayer == 1 && !didFire && m_manualAim)
             {
-                rawBearingAngle = BearingRaw(m_matrix.m[14], m_matrix.m[12], m_aimPointZ, m_aimPointX);
+                rawBearingAngle = BearingRaw(m_aimPointX, m_aimPointZ, m_matrix.m[12], m_matrix.m[14]);
                 yaw = NormalizeAngleF(cameraObj->m_axisY - m_angles.y);
                 bort = GetBortFromAngle(yaw);
                 if (m_gunReadyTimer <= 0 && bort >= 0 && m_borts[bort].m_reloadTimer > 0
@@ -390,86 +390,85 @@ void CANNON::Fire()
                     m_gunReadyTimer = 4000;
                     m_soundService->PlaySoundByName("gnr", 0, 0);
                 }
-                if (bort < 0)
+                if (bort >= 0)
                 {
-                    CalculateAllSkills();
-                    return;
-                }
-                if (m_borts[bort].m_reloadTimer > 0 && shells != 0)
-                {
-                    CalculateAllSkills();
-                    return;
-                }
-                radius = (float)(sqrt(GetMaximumDistance()) * 0.5);
-                m_borts[bort].aim.x = (float)(cos(1.5707963267948966 - cameraObj->m_axisY) * radius + m_matrix.m[12]);
-                m_borts[bort].aim.y = 0.1f;
-                m_borts[bort].aim.z = (float)(sin(1.5707963267948966 - cameraObj->m_axisY) * radius + m_matrix.m[14]);
-                m_borts[bort].m_pitch = NormalizeAngleF(cameraObj->m_axisX);
-                if (m_manualAim)
-                    m_borts[bort].m_yaw = NormalizeAngleF(rawBearingAngle + 3.141592653589793);
-                else
-                    m_borts[bort].m_yaw = NormalizeAngleF(cameraObj->m_axisY);
-                m_borts[bort].m_roll = NormalizeAngleF(cameraObj->m_axisZ);
-                for (index = 0; index < m_cannonCount; ++index)
-                {
-                    if (m_guns[index].m_bort == bort)
+                    if (m_borts[bort].m_reloadTimer <= 0 || shells == 0)
                     {
-                        didFire = 1;
-                        m_guns[index].m_firing = 1;
-                        m_guns[index].m_timer = rand() % m_fireDelayMax;
-                    }
-                }
-                if (m_aimTargetId >= 0)
-                {
-                    target = (CANNON_ENTITY *)m_api->GetEntity((dword)m_aimTargetId);
-                    if (target)
-                    {
-                        targetShipData = target->m_ship;
-                        if (m_teamFlags && targetShipData)
+                        radius = (float)(sqrt(GetMaximumDistance()) * 0.5);
+                        m_borts[bort].aim.x =
+                            (float)(cos(1.5707963267948966 - cameraObj->m_axisY) * radius + m_matrix.m[12]);
+                        m_borts[bort].aim.y = 0.1f;
+                        m_borts[bort].aim.z =
+                            (float)(sin(1.5707963267948966 - cameraObj->m_axisY) * radius + m_matrix.m[14]);
+                        m_borts[bort].m_pitch = NormalizeAngleF(cameraObj->m_axisX);
+                        if (m_manualAim)
+                            m_borts[bort].m_yaw = NormalizeAngleF(rawBearingAngle + 3.141592653589793);
+                        else
+                            m_borts[bort].m_yaw = NormalizeAngleF(cameraObj->m_axisY);
+                        m_borts[bort].m_roll = NormalizeAngleF(cameraObj->m_axisZ);
+                        for (index = 0; index < m_cannonCount; ++index)
                         {
-                            targetNation = targetShipData->m_profile.m_nation;
-                            m_teamFlags[targetNation] = 2;
-                        }
-                        myNation = m_ship->m_profile.m_nation;
-                        if (myNation != 1)
-                        {
-                            targetSide = targetShipData->m_profile.m_nation;
-                            if (targetSide == myNation)
+                            if (m_guns[index].m_bort == bort)
                             {
-                                shipIdentifier = targetShipData->m_profile.m_nodeHandle;
-                                if (!isFriend((long)shipIdentifier))
-                                {
-                                    sprintf(buffer, "FlagShip_%s",
-                                            m_world.m_nations[targetShipData->m_profile.m_nation].m_name);
-                                    VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 0x323, 5, 0, "s", strlen(buffer) + 1,
-                                                                     buffer);
-                                    ship = m_ship;
-                                    ship->m_profile.m_nation = 1;
-                                    shipId = ship->m_profile.m_nodeHandle;
-                                    if (shipId >= 0)
-                                        VAPI_SEND_MESSAGE_OF(m_dispatch2)(m_dispatch2, 0x669, shipId, 0, 0);
-                                    for (index = 1; index < 8; ++index)
-                                    {
-                                        allyVessel = m_ship->m_children[index];
-                                        if (allyVessel)
-                                        {
-                                            allyVessel->m_profile.m_nation = 1;
-                                            friendlyObjectId = allyVessel->m_profile.m_nodeHandle;
-                                            if (friendlyObjectId >= 0)
-                                                VAPI_SEND_MESSAGE_OF(m_dispatch2)(m_dispatch2, 0x669, friendlyObjectId,
-                                                                                  0, 0);
-                                        }
-                                    }
-                                    m_api->Send_Message(14, (int)m_api->FindEntityByName("squad_control", 0), 0, 0);
-                                }
+                                didFire = 1;
+                                m_guns[index].m_firing = 1;
+                                m_guns[index].m_timer = rand() % m_fireDelayMax;
                             }
                         }
+                        if (m_aimTargetId >= 0)
+                        {
+                            target = (CANNON_ENTITY *)m_api->GetEntity((dword)m_aimTargetId);
+                            if (target)
+                            {
+                                targetShipData = target->m_ship;
+                                if (m_teamFlags && targetShipData)
+                                {
+                                    targetNation = targetShipData->m_profile.m_nation;
+                                    m_teamFlags[targetNation] = 2;
+                                }
+                                myNation = m_ship->m_profile.m_nation;
+                                if (myNation != 1)
+                                {
+                                    targetSide = targetShipData->m_profile.m_nation;
+                                    if (targetSide == myNation)
+                                    {
+                                        shipIdentifier = targetShipData->m_profile.m_nodeHandle;
+                                        if (!isFriend((long)shipIdentifier))
+                                        {
+                                            sprintf(buffer, "FlagShip_%s",
+                                                    m_world.m_nations[targetShipData->m_profile.m_nation].m_name);
+                                            VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 0x323, 5, 0, "s",
+                                                                             strlen(buffer) + 1, buffer);
+                                            ship = m_ship;
+                                            ship->m_profile.m_nation = 1;
+                                            shipId = ship->m_profile.m_nodeHandle;
+                                            if (shipId >= 0)
+                                                VAPI_SEND_MESSAGE_OF(m_dispatch2)(m_dispatch2, 0x669, shipId, 0, 0);
+                                            for (index = 1; index < 8; ++index)
+                                            {
+                                                allyVessel = m_ship->m_children[index];
+                                                if (allyVessel)
+                                                {
+                                                    allyVessel->m_profile.m_nation = 1;
+                                                    friendlyObjectId = allyVessel->m_profile.m_nodeHandle;
+                                                    if (friendlyObjectId >= 0)
+                                                        VAPI_SEND_MESSAGE_OF(m_dispatch2)(m_dispatch2, 0x669,
+                                                                                          friendlyObjectId, 0, 0);
+                                                }
+                                            }
+                                            m_api->Send_Message(14, (int)m_api->FindEntityByName("squad_control", 0), 0,
+                                                                0);
+                                        }
+                                    }
+                                }
+                            }
+                            manualSignal = (dword)m_api->Send_Event_For_Reply(2007, m_ship->m_profile.m_nodeHandle, 0,
+                                                                              "ll", 5, m_aimTargetId);
+                            manualEntity = (CANNON_ENTITY *)m_api->GetEntity((dword)m_planeId);
+                            if (manualEntity)
+                                manualEntity->ProcessMessage((LPBYTE)manualSignal);
+                        }
                     }
-                    manualSignal = (dword)m_api->Send_Event_For_Reply(2007, m_ship->m_profile.m_nodeHandle, 0, "ll", 5,
-                                                                      m_aimTargetId);
-                    manualEntity = (CANNON_ENTITY *)m_api->GetEntity((dword)m_planeId);
-                    if (manualEntity)
-                        manualEntity->ProcessMessage((LPBYTE)manualSignal);
                 }
             }
         }

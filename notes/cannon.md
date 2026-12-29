@@ -26,7 +26,7 @@ Second pass (2026-12-19) focused on the low source-shape rows:
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.89%**, Progress **98.89%**, Implemented **100.00% (70 / 70)** |
+| `reccmp --nolib` | Accuracy **98.91%**, Progress **98.91%**, Implemented **100.00% (70 / 70)** |
 | exact rows | **64 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 6 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **213 variables, 0 issues** (all module strings, month tables, `g_log`, `g_keyTable`, `_TI1H` MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -229,7 +229,7 @@ recompiled PDB) (with the existing
 
 Current open rows (6), `Accuracy` per row:
 
-1. `CANNON::Fire` **71.25** - recovered the shared file-local inline
+1. `CANNON::Fire` **72.76** - recovered the shared file-local inline
    `NormalizeAngleF`/`BearingRaw` source shapes (the latter matching
    `d_actions.cpp` including the final `- pi`), corrected the target/fort
    `GetBortFromAngleForShip` calls, moved `bort`/`buffer` to function scope,
@@ -241,22 +241,38 @@ Current open rows (6), `Accuracy` per row:
    (`?GetMaximumDistance@CANNON@@QAEMJ@Z`) are now corrected.  Removed the
    invented FE locals (`gunportData`, `barrelNode`, `lookAzimuth`, `squadId`)
    in favour of the reference direct `m_borts[bort]`/`m_guns[...]` expressions
-   and inlined calls; BearingRaw parameters/call arguments are Z-before-X so
-   the target/fort inline argument copies match.  All 40 non-catch locals are
-   declared at the top of one nested try block with semantic hash-bucket names
-   and declaration order reproducing the reference FE layout: try scope
-   `-0x118..-0x140` (including the `-0x128` filler slot via `myNation`) and the
-   target FE slots `dz=-0x184`, `dist2=-0x18C`, `struckObject=-0x194`,
-   `dx=-0x1C0`, `filterSize=-0x1D0`, `bufferHitB=-0x1DC`,
-   `endPoint=-0x1F8..-0x200` are exact.  Our FE region is 60 slots
-   (`frame 0x348`) vs the reference 92 slots (`0x3F8`); the 32 remaining slots
-   are the reference's unaccessed FE holes (and the dead `var_190`
-   GetMaximumDistance store).  Reproducing them would require unused filler
-   locals, forbidden by the style rules, so the post-catch C2 temp slots stay
-   shifted by `0x80` (e.g. reference `var_3C4` vs our `var_314`) and the
-   remaining diffs are register allocation around `bort`/`edi` (bort reload),
-   inline helper spill order, the ternary knippels lift branch, and the
-   nation-block dead temp stores.
+   and inlined calls.  All 40 non-catch locals are declared at the top of one
+   nested try block with semantic hash-bucket names and declaration order
+   reproducing the reference FE layout: try scope `-0x118..-0x140` (including
+   the `-0x128` filler slot via `myNation`) and the target FE slots
+   `dz=-0x184`, `dist2=-0x18C`, `struckObject=-0x194`, `dx=-0x1C0`,
+   `filterSize=-0x1D0`, `bufferHitB=-0x1DC`, `endPoint=-0x1F8..-0x200` are
+   exact.  Further recovered source shapes: `BearingRaw` is declared in the
+   reversed `(toX, toZ, fromX, fromZ)` order (and all five call sites pass
+   `(toX, toZ, fromX, fromZ)`); this matches the reference inline parameter
+   home orientation and argument-copy order for the aim/manual calls, and the
+   PI/2 literal is the exact `1.5707963267948966` double (fixing every `fsubr`
+   operand).  The manual-aim early `CalculateAllSkills(); return;` exits were
+   rewritten as nested `if (bort >= 0) { if (reloadTimer <= 0 || shells == 0)
+   { ... } }`, so every manual-aim exit shares the single reference final
+   `CalculateAllSkills()` tail instead of emitting a duplicate cold call and
+   epilogue.  The redundant `(long)` cast on the struck-object nodeHandle was
+   removed.  Our FE region is 60 slots (`frame 0x344`) vs the reference 92
+   slots (`0x3F8`); the 32 remaining slots are the reference's unaccessed FE
+   holes (and the dead `var_190` GetMaximumDistance store).  Reproducing them
+   would require unused filler locals, forbidden by the style rules, so the
+   post-catch C2 temp slots stay shifted by `0x80` (e.g. reference `var_3C4`
+   vs our `var_310`) and the BearingRaw parameter slots by `0x84`.  Remaining
+   diffs (8 groups): register allocation around `bort`/`edi` (bort reload and
+   the extra `jmp` in the `m_gunReadyTimer` branch), the reference's inline
+   `GetShipNation`/`GetShipFlagId` helper temp stores vs our named locals in
+   the nation/squad block (adding those helpers as inline calls increased the
+   cold temp frame and lowered the row), the ternary knippels lift branch
+   (reference conditional `fadd dword [0.2f]`; a local float adds an EH frame
+   home and lowers the row), `shipSource`/`targetEnd` field-copy order
+   (`x,z,y` vs `x,y,z`), the fort-loop `mov ebx,eax` placement, and the
+   first/fort BearingRaw argument-copy order.  All semantic statements,
+   branches, calls, events and formulas match.
 2. `CANNON::isEnemy` **88.89** - recovered with file-local inline
    `GetShipNation`/`GetShipFlagId` helpers (the 12 inlined field-load temps
    `-0x44..-0x70`), top-level `try` locals ordered to the reference VC6
