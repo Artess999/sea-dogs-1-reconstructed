@@ -142,7 +142,7 @@ long FAKEL2::ProcessMessage(LPBYTE pData)
 
     head = ((MESSAGE_CURSOR *)pData)->head;
 
-    if (head.type == 0x0E)
+    if (head.type == MSG_ENGINE_SET_DATA)
     {
         FAKEL2_FRAME *frame;
         CVECTOR colour;

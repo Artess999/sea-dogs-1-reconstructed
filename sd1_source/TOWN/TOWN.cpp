@@ -307,7 +307,7 @@ long TOWN::ProcessMessage(LPBYTE pData)
     g_uiManager.Notify(pData);
     switch ((int)head.type)
     {
-        case 14:
+        case MSG_ENGINE_SET_DATA:
         {
             message = ((MESSAGE_PAYLOAD_STRING *)message)->text;
             g_unk_1F550 = 0;
@@ -328,14 +328,14 @@ long TOWN::ProcessMessage(LPBYTE pData)
             }
             break;
         }
-        case 23:
+        case MSG_ENGINE_DEACTIVATE_INTERFACE:
             g_soundApi->SetMasterVolume(1.0f);
             g_playerShip = 0;
             if (g_activeScreen >= 0)
             {
                 if (g_activeScreen == 15)
                 {
-                    VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 3002, 5, 0, 0);
+                    VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, MSG_CORE_RETURN_TO_MAIN_MENU, 5, 0, 0);
                 }
                 else
                 {
@@ -363,7 +363,7 @@ int __fastcall TWN_SwitchScreen(int index)
     {
         if (index == 15)
         {
-            return (int)VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 3002, 5, 0, 0);
+            return (int)VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, MSG_CORE_RETURN_TO_MAIN_MENU, 5, 0, 0);
         }
         g_screenSwitchPending = 1;
         g_requestedScreen = index;

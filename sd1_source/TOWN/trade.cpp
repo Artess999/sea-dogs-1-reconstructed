@@ -708,7 +708,7 @@ BOOL TWN_TRADE::OnNotify(void *message)
     if (!message)
         return 0;
     MESSAGE_HEAD msg = reinterpret_cast<MESSAGE *>(message)->head;
-    if (msg.type == 23)
+    if (msg.type == MSG_ENGINE_DEACTIVATE_INTERFACE)
         m_fleetShipIndex = 0;
     return 1;
 }

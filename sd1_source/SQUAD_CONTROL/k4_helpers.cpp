@@ -278,7 +278,7 @@ int SQUAD_CONTROL::SelectNextShip()
                 m_entries[m_selectedIndex].m_data.m_target = m_entries[i].m_ship;
                 m_entries[i].m_data.SetSelected(1);
                 m_entries[i].m_icon.SetState(1);
-                return (int)((VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_markerHandle, 0, "lb",
+                return (int)((VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, m_markerHandle, 0, "lb",
                                                            m_entries[i].m_ship->m_profile.m_nodeHandle, 1));
             }
             if (m_entries[m_selectedIndex].m_data.m_target == m_entries[i].m_ship)
@@ -293,7 +293,7 @@ int SQUAD_CONTROL::SelectNextShip()
             m_entries[m_selectedIndex].m_data.m_target = m_entries[nextIndex].m_ship;
             m_entries[nextIndex].m_data.SetSelected(1);
             m_entries[nextIndex].m_icon.SetState(1);
-            return (int)((VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_markerHandle, 0, "lb",
+            return (int)((VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, m_markerHandle, 0, "lb",
                                                        m_entries[nextIndex].m_ship->m_profile.m_nodeHandle, 1));
         }
     }
@@ -318,7 +318,8 @@ int SQUAD_CONTROL::SelectOtherPrev()
                     m_entries[m_selectedIndex].m_data.m_target = m_entries[i].m_ship;
                     m_entries[i].m_data.SetSelected(1);
                     m_entries[i].m_icon.SetState(1);
-                    return (int)m_api->Send_Message(0x0E, m_markerHandle, 0, "lb", GetShipId(m_entries[i].m_ship), 1);
+                    return (int)m_api->Send_Message(MSG_ENGINE_SET_DATA, m_markerHandle, 0, "lb",
+                                                    GetShipId(m_entries[i].m_ship), 1);
                 }
                 if (m_entries[m_selectedIndex].m_data.m_target == m_entries[i].m_ship)
                     targetSeen = 1;
@@ -331,7 +332,8 @@ int SQUAD_CONTROL::SelectOtherPrev()
             m_entries[m_selectedIndex].m_data.m_target = m_entries[i].m_ship;
             m_entries[i].m_data.SetSelected(1);
             m_entries[i].m_icon.SetState(1);
-            return (int)m_api->Send_Message(0x0E, m_markerHandle, 0, "lb", GetShipId(m_entries[i].m_ship), 1);
+            return (int)m_api->Send_Message(MSG_ENGINE_SET_DATA, m_markerHandle, 0, "lb",
+                                            GetShipId(m_entries[i].m_ship), 1);
         }
     }
     catch (int errorCode)

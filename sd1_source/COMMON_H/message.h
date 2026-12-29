@@ -2,6 +2,7 @@
 #define _MESSAGE_H_
 
 #include "d_types.h"
+#include "messages.h"
 
 struct MESSAGE_HEAD
 {

@@ -102,7 +102,7 @@ BOOL WS_PROGRESS::Init(void *api)
 
     m_flags = 0;
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_child, -1, "l", 0x2002);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_child, -1, "l", 0x2002);
 
     m_color = 0xFF;
     m_direction = -1;
@@ -203,7 +203,7 @@ void WS_PROGRESS::SetText()
 
     m_fillRect.bottom = m_rect.bottom / (float)m_height;
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_child, m_id, "s", 0x10, &m_fillRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_child, m_id, "s", 0x10, &m_fillRect);
 }
 
 long WS_PROGRESS::ProcessMessage(LPBYTE pData)
@@ -218,23 +218,23 @@ long WS_PROGRESS::ProcessMessage(LPBYTE pData)
 
     switch ((long)msg.type)
     {
-        case 0x385:
+        case MSG_XWINDOWS_SET_FLAGS:
             m_flags = *cursor.words;
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_child, m_id, "l", m_flags);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_child, m_id, "l", m_flags);
             SetText();
             break;
 
-        case 0x0E:
+        case MSG_ENGINE_SET_DATA:
             m_color = cursor.words[0];
             m_direction = cursor.words[1];
             break;
 
-        case 0x0D:
+        case MSG_ENGINE_SET_PARAMETER:
             m_value = cursor.floats[0];
             strcpy(m_text, cursor.text + 8);
             break;
 
-        case 0x387:
+        case MSG_XWINDOWS_SET_RECT:
             m_fillRect = cursor.rectPayload->rect;
             m_rect = cursor.rectPayload->rect;
 
@@ -248,16 +248,17 @@ long WS_PROGRESS::ProcessMessage(LPBYTE pData)
             m_ready = 1;
             break;
 
-        case 0x38A:
+        case MSG_XWINDOWS_SET_NOTIFY_TARGET:
             m_notifyOwner = cursor.words[0];
             m_user = cursor.words[1];
             break;
 
-        case 0x389:
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, m_child, m_id, "s", cursor.words[0], cursor.text + 4);
+        case MSG_XWINDOWS_SET_TEXTURE:
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_child, m_id, "s", cursor.words[0],
+                                          cursor.text + 4);
             break;
 
-        case 0x388:
+        case MSG_XWINDOWS_SET_TEXT:
         {
             long textLength = (long)*cursor.words++;
 
@@ -267,7 +268,7 @@ long WS_PROGRESS::ProcessMessage(LPBYTE pData)
             memset(text, 0, 0x104);
             memcpy(text, cursor.text, textLength);
 
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, m_child, m_id, "s", strlen(text) + 1, text);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_child, m_id, "s", strlen(text) + 1, text);
 
             m_flags |= 4;
             break;

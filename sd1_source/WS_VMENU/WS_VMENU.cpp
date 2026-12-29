@@ -39,7 +39,7 @@ BOOL WS_VMENU::Init(void *api)
     m_font = 0;
     m_fontDim = 1;
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38C, (dword)m_bg, m_id, "ll", 0, 0);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FONT, (dword)m_bg, m_id, "ll", 0, 0);
 
     memset(m_face, 0, sizeof(m_face));
 
@@ -167,8 +167,9 @@ long WS_VMENU::ProcessMessage(dword msg, dword wparam, dword lparam)
                 Layout(m_current);
 
             if (m_handle && m_current >= 0)
-                (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, (msg == WM_LBUTTONUP) ? 0x38D : 0x38F, m_target, m_id, "ll",
-                                                 m_current, m_api);
+                (VAPI_SEND_MESSAGE_OF(m_handle))(
+                    m_handle, ((msg == WM_LBUTTONUP) ? MSG_XWINDOWS_NOTIFY_ACTION : MSG_XWINDOWS_NOTIFY_STATE),
+                    m_target, m_id, "ll", m_current, m_api);
 
             break;
         }
@@ -219,20 +220,20 @@ long WS_VMENU::ProcessMessage(LPBYTE pData)
 
     switch (msg.type)
     {
-        case 0x38A:
+        case MSG_XWINDOWS_SET_NOTIFY_TARGET:
             m_target = cursor.words[0];
             m_handle = cursor.pointers[1];
             return 0;
 
-        case 0x385:
+        case MSG_XWINDOWS_SET_FLAGS:
             m_flags = *cursor.words;
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, (dword)m_bg, m_id, "l", m_flags);
             return 0;
 
-        case 0x387:
+        case MSG_XWINDOWS_SET_RECT:
         {
             m_clip = cursor.rectPayload->rect;
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, (dword)m_bg, m_id, "s", 0x10, &m_clip);
 
             m_api->GetScreenSize(size);
 
@@ -245,7 +246,7 @@ long WS_VMENU::ProcessMessage(LPBYTE pData)
             return 0;
         }
 
-        case 0x388:
+        case MSG_XWINDOWS_SET_TEXT:
         {
             long len = (long)*cursor.words++;
 
@@ -255,15 +256,15 @@ long WS_VMENU::ProcessMessage(LPBYTE pData)
             memset(text, 0, sizeof(text));
             memcpy(text, cursor.text, len);
 
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
             return 0;
         }
 
-        case 0x392:
+        case MSG_XWINDOWS_CLEAR_LIST:
             m_count = 0;
             return 0;
 
-        case 0x38B:
+        case MSG_XWINDOWS_SET_STRING:
         {
             if (m_count >= 0x40)
                 return 0;
@@ -300,7 +301,7 @@ long WS_VMENU::ProcessMessage(LPBYTE pData)
                 if (m_flags & 4)
                     m_area.bottom = (float)(fontHeight + fontHeight) + m_area.bottom;
 
-                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s", 0x10, &m_area);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_AREA, (dword)m_bg, m_id, "s", 0x10, &m_area);
             }
 
             if (m_flags & 0x100)
@@ -312,7 +313,7 @@ long WS_VMENU::ProcessMessage(LPBYTE pData)
                     m_lastWidth = (float)width;
                     m_area.right = (float)width + m_area.left + 20.0f;
 
-                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s", 0x10, &m_area);
+                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_AREA, (dword)m_bg, m_id, "s", 0x10, &m_area);
 
                     for (long i = 0; i < m_count; ++i)
                     {

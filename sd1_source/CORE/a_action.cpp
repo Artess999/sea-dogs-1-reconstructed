@@ -29,7 +29,7 @@ void CORE_ACTION::LogMessage(int, const char *text)
     m_msgTerminal = handle;
     if (handle < 0)
         m_msgTerminal = m_api->CreateEntityDefault("message_terminal", 510, 0);
-    VAPI_SEND_MESSAGE_OF(m_api)(m_api, 14, m_msgTerminal, 0, "s", (dword)strlen(text) + 1, text);
+    VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_ENGINE_SET_DATA, m_msgTerminal, 0, "s", (dword)strlen(text) + 1, text);
 }
 
 void CORE_ACTION::LogActionMessage(const char *text)
@@ -38,7 +38,8 @@ void CORE_ACTION::LogActionMessage(const char *text)
     m_msgTerminal = handle;
     if (handle < 0)
         m_msgTerminal = m_api->CreateEntityDefault(g_actionLogTerminalCreate, 510, 0);
-    VAPI_SEND_MESSAGE_OF(m_api)(m_api, 14, m_msgTerminal, 0, g_actionLogArgType, (dword)strlen(text) + 1, text);
+    VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_ENGINE_SET_DATA, m_msgTerminal, 0, g_actionLogArgType,
+                                (dword)strlen(text) + 1, text);
 }
 
 void CORE_ACTION::SetInterface(VAPI *api, int interfaceValue)
@@ -47,7 +48,7 @@ void CORE_ACTION::SetInterface(VAPI *api, int interfaceValue)
     m_api = api;
     if (api)
     {
-        VAPI_SEND_MESSAGE_OF(api)(api, 28, m_window, 0, "l", interfaceValue);
+        VAPI_SEND_MESSAGE_OF(api)(api, MSG_WSPOPUP_SET_COUNTDOWN, m_window, 0, "l", interfaceValue);
     }
 }
 
@@ -71,8 +72,9 @@ int CORE_ACTION::LoadAction(VAPI *api, const char *name)
     int window = m_api->CreateEntity("wspopup2", "wspopup", 0, -1, 512, 0);
     m_window = window;
 
-    VAPI_SEND_MESSAGE_OF(m_api)(m_api, 14, window, 0, "ss", 16, &rect, (dword)strlen("gorod_cff1") + 1, "gorod_cff1");
-    VAPI_SEND_MESSAGE_OF(m_api)(m_api, 28, m_window, 0, "l", 5000);
+    VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_ENGINE_SET_DATA, window, 0, "ss", 16, &rect, (dword)strlen("gorod_cff1") + 1,
+                                "gorod_cff1");
+    VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_WSPOPUP_SET_COUNTDOWN, m_window, 0, "l", 5000);
 
     wsprintfA(m_text, "Action: %s.a", name);
     if (m_logEnabled)
@@ -81,7 +83,8 @@ int CORE_ACTION::LoadAction(VAPI *api, const char *name)
         m_msgTerminal = handle;
         if (handle < 0)
             m_msgTerminal = m_api->CreateEntityDefault(g_actionLogTerminalCreate, 510, 0);
-        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 14, m_msgTerminal, 0, g_actionLogArgType, (dword)strlen(m_text) + 1, m_text);
+        VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_ENGINE_SET_DATA, m_msgTerminal, 0, g_actionLogArgType,
+                                    (dword)strlen(m_text) + 1, m_text);
     }
 
     wsprintfA(m_text, "RESOURCE\\ACTIONS\\%s.a", name);
@@ -99,7 +102,8 @@ int CORE_ACTION::LoadAction(VAPI *api, const char *name)
         m_msgTerminal = handle;
         if (handle < 0)
             m_msgTerminal = m_api->CreateEntityDefault(g_actionLogTerminalCreate, 510, 0);
-        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 14, m_msgTerminal, 0, g_actionLogArgType, (dword)strlen(m_text) + 1, m_text);
+        VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_ENGINE_SET_DATA, m_msgTerminal, 0, g_actionLogArgType,
+                                    (dword)strlen(m_text) + 1, m_text);
         CloseHandle(h);
         return 0;
     }
@@ -292,7 +296,7 @@ int CORE_ACTION::RunAction(char *text)
             {
                 case 1:
                 {
-                    VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 3027, 5, -1, "s",
+                    VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, MSG_CORE_PLAY_CINEMA, 5, -1, "s",
                                                      (dword)strlen(g_scriptArgs[0].text) + 1, g_scriptArgs[0].text);
                     break;
                 }
@@ -316,7 +320,7 @@ int CORE_ACTION::RunAction(char *text)
                         p->m_profile.m_nation = saved;
                         wsprintfA(firstArg, g_eventText[15], p->m_profile.m_title);
                         LogActionMessage(firstArg);
-                        VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 21, 5, -1, "l", 2014);
+                        VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, MSG_ENGINE_EVENT, 5, -1, "l", 2014);
                     }
                     break;
                 }
@@ -331,7 +335,7 @@ int CORE_ACTION::RunAction(char *text)
                             PLAYER *old = m_currentPlayer->m_slots[slotIdx];
                             if (old)
                             {
-                                VAPI_SEND_COMMAND_OF(m_dispatch)(m_dispatch, 803, 5, -1, "s",
+                                VAPI_SEND_COMMAND_OF(m_dispatch)(m_dispatch, MSG_CORE_LOAD_ACTION, 5, -1, "s",
                                                                  (dword)strlen(old->m_profile.m_name) + 1,
                                                                  old->m_profile.m_name);
                                 m_currentPlayer->RemoveChildSlot(m_currentPlayer->m_slots[slotIdx]);
@@ -358,7 +362,7 @@ int CORE_ACTION::RunAction(char *text)
                     }
                     LogActionMessage(m_text);
                     m_currentPlayer->AddItem(firstArg, amount);
-                    VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 21, 5, -1, "l", 2012);
+                    VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, MSG_ENGINE_EVENT, 5, -1, "l", 2012);
                     break;
                 }
                 case 4:
@@ -369,7 +373,7 @@ int CORE_ACTION::RunAction(char *text)
                     wsprintfA(m_text, g_eventText[10], amount, goodsText);
                     LogActionMessage(m_text);
                     m_currentPlayer->AddGoods(firstArg, amount);
-                    VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 21, 5, -1, "l", 2013);
+                    VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, MSG_ENGINE_EVENT, 5, -1, "l", 2013);
                     break;
                 }
                 case 5:
@@ -488,7 +492,7 @@ int CORE_ACTION::RunAction(char *text)
                         if (m_api)
                         {
                             int h = m_api->FindEntityByName("squad_control", 0);
-                            VAPI_SEND_COMMAND_OF(m_api)(m_api, 14, h, 0, 0);
+                            VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_SET_DATA, h, 0, 0);
                         }
                     }
                     break;
@@ -520,7 +524,7 @@ int CORE_ACTION::RunAction(char *text)
                     }
                     LogActionMessage(m_text);
                     m_currentPlayer->AddItem(firstArg, -amount);
-                    VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 21, 5, -1, "l", 2012);
+                    VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, MSG_ENGINE_EVENT, 5, -1, "l", 2012);
                     break;
                 }
                 case 4:
@@ -531,7 +535,7 @@ int CORE_ACTION::RunAction(char *text)
                     wsprintfA(m_text, g_eventText[11], amount, goodsText);
                     LogActionMessage(m_text);
                     m_currentPlayer->AddGoods(firstArg, -amount);
-                    VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 21, 5, -1, "l", 2013);
+                    VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, MSG_ENGINE_EVENT, 5, -1, "l", 2013);
                     break;
                 }
                 case 8:
@@ -564,8 +568,9 @@ int CORE_ACTION::RunAction(char *text)
                     if (g_scriptArgs[1].type == 6)
                     {
                         strcpy(secondArg, g_scriptArgs[1].text);
-                        VAPI_SEND_COMMAND_OF(m_dispatch)(m_dispatch, 9002, 5, -1, "ss", (dword)strlen(firstArg) + 1,
-                                                         firstArg, (dword)strlen(secondArg) + 1, secondArg);
+                        VAPI_SEND_COMMAND_OF(m_dispatch)(m_dispatch, MSG_CORE_SET_STORYLINE_QUEST, 5, -1, "ss",
+                                                         (dword)strlen(firstArg) + 1, firstArg,
+                                                         (dword)strlen(secondArg) + 1, secondArg);
                         wsprintfA(m_text, "Quest %s assigned for line %s", secondArg, firstArg);
                         if (m_logEnabled)
                             LogActionMessage(m_text);
@@ -583,7 +588,8 @@ int CORE_ACTION::RunAction(char *text)
                         idf.Close();
                         if (amount >= 0)
                         {
-                            VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 2017, 5, -1, "sl", 72, &loc, amount);
+                            VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, MSG_CORE_SET_ISLAND_NATION, 5, -1, "sl", 72,
+                                                             &loc, amount);
                         }
                     }
                     break;
@@ -619,7 +625,8 @@ int CORE_ACTION::RunAction(char *text)
                         case 7:
                         {
                             ParseLocation(&loc, g_scriptArgs[1].text);
-                            VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 804, 5, -1, "ls", idx, 72, &loc);
+                            VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, MSG_CORE_SET_PLAYER_LOCATION, 5, -1, "ls", idx,
+                                                             72, &loc);
                             wsprintfA(m_text, "%s teleporting to A%d on %s", firstArg, loc.m_type, loc.m_name);
                             if (m_logEnabled)
                                 LogActionMessage(m_text);
@@ -654,7 +661,8 @@ int CORE_ACTION::RunAction(char *text)
                             wsprintfA(m_text, "Nation %s assigned for %s", secondArg, firstArg);
                             if (m_logEnabled)
                                 LogActionMessage(m_text);
-                            VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 805, 5, -1, "ll", idx, oldNation);
+                            VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, MSG_CORE_UPDATE_NATION_MARQUE, 5, -1, "ll",
+                                                             idx, oldNation);
                             break;
                         }
                         case 2:
@@ -687,8 +695,9 @@ int CORE_ACTION::RunAction(char *text)
             if (g_scriptArgs[0].type == 25)
             {
                 strcpy(firstArg, g_scriptArgs[0].text);
-                VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 3001, 5, 0, "ss", (dword)strlen("cinema") + 1, "cinema",
-                                                 (dword)strlen(firstArg) + 1, firstArg);
+                VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, MSG_CORE_SHOW_INTERFACE, 5, 0, "ss",
+                                                 (dword)strlen("cinema") + 1, "cinema", (dword)strlen(firstArg) + 1,
+                                                 firstArg);
             }
             break;
 
@@ -698,8 +707,8 @@ int CORE_ACTION::RunAction(char *text)
                 case 15:
                 {
                     strcpy(firstArg, g_scriptArgs[0].text);
-                    VAPI_SEND_COMMAND_OF(m_dispatch)(m_dispatch, 9003, 5, -1, "s", (dword)strlen(firstArg) + 1,
-                                                     firstArg);
+                    VAPI_SEND_COMMAND_OF(m_dispatch)(m_dispatch, MSG_CORE_LOAD_QUEST, 5, -1, "s",
+                                                     (dword)strlen(firstArg) + 1, firstArg);
                     wsprintfA(m_text, "Story line '%s' opened", firstArg);
                     if (m_logEnabled)
                         LogActionMessage(m_text);
@@ -709,8 +718,9 @@ int CORE_ACTION::RunAction(char *text)
                 {
                     strcpy(firstArg, g_scriptArgs[0].text);
                     strcpy(secondArg, g_scriptArgs[1].text);
-                    VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 3001, 5, 0, "ss", (dword)strlen(firstArg) + 1,
-                                                     firstArg, (dword)strlen(secondArg) + 1, secondArg);
+                    VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, MSG_CORE_SHOW_INTERFACE, 5, 0, "ss",
+                                                     (dword)strlen(firstArg) + 1, firstArg,
+                                                     (dword)strlen(secondArg) + 1, secondArg);
                     break;
                 }
                 default:
@@ -722,7 +732,8 @@ int CORE_ACTION::RunAction(char *text)
             if (g_scriptArgs[0].type == 15)
             {
                 strcpy(firstArg, g_scriptArgs[0].text);
-                VAPI_SEND_COMMAND_OF(m_dispatch)(m_dispatch, 9001, 5, -1, "s", (dword)strlen(firstArg) + 1, firstArg);
+                VAPI_SEND_COMMAND_OF(m_dispatch)(m_dispatch, MSG_CORE_ADVANCE_STORY, 5, -1, "s",
+                                                 (dword)strlen(firstArg) + 1, firstArg);
                 wsprintfA(m_text, "Story line '%s' advanced", firstArg);
                 if (m_logEnabled)
                     LogActionMessage(m_text);
@@ -733,8 +744,9 @@ int CORE_ACTION::RunAction(char *text)
             if (g_scriptArgs[0].type == 7)
             {
                 ParseLocation(&loc, g_scriptArgs[0].text);
-                VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 3001, 5, 0, "ss", (dword)strlen("map") + 1, "map",
-                                                 (dword)strlen(loc.m_name) + 1, loc.m_name);
+                VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, MSG_CORE_SHOW_INTERFACE, 5, 0, "ss",
+                                                 (dword)strlen("map") + 1, "map", (dword)strlen(loc.m_name) + 1,
+                                                 loc.m_name);
                 GetGoodsText("islands", loc.m_name, goodsText);
                 wsprintfA(m_text, g_eventText[12], goodsText);
                 LogActionMessage(m_text);
@@ -797,7 +809,7 @@ int CORE_ACTION::RunAction(char *text)
                         LogActionMessage(m_text);
                     amount = m_api->FindEntityByName("dialog_terminal", 0);
                     if (amount > 0)
-                        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 9001, amount, 0, 0);
+                        VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_DIALOG_TERMINAL_RELOAD, amount, 0, 0);
                 }
             }
             break;

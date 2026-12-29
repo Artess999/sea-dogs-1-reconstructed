@@ -93,7 +93,7 @@ int TACTICLOGIC::ShowResult(int index)
         long camera = (long)g_api->FindEntityByName("camera_follow", 0);
         if (camera > 0)
         {
-            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 19, (dword)camera, 0, 0);
+            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_CAMERA_FOLLOW_RELEASE_LOOK, (dword)camera, 0, 0);
             g_api->DeleteEntity((dword)camera);
         }
 
@@ -288,7 +288,7 @@ long TACTICLOGIC::ProcessMessage(dword msg, dword wparam, dword lparam)
     if (msg == WM_KEYDOWN && wparam == VK_ESCAPE)
     {
         dword toolId = g_toolsApi->FindEntityByName("tools_tactic", 0);
-        (VAPI_SEND_MESSAGE_OF(g_toolsApi))(g_toolsApi, 0x391, toolId, -1, "l", 0);
+        (VAPI_SEND_MESSAGE_OF(g_toolsApi))(g_toolsApi, MSG_TOOLS_TACTIC_RETURN, toolId, -1, "l", 0);
     }
     return 0;
 }
@@ -301,18 +301,18 @@ long TACTICLOGIC::ProcessMessage(LPBYTE pData)
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     switch (head.type)
     {
-        case 0x38D:
+        case MSG_XWINDOWS_NOTIFY_ACTION:
             if (head.command == m_resultButton)
             {
                 dword toolId = g_toolsApi->FindEntityByName("tools_tactic", 0);
-                (VAPI_SEND_MESSAGE_OF(g_toolsApi))(g_toolsApi, 0x391, toolId, -1, "l", 0);
+                (VAPI_SEND_MESSAGE_OF(g_toolsApi))(g_toolsApi, MSG_TOOLS_TACTIC_RETURN, toolId, -1, "l", 0);
             }
             break;
-        case 0x391:
+        case MSG_TACTIC_SHOW_RESULT:
             if (m_result.m_winCondition == ((MESSAGE_CURSOR *)pData)->payload.word.word0)
                 ShowResult((int)((MESSAGE_CURSOR *)pData)->payload.word.word0);
             break;
-        case 0xBB8:
+        case MSG_TOOLS_TACTIC_START_TASK:
             g_toolsApi = (VAPI *)((MESSAGE_CURSOR *)pData)->payload.word.word0;
             memcpy(&m_result, &((TACTIC_MESSAGE_BB8 *)pData)->data, sizeof(m_result));
             m_showResult = 1;
@@ -339,7 +339,7 @@ int TACTICLOGIC::StartBattle(const char *missingName, char *oceanName)
     }
 
     wsprintfA(g_buffer, "Loading...");
-    (VAPI_SEND_MESSAGE_OF(m_uiApi))(m_uiApi, 24, 2, 0, "s", strlen(g_buffer), g_buffer);
+    (VAPI_SEND_MESSAGE_OF(m_uiApi))(m_uiApi, MSG_ENGINE_SHOW_TEXT, 2, 0, "s", strlen(g_buffer), g_buffer);
     if (m_overlayService && (worldInfo->antialiasModeBytes[0] & 1))
         m_overlayService->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
 
@@ -348,7 +348,7 @@ int TACTICLOGIC::StartBattle(const char *missingName, char *oceanName)
     if (sectorId < 0)
     {
         wsprintfA(g_buffer, "Missing module: %s", missingName);
-        (VAPI_SEND_MESSAGE_OF(m_uiApi))(m_uiApi, 24, 2, 0, "s", strlen(g_buffer), g_buffer);
+        (VAPI_SEND_MESSAGE_OF(m_uiApi))(m_uiApi, MSG_ENGINE_SHOW_TEXT, 2, 0, "s", strlen(g_buffer), g_buffer);
         m_uiApi->SetWorldState(-1, unk_CD674, 200);
         strcpy(m_error1, g_err1);
         strcpy(m_error2, g_err2);
@@ -359,12 +359,14 @@ int TACTICLOGIC::StartBattle(const char *missingName, char *oceanName)
     if (entity)
         entity->m_owner = m_ship;
 
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 3005, (dword)m_seaSectorId, 0, "l", unk_CE020);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 3000, (dword)m_seaSectorId, 0, "s", strlen(oceanName), oceanName);
-    const char *sectorName = (const char *)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 19, (dword)m_seaSectorId, 0, 0);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PLAYER_CONTEXT, (dword)m_seaSectorId, 0, "l", unk_CE020);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_CORE_LOAD_LOCATION, (dword)m_seaSectorId, 0, "s", strlen(oceanName),
+                                  oceanName);
+    const char *sectorName =
+        (const char *)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_SEA_SECTOR_GET_TYPE, (dword)m_seaSectorId, 0, 0);
     if (sectorName)
         strcpy(m_resultText, sectorName);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 23, (dword)m_seaSectorId, 0, "l", 1);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_DEACTIVATE_INTERFACE, (dword)m_seaSectorId, 0, "l", 1);
     g_api->SetControlledEntity((dword)m_seaSectorId);
 
     long fortId = (long)g_api->FindEntityByName("fort_cannon", 0);
@@ -376,7 +378,7 @@ int TACTICLOGIC::StartBattle(const char *missingName, char *oceanName)
         g_staticShip.m_profile.m_nation = fortTeam;
         if (fort)
             fort->m_owner = &g_staticShip;
-        (VAPI_SEND_MESSAGE_OF(m_uiApi))(m_uiApi, 7905, (dword)g_fortCannonId, m_id, "l", fortTeam);
+        (VAPI_SEND_MESSAGE_OF(m_uiApi))(m_uiApi, MSG_FORT_CANNON_SET_TEAM, (dword)g_fortCannonId, m_id, "l", fortTeam);
     }
 
     LoadShips();
@@ -482,8 +484,8 @@ int TACTICLOGIC::LoadShips()
             {
                 (*shipSlot)->m_profile.m_isPlayer = 1;
             }
-            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x7D1, (dword)m_seaSectorId, m_id, "llf", *shipSlot, cannonballs,
-                                          0.3f);
+            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_CORE_SPAWN_PLAYER_ENTITY, (dword)m_seaSectorId, m_id, "llf",
+                                          *shipSlot, cannonballs, 0.3f);
             ++m_playerCount;
             ++playerLoaded;
             shipSlot++;
@@ -519,15 +521,16 @@ int TACTICLOGIC::LoadShips()
             (*shipSlot)->m_profile.m_isPlayer = 0;
             (*shipSlot)->m_profile.m_nation = m_result.m_enemyTeam;
             (*shipSlot)->m_state = 3;
-            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x7D1, (dword)m_seaSectorId, m_id, "llf", *shipSlot, cannonballs,
-                                          0.3f);
+            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_CORE_SPAWN_PLAYER_ENTITY, (dword)m_seaSectorId, m_id, "llf",
+                                          *shipSlot, cannonballs, 0.3f);
             ++m_enemyCount;
             shipSlot++;
         }
         shipName += 0x40;
     }
 
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 2008, (dword)m_seaSectorId, m_id, "s", 0x550, &m_result);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_SEA_SECTOR_SET_COMBAT_DATA, (dword)m_seaSectorId, m_id, "s", 0x550,
+                                  &m_result);
     g_battleStarted = 1;
     return 1;
 }

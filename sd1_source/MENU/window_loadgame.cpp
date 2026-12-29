@@ -249,7 +249,7 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
                 case VK_RETURN:
                     sprintf(Buffer, m_saveFiles[m_selected].name);
                     AppendSaveExtension(Buffer);
-                    VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag,
+                    VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_LOAD_GAME, 5, 0, g_strSaveRequestTag,
                                                          strlen(Buffer) + 1, Buffer);
                     m_refresh = 1;
                     RequestScreenSwitch(0);
@@ -328,8 +328,8 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
                     {
                         sprintf(Buffer, m_saveFiles[m_selected].name);
                         AppendSaveExtension(Buffer);
-                        VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag,
-                                                             strlen(Buffer) + 1, Buffer);
+                        VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_LOAD_GAME, 5, 0,
+                                                             g_strSaveRequestTag, strlen(Buffer) + 1, Buffer);
                         m_refresh = 1;
                         RequestScreenSwitch(0);
                         return 1;
@@ -465,7 +465,7 @@ void __fastcall LoadGameButtonNotify(CButton *button, LoadGameWindow *window)
             case 1:
                 sprintf(Buffer, window->m_saveFiles[window->m_selected].name);
                 AppendSaveExtension(Buffer);
-                VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag,
+                VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_LOAD_GAME, 5, 0, g_strSaveRequestTag,
                                                      strlen(Buffer) + 1, Buffer);
                 window->m_refresh = 1;
                 RequestScreenSwitch(0);
@@ -505,7 +505,7 @@ void __fastcall LoadGameEditFilesNotify(CEdit *panel, LoadGameWindow *window)
                 char Buffer[256];
                 sprintf(Buffer, window->m_saveFiles[window->m_selected].name);
                 AppendSaveExtension(Buffer);
-                VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag,
+                VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_LOAD_GAME, 5, 0, g_strSaveRequestTag,
                                                      strlen(Buffer) + 1, Buffer);
                 window->m_refresh = 1;
                 RequestScreenSwitch(0);

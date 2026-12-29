@@ -125,33 +125,33 @@ dword V11::ProcessMessage(MESSAGE *message)
 
     switch ((long)msg.type)
     {
-        case 0x386:
+        case MSG_XWINDOWS_SET_AREA:
             (API_EVENT_OF(m_api))(m_api, 0x385, m_child, m_id, "l", 0);
             m_flags = *arg;
             return 0;
-        case 0x0E:
+        case MSG_ENGINE_SET_DATA:
             m_color = arg[0];
             m_direction = arg[1];
             return 0;
-        case 0x0D:
+        case MSG_ENGINE_SET_PARAMETER:
             strcpy(m_text, (char *)&arg[2]);
             m_value = *(float *)&arg[0];
             return 0;
-        case 0x387:
+        case MSG_XWINDOWS_SET_RECT:
             m_fillRect = *(RECT_F *)&arg[1];
             m_rect = *(RECT_F *)&arg[1];
             SetText();
             m_rect.Floor();
             m_ready = 1;
             return 0;
-        case 0x38A:
+        case MSG_XWINDOWS_SET_NOTIFY_TARGET:
             m_owner = arg[0];
             m_user = arg[1];
             return 0;
-        case 0x389:
+        case MSG_XWINDOWS_SET_TEXTURE:
             (API_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s", arg[0], (char *)&arg[1]);
             return 0;
-        case 0x388:
+        case MSG_XWINDOWS_SET_TEXT:
             memset(text, 0, 0x104);
             memcpy(text, arg, (long)*arg++);
             (API_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s", strlen(text) + 1, text);
@@ -172,7 +172,7 @@ dword V12::ProcessMessage(MESSAGE *message)
 
     switch ((long)msg.type)
     {
-        case 0x388:
+        case MSG_XWINDOWS_SET_TEXT:
         {
             long len = (long)*arg++;
             if (len >= 0x104)
@@ -183,31 +183,31 @@ dword V12::ProcessMessage(MESSAGE *message)
             m_flags |= 4;
             return 0;
         }
-        case 0x386:
+        case MSG_XWINDOWS_SET_AREA:
             m_flags = *arg;
             (API_EVENT_OF(m_api))(m_api, 0x385, m_child, m_id, "l", m_flags);
             SetText();
             return 0;
-        case 0x0E:
+        case MSG_ENGINE_SET_DATA:
             m_color = arg[0];
             m_direction = arg[1];
             return 0;
-        case 0x0D:
+        case MSG_ENGINE_SET_PARAMETER:
             strcpy(m_text, (char *)&arg[2]);
             m_value = *(float *)&arg[0];
             return 0;
-        case 0x387:
+        case MSG_XWINDOWS_SET_RECT:
             m_fillRect = *(RECT_F *)&arg[1];
             m_rect = *(RECT_F *)&arg[1];
             SetText();
             m_rect.Floor();
             m_ready = 1;
             return 0;
-        case 0x38A:
+        case MSG_XWINDOWS_SET_NOTIFY_TARGET:
             m_owner = arg[0];
             m_user = arg[1];
             return 0;
-        case 0x389:
+        case MSG_XWINDOWS_SET_TEXTURE:
             (API_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s", arg[0], (char *)&arg[1]);
             return 0;
     }

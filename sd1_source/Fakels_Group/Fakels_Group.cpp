@@ -102,7 +102,7 @@ long FAKELS_GROUP::ProcessMessage(LPBYTE pData)
 
     head = ((MESSAGE_CURSOR *)pData)->head;
 
-    if (head.type == 0x0E)
+    if (head.type == MSG_ENGINE_SET_DATA)
     {
         MESSAGE_CURSOR_PTR cursor;
         cursor.bytes = (byte *)&((MESSAGE_CURSOR *)pData)->payload.word.word1;

@@ -52,7 +52,7 @@ long WATER_TRAIL::ProcessMessage(LPBYTE pData)
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     switch (head.type)
     {
-        case 0x0D:
+        case MSG_ENGINE_SET_PARAMETER:
         {
             if (!enabled || head.id - 0x10 != 8)
                 break;
@@ -67,7 +67,7 @@ long WATER_TRAIL::ProcessMessage(LPBYTE pData)
             m_core.SetBaseSize(msg->value);
             break;
         }
-        case 0x0E:
+        case MSG_ENGINE_SET_DATA:
         {
             if (enabled || head.id - 0x10 != 0x18)
                 break;
@@ -88,7 +88,7 @@ long WATER_TRAIL::ProcessMessage(LPBYTE pData)
             }
             break;
         }
-        case 0x1F:
+        case MSG_WATER_TRAIL_RESET:
             ResetTrail();
             break;
     }

@@ -216,28 +216,28 @@ long WS_BACKGROUND::ProcessMessage(LPBYTE pData)
 
     switch (msg.type)
     {
-        case 0x398:
+        case MSG_XWINDOWS_SET_ENABLED:
             m_enabled = *cursor.words;
             break;
 
-        case 0x397:
+        case MSG_XWINDOWS_SET_ALTERNATE_TEXTURE:
             if (*cursor.words == 0)
                 m_altTexture = 0;
             else
                 m_altTexture = 1;
             break;
 
-        case 0x385:
+        case MSG_XWINDOWS_SET_FLAGS:
             m_flags = *cursor.words;
             break;
 
-        case 0x386:
+        case MSG_XWINDOWS_SET_AREA:
             ++cursor.words;
             m_area = *cursor.rect;
             QuadBand();
             break;
 
-        case 0x387:
+        case MSG_XWINDOWS_SET_RECT:
         {
             ++cursor.words;
             m_area = *cursor.rect;
@@ -255,7 +255,7 @@ long WS_BACKGROUND::ProcessMessage(LPBYTE pData)
             break;
         }
 
-        case 0x388:
+        case MSG_XWINDOWS_SET_TEXT:
         {
             long len = (long)*cursor.words++;
 
@@ -269,11 +269,11 @@ long WS_BACKGROUND::ProcessMessage(LPBYTE pData)
             break;
         }
 
-        case 0x38A:
+        case MSG_XWINDOWS_SET_NOTIFY_TARGET:
             m_level = *cursor.words;
             break;
 
-        case 0x38C:
+        case MSG_XWINDOWS_SET_FONT:
             m_font = cursor.words[1];
             break;
     }

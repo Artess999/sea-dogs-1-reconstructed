@@ -97,7 +97,7 @@ long TWN_FONTOMS::ProcessMessage(LPBYTE pData)
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     MESSAGE_CURSOR_PTR cursor;
     cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
-    if (head.type == 0x7E9)
+    if (head.type == MSG_CHARACTER_CONFIGURE)
     {
         m_contextId = *cursor.words++;
         m_flag = 1;

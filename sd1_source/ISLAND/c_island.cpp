@@ -38,7 +38,7 @@ BOOL ISLAND::Init(void *apiArg)
 
     srand((unsigned int)((dword)this ^ timeGetTime()));
 
-    m_worldFort = (PLAYER *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(3013, 0, -1, 0);
+    m_worldFort = (PLAYER *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0);
     m_fortIndex = -1;
 
     ENGINE_CONFIG *gameInfo = (ENGINE_CONFIG *)m_api->GetGameConfig();
@@ -100,7 +100,7 @@ long ISLAND::ProcessMessage(LPBYTE pData)
 
     switch (msgType)
     {
-        case 25:
+        case MSG_ENGINE_DAMAGE:
         {
             payloadA[0] = *++cursor.words;
             payloadA[1] = *++cursor.words;
@@ -109,12 +109,13 @@ long ISLAND::ProcessMessage(LPBYTE pData)
             payloadB[0] = *cursor.words++;
             payloadB[1] = cursor.words[0];
             payloadB[2] = cursor.words[1];
-            dword eventHandle = (dword)m_api->Send_Event_For_Reply(14, 0, 0, "ss", 12, payloadA, 12, payloadB);
+            dword eventHandle =
+                (dword)m_api->Send_Event_For_Reply(MSG_ENGINE_SET_DATA, 0, 0, "ss", 12, payloadA, 12, payloadB);
             m_api->CreateEntityDefault("explosion", 40, eventHandle);
             m_soundService->PlaySoundByName("islandhit", (dword)payloadA, 0);
             return 0;
         }
-        case 14:
+        case MSG_ENGINE_SET_DATA:
         {
             memset(m_modelsID, 0, 0x104);
             dword length = *cursor.words++;
@@ -126,14 +127,14 @@ long ISLAND::ProcessMessage(LPBYTE pData)
             if (LoadModels())
             {
                 if (m_notifyOnLoad)
-                    m_api->Send_Message(514, (dword)m_islandId, m_id, "s", 12, &m_notifyDataA);
+                    m_api->Send_Message(MSG_ISLAND_LOADED, (dword)m_islandId, m_id, "s", 12, &m_notifyDataA);
                 return (dword)m_models[0].id;
             }
             if (m_notifyOnLoad)
-                m_api->Send_Message(514, (dword)m_islandId, m_id, "s", 12, &m_notifyDataA);
+                m_api->Send_Message(MSG_ISLAND_LOADED, (dword)m_islandId, m_id, "s", 12, &m_notifyDataA);
             return -1;
         }
-        case 512:
+        case MSG_FORT_CANNON_DAMAGE:
         {
             floatValue.bits = *cursor.words++;
             intValue = (int)*cursor.words++;
@@ -144,17 +145,17 @@ long ISLAND::ProcessMessage(LPBYTE pData)
             extraValues[0] = cursor.words[0];
             extraValues[1] = cursor.words[1];
             payloadBlock[2] = blockPtr[2];
-            m_api->Send_Message(512, (dword)m_mainModelId, m_id, "fsll", floatValue.value, intValue, payloadBlock,
-                                extraValues[0], extraValues[1]);
+            m_api->Send_Message(MSG_FORT_CANNON_DAMAGE, (dword)m_mainModelId, m_id, "fsll", floatValue.value, intValue,
+                                payloadBlock, extraValues[0], extraValues[1]);
             return -1;
         }
-        case 513:
+        case MSG_ISLAND_FORT_DESTROYED:
             if (rand() & 0x3F)
                 FortAssault();
             else
                 FortYouCanEnter();
             return -1;
-        case 0x2000:
+        case MSG_ISLAND_GET_MODELS:
             return (dword)m_modelsID;
         default:
             return -1;
@@ -176,7 +177,8 @@ void ISLAND::LoadContext(char *name)
     memcpy(queryParams, &m_worldFort->m_profile.m_location, sizeof(queryParams));
     queryParams[16] = 8;
 
-    PLAYER *fortContext = (PLAYER *)worldApi->Send_Message(3023, 0, -1, "s", 72, queryParams);
+    PLAYER *fortContext =
+        (PLAYER *)worldApi->Send_Message(MSG_CORE_FIND_PLAYER_BY_LOCATION, 0, -1, "s", 72, queryParams);
     if (!fortContext)
     {
         m_owner = 0;
@@ -206,7 +208,7 @@ void ISLAND::LoadContext(char *name)
                + UIntToDouble(fortContext->m_date.m_year) * 12.0 + UIntToDouble(fortContext->m_date.m_month))
         > 0.3)
     {
-        worldApi->Send_Message(803, 0, 0, "s", strlen(fortContext->m_profile.m_name) + 1,
+        worldApi->Send_Message(MSG_CORE_LOAD_ACTION, 0, 0, "s", strlen(fortContext->m_profile.m_name) + 1,
                                fortContext->m_profile.m_name);
         fortContext->m_ship.m_crewCur = fortContext->m_ship.m_crewMax;
         if (fortContext->m_ship.m_crewCur < 10)
@@ -362,7 +364,8 @@ int ISLAND::LoadModels()
                 {
                     m_models[i].id = -1;
                 }
-                m_api->Send_Message(14, (dword)m_mainModelId, m_id, "lss", rec->subtype, 12, posA, 12, posB);
+                m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_mainModelId, m_id, "lss", rec->subtype, 12, posA, 12,
+                                    posB);
                 memset(posA, 0, sizeof(posA));
                 memset(posB, 0, sizeof(posB));
                 break;
@@ -444,7 +447,7 @@ int ISLAND::LoadModels()
                             m_renderService->GetBounds(tex, setupEntity->m_boundsB.v, setupEntity->m_boundsA.v);
                         memset(&setupEntity->unk_128, 0, 12);
                         if (rec->subtype == 223)
-                            m_api->Send_Message(14, (dword)m_models[i].id, 0, 0);
+                            m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_models[i].id, 0, 0);
                     }
                     break;
                 }
@@ -480,9 +483,9 @@ int ISLAND::LoadModels()
                                 texName = "whiteflag.tf";
                             tex = m_renderService->LoadTextureResource((dword)texName);
                         }
-                        m_api->Send_Message(13, setupEntity->m_id, m_id, "bw", 75, tex & 0xFFFF);
-                        m_api->Send_Message(13, setupEntity->m_id, m_id, "b", 79);
-                        m_api->Send_Message(13, setupEntity->m_id, 0, "bf", 76, 4.5);
+                        m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, setupEntity->m_id, m_id, "bw", 75, tex & 0xFFFF);
+                        m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, setupEntity->m_id, m_id, "b", 79);
+                        m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, setupEntity->m_id, 0, "bf", 76, 4.5);
                     }
                     break;
                 }
@@ -515,7 +518,7 @@ void ISLAND::FortYouCanEnter()
     if (terminalId >= 0)
     {
         char *messageText = m_path->GetKey("fort_youcanenter");
-        m_api->Send_Message(14, (dword)terminalId, 0, "s", strlen(messageText) + 1, messageText);
+        m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)terminalId, 0, "s", strlen(messageText) + 1, messageText);
     }
 
     dword whiteflagTexture = m_renderService->LoadTextureResource((dword) "whiteflag.tf");
@@ -523,12 +526,13 @@ void ISLAND::FortYouCanEnter()
     {
         if (m_models[i].type == 204)
         {
-            m_api->Send_Message(13, (dword)m_models[i].id, m_id, "bw", 75, whiteflagTexture & 0xFFFF);
+            m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, (dword)m_models[i].id, m_id, "bw", 75,
+                                whiteflagTexture & 0xFFFF);
         }
     }
 
     VAPI *world = (VAPI *)m_api->GetCoreInterface(-1);
-    PLAYER *globalFort = (PLAYER *)world->Send_Message(3013, 0, -1, 0);
+    PLAYER *globalFort = (PLAYER *)world->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0);
     if (globalFort)
     {
         globalFort->m_pointers.m_stateFlags |= 0x10;
@@ -554,7 +558,7 @@ void ISLAND::FortAssault()
     if (terminalId >= 0)
     {
         char *messageText = m_path->GetKey("fort_assault");
-        m_api->Send_Message(14, (dword)terminalId, 0, "s", strlen(messageText) + 1, messageText);
+        m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)terminalId, 0, "s", strlen(messageText) + 1, messageText);
     }
 
     for (int i = 0; i < m_modelCount; ++i)
@@ -568,7 +572,7 @@ void ISLAND::FortAssault()
     }
 
     VAPI *world = (VAPI *)m_api->GetCoreInterface(-1);
-    PLAYER *globalFort = (PLAYER *)world->Send_Message(3013, 0, -1, 0);
+    PLAYER *globalFort = (PLAYER *)world->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0);
     if (globalFort)
     {
         globalFort->m_pointers.m_stateFlags |= 0x10;

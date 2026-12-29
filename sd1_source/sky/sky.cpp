@@ -212,7 +212,7 @@ long SKY::ProcessMessage(LPBYTE pData)
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
-    if (head.type == 0x0E)
+    if (head.type == MSG_ENGINE_SET_DATA)
     {
         m_texelScale = *cursor.floats++;
         m_phaseSpeed = *cursor.floats++;

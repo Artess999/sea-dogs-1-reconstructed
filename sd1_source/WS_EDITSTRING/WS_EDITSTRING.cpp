@@ -66,7 +66,7 @@ BOOL WS_EDITSTRING::Init(void *api)
 
     m_flags = 0;
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, (dword)m_bg, -1, "l", 0);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, (dword)m_bg, -1, "l", 0);
 
     m_api->SetWatcher(1, m_id, 2);
 
@@ -172,7 +172,7 @@ void WS_EDITSTRING::Layout()
     m_clip.bottom = m_rect.bottom / (float)m_size[1];
     m_clip.right = m_rect.right / (float)m_size[0];
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, (dword)m_bg, m_id, "s", 0x10, &m_clip);
 }
 
 long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
@@ -187,7 +187,7 @@ long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
 
     switch ((long)msg.type)
     {
-        case 0x0D:
+        case MSG_ENGINE_SET_PARAMETER:
             m_limit = (long)*cursor.words;
 
             if (m_limit < 0)
@@ -195,14 +195,14 @@ long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
 
             return 0;
 
-        case 0x385:
+        case MSG_XWINDOWS_SET_FLAGS:
             m_flags = *cursor.words;
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, (dword)m_bg, m_id, "l", m_flags);
             m_editActive = (m_flags >> 11) & 1;
             Layout();
             return 0;
 
-        case 0x387:
+        case MSG_XWINDOWS_SET_RECT:
             m_clip = cursor.rectPayload->rect;
             m_rect = cursor.rectPayload->rect;
 
@@ -216,7 +216,7 @@ long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
             m_ready = 1;
             return 0;
 
-        case 0x388:
+        case MSG_XWINDOWS_SET_TEXT:
         {
             long len = *cursor.words++;
 
@@ -226,23 +226,25 @@ long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
             memset(eventText, 0, sizeof(eventText));
             memcpy(eventText, cursor.text, len);
 
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s", strlen(eventText) + 1, eventText);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, (dword)m_bg, m_id, "s", strlen(eventText) + 1,
+                                          eventText);
 
             m_flags |= 4;
             Layout();
             return 0;
         }
 
-        case 0x389:
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x389, (dword)m_bg, m_id, "s", cursor.words[0], cursor.text + 4);
+        case MSG_XWINDOWS_SET_TEXTURE:
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXTURE, (dword)m_bg, m_id, "s", cursor.words[0],
+                                          cursor.text + 4);
             return 0;
 
-        case 0x38A:
+        case MSG_XWINDOWS_SET_NOTIFY_TARGET:
             m_target = cursor.words[0];
             m_notifyHandle = cursor.pointers[1];
             return 0;
 
-        case 0x38B:
+        case MSG_XWINDOWS_SET_STRING:
         {
             long len = (long)*cursor.words++;
 
@@ -256,26 +258,27 @@ long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
             return 0;
         }
 
-        case 0x398:
+        case MSG_XWINDOWS_SET_ENABLED:
             m_enabled = (long)*cursor.words;
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x398, (dword)m_bg, m_id, "l", m_enabled);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_ENABLED, (dword)m_bg, m_id, "l", m_enabled);
             return 0;
 
-        case 0x38C:
+        case MSG_XWINDOWS_SET_FONT:
             m_font = *cursor.words;
             return 0;
 
-        case 0x390:
+        case MSG_XWINDOWS_GET_TEXT:
             return (dword)m_text;
 
-        case 0x399:
+        case MSG_XWINDOWS_SET_SCALE:
             memcpy(&m_scale, cursor.words, sizeof(m_scale));
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x399, (dword)m_bg, m_id, "f", m_scale);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_SCALE, (dword)m_bg, m_id, "f", m_scale);
             Layout();
             return 0;
 
-        case 0x39A:
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x39A, (dword)m_bg, m_id, "s", cursor.words[0], cursor.text + 4);
+        case MSG_XWINDOWS_SET_BORDER_TEXTURE:
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_BORDER_TEXTURE, (dword)m_bg, m_id, "s",
+                                          cursor.words[0], cursor.text + 4);
             return 0;
     }
 
@@ -416,8 +419,8 @@ void WS_EDITSTRING::KeyPress(dword key)
 
         case VK_RETURN:
             if (m_notifyHandle)
-                (VAPI_SEND_MESSAGE_OF(m_notifyHandle))(m_notifyHandle, 0x393, m_target, m_id, "s", strlen(m_text) + 1,
-                                                       m_text);
+                (VAPI_SEND_MESSAGE_OF(m_notifyHandle))(m_notifyHandle, MSG_XWINDOWS_EDIT_SUBMIT, m_target, m_id, "s",
+                                                       strlen(m_text) + 1, m_text);
             break;
 
         case VK_HOME:

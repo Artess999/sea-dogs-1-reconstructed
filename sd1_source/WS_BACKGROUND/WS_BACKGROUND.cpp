@@ -227,31 +227,31 @@ long WS_BACKGROUND::ProcessMessage(LPBYTE pData)
 
     switch (msg.type)
     {
-        case 0x398:
+        case MSG_XWINDOWS_SET_ENABLED:
             m_enabled = *cursor.words;
             break;
 
-        case 0x397:
+        case MSG_XWINDOWS_SET_ALTERNATE_TEXTURE:
             if (*cursor.words == 0)
                 m_altTexture = 0;
             else
                 m_altTexture = 1;
             break;
 
-        case 0x385:
+        case MSG_XWINDOWS_SET_FLAGS:
             m_flags = *cursor.words;
             break;
 
-        case 0x386:
+        case MSG_XWINDOWS_SET_AREA:
             m_area = cursor.rectPayload->rect;
             QuadBand();
             break;
 
-        case 0x399:
+        case MSG_XWINDOWS_SET_SCALE:
             m_k = cursor.floats[0];
             break;
 
-        case 0x387:
+        case MSG_XWINDOWS_SET_RECT:
         {
             m_area = cursor.rectPayload->rect;
 
@@ -268,7 +268,7 @@ long WS_BACKGROUND::ProcessMessage(LPBYTE pData)
             break;
         }
 
-        case 0x388:
+        case MSG_XWINDOWS_SET_TEXT:
         {
             long len = (long)*cursor.words++;
 
@@ -282,21 +282,21 @@ long WS_BACKGROUND::ProcessMessage(LPBYTE pData)
             break;
         }
 
-        case 0x389:
+        case MSG_XWINDOWS_SET_TEXTURE:
             if ((long)*cursor.words > 0)
                 m_texture0 = m_service->LoadTextureResource((dword)cursor.text + 4);
             break;
 
-        case 0x39A:
+        case MSG_XWINDOWS_SET_BORDER_TEXTURE:
             if ((long)*cursor.words > 0)
                 m_border = m_service->LoadTextureResource((dword)cursor.text + 4);
             break;
 
-        case 0x38A:
+        case MSG_XWINDOWS_SET_NOTIFY_TARGET:
             m_level = *cursor.words;
             break;
 
-        case 0x38C:
+        case MSG_XWINDOWS_SET_FONT:
             m_font = cursor.words[1];
             break;
     }

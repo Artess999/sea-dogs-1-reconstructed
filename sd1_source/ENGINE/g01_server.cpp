@@ -498,7 +498,7 @@ void SERVER::NotifyExclusiveLayer()
         return;
     if (!m_exclusiveEntity)
         return;
-    g_apiBaseCon.Send_Message(0x2A, 3, -1, 0);
+    g_apiBaseCon.Send_Message(MSG_ENGINE_SET_LOADING, 3, -1, 0);
 }
 
 void SERVER::SetSoundEnabled(dword enabled)

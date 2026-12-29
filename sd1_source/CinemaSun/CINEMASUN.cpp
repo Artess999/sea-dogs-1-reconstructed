@@ -95,7 +95,7 @@ long CINEMASUN::ProcessMessage(LPBYTE pData)
 
     switch (head.type)
     {
-        case 0x4020:
+        case MSG_CINEMASUN_SELECT_PRESET:
         {
             int index = (int)*payload;
             if (index > 0 && index < m_count)
@@ -108,7 +108,7 @@ long CINEMASUN::ProcessMessage(LPBYTE pData)
         }
         break;
 
-        case 0x0E:
+        case MSG_ENGINE_SET_DATA:
             head.id -= sizeof(dword);
             payload += 1;
             if (head.id == sizeof(CINEMASUN_COMPACT_STATE))
@@ -155,7 +155,7 @@ long CINEMASUN::ProcessMessage(LPBYTE pData)
             }
             break;
 
-        case 0x0D:
+        case MSG_ENGINE_SET_PARAMETER:
         {
             float value = ((MESSAGE_PAYLOAD_FLOAT *)payload)->value;
             for (int presetSlot = 0; presetSlot < m_count - 1; ++presetSlot)
@@ -232,7 +232,7 @@ void CINEMASUN::Apply()
     if (skyId != -1)
     {
         (VAPI_SEND_MESSAGE_OF(m_api))(
-            m_api, 0x0E, skyId & 0xFFFF, 0, "ffllllffff", m_current.m_skyTile, m_current.m_skySpeed,
+            m_api, MSG_ENGINE_SET_DATA, skyId & 0xFFFF, 0, "ffllllffff", m_current.m_skyTile, m_current.m_skySpeed,
             ((-1 - m_current.m_skyFogNear) << 24), m_current.m_skySpecular, ((-1 - m_current.m_skyFogFar) << 24),
             m_current.m_skyColor, sunDirVector.x, sunDirVector.y, sunDirVector.z, m_current.m_skyBrightArea);
     }
@@ -257,7 +257,7 @@ void CINEMASUN::Apply()
             sea->SetSaved((dword)seaTexture);
     }
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, seaHandle, 0, "ffff_ll_fff_f", m_current.m_seaSpeed,
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, seaHandle, 0, "ffff_ll_fff_f", m_current.m_seaSpeed,
                                   m_current.m_seaAmplitude, m_current.m_seaTile, m_current.m_waterTransparency,
                                   m_current.m_seaFrequency, (long)m_api->FindEntityByName("model", 0), m_sun.x, m_sun.y,
                                   m_sun.z, m_current.m_ambient);

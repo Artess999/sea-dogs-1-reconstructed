@@ -36,7 +36,8 @@ void CMainMap::Start()
         }
         srand(GetTickCount());
         MapBlitImage(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
-        g_dispatch->table->Send_Message(g_dispatch, 0x205, 5, 0, "sll", strlen("Map") + 1, "Map", 10, 0x5DC);
+        g_dispatch->table->Send_Message(g_dispatch, MSG_CORE_SET_STATUS_MESSAGE, 5, 0, "sll", strlen("Map") + 1, "Map",
+                                        10, 0x5DC);
         m_eventTimer = 0;
         m_lastEventType = -1;
         m_lastEventNation = -1;

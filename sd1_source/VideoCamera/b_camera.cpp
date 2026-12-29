@@ -184,7 +184,7 @@ long VideoCamera::Execute(dword delta)
 
     if (m_targetMarkerId > 0 && m_zoom != 1.2f)
     {
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_targetMarkerId, -1, "ll", 0, 0);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_PARAMETER, m_targetMarkerId, -1, "ll", 0, 0);
     }
 
     if ((m_attached != 0 || m_followEntityId == -1) && (m_inputFlags & 1) != 0)
@@ -500,7 +500,7 @@ long VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                     m_inputFlags |= 1u;
                     if (!m_attached)
                         return 0;
-                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_targetMarkerId, -1, "l", 1);
+                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, m_targetMarkerId, -1, "l", 1);
                     return 0;
 
                 case 'h':
@@ -523,7 +523,8 @@ long VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                     {
                         m_attached = 0;
                         if (m_targetMarkerId > 0)
-                            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_targetMarkerId, -1, "ll", 0, 0);
+                            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_PARAMETER, m_targetMarkerId, -1, "ll",
+                                                          0, 0);
                         GAME_ENTITY *oldObj = (GAME_ENTITY *)m_api->GetEntity((dword)m_refId);
                         m_savedCameraPos = CVECTOR(m_pos.x, m_pos.y, m_pos.z);
                         m_refId = -1;
@@ -575,7 +576,7 @@ long VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                     m_cameraPos = CVECTOR(m_pos.x, m_pos.y, m_pos.z);
                     m_refId = m_attachEntityId;
                     m_attached = 1;
-                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_targetMarkerId, -1, "ll", 1, 0);
+                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_PARAMETER, m_targetMarkerId, -1, "ll", 1, 0);
                     return 0;
                 }
 
@@ -626,8 +627,8 @@ long VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                 case VK_NUMPAD0:
                 {
                     dword eventId = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(
-                        m_api, 14, 0, m_targetEntityId, "l_fff_fff_ff", m_id, m_matrix.m[12], m_matrix.m[13],
-                        m_matrix.m[14], -m_angles.x, m_angles.y, 8.0, 50.0);
+                        m_api, MSG_ENGINE_SET_DATA, 0, m_targetEntityId, "l_fff_fff_ff", m_id, m_matrix.m[12],
+                        m_matrix.m[13], m_matrix.m[14], -m_angles.x, m_angles.y, 8.0, 50.0);
                     m_api->CreateEntityDefault("cannonball", -1, eventId);
                     return 0;
                 }
@@ -657,7 +658,8 @@ long VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                     if (!m_recording)
                         return 0;
                     void *systemApi = m_api->GetCoreInterface(-1);
-                    (VAPI_SEND_MESSAGE_OF((VAPI *)systemApi))((VAPI *)systemApi, 0x23, 2, -1, "l", 40);
+                    (VAPI_SEND_MESSAGE_OF((VAPI *)systemApi))((VAPI *)systemApi, MSG_ENGINE_SET_OVERRIDE_DELTA, 2, -1,
+                                                              "l", 40);
                     return 0;
                 }
 
@@ -666,7 +668,8 @@ long VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                     if (!m_recording)
                         return 0;
                     void *systemApi = m_api->GetCoreInterface(-1);
-                    (VAPI_SEND_MESSAGE_OF((VAPI *)systemApi))((VAPI *)systemApi, 0x23, 2, -1, "l", -1);
+                    (VAPI_SEND_MESSAGE_OF((VAPI *)systemApi))((VAPI *)systemApi, MSG_ENGINE_SET_OVERRIDE_DELTA, 2, -1,
+                                                              "l", -1);
                     m_writer.Close();
                     m_recording = 0;
                     return 0;
@@ -683,7 +686,7 @@ long VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
             {
                 case VK_CONTROL:
                     m_inputFlags &= ~1u;
-                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_targetMarkerId, -1, "l", 0);
+                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, m_targetMarkerId, -1, "l", 0);
                     return 0;
                 case 'h':
                     m_inputFlags &= ~2u;
@@ -789,7 +792,7 @@ long VideoCamera::ProcessMessage(LPBYTE pData)
 
     switch ((long)messageHead.type)
     {
-        case 0x0E:
+        case MSG_ENGINE_SET_DATA:
         {
             m_cameraPos.x = *cursor.floats++;
             m_cameraPos.y = *cursor.floats++;
@@ -803,11 +806,11 @@ long VideoCamera::ProcessMessage(LPBYTE pData)
             break;
         }
 
-        case 0x13:
+        case MSG_CAMERA_FOLLOW_RELEASE_LOOK:
         {
             m_attached = 0;
             if (m_targetMarkerId > 0)
-                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_targetMarkerId, -1, "ll", 0, 0);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_PARAMETER, m_targetMarkerId, -1, "ll", 0, 0);
             m_savedCameraPos = CVECTOR(m_pos.x, m_pos.y, m_pos.z);
             m_refId = -1;
 
@@ -858,15 +861,15 @@ long VideoCamera::ProcessMessage(LPBYTE pData)
             break;
         }
 
-        case 0x14:
+        case MSG_CAMERA_SET_SENSITIVITY:
             m_mouseSensitivity = cursor.floats[0];
             break;
 
-        case 0x17:
+        case MSG_ENGINE_DEACTIVATE_INTERFACE:
             m_api->SetupCursor(2, 0);
             break;
 
-        case 0x7EA:
+        case MSG_VIDEOCAMERA_SET_TARGET:
         {
             if (*cursor.words++ == 0)
             {
@@ -893,8 +896,9 @@ long VideoCamera::ProcessMessage(LPBYTE pData)
             break;
         }
 
-        case 0x7ED:
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_targetMarkerId, -1, "ll", cursor.words[0], 0);
+        case MSG_CAMERA_SET_AIM_STATE:
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_PARAMETER, m_targetMarkerId, -1, "ll", cursor.words[0],
+                                          0);
             break;
 
         default:

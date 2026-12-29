@@ -158,7 +158,7 @@ long STATUS::Execute(dword DeltaTime)
             PLAYER *player;
             try
             {
-                g_player = (PLAYER *)g_dispatch->table->Send_Message(g_dispatch, 0xBC5, 5, 0, 0);
+                g_player = (PLAYER *)g_dispatch->table->Send_Message(g_dispatch, MSG_CORE_GET_PLAYER, 5, 0, 0);
                 if (!g_player)
                     return 0;
 
@@ -288,7 +288,7 @@ found_ship:
 
         if (g_currentScreen == 0x0A)
         {
-            g_dispatch->table->Send_Message(g_dispatch, 0xBBA, 5, 0, 0);
+            g_dispatch->table->Send_Message(g_dispatch, MSG_CORE_RETURN_TO_MAIN_MENU, 5, 0, 0);
             return 1;
         }
 
@@ -364,7 +364,7 @@ long STATUS::ProcessMessage(LPBYTE pMData)
             return 0;
         MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pMData)->head;
         g_ui.Broadcast((dword)pMData);
-        if (head.type == 0x17)
+        if (head.type == MSG_ENGINE_DEACTIVATE_INTERFACE)
         {
             int prev = g_prevScreen;
             g_player = 0;

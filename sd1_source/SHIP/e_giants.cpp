@@ -398,8 +398,8 @@ void SHIP::Move(float ftime)
                                     navTarget = enemyTarget;
                                 navTarget.y = 0.0f;
 
-                                m_api->Send_Message(2020, navigatorId, m_id, "lss", m_id, 12, &navTarget, 12,
-                                                    &m_state.m_pos);
+                                m_api->Send_Message(MSG_NAVIGATOR_ADD_WAYPOINT, navigatorId, m_id, "lss", m_id, 12,
+                                                    &navTarget, 12, &m_state.m_pos);
                                 m_requestNavigator = 0;
                             }
                         }
@@ -623,7 +623,8 @@ void SHIP::Move(float ftime)
                                 break;
                         }
 
-                        m_api->Send_Message(21, entry->m_entityId, 0, g_strFormatLong, 4098 - (active ? 1 : 0));
+                        m_api->Send_Message(MSG_ENGINE_EVENT, entry->m_entityId, 0, g_strFormatLong,
+                                            4098 - (active ? 1 : 0));
                     }
                 }
             }

@@ -223,7 +223,7 @@ long RansackEntity::Execute(dword delta)
     {
         if (g_targetShip && g_clearTargetHullOnExit)
             (reinterpret_cast<PLAYER *>(g_targetShip))->m_ship.m_hullCur = 0;
-        VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 3002, 5, 0, 0);
+        VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, MSG_CORE_RETURN_TO_MAIN_MENU, 5, 0, 0);
         return 1;
     }
 
@@ -283,7 +283,7 @@ long RansackEntity::ProcessMessage(LPBYTE pData)
     g_uiManager.Notify(pData);
     switch (head.type)
     {
-        case 23:
+        case MSG_ENGINE_DEACTIVATE_INTERFACE:
             g_soundApi->SetMasterVolume(1.0f);
             g_api->SetupCursor(1, 0);
             g_screenSwitchPending = 1;
@@ -292,7 +292,7 @@ long RansackEntity::ProcessMessage(LPBYTE pData)
                 static_cast<UI_WINDOW_BASE *>(g_screenWindows[g_activeScreen])->Activate();
             (reinterpret_cast<RANSACK_TRANSFER_OVERLAY *>(g_transferWindow))->m_showFoundFlag = 1;
             break;
-        case 2001:
+        case MSG_CORE_SPAWN_PLAYER_ENTITY:
         {
             g_targetShip = (void *)((MESSAGE_CURSOR *)pData)->payload.word.word0;
             if (!g_targetShip)
@@ -302,7 +302,7 @@ long RansackEntity::ProcessMessage(LPBYTE pData)
             target->m_state &= ~2u;
             if (g_dispatch && target->m_profile.m_isPlayer != 2)
             {
-                VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 21, 5, 0, "ll", 2011, target);
+                VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, MSG_ENGINE_EVENT, 5, 0, "ll", 2011, target);
             }
             reinterpret_cast<PLAYER *>(g_targetShip)->m_ship.m_goods[0] = 0;
             reinterpret_cast<PLAYER *>(g_targetShip)->m_ship.m_goods[1] = 0;

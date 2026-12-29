@@ -275,7 +275,7 @@ long L_FLARE::ProcessMessage(LPBYTE pData)
     MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
-    if (head.type == 0x0E)
+    if (head.type == MSG_ENGINE_SET_DATA)
     {
         cursor.words++;
         m_sun.x = cursor.floats[0];

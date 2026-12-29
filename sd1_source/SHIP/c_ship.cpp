@@ -55,7 +55,7 @@ BOOL SHIP::Init(void *apiPtr)
     void *dispatch = m_api->GetCoreInterface(-1);
     if (!dispatch)
         return 0;
-    m_controls = (KEY_TABLE *)((VAPI *)dispatch)->Send_Message(3028, 0, 0, (char *)g_controlsBuffer);
+    m_controls = (KEY_TABLE *)((VAPI *)dispatch)->Send_Message(MSG_CORE_GET_CONTROLS, 0, 0, (char *)g_controlsBuffer);
 
     m_state.m_speed = CVECTOR(0.0f);
     m_state.m_angSpeed = CVECTOR(0.0f);
@@ -92,7 +92,7 @@ BOOL SHIP::Init(void *apiPtr)
     m_alphablenderHandle = m_api->FindEntityByName("alphablender", 0);
 
     void *mainDispatch = m_api->GetCoreInterface(-1);
-    m_mainPlayer = (PLAYER *)((VAPI *)mainDispatch)->Send_Message(0xBC5, 0, -1, 0);
+    m_mainPlayer = (PLAYER *)((VAPI *)mainDispatch)->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0);
 
     m_explosionHandle = m_api->FindEntityByName("explosion_x", 0);
     if (m_explosionHandle == -1)
@@ -189,7 +189,8 @@ long SHIP::Execute(dword delta)
             {
                 if (m_entries[entrySlot].m_type == 0xCA)
                 {
-                    m_api->Send_Message(0x15, (dword)m_entries[entrySlot].m_entityId, 0, "ls", 0x1005, 8, &deadline);
+                    m_api->Send_Message(MSG_ENGINE_EVENT, (dword)m_entries[entrySlot].m_entityId, 0, "ls", 0x1005, 8,
+                                        &deadline);
                 }
             }
         }
@@ -402,7 +403,7 @@ int SHIP::AdvancedExecute(dword dtime)
                         query.m_defaults[3] = 0.0f;
                         query.m_defaults[2] = 0.1f;
                         int amount;
-                        m_api->Send_Message(0x15, itemId, 0, "ll", &query.m_goodsIndex, &amount);
+                        m_api->Send_Message(MSG_ENGINE_EVENT, itemId, 0, "ll", &query.m_goodsIndex, &amount);
                         int itemWeight;
                         sscanf(idf.FindField(query.m_goodsIndex, "weight"), "%d", &itemWeight);
 
@@ -423,8 +424,8 @@ int SHIP::AdvancedExecute(dword dtime)
                             if (holdMsg >= 0)
                             {
                                 sprintf(m_formatBuffer, m_textHoldFull, m_goodsNames[query.m_goodsIndex]);
-                                m_api->Send_Message(0x0E, (dword)holdMsg, 0, "s", (dword)(strlen(m_formatBuffer) + 1),
-                                                    m_formatBuffer);
+                                m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)holdMsg, 0, "s",
+                                                    (dword)(strlen(m_formatBuffer) + 1), m_formatBuffer);
                             }
                             for (tailSlot = 0; tailSlot < 32; ++tailSlot)
                             {
@@ -448,11 +449,11 @@ int SHIP::AdvancedExecute(dword dtime)
                                 if (successMsg >= 0)
                                 {
                                     sprintf(m_formatBuffer, m_textYouGot, amount, m_goodsNames[query.m_goodsIndex]);
-                                    m_api->Send_Message(0x0E, (dword)successMsg, 0, "s",
+                                    m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)successMsg, 0, "s",
                                                         (dword)(strlen(m_formatBuffer) + 1), m_formatBuffer);
                                 }
                             }
-                            m_api->Send_Command(12, 0, itemId, (char *)0);
+                            m_api->Send_Command(MSG_ENGINE_DELETE_ENTITY, 0, itemId, (char *)0);
                         }
                     }
                     itemId = m_api->SelectNextEntity();
@@ -545,7 +546,7 @@ long SHIP::ProcessMessage(dword msg, dword key, dword flags)
                                     sailFlag = 0;
                                     break;
                             }
-                            m_api->Send_Message(21, m_entries[entryIndex].m_entityId, 0, g_strFormatLong,
+                            m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[entryIndex].m_entityId, 0, g_strFormatLong,
                                                 sailFlag ? 4097 : 4098);
                         }
                     }
@@ -580,7 +581,7 @@ long SHIP::ProcessMessage(dword msg, dword key, dword flags)
                                     sailFlag = 0;
                                     break;
                             }
-                            m_api->Send_Message(21, m_entries[entryIndex].m_entityId, 0, g_strFormatLong,
+                            m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[entryIndex].m_entityId, 0, g_strFormatLong,
                                                 sailFlag ? 4097 : 4098);
                         }
                     }
@@ -612,11 +613,11 @@ bool SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
 
         if (iam && (iam->m_profile.m_isPlayer == 1 || enemy->m_profile.m_isPlayer == 1))
         {
-            m_api->Send_Message(0x0E, m_api->FindEntityByName("message_terminal", 0), 0, "s",
+            m_api->Send_Message(MSG_ENGINE_SET_DATA, m_api->FindEntityByName("message_terminal", 0), 0, "s",
                                 strlen(m_textCritical) + 1, m_textCritical);
         }
 
-        m_api->Send_Message(0x0E, (dword)m_explosionHandle, 0, "s", 12, &pnt);
+        m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_explosionHandle, 0, "s", 12, &pnt);
 
         iam->m_ship.m_crewCur = 0;
         iam->ApplyDamage(3000, 0);
@@ -634,7 +635,7 @@ bool SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
         if (enemy->m_profile.m_isPlayer == 1)
         {
             sprintf(m_formatBuffer, m_textExp, exp);
-            m_api->Send_Message(0x0E, m_api->FindEntityByName("message_terminal", 0), 0, "s",
+            m_api->Send_Message(MSG_ENGINE_SET_DATA, m_api->FindEntityByName("message_terminal", 0), 0, "s",
                                 strlen(m_formatBuffer) + 1, m_formatBuffer);
         }
 
@@ -668,7 +669,7 @@ bool SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
                         tgt->m_dir.y = src->m_angles.y;
                         tgt->m_dir.z = src->m_angles.z;
 
-                        m_api->Send_Message(0x0E, tgt->m_id, 0, "lfffffff", 0x104,
+                        m_api->Send_Message(MSG_ENGINE_SET_DATA, tgt->m_id, 0, "lfffffff", 0x104,
                                             (float)(rand() - 0x7FFF) * 0.00000091555529f, 0.4f,
                                             (float)(rand() - 0x7FFF) * 0.00000091555529f, 0.0f, 0.0f,
                                             (float)(rand() - 0x3FFF) * 0.000009155553f, 0.5f);
@@ -696,7 +697,8 @@ bool SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
                         (GAME_ENTITY *)(dword)m_api->GetEntity((dword)m_entries[entrySlot].m_entityId);
                     if (entity)
                     {
-                        m_api->Send_Message(0x10005, (dword)m_alphablenderHandle, 0, (char *)"l", entity->m_handle);
+                        m_api->Send_Message(MSG_ALPHABLENDER_DELETE_ITEM_BY_GEO, (dword)m_alphablenderHandle, 0,
+                                            (char *)"l", entity->m_handle);
                     }
                     m_api->UnlinkEntity((dword)m_entries[entrySlot].m_entityId);
                     m_api->DeleteEntity((dword)m_entries[entrySlot].m_entityId);
@@ -759,8 +761,8 @@ void SHIP::Sink(PLAYER *player)
             float py = (localOffsetZ * m_matrix.m21) + (localOffsetX * m_matrix.m01) + m_matrix.m31;
             float pz = (localOffsetZ * m_matrix.m22) + (localOffsetX * m_matrix.m02) + m_matrix.m32;
             ++spawnIndex;
-            m_api->Send_Message(0x0E, itemId, 0, "llfff_fff_fff", goodsIndex, amount, px, py, pz, 0.0f, 0.0f, 0.0f,
-                                0.0f, 0.0f, 0.0f);
+            m_api->Send_Message(MSG_ENGINE_SET_DATA, itemId, 0, "llfff_fff_fff", goodsIndex, amount, px, py, pz, 0.0f,
+                                0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
             player->m_ship.m_goods[goodsIndex] = 0;
         }
     }
@@ -768,7 +770,7 @@ void SHIP::Sink(PLAYER *player)
     for (int entryIndex = 0; entryIndex < m_entryCount; ++entryIndex)
     {
         if (m_entries[entryIndex].m_type == 202)
-            m_api->Send_Message(0x15, m_entries[entryIndex].m_entityId, 0, (char *)"l", 4099);
+            m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[entryIndex].m_entityId, 0, (char *)"l", 4099);
     }
 }
 
@@ -875,8 +877,8 @@ void SHIP::HitEffect(float x, float y, float z, char flag)
                           + centroidX * model->m_matrix.m02 + model->m_matrix.m32;
 
         float cosAngle = cos(m_value[4]);
-        m_api->Send_Message(0x0E, (dword)m_smokeHandle, 0, "l_l_fff", 600, (rand() & 1) | 0x600, worldPosX, worldPosY,
-                            worldPosZ, cosAngle, sin(m_value[4]));
+        m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_smokeHandle, 0, "l_l_fff", 600, (rand() & 1) | 0x600,
+                            worldPosX, worldPosY, worldPosZ, cosAngle, sin(m_value[4]));
     }
 }
 
@@ -901,7 +903,8 @@ void SHIP::UpdateSails()
     {
         if (m_entries[entryIndex].m_type == 204)
         {
-            m_api->Send_Message(13, m_entries[entryIndex].m_entityId, 0, "bw", 75, (dword)flagTexture);
+            m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, m_entries[entryIndex].m_entityId, 0, "bw", 75,
+                                (dword)flagTexture);
         }
         if (m_entries[entryIndex].m_type == 202 && idfOpened)
         {
@@ -921,7 +924,7 @@ void SHIP::UpdateSails()
             int textureA = (int)m_renderService->LoadTextureResource((dword)pathBuffer);
             sprintf(pathBuffer, "%s.ft", sailBase);
             int textureB = (int)m_renderService->LoadTextureResource((dword)pathBuffer);
-            m_api->Send_Message(21, m_entries[entryIndex].m_entityId, 0, "lll", 0x2000, (dword)textureB,
+            m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[entryIndex].m_entityId, 0, "lll", 0x2000, (dword)textureB,
                                 (dword)textureA);
         }
     }
@@ -935,7 +938,8 @@ int SHIP::LoadDef()
         return 0;
 
     if (m_alphablenderHandle >= 0)
-        m_alphablenderData = (dword)m_api->Send_Message(0x10000, (dword)m_alphablenderHandle, m_id, (char *)0);
+        m_alphablenderData =
+            (dword)m_api->Send_Message(MSG_ALPHABLENDER_ALLOCATE_ID, (dword)m_alphablenderHandle, m_id, (char *)0);
 
     int hullMax = player->m_ship.m_hullMax;
     if (hullMax)
@@ -1041,7 +1045,7 @@ int SHIP::LoadDef()
 
         if (rec->m_type == 210 && m_watertrailHandle != -1)
         {
-            m_api->Send_Message(0x0E, (dword)m_watertrailHandle, m_id, "fff_fff", rec->m_values[0].f,
+            m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_watertrailHandle, m_id, "fff_fff", rec->m_values[0].f,
                                 rec->m_values[1].f, rec->m_values[2].f, rec->m_values[3].f, rec->m_values[4].f,
                                 rec->m_values[5].f);
         }
@@ -1097,12 +1101,12 @@ int SHIP::LoadDef()
                 cannonType = 2;
             player->GetStat(1);
 
-            m_api->Send_Message(0x0E, (dword)m_cannonId, m_id, "lsslff", rec->m_subtype, 12, &linkPos[0].f, 12,
-                                &linkAxis[0].f, cannonType, 0.3f, 1.0f);
+            m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_cannonId, m_id, "lsslff", rec->m_subtype, 12,
+                                &linkPos[0].f, 12, &linkAxis[0].f, cannonType, 0.3f, 1.0f);
             memset(linkPos, 0, sizeof(linkPos));
             memset(linkAxis, 0, sizeof(linkAxis));
 
-            m_api->Send_Message(0x7EC, (dword)m_entries[defRecordIndex].m_entityId, 0, "s",
+            m_api->Send_Message(MSG_CANNON_SET_AMMO, (dword)m_entries[defRecordIndex].m_entityId, 0, "s",
                                 (dword)(strlen(player->m_ship.m_ammoName) + 1), player->m_ship.m_ammoName);
         }
 
@@ -1150,8 +1154,8 @@ int SHIP::LoadDef()
                 {
                     m_api->SetWatcher(1, m_id, 2);
                     m_state.m_flags = 1;
-                    m_api->Send_Message(2026, m_api->FindEntityByName("camera_follow", 0), m_id, "ll", 1,
-                                        (dword)m_modelId);
+                    m_api->Send_Message(MSG_CAMERA_FOLLOW_SET_TARGET, m_api->FindEntityByName("camera_follow", 0), m_id,
+                                        "ll", 1, (dword)m_modelId);
                 }
                 break;
 
@@ -1167,7 +1171,8 @@ int SHIP::LoadDef()
                     if (m_alphablenderHandle >= 0)
                     {
                         ALPHABLENDER_ITEM *alphaBlender = (ALPHABLENDER_ITEM *)m_api->Send_Message(
-                            0x10002, (dword)m_alphablenderHandle, m_id, (char *)"l", (dword)m_alphablenderData);
+                            MSG_ALPHABLENDER_FIND_ITEM, (dword)m_alphablenderHandle, m_id, (char *)"l",
+                            (dword)m_alphablenderData);
                         alphaBlender->Load(entity->m_handle);
                         if (alphaBlender->GetCount())
                         {
@@ -1208,7 +1213,7 @@ int SHIP::LoadDef()
                     word secondTex = (word)m_renderService->LoadTextureResource((dword)pathBuffer);
 
                     dword mode = IsMode((int)rec->m_subtype) ? 0u : 2u;
-                    m_api->Send_Message(0x0E, entity->m_id, m_id, "llll_ll", rec->m_name, defRecordIndex,
+                    m_api->Send_Message(MSG_ENGINE_SET_DATA, entity->m_id, m_id, "llll_ll", rec->m_name, defRecordIndex,
                                         (dword)secondTex, (dword)firstTex, mode, (dword)sailCounter);
                 }
                 ++sailCounter;
@@ -1225,12 +1230,12 @@ int SHIP::LoadDef()
                     else
                         flagTexture = (word)(m_renderService->LoadTextureResource((dword) "checker.tf") & 0xFFFF);
 
-                    m_api->Send_Message(13, entity->m_id, m_id, "bw", 75, (dword)flagTexture);
+                    m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, entity->m_id, m_id, "bw", 75, (dword)flagTexture);
                     if (rec->m_subtype == 2)
-                        m_api->Send_Message(13, entity->m_id, m_id, "b", 81);
+                        m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, entity->m_id, m_id, "b", 81);
                     else if (rec->m_subtype == 1)
-                        m_api->Send_Message(13, entity->m_id, m_id, "b", 79);
-                    m_api->Send_Message(13, entity->m_id, 0, "bf", 76, 4.5f);
+                        m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, entity->m_id, m_id, "b", 79);
+                    m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, entity->m_id, 0, "bf", 76, 4.5f);
                 }
                 break;
 
@@ -1255,7 +1260,7 @@ int SHIP::LoadDef()
                 damageEntity->m_refId = entity->m_id;
                 damageEntity->m_owner = m_owner;
             }
-            m_api->Send_Message(0x0E, (dword)m_damageHandle, m_id, (char *)0);
+            m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_damageHandle, m_id, (char *)0);
 
             m_watertrailHandle = m_api->CreateEntityDefault("watertrail", 40, 0);
             GAME_ENTITY *watertrailEntity = (GAME_ENTITY *)m_api->GetEntity((dword)m_watertrailHandle);
@@ -1291,12 +1296,13 @@ int SHIP::LoadDef()
     unk_26E10 = -1;
     unk_26E14 = 0;
     unk_26E18 = 0;
-    m_api->Send_Message(0x10006, (dword)m_alphablenderHandle, m_id, (char *)"l", (dword)m_alphablenderData);
+    m_api->Send_Message(MSG_ALPHABLENDER_DELETE_UNUSED_ITEM, (dword)m_alphablenderHandle, m_id, (char *)"l",
+                        (dword)m_alphablenderData);
 
     for (int flagEntryIndex = 0; flagEntryIndex < m_entryCount; ++flagEntryIndex)
     {
         if (m_entries[flagEntryIndex].m_type == 204)
-            m_api->Send_Message(13, (dword)m_entries[flagEntryIndex].m_entityId, m_id, "b", 90);
+            m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, (dword)m_entries[flagEntryIndex].m_entityId, m_id, "b", 90);
     }
 
     return 1;

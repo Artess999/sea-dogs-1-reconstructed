@@ -92,7 +92,7 @@ BOOL INTRODUCTION::Init(void *api)
     font->m_scale = m_scaleY;
     m_font = font;
     m_api->SetupCursor(2, 0);
-    m_dispatch->Send_Message(0x205, 5, 0, "sll", strlen("Main") + 1, (dword) "Main", 2, 100);
+    m_dispatch->Send_Message(MSG_CORE_SET_STATUS_MESSAGE, 5, 0, "sll", strlen("Main") + 1, (dword) "Main", 2, 100);
     m_textBox = 0;
     m_wrapper = new UI_2D(m_api, 0);
     LoadConfig(-1);
@@ -165,9 +165,9 @@ long INTRODUCTION::Execute(dword delta)
         m_baseAlpha = m_alpha;
         if (m_state == -1)
         {
-            m_api->Send_Command(0x11, 0, 0, "s", (dword)strlen("none") + 1, (dword) "none");
+            m_api->Send_Command(MSG_ENGINE_SET_EXCLUSIVE_ENTITY, 0, 0, "s", (dword)strlen("none") + 1, (dword) "none");
             m_api->SetupCursor(2, 0);
-            m_dispatch->Send_Command(0xBBE, 5, 0, 0);
+            m_dispatch->Send_Command(MSG_CORE_RESTORE_GAME_STATE, 5, 0, 0);
             if ((((ENGINE_CONFIG *)m_api->GetGameConfig())->antialiasMode & 1) != 0)
                 m_renderApi->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
         }
@@ -222,8 +222,8 @@ long INTRODUCTION::Execute(dword delta)
     if (m_pendingStop)
     {
         m_pendingStop = 0;
-        m_dispatch->Send_Message(3002, 5, 0, 0);
-        m_api->Send_Command(0x0C, 0, m_id, 0);
+        m_dispatch->Send_Message(MSG_CORE_RETURN_TO_MAIN_MENU, 5, 0, 0);
+        m_api->Send_Command(MSG_ENGINE_DELETE_ENTITY, 0, m_id, 0);
     }
     return 1;
 }
@@ -378,11 +378,12 @@ long INTRODUCTION::ProcessMessage(LPBYTE pData)
     if (!pData)
         return 0;
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    if (head.type != 14)
+    if (head.type != MSG_ENGINE_SET_DATA)
     {
-        if (head.type == 23)
+        if (head.type == MSG_ENGINE_DEACTIVATE_INTERFACE)
         {
-            m_dispatch->Send_Message(0x205, 5, 0, "sll", strlen("Main") + 1, (dword) "Main", 2, 600);
+            m_dispatch->Send_Message(MSG_CORE_SET_STATUS_MESSAGE, 5, 0, "sll", strlen("Main") + 1, (dword) "Main", 2,
+                                     600);
             m_api->SetupCursor(2, 0);
         }
     }

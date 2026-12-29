@@ -61,7 +61,7 @@ long TOUCH::ProcessMessage(LPBYTE pData)
     dword type = msg.type;
     dword command = msg.command;
 
-    if (type == 0x15)
+    if (type == MSG_ENGINE_EVENT)
     {
         switch (command)
         {

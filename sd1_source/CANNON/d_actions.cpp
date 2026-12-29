@@ -195,12 +195,12 @@ int CANNON::AcceptStateChanges()
         m_teamFlags = m_ship->m_pointers.m_teamFlags;
         if (m_ship && m_ship->m_profile.m_isPlayer == 1)
         {
-            m_api->Send_Message(0x7EB, m_navigatorId, 0, "l", m_id);
-            m_api->Send_Message(0x7F2, m_navigatorId, m_id, "f", GetMaximumDistance());
+            m_api->Send_Message(MSG_NAVIGATOR_SET_CANNON, m_navigatorId, 0, "l", m_id);
+            m_api->Send_Message(MSG_NAVIGATOR_SET_MAP_SCALE, m_navigatorId, m_id, "f", GetMaximumDistance());
         }
         CalculateAllSkills();
         if (!m_ship)
-            return m_api->Send_Command(12, 0, m_id, 0);
+            return m_api->Send_Command(MSG_ENGINE_DELETE_ENTITY, 0, m_id, 0);
         for (portIndex = 1; portIndex < 4; ++portIndex)
             m_ship->m_borts[portIndex].m_count = m_borts[portIndex].m_gunCount;
         m_ready = 1;

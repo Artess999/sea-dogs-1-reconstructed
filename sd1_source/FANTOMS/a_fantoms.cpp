@@ -137,7 +137,7 @@ long FANTOMS::ProcessMessage(LPBYTE pData)
     if (!pData)
         return 0;
     dword *cursor = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
-    if (((MESSAGE_CURSOR *)pData)->head.type != 0x0E)
+    if (((MESSAGE_CURSOR *)pData)->head.type != MSG_ENGINE_SET_DATA)
         return 1;
 
     int fantomNumber = 0;
@@ -355,8 +355,9 @@ long FANTOMS::ProcessMessage(LPBYTE pData)
                             if (m_ships[m_shipIndex]->m_block.m_stats[6] < 1)
                                 m_ships[m_shipIndex]->m_block.m_stats[6] = 1;
                             m_ships[m_shipIndex]->m_state = 3;
-                            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 2001, m_api->FindEntityByName("sea_sector", 0), m_id,
-                                                          "l", m_ships[m_shipIndex]);
+                            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_CORE_SPAWN_PLAYER_ENTITY,
+                                                          m_api->FindEntityByName("sea_sector", 0), m_id, "l",
+                                                          m_ships[m_shipIndex]);
                         }
                     }
                 }

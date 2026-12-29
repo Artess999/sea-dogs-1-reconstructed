@@ -149,8 +149,8 @@ long SUN::Realize(dword, long viewIndex)
 
         if (skyHandle != -1)
         {
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, skyHandle & 0xFFFF, 0, "ffllllffff", preset->m_skyTile,
-                                          preset->m_skySpeed, ((-1 - preset->m_skyFogNear) << 24),
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, skyHandle & 0xFFFF, 0, "ffllllffff",
+                                          preset->m_skyTile, preset->m_skySpeed, ((-1 - preset->m_skyFogNear) << 24),
                                           preset->m_skySpecular & 0xFFFFFF, ((-1 - preset->m_skyFogFar) << 24),
                                           preset->m_skyColor & 0xFFFFFF, dir.x, dir.y, dir.z, preset->m_skyBrightArea);
         }
@@ -188,8 +188,8 @@ long SUN::Realize(dword, long viewIndex)
 
     if (lflareHandle != -1)
     {
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, lflareHandle & 0xFFFF, 0, "lfff", 1, lightNegSin * 99999.0f,
-                                      lightYC * 99999.0f, lightXC * 99999.0f);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, lflareHandle & 0xFFFF, 0, "lfff", 1,
+                                      lightNegSin * 99999.0f, lightYC * 99999.0f, lightXC * 99999.0f);
     }
 
     m_renderer->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_INVDESTCOLOR);
@@ -634,7 +634,7 @@ long SUN::ProcessMessage(LPBYTE pData)
 
     switch (messageHead.type)
     {
-        case 14:
+        case MSG_ENGINE_SET_DATA:
         {
             SUN_MESSAGE_FIELD *messageFields = (SUN_MESSAGE_FIELD *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
             m_fade = 10.0f;
@@ -646,7 +646,7 @@ long SUN::ProcessMessage(LPBYTE pData)
             SUN_TIME_SOURCE *source = (SUN_TIME_SOURCE *)m_api->GetCoreInterface(-1);
 
             if (source)
-                source = (SUN_TIME_SOURCE *)(VAPI_SEND_MESSAGE_OF(source))(source, 0xBC5, 5, 0, 0);
+                source = (SUN_TIME_SOURCE *)(VAPI_SEND_MESSAGE_OF(source))(source, MSG_CORE_GET_PLAYER, 5, 0, 0);
             else
                 source = (SUN_TIME_SOURCE *)pData;
 
@@ -697,7 +697,7 @@ long SUN::ProcessMessage(LPBYTE pData)
             return 1;
         }
 
-        case 13:
+        case MSG_ENGINE_SET_PARAMETER:
         {
             SUN_MESSAGE_FIELD *messageFields = (SUN_MESSAGE_FIELD *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
             m_fade = 10.0f;

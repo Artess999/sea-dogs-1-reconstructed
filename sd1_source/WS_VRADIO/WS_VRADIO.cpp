@@ -39,7 +39,7 @@ BOOL WS_VRADIO::Init(void *api)
     m_font = m_api->LoadFont("sle\\font12_black.tf", "sle\\_font_workv2.tff");
     m_fontDim = m_api->LoadFont("sle\\font12_gray.tf", "sle\\_font_workv2.tff");
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38C, (dword)m_bg, m_id, "ll", 0, m_font);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FONT, (dword)m_bg, m_id, "ll", 0, m_font);
 
     memset(m_face, 0, sizeof(m_face));
 
@@ -166,7 +166,8 @@ long WS_VRADIO::ProcessMessage(dword msg, dword wparam, dword lparam)
             Layout(m_current);
 
             if (m_handle)
-                (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, 0x38D, m_target, m_id, "ll", m_current, m_api);
+                (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, MSG_XWINDOWS_NOTIFY_ACTION, m_target, m_id, "ll", m_current,
+                                                 m_api);
         }
         return 0;
     }
@@ -188,31 +189,32 @@ long WS_VRADIO::ProcessMessage(LPBYTE pData)
 
     switch (msg.type)
     {
-        case 0x38D:
+        case MSG_XWINDOWS_NOTIFY_ACTION:
             m_current = *cursor.words;
             Layout(m_current);
             return 0;
 
-        case 0x38E:
+        case MSG_XWINDOWS_GET_VALUE:
             if (m_handle)
-                (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, 0x38D, m_target, m_id, "ll", m_current, m_api);
+                (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, MSG_XWINDOWS_NOTIFY_ACTION, m_target, m_id, "ll", m_current,
+                                                 m_api);
             return (dword)m_current;
 
-        case 0x38A:
+        case MSG_XWINDOWS_SET_NOTIFY_TARGET:
             m_target = cursor.words[0];
             m_handle = cursor.pointers[1];
             return 0;
 
-        case 0x385:
+        case MSG_XWINDOWS_SET_FLAGS:
             m_flags = *cursor.words;
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, (dword)m_bg, m_id, "l", m_flags);
             return 0;
 
-        case 0x387:
+        case MSG_XWINDOWS_SET_RECT:
         {
             ++cursor.words;
             m_clip = *cursor.rect;
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, (dword)m_bg, m_id, "s", 0x10, &m_clip);
 
             m_api->GetScreenSize(size);
 
@@ -225,7 +227,7 @@ long WS_VRADIO::ProcessMessage(LPBYTE pData)
             return 0;
         }
 
-        case 0x388:
+        case MSG_XWINDOWS_SET_TEXT:
         {
             long len = (long)*cursor.words++;
 
@@ -235,11 +237,11 @@ long WS_VRADIO::ProcessMessage(LPBYTE pData)
             memset(text, 0, sizeof(text));
             memcpy(text, cursor.text, len);
 
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
             return 0;
         }
 
-        case 0x38B:
+        case MSG_XWINDOWS_SET_STRING:
         {
             if (m_count >= 0x40)
                 return 0;
@@ -276,7 +278,7 @@ long WS_VRADIO::ProcessMessage(LPBYTE pData)
                 if (m_flags & 4)
                     m_area.bottom = (float)(fontHeight + fontHeight) + m_area.bottom;
 
-                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s", 0x10, &m_area);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_AREA, (dword)m_bg, m_id, "s", 0x10, &m_area);
             }
 
             if (m_flags & 0x100)
@@ -288,7 +290,7 @@ long WS_VRADIO::ProcessMessage(LPBYTE pData)
                     m_lastWidth = (float)width;
                     m_area.right = (float)width + m_area.left + 20.0f;
 
-                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s", 0x10, &m_area);
+                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_AREA, (dword)m_bg, m_id, "s", 0x10, &m_area);
 
                     for (long i = 0; i < m_count; ++i)
                     {

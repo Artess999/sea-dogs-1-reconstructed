@@ -116,9 +116,9 @@ long DAMAGE::ProcessMessage(BYTE *pData)
         cursorBytes.words = (dword *)pData;
         cursorBytes.words += 4;
 
-        if (messageInfo.type != 14)
+        if (messageInfo.type != MSG_ENGINE_SET_DATA)
         {
-            if (messageInfo.type == 25 && rand() <= 2000)
+            if (messageInfo.type == MSG_ENGINE_DAMAGE && rand() <= 2000)
             {
                 if (m_refId == messageInfo.command)
                 {

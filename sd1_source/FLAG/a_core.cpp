@@ -733,7 +733,7 @@ long FLAG::ProcessMessage(LPBYTE pData)
 
     MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
     LPBYTE payload = (LPBYTE) & ((MESSAGE_CURSOR *)pData)->payload;
-    if (messageHead.type != 13)
+    if (messageHead.type != MSG_ENGINE_SET_PARAMETER)
         return 0;
 
     byte command = *payload++;

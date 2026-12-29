@@ -200,24 +200,25 @@ long LAND_SECTOR::Execute(dword DeltaTime)
         {
             m_displayedTargetId = m_targetEntityId;
             g_popupId = m_api->CreateEntityDefault("wspopup", 0x200, 0);
-            m_api->Send_Message(14, g_popupId, 0, "ss", 16, &g_popupParams[0], strlen("gorod_cff") + 1, "gorod_cff");
-            m_api->Send_Message(0x238C, m_targetEntityId, 0, "l", m_api->FindEntityByName("man", 0));
+            m_api->Send_Message(MSG_ENGINE_SET_DATA, g_popupId, 0, "ss", 16, &g_popupParams[0], strlen("gorod_cff") + 1,
+                                "gorod_cff");
+            m_api->Send_Message(MSG_CHARACTER_START_TALK, m_targetEntityId, 0, "l", m_api->FindEntityByName("man", 0));
             location = 0;
             while (location < m_locationCount && m_targetEntityId != m_locations[location].entityId)
                 ++location;
             strcpy(m_selectedName, m_locations[location].player->m_profile.m_title);
             wsprintfA(g_popupText, "%s", m_selectedName);
-            m_api->Send_Message(13, g_popupId, 0, "s", strlen(g_popupText) + 1, g_popupText);
-            m_api->Send_Message(0x24, g_popupId, 0, "lll", 0, 300, 300);
+            m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, g_popupId, 0, "s", strlen(g_popupText) + 1, g_popupText);
+            m_api->Send_Message(MSG_WSPOPUP_SET_SCROLL, g_popupId, 0, "lll", 0, 300, 300);
         }
 
         if (m_targetEntityId < 0 && g_popupId > 0)
         {
-            m_api->Send_Message(0x2397, m_displayedTargetId, 0, "l", 1);
+            m_api->Send_Message(MSG_CHARACTER_STOP_TALK, m_displayedTargetId, 0, "l", 1);
             m_displayedTargetId = -1;
             if (!m_exitPopupActive)
             {
-                m_api->Send_Message(12, g_popupId, 0, 0);
+                m_api->Send_Message(MSG_WSPOPUP_CLOSE, g_popupId, 0, 0);
                 g_popupId = -1;
             }
         }
@@ -232,16 +233,16 @@ long LAND_SECTOR::Execute(dword DeltaTime)
                 m_exitPopupActive = 1;
                 strcpy(m_selectedName, destination);
                 g_popupId = m_api->CreateEntityDefault("wspopup", 0x200, 0);
-                m_api->Send_Message(14, g_popupId, 0, "ss", 16, &g_popupParams[0], strlen("gorod_cff") + 1,
-                                    "gorod_cff");
+                m_api->Send_Message(MSG_ENGINE_SET_DATA, g_popupId, 0, "ss", 16, &g_popupParams[0],
+                                    strlen("gorod_cff") + 1, "gorod_cff");
                 m_path->ResolveKey(g_popupText, m_selectedName);
-                m_api->Send_Message(13, g_popupId, 0, "s", strlen(g_popupText) + 1, g_popupText);
-                m_api->Send_Message(0x24, g_popupId, 0, "lll", 0, 300, 300);
+                m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, g_popupId, 0, "s", strlen(g_popupText) + 1, g_popupText);
+                m_api->Send_Message(MSG_WSPOPUP_SET_SCROLL, g_popupId, 0, "lll", 0, 300, 300);
             }
             else
             {
                 m_exitPopupActive = 0;
-                m_api->Send_Message(12, g_popupId, 0, 0);
+                m_api->Send_Message(MSG_WSPOPUP_CLOSE, g_popupId, 0, 0);
                 g_popupId = -1;
             }
         }
@@ -403,7 +404,7 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
 
         switch ((int)msgHeader.type)
         {
-            case 23:
+            case MSG_ENGINE_DEACTIVATE_INTERFACE:
             {
                 m_renderService->SetGamma(0.2f);
                 m_soundStarted = 0;
@@ -423,10 +424,11 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                 trackApi = (VAPI *)m_api->GetCoreInterface(-1);
                 if (!trackApi)
                     return 1;
-                trackApi->Send_Message(517, 5, 0, "sll", strlen(musicData) + 1, musicData, 10, 700);
+                trackApi->Send_Message(MSG_CORE_SET_STATUS_MESSAGE, 5, 0, "sll", strlen(musicData) + 1, musicData, 10,
+                                       700);
                 break;
             }
-            case 2001:
+            case MSG_CORE_SPAWN_PLAYER_ENTITY:
             {
                 if (!m_locationLoaded)
                     break;
@@ -438,20 +440,20 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                     modelItem->m_owner = playerPtr;
                 return (dword)idNode;
             }
-            case 19:
+            case MSG_LAND_SECTOR_GET_TYPE:
                 unk_5188 = "zombi";
                 return (long)unk_5188;
-            case 2010:
-                m_api->Send_Message(0x2397, m_api->FindEntityByName("man", 0), 0, "l", 1);
-                m_api->Send_Message(0x2397, m_api->FindEntityByName(m_viewName, 0), 0, "l", 1);
-                m_api->Send_Message(0x77F, m_api->FindEntityByName("man", 0), 0, "l", 0);
+            case MSG_DIALOG_TERMINAL_CLOSE:
+                m_api->Send_Message(MSG_CHARACTER_STOP_TALK, m_api->FindEntityByName("man", 0), 0, "l", 1);
+                m_api->Send_Message(MSG_CHARACTER_STOP_TALK, m_api->FindEntityByName(m_viewName, 0), 0, "l", 1);
+                m_api->Send_Message(MSG_MAN_SET_VISIBLE, m_api->FindEntityByName("man", 0), 0, "l", 0);
                 m_realizePaused = 0;
                 break;
-            case 2004:
+            case MSG_NAVIGATOR_UPDATE_COMBAT:
                 if (m_msgB.name[strlen(m_msgB.name) - 1] == '_')
                     setfantom();
                 break;
-            case 2009:
+            case MSG_CORE_SET_PREVIOUS_LOCATION:
                 messageCursor.words += 1;
                 memcpy(&m_msgA, messageCursor.bytes, sizeof(m_msgA));
                 messageCursor.bytes += sizeof(m_msgA);
@@ -478,10 +480,10 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                         break;
                 }
                 break;
-            case 3005:
+            case MSG_ENGINE_SET_PLAYER_CONTEXT:
                 playerPtr = m_owner;
                 break;
-            case 3000:
+            case MSG_CORE_LOAD_LOCATION:
             {
                 m_realizePaused = 0;
                 messageCursor.words += 1;
@@ -502,13 +504,13 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                     m_nationIndex = -1;
                 break;
             }
-            case 2944:
+            case MSG_LAND_SECTOR_INTERACT:
             {
                 if (m_exitPopupActive)
                 {
                     if (g_popupId > 0)
                     {
-                        m_api->Send_Message(12, g_popupId, 0, 0);
+                        m_api->Send_Message(MSG_WSPOPUP_CLOSE, g_popupId, 0, 0);
                         g_popupId = -1;
                     }
                     m_realizePaused = 1;
@@ -541,20 +543,22 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                                 if (m_shipCapacity < capNum)
                                 {
                                     g_popupId = m_api->CreateEntityDefault("wspopup", 0x200, 0);
-                                    m_api->Send_Message(14, g_popupId, 0, "ss", 16, &g_popupParams[0],
+                                    m_api->Send_Message(MSG_ENGINE_SET_DATA, g_popupId, 0, "ss", 16, &g_popupParams[0],
                                                         strlen("gorod_cff") + 1, "gorod_cff");
                                     keyText = m_path->GetKey("town_overload1");
-                                    m_api->Send_Message(13, g_popupId, 0, "s", strlen(keyText) + 1, keyText);
+                                    m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, g_popupId, 0, "s",
+                                                        strlen(keyText) + 1, keyText);
                                     keyText = m_path->GetKey("town_overload2");
-                                    m_api->Send_Message(13, g_popupId, 0, "s", strlen(keyText) + 1, keyText);
-                                    m_api->Send_Message(0x24, g_popupId, 0, "lll", 0, 300, 300);
+                                    m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, g_popupId, 0, "s",
+                                                        strlen(keyText) + 1, keyText);
+                                    m_api->Send_Message(MSG_WSPOPUP_SET_SCROLL, g_popupId, 0, "lll", 0, 300, 300);
                                     recordReader.Close();
                                     m_realizePaused = 0;
                                     break;
                                 }
                             }
                         }
-                        m_api->Send_Message(0x23FB, m_api->FindEntityByName("man", 0), 0, "l", 0);
+                        m_api->Send_Message(MSG_MAN_ROTATE_TO_ANGLE, m_api->FindEntityByName("man", 0), 0, "l", 0);
                     }
                 }
                 if (m_targetEntityId > 0)
@@ -564,14 +568,15 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                     {
                         fieldEntity = (GAME_ENTITY *)m_api->GetEntity(m_targetEntityId);
                         if (fieldEntity)
-                            uiApi->Send_Message(0xBC1, 5, (dword)fieldEntity->m_owner, 0);
-                        m_api->Send_Message(0x238C, m_api->FindEntityByName(m_viewName, 0), 0, "l", m_targetEntityId);
-                        m_api->Send_Message(0x238C, m_api->FindEntityByName("man", 0), 0, "l", 1);
+                            uiApi->Send_Message(MSG_CORE_OPEN_DIALOG_TERMINAL, 5, (dword)fieldEntity->m_owner, 0);
+                        m_api->Send_Message(MSG_CAM_TWN_FOLLOW_TARGET, m_api->FindEntityByName(m_viewName, 0), 0, "l",
+                                            m_targetEntityId);
+                        m_api->Send_Message(MSG_CHARACTER_START_TALK, m_api->FindEntityByName("man", 0), 0, "l", 1);
                     }
                 }
                 break;
             }
-            case 9211:
+            case MSG_LAND_SECTOR_ACTION_FINISHED:
             {
                 if (m_msgC.type == 1)
                 {
@@ -579,8 +584,8 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                         m_msgC.name[strlen(m_msgC.name) - 1] = 0;
                 }
                 uiApi = (VAPI *)m_api->GetCoreInterface(-1);
-                uiApi->Send_Message(8000, 5, 0, "s", 72, m_msgC.name);
-                uiApi->Send_Message(3010, 5, 0, 0);
+                uiApi->Send_Message(MSG_CORE_SET_LOCATION, 5, 0, "s", 72, m_msgC.name);
+                uiApi->Send_Message(MSG_CORE_ACTIVATE_INTERFACE, 5, 0, 0);
                 break;
             }
             default:

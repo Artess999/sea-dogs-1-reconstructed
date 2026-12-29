@@ -73,7 +73,7 @@ void TORNADO::ResetWind()
 
 long TORNADO::ProcessMessage(LPBYTE pData)
 {
-    if (((MESSAGE_CURSOR *)pData)->head.type == 0x0E)
+    if (((MESSAGE_CURSOR *)pData)->head.type == MSG_ENGINE_SET_DATA)
     {
         CVECTOR pos;
         m_coordinator->GetVec3(4, &pos);
@@ -125,7 +125,7 @@ long TORNADO::Execute(dword delta)
                 if (distanceSquared > (radius + 1.0f) * (radius + 1.0f))
                     factor = 1.0f - ((float)sqrt(distanceSquared) - 1.0f - radius) * 0.025641026f;
                 double attenuation = pow(factor, 2.0);
-                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x100, id, 0, "f", attenuation);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_SHIP_STORM_DAMAGE, id, 0, "f", attenuation);
             }
         }
     }

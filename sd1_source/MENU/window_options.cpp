@@ -261,11 +261,12 @@ void OptionsWindow::Create()
         ((CButton *)m_slots[27 + langIdx].m_widget)->SetTitle("change");
     }
 
-    m_deviceCount = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 44, 2, 0, 0);
+    m_deviceCount = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_ENGINE_GET_DISPLAY_DEVICE_COUNT, 2, 0, 0);
     for (int deviceIndex = 0; deviceIndex < m_deviceCount; ++deviceIndex)
     {
         strcpy(m_slots[60 + deviceIndex].m_text1,
-               (const char *)VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 43, 2, 0, "l", deviceIndex));
+               (const char *)VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_ENGINE_GET_DISPLAY_DEVICE_NAME, 2,
+                                                                  0, "l", deviceIndex));
         CreateLayoutButton("Options", "lb_Devices", m_backgroundSurface, deviceIndex + 60, 0x80000, 15,
                            (int)OptionsButtonNotify, (int)this, &m_slots[60 + deviceIndex], m_ui2d);
         ((CButton *)m_slots[60 + deviceIndex].m_widget)->SetEnabled(0);
@@ -379,7 +380,7 @@ void __fastcall OptionsButtonNotify(CButton *button, OptionsWindow *window)
                 break;
             }
             case 13:
-                if (VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0))
+                if (VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_IS_GAME_ACTIVE, 5, 0, 0))
                 {
                     g_messageBoxWindow->OpenDialog(window->m_screenSurface, window->m_applyText, 13, 3,
                                                    (int)OptionsApplyConfirm);

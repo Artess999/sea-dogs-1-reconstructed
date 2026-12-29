@@ -64,7 +64,8 @@ void EXPLOSION_X_SPARK::Update(float dt)
         m_active = 0;
         if (m_lifetime <= 0.0f)
             g_manager.RemoveByParent(&x);
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_effectHandle, 0, (char *)"ff", (double)x, (double)z);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, m_effectHandle, 0, (char *)"ff", (double)x,
+                                      (double)z);
         return;
     }
 

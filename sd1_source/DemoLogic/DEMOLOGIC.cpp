@@ -103,7 +103,8 @@ long DEMOLOGIC::ProcessMessage(dword msg, dword wparam, dword lparam)
 
         if (event)
         {
-            (VAPI_SEND_MESSAGE_OF(event))(event, 0xBB9, 5, 0, "ss", strlen("menu") + 1, "menu", strlen(" ") + 1, " ");
+            (VAPI_SEND_MESSAGE_OF(event))(event, MSG_CORE_SHOW_INTERFACE, 5, 0, "ss", strlen("menu") + 1, "menu",
+                                          strlen(" ") + 1, " ");
         }
     }
     return 1;
@@ -113,7 +114,7 @@ long DEMOLOGIC::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
-    if (head.type == 0x0E)
+    if (head.type == MSG_ENGINE_SET_DATA)
     {
         char loadName[0x40];
 
@@ -190,7 +191,7 @@ dword DEMOLOGIC::Load(const char *name)
             file.read((char *)&sunValue, 4);
 
             long sunHandle = m_api->FindEntityByName("sun", 0);
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, sunHandle, 0, "ffl", (double)sunValue, 0, 0, -1);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, sunHandle, 0, "ffl", (double)sunValue, 0, 0, -1);
         }
 
         Entity *sunEntity = (Entity *)m_api->GetEntity(sunId);
@@ -255,7 +256,7 @@ dword DEMOLOGIC::Load(const char *name)
                         ship->m_owner = shipLogic;
 
                         double value = (record.flag & 1) ? 0.1f : 0.0f;
-                        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, shipId, 0, "f", value);
+                        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, shipId, 0, "f", value);
                         m_shipCount++;
                     }
                 }
@@ -266,7 +267,8 @@ dword DEMOLOGIC::Load(const char *name)
                 if (islandId >= 0)
                 {
                     m_islandIds[m_islandCount] = islandId;
-                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, islandId, 0, "s", strlen(record.name), record.name);
+                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, islandId, 0, "s", strlen(record.name),
+                                                  record.name);
 
                     GAME_ENTITY *island = (GAME_ENTITY *)m_api->GetEntity(islandId);
                     if (island)
@@ -310,10 +312,10 @@ dword DEMOLOGIC::Load(const char *name)
             }
             else if (record.type == 2)
             {
-                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_camera, 0, "ffffff", (double)record.values[0],
-                                              (double)record.values[1], (double)record.values[2],
-                                              (double)record.values[3], (double)record.values[4],
-                                              (double)record.values[5]);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, m_camera, 0, "ffffff",
+                                              (double)record.values[0], (double)record.values[1],
+                                              (double)record.values[2], (double)record.values[3],
+                                              (double)record.values[4], (double)record.values[5]);
             }
         }
 
@@ -413,7 +415,8 @@ long DEMOLOGIC::Execute(dword delta)
         void *event = m_api->GetCoreInterface(-1);
         if (event)
         {
-            (VAPI_SEND_MESSAGE_OF(event))(event, 0xBB9, 5, 0, "ss", strlen("menu") + 1, "menu", strlen(" ") + 1, " ");
+            (VAPI_SEND_MESSAGE_OF(event))(event, MSG_CORE_SHOW_INTERFACE, 5, 0, "ss", strlen("menu") + 1, "menu",
+                                          strlen(" ") + 1, " ");
         }
     }
 

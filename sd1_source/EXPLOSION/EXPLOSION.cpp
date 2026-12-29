@@ -149,7 +149,7 @@ long EXPLOSION::ProcessMessage(LPBYTE pData)
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
-    if (head.type == 0x0E)
+    if (head.type == MSG_ENGINE_SET_DATA)
     {
         payload = (EXPLOSION_MSG *)pData;
         EXPLOSION_MSG_BODY &body = payload->body;
@@ -189,7 +189,7 @@ long EXPLOSION::Execute(dword delta)
     }
 
     if (aliveCount == 0 && m_budget < 0)
-        (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
+        (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, (word)m_id, 0);
 
     return 1;
 }

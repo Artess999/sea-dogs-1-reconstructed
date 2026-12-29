@@ -87,7 +87,7 @@ long CANCLOUDS::ProcessMessage(LPBYTE pData)
     header.head = ((MESSAGE_CURSOR *)pData)->head;
     MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
-    if (header.head.type == 0x0E)
+    if (header.head.type == MSG_ENGINE_SET_DATA)
     {
         m_offsetX = *cursor.floats++;
         m_offsetY = *cursor.floats++;
@@ -215,6 +215,6 @@ long CANCLOUDS::Execute(dword delta)
     }
 
     if (alive == 0 && m_lifetimeBudget < 0)
-        (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, (word)m_id, (char *)&g_eventData);
+        (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, (word)m_id, (char *)&g_eventData);
     return 0;
 }

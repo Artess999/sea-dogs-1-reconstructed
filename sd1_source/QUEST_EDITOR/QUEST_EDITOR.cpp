@@ -98,7 +98,7 @@ long QUEST_EDITOR::Realize(dword, long)
 long QUEST_EDITOR::ProcessMessage(dword msg, dword wparam, dword)
 {
     if (msg == WM_KEYDOWN && wparam == VK_ESCAPE)
-        (VAPI_SEND_MESSAGE_OF(m_eventApi))(m_eventApi, 0x391, 3, m_id, 0);
+        (VAPI_SEND_MESSAGE_OF(m_eventApi))(m_eventApi, MSG_TOOLS_RETURN_TO_MENU, 3, m_id, 0);
     return 0;
 }
 
@@ -112,13 +112,13 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
 
     switch ((int)head.type)
     {
-        case 0x38D:
+        case MSG_XWINDOWS_NOTIFY_ACTION:
         {
             dword selectedIndex = *cursor.words;
             cursor.words += 2;
 
-            (VAPI_SEND_MESSAGE_OF(m_eventApi))(m_eventApi, 0x20, 2, m_id, 0);
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x20, 0, m_id, 0);
+            (VAPI_SEND_MESSAGE_OF(m_eventApi))(m_eventApi, MSG_ENGINE_CLEAR_EVENTS, 2, m_id, 0);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_STOP_LAYER, 0, m_id, 0);
 
             if (head.command == (dword)m_contentList)
             {
@@ -244,9 +244,9 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                             case 7:
                                 m_rightMode = 5;
                                 if (m_rightList > 0)
-                                    VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_rightList, 0);
+                                    VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_rightList, 0);
                                 m_rightList = m_api->CreateEntityDefault("address_maker", 0x200, 0);
-                                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_rightList, m_id, "l", m_id);
+                                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, m_rightList, m_id, "l", m_id);
                                 break;
                             case 13:
                                 m_rightMode = 2;
@@ -319,7 +319,7 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                         BuildEdit();
                         return 0;
                     case 4:
-                        (VAPI_SEND_MESSAGE_OF(m_eventApi))(m_eventApi, 0x391, 3, m_id, 0);
+                        (VAPI_SEND_MESSAGE_OF(m_eventApi))(m_eventApi, MSG_TOOLS_RETURN_TO_MENU, 3, m_id, 0);
                         return 0;
                     default:
                         break;
@@ -328,13 +328,13 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
             return 0;
         }
 
-        case 0x393:
+        case MSG_XWINDOWS_EDIT_SUBMIT:
         {
             if (m_editMode == 0 && head.command == (dword)m_rightList && m_rightMode == -1)
             {
                 strcpy(g_record.name, reinterpret_cast<QUEST_MESSAGE_EDIT *>(cursor.bytes)->text);
                 BuildContent();
-                VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_rightList, 0);
+                VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_rightList, 0);
                 return 0;
             }
 
@@ -351,7 +351,7 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                 BuildQuests();
                 BuildMenu();
                 m_questList = BuildList(m_questList, m_questListRect, "RESOURCE\\QUESTS", "*.ql");
-                VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_nameEdit, 0);
+                VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_nameEdit, 0);
             }
 
             if (head.command == (dword)m_rightList)
@@ -383,10 +383,10 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
             return 0;
         }
 
-        case 0x394:
+        case MSG_XWINDOWS_LIST_CONTEXT:
             return 0;
 
-        case 0x396:
+        case MSG_XWINDOWS_LIST_ACTIVATE:
         {
             dword selectedIndex = *cursor.words;
             if (head.command == (dword)m_recordList)
@@ -414,7 +414,7 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
             return 0;
         }
 
-        case 0x1F40:
+        case MSG_ADDRESS_MAKER_ADDRESS_RESULT:
         {
             AppendDword(reinterpret_cast<QUEST_MESSAGE_AREA *>(cursor.bytes)->value);
             AppendBytes(&reinterpret_cast<QUEST_MESSAGE_AREA *>(cursor.bytes)->info, sizeof(AREA_INFO));

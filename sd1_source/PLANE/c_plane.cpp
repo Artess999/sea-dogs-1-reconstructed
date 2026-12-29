@@ -713,7 +713,7 @@ void PLANE::SetShipOrder(int id, int cmd, dword *arg)
                             m_records[index].m_flags &= ~6;
                             if (m_records[index].m_id != m_currentId)
                             {
-                                m_api->Send_Message(2007, id, m_id, "ll", cmd, orderArg);
+                                m_api->Send_Message(MSG_PLANE_SHIP_ORDER, id, m_id, "ll", cmd, orderArg);
                             }
                             if (orderArg != m_currentId)
                             {
@@ -761,14 +761,14 @@ void PLANE::SetShipOrder(int id, int cmd, dword *arg)
                         {
                             m_records[index].m_order = cmd;
                             m_records[index].m_orderArg = (int)*arg;
-                            m_api->Send_Message(2007, id, m_id, "ll", cmd, *arg);
+                            m_api->Send_Message(MSG_PLANE_SHIP_ORDER, id, m_id, "ll", cmd, *arg);
                             return;
                         }
                         break;
                     case 4:
                         m_records[index].m_order = cmd;
                         memcpy(m_records[index].m_payload, &arg[1], 12);
-                        m_api->Send_Message(2007, id, m_id, "ls", cmd, 12, m_records[index].m_payload);
+                        m_api->Send_Message(MSG_PLANE_SHIP_ORDER, id, m_id, "ls", cmd, 12, m_records[index].m_payload);
                         return;
                     default:
                         break;
@@ -939,23 +939,23 @@ long PLANE::ProcessMessage(LPBYTE pData)
     PLANE_ENTITY *entity;
     switch (messageType)
     {
-        case 2007:
+        case MSG_PLANE_SHIP_ORDER:
         {
             const int &commandArg = (int)cursor->payload.word.word0;
             SetShipOrder(head.source, commandArg, &cursor->payload.word.word1);
             ProcessEngagements();
             return 1;
         }
-        case 2000:
+        case MSG_PLANE_COMMAND:
         {
             const int &commandArg = (int)cursor->payload.word.word0;
             HandleCommand2000(head.source, commandArg, &cursor->payload.word.word1);
             return 1;
         }
-        case 2004:
+        case MSG_NAVIGATOR_UPDATE_COMBAT:
             m_active = 1;
             break;
-        case 2026:
+        case MSG_PLANE_SET_CURRENT_SHIP:
             m_currentId = (int)cursor->payload.word.word0;
             entity = (PLANE_ENTITY *)m_api->GetEntity(cursor->payload.word.word0);
             if (entity)
@@ -965,7 +965,7 @@ long PLANE::ProcessMessage(LPBYTE pData)
                     m_sideFlags = m_currentShip->m_pointers.m_teamFlags;
             }
             return 1;
-        case 2300:
+        case MSG_PLANE_GET_RECORD:
             targetId = (int)cursor->payload.word.word0;
             for (i = 0; i < m_count; ++i)
             {
@@ -973,13 +973,13 @@ long PLANE::ProcessMessage(LPBYTE pData)
                     return (dword)&m_records[i];
             }
             return 0;
-        case 3026:
+        case MSG_ENGINE_REFRESH_ENTITY:
             m_mode = 1;
             return 1;
-        case 516:
+        case MSG_PLANE_SET_COMMAND:
             memcpy(&m_command, &cursor->payload.word.word1, sizeof(m_command));
             return 1;
-        case 21:
+        case MSG_ENGINE_EVENT:
             switch (head.command)
             {
                 case 1:

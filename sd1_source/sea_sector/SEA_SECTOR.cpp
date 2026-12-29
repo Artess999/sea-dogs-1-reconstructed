@@ -160,7 +160,7 @@ long SEA_SECTOR::ProcessMessage(LPBYTE pData)
 
     switch (messageType)
     {
-        case 0x17:
+        case MSG_ENGINE_DEACTIVATE_INTERFACE:
         {
             m_renderService->SetGamma(0.05f);
 
@@ -168,8 +168,10 @@ long SEA_SECTOR::ProcessMessage(LPBYTE pData)
 
             if (reserved == 1)
             {
-                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x17, m_cameraHandle, m_id, "l", reserved);
-                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x17, m_navigatorHandle, m_id, "l", reserved);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_DEACTIVATE_INTERFACE, m_cameraHandle, m_id, "l",
+                                              reserved);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_DEACTIVATE_INTERFACE, m_navigatorHandle, m_id, "l",
+                                              reserved);
             }
 
             m_seaReleasePending = 1;
@@ -181,16 +183,16 @@ long SEA_SECTOR::ProcessMessage(LPBYTE pData)
             return 0;
         }
 
-        case 0x13:
+        case MSG_SEA_SECTOR_GET_TYPE:
             return (dword) "ship";
 
-        case 0x204:
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x204, m_navigatorHandle, m_id, "s",
+        case MSG_NAVIGATOR_SET_SKY_EVENT:
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_NAVIGATOR_SET_SKY_EVENT, m_navigatorHandle, m_id, "s",
                                           ((MESSAGE_CURSOR *)pData)->payload.word.word0,
                                           &((MESSAGE_CURSOR *)pData)->payload.word.word1);
             return 0;
 
-        case 0x7D1:
+        case MSG_CORE_SPAWN_PLAYER_ENTITY:
         {
             dword shipDataRaw = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
             PLAYER *shipData = (PLAYER *)shipDataRaw;
@@ -214,44 +216,50 @@ long SEA_SECTOR::ProcessMessage(LPBYTE pData)
 
                 if (shipData->m_profile.m_isPlayer == 1)
                 {
-                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x7EA, m_navigatorHandle, m_id, "l", shipHandle);
-                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x7EA, m_cameraHandle, m_id, "ll", 0, shipHandle);
-                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x7EA, m_planeHandle, m_id, "l", shipHandle);
+                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_NAVIGATOR_SET_TARGET, m_navigatorHandle, m_id, "l",
+                                                  shipHandle);
+                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_CAMERA_FOLLOW_SET_TARGET, m_cameraHandle, m_id, "ll", 0,
+                                                  shipHandle);
+                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_PLANE_SET_CURRENT_SHIP, m_planeHandle, m_id, "l",
+                                                  shipHandle);
                 }
             }
 
             return shipHandle;
         }
 
-        case 0x7D4:
+        case MSG_NAVIGATOR_UPDATE_COMBAT:
         {
             dword eventData[3];
             memcpy(eventData, &((MESSAGE_CURSOR *)pData)->payload.word.word1, 12);
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x7D4, m_navigatorHandle, m_id, "s", 0x0C, eventData);
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x7D4, m_planeHandle, m_id, 0);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_NAVIGATOR_UPDATE_COMBAT, m_navigatorHandle, m_id, "s", 0x0C,
+                                          eventData);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_NAVIGATOR_UPDATE_COMBAT, m_planeHandle, m_id, 0);
             return 0;
         }
 
-        case 0x7D8:
+        case MSG_SEA_SECTOR_SET_COMBAT_DATA:
         {
             byte eventBuffer[0x550];
             memcpy(eventBuffer, &((MESSAGE_CURSOR *)pData)->payload.word.word1, 0x550);
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x7D8, m_navigatorHandle, m_id, "s", 0x550, eventBuffer);
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x7D4, m_planeHandle, m_id, 0);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_SEA_SECTOR_SET_COMBAT_DATA, m_navigatorHandle, m_id, "s", 0x550,
+                                          eventBuffer);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_NAVIGATOR_UPDATE_COMBAT, m_planeHandle, m_id, 0);
             return 0;
         }
 
-        case 0x7D9:
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x7D9, m_navigatorHandle, m_id, "s",
+        case MSG_CORE_SET_PREVIOUS_LOCATION:
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_CORE_SET_PREVIOUS_LOCATION, m_navigatorHandle, m_id, "s",
                                           ((MESSAGE_CURSOR *)pData)->payload.word.word0,
                                           &((MESSAGE_CURSOR *)pData)->payload.word.word1);
             return 0;
 
-        case 0xBB8:
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_navigatorHandle, m_id, "s",
+        case MSG_CORE_LOAD_LOCATION:
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, m_navigatorHandle, m_id, "s",
                                           ((MESSAGE_CURSOR *)pData)->payload.word.word0,
                                           &((MESSAGE_CURSOR *)pData)->payload.word.word1);
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x13, m_navigatorHandle, m_id, "l", m_viewHandle);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_NAVIGATOR_SET_VIEWPORT, m_navigatorHandle, m_id, "l",
+                                          m_viewHandle);
             return 0;
     }
 

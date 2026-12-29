@@ -402,7 +402,7 @@ void NAVIGATOR::SelectAmmo(char *name)
     if (m_map.m_selectedAmmo != index && m_ui.m_ammoCounts[index] > 0)
     {
         m_map.m_selectedAmmo = index;
-        m_api->Send_Message(2028, (dword)m_ui.m_selectedAmmoType, 0, "s", (dword)strlen(name) + 1, name);
+        m_api->Send_Message(MSG_CANNON_SET_AMMO, (dword)m_ui.m_selectedAmmoType, 0, "s", (dword)strlen(name) + 1, name);
         strcpy(m_ui.m_currentShip->m_ship.m_ammoName, g_ammoItemNames[m_map.m_selectedAmmo]);
         IDF idf;
         idf.Open("resource\\worlds\\goods.idf");
@@ -1099,7 +1099,7 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
             float evInit = 0.1f;
             if (m_ui.m_viewMap.m_mode == 2)
                 evInit = 0.0f;
-            m_api->Send_Message(14, (dword)m_map.m_currentId, 0, "f", evInit);
+            m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_map.m_currentId, 0, "f", evInit);
             SHIP *updatedCur = (SHIP *)m_api->GetEntity((dword)m_map.m_currentId);
             if (updatedCur)
                 g_gridStep = updatedCur->m_boundsB.z * 4.3000002f;
@@ -1273,7 +1273,8 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                         m_map.m_selectedTargetId = m_map.m_targets[ti].id;
                         te->m_value[4] = (float)(randomAngle2 - 3) + shipHeading + 3.141592653589793;
                         NAV_EVENT_PACKET *eventPacket = (NAV_EVENT_PACKET *)m_api->Send_Event_For_Reply(
-                            2007, (dword)m_map.m_targets[ti].id, (dword)m_id, "ll", 2, (dword)m_map.m_fortId);
+                            MSG_PLANE_SHIP_ORDER, (dword)m_map.m_targets[ti].id, (dword)m_id, "ll", 2,
+                            (dword)m_map.m_fortId);
                         SendTargetEvent(eventPacket, 4, 0);
                         evArg = 0.0f;
                         --m_ui.m_fantomCount;
@@ -1292,7 +1293,7 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                     te->m_value[4] = shipHeading;
                 }
 
-                m_api->Send_Message(14, (dword)m_map.m_targets[ti].id, 0, "f", evArg);
+                m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_map.m_targets[ti].id, 0, "f", evArg);
                 SHIP *updatedTargetEntity = (SHIP *)m_api->GetEntity((dword)m_map.m_targets[ti].id);
                 if (updatedTargetEntity)
                     g_gridStep = updatedTargetEntity->m_boundsB.z * 4.0f;
@@ -1313,7 +1314,7 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                 int targetId = listA[li];
                 m_map.m_selectedTargetId = targetId;
                 NAV_EVENT_PACKET *eventPacket2 = (NAV_EVENT_PACKET *)m_api->Send_Event_For_Reply(
-                    2007, (dword)targetId, (dword)m_id, "ll", 2, (dword)linkedTargetId);
+                    MSG_PLANE_SHIP_ORDER, (dword)targetId, (dword)m_id, "ll", 2, (dword)linkedTargetId);
                 if (m_map.m_skyEvent.m_state != 9)
                     SendTargetEvent(eventPacket2, 2, 0);
             }
@@ -1322,12 +1323,13 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
             {
                 int shipEntityId = m_ui.m_currentShip->m_profile.m_nodeHandle;
                 if (shipEntityId >= 0)
-                    m_api->Send_Message(1640, (dword)shipEntityId, 0, "l", m_map.m_skyEvent.m_name);
+                    m_api->Send_Message(MSG_SHIP_SET_DATE, (dword)shipEntityId, 0, "l", m_map.m_skyEvent.m_name);
                 for (int j = 0; j < 8; ++j)
                 {
                     PLAYER *p = m_ui.m_currentShip->m_children[j];
                     if (p && p->m_profile.m_nodeHandle >= 0)
-                        m_api->Send_Message(1640, p->m_profile.m_nodeHandle, 0, "l", m_map.m_skyEvent.m_name);
+                        m_api->Send_Message(MSG_SHIP_SET_DATE, p->m_profile.m_nodeHandle, 0, "l",
+                                            m_map.m_skyEvent.m_name);
                 }
             }
 

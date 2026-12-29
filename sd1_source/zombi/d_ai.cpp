@@ -771,7 +771,7 @@ long ZOMBI::Execute(dword delta)
                         m_stepTrigger = 1;
                         m_talking = 0;
                         unk_23880 = 1;
-                        m_api->Send_Message(0x2398, m_id, 0, 0);
+                        m_api->Send_Message(MSG_ZOMBI_ALERT, m_id, 0, 0);
                     }
                     else
                     {
@@ -783,7 +783,8 @@ long ZOMBI::Execute(dword delta)
                 unk_22D10 = 0;
                 unk_22D0C = 0;
                 if ((int)actionTargetId > 0)
-                    m_api->Send_Message(0x2382, actionTargetId, 0, "l", m_actionRing[(signed char)m_actionRingIndex]);
+                    m_api->Send_Message(MSG_CHARACTER_ACTION_CHANGED, actionTargetId, 0, "l",
+                                        m_actionRing[(signed char)m_actionRingIndex]);
             }
 
             if (m_frame < 241.0f)

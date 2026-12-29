@@ -16,11 +16,11 @@ public:
     virtual ~WS_SPIN()
     {
         if ((long)m_unusedChild > 0)
-            (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, m_unusedChild, 0);
+            (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_unusedChild, 0);
         if ((long)m_btnLeft > 0)
-            (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, m_btnLeft, 0);
+            (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_btnLeft, 0);
         if ((long)m_btnRight > 0)
-            (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, m_btnRight, 0);
+            (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_btnRight, 0);
     }
 
     virtual BOOL Init(void *api);

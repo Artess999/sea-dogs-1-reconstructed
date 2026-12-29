@@ -114,7 +114,7 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
 
     switch ((int)messageHead.type)
     {
-        case 0x2398:
+        case MSG_ZOMBI_ALERT:
         {
             int zombieId = (int)m_api->FindEntityByName("zombi", 0);
             while (zombieId >= 0)
@@ -123,14 +123,14 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
                 {
                     GAME_ENTITY *zombie = (GAME_ENTITY *)m_api->GetEntity(zombieId);
                     if (CalcDistance(m_value[0], m_value[2], zombie->m_pos.x, zombie->m_pos.z) < 1.7f)
-                        m_api->Send_Message(0x2396, zombieId, 0, 0);
+                        m_api->Send_Message(MSG_ZOMBI_NOTIFY, zombieId, 0, 0);
                 }
                 zombieId = (int)m_api->SelectNextEntity();
             }
             break;
         }
 
-        case 0x238C:
+        case MSG_CHARACTER_START_TALK:
         {
             if (m_entityMode == 0x0B)
                 break;
@@ -140,7 +140,7 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
                 if (m_talking)
                 {
                     if (m_eventEntityId != m_api->FindEntityByName("man", 0))
-                        m_api->Send_Message(0x2396, m_eventEntityId, 0, "l", 0);
+                        m_api->Send_Message(MSG_ZOMBI_NOTIFY, m_eventEntityId, 0, "l", 0);
                 }
             }
             m_targetX = (float)(sin(m_model->m_dir.y) * 0.5) + m_model->m_pos.x;
@@ -151,7 +151,7 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
             break;
         }
 
-        case 0x7E9:
+        case MSG_CHARACTER_CONFIGURE:
         {
             m_stepPeriodOffset = (dword)(rand() % 5 - 5);
             dword payloadLength = payloadCursor.words[0];
@@ -210,7 +210,7 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
             {
                 dword fakel2Id = m_api->CreateEntityDefault("fakel2", 2, 0);
                 if ((int)fakel2Id >= 0)
-                    m_api->Send_Message(0x0E, fakel2Id, -1, "l", m_modelId);
+                    m_api->Send_Message(MSG_ENGINE_SET_DATA, fakel2Id, -1, "l", m_modelId);
             }
 
             dword segmentCount = (dword)m_meshService->GetFrameCount(m_model->m_handle);
@@ -273,20 +273,20 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
             m_frame = 0.0f;
             m_actionEnd = 0;
 
-            m_api->Send_Message(0x0E, m_api->CreateEntityDefault("shadow", 4, 0), m_id, "ll", m_modelId,
+            m_api->Send_Message(MSG_ENGINE_SET_DATA, m_api->CreateEntityDefault("shadow", 4, 0), m_id, "ll", m_modelId,
                                 m_collisionTargetId);
             m_accumulatedTime = 0;
             break;
         }
 
-        case 0x0BD2:
+        case MSG_ENGINE_REFRESH_ENTITY:
             m_model->m_pos.x = m_cachedX;
             m_model->m_pos.z = m_cachedZ;
             m_model->m_dir.y = m_cachedAngle;
             m_pathPointIndex = m_cachedPathPoint;
             break;
 
-        case 0x2381:
+        case MSG_CHARACTER_ADD_WAYPOINT:
         {
             ZOMBI_VALUE pointXValue;
             ZOMBI_VALUE pointZValue;
@@ -296,11 +296,11 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
             break;
         }
 
-        case 0x2396:
+        case MSG_ZOMBI_NOTIFY:
             unk_23880 = 1;
             break;
 
-        case 0x2397:
+        case MSG_CHARACTER_STOP_TALK:
             if (m_entityMode == 0x0B)
                 break;
             if (m_scriptMode == 0)
@@ -312,7 +312,7 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
             unk_23880 = 1;
             break;
 
-        case 3:
+        case MSG_NAVIGATOR_NO_PATH:
             goto done;
 
         default:

@@ -78,7 +78,8 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
     }
     else
     {
-        PLAYER *eventData = (PLAYER *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(0xBC5, 0, -1, 0);
+        PLAYER *eventData =
+            (PLAYER *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0);
         key =
             ((eventData->m_date.m_day + 31 * eventData->m_date.m_month + 365 * eventData->m_date.m_year) % 0xFFFE) + 1;
     }
@@ -88,8 +89,8 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
 
     if (m_smokeHandle != -1)
     {
-        m_api->Send_Message(0x0E, (dword)m_smokeHandle, m_id, "l_l_fff_ff", 300, 0x0F0700, shellPosX, shellPosY,
-                            shellPosZ, dirYawSin, dirYawCosine);
+        m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_smokeHandle, m_id, "l_l_fff_ff", 300, 0x0F0700, shellPosX,
+                            shellPosY, shellPosZ, dirYawSin, dirYawCosine);
     }
 
     ReleaseTargets(slot);
@@ -98,7 +99,8 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
     {
         if (m_records[slot].id >= 0)
         {
-            PLAYER *eventData = (PLAYER *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(0xBC5, 0, -1, 0);
+            PLAYER *eventData =
+                (PLAYER *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0);
             dword currentKey =
                 ((eventData->m_date.m_day + 31 * eventData->m_date.m_month + 365 * eventData->m_date.m_year) % 0xFFFE)
                 + 1;
@@ -126,7 +128,8 @@ char FORT::UpdateTarget(dword packedTarget, int index)
     }
     else
     {
-        PLAYER *eventData = (PLAYER *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(0xBC5, 0, -1, 0);
+        PLAYER *eventData =
+            (PLAYER *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0);
         currentKey =
             (int)(((eventData->m_date.m_day + 31 * eventData->m_date.m_month + 365 * eventData->m_date.m_year) % 0xFFFE)
                   + 1);

@@ -81,9 +81,9 @@ long BALLISTIC::ProcessMessage(LPBYTE pData)
     MESSAGE_CURSOR_PTR cursor;
     cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
 
-    if (head.type != 0x0E)
+    if (head.type != MSG_ENGINE_SET_DATA)
     {
-        if (head.type == 0xBABA)
+        if (head.type == MSG_BALLISTIC_SET_KIND)
         {
             m_projectileKind = *cursor.words;
             return 1;
@@ -284,14 +284,14 @@ long BALLISTIC::Execute(dword delta)
         normal = normal / normalLength;
         out = normal;
 
-        dword result =
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 25, hitId, m_id, (char *)"l_fff_l_ff_fff_l_lf", hitFlag, (double)col.x,
-                                          (double)col.y, (double)col.z, hitParam, 0.0, 0.0, (double)normal.x,
-                                          (double)normal.y, (double)normal.z, m_projectileKind, m_id, (double)m_damage);
+        dword result = (VAPI_SEND_MESSAGE_OF(m_api))(
+            m_api, MSG_ENGINE_DAMAGE, hitId, m_id, (char *)"l_fff_l_ff_fff_l_lf", hitFlag, (double)col.x, (double)col.y,
+            (double)col.z, hitParam, 0.0, 0.0, (double)normal.x, (double)normal.y, (double)normal.z, m_projectileKind,
+            m_id, (double)m_damage);
         if (!result)
         {
             m_handle = -1;
-            (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
+            (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, (word)m_id, 0);
             return 1;
         }
     }
@@ -299,10 +299,10 @@ long BALLISTIC::Execute(dword delta)
     if (pos.y <= 0.001f)
     {
         m_active = 0;
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_api->FindEntityByName((char *)"fountain", 0), 0, (char *)"ff",
-                                      (double)pos.x, (double)pos.z);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, m_api->FindEntityByName((char *)"fountain", 0), 0,
+                                      (char *)"ff", (double)pos.x, (double)pos.z);
         m_handle = -1;
-        (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
+        (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, (word)m_id, 0);
         return 1;
     }
 

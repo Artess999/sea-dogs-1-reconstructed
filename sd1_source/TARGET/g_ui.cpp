@@ -43,11 +43,11 @@ long TARGET::ProcessMessage(LPBYTE pData)
     MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
     switch (messageHead.type)
     {
-        case 13:
+        case MSG_ENGINE_SET_PARAMETER:
             m_stateA = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
             m_stateB = ((MESSAGE_CURSOR *)pData)->payload.word.word1;
             break;
-        case 14:
+        case MSG_ENGINE_SET_DATA:
             m_showFlag = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
             break;
         default:

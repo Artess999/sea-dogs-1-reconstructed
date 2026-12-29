@@ -77,7 +77,7 @@ void MAN::Update(int delta)
                     if (!unk_22D84)
                         unk_22D84 = rand() % 10 + 3;
                     if (m_forwardKeyDown)
-                        m_api->Send_Message(0x2398, (dword)zombieId, 0, 0);
+                        m_api->Send_Message(MSG_ZOMBI_ALERT, (dword)zombieId, 0, 0);
                 }
                 else
                 {
@@ -579,12 +579,13 @@ long MAN::Execute(dword delta)
                     if ((int)m_remainingActions > 0)
                         --m_remainingActions;
                     if ((int)m_actionNotifyTargetId > 0)
-                        m_api->Send_Message(0x2382, m_actionNotifyTargetId, 0, "l", m_actionRing[(int)nextIndex]);
+                        m_api->Send_Message(MSG_CHARACTER_ACTION_CHANGED, m_actionNotifyTargetId, 0, "l",
+                                            m_actionRing[(int)nextIndex]);
                 }
 
                 if (m_moveSpeed * 100.0f > 2.0f)
-                    m_api->Send_Message(0x153B, m_api->FindEntityByName("cam_city", 0), 0, "ff", m_value[0],
-                                        m_value[2]);
+                    m_api->Send_Message(MSG_CAM_TWN_SET_MAN_POSITION, m_api->FindEntityByName("cam_city", 0), 0, "ff",
+                                        m_value[0], m_value[2]);
 
                 dword action = m_actionId;
                 if (action < 0xF1 || action > 0x203)
@@ -640,7 +641,8 @@ long MAN::Execute(dword delta)
                     m_model->m_dir.y += m_rotationStep;
 
                 if (m_actionId == m_actions[35].end_action - 2)
-                    m_api->Send_Message(0x23FB, m_api->FindEntityByName("land_sector", 0), 0, "l", 0);
+                    m_api->Send_Message(MSG_LAND_SECTOR_ACTION_FINISHED, m_api->FindEntityByName("land_sector", 0), 0,
+                                        "l", 0);
 
                 if (m_actions[m_actionRing[(int)m_actionRingIndex]].start_action
                     == m_actions[m_actionRing[(int)m_actionRingIndex]].end_action)
@@ -661,7 +663,8 @@ long MAN::Execute(dword delta)
                         if (m_actionId == 334)
                         {
                             m_meshService->ComputeAnimation(m_animationHandle, 334.0f);
-                            m_api->Send_Message(0x1539, m_actionNotifyTargetId, 0, "lb", unk_22C88, (int)unk_22C9D);
+                            m_api->Send_Message(MSG_MAN_ACTION_EVENT, m_actionNotifyTargetId, 0, "lb", unk_22C88,
+                                                (int)unk_22C9D);
                         }
                         else
                         {

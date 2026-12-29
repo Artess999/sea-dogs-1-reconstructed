@@ -33,7 +33,7 @@ BOOL MAN::Init(void *api)
     if (!m_extra)
         return 0;
 
-    m_controls = (KEY_TABLE *)m_extra->Send_Message(3028, 5, 0, 0);
+    m_controls = (KEY_TABLE *)m_extra->Send_Message(MSG_CORE_GET_CONTROLS, 5, 0, 0);
 
     m_gameInfo = (ENGINE_CONFIG *)m_api->GetGameConfig();
     if (!m_gameInfo)
@@ -128,15 +128,15 @@ long MAN::ProcessMessage(LPBYTE pData)
 
     switch (messageType)
     {
-        case 3:
+        case MSG_NAVIGATOR_NO_PATH:
             return 1;
-        case 23:
+        case MSG_ENGINE_DEACTIVATE_INTERFACE:
             m_model->m_dir.y = m_model->m_dir.y + 3.1415927f;
             return 1;
-        case 1919:
+        case MSG_MAN_SET_VISIBLE:
             m_visible = payloadCursor.words[0];
             return 1;
-        case 2025:
+        case MSG_CHARACTER_CONFIGURE:
         {
             dword payloadLength = payloadCursor.words[0];
             payloadCursor.words += 1;
@@ -177,7 +177,7 @@ long MAN::ProcessMessage(LPBYTE pData)
                 m_isFakel2 = 1;
                 dword fakel2Id = m_api->CreateEntityDefault("fakel2", 5, 0);
                 if ((int)fakel2Id >= 0)
-                    m_api->Send_Message(0x0E, fakel2Id, -1, "l", m_modelId);
+                    m_api->Send_Message(MSG_ENGINE_SET_DATA, fakel2Id, -1, "l", m_modelId);
             }
 
             dword segmentCount = (dword)m_meshService->GetFrameCount(m_model->m_handle);
@@ -231,39 +231,39 @@ long MAN::ProcessMessage(LPBYTE pData)
             int repeatCount = 30;
             do
             {
-                m_api->Send_Message(5435, m_api->FindEntityByName("cam_city", 0), 0, "ff", m_model->m_pos.x,
-                                    m_model->m_pos.z);
+                m_api->Send_Message(MSG_CAM_TWN_SET_MAN_POSITION, m_api->FindEntityByName("cam_city", 0), 0, "ff",
+                                    m_model->m_pos.x, m_model->m_pos.z);
             } while (--repeatCount);
 
-            m_api->Send_Message(0x0E, m_api->CreateEntityDefault("shadow", 4, 0), m_id, "ll", m_modelId,
+            m_api->Send_Message(MSG_ENGINE_SET_DATA, m_api->CreateEntityDefault("shadow", 4, 0), m_id, "ll", m_modelId,
                                 m_collisionTargetId);
 
             return 1;
         }
-        case 3026:
+        case MSG_ENGINE_REFRESH_ENTITY:
             m_model->m_pos.x = m_cachedX;
             m_model->m_pos.z = m_cachedZ;
             m_model->m_dir.y = m_cachedAngle;
             return 1;
-        case 9191:
+        case MSG_MAN_STOP:
             m_runEnabled = 0;
             m_walkForward = 0;
             return 1;
-        case 9211:
+        case MSG_MAN_ROTATE_TO_ANGLE:
             m_rotationTarget = payloadCursor.words[0];
             m_rotationStep = 0.0f;
             m_rotationStartAngle = m_model->m_dir.y;
             m_controlsLocked = 1;
             m_scriptedRotation = 1;
             return 1;
-        case 9100:
+        case MSG_CHARACTER_START_TALK:
             m_angleOffset = 0.0f;
             m_controlsLocked = 1;
             m_turnRight = 0;
             m_turnLeft = 0;
             m_forwardKeyDown = 0;
             break;
-        case 9111:
+        case MSG_CHARACTER_STOP_TALK:
             m_angleOffset = 0.0f;
             m_controlsLocked = 0;
             return 1;
@@ -287,7 +287,7 @@ long MAN::ProcessMessage(dword msg, dword wParam, dword lParam)
             switch (m_controls->Find(MAN_CONTROL_GROUP_MAN, (int)wParam))
             {
                 case MAN_CONTROL_SLOT_ACTION:
-                    m_api->Send_Message(0x0B80, m_api->FindEntityByName("land_sector", 0), 0, 0, 0);
+                    m_api->Send_Message(MSG_LAND_SECTOR_INTERACT, m_api->FindEntityByName("land_sector", 0), 0, 0, 0);
                     break;
                 case MAN_CONTROL_SLOT_RUN:
                     m_idleTime = 0;

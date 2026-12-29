@@ -18,7 +18,7 @@ long ABORDAGE_LOADER::ProcessMessage(LPBYTE pData)
 
     switch (head.type)
     {
-        case 0x0E:
+        case MSG_ENGINE_SET_DATA:
         {
             m_world.entity1Id = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
             m_world.entity2Id = ((MESSAGE_CURSOR *)pData)->payload.word.word1;
@@ -52,7 +52,7 @@ long ABORDAGE_LOADER::ProcessMessage(LPBYTE pData)
             break;
         }
 
-        case 0x17:
+        case MSG_ENGINE_DEACTIVATE_INTERFACE:
             m_world.api->SetupCursor(2, 0);
             break;
     }

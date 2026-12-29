@@ -43,8 +43,8 @@ BOOL Camera::Init(void *apiPtr)
     if (!dispatchObject)
         return 0;
 
-    m_controls = (KEY_TABLE *)(VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)dispatchObject))(dispatchObject, 0xBD4, 0,
-                                                                                             0, g_eventData);
+    m_controls = (KEY_TABLE *)(VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)dispatchObject))(
+        dispatchObject, MSG_CORE_GET_CONTROLS, 0, 0, g_eventData);
 
     m_currentPos = CVECTOR(0.0f);
     m_savedLookPos = CVECTOR(0.0f);
@@ -111,7 +111,8 @@ long Camera::Execute(dword time)
         float elapsedTime = (float)time * 0.001f;
         if (m_targetMarkerId > 0 && m_viewScale != 1.2f)
         {
-            (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 13, m_targetMarkerId, -1, "ll", 0, 0);
+            (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, MSG_ENGINE_SET_PARAMETER, m_targetMarkerId, -1,
+                                                                  "ll", 0, 0);
         }
 
         if ((m_lookMode != 0 || m_targetId == -1) && (m_controlFlags & 1) != 0)
@@ -550,8 +551,8 @@ long Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
             {
                 dword ballisticId = m_api->CreateEntityDefault("ballistic", 0x21, 0);
                 (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(
-                    m_api, 0xE, ballisticId, m_id, "l_fff_ff_ff", m_linkId, m_matrix.m[12], m_matrix.m[13],
-                    m_matrix.m[14], -m_angles.x, m_angles.y, 8.0, 50.0);
+                    m_api, MSG_ENGINE_SET_DATA, ballisticId, m_id, "l_fff_ff_ff", m_linkId, m_matrix.m[12],
+                    m_matrix.m[13], m_matrix.m[14], -m_angles.x, m_angles.y, 8.0, 50.0);
             }
         }
 
@@ -612,7 +613,8 @@ long Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
                         break;
                     case 0x15:
                         m_controlFlags &= ~1u;
-                        (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 0xE, m_targetMarkerId, -1, "l", 0);
+                        (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, MSG_ENGINE_SET_DATA,
+                                                                              m_targetMarkerId, -1, "l", 0);
                         break;
                     case 0x23:
                         m_controlFlags &= ~2u;
@@ -639,8 +641,8 @@ long Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
                         m_lookMode = 0;
                         if (m_targetMarkerId > 0)
                         {
-                            (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 13, m_targetMarkerId, -1, "ll",
-                                                                                  0, 0);
+                            (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, MSG_ENGINE_SET_PARAMETER,
+                                                                                  m_targetMarkerId, -1, "ll", 0, 0);
                         }
                         GAME_ENTITY *attachedEntity = (GAME_ENTITY *)m_api->GetEntity((dword)m_refId);
                         m_refId = -1;
@@ -697,8 +699,8 @@ long Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
                             m_currentPos = CVECTOR(m_pos.x, m_pos.y, m_pos.z);
                             m_refId = m_lookTargetId;
                             m_lookMode = 1;
-                            (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 13, m_targetMarkerId, -1, "ll",
-                                                                                  1, 0);
+                            (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, MSG_ENGINE_SET_PARAMETER,
+                                                                                  m_targetMarkerId, -1, "ll", 1, 0);
                             m_dir.y = m_dir.y - lookEntity->m_angles.y;
                         }
                     }
@@ -716,8 +718,8 @@ long Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
                         m_controlFlags |= 1;
                         if (m_lookMode)
                         {
-                            (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 0xE, m_targetMarkerId, -1, "l",
-                                                                                  1);
+                            (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, MSG_ENGINE_SET_DATA,
+                                                                                  m_targetMarkerId, -1, "l", 1);
                         }
                         break;
                     case 0x25:
@@ -789,11 +791,11 @@ long Camera::ProcessMessage(LPBYTE pData)
 
         switch ((int)head.type)
         {
-            case 0x17:
+            case MSG_ENGINE_DEACTIVATE_INTERFACE:
                 m_api->SetupCursor(2, 0);
                 break;
 
-            case 0x0E:
+            case MSG_ENGINE_SET_DATA:
                 m_currentPos.x = payloadPtr[0].f;
                 ++payloadPtr;
                 m_currentPos.y = payloadPtr[0].f;
@@ -811,11 +813,11 @@ long Camera::ProcessMessage(LPBYTE pData)
                 ++payloadPtr;
                 break;
 
-            case 0x14:
+            case MSG_CAMERA_SET_SENSITIVITY:
                 m_mouseSensitivity = payloadPtr[0].f;
                 break;
 
-            case 0x7EA:
+            case MSG_CAMERA_FOLLOW_SET_TARGET:
             {
                 selector = payloadPtr[0].d;
                 ++payloadPtr;
@@ -865,14 +867,15 @@ long Camera::ProcessMessage(LPBYTE pData)
                 break;
             }
 
-            case 0x13:
+            case MSG_CAMERA_FOLLOW_RELEASE_LOOK:
             {
                 if (!m_lookMode)
                     break;
                 m_lookMode = 0;
                 if (m_targetMarkerId > 0)
                 {
-                    (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 13, m_targetMarkerId, -1, "ll", 0, 0);
+                    (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, MSG_ENGINE_SET_PARAMETER,
+                                                                          m_targetMarkerId, -1, "ll", 0, 0);
                 }
                 m_refId = -1;
                 m_savedLookPos = CVECTOR(m_pos.x, m_pos.y, m_pos.z);
@@ -922,11 +925,11 @@ long Camera::ProcessMessage(LPBYTE pData)
                 break;
             }
 
-            case 0x7ED:
+            case MSG_CAMERA_SET_AIM_STATE:
             {
                 dataArg = payloadPtr[0].d;
-                (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 13, m_targetMarkerId, -1, "ll", dataArg,
-                                                                      0);
+                (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, MSG_ENGINE_SET_PARAMETER, m_targetMarkerId,
+                                                                      -1, "ll", dataArg, 0);
                 break;
             }
 

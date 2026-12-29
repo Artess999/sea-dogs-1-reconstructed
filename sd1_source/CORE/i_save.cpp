@@ -676,7 +676,7 @@ int LCORE::SaveGame(const char *file)
     wsprintfA(NewFileName, g_eventText[1]);
     if (m_slots[0].iface)
     {
-        VAPI_SEND_MESSAGE_OF(m_slots[0].iface)(m_slots[0].iface, 14,
+        VAPI_SEND_MESSAGE_OF(m_slots[0].iface)(m_slots[0].iface, MSG_ENGINE_SET_DATA,
                                                m_slots[0].iface->FindEntityByName("message_terminal", 0), 0, "s",
                                                (dword)strlen(NewFileName) + 1, NewFileName);
     }
@@ -1111,7 +1111,7 @@ void LCORE::SetPause(int pause)
         wsprintfA(NewFileName, g_eventText[2]);
         if (m_slots[0].iface)
         {
-            VAPI_SEND_MESSAGE_OF(m_slots[0].iface)(m_slots[0].iface, 14,
+            VAPI_SEND_MESSAGE_OF(m_slots[0].iface)(m_slots[0].iface, MSG_ENGINE_SET_DATA,
                                                    m_slots[0].iface->FindEntityByName("message_terminal", 0), 0, "s",
                                                    (dword)strlen(NewFileName) + 1, NewFileName);
         }
@@ -1124,7 +1124,7 @@ void LCORE::SetPause(int pause)
         wsprintfA(NewFileName, g_eventText[3]);
         if (m_slots[0].iface)
         {
-            VAPI_SEND_MESSAGE_OF(m_slots[0].iface)(m_slots[0].iface, 14,
+            VAPI_SEND_MESSAGE_OF(m_slots[0].iface)(m_slots[0].iface, MSG_ENGINE_SET_DATA,
                                                    m_slots[0].iface->FindEntityByName("message_terminal", 0), 0, "s",
                                                    (dword)strlen(NewFileName) + 1, NewFileName);
         }

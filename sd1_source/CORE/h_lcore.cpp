@@ -99,12 +99,12 @@ long LCORE::ProcessMessage(LPBYTE pMData)
 
         switch (msgCmd)
         {
-            case 42:
+            case MSG_ENGINE_SET_LOADING:
                 UpdateLoading(this);
                 break;
-            case 3028:
+            case MSG_CORE_GET_CONTROLS:
                 return (dword)&g_controls;
-            case 3027:
+            case MSG_CORE_PLAY_CINEMA:
                 value = *(dword *)payload;
                 payload += 4;
                 m_questCheckPending = 1;
@@ -128,13 +128,13 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 m_slots[0].iface->SetWatcherLimit(1);
                 m_slots[0].name[0] = 0;
                 break;
-            case 3022:
+            case MSG_CORE_SET_MUSIC:
                 m_musicPending = 1;
                 value = *(dword *)payload;
                 payload += 4;
                 strcpy(m_musicName, (const char *)payload);
                 break;
-            case 3021:
+            case MSG_CORE_SET_ESCAPE_BLOCKED:
                 value = *(dword *)payload;
                 payload += 4;
                 if (value)
@@ -142,31 +142,31 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 else
                     m_escapeBlocked = 0;
                 break;
-            case 3017:
+            case MSG_CORE_GET_SCREENSHOT:
                 return (dword)m_screenTexture;
-            case 3018:
+            case MSG_CORE_GET_INTERFACE:
                 return (dword)m_slots[0].iface;
-            case 3016:
+            case MSG_CORE_SAVE_GAME:
                 value = *(dword *)payload;
                 payload += 4;
                 wsprintfA(NewFileName, "resource\\saves\\%s", (const char *)payload);
                 SaveGame(NewFileName);
                 break;
-            case 3015:
+            case MSG_CORE_LOAD_GAME:
                 value = *(dword *)payload;
                 payload += 4;
                 wsprintfA(NewFileName, "resource\\saves\\%s", (const char *)payload);
                 LoadGame(NewFileName);
                 break;
-            case 3023:
+            case MSG_CORE_FIND_PLAYER_BY_LOCATION:
                 value = *(dword *)payload;
                 payload += 4;
                 return (dword)FindPlayerByLocation((PLAYER_LOCATION *)payload);
-            case 3013:
+            case MSG_CORE_GET_PLAYER:
                 if (m_selectedPlayer < 0)
                     return 0;
                 return (dword)m_players[m_selectedPlayer];
-            case 3025:
+            case MSG_CORE_END_CINEMA:
                 unk_330 = 0;
                 if (m_returnToMenu)
                 {
@@ -210,8 +210,9 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                     else
                         m_mode = m_previousMode;
                     m_api->SetWorldState(2, m_slots[m_mode].handle, 0);
-                    VAPI_SEND_MESSAGE_OF(m_slots[m_mode].iface)(
-                        m_slots[m_mode].iface, 23, m_slots[m_mode].iface->GetSelectedEntityId(), 0, "l", 1);
+                    VAPI_SEND_MESSAGE_OF(m_slots[m_mode].iface)(m_slots[m_mode].iface, MSG_ENGINE_DEACTIVATE_INTERFACE,
+                                                                m_slots[m_mode].iface->GetSelectedEntityId(), 0, "l",
+                                                                1);
                     coreSettings = (ENGINE_CONFIG *)m_api->GetGameConfig();
                     if (coreSettings->antialiasModeBytes[0] & 1)
                         m_service->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
@@ -222,7 +223,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                     m_cinemaMenu = 0;
                     break;
                 }
-            case 3024:
+            case MSG_CORE_CHECK_QUESTS:
                 if (!m_questCheckPending)
                     break;
                 g_action.SetInterface(m_slots[0].iface, 5000);
@@ -233,7 +234,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 } while (m_questAdvanced);
                 m_questCheckPending = 0;
                 break;
-            case 3014:
+            case MSG_CORE_START_NEW_GAME:
                 if (GetAsyncKeyState(VK_SHIFT) < 0)
                 {
                     RestoreGameState();
@@ -258,7 +259,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 m_slots[0].name[0] = 0;
                 m_returnToMenu = 0;
                 break;
-            case 3011:
+            case MSG_CORE_INTRO_FINISHED:
                 unk_330 = 0;
                 if (m_returnToMenu)
                 {
@@ -266,10 +267,10 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 }
                 m_slots[0].iface->SetWatcherLimit(-1);
                 break;
-            case 21:
+            case MSG_ENGINE_EVENT:
                 HandlePlayerDeath((CORE_PACKET *)pMData);
                 break;
-            case 516:
+            case MSG_CORE_SET_INTERFACE_DATA:
                 m_cinemaMenu = 0;
                 m_interfaceDataSize = *(int *)payload;
                 payload += 4;
@@ -281,7 +282,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 else
                     m_interfaceDataSize = 0;
                 break;
-            case 517:
+            case MSG_CORE_SET_STATUS_MESSAGE:
                 value = *(dword *)payload;
                 payload += 4;
                 if ((int)value > 0)
@@ -299,15 +300,15 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                     SetStatusMessage(0, 0, 0);
                 }
                 break;
-            case 803:
+            case MSG_CORE_LOAD_ACTION:
                 value = *(dword *)payload;
                 payload += 4;
                 g_action.LoadAction(m_slots[m_mode].iface, (const char *)payload);
                 break;
-            case 2010:
+            case MSG_DIALOG_TERMINAL_CLOSE:
                 m_api->SetupCursor(2, 0);
                 break;
-            case 805:
+            case MSG_CORE_UPDATE_NATION_MARQUE:
                 value = *(dword *)payload;
                 payload += 4;
                 marqueIdx = *(int *)payload;
@@ -323,7 +324,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                     g_marqueStates[marqueIdx] = 2;
                 g_marqueStates[m_players[m_selectedPlayer]->m_profile.m_nation] = 1;
                 break;
-            case 804:
+            case MSG_CORE_SET_PLAYER_LOCATION:
                 targetIndex = *(int *)payload;
                 payload += 4;
                 value = *(dword *)payload;
@@ -363,7 +364,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 unk_984 = 1;
                 m_cinemaMenuReady = 1;
                 return 0;
-            case 2017:
+            case MSG_CORE_SET_ISLAND_NATION:
                 value = *(dword *)payload;
                 payload += 4;
                 memcpy(townName, payload, sizeof(townName));
@@ -381,7 +382,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                     }
                 }
                 break;
-            case 8000:
+            case MSG_CORE_SET_LOCATION:
                 SaveAuto();
                 m_prevLocation = m_location;
                 value = *(dword *)payload;
@@ -390,7 +391,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 payload += sizeof(PLAYER_LOCATION);
                 SyncLocationToPlayers();
                 break;
-            case 9003:
+            case MSG_CORE_LOAD_QUEST:
                 value = *(dword *)payload;
                 payload += 4;
                 strcpy(NewFileName, (const char *)payload);
@@ -405,7 +406,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 } while (m_questAdvanced);
                 m_questCheckPending = 0;
                 break;
-            case 9002:
+            case MSG_CORE_SET_STORYLINE_QUEST:
                 value = *(dword *)payload;
                 payload += 4;
                 strcpy(ExistingFileName, (const char *)payload);
@@ -414,16 +415,16 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 payload += 4;
                 SetStoryLineQuest(ExistingFileName, (char *)payload);
                 break;
-            case 9001:
+            case MSG_CORE_ADVANCE_STORY:
                 value = *(dword *)payload;
                 payload += 4;
                 ProcessStoryPacket(this, (const char *)payload);
                 break;
-            case 3002:
+            case MSG_CORE_RETURN_TO_MAIN_MENU:
                 m_mode = 0;
                 m_cinemaMenu = 0;
                 m_api->SetWorldState(2, m_slots[0].handle, 0);
-                VAPI_SEND_MESSAGE_OF(m_slots[m_mode].iface)(m_slots[m_mode].iface, 23,
+                VAPI_SEND_MESSAGE_OF(m_slots[m_mode].iface)(m_slots[m_mode].iface, MSG_ENGINE_DEACTIVATE_INTERFACE,
                                                             m_slots[m_mode].iface->GetSelectedEntityId(), 0, "l", 1);
                 coreSettings = (ENGINE_CONFIG *)m_api->GetGameConfig();
                 if (coreSettings->antialiasModeBytes[0] & 1)
@@ -433,7 +434,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 configView.clearScreen = 0;
                 m_api->ChangeMode(&configView, 0);
                 break;
-            case 3001:
+            case MSG_CORE_SHOW_INTERFACE:
                 value = *(dword *)payload;
                 payload += 4;
                 menuPath = (char *)payload;
@@ -457,7 +458,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                     }
                 }
                 break;
-            case 3007:
+            case MSG_CORE_LOAD_SUBLEVEL:
                 value = *(dword *)payload;
                 payload += 4;
                 menuPath = (char *)payload;
@@ -467,7 +468,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 m_state = 2;
                 strcpy(m_menuName, menuPath);
                 break;
-            case 3003:
+            case MSG_CORE_SHOW_MAIN_INTERFACE:
                 value = *(dword *)payload;
                 payload += 4;
                 menuPath = (char *)payload;
@@ -491,10 +492,10 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                     }
                 }
                 break;
-            case 3009:
+            case MSG_CORE_OPEN_DIALOG_TERMINAL:
                 OpenDialogTerminal(dialogPlayer);
                 break;
-            case 3010:
+            case MSG_CORE_ACTIVATE_INTERFACE:
                 if (m_cinemaMenu)
                 {
                     m_cinemaMenuReady = 1;
@@ -519,10 +520,10 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                         break;
                 }
                 break;
-            case 3006:
+            case MSG_CORE_RESTORE_GAME_STATE:
                 RestoreGameState();
                 break;
-            case 3012:
+            case MSG_CORE_IS_GAME_ACTIVE:
                 return strlen(m_slots[0].name) > 0;
             default:
                 break;

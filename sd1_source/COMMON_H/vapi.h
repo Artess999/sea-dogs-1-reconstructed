@@ -2,6 +2,7 @@
 #define _VAPI_H_
 
 #include "d_types.h"
+#include "messages.h"
 
 typedef dword(__cdecl *VAPI_SEND_COMMAND_FN)(void *api, long message, long destination, long source, char *fmt, ...);
 typedef long(__cdecl *VAPI_SEND_MESSAGE_FN)(void *api, long message, long destination, long source, char *fmt, ...);

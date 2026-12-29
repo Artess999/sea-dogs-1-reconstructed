@@ -339,7 +339,7 @@ BOOL LAYER::_DeleteEntity(long Id, BOOL free_entity_memory)
 
         if (m_executingId1 == entityId || m_executingId2 == entityId)
         {
-            m_baseApi.Send_Message(12, 0, entityId, 0);
+            m_baseApi.Send_Message(MSG_ENGINE_DELETE_ENTITY, 0, entityId, 0);
             m_entities[slotIndex]->m.m_active = 0;
             return 1;
         }
@@ -770,18 +770,18 @@ int LAYER::ExecuteServerMessage(BYTE *pMData)
         dword *pData = &message->m_length;
         switch (header.m_message)
         {
-            case 16:
+            case MSG_ENGINE_BROADCAST_TO_ENTITIES:
             {
                 for (int i = 0; i < m_entityCount; ++i)
                     m_entities[i]->ProcessMessage(pMData);
                 break;
             }
-            case 34:
+            case MSG_ENGINE_SET_LAYER_MODE:
                 m_layerMode = header.m_source;
                 break;
-            case 41:
+            case MSG_ENGINE_GET_LAYER_MODE:
                 return m_layerMode;
-            case 17:
+            case MSG_ENGINE_SET_EXCLUSIVE_ENTITY:
             {
                 dword length = *pData;
                 ++pData;
@@ -793,7 +793,7 @@ int LAYER::ExecuteServerMessage(BYTE *pMData)
                 }
                 break;
             }
-            case 15:
+            case MSG_ENGINE_DISPATCH_TO_SERVICE:
             {
                 int serviceId = (int)*pData;
                 for (int i = 0; i < m_entityCount; ++i)
@@ -804,7 +804,7 @@ int LAYER::ExecuteServerMessage(BYTE *pMData)
                 }
                 break;
             }
-            case 11:
+            case MSG_ENGINE_CREATE_ENTITY:
             {
                 ++pData;
                 ENGINE_CREATE_PAYLOAD payload = *(ENGINE_CREATE_PAYLOAD *)pData;
@@ -812,10 +812,10 @@ int LAYER::ExecuteServerMessage(BYTE *pMData)
                              payload.m_type, 0);
                 break;
             }
-            case 12:
+            case MSG_ENGINE_DELETE_ENTITY:
                 _DeleteEntity(header.m_source, 1);
                 break;
-            case 32:
+            case MSG_ENGINE_STOP_LAYER:
                 m_stopFlag = 1;
                 break;
         }
@@ -1311,8 +1311,8 @@ void LAYER::ProcessEvent(long event_code, long event_data_size, BYTE *event_data
                 int fieldIndex = m_events[i].m_fieldIndex;
                 if (fieldIndex < 0 || fieldIndex >= 0x20)
                 {
-                    m_baseApi.Send_Message(0x15, m_events[i].m_entityHandle, event_code, "s", event_data_size,
-                                           event_data_PTR);
+                    m_baseApi.Send_Message(MSG_ENGINE_EVENT, m_events[i].m_entityHandle, event_code, "s",
+                                           event_data_size, event_data_PTR);
                 }
                 else
                 {
@@ -1324,8 +1324,8 @@ void LAYER::ProcessEvent(long event_code, long event_data_size, BYTE *event_data
                             ENGINE_ENTITY *entity = FindEntityInline(*eventValue);
                             if (entity != 0 && (entity->m_words[fieldIndex] & m_events[i].m_mask) != 0)
                             {
-                                m_baseApi.Send_Message(0x15, m_events[i].m_entityHandle, 1, "s", event_data_size,
-                                                       event_data_PTR);
+                                m_baseApi.Send_Message(MSG_ENGINE_EVENT, m_events[i].m_entityHandle, 1, "s",
+                                                       event_data_size, event_data_PTR);
                             }
                             break;
                         }
@@ -1335,8 +1335,8 @@ void LAYER::ProcessEvent(long event_code, long event_data_size, BYTE *event_data
                             ENGINE_ENTITY *entity = FindEntityInline(*eventValue);
                             if (entity != 0 && (entity->m_words[fieldIndex] & m_events[i].m_mask) != 0)
                             {
-                                m_baseApi.Send_Message(0x15, m_events[i].m_entityHandle, 2, "s", event_data_size,
-                                                       event_data_PTR);
+                                m_baseApi.Send_Message(MSG_ENGINE_EVENT, m_events[i].m_entityHandle, 2, "s",
+                                                       event_data_size, event_data_PTR);
                             }
                             break;
                         }

@@ -186,7 +186,7 @@ BOOL SAIL::Init(void *api)
     if ((int)coordinatorId >= 0)
         m_coordinator = (COORDINATOR *)m_api->GetEntity(coordinatorId);
     VAPI_DISPATCH_OBJECT *dispatch = (VAPI_DISPATCH_OBJECT *)m_api->GetCoreInterface(-1);
-    m_timeObj = (PLAYER *)VAPI_SEND_MESSAGE_OF(dispatch)(dispatch, 0xBC5, 0, -1, 0);
+    m_timeObj = (PLAYER *)VAPI_SEND_MESSAGE_OF(dispatch)(dispatch, MSG_CORE_GET_PLAYER, 0, -1, 0);
     return 1;
 }
 
@@ -411,7 +411,7 @@ long SAIL::ProcessMessage(LPBYTE pData)
     cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
     switch (head.type)
     {
-        case 14:
+        case MSG_ENGINE_SET_DATA:
         {
             char *name = (char *)*cursor.words++;
             int key = (int)*cursor.words++;
@@ -495,7 +495,7 @@ long SAIL::ProcessMessage(LPBYTE pData)
             m_wearAccum = 0.0;
             return 1;
         }
-        case 21:
+        case MSG_ENGINE_EVENT:
         {
             if (m_cloth)
             {
@@ -558,7 +558,7 @@ long SAIL::ProcessMessage(LPBYTE pData)
             }
             return 1;
         }
-        case 25:
+        case MSG_ENGINE_DAMAGE:
         {
             if (!m_cloth)
                 return 1;

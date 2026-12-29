@@ -40,7 +40,7 @@ BOOL NAVIGATOR::Init(void *api)
     m_dispatch = (VAPI *)m_api->GetCoreInterface(-1);
     if (!m_dispatch)
         return 0;
-    g_keyTable = (KEY_TABLE *)m_dispatch->Send_Message(3028, 5, 0, 0);
+    g_keyTable = (KEY_TABLE *)m_dispatch->Send_Message(MSG_CORE_GET_CONTROLS, 5, 0, 0);
     m_world.LoadAll();
 
     m_flags = 1;
@@ -531,7 +531,7 @@ long NAVIGATOR::Execute(dword delta)
     int i, k;
 
     if (!m_ui.m_currentShip)
-        m_ui.m_currentShip = (PLAYER *)m_dispatch->Send_Message(3013, 5, 0, 0);
+        m_ui.m_currentShip = (PLAYER *)m_dispatch->Send_Message(MSG_CORE_GET_PLAYER, 5, 0, 0);
     if (m_ui.m_currentShip)
     {
         dword viewMode = m_ui.m_currentShip->m_shipSkills.m_viewState;
@@ -603,7 +603,7 @@ long NAVIGATOR::Execute(dword delta)
                                                 2;
                                     }
                                     if (ts->m_profile.m_isPlayer != 2)
-                                        m_dispatch->Send_Message(21, 5, 0, "ll", 2011, ts);
+                                        m_dispatch->Send_Message(MSG_ENGINE_EVENT, 5, 0, "ll", 2011, ts);
                                 }
                             }
                         }
@@ -637,8 +637,8 @@ long NAVIGATOR::Execute(dword delta)
         m_map.m_fortEventTimer = fortTimer;
         if (fortTimer < 0 && m_map.m_fortCannonId > 0)
         {
-            dword fortEventResult =
-                (dword)m_api->Send_Message(51916, (dword)m_map.m_fortCannonId, (dword)m_map.m_currentId, 0);
+            dword fortEventResult = (dword)m_api->Send_Message(MSG_FORT_CANNON_CHECK_ALLY, (dword)m_map.m_fortCannonId,
+                                                               (dword)m_map.m_currentId, 0);
             m_map.m_fortEventState = (int)fortEventResult;
             SHIP *fortEnt = (SHIP *)m_api->GetEntity((dword)m_map.m_fortCannonId);
             if (!fortEnt)
@@ -807,9 +807,9 @@ long NAVIGATOR::Execute(dword delta)
                                                 enemyCrewPower = enemyCrewPower + enemyCrewPower;
                                             if (enemyCrewPower >= ourCrewPower)
                                             {
-                                                m_api->Send_Message(17, 0, 2, "s", strlen("abordage_loader") + 1,
-                                                                    "abordage_loader");
-                                                m_api->Send_Message(14, 3, 0, "ll",
+                                                m_api->Send_Message(MSG_ENGINE_SET_EXCLUSIVE_ENTITY, 0, 2, "s",
+                                                                    strlen("abordage_loader") + 1, "abordage_loader");
+                                                m_api->Send_Message(MSG_ENGINE_SET_DATA, 3, 0, "ll",
                                                                     m_ui.m_currentShip->m_profile.m_nodeHandle,
                                                                     m_ui.m_selectedTargetShip->m_profile.m_nodeHandle);
                                                 m_map.m_abordageTriggered = 1;
@@ -818,7 +818,8 @@ long NAVIGATOR::Execute(dword delta)
                                     }
                                     if (m_dispatch)
                                     {
-                                        m_dispatch->Send_Message(3005, 2, m_id, "l", ((PLAYER *)e->m_owner));
+                                        m_dispatch->Send_Message(MSG_ENGINE_SET_PLAYER_CONTEXT, 2, m_id, "l",
+                                                                 ((PLAYER *)e->m_owner));
                                     }
                                 }
                             }
@@ -840,7 +841,7 @@ long NAVIGATOR::Execute(dword delta)
                 }
             }
             if (m_ui.m_nearestOtherDist < 220.0f || m_ui.m_nearestTargetDist < 220.0f)
-                m_api->Send_Message(12, 3, 0, 0);
+                m_api->Send_Message(MSG_ENGINE_DELETE_ENTITY, 3, 0, 0);
 
             m_ui.m_currentShip->m_pointers.m_stateFlags &= ~0x40u;
             SHIP *camEnt = (SHIP *)m_api->GetEntity((dword)m_map.m_currentId);
@@ -923,12 +924,12 @@ long NAVIGATOR::Execute(dword delta)
                     m_map.m_routes[i].x = (float)m_map.m_path[i].x * m_map.m_worldToMapScale;
                     m_map.m_routes[i].y = (float)m_map.m_path[i].y * m_map.m_worldToMapScale;
                 }
-                m_api->Send_Message(2021, (dword)m_map.m_waypoints[0].id, m_id, "s", 12 * m_map.m_pathCount,
-                                    m_map.m_routes);
+                m_api->Send_Message(MSG_NAVIGATOR_SET_PATH, (dword)m_map.m_waypoints[0].id, m_id, "s",
+                                    12 * m_map.m_pathCount, m_map.m_routes);
             }
             else
             {
-                m_api->Send_Message(3, (dword)m_map.m_waypoints[0].id, m_id, 0);
+                m_api->Send_Message(MSG_NAVIGATOR_NO_PATH, (dword)m_map.m_waypoints[0].id, m_id, 0);
             }
             m_map.m_waypointCount--;
             for (i = 0; i < m_map.m_waypointCount; ++i)

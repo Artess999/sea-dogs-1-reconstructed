@@ -418,9 +418,10 @@ int NAVIGATOR::UpdateModeText(int mode, int musicIndex)
             }
             if (send)
             {
-                m_dispatch->Send_Message(517, 5, 0, "sll", strlen(pendingText) + 1, pendingText, 0, 0);
-                result = (int)m_dispatch->Send_Message(517, 5, 0, "sll", strlen(m_world.m_statusText) + 1,
-                                                       m_world.m_statusText, 9, 0);
+                m_dispatch->Send_Message(MSG_CORE_SET_STATUS_MESSAGE, 5, 0, "sll", strlen(pendingText) + 1, pendingText,
+                                         0, 0);
+                result = (int)m_dispatch->Send_Message(MSG_CORE_SET_STATUS_MESSAGE, 5, 0, "sll",
+                                                       strlen(m_world.m_statusText) + 1, m_world.m_statusText, 9, 0);
             }
         }
     }

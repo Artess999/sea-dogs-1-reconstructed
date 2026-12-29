@@ -42,7 +42,7 @@ BOOL MESSAGE_TERMINAL::Init(void *_API)
         if (!m_event)
             return 0;
 
-        g_keytable = (KEY_TABLE *)VAPI_SEND_MESSAGE_OF(m_event)(m_event, 0xBD4, 3, 0, 0);
+        g_keytable = (KEY_TABLE *)VAPI_SEND_MESSAGE_OF(m_event)(m_event, MSG_CORE_GET_CONTROLS, 3, 0, 0);
 
         m_renderService = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2);
 
@@ -56,7 +56,7 @@ BOOL MESSAGE_TERMINAL::Init(void *_API)
 
         m_flags |= 1;
 
-        m_widgetHandle = (dword)VAPI_SEND_MESSAGE_OF(m_event)(m_event, 0xBC5, 5, m_id, 0);
+        m_widgetHandle = (dword)VAPI_SEND_MESSAGE_OF(m_event)(m_event, MSG_CORE_GET_PLAYER, 5, m_id, 0);
         m_widgetState = m_widgetHandle;
         m_textHeight = 0;
         m_keyDown = 0;
@@ -356,7 +356,7 @@ long MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)
 
         MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pMData)->head;
 
-        if (head.type != 0x0E)
+        if (head.type != MSG_ENGINE_SET_DATA)
             return 0;
 
         MESSAGE_PAYLOAD_STRING *payload = (MESSAGE_PAYLOAD_STRING *)&((MESSAGE_CURSOR *)pMData)->payload.word.word0;

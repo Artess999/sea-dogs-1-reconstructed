@@ -52,11 +52,11 @@ long AlphaBlender::ProcessMessage(LPBYTE pData)
     ALPHABLENDER_ITEM *item;
     switch (head.type)
     {
-        case 0x10000:
+        case MSG_ALPHABLENDER_ALLOCATE_ID:
         {
             return AllocateId();
         }
-        case 0x10001:
+        case MSG_ALPHABLENDER_CREATE_ITEM:
         {
             dword newCount = m_itemCount + 1;
             EnsureItemCapacity(newCount);
@@ -66,7 +66,7 @@ long AlphaBlender::ProcessMessage(LPBYTE pData)
             item = new ALPHABLENDER_ITEM(id);
             break;
         }
-        case 0x10002:
+        case MSG_ALPHABLENDER_FIND_ITEM:
         {
             for (dword i = 0; i < m_itemCount; ++i)
             {
@@ -94,7 +94,7 @@ long AlphaBlender::ProcessMessage(LPBYTE pData)
             item = new ALPHABLENDER_ITEM(key);
             break;
         }
-        case 0x10003:
+        case MSG_ALPHABLENDER_DESTROY_ITEM:
         {
             for (dword i = 0; i < m_itemCount; ++i)
             {
@@ -108,7 +108,7 @@ long AlphaBlender::ProcessMessage(LPBYTE pData)
                 }
             }
         }
-        case 0x10004:
+        case MSG_ALPHABLENDER_DELETE_ITEM_BY_ID:
         {
             for (dword i = 0; i < m_itemCount;)
             {
@@ -125,7 +125,7 @@ long AlphaBlender::ProcessMessage(LPBYTE pData)
             }
             return 1;
         }
-        case 0x10005:
+        case MSG_ALPHABLENDER_DELETE_ITEM_BY_GEO:
         {
             for (dword i = 0; i < m_itemCount;)
             {
@@ -142,7 +142,7 @@ long AlphaBlender::ProcessMessage(LPBYTE pData)
             }
             return 1;
         }
-        case 0x10006:
+        case MSG_ALPHABLENDER_DELETE_UNUSED_ITEM:
         {
             for (dword i = 0; i < m_itemCount;)
             {

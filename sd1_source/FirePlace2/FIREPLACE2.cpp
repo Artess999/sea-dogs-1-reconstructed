@@ -227,7 +227,7 @@ long FIREPLACE2::ProcessMessage(LPBYTE pData)
 
     switch (head.type)
     {
-        case 0x0D:
+        case MSG_ENGINE_SET_PARAMETER:
         {
             m_remainingX = *cursor.floats++;
             m_remainingZ = *cursor.floats++;
@@ -239,7 +239,7 @@ long FIREPLACE2::ProcessMessage(LPBYTE pData)
             break;
         }
 
-        case 0x0E:
+        case MSG_ENGINE_SET_DATA:
         {
             m_pos.x = *cursor.floats++;
             m_pos.y = *cursor.floats++;

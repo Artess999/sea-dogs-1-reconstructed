@@ -976,7 +976,7 @@ BOOL TWN_SHIPYARD::OnNotify(void *message)
     if (!message)
         return FALSE;
     MESSAGE_HEAD head = reinterpret_cast<MESSAGE *>(message)->head;
-    if (head.type == 23)
+    if (head.type == MSG_ENGINE_DEACTIVATE_INTERFACE)
         m_fleetIndex = 0;
     return TRUE;
 }
@@ -1308,7 +1308,7 @@ void __fastcall TWN_ShipyardButtonNotify(CButton *button, TWN_SHIPYARD *self)
                     if (g_dispatch && reinterpret_cast<PLAYER *>(g_playerShip)->m_slots[0])
                     {
                         sprintf(buffer, "%s", reinterpret_cast<PLAYER *>(g_selectedShip)->m_profile.m_title);
-                        VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 803, 5, 0, "s",
+                        VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, MSG_CORE_LOAD_ACTION, 5, 0, "s",
                                                          static_cast<int>(strlen(buffer)) + 1, buffer);
                     }
                     else

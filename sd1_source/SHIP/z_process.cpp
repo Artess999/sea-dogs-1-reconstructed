@@ -51,7 +51,7 @@ long SHIP::ProcessMessage(BYTE *pData)
 
         switch ((int)head.type)
         {
-            case 0x0E:
+            case MSG_ENGINE_SET_DATA:
             {
                 if (g_avoidRangeNeedsInit == 1)
                 {
@@ -144,9 +144,9 @@ long SHIP::ProcessMessage(BYTE *pData)
                 }
                 return 1;
             }
-            case 0xBD2:
+            case MSG_ENGINE_REFRESH_ENTITY:
             {
-                m_api->Send_Message(0xBD2, (dword)m_cannonId, m_id, (char *)0, 0);
+                m_api->Send_Message(MSG_ENGINE_REFRESH_ENTITY, (dword)m_cannonId, m_id, (char *)0, 0);
 
                 if (m_state.m_sailState < 0.1)
                     m_state.m_sailLevel = 0;
@@ -173,9 +173,10 @@ long SHIP::ProcessMessage(BYTE *pData)
                                 active = false;
                                 break;
                         }
-                        m_api->Send_Message(0x15, m_entries[coordinatorEntryIndex].m_entityId, 0, g_strFormatLong,
-                                            active ? 4097 : 4098);
-                        m_api->Send_Message(0x15, m_entries[coordinatorEntryIndex].m_entityId, 0, (char *)"l", 4103);
+                        m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[coordinatorEntryIndex].m_entityId, 0,
+                                            g_strFormatLong, active ? 4097 : 4098);
+                        m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[coordinatorEntryIndex].m_entityId, 0,
+                                            (char *)"l", 4103);
                     }
                 }
 
@@ -197,8 +198,8 @@ long SHIP::ProcessMessage(BYTE *pData)
                 return 1;
             }
 
-            case 0x7D0:
-            case 0x7D7:
+            case MSG_SHIP_NAV_COMMAND:
+            case MSG_PLANE_SHIP_ORDER:
             {
                 dword sub = *msgCursor.words++;
                 switch (sub)
@@ -274,7 +275,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                     case 2:
                         m_state.m_enemyId = *msgCursor.words++;
                         m_state.m_flags |= 8;
-                        m_api->Send_Message(0x7D7, m_state.m_enemyId, m_id, (char *)"l", 9);
+                        m_api->Send_Message(MSG_PLANE_SHIP_ORDER, m_state.m_enemyId, m_id, (char *)"l", 9);
                         return 1;
                     case 9:
                         m_state.m_entityId = head.command;
@@ -284,7 +285,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                 }
             }
 
-            case 0x19:
+            case MSG_ENGINE_DAMAGE:
             {
                 hitPlayer = m_owner;
                 if (!hitPlayer)
@@ -308,11 +309,12 @@ long SHIP::ProcessMessage(BYTE *pData)
 
                 if (m_damageHandle != -1)
                 {
-                    m_api->Send_Message(0x19, (dword)m_damageHandle, head.command, "ll_fff", hitFirst, hitParam4,
-                                        hitPos.x, hitPos.y, hitPos.z);
+                    m_api->Send_Message(MSG_ENGINE_DAMAGE, (dword)m_damageHandle, head.command, "ll_fff", hitFirst,
+                                        hitParam4, hitPos.x, hitPos.y, hitPos.z);
                 }
 
-                explosionEffect = (dword)m_api->Send_Event_For_Reply(0x0E, 0, 0, "ss", 12, &hitPos, 12, &direction);
+                explosionEffect =
+                    (dword)m_api->Send_Event_For_Reply(MSG_ENGINE_SET_DATA, 0, 0, "ss", 12, &hitPos, 12, &direction);
                 m_api->CreateEntityDefault("explosion", 40, explosionEffect);
 
                 ownerPlayerRef = (GAME_ENTITY *)(dword)m_api->GetEntity(sourceEntityId);
@@ -422,13 +424,13 @@ long SHIP::ProcessMessage(BYTE *pData)
                             int msgId = (int)m_api->FindEntityByName("message_terminal", 0);
                             if (msgId >= 0)
                             {
-                                m_api->Send_Message(0x0E, (dword)msgId, 0, "s", strlen(m_textDestroy) + 1,
-                                                    m_textDestroy);
+                                m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)msgId, 0, "s",
+                                                    strlen(m_textDestroy) + 1, m_textDestroy);
                                 if (ownerCharacter->m_profile.m_isPlayer == 1)
                                 {
                                     sprintf(m_formatBuffer, m_textExp, hitPlayer->m_ship.m_hullMax);
-                                    m_api->Send_Message(0x0E, (dword)msgId, 0, "s", strlen(m_formatBuffer) + 1,
-                                                        m_formatBuffer);
+                                    m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)msgId, 0, "s",
+                                                        strlen(m_formatBuffer) + 1, m_formatBuffer);
                                 }
                             }
                             ownerCharacter->UpdateExperienceFor(2 * hitPlayer->m_ship.m_hullMax, hitPlayer, 2);
@@ -528,8 +530,8 @@ long SHIP::ProcessMessage(BYTE *pData)
                     velZ -= offZ;
 
                 float spin = (cz <= 0.0f) ? -0.001f : 0.001f;
-                m_api->Send_Message(0x0E, fall->m_id, 0, "lfffffff", 260, (double)velX, (double)0.2f, (double)velZ, 0.0,
-                                    0.0, (double)spin, 0.5);
+                m_api->Send_Message(MSG_ENGINE_SET_DATA, fall->m_id, 0, "lfffffff", 260, (double)velX, (double)0.2f,
+                                    (double)velZ, 0.0, 0.0, (double)spin, 0.5);
                 m_api->UnlinkEntity(target->m_id);
                 m_api->LinkEntity(target->m_id, fall->m_id);
 
@@ -550,8 +552,8 @@ long SHIP::ProcessMessage(BYTE *pData)
                         GAME_ENTITY *meshEntity =
                             (GAME_ENTITY *)(dword)m_api->GetEntity(m_entries[cleanupEntryIndex].m_entityId);
                         if (meshEntity)
-                            m_api->Send_Message(0x10005, (dword)m_alphablenderHandle, 0, (char *)"l",
-                                                meshEntity->m_handle);
+                            m_api->Send_Message(MSG_ALPHABLENDER_DELETE_ITEM_BY_GEO, (dword)m_alphablenderHandle, 0,
+                                                (char *)"l", meshEntity->m_handle);
                         m_api->UnlinkEntity(m_entries[cleanupEntryIndex].m_entityId);
                         m_api->DeleteEntity(m_entries[cleanupEntryIndex].m_entityId);
                         m_entries[cleanupEntryIndex].m_entityId = -1;
@@ -570,8 +572,8 @@ long SHIP::ProcessMessage(BYTE *pData)
                             if (m_entries[groupEntryIndex].m_entityId == (int)groupIds[groupIndex])
                             {
                                 if (m_entries[groupEntryIndex].m_type == 202)
-                                    m_api->Send_Message(0x15, m_entries[groupEntryIndex].m_entityId, 0, (char *)"l",
-                                                        4099);
+                                    m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[groupEntryIndex].m_entityId, 0,
+                                                        (char *)"l", 4099);
                                 m_entries[groupEntryIndex].m_entityId = -1;
                             }
                         }
@@ -583,7 +585,8 @@ long SHIP::ProcessMessage(BYTE *pData)
                     for (int subtypeEntryIndex = 0; subtypeEntryIndex < m_entryCount; ++subtypeEntryIndex)
                     {
                         if (m_entries[subtypeEntryIndex].m_type == 202 && m_entries[subtypeEntryIndex].m_subtype == 5)
-                            m_api->Send_Message(0x15, m_entries[subtypeEntryIndex].m_entityId, 0, (char *)"l", 4099);
+                            m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[subtypeEntryIndex].m_entityId, 0,
+                                                (char *)"l", 4099);
                     }
                 }
                 if ((int)m_entries[hitIndex].m_subtype == 225 || (int)m_entries[hitIndex].m_subtype == 221)
@@ -593,14 +596,14 @@ long SHIP::ProcessMessage(BYTE *pData)
                     {
                         if (m_entries[subtypeSecondEntryIndex].m_type == 202
                             && m_entries[subtypeSecondEntryIndex].m_subtype == 7)
-                            m_api->Send_Message(0x15, m_entries[subtypeSecondEntryIndex].m_entityId, 0, (char *)"l",
-                                                4099);
+                            m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[subtypeSecondEntryIndex].m_entityId, 0,
+                                                (char *)"l", 4099);
                     }
                 }
                 return 0;
             }
 
-            case 0x7E5:
+            case MSG_NAVIGATOR_SET_PATH:
             {
                 dword byteSize = *msgCursor.words++;
                 m_waypointCount = byteSize / 12;
@@ -620,13 +623,14 @@ long SHIP::ProcessMessage(BYTE *pData)
                 return 1;
             }
 
-            case 0x100:
+            case MSG_SHIP_STORM_DAMAGE:
             {
                 float value = *msgCursor.floats++;
                 for (int damageEntryIndex = 0; damageEntryIndex < m_entryCount; ++damageEntryIndex)
                 {
                     if (m_entries[damageEntryIndex].m_type == 202)
-                        m_api->Send_Message(0x15, m_entries[damageEntryIndex].m_entityId, m_id, "lf", 4102, value);
+                        m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[damageEntryIndex].m_entityId, m_id, "lf", 4102,
+                                            value);
                 }
 
                 hitPlayer = m_owner;
@@ -639,20 +643,20 @@ long SHIP::ProcessMessage(BYTE *pData)
                 return 1;
             }
 
-            case 0x666:
+            case MSG_SHIP_SET_STORM:
             {
                 m_stormRemaining = *msgCursor.floats++;
                 m_stormStrength = *msgCursor.floats++;
                 return 1;
             }
 
-            case 0x667:
+            case MSG_SHIP_TELEPORTED:
             {
-                m_api->Send_Message(31, (dword)m_watertrailHandle, 0, (char *)0);
+                m_api->Send_Message(MSG_WATER_TRAIL_RESET, (dword)m_watertrailHandle, 0, (char *)0);
                 return 1;
             }
 
-            case 0x668:
+            case MSG_SHIP_SET_DATE:
             {
                 if (m_mainPlayer)
                 {
@@ -670,21 +674,21 @@ long SHIP::ProcessMessage(BYTE *pData)
                         for (dateLoopIndex = 0; dateLoopIndex < m_entryCount; ++dateLoopIndex)
                         {
                             if (m_entries[dateLoopIndex].m_type == 202)
-                                m_api->Send_Message(0x15, m_entries[dateLoopIndex].m_entityId, 0, "ls", 4101, 8,
-                                                    &m_lastDate);
+                                m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[dateLoopIndex].m_entityId, 0, "ls",
+                                                    4101, 8, &m_lastDate);
                         }
                     }
                 }
                 return 1;
             }
 
-            case 0x669:
+            case MSG_SHIP_UPDATE_SAILS:
             {
                 UpdateSails();
                 return 1;
             }
 
-            case 0x7E0:
+            case MSG_SHIP_SET_SAIL_STATE:
             {
                 m_state.m_sailState = *msgCursor.floats++;
                 if (m_state.m_sailState < 0.1)
@@ -712,8 +716,8 @@ long SHIP::ProcessMessage(BYTE *pData)
                                 active = false;
                                 break;
                         }
-                        m_api->Send_Message(0x15, m_entries[sailStateEntryIndex].m_entityId, 0, g_strFormatLong,
-                                            active ? 4097 : 4098);
+                        m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[sailStateEntryIndex].m_entityId, 0,
+                                            g_strFormatLong, active ? 4097 : 4098);
                     }
                 }
                 return 1;

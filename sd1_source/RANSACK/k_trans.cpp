@@ -385,7 +385,7 @@ BOOL RansackTransfer::OnNotify(void *message)
     if (!message)
         return 0;
     MESSAGE_HEAD head = *static_cast<const MESSAGE_HEAD *>(message);
-    if (head.type == 23)
+    if (head.type == MSG_ENGINE_DEACTIVATE_INTERFACE)
     {
         g_api->SetupCursor(1, 0);
         Render();

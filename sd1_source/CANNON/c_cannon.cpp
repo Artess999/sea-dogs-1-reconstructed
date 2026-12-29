@@ -55,8 +55,9 @@ BOOL CANNON::Init(void *api)
         m_dispatch = (VAPI_DISPATCH_OBJECT *)m_api->GetCoreInterface(-1);
         if (!m_dispatch)
             return 0;
-        g_keyTable = (KEY_TABLE *)VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 0xBD4, 5, 0, 0);
-        m_dispatch2 = (VAPI_DISPATCH_OBJECT *)VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 0xBCA, 5, 0, 0);
+        g_keyTable = (KEY_TABLE *)VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, MSG_CORE_GET_CONTROLS, 5, 0, 0);
+        m_dispatch2 =
+            (VAPI_DISPATCH_OBJECT *)VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, MSG_CORE_GET_INTERFACE, 5, 0, 0);
         if (!m_dispatch2)
             return 0;
 
@@ -165,7 +166,7 @@ long CANNON::ProcessMessage(LPBYTE pMData)
         float fireTime;
         switch ((int)messageHead.type)
         {
-            case 2028:
+            case MSG_CANNON_SET_AMMO:
             {
                 m_ship = m_owner;
                 msgValue = *payloadIterator.words++;
@@ -181,19 +182,20 @@ long CANNON::ProcessMessage(LPBYTE pMData)
                         m_fireRangeMod = (float)strtod(idf.FindField(recordIndex, "firerange_modificator"), 0);
                         idf.Close();
                         if (m_ship && m_ship->m_profile.m_isPlayer == 1)
-                            m_api->Send_Message(2034, m_navigatorId, m_id, "f", GetMaximumDistance());
+                            m_api->Send_Message(MSG_NAVIGATOR_SET_MAP_SCALE, m_navigatorId, m_id, "f",
+                                                GetMaximumDistance());
                     }
                 }
                 break;
             }
-            case 3026:
+            case MSG_ENGINE_REFRESH_ENTITY:
                 m_preserveReload = 1;
                 break;
-            case 2003:
+            case MSG_CANNON_ACCEPT_STATE:
                 m_ready = 0;
                 AcceptStateChanges();
                 break;
-            case 14:
+            case MSG_ENGINE_SET_DATA:
             {
                 reservedData = *payloadIterator.words++;
                 msgValue = *payloadIterator.words++;
@@ -206,7 +208,7 @@ long CANNON::ProcessMessage(LPBYTE pMData)
                 AddCannon(shotPos, aimDirection, (long)msgValue, gunType, spread, fireTime);
                 break;
             }
-            case 21:
+            case MSG_ENGINE_EVENT:
             {
                 switch ((int)messageHead.command)
                 {
@@ -222,7 +224,7 @@ long CANNON::ProcessMessage(LPBYTE pMData)
                         break;
                 }
             }
-            case 515:
+            case MSG_CANNON_SYNC_STATE:
                 msgValue = *payloadIterator.words++;
                 break;
             default:
@@ -258,7 +260,7 @@ long CANNON::Execute(dword dtime)
         if (m_ready && m_ship)
             m_ship = m_owner;
         if (!m_flagship)
-            m_flagship = (PLAYER *)VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 0xBC5, 5, 0, 0);
+            m_flagship = (PLAYER *)VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, MSG_CORE_GET_PLAYER, 5, 0, 0);
 
         if (m_ship)
         {
@@ -320,7 +322,8 @@ long CANNON::Execute(dword dtime)
             m_fortId = m_api->FindEntityByName("fort", 0);
         if (!m_fortShots && m_fortCannonId > 0)
         {
-            m_fortShotCount = (dword)m_api->Send_Message(0xCA00, m_fortCannonId, 0, "l", &m_fortShots);
+            m_fortShotCount =
+                (dword)m_api->Send_Message(MSG_FORT_CANNON_GET_SHOTS, m_fortCannonId, 0, "l", &m_fortShots);
         }
         m_aimTargetId = -1;
         for (int lampId = 0; lampId < 4; ++lampId)
@@ -336,7 +339,7 @@ long CANNON::Execute(dword dtime)
             int bort = GetBortFromAngle(NormalizeAngleF(camera->m_axisY - m_angles.y));
             if (!CheckAngleX(bort, camera->m_axisX))
                 camUsable = 0;
-            m_api->Send_Message(2029, m_cameraId, -1, "l", bort >= 0 && camUsable);
+            m_api->Send_Message(MSG_CAMERA_SET_AIM_STATE, m_cameraId, -1, "l", bort >= 0 && camUsable);
             if (camUsable)
             {
                 CANNON_ENTITY *entityPtr;
@@ -437,7 +440,7 @@ long CANNON::Execute(dword dtime)
                     }
                 }
             }
-            m_api->Send_Message(13, m_targetId, 0, "ll", bort >= 0 && camUsable, hit);
+            m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, m_targetId, 0, "ll", bort >= 0 && camUsable, hit);
         }
 
         if (!m_ready)
@@ -512,7 +515,8 @@ long CANNON::Execute(dword dtime)
                 {
                     if (m_ship->m_profile.m_isPlayer != 1)
                     {
-                        m_api->Send_Message(2028, m_id, 0, "s", strlen(g_cannonballs[i]) + 1, g_cannonballs[i]);
+                        m_api->Send_Message(MSG_CANNON_SET_AMMO, m_id, 0, "s", strlen(g_cannonballs[i]) + 1,
+                                            g_cannonballs[i]);
                         if (!strlen(m_ship->m_ship.m_ammoName))
                             m_bortsLoaded = 1;
                         strcpy(m_ship->m_ship.m_ammoName, g_cannonballs[i]);
@@ -521,7 +525,7 @@ long CANNON::Execute(dword dtime)
                     {
                         if (!strlen(m_ship->m_ship.m_ammoName))
                             m_bortsLoaded = 1;
-                        m_api->Send_Message(2028, m_navigatorId, 0, "s", strlen(g_cannonballs[i]) + 1,
+                        m_api->Send_Message(MSG_CANNON_SET_AMMO, m_navigatorId, 0, "s", strlen(g_cannonballs[i]) + 1,
                                             g_cannonballs[i]);
                     }
                     break;

@@ -150,7 +150,7 @@ long SPYGLASS::ProcessMessage(LPBYTE pData)
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
-    if (head.type == 0x0E)
+    if (head.type == MSG_ENGINE_SET_DATA)
         m_viewId = head.command;
 
     return 1;
@@ -176,7 +176,8 @@ long SPYGLASS::ProcessMessage(dword msg, dword wparam, dword lparam)
                 desc.m_flags = 8;
                 desc.m_fov = m_zoom;
                 m_api->UpdateCamera(m_viewId, &desc);
-                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x14, m_cameraId, m_id, "f", m_zoom * 0.002f);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_CAMERA_SET_SENSITIVITY, m_cameraId, m_id, "f",
+                                              m_zoom * 0.002f);
             }
             break;
 
@@ -190,7 +191,8 @@ long SPYGLASS::ProcessMessage(dword msg, dword wparam, dword lparam)
                 desc.m_flags = 8;
                 desc.m_fov = m_zoom;
                 m_api->UpdateCamera(m_viewId, &desc);
-                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x14, m_cameraId, m_id, "f", m_zoom * 0.002f);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_CAMERA_SET_SENSITIVITY, m_cameraId, m_id, "f",
+                                              m_zoom * 0.002f);
             }
             break;
 
@@ -202,7 +204,8 @@ long SPYGLASS::ProcessMessage(dword msg, dword wparam, dword lparam)
                 m_service->UpdateEntityTransform(m_id);
                 m_skipFrame = 1;
                 m_zoom = m_maxZoom;
-                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x14, m_cameraId, m_id, "f", m_zoom * 0.002f);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_CAMERA_SET_SENSITIVITY, m_cameraId, m_id, "f",
+                                              m_zoom * 0.002f);
                 desc.m_flags = 0x28;
                 desc.m_fov = m_zoom;
                 desc.m_enabled = 1;
@@ -210,7 +213,7 @@ long SPYGLASS::ProcessMessage(dword msg, dword wparam, dword lparam)
             }
             else
             {
-                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x14, m_cameraId, m_id, "f", 0.002f);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_CAMERA_SET_SENSITIVITY, m_cameraId, m_id, "f", 0.002f);
                 desc.m_flags = 0x20;
                 desc.m_enabled = 0;
                 m_api->UpdateCamera(m_viewId, &desc);

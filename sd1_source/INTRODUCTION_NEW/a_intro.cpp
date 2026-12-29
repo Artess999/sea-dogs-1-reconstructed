@@ -93,7 +93,7 @@ BOOL INTRODUCTION::Init(void *api)
     font->m_scale = m_scaleY;
     m_font = font;
     m_api->SetupCursor(2, 0);
-    m_dispatch->Send_Message(0x205, 5, 0, "sll", strlen("Main") + 1, (dword) "Main", 2, 100);
+    m_dispatch->Send_Message(MSG_CORE_SET_STATUS_MESSAGE, 5, 0, "sll", strlen("Main") + 1, (dword) "Main", 2, 100);
     m_textBox = 0;
     m_wrapper = new UI_2D(m_api, 0);
     LoadConfig(-1);
@@ -109,7 +109,7 @@ BOOL INTRODUCTION::Init(void *api)
     srand(GetTickCount());
     m_lastTime = GetTickCount();
     m_navId = m_api->FindEntityByName("navigator", 0);
-    m_surfaceId = (dword)m_api->Send_Message(0x7EE, m_navId, 0, (char *)"ll", 1, 0x384);
+    m_surfaceId = (dword)m_api->Send_Message(MSG_NAVIGATOR_SET_SURFACE, m_navId, 0, (char *)"ll", 1, 0x384);
     m_scroll = 0.0f;
     m_scrollDelay = 0.0f;
     m_shade = 255;
@@ -168,13 +168,13 @@ long INTRODUCTION::Execute(dword delta)
         m_baseAlpha = m_alpha;
         if (m_state == -1)
         {
-            m_api->Send_Command(0x11, 0, 0, "s", (dword)strlen("none") + 1, (dword) "none");
+            m_api->Send_Command(MSG_ENGINE_SET_EXCLUSIVE_ENTITY, 0, 0, "s", (dword)strlen("none") + 1, (dword) "none");
             m_api->SetupCursor(2, 0);
-            m_dispatch->Send_Message(0xBC3, 5, 0, 0);
+            m_dispatch->Send_Message(MSG_CORE_INTRO_FINISHED, 5, 0, 0);
             ENGINE_CONFIG *gi = (ENGINE_CONFIG *)m_api->GetGameConfig();
             if ((gi->antialiasMode & 1) != 0)
                 m_renderApi->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
-            m_api->Send_Message(2030, m_navId, 0, (char *)"ll", (m_surfaceId == 0) ? 1 : 0, 900);
+            m_api->Send_Message(MSG_NAVIGATOR_SET_SURFACE, m_navId, 0, (char *)"ll", (m_surfaceId == 0) ? 1 : 0, 900);
         }
         if (m_state == 1)
         {
@@ -183,7 +183,7 @@ long INTRODUCTION::Execute(dword delta)
                 m_renderApi->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_NONE);
             m_api2d->DrawSpriteBlend(0, m_surfaceA, (dword)-2, &m_clientRect, &m_clientRect, 0);
             m_api2d->DrawSpriteBlend(0, m_surfaceB, (dword)-2, &m_clientRect, &m_clientRect, 0);
-            m_api->Send_Message(34, 0, 1, 0);
+            m_api->Send_Message(MSG_ENGINE_SET_LAYER_MODE, 0, 1, 0);
             m_api->SetupCursor(2, 0);
             int sumR = 0;
             int sumG = 0;
@@ -220,7 +220,7 @@ long INTRODUCTION::Execute(dword delta)
         {
             m_state = -1;
             m_elapsed = 0.0f;
-            m_api->Send_Message(34, 0, 2, 0);
+            m_api->Send_Message(MSG_ENGINE_SET_LAYER_MODE, 0, 2, 0);
             m_api->SetupCursor(2, 0);
         }
     }
@@ -232,8 +232,8 @@ long INTRODUCTION::Execute(dword delta)
     if (m_pendingStop)
     {
         m_pendingStop = 0;
-        m_dispatch->Send_Message(0xBBA, 5, 0, 0);
-        m_api->Send_Command(0x0C, 0, m_id, 0);
+        m_dispatch->Send_Message(MSG_CORE_RETURN_TO_MAIN_MENU, 5, 0, 0);
+        m_api->Send_Command(MSG_ENGINE_DELETE_ENTITY, 0, m_id, 0);
     }
     return 1;
 }
@@ -383,14 +383,15 @@ long INTRODUCTION::ProcessMessage(LPBYTE pData)
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     switch (head.type)
     {
-        case 14:
+        case MSG_ENGINE_SET_DATA:
         {
             MESSAGE_EDIT *editMessage = (MESSAGE_EDIT *)pData;
             memcpy(m_recordName, editMessage->text, editMessage->length);
             break;
         }
-        case 23:
-            m_dispatch->Send_Message(0x205, 5, 0, "sll", strlen("Main") + 1, (dword) "Main", 2, 600);
+        case MSG_ENGINE_DEACTIVATE_INTERFACE:
+            m_dispatch->Send_Message(MSG_CORE_SET_STATUS_MESSAGE, 5, 0, "sll", strlen("Main") + 1, (dword) "Main", 2,
+                                     600);
             m_api->SetupCursor(2, 0);
             break;
     }
@@ -407,7 +408,7 @@ long INTRODUCTION::ProcessMessage(dword msg, dword wParam, dword lParam)
         case WM_LBUTTONUP:
             m_state = -1;
             m_elapsed = 0.0f;
-            m_api->Send_Message(0x22, 0, 2, 0);
+            m_api->Send_Message(MSG_ENGINE_SET_LAYER_MODE, 0, 2, 0);
             m_api->SetupCursor(2, 0);
             return 1;
         case WM_MOUSEWHEEL:

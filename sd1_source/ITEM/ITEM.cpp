@@ -52,7 +52,7 @@ long ITEM::ProcessMessage(LPBYTE pData)
 
     switch (((MESSAGE_CURSOR *)pData)->head.type)
     {
-        case 0x0E:
+        case MSG_ENGINE_SET_DATA:
         {
             m_itemIndex = *cursor.words++;
             m_itemAmount = *cursor.words++;
@@ -66,8 +66,9 @@ long ITEM::ProcessMessage(LPBYTE pData)
             node->m_bits[1] = *cursor.words++;
             node->m_bits[2] = *cursor.words++;
 
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, node->m_id, 0, "lfffffff", 2, cursor.floats[0], cursor.floats[1],
-                                          cursor.floats[2], cursor.floats[3], cursor.floats[4], cursor.floats[5], 0.5);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, node->m_id, 0, "lfffffff", 2, cursor.floats[0],
+                                          cursor.floats[1], cursor.floats[2], cursor.floats[3], cursor.floats[4],
+                                          cursor.floats[5], 0.5);
 
             m_handle = (long)m_api->LoadResourceByName(1, (const char *)names[m_itemIndex]);
             if (m_handle == -1)
@@ -83,7 +84,7 @@ long ITEM::ProcessMessage(LPBYTE pData)
         }
         break;
 
-        case 0x15:
+        case MSG_ENGINE_EVENT:
         {
             dword *itemIndexOut = (dword *)cursor.pointers[0];
             dword *itemAmountOut = (dword *)cursor.pointers[1];

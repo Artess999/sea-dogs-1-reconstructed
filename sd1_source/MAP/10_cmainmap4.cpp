@@ -111,7 +111,7 @@ BOOL CMainMap::ProcessMessage(LPBYTE pMData)
         dword argument;
         switch ((int)head.type)
         {
-            case 0x7D5:
+            case MSG_MAP_SHOW_ATTACK_WARNING:
             {
                 if (g_sectorActive == 0)
                 {
@@ -124,7 +124,7 @@ BOOL CMainMap::ProcessMessage(LPBYTE pMData)
                 }
                 return 1;
             }
-            case 0x17:
+            case MSG_ENGINE_DEACTIVATE_INTERFACE:
             {
                 m_rebuild = 1;
                 g_sectorActive = 0;
@@ -148,7 +148,7 @@ BOOL CMainMap::ProcessMessage(LPBYTE pMData)
                 UpdateIslandsLayer();
                 break;
             }
-            case 0x7D6:
+            case MSG_MAP_SHOW_HORIZON_FLEET:
             {
                 if (g_sectorActive == 0)
                 {
@@ -161,7 +161,7 @@ BOOL CMainMap::ProcessMessage(LPBYTE pMData)
                 }
                 return 1;
             }
-            case 0xBC8:
+            case MSG_CORE_SAVE_GAME:
                 SaveAllFiles();
                 break;
         }

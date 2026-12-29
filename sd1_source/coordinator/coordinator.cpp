@@ -145,12 +145,12 @@ long COORDINATOR::ProcessMessage(LPBYTE pData)
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
-    if (head.type == 0xBD2)
+    if (head.type == MSG_ENGINE_REFRESH_ENTITY)
     {
         UpdateWeather();
 
         if (m_tornadoHandle != -1)
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_tornadoHandle, 0, 0);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, m_tornadoHandle, 0, 0);
     }
 
     return 0;

@@ -86,7 +86,7 @@ void MainMenuWindow::Show()
         m_created = 1;
     }
     DrawImageAt(m_screenSurface, m_backgroundSurface, 0, 0, 0);
-    int state = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0) ? 0 : 3;
+    int state = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_IS_GAME_ACTIVE, 5, 0, 0) ? 0 : 3;
     ((CButton *)m_buttonSlots[3].m_widget)->SetState(state);
     ((CButton *)m_buttonSlots[2].m_widget)->SetState(state);
     m_ui2d->SetModal(0);
@@ -114,9 +114,9 @@ BOOL MainMenuWindow::OnNotify(void *p)
     if (!p)
         return 0;
     MESSAGE_HEAD head = ((MESSAGE *)p)->head;
-    if (head.type == 23)
+    if (head.type == MSG_ENGINE_DEACTIVATE_INTERFACE)
     {
-        int state = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0) ? 0 : 3;
+        int state = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_IS_GAME_ACTIVE, 5, 0, 0) ? 0 : 3;
         ((CButton *)m_buttonSlots[3].m_widget)->SetState(state);
     }
     return 1;
@@ -132,9 +132,9 @@ int MainMenuWindow::Input(int msg, int wParam, int lParam)
         switch (wParam)
         {
             case VK_ESCAPE:
-                if (VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0))
+                if (VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_IS_GAME_ACTIVE, 5, 0, 0))
                 {
-                    VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3002, 5, 0, 0);
+                    VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_RETURN_TO_MAIN_MENU, 5, 0, 0);
                 }
                 break;
 
@@ -223,11 +223,11 @@ void __fastcall MainMenuButtonNotify(CButton *button, MainMenuWindow *window)
                 break;
 
             case 3:
-                VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3002, 5, 0, 0);
+                VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_RETURN_TO_MAIN_MENU, 5, 0, 0);
                 break;
 
             case 0:
-                if (VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0))
+                if (VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_IS_GAME_ACTIVE, 5, 0, 0))
                 {
                     g_messageBoxWindow->OpenDialog(window->m_screenSurface, window->m_newGameText, 0, 3,
                                                    (int)MainMenuConfirmNotify);
@@ -248,7 +248,7 @@ void __fastcall MainMenuButtonNotify(CButton *button, MainMenuWindow *window)
                         reinterpret_cast<PLAYER *>(g_gameObject)->m_ship.m_crewRatio = 1.0f;
                         memset(&reinterpret_cast<PLAYER *>(g_gameObject)->m_rig, 0, 0x50);
                     }
-                    VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3014, 5, 0, 0);
+                    VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_START_NEW_GAME, 5, 0, 0);
                 }
                 break;
 
@@ -281,7 +281,7 @@ void __fastcall MainMenuConfirmNotify(int data, int button)
             {
                 if (data == 6)
                 {
-                    VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 11, 2, 0, 0);
+                    VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_ENGINE_EXIT, 2, 0, 0);
                 }
             }
             else
@@ -300,7 +300,7 @@ void __fastcall MainMenuConfirmNotify(int data, int button)
                     reinterpret_cast<PLAYER *>(g_gameObject)->m_ship.m_crewRatio = 1.0f;
                     memset(&reinterpret_cast<PLAYER *>(g_gameObject)->m_rig, 0, 0x50);
                 }
-                VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3014, 5, 0, 0);
+                VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_START_NEW_GAME, 5, 0, 0);
             }
             break;
         default:

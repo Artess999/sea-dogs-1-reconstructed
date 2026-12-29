@@ -46,12 +46,12 @@ BOOL WS_SPIN::Init(void *api)
     m_btnLeft = m_api->CreateEntityDefault("ws_button", 0x80, 0);
     m_btnRight = m_api->CreateEntityDefault("ws_button", 0x80, 0);
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_btnLeft, m_id, "ll", m_id, (dword)m_api);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_btnRight, m_id, "ll", m_id, (dword)m_api);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_btnLeft, m_id, "ll", m_id, (dword)m_api);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_btnRight, m_id, "ll", m_id, (dword)m_api);
 
     m_flags = 0;
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_unusedChild, -1, "l", 0);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_unusedChild, -1, "l", 0);
 
     m_api->SetWatcher(1, m_id, 2);
 
@@ -82,15 +82,15 @@ void WS_SPIN::Layout()
     {
         buttonRect = m_rect;
         buttonRect.right = (m_rect.bottom - m_rect.top) + buttonRect.left;
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_btnLeft, m_id, "s", 0x10, &buttonRect);
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_btnLeft, m_id, "s", 2, "<");
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_btnLeft, m_id, "s", 0x10, &buttonRect);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_btnLeft, m_id, "s", 2, "<");
 
         editRect.left = buttonRect.right + 0.00125f;
 
         buttonRect = m_rect;
         buttonRect.left = buttonRect.right - (m_rect.bottom - m_rect.top);
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_btnRight, m_id, "s", 0x10, &buttonRect);
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_btnRight, m_id, "s", 2, ">");
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_btnRight, m_id, "s", 0x10, &buttonRect);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_btnRight, m_id, "s", 2, ">");
 
         editRect.right = buttonRect.left - 0.00125f;
     }
@@ -99,21 +99,21 @@ void WS_SPIN::Layout()
     {
         buttonRect = m_rect;
         buttonRect.bottom = (m_rect.right - m_rect.left) + buttonRect.top;
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_btnLeft, m_id, "s", 0x10, &buttonRect);
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_btnLeft, m_id, "s", 2, "^");
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_btnLeft, m_id, "s", 0x10, &buttonRect);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_btnLeft, m_id, "s", 2, "^");
 
         editRect.top = buttonRect.bottom + 0.00125f;
 
         buttonRect = m_rect;
         buttonRect.top = buttonRect.bottom - (m_rect.right - m_rect.left);
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_btnRight, m_id, "s", 0x10, &buttonRect);
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_btnLeft, m_id, "s", 2, "&");
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_btnRight, m_id, "s", 0x10, &buttonRect);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_btnLeft, m_id, "s", 2, "&");
 
         editRect.bottom = buttonRect.top + 0.00125f;
     }
 
     if ((long)m_edit > 0)
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, (dword)m_edit, -1, "s", 0x10, &editRect);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, (dword)m_edit, -1, "s", 0x10, &editRect);
 }
 
 long WS_SPIN::ProcessMessage(LPBYTE pData)
@@ -127,7 +127,7 @@ long WS_SPIN::ProcessMessage(LPBYTE pData)
 
     switch ((long)msg.type)
     {
-        case 0x0D:
+        case MSG_ENGINE_SET_PARAMETER:
         {
             m_value = (long)*cursor.words++;
 
@@ -143,28 +143,29 @@ long WS_SPIN::ProcessMessage(LPBYTE pData)
             if (m_value > m_max)
                 m_value = m_max;
 
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38D, m_notifyId, m_id, "ll", m_value, (dword)m_notifyOwner);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_NOTIFY_ACTION, m_notifyId, m_id, "ll", m_value,
+                                          (dword)m_notifyOwner);
             break;
         }
 
-        case 0x38B:
+        case MSG_XWINDOWS_SET_STRING:
         {
             long textLength;
 
             if ((textLength = (long)cursor.string->length, (long)m_edit > 0 && m_notifyOwner))
-                (VAPI_SEND_MESSAGE_OF(m_notifyOwner))(m_notifyOwner, 0x38B, (dword)m_edit, -1, "s", textLength,
-                                                      cursor.string->text);
+                (VAPI_SEND_MESSAGE_OF(m_notifyOwner))(m_notifyOwner, MSG_XWINDOWS_SET_STRING, (dword)m_edit, -1, "s",
+                                                      textLength, cursor.string->text);
 
             Layout();
             return 0;
         }
 
-        case 0x385:
+        case MSG_XWINDOWS_SET_FLAGS:
             m_flags = *cursor.words;
             m_flags = (m_flags & ~4) | 0x8000;
 
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_btnLeft, m_id, "l", m_flags);
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_btnRight, m_id, "l", m_flags);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_btnLeft, m_id, "l", m_flags);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_btnRight, m_id, "l", m_flags);
 
             if ((m_flags & 0x1000) && m_notifyOwner && (long)m_edit <= 0)
             {
@@ -172,12 +173,12 @@ long WS_SPIN::ProcessMessage(LPBYTE pData)
             }
 
             if ((long)m_edit > 0)
-                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, (dword)m_edit, m_id, "l", m_flags);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, (dword)m_edit, m_id, "l", m_flags);
 
             Layout();
             return 0;
 
-        case 0x387:
+        case MSG_XWINDOWS_SET_RECT:
             unk_CC = 0;
             m_rect = cursor.rectPayload->rect;
             m_screenRect = cursor.rectPayload->rect;
@@ -191,12 +192,12 @@ long WS_SPIN::ProcessMessage(LPBYTE pData)
             m_ready = 1;
             return 0;
 
-        case 0x38A:
+        case MSG_XWINDOWS_SET_NOTIFY_TARGET:
             m_notifyId = cursor.words[0];
             m_notifyOwner = cursor.pointers[1];
             return 0;
 
-        case 0x38D:
+        case MSG_XWINDOWS_NOTIFY_ACTION:
         {
             long valueDelta = (long)*cursor.words;
 
@@ -214,11 +215,12 @@ long WS_SPIN::ProcessMessage(LPBYTE pData)
                     m_value = (m_flags & 0x4000) ? m_min : m_max;
             }
 
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38D, m_notifyId, m_id, "ll", m_value, (dword)m_notifyOwner);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_NOTIFY_ACTION, m_notifyId, m_id, "ll", m_value,
+                                          (dword)m_notifyOwner);
             break;
         }
 
-        case 0x38E:
+        case MSG_XWINDOWS_GET_VALUE:
             return (dword)m_value;
     }
 

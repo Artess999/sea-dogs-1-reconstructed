@@ -77,7 +77,8 @@ struct FORT_RAW_VEC3
 
 __inline dword FORT::SendFortEvent(CVECTOR hitPosition, FORT_RAW_VEC3 direction)
 {
-    dword eventId = (dword)m_api->Send_Event_For_Reply(0x0E, 0, 0, "ss", 12, &hitPosition, 12, &direction);
+    dword eventId =
+        (dword)m_api->Send_Event_For_Reply(MSG_ENGINE_SET_DATA, 0, 0, "ss", 12, &hitPosition, 12, &direction);
     return eventId;
 }
 
@@ -114,7 +115,7 @@ long FORT::ProcessMessage(LPBYTE pData)
             if (damageObject)
             {
                 damageObject->m_refId = m_id;
-                m_api->Send_Message(0x0E, (dword)m_damageHandle, m_id, 0);
+                m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_damageHandle, m_id, 0);
             }
         }
 
@@ -127,7 +128,7 @@ long FORT::ProcessMessage(LPBYTE pData)
 
         switch (msgHdr.type)
         {
-            case 0x0E:
+            case MSG_ENGINE_SET_DATA:
             {
                 hasRemainingTarget = 0;
                 if (!m_owner)
@@ -145,9 +146,10 @@ long FORT::ProcessMessage(LPBYTE pData)
                 }
 
                 if (!hasRemainingTarget)
-                    m_api->Send_Command(0x3001, m_api->FindEntityByName("fort_cannon", 0), 0, 0);
+                    m_api->Send_Command(MSG_FORT_CANNON_RESET_SHOTS, m_api->FindEntityByName("fort_cannon", 0), 0, 0);
                 else
-                    m_api->Send_Command(0x3000, m_api->FindEntityByName("fort_cannon", 0), 0, 0);
+                    m_api->Send_Command(MSG_FORT_CANNON_DISTRIBUTE_SHOTS, m_api->FindEntityByName("fort_cannon", 0), 0,
+                                        0);
 
                 strcpy(m_owner->m_ship.m_model, "fort");
                 m_owner->m_ship.m_shipClass = 0;
@@ -156,7 +158,7 @@ long FORT::ProcessMessage(LPBYTE pData)
                 m_owner->m_ship.m_hullRatio = 1.0f;
                 return 0;
             }
-            case 0x19:
+            case MSG_ENGINE_DAMAGE:
             {
                 param0 = *cursor.words++;
                 position.x = *cursor.floats++;
@@ -191,20 +193,21 @@ long FORT::ProcessMessage(LPBYTE pData)
                         break;
                 }
 
-                m_api->Send_Message(0x200, m_linkId, m_id, "fsll", dmg, 12, &position, sourceHandle, m_id);
+                m_api->Send_Message(MSG_FORT_CANNON_DAMAGE, m_linkId, m_id, "fsll", dmg, 12, &position, sourceHandle,
+                                    m_id);
 
                 m_api->CreateEntityDefault("explosion", 40, SendFortEvent(position, dirVector));
 
                 if (m_damageHandle != -1)
                 {
-                    m_api->Send_Message(0x19, (dword)m_damageHandle, m_id, "ll_fff", param0, hitArg4, position.x,
-                                        position.y, position.z);
+                    m_api->Send_Message(MSG_ENGINE_DAMAGE, (dword)m_damageHandle, m_id, "ll_fff", param0, hitArg4,
+                                        position.x, position.y, position.z);
                 }
 
                 soundResult = m_soundService->PlaySoundByName("fhit", (dword)&position, 0);
                 return 0;
             }
-            case 0xF0AA:
+            case MSG_FORT_FIND_TARGET:
             {
                 shellCoordX = *cursor.floats++;
                 posY = *cursor.floats++;

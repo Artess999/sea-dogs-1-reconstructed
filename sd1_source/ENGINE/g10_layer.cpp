@@ -290,7 +290,7 @@ int LAYER::ExecuteChain(long rootId)
         int id = m_chain[i];
         if (id == m_executingId1)
         {
-            m_baseApi.Send_Command(0x0C, 0, id, 0);
+            m_baseApi.Send_Command(MSG_ENGINE_DELETE_ENTITY, 0, id, 0);
         }
         else
         {

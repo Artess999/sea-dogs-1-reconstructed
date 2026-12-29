@@ -78,7 +78,7 @@ long TOOLS_LAUNCHER::ProcessMessage(LPBYTE pData)
 
     switch (msg.type)
     {
-        case 0x38D:
+        case MSG_XWINDOWS_NOTIFY_ACTION:
             switch (((MESSAGE_CURSOR *)pData)->payload.word.word0)
             {
                 case 0:
@@ -106,12 +106,12 @@ long TOOLS_LAUNCHER::ProcessMessage(LPBYTE pData)
                 }
 
                 case 8:
-                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0B, 2, 0, 0);
+                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_EXIT, 2, 0, 0);
                     return 0;
             }
             return 0;
 
-        case 0x391:
+        case MSG_TOOLS_RETURN_TO_MENU:
             m_page = 0xFF;
             return 0;
     }
@@ -167,19 +167,20 @@ dword TOOLS_LAUNCHER::BuildMenu()
     controlRect.bottom = 0.65f;
     m_menu = (void *)view->CreateEntityDefault("ws_vmenu", 0x200, 0);
 
-    (VAPI_SEND_MESSAGE_OF(view))(view, 0x385, (dword)m_menu, -1, "l", 0x87);
+    (VAPI_SEND_MESSAGE_OF(view))(view, MSG_XWINDOWS_SET_FLAGS, (dword)m_menu, -1, "l", 0x87);
 
-    (VAPI_SEND_MESSAGE_OF(view))(view, 0x387, (dword)m_menu, -1, "s", 0x10, &controlRect);
+    (VAPI_SEND_MESSAGE_OF(view))(view, MSG_XWINDOWS_SET_RECT, (dword)m_menu, -1, "s", 0x10, &controlRect);
 
-    (VAPI_SEND_MESSAGE_OF(view))(view, 0x388, (dword)m_menu, -1, "s", strlen("Tools Launcher") + 1, "Tools Launcher");
+    (VAPI_SEND_MESSAGE_OF(view))(view, MSG_XWINDOWS_SET_TEXT, (dword)m_menu, -1, "s", strlen("Tools Launcher") + 1,
+                                 "Tools Launcher");
 
-    (VAPI_SEND_MESSAGE_OF(view))(view, 0x38A, (dword)m_menu, -1, "ll", 3, m_api);
+    (VAPI_SEND_MESSAGE_OF(view))(view, MSG_XWINDOWS_SET_NOTIFY_TARGET, (dword)m_menu, -1, "ll", 3, m_api);
 
     char **item = g_items;
 
     while ((long)item < (long)(g_items + 9))
     {
-        (VAPI_SEND_MESSAGE_OF(view))(view, 0x38B, (dword)m_menu, -1, "s", strlen(*item) + 1, *item);
+        (VAPI_SEND_MESSAGE_OF(view))(view, MSG_XWINDOWS_SET_STRING, (dword)m_menu, -1, "s", strlen(*item) + 1, *item);
         ++item;
     }
 

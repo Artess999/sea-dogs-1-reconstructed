@@ -105,7 +105,8 @@ BOOL ABORDAGE_LOADER::Init(void *api)
     srand((unsigned)GetTickCount());
     m_world.lastTick = GetTickCount();
     m_world.navigatorId = (dword)m_world.api->FindEntityByName("navigator", 0);
-    m_world.navigatorEvent = (dword)m_world.api->Send_Message(2030, m_world.navigatorId, 0, "ll", 1, 900);
+    m_world.navigatorEvent =
+        (dword)m_world.api->Send_Message(MSG_NAVIGATOR_SET_SURFACE, m_world.navigatorId, 0, "ll", 1, 900);
 
     m_gameInfo = (ENGINE_CONFIG *)m_world.api->GetGameConfig();
 

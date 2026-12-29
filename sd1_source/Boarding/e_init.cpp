@@ -92,9 +92,9 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
         m_hookRight->SetRotation(mansPos.m_rightRot.x, mansPos.m_rightRot.y, mansPos.m_rightRot.z);
 
         m_texShadow1 = m_api->CreateEntityDefault("shadow", 0, 0);
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_texShadow1, 0, "l", m_modelLeft);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, m_texShadow1, 0, "l", m_modelLeft);
         m_texShadow2 = m_api->CreateEntityDefault("shadow", 0, 0);
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_texShadow2, 0, "l", m_modelRight);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, m_texShadow2, 0, "l", m_modelRight);
 
         m_hudLeft.Setup(m_api, m_renderService, RealPlayer, 10.0f, (float)(m_screenH - 10) - 64.0f, 1);
         m_hudLeft.SetPosition(10.0f, 10.0f);
@@ -172,7 +172,8 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
                     m_texLight = m_api->CreateEntityDefault("make_light", 10, 0);
                     lightEnt = (GAME_ENTITY *)m_api->GetEntity(m_modelId);
                     if (lightEnt && lightEnt->m_handle >= 0)
-                        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_texLight, 0, "l", lightEnt->m_handle);
+                        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, m_texLight, 0, "l",
+                                                      lightEnt->m_handle);
                 }
                 m_light1 = CreateLight(CVECTOR(0.0f, 5.0f, -4.2f), CVECTOR(0.25f, 0.25f, 1.0f), 2, 2.5f, 1.0f);
                 m_light2 = CreateLight(CVECTOR(0.4f, 1.0f, 0.4f), CVECTOR(1.0f, 0.4f, 0.1f), 2, 0.3f, 0.0f);

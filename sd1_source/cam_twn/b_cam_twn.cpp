@@ -55,7 +55,7 @@ BOOL CAM_TWN::Init(void *_API)
         if (!systemApi)
             return 0;
 
-        g_controls = (KEY_TABLE *)systemApi->Send_Message(0xBD4, 3, 0, 0);
+        g_controls = (KEY_TABLE *)systemApi->Send_Message(MSG_CORE_GET_CONTROLS, 3, 0, 0);
         if (!g_controls)
             return 0;
 
@@ -427,11 +427,11 @@ long CAM_TWN::ProcessMessage(dword Msg, dword wParam, dword lParam)
                         unk_408 = 1;
                         if (m_cameraLocked)
                         {
-                            m_api->Send_Message(0x77F, m_api->FindEntityByName("man", 0), 0, "l", 1);
+                            m_api->Send_Message(MSG_MAN_SET_VISIBLE, m_api->FindEntityByName("man", 0), 0, "l", 1);
                         }
                         else
                         {
-                            m_api->Send_Message(0x77F, m_api->FindEntityByName("man", 0), 0, "l", 0);
+                            m_api->Send_Message(MSG_MAN_SET_VISIBLE, m_api->FindEntityByName("man", 0), 0, "l", 0);
                         }
                     }
                     return 0;
@@ -571,23 +571,23 @@ long CAM_TWN::ProcessMessage(BYTE *pData)
 
         switch ((int)messageHead.type)
         {
-            case 20:
+            case MSG_CAMERA_SET_SENSITIVITY:
                 m_mouseSensitivity = param[0].f;
                 break;
 
-            case 23:
+            case MSG_ENGINE_DEACTIVATE_INTERFACE:
                 unk_338 = 1;
                 m_api->SetupCursor(2, 0);
                 break;
 
-            case 2026:
+            case MSG_CAM_TWN_SET_TARGET:
                 unk_344 = param[0].d;
                 ++param;
                 unk_3E0 = param[0].d;
                 ++param;
                 break;
 
-            case 2434:
+            case MSG_CAM_TWN_SET_FOLLOW_ENTITY:
                 m_entityId = param[0].d;
                 ++param;
                 m_entity = (GAME_ENTITY *)m_api->GetEntity(m_entityId);
@@ -595,24 +595,24 @@ long CAM_TWN::ProcessMessage(BYTE *pData)
                 m_active = 1;
                 break;
 
-            case 4554:
+            case MSG_CAM_TWN_SET_CONTEXT:
                 m_contextId = param[0].d;
                 ++param;
                 m_active = 1;
                 break;
 
-            case 4566:
+            case MSG_CAM_TWN_SET_VIEW:
                 unk_35C = param[0].d;
                 ++param;
                 unk_3E0 = unk_35C;
                 break;
 
-            case 5434:
+            case MSG_CAM_TWN_SET_FREE_POS_ANGLE:
                 m_freePosAngle = param[0].f;
                 ++param;
                 break;
 
-            case 9100:
+            case MSG_CAM_TWN_FOLLOW_TARGET:
             {
                 dword targetId = param[0].d;
                 ++param;
@@ -624,12 +624,12 @@ long CAM_TWN::ProcessMessage(BYTE *pData)
                 break;
             }
 
-            case 9111:
+            case MSG_CHARACTER_STOP_TALK:
                 m_freePosActive = 0;
                 if (m_cameraLocked)
                 {
                     m_cameraLocked = 0;
-                    m_api->Send_Message(0x77F, m_api->FindEntityByName("man", 0), 0, 0, 0);
+                    m_api->Send_Message(MSG_MAN_SET_VISIBLE, m_api->FindEntityByName("man", 0), 0, 0, 0);
                 }
                 break;
         }

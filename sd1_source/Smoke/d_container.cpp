@@ -51,7 +51,7 @@ long CSmokeContainer::ProcessMessage(LPBYTE data)
 
         MESSAGE_HEAD head = ((MESSAGE_CURSOR *)data)->head;
         data += sizeof(MESSAGE_HEAD);
-        if (head.type == 0x0E)
+        if (head.type == MSG_ENGINE_SET_DATA)
         {
             durationMs = *(dword *)data;
             data += sizeof(dword);

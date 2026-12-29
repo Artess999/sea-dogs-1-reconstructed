@@ -77,7 +77,7 @@ long MODEL::ProcessMessage(LPBYTE pData)
 
     switch (head.type)
     {
-        case 0x1A:
+        case MSG_MODEL_LOAD:
         {
             cursor.words += 2;
 
@@ -97,7 +97,7 @@ long MODEL::ProcessMessage(LPBYTE pData)
             }
             return -1;
         }
-        case 0x1B:
+        case MSG_MODEL_SET_TRANSFORM:
         {
             cursor.words += 1;
             m_pos.x = cursor.floats[0];

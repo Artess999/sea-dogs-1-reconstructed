@@ -18,7 +18,7 @@ public:
 
     virtual ~ITEM()
     {
-        (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, m_fallHandle, 0);
+        (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_fallHandle, 0);
     }
 
     dword m_itemIndex;

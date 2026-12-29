@@ -64,15 +64,15 @@ long XWINDOWS::ProcessMessage(LPBYTE pData)
 
     switch (head.type)
     {
-        case 0x0C:
+        case MSG_XWINDOWS_REMOVE_ITEM:
             RemoveItem((long)*cursor.words);
             return 0;
 
-        case 0x13:
+        case MSG_XWINDOWS_MOVE_ITEM:
             MoveItem((long)*cursor.words);
             return 0;
 
-        case 0x21:
+        case MSG_XWINDOWS_CREATE_WIDGET:
         {
             ++cursor.words;
 

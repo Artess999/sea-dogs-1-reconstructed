@@ -81,7 +81,7 @@ BOOL CBoarding::Init(void *_api)
         for (int i = timeGetTime() % 0xE7; i > 0; --i)
             rand();
         void *dispatch = m_api->GetCoreInterface(-1);
-        m_keyTable = (KEY_TABLE *)(VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBD4, 5, 0, (char *)0);
+        m_keyTable = (KEY_TABLE *)(VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_CORE_GET_CONTROLS, 5, 0, (char *)0);
         return 1;
     }
     catch (int e)
@@ -103,7 +103,7 @@ long CBoarding::ProcessMessage(LPBYTE data)
     {
         MESSAGE_HEAD *head = (MESSAGE_HEAD *)data;
         data = (LPBYTE) & ((MESSAGE_CURSOR *)data)->payload;
-        if (head->type == 0x7D1 && ((MESSAGE_PAYLOAD_WORD *)data)->word0 != (dword)m_owner)
+        if (head->type == MSG_CORE_SPAWN_PLAYER_ENTITY && ((MESSAGE_PAYLOAD_WORD *)data)->word0 != (dword)m_owner)
         {
             byte initialized = Init((PLAYER *)m_owner, (PLAYER *)((MESSAGE_PAYLOAD_WORD *)data)->word0);
             if (!initialized)
@@ -399,11 +399,11 @@ void CBoarding::OnActorEvent(CActorController *actor)
 {
     if (m_actorLeft == actor)
     {
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x1000, m_texBlood, m_modelRight, (char *)0);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_BLOOD_SPAWN, m_texBlood, m_modelRight, (char *)0);
     }
     if (m_actorRight == actor)
     {
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x1000, m_texBlood, m_modelLeft, (char *)0);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_BLOOD_SPAWN, m_texBlood, m_modelLeft, (char *)0);
     }
 }
 
@@ -427,13 +427,13 @@ void CBoarding::OnActorHit(CActorController *actor)
     {
         m_playerWon = 1;
         m_battleTimeLeft = 1800;
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_texShader, 0, "lll", -1, 1, 3000);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_PARAMETER, m_texShader, 0, "lll", -1, 1, 3000);
     }
     else
     {
         m_playerWon = 0;
         m_battleTimeLeft = 2500;
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_texShader, 0, "lll", -1, 1, 4000);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_PARAMETER, m_texShader, 0, "lll", -1, 1, 4000);
     }
 
     float angle = m_dir.y;
@@ -567,21 +567,21 @@ void CBoarding::EndBoarding()
                     PLAYER *player = (PLAYER *)m_owner;
                     strcat(player->m_profile.m_location.m_name, "_");
                     player->m_profile.m_location.m_type = 2;
-                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0x1F40, 5, 0, "s", 0x48,
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_CORE_SET_LOCATION, 5, 0, "s", 0x48,
                                                      player->m_profile.m_location.m_name);
-                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBC2, 5, 0, (char *)0);
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_CORE_ACTIVATE_INTERFACE, 5, 0, (char *)0);
                 }
                 else
                 {
                     char *ransack = "ransack";
-                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, "ll", 2018, m_rival);
-                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBB9, 5, 0, "ss", strlen(ransack) + 1, ransack,
-                                                     strlen(ransack) + 1, ransack);
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_ENGINE_EVENT, 5, 0, "ll", 2018, m_rival);
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_CORE_SHOW_INTERFACE, 5, 0, "ss", strlen(ransack) + 1,
+                                                     ransack, strlen(ransack) + 1, ransack);
                 }
             }
             else
             {
-                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, "ll", 2018, (PLAYER *)m_owner);
+                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_ENGINE_EVENT, 5, 0, "ll", 2018, (PLAYER *)m_owner);
             }
         }
         else
@@ -593,21 +593,21 @@ void CBoarding::EndBoarding()
                 {
                     strcat(realPlayer->m_profile.m_location.m_name, "_");
                     realPlayer->m_profile.m_location.m_type = 2;
-                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0x1F40, 5, 0, "s", 0x48,
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_CORE_SET_LOCATION, 5, 0, "s", 0x48,
                                                      realPlayer->m_profile.m_location.m_name);
-                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBC2, 5, 0, (char *)0);
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_CORE_ACTIVATE_INTERFACE, 5, 0, (char *)0);
                 }
                 else
                 {
                     char *ransack = "ransack";
-                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, "ll", 2018, m_rival);
-                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBB9, 5, 0, "ss", strlen(ransack) + 1, ransack,
-                                                     strlen(ransack) + 1, ransack);
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_ENGINE_EVENT, 5, 0, "ll", 2018, m_rival);
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_CORE_SHOW_INTERFACE, 5, 0, "ss", strlen(ransack) + 1,
+                                                     ransack, strlen(ransack) + 1, ransack);
                 }
             }
             else
             {
-                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, "ll", 2018, (PLAYER *)m_owner);
+                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_ENGINE_EVENT, 5, 0, "ll", 2018, (PLAYER *)m_owner);
             }
         }
         m_ended = 1;
@@ -632,7 +632,7 @@ void CBoarding::PlayMovie(char *actionName)
         if (!actionName || !actionName[0])
             return;
         void *dispatch = m_api->GetCoreInterface(-1);
-        (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0x323, 0, 0, "s", strlen(actionName) + 1, actionName);
+        (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_CORE_LOAD_ACTION, 0, 0, "s", strlen(actionName) + 1, actionName);
     }
     catch (int e)
     {

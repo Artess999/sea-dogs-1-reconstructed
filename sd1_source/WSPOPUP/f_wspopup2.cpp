@@ -20,7 +20,7 @@ BOOL WSPOPUP2::Init(void *api)
 
     long existingId = (long)m_api->FindEntityByName("wspopup", "wspopup2");
     if (existingId != (long)m_id)
-        (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, existingId, 0);
+        (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, existingId, 0);
 
     if (existingId > 0)
     {
@@ -30,7 +30,7 @@ BOOL WSPOPUP2::Init(void *api)
             if (nextId <= 0)
                 break;
             if (nextId != (long)m_id)
-                (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, nextId, 0);
+                (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, nextId, 0);
         }
     }
 

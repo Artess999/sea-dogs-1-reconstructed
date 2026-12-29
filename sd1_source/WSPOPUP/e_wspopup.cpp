@@ -103,7 +103,7 @@ BOOL WSPOPUP::Init(void *api)
 
     long existingId = (long)m_api->FindEntityByName("wspopup", 0);
     if (existingId != (long)m_id)
-        (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, existingId, 0);
+        (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, existingId, 0);
 
     if (existingId > 0)
     {
@@ -113,7 +113,7 @@ BOOL WSPOPUP::Init(void *api)
             if (nextId <= 0)
                 break;
             if (nextId != (long)m_id)
-                (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, nextId, 0);
+                (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, nextId, 0);
         }
     }
 
@@ -220,7 +220,7 @@ void WSPOPUP::UpdateScroll(dword delta)
             m_scrollY = m_velY;
             m_scrollState = 0;
             if (m_scrollNotify)
-                (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, m_id, 0);
+                (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_id, 0);
         }
     }
 }
@@ -247,7 +247,7 @@ long WSPOPUP::Realize(dword delta, long)
                     {
                         SetScroll(-1);
                         if (m_scrollMode < 0)
-                            (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, m_id, 0);
+                            (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_id, 0);
                         m_scrollNotify = 1;
                     }
                 }
@@ -313,7 +313,7 @@ long WSPOPUP::ProcessMessage(LPBYTE pData)
 
     switch ((int)messageHead.type)
     {
-        case 19:
+        case MSG_WSPOPUP_SET_ENABLED:
         {
             long enabledValue = (long)*messageCursor.words;
             m_enabled = enabledValue;
@@ -321,7 +321,7 @@ long WSPOPUP::ProcessMessage(LPBYTE pData)
         }
         break;
 
-        case 14:
+        case MSG_ENGINE_SET_DATA:
         {
             messageCursor.words++;
             m_rect = *messageCursor.rect;
@@ -365,7 +365,7 @@ long WSPOPUP::ProcessMessage(LPBYTE pData)
         }
             return 0;
 
-        case 13:
+        case MSG_ENGINE_SET_PARAMETER:
             if (m_count < 16)
             {
                 long textLength = (long)*messageCursor.words;
@@ -378,14 +378,14 @@ long WSPOPUP::ProcessMessage(LPBYTE pData)
             }
             break;
 
-        case 12:
+        case MSG_WSPOPUP_CLOSE:
             SetScroll(-1);
             if (m_scrollMode < 0)
-                (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, m_id, 0);
+                (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_id, 0);
             m_scrollNotify = 1;
             break;
 
-        case 28:
+        case MSG_WSPOPUP_SET_COUNTDOWN:
         {
             long timeoutValue = (long)*messageCursor.words;
             m_countdown = timeoutValue;
@@ -396,18 +396,18 @@ long WSPOPUP::ProcessMessage(LPBYTE pData)
         }
         break;
 
-        case 36:
+        case MSG_WSPOPUP_SET_SCROLL:
             m_scrollMode = (long)*messageCursor.words++;
             m_timePos = (long)messageCursor.words[0];
             m_timeNeg = (long)messageCursor.words[1];
             SetScroll(1);
             break;
 
-        case 0x392:
+        case MSG_XWINDOWS_CLEAR_LIST:
             m_count = 0;
             break;
 
-        case 0x399:
+        case MSG_XWINDOWS_SET_SCALE:
             unk_4198 = (long)*messageCursor.words;
             break;
 

@@ -17,7 +17,8 @@ public:
     virtual ~ADDRESS_MAKER()
     {
         if ((long)m_listHandle >= 0)
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0C, (dword)m_xwindowsHandle, (dword)m_listHandle, "l", m_listHandle);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_REMOVE_ITEM, (dword)m_xwindowsHandle, (dword)m_listHandle,
+                                          "l", m_listHandle);
 
         m_api->SetWatcherLimit(-1);
     }

@@ -77,7 +77,7 @@ BOOL SHADER::Init(void *api)
          shaderEntity = (long)m_api->SelectNextEntity())
     {
         if ((dword)shaderEntity != m_id)
-            (VAPI_SEND_COMMAND_OF(m_api))(m_api, 12, 0, shaderEntity, 0);
+            (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, shaderEntity, 0);
     }
 
     return 1;
@@ -139,7 +139,7 @@ long SHADER::Realize(dword frameDelta, long)
     if (m_applyAlpha)
         m_material->SetMasterVolume(1.0f);
 
-    (VAPI_SEND_COMMAND_OF(m_api))(m_api, 12, 0, m_id, 0);
+    (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_id, 0);
     return 0;
 }
 
@@ -153,7 +153,7 @@ long SHADER::ProcessMessage(LPBYTE pData)
 
     switch ((long)messageHead.type)
     {
-        case 0x0D:
+        case MSG_ENGINE_SET_PARAMETER:
         {
             m_levelBase = m_levelRatio;
             m_alphaBase = m_alpha;
@@ -189,7 +189,7 @@ long SHADER::ProcessMessage(LPBYTE pData)
             break;
         }
 
-        case 0x4046:
+        case MSG_SHADER_SET_FRAME:
             m_currentFrame = (long)*cursor.words;
             return 1;
     }

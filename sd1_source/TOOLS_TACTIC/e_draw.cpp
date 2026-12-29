@@ -39,8 +39,8 @@ void TACTIC::DrawShips()
     float centerX = (g_mapRect.right - g_mapRect.left) * 0.5f + g_mapRect.left;
     float centerY = halfHeight + g_mapRect.top;
 
-    int ourFormation = (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_ourCountSpin, -1, 0);
-    int enemyFormation = (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_enemyCountSpin, -1, 0);
+    int ourFormation = (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_ourCountSpin, -1, 0);
+    int enemyFormation = (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_enemyCountSpin, -1, 0);
     int ourCount = 0;
     int enemyCount = 0;
     for (int ourShipIndex = 0; ourShipIndex < 8; ++ourShipIndex)
@@ -224,7 +224,7 @@ long TACTIC::Realize(dword, long)
     m_service->DrawProjectedTriangles((dword)&windFaces[0], m_windTexture);
     m_service->DrawProjectedTriangles((dword)&windFaces[2], m_windTexture);
 
-    if ((dword)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_mapRadio, -1, 0) == 1)
+    if ((dword)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_mapRadio, -1, 0) == 1)
     {
         float mapFactor = g_drawScale * 1.25f;
         for (int sectorIndex = 0; sectorIndex < 192; ++sectorIndex)
@@ -305,7 +305,7 @@ int TACTIC::BuildUI()
 
     CreateListControl((dword *)&m_shipList, -1, 0.0f, 30.0f, 215.0f, 540.0f, "Ship List", 7);
     CreateListControl((dword *)&m_fileList, -1, 0.0f, 30.0f, 215.0f, 540.0f, "Files List", 7);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x398, m_fileList, -1, "l", 0);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_ENABLED, m_fileList, -1, "l", 0);
     CreateBackgroundControl(0x40, 220.0f, 30.0f, 579.0f, 540.0f, 3);
 
     g_mapRect.left = (float)g_screenWidth * 0.47499999f;
@@ -330,8 +330,8 @@ int TACTIC::BuildUI()
     {
         do
         {
-            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_shipList, -1, "s", strlen(findData.cFileName) + 1,
-                                          findData.cFileName);
+            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_shipList, -1, "s",
+                                          strlen(findData.cFileName) + 1, findData.cFileName);
         } while (FindNextFileA(findHandle, &findData));
         FindClose(findHandle);
     }
@@ -341,8 +341,8 @@ int TACTIC::BuildUI()
     {
         do
         {
-            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_fileList, -1, "s", strlen(findData.cFileName) + 1,
-                                          findData.cFileName);
+            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_fileList, -1, "s",
+                                          strlen(findData.cFileName) + 1, findData.cFileName);
         } while (FindNextFileA(findHandle, &findData));
         FindClose(findHandle);
     }
@@ -367,13 +367,15 @@ int TACTIC::BuildUI()
     m_tornadoCheck = CreateCheckControl(-1, 420.0f, 165.0f, 0.0f, 0.0f, 386);
     m_lensflareCheck = CreateCheckControl(-1, 500.0f, 165.0f, 0.0f, 0.0f, 386);
 
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_rainCheck, -1, "s", strlen("Rain") + 1, "Rain");
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_tornadoCheck, -1, "s", strlen("Tornado") + 1, "Tornado");
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_lensflareCheck, -1, "s", strlen("Lensflare") + 1, "Lensflare");
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_rainCheck, -1, "s", strlen("Rain") + 1, "Rain");
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_tornadoCheck, -1, "s", strlen("Tornado") + 1,
+                                  "Tornado");
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_lensflareCheck, -1, "s", strlen("Lensflare") + 1,
+                                  "Lensflare");
 
     m_mapRadio = CreateRadioControl(-1, 230.0f, 190.0f, 80.0f, 50.0f, 0);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_mapRadio, -1, "s", strlen("Ocean") + 1, "Ocean");
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_mapRadio, -1, "s", strlen("Island") + 1, "Island");
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_mapRadio, -1, "s", strlen("Ocean") + 1, "Ocean");
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_mapRadio, -1, "s", strlen("Island") + 1, "Island");
 
     CreateSpinControl((dword *)&m_fortSpin, 0, 0, m_fortCount - 1, -1, 320.0f, 204.0f, 180.0f, 24.0f, 29186);
     CreateEditControl(-1, 520.0f, 210.0f, 0.0f, 0.0f, "Fort nation:", 0x180);
@@ -395,22 +397,27 @@ int TACTIC::BuildUI()
     m_selectedMode = 0;
     for (int menuIndex = 0; menuIndex < 8; ++menuIndex)
     {
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_ourMenu, -1, "s", 2, " ");
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_enemyMenu, -1, "s", 2, " ");
+        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_ourMenu, -1, "s", 2, " ");
+        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_enemyMenu, -1, "s", 2, " ");
     }
 
     CreateHMenuControl((dword *)&m_menu, -1, 0.0f, 0.0f, 799.0f, 25.0f, 3);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_menu, -1, "s", strlen("Files List") + 1, "Files List");
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_menu, -1, "s", strlen("Ships List") + 1, "Ships List");
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_menu, -1, "s", strlen("Exit") + 1, "Exit ");
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_menu, -1, "s", strlen("Files List") + 1,
+                                  "Files List");
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_menu, -1, "s", strlen("Ships List") + 1,
+                                  "Ships List");
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_menu, -1, "s", strlen("Exit") + 1, "Exit ");
 
     CreateEditControl(-1, 230.0f, 475.0f, 0.0f, 0.0f, "Your Task:", 0x180);
     m_taskRadio = CreateRadioControl(-1, 250.0f, 490.0f, 160.0f, 50.0f, 128);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_taskRadio, -1, "s", strlen("Kill'em all") + 1, "Kill'em all");
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_taskRadio, -1, "s", strlen("Kill fort") + 1, "Kill fort");
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_taskRadio, -1, "s", strlen("Kill enemy ships") + 1,
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_taskRadio, -1, "s", strlen("Kill'em all") + 1,
+                                  "Kill'em all");
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_taskRadio, -1, "s", strlen("Kill fort") + 1,
+                                  "Kill fort");
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_taskRadio, -1, "s", strlen("Kill enemy ships") + 1,
                                   "Kill enemy ships");
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_taskRadio, -1, "s", strlen("Abordage") + 1, "Abordage");
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_taskRadio, -1, "s", strlen("Abordage") + 1,
+                                  "Abordage");
 
     m_startButton = CreateButtonControl(-1, 650.0f, 505.0f, 100.0f, 25.0f, "Start engine", 386);
     return 1;

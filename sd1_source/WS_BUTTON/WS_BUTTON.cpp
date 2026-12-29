@@ -99,7 +99,7 @@ BOOL WS_BUTTON::Init(void *api)
     m_bg = m_api->CreateEntityDefault("ws_background", 0x40, 0);
     m_10A8 = 0;
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_bg, -1, "l", 0);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_bg, -1, "l", 0);
 
     m_texture = m_service->LoadTextureResource((dword) "sline.tf");
 
@@ -146,7 +146,7 @@ void WS_BUTTON::SetText()
     m_textRect.right = m_rect.right / (float)m_screenWidth;
     m_textRect.bottom = m_rect.bottom / (float)m_screenHeight;
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_bg, m_id, "s", 0x10, &m_textRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_bg, m_id, "s", 0x10, &m_textRect);
 }
 
 long WS_BUTTON::Execute(dword delta)
@@ -176,7 +176,8 @@ long WS_BUTTON::Execute(dword delta)
 
     long step = (m_10A4 > 3000) ? 10 : 1;
 
-    (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, 0x38D, m_target, m_id, "ll", step * m_10BC, (dword)m_handle);
+    (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, MSG_XWINDOWS_NOTIFY_ACTION, m_target, m_id, "ll", step * m_10BC,
+                                     (dword)m_handle);
 
     return 0;
 }
@@ -257,7 +258,8 @@ long WS_BUTTON::ProcessMessage(dword msg, dword a, dword b)
             dword inside = m_rect.IsInside(pt.x, pt.y);
 
             if (inside && m_handle)
-                (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, 0x38D, m_target, m_id, "ll", m_10BC, (dword)m_handle);
+                (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, MSG_XWINDOWS_NOTIFY_ACTION, m_target, m_id, "ll", m_10BC,
+                                                 (dword)m_handle);
 
             m_10BC = 0;
             m_108C = inside ? 1 : 0;
@@ -314,12 +316,12 @@ long WS_BUTTON::ProcessMessage(LPBYTE pData)
 
     switch (msg.type)
     {
-        case 0x38A:
+        case MSG_XWINDOWS_SET_NOTIFY_TARGET:
             m_target = cursor.words[0];
             m_handle = cursor.pointers[1];
             goto done;
 
-        case 0x38B:
+        case MSG_XWINDOWS_SET_STRING:
         {
             long len = (long)*cursor.words++;
 
@@ -328,13 +330,13 @@ long WS_BUTTON::ProcessMessage(LPBYTE pData)
             break;
         }
 
-        case 0x385:
+        case MSG_XWINDOWS_SET_FLAGS:
             m_10A8 = *cursor.words;
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_bg, m_id, "l", m_10A8);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_bg, m_id, "l", m_10A8);
             m_10BC = 0;
             break;
 
-        case 0x387:
+        case MSG_XWINDOWS_SET_RECT:
             m_textRect = cursor.rectPayload->rect;
             m_rect = cursor.rectPayload->rect;
 
@@ -347,7 +349,7 @@ long WS_BUTTON::ProcessMessage(LPBYTE pData)
             m_ready = 1;
             goto done;
 
-        case 0x388:
+        case MSG_XWINDOWS_SET_TEXT:
         {
             long len = (long)*cursor.words++;
 
@@ -357,7 +359,7 @@ long WS_BUTTON::ProcessMessage(LPBYTE pData)
             memset(text, 0, sizeof(text));
             memcpy(text, cursor.text, len);
 
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, m_bg, m_id, "s", strlen(text) + 1, text);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_bg, m_id, "s", strlen(text) + 1, text);
 
             m_10A8 |= 4;
             break;

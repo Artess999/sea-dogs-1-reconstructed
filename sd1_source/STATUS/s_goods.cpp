@@ -411,7 +411,7 @@ BOOL CSGoods::ProcessMessage(LPBYTE pMData)
         return 0;
     MESSAGE_HEAD head;
     memcpy(&head, pMData, sizeof(head));
-    if (head.type == 0x17)
+    if (head.type == MSG_ENGINE_DEACTIVATE_INTERFACE)
         m_rebuild = 1;
     return 1;
 }

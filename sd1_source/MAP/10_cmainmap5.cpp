@@ -120,7 +120,7 @@ void CMainMap::PressExit()
         else
         {
             g_api->SetupCursor((dword)g_savedCursorMode, 0);
-            g_dispatch->table->Send_Message(g_dispatch, 0xBBA, 5, 0, 0);
+            g_dispatch->table->Send_Message(g_dispatch, MSG_CORE_RETURN_TO_MAIN_MENU, 5, 0, 0);
         }
     }
     catch (int e)
@@ -269,7 +269,7 @@ void CMainMap::ProcessButtonYes()
                 }
                 break;
             case 0xC:
-                g_dispatch->table->Send_Message(g_dispatch, 0xBD3, 5, 0, "s", 7, "BuntR1");
+                g_dispatch->table->Send_Message(g_dispatch, MSG_CORE_PLAY_CINEMA, 5, 0, "s", 7, "BuntR1");
                 break;
             case 0:
             case 1:
@@ -280,7 +280,7 @@ void CMainMap::ProcessButtonYes()
             case 9:
             case 10:
                 m_eventType = m_messageType;
-                g_dispatch->table->Send_Message(g_dispatch, 0x204, 5, 0, "s", 0xE8, &m_eventType);
+                g_dispatch->table->Send_Message(g_dispatch, MSG_CORE_SET_INTERFACE_DATA, 5, 0, "s", 0xE8, &m_eventType);
                 StartNewSector(m_nearIsland);
                 break;
         }

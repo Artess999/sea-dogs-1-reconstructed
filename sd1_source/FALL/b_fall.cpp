@@ -50,7 +50,7 @@ long FALL::ProcessMessage(LPBYTE pData)
 
     MESSAGE_CURSOR_PTR cursor;
     cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
-    if (((MESSAGE_CURSOR *)pData)->head.type == 0x0E)
+    if (((MESSAGE_CURSOR *)pData)->head.type == MSG_ENGINE_SET_DATA)
     {
         m_state = *cursor.words++;
         m_velocity.x = *cursor.floats++;
@@ -304,10 +304,11 @@ long FALL::Execute(dword delta)
         {
             dword id = ids[i];
             GAME_ENTITY *otherObj = (GAME_ENTITY *)m_api->GetEntity(id);
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x10005, alphaId, 0, "l", otherObj->m_handle);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ALPHABLENDER_DELETE_ITEM_BY_GEO, alphaId, 0, "l",
+                                          otherObj->m_handle);
             m_api->DeleteEntity(id);
         }
-        (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
+        (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, (word)m_id, 0);
     }
     return 1;
 }

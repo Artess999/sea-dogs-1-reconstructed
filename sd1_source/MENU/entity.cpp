@@ -174,7 +174,8 @@ long MenuEntity::Execute(dword delta)
 {
     if (!g_gameObject)
     {
-        g_gameObject = reinterpret_cast<void *>(VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3013, 5, 0, 0));
+        g_gameObject = reinterpret_cast<void *>(
+            VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_GET_PLAYER, 5, 0, 0));
         if (!g_gameObject)
             return 0;
 
@@ -253,11 +254,12 @@ long MenuEntity::ProcessMessage(LPBYTE pData)
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     g_uiManager.Notify(pData);
 
-    if (head.type == 23)
+    if (head.type == MSG_ENGINE_DEACTIVATE_INTERFACE)
     {
         g_soundApi->SetMasterVolume(1.0f);
         g_gameObject = 0;
-        VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 517, 5, 0, "sll", strlen("Main") + 1, "Main", 10, 600);
+        VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_SET_STATUS_MESSAGE, 5, 0, "sll",
+                                             strlen("Main") + 1, "Main", 10, 600);
         if (g_pendingScreen >= 0)
         {
             g_screenSwitchPending = 1;

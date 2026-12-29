@@ -333,7 +333,7 @@ long MAP::ProcessMessage(dword msg, dword wParam, dword lParam)
             {
                 g_api->SetupCursor((dword)g_savedCursorMode, 0);
                 g_pendingIslandOpen = 0;
-                g_dispatch->table->Send_Message(g_dispatch, 0xBBA, 5, 0, 0);
+                g_dispatch->table->Send_Message(g_dispatch, MSG_CORE_RETURN_TO_MAIN_MENU, 5, 0, 0);
             }
             break;
     }
@@ -350,7 +350,7 @@ long MAP::ProcessMessage(LPBYTE pData)
     g_uiManager.Notify(pData);
     switch (head.type)
     {
-        case 0x0E:
+        case MSG_ENGINE_SET_DATA:
             payload += 4;
             if (_strcmpi(payload, "map") != 0)
             {
@@ -358,7 +358,7 @@ long MAP::ProcessMessage(LPBYTE pData)
                 strcpy(g_islandNameBuf, payload);
             }
             break;
-        case 0x17:
+        case MSG_ENGINE_DEACTIVATE_INTERFACE:
         {
             int prevIndex = g_prevMapIndex;
             g_player = 0;

@@ -66,7 +66,7 @@ long DRUNKARD::ProcessMessage(LPBYTE pData)
 
     switch ((int)head.type)
     {
-        case 0x7E9:
+        case MSG_CHARACTER_CONFIGURE:
         {
             dword nameLength = cursor.words[0];
             cursor.words += 1;
@@ -143,16 +143,16 @@ long DRUNKARD::ProcessMessage(LPBYTE pData)
             m_active = 1;
         }
         break;
-        case 0x2380:
+        case MSG_DRUNKARD_START_TALK:
             m_mode = 1;
             break;
-        case 0x238C:
+        case MSG_CHARACTER_START_TALK:
             m_mode = 1;
             break;
-        case 0x2381:
+        case MSG_DRUNKARD_IDLE:
             m_mode = 0;
             break;
-        case 0x2397:
+        case MSG_CHARACTER_STOP_TALK:
             m_mode = 0;
             break;
         default:

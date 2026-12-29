@@ -126,13 +126,13 @@ int SHIP_EDITOR::BuildUI()
     CreateListControl((dword *)&m_list, -1, 0.0f, 30.0f, 175.0f, 540.0f, "Ship List", 7);
     WIN32_FIND_DATAA findData;
     HANDLE findHandle = FindFirstFileA(g_strShipFilePattern, &findData);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x392, m_list, -1, 0);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_CLEAR_LIST, m_list, -1, 0);
     if (findHandle != INVALID_HANDLE_VALUE)
     {
         do
         {
-            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_list, -1, g_strFormatS, strlen(findData.cFileName) + 1,
-                                          findData.cFileName);
+            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_list, -1, g_strFormatS,
+                                          strlen(findData.cFileName) + 1, findData.cFileName);
         } while (FindNextFileA(findHandle, &findData));
         FindClose(findHandle);
     }
@@ -140,8 +140,8 @@ int SHIP_EDITOR::BuildUI()
     CreateBackgroundControl(0x40, 180.0f, 30.0f, 619.0f, 540.0f, 3);
 
     CreateMenuControl((dword *)&m_menu, -1, 0.0f, 0.0f, 799.0f, 25.0f, 3);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_menu, -1, "s", strlen("New Ship") + 1, "New Ship");
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_menu, -1, "s", strlen("Exit ") + 1, "Exit ");
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_menu, -1, "s", strlen("New Ship") + 1, "New Ship");
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_menu, -1, "s", strlen("Exit ") + 1, "Exit ");
 
     CreateEditControl(-1, 390.0f, 50.0f, 200.0f, 0.0f, "S H I P   E D I T O R", 0x2080);
     CreateEditControl(-1, 190.0f, 90.0f, 0.0f, 0.0f, "Profile name:", 0x180);
@@ -199,7 +199,7 @@ long SHIP_EDITOR::ProcessMessage(dword eventType, dword eventCode, dword)
     if (eventType == WM_KEYDOWN && eventCode == VK_ESCAPE)
     {
         if (g_extraApi)
-            (VAPI_SEND_MESSAGE_OF(g_extraApi))(g_extraApi, 0x391, 3, m_id, 0);
+            (VAPI_SEND_MESSAGE_OF(g_extraApi))(g_extraApi, MSG_TOOLS_RETURN_TO_MENU, 3, m_id, 0);
     }
     return 0;
 }
@@ -229,7 +229,8 @@ long SHIP_EDITOR::Execute(dword delta)
         char statusText[256];
         int capacity = g_world.m_ships[m_selectedWorldShip].m_capacity;
         sprintf(statusText, "Total weight: %d cwt,        Maximum capacity: %d cwt", totalWeight, capacity);
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_infoEdit, -1, "s", strlen(statusText) + 1, statusText);
+        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_infoEdit, -1, "s", strlen(statusText) + 1,
+                                      statusText);
     }
     return 0;
 }
@@ -243,10 +244,12 @@ void SHIP_EDITOR::OnControlChanged(dword control, dword value, dword arg)
         m_selectedShipIndex = (int)value;
         GAME_SHIP *ship = &g_world.m_ships[value];
         sprintf(textBuffer, "%s", ship->m_type);
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, control, -1, "s", strlen(textBuffer) + 1, textBuffer);
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_crewSpin, -1, "lll", ship->m_maxcrew, ship->m_mincrew,
-                                      ship->m_maxcrew);
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_hullSpin, -1, "lll", ship->m_hitpoint, 0, ship->m_hitpoint);
+        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, control, -1, "s", strlen(textBuffer) + 1,
+                                      textBuffer);
+        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_crewSpin, -1, "lll", ship->m_maxcrew,
+                                      ship->m_mincrew, ship->m_maxcrew);
+        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_hullSpin, -1, "lll", ship->m_hitpoint, 0,
+                                      ship->m_hitpoint);
 
         dword flags = (dword)ship->m_weaponType;
         int mode = 0;
@@ -258,21 +261,23 @@ void SHIP_EDITOR::OnControlChanged(dword control, dword value, dword arg)
             mode = 2;
         if (flags & 8)
             mode = 3;
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_weaponSpin, -1, "lll", flags, 0, mode);
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_rigSpin, -1, "lll", 1000, 0, 1000);
+        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_weaponSpin, -1, "lll", flags, 0, mode);
+        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_rigSpin, -1, "lll", 1000, 0, 1000);
     }
 
     if (control == (dword)m_crewSpin)
     {
         sprintf(textBuffer, "%d", value);
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, control, -1, "s", strlen(textBuffer) + 1, textBuffer);
+        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, control, -1, "s", strlen(textBuffer) + 1,
+                                      textBuffer);
     }
 
     if (control == (dword)m_ammoSpin1 || control == (dword)m_ammoSpin2 || control == (dword)m_ammoSpin3
         || control == (dword)m_ammoSpin4)
     {
         sprintf(textBuffer, "%d", value);
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, control, -1, "s", strlen(textBuffer) + 1, textBuffer);
+        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, control, -1, "s", strlen(textBuffer) + 1,
+                                      textBuffer);
     }
 
     if (control == (dword)m_ammoSpin1 || control == (dword)m_ammoSpin2 || control == (dword)m_ammoSpin3
@@ -280,7 +285,8 @@ void SHIP_EDITOR::OnControlChanged(dword control, dword value, dword arg)
         || control == (dword)m_cannon24Spin)
     {
         sprintf(textBuffer, "%d", value);
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, control, -1, "s", strlen(textBuffer) + 1, textBuffer);
+        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, control, -1, "s", strlen(textBuffer) + 1,
+                                      textBuffer);
     }
 
     if (control == (dword)m_weaponSpin)
@@ -293,19 +299,22 @@ void SHIP_EDITOR::OnControlChanged(dword control, dword value, dword arg)
             strcpy(textBuffer, "24 lbs");
         else if (value == 3)
             strcpy(textBuffer, "36 lbs");
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, control, -1, "s", strlen(textBuffer) + 1, textBuffer);
+        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, control, -1, "s", strlen(textBuffer) + 1,
+                                      textBuffer);
     }
 
     if (control == (dword)m_playerSkillSpin || control == (dword)m_rigSpin || control == (dword)m_hullSpin)
     {
         sprintf(textBuffer, "%d", value);
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, control, -1, "s", strlen(textBuffer) + 1, textBuffer);
+        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, control, -1, "s", strlen(textBuffer) + 1,
+                                      textBuffer);
     }
 
     if (control == (dword)m_cannoneerSpin || control == (dword)m_soldierSpin || control == (dword)m_sailorSpin)
     {
         sprintf(textBuffer, "%d", value);
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, control, -1, "s", strlen(textBuffer) + 1, textBuffer);
+        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, control, -1, "s", strlen(textBuffer) + 1,
+                                      textBuffer);
     }
 
     if (control == (dword)m_menu)
@@ -313,7 +322,7 @@ void SHIP_EDITOR::OnControlChanged(dword control, dword value, dword arg)
         if (value == 1)
         {
             if (g_extraApi)
-                (VAPI_SEND_MESSAGE_OF(g_extraApi))(g_extraApi, 0x391, 3, m_id, 0);
+                (VAPI_SEND_MESSAGE_OF(g_extraApi))(g_extraApi, MSG_TOOLS_RETURN_TO_MENU, 3, m_id, 0);
             return;
         }
         if (value == 0)
@@ -327,27 +336,29 @@ void SHIP_EDITOR::UpdateFromControls()
     memset(&g_shipEditorState.m_ship, 0, sizeof(g_shipEditorState.m_ship));
     memset(&g_shipEditorState.m_shipSkills, 0, sizeof(g_shipEditorState.m_shipSkills));
 
-    const char *profile = (const char *)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x390, m_nameEdit, -1, 0);
+    const char *profile = (const char *)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_TEXT, m_nameEdit, -1, 0);
     if (profile && strlen(profile) > 0)
         strcpy(g_shipEditorState.m_ship.m_shipName, profile);
 
-    m_selectedWorldShip = (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_shipTypeSpin, -1, 0);
+    m_selectedWorldShip = (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_shipTypeSpin, -1, 0);
     strcpy(g_shipEditorState.m_ship.m_model, g_world.m_ships[m_selectedWorldShip].m_filename);
 
-    g_shipEditorState.m_profile.m_rankNum = (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_playerSkillSpin, -1, 0);
+    g_shipEditorState.m_profile.m_rankNum =
+        (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_playerSkillSpin, -1, 0);
 
-    g_shipEditorState.m_ship.m_crewCur = (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_crewSpin, -1, 0);
+    g_shipEditorState.m_ship.m_crewCur =
+        (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_crewSpin, -1, 0);
     g_shipEditorState.m_ship.m_crewMax = g_world.m_ships[m_selectedWorldShip].m_maxcrew;
     g_shipEditorState.m_ship.m_minCrew = g_world.m_ships[m_selectedWorldShip].m_mincrew;
     g_shipEditorState.m_ship.m_crewRatio =
         (float)g_shipEditorState.m_ship.m_crewCur / (float)g_shipEditorState.m_ship.m_crewMax;
 
     g_shipEditorState.m_shipSkills.m_cannoneerSkill =
-        (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_cannoneerSpin, -1, 0);
+        (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_cannoneerSpin, -1, 0);
     g_shipEditorState.m_shipSkills.m_soldierSkill =
-        (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_soldierSpin, -1, 0);
+        (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_soldierSpin, -1, 0);
     g_shipEditorState.m_shipSkills.m_sailorSkill =
-        (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_sailorSpin, -1, 0);
+        (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_sailorSpin, -1, 0);
 
     g_shipEditorState.m_ship.m_shipClass = g_world.m_ships[m_selectedWorldShip].m_class;
     g_shipEditorState.m_shipSkills.m_soldierValue =
@@ -357,30 +368,35 @@ void SHIP_EDITOR::UpdateFromControls()
     g_shipEditorState.m_shipSkills.m_sailorValue =
         (float)(pow(1.5, g_shipEditorState.m_shipSkills.m_sailorSkill + 21.7154) - 10000.0);
 
-    g_shipEditorState.m_ship.m_weaponIndex = (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_weaponSpin, -1, 0);
-    g_shipEditorState.m_ship.m_hullCur = (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_hullSpin, -1, 0);
+    g_shipEditorState.m_ship.m_weaponIndex =
+        (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_weaponSpin, -1, 0);
+    g_shipEditorState.m_ship.m_hullCur =
+        (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_hullSpin, -1, 0);
     g_shipEditorState.m_ship.m_hullMax = g_world.m_ships[m_selectedWorldShip].m_hitpoint;
     g_shipEditorState.m_ship.m_hullRatio =
         (float)g_shipEditorState.m_ship.m_hullCur / (float)g_shipEditorState.m_ship.m_hullMax;
 
-    g_shipEditorState.AddGoodsCount("Cannonballs",
-                                    (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_ammoSpin1, -1, 0));
-    g_shipEditorState.AddGoodsCount("Knippels", (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_ammoSpin2, -1, 0));
-    g_shipEditorState.AddGoodsCount("Grapes", (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_ammoSpin3, -1, 0));
-    g_shipEditorState.AddGoodsCount("Bombs", (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_ammoSpin4, -1, 0));
-    g_shipEditorState.AddGoodsCount("Demi-culverins",
-                                    (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_cannon12Spin, -1, 0));
-    g_shipEditorState.AddGoodsCount("Culverins",
-                                    (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_cannon16Spin, -1, 0));
-    g_shipEditorState.AddGoodsCount("Demi-cannons",
-                                    (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_cannon24Spin, -1, 0));
+    g_shipEditorState.AddGoodsCount(
+        "Cannonballs", (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_ammoSpin1, -1, 0));
+    g_shipEditorState.AddGoodsCount(
+        "Knippels", (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_ammoSpin2, -1, 0));
+    g_shipEditorState.AddGoodsCount(
+        "Grapes", (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_ammoSpin3, -1, 0));
+    g_shipEditorState.AddGoodsCount(
+        "Bombs", (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_ammoSpin4, -1, 0));
+    g_shipEditorState.AddGoodsCount(
+        "Demi-culverins", (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_cannon12Spin, -1, 0));
+    g_shipEditorState.AddGoodsCount(
+        "Culverins", (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_cannon16Spin, -1, 0));
+    g_shipEditorState.AddGoodsCount(
+        "Demi-cannons", (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_cannon24Spin, -1, 0));
 }
 
 void SHIP_EDITOR::SaveShip()
 {
     UpdateFromControls();
 
-    const char *name = (const char *)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x390, m_nameEdit, -1, 0);
+    const char *name = (const char *)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_TEXT, m_nameEdit, -1, 0);
     if (!name || !strlen(name))
         return;
 
@@ -401,7 +417,8 @@ void SHIP_EDITOR::SaveShip()
         if (m_dirty)
         {
             sprintf(pathBuffer, "%s.shp", name);
-            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_list, -1, "s", strlen(pathBuffer) + 1, pathBuffer);
+            (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_list, -1, "s", strlen(pathBuffer) + 1,
+                                          pathBuffer);
             m_dirty = 0;
         }
     }
@@ -426,8 +443,8 @@ void SHIP_EDITOR::LoadShip(const char *name)
     fread(&g_shipEditorState.m_shipSkills, 0x24, 1, file);
     fclose(file);
 
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_nameEdit, -1, "s", strlen(g_shipEditorState.m_ship.m_shipName),
-                                  g_shipEditorState.m_ship.m_shipName);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_nameEdit, -1, "s",
+                                  strlen(g_shipEditorState.m_ship.m_shipName), g_shipEditorState.m_ship.m_shipName);
 
     int shipIndex = 0;
     if (g_world.m_shipCount > 0)
@@ -444,26 +461,37 @@ void SHIP_EDITOR::LoadShip(const char *name)
         }
     }
 
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_shipTypeSpin, -1, "l", shipIndex);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_crewSpin, -1, "l", g_shipEditorState.m_ship.m_crewCur);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_cannoneerSpin, -1, "l",
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_shipTypeSpin, -1, "l", shipIndex);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_crewSpin, -1, "l",
+                                  g_shipEditorState.m_ship.m_crewCur);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_cannoneerSpin, -1, "l",
                                   g_shipEditorState.m_shipSkills.m_cannoneerSkill);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_soldierSpin, -1, "l", g_shipEditorState.m_shipSkills.m_soldierSkill);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_sailorSpin, -1, "l", g_shipEditorState.m_shipSkills.m_sailorSkill);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_soldierSpin, -1, "l",
+                                  g_shipEditorState.m_shipSkills.m_soldierSkill);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_sailorSpin, -1, "l",
+                                  g_shipEditorState.m_shipSkills.m_sailorSkill);
 
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_ammoSpin1, -1, "l", g_shipEditorState.GetGoodsCount("Cannonballs"));
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_ammoSpin2, -1, "l", g_shipEditorState.GetGoodsCount("Knippels"));
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_ammoSpin3, -1, "l", g_shipEditorState.GetGoodsCount("Grapes"));
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_ammoSpin4, -1, "l", g_shipEditorState.GetGoodsCount("Bombs"));
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_cannon12Spin, -1, "l",
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_ammoSpin1, -1, "l",
+                                  g_shipEditorState.GetGoodsCount("Cannonballs"));
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_ammoSpin2, -1, "l",
+                                  g_shipEditorState.GetGoodsCount("Knippels"));
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_ammoSpin3, -1, "l",
+                                  g_shipEditorState.GetGoodsCount("Grapes"));
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_ammoSpin4, -1, "l",
+                                  g_shipEditorState.GetGoodsCount("Bombs"));
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_cannon12Spin, -1, "l",
                                   g_shipEditorState.GetGoodsCount("Demi-culverins"));
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_cannon16Spin, -1, "l", g_shipEditorState.GetGoodsCount("Culverins"));
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_cannon24Spin, -1, "l",
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_cannon16Spin, -1, "l",
+                                  g_shipEditorState.GetGoodsCount("Culverins"));
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_cannon24Spin, -1, "l",
                                   g_shipEditorState.GetGoodsCount("Demi-cannons"));
 
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_hullSpin, -1, "l", g_shipEditorState.m_ship.m_hullCur);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_weaponSpin, -1, "l", g_shipEditorState.m_ship.m_weaponIndex);
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_playerSkillSpin, -1, "l", g_shipEditorState.m_profile.m_rankNum);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_hullSpin, -1, "l",
+                                  g_shipEditorState.m_ship.m_hullCur);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_weaponSpin, -1, "l",
+                                  g_shipEditorState.m_ship.m_weaponIndex);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_playerSkillSpin, -1, "l",
+                                  g_shipEditorState.m_profile.m_rankNum);
 
     strcpy(m_currentShipName, g_shipEditorState.m_ship.m_shipName);
     m_dirty = 0;
@@ -478,7 +506,7 @@ long SHIP_EDITOR::ProcessMessage(LPBYTE pData)
     MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
     switch (head.type)
     {
-        case 0x38D:
+        case MSG_XWINDOWS_NOTIFY_ACTION:
         {
             dword value = *cursor.words++;
             dword arg = *cursor.words;
@@ -491,7 +519,7 @@ long SHIP_EDITOR::ProcessMessage(LPBYTE pData)
             break;
         }
 
-        case 0x396:
+        case MSG_XWINDOWS_LIST_ACTIVATE:
             if (head.command == (dword)m_list)
             {
                 char pathBuffer[256];
@@ -500,12 +528,12 @@ long SHIP_EDITOR::ProcessMessage(LPBYTE pData)
                 DeleteFileA(pathBuffer);
                 WIN32_FIND_DATAA findData;
                 HANDLE findHandle = FindFirstFileA(g_strShipFilePattern, &findData);
-                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x392, m_list, -1, 0);
+                (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_CLEAR_LIST, m_list, -1, 0);
                 if (findHandle != INVALID_HANDLE_VALUE)
                 {
                     do
                     {
-                        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_list, -1, g_strFormatS,
+                        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_list, -1, g_strFormatS,
                                                       strlen(findData.cFileName) + 1, findData.cFileName);
                     } while (FindNextFileA(findHandle, &findData));
                     FindClose(findHandle);

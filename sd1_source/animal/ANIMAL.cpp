@@ -166,7 +166,7 @@ long ANIMAL::ProcessMessage(LPBYTE pData)
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
-    if (head.type == 0x0E)
+    if (head.type == MSG_ENGINE_SET_DATA)
     {
         ANIMAL_MESSAGE_0E *payload = (ANIMAL_MESSAGE_0E *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
         m_pos.x = m_homeX = payload->x;

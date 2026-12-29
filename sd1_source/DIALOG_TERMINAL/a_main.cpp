@@ -101,7 +101,7 @@ DIALOG_TERMINAL::~DIALOG_TERMINAL()
     m_api->ReleaseFontPage(m_font);
     m_api->ReleaseFontPage(m_fontShadow);
     if (m_popup > 0)
-        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 0x13, m_popup, m_id, "l", 1);
+        VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_WSPOPUP_SET_ENABLED, m_popup, m_id, "l", 1);
     m_api->SetupCursor(m_savedCursorMode, 0);
     m_api->SetWatcherLimit(-1);
     if (g_path)
@@ -320,7 +320,7 @@ BOOL DIALOG_TERMINAL::Init(void *api_)
     unk_69840 = 0;
     m_popup = m_api->FindEntityByName("wspopup", 0);
     if (m_popup > 0)
-        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 0x13, m_popup, m_id, "l", 0);
+        VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_WSPOPUP_SET_ENABLED, m_popup, m_id, "l", 0);
 
     m_slideDuration = 500;
     m_slideState = 1;
@@ -365,7 +365,7 @@ long DIALOG_TERMINAL::ProcessMessage(LPBYTE pData)
     char *message = (char *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
     switch ((int)head.type)
     {
-        case 7:
+        case MSG_DIALOG_TERMINAL_LOAD_RECORD:
         {
             dword textOffset = ((MESSAGE_PAYLOAD_STRING *)message)->length;
             message = ((MESSAGE_PAYLOAD_STRING *)message)->text;
@@ -377,29 +377,31 @@ long DIALOG_TERMINAL::ProcessMessage(LPBYTE pData)
             strcpy(recordName, message + textLength + 4);
             return 0;
         }
-        case 0:
+        case MSG_DIALOG_TERMINAL_SET_TEXT:
             strcpy(m_messageText, ((MESSAGE_PAYLOAD_STRING *)message)->text);
             return 0;
-        case 8:
+        case MSG_DIALOG_TERMINAL_LOAD_FILE:
             if ((int)((MESSAGE_PAYLOAD_STRING *)message)->length <= 0)
             {
-                VAPI_SEND_COMMAND_OF(m_api)(m_api, 2010, m_api->GetSelectedEntityId(), m_id, "l", (dword)m_dialogId);
-                VAPI_SEND_MESSAGE_OF(m_event)(m_event, 2010, 5, m_id, 0);
-                VAPI_SEND_MESSAGE_OF(m_api)(m_api, 32, 0, m_id, 0);
-                VAPI_SEND_MESSAGE_OF(m_event)(m_event, 32, 5, m_id, 0);
+                VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_DIALOG_TERMINAL_CLOSE, m_api->GetSelectedEntityId(), m_id, "l",
+                                            (dword)m_dialogId);
+                VAPI_SEND_MESSAGE_OF(m_event)(m_event, MSG_DIALOG_TERMINAL_CLOSE, 5, m_id, 0);
+                VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_ENGINE_STOP_LAYER, 0, m_id, 0);
+                VAPI_SEND_MESSAGE_OF(m_event)(m_event, MSG_ENGINE_STOP_LAYER, 5, m_id, 0);
                 return -1;
             }
             message = ((MESSAGE_PAYLOAD_STRING *)message)->text;
             m_text.LoadFile(message);
             LoadDialog(0, 0);
             return 0;
-        case 2:
+        case MSG_DIALOG_TERMINAL_SELECT_LINK:
             if ((int)((MESSAGE_PAYLOAD_STRING *)message)->length <= 0)
             {
-                VAPI_SEND_COMMAND_OF(m_api)(m_api, 2010, m_api->GetSelectedEntityId(), m_id, "l", (dword)m_dialogId);
-                VAPI_SEND_MESSAGE_OF(m_event)(m_event, 2010, 5, m_id, 0);
-                VAPI_SEND_MESSAGE_OF(m_api)(m_api, 32, 0, m_id, 0);
-                VAPI_SEND_MESSAGE_OF(m_event)(m_event, 32, 5, m_id, 0);
+                VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_DIALOG_TERMINAL_CLOSE, m_api->GetSelectedEntityId(), m_id, "l",
+                                            (dword)m_dialogId);
+                VAPI_SEND_MESSAGE_OF(m_event)(m_event, MSG_DIALOG_TERMINAL_CLOSE, 5, m_id, 0);
+                VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_ENGINE_STOP_LAYER, 0, m_id, 0);
+                VAPI_SEND_MESSAGE_OF(m_event)(m_event, MSG_ENGINE_STOP_LAYER, 5, m_id, 0);
             }
             else
             {
@@ -409,7 +411,7 @@ long DIALOG_TERMINAL::ProcessMessage(LPBYTE pData)
                 m_text.LoadFile(g_dialogPath);
             }
             return 0;
-        case 1:
+        case MSG_DIALOG_TERMINAL_SET_DIALOG:
         {
             dword textOffset = ((MESSAGE_PAYLOAD_STRING *)message)->length;
             message = ((MESSAGE_PAYLOAD_STRING *)message)->text;
@@ -418,9 +420,9 @@ long DIALOG_TERMINAL::ProcessMessage(LPBYTE pData)
             m_dialogId = messageItem->length;
             return 0;
         }
-        case 0x38D:
+        case MSG_XWINDOWS_NOTIFY_ACTION:
             return 0;
-        case 0x2329:
+        case MSG_DIALOG_TERMINAL_RELOAD:
         {
             strcpy(recordName, m_text.m_recordName);
             strcpy(fileName, m_text.m_filename);
@@ -599,7 +601,7 @@ void DIALOG_TERMINAL::UpdateSlide(int delta)
             m_slide = (float)maxSlide;
             m_slideState = 0;
             notify = 1;
-            VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_id, 0);
+            VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_id, 0);
         }
     }
 
@@ -954,17 +956,17 @@ int DIALOG_TERMINAL::SelectLink(int, int linkIndex)
     if (linkActionText && *linkActionText)
     {
         strcpy(actionText, linkActionText);
-        VAPI_SEND_MESSAGE_OF(m_event)(m_event, 0x323, 5, m_id, "s", strlen(actionText) + 1, actionText);
-        VAPI_SEND_MESSAGE_OF(m_event)(m_event, 0xBD0, 5, m_id, 0);
+        VAPI_SEND_MESSAGE_OF(m_event)(m_event, MSG_CORE_LOAD_ACTION, 5, m_id, "s", strlen(actionText) + 1, actionText);
+        VAPI_SEND_MESSAGE_OF(m_event)(m_event, MSG_CORE_CHECK_QUESTS, 5, m_id, 0);
     }
     if (!linkFound)
     {
         m_slideState = -1;
         m_slideDuration = 500;
-        m_api->Send_Command(2010, m_api->GetSelectedEntityId(), m_id, "l", m_dialogId);
-        VAPI_SEND_MESSAGE_OF(m_event)(m_event, 2010, 5, m_id, (char *)linkFound);
-        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 32, linkFound, m_id, (char *)linkFound);
-        VAPI_SEND_MESSAGE_OF(m_event)(m_event, 32, 5, m_id, (char *)linkFound);
+        m_api->Send_Command(MSG_DIALOG_TERMINAL_CLOSE, m_api->GetSelectedEntityId(), m_id, "l", m_dialogId);
+        VAPI_SEND_MESSAGE_OF(m_event)(m_event, MSG_DIALOG_TERMINAL_CLOSE, 5, m_id, (char *)linkFound);
+        VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_ENGINE_STOP_LAYER, linkFound, m_id, (char *)linkFound);
+        VAPI_SEND_MESSAGE_OF(m_event)(m_event, MSG_ENGINE_STOP_LAYER, 5, m_id, (char *)linkFound);
     }
     else
     {

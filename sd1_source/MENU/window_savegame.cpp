@@ -177,7 +177,7 @@ BOOL SaveGameWindow::RefreshFileList()
             g_monthNames[reinterpret_cast<PLAYER *>(g_gameObject)->m_date.m_month]);
     strcat(m_files[m_count].description, Buffer);
 
-    int shot = (int)VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3017, 5, 0, 0);
+    int shot = (int)VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_GET_SCREENSHOT, 5, 0, 0);
     if (shot >= 0)
     {
         m_screenshotSurface = CreateTrackedSurface(&m_screenshotRect);
@@ -590,7 +590,7 @@ int SaveGameWindow::SaveSelectedFile()
     }
 
     sprintf(Buffer, "%s.sav", m_editDesc->m_text);
-    VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3016, 5, 0, "s", strlen(Buffer) + 1, Buffer);
+    VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_SAVE_GAME, 5, 0, "s", strlen(Buffer) + 1, Buffer);
 
     sprintf(Buffer, "RESOURCE\\SAVES\\%s.tga", m_editDesc->m_text);
     SaveSurfaceAsTga(m_screenshotSurface, Buffer);

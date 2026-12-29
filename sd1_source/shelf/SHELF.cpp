@@ -380,7 +380,7 @@ long SHELF::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
-    if (messageHead.type == 0x0D)
+    if (messageHead.type == MSG_ENGINE_SET_PARAMETER)
     {
         SHELF_MESSAGE_0D *payload = (SHELF_MESSAGE_0D *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
         m_texture = m_service->LoadTextureResource((dword)payload->name);

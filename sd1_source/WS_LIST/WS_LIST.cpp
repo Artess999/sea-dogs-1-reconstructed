@@ -60,7 +60,7 @@ BOOL WS_LIST::Init(void *api)
     m_fontDim = 1;
     m_font = 0;
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38C, m_bg, m_id, "ll", 0, 0);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FONT, m_bg, m_id, "ll", 0, 0);
 
     memset(m_faceNormal, 0, sizeof(m_faceNormal));
 
@@ -402,8 +402,8 @@ long WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
                 if (m_inside && m_selected >= 0 && m_selected < m_count && m_owner)
                 {
                     char *text = m_items[m_selected];
-                    (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, 0x396, m_notifyId, m_id, "lls", m_selected, (dword)m_api,
-                                                    strlen(text) + 1, text);
+                    (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, MSG_XWINDOWS_LIST_ACTIVATE, m_notifyId, m_id, "lls",
+                                                    m_selected, (dword)m_api, strlen(text) + 1, text);
                 }
             }
             return 0;
@@ -421,7 +421,7 @@ long WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
             else
                 m_inside = 0;
 
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x397, m_bg, m_id, "l", (dword)m_inside);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_ALTERNATE_TEXTURE, m_bg, m_id, "l", (dword)m_inside);
 
             if ((float)x > m_upRect.left && (float)x < m_upRect.right && (float)y > m_upRect.top
                 && (float)y < m_upRect.bottom)
@@ -456,7 +456,7 @@ long WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
             else
                 m_inside = 0;
 
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x397, m_bg, m_id, "l", (dword)m_inside);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_ALTERNATE_TEXTURE, m_bg, m_id, "l", (dword)m_inside);
 
             m_scrollDnPressed = 0;
             m_scrollUpPressed = 0;
@@ -488,8 +488,8 @@ long WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
             if (m_hover >= 0 && m_owner)
             {
                 char *text = m_items[m_hover];
-                (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, 0x38D, m_notifyId, m_id, "lls", m_hover, (dword)m_api,
-                                                strlen(text) + 1, text);
+                (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, MSG_XWINDOWS_NOTIFY_ACTION, m_notifyId, m_id, "lls", m_hover,
+                                                (dword)m_api, strlen(text) + 1, text);
             }
 
             if (m_hover >= 0)
@@ -510,14 +510,15 @@ long WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
             {
                 m_inside = 1;
                 if (m_owner)
-                    (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, 0x394, m_notifyId, m_id, "l", (dword)m_selected);
+                    (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, MSG_XWINDOWS_LIST_CONTEXT, m_notifyId, m_id, "l",
+                                                    (dword)m_selected);
             }
             else
             {
                 m_inside = 0;
             }
 
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x397, m_bg, m_id, "l", (dword)m_inside);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_ALTERNATE_TEXTURE, m_bg, m_id, "l", (dword)m_inside);
             goto done;
         }
 
@@ -592,51 +593,51 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
 
     switch ((long)msg.type)
     {
-        case 0x398:
+        case MSG_XWINDOWS_SET_ENABLED:
         {
             dword value = *cursor.words;
             m_enabled = value;
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x398, m_bg, m_id, "l", value);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_ENABLED, m_bg, m_id, "l", value);
             return 0;
         }
 
-        case 0x38A:
+        case MSG_XWINDOWS_SET_NOTIFY_TARGET:
             m_notifyId = cursor.words[0];
             m_owner = cursor.pointers[1];
             return 0;
 
-        case 0x385:
+        case MSG_XWINDOWS_SET_FLAGS:
         {
             dword value = *cursor.words;
             m_flags = value;
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_bg, m_id, "l", value);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_bg, m_id, "l", value);
             return 0;
         }
 
-        case 0x38D:
+        case MSG_XWINDOWS_NOTIFY_ACTION:
         {
             m_selected = (long)*cursor.words;
 
             if (m_hover >= 0 && m_owner)
             {
                 char *text = m_items[m_selected];
-                (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, 0x38D, m_notifyId, m_id, "lls", m_selected, (dword)m_api,
-                                                strlen(text) + 1, text);
+                (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, MSG_XWINDOWS_NOTIFY_ACTION, m_notifyId, m_id, "lls",
+                                                m_selected, (dword)m_api, strlen(text) + 1, text);
             }
             return 0;
         }
 
-        case 0x392:
+        case MSG_XWINDOWS_CLEAR_LIST:
             m_count = 0;
             m_first = 0;
             m_selected = -1;
             return 0;
 
-        case 0x387:
+        case MSG_XWINDOWS_SET_RECT:
         {
             ++cursor.words;
             m_normRect = *cursor.rect;
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_bg, m_id, "s", 0x10, &m_normRect);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_bg, m_id, "s", 0x10, &m_normRect);
 
             long size[2];
             m_api->GetScreenSize(size);
@@ -684,7 +685,7 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
             return 0;
         }
 
-        case 0x388:
+        case MSG_XWINDOWS_SET_TEXT:
         {
             long len = (long)*cursor.words++;
             if (len >= 0x104)
@@ -694,11 +695,11 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
             memset(text, 0, sizeof(text));
             memcpy(text, cursor.text, len);
 
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, m_bg, m_id, "s", strlen(text) + 1, text);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_bg, m_id, "s", strlen(text) + 1, text);
             return 0;
         }
 
-        case 0x38B:
+        case MSG_XWINDOWS_SET_STRING:
         {
             if (m_count < 0x800)
             {

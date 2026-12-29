@@ -104,7 +104,7 @@ BOOL WS_HMENU::Init(void *api)
 
     m_flags = 0;
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, (dword)m_bg, -1, "l", 0);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, (dword)m_bg, -1, "l", 0);
 
     m_texture = m_service->LoadTextureResource((dword) "sline.tf");
 
@@ -202,7 +202,7 @@ void WS_HMENU::Layout()
     m_clip.right = m_rect.right / (float)m_size[0];
     m_clip.bottom = m_rect.bottom / (float)m_size[1];
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, (dword)m_bg, m_id, "s", 0x10, &m_clip);
 }
 
 long WS_HMENU::ProcessMessage(LPBYTE pData)
@@ -216,12 +216,12 @@ long WS_HMENU::ProcessMessage(LPBYTE pData)
 
     switch (msg.type)
     {
-        case 0x38A:
+        case MSG_XWINDOWS_SET_NOTIFY_TARGET:
             m_target = cursor.words[0];
             m_handle = cursor.pointers[1];
             break;
 
-        case 0x38B:
+        case MSG_XWINDOWS_SET_STRING:
         {
             if (m_count + 1 >= 0x20)
                 break;
@@ -237,13 +237,13 @@ long WS_HMENU::ProcessMessage(LPBYTE pData)
             break;
         }
 
-        case 0x385:
+        case MSG_XWINDOWS_SET_FLAGS:
             m_flags = *cursor.words;
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, (dword)m_bg, m_id, "l", m_flags);
             Layout();
             break;
 
-        case 0x387:
+        case MSG_XWINDOWS_SET_RECT:
         {
             m_rect = cursor.rectPayload->rect;
 
@@ -258,7 +258,7 @@ long WS_HMENU::ProcessMessage(LPBYTE pData)
             break;
         }
 
-        case 0x388:
+        case MSG_XWINDOWS_SET_TEXT:
         {
             long len = *cursor.words++;
 
@@ -268,7 +268,7 @@ long WS_HMENU::ProcessMessage(LPBYTE pData)
             memset(text, 0, sizeof(text));
             memcpy(text, cursor.text, len);
 
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
 
             m_flags |= 4;
             Layout();
@@ -363,7 +363,7 @@ long WS_HMENU::ProcessMessage(dword msg, dword wparam, dword lparam)
                     continue;
 
                 if (index >= 0 && index == m_current && m_handle)
-                    (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, 0x38D, m_target, m_id, "l", index);
+                    (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, MSG_XWINDOWS_NOTIFY_ACTION, m_target, m_id, "l", index);
                 break;
             }
 

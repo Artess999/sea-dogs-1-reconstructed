@@ -37,7 +37,7 @@ long EXPLOSION_X::ProcessMessage(LPBYTE pData)
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
-    if (head.type == 0x0E)
+    if (head.type == MSG_ENGINE_SET_DATA)
     {
         EXPLOSION_X_MSG *msg = (EXPLOSION_X_MSG *)pData;
         CVECTOR origin = msg->pos;

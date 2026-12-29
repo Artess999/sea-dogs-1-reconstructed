@@ -115,7 +115,7 @@ long FORT_CANNON::Execute(dword delta)
 
     if (!m_startEventSent && m_owner)
     {
-        m_api->Send_Message(7906, m_linkId, m_id, 0);
+        m_api->Send_Message(MSG_FORT_CANNON_STARTED, m_linkId, m_id, 0);
         m_startEventSent = 1;
         m_owner->m_ship.m_hullRatio = 1.0f;
     }
@@ -143,7 +143,7 @@ long FORT_CANNON::ProcessMessage(LPBYTE pData)
     MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
     switch ((int)head.type)
     {
-        case 0x0E:
+        case MSG_ENGINE_SET_DATA:
         {
             cursor.words += 2;
             CVECTOR pos = *cursor.vecs++;
@@ -160,7 +160,7 @@ long FORT_CANNON::ProcessMessage(LPBYTE pData)
             }
             break;
         }
-        case 0x15:
+        case MSG_ENGINE_EVENT:
         {
             switch ((int)head.command)
             {
@@ -193,7 +193,7 @@ long FORT_CANNON::ProcessMessage(LPBYTE pData)
             }
             break;
         }
-        case 0x200:
+        case MSG_FORT_CANNON_DAMAGE:
         {
             float damage = *cursor.floats;
             cursor.words += 2;
@@ -211,13 +211,13 @@ long FORT_CANNON::ProcessMessage(LPBYTE pData)
             ApplyDamage(damage, pos, sourceId, targetId);
             return 1;
         }
-        case 0x7D3:
+        case MSG_FORT_CANNON_START:
             m_started = 1;
             break;
-        case 0x3000:
+        case MSG_FORT_CANNON_DISTRIBUTE_SHOTS:
             DistributeShots();
             return 1;
-        case 0x3001:
+        case MSG_FORT_CANNON_RESET_SHOTS:
         {
             if (m_owner)
                 memset(m_owner->m_shotHealthBits, 0, sizeof(m_owner->m_shotHealthBits));
@@ -225,12 +225,12 @@ long FORT_CANNON::ProcessMessage(LPBYTE pData)
                 m_shots[shotIndex].m_health = 1.0f;
             return 1;
         }
-        case 0xCA00:
+        case MSG_FORT_CANNON_GET_SHOTS:
         {
             **reinterpret_cast<FORT_CANNON_SHOT ***>(cursor.pointers) = &m_shots[0];
             return m_shotCount;
         }
-        case 0xCACC:
+        case MSG_FORT_CANNON_CHECK_ALLY:
         {
             GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity(head.command);
             if (entity)
@@ -245,7 +245,7 @@ long FORT_CANNON::ProcessMessage(LPBYTE pData)
             }
             break;
         }
-        case 0xECEC:
+        case MSG_FORT_CANNON_RESTORE_SHOTS:
         {
             if (!m_api->GetEntity(head.command))
                 break;
@@ -256,7 +256,7 @@ long FORT_CANNON::ProcessMessage(LPBYTE pData)
                 m_shots[shotIndex].m_timer = m_shotInterval;
                 m_shots[shotIndex].m_health = 1.0f;
             }
-            m_api->Send_Message(7906, m_linkId, m_id, 0);
+            m_api->Send_Message(MSG_FORT_CANNON_STARTED, m_linkId, m_id, 0);
             break;
         }
         default:
@@ -446,17 +446,17 @@ void FORT_CANNON::FireShot(int shotIndex, float *targetPos)
                 jitter.y = (jitter.y * spread + 1.0f) * aim;
 
                 dword ballisticId = m_api->CreateEntityDefault("ballistic", -1, 0);
-                m_api->Send_Message(0xBABA, ballisticId, m_id, "l", kind);
-                m_api->Send_Message(0x0E, ballisticId, m_id, "l_fff_ff_f_f", m_linkId, shotPos.x, shotPos.y, shotPos.z,
-                                    jitter.x, jitter.y, speed, m_falloffScale);
+                m_api->Send_Message(MSG_BALLISTIC_SET_KIND, ballisticId, m_id, "l", kind);
+                m_api->Send_Message(MSG_ENGINE_SET_DATA, ballisticId, m_id, "l_fff_ff_f_f", m_linkId, shotPos.x,
+                                    shotPos.y, shotPos.z, jitter.x, jitter.y, speed, m_falloffScale);
                 m_shots[shotIndex].m_timer =
                     m_shotInterval
                     - (int)((float)(rand() * m_shotSpread) * 3.0518509e-5f + (float)m_shotSpread * -0.5f);
 
                 dword cloudId = m_api->CreateEntityDefault("canclouds", 40, 0);
-                m_api->Send_Message(0x0E, cloudId, 0, "ffffff", m_shots[shotIndex].pos.x, m_shots[shotIndex].pos.y,
-                                    m_shots[shotIndex].pos.z, m_shots[shotIndex].m_pitch, m_shots[shotIndex].m_yaw,
-                                    m_shots[shotIndex].m_roll);
+                m_api->Send_Message(MSG_ENGINE_SET_DATA, cloudId, 0, "ffffff", m_shots[shotIndex].pos.x,
+                                    m_shots[shotIndex].pos.y, m_shots[shotIndex].pos.z, m_shots[shotIndex].m_pitch,
+                                    m_shots[shotIndex].m_yaw, m_shots[shotIndex].m_roll);
 
                 CVECTOR pos = m_shots[shotIndex].pos;
                 float sinPitch = (float)sin(m_shots[shotIndex].m_pitch);
@@ -698,11 +698,11 @@ void FORT_CANNON::ApplyDamage(float damage, CVECTOR pos, dword sourceId, dword t
             if (newHealth <= 0.0f)
             {
                 m_shots[shotIndex].m_health = 0.0f;
-                m_api->Send_Message(14, (dword)m_explosionId, 0, "s", 12, &m_shots[shotIndex].pos.x);
+                m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_explosionId, 0, "s", 12, &m_shots[shotIndex].pos.x);
                 float shotYawSin = (float)sin(m_shots[shotIndex].m_yaw);
                 float shotYawCos = (float)cos(m_shots[shotIndex].m_yaw);
-                m_api->Send_Message(61610, sourceId, m_id, "fffff", m_shots[shotIndex].pos.x, m_shots[shotIndex].pos.y,
-                                    m_shots[shotIndex].pos.z, shotYawSin, shotYawCos);
+                m_api->Send_Message(MSG_FORT_FIND_TARGET, sourceId, m_id, "fffff", m_shots[shotIndex].pos.x,
+                                    m_shots[shotIndex].pos.y, m_shots[shotIndex].pos.z, shotYawSin, shotYawCos);
                 m_soundService->PlaySoundByName("fboom", (dword)&pos.x, 0);
 
                 float sinPitch = (float)sin(m_shots[shotIndex].m_pitch);
@@ -732,13 +732,14 @@ void FORT_CANNON::ApplyDamage(float damage, CVECTOR pos, dword sourceId, dword t
                 if (!expMessage)
                 {
                     const char *destroyedKey = m_path->GetKey("fortcannon_destroyed");
-                    m_api->Send_Message(14, messageTerminalId, 0, "s", (dword)strlen(destroyedKey) + 1,
+                    m_api->Send_Message(MSG_ENGINE_SET_DATA, messageTerminalId, 0, "s", (dword)strlen(destroyedKey) + 1,
                                         (dword)destroyedKey);
                 }
                 if (targetLogic)
                     targetLogic->UpdateExperience(1000);
                 expMessage = m_path->GetKey("fort_exp_1000");
-                m_api->Send_Message(14, messageTerminalId, 0, "s", (dword)strlen(expMessage) + 1, (dword)expMessage);
+                m_api->Send_Message(MSG_ENGINE_SET_DATA, messageTerminalId, 0, "s", (dword)strlen(expMessage) + 1,
+                                    (dword)expMessage);
             }
             healthTotal += m_shots[shotIndex].m_health;
         }
@@ -754,7 +755,7 @@ void FORT_CANNON::ApplyDamage(float damage, CVECTOR pos, dword sourceId, dword t
             targetLogic->UpdateExperience(20000);
         for (int shotIndex = 0; shotIndex < m_shotCount; ++shotIndex)
             m_shots[shotIndex].m_health = 0.0f;
-        m_api->Send_Message(513, m_linkId, m_id, 0);
+        m_api->Send_Message(MSG_ISLAND_FORT_DESTROYED, m_linkId, m_id, 0);
         if (healthTotal > 0.0f)
         {
             if (m_shotCount > 0)
@@ -762,10 +763,11 @@ void FORT_CANNON::ApplyDamage(float damage, CVECTOR pos, dword sourceId, dword t
                 for (int explosionIndex = 0; explosionIndex < 8; ++explosionIndex)
                 {
                     int randomShotIndex = rand() % m_shotCount;
-                    m_api->Send_Message(14, (dword)m_explosionId, 0, "s", 12, (dword)&m_shots[randomShotIndex].pos.x);
+                    m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_explosionId, 0, "s", 12,
+                                        (dword)&m_shots[randomShotIndex].pos.x);
                     float shotYawSin = (float)sin(m_shots[explosionIndex].m_yaw);
                     float shotYawCos = (float)cos(m_shots[explosionIndex].m_yaw);
-                    m_api->Send_Message(61610, sourceId, m_id, "fffff", m_shots[explosionIndex].pos.x,
+                    m_api->Send_Message(MSG_FORT_FIND_TARGET, sourceId, m_id, "fffff", m_shots[explosionIndex].pos.x,
                                         m_shots[explosionIndex].pos.y, m_shots[explosionIndex].pos.z, shotYawSin,
                                         shotYawCos);
                 }
@@ -774,9 +776,10 @@ void FORT_CANNON::ApplyDamage(float damage, CVECTOR pos, dword sourceId, dword t
         }
         healthTotal = 0.0f;
         const char *destroyedKey = m_path->GetKey("fort_destroyed");
-        m_api->Send_Message(14, messageTerminalId, 0, "s", (dword)strlen(destroyedKey) + 1, (dword)destroyedKey);
+        m_api->Send_Message(MSG_ENGINE_SET_DATA, messageTerminalId, 0, "s", (dword)strlen(destroyedKey) + 1,
+                            (dword)destroyedKey);
         const char *expKey = m_path->GetKey("fort_exp_20000");
-        m_api->Send_Message(14, messageTerminalId, 0, "s", (dword)strlen(expKey) + 1, (dword)expKey);
+        m_api->Send_Message(MSG_ENGINE_SET_DATA, messageTerminalId, 0, "s", (dword)strlen(expKey) + 1, (dword)expKey);
     }
 
     if (m_owner)

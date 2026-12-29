@@ -47,7 +47,7 @@ long MAKE_LIGHT::ProcessMessage(LPBYTE pData)
 
     head = ((MESSAGE_CURSOR *)pData)->head;
 
-    if (head.type == 0x0E)
+    if (head.type == MSG_ENGINE_SET_DATA)
     {
         target = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
 
@@ -67,8 +67,8 @@ long MAKE_LIGHT::ProcessMessage(LPBYTE pData)
             if (strcmp(frameName, "lm") == 0)
             {
                 m_entries[m_entryIndex].effect = m_api->CreateEntityDefault("fakel", 0x27, 0);
-                VAPI_SEND_MESSAGE_OF(m_api)(m_api, 0x0E, m_entries[m_entryIndex].effect, 0, "fff", frame->pos.x,
-                                            frame->pos.y, frame->pos.z);
+                VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_ENGINE_SET_DATA, m_entries[m_entryIndex].effect, 0, "fff",
+                                            frame->pos.x, frame->pos.y, frame->pos.z);
 
                 if (frame->name[2] == 'l')
                 {
@@ -96,8 +96,8 @@ long MAKE_LIGHT::ProcessMessage(LPBYTE pData)
                         return 0;
 
                     m_entries[m_entryIndex].effect = m_api->CreateEntityDefault("fly", 0x27, 0);
-                    VAPI_SEND_MESSAGE_OF(m_api)(m_api, 0x0E, m_entries[m_entryIndex].effect, 0, "fff", frame->pos.x,
-                                                frame->pos.y, frame->pos.z);
+                    VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_ENGINE_SET_DATA, m_entries[m_entryIndex].effect, 0, "fff",
+                                                frame->pos.x, frame->pos.y, frame->pos.z);
                 }
 
                 m_entryIndex++;

@@ -1528,7 +1528,7 @@ void *ENGINE_SERVER::ProcessSystemMessage(MESSAGE *message)
 
     switch (head.type)
     {
-        case 0x2A:
+        case MSG_ENGINE_SET_LOADING:
         {
             dword reserved = message->reserved;
             if (!reserved)
@@ -1538,12 +1538,12 @@ void *ENGINE_SERVER::ProcessSystemMessage(MESSAGE *message)
             return 0;
         }
 
-        case 0x0B:
+        case MSG_ENGINE_EXIT:
             m_exitCode = 11;
             m_messageAbort = 1;
             return 0;
 
-        case 0x18:
+        case MSG_ENGINE_SHOW_TEXT:
         {
             unsigned int length = message->reserved;
             if ((int)length < 0 || length >= 0x100)
@@ -1562,23 +1562,23 @@ void *ENGINE_SERVER::ProcessSystemMessage(MESSAGE *message)
             return 0;
         }
 
-        case 0x20:
+        case MSG_ENGINE_CLEAR_EVENTS:
             m_eventCount = 0;
             return 0;
 
-        case 0x23:
+        case MSG_ENGINE_SET_OVERRIDE_DELTA:
             m_overrideDelta = 1;
             m_overrideDeltaValue = (int)message->reserved;
             if ((int)message->reserved < 0)
                 m_overrideDelta = 0;
             return 0;
 
-        case 0x2B:
+        case MSG_ENGINE_GET_DISPLAY_DEVICE_NAME:
             if ((int)message->reserved < 0 || (int)message->reserved >= 4)
                 return 0;
             return &g_consoleLines[message->reserved][0];
 
-        case 0x2C:
+        case MSG_ENGINE_GET_DISPLAY_DEVICE_COUNT:
             return (void *)lpContext->m_modeCounter;
 
         default:

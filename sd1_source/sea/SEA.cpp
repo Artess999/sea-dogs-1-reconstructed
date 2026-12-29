@@ -466,9 +466,9 @@ long SEA::ProcessMessage(LPBYTE pData)
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     SEA_MESSAGE_VALUE *cursor = (SEA_MESSAGE_VALUE *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
-    if (head.type != 0x0E)
+    if (head.type != MSG_ENGINE_SET_DATA)
     {
-        if (head.type == 0x9F)
+        if (head.type == MSG_SEA_SET_CONDITION)
         {
             cursor++;
             unk_381A0 = 1;

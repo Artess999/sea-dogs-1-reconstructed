@@ -39,7 +39,7 @@ long MARKER::ProcessMessage(LPBYTE pData)
 {
     int entryIndex;
 
-    if (((MESSAGE_CURSOR *)pData)->head.type == 0x0E)
+    if (((MESSAGE_CURSOR *)pData)->head.type == MSG_ENGINE_SET_DATA)
     {
         pData = (LPBYTE) & ((MESSAGE_CURSOR *)pData)->payload;
         dword targetId = ((MESSAGE_PAYLOAD_WORD *)pData)->word0;

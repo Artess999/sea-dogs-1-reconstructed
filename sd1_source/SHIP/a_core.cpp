@@ -494,7 +494,8 @@ SHIP::~SHIP()
         m_api->DeleteEntity((dword)m_watertrailHandle);
 
     if (m_alphablenderHandle >= 0)
-        m_api->Send_Message(0x10004, (dword)m_alphablenderHandle, m_id, "l", m_alphablenderData);
+        m_api->Send_Message(MSG_ALPHABLENDER_DELETE_ITEM_BY_ID, (dword)m_alphablenderHandle, m_id, "l",
+                            m_alphablenderData);
 
     if (m_damageHandle != -1)
         m_api->DeleteEntity((dword)m_damageHandle);

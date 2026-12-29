@@ -33,7 +33,7 @@ KeyControlsWindow::~KeyControlsWindow()
 void KeyControlsWindow::Create()
 {
     m_ui2d = new UI_2D(g_vapi, 0);
-    g_keyTable = (KEY_TABLE *)VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 0xBD4, 5, 0, 0);
+    g_keyTable = (KEY_TABLE *)VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_GET_CONTROLS, 5, 0, 0);
     m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey("KeyControls", "background"), g_pathPrefix);
     m_offsetX = 0;
     m_offsetY = 0;

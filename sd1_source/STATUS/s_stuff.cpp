@@ -644,7 +644,8 @@ void CSStuff::FireCurrentOfficer()
         {
             char buffer[256];
             sprintf(buffer, "%s", g_player->m_slots[m_officerOrder[m_selectedOfficer]]->m_profile.m_name);
-            VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 0x323, 5, 0, "s", (dword)strlen(buffer) + 1, buffer);
+            VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, MSG_CORE_LOAD_ACTION, 5, 0, "s", (dword)strlen(buffer) + 1,
+                                             buffer);
             g_player->FireSlot(g_player->m_slots[m_officerOrder[m_selectedOfficer]]);
             ProcessOfficersOrder();
             m_rebuild = 1;

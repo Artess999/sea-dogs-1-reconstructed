@@ -242,7 +242,7 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
         if (entityPtr)
             entityPtr->m_pos.y = entityPtr->m_pos.y - 0.00100000005f;
 
-        if ((int)(VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x1A, m_modelId, m_id, "ls", 0, strlen(nationName) + 1,
+        if ((int)(VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_MODEL_LOAD, m_modelId, m_id, "ls", 0, strlen(nationName) + 1,
                                                nationName)
             < 0)
         {
@@ -402,7 +402,7 @@ int CBoarding::LoadMan(PLAYER *player, char *name)
         strcat(name, ".cff");
 
 send:
-        if ((int)(VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x1A, model, m_id, "ls", 0, strlen(name) + 1, name) < 0)
+        if ((int)(VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_MODEL_LOAD, model, m_id, "ls", 0, strlen(name) + 1, name) < 0)
         {
             m_api->DeleteEntity(model);
             return -1;

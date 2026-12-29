@@ -116,7 +116,7 @@ long FLY::ProcessMessage(LPBYTE pData)
     MESSAGE_CURSOR_PTR cursor;
     cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
 
-    if (head.type == 0x0E)
+    if (head.type == MSG_ENGINE_SET_DATA)
     {
 
         m_pos.v[0] = *cursor.floats++;

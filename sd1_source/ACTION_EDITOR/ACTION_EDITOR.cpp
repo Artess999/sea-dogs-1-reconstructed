@@ -83,7 +83,7 @@ long ACTION_EDITOR::Execute(dword delta)
 long ACTION_EDITOR::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
     if (msg == WM_KEYDOWN && wparam == VK_ESCAPE)
-        (VAPI_SEND_MESSAGE_OF(m_eventApi))(m_eventApi, 0x391, 3, m_id, 0);
+        (VAPI_SEND_MESSAGE_OF(m_eventApi))(m_eventApi, MSG_TOOLS_RETURN_TO_MENU, 3, m_id, 0);
     return 0;
 }
 
@@ -98,12 +98,12 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
 
     switch ((int)head.type)
     {
-        case 0x38D:
+        case MSG_XWINDOWS_NOTIFY_ACTION:
         {
             int selectedIndex = *cursor.ints;
             cursor.bytes += 8;
-            (VAPI_SEND_MESSAGE_OF(m_eventApi))(m_eventApi, 0x20, 2, m_id, 0);
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x20, 0, m_id, 0);
+            (VAPI_SEND_MESSAGE_OF(m_eventApi))(m_eventApi, MSG_ENGINE_CLEAR_EVENTS, 2, m_id, 0);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_STOP_LAYER, 0, m_id, 0);
 
             if (head.command == (dword)m_actionList)
             {
@@ -164,9 +164,9 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
                             case 7:
                                 m_mode = 5;
                                 if (m_rightList > 0)
-                                    VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_rightList, 0);
+                                    VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_rightList, 0);
                                 m_rightList = m_api->CreateEntityDefault("address_maker", 0x200, 0);
-                                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_rightList, m_id, "l", m_id);
+                                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, m_rightList, m_id, "l", m_id);
                                 break;
                             case 13:
                                 m_mode = 2;
@@ -251,7 +251,7 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
                         BuildEdit();
                         return 0;
                     case 4:
-                        (VAPI_SEND_MESSAGE_OF(m_eventApi))(m_eventApi, 0x391, 3, m_id, 0);
+                        (VAPI_SEND_MESSAGE_OF(m_eventApi))(m_eventApi, MSG_TOOLS_RETURN_TO_MENU, 3, m_id, 0);
                         return 0;
                     default:
                         break;
@@ -260,7 +260,7 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
             return 0;
         }
 
-        case 0x393:
+        case MSG_XWINDOWS_EDIT_SUBMIT:
             if (head.command == (dword)m_nameEdit)
             {
                 cursor.bytes += 4;
@@ -279,7 +279,7 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
                 BuildActionContent(m_name);
                 BuildMenu();
                 m_actionList = BuildActionList(m_actionList, m_actionListRect, "RESOURCE\\ACTIONS", "*.act");
-                VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_nameEdit, 0);
+                VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_nameEdit, 0);
             }
 
             if (head.command != (dword)m_rightList)
@@ -322,7 +322,7 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
             BuildObjects();
             return 0;
 
-        case 0x394:
+        case MSG_XWINDOWS_LIST_CONTEXT:
             if (head.command == (dword)m_contentList)
             {
                 m_used = 0;
@@ -331,7 +331,7 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
             }
             return 0;
 
-        case 0x396:
+        case MSG_XWINDOWS_LIST_ACTIVATE:
         {
             int recordIndex;
             memcpy(&recordIndex, cursor.ints, sizeof(recordIndex));
@@ -341,7 +341,7 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
             return 0;
         }
 
-        case 0x1F40:
+        case MSG_ADDRESS_MAKER_ADDRESS_RESULT:
         {
             memcpy(m_buffer + m_used, cursor.words, sizeof(dword));
             m_used += 4;
@@ -378,17 +378,17 @@ int ACTION_EDITOR::BuildMenu()
     menuRect.bottom = 0.025f;
 
     m_hmenu = m_api->CreateEntityDefault("ws_hmenu", 0x41, 0);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_hmenu, -1, "l", 0x83);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_hmenu, -1, "s", 0x10, &menuRect);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_hmenu, -1, "ll", m_id, m_api);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_hmenu, -1, "l", 0x83);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_hmenu, -1, "s", 0x10, &menuRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_hmenu, -1, "ll", m_id, m_api);
 
     wsprintfA(g_fileName, " [ %s ] ", m_name);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_hmenu, -1, "s", strlen(g_fileName) + 1, g_fileName);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_hmenu, -1, "s", strlen(g_fileName) + 1, g_fileName);
 
     for (int menuIndex = 0; menuIndex < 4; ++menuIndex)
     {
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_hmenu, -1, "s", strlen(g_menuStrings[menuIndex]) + 1,
-                                      g_menuStrings[menuIndex]);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_hmenu, -1, "s",
+                                      strlen(g_menuStrings[menuIndex]) + 1, g_menuStrings[menuIndex]);
     }
     return 1;
 }
@@ -396,14 +396,15 @@ int ACTION_EDITOR::BuildMenu()
 long ACTION_EDITOR::BuildActionList(long oldHandle, RECT_F listRect, char *directory, char *fileFilter)
 {
     if (oldHandle > 0)
-        VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, oldHandle, 0);
+        VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, oldHandle, 0);
 
     RECT_F localRect = listRect;
     long listHandle = m_api->CreateEntityDefault("ws_list", 0x200, 0);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, listHandle, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, listHandle, m_id, "s", 0x10, &localRect);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, listHandle, m_id, "s", strlen(directory) + 1, directory);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, listHandle, m_id, "ll", m_id, m_api);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, listHandle, m_id, "l", 7);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, listHandle, m_id, "s", 0x10, &localRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, listHandle, m_id, "s", strlen(directory) + 1,
+                                  directory);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, listHandle, m_id, "ll", m_id, m_api);
 
     int extensionLength = strlen(fileFilter) - 1;
     char fileName[256];
@@ -416,13 +417,15 @@ long ACTION_EDITOR::BuildActionList(long oldHandle, RECT_F listRect, char *direc
 
     strcpy(fileName, findData.cFileName);
     fileName[strlen(fileName) - extensionLength] = 0;
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, listHandle, m_id, "s", strlen(fileName) + 1, fileName);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, listHandle, m_id, "s", strlen(fileName) + 1,
+                                  fileName);
 
     while (FindNextFileA(hFind, &findData))
     {
         strcpy(fileName, findData.cFileName);
         fileName[strlen(fileName) - extensionLength] = 0;
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, listHandle, m_id, "s", strlen(fileName) + 1, fileName);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, listHandle, m_id, "s", strlen(fileName) + 1,
+                                      fileName);
     }
     FindClose(hFind);
     return listHandle;
@@ -433,10 +436,10 @@ int ACTION_EDITOR::BuildEdit()
     unk_624 = 0;
     RECT_F editRect = m_actionListRect;
     m_nameEdit = m_api->CreateEntityDefault("ws_editstring", 0x200, 0);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_nameEdit, m_id, "l", 2179);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_nameEdit, m_id, "s", 0x10, &editRect);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38C, m_nameEdit, m_id, "l", 1);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_nameEdit, m_id, "ll", m_id, m_api);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_nameEdit, m_id, "l", 2179);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_nameEdit, m_id, "s", 0x10, &editRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FONT, m_nameEdit, m_id, "l", 1);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_nameEdit, m_id, "ll", m_id, m_api);
     return 1;
 }
 
@@ -449,15 +452,15 @@ long ACTION_EDITOR::BuildActionContent(char *name)
     DWORD bytesRead;
 
     if (m_contentList > 0)
-        VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_contentList, 0);
+        VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_contentList, 0);
 
     contentRect = m_contentListRect;
     m_contentList = m_api->CreateEntityDefault("ws_list", 0x200, 0);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_contentList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_contentList, m_id, "s", 0x10, &contentRect);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, m_contentList, m_id, "s", strlen("Action File Content") + 1,
-                                  "Action File Content");
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_contentList, m_id, "ll", m_id, m_api);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_contentList, m_id, "l", 7);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_contentList, m_id, "s", 0x10, &contentRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_contentList, m_id, "s",
+                                  strlen("Action File Content") + 1, "Action File Content");
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_contentList, m_id, "ll", m_id, m_api);
 
     if (name)
     {
@@ -480,8 +483,8 @@ long ACTION_EDITOR::BuildActionContent(char *name)
                 ReadFile(hFile, m_buffer, m_used, &bytesRead, NULL);
                 fileSize += -4 - m_used;
                 char *formattedText = FormatAction();
-                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_contentList, m_id, "s", strlen(formattedText) + 1,
-                                              formattedText);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_contentList, m_id, "s",
+                                              strlen(formattedText) + 1, formattedText);
             } while (fileSize > 0);
         }
         m_used = 0;
@@ -530,37 +533,39 @@ void ACTION_EDITOR::LoadActionRecord(char *name, int recordIndex)
 int ACTION_EDITOR::BuildWizard()
 {
     if (m_wizardEdit > 0)
-        VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_wizardEdit, 0);
+        VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_wizardEdit, 0);
 
     RECT_F wizardRect = m_wizardRect;
     m_mode = 1;
     m_wizardEdit = m_api->CreateEntityDefault("ws_editstring", 0x200, 0);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_wizardEdit, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_wizardEdit, m_id, "s", 0x10, &wizardRect);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, m_wizardEdit, m_id, "s", strlen("Action Wizard") + 1, "Action Wizard");
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_wizardEdit, m_id, "ll", m_id, m_api);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_wizardEdit, m_id, "l", 7);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_wizardEdit, m_id, "s", 0x10, &wizardRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_wizardEdit, m_id, "s", strlen("Action Wizard") + 1,
+                                  "Action Wizard");
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_wizardEdit, m_id, "ll", m_id, m_api);
     char *formattedText = FormatAction();
-    return (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_wizardEdit, m_id, "s", strlen(formattedText) + 1,
-                                         formattedText);
+    return (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_wizardEdit, m_id, "s",
+                                         strlen(formattedText) + 1, formattedText);
 }
 
 int ACTION_EDITOR::BuildCommands()
 {
     if (m_rightList > 0)
-        VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_rightList, 0);
+        VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_rightList, 0);
 
     RECT_F commandsRect = m_rightListRect;
     m_mode = 0;
     m_rightList = m_api->CreateEntityDefault("ws_list", 0x200, 0);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_rightList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_rightList, m_id, "s", 0x10, &commandsRect);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, m_rightList, m_id, "s", strlen("Commands") + 1, "Commands");
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_rightList, m_id, "ll", m_id, m_api);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_rightList, m_id, "l", 7);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", 0x10, &commandsRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("Commands") + 1,
+                                  "Commands");
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 
     dword addResult = 0;
     for (int commandIndex = 0; commandIndex < 13; ++commandIndex)
     {
-        addResult = (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_rightList, m_id, "s",
+        addResult = (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s",
                                                   strlen(g_commands[commandIndex]) + 1, g_commands[commandIndex]);
     }
     return (int)addResult;
@@ -569,54 +574,56 @@ int ACTION_EDITOR::BuildCommands()
 int ACTION_EDITOR::BuildObjects()
 {
     if (m_rightList > 0)
-        VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_rightList, 0);
+        VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_rightList, 0);
 
     RECT_F objectsRect = m_rightListRect;
     m_mode = 1;
     m_rightList = m_api->CreateEntityDefault("ws_list", 0x200, 0);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_rightList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_rightList, m_id, "s", 0x10, &objectsRect);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, m_rightList, m_id, "s", strlen("Object") + 1, "Object");
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_rightList, m_id, "ll", m_id, m_api);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_rightList, m_id, "l", 7);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", 0x10, &objectsRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("Object") + 1, "Object");
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 
     for (int typeIndex = 0; typeIndex < 26; ++typeIndex)
     {
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_rightList, m_id, "s", strlen(g_types[typeIndex].name) + 1,
-                                      g_types[typeIndex].name);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s",
+                                      strlen(g_types[typeIndex].name) + 1, g_types[typeIndex].name);
     }
     char readyText[256];
     wsprintfA(readyText, "Action is ready");
-    return (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_rightList, m_id, "s", strlen(readyText) + 1, readyText);
+    return (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s", strlen(readyText) + 1,
+                                         readyText);
 }
 
 int ACTION_EDITOR::BuildStates()
 {
     if (m_rightList > 0)
-        VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_rightList, 0);
+        VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_rightList, 0);
 
     RECT_F statesRect = m_rightListRect;
     m_mode = 3;
     m_rightList = m_api->CreateEntityDefault("ws_list", 0x200, 0);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_rightList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_rightList, m_id, "s", 0x10, &statesRect);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, m_rightList, m_id, "s", strlen("States") + 1, "States");
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_rightList, m_id, "ll", m_id, m_api);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_rightList, m_id, "s", strlen("No") + 1, "No");
-    return (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_rightList, m_id, "s", strlen("Yes") + 1, "Yes");
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_rightList, m_id, "l", 7);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", 0x10, &statesRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("States") + 1, "States");
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s", strlen("No") + 1, "No");
+    return (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s", strlen("Yes") + 1,
+                                         "Yes");
 }
 
 void ACTION_EDITOR::BuildItems()
 {
     if (m_rightList > 0)
-        VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_rightList, 0);
+        VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_rightList, 0);
 
     RECT_F itemsRect = m_rightListRect;
     m_mode = 2;
     m_rightList = m_api->CreateEntityDefault("ws_list", 0x200, 0);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_rightList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_rightList, m_id, "s", 0x10, &itemsRect);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, m_rightList, m_id, "s", strlen("Items") + 1, "Items");
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_rightList, m_id, "ll", m_id, m_api);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_rightList, m_id, "l", 7);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", 0x10, &itemsRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("Items") + 1, "Items");
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 
     IDF idf;
     if (idf.Open("resource\\worlds\\items.idf"))
@@ -626,7 +633,8 @@ void ACTION_EDITOR::BuildItems()
             const char *fieldValue = idf.FindField(recordIndex, "name");
             if (fieldValue)
             {
-                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_rightList, m_id, "s", strlen(fieldValue) + 1, fieldValue);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s",
+                                              strlen(fieldValue) + 1, fieldValue);
             }
         }
         idf.Close();
@@ -636,15 +644,16 @@ void ACTION_EDITOR::BuildItems()
 void ACTION_EDITOR::BuildDialogs()
 {
     if (m_rightList > 0)
-        VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_rightList, 0);
+        VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_rightList, 0);
 
     RECT_F dialogsRect = m_rightListRect;
     m_mode = 2;
     m_rightList = m_api->CreateEntityDefault("ws_list", 0x200, 0);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_rightList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_rightList, m_id, "s", 0x10, &dialogsRect);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, m_rightList, m_id, "s", strlen("DIALOGS") + 1, "DIALOGS");
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_rightList, m_id, "ll", m_id, m_api);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_rightList, m_id, "l", 7);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", 0x10, &dialogsRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("DIALOGS") + 1,
+                                  "DIALOGS");
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 
     int folderOffset = FindFieldOffset(m_buffer, m_used, 0);
     if (folderOffset >= 0)
@@ -660,12 +669,14 @@ void ACTION_EDITOR::BuildDialogs()
         {
             strcpy(fileName, findData.cFileName);
             fileName[strlen(fileName) - extensionLength] = 0;
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_rightList, m_id, "s", strlen(fileName) + 1, fileName);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s", strlen(fileName) + 1,
+                                          fileName);
             while (FindNextFileA(hFind, &findData))
             {
                 strcpy(fileName, findData.cFileName);
                 fileName[strlen(fileName) - extensionLength] = 0;
-                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_rightList, m_id, "s", strlen(fileName) + 1, fileName);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s",
+                                              strlen(fileName) + 1, fileName);
             }
             FindClose(hFind);
         }
@@ -675,15 +686,15 @@ void ACTION_EDITOR::BuildDialogs()
 void ACTION_EDITOR::BuildQuests()
 {
     if (m_rightList > 0)
-        VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_rightList, 0);
+        VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_rightList, 0);
 
     RECT_F questsRect = m_rightListRect;
     m_mode = 2;
     m_rightList = m_api->CreateEntityDefault("ws_list", 0x200, 0);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_rightList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_rightList, m_id, "s", 0x10, &questsRect);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, m_rightList, m_id, "s", strlen("QUESTS") + 1, "QUESTS");
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_rightList, m_id, "ll", m_id, m_api);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_rightList, m_id, "l", 7);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", 0x10, &questsRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("QUESTS") + 1, "QUESTS");
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 
     if (m_used >= 3 && (byte)m_buffer[1] == 0x0F)
     {
@@ -698,7 +709,8 @@ void ACTION_EDITOR::BuildQuests()
         {
             const char *recordName = m_quest.GetRecordName(recordIndex);
             if (recordName)
-                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_rightList, m_id, "s", strlen(recordName) + 1, recordName);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s",
+                                              strlen(recordName) + 1, recordName);
         }
     }
 }
@@ -706,15 +718,16 @@ void ACTION_EDITOR::BuildQuests()
 void ACTION_EDITOR::BuildDialogNodes()
 {
     if (m_rightList > 0)
-        VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_rightList, 0);
+        VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_rightList, 0);
 
     RECT_F nodesRect = m_rightListRect;
     m_mode = 2;
     m_rightList = m_api->CreateEntityDefault("ws_list", 0x200, 0);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_rightList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_rightList, m_id, "s", 0x10, &nodesRect);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, m_rightList, m_id, "s", strlen("DIALOG NODES") + 1, "DIALOG NODES");
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_rightList, m_id, "ll", m_id, m_api);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_rightList, m_id, "l", 7);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", 0x10, &nodesRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("DIALOG NODES") + 1,
+                                  "DIALOG NODES");
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 
     int folderOffset = FindFieldOffset(m_buffer, m_used, 0);
     if (folderOffset >= 0)
@@ -740,7 +753,8 @@ void ACTION_EDITOR::BuildDialogNodes()
                     char recordData[0x894];
                     ReadFile(file, recordData, 0x894, &bytesRead, NULL);
                     char *nodeName = recordData + 4;
-                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_rightList, m_id, "s", strlen(nodeName) + 1, nodeName);
+                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s",
+                                                  strlen(nodeName) + 1, nodeName);
                 }
                 CloseHandle(file);
             }
@@ -751,15 +765,16 @@ void ACTION_EDITOR::BuildDialogNodes()
 void ACTION_EDITOR::BuildDialogLinks()
 {
     if (m_rightList > 0)
-        VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_rightList, 0);
+        VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_rightList, 0);
 
     RECT_F linksRect = m_rightListRect;
     m_mode = 2;
     m_rightList = m_api->CreateEntityDefault("ws_list", 0x200, 0);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_rightList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_rightList, m_id, "s", 0x10, &linksRect);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, m_rightList, m_id, "s", strlen("DIALOG LINKS") + 1, "DIALOG LINKS");
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_rightList, m_id, "ll", m_id, m_api);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_rightList, m_id, "l", 7);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", 0x10, &linksRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("DIALOG LINKS") + 1,
+                                  "DIALOG LINKS");
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 
     int folderOffset = FindFieldOffset(m_buffer, m_used, 0);
     if (folderOffset >= 0)
@@ -794,8 +809,8 @@ void ACTION_EDITOR::BuildDialogLinks()
                             for (int entryIndex = 0; entryIndex < (int)*(dword *)recordData; ++entryIndex)
                             {
                                 char *entry = recordData + 0x50 + entryIndex * 108;
-                                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_rightList, m_id, "s", strlen(entry) + 1,
-                                                              entry);
+                                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s",
+                                                              strlen(entry) + 1, entry);
                             }
                         }
                     }
@@ -809,15 +824,15 @@ void ACTION_EDITOR::BuildDialogLinks()
 void ACTION_EDITOR::BuildGoods()
 {
     if (m_rightList > 0)
-        VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_rightList, 0);
+        VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_rightList, 0);
 
     RECT_F goodsRect = m_rightListRect;
     m_mode = 2;
     m_rightList = m_api->CreateEntityDefault("ws_list", 0x200, 0);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_rightList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_rightList, m_id, "s", 0x10, &goodsRect);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, m_rightList, m_id, "s", strlen("Goods") + 1, "Goods");
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_rightList, m_id, "ll", m_id, m_api);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_rightList, m_id, "l", 7);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", 0x10, &goodsRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("Goods") + 1, "Goods");
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 
     IDF idf;
     if (idf.Open("resource\\worlds\\goods.idf"))
@@ -827,7 +842,8 @@ void ACTION_EDITOR::BuildGoods()
             const char *fieldValue = idf.FindField(recordIndex, "name");
             if (fieldValue)
             {
-                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_rightList, m_id, "s", strlen(fieldValue) + 1, fieldValue);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s",
+                                              strlen(fieldValue) + 1, fieldValue);
             }
         }
         idf.Close();
@@ -919,10 +935,10 @@ char *ACTION_EDITOR::FormatAction()
 int ACTION_EDITOR::SaveAction()
 {
     if (m_rightList > 0)
-        VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_rightList, 0);
+        VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_rightList, 0);
     m_rightList = -1;
     if (m_wizardEdit > 0)
-        VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_wizardEdit, 0);
+        VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_wizardEdit, 0);
     m_wizardEdit = -1;
 
     char fileName[260];
@@ -940,7 +956,7 @@ int ACTION_EDITOR::SaveAction()
     CloseHandle(file);
 
     if (m_contentList > 0)
-        VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_contentList, 0);
+        VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_contentList, 0);
     m_contentList = BuildActionContent(m_name);
     return (int)m_contentList;
 }
@@ -997,7 +1013,7 @@ int ACTION_EDITOR::DeleteActionRecord(int recordIndex)
     CloseHandle(outFile);
 
     if (m_contentList > 0)
-        VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_contentList, 0);
+        VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_contentList, 0);
     m_contentList = BuildActionContent(m_name);
     return (int)m_contentList;
 }
@@ -1005,11 +1021,11 @@ int ACTION_EDITOR::DeleteActionRecord(int recordIndex)
 long ACTION_EDITOR::CreateEdit(long oldHandle, RECT_F editRect)
 {
     if (oldHandle > 0)
-        VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, oldHandle, 0);
+        VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, oldHandle, 0);
     long editHandle = m_api->CreateEntityDefault("ws_editstring", 0x200, 0);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, editHandle, m_id, "l", 2179);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, editHandle, m_id, "s", 0x10, &editRect);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38C, editHandle, m_id, "l", 1);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, editHandle, m_id, "ll", m_id, m_api);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, editHandle, m_id, "l", 2179);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, editHandle, m_id, "s", 0x10, &editRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FONT, editHandle, m_id, "l", 1);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, editHandle, m_id, "ll", m_id, m_api);
     return editHandle;
 }

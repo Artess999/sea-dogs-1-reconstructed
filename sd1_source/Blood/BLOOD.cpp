@@ -63,7 +63,7 @@ long BLOOD::Realize(dword delta, long)
 
 long BLOOD::ProcessMessage(LPBYTE pData)
 {
-    if (((MESSAGE_CURSOR *)pData)->head.type != 0x1000)
+    if (((MESSAGE_CURSOR *)pData)->head.type != MSG_BLOOD_SPAWN)
         return 1;
 
     dword itemCount = m_count;

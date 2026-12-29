@@ -50,7 +50,7 @@ long FOUNTAIN::ProcessMessage(LPBYTE pData)
     MESSAGE_CURSOR *message = (MESSAGE_CURSOR *)pData;
     pData = (LPBYTE)&message->payload;
 
-    if (message->head.type == 0x0E)
+    if (message->head.type == MSG_ENGINE_SET_DATA)
     {
         CVECTOR position;
         position.x = *(float *)&((MESSAGE_PAYLOAD_WORD *)pData)->word0;

@@ -47,7 +47,7 @@ long EXP_PIECE::ProcessMessage(LPBYTE pData)
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
-    if (head.type == 0x0E)
+    if (head.type == MSG_ENGINE_SET_DATA)
     {
         m_linkId = *cursor.words++;
         memcpy(m_value, cursor.words, 6 * sizeof(float));
@@ -68,7 +68,7 @@ long EXP_PIECE::ProcessMessage(LPBYTE pData)
         if (rand() & 1)
         {
             m_fireHandle = m_api->CreateEntityDefault("fire", 40, 0);
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_fireHandle, 0, "lfff", m_id, (double)m_value[0],
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, m_fireHandle, 0, "lfff", m_id, (double)m_value[0],
                                           (double)m_value[0], (double)m_value[0]);
 
             if (m_fireHandle != -1)
@@ -145,8 +145,9 @@ long EXP_PIECE::Execute(dword delta)
         if (speed > 1.0f)
         {
             dword fireHandle = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(
-                m_api, 0x0E, 0, 0, "lfff", (long)out[3], (double)(oldPos.x + (pos.x - oldPos.x) * fraction),
-                (double)(oldPos.y + (pos.y - oldPos.y) * fraction), (double)(oldPos.z + (pos.z - oldPos.z) * fraction));
+                m_api, MSG_ENGINE_SET_DATA, 0, 0, "lfff", (long)out[3],
+                (double)(oldPos.x + (pos.x - oldPos.x) * fraction), (double)(oldPos.y + (pos.y - oldPos.y) * fraction),
+                (double)(oldPos.z + (pos.z - oldPos.z) * fraction));
             m_api->CreateEntity_By_LogicName("fire", 40, fireHandle);
         }
 
@@ -169,9 +170,9 @@ long EXP_PIECE::Execute(dword delta)
 
     if (pos.y < 0.0f || m_lifetimeMs < -1004000)
     {
-        (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
-        dword fountainHandle = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x0E, 0, 0, "ff", (double)m_value[0],
-                                                                            (double)m_value[2]);
+        (VAPI_SEND_COMMAND_OF(m_api))(m_api, MSG_ENGINE_DELETE_ENTITY, 0, (word)m_id, 0);
+        dword fountainHandle = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, 0, 0, "ff",
+                                                                            (double)m_value[0], (double)m_value[2]);
         m_api->CreateEntity_By_LogicName("fountain", 40, fountainHandle);
     }
 
@@ -179,7 +180,7 @@ long EXP_PIECE::Execute(dword delta)
     {
         if (m_fireHandle != -1)
         {
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_fireHandle, 0, "lfff", -1, (double)m_value[0],
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, m_fireHandle, 0, "lfff", -1, (double)m_value[0],
                                           (double)m_value[1], (double)m_value[2]);
             m_fireHandle = -1;
         }

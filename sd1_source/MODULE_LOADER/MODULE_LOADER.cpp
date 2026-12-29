@@ -79,7 +79,7 @@ long MODULE_LOADER::Execute(dword delta)
         if (entity)
             entity->Execute(1);
 
-        (VAPI_SEND_MESSAGE_OF(m_world))(m_world, 0x0E, sunId, 0, "ffl", 0, 0x40160000, 0, 0, -1);
+        (VAPI_SEND_MESSAGE_OF(m_world))(m_world, MSG_ENGINE_SET_DATA, sunId, 0, "ffl", 0, 0x40160000, 0, 0, -1);
 
         ENGINE_CAMERA_RECORD *camera = (ENGINE_CAMERA_RECORD *)m_world->GetCamera(0);
 
