@@ -3,8 +3,8 @@
 
 #include <windows.h>
 #include "d_types.h"
-#include "ui_manager.h"
 
+class UI_MANAGER;
 struct ENGINE_CONFIG;
 struct VAPI_DISPATCH_OBJECT;
 class API2D;
@@ -55,10 +55,6 @@ extern float g_oneFloat;
 extern float g_half;
 extern int g_requestedScreen;
 extern int g_activeScreen;
-extern dword g_screenLeft;
-extern dword g_screenRight;
-extern dword g_screenTop;
-extern dword g_screenBottom;
 extern dword g_screenSwitchPending;
 extern dword g_lastFrameDelta;
 extern dword g_framesPerSecond;

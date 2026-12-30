@@ -3,6 +3,8 @@
 
 #include "d_types.h"
 
+class UI_WINDOW_BASE;
+
 class UI_MANAGER
 {
 public:
@@ -16,7 +18,7 @@ public:
     void BringToFront(int index);
     int Dispatch(int event, int wParam, int lParam);
 
-    void *m_widgets[16];
+    UI_WINDOW_BASE *m_widgets[16];
     dword m_redrawAll;
     int m_count;
     int m_active;

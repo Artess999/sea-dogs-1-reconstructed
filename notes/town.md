@@ -2632,3 +2632,12 @@ canonical `COMMON_H/game_data.h` `GAME_GOODS[32]` (stride `0x288`, start
 220 report rows and diffs match baseline (210/210 implemented, Accuracy/
 Progress 99.93%, `datacmp` 862 variables / 0 issues, `.text` parity `0x1854a`
 bytes on both sides).
+
+## Batch F UI cleanup (2026-12-30)
+
+`UI_MANAGER::m_widgets` is `UI_WINDOW_BASE *[16]`, `UI_DIALOG_WINDOW::m_frameRect` is a plain
+`RECT`, and the four `g_screenLeft..g_screenBottom` globals were unified into `RECT g_screenRect`
+at the same address (`0x1001dc08`, annotation updated). `GetRectKey`/`GetIntList` calls now use
+the RECT overloads; old casted forms in the earlier notes are superseded. No metric change:
+210/210 implemented, Accuracy/Progress 99.92%, 207 exact function rows, datacmp 0 issues,
+verExp empty, 10/10 vtables 100%.

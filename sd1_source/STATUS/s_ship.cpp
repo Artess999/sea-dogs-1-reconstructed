@@ -121,7 +121,7 @@ void CSShip::Init()
                 break;
         }
 
-        g_path->GetRectWithText("SShip", "s_rect", (int *)&m_shipRect, 0);
+        g_path->GetRectWithText("SShip", "s_rect", &m_shipRect, 0);
         STATUS_ScaleRect(&m_shipRect);
         g_path->GetKey("SShip", "s_leaking", m_textLeaking);
         g_path->GetKey("SShip", "t_HP", m_textHP);
@@ -175,8 +175,8 @@ void CSShip::Init()
             LoadTextFromFile(buffer, m_shipDesc[iShipDesc], 0x200);
         }
 
-        g_path->GetRectEx("SShip", "shipsprite_rect", (int *)&m_shipSpriteRect, g_scaleXBase, g_scaleYBase);
-        g_path->GetRectEx("SShip", "r_cannon", (int *)&m_cannonRect, g_scaleXBase, g_scaleYBase);
+        g_path->GetRectEx("SShip", "shipsprite_rect", &m_shipSpriteRect, g_scaleXBase, g_scaleYBase);
+        g_path->GetRectEx("SShip", "r_cannon", &m_cannonRect, g_scaleXBase, g_scaleYBase);
 
         memset(m_weapons, 0, sizeof(m_weapons));
         for (int iWeapon = 0; iWeapon < 3; ++iWeapon)

@@ -38,11 +38,11 @@ void UI_DIALOG_WINDOW::Create()
     m_offsetX = 0;
     m_offsetY = 0;
     m_ui2d->SetViewport(0, 0);
-    m_screenRect = *reinterpret_cast<RECT *>(&g_screenLeft);
+    m_screenRect = g_screenRect;
     m_screenSurface = TWN_CreateSurface(&m_screenRect);
     m_backgroundSurface = TWN_CreateSurface(&m_screenRect);
     m_modal = 1;
-    g_townPath->GetRectKey("MessageBox", "fon_rect", reinterpret_cast<int *>(&m_frame), g_uiScaleX, g_uiScaleY);
+    g_townPath->GetRectKey("MessageBox", "fon_rect", &m_frameRect, g_uiScaleX, g_uiScaleY);
     m_editControl = (CEdit *)TWN_CreateText("MessageBox", "EditText", m_backgroundSurface, 1, (int)TWN_WindowEditNotify,
                                             (int)this, m_ui2d);
     TWN_CreateButton("MessageBox", "lb_Yes", -1, 0, 0, 15, (int)TWN_WindowButtonNotify, (int)this, &m_slots[0], m_ui2d);

@@ -1927,3 +1927,15 @@ match baseline).
   `g_iniKeyDelim`, `g_atKeyDelim` stay the other kept string globals.
   `datacmp` 207 variables / 0 issues; rows and `.text 0x1b19a` parity
   unchanged.
+
+## Batch F UI cleanup (2026-12-30)
+
+`STATUS` path RECT calls now pass `&rect` directly; `LOCALIZED_PATH::GetRect`, `GetRectEx` and
+`GetRectWithText` take `RECT *out` and write `left/top/right/bottom` in reference order, with
+mangled `SYMBOL` markers updated (`PAH` -> `PAUtagRECT@@`). The earlier 4 `*::Init` row drops
+(`CLogBook`/`CSChest`/`CSGoods`/`CSShip`) are resolved: those rows are back at 1.0, including the
+functions under `#pragma inline_depth(0)`, because no helper call remains in the changed methods.
+`RectToIntPtr` remains in `COMMON_H/path.h` only for the shared `GetRectKey(int *)` calls in
+`STATUS/s_stuff.cpp` and `MAP/10_cmainmap2.cpp` (outside `inline_depth(0)`, inlined, rows 1.0).
+No other STATUS row, vtable, export or data variable changes: 229/229 implemented,
+Accuracy/Progress 99.97%, datacmp 0 issues, verExp empty, 12/12 vtables 100%.

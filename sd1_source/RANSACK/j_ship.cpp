@@ -50,10 +50,10 @@ void RansackShipExchange::Create()
     m_offsetY = 0;
     m_ui2d->SetViewport(0, 0);
 
-    m_screenRect = *reinterpret_cast<RECT *>(&g_screenLeft);
+    m_screenRect = g_screenRect;
     m_screenSurface = RansackCreateSurface(&m_screenRect);
     int secondSurface = RansackCreateSurface(&m_screenRect);
-    RansackBlitRect(secondSurface, m_backgroundSurface, (RECT *)&g_screenLeft, 0);
+    RansackBlitRect(secondSurface, m_backgroundSurface, &g_screenRect, 0);
     m_backgroundSurface = secondSurface;
 
     m_editHelp = (CEdit *)RansackCreateText("Common", "EditHelp", m_backgroundSurface, 0,
@@ -108,7 +108,7 @@ void RansackShipExchange::Create()
         RansackParseFormatEx("ShipExchange", buffer, m_backgroundSurface, format, 0, 0, 1, 1);
     }
 
-    g_ransackPath->GetIntList("ShipExchange", "s_rect", (int *)&m_shipRect, 0);
+    g_ransackPath->GetIntList("ShipExchange", "s_rect", &m_shipRect, 0);
     RansackScaleRect(&m_shipRect);
 
     RansackParseFormatEx("ShipExchange", "s_type", m_backgroundSurface, &m_statTexts[20], 0, 0, 1, 0);
@@ -178,7 +178,7 @@ void RansackShipExchange::Create()
     strcpy(m_prizeButtonText, "#RanShip_PrizeButCrew#");
     g_ransackPath->ResolveTemplate(m_prizeButtonText);
 
-    g_ransackPath->GetRectKey("ShipExchange", "shipsprite_rect", (int *)&m_shipSpriteRect, g_uiScaleX, g_uiScaleY);
+    g_ransackPath->GetRectKey("ShipExchange", "shipsprite_rect", &m_shipSpriteRect, g_uiScaleX, g_uiScaleY);
     g_clearTargetHullOnExit = 1;
 }
 

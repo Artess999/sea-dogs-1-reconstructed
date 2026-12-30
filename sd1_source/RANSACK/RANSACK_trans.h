@@ -30,25 +30,10 @@ public:
     UI_FORMAT_BLOCK m_titles[64];
     byte pad_8BF0[0xA2C];
 
-    union
-    {
-        RECT m_rect0;
-        int m_rect0Coords[4];
-    };
-
-    union
-    {
-        RECT m_rect1;
-        int m_rect1Coords[4];
-    };
-
+    RECT m_rect0;
+    RECT m_rect1;
     byte pad_963C[0x10];
-
-    union
-    {
-        RECT m_rectTovar;
-        int m_rectTovarCoords[4];
-    };
+    RECT m_rectTovar;
 
     int m_xShipTovarName;
     int m_xShipPrice;

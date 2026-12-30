@@ -97,9 +97,9 @@ void LoadGameWindow::Create()
     m_iconRect.right += 10;
     m_columns = (m_iconsRect.right - m_iconsRect.left) / m_iconRect.right;
     m_rows = (m_iconsRect.bottom - m_iconsRect.top) / m_iconRect.bottom;
-    g_menuPath->GetIntList("SaveGame", "savesprite_rect", (int *)&m_spriteRect);
-    g_menuPath->GetIntList("SaveGame", "FileNameRect", (int *)&m_fileNameRect);
-    g_menuPath->GetIntList("SaveGame", "FileTextRect", (int *)&m_fileTextRect);
+    g_menuPath->GetIntList("SaveGame", "savesprite_rect", &m_spriteRect);
+    g_menuPath->GetIntList("SaveGame", "FileNameRect", &m_fileNameRect);
+    g_menuPath->GetIntList("SaveGame", "FileTextRect", &m_fileTextRect);
 
     strcpy(m_deleteFormat, "#SaveTDelete#");
     g_menuPath->GetText(m_deleteFormat);

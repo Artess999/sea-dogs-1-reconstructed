@@ -2971,3 +2971,12 @@ now exposes `m_islandName[0x20]`, shared by `PLAYER` and `PLAYER_SAVE`, and
 All 196 report rows and diffs match baseline (196/196 implemented,
 Accuracy/Progress 99.87%, `datacmp` 711 variables / 0 issues, `.text` parity
 `0x1553a` bytes on both sides).
+
+## Batch F UI cleanup (2026-12-30)
+
+`UI_MANAGER::m_widgets` is `UI_WINDOW_BASE *[16]`, the `RANSACK_trans` `m_rect*Coords` unions are
+plain `RECT` fields, and `RansackPath` RECT overloads replace the `(int *)&rect` calls. The four
+`g_screenLeft..g_screenBottom` globals were unified into `RECT g_screenRect` at `0x1001a828`
+(annotation updated). `UI_DIALOG_WINDOW::m_frameRect` replaces the old union. No metric change:
+196/196 implemented, Accuracy/Progress 99.87%, 194 exact function rows, datacmp 0 issues,
+verExp empty, 10/10 vtables 100%.

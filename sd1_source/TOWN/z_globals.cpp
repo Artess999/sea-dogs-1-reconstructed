@@ -89,10 +89,7 @@ char g_readKeyDefault[4];
 char g_getKeyDefault[4];
 char g_templateDefault[4];
 
-dword g_screenLeft = 0;
-dword g_screenTop = 0;
-dword g_screenRight = 0;
-dword g_screenBottom = 0;
+RECT g_screenRect = {0, 0, 0, 0};
 dword g_transparentOverlay = 0;
 UI_MANAGER g_uiManager;
 

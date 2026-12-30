@@ -59,7 +59,7 @@ void CMainMap::Init()
         m_mapOpenImage = MapLoadImage("map_open.tga", basePrefix);
         m_cursorMode = (int)g_api->GetCursorState(0);
 
-        g_path->GetRectKey("MainMap", "map_rect", (int *)&m_mapRect, g_uiScaleX, g_uiScaleY);
+        g_path->GetRectKey("MainMap", "map_rect", RectToIntPtr(&m_mapRect), g_uiScaleX, g_uiScaleY);
         g_path->GetPoint("MainMap", "map_pos", mapCoord, g_uiScaleX, g_uiScaleY);
         m_mapPosX = (float)mapCoord[0];
         m_mapPosY = (float)mapCoord[1];

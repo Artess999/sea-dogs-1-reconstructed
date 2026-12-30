@@ -369,7 +369,7 @@ UI_MANAGER::~UI_MANAGER()
 
 void UI_MANAGER::Add(void *windowPtr)
 {
-    UI_PANEL *widget = (UI_PANEL *)windowPtr;
+    UI_PANEL *widget = static_cast<UI_PANEL *>(windowPtr);
     if (!widget)
         return;
     int i;
@@ -397,7 +397,7 @@ void UI_MANAGER::Add(void *windowPtr)
 
 int UI_MANAGER::Remove(void *windowPtr)
 {
-    UI_PANEL *widget = (UI_PANEL *)windowPtr;
+    UI_PANEL *widget = static_cast<UI_PANEL *>(windowPtr);
     if (widget && widget->Stop())
     {
         for (int i = 0; i < m_count; ++i)
@@ -419,7 +419,7 @@ int UI_MANAGER::Remove(void *windowPtr)
         int i = 0;
         do
         {
-            ((UI_PANEL *)m_widgets[i])->m_rebuild = 1;
+            m_widgets[i]->m_rebuild = 1;
             ++i;
         } while (--result);
     }
@@ -434,20 +434,20 @@ int UI_MANAGER::Update()
     MapGetCursor(&pt);
     for (int i = 0; i < m_count; ++i)
     {
-        RECT rc = ((UI_PANEL *)m_widgets[i])->m_screenRect;
-        OffsetRect(&rc, ((UI_PANEL *)m_widgets[i])->m_offsetX, ((UI_PANEL *)m_widgets[i])->m_offsetY);
+        RECT rc = m_widgets[i]->m_screenRect;
+        OffsetRect(&rc, m_widgets[i]->m_offsetX, m_widgets[i]->m_offsetY);
         if (PtInRect(&rc, pt))
         {
             if (i >= 0)
-                ((UI_PANEL *)m_widgets[i])->ProcessMessage(0xF, 0, 0);
+                m_widgets[i]->ProcessMessage(0xF, 0, 0);
             break;
         }
     }
     for (int j = m_count - 1; j >= 0; --j)
     {
         if (m_redrawAll)
-            ((UI_PANEL *)m_widgets[j])->m_redraw = 1;
-        ((UI_PANEL *)m_widgets[j])->Realize();
+            m_widgets[j]->m_redraw = 1;
+        m_widgets[j]->Realize();
     }
     m_redrawAll = 0;
     return 1;
@@ -467,9 +467,9 @@ int UI_MANAGER::MouseMove(int delta)
             target = -1;
             break;
         }
-        RECT rc = ((UI_PANEL *)m_widgets[target])->m_screenRect;
-        OffsetRect(&rc, ((UI_PANEL *)m_widgets[target])->m_offsetX, ((UI_PANEL *)m_widgets[target])->m_offsetY);
-        if (PtInRect(&rc, pt) || ((UI_PANEL *)m_widgets[target])->m_modal)
+        RECT rc = m_widgets[target]->m_screenRect;
+        OffsetRect(&rc, m_widgets[target]->m_offsetX, m_widgets[target]->m_offsetY);
+        if (PtInRect(&rc, pt) || m_widgets[target]->m_modal)
             break;
         ++target;
     }
@@ -478,7 +478,7 @@ int UI_MANAGER::MouseMove(int delta)
     if (m_active < 0 && m_pressed >= 0)
         target = m_pressed;
     if (target >= 0)
-        ((UI_PANEL *)m_widgets[target])->Execute(delta);
+        m_widgets[target]->Execute(delta);
     return 1;
 }
 
@@ -486,7 +486,7 @@ int UI_MANAGER::Notify(void *message)
 {
     int widgetCount = m_count;
     for (int i = widgetCount - 1; i >= 0; --i)
-        ((UI_PANEL *)m_widgets[i])->ProcessMessage((LPBYTE)message);
+        m_widgets[i]->ProcessMessage((LPBYTE)message);
     return 1;
 }
 
@@ -496,9 +496,9 @@ void UI_MANAGER::BringToFront(int index)
         return;
     if (index >= m_count)
         return;
-    if (((UI_PANEL *)m_widgets[0])->m_modal)
+    if (m_widgets[0]->m_modal)
         return;
-    UI_PANEL *target = (UI_PANEL *)m_widgets[index];
+    UI_PANEL *target = m_widgets[index];
     if (!target->m_canBringToFront)
         return;
     for (int i = 0; i < m_count; ++i)
@@ -534,10 +534,10 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                 index = -1;
                 break;
             }
-            UI_PANEL *w = (UI_PANEL *)m_widgets[index];
+            UI_PANEL *w = m_widgets[index];
             RECT rc = w->m_screenRect;
             OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-            if (PtInRect(&rc, pt) || ((UI_PANEL *)m_widgets[index])->m_modal)
+            if (PtInRect(&rc, pt) || m_widgets[index]->m_modal)
                 break;
             ++index;
         }
@@ -551,11 +551,11 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
         hit = m_active;
     if (m_active < 0 && m_pressed >= 0 && event != WM_MOUSEMOVE)
         hit = m_pressed;
-    if (((UI_PANEL *)m_widgets[0])->m_modal && hit != 0)
+    if (m_widgets[0]->m_modal && hit != 0)
         return 1;
     if (hit >= 0)
     {
-        ((UI_PANEL *)m_widgets[hit])->ProcessMessage(event, wParam, lParam);
+        m_widgets[hit]->ProcessMessage(event, wParam, lParam);
     }
     switch (event)
     {
@@ -570,10 +570,10 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                     index = -1;
                     break;
                 }
-                UI_PANEL *w = (UI_PANEL *)m_widgets[index];
+                UI_PANEL *w = m_widgets[index];
                 RECT rc = w->m_screenRect;
                 OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-                if (PtInRect(&rc, pt) || ((UI_PANEL *)m_widgets[index])->m_modal)
+                if (PtInRect(&rc, pt) || m_widgets[index]->m_modal)
                     break;
                 ++index;
             }
@@ -587,10 +587,10 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                     index = -1;
                     break;
                 }
-                UI_PANEL *w = (UI_PANEL *)m_widgets[index];
+                UI_PANEL *w = m_widgets[index];
                 RECT rc = w->m_screenRect;
                 OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-                if (PtInRect(&rc, pt) || ((UI_PANEL *)m_widgets[index])->m_modal)
+                if (PtInRect(&rc, pt) || m_widgets[index]->m_modal)
                     break;
                 ++index;
             }

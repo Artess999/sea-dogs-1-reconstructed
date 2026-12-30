@@ -1603,13 +1603,7 @@ char g_minusSign[4];
 // GLOBAL: TOWN 0x1001dbe8
 void * g_fleetShips[8];
 // GLOBAL: TOWN 0x1001dc08
-dword g_screenLeft;
-// GLOBAL: TOWN 0x1001dc0c
-dword g_screenTop;
-// GLOBAL: TOWN 0x1001dc10
-dword g_screenRight;
-// GLOBAL: TOWN 0x1001dc14
-dword g_screenBottom;
+RECT g_screenRect;
 // GLOBAL: TOWN 0x1001dc18
 dword g_priceModifier;
 // GLOBAL: TOWN 0x1001dc1c

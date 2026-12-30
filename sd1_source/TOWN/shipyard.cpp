@@ -73,11 +73,11 @@ void TWN_SHIPYARD::Create()
     m_offsetY = 0;
     m_ui2d->SetViewport(0, 0);
 
-    m_screenRect = *reinterpret_cast<RECT *>(&g_screenLeft);
+    m_screenRect = g_screenRect;
 
     m_screenSurface = TWN_CreateSurface(&m_screenRect);
     int secondSurface = TWN_CreateSurface(&m_screenRect);
-    TWN_BlitRect(secondSurface, m_backgroundSurface, reinterpret_cast<RECT *>(&g_screenLeft), 0);
+    TWN_BlitRect(secondSurface, m_backgroundSurface, &g_screenRect, 0);
     g_api2d->ReleaseSprite(m_backgroundSurface);
     m_backgroundSurface = secondSurface;
 
@@ -192,8 +192,8 @@ void TWN_SHIPYARD::Create()
         }
     }
 
-    g_townPath->GetRectKey("ShipYard", "r_cannon", reinterpret_cast<int *>(&m_rCannonRect), g_uiScaleX, g_uiScaleY);
-    g_townPath->GetIntList("ShipYard", "s_rect", reinterpret_cast<int *>(&m_shipRect), 0);
+    g_townPath->GetRectKey("ShipYard", "r_cannon", &m_rCannonRect, g_uiScaleX, g_uiScaleY);
+    g_townPath->GetIntList("ShipYard", "s_rect", &m_shipRect, 0);
     TWN_ScaleRect(&m_shipRect);
 
     TWN_ParseFormatEx("ShipYard", "s_class", m_backgroundSurface, &m_statDescs[0], 0, 0, 0, 0);
@@ -259,8 +259,7 @@ void TWN_SHIPYARD::Create()
         for (int i = 0; i < 3; ++i)
         {
             sprintf(Buffer, "r_weapon%d", i);
-            g_townPath->GetRectKey("ShipYard", Buffer, reinterpret_cast<int *>(&m_weaponRects[i]), g_uiScaleX,
-                                   g_uiScaleY);
+            g_townPath->GetRectKey("ShipYard", Buffer, &m_weaponRects[i], g_uiScaleX, g_uiScaleY);
             sprintf(m_weapons[i].m_name, "#ShipYardWeapon%d#", i);
             g_townPath->ResolveTemplate(m_weapons[i].m_name);
             g_townPath->GetText(m_weapons[i].m_name);
@@ -311,8 +310,7 @@ void TWN_SHIPYARD::Create()
                           &m_editLayout, reinterpret_cast<int>(TWN_NoopCallback), reinterpret_cast<int>(this)));
     m_scroll->SetPageSize(m_editShip->m_visibleLines);
 
-    g_townPath->GetRectKey("ShipYard", "shipsprite_rect", reinterpret_cast<int *>(&m_shipSpriteRect), g_uiScaleX,
-                           g_uiScaleY);
+    g_townPath->GetRectKey("ShipYard", "shipsprite_rect", &m_shipSpriteRect, g_uiScaleX, g_uiScaleY);
     g_townPath->GetKey("ShipYard", "ShipYardBoatWelcome", m_boatWelcome);
 
     int count = 0;

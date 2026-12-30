@@ -168,9 +168,9 @@ void CSGoods::Init()
         STATUS_CreateLabel("SGoods", "s_MaxWeight", -1, &m_labelMaxWeight, 0, 0, 1, 0);
         STATUS_CreateLabel("SGoods", "s_TotalWeight", -1, &m_labelTotalWeight, 0, 0, 1, 0);
 
-        g_path->GetRectWithText("SGoods", "rect_0", (int *)&m_rect0, 0);
+        g_path->GetRectWithText("SGoods", "rect_0", &m_rect0, 0);
         STATUS_ScaleRect(&m_rect0);
-        g_path->GetRectWithText("SGoods", "rect_1", (int *)&m_rect1, 0);
+        g_path->GetRectWithText("SGoods", "rect_1", &m_rect1, 0);
         STATUS_ScaleRect(&m_rect1);
 
         for (int templateIndex = 0; templateIndex < 10; ++templateIndex)
@@ -363,7 +363,7 @@ void CSGoods::DrawTovars()
         if (m_goodVisibleCount > 0 && m_selectedIndex >= 0)
         {
             RECT iconRect;
-            g_path->GetRectEx("SGoods", "rect_tovar", (int *)&iconRect, g_scaleXBase, g_scaleYBase);
+            g_path->GetRectEx("SGoods", "rect_tovar", &iconRect, g_scaleXBase, g_scaleYBase);
             BlitImage(m_canvasSurface, m_goods[m_goodIndexList[m_selectedIndex]].m_image, &iconRect, 0, 0, 0);
         }
         m_redraw = 1;

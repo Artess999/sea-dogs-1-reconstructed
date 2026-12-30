@@ -31,7 +31,6 @@
 #include "ui_controls.h"
 
 #include "ui_2d.h"
-#include "ui_manager.h"
 
 struct MAP_EDITBOX_LAYOUT
 {
@@ -49,6 +48,7 @@ struct MAP_EDITBOX_LAYOUT
 
 #define UI_PANEL_CONCRETE
 #include "ui_panel.h"
+#include "MAP_ui_manager.h"
 #include "ui_globals.h"
 #undef UI_PANEL_CONCRETE
 

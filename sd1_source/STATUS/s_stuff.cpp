@@ -72,7 +72,7 @@ void CSStuff::Init()
         BlitImage(m_backgroundSurface, g_faceImage, &rc, 0, 0, 0);
 
         STATUS_CreateLabel("SStuff", "s_CrewNum", m_canvasSurface, &m_labelCrewNum, 0, 0, 1, 0);
-        g_path->GetRectEx("SStuff", "rect_crew", (int *)&rc, g_scaleXBase, g_scaleYBase);
+        g_path->GetRectEx("SStuff", "rect_crew", &rc, g_scaleXBase, g_scaleYBase);
         int crewIcon = LoadCachedImage("crew_icon.tga", g_texturePath);
         BlitImageRect(m_backgroundSurface, crewIcon, &rc, 0);
 
@@ -120,7 +120,7 @@ void CSStuff::Init()
         g_path->GetKey("SStuff", "t_CrewFire", m_textCrewFire);
         g_path->GetKey("SStuff", "t_CrewPrice", m_textCrewPrice);
 
-        g_path->GetRectEx("SStuff", "Officers_rect", (int *)&m_officerRect, g_scaleXBase, g_scaleYBase);
+        g_path->GetRectEx("SStuff", "Officers_rect", &m_officerRect, g_scaleXBase, g_scaleYBase);
         STATUS_CreateLabel("SStuff", "s_OfficerName", m_backgroundSurface, &m_labelOfficerName, 0, 0, 1, 0);
         STATUS_CreateLabel("SStuff", "s_OfficerType", m_backgroundSurface, &m_labelOfficerType, 0, 0, 1, 0);
         STATUS_CreateLabel("SStuff", "s_OfficerRank", m_backgroundSurface, &m_labelOfficerRank, 0, 0, 1, 0);
@@ -148,14 +148,14 @@ void CSStuff::Init()
         }
 
         m_officerFirst = 0;
-        g_path->GetRect("SStuff", "gerb_rect", (int *)&rc);
+        g_path->GetRect("SStuff", "gerb_rect", &rc);
         STATUS_LABEL_DESC gerbLabel;
         STATUS_CreateLabel("SStuff", "s_GerbName", m_backgroundSurface, &gerbLabel, 0, 0, 1, 0);
 
         m_editOfficer = STATUS_CreateEdit("SStuff", "EditOfficer", m_backgroundSurface, 0, (int)OfficerEditCallback,
                                           this, m_wrapper);
 
-        g_path->GetRectEx("SStuff", "skills_rect", (int *)&m_skillsRect, g_scaleXBase, g_scaleYBase);
+        g_path->GetRectEx("SStuff", "skills_rect", &m_skillsRect, g_scaleXBase, g_scaleYBase);
         g_path->GetPair("SStuff", "skill_dxdy", m_skillDxDy);
         g_path->GetPairScaled("SStuff", "skill_start", m_skillStartPos, g_scaleXBase, g_scaleYBase);
         g_path->GetPairScaled("SStuff", "skill_estart", m_skillEStartPos, g_scaleXBase, g_scaleYBase);
@@ -165,7 +165,7 @@ void CSStuff::Init()
                             m_wrapper);
         STATUS_CreateButton("SStuff", "lb_SkillDel", -1, 14, 0, buttonFlags, (int)ButtonCallback, this, &m_buttons[14],
                             m_wrapper);
-        g_path->GetRectKey("SStuff", "white_rect", (int *)&m_whiteRect, g_scaleXBase, g_scaleYBase);
+        g_path->GetRectKey("SStuff", "white_rect", RectToIntPtr(&m_whiteRect), g_scaleXBase, g_scaleYBase);
         g_path->GetPair("SStuff", "p_SkillAdd", m_skillAddPos);
         g_path->GetPair("SStuff", "p_SkillDel", m_skillDelPos);
         m_buttons[14].m_control->SetEnabled(0);
@@ -388,7 +388,7 @@ void CSStuff::DrawSkills()
 
 void CSStuff::DrawOfficers()
 {
-    g_path->GetRectKey("SStuff", "Officer_rect", (int *)&m_editOfficer->m_rect, g_scaleXBase, g_scaleYBase);
+    g_path->GetRectKey("SStuff", "Officer_rect", RectToIntPtr(&m_editOfficer->m_rect), g_scaleXBase, g_scaleYBase);
     int rowHeight;
     sscanf(g_path->GetString("SStuff", "dy_officer"), "%d", &rowHeight);
     BlitRect(m_canvasSurface, m_backgroundSurface, &m_officerRect, 0, 0, 0);

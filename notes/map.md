@@ -3408,3 +3408,11 @@ on both sides, `TimeSet`/`TimeUpdate` 100%, `datacmp` 749 variables / 0 issues.
   `const char[]` `GLOBAL` arrays (reference `.rdata` placement; matching
   reference bytes). `datacmp` 193 variables / 0 issues; rows and `.text 0x1912a` parity
   unchanged.
+
+## Batch F UI cleanup (2026-12-30)
+
+MAP keeps its own `UI_MANAGER` definition in `MAP/MAP_ui_manager.h` with `UI_PANEL *m_widgets[16]`
+because MAP panels use `UI_PANEL` while MENU/TOWN/RANSACK windows use `UI_WINDOW_BASE`; the six
+helper casts in `6_2dhelpers.cpp` are gone. `ui_globals.h` forward-declares `UI_MANAGER`.
+`CMainMap::Init` uses `RectToIntPtr(&m_mapRect)` for the path call. No metric change: 199/199
+implemented, Accuracy/Progress 99.89%, 195 exact rows, datacmp 0 issues, 9/9 vtables 100%.

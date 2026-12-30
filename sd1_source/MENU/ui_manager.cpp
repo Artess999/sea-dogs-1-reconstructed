@@ -14,17 +14,18 @@ UI_MANAGER::~UI_MANAGER()
 
 void UI_MANAGER::Add(void *widget)
 {
-    if (!widget)
+    UI_WINDOW_BASE *widgetBase = static_cast<UI_WINDOW_BASE *>(widget);
+    if (!widgetBase)
         return;
 
     int i;
     for (i = 0; i < m_count; ++i)
     {
-        if (m_widgets[i] == widget)
+        if (m_widgets[i] == widgetBase)
         {
             for (int j = i - 1; j >= 0; --j)
                 m_widgets[j + 1] = m_widgets[j];
-            m_widgets[0] = widget;
+            m_widgets[0] = widgetBase;
             m_active = 0;
             m_pressed = 0;
             return;
@@ -33,9 +34,9 @@ void UI_MANAGER::Add(void *widget)
     for (int j = m_count - 1; j >= 0; --j)
         m_widgets[j + 1] = m_widgets[j];
     int old = m_count;
-    m_widgets[0] = widget;
+    m_widgets[0] = widgetBase;
     m_count = old + 1;
-    reinterpret_cast<UI_WINDOW_BASE *>(widget)->Show();
+    widgetBase->Show();
     m_active = 0;
     m_pressed = 0;
 }
@@ -44,12 +45,12 @@ int UI_MANAGER::Remove(void *widget)
 {
     if (widget)
     {
-        UI_WINDOW_BASE *w = reinterpret_cast<UI_WINDOW_BASE *>(widget);
+        UI_WINDOW_BASE *w = static_cast<UI_WINDOW_BASE *>(widget);
         if (w->Activate())
         {
             for (int i = 0; i < m_count; ++i)
             {
-                if (m_widgets[i] == widget)
+                if (m_widgets[i] == w)
                 {
                     m_active = 0;
                     m_pressed = 0;
@@ -67,7 +68,7 @@ int UI_MANAGER::Remove(void *widget)
         int i = 0;
         do
         {
-            reinterpret_cast<UI_WINDOW_BASE *>(m_widgets[i])->m_refresh = 1;
+            m_widgets[i]->m_refresh = 1;
             ++i;
         } while (--result);
     }
@@ -82,21 +83,21 @@ int UI_MANAGER::Update()
     GetMenuCursorPos(&pt);
     for (int i = 0; i < m_count; ++i)
     {
-        UI_WINDOW_BASE *w = reinterpret_cast<UI_WINDOW_BASE *>(m_widgets[i]);
+        UI_WINDOW_BASE *w = m_widgets[i];
         RECT rc = w->m_screenRect;
         OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
         if (PtInRect(&rc, pt))
         {
             if (i >= 0)
-                reinterpret_cast<UI_WINDOW_BASE *>(m_widgets[i])->Input(15, 0, 0);
+                m_widgets[i]->Input(15, 0, 0);
             break;
         }
     }
     for (int j = m_count - 1; j >= 0; --j)
     {
         if (m_redrawAll)
-            reinterpret_cast<UI_WINDOW_BASE *>(m_widgets[j])->m_redraw = 1;
-        reinterpret_cast<UI_WINDOW_BASE *>(m_widgets[j])->Update();
+            m_widgets[j]->m_redraw = 1;
+        m_widgets[j]->Update();
     }
     m_redrawAll = 0;
     return 1;
@@ -116,10 +117,10 @@ int UI_MANAGER::MouseMove(int delta)
             target = -1;
             break;
         }
-        UI_WINDOW_BASE *w = reinterpret_cast<UI_WINDOW_BASE *>(m_widgets[target]);
+        UI_WINDOW_BASE *w = m_widgets[target];
         RECT rc = w->m_screenRect;
         OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-        if (PtInRect(&rc, pt) || reinterpret_cast<UI_WINDOW_BASE *>(m_widgets[target])->m_modal)
+        if (PtInRect(&rc, pt) || m_widgets[target]->m_modal)
             break;
         ++target;
     }
@@ -129,7 +130,7 @@ int UI_MANAGER::MouseMove(int delta)
         target = m_pressed;
     if (target >= 0)
     {
-        reinterpret_cast<UI_WINDOW_BASE *>(m_widgets[target])->MouseMove(delta);
+        m_widgets[target]->MouseMove(delta);
     }
     return 1;
 }
@@ -139,7 +140,7 @@ int UI_MANAGER::Notify(void *message)
     int n = m_count;
     for (int i = n - 1; i >= 0; --i)
     {
-        UI_WINDOW_BASE *w = reinterpret_cast<UI_WINDOW_BASE *>(m_widgets[i]);
+        UI_WINDOW_BASE *w = m_widgets[i];
         w->OnNotify(message);
     }
     return 1;
@@ -151,10 +152,10 @@ void UI_MANAGER::BringToFront(int index)
         return;
     if (index >= m_count)
         return;
-    if (reinterpret_cast<UI_WINDOW_BASE *>(m_widgets[0])->m_modal)
+    if (m_widgets[0]->m_modal)
         return;
-    void *target = m_widgets[index];
-    if (!reinterpret_cast<UI_WINDOW_BASE *>(target)->m_canBringToFront)
+    UI_WINDOW_BASE *target = m_widgets[index];
+    if (!target->m_canBringToFront)
         return;
     for (int i = 0; i < m_count; ++i)
     {
@@ -189,10 +190,10 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                 index = -1;
                 break;
             }
-            UI_WINDOW_BASE *w = reinterpret_cast<UI_WINDOW_BASE *>(m_widgets[index]);
+            UI_WINDOW_BASE *w = m_widgets[index];
             RECT rc = w->m_screenRect;
             OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-            if (PtInRect(&rc, pt) || reinterpret_cast<UI_WINDOW_BASE *>(m_widgets[index])->m_modal)
+            if (PtInRect(&rc, pt) || m_widgets[index]->m_modal)
                 break;
             ++index;
         }
@@ -206,10 +207,10 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
         hit = m_active;
     if (m_active < 0 && m_pressed >= 0 && event != WM_MOUSEMOVE)
         hit = m_pressed;
-    if (reinterpret_cast<UI_WINDOW_BASE *>(m_widgets[0])->m_modal && hit != 0)
+    if (m_widgets[0]->m_modal && hit != 0)
         return 1;
     if (hit >= 0)
-        reinterpret_cast<UI_WINDOW_BASE *>(m_widgets[hit])->Input(event, wParam, lParam);
+        m_widgets[hit]->Input(event, wParam, lParam);
     switch (event)
     {
         case WM_LBUTTONDOWN:
@@ -223,10 +224,10 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                     index = -1;
                     break;
                 }
-                UI_WINDOW_BASE *w = reinterpret_cast<UI_WINDOW_BASE *>(m_widgets[index]);
+                UI_WINDOW_BASE *w = m_widgets[index];
                 RECT rc = w->m_screenRect;
                 OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-                if (PtInRect(&rc, pt) || reinterpret_cast<UI_WINDOW_BASE *>(m_widgets[index])->m_modal)
+                if (PtInRect(&rc, pt) || m_widgets[index]->m_modal)
                     break;
                 ++index;
             }
@@ -240,10 +241,10 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                     index = -1;
                     break;
                 }
-                UI_WINDOW_BASE *w = reinterpret_cast<UI_WINDOW_BASE *>(m_widgets[index]);
+                UI_WINDOW_BASE *w = m_widgets[index];
                 RECT rc = w->m_screenRect;
                 OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-                if (PtInRect(&rc, pt) || reinterpret_cast<UI_WINDOW_BASE *>(m_widgets[index])->m_modal)
+                if (PtInRect(&rc, pt) || m_widgets[index]->m_modal)
                     break;
                 ++index;
             }

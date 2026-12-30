@@ -55,10 +55,10 @@ void RansackTransfer::Create()
     m_offsetX = 0;
     m_offsetY = 0;
     m_ui2d->SetViewport(0, 0);
-    m_screenRect = *reinterpret_cast<RECT *>(&g_screenLeft);
+    m_screenRect = g_screenRect;
     m_screenSurface = RansackCreateSurface(&m_screenRect);
     int secondSurface = RansackCreateSurface(&m_screenRect);
-    RansackBlitRect(secondSurface, m_backgroundSurface, reinterpret_cast<RECT *>(&g_screenLeft), 0);
+    RansackBlitRect(secondSurface, m_backgroundSurface, &g_screenRect, 0);
     m_backgroundSurface = secondSurface;
     m_showFoundFlag = 1;
     RansackParseFormat("Transfer", "title0", m_backgroundSurface, &m_titles[63]);
@@ -114,7 +114,7 @@ void RansackTransfer::Create()
     RansackLoadLayoutRect("Transfer", "ramka", -1, 0, 0, m_backgroundSurface, 0);
     RansackLoadLayoutRect("Transfer", "ramka_tavern", -1, 0, 0, m_backgroundSurface, 0);
     RansackLoadLayoutRect("Transfer", "ramka_ship", -1, 0, 0, m_backgroundSurface, 0);
-    g_ransackPath->GetRectKey("Transfer", "rect_tovar", m_rectTovarCoords, g_uiScaleX, g_uiScaleY);
+    g_ransackPath->GetRectKey("Transfer", "rect_tovar", &m_rectTovar, g_uiScaleX, g_uiScaleY);
 
     m_editShipTovars = (CEdit *)RansackCreateText("Transfer", "EditShipTovars", m_backgroundSurface, 2,
                                                   (int)RansackTransferListNotify, (int)this, m_ui2d);
@@ -215,8 +215,8 @@ void RansackTransfer::Create()
                                                     (int)RansackTransferShipDescNotify, (int)this, m_ui2d);
         m_editShopDesc = (CEdit *)RansackCreateText("Transfer", "EditShopSName", m_backgroundSurface, 0,
                                                     (int)RansackTransferShopDescNotify, (int)this, m_ui2d);
-        g_ransackPath->GetRectKey("Transfer", "rect_0", m_rect0Coords, g_uiScaleX, g_uiScaleY);
-        g_ransackPath->GetRectKey("Transfer", "rect_1", m_rect1Coords, g_uiScaleX, g_uiScaleY);
+        g_ransackPath->GetRectKey("Transfer", "rect_0", &m_rect0, g_uiScaleX, g_uiScaleY);
+        g_ransackPath->GetRectKey("Transfer", "rect_1", &m_rect1, g_uiScaleX, g_uiScaleY);
         for (int i = 0; i < 10; ++i)
         {
             sprintf(Buffer, "t_%d", i);

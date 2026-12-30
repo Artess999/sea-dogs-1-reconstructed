@@ -43,11 +43,11 @@ void UI_DIALOG_WINDOW::Create()
     m_offsetX = 0;
     m_offsetY = 0;
     m_ui2d->SetViewport(0, 0);
-    m_screenRect = *reinterpret_cast<RECT *>(&g_screenLeft);
+    m_screenRect = g_screenRect;
     m_screenSurface = RansackCreateSurface(&m_screenRect);
     m_backgroundSurface = RansackCreateSurface(&m_screenRect);
     m_modal = 1;
-    g_ransackPath->GetRectKey("MessageBox", "fon_rect", m_frame, g_uiScaleX, g_uiScaleY);
+    g_ransackPath->GetRectKey("MessageBox", "fon_rect", &m_frameRect, g_uiScaleX, g_uiScaleY);
     m_editControl = (CEdit *)RansackCreateText("MessageBox", "EditText", m_backgroundSurface, 1,
                                                (int)RansackWindowEditNotify, (int)this, m_ui2d);
     RansackCreateButton("MessageBox", "lb_Yes", -1, 0, 0, 15, (int)RansackWindowButtonNotify, (int)this, &m_slots[0],

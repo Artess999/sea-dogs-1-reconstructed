@@ -52,18 +52,7 @@ public:
     dword m_refresh;
     dword unk_040;
 
-    union
-    {
-        RECT m_screenRect;
-
-        struct
-        {
-            LONG m_rectLeft;
-            LONG m_rectTop;
-            LONG m_rectRight;
-            LONG m_rectBottom;
-        };
-    };
+    RECT m_screenRect;
 
     dword m_canBringToFront;
     dword m_modal;
@@ -113,11 +102,7 @@ public:
     CEdit *m_editControl;
     int m_frameImage;
 
-    union
-    {
-        RECT m_frameRect;
-        int m_frame[4];
-    };
+    RECT m_frameRect;
 
     dword m_callbackData;
     dword m_dialogFlags;

@@ -95,11 +95,11 @@ void CLogBook::Init()
                 break;
         }
 
-        g_path->GetRectEx("LogBook", "rect_spanish", (int *)&m_nationRects[0], g_scaleXBase, g_scaleYBase);
-        g_path->GetRectEx("LogBook", "rect_english", (int *)&m_nationRects[1], g_scaleXBase, g_scaleYBase);
-        g_path->GetRectEx("LogBook", "rect_france", (int *)&m_nationRects[2], g_scaleXBase, g_scaleYBase);
-        g_path->GetRectEx("LogBook", "rect_pirate", (int *)&m_nationRects[3], g_scaleXBase, g_scaleYBase);
-        g_path->GetRectEx("LogBook", "rect_civil", (int *)&m_nationRects[4], g_scaleXBase, g_scaleYBase);
+        g_path->GetRectEx("LogBook", "rect_spanish", &m_nationRects[0], g_scaleXBase, g_scaleYBase);
+        g_path->GetRectEx("LogBook", "rect_english", &m_nationRects[1], g_scaleXBase, g_scaleYBase);
+        g_path->GetRectEx("LogBook", "rect_france", &m_nationRects[2], g_scaleXBase, g_scaleYBase);
+        g_path->GetRectEx("LogBook", "rect_pirate", &m_nationRects[3], g_scaleXBase, g_scaleYBase);
+        g_path->GetRectEx("LogBook", "rect_civil", &m_nationRects[4], g_scaleXBase, g_scaleYBase);
         STATUS_GetIniRect("LogBook", "ramka", -1, 0, 0, m_backgroundSurface, 0);
     }
     catch (int errorCode)

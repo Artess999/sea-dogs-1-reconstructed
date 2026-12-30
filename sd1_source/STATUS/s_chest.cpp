@@ -268,7 +268,7 @@ void CSChest::Init()
         m_editInvText->SetLineHeight(m_editInvText->m_lineHeight - 1);
         m_scroll->SetPageSize(m_editInventory->m_visibleLines);
         m_scroll->SetRange(0, 0, m_inventoryCount);
-        g_path->GetRectEx("SChest", "inv_pict_rect", (int *)&m_inventoryPictRect, g_scaleXBase, g_scaleYBase);
+        g_path->GetRectEx("SChest", "inv_pict_rect", &m_inventoryPictRect, g_scaleXBase, g_scaleYBase);
     }
     catch (int errorCode)
     {

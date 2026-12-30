@@ -61,13 +61,7 @@ int g_currentSurface;
 // GLOBAL: RANSACK 0x10019c38
 char g_assetDelimiter;
 // GLOBAL: RANSACK 0x1001a828
-dword g_screenLeft;
-// GLOBAL: RANSACK 0x1001a82c
-dword g_screenTop;
-// GLOBAL: RANSACK 0x1001a830
-dword g_screenRight;
-// GLOBAL: RANSACK 0x1001a834
-dword g_screenBottom;
+RECT g_screenRect;
 // GLOBAL: RANSACK 0x1001a838
 dword g_shadowImage;
 // GLOBAL: RANSACK 0x1001a840

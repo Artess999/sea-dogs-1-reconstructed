@@ -39,14 +39,14 @@ void TWN_TRADE::Create()
     m_ui2d = new UI_2D(g_api, 0);
     m_backgroundSurface = TWN_CreateImage(g_townPath->GetKey("Trade", "background"), g_pathPrefix);
 
-    m_screenRect = *reinterpret_cast<RECT *>(&g_screenLeft);
+    m_screenRect = g_screenRect;
     m_offsetX = 0;
     m_offsetY = 0;
     m_ui2d->SetViewport(0, 0);
 
     m_screenSurface = TWN_CreateSurface(&m_screenRect);
     int newSurface = TWN_CreateSurface(&m_screenRect);
-    TWN_BlitRect(newSurface, m_backgroundSurface, reinterpret_cast<RECT *>(&g_screenLeft), 0);
+    TWN_BlitRect(newSurface, m_backgroundSurface, &g_screenRect, 0);
     g_api2d->ReleaseSprite(m_backgroundSurface);
     m_backgroundSurface = newSurface;
 
@@ -111,7 +111,7 @@ void TWN_TRADE::Create()
     m_editChars->SetText(g_emptyCharsText);
 
     TWN_LoadLayoutRect("Trade", "ramka", -1, 0, 0, m_backgroundSurface, 0);
-    g_townPath->GetRectKey("Trade", "rect_tovar", reinterpret_cast<int *>(&m_rectTovar), g_uiScaleX, g_uiScaleY);
+    g_townPath->GetRectKey("Trade", "rect_tovar", &m_rectTovar, g_uiScaleX, g_uiScaleY);
     TWN_LoadLayoutRect("Trade", "ramka_tavern", -1, 0, 0, m_backgroundSurface, 0);
     TWN_LoadLayoutRect("Trade", "ramka_ship", -1, 0, 0, m_backgroundSurface, 0);
 
@@ -160,9 +160,9 @@ void TWN_TRADE::Create()
     m_editShopName = reinterpret_cast<CEdit *>(
         TWN_CreateText("Trade", "EditShopName", m_backgroundSurface, 0, textCallback, owner, m_ui2d));
 
-    g_townPath->GetRectKey("Trade", "rect_0", reinterpret_cast<int *>(&m_rect0), g_uiScaleX, g_uiScaleY);
-    g_townPath->GetRectKey("Trade", "rect_1", reinterpret_cast<int *>(&m_rect1), g_uiScaleX, g_uiScaleY);
-    g_townPath->GetRectKey("Trade", "rect_2", reinterpret_cast<int *>(&m_rect2), g_uiScaleX, g_uiScaleY);
+    g_townPath->GetRectKey("Trade", "rect_0", &m_rect0, g_uiScaleX, g_uiScaleY);
+    g_townPath->GetRectKey("Trade", "rect_1", &m_rect1, g_uiScaleX, g_uiScaleY);
+    g_townPath->GetRectKey("Trade", "rect_2", &m_rect2, g_uiScaleX, g_uiScaleY);
 
     for (int t = 0; t < 10; ++t)
     {

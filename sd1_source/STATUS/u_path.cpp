@@ -385,7 +385,7 @@ void LOCALIZED_PATH::GetRectKey(const char *app, const char *key, int *out, floa
     out[3] = (int)(out[3] * sy);
 }
 
-void LOCALIZED_PATH::GetRect(const char *app, const char *key, int *out)
+void LOCALIZED_PATH::GetRect(const char *app, const char *key, RECT *out)
 {
     char *tmp = m_key;
     GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
@@ -416,13 +416,13 @@ void LOCALIZED_PATH::GetRect(const char *app, const char *key, int *out)
 
     int left, top, width, height;
     sscanf(tmp, g_strFormatInt4_0, &left, &top, &width, &height);
-    out[0] = left;
-    out[1] = top;
-    out[2] = width + left;
-    out[3] = height + top;
+    out->left = left;
+    out->top = top;
+    out->right = width + left;
+    out->bottom = height + top;
 }
 
-void LOCALIZED_PATH::GetRectEx(const char *app, const char *key, int *out, float sx, float sy)
+void LOCALIZED_PATH::GetRectEx(const char *app, const char *key, RECT *out, float sx, float sy)
 {
     char *tmp = m_key;
     GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
@@ -453,13 +453,13 @@ void LOCALIZED_PATH::GetRectEx(const char *app, const char *key, int *out, float
 
     int left, top, width, height;
     sscanf(tmp, g_strFormatInt4_0, &left, &top, &width, &height);
-    out[0] = (int)((double)left * sx);
-    out[1] = (int)((double)top * sy);
-    out[2] = (int)((double)(width + left) * sx);
-    out[3] = (int)((double)(height + top) * sy);
+    out->left = (int)((double)left * sx);
+    out->top = (int)((double)top * sy);
+    out->right = (int)((double)(width + left) * sx);
+    out->bottom = (int)((double)(height + top) * sy);
 }
 
-void LOCALIZED_PATH::GetRectWithText(const char *app, const char *key, int *out, char *extra)
+void LOCALIZED_PATH::GetRectWithText(const char *app, const char *key, RECT *out, char *extra)
 {
     char *tmp = m_key;
     GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
@@ -490,10 +490,10 @@ void LOCALIZED_PATH::GetRectWithText(const char *app, const char *key, int *out,
 
     int left, top, width, height;
     sscanf(tmp, "%d,%d,%d,%d,%s", &left, &top, &width, &height, extra);
-    out[0] = left;
-    out[1] = top;
-    out[2] = width + left;
-    out[3] = height + top;
+    out->left = left;
+    out->top = top;
+    out->right = width + left;
+    out->bottom = height + top;
 }
 
 int LOCALIZED_PATH::GetPair(const char *app, const char *key, int *out)

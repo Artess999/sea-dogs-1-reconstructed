@@ -19,7 +19,17 @@ public:
     char *GetKey(const char *app, const char *key);
     void GetKeyInto(const char *app, const char *key, char *source);
     void GetRectKey(const char *app, const char *key, int *out, float scaleX, float scaleY);
+
+    __forceinline void GetRectKey(const char *app, const char *key, RECT *out, const float &scaleX, const float &scaleY)
+    {
+        GetRectKey(app, key, reinterpret_cast<int *>(out), scaleX, scaleY);
+    }
     void GetIntList(const char *app, const char *key, int *out, int trailingDest);
+
+    __forceinline void GetIntList(const char *app, const char *key, RECT *out, int trailingDest)
+    {
+        GetIntList(app, key, reinterpret_cast<int *>(out), trailingDest);
+    }
 
     char m_dir[0x100];
     char m_value[0x1000];

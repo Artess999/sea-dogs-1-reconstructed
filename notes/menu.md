@@ -320,3 +320,10 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   residue.
 - Naming recheck unchanged: `?ResolveApp@MenuPath@@QAEPBDPBDPAD@Z`; no reference
   MENU DLL string mentions the method or locals.
+
+## Batch F UI cleanup (2026-12-30)
+
+`UI_MANAGER::m_widgets` is `UI_WINDOW_BASE *[16]` (no casts in `ui_manager.cpp`), and the
+`GetIntList`/`GetInt`/`GetPoint` RECT/POINT overloads replace the casted calls in the save-game and
+options windows. No metric change: 241/241 implemented, Accuracy/Progress 99.89%, 238 exact rows,
+datacmp 0 issues, verExp empty, 14/14 vtables 100%.

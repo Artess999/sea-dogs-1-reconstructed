@@ -22,10 +22,7 @@ float g_scaleX = 1.0f;
 float g_scaleY = 1.0f;
 int g_currentSurface = -1;
 
-dword g_screenLeft = 0;
-dword g_screenTop = 0;
-dword g_screenRight = 0;
-dword g_screenBottom = 0;
+RECT g_screenRect = {0, 0, 0, 0};
 dword g_shadowImage = 0;
 dword g_whiteImage = 0;
 WORLD_DATA *g_worldData = 0;

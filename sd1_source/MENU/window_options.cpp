@@ -139,10 +139,10 @@ void OptionsWindow::Create()
     RECT sliderSurfaceRect;
     g_api2d->GetSpriteRect(m_slots[8].m_widget->m_btnSurfaces[0], &sliderSurfaceRect);
     m_sliderWidth = sliderSurfaceRect.right - sliderSurfaceRect.left;
-    g_menuPath->GetInt("Options", "rect_polsun_left", (int *)&m_rectPolsunLeft);
-    g_menuPath->GetInt("Options", "rect_polsun_right", (int *)&m_rectPolsunRight);
-    g_menuPath->GetPoint("Options", "p_polsun_left", (int *)&m_pointPolsunLeft, g_uiScaleX, g_uiScaleY);
-    g_menuPath->GetPoint("Options", "p_polsun_right", (int *)&m_pointPolsunRight, g_uiScaleX, g_uiScaleY);
+    g_menuPath->GetInt("Options", "rect_polsun_left", &m_rectPolsunLeft);
+    g_menuPath->GetInt("Options", "rect_polsun_right", &m_rectPolsunRight);
+    g_menuPath->GetPoint("Options", "p_polsun_left", &m_pointPolsunLeft, g_uiScaleX, g_uiScaleY);
+    g_menuPath->GetPoint("Options", "p_polsun_right", &m_pointPolsunRight, g_uiScaleX, g_uiScaleY);
     int polsunImage = LoadImageCached(g_menuPath->GetKey("Options", "polsun_sprite"), g_pathPrefix);
     m_polsunHeight = (float)(m_rectPolsunLeft.bottom - m_rectPolsunLeft.top);
     m_polsunWidth = (float)(m_rectPolsunLeft.right - m_sliderWidth - m_rectPolsunLeft.left);

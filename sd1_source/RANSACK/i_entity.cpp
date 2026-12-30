@@ -72,7 +72,7 @@ BOOL RansackEntity::Init(void *api)
 
     int screen[2];
     g_api->GetScreenSize(screen);
-    RECT *screenRect = reinterpret_cast<RECT *>(&g_screenLeft);
+    RECT *screenRect = &g_screenRect;
     memset(screenRect, 0, sizeof(RECT));
     screenRect->right = screen[0];
     screenRect->bottom = screen[1];
@@ -271,7 +271,7 @@ long RansackEntity::Realize(dword delta, long viewIndex)
         rdtsc
         mov viewIndex, eax
         }
-    g_api2d->DrawSpriteBlend(0, (dword)-2, g_mainSurface, (RECT *)&g_screenLeft, (RECT *)&g_screenLeft, 0);
+    g_api2d->DrawSpriteBlend(0, (dword)-2, g_mainSurface, &g_screenRect, &g_screenRect, 0);
     return 1;
 }
 

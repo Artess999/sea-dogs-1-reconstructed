@@ -74,7 +74,7 @@ BOOL TOWN::Init(void *apiArg)
 
     int screen[2];
     g_api->GetScreenSize(screen);
-    RECT *screenRect = reinterpret_cast<RECT *>(&g_screenLeft);
+    RECT *screenRect = &g_screenRect;
     memset(screenRect, 0, sizeof(RECT));
     screenRect->right = screen[0];
     screenRect->bottom = screen[1];
@@ -293,8 +293,7 @@ long TOWN::Realize(dword, long key)
         rdtsc
         mov key, eax
         }
-    g_api2d->DrawSpriteBlend(0, (dword)-2, g_mainSurface, reinterpret_cast<RECT *>(&g_screenLeft),
-                             reinterpret_cast<RECT *>(&g_screenLeft), 0);
+    g_api2d->DrawSpriteBlend(0, (dword)-2, g_mainSurface, &g_screenRect, &g_screenRect, 0);
     return 1;
 }
 

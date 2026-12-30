@@ -100,10 +100,10 @@ void SaveGameWindow::Create()
     m_iconRect.right += 10;
     m_columns = (m_iconsRect.right - m_iconsRect.left) / m_iconRect.right;
     m_rows = (m_iconsRect.bottom - m_iconsRect.top) / m_iconRect.bottom;
-    g_menuPath->GetIntList("SaveGame", "savesprite_rect", reinterpret_cast<int *>(&m_spriteRect.left));
-    g_menuPath->GetIntList("SaveGame", "FileNameRect", reinterpret_cast<int *>(&m_fileNameRect.left));
-    g_menuPath->GetIntList("SaveGame", "FileTextRect", reinterpret_cast<int *>(&m_fileTextRect.left));
-    g_menuPath->GetIntList("SaveGame", "screenshot_rect", reinterpret_cast<int *>(&m_screenshotRect.left));
+    g_menuPath->GetIntList("SaveGame", "savesprite_rect", &m_spriteRect);
+    g_menuPath->GetIntList("SaveGame", "FileNameRect", &m_fileNameRect);
+    g_menuPath->GetIntList("SaveGame", "FileTextRect", &m_fileTextRect);
+    g_menuPath->GetIntList("SaveGame", "screenshot_rect", &m_screenshotRect);
 
     strcpy(m_deleteText, "#SaveTDelete#");
     g_menuPath->GetText(m_deleteText);
