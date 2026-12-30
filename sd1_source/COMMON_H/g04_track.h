@@ -33,7 +33,13 @@ struct GeometryVertex
     float m_x;
     float m_y;
     float m_z;
-    float m_unk[7];
+    float m_u;
+    float m_v;
+    dword m_color;
+    dword m_specular;
+    float m_nx;
+    float m_ny;
+    float m_nz;
 };
 
 struct GeometryTriangleIndices

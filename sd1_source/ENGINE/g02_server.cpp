@@ -30,7 +30,7 @@ static void AppendTraceText(const char *text)
 char g_traceMessageBuffer[260];
 const float g_cameraAngleSpeed = 0.001f;
 
-int ENGINE_SERVER::QueueMessage(const void *message)
+int SERVER::QueueMessage(const void *message)
 {
     ENGINE_STREAM_PACKET packet = *(const ENGINE_STREAM_PACKET *)message;
     int newLength = m_messageSize + packet.m_size;
@@ -41,7 +41,7 @@ int ENGINE_SERVER::QueueMessage(const void *message)
     return 1;
 }
 
-int ENGINE_SERVER::PushEvent(dword message, dword wParam, dword lParam)
+int SERVER::PushEvent(dword message, dword wParam, dword lParam)
 {
     if (m_eventCount >= 255)
         return 0;
@@ -53,7 +53,7 @@ int ENGINE_SERVER::PushEvent(dword message, dword wParam, dword lParam)
     return 1;
 }
 
-void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG *config, int directCopy)
+void SERVER::ChangeMode(const ENGINE_CONFIG *config, int directCopy)
 {
     if (!config)
         return;
@@ -75,11 +75,10 @@ void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG *config, int directCopy)
             m_config.windowMode = tmp.windowMode;
             m_config.windowHeight = tmp.windowHeight;
 
-            const char *error =
-                ViewAs<EngineRenderDevice>(lpContext)->ResetDirect3D((int)tmp.windowWidth, (int)tmp.windowHeight);
+            const char *error = lpContext->ResetDirect3D((int)tmp.windowWidth, (int)tmp.windowHeight);
             if (error)
             {
-                ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
+                lpContext->ShutdownDirect3D();
                 MessageBoxA(lpContext->m_hwnd, error, "Change Mode", 0);
 
                 if (!g_traceBuffer)
@@ -105,11 +104,11 @@ trace_log:
 
                 if (m_config.systemMonitor)
                 {
-                    dword state = m_state;
+                    dword state = m_frameFlags;
                     if (state != 1)
                         m_savedState = state;
                     m_movieApi.m_monitorPage = 0;
-                    m_state = 1;
+                    m_frameFlags = 1;
                     m_frameActive = 1;
                     m_quitFlag = 1;
                 }
@@ -137,7 +136,7 @@ trace_log:
         m_config.sleepTime = saved;
     }
 
-    ViewAs<G04_INI_FILE>(&g_iniName)->Save(&m_config);
+    g_iniName.Save(&m_config);
 }
 
 int SERVER::HardwareRestart()
@@ -146,24 +145,24 @@ int SERVER::HardwareRestart()
     {
         m_restartRequested = 0;
 
-        for (int i = 0; i < m_coreCount; ++i)
+        for (int i = 0; i < m_layerCount; ++i)
         {
-            if (m_cores[i])
+            if (m_layerPtrs[i])
             {
-                m_cores[i]->Reset();
-                delete m_cores[i];
-                m_cores[i] = 0;
+                m_layerPtrs[i]->Reset();
+                delete m_layerPtrs[i];
+                m_layerPtrs[i] = 0;
             }
         }
 
         for (int j = 0; j < 1024; ++j)
             m_coreIndexMap[j] = -1;
-        m_coreCount = 0;
+        m_layerCount = 0;
         m_messageSize = 0;
 
-        ViewAs<FontTextureCache>(&g_dataTable)->ReleaseAllPages();
-        ViewAs<G04_CACHE>(&g_geometryCache)->DeleteRecord(m_api.m_texture);
-        ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
+        g_dataTable.ReleaseAllPages();
+        g_geometryCache.DeleteRecord(m_api.m_texture);
+        lpContext->ShutdownDirect3D();
 
         if (m_coreModule)
         {
@@ -190,15 +189,15 @@ int SERVER::HardwareRestart()
                                       16, (int)m_config.windowMode | (4 * (int)m_config.antialiasMode), m_hwnd);
         if (error)
         {
-            if (lpContext->m_modeCounter <= 1)
+            if (lpContext->m_deviceCount <= 1)
             {
-                ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
+                lpContext->ShutdownDirect3D();
                 MessageBoxA(lpContext->m_hwnd, error, "DxInit", 0);
                 return 0;
             }
 
             m_config.ddrawDevice = 0;
-            while ((int)m_config.ddrawDevice < lpContext->m_modeCounter)
+            while ((int)m_config.ddrawDevice < lpContext->m_deviceCount)
             {
                 m_config.bpp = 16;
                 error = lpContext->SetDisplayMode((int)m_config.ddrawDevice, (int)m_config.windowWidth,
@@ -206,22 +205,22 @@ int SERVER::HardwareRestart()
                                                   (int)m_config.windowMode | (4 * (int)m_config.antialiasMode), m_hwnd);
                 if (!error)
                     break;
-                ++lpContext->m_modeCounter;
+                ++lpContext->m_deviceCount;
             }
             if (error)
             {
-                ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
+                lpContext->ShutdownDirect3D();
                 MessageBoxA(lpContext->m_hwnd, error, "DxInit", 0);
                 return 0;
             }
         }
 
-        ViewAs<FontTextureCache>(&g_dataTable)->SetDevice(lpContext->m_device);
+        g_dataTable.SetDevice(lpContext->m_device);
         g_renderCache.ResetColors();
         SetupCursor(2, 0);
 
-        m_cursorCenter.x = lpContext->m_width / 2;
-        m_cursorCenter.y = lpContext->m_height / 2;
+        m_cursorCenter.x = lpContext->m_screenWidth / 2;
+        m_cursorCenter.y = lpContext->m_screenHeight / 2;
         m_cursorSaved = m_cursorCenter;
         m_cursorPos = m_cursorCenter;
         SetCursorPos(m_cursorPos.x, m_cursorSaved.y);
@@ -243,15 +242,14 @@ int SERVER::HardwareRestart()
         }
         else
         {
-            m_state = 1;
+            m_frameFlags = 1;
             m_frameActive = 1;
         }
 
         lpContext->SetClipScaleB(0x43800000u);
         m_api.m_texture = g_geometryCache.LoadFile("cursor.clf", -1);
         m_api.m_flags = 18;
-        m_api.m_boundsRadius =
-            ViewAs<G04_CACHE>(&g_geometryCache)->GetBounds((int)m_api.m_texture, m_api.m_boundsA.v, m_api.m_boundsB.v);
+        m_api.m_boundsRadius = g_geometryCache.GetBounds((int)m_api.m_texture, m_api.m_boundsA.v, m_api.m_boundsB.v);
         memset(&m_api.unk_128, 0, 12);
         m_api.m_cameraPosZ = 2.0f;
         m_api.m_cameraPosX = -0.2f;
@@ -289,7 +287,7 @@ int SERVER::Init(HWND hwnd)
         if (!m_messageBuffer)
             return 0;
 
-        ViewAs<G04_INI_FILE>(&g_iniName)->Parse(&m_config);
+        g_iniName.Parse(&m_config);
         m_config.bpp = 16;
         lpContext->EnumerateDisplayDevices(&g_consoleLines[0][0]);
         MoveWindow(hwnd, 0, 0, m_config.windowWidth, m_config.windowHeight, 1);
@@ -299,10 +297,10 @@ int SERVER::Init(HWND hwnd)
                                       m_config.bpp, (int)m_config.windowMode | (4 * (int)m_config.antialiasMode), hwnd);
         if (error)
         {
-            if (lpContext->m_modeCounter > 1)
+            if (lpContext->m_deviceCount > 1)
             {
                 m_config.ddrawDevice = 0;
-                while ((int)m_config.ddrawDevice < lpContext->m_modeCounter)
+                while ((int)m_config.ddrawDevice < lpContext->m_deviceCount)
                 {
                     m_config.bpp = 16;
                     error = lpContext->SetDisplayMode(
@@ -310,17 +308,17 @@ int SERVER::Init(HWND hwnd)
                         (int)m_config.windowMode | (4 * (int)m_config.antialiasMode), m_hwnd);
                     if (!error)
                         break;
-                    ++lpContext->m_modeCounter;
+                    ++lpContext->m_deviceCount;
                 }
                 if (error)
                 {
-                    ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
+                    lpContext->ShutdownDirect3D();
                     MessageBoxA(lpContext->m_hwnd, error, "DxInit", 0);
                 }
             }
             else
             {
-                ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
+                lpContext->ShutdownDirect3D();
                 MessageBoxA(lpContext->m_hwnd, error, "DxInit", 0);
             }
             return 0;
@@ -352,11 +350,11 @@ int SERVER::Init(HWND hwnd)
         }
 
         memset(m_timing, 0, sizeof(m_timing));
-        m_timing[2] = (int)(lpContext->m_width * 6) / 100;
+        m_timing[2] = (int)(lpContext->m_screenWidth * 6) / 100;
         m_timing[3] = m_timing[2];
 
         m_mutex = CreateMutexA(0, 0, "Threads_sync");
-        ViewAs<SERVER>(this)->SetupCursor(2, 0);
+        this->SetupCursor(2, 0);
         m_exitCode = 0;
 
         strcpy(m_coreName, m_config.moduleName);
@@ -398,26 +396,25 @@ int SERVER::Init(HWND hwnd)
 
             if (m_config.systemMonitor)
             {
-                if (m_state != 1)
-                    m_savedState = m_state;
+                if (m_frameFlags != 1)
+                    m_savedState = m_frameFlags;
                 m_movieApi.m_monitorPage = 0;
-                m_state = 1;
+                m_frameFlags = 1;
                 m_frameActive = 1;
                 m_quitFlag = 1;
             }
         }
 
-        m_cursorCenter.x = lpContext->m_width / 2;
-        m_cursorCenter.y = lpContext->m_height / 2;
+        m_cursorCenter.x = lpContext->m_screenWidth / 2;
+        m_cursorCenter.y = lpContext->m_screenHeight / 2;
         m_cursorSaved = m_cursorCenter;
         m_cursorPos = m_cursorCenter;
         SetCursorPos(m_cursorPos.x, m_cursorSaved.y);
 
-        ViewAs<FontTextureCache>(&g_dataTable)->SetDevice(lpContext->m_device);
+        g_dataTable.SetDevice(lpContext->m_device);
         m_api.m_texture = g_geometryCache.LoadFile("cursor.clf", -1);
         m_api.m_flags = 18;
-        m_api.m_boundsRadius =
-            ViewAs<G04_CACHE>(&g_geometryCache)->GetBounds((int)m_api.m_texture, m_api.m_boundsA.v, m_api.m_boundsB.v);
+        m_api.m_boundsRadius = g_geometryCache.GetBounds((int)m_api.m_texture, m_api.m_boundsA.v, m_api.m_boundsB.v);
         memset(&m_api.unk_128, 0, 12);
         m_api.m_cameraPosZ = 2.0f;
         m_api.m_cameraPosX = -0.2f;
@@ -432,7 +429,7 @@ int SERVER::Init(HWND hwnd)
             g_sound.ReleaseStreams();
             g_mciVideo.Play("resource\\worlds\\logo1.avi");
             m_frameActive = 0;
-            ViewAs<EngineRenderDevice>(lpContext)->FlipToGDISurface();
+            lpContext->FlipToGDISurface();
             g_moviePlaying = 1;
         }
         return 1;
@@ -462,10 +459,10 @@ int SERVER::Init(HWND hwnd)
         WriteTraceLog(g_traceBuffer);
         if (m_config.systemMonitor)
         {
-            if (m_state != 1)
-                m_savedState = m_state;
+            if (m_frameFlags != 1)
+                m_savedState = m_frameFlags;
             m_movieApi.m_monitorPage = 0;
-            m_state = 1;
+            m_frameFlags = 1;
             m_frameActive = 1;
             m_quitFlag = 1;
         }
@@ -493,10 +490,10 @@ int SERVER::Init(HWND hwnd)
         WriteTraceLog(g_traceBuffer);
         if (m_config.systemMonitor)
         {
-            if (m_state != 1)
-                m_savedState = m_state;
+            if (m_frameFlags != 1)
+                m_savedState = m_frameFlags;
             m_movieApi.m_monitorPage = 0;
-            m_state = 1;
+            m_frameFlags = 1;
             m_frameActive = 1;
             m_quitFlag = 1;
         }
@@ -504,7 +501,7 @@ int SERVER::Init(HWND hwnd)
     }
 }
 
-int ENGINE_SERVER::Shutdown()
+int SERVER::Shutdown()
 {
     while (m_unk_36B78)
     {
@@ -513,24 +510,24 @@ int ENGINE_SERVER::Shutdown()
     if (m_mutex)
         CloseHandle(m_mutex);
 
-    for (int i = 0; i < m_coreCount; ++i)
+    for (int i = 0; i < m_layerCount; ++i)
     {
-        LAYER *core = m_cores[i];
+        LAYER *core = m_layerPtrs[i];
         if (core)
         {
             core->Reset();
-            core = m_cores[i];
+            core = m_layerPtrs[i];
             if (core)
             {
                 delete core;
             }
-            m_cores[i] = 0;
+            m_layerPtrs[i] = 0;
         }
     }
 
     for (int j = 0; j < 1024; ++j)
         m_coreIndexMap[j] = -1;
-    m_coreCount = 0;
+    m_layerCount = 0;
     m_messageSize = 0;
     if (m_messageBuffer)
     {
@@ -538,13 +535,13 @@ int ENGINE_SERVER::Shutdown()
         m_messageBuffer = 0;
     }
 
-    ViewAs<FontTextureCache>(&g_dataTable)->ReleaseAllPages();
-    ViewAs<G04_CACHE>(&g_geometryCache)->DeleteRecord(m_api.m_texture);
+    g_dataTable.ReleaseAllPages();
+    g_geometryCache.DeleteRecord(m_api.m_texture);
 
     if (g_lightCache)
         delete ViewAddress<ENGINE_LIGHT_CACHE>(g_lightCache);
 
-    ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
+    lpContext->ShutdownDirect3D();
 
     if (m_coreModule)
     {
@@ -565,16 +562,16 @@ int ENGINE_SERVER::Shutdown()
     if (m_auxHandle)
         CloseHandle(m_auxHandle);
 
-    ViewAs<G04_INI_FILE>(&g_iniName)->Save(&m_config);
+    g_iniName.Save(&m_config);
     return 1;
 }
 
-int ENGINE_SERVER::OpenResourceStub(int, dword)
+int SERVER::OpenResourceStub(int, dword)
 {
     return -1;
 }
 
-int ENGINE_SERVER::LoadResourceByName(int type, const char *name)
+int SERVER::LoadResourceByName(int type, const char *name)
 {
     if (!name)
         return -1;
@@ -622,11 +619,11 @@ int ENGINE_SERVER::LoadResourceByName(int type, const char *name)
 
         if (m_config.systemMonitor)
         {
-            dword state = m_state;
+            dword state = m_frameFlags;
             if (state != 1)
                 m_savedState = state;
             m_movieApi.m_monitorPage = 0;
-            m_state = 1;
+            m_frameFlags = 1;
             m_frameActive = 1;
             m_quitFlag = 1;
         }
@@ -634,23 +631,23 @@ int ENGINE_SERVER::LoadResourceByName(int type, const char *name)
     }
 }
 
-void ENGINE_SERVER::ReleaseLoadedResource(void *resource)
+void SERVER::ReleaseLoadedResource(void *resource)
 {
     GAME_ENTITY *res = ViewAs<GAME_ENTITY>(resource);
     if (!res)
         return;
 
     if (res->m_flags & 2)
-        ViewAs<G04_CACHE>(&g_geometryCache)->DeleteRecord(res->m_handle);
+        g_geometryCache.DeleteRecord(res->m_handle);
     if (res->m_flags & 0x80)
     {
         int secondHandle = res->m_secondHandle;
         if (secondHandle >= 0)
-            ViewAs<G04_CACHE>(&g_geometryCache)->DeleteRecord(secondHandle);
+            g_geometryCache.DeleteRecord(secondHandle);
     }
 }
 
-int ENGINE_SERVER::SetErrorText(const char *text)
+int SERVER::SetErrorText(const char *text)
 {
     char *buffer = g_traceBuffer;
 
@@ -683,11 +680,11 @@ int ENGINE_SERVER::SetErrorText(const char *text)
     int result = m_config.systemMonitor;
     if (result)
     {
-        result = m_state;
+        result = m_frameFlags;
         if (result != 1)
             m_savedState = result;
         m_movieApi.m_monitorPage = 0;
-        m_state = 1;
+        m_frameFlags = 1;
         m_frameActive = 1;
         m_quitFlag = 1;
     }
@@ -698,21 +695,21 @@ void SERVER::Realize()
 {
     try
     {
-        if (m_state & 4)
+        if (m_frameFlags & 4)
             Realize_Layers();
 
-        if (m_state & 2)
+        if (m_frameFlags & 2)
         {
             if (m_coreModule)
             {
                 if (m_config.clearScreen)
                     lpContext->FillSprite(-1, 0);
-                m_coreModule->Realize(m_delta, 0);
+                m_coreModule->Realize(m_deltaTime, 0);
                 lpContext->FlipFrameSimple();
             }
         }
 
-        if (m_state & 1)
+        if (m_frameFlags & 1)
             Realize_Core();
     }
     catch (char *text)
@@ -734,7 +731,7 @@ void SERVER::Realize_Core()
     {
         if (lpContext->BeginFrame() != 0)
         {
-            ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
+            lpContext->ShutdownDirect3D();
             return;
         }
         lpContext->ClearViewport();
@@ -748,7 +745,7 @@ void SERVER::Realize_Core()
                 if (!g_traceBuffer)
                 {
                     dword state = m_savedState;
-                    m_state = state;
+                    m_frameFlags = state;
                     if (state)
                         m_frameActive = 1;
                     m_quitFlag = 0;
@@ -764,14 +761,14 @@ void SERVER::Realize_Core()
                 int textures = 0;
                 for (int t = 0; t < 1024; ++t)
                 {
-                    if (lpContext->m_textureHandles[t])
+                    if (lpContext->m_sprites[t])
                         ++textures;
                 }
 
                 ENGINE_DrawFormattedText(
                     &g_renderCache, 0, 0,
                     "Layers : %c%d  %cLoaded modules : %c%d  %cCore : [%c%s%c]  Objects : %c%d  %cViewports: %c%d", 1,
-                    m_coreCount, 0, 1, m_loadedModules, 0, 1, m_coreName, 0, 1, m_objectCount, 0, 1,
+                    m_layerCount, 0, 1, m_loadedModules, 0, 1, m_coreName, 0, 1, m_objectCount, 0, 1,
                     g_renderedItemCount);
 
                 ENGINE_DrawFormattedText(&g_renderCache, 0, g_debugLineHeight,
@@ -849,7 +846,7 @@ void SERVER::Realize_Layers()
         g_frameValue = 0;
         if (lpContext->BeginFrame() != 0)
         {
-            ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
+            lpContext->ShutdownDirect3D();
             return;
         }
 
@@ -861,34 +858,34 @@ void SERVER::Realize_Layers()
         m_objectCount = 0;
         g_renderedItemCount = 0;
 
-        for (int coreIndex = 0; coreIndex < m_coreCount; ++coreIndex)
+        for (int coreIndex = 0; coreIndex < m_layerCount; ++coreIndex)
         {
-            if (!m_cores[coreIndex] || m_cores[coreIndex]->m_paused)
+            if (!m_layerPtrs[coreIndex] || m_layerPtrs[coreIndex]->m_paused)
                 continue;
 
-            int state = m_cores[coreIndex]->m_layerMode;
+            int state = m_layerPtrs[coreIndex]->m_layerMode;
             if (state == 1 || state == 3)
             {
-                if (m_cores[coreIndex]->m_exclusiveEntity)
-                    m_cores[coreIndex]->m_exclusiveEntity->Realize(m_delta, 0);
+                if (m_layerPtrs[coreIndex]->m_exclusiveEntity)
+                    m_layerPtrs[coreIndex]->m_exclusiveEntity->Realize(m_deltaTime, 0);
                 continue;
             }
 
-            if (m_cores[coreIndex]->m_flags & 1)
-                ViewAddress<ENGINE_LIGHT_CACHE>(g_lightCache)->RealizeLayer(m_cores[coreIndex]->m_layerTag, 5, 0);
+            if (m_layerPtrs[coreIndex]->m_flags & 1)
+                ViewAddress<ENGINE_LIGHT_CACHE>(g_lightCache)->RealizeLayer(m_layerPtrs[coreIndex]->m_layerTag, 5, 0);
 
-            m_objectCount += m_cores[coreIndex]->m_entityCount;
+            m_objectCount += m_layerPtrs[coreIndex]->m_entityCount;
 
-            for (int cameraIndex = 0; cameraIndex < m_cores[coreIndex]->m_cameraCount; ++cameraIndex)
+            for (int cameraIndex = 0; cameraIndex < m_layerPtrs[coreIndex]->m_cameraCount; ++cameraIndex)
             {
                 ++g_renderedItemCount;
-                if (!m_cores[coreIndex]->m_cameras[cameraIndex].m_enabled)
+                if (!m_layerPtrs[coreIndex]->m_cameras[cameraIndex].m_enabled)
                     continue;
 
-                if (m_cores[coreIndex]->m_cameras[cameraIndex].m_renderValue >= g_f_zero)
-                    lpContext->m_value = m_cores[coreIndex]->m_cameras[cameraIndex].m_renderValue;
+                if (m_layerPtrs[coreIndex]->m_cameras[cameraIndex].m_renderValue >= g_f_zero)
+                    lpContext->m_gamma = m_layerPtrs[coreIndex]->m_cameras[cameraIndex].m_renderValue;
 
-                RECT rect = m_cores[coreIndex]->m_cameras[cameraIndex].m_rect;
+                RECT rect = m_layerPtrs[coreIndex]->m_cameras[cameraIndex].m_rect;
                 int left = (int)rect.left;
                 int top = (int)rect.top;
                 int right = (int)rect.right;
@@ -900,23 +897,24 @@ void SERVER::Realize_Layers()
                 float centerY = height;
                 centerY = centerY * g_f_half + (float)top;
 
-                lpContext->SetProjection(m_cores[coreIndex]->m_cameras[cameraIndex].m_fov, width, height, centerX,
+                lpContext->SetProjection(m_layerPtrs[coreIndex]->m_cameras[cameraIndex].m_fov, width, height, centerX,
                                          centerY);
 
-                g_alphaRamp = m_cores[coreIndex]->m_layerData.m_alphaRamp;
-                lpContext->SetRenderState(RENDER_STATE_FOGCOLOR, m_cores[coreIndex]->m_layerData.m_fogColor);
-                lpContext->SetClipScaleB(reinterpret_cast<dword &>(m_cores[coreIndex]->m_layerData.m_depthAlphaScale));
+                g_alphaRamp = m_layerPtrs[coreIndex]->m_layerData.m_alphaRamp;
+                lpContext->SetRenderState(RENDER_STATE_FOGCOLOR, m_layerPtrs[coreIndex]->m_layerData.m_fogColor);
+                lpContext->SetClipScaleB(
+                    reinterpret_cast<dword &>(m_layerPtrs[coreIndex]->m_layerData.m_depthAlphaScale));
                 ViewAs<ENGINE_G12_RENDERER>(lpContext)->SetupCamera(
-                    m_cores[coreIndex]->m_cameras[cameraIndex].m_vecA.x,
-                    m_cores[coreIndex]->m_cameras[cameraIndex].m_vecA.y,
-                    m_cores[coreIndex]->m_cameras[cameraIndex].m_vecA.z,
-                    m_cores[coreIndex]->m_cameras[cameraIndex].m_vecB.x,
-                    m_cores[coreIndex]->m_cameras[cameraIndex].m_vecB.y,
-                    m_cores[coreIndex]->m_cameras[cameraIndex].m_vecB.z);
+                    m_layerPtrs[coreIndex]->m_cameras[cameraIndex].m_vecA.x,
+                    m_layerPtrs[coreIndex]->m_cameras[cameraIndex].m_vecA.y,
+                    m_layerPtrs[coreIndex]->m_cameras[cameraIndex].m_vecA.z,
+                    m_layerPtrs[coreIndex]->m_cameras[cameraIndex].m_vecB.x,
+                    m_layerPtrs[coreIndex]->m_cameras[cameraIndex].m_vecB.y,
+                    m_layerPtrs[coreIndex]->m_cameras[cameraIndex].m_vecB.z);
 
-                for (int ii = 0; ii < m_cores[coreIndex]->m_entityCount; ++ii)
+                for (int ii = 0; ii < m_layerPtrs[coreIndex]->m_entityCount; ++ii)
                 {
-                    ENGINE_ENTITY *item = m_cores[coreIndex]->m_entities[ii];
+                    ENGINE_ENTITY *item = m_layerPtrs[coreIndex]->m_entities[ii];
                     if (!item->m.m_active)
                         continue;
                     if (item->m.m_flags & 0x1000)
@@ -930,7 +928,7 @@ void SERVER::Realize_Layers()
                                 item->m_position.x, item->m_position.y, item->m_position.z, item->m_rotation.x,
                                 item->m_rotation.y, item->m_rotation.z, &item->m_matrix, 1);
                         }
-                        else if (item->m.m_ownerId < 10240 && m_cores[coreIndex]->GetEntity(item->m.m_ownerId))
+                        else if (item->m.m_ownerId < 10240 && m_layerPtrs[coreIndex]->GetEntity(item->m.m_ownerId))
                         {
                             ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(0.0f, 0.0f, 0.0f, item->m_angle.x,
                                                                                 item->m_angle.y, item->m_angle.z,
@@ -942,7 +940,7 @@ void SERVER::Realize_Layers()
                         }
                     }
 
-                    m_cores[coreIndex]->m_executingId2 = item->m.m_id;
+                    m_layerPtrs[coreIndex]->m_executingId2 = item->m.m_id;
                     if (item->m.m_flags & 1)
                     {
                         __asm
@@ -950,7 +948,7 @@ void SERVER::Realize_Layers()
                             rdtsc
                             mov g_renderTicks, eax
                             }
-                        item->Realize(m_delta, (dword)cameraIndex);
+                        item->Realize(m_deltaTime, (dword)cameraIndex);
                         __asm
                             {
                             rdtsc
@@ -966,7 +964,7 @@ void SERVER::Realize_Layers()
                             rdtsc
                             mov g_renderTicks, eax
                             }
-                        ViewAs<G04_CACHE>(&g_geometryCache)->DrawInstance(m_cores[coreIndex]->m_layerTag, item->m.m_id);
+                        g_geometryCache.DrawInstance(m_layerPtrs[coreIndex]->m_layerTag, item->m.m_id);
                         __asm
                             {
                             rdtsc
@@ -975,23 +973,23 @@ void SERVER::Realize_Layers()
                             }
                         item->m.m_time = g_renderTicks;
                     }
-                    m_cores[coreIndex]->m_executingId2 = -1;
+                    m_layerPtrs[coreIndex]->m_executingId2 = -1;
                 }
             }
 
-            if (m_cores[coreIndex]->m_layerMode == 2)
+            if (m_layerPtrs[coreIndex]->m_layerMode == 2)
             {
-                if (m_cores[coreIndex]->m_exclusiveEntity)
-                    m_cores[coreIndex]->m_exclusiveEntity->Realize(m_delta, 0);
+                if (m_layerPtrs[coreIndex]->m_exclusiveEntity)
+                    m_layerPtrs[coreIndex]->m_exclusiveEntity->Realize(m_deltaTime, 0);
             }
         }
 
-        if (m_showIntroFlag == 1 && m_coreCount > 0)
+        if (m_cursorMode == 1 && m_layerCount > 0)
         {
             int idx = m_coreIndexMap[0];
-            if (idx >= 0 && idx < G02_ServerLimits::CoreSlotCount && idx < m_coreCount && m_cores[idx])
+            if (idx >= 0 && idx < G02_ServerLimits::CoreSlotCount && idx < m_layerCount && m_layerPtrs[idx])
             {
-                int size = 5 * lpContext->m_width / 100;
+                int size = 5 * lpContext->m_screenWidth / 100;
                 float fsize = (float)size;
                 int half = size / 2;
                 lpContext->SetProjection(0.5f, fsize, fsize, (float)(m_cursorPos.x + half),
@@ -1001,9 +999,9 @@ void SERVER::Realize_Layers()
                     m_api.m_cameraPosX, m_api.m_cameraPosY, m_api.m_cameraPosZ, m_api.m_cameraAngleX,
                     m_api.m_cameraAngleY, m_api.m_cameraAngleZ, ViewAs<GAME_MATRIX>(m_api.m_matrix), 1);
                 lpContext->SetRenderState(RENDER_STATE_ZENABLE, 0);
-                ViewAs<G04_CACHE>(&g_geometryCache)->DrawInstanceSimple(ViewAs<G04_TEXTURE_INSTANCE>(&m_api));
+                g_geometryCache.DrawInstanceSimple(ViewAs<G04_TEXTURE_INSTANCE>(&m_api));
                 lpContext->SetRenderState(RENDER_STATE_ZENABLE, 1);
-                m_api.m_cameraAngleZ -= (float)m_delta * g_cameraAngleSpeed;
+                m_api.m_cameraAngleZ -= (float)m_deltaTime * g_cameraAngleSpeed;
             }
         }
 
@@ -1040,9 +1038,9 @@ void SERVER::Realize_Layers()
     }
 }
 
-void ENGINE_SERVER::RenderCoreItem(int handle, int itemIndex)
+void SERVER::RenderCoreItem(int handle, int itemIndex)
 {
-    if (m_coreCount <= 0)
+    if (m_layerCount <= 0)
         return;
     if (handle < 0 || handle >= 1024)
         return;
@@ -1050,10 +1048,10 @@ void ENGINE_SERVER::RenderCoreItem(int handle, int itemIndex)
     int index = m_coreIndexMap[handle];
     if (index < 0 || index >= 1024)
         return;
-    if (!m_cores[index])
+    if (!m_layerPtrs[index])
         return;
 
-    ENGINE_ENTITY *item = m_cores[index]->GetEntity(itemIndex);
+    ENGINE_ENTITY *item = m_layerPtrs[index]->GetEntity(itemIndex);
     if (!item)
         return;
 
@@ -1067,12 +1065,12 @@ void ENGINE_SERVER::RenderCoreItem(int handle, int itemIndex)
     {
         if (item->m.m_ownerId >= 10240)
             return;
-        if (!m_cores[index]->GetEntity(item->m.m_ownerId))
+        if (!m_layerPtrs[index]->GetEntity(item->m.m_ownerId))
             return;
         ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(0.0f, 0.0f, 0.0f, item->m_angle.x, item->m_angle.y,
                                                             item->m_angle.z, &item->m_matrix, 0);
     }
-    ViewAs<G04_CACHE>(&g_geometryCache)->DrawInstance(handle, item->m.m_id);
+    g_geometryCache.DrawInstance(handle, item->m.m_id);
 }
 
 void SERVER::ProcessSystemMessages()
@@ -1088,14 +1086,14 @@ void SERVER::ProcessSystemMessages()
                 m_coreModule->ProcessMessage(m_events[j].message, m_events[j].wParam, m_events[j].lParam);
         }
 
-        for (int k = 0; k < m_coreCount; ++k)
+        for (int k = 0; k < m_layerCount; ++k)
         {
-            if (!m_cores[k])
+            if (!m_layerPtrs[k])
                 continue;
-            if (m_cores[k]->m_shareMode == 3 || m_cores[k]->m_shareMode == 1)
+            if (m_layerPtrs[k]->m_shareMode == 3 || m_layerPtrs[k]->m_shareMode == 1)
                 continue;
             for (int m = 0; m < m_eventCount; ++m)
-                m_cores[k]->ProcessInput(m_events[m].message, m_events[m].wParam, m_events[m].lParam);
+                m_layerPtrs[k]->ProcessInput(m_events[m].message, m_events[m].wParam, m_events[m].lParam);
         }
 
         m_eventCount = 0;
@@ -1113,7 +1111,7 @@ void SERVER::ProcessSystemMessages()
     }
 }
 
-int ENGINE_SERVER::LoadModule(const char *name)
+int SERVER::LoadModule(const char *name)
 {
     if (!name)
         return -1;
@@ -1170,7 +1168,7 @@ int ENGINE_SERVER::LoadModule(const char *name)
     return index;
 }
 
-int ENGINE_SERVER::RegisterData(const char *name)
+int SERVER::RegisterData(const char *name)
 {
     if (!name)
         return 0;
@@ -1211,7 +1209,7 @@ int ENGINE_SERVER::RegisterData(const char *name)
     return index;
 }
 
-int ENGINE_SERVER::OpenResourceByName(const char *moduleName, const char *dataName)
+int SERVER::OpenResourceByName(const char *moduleName, const char *dataName)
 {
     const char *module;
     const char *data;
@@ -1248,14 +1246,14 @@ int ENGINE_SERVER::OpenResourceByName(const char *moduleName, const char *dataNa
     return (moduleIndex & 0xFFFF) | (dataIndex << 16);
 }
 
-int ENGINE_SERVER::InvokeModuleCreate(dword handle)
+int SERVER::InvokeModuleCreate(dword handle)
 {
     int moduleIndex = (int)handle & 0xFFFF;
     int dataIndex = ((int)handle >> 16) & 0xFFFF;
     return PointerToInt(g_server.m_modules[moduleIndex].createProc((int)&m_data[dataIndex].name));
 }
 
-void ENGINE_SERVER::ReleaseResource(dword handle)
+void SERVER::ReleaseResource(dword handle)
 {
     int moduleIndex = (int)handle & 0xFFFF;
     int dataIndex = ((int)handle >> 16) & 0xFFFF;
@@ -1274,7 +1272,7 @@ void ENGINE_SERVER::ReleaseResource(dword handle)
     --m_data[dataIndex].refCount;
 }
 
-int ENGINE_SERVER::GetResourceNames(dword handle, char **moduleName, char **dataName)
+int SERVER::GetResourceNames(dword handle, char **moduleName, char **dataName)
 {
     int moduleIndex = (int)handle & 0xFFFF;
     int dataIndex = ((int)handle >> 16) & 0xFFFF;
@@ -1290,7 +1288,7 @@ int ENGINE_SERVER::GetResourceNames(dword handle, char **moduleName, char **data
     return 1;
 }
 
-void ENGINE_SERVER::ReleaseModule(int index)
+void SERVER::ReleaseModule(int index)
 {
     if (index < 0 || index >= m_moduleCount)
         return;
@@ -1302,7 +1300,7 @@ void ENGINE_SERVER::ReleaseModule(int index)
     }
 }
 
-void ENGINE_SERVER::ReleaseModuleByName(const char *name)
+void SERVER::ReleaseModuleByName(const char *name)
 {
     for (int i = 0; i < m_moduleCount; ++i)
     {
@@ -1318,7 +1316,7 @@ void ENGINE_SERVER::ReleaseModuleByName(const char *name)
     }
 }
 
-void ENGINE_SERVER::UnloadByName(const char *argModule, const char *argData)
+void SERVER::UnloadByName(const char *argModule, const char *argData)
 {
     const char *dataName;
     const char *moduleName;
@@ -1367,7 +1365,7 @@ void ENGINE_SERVER::UnloadByName(const char *argModule, const char *argData)
     }
 }
 
-int ENGINE_SERVER::FindModule(const char *name)
+int SERVER::FindModule(const char *name)
 {
     for (int i = 0; i < m_moduleCount; ++i)
     {
@@ -1377,7 +1375,7 @@ int ENGINE_SERVER::FindModule(const char *name)
     return -1;
 }
 
-int ENGINE_SERVER::FindResourceHandle(const char *argModule, const char *argData)
+int SERVER::FindResourceHandle(const char *argModule, const char *argData)
 {
     const char *moduleName;
     const char *dataName;
@@ -1469,11 +1467,11 @@ void *SERVER::Transfer_Message(MESSAGE *message)
 
         if (m_config.systemMonitor)
         {
-            dword state = m_state;
+            dword state = m_frameFlags;
             if (state != 1)
                 m_savedState = state;
             m_movieApi.m_monitorPage = 0;
-            m_state = 1;
+            m_frameFlags = 1;
             m_frameActive = 1;
             m_quitFlag = 1;
         }
@@ -1525,7 +1523,7 @@ int SERVER::ProcessMessages()
     }
 }
 
-void *ENGINE_SERVER::ProcessSystemMessage(MESSAGE *message)
+void *SERVER::ProcessSystemMessage(MESSAGE *message)
 {
     MESSAGE_HEAD head = message->head;
 
@@ -1555,7 +1553,7 @@ void *ENGINE_SERVER::ProcessSystemMessage(MESSAGE *message)
             memcpy(g_sharedMessageBuffer, &message->argument, length);
             if (lpContext->BeginFrame() != 0)
             {
-                ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
+                lpContext->ShutdownDirect3D();
             }
             else
             {
@@ -1582,16 +1580,16 @@ void *ENGINE_SERVER::ProcessSystemMessage(MESSAGE *message)
             return &g_consoleLines[message->reserved][0];
 
         case MSG_ENGINE_GET_DISPLAY_DEVICE_COUNT:
-            return (void *)lpContext->m_modeCounter;
+            return (void *)lpContext->m_deviceCount;
 
         default:
             return 0;
     }
 }
 
-int ENGINE_SERVER::CreateCore(const char *fileName)
+int SERVER::CreateCore(const char *fileName)
 {
-    if (m_coreCount >= 1024)
+    if (m_layerCount >= 1024)
         return -1;
 
     int slot = 0;
@@ -1603,27 +1601,27 @@ int ENGINE_SERVER::CreateCore(const char *fileName)
     if (slot >= 1024)
         return -1;
 
-    m_cores[m_coreCount] = new LAYER;
-    if (!m_cores[m_coreCount])
+    m_layerPtrs[m_layerCount] = new LAYER;
+    if (!m_layerPtrs[m_layerCount])
         return -1;
 
-    m_coreIndexMap[slot] = m_coreCount;
-    m_cores[m_coreCount]->Init(&m_idf, slot, m_coreCount);
+    m_coreIndexMap[slot] = m_layerCount;
+    m_layerPtrs[m_layerCount]->Init(&m_idf, slot, m_layerCount);
 
     if (fileName)
     {
-        int result = m_cores[m_coreCount]->CreateEntityDefault(fileName, 0, 0);
+        int result = m_layerPtrs[m_layerCount]->CreateEntityDefault(fileName, 0, 0);
         if (result >= 0)
-            m_cores[m_coreCount]->SetControlledEntity(result);
+            m_layerPtrs[m_layerCount]->SetControlledEntity(result);
     }
 
-    ++m_coreCount;
+    ++m_layerCount;
     return slot;
 }
 
-int ENGINE_SERVER::GetCoreIndex(int handle)
+int SERVER::GetCoreIndex(int handle)
 {
-    if (m_coreCount <= 0)
+    if (m_layerCount <= 0)
         return -1;
     if (handle < 0 || handle >= 1024)
         return -1;
@@ -1633,60 +1631,60 @@ int ENGINE_SERVER::GetCoreIndex(int handle)
     return index;
 }
 
-int ENGINE_SERVER::GetCoreId(int handle)
+int SERVER::GetCoreId(int handle)
 {
-    if (handle < 0 || handle >= m_coreCount)
+    if (handle < 0 || handle >= m_layerCount)
         return -1;
-    LAYER *core = m_cores[handle];
+    LAYER *core = m_layerPtrs[handle];
     if (!core)
         return -1;
     return core->m_layerTag;
 }
 
-int ENGINE_SERVER::DestroyCore(int handle)
+int SERVER::DestroyCore(int handle)
 {
     if (GetCoreIndex(handle) < 0)
         return 0;
     int index = m_coreIndexMap[handle];
-    if (!m_cores[index])
+    if (!m_layerPtrs[index])
         return 0;
 
-    delete m_cores[index];
-    m_cores[index] = 0;
+    delete m_layerPtrs[index];
+    m_layerPtrs[index] = 0;
 
-    if (index < m_coreCount - 1)
+    if (index < m_layerCount - 1)
     {
         do
         {
-            m_cores[index] = m_cores[index + 1];
-            m_coreIndexMap[m_cores[index]->m_layerTag] = index;
-            m_cores[index]->SetLayerIndex(index);
+            m_layerPtrs[index] = m_layerPtrs[index + 1];
+            m_coreIndexMap[m_layerPtrs[index]->m_layerTag] = index;
+            m_layerPtrs[index]->SetLayerIndex(index);
             ++index;
-        } while (index < m_coreCount - 1);
+        } while (index < m_layerCount - 1);
     }
 
     m_coreIndexMap[handle] = -1;
-    --m_coreCount;
+    --m_layerCount;
     return 1;
 }
 
-int ENGINE_SERVER::IsCoreValid(int handle)
+int SERVER::IsCoreValid(int handle)
 {
-    if (m_coreCount > 0 && handle >= 0 && handle < 1024)
+    if (m_layerCount > 0 && handle >= 0 && handle < 1024)
     {
         int index = m_coreIndexMap[handle];
-        if (index >= 0 && index < 1024 && index < m_coreCount && m_cores[index] != 0)
+        if (index >= 0 && index < 1024 && index < m_layerCount && m_layerPtrs[index] != 0)
             return 1;
     }
     return 0;
 }
 
-int ENGINE_SERVER::SetCoreState(int handle, int shareMode, int paused, int shareLimit)
+int SERVER::SetCoreState(int handle, int shareMode, int paused, int shareLimit)
 {
     int index = GetCoreIndex(handle);
     if (index < 0)
         return 0;
-    LAYER *core = m_cores[index];
+    LAYER *core = m_layerPtrs[index];
     if (!core)
         return 0;
 
@@ -1696,25 +1694,25 @@ int ENGINE_SERVER::SetCoreState(int handle, int shareMode, int paused, int share
     return 1;
 }
 
-void *ENGINE_SERVER::GetCoreVisual(int handle)
+void *SERVER::GetCoreVisual(int handle)
 {
     if (handle == -1)
         return &g_apiBaseCon;
     int index = GetCoreIndex(handle);
     if (index < 0)
         return 0;
-    LAYER *core = m_cores[index];
+    LAYER *core = m_layerPtrs[index];
     if (!core)
         return 0;
     return &core->m_baseApi;
 }
 
-int ENGINE_SERVER::MoveCoreZOrder(int handle, int direction)
+int SERVER::MoveCoreZOrder(int handle, int direction)
 {
     int index = GetCoreIndex(handle);
     if (index < 0)
         return 0;
-    LAYER *core = m_cores[index];
+    LAYER *core = m_layerPtrs[index];
     if (!core)
         return 0;
 
@@ -1724,11 +1722,11 @@ int ENGINE_SERVER::MoveCoreZOrder(int handle, int direction)
         {
             for (int i = index; i > 0; --i)
             {
-                m_cores[i] = m_cores[i - 1];
-                m_coreIndexMap[m_cores[i]->m_layerTag] = i;
-                m_cores[i]->SetLayerIndex(i);
+                m_layerPtrs[i] = m_layerPtrs[i - 1];
+                m_coreIndexMap[m_layerPtrs[i]->m_layerTag] = i;
+                m_layerPtrs[i]->SetLayerIndex(i);
             }
-            m_cores[0] = core;
+            m_layerPtrs[0] = core;
             core->SetLayerIndex(0);
             m_coreIndexMap[core->m_layerTag] = 0;
             break;
@@ -1736,57 +1734,57 @@ int ENGINE_SERVER::MoveCoreZOrder(int handle, int direction)
 
         case 1:
         {
-            for (int i = index; i < m_coreCount - 1; ++i)
+            for (int i = index; i < m_layerCount - 1; ++i)
             {
-                m_cores[i] = m_cores[i + 1];
-                m_coreIndexMap[m_cores[i]->m_layerTag] = i;
-                m_cores[i]->SetLayerIndex(i);
+                m_layerPtrs[i] = m_layerPtrs[i + 1];
+                m_coreIndexMap[m_layerPtrs[i]->m_layerTag] = i;
+                m_layerPtrs[i]->SetLayerIndex(i);
             }
-            m_cores[m_coreCount - 1] = core;
-            m_cores[m_coreCount - 1]->SetLayerIndex(m_coreCount - 1);
-            m_coreIndexMap[core->m_layerTag] = m_coreCount - 1;
+            m_layerPtrs[m_layerCount - 1] = core;
+            m_layerPtrs[m_layerCount - 1]->SetLayerIndex(m_layerCount - 1);
+            m_coreIndexMap[core->m_layerTag] = m_layerCount - 1;
             break;
         }
     }
     return 1;
 }
 
-int ENGINE_SERVER::SetWorldState(int mode, int handle, int value)
+int SERVER::SetWorldState(int mode, int handle, int value)
 {
     g_server.m_api.m_endSceneCountdown = value;
-    g_server.m_messageCount = 0;
+    g_server.m_eventCount = 0;
 
     switch (mode)
     {
         case 0:
         {
-            for (int i = 0; i < g_server.m_coreCount; ++i)
-                g_server.m_cores[i]->SetLayerRange(0, 0);
+            for (int i = 0; i < g_server.m_layerCount; ++i)
+                g_server.m_layerPtrs[i]->SetLayerRange(0, 0);
             break;
         }
         case 1:
         {
-            for (int i = 0; i < g_server.m_coreCount; ++i)
-                g_server.m_cores[i]->SetLayerRange(1, 1);
+            for (int i = 0; i < g_server.m_layerCount; ++i)
+                g_server.m_layerPtrs[i]->SetLayerRange(1, 1);
             break;
         }
         case 2:
         {
-            if (g_server.m_coreCount > 0)
+            if (g_server.m_layerCount > 0)
             {
                 if (handle < 0 || handle >= 1024)
                     return handle;
                 int target = g_server.m_coreIndexMap[handle];
                 if (target < 0 || target >= 1024)
                     return handle;
-                for (int i = 0; i < g_server.m_coreCount; ++i)
+                for (int i = 0; i < g_server.m_layerCount; ++i)
                 {
                     if (i == target)
-                        g_server.m_cores[i]->SetLayerRange(0, 0);
+                        g_server.m_layerPtrs[i]->SetLayerRange(0, 0);
                     else
-                        g_server.m_cores[i]->SetLayerRange(1, 1);
+                        g_server.m_layerPtrs[i]->SetLayerRange(1, 1);
                 }
-                m_state = 4;
+                m_frameFlags = 4;
                 m_frameActive = 1;
             }
             break;

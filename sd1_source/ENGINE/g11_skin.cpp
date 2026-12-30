@@ -1,4 +1,6 @@
 #include <windows.h>
+#include <ddraw.h>
+#include <d3d.h>
 #include "service.h"
 #include "g11_skin.h"
 
@@ -138,12 +140,12 @@ static __forceinline int ClipPlane3(ENGINE *self)
 
 static __forceinline int ClipPlane0(ENGINE *self)
 {
-    CLIP_AGAINST_PLANE(m_clipA, m_clipC, m_clipB, m_planeScaleA, <, >)
+    CLIP_AGAINST_PLANE(m_clipA, m_clipC, m_clipB, m_tanHalfFov, <, >)
 }
 
 static __forceinline int ClipPlane1(ENGINE *self)
 {
-    CLIP_AGAINST_PLANE(m_clipA, m_clipC, m_clipB, m_planeScaleA, <, >)
+    CLIP_AGAINST_PLANE(m_clipA, m_clipC, m_clipB, m_tanHalfFov, <, >)
 }
 
 void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
@@ -153,11 +155,10 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
     else
         g_activeDepthAlphaScale = g_clipScaleB;
 
-    ENGINE_MESH_VERTEX *vertexStart;
+    GeometryVertex *vertexStart;
     word *indexStart;
-    GeometryGroup *geometry = reinterpret_cast<G04_CACHE *>(&g_geometryCache)
-                                  ->GetTrack(reinterpret_cast<void **>(&vertexStart),
-                                             reinterpret_cast<void **>(&indexStart), geometryIndex, meshIndex);
+    GeometryGroup *geometry = g_geometryCache.GetTrack(
+        reinterpret_cast<void **>(&vertexStart), reinterpret_cast<void **>(&indexStart), geometryIndex, meshIndex);
 
     if ((geometry->m_flags & 2) != 0)
         return;
@@ -238,8 +239,8 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
     int alphaIndex;
     int vertexCount = geometry->m_vertexCount;
     float projScale = m_projScale;
-    float offX = m_screenOffsetX;
-    float offY = m_screenOffsetY;
+    float offX = m_centerX;
+    float offY = m_centerY;
     word fpuCw;
 
     __asm
@@ -344,53 +345,52 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
 
     g_geometryCullFlag = geometry->m_flags & 1;
     if (!g_geometryCullFlag)
-        m_renderDeviceInterface->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_CCW);
+        m_device->SetRenderState((D3DRENDERSTATETYPE)RENDER_STATE_CULLMODE, RENDER_CULL_CCW);
     else
-        m_renderDeviceInterface->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
+        m_device->SetRenderState((D3DRENDERSTATETYPE)RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
 
     for (int subIndex = 0; subIndex < geometry->m_material.m_subRecordCount; ++subIndex)
     {
         BindTexture(geometry->m_subRecords[subIndex].textureIndex, subIndex);
-        m_renderDeviceInterface->SetTextureStageState((dword)subIndex, TEXTURE_STAGE_COLORARG1,
-                                                      geometry->m_subRecords[subIndex].stageValue2);
-        m_renderDeviceInterface->SetTextureStageState((dword)subIndex, TEXTURE_STAGE_COLORARG2,
-                                                      geometry->m_subRecords[subIndex].stageValue3);
-        m_renderDeviceInterface->SetTextureStageState((dword)subIndex, TEXTURE_STAGE_COLOROP,
-                                                      geometry->m_subRecords[subIndex].stageValue1);
+        m_device->SetTextureStageState((dword)subIndex, (D3DTEXTURESTAGESTATETYPE)TEXTURE_STAGE_COLORARG1,
+                                       geometry->m_subRecords[subIndex].stageValue2);
+        m_device->SetTextureStageState((dword)subIndex, (D3DTEXTURESTAGESTATETYPE)TEXTURE_STAGE_COLORARG2,
+                                       geometry->m_subRecords[subIndex].stageValue3);
+        m_device->SetTextureStageState((dword)subIndex, (D3DTEXTURESTAGESTATETYPE)TEXTURE_STAGE_COLOROP,
+                                       geometry->m_subRecords[subIndex].stageValue1);
     }
 
     m_processedTriangles += (dword)geometry->m_triangleCount;
-    m_renderDeviceInterface->DrawIndexedPrimitive(4, 0x2C4, g_geometryVertexBuffer, (dword)geometry->m_vertexCount,
-                                                  indexStart, (dword)(3 * geometry->m_triangleCount), 28);
-    m_renderDeviceInterface->SetTextureStageState(1, TEXTURE_STAGE_COLOROP, RENDER_TOP_DISABLE);
+    m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE)4, 0x2C4, g_geometryVertexBuffer, (dword)geometry->m_vertexCount,
+                                   indexStart, (dword)(3 * geometry->m_triangleCount), 28);
+    m_device->SetTextureStageState(1, (D3DTEXTURESTAGESTATETYPE)TEXTURE_STAGE_COLOROP, RENDER_TOP_DISABLE);
 }
 
 extern const double g_d_zero;
 
 void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
 {
-    ENGINE_MESH_VERTEX *vertexStart;
+    GeometryVertex *vertexStart;
     word *indexStart;
-    GeometryGroup *geometry = reinterpret_cast<G04_CACHE *>(&g_geometryCache)
-                                  ->GetTrack(reinterpret_cast<void **>(&vertexStart),
-                                             reinterpret_cast<void **>(&indexStart), geometryIndex, meshIndex);
+    GeometryGroup *geometry = g_geometryCache.GetTrack(
+        reinterpret_cast<void **>(&vertexStart), reinterpret_cast<void **>(&indexStart), geometryIndex, meshIndex);
 
     int vertexCount = geometry->m_vertexCount;
     if (vertexCount > 0)
     {
-        const ENGINE_MESH_VERTEX *src = vertexStart;
+        const GeometryVertex *src = vertexStart;
         ENGINE_TRANSFORMED_VERTEX *dst = g_transformedVertices;
         do
         {
-            float sx = src->x;
-            float sy = src->y;
-            float sz = src->z;
+            float sx = src->m_x;
+            float sy = src->m_y;
+            float sz = src->m_z;
 
             float xClip = (dst->clipX = g_clipM02 * sz + g_clipM01 * sy + g_clipM00 * sx + g_clipTx);
             float yClip = (dst->clipY = g_clipM12 * sz + g_clipM11 * sy + g_clipM10 * sx + g_clipTy);
             float zClip = (dst->clipZ = g_clipM22 * sz + g_clipM21 * sy + g_clipM20 * sx + g_clipTz);
 
-            float ax = xClip * m_planeScaleA;
+            float ax = xClip * m_tanHalfFov;
             if (ax > dst->clipZ)
                 dst->clipFlags[0] = 1;
             else
@@ -409,10 +409,10 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
             else
                 dst->clipFlags[3] = 0;
 
-            dst->diffuse = src->diffuse;
-            dst->color = src->specular & 0x00FFFFFF;
-            dst->texU = src->texU;
-            dst->texV = src->texV;
+            dst->diffuse = src->m_color;
+            dst->color = src->m_specular & 0x00FFFFFF;
+            dst->texU = src->m_u;
+            dst->texV = src->m_v;
 
             if (!(dst->clipFlags[0] + dst->clipFlags[1] + dst->clipFlags[2] + dst->clipFlags[3]))
             {
@@ -428,15 +428,15 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
 
                 dst->fog = g_depthFogScale * invZ;
                 float proj = invZ * m_projScale;
-                dst->screenX = proj * xClip + m_screenOffsetX;
-                dst->screenY = m_screenOffsetY - proj * yClip;
+                dst->screenX = proj * xClip + m_centerX;
+                dst->screenY = m_centerY - proj * yClip;
             }
             ++src;
             ++dst;
         } while (--vertexCount);
     }
 
-    m_renderDeviceInterface->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
+    m_device->SetRenderState((D3DRENDERSTATETYPE)RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
 
     int outputVertexCount = 0;
     int triIndex = 0;
@@ -449,15 +449,16 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
                 for (int s = 0; s < geometry->m_material.m_subRecordCount; ++s)
                 {
                     G11_BindTexture(this, geometry->m_subRecords[s].textureIndex, s);
-                    m_renderDeviceInterface->SetTextureStageState((dword)s, TEXTURE_STAGE_COLORARG1,
-                                                                  geometry->m_subRecords[s].stageValue2);
-                    m_renderDeviceInterface->SetTextureStageState((dword)s, TEXTURE_STAGE_COLORARG2,
-                                                                  geometry->m_subRecords[s].stageValue3);
-                    m_renderDeviceInterface->SetTextureStageState((dword)s, TEXTURE_STAGE_COLOROP,
-                                                                  geometry->m_subRecords[s].stageValue1);
+                    m_device->SetTextureStageState((dword)s, (D3DTEXTURESTAGESTATETYPE)TEXTURE_STAGE_COLORARG1,
+                                                   geometry->m_subRecords[s].stageValue2);
+                    m_device->SetTextureStageState((dword)s, (D3DTEXTURESTAGESTATETYPE)TEXTURE_STAGE_COLORARG2,
+                                                   geometry->m_subRecords[s].stageValue3);
+                    m_device->SetTextureStageState((dword)s, (D3DTEXTURESTAGESTATETYPE)TEXTURE_STAGE_COLOROP,
+                                                   geometry->m_subRecords[s].stageValue1);
                 }
                 m_processedTriangles += (dword)(outputVertexCount / 3);
-                m_renderDeviceInterface->DrawPrimitive(4, 0x2C4, g_clippedVertexBuffer, (dword)outputVertexCount, 28);
+                m_device->DrawPrimitive((D3DPRIMITIVETYPE)4, 0x2C4, g_clippedVertexBuffer, (dword)outputVertexCount,
+                                        28);
                 outputVertexCount = 0;
             }
 
@@ -547,8 +548,8 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
                         out.fog = 1.0f;
 
                     double proj = invZ * m_projScale;
-                    out.screenX = (float)(proj * m_clipA[valid] + m_screenOffsetX);
-                    out.screenY = m_screenOffsetY - (float)(proj * m_clipB[valid]);
+                    out.screenX = (float)(proj * m_clipA[valid] + m_centerX);
+                    out.screenY = m_centerY - (float)(proj * m_clipB[valid]);
 
                     if (!(out.screenX < m_clipRight && out.screenX >= m_clipLeft && out.screenY < m_clipBottom
                           && out.screenY >= m_clipTop))
@@ -596,8 +597,8 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
                             g_clippedVertexBuffer[dstIdx + 2].fog = 1.0f;
 
                         double proj = invZ * m_projScale;
-                        g_clippedVertexBuffer[dstIdx + 2].screenX = (float)(proj * m_clipA[k] + m_screenOffsetX);
-                        g_clippedVertexBuffer[dstIdx + 2].screenY = m_screenOffsetY - (float)(proj * m_clipB[k]);
+                        g_clippedVertexBuffer[dstIdx + 2].screenX = (float)(proj * m_clipA[k] + m_centerX);
+                        g_clippedVertexBuffer[dstIdx + 2].screenY = m_centerY - (float)(proj * m_clipB[k]);
 
                         if (g_clippedVertexBuffer[dstIdx + 2].screenX < m_clipRight
                             && g_clippedVertexBuffer[dstIdx + 2].screenX >= m_clipLeft
@@ -643,18 +644,18 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
         for (int s = 0; s < geometry->m_material.m_subRecordCount; ++s)
         {
             G11_BindTexture(this, geometry->m_subRecords[s].textureIndex, s);
-            m_renderDeviceInterface->SetTextureStageState((dword)s, TEXTURE_STAGE_COLORARG1,
-                                                          geometry->m_subRecords[s].stageValue2);
-            m_renderDeviceInterface->SetTextureStageState((dword)s, TEXTURE_STAGE_COLORARG2,
-                                                          geometry->m_subRecords[s].stageValue3);
-            m_renderDeviceInterface->SetTextureStageState((dword)s, TEXTURE_STAGE_COLOROP,
-                                                          geometry->m_subRecords[s].stageValue1);
+            m_device->SetTextureStageState((dword)s, (D3DTEXTURESTAGESTATETYPE)TEXTURE_STAGE_COLORARG1,
+                                           geometry->m_subRecords[s].stageValue2);
+            m_device->SetTextureStageState((dword)s, (D3DTEXTURESTAGESTATETYPE)TEXTURE_STAGE_COLORARG2,
+                                           geometry->m_subRecords[s].stageValue3);
+            m_device->SetTextureStageState((dword)s, (D3DTEXTURESTAGESTATETYPE)TEXTURE_STAGE_COLOROP,
+                                           geometry->m_subRecords[s].stageValue1);
         }
         m_processedTriangles += (dword)(outputVertexCount / 3);
-        m_renderDeviceInterface->DrawPrimitive(4, 0x2C4, g_clippedVertexBuffer, (dword)outputVertexCount, 28);
+        m_device->DrawPrimitive((D3DPRIMITIVETYPE)4, 0x2C4, g_clippedVertexBuffer, (dword)outputVertexCount, 28);
     }
 
-    m_renderDeviceInterface->SetTextureStageState(1, TEXTURE_STAGE_COLOROP, RENDER_TOP_DISABLE);
+    m_device->SetTextureStageState(1, (D3DTEXTURESTAGESTATETYPE)TEXTURE_STAGE_COLOROP, RENDER_TOP_DISABLE);
 }
 
 int ENGINE::ClipPolygon()
@@ -681,7 +682,7 @@ int ENGINE::ClipPolygon()
     {
         for (int i = 0; i < vertexCount; ++i)
         {
-            if (m_clipC[i] < m_planeScaleA * m_clipA[i])
+            if (m_clipC[i] < m_tanHalfFov * m_clipA[i])
                 ++g_clipCounts.plane0;
         }
     }
@@ -699,19 +700,19 @@ int ENGINE::ClipPolygon()
     {
         for (int i = 0; i < vertexCount; ++i)
         {
-            if (m_clipC[i] < -(m_planeScaleA * m_clipA[i]))
+            if (m_clipC[i] < -(m_tanHalfFov * m_clipA[i]))
                 ++g_clipCounts.plane1;
         }
     }
     if (g_clipCounts.plane1 == vertexCount)
         return 0;
 
-    m_planeScaleA = -m_planeScaleA;
+    m_tanHalfFov = -m_tanHalfFov;
     if (g_clipCounts.plane1 != 0)
     {
         if (!ClipPlane1(this))
             return 0;
     }
-    m_planeScaleA = -m_planeScaleA;
+    m_tanHalfFov = -m_tanHalfFov;
     return 1;
 }

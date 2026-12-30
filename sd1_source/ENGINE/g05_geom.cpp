@@ -57,14 +57,14 @@ struct ENGINE_GEOM_INDEX_TRIANGLE
     word m_index[3];
 };
 
-static inline ENGINE_GEOM_VERTEX *GeomVertices(ENGINE_GEOM_SUBMESH *meshRef)
+static inline GeometryVertex *GeomVertices(ENGINE_GEOM_SUBMESH *meshRef)
 {
-    return reinterpret_cast<ENGINE_GEOM_VERTEX *>(reinterpret_cast<byte *>(meshRef) + sizeof(ENGINE_GEOM_SUBMESH));
+    return reinterpret_cast<GeometryVertex *>(reinterpret_cast<byte *>(meshRef) + sizeof(ENGINE_GEOM_SUBMESH));
 }
 
 static inline byte *GeomAfterVertices(ENGINE_GEOM_SUBMESH *meshRef, int vertexCount)
 {
-    return reinterpret_cast<byte *>(GeomVertices(meshRef)) + sizeof(ENGINE_GEOM_VERTEX) * vertexCount;
+    return reinterpret_cast<byte *>(GeomVertices(meshRef)) + sizeof(GeometryVertex) * vertexCount;
 }
 
 static inline byte *GeomAfterIndices(byte *indicesPtr, int indexCount)
@@ -107,8 +107,8 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                 return -1;
         }
 
-        m_records[index].m_unk_04 = 0;
-        m_records[index].m_unk_00 = 0;
+        m_records[index].m_animTime = 0.0f;
+        m_records[index].m_animIndex = 0;
         if (1)
         {
             strcpy(m_records[index].m_fileName, fname);
@@ -129,9 +129,9 @@ int GEOMETRY::LoadFile(char *fname, long pos)
 
             m_records[index].m_partCount = geomFileHeader.m_partCount;
             m_records[index].m_extra.m_offset = (LONG)geomFileHeader.m_extraOffset;
-            m_records[index].m_min = geomFileHeader.m_min;
-            m_records[index].m_extent = geomFileHeader.m_extent;
-            m_records[index].m_radius = geomFileHeader.m_radius;
+            m_records[index].m_bounds.m_min = geomFileHeader.m_min;
+            m_records[index].m_bounds.m_extent = geomFileHeader.m_extent;
+            m_records[index].m_bounds.m_radius = geomFileHeader.m_radius;
 
             int texTable[1024];
             int textureTotal = geomFileHeader.m_textureCount;
@@ -148,8 +148,8 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                 texName[cutPos] = 'f';
                 texName[cutPos + 1] = 0;
 
-                texTable[loopNum] = ViewAs<ENGINE>(lpContext)->CreateTexture(texName);
-                ViewAs<ENGINE>(lpContext)->BindTexture(texTable[loopNum], 0);
+                texTable[loopNum] = lpContext->CreateTexture(texName);
+                lpContext->BindTexture(texTable[loopNum], 0);
                 g_server.NotifyExclusiveLayer();
             }
 
@@ -205,11 +205,11 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                                        (sizeof(ENGINE_GEOM_INDEX_TRIANGLE) * submeshHeader.m_indexCount) >> 1, 0,
                                        FILE_CURRENT);
 
-                    totalPartSize += skinSize + (sizeof(ENGINE_GEOM_VERTEX) * submeshHeader.m_vertexCount + 148)
+                    totalPartSize += skinSize + (sizeof(GeometryVertex) * submeshHeader.m_vertexCount + 148)
                                      + sizeof(ENGINE_GEOM_INDEX_TRIANGLE) * submeshHeader.m_indexCount;
                     if (submeshHeader.m_flags & 1)
                     {
-                        totalPartSize += skinSize + (sizeof(ENGINE_GEOM_VERTEX) * submeshHeader.m_vertexCount + 152)
+                        totalPartSize += skinSize + (sizeof(GeometryVertex) * submeshHeader.m_vertexCount + 152)
                                          + sizeof(ENGINE_GEOM_INDEX_TRIANGLE) * submeshHeader.m_indexCount;
                         ++partDupCounts[partIndex];
                     }
@@ -248,7 +248,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                     ReadFile(resourceFile, raw, sizeof(ENGINE_GEOM_RAW_VERTEX) * meshHeader.m_vertexCount, &numberRead,
                              0);
 
-                    ENGINE_GEOM_VERTEX *vertexData = GeomVertices(submeshOut);
+                    GeometryVertex *vertexData = GeomVertices(submeshOut);
                     int vertexLoop;
                     for (vertexLoop = 0; vertexLoop < meshHeader.m_vertexCount; ++vertexLoop)
                     {
@@ -328,7 +328,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                         memcpy(submeshOut, submeshTable[subNodeIndex], copySize);
                         submeshOut->m_flags |= 0x40u;
 
-                        ENGINE_GEOM_VERTEX *dupVertices = GeomVertices(submeshOut);
+                        GeometryVertex *dupVertices = GeomVertices(submeshOut);
                         int vIndex;
                         for (vIndex = 0; vIndex < submeshOut->m_vertexCount; ++vIndex)
                         {
@@ -354,7 +354,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
 
                 m_records[index].m_parts[partIndex]->m_maxSkinCount = (dword)maxSkinCount;
                 if (maxSkinCount > 0)
-                    m_records[index].m_radius = m_records[index].m_radius * 3.0f;
+                    m_records[index].m_bounds.m_radius = m_records[index].m_bounds.m_radius * 3.0f;
                 outputPtr = reinterpret_cast<ENGINE_GEOM_PART *>(submeshOut);
             }
 
@@ -364,7 +364,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
             if (m_records[index].m_extra.m_offset)
             {
                 SetFilePointer(resourceFile, m_records[index].m_extra.m_offset, 0, FILE_BEGIN);
-                m_records[index].m_extra.m_pointer = ViewAs<EngineGeometry>(this)->LoadGeometry(index, resourceFile);
+                m_records[index].m_extra.m_pointer = LoadGeometry(index, resourceFile);
             }
 
             CloseHandle(resourceFile);
@@ -380,7 +380,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                 for (innerIndex = 0; innerIndex < (int)m_records[index].m_parts[nn]->m_submeshCount; ++innerIndex)
                 {
                     ENGINE_GEOM_SUBMESH **submeshRefs =
-                        m_records[index].m_parts[m_records[index].m_unk_00]->m_submeshes;
+                        m_records[index].m_parts[m_records[index].m_animIndex]->m_submeshes;
                     ENGINE_GEOM_SUBMESH *meshRef = submeshRefs[innerIndex];
                     word *indicesPtr = reinterpret_cast<word *>(GeomAfterVertices(meshRef, meshRef->m_vertexCount));
                     ENGINE_GEOM_SKIN *skin = reinterpret_cast<ENGINE_GEOM_SKIN *>(
@@ -390,7 +390,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
             }
         }
 
-        ViewAs<G04_CACHE>(this)->ComputeAnimation(index, 0.0f);
+        ComputeAnimation(index, 0.0f);
         g_server.NotifyExclusiveLayer();
         return index;
     }

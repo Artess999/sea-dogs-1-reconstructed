@@ -407,10 +407,10 @@ int CSOUND::SetSoundParam(unsigned int id, int type, int value)
                         vol = -10000;
                     m_sounds[soundIdx].m_buffers[sub]->SetVolume(vol);
 
-                    float axis1Dot =
-                        dz * lpContext->m_dotAxis1[2] + dy * lpContext->m_dotAxis1[1] + dx * lpContext->m_dotAxis1[0];
-                    float axis2Dot =
-                        dz * lpContext->m_dotAxis2[2] + dy * lpContext->m_dotAxis2[1] + dx * lpContext->m_dotAxis2[0];
+                    float axis1Dot = dz * lpContext->m_camMatrix[2] + dy * lpContext->m_camMatrix[1]
+                                     + dx * lpContext->m_camMatrix[0];
+                    float axis2Dot = dz * lpContext->m_camMatrix[8] + dy * lpContext->m_camMatrix[7]
+                                     + dx * lpContext->m_camMatrix[6];
                     int pan = m_sounds[soundIdx].m_subs[sub].m_pan;
                     float posPan = dist * 200.0f;
                     int newPan;

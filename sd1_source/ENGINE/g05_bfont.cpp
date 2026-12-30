@@ -27,7 +27,7 @@ ENGINE_RENDER_CACHE::ENGINE_RENDER_CACHE()
 ENGINE_RENDER_CACHE::~ENGINE_RENDER_CACHE()
 {
     for (int i = 0; i < m_colorCount; ++i)
-        ViewAs<ENGINE>(lpContext)->ReleaseSprite(m_entries[i].GetHandle());
+        lpContext->ReleaseSprite(m_entries[i].GetHandle());
 }
 
 int ENGINE_RENDER_CACHE::Load(const void *data)
@@ -87,13 +87,13 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsign
     size[2] = m_header[2];
     size[3] = m_header[3];
 
-    char *error = ViewAs<ENGINE>(lpContext)->CreateSprite(&m_currentHandle, (const RECT *)size);
+    char *error = lpContext->CreateSprite(&m_currentHandle, (const RECT *)size);
     if (error)
         return -1;
     if (m_currentHandle < 0)
         return -1;
 
-    DDSURFACEDESC2 *caps = ViewAs<ENGINE>(lpContext)->GetTextureDesc(-1);
+    DDSURFACEDESC2 *caps = lpContext->GetTextureDesc(-1);
 
     float maxTo31 = 31.0f / (float)m_maxComponent;
     float redScale = (float)red * 0.003921568859368563f;
@@ -115,12 +115,12 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsign
     else
         fallbackScale = 1.0f;
 
-    byte *bits = (byte *)ViewAs<ENGINE>(lpContext)->SpriteLock(m_currentHandle);
+    byte *bits = (byte *)lpContext->SpriteLock(m_currentHandle);
     if (!bits)
         return -1;
 
     const byte *srcPixel = (const byte *)m_pixelData;
-    int pitch = ViewAs<ENGINE>(lpContext)->GetSpriteLineSize(m_currentHandle) >> 1;
+    int pitch = lpContext->GetSpriteLineSize(m_currentHandle) >> 1;
     byte *destRow = bits;
 
     if (caps->ddpfPixelFormat.dwRGBBitCount == 16)
@@ -189,7 +189,7 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsign
         }
     }
 
-    ViewAs<ENGINE>(lpContext)->UnlockSprite(m_currentHandle, (int)bits);
+    lpContext->UnlockSprite(m_currentHandle, (int)bits);
 
     m_entries[m_colorCount].m_bytes[0] = red;
     m_entries[m_colorCount].m_bytes[1] = green;
@@ -197,11 +197,11 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsign
     m_entries[m_colorCount].m_bytes[3] = fallbackRed;
     m_entries[m_colorCount].m_bytes[4] = fallbackGreen;
     m_entries[m_colorCount].m_bytes[5] = fallbackBlue;
-    *reinterpret_cast<int *>(m_entries[m_colorCount].m_handleBytes) = m_currentHandle;
+    m_entries[m_colorCount].m_handle = m_currentHandle;
 
     int index = m_colorCount;
     m_colorCount = index + 1;
-    ViewAs<ENGINE>(lpContext)->SetSpriteSystemLocked(m_currentHandle, 1);
+    lpContext->SetSpriteSystemLocked(m_currentHandle, 1);
     return index;
 }
 
@@ -213,8 +213,8 @@ int ENGINE_RENDER_CACHE::ResetColors()
     int i;
     for (i = 0; i < m_colorCount; ++i)
     {
-        ViewAs<ENGINE>(lpContext)->SetSpriteSystemLocked(*reinterpret_cast<const int *>(m_entries[i].m_handleBytes), 0);
-        ViewAs<ENGINE>(lpContext)->ReleaseSprite(*reinterpret_cast<const int *>(m_entries[i].m_handleBytes));
+        lpContext->SetSpriteSystemLocked(m_entries[i].GetHandle(), 0);
+        lpContext->ReleaseSprite(m_entries[i].GetHandle());
     }
 
     for (i = 0; i < count; ++i)

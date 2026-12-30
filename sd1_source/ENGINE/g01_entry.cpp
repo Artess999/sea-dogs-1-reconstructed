@@ -1,11 +1,6 @@
 #include "g01_types.h"
 #include "g_view.h"
 
-static ENGINE_SERVER *EngineServer()
-{
-    return ViewAs<ENGINE_SERVER>(&g_server);
-}
-
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int)
 {
 
@@ -65,7 +60,7 @@ LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam
     switch (Msg)
     {
         case WM_CREATE:
-            if (!EngineServer()->Init(hWnd))
+            if (!g_server.Init(hWnd))
                 return -1;
             g_server.m_savedCursorMode = g_server.m_cursorMode;
             g_savedFrameFlags = g_server.m_frameFlags;
@@ -101,7 +96,7 @@ LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam
             return 0;
 
         case WM_DESTROY:
-            EngineServer()->Shutdown();
+            g_server.Shutdown();
             PostQuitMessage(0);
             return 0;
 
@@ -112,27 +107,27 @@ LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam
             break;
 
         case WM_RBUTTONUP:
-            EngineServer()->PushEvent(WM_KEYUP, 2, lParam);
+            g_server.PushEvent(WM_KEYUP, 2, lParam);
             break;
 
         case WM_RBUTTONDOWN:
-            EngineServer()->PushEvent(WM_KEYDOWN, 2, lParam);
+            g_server.PushEvent(WM_KEYDOWN, 2, lParam);
             break;
 
         case WM_LBUTTONUP:
-            EngineServer()->PushEvent(WM_KEYUP, 1, lParam);
+            g_server.PushEvent(WM_KEYUP, 1, lParam);
             break;
 
         case WM_LBUTTONDOWN:
-            EngineServer()->PushEvent(WM_KEYDOWN, 1, lParam);
+            g_server.PushEvent(WM_KEYDOWN, 1, lParam);
             break;
 
         case WM_MBUTTONDOWN:
-            EngineServer()->PushEvent(WM_KEYDOWN, 4, lParam);
+            g_server.PushEvent(WM_KEYDOWN, 4, lParam);
             break;
 
         case WM_MBUTTONUP:
-            EngineServer()->PushEvent(WM_KEYUP, 4, lParam);
+            g_server.PushEvent(WM_KEYUP, 4, lParam);
             break;
 
         case 0x3B9:
@@ -154,7 +149,7 @@ LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam
             goto defproc;
     }
 
-    EngineServer()->PushEvent(Msg, wParam, lParam);
+    g_server.PushEvent(Msg, wParam, lParam);
 defproc:
     return DefWindowProcA(hWnd, Msg, wParam, lParam);
 }

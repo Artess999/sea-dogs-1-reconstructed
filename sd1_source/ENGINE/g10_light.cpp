@@ -57,7 +57,8 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
     int meshId, submeshTotal, groupIndex;
     float sdx, sdy, sdz, sd;
     int si, vi;
-    void *vertexData, *triangleData;
+    GeometryVertex *vertexData;
+    void *triangleData;
     GeometryGroup *sub;
     CVECTOR toLight;
     dword refs[2];
@@ -95,11 +96,11 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
 
     groupIndex = -1;
     meshId = node->u.f.meshRef.meshId;
-    submeshTotal = G10_GeomCache()->GetFrameCount(meshId);
+    submeshTotal = g_geometryCache.GetFrameCount(meshId);
 
     for (si = 0; si < submeshTotal; ++si)
     {
-        sub = G10_GeomCache()->GetTrack(&vertexData, &triangleData, meshId, si);
+        sub = g_geometryCache.GetTrack(reinterpret_cast<void **>(&vertexData), &triangleData, meshId, si);
         if (sub->m_flags & 0x10)
             continue;
 
@@ -112,28 +113,23 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
 
         for (vi = 0; vi < sub->m_vertexCount; ++vi)
         {
-            if (ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].color2 & 0x1000000)
+            if (vertexData[vi].m_specular & 0x1000000)
                 continue;
 
-            toLight.x = lightLocal.x - ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].x;
-            toLight.y = lightLocal.y - ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].y;
-            toLight.z = lightLocal.z - ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].z;
+            toLight.x = lightLocal.x - vertexData[vi].m_x;
+            toLight.y = lightLocal.y - vertexData[vi].m_y;
+            toLight.z = lightLocal.z - vertexData[vi].m_z;
 
             if ((flags & 1) && (mode & 1))
             {
                 refs[0] = (dword)node->u.f.id;
                 refs[1] = -1;
-                CVECTOR normal =
-                    CVECTOR(ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].nx, ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].ny,
-                            ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].nz);
+                CVECTOR normal = CVECTOR(vertexData[vi].m_nx, vertexData[vi].m_ny, vertexData[vi].m_nz);
                 CVECTOR offset;
                 offset.x = normal.x * g_cameraAngleSpeed;
                 offset.y = normal.y * g_cameraAngleSpeed;
                 offset.z = normal.z * g_cameraAngleSpeed;
-                CVECTOR origin =
-                    CVECTOR(ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].x, ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].y,
-                            ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].z)
-                    + offset;
+                CVECTOR origin = CVECTOR(vertexData[vi].m_x, vertexData[vi].m_y, vertexData[vi].m_z) + offset;
                 CVECTOR world;
                 world.x = origin.y * node->matrix.m4[1][0] + origin.z * node->matrix.m4[2][0]
                           + origin.x * node->matrix.m4[0][0] + node->matrix.m4[3][0];
@@ -142,15 +138,13 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
                 world.z = origin.z * node->matrix.m4[2][2] + origin.x * node->matrix.m4[0][2]
                           + origin.y * node->matrix.m4[1][2] + node->matrix.m4[3][2];
 
-                if ((float)G10_Geometry()->TraceModel(layerSlot, &x, &world.x, &scratch, &scratch, &scratch, outNormal,
+                if ((float)g_geometryCache.TraceModel(layerSlot, &x, &world.x, &scratch, &scratch, &scratch, outNormal,
                                                       1, refs)
                     < g_f_depthMask)
                     continue;
             }
 
-            dot = toLight.z * ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].nz
-                  + toLight.y * ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].ny
-                  + toLight.x * ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].nx;
+            dot = toLight.z * vertexData[vi].m_nz + toLight.y * vertexData[vi].m_ny + toLight.x * vertexData[vi].m_nx;
             if (!(dot > g_d_zero))
                 continue;
 
@@ -171,7 +165,7 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
                     count = oldCount + 1;
                     groups = (G10_LIGHT_GROUP *)realloc(groups, 16 * (oldCount + 1));
                     groups[oldCount].meshId = meshId;
-                    groups[oldCount].selection = G10_GeomCache()->GetAnimIndex(meshId);
+                    groups[oldCount].selection = g_geometryCache.GetAnimIndex(meshId);
                     groups[oldCount].count = 0;
                     groups[oldCount].records = (G10_LIGHT_RECORD *)operator new(0xC00);
                 }
@@ -182,11 +176,11 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
                 groups[groupIndex].count = groups[groupIndex].count + 1;
                 rec->submeshIndex = (word)si;
                 rec->vertexIndex = (word)vi;
-                rec->color1 = ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].color1;
-                rec->color2 = ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].color2;
+                rec->color1 = vertexData[vi].m_color;
+                rec->color2 = vertexData[vi].m_specular;
             }
 
-            oldColor1 = ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].color1;
+            oldColor1 = vertexData[vi].m_color;
 
             CVECTOR lit = baseColor * atten;
             red = (oldColor1 & 0x00FF0000) + (TruncToDword(lit.x) << 16);
@@ -198,9 +192,9 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
             blue = (oldColor1 & 0x000000FF) + TruncToDword(lit.z);
             if (blue > 0xFF)
                 blue = 0xFF;
-            ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].color1 = red | green | blue;
+            vertexData[vi].m_color = red | green | blue;
 
-            oldColor2 = ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].color2;
+            oldColor2 = vertexData[vi].m_specular;
             red = (oldColor2 & 0x00FF0000) + (TruncToDword(lit.x * g_lightColor2Scale) << 16);
             if (red > 0x00FF0000)
                 red = 0x00FF0000;
@@ -210,8 +204,8 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
             blue = (oldColor2 & 0x000000FF) + TruncToDword(lit.z * g_lightColor2Scale);
             if (blue > 0xFF)
                 blue = 0xFF;
-            ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].color2 = red | green | blue;
-            ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].color2 |= 0x2000000;
+            vertexData[vi].m_specular = red | green | blue;
+            vertexData[vi].m_specular |= 0x2000000;
             sub->m_flags |= 0x20;
             ++g_lightPassCounterA;
         }
@@ -229,7 +223,8 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE *node)
     int groupIndex;
     CVECTOR localPos;
     int si, vi;
-    void *vertexData, *triangleData;
+    GeometryVertex *vertexData;
+    void *triangleData;
     GeometryGroup *sub;
     float vx, vy, vz, dot;
     float squaredDistance, power, atten;
@@ -253,11 +248,11 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE *node)
     baseColor = CVECTOR(r * 255.0f, g * 255.0f, b * 255.0f);
     groupIndex = -1;
     meshId = node->u.f.meshRef.meshId;
-    submeshTotal = G10_GeomCache()->GetFrameCount(meshId);
+    submeshTotal = g_geometryCache.GetFrameCount(meshId);
 
     for (si = 0; si < submeshTotal; ++si)
     {
-        sub = G10_GeomCache()->GetTrack(&vertexData, &triangleData, meshId, si);
+        sub = g_geometryCache.GetTrack(reinterpret_cast<void **>(&vertexData), &triangleData, meshId, si);
         if (sub->m_flags & 0x10)
             continue;
 
@@ -276,14 +271,13 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE *node)
 
         for (vi = 0; vi < sub->m_vertexCount; ++vi)
         {
-            if (ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].color2 & 0x1000000)
+            if (vertexData[vi].m_specular & 0x1000000)
                 continue;
 
-            vx = ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].x - localPos.x;
-            vy = ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].y - localPos.y;
-            vz = ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].z - localPos.z;
-            dot = vz * ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].nz + vy * ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].ny
-                  + vx * ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].nx;
+            vx = vertexData[vi].m_x - localPos.x;
+            vy = vertexData[vi].m_y - localPos.y;
+            vz = vertexData[vi].m_z - localPos.z;
+            dot = vz * vertexData[vi].m_nz + vy * vertexData[vi].m_ny + vx * vertexData[vi].m_nx;
             if (!(dot > g_d_zero))
                 continue;
 
@@ -323,8 +317,8 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE *node)
             rec = &groups[groupIndex].records[groups[groupIndex].count++];
             rec->submeshIndex = (word)si;
             rec->vertexIndex = (word)vi;
-            rec->color1 = ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].color1;
-            rec->color2 = ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].color2;
+            rec->color1 = vertexData[vi].m_color;
+            rec->color2 = vertexData[vi].m_specular;
 
             __asm
                 {
@@ -409,7 +403,7 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE *node)
                 or ebx, eax
                 mov dword ptr [esi + 18h], ebx
                 }
-            ViewAs<G10_GEOM_VERTEX>(vertexData)[vi].color2 |= 0x2000000;
+            vertexData[vi].m_specular |= 0x2000000;
             sub->m_flags |= 0x20;
             ++g_lightPassCounterB;
         }
@@ -524,21 +518,19 @@ void ENGINE_LIGHT_ITEM::RemoveMesh(int meshId)
         if (meshId != groups[found].meshId)
             continue;
 
-        int saved = G10_GeomCache()->GetAnimIndex(groups[found].meshId);
-        G10_GeomCache()->SetAnimIndex(groups[found].meshId, groups[found].selection);
+        int saved = g_geometryCache.GetAnimIndex(groups[found].meshId);
+        g_geometryCache.SetAnimIndex(groups[found].meshId, groups[found].selection);
         for (int j = 0; j < groups[found].count; ++j)
         {
-            void *vertexData;
+            GeometryVertex *vertexData;
             void *triangleData;
-            G10_GeomCache()->GetTrack(&vertexData, &triangleData, groups[found].meshId,
-                                      groups[found].records[j].submeshIndex);
-            ViewAs<G10_GEOM_VERTEX>(vertexData)[groups[found].records[j].vertexIndex].color1 =
-                groups[found].records[j].color1;
-            ViewAs<G10_GEOM_VERTEX>(vertexData)[groups[found].records[j].vertexIndex].color2 =
-                groups[found].records[j].color2;
+            g_geometryCache.GetTrack(reinterpret_cast<void **>(&vertexData), &triangleData, groups[found].meshId,
+                                     groups[found].records[j].submeshIndex);
+            vertexData[groups[found].records[j].vertexIndex].m_color = groups[found].records[j].color1;
+            vertexData[groups[found].records[j].vertexIndex].m_specular = groups[found].records[j].color2;
         }
         operator delete(groups[found].records);
-        G10_GeomCache()->SetAnimIndex(groups[found].meshId, saved);
+        g_geometryCache.SetAnimIndex(groups[found].meshId, saved);
         break;
     }
 
@@ -565,18 +557,19 @@ void ENGINE_LIGHT_ITEM::FreeData()
 
     for (int i = 0; i < count; ++i)
     {
-        int saved = G10_GeomCache()->GetAnimIndex(groups[i].meshId);
-        G10_GeomCache()->SetAnimIndex(groups[i].meshId, groups[i].selection);
+        int saved = g_geometryCache.GetAnimIndex(groups[i].meshId);
+        g_geometryCache.SetAnimIndex(groups[i].meshId, groups[i].selection);
         for (int j = 0; j < groups[i].count; ++j)
         {
-            void *vertexData;
+            GeometryVertex *vertexData;
             void *triangleData;
-            G10_GeomCache()->GetTrack(&vertexData, &triangleData, groups[i].meshId, groups[i].records[j].submeshIndex);
-            ViewAs<G10_GEOM_VERTEX>(vertexData)[groups[i].records[j].vertexIndex].color1 = groups[i].records[j].color1;
-            ViewAs<G10_GEOM_VERTEX>(vertexData)[groups[i].records[j].vertexIndex].color2 = groups[i].records[j].color2;
+            g_geometryCache.GetTrack(reinterpret_cast<void **>(&vertexData), &triangleData, groups[i].meshId,
+                                     groups[i].records[j].submeshIndex);
+            vertexData[groups[i].records[j].vertexIndex].m_color = groups[i].records[j].color1;
+            vertexData[groups[i].records[j].vertexIndex].m_specular = groups[i].records[j].color2;
         }
         operator delete(groups[i].records);
-        G10_GeomCache()->SetAnimIndex(groups[i].meshId, saved);
+        g_geometryCache.SetAnimIndex(groups[i].meshId, saved);
     }
     operator delete(groups);
     groups = 0;

@@ -3,98 +3,90 @@
 #include "g_view.h"
 #include "g04_common.h"
 
-struct G04_CACHE_BOUNDS
+void GEOMETRY::DeleteRecord(int index)
 {
-    CVECTOR m_boundsA;
-    CVECTOR m_boundsB;
-    float m_radius;
-};
-
-void G04_CACHE::DeleteRecord(int index)
-{
-    if (index < 0 || index >= m_records[0].m_headerMax)
+    if (index < 0 || index >= m_cacheLimit)
         return;
 
     ViewAddress<ENGINE_LIGHT_CACHE>(g_lightCache)->RemoveMeshLights(index);
-    G04_CACHE_RECORD *record = &m_records[index];
-    if (record->m_count != 0)
-        operator delete(record->m_frames[0]);
-    if (record->m_extra != 0)
-        operator delete(record->m_extra);
-    record->m_count = 0;
+    if (m_records[index].m_partCount != 0)
+        operator delete(m_records[index].m_parts[0]);
+    if (m_records[index].m_extra.m_pointer != 0)
+        operator delete(m_records[index].m_extra.m_pointer);
+    m_records[index].m_partCount = 0;
 }
 
-int G04_CACHE::GetFrameCount(int index)
+int GEOMETRY::GetFrameCount(int index)
 {
-    if (index < 0 || index >= m_records[0].m_headerMax)
+    if (index < 0 || index >= m_cacheLimit)
         return -1;
-    return m_records[index].m_frames[m_records[index].m_animIndex]->m_count;
+    return (int)m_records[index].m_parts[m_records[index].m_animIndex]->m_submeshCount;
 }
 
-GeometryGroup *G04_CACHE::GetTrack(void **outVertices, void **outTriangles, int index, int subIndex)
+GeometryGroup *GEOMETRY::GetTrack(void **outVertices, void **outTriangles, int index, int subIndex)
 {
-    if (index < 0 || index >= m_records[0].m_headerMax)
+    if (index < 0 || index >= m_cacheLimit)
         return 0;
     if (subIndex < 0)
         return 0;
 
-    G04_ANIM_SET *set = m_records[index].m_frames[m_records[index].m_animIndex];
-    if (subIndex >= set->m_count)
+    ENGINE_GEOM_PART *part = m_records[index].m_parts[m_records[index].m_animIndex];
+    if (subIndex >= (int)part->m_submeshCount)
         return 0;
 
-    GeometryGroup *group = set->m_tracks[subIndex];
+    GeometryGroup *group = reinterpret_cast<GeometryGroup *>(part->m_submeshes[subIndex]);
     *outVertices = (void *)&group->m_vertices[0];
     *outTriangles = (void *)group->GetTriangles();
     return group;
 }
 
-int G04_CACHE::GetAnimIndex(int index)
+int GEOMETRY::GetAnimIndex(int index)
 {
-    if (index < 0 || index >= m_records[0].m_headerMax)
+    if (index < 0 || index >= m_cacheLimit)
         return -1;
     return m_records[index].m_animIndex;
 }
 
-int G04_CACHE::SetAnimIndex(int index, int newIndex)
+int GEOMETRY::SetAnimIndex(int index, int newIndex)
 {
-    if (index < 0 || index >= m_records[0].m_headerMax)
+    if (index < 0 || index >= m_cacheLimit)
         return -1;
-    G04_CACHE_RECORD *record = &m_records[index];
-    int result = record->m_count;
+    int result = m_records[index].m_partCount;
     if (newIndex >= 0 && newIndex < result)
-        record->m_animIndex = newIndex;
+        m_records[index].m_animIndex = newIndex;
     return result;
 }
 
-float G04_CACHE::GetAnimTime(int index)
+float GEOMETRY::GetAnimTime(int index)
 {
-    if (index < 0 || index >= m_records[0].m_headerMax)
+    if (index < 0 || index >= m_cacheLimit)
         return g_f_negOne;
     return m_records[index].m_animTime;
 }
 
 #pragma optimize("aw", off)
-double G04_CACHE::ComputeAnimation(int index, float time)
+
+double GEOMETRY::ComputeAnimation(int index, float time)
 {
-    if (index < 0 || index >= m_records[0].m_headerMax)
+    if (index < 0 || index >= m_cacheLimit)
         return g_f_negOne;
 
-    G04_CACHE_RECORD *record = &m_records[index];
-    G04_ANIM_SET *anim = m_records[index].m_frames[m_records[index].m_animIndex];
-    if (anim->m_length < 2)
+    ENGINE_GEOM_PART *anim = m_records[index].m_parts[m_records[index].m_animIndex];
+    if ((int)anim->m_maxSkinCount < 2)
         return g_f_zero;
 
-    if (time >= g_d_zero && anim->m_length > time)
-        record->m_animTime = time;
+    if (time >= g_d_zero && (int)anim->m_maxSkinCount > time)
+        m_records[index].m_animTime = time;
 
-    for (int i = 0; i < m_records[index].m_frames[m_records[index].m_animIndex]->m_count; ++i)
+    for (int i = 0; i < (int)m_records[index].m_parts[m_records[index].m_animIndex]->m_submeshCount; ++i)
     {
-        GeometryGroup *group = m_records[index].m_frames[m_records[index].m_animIndex]->m_tracks[i];
+        GeometryGroup *group =
+            reinterpret_cast<GeometryGroup *>(m_records[index].m_parts[m_records[index].m_animIndex]->m_submeshes[i]);
         if (time >= g_d_zero && group->m_count - 2 >= time)
         {
             GeometryTriangleIndices *triangleBase = group->GetTriangles();
-            double frameValue = floor(record->m_animTime);
-            float blend = record->m_animTime - frameValue;
+            double frameValue = floor(m_records[index].m_animTime);
+            float blend = m_records[index].m_animTime - frameValue;
             int frame = (int)frameValue;
             G04_KEYFRAME *key = reinterpret_cast<G04_KEYFRAME *>(triangleBase + group->m_triangleCount) + frame;
 
@@ -152,25 +144,25 @@ double G04_CACHE::ComputeAnimation(int index, float time)
             group->m_matrix.m32 = (key[1].m_pos.z - key[0].m_pos.z) * blend + key[0].m_pos.z;
         }
     }
-    return (double)anim->m_length;
+    return (double)(int)anim->m_maxSkinCount;
 }
 
 #pragma optimize("", on)
 
-float G04_CACHE::GetBounds(int index, float *outA, float *outB)
+float GEOMETRY::GetBounds(int index, float *outA, float *outB)
 {
-    if (index < 0 || index >= m_records[0].m_headerMax)
+    if (index < 0 || index >= m_cacheLimit)
         return g_f_zero;
 
-    G04_CACHE_BOUNDS *bounds = reinterpret_cast<G04_CACHE_BOUNDS *>(&m_records[index].m_boundsAX);
-    *reinterpret_cast<CVECTOR *>(outA) = bounds->m_boundsA;
-    *reinterpret_cast<CVECTOR *>(outB) = bounds->m_boundsB;
-    return bounds->m_radius;
+    ENGINE_GEOM_BOUNDS &bounds = m_records[index].m_bounds;
+    memcpy(outA, &bounds.m_extent, sizeof(CVECTOR));
+    memcpy(outB, &bounds.m_min, sizeof(CVECTOR));
+    return bounds.m_radius;
 }
 
-int G04_CACHE::IsInstanceVisible(int modelHandle, int coreItemId)
+int GEOMETRY::IsInstanceVisible(int modelHandle, int coreItemId)
 {
-    int idx = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex(modelHandle);
+    int idx = g_server.GetCoreIndex(modelHandle);
     if (idx < 0)
         return 0;
     G04_TEXTURE_INSTANCE *inst = ViewAs<G04_TEXTURE_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
@@ -179,28 +171,28 @@ int G04_CACHE::IsInstanceVisible(int modelHandle, int coreItemId)
 
     ENGINE *ctx = lpContext;
 
-    if (ctx->m_frustumPlane[0].v[2] * ctx->m_lightDir[2] + ctx->m_frustumPlane[0].v[0] * ctx->m_lightDir[0]
-            + ctx->m_frustumPlane[0].v[1] * ctx->m_lightDir[1]
+    if (ctx->m_frustumPlane[0].v[2] * ctx->m_cameraPosition[2] + ctx->m_frustumPlane[0].v[0] * ctx->m_cameraPosition[0]
+            + ctx->m_frustumPlane[0].v[1] * ctx->m_cameraPosition[1]
         > inst->m_radius)
         return 0;
-    if (ctx->m_frustumPlane[1].v[0] * ctx->m_lightDir[0] + ctx->m_frustumPlane[1].v[2] * ctx->m_lightDir[2]
-            + ctx->m_frustumPlane[1].v[1] * ctx->m_lightDir[1]
+    if (ctx->m_frustumPlane[1].v[0] * ctx->m_cameraPosition[0] + ctx->m_frustumPlane[1].v[2] * ctx->m_cameraPosition[2]
+            + ctx->m_frustumPlane[1].v[1] * ctx->m_cameraPosition[1]
         > inst->m_radius)
         return 0;
-    if (ctx->m_frustumPlane[3].v[2] * ctx->m_lightDir[2] + ctx->m_frustumPlane[3].v[0] * ctx->m_lightDir[0]
-            + ctx->m_frustumPlane[3].v[1] * ctx->m_lightDir[1]
+    if (ctx->m_frustumPlane[3].v[2] * ctx->m_cameraPosition[2] + ctx->m_frustumPlane[3].v[0] * ctx->m_cameraPosition[0]
+            + ctx->m_frustumPlane[3].v[1] * ctx->m_cameraPosition[1]
         > inst->m_radius)
         return 0;
-    if (ctx->m_frustumPlane[2].v[0] * ctx->m_lightDir[0] + ctx->m_frustumPlane[2].v[2] * ctx->m_lightDir[2]
-            + ctx->m_frustumPlane[2].v[1] * ctx->m_lightDir[1]
+    if (ctx->m_frustumPlane[2].v[0] * ctx->m_cameraPosition[0] + ctx->m_frustumPlane[2].v[2] * ctx->m_cameraPosition[2]
+            + ctx->m_frustumPlane[2].v[1] * ctx->m_cameraPosition[1]
         > inst->m_radius)
         return 0;
     return 1;
 }
 
-int G04_CACHE::DrawInstance(int modelHandle, int coreItemId)
+int GEOMETRY::DrawInstance(int modelHandle, int coreItemId)
 {
-    int idx = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex(modelHandle);
+    int idx = g_server.GetCoreIndex(modelHandle);
     if (idx < 0)
         return 0;
 
@@ -212,19 +204,18 @@ int G04_CACHE::DrawInstance(int modelHandle, int coreItemId)
         return 0;
 
     ENGINE *ctx = lpContext;
-    const float &ratio = ((float)sqrt((double)((inst->m_posX - ctx->m_camX) * (inst->m_posX - ctx->m_camX)
-                                               + (inst->m_posY - ctx->m_camY) * (inst->m_posY - ctx->m_camY)
-                                               + (inst->m_posZ - ctx->m_camZ) * (inst->m_posZ - ctx->m_camZ)))
+    const float &ratio = ((float)sqrt((double)((inst->m_posX - ctx->m_cameraX) * (inst->m_posX - ctx->m_cameraX)
+                                               + (inst->m_posY - ctx->m_cameraY) * (inst->m_posY - ctx->m_cameraY)
+                                               + (inst->m_posZ - ctx->m_cameraZ) * (inst->m_posZ - ctx->m_cameraZ)))
                           / inst->m_radius)
                          * ctx->m_projInvTan * 2.0f;
     inst->m_flags |= 0x2000;
 
     if (inst->m_flags & 2)
     {
-        if (recordIndex >= 0 && recordIndex < m_records[0].m_headerMax)
+        if (recordIndex >= 0 && recordIndex < m_cacheLimit)
         {
-            G04_CACHE_RECORD *record = &m_records[recordIndex];
-            int frameCount = record->m_count;
+            int frameCount = m_records[recordIndex].m_partCount;
             if (frameCount > 1)
             {
                 int frame = -1 - (int)(ratio * -0.2f);
@@ -232,9 +223,9 @@ int G04_CACHE::DrawInstance(int modelHandle, int coreItemId)
                     frame = 0;
                 if (frame >= frameCount)
                     frame = frameCount - 1;
-                int oldFrame = record->m_animIndex;
+                int oldFrame = m_records[recordIndex].m_animIndex;
                 if (frame >= 0 && frame < frameCount)
-                    record->m_animIndex = frame;
+                    m_records[recordIndex].m_animIndex = frame;
                 if (frame != oldFrame)
                     ViewAddress<ENGINE_LIGHT_CACHE>(g_lightCache)
                         ->RealizeNode(ViewAs<G10_LAYER_NODE>(inst), 0, modelHandle);
@@ -246,7 +237,7 @@ int G04_CACHE::DrawInstance(int modelHandle, int coreItemId)
         if (inst->m_flags & 0x200)
             flag = 1;
         for (int i = 0; i < drawCount; ++i)
-            ViewAs<ENGINE>(lpContext)->RenderGeometry(recordIndex, i, flag);
+            lpContext->RenderGeometry(recordIndex, i, flag);
         return 1;
     }
 
@@ -255,7 +246,7 @@ int G04_CACHE::DrawInstance(int modelHandle, int coreItemId)
     return 1;
 }
 
-int G04_CACHE::DrawInstanceSimple(G04_TEXTURE_INSTANCE *instance)
+int GEOMETRY::DrawInstanceSimple(G04_TEXTURE_INSTANCE *instance)
 {
     if (instance == 0)
         return 0;
@@ -266,15 +257,15 @@ int G04_CACHE::DrawInstanceSimple(G04_TEXTURE_INSTANCE *instance)
     instance->m_flags |= 0x2000;
     if (instance->m_flags & 2)
     {
-        if (recordIndex >= 0 && recordIndex < m_records[0].m_headerMax)
+        if (recordIndex >= 0 && recordIndex < m_cacheLimit)
         {
-            if (m_records[recordIndex].m_count > 0)
+            if (m_records[recordIndex].m_partCount > 0)
                 m_records[recordIndex].m_animIndex = 0;
         }
 
         int drawCount = GetFrameCount(recordIndex);
         for (int i = 0; i < drawCount; ++i)
-            ViewAs<ENGINE>(lpContext)->RenderGeometry(recordIndex, i, 1);
+            lpContext->RenderGeometry(recordIndex, i, 1);
     }
     else if (instance->m_flags & 0x40)
     {
@@ -283,9 +274,9 @@ int G04_CACHE::DrawInstanceSimple(G04_TEXTURE_INSTANCE *instance)
     return 1;
 }
 
-float G04_CACHE::GetInstanceDistance(int modelHandle, int coreItemId)
+float GEOMETRY::GetInstanceDistance(int modelHandle, int coreItemId)
 {
-    int idx = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex(modelHandle);
+    int idx = g_server.GetCoreIndex(modelHandle);
     if (idx < 0)
         return g_f_zero;
     G04_TEXTURE_INSTANCE *inst = ViewAs<G04_TEXTURE_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
@@ -296,19 +287,19 @@ float G04_CACHE::GetInstanceDistance(int modelHandle, int coreItemId)
     return radius + (float)sqrt((double)(dz * 499.99997f));
 }
 
-int G04_CACHE::AnimateInstance(int modelHandle, int index)
+int GEOMETRY::AnimateInstance(int modelHandle, int index)
 {
-    int idx = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex(modelHandle);
+    int idx = g_server.GetCoreIndex(modelHandle);
     if (idx < 0)
         return 0;
     if (index == -1)
         return 0;
 
-    int drawCount = index >= 0 && index < m_records[0].m_headerMax
-                        ? m_records[index].m_frames[m_records[index].m_animIndex]->m_count
+    int drawCount = index >= 0 && index < m_cacheLimit
+                        ? (int)m_records[index].m_parts[m_records[index].m_animIndex]->m_submeshCount
                         : -1;
 
     for (int i = 0; i < drawCount; ++i)
-        ViewAs<ENGINE>(lpContext)->RenderGeometry(index, i, 0);
+        lpContext->RenderGeometry(index, i, 0);
     return 1;
 }

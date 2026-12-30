@@ -9,10 +9,10 @@ static const char g_strTraceRemoveLight[38] = "RemoveLight(long Layer_code, long
 int g_lightPassCounterA = 0;
 int g_lightPassCounterB = 0;
 
-ENGINE_LIGHT_CACHE::ENGINE_LIGHT_CACHE(void *contextPtr, void *cachePtr)
+ENGINE_LIGHT_CACHE::ENGINE_LIGHT_CACHE(void *contextPtr, GEOMETRY *cachePtr)
 {
     context = contextPtr;
-    cache = ViewAs<G04_CACHE>(cachePtr);
+    cache = cachePtr;
     for (int i = 0; i < 64; ++i)
     {
         clusters[i].count = 0;
@@ -32,7 +32,7 @@ void ENGINE_LIGHT_CACHE::ResetLayer(int layerSlot)
     LAYER *layer;
     G10_LAYER_NODE *node;
 
-    layerIndex = G10_Server()->GetCoreIndex(layerSlot);
+    layerIndex = g_server.GetCoreIndex(layerSlot);
     if (layerIndex < 0)
         return;
 
@@ -60,7 +60,7 @@ void ENGINE_LIGHT_CACHE::ResetLayer(int layerSlot)
 
 void ENGINE_LIGHT_CACHE::RealizeNode(G10_LAYER_NODE *node, int, int layerSlot)
 {
-    int layerIndex = G10_Server()->GetCoreIndex(layerSlot);
+    int layerIndex = g_server.GetCoreIndex(layerSlot);
     if (layerIndex < 0)
         return;
 
@@ -104,7 +104,7 @@ void ENGINE_LIGHT_CACHE::RealizeNode(G10_LAYER_NODE *node, int, int layerSlot)
         {
             items[i]->ApplyDiffuse(1, layerSlot, node);
         }
-        else if (cache->m_records[node->u.f.meshRef.meshId].m_frames[0]->m_length > 0)
+        else if ((int)cache->m_records[node->u.f.meshRef.meshId].m_parts[0]->m_maxSkinCount > 0)
         {
             items[i]->ApplySpecular(layerSlot, node);
         }
@@ -120,7 +120,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
     int i;
     int j;
     int n;
-    int layerIndex = G10_Server()->GetCoreIndex(layerSlot);
+    int layerIndex = g_server.GetCoreIndex(layerSlot);
     if (layerIndex < 0)
         return;
 
@@ -218,7 +218,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
             {
                 items[j]->ApplyDiffuse(1, layerSlot, node);
             }
-            else if (cache->m_records[node->u.f.meshRef.meshId].m_frames[0]->m_length > 0)
+            else if ((int)cache->m_records[node->u.f.meshRef.meshId].m_parts[0]->m_maxSkinCount > 0)
             {
                 items[j]->ApplySpecular(layerSlot, node);
             }
@@ -246,7 +246,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
             {
                 items[j]->ApplyDiffuse(1, layerSlot, node);
             }
-            else if (cache->m_records[node->u.f.meshRef.meshId].m_frames[0]->m_length > 0)
+            else if ((int)cache->m_records[node->u.f.meshRef.meshId].m_parts[0]->m_maxSkinCount > 0)
             {
                 items[j]->ApplySpecular(layerSlot, node);
             }
@@ -334,7 +334,7 @@ void ENGINE_LIGHT_CACHE::RemoveMeshLights(int meshId)
 
 void ENGINE_LIGHT_CACHE::InitLight(G10_LAYER_NODE *node, int layerSlot)
 {
-    int layerIndex = G10_Server()->GetCoreIndex(layerSlot);
+    int layerIndex = g_server.GetCoreIndex(layerSlot);
     if (layerIndex < 0)
         return;
 
@@ -360,9 +360,9 @@ void ENGINE_LIGHT_CACHE::InitLight(G10_LAYER_NODE *node, int layerSlot)
         int subCount = cache->GetFrameCount(meshId);
         for (int j = 0; j < subCount; ++j)
         {
-            void *vertexData;
+            GeometryVertex *vertexData;
             void *triangleData;
-            GeometryGroup *sub = cache->GetTrack(&vertexData, &triangleData, meshId, j);
+            GeometryGroup *sub = cache->GetTrack(reinterpret_cast<void **>(&vertexData), &triangleData, meshId, j);
             if ((sub->m_flags & 0x10) == 0)
             {
                 int vertexCount = sub->m_vertexCount;
@@ -370,10 +370,10 @@ void ENGINE_LIGHT_CACHE::InitLight(G10_LAYER_NODE *node, int layerSlot)
                 {
                     for (int k = 0; k < vertexCount; ++k)
                     {
-                        if ((ViewAs<G10_GEOM_VERTEX>(vertexData)[k].color2 & 0x1000000) == 0)
+                        if ((vertexData[k].m_specular & 0x1000000) == 0)
                         {
-                            ViewAs<G10_GEOM_VERTEX>(vertexData)[k].color1 = color;
-                            ViewAs<G10_GEOM_VERTEX>(vertexData)[k].color2 = 0;
+                            vertexData[k].m_color = color;
+                            vertexData[k].m_specular = 0;
                         }
                     }
                 }

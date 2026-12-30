@@ -14,17 +14,6 @@ struct GeometryFileHeader
     dword m_dataBytes;
 };
 
-static G04_CACHE *GetGlobalG04Cache()
-{
-    return ViewAs<G04_CACHE>(&g_geometryCache);
-}
-
-union BSP_ADDRESS_VIEW
-{
-    BspNode *m_node;
-    byte *m_bytes;
-};
-
 static __inline BspNode *BspNodeAtByteOffset(BspNode *base, dword byteOffset)
 {
     return reinterpret_cast<BspNode *>(byteOffset + reinterpret_cast<dword>(base));
@@ -650,7 +639,7 @@ struct BspBuildNodeCtor : public BspBuildNode
     }
 };
 
-BspNode *EngineGeometry::LoadGeometry(int model, HANDLE hFile)
+BspNode *GEOMETRY::LoadGeometry(int model, HANDLE hFile)
 {
     GeometryFileHeader geometryHeader;
     DWORD bytesRead;
@@ -693,9 +682,9 @@ BspNode *EngineGeometry::LoadGeometry(int model, HANDLE hFile)
 
             GeometryVertex *nodeVerts;
             GeometryTriangleIndices *geomIndices;
-            GeometryGroup *bodyGroup = ViewAs<G04_CACHE>(this)->GetTrack(
-                reinterpret_cast<void **>(&nodeVerts), reinterpret_cast<void **>(&geomIndices), model,
-                static_cast<int>(nodeCursor->m_ids[0] & 0x7fff0000u) >> 16);
+            GeometryGroup *bodyGroup =
+                GetTrack(reinterpret_cast<void **>(&nodeVerts), reinterpret_cast<void **>(&geomIndices), model,
+                         static_cast<int>(nodeCursor->m_ids[0] & 0x7fff0000u) >> 16);
             dword faceIndex = nodeCursor->m_ids[0] & 0xffffu;
             GeometryVertex *triVertex0 = &nodeVerts[geomIndices[faceIndex].m_index[0]];
             GeometryVertex *vertex1 = &nodeVerts[geomIndices[faceIndex].m_index[1]];
@@ -724,15 +713,14 @@ BspNode *EngineGeometry::LoadGeometry(int model, HANDLE hFile)
     ReadFile(hFile, g_geometryBitBuffer, geometryHeader.m_dataBytes, &bytesRead, 0);
 
     int totalTriangles = 0;
-    int frameCount = ViewAs<G04_CACHE>(&g_geometryCache)->GetFrameCount(model);
+    int frameCount = g_geometryCache.GetFrameCount(model);
     GeometryVertex *vertexData;
     GeometryTriangleIndices *faceIndexArray;
     int loopIndex;
     for (loopIndex = 0; loopIndex < frameCount; ++loopIndex)
     {
-        GeometryGroup *group = ViewAs<G04_CACHE>(&g_geometryCache)
-                                   ->GetTrack(reinterpret_cast<void **>(&vertexData),
-                                              reinterpret_cast<void **>(&faceIndexArray), model, loopIndex);
+        GeometryGroup *group = g_geometryCache.GetTrack(reinterpret_cast<void **>(&vertexData),
+                                                        reinterpret_cast<void **>(&faceIndexArray), model, loopIndex);
         totalTriangles += group->m_triangleCount;
     }
 
@@ -740,9 +728,8 @@ BspNode *EngineGeometry::LoadGeometry(int model, HANDLE hFile)
     int meshTriCount = 0;
     for (loopIndex = 0; loopIndex < frameCount; ++loopIndex)
     {
-        GeometryGroup *group = ViewAs<G04_CACHE>(&g_geometryCache)
-                                   ->GetTrack(reinterpret_cast<void **>(&vertexData),
-                                              reinterpret_cast<void **>(&faceIndexArray), model, loopIndex);
+        GeometryGroup *group = g_geometryCache.GetTrack(reinterpret_cast<void **>(&vertexData),
+                                                        reinterpret_cast<void **>(&faceIndexArray), model, loopIndex);
         for (int k = 0; k < (int)group->m_triangleCount; ++k)
         {
             triangleList[meshTriCount] = new GeometryTriangleDV();

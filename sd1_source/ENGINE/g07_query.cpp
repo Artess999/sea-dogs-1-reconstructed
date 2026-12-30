@@ -25,7 +25,7 @@ static __inline void TransformWorldToObject(const GeometryObject *object, float 
     endLocal[2] = ez * object->m_row2[2] + ey * object->m_row2[1] + ex * object->m_row2[0];
 }
 
-char EngineGeometry::TraceBsp(BspNode *node, const double *start, const double *end)
+char GEOMETRY::TraceBsp(BspNode *node, const double *start, const double *end)
 {
     double startDistance;
     double endDistance;
@@ -169,7 +169,8 @@ static __inline CVECTOR GeometryCrossVector(const CVECTOR &a, const CVECTOR &b)
     r.z = a.x * b.y - a.y * b.x;
     return r;
 }
-char EngineGeometry::TraceMeshTriangles(const float *start, const float *end, int model)
+
+char GEOMETRY::TraceMeshTriangles(const float *start, const float *end, int model)
 {
     char result = 0;
     int groupIndex;
@@ -195,7 +196,7 @@ char EngineGeometry::TraceMeshTriangles(const float *start, const float *end, in
 
     for (groupIndex = 0; groupIndex < ((GeometryModelData *)m_records[model].m_parts[0])->m_groupCount; ++groupIndex)
     {
-        group = reinterpret_cast<G04_CACHE *>(this)->GetTrack((void **)&vertices, (void **)&indices, model, groupIndex);
+        group = GetTrack((void **)&vertices, (void **)&indices, model, groupIndex);
         for (triangleIndex = 0; triangleIndex < (int)group->m_triangleCount; ++triangleIndex)
         {
             GeometryTriangleIndices &tri = indices[triangleIndex];
@@ -299,7 +300,7 @@ static __inline GeometryVec3 GeometryCrossInline(const float *left, const float 
     return result;
 }
 
-char EngineGeometry::IntersectMesh(GeometryMesh *mesh, const float *start, const float *end)
+char GEOMETRY::IntersectMesh(GeometryMesh *mesh, const float *start, const float *end)
 {
     char result = 0;
     int triangleIndex = 0;
@@ -404,10 +405,10 @@ static __inline char SkipByBoundingSphere(const GeometryObject *object, const fl
     return !(distSq < radius * radius);
 }
 
-float EngineGeometry::TraceModel(int model, const float *start, const float *end, dword *objectIdOut, dword *groupOut,
-                                 dword *triangleOut, float *normalOut, dword flags, const dword *idList)
+float GEOMETRY::TraceModel(int model, const float *start, const float *end, dword *objectIdOut, dword *groupOut,
+                           dword *triangleOut, float *normalOut, dword flags, const dword *idList)
 {
-    int modelSlot = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex(model);
+    int modelSlot = g_server.GetCoreIndex(model);
     if (modelSlot < 0)
         return 999.9990234375f;
 

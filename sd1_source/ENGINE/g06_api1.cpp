@@ -10,57 +10,57 @@ static const char g_strTraceApiBaseConSend[96] =
 
 long API_BASE_CON::OpenResourceByName(const char *moduleName, const char *dataName)
 {
-    return (long)ViewAs<ENGINE_SERVER>(&g_server)->OpenResourceByName(moduleName, dataName);
+    return (long)g_server.OpenResourceByName(moduleName, dataName);
 }
 
 long API_BASE_CON::InvokeModuleCreate(long handle)
 {
-    return (long)ViewAs<ENGINE_SERVER>(&g_server)->InvokeModuleCreate((dword)handle);
+    return (long)g_server.InvokeModuleCreate((dword)handle);
 }
 
 void API_BASE_CON::UnloadByName(const char *moduleName, const char *dataName)
 {
-    ViewAs<ENGINE_SERVER>(&g_server)->UnloadByName(moduleName, dataName);
+    g_server.UnloadByName(moduleName, dataName);
 }
 
 void API_BASE_CON::ReleaseResource(dword handle)
 {
-    ViewAs<ENGINE_SERVER>(&g_server)->ReleaseResource(handle);
+    g_server.ReleaseResource(handle);
 }
 
 long API_BASE_CON::FindResourceHandle(const char *moduleName, const char *dataName)
 {
-    return (long)ViewAs<ENGINE_SERVER>(&g_server)->FindResourceHandle(moduleName, dataName);
+    return (long)g_server.FindResourceHandle(moduleName, dataName);
 }
 
 long API_BASE_CON::LoadResourceByName(long type, const char *name)
 {
-    return (long)ViewAs<ENGINE_SERVER>(&g_server)->LoadResourceByName((int)type, name);
+    return (long)g_server.LoadResourceByName((int)type, name);
 }
 
 long API_BASE_CON::OpenResourceStub(long type, long name)
 {
-    return (long)ViewAs<ENGINE_SERVER>(&g_server)->OpenResourceStub((int)type, (dword)name);
+    return (long)g_server.OpenResourceStub((int)type, (dword)name);
 }
 
 void API_BASE_CON::ReleaseGeometryRecord(dword index)
 {
-    ViewAs<G04_CACHE>(&g_geometryCache)->DeleteRecord((int)index);
+    g_geometryCache.DeleteRecord((int)index);
 }
 
 void API_BASE_CON::ReleaseLoadedResource(void *resource)
 {
-    ViewAs<ENGINE_SERVER>(&g_server)->ReleaseLoadedResource(resource);
+    g_server.ReleaseLoadedResource(resource);
 }
 
 void API_BASE_CON::SetErrorText(const char *text)
 {
-    ViewAs<ENGINE_SERVER>(&g_server)->SetErrorText(text);
+    g_server.SetErrorText(text);
 }
 
 long API_BASE_CON::GetResourceNames(long handle, char **moduleName, char **dataName)
 {
-    return (long)ViewAs<ENGINE_SERVER>(&g_server)->GetResourceNames((dword)handle, moduleName, dataName);
+    return (long)g_server.GetResourceNames((dword)handle, moduleName, dataName);
 }
 
 void *API_BASE_CON::GetLog()
@@ -115,7 +115,7 @@ void API_BASE_CON::DrawFontText(dword fontIndex, RECT_F *rect, const char *text,
 
 void API_BASE_CON::SetFontCacheClipRect(const void *state)
 {
-    ViewAs<FontTextureCache>(&g_dataTable)->SetPose((const RECT *)state);
+    g_dataTable.SetPose((const RECT *)state);
 }
 
 void API_BASE_CON::SetFontClipRect(RECT_F rect, dword flag)
@@ -130,29 +130,29 @@ dword API_BASE_CON::GetWindowHandle()
 
 long API_BASE_CON::LoadModule(const char *name)
 {
-    return (long)ViewAs<ENGINE_SERVER>(&g_server)->LoadModule(name);
+    return (long)g_server.LoadModule(name);
 }
 
 void API_BASE_CON::ReleaseModuleByName(const char *name)
 {
-    ViewAs<ENGINE_SERVER>(&g_server)->ReleaseModuleByName(name);
+    g_server.ReleaseModuleByName(name);
 }
 
 void API_BASE_CON::ReleaseModule(dword index)
 {
-    ViewAs<ENGINE_SERVER>(&g_server)->ReleaseModule((int)index);
+    g_server.ReleaseModule((int)index);
 }
 
 long API_BASE_CON::FindModule(const char *name)
 {
-    return (long)ViewAs<ENGINE_SERVER>(&g_server)->FindModule(name);
+    return (long)g_server.FindModule(name);
 }
 
 void API_BASE_CON::GetScreenSize(void *screenSize)
 {
     dword *size = (dword *)screenSize;
-    size[0] = lpContext->m_width;
-    size[1] = lpContext->m_height;
+    size[0] = lpContext->m_screenWidth;
+    size[1] = lpContext->m_screenHeight;
 }
 
 void API_BASE_CON::SetFrameFlags(dword flags)
@@ -167,7 +167,7 @@ void *API_BASE_CON::GetGameConfig()
 
 long API_BASE_CON::ChangeMode(const void *config, long directCopy)
 {
-    ViewAs<ENGINE_SERVER>(&g_server)->ChangeMode((const ENGINE_CONFIG *)config, (int)directCopy);
+    g_server.ChangeMode((const ENGINE_CONFIG *)config, (int)directCopy);
     return 0;
 }
 
@@ -330,7 +330,7 @@ void __cdecl API_BASE_CON::Send_Command(long message, long destination, long sou
     if (m_nLayerIndex >= 0)
         g_server.m_layerPtrs[m_nLayerIndex]->AppendStream((const ENGINE_STREAM_PACKET *)msg);
     else
-        ViewAs<ENGINE_SERVER>(&g_server)->QueueMessage(msg);
+        g_server.QueueMessage(msg);
 }
 
 long __cdecl API_BASE_CON::Send_Message(long _Message, long _Destination, long _Source, char *_Data_Format, ...)
@@ -400,7 +400,7 @@ long __cdecl API_BASE_CON::Send_Message(long _Message, long _Destination, long _
         BYTE *layerMessage = (BYTE *)msg;
         if (m_nLayerIndex >= 0)
             return (long)g_server.m_layerPtrs[m_nLayerIndex]->Transfer_Message(layerMessage);
-        return (long)ViewAs<SERVER>(&g_server)->Transfer_Message((MESSAGE *)msg);
+        return (long)g_server.Transfer_Message((MESSAGE *)msg);
     }
     catch (char *errorText)
     {
@@ -486,7 +486,7 @@ long API_BASE_CON::GetLayerCount()
 
 void API_BASE_CON::SetWorldState(long mode, long handle, long value)
 {
-    ViewAs<ENGINE_SERVER>(&g_server)->SetWorldState((int)mode, (int)handle, (int)value);
+    g_server.SetWorldState((int)mode, (int)handle, (int)value);
 }
 
 long API_BASE_CON::GetLayerId()
@@ -496,18 +496,17 @@ long API_BASE_CON::GetLayerId()
 
 long API_BASE_CON::CreateCore(const char *fileName)
 {
-    return (long)ViewAs<ENGINE_SERVER>(&g_server)->CreateCore(fileName);
+    return (long)g_server.CreateCore(fileName);
 }
 
 long API_BASE_CON::DestroyCore(long handle)
 {
-    return (long)ViewAs<ENGINE_SERVER>(&g_server)->DestroyCore((int)handle);
+    return (long)g_server.DestroyCore((int)handle);
 }
 
 long API_BASE_CON::SetCoreState(long handle, long shareMode, long paused, long shareLimit)
 {
-    return (long)ViewAs<ENGINE_SERVER>(&g_server)->SetCoreState((int)handle, (int)shareMode, (int)paused,
-                                                                (int)shareLimit);
+    return (long)g_server.SetCoreState((int)handle, (int)shareMode, (int)paused, (int)shareLimit);
 }
 
 void API_BASE_CON::UnknownStub54(dword unused, dword flags)
@@ -520,22 +519,22 @@ void API_BASE_CON::UnknownStub54(dword unused, dword flags)
 
 long API_BASE_CON::GetCoreId(long handle)
 {
-    return (long)ViewAs<ENGINE_SERVER>(&g_server)->GetCoreId((int)handle);
+    return (long)g_server.GetCoreId((int)handle);
 }
 
 long API_BASE_CON::GetCoreIndex(long handle)
 {
-    return (long)ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex((int)handle);
+    return (long)g_server.GetCoreIndex((int)handle);
 }
 
 long API_BASE_CON::MoveCoreZOrder(long handle, long direction)
 {
-    return (long)ViewAs<ENGINE_SERVER>(&g_server)->MoveCoreZOrder((int)handle, (int)direction);
+    return (long)g_server.MoveCoreZOrder((int)handle, (int)direction);
 }
 
 long API_BASE_CON::IsCoreValid(dword handle)
 {
-    return (long)ViewAs<ENGINE_SERVER>(&g_server)->IsCoreValid((int)handle);
+    return (long)g_server.IsCoreValid((int)handle);
 }
 
 void *API_BASE_CON::GetService(long coreHandle, long interfaceType)
@@ -551,7 +550,7 @@ void *API_BASE_CON::GetService(long coreHandle, long interfaceType)
             case 3:
                 return &g_server.m_soundApi;
             case 0:
-                return ViewAs<ENGINE_SERVER>(&g_server)->GetCoreVisual((int)coreHandle);
+                return g_server.GetCoreVisual((int)coreHandle);
             case 4:
                 return &g_server.m_movieApi;
             default:
@@ -562,7 +561,7 @@ void *API_BASE_CON::GetService(long coreHandle, long interfaceType)
     switch (interfaceType)
     {
         case 0:
-            return ViewAs<ENGINE_SERVER>(&g_server)->GetCoreVisual((int)coreHandle);
+            return g_server.GetCoreVisual((int)coreHandle);
         case 1:
             return &g_server.m_layerPtrs[m_nLayerIndex]->m_render2dApi;
         case 2:
@@ -578,7 +577,7 @@ void *API_BASE_CON::GetService(long coreHandle, long interfaceType)
 
 void *API_BASE_CON::GetCoreInterface(long handle)
 {
-    return ViewAs<ENGINE_SERVER>(&g_server)->GetCoreVisual((int)handle);
+    return g_server.GetCoreVisual((int)handle);
 }
 
 long API_BASE_CON::GetLayerMode()
@@ -603,7 +602,7 @@ void API_BASE_CON::SetWatcherLimit(dword limit)
     if (m_nLayerIndex < 0)
         return;
     if ((long)limit < 0)
-        g_server.m_messageCount = 0;
+        g_server.m_eventCount = 0;
     LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
     layer->SetWatcherLimit((int)limit);
 }
@@ -784,40 +783,40 @@ long API_BASE_CON::FindRoot(long childId)
 
 long API_BASE_CON::LoadFontPage(const char *faceName, long height, long style)
 {
-    return (long)ViewAs<FontTextureCache>(&g_dataTable)->LoadPage(faceName, (int)height, (int)style);
+    return (long)g_dataTable.LoadPage(faceName, (int)height, (int)style);
 }
 
 long API_BASE_CON::SetCurrentFontPage(long index)
 {
-    return (long)ViewAs<FontTextureCache>(&g_dataTable)->SetCurrentPage((int)index);
+    return (long)g_dataTable.SetCurrentPage((int)index);
 }
 
 void API_BASE_CON::ReleaseFontPage(long index)
 {
-    ViewAs<FontTextureCache>(&g_dataTable)->ReleasePage((int)index);
+    g_dataTable.ReleasePage((int)index);
 }
 
 void API_BASE_CON::SetFontColor(long red, long green, long blue)
 {
-    ViewAs<FontTextureCache>(&g_dataTable)->ApplyColor((byte)red, (byte)green, (byte)blue);
+    g_dataTable.ApplyColor((byte)red, (byte)green, (byte)blue);
 }
 
 void API_BASE_CON::SetCurrentPageAux(long value)
 {
-    ViewAs<FontTextureCache>(&g_dataTable)->SetCurrentPageAux((dword)value);
+    g_dataTable.SetCurrentPageAux((dword)value);
 }
 
 dword API_BASE_CON::GetFontHeight()
 {
-    return ViewAs<FontTextureCache>(&g_dataTable)->GetCurrentPageFontHeight();
+    return g_dataTable.GetCurrentPageFontHeight();
 }
 
 long API_BASE_CON::MeasureCurrentText(char *text)
 {
-    return (long)ViewAs<FontTextureCache>(&g_dataTable)->MeasureCurrentText((byte *)text);
+    return (long)g_dataTable.MeasureCurrentText((byte *)text);
 }
 
 long API_BASE_CON::DrawCurrentPageText(long x, long y, char *text)
 {
-    return (long)ViewAs<FontTextureCache>(&g_dataTable)->DrawCurrentPage((int)x, (int)y, (byte *)text);
+    return (long)g_dataTable.DrawCurrentPage((int)x, (int)y, (byte *)text);
 }

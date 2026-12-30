@@ -54,7 +54,7 @@ void ENGINE::DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, 
     float invHeight = 1.0f / (float)gridHeight;
 
     BindTexture(textureId, 0);
-    m_renderer->m_vtable->m_setRenderState(m_renderer, D3DRENDERSTATE_CULLMODE, D3DCULL_NONE);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_CULLMODE, D3DCULL_NONE);
 
     if (count > 0)
     {
@@ -70,15 +70,15 @@ void ENGINE::DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, 
             float dz = sprite->m_z - m_cameraZ;
             float dy = sprite->m_y - m_cameraY;
             float dx = sprite->m_x - m_cameraX;
-            float tx = dy * m_viewRow0[1];
-            tx += dx * m_viewRow0[0];
-            tx += dz * m_viewRow0[2];
-            float ty = dy * m_viewRow1[1];
-            ty += dx * m_viewRow1[0];
-            ty += dz * m_viewRow1[2];
-            float tz = dy * m_viewRow2[1];
-            tz += dx * m_viewRow2[0];
-            tz += dz * m_viewRow2[2];
+            float tx = dy * m_camMatrix[1];
+            tx += dx * m_camMatrix[0];
+            tx += dz * m_camMatrix[2];
+            float ty = dy * m_camMatrix[4];
+            ty += dx * m_camMatrix[3];
+            ty += dz * m_camMatrix[5];
+            float tz = dy * m_camMatrix[7];
+            tz += dx * m_camMatrix[6];
+            tz += dz * m_camMatrix[8];
             if (tz < g_f_zero)
                 continue;
 
@@ -90,14 +90,14 @@ void ENGINE::DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, 
             g_screenVertices[0].v = texV0;
             g_screenVertices[0].color0 = sprite->m_color;
             g_screenVertices[0].color1 = 0xFF000000;
-            g_screenVertices[0].x = tx * m_projScale / tz + m_screenCenterX - halfWidth;
-            g_screenVertices[0].y = m_screenCenterY - ty * m_projScale / tz - halfWidth;
+            g_screenVertices[0].x = tx * m_projScale / tz + m_centerX - halfWidth;
+            g_screenVertices[0].y = m_centerY - ty * m_projScale / tz - halfWidth;
             g_screenVertices[0].z = g_depthFogScale / tz;
             g_screenVertices[0].rhw = 1.0f / tz;
 
             g_screenVertices[2] = g_screenVertices[0];
-            g_screenVertices[2].x = tx * m_projScale / tz + m_screenCenterX + halfWidth;
-            g_screenVertices[2].y = m_screenCenterY - ty * m_projScale / tz + halfWidth;
+            g_screenVertices[2].x = tx * m_projScale / tz + m_centerX + halfWidth;
+            g_screenVertices[2].y = m_centerY - ty * m_projScale / tz + halfWidth;
             g_screenVertices[2].u = texU1;
             g_screenVertices[2].v = texV1;
 
@@ -174,7 +174,7 @@ void ENGINE::DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, 
         }
     }
 
-    m_renderer->m_vtable->m_setRenderState(m_renderer, D3DRENDERSTATE_CULLMODE, D3DCULL_CCW);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_CULLMODE, D3DCULL_CCW);
 }
 
 void ENGINE::SetGamma(float gamma)
@@ -185,18 +185,17 @@ void ENGINE::SetGamma(float gamma)
     g_lastGamma = (int)gamma;
     double inv = g_d_one / (double)gamma;
 
-    word ramp[3 * 256];
+    DDGAMMARAMP ramp;
     for (int i = 0; i < 256; ++i)
     {
         double value = pow((double)i * 0.00392156862745098, inv) * 65535.0;
         word entry = (word)(int)value;
-        ramp[i] = entry;
-        ramp[256 + i] = entry;
-        ramp[512 + i] = entry;
+        ramp.red[i] = entry;
+        ramp.green[i] = entry;
+        ramp.blue[i] = entry;
     }
 
-    ENGINE_RENDERER *device = m_gammaDevice;
-    device->m_vtable->m_setGammaRamp(device, 0, ramp);
+    m_gammaControl->lpVtbl->SetGammaRamp(m_gammaControl, 0, &ramp);
 }
 
 FontTexturePage::FontTexturePage()
@@ -533,7 +532,7 @@ int FontTexturePage::Load(const char *faceName, int pointSize, int flags)
 
 int FontTexturePage::Draw(int x, int y, byte *text)
 {
-    ENGINE *g03 = ViewAs<ENGINE>(lpContext);
+    ENGINE *g03 = lpContext;
     g03->BindTexture(m_textureHandle[0], 0);
     m_currentTextureHandle = m_textureHandle[0];
 
@@ -666,8 +665,7 @@ int FontTexturePage::DrawGlyph(unsigned char ch, int x, int y)
     m_vertices[5].m_u = m_uv.m_u1;
     m_vertices[5].m_v = m_uv.m_v1;
 
-    ENGINE_RENDERER *renderer = ViewAs<ENGINE_RENDERER>(m_device);
-    renderer->m_vtable->m_drawPrimitive(renderer, 4, 0x1C4, m_vertices, 6, 28);
+    m_device->lpVtbl->DrawPrimitive(m_device, D3DPT_TRIANGLELIST, 0x1C4, m_vertices, 6, 28);
 
     return m_glyphRectTemp.right - m_glyphRectTemp.left;
 }

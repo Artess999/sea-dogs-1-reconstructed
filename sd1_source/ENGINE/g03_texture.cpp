@@ -1,6 +1,7 @@
 #include "g03_texture.h"
 #include "g_view.h"
 #include "g09_layer.h"
+#include "g_global_params.h"
 static const char g_strTraceEngineCreateTextureName[39] = "ENGINE::CreateTexture(char * uni_name)";
 static const char g_strTraceEngineCreateTextureFile[35] = "ENGINE::CreateTexture(char *fname)";
 
@@ -25,8 +26,8 @@ void ENGINE::InitTextureCache()
     caps.dwCaps = DDSCAPS_TEXTURE;
     DWORD total;
     DWORD freeMem;
-    m_lowDetail = 0;
-    m_frameCounter = 0;
+    LowDetail(*this) = 0;
+    FrameCounter(*this) = 0;
     m_ddraw->GetAvailableVidMem(&caps, &total, &freeMem);
     m_textureTimeout = (int)((freeMem >> 10) / 10);
     if (m_textureTimeout < 300)
@@ -34,15 +35,15 @@ void ENGINE::InitTextureCache()
 
     for (int i = 0; i < 2048; ++i)
     {
-        strcpy(m_textureEntries[i].m_name, g_emptyTextureName);
-        m_textureEntries[i].m_width = 0;
-        m_textureEntries[i].m_height = 0;
-        m_textureEntries[i].m_usage = 0;
-        m_textureEntries[i].m_pixelFormat = 0;
-        m_textureEntries[i].m_lastUsedFrame = -1;
-        m_textureEntries[i].m_data = NULL;
-        m_textureEntries[i].m_surface = NULL;
-        m_textureEntries[i].m_texture = NULL;
+        strcpy(m_textureSlots[i].m_name, g_emptyTextureName);
+        m_textureSlots[i].m_width = 0;
+        m_textureSlots[i].m_height = 0;
+        m_textureSlots[i].m_usage = 0;
+        m_textureSlots[i].m_pixelFormat = 0;
+        m_textureSlots[i].m_lastUsedFrame = -1;
+        m_textureSlots[i].m_data = NULL;
+        m_textureSlots[i].m_surface = NULL;
+        m_textureSlots[i].m_texture = NULL;
     }
 }
 
@@ -51,10 +52,10 @@ int ENGINE::ReleaseTextures()
     int result = 0;
     for (int i = 0; i < 2048; ++i)
     {
-        strcpy(m_textureEntries[i].m_name, g_emptySlotName);
-        if (m_textureEntries[i].m_surface)
-            m_textureEntries[i].m_surface->Release();
-        IDirect3DTexture2 *texture = m_textureEntries[i].m_texture;
+        strcpy(m_textureSlots[i].m_name, g_emptySlotName);
+        if (m_textureSlots[i].m_surface)
+            m_textureSlots[i].m_surface->Release();
+        IDirect3DTexture2 *texture = m_textureSlots[i].m_texture;
         result = (int)texture;
         if (texture)
             result = texture->Release();
@@ -70,42 +71,42 @@ int ENGINE::CreateTexture(char *uni_name, int, int width, int height, int format
         wsprintfA(uniqueName, "@%s.tf", uni_name);
 
         int dataIndex = 0;
-        while (dataIndex < 2048 && m_textureData[dataIndex].m_pixels)
+        while (dataIndex < 2048 && m_textures[dataIndex].m_pixels)
             ++dataIndex;
 
-        m_textureData[dataIndex].m_width = width;
-        m_textureData[dataIndex].m_height = height;
-        m_textureData[dataIndex].m_flags = 1;
+        m_textures[dataIndex].m_width = width;
+        m_textures[dataIndex].m_height = height;
+        m_textures[dataIndex].m_mipCount = 1;
         int pixelCount = width * height;
         byte *pixels = (byte *)::operator new(2 * pixelCount);
         *outDataIndex = dataIndex;
-        m_textureData[dataIndex].m_pixels = pixels;
+        m_textures[dataIndex].m_pixels = pixels;
 
         for (int i = 0; i < 2048; ++i)
         {
-            if (_strcmpi(m_textureEntries[i].m_name, uniqueName) == 0)
+            if (_strcmpi(m_textureSlots[i].m_name, uniqueName) == 0)
                 return i;
         }
 
         int empty = 0;
-        while (empty < 2048 && m_textureEntries[empty].m_name[0] != 0)
+        while (empty < 2048 && m_textureSlots[empty].m_name[0] != 0)
             ++empty;
         if (empty == 2048)
             return INVALID_TEXTURE;
 
-        strcpy(m_textureEntries[empty].m_name, uniqueName);
-        if (m_textureEntries[empty].m_name[0] == '*')
+        strcpy(m_textureSlots[empty].m_name, uniqueName);
+        if (m_textureSlots[empty].m_name[0] == '*')
             return INVALID_TEXTURE;
 
-        m_textureEntries[empty].m_surface = NULL;
-        m_textureEntries[empty].m_lastUsedFrame = 0;
-        m_textureEntries[empty].m_usage = 0;
-        m_textureEntries[empty].m_width = width;
-        m_textureEntries[empty].m_height = height;
-        m_textureEntries[empty].m_pixelFormat = format;
-        m_textureEntries[empty].m_data = &m_textureData[dataIndex];
-        m_textureEntries[empty].m_width = m_textureData[dataIndex].m_width;
-        m_textureEntries[empty].m_height = m_textureData[dataIndex].m_height;
+        m_textureSlots[empty].m_surface = NULL;
+        m_textureSlots[empty].m_lastUsedFrame = 0;
+        m_textureSlots[empty].m_usage = 0;
+        m_textureSlots[empty].m_width = width;
+        m_textureSlots[empty].m_height = height;
+        m_textureSlots[empty].m_pixelFormat = format;
+        m_textureSlots[empty].m_data = &m_textures[dataIndex];
+        m_textureSlots[empty].m_width = m_textures[dataIndex].m_width;
+        m_textureSlots[empty].m_height = m_textures[dataIndex].m_height;
         BindTexture(empty, 0);
         return empty;
     }
@@ -133,32 +134,32 @@ int ENGINE::CreateTexture(char *fname)
 
         for (int i = 0; i < 2048; ++i)
         {
-            if (_strcmpi(m_textureEntries[i].m_name, str) == 0)
+            if (_strcmpi(m_textureSlots[i].m_name, str) == 0)
                 return i;
         }
 
         int empty = 0;
         while (empty < 2048)
         {
-            if (m_textureEntries[empty].m_name[0] == 0)
+            if (m_textureSlots[empty].m_name[0] == 0)
                 break;
             ++empty;
         }
         if (empty == 2048)
             return INVALID_TEXTURE;
 
-        strcpy(m_textureEntries[empty].m_name, str);
-        if (m_textureEntries[empty].m_name[0] == '*')
+        strcpy(m_textureSlots[empty].m_name, str);
+        if (m_textureSlots[empty].m_name[0] == '*')
             return INVALID_TEXTURE;
 
-        HANDLE hFile = CreateFileA(m_textureEntries[empty].m_name, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+        HANDLE hFile = CreateFileA(m_textureSlots[empty].m_name, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
                                    FILE_ATTRIBUTE_NORMAL, NULL);
         if (hFile == INVALID_HANDLE_VALUE)
         {
             char message[256];
-            sprintf(message, "Can't open texture file %s", m_textureEntries[empty].m_name);
-            ViewAs<ENGINE_SERVER>(&g_server)->SetErrorText(message);
-            strcpy(m_textureEntries[empty].m_name, "*");
+            sprintf(message, "Can't open texture file %s", m_textureSlots[empty].m_name);
+            g_server.SetErrorText(message);
+            strcpy(m_textureSlots[empty].m_name, "*");
             return INVALID_TEXTURE;
         }
 
@@ -166,27 +167,27 @@ int ENGINE::CreateTexture(char *fname)
         DWORD bytesRead;
         ReadFile(hFile, &header, sizeof(header), &bytesRead, NULL);
         if (g_server.m_config.textureDetail == 1)
-            m_lowDetail = 1;
-        if (m_lowDetail == 1 && header.m_mipCount > 1)
+            LowDetail(*this) = 1;
+        if (LowDetail(*this) == 1 && header.m_mipCount > 1)
         {
             --header.m_mipCount;
             header.m_width >>= 1;
             header.m_height >>= 1;
         }
-        m_textureEntries[empty].m_width = (int)header.m_width;
-        m_textureEntries[empty].m_height = (int)header.m_height;
+        m_textureSlots[empty].m_width = (int)header.m_width;
+        m_textureSlots[empty].m_height = (int)header.m_height;
         if (header.m_format == 0)
         {
-            m_textureEntries[empty].m_pixelFormat = 0;
+            m_textureSlots[empty].m_pixelFormat = 0;
         }
         else if (header.m_format == 1)
         {
-            m_textureEntries[empty].m_pixelFormat = 1;
+            m_textureSlots[empty].m_pixelFormat = 1;
             header.m_mipCount = 1;
         }
         else
         {
-            m_textureEntries[empty].m_pixelFormat = 2;
+            m_textureSlots[empty].m_pixelFormat = 2;
         }
         CloseHandle(hFile);
         return empty;
@@ -210,12 +211,12 @@ void ENGINE::ReleaseLostTextures()
         m_textureStages[j] = INVALID_TEXTURE;
     for (int i = 0; i < 2048; ++i)
     {
-        if (m_textureEntries[i].m_surface && m_textureEntries[i].m_surface->IsLost())
+        if (m_textureSlots[i].m_surface && m_textureSlots[i].m_surface->IsLost())
         {
-            m_textureEntries[i].m_texture->Release();
-            m_textureEntries[i].m_texture = NULL;
-            m_textureEntries[i].m_surface->Release();
-            m_textureEntries[i].m_surface = NULL;
+            m_textureSlots[i].m_texture->Release();
+            m_textureSlots[i].m_texture = NULL;
+            m_textureSlots[i].m_surface->Release();
+            m_textureSlots[i].m_surface = NULL;
         }
     }
 }
@@ -254,13 +255,13 @@ int ENGINE::BindTexture(int texIndex, int stage)
         return m_device->SetTexture(stage, NULL);
     }
 
-    if (m_textureEntries[texIndex].m_pixelFormat == 1)
+    if (m_textureSlots[texIndex].m_pixelFormat == 1)
     {
         m_device->SetRenderState(D3DRENDERSTATE_ALPHATESTENABLE, 1);
         m_device->SetTextureStageState(stage, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
         m_device->SetTextureStageState(stage, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
     }
-    else if (m_textureEntries[texIndex].m_pixelFormat == 0)
+    else if (m_textureSlots[texIndex].m_pixelFormat == 0)
     {
         m_device->SetRenderState(D3DRENDERSTATE_ALPHATESTENABLE, 0);
         m_device->SetTextureStageState(stage, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
@@ -273,7 +274,7 @@ int ENGINE::BindTexture(int texIndex, int stage)
         m_device->SetTextureStageState(stage, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
     }
 
-    m_textureEntries[texIndex].m_lastUsedFrame = m_frameCounter;
+    m_textureSlots[texIndex].m_lastUsedFrame = FrameCounter(*this);
     if (m_textureStages[stage] == texIndex)
     {
     }
@@ -281,29 +282,29 @@ int ENGINE::BindTexture(int texIndex, int stage)
     {
         m_textureStages[stage] = texIndex;
 
-        if (!m_textureEntries[texIndex].m_surface)
+        if (!m_textureSlots[texIndex].m_surface)
         {
 reload:
-            if (!m_textureEntries[texIndex].m_data)
+            if (!m_textureSlots[texIndex].m_data)
             {
-                if (m_textureEntries[texIndex].m_name[0] == '*')
+                if (m_textureSlots[texIndex].m_name[0] == '*')
                     return m_device->SetTexture(stage, NULL);
-                handle = CreateFileA(m_textureEntries[texIndex].m_name, GENERIC_READ, FILE_SHARE_READ, NULL,
+                handle = CreateFileA(m_textureSlots[texIndex].m_name, GENERIC_READ, FILE_SHARE_READ, NULL,
                                      OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
                 ReadFile(handle, &textureHeader, sizeof(textureHeader), &readCount, NULL);
             }
             else
             {
-                if (!m_textureEntries[texIndex].m_data->m_pixels)
+                if (!m_textureSlots[texIndex].m_data->m_pixels)
                     return m_device->SetTexture(stage, NULL);
-                textureHeader.m_width = m_textureEntries[texIndex].m_data->m_width;
-                textureHeader.m_height = m_textureEntries[texIndex].m_data->m_height;
-                textureHeader.m_mipCount = (byte)m_textureEntries[texIndex].m_data->m_flags;
-                pixelBuffer = m_textureEntries[texIndex].m_data->m_pixels;
-                textureHeader.m_format = (byte)m_textureEntries[texIndex].m_pixelFormat;
+                textureHeader.m_width = m_textureSlots[texIndex].m_data->m_width;
+                textureHeader.m_height = m_textureSlots[texIndex].m_data->m_height;
+                textureHeader.m_mipCount = (byte)m_textureSlots[texIndex].m_data->m_mipCount;
+                pixelBuffer = m_textureSlots[texIndex].m_data->m_pixels;
+                textureHeader.m_format = (byte)m_textureSlots[texIndex].m_pixelFormat;
             }
 
-            if (m_lowDetail == 1 && textureHeader.m_mipCount > 1)
+            if (LowDetail(*this) == 1 && textureHeader.m_mipCount > 1)
             {
                 --textureHeader.m_mipCount;
                 SetFilePointer(handle, textureHeader.m_width * textureHeader.m_height * 2, NULL, FILE_CURRENT);
@@ -312,8 +313,8 @@ reload:
                 textureHeader.m_height >>= 1;
             }
 
-            m_textureEntries[texIndex].m_width = textureHeader.m_width;
-            m_textureEntries[texIndex].m_height = textureHeader.m_height;
+            m_textureSlots[texIndex].m_width = textureHeader.m_width;
+            m_textureSlots[texIndex].m_height = textureHeader.m_height;
 
             switch (textureHeader.m_format)
             {
@@ -324,7 +325,7 @@ reload:
                     alphaBits = 0;
                     alphaBitDepth = 0;
                     pixelFlags = 0x40;
-                    m_textureEntries[texIndex].m_pixelFormat = 0;
+                    m_textureSlots[texIndex].m_pixelFormat = 0;
                     break;
                 case 1:
                     redBits = 0x7C00;
@@ -333,7 +334,7 @@ reload:
                     alphaBits = 0x8000;
                     alphaBitDepth = 1;
                     pixelFlags = 0x41;
-                    m_textureEntries[texIndex].m_pixelFormat = 1;
+                    m_textureSlots[texIndex].m_pixelFormat = 1;
                     textureHeader.m_mipCount = 1;
                     break;
                 case 2:
@@ -343,7 +344,7 @@ reload:
                     alphaBits = 0xF000;
                     alphaBitDepth = 4;
                     pixelFlags = 0x41;
-                    m_textureEntries[texIndex].m_pixelFormat = 2;
+                    m_textureSlots[texIndex].m_pixelFormat = 2;
                     break;
             }
 
@@ -389,7 +390,7 @@ reload:
                 if (result != 0)
                     return m_device->SetTexture(stage, NULL);
 
-                if (!m_textureEntries[texIndex].m_data)
+                if (!m_textureSlots[texIndex].m_data)
                 {
                     ReadFile(handle, desc.lpSurface, mipWidthSpan * mipHeight * 2, &readCount, NULL);
                 }
@@ -403,7 +404,7 @@ reload:
                 mipHeight >>= 1;
             }
 
-            if (!m_textureEntries[texIndex].m_data)
+            if (!m_textureSlots[texIndex].m_data)
                 CloseHandle(handle);
 
             memset(&desc, 0, sizeof(desc));
@@ -423,19 +424,20 @@ reload:
 
             for (;;)
             {
-                m_availableVidMem = GetFreeVideoMemory();
-                result = m_ddraw->CreateSurface(&desc, &m_textureEntries[texIndex].m_surface, NULL);
+                AvailableVidMem(*this) = GetFreeVideoMemory();
+                result = m_ddraw->CreateSurface(&desc, &m_textureSlots[texIndex].m_surface, NULL);
                 if (result != 0)
                 {
                     lruIndex = 0;
                     maxScore = 0;
                     for (index = 0; index < 2048; index++)
                     {
-                        if (m_textureEntries[index].m_surface)
+                        if (m_textureSlots[index].m_surface)
                         {
-                            usageWeight = 2 - m_textureEntries[index].m_usage;
-                            ageScore = m_textureEntries[index].m_width * m_textureEntries[index].m_height
-                                       * (m_frameCounter - m_textureEntries[index].m_lastUsedFrame + 1) * usageWeight;
+                            usageWeight = 2 - m_textureSlots[index].m_usage;
+                            ageScore = m_textureSlots[index].m_width * m_textureSlots[index].m_height
+                                       * (FrameCounter(*this) - m_textureSlots[index].m_lastUsedFrame + 1)
+                                       * usageWeight;
                             if (ageScore > maxScore)
                             {
                                 maxScore = ageScore;
@@ -444,50 +446,50 @@ reload:
                         }
                     }
                     pendingReload = 0;
-                    if (m_lowDetail == 0)
+                    if (LowDetail(*this) == 0)
                     {
-                        if (m_textureEntries[lruIndex].m_lastUsedFrame >= m_frameCounter - 1)
+                        if (m_textureSlots[lruIndex].m_lastUsedFrame >= FrameCounter(*this) - 1)
                         {
                             sourceTexture->Release();
                             systemSurface->Release();
-                            m_lowDetail = 1;
+                            LowDetail(*this) = 1;
                             goto reload;
                         }
-                        m_textureEntries[lruIndex].m_texture->Release();
-                        m_textureEntries[lruIndex].m_texture = NULL;
-                        m_textureEntries[lruIndex].m_surface->Release();
-                        m_textureEntries[lruIndex].m_surface = NULL;
+                        m_textureSlots[lruIndex].m_texture->Release();
+                        m_textureSlots[lruIndex].m_texture = NULL;
+                        m_textureSlots[lruIndex].m_surface->Release();
+                        m_textureSlots[lruIndex].m_surface = NULL;
                         continue;
                     }
                     else
                     {
-                        m_textureEntries[lruIndex].m_texture->Release();
-                        m_textureEntries[lruIndex].m_texture = NULL;
-                        m_textureEntries[lruIndex].m_surface->Release();
-                        m_textureEntries[lruIndex].m_surface = NULL;
+                        m_textureSlots[lruIndex].m_texture->Release();
+                        m_textureSlots[lruIndex].m_texture = NULL;
+                        m_textureSlots[lruIndex].m_surface->Release();
+                        m_textureSlots[lruIndex].m_surface = NULL;
                         continue;
                     }
                 }
                 break;
             }
 
-            result = m_textureEntries[texIndex].m_surface->QueryInterface(
-                g03_iidTexture2, (void **)&m_textureEntries[texIndex].m_texture);
+            result = m_textureSlots[texIndex].m_surface->QueryInterface(g03_iidTexture2,
+                                                                        (void **)&m_textureSlots[texIndex].m_texture);
             if (result != 0)
                 return m_device->SetTexture(stage, NULL);
 
-            result = m_textureEntries[texIndex].m_texture->Load(sourceTexture);
+            result = m_textureSlots[texIndex].m_texture->Load(sourceTexture);
             if (result != 0)
                 return m_device->SetTexture(stage, NULL);
 
             sourceTexture->Release();
             systemSurface->Release();
-            m_textureEntries[texIndex].m_width = textureHeader.m_width;
-            m_textureEntries[texIndex].m_height = textureHeader.m_height;
-            m_textureEntries[texIndex].m_usage = m_lowDetail;
+            m_textureSlots[texIndex].m_width = textureHeader.m_width;
+            m_textureSlots[texIndex].m_height = textureHeader.m_height;
+            m_textureSlots[texIndex].m_usage = LowDetail(*this);
         }
 
-        result = m_device->SetTexture(stage, m_textureEntries[texIndex].m_texture);
+        result = m_device->SetTexture(stage, m_textureSlots[texIndex].m_texture);
     }
 }
 
@@ -502,10 +504,10 @@ int ENGINE::UpdateTextureCache()
         DWORD total;
         DWORD freeMem;
         m_ddraw->GetAvailableVidMem(&caps, &total, &freeMem);
-        m_availableVidMem = (int)freeMem;
+        AvailableVidMem(*this) = (int)freeMem;
     }
 
-    int minFrame = m_frameCounter - m_textureTimeout;
+    int minFrame = FrameCounter(*this) - m_textureTimeout;
     int freed = 0;
     g_loadedTextureCount = 0;
     g_textureNameCount = 0;
@@ -513,47 +515,47 @@ int ENGINE::UpdateTextureCache()
 
     for (int i = 0; i < 2048; ++i)
     {
-        if (m_textureEntries[i].m_name[0] != 0)
+        if (m_textureSlots[i].m_name[0] != 0)
         {
             ++g_textureNameCount;
-            if (m_textureEntries[i].m_surface)
+            if (m_textureSlots[i].m_surface)
             {
                 ++g_loadedTextureCount;
-                g_loadedTextureBytes += 2 * m_textureEntries[i].m_width * m_textureEntries[i].m_height;
+                g_loadedTextureBytes += 2 * m_textureSlots[i].m_width * m_textureSlots[i].m_height;
             }
         }
-        if (m_textureEntries[i].m_surface)
+        if (m_textureSlots[i].m_surface)
         {
-            if (m_textureEntries[i].m_lastUsedFrame < minFrame)
+            if (m_textureSlots[i].m_lastUsedFrame < minFrame)
             {
-                m_textureEntries[i].m_texture->Release();
-                m_textureEntries[i].m_texture = NULL;
-                m_textureEntries[i].m_surface->Release();
-                m_textureEntries[i].m_surface = NULL;
+                m_textureSlots[i].m_texture->Release();
+                m_textureSlots[i].m_texture = NULL;
+                m_textureSlots[i].m_surface->Release();
+                m_textureSlots[i].m_surface = NULL;
 
                 DWORD total2;
                 DWORD free2;
                 memset(&caps, 0, sizeof(caps));
                 caps.dwCaps = DDSCAPS_TEXTURE;
                 m_ddraw->GetAvailableVidMem(&caps, &total2, &free2);
-                m_availableVidMem = (int)free2;
+                AvailableVidMem(*this) = (int)free2;
                 if (!g_server.m_config.textureDetail)
-                    m_lowDetail = 0;
+                    LowDetail(*this) = 0;
             }
-            else if (!g_server.m_config.textureDetail && m_textureEntries[i].m_usage > m_lowDetail
-                     && (m_availableVidMem - freed) >= 8 * m_textureEntries[i].m_width * m_textureEntries[i].m_height)
+            else if (!g_server.m_config.textureDetail && m_textureSlots[i].m_usage > LowDetail(*this)
+                     && (AvailableVidMem(*this) - freed) >= 8 * m_textureSlots[i].m_width * m_textureSlots[i].m_height)
             {
-                m_textureEntries[i].m_texture->Release();
-                m_textureEntries[i].m_texture = NULL;
-                m_textureEntries[i].m_surface->Release();
-                m_textureEntries[i].m_surface = NULL;
-                freed += (int)(2 * m_textureEntries[i].m_height * m_textureEntries[i].m_width * 1.3333f);
-                m_lowDetail = 0;
+                m_textureSlots[i].m_texture->Release();
+                m_textureSlots[i].m_texture = NULL;
+                m_textureSlots[i].m_surface->Release();
+                m_textureSlots[i].m_surface = NULL;
+                freed += (int)(2 * m_textureSlots[i].m_height * m_textureSlots[i].m_width * 1.3333f);
+                LowDetail(*this) = 0;
             }
         }
     }
-    ++m_frameCounter;
-    return m_frameCounter;
+    ++FrameCounter(*this);
+    return FrameCounter(*this);
 }
 
 DDSURFACEDESC2 *ENGINE::GetTextureDesc(int index)
@@ -566,15 +568,15 @@ DDSURFACEDESC2 *ENGINE::GetTextureDesc(int index)
         return &g_surfaceDescScratch;
     }
 
-    if (!m_textureEntries[index].m_surface)
+    if (!m_textureSlots[index].m_surface)
     {
-        g_surfaceDescScratch.dwWidth = m_textureEntries[index].m_width;
-        g_surfaceDescScratch.dwHeight = m_textureEntries[index].m_height;
+        g_surfaceDescScratch.dwWidth = m_textureSlots[index].m_width;
+        g_surfaceDescScratch.dwHeight = m_textureSlots[index].m_height;
         g_surfaceDescScratch.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT | DDSD_MIPMAPCOUNT;
         g_surfaceDescScratch.ddsCaps.dwCaps = 0x4405008;
         g_surfaceDescScratch.dwMipMapCount = 1;
         g_surfaceDescScratch.ddpfPixelFormat.dwRGBBitCount = 16;
-        if (!m_textureEntries[index].m_pixelFormat)
+        if (!m_textureSlots[index].m_pixelFormat)
         {
             g_surfaceDescScratch.ddpfPixelFormat.dwRBitMask = 0xF800;
             g_surfaceDescScratch.ddpfPixelFormat.dwGBitMask = 0x7E0;
@@ -593,7 +595,7 @@ DDSURFACEDESC2 *ENGINE::GetTextureDesc(int index)
         return &g_surfaceDescScratch;
     }
 
-    m_textureEntries[index].m_surface->GetSurfaceDesc(&g_surfaceDescScratch);
+    m_textureSlots[index].m_surface->GetSurfaceDesc(&g_surfaceDescScratch);
     return &g_surfaceDescScratch;
 }
 

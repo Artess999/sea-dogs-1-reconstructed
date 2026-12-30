@@ -14,20 +14,6 @@
 #include "g03_sound.h"
 #include "g09_layer.h"
 
-struct RENDER_DEVICE;
-
-struct RENDER_DEVICE_VTABLE
-{
-    void(__stdcall *m_unknown[0x70 / 4])();
-    dword(__stdcall *m_drawPrimitive)(RENDER_DEVICE *self, dword primitiveType, dword fvf, dword vertices, dword count,
-                                      dword flags);
-};
-
-struct RENDER_DEVICE
-{
-    RENDER_DEVICE_VTABLE *m_vtable;
-};
-
 typedef void *(__fastcall *ENGINE_CTOR_FN)(void *);
 void __stdcall VectorConstruct(void *base, dword stride, int count, ENGINE_CTOR_FN ctor);
 void *__fastcall SoundVoiceConstruct(void *voice);

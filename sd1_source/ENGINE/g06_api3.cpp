@@ -39,7 +39,7 @@ ENGINE_CONTEXT_SLOT *ENGINE_CORE_API::GetContextSlot(dword index)
 {
     if ((long)index < 0 || (long)index >= 0x800)
         return 0;
-    return (ENGINE_CONTEXT_SLOT *)&lpContext->m_slots[index];
+    return (ENGINE_CONTEXT_SLOT *)&lpContext->m_textureSlots[index];
 }
 
 long ENGINE_CORE_API::GetTextureDesc(dword index)
@@ -76,7 +76,7 @@ void ENGINE_CORE_API::DrawMesh(dword mesh)
 
 void ENGINE_CORE_API::AnimateInstance(dword index)
 {
-    ViewAs<G04_CACHE>(&g_geometryCache)->AnimateInstance((int)m_nLayerId, (int)index);
+    g_geometryCache.AnimateInstance((int)m_nLayerId, (int)index);
 }
 
 void ENGINE_CORE_API::SetGamma(float value)
@@ -86,12 +86,12 @@ void ENGINE_CORE_API::SetGamma(float value)
 
 dword ENGINE_CORE_API::IsInstanceVisible(dword coreItemId)
 {
-    return (dword)ViewAs<G04_CACHE>(&g_geometryCache)->IsInstanceVisible((int)m_nLayerIndex, (int)coreItemId);
+    return (dword)g_geometryCache.IsInstanceVisible((int)m_nLayerIndex, (int)coreItemId);
 }
 
 float ENGINE_CORE_API::GetInstanceDistance(dword coreItemId)
 {
-    return ViewAs<G04_CACHE>(&g_geometryCache)->GetInstanceDistance((int)m_nLayerIndex, (int)coreItemId);
+    return g_geometryCache.GetInstanceDistance((int)m_nLayerIndex, (int)coreItemId);
 }
 
 long ENGINE_CORE_API::CheckObjectState(dword, dword, dword)
@@ -104,43 +104,42 @@ float ENGINE_CORE_API::GetBounds(float indexArg, float outAArg, float outBArg)
     int index = reinterpret_cast<int &>(indexArg);
     float *outA = reinterpret_cast<float *&>(outAArg);
     float *outB = reinterpret_cast<float *&>(outBArg);
-    return ViewAs<G04_CACHE>(&g_geometryCache)->GetBounds(index, outA, outB);
+    return g_geometryCache.GetBounds(index, outA, outB);
 }
 
 long ENGINE_CORE_API::GetFrameCount(dword index)
 {
-    return (long)ViewAs<G04_CACHE>(&g_geometryCache)->GetFrameCount((int)index);
+    return (long)g_geometryCache.GetFrameCount((int)index);
 }
 
 long ENGINE_CORE_API::GetTrack(dword outVertices, dword outTriangles, dword index, dword subIndex)
 {
-    return (long)ViewAs<G04_CACHE>(&g_geometryCache)
-        ->GetTrack((void **)outVertices, (void **)outTriangles, (int)index, (int)subIndex);
+    return (long)g_geometryCache.GetTrack((void **)outVertices, (void **)outTriangles, (int)index, (int)subIndex);
 }
 
 float ENGINE_CORE_API::GetAnimTime(float indexArg)
 {
-    return ViewAs<G04_CACHE>(&g_geometryCache)->GetAnimTime(reinterpret_cast<int &>(indexArg));
+    return g_geometryCache.GetAnimTime(reinterpret_cast<int &>(indexArg));
 }
 
 float ENGINE_CORE_API::ComputeAnimation(dword index, float time)
 {
-    return (float)ViewAs<G04_CACHE>(&g_geometryCache)->ComputeAnimation((int)index, time);
+    return (float)g_geometryCache.ComputeAnimation((int)index, time);
 }
 
 long ENGINE_CORE_API::GetAnimIndex(dword index)
 {
-    return (long)ViewAs<G04_CACHE>(&g_geometryCache)->GetAnimIndex((int)index);
+    return (long)g_geometryCache.GetAnimIndex((int)index);
 }
 
 long ENGINE_CORE_API::SetAnimIndex(dword index, dword newIndex)
 {
-    return (long)ViewAs<G04_CACHE>(&g_geometryCache)->SetAnimIndex((int)index, (int)newIndex);
+    return (long)g_geometryCache.SetAnimIndex((int)index, (int)newIndex);
 }
 
 void ENGINE_CORE_API::RenderCoreItem(dword itemIndex)
 {
-    ViewAs<ENGINE_SERVER>(&g_server)->RenderCoreItem((int)m_nLayerId, (int)itemIndex);
+    g_server.RenderCoreItem((int)m_nLayerId, (int)itemIndex);
 }
 
 void ENGINE_CORE_API::SetRenderState(dword state, dword value)
@@ -155,7 +154,7 @@ long ENGINE_CORE_API::GetRenderState(dword state, dword outValue)
 
 void *ENGINE_CORE_API::GetLayerData()
 {
-    int idx = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex((int)m_nLayerId);
+    int idx = g_server.GetCoreIndex((int)m_nLayerId);
     if (idx < 0)
         return 0;
     LAYER *layer = g_server.m_layerPtrs[idx];
@@ -178,9 +177,9 @@ long ENGINE_CORE_API::QueryCollision(dword origin, dword angles, dword extents, 
 float ENGINE_CORE_API::TraceModel(dword start, dword end, dword objectIdOut, dword groupOut, dword triangleOut,
                                   dword normalOut, dword flags, dword idList)
 {
-    return (float)ViewAs<EngineGeometry>(&g_geometryCache)
-        ->TraceModel((int)m_nLayerId, (const float *)start, (const float *)end, (dword *)objectIdOut, (dword *)groupOut,
-                     (dword *)triangleOut, (float *)normalOut, flags, (const dword *)idList);
+    return (float)g_geometryCache.TraceModel((int)m_nLayerId, (const float *)start, (const float *)end,
+                                             (dword *)objectIdOut, (dword *)groupOut, (dword *)triangleOut,
+                                             (float *)normalOut, flags, (const dword *)idList);
 }
 
 void ENGINE_CORE_API::ProjectToScreen(dword, dword world, dword screen)
@@ -227,7 +226,7 @@ long ENGINE_CORE_API::GetLight(dword slot)
 
 void ENGINE_CORE_API::RealizeLightNode(dword entityHandle, dword, dword)
 {
-    int result = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex((int)m_nLayerId);
+    int result = g_server.GetCoreIndex((int)m_nLayerId);
     if (result < 0)
         return;
     ENGINE_ENTITY *entity = g_server.m_layerPtrs[result]->GetEntity((int)entityHandle);

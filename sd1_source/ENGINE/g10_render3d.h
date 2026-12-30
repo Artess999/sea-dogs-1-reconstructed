@@ -13,30 +13,13 @@
 #include "g09_layer.h"
 
 struct GeometryGroup;
-struct G04_ANIM_SET;
 struct G10_LAYER_NODE;
 class PLAYER;
 class ENGINE_LIGHT_ITEM;
 class ENGINE_LIGHT_CACHE;
 class LAYER;
 class SERVER;
-class ENGINE_SERVER;
 class LOG_OBJECT;
-class EngineGeometry;
-
-struct G10_GEOM_VERTEX
-{
-    float x;
-    float y;
-    float z;
-    float u;
-    float v;
-    dword color1;
-    dword color2;
-    float nx;
-    float ny;
-    float nz;
-};
 
 struct G10_MESH_VERTEX
 {
@@ -181,7 +164,7 @@ struct G10_RENDER_CLUSTER
 class ENGINE_LIGHT_CACHE
 {
 public:
-    ENGINE_LIGHT_CACHE(void *context, void *cache);
+    ENGINE_LIGHT_CACHE(void *context, GEOMETRY *cache);
     ~ENGINE_LIGHT_CACHE();
     void ResetLayer(int layerSlot);
     void RealizeNode(G10_LAYER_NODE *node, int, int layerSlot);
@@ -193,7 +176,7 @@ public:
     void InitLight(G10_LAYER_NODE *node, int layerSlot);
 
     void *context;
-    G04_CACHE *cache;
+    GEOMETRY *cache;
     dword color;
     G10_RENDER_CLUSTER clusters[64];
 };
@@ -205,20 +188,5 @@ extern GEOMETRY g_geometryCache;
 
 extern int g_lightPassCounterA;
 extern int g_lightPassCounterB;
-
-inline G04_CACHE *G10_GeomCache()
-{
-    return reinterpret_cast<G04_CACHE *>(&g_geometryCache);
-}
-
-inline EngineGeometry *G10_Geometry()
-{
-    return reinterpret_cast<EngineGeometry *>(&g_geometryCache);
-}
-
-inline ENGINE_SERVER *G10_Server()
-{
-    return reinterpret_cast<ENGINE_SERVER *>(&g_server);
-}
 
 #endif

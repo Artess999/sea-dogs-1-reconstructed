@@ -15,30 +15,6 @@
 #include "ENGINE_strings.h"
 #include "ENGINE_SERVER_TYPES.h"
 
-struct ENGINE_RENDERER;
-
-struct ENGINE_RENDERER_VTABLE
-{
-    void(__stdcall *m_slot00)();
-    void(__stdcall *m_slot04)();
-    void(__stdcall *m_slot08)();
-    int(__stdcall *m_getMode)(void *device, void *desc1, void *desc2);
-    int(__stdcall *m_setGammaRamp)(void *device, int flags, void *ramp);
-    void(__stdcall *m_slot14_50[16])();
-    int(__stdcall *m_getRenderState)(void *device, int state, int *value);
-    int(__stdcall *m_setRenderState)(void *device, int state, int value);
-    void(__stdcall *m_slot5C_6C[5])();
-    int(__stdcall *m_drawPrimitive)(void *device, int type, int flags, void *vertices, int count, int stride);
-    void(__stdcall *m_slot74_98[10])();
-    int(__stdcall *m_getTextureStageState)(void *device, int stage, int type, int *value);
-    int(__stdcall *m_setTextureStageState)(void *device, int stage, int type, int value);
-};
-
-struct ENGINE_RENDERER
-{
-    ENGINE_RENDERER_VTABLE *m_vtable;
-};
-
 struct ENGINE_SPRITE_INSTANCE
 {
     dword m_unk_00;

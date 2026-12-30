@@ -3832,3 +3832,12 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
   parity **0x2f92a bytes on both sides**, `datacmp --all --verbose` **502
   variables / 0 issues**. The method remains below 100 and is marked done in the
   queue as residue.
+
+## Batch D — union/duplicate cleanup residues (2026-12-30)
+
+- `ENGINE_SERVER_TYPES.h`: 42 unions reduced to natural `m_cameraParams` and `ENGINE_GEOM_EXTRA`; synonyms/raw views removed, COM fields canonical (`IDirect3DDevice3 *m_device`, `IDirectDrawGammaControl *m_gammaControl`), textures/slots unified (`G03_TEXTURE_ENTRY`, `G03_TEXTURE_DATA`), `SERVER`/`ENGINE_SERVER` merged, `EngineRenderDevice` folded into `ENGINE`, `G04_CACHE`/`EngineGeometry`/`GEOMETRY` merged into `GEOMETRY` with one `ENGINE_GEOM_RECORD`, vertex structs unified to `GeometryVertex`.
+- Reccmp ENGINE (`SD1_TC=rtm`, `--nolib`): Implemented 545/545, Acc/Prog 98.98/98.98 (was 98.98 before Batch D), vtables 15/15 = 1.0.
+- Batch D residue rows closed semantically: all `GEOMETRY` record methods address `m_records[index].field` directly and recover reference field displacements (`DeleteRecord`, `SetAnimIndex`, `ComputeAnimation`, `DrawInstance` all `1.000000`); `GetBounds` uses nested `ENGINE_GEOM_BOUNDS m_bounds` in `ENGINE_GEOM_RECORD` so the record base points at the bounds block (`1.000000`). `ENGINE_RENDER_CACHE::AddColor` assigns `m_entries[m_colorCount].m_handle` directly (no inline setter), restoring `0.666667 -> 0.675325` (pre-existing residue, unchanged from before Batch D). Renamed rows keep identical matching; `SERVER::Realize_Layers` current report is `1.000000` (baseline `0.997899`; header/type-info side effect, verified in report).
+- Global params block is one `int m_globalParams[0x4C]` array; semantic enum and inline accessors (`LowDetail`, `FrameCounter`, `AvailableVidMem`, `Unk90160`) live in internal `g_global_params.h`; `g03_texture.cpp` uses accessors and `SetGlobalParam` does the direct in-range write `m_globalParams[index] = (int)value; return true` (API contract index 0..0x4B); matching restored to `1.000000`.
+- All 34 dependent modules rebuilt sequentially after the final `ENGINE_SERVER_TYPES.h` change (`ENGINE_GEOM_BOUNDS`), with zero row diffs vs `baseline-batchD`.
+- Deferred view cleanup: `ENGINE_G12_RENDERER` overlay, `ENGINE_ERROR_STRING` over adjacent globals, `G10_LAYER_NODE`/`ENGINE_ENTITY` raw-word unions (outside ENGINE_SERVER_TYPES.h 42), and remaining `ViewAs` layout views.

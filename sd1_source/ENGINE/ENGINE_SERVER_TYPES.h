@@ -20,8 +20,6 @@ struct IDirectDraw4;
 struct IDirectDrawSurface4;
 struct IDirectDrawGammaControl;
 struct IDirect3DTexture2;
-struct RENDER_DEVICE;
-struct ENGINE_RENDERER;
 struct ENGINE_SPRITE_INSTANCE;
 struct IDirect3D3;
 struct IDirect3DDevice3;
@@ -180,13 +178,6 @@ struct SERVER_LAYER
     char name[0x20];
 };
 
-struct SERVER_EVENT
-{
-    dword message;
-    dword wParam;
-    dword lParam;
-};
-
 struct SERVER_MODULE
 {
     HMODULE hModule;
@@ -237,15 +228,6 @@ public:
     dword m_monitorPage;
 };
 
-class EXCLUSIVE_ENTITY
-{
-public:
-    virtual ~EXCLUSIVE_ENTITY();
-    virtual void v01();
-    virtual void v02();
-    virtual void Execute(dword delta);
-};
-
 class LAYER;
 class ENGINE_ENTITY;
 
@@ -259,11 +241,7 @@ public:
 
     IDF m_idf;
 
-    union
-    {
-        SERVER_MODULE m_modules[1024];
-        byte m_zero_22AE4[0xB000];
-    };
+    SERVER_MODULE m_modules[1024];
 
     SERVER_DATA m_data[1024];
     HANDLE m_mutex;
@@ -274,21 +252,13 @@ public:
     int m_dataCount;
     char m_coreName[0x20];
 
-    union
-    {
-        ENGINE_ENTITY *m_coreModule;
-        EXCLUSIVE_ENTITY *m_exclusiveEntity;
-    };
+    ENGINE_ENTITY *m_coreModule;
 
     HWND m_hwnd;
     CSOUND_TIMER m_frameTimer;
     CSOUND_TIMER m_secondaryTimer;
 
-    union
-    {
-        dword m_delta;
-        dword m_deltaTime;
-    };
+    dword m_deltaTime;
 
     dword m_unk_36B70;
 
@@ -298,32 +268,16 @@ public:
 
     dword m_quitFlag;
 
-    union
-    {
-        SERVER_EVENT m_events[256];
-        SYSTEM_MESSAGE m_messages[256];
-    };
+    SYSTEM_MESSAGE m_events[256];
 
-    union
-    {
-        int m_eventCount;
-        dword m_messageCount;
-    };
+    int m_eventCount;
 
     ENGINE_MESSAGE_BUFFER m_defaultMessage;
     byte m_unk_3B784[0xC000];
 
-    union
-    {
-        char *m_messageBuffer;
-        char *m_traceBuffer;
-    };
+    char *m_messageBuffer;
 
-    union
-    {
-        int m_messageSize;
-        dword m_traceSize;
-    };
+    int m_messageSize;
 
     ENGINE_CORE_API m_coreApi;
     ENGINE_2D_API m_render2dApi;
@@ -339,41 +293,21 @@ public:
     int m_messageAbort;
     ENGINE_CONFIG m_config;
 
-    union
-    {
-        LAYER *m_cores[1024];
-        LAYER *m_layerPtrs[0x400];
-    };
+    LAYER *m_layerPtrs[1024];
 
-    union
-    {
-        int m_coreIndexMap[1024];
-        dword m_layerFlags[0x400];
-    };
+    int m_coreIndexMap[1024];
 
-    union
-    {
-        int m_coreCount;
-        dword m_layerCount;
-    };
+    int m_layerCount;
 
     HANDLE m_auxHandle;
 
     dword m_unk_498BC;
 
-    union
-    {
-        dword m_state;
-        dword m_frameFlags;
-    };
+    dword m_frameFlags;
 
     dword m_cursorTexture;
 
-    union
-    {
-        int m_showIntroFlag;
-        dword m_cursorMode;
-    };
+    dword m_cursorMode;
 
     POINT m_cursorPos;
     POINT m_cursorCenter;
@@ -423,13 +357,6 @@ public:
     void NotifyExclusiveLayer();
     void SetSoundEnabled(dword enabled);
 
-    int LoadModule(const char *name);
-    void *ProcessSystemMessage(MESSAGE *message);
-};
-
-class ENGINE_SERVER : public SERVER
-{
-public:
     void ChangeMode(const ENGINE_CONFIG *config, int directCopy);
     int Shutdown();
     int OpenResourceStub(int type, dword name);
@@ -464,16 +391,6 @@ public:
     int FindModule(const char *name);
     int FindResourceHandle(const char *argModule, const char *argData);
 };
-
-inline int SERVER::LoadModule(const char *name)
-{
-    return static_cast<ENGINE_SERVER *>(this)->LoadModule(name);
-}
-
-inline void *SERVER::ProcessSystemMessage(MESSAGE *message)
-{
-    return static_cast<ENGINE_SERVER *>(this)->ProcessSystemMessage(message);
-}
 
 class LOG_BASE
 {
@@ -587,21 +504,25 @@ public:
     }
 };
 
+#pragma pack(push, 1)
+
 struct ENGINE_FONT_COLOR_ENTRY
 {
     byte m_bytes[6];
-    byte m_handleBytes[4];
+    int m_handle;
 
     int GetHandle() const
     {
-        return *reinterpret_cast<const int *>(m_handleBytes);
+        return m_handle;
     }
 
     void SetHandle(int handle)
     {
-        *reinterpret_cast<int *>(m_handleBytes) = handle;
+        m_handle = handle;
     }
 };
+
+#pragma pack(pop)
 
 class ENGINE_RENDER_CACHE
 {
@@ -624,67 +545,6 @@ public:
     int m_targetLayer;
     byte m_maxComponent;
     byte m_pad_1055[3];
-};
-
-struct EngineTexSlot
-{
-    void *m_ptr;
-    dword m_pad[3];
-};
-
-class EngineRenderDevice
-{
-public:
-    char *ResetDirect3D(int width, int height);
-    void ShutdownDirect3D();
-    void FlipToGDISurface();
-
-    byte m_pad_00000[0x90164];
-    IDirectDraw4 *m_ddraw;
-    IDirectDrawSurface4 *m_primarySurface;
-    IDirectDrawSurface4 *m_renderSurface;
-    IDirectDrawSurface4 *m_zbufferSurface;
-    IDirectDrawGammaControl *m_gammaControl;
-    EngineTexSlot m_texSlots[0x800];
-    void *m_modelPtrs[0x400];
-    dword m_modelFlags[0x400];
-    byte m_pad_9A178[0x2000];
-    IDirect3D3 *m_d3d;
-    IDirect3DDevice3 *m_device;
-    IDirect3DViewport3 *m_viewport;
-    IDirectDrawClipper *m_clipper;
-    dword m_vidMemCaps10002000Free;
-    dword m_vidMemCaps1000Free;
-    dword m_unk_9C190;
-    GUID m_adapterGuids[16];
-    byte m_pad_9C294[0x9C36C - 0x9C294];
-    dword m_lockedScreen;
-    dword m_is565;
-    float m_halfWidth;
-    float m_halfHeight;
-    byte m_pad_9C37C[0x9C38C - 0x9C37C];
-    float m_projScale;
-    byte m_pad_9C390[0x9C3F0 - 0x9C390];
-    int m_width;
-    int m_height;
-    dword m_flags;
-    HWND m_hwnd;
-    byte m_pad_9C400[0x9C4AC - 0x9C400];
-    float m_gamma;
-};
-
-struct ENGINE_GEOM_VERTEX
-{
-    float m_x;
-    float m_y;
-    float m_z;
-    float m_u;
-    float m_v;
-    dword m_color;
-    dword m_specular;
-    float m_nx;
-    float m_ny;
-    float m_nz;
 };
 
 typedef GeometryGroupMaterial ENGINE_GEOM_MATERIAL;
@@ -734,10 +594,6 @@ struct ENGINE_GEOM_PART
         return m_submeshes;
     }
 
-    ENGINE_GEOM_SUBMESH *DataStart()
-    {
-        return reinterpret_cast<ENGINE_GEOM_SUBMESH *>(&m_submeshes[m_submeshCount]);
-    }
 };
 
 union ENGINE_GEOM_EXTRA
@@ -746,18 +602,27 @@ union ENGINE_GEOM_EXTRA
     void *m_pointer;
 };
 
-struct ENGINE_GEOM_RECORD
+struct ENGINE_GEOM_BOUNDS
 {
-    int m_unk_00;
-    int m_unk_04;
     CVECTOR m_extent;
     CVECTOR m_min;
     float m_radius;
+};
+
+struct ENGINE_GEOM_RECORD
+{
+    int m_animIndex;
+    float m_animTime;
+    ENGINE_GEOM_BOUNDS m_bounds;
     int m_partCount;
     ENGINE_GEOM_PART *m_parts[4];
     ENGINE_GEOM_EXTRA m_extra;
     char m_fileName[256];
 };
+
+struct BspNode;
+struct GeometryMesh;
+struct G04_TEXTURE_INSTANCE;
 
 class GEOMETRY
 {
@@ -765,6 +630,25 @@ public:
     GEOMETRY();
     ~GEOMETRY();
     int LoadFile(char *fname, long pos);
+    BspNode *LoadGeometry(int model, HANDLE hFile);
+    float TraceModel(int model, const float *start, const float *end, dword *objectIdOut, dword *groupOut,
+                     dword *triangleOut, float *normalOut, dword flags, const dword *idList);
+    char TraceMeshTriangles(const float *start, const float *end, int model);
+    char TraceBsp(BspNode *node, const double *start, const double *end);
+    char IntersectMesh(GeometryMesh *mesh, const float *start, const float *end);
+    void DeleteRecord(int index);
+    int GetFrameCount(int index);
+    GeometryGroup *GetTrack(void **outVertices, void **outTriangles, int index, int subIndex);
+    int GetAnimIndex(int index);
+    int SetAnimIndex(int index, int newIndex);
+    float GetAnimTime(int index);
+    double ComputeAnimation(int index, float time);
+    float GetBounds(int index, float *outA, float *outB);
+    int DrawInstance(int modelHandle, int coreItemId);
+    int DrawInstanceSimple(G04_TEXTURE_INSTANCE *instance);
+    int IsInstanceVisible(int modelHandle, int coreItemId);
+    float GetInstanceDistance(int modelHandle, int coreItemId);
+    int AnimateInstance(int modelHandle, int index);
 
     int m_count;
     int m_cacheLimit;
@@ -776,6 +660,8 @@ class ENGINE_INI_NAME
 public:
     ENGINE_INI_NAME(const char *fileName);
     ~ENGINE_INI_NAME();
+    int Parse(ENGINE_CONFIG *config);
+    int Save(ENGINE_CONFIG *config);
 
     char m_fileName[0x108];
 };
@@ -802,76 +688,6 @@ public:
     byte m_pad_15C[4];
 };
 
-struct G04_TEXTURE_ENTRY
-{
-    void *m_data;
-    dword m_width;
-    dword m_height;
-    dword m_bpp;
-};
-
-struct G04_RENDER_SLOT
-{
-    byte m_name[0x100];
-    dword m_width;
-    dword m_height;
-    dword m_usage;
-    dword m_pixelFormat;
-    dword m_lastUsedFrame;
-    G04_TEXTURE_ENTRY *m_data;
-    IUnknown *m_surface;
-    IUnknown *m_texture;
-};
-
-struct G04_ANIM_SET
-{
-    int m_count;
-    int m_length;
-    int m_unk_08;
-    GeometryGroup *m_tracks[64];
-};
-
-struct G04_TEXTURE_INSTANCE;
-
-struct G04_CACHE_RECORD
-{
-    int m_headerCount;
-    int m_headerMax;
-    int m_animIndex;
-    float m_animTime;
-    float m_boundsAX;
-    float m_boundsAY;
-    float m_boundsAZ;
-    float m_boundsBX;
-    float m_boundsBY;
-    float m_boundsBZ;
-    float m_boundsRadius;
-    int m_count;
-    G04_ANIM_SET *m_frames[4];
-    void *m_extra;
-    byte m_pad44[0x13C - 0x44];
-};
-
-class G04_CACHE
-{
-public:
-    void DeleteRecord(int index);
-    int GetFrameCount(int index);
-    GeometryGroup *GetTrack(void **outVertices, void **outTriangles, int index, int subIndex);
-    int GetAnimIndex(int index);
-    int SetAnimIndex(int index, int newIndex);
-    float GetAnimTime(int index);
-    double ComputeAnimation(int index, float time);
-    float GetBounds(int index, float *outA, float *outB);
-    int DrawInstance(int modelHandle, int coreItemId);
-    int DrawInstanceSimple(G04_TEXTURE_INSTANCE *instance);
-    int IsInstanceVisible(int modelHandle, int coreItemId);
-    float GetInstanceDistance(int modelHandle, int coreItemId);
-    int AnimateInstance(int modelHandle, int index);
-
-    G04_CACHE_RECORD m_records[0x1000];
-};
-
 struct G04_TEXTURE_INSTANCE
 {
     byte pad_00[0x0C];
@@ -885,15 +701,6 @@ struct G04_TEXTURE_INSTANCE
     float m_zOffset;
     byte pad_124[0x134 - 0x124];
     float m_radius;
-};
-
-class G04_INI_FILE
-{
-public:
-    int Parse(ENGINE_CONFIG *config);
-    int Save(ENGINE_CONFIG *config);
-
-    char m_fileName[0x108];
 };
 
 struct ENGINE_G12_VERTEX
@@ -1042,20 +849,6 @@ public:
     float m_cameraPosition[3];
 };
 
-struct BspNode;
-struct GeometryMesh;
-
-class EngineGeometry : public GEOMETRY
-{
-public:
-    BspNode *LoadGeometry(int model, HANDLE hFile);
-    float TraceModel(int model, const float *start, const float *end, dword *objectIdOut, dword *groupOut,
-                     dword *triangleOut, float *normalOut, dword flags, const dword *idList);
-    char TraceMeshTriangles(const float *start, const float *end, int model);
-    char TraceBsp(BspNode *node, const double *start, const double *end);
-    char IntersectMesh(GeometryMesh *mesh, const float *start, const float *end);
-};
-
 struct CollisionObject
 {
     byte m_unk_00[4];
@@ -1168,14 +961,13 @@ public:
     CollisionSector m_sectors[0x400];
 };
 
-class ENGINE_RENDER_DEVICE;
 
 struct G03_TEXTURE_DATA
 {
     byte *m_pixels;
     int m_width;
     int m_height;
-    int m_flags;
+    int m_mipCount;
 };
 
 struct G03_TEXTURE_ENTRY
@@ -1199,6 +991,9 @@ public:
     ENGINE();
     virtual ~ENGINE();
     virtual const char *SetDisplayMode(int mode, int width, int height, int depth, int flags, HWND hwnd);
+    char *ResetDirect3D(int width, int height);
+    void ShutdownDirect3D();
+    void FlipToGDISurface();
 
     void RenderGeometry(int geometryIndex, int meshIndex, dword flags);
     void RenderClippedGeometry(int geometryIndex, int meshIndex, dword flags);
@@ -1257,76 +1052,33 @@ public:
 
     byte m_unk_0004[0x0008];
 
-    union
-    {
-        G04_RENDER_SLOT m_slots[0x800];
-        G03_TEXTURE_ENTRY m_textureEntries[0x800];
-    };
+    G03_TEXTURE_ENTRY m_textureSlots[0x800];
 
-    union
-    {
-        int m_deviceCount;
-        int m_modeCounter;
-    };
+    int m_deviceCount;
 
     int m_textureTimeout;
     int m_textureStages[8];
 
-    union
-    {
-        dword m_unk_90034[0x4C];
-
-        struct
-        {
-            dword m_reserved90034[0x48];
-            int m_lowDetail;
-            int m_frameCounter;
-            int m_availableVidMem;
-            dword m_unk_90160;
-        };
-    };
+    int m_globalParams[0x4C];
 
     IDirectDraw4 *m_ddraw;
     IDirectDrawSurface4 *m_primarySurface;
     IDirectDrawSurface4 *m_renderSurface;
     IDirectDrawSurface4 *m_zbufferSurface;
 
-    union
-    {
-        ENGINE_RENDERER *m_gammaDevice;
-        IDirectDrawGammaControl *m_gammaControl;
-    };
+    IDirectDrawGammaControl *m_gammaControl;
 
-    union
-    {
-        G04_TEXTURE_ENTRY m_textures[0x800];
-        G03_TEXTURE_DATA m_textureData[0x800];
-    };
+    G03_TEXTURE_DATA m_textures[0x800];
 
-    union
-    {
-        void *m_sprites[0x400];
-        void *m_modelPtrs[0x400];
-        dword m_textureHandles[0x400];
-    };
+    void *m_sprites[0x400];
 
-    union
-    {
-        dword m_spriteFlags[0x400];
-        dword m_modelFlags[0x400];
-    };
+    dword m_spriteFlags[0x400];
 
     dword m_spriteHeights[0x400];
     dword m_spriteWidths[0x400];
     IDirect3D3 *m_d3d;
 
-    union
-    {
-        IDirect3DDevice3 *m_device;
-        RENDER_DEVICE *m_renderDevice;
-        ENGINE_RENDER_DEVICE *m_renderDeviceInterface;
-        ENGINE_RENDERER *m_renderer;
-    };
+    IDirect3DDevice3 *m_device;
 
     IDirect3DViewport3 *m_viewport;
     IDirectDrawClipper *m_clipper;
@@ -1346,156 +1098,52 @@ public:
 
     void *m_lockedScreen;
 
-    union
-    {
-        dword m_is565;
-        int m_flipScreen;
-    };
+    dword m_is565;
 
-    union
-    {
-        float m_centerX;
-        float m_screenCenterX;
-        float m_screenOffsetX;
-    };
+    float m_centerX;
+    float m_centerY;
 
-    union
-    {
-        float m_centerY;
-        float m_screenCenterY;
-        float m_screenOffsetY;
-    };
+    float m_clipLeft;
+    float m_clipRight;
+    float m_clipTop;
+    float m_clipBottom;
 
-    union
-    {
-        float m_boundLeft;
-        float m_clipLeft;
-    };
-
-    union
-    {
-        float m_boundRight;
-        float m_clipRight;
-    };
-
-    union
-    {
-        float m_boundTop;
-        float m_clipTop;
-    };
-
-    union
-    {
-        float m_boundBottom;
-        float m_clipBottom;
-    };
-
-    union
-    {
-        float m_projScale;
-        float m_projectionScale;
-    };
+    float m_projScale;
 
     byte m_pad_9C390[0x9C3BC - 0x9C390];
 
-    union
-    {
-        dword m_renderCounter;
-        dword m_processedTriangles;
-    };
+    dword m_processedTriangles;
 
     CVECTOR m_frustumPlane[4];
 
-    union
-    {
-        int m_width;
-        int m_screenWidth;
-    };
-
-    union
-    {
-        int m_height;
-        int m_screenHeight;
-    };
+    int m_screenWidth;
+    int m_screenHeight;
 
     dword m_flags;
 
-    union
-    {
-        HWND m_hwnd;
-    };
+    HWND m_hwnd;
 
     byte m_pad_9C400[0x9C40C - 0x9C400];
 
-    union
-    {
-        float m_camX;
-        float m_cameraX;
-    };
-
-    union
-    {
-        float m_camY;
-        float m_cameraY;
-    };
-
-    union
-    {
-        float m_camZ;
-        float m_cameraZ;
-    };
+    float m_cameraX;
+    float m_cameraY;
+    float m_cameraZ;
 
     float m_invProj[6];
     byte m_pad_9C430[0x9C448 - 0x9C430];
 
-    union
-    {
-        float m_tanHalfFov;
-        float m_planeScaleA;
-    };
-
+    float m_tanHalfFov;
     float m_planeScaleB;
-
-    union
-    {
-        float m_projInvTan;
-        float m_planeInvA;
-    };
-
+    float m_projInvTan;
     float m_planeInvB;
 
-    union
-    {
-        float m_camMatrix[9];
-
-        struct
-        {
-            float m_viewRow0[3];
-            float m_viewRow1[3];
-            float m_viewRow2[3];
-        };
-
-        struct
-        {
-            float m_dotAxis1[3];
-            float m_dotAxisPad[3];
-            float m_dotAxis2[3];
-        };
-    };
+    float m_camMatrix[9];
 
     float m_cameraRotation[3][3];
 
-    union
-    {
-        float m_lightDir[3];
-        float m_cameraPosition[3];
-    };
+    float m_cameraPosition[3];
 
-    union
-    {
-        float m_gamma;
-        float m_value;
-    };
+    float m_gamma;
 
     ENGINE_DATA_TABLE m_dataTable;
 };

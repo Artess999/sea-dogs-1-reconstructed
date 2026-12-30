@@ -390,7 +390,7 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
 void *CollisionWorld::Query(int layerHandle, float *origin, float *angles, float *extents, int *outCount, int flags,
                             int *handles)
 {
-    int layerIndex = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex(layerHandle);
+    int layerIndex = g_server.GetCoreIndex(layerHandle);
     if (layerIndex < 0)
         return 0;
 

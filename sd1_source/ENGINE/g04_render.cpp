@@ -26,7 +26,7 @@ struct G04_TGA_HEADER
 struct G04_TEXTURE_FILE_HEADER
 {
     byte m_pad0[6];
-    byte m_bpp;
+    byte m_mipCount;
     byte m_pad1;
     dword m_width;
     dword m_height;
@@ -34,7 +34,7 @@ struct G04_TEXTURE_FILE_HEADER
 
 BOOL CALLBACK G04_DDrawEnumCallback(GUID *lpGUID, LPSTR lpDescription, LPSTR lpDriverName, LPVOID lpContext)
 {
-    ENGINE *ctx = ViewAs<ENGINE>(lpContext);
+    ENGINE *ctx = static_cast<ENGINE *>(lpContext);
     if (ctx->m_deviceCount != 0)
     {
         ctx->m_deviceGuids[ctx->m_deviceCount] = *lpGUID;
@@ -65,9 +65,9 @@ int ENGINE::ClearViewport()
     }
     D3DRECT rect;
     rect.x1 = 0;
-    rect.x2 = m_width;
+    rect.x2 = m_screenWidth;
     rect.y1 = 0;
-    rect.y2 = m_height;
+    rect.y2 = m_screenHeight;
     return m_viewport->Clear2(1, &rect, 3, 0, 0, 0);
 }
 
@@ -82,8 +82,8 @@ char *ENGINE::BeginFrame()
     D3DRECT rect;
     rect.x1 = 0;
     rect.y1 = 0;
-    rect.x2 = m_width;
-    rect.y2 = m_height;
+    rect.x2 = m_screenWidth;
+    rect.y2 = m_screenHeight;
     HRESULT hr = m_viewport->Clear2(1, &rect, 2, 0, 0, 0);
     if (hr != 0)
         return D3DErrorMessage(hr);
@@ -100,8 +100,8 @@ char *ENGINE::BeginFrame()
 
     if (m_device->BeginScene() == 0)
     {
-        ViewAs<ENGINE>(this)->ReleaseLostTextures();
-        m_renderCounter = 0;
+        ReleaseLostTextures();
+        m_processedTriangles = 0;
         g_accumulatedArea = 0.0f;
     }
     return 0;
@@ -117,7 +117,7 @@ void ENGINE::FlipFrame()
     if (m_device->EndScene() != 0)
         return;
 
-    ViewAs<ENGINE>(this)->UpdateTextureCache();
+    UpdateTextureCache();
     g_depthFogScale = m_gamma;
     if ((m_flags & 1) == 0)
     {
@@ -128,8 +128,8 @@ void ENGINE::FlipFrame()
         RECT rect;
         rect.left = 0;
         rect.top = 0;
-        rect.right = m_width;
-        rect.bottom = m_height;
+        rect.right = m_screenWidth;
+        rect.bottom = m_screenHeight;
         m_primarySurface->Blt(&rect, m_renderSurface, &rect, 0x1000000, 0);
     }
 }
@@ -145,8 +145,8 @@ void ENGINE::FlipFrameSimple()
         RECT rect;
         rect.left = 0;
         rect.top = 0;
-        rect.right = m_width;
-        rect.bottom = m_height;
+        rect.right = m_screenWidth;
+        rect.bottom = m_screenHeight;
         m_primarySurface->Blt(&rect, m_renderSurface, &rect, 0x1000000, 0);
     }
 }
@@ -470,9 +470,9 @@ void ENGINE::DrawSpriteProjected(int index, float leftFrac, float topFrac, float
     desc.dwSize = sizeof(DDSURFACEDESC2);
     ((IDirectDrawSurface4 *)m_sprites[index])->GetSurfaceDesc(&desc);
 
-    destRect.left = (int)((float)m_width * leftFrac);
-    destRect.top = (int)((float)m_height * topFrac);
-    float span = (float)m_width * (rightFrac - leftFrac);
+    destRect.left = (int)((float)m_screenWidth * leftFrac);
+    destRect.top = (int)((float)m_screenHeight * topFrac);
+    float span = (float)m_screenWidth * (rightFrac - leftFrac);
     destRect.right = destRect.left + (int)span;
     destRect.bottom = destRect.top + (int)((float)desc.dwHeight * span / desc.dwWidth);
 
@@ -560,10 +560,10 @@ void ENGINE::DrawSpriteClipped(int srcId, RECT *destRect, RECT *srcRect, dword f
     srcCopy.bottom = srcRect->bottom;
     srcCopy.right = srcRect->right;
 
-    if (dstCopy.right >= m_width)
+    if (dstCopy.right >= m_screenWidth)
     {
-        int delta = dstCopy.right - m_width;
-        dstCopy.right = m_width;
+        int delta = dstCopy.right - m_screenWidth;
+        dstCopy.right = m_screenWidth;
         srcCopy.right -= delta;
     }
     if (dstCopy.left < 0)
@@ -572,10 +572,10 @@ void ENGINE::DrawSpriteClipped(int srcId, RECT *destRect, RECT *srcRect, dword f
         dstCopy.left = 0;
         srcCopy.left -= delta;
     }
-    if (dstCopy.bottom >= m_height)
+    if (dstCopy.bottom >= m_screenHeight)
     {
-        int delta = dstCopy.bottom - m_height;
-        dstCopy.bottom = m_height;
+        int delta = dstCopy.bottom - m_screenHeight;
+        dstCopy.bottom = m_screenHeight;
         srcCopy.bottom -= delta;
     }
     if (dstCopy.top < 0)
@@ -930,23 +930,23 @@ void ENGINE::SetProjection(float fov, float width, float height, float centerX, 
     m_tanHalfFov = tanHalfFov;
     float aspectRatio = height / width / tanHalfFov;
     m_planeScaleB = aspectRatio;
-    m_planeInvA = 1.0f / tanHalfFov;
+    m_projInvTan = 1.0f / tanHalfFov;
     m_planeInvB = 1.0f / aspectRatio;
 
     float halfWidth = width;
     halfWidth *= g_f_half;
-    m_boundLeft = centerX - halfWidth - 0.05f;
-    m_boundRight = halfWidth + centerX + 0.05f;
+    m_clipLeft = centerX - halfWidth - 0.05f;
+    m_clipRight = halfWidth + centerX + 0.05f;
     float halfHeight = height;
     halfHeight *= g_f_half;
-    m_boundTop = centerY - halfHeight - 0.05f;
-    m_boundBottom = halfHeight + centerY + 0.05f;
+    m_clipTop = centerY - halfHeight - 0.05f;
+    m_clipBottom = halfHeight + centerY + 0.05f;
 }
 
 char *ENGINE::LoadTexture(const char *fileName, int *outIndex)
 {
     int index = 0;
-    while (index < 0x800 && m_textures[index].m_data != 0)
+    while (index < 0x800 && m_textures[index].m_pixels != 0)
         ++index;
 
     char path[256];
@@ -967,18 +967,18 @@ char *ENGINE::LoadTexture(const char *fileName, int *outIndex)
 
     m_textures[index].m_width = header.m_width;
     m_textures[index].m_height = header.m_height;
-    m_textures[index].m_bpp = header.m_bpp;
+    m_textures[index].m_mipCount = header.m_mipCount;
 
     dword sum = 0;
-    for (int i = 0; i < header.m_bpp; ++i)
+    for (int i = 0; i < header.m_mipCount; ++i)
     {
         sum += header.m_width * header.m_height;
         header.m_width >>= 1;
         header.m_height >>= 1;
     }
     dword bytes = sum * 2;
-    void *data = operator new(bytes);
-    m_textures[index].m_data = data;
+    byte *data = (byte *)operator new(bytes);
+    m_textures[index].m_pixels = data;
     ReadFile(hFile, data, bytes, &read, 0);
     *outIndex = index;
     CloseHandle(hFile);
@@ -987,17 +987,17 @@ char *ENGINE::LoadTexture(const char *fileName, int *outIndex)
 
 void ENGINE::FreeTexture(int index)
 {
-    G04_TEXTURE_ENTRY *entry = &m_textures[index];
-    operator delete(entry->m_data);
-    entry->m_data = 0;
+    G03_TEXTURE_DATA *entry = &m_textures[index];
+    operator delete(entry->m_pixels);
+    entry->m_pixels = 0;
 }
 
 void *ENGINE::GetTextureInfo(int index, dword *outA, dword *outB, dword *outC)
 {
     *outA = m_textures[index].m_width;
     *outB = m_textures[index].m_height;
-    *outC = m_textures[index].m_bpp;
-    return m_textures[index].m_data;
+    *outC = m_textures[index].m_mipCount;
+    return m_textures[index].m_pixels;
 }
 
 void ENGINE::TextureSlotUnused(int index)
@@ -1006,15 +1006,15 @@ void ENGINE::TextureSlotUnused(int index)
 
 int ENGINE::BindTextureSlot(int slot, int textureIndex)
 {
-    m_slots[slot].m_data = &m_textures[textureIndex];
-    m_slots[slot].m_width = m_textures[textureIndex].m_width;
-    m_slots[slot].m_height = m_textures[textureIndex].m_height;
-    if (m_slots[slot].m_surface != 0)
+    m_textureSlots[slot].m_data = &m_textures[textureIndex];
+    m_textureSlots[slot].m_width = m_textures[textureIndex].m_width;
+    m_textureSlots[slot].m_height = m_textures[textureIndex].m_height;
+    if (m_textureSlots[slot].m_surface != 0)
     {
-        m_slots[slot].m_texture->Release();
-        m_slots[slot].m_texture = 0;
-        m_slots[slot].m_surface->Release();
-        m_slots[slot].m_surface = 0;
+        m_textureSlots[slot].m_texture->Release();
+        m_textureSlots[slot].m_texture = 0;
+        m_textureSlots[slot].m_surface->Release();
+        m_textureSlots[slot].m_surface = 0;
     }
     return 0;
 }
@@ -1060,7 +1060,7 @@ void *ENGINE::GetSpriteDC(int index)
 bool ENGINE::SetGlobalParam(int index, dword value, float param)
 {
     g_secondTextureScale = param;
-    m_unk_90034[index] = value;
+    m_globalParams[index] = (int)value;
     return true;
 }
 
@@ -1071,9 +1071,9 @@ int ENGINE::SetTextureStageState(dword stage, dword type, dword value)
 
 float *ENGINE::ProjectToScreen(const float *world, float *screen)
 {
-    float dx = world[0] - m_camX;
-    float dy = world[1] - m_camY;
-    float dz = world[2] - m_camZ;
+    float dx = world[0] - m_cameraX;
+    float dy = world[1] - m_cameraY;
+    float dz = world[2] - m_cameraZ;
     float zrow = m_camMatrix[6] * dx + m_camMatrix[7] * dy + m_camMatrix[8] * dz;
     float xrow = m_camMatrix[0] * dx + m_camMatrix[1] * dy + m_camMatrix[2] * dz;
     float yrow = m_camMatrix[3] * dx + m_camMatrix[4] * dy + m_camMatrix[5] * dz;

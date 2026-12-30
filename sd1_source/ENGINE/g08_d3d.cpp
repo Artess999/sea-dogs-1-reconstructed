@@ -13,7 +13,7 @@ const GUID g_guidDirectDrawGammaControl = {
 const GUID g_guidDirectDraw4 = {0x9C59509A, 0x39BD, 0x11D1, {0x8C, 0x4A, 0x00, 0xC0, 0x4F, 0xD9, 0x30, 0xC5}};
 const GUID g_guidDirectDrawClass = {0xD7B70EE0, 0x4340, 0x11CF, {0xB0, 0x63, 0x00, 0x20, 0xAF, 0xC2, 0xCD, 0x35}};
 
-void EngineRenderDevice::FlipToGDISurface()
+void ENGINE::FlipToGDISurface()
 {
     if ((m_flags & 1) == 0)
     {
@@ -23,8 +23,8 @@ void EngineRenderDevice::FlipToGDISurface()
 
 const char *ENGINE::SetDisplayMode(int adapterIndex, int width, int height, int colorDepth, int flags, HWND hwnd)
 {
-    m_width = width;
-    m_height = height;
+    m_screenWidth = width;
+    m_screenHeight = height;
     m_flags = flags;
     m_hwnd = hwnd;
     m_centerX = (float)(width / 2);
@@ -33,8 +33,8 @@ const char *ENGINE::SetDisplayMode(int adapterIndex, int width, int height, int 
     g_alphaRamp = (byte *)g_gammaRamp;
     m_centerY = (float)(height / 2);
 
-    ViewAs<ENGINE>(this)->SetProjection(1.2272952f, (float)width - 1.0f, (float)height - 51.0f,
-                                        (float)width * g_f_half - g_f_half, (float)height * g_f_half - 25.5f);
+    SetProjection(1.2272952f, (float)width - 1.0f, (float)height - 51.0f, (float)width * g_f_half - g_f_half,
+                  (float)height * g_f_half - 25.5f);
 
     m_gammaControl = 0;
     m_lockedScreen = 0;
@@ -45,9 +45,9 @@ const char *ENGINE::SetDisplayMode(int adapterIndex, int width, int height, int 
     m_d3d = 0;
     m_ddraw = 0;
 
-    memset(m_modelPtrs, 0, sizeof(m_modelPtrs));
+    memset(m_sprites, 0, sizeof(m_sprites));
     for (int i = 0; i < 0x800; ++i)
-        m_textures[i].m_data = 0;
+        m_textures[i].m_pixels = 0;
     memset(m_textures, 0, sizeof(m_textures));
 
     HRESULT hr = CoInitialize(0);
@@ -75,7 +75,7 @@ const char *ENGINE::SetDisplayMode(int adapterIndex, int width, int height, int 
 
     if ((m_flags & 1) == 0)
     {
-        hr = m_ddraw->lpVtbl->SetDisplayMode(m_ddraw, m_width, m_height, colorDepth, 0, 0);
+        hr = m_ddraw->lpVtbl->SetDisplayMode(m_ddraw, m_screenWidth, m_screenHeight, colorDepth, 0, 0);
         if (hr)
             return DirectDrawErrorMessage(hr);
     }
@@ -93,7 +93,7 @@ const char *ENGINE::SetDisplayMode(int adapterIndex, int width, int height, int 
     desc.dwSize = sizeof(DDSURFACEDESC2);
     if ((m_flags & 1) == 0)
     {
-        int needed = m_height * m_width * 8;
+        int needed = m_screenHeight * m_screenWidth * 8;
         desc.dwFlags = 0x21;
         desc.ddsCaps.dwCaps = 0x6218;
         if (m_vidMemCaps1000Free == 0)
@@ -163,8 +163,8 @@ const char *ENGINE::SetDisplayMode(int adapterIndex, int width, int height, int 
         desc.dwSize = sizeof(DDSURFACEDESC2);
         desc.dwFlags = 0x1007;
         desc.ddsCaps.dwCaps = 0x6000;
-        desc.dwWidth = m_width;
-        desc.dwHeight = m_height;
+        desc.dwWidth = m_screenWidth;
+        desc.dwHeight = m_screenHeight;
         desc.ddpfPixelFormat = pf;
         hr = m_ddraw->lpVtbl->CreateSurface(m_ddraw, &desc, &m_renderSurface, 0);
         if (hr)
@@ -190,8 +190,8 @@ const char *ENGINE::SetDisplayMode(int adapterIndex, int width, int height, int 
     desc.dwSize = sizeof(DDSURFACEDESC2);
     desc.dwFlags = 0x1007;
     desc.ddsCaps.dwCaps = 0x24000;
-    desc.dwWidth = m_width;
-    desc.dwHeight = m_height;
+    desc.dwWidth = m_screenWidth;
+    desc.dwHeight = m_screenHeight;
     desc.ddpfPixelFormat = zpf;
     hr = m_ddraw->lpVtbl->CreateSurface(m_ddraw, &desc, &m_zbufferSurface, 0);
     if (hr)
@@ -216,13 +216,13 @@ const char *ENGINE::SetDisplayMode(int adapterIndex, int width, int height, int 
     vp.dwSize = sizeof(D3DVIEWPORT2);
     vp.dwX = 0;
     vp.dwY = 0;
-    vp.dwWidth = m_width;
-    vp.dwHeight = m_height;
+    vp.dwWidth = m_screenWidth;
+    vp.dwHeight = m_screenHeight;
     vp.dvClipX = -1.0f;
     vp.dvClipWidth = 2.0f;
     vp.dvMinZ = 0.0f;
     vp.dvMaxZ = 1.0f;
-    float aspect = ((float)m_height + (float)m_height) / (float)m_width;
+    float aspect = ((float)m_screenHeight + (float)m_screenHeight) / (float)m_screenWidth;
     vp.dvClipHeight = aspect;
     vp.dvClipY = aspect * g_f_half;
 
@@ -264,7 +264,7 @@ const char *ENGINE::SetDisplayMode(int adapterIndex, int width, int height, int 
     caps.dwCaps = 0x20001000;
     m_ddraw->lpVtbl->GetAvailableVidMem(m_ddraw, &caps, &total, &m_vidMemCaps1000Free);
 
-    ViewAs<ENGINE>(this)->InitTextureCache();
+    InitTextureCache();
 
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ZENABLE, 1);
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ZWRITEENABLE, 1);
@@ -321,7 +321,7 @@ const char *ENGINE::SetDisplayMode(int adapterIndex, int width, int height, int 
     return 0;
 }
 
-char *EngineRenderDevice::ResetDirect3D(int width, int height)
+char *ENGINE::ResetDirect3D(int width, int height)
 {
     if (m_gammaControl)
     {
@@ -354,19 +354,19 @@ char *EngineRenderDevice::ResetDirect3D(int width, int height)
         m_primarySurface = 0;
     }
 
-    m_width = width;
-    m_height = height;
-    m_halfWidth = (float)(width / 2);
-    m_halfHeight = (float)(height / 2);
+    m_screenWidth = width;
+    m_screenHeight = height;
+    m_centerX = (float)(width / 2);
+    m_centerY = (float)(height / 2);
     m_projScale = 1.0f;
 
-    ViewAs<ENGINE>(this)->SetProjection(1.2272952f, (float)width - 1.0f, (float)height - 51.0f,
-                                        (float)width * g_f_half - g_f_half, (float)height * g_f_half - 25.5f);
+    SetProjection(1.2272952f, (float)width - 1.0f, (float)height - 51.0f, (float)width * g_f_half - g_f_half,
+                  (float)height * g_f_half - 25.5f);
 
     HRESULT hr;
     if ((m_flags & 1) == 0)
     {
-        hr = m_ddraw->lpVtbl->SetDisplayMode(m_ddraw, m_width, m_height, 16, 0, 0);
+        hr = m_ddraw->lpVtbl->SetDisplayMode(m_ddraw, m_screenWidth, m_screenHeight, 16, 0, 0);
         if (hr)
             return DirectDrawErrorMessage(hr);
     }
@@ -384,7 +384,7 @@ char *EngineRenderDevice::ResetDirect3D(int width, int height)
     desc.dwSize = sizeof(DDSURFACEDESC2);
     if ((m_flags & 1) == 0)
     {
-        int needed = 8 * m_width * m_height;
+        int needed = 8 * m_screenWidth * m_screenHeight;
         desc.dwFlags = 0x21;
         desc.ddsCaps.dwCaps = 0x6218;
         if (m_vidMemCaps1000Free == 0)
@@ -454,8 +454,8 @@ char *EngineRenderDevice::ResetDirect3D(int width, int height)
         desc.dwSize = sizeof(DDSURFACEDESC2);
         desc.dwFlags = 0x1007;
         desc.ddsCaps.dwCaps = 0x6000;
-        desc.dwWidth = m_width;
-        desc.dwHeight = m_height;
+        desc.dwWidth = m_screenWidth;
+        desc.dwHeight = m_screenHeight;
         desc.ddpfPixelFormat = pf;
         hr = m_ddraw->lpVtbl->CreateSurface(m_ddraw, &desc, &m_renderSurface, 0);
         if (hr)
@@ -481,8 +481,8 @@ char *EngineRenderDevice::ResetDirect3D(int width, int height)
     desc.dwSize = sizeof(DDSURFACEDESC2);
     desc.dwFlags = 0x1007;
     desc.ddsCaps.dwCaps = 0x24000;
-    desc.dwWidth = m_width;
-    desc.dwHeight = m_height;
+    desc.dwWidth = m_screenWidth;
+    desc.dwHeight = m_screenHeight;
     desc.ddpfPixelFormat = zpf;
     hr = m_ddraw->lpVtbl->CreateSurface(m_ddraw, &desc, &m_zbufferSurface, 0);
     if (hr)
@@ -507,9 +507,9 @@ char *EngineRenderDevice::ResetDirect3D(int width, int height)
     vp.dwSize = sizeof(D3DVIEWPORT2);
     vp.dwX = 0;
     vp.dwY = 0;
-    vp.dwWidth = m_width;
-    vp.dwHeight = m_height;
-    float aspect = ((float)m_height + (float)m_height) / (float)m_width;
+    vp.dwWidth = m_screenWidth;
+    vp.dwHeight = m_screenHeight;
+    float aspect = ((float)m_screenHeight + (float)m_screenHeight) / (float)m_screenWidth;
     vp.dvClipX = -1.0f;
     vp.dvClipWidth = 2.0f;
     vp.dvClipHeight = aspect;
@@ -607,30 +607,30 @@ char *EngineRenderDevice::ResetDirect3D(int width, int height)
     return 0;
 }
 
-void EngineRenderDevice::ShutdownDirect3D()
+void ENGINE::ShutdownDirect3D()
 {
-    ViewAs<ENGINE>(this)->ReleaseTextures();
+    ReleaseTextures();
 
     int i;
     for (i = 0; i < 0x800; ++i)
     {
-        operator delete(m_texSlots[i].m_ptr);
+        operator delete(m_textures[i].m_pixels);
     }
 
     for (i = 0; i < 0x400; ++i)
     {
-        if (m_modelPtrs[i])
+        if (m_sprites[i])
         {
-            if ((m_modelFlags[i] & 1) == 0)
+            if ((m_spriteFlags[i] & 1) == 0)
             {
-                IUnknown *com = (IUnknown *)m_modelPtrs[i];
+                IUnknown *com = (IUnknown *)m_sprites[i];
                 com->lpVtbl->Release(com);
             }
             else
             {
-                operator delete(m_modelPtrs[i]);
+                operator delete(m_sprites[i]);
             }
-            m_modelPtrs[i] = 0;
+            m_sprites[i] = 0;
         }
     }
 

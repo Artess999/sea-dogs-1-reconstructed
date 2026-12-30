@@ -2,6 +2,8 @@
 #include "g01_types.h"
 #include "log.h"
 #include "g_view.h"
+#include <ddraw.h>
+#include <d3d.h>
 
 void *__fastcall SoundVoiceConstruct(void *voice)
 {
@@ -59,11 +61,10 @@ ENGINE::~ENGINE()
 
 dword ENGINE::SendEntityCommand(dword vertices, int vertexCount, dword textureId)
 {
-    m_renderCounter += (dword)(vertexCount / 3);
-    ViewAs<ENGINE>(this)->BindTexture((int)textureId, 0);
+    m_processedTriangles += (dword)(vertexCount / 3);
+    this->BindTexture((int)textureId, 0);
 
-    RENDER_DEVICE *dev = m_renderDevice;
-    return dev->m_vtable->m_drawPrimitive(dev, 4, 0x1C4, vertices, (dword)vertexCount, 0x1C);
+    return (dword)m_device->DrawPrimitive(D3DPT_TRIANGLELIST, 0x1C4, (void *)vertices, (dword)vertexCount, 0x1C);
 }
 
 SERVER::SERVER()
@@ -71,12 +72,12 @@ SERVER::SERVER()
     for (int i = 0; i < 0x400; ++i)
     {
         m_layerPtrs[i] = 0;
-        m_layerFlags[i] = -1;
+        m_coreIndexMap[i] = -1;
     }
 
     m_layerCount = 0;
-    m_traceSize = 0;
-    memset(m_zero_22AE4, 0, sizeof(m_zero_22AE4));
+    m_messageSize = 0;
+    memset(m_modules, 0, sizeof(m_modules));
     m_moduleCount = 0;
     m_dataCount = 0;
     m_movieApi.m_monitorPage = 0;
@@ -128,7 +129,7 @@ MCIERROR SERVER::PlayMovie(const char *fileName)
     g_sound.ReleaseStreams();
     MCIERROR err = g_mciVideo.Play(fileName);
     m_frameActive = 0;
-    ViewAs<EngineRenderDevice>(lpContext)->FlipToGDISurface();
+    lpContext->FlipToGDISurface();
     g_moviePlaying = 1;
     return err;
 }
@@ -155,7 +156,7 @@ dword SERVER::ProcessSystemMessages_Direct(DWORD Msg, DWORD wParam, DWORD lParam
                             g_sound.ReleaseStreams();
                             g_mciVideo.Play("resource\\worlds\\logo2.avi");
                             m_frameActive = 0;
-                            ViewAs<EngineRenderDevice>(lpContext)->FlipToGDISurface();
+                            lpContext->FlipToGDISurface();
                             g_moviePlaying = 1;
                             return 1;
                         }
@@ -181,7 +182,7 @@ dword SERVER::ProcessSystemMessages_Direct(DWORD Msg, DWORD wParam, DWORD lParam
                         if (savedFlags)
                             m_frameActive = 1;
                         m_quitFlag = 0;
-                        m_messageCount = 0;
+                        m_eventCount = 0;
                         break;
                     }
                     break;
@@ -233,7 +234,7 @@ dword SERVER::ProcessSystemMessages_Direct(DWORD Msg, DWORD wParam, DWORD lParam
                     g_sound.ReleaseStreams();
                     g_mciVideo.Play("resource\\worlds\\logo2.avi");
                     m_frameActive = 0;
-                    ViewAs<EngineRenderDevice>(lpContext)->FlipToGDISurface();
+                    lpContext->FlipToGDISurface();
                     g_moviePlaying = 1;
                     return 1;
                 }
@@ -265,7 +266,7 @@ int SERVER::Execute()
 
         if (m_restartRequested)
         {
-            ViewAs<SERVER>(this)->HardwareRestart();
+            this->HardwareRestart();
             return 0;
         }
 
@@ -274,26 +275,26 @@ int SERVER::Execute()
 
         if (m_quitFlag)
         {
-            for (int i = 0; i < (int)m_messageCount; ++i)
-                ProcessSystemMessages_Direct(m_messages[i].message, m_messages[i].wParam, m_messages[i].lParam);
-            m_messageCount = 0;
-            ViewAs<SERVER>(this)->Realize_Core();
+            for (int i = 0; i < (int)m_eventCount; ++i)
+                ProcessSystemMessages_Direct(m_events[i].message, m_events[i].wParam, m_events[i].lParam);
+            m_eventCount = 0;
+            this->Realize_Core();
             return 0;
         }
 
         if (!m_frameActive)
         {
-            for (int i = 0; i < (int)m_messageCount; ++i)
-                ProcessSystemMessages_Direct(m_messages[i].message, m_messages[i].wParam, m_messages[i].lParam);
-            m_messageCount = 0;
+            for (int i = 0; i < (int)m_eventCount; ++i)
+                ProcessSystemMessages_Direct(m_events[i].message, m_events[i].wParam, m_events[i].lParam);
+            m_eventCount = 0;
             return 0;
         }
 
         if (g_moviePlaying)
         {
-            for (int i = 0; i < (int)m_messageCount; ++i)
-                ProcessSystemMessages_Direct(m_messages[i].message, m_messages[i].wParam, m_messages[i].lParam);
-            m_messageCount = 0;
+            for (int i = 0; i < (int)m_eventCount; ++i)
+                ProcessSystemMessages_Direct(m_events[i].message, m_events[i].wParam, m_events[i].lParam);
+            m_eventCount = 0;
             return 0;
         }
 
@@ -311,8 +312,8 @@ int SERVER::Execute()
 
         try
         {
-            if (m_exclusiveEntity)
-                m_exclusiveEntity->Execute(scaledDelta);
+            if (m_coreModule)
+                m_coreModule->Execute(scaledDelta);
         }
         catch (char *text)
         {
@@ -433,7 +434,7 @@ void SERVER::SetupCursor(dword mode, POINT *pos)
             m_cursorPos = pt;
             m_cursorSaved = pt;
             SetCursorPos(m_cursorPos.x, m_cursorPos.y);
-            m_messageCount = 0;
+            m_eventCount = 0;
             return;
         }
     }
@@ -496,7 +497,7 @@ void SERVER::NotifyExclusiveLayer()
 {
     if (!m_exclusiveLayerActive)
         return;
-    if (!m_exclusiveEntity)
+    if (!m_coreModule)
         return;
     g_apiBaseCon.Send_Message(MSG_ENGINE_SET_LOADING, 3, -1, 0);
 }

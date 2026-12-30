@@ -3,7 +3,7 @@
 #include <string.h>
 #include "g04_common.h"
 
-int G04_INI_FILE::Parse(ENGINE_CONFIG *config)
+int ENGINE_INI_NAME::Parse(ENGINE_CONFIG *config)
 {
     if (config == 0)
         return 0;
@@ -198,7 +198,7 @@ int G04_INI_FILE::Parse(ENGINE_CONFIG *config)
     return 1;
 }
 
-int G04_INI_FILE::Save(ENGINE_CONFIG *config)
+int ENGINE_INI_NAME::Save(ENGINE_CONFIG *config)
 {
     if (config == 0)
         return 0;
