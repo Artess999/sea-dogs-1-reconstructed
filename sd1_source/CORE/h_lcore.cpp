@@ -4,6 +4,7 @@
 #include <string.h>
 #include "CORE.h"
 #include "log.h"
+#include "message_cursor.h"
 
 static __inline void SetCoreMenu(LCORE *self, const char *menuPtr, int state)
 {
@@ -91,11 +92,11 @@ long LCORE::ProcessMessage(LPBYTE pMData)
             return 0;
 
         payload = (byte *)pMData;
-        headerField0 = *(dword *)payload;
-        msgCmd = *(int *)(payload + 4);
-        reserved8 = *(dword *)(payload + 8);
-        dialogPlayer = *(PLAYER **)(payload + 0xc);
-        payload += 0x10;
+        headerField0 = ((MESSAGE_CURSOR *)payload)->head.id;
+        msgCmd = (int)((MESSAGE_CURSOR *)payload)->head.type;
+        reserved8 = ((MESSAGE_CURSOR *)payload)->head.source;
+        dialogPlayer = (PLAYER *)((MESSAGE_CURSOR *)payload)->head.command;
+        payload = (byte *)&((MESSAGE_CURSOR *)payload)->payload;
 
         switch (msgCmd)
         {

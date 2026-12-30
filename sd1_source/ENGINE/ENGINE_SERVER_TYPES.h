@@ -915,6 +915,11 @@ struct CollisionSector
     byte m_unk_44[0x13C - 0x44];
 };
 
+enum
+{
+    COLLISION_HIT_CAPACITY = 0x400
+};
+
 struct CollisionHit
 {
     dword m_objectId;
@@ -948,7 +953,7 @@ struct CollisionQueryState
     byte m_pad_E4[4];
     GAME_VECTOR m_rotRow2;
     byte m_pad_F4[4];
-    CollisionHit m_hits[0x400];
+    CollisionHit m_hits[COLLISION_HIT_CAPACITY];
     byte m_pad_20F8[4];
 };
 

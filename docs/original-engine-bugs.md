@@ -1076,3 +1076,30 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   accidental extra multiplier carried by the original source.
 - Reconstruction status: preserved verbatim (`m_count * 3 * sizeof(...)`) to
   match `ref/`.
+
+### 60. `LCORE::CheckQuests` copies file-supplied string lengths into a 256-byte stack buffer without bounds checks (`CORE`, `0x100092D0`)
+
+- Source: `sd1_source/CORE/g_lcore.cpp`, `LCORE::CheckQuests`:
+  `char name[256]` (line 773) and the seven `memcpy(name, cursor, len)` calls
+  (lines 813, 858, 875, 898, 926, 958, 986).
+- Each string-carrying quest check reads a 32-bit `len` from the `.ql` record
+  and then copies `len` bytes into `name` with `memcpy(name, cursor, len)`.
+  `len` is never checked against `sizeof(name)` or the remaining
+  `script->m_recLength`, so malformed or oversized records overflow the stack
+  buffer (or read past the record buffer) in the OBTAIN Person/Item/Goods,
+  KILL Person, ESCORT Person, MATCH/playside and MATCH/else branches. The only
+  record guard is `(int)script->m_recLength <= 0` before parsing.
+- Evidence: `ref/rea/ida/CORE/asm/100092d0.asm` performs the same unbounded
+  copy; for example OBTAIN Person (`0x100093f1..0x10009415`) loads
+  `ecx = [ebp]` (the file length), advances `ebp` by 4, sets
+  `edi = [esp+22440h+String2]` (the stack `name` buffer), and runs
+  `shr ecx, 2; rep movsd; ... and ecx, 3; rep movsb` without any clamp.
+  KILL Person repeats the sequence at `0x100095fa..0x1000961e`; the same
+  unbounded copy appears in Item (`0x10009534..`), Goods (`0x10009585..`),
+  ESCORT (`0x100096e2..`), MATCH first (`0x10009813..`) and MATCH else
+  (`0x10009906..`).
+- Effect: stack buffer overflow / out-of-record copy on crafted or corrupt
+  `.ql` records, potentially overwriting adjacent locals and the saved return
+  context.
+- Reconstruction status: preserved verbatim (no clamp added) to match `ref/`;
+  K1 only changed the preceding length read to a typed `memcpy`.

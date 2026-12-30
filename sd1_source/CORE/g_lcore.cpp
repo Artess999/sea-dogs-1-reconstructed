@@ -807,8 +807,9 @@ void LCORE::CheckQuests()
                     case CORE_ACTION_ARG_PERSON:
                     {
                         CORE_Trace(this, "OBTAIN Person:");
-                        cursor += sizeof(dword);
-                        dword len = *(const dword *)(cursor - sizeof(dword));
+                        dword len;
+                        cursor += sizeof(len);
+                        memcpy(&len, cursor - sizeof(len), sizeof(len));
                         memcpy(name, cursor, len);
                         int count = m_playerCount;
                         PLAYER **players = m_players;
@@ -891,8 +892,9 @@ void LCORE::CheckQuests()
                 if (!sub)
                 {
                     CORE_Trace(this, "KILL Person:");
-                    cursor += sizeof(dword);
-                    dword len = *(const dword *)(cursor - sizeof(dword));
+                    dword len;
+                    cursor += sizeof(len);
+                    memcpy(&len, cursor - sizeof(len), sizeof(len));
                     memcpy(name, cursor, len);
                     int count = m_playerCount;
                     PLAYER **players = m_players;

@@ -97,7 +97,7 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
                               + g_collisionQuery.m_transformedOrigin[2] * current->m_plane[2] - current->m_planeDist;
         float absDistance = (float)fabs(planeDistance);
 
-        if (absDistance < g_collisionQuery.m_tolerance && g_collisionQuery.m_hitCount != 0x400)
+        if (absDistance < g_collisionQuery.m_tolerance && g_collisionQuery.m_hitCount != COLLISION_HIT_CAPACITY)
         {
             int facePos = 0;
             CollisionHit *hit = g_collisionQuery.m_hits + g_collisionQuery.m_hitCount;
@@ -355,7 +355,7 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
                 if ((faceRef & 0x80000000) != 0)
                     break;
                 ++facePos;
-                if (hit == g_collisionQuery.m_hits + 0x400)
+                if (hit == g_collisionQuery.m_hits + COLLISION_HIT_CAPACITY)
                     break;
             }
         }
