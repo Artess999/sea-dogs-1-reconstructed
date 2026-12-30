@@ -76,6 +76,8 @@ python tools\reccmp\build_debug_vc6.py --target <T> # analysis build + .text par
 - The pre-commit hook measures the **existing analysis build**. Rebuild `<T>`
   (and run `build_debug_vc6.py`) before committing source or catalogue changes,
   or the hook writes a report for stale code.
+- Use `pwsh 7` for build and measure commands, not Windows PowerShell 5.1;
+  `Get-ChildItem` ordering can affect module linking.
 - VC6 builds are serialized and slow. Do not run parallel builds in one tree.
 
 ## Per-module loop
@@ -131,6 +133,13 @@ python tools\reccmp\build_debug_vc6.py --target <T> # analysis build + .text par
    reports. A module may be committed at functional identity, but the target
    stays IN PROGRESS until reccmp closure; `PLAYER` closes structurally.
 
+For a batch of related fixes: implement the batch, then build the affected and
+dependent modules sequentially with `pwsh 7` (not Windows PowerShell 5.1;
+`Get-ChildItem` ordering affects linking), run `reccmp --nolib` on every
+touched/dependent target, get an independent review, fix findings and report to
+the user for checking. Commit only on an explicit user command; push only on a
+separate explicit command.
+
 ## Hard rules
 
 - `ref/` is the only oracle. Sibling trees are a read-only hint library and
@@ -170,6 +179,14 @@ python tools\reccmp\build_debug_vc6.py --target <T> # analysis build + .text par
   by default, so preserve the original behaviour unless the user asks for a fix.
 - **No cp1251 constraint.** Verified: no Cyrillic in reference code/`.rdata`;
   sources are ASCII/UTF-8. Do not reintroduce a cp1251 encoding guard.
+- **Do not touch the git index.** The user may stage reviewed files as a
+  progress marker. Without explicit user direction do not run `git add`,
+  `git reset`, `git restore --staged`, `git checkout` or `git stash`, and do
+  not otherwise change or clear the index/staging. Leave new edits unstaged
+  until the user stages them.
+- **Preserve file state and line endings.** Keep each file's line endings
+  (C/C++ sources use CRLF) and do not overwrite or revert existing edits from
+  the user or other executors.
 - Reports are generated, never hand-edited. `reports/reccmp/` and
   `reports/inventory/` are git-ignored.
 - **`plan.md` and `docs/INDEX.md` are not history logs.** Never write round
@@ -187,6 +204,22 @@ python tools\reccmp\build_debug_vc6.py --target <T> # analysis build + .text par
 Goal: clean, idiomatic C/C++ that matches the target binary 100% **and**
 accurately reconstructs the original data structures and logic. A 100%
 byte-match is not acceptable if it relies on unreadable hacks.
+
+Treat the original developers' PotC 1.03 code
+(`D:\sea-dogs-sources\potc_103_reconstruction`, read-only) as the style
+reference and `ref/` as the oracle. Remove reconstruction artifacts (partial/view
+structs, union/raw-view aliases, duplicate type mirrors), but keep natural
+variant/bitfield unions proven by the headers/`ref/` (e.g. `CVECTOR`, packed
+bitfield views).
+
+Semantically correct names and types outrank reccmp points. If a correct change
+lowers a row, do not restore a semantically wrong form; try another semantically
+correct source shape using `ref` asm/pseudocode and the read-only MSVC6
+decomp/tooling (`D:\msvc6-research\MSVC6-decomp`,
+`D:\msvc6-research\MSVC6-tooling`), then verify with the real compiler. Keep an
+older form only if it is semantically correct and closer to `ref`; preserve
+original-engine bugs per user decision and record them in
+`docs/original-engine-bugs.md` (see Hard rules).
 
 Strictly forbidden (do not use to force a match):
 
@@ -285,6 +318,22 @@ Strictly forbidden (do not use to force a match):
    readable. Exceptions: `unk_*` placeholders for not-yet-understood data and
    real names recovered from the reference DLL/EXE (exports, symbols, RTTI,
    debug names).
+7. **No array byte-walking.** Use typed arrays, indexing, pointer-to-array and
+   `sizeof`/semantic sizes instead of `base + i * 0x20`. Prefer explicit forms
+   such as `char names[128][32]` with `char (*p)[32]` and `p[i]`; do not hide
+   the array shape behind a typedef or add dummy variables, raw pointer
+   arithmetic, asm or comments to force a match.
+8. **No magic numbers for sizes/strides/offsets.** Do not hard-code literal
+   byte sizes, element strides, offsets or limits where `sizeof`, array
+   bounds/element counts, typed indexing/pointer-to-array, or semantic constants
+   express the meaning. Use `sizeof(x)` for memset/memcpy/allocation and
+   field/object sizes, `sizeof(array)/sizeof(array[0])` or typed counts for
+   lengths, and typed indexing instead of `base + i * 0x20`/`+= 0x20` (e.g.
+   `char names[128][32]` with `char (*p)[32]` and `p[i]`). Literal numbers
+   remain appropriate only when they are the file-format/protocol/bitmask/API
+   specification (e.g. fixed array dimensions or format tags), and repeated
+   domain limits should be named where practical without hiding the array shape
+   behind a typedef.
 
 Required workflow:
 
