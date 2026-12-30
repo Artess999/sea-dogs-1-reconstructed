@@ -173,3 +173,15 @@ unexplained spans and the one outside-IDA start are CRT code above
 - All billboard positions and local points use the original common
   `CVECTOR` (`COMMON_H/cvector.h`); `FGROUP_NODE::pos` and `m_points[64]` are
   `CVECTOR`, and the local point stores use `x`/`y`/`z`.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: Fakels_Group: acc 100.00->99.95 (d=-0.05) rows=21->21 fc=18->18 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x10001270 match FAKELS_GROUP::ProcessMessage:1.0000->FAKELS_GROUP::ProcessMessage:0.9916
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **18/18**; rows vs `baseline-batchG`: no score regression.
+- `FAKELS_GROUP::ProcessMessage` restored by `cursor.SetPosition(cursor.PeekBytes(3))` in place of `SkipBytes(3)`; row matches baseline.

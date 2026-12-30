@@ -327,3 +327,15 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 `GetIntList`/`GetInt`/`GetPoint` RECT/POINT overloads replace the casted calls in the save-game and
 options windows. No metric change: 241/241 implemented, Accuracy/Progress 99.89%, 238 exact rows,
 datacmp 0 issues, verExp empty, 14/14 vtables 100%.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: MENU: acc 99.89->99.89 (d=-0.00) rows=255->255 fc=241->241 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x10006e10 match ParseTextFormat:1.0000->ParseTextFormat:0.9887
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **99.89%**, Progress **99.89%**, Implemented **241/241**; rows vs `baseline-batchG`: no score regression.
+- `ParseTextFormat` restored by the typed cursor header/type-info shape without touching MENU source; row matches baseline.

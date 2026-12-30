@@ -201,3 +201,14 @@ changing module code. `.text` is now `0x8940` accepted/analysis vs ref
 `0x898c`; the missing-member scan reports no reference code member absent from
 ours; imports are unchanged.
 
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: WSPOPUP: acc 100.00->99.82 (d=-0.18) rows=43->43 fc=39->39 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x10002560 match WSPOPUP::ProcessMessage:1.0000->WSPOPUP::ProcessMessage:0.9289
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **39/39**; rows vs `baseline-batchG`: no score regression.
+- `WSPOPUP::ProcessMessage` restored by typed cursor pointer forms; row matches baseline.

@@ -92,16 +92,19 @@ long FIRE::ProcessMessage(LPBYTE pData)
 
     if (head.type == MSG_ENGINE_SET_DATA)
     {
-        MESSAGE_CURSOR_PTR cursor;
-        cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
+        MESSAGE_PAYLOAD_CURSOR cursor;
+        cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
-        m_refId = *cursor.words++;
+        m_refId = cursor.PeekWord();
+        cursor.SkipWords(1);
         if (m_refId == -1)
             m_timer = -1;
 
-        m_pos.x = *cursor.floats++;
-        m_pos.y = *cursor.floats++;
-        m_pos.z = *cursor.floats;
+        m_pos.x = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        m_pos.y = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        m_pos.z = cursor.PeekFloat();
 
         GAME_ENTITY *node = (GAME_ENTITY *)m_api->GetEntity(m_refId);
         if (node)

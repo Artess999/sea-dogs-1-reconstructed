@@ -375,12 +375,6 @@ int LCORE::LoadSublevel(char *logic_name, PLAYER *sub_PTR)
     return 1;
 }
 
-union CORE_NODE_POINTER
-{
-    PLAYER *player;
-    CORE_UI_NODE *node;
-};
-
 static int PlayerLocationMatches(LCORE *core, int i)
 {
     if (i < 0 || i >= core->m_playerCount)
@@ -532,7 +526,7 @@ int LCORE::LoadCharacters()
         }
         if (m_loadedLandWorld)
         {
-            CORE_NODE_POINTER branchTemp;
+            CORE_UI_NODE *branchTemp;
             m_loadedLandWorld = 0;
             for (playerIdx = 0; playerIdx < g_townRecordCount; ++playerIdx)
             {
@@ -548,8 +542,8 @@ int LCORE::LoadCharacters()
                 iface->Send_Message(MSG_CORE_BIND_CHARACTER_NODE, iface->GetSelectedEntityId(), 0, "lss",
                                     uiNode->m_owner->GetNodeHandle(), 12, zeroArgBlock, 12, zeroArgBlock);
                 iface->Send_Message(MSG_ENGINE_SET_DATA, eventId, 0, "f", 0);
-                branchTemp.node = uiNode;
-                memcpy(branchTemp.node->data, g_townRecords[playerIdx].data, sizeof(g_townRecords[playerIdx].data));
+                branchTemp = uiNode;
+                memcpy(branchTemp->data, g_townRecords[playerIdx].data, sizeof(g_townRecords[playerIdx].data));
                 iface->Send_Message(MSG_ENGINE_REFRESH_ENTITY, eventId, 0, 0);
             }
             iface->Send_Message(MSG_NAVIGATOR_UPDATE_COMBAT, iface->GetSelectedEntityId(), m_id, "s", 12, zeroArgBlock);
@@ -1007,7 +1001,7 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
     if (!packet)
         return;
     PLAYER *p = 0;
-    CORE_PACKET_FIELD *fields = (CORE_PACKET_FIELD *)&packet->argument;
+    CORE_PACKET_FIELD *fields = &packet->argument;
     dword argument = fields[0].value;
     ++fields;
     switch (argument)

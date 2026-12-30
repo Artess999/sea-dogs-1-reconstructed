@@ -107,15 +107,19 @@ long FIRE_CANDLE2::ProcessMessage(LPBYTE pData)
         return -1;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     if (head.type == MSG_ENGINE_SET_DATA)
     {
-        m_pos.x = *cursor.floats++;
-        m_pos.y = *cursor.floats++;
-        m_pos.z = *cursor.floats++;
+        m_pos.x = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        m_pos.y = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        m_pos.z = cursor.PeekFloat();
+        cursor.SkipWords(1);
 
-        frameSetId = *cursor.words;
+        frameSetId = cursor.PeekWord();
 
         frameCount = m_renderer->GetFrameCount(frameSetId);
 

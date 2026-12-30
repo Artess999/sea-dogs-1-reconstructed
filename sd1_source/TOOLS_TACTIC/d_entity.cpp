@@ -472,23 +472,25 @@ long TACTIC::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     switch (head.type)
     {
         case MSG_XWINDOWS_NOTIFY_ACTION:
         {
-            int eventValue = (int)*cursor.words++;
+            int eventValue = (int)cursor.PeekWord();
+            cursor.SkipWords(1);
             if (head.command == (dword)m_fileList)
             {
-                cursor.words += 2;
-                LoadTactic(cursor.text);
+                cursor.SkipWords(2);
+                LoadTactic(cursor.PeekText());
             }
             if (head.command == (dword)m_shipList)
             {
-                cursor.words += 2;
+                cursor.SkipWords(2);
                 m_selectedShipIndex = (int)eventValue;
-                strcpy(m_selectedName, cursor.text);
+                strcpy(m_selectedName, cursor.PeekText());
                 return 0;
             }
             if (head.command == (dword)m_ourMenu)
@@ -612,7 +614,7 @@ long TACTIC::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_NOTIFY_STATE:
         {
-            int value = (int)*cursor.words;
+            int value = (int)cursor.PeekWord();
             if (head.command == (dword)m_rainCheck)
             {
                 g_rainEnabled = value > 0;

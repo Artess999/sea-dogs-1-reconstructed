@@ -210,3 +210,15 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 - The 3 function-name strings at `0x100080f8..0x10008134` are restored as
   `static const char[]` `GLOBAL` arrays (reference `.rdata` placement).
   `datacmp` 6 variables / 0 issues; rows and `.text 0x60ca` parity unchanged.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: FORT: acc 99.04->98.74 (d=-0.30) rows=24->24 fc=21->21 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x10001370 match FORT::ProcessMessage:0.9468->FORT::ProcessMessage:0.8842
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **99.04%**, Progress **99.04%**, Implemented **21/21**; rows vs `baseline-batchG`: no score regression.
+- `FORT::ProcessMessage` restored by reference-returning `PeekWord` plus typed cursor pointer forms; row matches baseline.

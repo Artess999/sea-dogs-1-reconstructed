@@ -149,7 +149,8 @@ long SHADER::ProcessMessage(LPBYTE pData)
         return -1;
 
     MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     switch ((long)messageHead.type)
     {
@@ -157,10 +158,11 @@ long SHADER::ProcessMessage(LPBYTE pData)
         {
             m_levelBase = m_levelRatio;
             m_alphaBase = m_alpha;
-            m_target = *cursor.words++;
+            m_target = cursor.PeekWord();
+            cursor.SkipWords(1);
             m_currentFrame = 0;
-            m_applyAlpha = cursor.words[0];
-            m_endFrame = (long)cursor.words[1];
+            m_applyAlpha = cursor.PeekWord(0);
+            m_endFrame = (long)cursor.PeekWord(1);
 
             if ((long)m_target > 0)
             {
@@ -190,7 +192,7 @@ long SHADER::ProcessMessage(LPBYTE pData)
         }
 
         case MSG_SHADER_SET_FRAME:
-            m_currentFrame = (long)*cursor.words;
+            m_currentFrame = (long)cursor.PeekWord();
             return 1;
     }
 

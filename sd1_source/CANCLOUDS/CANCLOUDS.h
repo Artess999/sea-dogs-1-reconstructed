@@ -27,17 +27,10 @@ struct CANCLOUDS_PARTICLE
     float ratio;
 };
 
-union CANCLOUDS_HEAD_STORAGE
+struct CLOUDS_ORIENTATION
 {
-    MESSAGE_HEAD head;
-
-    struct
-    {
-        dword id;
-        float angle;
-        dword source;
-        dword command;
-    } fields;
+    float radius;
+    float angle;
 };
 
 class CANCLOUDS : public Entity, public ENTITY_BASE_FIELDS

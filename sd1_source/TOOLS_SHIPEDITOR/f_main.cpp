@@ -503,18 +503,20 @@ long SHIP_EDITOR::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
     switch (head.type)
     {
         case MSG_XWINDOWS_NOTIFY_ACTION:
         {
-            dword value = *cursor.words++;
-            dword arg = *cursor.words;
+            dword value = cursor.PeekWord();
+            cursor.SkipWords(1);
+            dword arg = cursor.PeekWord();
             OnControlChanged(head.command, value, arg);
             if (head.command == (dword)m_list)
             {
-                cursor.words += 2;
-                LoadShip(cursor.text);
+                cursor.SkipWords(2);
+                LoadShip(cursor.PeekText());
             }
             break;
         }
@@ -523,8 +525,8 @@ long SHIP_EDITOR::ProcessMessage(LPBYTE pData)
             if (head.command == (dword)m_list)
             {
                 char pathBuffer[256];
-                cursor.words += 3;
-                sprintf(pathBuffer, "RESOURCE\\SHIPS\\%s", cursor.text);
+                cursor.SkipWords(3);
+                sprintf(pathBuffer, "RESOURCE\\SHIPS\\%s", cursor.PeekText());
                 DeleteFileA(pathBuffer);
                 WIN32_FIND_DATAA findData;
                 HANDLE findHandle = FindFirstFileA(g_strShipFilePattern, &findData);

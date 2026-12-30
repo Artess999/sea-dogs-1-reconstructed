@@ -326,3 +326,17 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x100031a0` MAN::Execute, `0x100091c5` ___crtGetStringTypeA, `0x1000a5be` ___crtLCMapStringA.
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: MAN: acc 99.00->98.75 (d=-0.25) rows=37->37 fc=32->32 changed=2
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x10001a80 match MAN::ProcessMessage(unsigned char *):1.0000->MAN::ProcessMessage(unsigned char *):0.9734
+- 0x10002520 match MAN::Update:1.0000->MAN::Update:0.9476
+`OffsetStorage` union replaced by two semantic float locals (`forwardOffset`, `originOffsetZ`); ProcessMessage uses typed cursor reads with Peek+Skip.
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **99.00%**, Progress **99.00%**, Implemented **32/32**; rows vs `baseline-batchG`: no score regression.
+- `MAN::Update` uses one semantic `float projectedOffset` for the two disjoint projection phases (no union) and `MAN::ProcessMessage` uses typed cursor reads; both rows match baseline.

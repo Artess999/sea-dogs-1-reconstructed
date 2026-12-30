@@ -45,16 +45,19 @@ long EXP_PIECE::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     if (head.type == MSG_ENGINE_SET_DATA)
     {
-        m_linkId = *cursor.words++;
-        memcpy(m_value, cursor.words, 6 * sizeof(float));
-        cursor.words += 6;
+        m_linkId = cursor.PeekWord();
+        cursor.SkipWords(1);
+        memcpy(m_value, cursor.PeekBytes(), 6 * sizeof(float));
+        cursor.SkipWords(6);
 
-        float scale = *cursor.floats++;
-        float spread = *cursor.floats;
+        float scale = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        float spread = cursor.PeekFloat();
 
         float cosYaw = (float)cos(m_value[4]);
         float sinYaw = (float)sin(m_value[4]);

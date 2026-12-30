@@ -258,3 +258,15 @@ at `0x10003c07` or above (CRT), and `structure_only_strong` is empty.
 - All vectors use the original common `CVECTOR` (`COMMON_H/cvector.h`); the
   local `+`/`-`/`*` operators and struct were removed in favour of the shared
   `CVECTOR` operators, and the trace endpoints read `v[3]`.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: l_flare: acc 98.01->97.83 (d=-0.18) rows=20->20 fc=17->17 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x10001bb0 match L_FLARE::ProcessMessage:1.0000->L_FLARE::ProcessMessage:0.9697
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **98.01%**, Progress **98.01%**, Implemented **17/17**; rows vs `baseline-batchG`: no score regression.
+- `L_FLARE::ProcessMessage` restored by typed cursor pointer forms; row matches baseline.

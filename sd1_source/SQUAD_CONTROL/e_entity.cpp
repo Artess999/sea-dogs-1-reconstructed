@@ -161,14 +161,14 @@ long SQUAD_CONTROL::ProcessMessage(LPBYTE pMData)
 {
     try
     {
-        MESSAGE_CURSOR_PTR cursor;
+        MESSAGE_PAYLOAD_CURSOR cursor;
         MESSAGE_HEAD head;
         long entityId;
         if (pMData)
         {
-            cursor.words = &((MESSAGE_CURSOR *)pMData)->head.id;
+            cursor.SetPosition(&((MESSAGE_CURSOR *)pMData)->head.id);
             head = ((MESSAGE_CURSOR *)pMData)->head;
-            cursor.words += 4;
+            cursor.SkipWords(4);
             switch (head.type)
             {
                 case MSG_ENGINE_SET_DATA:
@@ -180,13 +180,17 @@ long SQUAD_CONTROL::ProcessMessage(LPBYTE pMData)
                     switch (head.command)
                     {
                         case ENGINE_EVENT_ENTITY_CREATED:
-                            entityId = (long)*cursor.words++;
-                            entityId = (long)*cursor.words++;
+                            entityId = (long)cursor.PeekWord();
+                            cursor.SkipWords(1);
+                            entityId = (long)cursor.PeekWord();
+                            cursor.SkipWords(1);
                             ADD_sco(entityId);
                             return 0;
                         case ENGINE_EVENT_ENTITY_DELETED:
-                            entityId = (long)*cursor.words++;
-                            entityId = (long)*cursor.words++;
+                            entityId = (long)cursor.PeekWord();
+                            cursor.SkipWords(1);
+                            entityId = (long)cursor.PeekWord();
+                            cursor.SkipWords(1);
                             DEL_sco(entityId);
                             return 0;
                     }

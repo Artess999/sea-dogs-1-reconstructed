@@ -782,8 +782,8 @@ long VideoCamera::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor;
-    cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
     GAME_ENTITY *entity;
     ENGINE_CAMERA_RECORD *view;
     CVECTOR dir;
@@ -793,15 +793,21 @@ long VideoCamera::ProcessMessage(LPBYTE pData)
     {
         case MSG_ENGINE_SET_DATA:
         {
-            m_cameraPos.x = *cursor.floats++;
-            m_cameraPos.y = *cursor.floats++;
-            m_cameraPos.z = *cursor.floats++;
+            m_cameraPos.x = cursor.PeekFloat();
+            cursor.SkipWords(1);
+            m_cameraPos.y = cursor.PeekFloat();
+            cursor.SkipWords(1);
+            m_cameraPos.z = cursor.PeekFloat();
+            cursor.SkipWords(1);
             m_pos.x = m_cameraPos.x;
             m_pos.y = m_cameraPos.y;
             m_pos.z = m_cameraPos.z;
-            m_dir.x = *cursor.floats++;
-            m_dir.y = *cursor.floats++;
-            m_dir.z = *cursor.floats++;
+            m_dir.x = cursor.PeekFloat();
+            cursor.SkipWords(1);
+            m_dir.y = cursor.PeekFloat();
+            cursor.SkipWords(1);
+            m_dir.z = cursor.PeekFloat();
+            cursor.SkipWords(1);
             break;
         }
 
@@ -861,7 +867,7 @@ long VideoCamera::ProcessMessage(LPBYTE pData)
         }
 
         case MSG_CAMERA_SET_SENSITIVITY:
-            m_mouseSensitivity = cursor.floats[0];
+            m_mouseSensitivity = cursor.PeekFloat(0);
             break;
 
         case MSG_ENGINE_DEACTIVATE_INTERFACE:
@@ -870,10 +876,10 @@ long VideoCamera::ProcessMessage(LPBYTE pData)
 
         case MSG_VIDEOCAMERA_SET_TARGET:
         {
-            if (*cursor.words++ == 0)
+            if (cursor.ReadWord() == 0)
             {
-                m_followEntityId = (long)*cursor.words;
-                m_targetEntityId = (long)*cursor.words;
+                m_followEntityId = (long)cursor.PeekWord();
+                m_targetEntityId = (long)cursor.PeekWord();
                 if (m_targetMarkerId < 0)
                 {
                     m_targetMarkerId = (long)m_api->CreateEntityDefault("target", 0x40, 0);
@@ -890,14 +896,14 @@ long VideoCamera::ProcessMessage(LPBYTE pData)
             }
             else
             {
-                m_attachEntityId = (long)*cursor.words;
+                m_attachEntityId = (long)cursor.PeekWord();
             }
             break;
         }
 
         case MSG_CAMERA_SET_AIM_STATE:
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_PARAMETER, m_targetMarkerId, -1, "ll", cursor.words[0],
-                                          0);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_PARAMETER, m_targetMarkerId, -1, "ll",
+                                          cursor.PeekWord(0), 0);
             break;
 
         default:

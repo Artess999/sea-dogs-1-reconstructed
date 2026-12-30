@@ -407,19 +407,23 @@ static __inline float SailEdgeLengthSquared(const float *from, const float *to)
 long SAIL::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor;
-    cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
     switch (head.type)
     {
         case MSG_ENGINE_SET_DATA:
         {
-            char *name = (char *)*cursor.words++;
-            int key = (int)*cursor.words++;
-            m_colorA = *cursor.words++;
-            m_colorB = *cursor.words++;
-            byte createFlag = ((cursor.words[0] & 1) == 0) ? 1 : 0;
-            byte startExpandedFlag = ((cursor.words[0] & 2) != 0) ? 1 : 0;
-            m_slotIndex = cursor.words[1];
+            char *name = (char *)cursor.PeekPointer();
+            cursor.SkipWords(1);
+            int key = (int)cursor.PeekWord();
+            cursor.SkipWords(1);
+            m_colorA = cursor.PeekWord();
+            cursor.SkipWords(1);
+            m_colorB = cursor.PeekWord();
+            cursor.SkipWords(1);
+            byte createFlag = ((cursor.PeekWord(0) & 1) == 0) ? 1 : 0;
+            byte startExpandedFlag = ((cursor.PeekWord(0) & 2) != 0) ? 1 : 0;
+            m_slotIndex = cursor.PeekWord(1);
             if (!LoadResource(name, key))
                 return 0;
             m_cloth = CreateCloth((char)createFlag, (char)startExpandedFlag);
@@ -499,12 +503,13 @@ long SAIL::ProcessMessage(LPBYTE pData)
         {
             if (m_cloth)
             {
-                int subCommand = *cursor.words++;
+                int subCommand = cursor.PeekWord();
+                cursor.SkipWords(1);
                 switch (subCommand)
                 {
                     case SAIL_EVENT_SET_COLORS:
-                        m_colorB = cursor.words[0];
-                        m_colorA = cursor.words[1];
+                        m_colorB = cursor.PeekWord(0);
+                        m_colorA = cursor.PeekWord(1);
                         m_cloth->ChangeColors((int)m_colorA, (int)m_colorB);
                         return 1;
                     case SAIL_EVENT_TRANSITION_FORWARD:
@@ -518,7 +523,7 @@ long SAIL::ProcessMessage(LPBYTE pData)
                         return 1;
                     case SAIL_EVENT_APPLY_DAMAGE:
                     {
-                        float amount = cursor.floats[0];
+                        float amount = cursor.PeekFloat(0);
                         if (m_cloth->IsFurled())
                             amount = amount * 0.1f;
                         float nextTimer = m_furlTimer - ((float)rand() * 2.44148086e-05f + 0.5f) * amount * 0.5f;
@@ -544,9 +549,9 @@ long SAIL::ProcessMessage(LPBYTE pData)
                     }
                     case SAIL_EVENT_SET_DATE:
                     {
-                        if (cursor.words[0] != 8)
+                        if (cursor.PeekWord(0) != 8)
                             return 1;
-                        memcpy(&m_lastDate, &cursor.words[1], 8);
+                        memcpy(&m_lastDate, cursor.PeekBytes(sizeof(dword)), 8);
                         return 1;
                     }
                     case SAIL_EVENT_ADVANCE:
@@ -563,14 +568,17 @@ long SAIL::ProcessMessage(LPBYTE pData)
             if (!m_cloth)
                 return 1;
             float eventData[3];
-            cursor.words++;
-            eventData[0] = *cursor.floats++;
-            eventData[1] = *cursor.floats++;
-            eventData[2] = *cursor.floats++;
-            int blockIndex = cursor.words[0];
-            cursor.words += 6;
-            float scale = cursor.floats[2] * 0.125f;
-            switch (cursor.words[0])
+            cursor.SkipWords(1);
+            eventData[0] = cursor.PeekFloat();
+            cursor.SkipWords(1);
+            eventData[1] = cursor.PeekFloat();
+            cursor.SkipWords(1);
+            eventData[2] = cursor.PeekFloat();
+            cursor.SkipWords(1);
+            int blockIndex = cursor.PeekWord(0);
+            cursor.SkipWords(6);
+            float scale = cursor.PeekFloat(2) * 0.125f;
+            switch (cursor.PeekWord(0))
             {
                 case PROJECTILE_KIND_CANNONBALL:
                     scale = scale * 0.3f;
@@ -711,11 +719,11 @@ long SAIL::Execute(dword delta)
             {
                 if (m_lastDate != 0.0)
                 {
-                    unsigned int minute = m_timeObj->m_date.m_minute;
-                    unsigned int hour = m_timeObj->m_date.m_hour;
-                    unsigned int day = m_timeObj->m_date.m_day;
-                    unsigned int month = m_timeObj->m_date.m_month;
-                    unsigned int year = m_timeObj->m_date.m_year;
+                    unsigned int minute = m_timeObj->m_date.m_time.m_minute;
+                    unsigned int hour = m_timeObj->m_date.m_time.m_hour;
+                    unsigned int day = m_timeObj->m_date.m_time.m_day;
+                    unsigned int month = m_timeObj->m_date.m_time.m_month;
+                    unsigned int year = m_timeObj->m_date.m_time.m_year;
                     double currentDate =
                         (((double)minute * 0.016666666666666666 + (double)hour) * 0.041666666666666664 + (double)day)
                             * 0.03225806451612903
@@ -740,11 +748,11 @@ long SAIL::Execute(dword delta)
                 }
                 else
                 {
-                    unsigned int minute = m_timeObj->m_date.m_minute;
-                    unsigned int hour = m_timeObj->m_date.m_hour;
-                    unsigned int day = m_timeObj->m_date.m_day;
-                    unsigned int month = m_timeObj->m_date.m_month;
-                    unsigned int year = m_timeObj->m_date.m_year;
+                    unsigned int minute = m_timeObj->m_date.m_time.m_minute;
+                    unsigned int hour = m_timeObj->m_date.m_time.m_hour;
+                    unsigned int day = m_timeObj->m_date.m_time.m_day;
+                    unsigned int month = m_timeObj->m_date.m_time.m_month;
+                    unsigned int year = m_timeObj->m_date.m_time.m_year;
                     m_lastDate =
                         ((((double)minute * 0.016666666666666666 + (double)hour) * 0.041666666666666664 + (double)day)
                              * 0.03225806451612903

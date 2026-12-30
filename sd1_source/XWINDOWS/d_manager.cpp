@@ -60,25 +60,26 @@ long XWINDOWS::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     switch (head.type)
     {
         case MSG_XWINDOWS_REMOVE_ITEM:
-            RemoveItem((long)*cursor.words);
+            RemoveItem((long)cursor.PeekWord());
             return 0;
 
         case MSG_XWINDOWS_MOVE_ITEM:
-            MoveItem((long)*cursor.words);
+            MoveItem((long)cursor.PeekWord());
             return 0;
 
         case MSG_XWINDOWS_CREATE_WIDGET:
         {
-            ++cursor.words;
+            cursor.SkipWords(1);
 
-            strcpy(g_windowName, cursor.text);
+            strcpy(g_windowName, cursor.PeekText());
 
-            XW_WIDGET *item = CreateWidget(cursor.text);
+            XW_WIDGET *item = CreateWidget(cursor.PeekText());
 
             if (!item)
                 return -1;

@@ -207,3 +207,16 @@ non-padding bytes**), 0 strong structure-only starts, 1 outside-IDA start
 (`0x10005028`, inside `__setmbcp`, CRT). `structure_audit` finds no `code`,
 `unclassified` or `data` span in the module's own range
 `0x10001000..0x10001725`: every span there is padding.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: SHADER: acc 100.00->99.26 (d=-0.74) rows=20->20 fc=17->17 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x100015e0 match SHADER::ProcessMessage:1.0000->SHADER::ProcessMessage:0.8743
+SHADER ProcessMessage uses typed cursor Peek+Skip; remaining diff is load/store scheduling tie-break.
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **17/17**; rows vs `baseline-batchG`: no score regression.
+- `SHADER::ProcessMessage` restored by the typed cursor header forms; row matches baseline.

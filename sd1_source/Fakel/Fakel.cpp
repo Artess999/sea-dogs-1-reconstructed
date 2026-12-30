@@ -74,7 +74,7 @@ BOOL FAKEL::Init(void *api)
     m_verticalOffset = 0.07f;
     unk_158 = 0;
     m_active = 0;
-    m_clock = 0;
+    m_time = 0;
     m_frame = 0;
 
     long frameIndex = 16 * rand() / 0x7FFF;
@@ -114,14 +114,17 @@ long FAKEL::ProcessMessage(LPBYTE pData)
         return -1;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     if (head.type == MSG_ENGINE_SET_DATA)
     {
-        m_pos.x = *cursor.floats++;
+        m_pos.x = cursor.PeekFloat();
+        cursor.SkipWords(1);
         m_dir.x = 0.0f;
-        m_pos.y = *cursor.floats++;
-        m_pos.z = *cursor.floats;
+        m_pos.y = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        m_pos.z = cursor.PeekFloat();
         m_dir.y = 1.0f;
         m_dir.z = 0.0f;
         m_verticalOffset = 0.07f;
@@ -135,11 +138,11 @@ long FAKEL::Execute(dword delta)
     if (!m_active)
         return -1;
 
-    m_clock += delta;
-    if (m_clock >= 0x64)
+    m_time += delta;
+    if (m_time >= 0x64)
     {
         m_frame++;
-        m_clock = 0;
+        m_time = 0;
         if (m_frame >= 0x10)
             m_frame = 0;
     }

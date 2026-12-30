@@ -14,26 +14,6 @@ static const char g_traceShipExecuteZeroLogic[] = "SHIP::Execute(...)state.enemy
 static const char g_traceShipAdvancedExecute[] = "SHIP::AdvancedExecute(DWORD dtime)";
 static const char g_traceShipCriticalHit[] = "SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)";
 
-struct SHIP_DATE_PAYLOAD
-{
-    dword unk_00;
-    dword m_minute;
-    dword m_hour;
-    dword m_day;
-    dword m_month;
-    dword m_year;
-};
-
-static inline double ShipDateValue(SHIP_DATE_PAYLOAD *date)
-{
-    return ((((double)date->m_minute * 0.016666666666666666 + (double)date->m_hour) * 0.041666666666666664
-             + (double)date->m_day)
-                * 0.03225806451612903
-            + (double)date->m_month)
-               * 0.08333333333333333
-           + (double)date->m_year;
-}
-
 BOOL SHIP::Init(void *apiPtr)
 {
     VAPI *api = (VAPI *)apiPtr;
@@ -231,7 +211,7 @@ long SHIP::Execute(dword delta)
         {
             if (m_lastDate != 0.0)
             {
-                double date = ShipDateValue((SHIP_DATE_PAYLOAD *)&m_mainPlayer->m_date.m_milliseconds);
+                double date = m_mainPlayer->m_date.m_time.SerialValue();
                 if (date - m_lastDate > 0.0)
                 {
                     double power = (repairTarget->m_ship.m_crewCur * 0.7f) * ((date - m_lastDate) * 372.0);
@@ -265,7 +245,7 @@ long SHIP::Execute(dword delta)
             }
             else
             {
-                m_lastDate = ShipDateValue((SHIP_DATE_PAYLOAD *)&m_mainPlayer->m_date.m_milliseconds);
+                m_lastDate = m_mainPlayer->m_date.m_time.SerialValue();
             }
         }
     }

@@ -228,3 +228,14 @@ changing module code. `.text` is now `0x75ea` accepted/analysis vs ref
 `0x75ec`; the missing-member scan reports no reference code member absent from
 ours; imports are unchanged.
 
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: ISLAND: acc 100.00->99.96 (d=-0.04) rows=46->46 fc=40->40 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x10001750 match ISLAND::ProcessMessage(unsigned char *):1.0000->ISLAND::ProcessMessage(unsigned char *):0.9822
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **40/40**; rows vs `baseline-batchG`: no score regression.
+- `ISLAND::ProcessMessage` restored by the typed cursor pointer forms; row matches baseline.

@@ -134,12 +134,12 @@ Reverse-engineered layout:
   at `+0x00/+0x04`), `m_vertexCount` at `+0x08` and `m_triangleCount` at
   `+0x0C`; `SHIP_MESH_VERTEX` is the 40-byte `x/y/z`, normal, UV and
   diffuse/specular vertex layout.
-- Local typed containers used by the restored routines: `SHIP_DATE_PAYLOAD`
-  (`e_giants.cpp`, message 0x668 date payload), `SHIP_COLLISION_RECORD`,
+- Local typed containers used by the restored routines: `SHIP_COLLISION_RECORD`,
   `SHIP_ROT_AXES` and geometry helpers (`e_giants.cpp`, OnWave/Move),
   `SHIP_ITEM_QUERY` (`c_ship.cpp`, AdvancedExecute 0x15 query payload).
-  All are local typed structs/helpers; no raw pointer arithmetic or
-  type-punning is used.
+  `SHIP_DATE_PAYLOAD` was replaced in Batch G review by the single typed
+  `MESSAGE_DATE_PAYLOAD` in `SHIP/SHIP.h` (MSG_SHIP_SET_DATE pointer on
+  `m_skyEvent.m_name`); `c_ship.cpp` uses `GAME_DATE` fields of `m_date`.
 
 ## Restored in pass 2 (logic, not cosmetic)
 
@@ -400,3 +400,17 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x10001160` SHIP::Update, `0x10001990` SHIP::WaveMotion, `0x100040d0` SHIP::Execute, `0x10004810` SHIP::AdvancedExecute, `0x100051a0` SHIP::Move, `0x10009400` SHIP::ProcessMessage(unsigned char *), `0x1000b990` SHIP::PointMove, `0x1000d290` SHIP::CriticalHit (+3 more; see report).
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: SHIP: acc 96.18->96.11 (d=-0.07) rows=64->64 fc=59->59 changed=2
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x100040d0 match SHIP::Execute:1.0000->SHIP::Execute:0.9751
+- 0x10009400 match SHIP::ProcessMessage(unsigned char *):0.7083->SHIP::ProcessMessage(unsigned char *):0.6935
+MSG_SHIP_SET_DATE payload uses single typed `MESSAGE_DATE_PAYLOAD` (`SHIP/SHIP.h`) over the `m_skyEvent.m_name` pointer (reserved + minute/hour/day/month/year matching reference +4..+0x14); `SHIP::ProcessMessage` 0.6306 -> 0.6935 (baseline 0.7083) with Peek+Skip cursor reads, residual stack frame 0x44a20 vs reference 0x44a3c. `SHIP::Execute` uses `ShipDateValue(const GAME_DATE*)` with `&m_mainPlayer->m_date`; 0.9751 is address-encoding residue vs the old m_milliseconds view.
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **96.22%**, Progress **96.22%**, Implemented **59/59**; rows vs `baseline-batchG`: no score regression.
+- `SHIP::Execute` restored to 1.0 via `GAME_DATE_TIME::SerialValue()` on `m_date.m_time` (address base +0xE4 matches the reference clock layout); `MESSAGE_DATE_PAYLOAD` in `ProcessMessage` remains the single typed date payload. `ProcessMessage` is 0.711174 (baseline 0.708333, improved, no regression).

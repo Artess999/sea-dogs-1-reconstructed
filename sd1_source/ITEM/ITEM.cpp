@@ -29,7 +29,8 @@ long ITEM::ProcessMessage(LPBYTE pData)
     if (!pData)
         return 0;
 
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
     const char *names[19] = {"inv_gold.cff",
                              0,
                              0,
@@ -54,21 +55,26 @@ long ITEM::ProcessMessage(LPBYTE pData)
     {
         case MSG_ENGINE_SET_DATA:
         {
-            m_itemIndex = *cursor.words++;
-            m_itemAmount = *cursor.words++;
+            m_itemIndex = cursor.PeekWord();
+            cursor.SkipWords(1);
+            m_itemAmount = cursor.PeekWord();
+            cursor.SkipWords(1);
 
             m_fallHandle = (long)m_api->CreateEntityDefault("fall", 2, 0);
             GAME_ENTITY *node = (GAME_ENTITY *)m_api->GetEntity(m_fallHandle);
             if (!node)
                 return 1;
 
-            node->m_bits[0] = *cursor.words++;
-            node->m_bits[1] = *cursor.words++;
-            node->m_bits[2] = *cursor.words++;
+            node->m_bits[0] = cursor.PeekWord();
+            cursor.SkipWords(1);
+            node->m_bits[1] = cursor.PeekWord();
+            cursor.SkipWords(1);
+            node->m_bits[2] = cursor.PeekWord();
+            cursor.SkipWords(1);
 
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, node->m_id, 0, "lfffffff", 2, cursor.floats[0],
-                                          cursor.floats[1], cursor.floats[2], cursor.floats[3], cursor.floats[4],
-                                          cursor.floats[5], 0.5);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, node->m_id, 0, "lfffffff", 2, cursor.PeekFloat(0),
+                                          cursor.PeekFloat(1), cursor.PeekFloat(2), cursor.PeekFloat(3),
+                                          cursor.PeekFloat(4), cursor.PeekFloat(5), 0.5);
 
             m_handle = (long)m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, (const char *)names[m_itemIndex]);
             if (m_handle == -1)
@@ -86,8 +92,8 @@ long ITEM::ProcessMessage(LPBYTE pData)
 
         case MSG_ENGINE_EVENT:
         {
-            dword *itemIndexOut = (dword *)cursor.pointers[0];
-            dword *itemAmountOut = (dword *)cursor.pointers[1];
+            dword *itemIndexOut = (dword *)cursor.PeekPointer(0);
+            dword *itemAmountOut = (dword *)cursor.PeekPointer(1);
             *itemIndexOut = m_itemIndex;
             *itemAmountOut = m_itemAmount;
         }

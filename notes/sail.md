@@ -336,3 +336,16 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 (`m_date` is at +0xB0). The `m_timeObj` member keeps its semantic time-object
 role; all 95 report rows, Accuracy/Progress 99.99%, `.text` parity `0xe5be`
 bytes on both sides, and `datacmp` 34 variables / 0 issues are unchanged.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: SAIL: acc 99.99->99.75 (d=-0.24) rows=95->95 fc=86->86 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x10001510 match SAIL::ProcessMessage:1.0000->SAIL::ProcessMessage:0.7901
+SAIL ProcessMessage typed cursor reads (`PeekWord/PeekFloat/PeekBytes` + `SkipWords`) replace `MESSAGE_CURSOR_PTR`; `SAIL_EVENT_SET_DATE` copies 8 bytes from `cursor.PeekBytes(sizeof(dword))`.
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **99.99%**, Progress **99.99%**, Implemented **86/86**; rows vs `baseline-batchG`: no score regression.
+- `SAIL::ProcessMessage` restored with typed `PeekPointer` for the name pointer and the reference cursor/index forms; row matches baseline.

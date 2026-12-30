@@ -173,3 +173,16 @@ starts.
 - The node/base bound and position/direction blocks use the original common
   `CVECTOR` (`COMMON_H/cvector.h`); GetBounds receives `.v` pointers and
   SetValue indexes `v[3]`. The closed target stays at 100.00%.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: ITEM: acc 100.00->99.74 (d=-0.26) rows=19->19 fc=16->16 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x10001270 match ITEM::ProcessMessage:1.0000->ITEM::ProcessMessage:0.9588
+ITEM ProcessMessage uses typed cursor Peek+Skip (`ReadWord` replaced) and `PeekPointer`; remaining diff is load/store scheduling tie-break.
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **16/16**; rows vs `baseline-batchG`: no score regression.
+- `ITEM::ProcessMessage` restored by the typed cursor pointer forms; row matches baseline.

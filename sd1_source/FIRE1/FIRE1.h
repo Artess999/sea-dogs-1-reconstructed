@@ -35,7 +35,7 @@ public:
     long m_firstNodeHandle;
     long m_secondNodeHandle;
     long m_soundHandle;
-    long m_clock;
+    long m_time;
     dword m_deltaAccumulator;
     byte m_ready;
     char pad_179[3];

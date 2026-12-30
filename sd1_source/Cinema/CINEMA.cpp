@@ -1120,7 +1120,8 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             PLAYER *timeObject;
             if (view && (timeObject = (PLAYER *)view->Send_Message(MSG_CORE_GET_PLAYER, 5, 0, 0)) != 0)
             {
-                m_timeOfDay = (float)timeObject->m_date.m_minute * 0.016666668f + timeObject->m_date.m_hour;
+                m_timeOfDay =
+                    (float)timeObject->m_date.m_time.m_minute * 0.016666668f + timeObject->m_date.m_time.m_hour;
                 if (cinemaSunId >= 0)
                 {
                     m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, (dword)cinemaSunId, 0, "f", (double)m_timeOfDay);

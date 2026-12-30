@@ -18,12 +18,12 @@ WORLD_DATA::WORLD_DATA()
     unk_2AB34 = 0;
 }
 
-static __inline dword *PlayerDateParts(MAP_PLAYER_TIME *time)
+static __inline dword *PlayerDateParts(GAME_DATE *date)
 {
-    return &time->m_milliseconds;
+    return &date->m_time.m_milliseconds;
 }
 
-int MAP_PLAYER_TIME::TimeSet(float value)
+int GAME_DATE::TimeSet(float value)
 {
     if (value < g_zeroFloat)
         return 0;
@@ -31,7 +31,7 @@ int MAP_PLAYER_TIME::TimeSet(float value)
     return 1;
 }
 
-void MAP_PLAYER_TIME::TimeUpdate(int deltaTime)
+void GAME_DATE::TimeUpdate(int deltaTime)
 {
     if (m_waitForSavedDate)
     {
@@ -104,7 +104,7 @@ int PLAYER::GetGoods(const char *name)
 
 void PLAYER::PlayerUpdate(int timeValue)
 {
-    ((MAP_PLAYER_TIME *)&m_date)->TimeUpdate(timeValue);
+    m_date.TimeUpdate(timeValue);
     m_state &= ~4;
     if (m_profile.m_experience >= m_nextRank)
     {
@@ -275,7 +275,7 @@ long MAP::Execute(dword delta)
         g_player = m_owner;
         if (!g_player)
             return 0;
-        g_playerMonth = ((MAP_PLAYER_TIME *)&g_player->m_date)->m_month;
+        g_playerMonth = g_player->m_date.m_time.m_month;
     }
     if (g_mapActive)
     {

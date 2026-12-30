@@ -127,3 +127,15 @@ shrink-wrapped `push esi` / `push edi` after the null check. Swapping the two
 statements in the `0x0D` arm (read `m_value` before `strcpy`) flips the cursor
 pointer allocation to `esi`, and the flag-dispatch case is `0x385` (the
 reference byte is `sub eax,0x377`). All 211 instructions now match exactly.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: WS_PROGRESS: acc 100.00->99.94 (d=-0.06) rows=18->18 fc=16->16 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x100016a0 match WS_PROGRESS::ProcessMessage(unsigned char *):1.0000->WS_PROGRESS::ProcessMessage(unsigned char *):0.9905
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **16/16**; rows vs `baseline-batchG`: no score regression.
+- `WS_PROGRESS::ProcessMessage` restored by typed cursor pointer forms; row matches baseline.

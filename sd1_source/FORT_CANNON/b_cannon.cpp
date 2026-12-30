@@ -141,15 +141,18 @@ long FORT_CANNON::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
     switch ((int)head.type)
     {
         case MSG_ENGINE_SET_DATA:
         {
-            cursor.words += 2;
-            CVECTOR pos = *cursor.vecs++;
-            dword extra = *cursor.words++;
-            CVECTOR angles = *cursor.vecs;
+            cursor.SkipWords(2);
+            CVECTOR pos = cursor.PeekVector();
+            cursor.SkipWords(3);
+            dword extra = cursor.PeekWord();
+            cursor.SkipWords(1);
+            CVECTOR angles = cursor.PeekVector();
             if (!m_owner)
                 m_destroyed = 1;
             SpawnShot(pos, angles, extra);
@@ -166,12 +169,12 @@ long FORT_CANNON::ProcessMessage(LPBYTE pData)
             switch ((int)head.command)
             {
                 case ENGINE_EVENT_ENTITY_CREATED:
-                    AddTarget(cursor.words[1]);
+                    AddTarget(cursor.PeekWord(1));
                     return 1;
                 case ENGINE_EVENT_ENTITY_DELETED:
                 {
                     int targetCount = m_targetCount;
-                    dword id = cursor.words[1];
+                    dword id = cursor.PeekWord(1);
                     if (targetCount > 0)
                     {
                         for (int targetIndex = 0; targetIndex < targetCount; ++targetIndex)
@@ -196,11 +199,12 @@ long FORT_CANNON::ProcessMessage(LPBYTE pData)
         }
         case MSG_FORT_CANNON_DAMAGE:
         {
-            float damage = *cursor.floats;
-            cursor.words += 2;
-            CVECTOR pos = *cursor.vecs++;
-            dword targetId = cursor.words[0];
-            dword sourceId = cursor.words[1];
+            float damage = cursor.PeekFloat();
+            cursor.SkipWords(2);
+            CVECTOR pos = cursor.PeekVector();
+            cursor.SkipWords(3);
+            dword targetId = cursor.PeekWord(0);
+            dword sourceId = cursor.PeekWord(1);
             ENGINE_CONFIG *game = (ENGINE_CONFIG *)m_api->GetGameConfig();
             if (game)
             {
@@ -228,7 +232,8 @@ long FORT_CANNON::ProcessMessage(LPBYTE pData)
         }
         case MSG_FORT_CANNON_GET_SHOTS:
         {
-            **reinterpret_cast<FORT_CANNON_SHOT ***>(cursor.pointers) = &m_shots[0];
+            FORT_CANNON_SHOT **shotOut = (FORT_CANNON_SHOT **)cursor.PeekPointer();
+            *shotOut = &m_shots[0];
             return m_shotCount;
         }
         case MSG_FORT_CANNON_CHECK_ALLY:

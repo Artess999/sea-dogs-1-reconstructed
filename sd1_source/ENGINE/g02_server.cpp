@@ -903,7 +903,7 @@ void SERVER::Realize_Layers()
                 g_alphaRamp = m_layerPtrs[coreIndex]->m_layerData.m_alphaRamp;
                 lpContext->SetRenderState(RENDER_STATE_FOGCOLOR, m_layerPtrs[coreIndex]->m_layerData.m_fogColor);
                 lpContext->SetClipScaleB(
-                    reinterpret_cast<dword &>(m_layerPtrs[coreIndex]->m_layerData.m_depthAlphaScale));
+                    reinterpret_cast<const dword &>(m_layerPtrs[coreIndex]->m_layerData.m_depthAlphaScale));
                 ViewAs<ENGINE_G12_RENDERER>(lpContext)->SetupCamera(
                     m_layerPtrs[coreIndex]->m_cameras[cameraIndex].m_vecA.x,
                     m_layerPtrs[coreIndex]->m_cameras[cameraIndex].m_vecA.y,

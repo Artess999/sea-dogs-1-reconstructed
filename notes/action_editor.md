@@ -429,3 +429,16 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x1000736e` ___crtGetStringTypeA, `0x1000822e` ___crtLCMapStringA.
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: ACTION_EDITOR: acc 99.86->99.80 (d=-0.06) rows=50->50 fc=47->47 changed=2
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x10001390 match ACTION_EDITOR::ProcessMessage(unsigned char *):1.0000->ACTION_EDITOR::ProcessMessage(unsigned char *):0.9773
+- 0x100032d0 match ACTION_EDITOR::BuildQuests:1.0000->ACTION_EDITOR::BuildQuests:0.9940
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **99.86%**, Progress **99.86%**, Implemented **47/47**; rows vs `baseline-batchG`: no score regression.
+- `ACTION_EDITOR::ProcessMessage` restored by reading `recordIndex` through `memcpy(&recordIndex, cursor.PeekBytes(), sizeof(recordIndex))`; `BuildQuests` restored by the cleaned typed cursor header. Both rows match baseline.

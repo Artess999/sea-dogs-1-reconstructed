@@ -211,14 +211,15 @@ long WS_HMENU::ProcessMessage(LPBYTE pData)
         return -1;
 
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
     char text[0x104];
 
     switch (msg.type)
     {
         case MSG_XWINDOWS_SET_NOTIFY_TARGET:
-            m_target = cursor.words[0];
-            m_handle = cursor.pointers[1];
+            m_target = cursor.PeekWord(0);
+            m_handle = cursor.PeekPointer(1);
             break;
 
         case MSG_XWINDOWS_SET_STRING:
@@ -226,9 +227,10 @@ long WS_HMENU::ProcessMessage(LPBYTE pData)
             if (m_count + 1 >= 0x20)
                 break;
 
-            long len = *cursor.words++;
+            long len = cursor.PeekWord();
+            cursor.SkipWords(1);
 
-            strncpy(m_rows[m_count].text, cursor.text, len);
+            strncpy(m_rows[m_count].text, cursor.PeekText(), len);
             m_rows[m_count].text[len] = 0;
 
             ++m_count;
@@ -238,14 +240,14 @@ long WS_HMENU::ProcessMessage(LPBYTE pData)
         }
 
         case MSG_XWINDOWS_SET_FLAGS:
-            m_flags = *cursor.words;
+            m_flags = cursor.PeekWord();
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, (dword)m_bg, m_id, "l", m_flags);
             Layout();
             break;
 
         case MSG_XWINDOWS_SET_RECT:
         {
-            m_rect = cursor.rectPayload->rect;
+            m_rect = cursor.PeekPayloadRect();
 
             m_rect.left = m_rect.left * (float)m_size[0];
             m_rect.right = m_rect.right * (float)m_size[0];
@@ -260,13 +262,14 @@ long WS_HMENU::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_TEXT:
         {
-            long len = *cursor.words++;
+            long len = cursor.PeekWord();
+            cursor.SkipWords(1);
 
             if (len >= 0x104)
                 len = 0x103;
 
             memset(text, 0, sizeof(text));
-            memcpy(text, cursor.text, len);
+            memcpy(text, cursor.PeekText(), len);
 
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
 

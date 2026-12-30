@@ -123,3 +123,15 @@ and all 1338 bytes). What made the row exact:
   give a different instruction order in the loop.
 - `g_widget` needs a `GLOBAL` marker (`0x10008980`); without it the load stays
   an absolute offset and `DrawList` caps at 0.9922.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: WS_VCHECK: acc 100.00->99.92 (d=-0.08) rows=15->15 fc=13->13 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x100014d0 match WS_VCHECK::ProcessMessage(unsigned char *):1.0000->WS_VCHECK::ProcessMessage(unsigned char *):0.9901
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **13/13**; rows vs `baseline-batchG`: no score regression.
+- `WS_VCHECK::ProcessMessage` restored by typed cursor pointer forms; row matches baseline.

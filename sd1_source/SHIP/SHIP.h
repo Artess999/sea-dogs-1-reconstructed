@@ -30,6 +30,16 @@
 #include "ship_entity.h"
 #include "game_codes.h"
 
+struct MESSAGE_DATE_PAYLOAD
+{
+    dword m_reserved;
+    dword m_minute;
+    dword m_hour;
+    dword m_day;
+    dword m_month;
+    dword m_year;
+};
+
 CVECTOR *__fastcall VecDivide(CVECTOR *out, const CVECTOR *in, float scale);
 
 const char *__fastcall SHIP_FindDelimiter(const char *text, const char *delim);

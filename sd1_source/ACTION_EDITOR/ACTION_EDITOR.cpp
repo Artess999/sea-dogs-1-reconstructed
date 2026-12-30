@@ -93,21 +93,21 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor;
-    cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     switch ((int)head.type)
     {
         case MSG_XWINDOWS_NOTIFY_ACTION:
         {
-            int selectedIndex = *cursor.ints;
-            cursor.bytes += 8;
+            int selectedIndex = cursor.PeekInt();
+            cursor.SkipBytes(8);
             (VAPI_SEND_MESSAGE_OF(m_eventApi))(m_eventApi, MSG_ENGINE_CLEAR_EVENTS, 2, m_id, 0);
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_STOP_LAYER, 0, m_id, 0);
 
             if (head.command == (dword)m_actionList)
             {
-                strcpy(m_name, cursor.text + 4);
+                strcpy(m_name, cursor.PeekText(4));
                 BuildMenu();
                 BuildActionContent(m_name);
                 return 0;
@@ -222,10 +222,10 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
 
                     case 2:
                     {
-                        dword textLength = *cursor.words;
+                        dword textLength = cursor.PeekWord();
                         memcpy(m_buffer + m_used, &textLength, sizeof(textLength));
                         m_used += 4;
-                        memcpy(m_buffer + m_used, cursor.bytes + 4, textLength);
+                        memcpy(m_buffer + m_used, cursor.PeekBytes(4), textLength);
                         m_used += textLength;
                         BuildWizard();
                         char *format = g_types[m_selectedType].format;
@@ -263,8 +263,8 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
         case MSG_XWINDOWS_EDIT_SUBMIT:
             if (head.command == (dword)m_nameEdit)
             {
-                cursor.bytes += 4;
-                strcpy(m_name, cursor.text);
+                cursor.SkipBytes(4);
+                strcpy(m_name, cursor.PeekText());
                 strcat(m_name, ".act");
                 char filePath[260];
                 wsprintfA(filePath, "RESOURCE\\ACTIONS\\%s", m_name);
@@ -288,18 +288,18 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
             {
                 case 4:
                 {
-                    cursor.bytes += 4;
-                    int numericValue = atol(cursor.text);
+                    cursor.SkipBytes(4);
+                    int numericValue = atol(cursor.PeekText());
                     memcpy(m_buffer + m_used, &numericValue, sizeof(numericValue));
                     m_used += 4;
                     break;
                 }
                 case 6:
                 {
-                    dword textLength = *cursor.words;
+                    dword textLength = cursor.PeekWord();
                     memcpy(m_buffer + m_used, &textLength, sizeof(textLength));
                     m_used += 4;
-                    memcpy(m_buffer + m_used, cursor.bytes + 4, textLength);
+                    memcpy(m_buffer + m_used, cursor.PeekBytes(4), textLength);
                     m_used += textLength;
                     BuildWizard();
                     int formatLength = (int)strlen(g_types[m_selectedType].format);
@@ -334,7 +334,7 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
         case MSG_XWINDOWS_LIST_ACTIVATE:
         {
             int recordIndex;
-            memcpy(&recordIndex, cursor.ints, sizeof(recordIndex));
+            memcpy(&recordIndex, cursor.PeekBytes(), sizeof(recordIndex));
             if (head.command != (dword)m_contentList)
                 return 0;
             DeleteActionRecord(recordIndex);
@@ -343,9 +343,9 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
 
         case MSG_ADDRESS_MAKER_ADDRESS_RESULT:
         {
-            memcpy(m_buffer + m_used, cursor.words, sizeof(dword));
+            memcpy(m_buffer + m_used, cursor.PeekBytes(), sizeof(dword));
             m_used += 4;
-            memcpy(m_buffer + m_used, cursor.bytes + 4, 0x48);
+            memcpy(m_buffer + m_used, cursor.PeekBytes(4), 0x48);
             m_used += 0x48;
             BuildWizard();
             int formatLength = (int)strlen(g_types[m_selectedType].format);

@@ -62,16 +62,17 @@ long DRUNKARD::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     switch ((int)head.type)
     {
         case MSG_CHARACTER_CONFIGURE:
         {
-            dword nameLength = cursor.words[0];
-            cursor.words += 1;
-            memcpy(m_modelName, cursor.bytes, nameLength);
-            cursor.bytes += nameLength;
+            dword nameLength = cursor.PeekWord(0);
+            cursor.SkipWords(1);
+            memcpy(m_modelName, cursor.PeekBytes(), nameLength);
+            cursor.SkipBytes(nameLength);
 
             sprintf(m_modelPath, "RESOURCE\\WORLDS\\%s", m_modelName);
             LoadAnimSet(m_modelPath);
@@ -121,16 +122,20 @@ long DRUNKARD::ProcessMessage(LPBYTE pData)
             m_animHandle = m_animObject;
             m_service->ComputeAnimation(m_animObject, 0.0f);
 
-            unk_23150 = *cursor.words++;
-            m_wordFloat.u = *cursor.words++;
+            unk_23150 = cursor.PeekWord();
+            cursor.SkipWords(1);
+            m_wordFloat.u = cursor.PeekWord();
+            cursor.SkipWords(1);
             m_target->m_pos.x = m_wordFloat.f;
-            m_wordFloat.u = *cursor.words++;
+            m_wordFloat.u = cursor.PeekWord();
+            cursor.SkipWords(1);
             m_target->m_pos.y = m_wordFloat.f;
-            m_wordFloat.u = *cursor.words++;
+            m_wordFloat.u = cursor.PeekWord();
+            cursor.SkipWords(1);
             m_target->m_pos.z = m_wordFloat.f;
-            m_wordFloat.u = *cursor.words;
-            unk_2317C = cursor.words[1];
-            unk_7C = cursor.words[1];
+            m_wordFloat.u = cursor.PeekWord();
+            unk_2317C = cursor.PeekWord(1);
+            unk_7C = cursor.PeekWord(1);
             m_value[4] = m_target->m_dir.y = m_wordFloat.f;
             m_value[0] = m_target->m_pos.x;
             m_value[1] = m_target->m_pos.y;

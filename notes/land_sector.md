@@ -712,3 +712,15 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   `const char[]` `GLOBAL` arrays (reference `.rdata` placement); `g_strZombi`
   stays `GLOBAL` for its two-use `esi` address reuse. `datacmp` 29 variables /
   0 issues; rows and `.text 0xc25a` parity unchanged.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: land_sector: acc 98.54->98.53 (d=-0.00) rows=44->44 fc=41->41 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x10002830 match LAND_SECTOR::ProcessMessage(unsigned char *):0.8997->LAND_SECTOR::ProcessMessage(unsigned char *):0.8986
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **98.54%**, Progress **98.54%**, Implemented **41/41**; rows vs `baseline-batchG`: no score regression.
+- `LAND_SECTOR::ProcessMessage` uses `SkipBytes(sizeof(m_msgA))` / `SkipBytes(sizeof(m_msgB))` with no byte/word division; `MESSAGE_PAYLOAD_CURSOR::SkipBytes` takes `int byteCount`, which restores the baseline 0.899746 row.

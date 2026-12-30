@@ -210,9 +210,9 @@ long TOWN::Execute(dword delta)
                     continue;
                 TWN_REGION_ENTRY *entry = &regions->entries[index];
                 g_regionEntry = entry;
-                dword day = g_playerShip->m_date.m_day;
-                dword month = g_playerShip->m_date.m_month;
-                dword year = g_playerShip->m_date.m_year;
+                dword day = g_playerShip->m_date.m_time.m_day;
+                dword month = g_playerShip->m_date.m_time.m_month;
+                dword year = g_playerShip->m_date.m_time.m_year;
                 if (!entry->m_lastYear)
                 {
                     entry->m_lastYear = year;

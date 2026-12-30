@@ -257,3 +257,15 @@ leaving all other instructions unchanged. Verified after the change:
 **100.00%**, `ProcessMessage` raw 100.00%, `Init` raw 99.49% (effective 100),
 `datacmp --all` 15 variables / 0 issues, accepted vs analysis `.text` `0x62f2`
 equal.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: WS_LIST: acc 100.00->99.97 (d=-0.03) rows=20->20 fc=18->18 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x100018a0 match WS_LIST::ProcessMessage(unsigned char *):1.0000->WS_LIST::ProcessMessage(unsigned char *):0.9950
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **18/18**; rows vs `baseline-batchG`: no score regression.
+- `WS_LIST::ProcessMessage` restored by typed cursor pointer forms; row matches baseline.

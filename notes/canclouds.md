@@ -180,3 +180,16 @@ structure-only starts, 1 outside-IDA start (CRT, not game code).
 the 1 code / 9 unclassified spans and 1 outside-IDA start are all in the CRT
 range above `0x100037d7`. All 10 module bodies carry markers on their real
 starts.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: CANCLOUDS: acc 98.79->96.74 (d=-2.05) rows=12->12 fc=10->10 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x100012c0 match CANCLOUDS::ProcessMessage:1.0000->CANCLOUDS::ProcessMessage:0.7945
+`CANCLOUDS_HEAD_STORAGE` union removed; local `float angle = cursor.PeekFloat(1)` replaces writing angle into dead `MESSAGE_HEAD::type` slot; local register scheduling residue.
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **98.79%**, Progress **98.79%**, Implemented **10/10**; rows vs `baseline-batchG`: no score regression.
+- `CANCLOUDS::ProcessMessage` is back at 1.0 with `CLOUDS_ORIENTATION { float radius; float angle; }` in `CANCLOUDS.h`: the 8-byte local is read sequentially with `PeekFloat(); SkipWords(1); PeekFloat()`, the cursor is aggregate-initialized, and VC6 `join_or_create_stack_slot` places the 8-byte object into the dead 16-byte `MESSAGE_HEAD` stack slot (angle at the reference head.type word), keeping frame `0x10` and the reference trig schedule with no union.

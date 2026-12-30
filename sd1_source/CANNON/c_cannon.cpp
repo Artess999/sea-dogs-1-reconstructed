@@ -154,10 +154,10 @@ long CANNON::ProcessMessage(LPBYTE pMData)
         if (!pMData)
             return 0;
 
-        MESSAGE_CURSOR_PTR payloadIterator;
-        payloadIterator.words = &((MESSAGE_CURSOR *)pMData)->head.id;
-        MESSAGE_HEAD messageHead = *(MESSAGE_HEAD *)payloadIterator.words;
-        payloadIterator.words += 4;
+        MESSAGE_PAYLOAD_CURSOR payloadIterator;
+        payloadIterator.SetPosition(&((MESSAGE_CURSOR *)pMData)->head.id);
+        MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pMData)->head;
+        payloadIterator.SkipWords(4);
         dword msgValue;
         dword reservedData;
         CVECTOR aimDirection;
@@ -170,16 +170,17 @@ long CANNON::ProcessMessage(LPBYTE pMData)
             case MSG_CANNON_SET_AMMO:
             {
                 m_ship = m_owner;
-                msgValue = *payloadIterator.words++;
-                if (m_ship && strlen(payloadIterator.chars)
-                    && _strcmpi(payloadIterator.chars, m_ship->m_ship.m_ammoName))
+                msgValue = payloadIterator.PeekWord();
+                payloadIterator.SkipWords(1);
+                if (m_ship && strlen(payloadIterator.PeekText())
+                    && _strcmpi(payloadIterator.PeekText(), m_ship->m_ship.m_ammoName))
                     UnloadCannons();
-                if (strlen(payloadIterator.chars))
+                if (strlen(payloadIterator.PeekText()))
                 {
                     IDF idf;
                     if (idf.Open("resource\\worlds\\goods.idf"))
                     {
-                        int recordIndex = idf.FindRecord("name", payloadIterator.chars);
+                        int recordIndex = idf.FindRecord("name", payloadIterator.PeekText());
                         m_fireRangeMod = (float)strtod(idf.FindField(recordIndex, "firerange_modificator"), 0);
                         idf.Close();
                         if (m_ship && m_ship->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
@@ -198,14 +199,22 @@ long CANNON::ProcessMessage(LPBYTE pMData)
                 break;
             case MSG_ENGINE_SET_DATA:
             {
-                reservedData = *payloadIterator.words++;
-                msgValue = *payloadIterator.words++;
-                shotPos = *payloadIterator.vecs++;
-                msgValue = *payloadIterator.words++;
-                aimDirection = *payloadIterator.vecs++;
-                gunType = (long)*payloadIterator.words++;
-                spread = *payloadIterator.floats++;
-                fireTime = *payloadIterator.floats++;
+                reservedData = payloadIterator.PeekWord();
+                payloadIterator.SkipWords(1);
+                msgValue = payloadIterator.PeekWord();
+                payloadIterator.SkipWords(1);
+                shotPos = payloadIterator.PeekVector();
+                payloadIterator.SkipWords(3);
+                msgValue = payloadIterator.PeekWord();
+                payloadIterator.SkipWords(1);
+                aimDirection = payloadIterator.PeekVector();
+                payloadIterator.SkipWords(3);
+                gunType = (long)payloadIterator.PeekWord();
+                payloadIterator.SkipWords(1);
+                spread = payloadIterator.PeekFloat();
+                payloadIterator.SkipWords(1);
+                fireTime = payloadIterator.PeekFloat();
+                payloadIterator.SkipWords(1);
                 AddCannon(shotPos, aimDirection, (long)msgValue, gunType, spread, fireTime);
                 break;
             }
@@ -214,19 +223,24 @@ long CANNON::ProcessMessage(LPBYTE pMData)
                 switch ((int)messageHead.command)
                 {
                     case ENGINE_EVENT_ENTITY_CREATED:
-                        msgValue = *payloadIterator.words++;
-                        msgValue = *payloadIterator.words++;
+                        msgValue = payloadIterator.PeekWord();
+                        payloadIterator.SkipWords(1);
+                        msgValue = payloadIterator.PeekWord();
+                        payloadIterator.SkipWords(1);
                         Add_Object((long)msgValue);
                         break;
                     case ENGINE_EVENT_ENTITY_DELETED:
-                        msgValue = *payloadIterator.words++;
-                        msgValue = *payloadIterator.words++;
+                        msgValue = payloadIterator.PeekWord();
+                        payloadIterator.SkipWords(1);
+                        msgValue = payloadIterator.PeekWord();
+                        payloadIterator.SkipWords(1);
                         Del_Object((long)msgValue);
                         break;
                 }
             }
             case MSG_CANNON_SYNC_STATE:
-                msgValue = *payloadIterator.words++;
+                msgValue = payloadIterator.PeekWord();
+                payloadIterator.SkipWords(1);
                 break;
             default:
                 break;

@@ -26,7 +26,7 @@ public:
     long m_firstNodeHandle;
     long m_secondNodeHandle;
     long m_soundHandle;
-    long m_clock;
+    long m_time;
     long m_fadeFrames;
     float m_remainingX;
     float m_remainingZ;

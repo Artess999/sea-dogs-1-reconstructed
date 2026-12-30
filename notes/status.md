@@ -1939,3 +1939,16 @@ functions under `#pragma inline_depth(0)`, because no helper call remains in the
 `STATUS/s_stuff.cpp` and `MAP/10_cmainmap2.cpp` (outside `inline_depth(0)`, inlined, rows 1.0).
 No other STATUS row, vtable, export or data variable changes: 229/229 implemented,
 Accuracy/Progress 99.97%, datacmp 0 issues, verExp empty, 12/12 vtables 100%.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: STATUS: acc 99.97->99.96 (d=-0.01) rows=241->241 fc=229->229 changed=2
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x10004ae0 match STATUS::Execute:0.9892->STATUS::Execute:0.9783
+- 0x10005c40 match STATUS_CreateLabel:1.0000->STATUS_CreateLabel:0.9887
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **99.97%**, Progress **99.97%**, Implemented **229/229**; rows vs `baseline-batchG`: no score regression.
+- `STATUS::Execute` (0.989159891) and `STATUS_CreateLabel` (1.0) restored without any dead include: `s_status.cpp` no longer includes `message_cursor.h` (it only needs `MESSAGE_HEAD`), and the five semantic `GAME_DATE_TIME` clock accessors (`GetMinute/GetHour` used by `SUN.cpp`, `GetDay/GetMonth/GetYear` used by `s_status.cpp`) keep VC6 type-info parity; `STATUS.h` is back to the HEAD header set with no `<math.h>`.

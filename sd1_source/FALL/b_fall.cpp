@@ -48,18 +48,24 @@ long FALL::ProcessMessage(LPBYTE pData)
     if (!pData)
         return 0;
 
-    MESSAGE_CURSOR_PTR cursor;
-    cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
     if (((MESSAGE_CURSOR *)pData)->head.type == MSG_ENGINE_SET_DATA)
     {
-        m_state = *cursor.words++;
-        m_velocity.x = *cursor.floats++;
-        m_velocity.y = *cursor.floats++;
-        m_velocity.z = *cursor.floats++;
-        m_angularVelocity.x = *cursor.floats++;
-        m_angularVelocity.y = *cursor.floats++;
-        m_angularVelocity.z = *cursor.floats;
-        m_mass = cursor.floats[1];
+        m_state = cursor.PeekWord();
+        cursor.SkipWords(1);
+        m_velocity.x = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        m_velocity.y = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        m_velocity.z = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        m_angularVelocity.x = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        m_angularVelocity.y = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        m_angularVelocity.z = cursor.PeekFloat();
+        m_mass = cursor.PeekFloat(1);
     }
     return 1;
 }

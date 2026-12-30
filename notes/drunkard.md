@@ -301,3 +301,14 @@ changing module code. `.text` is now `0x7d3c` accepted/analysis vs ref
 `0x7d1c`; the missing-member scan reports no reference code member absent from
 ours; imports are unchanged.
 
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: drunkard: acc 99.84->99.56 (d=-0.29) rows=33->33 fc=28->28 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x100012f0 match DRUNKARD::ProcessMessage(unsigned char *):1.0000->DRUNKARD::ProcessMessage(unsigned char *):0.9196
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **99.84%**, Progress **99.84%**, Implemented **28/28**; rows vs `baseline-batchG`: no score regression.
+- `DRUNKARD::ProcessMessage` restored by typed cursor pointer forms; row matches baseline.

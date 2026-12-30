@@ -63,7 +63,7 @@ BOOL FAKELS_GROUP::Init(void *api)
     m_model = -1;
     m_verticalOffset = 0.2f;
     m_animated = 0;
-    m_clock = 0;
+    m_time = 0;
     m_frame = 0;
 
     m_api = (VAPI *)api;
@@ -104,26 +104,28 @@ long FAKELS_GROUP::ProcessMessage(LPBYTE pData)
 
     if (head.type == MSG_ENGINE_SET_DATA)
     {
-        MESSAGE_CURSOR_PTR cursor;
-        cursor.bytes = (byte *)&((MESSAGE_CURSOR *)pData)->payload.word.word1;
+        MESSAGE_PAYLOAD_CURSOR cursor;
+        cursor.SetPosition((byte *)&((MESSAGE_CURSOR *)pData)->payload.word.word1);
 
         memset(textureName, 0, 64);
 
-        memcpy(tag, cursor.bytes, 3);
+        memcpy(tag, cursor.PeekBytes(), 3);
         tag[3] = 0;
-        cursor.bytes += 3;
+        cursor.SetPosition(cursor.PeekBytes(3));
 
-        dword nameLength = *cursor.words;
-        cursor.bytes += 4;
-        memcpy(textureName, cursor.bytes, nameLength);
-        cursor.bytes += nameLength;
+        dword nameLength = cursor.PeekWord();
+        cursor.SkipBytes(4);
+        memcpy(textureName, cursor.PeekBytes(), nameLength);
+        cursor.SkipBytes(nameLength);
 
-        unkA = *cursor.floats++;
-        unkB = *cursor.floats++;
-        memcpy(colour, cursor.floats, 3 * sizeof(float));
-        cursor.floats += 3;
-        m_model = *cursor.words;
-        m_verticalOffset = cursor.floats[1];
+        unkA = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        unkB = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        memcpy(colour, cursor.PeekBytes(), 3 * sizeof(float));
+        cursor.SkipFloats(3);
+        m_model = cursor.PeekWord();
+        m_verticalOffset = cursor.PeekFloat(1);
 
         m_texture = m_renderer->LoadTextureResource((dword)textureName);
         if (m_texture < 0)
@@ -198,11 +200,11 @@ long FAKELS_GROUP::Execute(dword delta)
     if (!m_alive)
         return 0;
 
-    m_clock += delta;
-    if (m_clock >= 100)
+    m_time += delta;
+    if (m_time >= 100)
     {
         ++m_frame;
-        m_clock = 0;
+        m_time = 0;
         if (m_frame >= 16)
             m_frame = 0;
     }

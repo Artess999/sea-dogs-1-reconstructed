@@ -5,7 +5,6 @@
 #include <string.h>
 #include <math.h>
 #include "ZOMBI.h"
-#include "message_cursor.h"
 
 ZOMBI::ZOMBI()
 {
@@ -102,6 +101,7 @@ BOOL ZOMBI::Init(void *api)
 }
 
 #pragma optimize("w", on)
+#include "message_cursor.h"
 
 long ZOMBI::ProcessMessage(LPBYTE pData)
 {
@@ -109,8 +109,8 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR payloadCursor;
-    payloadCursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
+    MESSAGE_PAYLOAD_CURSOR payloadCursor;
+    payloadCursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     switch ((int)messageHead.type)
     {
@@ -134,7 +134,7 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
         {
             if (m_entityMode == 0x0B)
                 break;
-            m_eventEntityId = payloadCursor.words[0];
+            m_eventEntityId = payloadCursor.PeekWord(0);
             if (m_eventEntityId != m_api->FindEntityByName("man", 0))
             {
                 if (m_talking)
@@ -154,18 +154,18 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
         case MSG_CHARACTER_CONFIGURE:
         {
             m_stepPeriodOffset = (dword)(rand() % 5 - 5);
-            dword payloadLength = payloadCursor.words[0];
-            payloadCursor.words += 1;
-            memcpy(m_modelFileName, payloadCursor.bytes, payloadLength);
-            payloadCursor.bytes += payloadLength;
+            dword payloadLength = payloadCursor.PeekWord(0);
+            payloadCursor.SkipWords(1);
+            memcpy(m_modelFileName, payloadCursor.PeekBytes(), payloadLength);
+            payloadCursor.SkipBytes(payloadLength);
 
             sprintf(m_actionsPath, "RESOURCE\\WORLDS\\%s", m_modelFileName);
             LoadActions(m_actionsPath);
 
-            payloadLength = payloadCursor.words[0];
-            payloadCursor.words += 1;
-            memcpy(m_soundName, payloadCursor.bytes, payloadLength);
-            payloadCursor.bytes += payloadLength;
+            payloadLength = payloadCursor.PeekWord(0);
+            payloadCursor.SkipWords(1);
+            memcpy(m_soundName, payloadCursor.PeekBytes(), payloadLength);
+            payloadCursor.SkipBytes(payloadLength);
             strcpy(m_soundFileName, m_soundName);
             LoadSounds(m_soundFileName);
 
@@ -232,26 +232,26 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
             m_animationHandle = m_modelHandle;
             m_meshService->ComputeAnimation(m_modelHandle, 0.0f);
 
-            m_collisionTargetId = payloadCursor.words[0];
-            payloadCursor.words += 1;
-            m_payloadWord = payloadCursor.words[0];
-            payloadCursor.words += 1;
+            m_collisionTargetId = payloadCursor.PeekWord(0);
+            payloadCursor.SkipWords(1);
+            m_payloadWord = payloadCursor.PeekWord(0);
+            payloadCursor.SkipWords(1);
             m_model->m_pos.x = m_payloadFloat;
-            m_payloadWord = payloadCursor.words[0];
-            payloadCursor.words += 1;
+            m_payloadWord = payloadCursor.PeekWord(0);
+            payloadCursor.SkipWords(1);
             m_model->m_pos.y = m_payloadFloat;
-            m_payloadWord = payloadCursor.words[0];
-            payloadCursor.words += 1;
+            m_payloadWord = payloadCursor.PeekWord(0);
+            payloadCursor.SkipWords(1);
             m_model->m_pos.z = m_payloadFloat;
-            m_payloadWord = payloadCursor.words[0];
-            payloadCursor.words += 1;
+            m_payloadWord = payloadCursor.PeekWord(0);
+            payloadCursor.SkipWords(1);
             m_model->m_dir.y = m_payloadFloat;
             m_value[4] = m_model->m_dir.y;
-            m_scriptMode = payloadCursor.words[0];
-            unk_7C = payloadCursor.words[0];
-            payloadCursor.words += 1;
-            m_entityMode = payloadCursor.words[0];
-            payloadCursor.words += 1;
+            m_scriptMode = payloadCursor.PeekWord(0);
+            unk_7C = payloadCursor.PeekWord(0);
+            payloadCursor.SkipWords(1);
+            m_entityMode = payloadCursor.PeekWord(0);
+            payloadCursor.SkipWords(1);
 
             m_value[0] = m_model->m_pos.x;
             m_value[1] = m_model->m_pos.y;
@@ -290,8 +290,8 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
         {
             ZOMBI_VALUE pointXValue;
             ZOMBI_VALUE pointZValue;
-            pointXValue.w = payloadCursor.words[0];
-            pointZValue.w = payloadCursor.words[1];
+            pointXValue.w = payloadCursor.PeekWord(0);
+            pointZValue.w = payloadCursor.PeekWord(1);
             AddTrajectoryPoint(pointXValue.f, pointZValue.f);
             break;
         }

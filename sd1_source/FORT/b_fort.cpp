@@ -96,7 +96,7 @@ long FORT::ProcessMessage(LPBYTE pData)
         int slot;
         GAME_ENTITY *damageObject;
         FORT_RAW_VEC3 dirVector;
-        MESSAGE_CURSOR_PTR cursor;
+        MESSAGE_PAYLOAD_CURSOR cursor;
         MESSAGE_HEAD msgHdr;
         dword param0;
         float dmg;
@@ -123,9 +123,9 @@ long FORT::ProcessMessage(LPBYTE pData)
         if (!pData)
             return 0;
 
-        cursor.words = &((MESSAGE_CURSOR *)pData)->head.id;
+        cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->head.id);
         msgHdr = ((MESSAGE_CURSOR *)pData)->head;
-        cursor.words += 4;
+        cursor.SkipWords(4);
 
         switch (msgHdr.type)
         {
@@ -161,19 +161,32 @@ long FORT::ProcessMessage(LPBYTE pData)
             }
             case MSG_ENGINE_DAMAGE:
             {
-                param0 = *cursor.words++;
-                position.x = *cursor.floats++;
-                position.y = *cursor.floats++;
-                position.z = *cursor.floats++;
-                hitArg4 = *cursor.words++;
-                damageScale = *cursor.floats++;
-                damageScale = *cursor.floats++;
-                dirVector.x = *cursor.words++;
-                dirVector.y = *cursor.words++;
-                dirVector.z = *cursor.words++;
-                hitKind = *cursor.words++;
-                sourceHandle = *cursor.words++;
-                damageScale = *cursor.floats++;
+                param0 = cursor.PeekWord();
+                cursor.SkipWords(1);
+                position.x = cursor.PeekFloat();
+                cursor.SkipWords(1);
+                position.y = cursor.PeekFloat();
+                cursor.SkipWords(1);
+                position.z = cursor.PeekFloat();
+                cursor.SkipWords(1);
+                hitArg4 = cursor.PeekWord();
+                cursor.SkipWords(1);
+                damageScale = cursor.PeekFloat();
+                cursor.SkipWords(1);
+                damageScale = cursor.PeekFloat();
+                cursor.SkipWords(1);
+                dirVector.x = cursor.PeekWord();
+                cursor.SkipWords(1);
+                dirVector.y = cursor.PeekWord();
+                cursor.SkipWords(1);
+                dirVector.z = cursor.PeekWord();
+                cursor.SkipWords(1);
+                hitKind = cursor.PeekWord();
+                cursor.SkipWords(1);
+                sourceHandle = cursor.PeekWord();
+                cursor.SkipWords(1);
+                damageScale = cursor.PeekFloat();
+                cursor.SkipWords(1);
 
                 dmg = damageScale * dmg;
                 switch (hitKind)
@@ -210,11 +223,16 @@ long FORT::ProcessMessage(LPBYTE pData)
             }
             case MSG_FORT_FIND_TARGET:
             {
-                shellCoordX = *cursor.floats++;
-                posY = *cursor.floats++;
-                posZ = *cursor.floats++;
-                sinValue = *cursor.floats++;
-                cos = *cursor.floats++;
+                shellCoordX = cursor.PeekFloat();
+                cursor.SkipWords(1);
+                posY = cursor.PeekFloat();
+                cursor.SkipWords(1);
+                posZ = cursor.PeekFloat();
+                cursor.SkipWords(1);
+                sinValue = cursor.PeekFloat();
+                cursor.SkipWords(1);
+                cos = cursor.PeekFloat();
+                cursor.SkipWords(1);
                 FindTarget(shellCoordX, posY, posZ, sinValue, cos);
                 break;
             }

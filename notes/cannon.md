@@ -456,3 +456,15 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x10001200` CANNON::Init, `0x10001630` CANNON::CalculateAngleForCannon, `0x10001880` CANNON::CalculateAngle, `0x10001ad0` CANNON::CheckAngleX, `0x10001bd0` CANNON::GetFirstCannonIdxFromBort, `0x10001c90` CANNON::Execute, `0x100029c0` CANNON::FireSingleCannon, `0x10003050` CANNON::ProcessMessage(unsigned char *) (+21 more; see report).
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: CANNON: acc 98.91->98.68 (d=-0.23) rows=75->75 fc=70->70 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x10003050 match CANNON::ProcessMessage(unsigned char *):1.0000->CANNON::ProcessMessage(unsigned char *):0.8421
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **98.91%**, Progress **98.91%**, Implemented **70/70**; rows vs `baseline-batchG`: no score regression.
+- `CANNON::ProcessMessage` restored through the typed cursor pointer/reference-return forms; `CANNON::Fire` baseline score restored by the `GAME_DATE_TIME` method declarations (`SerialValue`, `GetMinute`, `GetHour`, `GetDay`, `GetMonth`, `GetYear`; Fire source unchanged). Both rows match baseline.

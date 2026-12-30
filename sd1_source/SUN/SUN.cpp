@@ -654,7 +654,7 @@ long SUN::ProcessMessage(LPBYTE pData)
                 player = (PLAYER *)pData;
 
             if (player != 0)
-                m_time = -(player->m_date.m_minute * 0.016666668f + player->m_date.m_hour);
+                m_time = -(player->m_date.m_time.GetMinute() * 0.016666668f + player->m_date.m_time.GetHour());
 
             m_cycleDays = (int)ceil(m_presets[m_count - 1].m_angle * 0.041666668f);
 

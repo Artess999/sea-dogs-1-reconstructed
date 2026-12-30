@@ -320,7 +320,7 @@ int LAND_SECTOR::LoadLocation()
             GAME_ENTITY *coordinatorModel = (GAME_ENTITY *)m_api->GetEntity(m_api->FindEntityByName("coordinator", 0));
             if (coordinatorModel)
             {
-                int playerHour = m_owner->m_date.m_hour;
+                int playerHour = m_owner->m_date.m_time.m_hour;
                 if (m_msgB.type == PLAYER_LOCATION_TYPE_STREET && (playerHour > 20 || playerHour < 5))
                 {
                     m_makeLightActive = 1;
@@ -538,7 +538,7 @@ int LAND_SECTOR::LoadLocatinFile(char *name)
                 dword sunHandle = m_api->CreateEntityDefault("sun", 5, 0);
                 GAME_ENTITY *sunModel = (GAME_ENTITY *)m_api->GetEntity(sunHandle);
                 PLAYER *myPlayer = m_owner;
-                playerEra = (float)myPlayer->m_date.m_hour;
+                playerEra = (float)myPlayer->m_date.m_time.m_hour;
                 m_api->Send_Message(MSG_ENGINE_SET_DATA, sunHandle, 0, "ffl", playerEra, 0.0f, -1);
                 if (sunModel)
                     sunModel->Realize(1, 0);

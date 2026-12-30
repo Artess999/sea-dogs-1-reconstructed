@@ -211,3 +211,15 @@ above `0x10002609` (`padding=3044B/29s`, `data=93B/3s`, `code=2024B/4s`,
   (`COMMON_H/cvector.h`); the base `m_values` union stays POD `f[6]/u[6]` for
   the exact `SetValue`/`SetAllValues` rows and exposes CVECTOR through inline
   Get/Set accessors.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: FALL: acc 97.11->96.92 (d=-0.19) rows=18->18 fc=15->15 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x10002500 match FALL::ProcessMessage:1.0000->FALL::ProcessMessage:0.9714
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **97.11%**, Progress **97.11%**, Implemented **15/15**; rows vs `baseline-batchG`: no score regression.
+- `FALL::ProcessMessage` restored by the typed cursor pointer/index IR forms; row matches baseline.

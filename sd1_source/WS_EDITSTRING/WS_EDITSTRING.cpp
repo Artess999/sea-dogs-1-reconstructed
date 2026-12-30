@@ -183,12 +183,13 @@ long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
         return -1;
 
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     switch ((long)msg.type)
     {
         case MSG_ENGINE_SET_PARAMETER:
-            m_limit = (long)*cursor.words;
+            m_limit = (long)cursor.PeekWord();
 
             if (m_limit < 0)
                 m_limit = 0x1000;
@@ -196,15 +197,15 @@ long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
             return 0;
 
         case MSG_XWINDOWS_SET_FLAGS:
-            m_flags = *cursor.words;
+            m_flags = cursor.PeekWord();
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, (dword)m_bg, m_id, "l", m_flags);
             m_editActive = (m_flags >> 11) & 1;
             Layout();
             return 0;
 
         case MSG_XWINDOWS_SET_RECT:
-            m_clip = cursor.rectPayload->rect;
-            m_rect = cursor.rectPayload->rect;
+            m_clip = cursor.PeekPayloadRect();
+            m_rect = cursor.PeekPayloadRect();
 
             m_rect.left = m_rect.left * (float)m_size[0];
             m_rect.right = m_rect.right * (float)m_size[0];
@@ -218,13 +219,14 @@ long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_TEXT:
         {
-            long len = *cursor.words++;
+            long len = cursor.PeekWord();
+            cursor.SkipWords(1);
 
             if (len >= 0x104)
                 len = 0x103;
 
             memset(eventText, 0, sizeof(eventText));
-            memcpy(eventText, cursor.text, len);
+            memcpy(eventText, cursor.PeekText(), len);
 
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, (dword)m_bg, m_id, "s", strlen(eventText) + 1,
                                           eventText);
@@ -235,20 +237,21 @@ long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
         }
 
         case MSG_XWINDOWS_SET_TEXTURE:
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXTURE, (dword)m_bg, m_id, "s", cursor.words[0],
-                                          cursor.text + 4);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXTURE, (dword)m_bg, m_id, "s", cursor.PeekWord(0),
+                                          cursor.PeekText(4));
             return 0;
 
         case MSG_XWINDOWS_SET_NOTIFY_TARGET:
-            m_target = cursor.words[0];
-            m_notifyHandle = cursor.pointers[1];
+            m_target = cursor.PeekWord(0);
+            m_notifyHandle = cursor.PeekPointer(1);
             return 0;
 
         case MSG_XWINDOWS_SET_STRING:
         {
-            long len = (long)*cursor.words++;
+            long len = (long)cursor.PeekWord();
+            cursor.SkipWords(1);
 
-            strncpy(m_text, cursor.text, len);
+            strncpy(m_text, cursor.PeekText(), len);
             m_text[len] = 0;
 
             m_cursor = 0;
@@ -259,26 +262,26 @@ long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
         }
 
         case MSG_XWINDOWS_SET_ENABLED:
-            m_enabled = (long)*cursor.words;
+            m_enabled = (long)cursor.PeekWord();
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_ENABLED, (dword)m_bg, m_id, "l", m_enabled);
             return 0;
 
         case MSG_XWINDOWS_SET_FONT:
-            m_font = *cursor.words;
+            m_font = cursor.PeekWord();
             return 0;
 
         case MSG_XWINDOWS_GET_TEXT:
             return (dword)m_text;
 
         case MSG_XWINDOWS_SET_SCALE:
-            memcpy(&m_scale, cursor.words, sizeof(m_scale));
+            memcpy(&m_scale, cursor.PeekBytes(), sizeof(m_scale));
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_SCALE, (dword)m_bg, m_id, "f", m_scale);
             Layout();
             return 0;
 
         case MSG_XWINDOWS_SET_BORDER_TEXTURE:
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_BORDER_TEXTURE, (dword)m_bg, m_id, "s",
-                                          cursor.words[0], cursor.text + 4);
+                                          cursor.PeekWord(0), cursor.PeekText(4));
             return 0;
     }
 

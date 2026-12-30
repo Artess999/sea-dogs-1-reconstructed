@@ -72,14 +72,6 @@ public:
     virtual long ProcessMessage(LPBYTE pData);
 };
 
-struct MAP_PLAYER_TIME : public GAME_DATE
-{
-    PLAYER_TIME_TAIL m_timeTail;
-
-    int TimeSet(float value);
-    void TimeUpdate(int delta);
-};
-
 struct MAP_PLAYER_ISLAND_ENTRY
 {
     int count;

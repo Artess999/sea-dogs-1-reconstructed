@@ -123,7 +123,8 @@ long MAN::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR payloadCursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR payloadCursor;
+    payloadCursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
     int messageType = (int)messageHead.type;
 
     switch (messageType)
@@ -134,25 +135,25 @@ long MAN::ProcessMessage(LPBYTE pData)
             m_model->m_dir.y = m_model->m_dir.y + 3.1415927f;
             return 1;
         case MSG_MAN_SET_VISIBLE:
-            m_visible = payloadCursor.words[0];
+            m_visible = payloadCursor.PeekWord(0);
             return 1;
         case MSG_CHARACTER_CONFIGURE:
         {
-            dword payloadLength = payloadCursor.words[0];
-            payloadCursor.words += 1;
+            dword payloadLength = payloadCursor.PeekWord(0);
+            payloadCursor.SkipWords(1);
             m_isFakel2 = 0;
-            memcpy(m_modelFileName, payloadCursor.bytes, payloadLength);
-            payloadCursor.bytes += payloadLength;
+            memcpy(m_modelFileName, payloadCursor.PeekBytes(), payloadLength);
+            payloadCursor.SkipBytes(payloadLength);
 
             sprintf(m_actionsPath, "RESOURCE\\WORLDS\\%s", m_modelFileName);
             m_actionsPath[strlen(m_actionsPath) - 4] = 0;
             strcat(m_actionsPath, ".idf");
             LoadActions(m_actionsPath);
 
-            payloadLength = payloadCursor.words[0];
-            payloadCursor.words += 1;
-            memcpy(m_soundName, payloadCursor.bytes, payloadLength);
-            payloadCursor.bytes += payloadLength;
+            payloadLength = payloadCursor.PeekWord(0);
+            payloadCursor.SkipWords(1);
+            memcpy(m_soundName, payloadCursor.PeekBytes(), payloadLength);
+            payloadCursor.SkipBytes(payloadLength);
             strcpy(m_soundFileName, m_soundName);
             LoadSnd(m_soundFileName);
 
@@ -199,20 +200,20 @@ long MAN::ProcessMessage(LPBYTE pData)
             m_animationHandle = m_modelHandle;
             m_meshService->ComputeAnimation(m_modelHandle, 0.0f);
 
-            m_collisionTargetId = payloadCursor.words[0];
-            payloadCursor.words += 1;
-            m_payloadValue.w = payloadCursor.words[0];
-            payloadCursor.words += 1;
+            m_collisionTargetId = payloadCursor.PeekWord(0);
+            payloadCursor.SkipWords(1);
+            m_payloadValue.w = payloadCursor.PeekWord(0);
+            payloadCursor.SkipWords(1);
             m_model->m_pos.x = m_payloadValue.f;
-            m_payloadValue.w = payloadCursor.words[0];
-            payloadCursor.words += 1;
+            m_payloadValue.w = payloadCursor.PeekWord(0);
+            payloadCursor.SkipWords(1);
             m_model->m_pos.y = m_payloadValue.f;
-            m_payloadValue.w = payloadCursor.words[0];
-            payloadCursor.words += 1;
+            m_payloadValue.w = payloadCursor.PeekWord(0);
+            payloadCursor.SkipWords(1);
             m_model->m_pos.z = m_payloadValue.f;
-            m_payloadValue.w = payloadCursor.words[0];
-            payloadCursor.words += 1;
-            dword payloadParam = payloadCursor.words[0];
+            m_payloadValue.w = payloadCursor.PeekWord(0);
+            payloadCursor.SkipWords(1);
+            dword payloadParam = payloadCursor.PeekWord(0);
             m_scriptMode = payloadParam;
             unk_7C = payloadParam;
             m_model->m_dir.y = m_payloadValue.f;
@@ -250,7 +251,7 @@ long MAN::ProcessMessage(LPBYTE pData)
             m_walkForward = 0;
             return 1;
         case MSG_MAN_ROTATE_TO_ANGLE:
-            m_rotationTarget = payloadCursor.words[0];
+            m_rotationTarget = payloadCursor.PeekWord(0);
             m_rotationStep = 0.0f;
             m_rotationStartAngle = m_model->m_dir.y;
             m_controlsLocked = 1;

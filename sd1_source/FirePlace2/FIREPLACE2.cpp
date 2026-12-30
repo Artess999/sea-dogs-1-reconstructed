@@ -93,7 +93,7 @@ BOOL FIREPLACE2::Init(void *api)
         return 0;
 
     m_frame = 0;
-    m_clock = 0;
+    m_time = 0;
     m_textureOffsetY = 0.0f;
     m_textureOffsetX = 0.0f;
     m_radius = 0.0f;
@@ -113,11 +113,11 @@ long FIREPLACE2::Realize(dword delta, long)
     if (!m_ready)
         return 0;
 
-    m_clock += (long)delta;
+    m_time += (long)delta;
 
-    if (m_clock >= 50)
+    if (m_time >= 50)
     {
-        m_clock = 0;
+        m_time = 0;
 
         if (++m_frame >= 16)
             m_frame = 0;
@@ -224,15 +224,18 @@ long FIREPLACE2::ProcessMessage(LPBYTE pData)
         return -1;
 
     head = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     switch (head.type)
     {
         case MSG_ENGINE_SET_PARAMETER:
         {
-            m_remainingX = *cursor.floats++;
-            m_remainingZ = *cursor.floats++;
-            m_fadeFrames = (long)*cursor.words;
+            m_remainingX = cursor.PeekFloat();
+            cursor.SkipWords(1);
+            m_remainingZ = cursor.PeekFloat();
+            cursor.SkipWords(1);
+            m_fadeFrames = (long)cursor.PeekWord();
             float *remainingX = &m_remainingX;
             float *remainingZ = &m_remainingZ;
             *remainingX -= m_radius;
@@ -242,14 +245,19 @@ long FIREPLACE2::ProcessMessage(LPBYTE pData)
 
         case MSG_ENGINE_SET_DATA:
         {
-            m_pos.x = *cursor.floats++;
-            m_pos.y = *cursor.floats++;
-            m_pos.z = *cursor.floats++;
-            m_dir.y = *cursor.floats++;
+            m_pos.x = cursor.PeekFloat();
+            cursor.SkipWords(1);
+            m_pos.y = cursor.PeekFloat();
+            cursor.SkipWords(1);
+            m_pos.z = cursor.PeekFloat();
+            cursor.SkipWords(1);
+            m_dir.y = cursor.PeekFloat();
+            cursor.SkipWords(1);
             float *radiusPtr = &m_radius;
-            *radiusPtr = *cursor.floats++;
+            *radiusPtr = cursor.PeekFloat();
+            cursor.SkipWords(1);
             float *heightPtr = &m_height;
-            *heightPtr = *cursor.floats;
+            *heightPtr = cursor.PeekFloat();
 
             if (m_radius == 0.0f || m_height == 0.0f)
                 return 0;

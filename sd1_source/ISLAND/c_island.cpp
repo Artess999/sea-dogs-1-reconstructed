@@ -80,7 +80,7 @@ long ISLAND::ProcessMessage(dword, dword, dword)
 long ISLAND::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head;
-    MESSAGE_CURSOR_PTR cursor;
+    MESSAGE_PAYLOAD_CURSOR cursor;
     int msgType;
     int intValue;
     dword payloadA[3];
@@ -94,7 +94,7 @@ long ISLAND::ProcessMessage(LPBYTE pData)
         return 0;
 
     head = ((MESSAGE_CURSOR *)pData)->head;
-    cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
     msgType = (int)head.type;
     msgCommand = (int)head.command;
 
@@ -102,13 +102,17 @@ long ISLAND::ProcessMessage(LPBYTE pData)
     {
         case MSG_ENGINE_DAMAGE:
         {
-            payloadA[0] = *++cursor.words;
-            payloadA[1] = *++cursor.words;
-            payloadA[2] = *++cursor.words;
-            cursor.words += 4;
-            payloadB[0] = *cursor.words++;
-            payloadB[1] = cursor.words[0];
-            payloadB[2] = cursor.words[1];
+            cursor.SkipWords(1);
+            payloadA[0] = cursor.PeekWord();
+            cursor.SkipWords(1);
+            payloadA[1] = cursor.PeekWord();
+            cursor.SkipWords(1);
+            payloadA[2] = cursor.PeekWord();
+            cursor.SkipWords(4);
+            payloadB[0] = cursor.PeekWord();
+            cursor.SkipWords(1);
+            payloadB[1] = cursor.PeekWord(0);
+            payloadB[2] = cursor.PeekWord(1);
             dword eventHandle =
                 (dword)m_api->Send_Event_For_Reply(MSG_ENGINE_SET_DATA, 0, 0, "ss", 12, payloadA, 12, payloadB);
             m_api->CreateEntityDefault("explosion", 40, eventHandle);
@@ -118,11 +122,12 @@ long ISLAND::ProcessMessage(LPBYTE pData)
         case MSG_ENGINE_SET_DATA:
         {
             memset(m_modelsID, 0, 0x104);
-            dword length = *cursor.words++;
-            memcpy(m_modelsID, (char *)cursor.words, length);
+            dword length = cursor.PeekWord();
+            cursor.SkipWords(1);
+            memcpy(m_modelsID, cursor.PeekText(), length);
             memset(&m_notifyDataA, 0, 12);
             m_islandId = msgCommand;
-            LoadContext((char *)cursor.words);
+            LoadContext(cursor.PeekText());
 
             if (LoadModels())
             {
@@ -136,14 +141,16 @@ long ISLAND::ProcessMessage(LPBYTE pData)
         }
         case MSG_FORT_CANNON_DAMAGE:
         {
-            floatValue.bits = *cursor.words++;
-            intValue = (int)*cursor.words++;
-            dword *blockPtr = cursor.words;
-            cursor.words += 3;
+            floatValue.bits = cursor.PeekWord();
+            cursor.SkipWords(1);
+            intValue = (int)cursor.PeekWord();
+            cursor.SkipWords(1);
+            dword *blockPtr = cursor.PeekWords();
+            cursor.SkipWords(3);
             payloadBlock[0] = blockPtr[0];
             payloadBlock[1] = blockPtr[1];
-            extraValues[0] = cursor.words[0];
-            extraValues[1] = cursor.words[1];
+            extraValues[0] = cursor.PeekWord(0);
+            extraValues[1] = cursor.PeekWord(1);
             payloadBlock[2] = blockPtr[2];
             m_api->Send_Message(MSG_FORT_CANNON_DAMAGE, (dword)m_mainModelId, m_id, "fsll", floatValue.value, intValue,
                                 payloadBlock, extraValues[0], extraValues[1]);
@@ -202,10 +209,11 @@ void ISLAND::LoadContext(char *name)
     m_owner = fortContext;
     m_worldFort->m_pointers.m_stateFlags &= ~2u;
 
-    if (UIntToDouble(m_worldFort->m_date.m_day) * 0.03333333333333333 + UIntToDouble(m_worldFort->m_date.m_year) * 12.0
-            + UIntToDouble(m_worldFort->m_date.m_month)
-            - (UIntToDouble(fortContext->m_date.m_day) * 0.03333333333333333
-               + UIntToDouble(fortContext->m_date.m_year) * 12.0 + UIntToDouble(fortContext->m_date.m_month))
+    if (UIntToDouble(m_worldFort->m_date.m_time.m_day) * 0.03333333333333333
+            + UIntToDouble(m_worldFort->m_date.m_time.m_year) * 12.0 + UIntToDouble(m_worldFort->m_date.m_time.m_month)
+            - (UIntToDouble(fortContext->m_date.m_time.m_day) * 0.03333333333333333
+               + UIntToDouble(fortContext->m_date.m_time.m_year) * 12.0
+               + UIntToDouble(fortContext->m_date.m_time.m_month))
         > 0.3)
     {
         worldApi->Send_Message(MSG_CORE_LOAD_ACTION, 0, 0, "s", strlen(fortContext->m_profile.m_name) + 1,
@@ -541,13 +549,13 @@ void ISLAND::FortYouCanEnter()
             m_owner->m_ship.m_crewCur = 0;
             memcpy(m_owner->m_date.m_divisors, globalFort->m_date.m_divisors, 24);
             memcpy(m_owner->m_date.m_resets, globalFort->m_date.m_resets, 24);
-            memcpy(&m_owner->m_date.m_milliseconds, &globalFort->m_date.m_milliseconds, 24);
+            memcpy(&m_owner->m_date.m_time.m_milliseconds, &globalFort->m_date.m_time.m_milliseconds, 24);
             m_owner->m_date.m_rate = globalFort->m_date.m_rate;
             m_owner->m_date.m_watchUnit = globalFort->m_date.m_watchUnit;
             m_owner->m_date.m_rolloverFlag = globalFort->m_date.m_rolloverFlag;
             m_owner->m_date.m_waitForSavedDate = globalFort->m_date.m_waitForSavedDate;
-            m_owner->m_timeTail.m_savedDateReached = globalFort->m_timeTail.m_savedDateReached;
-            memcpy(m_owner->m_timeTail.m_savedParts, globalFort->m_timeTail.m_savedParts, 24);
+            m_owner->m_date.m_timeTail.m_savedDateReached = globalFort->m_date.m_timeTail.m_savedDateReached;
+            memcpy(m_owner->m_date.m_timeTail.m_savedParts, globalFort->m_date.m_timeTail.m_savedParts, 24);
         }
     }
 }
@@ -580,13 +588,13 @@ void ISLAND::FortAssault()
         {
             memcpy(m_owner->m_date.m_divisors, globalFort->m_date.m_divisors, 24);
             memcpy(m_owner->m_date.m_resets, globalFort->m_date.m_resets, 24);
-            memcpy(&m_owner->m_date.m_milliseconds, &globalFort->m_date.m_milliseconds, 24);
+            memcpy(&m_owner->m_date.m_time.m_milliseconds, &globalFort->m_date.m_time.m_milliseconds, 24);
             m_owner->m_date.m_rate = globalFort->m_date.m_rate;
             m_owner->m_date.m_watchUnit = globalFort->m_date.m_watchUnit;
             m_owner->m_date.m_rolloverFlag = globalFort->m_date.m_rolloverFlag;
             m_owner->m_date.m_waitForSavedDate = globalFort->m_date.m_waitForSavedDate;
-            m_owner->m_timeTail.m_savedDateReached = globalFort->m_timeTail.m_savedDateReached;
-            memcpy(m_owner->m_timeTail.m_savedParts, globalFort->m_timeTail.m_savedParts, 24);
+            m_owner->m_date.m_timeTail.m_savedDateReached = globalFort->m_date.m_timeTail.m_savedDateReached;
+            memcpy(m_owner->m_date.m_timeTail.m_savedParts, globalFort->m_date.m_timeTail.m_savedParts, 24);
 
             float skillFactor = (float)m_owner->GetSkill(7) * 0.06666667f;
             if (skillFactor > 0.6f)

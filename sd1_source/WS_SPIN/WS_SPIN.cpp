@@ -122,20 +122,25 @@ long WS_SPIN::ProcessMessage(LPBYTE pData)
         return -1;
 
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
     dword idOffset = (dword)(msg.id - 16);
 
     switch ((long)msg.type)
     {
         case MSG_ENGINE_SET_PARAMETER:
         {
-            m_value = (long)*cursor.words++;
+            m_value = (long)cursor.PeekWord();
+            cursor.SkipWords(1);
 
             if (idOffset > 4)
-                m_min = (long)*cursor.words++;
+            {
+                m_min = (long)cursor.PeekWord();
+                cursor.SkipWords(1);
+            }
 
             if (idOffset > 8)
-                m_max = (long)*cursor.words;
+                m_max = (long)cursor.PeekWord();
 
             if (m_value < m_min)
                 m_value = m_min;
@@ -150,18 +155,19 @@ long WS_SPIN::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_STRING:
         {
-            long textLength;
+            long textLength = (long)cursor.PeekWord();
+            bool shouldSend = (long)m_edit > 0 && m_notifyOwner;
 
-            if ((textLength = (long)cursor.string->length, (long)m_edit > 0 && m_notifyOwner))
+            if (shouldSend)
                 (VAPI_SEND_MESSAGE_OF(m_notifyOwner))(m_notifyOwner, MSG_XWINDOWS_SET_STRING, (dword)m_edit, -1, "s",
-                                                      textLength, cursor.string->text);
+                                                      textLength, cursor.PeekText(4));
 
             Layout();
             return 0;
         }
 
         case MSG_XWINDOWS_SET_FLAGS:
-            m_flags = *cursor.words;
+            m_flags = cursor.PeekWord();
             m_flags = (m_flags & ~4) | 0x8000;
 
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_btnLeft, m_id, "l", m_flags);
@@ -180,8 +186,8 @@ long WS_SPIN::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_RECT:
             unk_CC = 0;
-            m_rect = cursor.rectPayload->rect;
-            m_screenRect = cursor.rectPayload->rect;
+            m_rect = cursor.PeekPayloadRect();
+            m_screenRect = cursor.PeekPayloadRect();
 
             m_screenRect.left = m_screenRect.left * (float)m_screenW;
             m_screenRect.right = m_screenRect.right * (float)m_screenW;
@@ -193,13 +199,13 @@ long WS_SPIN::ProcessMessage(LPBYTE pData)
             return 0;
 
         case MSG_XWINDOWS_SET_NOTIFY_TARGET:
-            m_notifyId = cursor.words[0];
-            m_notifyOwner = (VAPI *)cursor.pointers[1];
+            m_notifyId = cursor.PeekWord(0);
+            m_notifyOwner = (VAPI *)cursor.PeekPointer(1);
             return 0;
 
         case MSG_XWINDOWS_NOTIFY_ACTION:
         {
-            long valueDelta = (long)*cursor.words;
+            long valueDelta = (long)cursor.PeekWord();
 
             if (msg.command == m_btnLeft)
             {

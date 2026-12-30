@@ -81,7 +81,7 @@ BOOL FIRE1::Init(void *api)
 
     m_frame = 0;
     m_deltaAccumulator = 0;
-    m_clock = 0;
+    m_time = 0;
     m_textureOffsetY = 0.0f;
     m_textureOffsetX = 0.0f;
     m_height = 0.0f;
@@ -95,11 +95,11 @@ long FIRE1::Realize(dword delta, long)
     if (!m_ready)
         return 0;
 
-    m_clock += (long)delta;
+    m_time += (long)delta;
 
-    if (m_clock >= 50)
+    if (m_time >= 50)
     {
-        m_clock = 0;
+        m_time = 0;
 
         if (++m_frame >= 16)
             m_frame = 0;
@@ -195,24 +195,29 @@ long FIRE1::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head;
     CVECTOR pos;
-    MESSAGE_CURSOR_PTR cursor;
+    MESSAGE_PAYLOAD_CURSOR cursor;
 
     if (!pData)
         return -1;
 
     head = ((MESSAGE_CURSOR *)pData)->head;
-    cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     if (head.type == MSG_ENGINE_SET_DATA)
     {
-        m_pos.x = *cursor.floats++;
-        m_pos.y = *cursor.floats++;
-        m_pos.z = *cursor.floats++;
+        m_pos.x = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        m_pos.y = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        m_pos.z = cursor.PeekFloat();
+        cursor.SkipWords(1);
 
-        float radius = *cursor.floats++;
+        float radius = cursor.PeekFloat();
+        cursor.SkipWords(1);
         float *heightPtr = &m_height;
-        *heightPtr = *cursor.floats++;
-        float angle = *cursor.floats;
+        *heightPtr = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        float angle = cursor.PeekFloat();
 
         if (radius == 0.0f || m_height == 0.0f)
             return 0;

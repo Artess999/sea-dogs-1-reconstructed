@@ -114,9 +114,9 @@ long DAMAGE::ProcessMessage(BYTE *pData)
             return 0;
 
         messageInfo = ((MESSAGE_CURSOR *)pData)->head;
-        MESSAGE_CURSOR_PTR cursorBytes;
-        cursorBytes.words = (dword *)pData;
-        cursorBytes.words += 4;
+        MESSAGE_PAYLOAD_CURSOR cursorBytes;
+        cursorBytes.SetPosition((dword *)pData);
+        cursorBytes.SkipWords(4);
 
         if (messageInfo.type != MSG_ENGINE_SET_DATA)
         {
@@ -124,13 +124,18 @@ long DAMAGE::ProcessMessage(BYTE *pData)
             {
                 if (m_refId == messageInfo.command)
                 {
-                    subObj = (long)*cursorBytes.words++;
-                    trg = (long)*cursorBytes.words++;
+                    subObj = (long)cursorBytes.PeekWord();
+                    cursorBytes.SkipWords(1);
+                    trg = (long)cursorBytes.PeekWord();
+                    cursorBytes.SkipWords(1);
                     if (subObj >= 0 && trg >= 0)
                     {
-                        x = *cursorBytes.floats++;
-                        y = *cursorBytes.floats++;
-                        z = *cursorBytes.floats++;
+                        x = cursorBytes.PeekFloat();
+                        cursorBytes.SkipWords(1);
+                        y = cursorBytes.PeekFloat();
+                        cursorBytes.SkipWords(1);
+                        z = cursorBytes.PeekFloat();
+                        cursorBytes.SkipWords(1);
                         ownerEntity = (GAME_ENTITY *)m_api->GetEntity(m_refId);
                         if (ownerEntity)
                         {

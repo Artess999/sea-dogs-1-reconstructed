@@ -80,8 +80,10 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
     {
         PLAYER *eventData =
             (PLAYER *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0);
-        key =
-            ((eventData->m_date.m_day + 31 * eventData->m_date.m_month + 365 * eventData->m_date.m_year) % 0xFFFE) + 1;
+        key = ((eventData->m_date.m_time.m_day + 31 * eventData->m_date.m_time.m_month
+                + 365 * eventData->m_date.m_time.m_year)
+               % 0xFFFE)
+              + 1;
     }
     m_records[slot].key = key;
 
@@ -101,9 +103,10 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
         {
             PLAYER *eventData =
                 (PLAYER *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0);
-            dword currentKey =
-                ((eventData->m_date.m_day + 31 * eventData->m_date.m_month + 365 * eventData->m_date.m_year) % 0xFFFE)
-                + 1;
+            dword currentKey = ((eventData->m_date.m_time.m_day + 31 * eventData->m_date.m_time.m_month
+                                 + 365 * eventData->m_date.m_time.m_year)
+                                % 0xFFFE)
+                               + 1;
             if (m_records[slot].key == currentKey)
             {
                 m_owner->m_rig.m_rigDamage[slot] = (m_records[slot].key << 16) | ((dword)m_records[slot].id & 0xFFFF);
@@ -130,9 +133,10 @@ char FORT::UpdateTarget(dword packedTarget, int index)
     {
         PLAYER *eventData =
             (PLAYER *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0);
-        currentKey =
-            (int)(((eventData->m_date.m_day + 31 * eventData->m_date.m_month + 365 * eventData->m_date.m_year) % 0xFFFE)
-                  + 1);
+        currentKey = (int)(((eventData->m_date.m_time.m_day + 31 * eventData->m_date.m_time.m_month
+                             + 365 * eventData->m_date.m_time.m_year)
+                            % 0xFFFE)
+                           + 1);
     }
 
     dword targetKey = packedTarget >> 16;

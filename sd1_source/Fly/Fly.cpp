@@ -113,16 +113,18 @@ long FLY::ProcessMessage(LPBYTE pData)
         return -1;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor;
-    cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     if (head.type == MSG_ENGINE_SET_DATA)
     {
 
-        m_pos.v[0] = *cursor.floats++;
+        m_pos.v[0] = cursor.PeekFloat();
+        cursor.SkipWords(1);
         m_dir.v[0] = 0.0f;
-        m_pos.v[1] = *cursor.floats++;
-        m_pos.v[2] = *cursor.floats;
+        m_pos.v[1] = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        m_pos.v[2] = cursor.PeekFloat();
         m_dir.v[1] = 1.0f;
         m_dir.v[2] = 0.0f;
 

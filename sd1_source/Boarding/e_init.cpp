@@ -162,7 +162,7 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
 
         if (m_fort)
         {
-            if (RealPlayer->m_date.m_hour > 0x15 || RealPlayer->m_date.m_hour < 5)
+            if (RealPlayer->m_date.m_time.m_hour > 0x15 || RealPlayer->m_date.m_time.m_hour < 5)
             {
                 if (layerPtr)
                 {
@@ -186,7 +186,7 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
                 m_light2 = CreateLight(CVECTOR(1.0f, 1.0f, 1.0f), CVECTOR(0.7f, 0.9f, 1.0f), 2, 2.0f, 1.0f);
             }
         }
-        else if (RealPlayer->m_date.m_hour > 0x15 || RealPlayer->m_date.m_hour < 5)
+        else if (RealPlayer->m_date.m_time.m_hour > 0x15 || RealPlayer->m_date.m_time.m_hour < 5)
         {
             m_light1 = CreateLight(CVECTOR(0.0f, 0.8f, -1.2f), CVECTOR(1.0f, 0.9f, 0.4f), 2, 0.8f, 1.0f);
             m_light2 = CreateLight(CVECTOR(0.4f, 0.7f, -1.0f), CVECTOR(1.0f, 0.7f, 0.1f), 2, 0.0f, 3.0f);

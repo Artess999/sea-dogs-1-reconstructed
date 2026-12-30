@@ -11,7 +11,6 @@
 #include "s_goods.h"
 #include "s_ship.h"
 #include "s_stuff.h"
-#include "message_cursor.h"
 
 void __fastcall STATUS_SwitchScreen(int screen)
 {
@@ -215,9 +214,9 @@ found_ship:
                                 break;
                             g_tavernInfo = &list->m_entries[i];
 
-                            int day = (int)g_player->m_date.m_day;
-                            int month = (int)g_player->m_date.m_month;
-                            int year = (int)g_player->m_date.m_year;
+                            int day = (int)g_player->m_date.m_time.GetDay();
+                            int month = (int)g_player->m_date.m_time.GetMonth();
+                            int year = (int)g_player->m_date.m_time.GetYear();
                             if (!g_tavernInfo->m_year)
                             {
                                 g_tavernInfo->m_year = year;
@@ -362,7 +361,7 @@ long STATUS::ProcessMessage(LPBYTE pMData)
     {
         if (!pMData)
             return 0;
-        MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pMData)->head;
+        MESSAGE_HEAD head = *(MESSAGE_HEAD *)pMData;
         g_ui.Broadcast((dword)pMData);
         if (head.type == MSG_ENGINE_DEACTIVATE_INTERFACE)
         {

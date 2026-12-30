@@ -1824,3 +1824,8 @@ shape and scored lower, so the instruction-identical inline body stays).
 Adding unused locals to fill the reference frame gaps would violate the
 AGENTS dummy-local rule; the clean source is kept. `.text` parity and
 `datacmp`/`verexp`/`vtable` checks: see the commit report.
+
+
+## Post-fix2 review cleanup (2026-12-30)
+
+- `GAME_DATE::Format` (`CORE/c_idf.cpp`) validates months with readable `12` instead of the disassembly literal `0xCu`; CORE metrics/rows unchanged (0 regressions).

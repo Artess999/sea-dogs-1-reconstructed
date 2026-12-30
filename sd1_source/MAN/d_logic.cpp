@@ -7,11 +7,7 @@
 
 void MAN::Update(int delta)
 {
-    union OffsetStorage
-    {
-        float forwardOffset;
-        float originOffsetZ;
-    } offsets;
+    float projectedOffset;
     float probeRadius = 0.185f;
     if (m_isFakel2)
         probeRadius = 0.32f;
@@ -50,16 +46,16 @@ void MAN::Update(int delta)
             float offsetZ = zombie->m_pos.z - m_value[2];
             double cosYaw = cos(m_value[4]);
             double sinYaw = sin(m_value[4]);
-            offsets.forwardOffset = (float)(offsetX * sinYaw + offsetZ * cosYaw);
+            projectedOffset = (float)(offsetX * sinYaw + offsetZ * cosYaw);
             float lateralOffset = offsetX * cosYaw - offsetZ * sinYaw;
 
-            if (offsets.forwardOffset < 0.0f && m_moveSpeed <= 0.0f)
+            if (projectedOffset < 0.0f && m_moveSpeed <= 0.0f)
             {
                 m_moveSpeed = 0.0f;
                 m_walkBack = 0;
                 m_walkBackLatched = 0;
             }
-            if (offsets.forwardOffset > 0.0f)
+            if (projectedOffset > 0.0f)
             {
                 if (fabs(lateralOffset) < 0.25)
                 {
@@ -101,13 +97,13 @@ void MAN::Update(int delta)
     double sinAngle = sin(model->m_dir.y);
     float originOffsetX = sinAngle * 0.091f;
     double cosAngle = cos(model->m_dir.y);
-    offsets.originOffsetZ = cosAngle * 0.091f;
+    projectedOffset = cosAngle * 0.091f;
 
     float probeAX = sin(model->m_dir.y + 2.0943952f) * probeRadius + model->m_pos.x + originOffsetX;
     m_probePositions[0] = probeAX;
     float probeY = model->m_pos.y + 0.3f;
     m_probePositions[1] = probeY;
-    float probeAZ = (cos(model->m_dir.y + 2.0943952f) * probeRadius + offsets.originOffsetZ) + model->m_pos.z;
+    float probeAZ = (cos(model->m_dir.y + 2.0943952f) * probeRadius + projectedOffset) + model->m_pos.z;
     m_probePositions[2] = probeAZ;
     m_probePositions[10] = probeY;
     m_probePositions[4] = probeY;
@@ -115,8 +111,7 @@ void MAN::Update(int delta)
     m_probePositions[16] = probeY;
     float probeBX = sin(model->m_dir.y - 1.5707964f - 0.52359879f) * probeRadius + model->m_pos.x + originOffsetX;
     m_probePositions[9] = probeBX;
-    float probeBZ =
-        (cos(model->m_dir.y - 1.5707964f - 0.52359879f) * probeRadius + offsets.originOffsetZ) + model->m_pos.z;
+    float probeBZ = (cos(model->m_dir.y - 1.5707964f - 0.52359879f) * probeRadius + projectedOffset) + model->m_pos.z;
     m_probePositions[11] = probeBZ;
 
     double probeForwardX = sinAngle * probeRadius;
@@ -127,11 +122,11 @@ void MAN::Update(int delta)
     m_probePositions[14] = probeBZ + probeForwardZ;
     m_probePositions[15] = m_value[0] + probeForwardX + originOffsetX;
     float baseZ = m_value[2];
-    m_probePositions[17] = baseZ + offsets.originOffsetZ + probeForwardZ;
+    m_probePositions[17] = baseZ + projectedOffset + probeForwardZ;
 
     m_probePositions[18] = sin(model->m_dir.y + 3.1415927f) * (probeRadius + probeRadius) + m_value[0] + originOffsetX;
     float probeBackZ = cos(model->m_dir.y + 3.1415927f) * (probeRadius + probeRadius) + m_value[2];
-    m_probePositions[20] = probeBackZ + offsets.originOffsetZ;
+    m_probePositions[20] = probeBackZ + projectedOffset;
     m_probePositions[19] = probeY;
 
     if (m_moveSpeed * 100.0f > 0.0f)

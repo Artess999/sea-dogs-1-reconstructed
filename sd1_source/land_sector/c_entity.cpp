@@ -381,7 +381,7 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
         const char *musicString;
         MESSAGE_HEAD msgHeader;
         GAME_ENTITY *modelItem;
-        MESSAGE_CURSOR_PTR messageCursor;
+        MESSAGE_PAYLOAD_CURSOR messageCursor;
         PLAYER *playerPtr;
         VAPI *popupInterface;
         int shipRec;
@@ -391,9 +391,9 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
         if (!pData)
             return 0;
 
-        messageCursor.words = (dword *)pData;
-        msgHeader = *(MESSAGE_HEAD *)messageCursor.words;
-        messageCursor.words += 4;
+        messageCursor.SetPosition((dword *)pData);
+        msgHeader = ((MESSAGE_CURSOR *)pData)->head;
+        messageCursor.SkipWords(4);
 
         switch ((int)msgHeader.type)
         {
@@ -426,7 +426,8 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                 if (!m_locationLoaded)
                     break;
                 m_spawnedCharacterCount++;
-                playerPtr = (PLAYER *)(*messageCursor.words++);
+                playerPtr = (PLAYER *)messageCursor.PeekPointer();
+                messageCursor.SkipWords(1);
                 idNode = setzombie(idNode, playerPtr);
                 modelItem = (GAME_ENTITY *)m_api->GetEntity((dword)idNode);
                 if (modelItem)
@@ -447,9 +448,9 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                     setfantom();
                 break;
             case MSG_CORE_SET_PREVIOUS_LOCATION:
-                messageCursor.words += 1;
-                memcpy(&m_msgA, messageCursor.bytes, sizeof(m_msgA));
-                messageCursor.bytes += sizeof(m_msgA);
+                messageCursor.SkipWords(1);
+                memcpy(&m_msgA, messageCursor.PeekBytes(), sizeof(m_msgA));
+                messageCursor.SkipBytes(sizeof(m_msgA));
                 switch (m_msgA.type)
                 {
                     case PLAYER_LOCATION_TYPE_STREET:
@@ -479,9 +480,9 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
             case MSG_CORE_LOAD_LOCATION:
             {
                 m_realizePaused = 0;
-                messageCursor.words += 1;
-                memcpy(&m_msgB, messageCursor.bytes, sizeof(m_msgB));
-                messageCursor.bytes += sizeof(m_msgB);
+                messageCursor.SkipWords(1);
+                memcpy(&m_msgB, messageCursor.PeekBytes(), sizeof(m_msgB));
+                messageCursor.SkipBytes(sizeof(m_msgB));
                 LoadGoodsWeight();
                 if (LoadLocatinFile(m_msgB.name))
                     m_locationLoaded = 0;

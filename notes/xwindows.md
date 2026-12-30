@@ -244,3 +244,15 @@ only by VC6 scheduling/register allocation/stack-slot choices.
   0x10001878, 0x10001b14, 0x10001f6c, 0x10002d24 (jump tables).
 - `crt_check`/Rich: module objects 4 x 0x0b/8447, CRT objects 45+3 x 8168,
   LNK 0x04/8447, MASM 0x0e/7299, product 0x13/8034: `COMPILER-MATCH`.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: XWINDOWS: acc 98.42->98.41 (d=-0.01) rows=42->42 fc=38->38 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x10002840 match WS_LIST::ProcessMessage(unsigned char *):1.0000->WS_LIST::ProcessMessage(unsigned char *):0.9950
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **98.42%**, Progress **98.42%**, Implemented **38/38**; rows vs `baseline-batchG`: no score regression.
+- `WS_LIST::ProcessMessage` restored by typed cursor pointer forms; row matches baseline.

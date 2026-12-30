@@ -14,13 +14,6 @@
 #include "log.h"
 #include "ui_globals.h"
 
-union SMOKE_FIELD
-{
-    dword u;
-    long s;
-    float f;
-};
-
 extern SOUND_API *g_soundService;
 
 class CFireFort
@@ -136,28 +129,6 @@ public:
     VAPI *m_api;
     SERVICE *m_service;
     COORDINATOR *m_coord;
-};
-
-struct SMOKE_MESSAGE_BODY
-{
-    dword duration;
-    long flags;
-    float x;
-    float y;
-    float z;
-    float fireExtentX;
-    float fireExtentZ;
-};
-
-struct SMOKE_MESSAGE_0E
-{
-    MESSAGE_HEAD head;
-
-    union
-    {
-        SMOKE_MESSAGE_BODY body;
-        SMOKE_FIELD fields[7];
-    };
 };
 
 #endif

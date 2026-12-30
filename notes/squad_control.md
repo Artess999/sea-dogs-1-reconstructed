@@ -486,3 +486,16 @@ inline `PLAYER::GetId()`. `SQC_SHIP_DATA` stays module-local: it is a 0x33C-byte
 UI panel object (service/api/ship pointer, three `SQC_QUAD`s, font, class text,
 action index and target pointer) stored inside `SQC_ENTRY` at +0x31C, not a
 0xA60 player/ship record. This is an intentional exception.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: SQUAD_CONTROL: acc 99.89->99.75 (d=-0.14) rows=87->87 fc=84->84 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x10005020 match SQUAD_CONTROL::ProcessMessage(unsigned char *):1.0000->SQUAD_CONTROL::ProcessMessage(unsigned char *):0.8788
+SQUAD_CONTROL ProcessMessage uses typed cursor Peek+Skip; remaining diff is EH stack-temp/register tie-break.
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **99.89%**, Progress **99.89%**, Implemented **84/84**; rows vs `baseline-batchG`: no score regression.
+- `SQUAD_CONTROL::ProcessMessage` restored by reference-returning `PeekWord` and typed cursor pointer forms; row matches baseline.

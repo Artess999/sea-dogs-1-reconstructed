@@ -954,7 +954,7 @@ int NAVIGATOR::SendTargetEvent(NAV_EVENT_PACKET *data, int, int)
 
 static bool NavIsBadFloat(const float *value)
 {
-    return ((*reinterpret_cast<const dword *>(value)) & 0x7F800000) == 0x7F800000;
+    return (reinterpret_cast<const dword &>(*value) & 0x7F800000) == 0x7F800000;
 }
 
 CVECTOR *NAVIGATOR::FindNearbyPoint(CVECTOR *out, int id, CVECTOR *locate)

@@ -255,13 +255,14 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
         return -1;
 
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     switch ((long)msg.type)
     {
         case MSG_XWINDOWS_SET_ENABLED:
         {
-            dword value = *cursor.words;
+            dword value = cursor.PeekWord();
             m_enabled = value;
             dword ev =
                 (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, MSG_XWINDOWS_SET_ENABLED, 0, m_id, "l", value);
@@ -270,13 +271,13 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
         }
 
         case MSG_XWINDOWS_SET_NOTIFY_TARGET:
-            m_notifyId = cursor.words[0];
-            m_owner = cursor.pointers[1];
+            m_notifyId = cursor.PeekWord(0);
+            m_owner = cursor.PeekPointer(1);
             return 0;
 
         case MSG_XWINDOWS_SET_FLAGS:
         {
-            dword value = *cursor.words;
+            dword value = cursor.PeekWord();
             m_flags = value;
             dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, 0, m_id, "l", value);
             m_bgChild->ProcessMessage((LPBYTE)ev);
@@ -285,7 +286,7 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_NOTIFY_ACTION:
         {
-            m_selected = (long)*cursor.words;
+            m_selected = (long)cursor.PeekWord();
 
             if (m_hover >= 0 && m_owner)
             {
@@ -304,8 +305,8 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_RECT:
         {
-            ++cursor.words;
-            m_normRect = *cursor.rect;
+            cursor.SkipWords(1);
+            m_normRect = cursor.PeekRect();
             dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, 0, m_id, "s", 0x10,
                                                                     &m_normRect);
             m_bgChild->ProcessMessage((LPBYTE)ev);
@@ -358,13 +359,14 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_TEXT:
         {
-            long len = (long)*cursor.words++;
+            long len = (long)cursor.PeekWord();
+            cursor.SkipWords(1);
             if (len >= 0x104)
                 len = 0x103;
 
             char text[0x104];
             memset(text, 0, sizeof(text));
-            memcpy(text, cursor.text, len);
+            memcpy(text, cursor.PeekText(), len);
 
             dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, 0, m_id, "s",
                                                                     strlen(text) + 1, text);
@@ -376,11 +378,12 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
         {
             if (m_count < 0x100)
             {
-                long len = (long)*cursor.words++;
+                long len = (long)cursor.PeekWord();
+                cursor.SkipWords(1);
                 memset(m_items[m_count], 0, 0x40);
                 if (len >= 0x40)
                     len = 0x3F;
-                memcpy(m_items[m_count], cursor.text, len);
+                memcpy(m_items[m_count], cursor.PeekText(), len);
                 ++m_count;
                 UpdateHoverFace(m_hover);
             }

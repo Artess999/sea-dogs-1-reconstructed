@@ -296,7 +296,7 @@ void WSPOPUP::SetScroll(int dir)
 long WSPOPUP::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD messageHead;
-    MESSAGE_CURSOR_PTR messageCursor;
+    MESSAGE_PAYLOAD_CURSOR messageCursor;
     int recordIndex;
     int red;
     int green;
@@ -309,13 +309,13 @@ long WSPOPUP::ProcessMessage(LPBYTE pData)
     }
 
     messageHead = ((MESSAGE_CURSOR *)pData)->head;
-    messageCursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
+    messageCursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     switch ((int)messageHead.type)
     {
         case MSG_WSPOPUP_SET_ENABLED:
         {
-            long enabledValue = (long)*messageCursor.words;
+            long enabledValue = (long)messageCursor.PeekWord();
             m_enabled = enabledValue;
             SetScroll(enabledValue != 0 ? 1 : -1);
         }
@@ -323,8 +323,8 @@ long WSPOPUP::ProcessMessage(LPBYTE pData)
 
         case MSG_ENGINE_SET_DATA:
         {
-            messageCursor.words++;
-            m_rect = *messageCursor.rect;
+            messageCursor.SkipWords(1);
+            m_rect = messageCursor.PeekRect();
             m_rect.top = 5.0f;
             m_rect.bottom = 50.0f;
             m_rect.left = (float)(m_screenW - 261);
@@ -333,8 +333,8 @@ long WSPOPUP::ProcessMessage(LPBYTE pData)
 
             if (messageHead.id > 0x14 && idfFile.Open("resource\\worlds\\wspopup.idf"))
             {
-                messageCursor.bytes += 0x14;
-                recordIndex = idfFile.FindRecord((char *)messageCursor.bytes);
+                messageCursor.SkipBytes(0x14);
+                recordIndex = idfFile.FindRecord(messageCursor.PeekText());
                 if (recordIndex >= 0)
                 {
                     const char *fieldValue = idfFile.FindField(recordIndex, "font");
@@ -368,12 +368,12 @@ long WSPOPUP::ProcessMessage(LPBYTE pData)
         case MSG_ENGINE_SET_PARAMETER:
             if (m_count < 16)
             {
-                long textLength = (long)*messageCursor.words;
-                messageCursor.words++;
+                long textLength = (long)messageCursor.PeekWord();
+                messageCursor.SkipWords(1);
                 memset(m_items[m_count], 0, 0x400);
                 if (textLength >= 0x400)
                     textLength = 0x3FF;
-                memcpy(m_items[m_count], messageCursor.bytes, (size_t)textLength);
+                memcpy(m_items[m_count], messageCursor.PeekBytes(), (size_t)textLength);
                 ++m_count;
             }
             break;
@@ -387,7 +387,7 @@ long WSPOPUP::ProcessMessage(LPBYTE pData)
 
         case MSG_WSPOPUP_SET_COUNTDOWN:
         {
-            long timeoutValue = (long)*messageCursor.words;
+            long timeoutValue = (long)messageCursor.PeekWord();
             m_countdown = timeoutValue;
             if (timeoutValue < 0)
                 m_countdownEnabled = 0;
@@ -397,9 +397,10 @@ long WSPOPUP::ProcessMessage(LPBYTE pData)
         break;
 
         case MSG_WSPOPUP_SET_SCROLL:
-            m_scrollMode = (long)*messageCursor.words++;
-            m_timePos = (long)messageCursor.words[0];
-            m_timeNeg = (long)messageCursor.words[1];
+            m_scrollMode = (long)messageCursor.PeekWord();
+            messageCursor.SkipWords(1);
+            m_timePos = (long)messageCursor.PeekWord(0);
+            m_timeNeg = (long)messageCursor.PeekWord(1);
             SetScroll(1);
             break;
 
@@ -408,7 +409,7 @@ long WSPOPUP::ProcessMessage(LPBYTE pData)
             break;
 
         case MSG_XWINDOWS_SET_SCALE:
-            unk_4198 = (long)*messageCursor.words;
+            unk_4198 = (long)messageCursor.PeekWord();
             break;
 
         default:

@@ -2373,16 +2373,19 @@ Module measured **95.17% / 95.17%**, Implemented **100.00% (97/97)**,
 `0x12520`, `datacmp` 359 variables / 0 issues, `verexp` empty, 6/6 vtables
 100%.
 
-## Shared 0x5C date block canonicalization (2026-12-28)
+## Shared 0x5C date block canonicalization (2026-12-28; 0x5C/0x78 wording superseded by Batch G review)
 
 `NAV_CLOCK` was removed. Its constructor body is now
 `GAME_DATE::GAME_DATE()` in `i_clock.cpp` (module-local definition, matching the
 other modules that embed `GAME_DATE`), and the 0x10014130 vtable is the canonical
-`GAME_DATE` vtable. The old 0x78-byte clock member was the 0x5C `GAME_DATE`
-embedded at `PLAYER::m_date` (+0xB0) plus the 0x1C `PLAYER` time tail; its fields
-use the canonical `GAME_DATE` names (`m_divisors[6]`, `m_resets[6]`,
+`GAME_DATE` vtable. `GAME_DATE` is now 0x78 bytes and owns
+`PLAYER_TIME_TAIL m_timeTail` at +0x5C (`COMMON_H/game_date.h`); it is embedded
+at `PLAYER::m_date` (+0xB0), with the tail at +0x10C. `MAP_PLAYER_TIME` is
+removed; `TimeSet`/`TimeUpdate` are thiscall methods on `GAME_DATE`
+(`?TimeSet@GAME_DATE@@QAEHM@Z` / `?TimeUpdate@GAME_DATE@@QAEXH@Z`), and the
+canonical field names are `m_divisors[6]`, `m_resets[6]`,
 `m_milliseconds`, `m_minute`..`m_year`, `m_rate`, `m_watchUnit`, `m_rolloverFlag`,
-`m_waitForSavedDate`).
+`m_waitForSavedDate`, `m_timeTail.m_savedDateReached`/`m_savedParts[6]`.
 
 ## Shared 0xA60 player/ship canonicalization (2026-12-28)
 
@@ -2403,3 +2406,23 @@ the layout is exactly the 0xA60 `PLAYER` record, so no exception remains.
 NAV metrics unchanged: 103 report rows (97/97 implemented,
 Accuracy/Progress 96.35%, `.text` parity `0x12520` bytes on both sides,
 `datacmp` 359 variables / 0 issues, 6/6 vtables 100%).
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: NAVIGATOR: acc 96.35->96.32 (d=-0.03) rows=103->103 fc=97->97 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x100037e0 match NAVIGATOR::ProcessMessage(unsigned char *):0.9511->NAVIGATOR::ProcessMessage(unsigned char *):0.9238
+`j_process.cpp` payload `reinterpret_cast<NAV_MSG_* *>` replaced with `MessagePayloadView<T>(payloadCursor)`; `h_mapui.cpp` NaN check uses `reinterpret_cast<const dword &>(*value)`.
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **96.35%**, Progress **96.35%**, Implemented **97/97**; rows vs `baseline-batchG`: no score regression.
+- `NAVIGATOR::ProcessMessage` restored by keeping the reference `pData += sizeof(MESSAGE_HEAD)` progression and using the typed `MessagePayloadView<T>(const void *)` overload; row matches baseline (0.951103).
+
+
+## Post-fix2 review cleanup (2026-12-30)
+
+- `NAVIGATOR::ProcessMessage` keeps the reference-shaped `pData += sizeof(MESSAGE_HEAD)` progression and typed `MessagePayloadView<T>(pData)` view (reviewer-accepted API-boundary form); `NAVIGATOR::ProcessMessage` stays at baseline 0.951103.
+
+- Name-hash/init-style typed cursor experiments (`payloadCursor`, `cursor`, `payload`, `viewCursor`, `messagePayload`, `payloadView`, SetPosition/ctor/aggregate) all remain at 0.923810 because VC6 folds the constant payload pointer into each case instead of the reference `add eax,0x10`; the reviewer-accepted `pData += sizeof(MESSAGE_HEAD)` + `MessagePayloadView<T>(pData)` boundary form is retained at 0.951103.

@@ -9,16 +9,6 @@
 
 static const char g_traceShipProcessMessage[] = "SHIP::ProcessMessage(BYTE* pData)";
 
-struct SHIP_DATE_PAYLOAD
-{
-    dword unk_00;
-    dword m_minute;
-    dword m_hour;
-    dword m_day;
-    dword m_month;
-    dword m_year;
-};
-
 long SHIP::ProcessMessage(BYTE *pData)
 {
     CVECTOR hitPos;
@@ -39,15 +29,15 @@ long SHIP::ProcessMessage(BYTE *pData)
         MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
         float statFactor;
         GAME_ENTITY *ownerPlayerRef;
-        MESSAGE_CURSOR_PTR msgCursor;
+        MESSAGE_PAYLOAD_CURSOR msgCursor;
         CVECTOR direction;
         PLAYER *hitPlayer;
         float damageRatio;
-        SHIP_DATE_PAYLOAD *dateData;
+        MESSAGE_DATE_PAYLOAD *dateData;
         int rangeLoopIndex;
         int dateLoopIndex;
-        msgCursor.words = &((MESSAGE_CURSOR *)pData)->head.id;
-        msgCursor.words += 4;
+        msgCursor.SetPosition(&((MESSAGE_CURSOR *)pData)->head.id);
+        msgCursor.SkipWords(4);
 
         switch ((int)head.type)
         {
@@ -91,7 +81,8 @@ long SHIP::ProcessMessage(BYTE *pData)
                     }
                 }
 
-                m_state.m_speed.z = *msgCursor.floats++;
+                m_state.m_speed.z = msgCursor.PeekFloat();
+                msgCursor.SkipWords(1);
                 if (m_state.m_speed.z == 0.0)
                     m_state.m_sailLevel = SHIP_SAIL_LEVEL_FURLED;
                 else if (m_state.m_speed.z < 0.1f)
@@ -203,21 +194,25 @@ long SHIP::ProcessMessage(BYTE *pData)
             case MSG_SHIP_NAV_COMMAND:
             case MSG_PLANE_SHIP_ORDER:
             {
-                dword sub = *msgCursor.words++;
+                dword sub = msgCursor.PeekWord();
+                msgCursor.SkipWords(1);
                 switch (sub)
                 {
                     case SHIP_ORDER_INTERCEPT:
                         if (m_state.m_flags & 0x10)
                             return 1;
-                        m_state.m_enemyId = *msgCursor.words++;
+                        m_state.m_enemyId = msgCursor.PeekWord();
+                        msgCursor.SkipWords(1);
                         m_state.m_flags |= 0x20;
                         m_state.m_flags &= ~8u;
                         m_state.m_entityId = -1;
                         return 1;
                     case SHIP_ORDER_MOVE_TO_POINT:
                     {
-                        hitKind = *msgCursor.words++;
-                        m_state.m_navTarget = *msgCursor.vecs++;
+                        hitKind = msgCursor.PeekWord();
+                        msgCursor.SkipWords(1);
+                        m_state.m_navTarget = msgCursor.PeekVector();
+                        msgCursor.SkipWords(3);
                         if (m_waypointCount > 0)
                         {
                             if (m_waypoints)
@@ -267,14 +262,16 @@ long SHIP::ProcessMessage(BYTE *pData)
                     case SHIP_ORDER_ATTACK:
                         if (m_state.m_flags & 0x10)
                             return 1;
-                        m_state.m_enemyId = *msgCursor.words++;
+                        m_state.m_enemyId = msgCursor.PeekWord();
+                        msgCursor.SkipWords(1);
                         m_state.m_flags |= 4;
                         m_state.m_flags &= ~8u;
                         m_state.m_entityId = -1;
                         return 1;
                     case SHIP_ORDER_ESCORT:
                     case SHIP_ORDER_FOLLOW:
-                        m_state.m_enemyId = *msgCursor.words++;
+                        m_state.m_enemyId = msgCursor.PeekWord();
+                        msgCursor.SkipWords(1);
                         m_state.m_flags |= 8;
                         m_api->Send_Message(MSG_PLANE_SHIP_ORDER, m_state.m_enemyId, m_id, (char *)"l",
                                             SHIP_ORDER_ACKNOWLEDGE);
@@ -295,19 +292,31 @@ long SHIP::ProcessMessage(BYTE *pData)
                 if (!hitPlayer->m_ship.m_hullCur)
                     return 0;
 
-                hitFirst = *msgCursor.words++;
-                hitPos.x = *msgCursor.floats++;
-                hitPos.y = *msgCursor.floats++;
-                hitPos.z = *msgCursor.floats++;
-                hitParam4 = *msgCursor.words++;
-                hitTail = *msgCursor.words++;
-                hitTail = *msgCursor.words++;
-                direction.x = *msgCursor.floats++;
-                direction.y = *msgCursor.floats++;
-                direction.z = *msgCursor.floats++;
-                hitKind = *msgCursor.words++;
-                sourceEntityId = *msgCursor.words++;
-                damageFactor = *msgCursor.floats;
+                hitFirst = msgCursor.PeekWord();
+                msgCursor.SkipWords(1);
+                hitPos.x = msgCursor.PeekFloat();
+                msgCursor.SkipWords(1);
+                hitPos.y = msgCursor.PeekFloat();
+                msgCursor.SkipWords(1);
+                hitPos.z = msgCursor.PeekFloat();
+                msgCursor.SkipWords(1);
+                hitParam4 = msgCursor.PeekWord();
+                msgCursor.SkipWords(1);
+                hitTail = msgCursor.PeekWord();
+                msgCursor.SkipWords(1);
+                hitTail = msgCursor.PeekWord();
+                msgCursor.SkipWords(1);
+                direction.x = msgCursor.PeekFloat();
+                msgCursor.SkipWords(1);
+                direction.y = msgCursor.PeekFloat();
+                msgCursor.SkipWords(1);
+                direction.z = msgCursor.PeekFloat();
+                msgCursor.SkipWords(1);
+                hitKind = msgCursor.PeekWord();
+                msgCursor.SkipWords(1);
+                sourceEntityId = msgCursor.PeekWord();
+                msgCursor.SkipWords(1);
+                damageFactor = msgCursor.PeekFloat();
 
                 if (m_damageHandle != -1)
                 {
@@ -613,14 +622,15 @@ long SHIP::ProcessMessage(BYTE *pData)
 
             case MSG_NAVIGATOR_SET_PATH:
             {
-                dword byteSize = *msgCursor.words++;
+                dword byteSize = msgCursor.PeekWord();
+                msgCursor.SkipWords(1);
                 m_waypointCount = byteSize / 12;
                 if (m_waypoints)
                     operator delete(m_waypoints);
                 m_waypoints = 0;
 
                 m_waypoints = new CVECTOR[m_waypointCount];
-                memcpy(m_waypoints, msgCursor.words, byteSize);
+                memcpy(m_waypoints, msgCursor.PeekBytes(), byteSize);
 
                 for (int waypointIndex = 0; waypointIndex < m_waypointCount; ++waypointIndex)
                     ((CVECTOR *)m_waypoints)[waypointIndex].y = 0.0f;
@@ -633,7 +643,8 @@ long SHIP::ProcessMessage(BYTE *pData)
 
             case MSG_SHIP_STORM_DAMAGE:
             {
-                float value = *msgCursor.floats++;
+                float value = msgCursor.PeekFloat();
+                msgCursor.SkipWords(1);
                 for (int damageEntryIndex = 0; damageEntryIndex < m_entryCount; ++damageEntryIndex)
                 {
                     if (m_entries[damageEntryIndex].m_type == SHIP_DEF_TYPE_SAIL)
@@ -653,8 +664,10 @@ long SHIP::ProcessMessage(BYTE *pData)
 
             case MSG_SHIP_SET_STORM:
             {
-                m_stormRemaining = *msgCursor.floats++;
-                m_stormStrength = *msgCursor.floats++;
+                m_stormRemaining = msgCursor.PeekFloat();
+                msgCursor.SkipWords(1);
+                m_stormStrength = msgCursor.PeekFloat();
+                msgCursor.SkipWords(1);
                 return 1;
             }
 
@@ -668,7 +681,7 @@ long SHIP::ProcessMessage(BYTE *pData)
             {
                 if (m_mainPlayer)
                 {
-                    dateData = (SHIP_DATE_PAYLOAD *)msgCursor.words[0];
+                    dateData = (MESSAGE_DATE_PAYLOAD *)msgCursor.PeekPointer();
                     if (dateData)
                     {
                         m_lastDate = ((((double)dateData->m_minute * 0.016666666666666666 + (double)dateData->m_hour)
@@ -698,7 +711,8 @@ long SHIP::ProcessMessage(BYTE *pData)
 
             case MSG_SHIP_SET_SAIL_STATE:
             {
-                m_state.m_sailState = *msgCursor.floats++;
+                m_state.m_sailState = msgCursor.PeekFloat();
+                msgCursor.SkipWords(1);
                 if (m_state.m_sailState < 0.1)
                     m_state.m_sailLevel = SHIP_SAIL_LEVEL_FURLED;
                 else if (m_state.m_sailState > 0.9)

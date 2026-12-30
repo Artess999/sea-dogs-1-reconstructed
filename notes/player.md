@@ -159,17 +159,21 @@ Changed rows: `0x10003f0e` ___crtGetStringTypeA, `0x10004057` ___crtLCMapStringA
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
 
-## Canonical PLAYER layout and derived views
+## Canonical PLAYER layout and derived views (updated after Batch G; supersedes 0x5C date-block notes)
 
-- `GAME_DATE` (`COMMON_H/game_date.h`, 0x5C bytes) exposes the canonical field
-  names `m_divisors[6]` (+0x04), `m_resets[6]` (+0x1C), `m_milliseconds` (+0x34,
-  date part 0), `m_minute`..`m_year` (+0x38..+0x48), `m_rate` (+0x4C),
-  `m_watchUnit` (+0x50), `m_rolloverFlag` (+0x54) and `m_waitForSavedDate`
-  (+0x58). Layout and types are unchanged from the shared date block; all
-  module-local `GAME_DATE::GAME_DATE` constructors use the same names.
-- `PLAYER_TIME_TAIL` (`COMMON_H/player_types.h`, 0x1C bytes at player+0x10C)
-  exposes `int m_savedDateReached` and `int m_savedParts[6]` (matching MAP's
-  signed comparisons and pointer walk).
+- `GAME_DATE` (`COMMON_H/game_date.h`, now 0x78 bytes) exposes the canonical
+  layout `m_divisors[6]` (+0x04), `m_resets[6]` (+0x1C), `GAME_DATE_TIME m_time`
+  (+0x34: `m_milliseconds` +0x00, `m_minute`..`m_year` +0x04..+0x14, with inline
+  `GetMinute()`, `GetHour()`, `GetDay()`, `GetMonth()`, `GetYear()`, `SerialValue()`), `m_rate` (+0x4C), `m_watchUnit` (+0x50), `m_rolloverFlag`
+  (+0x54), `m_waitForSavedDate` (+0x58) and `PLAYER_TIME_TAIL m_timeTail` (+0x5C).
+  All module-local `GAME_DATE::GAME_DATE` constructors use the same names.
+- `PLAYER_TIME_TAIL` (`COMMON_H/game_date.h`, 0x1C bytes at player+0x10C) is
+  owned by `GAME_DATE::m_timeTail` and exposes `int m_savedDateReached` and
+  `int m_savedParts[6]` (matching MAP's signed comparisons and pointer walk).
+  `PLAYER::m_date` is at +0xB0, so `PLAYER::m_date.m_timeTail` is +0x10C;
+  `MAP_PLAYER_TIME` is removed, and `TimeSet`/`TimeUpdate` are thiscall methods
+  on `GAME_DATE` (annotations symbols `?TimeSet@GAME_DATE@@QAEHM@Z` and
+  `?TimeUpdate@GAME_DATE@@QAEXH@Z`).
 - The PLAYER +0x14C union and the matching `PLAYER_SAVE` +0x02C union add
   `char m_islandName[0x20]` beside `int m_unk_14C[8]` and
   `char m_shotHealthBits[0x20]`. Reference evidence: RANSACK
@@ -184,14 +188,12 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   `ship` +0x3B4). CHARACTER_EDITOR's local `CHARACTER_DATA_RECORD` mirror was
   removed; `PLAYER::SerializeData` allocates `sizeof(PLAYER_SAVE)` (same 0x950
   bytes and cursor order).
-- `MAP_PLAYER_TIME` (`MAP/MAP.h`) is now a thin 0x78-byte view derived from
-  canonical `GAME_DATE` with a `PLAYER_TIME_TAIL m_timeTail` member; `TimeSet`
-  and `TimeUpdate` keep their symbols and use the canonical fields through a
-  file-local inline `PlayerDateParts` accessor for the contiguous date-part
-  array view.
-- Retained non-mirror views: `SHIP_DATE_PAYLOAD` in `SHIP/c_ship.cpp` and
-  `SHIP/z_process.cpp` is a local six-dword message/pointer payload (not a
-  PLAYER layout copy; its pointer offset preserves reference codegen), and
+- `MAP_PLAYER_TIME` was removed in Batch G review: `GAME_DATE` now owns
+  `PLAYER_TIME_TAIL m_timeTail` and declares `TimeSet`/`TimeUpdate` thiscall
+  methods, so `PLAYER::m_date` keeps the identical 0x78 layout/GAME_DATE vtable
+  without a derived member or cast (see `notes/map.md`). `SHIP_DATE_PAYLOAD` was
+  replaced by a single typed `MESSAGE_DATE_PAYLOAD` in `SHIP/SHIP.h`; `SHIP::
+  Execute` uses `GAME_DATE` fields of `m_mainPlayer->m_date` (see `notes/ship.md`), and
   `RANSACK_TRANSFER_INT_OVERLAY` is a one-int pointer view, not a layout
   mirror. `SQUAD_CONTROL`'s `SQC_SHIP_DATA` is a 0x33C UI panel, unrelated to
   the 0xA60 PLAYER record.
@@ -271,3 +273,10 @@ byte-for-byte at the pre-task reccmp baseline.
 - Full sequential rebuild of all 34 dependent targets with reccmp `--nolib`: only `MENU::ParseTextFormat`,
   `SQUAD_CONTROL::Init` and `TACTICLOGIC::LoadNames` changed, all to 1.000000; zero other row/metric changes
   and no regressions.
+
+## Batch G review: PLAYER date model (2026-12-30)
+
+`PLAYER` keeps `GAME_DATE m_date` at +0xB0, now 0x78 bytes with
+`PLAYER_TIME_TAIL m_timeTail` inside `GAME_DATE` at +0x10C; `PLAYER_SAVE`
+layout is unchanged. ISLAND copies use `m_date.m_timeTail`. CORE 98.88%
+unchanged.

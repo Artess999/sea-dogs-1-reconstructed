@@ -142,12 +142,6 @@ struct PLAYER_POINTERS
     dword m_unk_0A8;
 };
 
-struct PLAYER_TIME_TAIL
-{
-    int m_savedDateReached;
-    int m_savedParts[6];
-};
-
 struct PLAYER_SLOT_BLOCK
 {
     int m_slot;
@@ -237,7 +231,6 @@ public:
     PLAYER_POINTERS m_pointers;
     dword m_state;
     GAME_DATE m_date;
-    PLAYER_TIME_TAIL m_timeTail;
     PLAYER *m_parent;
     PLAYER *m_children[8];
 

@@ -3387,20 +3387,18 @@ report rows (199/199 implemented, Accuracy/Progress 99.89%, `.text` parity
 `0x1912a` bytes on both sides, `datacmp` 749 variables / 0 issues) are unchanged
 against the pre-pass baseline.
 
-## MAP_PLAYER_TIME canonical view
+## MAP_PLAYER_TIME canonical view (superseded by Batch G review)
 
-`MAP_PLAYER_TIME` (`MAP/MAP.h`) is now a 0x78-byte derived view of canonical
-`GAME_DATE` (0x5C) plus a `PLAYER_TIME_TAIL m_timeTail` member (0x1C at
-player+0x10C), replacing the duplicated manual field layout. The canonical
-names are used throughout MAP: `m_divisors[6]`, `m_resets[6]`,
-`m_milliseconds`/`m_minute`/`m_hour`/`m_day`/`m_month`/`m_year`, `m_rate`,
-`m_watchUnit`, `m_rolloverFlag`, `m_waitForSavedDate`, and
-`m_timeTail.m_savedDateReached`/`m_savedParts[6]`. `TimeSet`/`TimeUpdate` keep
-the `MAP_PLAYER_TIME` symbols, and `TimeUpdate` uses a file-local
-`PlayerDateParts` inline accessor for the six contiguous date fields so the
-reference base-pointer register shape is preserved at 100%. MAP current report:
-199/199 implemented, Accuracy/Progress 99.89%, `.text` parity `0x1912a` bytes
-on both sides, `TimeSet`/`TimeUpdate` 100%, `datacmp` 749 variables / 0 issues.
+`MAP_PLAYER_TIME` was removed in Batch G review. `GAME_DATE`
+(`COMMON_H/game_date.h`) is now 0x78 bytes and owns
+`PLAYER_TIME_TAIL m_timeTail` at +0x5C; `PLAYER::m_date` (+0xB0) is a plain
+`GAME_DATE`, so its tail is at +0x10C. `GAME_DATE` declares the thiscall
+`int TimeSet(float)` / `void TimeUpdate(int)` methods, implemented in
+`MAP/9_mapentity.cpp` using `PlayerDateParts` for the six contiguous date
+fields. MAP annotations use `?TimeSet@GAME_DATE@@QAEHM@Z` and
+`?TimeUpdate@GAME_DATE@@QAEXH@Z`. MAP current report: 199/199 implemented,
+Accuracy/Progress 99.89%, `TimeSet`/`TimeUpdate` 100%, `datacmp` 749
+variables / 0 issues.
 
 ## Current string-global state
 
@@ -3416,3 +3414,21 @@ because MAP panels use `UI_PANEL` while MENU/TOWN/RANSACK windows use `UI_WINDOW
 helper casts in `6_2dhelpers.cpp` are gone. `ui_globals.h` forward-declares `UI_MANAGER`.
 `CMainMap::Init` uses `RectToIntPtr(&m_mapRect)` for the path call. No metric change: 199/199
 implemented, Accuracy/Progress 99.89%, 195 exact rows, datacmp 0 issues, 9/9 vtables 100%.
+
+## Batch G review: GAME_DATE time tail and thiscall methods (2026-12-30)
+
+`GAME_DATE` now owns `PLAYER_TIME_TAIL m_timeTail` at +0x5C and declares
+`int TimeSet(float)` / `void TimeUpdate(int)`; `PLAYER::m_date` is a plain
+`GAME_DATE` (0x78), preserving the old pair layout and GAME_DATE vtable with no
+derived member or cast. MAP implements `GAME_DATE::TimeSet`/`TimeUpdate`
+(annotations MAP symbols updated to `?TimeSet@GAME_DATE@@QAEHM@Z` and
+`?TimeUpdate@GAME_DATE@@QAEXH@Z`); call sites use `m_date.TimeSet(...)` /
+`m_date.TimeUpdate(...)` thiscall. MAP remains 99.89%, TimeSet/TimeUpdate 1.0,
+CORE 98.88 restored. (A derived `MAP_PLAYER_TIME` member was tried and rejected:
+it changed PLAYER constructor/vtable bytes and CORE/ISLAND rows.)
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **99.89%**, Progress **99.89%**, Implemented **199/199**; rows vs `baseline-batchG`: no score regression.
+- `GAME_DATE` groups the six clock fields in `GAME_DATE_TIME m_time` (+0x34, layout unchanged) and exposes `SerialValue`; `PlayerDateParts` addresses `m_time.m_milliseconds`. `MAP_PLAYER_TIME` remains removed; `GAME_DATE::TimeSet/TimeUpdate` remain 1.0 (only the expected rename rows). MAP 199/199, Accuracy/Progress 99.89%.

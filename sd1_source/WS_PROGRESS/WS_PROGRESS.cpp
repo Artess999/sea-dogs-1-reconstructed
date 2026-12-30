@@ -214,29 +214,30 @@ long WS_PROGRESS::ProcessMessage(LPBYTE pData)
         return -1;
 
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     switch ((long)msg.type)
     {
         case MSG_XWINDOWS_SET_FLAGS:
-            m_flags = *cursor.words;
+            m_flags = cursor.PeekWord();
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_child, m_id, "l", m_flags);
             SetText();
             break;
 
         case MSG_ENGINE_SET_DATA:
-            m_color = cursor.words[0];
-            m_direction = cursor.words[1];
+            m_color = cursor.PeekWord(0);
+            m_direction = cursor.PeekWord(1);
             break;
 
         case MSG_ENGINE_SET_PARAMETER:
-            m_value = cursor.floats[0];
-            strcpy(m_text, cursor.text + 8);
+            m_value = cursor.PeekFloat(0);
+            strcpy(m_text, cursor.PeekText(8));
             break;
 
         case MSG_XWINDOWS_SET_RECT:
-            m_fillRect = cursor.rectPayload->rect;
-            m_rect = cursor.rectPayload->rect;
+            m_fillRect = cursor.PeekPayloadRect();
+            m_rect = cursor.PeekPayloadRect();
 
             m_rect.left = m_rect.left * (float)m_width;
             m_rect.right = m_rect.right * (float)m_width;
@@ -249,24 +250,25 @@ long WS_PROGRESS::ProcessMessage(LPBYTE pData)
             break;
 
         case MSG_XWINDOWS_SET_NOTIFY_TARGET:
-            m_notifyOwner = cursor.words[0];
-            m_user = cursor.words[1];
+            m_notifyOwner = cursor.PeekWord(0);
+            m_user = cursor.PeekWord(1);
             break;
 
         case MSG_XWINDOWS_SET_TEXTURE:
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_child, m_id, "s", cursor.words[0],
-                                          cursor.text + 4);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_child, m_id, "s", cursor.PeekWord(0),
+                                          cursor.PeekText(4));
             break;
 
         case MSG_XWINDOWS_SET_TEXT:
         {
-            long textLength = (long)*cursor.words++;
+            long textLength = (long)cursor.PeekWord();
+            cursor.SkipWords(1);
 
             if (textLength >= 0x104)
                 textLength = 0x103;
 
             memset(text, 0, 0x104);
-            memcpy(text, cursor.text, textLength);
+            memcpy(text, cursor.PeekText(), textLength);
 
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_child, m_id, "s", strlen(text) + 1, text);
 

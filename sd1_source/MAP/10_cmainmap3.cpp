@@ -289,7 +289,7 @@ void CMainMap::WaitForTime(DWORD DeltaTime)
             SetMessages(1, MAP_MESSAGE_ANCHOR, m_messages[MAP_MESSAGE_ANCHOR].text);
         if (m_anchors[m_currentAnchor].island != -2)
         {
-            if (m_anchors[m_currentAnchor].island == -1 && ((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour == 6)
+            if (m_anchors[m_currentAnchor].island == -1 && g_player->m_date.m_time.m_hour == 6)
             {
                 SetMessages(0, MAP_MESSAGE_NONE, 0);
                 m_currentAnchor = -1;
@@ -298,14 +298,14 @@ void CMainMap::WaitForTime(DWORD DeltaTime)
         }
         else
         {
-            if (((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour == 0x12)
+            if (g_player->m_date.m_time.m_hour == 0x12)
             {
                 SetMessages(0, MAP_MESSAGE_NONE, 0);
                 m_currentAnchor = -1;
                 DrawAnchors();
             }
         }
-        if (m_anchors[m_currentAnchor].island > 0 && ((MAP_PLAYER_TIME *)&g_player->m_date)->m_day == m_anchorExpireDay)
+        if (m_anchors[m_currentAnchor].island > 0 && g_player->m_date.m_time.m_day == m_anchorExpireDay)
         {
             SetMessages(0, MAP_MESSAGE_NONE, 0);
             m_currentAnchor = -1;
@@ -356,7 +356,7 @@ void CMainMap::StartNewSector(long island)
         m_pendingSectorStart = 0;
         sector.cell = (int)((double)m_shipX * g_cellGridScale) - (int)((double)m_shipY * g_negCellGridScale) * 20;
         g_sectorActive = 1;
-        ((MAP_PLAYER_TIME *)&g_player->m_date)->TimeSet(1.0f);
+        g_player->m_date.TimeSet(1.0f);
         sector.dispatchResult = g_dispatch->table->Send_Message(g_dispatch, MSG_CORE_GET_INTERFACE, 5, 0, 0);
         memcpy(m_savedState, m_playerState, 6 * sizeof(float));
         if (island >= 0)

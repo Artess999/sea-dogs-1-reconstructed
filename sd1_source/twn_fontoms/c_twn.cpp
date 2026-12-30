@@ -95,19 +95,22 @@ long TWN_FONTOMS::ProcessMessage(LPBYTE pData)
         return (dword)pData;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor;
-    cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
     if (head.type == MSG_CHARACTER_CONFIGURE)
     {
-        m_contextId = *cursor.words++;
+        m_contextId = cursor.PeekWord();
+        cursor.SkipWords(1);
         m_flag = 1;
         TWN_WORD_FLOAT value;
-        value.word = *cursor.words++;
+        value.word = cursor.PeekWord();
+        cursor.SkipWords(1);
         GAME_ENTITY *target = m_target;
         target->m_pos.x = value.value;
-        value.word = *cursor.words++;
+        value.word = cursor.PeekWord();
+        cursor.SkipWords(1);
         target->m_pos.y = value.value;
-        value.word = *cursor.words;
+        value.word = cursor.PeekWord();
         target->m_pos.z = value.value;
         m_active = 1;
     }

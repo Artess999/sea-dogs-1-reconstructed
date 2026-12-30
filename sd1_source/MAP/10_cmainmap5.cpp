@@ -31,7 +31,7 @@ void CMainMap::SetMessages(BOOL flag, long message, char *txt)
         m_messageOpen = flag;
         if (flag)
         {
-            ((MAP_PLAYER_TIME *)&g_player->m_date)->TimeSet(0.0f);
+            g_player->m_date.TimeSet(0.0f);
             m_buttons[0].widget->SetEnabledState(0);
             m_buttons[11].widget->SetTitle("click");
             m_buttons[12].widget->SetTitle("click");
@@ -525,18 +525,16 @@ void __fastcall CMainMap::EditAnchorCallback(CEdit *e, char *Temp)
                 owner->m_timeFactor = 20.0f;
                 if (owner->m_anchors[owner->m_currentAnchor].island != -2)
                 {
-                    if (owner->m_anchors[owner->m_currentAnchor].island == -1
-                        && ((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour == 6)
-                        ((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour = 7;
+                    if (owner->m_anchors[owner->m_currentAnchor].island == -1 && g_player->m_date.m_time.m_hour == 6)
+                        g_player->m_date.m_time.m_hour = 7;
                 }
-                else if (((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour == 0x12)
+                else if (g_player->m_date.m_time.m_hour == 0x12)
                 {
-                    ((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour = 0x13;
+                    g_player->m_date.m_time.m_hour = 0x13;
                 }
                 if (owner->m_anchors[owner->m_currentAnchor].island > 0)
-                    owner->m_anchorExpireDay = (dword)(((MAP_PLAYER_TIME *)&g_player->m_date)->m_day
-                                                       + owner->m_anchors[owner->m_currentAnchor].island)
-                                               % 0x1F;
+                    owner->m_anchorExpireDay =
+                        (dword)(g_player->m_date.m_time.m_day + owner->m_anchors[owner->m_currentAnchor].island) % 0x1F;
                 owner->DrawAnchors();
                 owner->SetMessages(1, MAP_MESSAGE_ANCHOR, owner->m_messages[MAP_MESSAGE_ANCHOR].text);
                 g_firstMovePending = 0;

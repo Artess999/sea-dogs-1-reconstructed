@@ -108,14 +108,15 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     switch ((int)head.type)
     {
         case MSG_XWINDOWS_NOTIFY_ACTION:
         {
-            dword selectedIndex = *cursor.words;
-            cursor.words += 2;
+            dword selectedIndex = cursor.PeekWord();
+            cursor.SkipWords(2);
 
             (VAPI_SEND_MESSAGE_OF(m_eventApi))(m_eventApi, MSG_ENGINE_CLEAR_EVENTS, 2, m_id, 0);
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_STOP_LAYER, 0, m_id, 0);
@@ -173,7 +174,7 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
 
             if (head.command == (dword)m_questList)
             {
-                strcpy(m_name, reinterpret_cast<QUEST_MESSAGE_LIST_TAIL *>(cursor.bytes)->text);
+                strcpy(m_name, MessagePayloadView<QUEST_MESSAGE_LIST_TAIL>(cursor)->text);
                 BuildMenu();
                 wsprintfA(g_textBuffer, "%s.ql", m_name);
                 g_questFile.Open(g_textBuffer);
@@ -188,12 +189,12 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                     switch (m_editMode)
                     {
                         case 2:
-                            strcpy(g_record.begin, reinterpret_cast<QUEST_MESSAGE_LIST_TAIL *>(cursor.bytes)->text);
+                            strcpy(g_record.begin, MessagePayloadView<QUEST_MESSAGE_LIST_TAIL>(cursor)->text);
                             BuildContent();
                             return 0;
                         case 3:
-                            cursor.text += 4;
-                            strcpy(g_record.complete, cursor.text);
+                            cursor.SkipBytes(4);
+                            strcpy(g_record.complete, cursor.PeekText());
                             BuildContent();
                             break;
                         default:
@@ -291,9 +292,9 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                     }
                     case 2:
                     {
-                        dword textLength = reinterpret_cast<QUEST_MESSAGE_LIST_TAIL *>(cursor.bytes)->length;
+                        dword textLength = MessagePayloadView<QUEST_MESSAGE_LIST_TAIL>(cursor)->length;
                         AppendDword(textLength);
-                        AppendBytes(reinterpret_cast<QUEST_MESSAGE_LIST_TAIL *>(cursor.bytes)->text, textLength);
+                        AppendBytes(MessagePayloadView<QUEST_MESSAGE_LIST_TAIL>(cursor)->text, textLength);
                         BuildWizard();
                         int formatLength = (int)strlen(g_types[m_selectedType].format);
                         ++m_fieldIndex;
@@ -332,7 +333,7 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
         {
             if (m_editMode == 0 && head.command == (dword)m_rightList && m_rightMode == -1)
             {
-                strcpy(g_record.name, reinterpret_cast<QUEST_MESSAGE_EDIT *>(cursor.bytes)->text);
+                strcpy(g_record.name, MessagePayloadView<QUEST_MESSAGE_EDIT>(cursor)->text);
                 BuildContent();
                 VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_rightList, 0);
                 return 0;
@@ -340,8 +341,8 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
 
             if (head.command == (dword)m_nameEdit)
             {
-                cursor.words += 1;
-                strcpy(m_name, cursor.text);
+                cursor.SkipWords(1);
+                strcpy(m_name, cursor.PeekText());
                 strcat(m_name, ".ql");
                 g_questFile.Create(m_name);
                 strcpy(m_name, m_name);
@@ -360,14 +361,14 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                 {
                     case 4:
                     {
-                        AppendDword((dword)atol(reinterpret_cast<QUEST_MESSAGE_EDIT *>(cursor.bytes)->text));
+                        AppendDword((dword)atol(MessagePayloadView<QUEST_MESSAGE_EDIT>(cursor)->text));
                         break;
                     }
                     case 6:
                     {
-                        dword textLength = reinterpret_cast<QUEST_MESSAGE_EDIT *>(cursor.bytes)->value;
+                        dword textLength = MessagePayloadView<QUEST_MESSAGE_EDIT>(cursor)->value;
                         AppendDword(textLength);
-                        AppendBytes(reinterpret_cast<QUEST_MESSAGE_EDIT *>(cursor.bytes)->text, textLength);
+                        AppendBytes(MessagePayloadView<QUEST_MESSAGE_EDIT>(cursor)->text, textLength);
                         BuildWizard();
                         int formatLength = (int)strlen(g_types[m_selectedType].format);
                         ++m_fieldIndex;
@@ -388,7 +389,7 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_LIST_ACTIVATE:
         {
-            dword selectedIndex = *cursor.words;
+            dword selectedIndex = cursor.PeekWord();
             if (head.command == (dword)m_recordList)
             {
                 g_questFile.DeleteRecord((int)selectedIndex);
@@ -416,8 +417,8 @@ long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
 
         case MSG_ADDRESS_MAKER_ADDRESS_RESULT:
         {
-            AppendDword(reinterpret_cast<QUEST_MESSAGE_AREA *>(cursor.bytes)->value);
-            AppendBytes(&reinterpret_cast<QUEST_MESSAGE_AREA *>(cursor.bytes)->info, sizeof(AREA_INFO));
+            AppendDword(MessagePayloadView<QUEST_MESSAGE_AREA>(cursor)->value);
+            AppendBytes(&MessagePayloadView<QUEST_MESSAGE_AREA>(cursor)->info, sizeof(AREA_INFO));
             break;
         }
 

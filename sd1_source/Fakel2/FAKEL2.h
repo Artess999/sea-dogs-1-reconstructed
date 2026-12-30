@@ -32,7 +32,7 @@ public:
     long m_frame;
     long m_spawnHandle;
     long m_fireHandle;
-    long m_clock;
+    long m_time;
     byte m_alive;
     char pad_16D[3];
     float unk_170;

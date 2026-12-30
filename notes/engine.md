@@ -3841,3 +3841,16 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
 - Global params block is one `int m_globalParams[0x4C]` array; semantic enum and inline accessors (`LowDetail`, `FrameCounter`, `AvailableVidMem`, `Unk90160`) live in internal `g_global_params.h`; `g03_texture.cpp` uses accessors and `SetGlobalParam` does the direct in-range write `m_globalParams[index] = (int)value; return true` (API contract index 0..0x4B); matching restored to `1.000000`.
 - All 34 dependent modules rebuilt sequentially after the final `ENGINE_SERVER_TYPES.h` change (`ENGINE_GEOM_BOUNDS`), with zero row diffs vs `baseline-batchD`.
 - Deferred view cleanup: `ENGINE_G12_RENDERER` overlay, `ENGINE_ERROR_STRING` over adjacent globals, `G10_LAYER_NODE`/`ENGINE_ENTITY` raw-word unions (outside ENGINE_SERVER_TYPES.h 42), and remaining `ViewAs` layout views.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: ENGINE: acc 98.98->98.94 (d=-0.04) rows=560->560 fc=545->545 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x41b470 match ENGINE_G12_RENDERER::SetupCamera:0.9663->ENGINE_G12_RENDERER::SetupCamera:0.7492
+`SetupCamera` keeps `GeometryVec3 temp.Set(...)` and copies components into `CVECTOR m_frustum[]` instead of the `CVECTOR*` reinterpret pun; x87/stack layout residue.
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **98.98%**, Progress **98.98%**, Implemented **545/545**; rows vs `baseline-batchG`: no score regression.
+- `ENGINE_G12_RENDERER::SetupCamera` restored by `memcpy(&m_frustum[i], temp.Set(...), sizeof(m_frustum[i]))`, a clean typed copy of the 12-byte normal with no `CVECTOR*` pun; row matches baseline.

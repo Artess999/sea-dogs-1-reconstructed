@@ -79,25 +79,30 @@ long BALLISTIC::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor;
-    cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     if (head.type != MSG_ENGINE_SET_DATA)
     {
         if (head.type == MSG_BALLISTIC_SET_KIND)
         {
-            m_projectileKind = *cursor.words;
+            m_projectileKind = cursor.PeekWord();
             return 1;
         }
     }
     else
     {
-        m_linkId = *cursor.words++;
+        m_linkId = cursor.PeekWord();
+        cursor.SkipWords(1);
         m_flightTime = 0;
         for (int i = 0; i < 5; ++i)
-            m_value[i] = *cursor.floats++;
-        float power = *cursor.floats++;
-        m_damage = *cursor.floats;
+        {
+            m_value[i] = cursor.PeekFloat();
+            cursor.SkipWords(1);
+        }
+        float power = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        m_damage = cursor.PeekFloat();
 
         COORDINATOR *coord = 0;
         long coordHandle = m_api->FindEntityByName("coordinator", "coordinator");

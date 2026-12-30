@@ -367,3 +367,8 @@ no ref-only or ours-only entries. Those flags were added to the `SUN` row of
 
 - The sun/moon color and direction vectors use the original common `CVECTOR`
   (`COMMON_H/cvector.h`).
+
+
+## Post-fix2 review cleanup (2026-12-30)
+
+- `SUN.cpp` reads the clock through the semantic `GAME_DATE_TIME::GetMinute()`/`GetHour()` accessors; SUN report rows unchanged vs baseline.

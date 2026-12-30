@@ -72,15 +72,20 @@ BOOL LINKER::Init(void *api)
 long LINKER::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     if (head.type == MSG_ENGINE_SET_DATA)
     {
-        m_nodeId = *cursor.words++;
-        m_frameIndex = *cursor.words++;
-        m_offset.x = *cursor.floats++;
-        m_offset.y = *cursor.floats++;
-        m_offset.z = *cursor.floats;
+        m_nodeId = cursor.PeekWord();
+        cursor.SkipWords(1);
+        m_frameIndex = cursor.PeekWord();
+        cursor.SkipWords(1);
+        m_offset.x = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        m_offset.y = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        m_offset.z = cursor.PeekFloat();
 
         GAME_ENTITY *node = (GAME_ENTITY *)m_api->GetEntity(m_nodeId);
 

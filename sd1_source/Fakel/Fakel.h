@@ -21,7 +21,7 @@ public:
     long m_texture;
     long m_active;
     long m_frame;
-    long m_clock;
+    long m_time;
     float m_verticalOffset;
     VAPI *m_api;
     SERVICE *m_service;

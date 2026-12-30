@@ -151,3 +151,15 @@ reorders COMDATs.
 - All vectors use the original common `CVECTOR` (`COMMON_H/cvector.h`);
   `SetAllValues` takes float parameters with direct `x/y/z` stores and
   `SetValue` indexes `v[3]`.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: MODEL: acc 100.00->99.74 (d=-0.26) rows=18->18 fc=15->15 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x100011d0 match MODEL::ProcessMessage:1.0000->MODEL::ProcessMessage:0.9609
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **15/15**; rows vs `baseline-batchG`: no score regression.
+- `MODEL::ProcessMessage` restored by the typed cursor pointer/index forms; row matches baseline.

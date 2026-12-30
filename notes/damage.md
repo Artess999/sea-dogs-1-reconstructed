@@ -303,3 +303,15 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 - The 11 function-name strings at `0x10008100..0x1000831c` are restored as
   `const char[]` `GLOBAL` arrays (reference `.rdata` placement). `datacmp` 14
   variables / 0 issues; rows and `.text 0x6f0a` parity unchanged.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: DAMAGE: acc 100.00->99.57 (d=-0.43) rows=28->28 fc=25->25 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x10001370 match DAMAGE::ProcessMessage:1.0000->DAMAGE::ProcessMessage:0.8914
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **25/25**; rows vs `baseline-batchG`: no score regression.
+- `DAMAGE::ProcessMessage` restored by reference-returning `PeekWord` and the typed cursor pointer forms; the 4-byte temporary EH spill disappears. Row matches baseline.

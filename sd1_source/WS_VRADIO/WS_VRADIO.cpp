@@ -185,12 +185,13 @@ long WS_VRADIO::ProcessMessage(LPBYTE pData)
         return -1;
 
     msg = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     switch (msg.type)
     {
         case MSG_XWINDOWS_NOTIFY_ACTION:
-            m_current = *cursor.words;
+            m_current = cursor.PeekWord();
             Layout(m_current);
             return 0;
 
@@ -201,19 +202,19 @@ long WS_VRADIO::ProcessMessage(LPBYTE pData)
             return (dword)m_current;
 
         case MSG_XWINDOWS_SET_NOTIFY_TARGET:
-            m_target = cursor.words[0];
-            m_handle = cursor.pointers[1];
+            m_target = cursor.PeekWord(0);
+            m_handle = cursor.PeekPointer(1);
             return 0;
 
         case MSG_XWINDOWS_SET_FLAGS:
-            m_flags = *cursor.words;
+            m_flags = cursor.PeekWord();
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, (dword)m_bg, m_id, "l", m_flags);
             return 0;
 
         case MSG_XWINDOWS_SET_RECT:
         {
-            ++cursor.words;
-            m_clip = *cursor.rect;
+            cursor.SkipWords(1);
+            m_clip = cursor.PeekRect();
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, (dword)m_bg, m_id, "s", 0x10, &m_clip);
 
             m_api->GetScreenSize(size);
@@ -229,13 +230,14 @@ long WS_VRADIO::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_TEXT:
         {
-            long len = (long)*cursor.words++;
+            long len = (long)cursor.PeekWord();
+            cursor.SkipWords(1);
 
             if (len >= 0x104)
                 len = 0x103;
 
             memset(text, 0, sizeof(text));
-            memcpy(text, cursor.text, len);
+            memcpy(text, cursor.PeekText(), len);
 
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
             return 0;
@@ -246,14 +248,15 @@ long WS_VRADIO::ProcessMessage(LPBYTE pData)
             if (m_count >= 0x40)
                 return 0;
 
-            long len = (long)*cursor.words++;
+            long len = (long)cursor.PeekWord();
+            cursor.SkipWords(1);
 
             memset(&m_data[m_count], 0, 0x40);
 
             if (len >= 0x40)
                 len = 0x3F;
 
-            memcpy(&m_data[m_count], cursor.text, len);
+            memcpy(&m_data[m_count], cursor.PeekText(), len);
 
             m_pos[m_count].left = m_rowHeight + m_area.left;
             m_pos[m_count].right = m_area.right - m_rowHeight;

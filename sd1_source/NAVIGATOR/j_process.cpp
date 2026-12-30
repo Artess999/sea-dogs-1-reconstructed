@@ -21,7 +21,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
     if (!pData)
         return -1;
 
-    MESSAGE_CURSOR *message = reinterpret_cast<MESSAGE_CURSOR *>(pData);
+    MESSAGE_CURSOR *message = (MESSAGE_CURSOR *)pData;
     MESSAGE_HEAD head = message->head;
     int type = (int)head.type;
     int command = (int)head.command;
@@ -31,7 +31,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
     {
         case MSG_NAVIGATOR_SET_VIEWPORT:
         {
-            NAV_MSG_ID *msg = reinterpret_cast<NAV_MSG_ID *>(pData);
+            NAV_MSG_ID *msg = MessagePayloadView<NAV_MSG_ID>(pData);
             int viewportId = msg->m_id;
             m_map.m_viewportId = viewportId;
             int hasViewport = (int)m_api->GetCamera((dword)viewportId);
@@ -61,7 +61,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
         }
         case MSG_ENGINE_SET_DATA:
         {
-            NAV_MSG_MAP_DESC *msg = reinterpret_cast<NAV_MSG_MAP_DESC *>(pData);
+            NAV_MSG_MAP_DESC *msg = MessagePayloadView<NAV_MSG_MAP_DESC>(pData);
             m_ui.m_currentShip = m_owner;
             m_map.m_mapActive = 1;
             m_ui.m_interfaceActive = 1;
@@ -114,7 +114,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
             return 0;
         case MSG_ENGINE_EVENT:
         {
-            NAV_MSG_COMMAND *msg = reinterpret_cast<NAV_MSG_COMMAND *>(pData);
+            NAV_MSG_COMMAND *msg = MessagePayloadView<NAV_MSG_COMMAND>(pData);
             switch (command)
             {
                 case ENGINE_EVENT_ENTITY_CREATED:
@@ -130,14 +130,14 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
         }
         case MSG_ISLAND_LOADED:
         {
-            NAV_MSG_CAMERA *msg = reinterpret_cast<NAV_MSG_CAMERA *>(pData);
+            NAV_MSG_CAMERA *msg = MessagePayloadView<NAV_MSG_CAMERA>(pData);
             m_ui.m_cameraActive = 0;
             m_ui.m_camPos = msg->m_pos;
             return 0;
         }
         case MSG_CORE_SET_PREVIOUS_LOCATION:
         {
-            NAV_MSG_MAP_DESC *msg = reinterpret_cast<NAV_MSG_MAP_DESC *>(pData);
+            NAV_MSG_MAP_DESC *msg = MessagePayloadView<NAV_MSG_MAP_DESC>(pData);
             memcpy(&m_ui.m_viewMap, &msg->m_desc, sizeof(m_ui.m_viewMap));
             return 0;
         }
@@ -147,13 +147,13 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
             {
                 if (m_ui.m_currentShip)
                 {
-                    float hourValue = DwordToFloat(m_ui.m_currentShip->m_date.m_hour);
+                    float hourValue = DwordToFloat(m_ui.m_currentShip->m_date.m_time.m_hour);
                     dword sunId = m_api->FindEntityByName(sunEntityName, 0);
                     m_api->Send_Message(MSG_ENGINE_SET_DATA, sunId, -1, eventFormatFfl, (double)hourValue, 1.0, -1);
                 }
                 return 0;
             }
-            NAV_MSG_COMBAT *msg = reinterpret_cast<NAV_MSG_COMBAT *>(pData);
+            NAV_MSG_COMBAT *msg = MessagePayloadView<NAV_MSG_COMBAT>(pData);
             NAV_COMBAT_ARGS combat = msg->m_args;
             m_map.m_combatState = 2004;
             m_ui.m_fantomCount = 0;
@@ -203,7 +203,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
             UpdateGame(combat);
             if (m_ui.m_currentShip)
             {
-                float hourValue = DwordToFloat(m_ui.m_currentShip->m_date.m_hour);
+                float hourValue = DwordToFloat(m_ui.m_currentShip->m_date.m_time.m_hour);
                 dword sunId = m_api->FindEntityByName(sunEntityName, 0);
                 m_api->Send_Message(MSG_ENGINE_SET_DATA, sunId, -1, eventFormatFfl, (double)hourValue, 1.0, -1);
             }
@@ -218,7 +218,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
             }
             if (m_ui.m_currentShip)
             {
-                dword hour = m_ui.m_currentShip->m_date.m_hour;
+                dword hour = m_ui.m_currentShip->m_date.m_time.m_hour;
                 if (hour >= 5 && hour <= 9)
                     strcpy(m_world.m_statusText, "Sr");
             }
@@ -230,7 +230,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
         }
         case MSG_NAVIGATOR_SET_SKY_EVENT:
         {
-            NAV_MSG_SKY_EVENT *msg = reinterpret_cast<NAV_MSG_SKY_EVENT *>(pData);
+            NAV_MSG_SKY_EVENT *msg = MessagePayloadView<NAV_MSG_SKY_EVENT>(pData);
             dword length = msg->m_reserved;
             memcpy(&m_map.m_skyEvent, &msg->m_event, sizeof(m_map.m_skyEvent));
             int planeId = (int)m_api->FindEntityByName("plane", 0);
@@ -242,7 +242,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
         {
             if (m_map.m_waypointCount >= 32)
                 return 2;
-            NAV_MSG_WAYPOINT *msg = reinterpret_cast<NAV_MSG_WAYPOINT *>(pData);
+            NAV_MSG_WAYPOINT *msg = MessagePayloadView<NAV_MSG_WAYPOINT>(pData);
             m_map.m_waypoints[m_map.m_waypointCount].id = msg->m_id;
             m_map.m_waypoints[m_map.m_waypointCount].m_to = msg->m_to;
             m_map.m_waypointTarget = msg->m_from;
@@ -252,7 +252,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
         }
         case MSG_NAVIGATOR_SET_MAP_SCALE:
         {
-            NAV_MSG_FLOAT *msg = reinterpret_cast<NAV_MSG_FLOAT *>(pData);
+            NAV_MSG_FLOAT *msg = MessagePayloadView<NAV_MSG_FLOAT>(pData);
             memcpy(&m_map.m_mapScaleFactor, &msg->m_value, sizeof(m_map.m_mapScaleFactor));
             if (m_map.m_mapScaleFactor < 0.0f)
                 m_map.m_mapScaleFactor = 0.0f;
@@ -265,7 +265,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
             return 0;
         case MSG_NAVIGATOR_SET_SHIP_POSITION:
         {
-            NAV_MSG_TARGET_POS *msg = reinterpret_cast<NAV_MSG_TARGET_POS *>(pData);
+            NAV_MSG_TARGET_POS *msg = MessagePayloadView<NAV_MSG_TARGET_POS>(pData);
             int id = msg->m_id;
             locate = msg->m_pos;
             SHIP *e = (SHIP *)m_api->GetEntity((dword)id);
@@ -288,7 +288,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
         }
         case MSG_NAVIGATOR_SET_TARGET:
         {
-            NAV_MSG_ID *msg = reinterpret_cast<NAV_MSG_ID *>(pData);
+            NAV_MSG_ID *msg = MessagePayloadView<NAV_MSG_ID>(pData);
             int count = m_map.m_targetCount;
             int id = msg->m_id;
             int found = 0;
@@ -369,7 +369,7 @@ target_found:
         }
         case MSG_NAVIGATOR_SET_CANNON:
         {
-            NAV_MSG_ID *msg = reinterpret_cast<NAV_MSG_ID *>(pData);
+            NAV_MSG_ID *msg = MessagePayloadView<NAV_MSG_ID>(pData);
             m_ui.m_selectedAmmoType = msg->m_id;
             if (m_ui.m_currentShip)
                 SelectAmmo(m_ui.m_currentShip->m_ship.m_ammoName);
@@ -377,7 +377,7 @@ target_found:
         }
         case MSG_CANNON_SET_AMMO:
         {
-            NAV_MSG_AMMO *msg = reinterpret_cast<NAV_MSG_AMMO *>(pData);
+            NAV_MSG_AMMO *msg = MessagePayloadView<NAV_MSG_AMMO>(pData);
             SelectAmmo(msg->m_name);
             return 0;
         }

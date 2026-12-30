@@ -319,3 +319,15 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x10008f6e` ___crtGetStringTypeA, `0x1000aa7e` ___crtLCMapStringA.
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: zombi: acc 99.06->98.67 (d=-0.39) rows=47->47 fc=42->42 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x10001930 match ZOMBI::ProcessMessage(unsigned char *):0.9849->ZOMBI::ProcessMessage(unsigned char *):0.8196
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **99.06%**, Progress **99.06%**, Implemented **42/42**; rows vs `baseline-batchG`: no score regression.
+- `ZOMBI::ProcessMessage` uses the fully typed cursor API (`SetPosition`, `PeekWord`, `SkipWords`, `PeekBytes`, `SkipBytes`) and matches the reference at 0.984916. Root cause of the earlier 0.819615 drop: `message_cursor.h` was parsed while `#pragma optimize("w", off)` was active, so its inline methods inherited the w-off state; moving `#include "message_cursor.h"` after the existing `#pragma optimize("w", on)` immediately before `ProcessMessage` restores the reference codegen for the typed API while keeping all earlier w-off functions (including `Init`) at baseline.

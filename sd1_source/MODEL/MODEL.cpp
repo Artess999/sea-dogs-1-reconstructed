@@ -72,14 +72,15 @@ long MODEL::ProcessMessage(LPBYTE pData)
     if (!pData)
         return 0;
 
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
     switch (head.type)
     {
         case MSG_MODEL_LOAD:
         {
-            cursor.words += 2;
+            cursor.SkipWords(2);
 
             if (m_handle >= 0)
             {
@@ -88,7 +89,7 @@ long MODEL::ProcessMessage(LPBYTE pData)
                 m_flags &= ~2;
             }
 
-            if ((m_handle = m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, (const char *)cursor.words)) >= 0)
+            if ((m_handle = m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, cursor.PeekText())) >= 0)
             {
                 m_flags |= 2;
                 m_radius = m_service->GetBounds(m_handle, m_boundsB.v, m_boundsA.v);
@@ -99,15 +100,15 @@ long MODEL::ProcessMessage(LPBYTE pData)
         }
         case MSG_MODEL_SET_TRANSFORM:
         {
-            cursor.words += 1;
-            m_pos.x = cursor.floats[0];
-            m_pos.y = cursor.floats[1];
-            m_pos.z = cursor.floats[2];
+            cursor.SkipWords(1);
+            m_pos.x = cursor.PeekFloat(0);
+            m_pos.y = cursor.PeekFloat(1);
+            m_pos.z = cursor.PeekFloat(2);
 
-            cursor.words += 4;
-            m_dir.x = cursor.floats[0];
-            m_dir.y = cursor.floats[1];
-            m_dir.z = cursor.floats[2];
+            cursor.SkipWords(4);
+            m_dir.x = cursor.PeekFloat(0);
+            m_dir.y = cursor.PeekFloat(1);
+            m_dir.z = cursor.PeekFloat(2);
             return 0;
         }
         default:

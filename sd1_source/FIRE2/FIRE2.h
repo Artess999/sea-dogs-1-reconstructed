@@ -25,7 +25,7 @@ public:
     long m_ready;
     long m_frame;
     long m_generation;
-    long m_clock;
+    long m_time;
     float m_height;
     VAPI *m_api;
     SERVICE *m_service;

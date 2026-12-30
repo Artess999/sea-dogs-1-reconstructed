@@ -955,3 +955,23 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   behaviour in the original code and can miss a matching tag when the adjacent byte is not zero.
 - Reconstruction status: preserved verbatim by explicit user decision (original `_strcmpi`
   behaviour restored; `BLOOD::Spawn` reccmp matching 0.909524, Blood 99.13%).
+
+### 53. `GAME_DATE::Format` accepts month 12 and indexes past 12-entry `g_monthNames` (`CORE`, `0x1000DEC0`)
+
+- Source: `sd1_source/CORE/c_idf.cpp:387-389`:
+  `if (m_time.m_month < 1 || m_time.m_month > 12) m_time.m_month = 1;`
+  and `wsprintfA(buffer, "%s %d, %d, %d.%d", g_monthNames[m_time.m_month], ...)`
+  (the reference literal `0xC` is written as `12`).
+- Reference `ref/rea/ida/CORE/asm/1000DEC0.asm` (`0x1000DEC8..0x1000DEF6`):
+  `mov eax, [ecx+44h]; cmp eax, 1; jb ...; cmp eax, 0Ch; jbe ...` then
+  `mov ecx, [ecx+44h]` and `mov eax, off_1001A66C[ecx*4] ; "January"`, passed to
+  `wsprintfA` as `%s`.
+- Reference `ref/MODULES/CORE.dll` table at `0x1001A66C` contains exactly 12 pointers
+  (`January`..`December`, indices 0..11; strings start at `0x1001A69C`). `m_month == 12`
+  passes the `<= 12` check and reads index 12 at `0x1001A69C`, the ASCII bytes
+  `"Janu"` (`0x756E614A`) interpreted as a pointer, which `wsprintfA("%s")` dereferences
+  (invalid address / access violation). Additionally the 0-based table is indexed with
+  a 1-based month, so valid months 1..11 display the next month's name (month 1 shows
+  `February`; month 12 crashes).
+- Reconstruction status: preserved to match `ref/` (the current source keeps the same
+  check and indexing; only `0xCu` is cleaned up to decimal `12`).

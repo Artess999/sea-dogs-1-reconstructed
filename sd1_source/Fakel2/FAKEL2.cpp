@@ -77,7 +77,7 @@ BOOL FAKEL2::Init(void *api)
         return 0;
 
     m_frame = 0;
-    m_clock = 0;
+    m_time = 0;
     unk_170 = 0.0f;
     m_alive = 0;
     m_node = null;
@@ -201,10 +201,10 @@ long FAKEL2::ProcessMessage(LPBYTE pData)
 
 long FAKEL2::Execute(dword delta)
 {
-    m_clock += delta;
-    if (m_clock >= 100)
+    m_time += delta;
+    if (m_time >= 100)
     {
-        m_clock = 0;
+        m_time = 0;
         if (++m_frame >= 16)
             m_frame = 0;
     }

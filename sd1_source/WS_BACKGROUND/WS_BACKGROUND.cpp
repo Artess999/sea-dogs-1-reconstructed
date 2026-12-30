@@ -223,37 +223,38 @@ long WS_BACKGROUND::ProcessMessage(LPBYTE pData)
         return -1;
 
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     switch (msg.type)
     {
         case MSG_XWINDOWS_SET_ENABLED:
-            m_enabled = *cursor.words;
+            m_enabled = cursor.PeekWord();
             break;
 
         case MSG_XWINDOWS_SET_ALTERNATE_TEXTURE:
-            if (*cursor.words == 0)
+            if (cursor.PeekWord() == 0)
                 m_altTexture = 0;
             else
                 m_altTexture = 1;
             break;
 
         case MSG_XWINDOWS_SET_FLAGS:
-            m_flags = *cursor.words;
+            m_flags = cursor.PeekWord();
             break;
 
         case MSG_XWINDOWS_SET_AREA:
-            m_area = cursor.rectPayload->rect;
+            m_area = cursor.PeekPayloadRect();
             QuadBand();
             break;
 
         case MSG_XWINDOWS_SET_SCALE:
-            m_k = cursor.floats[0];
+            m_k = cursor.PeekFloat(0);
             break;
 
         case MSG_XWINDOWS_SET_RECT:
         {
-            m_area = cursor.rectPayload->rect;
+            m_area = cursor.PeekPayloadRect();
 
             long size[2];
             m_api->GetScreenSize(size);
@@ -270,34 +271,35 @@ long WS_BACKGROUND::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_TEXT:
         {
-            long len = (long)*cursor.words++;
+            long len = (long)cursor.PeekWord();
+            cursor.SkipWords(1);
 
             if (len >= 0x104)
                 len = 0x103;
 
             memset(m_text, 0, sizeof(m_text));
-            memcpy(m_text, cursor.text, len);
+            memcpy(m_text, cursor.PeekText(), len);
 
             m_textOn = 1;
             break;
         }
 
         case MSG_XWINDOWS_SET_TEXTURE:
-            if ((long)*cursor.words > 0)
-                m_texture0 = m_service->LoadTextureResource((dword)cursor.text + 4);
+            if ((long)cursor.PeekWord() > 0)
+                m_texture0 = m_service->LoadTextureResource((dword)cursor.PeekText(4));
             break;
 
         case MSG_XWINDOWS_SET_BORDER_TEXTURE:
-            if ((long)*cursor.words > 0)
-                m_border = m_service->LoadTextureResource((dword)cursor.text + 4);
+            if ((long)cursor.PeekWord() > 0)
+                m_border = m_service->LoadTextureResource((dword)cursor.PeekText(4));
             break;
 
         case MSG_XWINDOWS_SET_NOTIFY_TARGET:
-            m_level = *cursor.words;
+            m_level = cursor.PeekWord();
             break;
 
         case MSG_XWINDOWS_SET_FONT:
-            m_font = cursor.words[1];
+            m_font = cursor.PeekWord(1);
             break;
     }
 

@@ -153,3 +153,15 @@ count (3 weak: `0x10001ab8`, `0x10001edc`, a CRT helper). `structure_audit.py`
 in the module range `0x10001000..0x10002010` finds only the three table spans
 above (`0x10001ab5` padding 3, `0x10001acf` unclassified 1, `0x10001ed9`
 padding 3) and no strong structure-only start.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: WS_EDITSTRING: acc 99.91->99.75 (d=-0.16) rows=20->20 fc=18->18 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x100016d0 match WS_EDITSTRING::ProcessMessage(unsigned char *):1.0000->WS_EDITSTRING::ProcessMessage(unsigned char *):0.9710
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **99.91%**, Progress **99.91%**, Implemented **18/18**; rows vs `baseline-batchG`: no score regression.
+- `WS_EDITSTRING::ProcessMessage` restored by keeping the `memcpy(&m_scale, cursor.PeekBytes(), sizeof(m_scale))` bit copy; row matches baseline.

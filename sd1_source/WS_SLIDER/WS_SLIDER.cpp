@@ -294,31 +294,33 @@ long WS_SLIDER::ProcessMessage(LPBYTE pData)
         return -1;
 
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     switch ((long)msg.type)
     {
         case MSG_ENGINE_SET_PARAMETER:
         {
-            long value = (long)*cursor.words++;
+            long value = (long)cursor.PeekWord();
+            cursor.SkipWords(1);
             if ((dword)(msg.id - 16) > 4)
             {
-                m_min = (long)cursor.words[0];
-                m_max = (long)cursor.words[1];
+                m_min = (long)cursor.PeekWord(0);
+                m_max = (long)cursor.PeekWord(1);
             }
             SetValue(value);
             return 0;
         }
 
         case MSG_XWINDOWS_SET_FLAGS:
-            m_flags = *cursor.words;
+            m_flags = cursor.PeekWord();
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_child, m_id, "l", m_flags);
             SetText();
             return 0;
 
         case MSG_XWINDOWS_SET_RECT:
-            m_fillRect = cursor.rectPayload->rect;
-            m_rect = cursor.rectPayload->rect;
+            m_fillRect = cursor.PeekPayloadRect();
+            m_rect = cursor.PeekPayloadRect();
 
             m_rect.left = m_rect.left * (float)m_width + m_width * 0.00875;
             m_rect.right = m_rect.right * (float)m_width - m_width * 0.00875;
@@ -332,13 +334,14 @@ long WS_SLIDER::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_TEXT:
         {
-            long len = (long)*cursor.words++;
+            long len = (long)cursor.PeekWord();
+            cursor.SkipWords(1);
 
             if (len >= 0x104)
                 len = 0x103;
 
             memset(text, 0, 0x104);
-            memcpy(text, cursor.text, len);
+            memcpy(text, cursor.PeekText(), len);
 
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_child, m_id, "s", strlen(text) + 1, text);
 
@@ -347,8 +350,8 @@ long WS_SLIDER::ProcessMessage(LPBYTE pData)
         }
 
         case MSG_XWINDOWS_SET_NOTIFY_TARGET:
-            m_notifyId = cursor.words[0];
-            m_notifyOwner = cursor.pointers[1];
+            m_notifyId = cursor.PeekWord(0);
+            m_notifyOwner = cursor.PeekPointer(1);
             return 0;
 
         case MSG_XWINDOWS_GET_VALUE:

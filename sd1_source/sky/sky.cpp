@@ -210,26 +210,35 @@ long SKY::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     if (head.type == MSG_ENGINE_SET_DATA)
     {
-        m_texelScale = *cursor.floats++;
-        m_phaseSpeed = *cursor.floats++;
-        dword rangeLowPacked = *cursor.words++;
-        m_colorPacked = *cursor.words++;
+        m_texelScale = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        m_phaseSpeed = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        dword rangeLowPacked = cursor.PeekWord();
+        cursor.SkipWords(1);
+        m_colorPacked = cursor.PeekWord();
+        cursor.SkipWords(1);
         m_rangeLow = rangeLowPacked >> 24;
         m_redScale = (m_colorPacked >> 16) & 0xFF;
         m_greenScale = (m_colorPacked >> 8) & 0xFF;
         m_blueScale = m_colorPacked & 0xFF;
-        m_rangeHigh = (*cursor.words++) >> 24;
-        m_color = *cursor.words++;
+        m_rangeHigh = (cursor.PeekWord()) >> 24;
+        cursor.SkipWords(1);
+        m_color = cursor.PeekWord();
+        cursor.SkipWords(1);
         m_randomEnabled = ((long)m_color >> 24) & 1;
         m_color &= 0xFFFFFF;
-        m_light.x = *cursor.floats++;
-        m_light.y = *cursor.floats++;
-        m_exponent = cursor.floats[1];
-        m_light.z = *cursor.floats;
+        m_light.x = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        m_light.y = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        m_exponent = cursor.PeekFloat(1);
+        m_light.z = cursor.PeekFloat();
 
         float invLength = 1.0f / (float)sqrt(m_light.x * m_light.x + m_light.y * m_light.y + m_light.z * m_light.z);
 

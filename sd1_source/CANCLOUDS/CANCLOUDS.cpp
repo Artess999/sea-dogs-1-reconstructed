@@ -83,22 +83,26 @@ long CANCLOUDS::ProcessMessage(LPBYTE pData)
     if (!pData)
         return 0;
 
-    CANCLOUDS_HEAD_STORAGE header;
-    header.head = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    MESSAGE_PAYLOAD_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
-    if (header.head.type == MSG_ENGINE_SET_DATA)
+    if (head.type == MSG_ENGINE_SET_DATA)
     {
-        m_offsetX = *cursor.floats++;
-        m_offsetY = *cursor.floats++;
-        m_offsetZ = *cursor.floats++;
+        m_offsetX = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        m_offsetY = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        m_offsetZ = cursor.PeekFloat();
+        cursor.SkipWords(1);
 
-        float radius = cursor.floats[0];
-        header.fields.angle = cursor.floats[1];
+        CLOUDS_ORIENTATION angles;
+        angles.radius = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        angles.angle = cursor.PeekFloat();
 
-        m_directionX = (float)sin(header.fields.angle) * (float)cos(radius);
-        m_directionY = -(float)sin(radius);
-        m_directionZ = (float)cos(header.fields.angle) * (float)cos(radius);
+        m_directionX = (float)sin(angles.angle) * (float)cos(angles.radius);
+        m_directionY = -(float)sin(angles.radius);
+        m_directionZ = (float)cos(angles.angle) * (float)cos(angles.radius);
 
         if (m_node)
         {

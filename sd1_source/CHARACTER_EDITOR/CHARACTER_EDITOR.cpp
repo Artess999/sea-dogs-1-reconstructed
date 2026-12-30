@@ -113,19 +113,20 @@ long CHARACTER_EDITOR::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     switch (head.type)
     {
         case MSG_XWINDOWS_NOTIFY_ACTION:
         {
-            dword menuItem = *cursor.words;
-            cursor.words += 2;
+            dword menuItem = cursor.PeekWord();
+            cursor.SkipWords(2);
 
             if (head.command == (dword)m_charList)
             {
-                cursor.words += 1;
-                strcpy(m_name, cursor.text);
+                cursor.SkipWords(1);
+                strcpy(m_name, cursor.PeekText());
                 BuildMenu();
                 LoadCharacter(m_name);
                 return 0;
@@ -195,8 +196,8 @@ long CHARACTER_EDITOR::ProcessMessage(LPBYTE pData)
             }
             if (head.command == (dword)m_rightList)
             {
-                cursor.words += 1;
-                strcpy(m_values[m_page], cursor.text);
+                cursor.SkipWords(1);
+                strcpy(m_values[m_page], cursor.PeekText());
                 if (m_page == 5)
                 {
                     wsprintfA(g_textBuffer, "CHARACTERS\\%s", m_values[m_page]);
@@ -208,7 +209,7 @@ long CHARACTER_EDITOR::ProcessMessage(LPBYTE pData)
         }
 
         case MSG_ADDRESS_MAKER_ADDRESS_RESULT:
-            memcpy(&m_islandInfo, cursor.words + 1, sizeof(m_islandInfo));
+            memcpy(&m_islandInfo, cursor.PeekBytes(sizeof(dword)), sizeof(m_islandInfo));
             BuildFields(0);
             return 0;
     }

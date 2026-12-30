@@ -349,7 +349,7 @@ const char *IDF::FindField(int index, const char *fieldName)
 
 GAME_DATE::GAME_DATE()
 {
-    memset(&m_milliseconds, 0, 0x18);
+    memset(&m_time, 0, sizeof(m_time));
     memset(m_divisors, 0, sizeof(m_divisors));
     memset(m_resets, 0, sizeof(m_resets));
     m_divisors[0] = 60000;
@@ -372,20 +372,21 @@ GAME_DATE::GAME_DATE()
 
 void GAME_DATE::Set(int year, int month, int day, int hour, int minute)
 {
-    m_minute = minute;
-    m_hour = hour;
-    m_day = day;
-    m_milliseconds = 0;
-    m_month = month;
-    m_year = year;
+    m_time.m_minute = minute;
+    m_time.m_hour = hour;
+    m_time.m_day = day;
+    m_time.m_milliseconds = 0;
+    m_time.m_month = month;
+    m_time.m_year = year;
 }
 
 void GAME_DATE::Format(char *buffer)
 {
     if (buffer)
     {
-        if (m_month < 1 || m_month > 0xCu)
-            m_month = 1;
-        wsprintfA(buffer, "%s %d, %d, %d.%d", g_monthNames[m_month], m_day, m_year, m_hour, m_minute);
+        if (m_time.m_month < 1 || m_time.m_month > 12)
+            m_time.m_month = 1;
+        wsprintfA(buffer, "%s %d, %d, %d.%d", g_monthNames[m_time.m_month], m_time.m_day, m_time.m_year, m_time.m_hour,
+                  m_time.m_minute);
     }
 }

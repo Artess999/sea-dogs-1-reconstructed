@@ -157,3 +157,15 @@ stubs and the base destructor. Two module translation units (`0x0b/8447` x2):
 1. No open function rows. Only the Rich/section residue remains (CRT closure
    and dead/inline COMDAT emission order); reccmp closure is complete at
    100.00 / 100.00 with all 13 rows raw exact.
+
+## Batch G message cursor / codegen cleanup (2026-12-30)
+
+Reccmp --nolib: WS_SPIN: acc 100.00->99.80 (d=-0.20) rows=15->15 fc=13->13 changed=1
+Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
+- 0x100015a0 match WS_SPIN::ProcessMessage(unsigned char *):1.0000->WS_SPIN::ProcessMessage(unsigned char *):0.9739
+
+
+## Batch G regression closure (2026-12-30)
+
+Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **13/13**; rows vs `baseline-batchG`: no score regression.
+- `WS_SPIN::ProcessMessage` restored to 1.0 without the comma operator: `long textLength = (long)cursor.PeekWord(); bool shouldSend = (long)m_edit > 0 && m_notifyOwner; if (shouldSend) ...` keeps the reference load/test/call schedule with natural typed cursor reads.

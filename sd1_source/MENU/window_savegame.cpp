@@ -170,9 +170,9 @@ BOOL SaveGameWindow::RefreshFileList()
         strcpy(m_files[m_count].description, "Open sea");
     }
 
-    sprintf(m_files[m_count].name, "%s. %d %s", m_files[m_count].description, g_gameObject->m_date.m_day,
-            g_monthNames[g_gameObject->m_date.m_month]);
-    sprintf(Buffer, "\n%d %s\n", g_gameObject->m_date.m_day, g_monthNames[g_gameObject->m_date.m_month]);
+    sprintf(m_files[m_count].name, "%s. %d %s", m_files[m_count].description, g_gameObject->m_date.m_time.m_day,
+            g_monthNames[g_gameObject->m_date.m_time.m_month]);
+    sprintf(Buffer, "\n%d %s\n", g_gameObject->m_date.m_time.m_day, g_monthNames[g_gameObject->m_date.m_time.m_month]);
     strcat(m_files[m_count].description, Buffer);
 
     int shot = (int)VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_GET_SCREENSHOT, 5, 0, 0);

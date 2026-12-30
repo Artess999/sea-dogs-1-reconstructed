@@ -5,7 +5,7 @@
 
 GAME_DATE::GAME_DATE()
 {
-    memset(&m_milliseconds, 0, 0x18);
+    memset(&m_time, 0, sizeof(m_time));
     memset(m_divisors, 0, sizeof(m_divisors));
     memset(m_resets, 0, sizeof(m_resets));
 
@@ -114,7 +114,7 @@ void *PLAYER::SerializeData(int *size)
     cursor += 10;
     memcpy(cursor, &m_rig, sizeof(m_rig));
     cursor += sizeof(m_rig) / sizeof(dword);
-    memcpy(cursor, &m_date.m_milliseconds, 6 * sizeof(dword));
+    memcpy(cursor, &m_date.m_time.m_milliseconds, 6 * sizeof(dword));
     cursor += 6;
     memcpy(cursor, &m_block, sizeof(m_block));
     cursor += sizeof(m_block) / sizeof(dword);
@@ -152,7 +152,7 @@ int PLAYER::DeserializeData(void *data)
     cursor += 10;
     memcpy(&m_rig, cursor, sizeof(m_rig));
     cursor += sizeof(m_rig) / sizeof(dword);
-    memcpy(&m_date.m_milliseconds, cursor, 6 * sizeof(dword));
+    memcpy(&m_date.m_time.m_milliseconds, cursor, 6 * sizeof(dword));
     cursor += 6;
     memcpy(&m_block, cursor, sizeof(m_block));
     cursor += sizeof(m_block) / sizeof(dword);

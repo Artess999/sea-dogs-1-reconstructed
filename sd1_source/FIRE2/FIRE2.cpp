@@ -96,7 +96,7 @@ BOOL FIRE2::Init(void *api)
     m_height = 0.07f;
     m_textureSelector = 0;
     m_ready = 0;
-    m_clock = 0;
+    m_time = 0;
     m_generation = 0;
     m_frame = 0;
     return 1;
@@ -135,13 +135,17 @@ long FIRE2::ProcessMessage(LPBYTE pData)
         return -1;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
 
     if (head.type == MSG_ENGINE_SET_DATA)
     {
-        m_pos.x = *cursor.floats++;
-        m_pos.y = *cursor.floats++;
-        m_pos.z = *cursor.floats++;
+        m_pos.x = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        m_pos.y = cursor.PeekFloat();
+        cursor.SkipWords(1);
+        m_pos.z = cursor.PeekFloat();
+        cursor.SkipWords(1);
 
         m_dir.x = 0.0f;
         m_dir.y = 1.0f;
@@ -172,11 +176,11 @@ long FIRE2::Execute(dword delta)
     if (!m_ready)
         return -1;
 
-    m_clock += (long)delta;
+    m_time += (long)delta;
 
-    if (m_clock >= 100)
+    if (m_time >= 100)
     {
-        m_clock = 0;
+        m_time = 0;
 
         if (++m_frame >= 16)
         {

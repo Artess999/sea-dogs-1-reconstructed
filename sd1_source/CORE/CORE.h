@@ -240,26 +240,20 @@ struct CORE_WORLD_TABLE
 
 extern CORE_WORLD_TABLE g_worldTable;
 
+union CORE_PACKET_FIELD
+{
+    dword value;
+    PLAYER *player;
+};
+
 struct CORE_PACKET
 {
     dword id;
     dword command;
     dword source;
     PLAYER *dialogPlayer;
-    dword argument;
-
-    union
-    {
-        char data[1];
-        PLAYER *player;
-        PLAYER_LOCATION location;
-    };
-};
-
-union CORE_PACKET_FIELD
-{
-    dword value;
-    PLAYER *player;
+    CORE_PACKET_FIELD argument;
+    CORE_PACKET_FIELD payload;
 };
 
 struct CORE_UI_NODE;

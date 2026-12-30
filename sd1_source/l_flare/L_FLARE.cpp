@@ -272,17 +272,18 @@ long L_FLARE::ProcessMessage(LPBYTE pData)
     if (!pData)
         return -1;
 
-    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor;
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
     if (head.type == MSG_ENGINE_SET_DATA)
     {
-        cursor.words++;
-        m_sun.x = cursor.floats[0];
-        cursor.words++;
+        cursor.SkipWords(1);
+        m_sun.x = cursor.PeekFloat(0);
+        cursor.SkipWords(1);
         m_sunValid = 1;
-        m_sun.y = cursor.floats[0];
-        m_sun.z = cursor.floats[1];
+        m_sun.y = cursor.PeekFloat(0);
+        m_sun.z = cursor.PeekFloat(1);
     }
     return 1;
 }
