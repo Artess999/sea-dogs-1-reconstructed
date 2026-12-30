@@ -109,27 +109,27 @@ int PLAYER::FleetAssign(PLAYER *other)
     if (!other)
         return 3;
 
-    int index = other->m_slot;
+    int index = other->m_slotBlock.m_slot;
     if (index < 0 || index >= 6)
         return -1;
 
-    PLAYER *old = m_slots[index];
+    PLAYER *old = m_slotBlock.m_slots[index];
     if (old)
     {
         int found = -1;
         for (int i = 0; i < 6; ++i)
         {
-            if (m_slots[i] == old)
+            if (m_slotBlock.m_slots[i] == old)
             {
                 found = i;
                 break;
             }
         }
         if (found >= 0)
-            m_slots[found] = 0;
+            m_slotBlock.m_slots[found] = 0;
     }
 
-    m_slots[index] = other;
+    m_slotBlock.m_slots[index] = other;
     other->m_profile.m_location.m_type = PLAYER_LOCATION_TYPE_VOID;
     return 0;
 }
@@ -147,8 +147,8 @@ int PLAYER::GetSkill(int index)
         result = m_block.m_stats[index];
         for (int i = 0; i < 6; ++i)
         {
-            if (m_slots[i])
-                result += m_slots[i]->m_block.m_stats[index];
+            if (m_slotBlock.m_slots[i])
+                result += m_slotBlock.m_slots[i]->m_block.m_stats[index];
         }
         result -= m_block.m_level;
         if (result < 0)

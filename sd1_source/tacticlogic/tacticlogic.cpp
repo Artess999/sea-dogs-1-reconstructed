@@ -391,7 +391,6 @@ int TACTICLOGIC::LoadNames()
 {
     int i = 0;
     int j;
-    char *dst;
     const char *name;
     int count;
 
@@ -404,14 +403,12 @@ int TACTICLOGIC::LoadNames()
     m_goodsCount = count;
     if (count > 0)
     {
-        dst = &g_goods[0][0];
         do
         {
             name = m_idf.FindField(i, "name");
             if (name)
-                strcpy(dst, name);
+                strcpy(g_goods[i], name);
             ++i;
-            dst += 32;
         } while (i < count);
     }
     m_idf.Close();
@@ -424,14 +421,12 @@ int TACTICLOGIC::LoadNames()
     j = 0;
     if (count > 0)
     {
-        dst = &g_items[0][0];
         do
         {
             name = m_idf.FindField(j, "name");
             if (name)
-                strcpy(dst, name);
+                strcpy(g_items[j], name);
             ++j;
-            dst += 32;
         } while (j < count);
     }
     m_idf.Close();
@@ -460,7 +455,7 @@ int TACTICLOGIC::LoadShips()
         {
             FILE *file;
             *shipSlot = new PLAYER;
-            (*shipSlot)->SetTables(g_goods, g_items);
+            (*shipSlot)->SetTables((void *)g_goods, (void *)g_items);
             if (!*shipSlot)
                 return 0;
             (*shipSlot)->m_state = 3;
@@ -505,7 +500,7 @@ int TACTICLOGIC::LoadShips()
         {
             FILE *file;
             *shipSlot = new PLAYER;
-            (*shipSlot)->SetTables(g_goods, g_items);
+            (*shipSlot)->SetTables((void *)g_goods, (void *)g_items);
             if (!*shipSlot)
                 return 0;
             sprintf(Buffer, "RESOURCE\\SHIPS\\%s", shipName);

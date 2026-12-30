@@ -649,7 +649,7 @@ bool SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
         if (iam->m_ship.m_hullCur == 0)
         {
             if ((byte)iam->m_state & 2)
-                iam->m_unk_08C = (dword)enemy;
+                iam->m_pointers.m_flagship = enemy;
 
             Sink(iam);
 

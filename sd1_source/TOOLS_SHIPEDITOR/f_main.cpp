@@ -89,7 +89,7 @@ BOOL SHIP_EDITOR::Init(void *api)
     memset(&g_shipEditorState.m_shipSkills, 0, sizeof(g_shipEditorState.m_shipSkills));
 
     LoadNameTables();
-    g_shipEditorState.SetTables(g_goods, g_items);
+    g_shipEditorState.SetTables((void *)g_goods, (void *)g_items);
     BuildUI();
     return 1;
 }

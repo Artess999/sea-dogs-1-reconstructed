@@ -223,7 +223,7 @@ void RansackShipExchange::Show()
     m_takePrizeFlag = 0;
     PLAYER *current = g_ownShip;
     BOOL enablePrize = 1;
-    if (!current->m_prizeShip)
+    if (!current->m_slotBlock.m_slots[0])
         enablePrize = 0;
     if (current->m_ship.m_minCrew + g_targetShip->m_ship.m_minCrew
         > current->m_ship.m_crewCur + g_targetShip->m_ship.m_crewCur)
@@ -388,9 +388,10 @@ int RansackShipExchange::SwapShips()
         targetCount += currentCount - remainingCurrent;
     }
 
-    PLAYER_SHIP_EXTRAS tempExtras = g_ownShip->m_shipExtras;
-    g_ownShip->m_shipExtras = g_targetShip->m_shipExtras;
-    g_targetShip->m_shipExtras = tempExtras;
+    PLAYER_BORT tempBorts[5];
+    memcpy(tempBorts, g_ownShip->m_borts, sizeof(tempBorts));
+    memcpy(g_ownShip->m_borts, g_targetShip->m_borts, sizeof(tempBorts));
+    memcpy(g_targetShip->m_borts, tempBorts, sizeof(tempBorts));
 
     PLAYER_SHIP temp4D4 = g_ownShip->m_ship;
     g_ownShip->m_ship = g_targetShip->m_ship;
@@ -622,22 +623,22 @@ void __fastcall RansackShipExchangeButtonNotify(CButton *button, RansackShipExch
                         {
                             GAME_ENTITY *component = reinterpret_cast<GAME_ENTITY *>(self->m_host->GetEntity(ids[i]));
                             if (component)
-                                component->m_owner = g_ownShip->m_prizeShip;
+                                component->m_owner = g_ownShip->m_slotBlock.m_slots[0];
                         }
                     }
 
-                    PLAYER *prize = g_ownShip->m_prizeShip;
+                    PLAYER *prize = g_ownShip->m_slotBlock.m_slots[0];
                     g_clearTargetHullOnExit = 0;
                     prize->m_state = 3;
                     prize->m_ship = g_targetShip->m_ship;
                     prize->m_rig = g_targetShip->m_rig;
-                    prize->m_shipExtras = g_targetShip->m_shipExtras;
+                    memcpy(prize->m_borts, g_targetShip->m_borts, sizeof(prize->m_borts));
 
                     self->m_buttonSlots[6].m_widget->SetEnabledState(0);
 
-                    g_targetShip = g_ownShip->m_prizeShip;
+                    g_targetShip = g_ownShip->m_slotBlock.m_slots[0];
                     g_targetShip->m_profile.m_nodeHandle = targetId;
-                    g_targetShip->m_slot = 0;
+                    g_targetShip->m_slotBlock.m_slot = 0;
                     g_ownShip->RemoveSlot(g_targetShip);
                     g_ownShip->AddShip(g_targetShip);
 

@@ -137,11 +137,11 @@ long FORT::ProcessMessage(LPBYTE pData)
 
                 for (slot = 0; slot < 16; ++slot)
                 {
-                    if (!m_owner->m_rig.m_targets[slot])
+                    if (!m_owner->m_rig.m_rigDamage[slot])
                         continue;
 
-                    if (!UpdateTarget(m_owner->m_rig.m_targets[slot], slot))
-                        m_owner->m_rig.m_targets[slot] = 0;
+                    if (!UpdateTarget(m_owner->m_rig.m_rigDamage[slot], slot))
+                        m_owner->m_rig.m_rigDamage[slot] = 0;
                     else
                         hasRemainingTarget = 1;
                 }

@@ -60,7 +60,7 @@ long ISLAND::Execute(dword delta)
         return 0;
 
     if ((activeFort->m_profile.m_nation == worldFort->m_profile.m_nation
-         || worldFort->m_pointers.m_teamFlags[activeFort->m_profile.m_nation] != MARQUE_HOSTILE)
+         || worldFort->m_pointers.m_pMarqueStates[activeFort->m_profile.m_nation] != MARQUE_HOSTILE)
         && !(worldFort->m_pointers.m_stateFlags & 0x10))
     {
         worldFort->m_pointers.m_stateFlags |= 2;
@@ -182,7 +182,7 @@ void ISLAND::LoadContext(char *name)
     if (!fortContext)
     {
         m_owner = 0;
-        ISLAND_SCRIPT_LIST *scriptList = (ISLAND_SCRIPT_LIST *)m_worldFort->m_pointers.m_scriptList;
+        ISLAND_SCRIPT_LIST *scriptList = (ISLAND_SCRIPT_LIST *)m_worldFort->m_pointers.m_pWorldTable;
         if (scriptList)
         {
             int scriptIndex = 0;
@@ -226,9 +226,9 @@ void ISLAND::LoadContext(char *name)
         m_fortIndex = fortContext->m_profile.m_nation;
         if (!fortContext->m_rig.m_unk_7EC & 1)
         {
-            memset(fortContext->m_rig.m_targets, 0, 0x40);
-            memset(fortContext->m_ship.m_hullDamage, 0, 0x40);
-            memset(fortContext->m_unk_14C, 0, 0x20);
+            memset(fortContext->m_rig.m_rigDamage, 0, sizeof(fortContext->m_rig.m_rigDamage));
+            memset(fortContext->m_ship.m_hullDamage, 0, sizeof(fortContext->m_ship.m_hullDamage));
+            memset(fortContext->m_unk_14C, 0, sizeof(fortContext->m_unk_14C));
             fortContext->m_rig.m_unk_7EC |= 1;
         }
     }

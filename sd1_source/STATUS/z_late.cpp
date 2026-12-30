@@ -49,8 +49,8 @@ void CSStuff::GetSkills(long code, long *our_points, long *officer_points)
         *officer_points = 0;
         for (int i = 0; i < 6; ++i)
         {
-            if (g_player->m_slots[i])
-                *officer_points += g_player->m_slots[i]->m_block.m_stats[code];
+            if (g_player->m_slotBlock.m_slots[i])
+                *officer_points += g_player->m_slotBlock.m_slots[i]->m_block.m_stats[code];
         }
     }
 }
@@ -90,7 +90,7 @@ void CSStuff::ProcessOfficersOrder()
     int *dst = &m_officerOrder[0];
     for (; i < 6; ++i)
     {
-        if (g_player->m_slots[i])
+        if (g_player->m_slotBlock.m_slots[i])
         {
             *dst = i;
             ++count;
@@ -101,7 +101,7 @@ void CSStuff::ProcessOfficersOrder()
     int j;
     for (j = 0; j < 6; ++j)
     {
-        if (!g_player->m_slots[j])
+        if (!g_player->m_slotBlock.m_slots[j])
             *dst++ = j;
     }
 }

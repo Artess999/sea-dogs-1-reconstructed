@@ -300,7 +300,7 @@ BOOL CLogBook::Realize()
         {
             BlitImageAuto(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
             m_wrapper->Reset();
-            dword *flags = g_player->m_pMarqueStates;
+            dword *flags = g_player->m_pointers.m_pMarqueStates;
             if (flags)
             {
                 for (int i = 0; i < 4; ++i)

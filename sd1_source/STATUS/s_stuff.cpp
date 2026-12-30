@@ -412,7 +412,7 @@ void CSStuff::DrawOfficers()
         int *statPtr;
         char *skillName;
         slot = m_officerOrder[start];
-        officer = g_player->m_slots[slot];
+        officer = g_player->m_slotBlock.m_slots[slot];
         blockHeight = 0;
         STATUS_GetIniRect("SStuff", "ramka_officer", -1, 0, (start - m_officerFirst) * rowHeight, m_canvasSurface,
                           &rowRect);
@@ -515,7 +515,8 @@ void CSStuff::DrawOfficers()
         ->SetEnabledState((mode == PLAYER_LOCATION_TYPE_TAVERN || mode == PLAYER_LOCATION_TYPE_STREET
                            || mode == PLAYER_LOCATION_TYPE_STORE || mode == PLAYER_LOCATION_TYPE_SHIPYARD
                            || mode == PLAYER_LOCATION_TYPE_TOWNHALL)
-                          && m_selectedOfficer >= 0 && g_player->m_slots[m_officerOrder[m_selectedOfficer]] != 0);
+                          && m_selectedOfficer >= 0
+                          && g_player->m_slotBlock.m_slots[m_officerOrder[m_selectedOfficer]] != 0);
     m_redraw = 1;
 }
 
@@ -645,10 +646,10 @@ void CSStuff::FireCurrentOfficer()
         if (m_selectedOfficer >= 0)
         {
             char buffer[256];
-            sprintf(buffer, "%s", g_player->m_slots[m_officerOrder[m_selectedOfficer]]->m_profile.m_name);
+            sprintf(buffer, "%s", g_player->m_slotBlock.m_slots[m_officerOrder[m_selectedOfficer]]->m_profile.m_name);
             VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, MSG_CORE_LOAD_ACTION, 5, 0, "s", (dword)strlen(buffer) + 1,
                                              buffer);
-            g_player->FireSlot(g_player->m_slots[m_officerOrder[m_selectedOfficer]]);
+            g_player->FireSlot(g_player->m_slotBlock.m_slots[m_officerOrder[m_selectedOfficer]]);
             ProcessOfficersOrder();
             m_rebuild = 1;
         }

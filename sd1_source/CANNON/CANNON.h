@@ -216,7 +216,7 @@ public:
     byte pad_35510[0x08];
     int m_autoFireTimer;
     int m_gunReadyTimer;
-    int *m_teamFlags;
+    dword *m_teamFlags;
     int m_aimTargetId;
     int m_fireDelayMax;
     float m_accuracyFactor;

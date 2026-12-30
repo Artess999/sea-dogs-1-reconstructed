@@ -269,14 +269,12 @@ int PLAYER::FindItemIndex(const char *name)
     if (m_goodsNames)
     {
         int index = 0;
-        int offset = 0;
-        while (offset < 4096)
+        while (index < 128)
         {
-            if (!(m_goodsNames + offset))
+            if (!(m_goodsNames[index]))
                 return -1;
-            if (!_strcmpi(name, m_goodsNames + offset))
+            if (!_strcmpi(name, m_goodsNames[index]))
                 return index;
-            offset += 32;
             ++index;
         }
     }
@@ -288,18 +286,16 @@ int PLAYER::GetItemCount(const char *name)
     if (m_goodsNames)
     {
         int index = 0;
-        int offset = 0;
-        while (offset < 4096)
+        while (index < 128)
         {
-            if (!(m_goodsNames + offset))
+            if (!(m_goodsNames[index]))
                 return 0;
-            if (!_strcmpi(name, m_goodsNames + offset))
+            if (!_strcmpi(name, m_goodsNames[index]))
             {
                 if (index < 0 || index >= 128)
                     return 0;
                 return (dword)m_ship.m_goods[index];
             }
-            offset += 32;
             ++index;
         }
     }
@@ -311,12 +307,11 @@ int PLAYER::ConsumeItem(const char *name, int count)
     if (m_goodsNames)
     {
         int index = 0;
-        int offset = 0;
-        while (offset < 4096)
+        while (index < 128)
         {
-            if (!(m_goodsNames + offset))
+            if (!(m_goodsNames[index]))
                 return 0;
-            if (!_strcmpi(name, m_goodsNames + offset))
+            if (!_strcmpi(name, m_goodsNames[index]))
             {
                 if (index < 0 || index >= 128)
                     return 0;
@@ -329,7 +324,6 @@ int PLAYER::ConsumeItem(const char *name, int count)
                 m_ship.m_goods[index] = 0;
                 return current;
             }
-            offset += 32;
             ++index;
         }
     }
@@ -345,7 +339,7 @@ int PLAYER::GetSkill(int index)
     int value = m_block.m_stats[index];
     for (int i = 0; i < 6; ++i)
     {
-        PLAYER *officer = m_slots[i];
+        PLAYER *officer = m_slotBlock.m_slots[i];
         if (officer)
             value += officer->m_block.m_stats[index];
     }

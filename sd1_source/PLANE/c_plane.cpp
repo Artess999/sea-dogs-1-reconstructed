@@ -566,7 +566,7 @@ void PLANE::UpdateFleetOrders()
             }
             ++countEnemy;
         }
-        else if (m_records[i].m_ship->m_stateByte & 2)
+        else if ((byte)m_records[i].m_ship->m_state & 2)
         {
             sumOther += m_records[i].m_ship->m_ship.m_hullCur;
             ++countOther;
@@ -964,7 +964,7 @@ long PLANE::ProcessMessage(LPBYTE pData)
             {
                 m_currentShip = entity->m_owner;
                 if (m_currentShip)
-                    m_sideFlags = m_currentShip->m_pointers.m_teamFlags;
+                    m_sideFlags = m_currentShip->m_pointers.m_pMarqueStates;
             }
             return 1;
         case MSG_PLANE_GET_RECORD:
@@ -1102,7 +1102,7 @@ int PLANE::IsHostile(int idA, int idB)
     neutral = (sideA == NATION_PIRATE || shipB->m_profile.m_nation == NATION_PIRATE);
     if (!neutral && shipB->m_profile.m_nation == sideA)
         return 0;
-    if ((shipB->m_stateByte & 2)
+    if (((byte)shipB->m_state & 2)
         && (neutral || sideA != m_currentShip->m_profile.m_nation || !m_sideFlags
             || m_sideFlags[shipB->m_profile.m_nation] == MARQUE_HOSTILE))
         return 1;

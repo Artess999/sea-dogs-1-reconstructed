@@ -102,7 +102,7 @@ void *PLAYER::SerializeData(int *size)
     cursor += 8;
     memcpy(cursor, m_unk_14C, sizeof(m_unk_14C));
     cursor += 8;
-    memcpy(cursor, m_unk_16C, sizeof(m_unk_16C));
+    memcpy(cursor, &m_tail, sizeof(m_tail));
     cursor += 3;
     memcpy(cursor, &m_profile, sizeof(m_profile));
     cursor += sizeof(m_profile) / sizeof(dword);
@@ -110,7 +110,7 @@ void *PLAYER::SerializeData(int *size)
     cursor += 9;
     memcpy(cursor, &m_ship, sizeof(m_ship));
     cursor += sizeof(m_ship) / sizeof(dword);
-    memcpy(cursor, &m_shipExtras, sizeof(m_shipExtras));
+    memcpy(cursor, m_borts, sizeof(m_borts));
     cursor += 10;
     memcpy(cursor, &m_rig, sizeof(m_rig));
     cursor += sizeof(m_rig) / sizeof(dword);
@@ -140,7 +140,7 @@ int PLAYER::DeserializeData(void *data)
     cursor += 8;
     memcpy(m_unk_14C, cursor, sizeof(m_unk_14C));
     cursor += 8;
-    memcpy(m_unk_16C, cursor, sizeof(m_unk_16C));
+    memcpy(&m_tail, cursor, sizeof(m_tail));
     cursor += 3;
     memcpy(&m_profile, cursor, sizeof(m_profile));
     cursor += sizeof(m_profile) / sizeof(dword);
@@ -148,7 +148,7 @@ int PLAYER::DeserializeData(void *data)
     cursor += 9;
     memcpy(&m_ship, cursor, sizeof(m_ship));
     cursor += sizeof(m_ship) / sizeof(dword);
-    memcpy(&m_shipExtras, cursor, sizeof(m_shipExtras));
+    memcpy(m_borts, cursor, sizeof(m_borts));
     cursor += 10;
     memcpy(&m_rig, cursor, sizeof(m_rig));
     cursor += sizeof(m_rig) / sizeof(dword);

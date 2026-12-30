@@ -581,7 +581,7 @@ void SHIP::OnWave(float value)
                 if (!player->m_ship.m_hullCur)
                 {
                     if (player->m_state & 2)
-                        player->m_unk_08C = -1;
+                        player->m_pointers.m_flagship = reinterpret_cast<PLAYER *>(-1);
                     Sink(player);
                 }
             }
@@ -800,7 +800,7 @@ void SHIP::OnWave(float value)
                                                 if (!player->m_ship.m_hullCur)
                                                 {
                                                     if (player->m_state & 2)
-                                                        player->m_unk_08C = -1;
+                                                        player->m_pointers.m_flagship = reinterpret_cast<PLAYER *>(-1);
                                                     Sink(player);
                                                 }
                                             }

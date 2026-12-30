@@ -598,10 +598,10 @@ int LCORE::LoadCharacterFiles()
             else
                 m_players[i]->m_profile.m_freeSkillPoints = 3;
         }
-        m_players[i]->SetNameTables(&g_goodsNames[0][0], &g_itemNames[0][0]);
+        m_players[i]->SetNameTables(g_goodsNames, g_itemNames);
         PLAYER *metaPlayer = m_players[i];
-        metaPlayer->m_pMarqueStates = &g_marqueStates[0];
-        metaPlayer->m_pWorldTable = &g_worldTable.count;
+        metaPlayer->m_pointers.m_pMarqueStates = &g_marqueStates[0];
+        metaPlayer->m_pointers.m_pWorldTable = &g_worldTable.count;
         int len = (int)strlen(findData.cFileName) + 1;
         if (len > 32)
             len = 32;
@@ -621,7 +621,7 @@ int LCORE::LoadCharacterFiles()
         m_players[i]->m_date.Set(1601, 6, 12, 17, 0);
         m_players[i]->m_state = 3;
         if (m_players[i]->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
-            m_players[i]->m_shipSkills.m_unk_000[2] = 5;
+            m_players[i]->m_shipSkills.m_viewState = 5;
     }
     FindClose(hFind);
     free(buf);
@@ -650,7 +650,7 @@ int LCORE::SyncLocationToPlayers()
     }
     for (int si = 0; si < 6; ++si)
     {
-        PLAYER *p = selected->m_slots[si];
+        PLAYER *p = selected->m_slotBlock.m_slots[si];
         if (p)
         {
             int locType = m_location.m_type;
@@ -673,7 +673,7 @@ int LCORE::LoadWorldTables()
     {
         const char *value = idf.FindField(i, "name");
         if (value)
-            strcpy(&g_goodsNames[i][0], value);
+            strcpy(g_goodsNames[i], value);
     }
     idf.Close();
     if (!idf.Open("resource\\worlds\\items.idf"))
@@ -683,7 +683,7 @@ int LCORE::LoadWorldTables()
     {
         const char *value = idf.FindField(j, "name");
         if (value)
-            strcpy(&g_itemNames[j][0], value);
+            strcpy(g_itemNames[j], value);
     }
     idf.Close();
     if (!idf.Open("resource\\worlds\\islands_x.idf"))

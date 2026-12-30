@@ -195,3 +195,79 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   `RANSACK_TRANSFER_INT_OVERLAY` is a one-int pointer view, not a layout
   mirror. `SQUAD_CONTROL`'s `SQC_SHIP_DATA` is a 0x33C UI panel, unrelated to
   the 0xA60 PLAYER record.
+
+## Batch E union cleanup (2026-12-30)
+
+`COMMON_H/player_types.h`: Batch E removed 24 ARTIFACT unions/aliases and kept the proved ORIGINAL unions
+`+0x14C` (`m_unk_14C`/`m_shotHealthBits`/`m_islandName`) and `ammoName`/`cannonType`; the packed
+`PLAYER_SHIP_SKILLS::m_viewState` bitfield view was later restored as legitimate (final section below).
+
+- `PLAYER_PROFILE`: `m_dialogFile[0x20]` and `m_speech[0x20]` are separate fields, not a variant.
+  CHARACTER_EDITOR writes/reads both at profile +0x2B0/+0x2D0; CORE `OpenDialogTerminal` (0x10008C00)
+  and `CORE_ACTION_ARG_DIALOG` use only +0x2B0; no game module reads +0x2D0.
+- `PLAYER_SLOT_BLOCK`: `m_prizeShip` was `m_slots[0]`; RANSACK 0x10007BC0 reads +0xA40 for the prize ship
+  and writes `m_slotBlock.m_slot = 0` at +0xA3C. The `PLAYER` anonymous slot copy was removed.
+- `PLAYER_BORT m_borts[5]` is the canonical +0x7C4 block (also `PLAYER_SAVE::borts[5]`); `PLAYER_SHIP_EXTRAS`,
+  `m_shipExtras`, `m_fortCannonCount` and `m_lastShotIndex` were aliases of the same block. RANSACK 0x10007800
+  swaps the 0x28 bytes at +0x7C4; FORT_CANNON 0x10001A60 writes +0x7C4; TARGET reads +0x7C4.
+  Fort sites use `m_borts[0].m_count`.
+- `PLAYER_RIG_DATA::m_rigDamage[16]` is the single +0x7FC array; fort target slots share it.
+- `PLAYER_POINTERS` is the single canonical pointer block: `m_flagship`, `m_pMarqueStates` (the nation-state
+  pointer; team flags/fort types/abordage results were synonyms), `m_stateFlags`, `m_targetShip`, `m_pWorldTable`
+  (fort script list was a synonym). `m_state` is canonical; byte tests use `(byte)m_state`; `m_flagship` sentinel
+  remains -1. `m_tail`/`m_timeTail` are typed members; `m_goodsNames`/`m_itemNames` are
+  `char (*)[32]` pointer-to-array fields (see the name-table model section below).
+- Layout probe against the previous header: all `sizeof`/offsets unchanged (PLAYER 0xA60).
+
+Reccmp (`--nolib`) after rebuilding all 34 dependent targets: all identical to baseline except three
+compiler-tie rows:
+- `SQUAD_CONTROL::Init` 1.000000 -> 0.978236 (0x10003ED0): mask/shift of `m_viewState` replaces the byte-view
+  union; reference `xor edx,edx; mov dl,[edi+4B9h]` vs `mov edx,[edi+4B8h]; shr edx,8; and edx,0xFF`.
+  SQUAD_CONTROL Accuracy/Progress 99.89 -> 99.87.
+- `TACTICLOGIC::LoadNames` 1.000000 -> 0.982301 (0x10002C30): two reload instructions swapped inside the inline
+  strcpy loop; source unchanged (header type-info side effect). Reccmp keeps tacticlogic Accuracy/Progress
+  99.73/99.73; TACTICLOGIC::LoadNames raw 1.0 -> 0.982301 is effective=true (CLI 100.00%*), exact function
+  rows 37/38 -> 36/38.
+- `MENU::ParseTextFormat` 1.000000 -> 0.988669 (0x10006E10): operand-load order swap; source unchanged
+  (header type-info side effect). MENU Accuracy 99.89 unchanged, perfect rows 238/241 -> 237/241.
+
+## Goods/item name-table model (2026-12-30)
+
+`COMMON_H/player_types.h` has no table-entry typedef or table-size macros: goods/item name tables are explicit
+`char` arrays and pointers with literal `[128][32]` / `[32]` dimensions. An earlier helper typedef/macro form and
+a separate header/enum were dropped; extra header/type declarations shifted compiler type-info and regressed
+`STATUS_CreateLabel` (1.0 -> 0.9886685), while the explicit literal form keeps all 34 dependent targets
+byte-for-byte at the pre-task reccmp baseline.
+
+- `PLAYER::m_goodsNames` / `m_itemNames` are `char (*)[32]`; CORE `SetNameTables` takes `char (*)[32]`
+  parameters and FANTOMS `SetTables` takes/returns the same pointer-to-array type. The TOOLS_SHIPEDITOR/tacticlogic
+  `void SetTables(void *, void *)` boundary stays API-compatible; its two call sites pass `(void *)` table arrays.
+- `g_goodsNames`/`g_itemNames` in CORE and `g_goods`/`g_items` in TOOLS_SHIPEDITOR/tacticlogic are `char [128][32]`
+  arrays. Table fills use `strcpy(table[i], name)` and lookups use indexed `m_goodsNames[i]` / `m_itemNames[i]`
+  (no byte-offset loops).
+- Updated decorated symbols in `reccmp/annotations/CORE.cpp` (`SetNameTables`) and `FANTOMS.cpp` (`SetTables`).
+- Rebuilt all 34 dependent targets with reccmp `--nolib`: zero changed function rows/metrics. The three
+  compiler-tie residues (`MENU::ParseTextFormat`, `SQUAD_CONTROL::Init`, `TACTICLOGIC::LoadNames`) recorded at
+  that point were subsequently closed by the final section below.
+
+## Batch E tie-break closure (2026-12-30)
+
+- `PLAYER_SHIP_SKILLS::m_viewState` is a legitimate packed bitfield view: `dword m_viewState` overlays the
+  byte lanes `m_mapMode:8` (+0x4B8), `m_viewMode:8` (+0x4B9) and `m_viewStateHigh:16` (+0x4BA). Reference
+  evidence: `SQUAD_CONTROL::Init` 0x1000437F-0x10004387 reads byte `[edi+4B9h]`; `NAVIGATOR` 0x10004922 reads
+  dword `[eax+4B8h]` and masks `0xFF`; `CORE` 0x10006D68 writes dword `5`; `SQUAD_CONTROL::ProcessMessage`
+  0x10004570 reads the dword and masks byte 1; `NAVIGATOR` 0x10007611 preserves the high bytes. Layout/sizeof is
+  unchanged (PLAYER 0xA60, PLAYER_SHIP_SKILLS 0x24). `SQUAD_CONTROL::Init` reads `m_viewMode`; row
+  0.978236 -> 1.000000, module Accuracy/Progress 99.87 -> 99.89.
+- `TACTICLOGIC::LoadNames` keeps readable direct indexing (`strcpy(g_goods[i], name)` /
+  `strcpy(g_items[j], name)`); with the final literal table and `m_viewState` bitfield header it compiles to
+  the reference pointer-increment loop and row 0.982301 -> 1.000000.
+- `MENU::ParseTextFormat` returns to 1.000000 with source unchanged; the compiler type-info tie was closed by
+  header include hygiene.
+- Header/include changes keeping compiler type-info below the VC6 growth threshold: `STATUS/STATUS.h` drops the
+  unused `<math.h>` include, restoring `STATUS::Execute` baseline 0.989160 and `STATUS_CreateLabel` 1.000000;
+  `RANSACK/RANSACK.h` includes `player_types.h` after its other declarations, restoring
+  `RansackTransfer::Create` 1.000000.
+- Full sequential rebuild of all 34 dependent targets with reccmp `--nolib`: only `MENU::ParseTextFormat`,
+  `SQUAD_CONTROL::Init` and `TACTICLOGIC::LoadNames` changed, all to 1.000000; zero other row/metric changes
+  and no regressions.

@@ -39,16 +39,16 @@ PLAYER::PLAYER()
     memset(&m_pointers, 0, sizeof(m_pointers));
     m_parent = 0;
     m_levelUpPending = 0;
-    memset(&m_slot, 0, sizeof(m_slot) + sizeof(m_slots));
+    memset(&m_slotBlock, 0, sizeof(m_slotBlock));
     m_nextRank = 3000;
     m_profile.m_rankNum = 1;
-    m_slot = -1;
+    m_slotBlock.m_slot = -1;
 }
 
 void PLAYER::SetTables(void *goods, void *items)
 {
-    m_goodsNames = (char *)goods;
-    m_itemNames = (char *)items;
+    m_goodsNames = (char (*)[32])goods;
+    m_itemNames = (char (*)[32])items;
 }
 
 int PLAYER::AddLink(PLAYER *other)

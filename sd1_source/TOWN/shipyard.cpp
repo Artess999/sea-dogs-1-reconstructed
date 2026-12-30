@@ -364,7 +364,7 @@ void TWN_SHIPYARD::Show()
         m_minClass = 1;
 
     m_buttonSlots[1].widget->SetState(m_fleetIndex != 0 ? 3 : 0);
-    if (m_fleetIndex != 0 && g_selectedShip->m_slot == 0)
+    if (m_fleetIndex != 0 && g_selectedShip->m_slotBlock.m_slot == 0)
         m_buttonSlots[1].widget->SetState(0);
     m_buttonSlots[3].widget->SetState(m_fleetIndex != 0 ? 3 : 0);
 
@@ -628,7 +628,7 @@ void TWN_SHIPYARD::UpdateMode(int selectedRow)
 
             m_buttonSlots[1].widget->SetEnabled(1);
             m_buttonSlots[1].widget->SetState(m_fleetIndex != 0 ? 3 : 0);
-            if (m_fleetIndex != 0 && g_selectedShip->m_slot == 0)
+            if (m_fleetIndex != 0 && g_selectedShip->m_slotBlock.m_slot == 0)
                 m_buttonSlots[1].widget->SetState(0);
 
             m_buttonSlots[2].widget->SetEnabled(1);
@@ -1040,7 +1040,7 @@ int TWN_SHIPYARD::Input(int event, int wParam, int lParam)
                             else
                             {
                                 m_buttonSlots[13].widget->SetEnabled(0);
-                                if (g_selectedShip->m_slot == 0)
+                                if (g_selectedShip->m_slotBlock.m_slot == 0)
                                     m_buttonSlots[13].widget->SetEnabled(result);
                             }
                         }
@@ -1185,8 +1185,8 @@ int TWN_SHIPYARD::SelectShip(int index)
     g_selectedShip->m_ship.m_crewRatio =
         static_cast<float>(g_selectedShip->m_ship.m_crewCur) / g_selectedShip->m_ship.m_crewMax;
     g_selectedShip->m_rig.m_rigRatio = 1.0f;
-    memset(g_selectedShip->m_rig.m_rigDamage, 0, 0x40);
-    memset(g_selectedShip->m_ship.m_hullDamage, 0, 0x40);
+    memset(g_selectedShip->m_rig.m_rigDamage, 0, sizeof(g_selectedShip->m_rig.m_rigDamage));
+    memset(g_selectedShip->m_ship.m_hullDamage, 0, sizeof(g_selectedShip->m_ship.m_hullDamage));
 
     ApplyRepair();
     int result = g_selectedShip->UpdateExperience(0);
@@ -1296,7 +1296,7 @@ void __fastcall TWN_ShipyardButtonNotify(CButton *button, TWN_SHIPYARD *self)
                     g_selectedShip->m_profile.m_location.m_type = PLAYER_LOCATION_TYPE_STREET;
                     g_playerShip->FleetRemove(g_selectedShip);
 
-                    if (g_dispatch && g_playerShip->m_slots[0])
+                    if (g_dispatch && g_playerShip->m_slotBlock.m_slots[0])
                     {
                         sprintf(buffer, "%s", g_selectedShip->m_profile.m_title);
                         VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, MSG_CORE_LOAD_ACTION, 5, 0, "s",

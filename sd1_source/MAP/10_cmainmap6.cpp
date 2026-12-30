@@ -303,7 +303,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                 int roll = ((int)rand() % 300 > threshold + 30);
                 if (MapPlayerNation() == nationIndex)
                     roll = 0;
-                int *relations = (int *)g_player->m_pMarqueStates;
+                int *relations = (int *)g_player->m_pointers.m_pMarqueStates;
                 if (relations && relations[nationIndex] != MARQUE_HOSTILE)
                     roll = 0;
                 shipsFound = (int)ProcessPattern(0, nationIndex, pattern);

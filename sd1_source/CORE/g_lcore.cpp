@@ -176,7 +176,7 @@ int LCORE::LoadMain(char *logic_name, char *sub_name)
         ENGINE_CONFIG *settings;
         if (m_selectedPlayer >= 0)
         {
-            m_players[m_selectedPlayer]->m_stateFlags = 0;
+            m_players[m_selectedPlayer]->m_pointers.m_stateFlags = 0;
             settings = (ENGINE_CONFIG *)m_api->GetGameConfig();
             if (settings)
                 m_players[m_selectedPlayer]->m_block.m_flags = settings->languageMask;
@@ -476,9 +476,9 @@ int LCORE::LoadCharacters()
                 if (!uiNode)
                     continue;
                 uiNode->m_owner = g_coreTable.chars[playerIdx].player;
-                uiNode->m_owner->SetNameTables(&g_goodsNames[0][0], &g_itemNames[0][0]);
-                g_coreTable.chars[playerIdx].player->m_pMarqueStates = &g_marqueStates[0];
-                g_coreTable.chars[playerIdx].player->m_pWorldTable = &g_worldTable.count;
+                uiNode->m_owner->SetNameTables(g_goodsNames, g_itemNames);
+                g_coreTable.chars[playerIdx].player->m_pointers.m_pMarqueStates = &g_marqueStates[0];
+                g_coreTable.chars[playerIdx].player->m_pointers.m_pWorldTable = &g_worldTable.count;
                 iface->Send_Message(MSG_CORE_BIND_CHARACTER_NODE, iface->GetSelectedEntityId(), 0, "lss",
                                     g_coreTable.chars[playerIdx].player->GetNodeHandle(), 12, zeroArgBlock, 12,
                                     zeroArgBlock);
@@ -608,7 +608,7 @@ int LCORE::OpenDialogTerminal(PLAYER *player)
     m_dialogWindow = iface->CreateEntityDefault("dialog_terminal", 512, 0);
     VAPI_SEND_MESSAGE_OF(iface)(iface, MSG_ENGINE_STOP_LAYER, 0, 0, 0);
     wsprintfA(NewFileName, "resource\\dialogs\\%s_%s", m_players[idx]->m_profile.m_name,
-              m_players[idx]->m_profile.m_dialog);
+              m_players[idx]->m_profile.m_dialogFile);
     NewFileName[strlen(NewFileName) - 2] = 0;
     if (VAPI_SEND_MESSAGE_OF(iface)(iface, MSG_DIALOG_TERMINAL_LOAD_FILE, m_dialogWindow, m_id, "s",
                                     strlen(NewFileName) + 1, NewFileName))
@@ -835,7 +835,7 @@ void LCORE::CheckQuests()
                         memcpy(&slot, cursor, sizeof(slot));
                         cursor += sizeof(slot);
                         PLAYER *cur = m_players[m_selectedPlayer];
-                        if (slot >= 0 && slot < 6 && cur->m_slots[slot])
+                        if (slot >= 0 && slot < 6 && cur->m_slotBlock.m_slots[slot])
                             AdvanceStoryLine(scriptIdx);
                         break;
                     }

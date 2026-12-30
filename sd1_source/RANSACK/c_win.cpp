@@ -360,13 +360,13 @@ int PLAYER::RemoveSlot(void *shipPtr)
     int slot = 0;
     while (true)
     {
-        if (m_slots[slot] == ship)
+        if (m_slotBlock.m_slots[slot] == ship)
             break;
         if (++slot >= 6)
             return -1;
     }
     if (slot < 0)
         return -1;
-    m_slots[slot] = 0;
+    m_slotBlock.m_slots[slot] = 0;
     return 0;
 }

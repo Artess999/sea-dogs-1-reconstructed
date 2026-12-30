@@ -84,14 +84,14 @@ int CMainMap::CalculateCrewSalary()
     int total = g_player->m_ship.m_crewCur * 5;
     for (int i = 0; i < 6; ++i)
     {
-        PLAYER *sub = g_player->m_slots[i];
+        PLAYER *sub = g_player->m_slotBlock.m_slots[i];
         if (sub)
             total += sub->m_profile.m_items[0];
     }
     for (int j = 0; j < 8; ++j)
     {
         PLAYER *sub = g_player->m_children[j];
-        if (sub && sub->m_slot == 0)
+        if (sub && sub->m_slotBlock.m_slot == 0)
             total += sub->m_ship.m_crewCur * 5 + sub->m_profile.m_items[0];
     }
     if (g_player->m_profile.m_items[0] < 0)
@@ -133,7 +133,7 @@ BOOL CMainMap::ProcessMessage(LPBYTE pMData)
                 g_cursorIndex = 0;
                 if (g_player)
                 {
-                    MAP_PLAYER_ISLAND_ENTRY *list = (MAP_PLAYER_ISLAND_ENTRY *)g_player->m_pWorldTable;
+                    MAP_PLAYER_ISLAND_ENTRY *list = (MAP_PLAYER_ISLAND_ENTRY *)g_player->m_pointers.m_pWorldTable;
                     if (list)
                     {
                         int i = 0;

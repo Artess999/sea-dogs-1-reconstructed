@@ -13,12 +13,11 @@ int PLAYER::GetItemCount(const char *name)
 {
     if (m_goodsNames)
     {
-        int i = 0;
-        for (int offset = 0; offset < 4096; offset += 32, ++i)
+        for (int i = 0; i < 128; ++i)
         {
-            if (!(m_goodsNames + offset))
+            if (!(m_goodsNames[i]))
                 return 0;
-            if (!_strcmpi(name, m_goodsNames + offset))
+            if (!_strcmpi(name, m_goodsNames[i]))
             {
                 if (i < 0 || i >= 128)
                     return 0;
@@ -38,8 +37,8 @@ int PLAYER::GetSkill(int index)
     int total = m_block.m_stats[index];
     for (int i = 0; i < 6; ++i)
     {
-        if (m_slots[i])
-            total += m_slots[i]->m_block.m_stats[index];
+        if (m_slotBlock.m_slots[i])
+            total += m_slotBlock.m_slots[i]->m_block.m_stats[index];
     }
     int result = total - m_block.m_level;
     if (result < 0)

@@ -297,7 +297,7 @@ void FORT_CANNON::DistributeShots()
         int zeroTargets = 0;
         for (int targetIndex = 0; targetIndex < 16; ++targetIndex)
         {
-            if (fortData->m_rig.m_targets[targetIndex] == 0)
+            if (fortData->m_rig.m_rigDamage[targetIndex] == 0)
                 ++zeroTargets;
         }
 
@@ -358,7 +358,7 @@ dword FORT_CANNON::SpawnShot(CVECTOR pos, CVECTOR angles, dword extra)
         char bitShift = (char)((m_shotCount & 3) << 1);
         char healthLevel = (char)((~(m_owner->m_shotHealthBits[m_shotCount >> 2] >> bitShift)) & 3);
         m_shots[m_shotCount].m_health = (float)healthLevel * 0.33333334f;
-        m_owner->m_lastShotIndex = m_shotCount;
+        m_owner->m_borts[0].m_count = m_shotCount;
     }
     else
     {
@@ -515,7 +515,7 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
                                 {
                                     if (!m_worldFort && targetData->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
                                         m_worldFort = targetData;
-                                    if (targetData->m_stateByte & 2)
+                                    if ((byte)targetData->m_state & 2)
                                     {
                                         float dx = m_targets[targetIndex].entity->m_matrix.m30 - shotPos.x;
                                         float dz = m_targets[targetIndex].entity->m_matrix.m32 - shotPos.z;
@@ -563,14 +563,14 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
                     if (candidateCount > 0)
                     {
                         int ownFortIndex = m_owner->m_profile.m_nation;
-                        int *fortTypes = m_worldFort->m_pointers.m_fortTypes;
+                        dword *marqueStates = m_worldFort->m_pointers.m_pMarqueStates;
                         int kept = 0;
                         for (int candidateIndex = 0; candidateIndex < candidateCount; ++candidateIndex)
                         {
                             FORT_CANNON_TARGET *target = m_candidates[candidateIndex];
                             int targetFortIndex = target->entity->m_owner->m_profile.m_nation;
                             if (targetFortIndex == ownFortIndex
-                                || (fortTypes[ownFortIndex] != 2 && targetFortIndex != 1))
+                                || (marqueStates[ownFortIndex] != 2 && targetFortIndex != 1))
                             {
                                 FORT_CANNON_TARGET *swapTarget = m_candidates[kept];
                                 m_candidates[kept] = target;

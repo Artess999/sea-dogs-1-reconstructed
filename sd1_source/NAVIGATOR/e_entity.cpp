@@ -562,7 +562,7 @@ long NAVIGATOR::Execute(dword delta)
                     PLAYER *ts = ((PLAYER *)e->m_owner);
                     if (ts)
                     {
-                        if ((ts->m_stateByte & 2) == 0)
+                        if (((byte)ts->m_state & 2) == 0)
                         {
                             if (ts->m_profile.m_isPlayer != PLAYER_KIND_HUMAN
                                 || (m_map.m_targets[i].m_eventFlags & 1) != 0)
@@ -583,12 +583,12 @@ long NAVIGATOR::Execute(dword delta)
                         }
                         if (m_dispatch)
                         {
-                            if ((ts->m_stateByte & 2) == 0)
+                            if (((byte)ts->m_state & 2) == 0)
                             {
                                 if ((m_map.m_targets[i].m_eventFlags & 2) == 0)
                                 {
                                     m_map.m_targets[i].m_eventFlags |= 2;
-                                    if (m_ui.m_currentShip->m_pointers.m_abordageResults
+                                    if (m_ui.m_currentShip->m_pointers.m_pMarqueStates
                                         && ts->m_profile.m_nation != NATION_PIRATE)
                                     {
                                         int found = 0;
@@ -601,8 +601,7 @@ long NAVIGATOR::Execute(dword delta)
                                             }
                                         }
                                         if (ts->m_pointers.m_flagship == m_ui.m_currentShip || found)
-                                            m_ui.m_currentShip->m_pointers.m_abordageResults[ts->m_profile.m_nation] =
-                                                2;
+                                            m_ui.m_currentShip->m_pointers.m_pMarqueStates[ts->m_profile.m_nation] = 2;
                                     }
                                     if (ts->m_profile.m_isPlayer != PLAYER_KIND_AI)
                                         m_dispatch->Send_Message(MSG_ENGINE_EVENT, 5, 0, "ll",
@@ -610,7 +609,7 @@ long NAVIGATOR::Execute(dword delta)
                                 }
                             }
                         }
-                        if ((ts->m_stateByte & 1) == 0)
+                        if (((byte)ts->m_state & 1) == 0)
                         {
                             m_api->ExecuteChain(ts->m_profile.m_nodeHandle);
                             m_api->DeleteEntity(ts->m_profile.m_nodeHandle);
@@ -655,8 +654,8 @@ long NAVIGATOR::Execute(dword delta)
                 {
                     m_map.m_fortEventState = 1;
                 }
-                else if (m_ui.m_currentShip->m_pointers.m_abordageResults
-                         && m_ui.m_currentShip->m_pointers.m_abordageResults[idx] != MARQUE_HOSTILE)
+                else if (m_ui.m_currentShip->m_pointers.m_pMarqueStates
+                         && m_ui.m_currentShip->m_pointers.m_pMarqueStates[idx] != MARQUE_HOSTILE)
                 {
                     m_map.m_fortEventState = 1;
                 }

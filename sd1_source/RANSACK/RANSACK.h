@@ -10,7 +10,6 @@
 #include "d_types.h"
 #include "game_data.h"
 #include "engine_config.h"
-#include "player_types.h"
 class SOUND_API;
 #include "api2d.h"
 #include "entity.h"
@@ -84,6 +83,7 @@ extern dword g_frameImages[32][8];
 extern dword g_decorImages[10][8];
 extern char g_surfacePathCache[0x400][128];
 
+#include "player_types.h"
 #include "RANSACK_strings.h"
 
 #endif

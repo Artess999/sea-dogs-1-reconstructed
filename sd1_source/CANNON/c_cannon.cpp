@@ -536,7 +536,7 @@ long CANNON::Execute(dword dtime)
         }
 
         player = m_ship->m_profile.m_isPlayer;
-        if ((player == PLAYER_KIND_NPC || player == PLAYER_KIND_AI) && (m_ship->m_stateByte & 2))
+        if ((player == PLAYER_KIND_NPC || player == PLAYER_KIND_AI) && ((byte)m_ship->m_state & 2))
         {
             m_autoFireTimer -= (int)dtime;
             if (m_autoFireTimer < 0)

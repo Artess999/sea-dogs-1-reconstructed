@@ -141,7 +141,7 @@ int SQUAD_CONTROL::CycleCommandNext()
     int commandEnabled;
     do
     {
-        int flags = (int)ship->m_stateFlags;
+        int flags = (int)ship->m_pointers.m_stateFlags;
         int nextCommand = m_commandIndex + 1;
         commandEnabled = 1;
         m_commandIndex = nextCommand;
@@ -192,7 +192,7 @@ int SQUAD_CONTROL::CycleCommandPrev()
     PLAYER *ship = m_playerShip;
     for (;;)
     {
-        int flags = (int)ship->m_stateFlags;
+        int flags = (int)ship->m_pointers.m_stateFlags;
         m_commandIndex--;
         if (m_commandIndex < 0)
             m_commandIndex = SQUAD_COMMAND_ASSAULT;
@@ -233,7 +233,7 @@ int SQUAD_CONTROL::CycleCommandPrev()
 
 int SQUAD_CONTROL::UpdateCommandState()
 {
-    int flags = (int)m_playerShip->m_stateFlags;
+    int flags = (int)m_playerShip->m_pointers.m_stateFlags;
     int result = m_commandIndex;
     switch (result)
     {

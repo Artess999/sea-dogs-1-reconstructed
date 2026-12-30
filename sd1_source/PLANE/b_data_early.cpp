@@ -185,7 +185,7 @@ char g_taskNames[8][32] = {"Run Away",   "Group",  "Follow",        "WayPoints",
 
 int PLAYER::GetSlot(int index)
 {
-    if (index < 0 || index >= 0x80)
+    if (index < 0 || index >= 128)
         return 0;
     return m_ship.m_goods[index];
 }

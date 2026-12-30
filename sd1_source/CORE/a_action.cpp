@@ -330,16 +330,16 @@ int CORE_ACTION::RunAction(char *text)
                     int idx = FindPlayerByName(this, g_scriptArgs[0].text);
                     if (idx >= 0)
                     {
-                        int slotIdx = m_players[idx]->m_slot;
+                        int slotIdx = m_players[idx]->m_slotBlock.m_slot;
                         if (slotIdx >= 0 && slotIdx < 6)
                         {
-                            PLAYER *old = m_currentPlayer->m_slots[slotIdx];
+                            PLAYER *old = m_currentPlayer->m_slotBlock.m_slots[slotIdx];
                             if (old)
                             {
                                 VAPI_SEND_COMMAND_OF(m_dispatch)(m_dispatch, MSG_CORE_LOAD_ACTION, 5, -1, "s",
                                                                  (dword)strlen(old->m_profile.m_name) + 1,
                                                                  old->m_profile.m_name);
-                                m_currentPlayer->RemoveChildSlot(m_currentPlayer->m_slots[slotIdx]);
+                                m_currentPlayer->RemoveChildSlot(m_currentPlayer->m_slotBlock.m_slots[slotIdx]);
                             }
                         }
                         m_currentPlayer->SetChildSlot(m_players[idx]);
@@ -621,7 +621,7 @@ int CORE_ACTION::RunAction(char *text)
                             {
                                 strcpy(secondArg, g_scriptArgs[1].text);
                                 strcat(secondArg, ".dlg");
-                                strcpy(m_players[idx]->m_profile.m_dialog, secondArg);
+                                strcpy(m_players[idx]->m_profile.m_dialogFile, secondArg);
                                 wsprintfA(m_text, "Dialog %s assigned for %s", secondArg, firstArg);
                                 if (m_logEnabled)
                                     LogActionMessage(m_text);

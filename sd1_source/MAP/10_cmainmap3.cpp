@@ -612,7 +612,7 @@ BOOL CMainMap::isEnemy(long nation1, long nation2)
         if (nation1 == nation2)
             return 0;
         BOOL withPlayer = (nation1 == NATION_PIRATE || nation2 == NATION_PIRATE);
-        int *relations = (int *)g_player->m_pMarqueStates;
+        int *relations = (int *)g_player->m_pointers.m_pMarqueStates;
         if (!withPlayer)
         {
             if ((MapPlayerNation() == nation1 || MapPlayerNation() == nation2) && relations != 0)

@@ -47,46 +47,24 @@ struct PLAYER_PROFILE
     int m_flags;
     char m_model[0x20];
     char m_shipName[0x20];
-
-    union
-    {
-        char m_dialog[0x40];
-
-        struct
-        {
-            char m_dialogFile[0x20];
-            char m_speech[0x20];
-        };
-    };
-
+    char m_dialogFile[0x20];
+    char m_speech[0x20];
     PLAYER_LOCATION m_location;
 };
 
 struct PLAYER_SHIP_SKILLS
 {
+    int m_unk_000_head[2];
     union
     {
-        int m_unk_000[3];
-
+        dword m_viewState;
         struct
         {
-            int m_unk_000_head[2];
-
-            union
-            {
-                dword m_viewState;
-
-                struct
-                {
-                    byte m_viewState_lo;
-                    byte m_viewMode;
-                    byte m_unk_4BA;
-                    byte m_unk_4BB;
-                };
-            };
+            dword m_mapMode : 8;
+            dword m_viewMode : 8;
+            dword m_viewStateHigh : 16;
         };
     };
-
     int m_soldierSkill;
     int m_cannoneerSkill;
     int m_sailorSkill;
@@ -117,18 +95,8 @@ struct PLAYER_SHIP
     int m_weaponIndex;
     byte m_pad_558[8];
     int m_goods[128];
-
-    union
-    {
-        byte m_unk_760[0x60];
-
-        struct
-        {
-            byte m_unk_760_head[0x20];
-            int m_hullDamage[16];
-        };
-    };
-
+    byte m_unk_760_head[0x20];
+    int m_hullDamage[16];
     int m_shipClass;
 };
 
@@ -138,24 +106,13 @@ struct PLAYER_BORT
     float m_progress;
 };
 
-struct PLAYER_SHIP_EXTRAS
-{
-    int m_fortCannonCount;
-    byte m_unk_7C8[0x24];
-};
-
 struct PLAYER_RIG_DATA
 {
     dword m_unk_7EC;
     int m_maxRig;
     float m_curRig;
     float m_rigRatio;
-
-    union
-    {
-        int m_rigDamage[16];
-        dword m_targets[16];
-    };
+    int m_rigDamage[16];
 };
 
 struct PLAYER_BLOCK
@@ -175,34 +132,11 @@ struct PLAYER_TAIL
 
 struct PLAYER_POINTERS
 {
-    union
-    {
-        dword m_unk_08C;
-        PLAYER *m_flagship;
-    };
-
-    union
-    {
-        dword *m_pMarqueStates;
-        int *m_teamFlags;
-        int *m_fortTypes;
-        dword *m_abordageResults;
-    };
-
+    PLAYER *m_flagship;
+    dword *m_pMarqueStates;
     int m_stateFlags;
-
-    union
-    {
-        dword m_unk_098;
-        PLAYER *m_targetShip;
-    };
-
-    union
-    {
-        dword *m_pWorldTable;
-        void *m_scriptList;
-    };
-
+    PLAYER *m_targetShip;
+    dword *m_pWorldTable;
     dword m_unk_0A0;
     dword m_unk_0A4;
     dword m_unk_0A8;
@@ -217,12 +151,7 @@ struct PLAYER_TIME_TAIL
 struct PLAYER_SLOT_BLOCK
 {
     int m_slot;
-
-    union
-    {
-        PLAYER *m_slots[6];
-        PLAYER *m_prizeShip;
-    };
+    PLAYER *m_slots[6];
 };
 
 struct PLAYER_SAVE;
@@ -243,7 +172,7 @@ public:
     int TakeGoods(const char *name, int count);
     void ApplyDamage(int amount, int type);
     int UpdateExperienceFor(int delta, PLAYER *other, int extra);
-    void SetNameTables(char *goodsNames, char *itemNames);
+    void SetNameTables(char (*goodsNames)[32], char (*itemNames)[32]);
     int GetGoods(const char *name);
     int AddGoods(const char *name, int amount);
     int GetItem(const char *name);
@@ -275,7 +204,7 @@ public:
     int GetGoodsCount(const char *name);
     int AddGoodsCount(const char *name, int delta);
     void SetTables(void *goods, void *items);
-    char *SetTables(char *goodsTable, char *specialTable);
+    char (*SetTables(char (*goodsTable)[32], char (*specialTable)[32]))[32];
     BOOL SetName(const char *name);
     int AddGood(const char *name, int count);
     int RemoveGood(const char *name, int count);
@@ -305,61 +234,10 @@ public:
     byte m_unk_004[0x80];
     int m_nextRank;
     int m_levelUpPending;
-
-    union
-    {
-        struct
-        {
-            union
-            {
-                dword m_unk_08C;
-                PLAYER *m_flagship;
-            };
-
-            union
-            {
-                dword *m_pMarqueStates;
-                int *m_teamFlags;
-                int *m_fortTypes;
-                dword *m_abordageResults;
-            };
-
-            int m_stateFlags;
-
-            union
-            {
-                dword m_unk_098;
-                PLAYER *m_targetShip;
-            };
-
-            union
-            {
-                dword *m_pWorldTable;
-                void *m_scriptList;
-            };
-
-            dword m_unk_0A0;
-            dword m_unk_0A4;
-            dword m_unk_0A8;
-        };
-
-        PLAYER_POINTERS m_pointers;
-    };
-
-    union
-    {
-        dword m_state;
-        byte m_stateByte;
-    };
-
+    PLAYER_POINTERS m_pointers;
+    dword m_state;
     GAME_DATE m_date;
-
-    union
-    {
-        byte m_unk_10C[0x1C];
-        PLAYER_TIME_TAIL m_timeTail;
-    };
-
+    PLAYER_TIME_TAIL m_timeTail;
     PLAYER *m_parent;
     PLAYER *m_children[8];
 
@@ -370,54 +248,16 @@ public:
         char m_islandName[0x20];
     };
 
-    union
-    {
-        int m_unk_16C[3];
-        PLAYER_TAIL m_tail;
-    };
-
+    PLAYER_TAIL m_tail;
     PLAYER_PROFILE m_profile;
     PLAYER_SHIP_SKILLS m_shipSkills;
     PLAYER_SHIP m_ship;
-
-    union
-    {
-        PLAYER_SHIP_EXTRAS m_shipExtras;
-        PLAYER_BORT m_borts[5];
-        int m_fortCannonCount;
-        int m_lastShotIndex;
-    };
-
+    PLAYER_BORT m_borts[5];
     PLAYER_RIG_DATA m_rig;
     PLAYER_BLOCK m_block;
-
-    union
-    {
-        struct
-        {
-            int m_slot;
-
-            union
-            {
-                PLAYER *m_slots[6];
-                PLAYER *m_prizeShip;
-            };
-        };
-
-        PLAYER_SLOT_BLOCK m_slotBlock;
-    };
-
-    union
-    {
-        char *m_goodsNames;
-        char (*m_goodsTypeNames)[0x20];
-    };
-
-    union
-    {
-        char *m_itemNames;
-        char (*m_itemTypeNames)[0x20];
-    };
+    PLAYER_SLOT_BLOCK m_slotBlock;
+    char (*m_goodsNames)[32];
+    char (*m_itemNames)[32];
 };
 
 struct PLAYER_SAVE
@@ -434,12 +274,7 @@ struct PLAYER_SAVE
         char m_islandName[0x20];
     };
 
-    union
-    {
-        int m_unk_16C[3];
-        PLAYER_TAIL m_tail;
-    };
-
+    PLAYER_TAIL m_tail;
     PLAYER_PROFILE profile;
     PLAYER_SHIP_SKILLS shipSkills;
     PLAYER_SHIP ship;

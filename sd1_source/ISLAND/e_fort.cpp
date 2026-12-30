@@ -55,7 +55,7 @@ int PLAYER::GetSkill(int index)
     dword sum = m_block.m_stats[index];
     for (int i = 0; i < 6; ++i)
     {
-        PLAYER *linkedFort = m_slots[i];
+        PLAYER *linkedFort = m_slotBlock.m_slots[i];
         if (linkedFort)
             sum += linkedFort->m_block.m_stats[index];
     }

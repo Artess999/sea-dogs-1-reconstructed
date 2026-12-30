@@ -6,24 +6,24 @@
 
 PLAYER::PLAYER()
 {
-    memset(&m_profile, 0, 0x338);
-    memset(&m_ship, 0, 0x2F0);
-    memset(&m_shipSkills, 0, 0x24);
-    memset(&m_rig, 0, 0x50);
-    memset(&m_block, 0, 0x200);
+    memset(&m_profile, 0, sizeof(m_profile));
+    memset(&m_ship, 0, sizeof(m_ship));
+    memset(&m_shipSkills, 0, sizeof(m_shipSkills));
+    memset(&m_rig, 0, sizeof(m_rig));
+    memset(&m_block, 0, sizeof(m_block));
     m_goodsNames = 0;
     m_itemNames = 0;
-    memset(m_children, 0, 0x20);
-    memset(&m_unk_08C, 0, 0x20);
+    memset(m_children, 0, sizeof(m_children));
+    memset(&m_pointers, 0, sizeof(m_pointers));
     m_parent = 0;
     m_levelUpPending = 0;
-    memset(&m_slot, 0, 0x1C);
+    memset(&m_slotBlock, 0, sizeof(m_slotBlock));
     m_nextRank = 3000;
     m_profile.m_rankNum = 1;
-    m_slot = -1;
+    m_slotBlock.m_slot = -1;
 }
 
-void PLAYER::SetNameTables(char *goodsNames, char *itemNames)
+void PLAYER::SetNameTables(char (*goodsNames)[32], char (*itemNames)[32])
 {
     m_goodsNames = goodsNames;
     m_itemNames = itemNames;
@@ -34,13 +34,13 @@ int PLAYER::GetGoods(const char *name)
     if (m_goodsNames)
     {
         int index = 0;
-        for (int offset = 0; offset < 4096; offset += 32, ++index)
+        for (; index < 128; ++index)
         {
-            if (!(m_goodsNames + offset))
+            if (!(m_goodsNames[index]))
                 return 0;
-            if (!_strcmpi(name, m_goodsNames + offset))
+            if (!_strcmpi(name, m_goodsNames[index]))
             {
-                if (index < 0 || index >= 0x80)
+                if (index < 0 || index >= 128)
                     return 0;
                 return m_ship.m_goods[index];
             }
@@ -54,13 +54,13 @@ int PLAYER::AddGoods(const char *name, int amount)
     if (m_goodsNames)
     {
         int index = 0;
-        for (int offset = 0; offset < 4096; offset += 32, ++index)
+        for (; index < 128; ++index)
         {
-            if (!(m_goodsNames + offset))
+            if (!(m_goodsNames[index]))
                 return 0;
-            if (!_strcmpi(name, m_goodsNames + offset))
+            if (!_strcmpi(name, m_goodsNames[index]))
             {
-                if (index < 0 || index >= 0x80)
+                if (index < 0 || index >= 128)
                     return 0;
                 m_ship.m_goods[index] += amount;
                 if (m_profile.m_items[index] < 0)
@@ -77,13 +77,13 @@ int PLAYER::GetItem(const char *name)
     if (m_itemNames)
     {
         int index = 0;
-        for (int offset = 0; offset < 4096; offset += 32, ++index)
+        for (; index < 128; ++index)
         {
-            if (!(m_itemNames + offset))
+            if (!(m_itemNames[index]))
                 return 0;
-            if (!_strcmpi(name, m_itemNames + offset))
+            if (!_strcmpi(name, m_itemNames[index]))
             {
-                if (index < 0 || index >= 0x80)
+                if (index < 0 || index >= 128)
                     return 0;
                 return m_profile.m_items[index];
             }
@@ -97,13 +97,13 @@ int PLAYER::AddItem(const char *name, int amount)
     if (m_itemNames)
     {
         int index = 0;
-        for (int offset = 0; offset < 4096; offset += 32, ++index)
+        for (; index < 128; ++index)
         {
-            if (!(m_itemNames + offset))
+            if (!(m_itemNames[index]))
                 return 0;
-            if (!_strcmpi(name, m_itemNames + offset))
+            if (!_strcmpi(name, m_itemNames[index]))
             {
-                if (index < 0 || index >= 0x80)
+                if (index < 0 || index >= 128)
                     return 0;
                 m_profile.m_items[index] += amount;
                 if (m_profile.m_items[index] < 0)
@@ -120,13 +120,13 @@ int PLAYER::TakeItem(const char *name, int amount)
     if (m_itemNames)
     {
         int index = 0;
-        for (int offset = 0; offset < 4096; offset += 32, ++index)
+        for (; index < 128; ++index)
         {
-            if (!(m_itemNames + offset))
+            if (!(m_itemNames[index]))
                 return 0;
-            if (!_strcmpi(name, m_itemNames + offset))
+            if (!_strcmpi(name, m_itemNames[index]))
             {
-                if (index < 0 || index >= 0x80)
+                if (index < 0 || index >= 128)
                     return 0;
                 int result = m_profile.m_items[index];
                 if (result >= amount)
@@ -221,7 +221,7 @@ PLAYER_SAVE *PLAYER::SaveRecord(dword *size)
     cursor += 8;
     memcpy(cursor, m_unk_14C, sizeof(m_unk_14C));
     cursor += 8;
-    memcpy(cursor, m_unk_16C, sizeof(m_unk_16C));
+    memcpy(cursor, &m_tail, sizeof(m_tail));
     cursor += 3;
     memcpy(cursor, &m_profile, sizeof(m_profile));
     cursor += sizeof(m_profile) / sizeof(dword);
@@ -237,7 +237,7 @@ PLAYER_SAVE *PLAYER::SaveRecord(dword *size)
     cursor += 6;
     memcpy(cursor, &m_block, sizeof(m_block));
     cursor += sizeof(m_block) / sizeof(dword);
-    memcpy(cursor, &m_slot, sizeof(m_slot) + sizeof(m_slots));
+    memcpy(cursor, &m_slotBlock, sizeof(m_slotBlock));
     cursor += 7;
     *size = 0x950;
     return (PLAYER_SAVE *)record;
@@ -259,7 +259,7 @@ int PLAYER::LoadRecord(PLAYER_SAVE *saveData)
     cursor += 8;
     memcpy(m_unk_14C, cursor, sizeof(m_unk_14C));
     cursor += 8;
-    memcpy(m_unk_16C, cursor, sizeof(m_unk_16C));
+    memcpy(&m_tail, cursor, sizeof(m_tail));
     cursor += 3;
     memcpy(&m_profile, cursor, sizeof(m_profile));
     cursor += sizeof(m_profile) / sizeof(dword);
@@ -275,7 +275,7 @@ int PLAYER::LoadRecord(PLAYER_SAVE *saveData)
     cursor += 6;
     memcpy(&m_block, cursor, sizeof(m_block));
     cursor += sizeof(m_block) / sizeof(dword);
-    memcpy(&m_slot, cursor, sizeof(m_slot) + sizeof(m_slots));
+    memcpy(&m_slotBlock, cursor, sizeof(m_slotBlock));
     cursor += 7;
 
     int nextRank = 3000;
@@ -376,17 +376,17 @@ int PLAYER::SetChildSlot(PLAYER *other)
 {
     if (!other)
         return 3;
-    int slotIndex = other->m_slot;
+    int slotIndex = other->m_slotBlock.m_slot;
     if (slotIndex < 0 || slotIndex >= 6)
         return -1;
-    PLAYER *oldChild = m_slots[slotIndex];
+    PLAYER *oldChild = m_slotBlock.m_slots[slotIndex];
     if (oldChild)
     {
         int oldIndex = FindChildSlot(oldChild);
         if (oldIndex >= 0)
-            m_slots[oldIndex] = 0;
+            m_slotBlock.m_slots[oldIndex] = 0;
     }
-    m_slots[slotIndex] = other;
+    m_slotBlock.m_slots[slotIndex] = other;
     other->m_profile.m_location.m_type = PLAYER_LOCATION_TYPE_VOID;
     return 0;
 }
@@ -398,7 +398,7 @@ int PLAYER::RemoveChildSlot(PLAYER *other)
     int idx = FindChildSlot(other);
     if (idx < 0)
         return -1;
-    m_slots[idx] = 0;
+    m_slotBlock.m_slots[idx] = 0;
     return 0;
 }
 
@@ -406,7 +406,7 @@ int PLAYER::FindChildSlot(PLAYER *other)
 {
     for (int idx = 0; idx < 6; ++idx)
     {
-        if (m_slots[idx] == other)
+        if (m_slotBlock.m_slots[idx] == other)
             return idx;
     }
     return -1;

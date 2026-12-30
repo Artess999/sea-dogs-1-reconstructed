@@ -188,7 +188,7 @@ found_ship:
                 g_partyShipIndex = i;
                 i = 0;
 
-                list = (STATUS_TAVERN_LIST *)g_player->m_pWorldTable;
+                list = (STATUS_TAVERN_LIST *)g_player->m_pointers.m_pWorldTable;
             }
             catch (int errorCode)
             {

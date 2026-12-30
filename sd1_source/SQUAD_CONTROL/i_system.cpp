@@ -16,27 +16,27 @@ int PLAYER::FindSquadMember(long memberRef)
 
 dword PLAYER::GetItemCount(int index)
 {
-    if (index < 0 || index >= 0x80)
+    if (index < 0 || index >= 128)
         return 0;
     return m_profile.m_items[index];
 }
 
 dword PLAYER::GetGoodCount(int index)
 {
-    if (index < 0 || index >= 0x80)
+    if (index < 0 || index >= 128)
         return 0;
     return m_ship.m_goods[index];
 }
 
 int PLAYER::FindGoodIndex(const char *name)
 {
-    if (m_goodsTypeNames)
+    if (m_goodsNames)
     {
-        for (int i = 0; i < 0x80; ++i)
+        for (int i = 0; i < 128; ++i)
         {
-            if (!m_goodsTypeNames[i])
+            if (!(m_goodsNames[i]))
                 break;
-            if (_stricmp(name, m_goodsTypeNames[i]) == 0)
+            if (_stricmp(name, m_goodsNames[i]) == 0)
                 return i;
         }
     }
@@ -45,13 +45,13 @@ int PLAYER::FindGoodIndex(const char *name)
 
 int PLAYER::FindItemIndex(const char *name)
 {
-    if (m_itemTypeNames)
+    if (m_itemNames)
     {
-        for (int i = 0; i < 0x80; ++i)
+        for (int i = 0; i < 128; ++i)
         {
-            if (!m_itemTypeNames[i])
+            if (!(m_itemNames[i]))
                 break;
-            if (_stricmp(name, m_itemTypeNames[i]) == 0)
+            if (_stricmp(name, m_itemNames[i]) == 0)
                 return i;
         }
     }

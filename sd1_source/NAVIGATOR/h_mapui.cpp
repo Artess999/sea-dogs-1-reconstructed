@@ -630,10 +630,10 @@ int NAVIGATOR::CanTarget(int id)
         (nation == NATION_PIRATE || (ownNation = m_ui.m_currentShip->m_profile.m_nation) == NATION_PIRATE);
     if (!specialNation && nation == ownNation)
         return 0;
-    if (sd->m_stateByte & 2)
+    if ((byte)sd->m_state & 2)
     {
-        dword *abordageResults = m_ui.m_currentShip->m_pointers.m_abordageResults;
-        if (specialNation || !abordageResults || abordageResults[nation] == MARQUE_HOSTILE)
+        dword *marqueStates = m_ui.m_currentShip->m_pointers.m_pMarqueStates;
+        if (specialNation || !marqueStates || marqueStates[nation] == MARQUE_HOSTILE)
             return 1;
     }
     return 0;

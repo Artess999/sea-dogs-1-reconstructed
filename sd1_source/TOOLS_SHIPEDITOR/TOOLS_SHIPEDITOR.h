@@ -99,8 +99,8 @@ public:
 extern int g_eventOwner;
 extern SHIP_EDITOR_WORLD_DATA g_world;
 extern PLAYER g_shipEditorState;
-extern char g_goods[128][0x20];
-extern char g_items[128][0x20];
+extern char g_goods[128][32];
+extern char g_items[128][32];
 extern char g_emptyText1[4];
 extern char g_emptyText2[16];
 

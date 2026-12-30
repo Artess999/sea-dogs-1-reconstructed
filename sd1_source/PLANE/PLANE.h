@@ -82,7 +82,7 @@ public:
     int m_mode;
     int m_targetCursor;
     PLAYER *m_currentShip;
-    int *m_sideFlags;
+    dword *m_sideFlags;
     PLANE_CANNON m_cannons[3];
     PLANE_AMMO m_ammo[4];
     PLANE_RECORD m_records[48];

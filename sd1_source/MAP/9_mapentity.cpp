@@ -87,13 +87,13 @@ int PLAYER::GetGoods(const char *name)
     if (m_goodsNames)
     {
         int index = 0;
-        for (int offset = 0; offset < 4096; offset += 32, ++index)
+        for (; index < 128; ++index)
         {
-            if (!(m_goodsNames + offset))
+            if (!(m_goodsNames[index]))
                 return 0;
-            if (!_strcmpi(name, m_goodsNames + offset))
+            if (!_strcmpi(name, m_goodsNames[index]))
             {
-                if (index < 0 || index >= 0x80)
+                if (index < 0 || index >= 128)
                     return 0;
                 return m_ship.m_goods[index];
             }
@@ -131,7 +131,7 @@ int PLAYER::GetSkill(int index)
     int result = m_block.m_stats[index];
     for (int i = 0; i < 6; ++i)
     {
-        PLAYER *sub = m_slots[i];
+        PLAYER *sub = m_slotBlock.m_slots[i];
         if (sub)
             result += sub->m_block.m_stats[index];
     }

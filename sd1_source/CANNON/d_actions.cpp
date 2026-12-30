@@ -192,7 +192,7 @@ int CANNON::AcceptStateChanges()
     {
         m_ship = m_owner;
         CalculateAllSkills();
-        m_teamFlags = m_ship->m_pointers.m_teamFlags;
+        m_teamFlags = m_ship->m_pointers.m_pMarqueStates;
         if (m_ship && m_ship->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
         {
             m_api->Send_Message(MSG_NAVIGATOR_SET_CANNON, m_navigatorId, 0, "l", m_id);
@@ -525,7 +525,7 @@ int CANNON::isEnemy(long id)
                         if (ownShipFriend != opponentFriend)
                             return 1;
                     }
-                    if (GetShipNation(otherShip) != GetShipNation(m_ship) && (otherShip->m_stateByte & 2))
+                    if (GetShipNation(otherShip) != GetShipNation(m_ship) && ((byte)otherShip->m_state & 2))
                     {
                         if (!eitherIs1 && m_teamFlags && m_flagship)
                         {

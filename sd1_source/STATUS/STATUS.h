@@ -18,7 +18,6 @@
 #include "ui_types.h"
 #include "ui_panel.h"
 #include "vapi.h"
-#include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>

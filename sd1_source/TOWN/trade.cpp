@@ -675,7 +675,7 @@ int TWN_TRADE::MouseMove(int delta)
     int sellEnabled = 1;
     if (m_fleetShipIndex)
         sellEnabled = 0;
-    if (m_fleetShipIndex && g_selectedShip && !TradeSelectedShip()->m_slot)
+    if (m_fleetShipIndex && g_selectedShip && !TradeSelectedShip()->m_slotBlock.m_slot)
         sellEnabled = 1;
     if (m_selectedRow < 0 || !TradeSelectedShip()->m_ship.m_goods[m_selectedRow])
         sellEnabled = 0;

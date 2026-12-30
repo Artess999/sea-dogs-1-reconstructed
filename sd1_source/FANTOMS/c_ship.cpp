@@ -44,7 +44,7 @@ PLAYER::PLAYER()
     m_slotBlock.m_slot = -1;
 }
 
-char *PLAYER::SetTables(char *goodsTable, char *specialTable)
+char (*PLAYER::SetTables(char (*goodsTable)[32], char (*specialTable)[32]))[32]
 {
     m_goodsNames = goodsTable;
     m_itemNames = specialTable;
@@ -68,21 +68,19 @@ int PLAYER::AddGood(const char *name, int count)
     if (m_goodsNames)
     {
         int itemIndex = 0;
-        int nameOffset = 0;
-        while (nameOffset < 0x1000)
+        while (itemIndex < 128)
         {
-            if (!(m_goodsNames + nameOffset))
+            if (!(m_goodsNames[itemIndex]))
                 return 0;
-            if (_strcmpi(name, m_goodsNames + nameOffset) == 0)
+            if (_strcmpi(name, m_goodsNames[itemIndex]) == 0)
             {
-                if (itemIndex < 0 || itemIndex >= 0x80)
+                if (itemIndex < 0 || itemIndex >= 128)
                     return 0;
                 m_ship.m_goods[itemIndex] += count;
                 if (m_profile.m_items[itemIndex] < 0)
                     m_profile.m_items[itemIndex] = 0;
                 return count;
             }
-            nameOffset += 0x20;
             ++itemIndex;
         }
     }
@@ -94,14 +92,13 @@ int PLAYER::RemoveGood(const char *name, int count)
     if (!m_goodsNames)
         return 0;
     int itemIndex = 0;
-    int nameOffset = 0;
-    while (nameOffset < 0x1000)
+    while (itemIndex < 128)
     {
-        if (!(m_goodsNames + nameOffset))
+        if (!(m_goodsNames[itemIndex]))
             return 0;
-        if (_strcmpi(name, m_goodsNames + nameOffset) == 0)
+        if (_strcmpi(name, m_goodsNames[itemIndex]) == 0)
         {
-            if (itemIndex < 0 || itemIndex >= 0x80)
+            if (itemIndex < 0 || itemIndex >= 128)
                 return 0;
             int available = m_ship.m_goods[itemIndex];
             if (available >= count)
@@ -112,7 +109,6 @@ int PLAYER::RemoveGood(const char *name, int count)
             m_ship.m_goods[itemIndex] = 0;
             return available;
         }
-        nameOffset += 0x20;
         ++itemIndex;
     }
     return 0;
@@ -123,21 +119,19 @@ int PLAYER::AddSpecial(const char *name, int count)
     if (!m_itemNames)
         return 0;
     int itemIndex = 0;
-    int nameOffset = 0;
-    while (nameOffset < 0x1000)
+    while (itemIndex < 128)
     {
-        if (!(m_itemNames + nameOffset))
+        if (!(m_itemNames[itemIndex]))
             return 0;
-        if (_strcmpi(name, m_itemNames + nameOffset) == 0)
+        if (_strcmpi(name, m_itemNames[itemIndex]) == 0)
         {
-            if (itemIndex < 0 || itemIndex >= 0x80)
+            if (itemIndex < 0 || itemIndex >= 128)
                 return 0;
             m_profile.m_items[itemIndex] += count;
             if (m_profile.m_items[itemIndex] < 0)
                 m_profile.m_items[itemIndex] = 0;
             return count;
         }
-        nameOffset += 0x20;
         ++itemIndex;
     }
     return 0;

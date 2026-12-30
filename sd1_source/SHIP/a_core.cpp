@@ -284,13 +284,13 @@ int PLAYER::TakeGoods(const char *name, int count)
     if (m_goodsNames)
     {
         int index = 0;
-        for (int offset = 0; offset < 4096; offset += 32, ++index)
+        for (; index < 128; ++index)
         {
-            if (!(m_goodsNames + offset))
+            if (!(m_goodsNames[index]))
                 return 0;
-            if (!_strcmpi(name, m_goodsNames + offset))
+            if (!_strcmpi(name, m_goodsNames[index]))
             {
-                if (index < 0 || index >= 0x80)
+                if (index < 0 || index >= 128)
                     return 0;
                 int have = m_ship.m_goods[index];
                 if (have >= count)
@@ -441,8 +441,8 @@ int PLAYER::GetStat(int index)
     int result = m_block.m_stats[index];
     for (int slotIndex = 0; slotIndex < 6; ++slotIndex)
     {
-        if (m_slots[slotIndex])
-            result += m_slots[slotIndex]->m_block.m_stats[index];
+        if (m_slotBlock.m_slots[slotIndex])
+            result += m_slotBlock.m_slots[slotIndex]->m_block.m_stats[index];
     }
     result -= m_block.m_level;
     if (result < 0)

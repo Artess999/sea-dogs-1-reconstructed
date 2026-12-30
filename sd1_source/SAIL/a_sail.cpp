@@ -23,7 +23,7 @@ int PLAYER::GetStat(int index)
     if (index < 0 || index >= 9)
         return 1;
     int result = m_block.m_stats[index];
-    PLAYER **officer = m_slots;
+    PLAYER **officer = m_slotBlock.m_slots;
     int count = 6;
     do
     {
@@ -39,13 +39,13 @@ int PLAYER::GetStat(int index)
 
 int PLAYER::GetGoods(const char *name)
 {
-    if (m_goodsTypeNames)
+    if (m_goodsNames)
     {
-        for (int itemIndex = 0; itemIndex < 0x80 && m_goodsTypeNames + itemIndex; ++itemIndex)
+        for (int itemIndex = 0; itemIndex < 128 && m_goodsNames[itemIndex]; ++itemIndex)
         {
-            if (_strcmpi(name, m_goodsTypeNames[itemIndex]) == 0)
+            if (_strcmpi(name, m_goodsNames[itemIndex]) == 0)
             {
-                if (itemIndex < 0 || itemIndex >= 0x80)
+                if (itemIndex < 0 || itemIndex >= 128)
                     return 0;
                 return m_ship.m_goods[itemIndex];
             }
@@ -56,13 +56,13 @@ int PLAYER::GetGoods(const char *name)
 
 int PLAYER::ConsumeItem(const char *name, int count)
 {
-    if (m_goodsTypeNames)
+    if (m_goodsNames)
     {
-        for (int itemIndex = 0; itemIndex < 0x80 && m_goodsTypeNames + itemIndex; ++itemIndex)
+        for (int itemIndex = 0; itemIndex < 128 && m_goodsNames[itemIndex]; ++itemIndex)
         {
-            if (_strcmpi(name, m_goodsTypeNames[itemIndex]) == 0)
+            if (_strcmpi(name, m_goodsNames[itemIndex]) == 0)
             {
-                if (itemIndex < 0 || itemIndex >= 0x80)
+                if (itemIndex < 0 || itemIndex >= 128)
                     return 0;
                 int stock = m_ship.m_goods[itemIndex];
                 if (stock >= count)

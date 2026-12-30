@@ -646,7 +646,7 @@ dword CHARACTER_EDITOR::SaveCharacter()
     {
         if (strcmp(g_ranks[k], m_values[11]) == 0)
         {
-            g_characterData.m_slot = k - 1;
+            g_characterData.m_slotBlock.m_slot = k - 1;
             break;
         }
     }
@@ -750,7 +750,7 @@ dword CHARACTER_EDITOR::LoadCharacter(const char *name)
         strcpy(m_values[10], "Real Palyer");
     }
 
-    strcpy(m_values[11], g_ranks[g_characterData.m_slot + 1]);
+    strcpy(m_values[11], g_ranks[g_characterData.m_slotBlock.m_slot + 1]);
 
     BuildFields(0);
     return 1;

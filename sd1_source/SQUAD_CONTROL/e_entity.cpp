@@ -336,10 +336,10 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                             ship = m_playerShip;
                             if (ship)
                             {
-                                flags = ship->m_stateFlags;
+                                flags = ship->m_pointers.m_stateFlags;
                                 if (flags & 4)
                                 {
-                                    targetObj = ship->m_targetShip;
+                                    targetObj = ship->m_pointers.m_targetShip;
                                     messagePtr = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(
                                         m_api, MSG_PLANE_SHIP_ORDER, ship->m_profile.m_nodeHandle, 0, "ll",
                                         SHIP_ORDER_ATTACK, targetObj->m_profile.m_nodeHandle);
@@ -460,7 +460,7 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                             ship = m_playerShip;
                                             if (ship)
                                             {
-                                                flags = ship->m_stateFlags;
+                                                flags = ship->m_pointers.m_stateFlags;
                                                 if (flags & 2)
                                                 {
                                                     memcpy(eventBuf, &ship->m_profile.m_location, sizeof(eventBuf));
@@ -478,7 +478,7 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                         }
                                         case SQUAD_COMMAND_BOARDING:
                                             ship = m_playerShip;
-                                            targetObj = ship->m_targetShip;
+                                            targetObj = ship->m_pointers.m_targetShip;
                                             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_EXCLUSIVE_ENTITY, 0, 2,
                                                                           "s", strlen("abordage_loader") + 1,
                                                                           "abordage_loader");
@@ -498,7 +498,7 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                             ship = m_playerShip;
                                             if (ship)
                                             {
-                                                dword stateFlags = ship->m_stateFlags;
+                                                dword stateFlags = ship->m_pointers.m_stateFlags;
                                                 if (stateFlags & 0x10)
                                                 {
                                                     memcpy(eventBuf, &ship->m_profile.m_location, sizeof(eventBuf));
@@ -679,7 +679,7 @@ long SQUAD_CONTROL::Realize(dword DeltaTime, long viewport_code)
         m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
 
         playerObj = m_playerShip;
-        stateFlags = playerObj->m_stateFlags;
+        stateFlags = playerObj->m_pointers.m_stateFlags;
         canCommand = 0;
         if ((stateFlags & 2) != 0 && (stateFlags & 0x40) != 0)
             canCommand = 1;
@@ -797,7 +797,7 @@ long SQUAD_CONTROL::Realize(dword DeltaTime, long viewport_code)
                 if (playerObj)
                 {
                     canCommand = 0;
-                    stateFlags = playerObj->m_stateFlags;
+                    stateFlags = playerObj->m_pointers.m_stateFlags;
                     switch (k)
                     {
                         case 0:

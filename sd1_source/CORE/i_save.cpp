@@ -782,10 +782,10 @@ int LCORE::LoadGame(const char *file)
             if (env)
                 env->languageMask = m_players[playerIndex]->m_block.m_flags;
         }
-        m_players[playerIndex]->SetNameTables(&g_goodsNames[0][0], &g_itemNames[0][0]);
+        m_players[playerIndex]->SetNameTables(g_goodsNames, g_itemNames);
         PLAYER *p = m_players[playerIndex];
-        p->m_pMarqueStates = &g_marqueStates[0];
-        p->m_pWorldTable = &g_worldTable.count;
+        p->m_pointers.m_pMarqueStates = &g_marqueStates[0];
+        p->m_pointers.m_pWorldTable = &g_worldTable.count;
     }
     if (saveBuffer)
         free(saveBuffer);
@@ -814,7 +814,7 @@ int LCORE::LoadGame(const char *file)
         }
         for (slotIndex = 0; slotIndex < 6; ++slotIndex)
         {
-            oldSlot = m_players[m_selectedPlayer]->m_slots[slotIndex];
+            oldSlot = m_players[m_selectedPlayer]->m_slotBlock.m_slots[slotIndex];
             if (!oldSlot)
                 continue;
             for (headerIndex = 0; headerIndex < m_playerCount; ++headerIndex)
@@ -825,7 +825,7 @@ int LCORE::LoadGame(const char *file)
                     {
                         if (!strcmp(playerHeaders[headerIndex].name, m_players[i]->m_profile.m_name))
                         {
-                            m_players[m_selectedPlayer]->m_slots[slotIndex] = m_players[i];
+                            m_players[m_selectedPlayer]->m_slotBlock.m_slots[slotIndex] = m_players[i];
                             break;
                         }
                     }
@@ -1117,7 +1117,7 @@ void LCORE::SetPause(int pause)
         }
         m_api->GetSetTimeScale(m_fadeLevel, 0);
         if (m_selectedPlayer >= 0 && m_players[m_selectedPlayer])
-            m_players[m_selectedPlayer]->m_stateFlags |= 0x80;
+            m_players[m_selectedPlayer]->m_pointers.m_stateFlags |= 0x80;
     }
     else
     {
@@ -1132,7 +1132,7 @@ void LCORE::SetPause(int pause)
         m_paused = 0;
         m_api->GetSetTimeScale(m_fadeLevel, 0);
         if (m_selectedPlayer >= 0 && m_players[m_selectedPlayer])
-            m_players[m_selectedPlayer]->m_stateFlags &= ~0x80;
+            m_players[m_selectedPlayer]->m_pointers.m_stateFlags &= ~0x80;
     }
 }
 

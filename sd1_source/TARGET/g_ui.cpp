@@ -238,7 +238,7 @@ long TARGET::Realize(dword delta, long viewIndex)
                             case TARGET_GLASS_SUPERIOR:
                                 sprintf(m_textBuffers[2], m_fmtFortGarrison, (int)systemData->m_ship.m_crewCur);
                             case TARGET_GLASS_GOOD:
-                                sprintf(m_textBuffers[1], m_fmtFortCannons, systemData->m_fortCannonCount);
+                                sprintf(m_textBuffers[1], m_fmtFortCannons, systemData->m_borts[0].m_count);
                             case TARGET_GLASS_ORDINARY:
                                 sprintf(m_textBuffers[4], m_fmtFortDestruct,
                                         TruncToDword((1.0f - systemData->m_ship.m_hullRatio) * 100.0f));

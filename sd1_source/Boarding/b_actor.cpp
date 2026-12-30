@@ -14,8 +14,8 @@ int PLAYER::GetStat(int index)
     int result = m_block.m_stats[index];
     for (int i = 0; i < 6; ++i)
     {
-        if (m_slots[i])
-            result += m_slots[i]->m_block.m_stats[index];
+        if (m_slotBlock.m_slots[i])
+            result += m_slotBlock.m_slots[i]->m_block.m_stats[index];
     }
     result -= m_block.m_level;
     if (result < 0)

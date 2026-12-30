@@ -166,21 +166,21 @@ dword PANEL::SetupTextured(long texture, RECT destRect, SERVICE *owner, RECT tex
 
 dword TARGET_SYSTEMDATA::GetItemCount(dword itemIndex)
 {
-    if ((int)itemIndex < 0 || (int)itemIndex >= 0x80)
+    if ((int)itemIndex < 0 || (int)itemIndex >= 128)
         return 0;
     return m_profile.m_items[itemIndex];
 }
 
 int TARGET_SYSTEMDATA::FindGoodsType(char *name)
 {
-    if (!m_goodsTypeNames)
+    if (!m_goodsNames)
         return -1;
 
-    for (int typeIndex = 0; typeIndex < 0x80; ++typeIndex)
+    for (int typeIndex = 0; typeIndex < 128; ++typeIndex)
     {
-        if (!&m_goodsTypeNames[typeIndex][0])
+        if (!(m_goodsNames[typeIndex]))
             break;
-        if (_strcmpi(name, m_goodsTypeNames[typeIndex]) == 0)
+        if (_strcmpi(name, m_goodsNames[typeIndex]) == 0)
             return typeIndex;
     }
     return -1;
@@ -188,14 +188,14 @@ int TARGET_SYSTEMDATA::FindGoodsType(char *name)
 
 int TARGET_SYSTEMDATA::FindItemType(char *name)
 {
-    if (!m_itemTypeNames)
+    if (!m_itemNames)
         return -1;
 
-    for (int typeIndex = 0; typeIndex < 0x80; ++typeIndex)
+    for (int typeIndex = 0; typeIndex < 128; ++typeIndex)
     {
-        if (!&m_itemTypeNames[typeIndex][0])
+        if (!(m_itemNames[typeIndex]))
             break;
-        if (_strcmpi(name, m_itemTypeNames[typeIndex]) == 0)
+        if (_strcmpi(name, m_itemNames[typeIndex]) == 0)
             return typeIndex;
     }
     return -1;

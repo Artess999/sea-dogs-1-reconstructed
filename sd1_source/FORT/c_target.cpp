@@ -106,11 +106,11 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
                 + 1;
             if (m_records[slot].key == currentKey)
             {
-                m_owner->m_rig.m_targets[slot] = (m_records[slot].key << 16) | ((dword)m_records[slot].id & 0xFFFF);
+                m_owner->m_rig.m_rigDamage[slot] = (m_records[slot].key << 16) | ((dword)m_records[slot].id & 0xFFFF);
                 return;
             }
         }
-        m_owner->m_rig.m_targets[slot] = 0;
+        m_owner->m_rig.m_rigDamage[slot] = 0;
     }
 }
 
