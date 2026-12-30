@@ -72,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
     if not args.skip_build:
         script = ROOT / "tools" / "recon" / "build.ps1"
         proc = subprocess.run(
-            ["powershell", "-ExecutionPolicy", "Bypass", "-File", str(script),
+            ["pwsh", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script),
              "-Target", args.target, "-Phase", "analysis"],
             cwd=ROOT,
         )
