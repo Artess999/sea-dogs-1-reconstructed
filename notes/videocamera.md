@@ -236,3 +236,7 @@ and `docs/INDEX.md` were not edited.
 
 - Changed source files: `b_camera.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Batch H6 boundary helpers (O4)
+
+- `d_avi.cpp`: added `AviBottomRow(buffer, height, stride)` for the bottom-up DIB row start and used it in all four `VIDEO_AVI::Frame` format cases; `VIDEO_AVI::Frame` remains 1.0 and all rows unchanged vs `baseline-batchH6`.

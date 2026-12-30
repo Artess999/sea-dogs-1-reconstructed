@@ -13,10 +13,9 @@ void NAVIGATOR::ReduceMip(unsigned short *pixels)
             int block[4];
             for (row = 0; row < 2; ++row)
             {
-                unsigned short *pixelPtr = pixels + (i + column) + row * NAVIGATOR_MAP_GRID_SIZE;
                 for (col = 0; col < 2; ++col)
                 {
-                    block[row * 2 + col] = *pixelPtr++;
+                    block[row * 2 + col] = pixels[(i + column) + col + row * NAVIGATOR_MAP_GRID_SIZE];
                 }
             }
             int r = 0;

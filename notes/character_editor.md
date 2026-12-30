@@ -324,3 +324,7 @@ only.
 
 - Changed source files: `CHARACTER_EDITOR.cpp`, `entity_data.cpp`, `idf.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Batch H6 boundary-helper residues (O3)
+
+- `entity_data.cpp`: same attempted `PlayerSaveWrite`/`PlayerSaveRead` cursor helper in `PLAYER::SerializeData`/`DeserializeData` as `CORE/d_player.cpp`; it dropped `SerializeData` 1.0 -> 0.903226 and `DeserializeData` 1.0 -> 0.783784, so reverted. All CHARACTER_EDITOR rows unchanged vs `baseline-batchH6`.

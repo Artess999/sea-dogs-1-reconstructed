@@ -292,3 +292,7 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   `0x10008178` is restored as a `static const char[]` `GLOBAL` array
   (reference `.rdata` placement). `datacmp` 6 variables / 0 issues; rows and
   `.text 0x643a` parity unchanged.
+
+## Batch H6 boundary-helper residues (O3)
+
+- `d_container.cpp`: attempted per-type `SmokeReadDword/Long/Float` payload cursor helpers in `CSmokeContainer::ProcessMessage`; the helper return temporaries changed stack layout and dropped 0.805654 -> 0.678082, so reverted. The message payload stays a byte-buffer boundary. All Smoke rows unchanged vs `baseline-batchH6`.

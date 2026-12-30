@@ -353,3 +353,8 @@ Reccmp --nolib: Accuracy **99.89%**, Progress **99.89%**, Implemented **241/241*
 - Changed source files: `menu_idf.cpp`, `menu_ui.cpp`, `path_2d.cpp`, `ui_controls.cpp`, `ui_helpers.cpp`, `window_controls.cpp`, `window_credits.cpp`, `window_loadgame.cpp`, `window_mainmenu.cpp`, `window_savegame.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 - I6 UM-01: LoadImageUncached/LoadImageCached (`0x10011aa0`/`0x10011b50`) zero 253 bytes from `path+2`; replaced `0xFD`/`+2` with `sizeof(path) - sizeof(prefix) - 1` and `sizeof(prefix)` (same 253-byte clear; the final unused byte is never read).
+
+## Batch H6 boundary-helper residues (O3/O4)
+
+- `ui_helpers.cpp`: `SaveSurfaceAsTga` row cursor is already typed `word *` over the 16bpp surface; no change needed (the row pointer is also passed to `UnlockSprite`).
+- `path_2d.cpp`/`ui_controls.cpp`: string scanning already uses `FindLayoutToken` and `SplitTemplateToken` helpers; the duplicated `$`-expansion blocks and pointer compare in `FindLayoutToken` match the reference form and were left unchanged. All MENU rows unchanged vs `baseline-batchH6`.

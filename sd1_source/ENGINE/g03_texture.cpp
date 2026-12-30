@@ -617,12 +617,12 @@ void TakeScreenshot()
         return;
 
     int row = 0;
-    byte *rowPtr = surface + 2 * (((dword)pitch * (dword)lpContext->m_screenHeight) >> 1);
+    word *rowPtr = reinterpret_cast<word *>(surface) + (((dword)pitch * (dword)lpContext->m_screenHeight) >> 1);
     if (lpContext->m_screenHeight > 0)
     {
         for (;;)
         {
-            rowPtr -= 2 * ((dword)pitch >> 1);
+            rowPtr -= (dword)pitch >> 1;
             if (!lpContext->IsScreenFlipped())
             {
                 memcpy(g_scanlineConvertBuffer, rowPtr, (dword)pitch);

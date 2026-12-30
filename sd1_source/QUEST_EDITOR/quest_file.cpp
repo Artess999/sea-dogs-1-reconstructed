@@ -8,6 +8,18 @@ char g_questPathFormatOpen[6] = "%s\\%s";
 char g_questPathFormatHeaderRead[6] = "%s\\%s";
 char g_questPathFormatHeaderWrite[6] = "%s\\%s";
 
+static __inline void QuestReadRecordHeader(byte *&cursor, QUEST_RECORD *record)
+{
+    memcpy(record, cursor, sizeof(QUEST_RECORD));
+    record->data = cursor + sizeof(QUEST_RECORD);
+    cursor += sizeof(QUEST_RECORD);
+}
+
+static __inline void QuestSkipRecordData(byte *&cursor, const QUEST_RECORD *record)
+{
+    cursor += record->size;
+}
+
 QUEST_FILE::QUEST_FILE()
 {
     memset(m_header, 0, sizeof(m_header));
@@ -218,7 +230,7 @@ int QUEST_FILE::DeleteRecord(int recordIndex)
     Open(m_file);
 
     {
-        byte *scanCursor = dataBuffer + 12;
+        byte *scanCursor = dataBuffer + sizeof(fileHeader);
         for (int currentRecordIndex = 0; currentRecordIndex < (int)fileHeader[1]; ++currentRecordIndex)
         {
             memcpy(&recordData, scanCursor, sizeof(recordData));
@@ -335,21 +347,19 @@ int QUEST_FILE::ReplaceRecord(int recordIndex, QUEST_RECORD *newRecord)
     Open(m_file);
 
     {
-        scanCursor = dataBuffer + 12;
+        scanCursor = dataBuffer + sizeof(fileHeader);
         bytesRead = 0;
         if ((int)fileHeader[1] > 0)
         {
             do
             {
-                memcpy(&recordData, scanCursor, sizeof(recordData));
-                recordData.data = scanCursor + sizeof(recordData);
-                scanCursor += sizeof(recordData);
+                QuestReadRecordHeader(scanCursor, &recordData);
                 if ((int)bytesRead == recordIndex)
                     SaveRecord(newRecord);
                 else
                     SaveRecord(&recordData);
                 ++bytesRead;
-                scanCursor = scanCursor + recordData.size;
+                QuestSkipRecordData(scanCursor, &recordData);
             } while ((int)bytesRead < (int)fileHeader[1]);
         }
     }
@@ -409,7 +419,7 @@ int QUEST_FILE::LoadRecord(int recordIndex)
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
 
-    SetFilePointer(hFile, 12, NULL, FILE_BEGIN);
+    SetFilePointer(hFile, sizeof(fileHeader), NULL, FILE_BEGIN);
     for (int currentRecordIndex = 0; currentRecordIndex < (int)fileHeader[1]; ++currentRecordIndex)
     {
         if (!ReadFile(hFile, &recordData, sizeof(recordData), &bytesRead, NULL))

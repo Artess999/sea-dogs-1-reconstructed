@@ -3,6 +3,7 @@
 #include "g_view.h"
 #include <math.h>
 #include <string.h>
+#include <stddef.h>
 #include "g07_geometry.h"
 
 struct GeometryFileHeader
@@ -13,6 +14,16 @@ struct GeometryFileHeader
     dword m_extra;
     dword m_dataBytes;
 };
+
+static __inline int BspSourceWordCount(dword byteCount)
+{
+    return (int)byteCount / (int)sizeof(dword);
+}
+
+static __inline dword BspNodeStorageWordCount(dword nodeCount)
+{
+    return (unsigned int)(offsetof(BspNode, m_ids) * nodeCount) / sizeof(dword);
+}
 
 static __inline BspNode *BspNodeAtByteOffset(BspNode *base, dword byteOffset)
 {
@@ -648,11 +659,11 @@ BspNode *GEOMETRY::LoadGeometry(int model, HANDLE hFile)
     ReadFile(hFile, &geometryHeader, sizeof(geometryHeader), &bytesRead, 0);
     if (geometryHeader.m_version == 1)
     {
-        dword *source = new dword[(int)geometryHeader.m_dataBytes / 4];
+        dword *source = new dword[BspSourceWordCount(geometryHeader.m_dataBytes)];
         dword *cursor = source;
         baseNode = reinterpret_cast<BspNode *>(
-            new dword[(int)geometryHeader.m_dataBytes / 4
-                      + (((unsigned int)(24 * (geometryHeader.m_countB + geometryHeader.m_countA))) >> 2)]);
+            new dword[BspSourceWordCount(geometryHeader.m_dataBytes)
+                      + BspNodeStorageWordCount(geometryHeader.m_countB + geometryHeader.m_countA)]);
         ReadFile(hFile, cursor, geometryHeader.m_dataBytes, &bytesRead, 0);
 
         BspNodeDV *nodeCursor = ViewAs<BspNodeDV>(baseNode);
@@ -706,8 +717,7 @@ BspNode *GEOMETRY::LoadGeometry(int model, HANDLE hFile)
     }
 
     baseNode = reinterpret_cast<BspNode *>(
-        new dword[(((unsigned int)(24 * (geometryHeader.m_countB + geometryHeader.m_countA))) >> 2)
-                  + geometryHeader.m_extra]);
+        new dword[BspNodeStorageWordCount(geometryHeader.m_countB + geometryHeader.m_countA) + geometryHeader.m_extra]);
     g_geometryBitBuffer = new byte[geometryHeader.m_dataBytes];
     g_geometryBitPosition = 0;
     ReadFile(hFile, g_geometryBitBuffer, geometryHeader.m_dataBytes, &bytesRead, 0);

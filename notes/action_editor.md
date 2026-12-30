@@ -448,3 +448,7 @@ Reccmp --nolib: Accuracy **99.86%**, Progress **99.86%**, Implemented **47/47**;
 - Changed source files: `ACTION_EDITOR.cpp`, `action_field.cpp`, `action_idf.cpp`, `action_quest.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 - I5: ACTION_EDITOR record/field offsets use `sizeof(dword)`, `sizeof(AREA_INFO)`, and named `DIALOG_*` format constants; same bytes and zero metric changes.
+
+## Batch H6 boundary-helper residues (O3)
+
+- `ACTION_EDITOR.cpp` `FormatAction` / `action_field.cpp` `FindFieldOffset` already use `sizeof(dword)`/`sizeof(AREA_INFO)` and explicit format offsets after Batch I; `DIALOG_LINK_ENTRY_OFFSET`/`DIALOG_LINK_ENTRY_BYTES` name the dialog link stride. No raw cursor helper was needed; rows unchanged vs `baseline-batchH6`.

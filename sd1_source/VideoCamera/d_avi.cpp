@@ -3,6 +3,11 @@
 #include <string.h>
 #include "VideoCamera.h"
 
+static __inline BYTE *AviBottomRow(BYTE *buffer, int height, UINT stride)
+{
+    return buffer + (height - 1) * stride;
+}
+
 VIDEO_AVI::VIDEO_AVI()
 {
     m_open = 0;
@@ -129,7 +134,7 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
             UINT bmpPtch = m_stride;
             int y = (int)m_bih.biHeight;
             BYTE *src = (BYTE *)pixels;
-            BYTE *dst = m_buffer + (y - 1) * bmpPtch;
+            BYTE *dst = AviBottomRow(m_buffer, y, bmpPtch);
             __asm
             {
             outloop1:
@@ -169,7 +174,7 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
             UINT bmpPtch = m_stride;
             int y = (int)m_bih.biHeight;
             BYTE *src = (BYTE *)pixels;
-            BYTE *dst = m_buffer + (y - 1) * bmpPtch;
+            BYTE *dst = AviBottomRow(m_buffer, y, bmpPtch);
             __asm
             {
             outloop2:
@@ -208,7 +213,7 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
             UINT bmpPtch = m_stride;
             int y = (int)m_bih.biHeight;
             BYTE *src = (BYTE *)pixels;
-            BYTE *dst = m_buffer + (y - 1) * bmpPtch;
+            BYTE *dst = AviBottomRow(m_buffer, y, bmpPtch);
             __asm
             {
             outloop3:
@@ -240,7 +245,7 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
             UINT bmpPtch = m_stride;
             int y = (int)m_bih.biHeight;
             BYTE *src = (BYTE *)pixels;
-            BYTE *dst = m_buffer + (y - 1) * bmpPtch;
+            BYTE *dst = AviBottomRow(m_buffer, y, bmpPtch);
             __asm
             {
             outloop4:

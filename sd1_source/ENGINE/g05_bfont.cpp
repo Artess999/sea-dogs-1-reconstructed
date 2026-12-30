@@ -11,6 +11,13 @@
 
 char g_textFormatBuffer[256];
 
+struct FontRGBPixel
+{
+    byte m_red;
+    byte m_green;
+    byte m_blue;
+};
+
 ENGINE_RENDER_CACHE::ENGINE_RENDER_CACHE()
 {
     m_loaded = 0;
@@ -40,7 +47,7 @@ int ENGINE_RENDER_CACHE::Load(const void *data)
     m_lineHeight = m_header[4];
     memset(m_glyphRects, sizeof(m_glyphRects), 0);
 
-    const byte *glyphData = p + 0x14;
+    const byte *glyphData = p + sizeof(m_header);
     const RECT *rectData = (const RECT *)(glyphData + m_header[0]);
     int i;
     for (i = 0; i < m_header[0]; ++i)
@@ -48,19 +55,19 @@ int ENGINE_RENDER_CACHE::Load(const void *data)
         m_glyphRects[glyphData[i]] = rectData[i];
     }
 
-    m_pixelData = p + 0x14 + 17 * m_header[0];
+    m_pixelData = p + sizeof(m_header) + m_header[0] * (sizeof(byte) + sizeof(RECT));
     m_maxComponent = 0;
 
     int pixelCount = m_header[2] * m_header[3];
-    const byte *pixels = (const byte *)m_pixelData;
+    const FontRGBPixel *pixels = (const FontRGBPixel *)m_pixelData;
     for (i = 0; i < pixelCount; ++i)
     {
-        if (m_maxComponent < pixels[3 * i])
-            m_maxComponent = pixels[3 * i];
-        if (m_maxComponent < pixels[3 * i + 1])
-            m_maxComponent = pixels[3 * i + 1];
-        if (m_maxComponent < pixels[3 * i + 2])
-            m_maxComponent = pixels[3 * i + 2];
+        if (m_maxComponent < pixels[i].m_red)
+            m_maxComponent = pixels[i].m_red;
+        if (m_maxComponent < pixels[i].m_green)
+            m_maxComponent = pixels[i].m_green;
+        if (m_maxComponent < pixels[i].m_blue)
+            m_maxComponent = pixels[i].m_blue;
     }
 
     if (m_maxComponent == 0)
@@ -130,16 +137,16 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsign
             case 0x3E0:
             {
                 int rowStride = pitch * 2;
-                int srcStride = 3 * m_header[2];
+                int srcStride = sizeof(FontRGBPixel) * m_header[2];
                 for (int y = 0; y < m_header[3]; ++y)
                 {
                     word *dest = (word *)destRow;
-                    const byte *p = srcPixel;
+                    const FontRGBPixel *p = (const FontRGBPixel *)srcPixel;
                     for (int x = 0; x < m_header[2]; ++x)
                     {
-                        int redValue = (int)((float)p[0] * redScale * maxTo31);
-                        int greenValue = (int)((float)p[1] * greenScale * maxTo31);
-                        int blueValue = (int)((float)p[2] * blueScale * maxTo31);
+                        int redValue = (int)((float)p->m_red * redScale * maxTo31);
+                        int greenValue = (int)((float)p->m_green * greenScale * maxTo31);
+                        int blueValue = (int)((float)p->m_blue * blueScale * maxTo31);
                         word value = (word)((((redValue << 5) | greenValue) << 5) | blueValue);
                         if (value == 0)
                         {
@@ -148,7 +155,7 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsign
                             int fallbackBlueValue = (int)(fallbackBlueScale * fallbackScale);
                             value = (word)((((fallbackRedValue << 5) | fallbackGreenValue) << 6) | fallbackBlueValue);
                         }
-                        p += 3;
+                        ++p;
                         *dest++ = value;
                     }
                     destRow += rowStride;
@@ -160,16 +167,16 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsign
             case 0x7E0:
             {
                 int rowStride = pitch * 2;
-                int srcStride = 3 * m_header[2];
+                int srcStride = sizeof(FontRGBPixel) * m_header[2];
                 for (int y = 0; y < m_header[3]; ++y)
                 {
                     word *dest = (word *)destRow;
-                    const byte *p = srcPixel;
+                    const FontRGBPixel *p = (const FontRGBPixel *)srcPixel;
                     for (int x = 0; x < m_header[2]; ++x)
                     {
-                        int redValue = (int)((float)p[0] * redScale * maxTo31);
-                        int greenValue = (int)((float)p[1] * greenScale * maxTo31);
-                        int blueValue = (int)((float)p[2] * blueScale * maxTo31);
+                        int redValue = (int)((float)p->m_red * redScale * maxTo31);
+                        int greenValue = (int)((float)p->m_green * greenScale * maxTo31);
+                        int blueValue = (int)((float)p->m_blue * blueScale * maxTo31);
                         word value = (word)((((redValue << 5) | greenValue) << 6) | blueValue);
                         if (value == 0)
                         {
@@ -178,7 +185,7 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsign
                             int fallbackBlueValue = (int)(fallbackBlueScale * fallbackScale);
                             value = (word)((((fallbackRedValue << 5) | fallbackGreenValue) << 6) | fallbackBlueValue);
                         }
-                        p += 3;
+                        ++p;
                         *dest++ = value;
                     }
                     destRow += rowStride;

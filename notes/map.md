@@ -3446,3 +3446,7 @@ Reccmp --nolib: Accuracy **99.89%**, Progress **99.89%**, Implemented **199/199*
 
 - Changed source files: `10_cmainmap1.cpp`, `10_cmainmap2.cpp`, `10_cmainmap3.cpp`, `10_cmainmap5.cpp`, `10_cmainmap6.cpp`, `10_cmainmap7.cpp`, `1_control.cpp`, `1a_control_ctor.cpp`, `2_path.cpp`, `6_2dhelpers.cpp`, `7_uifw.cpp`, `8_idf_world.cpp`, `9_mapentity.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Batch H6 boundary-helper residues (O4)
+
+- `10_cmainmap3.cpp`: attempted `BlendCellPixel` helper for the identical alpha-blend block in `CMainMap::ShowIslandCell`/`CMainMap::ShowCell`; the helper changed stack/register allocation and dropped 0.659459/0.623037, so reverted. The pixel loops stay typed `dword *` row-index code. All MAP rows unchanged vs `baseline-batchH6`.

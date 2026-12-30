@@ -2450,3 +2450,8 @@ Reccmp --nolib: Accuracy **96.35%**, Progress **96.35%**, Implemented **97/97**;
 ## Batch I review fixes (2026-12-31)
 
 - `NAVIGATOR/h_mapui_reducemip.cpp`: line endings normalized to CRLF to match the rest of the C++ sources; code/content unchanged.
+
+## Batch H6 boundary helpers (O4)
+
+- `h_mapui_reducemip.cpp`: `ReduceMip` reads block pixels with explicit `pixels[(i + column) + col + row * NAVIGATOR_MAP_GRID_SIZE]` indexing instead of a local `pixelPtr` cursor; `NAVIGATOR::ReduceMip` remains 1.0.
+- Residue: `h_mapui.cpp` `BuildMapData` mip-chain `top` pointer cursor is kept; replacing `top[0]`/`top[1]` + `top += 2` with `srcTop[col*2]` regressed 0.950783 -> 0.793757. All NAVIGATOR rows unchanged vs `baseline-batchH6`.

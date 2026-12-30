@@ -1840,3 +1840,8 @@ AGENTS dummy-local rule; the clean source is kept. `.text` parity and
 
 - `CORE/c_idf.cpp`: IDF cache wrap uses `sizeof(m_cache) / sizeof(m_cache[0])` (32 entries; reference constant 32, rows unchanged).
 - `CORE/a_action.cpp`: quest-file separator uses `sizeof(marker[0]) * CORE_ACTION_CRLF_LENGTH` (2 bytes) instead of `sizeof(marker) / 2`; the final marker still writes all 4 bytes.
+
+## Batch H6 boundary-helper residues (O3)
+
+- `d_player.cpp`: attempted `PlayerSaveWrite`/`PlayerSaveRead` cursor helpers in `PLAYER::SaveRecord`/`LoadRecord`; the reference uses a raw `dword *` cursor (`*cursor++` plus `memcpy` and advance). The helpers changed stack/register allocation and dropped `SaveRecord` 1.0 -> 0.903226 and `LoadRecord` 1.0 -> 0.783784, so reverted; the `sizeof` sizes from Batch I remain.
+- `e_dialog.cpp` already uses `CoreScanDelimiter` as its local string-scan helper. K1-reserved `h_lcore.cpp:93-98` and `g_lcore.cpp:806-808,890-892` are untouched; `LCORE::CheckQuests` keeps its original `.ql` command cursor. All CORE rows unchanged vs `baseline-batchH6`.

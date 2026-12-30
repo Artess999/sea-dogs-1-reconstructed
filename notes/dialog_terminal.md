@@ -531,3 +531,7 @@ ours; imports are unchanged.
 
 - Changed source files: `a_main.cpp`, `b_path.cpp`, `d_idf.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Batch H6 boundary-helper residues (O3)
+
+- `c_text.cpp`: attempted `ScanTagTokenLength` helper deduplicating the two token scans inside `DT_TEXT::FindTag`; the reference contains both inline copies, so removing one copy dropped 1.0 -> 0.864078 even with `__inline`/`__forceinline`; reverted. `FindTag` remains the string-format boundary. All DIALOG_TERMINAL rows unchanged vs `baseline-batchH6`.

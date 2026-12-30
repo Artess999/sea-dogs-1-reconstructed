@@ -32,6 +32,22 @@ struct G04_TEXTURE_FILE_HEADER
     dword m_height;
 };
 
+static __inline int Tga32RowBytes(int width)
+{
+    return sizeof(dword) * width;
+}
+
+static __inline WORD TgaConvert565(WORD pixelValue)
+{
+    return (WORD)((pixelValue & 0x1F) | (2 * (pixelValue & 0xFFE0)));
+}
+
+static __inline WORD TgaPalette565(const byte *palette, byte index)
+{
+    return (WORD)((palette[3 * index] >> 3) + ((palette[3 * index + 1] << 2) & 0xFFE0)
+                  + ((palette[3 * index + 2] << 7) & 0xFC00));
+}
+
 BOOL CALLBACK G04_DDrawEnumCallback(GUID *lpGUID, LPSTR lpDescription, LPSTR lpDriverName, LPVOID lpContext)
 {
     ENGINE *ctx = static_cast<ENGINE *>(lpContext);
@@ -191,13 +207,13 @@ char *ENGINE::LoadSprite(int *outIndex, const char *fileName)
 
     if (header.m_depth == 0x20)
     {
-        byte *pixels = (byte *)operator new(4 * header.m_width * header.m_height);
+        byte *pixels = (byte *)operator new(Tga32RowBytes(header.m_width) * header.m_height);
         m_sprites[index] = pixels;
-        byte *row = pixels + 4 * header.m_width * (header.m_height - 1);
+        byte *row = pixels + Tga32RowBytes(header.m_width) * (header.m_height - 1);
         for (int y = 0; y < header.m_height; ++y)
         {
-            ReadFile(hFile, row, 4 * header.m_width, &read, 0);
-            row -= 4 * header.m_width;
+            ReadFile(hFile, row, Tga32RowBytes(header.m_width), &read, 0);
+            row -= Tga32RowBytes(header.m_width);
         }
         CloseHandle(hFile);
         *outIndex = index;
@@ -263,7 +279,7 @@ char *ENGINE::LoadSprite(int *outIndex, const char *fileName)
                     for (dword x = 0; x < header.m_width; ++x)
                     {
                         WORD pixelValue = src[(header.m_height - y - 1) * header.m_width + x];
-                        dst[y * (desc.lPitch >> 1) + x] = (WORD)((pixelValue & 0x1F) | (2 * (pixelValue & 0xFFE0)));
+                        dst[y * (desc.lPitch >> 1) + x] = TgaConvert565(pixelValue);
                     }
                 }
             }
@@ -279,9 +295,7 @@ char *ENGINE::LoadSprite(int *outIndex, const char *fileName)
                     for (dword x = 0; x < header.m_width; ++x)
                     {
                         byte idx = src[(header.m_height - y - 1) * header.m_width + x];
-                        dst[y * (desc.lPitch >> 1) + x] =
-                            (WORD)((palette[3 * idx] >> 3) + ((palette[3 * idx + 1] << 2) & 0xFFE0)
-                                   + ((palette[3 * idx + 2] << 7) & 0xFC00));
+                        dst[y * (desc.lPitch >> 1) + x] = TgaPalette565(palette, idx);
                     }
                 }
             }
@@ -292,9 +306,8 @@ char *ENGINE::LoadSprite(int *outIndex, const char *fileName)
                     for (dword x = 0; x < header.m_width; ++x)
                     {
                         byte idx = src[(header.m_height - y - 1) * header.m_width + x];
-                        WORD pixelValue = (WORD)((palette[3 * idx] >> 3) + ((palette[3 * idx + 1] << 2) & 0xFFE0)
-                                                 + ((palette[3 * idx + 2] << 7) & 0xFC00));
-                        dst[y * (desc.lPitch >> 1) + x] = (WORD)((pixelValue & 0x1F) | (2 * (pixelValue & 0xFFE0)));
+                        WORD pixelValue = TgaPalette565(palette, idx);
+                        dst[y * (desc.lPitch >> 1) + x] = TgaConvert565(pixelValue);
                     }
                 }
             }
