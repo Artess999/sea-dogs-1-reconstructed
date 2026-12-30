@@ -46,7 +46,7 @@ extern dword g_shadowImage;
 extern dword g_whiteImage;
 extern WORLD_DATA *g_worldData;
 
-extern dword g_typeImages[0x800];
+extern dword g_typeImages[256][8];
 extern dword g_decorImageUp;
 extern dword g_decorImageDown;
 extern dword g_decorImageVLine;

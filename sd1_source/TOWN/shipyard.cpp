@@ -842,8 +842,6 @@ void TWN_SHIPYARD::UpdateInfo()
     int row = m_scroll->m_scrollPos;
     if (row < m_scroll->m_scrollPos + m_scroll->m_pageSize)
     {
-        const char *shipName = m_shipNames[row];
-        int *listEntry = &m_shipListShipIndex[row];
         do
         {
             if (row < m_itemCount)
@@ -860,9 +858,9 @@ void TWN_SHIPYARD::UpdateInfo()
                     TWN_BlitRect(m_screenSurface, static_cast<int>(g_whiteOverlayImage), &highlight, 0);
                 }
 
-                if (*listEntry > 100)
+                if (m_shipListShipIndex[row] > 100)
                 {
-                    int classValue = *listEntry - 100;
+                    int classValue = m_shipListShipIndex[row] - 100;
                     COLORREF color;
                     if (m_minClass > classValue)
                         color = 0x3C3C3C;
@@ -875,12 +873,10 @@ void TWN_SHIPYARD::UpdateInfo()
                 else
                 {
                     TWN_DrawText(g_townFont, m_editShip->m_fontName, m_editShip->m_fontSize, m_screenSurface, left, y,
-                                 0, 0, m_editShip->m_color, "%s", shipName);
+                                 0, 0, m_editShip->m_color, "%s", m_shipNames[row]);
                 }
             }
             ++row;
-            ++listEntry;
-            shipName += 0x44;
         } while (row < m_scroll->m_scrollPos + m_scroll->m_pageSize);
     }
 

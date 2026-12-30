@@ -103,15 +103,11 @@ void SEA_MATRIX::Build(float tx, float ty, float tz, float ax, float ay, float a
 
 void SEA::GenerateCosTable()
 {
-    int tableIndex = 0;
-    float *tableCursor = g_cosTable;
-    do
+    for (int tableIndex = 0; tableIndex < 1024; ++tableIndex)
     {
         float angle = (float)tableIndex * 0.0061359233f;
-        ++tableCursor;
-        ++tableIndex;
-        *(tableCursor - 1) = (float)cos(angle);
-    } while ((int)tableCursor < (int)(g_cosTable + 1024));
+        g_cosTable[tableIndex] = (float)cos(angle);
+    }
 
     m_waveAmplitude = m_seaAmplitude;
     m_waveFrequency = (float)m_seaFrequency;
@@ -134,20 +130,13 @@ void SEA::GenerateCosTable()
 
 void SEA::BuildWaveTables()
 {
-    unsigned int directionIndex = 0;
     unsigned int directionCount = m_waveDirectionCount;
     unsigned int directionTotal = directionCount + 1;
-    if (directionTotal > 0)
+    for (unsigned int directionIndex = 0; directionIndex < directionTotal; ++directionIndex)
     {
-        float *angleCursor = m_angles;
-        do
-        {
-            float cosAngle = (float)cos(*angleCursor);
-            ++directionIndex;
-            ++angleCursor;
-            g_cosWave[directionIndex] = cosAngle * m_waveFrequency;
-            g_sinWave[directionIndex] = (float)sin(*(angleCursor - 1)) * m_waveFrequency;
-        } while (directionIndex < directionTotal);
+        float cosAngle = (float)cos(m_angles[directionIndex]);
+        g_cosWave[directionIndex + 1] = cosAngle * m_waveFrequency;
+        g_sinWave[directionIndex + 1] = (float)sin(m_angles[directionIndex]) * m_waveFrequency;
     }
 
     float *phaseBase = g_phaseData;

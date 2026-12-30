@@ -360,8 +360,6 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
     const char *layout;
     const char *found;
     const char *rest;
-    const char *suffix;
-    int *surfaceSlot;
     int count;
     int i;
     CButton *widget;
@@ -405,22 +403,18 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
         MapSplitToken(found, fileName, "\"");
         if (strlen(fileName))
         {
-            suffix = g_buttonSuffixes[0];
-            surfaceSlot = &formatBlock->surfaces[0];
-            do
+            for (i = 0; i < (int)(sizeof(g_buttonSuffixes) / sizeof(g_buttonSuffixes[0])); ++i)
             {
-                sprintf(Buffer, "%s%s.tga", fileName, suffix);
+                sprintf(Buffer, "%s%s.tga", fileName, g_buttonSuffixes[i]);
                 image = MapLoadImage(Buffer, ReturnedString);
                 if (image >= 0)
                 {
                     g_api2d->GetSpriteRect((dword)image, &imageRect);
                     stateSurface = MapCreateSurface(&imageRect);
-                    *surfaceSlot = stateSurface;
+                    formatBlock->surfaces[i] = stateSurface;
                     MapBlitImage(stateSurface, image, 0, 0, 0);
                 }
-                ++surfaceSlot;
-                suffix += 20;
-            } while ((int)suffix < (int)(g_buttonSuffixes[0] + sizeof(g_buttonSuffixes)));
+            }
             g_api2d->GetSpriteRect(formatBlock->surfaces[0], &imageRect);
         }
     }

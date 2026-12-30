@@ -519,3 +519,10 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x10002570` CBoarding::Init(void *), `0x100026f0` CBoarding::ProcessMessage(unsigned char *), `0x100027d0` CBoarding::ProcessMessage(unsigned long, unsigned long, unsigned long), `0x10002970` CBoarding::Realize, `0x10002a40` CBoarding::Execute, `0x10003000` CBoarding::Init(class PLAYER *, class PLAYER *), `0x10003c80` CBoarding::LoadDecoration, `0x100040d0` CBoarding::LoadMan (+8 more; see report).
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## Array-offset cleanup H1 (2026-12-30)
+
+- `CActorController::LoadActionFile` (A17): removed `bytes += 320`; growth realloc uses
+  `cap * sizeof(BRD_ACTION_ENTRY)`, final shrink uses
+  `m_actionCount * sizeof(BRD_ACTION_ENTRY)`.
+- Build: Boarding analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH.

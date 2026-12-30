@@ -57,7 +57,7 @@ struct FANTOMS_MAP_EVENT
 {
     int m_eventType;
     int m_nation[2];
-    int m_ships[48];
+    int m_ships[2][24];
     int m_savedState[6];
     int m_flag;
 };

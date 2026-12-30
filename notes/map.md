@@ -3432,3 +3432,12 @@ it changed PLAYER constructor/vtable bytes and CORE/ISLAND rows.)
 
 Reccmp --nolib: Accuracy **99.89%**, Progress **99.89%**, Implemented **199/199**; rows vs `baseline-batchG`: no score regression.
 - `GAME_DATE` groups the six clock fields in `GAME_DATE_TIME m_time` (+0x34, layout unchanged) and exposes `SerialValue`; `PlayerDateParts` addresses `m_time.m_milliseconds`. `MAP_PLAYER_TIME` remains removed; `GAME_DATE::TimeSet/TimeUpdate` remain 1.0 (only the expected rename rows). MAP 199/199, Accuracy/Progress 99.89%.
+
+## Array-offset cleanup H1/H3 (2026-12-30)
+
+- `MapCreateButton` (A07): suffix loop uses `for (i...)` with `g_buttonSuffixes[i]` and
+  `formatBlock->surfaces[i]`; removed `suffix`/`surfaceSlot` and pointer-to-int loop bound.
+- `g_flagTextures` (A35): declared `int[4][10]` in `MAP.h`/`0_globals.cpp`;
+  `LoadFlags` uses `g_flagTextures[i][j]`, `DrawIslandsFlags` uses
+  `g_flagTextures[m_islands[index].nation][flagVariant]`.
+- Build: MAP analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH.

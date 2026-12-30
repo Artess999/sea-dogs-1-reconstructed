@@ -2426,3 +2426,17 @@ Reccmp --nolib: Accuracy **96.35%**, Progress **96.35%**, Implemented **97/97**;
 - `NAVIGATOR::ProcessMessage` keeps the reference-shaped `pData += sizeof(MESSAGE_HEAD)` progression and typed `MessagePayloadView<T>(pData)` view (reviewer-accepted API-boundary form); `NAVIGATOR::ProcessMessage` stays at baseline 0.951103.
 
 - Name-hash/init-style typed cursor experiments (`payloadCursor`, `cursor`, `payload`, `viewCursor`, `messagePayload`, `payloadView`, SetPosition/ctor/aggregate) all remain at 0.923810 because VC6 folds the constant payload pointer into each case instead of the reference `add eax,0x10`; the reviewer-accepted `pData += sizeof(MESSAGE_HEAD)` + `MessagePayloadView<T>(pData)` boundary form is retained at 0.951103.
+
+## Array-offset cleanup H1/H2 (2026-12-30)
+
+- A18 `NAVIGATOR::Init` (`e_entity.cpp`): applied typed pointer-to-array
+  `char (*name)[256] = names;` with `m_idf.FindField(record, *name)` and `++name`,
+  keeping `chargeRight`/`CONTAINING_RECORD` unchanged; function bytes/relocs and 1.0
+  match baseline. Remaining residue is the `chargeRight`/`CONTAINING_RECORD` +
+  `sizeof(RECT_F)/sizeof(float)` pointer walk: replacing it with `RECT_F` indexing
+  reorders two hoisted LEAs (`lea edi` before `lea esi` vs reference `lea esi` before
+  `lea edi`) and gives 1.0 -> 0.999302 (0.998604 with a local row pointer).
+- A28 (`NAVIGATOR.h`): `NAV_COMBAT_SHIPS::m_ships[64]` typed `PLAYER *[64]`;
+  `j_process.cpp` assignment already passes `PLAYER *`.
+- Build: NAVIGATOR analysis rebuilt with SD1_TC=rtm; reccmp --nolib all rows unchanged
+  vs baseline-batchH.

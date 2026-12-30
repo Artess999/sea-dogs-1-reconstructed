@@ -347,11 +347,10 @@ void DRUNKARD::LoadAnimSet(const char *filename)
                     break;
 
                 int animIndex = 0;
-                const char *candidateName = animNames[0];
                 while (1)
                 {
                     const char *matchValue = m_file.FindField(animRecord, "name");
-                    if (strcmp(matchValue, candidateName) == 0)
+                    if (strcmp(matchValue, animNames[animIndex]) == 0)
                     {
                         sscanf(m_file.FindField(animRecord, "name"), "%s", m_anims[animIndex].name);
                         sscanf(m_file.FindField(animRecord, "start_action"), "%d", &m_anims[animIndex].start_action);
@@ -359,10 +358,9 @@ void DRUNKARD::LoadAnimSet(const char *filename)
                         sscanf(m_file.FindField(animRecord, "class"), "%d", &m_anims[animIndex].priority);
                         break;
                     }
-                    if (strcmp(candidateName, "0") == 0)
+                    if (strcmp(animNames[animIndex], "0") == 0)
                         break;
                     ++animIndex;
-                    candidateName += 45;
                 }
 
                 ++animRecord;

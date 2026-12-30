@@ -93,7 +93,7 @@ public:
     float m_stormRemaining;
     int m_waypointCount;
     int m_waypointIndex;
-    void *m_waypoints;
+    CVECTOR *m_waypoints;
     byte m_requestNavigator;
     byte unk_4749[3];
     float m_waypointElapsed;

@@ -59,7 +59,7 @@ public:
     PANEL m_panel3;
     RECT m_mainRect;
     RECT m_extensionRect;
-    char m_textLines[0x300];
+    char m_textLines[3][0x100];
     long m_lineCount;
     long m_visible;
     long m_widgetState;

@@ -311,3 +311,11 @@ only.
 - `ref_inventory --check-catalogue` exit 0 with no missing module body; the
   review list contains only the expected non-module/library bodies outside the
   module prefix (or library-classified stubs).
+
+## Array-offset cleanup H1 (2026-12-30)
+
+- `CHARACTER_EDITOR::SaveCharacter` (A15): removed `valuePtr`/`handlePtr` cursors;
+  loop indexes `m_valueHandles[i]`/`m_values[i]` with
+  `sizeof(m_valueHandles) / sizeof(m_valueHandles[0])`.
+- Build: CHARACTER_EDITOR analysis rebuilt; reccmp --nolib all rows unchanged
+  vs baseline-batchH.

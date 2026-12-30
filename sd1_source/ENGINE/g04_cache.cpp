@@ -3,6 +3,11 @@
 #include "g_view.h"
 #include "g04_common.h"
 
+static inline G04_KEYFRAME *GeomKeyframes(GeometryTriangleIndices *triangles, int triangleCount)
+{
+    return reinterpret_cast<G04_KEYFRAME *>(triangles + triangleCount);
+}
+
 void GEOMETRY::DeleteRecord(int index)
 {
     if (index < 0 || index >= m_cacheLimit)
@@ -88,7 +93,7 @@ double GEOMETRY::ComputeAnimation(int index, float time)
             double frameValue = floor(m_records[index].m_animTime);
             float blend = m_records[index].m_animTime - frameValue;
             int frame = (int)frameValue;
-            G04_KEYFRAME *key = reinterpret_cast<G04_KEYFRAME *>(triangleBase + group->m_triangleCount) + frame;
+            G04_KEYFRAME *key = GeomKeyframes(triangleBase, group->m_triangleCount) + frame;
 
             CVECTOR rot;
             CVECTOR drot;

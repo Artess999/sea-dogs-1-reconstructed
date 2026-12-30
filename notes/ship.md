@@ -414,3 +414,20 @@ MSG_SHIP_SET_DATE payload uses single typed `MESSAGE_DATE_PAYLOAD` (`SHIP/SHIP.h
 
 Reccmp --nolib: Accuracy **96.22%**, Progress **96.22%**, Implemented **59/59**; rows vs `baseline-batchG`: no score regression.
 - `SHIP::Execute` restored to 1.0 via `GAME_DATE_TIME::SerialValue()` on `m_date.m_time` (address base +0xE4 matches the reference clock layout); `MESSAGE_DATE_PAYLOAD` in `ProcessMessage` remains the single typed date payload. `ProcessMessage` is 0.711174 (baseline 0.708333, improved, no regression).
+
+## Array-offset cleanup H1/H2/H3 (2026-12-30)
+
+- A26 (`COMMON_H/ship_entity.h`, `e_giants_nav.cpp`, `z_process.cpp`):
+  `SHIP_ENTITY::m_waypoints` typed `CVECTOR *`; removed 14 casts and `delete[]` cast.
+- A37 (`SHIP.h`, `0_data.cpp`, `z_process.cpp`, `e_giants.cpp`):
+  `g_avoidRangeTable` typed `float[4][4]` (same 16-float layout); uses
+  `[rangeLoopIndex][modifierIndex]` / `[weaponIndex][classOffset]`.
+- A30 `SHIP::HitEffect` (`c_ship.cpp`): applied local inline helper
+  `ShipMeshVertices(void *verts)` for the first loop's `meshVertices` and all repeated
+  second-block casts, without adding a second local; code bytes match baseline and the
+  row stays 0.924115 (only object `$SG` literal numbering shifted; full SHIP rebuild
+  confirmed). Remaining residue is `indices += 3` in the triangle loop
+  (`indices[3 * triangleIndex + k]` changes 37 bytes and dropped to 0.900506/0.903879).
+- Build: SHIP analysis rebuilt (plus ship_entity.h dependents DemoLogic, NAVIGATOR,
+  PLANE, RANSACK, TARGET, TOUCH, WaterTrail); reccmp --nolib all rows unchanged
+  vs baseline-batchH.

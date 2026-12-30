@@ -758,19 +758,17 @@ void MAN::LoadActions(const char *filename)
             if (strlen(m_idf.FindField(recordIndex, "name")) == 1)
                 break;
             int actionIndex = 0;
-            char *candidateName = actionNames[0];
             bool matched = false;
             while (1)
             {
-                if (strcmp(m_idf.FindField(recordIndex, "name"), candidateName) == 0)
+                if (strcmp(m_idf.FindField(recordIndex, "name"), actionNames[actionIndex]) == 0)
                 {
                     matched = true;
                     break;
                 }
-                if (strcmp(candidateName, "0") == 0)
+                if (strcmp(actionNames[actionIndex], "0") == 0)
                     break;
                 ++actionIndex;
-                candidateName += 40;
             }
             if (!matched)
             {

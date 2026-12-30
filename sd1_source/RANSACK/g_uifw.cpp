@@ -297,7 +297,7 @@ int __fastcall RansackCreateText(const char *app, const char *key, int surface, 
 
     if (type >= 0)
     {
-        g_api2d->GetSpriteRect(g_typeImages[8 * type], &imageRect);
+        g_api2d->GetSpriteRect(g_typeImages[type][0], &imageRect);
         RansackFillRect(surface, type, rc.left - imageRect.right, rc.top - imageRect.bottom, rc.right + imageRect.right,
                         rc.bottom + imageRect.bottom, 0);
     }
@@ -486,8 +486,6 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
     const char *layout;
     const char *found;
     const char *rest;
-    const char *suffix;
-    int *surfaceSlot;
     int count;
     int i;
     CButton *widget;
@@ -527,22 +525,18 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
         RansackSplitToken(found, fileName, "\"");
         if (strlen(fileName))
         {
-            suffix = RansackButtonSuffixes[0];
-            surfaceSlot = &formatDesc->surfaces[0];
-            do
+            for (i = 0; i < (int)(sizeof(RansackButtonSuffixes) / sizeof(RansackButtonSuffixes[0])); ++i)
             {
-                sprintf(Buffer, "%s%s.tga", fileName, suffix);
+                sprintf(Buffer, "%s%s.tga", fileName, RansackButtonSuffixes[i]);
                 image = RansackLoadImage(Buffer, g_pathPrefix);
                 if (image >= 0)
                 {
                     g_api2d->GetSpriteRect((dword)image, &imageRect);
                     stateSurface = RansackCreateSurface(&imageRect);
-                    *surfaceSlot = stateSurface;
+                    formatDesc->surfaces[i] = stateSurface;
                     RansackBlitImage(stateSurface, image, 0, 0, 0);
                 }
-                ++surfaceSlot;
-                suffix += 20;
-            } while ((int)suffix < (int)(RansackButtonSuffixes[0] + sizeof(RansackButtonSuffixes)));
+            }
             g_api2d->GetSpriteRect(formatDesc->surfaces[0], &imageRect);
         }
     }
@@ -575,7 +569,7 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
         rc.bottom = height;
         if (formatDesc->type >= 0)
         {
-            g_api2d->GetSpriteRect(g_typeImages[8 * formatDesc->type], &iconRect);
+            g_api2d->GetSpriteRect(g_typeImages[formatDesc->type][0], &iconRect);
             rc.right += (int)((double)iconRect.right * 1.2);
             rc.bottom += (int)((double)iconRect.bottom * 1.2);
         }

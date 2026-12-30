@@ -219,37 +219,37 @@ void CSChest::Init()
         g_api2d->ReleaseSprite(m_backgroundSurface);
         m_backgroundSurface = workSurface;
 
-        STATUS_CreateText("SChest", "title0", m_backgroundSurface, (STATUS_ITEM_DESC *)&m_titles[0]);
+        STATUS_CreateText("SChest", "title0", m_backgroundSurface, &m_titles[0]);
         char buffer[256];
         for (int i = 1; i < 64; ++i)
         {
             sprintf(buffer, "title%d", i);
-            if (!STATUS_CreateText("SChest", buffer, m_backgroundSurface, (STATUS_ITEM_DESC *)&m_titles[i]))
+            if (!STATUS_CreateText("SChest", buffer, m_backgroundSurface, &m_titles[i]))
                 break;
         }
 
         STATUS_CreateButton("SStuff", "lb_Stuff", m_backgroundSurface, 1, 0, buttonFlags, (int)ButtonCallback, this,
-                            (STATUS_ITEM_DESC *)&m_buttons[1], m_wrapper);
+                            &m_buttons[1], m_wrapper);
         STATUS_CreateButton("SStuff", "lb_Goods", m_backgroundSurface, 2, 0, buttonFlags, (int)ButtonCallback, this,
-                            (STATUS_ITEM_DESC *)&m_buttons[2], m_wrapper);
+                            &m_buttons[2], m_wrapper);
         STATUS_CreateButton("SStuff", "lb_Ship", m_backgroundSurface, 3, 0, buttonFlags, (int)ButtonCallback, this,
-                            (STATUS_ITEM_DESC *)&m_buttons[3], m_wrapper);
+                            &m_buttons[3], m_wrapper);
         STATUS_CreateButton("SStuff", "lb_LogBook", m_backgroundSurface, 5, 0, buttonFlags, (int)ButtonCallback, this,
-                            (STATUS_ITEM_DESC *)&m_buttons[5], m_wrapper);
+                            &m_buttons[5], m_wrapper);
         STATUS_CreateButton("SStuff", "lb_Chest", m_backgroundSurface, 4, 0, buttonFlags, (int)ButtonCallback, this,
-                            (STATUS_ITEM_DESC *)&m_buttons[4], m_wrapper);
+                            &m_buttons[4], m_wrapper);
         STATUS_CreateButton("SStuff", "lb_Exit", m_backgroundSurface, 0, 0, buttonFlags, (int)ButtonCallback, this,
-                            (STATUS_ITEM_DESC *)&m_buttons[0], m_wrapper);
+                            &m_buttons[0], m_wrapper);
         ((CButton *)m_buttons[4].m_control)->SetEnabledState(0);
 
         STATUS_CreateButton("SChest", "lb_ItemUp", m_backgroundSurface, 6, 0, buttonFlags | 0x10, (int)ButtonCallback,
-                            this, (STATUS_ITEM_DESC *)&m_buttons[6], m_wrapper);
+                            this, &m_buttons[6], m_wrapper);
         STATUS_CreateButton("SChest", "lb_ItemDown", m_backgroundSurface, 7, 0, buttonFlags | 0x10, (int)ButtonCallback,
-                            this, (STATUS_ITEM_DESC *)&m_buttons[7], m_wrapper);
+                            this, &m_buttons[7], m_wrapper);
         STATUS_CreateButton("SChest", "lb_DescUp", m_backgroundSurface, 8, 0, buttonFlags | 0x10, (int)ButtonCallback,
-                            this, (STATUS_ITEM_DESC *)&m_buttons[8], m_wrapper);
+                            this, &m_buttons[8], m_wrapper);
         STATUS_CreateButton("SChest", "lb_DescDown", m_backgroundSurface, 9, 0, buttonFlags | 0x10, (int)ButtonCallback,
-                            this, (STATUS_ITEM_DESC *)&m_buttons[9], m_wrapper);
+                            this, &m_buttons[9], m_wrapper);
 
         m_editInventory = STATUS_CreateEdit("SChest", "EditInventory", m_backgroundSurface, 2,
                                             (int)EditInventoryCallback, this, m_wrapper);

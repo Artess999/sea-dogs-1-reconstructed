@@ -349,3 +349,10 @@ SAIL ProcessMessage typed cursor reads (`PeekWord/PeekFloat/PeekBytes` + `SkipWo
 
 Reccmp --nolib: Accuracy **99.99%**, Progress **99.99%**, Implemented **86/86**; rows vs `baseline-batchG`: no score regression.
 - `SAIL::ProcessMessage` restored with typed `PeekPointer` for the name pointer and the reference cursor/index forms; row matches baseline.
+
+## Array-offset cleanup H2 (2026-12-30)
+
+- `SAIL_SECTION` (A27): `m_verts` is `SAIL_DESC_VERTEX *`, `m_faces` is
+  `SAIL_DESC_FACE *` (forward declarations added before `SAIL_SECTION`); layout unchanged.
+  `a_sail.cpp` removed all 18 casts and the local cast in `UpdateColors`.
+- Build: SAIL analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH.

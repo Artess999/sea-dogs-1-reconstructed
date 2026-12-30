@@ -443,20 +443,18 @@ void TWN_FONTOMS::LoadActions(const char *filename)
             if (strlen(file->FindField(record, "name")) == 1)
                 break;
 
-            char *current = names[0];
             int row = 0;
             bool matched = false;
             while (1)
             {
-                if (strcmp(file->FindField(record, "name"), current) == 0)
+                if (strcmp(file->FindField(record, "name"), names[row]) == 0)
                 {
                     matched = true;
                     break;
                 }
-                if (strcmp(current, "0") == 0)
+                if (strcmp(names[row], "0") == 0)
                     break;
                 ++row;
-                current += 35;
             }
 
             if (!matched)

@@ -35,7 +35,7 @@ dword g_decorImages[10][8] = {0};
 int g_mainSurface = 0;
 dword g_sliderImages[3] = {0};
 dword g_unk_1BE44 = 0;
-dword g_typeImages[0x800];
+dword g_typeImages[256][8];
 dword g_decorImageUp = 0;
 dword g_decorImageDown = 0;
 dword g_decorImageVLine = 0;

@@ -3854,3 +3854,50 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 
 Reccmp --nolib: Accuracy **98.98%**, Progress **98.98%**, Implemented **545/545**; rows vs `baseline-batchG`: no score regression.
 - `ENGINE_G12_RENDERER::SetupCamera` restored by `memcpy(&m_frustum[i], temp.Set(...), sizeof(m_frustum[i]))`, a clean typed copy of the 12-byte normal with no `CVECTOR*` pun; row matches baseline.
+
+## Array-offset cleanup H1/H3/H5 (2026-12-30)
+
+- A19 `FontTexturePage::SetColor` (`g05_gdi.cpp`): clean indexed loop dropped
+  1.0 -> 0.977778 because the reference returns the post-loop cursor value
+  (`lea eax,[ecx+0x2928]` is the loop pointer; a clean loop returning
+  `&m_unk_2928[0]` emits an extra `lea eax,[ecx+0x2928]`). Reverted to the original
+  pointer cursor; residue recorded.
+- A20 (`ENGINE_SERVER_TYPES.h`, `g04_render.cpp`, `g02_server.cpp`):
+  `ENGINE::m_deviceNames` typed `char (*)[256]`; callback writes `*m_deviceNames`
+  and steps `++m_deviceNames` (typed pointer-to-array, no `0x100` byte step); the
+  `EnumerateDisplayDevices(char *namesBuffer)` signature/mangled name is kept for
+  reference ABI and converts the parameter once at the boundary; callers pass
+  `g_consoleLines[0]`.
+- A21 `GEOMETRY::ComputeAnimation` (`g04_cache.cpp`): applied local typed inline helper
+  `GeomKeyframes(GeometryTriangleIndices *triangles, int triangleCount)` returning
+  `reinterpret_cast<G04_KEYFRAME *>(triangles + triangleCount)`, used as
+  `GeomKeyframes(triangleBase, group->m_triangleCount) + frame` while keeping the local
+  `triangleBase`; function bytes/relocs and 1.0 match baseline. Replacing the local with
+  `group->KeyframeAt(frame)`/`GetKeyframes() + frame` remains a residue (frame
+  0x5c -> 0x64, 1.0 -> 0.550186).
+- A29 `GEOMETRY::LoadFile` (`g05_geom.cpp`): added typed cursor boundary helpers
+  (`GeomSubmeshFromSlot`, `GeomSubmeshAfterVertices/Indices/Skins/Bytes`,
+  `GeomSubmeshByteSpan`, `GeomPartFromSubmesh`, `GeomIndexWords`,
+  `GeomIndexWordsAfterVertices`, `GeomIndexTrianglesAfterVertices`,
+  `GeomSkinsAfterIndices`) and removed the manual casts from `LoadFile`; layout probe
+  (VC6): `sizeof(ENGINE_GEOM_SUBMESH)=148`, `sizeof(ENGINE_GEOM_PART)=16`,
+  `offsetof(ENGINE_GEOM_PART,m_submeshes)=12`, `sizeof(GeometryVertex)=40`,
+  `sizeof(ENGINE_GEOM_INDEX_TRIANGLE)=6`, `sizeof(ENGINE_GEOM_SKIN)=28`,
+  `offsetof(ENGINE_GEOM_SKIN,m_angles)=12`. A stateful `GeometryBlobCursor` class
+  dropped LoadFile 1.0 -> 0.608838 (pointer local -> byte cursor changed register
+  allocation); rewrapped as the inline typed helpers above to keep 1.0. The packed-byte
+  index expansion still reads bytes from `word *indicesPtr` via the format boundary
+  cast `(byte *)indicesPtr`; converting that access with a helper dropped LoadFile
+  1.0 -> 0.925361 and was reverted (left as packed-index format boundary).
+  `GeomSubmeshFromSlot(ENGINE_GEOM_SUBMESH **slot)` is a packed-layout boundary name:
+  the argument is the address of the one-past-end slot of the pointer table inside the
+  flexible `ENGINE_GEOM_PART` allocation, and the helper reinterprets that byte address
+  as the first submesh blob (not a real submesh pointer); its offset is bit-identical to
+  the old cast (`offsetof(ENGINE_GEOM_PART,m_submeshes)=12`).
+- Build: ENGINE analysis rebuilt with SD1_TC=rtm; reccmp --nolib all rows unchanged
+  vs baseline-batchH. ENGINE_SERVER_TYPES.h dependents rebuilt too
+  (ACTION_EDITOR, ADDRESS_MAKER, Boarding, CHARACTER_EDITOR, DIALOG_EDITOR,
+  QUEST_EDITOR, WS_* / XWINDOWS): all rows unchanged.
+- Separate finding, not part of H: `ENGINE/g05_bfont.cpp:41`
+  `memset(m_glyphRects, sizeof(m_glyphRects), 0)` keeps the original swapped
+  value/count (0 bytes cleared); already recorded in `docs/original-engine-bugs.md`.

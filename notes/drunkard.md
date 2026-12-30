@@ -312,3 +312,9 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 
 Reccmp --nolib: Accuracy **99.84%**, Progress **99.84%**, Implemented **28/28**; rows vs `baseline-batchG`: no score regression.
 - `DRUNKARD::ProcessMessage` restored by typed cursor pointer forms; row matches baseline.
+
+## Array-offset cleanup H1 (2026-12-30)
+
+- `DRUNKARD::LoadAnimSet` (A13): removed `candidateName` +45 cursor; compares
+  `animNames[animIndex]` directly.
+- Build: drunkard analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH.

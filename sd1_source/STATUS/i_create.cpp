@@ -290,7 +290,7 @@ CEdit *__fastcall STATUS_CreateEdit(const char *app, const char *key, int surfac
     STATUS_ParseRect(value, &rc, &offsetX, &offsetY);
     OffsetRect(&rc, offsetX, offsetY);
     if (typeIndex >= 0)
-        g_api2d->GetSpriteRect(g_typeImages[typeIndex * 8], &typeRect);
+        g_api2d->GetSpriteRect(g_typeImages[typeIndex][0], &typeRect);
     if (hasShadow)
         BlitImageRect(surface, g_textureTrans, &rc, 1);
     CEdit *edit =
@@ -513,7 +513,7 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
         if (desc->m_type >= 0)
         {
             RECT typeRect;
-            g_api2d->GetSpriteRect(g_typeImages[desc->m_type * 8], &typeRect);
+            g_api2d->GetSpriteRect(g_typeImages[desc->m_type][0], &typeRect);
             rect.right += (int)((double)typeRect.right * g_typeIconScale);
             rect.bottom += (int)((double)typeRect.bottom * g_typeIconScale);
         }

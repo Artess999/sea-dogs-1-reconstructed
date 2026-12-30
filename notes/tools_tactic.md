@@ -208,3 +208,9 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x10009d6e` ___crtGetStringTypeA, `0x1000b2ce` ___crtLCMapStringA.
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## Array-offset cleanup H1 (2026-12-30)
+
+- `TACTIC::RefreshShipMenus` (A03): replaced `shipName += 0x100` / countdown loops with
+  `shipIndex` loops over `m_ourShipNames[shipIndex]` / `m_enemyShipNames[shipIndex]`.
+- Build: TOOLS_TACTIC analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH.

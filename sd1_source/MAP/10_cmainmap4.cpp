@@ -407,7 +407,7 @@ void CMainMap::DrawIslandsFlags()
                           % (unsigned int)g_flagMissing[m_islands[index].nation];
             flagImageRect = m_mapRect;
             OffsetRect(&flagImageRect, (int)m_mapPosX, (int)m_mapPosY);
-            MapBlitClipped(m_canvasSurface, g_flagTextures[flagVariant + m_islands[index].nation * 10], &flagImageRect,
+            MapBlitClipped(m_canvasSurface, g_flagTextures[m_islands[index].nation][flagVariant], &flagImageRect,
                            (int)((float)flagX - m_mapShiftX + m_mapPosX), (int)((float)yPos - m_mapShiftY + m_mapPosY),
                            1);
         }

@@ -180,7 +180,7 @@ int SERVER::HardwareRestart()
             m_modules[k].refCount = 0;
         }
 
-        lpContext->EnumerateDisplayDevices(&g_consoleLines[0][0]);
+        lpContext->EnumerateDisplayDevices(g_consoleLines[0]);
         MoveWindow(m_hwnd, 0, 0, m_config.windowWidth, m_config.windowHeight, 1);
 
         m_config.bpp = 16;
@@ -289,7 +289,7 @@ int SERVER::Init(HWND hwnd)
 
         g_iniName.Parse(&m_config);
         m_config.bpp = 16;
-        lpContext->EnumerateDisplayDevices(&g_consoleLines[0][0]);
+        lpContext->EnumerateDisplayDevices(g_consoleLines[0]);
         MoveWindow(hwnd, 0, 0, m_config.windowWidth, m_config.windowHeight, 1);
 
         const char *error =

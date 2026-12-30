@@ -86,7 +86,7 @@ char g_savePreviewPrefix[4];
 byte g_appTokenDelimiter = 0x40;
 char g_assetDelimiter = ',';
 
-dword g_typeIconSurfaces[256];
+dword g_typeIconSurfaces[32][8];
 
 char g_surfacePathCache[1024][128];
 dword g_trackedSurfaces[1024];

@@ -975,3 +975,20 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   `February`; month 12 crashes).
 - Reconstruction status: preserved to match `ref/` (the current source keeps the same
   check and indexing; only `0xCu` is cleaned up to decimal `12`).
+
+### 54. `SEA::GenerateCosTable` writes 1024 floats into 1023-entry `g_cosTable` (`sea`, `0x10002E70`)
+
+- Source: `sd1_source/sea/SEA.cpp:12,104-110`: `static float g_cosTable[1023] = {0};`
+  followed by `g_sinWave[4]`, and
+  `for (int tableIndex = 0; tableIndex < 1024; ++tableIndex) g_cosTable[tableIndex] = (float)cos(angle);`.
+- Reference `ref/rea/ida/sea/asm/10002E70.asm` (`0x10002e7a..0x10002e9f`):
+  `mov eax, offset flt_1000BB74`; loop `add eax, 4` / `cmp eax, offset flt_1000CB74` /
+  `fstp dword ptr [eax-4]` / `jl` writes addresses `0x1000BB74..0x1000CB70`
+  inclusive (1024 floats), while `g_cosTable[1023]` spans only
+  `0x1000BB74..0x1000CB6C`. The next global `g_sinWave[0]` starts at
+  `0x1000CB70`, so the final iteration performs a one-element out-of-bounds write
+  into `g_sinWave[0]`.
+- Effect: undefined behaviour / adjacent-global overwrite of `g_sinWave[0]` by
+  `cos(1023 * 0.0061359233f)` each time the table is generated. Preserved
+  verbatim to match `ref/` (declaration size/order and 1024-iteration loop kept;
+  `SEA::GenerateCosTable` remains 100%).

@@ -341,7 +341,7 @@ extern int g_facesTex[27];
 extern RECT g_screenRect2;
 extern RECT g_messageEditRect;
 extern int g_flagCounts[4];
-extern int g_flagTextures[40];
+extern int g_flagTextures[4][10];
 extern int g_flagMissing[4];
 extern int g_cursorOffsetX;
 extern int g_cursorOffsetY;

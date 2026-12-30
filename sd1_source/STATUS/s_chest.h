@@ -3,21 +3,6 @@
 
 #include "STATUS.h"
 
-struct CHEST_ITEM_DESC
-{
-    char m_text[0x80];
-    char m_altText[0x80];
-    char m_fontName[0x80];
-    int m_dx;
-    int m_dy;
-    int unk_188;
-    int unk_18C;
-    int m_type;
-    int m_surfaces[4];
-    int unk_1A4[10];
-    CControl *m_control;
-};
-
 class CSChest : public UI_PANEL
 {
 public:
@@ -37,9 +22,9 @@ public:
     static void __fastcall EditInventoryCallback(CEdit *e, char *Temp);
     static void __fastcall Scroll_Tovar(CScroll *s, char *Temp);
 
-    CHEST_ITEM_DESC m_buttons[64];
-    CHEST_ITEM_DESC m_titles[64];
-    CHEST_ITEM_DESC m_itemDesc;
+    STATUS_ITEM_DESC m_buttons[64];
+    STATUS_ITEM_DESC m_titles[64];
+    STATUS_ITEM_DESC m_itemDesc;
     int m_inventoryItems[128];
     int m_inventoryImage;
     RECT m_inventoryPictRect;

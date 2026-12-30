@@ -582,22 +582,16 @@ dword CHARACTER_EDITOR::SaveCharacter()
 {
     IDF idf;
 
-    char *valuePtr = m_values[0];
-    long *handlePtr = m_valueHandles;
-    int remainingFields = 21;
-    do
+    for (int i = 0; i < (int)(sizeof(m_valueHandles) / sizeof(m_valueHandles[0])); ++i)
     {
-        if (*handlePtr > 0)
+        if (m_valueHandles[i] > 0)
         {
             const char *text =
-                (const char *)(VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_GET_TEXT, *handlePtr, m_id, 0);
+                (const char *)(VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_GET_TEXT, m_valueHandles[i], m_id, 0);
             if (text)
-                strcpy(valuePtr, text);
+                strcpy(m_values[i], text);
         }
-        ++handlePtr;
-        valuePtr += sizeof(m_values[0]);
-        --remainingFields;
-    } while (remainingFields);
+    }
 
     strcpy(g_characterData.m_profile.m_title, m_values[0]);
     strcpy(g_characterData.m_profile.m_name, m_values[1]);

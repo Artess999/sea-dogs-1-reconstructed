@@ -77,6 +77,61 @@ static inline byte *GeomAfterSkins(byte *skins, int skinCount)
     return skins + sizeof(ENGINE_GEOM_SKIN) * skinCount;
 }
 
+static inline ENGINE_GEOM_SUBMESH *GeomSubmeshFromSlot(ENGINE_GEOM_SUBMESH **slot)
+{
+    return reinterpret_cast<ENGINE_GEOM_SUBMESH *>(slot);
+}
+
+static inline ENGINE_GEOM_SUBMESH *GeomSubmeshAfterVertices(ENGINE_GEOM_SUBMESH *meshRef, int vertexCount)
+{
+    return reinterpret_cast<ENGINE_GEOM_SUBMESH *>(GeomAfterVertices(meshRef, vertexCount));
+}
+
+static inline ENGINE_GEOM_SUBMESH *GeomSubmeshAfterIndices(ENGINE_GEOM_SUBMESH *submesh, int indexCount)
+{
+    return reinterpret_cast<ENGINE_GEOM_SUBMESH *>(GeomAfterIndices(reinterpret_cast<byte *>(submesh), indexCount));
+}
+
+static inline ENGINE_GEOM_SUBMESH *GeomSubmeshAfterSkins(ENGINE_GEOM_SUBMESH *submesh, int skinCount)
+{
+    return reinterpret_cast<ENGINE_GEOM_SUBMESH *>(GeomAfterSkins(reinterpret_cast<byte *>(submesh), skinCount));
+}
+
+static inline ENGINE_GEOM_SUBMESH *GeomSubmeshAfterBytes(ENGINE_GEOM_SUBMESH *submesh, int byteCount)
+{
+    return reinterpret_cast<ENGINE_GEOM_SUBMESH *>(reinterpret_cast<byte *>(submesh) + byteCount);
+}
+
+static inline int GeomSubmeshByteSpan(ENGINE_GEOM_SUBMESH *first, ENGINE_GEOM_SUBMESH *next)
+{
+    return (int)(reinterpret_cast<byte *>(next) - reinterpret_cast<byte *>(first));
+}
+
+static inline ENGINE_GEOM_PART *GeomPartFromSubmesh(ENGINE_GEOM_SUBMESH *submesh)
+{
+    return reinterpret_cast<ENGINE_GEOM_PART *>(submesh);
+}
+
+static inline word *GeomIndexWords(ENGINE_GEOM_SUBMESH *submesh)
+{
+    return reinterpret_cast<word *>(submesh);
+}
+
+static inline word *GeomIndexWordsAfterVertices(ENGINE_GEOM_SUBMESH *meshRef, int vertexCount)
+{
+    return reinterpret_cast<word *>(GeomAfterVertices(meshRef, vertexCount));
+}
+
+static inline ENGINE_GEOM_INDEX_TRIANGLE *GeomIndexTrianglesAfterVertices(ENGINE_GEOM_SUBMESH *meshRef, int vertexCount)
+{
+    return reinterpret_cast<ENGINE_GEOM_INDEX_TRIANGLE *>(GeomAfterVertices(meshRef, vertexCount));
+}
+
+static inline ENGINE_GEOM_SKIN *GeomSkinsAfterIndices(word *indicesPtr, int indexCount)
+{
+    return reinterpret_cast<ENGINE_GEOM_SKIN *>(GeomAfterIndices(reinterpret_cast<byte *>(indicesPtr), indexCount));
+}
+
 static inline void NormalizeAngles(ENGINE_GEOM_SKIN *skin)
 {
     float scaled0 = skin->m_angles.x * 0.15915493667125702f;
@@ -232,7 +287,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                 m_records[index].m_parts[partIndex]->m_totalSize = totalPartSize;
 
                 ENGINE_GEOM_SUBMESH **submeshTable = m_records[index].m_parts[partIndex]->m_submeshes;
-                ENGINE_GEOM_SUBMESH *submeshOut = reinterpret_cast<ENGINE_GEOM_SUBMESH *>(
+                ENGINE_GEOM_SUBMESH *submeshOut = GeomSubmeshFromSlot(
                     &m_records[index].m_parts[partIndex]->m_submeshes[partHeader[0] + partDupCounts[partIndex]]);
                 int maxSkinCount = 0;
 
@@ -268,9 +323,8 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                     }
                     delete[] raw;
 
-                    submeshOut = reinterpret_cast<ENGINE_GEOM_SUBMESH *>(
-                        GeomAfterVertices(submeshOut, meshHeader.m_vertexCount));
-                    word *indicesPtr = reinterpret_cast<word *>(submeshOut);
+                    submeshOut = GeomSubmeshAfterVertices(submeshOut, meshHeader.m_vertexCount);
+                    word *indicesPtr = GeomIndexWords(submeshOut);
                     if (meshHeader.m_vertexCount > 256)
                     {
                         ReadFile(resourceFile, submeshOut, sizeof(ENGINE_GEOM_INDEX_TRIANGLE) * meshHeader.m_indexCount,
@@ -288,12 +342,10 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                         }
                     }
 
-                    submeshOut = reinterpret_cast<ENGINE_GEOM_SUBMESH *>(
-                        GeomAfterIndices(reinterpret_cast<byte *>(submeshOut), (int)meshHeader.m_indexCount));
+                    submeshOut = GeomSubmeshAfterIndices(submeshOut, (int)meshHeader.m_indexCount);
                     ReadFile(resourceFile, submeshOut, sizeof(ENGINE_GEOM_SKIN) * (int)meshHeader.m_skinCount,
                              &numberRead, 0);
-                    submeshOut = reinterpret_cast<ENGINE_GEOM_SUBMESH *>(
-                        GeomAfterSkins(reinterpret_cast<byte *>(submeshOut), (int)meshHeader.m_skinCount));
+                    submeshOut = GeomSubmeshAfterSkins(submeshOut, (int)meshHeader.m_skinCount);
 
                     memset(meshRef->m_zero54, 0, 0x40);
                     meshRef->m_center = meshHeader.m_center;
@@ -323,8 +375,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                         submeshTable[subNodeIndex]->m_flags &= ~1u;
                         submeshTable[duplicateIdx++] = submeshOut;
 
-                        int copySize =
-                            (int)((byte *)submeshTable[subNodeIndex + 1] - (byte *)submeshTable[subNodeIndex]);
+                        int copySize = GeomSubmeshByteSpan(submeshTable[subNodeIndex], submeshTable[subNodeIndex + 1]);
                         memcpy(submeshOut, submeshTable[subNodeIndex], copySize);
                         submeshOut->m_flags |= 0x40u;
 
@@ -337,8 +388,8 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                             dupVertices[vIndex].m_nz = -dupVertices[vIndex].m_nz;
                         }
 
-                        ENGINE_GEOM_INDEX_TRIANGLE *dupIndexData = reinterpret_cast<ENGINE_GEOM_INDEX_TRIANGLE *>(
-                            GeomAfterVertices(submeshOut, submeshOut->m_vertexCount));
+                        ENGINE_GEOM_INDEX_TRIANGLE *dupIndexData =
+                            GeomIndexTrianglesAfterVertices(submeshOut, submeshOut->m_vertexCount);
                         int swapIndex;
                         for (swapIndex = 0; swapIndex < (int)submeshOut->m_indexCount; ++swapIndex)
                         {
@@ -347,15 +398,14 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                             dupIndexData[swapIndex].m_index[2] = saved;
                         }
 
-                        submeshOut =
-                            reinterpret_cast<ENGINE_GEOM_SUBMESH *>(reinterpret_cast<byte *>(submeshOut) + copySize);
+                        submeshOut = GeomSubmeshAfterBytes(submeshOut, copySize);
                     }
                 }
 
                 m_records[index].m_parts[partIndex]->m_maxSkinCount = (dword)maxSkinCount;
                 if (maxSkinCount > 0)
                     m_records[index].m_bounds.m_radius = m_records[index].m_bounds.m_radius * 3.0f;
-                outputPtr = reinterpret_cast<ENGINE_GEOM_PART *>(submeshOut);
+                outputPtr = GeomPartFromSubmesh(submeshOut);
             }
 
             delete[] materialArray;
@@ -382,9 +432,8 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                     ENGINE_GEOM_SUBMESH **submeshRefs =
                         m_records[index].m_parts[m_records[index].m_animIndex]->m_submeshes;
                     ENGINE_GEOM_SUBMESH *meshRef = submeshRefs[innerIndex];
-                    word *indicesPtr = reinterpret_cast<word *>(GeomAfterVertices(meshRef, meshRef->m_vertexCount));
-                    ENGINE_GEOM_SKIN *skin = reinterpret_cast<ENGINE_GEOM_SKIN *>(
-                        GeomAfterIndices(reinterpret_cast<byte *>(indicesPtr), (int)meshRef->m_indexCount));
+                    word *indicesPtr = GeomIndexWordsAfterVertices(meshRef, meshRef->m_vertexCount);
+                    ENGINE_GEOM_SKIN *skin = GeomSkinsAfterIndices(indicesPtr, (int)meshRef->m_indexCount);
                     NormalizeAngles(skin);
                 }
             }

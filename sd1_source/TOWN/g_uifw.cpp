@@ -483,8 +483,6 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
     const char *layout;
     const char *found;
     const char *rest;
-    const char *suffix;
-    int *surfaceSlot;
     int count;
     int i;
     CButton *widget;
@@ -524,22 +522,18 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
         TWN_SplitToken(found, fileName, "\"");
         if (strlen(fileName))
         {
-            suffix = g_strButtonImageSuffixes[0];
-            surfaceSlot = &formatDesc->surfaces[0];
-            do
+            for (i = 0; i < (int)(sizeof(g_strButtonImageSuffixes) / sizeof(g_strButtonImageSuffixes[0])); ++i)
             {
-                sprintf(Buffer, "%s%s.tga", fileName, suffix);
+                sprintf(Buffer, "%s%s.tga", fileName, g_strButtonImageSuffixes[i]);
                 image = TWN_LoadImage(Buffer, g_pathPrefix);
                 if (image >= 0)
                 {
                     g_api2d->GetSpriteRect((dword)image, &imageRect);
                     stateSurface = TWN_CreateSurface(&imageRect);
-                    *surfaceSlot = stateSurface;
+                    formatDesc->surfaces[i] = stateSurface;
                     TWN_BlitImage(stateSurface, image, 0, 0, 0);
                 }
-                ++surfaceSlot;
-                suffix += 20;
-            } while ((int)suffix < (int)(g_strButtonImageSuffixes[0] + sizeof(g_strButtonImageSuffixes)));
+            }
             g_api2d->GetSpriteRect(formatDesc->surfaces[0], &imageRect);
         }
     }

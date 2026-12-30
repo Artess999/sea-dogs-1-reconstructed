@@ -39,8 +39,8 @@ BOOL CALLBACK G04_DDrawEnumCallback(GUID *lpGUID, LPSTR lpDescription, LPSTR lpD
     {
         ctx->m_deviceGuids[ctx->m_deviceCount] = *lpGUID;
     }
-    strcpy(ctx->m_deviceNames, lpDescription);
-    ctx->m_deviceNames += 0x100;
+    strcpy(*ctx->m_deviceNames, lpDescription);
+    ++ctx->m_deviceNames;
     ctx->m_deviceCount++;
     return 1;
 }
@@ -48,7 +48,7 @@ BOOL CALLBACK G04_DDrawEnumCallback(GUID *lpGUID, LPSTR lpDescription, LPSTR lpD
 int ENGINE::EnumerateDisplayDevices(char *namesBuffer)
 {
     m_deviceCount = 0;
-    m_deviceNames = namesBuffer;
+    m_deviceNames = reinterpret_cast<char (*)[256]>(namesBuffer);
     if (DirectDrawEnumerateA(G04_DDrawEnumCallback, this) != 0)
         return -1;
     return m_deviceCount;

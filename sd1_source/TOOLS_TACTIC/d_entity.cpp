@@ -405,30 +405,27 @@ void TACTIC::LoadTactic(const char *name)
 void TACTIC::RefreshShipMenus()
 {
     char textBuffer[256];
+    int shipIndex;
 
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_CLEAR_LIST, m_ourMenu, -1, 0);
-    const char *shipName = m_ourShipNames[0];
-    int menuCount = 8;
-    do
+    for (shipIndex = 0; shipIndex < 8; ++shipIndex)
     {
+        const char *shipName = m_ourShipNames[shipIndex];
         const char *text = strlen(shipName) ? shipName : " ";
         strcpy(textBuffer, text);
         (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_ourMenu, -1, "s", strlen(textBuffer) + 1,
                                       textBuffer);
-        shipName += 0x100;
-    } while (--menuCount);
+    }
 
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_CLEAR_LIST, m_enemyMenu, -1, 0);
-    shipName = m_enemyShipNames[0];
-    menuCount = 8;
-    do
+    for (shipIndex = 0; shipIndex < 8; ++shipIndex)
     {
+        const char *shipName = m_enemyShipNames[shipIndex];
         const char *text = strlen(shipName) ? shipName : " ";
         strcpy(textBuffer, text);
         (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_enemyMenu, -1, "s", strlen(textBuffer) + 1,
                                       textBuffer);
-        shipName += 0x100;
-    } while (--menuCount);
+    }
 }
 
 int TACTIC::LoadMap(const char *name)

@@ -339,3 +339,11 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 
 Reccmp --nolib: Accuracy **99.89%**, Progress **99.89%**, Implemented **241/241**; rows vs `baseline-batchG`: no score regression.
 - `ParseTextFormat` restored by the typed cursor header/type-info shape without touching MENU source; row matches baseline.
+
+## Array-offset cleanup H1/H3 (2026-12-30)
+
+- `CreateLayoutButton` (A08): suffix loop uses `for (i...)` with `MenuButtonSuffixes[i]`
+  and `formatBlock->surfaces[i]`; removed `suffix`/`surfaceSlot`.
+- `g_typeIconSurfaces` (A32): declared `dword[32][8]` in `MENU.h`/`0_globals.cpp`;
+  `CreateLayoutTextPanel`/`CreateLayoutButton` use `g_typeIconSurfaces[type][0]`.
+- Build: MENU analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH.

@@ -207,9 +207,6 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
     FILE *fp = fopen(Buffer, "r");
     if (fp)
     {
-        char *bangPtr = bangList[0];
-        char *minusPtr = minusList[0];
-        char *plusPtr = plusList[0];
         while (1)
         {
             if (feof(fp))
@@ -223,21 +220,18 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
             {
                 if (Buffer[0] == '+')
                 {
-                    strcpy(plusPtr, Buffer + 1);
+                    strcpy(plusList[plusCount], Buffer + 1);
                     ++plusCount;
-                    plusPtr += 64;
                 }
                 else if (Buffer[0] == '-')
                 {
-                    strcpy(minusPtr, Buffer + 1);
+                    strcpy(minusList[minusCount], Buffer + 1);
                     ++minusCount;
-                    minusPtr += 64;
                 }
                 else if (Buffer[0] == '!')
                 {
-                    strcpy(bangPtr, Buffer + 1);
+                    strcpy(bangList[bangCount], Buffer + 1);
                     ++bangCount;
-                    bangPtr += 64;
                 }
             }
         }

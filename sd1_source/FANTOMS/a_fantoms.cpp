@@ -159,7 +159,7 @@ long FANTOMS::ProcessMessage(LPBYTE pData)
         {
             for (int slot = 23; slot >= 0; --slot)
             {
-                if (m_event.m_ships[group * 24 + slot] >= 0)
+                if (m_event.m_ships[group][slot] >= 0)
                 {
                     BOOL isLarge = slot < 12;
                     char shipName[64];
@@ -174,7 +174,7 @@ long FANTOMS::ProcessMessage(LPBYTE pData)
                         char nameBuffer[256];
                         sprintf(nameBuffer, "fantom %d", fantomNumber++);
                         m_ships[m_shipIndex]->SetName(nameBuffer);
-                        int recordIndex = m_event.m_ships[group * 24 + slot];
+                        int recordIndex = m_event.m_ships[group][slot];
                         strcpy(m_ships[m_shipIndex]->m_ship.m_model, m_data.m_ships[recordIndex].m_filename);
                         int shipClass = m_data.m_ships[recordIndex].m_class;
                         if (shipClass)

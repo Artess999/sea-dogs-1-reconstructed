@@ -353,7 +353,7 @@ int __fastcall CreateLayoutTextPanel(const char *app, const char *key, int surfa
 
     if (type >= 0)
     {
-        g_api2d->GetSpriteRect(g_typeIconSurfaces[8 * type], &iconRect);
+        g_api2d->GetSpriteRect(g_typeIconSurfaces[type][0], &iconRect);
         FillScaledRect(surface, type, rc.left - iconRect.right, rc.top - iconRect.bottom, rc.right + iconRect.right,
                        rc.bottom + iconRect.bottom, 0);
     }
@@ -556,8 +556,6 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
     const char *layout;
     const char *found;
     const char *rest;
-    const char *suffix;
-    int *surfaceSlot;
     int count;
     int i;
     CButton *widget;
@@ -600,22 +598,18 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
         CopyToken(found, fileName, "\"");
         if (strlen(fileName))
         {
-            suffix = MenuButtonSuffixes[0];
-            surfaceSlot = &formatBlock->surfaces[0];
-            do
+            for (i = 0; i < (int)(sizeof(MenuButtonSuffixes) / sizeof(MenuButtonSuffixes[0])); ++i)
             {
-                sprintf(Buffer, "%s%s.tga", fileName, suffix);
+                sprintf(Buffer, "%s%s.tga", fileName, MenuButtonSuffixes[i]);
                 image = LoadImageCached(Buffer, g_pathPrefix);
                 if (image >= 0)
                 {
                     g_api2d->GetSpriteRect((dword)image, &imageRect);
                     newSurface = CreateTrackedSurface(&imageRect);
-                    *surfaceSlot = newSurface;
+                    formatBlock->surfaces[i] = newSurface;
                     DrawImageAt(newSurface, image, 0, 0, 0);
                 }
-                ++surfaceSlot;
-                suffix += 20;
-            } while ((int)suffix < (int)(MenuButtonSuffixes[0] + sizeof(MenuButtonSuffixes)));
+            }
             g_api2d->GetSpriteRect(formatBlock->surfaces[0], &imageRect);
         }
     }
@@ -648,7 +642,7 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
         rc.bottom = height;
         if (formatBlock->type >= 0)
         {
-            g_api2d->GetSpriteRect(g_typeIconSurfaces[8 * formatBlock->type], &iconRect);
+            g_api2d->GetSpriteRect(g_typeIconSurfaces[formatBlock->type][0], &iconRect);
             rc.right += (int)((double)iconRect.right * g_iconPaddingScale);
             rc.bottom += (int)((double)iconRect.bottom * g_iconPaddingScale);
         }

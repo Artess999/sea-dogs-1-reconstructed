@@ -199,3 +199,9 @@ CRT library range).
 - Vector fields and trace-point locals use the original common `CVECTOR`
   (`COMMON_H/cvector.h`); `m_tracePoints[6]` is `CVECTOR[6]` and the
   trace-service arguments pass `&m_tracePoints[n]`.
+
+## Array-offset cleanup H1 (2026-12-30)
+
+- `TWN_FONTOMS::LoadActions` (A14): removed `current` +35 cursor; compares
+  `names[row]` directly.
+- Build: twn_fontoms analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH.

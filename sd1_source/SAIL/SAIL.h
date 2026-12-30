@@ -29,11 +29,14 @@ enum SAIL_DESC_TYPE
     SAIL_DESC_TYPE_FIXED_WIND = 4
 };
 
+struct SAIL_DESC_VERTEX;
+struct SAIL_DESC_FACE;
+
 struct SAIL_SECTION
 {
     dword m_flags;
-    void *m_verts;
-    void *m_faces;
+    SAIL_DESC_VERTEX *m_verts;
+    SAIL_DESC_FACE *m_faces;
     int m_vertCount;
     int m_faceCount;
     dword unk_14;

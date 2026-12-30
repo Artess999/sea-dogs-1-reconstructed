@@ -358,10 +358,10 @@ void CANNON::Fire()
                             fortShotOrigin.x = sourceEntity->m_posX;
                             fortShotOrigin.y = sourceEntity->m_posY;
                             fortShotOrigin.z = sourceEntity->m_posZ;
-                            if (!isCanFire(bort, &fortShotOrigin, (CVECTOR *)&m_fortShots[iterIdx]))
+                            if (!isCanFire(bort, &fortShotOrigin, &m_fortShots[iterIdx].pos))
                                 continue;
                             m_borts[bort].m_targetDistance = fortDistance;
-                            m_borts[bort].aim = *(CVECTOR *)&m_fortShots[iterIdx];
+                            m_borts[bort].aim = m_fortShots[iterIdx].pos;
                             m_borts[bort].aim.y += 0.05f;
                             m_borts[bort].m_yaw =
                                 NormalizeAngleF(BearingRaw(sourceEntity->m_posX, sourceEntity->m_posZ,

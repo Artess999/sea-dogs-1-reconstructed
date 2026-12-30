@@ -415,3 +415,9 @@ and `PLAYER::PLAYER` locally with the same constructor, destructor and vtable
 rows as the former `FantomTime`/`FantomShip` classes; generated ships and
 `CalcWeight`/`SetTable`/`AddGood`/`RemoveGood`/`AddSpecial` methods preserve
 their module-local bodies and reference rows.
+
+## Array-offset cleanup H3 (2026-12-30)
+
+- `FANTOMS_MAP_EVENT::m_ships` (A36): typed `int m_ships[2][24]` (same 48-int layout);
+  `ProcessMessage` uses `m_event.m_ships[group][slot]`.
+- Build: FANTOMS analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH.

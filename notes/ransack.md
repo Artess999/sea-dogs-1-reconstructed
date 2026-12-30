@@ -2980,3 +2980,12 @@ plain `RECT` fields, and `RansackPath` RECT overloads replace the `(int *)&rect`
 (annotation updated). `UI_DIALOG_WINDOW::m_frameRect` replaces the old union. No metric change:
 196/196 implemented, Accuracy/Progress 99.87%, 194 exact function rows, datacmp 0 issues,
 verExp empty, 10/10 vtables 100%.
+
+## Array-offset cleanup H1/H3 (2026-12-30)
+
+- `RansackCreateButton` (A09): suffix loop uses `for (i...)` with
+  `RansackButtonSuffixes[i]` and `formatDesc->surfaces[i]`; removed `suffix`/`surfaceSlot`.
+- `g_typeImages` (A33): declared `dword[256][8]` in `RANSACK.h`/`0_globals.cpp`;
+  `g_uifw.cpp` uses `g_typeImages[type][0]`.
+- Build: RANSACK analysis rebuilt with SD1_TC=rtm; reccmp --nolib all rows unchanged
+  vs baseline-batchH.

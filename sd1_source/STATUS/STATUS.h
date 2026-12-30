@@ -222,7 +222,7 @@ extern float g_scaleYBase;
 extern int g_fontScale;
 extern int *g_playerCrewPtr;
 extern int *g_playerRankNumPtr;
-extern int g_typeImages[64];
+extern int g_typeImages[8][8];
 extern int g_scrollThumbTopImage;
 extern int g_scrollThumbMiddleImage;
 extern int g_scrollThumbBottomImage;

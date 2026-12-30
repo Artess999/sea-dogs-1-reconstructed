@@ -144,7 +144,7 @@ extern char g_defErrorBuffer[256];
 extern char g_defaultEnemyName[4];
 extern char g_defaultEntityName[4];
 extern char g_controlsBuffer[4];
-extern float g_avoidRangeTable[16];
+extern float g_avoidRangeTable[4][4];
 extern char g_pathLogic[4];
 extern char g_pathSub[4];
 extern char g_avoidRangeNeedsInit;

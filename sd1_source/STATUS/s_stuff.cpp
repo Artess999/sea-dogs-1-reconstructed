@@ -410,7 +410,7 @@ void CSStuff::DrawOfficers()
         int skillLineHeight;
         int skillIndex;
         int *statPtr;
-        char *skillName;
+        char (*skillName)[0x200];
         slot = m_officerOrder[start];
         officer = g_player->m_slotBlock.m_slots[slot];
         blockHeight = 0;
@@ -459,7 +459,7 @@ void CSStuff::DrawOfficers()
             g_uiFont->MeasureText(m_labelOfficerSkill.m_fontName, m_labelOfficerSkill.m_fontSize, 0, "AAA", 0,
                                   &skillLineHeight);
             statPtr = &officer->m_block.m_stats[0];
-            skillName = &m_skillName[0][0];
+            skillName = &m_skillName[0];
             skillIndex = 0;
             do
             {
@@ -469,7 +469,7 @@ void CSStuff::DrawOfficers()
                     const char *sign = "+";
                     if (value <= 0)
                         sign = (const char *)&g_officerSkillEmptySign;
-                    sprintf(buffer, "%s%d %s\n", sign, value, skillName);
+                    sprintf(buffer, "%s%d %s\n", sign, value, *skillName);
                     STATUS_DrawText(g_uiFont, m_labelOfficerSkill.m_fontName, m_labelOfficerSkill.m_fontSize,
                                     m_canvasSurface, left, m_officerRowRects[start].bottom, m_labelOfficerSkill.m_flags,
                                     0, m_labelOfficerSkill.m_color, buffer);
@@ -480,7 +480,7 @@ void CSStuff::DrawOfficers()
                 }
                 ++skillIndex;
                 ++statPtr;
-                skillName += 0x200;
+                ++skillName;
             } while (skillIndex < 9);
         }
 

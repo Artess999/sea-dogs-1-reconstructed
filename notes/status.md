@@ -1952,3 +1952,16 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 
 Reccmp --nolib: Accuracy **99.97%**, Progress **99.97%**, Implemented **229/229**; rows vs `baseline-batchG`: no score regression.
 - `STATUS::Execute` (0.989159891) and `STATUS_CreateLabel` (1.0) restored without any dead include: `s_status.cpp` no longer includes `message_cursor.h` (it only needs `MESSAGE_HEAD`), and the five semantic `GAME_DATE_TIME` clock accessors (`GetMinute/GetHour` used by `SUN.cpp`, `GetDay/GetMonth/GetYear` used by `s_status.cpp`) keep VC6 type-info parity; `STATUS.h` is back to the HEAD header set with no `<math.h>`.
+
+## Array-offset cleanup H1/H2/H3 (2026-12-30)
+
+- A01 `CSStuff::DrawOfficers` (`s_stuff.cpp`): applied typed pointer-to-array
+  `char (*skillName)[0x200]` (`skillName = &m_skillName[0]`, `sprintf(..., *skillName)`,
+  `++skillName`), keeping `statPtr`/`skillIndex` unchanged. This removes the `0x200` byte
+  cursor step and matches the reference function bytes/relocs exactly (1.0 retained;
+  earlier plain indexed-loop and local-char* variants had dropped to 0.910714).
+- A31 (`s_chest.h`/`s_chest.cpp`): removed duplicate `CHEST_ITEM_DESC`; `m_buttons`,
+  `m_titles`, `m_itemDesc` use `STATUS_ITEM_DESC`; removed 12 casts.
+- A34 (`STATUS.h`/`0_globals.cpp`/`i_create.cpp`): `g_typeImages` typed `int[8][8]`
+  (same 64-int layout); calls use `g_typeImages[type][0]`.
+- Build: STATUS analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH.

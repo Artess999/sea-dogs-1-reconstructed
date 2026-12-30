@@ -235,3 +235,17 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x10008afe` ___crtGetStringTypeA, `0x10008c47` ___crtLCMapStringA.
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## Array-offset cleanup H4 (2026-12-30)
+
+- A22 (`FillPatchVertices`, `AddRowCorrection`, `AddColumnCorrection`,
+  `AddCornerVertex`, `b_nsea.cpp`): replacing the `gridBase`/`gridLevel` pointer walk with
+  direct `m_lods[layer].m_grids[level]` dropped all four rows below baseline
+  (FillPatchVertices 0.310766 -> 0.310268, AddRowCorrection 0.637037 -> 0.545906,
+  AddColumnCorrection 0.749403 -> 0.464455, AddCornerVertex 1.0 -> 0.507614); a typed
+  `NSEA_LOD *lodPtr = m_lods; ++lodPtr` candidate also dropped
+  (0.291759 / 0.579208 / 0.472554 / 0.505155). Both clean forms changed VC6 register
+  allocation/induction code. Reverted to the reference pointer walk to keep the
+  zero-drop requirement; residue is the `sizeof(NSEA_LOD)/sizeof(NSEA_GRID_CELL *)`
+  offset walk itself. Build: nsea analysis rebuilt; reccmp --nolib all rows unchanged
+  vs baseline-batchH.

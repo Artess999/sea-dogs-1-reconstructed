@@ -62,7 +62,7 @@ float g_scaleYBase = 0.0f;
 int g_fontScale = 0;
 int *g_playerCrewPtr = 0;
 int *g_playerRankNumPtr = 0;
-int g_typeImages[64];
+int g_typeImages[8][8];
 int g_mainSurface = 0;
 int g_scrollThumbTopImage = 0;
 int g_scrollThumbMiddleImage = 0;

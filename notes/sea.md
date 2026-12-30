@@ -200,3 +200,21 @@ scheduling, register choice or stack-slot layout differs.
   the local `SEA_VEC3` clone was removed. `SEA::Realize` keeps its source shape
   plus the user-approved 2026-12-26 `rdtsc` timing asm; its remaining
   stack-slot and x87 scheduling residue is described in open row 1 above.
+
+## Array-offset cleanup H4 (2026-12-30)
+
+- `SEA::GenerateCosTable` (A23): pointer-cursor do/while replaced by
+  `for (int tableIndex = 0; tableIndex < 1024; ++tableIndex)` writing
+  `g_cosTable[tableIndex]`; raw matching remains 100% (1.0). The original engine writes
+  the 1024th slot (`g_cosTable[1023]`, one past the declared `[1023]` array) into
+  `g_sinWave[0]` at `0x1000cb70`; layout and behavior are preserved and recorded as bug
+  entry 54 in `docs/original-engine-bugs.md`.
+- `SEA::BuildWaveTables` (A24): applied the clean loop-1 rewrite
+  `for (unsigned int directionIndex = 0; directionIndex < directionTotal; ++directionIndex)`
+  using `m_angles[directionIndex]` and `g_cosWave/g_sinWave[directionIndex + 1]`;
+  function bytes/relocs and 1.0 match baseline. The second loop (`phaseBase` pointer,
+  `phaseBase += 4`, `phaseBase != g_phaseData + 4`) and third loop
+  (`coefBase`/`ampCursor`/`angleCursor` row pointers) remain residue: the full
+  explicit-index rewrite dropped 1.0 -> 0.871622, and although loop 1 or loop 2 alone
+  matches, applying loop 2 together with loop 1 changes the x87 schedule in loop 3.
+  `sea` reccmp --nolib all rows unchanged vs baseline-batchH.

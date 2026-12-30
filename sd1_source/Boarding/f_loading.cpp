@@ -28,7 +28,6 @@ byte CActorController::LoadActionFile(const char *name)
 
     if (g_actionDefs[0].name)
     {
-        int bytes = 0;
         for (int i = 0; g_actionDefs[i].name; ++i)
         {
             int rec = idf.FindName(g_actionDefs[i].name);
@@ -49,8 +48,7 @@ byte CActorController::LoadActionFile(const char *name)
                 if (m_actionCount >= cap)
                 {
                     cap += 16;
-                    bytes += 320;
-                    m_actions = (BRD_ACTION_ENTRY *)realloc(m_actions, bytes);
+                    m_actions = (BRD_ACTION_ENTRY *)realloc(m_actions, cap * sizeof(BRD_ACTION_ENTRY));
                 }
                 m_actions[m_actionCount].id = g_actionDefs[i].id;
                 m_actions[m_actionCount].start = (float)atol(start);
@@ -117,7 +115,7 @@ byte CActorController::LoadActionFile(const char *name)
             }
         }
     }
-    m_actions = (BRD_ACTION_ENTRY *)realloc(m_actions, 20 * m_actionCount);
+    m_actions = (BRD_ACTION_ENTRY *)realloc(m_actions, m_actionCount * sizeof(BRD_ACTION_ENTRY));
     if (log)
         fclose(log);
     return 0;

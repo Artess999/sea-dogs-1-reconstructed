@@ -366,3 +366,11 @@ state returned by event `0xBC5`, and the module reads only `clipState` at
 `+0x94` (flags `2`/`4`/`0x10`/`0x40`, in `Realize`). No canonical widget-state
 type or other field is accessed in `ref/` or `COMMON_H`, so the preceding
 0x94 bytes remain opaque padding.
+
+## Array-offset cleanup H3 (2026-12-30)
+
+- `MESSAGE_TERMINAL::m_textLines` (A16): typed `char m_textLines[3][0x100]` (same 0x300
+  bytes); all `<< 8` flat indexing replaced by row indexing, `memset` uses
+  `sizeof(m_textLines)`.
+- Build: MESSAGE_TERMINAL analysis rebuilt; reccmp --nolib all rows unchanged
+  vs baseline-batchH.

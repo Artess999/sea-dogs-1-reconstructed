@@ -71,7 +71,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                             float sinAngle = (float)sin(-firingAngle);
                             float gravityConst = -4.9f;
                             float resistance = 0.05f;
-                            g_avoidRangeTable[4 * rangeLoopIndex + modifierIndex] =
+                            g_avoidRangeTable[rangeLoopIndex][modifierIndex] =
                                 ((float)sqrt((cosAngle * cosAngle) * (-4.0f * gravityConst * resistance)
                                                  / (maxRange * maxRange)
                                              + (sinAngle * cosAngle) * (sinAngle * cosAngle))
@@ -633,7 +633,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                 memcpy(m_waypoints, msgCursor.PeekBytes(), byteSize);
 
                 for (int waypointIndex = 0; waypointIndex < m_waypointCount; ++waypointIndex)
-                    ((CVECTOR *)m_waypoints)[waypointIndex].y = 0.0f;
+                    m_waypoints[waypointIndex].y = 0.0f;
 
                 m_waypointIndex = 0;
                 m_requestNavigator = 1;

@@ -106,7 +106,7 @@ extern char g_creditsDir[4];
 extern char g_loadPreviewPrefix[4];
 extern char g_savePreviewPrefix[4];
 extern byte g_appTokenDelimiter;
-extern dword g_typeIconSurfaces[256];
+extern dword g_typeIconSurfaces[32][8];
 extern char g_surfacePathCache[1024][128];
 extern API2D *g_helperApi2d;
 extern word g_tgaRowBuffer[0xA80];

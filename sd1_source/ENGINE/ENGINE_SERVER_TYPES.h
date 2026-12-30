@@ -1086,7 +1086,7 @@ public:
     dword m_vidMemCaps1000Free;
     dword m_unk_9C190;
     GUID m_deviceGuids[4];
-    char *m_deviceNames;
+    char (*m_deviceNames)[256];
     double m_clipA[10];
     double m_clipB[10];
     double m_clipC[10];

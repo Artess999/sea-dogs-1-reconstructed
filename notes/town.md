@@ -2641,3 +2641,13 @@ at the same address (`0x1001dc08`, annotation updated). `GetRectKey`/`GetIntList
 the RECT overloads; old casted forms in the earlier notes are superseded. No metric change:
 210/210 implemented, Accuracy/Progress 99.92%, 207 exact function rows, datacmp 0 issues,
 verExp empty, 10/10 vtables 100%.
+
+## Array-offset cleanup H1 (2026-12-30)
+
+- `TWN_SHIPYARD::UpdateInfo` (A02): removed `shipName`/`listEntry` row cursors; uses
+  `m_shipNames[row]` and `m_shipListShipIndex[row]`.
+- `TWN_TRADE::GenerateGoods` (A06): removed `plusPtr`/`minusPtr`/`bangPtr` +64 cursors;
+  writes `plusList[plusCount]`, `minusList[minusCount]`, `bangList[bangCount]`.
+- `TWN_CreateButton` (A10): suffix loop uses `for (i...)` with
+  `g_strButtonImageSuffixes[i]` and `formatDesc->surfaces[i]`; removed `suffix`/`surfaceSlot`.
+- Build: TOWN analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH (0 changes).

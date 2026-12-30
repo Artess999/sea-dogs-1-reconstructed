@@ -626,7 +626,7 @@ struct NAV_COMBAT_SHIPS
 {
     int m_count;
     int m_listSize;
-    void *m_ships[64];
+    PLAYER *m_ships[64];
 };
 
 extern NAV_COMBAT_SHIPS g_combatShips;

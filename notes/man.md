@@ -340,3 +340,9 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 
 Reccmp --nolib: Accuracy **99.00%**, Progress **99.00%**, Implemented **32/32**; rows vs `baseline-batchG`: no score regression.
 - `MAN::Update` uses one semantic `float projectedOffset` for the two disjoint projection phases (no union) and `MAN::ProcessMessage` uses typed cursor reads; both rows match baseline.
+
+## Array-offset cleanup H1 (2026-12-30)
+
+- `MAN::LoadActions` (A11): removed `candidateName` +40 cursor; compares
+  `actionNames[actionIndex]` directly.
+- Build: MAN analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH.

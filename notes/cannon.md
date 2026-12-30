@@ -468,3 +468,9 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 
 Reccmp --nolib: Accuracy **98.91%**, Progress **98.91%**, Implemented **70/70**; rows vs `baseline-batchG`: no score regression.
 - `CANNON::ProcessMessage` restored through the typed cursor pointer/reference-return forms; `CANNON::Fire` baseline score restored by the `GAME_DATE_TIME` method declarations (`SerialValue`, `GetMinute`, `GetHour`, `GetDay`, `GetMonth`, `GetYear`; Fire source unchanged). Both rows match baseline.
+
+## Array-offset cleanup H2 (2026-12-30)
+
+- `CANNON::Fire` (A25): pass `&m_fortShots[iterIdx].pos` to `isCanFire` and copy
+  `m_fortShots[iterIdx].pos` instead of `(CVECTOR *)&m_fortShots[iterIdx]`.
+- Build: CANNON analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH.

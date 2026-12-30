@@ -189,3 +189,14 @@ changing module code. `.text` is now `0x8572` accepted/analysis vs ref
 `0x858c`; the missing-member scan reports no reference code member absent from
 ours; imports are unchanged.
 
+## Array-offset cleanup H1 (2026-12-30)
+
+- A05: verified the current tree already indexes `g_goods[i]` / `g_items[j]` in
+  `TACTICLOGIC::LoadNames`; no pointer cursor remains.
+- A04 (`TACTICLOGIC::LoadShips`): applied typed pointer-to-array
+  `char (*shipName)[0x40]` in both loops (`shipName = &m_result.m_shipNamesA[0]` /
+  `&m_result.m_shipNamesB[0]`, `strlen(*shipName)`, `sprintf(..., *shipName)`, `++shipName`),
+  keeping `shipSlot`, `playerLoaded` and loop structure unchanged. The function bytes/relocs
+  match baseline exactly (0.898451 retained); earlier indexed+packed-slot variants had
+  dropped to 0.857143 / 0.631944.
+- Build: tacticlogic analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH.

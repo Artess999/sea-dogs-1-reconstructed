@@ -106,7 +106,7 @@ BOOL MESSAGE_TERMINAL::Init(void *_API)
 
         m_font = m_api->LoadFontPage("arial", 0x0A, 2);
 
-        memset(m_textLines, 0, 0x300);
+        memset(m_textLines, 0, sizeof(m_textLines));
 
         m_visible = 1;
         m_lineCount = 0;
@@ -278,7 +278,7 @@ long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
 
             for (j = 0; j < 3; ++j)
             {
-                m_api->DrawCurrentPageText((dword)x, (long)rectF.top, &m_textLines[j << 8]);
+                m_api->DrawCurrentPageText((dword)x, (long)rectF.top, m_textLines[j]);
 
                 lineHeight = (long)m_api->GetFontHeight();
                 rectF.top = (float)lineHeight + rectF.top;
@@ -364,25 +364,25 @@ long MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)
 
         if (m_lineCount < 3)
         {
-            strcpy(&m_textLines[m_lineCount << 8], text);
+            strcpy(m_textLines[m_lineCount], text);
             ++m_lineCount;
         }
         else
         {
             for (long i = 0; i < 2; ++i)
-                strcpy(&m_textLines[i << 8], &m_textLines[(i + 1) << 8]);
+                strcpy(m_textLines[i], m_textLines[i + 1]);
 
-            strcpy(&m_textLines[2 << 8], text);
+            strcpy(m_textLines[2], text);
         }
 
         m_textHeight = 0;
 
         for (long i = 0; i < m_lineCount; ++i)
         {
-            m_api->MeasureText(m_font, &m_textLines[i << 8]);
+            m_api->MeasureText(m_font, m_textLines[i]);
             m_api->SetCurrentFontPage(m_font);
 
-            long lineHeight = (long)m_api->MeasureCurrentText(&m_textLines[i << 8]) + 2;
+            long lineHeight = (long)m_api->MeasureCurrentText(m_textLines[i]) + 2;
 
             if (lineHeight > m_textHeight)
                 m_textHeight = lineHeight;

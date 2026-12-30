@@ -437,7 +437,7 @@ int TACTICLOGIC::LoadShips()
 {
     char Buffer[256];
     int i;
-    char *shipName;
+    char (*shipName)[0x40];
     char *cannonballs;
     int playerLoaded;
     PLAYER **shipSlot;
@@ -448,10 +448,10 @@ int TACTICLOGIC::LoadShips()
     playerLoaded = 0;
     i = 0;
     shipSlot = g_allShips;
-    shipName = m_result.m_shipNamesA[0];
+    shipName = &m_result.m_shipNamesA[0];
     do
     {
-        if (strlen(shipName))
+        if (strlen(*shipName))
         {
             FILE *file;
             *shipSlot = new PLAYER;
@@ -459,7 +459,7 @@ int TACTICLOGIC::LoadShips()
             if (!*shipSlot)
                 return 0;
             (*shipSlot)->m_state = 3;
-            sprintf(Buffer, "RESOURCE\\SHIPS\\%s", shipName);
+            sprintf(Buffer, "RESOURCE\\SHIPS\\%s", *shipName);
             file = fopen(Buffer, "r+b");
             if (!file)
                 return 0;
@@ -485,7 +485,7 @@ int TACTICLOGIC::LoadShips()
             ++playerLoaded;
             shipSlot++;
         }
-        shipName += 0x40;
+        ++shipName;
         ++i;
     } while (i < 8);
     if (playerLoaded > 0)
@@ -493,17 +493,17 @@ int TACTICLOGIC::LoadShips()
 
     i = 0;
     shipSlot = g_allShips + 8;
-    shipName = m_result.m_shipNamesB[0];
+    shipName = &m_result.m_shipNamesB[0];
     for (; i < 8; i++)
     {
-        if (strlen(shipName))
+        if (strlen(*shipName))
         {
             FILE *file;
             *shipSlot = new PLAYER;
             (*shipSlot)->SetTables((void *)g_goods, (void *)g_items);
             if (!*shipSlot)
                 return 0;
-            sprintf(Buffer, "RESOURCE\\SHIPS\\%s", shipName);
+            sprintf(Buffer, "RESOURCE\\SHIPS\\%s", *shipName);
             file = fopen(Buffer, "r+b");
             if (!file)
                 return 0;
@@ -521,7 +521,7 @@ int TACTICLOGIC::LoadShips()
             ++m_enemyCount;
             shipSlot++;
         }
-        shipName += 0x40;
+        ++shipName;
     }
 
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_SEA_SECTOR_SET_COMBAT_DATA, (dword)m_seaSectorId, m_id, "s", 0x550,

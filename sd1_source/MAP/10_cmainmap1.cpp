@@ -153,7 +153,7 @@ void CMainMap::LoadFlags()
             for (int j = 0; j < 10; ++j)
             {
                 sprintf(buffer, "flags\\gerb%d-%d.tga", i, j);
-                if ((g_flagTextures[j + i * 10] = MapLoadImage(buffer, ReturnedString)) < 0)
+                if ((g_flagTextures[i][j] = MapLoadImage(buffer, ReturnedString)) < 0)
                 {
                     g_flagMissing[i] = j;
                     break;

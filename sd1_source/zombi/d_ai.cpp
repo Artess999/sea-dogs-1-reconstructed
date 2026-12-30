@@ -1001,19 +1001,17 @@ void ZOMBI::LoadActions(const char *filename)
                 if (strlen(m_idf.FindField(recordIndex, "name")) == 1)
                     break;
                 int actionIndex = 0;
-                char *candidateName = actionNames[0];
                 bool matched = false;
                 while (1)
                 {
-                    if (_strcmpi(m_idf.FindField(recordIndex, "name"), candidateName) == 0)
+                    if (_strcmpi(m_idf.FindField(recordIndex, "name"), actionNames[actionIndex]) == 0)
                     {
                         matched = true;
                         break;
                     }
-                    if (_strcmpi(candidateName, "0") == 0)
+                    if (_strcmpi(actionNames[actionIndex], "0") == 0)
                         break;
                     ++actionIndex;
-                    candidateName += 40;
                 }
                 if (!matched)
                 {

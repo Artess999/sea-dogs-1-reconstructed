@@ -331,3 +331,9 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 
 Reccmp --nolib: Accuracy **99.06%**, Progress **99.06%**, Implemented **42/42**; rows vs `baseline-batchG`: no score regression.
 - `ZOMBI::ProcessMessage` uses the fully typed cursor API (`SetPosition`, `PeekWord`, `SkipWords`, `PeekBytes`, `SkipBytes`) and matches the reference at 0.984916. Root cause of the earlier 0.819615 drop: `message_cursor.h` was parsed while `#pragma optimize("w", off)` was active, so its inline methods inherited the w-off state; moving `#include "message_cursor.h"` after the existing `#pragma optimize("w", on)` immediately before `ProcessMessage` restores the reference codegen for the typed API while keeping all earlier w-off functions (including `Init`) at baseline.
+
+## Array-offset cleanup H1 (2026-12-30)
+
+- `ZOMBI::LoadActions` (A12): removed `candidateName` +40 cursor; compares
+  `actionNames[actionIndex]` directly with `_strcmpi`.
+- Build: zombi analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH.

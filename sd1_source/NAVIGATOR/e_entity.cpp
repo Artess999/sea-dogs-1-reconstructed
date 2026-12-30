@@ -331,14 +331,14 @@ BOOL NAVIGATOR::Init(void *api)
         char names[3][256] = {"left_charge", "back_charge", "right_charge"};
         record = m_idf.FindKey("charge_indicator");
         float *chargeRight = &m_map.m_chargeIndicator[0].right;
-        char *name = names[0];
+        char (*name)[256] = names;
         for (i = 0; i < 3; ++i)
         {
             RECT_F *rect = CONTAINING_RECORD(chargeRight, RECT_F, right);
-            const char *text = m_idf.FindField(record, name);
+            const char *text = m_idf.FindField(record, *name);
             if (text)
                 sscanf(text, "%f,%f,%f,%f", &rect->left, &rect->top, &rect->right, &rect->bottom);
-            name += sizeof(names[0]);
+            ++name;
             chargeRight += sizeof(RECT_F) / sizeof(float);
         }
     }

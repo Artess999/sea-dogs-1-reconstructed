@@ -242,31 +242,28 @@ char SAIL::LoadResource(const char *name, int key)
                     for (int vertexIndex = 0; vertexIndex < secRec.m_vertCount; ++vertexIndex)
                     {
                         file.read((char *)&vertRec, 0x1C);
-                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].x = vertRec.x;
-                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].y = vertRec.y;
-                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].z = vertRec.z;
-                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].m_normalX =
-                            vertRec.m_normalX;
-                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].m_normalY =
-                            vertRec.m_normalY;
-                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].m_normalZ =
-                            vertRec.m_normalZ;
-                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].color = vertRec.color;
-                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].specular = 0;
+                        m_sections[sectionIndex].m_verts[vertexIndex].x = vertRec.x;
+                        m_sections[sectionIndex].m_verts[vertexIndex].y = vertRec.y;
+                        m_sections[sectionIndex].m_verts[vertexIndex].z = vertRec.z;
+                        m_sections[sectionIndex].m_verts[vertexIndex].m_normalX = vertRec.m_normalX;
+                        m_sections[sectionIndex].m_verts[vertexIndex].m_normalY = vertRec.m_normalY;
+                        m_sections[sectionIndex].m_verts[vertexIndex].m_normalZ = vertRec.m_normalZ;
+                        m_sections[sectionIndex].m_verts[vertexIndex].color = vertRec.color;
+                        m_sections[sectionIndex].m_verts[vertexIndex].specular = 0;
                     }
                     for (int faceIndex = 0; faceIndex < secRec.m_faceCount; ++faceIndex)
                     {
                         file.read((char *)&faceRec, 0x20);
-                        ((SAIL_DESC_FACE *)m_sections[sectionIndex].m_faces)[faceIndex].m_i0 = faceRec.m_i0;
-                        ((SAIL_DESC_FACE *)m_sections[sectionIndex].m_faces)[faceIndex].m_i1 = faceRec.m_i1;
-                        ((SAIL_DESC_FACE *)m_sections[sectionIndex].m_faces)[faceIndex].m_i2 = faceRec.m_i2;
-                        ((SAIL_DESC_FACE *)m_sections[sectionIndex].m_faces)[faceIndex].m_tex = material;
-                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[faceRec.m_i0].u = faceRec.m_uv[0];
-                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[faceRec.m_i0].u = faceRec.m_uv[1];
-                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[faceRec.m_i1].u = faceRec.m_uv[2];
-                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[faceRec.m_i1].u = faceRec.m_uv[3];
-                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[faceRec.m_i2].u = faceRec.m_uv[4];
-                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[faceRec.m_i2].u = faceRec.m_uv[5];
+                        m_sections[sectionIndex].m_faces[faceIndex].m_i0 = faceRec.m_i0;
+                        m_sections[sectionIndex].m_faces[faceIndex].m_i1 = faceRec.m_i1;
+                        m_sections[sectionIndex].m_faces[faceIndex].m_i2 = faceRec.m_i2;
+                        m_sections[sectionIndex].m_faces[faceIndex].m_tex = material;
+                        m_sections[sectionIndex].m_verts[faceRec.m_i0].u = faceRec.m_uv[0];
+                        m_sections[sectionIndex].m_verts[faceRec.m_i0].u = faceRec.m_uv[1];
+                        m_sections[sectionIndex].m_verts[faceRec.m_i1].u = faceRec.m_uv[2];
+                        m_sections[sectionIndex].m_verts[faceRec.m_i1].u = faceRec.m_uv[3];
+                        m_sections[sectionIndex].m_verts[faceRec.m_i2].u = faceRec.m_uv[4];
+                        m_sections[sectionIndex].m_verts[faceRec.m_i2].u = faceRec.m_uv[5];
                     }
                 }
             }
@@ -899,7 +896,7 @@ long SAIL::Execute(dword delta)
                 for (int sectionIndex = 0; sectionIndex < m_sectionCount; ++sectionIndex)
                 {
                     SAIL_SECTION *section = &m_sections[sectionIndex];
-                    SAIL_DESC_VERTEX *descVerts = (SAIL_DESC_VERTEX *)section->m_verts;
+                    SAIL_DESC_VERTEX *descVerts = section->m_verts;
                     for (unsigned int vertexIndex = 0; vertexIndex < (unsigned int)section->m_vertCount; ++vertexIndex)
                         descVerts[vertexIndex].color = packedColor;
                 }
