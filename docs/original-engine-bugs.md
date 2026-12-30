@@ -104,10 +104,9 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   shipped code raises a breakpoint exception instead of taking the zero-length
   fallback; it looks like a leftover debug/assert trap.
 - Evidence: `notes/watertrail.md` (`BuildStrip` caveat and structural audit).
-- Reconstruction status: intentionally **not** reproduced: the no-inline-assembly
-  rule forbids emitting `int3`, so our clean C++ takes the normal zero-length
-  fallback on that degenerate path (the only deliberate divergence in the
-  function).
+- Reconstruction status: preserved with the user-approved `__asm int 3` in
+  `sd1_source/WaterTrail/c_points.cpp` (AGENTS.md approval); the reference body
+  is reproduced including the trap at `0x10002500`.
 
 ### 7. `STATUS_PATH::GetPairScaled` ignores `sy` and scales both axes by `sx` (`STATUS`, `0x10010fb0`)
 
@@ -129,8 +128,8 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 
 ### 8. Minor string typo (`DRUNKARD`)
 
-- Source: `sd1_source/DRUNKARD/c_load.cpp:18`,
-  `g_loadError[] = "error load druncard prior"` (reference `0x1000a208`).
+- Source: `sd1_source/DRUNKARD/b_drunkard.cpp:376`,
+  `MessageBoxA(..., "error load druncard prior", ...)` (reference `0x1000a208`).
 - "druncard" is a typo for "drunkard"; harmless to logic, but part of the
   shipped strings and preserved byte-for-byte.
 - Evidence: `notes/drunkard.md`.
@@ -228,7 +227,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Both button creation blocks release the new `RansackButton` on `Setup`
   failure and leave the result pointer at 0 (the `operator new` failure path
   also sets it to 0), then unconditionally store that pointer in
-  `edit->m_scrollUp` / `edit->m_scrollDown` and call the virtual `SetSize(60)`
+  `edit->m_scrollUp` / `edit->m_scrollDown` and call the virtual `SetWidth(60)`
   through it. The reference reaches `xor ecx,ecx; jmp 0x1000ca68` (first
   button) and `xor ecx,ecx` at `0x1000cad8` (second button), then executes
   `mov eax,[ecx]` and `call dword ptr [eax+18h]` with `ecx` equal to 0.
@@ -322,16 +321,17 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   `#pragma warning(push/disable:4716/pop)` like the RANSACK fall-off
   functions, and matches at 100%.
 
-### 19. `CMainMap::LoadIslands` leaks the `MAP_PATH` allocation when the islands IDF fails to open (`MAP`, `0x100033b0`)
+### 19. `CMainMap::LoadIslands` leaks the `LOCALIZED_PATH` allocation when the islands IDF fails to open (`MAP`, `0x100033b0`)
 
 - Source: `sd1_source/MAP/10_cmainmap1.cpp`, `CMainMap::LoadIslands`.
-- The function allocates `new MAP_PATH(...)` and then checks
+- The function allocates `new LOCALIZED_PATH(...)` (the 0x700-byte path object
+  historically called `MAP_PATH`) and then checks
   `m_idf.Open("RESOURCE\\WORLDS\\islands_x.idf")`. The `delete mapPath` call
   is inside the success branch only; the failed-open path returns immediately, so
-  the 0x700-byte `MAP_PATH` object (and its internal state) is leaked whenever
-  the IDF cannot be opened.
+  the 0x700-byte `LOCALIZED_PATH` object (and its internal state) is leaked
+  whenever the IDF cannot be opened.
 - Evidence: REA IDA ASM `ref/rea/ida/MAP/asm/100033B0.asm`: `operator new` at
-  `0x100033e6`, `MAP_PATH` constructor at `0x1000340e`, the failed-open
+  `0x100033e6`, `LOCALIZED_PATH` constructor at `0x1000340e`, the failed-open
   `jz 0x10003778` at `0x1000342e` jumps to the epilogue after the frame
   restore label, while the destructor/`operator delete` call is at
   `0x10003763`/`0x10003769` inside the success path after
@@ -380,7 +380,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Reconstruction status: preserved verbatim in both `ShowCell` and
   `ShowIslandCell` to match `ref/` (both rows match at 100%).
 
-### 22. Uninitialized `bestPosition` in `Camera::Execute` (`CAMERA_FOLLOW`, `0x10001410`)
+### 22. Uninitialized `bestPoint` in `Camera::Execute` (`CAMERA_FOLLOW`, `0x10001410`)
 
 - Source: `sd1_source/CAMERA_FOLLOW/b_camera.cpp`, `Camera::Execute` look-mode
   collision loop.
@@ -397,7 +397,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   `0x10002172` copies them into `localPos` (`var_B4/B0/AC`) with no branch
   guarding the no-hit path. `ref/rea/ghidra/CAMERA_FOLLOW/pseudocode/functions/10001410.c`
   shows the same uninitialized/only-set-inside-hit flow.
-- Reconstruction status: preserved in our source as `CVECTOR bestPosition;`
+- Reconstruction status: preserved in our source as `CVECTOR bestPoint;`
   without an initializer to match the reference stack shape and behaviour.
 
 ### 23. Uninitialized `delay` in `MAP_PLAYER::PlayerUpdate` when the rank loop is skipped (`MAP`, `0x1000BA90`)
@@ -416,6 +416,12 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   (`0x1000bae0`, `0x1000baf9`). The local's stack slot is the incoming
   `timeValue` argument home, so the shipped binary's skipped-path result is the
   stale argument value rather than 3000 (C++ source UB).
+- Caveat: the binary's zero-trip result is deterministic (the incoming
+  `timeValue` home slot), not arbitrary stack garbage; whether the original
+  source declared `delay` uninitialized or intentionally initialized it from
+  `timeValue` cannot be proven from the binary, and normal player data starts
+  with a non-negative rank count. This source-level UB is inferred from the
+  reconstruction, not a deviation from `ref/`.
 - Reconstruction status: preserved verbatim as `int delay;` declared inside
   the `if` branch with no initializer to match the reference stack shape and
   opcodes; the row now matches at 100%.
@@ -424,17 +430,20 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 
 - Source: `sd1_source/ENGINE/g05_bfont.cpp`, `ENGINE_RENDER_CACHE::Load`.
 - The reference unconditionally emits the setup for `memset(m_glyphRects,
-  sizeof(m_glyphRects), 0)`: `xor ecx, ecx` (length 0) at `0x40e287`,
+  sizeof(m_glyphRects), 0)`: `xor ecx, ecx` (length 0) at `0x40e285`,
   `mov eax, 0x1000` (fill value, the array size) at `0x40e28d`, and
   `lea edi, [ebx+0x44]` (destination) at `0x40e299`, followed by no store at
-  all. The likely intent was to clear `m_glyphRects` with
-  `memset(m_glyphRects, 0, sizeof(m_glyphRects))` (or `FillMemory` with its
-  length/fill arguments swapped), but the zero length makes the call a no-op.
+  all (with `mov [ebx+104Ch], eax` at `0x40e287` in between). The likely intent
+  was to clear `m_glyphRects` with `memset(m_glyphRects, 0,
+  sizeof(m_glyphRects))` (or `FillMemory` with its length/fill arguments
+  swapped), but the zero length makes the call a no-op.
 - Effect: `m_glyphRects` entries not present in the font header are never
-  cleared by `Load`; the constructor clears only `m_entries`, so unlisted glyph
-  codes retain uninitialized rect data.
+  cleared by `Load`; the constructor clears only `m_entries`. `g_renderCache`
+  is a global (BSS zero-initialized), so unlisted glyph codes are zero on the
+  first load rather than indeterminate; the defect is latent on a single load
+  and leaves stale rect data if `Load` runs again.
 - Evidence: `ref/rea/ida/ENGINE/asm/40E260.asm` lines
-  `0x40e287`/`0x40e28d`/`0x40e299`; the rest of `Load` matches 100.00% only
+  `0x40e285`/`0x40e28d`/`0x40e299`; the rest of `Load` matches 100.00% only
   when the source contains that exact zero-length `memset`.
 - Reconstruction status: preserved as `memset(m_glyphRects,
   sizeof(m_glyphRects), 0);` to keep the reference instruction stream and
@@ -636,11 +645,11 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - The guard is compiled from `!(nation >= 0 || nation < FANTOMS_NATION_LIMIT)
   || m_data.m_nameCounts[nation] <= 0`. Because the two comparisons are
   OR-ed, the negated expression is false for every value; the reference
-  assembly emits `test ebx,ebx; jge valid; cmp ebx,5; jge invalid`, where both
-  `jge`s target the valid path (the `cmp`/`jge invalid` branch is unreachable
-  for negative values too and `nation >= 5` jumps straight to valid). A
-  negative or `>= 5` nation therefore indexes `m_nameCounts[nation]` and
-  `m_names[nation]` out of bounds instead of taking the invalid path.
+  assembly emits `test ebx,ebx; jge counts_check; cmp ebx,5; jge invalid`, but
+  the `cmp`/`jge invalid` branch is unreachable (negative values compare below
+  5 and values `>= 5` take the first `jge` to the counts check). A negative or
+  `>= 5` nation therefore indexes `m_nameCounts[nation]` and `m_names[nation]`
+  out of bounds instead of taking the invalid path.
 - The success path (`used = 1; strcpy(...); break`) has no `return` statement
   in the `dword` function (VC6 C4715); the reference returns the stale EAX left
   by the inlined `strcpy` (length + 1), while callers ignore it.
@@ -881,20 +890,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   arbitrary long parameter; undefined behavior and possible wrong sector event.
   Preserved verbatim to match `ref/`.
 
-### 48. `WS_EDITSTRING::Init` uses uninitialized `m_type` before assignment (`WS_EDITSTRING`, `0x10001170`)
-
-- Source: `sd1_source/WS_EDITSTRING/WS_EDITSTRING.cpp:67`:
-  `m_bg = (long)m_api->CreateEntityDefault("ws_background", m_type - 1, 0);`;
-  field `dword m_type` at `WS_EDITSTRING/WS_EDITSTRING.h:41`.
-- Reference `ref/rea/ida/WS_EDITSTRING/asm/10001170.asm:67` loads
-  `mov edx, [esi+28h]`, decrements it, and uses it as the type argument to
-  `CreateEntityDefault("ws_background", ...)`. No write to `+0x28` exists in
-  WS_EDITSTRING reference asm/source.
-- Effect: the background widget is created with `m_type - 1` from uninitialized
-  object memory, producing an arbitrary entity type; undefined behavior.
-  Preserved verbatim to match `ref/`.
-
-### 49. `MAN::Execute` reads uninitialized action-notify fields (`MAN`, `0x100031A0`)
+### 48. `MAN::Execute` reads uninitialized action-notify fields (`MAN`, `0x100031A0`)
 
 - Source: `sd1_source/MAN/d_logic.cpp:582-583,665`:
   `if ((int)m_actionNotifyTargetId > 0) m_api->Send_Message(0x2382, m_actionNotifyTargetId, 0, "l", ...);`
@@ -907,7 +903,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   arbitrary destination entity id and passes an uninitialized long payload
   (`unk_22C88`); undefined behavior. Preserved verbatim to match `ref/`.
 
-### 50. `ZOMBI::Execute` reads uninitialized action target id (`zombi`, `0x100032E0`)
+### 49. `ZOMBI::Execute` reads uninitialized action target id (`zombi`, `0x100032E0`)
 
 - Source: `sd1_source/zombi/d_ai.cpp:787` (`dword actionTargetId = m_actionNotifyTargetId;`)
   and the subsequent action-notification send; field `m_actionNotifyTargetId` at
@@ -918,7 +914,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   garbage value can send the `0x2382` action notification to an unrelated
   entity. Preserved verbatim to match `ref/`.
 
-### 51. `LAND_SECTOR::ProcessMessage` reads uninitialized input target id (`land_sector`, `0x10002830`)
+### 50. `LAND_SECTOR::ProcessMessage` reads uninitialized input target id (`land_sector`, `0x10002830`)
 
 - Source: `sd1_source/land_sector/c_entity.cpp:412-414`:
   `modelItem = (GAME_ENTITY *)m_api->GetEntity(m_inputTargetId);` then sends
@@ -931,7 +927,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   module sends a `WM_KEYDOWN` to an unrelated entity. Undefined read; preserved
   verbatim to match `ref/`.
 
-### 52. Possible invalid green-bit mask write in `VideoCamera::Init` (`VideoCamera`, `0x10001190`)
+### 51. Possible invalid green-bit mask write in `VideoCamera::Init` (`VideoCamera`, `0x10001190`)
 
 - Source: `sd1_source/VideoCamera/b_camera.cpp`: for a 16-bpp
   `DDSURFACEDESC2` returned by `m_renderService->GetTextureDesc(-1)`, the code
