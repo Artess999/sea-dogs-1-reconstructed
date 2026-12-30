@@ -4,9 +4,9 @@
 #include "Fire_Candle2.h"
 #include "message_cursor.h"
 
-static __forceinline FIRE_CANDLE2_POS MakeFireCandlePos(float x, float y, float z)
+static __forceinline GAME_VECTOR MakeFireCandlePos(float x, float y, float z)
 {
-    FIRE_CANDLE2_POS result;
+    GAME_VECTOR result;
     result.x = x;
     result.y = y;
     result.z = z;
@@ -137,10 +137,10 @@ long FIRE_CANDLE2::ProcessMessage(LPBYTE pData)
                 if (m_spawnedCount < 64)
                 {
                     FIRE_CANDLE2_OBJ *nodeObject;
-                    FIRE_CANDLE2_POS nodeScale;
+                    GAME_VECTOR nodeScale;
 
-                    const FIRE_CANDLE2_POS &origin = (const FIRE_CANDLE2_POS &)m_pos;
-                    FIRE_CANDLE2_POS spawnOffset = MakeFireCandlePos(
+                    const GAME_VECTOR &origin = m_pos;
+                    GAME_VECTOR spawnOffset = MakeFireCandlePos(
                         group->m_center.x + origin.x, group->m_center.y + m_pos.y + 0.01f, group->m_center.z + m_pos.z);
                     m_points[m_spawnedCount] = spawnOffset;
 

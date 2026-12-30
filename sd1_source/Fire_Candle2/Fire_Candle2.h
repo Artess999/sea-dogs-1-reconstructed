@@ -9,22 +9,6 @@
 #include "vapi.h"
 #include "service.h"
 
-struct FIRE_CANDLE2_POS
-{
-    union
-    {
-        struct
-        {
-            float x;
-            float y;
-            float z;
-        };
-
-        float f[3];
-        dword bits[3];
-    };
-};
-
 struct FIRE_CANDLE2_STATE
 {
     byte frame;
@@ -38,7 +22,7 @@ struct FIRE_CANDLE2_OBJ
     char pad0[0x0C];
     CVECTOR pos;
     char pad1[0x0C];
-    FIRE_CANDLE2_POS scale;
+    GAME_VECTOR scale;
     float m_scale;
     float m_exponent;
 };
@@ -54,7 +38,7 @@ public:
 
     VAPI *m_api;
     SERVICE *m_renderer;
-    FIRE_CANDLE2_POS m_points[64];
+    GAME_VECTOR m_points[64];
     FIRE_CANDLE2_STATE m_state[64];
     long m_nodeHandles[64];
     long m_ready;

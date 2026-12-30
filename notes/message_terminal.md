@@ -358,14 +358,21 @@ Changed rows: `0x100014c0` MESSAGE_TERMINAL::Init, `0x10001990` MESSAGE_TERMINAL
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
 
-## Structural padding
+## Player state owner (P4, 2026-12-31)
 
-`MT_WIDGET_STATE` (`MESSAGE_TERMINAL.h`) keeps `byte pad_000[0x94]`: the
-object stored at `+0x050`/`+0x7A0` (`m_widgetState`) is the engine widget
-state returned by event `0xBC5`, and the module reads only `clipState` at
-`+0x94` (flags `2`/`4`/`0x10`/`0x40`, in `Realize`). No canonical widget-state
-type or other field is accessed in `ref/` or `COMMON_H`, so the preceding
-0x94 bytes remain opaque padding.
+The object returned by event `0xBC5` (`MSG_CORE_GET_PLAYER = 3013`) at
+`+0x050`/`+0x7A0` is the current `PLAYER *`; the partial `MT_WIDGET_STATE`
+view and its padding are removed. `Init` stores the result in
+`PLAYER *m_player` (`+0x050`) and copies it to `PLAYER *m_statePlayer`
+(`+0x7A0`), matching the reference two stores from one call. `Realize` reads
+`m_statePlayer->m_pointers.m_stateFlags` at `+0x94` (flags `2`/`4`/`0x10`/
+`0x40`), the same ship-state word `NAVIGATOR::Realize` uses for the city,
+boarding and assault map buttons that shift the message panel. A VC6 layout
+probe confirms `sizeof(MESSAGE_TERMINAL)=0x7AC`, `m_player=0x50`,
+`m_statePlayer=0x7A0`, `m_keyDown=0x7A4`, `m_textHeight=0x7A8`, and
+`PLAYER_POINTERS::m_stateFlags=+0x08` (`+0x94` absolute in `PLAYER`);
+reccmp `--nolib` rows are unchanged
+(20/20, 100.00%).
 
 ## Array-offset cleanup H3 (2026-12-30)
 

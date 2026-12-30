@@ -4,6 +4,7 @@
 #include <string.h>
 #include "MESSAGE_TERMINAL.h"
 #include "message_cursor.h"
+#include "player_types.h"
 
 static const char g_traceMessageTerminalInit[] = "MESSAGE_TERMINAL::Init(void * _API)";
 static const char g_traceMessageTerminalProcessMessageArgs[] =
@@ -56,8 +57,8 @@ BOOL MESSAGE_TERMINAL::Init(void *_API)
 
         m_flags |= 1;
 
-        m_widgetHandle = (dword)VAPI_SEND_MESSAGE_OF(m_event)(m_event, MSG_CORE_GET_PLAYER, 5, m_id, 0);
-        m_widgetState = m_widgetHandle;
+        m_player = (PLAYER *)VAPI_SEND_MESSAGE_OF(m_event)(m_event, MSG_CORE_GET_PLAYER, 5, m_id, 0);
+        m_statePlayer = m_player;
         m_textHeight = 0;
         m_keyDown = 0;
 
@@ -213,10 +214,9 @@ long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
 
         if (m_visible)
         {
-            if (m_widgetState)
+            if (m_statePlayer)
             {
-                MT_WIDGET_STATE *widgetState = (MT_WIDGET_STATE *)m_widgetState;
-                dword clipState = widgetState->clipState;
+                dword clipState = m_statePlayer->m_pointers.m_stateFlags;
 
                 if ((clipState & 2) && (clipState & 0x40))
                     shift = 1;

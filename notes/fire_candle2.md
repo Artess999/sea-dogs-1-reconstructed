@@ -114,7 +114,7 @@ the row drops out of the report).
   `v11(x, y, z, 0.15f, m_tex[flag], 1.0f, 4, 4, frame)`.
 - **Indexing the member arrays directly is what reproduces the reference.**
   `f4` was 0.5683 and `Realize` 0.3182 while they walked a local pointer
-  (`FIRE_CANDLE2_POS * pos = m_points;` / `FIRE_CANDLE2_STATE * s = m_state;`);
+  (`GAME_VECTOR * pos = m_points;` / `FIRE_CANDLE2_STATE * s = m_state;`);
   `m_points[i]` and `m_state[i]` in the body give both rows 100.00. A kept
   pointer makes the compiler load each byte into a register (and push `edi`
   early); the member form does the reference's in-place `add byte [eax+2], cl`,
@@ -134,10 +134,10 @@ the row drops out of the report).
   `MakeFireCandlePos(float, float, float)` helper (the helper's return
   assignment reproduces the constructor-call tuple order that schedules
   `lea edx, [m_points + index]` after `mov eax, [spawnOffset.x]` and the y
-  store after `fstp [spawnOffset.z]`). The local `const FIRE_CANDLE2_POS
+  store after `fstp [spawnOffset.z]`). The local `const GAME_VECTOR
   &origin = m_pos;` reference used in the x expression makes the x87 operand
   rank emit `fld [frame.x]` before `fadd [m_pos.x]`; y/z keep `m_pos`
-  directly. Do not add user-defined constructors to `FIRE_CANDLE2_POS` to get
+  directly. Do not add user-defined constructors to `GAME_VECTOR` to get
   the same tuple order: their COMDATs perturb ICF survivor names on the folded
   stubs (`??_GFIRE_CANDLE2_BASE`, `?Execute@FIRE_CANDLE2_BASE`) and break the
   catalogue/vtables.
@@ -147,6 +147,18 @@ the row drops out of the report).
   replaced by the typed `FIRE_CANDLE2_MESSAGE_CURSOR` union above (same idiom
   as the accepted `DAMAGE`/`WSPOPUP`/`drunkard` payload cursors), preserving
   100.00% closure without the raw shortcut.
+
+## P4 union UNCLEAR cleanup (2026-12-31)
+
+- Removed the local `FIRE_CANDLE2_POS` copy of the 3-float vector union;
+  `FIRE_CANDLE2_OBJ::scale` and `FIRE_CANDLE2::m_points[64]` now use the
+  canonical `GAME_VECTOR` (`x/y/z`, `v[3]`, `bits[3]`, 12 bytes).
+- `MakeFireCandlePos`, `nodeScale` and `spawnOffset` use `GAME_VECTOR`; the
+  reference-shaping local is `const GAME_VECTOR &origin = m_pos;`.
+- Layout probe: `sizeof(FIRE_CANDLE2)=0x670`, `m_points=0x160`, `m_state=0x460`,
+  `sizeof(FIRE_CANDLE2_OBJ)=56`, `scale=0x24`, `sizeof(GAME_VECTOR)=12`.
+- Analysis build + reccmp `--nolib`: all 18 rows unchanged, Accuracy/Progress
+  **100.00%**.
 
 ## Batch I magic-number cleanup (I1-I6)
 

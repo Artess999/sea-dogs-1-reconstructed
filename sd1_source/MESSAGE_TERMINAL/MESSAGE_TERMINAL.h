@@ -12,11 +12,7 @@
 #include "sound_api.h"
 #include "log.h"
 
-struct MT_WIDGET_STATE
-{
-    char pad_000[0x94];
-    dword clipState;
-};
+class PLAYER;
 
 class MESSAGE_TERMINAL : public Entity
 {
@@ -44,7 +40,7 @@ public:
     byte pad_038[0x08];
     dword m_categoryFlags;
     byte pad_044[0x0C];
-    dword m_widgetHandle;
+    PLAYER *m_player;
     byte pad_054[0x28];
     dword unk_7C;
     byte pad_080[0x04];
@@ -62,7 +58,7 @@ public:
     char m_textLines[3][0x100];
     long m_lineCount;
     long m_visible;
-    long m_widgetState;
+    PLAYER *m_statePlayer;
     long m_keyDown;
     long m_textHeight;
 };
