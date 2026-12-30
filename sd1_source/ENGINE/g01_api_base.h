@@ -805,7 +805,7 @@ public:
         return -1;
     }
 
-    virtual long GetTrack(dword outKeyBase, dword outKeyBase2, dword index, dword subIndex)
+    virtual long GetTrack(dword outVertices, dword outTriangles, dword index, dword subIndex)
     {
         return 0;
     }
@@ -949,7 +949,7 @@ public:
     long CheckObjectState(dword, dword, dword);
     float GetBounds(float indexArg, float outAArg, float outBArg);
     long GetFrameCount(dword index);
-    long GetTrack(dword outKeyBase, dword outKeyBase2, dword index, dword subIndex);
+    long GetTrack(dword outVertices, dword outTriangles, dword index, dword subIndex);
     float GetAnimTime(float indexArg);
     float ComputeAnimation(dword index, float time);
     long GetAnimIndex(dword index);

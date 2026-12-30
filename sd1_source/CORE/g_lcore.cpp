@@ -6,15 +6,6 @@
 #include "camera.h"
 #include "log.h"
 
-struct CORE_INTERFACE_DESC
-{
-    ENGINE_CAMERA_RECORD m_camera;
-    byte pad_061[3];
-    CORE_UI_NODE *node;
-    dword unk_68[2];
-    int screen[2];
-};
-
 static int CoreStrLen(const char *text)
 {
     return (int)strlen(text);
@@ -132,28 +123,25 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
         int renderSize[2];
         m_api->GetScreenSize(renderSize);
         m_service->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_NONE);
-        CORE_INTERFACE_DESC coreDesc;
-        coreDesc.screen[0] = 0;
-        coreDesc.screen[1] = 0;
-        coreDesc.screen[0] = renderSize[0];
-        coreDesc.screen[1] = renderSize[1];
+        ENGINE_CAMERA_RECORD camera;
+        CORE_UI_NODE *node;
         RECT screenBounds;
         screenBounds.left = 0;
         screenBounds.top = 0;
         screenBounds.right = renderSize[0];
         screenBounds.bottom = renderSize[1];
-        coreDesc.m_camera.m_flags = 9;
-        coreDesc.m_camera.m_rect.left = screenBounds.left;
-        coreDesc.m_camera.m_rect.top = screenBounds.top;
-        coreDesc.m_camera.m_rect.right = screenBounds.right;
-        coreDesc.m_camera.m_rect.bottom = screenBounds.bottom;
-        coreDesc.m_camera.m_fov = 1.2f;
-        int windowId = iface->AddCamera(&coreDesc);
+        camera.m_flags = 9;
+        camera.m_rect.left = screenBounds.left;
+        camera.m_rect.top = screenBounds.top;
+        camera.m_rect.right = screenBounds.right;
+        camera.m_rect.bottom = screenBounds.bottom;
+        camera.m_fov = 1.2f;
+        int windowId = iface->AddCamera(&camera);
         m_slots[m_mode].window = iface->CreateEntityDefault(m_slots[m_mode].name, 0, 0);
         iface->SetControlledEntity(m_slots[m_mode].window);
-        coreDesc.node = (CORE_UI_NODE *)iface->GetEntity(m_slots[m_mode].window);
-        if (coreDesc.node && m_selectedPlayer >= 0)
-            coreDesc.node->m_owner = m_players[m_selectedPlayer];
+        node = (CORE_UI_NODE *)iface->GetEntity(m_slots[m_mode].window);
+        if (node && m_selectedPlayer >= 0)
+            node->m_owner = m_players[m_selectedPlayer];
         VAPI_SEND_MESSAGE_OF(iface)(iface, MSG_NAVIGATOR_SET_VIEWPORT, m_slots[m_mode].window, 0, "l", windowId);
         VAPI_SEND_MESSAGE_OF(iface)(iface, MSG_CORE_SPAWN_PLAYER_ENTITY, iface->GetSelectedEntityId(), 0, "l",
                                     m_subPlayer);
@@ -410,7 +398,7 @@ int LCORE::LoadCharacters()
 {
     float zeroArgBlock[3] = {0.0f, 0.0f, 0.0f};
     int playerIdx;
-    CORE_WORLD_STATE *worldInfo;
+    ENGINE_CAMERA_RECORD *worldInfo;
     int eventId;
     int playerFlag;
     VAPI *iface;
@@ -515,10 +503,10 @@ int LCORE::LoadCharacters()
             }
             iface->Send_Message(MSG_NAVIGATOR_UPDATE_COMBAT, iface->GetSelectedEntityId(), m_id, "s", 12, zeroArgBlock);
             iface->SetCameraVectors(0, &g_coreTable.world.m_vecA, &g_coreTable.world.m_vecB);
-            worldInfo = (CORE_WORLD_STATE *)iface->GetCamera(0);
+            worldInfo = (ENGINE_CAMERA_RECORD *)iface->GetCamera(0);
             if (worldInfo)
             {
-                worldNode = (CORE_UI_NODE *)iface->GetEntity(worldInfo->nodeHandle);
+                worldNode = (CORE_UI_NODE *)iface->GetEntity(worldInfo->m_entityA);
                 if (worldNode)
                 {
                     worldNode->m_bits[0] = g_coreTable.world.m_vecA.bits[0];
@@ -566,10 +554,10 @@ int LCORE::LoadCharacters()
             }
             iface->Send_Message(MSG_NAVIGATOR_UPDATE_COMBAT, iface->GetSelectedEntityId(), m_id, "s", 12, zeroArgBlock);
             iface->SetCameraVectors(0, &g_townWorldBlock.m_vecA, &g_townWorldBlock.m_vecB);
-            worldInfo = (CORE_WORLD_STATE *)iface->GetCamera(0);
+            worldInfo = (ENGINE_CAMERA_RECORD *)iface->GetCamera(0);
             if (worldInfo)
             {
-                worldNode = (CORE_UI_NODE *)iface->GetEntity(worldInfo->nodeHandle);
+                worldNode = (CORE_UI_NODE *)iface->GetEntity(worldInfo->m_entityA);
                 if (worldNode)
                 {
                     worldNode->m_bits[0] = g_townWorldBlock.m_vecA.bits[0];

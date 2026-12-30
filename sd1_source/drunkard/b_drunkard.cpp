@@ -101,21 +101,21 @@ long DRUNKARD::ProcessMessage(LPBYTE pData)
 
             for (int frameIndex = 0; frameIndex < frameCount; ++frameIndex)
             {
-                DRUNKARD_FRAME *framePtr = (DRUNKARD_FRAME *)m_service->GetTrack(
-                    (dword)&m_trackKeyBase, (dword)&m_trackKeyBase2, m_target->m_handle, (dword)frameIndex);
+                GeometryGroup *group = (GeometryGroup *)m_service->GetTrack(
+                    (dword)&m_vertexData, (dword)&m_triangleData, m_target->m_handle, (dword)frameIndex);
 
-                memcpy(m_modelName, framePtr->name, 4);
-                m_currentFrame = framePtr;
+                memcpy(m_modelName, group->m_name, 4);
+                m_currentGroup = group;
                 m_modelName[4] = 0;
 
                 if (strcmp(m_modelName, "btl1") == 0)
-                    m_btl1[m_btl1Count++] = m_currentFrame;
+                    m_btl1[m_btl1Count++] = m_currentGroup;
                 if (strcmp(m_modelName, "btl2") == 0)
-                    m_btl2[m_btl2Count++] = m_currentFrame;
+                    m_btl2[m_btl2Count++] = m_currentGroup;
                 if (strcmp(m_modelName, "mug1") == 0)
-                    m_mug1[m_mug1Count++] = m_currentFrame;
+                    m_mug1[m_mug1Count++] = m_currentGroup;
                 if (strcmp(m_modelName, "mug2") == 0)
-                    m_mug2[m_mug2Count++] = m_currentFrame;
+                    m_mug2[m_mug2Count++] = m_currentGroup;
             }
 
             m_animHandle = m_animObject;
@@ -246,38 +246,38 @@ long DRUNKARD::Execute(dword delta)
         {
             int frameCount = m_btl2Count;
             for (int btl2Index = 0; btl2Index < frameCount; ++btl2Index)
-                m_btl2[btl2Index]->flags |= 2;
+                m_btl2[btl2Index]->m_flags |= 2;
             frameCount = m_btl1Count;
             for (int btl1Index = 0; btl1Index < frameCount; ++btl1Index)
-                m_btl1[btl1Index]->flags &= ~2;
+                m_btl1[btl1Index]->m_flags &= ~2;
         }
         else
         {
             int frameCount = m_btl1Count;
             for (int btl1Index = 0; btl1Index < frameCount; ++btl1Index)
-                m_btl1[btl1Index]->flags |= 2;
+                m_btl1[btl1Index]->m_flags |= 2;
             frameCount = m_btl2Count;
             for (int btl2Index = 0; btl2Index < frameCount; ++btl2Index)
-                m_btl2[btl2Index]->flags &= ~2;
+                m_btl2[btl2Index]->m_flags &= ~2;
         }
 
         if (m_frame >= (dword)m_anims[8].start_action)
         {
             int frameCount = m_mug2Count;
             for (int mug2Index = 0; mug2Index < frameCount; ++mug2Index)
-                m_mug2[mug2Index]->flags |= 2;
+                m_mug2[mug2Index]->m_flags |= 2;
             frameCount = m_mug1Count;
             for (int mug1Index = 0; mug1Index < frameCount; ++mug1Index)
-                m_mug1[mug1Index]->flags &= ~2;
+                m_mug1[mug1Index]->m_flags &= ~2;
         }
         else
         {
             int frameCount = m_mug1Count;
             for (int mug1Index = 0; mug1Index < frameCount; ++mug1Index)
-                m_mug1[mug1Index]->flags |= 2;
+                m_mug1[mug1Index]->m_flags |= 2;
             frameCount = m_mug2Count;
             for (int mug2Index = 0; mug2Index < frameCount; ++mug2Index)
-                m_mug2[mug2Index]->flags &= ~2;
+                m_mug2[mug2Index]->m_flags &= ~2;
         }
 
         int currentAnim = (int)m_queue[m_slot];

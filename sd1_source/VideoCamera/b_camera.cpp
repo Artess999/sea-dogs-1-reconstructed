@@ -28,9 +28,8 @@ float VideoCamera::Collide(dword handle, float **outVerts, dword **outIdx, float
 {
     float *vertices;
     unsigned short *indices;
-    VIDEO_MESH_INFO *meshInfo =
-        (VIDEO_MESH_INFO *)m_renderService->GetTrack((dword)&vertices, (dword)&indices, handle, 0);
-    int triangleCount = meshInfo->triangleCount;
+    GeometryGroup *meshInfo = (GeometryGroup *)m_renderService->GetTrack((dword)&vertices, (dword)&indices, handle, 0);
+    int triangleCount = meshInfo->m_triangleCount;
     int triangleIndex = 0;
     if (triangleCount <= 0)
         return 999.99902f;
@@ -260,9 +259,9 @@ long VideoCamera::Execute(dword delta)
                 {
                     float *meshVerts;
                     unsigned short *meshIdx;
-                    VIDEO_MESH_INFO *mesh = (VIDEO_MESH_INFO *)m_renderService->GetTrack(
-                        (dword)&meshVerts, (dword)&meshIdx, obj->m_handle, (dword)part);
-                    int triCount = mesh->triangleCount;
+                    GeometryGroup *mesh = (GeometryGroup *)m_renderService->GetTrack((dword)&meshVerts, (dword)&meshIdx,
+                                                                                     obj->m_handle, (dword)part);
+                    int triCount = mesh->m_triangleCount;
                     if (triCount > 0)
                     {
                         int base = 0;

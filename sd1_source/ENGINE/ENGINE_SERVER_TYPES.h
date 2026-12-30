@@ -14,6 +14,7 @@
 #include "g01_api_base.h"
 #include "cvector.h"
 #include "game_vector.h"
+#include "g04_track.h"
 
 struct IDirectDraw4;
 struct IDirectDrawSurface4;
@@ -686,11 +687,7 @@ struct ENGINE_GEOM_VERTEX
     float m_nz;
 };
 
-struct ENGINE_GEOM_MATERIAL
-{
-    dword m_unk[9];
-    int m_subRecordCount;
-};
+typedef GeometryGroupMaterial ENGINE_GEOM_MATERIAL;
 
 struct ENGINE_GEOM_RAW_VECTOR
 {
@@ -826,43 +823,12 @@ struct G04_RENDER_SLOT
     IUnknown *m_texture;
 };
 
-struct G04_KEYFRAME
-{
-    GAME_VECTOR m_pos;
-    GAME_VECTOR m_rot;
-    float m_unk_18;
-};
-
-struct G04_TRACK
-{
-    int m_count;
-    int m_unk_04;
-    int m_frameBase;
-    int m_keyOffset;
-    float m_radius;
-    float m_centerX;
-    float m_centerY;
-    float m_centerZ;
-    dword m_flags;
-    byte m_pad24[0x30];
-
-    GAME_MATRIX m_matrix;
-
-    byte m_keyData[1];
-
-    G04_KEYFRAME *KeyframeAt(int frame)
-    {
-        int byteOffset = 40 * m_frameBase + 6 * m_keyOffset + 28 * frame;
-        return (G04_KEYFRAME *)&m_keyData[byteOffset];
-    }
-};
-
 struct G04_ANIM_SET
 {
     int m_count;
     int m_length;
     int m_unk_08;
-    G04_TRACK *m_tracks[64];
+    GeometryGroup *m_tracks[64];
 };
 
 struct G04_TEXTURE_INSTANCE;
@@ -891,7 +857,7 @@ class G04_CACHE
 public:
     void DeleteRecord(int index);
     int GetFrameCount(int index);
-    G04_TRACK *GetTrack(void **outKeyBase, void **outKeyBase2, int index, int subIndex);
+    GeometryGroup *GetTrack(void **outVertices, void **outTriangles, int index, int subIndex);
     int GetAnimIndex(int index);
     int SetAnimIndex(int index, int newIndex);
     float GetAnimTime(int index);

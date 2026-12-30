@@ -4,6 +4,8 @@
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
+#include "camera.h"
+#include "layer_data.h"
 #include "DAMAGE.h"
 #include "message_cursor.h"
 
@@ -78,7 +80,7 @@ BOOL DAMAGE::Init(void *_API)
         }
 
         m_handle = (long)&m_render;
-        m_colorRamp = ((DAMAGE_RAMP *)m_service->GetLayerData())->m_table;
+        m_colorRamp = ((LAYER_DATA *)m_service->GetLayerData())->m_alphaRamp;
         return 1;
     }
     catch (int e)
@@ -216,15 +218,16 @@ long DAMAGE::Realize(dword DeltaTime, long vp_ind)
         m_service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_INVSRCCOLOR);
         m_service->ApplyTransform((dword)&m_matrix);
 
-        DAMAGE_VIEW *viewInfo = (DAMAGE_VIEW *)m_api->GetCamera((dword)m_api->GetCameraSlotByIndex(vp_ind));
+        ENGINE_CAMERA_RECORD *viewInfo =
+            (ENGINE_CAMERA_RECORD *)m_api->GetCamera((dword)m_api->GetCameraSlotByIndex(vp_ind));
         int i;
         if (!m_entity)
             m_entity = (GAME_ENTITY *)m_api->GetEntity(m_api->FindRoot(m_id));
 
         if (m_entity)
         {
-            float dist = sqrtf((viewInfo->m_screenY - m_entity->m_pos.z) * (viewInfo->m_screenY - m_entity->m_pos.z)
-                               + (viewInfo->m_screenX - m_entity->m_pos.x) * (viewInfo->m_screenX - m_entity->m_pos.x));
+            float dist = sqrtf((viewInfo->m_vecA.z - m_entity->m_pos.z) * (viewInfo->m_vecA.z - m_entity->m_pos.z)
+                               + (viewInfo->m_vecA.x - m_entity->m_pos.x) * (viewInfo->m_vecA.x - m_entity->m_pos.x));
             dword vertexColor = TruncToDword(dist * 255.0f);
             if (vertexColor > 0xFFFF)
                 vertexColor = 0xFFFF;
@@ -346,7 +349,7 @@ void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, float z
         float axDelta;
         float invA;
         float perpDistance;
-        DAMAGE_SEGMENT *seg;
+        GeometryGroup *seg;
         float aProjection;
         int stainSlotIndex;
         word *indexValues;
@@ -381,19 +384,19 @@ void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, float z
         for (; segIdx < sobj; ++segIdx)
         {
             seg =
-                (DAMAGE_SEGMENT *)m_service->GetTrack((dword)&pVerts, (dword)&indexValues, (dword)geoID, (dword)segIdx);
+                (GeometryGroup *)m_service->GetTrack((dword)&pVerts, (dword)&indexValues, (dword)geoID, (dword)segIdx);
             if (!seg || !pVerts || !indexValues)
                 return;
             totalCount += seg->m_triangleCount;
         }
 
-        seg = (DAMAGE_SEGMENT *)m_service->GetTrack((dword)&pVerts, (dword)&indexValues, (dword)geoID, (dword)sobj);
+        seg = (GeometryGroup *)m_service->GetTrack((dword)&pVerts, (dword)&indexValues, (dword)geoID, (dword)sobj);
         if (!seg || !pVerts || !indexValues)
             return;
         if (trg >= seg->m_triangleCount)
             return;
 
-        object = (DAMAGE_MODEL_OBJECT *)m_service->GetContextSlot(seg->m_modelId);
+        object = (DAMAGE_MODEL_OBJECT *)m_service->GetContextSlot(seg->m_unk_04);
         if (!object)
             return;
 
@@ -590,7 +593,7 @@ void DAMAGE::RestoreStain(long geoID, dword state)
         float axDelta;
         float invA;
         float tParam;
-        DAMAGE_SEGMENT *seg;
+        GeometryGroup *seg;
         float projAResult;
         int i;
         int accum;
@@ -616,7 +619,7 @@ void DAMAGE::RestoreStain(long geoID, dword state)
         accum = 0;
         for (i = 0; accum <= targetPos; ++i)
         {
-            seg = (DAMAGE_SEGMENT *)m_service->GetTrack((dword)&pVerts, (dword)&indexValues, (dword)geoID, (dword)i);
+            seg = (GeometryGroup *)m_service->GetTrack((dword)&pVerts, (dword)&indexValues, (dword)geoID, (dword)i);
             if (!seg || !pVerts || !indexValues)
                 return;
             accum += seg->m_triangleCount;

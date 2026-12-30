@@ -8,6 +8,7 @@
 #include <string.h>
 #include <math.h>
 #include "d_types.h"
+#include "g04_track.h"
 #include "idf_reader.h"
 #include "entity.h"
 #include "game_entity.h"
@@ -17,20 +18,6 @@
 #include "vapi.h"
 #include "service.h"
 #include "sound_api.h"
-
-struct MAN_SEGMENT
-{
-    int m_count;
-    int m_unk_04;
-    int m_frameBase;
-    int m_keyOffset;
-    float m_radius;
-    float m_centerX;
-    float m_centerY;
-    float m_centerZ;
-    dword m_flags;
-    char m_name[4];
-};
 
 enum MAN_CONTROL_GROUP
 {
@@ -111,10 +98,10 @@ public:
     dword unk_22484;
     GAME_ENTITY *m_model;
     byte pad_2248C[0x10];
-    dword m_segmentPoints;
-    dword m_segmentOther;
-    MAN_SEGMENT *m_sab1[2];
-    MAN_SEGMENT *m_sab2[2];
+    dword m_vertexData;
+    dword m_triangleData;
+    GeometryGroup *m_sab1[2];
+    GeometryGroup *m_sab2[2];
     float m_lookDeltaX;
     float m_mouseX;
     float m_cursorX;
@@ -179,7 +166,7 @@ public:
     byte pad_22D20[0x30];
     float m_hitOut[3];
     float m_hitScratch;
-    MAN_SEGMENT *m_currentSegment;
+    GeometryGroup *m_currentSegment;
     dword m_modelReady;
     byte pad_22D68[0x18];
     dword unk_22D80;

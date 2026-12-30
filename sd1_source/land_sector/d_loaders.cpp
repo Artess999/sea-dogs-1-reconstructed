@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include "layer_data.h"
 #include "LAND_SECTOR.h"
 #include "alphablender_item.h"
 
@@ -285,12 +286,12 @@ int LAND_SECTOR::LoadLocation()
         m_rect.bottom = m_screenH;
         m_rect.top = 0;
 
-        m_view.m_camera.m_flags = 13;
-        m_view.m_camera.m_rect = m_rect;
-        m_view.m_camera.m_fov = 1.2f;
-        m_view.m_camera.m_entityA = m_api->CreateEntityDefault(m_viewName, 0x200, 0);
-        m_view.m_camera.m_entityB = -1;
-        m_api->AddCamera(&m_view.m_camera);
+        m_view.m_flags = 13;
+        m_view.m_rect = m_rect;
+        m_view.m_fov = 1.2f;
+        m_view.m_entityA = m_api->CreateEntityDefault(m_viewName, 0x200, 0);
+        m_view.m_entityB = -1;
+        m_api->AddCamera(&m_view);
 
         SERVICE *renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
         m_primaryModelId = m_api->CreateEntityDefault("model", 2, 0);
@@ -368,7 +369,7 @@ int LAND_SECTOR::LoadLocation()
             m_activeModelId = m_primaryModelId;
         }
 
-        m_api->Send_Message(MSG_CAM_TWN_SET_CONTEXT, m_view.m_camera.m_entityA, 0, "l", m_activeModelId);
+        m_api->Send_Message(MSG_CAM_TWN_SET_CONTEXT, m_view.m_entityA, 0, "l", m_activeModelId);
         return 1;
     }
     catch (int e)
@@ -525,7 +526,7 @@ int LAND_SECTOR::LoadLocatinFile(char *name)
         {
             if (_strcmpi(m_locationTypeName, "cave") == 0)
             {
-                LAND_EFFECT_STATE *effectState = (LAND_EFFECT_STATE *)m_renderService->GetLayerData();
+                LAYER_DATA *effectState = (LAYER_DATA *)m_renderService->GetLayerData();
                 effectState->m_lightScale = 0.0f;
                 m_renderService->ResetLayerLights();
             }

@@ -5,6 +5,8 @@
 #include <string.h>
 #include "game_entity.h"
 #include "g02_server.h"
+#include "g03_sound.h"
+#include "g10_render3d.h"
 #include "vapi.h"
 
 char g_consoleLines[4][256];

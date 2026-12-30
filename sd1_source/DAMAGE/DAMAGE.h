@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <stdlib.h>
 #include "d_types.h"
+#include "g04_track.h"
 #include "cvector.h"
 #include "face.h"
 #include "entity.h"
@@ -58,20 +59,6 @@ struct DAMAGE_RENDER_INFO
     dword unk_18;
 };
 
-struct DAMAGE_SEGMENT
-{
-    dword unk_00;
-    dword m_modelId;
-    dword m_vertexCount;
-    int m_triangleCount;
-};
-
-struct DAMAGE_RAMP
-{
-    dword unk_00;
-    byte *m_table;
-};
-
 struct DAMAGE_QUERY
 {
     dword m_size;
@@ -97,14 +84,6 @@ struct DAMAGE_MODEL_OBJECT
 {
     byte pad_000[0x118];
     DAMAGE_GEOMETRY *m_geometry;
-};
-
-struct DAMAGE_VIEW
-{
-    byte pad_000[0x18];
-    float m_screenX;
-    byte pad_01C[0x04];
-    float m_screenY;
 };
 
 class DAMAGE : public GAME_ENTITY

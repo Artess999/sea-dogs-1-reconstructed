@@ -9,9 +9,9 @@
 #include "message.h"
 #include "ENGINE_strings.h"
 #include "ENGINE_SERVER_TYPES.h"
-#include "g03_sound.h"
 #include "g09_layer.h"
-#include "g10_render3d.h"
+
+class CSOUND;
 
 class ENGINE_ERROR_STRING
 {

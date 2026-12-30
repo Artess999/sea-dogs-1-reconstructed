@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <vfw.h>
 #include "d_types.h"
+#include "g04_track.h"
 #include "camera.h"
 #include "cvector.h"
 #include "entity.h"
@@ -14,14 +15,6 @@
 #include "service.h"
 #include "api2d.h"
 #include "sound_api.h"
-
-struct VIDEO_MESH_INFO
-{
-    dword m_unk_00;
-    dword m_unk_04;
-    int m_vertexCount;
-    int triangleCount;
-};
 
 class VIDEO_HUD
 {

@@ -195,8 +195,7 @@ char EngineGeometry::TraceMeshTriangles(const float *start, const float *end, in
 
     for (groupIndex = 0; groupIndex < ((GeometryModelData *)m_records[model].m_parts[0])->m_groupCount; ++groupIndex)
     {
-        group = (GeometryGroup *)reinterpret_cast<G04_CACHE *>(this)->GetTrack((void **)&vertices, (void **)&indices,
-                                                                               model, groupIndex);
+        group = reinterpret_cast<G04_CACHE *>(this)->GetTrack((void **)&vertices, (void **)&indices, model, groupIndex);
         for (triangleIndex = 0; triangleIndex < (int)group->m_triangleCount; ++triangleIndex)
         {
             GeometryTriangleIndices &tri = indices[triangleIndex];

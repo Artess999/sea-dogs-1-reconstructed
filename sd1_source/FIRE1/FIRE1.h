@@ -11,15 +11,6 @@
 #include "service.h"
 #include "sound_api.h"
 
-struct FIRE1_STATE
-{
-    dword unk_00;
-    dword m_alphaRamp;
-    dword m_depthAlphaScale;
-    float m_lightScale;
-    CVECTOR m_colour;
-};
-
 class FIRE1 : public GAME_ENTITY
 {
 public:

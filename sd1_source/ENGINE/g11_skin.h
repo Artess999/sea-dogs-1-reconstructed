@@ -18,38 +18,6 @@ struct ENGINE_MESH_VERTEX
     dword m_normalZ;
 };
 
-struct ENGINE_SUBMESH
-{
-    int textureIndex;
-    float scale;
-    dword stageValue2;
-    dword stageValue3;
-    dword stageValue1;
-};
-
-struct ENGINE_GEOMETRY_HEADER
-{
-    int enabled;
-    int m_textureHandle;
-    int vertexCount;
-    int triangleCount;
-    float radius;
-    float centerX;
-    float centerY;
-    float centerZ;
-    dword flags;
-    dword m_unk_24;
-    ENGINE_GEOM_MATERIAL m_material;
-    ENGINE_SUBMESH *m_subRecords;
-    float transform[4][4];
-};
-
-struct ENGINE_GEOMETRY_DATA
-{
-    ENGINE_GEOMETRY_HEADER header;
-    ENGINE_MESH_VERTEX vertices[1];
-};
-
 struct ENGINE_TRANSFORMED_VERTEX
 {
     float clipX;

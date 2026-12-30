@@ -7,6 +7,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
+#include "player_types.h"
+#include "sky/sky.h"
 #include "SUN.h"
 #include "message_cursor.h"
 
@@ -158,7 +160,7 @@ long SUN::Realize(dword, long viewIndex)
         m_textureSun = m_renderer->LoadTextureResource((dword)preset->m_textureSun);
         m_textureMoon = m_renderer->LoadTextureResource((dword)preset->m_textureMoon);
 
-        SUN_SKY *sky = (SUN_SKY *)m_api->GetEntity(m_api->FindEntityByName("sky", 0));
+        SKY *sky = (SKY *)m_api->GetEntity(m_api->FindEntityByName("sky", 0));
 
         if (sky)
             sky->m_texture = m_renderer->LoadTextureResource((dword)preset->m_textureSky);
@@ -643,15 +645,16 @@ long SUN::ProcessMessage(LPBYTE pData)
             m_speed = messageFields[0].m_float;
             m_flags = messageFields[1].m_dword;
 
-            SUN_TIME_SOURCE *source = (SUN_TIME_SOURCE *)m_api->GetCoreInterface(-1);
+            VAPI *iface = (VAPI *)m_api->GetCoreInterface(-1);
+            PLAYER *player;
 
-            if (source)
-                source = (SUN_TIME_SOURCE *)(VAPI_SEND_MESSAGE_OF(source))(source, MSG_CORE_GET_PLAYER, 5, 0, 0);
+            if (iface)
+                player = (PLAYER *)(VAPI_SEND_MESSAGE_OF(iface))(iface, MSG_CORE_GET_PLAYER, 5, 0, 0);
             else
-                source = (SUN_TIME_SOURCE *)pData;
+                player = (PLAYER *)pData;
 
-            if (source != 0)
-                m_time = -(source->m_minute * 0.016666668f + source->m_hour);
+            if (player != 0)
+                m_time = -(player->m_date.m_minute * 0.016666668f + player->m_date.m_hour);
 
             m_cycleDays = (int)ceil(m_presets[m_count - 1].m_angle * 0.041666668f);
 

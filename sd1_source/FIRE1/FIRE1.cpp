@@ -5,6 +5,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include "FIRE1.h"
+#include "layer_data.h"
 #include "message_cursor.h"
 
 GAME_ENTITY::GAME_ENTITY()
@@ -221,16 +222,11 @@ long FIRE1::ProcessMessage(LPBYTE pData)
 
         pos = CVECTOR(radius * 0.5f + m_pos.x + 0.06f, m_height * 0.5f + m_pos.y + 0.09f, m_pos.z - 0.15f);
 
-        FIRE1_STATE *state = (FIRE1_STATE *)m_renderer->GetLayerData();
-        state->unk_00 = 0;
-        state->m_depthAlphaScale = 0;
+        LAYER_DATA *state = (LAYER_DATA *)m_renderer->GetLayerData();
+        state->m_unk_00 = 0;
+        state->m_depthAlphaScale = 0.0f;
         state->m_lightScale = 0.33f;
-
-        CVECTOR colour;
-        colour.z = 1.0f;
-        colour.y = 1.0f;
-        colour.x = 1.0f;
-        state->m_colour = colour;
+        state->m_lightColor = CVECTOR(1.0f, 1.0f, 1.0f);
         m_renderer->ResetLayerLights();
 
         m_firstNodeHandle = m_renderer->AddLight();

@@ -22,10 +22,10 @@ float Camera::trace(long geoid, Vertex3DF **_vrt, Triangle3DF **_trg, CVECTOR *p
         Triangle3DF *triangles;
         Vertex3DF *vertexList;
         int triIndex;
-        CAMERA_MESH_INFO *model;
-        model = (CAMERA_MESH_INFO *)m_renderService->GetTrack((dword)&vertexList, (dword)&triangles, (dword)geoid, 0);
+        GeometryGroup *model;
+        model = (GeometryGroup *)m_renderService->GetTrack((dword)&vertexList, (dword)&triangles, (dword)geoid, 0);
         triIndex = 0;
-        while (triIndex < model->triangleCount)
+        while (triIndex < model->m_triangleCount)
         {
             int edgeIndex;
             for (edgeIndex = 0; edgeIndex < 3; ++edgeIndex)

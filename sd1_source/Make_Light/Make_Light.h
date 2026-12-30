@@ -2,6 +2,7 @@
 #define _MAKE_LIGHT_H_
 
 #include "d_types.h"
+#include "g04_track.h"
 #include "cvector.h"
 #include "entity.h"
 #include "game_entity.h"
@@ -9,19 +10,6 @@
 #include "vapi.h"
 #include "service.h"
 #include "sound_api.h"
-
-struct MAKE_LIGHT_FRAME
-{
-    int m_count;
-    int m_unk_04;
-    int m_frameBase;
-    int m_keyOffset;
-    float m_radius;
-    CVECTOR pos;
-    byte flags;
-    char pad_021[3];
-    char name[0x30];
-};
 
 struct MAKE_LIGHT_ENTRY
 {

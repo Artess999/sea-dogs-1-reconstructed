@@ -3,6 +3,7 @@
 
 #include <string.h>
 #include "d_types.h"
+#include "g04_track.h"
 #include "cvector.h"
 #include "entity.h"
 #include "game_entity.h"
@@ -16,13 +17,6 @@ struct FALL_SCAN_OUT
     dword unk_04;
     dword unk_08;
     dword unk_0C;
-};
-
-struct FALL_GROUP
-{
-    dword m_unk_00;
-    dword m_unk_04;
-    int m_vertexCount;
 };
 
 struct FALL_POINT

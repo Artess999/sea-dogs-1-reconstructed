@@ -6,6 +6,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include "FIREPLACE2.h"
+#include "layer_data.h"
 #include "message_cursor.h"
 
 GAME_ENTITY::GAME_ENTITY()
@@ -256,11 +257,11 @@ long FIREPLACE2::ProcessMessage(LPBYTE pData)
             CVECTOR posValue(m_radius * 0.5f + m_pos.x + 0.06f, m_height * 0.5f + m_pos.y + 0.09f, m_pos.z - 0.15f);
             pos = posValue;
 
-            FIREPLACE2_STATE *state = (FIREPLACE2_STATE *)m_renderer->GetLayerData();
-            state->unk_00 = 0;
-            state->m_depthAlphaScale = 0;
+            LAYER_DATA *state = (LAYER_DATA *)m_renderer->GetLayerData();
+            state->m_unk_00 = 0;
+            state->m_depthAlphaScale = 0.0f;
             state->m_lightScale = 0.33f;
-            state->colour = CVECTOR(1.0f, 1.0f, 1.0f);
+            state->m_lightColor = CVECTOR(1.0f, 1.0f, 1.0f);
             m_renderer->ResetLayerLights();
 
             m_secondNodeHandle = m_renderer->AddLight();

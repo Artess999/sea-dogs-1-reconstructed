@@ -22,7 +22,6 @@
 #include "service.h"
 #include "sound_api.h"
 #include "api2d.h"
-#include "game_views.h"
 #include "log.h"
 
 enum NAV_TARGET_MODE

@@ -155,52 +155,65 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
 
     ENGINE_MESH_VERTEX *vertexStart;
     word *indexStart;
-    ENGINE_GEOMETRY_DATA *geometry = reinterpret_cast<ENGINE_GEOMETRY_DATA *>(
-        reinterpret_cast<G04_CACHE *>(&g_geometryCache)
-            ->GetTrack(reinterpret_cast<void **>(&vertexStart), reinterpret_cast<void **>(&indexStart), geometryIndex,
-                       meshIndex));
-    ENGINE_GEOMETRY_HEADER &header = geometry->header;
+    GeometryGroup *geometry = reinterpret_cast<G04_CACHE *>(&g_geometryCache)
+                                  ->GetTrack(reinterpret_cast<void **>(&vertexStart),
+                                             reinterpret_cast<void **>(&indexStart), geometryIndex, meshIndex);
 
-    if ((header.flags & 2) != 0)
+    if ((geometry->m_flags & 2) != 0)
         return;
 
-    if (header.m_material.m_subRecordCount > 1)
-        g_secondTextureScale = header.m_subRecords[1].scale;
+    if (geometry->m_material.m_subRecordCount > 1)
+        g_secondTextureScale = geometry->m_subRecords[1].scale;
 
-    if (header.enabled > 0)
+    if (geometry->m_count > 0)
     {
-        g_clipM00 = m_cameraRotation[0][1] * header.transform[0][1] + m_cameraRotation[0][0] * header.transform[0][0]
-                    + header.transform[0][2] * m_cameraRotation[0][2];
-        g_clipM01 = header.transform[1][2] * m_cameraRotation[0][2] + m_cameraRotation[0][0] * header.transform[1][0]
-                    + m_cameraRotation[0][1] * header.transform[1][1];
-        g_clipM02 = m_cameraRotation[0][0] * header.transform[2][0] + header.transform[2][2] * m_cameraRotation[0][2]
-                    + m_cameraRotation[0][1] * header.transform[2][1];
+        g_clipM00 = m_cameraRotation[0][1] * geometry->m_matrix.m4[0][1]
+                    + m_cameraRotation[0][0] * geometry->m_matrix.m4[0][0]
+                    + geometry->m_matrix.m4[0][2] * m_cameraRotation[0][2];
+        g_clipM01 = geometry->m_matrix.m4[1][2] * m_cameraRotation[0][2]
+                    + m_cameraRotation[0][0] * geometry->m_matrix.m4[1][0]
+                    + m_cameraRotation[0][1] * geometry->m_matrix.m4[1][1];
+        g_clipM02 = m_cameraRotation[0][0] * geometry->m_matrix.m4[2][0]
+                    + geometry->m_matrix.m4[2][2] * m_cameraRotation[0][2]
+                    + m_cameraRotation[0][1] * geometry->m_matrix.m4[2][1];
 
-        g_clipM10 = m_cameraRotation[1][1] * header.transform[0][1] + m_cameraRotation[1][2] * header.transform[0][2]
-                    + m_cameraRotation[1][0] * header.transform[0][0];
-        g_clipM11 = m_cameraRotation[1][2] * header.transform[1][2] + m_cameraRotation[1][1] * header.transform[1][1]
-                    + m_cameraRotation[1][0] * header.transform[1][0];
-        g_clipM12 = header.transform[2][0] * m_cameraRotation[1][0] + m_cameraRotation[1][2] * header.transform[2][2]
-                    + m_cameraRotation[1][1] * header.transform[2][1];
+        g_clipM10 = m_cameraRotation[1][1] * geometry->m_matrix.m4[0][1]
+                    + m_cameraRotation[1][2] * geometry->m_matrix.m4[0][2]
+                    + m_cameraRotation[1][0] * geometry->m_matrix.m4[0][0];
+        g_clipM11 = m_cameraRotation[1][2] * geometry->m_matrix.m4[1][2]
+                    + m_cameraRotation[1][1] * geometry->m_matrix.m4[1][1]
+                    + m_cameraRotation[1][0] * geometry->m_matrix.m4[1][0];
+        g_clipM12 = geometry->m_matrix.m4[2][0] * m_cameraRotation[1][0]
+                    + m_cameraRotation[1][2] * geometry->m_matrix.m4[2][2]
+                    + m_cameraRotation[1][1] * geometry->m_matrix.m4[2][1];
 
-        g_clipM20 = m_cameraRotation[2][0] * header.transform[0][0] + m_cameraRotation[2][2] * header.transform[0][2]
-                    + m_cameraRotation[2][1] * header.transform[0][1];
-        g_clipM21 = m_cameraRotation[2][0] * header.transform[1][0] + header.transform[1][1] * m_cameraRotation[2][1]
-                    + m_cameraRotation[2][2] * header.transform[1][2];
-        g_clipM22 = m_cameraRotation[2][0] * header.transform[2][0] + m_cameraRotation[2][2] * header.transform[2][2]
-                    + header.transform[2][1] * m_cameraRotation[2][1];
+        g_clipM20 = m_cameraRotation[2][0] * geometry->m_matrix.m4[0][0]
+                    + m_cameraRotation[2][2] * geometry->m_matrix.m4[0][2]
+                    + m_cameraRotation[2][1] * geometry->m_matrix.m4[0][1];
+        g_clipM21 = m_cameraRotation[2][0] * geometry->m_matrix.m4[1][0]
+                    + geometry->m_matrix.m4[1][1] * m_cameraRotation[2][1]
+                    + m_cameraRotation[2][2] * geometry->m_matrix.m4[1][2];
+        g_clipM22 = m_cameraRotation[2][0] * geometry->m_matrix.m4[2][0]
+                    + m_cameraRotation[2][2] * geometry->m_matrix.m4[2][2]
+                    + geometry->m_matrix.m4[2][1] * m_cameraRotation[2][1];
 
-        g_clipTx = header.transform[3][2] * m_cameraRotation[0][2] + m_cameraRotation[0][0] * header.transform[3][0]
-                   + m_cameraRotation[0][1] * header.transform[3][1] + m_cameraPosition[0];
-        g_clipTy = m_cameraRotation[1][2] * header.transform[3][2] + m_cameraRotation[1][1] * header.transform[3][1]
-                   + m_cameraRotation[1][0] * header.transform[3][0] + m_cameraPosition[1];
-        g_clipTz = m_cameraRotation[2][0] * header.transform[3][0] + header.transform[3][1] * m_cameraRotation[2][1]
-                   + m_cameraRotation[2][2] * header.transform[3][2] + m_cameraPosition[2];
+        g_clipTx = geometry->m_matrix.m4[3][2] * m_cameraRotation[0][2]
+                   + m_cameraRotation[0][0] * geometry->m_matrix.m4[3][0]
+                   + m_cameraRotation[0][1] * geometry->m_matrix.m4[3][1] + m_cameraPosition[0];
+        g_clipTy = m_cameraRotation[1][2] * geometry->m_matrix.m4[3][2]
+                   + m_cameraRotation[1][1] * geometry->m_matrix.m4[3][1]
+                   + m_cameraRotation[1][0] * geometry->m_matrix.m4[3][0] + m_cameraPosition[1];
+        g_clipTz = m_cameraRotation[2][0] * geometry->m_matrix.m4[3][0]
+                   + geometry->m_matrix.m4[3][1] * m_cameraRotation[2][1]
+                   + m_cameraRotation[2][2] * geometry->m_matrix.m4[3][2] + m_cameraPosition[2];
     }
 
-    float centerClipX = g_clipM02 * header.centerZ + g_clipM01 * header.centerY + g_clipM00 * header.centerX + g_clipTx;
-    float centerClipY = g_clipM12 * header.centerZ + g_clipM11 * header.centerY + g_clipM10 * header.centerX + g_clipTy;
-    float centerClipZ = g_clipM22 * header.centerZ + g_clipM21 * header.centerY + g_clipM20 * header.centerX + g_clipTz;
+    float centerClipX = g_clipM02 * geometry->m_center.z + g_clipM01 * geometry->m_center.y
+                        + g_clipM00 * geometry->m_center.x + g_clipTx;
+    float centerClipY = g_clipM12 * geometry->m_center.z + g_clipM11 * geometry->m_center.y
+                        + g_clipM10 * geometry->m_center.x + g_clipTy;
+    float centerClipZ = g_clipM22 * geometry->m_center.z + g_clipM21 * geometry->m_center.y
+                        + g_clipM20 * geometry->m_center.x + g_clipTz;
 
     float distPlane0 =
         centerClipZ * m_frustumPlane[0].z + centerClipY * m_frustumPlane[0].y + centerClipX * m_frustumPlane[0].x;
@@ -211,19 +224,19 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
     float distPlane2 =
         centerClipZ * m_frustumPlane[2].z + centerClipY * m_frustumPlane[2].y + centerClipX * m_frustumPlane[2].x;
 
-    if (!(distPlane0 <= header.radius && distPlane1 <= header.radius && distPlane3 <= header.radius
-          && distPlane2 <= header.radius))
+    if (!(distPlane0 <= geometry->m_radius && distPlane1 <= geometry->m_radius && distPlane3 <= geometry->m_radius
+          && distPlane2 <= geometry->m_radius))
         return;
 
-    if (-distPlane0 < header.radius || -distPlane1 < header.radius || -distPlane3 < header.radius
-        || -distPlane2 < header.radius)
+    if (-distPlane0 < geometry->m_radius || -distPlane1 < geometry->m_radius || -distPlane3 < geometry->m_radius
+        || -distPlane2 < geometry->m_radius)
     {
         RenderClippedGeometry(geometryIndex, meshIndex, flags);
         return;
     }
 
     int alphaIndex;
-    int vertexCount = header.vertexCount;
+    int vertexCount = geometry->m_vertexCount;
     float projScale = m_projScale;
     float offX = m_screenOffsetX;
     float offY = m_screenOffsetY;
@@ -329,26 +342,26 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
         fldcw fpuCw
         }
 
-    g_geometryCullFlag = header.flags & 1;
+    g_geometryCullFlag = geometry->m_flags & 1;
     if (!g_geometryCullFlag)
         m_renderDeviceInterface->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_CCW);
     else
         m_renderDeviceInterface->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
 
-    for (int subIndex = 0; subIndex < header.m_material.m_subRecordCount; ++subIndex)
+    for (int subIndex = 0; subIndex < geometry->m_material.m_subRecordCount; ++subIndex)
     {
-        BindTexture(header.m_subRecords[subIndex].textureIndex, subIndex);
+        BindTexture(geometry->m_subRecords[subIndex].textureIndex, subIndex);
         m_renderDeviceInterface->SetTextureStageState((dword)subIndex, TEXTURE_STAGE_COLORARG1,
-                                                      header.m_subRecords[subIndex].stageValue2);
+                                                      geometry->m_subRecords[subIndex].stageValue2);
         m_renderDeviceInterface->SetTextureStageState((dword)subIndex, TEXTURE_STAGE_COLORARG2,
-                                                      header.m_subRecords[subIndex].stageValue3);
+                                                      geometry->m_subRecords[subIndex].stageValue3);
         m_renderDeviceInterface->SetTextureStageState((dword)subIndex, TEXTURE_STAGE_COLOROP,
-                                                      header.m_subRecords[subIndex].stageValue1);
+                                                      geometry->m_subRecords[subIndex].stageValue1);
     }
 
-    m_processedTriangles += (dword)header.triangleCount;
-    m_renderDeviceInterface->DrawIndexedPrimitive(4, 0x2C4, g_geometryVertexBuffer, (dword)header.vertexCount,
-                                                  indexStart, (dword)(3 * header.triangleCount), 28);
+    m_processedTriangles += (dword)geometry->m_triangleCount;
+    m_renderDeviceInterface->DrawIndexedPrimitive(4, 0x2C4, g_geometryVertexBuffer, (dword)geometry->m_vertexCount,
+                                                  indexStart, (dword)(3 * geometry->m_triangleCount), 28);
     m_renderDeviceInterface->SetTextureStageState(1, TEXTURE_STAGE_COLOROP, RENDER_TOP_DISABLE);
 }
 
@@ -358,13 +371,11 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
 {
     ENGINE_MESH_VERTEX *vertexStart;
     word *indexStart;
-    ENGINE_GEOMETRY_DATA *geometry = reinterpret_cast<ENGINE_GEOMETRY_DATA *>(
-        reinterpret_cast<G04_CACHE *>(&g_geometryCache)
-            ->GetTrack(reinterpret_cast<void **>(&vertexStart), reinterpret_cast<void **>(&indexStart), geometryIndex,
-                       meshIndex));
-    ENGINE_GEOMETRY_HEADER &header = geometry->header;
+    GeometryGroup *geometry = reinterpret_cast<G04_CACHE *>(&g_geometryCache)
+                                  ->GetTrack(reinterpret_cast<void **>(&vertexStart),
+                                             reinterpret_cast<void **>(&indexStart), geometryIndex, meshIndex);
 
-    int vertexCount = header.vertexCount;
+    int vertexCount = geometry->m_vertexCount;
     if (vertexCount > 0)
     {
         const ENGINE_MESH_VERTEX *src = vertexStart;
@@ -429,21 +440,21 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
 
     int outputVertexCount = 0;
     int triIndex = 0;
-    if (header.triangleCount > 0)
+    if (geometry->m_triangleCount > 0)
     {
         do
         {
             if (outputVertexCount > 63)
             {
-                for (int s = 0; s < header.m_material.m_subRecordCount; ++s)
+                for (int s = 0; s < geometry->m_material.m_subRecordCount; ++s)
                 {
-                    G11_BindTexture(this, header.m_subRecords[s].textureIndex, s);
+                    G11_BindTexture(this, geometry->m_subRecords[s].textureIndex, s);
                     m_renderDeviceInterface->SetTextureStageState((dword)s, TEXTURE_STAGE_COLORARG1,
-                                                                  header.m_subRecords[s].stageValue2);
+                                                                  geometry->m_subRecords[s].stageValue2);
                     m_renderDeviceInterface->SetTextureStageState((dword)s, TEXTURE_STAGE_COLORARG2,
-                                                                  header.m_subRecords[s].stageValue3);
+                                                                  geometry->m_subRecords[s].stageValue3);
                     m_renderDeviceInterface->SetTextureStageState((dword)s, TEXTURE_STAGE_COLOROP,
-                                                                  header.m_subRecords[s].stageValue1);
+                                                                  geometry->m_subRecords[s].stageValue1);
                 }
                 m_processedTriangles += (dword)(outputVertexCount / 3);
                 m_renderDeviceInterface->DrawPrimitive(4, 0x2C4, g_clippedVertexBuffer, (dword)outputVertexCount, 28);
@@ -487,7 +498,7 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
                     m_clipV[j] = tv->texV;
                 }
 
-                if ((header.flags & 1) == 0)
+                if ((geometry->m_flags & 1) == 0)
                 {
                     double b2Delta = m_clipB[2] - m_clipB[0];
                     double a1Delta = m_clipA[1] - m_clipA[0];
@@ -600,7 +611,7 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
             }
             else
             {
-                if ((header.flags & 1) != 0
+                if ((geometry->m_flags & 1) != 0
                     || (g_transformedVertices[index1].screenX - g_transformedVertices[index0].screenX)
                                * (g_transformedVertices[index2].screenY - g_transformedVertices[index0].screenY)
                            >= (g_transformedVertices[index1].screenY - g_transformedVertices[index0].screenY)
@@ -624,20 +635,20 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
                     outputVertexCount += 3;
                 }
             }
-        } while (++triIndex < header.triangleCount);
+        } while (++triIndex < geometry->m_triangleCount);
     }
 
     if (outputVertexCount != 0)
     {
-        for (int s = 0; s < header.m_material.m_subRecordCount; ++s)
+        for (int s = 0; s < geometry->m_material.m_subRecordCount; ++s)
         {
-            G11_BindTexture(this, header.m_subRecords[s].textureIndex, s);
+            G11_BindTexture(this, geometry->m_subRecords[s].textureIndex, s);
             m_renderDeviceInterface->SetTextureStageState((dword)s, TEXTURE_STAGE_COLORARG1,
-                                                          header.m_subRecords[s].stageValue2);
+                                                          geometry->m_subRecords[s].stageValue2);
             m_renderDeviceInterface->SetTextureStageState((dword)s, TEXTURE_STAGE_COLORARG2,
-                                                          header.m_subRecords[s].stageValue3);
+                                                          geometry->m_subRecords[s].stageValue3);
             m_renderDeviceInterface->SetTextureStageState((dword)s, TEXTURE_STAGE_COLOROP,
-                                                          header.m_subRecords[s].stageValue1);
+                                                          geometry->m_subRecords[s].stageValue1);
         }
         m_processedTriangles += (dword)(outputVertexCount / 3);
         m_renderDeviceInterface->DrawPrimitive(4, 0x2C4, g_clippedVertexBuffer, (dword)outputVertexCount, 28);

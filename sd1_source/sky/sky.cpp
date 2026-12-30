@@ -28,7 +28,7 @@ BOOL SKY::Init(void *api)
 
 SKY::SKY()
 {
-    m_handle = -1;
+    m_texture = -1;
     m_phase = 0.0f;
     unk_8C = 0.5f;
     unk_98 = 0.5f;
@@ -169,7 +169,7 @@ long SKY::Realize(dword, long)
                 face[2].th = face[2].z * m_texelScale + m_phase;
                 SKY_SET_SHADE(face[2], radius1);
 
-                m_service->DrawClippedPolygon((dword)m_handle, (dword)&face[0], 0);
+                m_service->DrawClippedPolygon((dword)m_texture, (dword)&face[0], 0);
 
                 face[0].y = 125.0f - radius1 * 0.1f;
                 face[0].x = angle1 * cosAngle - sin1;
@@ -178,7 +178,7 @@ long SKY::Realize(dword, long)
                 face[0].th = face[0].z * m_texelScale + m_phase;
                 SKY_SET_SHADE(face[0], radius1);
 
-                m_service->DrawClippedPolygon((dword)m_handle, (dword)&face[0], 0);
+                m_service->DrawClippedPolygon((dword)m_texture, (dword)&face[0], 0);
 
                 ++column;
             } while (column < columnCount);

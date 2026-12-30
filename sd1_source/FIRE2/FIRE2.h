@@ -2,26 +2,13 @@
 #define _FIRE2_H_
 
 #include "d_types.h"
+#include "g04_track.h"
 #include "cvector.h"
 #include "entity.h"
 #include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
-
-struct FIRE2_FRAME
-{
-    int m_count;
-    int m_unk_04;
-    int m_frameBase;
-    int m_keyOffset;
-    float m_radius;
-    float m_centerX;
-    float height;
-    float m_centerZ;
-    dword m_flags;
-    char name[4];
-};
 
 class FIRE2 : public GAME_ENTITY
 {

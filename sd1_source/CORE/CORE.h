@@ -269,14 +269,6 @@ struct CORE_UI_NODE : public GAME_ENTITY
     int data[54];
 };
 
-struct CORE_WORLD_STATE
-{
-    dword m_flags;
-    dword m_slot;
-    int nodeHandle;
-    byte rest[0x61 - 0x0C];
-};
-
 struct CORE_CHAR_RECORD
 {
     int active;

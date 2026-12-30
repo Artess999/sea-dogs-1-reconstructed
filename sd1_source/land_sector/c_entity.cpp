@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include "layer_data.h"
 #include "LAND_SECTOR.h"
 
 __declspec(dllexport) Entity *CreateEntity(char *)
@@ -114,15 +115,6 @@ dword LAND_SECTOR::f2(dword apiValue)
     return 1;
 }
 
-static void SetVector(CVECTOR &dst, float x, float y, float z)
-{
-    CVECTOR value;
-    value.z = z;
-    value.y = y;
-    value.x = x;
-    dst = value;
-}
-
 static void SetNodeVector(CVECTOR &dst, float x, float y, float z)
 {
     CVECTOR value;
@@ -137,7 +129,7 @@ long LAND_SECTOR::Execute(dword DeltaTime)
     try
     {
         RENDER_NODE *lightNode;
-        LAND_EFFECT_STATE *effectState;
+        LAYER_DATA *effectState;
         GAME_ENTITY *scanModel;
         dword scanId;
         int exitIndex;
@@ -253,11 +245,11 @@ long LAND_SECTOR::Execute(dword DeltaTime)
             m_effectsPending = 0;
             if (m_createEffects)
             {
-                effectState = (LAND_EFFECT_STATE *)m_renderService->GetLayerData();
-                effectState->unk_00 = 0;
+                effectState = (LAYER_DATA *)m_renderService->GetLayerData();
+                effectState->m_unk_00 = 0;
                 effectState->m_lightScale = 0.4f;
-                SetVector(effectState->m_scale, 1.0f, 1.0f, 1.0f);
-                effectState->m_depthAlphaScale = 0;
+                effectState->m_lightColor = CVECTOR(1.0f, 1.0f, 1.0f);
+                effectState->m_depthAlphaScale = 0.0f;
                 m_renderService->ResetLayerLights();
 
                 m_effectIdA = m_renderService->AddLight();

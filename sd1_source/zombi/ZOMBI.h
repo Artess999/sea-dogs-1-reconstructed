@@ -7,6 +7,7 @@
 #include <string.h>
 #include <math.h>
 #include "d_types.h"
+#include "g04_track.h"
 #include "cvector.h"
 #include "idf_reader.h"
 #include "entity.h"
@@ -21,20 +22,6 @@ union ZOMBI_VALUE
 {
     dword w;
     float f;
-};
-
-struct ZOMBI_SEGMENT
-{
-    int m_count;
-    int m_unk_04;
-    int m_frameBase;
-    int m_keyOffset;
-    float m_radius;
-    float m_centerX;
-    float m_centerY;
-    float m_centerZ;
-    dword m_flags;
-    char m_name[4];
 };
 
 class ZOMBI_CORE : public GAME_ENTITY
@@ -99,10 +86,10 @@ public:
     byte pad_22478[4];
     GAME_ENTITY *m_model;
     byte pad_22480[0x0C];
-    dword m_segmentPoints;
-    dword m_segmentOther;
-    ZOMBI_SEGMENT *m_sab1[2];
-    ZOMBI_SEGMENT *m_sab2[2];
+    dword m_vertexData;
+    dword m_triangleData;
+    GeometryGroup *m_sab1[2];
+    GeometryGroup *m_sab2[2];
     dword m_sab1Count;
     dword m_sab2Count;
     SOUND_API *m_soundService;

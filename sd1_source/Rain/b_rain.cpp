@@ -39,7 +39,7 @@ BOOL RAIN::Init(void *api)
     if (!m_service)
         return 0;
 
-    m_view = (RAIN_VIEW *)m_api->GetCamera(0);
+    m_view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
     if (!m_view)
         return 0;
 
@@ -95,7 +95,8 @@ void RAIN::DrawDrops()
 {
     static RAIN_DRAW_BUFFER buffer;
 
-    CVECTOR viewPos = m_view->pos;
+    CVECTOR viewPos;
+    memcpy(&viewPos, &m_view->m_vecA, sizeof(viewPos));
 
     RAIN_VERTEX vertices[8];
     RAIN_TRI triangles[4];
@@ -204,7 +205,8 @@ void RAIN::DrawDrops()
 long RAIN::Execute(dword delta)
 {
     float deltaSeconds = (float)delta * 0.001f;
-    CVECTOR viewPos = m_view->pos;
+    CVECTOR viewPos;
+    memcpy(&viewPos, &m_view->m_vecA, sizeof(viewPos));
 
     for (int splashTimerIndex = 0; splashTimerIndex < m_splashCount; ++splashTimerIndex)
         m_splashes[splashTimerIndex].timer += delta;

@@ -8,7 +8,6 @@
 #include <math.h>
 #define CVECTOR_FLOAT_REVERSE
 #include "SHIP.h"
-#include "game_views.h"
 #include "alphablender_item.h"
 
 static const char g_traceShipExecuteZeroLogic[] = "SHIP::Execute(...)state.enemy_id:zero logic pointer";
@@ -825,8 +824,8 @@ void SHIP::HitEffect(float x, float y, float z, char flag)
 
     for (int trackIndex = 0; trackIndex < groupCount; ++trackIndex)
     {
-        SHIP_MESH_RESULT *meshResult =
-            (SHIP_MESH_RESULT *)m_renderService->GetTrack((dword)&verts, (dword)&tris, modelHandle, trackIndex);
+        GeometryGroup *meshResult =
+            (GeometryGroup *)m_renderService->GetTrack((dword)&verts, (dword)&tris, modelHandle, trackIndex);
         if (!meshResult || !verts || !tris)
             continue;
 
@@ -855,8 +854,8 @@ void SHIP::HitEffect(float x, float y, float z, char flag)
         }
     }
 
-    SHIP_MESH_RESULT *meshResult =
-        (SHIP_MESH_RESULT *)m_renderService->GetTrack((dword)&verts, (dword)&tris, modelHandle, bestGroup);
+    GeometryGroup *meshResult =
+        (GeometryGroup *)m_renderService->GetTrack((dword)&verts, (dword)&tris, modelHandle, bestGroup);
     if (meshResult && verts && tris)
     {
         unsigned short *indices = (unsigned short *)tris;

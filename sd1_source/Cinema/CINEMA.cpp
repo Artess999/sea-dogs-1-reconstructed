@@ -1284,8 +1284,8 @@ void CINEMA_FRAME::LoadModel(void *payload)
 
     if (isVariantA)
     {
-        dword trackKeyBase, trackKeyBase2;
-        m_renderService->GetTrack((dword)&trackKeyBase, (dword)&trackKeyBase2, m_modelTexA, 109);
+        dword vertexData, triangleData;
+        m_renderService->GetTrack((dword)&vertexData, (dword)&triangleData, m_modelTexA, 109);
         m_renderService->ComputeAnimation(m_modelTexA, 0.0f);
         long alphaId = (long)m_api->FindEntityByName("alphablender", 0);
         if (alphaId < 0)

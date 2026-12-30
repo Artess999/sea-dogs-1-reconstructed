@@ -19,12 +19,6 @@ struct SHADOW_FACE
     float texV;
 };
 
-struct SHADOW_PALETTE
-{
-    dword unk_00;
-    unsigned char *m_table;
-};
-
 class SHADOW : public Entity, public ENTITY_BASE_FIELDS
 {
 public:

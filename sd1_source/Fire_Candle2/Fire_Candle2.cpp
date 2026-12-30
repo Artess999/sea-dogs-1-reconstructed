@@ -121,14 +121,14 @@ long FIRE_CANDLE2::ProcessMessage(LPBYTE pData)
 
         for (frameIndex = 0; frameIndex < frameCount; ++frameIndex)
         {
-            float paramA;
-            float paramB;
-            FIRE_CANDLE2_FRAME *frameRecord;
+            void *vertexData;
+            void *triangleData;
+            GeometryGroup *group;
 
-            frameRecord =
-                (FIRE_CANDLE2_FRAME *)m_renderer->GetTrack((dword)&paramA, (dword)&paramB, frameSetId, frameIndex);
+            group =
+                (GeometryGroup *)m_renderer->GetTrack((dword)&vertexData, (dword)&triangleData, frameSetId, frameIndex);
 
-            if (strncmp(frameRecord->name, "LS", 2) == 0)
+            if (strncmp(group->m_name, "LS", 2) == 0)
             {
                 if (m_spawnedCount < 64)
                 {
@@ -136,9 +136,8 @@ long FIRE_CANDLE2::ProcessMessage(LPBYTE pData)
                     FIRE_CANDLE2_POS nodeScale;
 
                     const FIRE_CANDLE2_POS &origin = (const FIRE_CANDLE2_POS &)m_pos;
-                    FIRE_CANDLE2_POS spawnOffset =
-                        MakeFireCandlePos(frameRecord->pos.x + origin.x, frameRecord->pos.y + m_pos.y + 0.01f,
-                                          frameRecord->pos.z + m_pos.z);
+                    FIRE_CANDLE2_POS spawnOffset = MakeFireCandlePos(
+                        group->m_center.x + origin.x, group->m_center.y + m_pos.y + 0.01f, group->m_center.z + m_pos.z);
                     m_points[m_spawnedCount] = spawnOffset;
 
                     m_state[m_spawnedCount].textureIndex = rand() % 2;
@@ -158,7 +157,7 @@ long FIRE_CANDLE2::ProcessMessage(LPBYTE pData)
 
                         nodeObject->m_exponent = 2.0f;
                         nodeObject->m_scale = 0.3f;
-                        nodeObject->pos = frameRecord->pos;
+                        nodeObject->pos = group->m_center;
                         nodeObject->scale = nodeScale;
                     }
 

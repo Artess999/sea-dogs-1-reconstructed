@@ -674,8 +674,8 @@ void SHIP::OnWave(float value)
             {
                 void *verts;
                 void *tris;
-                SHIP_MESH_RESULT *mesh =
-                    (SHIP_MESH_RESULT *)m_renderService->GetTrack((dword)&verts, (dword)&tris, m_shipMeshHandle, group);
+                GeometryGroup *mesh =
+                    (GeometryGroup *)m_renderService->GetTrack((dword)&verts, (dword)&tris, m_shipMeshHandle, group);
                 int vertexCount = mesh->m_vertexCount;
                 if (vertexCount <= 0)
                     continue;

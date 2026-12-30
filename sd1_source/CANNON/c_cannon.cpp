@@ -97,11 +97,11 @@ BOOL CANNON::Init(void *api)
         }
         m_targetCount = 0;
         int countTotal = m_api->GetEntityCount();
-        GAME_ENTITY_DESC *entityDescriptorValue;
+        GAME_ENTITY *entityDescriptorValue;
         for (loopIndex = 0; loopIndex < countTotal; ++loopIndex)
         {
-            entityDescriptorValue = (GAME_ENTITY_DESC *)m_api->GetEntityByIndex(loopIndex);
-            if (entityDescriptorValue && (entityDescriptorValue->m_flags & 0x0C))
+            entityDescriptorValue = (GAME_ENTITY *)m_api->GetEntityByIndex(loopIndex);
+            if (entityDescriptorValue && (entityDescriptorValue->m_categoryFlags & 0x0C))
                 Add_Object((long)entityDescriptorValue->m_id);
         }
         m_usingKnippels = 0;

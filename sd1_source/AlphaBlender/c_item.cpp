@@ -65,12 +65,11 @@ void ALPHABLENDER_ITEM::AddSegment(dword geoID, dword index, char checkGeometry)
 {
     void *vertices = 0;
     void *indices = 0;
-    ALPHABLENDER_SEGMENT *segment =
-        (ALPHABLENDER_SEGMENT *)g_service->GetTrack((dword)&vertices, (dword)&indices, geoID, index);
+    GeometryGroup *segment = (GeometryGroup *)g_service->GetTrack((dword)&vertices, (dword)&indices, geoID, index);
 
     if (checkGeometry)
     {
-        ALPHABLENDER_MODEL *model = (ALPHABLENDER_MODEL *)g_service->GetContextSlot(segment->m_modelId);
+        ALPHABLENDER_MODEL *model = (ALPHABLENDER_MODEL *)g_service->GetContextSlot(segment->m_unk_04);
         if (!model || !model->m_geometry)
             return;
 
@@ -99,9 +98,9 @@ void ALPHABLENDER_ITEM::AddSegment(dword geoID, dword index, char checkGeometry)
         memcpy(&m_records[m_count + i].m_origin[1].x, &m_records[m_count + i].m_vertex[1].x, 3 * sizeof(float));
         memcpy(&m_records[m_count + i].m_origin[2].x, &m_records[m_count + i].m_vertex[2].x, 3 * sizeof(float));
 
-        m_records[m_count + i].m_id = segment->m_modelId;
+        m_records[m_count + i].m_id = segment->m_unk_04;
         m_records[m_count + i].m_matrixA = m_matrix;
-        m_records[m_count + i].m_matrixB = (segment->m_matrixValid > 0) ? &segment->m_matrix : 0;
+        m_records[m_count + i].m_matrixB = (segment->m_count > 0) ? &segment->m_matrix : 0;
     }
 
     m_boundsValid = 0;
@@ -130,9 +129,9 @@ int ALPHABLENDER_ITEM::Load(dword geoID)
                 void *vertices = 0;
                 void *indices = 0;
                 ALPHABLENDER_QUERY query;
-                ALPHABLENDER_SEGMENT *segment =
-                    (ALPHABLENDER_SEGMENT *)g_service->GetTrack((dword)&vertices, (dword)&indices, geoID, (dword)j);
-                ALPHABLENDER_MODEL *model = (ALPHABLENDER_MODEL *)g_service->GetContextSlot(segment->m_modelId);
+                GeometryGroup *segment =
+                    (GeometryGroup *)g_service->GetTrack((dword)&vertices, (dword)&indices, geoID, (dword)j);
+                ALPHABLENDER_MODEL *model = (ALPHABLENDER_MODEL *)g_service->GetContextSlot(segment->m_unk_04);
                 if (model)
                 {
                     memset(&query, 0, sizeof(query));

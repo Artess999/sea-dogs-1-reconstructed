@@ -3,6 +3,7 @@
 
 #include <windows.h>
 #include "d_types.h"
+#include "layer_data.h"
 #include "camera.h"
 #include "ENGINE_SERVER_TYPES.h"
 
@@ -109,18 +110,6 @@ struct ENGINE_EVENT_ENTRY
     int m_entityHandle;
     int m_fieldIndex;
     int m_mask;
-};
-
-struct LAYER_DATA
-{
-    dword m_unk_00;
-    byte *m_alphaRamp;
-    float m_depthAlphaScale;
-    float m_lightScale;
-    float m_lightR;
-    float m_lightG;
-    float m_lightB;
-    dword m_fogColor;
 };
 
 struct ENGINE_STREAM_PACKET

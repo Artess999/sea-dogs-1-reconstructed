@@ -10,7 +10,6 @@
 #include "d_types.h"
 #include "game_data.h"
 #include "engine_config.h"
-#include "game_views.h"
 #include "player_types.h"
 class SOUND_API;
 #include "api2d.h"

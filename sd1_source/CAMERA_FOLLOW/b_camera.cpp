@@ -156,7 +156,7 @@ long Camera::Execute(dword time)
             unsigned short *meshIndexPtr;
             Vertex3DF *meshVerticesPtr;
             int triangleCursor;
-            CAMERA_MESH_INFO *meshRecord;
+            GeometryGroup *meshRecord;
             float minHitT;
             int partIndexValue;
             CVECTOR bestPoint;
@@ -221,9 +221,9 @@ long Camera::Execute(dword time)
                     totalParts = m_renderService->GetFrameCount(lookEntity->m_handle);
                     for (partIndexValue = 0; partIndexValue < totalParts; ++partIndexValue)
                     {
-                        meshRecord = (CAMERA_MESH_INFO *)m_renderService->GetTrack(
+                        meshRecord = (GeometryGroup *)m_renderService->GetTrack(
                             (dword)&meshVerticesPtr, (dword)&meshIndexPtr, lookEntity->m_handle, (dword)partIndexValue);
-                        for (triangleCursor = 0; triangleCursor < meshRecord->triangleCount; ++triangleCursor)
+                        for (triangleCursor = 0; triangleCursor < meshRecord->m_triangleCount; ++triangleCursor)
                         {
                             for (edgeIndex = 0; edgeIndex < 3; ++edgeIndex)
                             {

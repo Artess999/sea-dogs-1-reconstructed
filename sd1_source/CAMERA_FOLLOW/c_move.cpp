@@ -53,7 +53,7 @@ CVECTOR Camera::Move(CVECTOR prev_pos, CVECTOR pos)
                 dword oldState;
                 CVECTOR farPos;
                 dword triangleIndex;
-                CAMERA_MESH_INFO *mesh;
+                GeometryGroup *mesh;
                 CVECTOR vertexWorldC;
                 CVECTOR normalDir;
                 Triangle3DF *triList;
@@ -62,8 +62,8 @@ CVECTOR Camera::Move(CVECTOR prev_pos, CVECTOR pos)
 
                 hitEntity = (GAME_ENTITY *)m_api->GetEntity(hitList[hitIndex].entityId);
                 oldState = (dword)m_renderService->SetAnimIndex(hitEntity->m_handle, 0);
-                mesh = (CAMERA_MESH_INFO *)m_renderService->GetTrack(
-                    (dword)&points, (dword)&triList, hitEntity->m_handle, hitList[hitIndex].packedInfo >> 16);
+                mesh = (GeometryGroup *)m_renderService->GetTrack((dword)&points, (dword)&triList, hitEntity->m_handle,
+                                                                  hitList[hitIndex].packedInfo >> 16);
                 m_renderService->SetAnimIndex(hitEntity->m_handle, oldState);
                 if (!mesh)
                     throw "a head of geometry does not exists";

@@ -3,6 +3,7 @@
 
 #include <windows.h>
 #include "d_types.h"
+#include "camera.h"
 #include "engine_views.h"
 #include "coordinator.h"
 #include "cvector.h"
@@ -87,23 +88,7 @@ inline FLAG_DIRECTION FLAG_DirNeg(const FLAG_VEC4 &vec)
     return FLAG_DIRECTION(-vec.x, -vec.y, -vec.z);
 }
 
-struct FLAG_SHIP
-{
-    byte pad_000[0x120];
-    float m_boundsBY;
-};
-
 extern float g_waveBase;
-
-struct FLAG_VIEW
-{
-    byte pad_000[0x18];
-    CVECTOR pos;
-    byte pad_024[0x20];
-    float m_tan;
-    byte pad_048[0x0C];
-    int m_width;
-};
 
 struct FLAG_VERTEX
 {

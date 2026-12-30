@@ -693,9 +693,9 @@ BspNode *EngineGeometry::LoadGeometry(int model, HANDLE hFile)
 
             GeometryVertex *nodeVerts;
             GeometryTriangleIndices *geomIndices;
-            GeometryGroup *track = reinterpret_cast<GeometryGroup *>(ViewAs<G04_CACHE>(this)->GetTrack(
+            GeometryGroup *bodyGroup = ViewAs<G04_CACHE>(this)->GetTrack(
                 reinterpret_cast<void **>(&nodeVerts), reinterpret_cast<void **>(&geomIndices), model,
-                static_cast<int>(nodeCursor->m_ids[0] & 0x7fff0000u) >> 16));
+                static_cast<int>(nodeCursor->m_ids[0] & 0x7fff0000u) >> 16);
             dword faceIndex = nodeCursor->m_ids[0] & 0xffffu;
             GeometryVertex *triVertex0 = &nodeVerts[geomIndices[faceIndex].m_index[0]];
             GeometryVertex *vertex1 = &nodeVerts[geomIndices[faceIndex].m_index[1]];
@@ -726,14 +726,13 @@ BspNode *EngineGeometry::LoadGeometry(int model, HANDLE hFile)
     int totalTriangles = 0;
     int frameCount = ViewAs<G04_CACHE>(&g_geometryCache)->GetFrameCount(model);
     GeometryVertex *vertexData;
-    GeometryTriangleIndices *trackIndices;
+    GeometryTriangleIndices *faceIndexArray;
     int loopIndex;
     for (loopIndex = 0; loopIndex < frameCount; ++loopIndex)
     {
-        GeometryGroup *group = reinterpret_cast<GeometryGroup *>(
-            ViewAs<G04_CACHE>(&g_geometryCache)
-                ->GetTrack(reinterpret_cast<void **>(&vertexData), reinterpret_cast<void **>(&trackIndices), model,
-                           loopIndex));
+        GeometryGroup *group = ViewAs<G04_CACHE>(&g_geometryCache)
+                                   ->GetTrack(reinterpret_cast<void **>(&vertexData),
+                                              reinterpret_cast<void **>(&faceIndexArray), model, loopIndex);
         totalTriangles += group->m_triangleCount;
     }
 
@@ -741,16 +740,15 @@ BspNode *EngineGeometry::LoadGeometry(int model, HANDLE hFile)
     int meshTriCount = 0;
     for (loopIndex = 0; loopIndex < frameCount; ++loopIndex)
     {
-        GeometryGroup *group = reinterpret_cast<GeometryGroup *>(
-            ViewAs<G04_CACHE>(&g_geometryCache)
-                ->GetTrack(reinterpret_cast<void **>(&vertexData), reinterpret_cast<void **>(&trackIndices), model,
-                           loopIndex));
+        GeometryGroup *group = ViewAs<G04_CACHE>(&g_geometryCache)
+                                   ->GetTrack(reinterpret_cast<void **>(&vertexData),
+                                              reinterpret_cast<void **>(&faceIndexArray), model, loopIndex);
         for (int k = 0; k < (int)group->m_triangleCount; ++k)
         {
             triangleList[meshTriCount] = new GeometryTriangleDV();
             for (int n = 0; n < 3; ++n)
             {
-                GeometryVertex *vertex = &vertexData[trackIndices[k].m_index[n]];
+                GeometryVertex *vertex = &vertexData[faceIndexArray[k].m_index[n]];
                 triangleList[meshTriCount]->m_v[n].m_pos = DVECTOR(vertex->m_x, vertex->m_y, vertex->m_z);
                 int ii = 0;
                 for (; ii < group->m_vertexCount; ++ii)

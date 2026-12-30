@@ -2,6 +2,7 @@
 #define _FIRE_CANDLE2_H_
 
 #include "d_types.h"
+#include "g04_track.h"
 #include "entity.h"
 #include "game_entity.h"
 #include "message.h"
@@ -32,18 +33,10 @@ struct FIRE_CANDLE2_STATE
     byte textureIndex;
 };
 
-struct FIRE_CANDLE2_FRAME
-{
-    char pad0[0x14];
-    FIRE_CANDLE2_POS pos;
-    char pad1[0x04];
-    char name[4];
-};
-
 struct FIRE_CANDLE2_OBJ
 {
     char pad0[0x0C];
-    FIRE_CANDLE2_POS pos;
+    CVECTOR pos;
     char pad1[0x0C];
     FIRE_CANDLE2_POS scale;
     float m_scale;

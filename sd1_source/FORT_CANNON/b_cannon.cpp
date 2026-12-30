@@ -74,8 +74,8 @@ BOOL FORT_CANNON::Init(void *api)
     int gunInfoCount = m_api->GetEntityCount();
     for (int gunInfoIndex = 0; gunInfoIndex < gunInfoCount; ++gunInfoIndex)
     {
-        GAME_ENTITY_DESC *info = (GAME_ENTITY_DESC *)m_api->GetEntityByIndex(gunInfoIndex);
-        if (info && (info->m_flags & 4))
+        GAME_ENTITY *info = (GAME_ENTITY *)m_api->GetEntityByIndex(gunInfoIndex);
+        if (info && (info->m_categoryFlags & 4))
             AddTarget(info->m_id);
     }
 

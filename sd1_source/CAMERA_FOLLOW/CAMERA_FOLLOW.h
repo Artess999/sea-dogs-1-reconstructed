@@ -4,6 +4,7 @@
 #include "engine_config.h"
 #include <math.h>
 #include "d_types.h"
+#include "g04_track.h"
 #include "camera.h"
 #include "cvector.h"
 #include "entity.h"
@@ -18,14 +19,6 @@
 #include "log.h"
 #include "face.h"
 #include "ui_globals.h"
-
-struct CAMERA_MESH_INFO
-{
-    dword m_unk_00;
-    dword m_unk_04;
-    int m_vertexCount;
-    int triangleCount;
-};
 
 struct CAMERA_MESH_ENTRY
 {

@@ -218,15 +218,15 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
             m_sab2Count = 0;
             for (int segmentIndex = 0; segmentIndex < (int)segmentCount; ++segmentIndex)
             {
-                ZOMBI_SEGMENT *segment = (ZOMBI_SEGMENT *)m_meshService->GetTrack(
-                    (dword)&m_segmentPoints, (dword)&m_segmentOther, m_model->m_handle, (dword)segmentIndex);
+                GeometryGroup *segment = (GeometryGroup *)m_meshService->GetTrack(
+                    (dword)&m_vertexData, (dword)&m_triangleData, m_model->m_handle, (dword)segmentIndex);
                 memcpy(m_modelFileName, segment->m_name, 4);
                 m_segmentPtr = (dword)segment;
                 m_modelFileName[4] = 0;
                 if (strcmp(m_modelFileName, "sab1") == 0)
                     m_sab1[m_sab1Count++] = segment;
                 if (strcmp(m_modelFileName, "sab2") == 0)
-                    m_sab2[m_sab2Count++] = (ZOMBI_SEGMENT *)m_segmentPtr;
+                    m_sab2[m_sab2Count++] = (GeometryGroup *)m_segmentPtr;
             }
 
             m_animationHandle = m_modelHandle;

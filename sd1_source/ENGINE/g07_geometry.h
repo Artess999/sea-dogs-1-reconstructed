@@ -45,40 +45,6 @@ struct BspBuildNode
     BspNode *Build(GeometryTriangle **triangles, int count);
 };
 
-struct GeometryVertex
-{
-    float m_x;
-    float m_y;
-    float m_z;
-    float m_unk[7];
-};
-
-struct GeometryTriangleIndices
-{
-    word m_index[3];
-};
-
-struct GeometryGroup
-{
-    int m_count;
-    int m_unk_04;
-    int m_vertexCount;
-    dword m_triangleCount;
-    float m_radius;
-    float m_centerX;
-    float m_centerY;
-    float m_centerZ;
-    dword m_flags;
-    byte m_pad24[0x30];
-    GAME_MATRIX m_matrix;
-    GeometryVertex m_vertices[1];
-
-    GeometryTriangleIndices *GetTriangles()
-    {
-        return (GeometryTriangleIndices *)&m_vertices[m_vertexCount];
-    }
-};
-
 struct GeometryModelData
 {
     int m_groupCount;
@@ -164,7 +130,7 @@ class ENGINE_ENTITY;
 
 extern LAYER *g_layerList[0x400];
 
-struct G04_TRACK;
+struct GeometryGroup;
 
 struct CollisionQueryState;
 extern CollisionQueryState g_collisionQuery;
@@ -201,17 +167,6 @@ static __inline G07CollisionWorkspace *G07CollisionWorkspaceView()
 #define g_bspHitGroupIndex (G07CollisionWorkspaceView()->m_bspHitGroupIndex)
 #define g_treeHitT (G07CollisionWorkspaceView()->m_treeHitT)
 #define g_bestHitDistance (G07CollisionWorkspaceView()->m_bestHitDistance)
-
-static __inline GeometryGroup *G07FetchGroup(G04_CACHE *cache, GeometryVertex **verticesOut,
-                                             GeometryTriangleIndices **indicesOut, int model, int group)
-{
-    void *vertexData = 0;
-    void *indexData = 0;
-    G04_TRACK *track = cache->GetTrack(&vertexData, &indexData, model, group);
-    *verticesOut = (GeometryVertex *)vertexData;
-    *indicesOut = (GeometryTriangleIndices *)indexData;
-    return (GeometryGroup *)track;
-}
 
 struct GeometryVec3
 {

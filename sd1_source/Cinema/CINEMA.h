@@ -13,7 +13,6 @@
 #include "service.h"
 #include "sound_api.h"
 #include "engine_views.h"
-#include "game_views.h"
 #include "player_types.h"
 
 enum CINEMA_VIEW_MODE

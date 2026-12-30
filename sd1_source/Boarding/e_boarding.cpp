@@ -478,7 +478,7 @@ void CBoarding::Release()
                 m_renderService->RemoveLight((dword)m_light2);
             if (m_restoreView)
             {
-                BRD_VIEW_STATE *view = (BRD_VIEW_STATE *)m_renderService->GetLayerData();
+                LAYER_DATA *view = (LAYER_DATA *)m_renderService->GetLayerData();
                 if (view)
                 {
                     memcpy(view, &m_viewSave, 0x20);

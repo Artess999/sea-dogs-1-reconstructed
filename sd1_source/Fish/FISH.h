@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "d_types.h"
+#include "camera.h"
 #include "engine_views.h"
 #include "sea_entity.h"
 #include "entity.h"
@@ -12,14 +13,6 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
-
-struct FISH_VIEW
-{
-    char pad_000[0x18];
-    float x;
-    float y;
-    float z;
-};
 
 class FISH_UNIT
 {

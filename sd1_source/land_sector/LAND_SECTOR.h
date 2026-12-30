@@ -13,13 +13,13 @@
 #include "idf_reader.h"
 #include "entity.h"
 #include "entity_base.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "log.h"
 #include "service.h"
 #include "sound_api.h"
 #include "api2d.h"
-#include "game_views.h"
 #include "player_types.h"
 #include "engine_views.h"
 #include "LAND_SECTOR_strings.h"
@@ -85,21 +85,6 @@ struct LAND_LOCMSG
     dword unk_44;
 };
 
-struct LAND_VIEW
-{
-    ENGINE_CAMERA_RECORD m_camera;
-    byte pad_061[3];
-};
-
-struct LAND_EFFECT_STATE
-{
-    dword unk_00;
-    dword m_alphaRamp;
-    dword m_depthAlphaScale;
-    float m_lightScale;
-    CVECTOR m_scale;
-};
-
 class LAND_SECTOR : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
@@ -157,7 +142,7 @@ public:
     byte pad_519c[4];
     GAME_ENTITY *m_playerModel;
     GAME_ENTITY *m_secondaryModel;
-    LAND_VIEW m_view;
+    ENGINE_CAMERA_RECORD m_view;
     RECT m_rect;
     int m_screenW;
     int m_screenH;

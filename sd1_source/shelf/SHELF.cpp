@@ -82,7 +82,7 @@ static CVECTOR g_zero = MakeZeroVec();
 
 byte *g_height;
 
-static inline void MakeEdgeVertex(SHELF_VERTEX *dstVertex, SHELF_VERTEX *srcVertex, CVECTOR cameraPos, SHELF *shelf)
+static inline void MakeEdgeVertex(SHELF_VERTEX *dstVertex, SHELF_VERTEX *srcVertex, GAME_VECTOR cameraPos, SHELF *shelf)
 {
     CVECTOR sourcePos = srcVertex->pos;
     dstVertex->color = 0;
@@ -114,23 +114,23 @@ static inline void MakeEdgeVertex(SHELF_VERTEX *dstVertex, SHELF_VERTEX *srcVert
 long SHELF::Realize(dword, long)
 {
 
-    SHELF_VIEW *cameraView = (SHELF_VIEW *)m_api->GetCamera(0);
-    CVECTOR cameraPos = cameraView->pos;
+    ENGINE_CAMERA_RECORD *cameraView = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
+    GAME_VECTOR cameraPos = cameraView->m_vecA;
 
     float viewMatrix[16];
     memset(viewMatrix, 0, sizeof(viewMatrix));
     viewMatrix[0] = viewMatrix[5] = viewMatrix[10] = 1.0f;
     m_service->ApplyTransform((dword)viewMatrix);
 
-    SHELF_ISLAND *island = (SHELF_ISLAND *)m_api->GetEntity(m_api->FindEntityByName((char *)"ISLAND", 0));
+    GAME_ENTITY *island = (GAME_ENTITY *)m_api->GetEntity(m_api->FindEntityByName((char *)"ISLAND", 0));
 
     float islandRadiusSq;
     int useBillboard = (island == 0);
     if (island)
     {
-        islandRadiusSq = island->rx * island->rx + island->rz * island->rz;
-        float islandDeltaZ = cameraPos.z - island->z;
-        float islandDeltaX = cameraPos.x - island->x;
+        islandRadiusSq = island->m_boundsB.x * island->m_boundsB.x + island->m_boundsB.z * island->m_boundsB.z;
+        float islandDeltaZ = cameraPos.z - island->m_boundsA.z;
+        float islandDeltaX = cameraPos.x - island->m_boundsA.x;
         if (islandDeltaZ * islandDeltaZ + islandDeltaX * islandDeltaX - islandRadiusSq > 250.0f)
             useBillboard = true;
     }
@@ -138,7 +138,7 @@ long SHELF::Realize(dword, long)
     if (useBillboard)
     {
         TEXTURED_VERTEX3 billboardFaces[3];
-        float billboardAngle = -cameraView->yaw;
+        float billboardAngle = -cameraView->m_vecB.y;
         float cosAngle = (float)cos(billboardAngle);
         float sinAngle = (float)sin(billboardAngle);
         billboardFaces[0].y = -5.5f;
@@ -203,8 +203,8 @@ long SHELF::Realize(dword, long)
             vertex->u = vertex->pos.x * m_uvScale;
             vertex->v = vertex->pos.z * m_uvScale;
 
-            float islandDeltaX = vertex->pos.x - island->x;
-            float islandDeltaZ = vertex->pos.z - island->z;
+            float islandDeltaX = vertex->pos.x - island->m_boundsA.x;
+            float islandDeltaZ = vertex->pos.z - island->m_boundsA.z;
             float distanceSq = islandDeltaX * islandDeltaX + islandDeltaZ * islandDeltaZ;
             if (distanceSq >= islandRadiusSq)
             {

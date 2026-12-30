@@ -406,7 +406,7 @@ int LCORE::SaveGame(const char *file)
     PLAYER_SAVE *buf;
     CORE_UI_NODE *node;
     CORE_UI_NODE *lookupNode;
-    CORE_WORLD_STATE *worldState;
+    ENGINE_CAMERA_RECORD *worldState;
     CORE_UI_NODE *coordinatorNode;
     VAPI *iface;
     void *questBuffer;
@@ -582,7 +582,7 @@ int LCORE::SaveGame(const char *file)
                 }
             }
             memset(worldData, 0, sizeof(worldData));
-            worldState = (CORE_WORLD_STATE *)iface->GetCamera(0);
+            worldState = (ENGINE_CAMERA_RECORD *)iface->GetCamera(0);
             if (worldState)
                 memcpy(worldData, worldState, sizeof(worldData));
             WriteFile(h, worldData, 0x61, &written, 0);
@@ -662,7 +662,7 @@ int LCORE::SaveGame(const char *file)
                 }
             }
             memset(worldData, 0, sizeof(worldData));
-            worldState = (CORE_WORLD_STATE *)iface->GetCamera(0);
+            worldState = (ENGINE_CAMERA_RECORD *)iface->GetCamera(0);
             if (worldState)
                 memcpy(worldData, worldState, sizeof(worldData));
             WriteFile(h, worldData, 0x61, &written, 0);

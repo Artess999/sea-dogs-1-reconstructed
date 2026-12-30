@@ -22,7 +22,7 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
         char rightName[MAX_PATH];
         float realPower;
         float minCrew;
-        BRD_VIEW_STATE *layerPtr;
+        LAYER_DATA *layerPtr;
 
         m_rival = RivalPlayer;
         if (!RealPlayer || !RivalPlayer)
@@ -133,28 +133,28 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
 
         m_texBlood = m_api->CreateEntityDefault("blood", 16, 0);
 
-        layerPtr = (BRD_VIEW_STATE *)m_renderService->GetLayerData();
+        layerPtr = (LAYER_DATA *)m_renderService->GetLayerData();
         if (layerPtr)
         {
             memcpy(&m_viewSave, layerPtr, 0x20);
             if (!m_fort)
             {
-                layerPtr->unk_00 = 0;
-                layerPtr->m_depthAlphaScale = 0;
-                layerPtr->m_lightScale = 0x3F800000;
-                layerPtr->m_lightR = 0x3F19999A;
-                layerPtr->m_lightG = 0x3F19999A;
-                layerPtr->m_lightB = 0x3F19999A;
+                layerPtr->m_unk_00 = 0;
+                layerPtr->m_depthAlphaScale = 0.0f;
+                layerPtr->m_lightScale = 1.0f;
+                layerPtr->m_lightColor.x = 0.6f;
+                layerPtr->m_lightColor.y = 0.6f;
+                layerPtr->m_lightColor.z = 0.6f;
                 if (layerPtr->m_alphaRamp)
                     m_savedViewChar = *layerPtr->m_alphaRamp;
             }
             else
             {
-                layerPtr->unk_00 = 0;
-                layerPtr->m_lightScale = 0x3F800000;
-                layerPtr->m_lightR = 0x3F19999A;
-                layerPtr->m_lightG = 0x3F19999A;
-                layerPtr->m_lightB = 0x3F19999A;
+                layerPtr->m_unk_00 = 0;
+                layerPtr->m_lightScale = 1.0f;
+                layerPtr->m_lightColor.x = 0.6f;
+                layerPtr->m_lightColor.y = 0.6f;
+                layerPtr->m_lightColor.z = 0.6f;
                 if (layerPtr->m_alphaRamp)
                     m_savedViewChar = *layerPtr->m_alphaRamp;
             }
@@ -166,9 +166,9 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
             {
                 if (layerPtr)
                 {
-                    layerPtr->m_lightR = 0x3E4CCCCD;
-                    layerPtr->m_lightG = 0x3E4CCCCD;
-                    layerPtr->m_lightB = 0x3E99999A;
+                    layerPtr->m_lightColor.x = 0.2f;
+                    layerPtr->m_lightColor.y = 0.2f;
+                    layerPtr->m_lightColor.z = 0.3f;
                     m_texLight = m_api->CreateEntityDefault("make_light", 10, 0);
                     lightEnt = (GAME_ENTITY *)m_api->GetEntity(m_modelId);
                     if (lightEnt && lightEnt->m_handle >= 0)

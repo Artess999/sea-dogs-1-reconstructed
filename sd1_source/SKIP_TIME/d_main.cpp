@@ -127,8 +127,8 @@ BOOL SKIP_TIME::Init(void *api)
     int objectCount = m_world.api->GetEntityCount();
     for (int objectIndex = 0; objectIndex < objectCount; ++objectIndex)
     {
-        GAME_ENTITY_DESC *gameObject = (GAME_ENTITY_DESC *)m_world.api->GetEntityByIndex(objectIndex);
-        if (gameObject && (gameObject->m_flags & 4))
+        GAME_ENTITY *gameObject = (GAME_ENTITY *)m_world.api->GetEntityByIndex(objectIndex);
+        if (gameObject && (gameObject->m_categoryFlags & 4))
             AddShip((int)gameObject->m_id);
     }
 

@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "d_types.h"
+#include "g04_track.h"
 #include "entity.h"
 #include "game_entity.h"
 #include "message.h"
@@ -37,22 +38,6 @@ struct ALPHABLENDER_MODEL
 {
     byte unk_000[0x118];
     ALPHABLENDER_GEOMETRY *m_geometry;
-};
-
-struct ALPHABLENDER_SEGMENT
-{
-    int m_matrixValid;
-    dword m_modelId;
-    int m_vertexCount;
-    int m_triangleCount;
-    float m_radius;
-    float m_centerX;
-    float m_centerY;
-    float m_centerZ;
-    dword m_flags;
-    char m_name[4];
-    byte pad_28[0x2C];
-    GAME_MATRIX m_matrix;
 };
 
 struct ALPHABLENDER_INDEX_ENTRY

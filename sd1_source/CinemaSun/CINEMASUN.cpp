@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include "sky/sky.h"
 #include "CINEMASUN.h"
 #include "coordinator.h"
 #include "message_cursor.h"
@@ -240,7 +241,7 @@ void CINEMASUN::Apply()
     m_textureSun = m_renderer->LoadTextureResource((dword)m_current.m_textureSun);
     m_textureMoon = m_renderer->LoadTextureResource((dword)m_current.m_textureMoon);
 
-    CINEMASUN_SKY *sky = (CINEMASUN_SKY *)m_api->GetEntity(m_api->FindEntityByName("sky", 0));
+    SKY *sky = (SKY *)m_api->GetEntity(m_api->FindEntityByName("sky", 0));
     if (sky)
     {
         long skyTexture = m_renderer->LoadTextureResource((dword)m_current.m_textureSky);

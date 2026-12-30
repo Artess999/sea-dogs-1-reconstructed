@@ -9,10 +9,11 @@
 #include <math.h>
 #include <stdarg.h>
 #include "d_types.h"
-#include "path.h"
 #define CVECTOR_OUT_OF_LINE
 #include "cvector.h"
 #undef CVECTOR_OUT_OF_LINE
+#include "g04_track.h"
+#include "path.h"
 #include "idf_reader.h"
 #include "player_types.h"
 #include "log.h"
@@ -103,14 +104,6 @@ struct SHIP_MESH_VERTEX
     float v;
     dword diffuse;
     dword specular;
-};
-
-struct SHIP_MESH_RESULT
-{
-    dword m_unk_00;
-    dword m_unk_04;
-    dword m_vertexCount;
-    dword m_triangleCount;
 };
 
 struct SHIP_MESSAGE_EXT

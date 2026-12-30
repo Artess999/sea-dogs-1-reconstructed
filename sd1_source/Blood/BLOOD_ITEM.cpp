@@ -13,7 +13,7 @@ BLOOD_ITEM::~BLOOD_ITEM()
 {
 }
 
-void BLOOD_ITEM::Spawn(float *matrix, float *scale, BLOOD_FRAME *frame)
+void BLOOD_ITEM::Spawn(float *matrix, float *scale, GeometryGroup *group)
 {
     float *matrixPtr = matrix;
     float *scalePtr = scale;

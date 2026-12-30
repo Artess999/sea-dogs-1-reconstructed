@@ -11,12 +11,6 @@
 #include "vapi.h"
 #include "service.h"
 
-struct CINEMASUN_SKY
-{
-    char pad0[0x10];
-    long m_texture;
-};
-
 struct CINEMASUN_MESSAGE_STATE
 {
     MESSAGE_HEAD head;

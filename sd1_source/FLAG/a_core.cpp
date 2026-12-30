@@ -351,11 +351,11 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
     FLAG_MESH *mesh = (FLAG_MESH *)m_handle;
     FLAG_VERTEX *vertices = mesh->vertices;
 
-    FLAG_VIEW *view = (FLAG_VIEW *)m_api->GetCamera(m_api->GetCameraSlotByIndex(viewIndex));
+    ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(m_api->GetCameraSlotByIndex(viewIndex));
     if (!view)
         return 0;
 
-    CVECTOR pos = view->pos;
+    GAME_VECTOR pos = view->m_vecA;
     float deltaZ = pos.z - m_matrix.m[14];
     float deltaY = pos.y - m_matrix.m[13];
     float deltaX = pos.x - m_matrix.m[12];
@@ -742,10 +742,10 @@ long FLAG::ProcessMessage(LPBYTE pData)
     {
         case 'Z':
         {
-            FLAG_SHIP *ship = (FLAG_SHIP *)m_api->GetEntity(m_refId);
+            GAME_ENTITY *ship = (GAME_ENTITY *)m_api->GetEntity(m_refId);
             if (ship)
             {
-                float factor = (float)pow(ship->m_boundsBY * 4.0f, 1.0);
+                float factor = (float)pow(ship->m_boundsB.y * 4.0f, 1.0);
                 m_width = factor * m_width;
                 m_length = factor * m_length * 0.8f;
                 m_radius = factor * m_radius * 0.8f;

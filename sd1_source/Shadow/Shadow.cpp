@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include "camera.h"
 #include "Shadow.h"
+#include "layer_data.h"
 #include "message_cursor.h"
 
 static long g_texture = INVALID_TEXTURE;
@@ -61,7 +62,7 @@ long SHADOW::Realize(dword, long viewContext)
 {
     SHADOW_FACE corners[4];
 
-    m_palette = ((SHADOW_PALETTE *)m_service->GetLayerData())->m_table;
+    m_palette = ((LAYER_DATA *)m_service->GetLayerData())->m_alphaRamp;
 
     GAME_ENTITY *node = (GAME_ENTITY *)m_api->GetEntity(m_target);
     if (!node)

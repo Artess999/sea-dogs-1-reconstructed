@@ -20,19 +20,6 @@ union SUN_MESSAGE_FIELD
     dword m_dword;
 };
 
-struct SUN_TIME_SOURCE
-{
-    byte pad0[0xE8];
-    dword m_minute;
-    dword m_hour;
-};
-
-struct SUN_SKY
-{
-    byte pad0[0x10];
-    long m_texture;
-};
-
 class SUN : public Entity
 {
 public:

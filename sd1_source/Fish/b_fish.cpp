@@ -48,7 +48,7 @@ bool FISH::Spawn()
     if ((int)m_groupCount < 1)
         m_groupCount = 1;
 
-    FISH_VIEW *view = (FISH_VIEW *)m_api->GetCamera(0);
+    ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
     if (!view)
         return false;
 
@@ -56,7 +56,7 @@ bool FISH::Spawn()
     {
         m_groups[i].Add(&m_units[m_unitCount]);
         m_unitCount++;
-        m_groups[i].Init(view->x, view->z);
+        m_groups[i].Init(view->m_vecA.x, view->m_vecA.z);
     }
     return true;
 }
@@ -86,7 +86,7 @@ long FISH::Execute(dword delta)
         return 0;
 
     float dt = (float)delta * 0.001f;
-    FISH_VIEW *view = (FISH_VIEW *)m_api->GetCamera(0);
+    ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
     if (view)
     {
         int i, j;
@@ -98,7 +98,7 @@ long FISH::Execute(dword delta)
                 m_groups[i].AddForce(&m_groups[j]);
         }
         for (i = 0; i < (int)m_groupCount; ++i)
-            m_groups[i].Update(view->x, view->z, dt);
+            m_groups[i].Update(view->m_vecA.x, view->m_vecA.z, dt);
     }
 
     int k;

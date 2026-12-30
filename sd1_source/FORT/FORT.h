@@ -2,6 +2,7 @@
 #define _FORT_H_
 
 #include "d_types.h"
+#include "g04_track.h"
 #include "entity.h"
 #include "game_entity.h"
 #include "player_types.h"
@@ -13,7 +14,6 @@
 
 struct CVECTOR;
 struct FORT_RAW_VEC3;
-struct FORT_TARGET_GROUP;
 struct FORT_POINT;
 
 struct FORT_HIT
@@ -39,13 +39,6 @@ struct FORT_POINT
     dword unk_14;
     dword unk_18;
     byte unk_1C[0x0C];
-};
-
-struct FORT_TARGET_GROUP
-{
-    dword m_unk_00;
-    dword m_unk_04;
-    int count;
 };
 
 class FORT : public GAME_ENTITY

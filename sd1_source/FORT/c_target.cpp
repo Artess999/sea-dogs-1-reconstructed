@@ -19,7 +19,7 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
     float shellPosY = y;
     float shellPosZ = z;
     FORT_POINT *points = 0;
-    void *other = 0;
+    void *triangleData = 0;
     x = x - m_matrix.m[12];
     y = y - m_matrix.m[13];
     z = z - m_matrix.m[14];
@@ -35,12 +35,12 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
 
     for (int gi = 0; gi < groups; ++gi)
     {
-        FORT_TARGET_GROUP *obj =
-            (FORT_TARGET_GROUP *)m_meshService->GetTrack((dword)&points, (dword)&other, m_handle, gi);
-        if (!obj || !points || !other)
+        GeometryGroup *obj =
+            (GeometryGroup *)m_meshService->GetTrack((dword)&points, (dword)&triangleData, m_handle, gi);
+        if (!obj || !points || !triangleData)
             return;
 
-        int count = obj->count;
+        int count = obj->m_vertexCount;
         if (count > 0)
         {
             FORT_POINT *p = points;
@@ -143,16 +143,16 @@ char FORT::UpdateTarget(dword packedTarget, int index)
         int groups = (int)m_meshService->GetFrameCount(m_handle);
         int total = 0;
         FORT_POINT *points = 0;
-        void *other = 0;
+        void *triangleData = 0;
         for (int gi = 0; gi < groups; ++gi)
         {
-            FORT_TARGET_GROUP *obj =
-                (FORT_TARGET_GROUP *)m_meshService->GetTrack((dword)&points, (dword)&other, m_handle, gi);
-            if (!obj || !points || !other)
+            GeometryGroup *obj =
+                (GeometryGroup *)m_meshService->GetTrack((dword)&points, (dword)&triangleData, m_handle, gi);
+            if (!obj || !points || !triangleData)
                 return 0;
 
             int pi = 0;
-            int count = obj->count;
+            int count = obj->m_vertexCount;
             if (count > 0)
             {
                 do
@@ -179,7 +179,7 @@ void FORT::CollectTargets(int index, float x, float y, float z)
 {
     int groups = (int)m_meshService->GetFrameCount(m_handle);
     FORT_POINT *points = 0;
-    void *other = 0;
+    void *triangleData = 0;
     m_records[index].count = 0;
 
     float dists[128];
@@ -189,12 +189,12 @@ void FORT::CollectTargets(int index, float x, float y, float z)
 
     for (int gi = 0; gi < groups; ++gi)
     {
-        FORT_TARGET_GROUP *obj =
-            (FORT_TARGET_GROUP *)m_meshService->GetTrack((dword)&points, (dword)&other, m_handle, gi);
-        if (!obj || !points || !other)
+        GeometryGroup *obj =
+            (GeometryGroup *)m_meshService->GetTrack((dword)&points, (dword)&triangleData, m_handle, gi);
+        if (!obj || !points || !triangleData)
             return;
 
-        int count = obj->count;
+        int count = obj->m_vertexCount;
         int pi = 0;
         if (count > 0)
         {
@@ -244,16 +244,16 @@ void FORT::ReleaseTargets(int index)
 
     int prevGroup = -1;
     FORT_POINT *points = 0;
-    void *other = 0;
+    void *triangleData = 0;
     for (int i = 0; i < m_records[index].count; ++i)
     {
         FORT_HIT *hit = &m_records[index].hits[i];
         if (prevGroup != hit->group)
         {
-            FORT_TARGET_GROUP *obj =
-                (FORT_TARGET_GROUP *)m_meshService->GetTrack((dword)&points, (dword)&other, m_handle, hit->group);
+            GeometryGroup *obj =
+                (GeometryGroup *)m_meshService->GetTrack((dword)&points, (dword)&triangleData, m_handle, hit->group);
             prevGroup = hit->group;
-            if (!obj || !points || !other)
+            if (!obj || !points || !triangleData)
                 break;
         }
 

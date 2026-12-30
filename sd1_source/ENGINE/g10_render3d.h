@@ -12,7 +12,7 @@
 #include "vapi.h"
 #include "g09_layer.h"
 
-struct G04_TRACK;
+struct GeometryGroup;
 struct G04_ANIM_SET;
 struct G10_LAYER_NODE;
 class PLAYER;

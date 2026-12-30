@@ -8,7 +8,6 @@
 #include "game_data.h"
 #include "engine_config.h"
 #include "engine_views.h"
-#include "game_views.h"
 #include "face.h"
 #include "idf_reader.h"
 #include "entity.h"

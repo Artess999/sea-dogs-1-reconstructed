@@ -57,19 +57,24 @@ struct ENGINE_GEOM_INDEX_TRIANGLE
     word m_index[3];
 };
 
+static inline ENGINE_GEOM_VERTEX *GeomVertices(ENGINE_GEOM_SUBMESH *meshRef)
+{
+    return reinterpret_cast<ENGINE_GEOM_VERTEX *>(reinterpret_cast<byte *>(meshRef) + sizeof(ENGINE_GEOM_SUBMESH));
+}
+
 static inline byte *GeomAfterVertices(ENGINE_GEOM_SUBMESH *meshRef, int vertexCount)
 {
-    return reinterpret_cast<byte *>(meshRef) + 0x94 + 40 * vertexCount;
+    return reinterpret_cast<byte *>(GeomVertices(meshRef)) + sizeof(ENGINE_GEOM_VERTEX) * vertexCount;
 }
 
 static inline byte *GeomAfterIndices(byte *indicesPtr, int indexCount)
 {
-    return indicesPtr + 6 * indexCount;
+    return indicesPtr + sizeof(ENGINE_GEOM_INDEX_TRIANGLE) * indexCount;
 }
 
 static inline byte *GeomAfterSkins(byte *skins, int skinCount)
 {
-    return skins + 28 * skinCount;
+    return skins + sizeof(ENGINE_GEOM_SKIN) * skinCount;
 }
 
 static inline void NormalizeAngles(ENGINE_GEOM_SKIN *skin)
@@ -160,8 +165,8 @@ int GEOMETRY::LoadFile(char *fname, long pos)
             {
                 ReadFile(resourceFile, &materialArray[loopNum], 0x28, &numberRead, 0);
                 subRecordTable[loopNum] = new ENGINE_GEOM_SUBRECORD[materialArray[loopNum].m_subRecordCount];
-                ReadFile(resourceFile, subRecordTable[loopNum], 20 * materialArray[loopNum].m_subRecordCount,
-                         &numberRead, 0);
+                ReadFile(resourceFile, subRecordTable[loopNum],
+                         sizeof(ENGINE_GEOM_SUBRECORD) * materialArray[loopNum].m_subRecordCount, &numberRead, 0);
 
                 int k;
                 for (k = 0; k < materialArray[loopNum].m_subRecordCount; ++k)
@@ -190,20 +195,22 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                     ENGINE_GEOM_SUBHDR submeshHeader;
                     ReadFile(resourceFile, &submeshHeader, 0x2C, &numberRead, 0);
                     totalPartSize += 4;
-                    int skinSize = 28 * (int)submeshHeader.m_skinCount;
+                    int skinSize = sizeof(ENGINE_GEOM_SKIN) * (int)submeshHeader.m_skinCount;
                     SetFilePointer(resourceFile,
-                                   skinSize + 13 * submeshHeader.m_vertexCount
-                                       + ((6 * submeshHeader.m_indexCount) >> 1),
+                                   skinSize + sizeof(ENGINE_GEOM_RAW_VERTEX) * submeshHeader.m_vertexCount
+                                       + ((sizeof(ENGINE_GEOM_INDEX_TRIANGLE) * submeshHeader.m_indexCount) >> 1),
                                    0, FILE_CURRENT);
                     if (submeshHeader.m_vertexCount > 256)
-                        SetFilePointer(resourceFile, (6 * submeshHeader.m_indexCount) >> 1, 0, FILE_CURRENT);
+                        SetFilePointer(resourceFile,
+                                       (sizeof(ENGINE_GEOM_INDEX_TRIANGLE) * submeshHeader.m_indexCount) >> 1, 0,
+                                       FILE_CURRENT);
 
-                    totalPartSize +=
-                        skinSize + (40 * submeshHeader.m_vertexCount + 148) + 6 * submeshHeader.m_indexCount;
+                    totalPartSize += skinSize + (sizeof(ENGINE_GEOM_VERTEX) * submeshHeader.m_vertexCount + 148)
+                                     + sizeof(ENGINE_GEOM_INDEX_TRIANGLE) * submeshHeader.m_indexCount;
                     if (submeshHeader.m_flags & 1)
                     {
-                        totalPartSize +=
-                            skinSize + (40 * submeshHeader.m_vertexCount + 152) + 6 * submeshHeader.m_indexCount;
+                        totalPartSize += skinSize + (sizeof(ENGINE_GEOM_VERTEX) * submeshHeader.m_vertexCount + 152)
+                                         + sizeof(ENGINE_GEOM_INDEX_TRIANGLE) * submeshHeader.m_indexCount;
                         ++partDupCounts[partIndex];
                     }
                 }
@@ -238,9 +245,10 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                     ReadFile(resourceFile, &meshHeader, 0x2C, &numberRead, 0);
 
                     ENGINE_GEOM_RAW_VERTEX *raw = new ENGINE_GEOM_RAW_VERTEX[meshHeader.m_vertexCount];
-                    ReadFile(resourceFile, raw, 13 * meshHeader.m_vertexCount, &numberRead, 0);
+                    ReadFile(resourceFile, raw, sizeof(ENGINE_GEOM_RAW_VERTEX) * meshHeader.m_vertexCount, &numberRead,
+                             0);
 
-                    ENGINE_GEOM_VERTEX *vertexData = reinterpret_cast<ENGINE_GEOM_VERTEX *>(submeshOut + 1);
+                    ENGINE_GEOM_VERTEX *vertexData = GeomVertices(submeshOut);
                     int vertexLoop;
                     for (vertexLoop = 0; vertexLoop < meshHeader.m_vertexCount; ++vertexLoop)
                     {
@@ -265,11 +273,13 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                     word *indicesPtr = reinterpret_cast<word *>(submeshOut);
                     if (meshHeader.m_vertexCount > 256)
                     {
-                        ReadFile(resourceFile, submeshOut, 6 * meshHeader.m_indexCount, &numberRead, 0);
+                        ReadFile(resourceFile, submeshOut, sizeof(ENGINE_GEOM_INDEX_TRIANGLE) * meshHeader.m_indexCount,
+                                 &numberRead, 0);
                     }
                     else
                     {
-                        ReadFile(resourceFile, submeshOut, (6 * meshHeader.m_indexCount) >> 1, &numberRead, 0);
+                        ReadFile(resourceFile, submeshOut,
+                                 (sizeof(ENGINE_GEOM_INDEX_TRIANGLE) * meshHeader.m_indexCount) >> 1, &numberRead, 0);
                         int jj;
                         for (jj = 0; jj < 3 * (int)meshHeader.m_indexCount; ++jj)
                         {
@@ -280,7 +290,8 @@ int GEOMETRY::LoadFile(char *fname, long pos)
 
                     submeshOut = reinterpret_cast<ENGINE_GEOM_SUBMESH *>(
                         GeomAfterIndices(reinterpret_cast<byte *>(submeshOut), (int)meshHeader.m_indexCount));
-                    ReadFile(resourceFile, submeshOut, 28 * (int)meshHeader.m_skinCount, &numberRead, 0);
+                    ReadFile(resourceFile, submeshOut, sizeof(ENGINE_GEOM_SKIN) * (int)meshHeader.m_skinCount,
+                             &numberRead, 0);
                     submeshOut = reinterpret_cast<ENGINE_GEOM_SUBMESH *>(
                         GeomAfterSkins(reinterpret_cast<byte *>(submeshOut), (int)meshHeader.m_skinCount));
 
@@ -298,7 +309,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                     meshRef->m_subRecords =
                         new ENGINE_GEOM_SUBRECORD[materialArray[meshHeader.m_materialIndex].m_subRecordCount];
                     memcpy(meshRef->m_subRecords, subRecordTable[meshHeader.m_materialIndex],
-                           20 * materialArray[meshHeader.m_materialIndex].m_subRecordCount);
+                           sizeof(ENGINE_GEOM_SUBRECORD) * materialArray[meshHeader.m_materialIndex].m_subRecordCount);
 
                     if ((int)meshHeader.m_skinCount > maxSkinCount)
                         maxSkinCount = (int)meshHeader.m_skinCount;
@@ -317,7 +328,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                         memcpy(submeshOut, submeshTable[subNodeIndex], copySize);
                         submeshOut->m_flags |= 0x40u;
 
-                        ENGINE_GEOM_VERTEX *dupVertices = reinterpret_cast<ENGINE_GEOM_VERTEX *>(submeshOut + 1);
+                        ENGINE_GEOM_VERTEX *dupVertices = GeomVertices(submeshOut);
                         int vIndex;
                         for (vIndex = 0; vIndex < submeshOut->m_vertexCount; ++vIndex)
                         {

@@ -91,10 +91,10 @@ long FAKELS_GROUP::ProcessMessage(LPBYTE pData)
     MESSAGE_HEAD head;
     long frameCount;
     float unkA;
-    float *frameScale;
+    float *vertexData;
     float unkB;
     float colour[3];
-    float frameAux;
+    void *triangleData;
     char textureName[64];
 
     if (!pData)
@@ -130,40 +130,40 @@ long FAKELS_GROUP::ProcessMessage(LPBYTE pData)
             return 0;
 
         frameCount = m_renderer->GetFrameCount(m_model);
-        FGROUP_FRAME *frame;
+        GeometryGroup *group;
         for (long i = 0; i < frameCount; ++i)
         {
-            frame = (FGROUP_FRAME *)m_renderer->GetTrack((dword)&frameScale, (dword)&frameAux, m_model, i);
-            if (strncmp(frame->name, tag, 3) != 0)
+            group = (GeometryGroup *)m_renderer->GetTrack((dword)&vertexData, (dword)&triangleData, m_model, i);
+            if (strncmp(group->m_name, tag, 3) != 0)
                 continue;
 
             if (m_pointCount >= 64)
                 continue;
 
-            if (frame->m_isAnimated == 0)
+            if (group->m_count == 0)
             {
-                CVECTOR posStatic(frame->x, frame->y + m_verticalOffset * 0.5f, frame->z);
+                CVECTOR posStatic(group->m_center.x, group->m_center.y + m_verticalOffset * 0.5f, group->m_center.z);
                 m_points[m_pointCount] = posStatic;
             }
             else
             {
                 CVECTOR posAnim;
 
-                float x = frame->matrix[4] * frameScale[1];
-                x = x + frame->matrix[8] * frameScale[2];
-                x = x + frame->matrix[0] * frameScale[0];
-                x = x + frame->matrix[12];
+                float x = group->m_matrix.m[4] * vertexData[1];
+                x = x + group->m_matrix.m[8] * vertexData[2];
+                x = x + group->m_matrix.m[0] * vertexData[0];
+                x = x + group->m_matrix.m[12];
 
-                float y = frame->matrix[5] * frameScale[1];
-                y = y + frame->matrix[1] * frameScale[0];
-                y = y + frame->matrix[9] * frameScale[2];
-                y = y + frame->matrix[13];
+                float y = group->m_matrix.m[5] * vertexData[1];
+                y = y + group->m_matrix.m[1] * vertexData[0];
+                y = y + group->m_matrix.m[9] * vertexData[2];
+                y = y + group->m_matrix.m[13];
                 y = y + m_verticalOffset * 0.5f;
 
-                float z = frame->matrix[6] * frameScale[1];
-                z = z + frame->matrix[2] * frameScale[0];
-                z = z + frame->matrix[10] * frameScale[2];
-                z = z + frame->matrix[14];
+                float z = group->m_matrix.m[6] * vertexData[1];
+                z = z + group->m_matrix.m[2] * vertexData[0];
+                z = z + group->m_matrix.m[10] * vertexData[2];
+                z = z + group->m_matrix.m[14];
 
                 posAnim.x = x;
                 posAnim.y = y;
@@ -209,17 +209,17 @@ long FAKELS_GROUP::Execute(dword delta)
 
     if (m_animated && 0 < m_pointCount)
     {
-        float *frameScale;
-        dword frameAux;
+        float *vertexData;
+        void *triangleData;
 
         for (long i = 0; i < m_pointCount; ++i)
         {
             if (m_pointFrames[i])
             {
-                FGROUP_FRAME *frame = (FGROUP_FRAME *)m_renderer->GetTrack((dword)&frameScale, (dword)&frameAux,
-                                                                           m_model, m_pointFrames[i]);
-                float *matrix = frame->matrix;
-                float *scale = frameScale;
+                GeometryGroup *group = (GeometryGroup *)m_renderer->GetTrack((dword)&vertexData, (dword)&triangleData,
+                                                                             m_model, m_pointFrames[i]);
+                float *matrix = group->m_matrix.m;
+                float *scale = vertexData;
                 CVECTOR pt;
 
                 float x = matrix[4] * scale[1];

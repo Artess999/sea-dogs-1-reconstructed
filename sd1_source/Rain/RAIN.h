@@ -2,6 +2,7 @@
 #define _RAIN_H_
 
 #include "d_types.h"
+#include "camera.h"
 #include "engine_views.h"
 #include "sea_entity.h"
 #include "cvector.h"
@@ -49,12 +50,6 @@ struct RAIN_MESH
     dword unk_18;
 };
 
-struct RAIN_VIEW
-{
-    char pad[0x18];
-    CVECTOR pos;
-};
-
 class RAIN : public GAME_ENTITY
 {
 public:
@@ -84,7 +79,7 @@ public:
     int m_dropCount;
     RAIN_SPLASH m_splashes[1000];
     int m_splashCount;
-    RAIN_VIEW *m_view;
+    ENGINE_CAMERA_RECORD *m_view;
     long m_handle;
     float unk_60C0;
     SEA *m_sea;

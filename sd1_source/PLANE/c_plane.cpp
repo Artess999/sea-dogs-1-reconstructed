@@ -61,8 +61,8 @@ BOOL PLANE::Init(void *api)
     int gameObjCount = (int)m_api->GetEntityCount();
     for (j = 0; j < gameObjCount; ++j)
     {
-        GAME_ENTITY_DESC *gameObj = (GAME_ENTITY_DESC *)m_api->GetEntityByIndex(j);
-        if (gameObj && (gameObj->m_flags & 4))
+        GAME_ENTITY *gameObj = (GAME_ENTITY *)m_api->GetEntityByIndex(j);
+        if (gameObj && (gameObj->m_categoryFlags & 4))
             AddShip((int)gameObj->m_id);
     }
 

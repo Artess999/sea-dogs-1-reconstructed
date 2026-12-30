@@ -8,7 +8,6 @@
 #include "idf_reader.h"
 #include "entity.h"
 #include "game_entity.h"
-#include "game_views.h"
 #include "ship_entity.h"
 #include "player_types.h"
 #include "message.h"

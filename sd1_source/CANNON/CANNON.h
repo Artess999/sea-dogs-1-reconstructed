@@ -9,7 +9,6 @@
 #include "idf.h"
 #include "entity.h"
 #include "game_entity.h"
-#include "game_views.h"
 #include "shot_data.h"
 #include "player_types.h"
 #include "message.h"

@@ -2,8 +2,10 @@
 #define _SHELF_H_
 
 #include "d_types.h"
+#include "camera.h"
 #include "cvector.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -12,25 +14,6 @@ struct SHELF_MESSAGE_0D
 {
     dword reserved;
     char name[1];
-};
-
-struct SHELF_VIEW
-{
-    char pad0[0x18];
-    CVECTOR pos;
-    char pad1[0x04];
-    float yaw;
-};
-
-struct SHELF_ISLAND
-{
-    char pad0[0x110];
-    float x;
-    char pad1[0x04];
-    float z;
-    float rx;
-    char pad2[0x04];
-    float rz;
 };
 
 struct SHELF_VERTEX

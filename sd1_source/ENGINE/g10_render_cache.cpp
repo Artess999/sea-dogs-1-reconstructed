@@ -65,9 +65,9 @@ void ENGINE_LIGHT_CACHE::RealizeNode(G10_LAYER_NODE *node, int, int layerSlot)
         return;
 
     LAYER *layer = g_server.m_layerPtrs[layerIndex];
-    int red = (int)(layer->m_layerData.m_lightR * layer->m_layerData.m_lightScale * 255.0f);
-    int green = (int)(layer->m_layerData.m_lightG * layer->m_layerData.m_lightScale * 255.0f);
-    int blue = (int)(layer->m_layerData.m_lightB * layer->m_layerData.m_lightScale * 255.0f);
+    int red = (int)(layer->m_layerData.m_lightColor.x * layer->m_layerData.m_lightScale * 255.0f);
+    int green = (int)(layer->m_layerData.m_lightColor.y * layer->m_layerData.m_lightScale * 255.0f);
+    int blue = (int)(layer->m_layerData.m_lightColor.z * layer->m_layerData.m_lightScale * 255.0f);
     dword layerColor = (dword)(((red << 8) | green) << 8 | blue);
     color = layerColor;
 
@@ -339,9 +339,9 @@ void ENGINE_LIGHT_CACHE::InitLight(G10_LAYER_NODE *node, int layerSlot)
         return;
 
     LAYER *layer = g_server.m_layerPtrs[layerIndex];
-    int red = (int)(layer->m_layerData.m_lightR * layer->m_layerData.m_lightScale * 255.0f);
-    int green = (int)(layer->m_layerData.m_lightG * layer->m_layerData.m_lightScale * 255.0f);
-    int blue = (int)(layer->m_layerData.m_lightB * layer->m_layerData.m_lightScale * 255.0f);
+    int red = (int)(layer->m_layerData.m_lightColor.x * layer->m_layerData.m_lightScale * 255.0f);
+    int green = (int)(layer->m_layerData.m_lightColor.y * layer->m_layerData.m_lightScale * 255.0f);
+    int blue = (int)(layer->m_layerData.m_lightColor.z * layer->m_layerData.m_lightScale * 255.0f);
     color = (dword)(((red << 8) | green) << 8 | blue);
 
     if ((node->u.f.flags & 2) == 0 || (node->u.f.flags & 0x0C00) == 0)
@@ -360,20 +360,20 @@ void ENGINE_LIGHT_CACHE::InitLight(G10_LAYER_NODE *node, int layerSlot)
         int subCount = cache->GetFrameCount(meshId);
         for (int j = 0; j < subCount; ++j)
         {
-            void *keyBase;
-            void *keyBase2;
-            G04_TRACK *sub = cache->GetTrack(&keyBase, &keyBase2, meshId, j);
+            void *vertexData;
+            void *triangleData;
+            GeometryGroup *sub = cache->GetTrack(&vertexData, &triangleData, meshId, j);
             if ((sub->m_flags & 0x10) == 0)
             {
-                int vertexCount = sub->m_frameBase;
+                int vertexCount = sub->m_vertexCount;
                 if (vertexCount > 0)
                 {
                     for (int k = 0; k < vertexCount; ++k)
                     {
-                        if ((ViewAs<G10_GEOM_VERTEX>(keyBase)[k].color2 & 0x1000000) == 0)
+                        if ((ViewAs<G10_GEOM_VERTEX>(vertexData)[k].color2 & 0x1000000) == 0)
                         {
-                            ViewAs<G10_GEOM_VERTEX>(keyBase)[k].color1 = color;
-                            ViewAs<G10_GEOM_VERTEX>(keyBase)[k].color2 = 0;
+                            ViewAs<G10_GEOM_VERTEX>(vertexData)[k].color1 = color;
+                            ViewAs<G10_GEOM_VERTEX>(vertexData)[k].color2 = 0;
                         }
                     }
                 }

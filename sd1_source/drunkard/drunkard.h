@@ -3,6 +3,7 @@
 
 #include <windows.h>
 #include "d_types.h"
+#include "g04_track.h"
 #include "game_data.h"
 #include "idf_reader.h"
 #include "entity.h"
@@ -57,13 +58,6 @@ struct DRUNKARD_ANIM
     int priority;
 };
 
-struct DRUNKARD_FRAME
-{
-    byte unk_00[0x20];
-    dword flags;
-    char name[4];
-};
-
 class DRUNKARD_MIDDLE : public GAME_ENTITY
 {
 public:
@@ -97,12 +91,12 @@ public:
     byte unk_22454[0x0C];
     GAME_ENTITY *m_target;
     byte unk_22464[0x0C];
-    dword m_trackKeyBase;
-    dword m_trackKeyBase2;
-    DRUNKARD_FRAME *m_btl1[5];
-    DRUNKARD_FRAME *m_btl2[5];
-    DRUNKARD_FRAME *m_mug1[5];
-    DRUNKARD_FRAME *m_mug2[5];
+    dword m_vertexData;
+    dword m_triangleData;
+    GeometryGroup *m_btl1[5];
+    GeometryGroup *m_btl2[5];
+    GeometryGroup *m_mug1[5];
+    GeometryGroup *m_mug2[5];
     int m_btl1Count;
     int m_btl2Count;
     int m_mug1Count;
@@ -132,7 +126,7 @@ public:
     dword unk_2317C;
     byte unk_23180[4];
     dword m_screenSize[2];
-    DRUNKARD_FRAME *m_currentFrame;
+    GeometryGroup *m_currentGroup;
     dword m_active;
     char m_modelName[0x50];
     char m_modelPath[0x50];

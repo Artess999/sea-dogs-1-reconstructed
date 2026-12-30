@@ -32,7 +32,7 @@ public:
     dword m_id;
     dword m_serviceId;
     dword m_flags;
-    long m_handle;
+    long m_texture;
     char pad_014[0x70];
     float m_phase;
     float unk_88;

@@ -112,10 +112,10 @@ long ENGINE_CORE_API::GetFrameCount(dword index)
     return (long)ViewAs<G04_CACHE>(&g_geometryCache)->GetFrameCount((int)index);
 }
 
-long ENGINE_CORE_API::GetTrack(dword outKeyBase, dword outKeyBase2, dword index, dword subIndex)
+long ENGINE_CORE_API::GetTrack(dword outVertices, dword outTriangles, dword index, dword subIndex)
 {
     return (long)ViewAs<G04_CACHE>(&g_geometryCache)
-        ->GetTrack((void **)outKeyBase, (void **)outKeyBase2, (int)index, (int)subIndex);
+        ->GetTrack((void **)outVertices, (void **)outTriangles, (int)index, (int)subIndex);
 }
 
 float ENGINE_CORE_API::GetAnimTime(float indexArg)

@@ -6,7 +6,6 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
-#include "game_views.h"
 
 class TOUCH : public Entity
 {

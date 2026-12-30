@@ -94,24 +94,24 @@ long LINKER::ProcessMessage(LPBYTE pData)
 
 void LINKER::Update()
 {
-    float frameScale;
-    float frameParam;
+    void *vertexData;
+    void *triangleData;
     float x = m_offset.x;
     float y = m_offset.y;
     float z = m_offset.z;
-    LINKER_MATRIX *matrix =
-        (LINKER_MATRIX *)m_service->GetTrack((dword)&frameScale, (dword)&frameParam, (dword)m_texture, m_frameIndex);
+    GeometryGroup *matrix =
+        (GeometryGroup *)m_service->GetTrack((dword)&vertexData, (dword)&triangleData, (dword)m_texture, m_frameIndex);
 
     if (!matrix)
         return;
 
-    x -= matrix->x;
-    y -= matrix->y;
-    z -= matrix->z;
+    x -= matrix->m_matrix.m[12];
+    y -= matrix->m_matrix.m[13];
+    z -= matrix->m_matrix.m[14];
 
-    m_offset.x = x * matrix->m00 + y * matrix->m01 + z * matrix->m02;
-    m_offset.y = x * matrix->m10 + y * matrix->m11 + z * matrix->m12;
-    m_offset.z = x * matrix->m20 + y * matrix->m21 + z * matrix->m22;
+    m_offset.x = x * matrix->m_matrix.m[0] + y * matrix->m_matrix.m[1] + z * matrix->m_matrix.m[2];
+    m_offset.y = x * matrix->m_matrix.m[4] + y * matrix->m_matrix.m[5] + z * matrix->m_matrix.m[6];
+    m_offset.z = x * matrix->m_matrix.m[8] + y * matrix->m_matrix.m[9] + z * matrix->m_matrix.m[10];
 }
 
 long LINKER::Execute(dword delta)
@@ -122,26 +122,26 @@ long LINKER::Execute(dword delta)
     if (m_frameIndex < 0)
         return 0;
 
-    float frameScale;
-    float frameParam;
-    LINKER_MATRIX *matrix =
-        (LINKER_MATRIX *)m_service->GetTrack((dword)&frameScale, (dword)&frameParam, (dword)m_texture, m_frameIndex);
+    void *vertexData;
+    void *triangleData;
+    GeometryGroup *matrix =
+        (GeometryGroup *)m_service->GetTrack((dword)&vertexData, (dword)&triangleData, (dword)m_texture, m_frameIndex);
 
     if (!matrix)
         return 0;
 
     float dot;
 
-    dot = m_offset.y * matrix->m10;
-    dot += m_offset.z * matrix->m20;
-    m_pos.x = dot + m_offset.x * matrix->m00 + matrix->x;
+    dot = m_offset.y * matrix->m_matrix.m[4];
+    dot += m_offset.z * matrix->m_matrix.m[8];
+    m_pos.x = dot + m_offset.x * matrix->m_matrix.m[0] + matrix->m_matrix.m[12];
 
-    dot = m_offset.y * matrix->m11;
-    dot += m_offset.x * matrix->m01;
-    m_pos.y = dot + m_offset.z * matrix->m21 + matrix->y;
+    dot = m_offset.y * matrix->m_matrix.m[5];
+    dot += m_offset.x * matrix->m_matrix.m[1];
+    m_pos.y = dot + m_offset.z * matrix->m_matrix.m[9] + matrix->m_matrix.m[13];
 
-    dot = m_offset.y * matrix->m12;
-    dot += m_offset.x * matrix->m02;
-    m_pos.z = dot + m_offset.z * matrix->m22 + matrix->z;
+    dot = m_offset.y * matrix->m_matrix.m[6];
+    dot += m_offset.x * matrix->m_matrix.m[2];
+    m_pos.z = dot + m_offset.z * matrix->m_matrix.m[10] + matrix->m_matrix.m[14];
     return 1;
 }

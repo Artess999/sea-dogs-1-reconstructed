@@ -29,7 +29,7 @@ class ENGINE_LIGHT_ITEM;
 struct ENGINE_CAMERA_RECORD;
 struct ENGINE_STREAM_PACKET;
 struct ENGINE_SERVER_MESSAGE;
-struct G04_TRACK;
+struct GeometryGroup;
 
 class IEngineHook
 {

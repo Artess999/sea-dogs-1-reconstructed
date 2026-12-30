@@ -151,13 +151,14 @@ long FIRE2::ProcessMessage(LPBYTE pData)
 
         for (long i = 0; i < frameCount; ++i)
         {
-            float frameScale;
-            float frameAux;
-            FIRE2_FRAME *frame = (FIRE2_FRAME *)m_service->GetTrack((dword)&frameScale, (dword)&frameAux, m_handle, i);
+            void *vertexData;
+            void *triangleData;
+            GeometryGroup *group =
+                (GeometryGroup *)m_service->GetTrack((dword)&vertexData, (dword)&triangleData, m_handle, i);
 
-            if (!strcmp(frame->name, "up"))
+            if (strcmp(group->m_name, "up") == 0)
             {
-                m_height = frame->height + 0.025f;
+                m_height = group->m_center.y + 0.025f;
                 break;
             }
         }

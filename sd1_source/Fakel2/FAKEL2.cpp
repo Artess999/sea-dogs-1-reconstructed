@@ -98,16 +98,16 @@ long FAKEL2::Realize(dword, long)
         const float wx = m_matrix[8] * m_scale[2] + m_matrix[4] * m_scale[1] + m_matrix[0] * m_scale[0] + m_matrix[12];
         const float wy = m_matrix[9] * m_scale[2] + m_matrix[5] * m_scale[1] + m_matrix[1] * m_scale[0] + m_matrix[13];
         const float wz = m_matrix[10] * m_scale[2] + m_matrix[6] * m_scale[1] + m_matrix[2] * m_scale[0] + m_matrix[14];
-        FAKEL2_TARGET *target = m_target;
+        GAME_ENTITY *target = m_target;
 
         node->m_scale = 0.2f;
 
-        m_pos.x = node->pos.x =
-            target->m_view[8] * wz + target->m_view[4] * wy + target->m_view[0] * wx + target->m_view[12];
-        m_pos.y = node->pos.y =
-            target->m_view[9] * wz + target->m_view[5] * wy + target->m_view[1] * wx + target->m_view[13];
-        m_pos.z = node->pos.z =
-            target->m_view[10] * wz + target->m_view[6] * wy + target->m_view[2] * wx + target->m_view[14];
+        m_pos.x = node->pos.x = target->m_matrix.m[8] * wz + target->m_matrix.m[4] * wy + target->m_matrix.m[0] * wx
+                                + target->m_matrix.m[12];
+        m_pos.y = node->pos.y = target->m_matrix.m[9] * wz + target->m_matrix.m[5] * wy + target->m_matrix.m[1] * wx
+                                + target->m_matrix.m[13];
+        m_pos.z = node->pos.z = target->m_matrix.m[10] * wz + target->m_matrix.m[6] * wy + target->m_matrix.m[2] * wx
+                                + target->m_matrix.m[14];
     }
 
     CVECTOR pos;
@@ -133,7 +133,7 @@ long FAKEL2::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head;
     CVECTOR pos;
-    dword frameAux;
+    void *triangleData;
     long frameCount;
     long i;
 
@@ -144,21 +144,21 @@ long FAKEL2::ProcessMessage(LPBYTE pData)
 
     if (head.type == MSG_ENGINE_SET_DATA)
     {
-        FAKEL2_FRAME *frame;
+        GeometryGroup *group;
         CVECTOR colour;
 
         unk_170 = 0.25f;
         unk_174 = 0.25f;
-        m_target = (FAKEL2_TARGET *)m_api->GetEntity(((MESSAGE_CURSOR *)pData)->payload.word.word0);
-        frameCount = m_renderService->GetFrameCount(m_target->m_texture);
+        m_target = (GAME_ENTITY *)m_api->GetEntity(((MESSAGE_CURSOR *)pData)->payload.word.word0);
+        frameCount = m_renderService->GetFrameCount(m_target->m_handle);
 
         bool found = false;
         for (i = 0; i < frameCount; ++i)
         {
-            frame =
-                (FAKEL2_FRAME *)m_renderService->GetTrack((dword)&m_scale, (dword)&frameAux, m_target->m_texture, i);
+            group = (GeometryGroup *)m_renderService->GetTrack((dword)&m_scale, (dword)&triangleData,
+                                                               m_target->m_handle, i);
 
-            if (!strcmp(frame->name, "fkl"))
+            if (strcmp(group->m_name, "fkl") == 0)
             {
                 found = true;
                 break;
@@ -167,11 +167,11 @@ long FAKEL2::ProcessMessage(LPBYTE pData)
 
         if (found)
         {
-            m_matrix = frame->matrix;
+            m_matrix = group->m_matrix.m;
 
-            m_pos.x = frame->x;
-            m_pos.y = frame->y;
-            m_pos.z = frame->z;
+            m_pos.x = group->m_center.x;
+            m_pos.y = group->m_center.y;
+            m_pos.z = group->m_center.z;
 
             pos = CVECTOR(m_pos.x, m_pos.y, m_pos.z);
 

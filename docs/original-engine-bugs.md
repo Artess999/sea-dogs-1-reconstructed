@@ -940,3 +940,18 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   non-standard green mask (likely a typo in the original constant); exact
   display/recording impact depends on whether the descriptor is consumed after
   this write. Preserved verbatim to match `ref/`.
+
+### 52. Unbounded `_strcmpi` on 4-byte `GeometryGroup::m_name` tag (`Blood`, `0x100012a0`)
+
+- Source: `sd1_source/Blood/BLOOD.cpp:122`, `BLOOD::Spawn`:
+  `if (_strcmpi(group->m_name, "sab2") == 0)`.
+- Reference `ref/rea/ida/Blood/asm/100012A0.asm` at `0x1000131e..0x10001331`:
+  `lea ecx, [esi+24h]`; `push offset String2 ; "sab2"`; `push ecx`; `call __strcmpi`;
+  `add esp, 8`; `test eax, eax`; `jnz loc_100015A5`.
+- `GeometryGroup::m_name` is a 4-byte tag at `+0x24`; adjacent data starts at `+0x28`
+  (material fields). The unbounded `_strcmpi` compares beyond the 4-byte field when the first
+  four bytes match `"sab2"`, reading a potential 5th byte outside `m_name` and relying on the
+  following byte being NUL to report equality. This is an out-of-bounds read / undefined
+  behaviour in the original code and can miss a matching tag when the adjacent byte is not zero.
+- Reconstruction status: preserved verbatim by explicit user decision (original `_strcmpi`
+  behaviour restored; `BLOOD::Spawn` reccmp matching 0.909524, Blood 99.13%).

@@ -37,9 +37,9 @@ long MAKE_LIGHT::ProcessMessage(LPBYTE pData)
     long count;
     long i;
     long target;
-    float frameScale;
-    float frameParam;
-    MAKE_LIGHT_FRAME *frame;
+    void *vertexData;
+    void *triangleData;
+    GeometryGroup *group;
     char frameName[MAX_PATH];
 
     if (!pData)
@@ -56,21 +56,21 @@ long MAKE_LIGHT::ProcessMessage(LPBYTE pData)
 
         for (i = 0; i < count; ++i)
         {
-            frame = (MAKE_LIGHT_FRAME *)m_renderService->GetTrack((dword)&frameScale, (dword)&frameParam, target, i);
+            group = (GeometryGroup *)m_renderService->GetTrack((dword)&vertexData, (dword)&triangleData, target, i);
 
-            if (frame->flags & 0x40)
+            if (group->m_flags & 0x40)
                 continue;
 
-            memcpy(frameName, frame->name, 3);
+            memcpy(frameName, group->m_name, 3);
             frameName[2] = 0;
 
             if (strcmp(frameName, "lm") == 0)
             {
                 m_entries[m_entryIndex].effect = m_api->CreateEntityDefault("fakel", 0x27, 0);
                 VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_ENGINE_SET_DATA, m_entries[m_entryIndex].effect, 0, "fff",
-                                            frame->pos.x, frame->pos.y, frame->pos.z);
+                                            group->m_center.x, group->m_center.y, group->m_center.z);
 
-                if (frame->name[2] == 'l')
+                if (group->m_name[2] == 'l')
                 {
                     m_entries[m_entryIndex].light = m_renderService->AddLight();
                     if (m_entries[m_entryIndex].light >= 0)
@@ -79,7 +79,7 @@ long MAKE_LIGHT::ProcessMessage(LPBYTE pData)
 
                         node->m_exponent = 1.8f;
                         node->m_scale = 0.3f;
-                        node->pos = frame->pos;
+                        node->pos = group->m_center;
 
                         CVECTOR colour;
                         colour.x = 0.9f;
@@ -89,7 +89,7 @@ long MAKE_LIGHT::ProcessMessage(LPBYTE pData)
                     }
                 }
 
-                if (frame->name[3] == 'x')
+                if (group->m_name[3] == 'x')
                 {
                     m_entryIndex++;
                     if (m_entryIndex >= 64)
@@ -97,7 +97,7 @@ long MAKE_LIGHT::ProcessMessage(LPBYTE pData)
 
                     m_entries[m_entryIndex].effect = m_api->CreateEntityDefault("fly", 0x27, 0);
                     VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_ENGINE_SET_DATA, m_entries[m_entryIndex].effect, 0, "fff",
-                                                frame->pos.x, frame->pos.y, frame->pos.z);
+                                                group->m_center.x, group->m_center.y, group->m_center.z);
                 }
 
                 m_entryIndex++;

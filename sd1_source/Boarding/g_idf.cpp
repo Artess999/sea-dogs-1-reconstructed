@@ -220,30 +220,36 @@ void CBOARDING_HOOK::SetRotation(float x, float y, float z)
     m_entity->m_dir.z = z;
 }
 
+enum GeometryGroupNameTag
+{
+    GEOMETRY_GROUP_NAME_SAB1 = 0x31626173,
+    GEOMETRY_GROUP_NAME_SAB2 = 0x32626173
+};
+
 void CBOARDING_HOOK::ToggleSwords(char side)
 {
-    dword outDataA;
-    dword outDataB;
+    dword vertexData;
+    dword triangleData;
     int count = (int)m_service->GetFrameCount((dword)m_entity->m_handle);
     for (int i = 0; i < count; ++i)
     {
-        BRD_ATTACH_ITEM *item =
-            (BRD_ATTACH_ITEM *)m_service->GetTrack((dword)&outDataA, (dword)&outDataB, (dword)m_entity->m_handle, i);
+        GeometryGroup *item = (GeometryGroup *)m_service->GetTrack((dword)&vertexData, (dword)&triangleData,
+                                                                   (dword)m_entity->m_handle, i);
         if (item)
         {
             if (side)
             {
-                if (item->tag == 0x31626173)
-                    item->flags |= 2;
-                if (item->tag == 0x32626173)
-                    item->flags &= ~2u;
+                if (item->NameTag() == GEOMETRY_GROUP_NAME_SAB1)
+                    item->m_flags |= 2;
+                if (item->NameTag() == GEOMETRY_GROUP_NAME_SAB2)
+                    item->m_flags &= ~2u;
             }
             else
             {
-                if (item->tag == 0x31626173)
-                    item->flags &= ~2u;
-                if (item->tag == 0x32626173)
-                    item->flags |= 2;
+                if (item->NameTag() == GEOMETRY_GROUP_NAME_SAB1)
+                    item->m_flags &= ~2u;
+                if (item->NameTag() == GEOMETRY_GROUP_NAME_SAB2)
+                    item->m_flags |= 2;
             }
         }
     }

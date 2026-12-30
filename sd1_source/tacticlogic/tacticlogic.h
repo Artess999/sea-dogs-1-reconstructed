@@ -6,6 +6,7 @@
 #include "idf.h"
 #include "entity.h"
 #include "entity_base.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -13,7 +14,6 @@
 
 #include "idf_reader.h"
 #include "engine_config.h"
-#include "game_views.h"
 #include "player_types.h"
 #include "game_date.h"
 #include "ui_globals.h"

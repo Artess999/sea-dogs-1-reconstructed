@@ -6,7 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "d_types.h"
+#include "g04_track.h"
 #include "camera.h"
+#include "layer_data.h"
 #include "cvector.h"
 #include "face.h"
 #include "idf_reader.h"
@@ -89,32 +91,6 @@ enum BRD_ACTION_ID
     BRD_ACTION_BLOCK_3 = 0x6F,
     BRD_ACTION_BLOCK_4 = 0x70,
     BRD_ACTION_TO_ATTACK_POS = 0x82
-};
-
-struct BRD_ATTACH_ITEM
-{
-    int m_count;
-    int m_unk_04;
-    int m_frameBase;
-    int m_keyOffset;
-    float m_radius;
-    float m_centerX;
-    float m_centerY;
-    float m_centerZ;
-    dword flags;
-    dword tag;
-};
-
-struct BRD_VIEW_STATE
-{
-    dword unk_00;
-    byte *m_alphaRamp;
-    dword m_depthAlphaScale;
-    dword m_lightScale;
-    dword m_lightR;
-    dword m_lightG;
-    dword m_lightB;
-    dword m_fogColor;
 };
 
 class CBOARDING_HOOK
@@ -405,7 +381,7 @@ public:
     CBOARDING_HUD m_hudLeft;
     CBOARDING_HUD m_hudRight;
     PLAYER *m_rival;
-    BRD_VIEW_STATE m_viewSave;
+    LAYER_DATA m_viewSave;
     byte m_savedViewChar;
     byte m_restoreView;
     byte pad_7EA[2];

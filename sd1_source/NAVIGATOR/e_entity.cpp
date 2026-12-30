@@ -128,8 +128,8 @@ BOOL NAVIGATOR::Init(void *api)
         int count = (int)m_api->GetEntityCount();
         for (i = 0; i < count; ++i)
         {
-            GAME_ENTITY_DESC *desc = (GAME_ENTITY_DESC *)m_api->GetEntityByIndex((dword)i);
-            if (desc && (desc->m_flags & 0xC))
+            GAME_ENTITY *desc = (GAME_ENTITY *)m_api->GetEntityByIndex((dword)i);
+            if (desc && (desc->m_categoryFlags & 0xC))
                 AddTarget((int)desc->m_id);
         }
     }

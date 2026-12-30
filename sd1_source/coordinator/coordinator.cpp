@@ -3,6 +3,7 @@
 #include "cvector.h"
 #include <math.h>
 #include <string.h>
+#include "layer_data.h"
 #include "coordinator.h"
 #include "message_cursor.h"
 
@@ -90,13 +91,13 @@ long COORDINATOR::Execute(dword delta)
 
     if (m_dirty)
     {
-        COORDINATOR_STATE *paletteState = (COORDINATOR_STATE *)m_service->GetLayerData();
+        LAYER_DATA *paletteState = (LAYER_DATA *)m_service->GetLayerData();
         byte *paletteBytes = m_texbuf;
         double level = 255.0;
         double decay;
 
-        paletteState->unk_00 = 0;
-        paletteState->m_palette = paletteBytes;
+        paletteState->m_unk_00 = 0;
+        paletteState->m_alphaRamp = paletteBytes;
         paletteState->m_fogColor = m_ints[2];
         paletteState->m_depthAlphaScale = 256.0f;
 

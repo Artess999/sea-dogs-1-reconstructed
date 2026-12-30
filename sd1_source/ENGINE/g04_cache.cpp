@@ -31,7 +31,7 @@ int G04_CACHE::GetFrameCount(int index)
     return m_records[index].m_frames[m_records[index].m_animIndex]->m_count;
 }
 
-G04_TRACK *G04_CACHE::GetTrack(void **outKeyBase, void **outKeyBase2, int index, int subIndex)
+GeometryGroup *G04_CACHE::GetTrack(void **outVertices, void **outTriangles, int index, int subIndex)
 {
     if (index < 0 || index >= m_records[0].m_headerMax)
         return 0;
@@ -42,10 +42,10 @@ G04_TRACK *G04_CACHE::GetTrack(void **outKeyBase, void **outKeyBase2, int index,
     if (subIndex >= set->m_count)
         return 0;
 
-    G04_TRACK *track = set->m_tracks[subIndex];
-    *outKeyBase = (void *)&track->m_keyData[0];
-    *outKeyBase2 = (void *)&track->m_keyData[40 * track->m_frameBase];
-    return track;
+    GeometryGroup *group = set->m_tracks[subIndex];
+    *outVertices = (void *)&group->m_vertices[0];
+    *outTriangles = (void *)group->GetTriangles();
+    return group;
 }
 
 int G04_CACHE::GetAnimIndex(int index)
@@ -89,15 +89,14 @@ double G04_CACHE::ComputeAnimation(int index, float time)
 
     for (int i = 0; i < m_records[index].m_frames[m_records[index].m_animIndex]->m_count; ++i)
     {
-        G04_TRACK *track = m_records[index].m_frames[m_records[index].m_animIndex]->m_tracks[i];
-        if (time >= g_d_zero && track->m_count - 2 >= time)
+        GeometryGroup *group = m_records[index].m_frames[m_records[index].m_animIndex]->m_tracks[i];
+        if (time >= g_d_zero && group->m_count - 2 >= time)
         {
-            byte *frameBase = track->m_keyData + 40 * track->m_frameBase;
+            GeometryTriangleIndices *triangleBase = group->GetTriangles();
             double frameValue = floor(record->m_animTime);
             float blend = record->m_animTime - frameValue;
             int frame = (int)frameValue;
-            G04_KEYFRAME *key = reinterpret_cast<G04_KEYFRAME *>(
-                frameBase + 6 * track->m_keyOffset) + frame;
+            G04_KEYFRAME *key = reinterpret_cast<G04_KEYFRAME *>(triangleBase + group->m_triangleCount) + frame;
 
             CVECTOR rot;
             CVECTOR drot;
@@ -136,21 +135,21 @@ double G04_CACHE::ComputeAnimation(int index, float time)
 
             float sZsX = sZ * sX;
 
-            track->m_matrix.m00 = -(sZsX * sY + cZ * cY);
+            group->m_matrix.m00 = -(sZsX * sY + cZ * cY);
             float cZsX = cZ * sX;
-            track->m_matrix.m10 = sZ * cY - cZsX * sY;
-            track->m_matrix.m20 = -(cX * sY);
-            track->m_matrix.m01 = sZ * cX;
-            track->m_matrix.m11 = cZ * cX;
-            track->m_matrix.m21 = -sX;
-            track->m_matrix.m02 = sZsX * cY - cZ * sY;
+            group->m_matrix.m10 = sZ * cY - cZsX * sY;
+            group->m_matrix.m20 = -(cX * sY);
+            group->m_matrix.m01 = sZ * cX;
+            group->m_matrix.m11 = cZ * cX;
+            group->m_matrix.m21 = -sX;
+            group->m_matrix.m02 = sZsX * cY - cZ * sY;
             g_animationUpdateCount++;
-            track->m_matrix.m12 = cZsX * cY + sZ * sY;
-            track->m_matrix.m22 = cX * cY;
+            group->m_matrix.m12 = cZsX * cY + sZ * sY;
+            group->m_matrix.m22 = cX * cY;
 
-            track->m_matrix.m30 = -key[0].m_pos.x - (key[1].m_pos.x - key[0].m_pos.x) * blend;
-            track->m_matrix.m31 = (key[1].m_pos.y - key[0].m_pos.y) * blend + key[0].m_pos.y;
-            track->m_matrix.m32 = (key[1].m_pos.z - key[0].m_pos.z) * blend + key[0].m_pos.z;
+            group->m_matrix.m30 = -key[0].m_pos.x - (key[1].m_pos.x - key[0].m_pos.x) * blend;
+            group->m_matrix.m31 = (key[1].m_pos.y - key[0].m_pos.y) * blend + key[0].m_pos.y;
+            group->m_matrix.m32 = (key[1].m_pos.z - key[0].m_pos.z) * blend + key[0].m_pos.z;
         }
     }
     return (double)anim->m_length;

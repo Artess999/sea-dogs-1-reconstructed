@@ -185,8 +185,8 @@ long MAN::ProcessMessage(LPBYTE pData)
             m_sab2Count = 0;
             for (int segmentIndex = 0; segmentIndex < (int)segmentCount; ++segmentIndex)
             {
-                MAN_SEGMENT *segment = (MAN_SEGMENT *)m_meshService->GetTrack(
-                    (dword)&m_segmentPoints, (dword)&m_segmentOther, m_model->m_handle, (dword)segmentIndex);
+                GeometryGroup *segment = (GeometryGroup *)m_meshService->GetTrack(
+                    (dword)&m_vertexData, (dword)&m_triangleData, m_model->m_handle, (dword)segmentIndex);
                 m_currentSegment = segment;
                 memcpy(m_modelFileName, segment->m_name, 4);
                 m_modelFileName[4] = 0;

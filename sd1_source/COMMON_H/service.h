@@ -190,7 +190,7 @@ public:
     virtual long CheckObjectState(dword, dword, dword);
     virtual float GetBounds(dword handle, float *outA, float *outB);
     virtual long GetFrameCount(dword index);
-    virtual long GetTrack(dword outKeyBase, dword outKeyBase2, dword index, dword subIndex);
+    virtual long GetTrack(dword outVertices, dword outTriangles, dword index, dword subIndex);
     virtual float GetAnimTime(float indexArg);
     virtual float ComputeAnimation(dword index, float time);
     virtual long GetAnimIndex(dword index);
