@@ -188,3 +188,8 @@ table, 3 dwords), `0x10001370` (its 9-byte index table) and `0x10005008`
 `0x10001000..0x10001700` as padding/data except one 1-byte `unclassified`
 span at `0x1000136b`, which is the tail of the `ProcessMessage` jump table
 (`0x10001364 + 7`) — a switch table, not a body.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `TOOLS_LAUNCHER.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

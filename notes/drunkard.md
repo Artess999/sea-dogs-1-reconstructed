@@ -318,3 +318,8 @@ Reccmp --nolib: Accuracy **99.84%**, Progress **99.84%**, Implemented **28/28**;
 - `DRUNKARD::LoadAnimSet` (A13): removed `candidateName` +45 cursor; compares
   `animNames[animIndex]` directly.
 - Build: drunkard analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `b_drunkard.cpp`, `d_file.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

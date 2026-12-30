@@ -91,7 +91,7 @@ static __inline int NavFloatBits(float value)
 
 void NAVIGATOR::BuildQuad(NAV_QUAD_RECT rect, D3D_TLVERTEX *verts)
 {
-    memset(verts, 0, 0xC0);
+    memset(verts, 0, sizeof(*verts) * 6);
     for (int i = 0; i < 6; ++i)
     {
         verts[i].color = 0x00FFFFFF;
@@ -127,7 +127,7 @@ void NAVIGATOR::BuildQuad(NAV_QUAD_RECT rect, D3D_TLVERTEX *verts)
 
 void NAVIGATOR::BuildQuadColor(NAV_QUAD_RECT rect, NAV_QUAD_UV uv, D3D_TLVERTEX *verts)
 {
-    memset(verts, 0, 0xC0);
+    memset(verts, 0, sizeof(*verts) * 6);
     for (int i = 0; i < 6; ++i)
     {
         verts[i].color = 0x00FFFFFF;
@@ -163,7 +163,7 @@ void NAVIGATOR::BuildQuadColor(NAV_QUAD_RECT rect, NAV_QUAD_UV uv, D3D_TLVERTEX 
 
 void NAVIGATOR::BuildQuadU(NAV_QUAD_RECT rect, NAV_QUAD_UV uv, D3D_TLVERTEX *verts, float clipX)
 {
-    memset(verts, 0, 0xC0);
+    memset(verts, 0, sizeof(*verts) * 6);
     for (int i = 0; i < 6; ++i)
     {
         verts[i].color = 0x00FFFFFF;
@@ -204,7 +204,7 @@ void NAVIGATOR::BuildQuadU(NAV_QUAD_RECT rect, NAV_QUAD_UV uv, D3D_TLVERTEX *ver
 
 void NAVIGATOR::BuildQuadU2(NAV_QUAD_RECT rect, NAV_QUAD_UV uv, D3D_TLVERTEX *verts, float clipX)
 {
-    memset(verts, 0, 0xC0);
+    memset(verts, 0, sizeof(*verts) * 6);
     for (int i = 0; i < 6; ++i)
     {
         verts[i].color = 0x00FFFFFF;
@@ -245,7 +245,7 @@ void NAVIGATOR::BuildQuadU2(NAV_QUAD_RECT rect, NAV_QUAD_UV uv, D3D_TLVERTEX *ve
 
 void NAVIGATOR::BuildQuadRot(NAV_QUAD_RECT rect, NAV_QUAD_UV uv, D3D_TLVERTEX *verts, int clipY)
 {
-    memset(verts, 0, 0xC0);
+    memset(verts, 0, sizeof(*verts) * 6);
     for (int i = 0; i < 6; ++i)
     {
         verts[i].color = 0x00FFFFFF;
@@ -300,7 +300,7 @@ void NAVIGATOR::BuildRotatedQuad(NAV_QUAD_BASE rect, float offsetX, float offset
     vs[1] = 0.0f;
     vs[2] = 1.0f;
     vs[3] = 1.0f;
-    memset(verts, 0, 0xC0);
+    memset(verts, 0, sizeof(*verts) * 6);
     xs[0] = rect.originX - halfWidth;
     xs[1] = rect.width - halfWidth;
     xs[2] = rect.width - halfWidth;
@@ -330,7 +330,7 @@ void NAVIGATOR::BuildRotatedQuad(NAV_QUAD_BASE rect, float offsetX, float offset
         verts[i].u = us[i];
         verts[i].v = vs[i];
     }
-    memcpy(&verts[4], &verts[0], 0x20);
+    memcpy(&verts[4], &verts[0], sizeof(*verts));
 }
 
 int NAVIGATOR::UpdateCompassUV(int id, void *, float scale)
@@ -343,7 +343,7 @@ int NAVIGATOR::UpdateCompassUV(int id, void *, float scale)
     double ang = (double)e->m_value[4] + 3.141592653589793;
     float cosScaled = (float)(cos(ang) * scale);
     float sinScaled = (float)(sin(ang) * scale);
-    for (int i = 0; i < 84; ++i)
+    for (int i = 0; i < NAVIGATOR_COMPASS_VERTEX_COUNT; ++i)
     {
         float du = m_map.m_compassSrc[i].u - 0.5f;
         float negDu = -du;
@@ -364,7 +364,7 @@ int NAVIGATOR::RotateCompassUV(int id, void *)
     double ang = (double)e->m_value[4] + 3.141592653589793;
     float cosAngle = (float)cos(ang);
     float sinAngle = (float)sin(ang);
-    for (int i = 0; i < 84; ++i)
+    for (int i = 0; i < NAVIGATOR_COMPASS_VERTEX_COUNT; ++i)
     {
         float du = m_map.m_compassSrc[i].u - 0.5f;
         float negDu = -du;

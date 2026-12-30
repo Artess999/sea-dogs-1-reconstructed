@@ -244,9 +244,9 @@ int LCORE::LoadMain(char *logic_name, char *sub_name)
         VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, MSG_ENGINE_SET_DATA, coreInterface->GetSelectedEntityId(), 0,
                                             0);
         VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, MSG_CORE_SET_PREVIOUS_LOCATION, m_slots[m_mode].window, 0,
-                                            "s", 72, &m_prevLocation);
-        VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, MSG_CORE_LOAD_LOCATION, m_slots[m_mode].window, 0, "s", 72,
-                                            &m_location);
+                                            "s", sizeof(m_prevLocation), &m_prevLocation);
+        VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, MSG_CORE_LOAD_LOCATION, m_slots[m_mode].window, 0, "s",
+                                            sizeof(m_location), &m_location);
         if (m_interfaceDataSize > 0)
             VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, MSG_CORE_SET_INTERFACE_DATA, m_slots[m_mode].window, 0,
                                                 "s", m_interfaceDataSize, m_interfaceData);
@@ -445,11 +445,12 @@ int LCORE::LoadCharacters()
                     {
                         uiNode->m_owner = m_players[playerIdx];
                         iface->Send_Message(MSG_CORE_BIND_CHARACTER_NODE, iface->GetSelectedEntityId(), 0, "lss",
-                                            uiNode->m_owner->GetNodeHandle(), 12, zeroArgBlock, 12, zeroArgBlock);
+                                            uiNode->m_owner->GetNodeHandle(), sizeof(zeroArgBlock), zeroArgBlock,
+                                            sizeof(zeroArgBlock), zeroArgBlock);
                     }
                 }
-                iface->Send_Message(MSG_NAVIGATOR_UPDATE_COMBAT, iface->GetSelectedEntityId(), m_id, "s", 12,
-                                    zeroArgBlock);
+                iface->Send_Message(MSG_NAVIGATOR_UPDATE_COMBAT, iface->GetSelectedEntityId(), m_id, "s",
+                                    sizeof(zeroArgBlock), zeroArgBlock);
                 return 1;
             }
         }
@@ -474,8 +475,8 @@ int LCORE::LoadCharacters()
                 g_coreTable.chars[playerIdx].player->m_pointers.m_pMarqueStates = &g_marqueStates[0];
                 g_coreTable.chars[playerIdx].player->m_pointers.m_pWorldTable = &g_worldTable.count;
                 iface->Send_Message(MSG_CORE_BIND_CHARACTER_NODE, iface->GetSelectedEntityId(), 0, "lss",
-                                    g_coreTable.chars[playerIdx].player->GetNodeHandle(), 12, zeroArgBlock, 12,
-                                    zeroArgBlock);
+                                    g_coreTable.chars[playerIdx].player->GetNodeHandle(), sizeof(zeroArgBlock),
+                                    zeroArgBlock, sizeof(zeroArgBlock), zeroArgBlock);
                 iface->Send_Message(MSG_ENGINE_SET_DATA, eventId, 0, "f", 0);
                 coreDataNode = uiNode;
                 memcpy(coreDataNode->data, g_coreTable.chars[playerIdx].data,
@@ -495,7 +496,8 @@ int LCORE::LoadCharacters()
                                         0, 0);
                 }
             }
-            iface->Send_Message(MSG_NAVIGATOR_UPDATE_COMBAT, iface->GetSelectedEntityId(), m_id, "s", 12, zeroArgBlock);
+            iface->Send_Message(MSG_NAVIGATOR_UPDATE_COMBAT, iface->GetSelectedEntityId(), m_id, "s",
+                                sizeof(zeroArgBlock), zeroArgBlock);
             iface->SetCameraVectors(0, &g_coreTable.world.m_vecA, &g_coreTable.world.m_vecB);
             worldInfo = (ENGINE_CAMERA_RECORD *)iface->GetCamera(0);
             if (worldInfo)
@@ -540,13 +542,15 @@ int LCORE::LoadCharacters()
                     continue;
                 uiNode->m_owner = g_townRecords[playerIdx].player;
                 iface->Send_Message(MSG_CORE_BIND_CHARACTER_NODE, iface->GetSelectedEntityId(), 0, "lss",
-                                    uiNode->m_owner->GetNodeHandle(), 12, zeroArgBlock, 12, zeroArgBlock);
+                                    uiNode->m_owner->GetNodeHandle(), sizeof(zeroArgBlock), zeroArgBlock,
+                                    sizeof(zeroArgBlock), zeroArgBlock);
                 iface->Send_Message(MSG_ENGINE_SET_DATA, eventId, 0, "f", 0);
                 branchTemp = uiNode;
                 memcpy(branchTemp->data, g_townRecords[playerIdx].data, sizeof(g_townRecords[playerIdx].data));
                 iface->Send_Message(MSG_ENGINE_REFRESH_ENTITY, eventId, 0, 0);
             }
-            iface->Send_Message(MSG_NAVIGATOR_UPDATE_COMBAT, iface->GetSelectedEntityId(), m_id, "s", 12, zeroArgBlock);
+            iface->Send_Message(MSG_NAVIGATOR_UPDATE_COMBAT, iface->GetSelectedEntityId(), m_id, "s",
+                                sizeof(zeroArgBlock), zeroArgBlock);
             iface->SetCameraVectors(0, &g_townWorldBlock.m_vecA, &g_townWorldBlock.m_vecB);
             worldInfo = (ENGINE_CAMERA_RECORD *)iface->GetCamera(0);
             if (worldInfo)

@@ -307,7 +307,7 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
             {
                 sprintf(source, "%d %s", g_player->m_date.m_time.m_day, g_monthTable[g_player->m_date.m_time.m_month]);
                 m_editTime->SetText(source);
-                memcpy(&m_cachedSeconds, &g_player->m_date.m_time.m_milliseconds, 6 * sizeof(int));
+                memcpy(&m_cachedSeconds, &g_player->m_date.m_time.m_milliseconds, sizeof(g_player->m_date.m_time));
             }
         }
 
@@ -338,7 +338,7 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
                         (unsigned)(unsigned)g_player->m_date.m_time.m_hour >= 12 ? "pm" : "am");
             }
             m_editTime->SetText(source);
-            memcpy(&m_cachedSeconds, &g_player->m_date.m_time.m_milliseconds, 6 * sizeof(int));
+            memcpy(&m_cachedSeconds, &g_player->m_date.m_time.m_milliseconds, sizeof(g_player->m_date.m_time));
         }
 
         if (m_messageDelay == 0)

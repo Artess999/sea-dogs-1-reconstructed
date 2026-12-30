@@ -117,3 +117,8 @@ slot-5 jump table: the table starts at `0x100018e4` and its 7 dwords end at
 `0x100014cd`, `0x1000150b`, `0x100015cb`, `0x10001644`, `0x1000165c`,
 `0x100018d3`) and mid-function branch targets inside `ProcessMessage` /
 `Init` / slot 5. Not a missed method.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `WS_VMENU.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

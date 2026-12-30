@@ -198,8 +198,8 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
                 }
             }
             if (m_map.m_skyEvent.m_nationA >= 0 && m_map.m_skyEvent.m_state >= 0)
-                m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)g_fantomId, -1, "ls", (dword)m_ui.m_currentShip, 232,
-                                    &m_map.m_skyEvent);
+                m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)g_fantomId, -1, "ls", (dword)m_ui.m_currentShip,
+                                    sizeof(m_map.m_skyEvent), &m_map.m_skyEvent);
             UpdateGame(combat);
             if (m_ui.m_currentShip)
             {

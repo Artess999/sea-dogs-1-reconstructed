@@ -66,7 +66,7 @@ LOCALIZED_PATH::~LOCALIZED_PATH()
 
 LOCALIZED_PATH::LOCALIZED_PATH(const char *sub, const char *logic, const char *lang)
 {
-    GetCurrentDirectoryA(0xFF, m_dir);
+    GetCurrentDirectoryA(sizeof(m_dir) - 1, m_dir);
     strcat(m_dir, "\\");
 
     if (logic)
@@ -116,7 +116,7 @@ void LOCALIZED_PATH::ResolveIni(char *source)
                 cursor = 0;
             }
             returned[0] = 0;
-            GetPrivateProfileStringA("main", keyName, Default.m_iniDefault, returned, 0x400, m_ini);
+            GetPrivateProfileStringA("main", keyName, Default.m_iniDefault, returned, sizeof(returned), m_ini);
             strcat(destination, returned);
             marker = FindMarker(cursor, "#");
         } while (marker);

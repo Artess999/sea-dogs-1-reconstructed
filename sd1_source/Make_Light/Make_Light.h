@@ -24,7 +24,7 @@ class MAKE_LIGHT : public GAME_ENTITY
 public:
     virtual ~MAKE_LIGHT()
     {
-        for (int i = 0; i < 64; ++i)
+        for (int i = 0; i < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++i)
         {
             if (m_entries[i].light >= 0)
                 m_renderService->RemoveLight(m_entries[i].light);

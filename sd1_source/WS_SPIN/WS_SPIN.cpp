@@ -82,15 +82,15 @@ void WS_SPIN::Layout()
     {
         buttonRect = m_rect;
         buttonRect.right = (m_rect.bottom - m_rect.top) + buttonRect.left;
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_btnLeft, m_id, "s", 0x10, &buttonRect);
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_btnLeft, m_id, "s", 2, "<");
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_btnLeft, m_id, "s", sizeof(RECT_F), &buttonRect);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_btnLeft, m_id, "s", sizeof("<"), "<");
 
         editRect.left = buttonRect.right + 0.00125f;
 
         buttonRect = m_rect;
         buttonRect.left = buttonRect.right - (m_rect.bottom - m_rect.top);
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_btnRight, m_id, "s", 0x10, &buttonRect);
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_btnRight, m_id, "s", 2, ">");
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_btnRight, m_id, "s", sizeof(RECT_F), &buttonRect);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_btnRight, m_id, "s", sizeof(">"), ">");
 
         editRect.right = buttonRect.left - 0.00125f;
     }
@@ -99,21 +99,21 @@ void WS_SPIN::Layout()
     {
         buttonRect = m_rect;
         buttonRect.bottom = (m_rect.right - m_rect.left) + buttonRect.top;
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_btnLeft, m_id, "s", 0x10, &buttonRect);
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_btnLeft, m_id, "s", 2, "^");
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_btnLeft, m_id, "s", sizeof(RECT_F), &buttonRect);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_btnLeft, m_id, "s", sizeof("^"), "^");
 
         editRect.top = buttonRect.bottom + 0.00125f;
 
         buttonRect = m_rect;
         buttonRect.top = buttonRect.bottom - (m_rect.right - m_rect.left);
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_btnRight, m_id, "s", 0x10, &buttonRect);
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_btnLeft, m_id, "s", 2, "&");
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_btnRight, m_id, "s", sizeof(RECT_F), &buttonRect);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_btnLeft, m_id, "s", sizeof("&"), "&");
 
         editRect.bottom = buttonRect.top + 0.00125f;
     }
 
     if ((long)m_edit > 0)
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, (dword)m_edit, -1, "s", 0x10, &editRect);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, (dword)m_edit, -1, "s", sizeof(RECT_F), &editRect);
 }
 
 long WS_SPIN::ProcessMessage(LPBYTE pData)

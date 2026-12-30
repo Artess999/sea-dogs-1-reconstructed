@@ -124,7 +124,7 @@ int __fastcall MapParseFormat(const char *app, const char *key, int surface, voi
     if (!out)
         return 0;
     formatBlock = (UI_FORMAT_BLOCK *)out;
-    memset(formatBlock, 0, 0x1D0);
+    memset(formatBlock, 0, sizeof(UI_FORMAT_BLOCK));
     formatBlock->surfaces[0] = -1234;
 
     layout = g_path->GetKey(app, key);
@@ -371,7 +371,7 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
     copyCaption2 = options & 0x80000;
     if (copyCaption2)
         strcpy(savedCaption, formatBlock->head.button.caption2);
-    memset(formatBlock, 0, 0x1D0);
+    memset(formatBlock, 0, sizeof(UI_FORMAT_BLOCK));
 
     fileName[0] = 0;
     colors[0] = 48639;

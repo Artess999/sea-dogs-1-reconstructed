@@ -88,7 +88,7 @@ void CLogBook::Init()
         m_editPage2->SetInputEnabled(0);
 
         STATUS_CreateText("LogBook", "title0", m_backgroundSurface, &m_titles[0]);
-        for (int j = 1; j < 0x40; ++j)
+        for (int j = 1; j < (int)(sizeof(m_titles) / sizeof(m_titles[0])); ++j)
         {
             sprintf(buffer, "title%d", j);
             if (!STATUS_CreateText("LogBook", buffer, m_backgroundSurface, &m_titles[j]))

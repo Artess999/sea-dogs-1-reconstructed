@@ -56,7 +56,7 @@ WSPOPUP_FONT::~WSPOPUP_FONT()
 int __fastcall WSPopupFontInit(void *api2d)
 {
     g_fontApi2d = api2d;
-    for (int glyphIndex = 0; glyphIndex < 0x400; ++glyphIndex)
+    for (int glyphIndex = 0; glyphIndex < (int)(sizeof(g_fontTable) / sizeof(g_fontTable[0])); ++glyphIndex)
         g_fontTable[glyphIndex] = -1234;
     return -1234;
 }

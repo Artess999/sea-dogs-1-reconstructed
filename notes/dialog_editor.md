@@ -175,3 +175,8 @@ start, 0 interior-only, documented-unannotated 0, `gap-unexplained: 0`
 (`0x10001a30` and above); the module range `0x10001000..0x1000191f` has no
 span of class `code` or `unclassified` and no strong structure-only start. All
 13 module bodies carry `FUNCTION` markers on their real starts.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `DIALOG_EDITOR.cpp`, `DIALOG_EDITOR_TU2.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

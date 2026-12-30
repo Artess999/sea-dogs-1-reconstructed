@@ -10,7 +10,7 @@
 
 ENGINE_FONT_DATA *ENGINE_FONT_MANAGER::GetFont(int index)
 {
-    if (index < 0 || index >= 0x100)
+    if (index < 0 || index >= (int)(sizeof(m_fonts) / sizeof(m_fonts[0])))
         return 0;
     return m_fonts[index];
 }
@@ -22,7 +22,7 @@ int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
     if (!fileName)
         return INVALID_FONT;
 
-    for (int i = 0; i < 0x100; ++i)
+    for (int i = 0; i < (int)(sizeof(m_fonts) / sizeof(m_fonts[0])); ++i)
     {
         if (m_fonts[i] && strcmp(m_fonts[i]->m_fontName, name) == 0)
         {
@@ -32,12 +32,12 @@ int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
     }
 
     int slot;
-    for (slot = 0; slot < 0x100; ++slot)
+    for (slot = 0; slot < (int)(sizeof(m_fonts) / sizeof(m_fonts[0])); ++slot)
     {
         if (!m_fonts[slot])
             break;
     }
-    if (slot >= 0x100)
+    if (slot >= (int)(sizeof(m_fonts) / sizeof(m_fonts[0])))
         return INVALID_FONT;
 
     m_fonts[slot] = new ENGINE_FONT_DATA;
@@ -96,7 +96,7 @@ int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
 
 int ENGINE_FONT_MANAGER::DrawGlyphQuad(int fontIndex, float *position, unsigned char ch)
 {
-    if (fontIndex < 0 || fontIndex >= 0x100)
+    if (fontIndex < 0 || fontIndex >= (int)(sizeof(m_fonts) / sizeof(m_fonts[0])))
         return 0;
     ENGINE_FONT_DATA *font = m_fonts[fontIndex];
     if (!font)
@@ -187,7 +187,7 @@ int ENGINE_FONT_MANAGER::DrawGlyphQuad(int fontIndex, float *position, unsigned 
 
 int ENGINE_FONT_MANAGER::MeasureWord(int fontIndex, const char *text)
 {
-    if (fontIndex < 0 || fontIndex >= 0x100)
+    if (fontIndex < 0 || fontIndex >= (int)(sizeof(m_fonts) / sizeof(m_fonts[0])))
         return 0;
     if (!m_fonts[fontIndex])
         return 0;
@@ -218,7 +218,7 @@ int ENGINE_FONT_MANAGER::MeasureWord(int fontIndex, const char *text)
 
 int ENGINE_FONT_MANAGER::MeasureText(int fontIndex, const char *text)
 {
-    if (fontIndex < 0 || fontIndex >= 0x100)
+    if (fontIndex < 0 || fontIndex >= (int)(sizeof(m_fonts) / sizeof(m_fonts[0])))
         return 0;
     if (!m_fonts[fontIndex])
         return 0;
@@ -243,7 +243,7 @@ int ENGINE_FONT_MANAGER::MeasureText(int fontIndex, const char *text)
 
 void ENGINE_FONT_MANAGER::DrawText(int fontIndex, float *rect, const char *text, int flags)
 {
-    if (fontIndex < 0 || fontIndex >= 0x100)
+    if (fontIndex < 0 || fontIndex >= (int)(sizeof(m_fonts) / sizeof(m_fonts[0])))
         return;
     if (!m_fonts[fontIndex])
         return;
@@ -296,7 +296,7 @@ int ENGINE_FONT_MANAGER::WrapText(int fontIndex, void **lineStarts, const char *
 {
     *lineStarts = m_lineStarts;
 
-    if (fontIndex < 0 || fontIndex >= 0x100)
+    if (fontIndex < 0 || fontIndex >= (int)(sizeof(m_fonts) / sizeof(m_fonts[0])))
         return 0;
     if (!m_fonts[fontIndex])
         return 0;
@@ -315,7 +315,7 @@ int ENGINE_FONT_MANAGER::WrapText(int fontIndex, void **lineStarts, const char *
             {
                 ++lineCount;
                 *out++ = charIndex;
-                if (lineCount >= 0x400)
+                if (lineCount >= (int)(sizeof(m_lineStarts) / sizeof(m_lineStarts[0])))
                     return 0;
                 lineX = lineOrigin;
             }

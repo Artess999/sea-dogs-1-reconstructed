@@ -248,3 +248,12 @@ reference `jl` branch, the `this`/index `ebx`/`esi` callee-saved roles, the
 - The explosion message, spark origin and group activation vectors use the
   original common `CVECTOR` (`COMMON_H/cvector.h`); the closed target stays at
   Accuracy 100.00%, Progress 100.00%, Implemented 46/46.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `b_group.cpp`, `d_item.cpp`, `e_manager.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Batch I review fixes (2026-12-31)
+
+- `EXPLOSION_X/b_group.cpp`: line endings normalized to CRLF to match the rest of the C++ sources; code/content unchanged.

@@ -19,6 +19,11 @@ extern float g_depthFogScale;
 
 static int g_lastGamma = 1;
 
+enum
+{
+    FONT_PRINTABLE_GLYPH_START = 32
+};
+
 #pragma optimize("w", off)
 
 dword FontTexturePage::SetColor(byte red, byte green, byte blue)
@@ -232,8 +237,8 @@ void FontTexturePage::AttachDevice(IDirect3DDevice3 *device)
 {
     m_device = device;
 
-    memset(m_glyphs, 0, 0x2800);
-    memset(m_vertices, 0, 0xC0);
+    memset(m_glyphs, 0, sizeof(m_glyphs));
+    memset(m_vertices, 0, sizeof(m_vertices));
 
     for (int i = 0; i < 6; ++i)
     {
@@ -523,7 +528,7 @@ int FontTexturePage::Load(const char *faceName, int pointSize, int flags)
         }
     }
 
-    memset(m_glyphs, 0, 0x500);
+    memset(m_glyphs, 0, sizeof(m_glyphs[0]) * FONT_PRINTABLE_GLYPH_START);
     SelectObject(dc, oldFont);
     DeleteDC(dc);
     DeleteObject(font);

@@ -80,13 +80,13 @@ long AlphaBlender::ProcessMessage(LPBYTE pData)
             {
                 ALPHABLENDER_ITEM **oldItems = m_items;
                 m_itemCapacity = newCount + 32;
-                m_items = (ALPHABLENDER_ITEM **)realloc(oldItems, 4 * m_itemCapacity);
+                m_items = (ALPHABLENDER_ITEM **)realloc(oldItems, sizeof(*oldItems) * m_itemCapacity);
             }
             if (newCount < m_itemCapacity - 64)
             {
                 ALPHABLENDER_ITEM **oldItems = m_items;
                 m_itemCapacity = newCount + 32;
-                m_items = (ALPHABLENDER_ITEM **)realloc(oldItems, 4 * m_itemCapacity);
+                m_items = (ALPHABLENDER_ITEM **)realloc(oldItems, sizeof(*oldItems) * m_itemCapacity);
             }
             dword key = message->payload.word.word0;
             if (!key)

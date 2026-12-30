@@ -370,9 +370,9 @@ long WSPOPUP::ProcessMessage(LPBYTE pData)
             {
                 long textLength = (long)messageCursor.PeekWord();
                 messageCursor.SkipWords(1);
-                memset(m_items[m_count], 0, 0x400);
-                if (textLength >= 0x400)
-                    textLength = 0x3FF;
+                memset(m_items[m_count], 0, sizeof(m_items[m_count]));
+                if (textLength >= (long)sizeof(m_items[m_count]))
+                    textLength = (long)sizeof(m_items[m_count]) - 1;
                 memcpy(m_items[m_count], messageCursor.PeekBytes(), (size_t)textLength);
                 ++m_count;
             }

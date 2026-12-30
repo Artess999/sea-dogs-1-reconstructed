@@ -52,7 +52,7 @@ long EXP_PIECE::ProcessMessage(LPBYTE pData)
     {
         m_linkId = cursor.PeekWord();
         cursor.SkipWords(1);
-        memcpy(m_value, cursor.PeekBytes(), 6 * sizeof(float));
+        memcpy(m_value, cursor.PeekBytes(), sizeof(m_value));
         cursor.SkipWords(6);
 
         float scale = cursor.PeekFloat();

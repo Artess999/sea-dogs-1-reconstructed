@@ -109,13 +109,13 @@ BOOL RansackEntity::Init(void *api)
     g_ransackFont = new FONT(g_api, g_api2d);
     g_ransackFont->m_scale = g_uiScaleY;
 
-    void *transferMem = ::operator new(0xFA4C);
+    void *transferMem = ::operator new(sizeof(RansackTransfer));
     if (transferMem)
         g_transferWindow = new (transferMem) RansackTransfer();
     else
         g_transferWindow = 0;
 
-    void *exchangeMem = ::operator new(0x14084);
+    void *exchangeMem = ::operator new(sizeof(RansackShipExchange));
     if (exchangeMem)
         g_shipExchangeWindow = new (exchangeMem) RansackShipExchange();
     else

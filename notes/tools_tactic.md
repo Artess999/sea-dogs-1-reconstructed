@@ -214,3 +214,9 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 - `TACTIC::RefreshShipMenus` (A03): replaced `shipName += 0x100` / countdown loops with
   `shipIndex` loops over `m_ourShipNames[shipIndex]` / `m_enemyShipNames[shipIndex]`.
 - Build: TOOLS_TACTIC analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `TOOLS_TACTIC.h`, `b_ui.cpp`, `c_idf.cpp`, `d_entity.cpp`, `e_draw.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+- I6 UM-07: `TACTIC::Init`/`LoadMap` (`0x100021a0`/`0x10004a30`, `0x10004b46`) zero/read 20 bytes into five contiguous globals; introduced `TACTIC_MAP_FILE_HEADER` and replaced `20`/`0x14` with `sizeof(TACTIC_MAP_FILE_HEADER)` (same layout/size, zero metric change).

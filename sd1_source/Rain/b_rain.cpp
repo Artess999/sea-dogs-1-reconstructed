@@ -5,14 +5,12 @@
 #include <string.h>
 #include "RAIN.h"
 
-#define RAIN_MAX_DROPS 700
-#define RAIN_MAX_SPLASHES 1000
 
 struct RAIN_DRAW_BUFFER
 {
-    RAIN_VERTEX vertices[RAIN_MAX_DROPS * 8];
+    RAIN_VERTEX vertices[RAIN_MAX_DROPS * RAIN_VERTICES_PER_DROP];
     dword unk_36B00[2];
-    RAIN_TRI triangles[RAIN_MAX_DROPS * 4];
+    RAIN_TRI triangles[RAIN_MAX_DROPS * RAIN_TRIANGLES_PER_DROP];
 
     ~RAIN_DRAW_BUFFER()
     {
@@ -98,8 +96,8 @@ void RAIN::DrawDrops()
     CVECTOR viewPos;
     memcpy(&viewPos, &m_view->m_vecA, sizeof(viewPos));
 
-    RAIN_VERTEX vertices[8];
-    RAIN_TRI triangles[4];
+    RAIN_VERTEX vertices[RAIN_VERTICES_PER_DROP];
+    RAIN_TRI triangles[RAIN_TRIANGLES_PER_DROP];
 
     int dropCount = m_dropCount;
     if (dropCount > 0)
@@ -165,24 +163,24 @@ void RAIN::DrawDrops()
             vertices[7].v = 1.0f;
 
             triangles[0].texture = m_dropTexture;
-            triangles[0].vertex0 = (dword)(dropIndex * 8);
-            triangles[0].vertex1 = (dword)(dropIndex * 8 + 1);
-            triangles[0].vertex2 = (dword)(dropIndex * 8 + 2);
+            triangles[0].vertex0 = (dword)(dropIndex * RAIN_VERTICES_PER_DROP);
+            triangles[0].vertex1 = (dword)(dropIndex * RAIN_VERTICES_PER_DROP + 1);
+            triangles[0].vertex2 = (dword)(dropIndex * RAIN_VERTICES_PER_DROP + 2);
             triangles[1].texture = m_dropTexture;
-            triangles[1].vertex0 = (dword)(dropIndex * 8);
-            triangles[1].vertex1 = (dword)(dropIndex * 8 + 2);
-            triangles[1].vertex2 = (dword)(dropIndex * 8 + 3);
+            triangles[1].vertex0 = (dword)(dropIndex * RAIN_VERTICES_PER_DROP);
+            triangles[1].vertex1 = (dword)(dropIndex * RAIN_VERTICES_PER_DROP + 2);
+            triangles[1].vertex2 = (dword)(dropIndex * RAIN_VERTICES_PER_DROP + 3);
             triangles[2].texture = m_dropTexture;
-            triangles[2].vertex0 = (dword)(dropIndex * 8 + 4);
-            triangles[2].vertex1 = (dword)(dropIndex * 8 + 5);
-            triangles[2].vertex2 = (dword)(dropIndex * 8 + 6);
+            triangles[2].vertex0 = (dword)(dropIndex * RAIN_VERTICES_PER_DROP + 4);
+            triangles[2].vertex1 = (dword)(dropIndex * RAIN_VERTICES_PER_DROP + 5);
+            triangles[2].vertex2 = (dword)(dropIndex * RAIN_VERTICES_PER_DROP + 6);
             triangles[3].texture = m_dropTexture;
-            triangles[3].vertex0 = (dword)(dropIndex * 8 + 4);
-            triangles[3].vertex1 = (dword)(dropIndex * 8 + 6);
-            triangles[3].vertex2 = (dword)(dropIndex * 8 + 7);
+            triangles[3].vertex0 = (dword)(dropIndex * RAIN_VERTICES_PER_DROP + 4);
+            triangles[3].vertex1 = (dword)(dropIndex * RAIN_VERTICES_PER_DROP + 6);
+            triangles[3].vertex2 = (dword)(dropIndex * RAIN_VERTICES_PER_DROP + 7);
 
-            memcpy(&buffer.vertices[dropIndex * 8], vertices, sizeof(vertices));
-            memcpy(&buffer.triangles[dropIndex * 4], triangles, sizeof(triangles));
+            memcpy(&buffer.vertices[dropIndex * RAIN_VERTICES_PER_DROP], vertices, sizeof(vertices));
+            memcpy(&buffer.triangles[dropIndex * RAIN_TRIANGLES_PER_DROP], triangles, sizeof(triangles));
         }
     }
 
@@ -190,8 +188,8 @@ void RAIN::DrawDrops()
     mesh.m_flags = 0;
     mesh.m_triangles = buffer.triangles;
     mesh.m_vertices = buffer.vertices;
-    mesh.m_triangleCount = m_dropCount * 4;
-    mesh.m_vertexCount = m_dropCount * 8;
+    mesh.m_triangleCount = m_dropCount * RAIN_TRIANGLES_PER_DROP;
+    mesh.m_vertexCount = m_dropCount * RAIN_VERTICES_PER_DROP;
 
     m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 1);
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);

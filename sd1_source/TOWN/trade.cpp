@@ -90,7 +90,7 @@ void TWN_TRADE::Create()
     m_slotLeft.widget->SetEnabled(0);
     m_slotRight.widget->SetEnabled(0);
 
-    for (int i = 1; i < 64; ++i)
+    for (int i = 1; i < (int)(sizeof(m_titleSlots) / sizeof(m_titleSlots[0])); ++i)
     {
         sprintf(Buffer, "title%d", i);
         if (!TWN_ParseFormat("Trade", Buffer, m_backgroundSurface, &m_titleSlots[i - 1]))

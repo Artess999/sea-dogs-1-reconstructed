@@ -6,9 +6,9 @@
 
 GAME_ENTITY::GAME_ENTITY()
 {
-    memset(&m_matrix, 0, 0x40);
-    memset(m_angles.v, 0, 0x0C);
-    memset(&m_pos, 0, 0x18);
+    memset(&m_matrix, 0, sizeof(m_matrix));
+    memset(m_angles.v, 0, sizeof(m_angles.v));
+    memset(&m_pos, 0, sizeof(m_pos) + sizeof(m_dir));
     m_active = 1;
     m_handle = -1;
 }
@@ -78,7 +78,7 @@ BOOL ANIMAL::Init(void *api)
     if (m_handle >= 0)
     {
         m_radius = m_renderService->GetBounds(m_handle, m_boundsB.v, m_boundsA.v);
-        memset(&unk_128, 0, 0x0C);
+        memset(&unk_128, 0, sizeof(unk_128));
     }
 
     m_frame = 0;

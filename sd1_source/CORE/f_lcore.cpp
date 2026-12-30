@@ -29,7 +29,7 @@ LCORE::LCORE()
     m_state = LCORE_STATE_NONE;
     m_dialogWindow = -1;
     m_playerCount = 0;
-    memset(&g_coreTable, 0, 0x1FF0);
+    memset(&g_coreTable, 0, sizeof(g_coreTable));
     m_players = 0;
     unk_2E8 = 0;
     m_interfaceData = 0;
@@ -553,7 +553,7 @@ int LCORE::LoadCharacterFiles()
     PLAYER_SAVE *buf = (PLAYER_SAVE *)malloc(fileSize);
     if (!buf)
         return 0;
-    m_players = (PLAYER **)malloc(4 * m_playerCount);
+    m_players = (PLAYER **)malloc(sizeof(PLAYER *) * m_playerCount);
     if (!m_players)
         return 0;
     DWORD read;
@@ -612,9 +612,9 @@ int LCORE::LoadCharacterFiles()
         HANDLE ship = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
         if (ship != INVALID_HANDLE_VALUE)
         {
-            ReadFile(ship, &len, 4u, &read, 0);
-            ReadFile(ship, &m_players[i]->m_ship, 0x2F0u, &read, 0);
-            ReadFile(ship, &m_players[i]->m_shipSkills, 0x24u, &read, 0);
+            ReadFile(ship, &len, sizeof(len), &read, 0);
+            ReadFile(ship, &m_players[i]->m_ship, sizeof(m_players[i]->m_ship), &read, 0);
+            ReadFile(ship, &m_players[i]->m_shipSkills, sizeof(m_players[i]->m_shipSkills), &read, 0);
             CloseHandle(ship);
         }
         m_players[i]->UpdateExperience(0);

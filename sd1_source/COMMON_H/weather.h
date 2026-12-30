@@ -59,4 +59,14 @@ struct CINEMASUN_COMPACT_STATE : WEATHER_STATE
     char m_textures[4][0x30];
 };
 
+struct CINEMASUN_MESSAGE_SEA
+{
+    float m_seaSpeed;
+    float m_seaAmplitude;
+    int m_seaFrequency;
+    float m_waterTransparency;
+    float m_seaTile;
+    char m_textureSea[0x30];
+};
+
 #endif

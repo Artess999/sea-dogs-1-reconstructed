@@ -80,7 +80,7 @@ ENGINE_FONT_MANAGER::ENGINE_FONT_MANAGER()
 
 ENGINE_FONT_MANAGER::~ENGINE_FONT_MANAGER()
 {
-    for (int i = 0; i < 256; ++i)
+    for (int i = 0; i < (int)(sizeof(m_fonts) / sizeof(m_fonts[0])); ++i)
     {
         if (m_fonts[i])
             operator delete(m_fonts[i]);
@@ -91,7 +91,7 @@ GEOMETRY::GEOMETRY()
 {
     m_count = 0;
     m_cacheLimit = 0;
-    for (int i = 0; i < 0x1000; ++i)
+    for (int i = 0; i < (int)(sizeof(m_records) / sizeof(m_records[0])); ++i)
     {
         m_records[i].m_partCount = 0;
         m_records[i].m_extra.m_pointer = 0;

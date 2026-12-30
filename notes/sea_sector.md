@@ -291,3 +291,7 @@ changing module code. `.text` is now `0x67b4` accepted/analysis vs ref
 ours; imports are unchanged.
 ICF folded survivor names shifted with the new library members; catalogue markers 0x10001000 `?f4` -> `?CreateState`, 0x10001020 `?Realize` -> `?Execute`; reccmp row counts/accuracy and vtable match are restored.
 
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `SEA_SECTOR.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

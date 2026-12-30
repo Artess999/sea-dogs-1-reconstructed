@@ -361,8 +361,8 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                 {
                                     memcpy(eventBuf, &ship->m_profile.m_location, sizeof(eventBuf));
                                     eventBuf[16] = PLAYER_LOCATION_TYPE_STREET;
-                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, MSG_CORE_SET_LOCATION, 5, 0, "s", 72,
-                                                                       eventBuf);
+                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, MSG_CORE_SET_LOCATION, 5, 0, "s",
+                                                                       sizeof(eventBuf), eventBuf);
                                     (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, MSG_CORE_ACTIVATE_INTERFACE, 5, 0,
                                                                        0);
                                     (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, MSG_CORE_SET_MUSIC, 5, 0, "s",
@@ -372,8 +372,8 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                 {
                                     memcpy(eventBuf, &ship->m_profile.m_location, sizeof(eventBuf));
                                     eventBuf[16] = PLAYER_LOCATION_TYPE_FORT;
-                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, MSG_CORE_SET_LOCATION, 5, 0, "s", 72,
-                                                                       eventBuf);
+                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, MSG_CORE_SET_LOCATION, 5, 0, "s",
+                                                                       sizeof(eventBuf), eventBuf);
                                     (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, MSG_CORE_ACTIVATE_INTERFACE, 5, 0,
                                                                        0);
                                     (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, MSG_CORE_SET_MUSIC, 5, 0, "s",
@@ -469,8 +469,9 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                                 {
                                                     memcpy(eventBuf, &ship->m_profile.m_location, sizeof(eventBuf));
                                                     eventBuf[16] = PLAYER_LOCATION_TYPE_STREET;
-                                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(
-                                                        m_dispatch, MSG_CORE_SET_LOCATION, 5, 0, "s", 72, eventBuf);
+                                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch,
+                                                                                       MSG_CORE_SET_LOCATION, 5, 0, "s",
+                                                                                       sizeof(eventBuf), eventBuf);
                                                     (VAPI_SEND_MESSAGE_OF(m_dispatch))(
                                                         m_dispatch, MSG_CORE_ACTIVATE_INTERFACE, 5, 0, 0);
                                                     (VAPI_SEND_MESSAGE_OF(m_dispatch))(
@@ -507,8 +508,9 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                                 {
                                                     memcpy(eventBuf, &ship->m_profile.m_location, sizeof(eventBuf));
                                                     eventBuf[16] = PLAYER_LOCATION_TYPE_FORT;
-                                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(
-                                                        m_dispatch, MSG_CORE_SET_LOCATION, 5, 0, "s", 72, eventBuf);
+                                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch,
+                                                                                       MSG_CORE_SET_LOCATION, 5, 0, "s",
+                                                                                       sizeof(eventBuf), eventBuf);
                                                     (VAPI_SEND_MESSAGE_OF(m_dispatch))(
                                                         m_dispatch, MSG_CORE_ACTIVATE_INTERFACE, 5, 0, 0);
                                                     (VAPI_SEND_MESSAGE_OF(m_dispatch))(

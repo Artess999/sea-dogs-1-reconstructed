@@ -6,7 +6,7 @@
 dword KEY_TABLE::Find(dword type, dword code)
 {
     int entryIndex;
-    for (entryIndex = 0; entryIndex < 0x60; ++entryIndex)
+    for (entryIndex = 0; entryIndex < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++entryIndex)
     {
         if (m_entries[entryIndex].m_type == type
             && (m_entries[entryIndex].code1 == code || m_entries[entryIndex].code2 == code))

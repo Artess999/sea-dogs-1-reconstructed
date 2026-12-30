@@ -13,10 +13,10 @@ ENGINE_LIGHT_CACHE::ENGINE_LIGHT_CACHE(void *contextPtr, GEOMETRY *cachePtr)
 {
     context = contextPtr;
     cache = cachePtr;
-    for (int i = 0; i < 64; ++i)
+    for (int i = 0; i < (int)(sizeof(clusters) / sizeof(clusters[0])); ++i)
     {
         clusters[i].count = 0;
-        for (int j = 0; j < 64; ++j)
+        for (int j = 0; j < (int)(sizeof(clusters[0].ids) / sizeof(clusters[0].ids[0])); ++j)
             clusters[i].ids[j] = -1;
     }
 }
@@ -137,10 +137,12 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
                 continue;
 
             int slotIndex1 = 0;
-            while (slotIndex1 < 64 && clusters[layerSlot].ids[slotIndex1] != i)
+            while (slotIndex1 < (int)(sizeof(clusters[0].ids) / sizeof(clusters[0].ids[0]))
+                   && clusters[layerSlot].ids[slotIndex1] != i)
                 ++slotIndex1;
             int slotIndex2 = 0;
-            while (slotIndex2 < 64 && clusters[layerSlot].ids[slotIndex2] != j)
+            while (slotIndex2 < (int)(sizeof(clusters[0].ids) / sizeof(clusters[0].ids[0]))
+                   && clusters[layerSlot].ids[slotIndex2] != j)
                 ++slotIndex2;
 
             ENGINE_LIGHT_ITEM *tmp = items[i];
@@ -208,7 +210,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
         if (!update)
             continue;
 
-        memcpy(&node->oldMatrix, &node->matrix, 0x40);
+        memcpy(&node->oldMatrix, &node->matrix, sizeof(node->oldMatrix));
         for (j = cluster->count - 1; j > -1; --j)
             items[j]->RemoveMesh(node->u.f.meshRef.meshId);
 
@@ -254,8 +256,8 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
             {
                 items[j]->ApplyDiffuse(2, layerSlot, node);
             }
-            memcpy(&items[j]->m_oldX, &items[j]->x, 12);
-            memcpy(&items[j]->m_oldDirX, &items[j]->m_dirX, 12);
+            memcpy(&items[j]->m_oldX, &items[j]->x, sizeof(CVECTOR));
+            memcpy(&items[j]->m_oldDirX, &items[j]->m_dirX, sizeof(CVECTOR));
             items[j]->m_oldScale = items[j]->scale;
         }
     }
@@ -263,11 +265,11 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
 
 int ENGINE_LIGHT_CACHE::AddLight(int layerSlot, int)
 {
-    if (clusters[layerSlot].count == 64)
+    if (clusters[layerSlot].count == (int)(sizeof(clusters[0].ids) / sizeof(clusters[0].ids[0])))
         return -1;
 
     int slot = 0;
-    while (slot < 64 && clusters[layerSlot].ids[slot] != -1)
+    while (slot < (int)(sizeof(clusters[0].ids) / sizeof(clusters[0].ids[0])) && clusters[layerSlot].ids[slot] != -1)
         ++slot;
 
     ENGINE_LIGHT_ITEM *item = new ENGINE_LIGHT_ITEM();
@@ -295,7 +297,8 @@ void ENGINE_LIGHT_CACHE::RemoveLight(long Layer_code, long id)
             if (clusters[Layer_code].items[clusters[Layer_code].ids[id]])
                 delete clusters[Layer_code].items[clusters[Layer_code].ids[id]];
             int freeSlot = 0;
-            while (freeSlot < 64 && clusters[Layer_code].ids[freeSlot] != clusters[Layer_code].count)
+            while (freeSlot < (int)(sizeof(clusters[0].ids) / sizeof(clusters[0].ids[0]))
+                   && clusters[Layer_code].ids[freeSlot] != clusters[Layer_code].count)
                 ++freeSlot;
             clusters[Layer_code].items[clusters[Layer_code].ids[id]] =
                 clusters[Layer_code].items[clusters[Layer_code].count];
@@ -325,7 +328,7 @@ ENGINE_LIGHT_ITEM *ENGINE_LIGHT_CACHE::GetLight(int layerSlot, int slot)
 
 void ENGINE_LIGHT_CACHE::RemoveMeshLights(int meshId)
 {
-    for (int clusterIndex = 0; clusterIndex < 64; ++clusterIndex)
+    for (int clusterIndex = 0; clusterIndex < (int)(sizeof(clusters) / sizeof(clusters[0])); ++clusterIndex)
     {
         for (int i = clusters[clusterIndex].count - 1; i > -1; --i)
             clusters[clusterIndex].items[i]->RemoveMesh(meshId);

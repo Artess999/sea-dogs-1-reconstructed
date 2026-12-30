@@ -136,7 +136,7 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
         layerPtr = (LAYER_DATA *)m_renderService->GetLayerData();
         if (layerPtr)
         {
-            memcpy(&m_viewSave, layerPtr, 0x20);
+            memcpy(&m_viewSave, layerPtr, sizeof(m_viewSave));
             if (!m_fort)
             {
                 layerPtr->m_unk_00 = 0;

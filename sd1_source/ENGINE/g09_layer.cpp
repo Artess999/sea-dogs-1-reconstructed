@@ -28,7 +28,7 @@ extern "C" void ENGINE_TraceLog(void *, const char *, ...)
 
 inline int LAYER::IsValidEntity(int handle)
 {
-    if (m_entityCount != 0 && handle >= 10 && handle < 0x2800)
+    if (m_entityCount != 0 && handle >= ENGINE_LAYER_MIN_HANDLE && handle < ENGINE_LAYER_MAX_HANDLES)
     {
         int index = m_handleMap[handle];
         if (index >= 0 && index < m_entityCount)
@@ -43,7 +43,7 @@ inline int LAYER::IsValidEntity(int handle)
 inline ENGINE_ENTITY *LAYER::FindEntityInline(int handle)
 {
     ENGINE_ENTITY *entity = 0;
-    if (m_entityCount != 0 && handle >= 10 && 0x2800 > handle)
+    if (m_entityCount != 0 && handle >= ENGINE_LAYER_MIN_HANDLE && ENGINE_LAYER_MAX_HANDLES > handle)
     {
         int index = m_handleMap[handle];
         if (index >= 0 && index < m_entityCount && m_entities[index] != 0)
@@ -61,7 +61,7 @@ inline void LAYER::MoveEntitySlot(int fromIndex, int toIndex)
 {
     ENGINE_ENTITY *entity = m_entities[fromIndex];
     int handle = entity->m.m_id;
-    if (m_entityCount != 0 && handle >= 10 && handle < 0x2800)
+    if (m_entityCount != 0 && handle >= ENGINE_LAYER_MIN_HANDLE && handle < ENGINE_LAYER_MAX_HANDLES)
     {
         int *mapEntry = &m_handleMap[handle];
         int mapped = *mapEntry;
@@ -99,7 +99,7 @@ inline int LAYER::RemoveWatcherInline(int handle)
 inline ENGINE_ENTITY *LAYER::ValidateEntityInline(int handle)
 {
     int valid = 0;
-    if (m_entityCount != 0 && handle >= 10 && handle < 0x2800)
+    if (m_entityCount != 0 && handle >= ENGINE_LAYER_MIN_HANDLE && handle < ENGINE_LAYER_MAX_HANDLES)
     {
         int index = m_handleMap[handle];
         if (index >= 0 && index < m_entityCount && m_entities[index] != 0)
@@ -160,7 +160,7 @@ __forceinline void LAYER::ComputeEntityMatrix(ENGINE_ENTITY *entity, ENGINE_ENTI
 
 int LAYER::AllocSlot(int priority)
 {
-    if (priority != 0x200)
+    if (priority != (int)(sizeof(m_slots) / sizeof(m_slots[0])))
     {
         if (priority != 10000)
         {
@@ -168,7 +168,7 @@ int LAYER::AllocSlot(int priority)
                 m_currentPriority = priority;
         }
     }
-    if (priority == 0x200)
+    if (priority == (int)(sizeof(m_slots) / sizeof(m_slots[0])))
     {
         if (m_active)
             return ++m_issued;
@@ -309,7 +309,7 @@ int LAYER::AllocSlot(int priority)
 
 int LAYER::GetHandleSlot(int handle)
 {
-    if (handle < 10 || handle >= 0x2800)
+    if (handle < ENGINE_LAYER_MIN_HANDLE || handle >= ENGINE_LAYER_MAX_HANDLES)
         return -1;
     return m_handleMap[handle];
 }
@@ -329,7 +329,7 @@ BOOL LAYER::_DeleteEntity(long Id, BOOL free_entity_memory)
             return 0;
         int entityId = Id;
         int slotIndex;
-        if (entityId >= 10 && entityId < 0x2800)
+        if (entityId >= ENGINE_LAYER_MIN_HANDLE && entityId < ENGINE_LAYER_MAX_HANDLES)
             slotIndex = m_handleMap[entityId];
         else
             slotIndex = -1;
@@ -391,7 +391,7 @@ BOOL LAYER::_DeleteEntity(long Id, BOOL free_entity_memory)
             savedEntity = entity;
         m_entities[slotIndex] = 0;
 
-        if (type == 0x200)
+        if (type == (int)(sizeof(m_slots) / sizeof(m_slots[0])))
         {
             if (!m_active)
                 return 0;
@@ -436,12 +436,12 @@ BOOL LAYER::_DeleteEntity(long Id, BOOL free_entity_memory)
                 }
             }
         }
-        if (type != 0x200)
+        if (type != (int)(sizeof(m_slots) / sizeof(m_slots[0])))
         {
             if (m_slots[type].m_last < m_slots[type].m_first)
             {
                 m_slots[type].m_used = 0;
-                int n = 511;
+                int n = (int)(sizeof(m_slots) / sizeof(m_slots[0])) - 1;
                 while (n >= 0 && !m_slots[n].m_used)
                     --n;
                 m_currentPriority = n;
@@ -537,11 +537,11 @@ int LAYER::CreateEntity(const char *name, const char *category, int configId, in
         wsprintfA(m_errorBuffer, "LAYER::CreateEntity(%s)", name);
         ENGINE_TraceLog(&g_server, "Creating entity: [%s/%s]", category, name);
 
-        if (m_entityCount >= 10230)
+        if (m_entityCount >= ENGINE_LAYER_MAX_HANDLES - ENGINE_LAYER_MIN_HANDLE)
             return -1;
-        if (type < 0 || type >= 0x200)
+        if (type < 0 || type >= (int)(sizeof(m_slots) / sizeof(m_slots[0])))
         {
-            if (type != 10000 && type != 512)
+            if (type != 10000 && type != (int)(sizeof(m_slots) / sizeof(m_slots[0])))
                 type = 2;
         }
 
@@ -564,7 +564,7 @@ int LAYER::CreateEntity(const char *name, const char *category, int configId, in
             entity->m.m_state = (int)m_baseApi.OpenResourceStub(configId, (long)entity);
 
         int slot = AllocSlot(type);
-        if (slot < 0 || slot >= 0x2800)
+        if (slot < 0 || slot >= ENGINE_LAYER_MAX_HANDLES)
         {
             delete entity;
             return -1;
@@ -574,7 +574,7 @@ int LAYER::CreateEntity(const char *name, const char *category, int configId, in
         m_handleMap[m_handleCursor] = slot;
         int entityId;
         int tries = 0;
-        for (; tries < 0x2800; ++tries)
+        for (; tries < ENGINE_LAYER_MAX_HANDLES; ++tries)
         {
             if (m_handleMap[m_handleCursor] == -1)
             {
@@ -582,8 +582,8 @@ int LAYER::CreateEntity(const char *name, const char *category, int configId, in
                 goto done;
             }
             ++m_handleCursor;
-            if (m_handleCursor >= 0x2800)
-                m_handleCursor = 10;
+            if (m_handleCursor >= ENGINE_LAYER_MAX_HANDLES)
+                m_handleCursor = ENGINE_LAYER_MIN_HANDLE;
         }
         entityId = -1;
 done:
@@ -674,7 +674,7 @@ int LAYER::AppendStream(const ENGINE_STREAM_PACKET *packet)
 {
     ENGINE_STREAM_PACKET copy = *packet;
     int newLength = m_streamLength + copy.m_size;
-    if (newLength >= 0xFFFF)
+    if (newLength >= ENGINE_MESSAGE_BUFFER_CAPACITY)
         return 0;
     memcpy(m_streamBuffer + m_streamLength, packet, copy.m_size);
     m_streamLength = newLength;
@@ -690,7 +690,7 @@ int LAYER::Transfer_Message(BYTE *pTemp)
         int type = (int)packet.m_destination;
 
         ENGINE_ENTITY *entity = 0;
-        if (m_entityCount != 0 && type >= 10 && type < 0x2800)
+        if (m_entityCount != 0 && type >= ENGINE_LAYER_MIN_HANDLE && type < ENGINE_LAYER_MAX_HANDLES)
         {
             int index = m_handleMap[type];
             if (index >= 0 && index < m_entityCount && m_entities[index] != 0)
@@ -719,7 +719,7 @@ int LAYER::Transfer_Message(BYTE *pTemp)
             case LAYER_ROUTE_SELECTED_ENTITY:
             {
                 int id = m_selectedEntityId;
-                if (m_entityCount != 0 && id >= 10 && id < 0x2800)
+                if (m_entityCount != 0 && id >= ENGINE_LAYER_MIN_HANDLE && id < ENGINE_LAYER_MAX_HANDLES)
                 {
                     int index = m_handleMap[id];
                     if (index >= 0 && index < m_entityCount && m_entities[index] != 0)
@@ -733,7 +733,7 @@ int LAYER::Transfer_Message(BYTE *pTemp)
             }
             default:
             {
-                if (m_entityCount != 0 && type >= 10 && type < 0x2800)
+                if (m_entityCount != 0 && type >= ENGINE_LAYER_MIN_HANDLE && type < ENGINE_LAYER_MAX_HANDLES)
                 {
                     int index = m_handleMap[type];
                     if (index >= 0 && index < m_entityCount && m_entities[index] != 0)
@@ -786,7 +786,7 @@ int LAYER::ExecuteServerMessage(BYTE *pMData)
             {
                 dword length = *pData;
                 ++pData;
-                if (length < 0x100)
+                if (length < sizeof(g_sharedMessageBuffer))
                 {
                     memcpy(g_sharedMessageBuffer, pData, length);
                     g_sharedMessageBuffer[length] = 0;
@@ -841,7 +841,7 @@ signed int LAYER::ProcessMessages()
     {
         int result = 0;
         int total = m_streamLength;
-        if (total < 0xFFFF)
+        if (total < ENGINE_MESSAGE_BUFFER_CAPACITY)
         {
             m_processAbort = 0;
             ENGINE_STREAM_PACKET *packet = (ENGINE_STREAM_PACKET *)m_streamBuffer;
@@ -1012,7 +1012,7 @@ int LAYER::ExecuteNormal(dword DeltaTime)
                     {
                         ComputeEntityMatrix(entity, 0);
                     }
-                    else if (ReadOwner(entity) < 0x2800)
+                    else if (ReadOwner(entity) < ENGINE_LAYER_MAX_HANDLES)
                     {
                         ENGINE_ENTITY *parent = FindEntityInline(owner);
                         if (parent != 0)
@@ -1039,7 +1039,7 @@ int LAYER::ExecuteNormal(dword DeltaTime)
 
 void LAYER::UpdateEntityTransform(int handle)
 {
-    if (m_entityCount != 0 && handle >= 10 && handle < 0x2800)
+    if (m_entityCount != 0 && handle >= ENGINE_LAYER_MIN_HANDLE && handle < ENGINE_LAYER_MAX_HANDLES)
     {
         int index = m_handleMap[handle];
         if (index >= 0 && index < m_entityCount && m_entities[index] != 0)
@@ -1052,7 +1052,7 @@ void LAYER::UpdateEntityTransform(int handle)
                 {
                     ComputeEntityMatrix(entity, 0);
                 }
-                else if (ReadOwner(entity) < 0x2800)
+                else if (ReadOwner(entity) < ENGINE_LAYER_MAX_HANDLES)
                 {
                     if (FindEntityInline(owner) != 0)
                     {
@@ -1074,7 +1074,7 @@ int LAYER::UpdateCameras()
     while (i < m_cameraCount)
     {
         int handle = m_cameras[i].m_entityA;
-        if (m_entityCount != 0 && handle >= 10 && handle < 0x2800)
+        if (m_entityCount != 0 && handle >= ENGINE_LAYER_MIN_HANDLE && handle < ENGINE_LAYER_MAX_HANDLES)
         {
             int index = m_handleMap[handle];
             if (index >= 0 && index < m_entityCount && m_entities[index] != 0)
@@ -1113,7 +1113,7 @@ void LAYER::SetExclusiveEntity(int mode, const char *name)
     {
         if (mode > 0 && mode <= 2)
         {
-            if ((int)strlen(name) >= 64)
+            if ((int)strlen(name) >= (int)(sizeof(m_moduleName) / sizeof(m_moduleName[0])))
                 return;
             strcpy(m_moduleName, name);
             int id = (int)m_baseApi.OpenResourceByName(m_moduleName, m_moduleName);
@@ -1208,7 +1208,7 @@ int LAYER::ProcessInput(int message, int wParam, int lParam)
 int LAYER::AddWatcher(int handle, int limit)
 {
     int count = m_watcherCount;
-    if (count >= 256)
+    if (count >= (int)(sizeof(m_watchers) / sizeof(m_watchers[0])))
         return 0;
     int index = GetHandleSlot(handle);
     if (index < 0)
@@ -1257,7 +1257,7 @@ int LAYER::SetWatcherLimit(int limit)
 int LAYER::AddEvent(int handle, int eventCode, int fieldIndex, int mask)
 {
     int count = m_eventCount;
-    if (count >= 256)
+    if (count >= (int)(sizeof(m_events) / sizeof(m_events[0])))
         return 0;
     int index = GetHandleSlot(handle);
     if (index < 0)
@@ -1310,7 +1310,9 @@ void LAYER::ProcessEvent(long event_code, long event_data_size, BYTE *event_data
             if (m_events[i].m_eventCode == event_code)
             {
                 int fieldIndex = m_events[i].m_fieldIndex;
-                if (fieldIndex < 0 || fieldIndex >= 0x20)
+                if (fieldIndex < 0
+                    || fieldIndex
+                           >= (int)(sizeof(((ENGINE_ENTITY *)0)->m_words) / sizeof(((ENGINE_ENTITY *)0)->m_words[0])))
                 {
                     m_baseApi.Send_Message(MSG_ENGINE_EVENT, m_events[i].m_entityHandle, event_code, "s",
                                            event_data_size, event_data_PTR);
@@ -1364,7 +1366,7 @@ void LAYER::ProcessEvent(long event_code, long event_data_size, BYTE *event_data
 int LAYER::SetControlledEntity(int handle)
 {
     int count = m_entityCount;
-    if (count != 0 && handle >= 10 && handle < 0x2800)
+    if (count != 0 && handle >= ENGINE_LAYER_MIN_HANDLE && handle < ENGINE_LAYER_MAX_HANDLES)
     {
         int index = m_handleMap[handle];
         if (index >= 0 && index < count && m_entities[index] != 0)
@@ -1381,15 +1383,15 @@ int LAYER::AddCamera(const ENGINE_CAMERA_RECORD *desc)
     if (desc == 0)
         return -1;
     int count = m_cameraCount;
-    if (count >= 0x20)
+    if (count >= (int)(sizeof(m_cameras) / sizeof(m_cameras[0])))
         return -1;
     int slot = 0;
-    for (slot = 0; slot < 0x20; ++slot)
+    for (slot = 0; slot < (int)(sizeof(m_cameraIndexMap) / sizeof(m_cameraIndexMap[0])); ++slot)
     {
         if (m_cameraIndexMap[slot] < 0)
             break;
     }
-    if (slot >= 0x20)
+    if (slot >= (int)(sizeof(m_cameraIndexMap) / sizeof(m_cameraIndexMap[0])))
         return -1;
 
     memcpy(&m_cameras[count], desc, sizeof(ENGINE_CAMERA_RECORD));
@@ -1410,7 +1412,7 @@ int LAYER::AddCamera(const ENGINE_CAMERA_RECORD *desc)
     else
     {
         int entityA = m_cameras[count].m_entityA;
-        if (m_entityCount != 0 && entityA >= 10 && entityA < 0x2800)
+        if (m_entityCount != 0 && entityA >= ENGINE_LAYER_MIN_HANDLE && entityA < ENGINE_LAYER_MAX_HANDLES)
         {
             int index = m_handleMap[entityA];
             if (index >= 0 && index < m_entityCount && m_entities[index] != 0)
@@ -1421,7 +1423,7 @@ int LAYER::AddCamera(const ENGINE_CAMERA_RECORD *desc)
             }
         }
         int entityB = m_cameras[count].m_entityB;
-        if (m_entityCount != 0 && entityB >= 10 && entityB < 0x2800)
+        if (m_entityCount != 0 && entityB >= ENGINE_LAYER_MIN_HANDLE && entityB < ENGINE_LAYER_MAX_HANDLES)
         {
             int index = m_handleMap[entityB];
             if (index >= 0 && index < m_entityCount && m_entities[index] != 0)
@@ -1468,10 +1470,10 @@ int LAYER::GetCameraIndexBySlot(int slot)
 {
     if (m_cameraCount <= 0)
         return -1;
-    if (slot < 0 || slot >= 0x20)
+    if (slot < 0 || slot >= (int)(sizeof(m_cameraIndexMap) / sizeof(m_cameraIndexMap[0])))
         return -1;
     int index = m_cameraIndexMap[slot];
-    if (index < 0 || index >= 0x20)
+    if (index < 0 || index >= (int)(sizeof(m_cameras) / sizeof(m_cameras[0])))
         return -1;
     return index;
 }
@@ -1522,7 +1524,7 @@ int LAYER::UpdateCamera(int slot, const ENGINE_CAMERA_RECORD *desc)
         m_cameras[index].m_entityB = desc->m_entityB;
         m_cameras[index].m_entityA = desc->m_entityA;
         int entityA = m_cameras[index].m_entityA;
-        if (m_entityCount != 0 && entityA >= 10 && entityA < 0x2800)
+        if (m_entityCount != 0 && entityA >= ENGINE_LAYER_MIN_HANDLE && entityA < ENGINE_LAYER_MAX_HANDLES)
         {
             int mapped = m_handleMap[entityA];
             if (mapped >= 0 && mapped < m_entityCount && m_entities[mapped] != 0)
@@ -1533,7 +1535,7 @@ int LAYER::UpdateCamera(int slot, const ENGINE_CAMERA_RECORD *desc)
             }
         }
         int entityB = m_cameras[index].m_entityB;
-        if (m_entityCount != 0 && entityB >= 10 && entityB < 0x2800)
+        if (m_entityCount != 0 && entityB >= ENGINE_LAYER_MIN_HANDLE && entityB < ENGINE_LAYER_MAX_HANDLES)
         {
             int mapped = m_handleMap[entityB];
             if (mapped >= 0 && mapped < m_entityCount && m_entities[mapped] != 0)

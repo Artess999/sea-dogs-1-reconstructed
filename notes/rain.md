@@ -205,3 +205,8 @@ instruction exact (`Accuracy 100.00%`, `Progress 100.00%`).
   remain **100.00% / 100.00%**, Implemented **100.00% (18 / 18)**,
   `reccmp-datacmp --all --verbose` **1 variable / 0 issues**, `.text` parity
   **0x5382 bytes on both sides**.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `RAIN.h`, `b_rain.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

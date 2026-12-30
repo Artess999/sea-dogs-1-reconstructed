@@ -3,7 +3,7 @@
 
 dword KEY_TABLE::Find(dword type, dword code)
 {
-    for (long i = 0; i < 0x60; ++i)
+    for (long i = 0; i < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++i)
     {
         if (m_entries[i].m_type != type)
             continue;

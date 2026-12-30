@@ -150,14 +150,15 @@ void ADDRESS_MAKER::UpdateAddress()
 {
     if (m_addressType == PLAYER_LOCATION_TYPE_SHIPYARD)
     {
-        (VAPI_SEND_MESSAGE_OF(m_specialApi))(m_specialApi, MSG_CORE_SET_LOCATION, 5, m_id, "s", 0x48, m_data.name);
+        (VAPI_SEND_MESSAGE_OF(m_specialApi))(m_specialApi, MSG_CORE_SET_LOCATION, 5, m_id, "s", sizeof(m_data),
+                                             m_data.name);
 
         if (m_echoEnabled)
             (VAPI_SEND_MESSAGE_OF(m_specialApi))(m_specialApi, MSG_CORE_ACTIVATE_INTERFACE, m_addressType, m_id, 0);
     }
     else
     {
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ADDRESS_MAKER_ADDRESS_RESULT, m_addressType, m_id, "s", 0x48,
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ADDRESS_MAKER_ADDRESS_RESULT, m_addressType, m_id, "s", sizeof(m_data),
                                       m_data.name);
 
         if (m_echoEnabled)
@@ -186,8 +187,8 @@ long ADDRESS_MAKER::CreateList(char *title)
                                                           m_id, "s", strlen("ws_list") + 1, "ws_list");
 
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, (dword)m_xwindowsHandle, (dword)listHandle, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, (dword)m_xwindowsHandle, (dword)listHandle, "s", 0x10,
-                                  &m_rect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, (dword)m_xwindowsHandle, (dword)listHandle, "s",
+                                  sizeof(RECT_F), &m_rect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, (dword)m_xwindowsHandle, (dword)listHandle, "s",
                                   strlen(title) + 1, title);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, (dword)m_xwindowsHandle, (dword)listHandle,

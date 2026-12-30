@@ -1829,3 +1829,14 @@ AGENTS dummy-local rule; the clean source is kept. `.text` parity and
 ## Post-fix2 review cleanup (2026-12-30)
 
 - `GAME_DATE::Format` (`CORE/c_idf.cpp`) validates months with readable `12` instead of the disassembly literal `0xCu`; CORE metrics/rows unchanged (0 regressions).
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `a_action.cpp`, `c_idf.cpp`, `d_player.cpp`, `f_lcore.cpp`, `g_lcore.cpp`, `i_save.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+- I6 UM-09: `LCORE::SaveGame` town path (`0x1000a430`, `0x1000ad86..0x1000ada2` push `10h`) writes 16 bytes from `node->data`, matching the 4-int `g_townRecords[i].data` read in LoadGame; replaced `0x10` with `sizeof(g_townRecords[0].data)`. I6 UM-PROFILE: `KEY_TABLE::Load` (`0x100039c0`, `0x10003a0b` push `400h`) leaves `GetPrivateProfileStringA` nSize `0x400` over `char value[256]`; verified original stack overflow, preserved and recorded as bug #57 in `docs/original-engine-bugs.md`.
+
+## Batch I review fixes (2026-12-31)
+
+- `CORE/c_idf.cpp`: IDF cache wrap uses `sizeof(m_cache) / sizeof(m_cache[0])` (32 entries; reference constant 32, rows unchanged).
+- `CORE/a_action.cpp`: quest-file separator uses `sizeof(marker[0]) * CORE_ACTION_CRLF_LENGTH` (2 bytes) instead of `sizeof(marker) / 2`; the final marker still writes all 4 bytes.

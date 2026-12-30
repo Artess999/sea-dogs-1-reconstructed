@@ -65,7 +65,7 @@ extern "C" void __fastcall IgnoreTextNotify(void *widget, dword user)
 
 LOCALIZED_PATH::LOCALIZED_PATH(const char *file, const char *dir, const char *lang)
 {
-    GetCurrentDirectoryA(0xFF, m_dir);
+    GetCurrentDirectoryA(sizeof(m_dir) - 1, m_dir);
     strcat(m_dir, "\\");
 
     if (dir)
@@ -114,7 +114,7 @@ void LOCALIZED_PATH::ResolveIni(char *source)
             const char *next = ExtractIniToken(marker, keyName, g_iniKeyDelim);
             cursor = next;
             returned[0] = 0;
-            GetPrivateProfileStringA("main", keyName, g_defaultStrings, returned, 0x400, m_ini);
+            GetPrivateProfileStringA("main", keyName, g_defaultStrings, returned, sizeof(returned), m_ini);
             strcat(destination, returned);
             marker = FindMarker(cursor, "#");
         } while (marker);
@@ -159,7 +159,7 @@ void LOCALIZED_PATH::ResolveAt(const char *app, char *source)
                 marker = 0;
             }
             segmentResume = marker;
-            GetPrivateProfileStringA(app, KeyName, &g_defaultStrings[4], ReturnedString, 0x400, m_dir);
+            GetPrivateProfileStringA(app, KeyName, &g_defaultStrings[4], ReturnedString, sizeof(ReturnedString), m_dir);
             ResolveIni(ReturnedString);
             ResolveAt(app, ReturnedString);
             unsigned int outIndex = 0;
@@ -194,7 +194,7 @@ void LOCALIZED_PATH::ResolveAt(const char *app, char *source)
 char *LOCALIZED_PATH::GetString(const char *app, const char *key)
 {
     char expanded[1024];
-    GetPrivateProfileStringA(app, key, &g_defaultStrings[8], m_key, 0x400, m_dir);
+    GetPrivateProfileStringA(app, key, &g_defaultStrings[8], m_key, sizeof(m_key), m_dir);
     ResolveIni(m_key);
     ResolveAt(app, m_key);
     expanded[0] = 0;

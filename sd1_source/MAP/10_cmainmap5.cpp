@@ -269,7 +269,8 @@ void CMainMap::ProcessButtonYes()
                 }
                 break;
             case MAP_MESSAGE_MUTINY:
-                g_dispatch->table->Send_Message(g_dispatch, MSG_CORE_PLAY_CINEMA, 5, 0, "s", 7, "BuntR1");
+                g_dispatch->table->Send_Message(g_dispatch, MSG_CORE_PLAY_CINEMA, 5, 0, "s", sizeof("BuntR1"),
+                                                "BuntR1");
                 break;
             case MAP_MESSAGE_FLEET_ON_HORIZON:
             case MAP_MESSAGE_MERCHANT:
@@ -280,7 +281,10 @@ void CMainMap::ProcessButtonYes()
             case MAP_MESSAGE_WAR:
             case MAP_MESSAGE_TORNADO:
                 m_eventType = m_messageType;
-                g_dispatch->table->Send_Message(g_dispatch, MSG_CORE_SET_INTERFACE_DATA, 5, 0, "s", 0xE8, &m_eventType);
+                g_dispatch->table->Send_Message(g_dispatch, MSG_CORE_SET_INTERFACE_DATA, 5, 0, "s",
+                                                sizeof(m_eventType) + sizeof(m_patternNations) + sizeof(m_enemyPatterns)
+                                                    + sizeof(m_savedState),
+                                                &m_eventType);
                 StartNewSector(m_nearIsland);
                 break;
         }

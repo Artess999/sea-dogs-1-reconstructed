@@ -442,3 +442,9 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 
 Reccmp --nolib: Accuracy **99.86%**, Progress **99.86%**, Implemented **47/47**; rows vs `baseline-batchG`: no score regression.
 - `ACTION_EDITOR::ProcessMessage` restored by reading `recordIndex` through `memcpy(&recordIndex, cursor.PeekBytes(), sizeof(recordIndex))`; `BuildQuests` restored by the cleaned typed cursor header. Both rows match baseline.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `ACTION_EDITOR.cpp`, `action_field.cpp`, `action_idf.cpp`, `action_quest.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+- I5: ACTION_EDITOR record/field offsets use `sizeof(dword)`, `sizeof(AREA_INFO)`, and named `DIALOG_*` format constants; same bytes and zero metric changes.

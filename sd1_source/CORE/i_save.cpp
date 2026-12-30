@@ -5,6 +5,11 @@
 #include "CORE.h"
 #include "log.h"
 
+enum
+{
+    CORE_DECOMPRESS_GUARD_BYTES = 16
+};
+
 int LCORE::WriteChunk(HANDLE hSaveFile, const char *fileName)
 {
     if (!fileName)
@@ -25,9 +30,9 @@ int LCORE::WriteChunk(HANDLE hSaveFile, const char *fileName)
     dword read;
     ReadFile(h, buf, fileSize, &read, 0);
     CloseHandle(h);
-    WriteFile(hSaveFile, &nameLen, 4, &read, 0);
+    WriteFile(hSaveFile, &nameLen, sizeof(nameLen), &read, 0);
     WriteFile(hSaveFile, fileName, nameLen, &read, 0);
-    WriteFile(hSaveFile, &fileSize, 4, &read, 0);
+    WriteFile(hSaveFile, &fileSize, sizeof(fileSize), &read, 0);
     WriteFile(hSaveFile, buf, fileSize, &read, 0);
     free(buf);
     return 1;
@@ -41,15 +46,15 @@ int LCORE::ReadChunk(HANDLE hFile)
     dword fileSize;
     void *buf;
     HANDLE h;
-    if (!ReadFile(hFile, &nameLen, 4, &read, 0))
+    if (!ReadFile(hFile, &nameLen, sizeof(nameLen), &read, 0))
         goto fail;
     if (!read)
         goto fail;
-    if (nameLen < 0 || nameLen >= 0x104)
+    if (nameLen < 0 || nameLen >= MAX_PATH)
         goto fail;
     if (!ReadFile(hFile, fileName, nameLen, &read, 0))
         goto fail;
-    if (!ReadFile(hFile, &fileSize, 4, &read, 0))
+    if (!ReadFile(hFile, &fileSize, sizeof(fileSize), &read, 0))
         goto fail;
     if (fileSize == -1)
         goto fail;
@@ -103,7 +108,7 @@ int LCORE::CORE_CompressFile(const char *lpFileName, const char *outName)
         free(buf);
         return 0;
     }
-    WriteFile(h, &size, 4, &got, 0);
+    WriteFile(h, &size, sizeof(size), &got, 0);
     int pos = 0;
     while (pos < (int)size)
     {
@@ -125,15 +130,15 @@ int LCORE::CORE_CompressFile(const char *lpFileName, const char *outName)
         if (litCount > 1)
         {
             litCount &= 0x7F;
-            WriteFile(h, &litCount, 1, &got, 0);
+            WriteFile(h, &litCount, sizeof(litCount), &got, 0);
             WriteFile(h, p, litCount, &got, 0);
             pos += litCount;
         }
         else
         {
             run |= 0x80;
-            WriteFile(h, &run, 1, &got, 0);
-            WriteFile(h, p, 1, &got, 0);
+            WriteFile(h, &run, sizeof(run), &got, 0);
+            WriteFile(h, p, sizeof(*p), &got, 0);
             run &= 0x7F;
             pos += run;
         }
@@ -168,7 +173,7 @@ int LCORE::CORE_DecompressFile(const char *lpFileName, const char *outName)
         CloseHandle(src);
         dword outSize;
         memcpy(&outSize, buf, sizeof(outSize));
-        byte *out = (byte *)malloc(outSize + 16);
+        byte *out = (byte *)malloc(outSize + CORE_DECOMPRESS_GUARD_BYTES);
         if (!out)
         {
             free(buf);
@@ -224,13 +229,13 @@ int LCORE::SaveDialogFiles(HANDLE hFile)
     dword written;
     if (findHandle == INVALID_HANDLE_VALUE)
     {
-        WriteFile(hFile, &count, 4, &written, 0);
+        WriteFile(hFile, &count, sizeof(count), &written, 0);
         return 0;
     }
     ++count;
     while (FindNextFileA(findHandle, &findData))
         ++count;
-    WriteFile(hFile, &count, 4, &written, 0);
+    WriteFile(hFile, &count, sizeof(count), &written, 0);
     wsprintfA(ExistingFileName, "RESOURCE\\DIALOGS\\*.d");
     HANDLE dialogFindHandle = FindFirstFileA(ExistingFileName, &findData);
     if (dialogFindHandle == INVALID_HANDLE_VALUE)
@@ -428,20 +433,20 @@ int LCORE::SaveGame(const char *file)
     if (h == INVALID_HANDLE_VALUE)
         return 0;
     ClearStringTail(m_prevLocation.m_name, 0x40);
-    WriteFile(h, &m_prevLocation, 0x48, &written, 0);
-    WriteFile(h, &m_playerCount, 4, &written, 0);
+    WriteFile(h, &m_prevLocation, sizeof(m_prevLocation), &written, 0);
+    WriteFile(h, &m_playerCount, sizeof(m_playerCount), &written, 0);
     for (int i = 0; i < m_playerCount; ++i)
     {
         p = m_players[i];
-        WriteFile(h, &p, 4, &written, 0);
+        WriteFile(h, &p, sizeof(p), &written, 0);
         char *name = m_players[i]->m_profile.m_name;
         ClearStringTail(name, 0x20);
-        WriteFile(h, name, 0x20, &written, 0);
+        WriteFile(h, name, sizeof(m_players[i]->m_profile.m_name), &written, 0);
     }
     for (int playerIndex = 0; playerIndex < m_playerCount; ++playerIndex)
     {
         buf = m_players[playerIndex]->SaveToBuffer(&size);
-        WriteFile(h, &size, 4, &written, 0);
+        WriteFile(h, &size, sizeof(size), &written, 0);
         WriteFile(h, buf, size, &written, 0);
         if (buf)
             free(buf);
@@ -452,7 +457,7 @@ int LCORE::SaveGame(const char *file)
     if (findHandle == INVALID_HANDLE_VALUE)
     {
         questCount = 0;
-        WriteFile(h, &questCount, 4, &written, 0);
+        WriteFile(h, &questCount, sizeof(questCount), &written, 0);
     }
     else
     {
@@ -460,7 +465,7 @@ int LCORE::SaveGame(const char *file)
         while (FindNextFileA(findHandle, &findData))
             ++questCount;
         FindClose(findHandle);
-        WriteFile(h, &questCount, 4, &written, 0);
+        WriteFile(h, &questCount, sizeof(questCount), &written, 0);
     }
     wsprintfA(ExistingFileName, "RESOURCE\\QUESTS\\*.qst");
     for (int questIndex = 0; questIndex < questCount; ++questIndex)
@@ -481,8 +486,8 @@ int LCORE::SaveGame(const char *file)
         {
             questSize = 0;
         }
-        WriteFile(h, findData.cFileName, 0x104, &written, 0);
-        WriteFile(h, &questSize, 4, &written, 0);
+        WriteFile(h, findData.cFileName, sizeof(findData.cFileName), &written, 0);
+        WriteFile(h, &questSize, sizeof(questSize), &written, 0);
         if ((int)questSize > 0)
         {
             questBuffer = malloc(questSize);
@@ -497,30 +502,31 @@ int LCORE::SaveGame(const char *file)
         }
         CloseHandle(questFile);
     }
-    WriteFile(h, &m_scriptCount, 4, &written, 0);
+    WriteFile(h, &m_scriptCount, sizeof(m_scriptCount), &written, 0);
     for (int scriptIndex = 0; scriptIndex < m_scriptCount; ++scriptIndex)
     {
         char *scriptName = m_scripts[scriptIndex]->m_fileName;
-        ClearStringTail(scriptName, 0x104);
-        WriteFile(h, scriptName, 0x104, &written, 0);
-        WriteFile(h, &m_scripts[scriptIndex]->m_currentRecord, 4, &written, 0);
+        ClearStringTail(scriptName, MAX_PATH);
+        WriteFile(h, scriptName, MAX_PATH, &written, 0);
+        WriteFile(h, &m_scripts[scriptIndex]->m_currentRecord, sizeof(m_scripts[scriptIndex]->m_currentRecord),
+                  &written, 0);
     }
-    WriteFile(h, g_marqueStates, 0x14, &written, 0);
-    WriteFile(h, &g_worldTable, 0xC504, &written, 0);
+    WriteFile(h, g_marqueStates, sizeof(g_marqueStates), &written, 0);
+    WriteFile(h, &g_worldTable, sizeof(g_worldTable), &written, 0);
     SaveDialogFiles(h);
     iface = m_slots[0].iface;
     marker = (byte)m_slots[0].name[0];
-    WriteFile(h, &marker, 1, &written, 0);
+    WriteFile(h, &marker, sizeof(marker), &written, 0);
     if (marker != 'l')
     {
         int count = 0;
         if (marker != 's')
         {
-            WriteFile(h, &count, 4, &written, 0);
+            WriteFile(h, &count, sizeof(count), &written, 0);
         }
         else if (!iface || iface->FindEntityByName("ship", 0) < 0)
         {
-            WriteFile(h, &count, 4, &written, 0);
+            WriteFile(h, &count, sizeof(count), &written, 0);
         }
         else
         {
@@ -528,7 +534,7 @@ int LCORE::SaveGame(const char *file)
                 ++count;
             while (iface->SelectNextEntity() > 0);
             g_coreTable.count = count;
-            WriteFile(h, &count, 4, &written, 0);
+            WriteFile(h, &count, sizeof(count), &written, 0);
             for (int j = 0; j < count; ++j)
             {
                 if (j == 0)
@@ -543,8 +549,8 @@ int LCORE::SaveGame(const char *file)
                     valid = 1;
                     memcpy(block, node->data, sizeof(block));
                 }
-                WriteFile(h, &valid, 4, &written, 0);
-                WriteFile(h, block, 0xD8, &written, 0);
+                WriteFile(h, &valid, sizeof(valid), &written, 0);
+                WriteFile(h, block, sizeof(block), &written, 0);
                 if (!m_slots[0].iface)
                 {
                     player = 0;
@@ -569,7 +575,7 @@ int LCORE::SaveGame(const char *file)
                 if (!found)
                 {
                     buf = player->SaveToBuffer(&size);
-                    WriteFile(h, &size, 4, &written, 0);
+                    WriteFile(h, &size, sizeof(size), &written, 0);
                     WriteFile(h, buf, size, &written, 0);
                     if (buf)
                         free(buf);
@@ -577,22 +583,23 @@ int LCORE::SaveGame(const char *file)
                 else
                 {
                     size = 0;
-                    WriteFile(h, &size, 4, &written, 0);
-                    WriteFile(h, player->m_profile.m_name, 0x20, &written, 0);
+                    WriteFile(h, &size, sizeof(size), &written, 0);
+                    WriteFile(h, player->m_profile.m_name, sizeof(player->m_profile.m_name), &written, 0);
                 }
             }
             memset(worldData, 0, sizeof(worldData));
             worldState = (ENGINE_CAMERA_RECORD *)iface->GetCamera(0);
             if (worldState)
                 memcpy(worldData, worldState, sizeof(worldData));
-            WriteFile(h, worldData, 0x61, &written, 0);
+            WriteFile(h, worldData, sizeof(worldData), &written, 0);
             coordinatorHandle = iface->FindEntityByName("coordinator", 0);
             if (coordinatorHandle)
             {
                 coordinatorNode = (CORE_UI_NODE *)iface->GetEntity(coordinatorHandle);
                 if (coordinatorNode)
                 {
-                    WriteFile(h, ((COORDINATOR *)coordinatorNode)->GetData(), 0x280, &written, 0);
+                    WriteFile(h, ((COORDINATOR *)coordinatorNode)->GetData(), sizeof(g_coreTable.coordData), &written,
+                              0);
                 }
             }
         }
@@ -603,7 +610,7 @@ int LCORE::SaveGame(const char *file)
         int found = iface && iface->FindEntityByName("man", 0) >= 0;
         if (!found)
         {
-            WriteFile(h, &count, 4, &written, 0);
+            WriteFile(h, &count, sizeof(count), &written, 0);
         }
         else
         {
@@ -622,7 +629,7 @@ int LCORE::SaveGame(const char *file)
                 k = iface->SelectNextEntity();
             }
             g_coreTable.count = count;
-            WriteFile(h, &count, 4, &written, 0);
+            WriteFile(h, &count, sizeof(count), &written, 0);
             for (int j = 0; j < count; ++j)
             {
                 valid = 0;
@@ -652,20 +659,20 @@ int LCORE::SaveGame(const char *file)
                 if (node && player)
                 {
                     valid = 1;
-                    WriteFile(h, &valid, 4, &written, 0);
-                    WriteFile(h, player->m_profile.m_name, 0x20, &written, 0);
-                    WriteFile(h, node->data, 0x10, &written, 0);
+                    WriteFile(h, &valid, sizeof(valid), &written, 0);
+                    WriteFile(h, player->m_profile.m_name, sizeof(player->m_profile.m_name), &written, 0);
+                    WriteFile(h, node->data, sizeof(g_townRecords[0].data), &written, 0);
                 }
                 else
                 {
-                    WriteFile(h, &valid, 4, &written, 0);
+                    WriteFile(h, &valid, sizeof(valid), &written, 0);
                 }
             }
             memset(worldData, 0, sizeof(worldData));
             worldState = (ENGINE_CAMERA_RECORD *)iface->GetCamera(0);
             if (worldState)
                 memcpy(worldData, worldState, sizeof(worldData));
-            WriteFile(h, worldData, 0x61, &written, 0);
+            WriteFile(h, worldData, sizeof(worldData), &written, 0);
         }
     }
     WriteChunk(h, "resource\\ini\\mapparam.ini");
@@ -747,17 +754,17 @@ int LCORE::LoadGame(const char *file)
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
     ClearGameData();
-    ReadFile(hFile, &m_prevLocation, 0x48, &read, 0);
-    ReadFile(hFile, &m_playerCount, 4, &read, 0);
+    ReadFile(hFile, &m_prevLocation, sizeof(m_prevLocation), &read, 0);
+    ReadFile(hFile, &m_playerCount, sizeof(m_playerCount), &read, 0);
     playerHeaders = (PLAYER_HEADER *)malloc(sizeof(PLAYER_HEADER) * m_playerCount);
     if (!playerHeaders)
         return 0;
     for (headerIndex = 0; headerIndex < m_playerCount; ++headerIndex)
     {
-        ReadFile(hFile, &playerHeaders[headerIndex].pointer, 4, &read, 0);
-        ReadFile(hFile, playerHeaders[headerIndex].name, 0x20, &read, 0);
+        ReadFile(hFile, &playerHeaders[headerIndex].pointer, sizeof(playerHeaders[headerIndex].pointer), &read, 0);
+        ReadFile(hFile, playerHeaders[headerIndex].name, sizeof(playerHeaders[headerIndex].name), &read, 0);
     }
-    m_players = (PLAYER **)malloc(4 * m_playerCount);
+    m_players = (PLAYER **)malloc(sizeof(PLAYER *) * m_playerCount);
     if (!m_players)
         return 0;
     saveBuffer = 0;
@@ -765,7 +772,7 @@ int LCORE::LoadGame(const char *file)
     {
         if (!(m_players[playerIndex] = new PLAYER))
             return 0;
-        ReadFile(hFile, &size, 4, &read, 0);
+        ReadFile(hFile, &size, sizeof(size), &read, 0);
         if (!saveBuffer)
         {
             saveBuffer = (PLAYER_SAVE *)malloc(size);
@@ -835,11 +842,11 @@ int LCORE::LoadGame(const char *file)
         }
     }
     free(playerHeaders);
-    ReadFile(hFile, &questCount, 4, &read, 0);
+    ReadFile(hFile, &questCount, sizeof(questCount), &read, 0);
     for (i = 0; i < questCount; ++i)
     {
-        ReadFile(hFile, questName, 0x104, &read, 0);
-        ReadFile(hFile, &questSize, 4, &read, 0);
+        ReadFile(hFile, questName, MAX_PATH, &read, 0);
+        ReadFile(hFile, &questSize, sizeof(questSize), &read, 0);
         if ((int)questSize > 0)
         {
             questBuffer = malloc(questSize);
@@ -868,62 +875,62 @@ int LCORE::LoadGame(const char *file)
         }
     }
     m_scriptCount = 0;
-    ReadFile(hFile, &scriptCount, 4, &read, 0);
+    ReadFile(hFile, &scriptCount, sizeof(scriptCount), &read, 0);
     for (i = 0; i < scriptCount; ++i)
     {
-        ReadFile(hFile, scriptName, 0x104, &read, 0);
-        ReadFile(hFile, &recIndex, 4, &read, 0);
+        ReadFile(hFile, scriptName, MAX_PATH, &read, 0);
+        ReadFile(hFile, &recIndex, sizeof(recIndex), &read, 0);
         LoadQuest(scriptName, 0);
         int scriptIndex = FindScriptByName(m_scripts, m_scriptCount, scriptName);
         if (scriptIndex >= 0)
             m_scripts[scriptIndex]->LoadRecord(recIndex);
     }
-    ReadFile(hFile, g_marqueStates, 0x14, &read, 0);
-    ReadFile(hFile, &g_worldTable, 0xC504, &read, 0);
+    ReadFile(hFile, g_marqueStates, sizeof(g_marqueStates), &read, 0);
+    ReadFile(hFile, &g_worldTable, sizeof(g_worldTable), &read, 0);
     {
         int chunkCount;
         dword chunkRead;
-        ReadFile(hFile, &chunkCount, 4, &chunkRead, 0);
+        ReadFile(hFile, &chunkCount, sizeof(chunkCount), &chunkRead, 0);
         for (chunkIndex = 0; chunkIndex < chunkCount; ++chunkIndex)
             ReadChunk(hFile);
     }
-    ReadFile(hFile, &marker, 1, &read, 0);
+    ReadFile(hFile, &marker, sizeof(marker), &read, 0);
     for (charIndex = 0; charIndex < g_coreTable.count; ++charIndex)
     {
         charRecord = &g_coreTable.chars[charIndex];
         if (charRecord->player && charRecord->active)
             delete charRecord->player;
     }
-    memset(&g_coreTable, 0, 0x1FF0);
+    memset(&g_coreTable, 0, sizeof(g_coreTable));
     switch (marker)
     {
         case 'l':
             m_loadedLandWorld = 1;
-            ReadFile(hFile, &count, 4, &read, 0);
+            ReadFile(hFile, &count, sizeof(count), &read, 0);
             if (count >= 32)
                 return 0;
             g_townRecordCount = count;
             for (i = 0; i < count; ++i)
             {
                 townRecord = &g_townRecords[i];
-                ReadFile(hFile, &townRecord->active, 4, &read, 0);
+                ReadFile(hFile, &townRecord->active, sizeof(townRecord->active), &read, 0);
                 if (townRecord->active)
                 {
-                    ReadFile(hFile, nameBuffer, 0x20, &read, 0);
+                    ReadFile(hFile, nameBuffer, sizeof(nameBuffer), &read, 0);
                     townPlayerIndex = FindPlayerIndexByName(m_players, m_playerCount, nameBuffer);
                     if (townPlayerIndex >= 0)
                     {
                         townRecord->player = m_players[townPlayerIndex];
                         townRecord->index = townPlayerIndex;
                     }
-                    ReadFile(hFile, townRecord->data, 0x10, &read, 0);
+                    ReadFile(hFile, townRecord->data, sizeof(townRecord->data), &read, 0);
                 }
             }
-            ReadFile(hFile, &g_townWorldBlock, 0x61, &read, 0);
+            ReadFile(hFile, &g_townWorldBlock, sizeof(g_townWorldBlock), &read, 0);
             break;
         case 's':
             m_loadedSeaWorld = 1;
-            ReadFile(hFile, &count, 4, &read, 0);
+            ReadFile(hFile, &count, sizeof(count), &read, 0);
             if (count >= 32)
                 return 0;
             g_coreTable.count = count;
@@ -932,9 +939,9 @@ int LCORE::LoadGame(const char *file)
             for (i = 0; i < count; ++i)
             {
                 seaRecord = &g_coreTable.chars[i];
-                ReadFile(hFile, &seaRecord->unk_0C, 4, &read, 0);
-                ReadFile(hFile, seaRecord->data, 0xD8, &read, 0);
-                ReadFile(hFile, &size, 4, &read, 0);
+                ReadFile(hFile, &seaRecord->unk_0C, sizeof(seaRecord->unk_0C), &read, 0);
+                ReadFile(hFile, seaRecord->data, sizeof(seaRecord->data), &read, 0);
+                ReadFile(hFile, &size, sizeof(size), &read, 0);
                 if (size)
                 {
                     seaRecord->active = 1;
@@ -950,20 +957,20 @@ int LCORE::LoadGame(const char *file)
                 else
                 {
                     seaRecord->active = 0;
-                    ReadFile(hFile, nameBuffer, 0x20, &read, 0);
+                    ReadFile(hFile, nameBuffer, sizeof(nameBuffer), &read, 0);
                     seaPlayerIndex = FindPlayerIndexByName(m_players, m_playerCount, nameBuffer);
                     if (seaPlayerIndex >= 0)
                         seaRecord->player = m_players[seaPlayerIndex];
                 }
             }
-            ReadFile(hFile, &g_coreTable.world, 0x61, &read, 0);
+            ReadFile(hFile, &g_coreTable.world, sizeof(g_coreTable.world), &read, 0);
             g_coreTable.hasCoordData = 0;
-            if (ReadFile(hFile, g_coreTable.coordData, 0x280, &read, 0) && read)
+            if (ReadFile(hFile, g_coreTable.coordData, sizeof(g_coreTable.coordData), &read, 0) && read)
                 g_coreTable.hasCoordData = 1;
             break;
         default:
             count = 0;
-            ReadFile(hFile, &count, 4, &read, 0);
+            ReadFile(hFile, &count, sizeof(count), &read, 0);
             break;
     }
     ReadChunk(hFile);

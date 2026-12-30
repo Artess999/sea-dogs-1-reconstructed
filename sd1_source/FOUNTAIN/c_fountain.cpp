@@ -76,9 +76,9 @@ void FOUNTAIN::Spawn(float x, float y)
         }
     }
 
-    m_count += 16;
+    m_count += FOUNTAIN_SPAWN_CHUNK;
     m_particles = (FOUNTAIN_PARTICLE *)realloc(m_particles, sizeof(FOUNTAIN_PARTICLE) * m_count);
-    memset(&m_particles[particleIndex], 0, 16 * sizeof(FOUNTAIN_PARTICLE));
+    memset(&m_particles[particleIndex], 0, sizeof(m_particles[0]) * FOUNTAIN_SPAWN_CHUNK);
     m_particles[particleIndex].Setup(x, y, g_mesh.RandType(), m_coordinator);
 }
 

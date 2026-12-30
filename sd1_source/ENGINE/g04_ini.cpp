@@ -34,7 +34,7 @@ int ENGINE_INI_NAME::Parse(ENGINE_CONFIG *config)
         char ch;
         do
         {
-            if (!ReadFile(hFile, &ch, 1, &read, 0))
+            if (!ReadFile(hFile, &ch, sizeof(ch), &read, 0))
             {
                 CloseHandle(hFile);
                 return 0;
@@ -66,7 +66,7 @@ int ENGINE_INI_NAME::Parse(ENGINE_CONFIG *config)
 
         do
         {
-            if (!ReadFile(hFile, &ch, 1, &read, 0))
+            if (!ReadFile(hFile, &ch, sizeof(ch), &read, 0))
             {
                 CloseHandle(hFile);
                 return 0;
@@ -84,7 +84,7 @@ int ENGINE_INI_NAME::Parse(ENGINE_CONFIG *config)
         len = 0;
         do
         {
-            if (!ReadFile(hFile, &ch, 1, &read, 0))
+            if (!ReadFile(hFile, &ch, sizeof(ch), &read, 0))
             {
                 CloseHandle(hFile);
                 return 0;
@@ -175,7 +175,7 @@ int ENGINE_INI_NAME::Parse(ENGINE_CONFIG *config)
         {
             for (;;)
             {
-                if (!ReadFile(hFile, &ch, 1, &read, 0))
+                if (!ReadFile(hFile, &ch, sizeof(ch), &read, 0))
                 {
                     CloseHandle(hFile);
                     return 0;
@@ -214,7 +214,7 @@ int ENGINE_INI_NAME::Save(ENGINE_CONFIG *config)
         const char *key = g04_iniKeys[i];
         buffer[0] = ' ';
         WriteFile(hFile, (void *)key, strlen(key), &written, 0);
-        WriteFile(hFile, buffer, 1, &written, 0);
+        WriteFile(hFile, buffer, sizeof(buffer[0]), &written, 0);
 
         switch (i)
         {
@@ -286,7 +286,7 @@ int ENGINE_INI_NAME::Save(ENGINE_CONFIG *config)
         WriteFile(hFile, buffer, strlen(buffer), &written, 0);
         buffer[0] = 13;
         buffer[1] = 10;
-        WriteFile(hFile, buffer, 2, &written, 0);
+        WriteFile(hFile, buffer, sizeof(buffer[0]) * 2, &written, 0);
     }
 
     CloseHandle(hFile);

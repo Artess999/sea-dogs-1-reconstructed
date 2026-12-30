@@ -5,6 +5,15 @@
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
+enum
+{
+    ACTION_AREA_FIELD_BYTES = sizeof(dword) + sizeof(AREA_INFO),
+    DIALOG_RECORD_BYTES = 2196,
+    DIALOG_NODE_NAME_OFFSET = sizeof(dword),
+    DIALOG_LINK_ENTRY_OFFSET = 80,
+    DIALOG_LINK_ENTRY_BYTES = 108
+};
+
 ENGINE_FONT_DATA *g_widget = 0;
 char g_fileName[260] = "";
 
@@ -211,7 +220,7 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
                     case 3:
                     {
                         memcpy(m_buffer + m_used, &selectedIndex, sizeof(selectedIndex));
-                        m_used += 4;
+                        m_used += sizeof(dword);
                         BuildWizard();
                         int formatLength = (int)strlen(g_types[m_selectedType].format);
                         int fieldIndex = ++m_fieldIndex;
@@ -224,8 +233,8 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
                     {
                         dword textLength = cursor.PeekWord();
                         memcpy(m_buffer + m_used, &textLength, sizeof(textLength));
-                        m_used += 4;
-                        memcpy(m_buffer + m_used, cursor.PeekBytes(4), textLength);
+                        m_used += sizeof(dword);
+                        memcpy(m_buffer + m_used, cursor.PeekBytes(sizeof(dword)), textLength);
                         m_used += textLength;
                         BuildWizard();
                         char *format = g_types[m_selectedType].format;
@@ -263,7 +272,7 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
         case MSG_XWINDOWS_EDIT_SUBMIT:
             if (head.command == (dword)m_nameEdit)
             {
-                cursor.SkipBytes(4);
+                cursor.SkipBytes(sizeof(dword));
                 strcpy(m_name, cursor.PeekText());
                 strcat(m_name, ".act");
                 char filePath[260];
@@ -288,18 +297,18 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
             {
                 case 4:
                 {
-                    cursor.SkipBytes(4);
+                    cursor.SkipBytes(sizeof(dword));
                     int numericValue = atol(cursor.PeekText());
                     memcpy(m_buffer + m_used, &numericValue, sizeof(numericValue));
-                    m_used += 4;
+                    m_used += sizeof(dword);
                     break;
                 }
                 case 6:
                 {
                     dword textLength = cursor.PeekWord();
                     memcpy(m_buffer + m_used, &textLength, sizeof(textLength));
-                    m_used += 4;
-                    memcpy(m_buffer + m_used, cursor.PeekBytes(4), textLength);
+                    m_used += sizeof(dword);
+                    memcpy(m_buffer + m_used, cursor.PeekBytes(sizeof(dword)), textLength);
                     m_used += textLength;
                     BuildWizard();
                     int formatLength = (int)strlen(g_types[m_selectedType].format);
@@ -344,9 +353,9 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
         case MSG_ADDRESS_MAKER_ADDRESS_RESULT:
         {
             memcpy(m_buffer + m_used, cursor.PeekBytes(), sizeof(dword));
-            m_used += 4;
-            memcpy(m_buffer + m_used, cursor.PeekBytes(4), 0x48);
-            m_used += 0x48;
+            m_used += sizeof(dword);
+            memcpy(m_buffer + m_used, cursor.PeekBytes(sizeof(dword)), sizeof(AREA_INFO));
+            m_used += sizeof(AREA_INFO);
             BuildWizard();
             int formatLength = (int)strlen(g_types[m_selectedType].format);
             int fieldIndex = ++m_fieldIndex;
@@ -379,7 +388,7 @@ int ACTION_EDITOR::BuildMenu()
 
     m_hmenu = m_api->CreateEntityDefault("ws_hmenu", 0x41, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_hmenu, -1, "l", 0x83);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_hmenu, -1, "s", 0x10, &menuRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_hmenu, -1, "s", sizeof(RECT_F), &menuRect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_hmenu, -1, "ll", m_id, m_api);
 
     wsprintfA(g_fileName, " [ %s ] ", m_name);
@@ -401,7 +410,7 @@ long ACTION_EDITOR::BuildActionList(long oldHandle, RECT_F listRect, char *direc
     RECT_F localRect = listRect;
     long listHandle = m_api->CreateEntityDefault("ws_list", 0x200, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, listHandle, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, listHandle, m_id, "s", 0x10, &localRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, listHandle, m_id, "s", sizeof(RECT_F), &localRect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, listHandle, m_id, "s", strlen(directory) + 1,
                                   directory);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, listHandle, m_id, "ll", m_id, m_api);
@@ -437,7 +446,7 @@ int ACTION_EDITOR::BuildEdit()
     RECT_F editRect = m_actionListRect;
     m_nameEdit = m_api->CreateEntityDefault("ws_editstring", 0x200, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_nameEdit, m_id, "l", 2179);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_nameEdit, m_id, "s", 0x10, &editRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_nameEdit, m_id, "s", sizeof(RECT_F), &editRect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FONT, m_nameEdit, m_id, "l", 1);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_nameEdit, m_id, "ll", m_id, m_api);
     return 1;
@@ -457,7 +466,7 @@ long ACTION_EDITOR::BuildActionContent(char *name)
     contentRect = m_contentListRect;
     m_contentList = m_api->CreateEntityDefault("ws_list", 0x200, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_contentList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_contentList, m_id, "s", 0x10, &contentRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_contentList, m_id, "s", sizeof(RECT_F), &contentRect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_contentList, m_id, "s",
                                   strlen("Action File Content") + 1, "Action File Content");
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_contentList, m_id, "ll", m_id, m_api);
@@ -479,7 +488,7 @@ long ACTION_EDITOR::BuildActionContent(char *name)
         {
             do
             {
-                ReadFile(hFile, &m_used, 4, &bytesRead, NULL);
+                ReadFile(hFile, &m_used, sizeof(m_used), &bytesRead, NULL);
                 ReadFile(hFile, m_buffer, m_used, &bytesRead, NULL);
                 fileSize += -4 - m_used;
                 char *formattedText = FormatAction();
@@ -513,7 +522,7 @@ void ACTION_EDITOR::LoadActionRecord(char *name, int recordIndex)
                 int currentIndex = 0;
                 while (remainingSize > 0)
                 {
-                    ReadFile(hFile, &m_used, 4, &bytesRead, NULL);
+                    ReadFile(hFile, &m_used, sizeof(m_used), &bytesRead, NULL);
                     ReadFile(hFile, m_buffer, m_used, &bytesRead, NULL);
                     remainingSize += -4 - m_used;
                     if (currentIndex == recordIndex)
@@ -539,7 +548,7 @@ int ACTION_EDITOR::BuildWizard()
     m_mode = 1;
     m_wizardEdit = m_api->CreateEntityDefault("ws_editstring", 0x200, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_wizardEdit, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_wizardEdit, m_id, "s", 0x10, &wizardRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_wizardEdit, m_id, "s", sizeof(RECT_F), &wizardRect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_wizardEdit, m_id, "s", strlen("Action Wizard") + 1,
                                   "Action Wizard");
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_wizardEdit, m_id, "ll", m_id, m_api);
@@ -557,7 +566,7 @@ int ACTION_EDITOR::BuildCommands()
     m_mode = 0;
     m_rightList = m_api->CreateEntityDefault("ws_list", 0x200, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_rightList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", 0x10, &commandsRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", sizeof(RECT_F), &commandsRect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("Commands") + 1,
                                   "Commands");
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
@@ -580,7 +589,7 @@ int ACTION_EDITOR::BuildObjects()
     m_mode = 1;
     m_rightList = m_api->CreateEntityDefault("ws_list", 0x200, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_rightList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", 0x10, &objectsRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", sizeof(RECT_F), &objectsRect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("Object") + 1, "Object");
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 
@@ -604,7 +613,7 @@ int ACTION_EDITOR::BuildStates()
     m_mode = 3;
     m_rightList = m_api->CreateEntityDefault("ws_list", 0x200, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_rightList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", 0x10, &statesRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", sizeof(RECT_F), &statesRect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("States") + 1, "States");
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s", strlen("No") + 1, "No");
@@ -621,7 +630,7 @@ void ACTION_EDITOR::BuildItems()
     m_mode = 2;
     m_rightList = m_api->CreateEntityDefault("ws_list", 0x200, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_rightList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", 0x10, &itemsRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", sizeof(RECT_F), &itemsRect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("Items") + 1, "Items");
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 
@@ -650,7 +659,7 @@ void ACTION_EDITOR::BuildDialogs()
     m_mode = 2;
     m_rightList = m_api->CreateEntityDefault("ws_list", 0x200, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_rightList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", 0x10, &dialogsRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", sizeof(RECT_F), &dialogsRect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("DIALOGS") + 1,
                                   "DIALOGS");
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
@@ -692,7 +701,7 @@ void ACTION_EDITOR::BuildQuests()
     m_mode = 2;
     m_rightList = m_api->CreateEntityDefault("ws_list", 0x200, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_rightList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", 0x10, &questsRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", sizeof(RECT_F), &questsRect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("QUESTS") + 1, "QUESTS");
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 
@@ -724,7 +733,7 @@ void ACTION_EDITOR::BuildDialogNodes()
     m_mode = 2;
     m_rightList = m_api->CreateEntityDefault("ws_list", 0x200, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_rightList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", 0x10, &nodesRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", sizeof(RECT_F), &nodesRect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("DIALOG NODES") + 1,
                                   "DIALOG NODES");
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
@@ -747,12 +756,12 @@ void ACTION_EDITOR::BuildDialogNodes()
             {
                 int headerData[66];
                 DWORD bytesRead;
-                ReadFile(file, headerData, 0x108, &bytesRead, NULL);
+                ReadFile(file, headerData, sizeof(headerData), &bytesRead, NULL);
                 for (int nodeIndex = 0; nodeIndex < headerData[0]; ++nodeIndex)
                 {
-                    char recordData[0x894];
-                    ReadFile(file, recordData, 0x894, &bytesRead, NULL);
-                    char *nodeName = recordData + 4;
+                    char recordData[DIALOG_RECORD_BYTES];
+                    ReadFile(file, recordData, sizeof(recordData), &bytesRead, NULL);
+                    char *nodeName = recordData + DIALOG_NODE_NAME_OFFSET;
                     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s",
                                                   strlen(nodeName) + 1, nodeName);
                 }
@@ -771,7 +780,7 @@ void ACTION_EDITOR::BuildDialogLinks()
     m_mode = 2;
     m_rightList = m_api->CreateEntityDefault("ws_list", 0x200, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_rightList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", 0x10, &linksRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", sizeof(RECT_F), &linksRect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("DIALOG LINKS") + 1,
                                   "DIALOG LINKS");
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
@@ -799,16 +808,17 @@ void ACTION_EDITOR::BuildDialogLinks()
                 {
                     int headerData[66];
                     DWORD bytesRead;
-                    ReadFile(file, headerData, 0x108, &bytesRead, NULL);
+                    ReadFile(file, headerData, sizeof(headerData), &bytesRead, NULL);
                     for (int recordIndex = 0; recordIndex < headerData[0]; ++recordIndex)
                     {
-                        char recordData[0x894];
-                        ReadFile(file, recordData, 0x894, &bytesRead, NULL);
-                        if (strcmp(recordData + 4, linkName) == 0)
+                        char recordData[DIALOG_RECORD_BYTES];
+                        ReadFile(file, recordData, sizeof(recordData), &bytesRead, NULL);
+                        if (strcmp(recordData + DIALOG_NODE_NAME_OFFSET, linkName) == 0)
                         {
                             for (int entryIndex = 0; entryIndex < (int)*(dword *)recordData; ++entryIndex)
                             {
-                                char *entry = recordData + 0x50 + entryIndex * 108;
+                                char *entry =
+                                    recordData + DIALOG_LINK_ENTRY_OFFSET + entryIndex * DIALOG_LINK_ENTRY_BYTES;
                                 (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s",
                                                               strlen(entry) + 1, entry);
                             }
@@ -830,7 +840,7 @@ void ACTION_EDITOR::BuildGoods()
     m_mode = 2;
     m_rightList = m_api->CreateEntityDefault("ws_list", 0x200, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_rightList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", 0x10, &goodsRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", sizeof(RECT_F), &goodsRect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("Goods") + 1, "Goods");
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 
@@ -889,10 +899,10 @@ char *ACTION_EDITOR::FormatAction()
                 switch (g_types[typeIndex].format[formatIndex])
                 {
                     case 'a':
-                        offset += 4;
+                        offset += sizeof(dword);
                         memcpy(&areaInfo, m_buffer + offset, sizeof(areaInfo));
-                        remainingSize -= 76;
-                        offset += 72;
+                        remainingSize -= ACTION_AREA_FIELD_BYTES;
+                        offset += sizeof(areaInfo);
                         wsprintfA(formatBuffer, "A%d on %s", areaInfo.value, areaInfo.name);
                         strcat(g_fileName, formatBuffer);
                         break;
@@ -902,18 +912,18 @@ char *ACTION_EDITOR::FormatAction()
                         memcpy(&integerValue, m_buffer + offset, sizeof(integerValue));
                         wsprintfA(formatBuffer, "%d ", integerValue);
                         strcat(g_fileName, formatBuffer);
-                        remainingSize -= 4;
-                        offset += 4;
+                        remainingSize -= sizeof(dword);
+                        offset += sizeof(dword);
                         break;
                     }
                     case 's':
                         if (m_used > 7)
                         {
                             memcpy(&textLength, m_buffer + offset, sizeof(textLength));
-                            offset += 4;
+                            offset += sizeof(dword);
                             wsprintfA(formatBuffer, "'%s' ", m_buffer + offset);
                             strcat(g_fileName, formatBuffer);
-                            remainingSize += -4 - (int)textLength;
+                            remainingSize += -(int)sizeof(dword) - (int)textLength;
                             offset += textLength;
                         }
                         break;
@@ -951,7 +961,7 @@ int ACTION_EDITOR::SaveAction()
 
     DWORD written;
     SetFilePointer(file, 0, NULL, FILE_END);
-    WriteFile(file, &m_used, 4, &written, NULL);
+    WriteFile(file, &m_used, sizeof(m_used), &written, NULL);
     WriteFile(file, m_buffer, m_used, &written, NULL);
     CloseHandle(file);
 
@@ -1002,7 +1012,7 @@ int ACTION_EDITOR::DeleteActionRecord(int recordIndex)
         dword recordLength;
         memcpy(&recordLength, dataBuffer, sizeof(recordLength));
         if (currentIndex != recordIndex)
-            WriteFile(outFile, dataBuffer, 4, &bytesRead, NULL);
+            WriteFile(outFile, dataBuffer, sizeof(recordLength), &bytesRead, NULL);
         char *recordBody = dataBuffer + 4;
         if (currentIndex != recordIndex)
             WriteFile(outFile, recordBody, recordLength, &bytesRead, NULL);
@@ -1024,7 +1034,7 @@ long ACTION_EDITOR::CreateEdit(long oldHandle, RECT_F editRect)
         VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, oldHandle, 0);
     long editHandle = m_api->CreateEntityDefault("ws_editstring", 0x200, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, editHandle, m_id, "l", 2179);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, editHandle, m_id, "s", 0x10, &editRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, editHandle, m_id, "s", sizeof(RECT_F), &editRect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FONT, editHandle, m_id, "l", 1);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, editHandle, m_id, "ll", m_id, m_api);
     return editHandle;

@@ -146,7 +146,7 @@ void WS_BUTTON::SetText()
     m_textRect.right = m_rect.right / (float)m_screenWidth;
     m_textRect.bottom = m_rect.bottom / (float)m_screenHeight;
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_bg, m_id, "s", 0x10, &m_textRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_bg, m_id, "s", sizeof(RECT_F), &m_textRect);
 }
 
 long WS_BUTTON::Execute(dword delta)
@@ -356,8 +356,8 @@ long WS_BUTTON::ProcessMessage(LPBYTE pData)
             long len = (long)cursor.PeekWord();
             cursor.SkipWords(1);
 
-            if (len >= 0x104)
-                len = 0x103;
+            if (len >= (long)sizeof(text))
+                len = (long)sizeof(text) - 1;
 
             memset(text, 0, sizeof(text));
             memcpy(text, cursor.PeekText(), len);

@@ -463,3 +463,8 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x1000b6d5` ___crtGetStringTypeA, `0x1000c2cd` ___crtLCMapStringA.
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `a_intro.cpp`, `b_idf.cpp`, `e_textbox.cpp`, `f_path.cpp`, `h_util.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

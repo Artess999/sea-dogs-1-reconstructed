@@ -27,7 +27,7 @@ dword FontTextureCache::SetDevice(IDirect3DDevice3 *device)
 
 void FontTextureCache::ReleaseAllPages()
 {
-    for (int i = 0; i < 0x100; ++i)
+    for (int i = 0; i < (int)(sizeof(m_pages) / sizeof(m_pages[0])); ++i)
     {
         FontTexturePage *page = m_pages[i];
         if (page)
@@ -42,7 +42,7 @@ int FontTextureCache::LoadPage(const char *faceName, int number, int style)
     wsprintfA(name, "%s%d%d", faceName, number, style);
 
     int i;
-    for (i = 0; i < 0x100; ++i)
+    for (i = 0; i < (int)(sizeof(m_pages) / sizeof(m_pages[0])); ++i)
     {
         if (m_pages[i] && _strcmpi(name, m_pages[i]->m_faceKey) == 0 && style == m_pages[i]->m_flags)
         {
@@ -51,7 +51,7 @@ int FontTextureCache::LoadPage(const char *faceName, int number, int style)
         }
     }
 
-    for (i = 0; i < 0x100; ++i)
+    for (i = 0; i < (int)(sizeof(m_pages) / sizeof(m_pages[0])); ++i)
     {
         if (!m_pages[i])
         {
@@ -74,7 +74,7 @@ int FontTextureCache::LoadPage(const char *faceName, int number, int style)
 
 int FontTextureCache::SetCurrentPage(int index)
 {
-    if (index >= 0 && index < 0x100 && m_pages[index])
+    if (index >= 0 && index < (int)(sizeof(m_pages) / sizeof(m_pages[0])) && m_pages[index])
     {
         m_current = index;
         return index;
@@ -84,7 +84,7 @@ int FontTextureCache::SetCurrentPage(int index)
 
 void FontTextureCache::ReleasePage(int index)
 {
-    if (index < 0 || index >= 0x100)
+    if (index < 0 || index >= (int)(sizeof(m_pages) / sizeof(m_pages[0])))
         return;
     if (!m_pages[index])
         return;
@@ -111,7 +111,7 @@ void FontTextureCache::SetPose(const RECT *state)
 dword FontTextureCache::ApplyColor(byte red, byte green, byte blue)
 {
     int index = m_current;
-    if (index >= 0 && index < 0x100 && m_pages[index])
+    if (index >= 0 && index < (int)(sizeof(m_pages) / sizeof(m_pages[0])) && m_pages[index])
     {
         return m_pages[index]->SetColor(red, green, blue);
     }
@@ -121,7 +121,7 @@ dword FontTextureCache::ApplyColor(byte red, byte green, byte blue)
 dword FontTextureCache::SetCurrentPageAux(dword value)
 {
     int index = m_current;
-    if (index < 0 || index >= 0x100)
+    if (index < 0 || index >= (int)(sizeof(m_pages) / sizeof(m_pages[0])))
         return (dword)index;
     FontTexturePage *page = m_pages[index];
     if (page)
@@ -132,7 +132,7 @@ dword FontTextureCache::SetCurrentPageAux(dword value)
 dword FontTextureCache::GetCurrentPageFontHeight()
 {
     int index = m_current;
-    if (index < 0 || index >= 0x100)
+    if (index < 0 || index >= (int)(sizeof(m_pages) / sizeof(m_pages[0])))
         return 0;
     FontTexturePage *page = m_pages[index];
     if (!page)
@@ -143,7 +143,7 @@ dword FontTextureCache::GetCurrentPageFontHeight()
 dword FontTextureCache::MeasureCurrentText(byte *text)
 {
     int index = m_current;
-    if (index < 0 || index >= 0x100)
+    if (index < 0 || index >= (int)(sizeof(m_pages) / sizeof(m_pages[0])))
         return 0;
     FontTexturePage *page = m_pages[index];
     if (!page)
@@ -154,7 +154,7 @@ dword FontTextureCache::MeasureCurrentText(byte *text)
 dword FontTextureCache::DrawCurrentPage(int x, int y, byte *text)
 {
     int index = m_current;
-    if (index < 0 || index >= 0x100)
+    if (index < 0 || index >= (int)(sizeof(m_pages) / sizeof(m_pages[0])))
         return 0;
     FontTexturePage *page = m_pages[index];
     if (!page)

@@ -17,6 +17,6 @@ CButton::CButton(API2D *api2d)
 CEdit::CEdit()
 {
     m_callback = 0;
-    m_maxLen = 0x1000;
+    m_maxLen = sizeof(m_text);
     m_relayout = 1;
 }

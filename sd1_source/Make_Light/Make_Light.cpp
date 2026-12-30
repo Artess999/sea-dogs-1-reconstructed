@@ -23,7 +23,7 @@ BOOL MAKE_LIGHT::Init(void *api)
 
     m_active = 0;
     m_entryIndex = 0;
-    for (int i = 0; i < 64; ++i)
+    for (int i = 0; i < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++i)
     {
         m_entries[i].light = -1;
         m_entries[i].effect = -1;

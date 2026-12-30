@@ -32,6 +32,11 @@ enum SAIL_DESC_TYPE
 struct SAIL_DESC_VERTEX;
 struct SAIL_DESC_FACE;
 
+enum SAIL_PATH_LAYOUT
+{
+    SAIL_RESOURCE_PREFIX_BYTES = sizeof("RESOURCE\\DESC\\")
+};
+
 struct SAIL_SECTION
 {
     dword m_flags;

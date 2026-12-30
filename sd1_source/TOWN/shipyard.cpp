@@ -7,6 +7,11 @@
 #include <math.h>
 #include "shipyard.h"
 
+enum
+{
+    TOWN_SHIP_LABEL_LIMIT = 128
+};
+
 static int *TwnShipyardGold()
 {
     return g_goldPtr;
@@ -155,7 +160,7 @@ void TWN_SHIPYARD::Create()
 
     TWN_ParseFormat("ShipYard", "title0", m_backgroundSurface, &m_titleDescs[0]);
     {
-        for (int i = 1; i < 64; ++i)
+        for (int i = 1; i < (int)(sizeof(m_titleDescs) / sizeof(m_titleDescs[0])); ++i)
         {
             sprintf(Buffer, "title%d", i);
             if (!TWN_ParseFormat("ShipYard", Buffer, m_backgroundSurface, &m_titleDescs[i]))
@@ -184,7 +189,7 @@ void TWN_SHIPYARD::Create()
                                                               reinterpret_cast<int>(this), m_ui2d));
 
     {
-        for (int i = 0; i < 128; ++i)
+        for (int i = 0; i < TOWN_SHIP_LABEL_LIMIT; ++i)
         {
             sprintf(Buffer, "s_ship%d", i);
             if (!TWN_ParseFormatEx("ShipYard", Buffer, m_backgroundSurface, &parseBuffer, 0, 0, 0, 1))
@@ -385,7 +390,7 @@ void TWN_SHIPYARD::Show()
         idf.Close();
     }
 
-    memset(m_islandLines, 0, 0x1000);
+    memset(m_islandLines, 0, sizeof(m_islandLines));
     sprintf(buffer, "RESOURCE\\IMAGES\\GOODS\\ISLANDS\\%s.sht", g_playerShip->m_profile.m_location.m_name);
     FILE *file = fopen(buffer, "r");
     m_islandLineCount = 0;

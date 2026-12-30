@@ -1,5 +1,6 @@
 #include "engine_config.h"
 #include <windows.h>
+#include "camera.h"
 #include "game_data.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -86,7 +87,7 @@ DIALOG_TERMINAL::DIALOG_TERMINAL()
     g_path = 0;
     m_header.unk_424 = -1;
     m_header.unk_428 = -1;
-    for (int i = 0; i < 256; ++i)
+    for (int i = 0; i < (int)(sizeof(m_nodes) / sizeof(m_nodes[0])); ++i)
     {
         m_nodes[i].unk_424 = -1;
         m_nodes[i].unk_428 = -1;
@@ -608,7 +609,7 @@ void DIALOG_TERMINAL::UpdateSlide(int delta)
     dword surfaceDesc[25];
     const void *surfaceData = m_api->GetCamera(0);
     double screenHeight = (double)m_screenH;
-    memcpy(surfaceDesc, surfaceData, 0x61);
+    memcpy(surfaceDesc, surfaceData, sizeof(ENGINE_CAMERA_RECORD));
     double panelInset = screenHeight * 0.24;
     double panelTopY = screenHeight - panelInset + m_slide;
     surfaceDesc[0] = 1;
@@ -825,7 +826,7 @@ int DIALOG_TERMINAL::WrapText(const char *text, int index)
     strcpy(sourceText, text);
     char *cursor = sourceText;
     memset(&m_lines[index], 0, sizeof(DT_LINE_RECORD));
-    strncpy(m_lines[index].lines[0], sourceText, 0x180);
+    strncpy(m_lines[index].lines[0], sourceText, sizeof(m_lines[index].lines[0]));
     int width = m_textRect.right - m_textRect.left;
     int lineIndex = 0;
     while (1)
@@ -888,7 +889,7 @@ int DIALOG_TERMINAL::WrapText(const char *text, int index)
             --charCount;
         if (line[strlen(line) - 1] == 10)
             --charCount;
-        strncpy(m_lines[index].lines[lineIndex + 1], cursor, 0x180);
+        strncpy(m_lines[index].lines[lineIndex + 1], cursor, sizeof(m_lines[index].lines[lineIndex + 1]));
         m_lines[index].lines[lineIndex][charCount] = 0;
         ++wrappedLineCount;
         ++lineIndex;

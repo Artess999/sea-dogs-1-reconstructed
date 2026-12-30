@@ -315,3 +315,8 @@ the style guide forbids.
 - The view/color/zero local vectors and the base `unk_110`/`unk_128` fields
   use the original common `CVECTOR` (`COMMON_H/cvector.h`); `FLAG_VEC4` and
   `FLAG_POINT` remain the 32-byte four-double types.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `a_core.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

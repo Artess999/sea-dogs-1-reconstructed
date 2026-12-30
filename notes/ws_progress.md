@@ -139,3 +139,9 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 
 Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **16/16**; rows vs `baseline-batchG`: no score regression.
 - `WS_PROGRESS::ProcessMessage` restored by typed cursor pointer forms; row matches baseline.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `WS_PROGRESS.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+- I6 UM-03/UM-WIDGET-CAP: `ProcessMessage(SET_TEXT)` (`0x100016a0`, `0x100018b1..`) keeps `char text[0x100]` with `memset(text,0,0x104)` and `0x103` cap; reference verified; preserved and recorded as original stack overflow bug #56 in `docs/original-engine-bugs.md`. PROBE/pm.cpp is absent from the tree/105 targets.

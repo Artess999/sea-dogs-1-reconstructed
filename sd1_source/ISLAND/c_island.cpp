@@ -30,7 +30,7 @@ BOOL ISLAND::Init(void *apiArg)
         return 0;
 
     m_flags = 26;
-    memset(&m_boundsB, 0, 12);
+    memset(&m_boundsB, 0, sizeof(m_boundsB));
     m_notifyOnLoad = 0;
     m_models = 0;
     m_modelCount = 0;
@@ -113,30 +113,34 @@ long ISLAND::ProcessMessage(LPBYTE pData)
             cursor.SkipWords(1);
             payloadB[1] = cursor.PeekWord(0);
             payloadB[2] = cursor.PeekWord(1);
-            dword eventHandle =
-                (dword)m_api->Send_Event_For_Reply(MSG_ENGINE_SET_DATA, 0, 0, "ss", 12, payloadA, 12, payloadB);
+            dword eventHandle = (dword)m_api->Send_Event_For_Reply(MSG_ENGINE_SET_DATA, 0, 0, "ss", sizeof(payloadA),
+                                                                   payloadA, sizeof(payloadB), payloadB);
             m_api->CreateEntityDefault("explosion", 40, eventHandle);
             m_soundService->PlaySoundByName("islandhit", (dword)payloadA, 0);
             return 0;
         }
         case MSG_ENGINE_SET_DATA:
         {
-            memset(m_modelsID, 0, 0x104);
+            memset(m_modelsID, 0, sizeof(m_modelsID));
             dword length = cursor.PeekWord();
             cursor.SkipWords(1);
             memcpy(m_modelsID, cursor.PeekText(), length);
-            memset(&m_notifyDataA, 0, 12);
+            memset(&m_notifyDataA, 0, sizeof(m_notifyDataA) + sizeof(m_notifyDataB) + sizeof(m_notifyDataC));
             m_islandId = msgCommand;
             LoadContext(cursor.PeekText());
 
             if (LoadModels())
             {
                 if (m_notifyOnLoad)
-                    m_api->Send_Message(MSG_ISLAND_LOADED, (dword)m_islandId, m_id, "s", 12, &m_notifyDataA);
+                    m_api->Send_Message(MSG_ISLAND_LOADED, (dword)m_islandId, m_id, "s",
+                                        sizeof(m_notifyDataA) + sizeof(m_notifyDataB) + sizeof(m_notifyDataC),
+                                        &m_notifyDataA);
                 return (dword)m_models[0].id;
             }
             if (m_notifyOnLoad)
-                m_api->Send_Message(MSG_ISLAND_LOADED, (dword)m_islandId, m_id, "s", 12, &m_notifyDataA);
+                m_api->Send_Message(MSG_ISLAND_LOADED, (dword)m_islandId, m_id, "s",
+                                    sizeof(m_notifyDataA) + sizeof(m_notifyDataB) + sizeof(m_notifyDataC),
+                                    &m_notifyDataA);
             return -1;
         }
         case MSG_FORT_CANNON_DAMAGE:
@@ -184,8 +188,8 @@ void ISLAND::LoadContext(char *name)
     memcpy(queryParams, &m_worldFort->m_profile.m_location, sizeof(queryParams));
     queryParams[16] = 8;
 
-    PLAYER *fortContext =
-        (PLAYER *)worldApi->Send_Message(MSG_CORE_FIND_PLAYER_BY_LOCATION, 0, -1, "s", 72, queryParams);
+    PLAYER *fortContext = (PLAYER *)worldApi->Send_Message(MSG_CORE_FIND_PLAYER_BY_LOCATION, 0, -1, "s",
+                                                           sizeof(queryParams), queryParams);
     if (!fortContext)
     {
         m_owner = 0;
@@ -257,21 +261,21 @@ int ISLAND::LoadModels()
         return 0;
 
     DWORD bytesRead;
-    ReadFile(hFile, &m_modelCount, 4, &bytesRead, NULL);
+    ReadFile(hFile, &m_modelCount, sizeof(m_modelCount), &bytesRead, NULL);
 
     if (m_models)
         free(m_models);
     m_models = 0;
-    m_models = (ISLAND_MODEL *)malloc(20 * m_modelCount);
+    m_models = (ISLAND_MODEL *)malloc(sizeof(ISLAND_MODEL) * m_modelCount);
     if (!m_models)
         return 0;
 
-    ISLAND_DEF_RECORD *records = (ISLAND_DEF_RECORD *)malloc(296 * m_modelCount);
+    ISLAND_DEF_RECORD *records = (ISLAND_DEF_RECORD *)malloc(sizeof(ISLAND_DEF_RECORD) * m_modelCount);
     if (!records)
         return 0;
 
-    ReadFile(hFile, records, 296 * m_modelCount, &bytesRead, NULL);
-    if (bytesRead != (DWORD)(296 * m_modelCount))
+    ReadFile(hFile, records, sizeof(ISLAND_DEF_RECORD) * m_modelCount, &bytesRead, NULL);
+    if (bytesRead != (DWORD)(sizeof(ISLAND_DEF_RECORD) * m_modelCount))
         return 0;
     CloseHandle(hFile);
 
@@ -372,8 +376,8 @@ int ISLAND::LoadModels()
                 {
                     m_models[i].id = -1;
                 }
-                m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_mainModelId, m_id, "lss", rec->subtype, 12, posA, 12,
-                                    posB);
+                m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_mainModelId, m_id, "lss", rec->subtype, sizeof(posA),
+                                    posA, sizeof(posB), posB);
                 memset(posA, 0, sizeof(posA));
                 memset(posB, 0, sizeof(posB));
                 break;
@@ -453,7 +457,7 @@ int ISLAND::LoadModels()
                         setupEntity->m_flags |= 0x402;
                         setupEntity->m_radius =
                             m_renderService->GetBounds(tex, setupEntity->m_boundsB.v, setupEntity->m_boundsA.v);
-                        memset(&setupEntity->unk_128, 0, 12);
+                        memset(&setupEntity->unk_128, 0, sizeof(setupEntity->unk_128));
                         if (rec->subtype == ISLAND_DEF_SUBTYPE_FORT)
                             m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_models[i].id, 0, 0);
                     }
@@ -468,7 +472,7 @@ int ISLAND::LoadModels()
                         setupEntity->m_handle = -1;
                         setupEntity->m_radius =
                             m_renderService->GetBounds(-1, setupEntity->m_boundsB.v, setupEntity->m_boundsA.v);
-                        memset(&setupEntity->unk_128, 0, 12);
+                        memset(&setupEntity->unk_128, 0, sizeof(setupEntity->unk_128));
                     }
                     break;
                 }
@@ -547,15 +551,17 @@ void ISLAND::FortYouCanEnter()
         if (m_owner)
         {
             m_owner->m_ship.m_crewCur = 0;
-            memcpy(m_owner->m_date.m_divisors, globalFort->m_date.m_divisors, 24);
-            memcpy(m_owner->m_date.m_resets, globalFort->m_date.m_resets, 24);
-            memcpy(&m_owner->m_date.m_time.m_milliseconds, &globalFort->m_date.m_time.m_milliseconds, 24);
+            memcpy(m_owner->m_date.m_divisors, globalFort->m_date.m_divisors, sizeof(m_owner->m_date.m_divisors));
+            memcpy(m_owner->m_date.m_resets, globalFort->m_date.m_resets, sizeof(m_owner->m_date.m_resets));
+            memcpy(&m_owner->m_date.m_time.m_milliseconds, &globalFort->m_date.m_time.m_milliseconds,
+                   sizeof(m_owner->m_date.m_time));
             m_owner->m_date.m_rate = globalFort->m_date.m_rate;
             m_owner->m_date.m_watchUnit = globalFort->m_date.m_watchUnit;
             m_owner->m_date.m_rolloverFlag = globalFort->m_date.m_rolloverFlag;
             m_owner->m_date.m_waitForSavedDate = globalFort->m_date.m_waitForSavedDate;
             m_owner->m_date.m_timeTail.m_savedDateReached = globalFort->m_date.m_timeTail.m_savedDateReached;
-            memcpy(m_owner->m_date.m_timeTail.m_savedParts, globalFort->m_date.m_timeTail.m_savedParts, 24);
+            memcpy(m_owner->m_date.m_timeTail.m_savedParts, globalFort->m_date.m_timeTail.m_savedParts,
+                   sizeof(m_owner->m_date.m_timeTail.m_savedParts));
         }
     }
 }
@@ -586,15 +592,17 @@ void ISLAND::FortAssault()
         globalFort->m_pointers.m_stateFlags |= 0x10;
         if (m_owner)
         {
-            memcpy(m_owner->m_date.m_divisors, globalFort->m_date.m_divisors, 24);
-            memcpy(m_owner->m_date.m_resets, globalFort->m_date.m_resets, 24);
-            memcpy(&m_owner->m_date.m_time.m_milliseconds, &globalFort->m_date.m_time.m_milliseconds, 24);
+            memcpy(m_owner->m_date.m_divisors, globalFort->m_date.m_divisors, sizeof(m_owner->m_date.m_divisors));
+            memcpy(m_owner->m_date.m_resets, globalFort->m_date.m_resets, sizeof(m_owner->m_date.m_resets));
+            memcpy(&m_owner->m_date.m_time.m_milliseconds, &globalFort->m_date.m_time.m_milliseconds,
+                   sizeof(m_owner->m_date.m_time));
             m_owner->m_date.m_rate = globalFort->m_date.m_rate;
             m_owner->m_date.m_watchUnit = globalFort->m_date.m_watchUnit;
             m_owner->m_date.m_rolloverFlag = globalFort->m_date.m_rolloverFlag;
             m_owner->m_date.m_waitForSavedDate = globalFort->m_date.m_waitForSavedDate;
             m_owner->m_date.m_timeTail.m_savedDateReached = globalFort->m_date.m_timeTail.m_savedDateReached;
-            memcpy(m_owner->m_date.m_timeTail.m_savedParts, globalFort->m_date.m_timeTail.m_savedParts, 24);
+            memcpy(m_owner->m_date.m_timeTail.m_savedParts, globalFort->m_date.m_timeTail.m_savedParts,
+                   sizeof(m_owner->m_date.m_timeTail.m_savedParts));
 
             float skillFactor = (float)m_owner->GetSkill(7) * 0.06666667f;
             if (skillFactor > 0.6f)

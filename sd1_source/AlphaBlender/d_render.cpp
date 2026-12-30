@@ -4,6 +4,11 @@
 #include <math.h>
 #include "AlphaBlender.h"
 
+enum
+{
+    ALPHABLENDER_DRAW_ITEM_CHUNK = 128
+};
+
 ALPHABLENDER_RENDER_MANAGER::ALPHABLENDER_RENDER_MANAGER()
 {
     m_info.unk_14 = 0;
@@ -63,9 +68,9 @@ void ALPHABLENDER_RENDER_MANAGER::AddRecord(ALPHABLENDER_RECORD *record)
 {
     if (m_count == m_capacity)
     {
-        m_capacity += 128;
-        m_entries = (ALPHABLENDER_DRAW_ITEM *)realloc(m_entries, 8 * m_capacity);
-        memset(&m_entries[m_count], 0, 0x400);
+        m_capacity += ALPHABLENDER_DRAW_ITEM_CHUNK;
+        m_entries = (ALPHABLENDER_DRAW_ITEM *)realloc(m_entries, sizeof(*m_entries) * m_capacity);
+        memset(&m_entries[m_count], 0, sizeof(*m_entries) * ALPHABLENDER_DRAW_ITEM_CHUNK);
     }
 
     GAME_MATRIX *matrixA = record->m_matrixA;
@@ -202,7 +207,7 @@ ALPHABLENDER_RENDER_INFO *ALPHABLENDER_RENDER_MANAGER::BuildRenderList()
     if (m_tempCapacity < m_count)
     {
         m_tempCapacity = m_count;
-        m_temp = (ALPHABLENDER_DRAW_ITEM *)realloc(m_temp, 8 * m_count);
+        m_temp = (ALPHABLENDER_DRAW_ITEM *)realloc(m_temp, sizeof(*m_temp) * m_count);
     }
 
     if (m_count)
@@ -210,7 +215,7 @@ ALPHABLENDER_RENDER_INFO *ALPHABLENDER_RENDER_MANAGER::BuildRenderList()
 
     if (m_indexCapacity < m_count)
     {
-        m_indices = (ALPHABLENDER_INDEX_ENTRY *)realloc(m_indices, 16 * m_count);
+        m_indices = (ALPHABLENDER_INDEX_ENTRY *)realloc(m_indices, sizeof(*m_indices) * m_count);
         while (m_indexCapacity < m_count)
         {
             m_indices[m_indexCapacity].m_recordId = -1;
@@ -219,7 +224,7 @@ ALPHABLENDER_RENDER_INFO *ALPHABLENDER_RENDER_MANAGER::BuildRenderList()
             m_indices[m_indexCapacity].m_vertex2 = 3 * m_indexCapacity + 2;
             m_indexCapacity++;
         }
-        m_vertices = (ALPHABLENDER_RECORD_VERTEX *)realloc(m_vertices, 120 * m_indexCapacity);
+        m_vertices = (ALPHABLENDER_RECORD_VERTEX *)realloc(m_vertices, sizeof(*m_vertices) * 3 * m_indexCapacity);
     }
 
     if (m_count > 0)

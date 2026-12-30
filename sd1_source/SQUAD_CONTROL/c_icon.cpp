@@ -27,7 +27,7 @@ int ICON_HP::Setup(int texture, RECT rc, RECT texRect, SERVICE *service)
     m_texDisabled = m_service->LoadTextureResource((dword) "icons\\ship_status_l.tf");
     m_rect = rc;
 
-    memset(&m_faces[0], 0, 0xC0);
+    memset(&m_faces[0], 0, sizeof(m_faces[0]) * 6);
     for (int i = 0; i < 6; ++i)
     {
         m_faces[i].color = 0x00FFFFFF;

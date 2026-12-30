@@ -67,7 +67,7 @@ int g_mainSurface = 0;
 int g_scrollThumbTopImage = 0;
 int g_scrollThumbMiddleImage = 0;
 int g_scrollThumbBottomImage = 0;
-int g_scrollButtonImages = 0;
+int g_scrollButtonImages[2][5];
 char g_logbookEmptyText[4];
 char g_logbookNoPageText[4];
 int *g_playerGoldPtr = 0;

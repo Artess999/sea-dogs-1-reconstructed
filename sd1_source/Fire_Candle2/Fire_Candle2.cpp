@@ -15,9 +15,9 @@ static __forceinline FIRE_CANDLE2_POS MakeFireCandlePos(float x, float y, float 
 
 GAME_ENTITY::GAME_ENTITY()
 {
-    memset(&m_matrix, 0, 0x40);
-    memset(m_angles.v, 0, 0x0C);
-    memset(&m_pos, 0, 0x18);
+    memset(&m_matrix, 0, sizeof(m_matrix));
+    memset(m_angles.v, 0, sizeof(m_angles.v));
+    memset(&m_pos, 0, sizeof(m_pos) + sizeof(m_dir));
     m_active = 1;
     m_handle = -1;
 }
@@ -80,8 +80,8 @@ BOOL FIRE_CANDLE2::Init(void *api)
     if (m_textureHandles[0] < 0 || m_textureHandles[1] < 0)
         return 0;
 
-    memset(m_state, 0, 0x100);
-    for (long handleIndex = 0; handleIndex < 64; ++handleIndex)
+    memset(m_state, 0, sizeof(m_state));
+    for (long handleIndex = 0; handleIndex < (int)(sizeof(m_nodeHandles) / sizeof(m_nodeHandles[0])); ++handleIndex)
         m_nodeHandles[handleIndex] = -1;
     return 1;
 }
@@ -90,7 +90,7 @@ FIRE_CANDLE2::~FIRE_CANDLE2()
 {
     long handleIndex;
 
-    for (handleIndex = 0; handleIndex < 64; ++handleIndex)
+    for (handleIndex = 0; handleIndex < (int)(sizeof(m_nodeHandles) / sizeof(m_nodeHandles[0])); ++handleIndex)
     {
         if (m_nodeHandles[handleIndex] >= 0)
             m_renderer->RemoveLight(m_nodeHandles[handleIndex]);

@@ -47,7 +47,7 @@ BOOL MODULE_LOADER::Init(void *api)
 
     ENGINE_CAMERA_RECORD viewState;
     viewState.m_flags = 1;
-    memset(&viewState.m_rect, 0, 0x10);
+    memset(&viewState.m_rect, 0, sizeof(viewState.m_rect));
     viewState.m_rect.right = screenSize[0];
     viewState.m_rect.bottom = screenSize[1];
     m_world->AddCamera(&viewState);

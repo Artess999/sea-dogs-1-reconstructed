@@ -243,7 +243,8 @@ long WS_VCHECK::ProcessMessage(LPBYTE pData)
         {
             cursor.SkipWords(1);
             m_clip = cursor.PeekRect();
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, (dword)m_bg, m_id, "s", 0x10, &m_clip);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, (dword)m_bg, m_id, "s", sizeof(RECT_F),
+                                          &m_clip);
 
             m_api->GetScreenSize(size);
 
@@ -261,8 +262,8 @@ long WS_VCHECK::ProcessMessage(LPBYTE pData)
             long len = (long)cursor.PeekWord();
             cursor.SkipWords(1);
 
-            if (len >= 0x104)
-                len = 0x103;
+            if (len >= (long)sizeof(text))
+                len = (long)sizeof(text) - 1;
 
             memset(text, 0, sizeof(text));
             memcpy(text, cursor.PeekText(), len);
@@ -273,16 +274,16 @@ long WS_VCHECK::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_STRING:
         {
-            if (m_count >= 0x40)
+            if (m_count >= (int)(sizeof(m_data) / sizeof(m_data[0])))
                 return 0;
 
             long len = (long)cursor.PeekWord();
             cursor.SkipWords(1);
 
-            memset(&m_data[m_count], 0, 0x40);
+            memset(&m_data[m_count], 0, sizeof(m_data[m_count]));
 
-            if (len >= 0x40)
-                len = 0x3F;
+            if (len >= (long)sizeof(m_data[0]))
+                len = (long)sizeof(m_data[0]) - 1;
 
             memcpy(&m_data[m_count], cursor.PeekText(), len);
 
@@ -309,7 +310,8 @@ long WS_VCHECK::ProcessMessage(LPBYTE pData)
                 if (m_flags & 4)
                     m_area.bottom = (float)(fontHeight + fontHeight) + m_area.bottom;
 
-                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_AREA, (dword)m_bg, m_id, "s", 0x10, &m_area);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_AREA, (dword)m_bg, m_id, "s", sizeof(RECT_F),
+                                              &m_area);
             }
 
             if (m_flags & 0x100)
@@ -321,7 +323,8 @@ long WS_VCHECK::ProcessMessage(LPBYTE pData)
                     m_lastWidth = (float)width;
                     m_area.right = (float)width + m_area.left + 20.0f;
 
-                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_AREA, (dword)m_bg, m_id, "s", 0x10, &m_area);
+                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_AREA, (dword)m_bg, m_id, "s", sizeof(RECT_F),
+                                                  &m_area);
 
                     for (long i = 0; i < m_count; ++i)
                     {

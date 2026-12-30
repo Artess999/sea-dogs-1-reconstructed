@@ -7,7 +7,7 @@
 void __fastcall MapRegisterApi2D(API2D *api2d)
 {
     g_blitApi2d = api2d;
-    for (int i = 0; i < 0x400; ++i)
+    for (int i = 0; i < (int)(sizeof(g_surfaceHandles) / sizeof(g_surfaceHandles[0])); ++i)
         g_surfaceHandles[i] = -1234;
 }
 
@@ -159,7 +159,7 @@ int __fastcall MapLoadImage(const char *name, const char *prefix)
     word prefixWord;
     memcpy(&prefixWord, g_imagePrefix, sizeof(prefixWord));
     memcpy(path, &prefixWord, sizeof(prefixWord));
-    memset(path + 2, 0, sizeof(path) - 2);
+    memset(path + sizeof(prefixWord), 0, sizeof(path) - sizeof(prefixWord));
     strcat(path, prefix);
     strcat(path, name);
     if (!strlen(path))

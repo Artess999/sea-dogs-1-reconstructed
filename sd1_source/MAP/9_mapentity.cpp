@@ -87,13 +87,13 @@ int PLAYER::GetGoods(const char *name)
     if (m_goodsNames)
     {
         int index = 0;
-        for (; index < 128; ++index)
+        for (; index < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])); ++index)
         {
             if (!(m_goodsNames[index]))
                 return 0;
             if (!_strcmpi(name, m_goodsNames[index]))
             {
-                if (index < 0 || index >= 128)
+                if (index < 0 || index >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
                     return 0;
                 return m_ship.m_goods[index];
             }

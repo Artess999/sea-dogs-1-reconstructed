@@ -507,3 +507,8 @@ the reference block (`mov [esi+0x0c],1` before the indirect call) and the
 remaining two instructions follow into place. The 318-byte body is now exact
 (raw 1.0000), and with every row exact `update_html.py` drops the canonical
 nolib report as designed.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `WS_BUTTON.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

@@ -7,7 +7,7 @@
 CEdit::CEdit()
 {
     m_callback = 0;
-    m_maxLen = 0x1000;
+    m_maxLen = sizeof(m_text);
     m_relayout = 1;
 }
 
@@ -21,7 +21,7 @@ int CEdit::Setup(dword controlId, RECT *rect, const char *fontName, int fontSize
     m_tag = controlId;
     m_flags = 0x10;
     m_rect = *rect;
-    m_maxLen = 0x1000;
+    m_maxLen = sizeof(m_text);
     m_redraw = 0;
     m_cursor = 0;
     m_topLine = 0;
@@ -42,8 +42,8 @@ int CEdit::Setup(dword controlId, RECT *rect, const char *fontName, int fontSize
     if (m_lineHeight <= 0)
         m_lineHeight = m_fontSize;
     m_visibleLines = (m_rect.bottom - m_rect.top) / m_lineHeight;
-    memset(m_text, 0, 0x1000);
-    memset(m_lines, 0, 0x1800);
+    memset(m_text, 0, sizeof(m_text));
+    memset(m_lines, 0, sizeof(m_lines));
     m_inputActive = 0;
     m_inputEnabled = 0;
     m_maxWidth = (m_rect.right - m_rect.left) - 6;
@@ -152,9 +152,9 @@ void CEdit::SetText(const char *text)
         return;
     m_relayout = 1;
     int len = (int)strlen(text);
-    if (len >= 4096)
-        len = 4095;
-    memset(m_text, 0, 0x1000);
+    if (len >= (int)sizeof(m_text))
+        len = sizeof(m_text) - 1;
+    memset(m_text, 0, sizeof(m_text));
     strncpy(m_text, text, len);
     m_text[len] = 0;
     m_topLine = 0;
@@ -249,9 +249,9 @@ int CEdit::InputChar(unsigned int ch)
     {
         if (m_cursor != len)
         {
-            if (m_cursor < 4095)
+            if (m_cursor < (int)sizeof(m_text) - 1)
             {
-                int j = 4095;
+                int j = (int)sizeof(m_text) - 1;
                 do
                 {
                     m_text[j] = m_text[j - 1];
@@ -289,7 +289,7 @@ void CEdit::HandleKey(int key)
                 {
                     if (m_cursor < len)
                     {
-                        memcpy(&m_text[m_cursor], &m_text[m_cursor + 1], 4094 - m_cursor);
+                        memcpy(&m_text[m_cursor], &m_text[m_cursor + 1], sizeof(m_text) - 2 - m_cursor);
                     }
                     m_redraw = 1;
                 }
@@ -331,7 +331,7 @@ void CEdit::HandleKey(int key)
                 if (len >= 0 && m_cursor > 0)
                 {
                     if (m_cursor != len)
-                        memcpy(&m_text[m_cursor - 1], &m_text[m_cursor], 4095 - m_cursor);
+                        memcpy(&m_text[m_cursor - 1], &m_text[m_cursor], sizeof(m_text) - 1 - m_cursor);
                     else
                         m_text[len - 1] = 0;
                     --m_cursor;

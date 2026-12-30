@@ -3901,3 +3901,15 @@ Reccmp --nolib: Accuracy **98.98%**, Progress **98.98%**, Implemented **545/545*
 - Separate finding, not part of H: `ENGINE/g05_bfont.cpp:41`
   `memset(m_glyphRects, sizeof(m_glyphRects), 0)` keeps the original swapped
   value/count (0 bytes cleared); already recorded in `docs/original-engine-bugs.md`.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `a_idf.cpp`, `b_small_classes.cpp`, `g01_server.cpp`, `g02_server.cpp`, `g03_sound.cpp`, `g03_texture.cpp`, `g04_ini.cpp`, `g04_render.cpp`, `g05_bfont.cpp`, `g05_font.cpp`, `g05_gdi.cpp`, `g05_geom.cpp`, `g06_layer.cpp`, `g07_parse.cpp`, `g08_d3d.cpp`, `g08_fontcache.cpp`, `g09_layer.cpp`, `g09_layer.h`, `g10_light.cpp`, `g10_render_cache.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+- I4/I5: ENGINE capacity/loop `sizeof` replacements and geometry blob sizes (`offsetof(ENGINE_GEOM_PART, m_submeshes)`, `sizeof(ENGINE_GEOM_SUBMESH)`, submesh pointer) verified with zero row changes vs baseline.
+
+## Batch I review fixes (2026-12-31)
+
+- `ENGINE/a_idf.cpp`: IDF cache wrap uses `sizeof(m_cache) / sizeof(m_cache[0])` (32 entries; rows unchanged).
+- `ENGINE/g05_gdi.cpp`: `FontTexturePage::Load` clears the leading control glyph block with `sizeof(m_glyphs[0]) * FONT_PRINTABLE_GLYPH_START` (32 glyphs = `0x500` bytes; reference `0x40d06e` uses `0x140` dwords).
+- `ENGINE/g07_parse.cpp:651,654-655,709` deferred to **H6 / O6** (`MG-ENGINE-LOCAL` geometry BSP allocation arithmetic: `/4`, `24 * nodeCount >> 2`, line 709 `+ m_extra`). These belong to the packed BSP/A29 geometry-boundary pass and were intentionally not changed in Batch I; no silent cleanup is claimed. Evidence: `ref/rea/ida/ENGINE/asm` `LoadGeometry` and audit `MG-ENGINE-LOCAL` (`O6, A29, H5`).

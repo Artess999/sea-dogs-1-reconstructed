@@ -324,8 +324,8 @@ long SHIP::ProcessMessage(BYTE *pData)
                                         hitParam4, hitPos.x, hitPos.y, hitPos.z);
                 }
 
-                explosionEffect =
-                    (dword)m_api->Send_Event_For_Reply(MSG_ENGINE_SET_DATA, 0, 0, "ss", 12, &hitPos, 12, &direction);
+                explosionEffect = (dword)m_api->Send_Event_For_Reply(MSG_ENGINE_SET_DATA, 0, 0, "ss", sizeof(hitPos),
+                                                                     &hitPos, sizeof(direction), &direction);
                 m_api->CreateEntityDefault("explosion", 40, explosionEffect);
 
                 ownerPlayerRef = (GAME_ENTITY *)m_api->GetEntity(sourceEntityId);
@@ -549,7 +549,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                 m_api->LinkEntity(target->m_id, fall->m_id);
 
                 target->m_flags = 0x812;
-                memset(&target->m_pos.x, 0, 0x18);
+                memset(&target->m_pos.x, 0, sizeof(target->m_pos) + sizeof(target->m_dir));
 
                 fall->m_boundsA = CVECTOR(0.0f);
                 fall->m_boundsB = target->m_boundsB;
@@ -696,7 +696,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                         {
                             if (m_entries[dateLoopIndex].m_type == SHIP_DEF_TYPE_SAIL)
                                 m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[dateLoopIndex].m_entityId, 0, "ls",
-                                                    SAIL_EVENT_SET_DATE, 8, &m_lastDate);
+                                                    SAIL_EVENT_SET_DATE, sizeof(m_lastDate), &m_lastDate);
                         }
                     }
                 }

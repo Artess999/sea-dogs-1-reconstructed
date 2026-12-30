@@ -79,7 +79,7 @@ long BLOOD::ProcessMessage(LPBYTE pData)
         }
     }
 
-    m_items = (BLOOD_ITEM **)realloc(m_items, 4 * itemCount + 4);
+    m_items = (BLOOD_ITEM **)realloc(m_items, sizeof(*m_items) * (itemCount + 1));
     BLOOD_ITEM *item = new BLOOD_ITEM;
     m_items[m_count] = item;
     Spawn(m_count++, ((MESSAGE_CURSOR *)pData)->head.command);

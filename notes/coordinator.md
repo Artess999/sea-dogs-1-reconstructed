@@ -285,3 +285,8 @@ The full `COORDINATOR : Entity` declaration and `COORDINATOR_FLOAT` live in
 `COMMON_H/coordinator.h`; `coordinator/coordinator.h` keeps the owner-local
 `COORDINATOR_STATE`. Consumer modules include `coordinator.h` and use
 `COORDINATOR *`.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `coordinator.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

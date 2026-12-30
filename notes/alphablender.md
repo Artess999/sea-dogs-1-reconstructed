@@ -290,3 +290,13 @@ The full `ALPHABLENDER_ITEM` declaration and its `GAME_MATRIX` /
 `ALPHABLENDER_RECORD*` types live in `COMMON_H/alphablender_item.h`;
 `AlphaBlender/AlphaBlender.h` includes it and consumer modules use
 `ALPHABLENDER_ITEM *`.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `AlphaBlender.h`, `b_alphablender.cpp`, `c_item.cpp`, `d_render.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+- I6 UM-05: `ALPHABLENDER_ITEM::Remove` (`0x10002020`, `0x10002079..0x10002085`) computes `m_count * 504` = `m_count * 3 * sizeof(ALPHABLENDER_RECORD)`; verified reference extra multiplier, preserved and recorded as original bug #59 in `docs/original-engine-bugs.md`.
+
+## Batch I review fixes (2026-12-31)
+
+- `AlphaBlender/d_render.cpp`: the draw-item growth chunk is named `ALPHABLENDER_DRAW_ITEM_CHUNK = 128` (reference `0x10002433 add eax, 80h`; zeroing `0x100` dwords = 128 entries), replacing both the increment and zero-fill literals.

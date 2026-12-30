@@ -77,7 +77,7 @@ void CSStuff::Init()
         BlitImageRect(m_backgroundSurface, crewIcon, &rc, 0);
 
         char buffer[256];
-        for (int titleIndex = 1; titleIndex < 64; ++titleIndex)
+        for (int titleIndex = 1; titleIndex < (int)(sizeof(m_titles) / sizeof(m_titles[0])); ++titleIndex)
         {
             sprintf(buffer, "title%d", titleIndex);
             if (!STATUS_CreateText("SStuff", buffer, m_backgroundSurface, &m_titles[titleIndex]))
@@ -410,7 +410,7 @@ void CSStuff::DrawOfficers()
         int skillLineHeight;
         int skillIndex;
         int *statPtr;
-        char (*skillName)[0x200];
+        char (*skillName)[sizeof(m_skillName[0])];
         slot = m_officerOrder[start];
         officer = g_player->m_slotBlock.m_slots[slot];
         blockHeight = 0;

@@ -6,6 +6,7 @@
 #include <math.h>
 #include <fstream.h>
 #include "CINEMA.h"
+#include "weather.h"
 #include "coordinator.h"
 #include "alphablender_item.h"
 #include "message_cursor.h"
@@ -55,7 +56,7 @@ BOOL CINEMA::Init(void *api)
     m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
 
-    memset(m_frames, 0, 0x80);
+    memset(m_frames, 0, sizeof(m_frames));
     m_frameCount = 0;
     m_data = 0;
     m_nextRecordTime = -1;
@@ -747,7 +748,7 @@ void CINEMA_FRAME::OpenFile(const char *FileName)
         return;
 
     CINEMA_HEADER header;
-    file.read((char *)&header, 16);
+    file.read((char *)&header, sizeof(header));
 
     if (header.m_dataOffset == 0x10)
     {
@@ -1055,8 +1056,8 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             if (m_timeOfDay <= 19.0f && m_timeOfDay >= 6.0f)
                 return 0;
             dword groupId = m_api->CreateEntityDefault("Fakels_Group", 32, 0);
-            m_api->Send_Message(MSG_ENGINE_SET_DATA, groupId, 0, "ss_ff_fff_l_f", 3, "lml", strlen("fire1.tga"),
-                                "fire1.tga", 3.0f, 0.01f, 0.9f, 0.36f, 0.1f, m_modelTexB, 0.2f);
+            m_api->Send_Message(MSG_ENGINE_SET_DATA, groupId, 0, "ss_ff_fff_l_f", sizeof("lml") - 1, "lml",
+                                strlen("fire1.tga"), "fire1.tga", 3.0f, 0.01f, 0.9f, 0.36f, 0.1f, m_modelTexB, 0.2f);
             dword candleId = m_api->CreateEntityDefault("Fire_Candle2", 32, 0);
             m_api->Send_Message(MSG_ENGINE_SET_DATA, candleId, 0, "fffl", 0.0f, 0.0f, 0.0f, m_modelTexB);
             return 0;
@@ -1066,8 +1067,8 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             if (m_timeOfDay <= 19.0f && m_timeOfDay >= 6.0f)
                 return 0;
             dword groupId = m_api->CreateEntityDefault("Fakels_Group", 32, 0);
-            m_api->Send_Message(MSG_ENGINE_SET_DATA, groupId, 0, "ss_ff_fff_l_f", 3, "fkl", strlen("fire1.tga"),
-                                "fire1.tga", 3.0f, 0.01f, 0.9f, 0.36f, 0.1f, m_modelTexA, 0.2f);
+            m_api->Send_Message(MSG_ENGINE_SET_DATA, groupId, 0, "ss_ff_fff_l_f", sizeof("fkl") - 1, "fkl",
+                                strlen("fire1.tga"), "fire1.tga", 3.0f, 0.01f, 0.9f, 0.36f, 0.1f, m_modelTexA, 0.2f);
             return 0;
         }
         case CINEMA_EVENT_CREATE_FIRE_CUSTOM:
@@ -1077,8 +1078,8 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             dword groupId = m_api->CreateEntityDefault("Fakels_Group", 32, 0);
             CINEMA_EVENT27_PAYLOAD *eventPayload = (CINEMA_EVENT27_PAYLOAD *)payload;
             dword modelTexture = eventPayload->m_modelSelector ? m_modelTexA : m_modelTexB;
-            m_api->Send_Message(MSG_ENGINE_SET_DATA, groupId, 0, "ss_ff_fff_l_f", 3, eventPayload->m_tag,
-                                strlen(eventPayload->m_textureName), eventPayload->m_textureName,
+            m_api->Send_Message(MSG_ENGINE_SET_DATA, groupId, 0, "ss_ff_fff_l_f", sizeof(eventPayload->m_tag) - 1,
+                                eventPayload->m_tag, strlen(eventPayload->m_textureName), eventPayload->m_textureName,
                                 (double)eventPayload->m_exponent, (double)eventPayload->m_scale,
                                 (double)eventPayload->m_red, (double)eventPayload->m_green,
                                 (double)eventPayload->m_blue, modelTexture, (double)eventPayload->m_verticalOffset);
@@ -1091,14 +1092,16 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             long cinemaSunId = (long)m_api->FindEntityByName("cinemasun", 0);
             if (cinemaSunId < 0)
                 cinemaSunId = (long)m_api->CreateEntityDefault("cinemasun", 5, 0);
-            m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)cinemaSunId, 0, "s", 0x128, (char *)payload);
+            m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)cinemaSunId, 0, "s", sizeof(CINEMASUN_COMPACT_STATE),
+                                (char *)payload);
             m_timeOfDay = 0.0f;
             return 0;
         }
         case CINEMA_EVENT_SET_SUN_PRESET:
         {
             long cinemaSunId = (long)m_api->FindEntityByName("cinemasun", 0);
-            m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)cinemaSunId, 0, "s", 0x44, (char *)payload);
+            m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)cinemaSunId, 0, "s", sizeof(CINEMASUN_MESSAGE_SEA),
+                                (char *)payload);
             return 0;
         }
         case CINEMA_EVENT_SET_TIME_OF_DAY:
@@ -1186,7 +1189,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             sourcePosition.z = posZ;
             CVECTOR position = sourcePosition;
             dword explosionId = m_api->CreateEntityDefault("explosion_x", 45, 0);
-            m_api->Send_Message(MSG_ENGINE_SET_DATA, explosionId, 0, "s", 12, (char *)&position);
+            m_api->Send_Message(MSG_ENGINE_SET_DATA, explosionId, 0, "s", sizeof(position), (char *)&position);
             return 0;
         }
         case CINEMA_EVENT_SET_CAMERA_OFFSET_Y:

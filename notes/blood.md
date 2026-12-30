@@ -288,3 +288,8 @@ reached, 127 confirmed, 1 outside-IDA start (**0 strong**, weak only at
 CRT range starting at 0x1000294c. Every span inside the module range
 `0x10001000..0x100018df` is padding or data; all 19 module functions carry
 `FUNCTION` markers on their real starts.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `BLOOD.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

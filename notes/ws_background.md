@@ -261,3 +261,8 @@ table starts at `0x10001914`, the 12 dwords run to `0x10001944`, and the byte
 belongs to the entry `0x100017ca` (`ca 17 00 10` at `0x10001938..0x1000193b`).
 `structure_only_strong` in range: none; the `exact` starts are the table's
 labels and mid-function branch targets. Not a missed method.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `WS_BACKGROUND.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

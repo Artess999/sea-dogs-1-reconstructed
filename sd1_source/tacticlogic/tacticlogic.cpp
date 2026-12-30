@@ -67,16 +67,25 @@ int TACTICLOGIC::ShowResult(int index)
     dword hours, minutes;
     int seconds;
 
-    memcpy(messages[0], "You've wasted all enemy forces. You have won the battle!", 57);
-    memset(messages[0] + 57, 0, 7);
-    memcpy(messages[1], "Enemy fort has been destroyed. You have won the battle!", 56);
-    memset(messages[1] + 56, 0, 8);
-    memcpy(messages[2], "All enemy ships have been sunk. You have won the battle!", 57);
-    memset(messages[2] + 57, 0, 7);
-    memcpy(messages[3], "You have won the boarding and captured enemy ship!", 51);
-    memset(messages[3] + 51, 0, 13);
-    memcpy(messages[4], "You have lost the battle!", 26);
-    memset(messages[4] + 26, 0, 38);
+    memcpy(messages[0], "You've wasted all enemy forces. You have won the battle!",
+           sizeof("You've wasted all enemy forces. You have won the battle!"));
+    memset(messages[0] + sizeof("You've wasted all enemy forces. You have won the battle!"), 0,
+           sizeof(messages[0]) - sizeof("You've wasted all enemy forces. You have won the battle!"));
+    memcpy(messages[1], "Enemy fort has been destroyed. You have won the battle!",
+           sizeof("Enemy fort has been destroyed. You have won the battle!"));
+    memset(messages[1] + sizeof("Enemy fort has been destroyed. You have won the battle!"), 0,
+           sizeof(messages[1]) - sizeof("Enemy fort has been destroyed. You have won the battle!"));
+    memcpy(messages[2], "All enemy ships have been sunk. You have won the battle!",
+           sizeof("All enemy ships have been sunk. You have won the battle!"));
+    memset(messages[2] + sizeof("All enemy ships have been sunk. You have won the battle!"), 0,
+           sizeof(messages[2]) - sizeof("All enemy ships have been sunk. You have won the battle!"));
+    memcpy(messages[3], "You have won the boarding and captured enemy ship!",
+           sizeof("You have won the boarding and captured enemy ship!"));
+    memset(messages[3] + sizeof("You have won the boarding and captured enemy ship!"), 0,
+           sizeof(messages[3]) - sizeof("You have won the boarding and captured enemy ship!"));
+    memcpy(messages[4], "You have lost the battle!", sizeof("You have lost the battle!"));
+    memset(messages[4] + sizeof("You have lost the battle!"), 0,
+           sizeof(messages[4]) - sizeof("You have lost the battle!"));
 
     if (!g_resultShown)
     {
@@ -437,13 +446,13 @@ int TACTICLOGIC::LoadShips()
 {
     char Buffer[256];
     int i;
-    char (*shipName)[0x40];
+    char (*shipName)[sizeof(m_result.m_shipNamesA[0])];
     char *cannonballs;
     int playerLoaded;
     PLAYER **shipSlot;
 
-    memset(g_allShips, 0, 8 * sizeof(PLAYER *));
-    memset(g_allShips + 8, 0, 8 * sizeof(PLAYER *));
+    memset(g_allShips, 0, sizeof(g_allShips[0]) * 8);
+    memset(g_allShips + 8, 0, sizeof(g_allShips[0]) * 8);
 
     playerLoaded = 0;
     i = 0;
@@ -463,9 +472,9 @@ int TACTICLOGIC::LoadShips()
             file = fopen(Buffer, "r+b");
             if (!file)
                 return 0;
-            fread(&(*shipSlot)->m_profile.m_rankNum, 4, 1, file);
-            fread(&(*shipSlot)->m_ship, 0x2F0, 1, file);
-            fread(&(*shipSlot)->m_shipSkills, 0x24, 1, file);
+            fread(&(*shipSlot)->m_profile.m_rankNum, sizeof((*shipSlot)->m_profile.m_rankNum), 1, file);
+            fread(&(*shipSlot)->m_ship, sizeof((*shipSlot)->m_ship), 1, file);
+            fread(&(*shipSlot)->m_shipSkills, sizeof((*shipSlot)->m_shipSkills), 1, file);
             fclose(file);
             cannonballs = (*shipSlot)->m_ship.m_ammoName;
             strcpy(cannonballs, "Cannonballs");
@@ -507,9 +516,9 @@ int TACTICLOGIC::LoadShips()
             file = fopen(Buffer, "r+b");
             if (!file)
                 return 0;
-            fread(&(*shipSlot)->m_profile.m_rankNum, 4, 1, file);
-            fread(&(*shipSlot)->m_ship, 0x2F0, 1, file);
-            fread(&(*shipSlot)->m_shipSkills, 0x24, 1, file);
+            fread(&(*shipSlot)->m_profile.m_rankNum, sizeof((*shipSlot)->m_profile.m_rankNum), 1, file);
+            fread(&(*shipSlot)->m_ship, sizeof((*shipSlot)->m_ship), 1, file);
+            fread(&(*shipSlot)->m_shipSkills, sizeof((*shipSlot)->m_shipSkills), 1, file);
             cannonballs = (*shipSlot)->m_ship.m_ammoName;
             fclose(file);
             strcpy(cannonballs, "Cannonballs");
@@ -524,8 +533,8 @@ int TACTICLOGIC::LoadShips()
         ++shipName;
     }
 
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_SEA_SECTOR_SET_COMBAT_DATA, (dword)m_seaSectorId, m_id, "s", 0x550,
-                                  &m_result);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_SEA_SECTOR_SET_COMBAT_DATA, (dword)m_seaSectorId, m_id, "s",
+                                  sizeof(m_result), &m_result);
     g_battleStarted = 1;
     return 1;
 }

@@ -227,14 +227,14 @@ long TACTIC::Realize(dword, long)
     if ((dword)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_mapRadio, -1, 0) == 1)
     {
         float mapFactor = g_drawScale * 1.25f;
-        for (int sectorIndex = 0; sectorIndex < 192; ++sectorIndex)
+        for (int sectorIndex = 0; sectorIndex < (int)(sizeof(m_sectors) / sizeof(m_sectors[0])); ++sectorIndex)
         {
             m_sectors[sectorIndex].a = ((m_screen[sectorIndex].a - 0.5f) * g_mapScale) / mapFactor + 0.5f;
             m_sectors[sectorIndex].b = ((m_screen[sectorIndex].b - 0.5f) * g_mapScale) / mapFactor + 0.5f;
         }
         m_service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_CLAMP);
         TEXTURED_FACE *sector = m_sectors;
-        for (int drawIndex = 0; drawIndex < 64; ++drawIndex)
+        for (int drawIndex = 0; drawIndex < (int)(sizeof(m_sectors) / sizeof(m_sectors[0])) / 3; ++drawIndex)
         {
             m_service->DrawProjectedTriangles((dword)sector, m_mapTexture);
             sector += 3;
@@ -315,7 +315,7 @@ int TACTIC::BuildUI()
 
     float centerX = (g_mapRect.right - g_mapRect.left) * 0.5f + g_mapRect.left;
     float centerY = (g_mapRect.bottom - g_mapRect.top) * 0.5f + g_mapRect.top;
-    for (int sectorIndex = 0; sectorIndex < 192; ++sectorIndex)
+    for (int sectorIndex = 0; sectorIndex < (int)(sizeof(m_sectors) / sizeof(m_sectors[0])); ++sectorIndex)
     {
         m_sectors[sectorIndex].x += centerX;
         m_sectors[sectorIndex].y += centerY;
@@ -397,8 +397,8 @@ int TACTIC::BuildUI()
     m_selectedMode = 0;
     for (int menuIndex = 0; menuIndex < 8; ++menuIndex)
     {
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_ourMenu, -1, "s", 2, " ");
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_enemyMenu, -1, "s", 2, " ");
+        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_ourMenu, -1, "s", sizeof(" "), " ");
+        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_enemyMenu, -1, "s", sizeof(" "), " ");
     }
 
     CreateHMenuControl((dword *)&m_menu, -1, 0.0f, 0.0f, 799.0f, 25.0f, 3);

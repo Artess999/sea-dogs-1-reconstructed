@@ -159,7 +159,7 @@ int __fastcall STATUS_CalcCargoWeight(PLAYER *player)
     int total = 0;
     if (!player)
         return 0;
-    for (int i = 0; i < 128; ++i)
+    for (int i = 0; i < (int)(sizeof(g_chestGoodsType) / sizeof(g_chestGoodsType[0])); ++i)
     {
         if (g_chestGoodsType[i] != GOODS_TYPE_AMMUNITION)
             total += player->m_ship.m_goods[i] * g_chestGoodsWeight[i];
@@ -221,7 +221,7 @@ void CSChest::Init()
 
         STATUS_CreateText("SChest", "title0", m_backgroundSurface, &m_titles[0]);
         char buffer[256];
-        for (int i = 1; i < 64; ++i)
+        for (int i = 1; i < (int)(sizeof(m_titles) / sizeof(m_titles[0])); ++i)
         {
             sprintf(buffer, "title%d", i);
             if (!STATUS_CreateText("SChest", buffer, m_backgroundSurface, &m_titles[i]))
@@ -298,7 +298,7 @@ void CSChest::Start()
         m_inventoryCount = 0;
         m_selectedItem = 0;
         m_inventoryItems[0] = 0;
-        for (int i = 1; i < 128; ++i)
+        for (int i = 1; i < (int)(sizeof(g_player->m_profile.m_items) / sizeof(g_player->m_profile.m_items[0])); ++i)
         {
             if (g_player->m_profile.m_items[i] > 0)
             {
@@ -557,7 +557,7 @@ void CSChest::NewInventorySelect(long clikstr)
             }
             try
             {
-                LoadTextFromFile(fileName, source, 0x1000);
+                LoadTextFromFile(fileName, source, sizeof(source));
             }
             catch (int errorCode)
             {

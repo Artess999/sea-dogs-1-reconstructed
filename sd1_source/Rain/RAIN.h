@@ -13,6 +13,14 @@
 #include "service.h"
 #include "sound_api.h"
 
+enum
+{
+    RAIN_MAX_DROPS = 700,
+    RAIN_MAX_SPLASHES = 1000,
+    RAIN_VERTICES_PER_DROP = 8,
+    RAIN_TRIANGLES_PER_DROP = 4
+};
+
 struct RAIN_SPLASH
 {
     CVECTOR pos;
@@ -75,9 +83,9 @@ public:
 
     long m_dropTexture;
     long m_splashTexture;
-    CVECTOR m_drops[700];
+    CVECTOR m_drops[RAIN_MAX_DROPS];
     int m_dropCount;
-    RAIN_SPLASH m_splashes[1000];
+    RAIN_SPLASH m_splashes[RAIN_MAX_SPLASHES];
     int m_splashCount;
     ENGINE_CAMERA_RECORD *m_view;
     long m_handle;

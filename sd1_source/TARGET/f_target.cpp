@@ -73,11 +73,11 @@ BOOL TARGET::Init(void *api)
             while (entryIndex < g_targetData.m_shipCount)
             {
                 sprintf(pathBuffer, "resource\\TEXTS\\%s\\GOODS\\SHIPS\\%s.nme", info->language, ship->m_filename);
-                memset(ship->m_type, 0, 0x40);
+                memset(ship->m_type, 0, sizeof(ship->m_type));
                 FILE *file = fopen(pathBuffer, "rb");
                 if (file)
                 {
-                    fread(ship->m_type, 0x40, 1, file);
+                    fread(ship->m_type, sizeof(ship->m_type), 1, file);
                     fclose(file);
                 }
                 ++entryIndex;
@@ -91,11 +91,11 @@ BOOL TARGET::Init(void *api)
             {
                 GAME_ISLAND *island = &g_targetData.m_islands[entryIndex];
                 sprintf(pathBuffer, "resource\\TEXTS\\%s\\GOODS\\ISLANDS\\%s.nme", info->language, island->m_name);
-                memset(island->m_class, 0, 0x40);
+                memset(island->m_class, 0, sizeof(island->m_class));
                 FILE *file = fopen(pathBuffer, "rb");
                 if (file)
                 {
-                    fread(island->m_class, 0x40, 1, file);
+                    fread(island->m_class, sizeof(island->m_class), 1, file);
                     fclose(file);
                 }
                 ++entryIndex;
@@ -200,11 +200,11 @@ BOOL TARGET::Init(void *api)
             {
                 sprintf(pathBuffer, "resource\\TEXTS\\%s\\GOODS\\GOODS\\%s.nme", info->language, fileName);
                 char *goodsName = m_goodsNames[m_goodsCount];
-                memset(goodsName, 0, 0x40);
+                memset(goodsName, 0, sizeof(m_goodsNames[0]));
                 FILE *file = fopen(pathBuffer, "rb");
                 if (file)
                 {
-                    fread(goodsName, 0x40, 1, file);
+                    fread(goodsName, sizeof(m_goodsNames[0]), 1, file);
                     fclose(file);
                 }
                 ++m_goodsCount;

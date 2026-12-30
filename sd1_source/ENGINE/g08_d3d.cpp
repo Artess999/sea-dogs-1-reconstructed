@@ -46,7 +46,7 @@ const char *ENGINE::SetDisplayMode(int adapterIndex, int width, int height, int 
     m_ddraw = 0;
 
     memset(m_sprites, 0, sizeof(m_sprites));
-    for (int i = 0; i < 0x800; ++i)
+    for (int i = 0; i < (int)(sizeof(m_textures) / sizeof(m_textures[0])); ++i)
         m_textures[i].m_pixels = 0;
     memset(m_textures, 0, sizeof(m_textures));
 
@@ -311,7 +311,7 @@ const char *ENGINE::SetDisplayMode(int adapterIndex, int width, int height, int 
     m_device->lpVtbl->SetTextureStageState(m_device, 0, D3DTSS_COLOROP, D3DTOP_MODULATE);
     m_device->lpVtbl->SetTextureStageState(m_device, 1, D3DTSS_TEXCOORDINDEX, 1);
 
-    memset(g_alphaRamp, 0xFF, 0x10000);
+    memset(g_alphaRamp, 0xFF, sizeof(g_gammaRamp));
     SetClipScaleB(0x43800000u);
 
     hr = m_primarySurface->lpVtbl->QueryInterface(m_primarySurface, g_guidDirectDrawGammaControl,
@@ -612,12 +612,12 @@ void ENGINE::ShutdownDirect3D()
     ReleaseTextures();
 
     int i;
-    for (i = 0; i < 0x800; ++i)
+    for (i = 0; i < (int)(sizeof(m_textures) / sizeof(m_textures[0])); ++i)
     {
         operator delete(m_textures[i].m_pixels);
     }
 
-    for (i = 0; i < 0x400; ++i)
+    for (i = 0; i < (int)(sizeof(m_sprites) / sizeof(m_sprites[0])); ++i)
     {
         if (m_sprites[i])
         {

@@ -200,3 +200,8 @@ ours; imports are unchanged.
   match baseline exactly (0.898451 retained); earlier indexed+packed-slot variants had
   dropped to 0.857143 / 0.631944.
 - Build: tacticlogic analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `idf.cpp`, `ship.cpp`, `tacticlogic.cpp`, `widgets.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

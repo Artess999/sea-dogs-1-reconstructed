@@ -12,7 +12,7 @@ void *__fastcall SoundVoiceConstruct(void *voice)
 
 CSOUND::CSOUND()
 {
-    for (int i = 0; i < 0x300; ++i)
+    for (int i = 0; i < (int)(sizeof(m_sounds) / sizeof(m_sounds[0])); ++i)
     {
         VectorConstruct(&m_sounds[i].m_subs[0], 0x18, 0x10, SoundVoiceConstruct);
     }
@@ -69,7 +69,7 @@ dword ENGINE::SendEntityCommand(dword vertices, int vertexCount, dword textureId
 
 SERVER::SERVER()
 {
-    for (int i = 0; i < 0x400; ++i)
+    for (int i = 0; i < (int)(sizeof(m_layerPtrs) / sizeof(m_layerPtrs[0])); ++i)
     {
         m_layerPtrs[i] = 0;
         m_coreIndexMap[i] = -1;

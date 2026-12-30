@@ -310,3 +310,8 @@ ICF folded survivor names shifted with the new library members; catalogue marker
   (`COMMON_H/cvector.h`). `FORT_CANNON_MESSAGE_CURSOR` is a union of pointer
   types over the payload, so it holds only scalars (VC6 rejects non-trivial
   `CVECTOR` members in a union) and matches the reference's cursor codegen.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `b_cannon.cpp`, `c_path.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

@@ -147,3 +147,8 @@ Vtables: **0x10006098** `FLY_BASE` (11 slots), **0x100060c4** `Entity` (9),
   `0x10001179..0x100011c0` "unexplained" (7 bytes of 0x90 alignment padding
   after CreateEntity plus the deleting destructor at 0x10001180). The catalogue
   mentions the address with its evidence, which closes `gap-unexplained`.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `Fly.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

@@ -249,3 +249,8 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   zero-drop requirement; residue is the `sizeof(NSEA_LOD)/sizeof(NSEA_GRID_CELL *)`
   offset walk itself. Build: nsea analysis rebuilt; reccmp --nolib all rows unchanged
   vs baseline-batchH.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `NSEA.h`, `b_nsea.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

@@ -499,3 +499,8 @@ SQUAD_CONTROL ProcessMessage uses typed cursor Peek+Skip; remaining diff is EH s
 
 Reccmp --nolib: Accuracy **99.89%**, Progress **99.89%**, Implemented **84/84**; rows vs `baseline-batchG`: no score regression.
 - `SQUAD_CONTROL::ProcessMessage` restored by reference-returning `PeekWord` and typed cursor pointer forms; row matches baseline.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `a_helpers.cpp`, `c_icon.cpp`, `e_entity.cpp`, `g_path.cpp`, `h_idf.cpp`, `h_idg_header.cpp`, `i_system.cpp`, `k1_helpers.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

@@ -115,7 +115,7 @@ int __fastcall STATUS_CreateText(const char *app, const char *key, int surface, 
 
     if (!desc)
         return 0;
-    memset(desc, 0, 0x1D0);
+    memset(desc, 0, sizeof(UI_FORMAT_BLOCK));
     desc->m_surfaces[0] = -1234;
     value = g_path->GetString(app, key);
     if (!strlen(value))
@@ -313,7 +313,7 @@ int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface,
 
     if (!desc)
         return 0;
-    memset(desc, 0, 0x174);
+    memset(desc, 0, sizeof(UI_FORMAT));
     desc->m_color = 6541055;
     value = g_path->GetString(app, key);
     if (!strlen(value))
@@ -440,7 +440,7 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
         return 0;
     if (stateFlags & 0x80000)
         strcpy(savedAltText, desc->m_altText);
-    memset(desc, 0, 0x1D0);
+    memset(desc, 0, sizeof(UI_FORMAT_BLOCK));
     fileName[0] = 0;
     int colors[5];
     colors[0] = 48639;

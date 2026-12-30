@@ -105,7 +105,7 @@ long DRUNKARD::ProcessMessage(LPBYTE pData)
                 GeometryGroup *group = (GeometryGroup *)m_service->GetTrack(
                     (dword)&m_vertexData, (dword)&m_triangleData, m_target->m_handle, (dword)frameIndex);
 
-                memcpy(m_modelName, group->m_name, 4);
+                memcpy(m_modelName, group->m_name, sizeof(group->m_name));
                 m_currentGroup = group;
                 m_modelName[4] = 0;
 

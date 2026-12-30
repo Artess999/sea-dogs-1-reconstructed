@@ -222,3 +222,8 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 
 Reccmp --nolib: Accuracy **99.04%**, Progress **99.04%**, Implemented **21/21**; rows vs `baseline-batchG`: no score regression.
 - `FORT::ProcessMessage` restored by reference-returning `PeekWord` plus typed cursor pointer forms; row matches baseline.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `b_fort.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

@@ -254,7 +254,7 @@ void SKIP_TIME::SelectBehavior8()
 
                             m_world.api->Send_Message(MSG_SHIP_SET_SAIL_STATE, shipLink->id, 0, "f", 1.0);
                             m_world.api->Send_Message(MSG_NAVIGATOR_SET_SHIP_POSITION, m_world.navigatorId, 0, "ls",
-                                                      shipLink->id, 12, eventPosition);
+                                                      shipLink->id, sizeof(eventPosition), eventPosition);
                         }
                     }
                     else
@@ -265,7 +265,7 @@ void SKIP_TIME::SelectBehavior8()
 
                         m_world.api->Send_Message(MSG_SHIP_SET_SAIL_STATE, shipLink->id, 0, "f", 1.0);
                         m_world.api->Send_Message(MSG_NAVIGATOR_SET_SHIP_POSITION, m_world.navigatorId, 0, "ls",
-                                                  shipLink->id, 12, eventPosition);
+                                                  shipLink->id, sizeof(eventPosition), eventPosition);
 
                         if (shipLink->id == m_world.primaryShip->m_profile.m_nodeHandle)
                         {
@@ -298,7 +298,7 @@ void SKIP_TIME::SelectBehavior8()
 
                 m_world.api->Send_Message(MSG_SHIP_SET_SAIL_STATE, shipLink->id, 0, "f", 1.0);
                 m_world.api->Send_Message(MSG_NAVIGATOR_SET_SHIP_POSITION, m_world.navigatorId, 0, "ls", shipLink->id,
-                                          12, eventPosition);
+                                          sizeof(eventPosition), eventPosition);
 
                 if (shipLink->id == m_world.primaryShip->m_profile.m_nodeHandle)
                 {
@@ -336,7 +336,7 @@ void SKIP_TIME::SelectBehaviorDefault()
 
                     m_world.api->Send_Message(MSG_SHIP_SET_SAIL_STATE, shipLink->id, 0, "f", 0.0);
                     m_world.api->Send_Message(MSG_NAVIGATOR_SET_SHIP_POSITION, m_world.navigatorId, 0, "ls",
-                                              shipLink->id, 12, eventPosition);
+                                              shipLink->id, sizeof(eventPosition), eventPosition);
                 }
             }
         }
@@ -373,8 +373,8 @@ void SKIP_TIME::SelectBehavior7()
                 continue;
 
             m_world.api->Send_Message(MSG_SHIP_SET_SAIL_STATE, shipId, 0, "f", 0.0);
-            m_world.api->Send_Message(MSG_NAVIGATOR_SET_SHIP_POSITION, m_world.navigatorId, 0, "ls", shipId, 12,
-                                      navigatorPosition);
+            m_world.api->Send_Message(MSG_NAVIGATOR_SET_SHIP_POSITION, m_world.navigatorId, 0, "ls", shipId,
+                                      sizeof(CVECTOR), navigatorPosition);
 
             if (shipId == (int)m_world.primaryShip->m_profile.m_nodeHandle)
             {

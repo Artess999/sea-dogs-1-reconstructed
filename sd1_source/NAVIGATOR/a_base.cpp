@@ -52,7 +52,7 @@ dword GAME_ENTITY::SetAllValues(float value0, float value1, float value2, float 
 
 dword KEY_TABLE::Find(dword type, dword code)
 {
-    for (int i = 0; i < 96; ++i)
+    for (int i = 0; i < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++i)
     {
         if (m_entries[i].m_type == type && (m_entries[i].code1 == code || m_entries[i].code2 == code))
             return (dword)i;

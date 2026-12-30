@@ -79,7 +79,7 @@ void CreditsWindow::Create()
     m_defaultDy = (int)((float)m_defaultDy * g_uiScaleY);
 
     int totalHeight = 0;
-    for (i = 0; i < 0x200; ++i)
+    for (i = 0; i < (int)(sizeof(m_lines) / sizeof(m_lines[0])); ++i)
     {
         sprintf(Buffer, "s_credits%d", i);
         if (ParseTextFormatWithPath(creditsPath, "Credits", Buffer, m_backgroundSurface, &m_lines[i], 0, 0, 1, 0))
@@ -96,7 +96,7 @@ void CreditsWindow::Create()
 
     UI_FORMAT temporaryLine;
     int lineY = 0;
-    for (int drawIndex = 0; drawIndex < 0x200; ++drawIndex)
+    for (int drawIndex = 0; drawIndex < (int)(sizeof(m_lines) / sizeof(m_lines[0])); ++drawIndex)
     {
         sprintf(Buffer, "s_credits%d", drawIndex);
         if (ParseTextFormatWithPath(creditsPath, "Credits", Buffer, m_contentSurface, &temporaryLine, 0, lineY, 1, 1))

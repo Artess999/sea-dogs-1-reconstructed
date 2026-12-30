@@ -36,7 +36,7 @@ int __fastcall CreateRadioControl(int id, float x, float y, float w, float h, in
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_NOTIFY_TARGET, handle, -1, "ll", g_widgetOwner,
                                         g_widgetApi);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_FLAGS, handle, -1, "l", style);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, handle, -1, "s", 16, &rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, handle, -1, "s", sizeof(RECT_F), &rect);
     return handle;
 }
 
@@ -64,7 +64,7 @@ int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, c
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_NOTIFY_TARGET, handle, -1, "ll", g_widgetOwner,
                                         g_widgetApi);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_FLAGS, handle, -1, "l", param);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, handle, -1, "s", 16, &rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, handle, -1, "s", sizeof(RECT_F), &rect);
     if (text)
         (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_STRING, handle, -1, "s", strlen(text) + 1,
                                             text);
@@ -95,7 +95,7 @@ int __fastcall CreateCheckControl(int id, float x, float y, float w, float h, in
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_NOTIFY_TARGET, handle, -1, "ll", g_widgetOwner,
                                         g_widgetApi);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_FLAGS, handle, -1, "l", param);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, handle, -1, "s", 16, &rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, handle, -1, "s", sizeof(RECT_F), &rect);
     return handle;
 }
 
@@ -123,7 +123,7 @@ int __fastcall CreateEditControl(int id, float x, float y, float w, float h, con
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_NOTIFY_TARGET, handle, -1, "ll", g_widgetOwner,
                                         g_widgetApi);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_FLAGS, handle, -1, "l", param);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, handle, -1, "s", 16, &rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, handle, -1, "s", sizeof(RECT_F), &rect);
     if (text)
         (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_STRING, handle, -1, "s", strlen(text) + 1,
                                             text);
@@ -154,7 +154,7 @@ int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float 
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_NOTIFY_TARGET, handle, -1, "ll", g_widgetOwner,
                                         g_widgetApi);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_FLAGS, handle, -1, "l", style);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, handle, -1, "s", 16, &rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, handle, -1, "s", sizeof(RECT_F), &rect);
     return handle;
 }
 
@@ -183,7 +183,7 @@ int __fastcall CreateSpinControl(dword *out, int value, int low, int high, int i
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_NOTIFY_TARGET, *out, -1, "ll", g_widgetOwner,
                                         g_widgetApi);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_FLAGS, *out, -1, "l", param);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, *out, -1, "s", 16, &rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, *out, -1, "s", sizeof(RECT_F), &rect);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_ENGINE_SET_PARAMETER, *out, -1, "lll", value, low, high);
     return (int)*out;
 }
@@ -212,7 +212,7 @@ int __fastcall CreateVMenuControl(dword *out, int id, float x, float y, float w,
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_NOTIFY_TARGET, *out, -1, "ll", g_widgetOwner,
                                         g_widgetApi);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_FLAGS, *out, -1, "l", param);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, *out, -1, "s", 16, &rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, *out, -1, "s", sizeof(RECT_F), &rect);
     return (int)*out;
 }
 
@@ -240,7 +240,7 @@ int __fastcall CreateHMenuControl(dword *out, int id, float x, float y, float w,
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_NOTIFY_TARGET, *out, -1, "ll", g_widgetOwner,
                                         g_widgetApi);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_FLAGS, *out, -1, "l", param);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, *out, -1, "s", 16, &rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, *out, -1, "s", sizeof(RECT_F), &rect);
     return (int)*out;
 }
 
@@ -268,7 +268,7 @@ int __fastcall CreateSliderControl(dword *out, int value, int low, int high, int
     *out = (dword)g_widgetApi->CreateEntityDefault("ws_slider", id, 0);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_NOTIFY_TARGET, *out, -1, "ll", g_widgetOwner,
                                         g_widgetApi);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, *out, -1, "s", 16, &rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, *out, -1, "s", sizeof(RECT_F), &rect);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_ENGINE_SET_PARAMETER, *out, -1, "lll", value, low, high);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_FLAGS, *out, -1, "l", param);
     return (int)*out;
@@ -296,7 +296,7 @@ int __fastcall CreateListControl(dword *out, int id, float x, float y, float w, 
 
     *out = (dword)g_widgetApi->CreateEntityDefault("ws_list", id, 0);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_FLAGS, *out, -1, "l", rows);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, *out, -1, "s", 16, &rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, *out, -1, "s", sizeof(RECT_F), &rect);
     if (text)
         (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_TEXT, *out, -1, "s", strlen(text) + 1, text);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_NOTIFY_TARGET, *out, -1, "ll", g_widgetOwner,
@@ -317,7 +317,7 @@ dword RECT_F::IsInside(long x, long y)
 
 void __fastcall InitQuad(TEXTURED_FACE *faces, RECT_F rect)
 {
-    memset(faces, 0, 0xC0);
+    memset(faces, 0, sizeof(*faces) * 6);
 
     for (int faceIndex = 0; faceIndex < 6; ++faceIndex)
     {

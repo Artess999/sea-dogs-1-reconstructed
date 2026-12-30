@@ -7,6 +7,11 @@
 #include "coordinator.h"
 #include "message_cursor.h"
 
+enum
+{
+    GAMMA_RAMP_BYTES = 256 * 256
+};
+
 static const char g_cheatNeedInThis[] = "\170\350\021\263\310\140\233\033\247\240\103\346\014\217\163";
 static const char g_cheatGetMeMagic[] = "\166\215\013\326\300\141\233\037\250\307\136\355\105";
 static const char g_cheatFireFromCamera[] = "\167\201\015\263\255\142\351\035\244\240\124\357\010\231\041\113\241";
@@ -41,7 +46,7 @@ COORDINATOR::COORDINATOR()
     m_floats[0].asFloat = 1.0f;
     m_floats[5].asFloat = 9.8f;
 
-    m_texbuf = new byte[0x10000];
+    m_texbuf = new byte[GAMMA_RAMP_BYTES];
     m_nodeHandle = -1;
     m_rainHandle = -1;
     m_flareHandle = -1;
@@ -103,7 +108,7 @@ long COORDINATOR::Execute(dword delta)
 
         decay = pow(2.71828, -m_floats[3].asFloat * 0.00390625);
 
-        for (long index = 0; index < 0x10000; index++)
+        for (long index = 0; index < GAMMA_RAMP_BYTES; index++)
         {
             level *= decay;
             long shade = 255 - (long)level;
@@ -260,7 +265,7 @@ dword COORDINATOR::GetValue(dword type, int index, dword *out)
             *out = m_floats[index].asDword;
             return 1;
         case 2:
-            memcpy(out, &m_ints[index], 12);
+            memcpy(out, &m_ints[index], sizeof(CVECTOR));
             return 1;
     }
 
@@ -281,7 +286,7 @@ dword COORDINATOR::SetValue(dword type, int index, dword *in)
             m_floats[index].asDword = *in;
             return 1;
         case 2:
-            memcpy(&m_ints[index], in, 12);
+            memcpy(&m_ints[index], in, sizeof(CVECTOR));
             return 1;
     }
 

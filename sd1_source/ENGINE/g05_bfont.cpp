@@ -36,7 +36,7 @@ int ENGINE_RENDER_CACHE::Load(const void *data)
     if (!p)
         return 0;
 
-    memcpy(m_header, p, 0x14);
+    memcpy(m_header, p, sizeof(m_header));
     m_lineHeight = m_header[4];
     memset(m_glyphRects, sizeof(m_glyphRects), 0);
 
@@ -254,7 +254,7 @@ void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE *font, int x, int y, const cha
                 if (!format[pos + 1])
                     continue;
                 ++pos;
-                memset(g_textFormatBuffer, 0, 0x100);
+                memset(g_textFormatBuffer, 0, sizeof(g_textFormatBuffer));
                 switch (format[pos])
                 {
                     case 'c':

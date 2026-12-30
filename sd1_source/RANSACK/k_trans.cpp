@@ -64,7 +64,7 @@ void RansackTransfer::Create()
     RansackParseFormat("Transfer", "title0", m_backgroundSurface, &m_titles[63]);
 
     char Buffer[256];
-    for (int i = 1; i < 64; ++i)
+    for (int i = 1; i < (int)(sizeof(m_titles) / sizeof(m_titles[0])); ++i)
     {
         sprintf(Buffer, "title%d", i);
         if (!RansackParseFormat("Transfer", Buffer, m_backgroundSurface, &m_titles[i - 1]))
@@ -878,7 +878,8 @@ int RansackTransfer::Update()
                 TransferShipPlayer(g_targetShip)->m_profile.m_items[0];
             TransferShipPlayer(g_targetShip)->m_profile.m_items[0] = 0;
             int first = 1;
-            for (int i = 1; i < 128; ++i)
+            for (int i = 1;
+                 i < (int)(sizeof(g_targetShip->m_profile.m_items) / sizeof(g_targetShip->m_profile.m_items[0])); ++i)
             {
                 if (TransferShipPlayer(g_targetShip)->m_profile.m_items[i] != 0
                     && TransferShipPlayer(g_ownShip)->m_profile.m_items[i] <= 0)

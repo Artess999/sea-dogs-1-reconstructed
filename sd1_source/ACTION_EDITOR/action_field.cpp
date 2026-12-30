@@ -19,16 +19,16 @@ int ACTION_EDITOR::FindFieldOffset(char *buffer, int bufferLength, byte targetTy
             switch (*format)
             {
                 case 'a':
-                    offset += 76;
+                    offset += sizeof(dword) + sizeof(AREA_INFO);
                     break;
                 case 'l':
-                    offset += 4;
+                    offset += sizeof(dword);
                     break;
                 case 's':
                 {
                     dword textLength;
                     memcpy(&textLength, m_buffer + offset, sizeof(textLength));
-                    offset += (int)textLength + 4;
+                    offset += (int)textLength + sizeof(dword);
                     break;
                 }
             }

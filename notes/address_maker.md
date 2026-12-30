@@ -203,3 +203,7 @@ changing module code. `.text` is now `0x4e1e` accepted/analysis vs ref
 `0x4e1c`; the missing-member scan reports no reference code member absent from
 ours; imports are unchanged.
 
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `a_address_maker.cpp`, `c_idf.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

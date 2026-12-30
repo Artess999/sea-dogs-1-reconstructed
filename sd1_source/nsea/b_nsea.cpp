@@ -24,13 +24,13 @@ void NSEA_MID::SetData(dword, dword, dword, dword, dword)
 
 inline void NSEA_InitLods(NSEA_LOD *lod)
 {
-    int count = 4;
+    int count = NSEA_LOD_COUNT;
     do
     {
         lod->m_scale = 10.0f;
-        lod->m_size = 32;
-        lod->m_levels = 5;
-        lod->m_spectrum = new NSEA_COMPLEX[1024];
+        lod->m_size = NSEA_BASE_GRID;
+        lod->m_levels = (int)(sizeof(lod->m_grids) / sizeof(lod->m_grids[0]));
+        lod->m_spectrum = new NSEA_COMPLEX[NSEA_SPECTRUM_SAMPLES];
         int i = 0;
         NSEA_GRID_CELL **grid;
         int dim = lod->m_size;
@@ -53,17 +53,17 @@ inline void NSEA_InitLods(NSEA_LOD *lod)
 
 NSEA::NSEA()
 {
-    m_gridSize = 0x1000;
-    m_minGrid = 8;
-    m_lodLimit = 0x40;
-    m_baseGrid = 0x20;
+    m_gridSize = NSEA_GRID_SIZE;
+    m_minGrid = NSEA_MIN_GRID;
+    m_lodLimit = NSEA_LOD_LIMIT;
+    m_baseGrid = NSEA_BASE_GRID;
     m_cellScale = 0.01f;
     m_mesh.m_flags = 0;
     unk_234 = 0;
     unk_238 = -1;
-    m_mesh.m_vertexCount = 0x1185;
-    m_mesh.m_triangleCount = 0x2200;
-    m_mesh.m_vertices = new NSEA_VERTEX[0x1185];
+    m_mesh.m_vertexCount = NSEA_MESH_VERTEX_COUNT;
+    m_mesh.m_triangleCount = NSEA_MESH_TRIANGLE_COUNT;
+    m_mesh.m_vertices = new NSEA_VERTEX[m_mesh.m_vertexCount];
     m_mesh.m_triangles = new NSEA_TRI[m_mesh.m_triangleCount];
 
     int total = 0;
@@ -101,7 +101,7 @@ NSEA::~NSEA()
     delete[] m_heightMap[0];
     delete[] m_heightMap;
     NSEA_LOD *lod = &m_lods[3] + 1;
-    int count = 4;
+    int count = NSEA_LOD_COUNT;
     do
     {
         --lod;
@@ -125,7 +125,7 @@ BOOL NSEA::Init(void *api)
     do
     {
         int k = 1 << n;
-        lod->GenerateSpectrum((1.0f / (float)k) * 1024.0f, (float)k * 2.0e-12f, 20.0f, 1.0f, 0.0f);
+        lod->GenerateSpectrum((1.0f / (float)k) * (float)NSEA_SPECTRUM_SAMPLES, (float)k * 2.0e-12f, 20.0f, 1.0f, 0.0f);
         --n;
         ++lod;
     } while (n > -1);
@@ -135,7 +135,7 @@ BOOL NSEA::Init(void *api)
 
 long NSEA::Execute(dword delta)
 {
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < NSEA_LOD_COUNT; ++i)
         m_lods[i].Update(g_nseaTime);
     m_lods[3].UpdateBounds();
     g_nseaTime += (float)delta * 0.001f;

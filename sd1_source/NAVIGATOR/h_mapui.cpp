@@ -6,6 +6,15 @@
 #include <string.h>
 #include <math.h>
 #include "NAVIGATOR.h"
+
+struct MAP_FILE_HEADER
+{
+    int size;
+    int width;
+    int height;
+    int levels;
+    float scale;
+};
 #include "NAVIGATOR_data.h"
 #include "ship_entity.h"
 
@@ -201,15 +210,19 @@ int NAVIGATOR::LoadMap()
             dir.z = halfScale;
             dir.y = entity->m_boundsB.y * 0.07692308f;
             int hitCount;
-            for (int y = 0; y < 256; ++y)
+            for (int y = 0; y < (int)(sizeof(m_world.m_mapGrid) / sizeof(m_world.m_mapGrid[0])); ++y)
             {
                 float fy = (float)y;
-                for (int x = 0; x < 256; ++x)
+                for (int x = 0; x < (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0])); ++x)
                 {
                     m_world.m_mapGrid[y][x] = 0;
                     for (int heightSample = 13; heightSample > -13; --heightSample)
                     {
-                        float mapOffset = (m_world.m_worldScale - m_world.m_worldScale * 256.0f) * 0.5;
+                        float mapOffset =
+                            (m_world.m_worldScale
+                             - m_world.m_worldScale
+                                   * (float)((int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0]))))
+                            * 0.5;
                         CVECTOR pos;
                         pos.x = (float)x * m_world.m_worldScale + mapOffset;
                         pos.z = fy * m_world.m_worldScale + mapOffset;
@@ -257,17 +270,10 @@ int NAVIGATOR::BuildMapData()
     if (file == INVALID_HANDLE_VALUE)
         return 0;
 
-    struct MAP_FILE_HEADER
-    {
-        int size;
-        int width;
-        int height;
-        int levels;
-        float scale;
-    } hdr;
+    MAP_FILE_HEADER hdr;
 
-    hdr.width = 256;
-    hdr.height = 256;
+    hdr.width = (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0]));
+    hdr.height = (int)(sizeof(m_world.m_mapGrid) / sizeof(m_world.m_mapGrid[0]));
     hdr.levels = 6;
     hdr.scale = m_world.m_worldScale;
 
@@ -296,35 +302,39 @@ int NAVIGATOR::BuildMapData()
     int i;
     if (texData)
     {
-        for (int row = 0; row < 256; ++row)
+        for (int row = 0; row < (int)(sizeof(m_world.m_mapGrid) / sizeof(m_world.m_mapGrid[0])); ++row)
         {
-            for (i = 0; i < 256; ++i)
+            for (i = 0; i < (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0])); ++i)
             {
-                unsigned short value = m_world.m_mapGrid[255 - row][i];
-                unsigned short texel = texData[row * 256 + i];
-                mem[row * 256 + i] = (unsigned short)((
-                    (value * (texel & 0x1F) / 31)
-                    | (32 * (((value * (texel >> 11) / 31) << 6) | (value * ((texel >> 5) & 0x3F) / 31)))));
-                if (!mem[row * 256 + i])
-                    mem[row * 256 + i] = 8;
+                unsigned short value =
+                    m_world.m_mapGrid[(int)(sizeof(m_world.m_mapGrid) / sizeof(m_world.m_mapGrid[0])) - 1 - row][i];
+                unsigned short texel =
+                    texData[row * (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0])) + i];
+                mem[row * (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0])) + i] =
+                    (unsigned short)((
+                        (value * (texel & 0x1F) / 31)
+                        | (32 * (((value * (texel >> 11) / 31) << 6) | (value * ((texel >> 5) & 0x3F) / 31)))));
+                if (!mem[row * (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0])) + i])
+                    mem[row * (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0])) + i] = 8;
                 if (row <= 3 || row >= 253 || i <= 2 || i >= 253)
-                    mem[row * 256 + i] = 8;
+                    mem[row * (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0])) + i] = 8;
             }
         }
     }
     else
     {
-        for (int row = 0; row < 256; ++row)
+        for (int row = 0; row < (int)(sizeof(m_world.m_mapGrid) / sizeof(m_world.m_mapGrid[0])); ++row)
         {
-            for (i = 0; i < 256; ++i)
+            for (i = 0; i < (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0])); ++i)
             {
-                unsigned short c = m_world.m_mapGrid[255 - row][i];
+                unsigned short c =
+                    m_world.m_mapGrid[(int)(sizeof(m_world.m_mapGrid) / sizeof(m_world.m_mapGrid[0])) - 1 - row][i];
                 unsigned short v = (unsigned short)(c | (32 * (c | (c << 6))));
-                mem[row * 256 + i] = v;
+                mem[row * (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0])) + i] = v;
                 if (!v)
-                    mem[row * 256 + i] = 8;
+                    mem[row * (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0])) + i] = 8;
                 if (row == 0 || row == 255 || i == 0 || i == 255)
-                    mem[row * 256 + i] = 8;
+                    mem[row * (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0])) + i] = 8;
             }
         }
     }
@@ -373,7 +383,7 @@ int NAVIGATOR::BuildMapData()
     }
 
     DWORD written;
-    WriteFile(file, &hdr, 0x14, &written, 0);
+    WriteFile(file, &hdr, sizeof(hdr), &written, 0);
     WriteFile(file, mem, hdr.size, &written, 0);
     CloseHandle(file);
     if (texData)
@@ -436,10 +446,12 @@ int NAVIGATOR::InitMapTexture(char *)
         return 0;
 
     DWORD bytesRead;
-    ReadFile(file, &m_map.m_mapFileData, 0x14, &bytesRead, 0);
+    ReadFile(file, &m_map.m_mapFileData, sizeof(MAP_FILE_HEADER), &bytesRead, 0);
     ReadFile(file, buf, m_map.m_mapFileData, &bytesRead, 0);
     CloseHandle(file);
-    m_map.m_worldToMapScaleY = m_map.m_viewBase.right / (m_map.m_worldToMapScale * 256.0f);
+    m_map.m_worldToMapScaleY =
+        m_map.m_viewBase.right
+        / (m_map.m_worldToMapScale * (float)((int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0]))));
     m_renderService->TextureSlotUnused((dword)m_map.m_mapTextureId);
     m_renderService->BindTextureSlot((dword)m_map.m_compassFanTexture, (dword)m_map.m_mapTextureId);
     return 1;
@@ -450,7 +462,7 @@ int NAVIGATOR::AddTarget(int id)
     if (!m_api->GetEntity((dword)id))
         return 0;
     int targetCount = m_map.m_targetCount;
-    if (targetCount >= 256)
+    if (targetCount >= (int)(sizeof(m_map.m_targets) / sizeof(m_map.m_targets[0])))
         return 0;
     int searchIndex = 0;
     for (; searchIndex < targetCount; ++searchIndex)
@@ -505,9 +517,9 @@ links_done:
 int NAVIGATOR::BuildMapMask()
 {
     byte *cell = &m_world.m_mapGrid[0][0];
-    for (int y = 0; y < 256; ++y)
+    for (int y = 0; y < (int)(sizeof(m_world.m_mapGrid) / sizeof(m_world.m_mapGrid[0])); ++y)
     {
-        for (int x = 0; x < 256; ++x)
+        for (int x = 0; x < (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0])); ++x)
         {
             if (*cell)
                 *cell = 0xFE;

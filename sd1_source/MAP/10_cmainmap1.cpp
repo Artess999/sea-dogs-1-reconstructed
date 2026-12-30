@@ -95,7 +95,7 @@ void CMainMap::SaveAllFiles()
                     }
                 }
             }
-            fwrite(&m_cells[0][0], 0x107AC0, 1, f);
+            fwrite(&m_cells[0][0], sizeof(m_cells), 1, f);
             fclose(f);
         }
         for (y = 0; y < rect.bottom / g_mapCellHeight; ++y)
@@ -233,7 +233,7 @@ void CMainMap::LoadPatterns()
         memset(m_patterns, 0, sizeof(m_patterns));
         memset(m_patternInfo, 0, sizeof(m_patternInfo));
         memset(m_patternIsland, 0, sizeof(m_patternIsland));
-        for (mapIndex = 0; mapIndex < 64; ++mapIndex)
+        for (mapIndex = 0; mapIndex < (int)(sizeof(m_patternInfo) / sizeof(m_patternInfo[0])); ++mapIndex)
         {
             sprintf(key, "pattern%d", mapIndex);
             path->GetKey("MapPatterns", key, rowBuffer);
@@ -310,7 +310,7 @@ void CMainMap::LoadMessages()
             sscanf(buffer, "%d", &m_messages[i].number);
             cursor = MapFindToken(buffer, ",");
             if (cursor)
-                strncpy(m_messages[i].text, cursor, 0x800);
+                strncpy(m_messages[i].text, cursor, sizeof(m_messages[i].text));
             ini->GetText(m_messages[i].text);
         }
         delete ini;

@@ -10,7 +10,8 @@ void CMainMap::Start()
     char extra[256];
     try
     {
-        memset(&m_eventType, -1, 0x3A * sizeof(int));
+        memset(&m_eventType, -1,
+               sizeof(m_eventType) + sizeof(m_patternNations) + sizeof(m_enemyPatterns) + sizeof(m_savedState));
         m_eventType = -1;
         m_patternNations[0] = -1;
         m_patternNations[1] = -1;

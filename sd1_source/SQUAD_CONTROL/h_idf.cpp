@@ -53,20 +53,20 @@ BOOL IDF::LoadIndex()
         free(m_offsets);
     if (m_keys)
         free(m_keys);
-    m_offsets = (dword *)malloc(4 * m_recordCount);
+    m_offsets = (dword *)malloc(sizeof(dword) * m_recordCount);
     if (!m_offsets)
         return 0;
-    m_keys = (dword *)malloc(4 * m_recordCount);
+    m_keys = (dword *)malloc(sizeof(dword) * m_recordCount);
     if (!m_keys)
         return 0;
-    SetFilePointer(m_hFile, 12, 0, FILE_BEGIN);
-    LONG offset = 12;
+    SetFilePointer(m_hFile, sizeof(m_header0) + sizeof(m_recordCount) + sizeof(m_header2), 0, FILE_BEGIN);
+    LONG offset = sizeof(m_header0) + sizeof(m_recordCount) + sizeof(m_header2);
     for (int i = 0; i < m_recordCount; ++i)
     {
         m_offsets[i] = offset;
         LoadRecord(i);
         m_keys[i] = m_fields[0].id;
-        offset += 132 * (int)m_fieldCount + 4;
+        offset += sizeof(IDF_FIELD) * (int)m_fieldCount + sizeof(dword);
         SetFilePointer(m_hFile, offset, 0, FILE_BEGIN);
     }
     return 1;
@@ -89,28 +89,28 @@ BOOL IDF::LoadRecord(int index)
             if (m_cacheIds[i] == index)
             {
                 m_fieldCount = m_cache[i].fieldCount;
-                memcpy(m_fields, m_cache[i].fields, 132 * m_fieldCount);
+                memcpy(m_fields, m_cache[i].fields, sizeof(IDF_FIELD) * m_fieldCount);
                 return 1;
             }
         }
     }
     SetFilePointer(m_hFile, m_offsets[index], 0, FILE_BEGIN);
-    if (!ReadFile(m_hFile, &m_fieldCount, 4, &bytesRead, 0))
+    if (!ReadFile(m_hFile, &m_fieldCount, sizeof(m_fieldCount), &bytesRead, 0))
         return 0;
-    if (m_fieldCount > 0x20)
-        m_fieldCount = 0x20;
-    if (!ReadFile(m_hFile, m_fields, 132 * m_fieldCount, &bytesRead, 0))
+    if (m_fieldCount > (int)(sizeof(m_fields) / sizeof(m_fields[0])))
+        m_fieldCount = (int)(sizeof(m_fields) / sizeof(m_fields[0]));
+    if (!ReadFile(m_hFile, m_fields, sizeof(IDF_FIELD) * m_fieldCount, &bytesRead, 0))
         return 0;
     m_currentRecord = index;
     if (m_cacheEnabled)
     {
         m_cache[m_cacheNext].fieldCount = m_fieldCount;
-        memcpy(m_cache[m_cacheNext].fields, m_fields, 132 * m_fieldCount);
+        memcpy(m_cache[m_cacheNext].fields, m_fields, sizeof(IDF_FIELD) * m_fieldCount);
         m_cacheIds[m_cacheNext] = index;
-        if (m_cacheCount < 32)
+        if (m_cacheCount < (int)(sizeof(m_cache) / sizeof(m_cache[0])))
             m_cacheCount++;
         m_cacheNext++;
-        if (m_cacheNext >= 32)
+        if (m_cacheNext >= (int)(sizeof(m_cache) / sizeof(m_cache[0])))
             m_cacheNext = 0;
     }
     return 1;

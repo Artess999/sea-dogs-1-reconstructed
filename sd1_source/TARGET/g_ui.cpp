@@ -5,6 +5,14 @@
 #include "TARGET.h"
 #include "message_cursor.h"
 
+enum
+{
+    TARGET_TEXT_LINE_COUNT = 2,
+    TARGET_TEXT_BUFFER_STRIDE = 2,
+    TARGET_FACE_GROUP_STRIDE = 4,
+    TARGET_CLEARED_TEXT_BUFFER_COUNT = 4
+};
+
 void TARGET_MATRIX::Build(float posX, float posY, float posZ, float rotX, float rotY, float rotZ, float scale)
 {
 
@@ -112,9 +120,9 @@ long TARGET::Realize(dword delta, long viewIndex)
         if (!strlen(m_textBuffers[2]))
             lineY = 24.0f;
 
-        for (int lineIndex = 0; lineIndex < 2; ++lineIndex)
+        for (int lineIndex = 0; lineIndex < TARGET_TEXT_LINE_COUNT; ++lineIndex)
         {
-            char *lineText = m_textBuffers[lineIndex * 2];
+            char *lineText = m_textBuffers[lineIndex * TARGET_TEXT_BUFFER_STRIDE];
             m_api->SetCurrentFontPage(m_font);
             int textWidth = (int)m_api->MeasureCurrentText(lineText);
             int textX = (int)((float)(size[0] - textWidth) * 0.5f);
@@ -149,8 +157,11 @@ long TARGET::Realize(dword delta, long viewIndex)
         m_service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_SRCCOLOR);
         m_service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_CLAMP);
 
-        for (int faceIndex = 0; faceIndex < 4; ++faceIndex)
-            m_service->DrawProjectedTriangles((dword)&Default.m_faces[faceIndex * 4], g_textureFill);
+        for (int faceIndex = 0;
+             faceIndex < (int)(sizeof(Default.m_faces) / sizeof(Default.m_faces[0])) / TARGET_FACE_GROUP_STRIDE;
+             ++faceIndex)
+            m_service->DrawProjectedTriangles((dword)&Default.m_faces[faceIndex * TARGET_FACE_GROUP_STRIDE],
+                                              g_textureFill);
 
         m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
         m_service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_WRAP);
@@ -228,7 +239,7 @@ long TARGET::Realize(dword delta, long viewIndex)
                             suffix);
                     m_path->ResolveIni(targetLabel);
 
-                    memset(m_textBuffers[0], 0, 0x800);
+                    memset(m_textBuffers[0], 0, sizeof(m_textBuffers[0]) * TARGET_CLEARED_TEXT_BUFFER_COUNT);
 
                     if (_strcmpi(systemData->m_ship.m_model, "fort") == 0)
                     {

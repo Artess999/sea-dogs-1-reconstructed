@@ -54,7 +54,7 @@ public:
     long m_font;
     char m_text[0x104];
     long m_border;
-    TEXTURED_FACE m_quad[48];
+    TEXTURED_FACE m_quad[8][6];
     float m_k;
     long m_textOn;
     dword m_flags;

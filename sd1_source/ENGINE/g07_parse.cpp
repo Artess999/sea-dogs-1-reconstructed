@@ -645,7 +645,7 @@ BspNode *GEOMETRY::LoadGeometry(int model, HANDLE hFile)
     DWORD bytesRead;
     BspNode *baseNode;
 
-    ReadFile(hFile, &geometryHeader, 0x14, &bytesRead, 0);
+    ReadFile(hFile, &geometryHeader, sizeof(geometryHeader), &bytesRead, 0);
     if (geometryHeader.m_version == 1)
     {
         dword *source = new dword[(int)geometryHeader.m_dataBytes / 4];

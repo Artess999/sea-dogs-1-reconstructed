@@ -40,9 +40,12 @@ int ALPHABLENDER_ITEM::AddFrom(ALPHABLENDER_RECORD_DATA *data, dword count, dwor
         m_records[m_count + i].m_vertex[1] = data[i].m_vertex[1];
         m_records[m_count + i].m_vertex[2] = data[i].m_vertex[2];
 
-        memcpy(&m_records[m_count + i].m_origin[0].x, &m_records[m_count + i].m_vertex[0].x, 3 * sizeof(float));
-        memcpy(&m_records[m_count + i].m_origin[1].x, &m_records[m_count + i].m_vertex[1].x, 3 * sizeof(float));
-        memcpy(&m_records[m_count + i].m_origin[2].x, &m_records[m_count + i].m_vertex[2].x, 3 * sizeof(float));
+        memcpy(&m_records[m_count + i].m_origin[0].x, &m_records[m_count + i].m_vertex[0].x,
+               sizeof(m_records[0].m_origin[0]));
+        memcpy(&m_records[m_count + i].m_origin[1].x, &m_records[m_count + i].m_vertex[1].x,
+               sizeof(m_records[0].m_origin[1]));
+        memcpy(&m_records[m_count + i].m_origin[2].x, &m_records[m_count + i].m_vertex[2].x,
+               sizeof(m_records[0].m_origin[2]));
 
         m_records[m_count + i].m_id = id;
         m_records[m_count + i].m_matrixA = m_matrix;
@@ -94,9 +97,12 @@ void ALPHABLENDER_ITEM::AddSegment(dword geoID, dword index, char checkGeometry)
         CopyRecordVertex(&((Vertex3DF *)vertices)[((word *)indices)[3 * i + 1]], &m_records[m_count + i].m_vertex[1]);
         CopyRecordVertex(&((Vertex3DF *)vertices)[((word *)indices)[3 * i + 2]], &m_records[m_count + i].m_vertex[2]);
 
-        memcpy(&m_records[m_count + i].m_origin[0].x, &m_records[m_count + i].m_vertex[0].x, 3 * sizeof(float));
-        memcpy(&m_records[m_count + i].m_origin[1].x, &m_records[m_count + i].m_vertex[1].x, 3 * sizeof(float));
-        memcpy(&m_records[m_count + i].m_origin[2].x, &m_records[m_count + i].m_vertex[2].x, 3 * sizeof(float));
+        memcpy(&m_records[m_count + i].m_origin[0].x, &m_records[m_count + i].m_vertex[0].x,
+               sizeof(m_records[0].m_origin[0]));
+        memcpy(&m_records[m_count + i].m_origin[1].x, &m_records[m_count + i].m_vertex[1].x,
+               sizeof(m_records[0].m_origin[1]));
+        memcpy(&m_records[m_count + i].m_origin[2].x, &m_records[m_count + i].m_vertex[2].x,
+               sizeof(m_records[0].m_origin[2]));
 
         m_records[m_count + i].m_id = segment->m_unk_04;
         m_records[m_count + i].m_matrixA = m_matrix;

@@ -7,7 +7,7 @@ TORNADO_SMOKE::TORNADO_SMOKE(int texture)
 {
     int i;
 
-    for (i = 0; i < 17; i++)
+    for (i = 0; i < (int)(sizeof(m_rings) / sizeof(m_rings[0])); i++)
     {
         float angle = (float)i * 0.39269909f;
         float sinAngle = (float)sin(angle);
@@ -16,9 +16,9 @@ TORNADO_SMOKE::TORNADO_SMOKE(int texture)
         m_rings[i].u = (float)i * 0.0625f;
         m_rings[i].scale = sinAngle * 0.1f + 1.0f;
     }
-    m_rings[16].scale = m_rings[0].scale;
+    m_rings[(int)(sizeof(m_rings) / sizeof(m_rings[0])) - 1].scale = m_rings[0].scale;
 
-    for (i = 0; i < 24; i++)
+    for (i = 0; i < (int)(sizeof(m_radial) / sizeof(m_radial[0])); i++)
     {
         float param = (float)i * 0.043478262f;
         float power6 = (float)pow(param, 6.0);
@@ -34,29 +34,29 @@ TORNADO_SMOKE::TORNADO_SMOKE(int texture)
     TORNADO_SMOKE_CELL *cell = m_cells;
     int cellIndex = 0;
     int rowStart = 1;
-    while (rowStart < 0x188)
+    while (rowStart < 1 + TORNADO_SMOKE_CELL_ROWS * TORNADO_SMOKE_RINGS)
     {
-        for (int column = 0; column < 16; column++, cellIndex++)
+        for (int column = 0; column < TORNADO_SMOKE_CELL_COLUMNS; column++, cellIndex++)
         {
             m_cells[cellIndex].index0 = (dword)(rowStart + column - 1);
             m_cells[cellIndex].index1 = (dword)(rowStart + column);
-            m_cells[cellIndex].index2 = (dword)(rowStart + column + 16);
+            m_cells[cellIndex].index2 = (dword)(rowStart + column + TORNADO_SMOKE_CELL_COLUMNS);
             m_cells[cellIndex].texture0 = (dword)texture;
-            m_cells[cellIndex].index3 = (dword)(rowStart + column + 16);
+            m_cells[cellIndex].index3 = (dword)(rowStart + column + TORNADO_SMOKE_CELL_COLUMNS);
             m_cells[cellIndex].index4 = (dword)(rowStart + column);
-            m_cells[cellIndex].index5 = (dword)(rowStart + column + 17);
+            m_cells[cellIndex].index5 = (dword)(rowStart + column + TORNADO_SMOKE_RINGS);
             m_cells[cellIndex].texture1 = (dword)texture;
         }
-        rowStart += 17;
+        rowStart += TORNADO_SMOKE_RINGS;
     }
 
-    m_mesh.cellCount = 0x2E0;
+    m_mesh.cellCount = (dword)(sizeof(m_cells) / sizeof(m_cells[0]) * TORNADO_SMOKE_TRIANGLES_PER_CELL);
     m_mesh.unk_14 = 0;
     m_mesh.unk_18 = 0;
     m_mesh.m_flags = 0;
     m_mesh.cells = cell;
     m_mesh.vertices = m_vertices;
-    m_mesh.vertexCount = 0x198;
+    m_mesh.vertexCount = (dword)(sizeof(m_vertices) / sizeof(m_vertices[0]));
 
     m_texScrollU = (float)rand() * 0.00019175345f;
     m_texScrollV = (float)rand() * 0.00019175345f;
@@ -99,13 +99,13 @@ void TORNADO_SMOKE::Update(float delta)
     while (m_brightnessPhase < 0.0f)
         m_brightnessPhase += 6.2831855f;
 
-    for (i = 0; i < 17; i++)
+    for (i = 0; i < (int)(sizeof(m_rings) / sizeof(m_rings[0])); i++)
     {
         m_rings[i].scale = (float)sin((float)i * 0.39269909f + m_ringPhase * 4.0500002f) * 0.1f + 1.0f;
     }
 
     int vertexIndex = 0;
-    for (i = 0; i < 24; i++)
+    for (i = 0; i < (int)(sizeof(m_radial) / sizeof(m_radial[0])); i++)
     {
         float offX = (float)sin(m_radial[i].param * 3.6000001f + m_ringPhase) * m_radial[i].wobble * 8.0f;
         float offZ = (float)sin(m_radial[i].param * 2.9200001f + m_radialPhase) * m_radial[i].wobble * 8.0f;
@@ -116,7 +116,7 @@ void TORNADO_SMOKE::Update(float delta)
             m_offsetZ = offZ;
         }
 
-        for (j = 0; j < 17; j++, vertexIndex++)
+        for (j = 0; j < (int)(sizeof(m_rings) / sizeof(m_rings[0])); j++, vertexIndex++)
         {
             float brightness = (float)sin((m_radial[i].param * 4.3000002f + m_brightnessPhase) * m_rings[j].scale);
             brightness = (brightness + 1.0f) * 0.5f;

@@ -11,7 +11,7 @@
 void __fastcall RegisterApi2D(API2D *api2d)
 {
     g_api2dGlobal = api2d;
-    for (int i = 0; i < 0x400; ++i)
+    for (int i = 0; i < (int)(sizeof(g_surfaces) / sizeof(g_surfaces[0])); ++i)
         g_surfaces[i] = 0xFFFFFB2E;
 }
 
@@ -54,8 +54,8 @@ dword __fastcall CreateSurface(RECT *rect)
 int __fastcall LoadTextureName(const char *name, const char *prefix)
 {
     char buffer[256];
-    memcpy(buffer, &g_texturePrefixA, 2);
-    memset(buffer + 2, 0, 0xFD);
+    memcpy(buffer, &g_texturePrefixA, sizeof(g_texturePrefixA));
+    memset(buffer + sizeof(g_texturePrefixA), 0, sizeof(buffer) - sizeof(g_texturePrefixA) - 1);
     strcat(buffer, prefix);
     strcat(buffer, name);
     if (!strlen(buffer))
@@ -66,8 +66,8 @@ int __fastcall LoadTextureName(const char *name, const char *prefix)
 int __fastcall LoadCachedImage(const char *name, const char *prefix)
 {
     char key[256];
-    memcpy(key, &g_texturePrefixB, 2);
-    memset(key + 2, 0, 0xFD);
+    memcpy(key, &g_texturePrefixB, sizeof(g_texturePrefixB));
+    memset(key + sizeof(g_texturePrefixB), 0, sizeof(key) - sizeof(g_texturePrefixB) - 1);
     strcat(key, prefix);
     strcat(key, name);
     if (!strlen(key))

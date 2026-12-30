@@ -337,3 +337,9 @@ Reccmp --nolib: Accuracy **99.06%**, Progress **99.06%**, Implemented **42/42**;
 - `ZOMBI::LoadActions` (A12): removed `candidateName` +40 cursor; compares
   `actionNames[actionIndex]` directly with `_strcmpi`.
 - Build: zombi analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `b_idf.cpp`, `c_logic.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+- I6 UM-02: `ZOMBI::LoadActions` (`0x10004300`, `0x10004cd3`) clears `0x15E` dwords = 0x578 = 35 of 39 `ZOMBI_ACTION` records; verified reference partial clear, preserved and recorded as original bug #55 in `docs/original-engine-bugs.md`.

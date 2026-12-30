@@ -431,3 +431,14 @@ Reccmp --nolib: Accuracy **96.22%**, Progress **96.22%**, Implemented **59/59**;
 - Build: SHIP analysis rebuilt (plus ship_entity.h dependents DemoLogic, NAVIGATOR,
   PLANE, RANSACK, TARGET, TOUCH, WaterTrail); reccmp --nolib all rows unchanged
   vs baseline-batchH.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `a_base.cpp`, `a_core.cpp`, `c_ship.cpp`, `e_giants.cpp`, `z_process.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Batch I review fixes (2026-12-31)
+
+- `SHIP/c_ship.cpp`: goods-name file read uses `sizeof(m_goodsNames[goodsIndex])` (128-byte `char[128]` row; reference `0x10004059` pushes `0x80`); date event payload uses `sizeof(deadline)` (8-byte `double`).
+- `SHIP/z_process.cpp`: date event payload uses `sizeof(m_lastDate)` (8-byte `double` member of `SHIP_ENTITY`).
+- `SHIP/a_core.cpp`: IDF cache wrap uses `sizeof(m_cache) / sizeof(m_cache[0])` (32 entries, same as reference).

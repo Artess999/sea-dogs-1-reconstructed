@@ -151,3 +151,8 @@ float-parameter cast view from the earlier naming pass.
 - **`m_158` is read but never written by the module.** It is the texture frame
   count the engine (or a base service) fills; the catalogue documents it by
   offset only.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `ANIMAL.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

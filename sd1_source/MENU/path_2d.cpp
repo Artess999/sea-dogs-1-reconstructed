@@ -12,7 +12,7 @@ void __fastcall MenuEmptyCallback(void *)
 
 LOCALIZED_PATH::LOCALIZED_PATH(const char *file, const char *dir, const char *lang)
 {
-    GetCurrentDirectoryA(0xFF, m_dir);
+    GetCurrentDirectoryA(sizeof(m_dir) - 1, m_dir);
     strcat(m_dir, "\\");
     if (dir)
         strcat(m_dir, dir);
@@ -61,7 +61,7 @@ void LOCALIZED_PATH::ResolveTemplate(char *source)
             const char *next = SplitTemplateToken(p, keyName, g_strTemplateCloseMarker);
             segment = next;
             returned[0] = 0;
-            GetPrivateProfileStringA("main", keyName, g_strDefaultProfileValue, returned, 0x400, m_ini);
+            GetPrivateProfileStringA("main", keyName, g_strDefaultProfileValue, returned, sizeof(returned), m_ini);
             strcat(destination, returned);
             p = FindLayoutToken(segment, "#");
         } while (p);
@@ -103,7 +103,7 @@ void LOCALIZED_PATH::ResolveApp(const char *app, char *source)
             strncat(destination, segment, (size_t)(p - segment - 1));
             const char *next = SplitTemplateToken(p, keyName, (const char *)&g_appTokenDelimiter);
             segment = next;
-            GetPrivateProfileStringA(app, keyName, g_readKeyDefault, returned, 0x400, m_dir);
+            GetPrivateProfileStringA(app, keyName, g_readKeyDefault, returned, sizeof(returned), m_dir);
             ResolveTemplate(returned);
             ResolveApp(app, returned);
             unsigned int out = 0;
@@ -146,7 +146,7 @@ void LOCALIZED_PATH::ReadKey(const char *app, const char *key, char *out)
 {
     char expanded[1024];
 
-    GetPrivateProfileStringA(app, key, g_readKeyDefault, out, 0x400, m_dir);
+    GetPrivateProfileStringA(app, key, g_readKeyDefault, out, sizeof(m_key), m_dir);
     ResolveTemplate(out);
     ResolveApp(app, out);
     unsigned int outCount = 0;
@@ -182,7 +182,7 @@ char *LOCALIZED_PATH::GetKey(const char *app, const char *key)
     char expanded[1024];
     char *value = m_key;
 
-    GetPrivateProfileStringA(app, key, g_getKeyDefault, value, 0x400, m_dir);
+    GetPrivateProfileStringA(app, key, g_getKeyDefault, value, sizeof(m_key), m_dir);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int out = 0;
@@ -219,7 +219,7 @@ void LOCALIZED_PATH::GetKey(const char *app, const char *key, char *out)
     char expanded[1024];
     char *value = m_key;
 
-    GetPrivateProfileStringA(app, key, g_getKeyDefault, value, 0x400, m_dir);
+    GetPrivateProfileStringA(app, key, g_getKeyDefault, value, sizeof(m_key), m_dir);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;
@@ -308,7 +308,7 @@ int LOCALIZED_PATH::GetInt(const char *app, const char *key, int *out)
     char expanded[1024];
     char *value = m_key;
 
-    GetPrivateProfileStringA(app, key, g_getKeyDefault, value, 0x400, m_dir);
+    GetPrivateProfileStringA(app, key, g_getKeyDefault, value, sizeof(m_key), m_dir);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;
@@ -340,7 +340,7 @@ int *LOCALIZED_PATH::GetIntList(const char *app, const char *key, int *out)
     char expanded[1024];
     char *value = m_key;
 
-    GetPrivateProfileStringA(app, key, g_getKeyDefault, value, 0x400, m_dir);
+    GetPrivateProfileStringA(app, key, g_getKeyDefault, value, sizeof(m_key), m_dir);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;
@@ -381,7 +381,7 @@ void LOCALIZED_PATH::GetRect(const char *app, const char *key, RECT *out, float 
     char expanded[1024];
     char *value = m_key;
 
-    GetPrivateProfileStringA(app, key, g_getKeyDefault, value, 0x400, m_dir);
+    GetPrivateProfileStringA(app, key, g_getKeyDefault, value, sizeof(m_key), m_dir);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;
@@ -421,7 +421,7 @@ void LOCALIZED_PATH::GetPoint(const char *app, const char *key, int *out, float 
     char expanded[1024];
     char *value = m_key;
 
-    GetPrivateProfileStringA(app, key, g_getKeyDefault, value, 0x400, m_dir);
+    GetPrivateProfileStringA(app, key, g_getKeyDefault, value, sizeof(m_key), m_dir);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;

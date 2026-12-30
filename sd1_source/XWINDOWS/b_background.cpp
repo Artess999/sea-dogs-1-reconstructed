@@ -261,8 +261,8 @@ long WS_BACKGROUND::ProcessMessage(LPBYTE pData)
             long len = (long)cursor.PeekWord();
             cursor.SkipWords(1);
 
-            if (len >= 0x104)
-                len = 0x103;
+            if (len >= (long)sizeof(m_text))
+                len = (long)sizeof(m_text) - 1;
 
             memset(m_text, 0, sizeof(m_text));
             memcpy(m_text, cursor.PeekText(), len);
@@ -310,10 +310,10 @@ void WS_BACKGROUND::QuadInit()
     {
         for (int i = 0; i < 6; ++i)
         {
-            m_quad[b * 6 + i].color = 0x0FFFFFF;
-            m_quad[b * 6 + i].back = 0xFF000000;
-            m_quad[b * 6 + i].v = 0.5f;
-            m_quad[b * 6 + i].u = 0.99999f;
+            m_quad[b][i].color = 0x0FFFFFF;
+            m_quad[b][i].back = 0xFF000000;
+            m_quad[b][i].v = 0.5f;
+            m_quad[b][i].u = 0.99999f;
         }
     }
 
@@ -361,18 +361,18 @@ void WS_BACKGROUND::QuadInit()
                 break;
         }
 
-        m_quad[band * 6 + 0].a = rect.left;
-        m_quad[band * 6 + 1].a = rect.left;
-        m_quad[band * 6 + 2].a = rect.right;
-        m_quad[band * 6 + 0].b = rect.top;
-        m_quad[band * 6 + 1].b = rect.bottom;
-        m_quad[band * 6 + 2].b = rect.top;
-        m_quad[band * 6 + 3].a = rect.right;
-        m_quad[band * 6 + 4].a = rect.left;
-        m_quad[band * 6 + 5].a = rect.right;
-        m_quad[band * 6 + 3].b = rect.top;
-        m_quad[band * 6 + 4].b = rect.bottom;
-        m_quad[band * 6 + 5].b = rect.bottom;
+        m_quad[band][0].a = rect.left;
+        m_quad[band][1].a = rect.left;
+        m_quad[band][2].a = rect.right;
+        m_quad[band][0].b = rect.top;
+        m_quad[band][1].b = rect.bottom;
+        m_quad[band][2].b = rect.top;
+        m_quad[band][3].a = rect.right;
+        m_quad[band][4].a = rect.left;
+        m_quad[band][5].a = rect.right;
+        m_quad[band][3].b = rect.top;
+        m_quad[band][4].b = rect.bottom;
+        m_quad[band][5].b = rect.bottom;
     }
 }
 
@@ -491,18 +491,18 @@ void WS_BACKGROUND::QuadBand()
                 break;
         }
 
-        m_quad[band * 6 + 0].x = r.left;
-        m_quad[band * 6 + 0].y = r.top;
-        m_quad[band * 6 + 1].x = r.left;
-        m_quad[band * 6 + 1].y = r.bottom;
-        m_quad[band * 6 + 2].x = r.right;
-        m_quad[band * 6 + 2].y = r.top;
-        m_quad[band * 6 + 3].x = r.right;
-        m_quad[band * 6 + 3].y = r.top;
-        m_quad[band * 6 + 4].x = r.left;
-        m_quad[band * 6 + 4].y = r.bottom;
-        m_quad[band * 6 + 5].x = r.right;
-        m_quad[band * 6 + 5].y = r.bottom;
+        m_quad[band][0].x = r.left;
+        m_quad[band][0].y = r.top;
+        m_quad[band][1].x = r.left;
+        m_quad[band][1].y = r.bottom;
+        m_quad[band][2].x = r.right;
+        m_quad[band][2].y = r.top;
+        m_quad[band][3].x = r.right;
+        m_quad[band][3].y = r.top;
+        m_quad[band][4].x = r.left;
+        m_quad[band][4].y = r.bottom;
+        m_quad[band][5].x = r.right;
+        m_quad[band][5].y = r.bottom;
     }
 }
 
@@ -528,8 +528,8 @@ void WS_BACKGROUND::DrawQuads()
 
     for (int band = 0; band < 8; ++band)
     {
-        m_service->DrawProjectedTriangles((dword)&m_quad[band * 6], m_border);
-        m_service->DrawProjectedTriangles((dword)&m_quad[band * 6 + 3], m_border);
+        m_service->DrawProjectedTriangles((dword)&m_quad[band][0], m_border);
+        m_service->DrawProjectedTriangles((dword)&m_quad[band][3], m_border);
     }
 
     if (!old17)

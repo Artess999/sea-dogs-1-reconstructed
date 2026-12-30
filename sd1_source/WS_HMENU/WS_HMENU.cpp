@@ -202,7 +202,7 @@ void WS_HMENU::Layout()
     m_clip.right = m_rect.right / (float)m_size[0];
     m_clip.bottom = m_rect.bottom / (float)m_size[1];
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, (dword)m_bg, m_id, "s", 0x10, &m_clip);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, (dword)m_bg, m_id, "s", sizeof(RECT_F), &m_clip);
 }
 
 long WS_HMENU::ProcessMessage(LPBYTE pData)
@@ -224,7 +224,7 @@ long WS_HMENU::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_STRING:
         {
-            if (m_count + 1 >= 0x20)
+            if (m_count + 1 >= (int)(sizeof(m_rows) / sizeof(m_rows[0])))
                 break;
 
             long len = cursor.PeekWord();
@@ -265,8 +265,8 @@ long WS_HMENU::ProcessMessage(LPBYTE pData)
             long len = cursor.PeekWord();
             cursor.SkipWords(1);
 
-            if (len >= 0x104)
-                len = 0x103;
+            if (len >= (long)sizeof(text))
+                len = (long)sizeof(text) - 1;
 
             memset(text, 0, sizeof(text));
             memcpy(text, cursor.PeekText(), len);

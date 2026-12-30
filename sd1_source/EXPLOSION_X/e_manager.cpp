@@ -3,9 +3,14 @@
 #include <string.h>
 #include "EXPLOSION_X.h"
 
+enum
+{
+    EXPLOSION_X_SLOT_CHUNK = 16
+};
+
 EXPLOSION_X_MANAGER::EXPLOSION_X_MANAGER()
 {
-    m_capacity = 0x10;
+    m_capacity = EXPLOSION_X_SLOT_CHUNK;
     m_slots = (EXPLOSION_X_ITEM **)operator new(m_capacity * sizeof(EXPLOSION_X_ITEM *));
     memset(m_slots, 0, m_capacity * sizeof(EXPLOSION_X_ITEM *));
     memset(m_matrix, 0, sizeof(m_matrix));
@@ -35,9 +40,9 @@ void EXPLOSION_X_MANAGER::Add(VAPI *api, void *sparkState)
     }
     if (index >= m_capacity)
     {
-        m_capacity += 0x10;
+        m_capacity += EXPLOSION_X_SLOT_CHUNK;
         m_slots = (EXPLOSION_X_ITEM **)realloc(m_slots, m_capacity * sizeof(EXPLOSION_X_ITEM *));
-        memset(&m_slots[index], 0, 0x10 * sizeof(EXPLOSION_X_ITEM *));
+        memset(&m_slots[index], 0, EXPLOSION_X_SLOT_CHUNK * sizeof(EXPLOSION_X_ITEM *));
     }
 
     EXPLOSION_X_ITEM *item = new EXPLOSION_X_ITEM(this);

@@ -29,7 +29,7 @@ GAME_DATE::GAME_DATE()
 PLAYER::PLAYER()
 {
     memset(&m_profile, 0, sizeof(m_profile));
-    memset(&m_ship, 0, 0x2F0);
+    memset(&m_ship, 0, sizeof(m_ship));
     memset(&m_shipSkills, 0, sizeof(m_shipSkills));
     memset(&m_rig, 0, sizeof(m_rig));
     memset(&m_block, 0, sizeof(m_block));

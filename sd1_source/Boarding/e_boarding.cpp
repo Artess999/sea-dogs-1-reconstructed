@@ -481,7 +481,7 @@ void CBoarding::Release()
                 LAYER_DATA *view = (LAYER_DATA *)m_renderService->GetLayerData();
                 if (view)
                 {
-                    memcpy(view, &m_viewSave, 0x20);
+                    memcpy(view, &m_viewSave, sizeof(m_viewSave));
                     if (view->m_alphaRamp)
                         *view->m_alphaRamp = m_savedViewChar;
                 }
@@ -566,7 +566,8 @@ void CBoarding::EndBoarding()
                     PLAYER *player = m_owner;
                     strcat(player->m_profile.m_location.m_name, "_");
                     player->m_profile.m_location.m_type = PLAYER_LOCATION_TYPE_STREET;
-                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_CORE_SET_LOCATION, 5, 0, "s", 0x48,
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_CORE_SET_LOCATION, 5, 0, "s",
+                                                     sizeof(player->m_profile.m_location),
                                                      player->m_profile.m_location.m_name);
                     (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_CORE_ACTIVATE_INTERFACE, 5, 0, (char *)0);
                 }
@@ -594,7 +595,8 @@ void CBoarding::EndBoarding()
                 {
                     strcat(realPlayer->m_profile.m_location.m_name, "_");
                     realPlayer->m_profile.m_location.m_type = PLAYER_LOCATION_TYPE_STREET;
-                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_CORE_SET_LOCATION, 5, 0, "s", 0x48,
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_CORE_SET_LOCATION, 5, 0, "s",
+                                                     sizeof(realPlayer->m_profile.m_location),
                                                      realPlayer->m_profile.m_location.m_name);
                     (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_CORE_ACTIVATE_INTERFACE, 5, 0, (char *)0);
                 }

@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stddef.h>
 #include "CORE.h"
 
 PLAYER::PLAYER()
@@ -34,13 +35,13 @@ int PLAYER::GetGoods(const char *name)
     if (m_goodsNames)
     {
         int index = 0;
-        for (; index < 128; ++index)
+        for (; index < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])); ++index)
         {
             if (!(m_goodsNames[index]))
                 return 0;
             if (!_strcmpi(name, m_goodsNames[index]))
             {
-                if (index < 0 || index >= 128)
+                if (index < 0 || index >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
                     return 0;
                 return m_ship.m_goods[index];
             }
@@ -54,13 +55,13 @@ int PLAYER::AddGoods(const char *name, int amount)
     if (m_goodsNames)
     {
         int index = 0;
-        for (; index < 128; ++index)
+        for (; index < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])); ++index)
         {
             if (!(m_goodsNames[index]))
                 return 0;
             if (!_strcmpi(name, m_goodsNames[index]))
             {
-                if (index < 0 || index >= 128)
+                if (index < 0 || index >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
                     return 0;
                 m_ship.m_goods[index] += amount;
                 if (m_profile.m_items[index] < 0)
@@ -77,13 +78,13 @@ int PLAYER::GetItem(const char *name)
     if (m_itemNames)
     {
         int index = 0;
-        for (; index < 128; ++index)
+        for (; index < (int)(sizeof(m_profile.m_items) / sizeof(m_profile.m_items[0])); ++index)
         {
             if (!(m_itemNames[index]))
                 return 0;
             if (!_strcmpi(name, m_itemNames[index]))
             {
-                if (index < 0 || index >= 128)
+                if (index < 0 || index >= (int)(sizeof(m_profile.m_items) / sizeof(m_profile.m_items[0])))
                     return 0;
                 return m_profile.m_items[index];
             }
@@ -97,13 +98,13 @@ int PLAYER::AddItem(const char *name, int amount)
     if (m_itemNames)
     {
         int index = 0;
-        for (; index < 128; ++index)
+        for (; index < (int)(sizeof(m_profile.m_items) / sizeof(m_profile.m_items[0])); ++index)
         {
             if (!(m_itemNames[index]))
                 return 0;
             if (!_strcmpi(name, m_itemNames[index]))
             {
-                if (index < 0 || index >= 128)
+                if (index < 0 || index >= (int)(sizeof(m_profile.m_items) / sizeof(m_profile.m_items[0])))
                     return 0;
                 m_profile.m_items[index] += amount;
                 if (m_profile.m_items[index] < 0)
@@ -120,13 +121,13 @@ int PLAYER::TakeItem(const char *name, int amount)
     if (m_itemNames)
     {
         int index = 0;
-        for (; index < 128; ++index)
+        for (; index < (int)(sizeof(m_profile.m_items) / sizeof(m_profile.m_items[0])); ++index)
         {
             if (!(m_itemNames[index]))
                 return 0;
             if (!_strcmpi(name, m_itemNames[index]))
             {
-                if (index < 0 || index >= 128)
+                if (index < 0 || index >= (int)(sizeof(m_profile.m_items) / sizeof(m_profile.m_items[0])))
                     return 0;
                 int result = m_profile.m_items[index];
                 if (result >= amount)
@@ -214,32 +215,32 @@ PLAYER_SAVE *PLAYER::SaveRecord(dword *size)
     if (!cursor)
         return 0;
     void *record = cursor;
-    *cursor++ = 0x950;
+    *cursor++ = sizeof(PLAYER_SAVE);
     *cursor++ = m_state;
     *cursor++ = (dword)m_parent;
     memcpy(cursor, m_children, sizeof(m_children));
-    cursor += 8;
+    cursor += sizeof(m_children) / sizeof(dword);
     memcpy(cursor, m_unk_14C, sizeof(m_unk_14C));
-    cursor += 8;
+    cursor += sizeof(m_unk_14C) / sizeof(dword);
     memcpy(cursor, &m_tail, sizeof(m_tail));
-    cursor += 3;
+    cursor += sizeof(m_tail) / sizeof(dword);
     memcpy(cursor, &m_profile, sizeof(m_profile));
     cursor += sizeof(m_profile) / sizeof(dword);
     memcpy(cursor, &m_shipSkills, sizeof(m_shipSkills));
-    cursor += 9;
+    cursor += sizeof(m_shipSkills) / sizeof(dword);
     memcpy(cursor, &m_ship, sizeof(m_ship));
     cursor += sizeof(m_ship) / sizeof(dword);
     memcpy(cursor, m_borts, sizeof(m_borts));
-    cursor += 10;
+    cursor += sizeof(m_borts) / sizeof(dword);
     memcpy(cursor, &m_rig, sizeof(m_rig));
     cursor += sizeof(m_rig) / sizeof(dword);
-    memcpy(cursor, &m_date.m_time.m_milliseconds, 6 * sizeof(dword));
-    cursor += 6;
+    memcpy(cursor, &m_date.m_time.m_milliseconds, sizeof(m_date.m_time));
+    cursor += sizeof(m_date.m_time) / sizeof(dword);
     memcpy(cursor, &m_block, sizeof(m_block));
     cursor += sizeof(m_block) / sizeof(dword);
     memcpy(cursor, &m_slotBlock, sizeof(m_slotBlock));
-    cursor += 7;
-    *size = 0x950;
+    cursor += sizeof(m_slotBlock) / sizeof(dword);
+    *size = sizeof(PLAYER_SAVE);
     return (PLAYER_SAVE *)record;
 }
 
@@ -250,33 +251,33 @@ int PLAYER::LoadRecord(PLAYER_SAVE *saveData)
 
     dword *cursor = (dword *)saveData;
     dword tag = *cursor++;
-    if (tag != 0x950)
+    if (tag != sizeof(PLAYER_SAVE))
         return -1;
 
     m_state = *cursor++;
     m_parent = (PLAYER *)*cursor++;
     memcpy(m_children, cursor, sizeof(m_children));
-    cursor += 8;
+    cursor += sizeof(m_children) / sizeof(dword);
     memcpy(m_unk_14C, cursor, sizeof(m_unk_14C));
-    cursor += 8;
+    cursor += sizeof(m_unk_14C) / sizeof(dword);
     memcpy(&m_tail, cursor, sizeof(m_tail));
-    cursor += 3;
+    cursor += sizeof(m_tail) / sizeof(dword);
     memcpy(&m_profile, cursor, sizeof(m_profile));
     cursor += sizeof(m_profile) / sizeof(dword);
     memcpy(&m_shipSkills, cursor, sizeof(m_shipSkills));
-    cursor += 9;
+    cursor += sizeof(m_shipSkills) / sizeof(dword);
     memcpy(&m_ship, cursor, sizeof(m_ship));
     cursor += sizeof(m_ship) / sizeof(dword);
     memcpy(m_borts, cursor, sizeof(m_borts));
-    cursor += 10;
+    cursor += sizeof(m_borts) / sizeof(dword);
     memcpy(&m_rig, cursor, sizeof(m_rig));
     cursor += sizeof(m_rig) / sizeof(dword);
-    memcpy(&m_date.m_time.m_milliseconds, cursor, 6 * sizeof(dword));
-    cursor += 6;
+    memcpy(&m_date.m_time.m_milliseconds, cursor, sizeof(m_date.m_time));
+    cursor += sizeof(m_date.m_time) / sizeof(dword);
     memcpy(&m_block, cursor, sizeof(m_block));
     cursor += sizeof(m_block) / sizeof(dword);
     memcpy(&m_slotBlock, cursor, sizeof(m_slotBlock));
-    cursor += 7;
+    cursor += sizeof(m_slotBlock) / sizeof(dword);
 
     int nextRank = 3000;
     int rankXp;
@@ -414,8 +415,8 @@ int PLAYER::FindChildSlot(PLAYER *other)
 
 CORE_SCRIPT::CORE_SCRIPT()
 {
-    memset(&unk_00, 0, 12);
-    memset(&unk_rec0, 0, 0x10C);
+    memset(&unk_00, 0, offsetof(CORE_SCRIPT, unk_rec0) - offsetof(CORE_SCRIPT, unk_00));
+    memset(&unk_rec0, 0, offsetof(CORE_SCRIPT, m_currentRecord) - offsetof(CORE_SCRIPT, unk_rec0));
     memset(m_basePath, 0, sizeof(m_basePath));
     memset(m_fileName, 0, sizeof(m_fileName));
     m_buffer = 0;
@@ -447,7 +448,7 @@ int CORE_SCRIPT::Open(const char *fileName)
     if (h == INVALID_HANDLE_VALUE)
         return 0;
     DWORD read;
-    if (!ReadFile(h, &unk_00, 0x0Cu, &read, 0))
+    if (!ReadFile(h, &unk_00, offsetof(CORE_SCRIPT, unk_rec0) - offsetof(CORE_SCRIPT, unk_00), &read, 0))
     {
         CloseHandle(h);
         return 0;
@@ -471,7 +472,7 @@ BOOL CORE_SCRIPT::LoadRecordAt(int index)
     if (h == INVALID_HANDLE_VALUE)
         return 0;
     DWORD bytesRead;
-    if (!ReadFile(h, header, 0x0Cu, &bytesRead, 0))
+    if (!ReadFile(h, header, sizeof(header), &bytesRead, 0))
     {
         CloseHandle(h);
         return 0;
@@ -483,18 +484,19 @@ BOOL CORE_SCRIPT::LoadRecordAt(int index)
         HANDLE f = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
         if (f == INVALID_HANDLE_VALUE)
             return 0;
-        SetFilePointer(f, 12, 0, 0);
+        SetFilePointer(f, sizeof(header), 0, 0);
         dword saveData[67];
         for (int current = 0; current < header[1]; ++current)
         {
-            if (!ReadFile(f, saveData, 0x10Cu, &read, 0))
+            if (!ReadFile(f, saveData, offsetof(CORE_SCRIPT, m_currentRecord) - offsetof(CORE_SCRIPT, unk_rec0), &read,
+                          0))
             {
                 CloseHandle(f);
                 return 0;
             }
             if (current == index)
             {
-                memcpy(&unk_rec0, saveData, 0x10C);
+                memcpy(&unk_rec0, saveData, offsetof(CORE_SCRIPT, m_currentRecord) - offsetof(CORE_SCRIPT, unk_rec0));
                 if (m_recLength > m_bufferCap)
                 {
                     if (m_buffer)
@@ -553,14 +555,14 @@ int CORE_SCRIPT::LoadRecordByName(char *name)
     h = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (h == INVALID_HANDLE_VALUE)
         goto fail;
-    if (!ReadFile(h, header, 0x0Cu, &read, 0))
+    if (!ReadFile(h, header, sizeof(header), &read, 0))
     {
         CloseHandle(h);
         count = 0;
         goto check;
     }
     CloseHandle(h);
-    memcpy(this, header, 0x0C);
+    memcpy(this, header, sizeof(header));
     count = m_recordCount;
 check:
     for (i = 0; i < count; i++)

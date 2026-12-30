@@ -188,7 +188,7 @@ int DIALOG_EDITOR::BuildMenu()
     m_hmenu = m_api->CreateEntityDefault("ws_hmenu", 0x41, 0);
 
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_hmenu, -1, "l", 0x83);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_hmenu, -1, "s", 0x10, &rect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_hmenu, -1, "s", sizeof(RECT_F), &rect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_hmenu, -1, "ll", m_id, m_api);
 
     wsprintfA(g_status, " [ %s ] ", m_file);
@@ -213,7 +213,7 @@ long DIALOG_EDITOR::BuildList(long old, RECT_F rect, char *group, char *filter)
     long list = m_api->CreateEntityDefault("ws_list", 0x80, 0);
 
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, list, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, list, m_id, "s", 0x10, &local);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, list, m_id, "s", sizeof(RECT_F), &local);
 
     wsprintfA(path, "%s\\%s", group, filter);
 

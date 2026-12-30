@@ -358,7 +358,7 @@ void CMainMap::StartNewSector(long island)
         g_sectorActive = 1;
         g_player->m_date.TimeSet(1.0f);
         sector.dispatchResult = g_dispatch->table->Send_Message(g_dispatch, MSG_CORE_GET_INTERFACE, 5, 0, 0);
-        memcpy(m_savedState, m_playerState, 6 * sizeof(float));
+        memcpy(m_savedState, m_playerState, sizeof(m_playerState));
         if (island >= 0)
         {
             int row = m_islands[island].mapCell / 20;
@@ -383,7 +383,10 @@ void CMainMap::StartNewSector(long island)
                 for (int j = i; j < i + rand() % 4; ++j)
                 {
                 }
-                g_dispatch->table->Send_Message(g_dispatch, MSG_CORE_SET_INTERFACE_DATA, 5, 0, "s", 0xE8, &m_eventType);
+                g_dispatch->table->Send_Message(g_dispatch, MSG_CORE_SET_INTERFACE_DATA, 5, 0, "s",
+                                                sizeof(m_eventType) + sizeof(m_patternNations) + sizeof(m_enemyPatterns)
+                                                    + sizeof(m_savedState),
+                                                &m_eventType);
             }
         }
         else
@@ -392,8 +395,12 @@ void CMainMap::StartNewSector(long island)
             sector.type = 1;
             sector.sectorCell = sector.cell;
         }
-        g_dispatch->table->Send_Message(g_dispatch, MSG_CORE_SET_INTERFACE_DATA, 5, 0, "s", 0xE8, &m_eventType);
-        g_dispatch->table->Send_Message(g_dispatch, MSG_CORE_SET_LOCATION, 5, 0, "s", 0x48, sector.name);
+        g_dispatch->table->Send_Message(g_dispatch, MSG_CORE_SET_INTERFACE_DATA, 5, 0, "s",
+                                        sizeof(m_eventType) + sizeof(m_patternNations) + sizeof(m_enemyPatterns)
+                                            + sizeof(m_savedState),
+                                        &m_eventType);
+        g_dispatch->table->Send_Message(g_dispatch, MSG_CORE_SET_LOCATION, 5, 0, "s", sizeof(PLAYER_LOCATION),
+                                        sector.name);
         g_dispatch->table->Send_Message(g_dispatch, MSG_CORE_ACTIVATE_INTERFACE, 5, 0, 0);
     }
     catch (int e)

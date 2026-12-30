@@ -769,8 +769,9 @@ void PLANE::SetShipOrder(int id, int cmd, dword *arg)
                         break;
                     case SHIP_ORDER_MOVE_TO_POINT:
                         m_records[index].m_order = cmd;
-                        memcpy(m_records[index].m_payload, &arg[1], 12);
-                        m_api->Send_Message(MSG_PLANE_SHIP_ORDER, id, m_id, "ls", cmd, 12, m_records[index].m_payload);
+                        memcpy(m_records[index].m_payload, &arg[1], sizeof(m_records[index].m_payload));
+                        m_api->Send_Message(MSG_PLANE_SHIP_ORDER, id, m_id, "ls", cmd,
+                                            sizeof(m_records[index].m_payload), m_records[index].m_payload);
                         return;
                     default:
                         break;

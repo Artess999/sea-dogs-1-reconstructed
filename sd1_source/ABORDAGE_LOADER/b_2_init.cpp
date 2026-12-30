@@ -66,7 +66,7 @@ BOOL ABORDAGE_LOADER::Init(void *api)
     InitFace(&m_world.faces[2], (float)m_world.screenW, (float)m_world.screenH, 0.0f, 0.5f, 0.0f, 0.0f, 0x00FFFFFF,
              0xFF000000);
     InitFace(&m_world.faces[3], 0.0f, (float)m_world.screenH, 0.0f, 0.5f, 0.0f, 0.0f, 0x00FFFFFF, 0xFF000000);
-    memcpy(&m_world.faces[4], &m_world.faces[0], 0x20);
+    memcpy(&m_world.faces[4], &m_world.faces[0], sizeof(m_world.faces[0]));
 
     memset(&m_world.spriteRect, 0, sizeof(m_world.spriteRect));
     m_world.spriteRect.right = nodeSize[0];

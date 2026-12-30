@@ -421,3 +421,8 @@ their module-local bodies and reference rows.
 - `FANTOMS_MAP_EVENT::m_ships` (A36): typed `int m_ships[2][24]` (same 48-int layout);
   `ProcessMessage` uses `m_event.m_ships[group][slot]`.
 - Build: FANTOMS analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `FANTOMS.h`, `b_idf.cpp`, `d_data.cpp`, `e_data2.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

@@ -992,3 +992,87 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   `cos(1023 * 0.0061359233f)` each time the table is generated. Preserved
   verbatim to match `ref/` (declaration size/order and 1024-iteration loop kept;
   `SEA::GenerateCosTable` remains 100%).
+
+### 55. `MAN`/`ZOMBI` `LoadActions` clears only 35 of 39 action records (`MAN` 0x10003F00, `zombi` 0x10004300)
+
+- Source: `sd1_source/MAN/d_logic.cpp` (`MAN::LoadActions`, `memset(m_actions, 0, 0x578)`)
+  and `sd1_source/zombi/d_ai.cpp` (`ZOMBI::LoadActions`, same `memset`); both
+  classes declare `m_actions[39]` of 40-byte `MAN_ACTION`/`ZOMBI_ACTION` records.
+- Reference `ref/rea/ida/MAN/asm/10003F00.asm` at `0x1000481f..0x1000482c`
+  (`mov ecx, 15Eh; lea edi, [esi+224E8h]; rep stosd`) and
+  `ref/rea/ida/zombi/asm/10004300.asm` at `0x10004cd3..0x10004cde`
+  (`mov ecx, 15Eh; add edi, 224C8h; rep stosd`) clear `0x15E * 4 = 0x578`
+  bytes = 35 records; the remaining four records (indices 35..38:
+  `open_door`, `start_run`, `circle_run`, `end_run`) are left uninitialized
+  before the per-record `sscanf` writes name/start/end/speed. The `unk_20`
+  field of those four records is never written by either path, and a record
+  absent from the anim IDF keeps all of its fields uninitialized.
+- Effect: undefined reads of the four trailing action records when they are
+  selected by the action ring (`MAN_ACTION_START_RUN`/`CIRCLE_RUN`/`END_RUN`/
+  `OPEN_DOOR`), potentially garbage speed/end-frame values.
+- Reconstruction status: preserved verbatim (`0x578` clear) to match `ref/`.
+
+### 56. `WS_PROGRESS`/`WS_SLIDER` `ProcessMessage(SET_TEXT)` stack buffer overflow (`WS_PROGRESS` 0x100016A0, `WS_SLIDER` 0x100019C0)
+
+- Source: `sd1_source/WS_PROGRESS/WS_PROGRESS.cpp` (`char text[0x100]`,
+  `if (textLength >= 0x104) textLength = 0x103; memset(text, 0, 0x104);
+  memcpy(text, cursor.PeekText(), textLength);`) and the same pattern in
+  `sd1_source/WS_SLIDER/WS_SLIDER.cpp`.
+- Reference `ref/rea/ida/WS_PROGRESS/asm/100016A0.asm` at
+  `0x100018b1..0x100018dc` (`cmp edx, 104h`; `mov edx, 103h`;
+  `mov ecx, 41h`; `rep stosd` = 0x104 bytes; then `rep movsd`/`rep movsb`)
+  and `ref/rea/ida/WS_SLIDER/asm/100019C0.asm` at `0x10001b75..0x10001ba5`
+  do the same into a 256-byte local buffer.
+- Effect: every `MSG_XWINDOWS_SET_TEXT` zeroes four bytes past the local buffer
+  and accepts lengths up to 259 bytes into it, corrupting adjacent stack frame
+  data (including the saved return context). The `PROBE/pm.cpp` occurrence
+  cited by the audit is not present in this tree (PROBE is not one of the 105
+  targets), so only the two widget modules are reproduced here.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 57. `KEY_TABLE::Load` passes a 1024-byte buffer size for a 256-byte stack buffer (`CORE`, 0x100039C0)
+
+- Source: `sd1_source/CORE/a_action.cpp` (`KEY_TABLE::Load`): local
+  `char key[256]; char value[256];` then
+  `GetPrivateProfileStringA("Controls", key, g_emptyProfileDefault, value, 0x400u, m_fileName);`.
+- Reference `ref/rea/ida/CORE/asm/100039C0.asm`: `sub esp, 200h` (two 256-byte
+  stack buffers), `0x10003a0b: push 400h ; nSize` with
+  `lpReturnedString = [esp+210h+ReturnedString]`.
+- Effect: any `controls.ini` value longer than 255 characters overflows the
+  stack `value` buffer by up to 768 bytes (API writes up to `nSize - 1`
+  characters plus terminator).
+- Reconstruction status: preserved verbatim (`0x400u` left unchanged) to match
+  `ref/`.
+
+### 58. `WATER_TRAIL_CORE::Update` calls `Spawn(128, ...)` past `m_points[128]` (`WaterTrail`, 0x10001210)
+
+- Source: `sd1_source/WaterTrail/b_core.cpp` (`WATER_TRAIL_CORE::Update`,
+  first-spawn branch): `Spawn(128, mid.x, mid.z, ...)` while
+  `TRAIL_POINT m_points[128]` has valid indices 0..127; `Spawn` evaluates
+  `m_points[trailIndex].Reset(...)`.
+- Reference `ref/rea/ida/WaterTrail/asm/10001210.asm` at `0x1000159e`:
+  `push 80h ; int` before `call sub_100015F0` (`Spawn`). The object layout in
+  `notes/watertrail.md` places `m_points[128]` at `+0x104` (64-byte
+  `TRAIL_POINT`) and `m_vertices[256]` immediately at `+0x2104`, so index 128
+  resolves exactly to `m_vertices[0]`.
+- Effect: the first trail spawn writes a 64-byte `TRAIL_POINT` over the first
+  two `TRAIL_CORE_VERTEX` slots (out-of-bounds object write); subsequent
+  vertex rendering/controls may be corrupted.
+- Reconstruction status: preserved verbatim (`Spawn(128, ...)`) to match
+  `ref/`.
+
+### 59. `ALPHABLENDER_ITEM::Remove` reallocates three times the required record array (`AlphaBlender`, 0x10002020)
+
+- Source: `sd1_source/AlphaBlender/c_item.cpp` (`ALPHABLENDER_ITEM::Remove`):
+  `m_records = (ALPHABLENDER_RECORD *)realloc(m_records, m_count * 3 * sizeof(ALPHABLENDER_RECORD));`.
+- Reference `ref/rea/ida/AlphaBlender/asm/10002020.asm` at
+  `0x10002079..0x10002085`: `mov ecx, eax; shl ecx, 6; sub ecx, eax;
+  shl ecx, 3; push ecx ; Size` computes `m_count * 63 * 8 = m_count * 504`
+  bytes; `sizeof(ALPHABLENDER_RECORD)` is 168, so the reference passes
+  `m_count * 3 * sizeof(ALPHABLENDER_RECORD)` while `AddFrom`/`AddSegment`
+  allocate `sizeof(ALPHABLENDER_RECORD) * count` per record.
+- Effect: every removal shrinks the allocation to three times the needed
+  record-array size (wasted memory; no memory-safety consequence); likely an
+  accidental extra multiplier carried by the original source.
+- Reconstruction status: preserved verbatim (`m_count * 3 * sizeof(...)`) to
+  match `ref/`.

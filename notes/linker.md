@@ -122,3 +122,8 @@ stores only its own vptr.
 `0x100010a0` keeps `?ProcessMessage@LINKER_BASE`; the deleting destructor keeps
 `??_GLINKER`. As in MODEL, re-check those names after any change that reorders
 COMDATs.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `Linker.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

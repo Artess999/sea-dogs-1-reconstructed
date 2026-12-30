@@ -220,7 +220,7 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
             {
                 GeometryGroup *segment = (GeometryGroup *)m_meshService->GetTrack(
                     (dword)&m_vertexData, (dword)&m_triangleData, m_model->m_handle, (dword)segmentIndex);
-                memcpy(m_modelFileName, segment->m_name, 4);
+                memcpy(m_modelFileName, segment->m_name, sizeof(segment->m_name));
                 m_segmentPtr = (dword)segment;
                 m_modelFileName[4] = 0;
                 if (strcmp(m_modelFileName, "sab1") == 0)

@@ -372,3 +372,8 @@ no ref-only or ours-only entries. Those flags were added to the `SUN` row of
 ## Post-fix2 review cleanup (2026-12-30)
 
 - `SUN.cpp` reads the clock through the semantic `GAME_DATE_TIME::GetMinute()`/`GetHour()` accessors; SUN report rows unchanged vs baseline.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `SUN.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

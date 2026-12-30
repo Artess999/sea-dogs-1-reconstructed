@@ -39,17 +39,20 @@ float VideoCamera::Collide(dword handle, float **outVerts, dword **outIdx, float
         int edgeIndex;
         for (edgeIndex = 0; edgeIndex < 3; ++edgeIndex)
         {
-            float *vertexA = vertices + indices[triangleIndex * 3 + edgeIndex] * 10;
+            float *vertexA =
+                vertices + indices[triangleIndex * 3 + edgeIndex] * (int)(sizeof(GeometryVertex) / sizeof(float));
             float *vertexB;
             if (edgeIndex == 2)
-                vertexB = vertices + indices[triangleIndex * 3] * 10;
+                vertexB = vertices + indices[triangleIndex * 3] * (int)(sizeof(GeometryVertex) / sizeof(float));
             else
-                vertexB = vertices + indices[triangleIndex * 3 + edgeIndex + 1] * 10;
+                vertexB = vertices
+                          + indices[triangleIndex * 3 + edgeIndex + 1] * (int)(sizeof(GeometryVertex) / sizeof(float));
             float *vertexC;
             if (edgeIndex == 0)
-                vertexC = vertices + indices[triangleIndex * 3 + 2] * 10;
+                vertexC = vertices + indices[triangleIndex * 3 + 2] * (int)(sizeof(GeometryVertex) / sizeof(float));
             else
-                vertexC = vertices + indices[triangleIndex * 3 + edgeIndex - 1] * 10;
+                vertexC = vertices
+                          + indices[triangleIndex * 3 + edgeIndex - 1] * (int)(sizeof(GeometryVertex) / sizeof(float));
 
             CVECTOR pointRel(point[0] - vertexA[0], 0.0f, point[2] - vertexA[2]);
             CVECTOR edgeB(vertexB[0] - vertexA[0], 0.0f, vertexB[2] - vertexA[2]);
@@ -61,10 +64,11 @@ float VideoCamera::Collide(dword handle, float **outVerts, dword **outIdx, float
         }
         if (edgeIndex == 3)
         {
-            float *triA = vertices + indices[triangleIndex * 3] * 10;
-            float *triVertex = vertices + indices[triangleIndex * 3 + 1] * 10;
+            float *triA = vertices + indices[triangleIndex * 3] * (int)(sizeof(GeometryVertex) / sizeof(float));
+            float *triVertex =
+                vertices + indices[triangleIndex * 3 + 1] * (int)(sizeof(GeometryVertex) / sizeof(float));
             CVECTOR ab(triVertex[0] - triA[0], triVertex[1] - triA[1], triVertex[2] - triA[2]);
-            triVertex = vertices + indices[triangleIndex * 3 + 2] * 10;
+            triVertex = vertices + indices[triangleIndex * 3 + 2] * (int)(sizeof(GeometryVertex) / sizeof(float));
             CVECTOR ac(triVertex[0] - triA[0], triVertex[1] - triA[1], triVertex[2] - triA[2]);
             CVECTOR cross = ab ^ ac;
             float crossLength = (float)sqrt(cross.z * cross.z + cross.y * cross.y + cross.x * cross.x);
@@ -273,11 +277,13 @@ long VideoCamera::Execute(dword delta)
                                 if (nextEdge == 3)
                                     nextEdge = 0;
                                 int vertexIndex = meshIdx[base + edgeIndex];
-                                CVECTOR edgeStartVec =
-                                    CVECTOR(meshVerts[vertexIndex * 10], 0.0f, meshVerts[vertexIndex * 10 + 2]);
+                                CVECTOR edgeStartVec = CVECTOR(
+                                    meshVerts[vertexIndex * (int)(sizeof(GeometryVertex) / sizeof(float))], 0.0f,
+                                    meshVerts[vertexIndex * (int)(sizeof(GeometryVertex) / sizeof(float)) + 2]);
                                 int nextVertexIndex = meshIdx[base + nextEdge];
-                                CVECTOR edgeEndVec =
-                                    CVECTOR(meshVerts[nextVertexIndex * 10], 0.0f, meshVerts[nextVertexIndex * 10 + 2]);
+                                CVECTOR edgeEndVec = CVECTOR(
+                                    meshVerts[nextVertexIndex * (int)(sizeof(GeometryVertex) / sizeof(float))], 0.0f,
+                                    meshVerts[nextVertexIndex * (int)(sizeof(GeometryVertex) / sizeof(float)) + 2]);
                                 CVECTOR edge(edgeEndVec.x - edgeStartVec.x, 0.0f, edgeEndVec.z - edgeStartVec.z);
                                 CVECTOR normal = !(edge ^ CVECTOR(0.0f, 1.0f, 0.0f));
                                 CVECTOR unitNormal = normal;
@@ -558,9 +564,9 @@ long VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                         for (int corner = 0; corner < 3; ++corner)
                         {
                             int vertexIndex = idx[corner];
-                            pos.x += verts[vertexIndex * 10 + 0];
-                            pos.y += verts[vertexIndex * 10 + 1];
-                            pos.z += verts[vertexIndex * 10 + 2];
+                            pos.x += verts[vertexIndex * (int)(sizeof(GeometryVertex) / sizeof(float)) + 0];
+                            pos.y += verts[vertexIndex * (int)(sizeof(GeometryVertex) / sizeof(float)) + 1];
+                            pos.z += verts[vertexIndex * (int)(sizeof(GeometryVertex) / sizeof(float)) + 2];
                         }
                         m_pos.x = pos.x * 0.33333334f;
                         m_pos.y = pos.y * 0.33333334f;

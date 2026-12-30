@@ -17,9 +17,6 @@
 #include "vapi.h"
 #include "game_codes.h"
 
-#define FANTOMS_IDF_MAX_FIELDS 32
-#define FANTOMS_IDF_FIELD_SIZE 132
-#define FANTOMS_IDF_CACHE_SIZE 32
 #define FANTOMS_SHIP_LIMIT 64
 #define FANTOMS_CANNON_LIMIT 32
 #define FANTOMS_NATION_LIMIT 5

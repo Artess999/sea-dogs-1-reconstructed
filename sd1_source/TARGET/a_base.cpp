@@ -176,7 +176,7 @@ int TARGET_SYSTEMDATA::FindGoodsType(char *name)
     if (!m_goodsNames)
         return -1;
 
-    for (int typeIndex = 0; typeIndex < 128; ++typeIndex)
+    for (int typeIndex = 0; typeIndex < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])); ++typeIndex)
     {
         if (!(m_goodsNames[typeIndex]))
             break;
@@ -191,7 +191,7 @@ int TARGET_SYSTEMDATA::FindItemType(char *name)
     if (!m_itemNames)
         return -1;
 
-    for (int typeIndex = 0; typeIndex < 128; ++typeIndex)
+    for (int typeIndex = 0; typeIndex < (int)(sizeof(m_profile.m_items) / sizeof(m_profile.m_items[0])); ++typeIndex)
     {
         if (!(m_itemNames[typeIndex]))
             break;

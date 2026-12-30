@@ -400,3 +400,8 @@ The two missing `.rsrc` dialog resources (IDs 101, 103, 105, 106, 107, lang 1049
 `GAME_DATE::GAME_DATE` and `PLAYER::PLAYER` locally with the same constructor,
 destructor and vtable rows as the former `DEMOLOGIC_INNER`/`DEMOLOGIC_SHIP`
 classes; `DEMOLOGIC.cpp` maps the ship/body fields to `PLAYER` subrecords.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `DEMOLOGIC.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

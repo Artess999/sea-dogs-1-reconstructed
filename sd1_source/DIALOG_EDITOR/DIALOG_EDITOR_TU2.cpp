@@ -7,7 +7,7 @@ void DIALOG_EDITOR_dead_strings(char *freedBuffer, char *compareBuffer)
 {
     free(freedBuffer);
 
-    char *block = (char *)malloc(4);
+    char *block = (char *)malloc(sizeof(dword));
 
     if (!block)
         return;
@@ -17,6 +17,6 @@ void DIALOG_EDITOR_dead_strings(char *freedBuffer, char *compareBuffer)
     block[2] = 0;
     block[3] = 0;
 
-    if (strncmp(block, compareBuffer, 4) == 0)
+    if (strncmp(block, compareBuffer, sizeof(dword)) == 0)
         free(block);
 }

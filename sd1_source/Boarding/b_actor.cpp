@@ -36,7 +36,7 @@ int __stdcall BoardingStrHash(const char *text)
 
 dword KEY_TABLE::Find(dword type, dword code)
 {
-    for (int i = 0; i < 96; ++i)
+    for (int i = 0; i < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++i)
     {
         if (m_entries[i].m_type == type && (m_entries[i].code1 == code || m_entries[i].code2 == code))
             return i;

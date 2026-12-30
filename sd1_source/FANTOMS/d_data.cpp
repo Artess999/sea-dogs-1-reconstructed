@@ -23,7 +23,7 @@ int WORLD_DATA::CheckShips()
         return 0;
 
     m_shipCount = 0;
-    memset(m_ships, 0, 0x3800);
+    memset(m_ships, 0, sizeof(m_ships));
 
     while (1)
     {

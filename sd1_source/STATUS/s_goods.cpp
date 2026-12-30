@@ -87,7 +87,7 @@ void CSGoods::Init()
         STATUS_DrawFrame("SGoods", "vignette2", m_backgroundSurface);
 
         char Buffer[256];
-        for (int titleIndex = 1; titleIndex < 64; ++titleIndex)
+        for (int titleIndex = 1; titleIndex < (int)(sizeof(m_titles) / sizeof(m_titles[0])); ++titleIndex)
         {
             sprintf(Buffer, "title%d", titleIndex);
             if (!STATUS_CreateText("SGoods", Buffer, m_backgroundSurface, &m_titles[titleIndex]))
@@ -673,10 +673,10 @@ void __fastcall CSGoods::Scroll_Tovar(CScroll *s, char *Temp)
                     {
                         BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &s->m_buttons[buttonIndex]->m_rect,
                                  0, 0, 0);
-                        BlitImageAuto(self->m_canvasSurface,
-                                      (&g_scrollButtonImages)[5 * s->m_buttons[buttonIndex]->m_id
-                                                              + s->m_buttons[buttonIndex]->m_state],
-                                      s->m_buttons[buttonIndex]->m_rect.left, s->m_buttons[buttonIndex]->m_rect.top, 1);
+                        BlitImageAuto(
+                            self->m_canvasSurface,
+                            g_scrollButtonImages[s->m_buttons[buttonIndex]->m_id][s->m_buttons[buttonIndex]->m_state],
+                            s->m_buttons[buttonIndex]->m_rect.left, s->m_buttons[buttonIndex]->m_rect.top, 1);
                     }
                 }
                 break;

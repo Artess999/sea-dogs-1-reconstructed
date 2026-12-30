@@ -526,3 +526,8 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   `cap * sizeof(BRD_ACTION_ENTRY)`, final shrink uses
   `m_actionCount * sizeof(BRD_ACTION_ENTRY)`.
 - Build: Boarding analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `b_actor.cpp`, `e_boarding.cpp`, `e_init.cpp`, `g_idf.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

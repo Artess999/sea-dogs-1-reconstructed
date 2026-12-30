@@ -18,16 +18,6 @@ struct CINEMASUN_MESSAGE_STATE
     CINEMASUN_COMPACT_STATE state;
 };
 
-struct CINEMASUN_MESSAGE_SEA
-{
-    float m_seaSpeed;
-    float m_seaAmplitude;
-    int m_seaFrequency;
-    float m_waterTransparency;
-    float m_seaTile;
-    char m_textureSea[0x30];
-};
-
 class CINEMASUN : public Entity, public ENTITY_BASE_FIELDS
 {
 public:

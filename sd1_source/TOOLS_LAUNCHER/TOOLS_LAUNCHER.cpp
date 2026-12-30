@@ -169,7 +169,7 @@ dword TOOLS_LAUNCHER::BuildMenu()
 
     (VAPI_SEND_MESSAGE_OF(view))(view, MSG_XWINDOWS_SET_FLAGS, (dword)m_menu, -1, "l", 0x87);
 
-    (VAPI_SEND_MESSAGE_OF(view))(view, MSG_XWINDOWS_SET_RECT, (dword)m_menu, -1, "s", 0x10, &controlRect);
+    (VAPI_SEND_MESSAGE_OF(view))(view, MSG_XWINDOWS_SET_RECT, (dword)m_menu, -1, "s", sizeof(RECT_F), &controlRect);
 
     (VAPI_SEND_MESSAGE_OF(view))(view, MSG_XWINDOWS_SET_TEXT, (dword)m_menu, -1, "s", strlen("Tools Launcher") + 1,
                                  "Tools Launcher");

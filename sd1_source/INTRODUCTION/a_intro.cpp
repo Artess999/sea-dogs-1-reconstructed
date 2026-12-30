@@ -440,7 +440,7 @@ char *INTRODUCTION::LoadTextResource(const char *name)
 
     DWORD size = GetFileSize(h, NULL);
     char *raw = (char *)malloc(size);
-    char *out = (char *)malloc(2 * size);
+    char *out = (char *)malloc(sizeof(word) * size);
     DWORD read;
     ReadFile(h, raw, size, &read, NULL);
     CloseHandle(h);

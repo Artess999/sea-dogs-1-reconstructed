@@ -158,3 +158,8 @@ None. All 17 function rows and all three vtables are raw exact at 100.00%.
 - **The frame search compares 4 bytes**, including the terminating NUL. The
   `strcmp` source form expands to a 4-byte `repe cmpsb` under the target flags;
   the literal `"fkl"` lives in `.data` like the module's other literals.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `FAKEL2.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

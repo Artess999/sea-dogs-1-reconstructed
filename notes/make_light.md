@@ -192,3 +192,9 @@ real starts; the six `LIBRARY` markers map the CRT bodies the diff calls.
 - All vectors use the original common `CVECTOR` (`COMMON_H/cvector.h`);
   `SetAllValues` takes float parameters with direct `x/y/z` stores and
   `SetValue` indexes `v[3]`.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `BASE.cpp`, `Make_Light.cpp`, `Make_Light.h`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+- I6 UM-06: `MAKE_LIGHT::ProcessMessage` (`0x100012b0`, `0x10001358..0x10001373`) copies 3 bytes from `group->m_name` then stores 0 to `frameName[2]`; verified reference dead third-byte copy (still compares `"lm"` and reads `group->m_name[2]` separately); preserved as reference-boundary artifact (no UB; 4-byte `m_name` is readable).

@@ -398,8 +398,9 @@ void SHIP::Move(float ftime)
                                     navTarget = enemyTarget;
                                 navTarget.y = 0.0f;
 
-                                m_api->Send_Message(MSG_NAVIGATOR_ADD_WAYPOINT, navigatorId, m_id, "lss", m_id, 12,
-                                                    &navTarget, 12, &m_state.m_pos);
+                                m_api->Send_Message(MSG_NAVIGATOR_ADD_WAYPOINT, navigatorId, m_id, "lss", m_id,
+                                                    sizeof(navTarget), &navTarget, sizeof(m_state.m_pos),
+                                                    &m_state.m_pos);
                                 m_requestNavigator = 0;
                             }
                         }

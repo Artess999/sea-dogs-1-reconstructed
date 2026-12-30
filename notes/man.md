@@ -346,3 +346,9 @@ Reccmp --nolib: Accuracy **99.00%**, Progress **99.00%**, Implemented **32/32**;
 - `MAN::LoadActions` (A11): removed `candidateName` +40 cursor; compares
   `actionNames[actionIndex]` directly.
 - Build: MAN analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `b_idf.cpp`, `c_man.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+- I6 UM-02: `MAN::LoadActions` (`0x10003f00`, `0x1000481f`) clears `0x15E` dwords = 0x578 = 35 of 39 `MAN_ACTION` records; verified reference partial clear, preserved and recorded as original bug #55 in `docs/original-engine-bugs.md` (last four action records uninitialized/partially initialized).

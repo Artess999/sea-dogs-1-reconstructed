@@ -48,16 +48,16 @@ SHELF::SHELF()
     m_mesh.vertices = new SHELF_VERTEX[m_mesh.vertexCount];
     m_mesh.triangles = new SHELF_TRIANGLE[m_mesh.triangleCount];
 
-    g_height = new byte[0x10000];
-    memset(g_height, 0, 0x10000);
+    g_height = new byte[SHELF_HEIGHTMAP_BYTES];
+    memset(g_height, 0, SHELF_HEIGHTMAP_BYTES);
     srand(0x777);
     g_height[0] = 0;
     GenerateHeights(0, 0, 256, 256);
 
     byte *heightData = g_height;
-    for (int y = 0; y < 256; ++y)
+    for (int y = 0; y < SHELF_GRID_SIZE; ++y)
     {
-        for (int x = 0; x < 256; ++x)
+        for (int x = 0; x < SHELF_GRID_SIZE; ++x)
         {
             heightData[(((y) & 0xFF) << 8) + ((x) & 0xFF)] =
                 (byte)((heightData[(((y + 1) & 0xFF) << 8) + ((x) & 0xFF)]

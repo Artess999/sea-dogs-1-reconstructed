@@ -6,9 +6,9 @@
 
 GAME_ENTITY::GAME_ENTITY()
 {
-    memset(&m_matrix, 0, 0x40);
+    memset(&m_matrix, 0, sizeof(m_matrix));
     memset(m_angles.v, 0, sizeof(m_angles.v));
-    memset(m_value, 0, 0x18);
+    memset(m_value, 0, sizeof(m_value));
     m_active = 1;
     m_handle = -1;
 }
@@ -57,7 +57,7 @@ void SHIP_MID::OnWave(float value)
 
 dword KEY_TABLE::Find(dword key, dword code)
 {
-    for (int recordIndex = 0; recordIndex < 96; ++recordIndex)
+    for (int recordIndex = 0; recordIndex < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++recordIndex)
     {
         if (m_entries[recordIndex].m_type == key
             && (m_entries[recordIndex].code1 == code || m_entries[recordIndex].code2 == code))

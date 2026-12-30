@@ -169,3 +169,8 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 
 Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **13/13**; rows vs `baseline-batchG`: no score regression.
 - `WS_SPIN::ProcessMessage` restored to 1.0 without the comma operator: `long textLength = (long)cursor.PeekWord(); bool shouldSend = (long)m_edit > 0 && m_notifyOwner; if (shouldSend) ...` keeps the reference load/test/call schedule with natural typed cursor reads.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `WS_SPIN.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

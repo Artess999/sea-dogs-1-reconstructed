@@ -80,7 +80,7 @@ struct GeometryGroup
     dword NameTag() const
     {
         dword tag;
-        memcpy(&tag, m_name, 4);
+        memcpy(&tag, m_name, sizeof(m_name));
         return tag;
     }
 };

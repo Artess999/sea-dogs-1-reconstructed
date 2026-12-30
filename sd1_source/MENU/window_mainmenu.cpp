@@ -244,7 +244,7 @@ void __fastcall MainMenuButtonNotify(CButton *button, MainMenuWindow *window)
                         g_gameObject->m_ship.m_hullRatio = 1.0f;
                         g_gameObject->m_ship.m_crewCur = g_gameObject->m_ship.m_crewMax;
                         g_gameObject->m_ship.m_crewRatio = 1.0f;
-                        memset(&g_gameObject->m_rig, 0, 0x50);
+                        memset(&g_gameObject->m_rig, 0, sizeof(g_gameObject->m_rig));
                     }
                     VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_START_NEW_GAME, 5, 0, 0);
                 }
@@ -294,7 +294,7 @@ void __fastcall MainMenuConfirmNotify(int data, int button)
                     g_gameObject->m_ship.m_hullRatio = 1.0f;
                     g_gameObject->m_ship.m_crewCur = g_gameObject->m_ship.m_crewMax;
                     g_gameObject->m_ship.m_crewRatio = 1.0f;
-                    memset(&g_gameObject->m_rig, 0, 0x50);
+                    memset(&g_gameObject->m_rig, 0, sizeof(g_gameObject->m_rig));
                 }
                 VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_START_NEW_GAME, 5, 0, 0);
             }

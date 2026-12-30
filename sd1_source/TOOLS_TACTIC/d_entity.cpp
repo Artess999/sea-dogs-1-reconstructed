@@ -27,7 +27,7 @@ BOOL TACTIC::Init(void *api)
     m_flags = 1;
     g_api->GetScreenSize(&g_screenWidth);
 
-    memset(&g_mapPixelDataSize, 0, 20);
+    memset(&g_mapPixelDataSize, 0, sizeof(TACTIC_MAP_FILE_HEADER));
     m_fortCount = 0;
     m_nationCount = 0;
     m_mapTexture = INVALID_TEXTURE;
@@ -38,7 +38,7 @@ BOOL TACTIC::Init(void *api)
     radius = radius * 13.25f;
     radius = radius * 0.01f;
 
-    for (int sectorIndex = 0; sectorIndex < 64; ++sectorIndex)
+    for (int sectorIndex = 0; sectorIndex < (int)(sizeof(m_sectors) / sizeof(m_sectors[0])) / 3; ++sectorIndex)
     {
         float angle = (float)sectorIndex * 0.098174773f;
         for (int vertexIndex = 0; vertexIndex < 3; ++vertexIndex)
@@ -324,7 +324,7 @@ void TACTIC::SaveTactic()
     FILE *file = fopen(pathBuffer, "w+b");
     if (file)
     {
-        fwrite(&m_save, 0x550, 1, file);
+        fwrite(&m_save, sizeof(m_save), 1, file);
         fclose(file);
         if (dirty)
         {
@@ -350,7 +350,7 @@ void TACTIC::LoadTactic(const char *name)
     if (!file)
         return;
 
-    fread(&m_save, 0x550, 1, file);
+    fread(&m_save, sizeof(m_save), 1, file);
     fclose(file);
 
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PARAMETER, m_weatherSlider, -1, "l", m_save.weather);
@@ -452,7 +452,7 @@ int TACTIC::LoadMap(const char *name)
         return 0;
 
     DWORD bytesRead;
-    ReadFile(fileHandle, &g_mapPixelDataSize, 0x14, &bytesRead, NULL);
+    ReadFile(fileHandle, &g_mapPixelDataSize, sizeof(TACTIC_MAP_FILE_HEADER), &bytesRead, NULL);
     ReadFile(fileHandle, pixels, g_mapPixelDataSize, &bytesRead, NULL);
     CloseHandle(fileHandle);
 
@@ -589,7 +589,7 @@ long TACTIC::ProcessMessage(LPBYTE pData)
                     {
                         dword scriptHandle = m_taskApi->CreateEntityDefault("tacticlogic", 512, 0);
                         (VAPI_SEND_MESSAGE_OF(m_taskApi))(m_taskApi, MSG_TOOLS_TACTIC_START_TASK, scriptHandle, m_id,
-                                                          "ls", g_api, 1360, &m_save);
+                                                          "ls", g_api, sizeof(m_save), &m_save);
                     }
                 }
             }

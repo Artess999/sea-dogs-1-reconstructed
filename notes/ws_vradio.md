@@ -97,3 +97,8 @@ remaining differences are the CRT callees (`__ioinit`, `__setargv`,
 `__setenvp`, `__cinit`, `__cexit`, `__ioterm`, `___crtGetEnvironmentStringsA`)
 and two .data globals, none of them catalogued yet. `--nolib` excludes both
 rows.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `WS_VRADIO.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

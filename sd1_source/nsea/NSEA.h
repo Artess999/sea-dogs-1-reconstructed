@@ -13,6 +13,18 @@
 #include "vapi.h"
 #include "service.h"
 
+enum
+{
+    NSEA_LOD_COUNT = 4,
+    NSEA_SPECTRUM_SAMPLES = 1024,
+    NSEA_MESH_VERTEX_COUNT = 4485,
+    NSEA_MESH_TRIANGLE_COUNT = 8704,
+    NSEA_GRID_SIZE = 4096,
+    NSEA_MIN_GRID = 8,
+    NSEA_LOD_LIMIT = 64,
+    NSEA_BASE_GRID = 32
+};
+
 inline CVECTOR MakeVec(float x, float y, float z)
 {
     CVECTOR result;

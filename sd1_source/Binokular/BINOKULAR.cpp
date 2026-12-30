@@ -42,7 +42,7 @@ long BINOKULAR::Realize(dword a, long b)
         SetQuad(&m_face[2], right, bottom, 0.0f, 0.5f, 1.0f, bottom / (float)size[1], 0xFFFFFF, 0xFF000000);
         SetQuad(&m_face[3], left, bottom, 0.0f, 0.5f, 0.0f, bottom / (float)size[1], 0xFFFFFF, 0xFF000000);
 
-        memcpy(&m_copy, &m_face[0], 0x20);
+        memcpy(&m_copy, &m_face[0], sizeof(m_copy));
         m_ready = 1;
     }
 

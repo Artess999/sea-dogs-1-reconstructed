@@ -2651,3 +2651,9 @@ verExp empty, 10/10 vtables 100%.
 - `TWN_CreateButton` (A10): suffix loop uses `for (i...)` with
   `g_strButtonImageSuffixes[i]` and `formatDesc->surfaces[i]`; removed `suffix`/`surfaceSlot`.
 - Build: TOWN analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH (0 changes).
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `a_idf.cpp`, `c_widget.cpp`, `d_path.cpp`, `e_2d.cpp`, `g_uifw.cpp`, `shipyard.cpp`, `trade.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+- I6 UM-01: TWN_CreateImage/TWN_LoadImage (`0x100112d0`/`0x10011380`) zero 253 bytes from `path+2`; replaced with `sizeof(path) - sizeof(prefix) - 1` and `sizeof(prefix)` (same reference behavior).

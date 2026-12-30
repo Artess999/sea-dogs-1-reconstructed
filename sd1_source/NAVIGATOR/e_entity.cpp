@@ -110,7 +110,7 @@ BOOL NAVIGATOR::Init(void *api)
     m_api->SetEvent(1, m_id, ENGINE_EVENT_ENTITY_DELETED, 15, 8);
 
     m_map.m_targetCount = 0;
-    for (i = 0; i < 256; ++i)
+    for (i = 0; i < (int)(sizeof(m_map.m_targets) / sizeof(m_map.m_targets[0])); ++i)
     {
         m_map.m_targets[i].m_eventFlags = 0;
         m_map.m_targets[i].id = 0;
@@ -122,8 +122,8 @@ BOOL NAVIGATOR::Init(void *api)
     m_world.m_worldScale = 0.3125f;
     m_map.m_worldToMapScale = 0.3125f;
     m_ui.m_compassScale = 1.5f;
-    m_map.m_gridWidth = 256;
-    m_map.m_gridHeight = 256;
+    m_map.m_gridWidth = NAVIGATOR_MAP_GRID_SIZE;
+    m_map.m_gridHeight = NAVIGATOR_MAP_GRID_SIZE;
     {
         int count = (int)m_api->GetEntityCount();
         for (i = 0; i < count; ++i)
@@ -134,7 +134,7 @@ BOOL NAVIGATOR::Init(void *api)
         }
     }
     m_world.m_mapName[0] = 0;
-    m_map.InitMap(&m_world.m_mapGrid[0][0], 256, 256);
+    m_map.InitMap(&m_world.m_mapGrid[0][0], NAVIGATOR_MAP_GRID_SIZE, NAVIGATOR_MAP_GRID_SIZE);
     m_map.m_waypointCount = 0;
     m_map.m_classCount = 0;
     m_idf.Open("resource\\worlds\\nations.idf");
@@ -195,7 +195,7 @@ BOOL NAVIGATOR::Init(void *api)
     m_map.m_compassGearTextureA = m_renderService->LoadTextureResource((dword) "toolbar\\compas-new.tf");
     m_map.m_compassGearTextureB = m_renderService->LoadTextureResource((dword) "toolbar\\obrooch4.tf");
     m_map.m_compassRadius = 63.0f;
-    for (i = 0; i < 28; ++i)
+    for (i = 0; i < NAVIGATOR_COMPASS_TRIANGLE_COUNT; ++i)
     {
         float angle = (float)i * 0.22439948f;
         for (j = 0; j < 3; ++j)
@@ -241,7 +241,7 @@ BOOL NAVIGATOR::Init(void *api)
     }
     m_map.m_compassCenterX = (int)((float)m_ui.m_width - 64.0f - 5.0f);
     m_map.m_compassCenterY = 69;
-    for (i = 0; i < 84; ++i)
+    for (i = 0; i < NAVIGATOR_COMPASS_VERTEX_COUNT; ++i)
     {
         D3D_TLVERTEX *vertex = &m_map.m_compassA[i];
         vertex->x += (float)m_map.m_compassCenterX;
@@ -342,7 +342,7 @@ BOOL NAVIGATOR::Init(void *api)
             chargeRight += sizeof(RECT_F) / sizeof(float);
         }
     }
-    memset(m_map.m_ammoText, 0, 0x200);
+    memset(m_map.m_ammoText, 0, sizeof(m_map.m_ammoText) + sizeof(m_map.m_chargeText));
     {
         record = m_idf.FindKey("our_ship");
         const char *text = m_idf.FindField(record, "txt1");
@@ -927,7 +927,7 @@ long NAVIGATOR::Execute(dword delta)
                     m_map.m_routes[i].y = (float)m_map.m_path[i].y * m_map.m_worldToMapScale;
                 }
                 m_api->Send_Message(MSG_NAVIGATOR_SET_PATH, (dword)m_map.m_waypoints[0].id, m_id, "s",
-                                    12 * m_map.m_pathCount, m_map.m_routes);
+                                    sizeof(NAV_ROUTE_POINT) * m_map.m_pathCount, m_map.m_routes);
             }
             else
             {
@@ -1186,7 +1186,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                 if (idx >= 0)
                     UpdateCompassUV(m_map.m_targets[idx].id, m_map.m_verts, m_ui.m_zoom);
             }
-            for (i = 0; i < 28; ++i)
+            for (i = 0; i < NAVIGATOR_COMPASS_TRIANGLE_COUNT; ++i)
                 m_renderService->DrawProjectedTriangles((dword)&m_map.m_compassA[i * 3],
                                                         (dword)m_map.m_compassFanTexture);
             DrawMap();
@@ -1198,7 +1198,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
             m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
             m_renderService->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_INVSRCALPHA);
             m_renderService->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_SRCALPHA);
-            for (i = 0; i < 28; ++i)
+            for (i = 0; i < NAVIGATOR_COMPASS_TRIANGLE_COUNT; ++i)
                 m_renderService->DrawProjectedTriangles((dword)&m_map.m_compassB[i * 3],
                                                         (dword)m_map.m_compassGearTextureA);
             for (i = 0; i < 4; ++i)

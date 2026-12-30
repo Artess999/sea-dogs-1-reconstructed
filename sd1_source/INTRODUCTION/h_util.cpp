@@ -6,7 +6,7 @@
 void __fastcall RegisterApi2D(API2D *api2d)
 {
     g_api2dGlobal = api2d;
-    for (int i = 0; i < 0x400; ++i)
+    for (int i = 0; i < (int)(sizeof(g_surfaces) / sizeof(g_surfaces[0])); ++i)
         g_surfaces[i] = 0xFFFFFB2E;
 }
 
@@ -127,7 +127,7 @@ int __fastcall LoadCachedImage(const char *name, const char *prefix)
 {
     char key[255];
     memcpy(key, &g_cacheTag, sizeof(g_cacheTag));
-    memset(&key[2], 0, sizeof(key) - 2);
+    memset(&key[2], 0, sizeof(key) - sizeof(g_cacheTag));
     strcat(key, prefix);
     strcat(key, name);
     if (!strlen(key))

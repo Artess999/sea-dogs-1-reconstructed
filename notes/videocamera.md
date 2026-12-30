@@ -231,3 +231,8 @@ and `docs/INDEX.md` were not edited.
 
 - Camera position fields, `MoveTo` parameters/return and collision locals use
   the original common `CVECTOR` (`COMMON_H/cvector.h`).
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `b_camera.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

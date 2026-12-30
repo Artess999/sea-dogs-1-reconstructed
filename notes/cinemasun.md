@@ -269,3 +269,8 @@ reference `.data` literal placement and `Init`'s exact constant/order. Baseline
 
 - The sun/moon color and direction vectors use the original common `CVECTOR`
   (`COMMON_H/cvector.h`).
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `CINEMASUN.cpp`, `CINEMASUN.h`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

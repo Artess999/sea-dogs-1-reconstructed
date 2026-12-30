@@ -64,7 +64,7 @@ LOCALIZED_PATH::~LOCALIZED_PATH()
 
 LOCALIZED_PATH::LOCALIZED_PATH(const char *file, const char *dir, const char *lang)
 {
-    GetCurrentDirectoryA(0xFF, m_dir);
+    GetCurrentDirectoryA(sizeof(m_dir) - 1, m_dir);
     strcat(m_dir, "\\");
     if (dir)
         strcat(m_dir, dir);
@@ -114,7 +114,7 @@ void LOCALIZED_PATH::ResolveIni(char *source)
                 cursor = 0;
             }
             returned[0] = 0;
-            GetPrivateProfileStringA("main", keyName, g_defaultStrings, returned, 0x400, m_ini);
+            GetPrivateProfileStringA("main", keyName, g_defaultStrings, returned, sizeof(returned), m_ini);
             strcat(destination, returned);
             mark = FindMarker(cursor, "#");
         } while (mark);
@@ -173,7 +173,7 @@ void LOCALIZED_PATH::ResolveAt(const char *app, char *source)
                 marker = 0;
             }
             segmentResume = marker;
-            GetPrivateProfileStringA(app, keyName, g_defaultStrings + 4, returned, 0x400, m_dir);
+            GetPrivateProfileStringA(app, keyName, g_defaultStrings + 4, returned, sizeof(returned), m_dir);
             ResolveIni(returned);
             ResolveAt(app, returned);
             unsigned int expandedLength = 0;
@@ -210,7 +210,7 @@ void LOCALIZED_PATH::ResolveAt(const char *app, char *source)
 void LOCALIZED_PATH::GetKey(const char *app, const char *key, char *out)
 {
     char expanded[1024];
-    GetPrivateProfileStringA(app, key, g_defaultStrings + 4, out, 0x400, m_dir);
+    GetPrivateProfileStringA(app, key, g_defaultStrings + 4, out, sizeof(m_key), m_dir);
     ResolveIni(out);
     ResolveAt(app, out);
     unsigned int outCount = 0;
@@ -244,7 +244,7 @@ void LOCALIZED_PATH::GetKey(const char *app, const char *key, char *out)
 char *LOCALIZED_PATH::GetString(const char *app, const char *key)
 {
     char *out = m_key;
-    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, m_key, 0x400, m_dir);
+    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, m_key, sizeof(m_key), m_dir);
     ResolveIni(out);
     ResolveAt(app, out);
     char expanded[1024];
@@ -275,7 +275,7 @@ char *LOCALIZED_PATH::GetString(const char *app, const char *key)
 void LOCALIZED_PATH::GetText(const char *app, const char *key, char *source)
 {
     char *tmp = m_key;
-    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
+    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, sizeof(m_key), m_dir);
     ResolveIni(tmp);
     ResolveAt(app, tmp);
     char expanded[1024];
@@ -352,7 +352,7 @@ void LOCALIZED_PATH::GetText(char *source)
 void LOCALIZED_PATH::GetRectKey(const char *app, const char *key, int *out, float sx, float sy)
 {
     char *tmp = m_key;
-    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
+    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, sizeof(m_key), m_dir);
     ResolveIni(tmp);
     ResolveAt(app, tmp);
     char expanded[1024];
@@ -388,7 +388,7 @@ void LOCALIZED_PATH::GetRectKey(const char *app, const char *key, int *out, floa
 void LOCALIZED_PATH::GetRect(const char *app, const char *key, RECT *out)
 {
     char *tmp = m_key;
-    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
+    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, sizeof(m_key), m_dir);
     ResolveIni(tmp);
     ResolveAt(app, tmp);
     char expanded[1024];
@@ -425,7 +425,7 @@ void LOCALIZED_PATH::GetRect(const char *app, const char *key, RECT *out)
 void LOCALIZED_PATH::GetRectEx(const char *app, const char *key, RECT *out, float sx, float sy)
 {
     char *tmp = m_key;
-    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
+    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, sizeof(m_key), m_dir);
     ResolveIni(tmp);
     ResolveAt(app, tmp);
     char expanded[1024];
@@ -462,7 +462,7 @@ void LOCALIZED_PATH::GetRectEx(const char *app, const char *key, RECT *out, floa
 void LOCALIZED_PATH::GetRectWithText(const char *app, const char *key, RECT *out, char *extra)
 {
     char *tmp = m_key;
-    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
+    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, sizeof(m_key), m_dir);
     ResolveIni(tmp);
     ResolveAt(app, tmp);
     char expanded[1024];
@@ -499,7 +499,7 @@ void LOCALIZED_PATH::GetRectWithText(const char *app, const char *key, RECT *out
 int LOCALIZED_PATH::GetPair(const char *app, const char *key, int *out)
 {
     char *tmp = m_key;
-    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
+    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, sizeof(m_key), m_dir);
     ResolveIni(tmp);
     ResolveAt(app, tmp);
     char expanded[1024];
@@ -530,7 +530,7 @@ int LOCALIZED_PATH::GetPair(const char *app, const char *key, int *out)
 void LOCALIZED_PATH::GetPairScaled(const char *app, const char *key, int *out, float sx, float sy)
 {
     char *tmp = m_key;
-    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
+    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, sizeof(m_key), m_dir);
     ResolveIni(tmp);
     ResolveAt(app, tmp);
     char expanded[1024];

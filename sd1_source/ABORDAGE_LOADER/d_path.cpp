@@ -83,7 +83,7 @@ LOCALIZED_PATH::~LOCALIZED_PATH()
 
 LOCALIZED_PATH::LOCALIZED_PATH(const char *pathSuffix, const char *pathPrefix, const char *languageName)
 {
-    GetCurrentDirectoryA(0xFF, m_dir);
+    GetCurrentDirectoryA(sizeof(m_dir) - 1, m_dir);
     strcat(m_dir, "\\");
 
     if (pathPrefix)
@@ -103,7 +103,7 @@ LOCALIZED_PATH::LOCALIZED_PATH(const char *pathSuffix, const char *pathPrefix, c
 dword LOCALIZED_PATH::GetIniString(const char *appName, const char *keyName, char *output)
 {
     output[0] = 0;
-    return GetPrivateProfileStringA(appName, keyName, g_iniDefaultValue, output, 0x400, m_ini);
+    return GetPrivateProfileStringA(appName, keyName, g_iniDefaultValue, output, sizeof(m_key), m_ini);
 }
 
 void LOCALIZED_PATH::ResolveIni(char *source)

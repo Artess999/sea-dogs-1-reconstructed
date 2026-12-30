@@ -6,9 +6,9 @@
 
 GAME_ENTITY::GAME_ENTITY()
 {
-    memset(&m_matrix, 0, 0x40);
-    memset(m_angles.v, 0, 0x0C);
-    memset(&m_pos, 0, 0x18);
+    memset(&m_matrix, 0, sizeof(m_matrix));
+    memset(m_angles.v, 0, sizeof(m_angles.v));
+    memset(&m_pos, 0, sizeof(m_pos) + sizeof(m_dir));
     m_active = 1;
     m_handle = -1;
 }
@@ -70,15 +70,15 @@ BOOL FAKELS_GROUP::Init(void *api)
     m_renderer = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     m_flags = 0x13;
 
-    for (long handleIndex = 0; handleIndex < 64; ++handleIndex)
+    for (long handleIndex = 0; handleIndex < (int)(sizeof(m_handles) / sizeof(m_handles[0])); ++handleIndex)
         m_handles[handleIndex] = -1;
-    memset(m_pointFrames, 0, 0x80);
+    memset(m_pointFrames, 0, sizeof(m_pointFrames));
     return 1;
 }
 
 FAKELS_GROUP::~FAKELS_GROUP()
 {
-    for (long i = 0; i < 64; ++i)
+    for (long i = 0; i < (int)(sizeof(m_handles) / sizeof(m_handles[0])); ++i)
     {
         if (m_handles[i] >= 0)
             m_renderer->RemoveLight(m_handles[i]);
@@ -107,9 +107,9 @@ long FAKELS_GROUP::ProcessMessage(LPBYTE pData)
         MESSAGE_PAYLOAD_CURSOR cursor;
         cursor.SetPosition((byte *)&((MESSAGE_CURSOR *)pData)->payload.word.word1);
 
-        memset(textureName, 0, 64);
+        memset(textureName, 0, sizeof(textureName));
 
-        memcpy(tag, cursor.PeekBytes(), 3);
+        memcpy(tag, cursor.PeekBytes(), sizeof(tag) - 1);
         tag[3] = 0;
         cursor.SetPosition(cursor.PeekBytes(3));
 
@@ -122,7 +122,7 @@ long FAKELS_GROUP::ProcessMessage(LPBYTE pData)
         cursor.SkipWords(1);
         unkB = cursor.PeekFloat();
         cursor.SkipWords(1);
-        memcpy(colour, cursor.PeekBytes(), 3 * sizeof(float));
+        memcpy(colour, cursor.PeekBytes(), sizeof(colour));
         cursor.SkipFloats(3);
         m_model = cursor.PeekWord();
         m_verticalOffset = cursor.PeekFloat(1);

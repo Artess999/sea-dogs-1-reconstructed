@@ -234,7 +234,7 @@ dword CButton::ProcessMessage(int *point, dword event, dword x, dword y)
 CEdit::CEdit()
 {
     m_callback = 0;
-    m_maxLen = 0x1000;
+    m_maxLen = sizeof(m_text);
     m_relayout = 1;
 }
 
@@ -244,7 +244,7 @@ int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword
     m_tag = id;
     m_flags = 0x10;
     m_rect = *rect;
-    m_maxLen = 0x1000;
+    m_maxLen = sizeof(m_text);
     m_redraw = 0;
     m_cursor = 0;
     m_topLine = 0;
@@ -265,8 +265,8 @@ int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword
     if (m_lineHeight <= 0)
         m_lineHeight = m_fontSize;
     m_visibleLines = (m_rect.bottom - m_rect.top) / m_lineHeight;
-    memset(m_text, 0, 0x1000);
-    memset(m_lines, 0, 0x1800);
+    memset(m_text, 0, sizeof(m_text));
+    memset(m_lines, 0, sizeof(m_lines));
     m_inputActive = 0;
     m_inputEnabled = 0;
     m_maxWidth = (m_rect.right - m_rect.left) - 6;
@@ -399,9 +399,9 @@ int CEdit::SetMaxLen(int maxLen)
     m_maxLen = maxLen;
     if (maxLen < 0)
         m_maxLen = 0;
-    if (m_maxLen > 4096)
-        m_maxLen = 4096;
-    return 4096;
+    if (m_maxLen > (int)sizeof(m_text))
+        m_maxLen = sizeof(m_text);
+    return sizeof(m_text);
 }
 
 void CEdit::SetText(const char *text)
@@ -410,9 +410,9 @@ void CEdit::SetText(const char *text)
         return;
     m_relayout = 1;
     int len = (int)strlen(text);
-    if (len >= 4096)
-        len = 4095;
-    memset(m_text, 0, 0x1000);
+    if (len >= (int)sizeof(m_text))
+        len = sizeof(m_text) - 1;
+    memset(m_text, 0, sizeof(m_text));
     strncpy(m_text, text, len);
     m_text[len] = 0;
     m_topLine = 0;
@@ -425,15 +425,15 @@ void CEdit::SetIntText(int value)
 {
     char buffer[256];
     m_relayout = 1;
-    memset(m_text, 0, 0x1000);
+    memset(m_text, 0, sizeof(m_text));
     sprintf(buffer, "%d", value);
     if (buffer)
     {
         m_relayout = 1;
         int len = (int)strlen(buffer);
-        if (len >= 4096)
-            len = 4095;
-        memset(m_text, 0, 0x1000);
+        if (len >= (int)sizeof(m_text))
+            len = sizeof(m_text) - 1;
+        memset(m_text, 0, sizeof(m_text));
         strncpy(m_text, buffer, len);
         m_text[len] = 0;
         m_topLine = 0;
@@ -545,9 +545,9 @@ int CEdit::InputChar(unsigned int ch)
         {
             if (m_cursor != len)
             {
-                if (4095 > m_cursor)
+                if ((int)sizeof(m_text) - 1 > m_cursor)
                 {
-                    for (int j = 4095; j > m_cursor; --j)
+                    for (int j = (int)sizeof(m_text) - 1; j > m_cursor; --j)
                         m_text[j] = m_text[j - 1];
                 }
                 m_text[m_cursor] = (char)ch;
@@ -581,7 +581,7 @@ void CEdit::HandleKey(int key)
                 {
                     if (m_cursor < len)
                     {
-                        memcpy(&m_text[m_cursor], &m_text[m_cursor + 1], 4094 - m_cursor);
+                        memcpy(&m_text[m_cursor], &m_text[m_cursor + 1], sizeof(m_text) - 2 - m_cursor);
                     }
                     m_redraw = 1;
                 }
@@ -623,7 +623,7 @@ void CEdit::HandleKey(int key)
                 if (len >= 0 && m_cursor > 0)
                 {
                     if (m_cursor != len)
-                        memcpy(&m_text[m_cursor - 1], &m_text[m_cursor], 4095 - m_cursor);
+                        memcpy(&m_text[m_cursor - 1], &m_text[m_cursor], sizeof(m_text) - 1 - m_cursor);
                     else
                         m_text[len - 1] = 0;
                     --m_cursor;

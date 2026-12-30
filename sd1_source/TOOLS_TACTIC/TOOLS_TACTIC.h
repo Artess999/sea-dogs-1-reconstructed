@@ -141,6 +141,16 @@ public:
 extern dword unk_fbb4;
 extern int g_started;
 extern dword unk_fbc4;
+
+struct TACTIC_MAP_FILE_HEADER
+{
+    dword size;
+    dword width;
+    dword height;
+    dword levels;
+    float scale;
+};
+
 extern RECT_F g_mapRect;
 extern int g_screenWidth;
 extern int g_screenHeight;

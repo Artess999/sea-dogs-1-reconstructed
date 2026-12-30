@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <stddef.h>
 #include "g05_gdi.h"
 #include "g09_layer.h"
 static const char g_strTraceGeometryLoadFile[47] = "long GEOMETRY::LoadFile(char *fname, long pos)";
@@ -180,7 +181,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
 
             DWORD numberRead;
             ENGINE_GEOM_FILEHDR geomFileHeader;
-            ReadFile(resourceFile, &geomFileHeader, 0x2C, &numberRead, 0);
+            ReadFile(resourceFile, &geomFileHeader, sizeof(geomFileHeader), &numberRead, 0);
 
             m_records[index].m_partCount = geomFileHeader.m_partCount;
             m_records[index].m_extra.m_offset = (LONG)geomFileHeader.m_extraOffset;
@@ -218,7 +219,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
 
             for (loopNum = 0; loopNum < geomFileHeader.m_meshCount; ++loopNum)
             {
-                ReadFile(resourceFile, &materialArray[loopNum], 0x28, &numberRead, 0);
+                ReadFile(resourceFile, &materialArray[loopNum], sizeof(materialArray[loopNum]), &numberRead, 0);
                 subRecordTable[loopNum] = new ENGINE_GEOM_SUBRECORD[materialArray[loopNum].m_subRecordCount];
                 ReadFile(resourceFile, subRecordTable[loopNum],
                          sizeof(ENGINE_GEOM_SUBRECORD) * materialArray[loopNum].m_subRecordCount, &numberRead, 0);
@@ -240,16 +241,16 @@ int GEOMETRY::LoadFile(char *fname, long pos)
             for (partIndex = 0; partIndex < partTotal; ++partIndex)
             {
                 int partHeader[2];
-                ReadFile(resourceFile, partHeader, 8, &numberRead, 0);
-                totalPartSize += 12;
+                ReadFile(resourceFile, partHeader, sizeof(partHeader), &numberRead, 0);
+                totalPartSize += offsetof(ENGINE_GEOM_PART, m_submeshes);
 
                 for (subNodeIndex = 0; subNodeIndex < partHeader[0]; ++subNodeIndex)
                 {
                     g_server.NotifyExclusiveLayer();
 
                     ENGINE_GEOM_SUBHDR submeshHeader;
-                    ReadFile(resourceFile, &submeshHeader, 0x2C, &numberRead, 0);
-                    totalPartSize += 4;
+                    ReadFile(resourceFile, &submeshHeader, sizeof(submeshHeader), &numberRead, 0);
+                    totalPartSize += sizeof(ENGINE_GEOM_SUBMESH *);
                     int skinSize = sizeof(ENGINE_GEOM_SKIN) * (int)submeshHeader.m_skinCount;
                     SetFilePointer(resourceFile,
                                    skinSize + sizeof(ENGINE_GEOM_RAW_VERTEX) * submeshHeader.m_vertexCount
@@ -260,11 +261,14 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                                        (sizeof(ENGINE_GEOM_INDEX_TRIANGLE) * submeshHeader.m_indexCount) >> 1, 0,
                                        FILE_CURRENT);
 
-                    totalPartSize += skinSize + (sizeof(GeometryVertex) * submeshHeader.m_vertexCount + 148)
-                                     + sizeof(ENGINE_GEOM_INDEX_TRIANGLE) * submeshHeader.m_indexCount;
+                    totalPartSize +=
+                        skinSize + (sizeof(GeometryVertex) * submeshHeader.m_vertexCount + sizeof(ENGINE_GEOM_SUBMESH))
+                        + sizeof(ENGINE_GEOM_INDEX_TRIANGLE) * submeshHeader.m_indexCount;
                     if (submeshHeader.m_flags & 1)
                     {
-                        totalPartSize += skinSize + (sizeof(GeometryVertex) * submeshHeader.m_vertexCount + 152)
+                        totalPartSize += skinSize
+                                         + (sizeof(GeometryVertex) * submeshHeader.m_vertexCount
+                                            + sizeof(ENGINE_GEOM_SUBMESH) + sizeof(ENGINE_GEOM_SUBMESH *))
                                          + sizeof(ENGINE_GEOM_INDEX_TRIANGLE) * submeshHeader.m_indexCount;
                         ++partDupCounts[partIndex];
                     }
@@ -280,7 +284,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
             for (partIndex = 0; partIndex < partTotal; ++partIndex)
             {
                 int partHeader[2];
-                ReadFile(resourceFile, partHeader, 8, &numberRead, 0);
+                ReadFile(resourceFile, partHeader, sizeof(partHeader), &numberRead, 0);
 
                 m_records[index].m_parts[partIndex] = outputPtr;
                 m_records[index].m_parts[partIndex]->m_submeshCount = partHeader[0] + partDupCounts[partIndex];
@@ -297,7 +301,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                     ENGINE_GEOM_SUBMESH *meshRef = submeshOut;
 
                     ENGINE_GEOM_SUBHDR meshHeader;
-                    ReadFile(resourceFile, &meshHeader, 0x2C, &numberRead, 0);
+                    ReadFile(resourceFile, &meshHeader, sizeof(meshHeader), &numberRead, 0);
 
                     ENGINE_GEOM_RAW_VERTEX *raw = new ENGINE_GEOM_RAW_VERTEX[meshHeader.m_vertexCount];
                     ReadFile(resourceFile, raw, sizeof(ENGINE_GEOM_RAW_VERTEX) * meshHeader.m_vertexCount, &numberRead,
@@ -347,7 +351,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                              &numberRead, 0);
                     submeshOut = GeomSubmeshAfterSkins(submeshOut, (int)meshHeader.m_skinCount);
 
-                    memset(meshRef->m_zero54, 0, 0x40);
+                    memset(meshRef->m_zero54, 0, sizeof(meshRef->m_zero54));
                     meshRef->m_center = meshHeader.m_center;
                     meshRef->m_radius = meshHeader.m_radius;
                     meshRef->m_textureHandle = texTable[meshHeader.m_materialIndex];
@@ -357,7 +361,8 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                     meshRef->m_flags = meshHeader.m_flags;
                     meshRef->m_unk_24 = meshHeader.m_unk_28;
 
-                    memcpy(&meshRef->m_material, &materialArray[meshHeader.m_materialIndex], 0x28);
+                    memcpy(&meshRef->m_material, &materialArray[meshHeader.m_materialIndex],
+                           sizeof(meshRef->m_material));
                     meshRef->m_subRecords =
                         new ENGINE_GEOM_SUBRECORD[materialArray[meshHeader.m_materialIndex].m_subRecordCount];
                     memcpy(meshRef->m_subRecords, subRecordTable[meshHeader.m_materialIndex],

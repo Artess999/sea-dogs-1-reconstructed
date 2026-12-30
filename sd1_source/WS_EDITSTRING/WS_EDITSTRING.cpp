@@ -56,7 +56,7 @@ BOOL WS_EDITSTRING::Init(void *api)
 
     memset(m_text, 0, sizeof(m_text));
 
-    m_limit = 0x1000;
+    m_limit = sizeof(m_text);
 
     g_widget = (ENGINE_FONT_DATA *)m_api->GetFont(0);
 
@@ -172,7 +172,7 @@ void WS_EDITSTRING::Layout()
     m_clip.bottom = m_rect.bottom / (float)m_size[1];
     m_clip.right = m_rect.right / (float)m_size[0];
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, (dword)m_bg, m_id, "s", 0x10, &m_clip);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, (dword)m_bg, m_id, "s", sizeof(RECT_F), &m_clip);
 }
 
 long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
@@ -192,7 +192,7 @@ long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
             m_limit = (long)cursor.PeekWord();
 
             if (m_limit < 0)
-                m_limit = 0x1000;
+                m_limit = sizeof(m_text);
 
             return 0;
 
@@ -222,8 +222,8 @@ long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
             long len = cursor.PeekWord();
             cursor.SkipWords(1);
 
-            if (len >= 0x104)
-                len = 0x103;
+            if (len >= (long)sizeof(eventText))
+                len = (long)sizeof(eventText) - 1;
 
             memset(eventText, 0, sizeof(eventText));
             memcpy(eventText, cursor.PeekText(), len);
@@ -351,9 +351,9 @@ void WS_EDITSTRING::InsertChar(dword ch)
 
     if (m_cursor != len)
     {
-        if (m_cursor < 0xFFF)
+        if (m_cursor < (long)sizeof(m_text) - 1)
         {
-            for (long textIndex = 0xFFF; textIndex > m_cursor; --textIndex)
+            for (long textIndex = (long)sizeof(m_text) - 1; textIndex > m_cursor; --textIndex)
                 m_text[textIndex] = m_text[textIndex - 1];
         }
 
@@ -390,7 +390,7 @@ void WS_EDITSTRING::KeyPress(dword key)
             if (m_cursor >= len)
                 return;
 
-            memcpy(m_text + m_cursor, m_text + m_cursor + 1, 0xFFE - m_cursor);
+            memcpy(m_text + m_cursor, m_text + m_cursor + 1, sizeof(m_text) - 2 - m_cursor);
             break;
         }
         case VK_LEFT:
@@ -458,7 +458,7 @@ void WS_EDITSTRING::KeyPress(dword key)
 
             if (m_cursor != len)
             {
-                memcpy(m_text + m_cursor - 1, m_text + m_cursor, 0xFFF - m_cursor);
+                memcpy(m_text + m_cursor - 1, m_text + m_cursor, sizeof(m_text) - 1 - m_cursor);
             }
             else
             {

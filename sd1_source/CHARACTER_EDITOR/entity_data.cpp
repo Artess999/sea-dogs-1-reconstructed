@@ -95,32 +95,32 @@ void *PLAYER::SerializeData(int *size)
         return 0;
 
     void *record = cursor;
-    *cursor++ = 0x950;
+    *cursor++ = sizeof(PLAYER_SAVE);
     *cursor++ = m_state;
     *cursor++ = (dword)m_parent;
     memcpy(cursor, m_children, sizeof(m_children));
-    cursor += 8;
+    cursor += sizeof(m_children) / sizeof(dword);
     memcpy(cursor, m_unk_14C, sizeof(m_unk_14C));
-    cursor += 8;
+    cursor += sizeof(m_unk_14C) / sizeof(dword);
     memcpy(cursor, &m_tail, sizeof(m_tail));
-    cursor += 3;
+    cursor += sizeof(m_tail) / sizeof(dword);
     memcpy(cursor, &m_profile, sizeof(m_profile));
     cursor += sizeof(m_profile) / sizeof(dword);
     memcpy(cursor, &m_shipSkills, sizeof(m_shipSkills));
-    cursor += 9;
+    cursor += sizeof(m_shipSkills) / sizeof(dword);
     memcpy(cursor, &m_ship, sizeof(m_ship));
     cursor += sizeof(m_ship) / sizeof(dword);
     memcpy(cursor, m_borts, sizeof(m_borts));
-    cursor += 10;
+    cursor += sizeof(m_borts) / sizeof(dword);
     memcpy(cursor, &m_rig, sizeof(m_rig));
     cursor += sizeof(m_rig) / sizeof(dword);
-    memcpy(cursor, &m_date.m_time.m_milliseconds, 6 * sizeof(dword));
-    cursor += 6;
+    memcpy(cursor, &m_date.m_time.m_milliseconds, sizeof(m_date.m_time));
+    cursor += sizeof(m_date.m_time) / sizeof(dword);
     memcpy(cursor, &m_block, sizeof(m_block));
     cursor += sizeof(m_block) / sizeof(dword);
     memcpy(cursor, &m_slotBlock, sizeof(m_slotBlock));
-    cursor += 7;
-    *size = 0x950;
+    cursor += sizeof(m_slotBlock) / sizeof(dword);
+    *size = sizeof(PLAYER_SAVE);
     return record;
 }
 
@@ -131,33 +131,33 @@ int PLAYER::DeserializeData(void *data)
 
     dword *cursor = (dword *)data;
     dword tag = *cursor++;
-    if (tag != 0x950)
+    if (tag != sizeof(PLAYER_SAVE))
         return -1;
 
     m_state = *cursor++;
     m_parent = (PLAYER *)*cursor++;
     memcpy(m_children, cursor, sizeof(m_children));
-    cursor += 8;
+    cursor += sizeof(m_children) / sizeof(dword);
     memcpy(m_unk_14C, cursor, sizeof(m_unk_14C));
-    cursor += 8;
+    cursor += sizeof(m_unk_14C) / sizeof(dword);
     memcpy(&m_tail, cursor, sizeof(m_tail));
-    cursor += 3;
+    cursor += sizeof(m_tail) / sizeof(dword);
     memcpy(&m_profile, cursor, sizeof(m_profile));
     cursor += sizeof(m_profile) / sizeof(dword);
     memcpy(&m_shipSkills, cursor, sizeof(m_shipSkills));
-    cursor += 9;
+    cursor += sizeof(m_shipSkills) / sizeof(dword);
     memcpy(&m_ship, cursor, sizeof(m_ship));
     cursor += sizeof(m_ship) / sizeof(dword);
     memcpy(m_borts, cursor, sizeof(m_borts));
-    cursor += 10;
+    cursor += sizeof(m_borts) / sizeof(dword);
     memcpy(&m_rig, cursor, sizeof(m_rig));
     cursor += sizeof(m_rig) / sizeof(dword);
-    memcpy(&m_date.m_time.m_milliseconds, cursor, 6 * sizeof(dword));
-    cursor += 6;
+    memcpy(&m_date.m_time.m_milliseconds, cursor, sizeof(m_date.m_time));
+    cursor += sizeof(m_date.m_time) / sizeof(dword);
     memcpy(&m_block, cursor, sizeof(m_block));
     cursor += sizeof(m_block) / sizeof(dword);
     memcpy(&m_slotBlock, cursor, sizeof(m_slotBlock));
-    cursor += 7;
+    cursor += sizeof(m_slotBlock) / sizeof(dword);
 
     int nextExperience = 3000;
     int experience;

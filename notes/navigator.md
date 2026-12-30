@@ -2440,3 +2440,13 @@ Reccmp --nolib: Accuracy **96.35%**, Progress **96.35%**, Implemented **97/97**;
   `j_process.cpp` assignment already passes `PLAYER *`.
 - Build: NAVIGATOR analysis rebuilt with SD1_TC=rtm; reccmp --nolib all rows unchanged
   vs baseline-batchH.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `NAVIGATOR.h`, `a_base.cpp`, `b_idf.cpp`, `e_entity.cpp`, `g_helpers.cpp`, `h_mapui.cpp`, `h_mapui_reducemip.cpp`, `i_clock.cpp`, `j_process.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+- I6 UM-08: `InitMapTexture` (`0x10007755`, `0x10007853`) and map writer (`0x10006d80`, `0x10007274`) use 20-byte `MAP_FILE_HEADER`; moved struct to file scope and replaced `0x14` with `sizeof(MAP_FILE_HEADER)` (same layout/size; verified against `m_mapFileData..m_worldToMapScale` contiguous field block).
+
+## Batch I review fixes (2026-12-31)
+
+- `NAVIGATOR/h_mapui_reducemip.cpp`: line endings normalized to CRLF to match the rest of the C++ sources; code/content unchanged.

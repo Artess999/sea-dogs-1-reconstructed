@@ -15,6 +15,12 @@
 #include "sea_entity.h"
 #include "coordinator.h"
 
+enum FOUNTAIN_CAPACITY
+{
+    FOUNTAIN_INITIAL_PARTICLES = 64,
+    FOUNTAIN_SPAWN_CHUNK = 16
+};
+
 struct FOUNTAIN_PARTICLE
 {
     byte active;
@@ -94,8 +100,8 @@ public:
     FOUNTAIN()
     {
         m_particles = 0;
-        m_count = 64;
-        m_particles = new FOUNTAIN_PARTICLE[64];
+        m_count = FOUNTAIN_INITIAL_PARTICLES;
+        m_particles = new FOUNTAIN_PARTICLE[FOUNTAIN_INITIAL_PARTICLES];
         memset(m_particles, 0, sizeof(FOUNTAIN_PARTICLE) * m_count);
     }
 

@@ -30,7 +30,7 @@ int CORE_DIALOG::FindNextAttribute(int start, char **out)
 
 LOCALIZED_PATH::LOCALIZED_PATH(const char *sub, const char *logic, const char *lang)
 {
-    GetCurrentDirectoryA(0xFFu, m_dir);
+    GetCurrentDirectoryA(sizeof(m_dir) - 1, m_dir);
     strcat(m_dir, "\\");
     if (logic)
         strcat(m_dir, logic);
@@ -132,7 +132,7 @@ void LOCALIZED_PATH::ResolveIni(char *source)
             const char *next = CORE_ExtractIniToken(marker, keyName, g_iniHashDelimiter);
             cursor = next;
             returned[0] = 0;
-            GetPrivateProfileStringA("main", keyName, g_defaultIniValue, returned, 0x400u, m_ini);
+            GetPrivateProfileStringA("main", keyName, g_defaultIniValue, returned, sizeof(returned), m_ini);
             strcat(destination, returned);
             marker = CORE_FindDelimiter(cursor, "#");
         } while (marker);
@@ -188,7 +188,7 @@ int IDF::Open(const char *fileName)
         goto fail;
     SetFilePointer(m_hFile, 0, 0, 0);
     DWORD read;
-    if (!ReadFile(m_hFile, &m_header0, 0x0Cu, &read, 0))
+    if (!ReadFile(m_hFile, &m_header0, sizeof(m_header0) + sizeof(m_recordCount) + sizeof(m_header2), &read, 0))
         goto fail;
     if (!LoadIndex())
         return 0;
@@ -222,23 +222,23 @@ int IDF::LoadIndex()
         free(m_offsets);
     if (m_keys)
         free(m_keys);
-    m_offsets = (dword *)malloc(4 * m_recordCount);
+    m_offsets = (dword *)malloc(sizeof(dword) * m_recordCount);
     if (!m_offsets)
         return 0;
-    m_keys = (dword *)malloc(4 * m_recordCount);
+    m_keys = (dword *)malloc(sizeof(dword) * m_recordCount);
     if (!m_keys)
         return 0;
 
-    SetFilePointer(m_hFile, 12, 0, 0);
+    SetFilePointer(m_hFile, sizeof(m_header0) + sizeof(m_recordCount) + sizeof(m_header2), 0, 0);
     int recordIndex = 0;
-    int offset = 12;
+    int offset = sizeof(m_header0) + sizeof(m_recordCount) + sizeof(m_header2);
     for (; recordIndex < (int)m_recordCount; ++recordIndex)
     {
         m_offsets[recordIndex] = offset;
         LoadRecord(recordIndex);
         dword count = m_fieldCount;
         m_keys[recordIndex] = m_fields[0].id;
-        offset += 132 * count + 4;
+        offset += sizeof(IDF_FIELD) * count + sizeof(dword);
         SetFilePointer(m_hFile, offset, 0, 0);
     }
     return 1;
@@ -262,7 +262,7 @@ int IDF::LoadRecord(int index)
             {
                 dword fieldCount = m_cache[i].fieldCount;
                 m_fieldCount = fieldCount;
-                memcpy(m_fields, m_cache[i].fields, 132 * fieldCount);
+                memcpy(m_fields, m_cache[i].fields, sizeof(IDF_FIELD) * fieldCount);
                 return 1;
             }
         }
@@ -270,23 +270,23 @@ int IDF::LoadRecord(int index)
 
     SetFilePointer(m_hFile, m_offsets[index], 0, 0);
     DWORD read;
-    if (!ReadFile(m_hFile, &m_fieldCount, 4u, &read, 0))
+    if (!ReadFile(m_hFile, &m_fieldCount, sizeof(m_fieldCount), &read, 0))
         return 0;
-    if (m_fieldCount > 0x20u)
-        m_fieldCount = 32;
-    if (!ReadFile(m_hFile, m_fields, 132 * m_fieldCount, &read, 0))
+    if (m_fieldCount > (int)(sizeof(m_fields) / sizeof(m_fields[0])))
+        m_fieldCount = (int)(sizeof(m_fields) / sizeof(m_fields[0]));
+    if (!ReadFile(m_hFile, m_fields, sizeof(IDF_FIELD) * m_fieldCount, &read, 0))
         return 0;
 
     m_currentRecord = index;
     if (m_cacheEnabled)
     {
         m_cache[m_cacheNext].fieldCount = m_fieldCount;
-        memcpy(m_cache[m_cacheNext].fields, m_fields, 132 * m_fieldCount);
+        memcpy(m_cache[m_cacheNext].fields, m_fields, sizeof(IDF_FIELD) * m_fieldCount);
         m_cacheIds[m_cacheNext] = index;
-        if (m_cacheCount < 32)
+        if (m_cacheCount < (int)(sizeof(m_cache) / sizeof(m_cache[0])))
             ++m_cacheCount;
         int next = ++m_cacheNext;
-        if (next >= 32)
+        if (next >= (int)(sizeof(m_cache) / sizeof(m_cache[0])))
             m_cacheNext = 0;
     }
     return 1;

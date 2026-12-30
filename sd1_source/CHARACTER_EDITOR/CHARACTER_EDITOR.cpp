@@ -35,11 +35,11 @@ BOOL CHARACTER_EDITOR::Init(void *api)
     m_page = -1;
     m_timer = 5000;
     long i;
-    for (i = 0; i < 21; ++i)
+    for (i = 0; i < (int)(sizeof(m_labelHandles) / sizeof(m_labelHandles[0])); ++i)
         m_labelHandles[i] = -1;
-    for (i = 0; i < 21; ++i)
+    for (i = 0; i < (int)(sizeof(m_valueHandles) / sizeof(m_valueHandles[0])); ++i)
         m_valueHandles[i] = -1;
-    for (i = 0; i < 21; ++i)
+    for (i = 0; i < (int)(sizeof(m_buttonHandles) / sizeof(m_buttonHandles[0])); ++i)
         m_buttonHandles[i] = -1;
     memset(m_values, 0, sizeof(m_values));
     strcpy(m_name, "none");
@@ -235,7 +235,7 @@ int CHARACTER_EDITOR::BuildMenu()
 
     m_hmenu = m_api->CreateEntityDefault("ws_hmenu", 0x41, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_hmenu, -1, "l", 0x83);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_hmenu, -1, "s", 0x10, &rect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_hmenu, -1, "s", sizeof(RECT_F), &rect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_hmenu, -1, "ll", m_id, m_api);
 
     wsprintfA(g_textBuffer, " [ %s ] ", m_name);
@@ -260,7 +260,7 @@ int CHARACTER_EDITOR::BuildCharacterList()
     RECT_F rect = m_rectList;
     m_charList = m_api->CreateEntityDefault("ws_list", 0x41, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_charList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_charList, m_id, "s", 0x10, &rect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_charList, m_id, "s", sizeof(RECT_F), &rect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_charList, m_id, "s", strlen("Characters list") + 1,
                                   "Characters list");
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_charList, m_id, "ll", m_id, m_api);
@@ -300,7 +300,7 @@ int CHARACTER_EDITOR::BuildFields(int update)
     RECT_F rect = m_rectBg;
     m_bg = m_api->CreateEntityDefault("ws_background", 2, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_bg, m_id, "l", 3);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_bg, m_id, "s", 0x10, &rect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_bg, m_id, "s", sizeof(RECT_F), &rect);
 
     char buf[260];
     if (m_values[5][0])
@@ -326,7 +326,7 @@ int CHARACTER_EDITOR::BuildFields(int update)
         }
     }
 
-    for (int i = 0; i < 21; ++i)
+    for (int i = 0; i < (int)(sizeof(m_labelHandles) / sizeof(m_labelHandles[0])); ++i)
     {
         if (m_labelHandles[i] > 0)
             m_api->DeleteEntity(m_labelHandles[i]);
@@ -341,7 +341,8 @@ int CHARACTER_EDITOR::BuildFields(int update)
 
         m_labelHandles[i] = m_api->CreateEntityDefault("ws_editstring", 0x41, 0);
         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_labelHandles[i], m_id, "l", 0x180);
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_labelHandles[i], m_id, "s", 0x10, &rect);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_labelHandles[i], m_id, "s", sizeof(RECT_F),
+                                      &rect);
         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_labelHandles[i], m_id, "s",
                                       strlen(g_fieldLabels[i]) + 1, g_fieldLabels[i]);
         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FONT, m_labelHandles[i], m_id, "l", 1);
@@ -377,7 +378,8 @@ int CHARACTER_EDITOR::BuildFields(int update)
 
         m_valueHandles[i] = m_api->CreateEntityDefault("ws_editstring", 0x41, 0);
         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_valueHandles[i], m_id, "l", valueFlags);
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_valueHandles[i], m_id, "s", 0x10, &rect);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_valueHandles[i], m_id, "s", sizeof(RECT_F),
+                                      &rect);
 
         if (i == 9)
         {
@@ -405,7 +407,8 @@ int CHARACTER_EDITOR::BuildFields(int update)
 
             m_buttonHandles[i] = m_api->CreateEntityDefault("ws_button", 0x41, 0);
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_buttonHandles[i], m_id, "l", 130);
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_buttonHandles[i], m_id, "s", 0x10, &rect);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_buttonHandles[i], m_id, "s", sizeof(RECT_F),
+                                          &rect);
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_buttonHandles[i], m_id, "s",
                                           strlen("Set") + 1, "Set");
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_buttonHandles[i], m_id, "ll", m_id,
@@ -425,7 +428,7 @@ dword CHARACTER_EDITOR::DestroyControls()
         m_api->DeleteEntity(oldModel);
     m_model = -1;
 
-    for (int i = 0; i < 21; ++i)
+    for (int i = 0; i < (int)(sizeof(m_labelHandles) / sizeof(m_labelHandles[0])); ++i)
     {
         if (m_labelHandles[i] > 0)
             m_api->DeleteEntity(m_labelHandles[i]);
@@ -448,7 +451,7 @@ int CHARACTER_EDITOR::BuildResourceList(const char *group, const char *filter)
     RECT_F rect = m_rectRight;
     m_rightList = m_api->CreateEntityDefault("ws_list", 0x41, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_rightList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", 0x10, &rect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", sizeof(RECT_F), &rect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen(group) + 1, group);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 
@@ -479,7 +482,7 @@ int CHARACTER_EDITOR::BuildDialogList(const char *group, const char *filter)
     RECT_F rect = m_rectRight;
     m_rightList = m_api->CreateEntityDefault("ws_list", 0x41, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_rightList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", 0x10, &rect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", sizeof(RECT_F), &rect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen(group) + 1, group);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 
@@ -526,7 +529,7 @@ int CHARACTER_EDITOR::ShowNations()
 
     m_rightList = m_api->CreateEntityDefault("ws_list", 0x41, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_rightList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", 0x10, &rect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", sizeof(RECT_F), &rect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("Nations") + 1,
                                   "Nations");
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
@@ -556,7 +559,7 @@ int CHARACTER_EDITOR::ShowRelations()
     RECT_F rect = m_rectRight;
     m_rightList = m_api->CreateEntityDefault("ws_list", 0x41, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_rightList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", 0x10, &rect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", sizeof(RECT_F), &rect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("Relations") + 1,
                                   "Relations");
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
@@ -759,7 +762,7 @@ int CHARACTER_EDITOR::ShowTypes()
     RECT_F rect = m_rectRight;
     m_rightList = m_api->CreateEntityDefault("ws_list", 0x41, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_rightList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", 0x10, &rect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", sizeof(RECT_F), &rect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("Types") + 1, "Types");
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 
@@ -781,7 +784,7 @@ int CHARACTER_EDITOR::ShowRanks()
     RECT_F rect = m_rectRight;
     m_rightList = m_api->CreateEntityDefault("ws_list", 0x41, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_rightList, m_id, "l", 7);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", 0x10, &rect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_rightList, m_id, "s", sizeof(RECT_F), &rect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("Ranks") + 1, "Ranks");
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 

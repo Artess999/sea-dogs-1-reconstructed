@@ -189,3 +189,8 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   `static/const char[]` `GLOBAL` arrays (reference `.rdata` placement); the
   remaining 20 strings stay `STRING` literals. `datacmp` 9 variables / 0
   issues; rows and `.text 0xae4a` parity unchanged.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `d_trace.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

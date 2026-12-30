@@ -33,7 +33,7 @@ void ENGINE::InitTextureCache()
     if (m_textureTimeout < 300)
         m_textureTimeout = 300;
 
-    for (int i = 0; i < 2048; ++i)
+    for (int i = 0; i < (int)(sizeof(m_textureSlots) / sizeof(m_textureSlots[0])); ++i)
     {
         strcpy(m_textureSlots[i].m_name, g_emptyTextureName);
         m_textureSlots[i].m_width = 0;
@@ -50,7 +50,7 @@ void ENGINE::InitTextureCache()
 int ENGINE::ReleaseTextures()
 {
     int result = 0;
-    for (int i = 0; i < 2048; ++i)
+    for (int i = 0; i < (int)(sizeof(m_textureSlots) / sizeof(m_textureSlots[0])); ++i)
     {
         strcpy(m_textureSlots[i].m_name, g_emptySlotName);
         if (m_textureSlots[i].m_surface)
@@ -71,7 +71,7 @@ int ENGINE::CreateTexture(char *uni_name, int, int width, int height, int format
         wsprintfA(uniqueName, "@%s.tf", uni_name);
 
         int dataIndex = 0;
-        while (dataIndex < 2048 && m_textures[dataIndex].m_pixels)
+        while (dataIndex < (int)(sizeof(m_textures) / sizeof(m_textures[0])) && m_textures[dataIndex].m_pixels)
             ++dataIndex;
 
         m_textures[dataIndex].m_width = width;
@@ -82,16 +82,17 @@ int ENGINE::CreateTexture(char *uni_name, int, int width, int height, int format
         *outDataIndex = dataIndex;
         m_textures[dataIndex].m_pixels = pixels;
 
-        for (int i = 0; i < 2048; ++i)
+        for (int i = 0; i < (int)(sizeof(m_textureSlots) / sizeof(m_textureSlots[0])); ++i)
         {
             if (_strcmpi(m_textureSlots[i].m_name, uniqueName) == 0)
                 return i;
         }
 
         int empty = 0;
-        while (empty < 2048 && m_textureSlots[empty].m_name[0] != 0)
+        while (empty < (int)(sizeof(m_textureSlots) / sizeof(m_textureSlots[0]))
+               && m_textureSlots[empty].m_name[0] != 0)
             ++empty;
-        if (empty == 2048)
+        if (empty == (int)(sizeof(m_textureSlots) / sizeof(m_textureSlots[0])))
             return INVALID_TEXTURE;
 
         strcpy(m_textureSlots[empty].m_name, uniqueName);
@@ -132,20 +133,20 @@ int ENGINE::CreateTexture(char *fname)
         strcat(str, fname);
         strcpy(strrchr(str, '.'), ".tf");
 
-        for (int i = 0; i < 2048; ++i)
+        for (int i = 0; i < (int)(sizeof(m_textureSlots) / sizeof(m_textureSlots[0])); ++i)
         {
             if (_strcmpi(m_textureSlots[i].m_name, str) == 0)
                 return i;
         }
 
         int empty = 0;
-        while (empty < 2048)
+        while (empty < (int)(sizeof(m_textureSlots) / sizeof(m_textureSlots[0])))
         {
             if (m_textureSlots[empty].m_name[0] == 0)
                 break;
             ++empty;
         }
-        if (empty == 2048)
+        if (empty == (int)(sizeof(m_textureSlots) / sizeof(m_textureSlots[0])))
             return INVALID_TEXTURE;
 
         strcpy(m_textureSlots[empty].m_name, str);
@@ -209,7 +210,7 @@ void ENGINE::ReleaseLostTextures()
 {
     for (int j = 0; j < 8; ++j)
         m_textureStages[j] = INVALID_TEXTURE;
-    for (int i = 0; i < 2048; ++i)
+    for (int i = 0; i < (int)(sizeof(m_textureSlots) / sizeof(m_textureSlots[0])); ++i)
     {
         if (m_textureSlots[i].m_surface && m_textureSlots[i].m_surface->IsLost())
         {
@@ -430,7 +431,7 @@ reload:
                 {
                     lruIndex = 0;
                     maxScore = 0;
-                    for (index = 0; index < 2048; index++)
+                    for (index = 0; index < (int)(sizeof(m_textureSlots) / sizeof(m_textureSlots[0])); index++)
                     {
                         if (m_textureSlots[index].m_surface)
                         {
@@ -513,7 +514,7 @@ int ENGINE::UpdateTextureCache()
     g_textureNameCount = 0;
     g_loadedTextureBytes = 0;
 
-    for (int i = 0; i < 2048; ++i)
+    for (int i = 0; i < (int)(sizeof(m_textureSlots) / sizeof(m_textureSlots[0])); ++i)
     {
         if (m_textureSlots[i].m_name[0] != 0)
         {
@@ -608,7 +609,7 @@ void TakeScreenshot()
     FILE *stream = fopen(g_strScreenshotTgaName, "w+b");
     if (!stream)
         return;
-    fwrite(header, 0x14, 1, stream);
+    fwrite(header, sizeof(G03_TGA_HEADER), 1, stream);
 
     int pitch;
     byte *surface = (byte *)lpContext->LockScreen(&pitch);

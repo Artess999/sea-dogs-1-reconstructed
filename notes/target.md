@@ -321,3 +321,9 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x1000a41d` ___crtGetStringTypeA, `0x1000b4de` ___crtLCMapStringA.
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `a_base.cpp`, `b_path.cpp`, `c_idf.cpp`, `f_target.cpp`, `g_ui.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+- I6 UM-04: `TARGET::Realize` (`0x10004530`, `0x10004c55..0x10004c68`) clears 0x200 dwords = 0x800 bytes = first 4 of 5 `m_textBuffers`; replaced literal with `sizeof(m_textBuffers[0]) * TARGET_CLEARED_TEXT_BUFFER_COUNT` (same 0x800 clear; fifth buffer is always written before use in the fort branch).

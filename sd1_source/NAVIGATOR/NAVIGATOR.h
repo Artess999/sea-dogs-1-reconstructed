@@ -60,6 +60,15 @@ struct NAV_ROUTE_POINT
 #include "world_data.h"
 #include "ui_globals.h"
 
+enum
+{
+    NAVIGATOR_MAP_GRID_SIZE = 256,
+    NAVIGATOR_MAP_REDUCE_EXTENT = NAVIGATOR_MAP_GRID_SIZE - 2,
+    NAVIGATOR_TARGET_CAPACITY = 256,
+    NAVIGATOR_COMPASS_TRIANGLE_COUNT = 28,
+    NAVIGATOR_COMPASS_VERTEX_COUNT = NAVIGATOR_COMPASS_TRIANGLE_COUNT * 3
+};
+
 class NAVIGATOR_WORLD_DATA : public WORLD_DATA
 {
 public:
@@ -70,7 +79,7 @@ public:
     int m_targetsUpdateTimer;
     char m_mapName[0x40];
     char m_mapPath[0x104];
-    byte m_mapGrid[256][256];
+    byte m_mapGrid[NAVIGATOR_MAP_GRID_SIZE][NAVIGATOR_MAP_GRID_SIZE];
     float m_worldScale;
     int m_islandEntityId;
     int m_auxEntityId;
@@ -398,7 +407,7 @@ public:
     int m_gridStride;
     float m_worldToMapScale;
     float m_worldToMapScaleY;
-    NAV_TARGET_RECORD m_targets[256];
+    NAV_TARGET_RECORD m_targets[NAVIGATOR_TARGET_CAPACITY];
     int m_targetCount;
     int m_currentId;
     int m_currentIndex;
@@ -417,9 +426,9 @@ public:
     NAV_PANEL_BAR m_panelBars[4];
     long m_compassGearTextureA;
     long m_compassGearTextureB;
-    D3D_TLVERTEX m_compassA[84];
-    D3D_TLVERTEX m_compassB[84];
-    D3D_TLVERTEX m_compassSrc[84];
+    D3D_TLVERTEX m_compassA[NAVIGATOR_COMPASS_VERTEX_COUNT];
+    D3D_TLVERTEX m_compassB[NAVIGATOR_COMPASS_VERTEX_COUNT];
+    D3D_TLVERTEX m_compassSrc[NAVIGATOR_COMPASS_VERTEX_COUNT];
     byte unk_7DFF0[0x4];
     float m_cannonSideX0;
     float m_cannonSideX1;

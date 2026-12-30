@@ -4,6 +4,11 @@
 #include <string.h>
 #include "CORE.h"
 
+enum
+{
+    CORE_ACTION_CRLF_LENGTH = 2
+};
+
 CORE_ACTION::CORE_ACTION()
 {
     m_api = 0;
@@ -72,8 +77,8 @@ int CORE_ACTION::LoadAction(VAPI *api, const char *name)
     int window = m_api->CreateEntity("wspopup2", "wspopup", 0, -1, 512, 0);
     m_window = window;
 
-    VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_ENGINE_SET_DATA, window, 0, "ss", 16, &rect, (dword)strlen("gorod_cff1") + 1,
-                                "gorod_cff1");
+    VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_ENGINE_SET_DATA, window, 0, "ss", sizeof(rect), &rect,
+                                (dword)strlen("gorod_cff1") + 1, "gorod_cff1");
     VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_WSPOPUP_SET_COUNTDOWN, m_window, 0, "l", 5000);
 
     wsprintfA(m_text, "Action: %s.a", name);
@@ -400,7 +405,7 @@ int CORE_ACTION::RunAction(char *text)
                         }
                         else
                         {
-                            char *data = (char *)malloc(size + 1);
+                            char *data = (char *)malloc(size + sizeof(char));
                             if (!data)
                             {
                                 wsprintfA(m_text, "AP Error on file: %s", firstArg);
@@ -420,9 +425,9 @@ int CORE_ACTION::RunAction(char *text)
                                 wsprintfA(m_text, "Missing player pointer in module CORE");
                             DWORD written;
                             WriteFile(out, m_text, (dword)strlen(m_text), &written, 0);
-                            WriteFile(out, marker, 2u, &written, 0);
+                            WriteFile(out, marker, sizeof(marker[0]) * CORE_ACTION_CRLF_LENGTH, &written, 0);
                             WriteFile(out, data, size, &written, 0);
-                            WriteFile(out, marker, 4u, &written, 0);
+                            WriteFile(out, marker, sizeof(marker), &written, 0);
                             CloseHandle(out);
                             free(data);
                             wsprintfA(m_text, g_eventText[5]);
@@ -593,8 +598,8 @@ int CORE_ACTION::RunAction(char *text)
                         idf.Close();
                         if (amount >= 0)
                         {
-                            VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, MSG_CORE_SET_ISLAND_NATION, 5, -1, "sl", 72,
-                                                             &loc, amount);
+                            VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, MSG_CORE_SET_ISLAND_NATION, 5, -1, "sl",
+                                                             sizeof(loc), &loc, amount);
                         }
                     }
                     break;
@@ -631,7 +636,7 @@ int CORE_ACTION::RunAction(char *text)
                             {
                                 ParseLocation(&loc, g_scriptArgs[1].text);
                                 VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, MSG_CORE_SET_PLAYER_LOCATION, 5, -1, "ls",
-                                                                 idx, 72, &loc);
+                                                                 idx, sizeof(loc), &loc);
                                 wsprintfA(m_text, "%s teleporting to A%d on %s", firstArg, loc.m_type, loc.m_name);
                                 if (m_logEnabled)
                                     LogActionMessage(m_text);
@@ -677,9 +682,10 @@ int CORE_ACTION::RunAction(char *text)
                                 HANDLE h = CreateFileA(m_text, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
                                 if (h == INVALID_HANDLE_VALUE)
                                     break;
-                                ReadFile(h, &amount, 4u, &got, 0);
-                                ReadFile(h, &m_players[idx]->m_ship, 0x2F0u, &got, 0);
-                                ReadFile(h, &m_players[idx]->m_shipSkills, 0x24u, &got, 0);
+                                ReadFile(h, &amount, sizeof(amount), &got, 0);
+                                ReadFile(h, &m_players[idx]->m_ship, sizeof(m_players[idx]->m_ship), &got, 0);
+                                ReadFile(h, &m_players[idx]->m_shipSkills, sizeof(m_players[idx]->m_shipSkills), &got,
+                                         0);
                                 CloseHandle(h);
                                 wsprintfA(m_text, g_eventText[19], secondArg);
                                 LogActionMessage(m_text);
@@ -870,7 +876,7 @@ int KEY_TABLE::Load()
     memset(m_entries, 0xFF, sizeof(m_entries));
     char key[256];
     char value[256];
-    for (int i = 0; i < 96; ++i)
+    for (int i = 0; i < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++i)
     {
         sprintf(key, "control%d", i);
         value[0] = 0;
@@ -884,7 +890,7 @@ int KEY_TABLE::Load()
 
 dword KEY_TABLE::Find(dword key, dword code)
 {
-    for (int i = 0; i < 96; ++i)
+    for (int i = 0; i < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++i)
     {
         if (m_entries[i].m_type == key && (m_entries[i].code1 == code || m_entries[i].code2 == code))
             return i;

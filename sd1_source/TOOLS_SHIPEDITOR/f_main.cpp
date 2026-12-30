@@ -55,7 +55,7 @@ void SHIP_EDITOR::LoadGoods()
         return;
 
     m_goodsCount = 0;
-    for (int goodIndex = 0; goodIndex < 256; ++goodIndex)
+    for (int goodIndex = 0; goodIndex < (int)(sizeof(m_goods) / sizeof(m_goods[0])); ++goodIndex)
     {
         const char *name = idf.FindField(goodIndex, "name");
         if (!name)
@@ -410,9 +410,9 @@ void SHIP_EDITOR::SaveShip()
     FILE *file = fopen(pathBuffer, "w+b");
     if (file)
     {
-        fwrite(&g_shipEditorState.m_profile.m_rankNum, 4, 1, file);
-        fwrite(&g_shipEditorState.m_ship, 0x2F0, 1, file);
-        fwrite(&g_shipEditorState.m_shipSkills, 0x24, 1, file);
+        fwrite(&g_shipEditorState.m_profile.m_rankNum, sizeof(g_shipEditorState.m_profile.m_rankNum), 1, file);
+        fwrite(&g_shipEditorState.m_ship, sizeof(g_shipEditorState.m_ship), 1, file);
+        fwrite(&g_shipEditorState.m_shipSkills, sizeof(g_shipEditorState.m_shipSkills), 1, file);
         fclose(file);
         if (m_dirty)
         {
@@ -438,9 +438,9 @@ void SHIP_EDITOR::LoadShip(const char *name)
     if (!file)
         return;
 
-    fread(&g_shipEditorState.m_profile.m_rankNum, 4, 1, file);
-    fread(&g_shipEditorState.m_ship, 0x2F0, 1, file);
-    fread(&g_shipEditorState.m_shipSkills, 0x24, 1, file);
+    fread(&g_shipEditorState.m_profile.m_rankNum, sizeof(g_shipEditorState.m_profile.m_rankNum), 1, file);
+    fread(&g_shipEditorState.m_ship, sizeof(g_shipEditorState.m_ship), 1, file);
+    fread(&g_shipEditorState.m_shipSkills, sizeof(g_shipEditorState.m_shipSkills), 1, file);
     fclose(file);
 
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_SET_STRING, m_nameEdit, -1, "s",

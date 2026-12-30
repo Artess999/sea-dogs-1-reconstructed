@@ -272,3 +272,12 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x100080fb` ___FrameUnwindToState, `0x10009d31` ___crtLCMapStringA, `0x10009f80` ___crtGetStringTypeA.
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `CINEMA.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Batch I review fixes (2026-12-31)
+
+- `Cinema/CINEMA.cpp`: the three 3-byte fire tags use `sizeof("lml") - 1`, `sizeof("fkl") - 1` and `sizeof(eventPayload->m_tag) - 1`; the reference pushes literal `3` at `0x10003751`, `0x10003864`, `0x10003938`, and `Fakels_Group` consumes exactly 3 non-NUL tag bytes.

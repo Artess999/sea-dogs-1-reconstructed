@@ -724,3 +724,8 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 
 Reccmp --nolib: Accuracy **98.54%**, Progress **98.54%**, Implemented **41/41**; rows vs `baseline-batchG`: no score regression.
 - `LAND_SECTOR::ProcessMessage` uses `SkipBytes(sizeof(m_msgA))` / `SkipBytes(sizeof(m_msgB))` with no byte/word division; `MESSAGE_PAYLOAD_CURSOR::SkipBytes` takes `int byteCount`, which restores the baseline 0.899746 row.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `a_path.cpp`, `b_idf.cpp`, `c_entity.cpp`, `d_loaders.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

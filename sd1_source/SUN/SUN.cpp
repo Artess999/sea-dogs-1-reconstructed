@@ -356,9 +356,10 @@ void SUN::LoadWeatherIni()
     char *lineCursor;
     int lineIndex;
 
-    for (int presetIndex = 0; presetIndex < 64; ++presetIndex)
+    for (int presetIndex = 0; presetIndex < (int)(sizeof(m_presets) / sizeof(m_presets[0])); ++presetIndex)
     {
-        for (int textureIndex = 0; textureIndex < 4; ++textureIndex)
+        for (int textureIndex = 0;
+             textureIndex < (int)(sizeof(m_presets[0].m_textures) / sizeof(m_presets[0].m_textures[0])); ++textureIndex)
             strcpy(m_presets[presetIndex].m_textures[textureIndex], g_defaultTexture);
     }
 
@@ -400,7 +401,7 @@ void SUN::LoadWeatherIni()
         return;
 
     keyIndex = 0;
-    ReadFile(fileHandle, indexBuffer, 1, &bytesRead, NULL);
+    ReadFile(fileHandle, indexBuffer, sizeof(indexBuffer[0]), &bytesRead, NULL);
     if (indexBuffer[0] != '\n')
     {
         char *cursor = indexBuffer;
@@ -408,7 +409,7 @@ void SUN::LoadWeatherIni()
         {
             ++cursor;
             ++keyIndex;
-            ReadFile(fileHandle, cursor, 1, &bytesRead, NULL);
+            ReadFile(fileHandle, cursor, sizeof(*cursor), &bytesRead, NULL);
         } while (*cursor != '\n');
     }
     indexBuffer[keyIndex - 1] = 0;
@@ -422,7 +423,7 @@ void SUN::LoadWeatherIni()
         memset(inputBuffer, 0, sizeof(inputBuffer));
         while (1)
         {
-            if (!ReadFile(fileHandle, &inputBuffer[keyLength], 1, &bytesRead, NULL) || !bytesRead)
+            if (!ReadFile(fileHandle, &inputBuffer[keyLength], sizeof(inputBuffer[0]), &bytesRead, NULL) || !bytesRead)
                 goto done;
             char inputChar = inputBuffer[keyLength++];
             if (inputChar == ' ' || inputChar == '\t')
@@ -443,7 +444,7 @@ void SUN::LoadWeatherIni()
 
         while (1)
         {
-            if (!ReadFile(fileHandle, inputBuffer, 1, &bytesRead, NULL) || !bytesRead)
+            if (!ReadFile(fileHandle, inputBuffer, sizeof(inputBuffer[0]), &bytesRead, NULL) || !bytesRead)
                 goto done;
             if (inputBuffer[0] != '\t' && inputBuffer[0] != ' ')
                 break;
@@ -453,7 +454,7 @@ void SUN::LoadWeatherIni()
         lineIndex = 0;
         while (1)
         {
-            if (!ReadFile(fileHandle, &lineCursor[lineIndex + 1], 1, &bytesRead, NULL))
+            if (!ReadFile(fileHandle, &lineCursor[lineIndex + 1], sizeof(lineCursor[0]), &bytesRead, NULL))
                 goto done;
             char lineChar = lineCursor[++lineIndex];
             if (lineChar == '\n' || lineChar == ' ' || lineChar == '\t' || bytesRead != 1)
@@ -462,7 +463,7 @@ void SUN::LoadWeatherIni()
                 {
                     while (1)
                     {
-                        if (ReadFile(fileHandle, &trailingChar, 1, &bytesRead, NULL) != 1)
+                        if (ReadFile(fileHandle, &trailingChar, sizeof(trailingChar), &bytesRead, NULL) != 1)
                             break;
                         if (bytesRead != 1 || trailingChar == '\n')
                             break;

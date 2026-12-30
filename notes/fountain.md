@@ -247,3 +247,8 @@ module bodies and both vtables carry markers on their real starts.
 - All color/position vectors use the original common `CVECTOR`
   (`COMMON_H/cvector.h`); `FOUNTAIN_PARTICLE::colour` is a direct `CVECTOR`
   member (r/g/b accessed as x/y/z) instead of a union alias.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `FOUNTAIN.h`, `c_fountain.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

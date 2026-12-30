@@ -8,7 +8,7 @@ WATER_TRAIL_CORE::WATER_TRAIL_CORE()
 {
     accumTime = 0;
     started = 0;
-    for (int i = 0; i < 64; ++i)
+    for (int i = 0; i < (int)(sizeof(m_counts) / sizeof(m_counts[0])); ++i)
         m_counts[i] = rand() & 3;
 }
 
@@ -18,7 +18,7 @@ WATER_TRAIL_CORE::~WATER_TRAIL_CORE()
 
 void WATER_TRAIL_CORE::SetTrailOffset(float value)
 {
-    for (int i = 0; i < 128; ++i)
+    for (int i = 0; i < (int)(sizeof(m_points) / sizeof(m_points[0])); ++i)
         m_points[i].trailOffset = value;
 }
 
@@ -26,7 +26,7 @@ void WATER_TRAIL_CORE::SetBaseSize(float value)
 {
     float scaledValue = value * 0.8f;
     TRAIL_POINT *point = m_points;
-    int remaining = 128;
+    int remaining = (int)(sizeof(m_points) / sizeof(m_points[0]));
     do
     {
         point->autoSize = 0;
@@ -42,7 +42,7 @@ int WATER_TRAIL_CORE::Spawn(int trailIndex, float px, float pz, float power, flo
     int minValue = (int)m_counts[0];
     int i = 1;
     int selected = 0;
-    for (; i < 64; ++i)
+    for (; i < (int)(sizeof(m_counts) / sizeof(m_counts[0])); ++i)
     {
         int value = (int)m_counts[i];
         if (minValue > value)
@@ -66,7 +66,7 @@ void WATER_TRAIL_CORE::Update(dword delta, float *pointA, float *pointB, float s
     spawnInterval = TruncToDword(10.0f / adjustedSize);
     accumTime += delta;
     float deltaSeconds = (float)delta * 0.001f;
-    for (int i = 0; i < 128; ++i)
+    for (int i = 0; i < (int)(sizeof(m_points) / sizeof(m_points[0])); ++i)
         m_points[i].Update(deltaSeconds);
     (void)g_sea->WaveHeight(pointA[0], pointA[2]);
 
@@ -122,10 +122,10 @@ void WATER_TRAIL_CORE::Update(dword delta, float *pointA, float *pointB, float s
                     while (m_points[index].active)
                     {
                         ++index;
-                        if (index >= 128)
+                        if (index >= (int)(sizeof(m_points) / sizeof(m_points[0])))
                             break;
                     }
-                    if (index >= 128)
+                    if (index >= (int)(sizeof(m_points) / sizeof(m_points[0])))
                         break;
                     Spawn(index, spawnX, spawnZ, power, sinv, cosv, pointSize, pointA[0], pointA[2]);
                     spawnX += step.x;
@@ -158,7 +158,7 @@ void WATER_TRAIL_CORE::Render(SERVICE *renderer, float alpha, float *color)
     if (g_frothTexture == INVALID_TEXTURE)
         g_frothTexture = (int)renderer->LoadTextureResource((dword) "froth.tf");
     int count = 0;
-    for (int i = 0; i < 128; ++i)
+    for (int i = 0; i < (int)(sizeof(m_points) / sizeof(m_points[0])); ++i)
         m_points[i].Append(m_vertices, &count, alpha, color);
     renderer->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ONE);
     renderer->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);

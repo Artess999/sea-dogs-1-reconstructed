@@ -46,7 +46,7 @@ int QUEST_FILE::Create(char *fileName)
         return 0;
 
     memset(m_header, 0, sizeof(m_header));
-    if (!WriteFile(hFile, m_header, 12, &bytesRead, NULL))
+    if (!WriteFile(hFile, m_header, sizeof(m_header), &bytesRead, NULL))
     {
         CloseHandle(hFile);
         return 0;
@@ -66,7 +66,7 @@ int QUEST_FILE::Open(char *fileName)
         return 0;
 
     DWORD bytesRead;
-    if (!ReadFile(hFile, m_header, 12, &bytesRead, NULL))
+    if (!ReadFile(hFile, m_header, sizeof(m_header), &bytesRead, NULL))
     {
         CloseHandle(hFile);
         return 0;
@@ -97,7 +97,7 @@ int QUEST_FILE::SaveRecord(QUEST_RECORD *record)
     if (hFile == INVALID_HANDLE_VALUE)
         goto fail;
 
-    if (!ReadFile(hFile, fileHeader, 12, &bytesRead, NULL))
+    if (!ReadFile(hFile, fileHeader, sizeof(fileHeader), &bytesRead, NULL))
     {
         CloseHandle(hFile);
         return 0;
@@ -111,7 +111,7 @@ int QUEST_FILE::SaveRecord(QUEST_RECORD *record)
         return 0;
 
     SetFilePointer(hFile, 0, NULL, FILE_END);
-    WriteFile(hFile, record, 0x10C, &bytesWritten, NULL);
+    WriteFile(hFile, record, sizeof(QUEST_RECORD), &bytesWritten, NULL);
     WriteFile(hFile, record->data, record->size, &bytesWritten, NULL);
     CloseHandle(hFile);
 
@@ -126,7 +126,7 @@ int QUEST_FILE::SaveRecord(QUEST_RECORD *record)
 
     {
         DWORD headerWritten;
-        if (!WriteFile(hFile, fileHeader, 12, &headerWritten, NULL))
+        if (!WriteFile(hFile, fileHeader, sizeof(fileHeader), &headerWritten, NULL))
         {
             CloseHandle(hFile);
             return 0;
@@ -163,7 +163,7 @@ int QUEST_FILE::DeleteRecord(int recordIndex)
 
     {
         DWORD bytesRead;
-        if (!ReadFile(hFile, fileHeader, 12, &bytesRead, NULL))
+        if (!ReadFile(hFile, fileHeader, sizeof(fileHeader), &bytesRead, NULL))
         {
             CloseHandle(hFile);
             return 0;
@@ -207,7 +207,7 @@ int QUEST_FILE::DeleteRecord(int recordIndex)
     memset(m_header, 0, sizeof(m_header));
     {
         DWORD headerWritten;
-        if (!WriteFile(hFile, m_header, 12, &headerWritten, NULL))
+        if (!WriteFile(hFile, m_header, sizeof(m_header), &headerWritten, NULL))
         {
             CloseHandle(hFile);
             goto failFree;
@@ -242,7 +242,7 @@ int QUEST_FILE::DeleteRecord(int recordIndex)
 
     {
         DWORD headerWritten;
-        if (!WriteFile(hFile, fileHeader, 12, &headerWritten, NULL))
+        if (!WriteFile(hFile, fileHeader, sizeof(fileHeader), &headerWritten, NULL))
         {
             CloseHandle(hFile);
             return 0;
@@ -280,7 +280,7 @@ int QUEST_FILE::ReplaceRecord(int recordIndex, QUEST_RECORD *newRecord)
     if (hFile == INVALID_HANDLE_VALUE)
         goto fail;
 
-    if (!ReadFile(hFile, fileHeader, 12, &bytesRead, NULL))
+    if (!ReadFile(hFile, fileHeader, sizeof(fileHeader), &bytesRead, NULL))
     {
         CloseHandle(hFile);
         return 0;
@@ -324,7 +324,7 @@ int QUEST_FILE::ReplaceRecord(int recordIndex, QUEST_RECORD *newRecord)
     }
 
     memset(m_header, 0, sizeof(m_header));
-    if (!WriteFile(hFile, m_header, 12, &bytesRead, NULL))
+    if (!WriteFile(hFile, m_header, sizeof(m_header), &bytesRead, NULL))
     {
         CloseHandle(hFile);
         free(dataBuffer);
@@ -363,7 +363,7 @@ int QUEST_FILE::ReplaceRecord(int recordIndex, QUEST_RECORD *newRecord)
     if (hFile == INVALID_HANDLE_VALUE)
         goto fail;
 
-    if (!WriteFile(hFile, fileHeader, 12, &bytesRead, NULL))
+    if (!WriteFile(hFile, fileHeader, sizeof(fileHeader), &bytesRead, NULL))
     {
         CloseHandle(hFile);
         return 0;
@@ -395,7 +395,7 @@ int QUEST_FILE::LoadRecord(int recordIndex)
     hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
-    if (!ReadFile(hFile, fileHeader, 12, &bytesReadHeader, NULL))
+    if (!ReadFile(hFile, fileHeader, sizeof(fileHeader), &bytesReadHeader, NULL))
     {
         CloseHandle(hFile);
         return 0;
@@ -412,7 +412,7 @@ int QUEST_FILE::LoadRecord(int recordIndex)
     SetFilePointer(hFile, 12, NULL, FILE_BEGIN);
     for (int currentRecordIndex = 0; currentRecordIndex < (int)fileHeader[1]; ++currentRecordIndex)
     {
-        if (!ReadFile(hFile, &recordData, 0x10C, &bytesRead, NULL))
+        if (!ReadFile(hFile, &recordData, sizeof(recordData), &bytesRead, NULL))
         {
             CloseHandle(hFile);
             return 0;
@@ -472,13 +472,13 @@ int QUEST_FILE::ReadHeader()
     hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         goto fail;
-    if (!ReadFile(hFile, headerBuffer, 12, &bytesRead, NULL))
+    if (!ReadFile(hFile, headerBuffer, sizeof(headerBuffer), &bytesRead, NULL))
     {
         CloseHandle(hFile);
         return 0;
     }
     CloseHandle(hFile);
-    memcpy(m_header, headerBuffer, 12);
+    memcpy(m_header, headerBuffer, sizeof(m_header));
     return (int)m_header[1];
 fail:
     return 0;
@@ -498,7 +498,7 @@ const char *QUEST_FILE::GetRecordName(int recordIndex)
     hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         goto fail;
-    if (!ReadFile(hFile, headerBuffer, 12, &bytesRead, NULL))
+    if (!ReadFile(hFile, headerBuffer, sizeof(headerBuffer), &bytesRead, NULL))
     {
         CloseHandle(hFile);
         return 0;

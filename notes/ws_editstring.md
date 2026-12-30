@@ -165,3 +165,8 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 
 Reccmp --nolib: Accuracy **99.91%**, Progress **99.91%**, Implemented **18/18**; rows vs `baseline-batchG`: no score regression.
 - `WS_EDITSTRING::ProcessMessage` restored by keeping the `memcpy(&m_scale, cursor.PeekBytes(), sizeof(m_scale))` bit copy; row matches baseline.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `WS_EDITSTRING.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

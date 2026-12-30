@@ -135,12 +135,12 @@ public:
         if (needed > m_itemCapacity)
         {
             m_itemCapacity = needed + 32;
-            m_items = (ALPHABLENDER_ITEM **)realloc(m_items, 4 * m_itemCapacity);
+            m_items = (ALPHABLENDER_ITEM **)realloc(m_items, sizeof(*m_items) * m_itemCapacity);
         }
         if (needed < m_itemCapacity - 64)
         {
             m_itemCapacity = needed + 32;
-            m_items = (ALPHABLENDER_ITEM **)realloc(m_items, 4 * m_itemCapacity);
+            m_items = (ALPHABLENDER_ITEM **)realloc(m_items, sizeof(*m_items) * m_itemCapacity);
         }
     }
 

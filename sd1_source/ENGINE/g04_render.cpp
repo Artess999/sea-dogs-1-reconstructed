@@ -174,8 +174,8 @@ char *ENGINE::LoadSprite(int *outIndex, const char *fileName)
         return DirectDrawErrorMessage(hr);
 
     char fullName[256];
-    memcpy(fullName, "RESOURCE\\IMAGES\\", 17);
-    memset(fullName + 17, 0, sizeof(fullName) - 17);
+    memcpy(fullName, "RESOURCE\\IMAGES\\", sizeof("RESOURCE\\IMAGES\\"));
+    memset(fullName + sizeof("RESOURCE\\IMAGES\\"), 0, sizeof(fullName) - sizeof("RESOURCE\\IMAGES\\"));
     strcat(fullName, fileName);
     HANDLE hFile = CreateFileA(fullName, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (hFile == INVALID_HANDLE_VALUE)
@@ -187,7 +187,7 @@ char *ENGINE::LoadSprite(int *outIndex, const char *fileName)
 
     G04_TGA_HEADER header;
     DWORD read;
-    ReadFile(hFile, &header, 0x12, &read, 0);
+    ReadFile(hFile, &header, sizeof(header), &read, 0);
 
     if (header.m_depth == 0x20)
     {
@@ -950,7 +950,7 @@ char *ENGINE::LoadTexture(const char *fileName, int *outIndex)
         ++index;
 
     char path[256];
-    GetCurrentDirectoryA(0x100, path);
+    GetCurrentDirectoryA(sizeof(path), path);
     strcpy(path, "RESOURCE\\TEXTURES\\");
     strcat(path, fileName);
     HANDLE hFile = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
@@ -963,7 +963,7 @@ char *ENGINE::LoadTexture(const char *fileName, int *outIndex)
 
     G04_TEXTURE_FILE_HEADER header;
     DWORD read;
-    ReadFile(hFile, &header, 0x10, &read, 0);
+    ReadFile(hFile, &header, sizeof(header), &read, 0);
 
     m_textures[index].m_width = header.m_width;
     m_textures[index].m_height = header.m_height;

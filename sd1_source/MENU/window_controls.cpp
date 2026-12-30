@@ -90,7 +90,7 @@ void KeyControlsWindow::BuildControls()
 
     m_contentHeight = 0;
     memset(m_keyFields, 0, sizeof(m_keyFields));
-    for (int i = 0; i < 256; ++i)
+    for (int i = 0; i < (int)(sizeof(m_keyFields) / sizeof(m_keyFields[0])); ++i)
     {
         sprintf(m_keyFields[i].name, "#Key_%d#", i);
         g_menuPath->ResolveTemplate(m_keyFields[i].name);
@@ -607,7 +607,9 @@ void KeyControlsWindow::SaveControls()
     LOCALIZED_PATH *controlPath = new LOCALIZED_PATH("controls.ini", "RESOURCE\\INI\\", 0);
     char Buffer[256];
     char String[256];
-    for (int i = 0; i < 0x60; ++i)
+    for (int i = 0;
+         i < (int)(sizeof(((MenuKeyTable *)g_keyTable)->m_lines) / sizeof(((MenuKeyTable *)g_keyTable)->m_lines[0]));
+         ++i)
     {
         MENU_KEY_LINE *line = ((MenuKeyTable *)g_keyTable)->GetLineAt(i);
         if (!line)

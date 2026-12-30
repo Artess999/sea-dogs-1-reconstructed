@@ -2989,3 +2989,13 @@ verExp empty, 10/10 vtables 100%.
   `g_uifw.cpp` uses `g_typeImages[type][0]`.
 - Build: RANSACK analysis rebuilt with SD1_TC=rtm; reccmp --nolib all rows unchanged
   vs baseline-batchH.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `a_idf.cpp`, `c_widget.cpp`, `d_path.cpp`, `e_2d.cpp`, `g_uifw.cpp`, `j_ship.cpp`, `k_trans.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+- I6 UM-01: RansackCreateImage/RansackLoadImage (`0x1000e380`/`0x1000e430`) zero 253 bytes from `path+2`; replaced with `sizeof(path) - sizeof(prefix) - 1` and `sizeof(prefix)` (same reference behavior).
+
+## Batch I review fixes (2026-12-31)
+
+- `RANSACK/i_entity.cpp`: placement-new allocation for `RansackTransfer` and `RansackShipExchange` now uses `sizeof(RansackTransfer)` / `sizeof(RansackShipExchange)` instead of raw `0xFA4C` / `0x14084`; reference pushes those exact sizes (`0x100026cf`, `0x100026fc`), and reccmp rows are unchanged.

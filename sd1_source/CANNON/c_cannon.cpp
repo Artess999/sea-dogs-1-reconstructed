@@ -90,7 +90,7 @@ BOOL CANNON::Init(void *api)
         m_flagship = 0;
         memset(m_targets, 0, sizeof(m_targets));
         int loopIndex;
-        for (loopIndex = 0; loopIndex < 256; ++loopIndex)
+        for (loopIndex = 0; loopIndex < (int)(sizeof(m_targets) / sizeof(m_targets[0])); ++loopIndex)
         {
             m_targets[loopIndex].id = -1;
             m_targets[loopIndex].ship = 0;

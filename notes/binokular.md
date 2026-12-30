@@ -112,3 +112,8 @@ so the reference CRT closure (`__fpmath`, `__fpclear`, `__cfltcvt_init`, the
 float cluster) is pulled by the surviving bodies: our `.text`, `.rdata`, `.data`
 and `.reloc` are **exactly** the reference sizes and the Rich table matches
 including counts. No dropped COMDAT is needed.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `BINOKULAR.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

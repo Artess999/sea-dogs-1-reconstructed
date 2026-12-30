@@ -186,3 +186,8 @@ ITEM ProcessMessage uses typed cursor Peek+Skip (`ReadWord` replaced) and `PeekP
 
 Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **16/16**; rows vs `baseline-batchG`: no score regression.
 - `ITEM::ProcessMessage` restored by the typed cursor pointer forms; row matches baseline.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `BASE.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

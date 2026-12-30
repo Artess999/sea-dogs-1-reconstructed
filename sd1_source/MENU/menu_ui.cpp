@@ -157,7 +157,7 @@ int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface
 
     if (!formatBlock)
         return 0;
-    memset(formatBlock, 0, 0x1D0);
+    memset(formatBlock, 0, sizeof(UI_FORMAT_BLOCK));
     formatBlock->surfaces[0] = -1234;
     layout = g_menuPath->GetKey(app, key);
     if (!strlen(layout))
@@ -402,7 +402,7 @@ int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int
 
     if (!formatDesc)
         return 0;
-    memset(formatDesc, 0, 0x174);
+    memset(formatDesc, 0, sizeof(UI_FORMAT));
     formatDesc->color = 6541055;
     layout = g_menuPath->GetKey(lpAppName, lpKeyName);
     if (!strlen(layout))
@@ -567,7 +567,7 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
     copyCaption2 = style & 0x80000;
     if (copyCaption2)
         strcpy(savedCaption, formatBlock->head.button.caption2);
-    memset(formatBlock, 0, 0x1D0);
+    memset(formatBlock, 0, sizeof(UI_FORMAT_BLOCK));
     fileName[0] = 0;
     colors[0] = 48639;
     colors[1] = 0xFFFFFF;
@@ -770,7 +770,7 @@ int __fastcall ParseControlEntry(const char *app, const char *key, void *out)
     const char *rest;
     char Buffer[256];
 
-    memset(controlFormat, 0, 0x16C);
+    memset(controlFormat, 0, sizeof(MENU_CONTROL_ENTRY));
     controlFormat->color = 6541055;
     layout = g_menuPath->GetKey(app, key);
     if (!strlen(layout))

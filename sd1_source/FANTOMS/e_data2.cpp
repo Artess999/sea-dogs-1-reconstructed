@@ -20,7 +20,7 @@ static void __fastcall SetString(char *dst, const char *src)
 int WORLD_DATA::CheckItems()
 {
     int itemIndex = 0;
-    memset(m_items, 0, 0x6200);
+    memset(m_items, 0, sizeof(m_items));
 
     if (!m_idf.Open("RESOURCE\\WORLDS\\items.idf"))
         return 0;

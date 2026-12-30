@@ -119,7 +119,7 @@ BOOL SaveGameWindow::RefreshFileList()
     WIN32_FIND_DATAA findData;
     HANDLE hFind = FindFirstFileA("RESOURCE\\SAVES\\*.sav", &findData);
 
-    for (int i = 0; i < 256; ++i)
+    for (int i = 0; i < (int)(sizeof(m_files) / sizeof(m_files[0])); ++i)
     {
         if (i < m_count)
             g_api2d->ReleaseSprite(m_files[i].icon);
@@ -139,7 +139,7 @@ BOOL SaveGameWindow::RefreshFileList()
             FILE *file = fopen(Buffer, "rb");
             if (file)
             {
-                fread(m_files[m_count].description, 1, 0x100, file);
+                fread(m_files[m_count].description, 1, sizeof(m_files[m_count].description), file);
                 fclose(file);
             }
             ++m_count;

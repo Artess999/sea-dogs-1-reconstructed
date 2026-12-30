@@ -10,7 +10,7 @@
 
 void InitNoise()
 {
-    for (unsigned int sampleIndex = 0; sampleIndex < 0x4000; ++sampleIndex)
+    for (unsigned int sampleIndex = 0; sampleIndex < (sizeof(g_noise) / sizeof(g_noise[0])); ++sampleIndex)
     {
         g_noise[sampleIndex] = (signed char)(((rand() + rand()) & 7) - 2);
     }
@@ -197,8 +197,8 @@ char SAIL::LoadResource(const char *name, int key)
     SAIL_FILE_SECTION secRec;
     SAIL_FILE_FACE faceRec;
     long material;
-    memcpy(FileName, "RESOURCE\\DESC\\", 15);
-    memset(&FileName[15], 0, 0xF0);
+    memcpy(FileName, "RESOURCE\\DESC\\", SAIL_RESOURCE_PREFIX_BYTES);
+    memset(&FileName[SAIL_RESOURCE_PREFIX_BYTES], 0, sizeof(FileName) - SAIL_RESOURCE_PREFIX_BYTES - 1);
     strcat(FileName, name);
     ifstream file(FileName, 0xA0, filebuf::openprot);
     if (!file)
@@ -206,19 +206,19 @@ char SAIL::LoadResource(const char *name, int key)
 
     while (file.peek() != -1)
     {
-        file.read((char *)&m_desc, 0x40);
+        file.read((char *)&m_desc, sizeof(m_desc));
         if (m_desc.m_key == (dword)key)
         {
             if (m_desc.m_sectionCount > 0)
             {
                 m_sectionCount = m_desc.m_sectionCount;
-                m_sections = (SAIL_SECTION *)operator new(28 * m_desc.m_sectionCount);
+                m_sections = (SAIL_SECTION *)operator new(sizeof(SAIL_SECTION) * m_desc.m_sectionCount);
                 if (!m_sections)
                     return 0;
-                memset(m_sections, 0, 28 * m_sectionCount);
+                memset(m_sections, 0, sizeof(SAIL_SECTION) * m_sectionCount);
                 for (int sectionIndex = 0; sectionIndex < m_desc.m_sectionCount; ++sectionIndex)
                 {
-                    file.read((char *)&secRec, 0x28);
+                    file.read((char *)&secRec, sizeof(secRec));
                     m_sections[sectionIndex].unk_14 = 0;
                     m_sections[sectionIndex].unk_18 = -1;
                     m_sections[sectionIndex].m_flags = 0;
@@ -241,7 +241,7 @@ char SAIL::LoadResource(const char *name, int key)
                     material = m_renderService->LoadTextureResource((dword)secRec.m_name);
                     for (int vertexIndex = 0; vertexIndex < secRec.m_vertCount; ++vertexIndex)
                     {
-                        file.read((char *)&vertRec, 0x1C);
+                        file.read((char *)&vertRec, sizeof(vertRec));
                         m_sections[sectionIndex].m_verts[vertexIndex].x = vertRec.x;
                         m_sections[sectionIndex].m_verts[vertexIndex].y = vertRec.y;
                         m_sections[sectionIndex].m_verts[vertexIndex].z = vertRec.z;
@@ -253,7 +253,7 @@ char SAIL::LoadResource(const char *name, int key)
                     }
                     for (int faceIndex = 0; faceIndex < secRec.m_faceCount; ++faceIndex)
                     {
-                        file.read((char *)&faceRec, 0x20);
+                        file.read((char *)&faceRec, sizeof(faceRec));
                         m_sections[sectionIndex].m_faces[faceIndex].m_i0 = faceRec.m_i0;
                         m_sections[sectionIndex].m_faces[faceIndex].m_i1 = faceRec.m_i1;
                         m_sections[sectionIndex].m_faces[faceIndex].m_i2 = faceRec.m_i2;
@@ -273,8 +273,9 @@ char SAIL::LoadResource(const char *name, int key)
         {
             for (int skipIndex = 0; skipIndex < m_desc.m_sectionCount; ++skipIndex)
             {
-                file.read((char *)&secRec, 0x28);
-                file.seekg(32 * secRec.m_faceCount + 28 * secRec.m_vertCount, ios::cur);
+                file.read((char *)&secRec, sizeof(secRec));
+                file.seekg(sizeof(SAIL_FILE_FACE) * secRec.m_faceCount + sizeof(SAIL_FILE_VERTEX) * secRec.m_vertCount,
+                           ios::cur);
             }
         }
     }
@@ -548,7 +549,7 @@ long SAIL::ProcessMessage(LPBYTE pData)
                     {
                         if (cursor.PeekWord(0) != 8)
                             return 1;
-                        memcpy(&m_lastDate, cursor.PeekBytes(sizeof(dword)), 8);
+                        memcpy(&m_lastDate, cursor.PeekBytes(sizeof(dword)), sizeof(m_lastDate));
                         return 1;
                     }
                     case SAIL_EVENT_ADVANCE:

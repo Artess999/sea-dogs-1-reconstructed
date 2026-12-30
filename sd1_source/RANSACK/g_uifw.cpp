@@ -106,7 +106,7 @@ int __fastcall RansackParseFormat(const char *app, const char *key, int surface,
     if (!out)
         return 0;
     formatDesc = reinterpret_cast<UI_FORMAT_BLOCK *>(out);
-    memset(formatDesc, 0, 0x1D0);
+    memset(formatDesc, 0, sizeof(UI_FORMAT_BLOCK));
     formatDesc->surfaces[0] = -1234;
 
     layout = g_ransackPath->GetKey(app, key);
@@ -337,7 +337,7 @@ int __fastcall RansackParseFormatEx(const char *app, const char *key, int surfac
     if (!out)
         return 0;
     formatDesc = reinterpret_cast<UI_FORMAT *>(out);
-    memset(formatDesc, 0, 0x174);
+    memset(formatDesc, 0, sizeof(UI_FORMAT));
     formatDesc->color = 6541055;
 
     layout = g_ransackPath->GetKey(app, key);
@@ -497,7 +497,7 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
     copyCaption2 = style & 0x80000;
     if (copyCaption2)
         strcpy(savedCaption, formatDesc->head.button.caption2);
-    memset(formatDesc, 0, 0x1D0);
+    memset(formatDesc, 0, sizeof(UI_FORMAT_BLOCK));
 
     fileName[0] = 0;
     colors[0] = 48639;

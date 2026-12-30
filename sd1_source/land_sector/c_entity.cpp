@@ -192,8 +192,8 @@ long LAND_SECTOR::Execute(dword DeltaTime)
         {
             m_displayedTargetId = m_targetEntityId;
             g_popupId = m_api->CreateEntityDefault("wspopup", 0x200, 0);
-            m_api->Send_Message(MSG_ENGINE_SET_DATA, g_popupId, 0, "ss", 16, &g_popupParams[0], strlen("gorod_cff") + 1,
-                                "gorod_cff");
+            m_api->Send_Message(MSG_ENGINE_SET_DATA, g_popupId, 0, "ss", sizeof(g_popupParams), &g_popupParams[0],
+                                strlen("gorod_cff") + 1, "gorod_cff");
             m_api->Send_Message(MSG_CHARACTER_START_TALK, m_targetEntityId, 0, "l", m_api->FindEntityByName("man", 0));
             location = 0;
             while (location < m_locationCount && m_targetEntityId != m_locations[location].entityId)
@@ -226,7 +226,7 @@ long LAND_SECTOR::Execute(dword DeltaTime)
                 m_exitPopupActive = 1;
                 strcpy(m_selectedName, destination);
                 g_popupId = m_api->CreateEntityDefault("wspopup", 0x200, 0);
-                m_api->Send_Message(MSG_ENGINE_SET_DATA, g_popupId, 0, "ss", 16, &g_popupParams[0],
+                m_api->Send_Message(MSG_ENGINE_SET_DATA, g_popupId, 0, "ss", sizeof(g_popupParams), &g_popupParams[0],
                                     strlen("gorod_cff") + 1, "gorod_cff");
                 m_path->ResolveKey(g_popupText, m_selectedName);
                 m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, g_popupId, 0, "s", strlen(g_popupText) + 1, g_popupText);
@@ -537,8 +537,8 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                                 if (m_shipCapacity < capNum)
                                 {
                                     g_popupId = m_api->CreateEntityDefault("wspopup", 0x200, 0);
-                                    m_api->Send_Message(MSG_ENGINE_SET_DATA, g_popupId, 0, "ss", 16, &g_popupParams[0],
-                                                        strlen("gorod_cff") + 1, "gorod_cff");
+                                    m_api->Send_Message(MSG_ENGINE_SET_DATA, g_popupId, 0, "ss", sizeof(g_popupParams),
+                                                        &g_popupParams[0], strlen("gorod_cff") + 1, "gorod_cff");
                                     keyText = m_path->GetKey("town_overload1");
                                     m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, g_popupId, 0, "s",
                                                         strlen(keyText) + 1, keyText);
@@ -578,7 +578,7 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                         m_msgC.name[strlen(m_msgC.name) - 1] = 0;
                 }
                 uiApi = (VAPI *)m_api->GetCoreInterface(-1);
-                uiApi->Send_Message(MSG_CORE_SET_LOCATION, 5, 0, "s", 72, m_msgC.name);
+                uiApi->Send_Message(MSG_CORE_SET_LOCATION, 5, 0, "s", sizeof(m_msgC), m_msgC.name);
                 uiApi->Send_Message(MSG_CORE_ACTIVATE_INTERFACE, 5, 0, 0);
                 break;
             }

@@ -44,6 +44,12 @@ struct SHELF_MESH
     int unk_18;
 };
 
+enum SHELF_GRID
+{
+    SHELF_GRID_SIZE = 256,
+    SHELF_HEIGHTMAP_BYTES = SHELF_GRID_SIZE * SHELF_GRID_SIZE
+};
+
 extern byte *g_height;
 
 class SHELF : public Entity

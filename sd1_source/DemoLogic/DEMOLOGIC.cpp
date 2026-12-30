@@ -81,7 +81,7 @@ BOOL DEMOLOGIC::Init(void *api)
     ENGINE_CAMERA_RECORD view;
     view.m_flags = 0x0D;
     view.m_fov = 1.2f;
-    memset(&screenSize[3], 0, 12);
+    memset(&screenSize[3], 0, sizeof(screenSize) / 2);
     view.m_rect.top = bandHeight;
     view.m_rect.right = screenSize[0];
     view.m_rect.bottom = screenSize[1] - bandHeight;
@@ -152,7 +152,7 @@ dword DEMOLOGIC::Load(const char *name)
         return 0;
 
     dword version;
-    file.read((char *)&version, 4);
+    file.read((char *)&version, sizeof(version));
 
     if (version == 1)
     {
@@ -181,14 +181,14 @@ dword DEMOLOGIC::Load(const char *name)
 
         dword marker;
         float sunValue;
-        file.read((char *)&marker, 4);
+        file.read((char *)&marker, sizeof(marker));
         if (marker != 4)
         {
             file.seekg(marker, ios::cur);
         }
         else
         {
-            file.read((char *)&sunValue, 4);
+            file.read((char *)&sunValue, sizeof(sunValue));
 
             long sunHandle = m_api->FindEntityByName("sun", 0);
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, sunHandle, 0, "ffl", (double)sunValue, 0, 0, -1);
@@ -203,22 +203,22 @@ dword DEMOLOGIC::Load(const char *name)
             coordinatorEntity->Execute(1);
 
         dword marker2;
-        file.read((char *)&marker2, 4);
+        file.read((char *)&marker2, sizeof(marker2));
         if (marker2 != 4)
         {
             file.seekg(marker2, ios::cur);
         }
         else
         {
-            file.read((char *)&duration, 4);
+            file.read((char *)&duration, sizeof(duration));
             m_duration = duration;
         }
 
         char padBytes[4];
-        file.read(padBytes, 4);
+        file.read(padBytes, sizeof(padBytes));
 
         int recordCount;
-        file.read((char *)&recordCount, 4);
+        file.read((char *)&recordCount, sizeof(recordCount));
 
         for (int recordIndex = 0; recordIndex < recordCount; recordIndex++)
         {
@@ -226,7 +226,7 @@ dword DEMOLOGIC::Load(const char *name)
                 break;
 
             DEMOLOGIC_RECORD record;
-            file.read((char *)&record, 0x70);
+            file.read((char *)&record, sizeof(record));
 
             if (record.type == DEMO_RECORD_SHIP)
             {

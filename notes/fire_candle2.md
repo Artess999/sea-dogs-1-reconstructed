@@ -147,3 +147,8 @@ the row drops out of the report).
   replaced by the typed `FIRE_CANDLE2_MESSAGE_CURSOR` union above (same idiom
   as the accepted `DAMAGE`/`WSPOPUP`/`drunkard` payload cursors), preserving
   100.00% closure without the raw shortcut.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `Fire_Candle2.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

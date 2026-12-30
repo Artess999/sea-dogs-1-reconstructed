@@ -6,6 +6,20 @@
 #include "FLAG.h"
 #include "message_cursor.h"
 
+enum
+{
+    FLAG_INITIAL_SEGMENTS = 10,
+    FLAG_INITIAL_VERTEX_COLUMNS = 3,
+    FLAG_INITIAL_FACE_COLUMNS = 4,
+    FLAG_INITIAL_VERTEX_COUNT = (FLAG_INITIAL_SEGMENTS + 1) * FLAG_INITIAL_VERTEX_COLUMNS,
+    FLAG_INITIAL_FACE_COUNT = FLAG_INITIAL_SEGMENTS * FLAG_INITIAL_FACE_COLUMNS,
+    FLAG_FURLED_SEGMENTS = 30,
+    FLAG_FURLED_VERTEX_COLUMNS = 2,
+    FLAG_FURLED_FACE_COLUMNS = 2,
+    FLAG_FURLED_VERTEX_COUNT = (FLAG_FURLED_SEGMENTS + 1) * FLAG_FURLED_VERTEX_COLUMNS,
+    FLAG_FURLED_FACE_COUNT = FLAG_FURLED_SEGMENTS * FLAG_FURLED_FACE_COLUMNS
+};
+
 float g_waveBase = 13.0f;
 
 GAME_ENTITY::GAME_ENTITY()
@@ -92,7 +106,7 @@ BOOL FLAG::Init(void *api)
     m_flags = 0x51;
     m_lastCoord = -1;
     m_angleOffset = 0.0f;
-    m_segments = 10;
+    m_segments = FLAG_INITIAL_SEGMENTS;
     m_ready = 0;
     m_timer = 100;
     m_radius = 0.15f;
@@ -107,20 +121,20 @@ BOOL FLAG::Init(void *api)
 
     FLAG_MESH *mesh = new FLAG_MESH;
     memset(mesh, 0, sizeof(FLAG_MESH));
-    mesh->faceCount = 40;
+    mesh->faceCount = FLAG_INITIAL_FACE_COUNT;
     m_handle = (long)mesh;
-    FLAG_FACE *faces = new FLAG_FACE[40];
+    FLAG_FACE *faces = new FLAG_FACE[FLAG_INITIAL_FACE_COUNT];
     mesh->faces = faces;
-    FLAG_VERTEX *vertices = new FLAG_VERTEX[33];
+    FLAG_VERTEX *vertices = new FLAG_VERTEX[FLAG_INITIAL_VERTEX_COUNT];
     double segmentStep = (double)m_length / (double)m_segments;
     mesh->vertices = vertices;
-    mesh->faceCount = 40;
+    mesh->faceCount = FLAG_INITIAL_FACE_COUNT;
     mesh->unk_14 = 0;
     mesh->unk_18 = -1;
-    mesh->vertexCount = 33;
+    mesh->vertexCount = FLAG_INITIAL_VERTEX_COUNT;
     unsigned short rowIndex = 0;
     unsigned short column = 0;
-    for (int vertexIndex = 0; vertexIndex < 33; ++vertexIndex)
+    for (int vertexIndex = 0; vertexIndex < FLAG_INITIAL_VERTEX_COUNT; ++vertexIndex)
     {
         vertices[vertexIndex].color = 0x00FFFFFF;
         vertices[vertexIndex].specular = 0;
@@ -131,7 +145,7 @@ BOOL FLAG::Init(void *api)
         vertices[vertexIndex].m_normalY = 0.0f;
         vertices[vertexIndex].m_normalZ = 0.0f;
         ++column;
-        if (column == 3)
+        if (column == FLAG_INITIAL_VERTEX_COLUMNS)
         {
             column = 0;
             ++rowIndex;
@@ -141,11 +155,11 @@ BOOL FLAG::Init(void *api)
     double invSegments = (double)(1.0 / (double)m_segments);
     rowIndex = 0;
     unsigned short faceColumn = 0;
-    for (int faceIndex = 0; faceIndex < 40; ++faceIndex)
+    for (int faceIndex = 0; faceIndex < FLAG_INITIAL_FACE_COUNT; ++faceIndex)
     {
         FLAG_FACE *face = &faces[faceIndex];
         face->color = 0;
-        int vertexBase = 3 * rowIndex;
+        int vertexBase = FLAG_INITIAL_VERTEX_COLUMNS * rowIndex;
         float uCoord = (float)((double)rowIndex * invSegments);
         float nextUCoord = (float)((double)(rowIndex + 1) * invSegments);
         switch (faceColumn)
@@ -198,7 +212,7 @@ BOOL FLAG::Init(void *api)
                 break;
         }
         ++faceColumn;
-        if (faceColumn == 4)
+        if (faceColumn == FLAG_INITIAL_FACE_COLUMNS)
         {
             faceColumn = 0;
             ++rowIndex;
@@ -218,24 +232,24 @@ void FLAG::RebuildMesh()
     FLAG_FACE *oldFaces = mesh->faces;
     m_width = 0.006f;
     m_boundsB.v[1] = 0.006f;
-    m_segments = 30;
+    m_segments = FLAG_FURLED_SEGMENTS;
     m_radius = 0.45000002f;
     dword oldColor = oldFaces[0].color;
     delete oldFaces;
-    FLAG_FACE *faces = new FLAG_FACE[60];
+    FLAG_FACE *faces = new FLAG_FACE[FLAG_FURLED_FACE_COUNT];
     mesh->faces = faces;
     delete mesh->vertices;
-    FLAG_VERTEX *vertices = new FLAG_VERTEX[62];
+    FLAG_VERTEX *vertices = new FLAG_VERTEX[FLAG_FURLED_VERTEX_COUNT];
     mesh->vertices = vertices;
     mesh->unk_14 = 0;
     mesh->unk_18 = -1;
-    mesh->faceCount = 60;
-    mesh->vertexCount = 62;
+    mesh->faceCount = FLAG_FURLED_FACE_COUNT;
+    mesh->vertexCount = FLAG_FURLED_VERTEX_COUNT;
 
     double segmentStep = (double)(m_length / (double)m_segments);
     unsigned short rowIndex = 0;
     unsigned short column = 0;
-    for (int vertexIndex = 0; vertexIndex < 62; ++vertexIndex)
+    for (int vertexIndex = 0; vertexIndex < FLAG_FURLED_VERTEX_COUNT; ++vertexIndex)
     {
         vertices[vertexIndex].color = 0x00FFFFFF;
         vertices[vertexIndex].specular = 0;
@@ -246,7 +260,7 @@ void FLAG::RebuildMesh()
         vertices[vertexIndex].m_normalY = 0.0f;
         vertices[vertexIndex].m_normalZ = 0.0f;
         ++column;
-        if (column == 2)
+        if (column == FLAG_FURLED_VERTEX_COLUMNS)
         {
             column = 0;
             ++rowIndex;
@@ -256,10 +270,10 @@ void FLAG::RebuildMesh()
     double invSegments = (double)(1.0 / m_segments);
     rowIndex = 0;
     unsigned short faceColumn = 0;
-    for (int faceIndex = 0; faceIndex < 60; ++faceIndex)
+    for (int faceIndex = 0; faceIndex < FLAG_FURLED_FACE_COUNT; ++faceIndex)
     {
         FLAG_FACE *face = &faces[faceIndex];
-        int vertexBase = 2 * rowIndex;
+        int vertexBase = FLAG_FURLED_VERTEX_COLUMNS * rowIndex;
         float uCoord = rowIndex * invSegments;
         float nextUCoord = (rowIndex + 1) * invSegments;
         face->color = oldColor;
@@ -290,7 +304,7 @@ void FLAG::RebuildMesh()
                 break;
         }
         ++faceColumn;
-        if (faceColumn == 2)
+        if (faceColumn == FLAG_FURLED_FACE_COLUMNS)
         {
             faceColumn = 0;
             ++rowIndex;
@@ -347,7 +361,7 @@ long FLAG::Realize(dword deltaTime, long viewIndex)
 int FLAG::Render(dword timeAccum, dword viewIndex)
 {
     unk_174 = 0;
-    int faceCount = (m_mode == 2) ? 2 * m_segments : 4 * m_segments;
+    int faceCount = (m_mode == 2) ? FLAG_FURLED_FACE_COLUMNS * m_segments : FLAG_INITIAL_FACE_COLUMNS * m_segments;
     FLAG_MESH *mesh = (FLAG_MESH *)m_handle;
     FLAG_VERTEX *vertices = mesh->vertices;
 

@@ -7,6 +7,11 @@
 #include "s_ship.h"
 #include "ui_2d.h"
 
+enum
+{
+    STATUS_SHIP_LABEL_LIMIT = 128
+};
+
 char g_shipWeaponImagePrefix[4];
 char g_shipSpriteImagePrefix[4];
 char g_shipNoLeakText[4];
@@ -86,7 +91,7 @@ void CSShip::Init()
         STATUS_DrawFrame("SShip", "vignette3", m_backgroundSurface);
         STATUS_DrawFrame("Common", "vignette_desc", m_backgroundSurface);
 
-        for (int iTitle = 1; iTitle < 0x40; ++iTitle)
+        for (int iTitle = 1; iTitle < (int)(sizeof(m_titles) / sizeof(m_titles[0])); ++iTitle)
         {
             sprintf(buffer, "title%d", iTitle);
             if (!STATUS_CreateText("SShip", buffer, m_backgroundSurface, &m_titles[iTitle]))
@@ -114,7 +119,7 @@ void CSShip::Init()
         m_editMastBroken = STATUS_CreateEdit("SShip", "EditMastBroken", m_backgroundSurface, 0, (int)EditHelpCallback,
                                              this, m_wrapper);
 
-        for (int iShipLabel = 0; iShipLabel < 128; ++iShipLabel)
+        for (int iShipLabel = 0; iShipLabel < STATUS_SHIP_LABEL_LIMIT; ++iShipLabel)
         {
             sprintf(buffer, "s_ship%d", iShipLabel);
             if (!STATUS_CreateLabel("SShip", buffer, m_backgroundSurface, &tempLabel, 0, 0, 1, 1))
@@ -591,7 +596,7 @@ void __fastcall CSShip::EditShipNameCallback(CEdit *e, char *Temp)
 
         if (g_partyIndex == 0)
         {
-            strncpy(g_player->m_ship.m_shipName, e->m_text, 0x1F);
+            strncpy(g_player->m_ship.m_shipName, e->m_text, sizeof(g_player->m_ship.m_shipName) - 1);
         }
 
         int centerY = e->m_rect.top + (e->m_rect.bottom - e->m_rect.top) / 2;

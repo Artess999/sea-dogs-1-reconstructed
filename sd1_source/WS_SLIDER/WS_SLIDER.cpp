@@ -283,7 +283,7 @@ void WS_SLIDER::SetText()
 
     m_fillRect.bottom = m_rect.bottom / (float)m_height;
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_child, m_id, "s", 16, &m_fillRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_child, m_id, "s", sizeof(RECT_F), &m_fillRect);
 }
 
 long WS_SLIDER::ProcessMessage(LPBYTE pData)

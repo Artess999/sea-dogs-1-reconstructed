@@ -4,7 +4,7 @@
 int __fastcall InitMenuHelpers(API2D *api2d)
 {
     g_helperApi2d = api2d;
-    for (int i = 0; i < 0x400; ++i)
+    for (int i = 0; i < (int)(sizeof(g_trackedSurfaces) / sizeof(g_trackedSurfaces[0])); ++i)
         g_trackedSurfaces[i] = (dword)-1234;
     return -1234;
 }
@@ -90,8 +90,8 @@ int __fastcall CreateTrackedSurface(RECT *rect)
 int __fastcall LoadImageUncached(const char *name, const char *prefix)
 {
     char path[256];
-    memcpy(path, &g_pathPrefixWordA, 2);
-    memset(path + 2, 0, 0xFD);
+    memcpy(path, &g_pathPrefixWordA, sizeof(g_pathPrefixWordA));
+    memset(path + sizeof(g_pathPrefixWordA), 0, sizeof(path) - sizeof(g_pathPrefixWordA) - 1);
     strcat(path, prefix);
     strcat(path, name);
     if (!strlen(path))
@@ -102,8 +102,8 @@ int __fastcall LoadImageUncached(const char *name, const char *prefix)
 int __fastcall LoadImageCached(const char *name, const char *prefix)
 {
     char path[256];
-    memcpy(path, &g_pathPrefixWordB, 2);
-    memset(path + 2, 0, 0xFD);
+    memcpy(path, &g_pathPrefixWordB, sizeof(g_pathPrefixWordB));
+    memset(path + sizeof(g_pathPrefixWordB), 0, sizeof(path) - sizeof(g_pathPrefixWordB) - 1);
     strcat(path, prefix);
     strcat(path, name);
     if (!strlen(path))
@@ -321,7 +321,7 @@ void __fastcall SaveSurfaceAsTga(int surface, const char *filename)
     if (!stream)
         return;
 
-    fwrite(&g_tgaHeader, 0x12, 1, stream);
+    fwrite(&g_tgaHeader, sizeof(g_tgaHeader), 1, stream);
     g_helperApi2d->UnlockSprite(surface, 0);
     void *locked = g_helperApi2d->LockSprite(surface);
     if (!locked)

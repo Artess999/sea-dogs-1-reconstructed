@@ -205,3 +205,8 @@ CRT library range).
 - `TWN_FONTOMS::LoadActions` (A14): removed `current` +35 cursor; compares
   `names[row]` directly.
 - Build: twn_fontoms analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `a_base.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

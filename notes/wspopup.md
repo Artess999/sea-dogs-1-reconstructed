@@ -212,3 +212,12 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 
 Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **39/39**; rows vs `baseline-batchG`: no score regression.
 - `WSPOPUP::ProcessMessage` restored by typed cursor pointer forms; row matches baseline.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `c_path.cpp`, `d_idf.cpp`, `e_wspopup.cpp`, `g_font.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Batch I review fixes (2026-12-31)
+
+- `WSPOPUP/e_wspopup.cpp`: `MSG_ENGINE_SET_PARAMETER` text length cap uses `(long)sizeof(m_items[m_count])` and `- 1` (1024/1023) instead of `0x400`/`0x3FF`; reference `0x100027c1` compares `400h` and clamps to `3FFh`, rows unchanged.

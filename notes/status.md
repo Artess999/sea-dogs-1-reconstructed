@@ -1965,3 +1965,9 @@ Reccmp --nolib: Accuracy **99.97%**, Progress **99.97%**, Implemented **229/229*
 - A34 (`STATUS.h`/`0_globals.cpp`/`i_create.cpp`): `g_typeImages` typed `int[8][8]`
   (same 64-int layout); calls use `g_typeImages[type][0]`.
 - Build: STATUS analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `0_globals.cpp`, `STATUS.h`, `a_idf.cpp`, `c_logbook.cpp`, `i_create.cpp`, `s_chest.cpp`, `s_goods.cpp`, `s_ship.cpp`, `s_stuff.cpp`, `u_control.cpp`, `u_font.cpp`, `u_path.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+- I6 UM-01: LoadTextureName/LoadCachedImage (`0x10012c90`/`0x10012d40`) zero 253 bytes from `buffer+2`/`key+2`; replaced with `sizeof(...) - sizeof(prefix) - 1` and `sizeof(prefix)` (same reference behavior).

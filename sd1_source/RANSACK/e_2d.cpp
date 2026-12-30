@@ -343,7 +343,7 @@ int UI_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
 int __fastcall RansackRegisterApi2D(API2D *api2d)
 {
     g_renderer = api2d;
-    for (int i = 0; i < 0x400; ++i)
+    for (int i = 0; i < (int)(sizeof(g_trackedSurfaces) / sizeof(g_trackedSurfaces[0])); ++i)
         g_trackedSurfaces[i] = (dword)-1234;
     return -1234;
 }
@@ -431,8 +431,8 @@ int __fastcall RansackCreateSurface(RECT *rc)
 int __fastcall RansackCreateImage(const char *name, const char *prefix)
 {
     char path[256];
-    memcpy(path, &g_pathPrefixWordA, 2);
-    memset(path + 2, 0, 0xFD);
+    memcpy(path, &g_pathPrefixWordA, sizeof(g_pathPrefixWordA));
+    memset(path + sizeof(g_pathPrefixWordA), 0, sizeof(path) - sizeof(g_pathPrefixWordA) - 1);
     strcat(path, prefix);
     strcat(path, name);
     if (!strlen(path))
@@ -443,8 +443,8 @@ int __fastcall RansackCreateImage(const char *name, const char *prefix)
 int __fastcall RansackLoadImage(const char *name, const char *prefix)
 {
     char path[256];
-    memcpy(path, &g_pathPrefixWordB, 2);
-    memset(path + 2, 0, 0xFD);
+    memcpy(path, &g_pathPrefixWordB, sizeof(g_pathPrefixWordB));
+    memset(path + sizeof(g_pathPrefixWordB), 0, sizeof(path) - sizeof(g_pathPrefixWordB) - 1);
     strcat(path, prefix);
     strcat(path, name);
     if (!strlen(path))

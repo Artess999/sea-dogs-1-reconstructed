@@ -222,3 +222,8 @@ their real starts.
   uninitialized stack slot — as the long argument of the `0xBC` `"lfff"`
   event. Recorded in `docs/original-engine-bugs.md` #40; our source preserves
   the expression.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `exp_piece.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

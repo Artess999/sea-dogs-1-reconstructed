@@ -226,7 +226,7 @@ extern int g_typeImages[8][8];
 extern int g_scrollThumbTopImage;
 extern int g_scrollThumbMiddleImage;
 extern int g_scrollThumbBottomImage;
-extern int g_scrollButtonImages;
+extern int g_scrollButtonImages[2][5];
 extern char g_logbookEmptyText[4];
 extern char g_logbookNoPageText[4];
 extern int *g_playerGoldPtr;

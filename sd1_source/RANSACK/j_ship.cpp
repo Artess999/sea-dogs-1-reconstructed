@@ -40,7 +40,7 @@ int RansackShipExchange::Activate()
 void RansackShipExchange::Create()
 {
     char buffer[256];
-    char format[0x174];
+    char format[sizeof(UI_FORMAT)];
 
     m_ui2d = new UI_2D(g_api, 0);
     m_host = reinterpret_cast<VAPI *>(VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, MSG_CORE_GET_INTERFACE, 5, 0, 0));
@@ -72,7 +72,7 @@ void RansackShipExchange::Create()
     RansackSyncLayoutRect("ShipExchange", "vignette1", m_backgroundSurface);
     RansackSyncLayoutRect("Common", "vignette_desc", m_backgroundSurface);
 
-    for (int i = 1; i < 64; ++i)
+    for (int i = 1; i < (int)(sizeof(m_titleDescs) / sizeof(m_titleDescs[0])); ++i)
     {
         sprintf(buffer, "title%d", i);
         if (!RansackParseFormat("ShipExchange", buffer, m_backgroundSurface, &m_titleDescs[i]))

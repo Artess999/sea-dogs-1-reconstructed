@@ -64,7 +64,7 @@ BOOL FORT_CANNON::Init(void *api)
     m_api->SetEvent(1, m_id, ENGINE_EVENT_ENTITY_CREATED, 15, 4);
     m_api->SetEvent(1, m_id, ENGINE_EVENT_ENTITY_DELETED, 15, 4);
 
-    for (int targetIndex = 0; targetIndex < 256; ++targetIndex)
+    for (int targetIndex = 0; targetIndex < (int)(sizeof(m_targets) / sizeof(m_targets[0])); ++targetIndex)
     {
         m_targets[targetIndex].id = -1;
         m_targets[targetIndex].entity = 0;
@@ -226,7 +226,7 @@ long FORT_CANNON::ProcessMessage(LPBYTE pData)
         {
             if (m_owner)
                 memset(m_owner->m_shotHealthBits, 0, sizeof(m_owner->m_shotHealthBits));
-            for (int shotIndex = 0; shotIndex < 128; ++shotIndex)
+            for (int shotIndex = 0; shotIndex < (int)(sizeof(m_shots) / sizeof(m_shots[0])); ++shotIndex)
                 m_shots[shotIndex].m_health = 1.0f;
             return 1;
         }
@@ -704,7 +704,8 @@ void FORT_CANNON::ApplyDamage(float damage, CVECTOR pos, dword sourceId, dword t
             if (newHealth <= 0.0f)
             {
                 m_shots[shotIndex].m_health = 0.0f;
-                m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_explosionId, 0, "s", 12, &m_shots[shotIndex].pos.x);
+                m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_explosionId, 0, "s", sizeof(m_shots[shotIndex].pos),
+                                    &m_shots[shotIndex].pos.x);
                 float shotYawSin = (float)sin(m_shots[shotIndex].m_yaw);
                 float shotYawCos = (float)cos(m_shots[shotIndex].m_yaw);
                 m_api->Send_Message(MSG_FORT_FIND_TARGET, sourceId, m_id, "fffff", m_shots[shotIndex].pos.x,
@@ -769,8 +770,8 @@ void FORT_CANNON::ApplyDamage(float damage, CVECTOR pos, dword sourceId, dword t
                 for (int explosionIndex = 0; explosionIndex < 8; ++explosionIndex)
                 {
                     int randomShotIndex = rand() % m_shotCount;
-                    m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_explosionId, 0, "s", 12,
-                                        (dword)&m_shots[randomShotIndex].pos.x);
+                    m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_explosionId, 0, "s",
+                                        sizeof(m_shots[randomShotIndex].pos), (dword)&m_shots[randomShotIndex].pos.x);
                     float shotYawSin = (float)sin(m_shots[explosionIndex].m_yaw);
                     float shotYawCos = (float)cos(m_shots[explosionIndex].m_yaw);
                     m_api->Send_Message(MSG_FORT_FIND_TARGET, sourceId, m_id, "fffff", m_shots[explosionIndex].pos.x,

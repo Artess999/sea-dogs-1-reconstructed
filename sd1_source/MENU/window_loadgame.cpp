@@ -107,7 +107,7 @@ void LoadGameWindow::Create()
 
 int LoadGameWindow::RefreshFiles()
 {
-    for (int i = 0; i < 256; ++i)
+    for (int i = 0; i < (int)(sizeof(m_saveFiles) / sizeof(m_saveFiles[0])); ++i)
     {
         if (i < m_count)
             g_api2d->ReleaseSprite(m_saveFiles[i].surface);
@@ -132,7 +132,7 @@ int LoadGameWindow::RefreshFiles()
             FILE *file = fopen(Buffer, "rb");
             if (file)
             {
-                fread(m_saveFiles[m_count].description, 1, 0x100, file);
+                fread(m_saveFiles[m_count].description, 1, sizeof(m_saveFiles[m_count].description), file);
                 fclose(file);
             }
             ++m_count;

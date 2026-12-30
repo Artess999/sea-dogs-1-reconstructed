@@ -164,3 +164,7 @@ changing module code. `.text` was `0x8294` at that stage (current sizes are in
 the table above); the missing-member scan reports no reference code member
 absent from ours; imports are unchanged.
 
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `b_data_early.cpp`, `c_plane.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

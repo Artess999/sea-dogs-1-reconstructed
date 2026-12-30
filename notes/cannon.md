@@ -474,3 +474,8 @@ Reccmp --nolib: Accuracy **98.91%**, Progress **98.91%**, Implemented **70/70**;
 - `CANNON::Fire` (A25): pass `&m_fortShots[iterIdx].pos` to `isCanFire` and copy
   `m_fortShots[iterIdx].pos` instead of `(CVECTOR *)&m_fortShots[iterIdx]`.
 - Build: CANNON analysis rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH.
+
+## Batch I magic-number cleanup (I1-I6)
+
+- Changed source files: `a_idf.cpp`, `c_cannon.cpp`.
+- Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.

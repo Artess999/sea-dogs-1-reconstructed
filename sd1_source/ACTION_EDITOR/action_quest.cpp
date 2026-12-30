@@ -40,7 +40,7 @@ int QUEST_FILE::Open(char *fileName)
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
     DWORD bytesRead;
-    if (!ReadFile(hFile, m_header, 12, &bytesRead, NULL))
+    if (!ReadFile(hFile, m_header, sizeof(m_header), &bytesRead, NULL))
     {
         CloseHandle(hFile);
         return 0;
@@ -67,7 +67,7 @@ int QUEST_FILE::LoadRecord(int recordIndex)
     hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
-    if (!ReadFile(hFile, fileHeader, 12, &bytesRead, NULL))
+    if (!ReadFile(hFile, fileHeader, sizeof(fileHeader), &bytesRead, NULL))
     {
         CloseHandle(hFile);
         return 0;
@@ -84,7 +84,7 @@ int QUEST_FILE::LoadRecord(int recordIndex)
     SetFilePointer(hFile, 12, NULL, FILE_BEGIN);
     for (int entryIndex = 0; entryIndex < (int)fileHeader[1]; ++entryIndex)
     {
-        if (!ReadFile(hFile, &recordHeader, 0x10C, &recordRead, NULL))
+        if (!ReadFile(hFile, &recordHeader, sizeof(recordHeader), &recordRead, NULL))
         {
             CloseHandle(hFile);
             return 0;
@@ -134,13 +134,13 @@ int QUEST_FILE::ReadHeader()
     hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         goto fail;
-    if (!ReadFile(hFile, headerBuffer, 12, &bytesRead, NULL))
+    if (!ReadFile(hFile, headerBuffer, sizeof(headerBuffer), &bytesRead, NULL))
     {
         CloseHandle(hFile);
         return 0;
     }
     CloseHandle(hFile);
-    memcpy(m_header, headerBuffer, 12);
+    memcpy(m_header, headerBuffer, sizeof(m_header));
     return (int)m_header[1];
 fail:
     return 0;
@@ -160,7 +160,7 @@ const char *QUEST_FILE::GetRecordName(int recordIndex)
     hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         goto fail;
-    if (!ReadFile(hFile, headerBuffer, 12, &bytesRead, NULL))
+    if (!ReadFile(hFile, headerBuffer, sizeof(headerBuffer), &bytesRead, NULL))
     {
         CloseHandle(hFile);
         return 0;

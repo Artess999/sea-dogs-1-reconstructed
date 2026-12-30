@@ -59,7 +59,7 @@ int SQUAD_CONTROL::DEL_sco(long engine_id)
             j = index;
             while (j < m_shipCount - 1)
             {
-                memcpy(&m_entries[j], &m_entries[j + 1], 0x658);
+                memcpy(&m_entries[j], &m_entries[j + 1], sizeof(m_entries[j]));
                 ++j;
             }
             --m_shipCount;

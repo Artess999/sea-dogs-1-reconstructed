@@ -106,7 +106,7 @@ BOOL SHIP::Init(void *apiPtr)
         if (idf.Open("resource\\worlds\\goods.idf"))
         {
             char pathBuffer[260];
-            for (int goodsIndex = 0; goodsIndex < 128; ++goodsIndex)
+            for (int goodsIndex = 0; goodsIndex < (int)(sizeof(m_goodsNames) / sizeof(m_goodsNames[0])); ++goodsIndex)
             {
                 const char *goodsName = idf.FindField(goodsIndex, "FileName");
                 if (!goodsName)
@@ -115,7 +115,7 @@ BOOL SHIP::Init(void *apiPtr)
                 FILE *goodsFile = fopen(pathBuffer, "rb");
                 if (goodsFile)
                 {
-                    fread(m_goodsNames[goodsIndex], 0x80, 1, goodsFile);
+                    fread(m_goodsNames[goodsIndex], sizeof(m_goodsNames[goodsIndex]), 1, goodsFile);
                     fclose(goodsFile);
                 }
             }
@@ -174,7 +174,7 @@ long SHIP::Execute(dword delta)
                 if (m_entries[entrySlot].m_type == SHIP_DEF_TYPE_SAIL)
                 {
                     m_api->Send_Message(MSG_ENGINE_EVENT, (dword)m_entries[entrySlot].m_entityId, 0, "ls",
-                                        SAIL_EVENT_SET_DATE, 8, &deadline);
+                                        SAIL_EVENT_SET_DATE, sizeof(deadline), &deadline);
                 }
             }
         }
@@ -360,7 +360,9 @@ int SHIP::AdvancedExecute(dword dtime)
                         {
                             idf.Open("resource\\worlds\\goods.idf");
                             opened = true;
-                            for (int goodsTypeIndex = 0; goodsTypeIndex < 128; ++goodsTypeIndex)
+                            for (int goodsTypeIndex = 0; goodsTypeIndex < (int)(sizeof(player->m_ship.m_goods)
+                                                                                / sizeof(player->m_ship.m_goods[0]));
+                                 ++goodsTypeIndex)
                             {
                                 const char *fieldName = idf.FindField(goodsTypeIndex, "name");
                                 if (!fieldName)
@@ -609,7 +611,7 @@ bool SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
                                 strlen(m_textCritical) + 1, m_textCritical);
         }
 
-        m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_explosionHandle, 0, "s", 12, &pnt);
+        m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_explosionHandle, 0, "s", sizeof(pnt), &pnt);
 
         iam->m_ship.m_crewCur = 0;
         iam->ApplyDamage(3000, SHIP_DAMAGE_HULL);
@@ -670,7 +672,7 @@ bool SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
                         m_api->LinkEntity(src->m_id, tgt->m_id);
 
                         src->m_flags = 0x812;
-                        memset(&src->m_pos.x, 0, 0x18);
+                        memset(&src->m_pos.x, 0, sizeof(src->m_pos) + sizeof(src->m_dir));
 
                         tgt->m_boundsA = CVECTOR(0.0f);
                         tgt->m_boundsB = src->m_boundsB;
@@ -949,7 +951,7 @@ int SHIP::LoadDef()
     }
 
     DWORD bytesRead;
-    ReadFile(file, &m_entryCount, 4u, &bytesRead, 0);
+    ReadFile(file, &m_entryCount, sizeof(m_entryCount), &bytesRead, 0);
     m_cannonId = -1;
     if (m_entries)
         free(m_entries);
@@ -1093,8 +1095,8 @@ int SHIP::LoadDef()
                 cannonType = 2;
             player->GetStat(1);
 
-            m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_cannonId, m_id, "lsslff", rec->m_subtype, 12,
-                                &linkPos[0].f, 12, &linkAxis[0].f, cannonType, 0.3f, 1.0f);
+            m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_cannonId, m_id, "lsslff", rec->m_subtype, sizeof(linkPos),
+                                &linkPos[0].f, sizeof(linkAxis), &linkAxis[0].f, cannonType, 0.3f, 1.0f);
             memset(linkPos, 0, sizeof(linkPos));
             memset(linkAxis, 0, sizeof(linkAxis));
 

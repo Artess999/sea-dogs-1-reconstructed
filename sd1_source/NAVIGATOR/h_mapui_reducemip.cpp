@@ -6,14 +6,14 @@ void NAVIGATOR::ReduceMip(unsigned short *pixels)
     int row, col;
     int i, j;
     const int &column = j;
-    for (i = 0; i < 65024; i += 256)
+    for (i = 0; i < NAVIGATOR_MAP_REDUCE_EXTENT * NAVIGATOR_MAP_GRID_SIZE; i += NAVIGATOR_MAP_GRID_SIZE)
     {
-        for (j = 0; j < 254; ++j)
+        for (j = 0; j < NAVIGATOR_MAP_REDUCE_EXTENT; ++j)
         {
             int block[4];
             for (row = 0; row < 2; ++row)
             {
-                unsigned short *pixelPtr = pixels + (i + column) + row * 256;
+                unsigned short *pixelPtr = pixels + (i + column) + row * NAVIGATOR_MAP_GRID_SIZE;
                 for (col = 0; col < 2; ++col)
                 {
                     block[row * 2 + col] = *pixelPtr++;

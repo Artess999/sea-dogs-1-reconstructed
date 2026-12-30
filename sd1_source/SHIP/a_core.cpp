@@ -64,7 +64,7 @@ LOCALIZED_PATH::~LOCALIZED_PATH()
 
 LOCALIZED_PATH::LOCALIZED_PATH(const char *sub, const char *logic, const char *lang)
 {
-    GetCurrentDirectoryA(0xFFu, m_dir);
+    GetCurrentDirectoryA(sizeof(m_dir) - 1, m_dir);
     strcat(m_dir, "\\");
     if (logic)
         strcat(m_dir, logic);
@@ -110,7 +110,8 @@ void LOCALIZED_PATH::ResolveIni(char *source)
             const char *next = ExtractIniToken(marker, keyName, g_iniHashDelimiter);
             cursor = next;
             returnedString[0] = 0;
-            GetPrivateProfileStringA("main", keyName, g_strIniDefaultValue, returnedString, 0x400u, m_ini);
+            GetPrivateProfileStringA("main", keyName, g_strIniDefaultValue, returnedString, sizeof(returnedString),
+                                     m_ini);
             strcat(destination, returnedString);
             marker = SHIP_FindDelimiter(cursor, "#");
         } while (marker);
@@ -139,7 +140,7 @@ int IDF::Open(const char *fileName)
         goto fail;
     SetFilePointer(fileHandle, 0, 0, 0);
     DWORD bytesRead;
-    if (!ReadFile(m_hFile, &m_header0, 0x0Cu, &bytesRead, 0))
+    if (!ReadFile(m_hFile, &m_header0, sizeof(m_header0) + sizeof(m_recordCount) + sizeof(m_header2), &bytesRead, 0))
         goto fail;
     if (!LoadIndex())
         return 0;
@@ -173,22 +174,22 @@ int IDF::LoadIndex()
         free(m_offsets);
     if (m_keys)
         free(m_keys);
-    m_offsets = (dword *)malloc(4 * m_recordCount);
+    m_offsets = (dword *)malloc(sizeof(dword) * m_recordCount);
     if (!m_offsets)
         return 0;
-    m_keys = (dword *)malloc(4 * m_recordCount);
+    m_keys = (dword *)malloc(sizeof(dword) * m_recordCount);
     if (!m_keys)
         return 0;
 
-    SetFilePointer(m_hFile, 12, 0, 0);
-    int offset = 12;
+    SetFilePointer(m_hFile, sizeof(m_header0) + sizeof(m_recordCount) + sizeof(m_header2), 0, 0);
+    int offset = sizeof(m_header0) + sizeof(m_recordCount) + sizeof(m_header2);
     for (int recordIndex = 0; recordIndex < (int)m_recordCount; ++recordIndex)
     {
         m_offsets[recordIndex] = offset;
         LoadRecord(recordIndex);
         dword fieldCount = m_fieldCount;
         m_keys[recordIndex] = m_fields[0].id;
-        offset += 132 * fieldCount + 4;
+        offset += sizeof(IDF_FIELD) * fieldCount + sizeof(dword);
         SetFilePointer(m_hFile, offset, 0, 0);
     }
     return 1;
@@ -212,7 +213,7 @@ int IDF::LoadRecord(int index)
             {
                 dword fieldCount = m_cache[cacheIndex].fieldCount;
                 m_fieldCount = fieldCount;
-                memcpy(m_fields, m_cache[cacheIndex].fields, 132 * fieldCount);
+                memcpy(m_fields, m_cache[cacheIndex].fields, sizeof(IDF_FIELD) * fieldCount);
                 return 1;
             }
         }
@@ -220,23 +221,23 @@ int IDF::LoadRecord(int index)
 
     SetFilePointer(m_hFile, m_offsets[index], 0, 0);
     DWORD bytesRead;
-    if (!ReadFile(m_hFile, &m_fieldCount, 4u, &bytesRead, 0))
+    if (!ReadFile(m_hFile, &m_fieldCount, sizeof(m_fieldCount), &bytesRead, 0))
         return 0;
-    if (m_fieldCount > 0x20u)
-        m_fieldCount = 32;
-    if (!ReadFile(m_hFile, m_fields, 132 * m_fieldCount, &bytesRead, 0))
+    if (m_fieldCount > (int)(sizeof(m_fields) / sizeof(m_fields[0])))
+        m_fieldCount = (int)(sizeof(m_fields) / sizeof(m_fields[0]));
+    if (!ReadFile(m_hFile, m_fields, sizeof(IDF_FIELD) * m_fieldCount, &bytesRead, 0))
         return 0;
 
     m_currentRecord = index;
     if (m_cacheEnabled)
     {
         m_cache[m_cacheNext].fieldCount = m_fieldCount;
-        memcpy(m_cache[m_cacheNext].fields, m_fields, 132 * m_fieldCount);
+        memcpy(m_cache[m_cacheNext].fields, m_fields, sizeof(IDF_FIELD) * m_fieldCount);
         m_cacheIds[m_cacheNext] = index;
-        if (m_cacheCount < 32)
+        if (m_cacheCount < (int)(sizeof(m_cache) / sizeof(m_cache[0])))
             ++m_cacheCount;
         int nextCacheSlot = ++m_cacheNext;
-        if (nextCacheSlot >= 32)
+        if (nextCacheSlot >= (int)(sizeof(m_cache) / sizeof(m_cache[0])))
             m_cacheNext = 0;
     }
     return 1;
@@ -284,13 +285,13 @@ int PLAYER::TakeGoods(const char *name, int count)
     if (m_goodsNames)
     {
         int index = 0;
-        for (; index < 128; ++index)
+        for (; index < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])); ++index)
         {
             if (!(m_goodsNames[index]))
                 return 0;
             if (!_strcmpi(name, m_goodsNames[index]))
             {
-                if (index < 0 || index >= 128)
+                if (index < 0 || index >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
                     return 0;
                 int have = m_ship.m_goods[index];
                 if (have >= count)
