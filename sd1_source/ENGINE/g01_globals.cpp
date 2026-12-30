@@ -16,7 +16,7 @@ ENGINE_DATA_TABLE g_dataTable;
 ENGINE *lpContext;
 dword g_lightCache;
 LOG_OBJECT *g_logPointer;
-LAYER *g_layerList[0x400];
+LAYER *g_layerList[ENGINE_LAYER_LIST_CAPACITY];
 
 HINSTANCE g_hInstance;
 HWND g_hWnd;

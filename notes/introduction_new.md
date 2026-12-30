@@ -474,3 +474,9 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 
 - Changed source files: `a_intro.cpp`, `b_idf.cpp`, `e_textbox.cpp`, `f_path.cpp`, `h_util.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+
+## P5 named constants
+
+- Touched files: `0_data.cpp`.
+- `g_surfaces` definition uses `UI_SURFACE_CAPACITY` from `ui_globals.h`.

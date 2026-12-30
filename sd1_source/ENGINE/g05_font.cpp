@@ -267,9 +267,9 @@ void ENGINE_FONT_MANAGER::DrawText(int fontIndex, float *rect, const char *text,
         dword oldValues[3];
         float pos[4];
         int i;
-        for (i = 0; i < 3; ++i)
+        for (i = 0; i < (int)(sizeof(states) / sizeof(states[0])); ++i)
             results[i] = lpContext->GetRenderState(states[i], &oldValues[i]);
-        for (i = 0; i < 3; ++i)
+        for (i = 0; i < (int)(sizeof(states) / sizeof(states[0])); ++i)
             lpContext->SetRenderState(states[i], (dword)values[i]);
 
         float x = rect[0];
@@ -284,7 +284,7 @@ void ENGINE_FONT_MANAGER::DrawText(int fontIndex, float *rect, const char *text,
             ++p;
         }
 
-        for (i = 0; i < 3; ++i)
+        for (i = 0; i < (int)(sizeof(states) / sizeof(states[0])); ++i)
         {
             if (!results[i])
                 lpContext->SetRenderState(states[i], oldValues[i]);

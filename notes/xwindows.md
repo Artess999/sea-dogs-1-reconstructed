@@ -261,3 +261,9 @@ Reccmp --nolib: Accuracy **98.42%**, Progress **98.42%**, Implemented **38/38**;
 
 - Changed source files: `b_background.cpp`, `c_list.cpp`, `d_manager.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+
+## P5 named constants
+
+- Touched files: `XWINDOWS.h`, `b_background.cpp`, `c_list.cpp`.
+- `XWINDOWS_CAPACITY` defines row capacity, `XWINDOWS_ITEM_TEXT_CAPACITY = 0x40`, map-cell capacity and widget-item capacity; `m_items` uses `[XWINDOWS_ROW_CAPACITY][XWINDOWS_ITEM_TEXT_CAPACITY]`, and `c_list.cpp` already uses `sizeof(m_items[0])` for text lengths without magic 0x40. J2 face/quad loops use `sizeof`.

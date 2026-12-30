@@ -668,7 +668,7 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
 
     widget = r2d->CreateButton(id, &rc, style, widgetFlags, (UI_NOTIFY)callback, (dword)owner);
     formatDesc->widget = widget;
-    for (i = 0; i < 4; ++i)
+    for (i = 0; i < (int)(sizeof(widget->m_btnSurfaces) / sizeof(widget->m_btnSurfaces[0])); ++i)
     {
         widget->m_btnSurfaces[i] = formatDesc->surfaces[i];
         widget->m_btnColors[i] = (dword)colors[i];

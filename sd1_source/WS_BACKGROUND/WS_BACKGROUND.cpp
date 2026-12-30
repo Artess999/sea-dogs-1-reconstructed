@@ -50,7 +50,7 @@ BOOL WS_BACKGROUND::Init(void *api)
     memset(m_face, 0, sizeof(m_face));
     memset(m_face2, 0, sizeof(m_face2));
 
-    for (int i = 0; i < 6; ++i)
+    for (int i = 0; i < (int)(sizeof(m_face) / sizeof(m_face[0])); ++i)
     {
         m_face[i].color = 0x0FFFFFF;
         m_face[i].back = 0xFF000000;
@@ -332,7 +332,7 @@ void WS_BACKGROUND::QuadInit()
 
     for (int b = 0; b < 8; ++b)
     {
-        for (int i = 0; i < 6; ++i)
+        for (int i = 0; i < (int)(sizeof(m_quad[0]) / sizeof(m_quad[0][0])); ++i)
         {
             m_quad[b][i].color = 0x0FFFFFF;
             m_quad[b][i].back = 0xFF000000;

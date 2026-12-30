@@ -132,13 +132,13 @@ void RansackShipExchange::Create()
     {
         sprintf(buffer, "resource\\TEXTS\\%s\\GOODS\\SHIPS\\%s.nme", g_gameInfo->language,
                 g_worldData->m_ships[ship].m_filename);
-        RansackReadFile(buffer, m_shipNames[ship], 0x40);
+        RansackReadFile(buffer, m_shipNames[ship], RANSACK_SHIP_NAME_READ_CAPACITY);
     }
     for (int shipDesc = 0; shipDesc < g_worldData->m_shipCount; ++shipDesc)
     {
         sprintf(buffer, "resource\\TEXTS\\%s\\GOODS\\SHIPS\\%s.txt", g_gameInfo->language,
                 g_worldData->m_ships[shipDesc].m_filename);
-        RansackReadFile(buffer, m_shipDescriptions[shipDesc], 0x200);
+        RansackReadFile(buffer, m_shipDescriptions[shipDesc], sizeof(m_shipDescriptions[shipDesc]));
     }
 
     m_editHullPercent[0] = (CEdit *)RansackCreateText("ShipExchange", "EditHullPercent", m_backgroundSurface, 0,

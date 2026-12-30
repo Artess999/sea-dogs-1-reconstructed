@@ -531,3 +531,9 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 
 - Changed source files: `b_actor.cpp`, `e_boarding.cpp`, `e_init.cpp`, `g_idf.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+
+## P5 named constants
+
+- Touched files: `b_actor.cpp`, `d_fighter.cpp`, `h_hud.cpp`.
+- J2 loops use `sizeof` for attack/block/parry weights, HUD faces and `m_slotBlock.m_slots`.

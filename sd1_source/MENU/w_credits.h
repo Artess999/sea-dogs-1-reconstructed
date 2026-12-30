@@ -19,7 +19,7 @@ public:
     MENU_KEY_LINE *GetLineAt(int index);
 
     byte m_header[0x104];
-    MENU_KEY_LINE m_lines[0x60];
+    MENU_KEY_LINE m_lines[MENU_KEY_LINE_CAPACITY];
 };
 
 class CreditsWindow : public UI_WINDOW_BASE
@@ -33,9 +33,9 @@ public:
     virtual int Update();
     virtual int MouseMove(int delta);
     virtual int Input(int msg, int wParam, int lParam);
-    UI_FORMAT m_lines[0x200];
+    UI_FORMAT m_lines[MENU_CREDITS_LINE_CAPACITY];
     MENU_UI_SLOT m_buttonSlots[10];
-    MENU_UI_SLOT m_titles[0x40];
+    MENU_UI_SLOT m_titles[MENU_TITLE_SLOT_CAPACITY];
     UI_2D *m_ui2d;
     RECT m_viewRect;
     int m_scrollPause;

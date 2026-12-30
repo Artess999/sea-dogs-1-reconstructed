@@ -131,7 +131,7 @@ BOOL RansackEntity::Init(void *api)
 
     for (int row = 0; row < 32; ++row)
     {
-        for (int col = 0; col < 8; ++col)
+        for (int col = 0; col < (int)(sizeof(g_frameImages[0]) / sizeof(g_frameImages[0][0])); ++col)
         {
             sprintf(frameBuffer, "frames\\%s%d.tga", g_strUpLine[col], row);
             g_frameImages[row][col] = (dword)RansackLoadImage(frameBuffer, g_emptyFramePrefix);
@@ -159,7 +159,7 @@ BOOL RansackEntity::Init(void *api)
     g_scrollDownHot = (dword)RansackLoadImageVariant(Buffer, "-hi.tga", g_pathPrefix);
     g_scrollDownDown = (dword)RansackLoadImageVariant(Buffer, "-down.tga", g_pathPrefix);
 
-    for (int slider = 0; slider < 3; ++slider)
+    for (int slider = 0; slider < (int)(sizeof(g_sliderImages) / sizeof(g_sliderImages[0])); ++slider)
     {
         sprintf(Buffer, "scroll_polzun%d", slider);
         g_sliderImages[slider] = (dword)RansackLoadImage(g_ransackPath->GetKey("Common", Buffer), g_pathPrefix);

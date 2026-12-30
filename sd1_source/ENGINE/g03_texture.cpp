@@ -208,7 +208,7 @@ int ENGINE::CreateTexture(char *fname)
 
 void ENGINE::ReleaseLostTextures()
 {
-    for (int j = 0; j < 8; ++j)
+    for (int j = 0; j < (int)(sizeof(m_textureStages) / sizeof(m_textureStages[0])); ++j)
         m_textureStages[j] = INVALID_TEXTURE;
     for (int i = 0; i < (int)(sizeof(m_textureSlots) / sizeof(m_textureSlots[0])); ++i)
     {

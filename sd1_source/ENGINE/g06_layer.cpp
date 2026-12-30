@@ -227,5 +227,5 @@ dword g_globalVars1[4];
 dword g_soundVarsA[3];
 dword g_soundVarsB[3];
 ENGINE_MESSAGE_BUFFER g_defaultMessage;
-word g_screenSaveBuffer[0x800];
+word g_screenSaveBuffer[ENGINE_SCREEN_SAVE_CAPACITY];
 float g_f_negOne = -1.0f;

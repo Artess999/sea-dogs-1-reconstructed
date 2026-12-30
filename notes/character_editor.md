@@ -328,3 +328,9 @@ only.
 ## Batch H6 boundary-helper residues (O3)
 
 - `entity_data.cpp`: same attempted `PlayerSaveWrite`/`PlayerSaveRead` cursor helper in `PLAYER::SerializeData`/`DeserializeData` as `CORE/d_player.cpp`; it dropped `SerializeData` 1.0 -> 0.903226 and `DeserializeData` 1.0 -> 0.783784, so reverted. All CHARACTER_EDITOR rows unchanged vs `baseline-batchH6`.
+
+
+## P5 named constants
+
+- Touched files: `CHARACTER_EDITOR.cpp`, `CHARACTER_EDITOR.h`.
+- `m_name` uses `MAX_PATH`; `m_values[21][0x104]` stays an edit-field capacity. J2 loops over `g_characterData.m_block.m_stats`, `g_ranks` and stats use `sizeof`.

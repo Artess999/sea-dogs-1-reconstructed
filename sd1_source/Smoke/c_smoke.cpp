@@ -11,7 +11,7 @@ CSmoke::CSmoke()
     m_fade = 0.0f;
     m_size = 0.3f;
     m_elapsed = 0.0f;
-    for (int particleIndex = 0; particleIndex < 32; ++particleIndex)
+    for (int particleIndex = 0; particleIndex < (int)(sizeof(m_particles) / sizeof(m_particles[0])); ++particleIndex)
         m_particles[particleIndex].life = 1.0f;
     m_active = 0;
 }
@@ -52,7 +52,7 @@ void CSmoke::Init(float x, float y, float z, int duration, float *matrix, long f
     m_duration = (float)duration;
     m_invDuration = 1.0f / m_duration;
 
-    for (int particleIndex = 0; particleIndex < 32; ++particleIndex)
+    for (int particleIndex = 0; particleIndex < (int)(sizeof(m_particles) / sizeof(m_particles[0])); ++particleIndex)
         m_particles[particleIndex].life = 1.0f;
 
     if (flags & 0x100)
@@ -80,7 +80,7 @@ void CSmoke::Update(dword delta, float angle, float radius)
         return;
     }
 
-    for (int particleIndex = 0; particleIndex < 32; ++particleIndex)
+    for (int particleIndex = 0; particleIndex < (int)(sizeof(m_particles) / sizeof(m_particles[0])); ++particleIndex)
     {
         if (m_particles[particleIndex].life < 1.0f)
         {
@@ -114,7 +114,7 @@ void CSmoke::Update(dword delta, float angle, float radius)
     if (m_worldY > -0.01f)
     {
         unsigned int particleIndex = 0;
-        while (m_spawnAccum > 500 && particleIndex < 32)
+        while (m_spawnAccum > 500 && particleIndex < (int)(sizeof(m_particles) / sizeof(m_particles[0])))
         {
             if (m_particles[particleIndex].life >= 1.0f)
             {
@@ -152,7 +152,7 @@ void CSmoke::Draw(SERVICE *service)
     service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_CLAMP);
 
     int lastRenderState = -1;
-    for (int particleIndex = 0; particleIndex < 32; ++particleIndex)
+    for (int particleIndex = 0; particleIndex < (int)(sizeof(m_particles) / sizeof(m_particles[0])); ++particleIndex)
     {
         if (m_particles[particleIndex].life < 1.0f)
         {

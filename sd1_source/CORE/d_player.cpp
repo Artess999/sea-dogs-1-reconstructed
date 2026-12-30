@@ -164,7 +164,7 @@ int PLAYER::AddChild(PLAYER *child)
     if (!child)
         return 3;
     int slot = 1;
-    while (slot < 8)
+    while (slot < (int)(sizeof(m_children) / sizeof(m_children[0])))
     {
         if (!m_children[slot])
         {
@@ -183,7 +183,7 @@ int PLAYER::AddChild(PLAYER *child)
 int PLAYER::RemoveChild(PLAYER *child)
 {
     int idx = 1;
-    while (idx < 8)
+    while (idx < (int)(sizeof(m_children) / sizeof(m_children[0])))
     {
         if (m_children[idx] == child)
         {
@@ -405,7 +405,7 @@ int PLAYER::RemoveChildSlot(PLAYER *other)
 
 int PLAYER::FindChildSlot(PLAYER *other)
 {
-    for (int idx = 0; idx < 6; ++idx)
+    for (int idx = 0; idx < (int)(sizeof(m_slotBlock.m_slots) / sizeof(m_slotBlock.m_slots[0])); ++idx)
     {
         if (m_slotBlock.m_slots[idx] == other)
             return idx;

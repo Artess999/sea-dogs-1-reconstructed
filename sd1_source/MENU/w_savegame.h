@@ -61,7 +61,7 @@ public:
     char m_overwriteText[0x200];
     char m_overNameText[0x200];
     MENU_UI_SLOT m_buttonSlots[5];
-    MENU_UI_SLOT m_titles[0x40];
+    MENU_UI_SLOT m_titles[MENU_TITLE_SLOT_CAPACITY];
     UI_2D *m_ui2d;
     dword m_lastClickTick;
 };

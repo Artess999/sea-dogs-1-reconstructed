@@ -81,7 +81,7 @@ extern char g_emptyGoodsPrefix[4];
 
 extern dword g_frameImages[32][8];
 extern dword g_decorImages[10][8];
-extern char g_surfacePathCache[0x400][128];
+extern char g_surfacePathCache[UI_TRACKED_SURFACE_CAPACITY][UI_SURFACE_PATH_CAPACITY];
 
 #include "player_types.h"
 #include "RANSACK_strings.h"

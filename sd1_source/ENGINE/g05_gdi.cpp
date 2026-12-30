@@ -211,7 +211,7 @@ FontTexturePage::FontTexturePage()
     m_clipEnabled = 0;
     m_refCount = 0;
 
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < (int)(sizeof(m_textureHandle) / sizeof(m_textureHandle[0])); ++i)
     {
         m_textureHandle[i] = INVALID_TEXTURE;
         m_textureBuffer[i] = INVALID_TEXTURE;
@@ -227,7 +227,7 @@ FontTexturePage::FontTexturePage()
 
 FontTexturePage::~FontTexturePage()
 {
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < (int)(sizeof(m_textureBuffer) / sizeof(m_textureBuffer[0])); ++i)
     {
         if (m_textureBuffer[i] >= 0)
             lpContext->FreeTexture(m_textureBuffer[i]);
@@ -241,7 +241,7 @@ void FontTexturePage::AttachDevice(IDirect3DDevice3 *device)
     memset(m_glyphs, 0, sizeof(m_glyphs));
     memset(m_vertices, 0, sizeof(m_vertices));
 
-    for (int i = 0; i < 6; ++i)
+    for (int i = 0; i < (int)(sizeof(m_vertices) / sizeof(m_vertices[0])); ++i)
     {
         m_vertices[i].m_rhw = 0.5f;
         m_vertices[i].m_z = 0.9999899864196777f;
@@ -553,7 +553,7 @@ int FontTexturePage::Draw(int x, int y, byte *text)
     DWORD oldStageStates[7];
 
     int i;
-    for (i = 0; i < 6; ++i)
+    for (i = 0; i < (int)(sizeof(s_renderStates) / sizeof(s_renderStates[0])); ++i)
     {
         m_device->lpVtbl->GetRenderState(m_device, s_renderStates[i], &oldRenderStates[i]);
     }
@@ -563,7 +563,7 @@ int FontTexturePage::Draw(int x, int y, byte *text)
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ALPHABLENDENABLE, 1);
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ZENABLE, 0);
 
-    for (i = 0; i < 7; ++i)
+    for (i = 0; i < (int)(sizeof(s_stageStates) / sizeof(s_stageStates[0])); ++i)
     {
         m_device->lpVtbl->GetTextureStageState(m_device, 0, s_stageStates[i], &oldStageStates[i]);
     }
@@ -581,11 +581,11 @@ int FontTexturePage::Draw(int x, int y, byte *text)
         ++text;
     }
 
-    for (i = 0; i < 7; ++i)
+    for (i = 0; i < (int)(sizeof(s_stageStates) / sizeof(s_stageStates[0])); ++i)
     {
         m_device->lpVtbl->SetTextureStageState(m_device, 0, s_stageStates[i], oldStageStates[i]);
     }
-    for (i = 0; i < 6; ++i)
+    for (i = 0; i < (int)(sizeof(s_renderStates) / sizeof(s_renderStates[0])); ++i)
     {
         m_device->lpVtbl->SetRenderState(m_device, s_renderStates[i], oldRenderStates[i]);
     }

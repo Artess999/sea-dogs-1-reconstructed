@@ -10,7 +10,8 @@ int PLAYER::GetSkill(int index)
         return 1;
 
     dword sum = m_block.m_stats[index];
-    for (int linkedIndex = 0; linkedIndex < 6; ++linkedIndex)
+    for (int linkedIndex = 0; linkedIndex < (int)(sizeof(m_slotBlock.m_slots) / sizeof(m_slotBlock.m_slots[0]));
+         ++linkedIndex)
     {
         PLAYER *linkedFort = m_slotBlock.m_slots[linkedIndex];
         if (linkedFort)

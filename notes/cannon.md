@@ -479,3 +479,9 @@ Reccmp --nolib: Accuracy **98.91%**, Progress **98.91%**, Implemented **70/70**;
 
 - Changed source files: `a_idf.cpp`, `c_cannon.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+
+## P5 named constants
+
+- Touched files: `c_cannon.cpp`, `d_actions.cpp`, `e_fire.cpp`.
+- Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.

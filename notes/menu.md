@@ -358,3 +358,11 @@ Reccmp --nolib: Accuracy **99.89%**, Progress **99.89%**, Implemented **241/241*
 
 - `ui_helpers.cpp`: `SaveSurfaceAsTga` row cursor is already typed `word *` over the 16bpp surface; no change needed (the row pointer is also passed to `UnlockSprite`).
 - `path_2d.cpp`/`ui_controls.cpp`: string scanning already uses `FindLayoutToken` and `SplitTemplateToken` helpers; the duplicated `$`-expansion blocks and pointer compare in `FindLayoutToken` match the reference form and were left unchanged. All MENU rows unchanged vs `baseline-batchH6`.
+
+
+## P5 named constants
+
+- Touched files: `0_globals.cpp`, `MENU.h`, `w_credits.h`, `w_loadgame.h`, `w_savegame.h`, `window_controls.cpp`, `window_credits.cpp`, `window_loadgame.cpp`, `window_savegame.cpp`.
+- `MENU.h` capacity constants are macros, not an enum: the enum form shifted the `ParseTextFormat` register tie-break. `Ui_globals.h` surface/path cache capacities drive `g_surfacePathCache` (`UI_TRACKED_SURFACE_CAPACITY` rows, `UI_SURFACE_PATH_CAPACITY` = 128 bytes per row) and `g_trackedSurfaces`.
+- Path-cache check: `LoadImageCached` builds into `char path[256]` then `strcpy` into a 128-byte cache row with no explicit clamp; reference behavior is preserved (call literals are shorter) and the boundary is noted as an original unclamped copy.
+- J2 `window_controls` group loops use `sizeof(m_groups)`; `m_lines`/`m_titles` declarations use the shared capacities.

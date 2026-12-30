@@ -361,3 +361,9 @@ Reccmp --nolib: Accuracy **99.99%**, Progress **99.99%**, Implemented **86/86**;
 
 - Changed source files: `SAIL.h`, `a_sail.cpp`, `b_mesh.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+
+## P5 named constants
+
+- Touched files: `SAIL.h`, `b_mesh.cpp`.
+- `SAIL.h` adds `SAIL_MESH_CAPACITY` for LOD0 (25 vertices / 32 faces / 8 / 2) and LOD1 (15 vertices / 16 faces) storage and `m_target`; `b_mesh.cpp` counts, loops, `Block` guard and face-color loops use the constants. `Block` keeps `index > SAIL_MESH_LOD1_FACE_COUNT - 1` so the reference compare form stays exact. `0xFFFFFF` colors and vertex/face indices are left as reference data.

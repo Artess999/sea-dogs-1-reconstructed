@@ -332,3 +332,9 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 
 - `quest_file.cpp`: added `QuestReadRecordHeader`/`QuestSkipRecordData` cursor helpers for the 12-byte header + `QUEST_RECORD` + payload format; `ReplaceRecord` uses them, `DeleteRecord` and `LoadRecord` use `sizeof(fileHeader)` instead of literal `12`. `DeleteRecord` keeps its duplicated header/payload statements because sharing the helper regressed 0.907760 -> 0.885965. All QUEST_EDITOR rows unchanged vs `baseline-batchH6` (`ReplaceRecord` 0.876791, `DeleteRecord` 0.907760).
 - `quest_ui.cpp` parser already uses `ReadDword`/`sizeof(dword)`/`sizeof(AREA_INFO)` after Batch I; no raw cursor remains there.
+
+
+## P5 named constants
+
+- Touched files: `quest_ui.cpp`.
+- J1 table loops use `sizeof` on `g_questTypes`, `g_types` and `g_ranks`; `quest_file.h` path buffers use `MAX_PATH`.

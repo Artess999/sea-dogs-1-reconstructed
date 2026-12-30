@@ -74,7 +74,7 @@ BOOL FIRE::Init(void *api)
     m_timer = 0x2710;
     m_spawnFraction = 0.0f;
 
-    for (dword i = 0; i < 50; ++i)
+    for (dword i = 0; i < (int)(sizeof(m_particles) / sizeof(m_particles[0])); ++i)
     {
         m_particles[i].lifetime = 1;
         m_particles[i].age = 2;
@@ -183,7 +183,7 @@ long FIRE::Execute(dword delta)
 
         for (long i = 0; i < spawnCount; ++i)
         {
-            for (long slot = 0; slot < 50; ++slot)
+            for (long slot = 0; slot < (int)(sizeof(m_particles) / sizeof(m_particles[0])); ++slot)
             {
                 if (m_particles[slot].lifeRatio >= 1.0f)
                 {

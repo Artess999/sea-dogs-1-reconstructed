@@ -172,9 +172,9 @@ char *ENGINE::LoadSprite(int *outIndex, const char *fileName)
     g_server.NotifyExclusiveLayer();
 
     int index = 0;
-    while (index < 0x400 && m_sprites[index] != 0)
+    while (index < ENGINE_SPRITE_CAPACITY && m_sprites[index] != 0)
         ++index;
-    if (index == 0x400)
+    if (index == ENGINE_SPRITE_CAPACITY)
     {
         if (outIndex != 0)
             *outIndex = -1234;
@@ -333,9 +333,9 @@ char *ENGINE::LoadSprite(int *outIndex, const char *fileName)
 char *ENGINE::CreateSprite(int *outIndex, const RECT *rect)
 {
     int index = 0;
-    while (index < 0x400 && m_sprites[index] != 0)
+    while (index < ENGINE_SPRITE_CAPACITY && m_sprites[index] != 0)
         ++index;
-    if (index == 0x400)
+    if (index == ENGINE_SPRITE_CAPACITY)
     {
         if (outIndex != 0)
             *outIndex = -1234;
@@ -377,7 +377,7 @@ char *ENGINE::CreateSprite(int *outIndex, const RECT *rect)
 
 void ENGINE::SetSpriteSystemLocked(int index, int locked)
 {
-    if (index < 0 || index >= 0x400)
+    if (index < 0 || index >= ENGINE_SPRITE_CAPACITY)
         return;
     if (m_sprites[index] == 0)
         return;
@@ -389,7 +389,7 @@ void ENGINE::SetSpriteSystemLocked(int index, int locked)
 
 void ENGINE::ReleaseSprite(int index)
 {
-    if (index < 0 || index >= 0x400)
+    if (index < 0 || index >= ENGINE_SPRITE_CAPACITY)
         return;
     if (m_sprites[index] == 0)
         return;
@@ -414,7 +414,7 @@ RECT *ENGINE::GetSpriteRect(RECT *outRect, int index)
     rc.top = 0;
     rc.right = 1;
     rc.bottom = 1;
-    if (index < 0 || index >= 0x400)
+    if (index < 0 || index >= ENGINE_SPRITE_CAPACITY)
     {
         *outRect = rc;
         return outRect;
@@ -449,7 +449,7 @@ RECT *ENGINE::GetSpriteRect(RECT *outRect, int index)
 
 int ENGINE::GetSpriteLineSize(int index)
 {
-    if (index < 0 || index >= 0x400)
+    if (index < 0 || index >= ENGINE_SPRITE_CAPACITY)
         return 0;
     if (m_sprites[index] == 0)
         return 0;
@@ -465,7 +465,7 @@ int ENGINE::GetSpriteLineSize(int index)
 
 void ENGINE::DrawSpriteProjected(int index, float leftFrac, float topFrac, float rightFrac, int flags)
 {
-    if (index < 0 || index >= 0x400)
+    if (index < 0 || index >= ENGINE_SPRITE_CAPACITY)
         return;
     if (m_sprites[index] == 0)
         return;
@@ -503,11 +503,11 @@ void ENGINE::DrawSpriteProjected(int index, float leftFrac, float topFrac, float
 
 void ENGINE::DrawSpriteBlend(int destId, int srcId, RECT *destRect, RECT *srcRect, int flags)
 {
-    if (destId >= 0x400)
+    if (destId >= ENGINE_SPRITE_CAPACITY)
         return;
     if (destId >= 0 && m_sprites[destId] == 0)
         return;
-    if (srcId >= 0x400)
+    if (srcId >= ENGINE_SPRITE_CAPACITY)
         return;
     if (srcId >= 0 && m_sprites[srcId] == 0)
         return;
@@ -547,7 +547,7 @@ void ENGINE::DrawSpriteBlend(int destId, int srcId, RECT *destRect, RECT *srcRec
 
 void ENGINE::DrawSpriteClipped(int srcId, RECT *destRect, RECT *srcRect, dword flags)
 {
-    if (srcId < 0 || srcId >= 0x400 || m_sprites[srcId] == 0)
+    if (srcId < 0 || srcId >= ENGINE_SPRITE_CAPACITY || m_sprites[srcId] == 0)
         return;
 
     RECT srcCopy;
@@ -817,7 +817,7 @@ int ENGINE::FillSprite(int index, dword color)
     DDBLTFX fx;
     fx.dwSize = sizeof(DDBLTFX);
     fx.dwFillColor = color;
-    if (index < 0x400)
+    if (index < ENGINE_SPRITE_CAPACITY)
     {
         IDirectDrawSurface4 *surface;
         if (index < 0)
@@ -833,7 +833,7 @@ void *ENGINE::SpriteLock(long id)
 {
     try
     {
-        if (id < -1 || id >= 0x400)
+        if (id < -1 || id >= ENGINE_SPRITE_CAPACITY)
             return 0;
         if (id >= 0 && m_sprites[id] == 0)
             return 0;
@@ -880,7 +880,7 @@ void *ENGINE::SpriteLock(long id)
 int ENGINE::UnlockSprite(int index, int)
 {
     int result = index;
-    if (index < -1 || index >= 0x400)
+    if (index < -1 || index >= ENGINE_SPRITE_CAPACITY)
         return result;
     if (index >= 0 && m_sprites[index] == 0)
         return result;
@@ -959,7 +959,7 @@ void ENGINE::SetProjection(float fov, float width, float height, float centerX, 
 char *ENGINE::LoadTexture(const char *fileName, int *outIndex)
 {
     int index = 0;
-    while (index < 0x800 && m_textures[index].m_pixels != 0)
+    while (index < ENGINE_TEXTURE_CAPACITY && m_textures[index].m_pixels != 0)
         ++index;
 
     char path[256];
@@ -1045,7 +1045,7 @@ int ENGINE::GetRenderState(int state, dword *out)
 
 int ENGINE::ReleaseSpriteDC(int index, HDC hdc)
 {
-    if (index < -1 || index >= 0x400)
+    if (index < -1 || index >= ENGINE_SPRITE_CAPACITY)
         return index;
 
     IDirectDrawSurface4 *surface = (IDirectDrawSurface4 *)m_sprites[index];
@@ -1056,7 +1056,7 @@ int ENGINE::ReleaseSpriteDC(int index, HDC hdc)
 
 void *ENGINE::GetSpriteDC(int index)
 {
-    if (index < -1 || index >= 0x400)
+    if (index < -1 || index >= ENGINE_SPRITE_CAPACITY)
         return 0;
 
     HDC hdc;

@@ -315,3 +315,9 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 
 Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **25/25**; rows vs `baseline-batchG`: no score regression.
 - `DAMAGE::ProcessMessage` restored by reference-returning `PeekWord` and the typed cursor pointer forms; the 4-byte temporary EH spill disappears. Row matches baseline.
+
+
+## P5 named constants
+
+- Touched files: `b_damage.cpp`.
+- Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.

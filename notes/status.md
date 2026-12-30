@@ -1971,3 +1971,11 @@ Reccmp --nolib: Accuracy **99.97%**, Progress **99.97%**, Implemented **229/229*
 - Changed source files: `0_globals.cpp`, `STATUS.h`, `a_idf.cpp`, `c_logbook.cpp`, `i_create.cpp`, `s_chest.cpp`, `s_goods.cpp`, `s_ship.cpp`, `s_stuff.cpp`, `u_control.cpp`, `u_font.cpp`, `u_path.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 - I6 UM-01: LoadTextureName/LoadCachedImage (`0x10012c90`/`0x10012d40`) zero 253 bytes from `buffer+2`/`key+2`; replaced with `sizeof(...) - sizeof(prefix) - 1` and `sizeof(prefix)` (same reference behavior).
+
+
+## P5 named constants
+
+- Touched files: `0_globals.cpp`, `STATUS.h`, `a_idf.cpp`, `c_logbook.cpp`, `i_create.cpp`, `p_player.cpp`, `s_goods.cpp`, `s_ship.cpp`, `s_ship.h`, `s_status.cpp`, `s_stuff.cpp`, `z_late.cpp`.
+- `g_surfaces` uses the `UI_SURFACE_CAPACITY` macro from `ui_globals.h` (macro preserved baseline codegen for `STATUS_CreateLabel`). J2 loops use `sizeof` on `m_labels`, `m_surfaces`, `m_buttons`, `m_weapons`, `m_deckcannons`, `m_children`, `m_slotBlock.m_slots` and `m_goodIndexList` (32 entries; `g_player->m_ship.m_goods` is 128 and was deliberately not used as the bound).
+- `g_cacheNames` declaration/definition in `STATUS.h`/`0_globals.cpp` use `[UI_SURFACE_CAPACITY][UI_SURFACE_PATH_CAPACITY]` (0x400 x 128, same surface cache contract as `g_surfaces`). `STATUS.h` includes `ui_globals.h`. `LoadCachedImage` builds `char key[256]` then `strcpy`s into a 128-byte cache row with no clamp; reference behavior preserved and the boundary is noted like `g_surfacePathCache`.
+- `CSShip::m_shipDesc` uses `STATUS_SHIP_CAPACITY` (64 rows matching `GAME_DATA::m_ships[64]`, 0x200 description width); `s_ship.cpp` `LoadTextFromFile` uses `sizeof(m_shipDesc[iShipDesc])` (0x200), same contract as TOWN/RANSACK ship descriptions.

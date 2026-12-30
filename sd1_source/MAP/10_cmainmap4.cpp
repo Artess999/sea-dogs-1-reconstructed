@@ -82,13 +82,13 @@ void CMainMap::OpenIsland(long i, long cell)
 int CMainMap::CalculateCrewSalary()
 {
     int total = g_player->m_ship.m_crewCur * 5;
-    for (int i = 0; i < 6; ++i)
+    for (int i = 0; i < (int)(sizeof(g_player->m_slotBlock.m_slots) / sizeof(g_player->m_slotBlock.m_slots[0])); ++i)
     {
         PLAYER *sub = g_player->m_slotBlock.m_slots[i];
         if (sub)
             total += sub->m_profile.m_items[0];
     }
-    for (int j = 0; j < 8; ++j)
+    for (int j = 0; j < (int)(sizeof(g_player->m_children) / sizeof(g_player->m_children[0])); ++j)
     {
         PLAYER *sub = g_player->m_children[j];
         if (sub && sub->m_slotBlock.m_slot == 0)

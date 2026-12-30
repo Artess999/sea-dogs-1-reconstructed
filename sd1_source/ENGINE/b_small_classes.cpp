@@ -66,7 +66,7 @@ ENGINE_FONT_MANAGER::ENGINE_FONT_MANAGER()
     memset(m_fonts, 0, sizeof(m_fonts));
     memset(&m_clipRect, 0, sizeof(m_clipRect));
     memset(m_vertices, 0, sizeof(m_vertices));
-    for (int i = 0; i < 6; ++i)
+    for (int i = 0; i < (int)(sizeof(m_vertices) / sizeof(m_vertices[0])); ++i)
     {
         m_vertices[i].m_diffuse = 0x00FFFFFF;
         m_vertices[i].m_specular = 0xFF000000;

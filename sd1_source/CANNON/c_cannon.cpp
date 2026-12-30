@@ -285,7 +285,7 @@ long CANNON::Execute(dword dtime)
                                      + (1.0f - (float)m_ship->m_ship.m_crewCur / m_ship->m_ship.m_minCrew) + 1.0f;
                 int reloadDelay = (int)(reloadFactor * m_weaponTypes[m_ship->m_ship.m_weaponIndex].reloadTime);
                 int changed = 0;
-                for (int side = 0; side < 5; ++side)
+                for (int side = 0; side < (int)(sizeof(m_borts) / sizeof(m_borts[0])); ++side)
                 {
                     if (reloadDelay != m_borts[side].m_reloadTime)
                     {
@@ -341,7 +341,7 @@ long CANNON::Execute(dword dtime)
                 (dword)m_api->Send_Message(MSG_FORT_CANNON_GET_SHOTS, m_fortCannonId, 0, "l", &m_fortShots);
         }
         m_aimTargetId = -1;
-        for (int lampId = 0; lampId < 4; ++lampId)
+        for (int lampId = 0; lampId < (int)(sizeof(m_lights) / sizeof(m_lights[0])); ++lampId)
             m_lights[lampId].Update(dtime);
 
         if (m_manualAim && m_ship)
@@ -466,7 +466,7 @@ long CANNON::Execute(dword dtime)
 
         int ammo = m_ship->GetItemCount(m_ship->m_ship.m_ammoName);
         int finished = 0;
-        for (i = 0; i < 5; ++i)
+        for (i = 0; i < (int)(sizeof(m_borts) / sizeof(m_borts[0])); ++i)
         {
             m_ship->m_borts[i].m_progress =
                 1.0f - (float)m_borts[i].m_reloadTimer / ((float)m_borts[i].m_reloadTime - m_reloadReduction);
@@ -556,7 +556,7 @@ long CANNON::Execute(dword dtime)
             if (m_autoFireTimer < 0)
             {
                 m_autoFireTimer = rand() % 1000 + 700;
-                for (i = 0; i < 5; ++i)
+                for (i = 0; i < (int)(sizeof(m_borts) / sizeof(m_borts[0])); ++i)
                     m_borts[i].m_targetDistance = 100000.0f;
                 Fire();
             }

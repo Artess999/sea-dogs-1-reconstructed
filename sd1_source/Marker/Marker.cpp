@@ -25,7 +25,7 @@ BOOL MARKER::Init(void *api)
     if (!m_service)
         return 0;
 
-    for (dword entryIndex = 0; entryIndex < 16; ++entryIndex)
+    for (dword entryIndex = 0; entryIndex < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++entryIndex)
     {
         m_entries[entryIndex].m_api = m_api;
         m_entries[entryIndex].m_service = m_service;
@@ -47,17 +47,17 @@ long MARKER::ProcessMessage(LPBYTE pData)
 
         if (spawnFlag)
         {
-            for (entryIndex = 0; entryIndex < 16; ++entryIndex)
+            for (entryIndex = 0; entryIndex < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++entryIndex)
                 m_entries[entryIndex].Kill();
 
-            for (entryIndex = 0; entryIndex < 16; ++entryIndex)
+            for (entryIndex = 0; entryIndex < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++entryIndex)
                 if (targetId == m_entries[entryIndex].m_target)
                 {
                     m_entries[entryIndex].Spawn(targetId);
                     return 0;
                 }
 
-            for (entryIndex = 0; entryIndex < 16; ++entryIndex)
+            for (entryIndex = 0; entryIndex < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++entryIndex)
                 if (m_entries[entryIndex].m_dead)
                 {
                     m_entries[entryIndex].Spawn(targetId);
@@ -66,13 +66,13 @@ long MARKER::ProcessMessage(LPBYTE pData)
         }
         else if (targetId != -1)
         {
-            for (entryIndex = 0; entryIndex < 16; ++entryIndex)
+            for (entryIndex = 0; entryIndex < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++entryIndex)
                 if (targetId == m_entries[entryIndex].m_target)
                     m_entries[entryIndex].Kill();
         }
         else
         {
-            for (entryIndex = 0; entryIndex < 16; ++entryIndex)
+            for (entryIndex = 0; entryIndex < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++entryIndex)
                 m_entries[entryIndex].Kill();
         }
     }
@@ -93,7 +93,7 @@ long MARKER::Realize(dword deltaMs, long mode)
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
     m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
 
-    for (dword entryIndex = 0; entryIndex < 16; ++entryIndex)
+    for (dword entryIndex = 0; entryIndex < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++entryIndex)
         m_entries[entryIndex].Realize(step);
 
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);

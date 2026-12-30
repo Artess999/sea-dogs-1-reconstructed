@@ -173,7 +173,9 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
                     for (int j = 0; j < rand() % 3; ++j)
                     {
                         int shipFlag = rand() % 2;
-                        for (int slotIndex = 0; slotIndex < 24; ++slotIndex)
+                        for (int slotIndex = 0; slotIndex < (int)(sizeof(m_map.m_skyEvent.m_shipSlots[0])
+                                                                  / sizeof(m_map.m_skyEvent.m_shipSlots[0][0]));
+                             ++slotIndex)
                         {
                             if (m_map.m_skyEvent.m_shipSlots[nationSlot][slotIndex] < 0)
                             {
@@ -186,7 +188,9 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
                     }
                     for (int k = 0; k < rand() % 4; ++k)
                     {
-                        for (int slotIndex = 0; slotIndex < 24; ++slotIndex)
+                        for (int slotIndex = 0; slotIndex < (int)(sizeof(m_map.m_skyEvent.m_shipSlots[0])
+                                                                  / sizeof(m_map.m_skyEvent.m_shipSlots[0][0]));
+                             ++slotIndex)
                         {
                             if (m_map.m_skyEvent.m_shipSlots[nationSlot][slotIndex] < 0)
                             {

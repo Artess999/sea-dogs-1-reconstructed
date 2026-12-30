@@ -39,7 +39,7 @@ public:
     VAPI *m_api;
     void *m_extra;
     SERVICE *m_world;
-    char m_name[0x104];
+    char m_name[MAX_PATH];
     long m_hmenu;
     long m_charList;
     long m_model;

@@ -128,7 +128,7 @@ extern SERVER g_server;
 
 class ENGINE_ENTITY;
 
-extern LAYER *g_layerList[0x400];
+extern LAYER *g_layerList[ENGINE_LAYER_LIST_CAPACITY];
 
 struct GeometryGroup;
 

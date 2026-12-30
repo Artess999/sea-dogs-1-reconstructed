@@ -394,7 +394,7 @@ int ACTION_EDITOR::BuildMenu()
     wsprintfA(g_fileName, " [ %s ] ", m_name);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_hmenu, -1, "s", strlen(g_fileName) + 1, g_fileName);
 
-    for (int menuIndex = 0; menuIndex < 4; ++menuIndex)
+    for (int menuIndex = 0; menuIndex < (int)(sizeof(g_menuStrings) / sizeof(g_menuStrings[0])); ++menuIndex)
     {
         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_hmenu, -1, "s",
                                       strlen(g_menuStrings[menuIndex]) + 1, g_menuStrings[menuIndex]);
@@ -572,7 +572,7 @@ int ACTION_EDITOR::BuildCommands()
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 
     dword addResult = 0;
-    for (int commandIndex = 0; commandIndex < 13; ++commandIndex)
+    for (int commandIndex = 0; commandIndex < (int)(sizeof(g_commands) / sizeof(g_commands[0])); ++commandIndex)
     {
         addResult = (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s",
                                                   strlen(g_commands[commandIndex]) + 1, g_commands[commandIndex]);
@@ -593,7 +593,7 @@ int ACTION_EDITOR::BuildObjects()
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("Object") + 1, "Object");
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 
-    for (int typeIndex = 0; typeIndex < 26; ++typeIndex)
+    for (int typeIndex = 0; typeIndex < (int)(sizeof(g_types) / sizeof(g_types[0])); ++typeIndex)
     {
         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s",
                                       strlen(g_types[typeIndex].name) + 1, g_types[typeIndex].name);

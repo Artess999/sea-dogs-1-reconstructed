@@ -40,6 +40,11 @@ enum SQUAD_ACTION
     SQUAD_ACTION_COUNT = 4
 };
 
+enum SQUAD_CAPACITY
+{
+    SQUAD_TEXT_CAPACITY = 0x80
+};
+
 struct SQC_ICON_BAR
 {
     int m_topOffset;
@@ -284,8 +289,8 @@ public:
 
 extern char g_textBuffer[0x104];
 extern char g_iniDefaultString[12];
-extern char g_actionText[4][0x80];
-extern char g_commandText[5][0x80];
+extern char g_actionText[SQUAD_ACTION_COUNT][SQUAD_TEXT_CAPACITY];
+extern char g_commandText[SQUAD_COMMAND_COUNT][SQUAD_TEXT_CAPACITY];
 extern char g_pathPrefix[4];
 extern char g_pathSuffix[0x10];
 extern char *g_monthNames[12];

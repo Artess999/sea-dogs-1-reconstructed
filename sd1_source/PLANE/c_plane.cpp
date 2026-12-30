@@ -47,7 +47,7 @@ BOOL PLANE::Init(void *api)
     m_api->SetEvent(1, m_id, ENGINE_EVENT_ENTITY_DELETED, 15, 4);
 
     memset(m_records, 0, sizeof(m_records));
-    for (i = 0; i < 48; ++i)
+    for (i = 0; i < (int)(sizeof(m_records) / sizeof(m_records[0])); ++i)
     {
         m_records[i].m_order = -1;
         m_records[i].m_id = -1;
@@ -74,7 +74,7 @@ BOOL PLANE::Init(void *api)
     if (cannonsFile.Open("resource\\worlds\\Cannons.idf") && goodsFile.Open("resource\\worlds\\goods.idf"))
     {
         char cannonNames[3][32] = {"Demi-culverins", "Culverins", "Demi-cannons"};
-        for (i = 0; i < 3; ++i)
+        for (i = 0; i < (int)(sizeof(m_cannons) / sizeof(m_cannons[0])); ++i)
         {
             m_cannons[i].m_id = -1;
             strcpy(m_cannons[i].m_name, cannonNames[i]);
@@ -95,7 +95,7 @@ BOOL PLANE::Init(void *api)
         }
 
         char ammoNames[4][32] = {"Cannonballs", "Grapes", "Knippels", "Bombs"};
-        for (int k = 0; k < 4; ++k)
+        for (int k = 0; k < (int)(sizeof(m_ammo) / sizeof(m_ammo[0])); ++k)
         {
             m_ammo[k].m_id = -1;
             strcpy(m_ammo[k].m_name, ammoNames[k]);
@@ -119,9 +119,9 @@ BOOL PLANE::Init(void *api)
             }
         }
 
-        for (i = 0; i < 4; ++i)
+        for (i = 0; i < (int)(sizeof(m_ammo) / sizeof(m_ammo[0])); ++i)
         {
-            for (j = i + 1; j < 4; ++j)
+            for (j = i + 1; j < (int)(sizeof(m_ammo) / sizeof(m_ammo[0])); ++j)
             {
                 if (m_ammo[j].m_maxRange > m_ammo[i].m_maxRange)
                 {
@@ -244,7 +244,7 @@ void PLANE::UpdateAmmoSelection(int index, float distance)
         if (shipEntity && ship && targetEntity && targetShip)
         {
             int shipValue = ship->m_borts[1].m_count + ship->m_borts[3].m_count;
-            for (i = 0; i < 4; ++i)
+            for (i = 0; i < (int)(sizeof(m_ammo) / sizeof(m_ammo[0])); ++i)
             {
                 if (m_ammo[i].m_id >= 0 && m_ammo[i].m_maxRange + 0.4f >= distance
                     && ship->GetSlot(m_ammo[i].m_id) >= shipValue)

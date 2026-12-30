@@ -44,7 +44,7 @@ BOOL FORT_CANNON::Init(void *api)
     if (!m_soundService)
         return 0;
 
-    for (int gunIndex = 0; gunIndex < 4; ++gunIndex)
+    for (int gunIndex = 0; gunIndex < (int)(sizeof(m_guns) / sizeof(m_guns[0])); ++gunIndex)
         m_guns[gunIndex].m_service = m_renderService;
 
     m_flags = 0x11;
@@ -111,7 +111,7 @@ long FORT_CANNON::Execute(dword delta)
         return 0;
     }
 
-    for (int gunIndex = 0; gunIndex < 4; ++gunIndex)
+    for (int gunIndex = 0; gunIndex < (int)(sizeof(m_guns) / sizeof(m_guns[0])); ++gunIndex)
         m_guns[gunIndex].Update(delta);
 
     if (!m_startEventSent && m_owner)
@@ -300,7 +300,9 @@ void FORT_CANNON::DistributeShots()
     if (fortData)
     {
         int zeroTargets = 0;
-        for (int targetIndex = 0; targetIndex < 16; ++targetIndex)
+        for (int targetIndex = 0;
+             targetIndex < (int)(sizeof(fortData->m_rig.m_rigDamage) / sizeof(fortData->m_rig.m_rigDamage[0]));
+             ++targetIndex)
         {
             if (fortData->m_rig.m_rigDamage[targetIndex] == 0)
                 ++zeroTargets;
@@ -472,7 +474,7 @@ void FORT_CANNON::FireShot(int shotIndex, float *targetPos)
                 float velocityZ = cosYaw * cosPitch;
                 int best = -1;
                 int minTimer = 0x7FFFFFFF;
-                for (int gunIndex = 0; gunIndex < 4; ++gunIndex)
+                for (int gunIndex = 0; gunIndex < (int)(sizeof(m_guns) / sizeof(m_guns[0])); ++gunIndex)
                 {
                     if (m_guns[gunIndex].m_timer < minTimer)
                     {
@@ -723,7 +725,7 @@ void FORT_CANNON::ApplyDamage(float damage, CVECTOR pos, dword sourceId, dword t
                 float launchY = m_shots[shotIndex].pos.y + 0.1f;
                 int best = -1;
                 int minTimer = 0x7FFFFFFF;
-                for (int gunIndex = 0; gunIndex < 4; ++gunIndex)
+                for (int gunIndex = 0; gunIndex < (int)(sizeof(m_guns) / sizeof(m_guns[0])); ++gunIndex)
                 {
                     if (m_guns[gunIndex].m_timer < minTimer)
                     {

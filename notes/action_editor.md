@@ -452,3 +452,9 @@ Reccmp --nolib: Accuracy **99.86%**, Progress **99.86%**, Implemented **47/47**;
 ## Batch H6 boundary-helper residues (O3)
 
 - `ACTION_EDITOR.cpp` `FormatAction` / `action_field.cpp` `FindFieldOffset` already use `sizeof(dword)`/`sizeof(AREA_INFO)` and explicit format offsets after Batch I; `DIALOG_LINK_ENTRY_OFFSET`/`DIALOG_LINK_ENTRY_BYTES` name the dialog link stride. No raw cursor helper was needed; rows unchanged vs `baseline-batchH6`.
+
+
+## P5 named constants
+
+- Touched files: `ACTION_EDITOR.cpp`, `ACTION_EDITOR.h`.
+- `m_name` uses `MAX_PATH` (via `quest_file.h` paths also `MAX_PATH`). J1 menu/command/type loops use `sizeof` on the editor tables (`g_commands[13]`, `g_types[26]`, `g_menuStrings[4]`).

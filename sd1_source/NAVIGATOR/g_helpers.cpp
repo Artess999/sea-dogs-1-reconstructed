@@ -310,7 +310,7 @@ void NAVIGATOR::BuildRotatedQuad(NAV_QUAD_BASE rect, float offsetX, float offset
     ys[1] = rect.originY - halfHeight;
     ys[2] = rect.height - halfHeight;
     ys[3] = rect.height - halfHeight;
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < (int)(sizeof(xs) / sizeof(xs[0])); ++i)
     {
         verts[i].color = 0x00FFFFFF;
         verts[i].color2 = 0xFF000000;

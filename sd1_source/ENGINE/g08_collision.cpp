@@ -13,6 +13,11 @@ extern SERVER g_server;
 
 CollisionQueryState g_collisionQuery;
 
+enum
+{
+    ENGINE_COLLISION_NODE_STACK_CAPACITY = 0x100
+};
+
 static inline GAME_VECTOR MakeCollisionVector(float x, float y, float z)
 {
     GAME_VECTOR result = {x, y, z};
@@ -87,7 +92,7 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
         return (g_collisionQuery.m_hitCount > 0) ? (void *)&g_collisionQuery.m_hits[0] : 0;
 
     int stackIndex = -1;
-    CollisionNode *nodeStack[0x100];
+    CollisionNode *nodeStack[ENGINE_COLLISION_NODE_STACK_CAPACITY];
     CollisionNode *current = root;
 
     while (current)

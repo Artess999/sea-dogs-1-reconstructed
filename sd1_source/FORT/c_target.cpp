@@ -221,7 +221,7 @@ void FORT::CollectTargets(int index, float x, float y, float z)
                     else
                     {
                         int at = 0;
-                        while (at < 128)
+                        while (at < (int)(sizeof(dists) / sizeof(dists[0])))
                         {
                             if (dist < dists[at])
                             {

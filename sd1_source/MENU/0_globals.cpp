@@ -88,8 +88,8 @@ char g_assetDelimiter = ',';
 
 dword g_typeIconSurfaces[32][8];
 
-char g_surfacePathCache[1024][128];
-dword g_trackedSurfaces[1024];
+char g_surfacePathCache[UI_TRACKED_SURFACE_CAPACITY][UI_SURFACE_PATH_CAPACITY];
+dword g_trackedSurfaces[UI_TRACKED_SURFACE_CAPACITY];
 dword g_trackedSurfaceCount = 0;
 API2D *g_helperApi2d = 0;
 word g_pathPrefixWordA = 0;

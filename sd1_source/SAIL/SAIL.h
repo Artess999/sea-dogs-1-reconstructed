@@ -20,6 +20,16 @@
 #include "coordinator.h"
 #include "game_codes.h"
 
+enum SAIL_MESH_CAPACITY
+{
+    SAIL_MESH_LOD0_VERTEX_COUNT = 25,
+    SAIL_MESH_LOD0_FACE_COUNT = 32,
+    SAIL_MESH_LOD0_FACE8_COUNT = 8,
+    SAIL_MESH_LOD0_FACE2_COUNT = 2,
+    SAIL_MESH_LOD1_VERTEX_COUNT = 15,
+    SAIL_MESH_LOD1_FACE_COUNT = 16
+};
+
 enum SAIL_DESC_TYPE
 {
     SAIL_DESC_TYPE_LOD0_A = 0,
@@ -226,11 +236,11 @@ public:
     void BuildVertex(unsigned int gx, unsigned int gy, int index, SAIL_DESC *desc);
     void UpdateNeighbors(int index);
 
-    byte m_renderStorage[25 * sizeof(SAIL_RENDER_VERTEX) + 15];
-    SAIL_VERTEX m_vertices[25];
-    SAIL_TRI m_faces32Data[32];
-    SAIL_TRI m_faces8Data[8];
-    SAIL_TRI m_faces2Data[2];
+    byte m_renderStorage[SAIL_MESH_LOD0_VERTEX_COUNT * sizeof(SAIL_RENDER_VERTEX) + 15];
+    SAIL_VERTEX m_vertices[SAIL_MESH_LOD0_VERTEX_COUNT];
+    SAIL_TRI m_faces32Data[SAIL_MESH_LOD0_FACE_COUNT];
+    SAIL_TRI m_faces8Data[SAIL_MESH_LOD0_FACE8_COUNT];
+    SAIL_TRI m_faces2Data[SAIL_MESH_LOD0_FACE2_COUNT];
     byte m_windAngleEnabled;
     float m_invLengthAB;
     float m_invLengthAC;
@@ -288,15 +298,15 @@ public:
     void CalcTargetPos(unsigned int gx, unsigned int gy, int index, SAIL_DESC *desc);
     void UpdateNeighbors(int index);
 
-    byte m_renderStorage[15 * sizeof(SAIL_RENDER_VERTEX) + 15];
-    SAIL_VERTEX m_vertices[15];
-    SAIL_TRI m_faces16Data[16];
+    byte m_renderStorage[SAIL_MESH_LOD1_VERTEX_COUNT * sizeof(SAIL_RENDER_VERTEX) + 15];
+    SAIL_VERTEX m_vertices[SAIL_MESH_LOD1_VERTEX_COUNT];
+    SAIL_TRI m_faces16Data[SAIL_MESH_LOD1_FACE_COUNT];
     SAIL_TRI m_faces4Data[4];
     SAIL_TRI m_faces1Data[1];
     byte pad_61B;
     float m_invLengthCB;
     float m_invLengthAB;
-    float m_target[15][3];
+    float m_target[SAIL_MESH_LOD1_VERTEX_COUNT][3];
 };
 
 class SAIL_MESH_LOD1_LOW : public SAIL_MESH_LOD1

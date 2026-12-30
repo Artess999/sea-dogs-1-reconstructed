@@ -3450,3 +3450,10 @@ Reccmp --nolib: Accuracy **99.89%**, Progress **99.89%**, Implemented **199/199*
 ## Batch H6 boundary-helper residues (O4)
 
 - `10_cmainmap3.cpp`: attempted `BlendCellPixel` helper for the identical alpha-blend block in `CMainMap::ShowIslandCell`/`CMainMap::ShowCell`; the helper changed stack/register allocation and dropped 0.659459/0.623037, so reverted. The pixel loops stay typed `dword *` row-index code. All MAP rows unchanged vs `baseline-batchH6`.
+
+
+## P5 named constants
+
+- Touched files: `10_cmainmap3.cpp`, `10_cmainmap4.cpp`, `10_cmainmap6.cpp`, `10_cmainmap7.cpp`, `0_globals.cpp`, `MAP.h`.
+- Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+- `g_surfaceNames` uses `[UI_SURFACE_CAPACITY][UI_SURFACE_PATH_CAPACITY]` and `g_surfaceHandles` uses `[UI_SURFACE_CAPACITY]` in `MAP.h`/`0_globals.cpp` (same surface cache contract as `g_surfaces`/`g_cacheNames`; constants visible through `ui_globals.h` include chain). `MapLoadImage` builds `char path[255]` then `strcpy`s into a 128-byte cache row with no clamp; reference behavior preserved and the boundary is noted like `g_surfacePathCache`.

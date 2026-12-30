@@ -31,7 +31,7 @@ extern ENGINE_RENDER_CACHE g_renderCache;
 extern ENGINE *lpContext;
 extern dword g_lightCache;
 extern LOG_OBJECT *g_logPointer;
-extern LAYER *g_layerList[0x400];
+extern LAYER *g_layerList[ENGINE_LAYER_LIST_CAPACITY];
 
 extern GEOMETRY g_geometryCache;
 extern ENGINE_INI_NAME g_iniName;

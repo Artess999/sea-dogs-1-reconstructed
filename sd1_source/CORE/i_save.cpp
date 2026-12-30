@@ -798,7 +798,9 @@ int LCORE::LoadGame(const char *file)
         free(saveBuffer);
     if (m_selectedPlayer >= 0)
     {
-        for (childIndex = 1; childIndex < 8; ++childIndex)
+        for (childIndex = 1; childIndex < (int)(sizeof(m_players[m_selectedPlayer]->m_children)
+                                                / sizeof(m_players[m_selectedPlayer]->m_children[0]));
+             ++childIndex)
         {
             oldChild = m_players[m_selectedPlayer]->m_children[childIndex];
             if (!oldChild)
@@ -819,7 +821,9 @@ int LCORE::LoadGame(const char *file)
                 }
             }
         }
-        for (slotIndex = 0; slotIndex < 6; ++slotIndex)
+        for (slotIndex = 0; slotIndex < (int)(sizeof(m_players[m_selectedPlayer]->m_slotBlock.m_slots)
+                                              / sizeof(m_players[m_selectedPlayer]->m_slotBlock.m_slots[0]));
+             ++slotIndex)
         {
             oldSlot = m_players[m_selectedPlayer]->m_slotBlock.m_slots[slotIndex];
             if (!oldSlot)

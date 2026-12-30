@@ -16,7 +16,7 @@ extern CollisionQueryState g_collisionQuery;
 
 class FontTexturePage;
 
-extern unsigned int g_gammaRamp[0x4000];
+extern unsigned int g_gammaRamp[ENGINE_GAMMA_RAMP_ENTRIES];
 extern byte *g_alphaRamp;
 
 extern const GUID g_guidDirect3DHalDevice;

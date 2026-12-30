@@ -514,7 +514,7 @@ float CAM_TWN::chaek_free_pos(int id1, int id2)
         m_lookAtY = 0.7f;
         m_lookAtZ = midpoint.z;
 
-        for (sampleIndex = 0; sampleIndex < 6; ++sampleIndex)
+        for (sampleIndex = 0; sampleIndex < (int)(sizeof(probeAngles) / sizeof(probeAngles[0])); ++sampleIndex)
         {
             scanPoint.x = (float)(sin(baseRotation + probeAngles[sampleIndex]) * scanRange + midpoint.x);
             scanPoint.z = (float)(cos(baseRotation + probeAngles[sampleIndex]) * scanRange + midpoint.z);

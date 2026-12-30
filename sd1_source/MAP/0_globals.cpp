@@ -20,9 +20,9 @@ VAPI_DISPATCH_OBJECT *g_uiDispatch = 0;
 float g_uiScaleX = 0.0f;
 float g_uiScaleY = 0.0f;
 char ReturnedString[4096] = {0};
-int g_surfaceHandles[1024];
+int g_surfaceHandles[UI_SURFACE_CAPACITY];
 int g_surfaceCount = 0;
-char g_surfaceNames[1024][0x80];
+char g_surfaceNames[UI_SURFACE_CAPACITY][UI_SURFACE_PATH_CAPACITY];
 char g_imagePrefix[2] = {0};
 
 UI_MANAGER g_uiManager;

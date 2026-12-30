@@ -257,3 +257,9 @@ reference `jl` branch, the `this`/index `ebx`/`esi` callee-saved roles, the
 ## Batch I review fixes (2026-12-31)
 
 - `EXPLOSION_X/b_group.cpp`: line endings normalized to CRLF to match the rest of the C++ sources; code/content unchanged.
+
+
+## P5 named constants
+
+- Touched files: `f_registry.cpp`.
+- Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.

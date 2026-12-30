@@ -2462,3 +2462,9 @@ Reccmp --nolib: Accuracy **96.35%**, Progress **96.35%**, Implemented **97/97**;
 
 - `h_mapui_reducemip.cpp`: `ReduceMip` reads block pixels with explicit `pixels[(i + column) + col + row * NAVIGATOR_MAP_GRID_SIZE]` indexing instead of a local `pixelPtr` cursor; `NAVIGATOR::ReduceMip` remains 1.0.
 - Residue: `h_mapui.cpp` `BuildMapData` mip-chain `top` pointer cursor is kept; replacing `top[0]`/`top[1]` + `top += 2` with `srcTop[col*2]` regressed 0.950783 -> 0.793757. All NAVIGATOR rows unchanged vs `baseline-batchH6`.
+
+
+## P5 named constants
+
+- Touched files: `NAVIGATOR.h`, `d_map.cpp`, `e_entity.cpp`, `g_helpers.cpp`, `h_mapui.cpp`, `i_clock.cpp`, `j_process.cpp`.
+- `NAVIGATOR_POINT_CAPACITY = 0x800` names `m_temp`/`m_path`; `h_mapui.cpp` names the 0x800 event buffer and keeps the `sizeof(MESSAGE)` subtraction. J1/J2 loops use `sizeof` for command rows, panel/charge bars, damage levels, children and ship slots.

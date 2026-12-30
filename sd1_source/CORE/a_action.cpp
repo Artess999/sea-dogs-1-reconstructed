@@ -663,7 +663,9 @@ int CORE_ACTION::RunAction(char *text)
                                 PLAYER *otherPlayer = m_players[idx];
                                 int oldNation = otherPlayer->m_profile.m_nation;
                                 otherPlayer->m_profile.m_nation = amount;
-                                for (int k = 0; k < 8; ++k)
+                                for (int k = 0;
+                                     k < (int)(sizeof(otherPlayer->m_children) / sizeof(otherPlayer->m_children[0]));
+                                     ++k)
                                 {
                                     if (otherPlayer->m_children[k])
                                         otherPlayer->m_children[k]->m_profile.m_nation = amount;

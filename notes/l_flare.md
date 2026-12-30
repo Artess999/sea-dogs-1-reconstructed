@@ -270,3 +270,9 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 
 Reccmp --nolib: Accuracy **98.01%**, Progress **98.01%**, Implemented **17/17**; rows vs `baseline-batchG`: no score regression.
 - `L_FLARE::ProcessMessage` restored by typed cursor pointer forms; row matches baseline.
+
+
+## P5 named constants
+
+- Touched files: `L_FLARE.cpp`.
+- Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.

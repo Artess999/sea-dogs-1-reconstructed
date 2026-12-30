@@ -216,7 +216,8 @@ void CSStuff::Init()
         m_buttons[12].m_control->SetEnabled(0);
         m_buttons[13].m_control->SetEnabled(0);
 
-        for (int childIndex = 1; childIndex < 8; ++childIndex)
+        for (int childIndex = 1; childIndex < (int)(sizeof(g_player->m_children) / sizeof(g_player->m_children[0]));
+             ++childIndex)
         {
             if (g_player->m_children[childIndex])
             {

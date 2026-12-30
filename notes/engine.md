@@ -3933,6 +3933,13 @@ Reccmp --nolib: Accuracy **98.98%**, Progress **98.98%**, Implemented **545/545*
 
 ## Batch K1 collision hit capacity (2026-12-31)
 
-- `ENGINE_SERVER_TYPES.h`: added `enum { COLLISION_HIT_CAPACITY = 0x400 };` beside `CollisionHit` and changed `CollisionQueryState::m_hits[0x400]` to `m_hits[COLLISION_HIT_CAPACITY]`; `m_sectors[0x400]` is unchanged. Layout/ABI are unchanged.
+- `ENGINE_SERVER_TYPES.h`: added `enum { COLLISION_HIT_CAPACITY = 0x400 };` beside `CollisionHit` and changed `CollisionQueryState::m_hits[0x400]` to `m_hits[COLLISION_HIT_CAPACITY]`; `m_sectors[0x400]` was left unchanged in K1 and is named `COLLISION_SECTOR_CAPACITY` in the P5 section below. Layout/ABI are unchanged.
 - `g08_collision.cpp` `CollisionWorld::TestObject`: guard uses `m_hitCount != COLLISION_HIT_CAPACITY` and end check uses `m_hits + COLLISION_HIT_CAPACITY`, matching the reference `0x406a4c` (`cmp esi, 400h`) and `0x40740b` (`cmp eax, offset unk_43BF1C`, with base `0x439F1C + 0x400 * 8 = 0x43BF1C`). This is a valid one-past-end check, not a bug or out-of-bounds write.
 - Verification (RTM): `CollisionWorld::TestObject` remains 36.07%; all ENGINE rows equal `baseline-batchI`. The 17 targets that include `ENGINE_SERVER_TYPES.h` (`ACTION_EDITOR`, `ADDRESS_MAKER`, `Boarding`, `CHARACTER_EDITOR`, `DIALOG_EDITOR`, `QUEST_EDITOR`, `WS_BACKGROUND`, `WS_BUTTON`, `WS_EDITSTRING`, `WS_HMENU`, `WS_LIST`, `WS_PROGRESS`, `WS_SLIDER`, `WS_VCHECK`, `WS_VMENU`, `WS_VRADIO`, `XWINDOWS`) were rebuilt and re-measured with 0 row changes. No new residue.
+
+
+## P5 named constants
+
+- Touched files: `ENGINE_SERVER_TYPES.h`, `b_small_classes.cpp`, `g01_globals.cpp`, `g01_types.h`, `g03_texture.cpp`, `g04_common.h`, `g04_ini.cpp`, `g04_render.cpp`, `g05_bfont.cpp`, `g05_font.cpp`, `g05_gdi.cpp`, `g06_interfaces.h`, `g06_layer.cpp`, `g07_geometry.h`, `g08_collision.cpp`, `g08_d3d.cpp`, `g08_geometry.h`, `g09_layer.h`, `g10_layer.cpp`, `g10_render3d.h`.
+- `ENGINE_SERVER_TYPES.h` introduces engine capacity constants as macros (an enum block perturbed `ACTION_EDITOR::BuildQuests` register tie-break) and uses them in `m_lineStarts`, `m_pages`, `m_records`, `m_meshes`, `m_sectors`, `m_textureSlots`, `m_textures`, `m_globalParams`, `m_sprites`/flags/heights/widths; `g_layerList`, `g_gammaRamp`, `g_screenSaveBuffer`, `LAYER::m_chain`, collision node stack and `g04_render` sprite/texture bounds use the same capacities. `COLLISION_HIT_CAPACITY` remains the K1 enumerator, `COLLISION_SECTOR_CAPACITY` is separate.
+- `g04_ini`, `g05_gdi`, `g05_font`, `g03_texture`, `g05_bfont`, `b_small_classes` and `g10_layer` loop bounds use `sizeof` array counts or the named layer-chain capacity.

@@ -252,3 +252,9 @@ module bodies and both vtables carry markers on their real starts.
 
 - Changed source files: `FOUNTAIN.h`, `c_fountain.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+
+## P5 named constants
+
+- Touched files: `FOUNTAIN.h`, `b_mesh.cpp`.
+- `FOUNTAIN_CAPACITY` adds `FOUNTAIN_SPLASH_TRIANGLE_COUNT = 8` (the splash/fan split in `b_mesh.cpp`); `m_tri` end bound uses `sizeof(m_tri)/sizeof(m_tri[0])`, `m_template` loop uses `sizeof`, and `g_tex1` group loop uses `sizeof`.

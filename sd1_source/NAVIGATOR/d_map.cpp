@@ -179,12 +179,12 @@ NAV_POINT *NAVIGATOR_MAP::StepToClear(NAV_POINT *out, NAV_POINT *from)
         gridY = (m_height / 2) + probeDir.y;
         if (gridY >= 0 && gridY < m_height && m_grid[gridY * m_width + gridX])
         {
-            for (i = 0; i < 8; ++i)
+            for (i = 0; i < (int)(sizeof(rayPoints) / sizeof(rayPoints[0])); ++i)
                 rayPoints[i] = *from;
             passes = 128;
             while (1)
             {
-                for (dirIndex = 0; dirIndex < 8; ++dirIndex)
+                for (dirIndex = 0; dirIndex < (int)(sizeof(rayPoints) / sizeof(rayPoints[0])); ++dirIndex)
                 {
                     rayPoints[dirIndex].x += g_dirs[dirIndex][0];
                     rayPoints[dirIndex].y += g_dirs[dirIndex][1];

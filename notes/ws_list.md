@@ -274,3 +274,9 @@ Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **18/18*
 
 - Changed source files: `WS_LIST.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+
+## P5 named constants
+
+- Touched files: `WS_LIST.cpp`, `WS_LIST.h`.
+- `WS_LIST_ROW_CAPACITY` and `WS_LIST_ITEM_TEXT_CAPACITY = 0x40` name both dimensions of `m_items` and `m_rowRects`; text lengths use `sizeof(m_items[0])`; J2 face loops use `sizeof`.

@@ -55,9 +55,9 @@ public:
     dword m_header[3];
     QUEST_RECORD m_record;
     int m_index;
-    char m_dir[0x104];
-    char m_file[0x104];
-    char m_path[0x104];
+    char m_dir[MAX_PATH];
+    char m_file[MAX_PATH];
+    char m_path[MAX_PATH];
     int m_opened;
     void *m_data;
     int m_dataSize;

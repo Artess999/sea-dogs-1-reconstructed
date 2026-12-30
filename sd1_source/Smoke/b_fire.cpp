@@ -30,7 +30,7 @@ CFireFort::~CFireFort()
 void CFireFort::Init(float extentX, float extentZ, float duration, long flags)
 {
     m_flags = flags;
-    for (int faceIndex = 0; faceIndex < 16; ++faceIndex)
+    for (int faceIndex = 0; faceIndex < (int)(sizeof(m_faces) / sizeof(m_faces[0])); ++faceIndex)
     {
         m_faces[faceIndex].color = 0x00FFFFFF;
         m_faces[faceIndex].back = 0xFF000000;
@@ -100,7 +100,7 @@ void CFireFort::Update(float x, float y, float z, int delta)
     }
 
     float dt = (float)delta;
-    for (int phaseIndex = 0; phaseIndex < 4; ++phaseIndex)
+    for (int phaseIndex = 0; phaseIndex < (int)(sizeof(s_firePhaseSpeed) / sizeof(s_firePhaseSpeed[0])); ++phaseIndex)
     {
         m_phase[phaseIndex] += dt * s_firePhaseSpeed[phaseIndex] * 0.05f;
         if (m_phase[phaseIndex] > 16.0f)
@@ -183,7 +183,7 @@ void CFireFort::Prepare(float x, float y, float z)
         alpha = 0;
 
     alpha = (alpha << 16) | (alpha << 8) | alpha;
-    for (int faceIndex = 0; faceIndex < 16; ++faceIndex)
+    for (int faceIndex = 0; faceIndex < (int)(sizeof(m_faces) / sizeof(m_faces[0])); ++faceIndex)
         m_faces[faceIndex].color = (dword)alpha;
 }
 

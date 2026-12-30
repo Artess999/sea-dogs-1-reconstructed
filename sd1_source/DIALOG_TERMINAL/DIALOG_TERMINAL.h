@@ -62,7 +62,7 @@ public:
     int FindTag(int start, char tag, char **out);
     int GetLink(int index, const char **out);
 
-    char m_filename[0x104];
+    char m_filename[MAX_PATH];
     char *m_rawData;
     char *m_textData;
     dword m_fileSize;
@@ -123,7 +123,7 @@ public:
     long m_dialogId;
     long unk_25D70;
     char unk_25D74[0x104];
-    char m_dialogName[0x104];
+    char m_dialogName[MAX_PATH];
     char m_messageText[0x104];
     int m_nodeCount;
     DT_NODE m_header;

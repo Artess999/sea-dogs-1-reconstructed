@@ -200,7 +200,7 @@ BOOL __fastcall IsEditCharAllowed(unsigned char ch);
 extern FONT *g_uiFont;
 extern WORLD_DATA *g_data;
 extern STATUS_UI_MANAGER g_ui;
-extern char g_cacheNames[0x400][0x80];
+extern char g_cacheNames[UI_SURFACE_CAPACITY][UI_SURFACE_PATH_CAPACITY];
 extern int g_defaultValueB;
 extern int g_defaultValueC;
 extern char g_texturePath[0x1000];

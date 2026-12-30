@@ -178,3 +178,9 @@ None. All 21 function rows and all three vtables are raw exact at 100.00%.
   after the element constructor plus the deleting destructor at 0x10001390).
   The catalogue mentions the address with its evidence, which is what
   `blindspots` requires to close `gap-unexplained` back to 0.
+
+
+## P5 named constants
+
+- Touched files: `Marker.cpp`.
+- Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.

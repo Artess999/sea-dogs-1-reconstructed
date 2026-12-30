@@ -2999,3 +2999,10 @@ verExp empty, 10/10 vtables 100%.
 ## Batch I review fixes (2026-12-31)
 
 - `RANSACK/i_entity.cpp`: placement-new allocation for `RansackTransfer` and `RansackShipExchange` now uses `sizeof(RansackTransfer)` / `sizeof(RansackShipExchange)` instead of raw `0xFA4C` / `0x14084`; reference pushes those exact sizes (`0x100026cf`, `0x100026fc`), and reccmp rows are unchanged.
+
+
+## P5 named constants
+
+- Touched files: `0_globals.cpp`, `RANSACK.h`, `RANSACK_ship.h`, `c_win.cpp`, `g_uifw.cpp`, `i_entity.cpp`, `j_ship.cpp`, `k_trans.cpp`.
+- `g_surfacePathCache` uses `UI_TRACKED_SURFACE_CAPACITY` rows and `UI_SURFACE_PATH_CAPACITY` (128) columns; the `strcpy` from `path[256]` in `RansackLoadImage` has no explicit clamp (preserved reference boundary). J2 loops use `sizeof` for item table, children, frame images, slider images and button surfaces.
+- `RansackShipExchange::m_shipDescriptions`/`m_shipNames` use `RANSACK_SHIP_CAPACITY` (64 rows, 0x200 descriptions, 0x44 names); `j_ship.cpp` reads use `RANSACK_SHIP_NAME_READ_CAPACITY` (0x40, not 0x44) and `sizeof(m_shipDescriptions[ship])` (0x200), matching TOWN shipyard semantics.

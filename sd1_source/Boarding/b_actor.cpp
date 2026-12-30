@@ -12,7 +12,7 @@ int PLAYER::GetStat(int index)
     if (index < 0 || index >= 9)
         return 1;
     int result = m_block.m_stats[index];
-    for (int i = 0; i < 6; ++i)
+    for (int i = 0; i < (int)(sizeof(m_slotBlock.m_slots) / sizeof(m_slotBlock.m_slots[0])); ++i)
     {
         if (m_slotBlock.m_slots[i])
             result += m_slotBlock.m_slots[i]->m_block.m_stats[index];

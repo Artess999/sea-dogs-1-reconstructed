@@ -177,14 +177,14 @@ void CSShip::Init()
         {
             sprintf(buffer, "resource\\TEXTS\\%s\\GOODS\\SHIPS\\%s.txt", g_localeInfo->language,
                     g_data->m_ships[iShipDesc].m_filename);
-            LoadTextFromFile(buffer, m_shipDesc[iShipDesc], 0x200);
+            LoadTextFromFile(buffer, m_shipDesc[iShipDesc], sizeof(m_shipDesc[iShipDesc]));
         }
 
         g_path->GetRectEx("SShip", "shipsprite_rect", &m_shipSpriteRect, g_scaleXBase, g_scaleYBase);
         g_path->GetRectEx("SShip", "r_cannon", &m_cannonRect, g_scaleXBase, g_scaleYBase);
 
         memset(m_weapons, 0, sizeof(m_weapons));
-        for (int iWeapon = 0; iWeapon < 3; ++iWeapon)
+        for (int iWeapon = 0; iWeapon < (int)(sizeof(m_weapons) / sizeof(m_weapons[0])); ++iWeapon)
         {
             sprintf(m_weapons[iWeapon].m_text, "#ShipYardWeapon%d#", iWeapon);
             g_path->ResolveIni(m_weapons[iWeapon].m_text);
@@ -346,7 +346,9 @@ void CSShip::DrawInfo()
 
         int deckCannons = 0;
         int backCannons = 0;
-        for (int iCannon = 0; iCannon < 3; ++iCannon)
+        for (int iCannon = 0; iCannon < (int)(sizeof(g_data->m_ships[g_partyShipIndex].m_deckcannons)
+                                              / sizeof(g_data->m_ships[g_partyShipIndex].m_deckcannons[0]));
+             ++iCannon)
         {
             deckCannons += g_data->m_ships[g_partyShipIndex].m_deckcannons[iCannon];
             backCannons += g_data->m_ships[g_partyShipIndex].m_cannonback[iCannon];

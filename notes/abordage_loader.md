@@ -333,3 +333,9 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 
 - Changed source files: `b_2_init.cpp`, `b_idf.cpp`, `d_path.cpp`, `e_util.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+
+## P5 named constants
+
+- Touched files: `e_util.cpp`.
+- `e_util.cpp` adds `ABORDAGE_HANDLE_CAPACITY = 0x400` for the static handle table; the init loop already uses `sizeof`.

@@ -26,7 +26,7 @@ ENGINE_RENDER_CACHE::ENGINE_RENDER_CACHE()
     m_targetLayer = -2;
 
     memset(m_entries, 0, sizeof(m_entries));
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++i)
         m_entries[i].SetHandle(-1);
     m_colorCount = 0;
 }

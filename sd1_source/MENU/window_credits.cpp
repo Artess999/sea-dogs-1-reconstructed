@@ -21,7 +21,7 @@ int __fastcall RequestScreenSwitch(int screenIndex);
 
 MENU_KEY_LINE *MenuKeyTable::GetLineAt(int index)
 {
-    if (index < 0 || index >= 0x60)
+    if (index < 0 || index >= MENU_KEY_LINE_CAPACITY)
         return 0;
     return &m_lines[index];
 }
@@ -59,7 +59,7 @@ void CreditsWindow::Create()
     char Buffer[256];
     int i = 0;
     MENU_UI_SLOT *title = &m_titles[0];
-    while (i < 0x40)
+    while (i < MENU_TITLE_SLOT_CAPACITY)
     {
         sprintf(Buffer, "title%d", i);
         if (!ParseTextFormatSlot("Credits", Buffer, m_backgroundSurface, title))

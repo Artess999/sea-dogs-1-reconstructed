@@ -261,7 +261,7 @@ void TWN_SHIPYARD::Create()
 
     memset(m_weapons, 0, sizeof(m_weapons));
     {
-        for (int i = 0; i < 3; ++i)
+        for (int i = 0; i < (int)(sizeof(m_weaponRects) / sizeof(m_weaponRects[0])); ++i)
         {
             sprintf(Buffer, "r_weapon%d", i);
             g_townPath->GetRectKey("ShipYard", Buffer, &m_weaponRects[i], g_uiScaleX, g_uiScaleY);
@@ -326,7 +326,7 @@ void TWN_SHIPYARD::Create()
             ENGINE_CONFIG *info = g_gameInfo;
             sprintf(Buffer, "resource\\TEXTS\\%s\\GOODS\\SHIPS\\%s.txt", info->language,
                     g_worldData->m_ships[count].m_filename);
-            TWN_ReadFile(Buffer, m_shipDescriptions[count], 0x200);
+            TWN_ReadFile(Buffer, m_shipDescriptions[count], sizeof(m_shipDescriptions[count]));
             sprintf(Buffer, "GOODS\\SHIPS\\%s_lg.tga", g_worldData->m_ships[count].m_filename);
             m_shipImages[count] = static_cast<dword>(TWN_LoadImage(Buffer, g_emptyShipImagePrefix));
             ++count;
@@ -382,7 +382,7 @@ void TWN_SHIPYARD::Show()
             {
                 sprintf(islandPath, "RESOURCE\\TEXTS\\%s\\GOODS\\ISLANDS\\%s.nme", g_gameInfo->language,
                         idf.FindField(record, "name"));
-                TWN_ReadFile(islandPath, temp, 0x100);
+                TWN_ReadFile(islandPath, temp, sizeof(temp));
                 sprintf(buffer, m_titleText, temp);
                 m_editTitle->SetText(buffer);
             }
@@ -401,7 +401,7 @@ void TWN_SHIPYARD::Show()
             if (feof(file))
                 break;
             char *line = m_islandLines[m_islandLineCount];
-            fgets(line, 64, file);
+            fgets(line, sizeof(m_islandLines[0]), file);
             while (strlen(line))
             {
                 if (line[strlen(line) - 1] >= 32)
@@ -445,7 +445,7 @@ void TWN_SHIPYARD::Show()
 
             sprintf(buffer, "resource\\TEXTS\\%s\\GOODS\\SHIPS\\%s.nme", g_gameInfo->language,
                     g_worldData->m_ships[i].m_filename);
-            TWN_ReadFile(buffer, m_shipNames[m_itemCount], 0x40);
+            TWN_ReadFile(buffer, m_shipNames[m_itemCount], TOWN_SHIP_NAME_READ_CAPACITY);
             strcpy(g_worldData->m_ships[i].m_type, m_shipNames[m_itemCount]);
             m_shipListShipIndex[m_itemCount] = i;
             ++m_itemCount;
@@ -907,7 +907,9 @@ void TWN_SHIPYARD::UpdateInfo()
 
     int cannonBackSum = 0;
     int deckCannonSum = 0;
-    for (int i = 0; i < 3; ++i)
+    for (int i = 0; i < (int)(sizeof(g_worldData->m_ships[m_selectedShip].m_deckcannons)
+                              / sizeof(g_worldData->m_ships[m_selectedShip].m_deckcannons[0]));
+         ++i)
     {
         deckCannonSum += g_worldData->m_ships[m_selectedShip].m_deckcannons[i];
         cannonBackSum += g_worldData->m_ships[m_selectedShip].m_cannonback[i];
@@ -1090,14 +1092,18 @@ void TWN_SHIPYARD::ApplyRepair()
             g_selectedShip->m_ship.m_hullCur = g_selectedShip->m_ship.m_hullMax;
 
         int limit = static_cast<int>((1.0f - g_selectedShip->m_ship.m_hullRatio) * 16.0f);
-        for (int i = 0; i < 16; ++i)
+        for (int i = 0;
+             i < (int)(sizeof(g_selectedShip->m_ship.m_hullDamage) / sizeof(g_selectedShip->m_ship.m_hullDamage[0]));
+             ++i)
         {
             if (g_selectedShip->m_ship.m_hullDamage[i])
                 ++count;
         }
         if (count > limit)
         {
-            for (int j = 0; j < 16; ++j)
+            for (int j = 0; j < (int)(sizeof(g_selectedShip->m_ship.m_hullDamage)
+                                      / sizeof(g_selectedShip->m_ship.m_hullDamage[0]));
+                 ++j)
             {
                 if (g_selectedShip->m_ship.m_hullDamage[j])
                 {

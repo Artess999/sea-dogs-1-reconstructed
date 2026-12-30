@@ -40,7 +40,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 void DT_QUAD::Setup(RECT_F rect)
 {
     memset(m_face, 0, sizeof(m_face));
-    for (int i = 0; i < 6; ++i)
+    for (int i = 0; i < (int)(sizeof(m_face) / sizeof(m_face[0])); ++i)
     {
         m_face[i].color = 0x00FFFFFF;
         m_face[i].back = 0xFF000000;
@@ -293,7 +293,7 @@ BOOL DIALOG_TERMINAL::Init(void *api_)
     m_lineHeight = (int)((float)fontLineHeight - (float)fontSizeDefault * m_scale);
 
     memset(m_charWidths, 0, sizeof(m_charWidths));
-    for (int i = 32; i < 256; ++i)
+    for (int i = 32; i < (int)(sizeof(m_charWidths) / sizeof(m_charWidths[0])); ++i)
     {
         glyphText[0] = (char)i;
         glyphText[1] = 0;
@@ -310,7 +310,7 @@ BOOL DIALOG_TERMINAL::Init(void *api_)
     m_textRect.top = (long)m_textAreaRect.top;
     m_textRect.bottom = (long)m_textAreaRect.bottom;
 
-    for (int textureIndex = 0; textureIndex < 4; ++textureIndex)
+    for (int textureIndex = 0; textureIndex < (int)(sizeof(m_textures) / sizeof(m_textures[0])); ++textureIndex)
     {
         sprintf(texturePath, "TOWN_TOOLBAR\\dialog0%d.tf", textureIndex);
         m_textures[textureIndex] = m_service->LoadTextureResource((dword)texturePath);
@@ -443,9 +443,9 @@ void DIALOG_TERMINAL::PushStates()
     m_stateIds[0] = 23;
     m_stateFlags[1] = 1;
     m_stateFlags[2] = 1;
-    for (int i = 0; i < 3; ++i)
+    for (int i = 0; i < (int)(sizeof(m_stateIds) / sizeof(m_stateIds[0])); ++i)
         m_stateStatus[i] = m_service->GetRenderState(m_stateIds[i], (dword)&m_oldStates[i]);
-    for (int j = 0; j < 3; ++j)
+    for (int j = 0; j < (int)(sizeof(m_stateIds) / sizeof(m_stateIds[0])); ++j)
         m_service->SetRenderState(m_stateIds[j], m_stateFlags[j]);
 }
 
@@ -672,7 +672,7 @@ long DIALOG_TERMINAL::Realize(dword, long)
 {
     PushStates();
     Render((long)&m_header, -1);
-    for (int i = 0; i < 3; ++i)
+    for (int i = 0; i < (int)(sizeof(m_stateIds) / sizeof(m_stateIds[0])); ++i)
     {
         if (!m_stateStatus[i])
             m_service->SetRenderState(m_stateIds[i], m_oldStates[i]);

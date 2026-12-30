@@ -217,7 +217,8 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                 int shipTotal = rand() % 6 + 7;
                 sprintf(msgText, m_armadaLabel, textBuf, shipTotal);
                 ProcessPattern(0, nationIndex, 0xF);
-                for (fleetIndex = shipTotal; fleetIndex < 24; ++fleetIndex)
+                for (fleetIndex = shipTotal;
+                     fleetIndex < (int)(sizeof(m_enemyPatterns[0]) / sizeof(m_enemyPatterns[0][0])); ++fleetIndex)
                     m_enemyPatterns[0][fleetIndex] = -1;
                 SetMessages(1, m_eventType, msgText);
                 return;

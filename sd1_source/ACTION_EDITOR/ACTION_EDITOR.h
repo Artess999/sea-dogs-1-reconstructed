@@ -60,7 +60,7 @@ public:
     long m_contentList;
     long m_rightList;
     long m_wizardEdit;
-    char m_name[0x104];
+    char m_name[MAX_PATH];
     RECT_F m_actionListRect;
     RECT_F m_contentListRect;
     RECT_F m_rightListRect;

@@ -35,7 +35,7 @@ BOOL DRUNKARD::Init(void *api)
 
     m_accum = 0;
     unk_22448 = 1;
-    for (int queueIndex = 0; queueIndex < 17; ++queueIndex)
+    for (int queueIndex = 0; queueIndex < (int)(sizeof(m_queue) / sizeof(m_queue[0])); ++queueIndex)
         m_queue[queueIndex] = 0;
     m_slot = 0;
     unk_224E0 = -1;

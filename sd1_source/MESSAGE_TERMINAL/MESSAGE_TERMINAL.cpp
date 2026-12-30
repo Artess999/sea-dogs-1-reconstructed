@@ -190,7 +190,7 @@ long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
         flags[2] = 1;
         flags[3] = 1;
 
-        for (int i = 0; i < 4; ++i)
+        for (int i = 0; i < (int)(sizeof(ids) / sizeof(ids[0])); ++i)
         {
             state[i] = (long)m_renderService->GetRenderState(ids[i], (dword)&old[i]);
             m_renderService->SetRenderState(ids[i], flags[i]);
@@ -285,7 +285,7 @@ long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
             }
         }
 
-        for (long k = 0; k < 4; ++k)
+        for (long k = 0; k < (int)(sizeof(ids) / sizeof(ids[0])); ++k)
         {
             if (!state[k])
                 m_renderService->SetRenderState(ids[k], old[k]);

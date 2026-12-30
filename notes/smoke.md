@@ -296,3 +296,9 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 ## Batch H6 boundary-helper residues (O3)
 
 - `d_container.cpp`: attempted per-type `SmokeReadDword/Long/Float` payload cursor helpers in `CSmokeContainer::ProcessMessage`; the helper return temporaries changed stack layout and dropped 0.805654 -> 0.678082, so reverted. The message payload stays a byte-buffer boundary. All Smoke rows unchanged vs `baseline-batchH6`.
+
+
+## P5 named constants
+
+- Touched files: `b_fire.cpp`, `c_smoke.cpp`, `d_container.cpp`.
+- Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.

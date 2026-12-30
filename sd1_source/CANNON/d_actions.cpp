@@ -382,7 +382,7 @@ void CANNON::UnloadCannons()
         int idx;
         if (m_bortsLoaded)
         {
-            for (idx = 0; idx < 5; ++idx)
+            for (idx = 0; idx < (int)(sizeof(m_borts) / sizeof(m_borts[0])); ++idx)
             {
                 if (m_preserveReload)
                 {
@@ -413,7 +413,7 @@ void CANNON::UnloadCannons()
                 m_ship->AddItem(item, 1);
             m_guns[idx].m_active = 0;
         }
-        for (idx = 0; idx < 5; ++idx)
+        for (idx = 0; idx < (int)(sizeof(m_borts) / sizeof(m_borts[0])); ++idx)
             m_borts[idx].m_reloadTimer = (int)((float)m_borts[idx].m_reloadTime - m_reloadReduction);
     }
     catch (int exceptionCode)
@@ -471,7 +471,7 @@ int CANNON::isFriend(long id)
             return 0;
         if (vessel == m_flagship)
             return 1;
-        for (int i = 1; i < 8; ++i)
+        for (int i = 1; i < (int)(sizeof(m_flagship->m_children) / sizeof(m_flagship->m_children[0])); ++i)
         {
             if (vessel == m_flagship->m_children[i])
                 return 1;
@@ -802,7 +802,7 @@ long CANNON::ProcessMessage(dword iMsg, dword wParam, dword lParam)
             case 4:
             {
                 int i;
-                for (i = 0; i < 5; i++)
+                for (i = 0; i < (int)(sizeof(m_borts) / sizeof(m_borts[0])); i++)
                 {
                     m_borts[i].m_targetDistance = 100000.0f;
                 }
@@ -846,12 +846,12 @@ void CANNON::AddLight(float x, float y, float z, float vx, float vy, float vz, f
         int j = 0;
         int best = 0x7fffffff;
         int index = -1;
-        while (j < 4)
+        while (j < (int)(sizeof(m_lights) / sizeof(m_lights[0])))
         {
             if (LightTimer(m_lights[j]) < 0)
             {
                 index = j;
-                for (j = 0; j < 4; j++)
+                for (j = 0; j < (int)(sizeof(m_lights) / sizeof(m_lights[0])); j++)
                 {
                     if (LightDist(m_lights[j], x, y, z) < ((m_lights[j].m_angle != angle) ? 0.1f : 0.3f))
                         break;
@@ -863,7 +863,7 @@ void CANNON::AddLight(float x, float y, float z, float vx, float vy, float vz, f
             else if (LightTimer(m_lights[j]) < best)
             {
                 int saved = j;
-                for (j = 0; j < 4; j++)
+                for (j = 0; j < (int)(sizeof(m_lights) / sizeof(m_lights[0])); j++)
                 {
                     if (LightDist(m_lights[j], x, y, z) < ((m_lights[j].m_angle != angle) ? 0.1f : 0.3f))
                         break;

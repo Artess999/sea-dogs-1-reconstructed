@@ -2657,3 +2657,10 @@ verExp empty, 10/10 vtables 100%.
 - Changed source files: `a_idf.cpp`, `c_widget.cpp`, `d_path.cpp`, `e_2d.cpp`, `g_uifw.cpp`, `shipyard.cpp`, `trade.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 - I6 UM-01: TWN_CreateImage/TWN_LoadImage (`0x100112d0`/`0x10011380`) zero 253 bytes from `path+2`; replaced with `sizeof(path) - sizeof(prefix) - 1` and `sizeof(prefix)` (same reference behavior).
+
+
+## P5 named constants
+
+- Touched files: `TOWN.h`, `ship.cpp`, `shipyard.cpp`, `shipyard.h`, `z_globals.cpp`.
+- `shipyard.h` adds `TWN_SHIPYARD_CAPACITY` for the ship-list row counts and text/description/name/island-line widths; `shipyard.cpp` reads use `sizeof(m_shipDescriptions[count])`, `sizeof(temp)`, `sizeof(m_islandLines[0])` and `TOWN_SHIP_NAME_READ_CAPACITY` (0x40, not `sizeof(m_shipNames[0])` = 0x44).
+- `g_surfacePathCache` uses `UI_TRACKED_SURFACE_CAPACITY` rows and `UI_SURFACE_PATH_CAPACITY` (128) columns; `strcpy` from `path[256]` has no explicit clamp (preserved reference boundary). J2 loops cover ship child/slot arrays, weapon rects, deck cannons and hull damage.

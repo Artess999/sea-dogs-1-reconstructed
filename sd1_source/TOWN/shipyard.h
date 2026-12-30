@@ -21,6 +21,16 @@ struct TWN_SHIPYARD_ALT
     int cost;
 };
 
+enum TWN_SHIPYARD_CAPACITY
+{
+    TOWN_TEXT_CAPACITY = 0x100,
+    TOWN_SHIP_DESCRIPTION_CAPACITY = 0x200,
+    TOWN_SHIP_LIST_CAPACITY = 64,
+    TOWN_ISLAND_LINE_CAPACITY = 0x40,
+    TOWN_SHIP_NAME_CAPACITY = 0x44,
+    TOWN_SHIP_NAME_READ_CAPACITY = 0x40
+};
+
 class TWN_SHIPYARD : public UI_WINDOW_BASE
 {
 public:
@@ -44,13 +54,13 @@ public:
     void ApplyRepair();
     int SelectShip(int index);
 
-    char m_goldFormat[0x100];
-    char m_titleText[0x100];
-    char m_shipDescriptions[64][0x200];
-    dword m_shipImages[64];
-    int m_shipListShipIndex[64];
+    char m_goldFormat[TOWN_TEXT_CAPACITY];
+    char m_titleText[TOWN_TEXT_CAPACITY];
+    char m_shipDescriptions[TOWN_SHIP_LIST_CAPACITY][TOWN_SHIP_DESCRIPTION_CAPACITY];
+    dword m_shipImages[TOWN_SHIP_LIST_CAPACITY];
+    int m_shipListShipIndex[TOWN_SHIP_LIST_CAPACITY];
     int m_islandLineCount;
-    char m_islandLines[64][0x40];
+    char m_islandLines[TOWN_SHIP_LIST_CAPACITY][TOWN_ISLAND_LINE_CAPACITY];
     char m_boatWelcome[0x200];
     int m_cannonCost;
     int m_selectedWeaponChoice;
@@ -59,8 +69,8 @@ public:
     TWN_SHIPYARD_WEAPON m_weapons[3];
     RECT m_weaponRects[3];
     UI_FORMAT_BLOCK m_buttonSlots[17];
-    UI_FORMAT_BLOCK m_titleDescs[64];
-    char m_shipNames[64][0x44];
+    UI_FORMAT_BLOCK m_titleDescs[TOWN_SHIP_LIST_CAPACITY];
+    char m_shipNames[TOWN_SHIP_LIST_CAPACITY][TOWN_SHIP_NAME_CAPACITY];
     UI_EDITBOX_LAYOUT m_editLayout;
     byte pad_13F8C[4];
     CScrollBar *m_scroll;

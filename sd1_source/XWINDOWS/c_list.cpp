@@ -55,7 +55,7 @@ BOOL WS_LIST::Init(void *api)
 
     memset(m_faceNormal, 0, sizeof(m_faceNormal));
 
-    for (int i = 0; i < 6; ++i)
+    for (int i = 0; i < (int)(sizeof(m_faceNormal) / sizeof(m_faceNormal[0])); ++i)
     {
         m_faceNormal[i].color = 0x00FFFFFF;
         m_faceNormal[i].back = 0xFF000000;

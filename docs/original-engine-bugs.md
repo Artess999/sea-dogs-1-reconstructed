@@ -1103,3 +1103,39 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   context.
 - Reconstruction status: preserved verbatim (no clamp added) to match `ref/`;
   K1 only changed the preceding length read to a typed `memcpy`.
+
+### 61. Unbounded `strcpy` of long surface paths/keys into 128-byte cache rows (`TOWN`, `RANSACK`, `MENU`, `STATUS`, `INTRODUCTION`, `MAP`)
+
+- Source: six surface image caches copy a local 255/256-byte path or key into
+  a 128-byte cache row with `strcpy` and no length clamp:
+  - `TOWN/e_2d.cpp:397-418` `TWN_LoadImage`: `char path[256]`,
+    `strcpy(g_surfacePathCache[index], path)`.
+  - `RANSACK/e_2d.cpp:443-469` `RansackLoadImage`: `char path[256]`,
+    `strcpy(g_surfacePathCache[index], path)`.
+  - `MENU/ui_helpers.cpp:102-122` `LoadImageCached`: `char path[256]`,
+    `strcpy(g_surfacePathCache[g_trackedSurfaceCount], path)`.
+  - `STATUS/u_font.cpp:66-85` `LoadCachedImage`: `char key[256]`,
+    `strcpy(g_cacheNames[g_surfaceCount], key)`.
+  - `INTRODUCTION/h_util.cpp:126-146` `LoadCachedImage`: `char key[255]`,
+    `strcpy(g_cacheNames[g_surfaceCount], key)`.
+  - `MAP/6_2dhelpers.cpp:156-176` `MapLoadImage`: `char path[255]`,
+    `strcpy(g_surfaceNames[g_surfaceCount], path)`.
+- The cache tables are `char g_surfacePathCache[][128]` (TOWN/RANSACK/MENU),
+  `char g_cacheNames[][128]` (STATUS/INTRODUCTION) and
+  `char g_surfaceNames[][128]` (MAP), with the row capacity named
+  `UI_SURFACE_PATH_CAPACITY = 128` (`UI_TRACKED_SURFACE_CAPACITY`/
+  `UI_SURFACE_CAPACITY` rows).
+- Reference `ref/rea/ida/` asm confirms the same unbounded copy:
+  `TOWN` `TWN_LoadImage` `0x10011380`, `RANSACK` `RansackLoadImage`
+  `0x1000E430`, `MENU` `LoadImageCached` `0x10011B50`, `STATUS`
+  `LoadCachedImage` `0x10012D40`, `INTRODUCTION` `LoadCachedImage`
+  `0x10006300`, `MAP` `MapLoadImage` `0x10010B20`. Each allocates a
+  `sub esp, 100h` local buffer (256 bytes) and copies the full length with
+  `rep movsd`/`rep movsb` while indexing cache rows with a 128-byte stride
+  (`add edi, 80h` / `shl ebp, 7`).
+- Effect: a composed path/key longer than 127 bytes overflows the 128-byte
+  cache row, overwriting following cache entries and, on the last row, data
+  past the cache array. Paths are built by `strcat` from prefix/name strings
+  and are not length-checked before the copy.
+- Reconstruction status: preserved verbatim (no clamp added) to match `ref/`;
+  P5 only named the row/entry capacities and did not change the copy behavior.

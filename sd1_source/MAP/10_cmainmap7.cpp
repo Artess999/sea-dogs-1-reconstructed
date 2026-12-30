@@ -265,7 +265,7 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
             nearIslandPos = -1;
             for (loopIdx = 0; loopIdx < m_islandCount; ++loopIdx)
             {
-                for (inner = 0; inner < 9; ++inner)
+                for (inner = 0; inner < (int)(sizeof(mapCells) / sizeof(mapCells[0])); ++inner)
                 {
                     if (mapCells[inner] == m_islands[loopIdx].mapCell)
                     {

@@ -160,7 +160,7 @@ extern VAPI *g_twn2dApi;
 extern API2D *g_twn2dApi2d;
 extern SOUND_API *g_twn2dSound;
 extern byte g_blendShift[4];
-extern char g_surfacePathCache[0x400][128];
+extern char g_surfacePathCache[UI_TRACKED_SURFACE_CAPACITY][UI_SURFACE_PATH_CAPACITY];
 
 extern char g_templateDefault[4];
 

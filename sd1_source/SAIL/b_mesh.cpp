@@ -291,20 +291,20 @@ SAIL_MESH::SAIL_MESH(SAIL_DESC *desc, int normalColor, int blockedColor) : SAIL_
     if (m_level == 2)
     {
         m_next.faces = m_faces2;
-        m_next.triCount = 2;
+        m_next.triCount = SAIL_MESH_LOD0_FACE2_COUNT;
         m_next.vertCount = 4;
     }
     else if (m_level == 1)
     {
         m_next.faces = m_faces8;
-        m_next.triCount = 8;
+        m_next.triCount = SAIL_MESH_LOD0_FACE8_COUNT;
         m_next.vertCount = 9;
     }
     else
     {
         m_next.faces = m_faces32;
-        m_next.triCount = 32;
-        m_next.vertCount = 25;
+        m_next.triCount = SAIL_MESH_LOD0_FACE_COUNT;
+        m_next.vertCount = SAIL_MESH_LOD0_VERTEX_COUNT;
     }
     m_active = m_next;
     m_mask = 0;
@@ -317,26 +317,26 @@ void SAIL_MESH::UpdateLod()
     if (m_level == 2)
     {
         m_next.faces = m_faces2;
-        m_next.triCount = 2;
+        m_next.triCount = SAIL_MESH_LOD0_FACE2_COUNT;
         m_next.vertCount = 4;
     }
     else if (m_level == 1)
     {
         m_next.faces = m_faces8;
-        m_next.triCount = 8;
+        m_next.triCount = SAIL_MESH_LOD0_FACE8_COUNT;
         m_next.vertCount = 9;
     }
     else
     {
         m_next.faces = m_faces32;
-        m_next.triCount = 32;
-        m_next.vertCount = 25;
+        m_next.triCount = SAIL_MESH_LOD0_FACE_COUNT;
+        m_next.vertCount = SAIL_MESH_LOD0_VERTEX_COUNT;
     }
 }
 
 void SAIL_MESH::ApplyColors(float *color, float *)
 {
-    for (unsigned int vertexIndex = 0; vertexIndex < 25; ++vertexIndex)
+    for (unsigned int vertexIndex = 0; vertexIndex < SAIL_MESH_LOD0_VERTEX_COUNT; ++vertexIndex)
     {
         float scale = g_colorScale[vertexIndex];
         CVECTOR channels;
@@ -397,21 +397,21 @@ void SAIL_MESH::Release()
 void SAIL_MESH::ChangeColors(int blockedColor, int normalColor)
 {
     dword oldColor = m_blockedColor;
-    for (int faceIndex = 0; faceIndex < 32; ++faceIndex)
+    for (int faceIndex = 0; faceIndex < SAIL_MESH_LOD0_FACE_COUNT; ++faceIndex)
     {
         if (m_faces32[faceIndex].color == oldColor)
             m_faces32[faceIndex].color = blockedColor;
         else
             m_faces32[faceIndex].color = normalColor;
     }
-    for (int lowerFaceIndex = 0; lowerFaceIndex < 8; ++lowerFaceIndex)
+    for (int lowerFaceIndex = 0; lowerFaceIndex < SAIL_MESH_LOD0_FACE8_COUNT; ++lowerFaceIndex)
     {
         if (m_faces8[lowerFaceIndex].color == oldColor)
             m_faces32[lowerFaceIndex].color = blockedColor;
         else
             m_faces8[lowerFaceIndex].color = normalColor;
     }
-    for (int lowestFaceIndex = 0; lowestFaceIndex < 2; ++lowestFaceIndex)
+    for (int lowestFaceIndex = 0; lowestFaceIndex < SAIL_MESH_LOD0_FACE2_COUNT; ++lowestFaceIndex)
     {
         if (m_faces2[lowestFaceIndex].color == oldColor)
             m_faces32[lowestFaceIndex].color = blockedColor;
@@ -913,8 +913,8 @@ SAIL_MESH_LOD1::SAIL_MESH_LOD1(SAIL_DESC *desc, int normalColor, int blockedColo
     else
     {
         m_next.faces = m_faces32;
-        m_next.triCount = 16;
-        m_next.vertCount = 15;
+        m_next.triCount = SAIL_MESH_LOD1_FACE_COUNT;
+        m_next.vertCount = SAIL_MESH_LOD1_VERTEX_COUNT;
     }
     m_active = m_next;
     m_mask = 0;
@@ -938,14 +938,14 @@ void SAIL_MESH_LOD1::UpdateLod()
     else
     {
         m_next.faces = m_faces32;
-        m_next.triCount = 16;
-        m_next.vertCount = 15;
+        m_next.triCount = SAIL_MESH_LOD1_FACE_COUNT;
+        m_next.vertCount = SAIL_MESH_LOD1_VERTEX_COUNT;
     }
 }
 
 void SAIL_MESH_LOD1::ApplyColors(float *color, float *)
 {
-    for (unsigned int vertexIndex = 0; vertexIndex < 15; ++vertexIndex)
+    for (unsigned int vertexIndex = 0; vertexIndex < SAIL_MESH_LOD1_VERTEX_COUNT; ++vertexIndex)
     {
         float scale = g_colorScaleLod1[vertexIndex];
         CVECTOR channels;
@@ -965,7 +965,7 @@ byte SAIL_MESH_LOD1::GetWindAngleEnabled()
 
 void SAIL_MESH_LOD1::Block(unsigned int index)
 {
-    if (index > 0x0F)
+    if (index > SAIL_MESH_LOD1_FACE_COUNT - 1)
         return;
     dword faceMask = 3 << (2 * index);
     if (m_mask & faceMask)
@@ -1004,7 +1004,7 @@ void SAIL_MESH_LOD1::ChangeColors(int blockedColor, int normalColor)
     dword oldColor = m_blockedColor;
     SAIL_TRI *facePtr = m_faces32;
     SAIL_TRI *upperFacePtr = facePtr;
-    for (int remainingFaces = 16; remainingFaces != 0; --remainingFaces, ++facePtr)
+    for (int remainingFaces = SAIL_MESH_LOD1_FACE_COUNT; remainingFaces != 0; --remainingFaces, ++facePtr)
     {
         if (facePtr->color == oldColor)
             facePtr->color = blockedColor;

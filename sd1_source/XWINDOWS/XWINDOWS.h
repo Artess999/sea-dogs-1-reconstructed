@@ -11,6 +11,14 @@
 
 struct ENGINE_FONT_DATA;
 
+enum XWINDOWS_CAPACITY
+{
+    XWINDOWS_ROW_CAPACITY = 0x100,
+    XWINDOWS_ITEM_TEXT_CAPACITY = 0x40,
+    XWINDOWS_MAP_CELL_CAPACITY = 0x100,
+    XWINDOWS_ITEM_CAPACITY = 0x100
+};
+
 #define WS_BACKGROUND_HAS_CTOR
 #include "ws_background_types.h"
 #undef WS_BACKGROUND_HAS_CTOR
@@ -49,8 +57,8 @@ public:
     long m_hover;
     long m_visibleRows;
     long m_first;
-    char m_items[0x100][0x40];
-    RECT_F m_rowRects[0x100];
+    char m_items[XWINDOWS_ROW_CAPACITY][XWINDOWS_ITEM_TEXT_CAPACITY];
+    RECT_F m_rowRects[XWINDOWS_ROW_CAPACITY];
     RECT_F m_rect;
     RECT_F m_normRect;
     float m_rowHeight;
@@ -91,8 +99,8 @@ public:
 
     char m_pad[0x74];
     VAPI *m_api;
-    int m_map[0x100];
-    XW_WIDGET *m_items[0x100];
+    int m_map[XWINDOWS_MAP_CELL_CAPACITY];
+    XW_WIDGET *m_items[XWINDOWS_ITEM_CAPACITY];
     long m_count;
     long m_unknown88C;
 };

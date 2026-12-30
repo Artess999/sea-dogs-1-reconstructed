@@ -10,9 +10,9 @@ char *g_glassNames[3] = {"Superior Glass", "Fine-crafted Glass", "Good Glass"};
 
 char g_textBuffer[0x104];
 char g_iniDefaultString[12];
-char g_actionText[4][0x80];
+char g_actionText[SQUAD_ACTION_COUNT][SQUAD_TEXT_CAPACITY];
 LOG *g_logObject;
-char g_commandText[5][0x80];
+char g_commandText[SQUAD_COMMAND_COUNT][SQUAD_TEXT_CAPACITY];
 KEY_TABLE *g_keyTable;
 char g_pathPrefix[4];
 char g_pathSuffix[0x10];

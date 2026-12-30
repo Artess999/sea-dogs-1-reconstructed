@@ -55,7 +55,7 @@ int ENGINE_INI_NAME::Parse(ENGINE_CONFIG *config)
         text[len - 1] = 0;
 
         int keyIndex = -1;
-        for (int k = 0; k < 17; ++k)
+        for (int k = 0; k < (int)(sizeof(g04_iniKeys) / sizeof(g04_iniKeys[0])); ++k)
         {
             if (lstrcmpiA(text, g04_iniKeys[k]) == 0)
             {
@@ -208,7 +208,7 @@ int ENGINE_INI_NAME::Save(ENGINE_CONFIG *config)
         return 0;
 
     char buffer[260];
-    for (int i = 0; i < 17; ++i)
+    for (int i = 0; i < (int)(sizeof(g04_iniKeys) / sizeof(g04_iniKeys[0])); ++i)
     {
         DWORD written;
         const char *key = g04_iniKeys[i];

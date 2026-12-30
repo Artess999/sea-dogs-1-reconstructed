@@ -95,7 +95,7 @@ dword PANEL::Setup(long texture, RECT rect, SERVICE *owner)
 
     memset(&m_face[0], 0, sizeof(m_face));
 
-    for (int faceIndex = 0; faceIndex < 6; ++faceIndex)
+    for (int faceIndex = 0; faceIndex < (int)(sizeof(m_face) / sizeof(m_face[0])); ++faceIndex)
     {
         m_face[faceIndex].color = 0x0FFFFFF;
         m_face[faceIndex].back = 0xFF000000;

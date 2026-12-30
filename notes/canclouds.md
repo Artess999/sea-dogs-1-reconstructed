@@ -193,3 +193,9 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 
 Reccmp --nolib: Accuracy **98.79%**, Progress **98.79%**, Implemented **10/10**; rows vs `baseline-batchG`: no score regression.
 - `CANCLOUDS::ProcessMessage` is back at 1.0 with `CLOUDS_ORIENTATION { float radius; float angle; }` in `CANCLOUDS.h`: the 8-byte local is read sequentially with `PeekFloat(); SkipWords(1); PeekFloat()`, the cursor is aggregate-initialized, and VC6 `join_or_create_stack_slot` places the 8-byte object into the dead 16-byte `MESSAGE_HEAD` stack slot (angle at the reference head.type word), keeping frame `0x10` and the reference trig schedule with no union.
+
+
+## P5 named constants
+
+- Touched files: `CANCLOUDS.cpp`.
+- Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.

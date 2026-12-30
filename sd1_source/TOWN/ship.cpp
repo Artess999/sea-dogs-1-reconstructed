@@ -2,7 +2,7 @@
 
 int PLAYER::FleetRemove(PLAYER *other)
 {
-    for (int index = 1; index < 8; ++index)
+    for (int index = 1; index < (int)(sizeof(m_children) / sizeof(m_children[0])); ++index)
     {
         if (m_children[index] == other)
         {
@@ -117,7 +117,7 @@ int PLAYER::FleetAssign(PLAYER *other)
     if (old)
     {
         int found = -1;
-        for (int i = 0; i < 6; ++i)
+        for (int i = 0; i < (int)(sizeof(m_slotBlock.m_slots) / sizeof(m_slotBlock.m_slots[0])); ++i)
         {
             if (m_slotBlock.m_slots[i] == old)
             {
@@ -145,7 +145,7 @@ int PLAYER::GetSkill(int index)
     else
     {
         result = m_block.m_stats[index];
-        for (int i = 0; i < 6; ++i)
+        for (int i = 0; i < (int)(sizeof(m_slotBlock.m_slots) / sizeof(m_slotBlock.m_slots[0])); ++i)
         {
             if (m_slotBlock.m_slots[i])
                 result += m_slotBlock.m_slots[i]->m_block.m_stats[index];

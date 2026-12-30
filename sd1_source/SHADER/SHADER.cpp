@@ -111,7 +111,7 @@ long SHADER::Realize(dword frameDelta, long)
         dword color = (level << 8) | level;
         color = (color << 8) | level;
 
-        for (int i = 0; i < 5; ++i)
+        for (int i = 0; i < (int)(sizeof(g_face) / sizeof(g_face[0])); ++i)
             g_face[i].color = color;
 
         long nextFrame = currentFrame + (long)frameDelta;

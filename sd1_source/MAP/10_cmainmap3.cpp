@@ -566,18 +566,18 @@ void CMainMap::CalculateOurEnemyHP(long *our_hp, long *enemy_hp)
         long enemy_total = 0;
         long our_total = 0;
         int i, j;
-        for (i = 0; i < 2; ++i)
+        for (i = 0; i < (int)(sizeof(m_patternNations) / sizeof(m_patternNations[0])); ++i)
         {
             if (m_patternNations[i] < 0)
                 continue;
-            for (j = 0; j < 24; ++j)
+            for (j = 0; j < (int)(sizeof(m_enemyPatterns[0]) / sizeof(m_enemyPatterns[0][0])); ++j)
             {
                 if (m_enemyPatterns[i][j] >= 0)
                     enemy_total += g_worldData.m_ships[m_enemyPatterns[i][j]].m_hitpoint;
             }
         }
         our_total += g_player->m_ship.m_hullMax;
-        for (i = 1; i < 8; ++i)
+        for (i = 1; i < (int)(sizeof(g_player->m_children) / sizeof(g_player->m_children[0])); ++i)
         {
             if (g_player->m_children[i])
             {

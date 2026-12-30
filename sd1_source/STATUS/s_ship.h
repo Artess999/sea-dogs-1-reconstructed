@@ -25,6 +25,12 @@ struct STATUS_SHIP_TYPE_ENTRY
     int unk_40;
 };
 
+enum STATUS_SHIP_CAPACITY
+{
+    STATUS_SHIP_LIST_CAPACITY = 64,
+    STATUS_SHIP_DESCRIPTION_CAPACITY = 0x200
+};
+
 class CSShip : public UI_PANEL
 {
 public:
@@ -50,7 +56,7 @@ public:
 
     char m_textGold[0x100];
     char m_textLeaking[0x100];
-    char m_shipDesc[64][0x200];
+    char m_shipDesc[STATUS_SHIP_LIST_CAPACITY][STATUS_SHIP_DESCRIPTION_CAPACITY];
     STATUS_ITEM_DESC m_buttons[64];
     STATUS_ITEM_DESC m_titles[64];
     STATUS_SHIP_TYPE_ENTRY m_shipTypeNames[49];

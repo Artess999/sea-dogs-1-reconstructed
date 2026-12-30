@@ -220,3 +220,9 @@ SHADER ProcessMessage uses typed cursor Peek+Skip; remaining diff is load/store 
 
 Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **17/17**; rows vs `baseline-batchG`: no score regression.
 - `SHADER::ProcessMessage` restored by the typed cursor header forms; row matches baseline.
+
+
+## P5 named constants
+
+- Touched files: `SHADER.cpp`.
+- Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.

@@ -58,7 +58,7 @@ int LAYER::Link(long child_id, long parent_id)
         m_chain[m_chainCount++] = cur->u.f.id;
         while (cur->u.f.nextSibling != -1)
         {
-            if (m_chainCount < 0x400)
+            if (m_chainCount < ENGINE_LAYER_CHAIN_CAPACITY)
             {
                 for (int i = 0; i < m_chainCount; ++i)
                 {
@@ -203,7 +203,7 @@ int LAYER::FindRoot(long child_id)
                 return parentNode->u.f.id;
 
             int chainLen = m_chainCount;
-            if (chainLen < 0x400)
+            if (chainLen < ENGINE_LAYER_CHAIN_CAPACITY)
             {
                 for (int i = 0; i < chainLen; ++i)
                 {

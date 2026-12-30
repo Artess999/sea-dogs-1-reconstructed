@@ -396,7 +396,7 @@ int SHIP::AdvancedExecute(dword dtime)
                         if (cargoAmount + amount * itemWeight > m_state.m_cargoCapacity)
                         {
                             int tailSlot;
-                            for (tailSlot = 0; tailSlot < 32; ++tailSlot)
+                            for (tailSlot = 0; tailSlot < (int)(sizeof(m_tailIds) / sizeof(m_tailIds[0])); ++tailSlot)
                             {
                                 if (itemId == m_tailIds[tailSlot])
                                     break;
@@ -413,7 +413,7 @@ int SHIP::AdvancedExecute(dword dtime)
                                 m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)holdMsg, 0, "s",
                                                     (dword)(strlen(m_formatBuffer) + 1), m_formatBuffer);
                             }
-                            for (tailSlot = 0; tailSlot < 32; ++tailSlot)
+                            for (tailSlot = 0; tailSlot < (int)(sizeof(m_tailIds) / sizeof(m_tailIds[0])); ++tailSlot)
                             {
                                 if (m_tailIds[tailSlot] == -1)
                                 {
@@ -424,7 +424,8 @@ int SHIP::AdvancedExecute(dword dtime)
                         }
                         else
                         {
-                            for (clearIndex = 0; clearIndex < 32; ++clearIndex)
+                            for (clearIndex = 0; clearIndex < (int)(sizeof(m_tailIds) / sizeof(m_tailIds[0]));
+                                 ++clearIndex)
                                 m_tailIds[clearIndex] = -1;
                             player->m_ship.m_goods[query.m_goodsIndex] += amount;
                             if (m_state.m_flags & 1)
@@ -724,7 +725,7 @@ void SHIP::Sink(PLAYER *player)
     int goodsIdx[13] = {0, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18};
     int keptGoods = 0;
 
-    for (int goodsListIndex = 0; goodsListIndex < 13; ++goodsListIndex)
+    for (int goodsListIndex = 0; goodsListIndex < (int)(sizeof(goodsIdx) / sizeof(goodsIdx[0])); ++goodsListIndex)
     {
         int *goodsCount = &player->m_ship.m_goods[goodsIdx[goodsListIndex]];
         if (*goodsCount > 0 && (rand() & 1))
@@ -738,7 +739,8 @@ void SHIP::Sink(PLAYER *player)
     }
 
     int spawnIndex = 0;
-    for (int spawnGoodsListIndex = 0; spawnGoodsListIndex < 13; ++spawnGoodsListIndex)
+    for (int spawnGoodsListIndex = 0; spawnGoodsListIndex < (int)(sizeof(goodsIdx) / sizeof(goodsIdx[0]));
+         ++spawnGoodsListIndex)
     {
         int goodsIndex = goodsIdx[spawnGoodsListIndex];
         if (player->m_ship.m_goods[goodsIndex] > 0)

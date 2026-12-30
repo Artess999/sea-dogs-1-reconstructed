@@ -535,3 +535,9 @@ ours; imports are unchanged.
 ## Batch H6 boundary-helper residues (O3)
 
 - `c_text.cpp`: attempted `ScanTagTokenLength` helper deduplicating the two token scans inside `DT_TEXT::FindTag`; the reference contains both inline copies, so removing one copy dropped 1.0 -> 0.864078 even with `__inline`/`__forceinline`; reverted. `FindTag` remains the string-format boundary. All DIALOG_TERMINAL rows unchanged vs `baseline-batchH6`.
+
+
+## P5 named constants
+
+- Touched files: `DIALOG_TERMINAL.h`, `a_main.cpp`.
+- `m_filename` and `m_dialogName` use `MAX_PATH`; `m_messageText` remains a non-path text buffer. J1/J2 loops use `sizeof` for `m_face`, `m_charWidths`, `m_textures` and render-state arrays.

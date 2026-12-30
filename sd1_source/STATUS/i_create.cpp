@@ -578,7 +578,7 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
     surfaceRect.bottom = rect.bottom;
     OffsetRect(&rect, desc->m_dx, desc->m_dy);
 
-    for (i = 0; i < 4; ++i)
+    for (i = 0; i < (int)(sizeof(desc->m_surfaces) / sizeof(desc->m_surfaces[0])); ++i)
     {
         if (!strlen(fileName))
         {
@@ -593,7 +593,7 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
     }
     CButton *button = wrapper->CreateButton(id, &rect, stateFlags, buttonFlags, (UI_NOTIFY)callback, (dword)thisArg);
     desc->m_control = button;
-    for (i = 0; i < 4; ++i)
+    for (i = 0; i < (int)(sizeof(button->m_btnSurfaces) / sizeof(button->m_btnSurfaces[0])); ++i)
     {
         button->m_btnSurfaces[i] = desc->m_surfaces[i];
         button->m_btnColors[i] = colors[i];

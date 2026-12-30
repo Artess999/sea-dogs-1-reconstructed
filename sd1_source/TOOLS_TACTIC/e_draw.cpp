@@ -141,7 +141,8 @@ void TACTIC::DrawShips()
                 dword color = side == 0 ? 0x000000FF : 0x0000FF00;
                 float markerACoords[4] = {0.0f, 1.0f, 1.0f, 0.0f};
                 float markerBCoords[4] = {0.0f, 0.0f, 1.0f, 1.0f};
-                for (int markerIndex = 0; markerIndex < 4; ++markerIndex)
+                for (int markerIndex = 0; markerIndex < (int)(sizeof(markerACoords) / sizeof(markerACoords[0]));
+                     ++markerIndex)
                 {
                     marker[markerIndex].a = markerACoords[markerIndex];
                     marker[markerIndex].b = markerBCoords[markerIndex];
@@ -155,7 +156,8 @@ void TACTIC::DrawShips()
                 float cornerYOffsets[4] = {-1.0f, -1.0f, 1.0f, 1.0f};
                 double screenWidth = (double)g_screenWidth;
                 double screenHeight = (double)g_screenHeight;
-                for (int cornerIndex = 0; cornerIndex < 4; ++cornerIndex)
+                for (int cornerIndex = 0; cornerIndex < (int)(sizeof(cornerXOffsets) / sizeof(cornerXOffsets[0]));
+                     ++cornerIndex)
                 {
                     float offsetX = cornerXOffsets[cornerIndex] * 0.0235;
                     float offsetY = cornerYOffsets[cornerIndex] * 0.0435;
@@ -187,7 +189,8 @@ long TACTIC::Realize(dword, long)
     TEXTURED_FACE windFaces[5];
     float cornerYOffsets[4] = {0.0f, 1.0f, 1.0f, 0.0f};
     float cornerXOffsets[4] = {0.0f, 0.0f, 1.0f, 1.0f};
-    for (int windFaceIndex = 0; windFaceIndex < 4; ++windFaceIndex)
+    for (int windFaceIndex = 0; windFaceIndex < (int)(sizeof(cornerYOffsets) / sizeof(cornerYOffsets[0]));
+         ++windFaceIndex)
     {
         windFaces[windFaceIndex].a = cornerYOffsets[windFaceIndex];
         windFaces[windFaceIndex].b = cornerXOffsets[windFaceIndex];
@@ -212,7 +215,7 @@ long TACTIC::Realize(dword, long)
     double sinAngle = sin(m_compassAngle);
     float screenWidth = (float)g_screenWidth;
     float screenHeight = (float)g_screenHeight;
-    for (int cornerIndex = 0; cornerIndex < 4; ++cornerIndex)
+    for (int cornerIndex = 0; cornerIndex < (int)(sizeof(cornerYOffsets) / sizeof(cornerYOffsets[0])); ++cornerIndex)
     {
         double offsetY = cornerYOffsets[cornerIndex] * 0.0635;
         double offsetX = cornerXOffsets[cornerIndex] * 0.0635;

@@ -24,7 +24,7 @@ public:
     int Load();
     dword Find(dword type, dword code);
 
-    char m_fileName[0x104];
+    char m_fileName[MAX_PATH];
 
     struct KEY_ENTRY
     {

@@ -12,7 +12,13 @@ static float g_scaleX = 1.0f;
 static float g_scaleY = 1.0f;
 static int g_fontFlag = -1;
 static void *g_fontApi2d;
-static int g_fontTable[0x400];
+
+enum
+{
+    WSPOPUP_FONT_CAPACITY = 0x400
+};
+
+static int g_fontTable[WSPOPUP_FONT_CAPACITY];
 
 WSPOPUP_FONT::WSPOPUP_FONT(VAPI *api, void *api2d)
 {

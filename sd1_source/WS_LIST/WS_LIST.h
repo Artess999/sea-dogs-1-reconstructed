@@ -11,6 +11,12 @@
 
 struct ENGINE_FONT_DATA;
 
+enum
+{
+    WS_LIST_ROW_CAPACITY = 0x800,
+    WS_LIST_ITEM_TEXT_CAPACITY = 0x40
+};
+
 class WS_LIST : public Entity
 {
 public:
@@ -47,8 +53,8 @@ public:
     long m_hover;
     long m_visibleRows;
     long m_first;
-    char m_items[0x800][0x40];
-    RECT_F m_rowRects[0x800];
+    char m_items[WS_LIST_ROW_CAPACITY][WS_LIST_ITEM_TEXT_CAPACITY];
+    RECT_F m_rowRects[WS_LIST_ROW_CAPACITY];
     RECT_F m_rect;
     RECT_F m_normRect;
     float m_rowHeight;

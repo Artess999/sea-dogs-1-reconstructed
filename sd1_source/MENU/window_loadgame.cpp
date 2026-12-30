@@ -78,7 +78,7 @@ void LoadGameWindow::Create()
 
     int i = 0;
     MENU_UI_SLOT *title = &m_titles[0];
-    while (i < 0x40)
+    while (i < MENU_TITLE_SLOT_CAPACITY)
     {
         sprintf(Buffer, "title%d", i);
         if (!ParseTextFormatSlot("LoadGame", Buffer, m_backgroundSurface, title))

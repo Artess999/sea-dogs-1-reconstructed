@@ -12,7 +12,7 @@ static int CoreScanDelimiter(const char *text)
         char c = text[i];
         int j;
         int found = 0;
-        for (j = 0; j < 4; ++j)
+        for (j = 0; j < (int)(sizeof(g_idfDelims) / sizeof(g_idfDelims[0])); ++j)
         {
             if (c == g_idfDelims[j])
             {

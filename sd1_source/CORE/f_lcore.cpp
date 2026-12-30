@@ -85,7 +85,7 @@ LCORE::~LCORE()
         m_renderer->ReleaseSprite(m_screenTexture);
         m_screenTexture = INVALID_TEXTURE;
     }
-    for (i = 0; i < 3; ++i)
+    for (i = 0; i < (int)(sizeof(g_loadingTextures) / sizeof(g_loadingTextures[0])); ++i)
     {
         if (g_loadingTextures[i] < 0)
             continue;
@@ -122,7 +122,7 @@ BOOL LCORE::Init(void *_API)
             return 0;
         m_sequenceTimer = 0;
         i = 0;
-        while (i < 3)
+        while (i < (int)(sizeof(g_loadingTextures) / sizeof(g_loadingTextures[0])))
         {
             wsprintfA(NewFileName, "loading%d.tga", i);
             g_loadingTextures[i] = m_renderer->LoadSprite(NewFileName);
@@ -142,7 +142,7 @@ BOOL LCORE::Init(void *_API)
         g_marqueStates[NATION_SPAIN] = MARQUE_HOSTILE;
         g_marqueStates[NATION_AMERICA] = MARQUE_LOYAL;
         m_previousViewMode = 1;
-        for (i = 0; i < 3; ++i)
+        for (i = 0; i < (int)(sizeof(m_slots) / sizeof(m_slots[0])); ++i)
         {
             m_slots[i].handle = m_api->CreateCore(0);
             if (m_slots[i].handle < 0)
@@ -178,7 +178,7 @@ BOOL LCORE::Init(void *_API)
         path = new LOCALIZED_PATH(g_pathSub, g_pathLogic, env->language);
         if (!path)
             return 0;
-        for (i = 0; i < 27; ++i)
+        for (i = 0; i < (int)(sizeof(g_eventText) / sizeof(g_eventText[0])); ++i)
         {
             g_eventText[i][0] = 0;
             path->ResolveKey(g_eventText[i], g_eventNames[i]);
@@ -636,7 +636,7 @@ int LCORE::SyncLocationToPlayers()
         return 0;
     PLAYER *selected = m_players[m_selectedPlayer];
     selected->m_profile.m_location = m_location;
-    for (int ci = 1; ci < 8; ++ci)
+    for (int ci = 1; ci < (int)(sizeof(selected->m_children) / sizeof(selected->m_children[0])); ++ci)
     {
         PLAYER *p = selected->m_children[ci];
         if (p)
@@ -648,7 +648,7 @@ int LCORE::SyncLocationToPlayers()
                 p->m_profile.m_location.m_type = PLAYER_LOCATION_TYPE_STREET;
         }
     }
-    for (int si = 0; si < 6; ++si)
+    for (int si = 0; si < (int)(sizeof(selected->m_slotBlock.m_slots) / sizeof(selected->m_slotBlock.m_slots[0])); ++si)
     {
         PLAYER *p = selected->m_slotBlock.m_slots[si];
         if (p)

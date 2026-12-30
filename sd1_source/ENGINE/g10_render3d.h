@@ -182,7 +182,7 @@ public:
 };
 
 extern SERVER g_server;
-extern LAYER *g_layerList[0x400];
+extern LAYER *g_layerList[ENGINE_LAYER_LIST_CAPACITY];
 extern LOG_OBJECT *g_logPointer;
 extern GEOMETRY g_geometryCache;
 

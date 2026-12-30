@@ -42,7 +42,7 @@ BOOL CANCLOUDS::Init(void *api)
     if (texture == INVALID_TEXTURE)
         g_texture = m_renderer->LoadTextureResource((dword) "smoke.tf");
 
-    for (long i = 0; i < 20; ++i)
+    for (long i = 0; i < (int)(sizeof(m_particle) / sizeof(m_particle[0])); ++i)
         m_particle[i].flags = 0;
     return 1;
 }
@@ -131,7 +131,7 @@ long CANCLOUDS::Execute(dword delta)
 
         m_spawnAccumulator = spawnTotal - (float)spawnTarget;
 
-        for (long i = 0; i < 20; ++i)
+        for (long i = 0; i < (int)(sizeof(m_particle) / sizeof(m_particle[0])); ++i)
         {
             CANCLOUDS_PARTICLE *particle = &m_particle[i];
 

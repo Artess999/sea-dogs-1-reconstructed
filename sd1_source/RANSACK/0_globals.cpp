@@ -77,7 +77,7 @@ dword g_blendHeight = 0;
 dword g_blendCol = 0;
 dword g_blendRow = 0;
 dword g_blendFillColor = 0;
-dword g_trackedSurfaces[0x400];
+dword g_trackedSurfaces[UI_TRACKED_SURFACE_CAPACITY];
 dword g_trackedSurfaceCount = 0;
 
 char g_pathPrefix[4112];
@@ -96,7 +96,7 @@ char g_emptyDecorPrefix[4];
 char g_emptyShipImagePrefix[4];
 char g_emptyShipTypeName[4];
 char g_emptyGoodsPrefix[4];
-char g_surfacePathCache[0x400][128];
+char g_surfacePathCache[UI_TRACKED_SURFACE_CAPACITY][UI_SURFACE_PATH_CAPACITY];
 word g_pathPrefixWordA = 0;
 word g_pathPrefixWordB = 0;
 

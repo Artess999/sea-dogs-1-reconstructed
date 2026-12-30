@@ -179,7 +179,7 @@ BOOL NAVIGATOR::Init(void *api)
         }
         m_idf.Close();
     }
-    for (i = 0; i < 4; ++i)
+    for (i = 0; i < (int)(sizeof(m_map.m_panelBars) / sizeof(m_map.m_panelBars[0])); ++i)
     {
         float x = (float)m_ui.m_width * (float)i * 0.25f;
         m_map.m_panelBars[i].m_rect.left = x;
@@ -229,7 +229,7 @@ BOOL NAVIGATOR::Init(void *api)
     {
         const float us[4] = {0.0f, 1.0f, 1.0f, 0.0f};
         const float vs[4] = {0.0f, 0.0f, 1.0f, 1.0f};
-        for (i = 0; i < 4; ++i)
+        for (i = 0; i < (int)(sizeof(us) / sizeof(us[0])); ++i)
         {
             m_map.m_compassVerts[i].u = us[i];
             m_map.m_compassVerts[i].v = vs[i];
@@ -273,7 +273,7 @@ BOOL NAVIGATOR::Init(void *api)
             m_idf.NavParseFloat(&dheight, text);
         float leftPix = quarter * left;
         float rightPix = quarter * right;
-        for (i = 0; i < 3; ++i)
+        for (i = 0; i < (int)(sizeof(m_map.m_damageLayout.m_levels) / sizeof(m_map.m_damageLayout.m_levels[0])); ++i)
         {
             m_map.m_damageLayout.m_levels[i].m_left = leftPix;
             m_map.m_damageLayout.m_levels[i].m_alphaLeft = left;
@@ -354,7 +354,7 @@ BOOL NAVIGATOR::Init(void *api)
     m_map.m_selectedAmmo = -1;
     {
         record = m_idf.FindKey("charges");
-        for (i = 0; i < 4; ++i)
+        for (i = 0; i < (int)(sizeof(m_map.m_chargeBars) / sizeof(m_map.m_chargeBars[0])); ++i)
         {
             m_map.m_chargeBars[i].m_rect = m_map.m_panelBars[1].m_rect;
             m_map.m_chargeBars[i].m_rect.top =
@@ -406,7 +406,7 @@ BOOL NAVIGATOR::Init(void *api)
         m_ui.m_commandRect.left = leftPix;
         float rightWidth = (float)m_ui.m_width * 128.0f;
         m_ui.m_commandRect.right = rightWidth * 0.0009765625f + leftPix;
-        for (i = 0; i < 6; ++i)
+        for (i = 0; i < (int)(sizeof(m_ui.m_rows) / sizeof(m_ui.m_rows[0])); ++i)
         {
             m_ui.m_rows[i].m_u0 = 0.0f;
             m_ui.m_rows[i].m_v0 = 1.0f;
@@ -591,7 +591,9 @@ long NAVIGATOR::Execute(dword delta)
                                         && ts->m_profile.m_nation != NATION_PIRATE)
                                     {
                                         int found = 0;
-                                        for (k = 0; k < 8; ++k)
+                                        for (k = 0; k < (int)(sizeof(m_ui.m_currentShip->m_children)
+                                                              / sizeof(m_ui.m_currentShip->m_children[0]));
+                                             ++k)
                                         {
                                             if (ts->m_pointers.m_flagship == m_ui.m_currentShip->m_children[i])
                                             {
@@ -722,7 +724,9 @@ long NAVIGATOR::Execute(dword delta)
                             SHIP *e = (SHIP *)m_api->GetEntity((dword)m_map.m_targets[i].id);
                             if (e && (e->m_categoryFlags & 0xC))
                             {
-                                for (k = 0; k < 8; ++k)
+                                for (k = 0; k < (int)(sizeof(m_ui.m_currentShip->m_children)
+                                                      / sizeof(m_ui.m_currentShip->m_children[0]));
+                                     ++k)
                                 {
                                     if (m_ui.m_currentShip->m_children[k] == ((PLAYER *)e->m_owner))
                                         break;
@@ -970,7 +974,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
         modes[2] = 1;
         modes[3] = 1;
         m_api->SetFontCacheClipRect(0);
-        for (i = 0; i < 4; ++i)
+        for (i = 0; i < (int)(sizeof(ids) / sizeof(ids[0])); ++i)
         {
             savedStates[i] = (int)m_renderService->GetRenderState((dword)ids[i], (dword)&oldStates[i]);
             m_renderService->SetRenderState((dword)ids[i], (dword)modes[i]);
@@ -1200,7 +1204,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
             for (i = 0; i < NAVIGATOR_COMPASS_TRIANGLE_COUNT; ++i)
                 m_renderService->DrawProjectedTriangles((dword)&m_map.m_compassB[i * 3],
                                                         (dword)m_map.m_compassGearTextureA);
-            for (i = 0; i < 4; ++i)
+            for (i = 0; i < (int)(sizeof(ids) / sizeof(ids[0])); ++i)
                 m_renderService->SetRenderState((dword)ids[i], (dword)modes[i]);
             m_renderService->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 1);
             m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
@@ -1230,7 +1234,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
         }
         m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
         m_renderService->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
-        for (k = 0; k < 4; ++k)
+        for (k = 0; k < (int)(sizeof(ids) / sizeof(ids[0])); ++k)
         {
             if (!savedStates[k])
                 m_renderService->SetRenderState((dword)ids[k], (dword)oldStates[k]);

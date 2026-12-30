@@ -284,8 +284,8 @@ extern API2D *g_blitApi2d;
 extern VAPI_DISPATCH_OBJECT *g_uiDispatch;
 
 extern char ReturnedString[4096];
-extern int g_surfaceHandles[1024];
-extern char g_surfaceNames[1024][0x80];
+extern int g_surfaceHandles[UI_SURFACE_CAPACITY];
+extern char g_surfaceNames[UI_SURFACE_CAPACITY][UI_SURFACE_PATH_CAPACITY];
 extern char g_imagePrefix[2];
 extern MAP_TYPE_ICON g_typeIcons[32];
 extern WORLD_DATA g_worldData;

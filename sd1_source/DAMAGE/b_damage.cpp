@@ -71,7 +71,7 @@ BOOL DAMAGE::Init(void *_API)
         m_flags = 0x51;
 
         dword texture = m_service->LoadTextureResource((dword) "hole.tf");
-        for (UINT i = 0; i < 16; ++i)
+        for (UINT i = 0; i < (int)(sizeof(m_sets) / sizeof(m_sets[0])); ++i)
         {
             m_sets[i].m_texture = texture;
             m_sets[i].m_vertex0 = 3 * i;
@@ -159,7 +159,8 @@ long DAMAGE::ProcessMessage(BYTE *pData)
         geoID = ownerEntity->m_handle;
         if (geoID != -1 && m_owner)
         {
-            for (slot = 0; slot < 16; ++slot)
+            for (slot = 0; slot < (int)(sizeof(m_owner->m_ship.m_hullDamage) / sizeof(m_owner->m_ship.m_hullDamage[0]));
+                 ++slot)
                 RestoreStain(geoID, m_owner->m_ship.m_hullDamage[slot]);
         }
         return 1;
@@ -181,7 +182,7 @@ long DAMAGE::Execute(dword DeltaTime)
 {
     try
     {
-        for (UINT i = 0; i < 16; ++i)
+        for (UINT i = 0; i < (int)(sizeof(m_stains) / sizeof(m_stains[0])); ++i)
         {
             if (m_stains[i].m_state & 0x80000000)
             {
@@ -239,16 +240,16 @@ long DAMAGE::Realize(dword DeltaTime, long vp_ind)
             vertexColor = m_colorRamp[vertexColor];
             vertexColor = (vertexColor * vertexColor) >> 8;
             vertexColor = vertexColor | ((vertexColor | (vertexColor << 8)) << 8);
-            for (i = 0; i < 48; ++i)
+            for (i = 0; i < (int)(sizeof(m_vertices) / sizeof(m_vertices[0])); ++i)
                 m_vertices[i].color = vertexColor;
         }
         else
         {
-            for (i = 0; i < 48; ++i)
+            for (i = 0; i < (int)(sizeof(m_vertices) / sizeof(m_vertices[0])); ++i)
                 m_vertices[i].color = 0xFFFFFF;
         }
 
-        for (i = 0; i < 16; ++i)
+        for (i = 0; i < (int)(sizeof(m_stains) / sizeof(m_stains[0])); ++i)
         {
             if (m_stains[i].m_state & 0x80000000)
             {
@@ -509,7 +510,7 @@ void DAMAGE::FreeStain(UINT i)
 
         UINT k = 0;
         UINT best = i;
-        for (; k < 16; ++k)
+        for (; k < (int)(sizeof(m_stains) / sizeof(m_stains[0])); ++k)
         {
             if ((m_stains[k].m_state & 0x80000000) && m_stains[best].m_group < m_stains[k].m_group)
                 best = k;
@@ -550,7 +551,7 @@ int DAMAGE::FindFreeStain()
         if (m_render.m_stainCount < 16)
         {
             freeSlot = 0;
-            for (; freeSlot < 16; ++freeSlot)
+            for (; freeSlot < (int)(sizeof(m_stains) / sizeof(m_stains[0])); ++freeSlot)
             {
                 if (!(m_stains[freeSlot].m_state & 0x80000000))
                     break;
@@ -562,7 +563,7 @@ int DAMAGE::FindFreeStain()
 
         UINT longest = 0;
         float maxElapsed = m_stains[0].m_elapsed;
-        for (UINT j = 1; j < 16; ++j)
+        for (UINT j = 1; j < (int)(sizeof(m_stains) / sizeof(m_stains[0])); ++j)
         {
             if (m_stains[j].m_elapsed > maxElapsed)
             {

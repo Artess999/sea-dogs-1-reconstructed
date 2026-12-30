@@ -151,7 +151,7 @@ void CSGoods::Init()
         m_goodCount = goodIndex;
 
         int visible = 0;
-        for (int goodSlot = 0; goodSlot < 32; ++goodSlot)
+        for (int goodSlot = 0; goodSlot < (int)(sizeof(m_goodIndexList) / sizeof(m_goodIndexList[0])); ++goodSlot)
         {
             if (g_player->m_ship.m_goods[goodSlot] > 0)
                 m_goodIndexList[visible++] = goodSlot;
@@ -221,7 +221,7 @@ void CSGoods::Start()
 
         int visible = 0;
         m_pendingAmount = 0;
-        for (int goodSlot = 0; goodSlot < 32; ++goodSlot)
+        for (int goodSlot = 0; goodSlot < (int)(sizeof(m_goodIndexList) / sizeof(m_goodIndexList[0])); ++goodSlot)
         {
             if (g_player->m_ship.m_goods[goodSlot] > 0)
                 m_goodIndexList[visible++] = goodSlot;
@@ -667,7 +667,8 @@ void __fastcall CSGoods::Scroll_Tovar(CScroll *s, char *Temp)
             }
             case 1:
             {
-                for (int buttonIndex = 0; buttonIndex < 2; ++buttonIndex)
+                for (int buttonIndex = 0; buttonIndex < (int)(sizeof(s->m_buttons) / sizeof(s->m_buttons[0]));
+                     ++buttonIndex)
                 {
                     if (s->m_buttons[buttonIndex])
                     {

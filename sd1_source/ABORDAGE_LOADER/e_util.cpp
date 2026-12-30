@@ -9,7 +9,13 @@ static float g_scaleY = 1.0f;
 static long g_currentNode = -1;
 
 static API2D *g_nodeApi;
-static long g_handles[0x400];
+
+enum
+{
+    ABORDAGE_HANDLE_CAPACITY = 0x400
+};
+
+static long g_handles[ABORDAGE_HANDLE_CAPACITY];
 static int g_handleCount;
 
 int __fastcall InitNodes(API2D *nodeApi)

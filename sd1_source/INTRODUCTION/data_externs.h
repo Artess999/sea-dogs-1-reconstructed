@@ -12,7 +12,7 @@ extern int g_unkE838;
 extern char g_imageCachePrefix[4];
 extern char g_defaultStrings[12];
 extern char g_emptyLang[4];
-extern char g_cacheNames[1024][128];
+extern char g_cacheNames[UI_SURFACE_CAPACITY][UI_SURFACE_PATH_CAPACITY];
 extern short g_cacheTag;
 
 #endif

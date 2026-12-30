@@ -333,7 +333,7 @@ int PLAYER::AddShip(void *shipPtr)
     if (oldFleet)
     {
         int oldSlot = 1;
-        while (oldSlot < 8)
+        while (oldSlot < (int)(sizeof(oldFleet->m_children) / sizeof(oldFleet->m_children[0])))
         {
             if (oldFleet->m_children[oldSlot] == ship)
             {

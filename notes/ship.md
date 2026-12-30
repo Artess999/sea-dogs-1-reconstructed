@@ -445,3 +445,9 @@ Reccmp --nolib: Accuracy **96.22%**, Progress **96.22%**, Implemented **59/59**;
 - `SHIP/c_ship.cpp`: goods-name file read uses `sizeof(m_goodsNames[goodsIndex])` (128-byte `char[128]` row; reference `0x10004059` pushes `0x80`); date event payload uses `sizeof(deadline)` (8-byte `double`).
 - `SHIP/z_process.cpp`: date event payload uses `sizeof(m_lastDate)` (8-byte `double` member of `SHIP_ENTITY`).
 - `SHIP/a_core.cpp`: IDF cache wrap uses `sizeof(m_cache) / sizeof(m_cache[0])` (32 entries, same as reference).
+
+
+## P5 named constants
+
+- Touched files: `a_core.cpp`, `c_ship.cpp`, `z_process.cpp`.
+- Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.

@@ -15,7 +15,7 @@ class LAYER;
 
 extern float g_f_negOne;
 extern const float g_f_zero;
-extern unsigned int g_gammaRamp[0x4000];
+extern unsigned int g_gammaRamp[ENGINE_GAMMA_RAMP_ENTRIES];
 
 struct _DDSURFACEDESC2;
 struct MESSAGE;
@@ -70,7 +70,7 @@ extern dword g_globalVars1[4];
 extern dword g_soundVarsA[3];
 extern dword g_soundVarsB[3];
 extern ENGINE_MESSAGE_BUFFER g_defaultMessage;
-extern word g_screenSaveBuffer[0x800];
+extern word g_screenSaveBuffer[ENGINE_SCREEN_SAVE_CAPACITY];
 
 extern void __cdecl Engine_Trace(void *server, const char *fmt, ...);
 

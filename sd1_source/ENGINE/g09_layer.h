@@ -27,6 +27,7 @@ enum LAYER_CAPACITY
 {
     ENGINE_LAYER_MIN_HANDLE = 10,
     ENGINE_LAYER_MAX_HANDLES = 10240,
+    ENGINE_LAYER_CHAIN_CAPACITY = 0x400,
     ENGINE_MESSAGE_BUFFER_CAPACITY = 65535
 };
 
@@ -276,7 +277,7 @@ public:
     int m_layerMode;
     int m_selectedEntityId;
     ENGINE_MESSAGE_BUFFER m_message;
-    int m_chain[0x400];
+    int m_chain[ENGINE_LAYER_CHAIN_CAPACITY];
     byte m_unk_8D4C[0x3000];
     char *m_streamBuffer;
     dword m_streamLength;

@@ -270,7 +270,7 @@ found_ship:
                 g_party[0] = g_player;
                 g_partyCount = 1;
                 g_partyIndex = 0;
-                for (int i = 1; i < 8; ++i)
+                for (int i = 1; i < (int)(sizeof(g_player->m_children) / sizeof(g_player->m_children[0])); ++i)
                 {
                     PLAYER *child = g_player->m_children[i];
                     if (!child)

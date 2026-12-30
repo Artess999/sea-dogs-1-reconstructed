@@ -440,7 +440,8 @@ int PLAYER::GetStat(int index)
     if (index < 0 || index >= 9)
         return 1;
     int result = m_block.m_stats[index];
-    for (int slotIndex = 0; slotIndex < 6; ++slotIndex)
+    for (int slotIndex = 0; slotIndex < (int)(sizeof(m_slotBlock.m_slots) / sizeof(m_slotBlock.m_slots[0]));
+         ++slotIndex)
     {
         if (m_slotBlock.m_slots[slotIndex])
             result += m_slotBlock.m_slots[slotIndex]->m_block.m_stats[index];
@@ -473,7 +474,7 @@ SHIP::SHIP() : m_idf()
     m_state.m_hullRepairFraction = 0.0;
     m_state.m_plankCredit = 0.0;
     m_damageTimer = 0;
-    for (int i = 0; i < 32; ++i)
+    for (int i = 0; i < (int)(sizeof(m_tailIds) / sizeof(m_tailIds[0])); ++i)
         m_tailIds[i] = -1;
     m_state.m_sinkAngVel = CVECTOR(0.0f);
     unk_48C0 = 0;

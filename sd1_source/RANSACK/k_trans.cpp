@@ -168,7 +168,7 @@ void RansackTransfer::Create()
         m_itemCount = 0;
         int itemIndex = 0;
         char imageName[256];
-        for (; itemIndex < 32; ++itemIndex)
+        for (; itemIndex < (int)(sizeof(m_items) / sizeof(m_items[0])); ++itemIndex)
         {
             const char *itemName = goodsIdf.FindField(itemIndex, "name");
             if (!itemName)

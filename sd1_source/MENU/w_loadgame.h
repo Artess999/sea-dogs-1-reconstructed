@@ -47,7 +47,7 @@ public:
     RECT m_fileNameRect;
     RECT m_fileTextRect;
     MENU_UI_SLOT m_buttonSlots[5];
-    MENU_UI_SLOT m_titles[0x40];
+    MENU_UI_SLOT m_titles[MENU_TITLE_SLOT_CAPACITY];
     UI_2D *m_ui2d;
     char m_deleteFormat[0x400];
     dword m_lastClickTick;

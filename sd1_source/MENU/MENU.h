@@ -37,13 +37,17 @@ struct MENU_UI_SLOT
 
 class UI_2D;
 
+#define MENU_KEY_LINE_CAPACITY 0x60
+#define MENU_CREDITS_LINE_CAPACITY 0x200
+#define MENU_TITLE_SLOT_CAPACITY 0x40
+
 class MenuScreenBase : public UI_WINDOW_BASE
 {
 public:
     virtual int MouseMove(int delta);
 
     MENU_UI_SLOT m_buttonSlots[10];
-    MENU_UI_SLOT m_titles[64];
+    MENU_UI_SLOT m_titles[MENU_TITLE_SLOT_CAPACITY];
     UI_2D *m_ui2d;
 };
 
@@ -107,7 +111,7 @@ extern char g_loadPreviewPrefix[4];
 extern char g_savePreviewPrefix[4];
 extern byte g_appTokenDelimiter;
 extern dword g_typeIconSurfaces[32][8];
-extern char g_surfacePathCache[1024][128];
+extern char g_surfacePathCache[UI_TRACKED_SURFACE_CAPACITY][UI_SURFACE_PATH_CAPACITY];
 extern API2D *g_helperApi2d;
 extern word g_tgaRowBuffer[0xA80];
 

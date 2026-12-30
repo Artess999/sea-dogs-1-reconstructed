@@ -452,7 +452,9 @@ void CANNON::Fire()
                                             if (shipId >= 0)
                                                 VAPI_SEND_MESSAGE_OF(m_dispatch2)(m_dispatch2, MSG_SHIP_UPDATE_SAILS,
                                                                                   shipId, 0, 0);
-                                            for (index = 1; index < 8; ++index)
+                                            for (index = 1; index < (int)(sizeof(m_ship->m_children)
+                                                                          / sizeof(m_ship->m_children[0]));
+                                                 ++index)
                                             {
                                                 allyVessel = m_ship->m_children[index];
                                                 if (allyVessel)

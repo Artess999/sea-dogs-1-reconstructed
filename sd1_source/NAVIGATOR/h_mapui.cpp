@@ -23,6 +23,11 @@ static const double NAV_HALF_PI = 1.5707963267948966;
 static const double NAV_3HALF_PI = 4.71238898038469;
 static const double NAV_PI = 3.141592653589793;
 
+enum
+{
+    NAVIGATOR_EVENT_BUFFER_BYTES = 0x800
+};
+
 static double NavNormalizeAngle(double angle)
 {
     if (angle >= 6.283185307179586)
@@ -665,7 +670,7 @@ int NAVIGATOR::IsFriendlyTarget(int id)
         return 0;
     if (sd == m_ui.m_currentShip)
         return 1;
-    for (int i = 1; i < 8; ++i)
+    for (int i = 1; i < (int)(sizeof(m_ui.m_currentShip->m_children) / sizeof(m_ui.m_currentShip->m_children[0])); ++i)
     {
         if (sd == m_ui.m_currentShip->m_children[i])
             return 1;
@@ -684,7 +689,7 @@ int NAVIGATOR::DrawMap()
     int modes[4] = {8, 1, 6, 6};
     int results[4];
     int saved[4];
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < (int)(sizeof(ids) / sizeof(ids[0])); ++i)
     {
         results[i] = (int)m_renderService->GetRenderState((dword)ids[i], (dword)&saved[i]);
         m_renderService->SetRenderState((dword)ids[i], (dword)modes[i]);
@@ -902,7 +907,7 @@ int NAVIGATOR::DrawMap()
         cornerSignY[3] = 1.0f;
         float cosWind = (float)cos(windDeltaAngle);
         float sinWind = (float)sin(windDeltaAngle);
-        for (int k = 0; k < 4; ++k)
+        for (int k = 0; k < (int)(sizeof(cornerSignX) / sizeof(cornerSignX[0])); ++k)
         {
             float cornerX = cornerSignX[k] * 0.0635;
             float cornerY = cornerSignY[k] * 0.0635;
@@ -916,7 +921,7 @@ int NAVIGATOR::DrawMap()
         m_renderService->DrawProjectedTriangles((dword)&m_map.m_compassVerts[2], (dword)m_map.m_windTexture);
     }
 
-    for (int j = 0; j < 4; ++j)
+    for (int j = 0; j < (int)(sizeof(ids) / sizeof(ids[0])); ++j)
     {
         if (!results[j])
             m_renderService->SetRenderState((dword)ids[j], (dword)saved[j]);
@@ -930,7 +935,7 @@ int NAVIGATOR::SendTargetEvent(NAV_EVENT_PACKET *data, int, int)
     struct NAV_EVENT_BUFFER
     {
         MESSAGE m_message;
-        dword m_words[(0x800 - sizeof(MESSAGE)) / sizeof(dword)];
+        dword m_words[(NAVIGATOR_EVENT_BUFFER_BYTES - sizeof(MESSAGE)) / sizeof(dword)];
     };
 
     int id = (int)m_api->FindEntityByName("plane", 0);
@@ -1338,7 +1343,8 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                 int shipEntityId = m_ui.m_currentShip->m_profile.m_nodeHandle;
                 if (shipEntityId >= 0)
                     m_api->Send_Message(MSG_SHIP_SET_DATE, (dword)shipEntityId, 0, "l", m_map.m_skyEvent.m_name);
-                for (int j = 0; j < 8; ++j)
+                for (int j = 0;
+                     j < (int)(sizeof(m_ui.m_currentShip->m_children) / sizeof(m_ui.m_currentShip->m_children[0])); ++j)
                 {
                     PLAYER *p = m_ui.m_currentShip->m_children[j];
                     if (p && p->m_profile.m_nodeHandle >= 0)

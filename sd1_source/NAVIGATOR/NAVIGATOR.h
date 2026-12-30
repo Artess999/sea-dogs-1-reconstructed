@@ -65,6 +65,7 @@ enum
     NAVIGATOR_MAP_GRID_SIZE = 256,
     NAVIGATOR_MAP_REDUCE_EXTENT = NAVIGATOR_MAP_GRID_SIZE - 2,
     NAVIGATOR_TARGET_CAPACITY = 256,
+    NAVIGATOR_POINT_CAPACITY = 0x800,
     NAVIGATOR_COMPASS_TRIANGLE_COUNT = 28,
     NAVIGATOR_COMPASS_VERTEX_COUNT = NAVIGATOR_COMPASS_TRIANGLE_COUNT * 3
 };
@@ -362,9 +363,9 @@ public:
     byte *m_grid;
     int m_width;
     int m_height;
-    NAV_POINT m_temp[0x800];
+    NAV_POINT m_temp[NAVIGATOR_POINT_CAPACITY];
     int m_tempCount;
-    NAV_POINT m_path[0x800];
+    NAV_POINT m_path[NAVIGATOR_POINT_CAPACITY];
     int m_pathCount;
     float m_scale;
     byte m_mapScratch[0x4000];

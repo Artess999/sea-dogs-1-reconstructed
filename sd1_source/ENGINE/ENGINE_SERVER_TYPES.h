@@ -28,6 +28,10 @@ struct IDirectDrawClipper;
 class FontTexturePage;
 class PLAYER;
 
+#define ENGINE_LAYER_LIST_CAPACITY 0x400
+#define ENGINE_GAMMA_RAMP_ENTRIES 0x4000
+#define ENGINE_SCREEN_SAVE_CAPACITY 0x800
+
 class ENGINE_BASE
 {
 public:
@@ -441,6 +445,8 @@ struct ENGINE_GDRAW_VERTEX
     float m_v;
 };
 
+#define ENGINE_FONT_LINE_START_CAPACITY 0x400
+
 class ENGINE_FONT_MANAGER
 {
 public:
@@ -460,11 +466,13 @@ public:
     RECT_F m_tempRect;
     RECT_F m_glyphRect;
     RECT_F m_clipRect;
-    int m_lineStarts[0x400];
+    int m_lineStarts[ENGINE_FONT_LINE_START_CAPACITY];
     float m_scaleX;
     float m_scaleY;
     dword m_unk_14FC;
 };
+
+#define ENGINE_FONT_PAGE_CAPACITY 0x100
 
 class FontTextureCache
 {
@@ -485,7 +493,7 @@ public:
     int m_initialized;
     int m_current;
     IDirect3DDevice3 *m_device;
-    FontTexturePage *m_pages[0x100];
+    FontTexturePage *m_pages[ENGINE_FONT_PAGE_CAPACITY];
     RECT m_clipRect;
     dword m_hasPose;
     dword m_unk_420;
@@ -624,6 +632,8 @@ struct BspNode;
 struct GeometryMesh;
 struct G04_TEXTURE_INSTANCE;
 
+#define ENGINE_GEOM_RECORD_CAPACITY 0x1000
+
 class GEOMETRY
 {
 public:
@@ -652,7 +662,7 @@ public:
 
     int m_count;
     int m_cacheLimit;
-    ENGINE_GEOM_RECORD m_records[0x1000];
+    ENGINE_GEOM_RECORD m_records[ENGINE_GEOM_RECORD_CAPACITY];
 };
 
 class ENGINE_INI_NAME
@@ -891,10 +901,12 @@ struct CollisionMesh
     }
 };
 
+#define ENGINE_COLLISION_MESH_CAPACITY 0x8000
+
 struct CollisionMeshTable
 {
     byte m_unk_00[0x0C];
-    CollisionMesh *m_meshes[0x8000];
+    CollisionMesh *m_meshes[ENGINE_COLLISION_MESH_CAPACITY];
 };
 
 struct CollisionNode
@@ -919,6 +931,8 @@ enum
 {
     COLLISION_HIT_CAPACITY = 0x400
 };
+
+#define COLLISION_SECTOR_CAPACITY 0x400
 
 struct CollisionHit
 {
@@ -963,7 +977,7 @@ public:
     void *TestObject(CollisionObject *obj);
     void *Query(int layerHandle, float *origin, float *angles, float *extents, int *outCount, int flags, int *handles);
 
-    CollisionSector m_sectors[0x400];
+    CollisionSector m_sectors[COLLISION_SECTOR_CAPACITY];
 };
 
 
@@ -989,6 +1003,11 @@ struct G03_TEXTURE_ENTRY
 };
 
 #pragma pack(push, 4)
+
+#define ENGINE_TEXTURE_SLOT_CAPACITY 0x800
+#define ENGINE_TEXTURE_CAPACITY 0x800
+#define ENGINE_GLOBAL_PARAM_COUNT 0x4C
+#define ENGINE_SPRITE_CAPACITY 0x400
 
 class ENGINE
 {
@@ -1057,14 +1076,14 @@ public:
 
     byte m_unk_0004[0x0008];
 
-    G03_TEXTURE_ENTRY m_textureSlots[0x800];
+    G03_TEXTURE_ENTRY m_textureSlots[ENGINE_TEXTURE_SLOT_CAPACITY];
 
     int m_deviceCount;
 
     int m_textureTimeout;
     int m_textureStages[8];
 
-    int m_globalParams[0x4C];
+    int m_globalParams[ENGINE_GLOBAL_PARAM_COUNT];
 
     IDirectDraw4 *m_ddraw;
     IDirectDrawSurface4 *m_primarySurface;
@@ -1073,14 +1092,14 @@ public:
 
     IDirectDrawGammaControl *m_gammaControl;
 
-    G03_TEXTURE_DATA m_textures[0x800];
+    G03_TEXTURE_DATA m_textures[ENGINE_TEXTURE_CAPACITY];
 
-    void *m_sprites[0x400];
+    void *m_sprites[ENGINE_SPRITE_CAPACITY];
 
-    dword m_spriteFlags[0x400];
+    dword m_spriteFlags[ENGINE_SPRITE_CAPACITY];
 
-    dword m_spriteHeights[0x400];
-    dword m_spriteWidths[0x400];
+    dword m_spriteHeights[ENGINE_SPRITE_CAPACITY];
+    dword m_spriteWidths[ENGINE_SPRITE_CAPACITY];
     IDirect3D3 *m_d3d;
 
     IDirect3DDevice3 *m_device;
