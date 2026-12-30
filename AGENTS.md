@@ -10,8 +10,10 @@ exception closed structurally (see `plan.md` decision 11).
 between sessions. `docs/INDEX.md` is the map; live numbers are in
 `reports/reccmp/` and `docs/INDEX.md`; per-target evidence is in `notes/<T>.md`.
 Initial coverage is complete, so the **user names the module**; there are no
-fixed roles and one writer owns a module. Checkpoint after a finished module,
-report measured numbers/open rows, and ask how to continue.
+fixed roles and one writer owns a module. The user may also request a
+cross-module refactor or fix batch (see the batch workflow below). Checkpoint
+after a finished module, report measured numbers/open rows, and ask how to
+continue.
 
 Layout: `sd1_source/<T>/` (game C++; `COMMON_H/` is the v1 contract),
 `reccmp/annotations/<T>.cpp` (not compiled), `notes/<T>.md`, `tools/`, `ref/`.
@@ -60,12 +62,13 @@ python tools\reccmp\build_debug_vc6.py --target <T> # analysis build + .text par
 .\.venv-reccmp\Scripts\python.exe tools\reccmp\update_html.py <T>
 ```
 
-- `build.ps1` compiles every `.cpp` in `sd1_source/<T>/` with includes
-  `sd1_source/COMMON_H` and `sd1_source`, default `/ML /W3 /O2 /GX- /FD`, plus
-  per-target flags/libs from `tools/recon/targets.json` (105 rows).
-  `MESSAGE_TERMINAL` is the `/GX` (EH/RTTI) exception. Accepted output is staged
-  into the game-ready overlay `sd1_source/BUILD/game/`; `build_all.ps1` builds
-  all accepted targets.
+- `build.ps1` compiles every `.cpp` in `sd1_source/<T>/` and the target's `.rc`
+  resources with includes `sd1_source/COMMON_H` and `sd1_source`, default
+  `/ML /W3 /O2 /GX- /FD`, plus per-target flags/libs and per-file `file_cflags`
+  overrides from `tools/recon/targets.json` (105 rows). `ENGINE`, `STATUS`, and
+  `MESSAGE_TERMINAL` are the `/GX` (EH/RTTI) targets; `MESSAGE_TERMINAL` also
+  overrides `/ML` with `/MT`. Accepted output is staged into the game-ready
+  overlay `sd1_source/BUILD/game/`; `build_all.ps1` builds all accepted targets.
 - **The analysis compile must use `/Zi`** (scripts do). Without it the VC6 PDB
   has only publics, reccmp falls back to decorated names
   (`?ProcessMessage@TOUCH@@...`) and the report is unreadable. Do not "fix" that
@@ -125,13 +128,14 @@ python tools\reccmp\build_debug_vc6.py --target <T> # analysis build + .text par
    structure-only start, and every span `padding` or `data`. A candidate is
    either a method to implement or is written into `notes/<T>.md` with evidence
    that it is not game code.
-7. **Commit** `feat(<T>): <summary>` for reconstruction progress or
-   `fix(<T>): <summary>` for matching/correctness fixes (see **Commit messages**),
-   with the measured Accuracy/Progress numbers in the summary or body, then
-   update only the current state in `plan.md`/`docs/INDEX.md` (replace stale
-   values; never append a pass log - see Hard rules). The hook refreshes the
-   reports. A module may be committed at functional identity, but the target
-   stays IN PROGRESS until reccmp closure; `PLAYER` closes structurally.
+7. **Report and hand off.** Include the measured Accuracy/Progress numbers and
+   open rows; when module state changes, update only the current values in
+   `plan.md`/`docs/INDEX.md` (replace stale values; never append a pass log -
+   see Hard rules). The pre-commit hook refreshes the reports on commit. Commit
+   only on an explicit user command, leave edits unstaged until the user stages
+   them, and push only on a separate explicit command. A module may be committed
+   at functional identity, but the target stays IN PROGRESS until reccmp
+   closure; `PLAYER` closes structurally.
 
 For a batch of related fixes: implement the batch, then build the affected and
 dependent modules sequentially with `pwsh 7` (not Windows PowerShell 5.1;
@@ -154,8 +158,9 @@ separate explicit command.
   never vendored; residue-to-source map in `plan.md`. Verify any hypothesis
   with the real compiler against `ref/`.
 - **Done means logically identical and audited.** First pass = functional
-  identity (`Implemented == function_count`), `datacmp` 0, `verexp` empty, both
-  vtables 100, missed-method audit clean. Accuracy 100.00% is closure — VC6
+  identity (`Implemented == function_count`), `datacmp` 0, `verexp` empty, all
+  catalogued vtables match (`reccmp-vtable`), missed-method audit clean.
+  Accuracy 100.00% is closure — VC6
   tie-breaks (scheduling, register allocation) can cost points without changing
   behaviour and are residues in `notes/<T>.md`. A row missing a statement, a
   handler or a body is unfinished work, not a residue. Reports/current headers
@@ -263,8 +268,10 @@ Strictly forbidden (do not use to force a match):
    (`sd1_source/sea/SEA.cpp`), `LAYER::ExecuteNormal`
    (`sd1_source/ENGINE/g09_layer.cpp`), `SERVER::Realize_Layers`
    (`sd1_source/ENGINE/g02_server.cpp`), and the `fninit` in
-   `VideoCamera::Execute` (`sd1_source/VideoCamera/b_camera.cpp`). Also
-   **user-approved 2026-12-27** for `ENGINE::RenderGeometry`
+   `VideoCamera::Execute` (`sd1_source/VideoCamera/b_camera.cpp`), and the
+   `int 3` mesh-count guard in `GEOMETRY::LoadFile`
+   (`sd1_source/ENGINE/g05_geom.cpp`, approved 2026-12-26, `notes/engine.md`).
+   Also **user-approved 2026-12-27** for `ENGINE::RenderGeometry`
    (`sd1_source/ENGINE/g11_skin.cpp`) only: the reference body contains the
    `fnstcw`/`and 0FCFFh`/`fldcw` ... `or 300h`/`fldcw` FPU-precision block and
    the hand-written x87 transform loop with `fistp dword ptr [alphaIndex]`
@@ -339,7 +346,7 @@ Required workflow:
 
 1. **Types first.** Inspect all memory offsets accessed by the function and
    map them to existing structs/classes in `sd1_source/COMMON_H/` and local
-   headers. Add unknown fields as `/* 0x14 */ s32 unk_14;` if unclear.
+   headers. Add unknown fields as `s32 unk_14;` if unclear.
 2. **Check existing inlines/macros.** Search for existing helpers, math macros
    (`MIN`, `MAX`, `CLAMP`, `ARRAY_COUNT`), or inline methods before writing raw
    equivalents.
@@ -428,10 +435,12 @@ closes at Accuracy 100.00% and Progress 100.00%.
   decides inter-body `0xCC` padding. Put the exported factory where the
   reference has it (`CreateEntity` first in `TOUCH`) to reproduce the reference
   `.text` (not acceptance, but a cheap confirmation the pull order matches).
-- **Do not define a custom `DllMain`.** The reference links the CRT's default
-  `DllMain` C object, which imports `DisableThreadLibraryCalls`. A custom
-  `DllMain` replaces that object and loses one C Rich entry even when it makes
-  the same import.
+- **Do not define a custom `DllMain` unless the reference has one.** Most
+  modules link the CRT's default `DllMain` C object, which imports
+  `DisableThreadLibraryCalls`; a custom `DllMain` replaces that object and
+  loses one C Rich entry even when it makes the same import. `CinemaSun` and
+  `DemoLogic` are the exceptions whose reference links a module-defined
+  `_DllMain@12` (`notes/cinemasun.md`, `notes/demologic.md`).
 - The analysis build is instruction-identical but `.rdata` shifts by the debug
   directory; data markers keep original addresses and `datacmp` pairs by name.
 - `python -m pytest tools\recon\tests -q` is not the acceptance gate; it runs

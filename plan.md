@@ -112,8 +112,10 @@ queue is empty.
    structural witness (`blindspots.py`, `structure_audit.py`) is the guard.
 10. **Reports are generated, never hand-edited.** The pre-commit hook
     regenerates the JSON+HTML for touched targets and refreshes `index.html`.
-11. **Commit conventions:** `recon(<Target>): Accuracy A -> B, Progress A -> B`
-    (or `+N matched`), `tools(...)`, `docs: ...`, `build(...)`.
+11. **Commit conventions:** Angular commit types and scopes from `AGENTS.md`
+    (`feat(<T>)`, `fix(<T>)`, `refactor`, `docs`, `build`, ...), with the
+    measured Accuracy/Progress numbers in the summary or body. Commit only on an
+    explicit user command; push only on a separate explicit command.
 12. **Checkpoint at a finished module.** Report the measured numbers and the
     open rows, then ask the user how to continue. A target is closed only at
     reccmp closure (acceptance); until then it stays IN PROGRESS, and its
@@ -134,16 +136,15 @@ queue is empty.
 6. **The DMC pre-commit report hook is ported**, including `index.html`
    (2026-12-12).
 7. **Pilot is `TOUCH.dll`** (2026-12-12).
-8. **No `/GX`** (2026-12-13): the reference modules carry no C++ exception runtime,
-   so `build.ps1` compiles with `/GX-`; `/GX` links `?terminate`/
-   `?_CallSETranslator`/`?__CxxUnhandledExceptionFilter` that the reference does
-   not have. Changing the compiler flags reshuffles the ICF survivors on the
-   folded `ret 4`/`ret 8` stubs, so catalogues have to be re-pointed after any
-   such change. **Exception: `MESSAGE_TERMINAL`** links the C++ EH/RTTI runtime
-   (`___CxxFrameHandler`, `?__CxxThrowException@8`, `?_CallSETranslator`,
-   type_info, SEH prologues on every handler), so its row in `targets.json`
-   passes `/GX` and the other 104 keep `/GX-` (details in
-   `notes/message_terminal.md`).
+8. **`/GX` is target-specific** (2026-12-13): the default is `/GX-`, because the
+   reference modules carry no C++ exception runtime and `/GX` links
+   `?terminate`/`?_CallSETranslator`/`?__CxxUnhandledExceptionFilter` that
+   those references do not have. Changing compiler flags reshuffles the ICF
+   survivors on the folded `ret 4`/`ret 8` stubs, so catalogues have to be
+   re-pointed after any such change. `targets.json` passes `/GX` for `ENGINE`,
+   `STATUS`, and `MESSAGE_TERMINAL` (the last also overrides `/ML` with `/MT`);
+   the other 102 targets keep `/GX-`. Details in `notes/engine.md`,
+   `notes/status.md`, and `notes/message_terminal.md`.
 9. **Slot 0 of the v1 frame is a virtual destructor** (2026-12-13): `entity.h`
    declares `virtual ~Entity()`, so VC6 puts the scalar deleting destructor in
    slot 0 (one entry, `??_E` folds).
