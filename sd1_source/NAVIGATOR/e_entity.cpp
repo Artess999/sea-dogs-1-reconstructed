@@ -334,12 +334,11 @@ BOOL NAVIGATOR::Init(void *api)
         char (*name)[256] = names;
         for (i = 0; i < 3; ++i)
         {
-            RECT_F *rect = CONTAINING_RECORD(chargeRight, RECT_F, right);
+            RECT_F *rect = CONTAINING_RECORD(chargeRight + i * (sizeof(RECT_F) / sizeof(*chargeRight)), RECT_F, right);
             const char *text = m_idf.FindField(record, *name);
             if (text)
                 sscanf(text, "%f,%f,%f,%f", &rect->left, &rect->top, &rect->right, &rect->bottom);
             ++name;
-            chargeRight += sizeof(RECT_F) / sizeof(float);
         }
     }
     memset(m_map.m_ammoText, 0, sizeof(m_map.m_ammoText) + sizeof(m_map.m_chargeText));

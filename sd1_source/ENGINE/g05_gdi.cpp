@@ -33,11 +33,12 @@ dword FontTexturePage::SetColor(byte red, byte green, byte blue)
     color |= ((dword)(green & 0xFF)) << 8;
     color |= ((dword)(blue & 0xFF));
     m_color = color;
-    dword *vertexColor = &m_vertices[0].m_diffuse;
+    dword(*vertexColor)[sizeof(ENGINE_GDRAW_VERTEX) / sizeof(dword)] =
+        reinterpret_cast<dword(*)[sizeof(ENGINE_GDRAW_VERTEX) / sizeof(dword)]>(&m_vertices[0].m_diffuse);
     for (int i = 0; i < 6; ++i)
     {
-        *vertexColor = m_color;
-        vertexColor += sizeof(ENGINE_GDRAW_VERTEX) / sizeof(dword);
+        (*vertexColor)[0] = m_color;
+        ++vertexColor;
     }
     return (dword)vertexColor;
 }

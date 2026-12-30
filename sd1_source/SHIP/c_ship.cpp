@@ -817,17 +817,20 @@ void SHIP::HitEffect(float x, float y, float z, char flag)
             continue;
 
         int triCount = (int)meshResult->m_triangleCount;
-        unsigned short *indices = (unsigned short *)tris;
+        unsigned short (*indices)[3] = reinterpret_cast<unsigned short (*)[3]>(tris);
         SHIP_MESH_VERTEX *meshVertices = ShipMeshVertices(verts);
 
-        for (int triangleIndex = 0; triangleIndex < triCount; ++triangleIndex, indices += 3)
+        for (int triangleIndex = 0; triangleIndex < triCount; ++triangleIndex, ++indices)
         {
             float centroidX =
-                (meshVertices[indices[2]].x + meshVertices[indices[0]].x + meshVertices[indices[1]].x) * 0.33333334f;
+                (meshVertices[(*indices)[2]].x + meshVertices[(*indices)[0]].x + meshVertices[(*indices)[1]].x)
+                * 0.33333334f;
             float centroidY =
-                (meshVertices[indices[0]].y + meshVertices[indices[2]].y + meshVertices[indices[1]].y) * 0.33333334f;
+                (meshVertices[(*indices)[0]].y + meshVertices[(*indices)[2]].y + meshVertices[(*indices)[1]].y)
+                * 0.33333334f;
             float centroidZ =
-                (meshVertices[indices[0]].z + meshVertices[indices[2]].z + meshVertices[indices[1]].z) * 0.33333334f;
+                (meshVertices[(*indices)[0]].z + meshVertices[(*indices)[2]].z + meshVertices[(*indices)[1]].z)
+                * 0.33333334f;
 
             float dist = (lx - centroidX) * (lx - centroidX) + (ly - centroidY) * (ly - centroidY)
                          + (lz - centroidZ) * (lz - centroidZ);
@@ -845,19 +848,19 @@ void SHIP::HitEffect(float x, float y, float z, char flag)
         (GeometryGroup *)m_renderService->GetTrack((dword)&verts, (dword)&tris, modelHandle, bestGroup);
     if (meshResult && verts && tris)
     {
-        unsigned short *indices = (unsigned short *)tris;
+        unsigned short (*indices)[3] = reinterpret_cast<unsigned short (*)[3]>(tris);
 
         float centroidX =
-            (ShipMeshVertices(verts)[indices[3 * bestTri + 1]].x + ShipMeshVertices(verts)[indices[3 * bestTri + 2]].x
-             + ShipMeshVertices(verts)[indices[3 * bestTri]].x)
+            (ShipMeshVertices(verts)[indices[bestTri][1]].x + ShipMeshVertices(verts)[indices[bestTri][2]].x
+             + ShipMeshVertices(verts)[indices[bestTri][0]].x)
             * 0.33333334f;
         float centroidY =
-            (ShipMeshVertices(verts)[indices[3 * bestTri]].y + ShipMeshVertices(verts)[indices[3 * bestTri + 1]].y
-             + ShipMeshVertices(verts)[indices[3 * bestTri + 2]].y)
+            (ShipMeshVertices(verts)[indices[bestTri][0]].y + ShipMeshVertices(verts)[indices[bestTri][1]].y
+             + ShipMeshVertices(verts)[indices[bestTri][2]].y)
             * 0.33333334f;
         float centroidZ =
-            (ShipMeshVertices(verts)[indices[3 * bestTri]].z + ShipMeshVertices(verts)[indices[3 * bestTri + 1]].z
-             + ShipMeshVertices(verts)[indices[3 * bestTri + 2]].z)
+            (ShipMeshVertices(verts)[indices[bestTri][0]].z + ShipMeshVertices(verts)[indices[bestTri][1]].z
+             + ShipMeshVertices(verts)[indices[bestTri][2]].z)
             * 0.33333334f;
 
         float worldPosX = centroidZ * model->m_matrix.m20 + centroidX * model->m_matrix.m00

@@ -139,11 +139,9 @@ void SEA::BuildWaveTables()
         g_sinWave[directionIndex + 1] = (float)sin(m_angles[directionIndex]) * m_waveFrequency;
     }
 
-    float *phaseBase = g_phaseData;
-    unsigned int rowIndex = 0;
-    do
+    for (unsigned int rowIndex = 0; rowIndex <= m_waveLayerCount; ++rowIndex)
     {
-        if (phaseBase != g_phaseData + 4)
+        if (rowIndex != 1)
             g_ampSq[rowIndex] = g_amp[rowIndex] * g_amp[rowIndex] * 0.102040812f;
 
         unsigned int phaseIndex = 1;
@@ -153,20 +151,17 @@ void SEA::BuildWaveTables()
             {
                 int randomValue = rand();
                 directionCount = m_waveDirectionCount;
-                phaseBase[phaseIndex - 1] = (float)randomValue * 0.00019175345f;
+                g_phaseData[rowIndex * 4 + phaseIndex - 1] = (float)randomValue * 0.00019175345f;
                 ++phaseIndex;
             } while (phaseIndex <= directionCount);
         }
-        ++rowIndex;
-        phaseBase += 4;
-    } while (rowIndex <= m_waveLayerCount);
+    }
 
     unsigned int layerCount = m_waveLayerCount;
     g_heightSum = 0.0f;
     if (layerCount >= 1)
     {
-        const float &spectrumScale = m_spectrumScale;
-        float *coefBase = &g_waveCoef[4];
+        float (*coefRow)[4] = reinterpret_cast<float (*)[4]>(&g_waveCoef[4]);
         float *ampCursor = &g_amp[1];
         unsigned int remainingLayers = layerCount;
         do
@@ -174,7 +169,6 @@ void SEA::BuildWaveTables()
             unsigned int remainingDirections = m_waveDirectionCount;
             if (remainingDirections >= 1)
             {
-                float *angleCursor = &m_angles[1];
                 float currentAmplitude = *ampCursor;
                 unsigned int dirIndex = 0;
                 do
@@ -186,25 +180,25 @@ void SEA::BuildWaveTables()
                     }
                     else
                     {
-                        float decayTerm = (6825.5249f / (spectrumScale * spectrumScale * spectrumScale * spectrumScale))
-                                          * -1.0f / (float)pow(currentAmplitude, (double)m_decayExponent);
+                        float decayTerm =
+                            (6825.5249f / (m_spectrumScale * m_spectrumScale * m_spectrumScale * m_spectrumScale))
+                            * -1.0f / (float)pow(currentAmplitude, (double)m_decayExponent);
                         spectrumFactor = (float)exp(decayTerm)
                                          * (0.77792406f / (float)pow(currentAmplitude, (double)m_amplitudeExponent));
                     }
-                    float cosAngle = (float)cos(*angleCursor);
+                    float cosAngle = (float)cos(m_angles[dirIndex + 1]);
                     float cosCopy = cosAngle;
                     float coefTerm = cosAngle * cosCopy * 0.63661975f;
                     coefTerm = coefTerm * spectrumFactor;
                     float waveCoefficient = (float)pow(coefTerm + coefTerm, 0.5f);
-                    coefBase[dirIndex] = waveCoefficient;
-                    g_heightSum += coefBase[dirIndex];
-                    ++angleCursor;
+                    (*coefRow)[dirIndex] = waveCoefficient;
+                    g_heightSum += (*coefRow)[dirIndex];
                     ++dirIndex;
                     --remainingDirections;
                 } while (remainingDirections);
             }
             ++ampCursor;
-            coefBase += 4;
+            ++coefRow;
         } while (--remainingLayers != 0);
     }
 

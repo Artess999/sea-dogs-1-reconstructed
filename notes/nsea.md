@@ -249,6 +249,14 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   zero-drop requirement; residue is the `sizeof(NSEA_LOD)/sizeof(NSEA_GRID_CELL *)`
   offset walk itself. Build: nsea analysis rebuilt; reccmp --nolib all rows unchanged
   vs baseline-batchH.
+- Batch P3 re-attempted A22 clean indexing: replacing `AddCornerVertex`'s
+  `gridBase`/`gridLevel` walk with `m_lods[layer].m_grids[level]` / `m_lods[layer].m_grids[0]`
+  gave 1.0 -> 0.507614 at `0x10003da0` with the reference pointer stride/registers gone
+  (the H4 direct-index and `NSEA_LOD *` variants already dropped all four rows:
+  0.310268 / 0.545906 / 0.464455 / 0.507614 and 0.291759 / 0.579208 / 0.472554 /
+  0.505155). Reverted to the baseline `sizeof(NSEA_LOD)/sizeof(NSEA_GRID_CELL *)`
+  typed pointer walk; no clean zero-drop form found, residue stays documented.
+  nsea report rebuilt to baseline H6 (all rows unchanged vs baseline-batchH6).
 
 ## Batch I magic-number cleanup (I1-I6)
 

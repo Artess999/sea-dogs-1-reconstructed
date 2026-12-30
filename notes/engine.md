@@ -3857,11 +3857,14 @@ Reccmp --nolib: Accuracy **98.98%**, Progress **98.98%**, Implemented **545/545*
 
 ## Array-offset cleanup H1/H3/H5 (2026-12-30)
 
-- A19 `FontTexturePage::SetColor` (`g05_gdi.cpp`): clean indexed loop dropped
-  1.0 -> 0.977778 because the reference returns the post-loop cursor value
-  (`lea eax,[ecx+0x2928]` is the loop pointer; a clean loop returning
-  `&m_unk_2928[0]` emits an extra `lea eax,[ecx+0x2928]`). Reverted to the original
-  pointer cursor; residue recorded.
+- A19 `FontTexturePage::SetColor` (`g05_gdi.cpp`): Batch P3 replaced the dword pointer
+  stride with an explicit pointer-to-array
+  `dword (*vertexColor)[sizeof(ENGINE_GDRAW_VERTEX) / sizeof(dword)]` over
+  `&m_vertices[0].m_diffuse` (`(*vertexColor)[0] = m_color; ++vertexColor;`), returning
+  the post-loop cursor; function bytes/relocs and 1.0 match baseline. Earlier plain
+  indexed loop / return `&m_unk_2928[0]` dropped 1.0 -> 0.977778 because the reference
+  returns the loop cursor (`lea eax,[ecx+0x2928]`); excluded. Build: ENGINE analysis
+  rebuilt with SD1_TC=rtm; reccmp --nolib all rows unchanged vs baseline-batchH6.
 - A20 (`ENGINE_SERVER_TYPES.h`, `g04_render.cpp`, `g02_server.cpp`):
   `ENGINE::m_deviceNames` typed `char (*)[256]`; callback writes `*m_deviceNames`
   and steps `++m_deviceNames` (typed pointer-to-array, no `0x100` byte step); the

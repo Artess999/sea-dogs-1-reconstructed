@@ -2432,10 +2432,17 @@ Reccmp --nolib: Accuracy **96.35%**, Progress **96.35%**, Implemented **97/97**;
 - A18 `NAVIGATOR::Init` (`e_entity.cpp`): applied typed pointer-to-array
   `char (*name)[256] = names;` with `m_idf.FindField(record, *name)` and `++name`,
   keeping `chargeRight`/`CONTAINING_RECORD` unchanged; function bytes/relocs and 1.0
-  match baseline. Remaining residue is the `chargeRight`/`CONTAINING_RECORD` +
-  `sizeof(RECT_F)/sizeof(float)` pointer walk: replacing it with `RECT_F` indexing
-  reorders two hoisted LEAs (`lea edi` before `lea esi` vs reference `lea esi` before
-  `lea edi`) and gives 1.0 -> 0.999302 (0.998604 with a local row pointer).
+  match baseline. Batch P3 removed the `chargeRight += sizeof(RECT_F)/sizeof(float)`
+  pointer walk: the loop now indexes the loop-invariant base with
+  `CONTAINING_RECORD(chargeRight + i * (sizeof(RECT_F) / sizeof(*chargeRight)), RECT_F, right)`
+  and function bytes/relocs and 1.0 still match baseline. Using
+  `&m_map.m_chargeIndicator[i].right` directly (no base local) reorders the two hoisted
+  LEAs (`lea edi` before `lea esi` vs reference `lea esi` before `lea edi`) and gives
+  1.0 -> 0.999302; a full `RECT_F *` cursor (`++rect`) gives 1.0 -> 0.987104; both were
+  reverted. `CONTAINING_RECORD` remains because the reference cursor is anchored at
+  `RECT_F::right` (a `RECT_F *` base at `left` changes the `sscanf` stack addresses and
+  drops further). Build: NAVIGATOR analysis rebuilt with SD1_TC=rtm; reccmp --nolib all
+  rows unchanged vs baseline-batchH6.
 - A28 (`NAVIGATOR.h`): `NAV_COMBAT_SHIPS::m_ships[64]` typed `PLAYER *[64]`;
   `j_process.cpp` assignment already passes `PLAYER *`.
 - Build: NAVIGATOR analysis rebuilt with SD1_TC=rtm; reccmp --nolib all rows unchanged

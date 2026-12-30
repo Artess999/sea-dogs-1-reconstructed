@@ -422,12 +422,15 @@ Reccmp --nolib: Accuracy **96.22%**, Progress **96.22%**, Implemented **59/59**;
 - A37 (`SHIP.h`, `0_data.cpp`, `z_process.cpp`, `e_giants.cpp`):
   `g_avoidRangeTable` typed `float[4][4]` (same 16-float layout); uses
   `[rangeLoopIndex][modifierIndex]` / `[weaponIndex][classOffset]`.
-- A30 `SHIP::HitEffect` (`c_ship.cpp`): applied local inline helper
-  `ShipMeshVertices(void *verts)` for the first loop's `meshVertices` and all repeated
-  second-block casts, without adding a second local; code bytes match baseline and the
-  row stays 0.924115 (only object `$SG` literal numbering shifted; full SHIP rebuild
-  confirmed). Remaining residue is `indices += 3` in the triangle loop
-  (`indices[3 * triangleIndex + k]` changes 37 bytes and dropped to 0.900506/0.903879).
+- A30 `SHIP::HitEffect` (`c_ship.cpp`): local inline helper `ShipMeshVertices(void *verts)`
+  stays; Batch P3 replaced `unsigned short *indices` + `indices += 3` (and second-block
+  `indices[3 * bestTri + k]`) with explicit pointer-to-array
+  `unsigned short (*indices)[3] = reinterpret_cast<unsigned short (*)[3]>(tris)`,
+  `++indices` and `(*indices)[k]` / `indices[bestTri][k]`. Function bytes/relocs and row
+  0.924115 match baseline. Reverted candidates: typed `GeometryTriangleIndices *` indexing
+  dropped 0.924115 -> 0.900506 (0.893761 with a loop-local `triangle` pointer);
+  `indices[3 * triangleIndex + k]` dropped to 0.900506/0.903879. Build: SHIP analysis
+  rebuilt; reccmp --nolib all rows unchanged vs baseline-batchH6.
 - Build: SHIP analysis rebuilt (plus ship_entity.h dependents DemoLogic, NAVIGATOR,
   PLANE, RANSACK, TARGET, TOUCH, WaterTrail); reccmp --nolib all rows unchanged
   vs baseline-batchH.

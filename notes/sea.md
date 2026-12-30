@@ -209,12 +209,15 @@ scheduling, register choice or stack-slot layout differs.
   the 1024th slot (`g_cosTable[1023]`, one past the declared `[1023]` array) into
   `g_sinWave[0]` at `0x1000cb70`; layout and behavior are preserved and recorded as bug
   entry 54 in `docs/original-engine-bugs.md`.
-- `SEA::BuildWaveTables` (A24): applied the clean loop-1 rewrite
-  `for (unsigned int directionIndex = 0; directionIndex < directionTotal; ++directionIndex)`
-  using `m_angles[directionIndex]` and `g_cosWave/g_sinWave[directionIndex + 1]`;
-  function bytes/relocs and 1.0 match baseline. The second loop (`phaseBase` pointer,
-  `phaseBase += 4`, `phaseBase != g_phaseData + 4`) and third loop
-  (`coefBase`/`ampCursor`/`angleCursor` row pointers) remain residue: the full
-  explicit-index rewrite dropped 1.0 -> 0.871622, and although loop 1 or loop 2 alone
-  matches, applying loop 2 together with loop 1 changes the x87 schedule in loop 3.
-  `sea` reccmp --nolib all rows unchanged vs baseline-batchH.
+- `SEA::BuildWaveTables` (A24): clean loop-1 rewrite stays; Batch P3 cleaned loops 2
+  and 3 while keeping 1.0: loop 2 is `for (rowIndex ...)` with `rowIndex != 1` and
+  direct `g_phaseData[rowIndex * 4 + phaseIndex - 1]` indexing (no `phaseBase` pointer);
+  loop 3 uses `float (*coefRow)[4]` over `&g_waveCoef[4]` (`++coefRow`),
+  `m_angles[dirIndex + 1]` instead of `angleCursor`, and direct `m_spectrumScale`
+  instead of the `spectrumScale` reference alias. Reverted candidates: the full
+  explicit-index rewrite dropped 1.0 -> 0.871622; removing `phaseBase` before the
+  loop-3 cleanup changed the x87 spectrum schedule to 0.972602; converting `ampCursor`
+  to an integer index (`g_amp[ampCursor]`) dropped 1.0 -> 0.958905. Remaining loop-3
+  cursor is the clean element pointer `float *ampCursor = &g_amp[1]` with `++ampCursor`.
+  Function bytes/relocs and 1.0 match baseline; `sea` reccmp --nolib all rows unchanged
+  vs baseline-batchH6.
