@@ -30,7 +30,7 @@ void ENGINE_LIGHT_CACHE::ResetLayer(int layerSlot)
     int i;
     int layerIndex;
     LAYER *layer;
-    G10_LAYER_NODE *node;
+    ENGINE_LAYER_NODE *node;
 
     layerIndex = g_server.GetCoreIndex(layerSlot);
     if (layerIndex < 0)
@@ -47,7 +47,7 @@ void ENGINE_LIGHT_CACHE::ResetLayer(int layerSlot)
 
     for (i = 0; i < layer->m_entityCount; ++i)
     {
-        node = (G10_LAYER_NODE *)layer->m_nodes[i];
+        node = (ENGINE_LAYER_NODE *)layer->m_nodes[i];
         if (node->u.f.flags & 0x0C00)
         {
             node->oldMatrix.m4[2][1] = 0.0f;
@@ -58,7 +58,7 @@ void ENGINE_LIGHT_CACHE::ResetLayer(int layerSlot)
     }
 }
 
-void ENGINE_LIGHT_CACHE::RealizeNode(G10_LAYER_NODE *node, int, int layerSlot)
+void ENGINE_LIGHT_CACHE::RealizeNode(ENGINE_LAYER_NODE *node, int, int layerSlot)
 {
     int layerIndex = g_server.GetCoreIndex(layerSlot);
     if (layerIndex < 0)
@@ -74,12 +74,12 @@ void ENGINE_LIGHT_CACHE::RealizeNode(G10_LAYER_NODE *node, int, int layerSlot)
     int i;
     if (node->u.f.flags & 0x40)
     {
-        G10_MESH *mesh = node->u.f.meshRef.mesh;
+        ENGINE_LIGHT_MESH *mesh = node->u.f.meshRef.mesh;
         if (mesh->flags & 0x10)
             return;
         for (i = 0; i < mesh->count; ++i)
         {
-            G10_MESH_VERTEX *v = &mesh->vertices[i];
+            ENGINE_LIGHT_MESH_VERTEX *v = &mesh->vertices[i];
             if ((v->color2 & 0x1000000) == 0)
             {
                 v->color1 = layerColor;
@@ -124,7 +124,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
     if (layerIndex < 0)
         return;
 
-    G10_RENDER_CLUSTER *cluster = &clusters[layerSlot];
+    ENGINE_LIGHT_CLUSTER *cluster = &clusters[layerSlot];
     ENGINE_LIGHT_ITEM **items = cluster->items;
 
     for (i = 0; i < cluster->count; ++i)
@@ -174,7 +174,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
 
     for (n = 0; n < g_server.m_layerPtrs[layerIndex]->m_entityCount; ++n)
     {
-        G10_LAYER_NODE *node = g_server.m_layerPtrs[layerIndex]->m_nodes[n];
+        ENGINE_LAYER_NODE *node = g_server.m_layerPtrs[layerIndex]->m_nodes[n];
         dword flags = node->u.f.flags;
         if ((flags & 2) == 0 || (flags & 0x0C00) == 0 || (flags & 0x2000) == 0 || node->u.f.meshRef.meshId == -1)
             continue;
@@ -236,7 +236,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
 
     for (n = 0; n < g_server.m_layerPtrs[layerIndex]->m_entityCount; ++n)
     {
-        G10_LAYER_NODE *node = g_server.m_layerPtrs[layerIndex]->m_nodes[n];
+        ENGINE_LAYER_NODE *node = g_server.m_layerPtrs[layerIndex]->m_nodes[n];
         dword flags = node->u.f.flags;
         if ((flags & 2) == 0 || node->u.f.meshRef.meshId == -1 || (flags & 0x0C00) == 0 || (flags & 0x2000) == 0)
             continue;
@@ -335,7 +335,7 @@ void ENGINE_LIGHT_CACHE::RemoveMeshLights(int meshId)
     }
 }
 
-void ENGINE_LIGHT_CACHE::InitLight(G10_LAYER_NODE *node, int layerSlot)
+void ENGINE_LIGHT_CACHE::InitLight(ENGINE_LAYER_NODE *node, int layerSlot)
 {
     int layerIndex = g_server.GetCoreIndex(layerSlot);
     if (layerIndex < 0)

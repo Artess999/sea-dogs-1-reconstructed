@@ -53,25 +53,25 @@ void ENGINE_CORE_API::SetRenderStateBlock(dword, dword, dword, dword, dword, dwo
 
 void ENGINE_CORE_API::DrawClippedPolygon(dword textureId, dword verts, dword mode)
 {
-    ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawClippedPolygon((int)textureId, (const ENGINE_G12_VERTEX *)verts,
-                                                               (int)mode);
+    ViewAs<ENGINE_3D_RENDERER>(lpContext)->DrawClippedPolygon((int)textureId, (const ENGINE_TL_VERTEX *)verts,
+                                                              (int)mode);
 }
 
 void ENGINE_CORE_API::DrawGridSprite(float x, float y, float z, float size, dword layer, float alpha, dword columns,
                                      dword rows, dword frame)
 {
-    ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawGridSprite(x, y, z, size, (int)layer, alpha, (int)columns, (int)rows,
-                                                           (int)frame);
+    ViewAs<ENGINE_3D_RENDERER>(lpContext)->DrawGridSprite(x, y, z, size, (int)layer, alpha, (int)columns, (int)rows,
+                                                          (int)frame);
 }
 
 void ENGINE_CORE_API::DrawProjectedTriangles(dword verts, dword textureId)
 {
-    ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawProjectedTriangles((const ENGINE_G12_VERTEX *)verts, (int)textureId);
+    ViewAs<ENGINE_3D_RENDERER>(lpContext)->DrawProjectedTriangles((const ENGINE_TL_VERTEX *)verts, (int)textureId);
 }
 
 void ENGINE_CORE_API::DrawMesh(dword mesh)
 {
-    ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawMesh(ViewAddress<ENGINE_G12_MESH>(mesh));
+    ViewAs<ENGINE_3D_RENDERER>(lpContext)->DrawMesh(ViewAddress<ENGINE_MESH>(mesh));
 }
 
 void ENGINE_CORE_API::AnimateInstance(dword index)
@@ -194,13 +194,13 @@ void ENGINE_CORE_API::UnprojectFromScreen(dword, dword screen, dword world)
 
 void ENGINE_CORE_API::ApplyTransform(dword matrix)
 {
-    ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyTransform((const GAME_MATRIX *)matrix);
+    ViewAs<ENGINE_3D_RENDERER>(lpContext)->ApplyTransform((const GAME_MATRIX *)matrix);
 }
 
 void ENGINE_CORE_API::UpdateCamera(const ENGINE_FLOAT3 *position, const ENGINE_FLOAT3 *angles)
 {
-    ViewAs<ENGINE_G12_RENDERER>(lpContext)->UpdateCamera(position->x, position->y, position->z, angles->x, angles->y,
-                                                         angles->z);
+    ViewAs<ENGINE_3D_RENDERER>(lpContext)->UpdateCamera(position->x, position->y, position->z, angles->x, angles->y,
+                                                        angles->z);
 }
 
 void ENGINE_CORE_API::UpdateEntityTransform(dword handle)
@@ -230,7 +230,7 @@ void ENGINE_CORE_API::RealizeLightNode(dword entityHandle, dword, dword)
     if (result < 0)
         return;
     ENGINE_ENTITY *entity = g_server.m_layerPtrs[result]->GetEntity((int)entityHandle);
-    ViewAddress<ENGINE_LIGHT_CACHE>(g_lightCache)->RealizeNode(ViewAs<G10_LAYER_NODE>(entity), 0, (int)m_nLayerId);
+    ViewAddress<ENGINE_LIGHT_CACHE>(g_lightCache)->RealizeNode(ViewAs<ENGINE_LAYER_NODE>(entity), 0, (int)m_nLayerId);
 }
 
 bool ENGINE_CORE_API::SetGlobalParam(dword index, dword value, dword param)

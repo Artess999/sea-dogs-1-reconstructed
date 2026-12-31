@@ -2,11 +2,11 @@
 #include "g12_math.h"
 #include "sound_api.h"
 
-static const GUID g03_clsidFilterGraph = {0xe436ebb3, 0x524f, 0x11ce, {0x9f, 0x53, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
-static const GUID g03_iidGraphBuilder = {0x56a868a9, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
-static const GUID g03_iidMediaControl = {0x56a868b1, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
-static const GUID g03_iidMediaSeeking = {0x36b73880, 0xc2c8, 0x11cf, {0x8b, 0x46, 0x00, 0x80, 0x5f, 0x6c, 0xef, 0x60}};
-static const GUID g03_iidBasicAudio = {0x56a868b3, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
+static const GUID g_clsidFilterGraph = {0xe436ebb3, 0x524f, 0x11ce, {0x9f, 0x53, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
+static const GUID g_iidGraphBuilder = {0x56a868a9, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
+static const GUID g_iidMediaControl = {0x56a868b1, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
+static const GUID g_iidMediaSeeking = {0x36b73880, 0xc2c8, 0x11cf, {0x8b, 0x46, 0x00, 0x80, 0x5f, 0x6c, 0xef, 0x60}};
+static const GUID g_iidBasicAudio = {0x56a868b3, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
 
 dword CSOUND::InitDirectSound(HWND hwnd)
 {
@@ -62,9 +62,9 @@ int CSOUND::LoadSound(int variant)
     {
         const char *name = m_sounds[m_currentSound].m_fileName;
         if (name)
-            G03_LogNoop(&g_server, "Loading sound: %s", name);
+            EngineLogNoop(&g_server, "Loading sound: %s", name);
         else
-            G03_LogNoop(&g_server, "Loading sound: error -> zero name pointer");
+            EngineLogNoop(&g_server, "Loading sound: error -> zero name pointer");
     }
 
     char fileName[256];
@@ -330,7 +330,7 @@ dword CSOUND::StopAllVoices()
     dword result = (dword)m_dsound;
     if (result != 0)
     {
-        G03_SOUND_ENTRY *sound = m_sounds;
+        SOUND_ENTRY *sound = m_sounds;
         int soundCount = (int)(sizeof(m_sounds) / sizeof(m_sounds[0]));
         do
         {
@@ -814,20 +814,19 @@ int CSOUND::ControlMusic(int value)
 int CSOUND::InitMusic()
 {
     ReleaseStreams();
-    if (CoCreateInstance(g03_clsidFilterGraph, NULL, CLSCTX_INPROC_SERVER, g03_iidGraphBuilder, (LPVOID *)&m_graph)
-        >= 0)
+    if (CoCreateInstance(g_clsidFilterGraph, NULL, CLSCTX_INPROC_SERVER, g_iidGraphBuilder, (LPVOID *)&m_graph) >= 0)
     {
-        if (m_graph->QueryInterface(g03_iidMediaControl, (void **)&m_mediaControl) < 0)
+        if (m_graph->QueryInterface(g_iidMediaControl, (void **)&m_mediaControl) < 0)
         {
             ReleaseStreams();
             return 0;
         }
-        if (m_graph->QueryInterface(g03_iidMediaSeeking, (void **)&m_mediaSeeking) < 0)
+        if (m_graph->QueryInterface(g_iidMediaSeeking, (void **)&m_mediaSeeking) < 0)
         {
             ReleaseStreams();
             return 0;
         }
-        if (m_graph->QueryInterface(g03_iidBasicAudio, (void **)&m_basicAudio) < 0)
+        if (m_graph->QueryInterface(g_iidBasicAudio, (void **)&m_basicAudio) < 0)
         {
             ReleaseStreams();
             return 0;

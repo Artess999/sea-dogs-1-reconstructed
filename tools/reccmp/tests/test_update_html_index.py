@@ -87,3 +87,21 @@ def test_index_sorted_by_nolib_ascending(tmp_path: Path) -> None:
         index.index(f'data-name="{name}"') for name in ("Low", "Mid", "High")
     ]
     assert positions == sorted(positions)
+
+
+def test_partial_update_does_not_remove_prefix_sibling_target_reports() -> None:
+    targets = ["FORT", "FORT_CANNON", "DAMAGE"]
+    existing = [
+        "FORT.html",
+        "FORT_full.html",
+        "FORT_CANNON.html",
+        "FORT_CANNON_full.html",
+        "FORT_old.html",
+        "DAMAGE.html",
+    ]
+    made = {"FORT": {"nolib": "FORT.html", "full": "FORT_full.html"}}
+
+    assert update_html.report_owner("FORT_CANNON.html", targets) == "FORT_CANNON"
+    assert update_html.report_owner("FORT_CANNON_full.html", targets) == "FORT_CANNON"
+    assert update_html.report_owner("FORT_old.html", targets) == "FORT"
+    assert update_html.legacy_report_files(existing, targets, made) == ["FORT_old.html"]

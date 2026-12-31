@@ -10,7 +10,7 @@
 #include "g05_gdi.h"
 #pragma optimize("w", on)
 
-extern ENGINE_G12_VERTEX g_screenVertices[256];
+extern ENGINE_TL_VERTEX g_screenVertices[256];
 extern float g_accumulatedArea;
 extern const double g_d_one;
 extern const float g_f_zero;
@@ -538,8 +538,8 @@ int FontTexturePage::Load(const char *faceName, int pointSize, int flags)
 
 int FontTexturePage::Draw(int x, int y, byte *text)
 {
-    ENGINE *g03 = lpContext;
-    g03->BindTexture(m_textureHandle[0], 0);
+    ENGINE *engine = lpContext;
+    engine->BindTexture(m_textureHandle[0], 0);
     m_currentTextureHandle = m_textureHandle[0];
 
     static const D3DRENDERSTATETYPE s_renderStates[6] = {D3DRENDERSTATE_CULLMODE, D3DRENDERSTATE_ALPHATESTENABLE,

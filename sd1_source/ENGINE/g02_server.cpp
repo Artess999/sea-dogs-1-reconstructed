@@ -588,11 +588,11 @@ int SERVER::LoadResourceByName(int type, const char *name)
         {
             case VAPI_RESOURCE_TYPE_GEOMETRY:
                 if (m_logLoading)
-                    G03_LogNoop(this, "Loading geometry: %s", resourceName);
+                    EngineLogNoop(this, "Loading geometry: %s", resourceName);
                 return g_geometryCache.LoadFile(resourceName, -1);
             case VAPI_RESOURCE_TYPE_TEXTURE:
                 if (m_logLoading)
-                    G03_LogNoop(this, "Loading texture: %s", resourceName);
+                    EngineLogNoop(this, "Loading texture: %s", resourceName);
                 return lpContext->CreateTexture(resourceName);
             default:
                 return -1;
@@ -836,7 +836,7 @@ void SERVER::Realize_Core()
     }
 }
 
-struct G02_ServerLimits
+struct SERVER_LIMITS
 {
     enum
     {
@@ -909,7 +909,7 @@ void SERVER::Realize_Layers()
                 lpContext->SetRenderState(RENDER_STATE_FOGCOLOR, m_layerPtrs[coreIndex]->m_layerData.m_fogColor);
                 lpContext->SetClipScaleB(
                     reinterpret_cast<const dword &>(m_layerPtrs[coreIndex]->m_layerData.m_depthAlphaScale));
-                ViewAs<ENGINE_G12_RENDERER>(lpContext)->SetupCamera(
+                ViewAs<ENGINE_3D_RENDERER>(lpContext)->SetupCamera(
                     m_layerPtrs[coreIndex]->m_cameras[cameraIndex].m_vecA.x,
                     m_layerPtrs[coreIndex]->m_cameras[cameraIndex].m_vecA.y,
                     m_layerPtrs[coreIndex]->m_cameras[cameraIndex].m_vecA.z,
@@ -929,16 +929,16 @@ void SERVER::Realize_Layers()
                     {
                         if (item->m.m_ownerId <= 0)
                         {
-                            ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(
+                            ViewAs<ENGINE_3D_RENDERER>(lpContext)->ApplyCamera(
                                 item->m_position.x, item->m_position.y, item->m_position.z, item->m_rotation.x,
                                 item->m_rotation.y, item->m_rotation.z, &item->m_matrix, 1);
                         }
                         else if (item->m.m_ownerId < ENGINE_LAYER_MAX_HANDLES
                                  && m_layerPtrs[coreIndex]->GetEntity(item->m.m_ownerId))
                         {
-                            ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(0.0f, 0.0f, 0.0f, item->m_angle.x,
-                                                                                item->m_angle.y, item->m_angle.z,
-                                                                                &item->m_matrix, 0);
+                            ViewAs<ENGINE_3D_RENDERER>(lpContext)->ApplyCamera(0.0f, 0.0f, 0.0f, item->m_angle.x,
+                                                                               item->m_angle.y, item->m_angle.z,
+                                                                               &item->m_matrix, 0);
                         }
                         else
                         {
@@ -993,19 +993,19 @@ void SERVER::Realize_Layers()
         if (m_cursorMode == 1 && m_layerCount > 0)
         {
             int idx = m_coreIndexMap[0];
-            if (idx >= 0 && idx < G02_ServerLimits::CoreSlotCount && idx < m_layerCount && m_layerPtrs[idx])
+            if (idx >= 0 && idx < SERVER_LIMITS::CoreSlotCount && idx < m_layerCount && m_layerPtrs[idx])
             {
                 int size = 5 * lpContext->m_screenWidth / 100;
                 float fsize = (float)size;
                 int half = size / 2;
                 lpContext->SetProjection(0.5f, fsize, fsize, (float)(m_cursorPos.x + half),
                                          (float)(m_cursorPos.y + half));
-                ViewAs<ENGINE_G12_RENDERER>(lpContext)->SetupCamera(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-                ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(
+                ViewAs<ENGINE_3D_RENDERER>(lpContext)->SetupCamera(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+                ViewAs<ENGINE_3D_RENDERER>(lpContext)->ApplyCamera(
                     m_api.m_cameraPosX, m_api.m_cameraPosY, m_api.m_cameraPosZ, m_api.m_cameraAngleX,
                     m_api.m_cameraAngleY, m_api.m_cameraAngleZ, ViewAs<GAME_MATRIX>(m_api.m_matrix), 1);
                 lpContext->SetRenderState(RENDER_STATE_ZENABLE, 0);
-                g_geometryCache.DrawInstanceSimple(ViewAs<G04_TEXTURE_INSTANCE>(&m_api));
+                g_geometryCache.DrawInstanceSimple(ViewAs<ENGINE_GEOM_INSTANCE>(&m_api));
                 lpContext->SetRenderState(RENDER_STATE_ZENABLE, 1);
                 m_api.m_cameraAngleZ -= (float)m_deltaTime * g_cameraAngleSpeed;
             }
@@ -1063,9 +1063,9 @@ void SERVER::RenderCoreItem(int handle, int itemIndex)
 
     if (item->m.m_ownerId <= 0)
     {
-        ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(item->m_position.x, item->m_position.y, item->m_position.z,
-                                                            item->m_rotation.x, item->m_rotation.y, item->m_rotation.z,
-                                                            &item->m_matrix, 1);
+        ViewAs<ENGINE_3D_RENDERER>(lpContext)->ApplyCamera(item->m_position.x, item->m_position.y, item->m_position.z,
+                                                           item->m_rotation.x, item->m_rotation.y, item->m_rotation.z,
+                                                           &item->m_matrix, 1);
     }
     else
     {
@@ -1073,8 +1073,8 @@ void SERVER::RenderCoreItem(int handle, int itemIndex)
             return;
         if (!m_layerPtrs[index]->GetEntity(item->m.m_ownerId))
             return;
-        ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(0.0f, 0.0f, 0.0f, item->m_angle.x, item->m_angle.y,
-                                                            item->m_angle.z, &item->m_matrix, 0);
+        ViewAs<ENGINE_3D_RENDERER>(lpContext)->ApplyCamera(0.0f, 0.0f, 0.0f, item->m_angle.x, item->m_angle.y,
+                                                           item->m_angle.z, &item->m_matrix, 0);
     }
     g_geometryCache.DrawInstance(handle, item->m.m_id);
 }

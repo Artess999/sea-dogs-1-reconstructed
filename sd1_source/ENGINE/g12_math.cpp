@@ -39,7 +39,7 @@ float g_screenCenterY = 0.0f;
 ENGINE_CLIP_COUNTS g_clipCounts;
 float g_clipScaleB = 0.0f;
 ENGINE_TRANSFORMED_VERTEX g_transformedVertices[32768];
-ENGINE_G12_VERTEX g_screenVertices[256];
+ENGINE_TL_VERTEX g_screenVertices[256];
 
 static __inline CVECTOR CrossProduct(const CVECTOR &lhs, const CVECTOR &rhs)
 {
@@ -50,7 +50,7 @@ static __inline CVECTOR CrossProduct(const CVECTOR &lhs, const CVECTOR &rhs)
     return result;
 }
 
-void ENGINE_G12_RENDERER::SetupCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ)
+void ENGINE_3D_RENDERER::SetupCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ)
 {
     m_posX = posX;
     m_posY = posY;
@@ -130,7 +130,7 @@ void ENGINE_G12_RENDERER::SetupCamera(float posX, float posY, float posZ, float 
     }
 }
 
-void ENGINE_G12_RENDERER::UpdateCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ)
+void ENGINE_3D_RENDERER::UpdateCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ)
 {
     float cosY = cos(angleY);
     float sinY = sin(angleY);
@@ -224,8 +224,8 @@ void ENGINE_G12_RENDERER::UpdateCamera(float posX, float posY, float posZ, float
     g_planeScaleBCached = m_projAspect;
 }
 
-void ENGINE_G12_RENDERER::ApplyCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ,
-                                      GAME_MATRIX *matrix, int useMatrix)
+void ENGINE_3D_RENDERER::ApplyCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ,
+                                     GAME_MATRIX *matrix, int useMatrix)
 {
     float cosY = cos(angleY);
     float sinY = sin(angleY);
@@ -367,7 +367,7 @@ static __inline dword LerpColor(dword cur, dword prev, double blend)
     return ((dword)alpha << 24) | ((dword)red & 0xFF0000) | ((dword)green & 0xFF00) | ((dword)blue & 0xFF);
 }
 
-int ENGINE_G12_RENDERER::ClipPolygonVertices(ENGINE_G12_VERTEX *verts, const float *plane, float distance, int count)
+int ENGINE_3D_RENDERER::ClipPolygonVertices(ENGINE_TL_VERTEX *verts, const float *plane, float distance, int count)
 {
     int negativeCount = 0;
     for (int i = 0; i < count; ++i)
@@ -405,7 +405,7 @@ int ENGINE_G12_RENDERER::ClipPolygonVertices(ENGINE_G12_VERTEX *verts, const flo
         }
 
         double blend = curDist / (curDist - prevDist);
-        ENGINE_G12_VERTEX intersectionA;
+        ENGINE_TL_VERTEX intersectionA;
         intersectionA.x = (verts[prevIndex].x - verts[firstIndex].x) * blend + verts[firstIndex].x;
         intersectionA.y = (verts[prevIndex].y - verts[firstIndex].y) * blend + verts[firstIndex].y;
         intersectionA.z = (verts[prevIndex].z - verts[firstIndex].z) * blend + verts[firstIndex].z;
@@ -463,7 +463,7 @@ int ENGINE_G12_RENDERER::ClipPolygonVertices(ENGINE_G12_VERTEX *verts, const flo
         float secondPrevDistance = verts[secondPrevIndex].x * plane[0] + verts[secondPrevIndex].z * plane[2]
                                    + verts[secondPrevIndex].y * plane[1] - distance;
         double blend2 = nextDistance / (nextDistance - secondPrevDistance);
-        ENGINE_G12_VERTEX intersectionB;
+        ENGINE_TL_VERTEX intersectionB;
         intersectionB.x = (verts[secondPrevIndex].x - verts[next].x) * blend2 + verts[next].x;
         intersectionB.y = (verts[secondPrevIndex].y - verts[next].y) * blend2 + verts[next].y;
         intersectionB.z = (verts[secondPrevIndex].z - verts[next].z) * blend2 + verts[next].z;
@@ -482,7 +482,7 @@ int ENGINE_G12_RENDERER::ClipPolygonVertices(ENGINE_G12_VERTEX *verts, const flo
     return count;
 }
 
-void ENGINE_G12_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_G12_VERTEX *verts, int mode)
+void ENGINE_3D_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_TL_VERTEX *verts, int mode)
 {
     int i;
     m_device->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
@@ -494,7 +494,7 @@ void ENGINE_G12_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_G12_VER
 
     for (i = 0; i < 3; ++i)
     {
-        const ENGINE_G12_VERTEX *p = &verts[i];
+        const ENGINE_TL_VERTEX *p = &verts[i];
         float dx = p->x - m_posX;
         float dy = p->y - m_posY;
         float dz = p->z - m_posZ;
@@ -598,8 +598,8 @@ void ENGINE_G12_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_G12_VER
     }
 }
 
-void ENGINE_G12_RENDERER::DrawGridSprite(float x, float y, float z, float size, int layer, float alpha, int columns,
-                                         int rows, int frame)
+void ENGINE_3D_RENDERER::DrawGridSprite(float x, float y, float z, float size, int layer, float alpha, int columns,
+                                        int rows, int frame)
 {
     int cell = frame % (rows * columns);
     float invColumns = 1.0f / columns;
@@ -724,13 +724,13 @@ void ENGINE_G12_RENDERER::DrawGridSprite(float x, float y, float z, float size, 
     }
 }
 
-void ENGINE_G12_RENDERER::DrawProjectedTriangles(const ENGINE_G12_VERTEX *verts, int textureId)
+void ENGINE_3D_RENDERER::DrawProjectedTriangles(const ENGINE_TL_VERTEX *verts, int textureId)
 {
     m_device->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
-    ENGINE_G12_VERTEX buf[8];
-    memcpy(&buf[0], &verts[0], sizeof(ENGINE_G12_VERTEX));
-    memcpy(&buf[1], &verts[1], sizeof(ENGINE_G12_VERTEX));
-    memcpy(&buf[2], &verts[2], sizeof(ENGINE_G12_VERTEX));
+    ENGINE_TL_VERTEX buf[8];
+    memcpy(&buf[0], &verts[0], sizeof(ENGINE_TL_VERTEX));
+    memcpy(&buf[1], &verts[1], sizeof(ENGINE_TL_VERTEX));
+    memcpy(&buf[2], &verts[2], sizeof(ENGINE_TL_VERTEX));
 
     if (verts[0].x < g_f_zero || verts[0].x > (float)m_screenWidth || verts[1].x < g_f_zero
         || verts[1].x > (float)m_screenWidth || verts[2].x < g_f_zero || verts[2].x > (float)m_screenWidth
@@ -738,7 +738,7 @@ void ENGINE_G12_RENDERER::DrawProjectedTriangles(const ENGINE_G12_VERTEX *verts,
         || verts[1].y > (float)m_screenHeight || verts[2].y < g_f_zero || verts[2].y > (float)m_screenHeight)
     {
         float width = (float)m_screenWidth;
-        ENGINE_G12_VERTEX clipped[3];
+        ENGINE_TL_VERTEX clipped[3];
         CVECTOR plane = CVECTOR(1.0f, 0.0f, 0.0f);
         int count = ClipPolygonVertices(buf, plane.v, width, 3);
         if (count)
@@ -802,7 +802,8 @@ static __inline dword LoadTransformedClipFlags(const ENGINE_TRANSFORMED_VERTEX *
 }
 
 #pragma optimize("g", off)
-void ENGINE_G12_RENDERER::DrawMesh(ENGINE_G12_MESH *mesh)
+
+void ENGINE_3D_RENDERER::DrawMesh(ENGINE_MESH *mesh)
 {
     if (mesh->triCount <= 0 || mesh->vertCount < 3)
         return;
@@ -810,7 +811,7 @@ void ENGINE_G12_RENDERER::DrawMesh(ENGINE_G12_MESH *mesh)
     g_activeDepthAlphaScale = g_clipScaleB;
     int backface = mesh->flags & 1;
     int vertexCount = mesh->vertCount;
-    ENGINE_G12_MODEL_VERTEX *verts = mesh->verts;
+    ENGINE_MODEL_VERTEX *verts = mesh->verts;
     word fpuCw;
     int alphaIndex;
 
@@ -935,9 +936,9 @@ void ENGINE_G12_RENDERER::DrawMesh(ENGINE_G12_MESH *mesh)
     int group = mesh->tris[0].group;
     int triangleIndex = 0;
     int triCount = mesh->triCount;
-    ENGINE_G12_TRIANGLE *triangles = mesh->tris;
-    ENGINE_G12_TRIANGLE *tri;
-    ENGINE_G12_MODEL_VERTEX *mv;
+    ENGINE_MESH_TRIANGLE *triangles = mesh->tris;
+    ENGINE_MESH_TRIANGLE *tri;
+    ENGINE_MODEL_VERTEX *mv;
     int idx;
     int i;
     int k;
@@ -981,7 +982,7 @@ restart:
             for (i = 0; i < 3; ++i)
             {
                 const ENGINE_TRANSFORMED_VERTEX *src = &g_transformedVertices[tri->index[i]];
-                ENGINE_G12_VERTEX *dst = &g_screenVertices[outCount + i];
+                ENGINE_TL_VERTEX *dst = &g_screenVertices[outCount + i];
                 clipSum += LoadTransformedClipFlags(src);
                 dst->x = src->screenX;
                 dst->y = src->screenY;
@@ -1104,7 +1105,7 @@ restart:
 
 #pragma optimize("g", on)
 
-void ENGINE_G12_RENDERER::ApplyTransform(const GAME_MATRIX *matrix)
+void ENGINE_3D_RENDERER::ApplyTransform(const GAME_MATRIX *matrix)
 {
     float deltaX = matrix->m4[3][0] - m_posX;
     float deltaY = matrix->m4[3][1] - m_posY;

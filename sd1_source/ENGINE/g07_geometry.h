@@ -1,5 +1,5 @@
-#ifndef _G07_GEOMETRY_H_
-#define _G07_GEOMETRY_H_
+#ifndef _ENGINE_GEOMETRY_H_
+#define _ENGINE_GEOMETRY_H_
 
 #include <windows.h>
 #include "ENGINE.h"
@@ -135,7 +135,7 @@ struct GeometryGroup;
 struct CollisionQueryState;
 extern CollisionQueryState g_collisionQuery;
 
-struct G07CollisionWorkspace
+struct CollisionQueryWorkspace
 {
     byte m_pad_000[0x0c];
     dword m_bspHitTriangleIndex;
@@ -153,20 +153,20 @@ struct G07CollisionWorkspace
     float m_bestHitDistance;
 };
 
-static __inline G07CollisionWorkspace *G07CollisionWorkspaceView()
+static __inline CollisionQueryWorkspace *CollisionQueryWorkspaceView()
 {
-    return (G07CollisionWorkspace *)&g_collisionQuery;
+    return (CollisionQueryWorkspace *)&g_collisionQuery;
 }
 
-#define g_bspHitTriangleIndex (G07CollisionWorkspaceView()->m_bspHitTriangleIndex)
-#define g_hitGroupIndex (G07CollisionWorkspaceView()->m_hitGroupIndex)
-#define g_hitNormal (G07CollisionWorkspaceView()->m_hitNormal)
-#define g_treeHitNormal (G07CollisionWorkspaceView()->m_treeHitNormal)
-#define g_hitTriangleIndex (G07CollisionWorkspaceView()->m_hitTriangleIndex)
-#define g_activeGroupTable (G07CollisionWorkspaceView()->m_activeGroupTable)
-#define g_bspHitGroupIndex (G07CollisionWorkspaceView()->m_bspHitGroupIndex)
-#define g_treeHitT (G07CollisionWorkspaceView()->m_treeHitT)
-#define g_bestHitDistance (G07CollisionWorkspaceView()->m_bestHitDistance)
+#define g_bspHitTriangleIndex (CollisionQueryWorkspaceView()->m_bspHitTriangleIndex)
+#define g_hitGroupIndex (CollisionQueryWorkspaceView()->m_hitGroupIndex)
+#define g_hitNormal (CollisionQueryWorkspaceView()->m_hitNormal)
+#define g_treeHitNormal (CollisionQueryWorkspaceView()->m_treeHitNormal)
+#define g_hitTriangleIndex (CollisionQueryWorkspaceView()->m_hitTriangleIndex)
+#define g_activeGroupTable (CollisionQueryWorkspaceView()->m_activeGroupTable)
+#define g_bspHitGroupIndex (CollisionQueryWorkspaceView()->m_bspHitGroupIndex)
+#define g_treeHitT (CollisionQueryWorkspaceView()->m_treeHitT)
+#define g_bestHitDistance (CollisionQueryWorkspaceView()->m_bestHitDistance)
 
 struct GeometryVec3
 {

@@ -49,7 +49,7 @@ ENGINE_LIGHT_ITEM::~ENGINE_LIGHT_ITEM()
 {
 }
 
-void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *node)
+void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, ENGINE_LAYER_NODE *node)
 {
     float dx, dy, dz;
     CVECTOR lightLocal;
@@ -66,7 +66,7 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
     float outNormal[3];
     float dot, vdist, atten;
     int oldCount;
-    G10_LIGHT_RECORD *rec;
+    ENGINE_LIGHT_RECORD *rec;
     dword oldColor1, oldColor2, red, green, blue;
 
     dx = x - node->matrix.m4[3][0];
@@ -163,16 +163,16 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
                     oldCount = count;
                     groupIndex = oldCount;
                     count = oldCount + 1;
-                    groups = (G10_LIGHT_GROUP *)realloc(groups, sizeof(G10_LIGHT_GROUP) * (oldCount + 1));
+                    groups = (ENGINE_LIGHT_GROUP *)realloc(groups, sizeof(ENGINE_LIGHT_GROUP) * (oldCount + 1));
                     groups[oldCount].meshId = meshId;
                     groups[oldCount].selection = g_geometryCache.GetAnimIndex(meshId);
                     groups[oldCount].count = 0;
-                    groups[oldCount].records = (G10_LIGHT_RECORD *)operator new(sizeof(G10_LIGHT_RECORD) * 256);
+                    groups[oldCount].records = (ENGINE_LIGHT_RECORD *)operator new(sizeof(ENGINE_LIGHT_RECORD) * 256);
                 }
                 if (((groups[groupIndex].count + 1) & ~0xFF) > (groups[groupIndex].count & ~0xFF))
-                    groups[groupIndex].records = (G10_LIGHT_RECORD *)realloc(
+                    groups[groupIndex].records = (ENGINE_LIGHT_RECORD *)realloc(
                         groups[groupIndex].records,
-                        sizeof(G10_LIGHT_RECORD) * (((groups[groupIndex].count + 1) & ~0xFF) + 256));
+                        sizeof(ENGINE_LIGHT_RECORD) * (((groups[groupIndex].count + 1) & ~0xFF) + 256));
                 rec = &groups[groupIndex].records[groups[groupIndex].count];
                 groups[groupIndex].count = groups[groupIndex].count + 1;
                 rec->submeshIndex = (word)si;
@@ -213,7 +213,7 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
     }
 }
 
-void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE *node)
+void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, ENGINE_LAYER_NODE *node)
 {
     float dx, dy, dz;
     CVECTOR lightLocal;
@@ -229,7 +229,7 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE *node)
     GeometryGroup *sub;
     float vx, vy, vz, dot;
     float squaredDistance, power, atten;
-    G10_LIGHT_RECORD *rec;
+    ENGINE_LIGHT_RECORD *rec;
     int converted;
 
     dx = x - node->matrix.m4[3][0];
@@ -307,15 +307,15 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE *node)
             if (groupIndex == -1)
             {
                 groupIndex = count++;
-                groups = (G10_LIGHT_GROUP *)realloc(groups, sizeof(G10_LIGHT_GROUP) * count);
+                groups = (ENGINE_LIGHT_GROUP *)realloc(groups, sizeof(ENGINE_LIGHT_GROUP) * count);
                 groups[groupIndex].meshId = meshId;
                 groups[groupIndex].count = 0;
-                groups[groupIndex].records = (G10_LIGHT_RECORD *)operator new(sizeof(G10_LIGHT_RECORD) * 256);
+                groups[groupIndex].records = (ENGINE_LIGHT_RECORD *)operator new(sizeof(ENGINE_LIGHT_RECORD) * 256);
             }
             if (((groups[groupIndex].count + 1) & ~0xFF) > (groups[groupIndex].count & ~0xFF))
-                groups[groupIndex].records = (G10_LIGHT_RECORD *)realloc(
+                groups[groupIndex].records = (ENGINE_LIGHT_RECORD *)realloc(
                     groups[groupIndex].records,
-                    sizeof(G10_LIGHT_RECORD) * (((groups[groupIndex].count + 1) & ~0xFF) + 256));
+                    sizeof(ENGINE_LIGHT_RECORD) * (((groups[groupIndex].count + 1) & ~0xFF) + 256));
             rec = &groups[groupIndex].records[groups[groupIndex].count++];
             rec->submeshIndex = (word)si;
             rec->vertexIndex = (word)vi;
@@ -412,16 +412,16 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE *node)
     }
 }
 
-void ENGINE_LIGHT_ITEM::ApplyMesh(int, int layerSlot, G10_LAYER_NODE *node)
+void ENGINE_LIGHT_ITEM::ApplyMesh(int, int layerSlot, ENGINE_LAYER_NODE *node)
 {
     float dx, dy, dz;
     CVECTOR lightLocal;
     float range, dist;
     CVECTOR baseColor;
-    G10_MESH *mesh;
+    ENGINE_LIGHT_MESH *mesh;
     int count;
-    G10_MESH_VERTEX *verts;
-    G10_MESH_VERTEX *vertex;
+    ENGINE_LIGHT_MESH_VERTEX *verts;
+    ENGINE_LIGHT_MESH_VERTEX *vertex;
     float vx, vy, vz;
     float dot, vdist, atten;
     dword color2;
@@ -548,7 +548,7 @@ void ENGINE_LIGHT_ITEM::RemoveMesh(int meshId)
             return;
         }
         groups[found] = groups[newCount];
-        groups = (G10_LIGHT_GROUP *)realloc(groups, sizeof(G10_LIGHT_GROUP) * newCount);
+        groups = (ENGINE_LIGHT_GROUP *)realloc(groups, sizeof(ENGINE_LIGHT_GROUP) * newCount);
     }
 }
 

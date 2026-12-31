@@ -22,7 +22,7 @@ inline int LAYER::IsValidNode(int handle)
     return 0;
 }
 
-inline G10_LAYER_NODE *LAYER::FindNodeInline(int handle)
+inline ENGINE_LAYER_NODE *LAYER::FindNodeInline(int handle)
 {
     if (IsValidNode(handle))
         return m_nodes[m_handleMap[handle]];
@@ -33,10 +33,10 @@ int LAYER::Link(long child_id, long parent_id)
 {
     try
     {
-        G10_LAYER_NODE *child = FindNodeInline(child_id);
+        ENGINE_LAYER_NODE *child = FindNodeInline(child_id);
         if (!child)
             return 0;
-        G10_LAYER_NODE *parent = FindNodeInline(parent_id);
+        ENGINE_LAYER_NODE *parent = FindNodeInline(parent_id);
         if (!parent)
             return 0;
 
@@ -50,7 +50,7 @@ int LAYER::Link(long child_id, long parent_id)
             return 1;
         }
 
-        G10_LAYER_NODE *cur = FindNodeInline(first);
+        ENGINE_LAYER_NODE *cur = FindNodeInline(first);
         if (!cur)
             return 0;
 
@@ -94,7 +94,7 @@ int LAYER::Unlink(long child_id)
 {
     try
     {
-        G10_LAYER_NODE *child = FindNodeInline((int)child_id);
+        ENGINE_LAYER_NODE *child = FindNodeInline((int)child_id);
         if (!child)
             return 0;
 
@@ -102,7 +102,7 @@ int LAYER::Unlink(long child_id)
         if (parentId < 0)
             return 1;
 
-        G10_LAYER_NODE *parent = FindNodeInline(parentId);
+        ENGINE_LAYER_NODE *parent = FindNodeInline(parentId);
         if (!parent)
             return 0;
 
@@ -110,7 +110,7 @@ int LAYER::Unlink(long child_id)
         {
             int next = child->u.f.nextSibling;
             parent->u.f.firstChild = next;
-            G10_LAYER_NODE *nextNode = FindNodeInline(next);
+            ENGINE_LAYER_NODE *nextNode = FindNodeInline(next);
             if (nextNode)
                 nextNode->u.f.prevSibling = parent->u.f.id;
             child->u.f.parentId = -1;
@@ -119,7 +119,7 @@ int LAYER::Unlink(long child_id)
             return 1;
         }
 
-        G10_LAYER_NODE *prev = FindNodeInline(child->u.f.prevSibling);
+        ENGINE_LAYER_NODE *prev = FindNodeInline(child->u.f.prevSibling);
         if (!prev)
             return 0;
 
@@ -128,7 +128,7 @@ int LAYER::Unlink(long child_id)
         int nextIndex = GetHandleSlot(next);
         if (nextIndex >= 0 && nextIndex < m_entityCount && m_nodes[nextIndex])
         {
-            G10_LAYER_NODE *nextNode = m_nodes[m_handleMap[next]];
+            ENGINE_LAYER_NODE *nextNode = m_nodes[m_handleMap[next]];
             if (nextNode)
                 nextNode->u.f.prevSibling = prev->u.f.id;
         }
@@ -177,7 +177,7 @@ int LAYER::FindRoot(long child_id)
 {
     try
     {
-        G10_LAYER_NODE *node = FindNodeInline((int)child_id);
+        ENGINE_LAYER_NODE *node = FindNodeInline((int)child_id);
         if (!node)
             return -1;
 
@@ -192,7 +192,7 @@ int LAYER::FindRoot(long child_id)
 
         while (parent > 0)
         {
-            G10_LAYER_NODE *parentNode = FindNodeInline(parent);
+            ENGINE_LAYER_NODE *parentNode = FindNodeInline(parent);
             if (!parentNode)
                 return -1;
 
@@ -234,7 +234,7 @@ int LAYER::Add_ChainNode(long root_id)
     {
         if (!IsValidNode((int)root_id))
             return 0;
-        G10_LAYER_NODE *node = m_nodes[m_handleMap[root_id]];
+        ENGINE_LAYER_NODE *node = m_nodes[m_handleMap[root_id]];
         if (!node)
             return 0;
 
@@ -246,7 +246,7 @@ int LAYER::Add_ChainNode(long root_id)
 
         if (!IsValidNode(first))
             return 0;
-        G10_LAYER_NODE *child = m_nodes[m_handleMap[first]];
+        ENGINE_LAYER_NODE *child = m_nodes[m_handleMap[first]];
         if (!child)
             return 0;
 
@@ -257,7 +257,7 @@ int LAYER::Add_ChainNode(long root_id)
         {
             if (!IsValidNode(next))
                 return 0;
-            G10_LAYER_NODE *sibling = m_nodes[m_handleMap[next]];
+            ENGINE_LAYER_NODE *sibling = m_nodes[m_handleMap[next]];
             if (!sibling)
                 return 0;
 
@@ -310,7 +310,7 @@ int LAYER::SetChainField(long rootId, int field, dword value, int mode)
         int id = m_chain[i];
         if (!IsValidNode(id))
             continue;
-        G10_LAYER_NODE *node = m_nodes[m_handleMap[id]];
+        ENGINE_LAYER_NODE *node = m_nodes[m_handleMap[id]];
         if (!node)
             continue;
         switch (mode)
@@ -334,7 +334,7 @@ int LAYER::MoveInOrder(long id, int down)
     if (!IsValidNode((int)id))
         return 1;
     int index = m_handleMap[id];
-    G10_LAYER_NODE *node = m_nodes[index];
+    ENGINE_LAYER_NODE *node = m_nodes[index];
     if (index < 0)
         return 0;
 
@@ -350,7 +350,7 @@ int LAYER::MoveInOrder(long id, int down)
         {
             if (index == m_issued)
                 return 0;
-            G10_LAYER_NODE *next = m_nodes[index + 1];
+            ENGINE_LAYER_NODE *next = m_nodes[index + 1];
             m_nodes[index] = next;
             m_handleMap[next->u.f.id] = index;
             m_nodes[index + 1] = node;
@@ -359,7 +359,7 @@ int LAYER::MoveInOrder(long id, int down)
         }
         if (index == m_scanIndex)
             return 0;
-        G10_LAYER_NODE *prev = m_nodes[index - 1];
+        ENGINE_LAYER_NODE *prev = m_nodes[index - 1];
         m_nodes[index] = prev;
         m_handleMap[prev->u.f.id] = index;
         m_nodes[index - 1] = node;
@@ -373,7 +373,7 @@ int LAYER::MoveInOrder(long id, int down)
     {
         if (index == m_slots[group].m_last)
             return 0;
-        G10_LAYER_NODE *next = m_nodes[index + 1];
+        ENGINE_LAYER_NODE *next = m_nodes[index + 1];
         m_nodes[index] = next;
         m_handleMap[next->u.f.id] = index;
         m_nodes[index + 1] = node;
@@ -382,7 +382,7 @@ int LAYER::MoveInOrder(long id, int down)
     }
     if (index == m_slots[group].m_first)
         return 0;
-    G10_LAYER_NODE *prev = m_nodes[index - 1];
+    ENGINE_LAYER_NODE *prev = m_nodes[index - 1];
     m_nodes[index] = prev;
     m_handleMap[prev->u.f.id] = index;
     m_nodes[index - 1] = node;

@@ -1,5 +1,5 @@
-#ifndef _G01_API_BASE_H_
-#define _G01_API_BASE_H_
+#ifndef _ENGINE_API_BASE_H_
+#define _ENGINE_API_BASE_H_
 
 #include "d_types.h"
 

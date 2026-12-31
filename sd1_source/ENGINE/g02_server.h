@@ -1,5 +1,5 @@
-#ifndef _G02_SERVER_H_
-#define _G02_SERVER_H_
+#ifndef _ENGINE_SERVER_H_
+#define _ENGINE_SERVER_H_
 
 #include <windows.h>
 #include <mmsystem.h>
@@ -45,9 +45,9 @@ inline void AppendErrorMessage(ENGINE_ERROR_STRING *str, const char *text)
 }
 
 void __cdecl WriteTraceLog(const char *format, ...);
-void __cdecl G03_LogNoop(void *logger, const char *format, ...);
+void __cdecl EngineLogNoop(void *logger, const char *format, ...);
 
-struct G04_TEXTURE_INSTANCE;
+struct ENGINE_GEOM_INSTANCE;
 
 void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE *font, int x, int y, const char *format, ...);
 

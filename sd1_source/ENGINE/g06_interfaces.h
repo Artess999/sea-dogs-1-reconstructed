@@ -1,5 +1,5 @@
-#ifndef _G06_INTERFACES_H_
-#define _G06_INTERFACES_H_
+#ifndef _ENGINE_INTERFACES_H_
+#define _ENGINE_INTERFACES_H_
 
 #include <windows.h>
 #undef DrawText
@@ -20,9 +20,9 @@ extern unsigned int g_gammaRamp[ENGINE_GAMMA_RAMP_ENTRIES];
 struct _DDSURFACEDESC2;
 struct MESSAGE;
 struct ENGINE_SPRITE_INSTANCE;
-struct ENGINE_G12_VERTEX;
-struct ENGINE_G12_MESH;
-struct G10_LAYER_NODE;
+struct ENGINE_TL_VERTEX;
+struct ENGINE_MESH;
+struct ENGINE_LAYER_NODE;
 class ENGINE_ENTITY;
 struct ENGINE_FONT_DATA;
 class ENGINE_LIGHT_ITEM;

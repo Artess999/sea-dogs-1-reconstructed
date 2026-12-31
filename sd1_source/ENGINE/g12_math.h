@@ -1,5 +1,5 @@
-#ifndef _G12_MATH_H_
-#define _G12_MATH_H_
+#ifndef _ENGINE_MATH_H_
+#define _ENGINE_MATH_H_
 
 #include <windows.h>
 #include "d_types.h"
@@ -29,7 +29,7 @@ extern float g_screenCenterY;
 extern ENGINE_CLIP_COUNTS g_clipCounts;
 extern float g_clipScaleB;
 extern ENGINE_TRANSFORMED_VERTEX g_transformedVertices[32768];
-extern ENGINE_G12_VERTEX g_screenVertices[256];
+extern ENGINE_TL_VERTEX g_screenVertices[256];
 
 extern const float g_f_zero;
 extern const double g_d_zero;

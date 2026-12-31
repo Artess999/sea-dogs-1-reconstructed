@@ -1,5 +1,5 @@
-#ifndef _G11_SKIN_H_
-#define _G11_SKIN_H_
+#ifndef _ENGINE_SKIN_H_
+#define _ENGINE_SKIN_H_
 
 #include <windows.h>
 #include "ENGINE.h"

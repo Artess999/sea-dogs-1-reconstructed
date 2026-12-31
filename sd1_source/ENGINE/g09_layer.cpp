@@ -118,13 +118,13 @@ __forceinline void LAYER::ComputeEntityMatrix(ENGINE_ENTITY *entity, ENGINE_ENTI
 {
     if (parent != 0)
     {
-        G03_Matrix4 temp;
+        ENGINE_MATRIX4 temp;
         temp.SetFromAngles(entity->m_position.x, entity->m_position.y, entity->m_position.z, entity->m_rotation.x,
                            entity->m_rotation.y, entity->m_rotation.z, 1.0f);
         entity->m_angle.x = parent->m_angle.x + entity->m_rotation.x;
         entity->m_angle.y = parent->m_angle.y + entity->m_rotation.y;
         entity->m_angle.z = parent->m_angle.z + entity->m_rotation.z;
-        G03_MatrixMultiply(temp.m, parent->m_matrix.m, entity->m_matrix.m);
+        EngineMatrixMultiply(temp.m, parent->m_matrix.m, entity->m_matrix.m);
     }
     else
     {

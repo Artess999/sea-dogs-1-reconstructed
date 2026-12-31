@@ -1,5 +1,5 @@
-#ifndef _G08_GEOMETRY_H_
-#define _G08_GEOMETRY_H_
+#ifndef _ENGINE_D3D_H_
+#define _ENGINE_D3D_H_
 
 #ifndef CINTERFACE
 #define CINTERFACE

@@ -1,5 +1,5 @@
-#ifndef _G04_COMMON_H_
-#define _G04_COMMON_H_
+#ifndef _ENGINE_COMMON_H_
+#define _ENGINE_COMMON_H_
 
 #include <windows.h>
 #include <stdlib.h>
@@ -11,10 +11,10 @@
 #include "g09_layer.h"
 #include "g10_render3d.h"
 
-struct G04_TEXTURE_INSTANCE;
+struct ENGINE_GEOM_INSTANCE;
 
-struct ENGINE_G12_MESH;
-struct G10_LAYER_NODE;
+struct ENGINE_MESH;
+struct ENGINE_LAYER_NODE;
 class ENGINE_ENTITY;
 class LAYER;
 
@@ -32,7 +32,7 @@ extern float g_accumulatedArea;
 extern int g_animationUpdateCount;
 extern float g_secondTextureScale;
 extern float g_depthFogScale;
-extern char *g04_iniKeys[17];
+extern char *g_iniKeyNames[17];
 
 extern char *__fastcall D3DErrorMessage(int errorCode);
 extern char *__fastcall DirectDrawErrorMessage(int errorCode);

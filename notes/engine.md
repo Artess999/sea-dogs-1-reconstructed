@@ -11,8 +11,8 @@ differences are compiler tie-breaks and implementation-detail residues.
   `g_strEngineErrorMaxSprites*`) are inline literals in `g08_errors.cpp` /
   `g04_render.cpp` with `STRING` markers (all row metrics unchanged).
 - The 17 `g_strIniKey*` table targets stay `GLOBAL`: converting them makes
-  `g04_iniKeys` pointer matching ambiguous against the duplicate key literals
-  in `g01_server.cpp` and regresses `G04_INI_FILE::Parse` 1.0 -> 0.9975.
+  `g_iniKeyNames` pointer matching ambiguous against the duplicate key literals
+  in `g01_server.cpp` and regresses `ENGINE_INI_NAME::Parse` 1.0 -> 0.9975.
 - `g_strIniValueCore`, `g_strIniValueEnglish`, `g_strNone`, `g_strNoneAlt`
   stay `GLOBAL` (`strcpy` codegen: literals take the constant-length path;
   the duplicate `"none"` globals at distinct `.data` addresses also prove
@@ -58,8 +58,8 @@ differences are compiler tie-breaks and implementation-detail residues.
 - Shared engine object definitions are consolidated: `ENGINE_SERVER_TYPES.h`
   owns `SERVER`/`ENGINE_SERVER`/`ENGINE_IDF`/`ENGINE_API_OBJECT`/`ENGINE_BASE`/
   `ENGINE_CONFIG`, `LOG_BASE`/`LOG_OBJECT`, font/sprite/cache types, geometry
-  records, `G04_*`, G12 renderer types, `GEOMETRY`/`EngineGeometry`, collision
-  types, `ENGINE` and G03 texture descriptors; `g01_api_base.h`
+  records, `ENGINE_GEOM_*`, `ENGINE_3D_RENDERER` types, `GEOMETRY`/`EngineGeometry`, collision
+  types, `ENGINE` and `ENGINE_TEXTURE_*` descriptors; `g01_api_base.h`
   owns the `IEngineApi`/`IRenderApi`/`ICoreApi`/`ISoundApi` interfaces;
   `g03_sound.h` owns `CSOUND`; `g09_layer.h` owns `ENGINE_ENTITY`/`LAYER`
   (including all chain methods `LAYER::Link`/`Unlink`/`Build_ChainList`/
@@ -72,7 +72,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   - `FontTextureCache`/`ENGINE_DATA_TABLE` is 0x424 bytes; `Initialize`
     (`0x4084d0`) clears `+0x0c..+0x41f` and writes `+0x420` (`g_dataTable`
     at `0x7c8900`, ending at `0x7c8d20`).
-  - `ENGINE` (single class covering the engine context and G11 renderer
+  - `ENGINE` (single class covering the engine context and skin renderer
     views) ctor `0x41e240` calls `FontTextureCache::Initialize` at
     `+0x9c4b0` and writes vtable `0x431c90`; fields through `m_dataTable`
     (size 0x9c8d4) were offset-checked by a compiled probe (slots `+0x0c`,
@@ -81,10 +81,10 @@ differences are compiler tie-breaks and implementation-detail residues.
     and clip-plane offsets despite the 8-byte clip doubles.
   - `GEOMETRY` ctor `0x40ec50`/`LoadFile` `0x40ecd0`: 0x1000 records of
     0x13c, header count/total at `+0/+4`, clear/free fields at `+0x2c/+0x30/
-    +0x40`; `G04_TRACK` keeps a canonical `GAME_MATRIX m_matrix` at `+0x54..+0x93`
-    (translation at `+0x84..+0x8c`, light fields `+0x10..+0x20` from G10).
+    +0x40`; `GeometryGroup` keeps a canonical `GAME_MATRIX m_matrix` at `+0x54..+0x93`
+    (translation at `+0x84..+0x8c`, light fields `+0x10..+0x20` from `ENGINE_LIGHT_*`).
     `GeometryGroup::m_unk_04` stays `m_unk_04` (matches canonical
-    `G04_TRACK::m_unk_04`; the submesh alternative is ambiguous).
+    `GeometryGroup::m_unk_04`; the submesh alternative is ambiguous).
   - `LAYER` offsets checked against `Init` `0x411d10` (`m_pIdf +8`, four API
     interfaces `+0x0c..+0x3b`), `AddCamera` `0x414900` (camera records
     `+0x205c`, stride 0x61; fov `+0x10`, rect `+0x30`, enabled `+0x4c`,
@@ -93,15 +93,15 @@ differences are compiler tie-breaks and implementation-detail residues.
   - `ENGINE_FONT_MANAGER` ctor `0x40d590` zeros vertices `+0x404..+0x4c3`
     and writes vertex color fields `+0x40c/+0x410/+0x414/+0x418` stride 0x20;
     temp/glyph/clip rects are `+0x4c4/+0x4d4/+0x4e4`.
-  - `ENGINE_ENTITY` (0x15C view) and `G10_LAYER_NODE` mirror the canonical
+  - `ENGINE_ENTITY` (0x15C view) and `ENGINE_LAYER_NODE` mirror the canonical
     `GAME_ENTITY` prefix/tail names: `ENGINE_ENTITY_FIELDS` splits `+0x58..+0x83`
     into `pad_058/unk_7C/pad_080`; `ENGINE_ENTITY` uses `pad_0C4`,
     `m_unk_E8` + `pad_0EC` (`m_unk_E8` is written by `LAYER::CreateEntity`),
     `GAME_VECTOR m_angle`, `CVECTOR m_boundsA/m_boundsB/unk_128`, the
     `m_radius`/`m_syncState` union and `unk_138/unk_13C`;
-    `G10_LAYER_NODE_FIELDS` splits `+0x34..+0x43` into
+    `ENGINE_LAYER_NODE_FIELDS` splits `+0x34..+0x43` into
     `m_linkId/pad_038/m_categoryFlags` and `+0x50..+0x83` into
-    `m_owner/pad_054/unk_7C/pad_080`; `G10_LAYER_NODE` uses `void *m_vtable`,
+    `m_owner/pad_054/unk_7C/pad_080`; `ENGINE_LAYER_NODE` uses `void *m_vtable`,
     `GAME_VECTOR m_angles`, `CVECTOR m_boundsA/m_boundsB/unk_128` and
     `unk_138/unk_13C`; `GeometryObject::m_id2/m_id3` map to
     `m_serviceId/m_linkId`. Removing the unused `g12_math.h` include from
@@ -113,7 +113,7 @@ differences are compiler tie-breaks and implementation-detail residues.
     `unk_1C`/`m_refId`/`unk_24`/`m_level`/`pad_02C`/`m_linkId`/`pad_038`/
     `m_categoryFlags`/`pad_044`/`m_owner`/`pad_054`/`unk_7C`/`pad_080` at
     `+0x1C..+0x83`, `pad_0C4`/`unk_E4`/`pad_0E8` at `+0xC4..+0x103`, and
-    `CVECTOR unk_128` at `+0x128..+0x133`. Moving the `G02_ServerLimits`
+    `CVECTOR unk_128` at `+0x128..+0x133`. Moving the `SERVER_LIMITS`
     declaration next to its `SERVER::Realize_Layers` use preserves the
     reference inner-loop exit reload order (`mov edi,[ebp-0x2c]` before
     `mov eax,[ebp-0x28]`); all 560 ENGINE rows match baseline (including
@@ -227,9 +227,9 @@ differences are compiler tie-breaks and implementation-detail residues.
 - Style fixes applied:
   - Added `sd1_source/ENGINE/g_view.h` (`ViewAs<T>(void*)` and
     `ViewAddress<T>(unsigned long)`) and replaced shared-global C-style cast
-    chains (`ENGINE`, `ENGINE_SERVER`, `ENGINE_G12_RENDERER`,
-    `ENGINE_LIGHT_CACHE`, `GEOMETRY`, `G04_CACHE`, `G04_INI_FILE`,
-    `FontTextureCache`, `G10_*`, `LAYER` list views) with typed views.
+    chains (`ENGINE`, `ENGINE_SERVER`, `ENGINE_3D_RENDERER`,
+    `ENGINE_LIGHT_CACHE`, `GEOMETRY`, `ENGINE_INI_NAME`,
+    `FontTextureCache`, `ENGINE_LIGHT_*`, `LAYER` list views) with typed views.
   - `g02_server.cpp` `ProcessMessages` reads a typed `MESSAGE *`
     (`message->head.id`) instead of a raw `dword *` cursor.
   - `g06_api2.cpp` `SaveScreenTga` uses a typed 18-byte `TgaFileHeader`
@@ -312,11 +312,11 @@ differences are compiler tie-breaks and implementation-detail residues.
     The reference stores the active cursor texture handle at
     `SERVER+0x498C4` (initialized to -1 in the constructor, get/set through
     `SetCursorValue`/`GetCursorValue` and VAPI slots v76/v79; MAP passes
-    `g_cursorTex[cursorIndex]`). Without this field, the G06 API TU placed
+    `g_cursorTex[cursorIndex]`). Without this field, the `ENGINE_CORE_API` TU placed
     `m_cursorMode`/`m_cursorPos`/`m_cursorCenter` four bytes early, so
     `API_BASE_CON::GetCursorState` returned the wrong cursor center and `CAM_TWN`
     accumulated a constant mouse delta, spinning the town camera; the same
-    shift broke G06's `m_unk_49A50` sound-enabled offset.
+    shift broke the API TU's `m_unk_49A50` sound-enabled offset.
   - `EngineGeometry::TraceBsp` was missing the second edge test of the
     barycentric triangle check (`cross(point - v0, v2 - v0) . normal >= 0`).
     Without it rays passing through the extended plane of a BSP triangle
@@ -344,11 +344,11 @@ differences are compiler tie-breaks and implementation-detail residues.
     keeps the store/load alias edge without `/Ow`; enabling `/Ow` on the
     ENGINE target removes it and produces the exact instruction order. The
     target flags and measured state below were refreshed for this build.
-  - `G03_MatrixMultiply` (`0x426680`) now initializes its accumulator from
+  - `EngineMatrixMultiply` (`0x426680`) now initializes its accumulator from
     the reference `g_f_zero` constant (`0x4312A0`) instead of a `0.0f`
     literal, matching the reference operand and reaching 100%.
   - `ENGINE_FONT_MANAGER::MeasureWord`/`MeasureText` (`0x40DD30`/`0x40DE30`)
-    seed `total` from `g_f_zero`, and `G04_CACHE::ComputeAnimation`/`GetBounds`/
+    seed `total` from `g_f_zero`, and `GEOMETRY::ComputeAnimation`/`GetBounds`/
     `GetInstanceDistance` (`0x4102C0`/`0x410650`/`0x410A50`) return `g_f_zero`
     for their zero paths, matching the reference `fld dword ptr [g_f_zero]`.
     All three rows are 100%. `ComputeAnimation` uses a function-local
@@ -356,7 +356,7 @@ differences are compiler tie-breaks and implementation-detail residues.
     split for `g_animationUpdateCount` around the matrix math instead of a
     fused memory increment; `GetBounds` and `GetInstanceDistance` keep the
     normal `/Ow` model.
-  - `G04_CACHE::AnimateInstance` (`0x410AC0`) now matches at 100%: the draw
+  - `GEOMETRY::AnimateInstance` (`0x410AC0`) now matches at 100%: the draw
     count is a ternary over `index` with the direct nested
     `m_records[index].m_frames[m_records[index].m_animIndex]->m_count`
     access, and the render loop has no extra outer `drawCount > 0` guard,
@@ -555,7 +555,7 @@ differences are compiler tie-breaks and implementation-detail residues.
     `lea edi; mov ecx,0x400; or eax,-1; rep stosd` order), `m_messageSize`
     is cleared before the message-buffer free, `g_lightCache` is deleted
     through an empty `ENGINE_LIGHT_CACHE` destructor instead of the
-    `G03_LogNoop` workaround, and module cleanup uses unsigned
+    `EngineLogNoop` workaround, and module cleanup uses unsigned
     `SERVER_MODULE::refCount > 0` with direct indexed accesses. The function
     name is semantic (no reference string mentions `Shutdown`); the reference
     `cmp [edi],0; jbe` branch establishes the unsigned refcount type. Folded
@@ -619,7 +619,7 @@ differences are compiler tie-breaks and implementation-detail residues.
     `ddrawDevice`, `antialiasMode`, `soundOnRaw`/`soundOff`/`musicOff`,
     `soundVolume`/`musicVolume`, `moduleName`, `changeFlags`, `gamma`,
     `language`, `textureDetail`, `systemMonitor`, `clearScreen`, `eaxSetting`,
-    `languageMask`, `sleepTime`), and `G04_INI_FILE::Parse/Save` take the same
+    `languageMask`, `sleepTime`), and `ENGINE_INI_NAME::Parse/Save` take the same
     type; `ENGINE_SOUND_API::IsSoundEnabled`/`IsMusicEnabled` read the config
     flags (both rows now 100%).
 - Low-row audit: `ENGINE::ClipPolygon` (helper factorization vs inlined
@@ -674,7 +674,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   scheduling residue. Function name/parameters are not present in reference
   strings; the semantic name and `?InitDirectSound@CSOUND@@QAEKPAUHWND__@@@Z`
   symbol remain.
-- `ENGINE_G12_RENDERER::DrawClippedPolygon` (`0x41C170`) now matches 100% (was
+- `ENGINE_3D_RENDERER::DrawClippedPolygon` (`0x41C170`) now matches 100% (was
   99.69%). REA at `0x41C170`..`0x41C5FC` confirms the full projection/clip/draw
   path; source-shape fixes restored the clip-coordinate accumulation order,
   `float invZ`, projection x/y multiplication order, `alphaIndex` int clamp,
@@ -685,7 +685,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   VC6 restore the spilled loop values in the reference `esi, edx, ecx` order
   instead of `edx, ecx, esi` for a second loop-local `int i`. Function
   name/parameters are not in reference strings; the semantic name and
-  `?DrawClippedPolygon@ENGINE_G12_RENDERER@@QAEXHPBUENGINE_G12_VERTEX@@H@Z`
+  `?DrawClippedPolygon@ENGINE_3D_RENDERER@@QAEXHPBUENGINE_TL_VERTEX@@H@Z`
   symbol remain. Accuracy/Progress is **81.62%**, Implemented **541/541**,
   13/13 vtables 100%, `.text` parity `0x2af2a`.
 - `ENGINE::SetProjection` (`0x40B580`) now matches 100% (was 84.44%). The
@@ -818,7 +818,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   name, `int index`, and an unnamed unused second `int` (all reference call
   sites pass the locked pixel pointer, but the reference body never reads it).
   The folded markers remapped after this rebuild are `0x410B70`
-  (`?G03_LogNoop@@YAXPAXPBDZZ`) and `0x411C10`
+  (`?EngineLogNoop@@YAXPAXPBDZZ`) and `0x411C10`
   (`?GetMusicProgress@ISoundApi@@UAEMK@Z`). Accuracy/Progress is **81.36%**,
   Implemented **541/541**, 13/13 vtables 100%, `.text` parity `0x2af0a`.
 - `LAYER::SelectNextEntity` (`0x412D90`) now matches 100% (was 81.69%). REA
@@ -1083,7 +1083,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   `0x40ecd0` `GEOMETRY::LoadFile` (4.06%), `0x4168a0` `ENGINE_LIGHT_ITEM` ctor
   (6.00%), `0x4251f0` `ENGINE::BindTexture` (6.31%), `0x403db0`
   `EngineGeometry::LoadGeometry` (8.25%), `0x41d5a0`
-  `ENGINE_G12_RENDERER::DrawMesh` (10.65%), `0x413f80` `LAYER::UpdateCameras`
+  `ENGINE_3D_RENDERER::DrawMesh` (10.65%), `0x413f80` `LAYER::UpdateCameras`
   (12.37%), `0x414500` `LAYER::AddEvent` (14.46%), `0x421ff0`
   `ENGINE_SERVER::MoveCoreZOrder` (14.58%), `0x40df20`
   `ENGINE_FONT_MANAGER::DrawText` (15.18%), `0x414cc0` `LAYER::UpdateCamera`
@@ -1580,9 +1580,9 @@ differences are compiler tie-breaks and implementation-detail residues.
   `?SetPose@FontTextureCache@@QAEXPBUtagRECT@@@Z`.
 - Report: Accuracy/Progress **84.26%** for `ENGINE`, Implemented **541/541**.
 
-## G03_Matrix4::SetFromAngles (2026-12-25)
+## ENGINE_MATRIX4::SetFromAngles (2026-12-25)
 
-- `G03_Matrix4::SetFromAngles` (`0x4266F0`) now matches **100.00%** (was 60%).
+- `ENGINE_MATRIX4::SetFromAngles` (`0x4266F0`) now matches **100.00%** (was 60%).
   REA (`ref/rea/ida/ENGINE/asm/4266F0.asm`; Ghidra pseudocode) confirms a pure
   rotation/translation matrix build with seven float arguments (the last
   unused): `cosY`, matrix zero/translation stores, then
@@ -1597,8 +1597,8 @@ differences are compiler tie-breaks and implementation-detail residues.
   dead `posX` slot and drops the frame; moving all trig before the stores adds
   a `sinZ` spill/reload.
 - Naming recheck: no reference string contains `SetFromAngles` or
-  `G03_Matrix4`; the canonical mangled symbol
-  `?SetFromAngles@G03_Matrix4@@QAEXMMMMMMM@Z` confirms the method and seven
+  `ENGINE_MATRIX4`; the canonical mangled symbol
+  `?SetFromAngles@ENGINE_MATRIX4@@QAEXMMMMMMM@Z` confirms the method and seven
   float parameters, and the semantic `posX..angleZ` names (unused seventh)
   remain.
 - Report: Accuracy/Progress **84.33%** for `ENGINE`, Implemented **541/541**.
@@ -1670,14 +1670,14 @@ differences are compiler tie-breaks and implementation-detail residues.
 - Report: Accuracy/Progress **84.73%** for `ENGINE`, Implemented **541/541**,
   `.text` parity `0x2b12a`.
 
-## G04_CACHE::GetFrameCount and G04_CACHE::DrawInstance (2026-12-25)
+## GEOMETRY::GetFrameCount and GEOMETRY::DrawInstance (2026-12-25)
 
-- `G04_CACHE::GetFrameCount` (`0x410170`) is raised from 51.43% to **100.00%**.
+- `GEOMETRY::GetFrameCount` (`0x410170`) is raised from 51.43% to **100.00%**.
   REA (`ref/rea/ida/ENGINE/asm/410170.asm`; Ghidra `410170.c`) confirms the
   bounds check and direct nested
   `m_records[index].m_frames[m_records[index].m_animIndex]->m_count` access;
   removing the local `record` pointer reproduces the reference index math.
-- `G04_CACHE::DrawInstance` (`0x4106B0`) is raised from 57.88% to **100.00%**.
+- `GEOMETRY::DrawInstance` (`0x4106B0`) is raised from 57.88% to **100.00%**.
   REA (`ref/rea/ida/ENGINE/asm/4106B0.asm`; Ghidra `4106b0.c`) confirms the
   complete behaviour: core-index/entity lookup, record-index check,
   visibility test, camera-distance ratio, `0x2000` flag update, animated frame
@@ -1692,7 +1692,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   matching `GetFrameCount` for the inlined bounds/count path.
 - Naming recheck: neither `DrawInstance` nor `GetFrameCount` appears in
   reference strings; the canonical annotations
-  `?DrawInstance@G04_CACHE@@QAEHHH@Z` and `?GetFrameCount@G04_CACHE@@QAEHH@Z`
+  `?DrawInstance@GEOMETRY@@QAEHHH@Z` and `?GetFrameCount@GEOMETRY@@QAEHH@Z`
   confirm the existing names and signatures, and `modelHandle`/`coreItemId`
   remain the semantic parameters.
 - Folded-stub markers remapped to the current PDB survivors after the rebuild:
@@ -1701,9 +1701,9 @@ differences are compiler tie-breaks and implementation-detail residues.
 - Report: Accuracy/Progress **84.89%** for `ENGINE`, Implemented **541/541**,
   `.text` parity `0x2b15a`.
 
-## G04_INI_FILE::Parse (2026-12-25)
+## ENGINE_INI_NAME::Parse (2026-12-25)
 
-- `G04_INI_FILE::Parse` (`0x410B80`) is raised from 57.47% to **100.00%**.
+- `ENGINE_INI_NAME::Parse` (`0x410B80`) is raised from 57.47% to **100.00%**.
   REA (`ref/rea/ida/ENGINE/asm/410B80.asm`) shows the parser has no `ok`
   flag: every `ReadFile` failure and empty-token check closes `hFile` and
   returns `0` directly, while the loop always finishes with `CloseHandle` and
@@ -1713,11 +1713,11 @@ differences are compiler tie-breaks and implementation-detail residues.
   music flags; this restores the reference frame (`0x118`), local slots and
   cleanup-block layout.
 - The switch cases are emitted in reference source order (1-8, 0, 16, 9-15).
-  The `g04_iniKeys` pointer table and the `BPP`/`EAX` strings were moved into
+  The `g_iniKeyNames` pointer table and the `BPP`/`EAX` strings were moved into
   `d_strings.cpp` alongside the other ini key strings, matching the reference
-  data layout where `g04_iniKeys[17]` ends at `g_strIniKeyCoreModule`; this
+  data layout where `g_iniKeyNames[17]` ends at `g_strIniKeyCoreModule`; this
   resolves the `cmp esi, g_strIniKeyCoreModule` operand label as well.
-- Naming recheck: the catalogue symbol `?Parse@G04_INI_FILE@@QAEHPAUENGINE_CONFIG@@@Z`
+- Naming recheck: the catalogue symbol `?Parse@ENGINE_INI_NAME@@QAEHPAUENGINE_CONFIG@@@Z`
   confirms the class/method name; no reference string names `Parse` or its
   parameter, so the semantic `config` name remains.
 - Report: Accuracy/Progress **84.97%** for `ENGINE`, Implemented **541/541**,
@@ -1760,19 +1760,19 @@ differences are compiler tie-breaks and implementation-detail residues.
 - Report: Accuracy/Progress **85.21%** for `ENGINE`, Implemented **541/541**,
   `.text` parity `0x2b16a`.
 
-## G04_CACHE::DrawInstance projection alias (2026-12-25)
+## GEOMETRY::DrawInstance projection alias (2026-12-25)
 
 - Replaced the leftover anonymous `ENGINE::m_unk_9C450` union alias with the
   semantic `m_projInvTan` (`union { float m_projInvTan; float m_planeInvA; }`,
-  offset `+0x09C450`) and updated `G04_CACHE::DrawInstance` to read
+  offset `+0x09C450`) and updated `GEOMETRY::DrawInstance` to read
   `ctx->m_projInvTan`. This matches `ENGINE::SetProjection` writing
-  `m_planeInvA = 1.0f / tanHalfFov` and the sibling `ENGINE_G12_RENDERER`
+  `m_planeInvA = 1.0f / tanHalfFov` and the sibling `ENGINE_3D_RENDERER`
   name; code generation and all row scores are unchanged.
 - Folded-stub marker `0x410B70` remapped to the current PDB survivor
   `??1ENGINE_INI_NAME@@QAE@XZ` after the latest ENGINE rebuild.
 - Verification: reccmp **Accuracy/Progress 85.38%**, Implemented **541/541**;
   `datacmp --all --verbose` issues **0**; `.text` parity `0x2b16a`;
-  `G04_CACHE::DrawInstance` and `G04_CACHE::GetFrameCount` remain **100.00%**.
+  `GEOMETRY::DrawInstance` and `GEOMETRY::GetFrameCount` remain **100.00%**.
 
 ## CSOUND::SetMasterVolume (2026-12-26)
 
@@ -1783,7 +1783,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   old `dword`/`return 1` reconstruction added `mov eax,1` and forced two
   epilogues. Signature corrected in `g03_sound.h` and the catalogue.
 - Source shape restored: direct `m_sounds[i].m_subs[sub]` indexing (a local
-  `G03_SUBSOUND &s` made VC6 choose `&m_x` as the induction base and kept
+  `SOUND_VOICE &s` made VC6 choose `&m_x` as the induction base and kept
   `soundVolume` in `EBP`); an intermediate `float musicRange`/`soundRange` for
   `(float)(-10000 - volume)` keeps the reference `fild; fld g_f_one_1; fsub;
   fmulp` x87 sequence; `g_f_one_1` replaces the literal `1.0f` so the
@@ -1815,9 +1815,9 @@ differences are compiler tie-breaks and implementation-detail residues.
 - Report: Accuracy/Progress **85.95%** for `ENGINE`, Implemented **541/541**,
   `datacmp` issues **0**.
 
-## G04_CACHE::GetTrack (2026-12-26)
+## GEOMETRY::GetTrack (2026-12-26)
 
-- `G04_CACHE::GetTrack` (`0x4101B0`) is raised from 52.31% to **100.00%**.
+- `GEOMETRY::GetTrack` (`0x4101B0`) is raised from 52.31% to **100.00%**.
   REA (`ref/rea/ida/ENGINE/asm/4101B0.asm`; Ghidra `4101B0.c`) confirms the
   bounds checks, `m_records[index].m_frames[m_records[index].m_animIndex]`
   lookup, `m_tracks[subIndex]` selection, and the two returned key-data bases
@@ -1827,7 +1827,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   registers feeding `m_animIndex` and `m_frames`), matching the existing
   `GetFrameCount` source shape.
 - Naming recheck: the canonical symbol
-  `?GetTrack@G04_CACHE@@QAEPAUG04_TRACK@@PAPAX0HH@Z` confirms the class,
+  `?GetTrack@GEOMETRY@@QAEPAUGeometryGroup@@PAPAX0HH@Z` confirms the class,
   return type and parameter roles; no reference string names the method or its
   parameters, so `outKeyBase`/`outKeyBase2` remain semantic.
 - Report: Accuracy/Progress **86.04%** for `ENGINE`, Implemented **541/541**,
@@ -1849,9 +1849,9 @@ differences are compiler tie-breaks and implementation-detail residues.
 - Report: Accuracy/Progress **86.11%** for `ENGINE`, Implemented **541/541**,
   `.text` parity `0x2b1ba`, `datacmp` issues **0**.
 
-## G04_INI_FILE::Save (2026-12-26)
+## ENGINE_INI_NAME::Save (2026-12-26)
 
-- `G04_INI_FILE::Save` (`0x411070`) is raised from 50.00% to **100.00%**.
+- `ENGINE_INI_NAME::Save` (`0x411070`) is raised from 50.00% to **100.00%**.
   REA (`ref/rea/ida/ENGINE/asm/411070.asm`; Ghidra `411070.c`) shows the
   reference switch block order `1..7, 0, 16, 8..15`, all integer cases
   tail-merged into one `__ltoa` call, and the two string cases kept separate;
@@ -1863,15 +1863,15 @@ differences are compiler tie-breaks and implementation-detail residues.
   VC6 tail-duplicates it with the reference store/reload sequence; the
   ternaries compiled to `sete`/`setne` instead.
 - Naming recheck: the canonical symbol
-  `?Save@G04_INI_FILE@@QAEHPAUENGINE_CONFIG@@@Z` confirms the class, method and
+  `?Save@ENGINE_INI_NAME@@QAEHPAUENGINE_CONFIG@@@Z` confirms the class, method and
   `ENGINE_CONFIG *` parameter; no reference string names `Save` or its
   parameter, so `config` remains semantic.
 - Report: Accuracy/Progress **86.31%** for `ENGINE`, Implemented **541/541**,
   `.text` parity `0x2b19a`, `datacmp` issues **0**.
 
-## G04_CACHE::IsInstanceVisible (2026-12-26)
+## GEOMETRY::IsInstanceVisible (2026-12-26)
 
-- `G04_CACHE::IsInstanceVisible` (`0x410920`) is raised from 46.06% to
+- `GEOMETRY::IsInstanceVisible` (`0x410920`) is raised from 46.06% to
   **100.00%**. REA (`ref/rea/ida/ENGINE/asm/410920.asm`; Ghidra `410920.c`)
   shows four frustum-corner visibility tests against `inst->m_radius`, with
   `lpContext` kept in `ECX` and the corner/light operands read directly from
@@ -1884,7 +1884,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   evaluates the four conditions with term orders `z, x, y` (corners 0, 3) and
   `x, z, y` (corners 1, 2), so writing the same operand order reproduces the
   reference `fld`/`fmul`/`faddp` sequence instruction-for-instruction.
-- Naming recheck: the canonical symbol `?IsInstanceVisible@G04_CACHE@@QAEHHH@Z`
+- Naming recheck: the canonical symbol `?IsInstanceVisible@GEOMETRY@@QAEHHH@Z`
   confirms the class, `int` return and two `int` parameters; no reference
   string names the method or its parameters, so `modelHandle`/`coreItemId`
   remain semantic.
@@ -2008,7 +2008,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   body is still the compiler-generated SEH cleanup form).
 - Folded-stub markers `0x401D80`, `0x411C00` and `0x410B70` were remapped to
   the current PDB survivors (`?UnknownStub15@API_BASE_CON@@UAEKK@Z`,
-  `?DrawSpriteQuads@ICoreApi@@UAEXKKKKKK@Z`, `?G03_LogNoop@@YAXPAXPBDZZ`);
+  `?DrawSpriteQuads@ICoreApi@@UAEXKKKKKK@Z`, `?EngineLogNoop@@YAXPAXPBDZZ`);
   all 15 catalogued vtables then match at 100%.
 - Report: Accuracy/Progress **88.07% / 88.07%** for `ENGINE`, Implemented
   **544/544**, `datacmp` issues **0**, `.text` parity accepted == analysis.
@@ -2048,7 +2048,7 @@ inline `__asm` blocks in four ENGINE bodies.
   the LF/LE entity-pointer sequence. All branches, SEH handlers, matrix math
   and the two tests match `0x413930`. Remaining residue is only VC6 instruction
   scheduling inside the inlined `ComputeEntityMatrix`
-  `G03_Matrix4::SetFromAngles` call setup: our build pipelines the six field
+  `ENGINE_MATRIX4::SetFromAngles` call setup: our build pipelines the six field
   loads through `EAX/ECX/EDX` (loads 3 before the first push), whereas the
   reference alternates `EAX/EDX` (loads 2 before the first push). The
   instruction set and operands are otherwise identical; this small
@@ -2229,9 +2229,9 @@ inline `__asm` blocks in four ENGINE bodies.
   Implemented **543/545**, ProcessInput **100.00%**, `datacmp --all --verbose`
   **502 variables / 0 issues** (RTM back end, `SD1_TC=rtm`).
 
-## G04_CACHE::DrawInstanceSimple (2026-12-26)
+## GEOMETRY::DrawInstanceSimple (2026-12-26)
 
-- `G04_CACHE::DrawInstanceSimple` (`0x410860`) is raised from 38.24% to
+- `GEOMETRY::DrawInstanceSimple` (`0x410860`) is raised from 38.24% to
   **100.00%**. REA (`ref/rea/ida/ENGINE/asm/410860.asm`; Ghidra
   `410860.c`) confirms the null/record-index guards, `m_flags |= 0x2000`,
   animated `m_animIndex = 0` reset and `GetFrameCount` render loop, and the
@@ -2241,12 +2241,12 @@ inline `__asm` blocks in four ENGINE bodies.
   VC6 shrink-wrap `push ebx` after the two early-return checks, test the stored
   flags directly in `ebx`/`al`, and duplicate the return epilogue into both
   branches exactly as the reference does. Direct `instance->m_flags` accesses
-  and calling the existing `GetFrameCount` (instead of a local `G04_ANIM_SET`)
+  and calling the existing `GetFrameCount` (instead of a local `animation-set view`)
   reproduce the reference `mov ebx,[eax+0xc]`/`or bh,0x20` and inlined
   `GetFrameCount` index math.
 - Naming recheck: the canonical symbol
-  `?DrawInstanceSimple@G04_CACHE@@QAEHPAUG04_TEXTURE_INSTANCE@@@Z` confirms the
-  class, return type and `G04_TEXTURE_INSTANCE *` parameter; reference strings
+  `?DrawInstanceSimple@GEOMETRY@@QAEHPAUENGINE_GEOM_INSTANCE@@@Z` confirms the
+  class, return type and `ENGINE_GEOM_INSTANCE *` parameter; reference strings
   do not name the method or parameter, so `instance`/`drawCount` remain.
 - Verification: `reccmp --nolib` target **100.00%**, `datacmp --all --verbose`
   **504 variables / 0 issues**.
@@ -2269,9 +2269,9 @@ inline `__asm` blocks in four ENGINE bodies.
 - Verification: `reccmp --nolib` SetChainField **100.00%** (65/65 instructions,
   type 1); `method_queue.py refresh` removes the row from the queue.
 
-## ENGINE_G12_RENDERER::ApplyCamera (2026-12-26)
+## ENGINE_3D_RENDERER::ApplyCamera (2026-12-26)
 
-- `ENGINE_G12_RENDERER::ApplyCamera` (`0x41BC40`) is raised from 89.37% to
+- `ENGINE_3D_RENDERER::ApplyCamera` (`0x41BC40`) is raised from 89.37% to
   **93.02%**. REA (`ref/rea/ida/ENGINE/asm/41BC40.asm`) confirms the rotation
   matrix build, the `useMatrix` branch swapping orientation/matrix values, the
   position delta and the view-to-clip matrix products.
@@ -2294,7 +2294,7 @@ inline `__asm` blocks in four ENGINE bodies.
   `c2/sched` (`sched_compute_priorities`/`sched_ready_insert`), as in
   `UpdateCamera`. Behaviour is identical; `datacmp` reports 0 issues.
 - Naming recheck: the canonical symbol is
-  `?ApplyCamera@ENGINE_G12_RENDERER@@QAEXMMMMMMPAUGAME_MATRIX@@H@Z`;
+  `?ApplyCamera@ENGINE_3D_RENDERER@@QAEXMMMMMMPAUGAME_MATRIX@@H@Z`;
   the reference has no strings naming the method or its parameters, so
   `ApplyCamera`, the positional `posX/posY/posZ/angleX/angleY/angleZ` names,
   `matrix` and `useMatrix` remain.
@@ -2333,7 +2333,7 @@ inline `__asm` blocks in four ENGINE bodies.
 - `CSOUND::StopAllVoices` (`0x423770`, 113 bytes) is raised from 37.11% to
   **100.00%**. REA (`ref/rea/ida/ENGINE/asm/423770.asm`) confirms the entry
   guard on `m_dsound`, the descending `0x300` outer and `0x10` inner loops
-  over `G03_SOUND_ENTRY::m_buffers`, the `Stop()` plus release-until-zero
+  over `SOUND_ENTRY::m_buffers`, the `Stop()` plus release-until-zero
   loop per non-null buffer, and the final `m_dsound->Release()` with
   `m_dsound = NULL`.
 - Source shape: pointer-walking `do`/`while` loops with countdown locals
@@ -2378,24 +2378,24 @@ inline `__asm` blocks in four ENGINE bodies.
   variables / 0 issues**, `.text` parity `0x2b3da` bytes on both sides;
   `method_queue.py refresh` removes the row from the queue.
 
-## G04_CACHE::GetBounds (2026-12-26)
+## GEOMETRY::GetBounds (2026-12-26)
 
-- `G04_CACHE::GetBounds` (`0x410650`, 88 bytes) is raised from 34.48% to
+- `GEOMETRY::GetBounds` (`0x410650`, 88 bytes) is raised from 34.48% to
   **100.00%**. REA (`ref/rea/ida/ENGINE/asm/410650.asm`; Ghidra
   `410650.asm`) shows the signed index guard returning `g_f_zero`, a `0x13C`
   stride record lookup with the bounds block based at `record + 0x10`, two
   12-byte vector copies to `outA`/`outB`, and the radius return loaded from
   `record + 0x28`. The reference `push esi`/`pop esi` pair and register roles
   come from the two POD vector assignments, not from a loop.
-- Source shape: a local `G04_CACHE_BOUNDS` view (`G04_VEC3 m_boundsA`,
-  `G04_VEC3 m_boundsB`, `float m_radius`) over the record's seven existing
-  float fields, with the two `reinterpret_cast<G04_VEC3 *>` vector
+- Source shape: a local bounds view (`CVECTOR m_boundsA`,
+  `CVECTOR m_boundsB`, `float m_radius`) over the record's seven existing
+  float fields, with the two `reinterpret_cast<CVECTOR *>` vector
   assignments, reproduces the reference instruction sequence and scheduling
   exactly.
 - Naming recheck: the canonical symbol is
-  `?GetBounds@G04_CACHE@@QAEMHPAM0@Z`; no reference string names the method or
-  its parameters, so `index`/`outA`/`outB` remain semantic, and the
-  `G04_CACHE_BOUNDS` fields follow the existing `m_boundsA`/`m_boundsB`/
+  `?GetBounds@GEOMETRY@@QAEMHPAM0@Z`; no reference string names the method or
+  its parameters, so `index`/`outA`/`outB` remain semantic, and the local
+  bounds view fields follow the existing `m_boundsA`/`m_boundsB`/
   `m_boundsRadius` naming in `ENGINE_CORE_API`.
 - Verification: `reccmp --nolib` GetBounds **100.00%**, ENGINE
   Accuracy/Progress **91.58%**, Implemented **545/545**, `datacmp --all
@@ -2639,8 +2639,8 @@ inline `__asm` blocks in four ENGINE bodies.
   block containing the six direct 32-bit `fistp dword` conversions. Both
   blocks emit the reference instruction sequence.
 - Naming recheck: the canonical symbol
-  `?ApplySpecular@ENGINE_LIGHT_ITEM@@QAEXHPAUG10_LAYER_NODE@@@Z` confirms the
-  class and `(int, G10_LAYER_NODE *)` signature; the first argument is unused
+  `?ApplySpecular@ENGINE_LIGHT_ITEM@@QAEXHPAUENGINE_LAYER_NODE@@@Z` confirms the
+  class and `(int, ENGINE_LAYER_NODE *)` signature; the first argument is unused
   in the reference body, and no reference string names the method or its
   parameters.
 - Remaining residue is a single compiler scheduling tie-break, not missing
@@ -2727,7 +2727,7 @@ inline `__asm` blocks in four ENGINE bodies.
   CSE it against the outer guard. Naming recheck: the canonical symbol
   `?UpdateEntityTransform@LAYER@@QAEXH@Z` confirms the method and `int`
   parameter; no reference string names the parameter, so `handle` remains.
-- Residue: only the inlined `G03_Matrix4::SetFromAngles` call setup VC6
+- Residue: only the inlined `ENGINE_MATRIX4::SetFromAngles` call setup VC6
   register/schedule tie remains (our build stages arguments through
   `EAX/ECX/EDX` and places the trailing `lea ecx` after the last push, while
   the reference alternates `EAX/EDX` and places `lea ecx` before the final
@@ -2743,7 +2743,7 @@ inline `__asm` blocks in four ENGINE bodies.
 - `ENGINE::RenderGeometry` (`0x418110`, 1618 bytes) is closed at **100.00%**.
   REA (`ref/rea/ida/ENGINE/asm/418110.asm`;
   `pseudocode/functions/418110.c`) confirms the alpha-scale selection,
-  `G04_CACHE::GetTrack` out-parameters, submesh-scale and camera/transform
+  `GEOMETRY::GetTrack` out-parameters, submesh-scale and camera/transform
   matrix block, centre frustum distances and rejection/clip tests, transform
   loop, cull-state switch, per-submesh texture-stage setup, triangle counter
   update and indexed draw with the trailing stage-1 disable.
@@ -2755,7 +2755,7 @@ inline `__asm` blocks in four ENGINE bodies.
   precision-control pair matches the PotC `SEA::Realize` source idiom and
   VC6 emits it from `_asm` statements (probe-verified). The user approved a
   reference-matching inline-asm exception for this method only on 2026-12-27;
-  `ENGINE_G12_RENDERER::DrawMesh` now uses the same approved inline-asm transform loop; see its section below for its residue.
+  `ENGINE_3D_RENDERER::DrawMesh` now uses the same approved inline-asm transform loop; see its section below for its residue.
 - Source shape fixes: allocate a separate `ENGINE_MESH_VERTEX *vertexStart`
   for `GetTrack`'s vertex-pointer output (VC6 reuses the dead `meshIndex`
   stack slot, restoring `mov edi,[ebp+0xc]; push edi` and the reference
@@ -2787,7 +2787,7 @@ inline `__asm` blocks in four ENGINE bodies.
   via `realloc`.
 - Source shape: put the restore/delete work inside the matched loop case,
   index `groups[found]` and `groups[found].records[j]` directly (no cached
-  group/record/vertex pointers), repeat `ViewAs<G10_GEOM_VERTEX>(keyBase)`
+  group/record/vertex pointers), repeat `ViewAs<GeometryVertex>(keyBase)`
   for the two colour stores, and compare `meshId != groups[found].meshId` to
   reproduce the reference operand order. This preserves the reference's
   `this` spill, EBP keyBase reuse and stack-local record index.
@@ -3135,14 +3135,14 @@ inline `__asm` blocks in four ENGINE bodies.
   variables / 0 issues**; `update_html.py ENGINE` wrote `ENGINE.html`,
   `ENGINE_full.html` and refreshed `index.html`.
 
-## G04_CACHE vector locals (2026-12-26)
+## GEOMETRY vector locals (2026-12-26)
 
-- Removed the local `G04_VEC3` POD from `sd1_source/ENGINE/g04_cache.cpp`.
-  `G04_CACHE_BOUNDS` and the `G04_CACHE::ComputeAnimation` temporaries now use
+- Removed the local vector POD from `sd1_source/ENGINE/g04_cache.cpp`.
+  The bounds view and the `GEOMETRY::ComputeAnimation` temporaries now use
   the shared `CVECTOR` type from `sd1_source/COMMON_H/cvector.h`; layout and
   behaviour are unchanged.
-- Verification: `reccmp --nolib` `G04_CACHE::ComputeAnimation` and
-  `G04_CACHE::GetBounds` remain **100.00%**; ENGINE Accuracy/Progress
+- Verification: `reccmp --nolib` `GEOMETRY::ComputeAnimation` and
+  `GEOMETRY::GetBounds` remain **100.00%**; ENGINE Accuracy/Progress
   **97.94% / 97.58%**, Implemented **543/545**, `.text` parity **0x2f56a bytes
   on both sides**, `datacmp --all --verbose` **0 issues**.
 
@@ -3151,9 +3151,9 @@ inline `__asm` blocks in four ENGINE bodies.
 - Removed the local `ENGINE_VECTOR3F` POD from
   `sd1_source/ENGINE/ENGINE_SERVER_TYPES.h`. The `ENGINE` renderer state's
   `m_frustumPlane[4]` field is now a `CVECTOR` array; the layout-overlapping
-  `m_corners[4][3]` union was replaced and the `G04_CACHE::IsInstanceVisible`
+  `m_corners[4][3]` union was replaced and the `GEOMETRY::IsInstanceVisible`
   dot products read the same storage through `CVECTOR::v`.
-- Verification: `reccmp --nolib` has no row changes; `G04_CACHE::IsInstanceVisible`
+- Verification: `reccmp --nolib` has no row changes; `GEOMETRY::IsInstanceVisible`
   remains **100.00%** and `ENGINE::RenderGeometry` was then unchanged at
   **59.80%** (closed on 2026-12-27); ENGINE Accuracy/Progress
   **97.94% / 97.58%**, Implemented **543/545**, `.text` parity **0x2f56a bytes
@@ -3200,9 +3200,9 @@ Changed rows: `0x4023a0` API_BASE_CON::Send_Message, `0x407d20` DirectDrawErrorM
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
 
 
-## ENGINE_G12_RENDERER::UpdateCamera (2026-12-26)
+## ENGINE_3D_RENDERER::UpdateCamera (2026-12-26)
 
-- `ENGINE_G12_RENDERER::UpdateCamera` (`0x41B870`) is raised from 89.96% to
+- `ENGINE_3D_RENDERER::UpdateCamera` (`0x41B870`) is raised from 89.96% to
   **93.89%** (`0x423860` recomp). All 197 non-`mov` instructions (the complete
   x87, memory-store and epilogue sequence) match the reference in exact order
   and operands; the 229-instruction body differs only in the placement/order
@@ -3220,7 +3220,7 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   `g6`/`g5`/`g4`/`g3` CPU-target probes do not reproduce the reference
   placement.
 - Naming recheck: the canonical symbol is
-  `?UpdateCamera@ENGINE_G12_RENDERER@@QAEXMMMMMM@Z`; reference strings do not
+  `?UpdateCamera@ENGINE_3D_RENDERER@@QAEXMMMMMM@Z`; reference strings do not
   name the method or parameters, so `UpdateCamera` and the positional
   `posX/posY/posZ/angleX/angleY/angleZ` names remain.
 - Verification: `reccmp --nolib` UpdateCamera **93.89%**, ENGINE
@@ -3230,9 +3230,9 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   `update_html.py ENGINE` refreshed the canonical and full reports and the
   index. The method remains below 100 and is marked done in the queue.
 
-## ENGINE_G12_RENDERER::ClipPolygonVertices (2026-12-26)
+## ENGINE_3D_RENDERER::ClipPolygonVertices (2026-12-26)
 
-- `ENGINE_G12_RENDERER::ClipPolygonVertices` (`0x41CAE0`) remains at
+- `ENGINE_3D_RENDERER::ClipPolygonVertices` (`0x41CAE0`) remains at
   **88.79%** (`0x424160` recomp, 536 reference instructions / 534 ours). The
   reconstruction is functionally complete: all control flow, vertex
   interpolation, color-lerp arithmetic, loop/copy paths, constants and
@@ -3256,7 +3256,7 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   (`c2/regalloc`, `c2/sched/sched_fp_*`) and stack-slot packing (`c2/frame`)
   tie-breaks rather than a missing statement.
 - Naming recheck: the canonical symbol is
-  `?ClipPolygonVertices@ENGINE_G12_RENDERER@@QAEHPAUENGINE_G12_VERTEX@@PBMMH@Z`;
+  `?ClipPolygonVertices@ENGINE_3D_RENDERER@@QAEHPAUENGINE_TL_VERTEX@@PBMMH@Z`;
   reference strings do not name the method or parameters. The method stays
   below 100 and is marked done in the queue.
 
@@ -3465,8 +3465,8 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
   matching (`temp_plus` 96.90%, constructor 94.46%, nested 90.37%). No missing
   branch, statement, call, field or handler remains.
 - Naming recheck: the canonical symbol
-  `?ApplyDiffuse@ENGINE_LIGHT_ITEM@@QAEXHHPAUG10_LAYER_NODE@@@Z` confirms the
-  class and `(int, int, G10_LAYER_NODE *)` signature; no reference string
+  `?ApplyDiffuse@ENGINE_LIGHT_ITEM@@QAEXHHPAUENGINE_LAYER_NODE@@@Z` confirms the
+  class and `(int, int, ENGINE_LAYER_NODE *)` signature; no reference string
   names the method or its parameters, so the semantic names stay.
 - Verification: RTM build `build.ps1 -Target ENGINE`; `build_debug_vc6.py
   --target ENGINE --skip-build` `.text` parity `0x2f64a` bytes on both sides;
@@ -3540,7 +3540,7 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
   diff was the call at `0x4165E2` to the reference ICF-folded nullsub at
   `0x410B70`.
 - Current analysis PDB folds the empty stubs (including `ENGINE_TraceLog`,
-  `Engine_Trace`, `G03_LogNoop` and `ENGINE_INI_NAME::~ENGINE_INI_NAME`) to
+  `Engine_Trace`, `EngineLogNoop` and `ENGINE_INI_NAME::~ENGINE_INI_NAME`) to
   `0x4197B0`, whose public survivor is `_ENGINE_TraceLog`. The catalogue
   marker at `0x410B70` named `?Engine_Trace@@YAXPAXPBDZZ`, so it did not pair
   and every caller rendered the target as `<OFFSET6>`.
@@ -3594,8 +3594,8 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
   reference instruction sequence. No branch, field, statement or call is
   missing.
 - Naming recheck: canonical symbol
-  `?ApplyMesh@ENGINE_LIGHT_ITEM@@QAEXHHPAUG10_LAYER_NODE@@@Z` confirms the
-  class and `(int, int, G10_LAYER_NODE *)` signature; no reference string
+  `?ApplyMesh@ENGINE_LIGHT_ITEM@@QAEXHHPAUENGINE_LAYER_NODE@@@Z` confirms the
+  class and `(int, int, ENGINE_LAYER_NODE *)` signature; no reference string
   names the method or its parameters, so the semantic names remain.
 - Verification: RTM build `build.ps1 -Target ENGINE`; `.text` parity
   `0x2f8ea` bytes on both sides (`build_debug_vc6.py --target ENGINE
@@ -3768,7 +3768,7 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
 - Source-shape fixes from the reference: switched the vector math to
   `CVECTOR` locals and operators (cross/normal/hit/bary/edge3), used a `float
   triPos[3][3]` transform block so its x87 operand order matches, called
-  `GetTrack` directly instead of the zero-initializing `G07FetchGroup` wrapper,
+  `GetTrack` directly instead of a zero-initializing wrapper,
   removed the redundant early group-count guard so the loop entry combines
   with the guard, used explicit `operator|`/CVECTOR expressions for
   plane/start/end distances and normal checks, and kept `normalLength` and
@@ -3796,9 +3796,9 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
   vtables **15/15 at 100%**. The row remains below 100 and is marked done in
   the method queue.
 
-## ENGINE_G12_RENDERER::DrawMesh (2026-12-27)
+## ENGINE_3D_RENDERER::DrawMesh (2026-12-27)
 
-- `ENGINE_G12_RENDERER::DrawMesh` (`0x41D5A0`, 2478 bytes) is raised from
+- `ENGINE_3D_RENDERER::DrawMesh` (`0x41D5A0`, 2478 bytes) is raised from
   **22.03%** to **39.78%**. REA (`ref/rea/ida/ENGINE/asm/41D5A0.asm`;
   `ref/rea/ghidra/ENGINE/pseudocode/functions/41D5A0.c`) confirms the vertex
   transform, backface area test, three-vertex screen copy and clip-count
@@ -3824,8 +3824,8 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
   residue plus stack-offset differences (frame `0x7c` vs `0x64`), not missing
   logic.
 - Naming recheck: the canonical symbol
-  `?DrawMesh@ENGINE_G12_RENDERER@@QAEXPAUENGINE_G12_MESH@@@Z` confirms the method
-  and `ENGINE_G12_MESH *` parameter; no reference string names the method or
+  `?DrawMesh@ENGINE_3D_RENDERER@@QAEXPAUENGINE_MESH@@@Z` confirms the method
+  and `ENGINE_MESH *` parameter; no reference string names the method or
   parameter, so `mesh` remains.
 - Verification: `reccmp --nolib` DrawMesh **39.78%**, ENGINE
   Accuracy/Progress **98.98% / 98.98%**, Implemented **545/545**; `.text`
@@ -3835,25 +3835,25 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
 
 ## Batch D — union/duplicate cleanup residues (2026-12-30)
 
-- `ENGINE_SERVER_TYPES.h`: 42 unions reduced to natural `m_cameraParams` and `ENGINE_GEOM_EXTRA`; synonyms/raw views removed, COM fields canonical (`IDirect3DDevice3 *m_device`, `IDirectDrawGammaControl *m_gammaControl`), textures/slots unified (`G03_TEXTURE_ENTRY`, `G03_TEXTURE_DATA`), `SERVER`/`ENGINE_SERVER` merged, `EngineRenderDevice` folded into `ENGINE`, `G04_CACHE`/`EngineGeometry`/`GEOMETRY` merged into `GEOMETRY` with one `ENGINE_GEOM_RECORD`, vertex structs unified to `GeometryVertex`.
+- `ENGINE_SERVER_TYPES.h`: 42 unions reduced to natural `m_cameraParams` and `ENGINE_GEOM_EXTRA`; synonyms/raw views removed, COM fields canonical (`IDirect3DDevice3 *m_device`, `IDirectDrawGammaControl *m_gammaControl`), textures/slots unified (`ENGINE_TEXTURE_ENTRY`, `ENGINE_TEXTURE_DATA`), `SERVER`/`ENGINE_SERVER` merged, `EngineRenderDevice` folded into `ENGINE`, the former geometry-cache view, `EngineGeometry`, and `GEOMETRY` merged into `GEOMETRY` with one `ENGINE_GEOM_RECORD`, vertex structs unified to `GeometryVertex`.
 - Reccmp ENGINE (`SD1_TC=rtm`, `--nolib`): Implemented 545/545, Acc/Prog 98.98/98.98 (was 98.98 before Batch D), vtables 15/15 = 1.0.
 - Batch D residue rows closed semantically: all `GEOMETRY` record methods address `m_records[index].field` directly and recover reference field displacements (`DeleteRecord`, `SetAnimIndex`, `ComputeAnimation`, `DrawInstance` all `1.000000`); `GetBounds` uses nested `ENGINE_GEOM_BOUNDS m_bounds` in `ENGINE_GEOM_RECORD` so the record base points at the bounds block (`1.000000`). `ENGINE_RENDER_CACHE::AddColor` assigns `m_entries[m_colorCount].m_handle` directly (no inline setter), restoring `0.666667 -> 0.675325` (pre-existing residue, unchanged from before Batch D). Renamed rows keep identical matching; `SERVER::Realize_Layers` current report is `1.000000` (baseline `0.997899`; header/type-info side effect, verified in report).
 - Global params block is one `int m_globalParams[0x4C]` array; semantic enum and inline accessors (`LowDetail`, `FrameCounter`, `AvailableVidMem`, `Unk90160`) live in internal `g_global_params.h`; `g03_texture.cpp` uses accessors and `SetGlobalParam` does the direct in-range write `m_globalParams[index] = (int)value; return true` (API contract index 0..0x4B); matching restored to `1.000000`.
 - All 34 dependent modules rebuilt sequentially after the final `ENGINE_SERVER_TYPES.h` change (`ENGINE_GEOM_BOUNDS`), with zero row diffs vs `baseline-batchD`.
-- Deferred view cleanup: `ENGINE_G12_RENDERER` overlay, `ENGINE_ERROR_STRING` over adjacent globals, `G10_LAYER_NODE`/`ENGINE_ENTITY` raw-word unions (outside ENGINE_SERVER_TYPES.h 42), and remaining `ViewAs` layout views.
+- Deferred view cleanup: `ENGINE_3D_RENDERER` overlay, `ENGINE_ERROR_STRING` over adjacent globals, `ENGINE_LAYER_NODE`/`ENGINE_ENTITY` raw-word unions (outside ENGINE_SERVER_TYPES.h 42), and remaining `ViewAs` layout views.
 
 ## Batch G message cursor / codegen cleanup (2026-12-30)
 
 Reccmp --nolib: ENGINE: acc 98.98->98.94 (d=-0.04) rows=560->560 fc=545->545 changed=1
 Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
-- 0x41b470 match ENGINE_G12_RENDERER::SetupCamera:0.9663->ENGINE_G12_RENDERER::SetupCamera:0.7492
+- 0x41b470 match ENGINE_3D_RENDERER::SetupCamera:0.9663->ENGINE_3D_RENDERER::SetupCamera:0.7492
 `SetupCamera` keeps `GeometryVec3 temp.Set(...)` and copies components into `CVECTOR m_frustum[]` instead of the `CVECTOR*` reinterpret pun; x87/stack layout residue.
 
 
 ## Batch G regression closure (2026-12-30)
 
 Reccmp --nolib: Accuracy **98.98%**, Progress **98.98%**, Implemented **545/545**; rows vs `baseline-batchG`: no score regression.
-- `ENGINE_G12_RENDERER::SetupCamera` restored by `memcpy(&m_frustum[i], temp.Set(...), sizeof(m_frustum[i]))`, a clean typed copy of the 12-byte normal with no `CVECTOR*` pun; row matches baseline.
+- `ENGINE_3D_RENDERER::SetupCamera` restored by `memcpy(&m_frustum[i], temp.Set(...), sizeof(m_frustum[i]))`, a clean typed copy of the 12-byte normal with no `CVECTOR*` pun; row matches baseline.
 
 ## Array-offset cleanup H1/H3/H5 (2026-12-30)
 
@@ -3873,7 +3873,7 @@ Reccmp --nolib: Accuracy **98.98%**, Progress **98.98%**, Implemented **545/545*
   `g_consoleLines[0]`.
 - A21 `GEOMETRY::ComputeAnimation` (`g04_cache.cpp`): applied local typed inline helper
   `GeomKeyframes(GeometryTriangleIndices *triangles, int triangleCount)` returning
-  `reinterpret_cast<G04_KEYFRAME *>(triangles + triangleCount)`, used as
+  `reinterpret_cast<GeometryKeyframe *>(triangles + triangleCount)`, used as
   `GeomKeyframes(triangleBase, group->m_triangleCount) + frame` while keeping the local
   `triangleBase`; function bytes/relocs and 1.0 match baseline. Replacing the local with
   `group->KeyframeAt(frame)`/`GetKeyframes() + frame` remains a residue (frame
@@ -3928,7 +3928,7 @@ Reccmp --nolib: Accuracy **98.98%**, Progress **98.98%**, Implemented **545/545*
 
 ## P4 union UNCLEAR decisions (2026-12-31)
 
-- `g04_cache.cpp` `DrawInstance`/`DrawInstanceSimple` `reinterpret_cast<ENGINE_G12_MESH *>(recordIndex)` (`0x4106B0`/`0x410860`): the reference loads the dword at instance `+0x10` into `esi` and, after `test al, 40h`, pushes that raw value to `ENGINE_G12_RENDERER::DrawMesh` (`0x41D5A0`); `DrawMesh` dereferences it as `ENGINE_G12_MESH` (`flags/verts/tris/vertCount/triCount`). The instance `+0x0C` is `m_flags` and `+0x10` is the discriminated geometry handle (`GAME_ENTITY::m_handle` slot; the same slot is the natural `m_geometry` union in `GeometryObject`): `0x40` selects a mesh pointer, while other paths treat it as a record/cache index. The cast stays at this boundary as the faithful original raw-handle idiom (no new union, no layout change); `DrawInstance` and `DrawInstanceSimple` remain 100.00%.
+- `g04_cache.cpp` `DrawInstance`/`DrawInstanceSimple` `reinterpret_cast<ENGINE_MESH *>(recordIndex)` (`0x4106B0`/`0x410860`): the reference loads the dword at instance `+0x10` into `esi` and, after `test al, 40h`, pushes that raw value to `ENGINE_3D_RENDERER::DrawMesh` (`0x41D5A0`); `DrawMesh` dereferences it as `ENGINE_MESH` (`flags/verts/tris/vertCount/triCount`). The instance `+0x0C` is `m_flags` and `+0x10` is the discriminated geometry handle (`GAME_ENTITY::m_handle` slot; the same slot is the natural `m_geometry` union in `GeometryObject`): `0x40` selects a mesh pointer, while other paths treat it as a record/cache index. The cast stays at this boundary as the faithful original raw-handle idiom (no new union, no layout change); `DrawInstance` and `DrawInstanceSimple` remain 100.00%.
 - `GeometryObject` in `g07_geometry.h` is a local duplicate of the `GAME_ENTITY` prefix/tail with its own names (ARTIFACT by audit); its `m_geometry { int m_cacheIndex; GeometryMesh *m_mesh; }` field is a natural discriminated union (ORIGINAL by audit). The `g07_query.cpp` casts are ENGINE-internal layer-entity views; full unification with `GAME_ENTITY` remains deferred to the ENGINE duplicate pass (Batch D), not a union UNCLEAR. All ENGINE rows unchanged vs `baseline-batchH6`.
 
 ## Batch K1 collision hit capacity (2026-12-31)

@@ -278,7 +278,7 @@ Strictly forbidden (do not use to force a match):
    (compiler-source evidence in `notes/ENGINE.md`); that approval covers
    `RenderGeometry` alone. Also **user-approved 2026-12-27** ("Одобряю все 4
    кандидата, включая BuildStrip") for these four functions and only these:
-   `ENGINE_G12_RENDERER::DrawMesh` (`0x41d5a0`,
+   `ENGINE_3D_RENDERER::DrawMesh` (`0x41d5a0`,
    `sd1_source/ENGINE/g12_math.cpp`) — the `fnstcw`/`and 0FCFFh`/`fldcw` ...
    `or 300h`/`fldcw` FPU-precision block and `fistp dword`;
    `ENGINE_LIGHT_ITEM::ApplySpecular` (`0x417040`,

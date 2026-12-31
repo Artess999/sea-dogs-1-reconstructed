@@ -21,7 +21,7 @@ struct GeometryGroupMaterial
     int m_subRecordCount;
 };
 
-struct G04_KEYFRAME
+struct GeometryKeyframe
 {
     GAME_VECTOR m_pos;
     GAME_VECTOR m_rot;
@@ -67,12 +67,12 @@ struct GeometryGroup
         return reinterpret_cast<GeometryTriangleIndices *>(&m_vertices[m_vertexCount]);
     }
 
-    G04_KEYFRAME *GetKeyframes()
+    GeometryKeyframe *GetKeyframes()
     {
-        return reinterpret_cast<G04_KEYFRAME *>(GetTriangles() + m_triangleCount);
+        return reinterpret_cast<GeometryKeyframe *>(GetTriangles() + m_triangleCount);
     }
 
-    G04_KEYFRAME *KeyframeAt(int frame)
+    GeometryKeyframe *KeyframeAt(int frame)
     {
         return GetKeyframes() + frame;
     }

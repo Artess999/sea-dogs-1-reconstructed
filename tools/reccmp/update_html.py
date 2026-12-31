@@ -402,6 +402,36 @@ __ROWS__
     (reports / "index.html").write_text(document, encoding="utf-8", newline="")
 
 
+def report_owner(fname: str, target_names: list[str]) -> str | None:
+    """Match an existing report filename to the longest prefixed target."""
+    base = fname[:-5].lower()
+    for target in sorted(target_names, key=len, reverse=True):
+        lowered = target.lower()
+        if base == lowered or base.startswith(lowered + "_") \
+           or base.startswith(lowered + "-") or base.startswith(lowered + "."):
+            return target
+    return None
+
+
+def legacy_report_files(
+    existing: list[str],
+    target_names: list[str],
+    made: dict[str, dict[str, str]],
+) -> list[str]:
+    """List superseded report variants belonging to targets produced in this run."""
+    removed = []
+    for fname in existing:
+        if any(h in fname.lower() for h in HISTORICAL):
+            continue
+        target = report_owner(fname, target_names)
+        if not target or not made.get(target):
+            continue
+        if fname in (target + ".html", target + "_full.html"):
+            continue
+        removed.append(fname)
+    return removed
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("targets", nargs="*", help="only these targets (default: all)")
@@ -439,15 +469,7 @@ def main() -> int:
         targets = [t for t in targets if t.lower() in wanted]
 
     existing = sorted(f for f in os.listdir(reports) if f.lower().endswith(".html"))
-
-    def owner(fname: str) -> str | None:
-        base = fname[:-5].lower()
-        for t in sorted(targets, key=len, reverse=True):
-            tl = t.lower()
-            if base == tl or base.startswith(tl + "_") or base.startswith(tl + "-") \
-               or base.startswith(tl + "."):
-                return t
-        return None
+    all_targets = list(builds)
 
     tmp = tempfile.mkdtemp(prefix="reccmp-html-")
     made: dict[str, dict[str, str]] = {}
@@ -504,14 +526,7 @@ def main() -> int:
         # Remove the legacy variants it supersedes (X_full, X-full, X_all,
         # X.full, X-nolib, ...); historical snapshots are kept.
         removed = []
-        for fname in existing:
-            if any(h in fname.lower() for h in HISTORICAL):
-                continue
-            t = owner(fname)
-            if not t or not made.get(t):
-                continue
-            if fname in (t + ".html", t + "_full.html"):
-                continue
+        for fname in legacy_report_files(existing, all_targets, made):
             if not args.dry_run:
                 os.remove(os.path.join(reports, fname))
             removed.append(fname)

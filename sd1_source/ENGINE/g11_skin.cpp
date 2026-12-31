@@ -4,7 +4,7 @@
 #include "service.h"
 #include "g11_skin.h"
 
-static int G11_BindTexture(ENGINE *self, int textureIndex, int stage)
+static int BindTextureStage(ENGINE *self, int textureIndex, int stage)
 {
     return self->BindTexture(textureIndex, stage);
 }
@@ -448,7 +448,7 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
             {
                 for (int s = 0; s < geometry->m_material.m_subRecordCount; ++s)
                 {
-                    G11_BindTexture(this, geometry->m_subRecords[s].textureIndex, s);
+                    BindTextureStage(this, geometry->m_subRecords[s].textureIndex, s);
                     m_device->SetTextureStageState((dword)s, (D3DTEXTURESTAGESTATETYPE)TEXTURE_STAGE_COLORARG1,
                                                    geometry->m_subRecords[s].stageValue2);
                     m_device->SetTextureStageState((dword)s, (D3DTEXTURESTAGESTATETYPE)TEXTURE_STAGE_COLORARG2,
@@ -643,7 +643,7 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
     {
         for (int s = 0; s < geometry->m_material.m_subRecordCount; ++s)
         {
-            G11_BindTexture(this, geometry->m_subRecords[s].textureIndex, s);
+            BindTextureStage(this, geometry->m_subRecords[s].textureIndex, s);
             m_device->SetTextureStageState((dword)s, (D3DTEXTURESTAGESTATETYPE)TEXTURE_STAGE_COLORARG1,
                                            geometry->m_subRecords[s].stageValue2);
             m_device->SetTextureStageState((dword)s, (D3DTEXTURESTAGESTATETYPE)TEXTURE_STAGE_COLORARG2,

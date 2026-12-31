@@ -1,5 +1,5 @@
-#ifndef _G05_GDI_H_
-#define _G05_GDI_H_
+#ifndef _ENGINE_GDI_H_
+#define _ENGINE_GDI_H_
 
 #ifndef CINTERFACE
 #define CINTERFACE

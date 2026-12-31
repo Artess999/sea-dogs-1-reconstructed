@@ -3,9 +3,9 @@
 #include "g_view.h"
 #include "g04_common.h"
 
-static inline G04_KEYFRAME *GeomKeyframes(GeometryTriangleIndices *triangles, int triangleCount)
+static inline GeometryKeyframe *GeomKeyframes(GeometryTriangleIndices *triangles, int triangleCount)
 {
-    return reinterpret_cast<G04_KEYFRAME *>(triangles + triangleCount);
+    return reinterpret_cast<GeometryKeyframe *>(triangles + triangleCount);
 }
 
 void GEOMETRY::DeleteRecord(int index)
@@ -93,7 +93,7 @@ double GEOMETRY::ComputeAnimation(int index, float time)
             double frameValue = floor(m_records[index].m_animTime);
             float blend = m_records[index].m_animTime - frameValue;
             int frame = (int)frameValue;
-            G04_KEYFRAME *key = GeomKeyframes(triangleBase, group->m_triangleCount) + frame;
+            GeometryKeyframe *key = GeomKeyframes(triangleBase, group->m_triangleCount) + frame;
 
             CVECTOR rot;
             CVECTOR drot;
@@ -170,7 +170,7 @@ int GEOMETRY::IsInstanceVisible(int modelHandle, int coreItemId)
     int idx = g_server.GetCoreIndex(modelHandle);
     if (idx < 0)
         return 0;
-    G04_TEXTURE_INSTANCE *inst = ViewAs<G04_TEXTURE_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
+    ENGINE_GEOM_INSTANCE *inst = ViewAs<ENGINE_GEOM_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
     if (inst == 0)
         return 0;
 
@@ -201,7 +201,7 @@ int GEOMETRY::DrawInstance(int modelHandle, int coreItemId)
     if (idx < 0)
         return 0;
 
-    G04_TEXTURE_INSTANCE *inst = ViewAs<G04_TEXTURE_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
+    ENGINE_GEOM_INSTANCE *inst = ViewAs<ENGINE_GEOM_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
     int recordIndex = inst->m_recordIndex;
     if (recordIndex == -1)
         return 0;
@@ -233,7 +233,7 @@ int GEOMETRY::DrawInstance(int modelHandle, int coreItemId)
                     m_records[recordIndex].m_animIndex = frame;
                 if (frame != oldFrame)
                     ViewAddress<ENGINE_LIGHT_CACHE>(g_lightCache)
-                        ->RealizeNode(ViewAs<G10_LAYER_NODE>(inst), 0, modelHandle);
+                        ->RealizeNode(ViewAs<ENGINE_LAYER_NODE>(inst), 0, modelHandle);
             }
         }
 
@@ -247,11 +247,11 @@ int GEOMETRY::DrawInstance(int modelHandle, int coreItemId)
     }
 
     if (inst->m_flags & 0x40)
-        ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawMesh(reinterpret_cast<ENGINE_G12_MESH *>(recordIndex));
+        ViewAs<ENGINE_3D_RENDERER>(lpContext)->DrawMesh(reinterpret_cast<ENGINE_MESH *>(recordIndex));
     return 1;
 }
 
-int GEOMETRY::DrawInstanceSimple(G04_TEXTURE_INSTANCE *instance)
+int GEOMETRY::DrawInstanceSimple(ENGINE_GEOM_INSTANCE *instance)
 {
     if (instance == 0)
         return 0;
@@ -274,7 +274,7 @@ int GEOMETRY::DrawInstanceSimple(G04_TEXTURE_INSTANCE *instance)
     }
     else if (instance->m_flags & 0x40)
     {
-        ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawMesh(reinterpret_cast<ENGINE_G12_MESH *>(recordIndex));
+        ViewAs<ENGINE_3D_RENDERER>(lpContext)->DrawMesh(reinterpret_cast<ENGINE_MESH *>(recordIndex));
     }
     return 1;
 }
@@ -284,7 +284,7 @@ float GEOMETRY::GetInstanceDistance(int modelHandle, int coreItemId)
     int idx = g_server.GetCoreIndex(modelHandle);
     if (idx < 0)
         return g_f_zero;
-    G04_TEXTURE_INSTANCE *inst = ViewAs<G04_TEXTURE_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
+    ENGINE_GEOM_INSTANCE *inst = ViewAs<ENGINE_GEOM_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
     float radius = inst->m_radius;
     if (radius < 15.0f)
         radius = 15.0f;

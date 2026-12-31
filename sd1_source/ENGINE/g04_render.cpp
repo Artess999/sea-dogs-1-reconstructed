@@ -1,11 +1,12 @@
 #include <math.h>
 #include "g_view.h"
 #include "g04_common.h"
+#include "g03_texture.h"
 static const char g_strTraceEngineSpriteLock[28] = "ENGINE::SpriteLock(long id)";
 
 #pragma pack(push, 1)
 
-struct G04_TGA_HEADER
+struct ENGINE_SPRITE_TGA_HEADER
 {
     byte m_idLength;
     byte m_colorMapType;
@@ -23,15 +24,6 @@ struct G04_TGA_HEADER
 
 #pragma pack(pop)
 
-struct G04_TEXTURE_FILE_HEADER
-{
-    byte m_pad0[6];
-    byte m_mipCount;
-    byte m_pad1;
-    dword m_width;
-    dword m_height;
-};
-
 static __inline int Tga32RowBytes(int width)
 {
     return sizeof(dword) * width;
@@ -48,7 +40,7 @@ static __inline WORD TgaPalette565(const byte *palette, byte index)
                   + ((palette[3 * index + 2] << 7) & 0xFC00));
 }
 
-BOOL CALLBACK G04_DDrawEnumCallback(GUID *lpGUID, LPSTR lpDescription, LPSTR lpDriverName, LPVOID lpContext)
+BOOL CALLBACK DirectDrawEnumCallback(GUID *lpGUID, LPSTR lpDescription, LPSTR lpDriverName, LPVOID lpContext)
 {
     ENGINE *ctx = static_cast<ENGINE *>(lpContext);
     if (ctx->m_deviceCount != 0)
@@ -65,7 +57,7 @@ int ENGINE::EnumerateDisplayDevices(char *namesBuffer)
 {
     m_deviceCount = 0;
     m_deviceNames = reinterpret_cast<char (*)[256]>(namesBuffer);
-    if (DirectDrawEnumerateA(G04_DDrawEnumCallback, this) != 0)
+    if (DirectDrawEnumerateA(DirectDrawEnumCallback, this) != 0)
         return -1;
     return m_deviceCount;
 }
@@ -201,7 +193,7 @@ char *ENGINE::LoadSprite(int *outIndex, const char *fileName)
         return g_localErrorText;
     }
 
-    G04_TGA_HEADER header;
+    ENGINE_SPRITE_TGA_HEADER header;
     DWORD read;
     ReadFile(hFile, &header, sizeof(header), &read, 0);
 
@@ -974,7 +966,7 @@ char *ENGINE::LoadTexture(const char *fileName, int *outIndex)
         return g_localErrorText;
     }
 
-    G04_TEXTURE_FILE_HEADER header;
+    ENGINE_TEXTURE_FILE_HEADER header;
     DWORD read;
     ReadFile(hFile, &header, sizeof(header), &read, 0);
 
@@ -1000,7 +992,7 @@ char *ENGINE::LoadTexture(const char *fileName, int *outIndex)
 
 void ENGINE::FreeTexture(int index)
 {
-    G03_TEXTURE_DATA *entry = &m_textures[index];
+    ENGINE_TEXTURE_DATA *entry = &m_textures[index];
     operator delete(entry->m_pixels);
     entry->m_pixels = 0;
 }

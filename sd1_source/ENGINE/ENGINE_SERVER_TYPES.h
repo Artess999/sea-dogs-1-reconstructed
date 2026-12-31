@@ -630,7 +630,7 @@ struct ENGINE_GEOM_RECORD
 
 struct BspNode;
 struct GeometryMesh;
-struct G04_TEXTURE_INSTANCE;
+struct ENGINE_GEOM_INSTANCE;
 
 #define ENGINE_GEOM_RECORD_CAPACITY 0x1000
 
@@ -655,7 +655,7 @@ public:
     double ComputeAnimation(int index, float time);
     float GetBounds(int index, float *outA, float *outB);
     int DrawInstance(int modelHandle, int coreItemId);
-    int DrawInstanceSimple(G04_TEXTURE_INSTANCE *instance);
+    int DrawInstanceSimple(ENGINE_GEOM_INSTANCE *instance);
     int IsInstanceVisible(int modelHandle, int coreItemId);
     float GetInstanceDistance(int modelHandle, int coreItemId);
     int AnimateInstance(int modelHandle, int index);
@@ -698,7 +698,7 @@ public:
     byte m_pad_15C[4];
 };
 
-struct G04_TEXTURE_INSTANCE
+struct ENGINE_GEOM_INSTANCE
 {
     byte pad_00[0x0C];
     dword m_flags;
@@ -713,7 +713,7 @@ struct G04_TEXTURE_INSTANCE
     float m_radius;
 };
 
-struct ENGINE_G12_VERTEX
+struct ENGINE_TL_VERTEX
 {
     float x;
     float y;
@@ -725,7 +725,7 @@ struct ENGINE_G12_VERTEX
     float v;
 };
 
-struct ENGINE_G12_MODEL_VERTEX
+struct ENGINE_MODEL_VERTEX
 {
     float x;
     float y;
@@ -739,22 +739,22 @@ struct ENGINE_G12_MODEL_VERTEX
     dword color1;
 };
 
-struct ENGINE_G12_TRIANGLE
+struct ENGINE_MESH_TRIANGLE
 {
     int index[3];
     int group;
 };
 
-struct ENGINE_G12_MESH
+struct ENGINE_MESH
 {
     dword flags;
-    ENGINE_G12_MODEL_VERTEX *verts;
-    ENGINE_G12_TRIANGLE *tris;
+    ENGINE_MODEL_VERTEX *verts;
+    ENGINE_MESH_TRIANGLE *tris;
     int vertCount;
     int triCount;
 };
 
-class ENGINE_G12_DEVICE
+class ENGINE_RENDER_DEVICE
 {
 public:
     virtual int __stdcall Unk00() = 0;
@@ -788,23 +788,23 @@ public:
     virtual int __stdcall DrawPrimitive(dword primitive, dword fvf, const void *vertices, dword count, dword flags) = 0;
 };
 
-class ENGINE_G12_RENDERER
+class ENGINE_3D_RENDERER
 {
 public:
     void SetupCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ);
     void UpdateCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ);
     void ApplyCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ, GAME_MATRIX *matrix,
                      int useMatrix);
-    void DrawClippedPolygon(int textureId, const ENGINE_G12_VERTEX *verts, int mode);
+    void DrawClippedPolygon(int textureId, const ENGINE_TL_VERTEX *verts, int mode);
     void DrawGridSprite(float x, float y, float z, float size, int layer, float alpha, int columns, int rows,
                         int frame);
-    void DrawProjectedTriangles(const ENGINE_G12_VERTEX *verts, int textureId);
-    int ClipPolygonVertices(ENGINE_G12_VERTEX *verts, const float *plane, float distance, int count);
-    void DrawMesh(ENGINE_G12_MESH *mesh);
+    void DrawProjectedTriangles(const ENGINE_TL_VERTEX *verts, int textureId);
+    int ClipPolygonVertices(ENGINE_TL_VERTEX *verts, const float *plane, float distance, int count);
+    void DrawMesh(ENGINE_MESH *mesh);
     void ApplyTransform(const GAME_MATRIX *matrix);
 
     byte m_unk_0000[0x9C17C];
-    ENGINE_G12_DEVICE *m_device;
+    ENGINE_RENDER_DEVICE *m_device;
     byte m_unk_9C180[0x9C1D8 - 0x9C180];
     double m_clipX[10];
     double m_clipY[10];
@@ -980,8 +980,7 @@ public:
     CollisionSector m_sectors[COLLISION_SECTOR_CAPACITY];
 };
 
-
-struct G03_TEXTURE_DATA
+struct ENGINE_TEXTURE_DATA
 {
     byte *m_pixels;
     int m_width;
@@ -989,7 +988,7 @@ struct G03_TEXTURE_DATA
     int m_mipCount;
 };
 
-struct G03_TEXTURE_ENTRY
+struct ENGINE_TEXTURE_ENTRY
 {
     char m_name[256];
     int m_width;
@@ -997,7 +996,7 @@ struct G03_TEXTURE_ENTRY
     int m_usage;
     int m_pixelFormat;
     int m_lastUsedFrame;
-    G03_TEXTURE_DATA *m_data;
+    ENGINE_TEXTURE_DATA *m_data;
     IDirectDrawSurface4 *m_surface;
     IDirect3DTexture2 *m_texture;
 };
@@ -1076,7 +1075,7 @@ public:
 
     byte m_unk_0004[0x0008];
 
-    G03_TEXTURE_ENTRY m_textureSlots[ENGINE_TEXTURE_SLOT_CAPACITY];
+    ENGINE_TEXTURE_ENTRY m_textureSlots[ENGINE_TEXTURE_SLOT_CAPACITY];
 
     int m_deviceCount;
 
@@ -1092,7 +1091,7 @@ public:
 
     IDirectDrawGammaControl *m_gammaControl;
 
-    G03_TEXTURE_DATA m_textures[ENGINE_TEXTURE_CAPACITY];
+    ENGINE_TEXTURE_DATA m_textures[ENGINE_TEXTURE_CAPACITY];
 
     void *m_sprites[ENGINE_SPRITE_CAPACITY];
 

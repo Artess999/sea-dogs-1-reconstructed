@@ -57,8 +57,8 @@ The union members already have explicit names (`head.text` and
 LEFT as a documented boundary cast. In `GEOMETRY::DrawInstance`
 (`0x4106B0`) and `GEOMETRY::DrawInstanceSimple` (`0x410860`) the reference
 loads the instance dword at `+0x10` into `esi` and, after `test al, 40h`,
-pushes that raw value to `ENGINE_G12_RENDERER::DrawMesh` (`0x41D5A0`).
-`DrawMesh` dereferences the argument as `ENGINE_G12_MESH`
+pushes that raw value to `ENGINE_3D_RENDERER::DrawMesh` (`0x41D5A0`).
+`DrawMesh` dereferences the argument as `ENGINE_MESH`
 (`flags/verts/tris/vertCount/triCount`; it checks `triCount > 0` and
 `vertCount >= 3`). The instance `+0x0C` word is `m_flags`; `+0x10` is the
 discriminated geometry handle (`GAME_ENTITY::m_handle` slot, and the same

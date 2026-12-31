@@ -1,5 +1,5 @@
-#ifndef _G10_RENDER3D_H_
-#define _G10_RENDER3D_H_
+#ifndef _ENGINE_RENDER3D_H_
+#define _ENGINE_RENDER3D_H_
 
 #include <windows.h>
 #include <stdlib.h>
@@ -13,7 +13,7 @@
 #include "g09_layer.h"
 
 struct GeometryGroup;
-struct G10_LAYER_NODE;
+struct ENGINE_LAYER_NODE;
 class PLAYER;
 class ENGINE_LIGHT_ITEM;
 class ENGINE_LIGHT_CACHE;
@@ -21,7 +21,7 @@ class LAYER;
 class SERVER;
 class LOG_OBJECT;
 
-struct G10_MESH_VERTEX
+struct ENGINE_LIGHT_MESH_VERTEX
 {
     float x;
     float y;
@@ -35,15 +35,15 @@ struct G10_MESH_VERTEX
     dword color2;
 };
 
-struct G10_MESH
+struct ENGINE_LIGHT_MESH
 {
     dword flags;
-    G10_MESH_VERTEX *vertices;
+    ENGINE_LIGHT_MESH_VERTEX *vertices;
     dword unk_08;
     int count;
 };
 
-struct G10_LAYER_NODE_FIELDS
+struct ENGINE_LAYER_NODE_FIELDS
 {
     int id;
     dword m_serviceId;
@@ -52,7 +52,7 @@ struct G10_LAYER_NODE_FIELDS
     union
     {
         int meshId;
-        G10_MESH *mesh;
+        ENGINE_LIGHT_MESH *mesh;
     } meshRef;
 
     dword unk_14;
@@ -75,13 +75,13 @@ struct G10_LAYER_NODE_FIELDS
     byte pad_080[0x04];
 };
 
-struct G10_LAYER_NODE
+struct ENGINE_LAYER_NODE
 {
     void *m_vtable;
 
     union
     {
-        G10_LAYER_NODE_FIELDS f;
+        ENGINE_LAYER_NODE_FIELDS f;
         dword fields[32];
     } u;
 
@@ -96,7 +96,7 @@ struct G10_LAYER_NODE
     dword unk_13C;
 };
 
-struct G10_LIGHT_RECORD
+struct ENGINE_LIGHT_RECORD
 {
     word submeshIndex;
     word vertexIndex;
@@ -104,12 +104,12 @@ struct G10_LIGHT_RECORD
     dword color2;
 };
 
-struct G10_LIGHT_GROUP
+struct ENGINE_LIGHT_GROUP
 {
     int meshId;
     int selection;
     int count;
-    G10_LIGHT_RECORD *records;
+    ENGINE_LIGHT_RECORD *records;
 };
 
 class ENGINE_LIGHT_ITEM
@@ -117,14 +117,14 @@ class ENGINE_LIGHT_ITEM
 public:
     ENGINE_LIGHT_ITEM();
     ~ENGINE_LIGHT_ITEM();
-    void ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *node);
-    void ApplySpecular(int layerSlot, G10_LAYER_NODE *node);
-    void ApplyMesh(int, int layerSlot, G10_LAYER_NODE *node);
+    void ApplyDiffuse(int mode, int layerSlot, ENGINE_LAYER_NODE *node);
+    void ApplySpecular(int layerSlot, ENGINE_LAYER_NODE *node);
+    void ApplyMesh(int, int layerSlot, ENGINE_LAYER_NODE *node);
     void RemoveMesh(int meshId);
     void FreeData();
 
     int count;
-    G10_LIGHT_GROUP *groups;
+    ENGINE_LIGHT_GROUP *groups;
     dword flags;
     float x;
     float y;
@@ -154,7 +154,7 @@ public:
     float m_oldDirZ;
 };
 
-struct G10_RENDER_CLUSTER
+struct ENGINE_LIGHT_CLUSTER
 {
     int count;
     int ids[64];
@@ -167,18 +167,18 @@ public:
     ENGINE_LIGHT_CACHE(void *context, GEOMETRY *cache);
     ~ENGINE_LIGHT_CACHE();
     void ResetLayer(int layerSlot);
-    void RealizeNode(G10_LAYER_NODE *node, int, int layerSlot);
+    void RealizeNode(ENGINE_LAYER_NODE *node, int, int layerSlot);
     void RealizeLayer(int layerSlot, int, int);
     int AddLight(int layerSlot, int);
     void RemoveLight(long Layer_code, long id);
     ENGINE_LIGHT_ITEM *GetLight(int layerSlot, int slot);
     void RemoveMeshLights(int meshId);
-    void InitLight(G10_LAYER_NODE *node, int layerSlot);
+    void InitLight(ENGINE_LAYER_NODE *node, int layerSlot);
 
     void *context;
     GEOMETRY *cache;
     dword color;
-    G10_RENDER_CLUSTER clusters[64];
+    ENGINE_LIGHT_CLUSTER clusters[64];
 };
 
 extern SERVER g_server;

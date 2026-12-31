@@ -1,5 +1,5 @@
-#ifndef _G03_TEXTURE_H_
-#define _G03_TEXTURE_H_
+#ifndef _ENGINE_TEXTURE_H_
+#define _ENGINE_TEXTURE_H_
 
 #include <windows.h>
 #include <stdio.h>
@@ -9,7 +9,7 @@
 #include <d3d.h>
 #include "g03_sound.h"
 
-struct G03_TEX_FILE_HEADER
+struct ENGINE_TEXTURE_FILE_HEADER
 {
     byte m_unknown00[5];
     byte m_format;
@@ -29,7 +29,7 @@ extern char g_emptyTextureName[4];
 extern char g_emptySlotName[4];
 extern byte g_scanlineConvertBuffer[0x2000];
 
-struct G03_TGA_HEADER
+struct ENGINE_TGA_HEADER
 {
     byte m_idLength;
     byte m_colorMapType;
@@ -44,7 +44,7 @@ struct G03_TGA_HEADER
     byte m_pad[2];
 };
 
-extern G03_TGA_HEADER g_tgaHeader;
+extern ENGINE_TGA_HEADER g_tgaHeader;
 
 void TakeScreenshot();
 

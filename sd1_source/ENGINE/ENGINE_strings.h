@@ -16,7 +16,7 @@ extern const char g_strTraceServerExecuteLayers[34];
 
 extern const char g_strTraceSoundExecute[26];
 
-extern char *g04_iniKeys[17];
+extern char *g_iniKeyNames[17];
 
 extern char g_strScreenshotTgaName[13];
 

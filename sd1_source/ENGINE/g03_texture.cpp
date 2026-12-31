@@ -15,9 +15,9 @@ char g_emptyTextureName[4];
 char g_emptySlotName[4];
 byte g_scanlineConvertBuffer[0x2000];
 
-G03_TGA_HEADER g_tgaHeader = {0, 0, 2, {0, 0, 0, 0, 0}, 0, 0, 0, 0, 0x10, 0, {0, 0}};
+ENGINE_TGA_HEADER g_tgaHeader = {0, 0, 2, {0, 0, 0, 0, 0}, 0, 0, 0, 0, 0x10, 0, {0, 0}};
 
-static const GUID g03_iidTexture2 = {0x93281502, 0x8cf8, 0x11d0, {0x89, 0xab, 0x00, 0xa0, 0xc9, 0x05, 0x41, 0x29}};
+static const GUID g_iidTexture2 = {0x93281502, 0x8cf8, 0x11d0, {0x89, 0xab, 0x00, 0xa0, 0xc9, 0x05, 0x41, 0x29}};
 
 void ENGINE::InitTextureCache()
 {
@@ -164,7 +164,7 @@ int ENGINE::CreateTexture(char *fname)
             return INVALID_TEXTURE;
         }
 
-        G03_TEX_FILE_HEADER header;
+        ENGINE_TEXTURE_FILE_HEADER header;
         DWORD bytesRead;
         ReadFile(hFile, &header, sizeof(header), &bytesRead, NULL);
         if (g_server.m_config.textureDetail == 1)
@@ -226,7 +226,7 @@ void ENGINE::ReleaseLostTextures()
 int ENGINE::BindTexture(int texIndex, int stage)
 {
     HRESULT result;
-    G03_TEX_FILE_HEADER textureHeader;
+    ENGINE_TEXTURE_FILE_HEADER textureHeader;
     DDSURFACEDESC2 desc;
     dword pixelFlags;
     IDirectDrawSurface4 *systemSurface;
@@ -369,7 +369,7 @@ reload:
             if (result != 0)
                 return m_device->SetTexture(stage, NULL);
 
-            result = systemSurface->QueryInterface(g03_iidTexture2, (void **)&sourceTexture);
+            result = systemSurface->QueryInterface(g_iidTexture2, (void **)&sourceTexture);
             if (result != 0)
                 return m_device->SetTexture(stage, NULL);
 
@@ -474,7 +474,7 @@ reload:
                 break;
             }
 
-            result = m_textureSlots[texIndex].m_surface->QueryInterface(g03_iidTexture2,
+            result = m_textureSlots[texIndex].m_surface->QueryInterface(g_iidTexture2,
                                                                         (void **)&m_textureSlots[texIndex].m_texture);
             if (result != 0)
                 return m_device->SetTexture(stage, NULL);
@@ -602,14 +602,14 @@ DDSURFACEDESC2 *ENGINE::GetTextureDesc(int index)
 
 void TakeScreenshot()
 {
-    G03_TGA_HEADER *header = &g_tgaHeader;
+    ENGINE_TGA_HEADER *header = &g_tgaHeader;
     header->m_width = (word)lpContext->m_screenWidth;
     header->m_height = (word)lpContext->m_screenHeight;
 
     FILE *stream = fopen(g_strScreenshotTgaName, "w+b");
     if (!stream)
         return;
-    fwrite(header, sizeof(G03_TGA_HEADER), 1, stream);
+    fwrite(header, sizeof(ENGINE_TGA_HEADER), 1, stream);
 
     int pitch;
     byte *surface = (byte *)lpContext->LockScreen(&pitch);

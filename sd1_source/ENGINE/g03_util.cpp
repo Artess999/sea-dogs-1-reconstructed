@@ -3,7 +3,7 @@
 
 int g_traceLogFirstWrite = 1;
 
-void __cdecl G03_LogNoop(void *, const char *, ...)
+void __cdecl EngineLogNoop(void *, const char *, ...)
 {
 }
 
@@ -85,7 +85,7 @@ void __cdecl WriteTraceLog(const char *format, ...)
     _flushall();
 }
 
-void __fastcall G03_MatrixMultiply(float *lhs, float *rhs, float *out)
+void __fastcall EngineMatrixMultiply(float *lhs, float *rhs, float *out)
 {
     for (int row = 0; row < 4; ++row)
     {
@@ -99,7 +99,7 @@ void __fastcall G03_MatrixMultiply(float *lhs, float *rhs, float *out)
     }
 }
 
-void G03_Matrix4::SetFromAngles(float posX, float posY, float posZ, float angleX, float angleY, float angleZ, float)
+void ENGINE_MATRIX4::SetFromAngles(float posX, float posY, float posZ, float angleX, float angleY, float angleZ, float)
 {
     float cosY = cos(angleY);
     float sinY = sin(angleY);

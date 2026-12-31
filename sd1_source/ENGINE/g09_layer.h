@@ -1,5 +1,5 @@
-#ifndef _ENGINE_G09_LAYER_H_
-#define _ENGINE_G09_LAYER_H_
+#ifndef _ENGINE_LAYER_H_
+#define _ENGINE_LAYER_H_
 
 #include <windows.h>
 #include "d_types.h"
@@ -9,7 +9,7 @@
 
 class LAYER;
 class ENGINE_ENTITY;
-struct G10_LAYER_NODE;
+struct ENGINE_LAYER_NODE;
 
 enum LAYER_ROUTE
 {
@@ -229,7 +229,7 @@ public:
     ENGINE_ENTITY *FindEntityInline(int handle);
     ENGINE_ENTITY *ValidateEntityInline(int handle);
     int IsValidNode(int handle);
-    G10_LAYER_NODE *FindNodeInline(int handle);
+    ENGINE_LAYER_NODE *FindNodeInline(int handle);
     void MoveEntitySlot(int fromIndex, int toIndex);
     int RemoveWatcherInline(int handle);
     __forceinline void ComputeEntityMatrix(ENGINE_ENTITY *entity, ENGINE_ENTITY *parent);
@@ -265,7 +265,7 @@ public:
     union
     {
         ENGINE_ENTITY **m_entities;
-        G10_LAYER_NODE **m_nodes;
+        ENGINE_LAYER_NODE **m_nodes;
     };
 
     int m_entityCount;

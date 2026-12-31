@@ -1,5 +1,5 @@
-#ifndef _G01_TYPES_H_
-#define _G01_TYPES_H_
+#ifndef _ENGINE_TYPES_H_
+#define _ENGINE_TYPES_H_
 
 #include <windows.h>
 #include <mmsystem.h>

@@ -14,9 +14,9 @@ long ENGINE_2D_API::CreateSprite(RECT *rect)
     if (g_server.m_logLoading)
     {
         if (rect)
-            G03_LogNoop(&g_server, "Creating sprite: [%d x %d]", rect->right - rect->left, rect->bottom - rect->top);
+            EngineLogNoop(&g_server, "Creating sprite: [%d x %d]", rect->right - rect->left, rect->bottom - rect->top);
         else
-            G03_LogNoop(&g_server, "Creating sprite: error -> zero rect pointer");
+            EngineLogNoop(&g_server, "Creating sprite: error -> zero rect pointer");
     }
 
     int id;
@@ -30,9 +30,9 @@ long ENGINE_2D_API::LoadSprite(const char *name)
     if (g_server.m_logLoading)
     {
         if (name)
-            G03_LogNoop(&g_server, "Loading sprite: %s", name);
+            EngineLogNoop(&g_server, "Loading sprite: %s", name);
         else
-            G03_LogNoop(&g_server, "Loading sprite: error -> zero name pointer");
+            EngineLogNoop(&g_server, "Loading sprite: error -> zero name pointer");
     }
 
     int id;

@@ -1,5 +1,5 @@
-#ifndef _G03_SOUND_H_
-#define _G03_SOUND_H_
+#ifndef _ENGINE_SOUND_H_
+#define _ENGINE_SOUND_H_
 
 #include <windows.h>
 #include <stdio.h>
@@ -14,7 +14,7 @@
 #include "ENGINE.h"
 #include "ENGINE_strings.h"
 
-struct G03_SUBSOUND
+struct SOUND_VOICE
 {
     int m_volume;
     int m_pan;
@@ -33,7 +33,7 @@ struct G03_SUBSOUND
     };
 };
 
-struct G03_SOUND_ENTRY
+struct SOUND_ENTRY
 {
     char m_name[40];
     char m_fileName[40];
@@ -41,11 +41,11 @@ struct G03_SOUND_ENTRY
     int m_variantIndex;
     int m_dataSize;
     dword m_flags;
-    G03_SUBSOUND m_subs[16];
+    SOUND_VOICE m_subs[16];
     IDirectSoundBuffer *m_buffers[16];
 };
 
-struct G03_MUSIC_ENTRY
+struct MUSIC_ENTRY
 {
     wchar_t m_wzFileName[260];
     char m_name[40];
@@ -56,7 +56,7 @@ class CSOUND;
 
 extern SERVER g_server;
 
-void __cdecl G03_LogNoop(void *logger, const char *format, ...);
+void __cdecl EngineLogNoop(void *logger, const char *format, ...);
 
 extern CSOUND g_sound;
 extern float g_f_negOne;
@@ -99,7 +99,7 @@ public:
     byte m_musicLoop;
     byte m_pad_04A[6];
 
-    G03_MUSIC_ENTRY m_musicEntries[32];
+    MUSIC_ENTRY m_musicEntries[32];
 
     int m_activePrimary;
     int m_activeBuffers;
@@ -107,14 +107,14 @@ public:
     GAME_VECTOR m_prevListenerPos;
     GAME_VECTOR m_listenerDir;
     GAME_VECTOR m_prevListenerDir;
-    G03_SUBSOUND m_defaultSub;
+    SOUND_VOICE m_defaultSub;
     int m_musicVolume;
     int m_soundVolume;
     byte m_musicDisabled;
     byte m_soundDisabled;
     byte m_pad_46EA[2];
 
-    G03_SOUND_ENTRY m_sounds[768];
+    SOUND_ENTRY m_sounds[768];
 
     int m_soundCount;
     int m_musicCount;
