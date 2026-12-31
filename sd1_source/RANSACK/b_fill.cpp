@@ -2,7 +2,7 @@
 #include "RANSACK_path.h"
 #include "RANSACK_uifw.h"
 
-void __fastcall RansackFillRect(int image, int id, int left, int top, int right, int bottom, RECT *out)
+void __fastcall RansackFillRect(int image, int fillType, int left, int top, int right, int bottom, RECT *out)
 {
     RECT rect;
     g_api2d->GetSpriteRect(image, &rect);

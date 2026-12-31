@@ -652,13 +652,13 @@ void CBoarding::PlayMovie(char *actionName)
     }
 }
 
-byte CBoarding::HitCheck(float health, float damage, float opponentHealth)
+byte CBoarding::HitCheck(float attackSkill, float damage, float actorHealth)
 {
     if (m_totalTime < 5.0f)
         return 0;
-    float chanceLimit = health - 0.45f;
-    if (opponentHealth != 0.0f)
-        chanceLimit = (damage / opponentHealth) * chanceLimit;
+    float chanceLimit = attackSkill - 0.45f;
+    if (actorHealth != 0.0f)
+        chanceLimit = (damage / actorHealth) * chanceLimit;
     if (chanceLimit > 5.0f)
         chanceLimit = 5.0f;
     chanceLimit = chanceLimit * m_totalTime * 0.00133333332f;

@@ -79,7 +79,7 @@ inline void TwnMeasureText(FONT *font, char *face, int size, int flags, const ch
 }
 
 const char *__fastcall TWN_FindToken(const char *text, const char *token);
-void __fastcall TWN_FillRect(int image, int id, int left, int top, int right, int bottom, RECT *out);
+void __fastcall TWN_FillRect(int image, int fillType, int left, int top, int right, int bottom, RECT *out);
 int __fastcall TWN_SyncLayoutRect(const char *app, const char *key, int surface);
 void __fastcall TWN_LoadLayoutRect(const char *app, const char *key, int id, int dx, int dy, int image, RECT *out);
 int __fastcall TWN_LayoutPositions(const char *layout, RECT *rect, int *xOut, int *yOut);

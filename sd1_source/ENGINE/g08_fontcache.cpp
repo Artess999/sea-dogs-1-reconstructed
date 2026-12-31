@@ -98,13 +98,13 @@ void FontTextureCache::ReleasePage(int index)
     }
 }
 
-void FontTextureCache::SetPose(const RECT *state)
+void FontTextureCache::SetPose(const RECT *clipRect)
 {
     m_hasPose = 0;
-    if (state)
+    if (clipRect)
     {
         m_hasPose = 1;
-        m_clipRect = *state;
+        m_clipRect = *clipRect;
     }
 }
 

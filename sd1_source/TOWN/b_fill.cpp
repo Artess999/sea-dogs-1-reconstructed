@@ -1,7 +1,7 @@
 #include <windows.h>
 #include "TOWN.h"
 
-void __fastcall TWN_FillRect(int image, int id, int left, int top, int right, int bottom, RECT *out)
+void __fastcall TWN_FillRect(int image, int fillType, int left, int top, int right, int bottom, RECT *out)
 {
     RECT imageRect;
     g_api2d->GetSpriteRect(image, &imageRect);

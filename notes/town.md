@@ -1976,7 +1976,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   (511 bytes): the method sets the town-font average colour, negates
   `delta` when `m_unitPrice < 0`, measures `"012345"` with the ship-tovars
   font, covers the old ship-on-board and shop-store numbers with the
-  1x1 pixel surface at `m_pShipOnBoard - width` and `m_pShopStore - width`,
+  1x1 pixel surface at `m_xShipOnBoard - width` and `m_xShopStore - width`,
   then draws `cargo[row] - delta` and `stock[row] + delta` at `fontSize + 2`.
 - Source-shape fixes that closed the row: the reference has three
   16-byte RECT locals (`sourceRect` at -0x10, `sizeRect` at -0x20 and

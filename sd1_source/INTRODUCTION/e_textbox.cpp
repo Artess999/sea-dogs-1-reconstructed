@@ -51,7 +51,7 @@ int CEdit::Setup(dword controlId, RECT *rect, const char *fontName, int fontSize
     return 1;
 }
 
-int CEdit::Layout(int mode, const char *text, int maxHeight)
+int CEdit::Layout(int mode, const char *text, int widthLimit)
 {
     const char *scan = text;
     char line[1024];

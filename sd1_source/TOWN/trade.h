@@ -64,12 +64,12 @@ public:
     RECT m_rectTovar;
     RECT m_rectReserved;
 
-    int m_pShipTovarName;
-    int m_pShipPrice;
-    int m_pShipOnBoard;
-    int m_pShopStore;
-    int m_pShopBuyPrice;
-    int m_pShopBalance;
+    int m_xShipTovarName;
+    int m_xShipPrice;
+    int m_xShipOnBoard;
+    int m_xShopStore;
+    int m_xShopBuyPrice;
+    int m_xShopBalance;
     int m_selectedRow;
     int m_goodsSurface;
     int m_pixelSurface;

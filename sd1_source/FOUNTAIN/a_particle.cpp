@@ -2,7 +2,7 @@
 #include "cvector.h"
 #include "FOUNTAIN.h"
 
-void FOUNTAIN_PARTICLE::Setup(float positionX, float positionY, int particleType, COORDINATOR *coordinator)
+void FOUNTAIN_PARTICLE::Setup(float positionX, float positionZ, int particleType, COORDINATOR *coordinator)
 {
     if (coordinator)
     {
@@ -25,7 +25,7 @@ void FOUNTAIN_PARTICLE::Setup(float positionX, float positionY, int particleType
 
     type = particleType;
     x = positionX;
-    y = positionY;
+    z = positionZ;
     age = 0.0f;
     active = 1;
 }
@@ -39,7 +39,7 @@ void FOUNTAIN_PARTICLE::Update(float delta, float camX, float camZ)
     age = currentAge;
 
     float offsetX = x - camX;
-    float offsetZ = y - camZ;
+    float offsetZ = z - camZ;
     float attenuation = (float)sqrt(offsetZ * offsetZ + offsetX * offsetX) * 0.2f;
     attenuation = attenuation * (speedScale + 0.01f);
     if (attenuation > fadeCap)

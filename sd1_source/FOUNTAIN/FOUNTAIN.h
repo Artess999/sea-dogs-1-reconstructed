@@ -27,7 +27,7 @@ struct FOUNTAIN_PARTICLE
     byte active;
     char pad_01[3];
     float x;
-    float y;
+    float z;
     dword color;
     int type;
     float age;
@@ -36,7 +36,7 @@ struct FOUNTAIN_PARTICLE
 
     CVECTOR colour;
 
-    void Setup(float positionX, float positionY, int particleType, COORDINATOR *coordinator);
+    void Setup(float positionX, float positionZ, int particleType, COORDINATOR *coordinator);
     void Update(float delta, float camX, float camZ);
     float AgeClamped();
 };
@@ -117,7 +117,7 @@ public:
     virtual long Realize(dword delta, long viewIndex);
     virtual long ProcessMessage(LPBYTE pData);
 
-    void Spawn(float x, float y);
+    void Spawn(float x, float z);
 
     VAPI *m_api;
     SOUND_API *m_soundService;

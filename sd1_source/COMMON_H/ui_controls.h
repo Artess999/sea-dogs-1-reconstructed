@@ -118,7 +118,7 @@ public:
     CEdit();
 
     int Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword surface, UI_NOTIFY callback, dword user);
-    int Layout(int mode, const char *text, int maxHeight);
+    int Layout(int mode, const char *text, int widthLimit);
     void SetText(const char *text);
     int SetInputEnabled(int value);
     virtual void Update();

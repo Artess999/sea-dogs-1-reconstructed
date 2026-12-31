@@ -89,7 +89,7 @@ Vtables (both 9 slots, 100%):
 +0x0A0  float m_matrix[16] (identity 4x4)
 ```
 
-`FOUNTAIN_PARTICLE` (44 bytes): `+00 active` (byte, padded), `+04 x`, `+08 y`,
+`FOUNTAIN_PARTICLE` (44 bytes): `+00 active` (byte, padded), `+04 x`, `+08 z`,
 `+0C packed colour`, `+10 type (0..2)`, `+14 age (0..1)`, `+18 field18`
 (coordinator `GetFloat(3)`), `+1C field1C` (`GetInt(0)/255`), `+20 r,+24 g,+28 b`
 (coordinator `GetVec3(2)` scaled by `GetFloat(2)` then `*255`).
@@ -155,14 +155,14 @@ handles; `FOUNTAIN_TRI::texture` is also `long`). `g_tex1[3]` at
   0)`, calls `Spawn(vec.x, vec.z)`, returns 0.
 - **Spawn**: scans the pool for the first inactive record; if none (or
   `m_count <= 0`), grows `m_count += 16`, `realloc`s, zeroes 16 new records,
-  then calls `Setup(x, y, g_mesh.RandType(), m_coordinator)` on the chosen record.
+  then calls `Setup(x, z, g_mesh.RandType(), m_coordinator)` on the chosen record.
 - **Particle Setup**: with coordinator: `field18 = GetFloat(3)`,
   `field1C = (float)GetInt(0) * 0.0039215689f`, `GetVec3(2,&r)` then each
   colour component is multiplied by `GetFloat(2)` and separately by `255.0f`;
   without coordinator: colour = (255,255,255), `field18 = field1C = 0`.
-  Stores type, x, y, age=0, active=1.
+  Stores type, x, z, age=0, active=1.
 - **Particle Update**: if active, `t = delta + age` stored as age; distance
-  from camera `(x-camX, y-camZ)` times `0.2f * (field18 + 0.01f)`, clamped to
+  from camera `(x-camX, z-camZ)` times `0.2f * (field18 + 0.01f)`, clamped to
   `field1C`; `fade = clamp(0.3f - v, 0, 1)`; packed colour
   `((int)(fade*r)<<16)|((int)(fade*g)<<8)|(int)(fade*b)`; when `t >= 1`
   age=1, active=0.
@@ -179,10 +179,10 @@ handles; `FOUNTAIN_TRI::texture` is also `long`). `g_tex1[3]` at
   `renderer->v06` into `handles` for `g_tex1` then `g_tex2`.
 - **Render**: `t = AgeClamped()*frames`; `sheet=(int)(t*0.0625)`;
   `frame=(int)(t - 16*sheet)`; `uoff=(frame%4)*0.25f`,
-  `voff=(frame/4)*0.25f`; `h = sea->WaveHeight(p->x,p->y)`; copies template to
-  work; vertices 0..15 add `p->x`, `h`, `p->y`, uoff/voff, colour; vertices
-  16..24 add `p->x`, set `y = sea->WaveHeight(p->x,p->y) + 0.008f`, add
-  `p->y`, uoff/voff, colour; fills 8 triangle texture slots from `g_tex1` and
+  `voff=(frame/4)*0.25f`; `h = sea->WaveHeight(p->x,p->z)`; copies template to
+  work; vertices 0..15 add `p->x`, `h`, `p->z`, uoff/voff, colour; vertices
+  16..24 add `p->x`, set `y = sea->WaveHeight(p->x,p->z) + 0.008f`, add
+  `p->z`, uoff/voff, colour; fills 8 triangle texture slots from `g_tex1` and
   8 from `g_tex2` using `type`/`sheet`.
 - **f4**: renders states `16/1, 2D/4, 07/1, 0E/0, 0F/0, 1B/1, 13/2, 14/2`,
   passes the identity matrix via `v35`, resolves the view via

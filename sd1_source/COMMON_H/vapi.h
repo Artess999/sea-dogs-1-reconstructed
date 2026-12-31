@@ -57,7 +57,7 @@ public:
     virtual long WrapText(long fontIndex, void **lineStarts, const char *text);
     virtual long DrawGlyphQuad(long fontIndex, float *position, unsigned char ch);
     virtual void DrawFontText(dword fontIndex, RECT_F *rect, const char *text, dword flags);
-    virtual void SetFontCacheClipRect(const void *state);
+    virtual void SetFontCacheClipRect(const void *clipRect);
     virtual void SetFontClipRect(RECT_F rect, dword flag);
     virtual dword GetWindowHandle();
     virtual long LoadModule(const char *name);

@@ -706,12 +706,12 @@ static __inline CVECTOR MakeEdge(TSET_VERTEX *to, TSET_VERTEX *from)
     return CVECTOR(to->x - from->x, to->y - from->y, to->z - from->z);
 }
 
-static __inline CVECTOR MakeCross(CVECTOR &x, CVECTOR &y)
+static __inline CVECTOR MakeCross(CVECTOR &left, CVECTOR &right)
 {
     CVECTOR crossProduct;
-    crossProduct.x = x.y * y.z - x.z * y.y;
-    crossProduct.y = x.z * y.x - x.x * y.z;
-    crossProduct.z = x.x * y.y - x.y * y.x;
+    crossProduct.x = left.y * right.z - left.z * right.y;
+    crossProduct.y = left.z * right.x - left.x * right.z;
+    crossProduct.z = left.x * right.y - left.y * right.x;
     return crossProduct;
 }
 

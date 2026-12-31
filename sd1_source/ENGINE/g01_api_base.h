@@ -128,7 +128,7 @@ public:
     {
     }
 
-    virtual void SetFontCacheClipRect(const void *state)
+    virtual void SetFontCacheClipRect(const void *clipRect)
     {
     }
 
@@ -517,7 +517,7 @@ public:
     long WrapText(long fontIndex, void **lineStarts, const char *text);
     long DrawGlyphQuad(long fontIndex, float *position, unsigned char ch);
     void DrawFontText(dword fontIndex, RECT_F *rect, const char *text, dword flags);
-    void SetFontCacheClipRect(const void *state);
+    void SetFontCacheClipRect(const void *clipRect);
     void SetFontClipRect(RECT_F rect, dword flag);
     dword GetWindowHandle();
     long LoadModule(const char *name);

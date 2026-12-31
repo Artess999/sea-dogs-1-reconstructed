@@ -133,7 +133,7 @@ void FOUNTAIN_MESH::Render(FOUNTAIN_PARTICLE *particle, SEA *sea)
     float uOffset = (float)(frameIndex % 4) * 0.25f;
     float vOffset = (float)(frameIndex / 4) * 0.25f;
 
-    float waterHeight = sea->WaveHeight(particle->x, particle->y);
+    float waterHeight = sea->WaveHeight(particle->x, particle->z);
 
     memcpy(m_work, m_template, sizeof(m_work));
 
@@ -141,7 +141,7 @@ void FOUNTAIN_MESH::Render(FOUNTAIN_PARTICLE *particle, SEA *sea)
     {
         m_work[splashVertexIndex].x += particle->x;
         m_work[splashVertexIndex].y += waterHeight;
-        m_work[splashVertexIndex].z += particle->y;
+        m_work[splashVertexIndex].z += particle->z;
         m_work[splashVertexIndex].u += uOffset;
         m_work[splashVertexIndex].v += vOffset;
         m_work[splashVertexIndex].color = particle->color;
@@ -150,8 +150,8 @@ void FOUNTAIN_MESH::Render(FOUNTAIN_PARTICLE *particle, SEA *sea)
     for (int fanVertexIndex = 0; fanVertexIndex < 9; fanVertexIndex++)
     {
         m_work[16 + fanVertexIndex].x += particle->x;
-        m_work[16 + fanVertexIndex].y = sea->WaveHeight(particle->x, particle->y) + 0.008f;
-        m_work[16 + fanVertexIndex].z += particle->y;
+        m_work[16 + fanVertexIndex].y = sea->WaveHeight(particle->x, particle->z) + 0.008f;
+        m_work[16 + fanVertexIndex].z += particle->z;
         m_work[16 + fanVertexIndex].u += uOffset;
         m_work[16 + fanVertexIndex].v += vOffset;
         m_work[16 + fanVertexIndex].color = particle->color;

@@ -63,7 +63,7 @@ long FOUNTAIN::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-void FOUNTAIN::Spawn(float x, float y)
+void FOUNTAIN::Spawn(float x, float z)
 {
     int particleIndex;
 
@@ -71,7 +71,7 @@ void FOUNTAIN::Spawn(float x, float y)
     {
         if (!m_particles[particleIndex].active)
         {
-            m_particles[particleIndex].Setup(x, y, g_mesh.RandType(), m_coordinator);
+            m_particles[particleIndex].Setup(x, z, g_mesh.RandType(), m_coordinator);
             return;
         }
     }
@@ -79,7 +79,7 @@ void FOUNTAIN::Spawn(float x, float y)
     m_count += FOUNTAIN_SPAWN_CHUNK;
     m_particles = (FOUNTAIN_PARTICLE *)realloc(m_particles, sizeof(FOUNTAIN_PARTICLE) * m_count);
     memset(&m_particles[particleIndex], 0, sizeof(m_particles[0]) * FOUNTAIN_SPAWN_CHUNK);
-    m_particles[particleIndex].Setup(x, y, g_mesh.RandType(), m_coordinator);
+    m_particles[particleIndex].Setup(x, z, g_mesh.RandType(), m_coordinator);
 }
 
 long FOUNTAIN::Execute(dword delta)

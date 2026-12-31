@@ -343,7 +343,7 @@ public:
     int CreateLight(CVECTOR &pos, CVECTOR &spect, long flags, float intensity, float attenuation);
     void EndBoarding();
     void PlayMovie(char *actionName);
-    byte HitCheck(float health, float damage, float opponentHealth);
+    byte HitCheck(float attackSkill, float damage, float actorHealth);
 
     VAPI *m_api;
     SERVICE *m_renderService;

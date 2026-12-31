@@ -113,9 +113,9 @@ void API_BASE_CON::DrawFontText(dword fontIndex, RECT_F *rect, const char *text,
     g_fontManager.DrawText((int)fontIndex, (float *)rect, text, (int)flags);
 }
 
-void API_BASE_CON::SetFontCacheClipRect(const void *state)
+void API_BASE_CON::SetFontCacheClipRect(const void *clipRect)
 {
-    g_dataTable.SetPose((const RECT *)state);
+    g_dataTable.SetPose((const RECT *)clipRect);
 }
 
 void API_BASE_CON::SetFontClipRect(RECT_F rect, dword flag)

@@ -311,7 +311,7 @@ public:
     }
 
     virtual long Execute(dword delta);
-    virtual long Realize(dword wParam, long lParam);
+    virtual long Realize(dword DeltaTime, long viewportCode);
     virtual long ProcessMessage(dword message, dword wParam, dword lParam);
     virtual long ProcessMessage(LPBYTE pData);
 

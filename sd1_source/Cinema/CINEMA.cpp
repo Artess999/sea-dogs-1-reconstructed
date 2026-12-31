@@ -90,7 +90,7 @@ BOOL CINEMA::Init(void *api)
     return 1;
 }
 
-long CINEMA::Realize(dword wParam, long lParam)
+long CINEMA::Realize(dword DeltaTime, long viewportCode)
 {
     return 1;
 }

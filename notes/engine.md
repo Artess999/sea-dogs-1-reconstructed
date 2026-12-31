@@ -1564,11 +1564,11 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 - `FontTextureCache::SetPose` (`0x408770`) now matches 100% (was 60%).
   REA/ref disassembly (`0x408770..0x4087ab`) shows `m_hasPose = 0`, then for a
-  non-null state `m_hasPose = 1` and a 16-byte `RECT` copy into `+0x40c..+0x41b`
+  non-null clipRect `m_hasPose = 1` and a 16-byte `RECT` copy into `+0x40c..+0x41b`
   (`add ecx, 0x40c` plus the four dword moves); it returns nothing, so the old
   `dword` return and early `ret 4` were reconstruction drift. The `m_state[4]`
   array is replaced by `RECT m_clipRect`; `SetPose` takes `const RECT *` with a
-  `void` return and assigns `m_clipRect = *state`. With the ENGINE `/Ow /Ob2`
+  `void` return and assigns `m_clipRect = *clipRect`. With the ENGINE `/Ow /Ob2`
   flags the reference's load-before-`m_hasPose` schedule and shared `ret 4`
   reproduce exactly.
 - The same typed member also lets `DrawCurrentPage` use

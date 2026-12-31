@@ -483,7 +483,7 @@ public:
     int LoadPage(const char *faceName, int number, int style);
     int SetCurrentPage(int index);
     void ReleasePage(int index);
-    void SetPose(const RECT *state);
+    void SetPose(const RECT *clipRect);
     dword ApplyColor(byte red, byte green, byte blue);
     dword SetCurrentPageAux(dword value);
     dword GetCurrentPageFontHeight();

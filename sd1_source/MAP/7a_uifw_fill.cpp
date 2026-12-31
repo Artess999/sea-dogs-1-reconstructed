@@ -1,7 +1,7 @@
 #include <windows.h>
 #include "MAP.h"
 
-void __fastcall MapFillRect(int image, int id, int left, int top, int right, int bottom, RECT *out)
+void __fastcall MapFillRect(int image, int fillType, int left, int top, int right, int bottom, RECT *out)
 {
     RECT rect;
     g_api2d->GetSpriteRect(image, &rect);

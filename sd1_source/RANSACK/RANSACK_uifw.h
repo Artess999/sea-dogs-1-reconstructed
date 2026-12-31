@@ -9,7 +9,7 @@
 
 class UI_DIALOG_WINDOW;
 
-void __fastcall RansackFillRect(int image, int id, int left, int top, int right, int bottom, RECT *out);
+void __fastcall RansackFillRect(int image, int fillType, int left, int top, int right, int bottom, RECT *out);
 
 extern char RansackButtonSuffixes[4][20];
 

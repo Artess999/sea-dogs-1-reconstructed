@@ -366,7 +366,7 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
                                UI_NOTIFY callback, dword owner, void *slot, UI_2D *r2d);
 CScrollBar *__fastcall MapCreateTextBox(const char *app, const char *key, int surface, UI_2D *r2d, int id, void *desc,
                                         UI_NOTIFY callback, dword owner);
-void __fastcall MapFillRect(int image, int id, int left, int top, int right, int bottom, RECT *out);
+void __fastcall MapFillRect(int image, int fillType, int left, int top, int right, int bottom, RECT *out);
 void __fastcall MapLoadLayoutRect(const char *app, const char *key, int id, int dx, int dy, int image, RECT *out);
 
 long __cdecl MapDrawText(FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
