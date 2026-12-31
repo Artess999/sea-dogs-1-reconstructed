@@ -23,6 +23,7 @@
 
 #define SHIPEDITOR_NATION_COUNT 16
 #define SHIPEDITOR_NATION_NAME_CAPACITY 0x40
+#define SHIPEDITOR_CURRENT_SHIP_NAME_CAPACITY 0x100
 
 inline const char *WORLD_DATA::GetField(int recordIndex, const char *name)
 {
@@ -88,7 +89,7 @@ public:
     byte m_padD8[0x0C];
     long m_menu;
     long m_weaponSpin;
-    char m_currentShipName[0x100];
+    char m_currentShipName[SHIPEDITOR_CURRENT_SHIP_NAME_CAPACITY];
     int m_selectedWorldShip;
     int m_nationCount;
     dword unk_1F4;

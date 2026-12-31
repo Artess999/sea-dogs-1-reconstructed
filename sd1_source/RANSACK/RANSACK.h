@@ -19,6 +19,8 @@ class SOUND_API;
 #include "ui_manager.h"
 #include "ui_globals.h"
 
+#define RANSACK_PATH_PREFIX_CAPACITY 4112
+
 class RansackPath;
 class WORLD_DATA;
 class UI_2D;
@@ -65,7 +67,7 @@ extern VAPI *g_ransack2dApi;
 extern API2D *g_ransack2dApi2d;
 extern SOUND_API *g_ransack2dSound;
 
-extern char g_pathPrefix[4112];
+extern char g_pathPrefix[RANSACK_PATH_PREFIX_CAPACITY];
 extern char *g_months[12];
 extern char g_templateDelimiter;
 extern char g_appDelimiter;

@@ -4,6 +4,11 @@
 #include <windows.h>
 #include "d_types.h"
 
+#define AREA_INFO_NAME_CAPACITY 0x40
+#define QUEST_RECORD_NAME_CAPACITY 0x40
+#define QUEST_RECORD_BEGIN_CAPACITY 0x40
+#define QUEST_RECORD_COMPLETE_CAPACITY 0x40
+
 struct QUEST_TYPE
 {
     char *name;
@@ -18,7 +23,7 @@ struct QUEST_RESOURCE
 
 struct AREA_INFO
 {
-    char name[0x40];
+    char name[AREA_INFO_NAME_CAPACITY];
     dword value;
     dword spare;
 };
@@ -28,9 +33,9 @@ struct QUEST_RECORD
     dword unk_00;
     int size;
     void *data;
-    char name[0x40];
-    char begin[0x40];
-    char complete[0x40];
+    char name[QUEST_RECORD_NAME_CAPACITY];
+    char begin[QUEST_RECORD_BEGIN_CAPACITY];
+    char complete[QUEST_RECORD_COMPLETE_CAPACITY];
     char unk_C0[0x40];
 };
 

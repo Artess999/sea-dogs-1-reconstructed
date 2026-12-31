@@ -234,7 +234,7 @@ dword CButton::ProcessMessage(int *point, dword event, dword x, dword y)
 CEdit::CEdit()
 {
     m_callback = 0;
-    m_maxLen = sizeof(m_text);
+    m_maxLen = UI_EDIT_TEXT_CAPACITY;
     m_relayout = 1;
 }
 
@@ -244,7 +244,7 @@ int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword
     m_tag = id;
     m_flags = 0x10;
     m_rect = *rect;
-    m_maxLen = sizeof(m_text);
+    m_maxLen = UI_EDIT_TEXT_CAPACITY;
     m_redraw = 0;
     m_cursor = 0;
     m_topLine = 0;
@@ -399,9 +399,9 @@ int CEdit::SetMaxLen(int maxLen)
     m_maxLen = maxLen;
     if (maxLen < 0)
         m_maxLen = 0;
-    if (m_maxLen > (int)sizeof(m_text))
-        m_maxLen = sizeof(m_text);
-    return sizeof(m_text);
+    if (m_maxLen > UI_EDIT_TEXT_CAPACITY)
+        m_maxLen = UI_EDIT_TEXT_CAPACITY;
+    return UI_EDIT_TEXT_CAPACITY;
 }
 
 void CEdit::SetText(const char *text)
@@ -410,8 +410,8 @@ void CEdit::SetText(const char *text)
         return;
     m_relayout = 1;
     int length = (int)strlen(text);
-    if (length >= (int)sizeof(m_text))
-        length = sizeof(m_text) - 1;
+    if (length >= UI_EDIT_TEXT_CAPACITY)
+        length = UI_EDIT_TEXT_CAPACITY - 1;
     memset(m_text, 0, sizeof(m_text));
     strncpy(m_text, text, length);
     m_text[length] = 0;
@@ -431,8 +431,8 @@ void CEdit::SetIntText(int value)
     {
         m_relayout = 1;
         int length = (int)strlen(buffer);
-        if (length >= (int)sizeof(m_text))
-            length = sizeof(m_text) - 1;
+        if (length >= UI_EDIT_TEXT_CAPACITY)
+            length = UI_EDIT_TEXT_CAPACITY - 1;
         memset(m_text, 0, sizeof(m_text));
         strncpy(m_text, buffer, length);
         m_text[length] = 0;
@@ -545,9 +545,9 @@ int CEdit::InputChar(unsigned int ch)
         {
             if (m_cursor != length)
             {
-                if ((int)sizeof(m_text) - 1 > m_cursor)
+                if (UI_EDIT_TEXT_CAPACITY - 1 > m_cursor)
                 {
-                    for (int j = (int)sizeof(m_text) - 1; j > m_cursor; --j)
+                    for (int j = UI_EDIT_TEXT_CAPACITY - 1; j > m_cursor; --j)
                         m_text[j] = m_text[j - 1];
                 }
                 m_text[m_cursor] = (char)ch;

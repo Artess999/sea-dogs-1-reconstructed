@@ -9,7 +9,7 @@
 #include <math.h>
 #include "g05_gdi.h"
 
-char g_textFormatBuffer[256];
+char g_textFormatBuffer[ENGINE_TEXT_FORMAT_BUFFER_CAPACITY];
 
 struct FontRGBPixel
 {

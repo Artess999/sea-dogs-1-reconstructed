@@ -7,6 +7,10 @@
 #include "camera.h"
 #include "ENGINE_SERVER_TYPES.h"
 
+#define ENGINE_SHARED_MESSAGE_CAPACITY 0x100
+#define ENGINE_LAYER_MODULE_NAME_CAPACITY 0x40
+#define ENGINE_LAYER_ERROR_CAPACITY 0x100
+
 class LAYER;
 class ENGINE_ENTITY;
 struct ENGINE_LAYER_NODE;
@@ -160,7 +164,7 @@ class SERVER;
 extern SERVER g_server;
 extern LOG_OBJECT *g_logPointer;
 
-extern char g_sharedMessageBuffer[0x100];
+extern char g_sharedMessageBuffer[ENGINE_SHARED_MESSAGE_CAPACITY];
 extern dword g_engineTickSaved;
 
 class LAYER
@@ -281,7 +285,7 @@ public:
     byte m_unk_8D4C[0x3000];
     char *m_streamBuffer;
     dword m_streamLength;
-    char m_moduleName[0x40];
+    char m_moduleName[ENGINE_LAYER_MODULE_NAME_CAPACITY];
     int m_processAbort;
 
     dword m_flags;
@@ -293,7 +297,7 @@ public:
     int m_executingId1;
     int m_executingId2;
     int m_stopFlag;
-    char m_errorBuffer[0x100];
+    char m_errorBuffer[ENGINE_LAYER_ERROR_CAPACITY];
 };
 
 #endif

@@ -19,7 +19,7 @@ static const char g_strTraceLayerProcessEvent[79] =
 
 extern const float g_f_half;
 
-char g_sharedMessageBuffer[0x100];
+char g_sharedMessageBuffer[ENGINE_SHARED_MESSAGE_CAPACITY];
 dword g_engineTickSaved;
 
 extern "C" void ENGINE_TraceLog(void *, const char *, ...)
@@ -1113,7 +1113,7 @@ void LAYER::SetExclusiveEntity(int mode, const char *name)
     {
         if (mode > 0 && mode <= 2)
         {
-            if ((int)strlen(name) >= (int)(sizeof(m_moduleName) / sizeof(m_moduleName[0])))
+            if ((int)strlen(name) >= ENGINE_LAYER_MODULE_NAME_CAPACITY)
                 return;
             strcpy(m_moduleName, name);
             int id = (int)m_baseApi.OpenResourceByName(m_moduleName, m_moduleName);

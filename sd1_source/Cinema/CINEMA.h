@@ -15,6 +15,12 @@
 #include "engine_views.h"
 #include "player_types.h"
 
+#define CINEMA_MODEL_RECORD_PATH_CAPACITY 0x40
+#define CINEMA_AUDIO_RECORD_FILE_CAPACITY 0x20
+#define CINEMA_CREATE_FLAG_PAYLOAD_NAME_CAPACITY 0x20
+#define CINEMA_FIRE_TAG_BYTES 4
+#define CINEMA_FIRE_TEXTURE_NAME_CAPACITY 0x30
+
 enum CINEMA_VIEW_MODE
 {
     CINEMA_VIEW_MODE_SWITCH_VIEW = 0,
@@ -130,7 +136,7 @@ struct CINEMA_RECORD
 
 struct CINEMA_MODEL_RECORD
 {
-    char path[0x40];
+    char path[CINEMA_MODEL_RECORD_PATH_CAPACITY];
     GAME_VECTOR pos;
     GAME_VECTOR rot;
 };
@@ -179,7 +185,7 @@ struct CINEMA_SPAWN_EFFECT_PAYLOAD
 
 struct CINEMA_AUDIO_PAYLOAD
 {
-    char m_fileName[0x20];
+    char m_fileName[CINEMA_AUDIO_RECORD_FILE_CAPACITY];
 
     union
     {
@@ -200,7 +206,7 @@ struct CINEMA_CREATE_FLAG_PAYLOAD
     dword unk_0C;
     CINEMA_FLOAT_DWORD m_angleOffset;
     int linkTargetId;
-    char name[0x20];
+    char name[CINEMA_CREATE_FLAG_PAYLOAD_NAME_CAPACITY];
 };
 
 struct CINEMA_CREATE_CLOUDS_PAYLOAD
@@ -215,8 +221,8 @@ struct CINEMA_CREATE_CLOUDS_PAYLOAD
 
 struct CINEMA_CREATE_FIRE_CUSTOM_PAYLOAD
 {
-    char m_tag[4];
-    char m_textureName[0x30];
+    char m_tag[CINEMA_FIRE_TAG_BYTES];
+    char m_textureName[CINEMA_FIRE_TEXTURE_NAME_CAPACITY];
     float m_exponent;
     float m_scale;
     float m_red;

@@ -43,7 +43,7 @@ int g_defaultValueC = 3000;
 float g_scaleX = 1.0f;
 float g_scaleY = 1.0f;
 int g_currentSurface = -1;
-char g_texturePath[0x1000];
+char g_texturePath[STATUS_TEXTURE_PATH_CAPACITY];
 
 CLogBook *g_logBook = 0;
 CSChest *g_chest = 0;
@@ -55,7 +55,7 @@ RECT g_screenRect = {0, 0, 0, 0};
 int g_textureTrans = 0;
 int g_textureWhite = 0;
 ENGINE_CONFIG *g_localeInfo = 0;
-char g_languageName[0x100];
+char g_languageName[STATUS_LANGUAGE_NAME_CAPACITY];
 byte g_unk_25D68[0x154];
 float g_scaleXBase = 0.0f;
 float g_scaleYBase = 0.0f;

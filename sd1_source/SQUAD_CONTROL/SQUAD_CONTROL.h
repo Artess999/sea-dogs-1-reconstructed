@@ -21,6 +21,11 @@
 #include "vapi.h"
 #include "ui_globals.h"
 
+#define SQUAD_CONTROL_FORMAT_CAPACITY 0x100
+#define SQUAD_CONTROL_TEXT_CAPACITY 0x20
+#define SQUAD_CONTROL_CLASS_CAPACITY 0x20
+#define SQUAD_CONTROL_MESSAGE_CAPACITY 0x104
+
 enum SQUAD_COMMAND
 {
     SQUAD_COMMAND_SEA_MAP = 0,
@@ -140,7 +145,7 @@ public:
 
     VAPI *m_api;
     SERVICE *m_service;
-    char m_format[0x100];
+    char m_format[SQUAD_CONTROL_FORMAT_CAPACITY];
     PLAYER *m_system;
     SQC_QUAD m_quad;
     long m_texture;
@@ -183,7 +188,7 @@ public:
     long m_texture;
     long m_font;
     byte pad_110[0x14];
-    char m_text[0x20];
+    char m_text[SQUAD_CONTROL_TEXT_CAPACITY];
     dword m_textWidth;
 };
 
@@ -208,7 +213,7 @@ public:
     dword m_selected;
     long m_font;
     dword unk_30C;
-    char m_class[0x20];
+    char m_class[SQUAD_CONTROL_CLASS_CAPACITY];
     dword m_redHighlight;
     int m_actionIndex;
     PLAYER *m_target;
@@ -287,7 +292,7 @@ public:
     dword m_hideInterface;
 };
 
-extern char g_textBuffer[0x104];
+extern char g_textBuffer[SQUAD_CONTROL_MESSAGE_CAPACITY];
 extern char g_iniDefaultString[12];
 extern char g_actionText[SQUAD_ACTION_COUNT][SQUAD_TEXT_CAPACITY];
 extern char g_commandText[SQUAD_COMMAND_COUNT][SQUAD_TEXT_CAPACITY];

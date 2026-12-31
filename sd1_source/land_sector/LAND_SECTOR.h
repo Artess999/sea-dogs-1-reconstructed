@@ -24,6 +24,14 @@
 #include "engine_views.h"
 #include "LAND_SECTOR_strings.h"
 
+#define LAND_LOCATION_NAME_CAPACITY 0x4C
+#define LAND_SOUND_NAME_CAPACITY 0x50
+#define LAND_LOCMSG_NAME_CAPACITY 0x40
+#define LAND_SECTOR_NAME_CAPACITY 0x50
+#define LAND_SECTOR_LOCATION_NAME_CAPACITY 0x32
+#define LAND_SECTOR_SELECTED_NAME_CAPACITY 0x1E
+#define LAND_SECTOR_POPUP_TEXT_CAPACITY 260
+
 class LAND_SECTOR;
 
 enum LAND_POINT_TYPE
@@ -57,30 +65,30 @@ struct LAND_LOCATION
     float sizeZ;
     int entityId;
     PLAYER *player;
-    char name[0x4C];
+    char name[LAND_LOCATION_NAME_CAPACITY];
 };
 
 struct LAND_SOUND
 {
-    char soundNameA[0x50];
-    char soundNameB[0x50];
-    char soundNameC[0x50];
-    char soundNameD[0x50];
-    char soundNameE[0x50];
-    char soundNameF[0x50];
-    char soundNameG[0x50];
-    char soundNameH[0x50];
-    char soundNameI[0x50];
+    char soundNameA[LAND_SOUND_NAME_CAPACITY];
+    char soundNameB[LAND_SOUND_NAME_CAPACITY];
+    char soundNameC[LAND_SOUND_NAME_CAPACITY];
+    char soundNameD[LAND_SOUND_NAME_CAPACITY];
+    char soundNameE[LAND_SOUND_NAME_CAPACITY];
+    char soundNameF[LAND_SOUND_NAME_CAPACITY];
+    char soundNameG[LAND_SOUND_NAME_CAPACITY];
+    char soundNameH[LAND_SOUND_NAME_CAPACITY];
+    char soundNameI[LAND_SOUND_NAME_CAPACITY];
     int soundIntervalDefault;
-    char soundNameJ[0x50];
+    char soundNameJ[LAND_SOUND_NAME_CAPACITY];
     int soundIntervalMakeLight;
-    char soundNameK[0x50];
-    char soundNameL[0x50];
+    char soundNameK[LAND_SOUND_NAME_CAPACITY];
+    char soundNameL[LAND_SOUND_NAME_CAPACITY];
 };
 
 struct LAND_LOCMSG
 {
-    char name[0x40];
+    char name[LAND_LOCMSG_NAME_CAPACITY];
     int type;
     dword unk_44;
 };
@@ -122,15 +130,15 @@ public:
     byte pad_494[0xCD4];
     dword unk_1168;
     byte pad_116C[0x162C];
-    char m_primaryModelName[0x50];
-    char m_secondaryModelName[0x50];
+    char m_primaryModelName[LAND_SECTOR_NAME_CAPACITY];
+    char m_secondaryModelName[LAND_SECTOR_NAME_CAPACITY];
     byte pad_2838[0xA0];
-    char m_viewName[0x50];
-    char m_locationTypeName[0x50];
-    char m_tavernTemplate[0x50];
-    char m_storeTemplate[0x50];
-    char m_shipyardTemplate[0x50];
-    char m_townhallTemplate[0x50];
+    char m_viewName[LAND_SECTOR_NAME_CAPACITY];
+    char m_locationTypeName[LAND_SECTOR_NAME_CAPACITY];
+    char m_tavernTemplate[LAND_SECTOR_NAME_CAPACITY];
+    char m_storeTemplate[LAND_SECTOR_NAME_CAPACITY];
+    char m_shipyardTemplate[LAND_SECTOR_NAME_CAPACITY];
+    char m_townhallTemplate[LAND_SECTOR_NAME_CAPACITY];
     LAND_LOCATION m_locations[70];
     int m_locationCount;
     LAND_SOUND m_sound;
@@ -151,8 +159,8 @@ public:
     int m_playerSpawned;
     int m_exitPopupActive;
     long m_targetEntityId;
-    char m_locationName[0x32];
-    char m_selectedName[0x1E];
+    char m_locationName[LAND_SECTOR_LOCATION_NAME_CAPACITY];
+    char m_selectedName[LAND_SECTOR_SELECTED_NAME_CAPACITY];
     int m_displayedTargetId;
     int unk_528C;
     int unk_5290;
@@ -192,7 +200,7 @@ extern char g_defaultStrings[16];
 extern float g_popupParams[4];
 extern void *g_logger;
 extern int g_popupId;
-extern char g_popupText[260];
+extern char g_popupText[LAND_SECTOR_POPUP_TEXT_CAPACITY];
 extern char g_pathSubdir[4];
 extern char g_pathFile[16];
 

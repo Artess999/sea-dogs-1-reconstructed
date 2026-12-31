@@ -4,11 +4,13 @@
 #include "MENU.h"
 #include "MENU_ui.h"
 
+#define MENU_RESOLUTION_NAME_CAPACITY 16
+
 struct MENU_RESOLUTION_PRESET
 {
     int width;
     int height;
-    char name[16];
+    char name[MENU_RESOLUTION_NAME_CAPACITY];
 };
 
 extern ENGINE_CONFIG g_optionSettings;
@@ -38,7 +40,7 @@ public:
     byte unk_11C3C[0x150];
     int m_soundTest;
     int m_sliderWidth;
-    char m_applyText[0x200];
+    char m_applyText[MENU_WINDOW_TEXT_CAPACITY];
     char m_languages[32][64];
     int m_languageCount;
     int m_deviceCount;

@@ -3,7 +3,9 @@
 #include <string.h>
 #include "WSPOPUP.h"
 
-static char g_language[0x100];
+#define WSPOPUP_LANGUAGE_CAPACITY 0x100
+
+static char g_language[WSPOPUP_LANGUAGE_CAPACITY];
 
 static int g_unk_b1e0 = -1;
 static int g_unk_b1e4 = 3000;

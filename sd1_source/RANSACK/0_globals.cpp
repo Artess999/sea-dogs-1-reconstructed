@@ -80,7 +80,7 @@ dword g_blendFillColor = 0;
 dword g_trackedSurfaces[UI_TRACKED_SURFACE_CAPACITY];
 dword g_trackedSurfaceCount = 0;
 
-char g_pathPrefix[4112];
+char g_pathPrefix[RANSACK_PATH_PREFIX_CAPACITY];
 char g_templateDelimiter = '#';
 char g_appDelimiter = '@';
 char g_assetDelimiter = ',';

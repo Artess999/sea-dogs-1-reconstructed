@@ -11,6 +11,8 @@
 #include "ENGINE_SERVER_TYPES.h"
 #include "g09_layer.h"
 
+#define ENGINE_TRACE_MESSAGE_CAPACITY 260
+
 class CSOUND;
 
 class ENGINE_ERROR_STRING
@@ -75,7 +77,7 @@ extern dword g_activeEntityId;
 extern byte *g_alphaRamp;
 extern const float g_f_zero;
 extern const float g_f_half;
-extern char g_sharedMessageBuffer[256];
+extern char g_sharedMessageBuffer[ENGINE_SHARED_MESSAGE_CAPACITY];
 
 extern char g_consoleLines[4][256];
 extern int g_renderedItemCount;
@@ -85,7 +87,7 @@ extern int g_soundCount;
 extern int g_soundBufferCount;
 extern const float g_mbScale;
 extern const unsigned char g_creditsEncoded[0x25];
-extern char g_traceMessageBuffer[260];
+extern char g_traceMessageBuffer[ENGINE_TRACE_MESSAGE_CAPACITY];
 extern const float g_cameraAngleSpeed;
 
 #endif

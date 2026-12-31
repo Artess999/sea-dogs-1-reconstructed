@@ -4,6 +4,9 @@
 #include <windows.h>
 #include "d_types.h"
 
+#define UI_DIALOG_SLOT_TEXT_CAPACITY 0x80
+#define UI_DIALOG_SLOT_TEXT_LONG_CAPACITY 0x100
+
 class UI_WINDOW_BASE
 {
 public:
@@ -67,8 +70,8 @@ typedef void(__fastcall *UI_WINDOW_CALLBACK)(dword arg, dword button);
 
 struct UI_DIALOG_SLOT
 {
-    char m_text[0x80];
-    char m_text1[0x100];
+    char m_text[UI_DIALOG_SLOT_TEXT_CAPACITY];
+    char m_text1[UI_DIALOG_SLOT_TEXT_LONG_CAPACITY];
     int m_x;
     int m_y;
     byte pad_188[8];

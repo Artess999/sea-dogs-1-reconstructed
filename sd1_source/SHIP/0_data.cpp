@@ -7,7 +7,7 @@ char g_iniHashDelimiter[2] = "#";
 
 LOG *g_log;
 int g_waveOffsetRaw;
-char g_defErrorBuffer[256];
+char g_defErrorBuffer[SHIP_DEF_ERROR_CAPACITY];
 char g_defaultEnemyName[4];
 char g_defaultEntityName[4];
 char g_controlsBuffer[4];

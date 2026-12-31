@@ -13,7 +13,7 @@ struct MENU_SAVE_FILE_RECORD
 {
     int icon;
     char name[MAX_PATH];
-    char description[0x100];
+    char description[MENU_SAVE_DESCRIPTION_CAPACITY];
     dword unk_208;
     FILETIME lastWrite;
 };
@@ -57,9 +57,9 @@ public:
     RECT m_fileTextRect;
     RECT m_screenshotRect;
     int m_screenshotSurface;
-    char m_deleteText[0x200];
-    char m_overwriteText[0x200];
-    char m_overNameText[0x200];
+    char m_deleteText[MENU_WINDOW_TEXT_CAPACITY];
+    char m_overwriteText[MENU_WINDOW_TEXT_CAPACITY];
+    char m_overNameText[MENU_WINDOW_TEXT_CAPACITY];
     MENU_UI_SLOT m_buttonSlots[5];
     MENU_UI_SLOT m_titles[MENU_TITLE_SLOT_CAPACITY];
     UI_2D *m_ui2d;

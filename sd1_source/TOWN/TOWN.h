@@ -32,6 +32,10 @@
 
 #include "world_data.h"
 
+#define TOWN_REGION_NAME_CAPACITY 0x48
+#define TOWN_REGION_STOCK_COUNT 0x80
+#define TOWN_PATH_PREFIX_CAPACITY 4096
+
 inline const char *WORLD_DATA::GetField(int recordIndex, const char *name)
 {
     strcpy(m_scratch, g_strZero);
@@ -47,9 +51,9 @@ class TWN_SHIPYARD;
 
 struct TWN_REGION_ENTRY
 {
-    char name[0x48];
-    signed char stockA[0x80];
-    signed char stockB[0x80];
+    char name[TOWN_REGION_NAME_CAPACITY];
+    signed char stockA[TOWN_REGION_STOCK_COUNT];
+    signed char stockB[TOWN_REGION_STOCK_COUNT];
     unsigned short stock[32];
     byte pad_188[0x180];
     dword m_lastDay;
@@ -181,6 +185,6 @@ extern char g_emptyRigSumText[4];
 extern char g_minusSign[4];
 extern PLAYER *g_fleetShips[8];
 
-extern char g_pathPrefix[4096];
+extern char g_pathPrefix[TOWN_PATH_PREFIX_CAPACITY];
 
 #endif

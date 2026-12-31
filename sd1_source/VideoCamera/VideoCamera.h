@@ -16,6 +16,9 @@
 #include "api2d.h"
 #include "sound_api.h"
 
+#define VIDEOCAMERA_HUD_TEXT_CAPACITY 0x40
+#define VIDEOCAMERA_FILENAME_CAPACITY 0x100
+
 class VIDEO_HUD
 {
 public:
@@ -35,8 +38,8 @@ public:
     dword unk_20;
     dword unk_24;
     dword unk_28;
-    char m_framesText[0x40];
-    char m_sizeText[0x40];
+    char m_framesText[VIDEOCAMERA_HUD_TEXT_CAPACITY];
+    char m_sizeText[VIDEOCAMERA_HUD_TEXT_CAPACITY];
 };
 
 class VIDEO_AVI
@@ -106,7 +109,7 @@ public:
     byte m_recording;
     char pad_271[3];
     VIDEO_HUD m_hud;
-    char m_filename[0x100];
+    char m_filename[VIDEOCAMERA_FILENAME_CAPACITY];
     VAPI *m_api;
     API2D *m_api2d;
     SERVICE *m_renderService;

@@ -48,7 +48,8 @@ void FANTOMS::LoadShipNames()
                     if (m_data.m_nameCounts[nationIndex] >= 639)
                         break;
                     m_data.m_names[nationIndex][m_data.m_nameCounts[nationIndex]].name[0] = 0;
-                    fgets(m_data.m_names[nationIndex][m_data.m_nameCounts[nationIndex]].name, 96, file);
+                    fgets(m_data.m_names[nationIndex][m_data.m_nameCounts[nationIndex]].name, FANTOMS_NAME_CAPACITY,
+                          file);
                     char *entryName = m_data.m_names[nationIndex][m_data.m_nameCounts[nationIndex]].name;
                     while (strlen(entryName) > 0 && entryName[strlen(entryName) - 1] < ' ')
                     {

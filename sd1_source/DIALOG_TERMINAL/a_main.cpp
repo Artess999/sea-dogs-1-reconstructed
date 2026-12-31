@@ -8,6 +8,8 @@
 #include "DIALOG_TERMINAL.h"
 #include "message_cursor.h"
 
+#define DIALOG_TERMINAL_ENTRY_BUFFER_CAPACITY 260
+
 dword g_colorNpcName = 0x005A6464;
 dword g_colorNpcSpeech = 0x00BFF0E1;
 dword g_colorOurSpeechNormal = 0x00FFFFFF;
@@ -936,7 +938,7 @@ int DIALOG_TERMINAL::LoadDialog(int index, char *name)
                 m_nodes[i].m_text = "no text data";
             if (!m_nodes[i].m_text)
                 return 0;
-            char entryBuffer[260];
+            char entryBuffer[DIALOG_TERMINAL_ENTRY_BUFFER_CAPACITY];
             sprintf(entryBuffer, "%d. %s", i + 1, m_nodes[i].m_text);
             while (strlen(entryBuffer) && entryBuffer[strlen(entryBuffer) - 1] < 32)
                 entryBuffer[strlen(entryBuffer) - 1] = 0;

@@ -15,6 +15,10 @@
 #include "sound_api.h"
 #include "game_date.h"
 
+#define ISLAND_DEF_NAME_CAPACITY 0x100
+#define ISLAND_SCRIPT_NAME_CAPACITY 0x40
+#define ISLAND_MODELS_DIR_CAPACITY 0x100
+
 enum ISLAND_DEF_RECORD_TYPE
 {
     ISLAND_DEF_TYPE_MODEL = 200,
@@ -36,7 +40,7 @@ struct ISLAND_DEF_RECORD
     dword m_index;
     dword type;
     dword subtype;
-    char name[0x100];
+    char name[ISLAND_DEF_NAME_CAPACITY];
     dword posAX;
     dword posAY;
     dword posAZ;
@@ -57,7 +61,7 @@ struct ISLAND_MODEL
 
 struct ISLAND_SCRIPT_RECORD
 {
-    char name[0x40];
+    char name[ISLAND_SCRIPT_NAME_CAPACITY];
     dword m_fortIndex;
     byte pad44[0x2D0];
 };
@@ -112,7 +116,7 @@ public:
     dword unk_164;
     long m_islandId;
     LOCALIZED_PATH *m_path;
-    char m_modelsDir[0x100];
+    char m_modelsDir[ISLAND_MODELS_DIR_CAPACITY];
     char m_modelsID[MAX_PATH];
     ISLAND_MODEL *m_models;
     int m_modelCount;

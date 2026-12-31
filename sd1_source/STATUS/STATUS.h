@@ -46,6 +46,14 @@ class STATUS;
 
 #define STATUS_MARQUE_COUNT NATION_COUNT
 #define STATUS_TEXT_CAPACITY 0x100
+#define STATUS_TEXTURE_PATH_CAPACITY 0x1000
+#define STATUS_LANGUAGE_NAME_CAPACITY 0x100
+#define STATUS_TAVERN_NAME_CAPACITY 0x44
+#define STATUS_ITEM_TEXT_CAPACITY 0x80
+#define STATUS_ITEM_ALT_TEXT_CAPACITY 0x80
+#define STATUS_ITEM_FONT_CAPACITY 0x80
+#define STATUS_LABEL_TEXT_CAPACITY 0x100
+#define STATUS_LABEL_FONT_CAPACITY 0x40
 
 class CScroll : public CControl
 {
@@ -84,7 +92,7 @@ class UI_2D;
 
 struct STATUS_TAVERN_INFO
 {
-    char m_name[0x44];
+    char m_name[STATUS_TAVERN_NAME_CAPACITY];
     int m_crewAvailable;
     byte unk_048[0x200];
     int m_year;
@@ -101,9 +109,9 @@ struct STATUS_TAVERN_LIST
 
 struct STATUS_ITEM_DESC
 {
-    char m_text[0x80];
-    char m_altText[0x80];
-    char m_fontName[0x80];
+    char m_text[STATUS_ITEM_TEXT_CAPACITY];
+    char m_altText[STATUS_ITEM_ALT_TEXT_CAPACITY];
+    char m_fontName[STATUS_ITEM_FONT_CAPACITY];
     int m_dx;
     int m_dy;
     int unk_188;
@@ -116,11 +124,11 @@ struct STATUS_ITEM_DESC
 
 struct STATUS_LABEL_DESC
 {
-    char m_text[0x100];
+    char m_text[STATUS_LABEL_TEXT_CAPACITY];
     RECT m_rect;
     int m_x;
     int m_y;
-    char m_fontName[0x40];
+    char m_fontName[STATUS_LABEL_FONT_CAPACITY];
     int m_fontSize;
     int m_flags;
     int unk_160;
@@ -206,7 +214,7 @@ extern STATUS_UI_MANAGER g_ui;
 extern char g_cacheNames[UI_SURFACE_CAPACITY][UI_SURFACE_PATH_CAPACITY];
 extern int g_defaultValueB;
 extern int g_defaultValueC;
-extern char g_texturePath[0x1000];
+extern char g_texturePath[STATUS_TEXTURE_PATH_CAPACITY];
 
 extern CLogBook *g_logBook;
 extern CSChest *g_chest;
@@ -217,7 +225,7 @@ extern CSStuff *g_stuff;
 extern int g_textureTrans;
 extern int g_textureWhite;
 extern struct ENGINE_CONFIG *g_localeInfo;
-extern char g_languageName[0x100];
+extern char g_languageName[STATUS_LANGUAGE_NAME_CAPACITY];
 extern byte g_unk_25D68[0x154];
 
 extern float g_scaleXBase;

@@ -20,6 +20,8 @@
 #include "coordinator.h"
 #include "game_codes.h"
 
+#define SAIL_FILE_SECTION_NAME_CAPACITY 32
+
 enum SAIL_MESH_CAPACITY
 {
     SAIL_MESH_LOD0_VERTEX_COUNT = 25,
@@ -90,7 +92,7 @@ struct SAIL_DESC_VERTEX
 
 struct SAIL_FILE_SECTION
 {
-    char m_name[32];
+    char m_name[SAIL_FILE_SECTION_NAME_CAPACITY];
     int m_vertCount;
     int m_faceCount;
 };

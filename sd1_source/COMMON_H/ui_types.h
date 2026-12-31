@@ -5,6 +5,10 @@
 #include "d_types.h"
 
 #define UI_WIDGET_TEXT_CAPACITY 0x104
+#define UI_FORMAT_TEXT_CAPACITY 0x100
+#define UI_FORMAT_FONT_NAME_CAPACITY 0x40
+#define UI_FORMAT_CAPTION_CAPACITY 0x80
+#define UI_FORMAT_RUN_CAPACITY 0x80
 
 typedef void(__fastcall *UI_NOTIFY)(void *sender, dword user);
 
@@ -17,11 +21,11 @@ struct TEXT_LINE
 
 struct UI_FORMAT
 {
-    char text[0x100];
+    char text[UI_FORMAT_TEXT_CAPACITY];
     RECT rect;
     int x;
     int y;
-    char fontName[0x40];
+    char fontName[UI_FORMAT_FONT_NAME_CAPACITY];
     int fontSize;
     int flags;
     int unk_160[4];
@@ -34,16 +38,16 @@ struct UI_FORMAT_BLOCK
 {
     union
     {
-        char text[0x100];
+        char text[UI_FORMAT_TEXT_CAPACITY];
 
         struct
         {
-            char caption[0x80];
-            char caption2[0x80];
+            char caption[UI_FORMAT_CAPTION_CAPACITY];
+            char caption2[UI_FORMAT_CAPTION_CAPACITY];
         } button;
     } head;
 
-    char run[0x80];
+    char run[UI_FORMAT_RUN_CAPACITY];
     int x;
     int y;
     int unk_188[2];

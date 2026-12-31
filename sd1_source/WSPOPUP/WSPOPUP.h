@@ -17,6 +17,7 @@
 
 #define WSPOPUP_ITEM_COUNT 16
 #define WSPOPUP_ITEM_TEXT_CAPACITY 0x400
+#define WSPOPUP_FONT_NAME_CAPACITY 0x100
 
 int __fastcall WSPopupFontInit(void *api2d);
 void __fastcall WSPopupFontSetMode(int mode);
@@ -104,7 +105,7 @@ public:
     dword m_color;
     long m_lineHeight;
     long m_fontHeight;
-    char m_fontName[0x100];
+    char m_fontName[WSPOPUP_FONT_NAME_CAPACITY];
     WSPOPUP_FONT *m_fontObj;
     byte unk_42EC[0x18];
     float m_scrollX;

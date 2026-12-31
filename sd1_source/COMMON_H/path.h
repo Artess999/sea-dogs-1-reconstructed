@@ -4,6 +4,11 @@
 #include <windows.h>
 #include "d_types.h"
 
+#define LOCALIZED_PATH_DIR_CAPACITY 0x100
+#define LOCALIZED_PATH_KEY_CAPACITY 0x400
+#define LOCALIZED_PATH_INI_CAPACITY 0x100
+#define LOCALIZED_PATH_LANGUAGE_CAPACITY 0x100
+
 class LOCALIZED_PATH
 {
 public:
@@ -65,10 +70,10 @@ public:
     int GetPair(const char *app, const char *key, int *out);
     void GetPairScaled(const char *app, const char *key, int *out, float sx, float sy);
 
-    char m_dir[0x100];
-    char m_key[0x400];
-    char m_ini[0x100];
-    char m_language[0x100];
+    char m_dir[LOCALIZED_PATH_DIR_CAPACITY];
+    char m_key[LOCALIZED_PATH_KEY_CAPACITY];
+    char m_ini[LOCALIZED_PATH_INI_CAPACITY];
+    char m_language[LOCALIZED_PATH_LANGUAGE_CAPACITY];
 };
 
 __forceinline int *RectToIntPtr(RECT *rect)

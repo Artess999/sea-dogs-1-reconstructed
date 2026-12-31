@@ -15,6 +15,8 @@
 #include "service.h"
 #include "sound_api.h"
 
+#define FORT_CANNON_NAME_CAPACITY 0x20
+
 class PLAYER;
 class FORT_CANNON_GUN;
 
@@ -74,7 +76,7 @@ public:
     int m_started;
     FORT_CANNON_SHOT m_shots[128];
     int m_shotCount;
-    char m_name[0x20];
+    char m_name[FORT_CANNON_NAME_CAPACITY];
     FORT_CANNON_TARGET m_targets[256];
     int m_targetCount;
     FORT_CANNON_TARGET *m_candidates[256];

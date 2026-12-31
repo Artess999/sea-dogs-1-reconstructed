@@ -4,6 +4,9 @@
 #include "TOWN.h"
 #include "ui_types.h"
 
+#define TOWN_TRADE_TEXT_CAPACITY 256
+#define TOWN_TRADE_MONEY_FORMAT_CAPACITY 512
+
 class TWN_TRADE : public UI_WINDOW_BASE
 {
 public:
@@ -73,9 +76,9 @@ public:
     int m_selectedRow;
     int m_goodsSurface;
     int m_pixelSurface;
-    char m_exportLabel[256];
-    char m_importLabel[256];
-    char m_moneyFmt[512];
+    char m_exportLabel[TOWN_TRADE_TEXT_CAPACITY];
+    char m_importLabel[TOWN_TRADE_TEXT_CAPACITY];
+    char m_moneyFmt[TOWN_TRADE_MONEY_FORMAT_CAPACITY];
     GAME_GOODS m_goods[32];
 
     int m_goodsCount;
@@ -85,7 +88,7 @@ public:
     int m_quantity;
     int m_totalSum;
     int m_fleetShipIndex;
-    char m_titleTxt[256];
+    char m_titleTxt[TOWN_TRADE_TEXT_CAPACITY];
     char m_tradeText[10][256];
     UI_EDITBOX_LAYOUT m_editBoxLayout;
     byte pad_101DC[4];

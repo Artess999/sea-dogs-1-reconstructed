@@ -5,13 +5,16 @@
 #include "idf.h"
 #include "MENU_idf.h"
 
+#define MENU_CONTROL_TEXT_CAPACITY 0x100
+#define MENU_CONTROL_FONT_CAPACITY 0x40
+
 struct MENU_CONTROL_ENTRY
 {
-    char text[0x100];
+    char text[MENU_CONTROL_TEXT_CAPACITY];
     RECT rect;
     int x;
     int y;
-    char fontName[0x40];
+    char fontName[MENU_CONTROL_FONT_CAPACITY];
     int fontSize;
     int flags;
     dword color;

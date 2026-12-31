@@ -60,6 +60,13 @@ struct NAV_ROUTE_POINT
 #include "world_data.h"
 #include "ui_globals.h"
 
+#define NAVIGATOR_STATUS_TEXT_CAPACITY 0x100
+#define NAVIGATOR_MAP_NAME_CAPACITY 0x40
+#define NAVIGATOR_ISLAND_TOWN_NAME_CAPACITY 0x40
+#define NAVIGATOR_MAP_DESCRIPTOR_NAME_CAPACITY 0x40
+#define NAVIGATOR_SKY_EVENT_NAME_CAPACITY 20
+#define NAVIGATOR_HUD_TEXT_CAPACITY 0x100
+
 enum
 {
     NAVIGATOR_MAP_GRID_SIZE = 256,
@@ -76,11 +83,11 @@ enum
 class NAVIGATOR_WORLD_DATA : public WORLD_DATA
 {
 public:
-    char m_statusText[0x100];
+    char m_statusText[NAVIGATOR_STATUS_TEXT_CAPACITY];
     char m_musicNames[32][NAVIGATOR_MUSIC_NAME_CAPACITY];
     int m_targetScanTimer;
     int m_targetsUpdateTimer;
-    char m_mapName[0x40];
+    char m_mapName[NAVIGATOR_MAP_NAME_CAPACITY];
     char m_mapPath[MAX_PATH];
     byte m_mapGrid[NAVIGATOR_MAP_GRID_SIZE][NAVIGATOR_MAP_GRID_SIZE];
     float m_worldScale;
@@ -90,7 +97,7 @@ public:
 
 struct NAV_ISLAND_TOWN_ENTRY
 {
-    char m_name[0x40];
+    char m_name[NAVIGATOR_ISLAND_TOWN_NAME_CAPACITY];
     int m_nation;
     byte m_rest[0x2D0];
 };
@@ -189,7 +196,7 @@ struct NAV_UI_ROW
 
 struct NAV_MAP_DESCRIPTOR
 {
-    char m_name[0x40];
+    char m_name[NAVIGATOR_MAP_DESCRIPTOR_NAME_CAPACITY];
     int m_mode;
     int m_subMode;
 };
@@ -210,7 +217,7 @@ struct NAV_SKY_EVENT
     };
 
     int m_shipSlots[2][24];
-    char m_name[20];
+    char m_name[NAVIGATOR_SKY_EVENT_NAME_CAPACITY];
     int m_flags;
     int m_extra;
 };
@@ -422,10 +429,10 @@ public:
     byte unk_7B5F0[0x550];
     int m_previousTargetId;
     int m_selectedTargetId;
-    char m_speedText[0x100];
-    char m_windSpeedText[0x100];
-    char m_ammoText[0x100];
-    char m_chargeText[0x100];
+    char m_speedText[NAVIGATOR_HUD_TEXT_CAPACITY];
+    char m_windSpeedText[NAVIGATOR_HUD_TEXT_CAPACITY];
+    char m_ammoText[NAVIGATOR_HUD_TEXT_CAPACITY];
+    char m_chargeText[NAVIGATOR_HUD_TEXT_CAPACITY];
     NAV_PANEL_BAR m_panelBars[4];
     long m_compassGearTextureA;
     long m_compassGearTextureB;

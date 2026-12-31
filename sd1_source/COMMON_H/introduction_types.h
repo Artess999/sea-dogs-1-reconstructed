@@ -40,6 +40,9 @@ struct INTRO_SIZE
 
 #include "ui_2d.h"
 
+#define INTRODUCTION_RECORD_NAME_CAPACITY 256
+#define INTRODUCTION_FONT_NAME_CAPACITY 256
+
 class INTRODUCTION : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
@@ -88,7 +91,7 @@ public:
     RECT m_rectA;
     RECT m_rectB;
     RECT m_rectC;
-    char m_recordName[256];
+    char m_recordName[INTRODUCTION_RECORD_NAME_CAPACITY];
     dword m_delta;
     dword m_lastFrameTick;
     dword m_shade;
@@ -109,7 +112,7 @@ public:
     float m_fadeB;
     float m_colA;
     float m_colB;
-    char m_fontName[256];
+    char m_fontName[INTRODUCTION_FONT_NAME_CAPACITY];
     int m_fontSize;
     dword m_fontColor;
     byte pad_34CB8[4];

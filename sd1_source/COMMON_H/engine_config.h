@@ -3,6 +3,9 @@
 
 #include "d_types.h"
 
+#define ENGINE_CONFIG_MODULE_NAME_CAPACITY 0x40
+#define ENGINE_CONFIG_LANGUAGE_CAPACITY 0x20
+
 struct ENGINE_CONFIG
 {
     dword windowMode;
@@ -22,10 +25,10 @@ struct ENGINE_CONFIG
     dword musicOff;
     float soundVolume;
     float musicVolume;
-    char moduleName[0x40];
+    char moduleName[ENGINE_CONFIG_MODULE_NAME_CAPACITY];
     dword changeFlags;
     float gamma;
-    char language[0x20];
+    char language[ENGINE_CONFIG_LANGUAGE_CAPACITY];
     dword unk_94;
     dword textureDetail;
     dword systemMonitor;

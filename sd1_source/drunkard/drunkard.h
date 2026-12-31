@@ -13,6 +13,11 @@
 #include "service.h"
 #include "sound_api.h"
 
+#define DRUNKARD_ANIM_NAME_CAPACITY 56
+#define DRUNKARD_MODEL_NAME_CAPACITY 0x50
+#define DRUNKARD_MODEL_PATH_CAPACITY 0x50
+#define DRUNKARD_ANIM_FILE_CAPACITY 0x100
+
 #define DRUNKARD_MAX_ANIMS 35
 
 class DRUNKARD_IDF
@@ -50,7 +55,7 @@ public:
 
 struct DRUNKARD_ANIM
 {
-    char name[56];
+    char name[DRUNKARD_ANIM_NAME_CAPACITY];
     int start_action;
     int end_action;
     dword unk_40;
@@ -128,11 +133,11 @@ public:
     dword m_screenSize[2];
     GeometryGroup *m_currentGroup;
     dword m_active;
-    char m_modelName[0x50];
-    char m_modelPath[0x50];
+    char m_modelName[DRUNKARD_MODEL_NAME_CAPACITY];
+    char m_modelPath[DRUNKARD_MODEL_PATH_CAPACITY];
     dword m_mode;
     int m_prevChoice;
-    char m_animFile[0x100];
+    char m_animFile[DRUNKARD_ANIM_FILE_CAPACITY];
 };
 
 #endif

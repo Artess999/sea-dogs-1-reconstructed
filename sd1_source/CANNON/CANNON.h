@@ -26,6 +26,9 @@ class CANNON;
 #include "world_data.h"
 #include "ui_globals.h"
 
+#define CANNON_MESSAGE_TEXT_CAPACITY 0x100
+#define CANNON_AMMO_NAME_CAPACITY 0x20
+
 class CANNON_LIGHT
 {
 public:
@@ -185,7 +188,7 @@ public:
     byte pad_33AB0[0x08];
     PLAYER *m_ship;
     PLAYER *m_flagship;
-    char m_message[0x100];
+    char m_message[CANNON_MESSAGE_TEXT_CAPACITY];
     int m_messageTimer;
     long m_soundHandle;
     int unk_33BC8;
@@ -199,7 +202,7 @@ public:
     FORT_CANNON_SHOT *m_fortShots;
     int m_fortShotCount;
     int m_cannonCount;
-    char m_lastAmmoName[0x20];
+    char m_lastAmmoName[CANNON_AMMO_NAME_CAPACITY];
     int m_manualAim;
     float m_aimPointX;
     float m_aimPointZ;

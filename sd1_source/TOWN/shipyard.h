@@ -4,10 +4,23 @@
 #include "TOWN.h"
 #include "ui_types.h"
 
+#define TOWN_SHIPYARD_FILENAME_CAPACITY 0x80
+#define TOWN_WELCOME_TEXT_CAPACITY 0x200
+
+enum TWN_SHIPYARD_CAPACITY
+{
+    TOWN_TEXT_CAPACITY = 0x100,
+    TOWN_SHIP_DESCRIPTION_CAPACITY = 0x200,
+    TOWN_SHIP_LIST_CAPACITY = 64,
+    TOWN_ISLAND_LINE_CAPACITY = 0x40,
+    TOWN_SHIP_NAME_CAPACITY = 0x44,
+    TOWN_SHIP_NAME_READ_CAPACITY = 0x40
+};
+
 struct TWN_SHIPYARD_WEAPON
 {
-    char m_name[0x100];
-    char m_filename[0x80];
+    char m_name[TOWN_TEXT_CAPACITY];
+    char m_filename[TOWN_SHIPYARD_FILENAME_CAPACITY];
     int m_price;
     int m_param0;
     int m_param1;
@@ -19,16 +32,6 @@ struct TWN_SHIPYARD_ALT
 {
     int weapon;
     int cost;
-};
-
-enum TWN_SHIPYARD_CAPACITY
-{
-    TOWN_TEXT_CAPACITY = 0x100,
-    TOWN_SHIP_DESCRIPTION_CAPACITY = 0x200,
-    TOWN_SHIP_LIST_CAPACITY = 64,
-    TOWN_ISLAND_LINE_CAPACITY = 0x40,
-    TOWN_SHIP_NAME_CAPACITY = 0x44,
-    TOWN_SHIP_NAME_READ_CAPACITY = 0x40
 };
 
 class TWN_SHIPYARD : public UI_WINDOW_BASE
@@ -61,7 +64,7 @@ public:
     int m_shipListShipIndex[TOWN_SHIP_LIST_CAPACITY];
     int m_islandLineCount;
     char m_islandLines[TOWN_SHIP_LIST_CAPACITY][TOWN_ISLAND_LINE_CAPACITY];
-    char m_boatWelcome[0x200];
+    char m_boatWelcome[TOWN_WELCOME_TEXT_CAPACITY];
     int m_cannonCost;
     int m_selectedWeaponChoice;
     int m_weaponChoiceCount;
@@ -109,9 +112,9 @@ public:
     RECT unk_17478;
     RECT m_rCannonRect;
     UI_2D *m_ui2d;
-    char m_buyButClassText[0x100];
-    char m_buyButSellText[0x100];
-    char m_buyButMoneyText[0x100];
+    char m_buyButClassText[TOWN_TEXT_CAPACITY];
+    char m_buyButSellText[TOWN_TEXT_CAPACITY];
+    char m_buyButMoneyText[TOWN_TEXT_CAPACITY];
     int m_hullTarget;
     int m_rigTarget;
     int m_hullBase;

@@ -14,6 +14,8 @@
 #include "ENGINE.h"
 #include "ENGINE_strings.h"
 
+#define ENGINE_SOUND_NAME_CAPACITY 40
+
 struct SOUND_VOICE
 {
     int m_volume;
@@ -35,8 +37,8 @@ struct SOUND_VOICE
 
 struct SOUND_ENTRY
 {
-    char m_name[40];
-    char m_fileName[40];
+    char m_name[ENGINE_SOUND_NAME_CAPACITY];
+    char m_fileName[ENGINE_SOUND_NAME_CAPACITY];
     int m_variantCount;
     int m_variantIndex;
     int m_dataSize;
@@ -48,7 +50,7 @@ struct SOUND_ENTRY
 struct MUSIC_ENTRY
 {
     wchar_t m_wzFileName[MAX_PATH];
-    char m_name[40];
+    char m_name[ENGINE_SOUND_NAME_CAPACITY];
     byte m_pad[2];
 };
 
@@ -94,7 +96,7 @@ public:
     IGraphBuilder *m_graph;
     dword m_unk_014;
     __int64 m_musicLength;
-    char m_musicName[40];
+    char m_musicName[ENGINE_SOUND_NAME_CAPACITY];
     byte m_musicActive;
     byte m_musicLoop;
     byte m_pad_04A[6];

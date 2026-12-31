@@ -3,6 +3,9 @@
 
 #include "d_types.h"
 
+#define IDF_FIELD_NAME_CAPACITY 0x40
+#define IDF_FIELD_VALUE_CAPACITY 0x40
+
 struct IDF_FIELD
 {
     union
@@ -10,8 +13,8 @@ struct IDF_FIELD
         dword id;
     };
 
-    char name[0x40];
-    char value[0x40];
+    char name[IDF_FIELD_NAME_CAPACITY];
+    char value[IDF_FIELD_VALUE_CAPACITY];
 };
 
 struct IDF_CACHE_ENTRY

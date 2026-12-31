@@ -13,6 +13,7 @@
 #define STATUS_OFFICER_NAME_CAPACITY 0x80
 #define STATUS_COORDINATE_PAIR_CAPACITY 2
 #define STATUS_IMAGE_STATE_COUNT 2
+#define STATUS_CREW_TEXT_CAPACITY 0x200
 
 enum STATUS_CREW_MODE
 {
@@ -86,10 +87,10 @@ public:
     int m_crewAmount;
     int m_crewValue;
     int m_crewMode;
-    char m_textCrewAvailable[0x200];
-    char m_textCrewHire[0x200];
-    char m_textCrewFire[0x200];
-    char m_textCrewPrice[0x200];
+    char m_textCrewAvailable[STATUS_CREW_TEXT_CAPACITY];
+    char m_textCrewHire[STATUS_CREW_TEXT_CAPACITY];
+    char m_textCrewFire[STATUS_CREW_TEXT_CAPACITY];
+    char m_textCrewPrice[STATUS_CREW_TEXT_CAPACITY];
     UI_2D *m_wrapper;
     RECT m_officerRowRects[STATUS_OFFICER_COUNT];
     int m_selectedOfficer;

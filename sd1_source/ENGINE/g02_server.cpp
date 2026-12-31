@@ -32,7 +32,7 @@ static void AppendTraceText(const char *text)
     ViewAs<ENGINE_ERROR_STRING>(&g_traceBuffer)->Append(text);
 }
 
-char g_traceMessageBuffer[260];
+char g_traceMessageBuffer[ENGINE_TRACE_MESSAGE_CAPACITY];
 const float g_cameraAngleSpeed = 0.001f;
 
 int SERVER::QueueMessage(const void *message)

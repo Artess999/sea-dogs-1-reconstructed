@@ -7,6 +7,8 @@
 #include "vapi.h"
 #include "service.h"
 
+#define WS_EDITSTRING_TEXT_CAPACITY 0x1000
+
 class PLAYER;
 
 class WS_EDITSTRING : public Entity
@@ -50,7 +52,7 @@ public:
     byte pad_080[0x04];
     VAPI *m_api;
     SERVICE *m_service;
-    char m_text[0x1000];
+    char m_text[WS_EDITSTRING_TEXT_CAPACITY];
     long m_scroll;
     long m_cursor;
     long m_font;

@@ -19,12 +19,19 @@
 #include "ui_window.h"
 #include "ui_globals.h"
 
+#define MENU_CURRENT_LANGUAGE_CAPACITY 0x100
+#define MENU_PATH_PREFIX_CAPACITY 0x1000
+#define MENU_SLOT_TEXT_CAPACITY 0x80
+#define MENU_SLOT_TEXT_LONG_CAPACITY 0x100
+#define MENU_SAVE_DESCRIPTION_CAPACITY 0x100
+#define MENU_WINDOW_TEXT_CAPACITY 0x200
+
 class CButton;
 
 struct MENU_UI_SLOT
 {
-    char m_text[0x80];
-    char m_text1[0x100];
+    char m_text[MENU_SLOT_TEXT_CAPACITY];
+    char m_text1[MENU_SLOT_TEXT_LONG_CAPACITY];
     int m_x;
     int m_y;
     int unk_188[2];
@@ -103,8 +110,8 @@ extern dword g_menu2dApi;
 extern dword g_menu2dApi2d;
 extern dword g_menu2dSound;
 extern byte g_blendShift;
-extern char g_currentLanguage[0x100];
-extern char g_pathPrefix[0x1000];
+extern char g_currentLanguage[MENU_CURRENT_LANGUAGE_CAPACITY];
+extern char g_pathPrefix[MENU_PATH_PREFIX_CAPACITY];
 extern char g_menuExtraDir[4];
 extern char g_creditsDir[4];
 extern char g_loadPreviewPrefix[4];

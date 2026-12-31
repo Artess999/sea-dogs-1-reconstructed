@@ -7,7 +7,7 @@
 CEdit::CEdit()
 {
     m_callback = 0;
-    m_maxLen = sizeof(m_text);
+    m_maxLen = UI_EDIT_TEXT_CAPACITY;
     m_relayout = 1;
 }
 
@@ -21,7 +21,7 @@ int CEdit::Setup(dword controlId, RECT *rect, const char *fontName, int fontSize
     m_tag = controlId;
     m_flags = 0x10;
     m_rect = *rect;
-    m_maxLen = sizeof(m_text);
+    m_maxLen = UI_EDIT_TEXT_CAPACITY;
     m_redraw = 0;
     m_cursor = 0;
     m_topLine = 0;
@@ -158,8 +158,8 @@ void CEdit::SetText(const char *text)
         return;
     m_relayout = 1;
     int length = (int)strlen(text);
-    if (length >= (int)sizeof(m_text))
-        length = sizeof(m_text) - 1;
+    if (length >= UI_EDIT_TEXT_CAPACITY)
+        length = UI_EDIT_TEXT_CAPACITY - 1;
     memset(m_text, 0, sizeof(m_text));
     strncpy(m_text, text, length);
     m_text[length] = 0;
@@ -255,9 +255,9 @@ int CEdit::InputChar(unsigned int ch)
     {
         if (m_cursor != length)
         {
-            if (m_cursor < (int)sizeof(m_text) - 1)
+            if (m_cursor < UI_EDIT_TEXT_CAPACITY - 1)
             {
-                int j = (int)sizeof(m_text) - 1;
+                int j = UI_EDIT_TEXT_CAPACITY - 1;
                 do
                 {
                     m_text[j] = m_text[j - 1];

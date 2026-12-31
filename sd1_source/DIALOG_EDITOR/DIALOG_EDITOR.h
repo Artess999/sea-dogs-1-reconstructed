@@ -8,6 +8,8 @@
 #include "service.h"
 #include "vapi.h"
 
+#define DIALOG_EDITOR_TEXT_CAPACITY 0x104
+
 class DIALOG_EDITOR : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
@@ -33,8 +35,8 @@ public:
     char pad_0AC[8];
     char m_file[MAX_PATH];
     char pad_1B8[0x208];
-    char m_captainName[0x104];
-    char m_overlordName[0x104];
+    char m_captainName[DIALOG_EDITOR_TEXT_CAPACITY];
+    char m_overlordName[DIALOG_EDITOR_TEXT_CAPACITY];
     char pad_5C8[8];
     long m_fontHeight;
     long unk_5D4;

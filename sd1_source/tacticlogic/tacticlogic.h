@@ -22,11 +22,13 @@
 #define TACTIC_SHIP_COUNT_PER_SIDE 8
 #define TACTIC_SHIP_COUNT 16
 #define TACTIC_SHIP_NAME_CAPACITY 0x40
+#define TACTIC_RESULT_NAME_CAPACITY 0x100
+#define TACTICLOGIC_UI_TEXT_CAPACITY 0x100
 
 struct TACTIC_RESULT_MESSAGE
 {
     dword unk_00[4];
-    char name[0x100];
+    char name[TACTIC_RESULT_NAME_CAPACITY];
     dword m_fortTeam;
     byte unk_114[0x1C];
     dword m_playerTeam;
@@ -79,12 +81,12 @@ public:
     byte pad_CD678[0x84];
     PLAYER *m_ship;
     byte pad_CD700[0x3FC];
-    char m_resultText[0x100];
-    char m_error1[0x100];
-    char m_error2[0x100];
+    char m_resultText[TACTICLOGIC_UI_TEXT_CAPACITY];
+    char m_error1[TACTICLOGIC_UI_TEXT_CAPACITY];
+    char m_error2[TACTICLOGIC_UI_TEXT_CAPACITY];
     long m_seaSectorId;
-    char m_missingName[0x100];
-    char m_oceanName[0x100];
+    char m_missingName[TACTICLOGIC_UI_TEXT_CAPACITY];
+    char m_oceanName[TACTICLOGIC_UI_TEXT_CAPACITY];
     dword m_showResult;
     byte pad_CE004[0x18];
     dword unk_CE01C;

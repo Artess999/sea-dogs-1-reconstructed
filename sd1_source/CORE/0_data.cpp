@@ -77,7 +77,7 @@ int g_loadingFrame;
 int g_lastLoadingTick;
 char g_pathLogic[4];
 char g_pathSub[4];
-char g_defaultSubName[64];
+char g_defaultSubName[CORE_DEFAULT_SUB_NAME_CAPACITY];
 int g_townRecordCount;
 CORE_TOWN_RECORD g_townRecords[32];
 ENGINE_CAMERA_RECORD g_townWorldBlock;

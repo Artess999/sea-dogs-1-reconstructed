@@ -39,6 +39,16 @@
 #define MAP_PATTERN_HEIGHT 15
 #define MAP_CURSOR_COUNT 8
 #define MAP_FACE_TEXTURE_COUNT 27
+#define MAP_PLAYER_ISLAND_NAME_CAPACITY 0x40
+#define MAP_ISLAND_CLASS_NAME_CAPACITY 0x40
+#define MAP_ISLAND_DISPLAY_NAME_CAPACITY 0x40
+#define MAP_ISLAND_NAME_CAPACITY 0x40
+#define MAP_ISLAND_TEXT_CAPACITY 0x200
+#define MAP_ISLAND_TOWN_CAPACITY 0x40
+#define MAP_ANCHOR_POSITION_CAPACITY 0x40
+#define MAP_MESSAGE_TEXT_CAPACITY 0x800
+#define MAP_ARMADA_LABEL_CAPACITY 0x100
+#define MAP_FLEET_LABEL_CAPACITY 0x100
 
 struct MAP_EDITBOX_LAYOUT
 {
@@ -83,7 +93,7 @@ public:
 struct MAP_PLAYER_ISLAND_ENTRY
 {
     int count;
-    char name[0x40];
+    char name[MAP_PLAYER_ISLAND_NAME_CAPACITY];
     int nation;
     byte pad_48[0x2CC];
 };
@@ -92,12 +102,12 @@ struct MAP_ISLAND_ENTRY
 {
     int active;
     int mapCell;
-    char className[0x40];
-    char displayName[0x40];
-    char name[0x40];
-    char text[0x200];
+    char className[MAP_ISLAND_CLASS_NAME_CAPACITY];
+    char displayName[MAP_ISLAND_DISPLAY_NAME_CAPACITY];
+    char name[MAP_ISLAND_NAME_CAPACITY];
+    char text[MAP_ISLAND_TEXT_CAPACITY];
     int nation;
-    char town[0x40];
+    char town[MAP_ISLAND_TOWN_CAPACITY];
     int flagX;
     int flagY;
 };
@@ -112,7 +122,7 @@ struct MAP_SPRITE_ENTRY
 
 struct MAP_ANCHOR
 {
-    char pos[0x40];
+    char pos[MAP_ANCHOR_POSITION_CAPACITY];
     int island;
 };
 
@@ -120,7 +130,7 @@ struct MAP_MESSAGE_ENTRY
 {
     int unk_0;
     int number;
-    char text[0x800];
+    char text[MAP_MESSAGE_TEXT_CAPACITY];
 };
 
 struct MAP_PATTERN_INFO
@@ -279,8 +289,8 @@ public:
     int m_pendingMessage;
     int m_crewSalary;
     int m_crewAngryFlag;
-    char m_armadaLabel[0x100];
-    char m_fleetLabel[0x100];
+    char m_armadaLabel[MAP_ARMADA_LABEL_CAPACITY];
+    char m_fleetLabel[MAP_FLEET_LABEL_CAPACITY];
     CScrollBar *m_scroll;
     MAP_EDITBOX_LAYOUT m_editLayout;
 };

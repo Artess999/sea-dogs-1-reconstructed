@@ -25,6 +25,20 @@
 #include "player_types.h"
 #include "game_codes.h"
 
+#define CORE_SCRIPT_RECORD_NAME_CAPACITY 0x40
+#define CORE_SCRIPT_RECORD_COMMAND_CAPACITY 0x40
+#define CORE_SCRIPT_RECORD_NEXT_CAPACITY 0x80
+#define CORE_ISLAND_RECORD_NAME_CAPACITY 64
+#define CORE_COORD_DATA_BYTES 0x280
+#define CORE_DEFAULT_SUB_NAME_CAPACITY 64
+#define CORE_LCORE_SLOT_NAME_CAPACITY 64
+#define CORE_MENU_NAME_CAPACITY 64
+#define CORE_SUB_NAME_CAPACITY 64
+#define CORE_MUSIC_NAME_CAPACITY 64
+#define CORE_MESSAGE_TEXT_CAPACITY 256
+#define CORE_ACTION_TEXT_CAPACITY 260
+#define CORE_SCRIPT_ARG_TEXT_CAPACITY 260
+
 class LOG;
 
 enum LCORE_MODE
@@ -163,9 +177,9 @@ public:
     dword unk_rec0;
     int m_recLength;
     void *m_recData;
-    char m_recName[0x40];
-    char m_recCommand[0x40];
-    char m_recNext[0x80];
+    char m_recName[CORE_SCRIPT_RECORD_NAME_CAPACITY];
+    char m_recCommand[CORE_SCRIPT_RECORD_COMMAND_CAPACITY];
+    char m_recNext[CORE_SCRIPT_RECORD_NEXT_CAPACITY];
     int m_currentRecord;
     char m_basePath[MAX_PATH];
     char m_fileName[MAX_PATH];
@@ -203,7 +217,7 @@ public:
     PLAYER **m_players;
     int m_playerCount;
     int m_logEnabled;
-    char m_text[260];
+    char m_text[CORE_ACTION_TEXT_CAPACITY];
     int m_window;
     int m_interfaceValue;
     CORE_DIALOG m_dialog;
@@ -214,7 +228,7 @@ extern KEY_TABLE g_controls;
 
 struct SCRIPT_ARG_SLOT
 {
-    char text[260];
+    char text[CORE_SCRIPT_ARG_TEXT_CAPACITY];
     int type;
 };
 
@@ -228,7 +242,7 @@ extern char NewFileName[MAX_PATH];
 
 struct CORE_ISLAND_RECORD
 {
-    char name[64];
+    char name[CORE_ISLAND_RECORD_NAME_CAPACITY];
     int nation;
     byte unk[720];
 };
@@ -279,7 +293,7 @@ struct CORE_CORE_TABLE
     int unk_04;
     CORE_CHAR_RECORD chars[32];
     ENGINE_CAMERA_RECORD world;
-    byte coordData[0x280];
+    byte coordData[CORE_COORD_DATA_BYTES];
     byte pad_1FE9[3];
     int hasCoordData;
 };
@@ -300,14 +314,14 @@ extern int g_loadingFrame;
 extern int g_lastLoadingTick;
 extern char g_pathLogic[4];
 extern char g_pathSub[4];
-extern char g_defaultSubName[64];
+extern char g_defaultSubName[CORE_DEFAULT_SUB_NAME_CAPACITY];
 
 struct LCORE_SLOT
 {
     int handle;
     int window;
     VAPI *iface;
-    char name[64];
+    char name[CORE_LCORE_SLOT_NAME_CAPACITY];
 };
 
 class LCORE : public Entity, public ENTITY_BASE_FIELDS
@@ -371,9 +385,9 @@ public:
     LCORE_SLOT m_slots[3];
     int m_mode;
     int m_state;
-    char m_menuName[64];
-    char m_subName[64];
-    char m_musicName[64];
+    char m_menuName[CORE_MENU_NAME_CAPACITY];
+    char m_subName[CORE_SUB_NAME_CAPACITY];
+    char m_musicName[CORE_MUSIC_NAME_CAPACITY];
     byte unk_2E8;
     byte unk_2E9[0x3F];
     int m_dialogWindow;
@@ -387,8 +401,8 @@ public:
     int m_questAdvanced;
     int m_questCheckPending;
     int m_screenTexture;
-    char m_message[256];
-    char m_pendingMessage[256];
+    char m_message[CORE_MESSAGE_TEXT_CAPACITY];
+    char m_pendingMessage[CORE_MESSAGE_TEXT_CAPACITY];
     int m_messageFlags;
     int m_pendingMessageFlags;
     int m_messageTimer;

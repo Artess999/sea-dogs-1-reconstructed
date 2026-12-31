@@ -4,10 +4,19 @@
 #include "d_types.h"
 #include "game_vector.h"
 
+#define GAME_RECORD_NAME_CAPACITY 0x40
+#define GAME_RECORD_FILENAME_CAPACITY 0x40
+#define GAME_RECORD_TEXT_CAPACITY 0x40
+#define GAME_NATION_MUSIC_CAPACITY 0x4C
+#define GAME_ITEM_NAME_CAPACITY 0x44
+#define GAME_RECORD_DESCRIPTION_CAPACITY 0x40
+#define GAME_RECORD_CLASS_NAME_CAPACITY 0x40
+#define GAME_GOODS_DESCRIPTION_CAPACITY 0x200
+
 struct GAME_SHIP
 {
     int m_class;
-    char m_type[0x40];
+    char m_type[GAME_RECORD_NAME_CAPACITY];
     int m_capacity;
     int m_maxcrew;
     int m_mincrew;
@@ -24,14 +33,14 @@ struct GAME_SHIP
     int m_cannonstotal;
     int m_buyprice;
     int m_sellprice;
-    char m_filename[0x40];
+    char m_filename[GAME_RECORD_FILENAME_CAPACITY];
     int m_nameId;
     int m_weaponType;
 };
 
 struct GAME_CANNON
 {
-    char m_name[0x40];
+    char m_name[GAME_RECORD_NAME_CAPACITY];
     int m_firerange;
     float m_damage;
     int m_reloadtime;
@@ -39,54 +48,54 @@ struct GAME_CANNON
     int m_price;
     int unk_54;
     int m_params[5];
-    char m_filename[0x40];
+    char m_filename[GAME_RECORD_FILENAME_CAPACITY];
 };
 
 struct GAME_NATION
 {
-    char m_name[0x40];
-    char m_filename[0x40];
-    char m_text[0x40];
-    char m_music[0x4C];
+    char m_name[GAME_RECORD_NAME_CAPACITY];
+    char m_filename[GAME_RECORD_FILENAME_CAPACITY];
+    char m_text[GAME_RECORD_TEXT_CAPACITY];
+    char m_music[GAME_NATION_MUSIC_CAPACITY];
 };
 
 struct GAME_OFFICER
 {
-    char m_name[0x40];
+    char m_name[GAME_RECORD_NAME_CAPACITY];
     int m_class;
     int m_shipclass;
     int m_gradation;
     int m_min;
     int m_max;
-    char m_text[0x40];
-    char m_noExitsText[0x40];
-    char m_filename[0x40];
+    char m_text[GAME_RECORD_TEXT_CAPACITY];
+    char m_noExitsText[GAME_RECORD_TEXT_CAPACITY];
+    char m_filename[GAME_RECORD_FILENAME_CAPACITY];
     int m_salary;
 };
 
 struct GAME_ITEM
 {
-    char m_name[0x44];
-    char m_filename[0x40];
-    char m_description[0x40];
+    char m_name[GAME_ITEM_NAME_CAPACITY];
+    char m_filename[GAME_RECORD_FILENAME_CAPACITY];
+    char m_description[GAME_RECORD_DESCRIPTION_CAPACITY];
 };
 
 struct GAME_SKILL
 {
-    char m_name[0x40];
+    char m_name[GAME_RECORD_NAME_CAPACITY];
     int m_upgradePerPoint;
-    char m_filename[0x40];
+    char m_filename[GAME_RECORD_FILENAME_CAPACITY];
     int m_minValue;
     int m_maxValue;
-    char m_text[0x40];
+    char m_text[GAME_RECORD_TEXT_CAPACITY];
 };
 
 struct GAME_ISLAND
 {
-    char m_class[0x40];
-    char m_name[0x40];
-    char m_town[0x40];
-    char m_tradeName[0x40];
+    char m_class[GAME_RECORD_CLASS_NAME_CAPACITY];
+    char m_name[GAME_RECORD_NAME_CAPACITY];
+    char m_town[GAME_RECORD_NAME_CAPACITY];
+    char m_tradeName[GAME_RECORD_NAME_CAPACITY];
     int m_nation;
     int m_mapCell;
     int m_type[3];
@@ -96,7 +105,7 @@ struct GAME_ISLAND
 
 struct GAME_GOODS
 {
-    char m_name[0x40];
+    char m_name[GAME_RECORD_NAME_CAPACITY];
     int m_sellPrice;
     int m_buyPrice;
     int m_unk_48;
@@ -108,7 +117,7 @@ struct GAME_GOODS
     };
 
     int m_unk_50;
-    char m_description[0x200];
+    char m_description[GAME_GOODS_DESCRIPTION_CAPACITY];
     int m_params[5];
     int m_unk_268[5];
     int m_weight;

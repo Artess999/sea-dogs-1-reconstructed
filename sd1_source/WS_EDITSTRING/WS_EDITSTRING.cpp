@@ -57,7 +57,7 @@ BOOL WS_EDITSTRING::Init(void *api)
 
     memset(m_text, 0, sizeof(m_text));
 
-    m_limit = sizeof(m_text);
+    m_limit = WS_EDITSTRING_TEXT_CAPACITY;
 
     g_widget = (ENGINE_FONT_DATA *)m_api->GetFont(0);
 
@@ -193,7 +193,7 @@ long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
             m_limit = (long)cursor.PeekWord();
 
             if (m_limit < 0)
-                m_limit = sizeof(m_text);
+                m_limit = WS_EDITSTRING_TEXT_CAPACITY;
 
             return 0;
 
@@ -352,9 +352,9 @@ void WS_EDITSTRING::InsertChar(dword ch)
 
     if (m_cursor != length)
     {
-        if (m_cursor < (long)sizeof(m_text) - 1)
+        if (m_cursor < WS_EDITSTRING_TEXT_CAPACITY - 1)
         {
-            for (long textIndex = (long)sizeof(m_text) - 1; textIndex > m_cursor; --textIndex)
+            for (long textIndex = WS_EDITSTRING_TEXT_CAPACITY - 1; textIndex > m_cursor; --textIndex)
                 m_text[textIndex] = m_text[textIndex - 1];
         }
 

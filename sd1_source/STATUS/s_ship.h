@@ -3,6 +3,11 @@
 
 #include "STATUS.h"
 
+#define STATUS_WEAPON_TEXT_CAPACITY 0x180
+#define STATUS_SHIP_TYPE_NAME_CAPACITY 0x40
+#define STATUS_SHIP_TEXT_CAPACITY 0x100
+#define STATUS_SHIP_BUY_BUTTON_TEXT_CAPACITY 0x208
+
 int __fastcall STATUS_FindShipIndex(PLAYER *player);
 int __fastcall STATUS_CalcCargoWeight(PLAYER *player);
 void __fastcall STATUS_ScaleRect(RECT *rect);
@@ -11,7 +16,7 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel);
 
 struct STATUS_WEAPON_INFO
 {
-    char m_text[0x180];
+    char m_text[STATUS_WEAPON_TEXT_CAPACITY];
     int m_price;
     int m_param0;
     int m_param1;
@@ -21,7 +26,7 @@ struct STATUS_WEAPON_INFO
 
 struct STATUS_SHIP_TYPE_ENTRY
 {
-    char m_name[0x40];
+    char m_name[STATUS_SHIP_TYPE_NAME_CAPACITY];
     int unk_40;
 };
 
@@ -54,8 +59,8 @@ public:
     static void __fastcall EditHelpCallback(CEdit *e, char *Temp);
     static void __fastcall EditShipNameCallback(CEdit *e, char *Temp);
 
-    char m_textGold[0x100];
-    char m_textLeaking[0x100];
+    char m_textGold[STATUS_SHIP_TEXT_CAPACITY];
+    char m_textLeaking[STATUS_SHIP_TEXT_CAPACITY];
     char m_shipDesc[STATUS_SHIP_LIST_CAPACITY][STATUS_SHIP_DESCRIPTION_CAPACITY];
     STATUS_ITEM_DESC m_buttons[64];
     STATUS_ITEM_DESC m_titles[64];
@@ -78,11 +83,11 @@ public:
     CEdit *m_editCannon;
     CEdit *m_editShipDesc;
     CEdit *m_editShipTypeName;
-    char m_hullRepairText0[0x100];
-    char m_hullRepairText1[0x100];
-    char m_rigRepairText0[0x100];
-    char m_rigRepairText1[0x100];
-    char m_textHP[0x100];
+    char m_hullRepairText0[STATUS_SHIP_TEXT_CAPACITY];
+    char m_hullRepairText1[STATUS_SHIP_TEXT_CAPACITY];
+    char m_rigRepairText0[STATUS_SHIP_TEXT_CAPACITY];
+    char m_rigRepairText1[STATUS_SHIP_TEXT_CAPACITY];
+    char m_textHP[STATUS_SHIP_TEXT_CAPACITY];
     int unk_18194;
     int unk_18198;
     int unk_1819C;
@@ -120,7 +125,7 @@ public:
     RECT m_shipSpriteRect;
     RECT m_cannonRect;
     UI_2D *m_wrapper;
-    char m_buyButClass[0x208];
+    char m_buyButClass[STATUS_SHIP_BUY_BUTTON_TEXT_CAPACITY];
     int m_hullPercent;
     int m_rigPercent;
     byte pad_1AB38[0x0C];

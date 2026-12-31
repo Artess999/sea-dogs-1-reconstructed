@@ -9,6 +9,7 @@
 #define RANSACK_TYPE_FORMAT_COUNT 10
 #define RANSACK_TYPE_FORMAT_CAPACITY 0x100
 #define RANSACK_ITEM_CAPACITY 32
+#define RANSACK_TRANSFER_FORMAT_CAPACITY 0x200
 
 class RansackTransfer : public UI_WINDOW_BASE
 {
@@ -61,9 +62,9 @@ public:
     int unk_E89C;
     int m_prevHover;
     int m_hover;
-    char m_moneyFormat[0x200];
-    char m_itemFormat[0x200];
-    char m_moreItemFormat[0x200];
+    char m_moneyFormat[RANSACK_TRANSFER_FORMAT_CAPACITY];
+    char m_itemFormat[RANSACK_TRANSFER_FORMAT_CAPACITY];
+    char m_moreItemFormat[RANSACK_TRANSFER_FORMAT_CAPACITY];
     byte unk_EEA8[0x100];
     char m_typeFormats[RANSACK_TYPE_FORMAT_COUNT][RANSACK_TYPE_FORMAT_CAPACITY];
     UI_EDITBOX_LAYOUT m_scrollLayout;

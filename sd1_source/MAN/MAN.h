@@ -21,6 +21,9 @@
 
 #define MAN_SOUND_SLOT_COUNT 12
 #define MAN_SOUND_NAME_CAPACITY 0x50
+#define MAN_ACTION_NAME_CAPACITY 0x18
+#define MAN_MODEL_FILENAME_CAPACITY 0x50
+#define MAN_ACTIONS_PATH_CAPACITY 0x34
 
 enum MAN_CONTROL_GROUP
 {
@@ -50,7 +53,7 @@ public:
 
 struct MAN_ACTION
 {
-    char name[0x18];
+    char name[MAN_ACTION_NAME_CAPACITY];
     int start_action;
     int end_action;
     int unk_20;
@@ -179,8 +182,8 @@ public:
     byte pad_22D90[0x0C];
     dword unk_22D9C;
     dword unk_22DA0;
-    char m_soundFileName[0x50];
-    char m_modelFileName[0x50];
+    char m_soundFileName[MAN_SOUND_NAME_CAPACITY];
+    char m_modelFileName[MAN_MODEL_FILENAME_CAPACITY];
     dword m_sab1Count;
     dword m_sab2Count;
     dword m_forwardKeyDown;
@@ -196,7 +199,7 @@ public:
     float m_angleOffset;
     dword m_controlsLocked;
     dword m_scriptedRotation;
-    char m_actionsPath[0x34];
+    char m_actionsPath[MAN_ACTIONS_PATH_CAPACITY];
     dword m_rotateLeftKey;
     dword m_rotateRightKey;
     byte pad_22ED8[8];
@@ -211,7 +214,7 @@ public:
     dword m_walkBackLatched;
     dword m_idleTime;
     byte pad_22F08[0x14];
-    char m_soundName[0x50];
+    char m_soundName[MAN_SOUND_NAME_CAPACITY];
     char m_sndNames[MAN_SOUND_SLOT_COUNT][MAN_SOUND_NAME_CAPACITY];
     dword m_collisionBlocked;
     float m_lastLookDelta;

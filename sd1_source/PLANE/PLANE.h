@@ -16,6 +16,9 @@
 #include "sound_api.h"
 #include "NAVIGATOR/NAVIGATOR.h"
 
+#define PLANE_CANNON_NAME_CAPACITY 64
+#define PLANE_AMMO_NAME_CAPACITY 64
+
 enum PLANE_ORDER_DATA_CODE
 {
     PLANE_ORDER_DATA_MOVE = 12
@@ -34,7 +37,7 @@ struct PLANE_ENTITY : GAME_ENTITY
 struct PLANE_CANNON
 {
     int m_id;
-    char m_name[64];
+    char m_name[PLANE_CANNON_NAME_CAPACITY];
     int m_reloadTime;
     float m_fireRange;
     int m_damage;
@@ -43,7 +46,7 @@ struct PLANE_CANNON
 struct PLANE_AMMO
 {
     int m_id;
-    char m_name[64];
+    char m_name[PLANE_AMMO_NAME_CAPACITY];
     float m_rangeMod;
     float m_damageMod;
     float m_maxRange;

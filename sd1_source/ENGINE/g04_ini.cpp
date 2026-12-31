@@ -3,6 +3,8 @@
 #include <string.h>
 #include "g04_common.h"
 
+#define ENGINE_INI_TEXT_CAPACITY 260
+
 int ENGINE_INI_NAME::Parse(ENGINE_CONFIG *config)
 {
     if (config == 0)
@@ -28,7 +30,7 @@ int ENGINE_INI_NAME::Parse(ENGINE_CONFIG *config)
 
     for (int line = 0; line < 17; ++line)
     {
-        char text[260];
+        char text[ENGINE_INI_TEXT_CAPACITY];
         memset(text, 0, sizeof(text));
         int length = 0;
         char ch;
@@ -207,7 +209,7 @@ int ENGINE_INI_NAME::Save(ENGINE_CONFIG *config)
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
 
-    char buffer[260];
+    char buffer[ENGINE_INI_TEXT_CAPACITY];
     for (int i = 0; i < (int)(sizeof(g_iniKeyNames) / sizeof(g_iniKeyNames[0])); ++i)
     {
         DWORD written;

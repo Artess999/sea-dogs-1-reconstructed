@@ -24,9 +24,11 @@ union TWN_WORD_FLOAT
 
 #include "idf_reader.h"
 
+#define TWN_ACTION_NAME_CAPACITY 24
+
 struct TWN_ACTION
 {
-    char name[24];
+    char name[TWN_ACTION_NAME_CAPACITY];
     int start_action;
     int end_action;
     int unk_20;

@@ -25,6 +25,9 @@
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "game_codes.h"
 
+#define BOARDING_CREW_TEXT_CAPACITY 0x10
+#define BOARDING_ACTION_NAME_CAPACITY 0x20
+
 struct BRD_POINT
 {
     int x;
@@ -161,9 +164,9 @@ public:
     TEXTURED_FACE m_healthFaces[4];
     TEXTURED_FACE m_powerFaces[4];
     TEXTURED_FACE m_energyFaces[4];
-    char m_crewText[0x10];
+    char m_crewText[BOARDING_CREW_TEXT_CAPACITY];
     RECT_F m_crewRect;
-    char m_maxCrewText[0x10];
+    char m_maxCrewText[BOARDING_CREW_TEXT_CAPACITY];
     RECT_F m_maxCrewRect;
     byte m_isLeft;
     byte pad_2E1[3];
@@ -391,8 +394,8 @@ public:
     int m_lightTimer;
     byte m_fort;
     byte m_movieStarted;
-    char m_movieAction[0x20];
-    char m_endAction[0x20];
+    char m_movieAction[BOARDING_ACTION_NAME_CAPACITY];
+    char m_endAction[BOARDING_ACTION_NAME_CAPACITY];
     char pad_83E[2];
     int m_ratio;
     long m_texShader;

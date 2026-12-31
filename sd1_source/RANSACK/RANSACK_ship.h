@@ -4,6 +4,13 @@
 #include "RANSACK.h"
 #include "RANSACK_win.h"
 
+#define RANSACK_STAT_TEXT_CAPACITY 0x100
+#define RANSACK_STAT_FONT_CAPACITY 0x40
+#define RANSACK_TITLE_TEXT_CAPACITY 0x100
+#define RANSACK_TITLE_FONT_CAPACITY 0x80
+#define RANSACK_SHIP_TEXT_CAPACITY 0x100
+#define RANSACK_ACTION_FORMAT_CAPACITY 0x300
+
 struct RANSACK_NOTIFY_EVENT
 {
     dword id;
@@ -14,11 +21,11 @@ struct RANSACK_NOTIFY_EVENT
 
 struct RANSACK_STAT_TEXT
 {
-    char m_text[0x100];
+    char m_text[RANSACK_STAT_TEXT_CAPACITY];
     RECT m_rect;
     int m_x;
     int m_y;
-    char m_fontName[0x40];
+    char m_fontName[RANSACK_STAT_FONT_CAPACITY];
     int m_fontSize;
     dword m_flags;
     byte pad_160[0x10];
@@ -27,8 +34,8 @@ struct RANSACK_STAT_TEXT
 
 struct RANSACK_TITLE_DESC
 {
-    char m_text[0x100];
-    char m_fontName[0x80];
+    char m_text[RANSACK_TITLE_TEXT_CAPACITY];
+    char m_fontName[RANSACK_TITLE_FONT_CAPACITY];
     int m_x;
     int m_y;
     byte pad_188[8];
@@ -64,8 +71,8 @@ public:
     int SwapShips();
 
     VAPI *m_host;
-    char m_goldText[0x100];
-    char m_getShipButtonText[0x100];
+    char m_goldText[RANSACK_SHIP_TEXT_CAPACITY];
+    char m_getShipButtonText[RANSACK_SHIP_TEXT_CAPACITY];
     char m_shipDescriptions[RANSACK_SHIP_LIST_CAPACITY][RANSACK_SHIP_DESCRIPTION_CAPACITY];
     UI_DIALOG_SLOT m_buttonSlots[9];
     RANSACK_TITLE_DESC m_titleDescs[64];
@@ -90,18 +97,18 @@ public:
     int m_shipCountPlus3;
     byte unk_118A0[4];
     RANSACK_STAT_TEXT m_statTexts[21];
-    char m_hullRepair0Text[0x100];
-    char m_hullRepair1Text[0x100];
-    char m_rigRepair0Text[0x100];
-    char m_rigRepair1Text[0x100];
-    char m_changeButtonText[0x100];
-    char m_prizeButtonText[0x100];
+    char m_hullRepair0Text[RANSACK_SHIP_TEXT_CAPACITY];
+    char m_hullRepair1Text[RANSACK_SHIP_TEXT_CAPACITY];
+    char m_rigRepair0Text[RANSACK_SHIP_TEXT_CAPACITY];
+    char m_rigRepair1Text[RANSACK_SHIP_TEXT_CAPACITY];
+    char m_changeButtonText[RANSACK_SHIP_TEXT_CAPACITY];
+    char m_prizeButtonText[RANSACK_SHIP_TEXT_CAPACITY];
     int m_takePrizeFlag;
     RECT m_shipRect;
     byte unk_13D3C[0x10];
     RECT m_shipSpriteRect;
     UI_2D *m_ui2d;
-    char m_actionFormat[0x300];
+    char m_actionFormat[RANSACK_ACTION_FORMAT_CAPACITY];
     POINT m_prevPos;
     POINT m_curPos;
     byte unk_14070[0x14];

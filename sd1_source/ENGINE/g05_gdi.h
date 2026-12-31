@@ -15,6 +15,9 @@
 #include "ENGINE_strings.h"
 #include "ENGINE_SERVER_TYPES.h"
 
+#define ENGINE_TEXT_FORMAT_BUFFER_CAPACITY 256
+#define ENGINE_FONT_FACE_KEY_CAPACITY 0x100
+
 struct ENGINE_SPRITE_INSTANCE
 {
     dword m_unk_00;
@@ -81,7 +84,7 @@ public:
     ENGINE_GDRAW_VERTEX m_vertices[6];
     RECT m_glyphRectTemp;
     byte m_unk_2928[0x20];
-    char m_faceKey[0x100];
+    char m_faceKey[ENGINE_FONT_FACE_KEY_CAPACITY];
     ENGINE_GDIFONT_UV m_uv;
     dword m_unk_2A58;
     dword m_unk_2A5C;
@@ -95,7 +98,7 @@ public:
 extern ENGINE_FONT_MANAGER g_fontManager;
 
 extern ENGINE_RENDER_CACHE g_renderCache;
-extern char g_textFormatBuffer[256];
+extern char g_textFormatBuffer[ENGINE_TEXT_FORMAT_BUFFER_CAPACITY];
 
 void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE *font, int x, int y, const char *format, ...);
 

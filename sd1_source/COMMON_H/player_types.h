@@ -9,6 +9,17 @@
 #define PLAYER_GOODS_CAPACITY 128
 #define PLAYER_ITEM_CAPACITY 128
 #define PLAYER_GOODS_NAME_CAPACITY 32
+#define PLAYER_LOCATION_NAME_CAPACITY 64
+#define PLAYER_PROFILE_TITLE_CAPACITY 0x20
+#define PLAYER_PROFILE_NAME_CAPACITY 0x20
+#define PLAYER_PROFILE_MODEL_CAPACITY 0x20
+#define PLAYER_PROFILE_SHIP_NAME_CAPACITY 0x20
+#define PLAYER_PROFILE_DIALOG_FILE_CAPACITY 0x20
+#define PLAYER_PROFILE_SPEECH_CAPACITY 0x20
+#define PLAYER_SHIP_NAME_CAPACITY 0x20
+#define PLAYER_SHIP_MODEL_CAPACITY 0x20
+#define PLAYER_SHIP_AMMO_NAME_CAPACITY 0x20
+#define PLAYER_HEADER_NAME_CAPACITY 32
 
 class PLAYER;
 
@@ -27,15 +38,15 @@ enum PLAYER_LOCATION_TYPE
 
 struct PLAYER_LOCATION
 {
-    char m_name[64];
+    char m_name[PLAYER_LOCATION_NAME_CAPACITY];
     int m_type;
     int m_extra;
 };
 
 struct PLAYER_PROFILE
 {
-    char m_title[0x20];
-    char m_name[0x20];
+    char m_title[PLAYER_PROFILE_TITLE_CAPACITY];
+    char m_name[PLAYER_PROFILE_NAME_CAPACITY];
     int m_unk_1B8;
     int m_nodeHandle;
     int m_unk_1C0;
@@ -49,10 +60,10 @@ struct PLAYER_PROFILE
     int m_originalNation;
     int m_freeSkillPoints;
     int m_flags;
-    char m_model[0x20];
-    char m_shipName[0x20];
-    char m_dialogFile[0x20];
-    char m_speech[0x20];
+    char m_model[PLAYER_PROFILE_MODEL_CAPACITY];
+    char m_shipName[PLAYER_PROFILE_SHIP_NAME_CAPACITY];
+    char m_dialogFile[PLAYER_PROFILE_DIALOG_FILE_CAPACITY];
+    char m_speech[PLAYER_PROFILE_SPEECH_CAPACITY];
     PLAYER_LOCATION m_location;
 };
 
@@ -80,8 +91,8 @@ struct PLAYER_SHIP_SKILLS
 struct PLAYER_SHIP
 {
     byte m_unk_4D4[4];
-    char m_shipName[0x20];
-    char m_model[0x20];
+    char m_shipName[PLAYER_SHIP_NAME_CAPACITY];
+    char m_model[PLAYER_SHIP_MODEL_CAPACITY];
     int m_hullMax;
     int m_hullCur;
     float m_hullRatio;
@@ -92,7 +103,7 @@ struct PLAYER_SHIP
 
     union
     {
-        char m_ammoName[0x20];
+        char m_ammoName[PLAYER_SHIP_AMMO_NAME_CAPACITY];
         dword m_cannonType;
     };
 
@@ -287,7 +298,7 @@ struct PLAYER_SAVE
 struct PLAYER_HEADER
 {
     PLAYER *pointer;
-    char name[32];
+    char name[PLAYER_HEADER_NAME_CAPACITY];
 };
 
 #endif

@@ -27,11 +27,15 @@
 #define TACTIC_FORT_COUNT 64
 #define TACTIC_NATION_CAPACITY 16
 #define TACTIC_NATION_NAME_CAPACITY 0x40
+#define TACTIC_SAVE_ISLAND_CLASS_CAPACITY 0x100
+#define TACTIC_FORT_NAME_CAPACITY 0x40
+#define TACTIC_FORT_CLASS_NAME_CAPACITY 0x40
+#define TACTIC_SELECTED_NAME_CAPACITY 0x100
 
 struct TACTIC_FORT
 {
-    char name[0x40];
-    char className[0x40];
+    char name[TACTIC_FORT_NAME_CAPACITY];
+    char className[TACTIC_FORT_CLASS_NAME_CAPACITY];
     int nation;
 };
 
@@ -41,7 +45,7 @@ struct TACTIC_SAVE_BLOCK
     dword wind;
     dword time;
     dword weather;
-    char islandClass[0x100];
+    char islandClass[TACTIC_SAVE_ISLAND_CLASS_CAPACITY];
     dword fortNation;
     float ourX;
     float ourY;
@@ -139,7 +143,7 @@ public:
     int m_fortCount;
     int m_nationCount;
     int m_selectedShipIndex;
-    char m_selectedName[0x100];
+    char m_selectedName[TACTIC_SELECTED_NAME_CAPACITY];
     TACTIC_FORT m_forts[TACTIC_FORT_COUNT];
     char m_nations[TACTIC_NATION_CAPACITY][TACTIC_NATION_NAME_CAPACITY];
     char m_tacticName[MAX_PATH];

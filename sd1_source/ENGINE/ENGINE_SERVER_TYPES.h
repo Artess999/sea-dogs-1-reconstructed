@@ -31,6 +31,13 @@ class PLAYER;
 #define ENGINE_LAYER_LIST_CAPACITY 0x400
 #define ENGINE_GAMMA_RAMP_ENTRIES 0x4000
 #define ENGINE_SCREEN_SAVE_CAPACITY 0x800
+#define ENGINE_MESSAGE_DATA_CAPACITY 0x3FF0
+#define ENGINE_SERVER_NAME_CAPACITY 0x20
+#define ENGINE_CORE_NAME_CAPACITY 0x20
+#define ENGINE_GEOM_FILENAME_CAPACITY 256
+#define ENGINE_INI_FILENAME_CAPACITY 0x108
+#define ENGINE_MCI_ERROR_TEXT_CAPACITY 0x100
+#define ENGINE_TEXTURE_NAME_CAPACITY 256
 
 class ENGINE_BASE
 {
@@ -180,20 +187,20 @@ struct SERVER_LAYER
 {
     dword unk_00;
     byte unk_04[0x10];
-    char name[0x20];
+    char name[ENGINE_SERVER_NAME_CAPACITY];
 };
 
 struct SERVER_MODULE
 {
     HMODULE hModule;
     void *(*createProc)(int);
-    char name[0x20];
+    char name[ENGINE_SERVER_NAME_CAPACITY];
     dword refCount;
 };
 
 struct SERVER_DATA
 {
-    char name[0x20];
+    char name[ENGINE_SERVER_NAME_CAPACITY];
     int refCount;
 };
 
@@ -203,7 +210,7 @@ struct ENGINE_MESSAGE_BUFFER
     dword m_message;
     dword m_destination;
     dword m_source;
-    byte m_data[0x3FF0];
+    byte m_data[ENGINE_MESSAGE_DATA_CAPACITY];
 };
 
 class SERVER_MOVIE_API_BASE
@@ -255,7 +262,7 @@ public:
 
     int m_moduleCount;
     int m_dataCount;
-    char m_coreName[0x20];
+    char m_coreName[ENGINE_CORE_NAME_CAPACITY];
 
     ENGINE_ENTITY *m_coreModule;
 
@@ -628,7 +635,7 @@ struct ENGINE_GEOM_RECORD
     int m_lodCount;
     ENGINE_GEOM_LOD *m_lods[4];
     ENGINE_GEOM_BSP m_bsp;
-    char m_fileName[256];
+    char m_fileName[ENGINE_GEOM_FILENAME_CAPACITY];
 };
 
 struct GeometryMesh;
@@ -675,7 +682,7 @@ public:
     int Parse(ENGINE_CONFIG *config);
     int Save(ENGINE_CONFIG *config);
 
-    char m_fileName[0x108];
+    char m_fileName[ENGINE_INI_FILENAME_CAPACITY];
 };
 
 class ENGINE_MCI_VIDEO
@@ -696,7 +703,7 @@ public:
     MCI_ANIM_RECT_PARMS m_rect;
     MCI_BREAK_PARMS m_break;
     HWND m_hwnd;
-    char m_errorText[0x100];
+    char m_errorText[ENGINE_MCI_ERROR_TEXT_CAPACITY];
     byte m_pad_15C[4];
 };
 
@@ -992,7 +999,7 @@ struct ENGINE_TEXTURE_DATA
 
 struct ENGINE_TEXTURE_ENTRY
 {
-    char m_name[256];
+    char m_name[ENGINE_TEXTURE_NAME_CAPACITY];
     int m_width;
     int m_height;
     int m_usage;

@@ -3,9 +3,11 @@
 #include "XWINDOWS.h"
 #include "message_cursor.h"
 
+#define XWINDOWS_WINDOW_NAME_CAPACITY 260
+
 static char *g_widgetNames[] = {"ws_background", "ws_list"};
 
-char g_windowName[260];
+char g_windowName[XWINDOWS_WINDOW_NAME_CAPACITY];
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {

@@ -30,6 +30,9 @@
 #include "ship_entity.h"
 #include "game_codes.h"
 
+#define SHIP_DEF_NAME_CAPACITY 0x100
+#define SHIP_DEF_ERROR_CAPACITY 256
+
 struct MESSAGE_DATE_PAYLOAD
 {
     dword m_reserved;
@@ -97,7 +100,7 @@ struct SHIP_DEF_RECORD
     dword m_index;
     dword m_type;
     dword m_subtype;
-    char m_name[0x100];
+    char m_name[SHIP_DEF_NAME_CAPACITY];
     SHIP_DEF_VALUE m_values[6];
     int m_parent;
 };
@@ -140,7 +143,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name);
 #include "SHIP_data.h"
 
 extern int g_waveOffsetRaw;
-extern char g_defErrorBuffer[256];
+extern char g_defErrorBuffer[SHIP_DEF_ERROR_CAPACITY];
 extern char g_defaultEnemyName[4];
 extern char g_defaultEntityName[4];
 extern char g_controlsBuffer[4];

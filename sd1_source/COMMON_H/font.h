@@ -4,6 +4,8 @@
 #include <windows.h>
 #include "d_types.h"
 
+#define FONT_FACE_NAME_CAPACITY 0x100
+
 class VAPI;
 class API2D;
 
@@ -27,7 +29,7 @@ struct FONT_ENTRY
         };
     };
 
-    char faceName[0x100];
+    char faceName[FONT_FACE_NAME_CAPACITY];
     int bold;
     HFONT font;
     FONT_GLYPH glyphs[251];

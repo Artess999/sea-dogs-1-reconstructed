@@ -9,6 +9,10 @@
 
 #define SHIP_GOODS_COUNT 128
 #define SHIP_GOODS_NAME_CAPACITY 128
+#define SHIP_STATE_ENEMY_NAME_CAPACITY 0x20
+#define SHIP_STATE_ENTITY_NAME_CAPACITY 0x20
+#define SHIP_TEXT_CAPACITY 0x100
+#define SHIP_FORMAT_BUFFER_CAPACITY 0x204
 
 class PLAYER;
 class LOCALIZED_PATH;
@@ -45,8 +49,8 @@ struct SHIP_STATE
     CVECTOR m_sinkAngVel;
     CVECTOR m_navTarget;
     dword m_entityId;
-    char m_enemyName[0x20];
-    char m_entityName[0x20];
+    char m_enemyName[SHIP_STATE_ENEMY_NAME_CAPACITY];
+    char m_entityName[SHIP_STATE_ENTITY_NAME_CAPACITY];
 };
 
 class SHIP_MID : public GAME_ENTITY
@@ -86,11 +90,11 @@ public:
 
     SHIP_STATE m_state;
     LOCALIZED_PATH *m_path;
-    char m_textHoldFull[0x100];
-    char m_textYouGot[0x100];
-    char m_textDestroy[0x100];
-    char m_textExp[0x100];
-    char m_textCritical[0x100];
+    char m_textHoldFull[SHIP_TEXT_CAPACITY];
+    char m_textYouGot[SHIP_TEXT_CAPACITY];
+    char m_textDestroy[SHIP_TEXT_CAPACITY];
+    char m_textExp[SHIP_TEXT_CAPACITY];
+    char m_textCritical[SHIP_TEXT_CAPACITY];
     char m_goodsNames[SHIP_GOODS_COUNT][SHIP_GOODS_NAME_CAPACITY];
     float m_stormStrength;
     float m_stormRemaining;
@@ -139,7 +143,7 @@ public:
     byte m_steerLeft;
     byte unk_48CA[2];
     dword m_spawnSettleCounter;
-    char m_formatBuffer[0x204];
+    char m_formatBuffer[SHIP_FORMAT_BUFFER_CAPACITY];
     SHIP_ENTRY *m_entries;
     int m_entryCount;
     int m_cannonId;

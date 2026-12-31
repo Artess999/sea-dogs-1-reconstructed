@@ -11,6 +11,8 @@
 #include "vapi.h"
 #include "service.h"
 
+#define DEMOLOGIC_RECORD_NAME_CAPACITY 0x40
+
 enum DEMO_RECORD_TYPE
 {
     DEMO_RECORD_MODEL = 0,
@@ -22,7 +24,7 @@ enum DEMO_RECORD_TYPE
 struct DEMOLOGIC_RECORD
 {
     dword type;
-    char name[0x40];
+    char name[DEMOLOGIC_RECORD_NAME_CAPACITY];
     float values[6];
     byte pad_05C[0x0C];
     byte flag;

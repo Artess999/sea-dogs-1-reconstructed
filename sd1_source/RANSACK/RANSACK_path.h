@@ -3,6 +3,11 @@
 
 #include "RANSACK.h"
 
+#define RANSACK_PATH_DIR_CAPACITY 0x100
+#define RANSACK_PATH_VALUE_CAPACITY 0x1000
+#define RANSACK_PATH_INTERFACE_CAPACITY 0x100
+#define RANSACK_PATH_LANGUAGE_CAPACITY 0x100
+
 extern char g_templateDefault[4];
 
 const char *__fastcall RansackFindToken(const char *text, const char *token);
@@ -31,10 +36,10 @@ public:
         GetIntList(app, key, reinterpret_cast<int *>(out), trailingDest);
     }
 
-    char m_dir[0x100];
-    char m_value[0x1000];
-    char m_interface[0x100];
-    char m_language[0x100];
+    char m_dir[RANSACK_PATH_DIR_CAPACITY];
+    char m_value[RANSACK_PATH_VALUE_CAPACITY];
+    char m_interface[RANSACK_PATH_INTERFACE_CAPACITY];
+    char m_language[RANSACK_PATH_LANGUAGE_CAPACITY];
 };
 
 #endif

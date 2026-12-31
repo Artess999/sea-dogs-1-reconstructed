@@ -6,6 +6,10 @@
 #include "api2d.h"
 #include "ui_types.h"
 
+#define UI_CONTROL_FONT_NAME_CAPACITY 0x80
+#define UI_CONTROL_TITLE_CAPACITY 0x80
+#define UI_EDIT_TEXT_CAPACITY 0x1000
+
 class FONT;
 
 class CControl
@@ -53,8 +57,8 @@ public:
     int m_stepSize;
     FONT *m_font;
     int m_fontSize;
-    char m_fontName[0x80];
-    char m_title[0x80];
+    char m_fontName[UI_CONTROL_FONT_NAME_CAPACITY];
+    char m_title[UI_CONTROL_TITLE_CAPACITY];
 };
 
 class CButton : public CControl
@@ -141,8 +145,8 @@ public:
     int m_blinkState;
     int m_activeLine;
     int m_lineOffset;
-    char m_text[0x1000];
-    char m_maskedText[0x1000];
+    char m_text[UI_EDIT_TEXT_CAPACITY];
+    char m_maskedText[UI_EDIT_TEXT_CAPACITY];
     int m_clearFlag;
     int m_maxLen;
     int m_mode;

@@ -4,11 +4,13 @@
 #include "MENU.h"
 #include "MENU_menu.h"
 
+#define MENU_DELETE_FORMAT_CAPACITY 0x400
+
 struct MENU_SAVE_ENTRY
 {
     int surface;
     char name[MAX_PATH];
-    char description[0x100];
+    char description[MENU_SAVE_DESCRIPTION_CAPACITY];
     dword unk_208;
     FILETIME lastWrite;
 };
@@ -49,7 +51,7 @@ public:
     MENU_UI_SLOT m_buttonSlots[5];
     MENU_UI_SLOT m_titles[MENU_TITLE_SLOT_CAPACITY];
     UI_2D *m_ui2d;
-    char m_deleteFormat[0x400];
+    char m_deleteFormat[MENU_DELETE_FORMAT_CAPACITY];
     dword m_lastClickTick;
 };
 

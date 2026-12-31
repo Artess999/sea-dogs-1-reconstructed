@@ -25,10 +25,11 @@
 #define FANTOMS_ITEM_LIMIT 128
 #define FANTOMS_SKILL_LIMIT 32
 #define FANTOMS_NAME_ROWS 640
+#define FANTOMS_NAME_CAPACITY 96
 
 struct FANTOMS_NAME_ROW
 {
-    char name[96];
+    char name[FANTOMS_NAME_CAPACITY];
     dword used;
 };
 

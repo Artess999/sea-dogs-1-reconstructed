@@ -16,8 +16,8 @@ public:
     virtual BOOL OnNotify(void *notifyMessage);
 
     int m_currentButton;
-    char m_exitText[0x200];
-    char m_newGameText[0x200];
+    char m_exitText[MENU_WINDOW_TEXT_CAPACITY];
+    char m_newGameText[MENU_WINDOW_TEXT_CAPACITY];
 };
 
 void __fastcall MainMenuButtonNotify(CButton *button, MainMenuWindow *window);

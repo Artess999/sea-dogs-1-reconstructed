@@ -8,11 +8,13 @@
 #include "vapi.h"
 #include "service.h"
 
+#define WS_HMENU_ROW_TEXT_CAPACITY 0x100
+
 struct ENGINE_FONT_DATA;
 
 struct WS_ROW
 {
-    char text[0x100];
+    char text[WS_HMENU_ROW_TEXT_CAPACITY];
     float x;
     float width;
 };

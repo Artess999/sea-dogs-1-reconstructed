@@ -6,7 +6,7 @@
 
 static ENGINE_FONT_DATA *g_widget = 0;
 static char *g_exit = " Exit ";
-static char g_status[0x104];
+static char g_status[DIALOG_EDITOR_TEXT_CAPACITY];
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {

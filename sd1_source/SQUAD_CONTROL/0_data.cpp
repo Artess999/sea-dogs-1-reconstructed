@@ -8,7 +8,7 @@ char *g_actionNames[4] = {"follow_me", "destroy", "capture", "run_away"};
 char *g_commandNames[5] = {"sea_map", "land", "boarding", "sail_to", "assault"};
 char *g_glassNames[3] = {"Superior Glass", "Fine-crafted Glass", "Good Glass"};
 
-char g_textBuffer[0x104];
+char g_textBuffer[SQUAD_CONTROL_MESSAGE_CAPACITY];
 char g_iniDefaultString[12];
 char g_actionText[SQUAD_ACTION_COUNT][SQUAD_TEXT_CAPACITY];
 LOG *g_logObject;

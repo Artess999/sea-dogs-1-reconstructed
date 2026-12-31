@@ -27,7 +27,7 @@ dword g_typedCharCount;
 dword g_cheatFlag;
 dword g_intermediateMoviePlayed;
 dword g_moviePlaying;
-char g_typedBuffer[0x40];
+char g_typedBuffer[ENGINE_TYPED_BUFFER_CAPACITY];
 #pragma data_seg(".data$A")
 char *g_traceBuffer = 0;
 #pragma data_seg(".data$B")

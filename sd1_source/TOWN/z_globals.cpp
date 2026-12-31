@@ -105,4 +105,4 @@ char g_emptyRigSumText[4];
 char g_minusSign[4];
 PLAYER *g_fleetShips[8];
 
-char g_pathPrefix[4096];
+char g_pathPrefix[TOWN_PATH_PREFIX_CAPACITY];

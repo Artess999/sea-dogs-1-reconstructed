@@ -20,6 +20,9 @@
 
 #define ZOMBI_SOUND_SLOT_COUNT 12
 #define ZOMBI_SOUND_NAME_CAPACITY 0x50
+#define ZOMBI_ACTION_NAME_CAPACITY 0x18
+#define ZOMBI_MODEL_FILENAME_CAPACITY 0x3C
+#define ZOMBI_ACTIONS_PATH_CAPACITY 0x3C
 
 union ZOMBI_VALUE
 {
@@ -39,7 +42,7 @@ public:
 
 struct ZOMBI_ACTION
 {
-    char name[0x18];
+    char name[ZOMBI_ACTION_NAME_CAPACITY];
     int start_action;
     int end_action;
     int unk_20;
@@ -165,7 +168,7 @@ public:
     byte pad_22E4C[0x0C];
     dword unk_22E58;
     dword unk_22E5C;
-    char m_modelFileName[0x3C];
+    char m_modelFileName[ZOMBI_MODEL_FILENAME_CAPACITY];
     CVECTOR m_points[100];
     CVECTOR m_filtered[100];
     int m_filteredCount;
@@ -179,7 +182,7 @@ public:
     dword m_talking;
     long m_targetEntityId;
     dword m_eventEntityId;
-    char m_actionsPath[0x3C];
+    char m_actionsPath[ZOMBI_ACTIONS_PATH_CAPACITY];
     dword m_actionRequestPending;
     dword m_actionState;
     dword m_attackPending;
@@ -192,8 +195,8 @@ public:
     dword unk_2388C;
     dword m_entityMode;
     dword m_speechHandle;
-    char m_soundName[0x50];
-    char m_soundFileName[0x50];
+    char m_soundName[ZOMBI_SOUND_NAME_CAPACITY];
+    char m_soundFileName[ZOMBI_SOUND_NAME_CAPACITY];
     char m_sndNames[ZOMBI_SOUND_SLOT_COUNT][ZOMBI_SOUND_NAME_CAPACITY];
     dword m_noIdleSound;
     dword m_collisionTimer;

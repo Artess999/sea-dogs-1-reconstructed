@@ -11,6 +11,8 @@
 #include "g09_layer.h"
 #include "g10_render3d.h"
 
+#define ENGINE_LOCAL_ERROR_TEXT_CAPACITY 256
+
 struct ENGINE_GEOM_INSTANCE;
 
 struct ENGINE_MESH;
@@ -26,7 +28,7 @@ extern LAYER *g_layerList[ENGINE_LAYER_LIST_CAPACITY];
 extern const float g_f_half;
 extern const double g_d_zero;
 
-extern char g_localErrorText[256];
+extern char g_localErrorText[ENGINE_LOCAL_ERROR_TEXT_CAPACITY];
 extern float g_accumulatedArea;
 extern int g_animationUpdateCount;
 extern float g_secondTextureScale;
