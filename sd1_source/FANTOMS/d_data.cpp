@@ -58,7 +58,7 @@ int WORLD_DATA::CheckShips()
         for (int deckIndex = 0; deckIndex < 3; ++deckIndex)
         {
             if (ship->m_deckcannons[deckIndex])
-                ++ship->m_cannons;
+                ++ship->m_cannonDeckCount;
         }
 
         if (ship->m_class > m_maxShipClass)

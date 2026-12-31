@@ -48,8 +48,8 @@ struct BRD_LIGHT
 struct BRD_ACTION_ENTRY
 {
     int id;
-    float start;
-    float end;
+    float start_action;
+    float end_action;
     float speed;
     float power;
 };

@@ -20,7 +20,7 @@ struct GAME_SHIP
     int m_cannonforward;
     int m_cannonback[3];
     int m_deckcannons[3];
-    int m_cannons;
+    int m_cannonDeckCount;
     int m_cannonstotal;
     int m_buyprice;
     int m_sellprice;

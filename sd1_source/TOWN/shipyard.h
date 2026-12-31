@@ -11,7 +11,7 @@ struct TWN_SHIPYARD_WEAPON
     int m_price;
     int m_param0;
     int m_param1;
-    int m_reload;
+    int m_reloadtime;
     int m_image;
 };
 

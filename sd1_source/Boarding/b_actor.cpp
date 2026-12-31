@@ -109,7 +109,7 @@ byte CActorController::StartAction(int id, float delay, float hitFraction, dword
     int index = FindAction(id);
     if (index != -1)
     {
-        if ((float)fabs(m_actions[index].end - m_actions[index].start) * m_actions[index].power > m_power)
+        if ((float)fabs(m_actions[index].end_action - m_actions[index].start_action) * m_actions[index].power > m_power)
             return 0;
     }
 
@@ -129,17 +129,17 @@ byte CActorController::StartAction(int id, float delay, float hitFraction, dword
 
     m_actionFlags = flags & 0xFFFF;
     BRD_ACTION_ENTRY *entry = &m_actions[index];
-    if (entry->start < entry->end)
+    if (entry->start_action < entry->end_action)
     {
-        m_actionStart = entry->start;
-        m_actionEnd = entry->end;
-        m_hitPos = (entry->end - entry->start) * hitFraction + entry->start;
+        m_actionStart = entry->start_action;
+        m_actionEnd = entry->end_action;
+        m_hitPos = (entry->end_action - entry->start_action) * hitFraction + entry->start_action;
     }
     else
     {
-        m_actionStart = entry->end;
-        m_actionEnd = entry->start;
-        m_hitPos = (entry->end - entry->start) * (1.0f - hitFraction) + entry->start;
+        m_actionStart = entry->end_action;
+        m_actionEnd = entry->start_action;
+        m_hitPos = (entry->end_action - entry->start_action) * (1.0f - hitFraction) + entry->start_action;
         m_actionFlags ^= 2;
     }
 
@@ -183,21 +183,21 @@ float CActorController::GetActionDuration()
 {
     if (m_currentAction == -1)
         return 0.0f;
-    return (float)fabs(m_actions[m_currentAction].end - m_actions[m_currentAction].start);
+    return (float)fabs(m_actions[m_currentAction].end_action - m_actions[m_currentAction].start_action);
 }
 
 float CActorController::GetActionPos()
 {
     if (m_currentAction == -1)
         return 0.0f;
-    return (float)fabs(m_actions[m_currentAction].start - m_actionPos);
+    return (float)fabs(m_actions[m_currentAction].start_action - m_actionPos);
 }
 
 float CActorController::GetActionTimeToEnd()
 {
     if (m_currentAction == -1)
         return 0.0f;
-    return (float)fabs((m_actions[m_currentAction].end - m_actionPos) / m_actions[m_currentAction].speed);
+    return (float)fabs((m_actions[m_currentAction].end_action - m_actionPos) / m_actions[m_currentAction].speed);
 }
 
 void CActorController::UpdateHud()

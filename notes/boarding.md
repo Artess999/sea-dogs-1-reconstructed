@@ -161,7 +161,7 @@ body). The target remains IN PROGRESS in `plan.md`.
   the reference `mov eax, [esi+0Ch]` / `test byte ptr [eax+34h], bl` shape and
   the later `ClampWeights` register selection.
 - `CBOARDING_ACTOR::GetActionPos` (`0x10001480`) is now 100%: returning
-  `fabs(start - m_actionPos)` directly emits the reference `fsub` + `fabs`
+  `fabs(start_action - m_actionPos)` directly emits the reference `fsub` + `fabs`
   sequence instead of the compare/branch/negate form.
 - `PLAYER::CalcLevel` (`0x100067a0`) is now 100%: keeping `remaining = xp`,
   declaring `level` before `step`, and using a `while (true)` loop with

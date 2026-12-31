@@ -273,7 +273,7 @@ void TWN_SHIPYARD::Create()
             m_weapons[i].m_price = g_worldData->m_cannons[i].m_price;
             m_weapons[i].m_param0 = g_worldData->m_cannons[i].m_params[0];
             m_weapons[i].m_param1 = g_worldData->m_cannons[i].m_params[1];
-            m_weapons[i].m_reload = g_worldData->m_cannons[i].m_reloadtime;
+            m_weapons[i].m_reloadtime = g_worldData->m_cannons[i].m_reloadtime;
 
             sprintf(Buffer, "GOODS\\GOODS\\%s64.tga", m_weapons[i].m_filename);
             m_weapons[i].m_image = TWN_LoadImage(Buffer, g_emptyWeaponPrefix);
@@ -934,7 +934,7 @@ void TWN_SHIPYARD::UpdateInfo()
                  m_statDescs[26].y, 0, 0, m_statDescs[26].color, "%d",
                  g_worldData->m_cannons[chosenWeapon].m_params[1]);
     TWN_DrawText(g_townFont, m_editChar->m_fontName, m_editChar->m_fontSize, m_screenSurface, m_statDescs[27].x,
-                 m_statDescs[27].y, 0, 0, m_statDescs[27].color, "%d", m_weapons[chosenWeapon].m_reload);
+                 m_statDescs[27].y, 0, 0, m_statDescs[27].color, "%d", m_weapons[chosenWeapon].m_reloadtime);
 
     strcpy(space, " ");
     if (g_shipIndex >= 0)

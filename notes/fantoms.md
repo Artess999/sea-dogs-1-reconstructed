@@ -81,7 +81,7 @@ GLOBAL markers), plus `LIBRARY` markers for `__CRT_INIT@12` and
   the inline `Field(index, name)` scratch helper, `while (1)` loops with
   local `i` counters for items/skills/islands, member counts for
   ships/cannons/nations/officers, field string scratch fallback, and
-  direct `++ship->deckcannonsCount` in the small deck-cannon loop. All
+  direct `++ship->m_cannonDeckCount` in the small deck-cannon loop. All
   seven `Check*` rows moved from 39-75% to **100.00%**. `g_zero` is
   defined `char g_zero[] = "0"` and catalogued as a global at
   `0x1000d680` (matching our PDB symbol).

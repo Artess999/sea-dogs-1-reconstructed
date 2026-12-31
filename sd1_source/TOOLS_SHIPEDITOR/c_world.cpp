@@ -73,7 +73,7 @@ int WORLD_DATA::LoadShips()
         for (int deckSlot = 0; deckSlot < 3; ++deckSlot)
         {
             if (ship->m_deckcannons[deckSlot])
-                ++ship->m_cannons;
+                ++ship->m_cannonDeckCount;
         }
 
         if (ship->m_class > m_maxShipClass)

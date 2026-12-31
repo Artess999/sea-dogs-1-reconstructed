@@ -78,7 +78,7 @@ int WORLD_DATA::LoadShips()
         for (int i = 0; i < 3; ++i)
         {
             if (record->m_deckcannons[i])
-                ++record->m_cannons;
+                ++record->m_cannonDeckCount;
         }
         if (record->m_class > m_maxShipClass)
             m_maxShipClass = record->m_class;

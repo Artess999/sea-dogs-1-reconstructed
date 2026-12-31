@@ -51,9 +51,9 @@ byte CActorController::LoadActionFile(const char *name)
                     m_actions = (BRD_ACTION_ENTRY *)realloc(m_actions, cap * sizeof(BRD_ACTION_ENTRY));
                 }
                 m_actions[m_actionCount].id = g_actionDefs[i].id;
-                m_actions[m_actionCount].start = (float)atol(start);
-                m_actions[m_actionCount].end = (float)atol(end);
-                if (m_actions[m_actionCount].end != m_actions[m_actionCount].start)
+                m_actions[m_actionCount].start_action = (float)atol(start);
+                m_actions[m_actionCount].end_action = (float)atol(end);
+                if (m_actions[m_actionCount].end_action != m_actions[m_actionCount].start_action)
                 {
                     m_actions[m_actionCount].speed = 0.0f;
                     m_actions[m_actionCount].power = 0.0f;
@@ -102,7 +102,7 @@ byte CActorController::LoadActionFile(const char *name)
                     }
                     m_actions[m_actionCount].power =
                         m_actions[m_actionCount].power
-                        / (float)fabs(m_actions[m_actionCount].start - m_actions[m_actionCount].end);
+                        / (float)fabs(m_actions[m_actionCount].start_action - m_actions[m_actionCount].end_action);
                     ++m_actionCount;
                 }
             }
