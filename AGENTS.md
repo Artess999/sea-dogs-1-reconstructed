@@ -326,21 +326,33 @@ Strictly forbidden (do not use to force a match):
    real names recovered from the reference DLL/EXE (exports, symbols, RTTI,
    debug names).
 7. **No array byte-walking.** Use typed arrays, indexing, pointer-to-array and
-   `sizeof`/semantic sizes instead of `base + i * 0x20`. Prefer explicit forms
-   such as `char names[128][32]` with `char (*p)[32]` and `p[i]`; do not hide
-   the array shape behind a typedef or add dummy variables, raw pointer
-   arithmetic, asm or comments to force a match.
+   named array extents instead of `base + i * 0x20`. Declare fixed-size arrays
+   with semantic capacity constants (`char m_files[MENU_FILE_CAPACITY];`,
+   `char m_values[FIELD_COUNT][FIELD_TEXT_CAPACITY];`) and use the same
+   constant for loop bounds, clamps and logical limits. Prefer explicit forms
+   such as `char names[GOODS_COUNT][GOODS_NAME_CAPACITY]` with
+   `char (*p)[GOODS_NAME_CAPACITY]` and `p[i]`; do not hide the array shape
+   behind a typedef or add dummy variables, raw pointer arithmetic, asm or
+   comments to force a match.
 8. **No magic numbers for sizes/strides/offsets.** Do not hard-code literal
-   byte sizes, element strides, offsets or limits where `sizeof`, array
-   bounds/element counts, typed indexing/pointer-to-array, or semantic constants
-   express the meaning. Use `sizeof(x)` for memset/memcpy/allocation and
-   field/object sizes, `sizeof(array)/sizeof(array[0])` or typed counts for
-   lengths, and typed indexing instead of `base + i * 0x20`/`+= 0x20` (e.g.
-   `char names[128][32]` with `char (*p)[32]` and `p[i]`). Literal numbers
-   remain appropriate only when they are the file-format/protocol/bitmask/API
-   specification (e.g. fixed array dimensions or format tags), and repeated
-   domain limits should be named where practical without hiding the array shape
-   behind a typedef.
+   byte sizes, element strides, offsets, or limits where `sizeof`, typed
+   indexing/pointer-to-array, or semantic constants express the meaning. Use
+   `sizeof(x)` for memset/memcpy/allocation, file I/O and field/object sizes.
+   A fixed-size array's extent is a named capacity constant, not a bare
+   literal and not a `(int)(sizeof(array)/sizeof(array[0]))` expression:
+   write `count < MENU_FILE_CAPACITY`, not `count < 256` or
+   `count < (int)(sizeof(m_files) / sizeof(m_files[0]))`. Reserve
+   `sizeof(array)/sizeof(array[0])` (or a local `ARRAY_COUNT` helper) for
+   generic code that operates on an array of unknown extent; do not use it as
+   a substitute for naming a domain capacity. Use typed indexing instead of
+   `base + i * 0x20`/`+= 0x20`. Literal numbers remain appropriate only when
+   the number is the file-format/protocol/bitmask/API specification (format
+   tags, header fields, message codes, external API flags) or an intentionally
+   preserved original-engine bug — not for fixed array dimensions. Capacity
+   constants are UPPER_SNAKE_CASE domain names placed with their owner/table
+   (`enum`/`static const int` in module-local headers, `#define` in shared
+   `COMMON_H` headers where VC6 codegen/name-hash tie-breaks require it),
+   never new global objects; preserve array dimensions and layout exactly.
 
 Required workflow:
 
