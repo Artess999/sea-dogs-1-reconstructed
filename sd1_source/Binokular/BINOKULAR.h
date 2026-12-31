@@ -15,7 +15,7 @@ public:
     virtual BOOL Init(void *api);
     virtual long Realize(dword a, long b);
 
-    void SetQuad(TEXTURED_SPRITE_FACE *q, float x, float y, float u, float v, float w, float h, dword color,
+    void SetQuad(TEXTURED_SPRITE_FACE *quad, float x, float y, float u, float v, float w, float h, dword color,
                  dword back);
 
     dword m_id;

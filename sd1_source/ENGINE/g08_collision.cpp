@@ -211,15 +211,15 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
                                 if ((dA > g_d_zero && dB + width < g_d_zero)
                                     || (dB > g_d_zero && dA + width < g_d_zero))
                                 {
-                                    float t = (float)fabs(dA / (dA - dB));
+                                    float edgeFraction = (float)fabs(dA / (dA - dB));
                                     float delta0[3];
                                     delta0[0] = poly[j][0] - poly[i][0];
                                     delta0[1] = poly[j][1] - poly[i][1];
                                     delta0[2] = poly[j][2] - poly[i][2];
                                     float scaled0[3];
-                                    scaled0[0] = delta0[0] * t;
-                                    scaled0[1] = delta0[1] * t;
-                                    scaled0[2] = delta0[2] * t;
+                                    scaled0[0] = delta0[0] * edgeFraction;
+                                    scaled0[1] = delta0[1] * edgeFraction;
+                                    scaled0[2] = delta0[2] * edgeFraction;
                                     float p0[3];
                                     p0[0] = scaled0[0] + poly[i][0];
                                     p0[1] = scaled0[1] + poly[i][1];
@@ -268,18 +268,18 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
                                 }
                                 else if (dA * dB < g_d_zero)
                                 {
-                                    float t = (float)fabs(dA / (dA - dB));
+                                    float edgeFraction = (float)fabs(dA / (dA - dB));
                                     float dx = poly[j][0] - poly[i][0];
                                     float dy = poly[j][1] - poly[i][1];
                                     float dz = poly[j][2] - poly[i][2];
                                     float scaled[3];
-                                    scaled[0] = dx * t;
-                                    scaled[1] = dy * t;
-                                    scaled[2] = dz * t;
-                                    float p[3];
-                                    p[0] = scaled[0] + poly[i][0];
-                                    p[1] = scaled[1] + poly[i][1];
-                                    p[2] = scaled[2] + poly[i][2];
+                                    scaled[0] = dx * edgeFraction;
+                                    scaled[1] = dy * edgeFraction;
+                                    scaled[2] = dz * edgeFraction;
+                                    float point[3];
+                                    point[0] = scaled[0] + poly[i][0];
+                                    point[1] = scaled[1] + poly[i][1];
+                                    point[2] = scaled[2] + poly[i][2];
 
                                     for (int k = count - 1; k > i; --k)
                                     {
@@ -288,27 +288,27 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
                                         poly[k + 1][2] = poly[k][2];
                                     }
                                     count += 1;
-                                    poly[i + 1][0] = p[0];
-                                    poly[i + 1][1] = p[1];
-                                    poly[i + 1][2] = p[2];
+                                    poly[i + 1][0] = point[0];
+                                    poly[i + 1][1] = point[1];
+                                    poly[i + 1][2] = point[2];
                                     i += 1;
                                 }
                                 else if ((dA + width) * (dB + width) < g_d_zero)
                                 {
                                     float dAw = dA + width;
                                     float dBw = dB + width;
-                                    float t = (float)fabs(dAw / (dAw - dBw));
+                                    float edgeFraction = (float)fabs(dAw / (dAw - dBw));
                                     float dx = poly[j][0] - poly[i][0];
                                     float dy = poly[j][1] - poly[i][1];
                                     float dz = poly[j][2] - poly[i][2];
                                     float scaled[3];
-                                    scaled[0] = dx * t;
-                                    scaled[1] = dy * t;
-                                    scaled[2] = dz * t;
-                                    float p[3];
-                                    p[0] = scaled[0] + poly[i][0];
-                                    p[1] = scaled[1] + poly[i][1];
-                                    p[2] = scaled[2] + poly[i][2];
+                                    scaled[0] = dx * edgeFraction;
+                                    scaled[1] = dy * edgeFraction;
+                                    scaled[2] = dz * edgeFraction;
+                                    float point[3];
+                                    point[0] = scaled[0] + poly[i][0];
+                                    point[1] = scaled[1] + poly[i][1];
+                                    point[2] = scaled[2] + poly[i][2];
 
                                     for (int k = count - 1; k > i; --k)
                                     {
@@ -317,9 +317,9 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
                                         poly[k + 1][2] = poly[k][2];
                                     }
                                     count += 1;
-                                    poly[i + 1][0] = p[0];
-                                    poly[i + 1][1] = p[1];
-                                    poly[i + 1][2] = p[2];
+                                    poly[i + 1][0] = point[0];
+                                    poly[i + 1][1] = point[1];
+                                    poly[i + 1][2] = point[2];
                                     i += 1;
                                 }
                             }

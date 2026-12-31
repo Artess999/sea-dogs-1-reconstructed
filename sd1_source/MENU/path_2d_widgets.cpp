@@ -22,41 +22,41 @@ CButton *UI_2D::CreateButton(int id, RECT *rect, int state, int flags, UI_NOTIFY
 CEdit *UI_2D::CreateTextPanel(int id, RECT *rect, FONT *font, const char *fontName, int fontSize, int surface,
                               UI_NOTIFY callback, dword user)
 {
-    CEdit *w = new CEdit;
-    if (!w)
+    CEdit *editBox = new CEdit;
+    if (!editBox)
         return 0;
-    w->m_font = font;
-    if (!w->Setup((dword)id, rect, fontName, fontSize, (dword)surface, (UI_NOTIFY)callback, (dword)user))
+    editBox->m_font = font;
+    if (!editBox->Setup((dword)id, rect, fontName, fontSize, (dword)surface, (UI_NOTIFY)callback, (dword)user))
     {
-        static_cast<CControl *>(w)->~CControl();
-        operator delete(w);
+        static_cast<CControl *>(editBox)->~CControl();
+        operator delete(editBox);
         return 0;
     }
-    m_widgets[m_widgetCount] = w;
+    m_widgets[m_widgetCount] = editBox;
     m_widgets[m_widgetCount]->m_type = 2;
     ++m_widgetCount;
-    return w;
+    return editBox;
 }
 
 CScrollBar *UI_2D::CreateEditBox(int id, RECT *rect, int pageSize, UI_NOTIFY callback, dword user)
 {
-    CScrollBar *w = new CScrollBar;
-    if (!w)
+    CScrollBar *scrollBar = new CScrollBar;
+    if (!scrollBar)
         return 0;
-    w->m_flags |= 0x10;
-    if (!w->Setup(id, rect, pageSize, (UI_NOTIFY)callback, (dword)user))
+    scrollBar->m_flags |= 0x10;
+    if (!scrollBar->Setup(id, rect, pageSize, (UI_NOTIFY)callback, (dword)user))
     {
-        w->Reset();
-        operator delete(w);
+        scrollBar->Reset();
+        operator delete(scrollBar);
         return 0;
     }
-    m_widgets[m_widgetCount] = w;
+    m_widgets[m_widgetCount] = scrollBar;
     m_widgets[m_widgetCount]->m_type = 1;
     ++m_widgetCount;
-    return w;
+    return scrollBar;
 }
 
-void UI_2D::AttachEditBoxButtons(CScrollBar *edit, RECT *rc1, RECT *rc2, int state, int baseFlags)
+void UI_2D::AttachEditBoxButtons(CScrollBar *edit, RECT *upRect, RECT *downRect, int state, int baseFlags)
 {
     if (!edit)
         return;
@@ -81,7 +81,7 @@ void UI_2D::AttachEditBoxButtons(CScrollBar *edit, RECT *rc1, RECT *rc2, int sta
     }
     else
     {
-        if (!createdUp->Setup(0, rc1, state, flags, (UI_NOTIFY)MenuEmptyCallback, (dword)edit))
+        if (!createdUp->Setup(0, upRect, state, flags, (UI_NOTIFY)MenuEmptyCallback, (dword)edit))
         {
             static_cast<CControl *>(createdUp)->~CControl();
             operator delete(createdUp);
@@ -106,7 +106,7 @@ void UI_2D::AttachEditBoxButtons(CScrollBar *edit, RECT *rc1, RECT *rc2, int sta
     }
     else
     {
-        if (!createdDown->Setup(1, rc2, state, flags, (UI_NOTIFY)MenuEmptyCallback, (dword)edit))
+        if (!createdDown->Setup(1, downRect, state, flags, (UI_NOTIFY)MenuEmptyCallback, (dword)edit))
         {
             static_cast<CControl *>(createdDown)->~CControl();
             operator delete(createdDown);

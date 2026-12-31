@@ -214,7 +214,7 @@ int __fastcall RansackCreateText(const char *app, const char *key, int surface, 
     int shadow = 1;
     int fontSize;
     int color = 0xCEFFFF;
-    int color2 = 0xCEFFFF;
+    int shadowColor = 0xCEFFFF;
     int dxValue;
     int dyValue;
     int xOffset;
@@ -287,7 +287,7 @@ int __fastcall RansackCreateText(const char *app, const char *key, int surface, 
     {
         int red, green, blue;
         sscanf(found, "%d,%d,%d", &red, &green, &blue);
-        color2 = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
+        shadowColor = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
     rect.left = 0;
@@ -307,7 +307,7 @@ int __fastcall RansackCreateText(const char *app, const char *key, int surface, 
 
     panel =
         r2d->CreateTextPanel(tag, &rect, g_ransackFont, fontName, fontSize, surface, (UI_NOTIFY)callback, (dword)owner);
-    panel->m_shadowColor = (dword)color2;
+    panel->m_shadowColor = (dword)shadowColor;
     panel->m_color = (dword)color;
     return (int)panel;
 }
@@ -828,8 +828,8 @@ int __fastcall RansackCreateTextBox(const char *app, const char *key, void *surf
     RECT rectA;
     RECT rectB;
     RECT box;
-    RECT rc1;
-    RECT rc2;
+    RECT scrollUpRect;
+    RECT scrollDownRect;
     CScrollBar *edit;
     UI_EDITBOX_LAYOUT *layout;
 
@@ -863,11 +863,11 @@ int __fastcall RansackCreateTextBox(const char *app, const char *key, void *surf
 
     edit = r2d->CreateEditBox(id, &box, 10, (UI_NOTIFY)callback, (dword)owner);
 
-    rc1 = rectA;
-    OffsetRect(&rc1, layout->xPos, layout->yPos);
-    rc2 = rectB;
-    OffsetRect(&rc2, layout->xPos2, layout->bottom);
-    r2d->AttachEditBoxButtons(edit, &rc1, &rc2, 0, 7);
+    scrollUpRect = rectA;
+    OffsetRect(&scrollUpRect, layout->xPos, layout->yPos);
+    scrollDownRect = rectB;
+    OffsetRect(&scrollDownRect, layout->xPos2, layout->bottom);
+    r2d->AttachEditBoxButtons(edit, &scrollUpRect, &scrollDownRect, 0, 7);
 
     if (selector == -1)
     {
@@ -885,7 +885,8 @@ int __fastcall RansackCreateTextBox(const char *app, const char *key, void *surf
     }
     if (selector >= 0)
     {
-        RansackFillRect((int)surface, 2, rc1.left - 7, rc1.top - 7, rc2.right + 7, rc2.bottom + 7, 0);
+        RansackFillRect((int)surface, 2, scrollUpRect.left - 7, scrollUpRect.top - 7, scrollDownRect.right + 7,
+                        scrollDownRect.bottom + 7, 0);
     }
     return (int)edit;
 }

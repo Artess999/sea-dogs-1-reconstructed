@@ -9,12 +9,12 @@ static int CoreScanDelimiter(const char *text)
     int i = 0;
     for (;;)
     {
-        char c = text[i];
+        char ch = text[i];
         int j;
         int found = 0;
         for (j = 0; j < (int)(sizeof(g_idfDelims) / sizeof(g_idfDelims[0])); ++j)
         {
-            if (c == g_idfDelims[j])
+            if (ch == g_idfDelims[j])
             {
                 found = 1;
                 break;
@@ -49,13 +49,13 @@ int CORE_DIALOG::Load(const char *fileName)
     if (!fileName)
         return 0;
     strcpy(m_fileName, fileName);
-    HANDLE h = CreateFileA(m_fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    if (h == INVALID_HANDLE_VALUE)
+    HANDLE fileHandle = CreateFileA(m_fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
+    if (fileHandle == INVALID_HANDLE_VALUE)
         return 0;
-    m_dataSize = GetFileSize(h, 0);
+    m_dataSize = GetFileSize(fileHandle, 0);
     if (m_dataSize == INVALID_FILE_SIZE)
     {
-        CloseHandle(h);
+        CloseHandle(fileHandle);
         return 0;
     }
     if (m_origData)
@@ -64,17 +64,17 @@ int CORE_DIALOG::Load(const char *fileName)
     m_origData = (char *)malloc(m_dataSize);
     if (!m_origData)
     {
-        CloseHandle(h);
+        CloseHandle(fileHandle);
         return 0;
     }
     DWORD read;
-    ReadFile(h, m_origData, m_dataSize, &read, 0);
+    ReadFile(fileHandle, m_origData, m_dataSize, &read, 0);
     if (m_dataSize != read)
     {
         if (m_origData)
             free(m_origData);
         m_origData = 0;
-        CloseHandle(h);
+        CloseHandle(fileHandle);
         return 0;
     }
     if (m_editData)
@@ -83,14 +83,14 @@ int CORE_DIALOG::Load(const char *fileName)
     m_editData = (char *)malloc(m_dataSize);
     if (!m_editData)
     {
-        CloseHandle(h);
+        CloseHandle(fileHandle);
         if (m_origData)
             free(m_origData);
         m_origData = 0;
         return 0;
     }
     memcpy(m_editData, m_origData, m_dataSize);
-    CloseHandle(h);
+    CloseHandle(fileHandle);
     if (m_origData && m_editData)
     {
         for (int i = 0; i < (int)m_dataSize; ++i)
@@ -151,8 +151,8 @@ int CORE_DIALOG::Parse(char *nodeName)
             pos = FindTag(pos, '*', &nodeName);
             if (pos < 0)
                 return 1;
-            char c = m_origData[pos + 1];
-            if (c == 'L')
+            char ch = m_origData[pos + 1];
+            if (ch == 'L')
             {
                 if (pos < 0)
                     return 1;
@@ -166,7 +166,7 @@ int CORE_DIALOG::Parse(char *nodeName)
                 }
                 break;
             }
-            if (c != 'N')
+            if (ch != 'N')
             {
                 ++pos;
                 if (pos >= 0 && pos <= (int)m_dataSize)
@@ -190,15 +190,15 @@ int CORE_DIALOG::FindLinkAt(int offset)
         return 0;
     while (offset < (int)m_dataSize - 1)
     {
-        char c = m_origData[offset];
-        if (c == ',')
+        char ch = m_origData[offset];
+        if (ch == ',')
             ++commas;
         if (commas == 2)
         {
             char next = m_origData[offset + 1];
             return next == '1';
         }
-        if (c == '>')
+        if (ch == '>')
             return 0;
         ++offset;
     }
@@ -236,12 +236,12 @@ int CORE_DIALOG::FindTag(int start, char tag, char **out)
             {
                 inTag = 1;
                 tagPos = pos;
-                char *p = rawData + pos + 2;
+                char *cursor = rawData + pos + 2;
                 int delimiterLen = 0;
-                if (!p)
+                if (!cursor)
                     delimiterLen = 0;
                 else
-                    delimiterLen = CoreScanDelimiter(p);
+                    delimiterLen = CoreScanDelimiter(cursor);
                 pos += delimiterLen + 2;
                 *out = m_editData + pos;
             }
@@ -249,12 +249,12 @@ int CORE_DIALOG::FindTag(int start, char tag, char **out)
             {
                 inTag = 1;
                 tagPos = pos;
-                char *p = rawData + pos + 2;
+                char *cursor = rawData + pos + 2;
                 int delimiterLen = 0;
-                if (!p)
+                if (!cursor)
                     delimiterLen = 0;
                 else
-                    delimiterLen = CoreScanDelimiter(p);
+                    delimiterLen = CoreScanDelimiter(cursor);
                 pos += delimiterLen + 2;
                 *out = m_editData + pos;
             }
@@ -280,8 +280,8 @@ int CORE_DIALOG::SetState(char *pathName, const char *nodeName, int state)
             pos = FindTag(pos, '*', &linkName);
             if (pos < 0)
                 return 1;
-            char c = m_origData[pos + 1];
-            if (c == 'L')
+            char sourceChar = m_origData[pos + 1];
+            if (sourceChar == 'L')
             {
                 start = pos;
                 if (pos < 0)
@@ -307,11 +307,11 @@ int CORE_DIALOG::SetState(char *pathName, const char *nodeName, int state)
                                         m_origData[p + 1] = '0';
                                     if (m_origData)
                                     {
-                                        HANDLE h = CreateFileA(m_fileName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
-                                        if (h != INVALID_HANDLE_VALUE)
+                                        HANDLE fileHandle = CreateFileA(m_fileName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
+                                        if (fileHandle != INVALID_HANDLE_VALUE)
                                         {
-                                            WriteFile(h, m_origData, m_dataSize, &start, 0);
-                                            CloseHandle(h);
+                                            WriteFile(fileHandle, m_origData, m_dataSize, &start, 0);
+                                            CloseHandle(fileHandle);
                                         }
                                     }
                                     return 1;
@@ -324,7 +324,7 @@ int CORE_DIALOG::SetState(char *pathName, const char *nodeName, int state)
                 }
                 break;
             }
-            if (c != 'N')
+            if (sourceChar != 'N')
             {
                 ++pos;
                 if (pos >= 0 && pos <= (int)m_dataSize)

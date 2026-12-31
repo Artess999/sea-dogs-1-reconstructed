@@ -153,18 +153,19 @@ void CLogBook::Start()
 
 char *CLogBook::LoadFile(char *filename)
 {
-    HANDLE h = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
-    if (h == INVALID_HANDLE_VALUE)
+    HANDLE fileHandle =
+        CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+    if (fileHandle == INVALID_HANDLE_VALUE)
         return 0;
-    DWORD size = GetFileSize(h, 0);
+    DWORD size = GetFileSize(fileHandle, 0);
     if (!size)
         return 0;
 
     char *raw = (char *)malloc(size);
     char *out = (char *)malloc(size);
     DWORD read;
-    ReadFile(h, raw, size, &read, 0);
-    CloseHandle(h);
+    ReadFile(fileHandle, raw, size, &read, 0);
+    CloseHandle(fileHandle);
 
     char *src = raw;
     char *dst = out;

@@ -19,24 +19,24 @@ struct CVECTOR
     {
     }
 
-    CVECTOR(float a)
+    CVECTOR(float scalar)
     {
 #ifdef CVECTOR_FLOAT_REVERSE
-        z = a;
-        y = a;
-        x = a;
+        z = scalar;
+        y = scalar;
+        x = scalar;
 #else
-        x = a;
-        y = a;
-        z = a;
+        x = scalar;
+        y = scalar;
+        z = scalar;
 #endif
     }
 
-    CVECTOR(double a)
+    CVECTOR(double scalar)
     {
-        x = (float)a;
-        y = (float)a;
-        z = (float)a;
+        x = (float)scalar;
+        y = (float)scalar;
+        z = (float)scalar;
     }
 
 #ifdef CVECTOR_OUT_OF_LINE
@@ -69,11 +69,11 @@ struct CVECTOR
         z = (float)_z;
     }
 
-    CVECTOR(float a[3])
+    CVECTOR(float components[3])
     {
-        x = a[0];
-        y = a[1];
-        z = a[2];
+        x = components[0];
+        y = components[1];
+        z = components[2];
     }
 
     CVECTOR *Copy(const CVECTOR *src);
@@ -176,14 +176,14 @@ struct CVECTOR
         return CVECTOR(lhs.x * rhs.x, lhs.y * rhs.y, lhs.z * rhs.z);
     }
 
-    friend inline CVECTOR operator*(const CVECTOR &lhs, float f)
+    friend inline CVECTOR operator*(const CVECTOR &lhs, float scale)
     {
-        return CVECTOR(lhs.x * f, lhs.y * f, lhs.z * f);
+        return CVECTOR(lhs.x * scale, lhs.y * scale, lhs.z * scale);
     }
 
-    friend inline CVECTOR operator*(float f, const CVECTOR &rhs)
+    friend inline CVECTOR operator*(float scale, const CVECTOR &rhs)
     {
-        return CVECTOR(rhs.x * f, rhs.y * f, rhs.z * f);
+        return CVECTOR(rhs.x * scale, rhs.y * scale, rhs.z * scale);
     }
 
     friend inline CVECTOR operator/(const CVECTOR &lhs, const CVECTOR &rhs)
@@ -191,18 +191,18 @@ struct CVECTOR
         return CVECTOR(lhs.x / rhs.x, lhs.y / rhs.y, lhs.z / rhs.z);
     }
 
-    friend inline CVECTOR operator/(const CVECTOR &lhs, float f)
+    friend inline CVECTOR operator/(const CVECTOR &lhs, float scale)
     {
-        return CVECTOR(lhs.x / f, lhs.y / f, lhs.z / f);
+        return CVECTOR(lhs.x / scale, lhs.y / scale, lhs.z / scale);
     }
 
     friend inline CVECTOR operator^(const CVECTOR &lhs, const CVECTOR &rhs)
     {
-        CVECTOR r;
-        r.x = (lhs.y * rhs.z) - (lhs.z * rhs.y);
-        r.y = (lhs.z * rhs.x) - (lhs.x * rhs.z);
-        r.z = (lhs.x * rhs.y) - (lhs.y * rhs.x);
-        return r;
+        CVECTOR crossProduct;
+        crossProduct.x = (lhs.y * rhs.z) - (lhs.z * rhs.y);
+        crossProduct.y = (lhs.z * rhs.x) - (lhs.x * rhs.z);
+        crossProduct.z = (lhs.x * rhs.y) - (lhs.y * rhs.x);
+        return crossProduct;
     }
 
 #ifdef CVECTOR_OUT_OF_LINE

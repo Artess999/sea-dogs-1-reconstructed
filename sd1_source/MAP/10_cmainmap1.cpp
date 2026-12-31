@@ -67,7 +67,7 @@ void CMainMap::SaveAllFiles()
     RECT rect;
     char ReturnedString[256];
     char spriteText[256];
-    FILE *f;
+    FILE *fileOutput;
     const char *valueTail;
     int i, x, y;
     LOCALIZED_PATH *ini;
@@ -76,8 +76,8 @@ void CMainMap::SaveAllFiles()
     dword *dataPtr;
     try
     {
-        f = fopen("RESOURCE\\IMAGES\\MAP\\map.dat", "w+b");
-        if (f)
+        fileOutput = fopen("RESOURCE\\IMAGES\\MAP\\map.dat", "w+b");
+        if (fileOutput)
         {
             g_api2d->GetSpriteRect(m_mapOpenImage, &rect);
             image = (dword *)g_api2d->LockSprite(m_mapOpenImage);
@@ -95,8 +95,8 @@ void CMainMap::SaveAllFiles()
                     }
                 }
             }
-            fwrite(&m_cells[0][0], sizeof(m_cells), 1, f);
-            fclose(f);
+            fwrite(&m_cells[0][0], sizeof(m_cells), 1, fileOutput);
+            fclose(fileOutput);
         }
         for (y = 0; y < rect.bottom / g_mapCellHeight; ++y)
         {
@@ -447,18 +447,18 @@ void CMainMap::LoadAnchors()
     char key[256];
     char buffer[256];
     const char *found;
-    int n;
+    int anchorReadIndex;
     try
     {
         LOCALIZED_PATH *path = new LOCALIZED_PATH("RESOURCE\\INI\\mapparam.ini", g_emptyDirs[5], g_gameInfo->language);
         sscanf(path->GetKey("Anchors", "numanchors"), "%d", &m_anchorCount);
-        for (n = 0; n < m_anchorCount; ++n)
+        for (anchorReadIndex = 0; anchorReadIndex < m_anchorCount; ++anchorReadIndex)
         {
-            sprintf(key, "anchor%d", n);
+            sprintf(key, "anchor%d", anchorReadIndex);
             path->GetKey("Anchors", key, buffer);
-            sscanf(buffer, "%d", &m_anchors[n].island);
+            sscanf(buffer, "%d", &m_anchors[anchorReadIndex].island);
             found = MapFindToken(buffer, "\"");
-            MapSplitToken(found, m_anchors[n].pos, "\"");
+            MapSplitToken(found, m_anchors[anchorReadIndex].pos, "\"");
         }
         delete path;
     }

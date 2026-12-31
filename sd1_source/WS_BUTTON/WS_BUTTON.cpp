@@ -22,7 +22,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return item;
 }
 
-void __fastcall SetBox(RECT_F r, WS_BOX *box)
+void __fastcall SetBox(RECT_F rect, WS_BOX *box)
 {
     memset(box, 0, sizeof(WS_BOX));
 
@@ -34,33 +34,33 @@ void __fastcall SetBox(RECT_F r, WS_BOX *box)
         box->face[i].u = 0.99999f;
     }
 
-    box->face[0].x = r.left;
-    box->face[0].y = r.top;
+    box->face[0].x = rect.left;
+    box->face[0].y = rect.top;
     box->face[0].a = 0;
     box->face[0].b = 0;
 
-    box->face[1].x = r.left;
-    box->face[1].y = r.bottom;
+    box->face[1].x = rect.left;
+    box->face[1].y = rect.bottom;
     box->face[1].a = 0;
     box->face[1].b = 1.0f;
 
-    box->face[2].x = r.right;
-    box->face[2].y = r.top;
+    box->face[2].x = rect.right;
+    box->face[2].y = rect.top;
     box->face[2].a = 1.0f;
     box->face[2].b = 0;
 
-    box->face[3].x = r.right;
-    box->face[3].y = r.top;
+    box->face[3].x = rect.right;
+    box->face[3].y = rect.top;
     box->face[3].a = 1.0f;
     box->face[3].b = 0;
 
-    box->face[4].x = r.left;
-    box->face[4].y = r.bottom;
+    box->face[4].x = rect.left;
+    box->face[4].y = rect.bottom;
     box->face[4].a = 0;
     box->face[4].b = 1.0f;
 
-    box->face[5].x = r.right;
-    box->face[5].y = r.bottom;
+    box->face[5].x = rect.right;
+    box->face[5].y = rect.bottom;
     box->face[5].a = 1.0f;
     box->face[5].b = 1.0f;
 }
@@ -127,16 +127,16 @@ void WS_BUTTON::SetText()
 
         if (flags & 4)
         {
-            long h = widget->m_fontHeight * 2 + 4;
-            m_rect.bottom = (float)h + m_rect.bottom;
+            long height = widget->m_fontHeight * 2 + 4;
+            m_rect.bottom = (float)height + m_rect.bottom;
         }
     }
 
     if (flags & 0x100)
     {
-        double h = (flags & 2) ? ((double)m_screenWidth * 0.0054 + 4.0) : 0.0;
+        double height = (flags & 2) ? ((double)m_screenWidth * 0.0054 + 4.0) : 0.0;
 
-        m_rect.right = m_rect.left + h;
+        m_rect.right = m_rect.left + height;
 
         long width = (long)m_api->MeasureText(0, m_data);
 
@@ -190,25 +190,25 @@ long WS_BUTTON::Realize(dword a, long b)
 
     dword old;
 
-    RECT_F r = m_rect;
-    m_api->SetFontClipRect(r, 0);
+    RECT_F buttonRect = m_rect;
+    m_api->SetFontClipRect(buttonRect, 0);
 
     if (m_flags & 2)
     {
-        double top = (double)m_screenHeight * 0.0027 + (double)r.top + 4.0;
-        r.top = (float)top;
+        double top = (double)m_screenHeight * 0.0027 + (double)buttonRect.top + 4.0;
+        buttonRect.top = (float)top;
     }
 
     if ((m_flags & 4) && g_widget)
-        r.top = (float)(g_widget->m_fontHeight * 2) + r.top;
+        buttonRect.top = (float)(g_widget->m_fontHeight * 2) + buttonRect.top;
 
     if (m_state == 1 || m_state == 2)
     {
         RECT_F box;
 
-        box.left = r.left + 3.0f;
-        box.right = r.right - 3.0f;
-        box.top = r.top - 1.0f;
+        box.left = buttonRect.left + 3.0f;
+        box.right = buttonRect.right - 3.0f;
+        box.top = buttonRect.top - 1.0f;
         box.bottom = (float)g_widget->m_fontHeight + box.top + 1.0f;
 
         dword state = m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)&old);
@@ -226,14 +226,14 @@ long WS_BUTTON::Realize(dword a, long b)
 
     long width = (long)m_api->MeasureText(0, m_data);
 
-    r.left = (r.right - r.left - (float)width) * 0.5f + r.left;
+    buttonRect.left = (buttonRect.right - buttonRect.left - (float)width) * 0.5f + buttonRect.left;
 
     dword font = 1;
 
     if (m_state == 1)
         font = 0;
 
-    m_api->DrawFontText(font, &r, m_data, 0);
+    m_api->DrawFontText(font, &buttonRect, m_data, 0);
 
     return 0;
 }

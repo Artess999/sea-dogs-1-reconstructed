@@ -303,7 +303,7 @@ operand as a data symbol where the reference has
 - `f4`'s text origin is `top + 3.0`, stored back into `top` before the loop and
   before `clip.top = (long)top`; the loop then advances that same variable by
   `v92()`. The clip's `right` comes from the *panel1* rect in use
-  (`rc2.right`, or `rc3.right` past 0x172), not from `m_rect.right`; VC6 keeps
+  (`panelRect.right`, reassigned past 0x172), not from `m_rect.right`; VC6 keeps
   that one value on the x87 stack across the two branches (`fstp st(0)` pops
   it when a branch overwrites it). 0.7038 -> 0.8175.
 - `Find`'s loop counter is signed (`jl`, not `jb`): `for (long i = 0; ...)`.

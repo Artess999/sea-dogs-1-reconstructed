@@ -552,13 +552,13 @@ long NAVIGATOR::Execute(dword delta)
 
         for (i = 0; i < m_map.m_targetCount; ++i)
         {
-            SHIP *e = (SHIP *)m_api->GetEntity((dword)m_map.m_targets[i].id);
-            if (e)
+            SHIP *ship = (SHIP *)m_api->GetEntity((dword)m_map.m_targets[i].id);
+            if (ship)
             {
-                dword flags = e->m_categoryFlags;
+                dword flags = ship->m_categoryFlags;
                 if ((flags & 4) && (flags & 9) == 0)
                 {
-                    PLAYER *ts = ((PLAYER *)e->m_owner);
+                    PLAYER *ts = ((PLAYER *)ship->m_owner);
                     if (ts)
                     {
                         if (((byte)ts->m_state & 2) == 0)
@@ -721,20 +721,20 @@ long NAVIGATOR::Execute(dword delta)
                     {
                         if (m_map.m_targets[i].id != m_map.m_currentId)
                         {
-                            SHIP *e = (SHIP *)m_api->GetEntity((dword)m_map.m_targets[i].id);
-                            if (e && (e->m_categoryFlags & 0xC))
+                            SHIP *ship = (SHIP *)m_api->GetEntity((dword)m_map.m_targets[i].id);
+                            if (ship && (ship->m_categoryFlags & 0xC))
                             {
                                 for (k = 0; k < (int)(sizeof(m_ui.m_currentShip->m_children)
                                                       / sizeof(m_ui.m_currentShip->m_children[0]));
                                      ++k)
                                 {
-                                    if (m_ui.m_currentShip->m_children[k] == ((PLAYER *)e->m_owner))
+                                    if (m_ui.m_currentShip->m_children[k] == ((PLAYER *)ship->m_owner))
                                         break;
                                 }
                                 if (k == 8)
                                 {
-                                    float dx = e->m_value[0] - cur->m_value[0];
-                                    float dz = e->m_value[2] - cur->m_value[2];
+                                    float dx = ship->m_value[0] - cur->m_value[0];
+                                    float dz = ship->m_value[2] - cur->m_value[2];
                                     float dist = dz * dz + dx * dx;
                                     if (dist < m_ui.m_nearestOtherDist)
                                         m_ui.m_nearestOtherDist = dist;
@@ -744,16 +744,16 @@ long NAVIGATOR::Execute(dword delta)
                     }
                     else
                     {
-                        SHIP *e = (SHIP *)m_api->GetEntity((dword)m_map.m_targets[i].id);
-                        if (e && (e->m_categoryFlags & 0xC))
+                        SHIP *ship = (SHIP *)m_api->GetEntity((dword)m_map.m_targets[i].id);
+                        if (ship && (ship->m_categoryFlags & 0xC))
                         {
-                            PLAYER *ts = ((PLAYER *)e->m_owner);
+                            PLAYER *ts = ((PLAYER *)ship->m_owner);
                             if (ts && ts->m_ship.m_shipClass != SHIP_CLASS_BOAT)
                             {
-                                float dx = e->m_value[0] - cur->m_value[0];
-                                float dz = e->m_value[2] - cur->m_value[2];
+                                float dx = ship->m_value[0] - cur->m_value[0];
+                                float dz = ship->m_value[2] - cur->m_value[2];
                                 float dist = dz * dz + dx * dx;
-                                if (((e->m_categoryFlags & 4)
+                                if (((ship->m_categoryFlags & 4)
                                      || (m_ui.m_currentShip->m_pointers.m_stateFlags & 0x10) == 0)
                                     && m_ui.m_nearestTargetDist > dist)
                                 {
@@ -775,12 +775,12 @@ long NAVIGATOR::Execute(dword delta)
                                 if (boardingValue > high)
                                     boardingValue = high;
                                 if (!m_map.m_abordageTriggered
-                                    && boardingValue * 0.0125f + cur->m_boundsB.x + e->m_boundsB.x + 0.14f > dist
-                                    && (e->m_categoryFlags & 4))
+                                    && boardingValue * 0.0125f + cur->m_boundsB.x + ship->m_boundsB.x + 0.14f > dist
+                                    && (ship->m_categoryFlags & 4))
                                 {
                                     CVECTOR targetForward;
-                                    targetForward.x = (float)(cos(e->m_value[4]) * e->m_state.m_speed.z);
-                                    targetForward.z = (float)(sin(e->m_value[4]) * e->m_state.m_speed.z);
+                                    targetForward.x = (float)(cos(ship->m_value[4]) * ship->m_state.m_speed.z);
+                                    targetForward.z = (float)(sin(ship->m_value[4]) * ship->m_state.m_speed.z);
                                     float diffX = forward.x - targetForward.x;
                                     float diffZ = forward.z - targetForward.z;
                                     float targetLen = (float)sqrt(targetForward.x * targetForward.x
@@ -798,7 +798,7 @@ long NAVIGATOR::Execute(dword delta)
                                                > 0.82)
                                     {
                                         m_ui.m_targetMode = NAV_TARGET_MODE_BOARDING;
-                                        m_ui.m_selectedTargetShip = ((PLAYER *)e->m_owner);
+                                        m_ui.m_selectedTargetShip = ((PLAYER *)ship->m_owner);
                                         if (m_ui.m_selectedTargetShip
                                             && CanTarget(m_ui.m_selectedTargetShip->m_profile.m_nodeHandle))
                                         {
@@ -824,7 +824,7 @@ long NAVIGATOR::Execute(dword delta)
                                     if (m_dispatch)
                                     {
                                         m_dispatch->Send_Message(MSG_ENGINE_SET_PLAYER_CONTEXT, 2, m_id, "l",
-                                                                 ((PLAYER *)e->m_owner));
+                                                                 ((PLAYER *)ship->m_owner));
                                     }
                                 }
                             }

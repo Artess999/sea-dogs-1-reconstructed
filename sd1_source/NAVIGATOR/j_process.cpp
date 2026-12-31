@@ -76,11 +76,11 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
                 for (int i = 0; i < rand() % 15 + 20; ++i)
                 {
                     int id = (int)m_api->CreateEntityDefault("animal", 2, 0);
-                    SHIP *e = (SHIP *)m_api->GetEntity((dword)id);
-                    if (e)
+                    SHIP *targetShip = (SHIP *)m_api->GetEntity((dword)id);
+                    if (targetShip)
                     {
-                        e->m_value[0] = (float)(rand() % 20 - 10);
-                        e->m_value[2] = (float)(rand() % 20 - 10);
+                        targetShip->m_value[0] = (float)(rand() % 20 - 10);
+                        targetShip->m_value[2] = (float)(rand() % 20 - 10);
                     }
                 }
             }
@@ -272,18 +272,18 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
             NAV_MSG_TARGET_POS *msg = MessagePayloadView<NAV_MSG_TARGET_POS>(pData);
             int id = msg->m_id;
             locate = msg->m_pos;
-            SHIP *e = (SHIP *)m_api->GetEntity((dword)id);
-            if (e)
-                g_gridStep = e->m_boundsB.z * 4.0f;
+            SHIP *targetShip = (SHIP *)m_api->GetEntity((dword)id);
+            if (targetShip)
+                g_gridStep = targetShip->m_boundsB.z * 4.0f;
             if (g_gridStep <= 0.0f)
                 g_gridStep = 3.0f;
             locate = *FindNearbyPoint(&nearbyOut, id, &locate);
             g_gridStep = 3.0f;
-            if (e)
+            if (targetShip)
             {
-                e->m_value[0] = locate.x;
-                e->m_value[1] = locate.y;
-                e->m_value[2] = locate.z;
+                targetShip->m_value[0] = locate.x;
+                targetShip->m_value[1] = locate.y;
+                targetShip->m_value[2] = locate.z;
                 m_api->Send_Message(MSG_SHIP_TELEPORTED, (dword)id, 0, 0);
                 if (id == m_map.m_currentId)
                     m_api->Send_Message(MSG_NAVIGATOR_NOTIFY_SHIP_UPDATED, (dword)id, 0, 0);
@@ -306,10 +306,10 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
 target_found:
             m_map.m_currentIndex = found;
             m_map.m_currentId = id;
-            SHIP *e = (SHIP *)m_api->GetEntity((dword)id);
-            if (e)
+            SHIP *targetShip = (SHIP *)m_api->GetEntity((dword)id);
+            if (targetShip)
             {
-                m_ui.m_currentShip = (PLAYER *)e->m_owner;
+                m_ui.m_currentShip = (PLAYER *)targetShip->m_owner;
                 if (m_ui.m_currentShip)
                 {
                     if (_strcmpi(m_world.m_mapName, "ocean"))
@@ -394,10 +394,10 @@ target_found:
                 int targetId = m_map.m_targets[targetIndex].id;
                 if (targetId != m_map.m_currentId)
                 {
-                    SHIP *e = (SHIP *)m_api->GetEntity((dword)targetId);
-                    if (e)
+                    SHIP *targetShip = (SHIP *)m_api->GetEntity((dword)targetId);
+                    if (targetShip)
                     {
-                        PLAYER *ship = ((PLAYER *)e->m_owner);
+                        PLAYER *ship = ((PLAYER *)targetShip->m_owner);
                         if (ship && ship->m_profile.m_isPlayer == PLAYER_KIND_AI)
                         {
                             g_combatShips.m_ships[g_combatShips.m_count] = ship;

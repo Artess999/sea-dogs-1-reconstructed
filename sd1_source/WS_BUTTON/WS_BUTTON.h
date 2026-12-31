@@ -8,7 +8,7 @@
 #include "vapi.h"
 #include "service.h"
 
-void __fastcall SetBox(RECT_F r, WS_BOX *box);
+void __fastcall SetBox(RECT_F rect, WS_BOX *box);
 
 class WS_BUTTON : public Entity
 {

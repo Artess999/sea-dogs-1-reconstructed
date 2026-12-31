@@ -32,7 +32,7 @@ functionally identical: dx/dy setup, signed step selection, abs/max clamp at
 Bresenham error updates, curX/sampleX and curY writebacks, iteration-limit
 failure, and the hit/fail `hitValue`/`hitPoint`/`prevPoint` writes. The
 canonical `?ScanBlock@NAVIGATOR_MAP@@QAEHHHHHHHPAH2H@Z` signature and argument
-order (`x0, y0, x1, y1, prevPoint, hitPoint, hitValue`) were rechecked against
+order (`startX, startY, endX, endY, prevPoint, hitPoint, hitValue`) were rechecked against
 the `FindPath2` call sites; no reference string names this method or its
 parameters.
 
@@ -42,8 +42,8 @@ Source-form changes recovered from the reference body and RTM probes:
    `errorY += absDy;` / `if (errorY > steps) { errorY -= steps; curY += stepY; }`
    form, matching the reference immediate errorY store and subtract branch
    (41.31% -> 44.59%).
-2. Move `int storedX = x0;` down below `steps` (before the clamp) and put
-   `curY = y0` ahead of `stepX`/`stepY` (`curY` now gets EBP and `sampleX`
+2. Move `int storedX = startX;` down below `steps` (before the clamp) and put
+   `curY = startY` ahead of `stepX`/`stepY` (`curY` now gets EBP and `sampleX`
    gets EBX as in the reference), raising the row to 51.15%.
 3. Place `cellValue = 0;` before `curX = storedX;` in the y-invalid branch
    and `curX = storedX;` after the grid read in the y-valid branch, matching
@@ -51,9 +51,9 @@ Source-form changes recovered from the reference body and RTM probes:
 
 Residue: the reference allocates `curY=EBP`, `sampleX=EBX`, `steps=ESI`,
 `curX=EDI` with the X spill home in its frame (`[esp+0x2c]`), a `0x24` frame,
-`cellValue` in the x0 argument slot and the common cell-value check block
+`cellValue` in the startX argument slot and the common cell-value check block
 (`mov eax,[slot]; and eax,0xff; jnz`). Our RTM build allocates `curX=EBP`,
-`storedX=EDI`, `sampleX=EBX`, `steps=ESI`, spills `curY` to the x0 argument
+`storedX=EDI`, `sampleX=EBX`, `steps=ESI`, spills `curY` to the startX argument
 slot, uses a `0x18` frame with `cellValue` in a frame slot and `stepX`/`stepY`
 in argument slots, and its `/Og` pass jump-threads the constant-zero cell
 paths (testing AL in the grid path instead of joining at the common byte
@@ -71,22 +71,22 @@ issues, `verexp` empty, 6/6 vtables 100%.
 Rechecked `0x1000BE40` against `ref/rea/ida/NAVIGATOR/asm/1000BE40.asm`,
 the IDA pseudocode and the raw disassembly. Functional identity remains
 unchanged; the canonical `?CheckPoint@NAVIGATOR_MAP@@QAEHHHHHHHPAH@Z` symbol
-and argument order (`x0, y0, x1, y1, minRun, minSteps, blocked`) are still
+and argument order (`startX, startY, endX, endY, minRun, minSteps, blocked`) are still
 correct, with no strings naming the method or its parameters in the reference.
 
 Source-form changes recovered from the reference local-home and store order:
 
 1. Declare `int iter = 0;` before `dy` and move `int errorX = 0;` below the
    `steps >= 2048` clamp. This reproduces the reference register roles
-   (`this` in EBX, `errorX` in EBP, `errorY` in ECX, `x0` in EDI) and removes
+   (`this` in EBX, `errorX` in EBP, `errorY` in ECX, `startX` in EDI) and removes
    the spilled `errorX` slot from the loop.
 2. Store `*blocked = 0;` before `++runLength;` so the reference
    `inc eax; mov [blocked],0; mov [runLength],eax` order matches.
 
 Residue: the reference frame is `0x28` (10 locals) versus our `0x14` (5
 locals). The reference spills `width`, `iter` and `curY` to frame slots,
-keeps `runLength` in the x0 argument slot and the byte cell temp in the x1
-slot, and carries two dead local stores (the x0 copy and the zero-extended
+keeps `runLength` in the startX argument slot and the byte cell temp in the endX
+slot, and carries two dead local stores (the startX copy and the zero-extended
 cell temp); it also splits the early and loop-limit `return 0` epilogues.
 Ours keeps `stepX`/`runLength` and `curY` in argument slots, folds the cell
 read into a direct byte compare, and merges the two zero-return epilogues.
@@ -205,7 +205,7 @@ The decisive frame-layout finding is that the reference `0x1c` frame holds one
 buffer): `out[0]` at `+0x18` is passed as `blocked`, `out[1]` at `+0x1c` holds
 `x1`, and `out[4]` at `+0x28` holds `y0`, with the `targetIndex`/`i` spill slots at
 `+0x10`/`+0x14`. Expressing the block with `int out[5]`, `out[4] = cur->y`,
-`out[1] = e->x` and `CheckPoint(x0, out[4], out[1], y1, 32, 24, out)` (instead
+`out[1] = ship->x` and `CheckPoint(x0, out[4], out[1], y1, 32, 24, out)` (instead
 of separate `x1`/`y0` locals and `out[4]`) reproduces the reference frame,
 all stack-slot offsets, the `__ftol`/store schedule and the entire
 `CheckPoint` call/push sequence. Using `if (targetIndex != i)` also matches the
@@ -270,7 +270,7 @@ Functional identity rechecked against `ref/rea/ida/NAVIGATOR/asm/10006510.asm`,
 `pseudocode/functions/10006510.c` and the Ghidra dump. The fan loop, compass
 angle wrap, entity/target scans, bearing math, target marker test and render
 state restore are all present. Extracting the bearing slope into
-`float ratio = (e->m_matrix[14] - shipScreenZ) / (targetScreenX - shipScreenX);`
+`float ratio = (ship->m_matrix[14] - shipScreenZ) / (targetScreenX - shipScreenX);`
 before the `if (targetScreenX > shipScreenX)` branch reproduces the reference
 `fdivrp; fld targetX; fcomp shipX; fld1; fpatan` scheduling, raising the row
 from 82.80% to 83.15% (module Accuracy/Progress 94.73 -> 94.74%).
@@ -356,7 +356,7 @@ identical: dx/dy setup, signed step selection, `abs`/max clamp at 2048, early
 byte grid read, run-length/iteration success test, both Bresenham error wraps,
 and the iteration-limit return all match. The canonical
 `?CheckPoint@NAVIGATOR_MAP@@QAEHHHHHHHPAH@Z` symbol and argument order
-(`x0, y0, x1, y1, minRun, minSteps, blocked`) were rechecked against the
+(`startX, startY, endX, endY, minRun, minSteps, blocked`) were rechecked against the
 `h_mapui.cpp` caller push sequence; the reference has no strings naming this
 method or its parameters.
 
@@ -373,9 +373,9 @@ Source changes that raised the VC6 match from 21.12% to 49.66%:
 
 Residue: the reference frame is `0x28` (10 locals) with `EBX=this` early,
 `EBP=errorX`, `ECX=errorY`, `ESI=steps`, `EBX=sampleX` and width/curY/iter
-in local slots, plus two dead stores (the inlined x0 home and a zero-extended
+in local slots, plus two dead stores (the inlined startX home and a zero-extended
 `cellValue` temp) and a spilled `byte cellValue`. Ours is `0x14` with
-`ECX=width`, `EBP=errorY`, `errorX` in the reused x0 argument slot and the
+`ECX=width`, `EBP=errorY`, `errorX` in the reused startX argument slot and the
 byte cell forwarded into a direct compare (159 vs 153 instructions / 400 vs
 414 bytes). Every branch, handler, call and statement is present; the
 remaining difference is a VC6 `/Og` register/stack-slot allocation and
@@ -522,9 +522,9 @@ layout:
 Residue: source-form/register-allocation and optimizer block-threading only.
 The reference frame is `0x24` with `EDI=curX`, `EBP=curY`, `EBX=sampleX`,
 `ESI=steps`, `ECX=errorX`, `storedX` in its own frame slot, `cellValue` in the
-reused `x0` argument home and a common `cellValue` check block
+reused `startX` argument home and a common `cellValue` check block
 (`mov eax,[slot]; and eax,0xff; jnz`); ours has a `0x18` frame with
-`curX=EBX`, `storedX=EBP`, `sampleX=EDI`, `curY` in the reused `x0` home and
+`curX=EBX`, `storedX=EBP`, `sampleX=EDI`, `curY` in the reused `startX` home and
 the byte check threaded into the grid branch. The reference keeps the
 `cellValue` assignments in memory across the branch join while our `/Og`
 build jump-threads the constant zero paths. No missing branch, handler, call,
@@ -682,7 +682,7 @@ Source changes recovered from the reference instruction selection and liveness:
    (71.70% -> 73.64%).
 
 Residue: the reference frame is `0x20` (eight locals: own slots for `curY`,
-`absDx` and `absDy`, including a dead prologue store of `x0` at `[esp+0x28]`),
+`absDx` and `absDy`, including a dead prologue store of `startX` at `[esp+0x28]`),
 ours is `0x14` and reuses argument stack slots for `curY`/`width`/`cellValue`;
 the reference keeps `errorX` in EBP and `errorY` in ECX with `absDx`/`absDy`
 in stack slots, while ours keeps `errorX` in EBP and `absDx` in ECX with
@@ -720,7 +720,7 @@ Source changes recovered from the reference instruction selection and liveness:
    roles (`EBP=errorX`, `ECX=errorY`, `ESI=steps`, `EDI=sampleX`) and the
    reference acceptance/loop shape (`62.60%`).
 
-4. Source-order pass: move `int stepX = ...;` ahead of `int curY = y0;`.
+4. Source-order pass: move `int stepX = ...;` ahead of `int curY = startY;`.
    The initializers are side-effect-free and independent, so functional
    identity is unchanged, but VC6's global register coloring/scheduling now
    reproduces the reference EBP=errorX / ECX=errorY / EDI=this roles and most
@@ -733,8 +733,8 @@ Source changes recovered from the reference instruction selection and liveness:
    empty, 6/6 vtables 100%.
 
 Residue: the reference frame is `0x1c` (seven slots: five matching local slots
-plus a `curY` local and a dead prologue store of `x0` at `[esp+0x24]`); ours is
-`0x14` with `stepX`/`curY`/width in reused argument slots, `x0` reloaded from
+plus a `curY` local and a dead prologue store of `startX` at `[esp+0x24]`); ours is
+`0x14` with `stepX`/`curY`/width in reused argument slots, `startX` reloaded from
 its argument slot instead of kept in EBX, `absDx` in EBX instead of ECX, and a
 redundant loop-entry `test esi,esi; jle` before `sampleX` bounds. The
 canonical `?LineClear@NAVIGATOR_MAP@@QAEHHHHH@Z` symbol and four-int signature
@@ -815,7 +815,7 @@ Checked `0x10006D80` against `ref/rea/ida/NAVIGATOR/asm/10006D80.asm`,
 `pseudocode/functions/10006D80.c` and the Ghidra dump. All logic is present and
 equivalent: header size/width/height/levels/scale, early existing-file return,
 write-handle failure return, `LoadSprite`/`LockSprite`/`malloc` handling, both
-pixel-conversion branches with the reference boundary rules and `!v -> 8`,
+pixel-conversion branches with the reference boundary rules and `!colorWord -> 8`,
 `ReduceMip`, the mipmap blend loop, header/data `WriteFile`, texture unlock/
 release and `free`.
 
@@ -832,9 +832,9 @@ Source changes recovered from the reference code shape:
    intermediate named `pixel`/`c`/`v` locals reproduces the reference global
    register allocation (`this` in EBX from the prologue, out pointer in the
    reference role) and raises the row from 43.01% to 74.08%.
-3. The untextured branch keeps `c`/`v` and the indexed `mem` stores with the
-   `!v -> 8` early branch; the mipmap loop uses `dest`/`srcTop`/`srcBot` outer
-   pointers and `top`/`bot`/`out` inner pointers with the `a..d` 16-bit blend
+3. The untextured branch keeps `gridColor`/`colorWord` and the indexed `mem` stores with the
+   `!colorWord -> 8` early branch; the mipmap loop uses `dest`/`srcTop`/`srcBot` outer
+   pointers and `top`/`bot`/`out` inner pointers with the `topLeft`/`topRight`/`bottomLeft`/`bottomRight` 16-bit blend
    inputs and `top += 2; bot += 2; ++out;`.
 
 Residue: the reference frame is `0x60` while ours is `0x64` (one extra
@@ -944,7 +944,7 @@ reset. Reference details recovered during the rewrite:
 4. Target markers iterate `m_map.m_targets[targetIndex]` (index form), which makes the
    compiler use the reference `&target+4` pointer base (`id` at `[esi-4]`,
    `color` at `[esi]`, `visibilityTimer` at `[esi+8]`, `m_alpha` at
-   `[esi+0x6c]`). Marker color writes straight to `t->color`, then
+   `[esi+0x6c]`). Marker color writes straight to `target->color`, then
    `m_targetMarkerTexture` copies it and applies `m_objectLandTexture`.
 5. Wind compass uses `float coordinatorHeading = GetFloat(1)` (kept in the
    x87 return register), computes `windDeltaAngle` before the corner-sign
@@ -1320,7 +1320,7 @@ and fixed:
 The pass also aligned the remaining reference constants/forms: exact
 `1.5707963267948966`/`0.15915494309189535` doubles, `0.10471976f`, float
 `v9/v17/v19/v22/v23` and `0.0f` negative checks (dword `FCOM`), target
-`v16 = e->m_screenX` with `if (v16 - v26 == 0.0f)`/`if (v16 > v26)` to match
+`v16 = ship->m_screenX` with `if (v16 - v26 == 0.0f)`/`if (v16 > v26)` to match
 the `FSUB`/`FCOM` and `FPATAN` compare branch, ordered `ent` field loads and
 the indexed `m_map.m_targets[v13]` form (reference base is `m_70`, offset
 `-0x70`). `D3D_TLVERTEX tri[16]` matches the reference 0x200-byte array block.
@@ -1340,8 +1340,8 @@ Functional identity was checked against live REA Ghidra analysis of
 `0x100088b0` (evidence `ev_44ee53b2d355e5cd1c014d1f61464ed683e03f513a2d74cf774cba13437e10e7`).
 One real value bug was found: the fallback radius stored when the computed
 radius is non-positive is **`1.5f`** (`0x3fc00000`), not `3.0f`. The distance
-predicate is `r*r*1.1f > dx*dx + dz*dz` (written equivalently as
-`dx*dx + dz*dz < r*r*1.1f` to get the reference `fcompp`/`test ah,0x41`
+predicate is `targetRadius*targetRadius*1.1f > dx*dx + dz*dz` (written equivalently as
+`dx*dx + dz*dz < targetRadius*targetRadius*1.1f` to get the reference `fcompp`/`test ah,0x41`
 sequence).
 
 The rest was VC6 layout. Direct `m_map.m_targets[index]` field expressions in
@@ -2116,7 +2116,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 `BuildQuadU` (`0x10003140`) is **95.29%** (4 differing instructions). The body is
 functionally identical to the reference (`ref/rea/ida/NAVIGATOR/asm/10003140.asm`,
 `ref/rea/ida/NAVIGATOR/pseudocode/functions/10003140.c`): the memset/vertex
-defaults, `width`, `du`, `t`, `x0`/`u0` expressions and all six vertex writes
+defaults, `width`, `du`, `clipFraction`, `x0`/`u0` expressions and all six vertex writes
 are instruction-for-instruction the same. The only difference is the spill
 slot selected for `x0`: the reference stores it in the incoming `clipX` slot
 (`[esp+0x28]`, then reloads it from there three times), while our build stores

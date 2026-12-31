@@ -270,8 +270,8 @@ below record the exact closures and the remaining ResolveAt tie-break:
   `alphaTime` preserves the `fmul 0.2f` / `fimul [m_state]` schedule, the
   `Send_Command` length is `strlen(g_strNone_2) + 1`, sums are initialized
   before `GetSpriteDC`, loop coordinates add the offsets inside the
-  `GetPixel` arguments, `COLORREF c` uses the mask expressions
-  `c & 0xFF`, `(c >> 8) & 0xFF`, `(c >> 16) & 0xFF` (which also fixes the
+  `GetPixel` arguments, `COLORREF color` uses the mask expressions
+  `color & 0xFF`, `(color >> 8) & 0xFF`, `(color >> 16) & 0xFF` (which also fixes the
   reference stack spill/frame size), the scroll branch tests `<= 0.0f` with
   a float limit compare, and `m_pendingStop` is cleared before `Send_Message`.
   Naming rechecked: `Execute`/`delta` are the canonical symbol names; no

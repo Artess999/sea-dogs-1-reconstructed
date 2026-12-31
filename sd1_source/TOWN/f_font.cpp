@@ -115,8 +115,8 @@ int *FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *outHeigh
         width = 2 * abs(m_fonts[fontId].glyphs[65].cx);
     for (unsigned int i = 0; i < strlen(str); ++i)
     {
-        unsigned char c = (unsigned char)str[i];
-        int cx = m_fonts[fontId].glyphs[c].cx;
+        unsigned char ch = (unsigned char)str[i];
+        int cx = m_fonts[fontId].glyphs[ch].cx;
         width += abs(cx);
     }
     if (outWidth)
@@ -134,8 +134,8 @@ int *FONT::MeasureText(char *faceName, int size, int, const char *chars, int *ou
         width = 2 * abs(m_fonts[fontId].glyphs[65].cx);
     for (unsigned int i = 0; i < strlen(chars); ++i)
     {
-        unsigned char c = (unsigned char)chars[i];
-        int cx = m_fonts[fontId].glyphs[c].cx;
+        unsigned char ch = (unsigned char)chars[i];
+        int cx = m_fonts[fontId].glyphs[ch].cx;
         width += abs(cx);
     }
     if (outWidth)
@@ -329,7 +329,7 @@ long __cdecl TWN_DrawText(FONT *font, char *face, int size, int surface, int x, 
     int drawY;
     int xAligned;
     int drawX;
-    int h;
+    int height;
     HGDIOBJ oldFont;
     RECT measuredRect;
     RECT textRect;
@@ -349,7 +349,7 @@ long __cdecl TWN_DrawText(FONT *font, char *face, int size, int surface, int x, 
 
     va_start(va, fmt);
     xAligned = 0;
-    h = 0;
+    height = 0;
     vsprintf(chText, fmt, va);
     fontId = font->GetFont(face, size);
     if (fontId >= 0)
@@ -385,7 +385,7 @@ long __cdecl TWN_DrawText(FONT *font, char *face, int size, int surface, int x, 
                     if ((flags & 4) != 0)
                     {
                         OffsetRect(&textRect, 0, (LONG)(y - measuredRect.bottom * 0.5f));
-                        h = 1;
+                        height = 1;
                     }
                     alignRight = flags & 2;
                     if ((flags & 2) != 0)
@@ -397,11 +397,11 @@ long __cdecl TWN_DrawText(FONT *font, char *face, int size, int surface, int x, 
                     if ((flags & 8) != 0)
                     {
                         OffsetRect(&textRect, 0, y - measuredRect.bottom);
-                        h = 1;
+                        height = 1;
                     }
                     if (!xAligned)
                         OffsetRect(&textRect, x, 0);
-                    if (!h)
+                    if (!height)
                         OffsetRect(&textRect, 0, y);
                     font->m_api2d->DrawSpriteBlend(0, scratchSurface, surface, &renderRect, &textRect, 0);
                     hdc = font->m_api2d->GetSpriteDC(scratchSurface);

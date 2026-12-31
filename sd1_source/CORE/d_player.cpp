@@ -146,15 +146,15 @@ int PLAYER::TakeItem(const char *name, int amount)
 int PLAYER::FindChild(PLAYER *child)
 {
     int result = 0;
-    PLAYER **p = m_children;
+    PLAYER **childSlot = m_children;
     do
     {
-        if (!*p && result)
+        if (!*childSlot && result)
             break;
-        if (child == *p)
+        if (child == *childSlot)
             return result;
         ++result;
-        ++p;
+        ++childSlot;
     } while (result < (int)(sizeof(m_children) / sizeof(m_children[0])));
     return -1;
 }
@@ -444,16 +444,16 @@ int CORE_SCRIPT::Open(const char *fileName)
 {
     strcpy(m_fileName, fileName);
     wsprintfA(m_fullPath, "%s\\%s", m_basePath, m_fileName);
-    HANDLE h = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    if (h == INVALID_HANDLE_VALUE)
+    HANDLE fileHandle = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
+    if (fileHandle == INVALID_HANDLE_VALUE)
         return 0;
     DWORD read;
-    if (!ReadFile(h, &unk_00, offsetof(CORE_SCRIPT, unk_rec0) - offsetof(CORE_SCRIPT, unk_00), &read, 0))
+    if (!ReadFile(fileHandle, &unk_00, offsetof(CORE_SCRIPT, unk_rec0) - offsetof(CORE_SCRIPT, unk_00), &read, 0))
     {
-        CloseHandle(h);
+        CloseHandle(fileHandle);
         return 0;
     }
-    CloseHandle(h);
+    CloseHandle(fileHandle);
     m_isOpen = 1;
     return 1;
 }
@@ -466,32 +466,32 @@ BOOL CORE_SCRIPT::LoadRecordAt(int index)
     if (!header)
         return 0;
     DWORD read;
-    HANDLE h;
+    HANDLE fileHandle;
     wsprintfA(m_fullPath, g_scriptRecordPathFormat, m_basePath, m_fileName);
-    h = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    if (h == INVALID_HANDLE_VALUE)
+    fileHandle = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
+    if (fileHandle == INVALID_HANDLE_VALUE)
         return 0;
     DWORD bytesRead;
-    if (!ReadFile(h, header, sizeof(header), &bytesRead, 0))
+    if (!ReadFile(fileHandle, header, sizeof(header), &bytesRead, 0))
     {
-        CloseHandle(h);
+        CloseHandle(fileHandle);
         return 0;
     }
-    CloseHandle(h);
+    CloseHandle(fileHandle);
     if (header[1] > 0)
     {
         wsprintfA(m_fullPath, "%s\\%s", m_basePath, m_fileName);
-        HANDLE f = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-        if (f == INVALID_HANDLE_VALUE)
+        HANDLE fileHandle = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
+        if (fileHandle == INVALID_HANDLE_VALUE)
             return 0;
-        SetFilePointer(f, sizeof(header), 0, 0);
+        SetFilePointer(fileHandle, sizeof(header), 0, 0);
         dword saveData[67];
         for (int current = 0; current < header[1]; ++current)
         {
-            if (!ReadFile(f, saveData, offsetof(CORE_SCRIPT, m_currentRecord) - offsetof(CORE_SCRIPT, unk_rec0), &read,
-                          0))
+            if (!ReadFile(fileHandle, saveData,
+                          offsetof(CORE_SCRIPT, m_currentRecord) - offsetof(CORE_SCRIPT, unk_rec0), &read, 0))
             {
-                CloseHandle(f);
+                CloseHandle(fileHandle);
                 return 0;
             }
             if (current == index)
@@ -506,21 +506,21 @@ BOOL CORE_SCRIPT::LoadRecordAt(int index)
                     m_buffer = malloc(m_recLength);
                     if (!m_buffer)
                     {
-                        CloseHandle(f);
+                        CloseHandle(fileHandle);
                         return 0;
                     }
                 }
-                if (!ReadFile(f, m_buffer, m_recLength, &read, 0))
+                if (!ReadFile(fileHandle, m_buffer, m_recLength, &read, 0))
                 {
-                    CloseHandle(f);
+                    CloseHandle(fileHandle);
                     return 0;
                 }
                 m_recData = m_buffer;
                 m_currentRecord = index;
-                CloseHandle(f);
+                CloseHandle(fileHandle);
                 return 1;
             }
-            SetFilePointer(f, saveData[1], 0, 1);
+            SetFilePointer(fileHandle, saveData[1], 0, 1);
         }
     }
     return 0;
@@ -542,7 +542,7 @@ int CORE_SCRIPT::LoadRecordByName(char *name)
     int count;
     dword header[3];
     DWORD read;
-    HANDLE h;
+    HANDLE fileHandle;
     int i;
     if (!m_isOpen)
     {
@@ -552,16 +552,16 @@ int CORE_SCRIPT::LoadRecordByName(char *name)
     if (!header)
         goto fail;
     wsprintfA(m_fullPath, g_scriptRecordPathFormat, m_basePath, m_fileName);
-    h = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    if (h == INVALID_HANDLE_VALUE)
+    fileHandle = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
+    if (fileHandle == INVALID_HANDLE_VALUE)
         goto fail;
-    if (!ReadFile(h, header, sizeof(header), &read, 0))
+    if (!ReadFile(fileHandle, header, sizeof(header), &read, 0))
     {
-        CloseHandle(h);
+        CloseHandle(fileHandle);
         count = 0;
         goto check;
     }
-    CloseHandle(h);
+    CloseHandle(fileHandle);
     memcpy(this, header, sizeof(header));
     count = m_recordCount;
 check:

@@ -896,7 +896,7 @@ The remaining differences were source-shape details already proven on the
   reference emits the same `dec ecx; mov [esp+0x10], edx; inc ecx; je` guard.
 - Keep the terminator zero store inside both the `$` branch and the character
   branch (`expanded[outCount] = 0;` after the `strlen` update and after
-  `expanded[outCount++] = c;`), matching the reference duplicated branch
+  `expanded[outCount++] = ch;`), matching the reference duplicated branch
   stores instead of one shared store after the `if`/`else`.
 - Use the inlined `strcpy(out, expanded)` final copy instead of
   `result = strlen(expanded) + 1; memcpy(out, expanded, result);`, matching
@@ -2177,9 +2177,9 @@ The remaining differences were source/data shape details:
   (`0_data.cpp`, `RANSACK_strings.h`, catalogue `GLOBAL`), matching the distinct
   reference marker used by the loop continuation.
 - Replaced the manual split and `memcpy` result pair with the reference-shaped
-  file-local `__inline SplitPathToken` helper (`if (!s || !out || !delim)`,
-  `remaining--` loop, `remaining > 0 ? s + 1 : s`) and the `do { ... } while
-  (p);` loop with `segment = next` before the profile read, the
+  file-local `__inline SplitPathToken` helper (`if (!source || !out || !delim)`,
+  `remaining--` loop, `remaining > 0 ? source + 1 : source`) and the `do { ... } while
+  (cursor);` loop with `segment = next` before the profile read, the
   `strlen(returned) + 1 != 0` guard, the `if (returned)` block around the
   expansion and `strcpy`, and the unconditional tail `strcat(destination,
   returned)`; this made the helper, recursive calls, expansion loop, tail
@@ -2226,12 +2226,12 @@ The reference body is the same 384-byte shape as the verified TOWN sibling
 every instruction:
 
 - Replace the manual key-split block with the existing file-local
-  `SplitPathToken(p, keyName, &g_templateDelimiter)` helper and use the TOWN
-  loop shape `const char *p = RansackFindToken(...); if (p) { do { ...
-  const char *next = SplitPathToken(...); segment = next; ... p =
-  RansackFindToken(segment, g_strHash_2); } while (p); ... strcpy(...); }`.
-  The local `next` and `if (p)` loop make VC6 spill `this` into the
-  `[esp+4]` frame slot, allocate the `0xc04` frame, keep `p` in `edi` and
+  `SplitPathToken(cursor, keyName, &g_templateDelimiter)` helper and use the TOWN
+  loop shape `const char *cursor = RansackFindToken(...); if (cursor) { do { ...
+  const char *next = SplitPathToken(...); segment = next; ... cursor =
+  RansackFindToken(segment, g_strHash_2); } while (cursor); ... strcpy(...); }`.
+  The local `next` and `if (cursor)` loop make VC6 spill `this` into the
+  `[esp+4]` frame slot, allocate the `0xc04` frame, keep `cursor` in `edi` and
   `segment` in `ebp`, shrink-wrap `push ebx`/`push esi` past the no-token
   exit, and reproduce the reference `strncat`/`strcat`/`strcpy` register
   roles and shared epilogue.
@@ -2299,12 +2299,12 @@ queue.
 REA IDA at `0x1000C9B0` (377 bytes) and the reconstructed source are
 functionally identical: reject a null edit box; scan `m_widgets[0..m_widgetCount)`
 for the edit box and return when not found; create the scroll-up
-`RansackButton` with `state` and `flags | 0x10`, call `Setup(0, rc1, ...,
+`RansackButton` with `state` and `flags | 0x10`, call `Setup(0, upRect, ...,
 RansackNoopCallback, edit)`, release it on failure, register it in `m_widgets`
 with `m_type = 0` and store it in `edit->m_scrollUp`; call `SetSize(60)` on the
 stored pointer (even when creation failed, matching the reference null
 dereference documented in `docs/original-engine-bugs.md`); then repeat the
-same sequence for the scroll-down button (`Setup(1, rc2, ...)`,
+same sequence for the scroll-down button (`Setup(1, downRect, ...)`,
 `edit->m_scrollDown`). The row is now **100.00%** (was 56.45%).
 
 The remaining differences were resolved by restoring the reference source
@@ -2320,7 +2320,7 @@ Naming recheck: the canonical decorated symbol
 `?AttachEditBoxButtons@Ransack2D@@QAEXPAVRansackEditBox@@PAUtagRECT@@1HH@Z`
 confirms `void __thiscall Ransack2D::AttachEditBoxButtons(RansackEditBox *,
 RECT *, RECT *, int, int)`. No reference RANSACK DLL ASCII or UTF-16 string
-contains `AttachEditBoxButtons`, `extraFlags`, `rc1`, `rc2`, `scrollUp` or
+contains `AttachEditBoxButtons`, `extraFlags`, `upRect`, `downRect`, `scrollUp` or
 `scrollDown`; the semantic names are retained.
 
 Measured with `SD1_TC=rtm`: `build.ps1 -Target RANSACK` and
@@ -2569,8 +2569,8 @@ REA IDA at `0x1000BA60` (177 bytes), with the Ghidra pseudocode cross-check,
 and the updated `d_path.cpp` source are functionally identical: reject null
 `text`/`token`, save `tokenBase`, reject `strlen(text) == 0`, compute
 `textLength = strlen(text)` and `tokenLength = strlen(token)`, scan
-`index < textLength` with `p` starting at `text`, try a token match at each
-position, restore `token`/`p` on mismatch, return the first match with leading
+`index < textLength` with `cursor` starting at `text`, try a token match at each
+position, restore `token`/`cursor` on mismatch, return the first match with leading
 spaces skipped, and return 0 when the scan is exhausted. The row moved from
 **50.00% to 89.82%** (Accuracy/Progress **97.76% -> 97.96%**, Implemented
 100.00% 196/196, perfect rows 177/196).
@@ -2583,7 +2583,7 @@ through the end of the outer loop:
   stored to `[esp+0x18]`/`[esp+0x10]`.
 - Guard `if ((int)textLength > 0)`, outer `do { ... } while (index <
   (int)textLength)`, inner precheck `if (tokenLength <= 0) goto found`, and
-  `while (1)` with `if (*p++ != *token++)` restoring `tokenBase`/`start` then
+  `while (1)` with `if (*cursor++ != *token++)` restoring `tokenBase`/`start` then
   `break`, or `if (matched >= tokenLength) goto found` on success.
 - The reference uses `ebx` for `textLength` while the inner byte compares use
   `bl`/`cl`, forcing the spill `[esp+0x18]` and mismatch reload `mov ebx,
@@ -2607,7 +2607,7 @@ Naming recheck: the canonical decorated symbol
 `?RansackFindToken@@YIPBDPBD0@Z` confirms
 `const char *__fastcall (const char *, const char *)`; no reference RANSACK
 DLL string contains `RansackFindToken` or its local names, so the semantic
-names (`text`, `token`, `p`, `tokenBase`, `textLength`, `tokenLength`,
+names (`text`, `token`, `cursor`, `tokenBase`, `textLength`, `tokenLength`,
 `index`, `start`, `matched`) are retained.
 
 ## RansackSwitchScreen exact match and naming recheck (2026-12-26)
@@ -2875,7 +2875,7 @@ vtables **10/10 100%**; `verexp` empty; annotation lint `--strict` clean.
   are unchanged; the reference body is byte-identical to the accepted shared
   `FindMarker` scanner (`TWN_FindToken`, `MapFindToken`, etc.).
 - Source-shape fix that closed the row: port the shared FindMarker scanner
-  idiom (`int textLength`/`int tokenLength`, `p = text` initialization,
+  idiom (`int textLength`/`int tokenLength`, `cursor = text` initialization,
   `goto fail`/`goto found`, mismatch restore after the inner `while (1)`, and
   the dead-path `spilledLength` assigned in the `textLength > 0` guard and read
   by `if (spilledLength == 0) goto fail;`). The dead-path variable splits the
@@ -2885,7 +2885,7 @@ vtables **10/10 100%**; `verexp` empty; annotation lint `--strict` clean.
 - Naming recheck: canonical decorated symbol `?RansackFindToken@@YIPBDPBD0@Z`
   confirms `const char *__fastcall (const char *, const char *)`; no reference
   RANSACK DLL string contains `RansackFindToken` or its local names, so the
-  semantic names (`text`, `token`, `p`, `tokenBase`, `textLength`,
+  semantic names (`text`, `token`, `cursor`, `tokenBase`, `textLength`,
   `tokenLength`, `index`, `start`, `matched`, `spilledLength`) are retained.
 - Measured with `SD1_TC=rtm`: `build.ps1 -Target RANSACK` and
   `build_debug_vc6.py --target RANSACK --skip-build` report
@@ -2915,7 +2915,7 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   `strcpy(source, destination)`, leaving EAX as `strlen(destination) + 1`.
   This is an original-engine missing-return defect (recorded in
   `docs/original-engine-bugs.md`).
-- Rewrote `ResolveApp` around `if (p) { do { ... } while (p); if (segment)
+- Rewrote `ResolveApp` around `if (cursor) { do { ... } while (cursor); if (segment)
   strcat(destination, segment); strcpy(source, destination); }` with the
   repository's existing VC6 C4716 pragma pattern (`#pragma warning(push)`,
   `disable : 4716`, `pop`). The control flow, single epilogue, branch layout,
@@ -2930,7 +2930,7 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   gives `next` enough score to take `ebx`, pressing `this` to the stack slot
   (the reference keeps `this` in `ebx`, spills `next` to `[esp+0x10]` and
   `segment` to `[esp+0x14]`). Source-level probes covering declaration order,
-  scope, `if (p)`/`while`/`for` layouts, helper bodies/signatures, pointer
+  scope, `if (cursor)`/`while`/`for` layouts, helper bodies/signatures, pointer
   types/casts, inline assignment helpers, and expression rewrites all
   canonicalize to the same copy-equivalence choice. A volatile-qualified read
   would suppress the propagation, and the compiler-source recheck confirms

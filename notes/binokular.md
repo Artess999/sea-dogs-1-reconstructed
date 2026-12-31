@@ -62,7 +62,7 @@ call (`ret 8`), slot 1 `Init`, the rest are the shared `Entity` bodies.
 - **The face struct** (the engine's quad, drawn by `SERVICE::v12(face, tex)`):
   `+0x00` float x, `+0x04` float y, `+0x08` float u, `+0x0C` float v (0.5),
   `+0x10` color (0xFFFFFF), `+0x14` back (0xFF000000), `+0x18` float tw,
-  `+0x1C` float th. `SetQuad(q, x, y, u, v, tw, th, color, back)` is a
+  `+0x1C` float th. `SetQuad(quad, x, y, u, v, tw, th, color, back)` is a
   non-static member of `BINOKULAR` (`__thiscall`; hidden `this` in `ecx`, no
   `this` use in the body). VC6's `__thiscall` pops its stack arguments like
   `__stdcall` (the body ends `ret 24h`), so the 62-byte body is unchanged while

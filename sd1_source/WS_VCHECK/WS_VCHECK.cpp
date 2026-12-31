@@ -194,19 +194,19 @@ long WS_VCHECK::ProcessMessage(LPBYTE pData)
             if (!m_handle)
                 return 0;
 
-            long n = 0;
+            long checkedCount = 0;
 
             for (long i = 0; i < m_count; ++i)
             {
                 if (m_checked[i])
                 {
-                    list[n] = i;
-                    ++n;
+                    list[checkedCount] = i;
+                    ++checkedCount;
                 }
             }
 
-            (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, MSG_XWINDOWS_NOTIFY_STATE, m_target, m_id, "lsl", n, n * 4, list,
-                                             m_api);
+            (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, MSG_XWINDOWS_NOTIFY_STATE, m_target, m_id, "lsl", checkedCount,
+                                             checkedCount * 4, list, m_api);
             return 0;
         }
 

@@ -222,8 +222,8 @@ void LOCALIZED_PATH::GetKey(const char *app, const char *key, char *out)
         {
             do
             {
-                char c = out[in];
-                if (c == '$')
+                char ch = out[in];
+                if (ch == '$')
                 {
                     strcat(expanded, m_language);
                     outCount = (unsigned int)strlen(expanded);
@@ -231,7 +231,7 @@ void LOCALIZED_PATH::GetKey(const char *app, const char *key, char *out)
                 }
                 else
                 {
-                    expanded[outCount++] = c;
+                    expanded[outCount++] = ch;
                     expanded[outCount] = 0;
                 }
                 ++in;

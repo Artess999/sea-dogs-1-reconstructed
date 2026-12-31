@@ -282,10 +282,10 @@ void __cdecl API_BASE_CON::Send_Command(long message, long destination, long sou
     {
         va_list ap;
         va_start(ap, fmt);
-        char *p = fmt;
+        char *formatCursor = fmt;
         do
         {
-            switch (*p)
+            switch (*formatCursor)
             {
                 case 'B':
                 case 'b':
@@ -321,8 +321,8 @@ void __cdecl API_BASE_CON::Send_Command(long message, long destination, long sou
                 default:
                     break;
             }
-            ++p;
-        } while (*p);
+            ++formatCursor;
+        } while (*formatCursor);
         va_end(ap);
     }
     msg->m_size = (dword)(out - (byte *)msg);
@@ -432,10 +432,10 @@ void *__cdecl API_BASE_CON::Send_Event_For_Reply(long message, long destination,
     {
         va_list ap;
         va_start(ap, fmt);
-        char *p = fmt;
+        char *formatCursor = fmt;
         do
         {
-            switch (*p)
+            switch (*formatCursor)
             {
                 case 'B':
                 case 'b':
@@ -471,8 +471,8 @@ void *__cdecl API_BASE_CON::Send_Event_For_Reply(long message, long destination,
                 default:
                     break;
             }
-            ++p;
-        } while (*p);
+            ++formatCursor;
+        } while (*formatCursor);
         va_end(ap);
     }
     msg->m_size = (dword)(out - (byte *)msg);

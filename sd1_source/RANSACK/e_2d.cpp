@@ -52,39 +52,39 @@ CButton *UI_2D::CreateButton(int id, RECT *rect, int state, int flags, UI_NOTIFY
 CEdit *UI_2D::CreateTextPanel(int tag, RECT *rect, FONT *font, const char *fontName, int fontSize, int surface,
                               UI_NOTIFY callback, dword user)
 {
-    CEdit *w = new CEdit;
-    if (!w)
+    CEdit *editBox = new CEdit;
+    if (!editBox)
         return 0;
-    w->m_font = font;
-    if (!w->Setup((dword)tag, rect, fontName, fontSize, (dword)surface, (UI_NOTIFY)callback, (dword)user))
+    editBox->m_font = font;
+    if (!editBox->Setup((dword)tag, rect, fontName, fontSize, (dword)surface, (UI_NOTIFY)callback, (dword)user))
     {
-        static_cast<CControl *>(w)->~CControl();
-        operator delete(w);
+        static_cast<CControl *>(editBox)->~CControl();
+        operator delete(editBox);
         return 0;
     }
-    m_widgets[m_widgetCount] = w;
+    m_widgets[m_widgetCount] = editBox;
     m_widgets[m_widgetCount++]->m_type = 2;
-    return w;
+    return editBox;
 }
 
 CScrollBar *UI_2D::CreateEditBox(int id, RECT *rect, int pageSize, UI_NOTIFY callback, dword userData)
 {
-    CScrollBar *w = new CScrollBar;
-    if (!w)
+    CScrollBar *scrollBar = new CScrollBar;
+    if (!scrollBar)
         return 0;
-    w->m_flags |= 0x10;
-    if (!w->Setup(id, rect, pageSize, (UI_NOTIFY)callback, (dword)userData))
+    scrollBar->m_flags |= 0x10;
+    if (!scrollBar->Setup(id, rect, pageSize, (UI_NOTIFY)callback, (dword)userData))
     {
-        w->Reset();
-        operator delete(w);
+        scrollBar->Reset();
+        operator delete(scrollBar);
         return 0;
     }
-    m_widgets[m_widgetCount] = w;
+    m_widgets[m_widgetCount] = scrollBar;
     m_widgets[m_widgetCount++]->m_type = 1;
-    return w;
+    return scrollBar;
 }
 
-void UI_2D::AttachEditBoxButtons(CScrollBar *edit, RECT *rc1, RECT *rc2, int state, int extraFlags)
+void UI_2D::AttachEditBoxButtons(CScrollBar *edit, RECT *upRect, RECT *downRect, int state, int extraFlags)
 {
     if (!edit)
         return;
@@ -109,7 +109,7 @@ void UI_2D::AttachEditBoxButtons(CScrollBar *edit, RECT *rc1, RECT *rc2, int sta
     }
     else
     {
-        if (!createdUp->Setup(0, rc1, state, flags, (UI_NOTIFY)RansackNoopCallback, (dword)edit))
+        if (!createdUp->Setup(0, upRect, state, flags, (UI_NOTIFY)RansackNoopCallback, (dword)edit))
         {
             static_cast<CControl *>(createdUp)->~CControl();
             operator delete(createdUp);
@@ -134,7 +134,7 @@ void UI_2D::AttachEditBoxButtons(CScrollBar *edit, RECT *rc1, RECT *rc2, int sta
     }
     else
     {
-        if (!createdDown->Setup(1, rc2, state, flags, (UI_NOTIFY)RansackNoopCallback, (dword)edit))
+        if (!createdDown->Setup(1, downRect, state, flags, (UI_NOTIFY)RansackNoopCallback, (dword)edit))
         {
             static_cast<CControl *>(createdDown)->~CControl();
             operator delete(createdDown);
@@ -303,8 +303,8 @@ int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
                         int next = m_active + step + 1;
                         if (next >= count)
                             next -= count;
-                        CControl *w = m_widgets[next];
-                        if (w->m_type == 2 && w->m_inputActive != 0)
+                        CControl *control = m_widgets[next];
+                        if (control->m_type == 2 && control->m_inputActive != 0)
                         {
                             if (m_active >= 0)
                                 m_widgets[m_active]->OnNotify();
@@ -477,20 +477,20 @@ void __fastcall RansackReadFile(const char *name, void *destinationBuffer, size_
     }
 }
 
-const char *__fastcall RansackSplitToken(const char *s, char *out, const char *delim)
+const char *__fastcall RansackSplitToken(const char *source, char *out, const char *delim)
 {
-    if (!s || !out || !delim)
+    if (!source || !out || !delim)
         return 0;
     char *dst = out;
-    int remaining = (int)strlen(s);
+    int remaining = (int)strlen(source);
     while (remaining--)
     {
-        if (*s == *delim)
+        if (*source == *delim)
             break;
-        *dst++ = *s++;
+        *dst++ = *source++;
     }
     *dst = 0;
-    return remaining > 0 ? s + 1 : s;
+    return remaining > 0 ? source + 1 : source;
 }
 
 void __fastcall RansackClipScreenRects(RECT *src, RECT *dst)
@@ -726,9 +726,9 @@ int UI_MANAGER::Update()
     RansackGetCursor(&point);
     for (int i = 0; i < this->m_count; ++i)
     {
-        UI_WINDOW_BASE *w = this->m_widgets[i];
-        RECT rect = w->m_screenRect;
-        OffsetRect(&rect, w->m_offsetX, w->m_offsetY);
+        UI_WINDOW_BASE *window = this->m_widgets[i];
+        RECT rect = window->m_screenRect;
+        OffsetRect(&rect, window->m_offsetX, window->m_offsetY);
         if (PtInRect(&rect, point))
         {
             if (i >= 0)
@@ -760,9 +760,9 @@ int UI_MANAGER::MouseMove(int delta)
             target = -1;
             break;
         }
-        UI_WINDOW_BASE *w = this->m_widgets[target];
-        RECT rect = w->m_screenRect;
-        OffsetRect(&rect, w->m_offsetX, w->m_offsetY);
+        UI_WINDOW_BASE *window = this->m_widgets[target];
+        RECT rect = window->m_screenRect;
+        OffsetRect(&rect, window->m_offsetX, window->m_offsetY);
         if (PtInRect(&rect, point) || this->m_widgets[target]->m_modal)
             break;
         ++target;
@@ -783,8 +783,8 @@ int UI_MANAGER::Notify(void *message)
     int widgetCount = this->m_count;
     for (int i = widgetCount - 1; i >= 0; --i)
     {
-        UI_WINDOW_BASE *w = this->m_widgets[i];
-        w->OnNotify(message);
+        UI_WINDOW_BASE *window = this->m_widgets[i];
+        window->OnNotify(message);
     }
     return 1;
 }
@@ -833,9 +833,9 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                 index = -1;
                 break;
             }
-            UI_WINDOW_BASE *w = this->m_widgets[index];
-            RECT rect = w->m_screenRect;
-            OffsetRect(&rect, w->m_offsetX, w->m_offsetY);
+            UI_WINDOW_BASE *window = this->m_widgets[index];
+            RECT rect = window->m_screenRect;
+            OffsetRect(&rect, window->m_offsetX, window->m_offsetY);
             if (PtInRect(&rect, point) || this->m_widgets[index]->m_modal)
                 break;
             ++index;
@@ -869,9 +869,9 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                     index = -1;
                     break;
                 }
-                UI_WINDOW_BASE *w = this->m_widgets[index];
-                RECT rect = w->m_screenRect;
-                OffsetRect(&rect, w->m_offsetX, w->m_offsetY);
+                UI_WINDOW_BASE *window = this->m_widgets[index];
+                RECT rect = window->m_screenRect;
+                OffsetRect(&rect, window->m_offsetX, window->m_offsetY);
                 if (PtInRect(&rect, point) || this->m_widgets[index]->m_modal)
                     break;
                 ++index;
@@ -886,9 +886,9 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                     index = -1;
                     break;
                 }
-                UI_WINDOW_BASE *w = this->m_widgets[index];
-                RECT rect = w->m_screenRect;
-                OffsetRect(&rect, w->m_offsetX, w->m_offsetY);
+                UI_WINDOW_BASE *window = this->m_widgets[index];
+                RECT rect = window->m_screenRect;
+                OffsetRect(&rect, window->m_offsetX, window->m_offsetY);
                 if (PtInRect(&rect, point) || this->m_widgets[index]->m_modal)
                     break;
                 ++index;

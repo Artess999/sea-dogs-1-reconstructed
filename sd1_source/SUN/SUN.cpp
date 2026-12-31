@@ -239,14 +239,14 @@ long SUN::Realize(dword, long viewIndex)
         billboardFaces[2].z = negSize2 * lightXS + (-m_sunSize) * lightNegSinA + (lightXC * 99999.0f);
         m_renderer->DrawClippedPolygon((dword)m_textureSun, (dword)&billboardFaces[0], 0);
 
-        float size2 = m_sunSize;
+        float positiveSize = m_sunSize;
         billboardFaces[0].tw = 1.0f;
         billboardFaces[0].th = 1.0f;
         billboardFaces[0].color = sunColor;
         billboardFaces[0].back = 0xFF000000;
-        billboardFaces[0].x = size2 * lightCos + (lightNegSin * 99999.0f);
-        billboardFaces[0].y = size2 * lightYS + negSize2 * cosAngle + (lightYC * 99999.0f);
-        billboardFaces[0].z = size2 * lightXS + negSize2 * lightNegSinA + (lightXC * 99999.0f);
+        billboardFaces[0].x = positiveSize * lightCos + (lightNegSin * 99999.0f);
+        billboardFaces[0].y = positiveSize * lightYS + negSize2 * cosAngle + (lightYC * 99999.0f);
+        billboardFaces[0].z = positiveSize * lightXS + negSize2 * lightNegSinA + (lightXC * 99999.0f);
 
         m_renderer->DrawClippedPolygon((dword)m_textureSun, (dword)&billboardFaces[0], 0);
     }
@@ -305,14 +305,15 @@ long SUN::Realize(dword, long viewIndex)
 
         m_renderer->DrawClippedPolygon((dword)m_textureMoon, (dword)&billboardFaces[0], 0);
 
-        float size2 = m_moonSize;
+        float positiveSize = m_moonSize;
         billboardFaces[0].tw = 1.0f;
         billboardFaces[0].th = 1.0f;
         billboardFaces[0].color = moonColor;
         billboardFaces[0].back = 0xFF000000;
-        billboardFaces[0].x = size2 * moonPhaseCos + (negPhaseSin * 99999.0f);
-        billboardFaces[0].y = size2 * moonLat + (-m_moonSize) * moonCosAngle + (moonY * 99999.0f);
-        billboardFaces[0].z = size2 * moonLon + (-m_moonSize) * moonNegSin + (moonPhaseCos * moonCosAngle * 99999.0f);
+        billboardFaces[0].x = positiveSize * moonPhaseCos + (negPhaseSin * 99999.0f);
+        billboardFaces[0].y = positiveSize * moonLat + (-m_moonSize) * moonCosAngle + (moonY * 99999.0f);
+        billboardFaces[0].z =
+            positiveSize * moonLon + (-m_moonSize) * moonNegSin + (moonPhaseCos * moonCosAngle * 99999.0f);
 
         m_renderer->DrawClippedPolygon((dword)m_textureMoon, (dword)&billboardFaces[0], 0);
     }

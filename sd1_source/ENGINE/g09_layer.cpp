@@ -441,10 +441,10 @@ BOOL LAYER::_DeleteEntity(long Id, BOOL free_entity_memory)
             if (m_slots[type].m_last < m_slots[type].m_first)
             {
                 m_slots[type].m_used = 0;
-                int n = (int)(sizeof(m_slots) / sizeof(m_slots[0])) - 1;
-                while (n >= 0 && !m_slots[n].m_used)
-                    --n;
-                m_currentPriority = n;
+                int lastSlotIndex = (int)(sizeof(m_slots) / sizeof(m_slots[0])) - 1;
+                while (lastSlotIndex >= 0 && !m_slots[lastSlotIndex].m_used)
+                    --lastSlotIndex;
+                m_currentPriority = lastSlotIndex;
             }
         }
         else if (m_issued < m_scanIndex)

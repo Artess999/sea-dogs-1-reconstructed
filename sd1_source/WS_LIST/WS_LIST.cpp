@@ -315,26 +315,26 @@ long WS_LIST::Realize(dword delta, long b)
     {
         POINT point;
         GetCursorPos(&point);
-        long n = (point.y - m_dragY) / 50;
+        long scrollSteps = (point.y - m_dragY) / 50;
 
-        if (n > 0)
+        if (scrollSteps > 0)
         {
-            while (n > 0)
+            while (scrollSteps > 0)
             {
                 if (m_first + m_visibleRows < m_count)
                     ++m_first;
-                --n;
+                --scrollSteps;
             }
         }
 
-        if (n < 0)
+        if (scrollSteps < 0)
         {
-            n = -n;
+            scrollSteps = -scrollSteps;
             do
             {
                 if (m_first > 0)
                     --m_first;
-            } while (--n);
+            } while (--scrollSteps);
         }
     }
 

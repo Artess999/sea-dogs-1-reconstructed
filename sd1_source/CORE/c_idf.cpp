@@ -17,10 +17,10 @@ int CORE_DIALOG::FindNextAttribute(int start, char **out)
         pos = FindTag(pos, '*', out);
         if (pos >= 0)
         {
-            char c = m_origData[pos + 1];
-            if (c == 'T')
+            char ch = m_origData[pos + 1];
+            if (ch == 'T')
                 return pos;
-            if (c == 'N' || c == 'L')
+            if (ch == 'N' || ch == 'L')
                 return -1;
             ++pos;
         }

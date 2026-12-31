@@ -2,11 +2,11 @@
 #include <string.h>
 #include "CORE.h"
 
-static int IsTokenDelimiter(char c)
+static int IsTokenDelimiter(char ch)
 {
     for (int i = 0; i < (int)(sizeof(g_tokenDelimiters) / sizeof(g_tokenDelimiters[0])); ++i)
     {
-        if (c == g_tokenDelimiters[i])
+        if (ch == g_tokenDelimiters[i])
             return 1;
     }
     return 0;

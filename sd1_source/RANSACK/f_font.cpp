@@ -116,8 +116,8 @@ int *FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *outHeigh
         width = 2 * abs(m_fonts[fontId].glyphs[65].cx);
     for (unsigned int i = 0; i < strlen(str); ++i)
     {
-        unsigned char c = (unsigned char)str[i];
-        int cx = m_fonts[fontId].glyphs[c].cx;
+        unsigned char ch = (unsigned char)str[i];
+        int cx = m_fonts[fontId].glyphs[ch].cx;
         width += abs(cx);
     }
     if (outWidth)
@@ -135,8 +135,8 @@ int *FONT::MeasureText(char *faceName, int size, int, const char *chars, int *ou
         width = 2 * abs(m_fonts[fontId].glyphs[65].cx);
     for (unsigned int i = 0; i < strlen(chars); ++i)
     {
-        unsigned char c = (unsigned char)chars[i];
-        int cx = m_fonts[fontId].glyphs[c].cx;
+        unsigned char ch = (unsigned char)chars[i];
+        int cx = m_fonts[fontId].glyphs[ch].cx;
         width += abs(cx);
     }
     if (outWidth)

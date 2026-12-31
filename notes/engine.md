@@ -786,8 +786,8 @@ differences are compiler tie-breaks and implementation-detail residues.
   the total size at `+0`; then call `LAYER::AppendStream` or
   `ENGINE_SERVER::QueueMessage`. No branch/statement was missing. The residue
   was block layout: use the positive `m_nLayerIndex >= 0` guard for both
-  dispatch branches, test `fmt && *fmt` and loop with `char *p = fmt; do {...}
-  while (*p);`, emit `B, W, L, S, F` cases in reference source order, and in
+  dispatch branches, test `fmt && *fmt` and loop with `char *formatCursor = fmt; do {...}
+  while (*formatCursor);`, emit `B, W, L, S, F` cases in reference source order, and in
   `S` store the length/advance `out` before reading `src` so VC6 keeps the
   reference block and instruction schedule. Naming recheck: the reference trace
   string `0x431240` names `API_BASE_CON::Send_Message(long _Message,long
@@ -2145,7 +2145,7 @@ inline `__asm` blocks in four ENGINE bodies.
   `obj` instead of pushing `edi` and keeping it live), the face-hit write
   uses a local `CollisionHit *hit`, and the clip code is inlined in
   `TestObject` with `normalY = normal[1]` plus explicit per-branch scratch
-  arrays (`delta0`/`delta1`, `scaled0`/`scaled1`, `scaled`, `p0`/`pw`/`p`).
+  arrays (`delta0`/`delta1`, `scaled0`/`scaled1`, `scaled`, `p0`/`pw`/`point`).
   The scratch arrays make VC6 emit the reference-sized `0x5a8` frame with the
   polygon array at `esp+0xf8` and the node stack at `esp+0x1b8`; the reference
   `position` Y/Z spill slots (`0x40`/`0x44`) and the remaining scalar

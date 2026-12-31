@@ -17,11 +17,11 @@ struct CVECTOR4
     {
     }
 
-    CVECTOR4(float a)
+    CVECTOR4(float scalar)
     {
-        x = a;
-        y = a;
-        z = a;
+        x = scalar;
+        y = scalar;
+        z = scalar;
         w = 1.0f;
     }
 
@@ -33,12 +33,12 @@ struct CVECTOR4
         w = _w;
     }
 
-    CVECTOR4(float a[4])
+    CVECTOR4(float components[4])
     {
-        x = a[0];
-        y = a[1];
-        z = a[2];
-        w = a[3];
+        x = components[0];
+        y = components[1];
+        z = components[2];
+        w = components[3];
     }
 };
 

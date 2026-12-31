@@ -111,7 +111,7 @@ int __fastcall TWN_CreateSurface(RECT *rect);
 int __fastcall TWN_CreateImage(const char *name, const char *prefix);
 int __fastcall TWN_LoadImage(const char *name, const char *prefix);
 void __fastcall TWN_ReadFile(const char *name, void *destinationBuffer, size_t size);
-const char *__fastcall TWN_SplitToken(const char *s, char *out, const char *delim);
+const char *__fastcall TWN_SplitToken(const char *source, char *out, const char *delim);
 void __fastcall TWN_ClipScreenRects(RECT *src, RECT *dst);
 void __fastcall TWN_ClipRects(RECT *src, RECT *dst, RECT *bounds);
 void __fastcall TWN_Blit(int surface, int x, int y, int flag);

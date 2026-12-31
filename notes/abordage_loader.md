@@ -253,8 +253,8 @@ module debt.
 No open function codegen residue rows. `Execute` is exact at **100.00%**:
 the reference temporary stack-slot coloring is reproduced by the inline
 sin/cos angle expressions (no `nodeAngle` local), nonfade `nodeFlags`/`m_fov`
-written before the vector geometry, the `entity1->m_position[0]` store
-placed after the `entity2` position stores, and the implicit double-to-float
+written before the vector geometry, the `anchorEntity->m_position[0]` store
+placed after the `movingEntity` position stores, and the implicit double-to-float
 assignment from `CalcAngle(...) + g_pi` (no outer cast). The remaining
 Rich/link diagnostics are the benign closure differences documented below.
 

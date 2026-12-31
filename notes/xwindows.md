@@ -179,7 +179,7 @@ only by VC6 scheduling/register allocation/stack-slot choices.
    `DrawFrame`/`Faces`/`QuadInit`/`ProcessMessage(LPBYTE)` below 100, so the
    reference TU is not `/Op`).
    Frame analysis: the reference's 0x48 frame has 12 accessed 4-byte slots
-   (face3 temporaries, `RECT_F r`, six loop values) plus six dead 4-byte
+   (face3 temporaries, `RECT_F bandRect`, six loop values) plus six dead 4-byte
    slots that C2 allocates at stack layout and then eliminates in a late pass;
    the three reference zero pairs before the pre-loop groups are dead
    zero-inits whose stores the reference compiler retained. Our source

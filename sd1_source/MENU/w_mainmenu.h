@@ -13,7 +13,7 @@ public:
     virtual void Show();
     virtual int Update();
     virtual int Input(int msg, int wParam, int lParam);
-    virtual BOOL OnNotify(void *p);
+    virtual BOOL OnNotify(void *notifyMessage);
 
     int m_currentButton;
     char m_exitText[0x200];

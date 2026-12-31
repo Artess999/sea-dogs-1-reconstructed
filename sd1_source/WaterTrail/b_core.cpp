@@ -72,14 +72,14 @@ void WATER_TRAIL_CORE::Update(dword delta, float *pointA, float *pointB, float s
 
     if (power > 0.025f)
     {
-        CVECTOR rangeStart, b;
+        CVECTOR rangeStart, rangeEnd;
         memcpy(&rangeStart, pointA, sizeof(rangeStart));
-        memcpy(&b, pointB, sizeof(b));
+        memcpy(&rangeEnd, pointB, sizeof(rangeEnd));
         CVECTOR mid;
         for (int j = 0; j < 8; ++j)
         {
             mid = rangeStart;
-            mid += b;
+            mid += rangeEnd;
             mid *= 0.5f;
             if (g_sea->WaveHeight(mid.x, mid.z) > mid.y)
             {
@@ -87,11 +87,11 @@ void WATER_TRAIL_CORE::Update(dword delta, float *pointA, float *pointB, float s
             }
             else
             {
-                b = mid;
+                rangeEnd = mid;
             }
         }
         mid = rangeStart;
-        mid += b;
+        mid += rangeEnd;
         mid *= 0.5f;
         if (started)
         {

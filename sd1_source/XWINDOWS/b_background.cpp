@@ -428,81 +428,81 @@ void WS_BACKGROUND::QuadBand()
 
     for (long band = 0; band < 8; ++band)
     {
-        RECT_F r;
+        RECT_F bandRect;
 
         switch (band)
         {
             case 2:
-                r.left = 0;
-                r.right = band_fw;
-                r.bottom = band_w;
-                r.top = 0;
-                r.Offset(m_area.left, m_area.top);
+                bandRect.left = 0;
+                bandRect.right = band_fw;
+                bandRect.bottom = band_w;
+                bandRect.top = 0;
+                bandRect.Offset(m_area.left, m_area.top);
                 break;
             case 3:
-                r.left = 0;
-                r.right = band_fw;
-                r.bottom = band_w;
-                r.top = 0;
-                r.Offset(m_area.left, (float)floor(m_area.bottom - (float)m_width * m_k));
+                bandRect.left = 0;
+                bandRect.right = band_fw;
+                bandRect.bottom = band_w;
+                bandRect.top = 0;
+                bandRect.Offset(m_area.left, (float)floor(m_area.bottom - (float)m_width * m_k));
                 break;
             case 0:
-                r.left = 0;
-                r.right = band_w;
-                r.bottom = band_fh;
-                r.top = 0;
-                r.Offset(m_area.left, m_area.top);
+                bandRect.left = 0;
+                bandRect.right = band_w;
+                bandRect.bottom = band_fh;
+                bandRect.top = 0;
+                bandRect.Offset(m_area.left, m_area.top);
                 break;
             case 1:
-                r.left = 0;
-                r.right = band_w;
-                r.bottom = band_fh;
-                r.top = 0;
-                r.Offset((float)floor(m_area.right - (float)m_width * m_k), m_area.top);
+                bandRect.left = 0;
+                bandRect.right = band_w;
+                bandRect.bottom = band_fh;
+                bandRect.top = 0;
+                bandRect.Offset((float)floor(m_area.right - (float)m_width * m_k), m_area.top);
                 break;
             case 4:
-                r.left = 0;
-                r.right = band_w;
-                r.bottom = band_w;
-                r.top = 0;
-                r.Offset(m_area.left, m_area.top);
+                bandRect.left = 0;
+                bandRect.right = band_w;
+                bandRect.bottom = band_w;
+                bandRect.top = 0;
+                bandRect.Offset(m_area.left, m_area.top);
                 break;
             case 7:
-                r.left = 0;
-                r.right = band_w;
-                r.bottom = band_w;
-                r.top = 0;
-                r.Offset(m_area.left, (float)floor(m_area.bottom - (float)m_width * m_k));
+                bandRect.left = 0;
+                bandRect.right = band_w;
+                bandRect.bottom = band_w;
+                bandRect.top = 0;
+                bandRect.Offset(m_area.left, (float)floor(m_area.bottom - (float)m_width * m_k));
                 break;
             case 5:
-                r.left = 0;
-                r.right = band_w;
-                r.bottom = band_w;
-                r.top = 0;
-                r.Offset((float)floor(m_area.right - (float)m_width * m_k), m_area.top);
+                bandRect.left = 0;
+                bandRect.right = band_w;
+                bandRect.bottom = band_w;
+                bandRect.top = 0;
+                bandRect.Offset((float)floor(m_area.right - (float)m_width * m_k), m_area.top);
                 break;
             case 6:
-                r.left = 0;
-                r.right = band_w;
-                r.bottom = band_w;
-                r.top = 0;
-                r.Offset((float)floor(m_area.right - (float)m_width * m_k),
-                         (float)floor(m_area.bottom - (float)m_width * m_k));
+                bandRect.left = 0;
+                bandRect.right = band_w;
+                bandRect.bottom = band_w;
+                bandRect.top = 0;
+                bandRect.Offset((float)floor(m_area.right - (float)m_width * m_k),
+                                (float)floor(m_area.bottom - (float)m_width * m_k));
                 break;
         }
 
-        m_quad[band][0].x = r.left;
-        m_quad[band][0].y = r.top;
-        m_quad[band][1].x = r.left;
-        m_quad[band][1].y = r.bottom;
-        m_quad[band][2].x = r.right;
-        m_quad[band][2].y = r.top;
-        m_quad[band][3].x = r.right;
-        m_quad[band][3].y = r.top;
-        m_quad[band][4].x = r.left;
-        m_quad[band][4].y = r.bottom;
-        m_quad[band][5].x = r.right;
-        m_quad[band][5].y = r.bottom;
+        m_quad[band][0].x = bandRect.left;
+        m_quad[band][0].y = bandRect.top;
+        m_quad[band][1].x = bandRect.left;
+        m_quad[band][1].y = bandRect.bottom;
+        m_quad[band][2].x = bandRect.right;
+        m_quad[band][2].y = bandRect.top;
+        m_quad[band][3].x = bandRect.right;
+        m_quad[band][3].y = bandRect.top;
+        m_quad[band][4].x = bandRect.left;
+        m_quad[band][4].y = bandRect.bottom;
+        m_quad[band][5].x = bandRect.right;
+        m_quad[band][5].y = bandRect.bottom;
     }
 }
 

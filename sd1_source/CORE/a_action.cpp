@@ -93,13 +93,13 @@ int CORE_ACTION::LoadAction(VAPI *api, const char *name)
     }
 
     wsprintfA(m_text, "RESOURCE\\ACTIONS\\%s.a", name);
-    HANDLE h = CreateFileA(m_text, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    if (h == INVALID_HANDLE_VALUE)
+    HANDLE fileHandle = CreateFileA(m_text, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
+    if (fileHandle == INVALID_HANDLE_VALUE)
     {
         wsprintfA(m_text, "Missing action file: %s", name);
         return 0;
     }
-    int size = (int)GetFileSize(h, 0);
+    int size = (int)GetFileSize(fileHandle, 0);
     if (size == -1)
     {
         wsprintfA(m_text, "Invalid action file: %s", name);
@@ -109,15 +109,15 @@ int CORE_ACTION::LoadAction(VAPI *api, const char *name)
             m_msgTerminal = m_api->CreateEntityDefault(g_actionLogTerminalCreate, 510, 0);
         VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_ENGINE_SET_DATA, m_msgTerminal, 0, g_actionLogArgType,
                                     (dword)strlen(m_text) + 1, m_text);
-        CloseHandle(h);
+        CloseHandle(fileHandle);
         return 0;
     }
     char *fileData = (char *)malloc(size);
     if (!fileData)
         return 0;
     DWORD read;
-    ReadFile(h, fileData, size, &read, 0);
-    CloseHandle(h);
+    ReadFile(fileHandle, fileData, size, &read, 0);
+    CloseHandle(fileHandle);
     if (read != (DWORD)size)
     {
         free(fileData);
@@ -148,8 +148,8 @@ int CORE_ACTION::LoadAction(VAPI *api, const char *name)
     {
         if (inLine)
         {
-            char c = fileData[pos];
-            if (c != '\n' && c != '\r')
+            char ch = fileData[pos];
+            if (ch != '\n' && ch != '\r')
             {
                 inLine = 0;
                 lineStart = pos;
@@ -160,8 +160,8 @@ int CORE_ACTION::LoadAction(VAPI *api, const char *name)
                 continue;
             }
         }
-        char c = fileData[pos];
-        if (c == '\n' || c == '\r')
+        char ch = fileData[pos];
+        if (ch == '\n' || ch == '\r')
         {
             fileData[pos] = 0;
             char *line = &fileData[lineStart];
@@ -205,20 +205,20 @@ void CORE_ACTION::GetGoodsText(char *name, const char *key, char *out)
     {
         wsprintfA(fileName, "resource\\texts\\%s\\goods\\%s\\%s.nme", env->language, name, key);
     }
-    HANDLE h = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    if (h != INVALID_HANDLE_VALUE)
+    HANDLE fileHandle = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
+    if (fileHandle != INVALID_HANDLE_VALUE)
     {
-        int size = (int)GetFileSize(h, 0);
+        int size = (int)GetFileSize(fileHandle, 0);
         if (size != -1)
         {
             if (size >= 260)
                 size = 259;
             DWORD got;
-            ReadFile(h, fileName, size, &got, 0);
+            ReadFile(fileHandle, fileName, size, &got, 0);
             fileName[size] = 0;
             strcpy(out, fileName);
         }
-        CloseHandle(h);
+        CloseHandle(fileHandle);
     }
 }
 
@@ -319,11 +319,11 @@ int CORE_ACTION::RunAction(char *text)
                     if (playerIndex >= 0)
                     {
                         m_currentPlayer->AddChild(m_players[playerIndex]);
-                        PLAYER *p = m_players[playerIndex];
+                        PLAYER *player = m_players[playerIndex];
                         int saved = m_currentPlayer->m_profile.m_nation;
-                        p->m_profile.m_originalNation = p->m_profile.m_nation;
-                        p->m_profile.m_nation = saved;
-                        wsprintfA(firstArg, g_eventText[15], p->m_profile.m_title);
+                        player->m_profile.m_originalNation = player->m_profile.m_nation;
+                        player->m_profile.m_nation = saved;
+                        wsprintfA(firstArg, g_eventText[15], player->m_profile.m_title);
                         LogActionMessage(firstArg);
                         VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, MSG_ENGINE_EVENT, 5, -1, "l",
                                                          ENGINE_EVENT_OFFICER_JOINED);
@@ -389,15 +389,15 @@ int CORE_ACTION::RunAction(char *text)
                     strcpy(firstArg, g_scriptArgs[0].text);
                     char marker[4] = {13, 10, 13, 10};
                     wsprintfA(m_text, "RESOURCE\\TEXTS\\RECORDS\\%s.rcd", firstArg);
-                    HANDLE h = CreateFileA(m_text, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-                    if (h == INVALID_HANDLE_VALUE)
+                    HANDLE fileHandle = CreateFileA(m_text, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
+                    if (fileHandle == INVALID_HANDLE_VALUE)
                     {
                         wsprintfA(m_text, "Missing record file: %s", firstArg);
                         LogActionMessage(m_text);
                     }
                     else
                     {
-                        DWORD size = GetFileSize(h, 0);
+                        DWORD size = GetFileSize(fileHandle, 0);
                         if (size == INVALID_FILE_SIZE)
                         {
                             wsprintfA(m_text, "Invalid record file: %s", firstArg);
@@ -413,9 +413,9 @@ int CORE_ACTION::RunAction(char *text)
                                 return 1;
                             }
                             DWORD got;
-                            ReadFile(h, fileData, size, &got, 0);
+                            ReadFile(fileHandle, fileData, size, &got, 0);
                             fileData[size] = 0;
-                            CloseHandle(h);
+                            CloseHandle(fileHandle);
                             wsprintfA(m_text, "RESOURCE\\QUESTS\\english.qst");
                             HANDLE out = CreateFileA(m_text, 0x40000000u, 1u, 0, 4u, 0x80u, 0);
                             SetFilePointer(out, 0, 0, 2);
@@ -457,12 +457,12 @@ int CORE_ACTION::RunAction(char *text)
                     amount = atol(g_scriptArgs[0].text);
                     wsprintfA(m_text, "%d hull points repaired", amount);
                     LogActionMessage(m_text);
-                    PLAYER *p = m_currentPlayer;
-                    p->m_ship.m_hullCur += amount;
-                    if (p->m_ship.m_hullCur > p->m_ship.m_hullMax)
-                        p->m_ship.m_hullCur = p->m_ship.m_hullMax;
-                    if (p->m_ship.m_hullMax)
-                        p->m_ship.m_hullRatio = (float)(p->m_ship.m_hullCur / p->m_ship.m_hullMax);
+                    PLAYER *player = m_currentPlayer;
+                    player->m_ship.m_hullCur += amount;
+                    if (player->m_ship.m_hullCur > player->m_ship.m_hullMax)
+                        player->m_ship.m_hullCur = player->m_ship.m_hullMax;
+                    if (player->m_ship.m_hullMax)
+                        player->m_ship.m_hullRatio = (float)(player->m_ship.m_hullCur / player->m_ship.m_hullMax);
                     break;
                 }
                 case CORE_ACTION_ARG_TEAM_HP:
@@ -470,12 +470,12 @@ int CORE_ACTION::RunAction(char *text)
                     amount = atol(g_scriptArgs[0].text);
                     wsprintfA(m_text, "+ %d team members", amount);
                     LogActionMessage(m_text);
-                    PLAYER *p = m_currentPlayer;
-                    p->m_ship.m_crewCur += amount;
-                    if (p->m_ship.m_crewCur > p->m_ship.m_crewMax)
-                        p->m_ship.m_crewCur = p->m_ship.m_crewMax;
-                    if (p->m_ship.m_crewMax)
-                        p->m_ship.m_crewRatio = (float)(p->m_ship.m_crewCur / p->m_ship.m_crewMax);
+                    PLAYER *player = m_currentPlayer;
+                    player->m_ship.m_crewCur += amount;
+                    if (player->m_ship.m_crewCur > player->m_ship.m_crewMax)
+                        player->m_ship.m_crewCur = player->m_ship.m_crewMax;
+                    if (player->m_ship.m_crewMax)
+                        player->m_ship.m_crewRatio = (float)(player->m_ship.m_crewCur / player->m_ship.m_crewMax);
                     break;
                 }
                 default:
@@ -493,14 +493,14 @@ int CORE_ACTION::RunAction(char *text)
                     if (playerIndex >= 0)
                     {
                         m_currentPlayer->RemoveChild(m_players[playerIndex]);
-                        PLAYER *p = m_players[playerIndex];
-                        p->m_profile.m_nation = p->m_profile.m_originalNation;
-                        wsprintfA(firstArg, g_eventText[16], p->m_profile.m_title);
+                        PLAYER *player = m_players[playerIndex];
+                        player->m_profile.m_nation = player->m_profile.m_originalNation;
+                        wsprintfA(firstArg, g_eventText[16], player->m_profile.m_title);
                         LogActionMessage(firstArg);
                         if (m_api)
                         {
-                            int h = m_api->FindEntityByName("squad_control", 0);
-                            VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_SET_DATA, h, 0, 0);
+                            int squadControlHandle = m_api->FindEntityByName("squad_control", 0);
+                            VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_SET_DATA, squadControlHandle, 0, 0);
                         }
                     }
                     break;
@@ -681,15 +681,15 @@ int CORE_ACTION::RunAction(char *text)
                             {
                                 strcpy(secondArg, g_scriptArgs[1].text);
                                 wsprintfA(m_text, "RESOURCE\\SHIPS\\%s.shp", secondArg);
-                                HANDLE h = CreateFileA(m_text, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-                                if (h == INVALID_HANDLE_VALUE)
+                                HANDLE fileHandle = CreateFileA(m_text, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
+                                if (fileHandle == INVALID_HANDLE_VALUE)
                                     break;
-                                ReadFile(h, &amount, sizeof(amount), &got, 0);
-                                ReadFile(h, &m_players[playerIndex]->m_ship, sizeof(m_players[playerIndex]->m_ship),
-                                         &got, 0);
-                                ReadFile(h, &m_players[playerIndex]->m_shipSkills,
+                                ReadFile(fileHandle, &amount, sizeof(amount), &got, 0);
+                                ReadFile(fileHandle, &m_players[playerIndex]->m_ship,
+                                         sizeof(m_players[playerIndex]->m_ship), &got, 0);
+                                ReadFile(fileHandle, &m_players[playerIndex]->m_shipSkills,
                                          sizeof(m_players[playerIndex]->m_shipSkills), &got, 0);
-                                CloseHandle(h);
+                                CloseHandle(fileHandle);
                                 wsprintfA(m_text, g_eventText[19], secondArg);
                                 LogActionMessage(m_text);
                                 break;

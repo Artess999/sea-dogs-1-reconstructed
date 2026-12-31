@@ -13,14 +13,16 @@ ENGINE_SCREEN_VERTEX g_geometryVertexBuffer[32768];
 ENGINE_SCREEN_VERTEX g_clippedVertexBuffer[256];
 dword g_geometryCullFlag;
 
-static __forceinline dword LerpColor(dword color0, dword color1, double blend)
+static __forceinline dword LerpColor(dword startColor, dword endColor, double blend)
 {
-    int alpha = (int)((double)((int)(color1 >> 24) - (int)(color0 >> 24)) * blend + (double)(int)(color0 >> 24));
-    int blue = (int)((double)((int)(color1 & 0xFF) - (int)(color0 & 0xFF)) * blend + (double)(int)(color0 & 0xFF));
-    int red =
-        (int)((double)((int)(color1 & 0xFF0000) - (int)(color0 & 0xFF0000)) * blend + (double)(int)(color0 & 0xFF0000));
-    int green =
-        (int)((double)((int)(color1 & 0xFF00) - (int)(color0 & 0xFF00)) * blend + (double)(int)(color0 & 0xFF00));
+    int alpha =
+        (int)((double)((int)(endColor >> 24) - (int)(startColor >> 24)) * blend + (double)(int)(startColor >> 24));
+    int blue =
+        (int)((double)((int)(endColor & 0xFF) - (int)(startColor & 0xFF)) * blend + (double)(int)(startColor & 0xFF));
+    int red = (int)((double)((int)(endColor & 0xFF0000) - (int)(startColor & 0xFF0000)) * blend
+                    + (double)(int)(startColor & 0xFF0000));
+    int green = (int)((double)((int)(endColor & 0xFF00) - (int)(startColor & 0xFF00)) * blend
+                      + (double)(int)(startColor & 0xFF00));
     dword result = 0;
     result |= (dword)alpha << 24;
     result |= (dword)blue & 0xFF;
@@ -463,22 +465,22 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
             }
 
             const word *tri = indexStart + triIndex * 3;
-            int index0 = tri[0];
-            int index1 = tri[1];
-            int index2 = tri[2];
+            int vertexIndex0 = tri[0];
+            int vertexIndex1 = tri[1];
+            int vertexIndex2 = tri[2];
 
-            g_clipCounts.plane1 = g_transformedVertices[index0].clipFlags[1]
-                                  + g_transformedVertices[index1].clipFlags[1]
-                                  + g_transformedVertices[index2].clipFlags[1];
-            g_clipCounts.plane0 = g_transformedVertices[index0].clipFlags[0]
-                                  + g_transformedVertices[index1].clipFlags[0]
-                                  + g_transformedVertices[index2].clipFlags[0];
-            g_clipCounts.plane3 = g_transformedVertices[index0].clipFlags[3]
-                                  + g_transformedVertices[index1].clipFlags[3]
-                                  + g_transformedVertices[index2].clipFlags[3];
-            g_clipCounts.plane2 = g_transformedVertices[index0].clipFlags[2]
-                                  + g_transformedVertices[index1].clipFlags[2]
-                                  + g_transformedVertices[index2].clipFlags[2];
+            g_clipCounts.plane1 = g_transformedVertices[vertexIndex0].clipFlags[1]
+                                  + g_transformedVertices[vertexIndex1].clipFlags[1]
+                                  + g_transformedVertices[vertexIndex2].clipFlags[1];
+            g_clipCounts.plane0 = g_transformedVertices[vertexIndex0].clipFlags[0]
+                                  + g_transformedVertices[vertexIndex1].clipFlags[0]
+                                  + g_transformedVertices[vertexIndex2].clipFlags[0];
+            g_clipCounts.plane3 = g_transformedVertices[vertexIndex0].clipFlags[3]
+                                  + g_transformedVertices[vertexIndex1].clipFlags[3]
+                                  + g_transformedVertices[vertexIndex2].clipFlags[3];
+            g_clipCounts.plane2 = g_transformedVertices[vertexIndex0].clipFlags[2]
+                                  + g_transformedVertices[vertexIndex1].clipFlags[2]
+                                  + g_transformedVertices[vertexIndex2].clipFlags[2];
 
             if (g_clipCounts.plane1 == 3 || g_clipCounts.plane3 == 3 || g_clipCounts.plane0 == 3
                 || g_clipCounts.plane2 == 3)
@@ -613,10 +615,13 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
             else
             {
                 if ((geometry->m_flags & 1) != 0
-                    || (g_transformedVertices[index1].screenX - g_transformedVertices[index0].screenX)
-                               * (g_transformedVertices[index2].screenY - g_transformedVertices[index0].screenY)
-                           >= (g_transformedVertices[index1].screenY - g_transformedVertices[index0].screenY)
-                                  * (g_transformedVertices[index2].screenX - g_transformedVertices[index0].screenX))
+                    || (g_transformedVertices[vertexIndex1].screenX - g_transformedVertices[vertexIndex0].screenX)
+                               * (g_transformedVertices[vertexIndex2].screenY
+                                  - g_transformedVertices[vertexIndex0].screenY)
+                           >= (g_transformedVertices[vertexIndex1].screenY
+                               - g_transformedVertices[vertexIndex0].screenY)
+                                  * (g_transformedVertices[vertexIndex2].screenX
+                                     - g_transformedVertices[vertexIndex0].screenX))
                 {
                     for (int k = 0; k < 3; ++k)
                     {

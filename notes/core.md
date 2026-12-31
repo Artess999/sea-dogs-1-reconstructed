@@ -130,7 +130,7 @@
   directly, so VC6 places the players temp at `[esp+0x18]` and `found` at
   `[esp+0x1c]` as in the reference.  The type-1 sub-0 and type-2 length reads
   advance `cursor` before loading the dword at `cursor - sizeof(dword)`
-  (`add ebp,4; mov esi,ebp`), the type-2 state guard tests `p->m_state`
+  (`add ebp,4; mov esi,ebp`), the type-2 state guard tests `player->m_state`
   directly (`test al,1`/`test al,2` layout), and dead cursor increments past
   consumed name/need fields are omitted.  Cursor reads use typed loads and
   `memcpy`.  `LoadCharacters` now uses the reference nesting
@@ -166,12 +166,12 @@
   `strcat(path, "seadogs.dat")`; `seadogs.dat` is a reference `STRING`, not a
   global) but mirrors the GOG reference's functional no-CD behavior: on a
   fixed drive the success path (`SetFrameFlags(4); m_cdPresent = 1;
-  CloseHandle(h); return 1;`) runs regardless of the `CreateFileA` handle, so
+  CloseHandle(fileHandle); return 1;`) runs regardless of the `CreateFileA` handle, so
   a fixed drive satisfies the CD check even when `seadogs.dat` is absent.
   The GOG image's third binary patch at `0x1000c8ed` (`EB 2C` replacing
   `75 2C`) makes the handle test jump unconditionally into that block; the
   source keeps the handle-test shape with a non-empty drive-root check
-  (`if (h != INVALID_HANDLE_VALUE || driveBuf[pos] != 0)`; `DRIVE_FIXED`
+  (`if (fileHandle != INVALID_HANDLE_VALUE || driveBuf[pos] != 0)`; `DRIVE_FIXED`
   implies a non-empty root), reproducing the unconditional success path
   without byte patches.  `CORE_CompressFile` and
   `CORE_DecompressFile` use `memcpy`/`memset` only as VC6 intrinsics; the
@@ -191,12 +191,12 @@
   treated as a spilled register (latency 1) and reorders those moves
   without changing any other statement.
 - `sd1_source/CORE/e_dialog.cpp`, `c_idf.cpp` - `CoreScanDelimiter` scans a
-  cached `char c` and a `found` flag (the two inlined star/tag copies match
+  cached `char ch` and a `found` flag (the two inlined star/tag copies match
   the reference scan loops); `FindTag` mirrors the sibling
   `DT_TEXT::FindTag` source shape: early `start` validation before the
   `char *&rawData = m_origData` alias, `star`/`tagPos` declared after the
   checks, then `while (pos < dataSize)` with early `return tagPos` on `>` and
-  per-branch `p` null check/scan call, matching the reference registers,
+  per-branch `cursor` null check/scan call, matching the reference registers,
   stack slots, branch layout and preamble order at 100.00%; `FindLinkAt`
   matches the reference exactly with inline `(int)m_dataSize - 1` bounds
   (hoisted to the reference `ecx`/`esi` limit pair), early `char` flag load
@@ -303,8 +303,8 @@ REA IDA at `0x1000A430` confirms the full save path and all calls. Source
 alignment: shared `ClearStringTail(char *, int)` helper expands to the reference
 inline null-guarded `strlen` + `memset` tail clear; `written`, `size`,
 `questSize` and the first-loop pointer temp stay uninitialized where the
-reference has no initializer; the first player loop uses a local `p` copy for
-`WriteFile(&p)` plus a cached `name` pointer for the clear/write pair; the
+reference has no initializer; the first player loop uses a local `targetPlayer` copy for
+`WriteFile(&targetPlayer)` plus a cached `name` pointer for the clear/write pair; the
 script loop caches `scriptName`; the quest-size branch initializes `questSize`
 in the `else` path; each loop has its own index variable. The sea/land
 branches use branch-local `count`, split marker/ship/land failure tails
@@ -345,7 +345,7 @@ or handlers.
 |---|---|---:|---|
 | 0x10004d40 | `LCORE::ProcessMessage` | 89.91 | Functional identity: every case body, guard, packet cursor update, helper expansion and both catch handlers match; the 9003 `.ql` extension now matches the reference string-literal operand at `0x10019bc0` (`STRING` marker). Source uses inline `UpdateLoading`, `SetCoreMenu`, `ProcessStoryPacket` and `FindScript` helpers; residue is missing original unreferenced helper-local slots (reference frame `0x32c` vs ours `0x318`, holes at `-0x178`, `-0x1a0`, `-0x1ac`, `-0x1b0`, `-0x2d8`), helper-local/temp slot offsets shifted by those holes (including 19 inlined-strcpy temps), two extra header local stores for `msgCmd`/`dialogPlayer`, and C2 block-order tie-break in the `3010` location switch (shared cinema tail after the middle branch rather than the first, shifting jump-table offsets) |
 | 0x100014a0 | `CORE_ACTION::RunAction` | 89.24 | Functional identity restored: case 3's inner item transfer now calls `m_players[playerIndex]->AddItem` (not `m_currentPlayer`), matching the reference; the outer/inner `switch` case orders match the reference jump tables (case 1/2 case 23 after case 0, case 3 inner 3/13/7/19/18/2, outer case 3 15/7/0, case 7 15/17, case 11 7/16, case 0 `switch` on type 1), case 5 uses the failure-first `CreateFileA` branch, money checks use the equal-money first branch, hull/crew updates use `+=`/compare order, `ParseQuotedValue` uses one index, and the `.dlg` extension is a `STRING` literal (`0x1001962c`) instead of a named global. Residue is C2 stack-slot density/reuse layout (induction pointer vs `cmd` slot, `typePtr`/`textPtr` pair, case 5 `marker`/`size`/`fileData`/`got` slots, case 12 `dialogName`/`linkName` array order, `oldNation` slot), C2 shared-tail placement between cases (case 3 case 2 vs case 10 wsprintf+log tail; case 7 type 15 vs case 11 type 7 log tail), the `ParseQuotedValue` value-pointer register and `rem` association, and local register/spill tie-breaks in cases 1/2/12/27/28; frame `0x22940` and all logical branches match. Module Accuracy/Progress 98.59%, datacmp 0 issues (460 variables) |
-| 0x1000c810 | `LCORE::UpdateLoadingScreen` | 88.57 | Functional identity with the GOG reference: on a fixed drive the success path (`SetFrameFlags(4)`, `m_cdPresent = 1`, `CloseHandle(h)`, `return 1`) runs even when `CreateFileA("...seadogs.dat")` fails, matching the GOG image's no-CD patch. The source restores the pre-patch loop/buffer shape and handle-test codegen (frame 0x208, reference register roles) with `if (h != INVALID_HANDLE_VALUE || driveBuf[pos] != 0)`; `DRIVE_FIXED` implies a non-empty root string, so the condition reproduces the reference patch's unconditional success jump. Residue is the three GOG binary patches themselves: `0x1000c84b` six NOPs replace `jle 0x1000c90e`, `0x1000c857` `EB 11` replaces `75 11`, and `0x1000c8ed` `EB 2C` replaces `75 2C` (unconditional jump into the success block), plus the extra guard instructions and resulting branch-displacement shifts; clean source cannot emit the patched NOPs/forced jumps. Row 54.19 -> 88.57; CORE Accuracy/Progress 98.89%, `.text` parity `0x156aa`, `datacmp` 460 variables / 0 issues |
+| 0x1000c810 | `LCORE::UpdateLoadingScreen` | 88.57 | Functional identity with the GOG reference: on a fixed drive the success path (`SetFrameFlags(4)`, `m_cdPresent = 1`, `CloseHandle(fileHandle)`, `return 1`) runs even when `CreateFileA("...seadogs.dat")` fails, matching the GOG image's no-CD patch. The source restores the pre-patch loop/buffer shape and handle-test codegen (frame 0x208, reference register roles) with `if (fileHandle != INVALID_HANDLE_VALUE || driveBuf[pos] != 0)`; `DRIVE_FIXED` implies a non-empty root string, so the condition reproduces the reference patch's unconditional success jump. Residue is the three GOG binary patches themselves: `0x1000c84b` six NOPs replace `jle 0x1000c90e`, `0x1000c857` `EB 11` replaces `75 11`, and `0x1000c8ed` `EB 2C` replaces `75 2C` (unconditional jump into the success block), plus the extra guard instructions and resulting branch-displacement shifts; clean source cannot emit the patched NOPs/forced jumps. Row 54.19 -> 88.57; CORE Accuracy/Progress 98.89%, `.text` parity `0x156aa`, `datacmp` 460 variables / 0 issues |
 | 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 85.18 | Functional identity: nested `switch` dispatch, guards, rect copy and handlers match. The two menu branches now call the inlined `SetCoreMenu` helper (reproducing the two reference dead-init `reload` stores), and the `if (!m_paused) SetPause(1); else SetPause(0);` shape reproduces the two separate reference `SetPause` call blocks. Every instruction shape matches; residue is frame/name-hash slot layout only: reference frame `0x190` vs ours `0x84` (a 0x100-byte unreferenced local slot plus three 4-byte unaccessed slots beyond the shared temp gap), and the reference post-catch helper-scope/name-bucket order of the quicksave locals; no missing statement, guard, handler or body |
 | 0x100092d0 | `LCORE::CheckQuests` | 88.34 | Functional identity: dispatcher/case order, separate buffer locals, direct AdvanceStoryLine call sites, reference self-compare bug, player/found stack slots (0x18/0x1c), type-1 sub-0/type-2 `add ebp,4; mov esi,ebp` cursor form and type-2 two-test state layout restored. Residue is C2 scheduling/register tie-breaks: hoisted `m_players` load/store in type-1 sub-0/type-2 (reference loads after the loop guard via `mov ecx/eax,ebx`), swapped `and ecx,3`/`add esp,8` order in the same blocks, combined `mov ebp,[eax+ebp]` vs `add ebp,eax; mov ebp,[ebp]` in item/goods, item/goods success checks not cross-jumped (success tail uses `mov ecx,scriptIdx; push ecx` vs shared compare + `jmp` Advance), type-2 post-loop this/players/scriptIdx register choices, `FindChild` this register ecx vs edx, and type-3 dataBuffer cursor `lea esi,[ebp+4]` vs `add ebp,4; mov esi,ebp` |
 | 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 95.88 | Compiler block-layout tie-break: reference shares the `count = 0; goto check` tail for m_isOpen/header/CreateFile after the m_isOpen test and branches header/CreateFile backward to it; our clean goto form places the labelled join block after the last predecessor (CreateFile) and keeps the early inline copy. Logic and all register roles match; see compiler-source audit below |
@@ -602,7 +602,7 @@ REA IDA at `0x10006E20` (267 bytes) confirms the body: negative
 72-byte `m_location` copy; child indices 1..7 and slot indices 0..5 are walked,
 each non-null player gets the location copy, and when `m_location.type >= 3 &&
 (m_location.type <= 6 || m_location.type == 8)` the copied **type** is set to
-2. The reference writes `[edx+0x4A8]` (`p->m_profile.location.type`), not
+2. The reference writes `[edx+0x4A8]` (`player->m_profile.location.type`), not
 `+0x4AC`, and loads `[ebx+0xEC]` (`m_location.type`) before the `rep movsd`
 copy in each iteration, comparing it right after the copy setup. Our old
 source wrote the unused guessed field `location.extra` (`+0x44`) instead of
@@ -1317,7 +1317,7 @@ and returns 0.  The local array null guard `if (!header)` is emitted as
 `lea ecx,[esp+0x18]; test ecx,ecx; jz` just like the sibling
 `LoadRecordAt` body.  The `memcpy` intrinsic expands to the reference
 three-dword copy sequence with the `eax = esi` destination pointer, and the
-top-level `DWORD read`, `HANDLE h`, `int i` declarations reproduce the
+top-level `DWORD read`, `HANDLE fileHandle`, `int i` declarations reproduce the
 reference `count=ebx`, `i=edi` register roles and the `mov ebx,[esi+4]`
 reload.  Row is 95.88% (up from 64.17; CORE Accuracy/Progress 84.65 ->
 84.93, Implemented 114 / 114, 71 / 114 rows at 1.0, `.text` parity
@@ -1571,12 +1571,12 @@ REA IDA/Ghidra at `0x1000C000` (519 bytes) and `0x1000C210` (516 bytes) confirm
 the complete bodies: read-only `CreateFileA`/`GetFileSize`/`malloc`/`ReadFile`/
 `CloseHandle` with the shared size/failure epilogues, destination
 `CreateFileA`/`WriteFile(&size)`/RLE (compress) or expansion (decompress)
-loop/`free`/`CloseHandle`/return 1. Source fixes: one reused `HANDLE h`, `got`
+loop/`free`/`CloseHandle`/return 1. Source fixes: one reused `HANDLE fileHandle`, `got`
 left uninitialized before `ReadFile`, function-scope `byte litCount`/`byte run`
 so the frame is `0x10` with the reference slots (`run` shares the dead
 `lpFileName` argument slot), `if (litCount > 1)` with the literal branch first,
-and the reference loop forms (`while (k < 126 && p[k] != p[k+1])`,
-`while (j < 126 && *p == p[j+1])`). The 2026-12-27 fix is the calling
+and the reference loop forms (`while (k < 126 && cursor[k] != cursor[k+1])`,
+`while (j < 126 && *cursor == cursor[j+1])`). The 2026-12-27 fix is the calling
 convention: both functions are non-static `LCORE` members
 (`int LCORE::CORE_CompressFile(const char *, const char *)` and
 `LCORE::CORE_DecompressFile`), not free `__stdcall` functions. The reference
@@ -1588,8 +1588,8 @@ ignore the incoming `ECX`; declaring them as members reproduces the call-site
 annotation symbols were updated to
 `?CORE_CompressFile@LCORE@@QAEHPBD0@Z` and
 `?CORE_DecompressFile@LCORE@@QAEHPBD0@Z`, and `annotations_lint.py --strict`
-passes. Parameter/local names `lpFileName`, `outName`, `h`, `size`, `inputData`/`compressedData`,
-`got`, `litCount`, `run`, `pos`, `k`, `p`, `j` stay (no reference string
+passes. Parameter/local names `lpFileName`, `outName`, `fileHandle`, `size`, `inputData`/`compressedData`,
+`got`, `litCount`, `run`, `pos`, `k`, `cursor`, `j` stay (no reference string
 anchors them).
 
 ## CORE_SCRIPT::LoadRecordAt functional identity and naming recheck (2026-12-25)
@@ -1609,7 +1609,7 @@ m_buffer`/`m_currentRecord = index`/`CloseHandle`/return 1, otherwise
 reproduce the reference exactly: `int header[3]` (signed `header[1]` compares),
 `int m_recLength`/`m_bufferCap` in `CORE_SCRIPT` (signed `jle` growth test),
 separate `bytesRead` (header read) and `read` (record/payload reads), local
-array guard `if (!header)`, explicit `CloseHandle(f); return 0;` on loop/payload
+array guard `if (!header)`, explicit `CloseHandle(fileHandle); return 0;` on loop/payload
 failures (shared out-of-line close block), the `for` loop with precheck and
 bottom `inc/cmp/jl` (no duplicated `ReadFile` tail), and the second format
 string `g_pathJoinFormatAlt2`.  Row is now 100.00% (`0x1000EA80`; CORE
@@ -1617,7 +1617,7 @@ Accuracy/Progress 91.74%, 84 / 114 function rows at 1.0).  Naming recheck: the
 canonical decorated symbol `?LoadRecordAt@CORE_SCRIPT@@QAEHH@Z` confirms
 `BOOL __thiscall CORE_SCRIPT::LoadRecordAt(int)`; no reference DLL/trace string
 mentions the method or its parameters, so the semantic `index`, `header`,
-`read`, `bytesRead`, `h`, `f`, `saveData`, `current` names stay.  The reference
+`read`, `bytesRead`, `fileHandle`, `saveData`, `current` names stay.  The reference
 leaks the second handle when `index` is not found (loop exhausts into an inline
 return-0 epilogue that skips `CloseHandle`); the matched source preserves that
 behaviour (`docs/original-engine-bugs.md` entry 10).
@@ -1751,7 +1751,7 @@ patches in the 105-file reference set). The GOG reference `CORE.dll` (backup and
 `0x1000c857` `EB 11` / `0x1000c8ed` `EB 2C` replacing conditional jumps. The
 third patch is the no-CD bypass: after `CreateFileA("...seadogs.dat")` it
 unconditionally jumps to the success block (`SetFrameFlags(4)`,
-`m_cdPresent = 1`, `CloseHandle(h)`, `return 1`) even when the handle is
+`m_cdPresent = 1`, `CloseHandle(fileHandle)`, `return 1`) even when the handle is
 `INVALID_HANDLE_VALUE`. A clean unpatched source handle test instead leaves
 `m_cdPresent` at 0 when no fixed-drive root contains `seadogs.dat`; then
 `LCORE::Realize` draws `g_noCdMessageImagePath` (`message_nocd.tga`) and
@@ -1760,7 +1760,7 @@ unconditionally jumps to the success block (`SetFrameFlags(4)`,
 The source preserves the GOG image's functional behavior without byte patches:
 it keeps the pre-patch loop/buffer shape and handle-test codegen (frame 0x208,
 reference register roles) and accepts a fixed drive when the root string is
-non-empty (`if (h != INVALID_HANDLE_VALUE || driveBuf[pos] != 0)`;
+non-empty (`if (fileHandle != INVALID_HANDLE_VALUE || driveBuf[pos] != 0)`;
 `DRIVE_FIXED` implies a non-empty root), so any fixed drive counts as a valid
 CD even without `seadogs.dat`. This is preserving the GOG reference behavior,
 not a reconstruction/engine bug fix. The initial loop guards remain in the

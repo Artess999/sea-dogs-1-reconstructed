@@ -55,21 +55,21 @@ fail:
     return 0;
 }
 
-static __inline const char *SplitPathToken(const char *s, char *out, const char *delim)
+static __inline const char *SplitPathToken(const char *source, char *out, const char *delim)
 {
-    if (!s || !out || !delim)
+    if (!source || !out || !delim)
         return 0;
     char *dst = out;
-    int length = (int)strlen(s);
+    int length = (int)strlen(source);
     while (length--)
     {
         char delimiter = *delim;
-        if (*s == delimiter)
+        if (*source == delimiter)
             break;
-        *dst++ = *s++;
+        *dst++ = *source++;
     }
     *dst = 0;
-    return length > 0 ? s + 1 : s;
+    return length > 0 ? source + 1 : source;
 }
 
 LOCALIZED_PATH::~LOCALIZED_PATH()
@@ -101,19 +101,19 @@ void LOCALIZED_PATH::ResolveTemplate(char *source)
     char returned[1024];
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
-    const char *p = TWN_FindToken(source, "#");
-    if (p)
+    const char *cursor = TWN_FindToken(source, "#");
+    if (cursor)
     {
         do
         {
-            strncat(destination, segment, (size_t)(p - segment - 1));
-            const char *next = SplitPathToken(p, keyName, &g_templateDelimiter);
+            strncat(destination, segment, (size_t)(cursor - segment - 1));
+            const char *next = SplitPathToken(cursor, keyName, &g_templateDelimiter);
             segment = next;
             returned[0] = 0;
             GetPrivateProfileStringA("main", keyName, g_templateDefault, returned, sizeof(returned), m_ini);
             strcat(destination, returned);
-            p = TWN_FindToken(segment, "#");
-        } while (p);
+            cursor = TWN_FindToken(segment, "#");
+        } while (cursor);
         if (segment)
             strcat(destination, segment);
         strcpy(source, destination);
@@ -140,15 +140,15 @@ void LOCALIZED_PATH::GetText(char *source)
     unsigned int i = 0;
     do
     {
-        char c = m_key[i];
-        if (c == '\\' && m_key[i + 1] == 'n')
+        char ch = m_key[i];
+        if (ch == '\\' && m_key[i + 1] == 'n')
         {
             source[out++] = '\n';
             i += 2;
         }
         else
         {
-            source[out++] = c;
+            source[out++] = ch;
             ++i;
         }
     } while (i < strlen(m_key));
@@ -163,13 +163,13 @@ void LOCALIZED_PATH::ResolveApp(const char *app, char *source)
     char keyName[1024];
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
-    const char *p = TWN_FindToken(source, "@");
-    if (!p)
+    const char *cursor = TWN_FindToken(source, "@");
+    if (!cursor)
         return;
     do
     {
-        strncat(destination, segment, (size_t)(p - segment - 1));
-        const char *next = SplitPathToken(p, keyName, &g_appDelimiter);
+        strncat(destination, segment, (size_t)(cursor - segment - 1));
+        const char *next = SplitPathToken(cursor, keyName, &g_appDelimiter);
         segment = next;
         GetPrivateProfileStringA(app, keyName, g_readKeyDefault, returned, sizeof(returned), m_dir);
         ResolveTemplate(returned);
@@ -181,8 +181,8 @@ void LOCALIZED_PATH::ResolveApp(const char *app, char *source)
             for (unsigned int in = 0; in < strlen(returned) + 1; ++in)
             {
                 next = segment;
-                char c = returned[in];
-                if (c == '$')
+                char ch = returned[in];
+                if (ch == '$')
                 {
                     strcat(expanded, m_language);
                     out = (unsigned int)strlen(expanded);
@@ -190,15 +190,15 @@ void LOCALIZED_PATH::ResolveApp(const char *app, char *source)
                 }
                 else
                 {
-                    expanded[out++] = c;
+                    expanded[out++] = ch;
                     expanded[out] = 0;
                 }
             }
             strcpy(returned, expanded);
         }
         strcat(destination, returned);
-        p = TWN_FindToken(next, "@");
-    } while (p);
+        cursor = TWN_FindToken(next, "@");
+    } while (cursor);
     if (segment)
         strcat(destination, segment);
     strcpy(source, destination);
@@ -219,8 +219,8 @@ void LOCALIZED_PATH::ReadKey(const char *app, const char *key, char *out)
         {
             do
             {
-                char c = out[in];
-                if (c == '$')
+                char ch = out[in];
+                if (ch == '$')
                 {
                     strcat(expanded, m_language);
                     outCount = (unsigned int)strlen(expanded);
@@ -228,7 +228,7 @@ void LOCALIZED_PATH::ReadKey(const char *app, const char *key, char *out)
                 }
                 else
                 {
-                    expanded[outCount++] = c;
+                    expanded[outCount++] = ch;
                     expanded[outCount] = 0;
                 }
                 ++in;
@@ -251,8 +251,8 @@ char *LOCALIZED_PATH::GetKey(const char *app, const char *key)
         char *localizedKey = m_key;
         for (unsigned int in = 0; in < strlen(m_key) + 1; ++in)
         {
-            char c = localizedKey[in];
-            if (c == '$')
+            char sourceChar = localizedKey[in];
+            if (sourceChar == '$')
             {
                 strcat(expanded, m_language);
                 out = (unsigned int)strlen(expanded);
@@ -260,7 +260,7 @@ char *LOCALIZED_PATH::GetKey(const char *app, const char *key)
             }
             else
             {
-                expanded[out++] = c;
+                expanded[out++] = sourceChar;
                 expanded[out] = 0;
             }
         }
@@ -303,15 +303,15 @@ void LOCALIZED_PATH::GetKey(const char *app, const char *key, char *source)
     source[0] = 0;
     do
     {
-        char c = m_key[i];
-        if (c == '\\' && m_key[i + 1] == 'n')
+        char sourceChar = m_key[i];
+        if (sourceChar == '\\' && m_key[i + 1] == 'n')
         {
             source[out++] = '\n';
             i += 2;
         }
         else
         {
-            source[out++] = c;
+            source[out++] = sourceChar;
             ++i;
         }
     } while (i < strlen(m_key));
@@ -335,8 +335,8 @@ void LOCALIZED_PATH::GetRectKey(const char *app, const char *key, int *out, floa
         {
             do
             {
-                char c = localizedKey[in];
-                if (c == '$')
+                char ch = localizedKey[in];
+                if (ch == '$')
                 {
                     strcat(expanded, m_language);
                     outCount = (unsigned int)strlen(expanded);
@@ -344,7 +344,7 @@ void LOCALIZED_PATH::GetRectKey(const char *app, const char *key, int *out, floa
                 }
                 else
                 {
-                    expanded[outCount++] = c;
+                    expanded[outCount++] = ch;
                     expanded[outCount] = 0;
                 }
                 ++in;
@@ -379,8 +379,8 @@ void LOCALIZED_PATH::GetIntList(const char *app, const char *key, int *out, int 
         {
             do
             {
-                char c = localizedKey[in];
-                if (c == '$')
+                char ch = localizedKey[in];
+                if (ch == '$')
                 {
                     strcat(expanded, m_language);
                     outCount = (unsigned int)strlen(expanded);
@@ -388,7 +388,7 @@ void LOCALIZED_PATH::GetIntList(const char *app, const char *key, int *out, int 
                 }
                 else
                 {
-                    expanded[outCount++] = c;
+                    expanded[outCount++] = ch;
                     expanded[outCount] = 0;
                 }
                 ++in;

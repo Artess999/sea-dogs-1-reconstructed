@@ -637,21 +637,21 @@ int CSOUND::ReadIniLine(FILE *stream, char *buffer)
     {
         int count = 0;
         int endOfLine = 0;
-        char *p = buffer;
+        char *cursor = buffer;
         while (count < 256)
         {
-            if (fread(p, 1, 1, stream))
+            if (fread(cursor, 1, 1, stream))
             {
-                if (*p == ',')
-                    *p = 0;
-                if (*p == '\n' && buffer[count - 1] == '\r')
+                if (*cursor == ',')
+                    *cursor = 0;
+                if (*cursor == '\n' && buffer[count - 1] == '\r')
                 {
                     endOfLine = 1;
                     break;
                 }
             }
             ++count;
-            ++p;
+            ++cursor;
         }
         if (endOfLine && *buffer != ';' && count >= 6)
         {

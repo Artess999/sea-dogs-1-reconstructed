@@ -6,10 +6,10 @@
 
 int __fastcall STATUS_FileExists(const char *name)
 {
-    FILE *f = fopen(name, "r");
-    if (f)
+    FILE *file = fopen(name, "r");
+    if (file)
     {
-        fclose(f);
+        fclose(file);
         return 1;
     }
     return 0;
@@ -26,10 +26,10 @@ void __fastcall STATUS_ScaleRect(RECT *rect)
 void __fastcall LoadTextFromFile(char *fileName, void *buffer, unsigned int size)
 {
     memset(buffer, 0, size);
-    FILE *f = fopen(fileName, "rb");
-    if (f)
+    FILE *file = fopen(fileName, "rb");
+    if (file)
     {
-        fread(buffer, size, 1, f);
-        fclose(f);
+        fread(buffer, size, 1, file);
+        fclose(file);
     }
 }

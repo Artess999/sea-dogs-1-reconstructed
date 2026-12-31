@@ -175,9 +175,9 @@ dword STATUS_UI_MANAGER::Dispatch(dword iMsg, dword wParam, dword lParam)
             index = -1;
             break;
         }
-        UI_PANEL *w = m_widgets[i];
-        RECT rect = w->m_screenRect;
-        OffsetRect(&rect, w->m_offsetX, w->m_offsetY);
+        UI_PANEL *widget = m_widgets[i];
+        RECT rect = widget->m_screenRect;
+        OffsetRect(&rect, widget->m_offsetX, widget->m_offsetY);
         if (PtInRect(&rect, point) || m_widgets[i]->m_modal)
         {
             index = i;
@@ -206,9 +206,9 @@ dword STATUS_UI_MANAGER::Dispatch(dword iMsg, dword wParam, dword lParam)
                     index = -1;
                     break;
                 }
-                UI_PANEL *w = m_widgets[index];
-                RECT rect = w->m_screenRect;
-                OffsetRect(&rect, w->m_offsetX, w->m_offsetY);
+                UI_PANEL *widget = m_widgets[index];
+                RECT rect = widget->m_screenRect;
+                OffsetRect(&rect, widget->m_offsetX, widget->m_offsetY);
                 if (PtInRect(&rect, point) || m_widgets[index]->m_modal)
                     break;
                 ++index;
@@ -223,9 +223,9 @@ dword STATUS_UI_MANAGER::Dispatch(dword iMsg, dword wParam, dword lParam)
                     index = -1;
                     break;
                 }
-                UI_PANEL *w = m_widgets[index];
-                RECT rect = w->m_screenRect;
-                OffsetRect(&rect, w->m_offsetX, w->m_offsetY);
+                UI_PANEL *widget = m_widgets[index];
+                RECT rect = widget->m_screenRect;
+                OffsetRect(&rect, widget->m_offsetX, widget->m_offsetY);
                 if (PtInRect(&rect, point) || m_widgets[index]->m_modal)
                     break;
                 ++index;
@@ -411,11 +411,11 @@ int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
     if (m_modal)
         return 1;
 
-    POINT p;
-    p.x = point->x;
-    p.y = point->y;
-    p.x -= m_viewportX;
-    p.y -= m_viewportY;
+    POINT localPoint;
+    localPoint.x = point->x;
+    localPoint.y = point->y;
+    localPoint.x -= m_viewportX;
+    localPoint.y -= m_viewportY;
 
     if (m_closeFlag)
     {
@@ -438,7 +438,7 @@ int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
             m_mouseDown = 1;
             for (i = 0; i < m_widgetCount; ++i)
             {
-                if (m_widgets[i]->ProcessMessage((int *)&p, 513, wParam, lParam))
+                if (m_widgets[i]->ProcessMessage((int *)&localPoint, 513, wParam, lParam))
                 {
                     if (m_active >= 0 && m_active != i)
                         m_widgets[m_active]->OnNotify();
@@ -453,50 +453,50 @@ int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
             if (m_active < 0)
             {
                 for (i = 0; i < m_widgetCount; ++i)
-                    m_widgets[i]->ProcessMessage((int *)&p, 514, wParam, lParam);
+                    m_widgets[i]->ProcessMessage((int *)&localPoint, 514, wParam, lParam);
             }
             else
             {
-                m_widgets[m_active]->ProcessMessage((int *)&p, 514, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&localPoint, 514, wParam, lParam);
                 if (m_widgets[m_active]->m_type != 2)
                     m_active = -1;
             }
             break;
         case WM_RBUTTONDOWN:
             for (i = 0; i < m_widgetCount; ++i)
-                m_widgets[i]->ProcessMessage((int *)&p, 516, wParam, lParam);
+                m_widgets[i]->ProcessMessage((int *)&localPoint, 516, wParam, lParam);
             break;
         case WM_MOUSEMOVE:
-            if (m_moveX != p.x || m_moveY != p.y)
+            if (m_moveX != localPoint.x || m_moveY != localPoint.y)
             {
                 if (m_active < 0 || m_widgets[m_active]->m_type == 2)
                 {
                     for (i = 0; i < m_widgetCount; ++i)
-                        m_widgets[i]->ProcessMessage((int *)&p, 512, wParam, lParam);
+                        m_widgets[i]->ProcessMessage((int *)&localPoint, 512, wParam, lParam);
                 }
                 else
                 {
-                    m_widgets[m_active]->ProcessMessage((int *)&p, 512, wParam, lParam);
+                    m_widgets[m_active]->ProcessMessage((int *)&localPoint, 512, wParam, lParam);
                 }
-                m_moveX = p.x;
-                m_moveY = p.y;
+                m_moveX = localPoint.x;
+                m_moveY = localPoint.y;
             }
             break;
         case WM_TIMER:
             if (m_active >= 0 && (m_widgets[m_active]->m_flags & 0x10))
-                m_widgets[m_active]->ProcessMessage((int *)&p, 275, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&localPoint, 275, wParam, lParam);
             break;
         case WM_CHAR:
             if (m_active >= 0)
-                m_widgets[m_active]->ProcessMessage((int *)&p, 258, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&localPoint, 258, wParam, lParam);
             break;
         case WM_PAINT:
             for (i = 0; i < m_widgetCount; ++i)
-                m_widgets[i]->ProcessMessage((int *)&p, WM_PAINT, wParam, lParam);
+                m_widgets[i]->ProcessMessage((int *)&localPoint, WM_PAINT, wParam, lParam);
             break;
         case WM_KEYDOWN:
             if (m_active >= 0)
-                m_widgets[m_active]->ProcessMessage((int *)&p, 256, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&localPoint, 256, wParam, lParam);
             if (wParam == 9)
             {
                 int count = m_widgetCount;
@@ -522,10 +522,10 @@ int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
             break;
         default:
             if (m_active >= 0)
-                m_widgets[m_active]->ProcessMessage((int *)&p, event, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&localPoint, event, wParam, lParam);
             break;
     }
 
-    m_drawPos = p;
+    m_drawPos = localPoint;
     return 1;
 }

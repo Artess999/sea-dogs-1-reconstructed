@@ -173,9 +173,9 @@ void NAVIGATOR::BuildQuadU(NAV_QUAD_RECT rect, NAV_QUAD_UV uv, D3D_TLVERTEX *ver
     }
     float width = rect.right - rect.left;
     float du = uv.uRight - uv.uLeft;
-    float t = (rect.left < clipX) ? (rect.right - clipX) / width : 1.0f;
-    float x0 = rect.right - t * width;
-    float u0 = uv.uRight - t * du;
+    float clipFraction = (rect.left < clipX) ? (rect.right - clipX) / width : 1.0f;
+    float x0 = rect.right - clipFraction * width;
+    float u0 = uv.uRight - clipFraction * du;
     verts[0].x = x0;
     verts[0].y = rect.bottom;
     verts[0].u = u0;
@@ -214,9 +214,9 @@ void NAVIGATOR::BuildQuadU2(NAV_QUAD_RECT rect, NAV_QUAD_UV uv, D3D_TLVERTEX *ve
     }
     float width = rect.left - rect.right;
     float du = uv.uRight - uv.uLeft;
-    float t = (rect.left > clipX) ? (clipX - rect.right) / width : 1.0f;
-    float x0 = t * width + rect.right;
-    float u0 = uv.uRight - t * du;
+    float clipFraction = (rect.left > clipX) ? (clipX - rect.right) / width : 1.0f;
+    float x0 = clipFraction * width + rect.right;
+    float u0 = uv.uRight - clipFraction * du;
     verts[0].x = x0;
     verts[0].y = rect.bottom;
     verts[0].u = u0;
@@ -255,9 +255,9 @@ void NAVIGATOR::BuildQuadRot(NAV_QUAD_RECT rect, NAV_QUAD_UV uv, D3D_TLVERTEX *v
     }
     float height = rect.top - rect.bottom;
     float dv = uv.vTop - uv.vBottom;
-    float t = (rect.top > (float)clipY) ? ((float)clipY - rect.bottom) / height : 1.0f;
-    float y0 = t * height + rect.bottom;
-    float clippedV = t * dv + uv.vBottom;
+    float clipFraction = (rect.top > (float)clipY) ? ((float)clipY - rect.bottom) / height : 1.0f;
+    float y0 = clipFraction * height + rect.bottom;
+    float clippedV = clipFraction * dv + uv.vBottom;
     verts[0].x = rect.left;
     verts[0].y = rect.bottom;
     verts[0].u = uv.uLeft;
@@ -335,12 +335,12 @@ void NAVIGATOR::BuildRotatedQuad(NAV_QUAD_BASE rect, float offsetX, float offset
 
 int NAVIGATOR::UpdateCompassUV(int id, void *, float scale)
 {
-    SHIP *e = (SHIP *)m_api->GetEntity((dword)id);
-    if (!e)
+    SHIP *ship = (SHIP *)m_api->GetEntity((dword)id);
+    if (!ship)
         return 0;
-    float offsetU = e->m_matrix.m[12] / m_map.m_worldToMapScale * 0.00390625f;
-    float offsetV = e->m_matrix.m[14] / m_map.m_worldToMapScale * 0.00390625f;
-    double ang = (double)e->m_value[4] + 3.141592653589793;
+    float offsetU = ship->m_matrix.m[12] / m_map.m_worldToMapScale * 0.00390625f;
+    float offsetV = ship->m_matrix.m[14] / m_map.m_worldToMapScale * 0.00390625f;
+    double ang = (double)ship->m_value[4] + 3.141592653589793;
     float cosScaled = (float)(cos(ang) * scale);
     float sinScaled = (float)(sin(ang) * scale);
     for (int i = 0; i < NAVIGATOR_COMPASS_VERTEX_COUNT; ++i)
@@ -358,10 +358,10 @@ int NAVIGATOR::UpdateCompassUV(int id, void *, float scale)
 
 int NAVIGATOR::RotateCompassUV(int id, void *)
 {
-    SHIP *e = (SHIP *)m_api->GetEntity((dword)id);
-    if (!e)
+    SHIP *ship = (SHIP *)m_api->GetEntity((dword)id);
+    if (!ship)
         return 0;
-    double ang = (double)e->m_value[4] + 3.141592653589793;
+    double ang = (double)ship->m_value[4] + 3.141592653589793;
     float cosAngle = (float)cos(ang);
     float sinAngle = (float)sin(ang);
     for (int i = 0; i < NAVIGATOR_COMPASS_VERTEX_COUNT; ++i)

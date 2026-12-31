@@ -52,19 +52,19 @@ void LOCALIZED_PATH::ResolveTemplate(char *source)
 
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
-    const char *p = FindLayoutToken(source, "#");
-    if (p)
+    const char *cursor = FindLayoutToken(source, "#");
+    if (cursor)
     {
         do
         {
-            strncat(destination, segment, (size_t)(p - segment - 1));
-            const char *next = SplitTemplateToken(p, keyName, g_strTemplateCloseMarker);
+            strncat(destination, segment, (size_t)(cursor - segment - 1));
+            const char *next = SplitTemplateToken(cursor, keyName, g_strTemplateCloseMarker);
             segment = next;
             returned[0] = 0;
             GetPrivateProfileStringA("main", keyName, g_strDefaultProfileValue, returned, sizeof(returned), m_ini);
             strcat(destination, returned);
-            p = FindLayoutToken(segment, "#");
-        } while (p);
+            cursor = FindLayoutToken(segment, "#");
+        } while (cursor);
         if (segment)
             strcat(destination, segment);
         strcpy(source, destination);
@@ -95,13 +95,13 @@ void LOCALIZED_PATH::ResolveApp(const char *app, char *source)
 
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
-    const char *p = FindLayoutToken(source, "@");
-    if (p)
+    const char *cursor = FindLayoutToken(source, "@");
+    if (cursor)
     {
         do
         {
-            strncat(destination, segment, (size_t)(p - segment - 1));
-            const char *next = SplitTemplateToken(p, keyName, (const char *)&g_appTokenDelimiter);
+            strncat(destination, segment, (size_t)(cursor - segment - 1));
+            const char *next = SplitTemplateToken(cursor, keyName, (const char *)&g_appTokenDelimiter);
             segment = next;
             GetPrivateProfileStringA(app, keyName, g_readKeyDefault, returned, sizeof(returned), m_dir);
             ResolveTemplate(returned);
@@ -115,15 +115,15 @@ void LOCALIZED_PATH::ResolveApp(const char *app, char *source)
                 {
                     do
                     {
-                        char c = returned[in];
-                        if (c == '$')
+                        char ch = returned[in];
+                        if (ch == '$')
                         {
                             strcat(expanded, m_language);
                             out = (unsigned int)strlen(expanded);
                         }
                         else
                         {
-                            expanded[out++] = c;
+                            expanded[out++] = ch;
                         }
                         expanded[out] = 0;
                         ++in;
@@ -132,8 +132,8 @@ void LOCALIZED_PATH::ResolveApp(const char *app, char *source)
                 strcpy(returned, expanded);
             }
             strcat(destination, returned);
-            p = FindLayoutToken(next, "@");
-        } while (p);
+            cursor = FindLayoutToken(next, "@");
+        } while (cursor);
         if (segment)
             strcat(destination, segment);
         strcpy(source, destination);
@@ -158,8 +158,8 @@ void LOCALIZED_PATH::ReadKey(const char *app, const char *key, char *out)
         {
             do
             {
-                char c = out[in];
-                if (c == '$')
+                char ch = out[in];
+                if (ch == '$')
                 {
                     strcat(expanded, m_language);
                     outCount = (unsigned int)strlen(expanded);
@@ -167,7 +167,7 @@ void LOCALIZED_PATH::ReadKey(const char *app, const char *key, char *out)
                 }
                 else
                 {
-                    expanded[outCount++] = c;
+                    expanded[outCount++] = ch;
                     expanded[outCount] = 0;
                 }
                 ++in;
@@ -194,8 +194,8 @@ char *LOCALIZED_PATH::GetKey(const char *app, const char *key)
         {
             do
             {
-                char c = localizedKey[in];
-                if (c == '$')
+                char ch = localizedKey[in];
+                if (ch == '$')
                 {
                     strcat(expanded, m_language);
                     out = (unsigned int)strlen(expanded);
@@ -203,7 +203,7 @@ char *LOCALIZED_PATH::GetKey(const char *app, const char *key)
                 }
                 else
                 {
-                    expanded[out++] = c;
+                    expanded[out++] = ch;
                     expanded[out] = 0;
                 }
                 ++in;
@@ -231,8 +231,8 @@ void LOCALIZED_PATH::GetKey(const char *app, const char *key, char *out)
         {
             do
             {
-                char c = localizedKey[in];
-                if (c == '$')
+                char ch = localizedKey[in];
+                if (ch == '$')
                 {
                     strcat(expanded, m_language);
                     outCount = (unsigned int)strlen(expanded);
@@ -240,7 +240,7 @@ void LOCALIZED_PATH::GetKey(const char *app, const char *key, char *out)
                 }
                 else
                 {
-                    expanded[outCount++] = c;
+                    expanded[outCount++] = ch;
                     expanded[outCount] = 0;
                 }
                 ++in;
@@ -254,15 +254,15 @@ void LOCALIZED_PATH::GetKey(const char *app, const char *key, char *out)
     out[0] = 0;
     do
     {
-        char c = m_key[i];
-        if (c == '\\' && m_key[i + 1] == 'n')
+        char ch = m_key[i];
+        if (ch == '\\' && m_key[i + 1] == 'n')
         {
             out[dst++] = '\n';
             i += 2;
         }
         else
         {
-            out[dst++] = c;
+            out[dst++] = ch;
             ++i;
         }
     } while (i < strlen(m_key));
@@ -281,15 +281,15 @@ void LOCALIZED_PATH::GetText(char *source)
         unsigned int i = 0;
         do
         {
-            char c = m_key[i];
-            if (c == '\\' && m_key[i + 1] == 'n')
+            char ch = m_key[i];
+            if (ch == '\\' && m_key[i + 1] == 'n')
             {
                 source[dst++] = '\n';
                 i += 2;
             }
             else
             {
-                source[dst++] = c;
+                source[dst++] = ch;
                 ++i;
             }
         } while (i < strlen(m_key));
@@ -317,8 +317,8 @@ int LOCALIZED_PATH::GetInt(const char *app, const char *key, int *out)
     {
         for (unsigned int in = 0; in < strlen(localizedKey) + 1; ++in)
         {
-            char c = localizedKey[in];
-            if (c == '$')
+            char ch = localizedKey[in];
+            if (ch == '$')
             {
                 strcat(expanded, m_language);
                 outCount = (unsigned int)strlen(expanded);
@@ -326,7 +326,7 @@ int LOCALIZED_PATH::GetInt(const char *app, const char *key, int *out)
             }
             else
             {
-                expanded[outCount++] = c;
+                expanded[outCount++] = ch;
                 expanded[outCount] = 0;
             }
         }
@@ -349,8 +349,8 @@ int *LOCALIZED_PATH::GetIntList(const char *app, const char *key, int *out)
     {
         for (unsigned int in = 0; in < strlen(localizedKey) + 1; ++in)
         {
-            char c = localizedKey[in];
-            if (c == '$')
+            char ch = localizedKey[in];
+            if (ch == '$')
             {
                 strcat(expanded, m_language);
                 outCount = (unsigned int)strlen(expanded);
@@ -358,7 +358,7 @@ int *LOCALIZED_PATH::GetIntList(const char *app, const char *key, int *out)
             }
             else
             {
-                expanded[outCount++] = c;
+                expanded[outCount++] = ch;
                 expanded[outCount] = 0;
             }
         }
@@ -390,8 +390,8 @@ void LOCALIZED_PATH::GetRect(const char *app, const char *key, RECT *out, float 
     {
         for (unsigned int in = 0; in < strlen(localizedKey) + 1; ++in)
         {
-            char c = localizedKey[in];
-            if (c == '$')
+            char ch = localizedKey[in];
+            if (ch == '$')
             {
                 strcat(expanded, m_language);
                 outCount = (unsigned int)strlen(expanded);
@@ -399,7 +399,7 @@ void LOCALIZED_PATH::GetRect(const char *app, const char *key, RECT *out, float 
             }
             else
             {
-                expanded[outCount++] = c;
+                expanded[outCount++] = ch;
                 expanded[outCount] = 0;
             }
         }
@@ -430,8 +430,8 @@ void LOCALIZED_PATH::GetPoint(const char *app, const char *key, int *out, float 
     {
         for (unsigned int in = 0; in < strlen(localizedKey) + 1; ++in)
         {
-            char c = localizedKey[in];
-            if (c == '$')
+            char ch = localizedKey[in];
+            if (ch == '$')
             {
                 strcat(expanded, m_language);
                 outCount = (unsigned int)strlen(expanded);
@@ -439,7 +439,7 @@ void LOCALIZED_PATH::GetPoint(const char *app, const char *key, int *out, float 
             }
             else
             {
-                expanded[outCount++] = c;
+                expanded[outCount++] = ch;
                 expanded[outCount] = 0;
             }
         }
@@ -498,13 +498,13 @@ int CScrollBar::Reset()
     return 0;
 }
 
-int UI_2D::SelectWidget(CControl *w)
+int UI_2D::SelectWidget(CControl *control)
 {
     int active = m_active;
     if (active >= 0)
     {
         CControl *old = m_widgets[active];
-        if (old != w)
+        if (old != control)
         {
             old->OnNotify();
             m_active = -1;
@@ -516,7 +516,7 @@ int UI_2D::SelectWidget(CControl *w)
     {
         for (; result < count; ++result)
         {
-            if (m_widgets[result] == w)
+            if (m_widgets[result] == control)
             {
                 if (m_active == result)
                     return result;
@@ -588,11 +588,11 @@ int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
     if (m_modal)
         return 1;
 
-    POINT p;
-    p.x = point->x;
-    p.y = point->y;
-    p.x -= m_viewportX;
-    p.y -= m_viewportY;
+    POINT localPoint;
+    localPoint.x = point->x;
+    localPoint.y = point->y;
+    localPoint.x -= m_viewportX;
+    localPoint.y -= m_viewportY;
 
     if (m_closeFlag)
     {
@@ -613,7 +613,7 @@ int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
         case WM_KEYDOWN:
         {
             if (m_active >= 0)
-                m_widgets[m_active]->ProcessMessage((int *)&p, 0x100, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&localPoint, 0x100, wParam, lParam);
             if (wParam == 9)
             {
                 int count = m_widgetCount;
@@ -625,8 +625,8 @@ int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
                         int next = m_active + step + 1;
                         if (next >= count)
                             next -= count;
-                        CControl *w = m_widgets[next];
-                        if (w->m_type == 2 && w->m_inputActive != 0)
+                        CControl *control = m_widgets[next];
+                        if (control->m_type == 2 && control->m_inputActive != 0)
                         {
                             if (m_active >= 0)
                                 m_widgets[m_active]->OnNotify();
@@ -641,49 +641,49 @@ int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
         case WM_PAINT:
         {
             for (int i = 0; i < m_widgetCount; ++i)
-                m_widgets[i]->ProcessMessage((int *)&p, WM_PAINT, wParam, lParam);
+                m_widgets[i]->ProcessMessage((int *)&localPoint, WM_PAINT, wParam, lParam);
             break;
         }
         case WM_CHAR:
         {
             if (m_active >= 0)
-                m_widgets[m_active]->ProcessMessage((int *)&p, 0x102, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&localPoint, 0x102, wParam, lParam);
             break;
         }
         case WM_TIMER:
         {
             if (m_active >= 0 && (m_widgets[m_active]->m_flags & 0x10))
-                m_widgets[m_active]->ProcessMessage((int *)&p, 0x113, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&localPoint, 0x113, wParam, lParam);
             break;
         }
         case WM_MOUSEMOVE:
         {
-            if (m_moveX != p.x || m_moveY != p.y)
+            if (m_moveX != localPoint.x || m_moveY != localPoint.y)
             {
                 if (m_active < 0 || m_widgets[m_active]->m_type == 2)
                 {
                     for (int i = 0; i < m_widgetCount; ++i)
-                        m_widgets[i]->ProcessMessage((int *)&p, 512, wParam, lParam);
+                        m_widgets[i]->ProcessMessage((int *)&localPoint, 512, wParam, lParam);
                 }
                 else
                 {
-                    m_widgets[m_active]->ProcessMessage((int *)&p, 512, wParam, lParam);
+                    m_widgets[m_active]->ProcessMessage((int *)&localPoint, 512, wParam, lParam);
                 }
-                m_moveX = p.x;
-                m_moveY = p.y;
+                m_moveX = localPoint.x;
+                m_moveY = localPoint.y;
             }
             break;
         }
         default:
         {
             if (m_active >= 0)
-                m_widgets[m_active]->ProcessMessage((int *)&p, event, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&localPoint, event, wParam, lParam);
             break;
         }
         case WM_RBUTTONDOWN:
         {
             for (int i = 0; i < m_widgetCount; ++i)
-                m_widgets[i]->ProcessMessage((int *)&p, 516, wParam, lParam);
+                m_widgets[i]->ProcessMessage((int *)&localPoint, 516, wParam, lParam);
             break;
         }
         case WM_LBUTTONUP:
@@ -692,11 +692,11 @@ int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
             if (m_active < 0)
             {
                 for (int i = 0; i < m_widgetCount; ++i)
-                    m_widgets[i]->ProcessMessage((int *)&p, 514, wParam, lParam);
+                    m_widgets[i]->ProcessMessage((int *)&localPoint, 514, wParam, lParam);
             }
             else
             {
-                m_widgets[m_active]->ProcessMessage((int *)&p, 514, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&localPoint, 514, wParam, lParam);
                 if (m_widgets[m_active]->m_type != 2)
                     m_active = -1;
             }
@@ -707,7 +707,7 @@ int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
             m_mouseDown = 1;
             for (int i = 0; i < m_widgetCount; ++i)
             {
-                if (m_widgets[i]->ProcessMessage((int *)&p, 513, wParam, lParam))
+                if (m_widgets[i]->ProcessMessage((int *)&localPoint, 513, wParam, lParam))
                 {
                     if (m_active >= 0 && m_active != i)
                         m_widgets[m_active]->OnNotify();
@@ -720,6 +720,6 @@ int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
         }
     }
 
-    m_drawPos = p;
+    m_drawPos = localPoint;
     return 1;
 }

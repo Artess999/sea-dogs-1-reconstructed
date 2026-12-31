@@ -109,8 +109,8 @@ Vtables: **0x10006098** `FIRE_BASE` (11 slots), **0x100060c4** `Entity`
   `0.1f / |m_dir| * dir` plus the same jitter, limit =
   `0x9C4 - (int)((rand() - 0x3FFF) * 700 * -3.0518509e-05f)`, counter 0, ratio
   0. The update loop walks the array backwards: the reference component update
-  iterates the particle velocity with `float *vel = p->velocity.v;` and
-  `p->pos.x += *vel++ * step;` through x/y/z, then `age += delta`,
+  iterates the particle velocity with `float *vel = particle->velocity.v;` and
+  `particle->pos.x += *vel++ * step;` through x/y/z, then `age += delta`,
   `ratio = (float)age / limit`, and the `ratio < 1.0` count. Because the write
   and read of each address are one compound assignment, VC6's equal-use
   induction-variable merge picks the surviving pointer anchor from the address

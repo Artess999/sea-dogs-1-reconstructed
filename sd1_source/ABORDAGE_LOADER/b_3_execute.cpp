@@ -98,8 +98,8 @@ long ABORDAGE_LOADER::Execute(dword)
     {
         m_world.fadeTimer = (float)m_world.tickDelta + m_world.fadeTimer;
 
-        GAME_ENTITY *entity2 = m_world.entity2;
-        GAME_ENTITY *entity1 = m_world.entity1;
+        GAME_ENTITY *movingEntity = m_world.entity2;
+        GAME_ENTITY *anchorEntity = m_world.entity1;
 
         m_world.pos.x =
             (m_world.distance - m_world.stopDistance) * (m_world.fadeTimer / m_world.travelDuration) * m_world.deltaX
@@ -107,11 +107,11 @@ long ABORDAGE_LOADER::Execute(dword)
         m_world.pos.z =
             (m_world.distance - m_world.stopDistance) * (m_world.fadeTimer / m_world.travelDuration) * m_world.deltaY
             + m_world.entity2Pos.z;
-        entity2->m_pos.v[0] = m_world.pos.x;
-        entity2->m_pos.v[2] = m_world.pos.z;
-        entity1->m_pos.v[0] = m_world.entity1Pos.x;
+        movingEntity->m_pos.v[0] = m_world.pos.x;
+        movingEntity->m_pos.v[2] = m_world.pos.z;
+        anchorEntity->m_pos.v[0] = m_world.entity1Pos.x;
         float startY = m_world.entity1Pos.z;
-        entity1->m_pos.v[2] = startY;
+        anchorEntity->m_pos.v[2] = startY;
 
         if (m_world.fadeTimer >= m_world.travelDuration)
         {

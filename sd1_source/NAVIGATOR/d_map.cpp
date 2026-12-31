@@ -321,13 +321,13 @@ int NAVIGATOR_MAP::Offscreen(int target, int *out)
     return 0;
 }
 
-int NAVIGATOR_MAP::LineClear(int x0, int y0, int x1, int y1)
+int NAVIGATOR_MAP::LineClear(int startX, int startY, int endX, int endY)
 {
-    int dx = x1 - x0;
+    int dx = endX - startX;
     int errorX;
-    int dy = y1 - y0;
+    int dy = endY - startY;
     int stepX = (dx == 0) ? 0 : (dx > 0 ? 1 : -1);
-    int curY = y0;
+    int curY = startY;
     int stepY = (dy == 0) ? 0 : (dy > 0 ? 1 : -1);
     int absDx = abs(dx);
     int absDy = abs(dy);
@@ -339,7 +339,7 @@ int NAVIGATOR_MAP::LineClear(int x0, int y0, int x1, int y1)
     errorX = 0;
     if (steps <= 0)
         return 1;
-    int sampleX = x0 + m_width / 2;
+    int sampleX = startX + m_width / 2;
     while (iter < steps)
     {
         if (sampleX >= 0 && sampleX < m_width)
@@ -365,13 +365,13 @@ int NAVIGATOR_MAP::LineClear(int x0, int y0, int x1, int y1)
     return 1;
 }
 
-int NAVIGATOR_MAP::LineClearTarget(int target, int x0, int y0, int x1, int y1)
+int NAVIGATOR_MAP::LineClearTarget(int target, int startX, int startY, int endX, int endY)
 {
-    int dx = x1 - x0;
+    int dx = endX - startX;
     int errorX = 0;
     int errorY = 0;
-    int dy = y1 - y0;
-    int curY = y0;
+    int dy = endY - startY;
+    int curY = startY;
     int stepX = (dx == 0) ? 0 : (dx > 0 ? 1 : -1);
     int stepY = (dy == 0) ? 0 : (dy > 0 ? 1 : -1);
     int absDx = abs(dx);
@@ -382,7 +382,7 @@ int NAVIGATOR_MAP::LineClearTarget(int target, int x0, int y0, int x1, int y1)
     int iter = 0;
     if (steps > 0)
     {
-        int sampleX = x0 + m_width / 2;
+        int sampleX = startX + m_width / 2;
         do
         {
             byte cellValue;
@@ -419,12 +419,12 @@ int NAVIGATOR_MAP::LineClearTarget(int target, int x0, int y0, int x1, int y1)
     return 1;
 }
 
-int NAVIGATOR_MAP::CheckPoint(int x0, int y0, int x1, int y1, int minRun, int minSteps, int *blocked)
+int NAVIGATOR_MAP::CheckPoint(int startX, int startY, int endX, int endY, int minRun, int minSteps, int *blocked)
 {
-    int dx = x1 - x0;
+    int dx = endX - startX;
     int iter = 0;
-    int dy = y1 - y0;
-    int curY = y0;
+    int dy = endY - startY;
+    int curY = startY;
     int stepX = (dx == 0) ? 0 : (dx > 0 ? 1 : -1);
     int stepY = (dy == 0) ? 0 : (dy > 0 ? 1 : -1);
     int absDx = abs(dx);
@@ -438,7 +438,7 @@ int NAVIGATOR_MAP::CheckPoint(int x0, int y0, int x1, int y1, int minRun, int mi
     *blocked = 1;
     if (steps > 0)
     {
-        int sampleX = x0 + m_width / 2;
+        int sampleX = startX + m_width / 2;
         while (1)
         {
             byte cellValue;
@@ -481,18 +481,18 @@ int NAVIGATOR_MAP::CheckPoint(int x0, int y0, int x1, int y1, int minRun, int mi
     return 0;
 }
 
-int NAVIGATOR_MAP::ScanBlock(int x0, int y0, int x1, int y1, int *prevPoint, int *hitPoint, int *hitValue)
+int NAVIGATOR_MAP::ScanBlock(int startX, int startY, int endX, int endY, int *prevPoint, int *hitPoint, int *hitValue)
 {
-    int curX = x0;
-    int dx = x1 - x0;
-    int dy = y1 - y0;
-    int curY = y0;
+    int curX = startX;
+    int dx = endX - startX;
+    int dy = endY - startY;
+    int curY = startY;
     int stepX = (dx == 0) ? 0 : (dx > 0 ? 1 : -1);
     int stepY = (dy == 0) ? 0 : (dy > 0 ? 1 : -1);
     int absDx = abs(dx);
     int absDy = abs(dy);
     int steps = (absDx > absDy) ? absDx : absDy;
-    int storedX = x0;
+    int storedX = startX;
     if (steps >= 2048)
         steps = 2048;
     int width;
@@ -504,7 +504,7 @@ int NAVIGATOR_MAP::ScanBlock(int x0, int y0, int x1, int y1, int *prevPoint, int
     if (steps <= 0)
         goto fail;
     width = m_width;
-    sampleX = x0 + width / 2;
+    sampleX = startX + width / 2;
     while (1)
     {
         if (sampleX < 0 || sampleX >= width)

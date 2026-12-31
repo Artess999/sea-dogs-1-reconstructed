@@ -20,11 +20,11 @@ MainMenuWindow::MainMenuWindow()
 
 MainMenuWindow::~MainMenuWindow()
 {
-    UI_2D *d = m_ui2d;
-    if (d)
+    UI_2D *ui = m_ui2d;
+    if (ui)
     {
-        d->~UI_2D();
-        operator delete(d);
+        ui->~UI_2D();
+        operator delete(ui);
     }
 }
 
@@ -109,11 +109,11 @@ int MainMenuWindow::Update()
     return 1;
 }
 
-BOOL MainMenuWindow::OnNotify(void *p)
+BOOL MainMenuWindow::OnNotify(void *notifyMessage)
 {
-    if (!p)
+    if (!notifyMessage)
         return 0;
-    MESSAGE_HEAD head = ((MESSAGE *)p)->head;
+    MESSAGE_HEAD head = ((MESSAGE *)notifyMessage)->head;
     if (head.type == MSG_ENGINE_DEACTIVATE_INTERFACE)
     {
         int state = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_IS_GAME_ACTIVE, 5, 0, 0) ? 0 : 3;

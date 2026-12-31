@@ -339,10 +339,10 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
             g_centerDistanceB = g_centerZ * g_lineB.nz + g_centerX * g_lineB.nx - g_lineB.d;
             float dz = prevParticle->leftZ - prevParticle->rightZ;
             float dx = prevParticle->leftX - prevParticle->rightX;
-            float len2 = dx * dx + dz * dz;
-            if (len2 != 0.0f)
+            float edgeLengthSq = dx * dx + dz * dz;
+            if (edgeLengthSq != 0.0f)
             {
-                g_edgeLengthScale = 1.0f / (float)sqrt(len2);
+                g_edgeLengthScale = 1.0f / (float)sqrt(edgeLengthSq);
             }
             else
             {
@@ -371,10 +371,10 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
         g_centerDistanceB = distB - g_edge2Line.d;
         float dz = prevParticle->leftZ - currParticle->leftZ;
         float dx = prevParticle->leftX - currParticle->leftX;
-        float len2 = dx * dx + dz * dz;
-        if (len2 != 0.0f)
+        float edgeLengthSq = dx * dx + dz * dz;
+        if (edgeLengthSq != 0.0f)
         {
-            g_edgeLengthScale = 1.0f / (float)sqrt(len2);
+            g_edgeLengthScale = 1.0f / (float)sqrt(edgeLengthSq);
         }
         else
         {

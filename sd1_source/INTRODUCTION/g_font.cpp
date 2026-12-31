@@ -27,29 +27,29 @@ UI_2D::UI_2D(VAPI *api, void *cookie)
 CEdit *UI_2D::CreateTextPanel(int controlId, RECT *rect, FONT *font, const char *fontName, int fontSize, int surface,
                               UI_NOTIFY callback, dword user)
 {
-    CEdit *w = new CEdit;
-    if (!w)
+    CEdit *editBox = new CEdit;
+    if (!editBox)
         return 0;
-    w->m_font = font;
-    if (!w->Setup(controlId, rect, fontName, fontSize, surface, callback, (dword)user))
+    editBox->m_font = font;
+    if (!editBox->Setup(controlId, rect, fontName, fontSize, surface, callback, (dword)user))
     {
-        w->~CEdit();
-        operator delete(w);
+        editBox->~CEdit();
+        operator delete(editBox);
         return 0;
     }
-    m_widgets[m_widgetCount] = w;
+    m_widgets[m_widgetCount] = editBox;
     m_widgets[m_widgetCount]->m_type = 2;
     ++m_widgetCount;
-    return w;
+    return editBox;
 }
 
 FONT::FONT(VAPI *api, API2D *)
 {
-    RECT r;
-    r.left = 0;
-    r.top = 0;
-    r.right = 5;
-    r.bottom = 5;
+    RECT spriteRect;
+    spriteRect.left = 0;
+    spriteRect.top = 0;
+    spriteRect.right = 5;
+    spriteRect.bottom = 5;
     m_api = api;
     m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
     if (m_api && m_api2d)
@@ -57,7 +57,7 @@ FONT::FONT(VAPI *api, API2D *)
         m_path = new LOCALIZED_PATH("fonts.ini", "RESOURCE\\INI\\", g_emptyLang);
         m_tail.m_fontCount = 0;
         m_scale = 1.0f;
-        m_surface = m_api2d->CreateSprite(&r);
+        m_surface = m_api2d->CreateSprite(&spriteRect);
         m_hdc = m_api2d->GetSpriteDC(m_surface);
         SetMapMode(m_hdc, 1);
         unk_18 = 0x74;

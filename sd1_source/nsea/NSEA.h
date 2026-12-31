@@ -173,7 +173,7 @@ public:
                          float viewWidth, float viewHeight);
     float CalcDistanceFactor(CVECTOR p);
     void UpdateLodLevels(CVECTOR min, CVECTOR max);
-    int TestPoint(CVECTOR p);
+    int TestPoint(CVECTOR point);
     int TestBox(CVECTOR min, CVECTOR max);
     void BuildQuadtree(int x, int y, int level, int visible);
 

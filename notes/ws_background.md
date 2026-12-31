@@ -155,7 +155,7 @@ therefore counts: 90.25 -> 90.39 (and 90.58 after the band pass).
    the `m_face` corner stores; `float band_fw = floor(right-left);` and
    `float band_fh = floor(bottom-top);` stay after the `m_face3` stores;
    cases 0-3 use `band_w`, cases 4-7 use inline `(float)m_width * m_k` for the
-   `r.right`/`r.bottom` corner fields (the reference recomputes width*k after
+   `bandRect.right`/`bandRect.bottom` corner fields (the reference recomputes width*k after
    the `floor(bottom-top)` call, W1 vs W2), and the quad stores are grouped like
    `QuadInit` (`a`/`b` three x, three y, three x, three y). Tried and
    rejected by score: single `band_w` everywhere (47.37), all-inline width

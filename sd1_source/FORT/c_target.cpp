@@ -43,23 +43,23 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
         int count = obj->m_vertexCount;
         if (count > 0)
         {
-            FORT_POINT *p = points;
+            FORT_POINT *point = points;
             int left = count;
             while (left > 0)
             {
-                float ez = p->z - tz;
-                float ey = p->y - ty;
-                float ex = p->x - tx;
+                float ez = point->z - tz;
+                float ey = point->y - ty;
+                float ex = point->x - tx;
                 float dist = ex * ex + ey * ey + ez * ez;
                 if (dist <= bestDist)
                 {
-                    x = p->x;
+                    x = point->x;
                     best = total;
                     bestDist = dist;
-                    y = p->y;
-                    z = p->z;
+                    y = point->y;
+                    z = point->z;
                 }
-                ++p;
+                ++point;
                 ++total;
                 --left;
             }
@@ -202,12 +202,12 @@ void FORT::CollectTargets(int index, float x, float y, float z)
         int pi = 0;
         if (count > 0)
         {
-            FORT_POINT *p = points;
+            FORT_POINT *point = points;
             do
             {
-                float dx = p->x - x;
-                float dy = p->y - y;
-                float dz = p->z - z;
+                float dx = point->x - x;
+                float dy = point->y - y;
+                float dz = point->z - z;
                 float dist = (dy * dy + dx * dx) + dz * dz;
                 if (dist <= 0.09f)
                 {
@@ -235,7 +235,7 @@ void FORT::CollectTargets(int index, float x, float y, float z)
                     }
                 }
                 ++pi;
-                ++p;
+                ++point;
             } while (pi < count);
         }
     }

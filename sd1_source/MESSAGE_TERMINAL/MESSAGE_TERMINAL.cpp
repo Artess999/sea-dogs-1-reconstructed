@@ -161,7 +161,7 @@ long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
     long state[4];
     long shift;
     RECT rect;
-    RECT rc2;
+    RECT panelRect;
     RECT_F rectF;
     RECT clip;
     long x;
@@ -242,24 +242,24 @@ long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
 
             if (m_textHeight >= 0xFA)
             {
-                rc2 = m_extensionRect;
+                panelRect = m_extensionRect;
 
                 if (shift)
-                    OffsetRect(&rc2, 0x42, 0);
+                    OffsetRect(&panelRect, 0x42, 0);
 
-                m_panel1.SetRect(&rc2);
-                rectF.right = (float)rc2.right;
+                m_panel1.SetRect(&panelRect);
+                rectF.right = (float)panelRect.right;
 
                 if (m_textHeight >= 0x172)
                 {
-                    rc2 = m_extensionRect;
-                    OffsetRect(&rc2, 0x78, 0);
+                    panelRect = m_extensionRect;
+                    OffsetRect(&panelRect, 0x78, 0);
 
                     if (shift)
-                        OffsetRect(&rc2, 0x42, 0);
+                        OffsetRect(&panelRect, 0x42, 0);
 
-                    m_panel1.SetRect(&rc2);
-                    rectF.right = (float)rc2.right;
+                    m_panel1.SetRect(&panelRect);
+                    rectF.right = (float)panelRect.right;
                 }
             }
 

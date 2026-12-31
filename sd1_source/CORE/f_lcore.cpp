@@ -57,9 +57,9 @@ LCORE::~LCORE()
     {
         for (i = 0; i < m_playerCount; ++i)
         {
-            PLAYER *p = m_players[i];
-            if (p)
-                delete p;
+            PLAYER *player = m_players[i];
+            if (player)
+                delete player;
         }
     }
     if (m_players)
@@ -72,11 +72,11 @@ LCORE::~LCORE()
     }
     for (i = 0; i < m_scriptCount; ++i)
     {
-        CORE_SCRIPT *s = m_scripts[i];
-        if (s)
+        CORE_SCRIPT *script = m_scripts[i];
+        if (script)
         {
-            s->FreeBuffer();
-            operator delete(s);
+            script->FreeBuffer();
+            operator delete(script);
         }
     }
     m_scriptCount = 0;
@@ -523,9 +523,9 @@ void LCORE::ClearGameData()
     {
         for (int i = 0; i < m_playerCount; ++i)
         {
-            PLAYER *p = m_players[i];
-            if (p)
-                delete p;
+            PLAYER *player = m_players[i];
+            if (player)
+                delete player;
         }
     }
     if (m_players)
@@ -564,9 +564,9 @@ int LCORE::LoadCharacterFiles()
             hFind = FindFirstFileA(fileName, &findData);
         else
             FindNextFileA(hFind, &findData);
-        PLAYER *p = new PLAYER;
-        m_players[i] = p;
-        if (!p)
+        PLAYER *player = new PLAYER;
+        m_players[i] = player;
+        if (!player)
         {
             for (int j = 0; j < i; ++j)
             {
@@ -578,9 +578,9 @@ int LCORE::LoadCharacterFiles()
             return 0;
         }
         wsprintfA(fileName, "RESOURCE\\CHARACTERS\\%s", findData.cFileName);
-        HANDLE f = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-        ReadFile(f, playerSave, fileSize, &read, 0);
-        CloseHandle(f);
+        HANDLE fileHandle = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
+        ReadFile(fileHandle, playerSave, fileSize, &read, 0);
+        CloseHandle(fileHandle);
         m_players[i]->LoadFromBuffer(playerSave);
         PLAYER *current = m_players[i];
         if (current->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
@@ -638,26 +638,26 @@ int LCORE::SyncLocationToPlayers()
     selected->m_profile.m_location = m_location;
     for (int ci = 1; ci < (int)(sizeof(selected->m_children) / sizeof(selected->m_children[0])); ++ci)
     {
-        PLAYER *p = selected->m_children[ci];
-        if (p)
+        PLAYER *player = selected->m_children[ci];
+        if (player)
         {
             int locType = m_location.m_type;
-            p->m_profile.m_location = m_location;
+            player->m_profile.m_location = m_location;
             if (locType >= PLAYER_LOCATION_TYPE_TAVERN
                 && (locType <= PLAYER_LOCATION_TYPE_TOWNHALL || locType == PLAYER_LOCATION_TYPE_FORT))
-                p->m_profile.m_location.m_type = PLAYER_LOCATION_TYPE_STREET;
+                player->m_profile.m_location.m_type = PLAYER_LOCATION_TYPE_STREET;
         }
     }
     for (int si = 0; si < (int)(sizeof(selected->m_slotBlock.m_slots) / sizeof(selected->m_slotBlock.m_slots[0])); ++si)
     {
-        PLAYER *p = selected->m_slotBlock.m_slots[si];
-        if (p)
+        PLAYER *player = selected->m_slotBlock.m_slots[si];
+        if (player)
         {
             int locType = m_location.m_type;
-            p->m_profile.m_location = m_location;
+            player->m_profile.m_location = m_location;
             if (locType >= PLAYER_LOCATION_TYPE_TAVERN
                 && (locType <= PLAYER_LOCATION_TYPE_TOWNHALL || locType == PLAYER_LOCATION_TYPE_FORT))
-                p->m_profile.m_location.m_type = PLAYER_LOCATION_TYPE_STREET;
+                player->m_profile.m_location.m_type = PLAYER_LOCATION_TYPE_STREET;
         }
     }
     return 1;

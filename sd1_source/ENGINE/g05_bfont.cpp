@@ -39,15 +39,15 @@ ENGINE_RENDER_CACHE::~ENGINE_RENDER_CACHE()
 
 int ENGINE_RENDER_CACHE::Load(const void *fontData)
 {
-    const byte *p = (const byte *)fontData;
-    if (!p)
+    const byte *byteCursor = (const byte *)fontData;
+    if (!byteCursor)
         return 0;
 
-    memcpy(m_header, p, sizeof(m_header));
+    memcpy(m_header, byteCursor, sizeof(m_header));
     m_lineHeight = m_header[4];
     memset(m_glyphRects, sizeof(m_glyphRects), 0);
 
-    const byte *glyphData = p + sizeof(m_header);
+    const byte *glyphData = byteCursor + sizeof(m_header);
     const RECT *rectData = (const RECT *)(glyphData + m_header[0]);
     int i;
     for (i = 0; i < m_header[0]; ++i)
@@ -55,7 +55,7 @@ int ENGINE_RENDER_CACHE::Load(const void *fontData)
         m_glyphRects[glyphData[i]] = rectData[i];
     }
 
-    m_pixelData = p + sizeof(m_header) + m_header[0] * (sizeof(byte) + sizeof(RECT));
+    m_pixelData = byteCursor + sizeof(m_header) + m_header[0] * (sizeof(byte) + sizeof(RECT));
     m_maxComponent = 0;
 
     int pixelCount = m_header[2] * m_header[3];
@@ -141,12 +141,12 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsign
                 for (int y = 0; y < m_header[3]; ++y)
                 {
                     word *dest = (word *)destRow;
-                    const FontRGBPixel *p = (const FontRGBPixel *)srcPixel;
+                    const FontRGBPixel *sourcePixel = (const FontRGBPixel *)srcPixel;
                     for (int x = 0; x < m_header[2]; ++x)
                     {
-                        int redValue = (int)((float)p->m_red * redScale * maxTo31);
-                        int greenValue = (int)((float)p->m_green * greenScale * maxTo31);
-                        int blueValue = (int)((float)p->m_blue * blueScale * maxTo31);
+                        int redValue = (int)((float)sourcePixel->m_red * redScale * maxTo31);
+                        int greenValue = (int)((float)sourcePixel->m_green * greenScale * maxTo31);
+                        int blueValue = (int)((float)sourcePixel->m_blue * blueScale * maxTo31);
                         word packedColor = (word)((((redValue << 5) | greenValue) << 5) | blueValue);
                         if (packedColor == 0)
                         {
@@ -156,7 +156,7 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsign
                             packedColor =
                                 (word)((((fallbackRedValue << 5) | fallbackGreenValue) << 6) | fallbackBlueValue);
                         }
-                        ++p;
+                        ++sourcePixel;
                         *dest++ = packedColor;
                     }
                     destRow += rowStride;
@@ -172,12 +172,12 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsign
                 for (int y = 0; y < m_header[3]; ++y)
                 {
                     word *dest = (word *)destRow;
-                    const FontRGBPixel *p = (const FontRGBPixel *)srcPixel;
+                    const FontRGBPixel *sourcePixel = (const FontRGBPixel *)srcPixel;
                     for (int x = 0; x < m_header[2]; ++x)
                     {
-                        int redValue = (int)((float)p->m_red * redScale * maxTo31);
-                        int greenValue = (int)((float)p->m_green * greenScale * maxTo31);
-                        int blueValue = (int)((float)p->m_blue * blueScale * maxTo31);
+                        int redValue = (int)((float)sourcePixel->m_red * redScale * maxTo31);
+                        int greenValue = (int)((float)sourcePixel->m_green * greenScale * maxTo31);
+                        int blueValue = (int)((float)sourcePixel->m_blue * blueScale * maxTo31);
                         word packedColor = (word)((((redValue << 5) | greenValue) << 6) | blueValue);
                         if (packedColor == 0)
                         {
@@ -187,7 +187,7 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsign
                             packedColor =
                                 (word)((((fallbackRedValue << 5) | fallbackGreenValue) << 6) | fallbackBlueValue);
                         }
-                        ++p;
+                        ++sourcePixel;
                         *dest++ = packedColor;
                     }
                     destRow += rowStride;
@@ -300,17 +300,17 @@ void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE *font, int x, int y, const cha
 
                 if (g_textFormatBuffer[0])
                 {
-                    const char *p = g_textFormatBuffer;
+                    const char *textCursor = g_textFormatBuffer;
                     do
                     {
-                        rect = font->m_glyphRects[SignedCharToInt(*p)];
+                        rect = font->m_glyphRects[SignedCharToInt(*textCursor)];
                         int width = rect.right - rect.left;
                         OffsetRect(&rect, curX - rect.left, curY - rect.top);
                         lpContext->DrawSpriteBlend(font->m_targetLayer, font->m_currentHandle, &rect,
-                                                   &font->m_glyphRects[SignedCharToInt(*p)], 1);
+                                                   &font->m_glyphRects[SignedCharToInt(*textCursor)], 1);
                         curX += width;
-                        ++p;
-                    } while (*p);
+                        ++textCursor;
+                    } while (*textCursor);
                 }
                 break;
             }

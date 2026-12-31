@@ -150,13 +150,14 @@ long FIRE::Realize(dword, long)
 
     for (long i = 49; i >= 0; --i)
     {
-        FIRE_PARTICLE *p = &m_particles[i];
+        FIRE_PARTICLE *particle = &m_particles[i];
 
-        if (p->lifeRatio < 1.0f)
+        if (particle->lifeRatio < 1.0f)
         {
-            int frameIndex = (int)(p->lifeRatio * 12.0f);
+            int frameIndex = (int)(particle->lifeRatio * 12.0f);
 
-            m_service->DrawGridSprite(p->pos.x, p->pos.y, p->pos.z, 0.07f, m_handle, 1.0f, 4, 4, frameIndex);
+            m_service->DrawGridSprite(particle->pos.x, particle->pos.y, particle->pos.z, 0.07f, m_handle, 1.0f, 4, 4,
+                                      frameIndex);
         }
     }
 
@@ -211,19 +212,19 @@ long FIRE::Execute(dword delta)
     long aliveCount = 0;
     for (long i = 49; i >= 0; --i)
     {
-        FIRE_PARTICLE *p = &m_particles[i];
+        FIRE_PARTICLE *particle = &m_particles[i];
 
-        if (p->lifeRatio >= 1.0f)
+        if (particle->lifeRatio >= 1.0f)
             continue;
 
-        float *vel = p->velocity.v;
-        p->pos.x += *vel++ * step;
-        p->pos.y += *vel++ * step;
-        p->pos.z += *vel++ * step;
-        p->age += delta;
-        p->lifeRatio = (float)p->age / p->lifetime;
+        float *vel = particle->velocity.v;
+        particle->pos.x += *vel++ * step;
+        particle->pos.y += *vel++ * step;
+        particle->pos.z += *vel++ * step;
+        particle->age += delta;
+        particle->lifeRatio = (float)particle->age / particle->lifetime;
 
-        if (p->lifeRatio < 1.0)
+        if (particle->lifeRatio < 1.0)
             ++aliveCount;
     }
 

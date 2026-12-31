@@ -180,15 +180,15 @@ long INTRODUCTION::Execute(dword delta)
             int sumG = 0;
             int sumB = 0;
             HDC hdc = m_api2d->GetSpriteDC(m_surfaceB);
-            COLORREF c;
+            COLORREF color;
             for (int i = 200; i > 0; --i)
             {
                 int x = rand() % (m_rectA.right - m_rectA.left);
                 int y = rand() % (m_rectA.bottom - m_rectA.top);
-                c = GetPixel(hdc, x + m_rectA.left, y + m_rectA.top);
-                sumR += c & 0xFF;
-                sumG += (c >> 8) & 0xFF;
-                sumB += (c >> 16) & 0xFF;
+                color = GetPixel(hdc, x + m_rectA.left, y + m_rectA.top);
+                sumR += color & 0xFF;
+                sumG += (color >> 8) & 0xFF;
+                sumB += (color >> 16) & 0xFF;
             }
             m_font->m_hasAvg = 1;
             m_font->m_avgR = sumR / 200;
@@ -434,16 +434,16 @@ char *INTRODUCTION::LoadTextResource(const char *name)
 
     char Buffer[512];
     sprintf(Buffer, "RESOURCE\\TEXTS\\%s\\%s", gi->language, name);
-    HANDLE h = CreateFileA(Buffer, GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (h == INVALID_HANDLE_VALUE)
+    HANDLE fileHandle = CreateFileA(Buffer, GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (fileHandle == INVALID_HANDLE_VALUE)
         return 0;
 
-    DWORD size = GetFileSize(h, NULL);
+    DWORD size = GetFileSize(fileHandle, NULL);
     char *raw = (char *)malloc(size);
     char *out = (char *)malloc(sizeof(word) * size);
     DWORD read;
-    ReadFile(h, raw, size, &read, NULL);
-    CloseHandle(h);
+    ReadFile(fileHandle, raw, size, &read, NULL);
+    CloseHandle(fileHandle);
 
     char *src = raw;
     char *dst = out;

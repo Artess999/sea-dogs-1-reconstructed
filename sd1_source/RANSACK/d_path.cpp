@@ -13,7 +13,7 @@ char g_templateDefault[4];
 
 const char *__fastcall RansackFindToken(const char *text, const char *token)
 {
-    const char *p = text;
+    const char *cursor = text;
     const char *tokenBase;
     int textLength;
     int tokenLength;
@@ -32,23 +32,23 @@ const char *__fastcall RansackFindToken(const char *text, const char *token)
         spilledLength = textLength;
         do
         {
-            const char *start = p;
-            if (*p == *token)
+            const char *start = cursor;
+            if (*cursor == *token)
             {
                 int matched = 0;
                 if (tokenLength <= 0)
                     goto found;
                 while (1)
                 {
-                    if (*p++ != *token++)
+                    if (*cursor++ != *token++)
                         break;
                     if (++matched >= tokenLength)
                         goto found;
                 }
                 token = tokenBase;
-                p = start;
+                cursor = start;
             }
-            ++p;
+            ++cursor;
             ++index;
         } while (index < textLength);
         goto fail;
@@ -56,9 +56,9 @@ const char *__fastcall RansackFindToken(const char *text, const char *token)
     if (spilledLength == 0)
         goto fail;
 found:
-    while (*p == ' ')
-        ++p;
-    return p;
+    while (*cursor == ' ')
+        ++cursor;
+    return cursor;
 fail:
     return 0;
 }
@@ -85,20 +85,20 @@ RansackPath::~RansackPath()
 {
 }
 
-static __inline const char *SplitPathToken(const char *s, char *out, const char *delim)
+static __inline const char *SplitPathToken(const char *source, char *out, const char *delim)
 {
-    if (!s || !out || !delim)
+    if (!source || !out || !delim)
         return 0;
     char *dst = out;
-    int remaining = (int)strlen(s);
+    int remaining = (int)strlen(source);
     while (remaining--)
     {
-        if (*s == *delim)
+        if (*source == *delim)
             break;
-        *dst++ = *s++;
+        *dst++ = *source++;
     }
     *dst = 0;
-    return remaining > 0 ? s + 1 : s;
+    return remaining > 0 ? source + 1 : source;
 }
 
 void RansackPath::ResolveTemplate(char *source)
@@ -108,19 +108,19 @@ void RansackPath::ResolveTemplate(char *source)
     char returned[1024];
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
-    const char *p = RansackFindToken(source, "#");
-    if (p)
+    const char *cursor = RansackFindToken(source, "#");
+    if (cursor)
     {
         do
         {
-            strncat(destination, segment, (size_t)(p - segment - 1));
-            const char *next = SplitPathToken(p, keyName, &g_templateDelimiter);
+            strncat(destination, segment, (size_t)(cursor - segment - 1));
+            const char *next = SplitPathToken(cursor, keyName, &g_templateDelimiter);
             segment = next;
             returned[0] = 0;
             GetPrivateProfileStringA("main", keyName, g_templateDefault, returned, sizeof(returned), m_interface);
             strcat(destination, returned);
-            p = RansackFindToken(segment, "#");
-        } while (p);
+            cursor = RansackFindToken(segment, "#");
+        } while (cursor);
         if (segment)
             strcat(destination, segment);
         strcpy(source, destination);
@@ -146,13 +146,13 @@ const char *RansackPath::ResolveApp(const char *app, char *source)
     char keyName[1024];
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
-    const char *p = RansackFindToken(source, "@");
-    if (p)
+    const char *cursor = RansackFindToken(source, "@");
+    if (cursor)
     {
         do
         {
-            strncat(destination, segment, (size_t)(p - segment - 1));
-            const char *next = SplitPathToken(p, keyName, &g_appDelimiter);
+            strncat(destination, segment, (size_t)(cursor - segment - 1));
+            const char *next = SplitPathToken(cursor, keyName, &g_appDelimiter);
             segment = next;
             GetPrivateProfileStringA(app, keyName, g_readKeyDefault, returned, sizeof(returned), m_dir);
             ResolveTemplate(returned);
@@ -166,15 +166,15 @@ const char *RansackPath::ResolveApp(const char *app, char *source)
                 {
                     do
                     {
-                        char c = returned[in];
-                        if (c == '$')
+                        char ch = returned[in];
+                        if (ch == '$')
                         {
                             strcat(expanded, m_language);
                             out = (unsigned int)strlen(expanded);
                         }
                         else
                         {
-                            expanded[out++] = c;
+                            expanded[out++] = ch;
                         }
                         expanded[out] = 0;
                         ++in;
@@ -183,8 +183,8 @@ const char *RansackPath::ResolveApp(const char *app, char *source)
                 strcpy(returned, expanded);
             }
             strcat(destination, returned);
-            p = RansackFindToken(next, "@");
-        } while (p);
+            cursor = RansackFindToken(next, "@");
+        } while (cursor);
         if (segment)
             strcat(destination, segment);
         strcpy(source, destination);
@@ -208,8 +208,8 @@ void RansackPath::ReadKey(const char *app, const char *key, char *out)
         {
             do
             {
-                char c = out[in];
-                if (c == '$')
+                char ch = out[in];
+                if (ch == '$')
                 {
                     strcat(expanded, m_language);
                     outCount = (unsigned int)strlen(expanded);
@@ -217,7 +217,7 @@ void RansackPath::ReadKey(const char *app, const char *key, char *out)
                 }
                 else
                 {
-                    expanded[outCount++] = c;
+                    expanded[outCount++] = ch;
                     expanded[outCount] = 0;
                 }
                 ++in;

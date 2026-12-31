@@ -340,7 +340,7 @@ Exact-row evidence:
   each state branch, state/loop messages use the reference IDs
   (`0xBC3` for the end state, `0xBBA` for pending stop), the side-effect
   stores are ordered before their calls, `m_api2d` is used for the 2D calls,
-  the colour sums use `c & 0xff` / `(c >> 8) & 0xff` / `(c >> 16) & 0xff`,
+  the colour sums use `color & 0xff` / `(color >> 8) & 0xff` / `(color >> 16) & 0xff`,
   `(normalizedTime * 0.2f)` is parenthesized before the `m_state` multiply,
   and the loop computes `x`/`y` remainders first, adds `m_rectA.left` to `x`,
   and passes `y + m_rectA.top` in the `GetPixel` call.

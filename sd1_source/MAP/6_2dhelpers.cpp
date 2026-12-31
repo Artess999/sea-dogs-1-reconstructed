@@ -24,10 +24,10 @@ void __stdcall MapSetScale(float scaleX, float scaleY)
 
 int __fastcall MapFileExists(const char *name)
 {
-    FILE *f = fopen(name, "r");
-    if (f)
+    FILE *file = fopen(name, "r");
+    if (file)
     {
-        fclose(f);
+        fclose(file);
         return 1;
     }
     return 0;
@@ -112,11 +112,11 @@ char *__fastcall MapSplitToken(const char *source, char *out, const char *delim)
 void __fastcall MapReadFile(const char *name, void *destinationBuffer, size_t size)
 {
     memset(destinationBuffer, 0, size);
-    FILE *f = fopen(name, "rb");
-    if (f)
+    FILE *file = fopen(name, "rb");
+    if (file)
     {
-        fread(destinationBuffer, size, 1, f);
-        fclose(f);
+        fread(destinationBuffer, size, 1, file);
+        fclose(file);
     }
 }
 
@@ -534,9 +534,9 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                 index = -1;
                 break;
             }
-            UI_PANEL *w = m_widgets[index];
-            RECT rect = w->m_screenRect;
-            OffsetRect(&rect, w->m_offsetX, w->m_offsetY);
+            UI_PANEL *widget = m_widgets[index];
+            RECT rect = widget->m_screenRect;
+            OffsetRect(&rect, widget->m_offsetX, widget->m_offsetY);
             if (PtInRect(&rect, point) || m_widgets[index]->m_modal)
                 break;
             ++index;
@@ -570,9 +570,9 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                     index = -1;
                     break;
                 }
-                UI_PANEL *w = m_widgets[index];
-                RECT rect = w->m_screenRect;
-                OffsetRect(&rect, w->m_offsetX, w->m_offsetY);
+                UI_PANEL *widget = m_widgets[index];
+                RECT rect = widget->m_screenRect;
+                OffsetRect(&rect, widget->m_offsetX, widget->m_offsetY);
                 if (PtInRect(&rect, point) || m_widgets[index]->m_modal)
                     break;
                 ++index;
@@ -587,9 +587,9 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                     index = -1;
                     break;
                 }
-                UI_PANEL *w = m_widgets[index];
-                RECT rect = w->m_screenRect;
-                OffsetRect(&rect, w->m_offsetX, w->m_offsetY);
+                UI_PANEL *widget = m_widgets[index];
+                RECT rect = widget->m_screenRect;
+                OffsetRect(&rect, widget->m_offsetX, widget->m_offsetY);
                 if (PtInRect(&rect, point) || m_widgets[index]->m_modal)
                     break;
                 ++index;

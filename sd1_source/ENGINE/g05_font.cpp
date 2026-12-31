@@ -193,10 +193,10 @@ int ENGINE_FONT_MANAGER::MeasureWord(int fontIndex, const char *text)
         return 0;
 
     double total = g_f_zero;
-    const char *p = text;
-    while (*p && *p != ' ')
+    const char *cursor = text;
+    while (*cursor && *cursor != ' ')
     {
-        const char *current = p;
+        const char *current = cursor;
         if (*current == '\r' || *current == '\n')
             return (int)total;
 
@@ -211,7 +211,7 @@ int ENGINE_FONT_MANAGER::MeasureWord(int fontIndex, const char *text)
 
         if (glyphIndex < m_fonts[fontIndex]->m_glyphCount)
             total += (double)width;
-        ++p;
+        ++cursor;
     }
     return (int)total;
 }
@@ -274,14 +274,14 @@ void ENGINE_FONT_MANAGER::DrawText(int fontIndex, float *rect, const char *text,
 
         float x = rect[0];
         float y = rect[3];
-        const unsigned char *p = (const unsigned char *)text;
-        while (*p)
+        const unsigned char *pixelCursor = (const unsigned char *)text;
+        while (*pixelCursor)
         {
             pos[0] = x * m_scaleX;
             pos[3] = y;
-            int advance = DrawGlyphQuad(fontIndex, pos, *p);
+            int advance = DrawGlyphQuad(fontIndex, pos, *pixelCursor);
             x = x + (float)advance;
-            ++p;
+            ++pixelCursor;
         }
 
         for (i = 0; i < (int)(sizeof(states) / sizeof(states[0])); ++i)

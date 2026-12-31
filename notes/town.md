@@ -338,7 +338,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   lookup and stores `m_type` after the count increment, matching the shared
   panel-registration form already used by `CreateTextPanel`.
 - Replacing the local `index`/`slot` temporaries in `e_2d.cpp` with
-  `m_widgets[m_widgetCount] = w; m_widgets[m_widgetCount++]->m_type = 1;`
+  `m_widgets[m_widgetCount] = scrollBar; m_widgets[m_widgetCount++]->m_type = 1;`
   restored the reference sequence. `TWN_2D::CreateEditBox` is now **100.00%**;
   re-measured TOWN Accuracy/Progress **86.55% / 86.55%**, Implemented 210/210,
   perfect function rows 122/210, `.text` parity `0x1864a`, `datacmp` 860/0.
@@ -850,7 +850,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   delimiter local inside the loop reproduces the reference register
   assignment (`esi` source, `ebp` destination, `ebx` delimiter, `dl`
   delimiter char) and the single-compare loop layout.
-- The ternary return `length > 0 ? s + 1 : s` lets VC6 compute `lea eax,
+- The ternary return `length > 0 ? source + 1 : source` lets VC6 compute `lea eax,
   [esi+1]` before `jg` and share the `xor eax, eax` epilogue.
 - `TWN_SplitToken` is now **100.00%**; re-measured TOWN Accuracy/Progress
   **88.72% / 88.72%**, Implemented 210/210, perfect function rows 148/210,
@@ -1490,8 +1490,8 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   unsigned int in = 0; ... }`), tail `strcat(destination, segment)` and
   inlined `strcpy(source, destination)`.
 - Added a file-local inline `SplitPathToken` with the exact `TWN_SplitToken`
-  body (`if (!s || !out || !delim) return 0`, `remaining--` loop, ternary
-  `s + 1 : s`) and kept the reference control flow: early `if (!p) return;`,
+  body (`if (!source || !out || !delim) return 0`, `remaining--` loop, ternary
+  `source + 1 : source`) and kept the reference control flow: early `if (!cursor) return;`,
   helper result in `next`, `segment = next` before the profile read, `strcpy`
   tail, and the reference `in < strlen(returned) + 1` loop condition.
 - The reference has one shared epilogue on both paths with no EAX setup, so
@@ -1656,13 +1656,13 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   with its `strlen`/delimiter checks, then `if (segment) strcat(...)` and an
   inlined `strcpy(source, destination)` whose copy length remains in `eax`
   (so callers see `strlen(destination) + 1` as leftover `eax`). The function
-  is `void`, not `const char *`: writing `if (p) { do { ... } while (p); ...
+  is `void`, not `const char *`: writing `if (cursor) { do { ... } while (cursor); ...
   strcpy(...); }` with no `return` produces the reference `je` to the shared
   epilogue and avoids the early-return block layout.
-- The local `const char *next = SplitPathToken(p, keyName,
+- The local `const char *next = SplitPathToken(cursor, keyName,
   &g_templateDelimiter); segment = next;` is required for the reference
   register allocation: it makes VC6 spill `this` into the frame-base slot
-  (frame `0xc04`) and keep `p` in `edi`, `segment` in `ebp`, with `ebx`/`esi`
+  (frame `0xc04`) and keep `cursor` in `edi`, `segment` in `ebp`, with `ebx`/`esi`
   as copy temporaries. The inlined `strcat`/`strcpy` then match instruction
   for instruction.
 - The same `void` return applies to the sibling UI methods whose reference
@@ -1742,13 +1742,13 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 
 - Functional identity checked against REA IDA `0x1000f900` (377 bytes):
   the reference validates `edit`, scans `m_widgets[0..m_widgetCount]` for it,
-  creates the UP button with id 0 / `rc1`, assigns `edit->m_scrollUp`, calls
-  `SetSize(60)`, then repeats for the DOWN button with id 1 / `rc2` and
+  creates the UP button with id 0 / `upRect`, assigns `edit->m_scrollUp`, calls
+  `SetSize(60)`, then repeats for the DOWN button with id 1 / `downRect` and
   `edit->m_scrollDown`. The reconstruction's duplicated `new`/`Setup`/widget
   registration blocks were wrong in source shape: the reference is the
   inlined body of two `TWN_2D::CreateButton` calls (the same function is at
-  `0x1000f720`). Calling `CreateButton(0, rc1, state, flags,
-  (int)TWN_NoopCallback, (int)edit)` and `CreateButton(1, rc2, ...)` lets
+  `0x1000f720`). Calling `CreateButton(0, upRect, state, flags,
+  (int)TWN_NoopCallback, (int)edit)` and `CreateButton(1, downRect, ...)` lets
   VC6 `/Ob2` inline both calls and reproduces the reference 134-instruction
   sequence exactly: `esi` holds `this`, `edi` holds the button pointer, the
   two inline call sites keep their three separate down failure/success
@@ -1763,7 +1763,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   confirms `void __thiscall TWN_2D::AttachEditBoxButtons(TWN_EDITBOX *,
   RECT *, RECT *, int, int)`. No reference TOWN DLL string mentions
   `AttachEditBoxButtons` or its local names, so the semantic names (`edit`,
-  `rc1`, `rc2`, `state`, `extraFlags`, `flags`, `up`, `down`) are retained.
+  `upRect`, `downRect`, `state`, `extraFlags`, `flags`, `up`, `down`) are retained.
 
 ## `TWN_GAME_SHIP::GetSkill` exact match (2026-12-25)
 
@@ -2369,7 +2369,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
     order `WM_LBUTTONDOWN`, `WM_LBUTTONUP`, `WM_RBUTTONDOWN`, `WM_MOUSEMOVE`,
     `WM_TIMER`, `WM_CHAR`, `WM_PAINT`, `WM_KEYDOWN` plus `default`, producing
     the reference unsigned `ja` dispatch tree and reverse body layout.
-  - `p.x`/`p.y` are formed by copying `point` first and then subtracting the
+  - `localPoint.x`/`localPoint.y` are formed by copying `point` first and then subtracting the
     viewport, restoring the reference `mov ecx,[eax]; mov edx,[eax+4];
     mov ebp,[esi+824h]` load order.
   - `WM_LBUTTONUP` tests the inactive (`m_active < 0`) loop first, keeping the
@@ -2380,7 +2380,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
     and matches `lea ebx,[eax+edx+1]` / `inc edx; cmp edx,ecx; jle` and the
     `cmp [eax+50h],edi` zero test exactly.
   - The draw position at `+0x0C..+0x13` is modeled as `POINT m_drawPos` and
-    assigned `m_drawPos = p;`, making the reference struct-copy epilogue
+    assigned `m_drawPos = localPoint;`, making the reference struct-copy epilogue
     schedule (`pop ebp; mov [esi+0Ch],ecx; pop ebx; mov [esi+10h],edx`)
     fall out of the source.
 - `TWN_2D::ProcessEvent` is now **100.00%** (raw 100.00%, zero diff

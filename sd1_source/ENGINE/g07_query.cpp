@@ -161,13 +161,13 @@ char GEOMETRY::TraceBsp(BspNode *node, const double *start, const double *end)
     return 0;
 }
 
-static __inline CVECTOR GeometryCrossVector(const CVECTOR &a, const CVECTOR &b)
+static __inline CVECTOR GeometryCrossVector(const CVECTOR &a, const CVECTOR &right)
 {
-    CVECTOR r;
-    r.x = a.y * b.z - a.z * b.y;
-    r.y = a.z * b.x - a.x * b.z;
-    r.z = a.x * b.y - a.y * b.x;
-    return r;
+    CVECTOR crossProduct;
+    crossProduct.x = a.y * right.z - a.z * right.y;
+    crossProduct.y = a.z * right.x - a.x * right.z;
+    crossProduct.z = a.x * right.y - a.y * right.x;
+    return crossProduct;
 }
 
 char GEOMETRY::TraceMeshTriangles(const float *start, const float *end, int model)
@@ -274,12 +274,12 @@ char GEOMETRY::TraceMeshTriangles(const float *start, const float *end, int mode
     return result;
 }
 
-static __inline GeometryVec3 GeometrySubtractVertices(const GeometryMeshVertex *a, const GeometryVec3 &b)
+static __inline GeometryVec3 GeometrySubtractVertices(const GeometryMeshVertex *a, const GeometryVec3 &offset)
 {
     GeometryVec3 result;
-    float x = a->m_x - b.m_x;
-    float y = a->m_y - b.m_y;
-    float z = a->m_z - b.m_z;
+    float x = a->m_x - offset.m_x;
+    float y = a->m_y - offset.m_y;
+    float z = a->m_z - offset.m_z;
     result.m_x = x;
     result.m_y = y;
     result.m_z = z;

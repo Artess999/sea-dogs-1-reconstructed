@@ -350,10 +350,10 @@ public:
     int MarkPath(int value);
     int AtTarget(int newValue, int edgeValue, int targetValue);
     int Offscreen(int target, int *out);
-    int LineClear(int x0, int y0, int x1, int y1);
-    int LineClearTarget(int target, int x0, int y0, int x1, int y1);
-    int CheckPoint(int x0, int y0, int x1, int y1, int minRun, int minSteps, int *blocked);
-    int ScanBlock(int x0, int y0, int x1, int y1, int *prevPoint, int *hitPoint, int *hitValue);
+    int LineClear(int startX, int startY, int endX, int endY);
+    int LineClearTarget(int target, int startX, int startY, int endX, int endY);
+    int CheckPoint(int startX, int startY, int endX, int endY, int minRun, int minSteps, int *blocked);
+    int ScanBlock(int startX, int startY, int endX, int endY, int *prevPoint, int *hitPoint, int *hitValue);
     int FindPath2(int startX, int startY, int targetX, int targetY);
     int FindPath3(int obstacleValue, NAV_POINT start, NAV_POINT away, int targetX, int targetY, int *outPoint,
                   int *stuckFlag);

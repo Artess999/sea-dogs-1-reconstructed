@@ -708,11 +708,11 @@ static __inline CVECTOR MakeEdge(TSET_VERTEX *to, TSET_VERTEX *from)
 
 static __inline CVECTOR MakeCross(CVECTOR &x, CVECTOR &y)
 {
-    CVECTOR r;
-    r.x = x.y * y.z - x.z * y.y;
-    r.y = x.z * y.x - x.x * y.z;
-    r.z = x.x * y.y - x.y * y.x;
-    return r;
+    CVECTOR crossProduct;
+    crossProduct.x = x.y * y.z - x.z * y.y;
+    crossProduct.y = x.z * y.x - x.x * y.z;
+    crossProduct.z = x.x * y.y - x.y * y.x;
+    return crossProduct;
 }
 
 static __inline void Normalize(CVECTOR &v)
@@ -724,25 +724,25 @@ static __inline void Normalize(CVECTOR &v)
     v.z *= inv;
 }
 
-static __inline void AddNormal(TSET_VERTEX *v, CVECTOR &n)
+static __inline void AddNormal(TSET_VERTEX *v, CVECTOR &normal)
 {
-    v->x += n.x;
-    v->y += n.y;
-    v->z += n.z;
+    v->x += normal.x;
+    v->y += normal.y;
+    v->z += normal.z;
 }
 
 void DAMAGE::MoveByNormal(UINT iTrg)
 {
     try
     {
-        CVECTOR a = MakeEdge(&m_vertices[3 * iTrg + 1], &m_vertices[3 * iTrg + 0]);
-        CVECTOR b = MakeEdge(&m_vertices[3 * iTrg + 2], &m_vertices[3 * iTrg + 0]);
-        a = MakeCross(a, b);
-        Normalize(a);
-        a *= 0.0001f;
-        AddNormal(&m_vertices[3 * iTrg + 0], a);
-        AddNormal(&m_vertices[3 * iTrg + 1], a);
-        AddNormal(&m_vertices[3 * iTrg + 2], a);
+        CVECTOR faceNormal = MakeEdge(&m_vertices[3 * iTrg + 1], &m_vertices[3 * iTrg + 0]);
+        CVECTOR secondEdge = MakeEdge(&m_vertices[3 * iTrg + 2], &m_vertices[3 * iTrg + 0]);
+        faceNormal = MakeCross(faceNormal, secondEdge);
+        Normalize(faceNormal);
+        faceNormal *= 0.0001f;
+        AddNormal(&m_vertices[3 * iTrg + 0], faceNormal);
+        AddNormal(&m_vertices[3 * iTrg + 1], faceNormal);
+        AddNormal(&m_vertices[3 * iTrg + 2], faceNormal);
     }
     catch (int e)
     {

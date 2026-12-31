@@ -909,8 +909,8 @@ void LCORE::CheckQuests()
                     }
                     if (playerIndex >= 0 && playerIndex != m_selectedPlayer)
                     {
-                        PLAYER *p = m_players[playerIndex];
-                        if (!((p->m_state & 1) && (p->m_state & 2)))
+                        PLAYER *player = m_players[playerIndex];
+                        if (!((player->m_state & 1) && (player->m_state & 2)))
                             AdvanceStoryLine(scriptIdx);
                     }
                 }
@@ -941,9 +941,9 @@ void LCORE::CheckQuests()
                         {
                             cursor += sizeof(dword);
                             memcpy(dataBuffer, cursor, sizeof(dataBuffer));
-                            PLAYER *p = m_players[playerIndex];
-                            if (!strcmp(p->m_profile.m_location.m_name, dataBuffer)
-                                && p->m_profile.m_location.m_type != PLAYER_LOCATION_TYPE_SHIP)
+                            PLAYER *player = m_players[playerIndex];
+                            if (!strcmp(player->m_profile.m_location.m_name, dataBuffer)
+                                && player->m_profile.m_location.m_type != PLAYER_LOCATION_TYPE_SHIP)
                                 AdvanceStoryLine(scriptIdx);
                         }
                     }
@@ -1006,15 +1006,15 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
     m_questCheckPending = 1;
     if (!packet)
         return;
-    PLAYER *p = 0;
+    PLAYER *player = 0;
     CORE_PACKET_FIELD *fields = &packet->argument;
     dword argument = fields[0].value;
     ++fields;
     switch (argument)
     {
         case ENGINE_EVENT_PLAYER_SHIP_DESTROYED:
-            p = fields[0].player;
-            if (p->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
+            player = fields[0].player;
+            if (player->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
             {
                 if (GetTickCount() & 1)
                 {
@@ -1090,18 +1090,18 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
             }
             else
             {
-                if ((p->m_profile.m_flags & 1) || m_selectedPlayer < 0)
+                if ((player->m_profile.m_flags & 1) || m_selectedPlayer < 0)
                 {
                 }
                 else
                 {
-                    m_players[m_selectedPlayer]->RemoveChild(p);
+                    m_players[m_selectedPlayer]->RemoveChild(player);
                 }
             }
             break;
         case ENGINE_EVENT_BOARDING_ENDED:
-            p = fields[0].player;
-            if (p && p->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
+            player = fields[0].player;
+            if (player && player->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
             {
                 if (GetTickCount() & 1)
                 {
@@ -1175,14 +1175,14 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
                 m_sequenceTimer = 0;
                 return;
             }
-            else if (p)
+            else if (player)
             {
-                if ((p->m_profile.m_flags & 1) || m_selectedPlayer < 0)
+                if ((player->m_profile.m_flags & 1) || m_selectedPlayer < 0)
                 {
                 }
                 else
                 {
-                    m_players[m_selectedPlayer]->RemoveChild(p);
+                    m_players[m_selectedPlayer]->RemoveChild(player);
                 }
             }
             break;

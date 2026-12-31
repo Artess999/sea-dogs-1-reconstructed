@@ -26,10 +26,10 @@ dword EXPLOSION_X_ITEM::Init(void *api, void *parent)
 
     for (int i = 0; i < (int)(sizeof(m_particles) / sizeof(m_particles[0])); ++i)
     {
-        EXPLOSION_X_FX_PARTICLE *p = &m_particles[i];
-        p->lifetime = 1.0f;
-        p->age = 2.0f;
-        p->lifeFraction = 2.0f;
+        EXPLOSION_X_FX_PARTICLE *particle = &m_particles[i];
+        particle->lifetime = 1.0f;
+        particle->age = 2.0f;
+        particle->lifeFraction = 2.0f;
     }
 
     if (g_fireTexture == INVALID_TEXTURE)
@@ -43,11 +43,12 @@ dword EXPLOSION_X_ITEM::Draw()
 {
     for (int i = 63; i >= 0; --i)
     {
-        EXPLOSION_X_FX_PARTICLE *p = &m_particles[i];
-        if (p->lifeFraction < 1.0f)
+        EXPLOSION_X_FX_PARTICLE *particle = &m_particles[i];
+        if (particle->lifeFraction < 1.0f)
         {
-            int frame = (int)(p->lifeFraction * 12.0f);
-            m_service->DrawGridSprite(p->x, p->y, p->z, 0.07f, (dword)g_fireTexture, 1.0f, 4, 4, frame);
+            int frame = (int)(particle->lifeFraction * 12.0f);
+            m_service->DrawGridSprite(particle->x, particle->y, particle->z, 0.07f, (dword)g_fireTexture, 1.0f, 4, 4,
+                                      frame);
         }
     }
     return 1;
@@ -102,15 +103,15 @@ dword EXPLOSION_X_ITEM::Realize(float dt)
     long alive = 0;
     for (int i = 63; i >= 0; --i)
     {
-        EXPLOSION_X_FX_PARTICLE *p = &m_particles[i];
-        if (p->lifeFraction < 1.0f)
+        EXPLOSION_X_FX_PARTICLE *particle = &m_particles[i];
+        if (particle->lifeFraction < 1.0f)
         {
-            p->x += dt * p->vx;
-            p->y += dt * p->vy;
-            p->z += dt * p->vz;
-            p->age += dt;
-            p->lifeFraction = p->age / p->lifetime;
-            if (p->lifeFraction < 1.0)
+            particle->x += dt * particle->vx;
+            particle->y += dt * particle->vy;
+            particle->z += dt * particle->vz;
+            particle->age += dt;
+            particle->lifeFraction = particle->age / particle->lifetime;
+            if (particle->lifeFraction < 1.0)
                 ++alive;
         }
     }

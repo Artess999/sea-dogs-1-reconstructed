@@ -22,10 +22,10 @@ void __stdcall SetHelperScale(float sx, float sy)
 
 int __fastcall MenuFileExists(const char *name)
 {
-    FILE *f = fopen(name, "r");
-    if (f)
+    FILE *file = fopen(name, "r");
+    if (file)
     {
-        fclose(f);
+        fclose(file);
         return 1;
     }
     return 0;
@@ -134,10 +134,10 @@ const char *__fastcall CopyToken(const char *text, char *out, const char *delim)
     int count = (int)strlen(src);
     while (count--)
     {
-        char c = *src;
-        if (c == *delim)
+        char ch = *src;
+        if (ch == *delim)
             break;
-        *dst++ = c;
+        *dst++ = ch;
         ++src;
     }
     *dst = 0;

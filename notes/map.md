@@ -1355,10 +1355,10 @@ is empty, parse the font/type/shadow/dx/dy/rgb/rgb1 tokens (`fontSize` scaled by
 `g_uiScaleX`/`g_uiScaleY` or `g_oneFloat` ternary), reset and populate `rect`
 through `MapLayoutPositions`/`OffsetRect`, fill the optional type-icon extent
 and shadow blit, then create the panel with `MAP_2D::CreateTextPanel` and store
-`color2` into the panel's `shadowColor` (`+0x30`) and `color` into its
+the `shadowColor` local into the panel's `shadowColor` (`+0x30`) and `color` into its
 `color` field (`+0x2C`).
 Source-shape fixes: the initial value stores belong only to `scaleFlag`, `type`,
-`shadow`, `color` and `color2` (the other locals are uninitialized), the scale
+`shadow`, `color` and `shadowColor` (the other locals are uninitialized), the scale
 expressions use the module globals rather than literals and the font-size add
 uses the `denom` form so x87 emits `fld g_uiScaleX; fadd g_fontScaleBias`, and
 `red`/`green`/`blue` are block-local in each rgb `if` body, which makes the
@@ -2355,7 +2355,7 @@ passed to `Execute`, so the semantic name is kept.
 
 REA/reccmp at `0x100037E0` (`0x100037E0..0x10003950`) confirms the complete body
 matches instruction-for-instruction (100.00%, empty diff): construct
-`MAP_PATH`, read the anchor count, loop `n < m_anchorCount` formatting the key,
+`MAP_PATH`, read the anchor count, loop `anchorReadIndex < m_anchorCount` formatting the key,
 reading the anchor value, parsing the island and splitting the quoted position,
 then delete the path; the catch blocks log `g_logLoadAnchors` and rethrow. The
 reference catch handlers call `g_log->AppendTrace` directly with no null test
@@ -2899,7 +2899,7 @@ marked `done` in the method queue.
 
 REA IDA disassembly `0x1000E680` (624 bytes) and the reconstructed source are
 functionally identical: clear `destination`, find the first `@` marker with
-`MapFindToken`, then loop `strncat(destination, segment, p - segment - 1)`,
+`MapFindToken`, then loop `strncat(destination, segment, cursor - segment - 1)`,
 split the token with the file-local `SplitTemplateToken` helper (null guards,
 `remaining--` scan against `g_appDelimiter`, `remaining > 0 ? source + 1 :
 source`), assign `segment = next`, read

@@ -32,10 +32,10 @@ void __fastcall IntersectClipVertices(const TRAIL_CLIP_VERTEX *first, const TRAI
         out->z = first->z;
         return;
     }
-    float t = first->dist / denom;
-    out->x = (second->x - first->x) * t + first->x;
-    out->y = (second->y - first->y) * t + first->y;
-    out->z = (second->z - first->z) * t + first->z;
+    float edgeFraction = first->dist / denom;
+    out->x = (second->x - first->x) * edgeFraction + first->x;
+    out->y = (second->y - first->y) * edgeFraction + first->y;
+    out->z = (second->z - first->z) * edgeFraction + first->z;
 }
 
 void __fastcall ProjectVertexToLines(const TRAIL_MESH_VERTEX *vertex, float *outAx, float *outAz, float *outBx,
@@ -200,10 +200,10 @@ byte __fastcall ClipPolygon(TRAIL_LINE *line)
             }
             else
             {
-                float t = g_polyCur[j].dist / denom;
-                g_polyOut[outCount].x = (g_polyCur[nextIndex].x - g_polyCur[j].x) * t + g_polyCur[j].x;
-                g_polyOut[outCount].y = (g_polyCur[nextIndex].y - g_polyCur[j].y) * t + g_polyCur[j].y;
-                g_polyOut[outCount].z = (g_polyCur[nextIndex].z - g_polyCur[j].z) * t + g_polyCur[j].z;
+                float edgeFraction = g_polyCur[j].dist / denom;
+                g_polyOut[outCount].x = (g_polyCur[nextIndex].x - g_polyCur[j].x) * edgeFraction + g_polyCur[j].x;
+                g_polyOut[outCount].y = (g_polyCur[nextIndex].y - g_polyCur[j].y) * edgeFraction + g_polyCur[j].y;
+                g_polyOut[outCount].z = (g_polyCur[nextIndex].z - g_polyCur[j].z) * edgeFraction + g_polyCur[j].z;
             }
             ++outCount;
         }

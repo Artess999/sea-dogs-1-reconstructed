@@ -79,11 +79,11 @@ void ENGINE_LIGHT_CACHE::RealizeNode(ENGINE_LAYER_NODE *node, int, int layerSlot
             return;
         for (i = 0; i < mesh->count; ++i)
         {
-            ENGINE_LIGHT_MESH_VERTEX *v = &mesh->vertices[i];
-            if ((v->color2 & 0x1000000) == 0)
+            ENGINE_LIGHT_MESH_VERTEX *vertex = &mesh->vertices[i];
+            if ((vertex->color2 & 0x1000000) == 0)
             {
-                v->color1 = layerColor;
-                v->color2 = 0x2000000;
+                vertex->color1 = layerColor;
+                vertex->color2 = 0x2000000;
                 mesh->flags |= 0x20;
             }
         }
@@ -119,7 +119,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
 {
     int i;
     int j;
-    int n;
+    int entityIndex;
     int layerIndex = g_server.GetCoreIndex(layerSlot);
     if (layerIndex < 0)
         return;
@@ -172,9 +172,9 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
     }
     int dynamicStart = i;
 
-    for (n = 0; n < g_server.m_layerPtrs[layerIndex]->m_entityCount; ++n)
+    for (entityIndex = 0; entityIndex < g_server.m_layerPtrs[layerIndex]->m_entityCount; ++entityIndex)
     {
-        ENGINE_LAYER_NODE *node = g_server.m_layerPtrs[layerIndex]->m_nodes[n];
+        ENGINE_LAYER_NODE *node = g_server.m_layerPtrs[layerIndex]->m_nodes[entityIndex];
         dword flags = node->u.f.flags;
         if ((flags & 2) == 0 || (flags & 0x0C00) == 0 || (flags & 0x2000) == 0 || node->u.f.meshRef.meshId == -1)
             continue;
@@ -234,9 +234,9 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
     for (i = cluster->count - 1; i > dynamicStart - 1; --i)
         items[i]->FreeData();
 
-    for (n = 0; n < g_server.m_layerPtrs[layerIndex]->m_entityCount; ++n)
+    for (entityIndex = 0; entityIndex < g_server.m_layerPtrs[layerIndex]->m_entityCount; ++entityIndex)
     {
-        ENGINE_LAYER_NODE *node = g_server.m_layerPtrs[layerIndex]->m_nodes[n];
+        ENGINE_LAYER_NODE *node = g_server.m_layerPtrs[layerIndex]->m_nodes[entityIndex];
         dword flags = node->u.f.flags;
         if ((flags & 2) == 0 || node->u.f.meshRef.meshId == -1 || (flags & 0x0C00) == 0 || (flags & 0x2000) == 0)
             continue;

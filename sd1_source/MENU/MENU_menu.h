@@ -30,7 +30,7 @@ extern double g_iconPaddingScale;
 extern char MenuButtonSuffixes[4][20];
 
 int __fastcall QueryIconSurfaceRects(const char *lpAppName, const char *lpKeyName, int);
-int __fastcall FillScaledRect(int surface, int type, int x1, int y1, int x2, int y2, RECT *out);
+int __fastcall FillScaledRect(int surface, int type, int left, int top, int right, int bottom, RECT *out);
 void __fastcall LoadLayoutRect(const char *lpAppName, const char *lpKeyName, int forcedType, int offsetX, int offsetY,
                                int surface, RECT *out);
 int __fastcall RequestScreenSwitch(int screenIndex);

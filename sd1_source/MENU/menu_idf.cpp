@@ -30,14 +30,15 @@ IDF::~IDF()
 
 int IDF::Open(const char *filename)
 {
-    HANDLE h = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
-    m_hFile = h;
-    if (h == INVALID_HANDLE_VALUE)
+    HANDLE fileHandle =
+        CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+    m_hFile = fileHandle;
+    if (fileHandle == INVALID_HANDLE_VALUE)
         return 0;
-    if (!h)
+    if (!fileHandle)
         goto fail;
 
-    SetFilePointer(h, 0, 0, FILE_BEGIN);
+    SetFilePointer(fileHandle, 0, 0, FILE_BEGIN);
     DWORD bytesRead;
     if (!ReadFile(m_hFile, &m_header0, sizeof(m_header0) + sizeof(m_recordCount) + sizeof(m_header2), &bytesRead, 0))
         goto fail;

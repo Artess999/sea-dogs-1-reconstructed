@@ -33,11 +33,11 @@ CreditsWindow::CreditsWindow()
 
 CreditsWindow::~CreditsWindow()
 {
-    UI_2D *d = m_ui2d;
-    if (d)
+    UI_2D *ui = m_ui2d;
+    if (ui)
     {
-        d->~UI_2D();
-        operator delete(d);
+        ui->~UI_2D();
+        operator delete(ui);
     }
 }
 

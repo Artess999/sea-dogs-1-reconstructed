@@ -7,7 +7,7 @@ Status: **CLOSED** (first pass 2026-12-14; `Realize`, `f4`, `f5` and
 rows are raw 100 (`Init` closed 2026-12-26). The target row
 carries `/Ow`; it raised Accuracy 97.70 -> 97.99 before the named-row closure
 passes. `f4` closed by restoring the reference helper as a free `__fastcall
-SetBox(RECT_F r, WS_BOX * box)` (rectangle argument first, box pointer
+SetBox(RECT_F rect, WS_BOX * box)` (rectangle argument first, box pointer
 second), `f5` closed by routing the `0x200` hover state through a local
 assignment before storing `m_state`, and `ProcessMessage` closed by restoring
 the shared `done:` exit and the reference declaration order.
@@ -226,7 +226,7 @@ every module at once, which is a cross-module change, not a `WS_BUTTON` one.
 
 The row sat at 0.7031 with a uniform 4-byte frame shift: ours was `sub esp,0xE4`
 against the reference's `0xE8`, so every `esp+...` operand differed. The PDB
-(`reccmp-cvdump -s`) showed our locals as `r` at -0xE0, `box` at -0xD0, `faces`
+(`reccmp-cvdump -s`) showed our locals as `buttonRect` at -0xE0, `box` at -0xD0, `faces`
 at -0xC0, and `width` sharing -0xE4 with `old` - one dword short.
 
 The fix is a **declaration scope**, not a new statement: `dword old;` moved from
@@ -247,9 +247,9 @@ Three shapes that did **not** move the frame, for the record: hoisting
 ## `f4` box ordering and argument-copy residue
 
 `f4` was 0.9252 because `box.bottom` was assigned before `box.top` from
-`(r.top - 1.0f)`. VC6 kept the top value in x87 `st(1)`, emitted `fadd st(1)`
+`(buttonRect.top - 1.0f)`. VC6 kept the top value in x87 `st(1)`, emitted `fadd st(1)`
 instead of the reference's memory add, and spilled it after the call setup.
-Assigning `box.top = r.top - 1.0f;` before
+Assigning `box.top = buttonRect.top - 1.0f;` before
 `box.bottom = (float)g_widget->fontHeight + box.top + 1.0f;` matches the
 reference's pre-call sequence (`fstp [box.top]` before `fild fontHeight`; then
 `fadd [box.top]`) and raises the row 0.9252 -> 0.9524.
@@ -285,7 +285,7 @@ The final 3 diff lines were the x87 store of `m_rect.right` scheduled before
 assigns the double expression straight to the float field:
 
 ```c
-m_rect.right = m_rect.left + h;
+m_rect.right = m_rect.left + height;
 ```
 
 A separate `double right` local or an explicit `(float)` cast changes VC6's
@@ -306,7 +306,7 @@ height and again inside the flag-4 branch - where the reference loads
         void * widget = g_widget;
 
         if (widget) ...
-        if (flags & 4) { long h = *(long *)((char *)widget + 0x1314) * 2 + 4; ... }
+        if (flags & 4) { long height = *(long *)((char *)widget + 0x1314) * 2 + 4; ... }
 ```
 Three diff lines are left in the row.
 

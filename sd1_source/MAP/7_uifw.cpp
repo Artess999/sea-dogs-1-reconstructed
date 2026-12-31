@@ -235,7 +235,7 @@ CEdit *__fastcall MapCreateText(const char *app, const char *key, int surface, i
     int shadow = 1;
     int fontSize;
     int color = 0xCEFFFF;
-    int color2 = 0xCEFFFF;
+    int shadowColor = 0xCEFFFF;
     int dxValue;
     int dyValue;
     int xOffset;
@@ -309,7 +309,7 @@ CEdit *__fastcall MapCreateText(const char *app, const char *key, int surface, i
     {
         int red, green, blue;
         sscanf(found, "%d,%d,%d", &red, &green, &blue);
-        color2 = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
+        shadowColor = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
     rect.left = 0;
@@ -328,7 +328,7 @@ CEdit *__fastcall MapCreateText(const char *app, const char *key, int surface, i
         MapBlitRect(surface, g_shadowTexture, &rect, 1);
 
     panel = r2d->CreateTextPanel(id, &rect, g_font, fontName, fontSize, surface, callback, owner);
-    panel->m_shadowColor = (dword)color2;
+    panel->m_shadowColor = (dword)shadowColor;
     panel->m_color = (dword)color;
     return panel;
 }

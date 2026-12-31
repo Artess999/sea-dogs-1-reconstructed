@@ -22,26 +22,26 @@ float g_lightMinAttenuation = 0.0039215689f;
 
 ENGINE_LIGHT_ITEM::ENGINE_LIGHT_ITEM()
 {
-    CVECTOR v;
+    CVECTOR vectorValue;
 
     unk_40 = 1.0f;
     flags = 0;
 
-    v = CVECTOR(0.0f, 0.0f, 0.0f);
-    memcpy(&m_oldX, &v, sizeof(v));
-    memcpy(&x, &v, sizeof(v));
+    vectorValue = CVECTOR(0.0f, 0.0f, 0.0f);
+    memcpy(&m_oldX, &vectorValue, sizeof(vectorValue));
+    memcpy(&x, &vectorValue, sizeof(vectorValue));
 
-    v = CVECTOR(1.0f, 1.0f, 1.0f);
-    memcpy(&m_oldR, &v, sizeof(v));
-    memcpy(&r, &v, sizeof(v));
+    vectorValue = CVECTOR(1.0f, 1.0f, 1.0f);
+    memcpy(&m_oldR, &vectorValue, sizeof(vectorValue));
+    memcpy(&r, &vectorValue, sizeof(vectorValue));
 
     scale = 0.0f;
     exponent = 1.0f;
     m_oldScale = -1.0f;
 
-    v = CVECTOR(0.0f, 1.0f, 0.0f);
-    memcpy(&m_oldDirX, &v, sizeof(v));
-    memcpy(&m_dirX, &v, sizeof(v));
+    vectorValue = CVECTOR(0.0f, 1.0f, 0.0f);
+    memcpy(&m_oldDirX, &vectorValue, sizeof(vectorValue));
+    memcpy(&m_dirX, &vectorValue, sizeof(vectorValue));
 
     count = 0;
     groups = 0;
@@ -438,7 +438,7 @@ void ENGINE_LIGHT_ITEM::ApplyMesh(int, int layerSlot, ENGINE_LAYER_NODE *node)
     ENGINE_LIGHT_MESH_VERTEX *vertex;
     float vx, vy, vz;
     float dot, vdist, atten;
-    dword color2;
+    dword vertexColor;
     dword oldColor1;
     CVECTOR litColor;
     dx = x - node->matrix.m4[3][0];
@@ -477,8 +477,8 @@ void ENGINE_LIGHT_ITEM::ApplyMesh(int, int layerSlot, ENGINE_LAYER_NODE *node)
     vertex = mesh->vertices;
     for (int i = 0; i < count; ++i, ++vertex)
     {
-        color2 = vertex->color2;
-        if (color2 & 0x1000000)
+        vertexColor = vertex->color2;
+        if (vertexColor & 0x1000000)
             continue;
         vx = lightLocal.x - verts[i].x;
         vy = lightLocal.y - vertex->y;
@@ -510,13 +510,13 @@ void ENGINE_LIGHT_ITEM::ApplyMesh(int, int layerSlot, ENGINE_LAYER_NODE *node)
             blueOut = 0xFF;
         vertex->color1 = redOut | greenOut | blueOut;
 
-        dword red2 = (color2 & 0x00FF0000) + (TruncToDword(litColor.x * g_lightColor2Scale) << 16);
+        dword red2 = (vertexColor & 0x00FF0000) + (TruncToDword(litColor.x * g_lightColor2Scale) << 16);
         if (red2 > 0x00FF0000)
             red2 = 0x00FF0000;
-        dword green2 = (color2 & 0x0000FF00) + (TruncToDword(litColor.y * g_lightColor2Scale) << 8);
+        dword green2 = (vertexColor & 0x0000FF00) + (TruncToDword(litColor.y * g_lightColor2Scale) << 8);
         if (green2 > 0x0000FF00)
             green2 = 0x0000FF00;
-        dword blue2 = (color2 & 0x000000FF) + TruncToDword(litColor.z * g_lightColor2Scale);
+        dword blue2 = (vertexColor & 0x000000FF) + TruncToDword(litColor.z * g_lightColor2Scale);
         if (blue2 > 0xFF)
             blue2 = 0xFF;
         vertex->color2 = red2 | green2 | blue2;

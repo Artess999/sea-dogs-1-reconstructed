@@ -224,7 +224,7 @@ Module data:
    263 instructions and every stack slot exactly.
 6. **`DAMAGE::MoveByNormal` 100.00 (resolved, was 33.33).** Reworked to the
    clean inline helper form: `MakeEdge` returns a `CVECTOR` difference for
-   two vertices, `MakeCross` fills a local `CVECTOR r` component-by-
+   two vertices, `MakeCross` fills a local `CVECTOR crossProduct` component-by-
    component (which gives the reference's left-to-right cross evaluation and
    register copy chain), `Normalize` scales by `1.0f / magnitude` via a local `inv`,
    and `AddNormal` adds the resulting vector to a `TSET_VERTEX`. This matches

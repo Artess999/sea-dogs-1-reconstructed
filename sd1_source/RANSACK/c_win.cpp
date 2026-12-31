@@ -26,11 +26,11 @@ void UI_WINDOW_BASE::NoopArg(int)
 
 UI_DIALOG_WINDOW::~UI_DIALOG_WINDOW()
 {
-    UI_2D *d = m_ui2d;
-    if (d)
+    UI_2D *ui = m_ui2d;
+    if (ui)
     {
-        d->~UI_2D();
-        operator delete(d);
+        ui->~UI_2D();
+        operator delete(ui);
     }
     if (m_frameImage >= 0)
         g_api2d->ReleaseSprite(m_frameImage);

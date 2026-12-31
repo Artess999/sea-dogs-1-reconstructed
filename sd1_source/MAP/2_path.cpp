@@ -75,13 +75,13 @@ void LOCALIZED_PATH::ResolveApp(const char *app, char *source)
     char keyName[1024];
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
-    const char *p = MapFindToken(source, "@");
-    if (!p)
+    const char *cursor = MapFindToken(source, "@");
+    if (!cursor)
         return;
     do
     {
-        strncat(destination, segment, (size_t)(p - segment - 1));
-        const char *next = SplitTemplateToken(p, keyName, g_appDelimiter);
+        strncat(destination, segment, (size_t)(cursor - segment - 1));
+        const char *next = SplitTemplateToken(cursor, keyName, g_appDelimiter);
         segment = next;
         GetPrivateProfileStringA(app, keyName, g_empty1, returned, sizeof(returned), m_dir);
         ResolveTemplate(returned);
@@ -93,8 +93,8 @@ void LOCALIZED_PATH::ResolveApp(const char *app, char *source)
             for (unsigned int in = 0; in < strlen(returned) + 1; ++in)
             {
                 next = segment;
-                char c = returned[in];
-                if (c == '$')
+                char ch = returned[in];
+                if (ch == '$')
                 {
                     strcat(expanded, m_language);
                     out = (unsigned int)strlen(expanded);
@@ -102,15 +102,15 @@ void LOCALIZED_PATH::ResolveApp(const char *app, char *source)
                 }
                 else
                 {
-                    expanded[out++] = c;
+                    expanded[out++] = ch;
                     expanded[out] = 0;
                 }
             }
             strcpy(returned, expanded);
         }
         strcat(destination, returned);
-        p = MapFindToken(next, "@");
-    } while (p);
+        cursor = MapFindToken(next, "@");
+    } while (cursor);
     if (segment)
         strcat(destination, segment);
     strcpy(source, destination);

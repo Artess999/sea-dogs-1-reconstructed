@@ -17,8 +17,8 @@ public:
     CEdit *CreateTextPanel(int id, RECT *rect, FONT *font, const char *fontName, int fontSize, int surface,
                            UI_NOTIFY callback, dword user);
     CScrollBar *CreateEditBox(int id, RECT *rect, int pageSize, UI_NOTIFY callback, dword user);
-    void AttachEditBoxButtons(CScrollBar *edit, RECT *rect1, RECT *rect2, int state, int flags);
-    int SelectWidget(CControl *w);
+    void AttachEditBoxButtons(CScrollBar *edit, RECT *upRect, RECT *downRect, int state, int flags);
+    int SelectWidget(CControl *control);
     int Reset();
     int SetModal(int mode);
     int ProcessEvent(POINT *point, int event, int wParam, int lParam);

@@ -498,10 +498,10 @@ void ENGINE_3D_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_TL_VERTE
 
     for (i = 0; i < 3; ++i)
     {
-        const ENGINE_TL_VERTEX *p = &verts[i];
-        float dx = p->x - m_posX;
-        float dy = p->y - m_posY;
-        float dz = p->z - m_posZ;
+        const ENGINE_TL_VERTEX *vertex = &verts[i];
+        float dx = vertex->x - m_posX;
+        float dy = vertex->y - m_posY;
+        float dz = vertex->z - m_posZ;
         m_clipX[i] = dx * m_view[0] + dz * m_view[2] + dy * m_view[1];
         m_clipY[i] = dx * m_view[3] + dz * m_view[5] + dy * m_view[4];
         double clipZ = dx * m_view[6];
@@ -520,11 +520,11 @@ void ENGINE_3D_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_TL_VERTE
         if (-aspectClipZ > m_clipY[i])
             ++g_clipCounts.plane3;
 
-        m_polyU[i] = p->u;
-        m_polyV[i] = p->v;
-        m_polyColor0[i] = p->color0;
-        dword color1 = p->color1;
-        m_polyColor1[i] = color1;
+        m_polyU[i] = vertex->u;
+        m_polyV[i] = vertex->v;
+        m_polyColor0[i] = vertex->color0;
+        dword secondaryColor = vertex->color1;
+        m_polyColor1[i] = secondaryColor;
 
         if (mode == 1)
         {
@@ -534,7 +534,7 @@ void ENGINE_3D_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_TL_VERTE
                 alphaIndex = 0;
             else if (alphaIndex > 0xFFFF)
                 alphaIndex = 0xFFFF;
-            m_polyColor1[i] = color1 | ((dword)g_alphaRamp[alphaIndex] << 24);
+            m_polyColor1[i] = secondaryColor | ((dword)g_alphaRamp[alphaIndex] << 24);
         }
     }
 

@@ -204,8 +204,8 @@ char *LOCALIZED_PATH::GetString(const char *app, const char *key)
         const char *text = m_key;
         for (unsigned int i = 0; i < strlen(m_key) + 1; ++i)
         {
-            char c = text[i];
-            if (c == '$')
+            char ch = text[i];
+            if (ch == '$')
             {
                 strcat(expanded, m_language);
                 out = (unsigned int)strlen(expanded);
@@ -213,7 +213,7 @@ char *LOCALIZED_PATH::GetString(const char *app, const char *key)
             }
             else
             {
-                expanded[out++] = c;
+                expanded[out++] = ch;
                 expanded[out] = 0;
             }
         }

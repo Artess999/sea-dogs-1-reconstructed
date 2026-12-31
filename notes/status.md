@@ -381,8 +381,8 @@ Catalogue/name decisions checked against the reference PE and PDB:
   0x201 click activation, 0x100 wParam==9 wrapped search and default
   active-widget dispatch. Like the sibling MAP/TOWN/MENU `ProcessEvent` rows,
   the draw position at `+0x0C..+0x13` is modeled as `POINT m_drawPos` assigned
-  `m_drawPos = p;`, and the local becomes `POINT p` with `p.x`/`p.y` (widget
-  calls pass `(int *)&p`), which reproduces the reference struct-copy store
+  `m_drawPos = localPoint;`, and the local becomes `POINT localPoint` with `localPoint.x`/`localPoint.y` (widget
+  calls pass `(int *)&localPoint`), which reproduces the reference struct-copy store
   schedule (`pop ebp; mov [esi+0Ch],ecx; pop ebx; mov [esi+10h],edx`) exactly.
   `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%.
 - **CSChest::ButtonCallback (0x10007B60) closure and REA recheck (2026-12-23):**

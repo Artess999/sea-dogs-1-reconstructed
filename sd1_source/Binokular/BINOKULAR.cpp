@@ -59,15 +59,15 @@ long BINOKULAR::Realize(dword a, long b)
     return 1;
 }
 
-void BINOKULAR::SetQuad(TEXTURED_SPRITE_FACE *q, float x, float y, float u, float v, float w, float h, dword color,
+void BINOKULAR::SetQuad(TEXTURED_SPRITE_FACE *quad, float x, float y, float u, float v, float w, float h, dword color,
                         dword back)
 {
-    q->x = x;
-    q->y = y;
-    q->u = u;
-    q->tw = w;
-    q->th = h;
-    q->v = v;
-    q->color = color;
-    q->back = back;
+    quad->x = x;
+    quad->y = y;
+    quad->u = u;
+    quad->tw = w;
+    quad->th = h;
+    quad->v = v;
+    quad->color = color;
+    quad->back = back;
 }

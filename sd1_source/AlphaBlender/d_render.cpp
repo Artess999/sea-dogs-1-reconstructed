@@ -87,26 +87,38 @@ void ALPHABLENDER_RENDER_MANAGER::AddRecord(ALPHABLENDER_RECORD *record)
         {
             if (m_cachedA != matrixA || m_cachedB != matrixB)
             {
-                const float *b = matrixB->m;
-                const float *a = matrixA->m;
+                const float *matrixBData = matrixB->m;
+                const float *matrixAData = matrixA->m;
                 float *out = m_cached.m;
                 m_cachedA = matrixA;
                 m_cachedB = matrixB;
-                out[0] = a[2] * b[8] + a[1] * b[4] + a[0] * b[0];
-                out[1] = b[5] * a[1] + b[1] * a[0] + b[9] * a[2];
-                out[2] = a[2] * b[10] + a[1] * b[6] + a[0] * b[2];
+                out[0] =
+                    matrixAData[2] * matrixBData[8] + matrixAData[1] * matrixBData[4] + matrixAData[0] * matrixBData[0];
+                out[1] =
+                    matrixBData[5] * matrixAData[1] + matrixBData[1] * matrixAData[0] + matrixBData[9] * matrixAData[2];
+                out[2] = matrixAData[2] * matrixBData[10] + matrixAData[1] * matrixBData[6]
+                         + matrixAData[0] * matrixBData[2];
 
-                out[4] = a[6] * b[8] + a[4] * b[0] + b[4] * a[5];
-                out[5] = a[6] * b[9] + b[1] * a[4] + a[5] * b[5];
-                out[6] = a[5] * b[6] + a[6] * b[10] + a[4] * b[2];
+                out[4] =
+                    matrixAData[6] * matrixBData[8] + matrixAData[4] * matrixBData[0] + matrixBData[4] * matrixAData[5];
+                out[5] =
+                    matrixAData[6] * matrixBData[9] + matrixBData[1] * matrixAData[4] + matrixAData[5] * matrixBData[5];
+                out[6] = matrixAData[5] * matrixBData[6] + matrixAData[6] * matrixBData[10]
+                         + matrixAData[4] * matrixBData[2];
 
-                out[8] = a[10] * b[8] + a[8] * b[0] + b[4] * a[9];
-                out[9] = b[9] * a[10] + b[1] * a[8] + b[5] * a[9];
-                out[10] = a[9] * b[6] + a[10] * b[10] + a[8] * b[2];
+                out[8] = matrixAData[10] * matrixBData[8] + matrixAData[8] * matrixBData[0]
+                         + matrixBData[4] * matrixAData[9];
+                out[9] = matrixBData[9] * matrixAData[10] + matrixBData[1] * matrixAData[8]
+                         + matrixBData[5] * matrixAData[9];
+                out[10] = matrixAData[9] * matrixBData[6] + matrixAData[10] * matrixBData[10]
+                          + matrixAData[8] * matrixBData[2];
 
-                out[12] = a[14] * b[8] + a[12] * b[0] + b[4] * a[13] + b[12];
-                out[13] = b[9] * a[14] + b[1] * a[12] + b[5] * a[13] + b[13];
-                out[14] = a[13] * b[6] + a[14] * b[10] + a[12] * b[2] + b[14];
+                out[12] = matrixAData[14] * matrixBData[8] + matrixAData[12] * matrixBData[0]
+                          + matrixBData[4] * matrixAData[13] + matrixBData[12];
+                out[13] = matrixBData[9] * matrixAData[14] + matrixBData[1] * matrixAData[12]
+                          + matrixBData[5] * matrixAData[13] + matrixBData[13];
+                out[14] = matrixAData[13] * matrixBData[6] + matrixAData[14] * matrixBData[10]
+                          + matrixAData[12] * matrixBData[2] + matrixBData[14];
             }
 
             TransformRecordVertexCached(record, 0, m_cached.m);

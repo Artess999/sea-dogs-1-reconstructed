@@ -470,11 +470,11 @@ struct DVECTOR
     {
     }
 
-    DVECTOR(double a)
+    DVECTOR(double scalar)
     {
-        x = a;
-        y = a;
-        z = a;
+        x = scalar;
+        y = scalar;
+        z = scalar;
     }
 
     DVECTOR(double _x, double _y, double _z)
@@ -484,18 +484,18 @@ struct DVECTOR
         z = _z;
     }
 
-    DVECTOR(double a[3])
+    DVECTOR(double components[3])
     {
-        x = a[0];
-        y = a[1];
-        z = a[2];
+        x = components[0];
+        y = components[1];
+        z = components[2];
     }
 
-    DVECTOR(const CVECTOR &d)
+    DVECTOR(const CVECTOR &vector)
     {
-        x = d.x;
-        y = d.y;
-        z = d.z;
+        x = vector.x;
+        y = vector.y;
+        z = vector.z;
     }
 
     inline DVECTOR &operator+=(const DVECTOR &v)
@@ -539,9 +539,9 @@ struct DVECTOR
         z *= inv;
     }
 
-    inline DVECTOR &operator/=(double f)
+    inline DVECTOR &operator/=(double scale)
     {
-        double _f = 1.0 / f;
+        double _f = 1.0 / scale;
         x *= _f;
         y *= _f;
         z *= _f;
@@ -564,9 +564,9 @@ struct DVECTOR
         return v;
     }
 
-    friend inline DVECTOR operator+(const DVECTOR &v1, const DVECTOR &v2)
+    friend inline DVECTOR operator+(const DVECTOR &lhs, const DVECTOR &rhs)
     {
-        return DVECTOR(v1.x + v2.x, v1.y + v2.y, v1.z + v2.z);
+        return DVECTOR(lhs.x + rhs.x, lhs.y + rhs.y, lhs.z + rhs.z);
     }
 
     friend inline DVECTOR operator-(const DVECTOR &v)
@@ -574,44 +574,44 @@ struct DVECTOR
         return DVECTOR(-v.x, -v.y, -v.z);
     }
 
-    friend inline DVECTOR operator-(const DVECTOR &v1, const DVECTOR &v2)
+    friend inline DVECTOR operator-(const DVECTOR &lhs, const DVECTOR &rhs)
     {
-        return DVECTOR(v1.x - v2.x, v1.y - v2.y, v1.z - v2.z);
+        return DVECTOR(lhs.x - rhs.x, lhs.y - rhs.y, lhs.z - rhs.z);
     }
 
-    friend inline DVECTOR operator*(const DVECTOR &v1, const DVECTOR &v2)
+    friend inline DVECTOR operator*(const DVECTOR &lhs, const DVECTOR &rhs)
     {
-        return DVECTOR(v1.x * v2.x, v1.y * v2.y, v1.z * v2.z);
+        return DVECTOR(lhs.x * rhs.x, lhs.y * rhs.y, lhs.z * rhs.z);
     }
 
-    friend inline DVECTOR operator*(const DVECTOR &v1, double f)
+    friend inline DVECTOR operator*(const DVECTOR &lhs, double scale)
     {
-        return DVECTOR(v1.x * f, v1.y * f, v1.z * f);
+        return DVECTOR(lhs.x * scale, lhs.y * scale, lhs.z * scale);
     }
 
-    friend inline DVECTOR operator/(const DVECTOR &v1, const DVECTOR &v2)
+    friend inline DVECTOR operator/(const DVECTOR &lhs, const DVECTOR &rhs)
     {
-        return DVECTOR(v1.x / v2.x, v1.y / v2.y, v1.z / v2.z);
+        return DVECTOR(lhs.x / rhs.x, lhs.y / rhs.y, lhs.z / rhs.z);
     }
 
-    friend inline DVECTOR operator/(const DVECTOR &v1, double f)
+    friend inline DVECTOR operator/(const DVECTOR &lhs, double scale)
     {
-        double _f = 1.0 / f;
-        return DVECTOR(v1.x * _f, v1.y * _f, v1.z * _f);
+        double _f = 1.0 / scale;
+        return DVECTOR(lhs.x * _f, lhs.y * _f, lhs.z * _f);
     }
 
-    friend inline DVECTOR operator^(const DVECTOR &v1, const DVECTOR &v2)
+    friend inline DVECTOR operator^(const DVECTOR &lhs, const DVECTOR &rhs)
     {
-        DVECTOR r;
-        r[0] = v1[1] * v2[2] - v1[2] * v2[1];
-        r[1] = v1[2] * v2[0] - v1[0] * v2[2];
-        r[2] = v1[0] * v2[1] - v1[1] * v2[0];
-        return r;
+        DVECTOR crossProduct;
+        crossProduct[0] = lhs[1] * rhs[2] - lhs[2] * rhs[1];
+        crossProduct[1] = lhs[2] * rhs[0] - lhs[0] * rhs[2];
+        crossProduct[2] = lhs[0] * rhs[1] - lhs[1] * rhs[0];
+        return crossProduct;
     }
 
-    friend inline double operator|(const DVECTOR &v1, const DVECTOR &v2)
+    friend inline double operator|(const DVECTOR &lhs, const DVECTOR &rhs)
     {
-        return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
+        return lhs.x * rhs.x + lhs.y * rhs.y + lhs.z * rhs.z;
     }
 };
 
