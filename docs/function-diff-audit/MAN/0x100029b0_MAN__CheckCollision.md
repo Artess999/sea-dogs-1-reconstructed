@@ -1,0 +1,12 @@
+# MAN — `MAN::CheckCollision` (`0x100029b0`)
+
+- **Модуль:** MAN
+- **Функция / адрес:** `MAN::CheckCollision`, `0x100029b0`
+- **Совпадение:** 67.8988% (`reports/reccmp/MAN.json`)
+- **Вердикт:** TIE-BREAK
+- **Краткий итог:** Кадр 0x74 против 0x98 (упаковка локальных векторов/скаляров), перестановка слотов/регистров и x87-операций; все 5 TraceModel, условия блокировки, слайдинг и повороты совпадают.
+- **Наш исходник:** `sd1_source/MAN/d_logic.cpp:141-307`
+- **Ref-доказательство:** ref/rea/ida/MAN/asm/100029B0.asm — 5 вызовов TraceModel через vtable +0x80 (call [eax+0x80]; 0x10002ba9, 0x10002bd0, 0x10002bfd, 0x10002c24, 0x10002c4e) с парами centerPos/rightProbe, centerPos/frontRightProbe, backProbe/forwardProbe, centerPos/leftProbe, centerPos/frontLeftProbe и общими m_hitOut/&m_hitScratch/1/targetPair; вычисления sin/cos с 0.285/0.275/0.375/0.395, проверки centerHit<=1, centerHit<0.5 && speed<0, centerHit>0.5 && speed>0, frontRight&&frontLeft<=1 (steeredRight/Left), blockedSides=(rightHit<=1)+... >2, ==1 с frontLeft/frontRight ветвями, rightHit&&frontRight<=1, leftHit>1||frontLeftHit>1, slide/steer константы 0.5/0.6/0.062831856/0.052359879.
+- **Разбор различий:** Diff: 1 hunk, O=173/R=157 различающихся инструкций (reports/reccmp/MAN_full.json). Orig sub esp,0x98 (10 int locals), recomp 0x74 (5 locals); все адреса проб/результатов TraceModel смещены/упакованы (например, orig centerPos [esp+0x10/14/18], recomp [esp+0x30/34/38]; orig вызовы результатов 8-байтовые пары, recomp — другие слоты). Сами 5 вызовов TraceModel, их порядок и аргументы совпадают (различия только в регистрах загрузки и слотах). В x87-блоках слайдинга/отражения (0x10002d8d–0x1000311a) orig и recomp переставляют fld/fmul/fdiv/fxch и временные слоты, но сохраняют все формулы: slideAngle=dir±0.78539819, xComponent=sin*0.5, zComponent=cos*0.5, length=sqrt(z²+x²), slideX=x/len, позиция += slideX*speed*0.6, поворот ±0.062831856, right/left угол ±1.5707964, dist=hit*0.375/0.395, zDelta вычисляется с теми же centerPos членами, x/z нормализуются на sqrt(z²+x²), speed±0.052359879. Ветви blockedSides/steeredRight/steeredLeft и final move без steering совпадают; дополнительные fstp/fxch — управление x87-стеком.
+- **Эквивалентность поведения:** Да. Все условия, вызовы, константы, поля m_model/m_meshService/m_hitOut и побочные записи совпадают; различия — размер кадра, упаковка слотов и x87/register scheduling.
+- **Рекомендуемое действие / фикс-план:** Оставить как residue.

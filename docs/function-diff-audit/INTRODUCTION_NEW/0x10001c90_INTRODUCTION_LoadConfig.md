@@ -1,0 +1,12 @@
+# INTRODUCTION_NEW — `INTRODUCTION::LoadConfig` (`0x10001c90`)
+
+- **Модуль:** INTRODUCTION_NEW
+- **Функция / адрес:** `INTRODUCTION::LoadConfig`, `0x10001c90`
+- **Совпадение:** 93.9130% (`reports/reccmp/INTRODUCTION_NEW.json`)
+- **Вердикт:** TIE-BREAK
+- **Краткий итог:** 1 hunk: перестановка независимых загрузок/сохранений `m_rectB/m_rectC`, локального `rect` и push-аргументов `CreateTextPanel`; все sscanf-вызовы, константы, поля и возвраты 0/1 совпадают.
+- **Наш исходник:** `sd1_source/INTRODUCTION_NEW/a_intro.cpp:271-333`
+- **Ref-доказательство:** ref/rea/ida/INTRODUCTION_NEW/asm/10001c90.asm — проверены `IDF::Open("resource\worlds\INTRODUCTION.idf")`, `FindRecord("default_settings")`, пять `FindField` (`rect`,`font`,`rgb1`,`time2shade`,`line_speed`) и соответствующие `_sscanf` с форматами `"%f,%f,%f,%f"`, `"%d,%s"`, `"%d,%d,%d"`, `"%d"`, `"%f"`, инициализация `0.2/0.8/0xFFFFFF/"SeaDogs"/45`, вычисление `m_rectA` (`m_size.width/height * frac`), копирование `m_rectB/m_rectC`, `m_rectB.right-=left`, `m_rectB.left=0`, `m_rectB.bottom-=top`, `m_rectB.top=0`, `m_rectC.right+=10`, создание панели `CreateTextPanel(0,&rect,m_font,m_fontName,m_fontSize,m_surfaceA,IgnoreTextNotify,this)`, запись `textBox->m_color=fontColor`, `m_textBox`, `idf.Close()` и возвраты. Смещения полей (`m_rectA 0x34978`, `m_rectB 0x34988`, `m_rectC 0x34998`, `m_fontName 0x34bb0`, `m_fontColor 0x34cb4`, `m_fontSize 0x34cb0`, `m_time2Shade 0x3393c`, `m_lineSpeed 0x34b80`) и константы совпадают.
+- **Разбор различий:** Единственный hunk 0 (`0x10001ef2-0x10001fb5`) начинается после общего копирования `m_rectA`; в recomp меняется порядок загрузок `m_rectB.right/left/bottom/top`, `m_rectA` и сохранений в локальный `rect` (`[esp+0x24..0x30]`), а также порядок push-аргументов `CreateTextPanel` (все 8 аргументов те же: `0`, `&rect`, `m_font`, `m_fontName`, `m_fontSize`, `m_surfaceA`, `IgnoreTextNotify`, `this`); сохранение `m_rectB.bottom` (`[ebx+0x34994]`) перенесено раньше push-инструкций, но остаётся до `call`. После вызова те же записи `textBox->m_color` (`[eax+0x2c]`) и `m_textBox` (`[ebx+0x3391c]`), тот же `Close` и `return 1`; перед этим те же два ранних `return 0` при `Open`/`FindRecord`.
+- **Эквивалентность поведения:** Да. Все вызовы, аргументы, значения полей и возвраты совпадают; разница — независимая перестановка загрузок/сохранений и stack-slot layout.
+- **Рекомендуемое действие / фикс-план:** Оставить как TIE-BREAK/residue; исходник не менять.

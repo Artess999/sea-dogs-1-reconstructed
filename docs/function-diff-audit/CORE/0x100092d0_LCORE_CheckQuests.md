@@ -1,0 +1,12 @@
+# CORE — `LCORE::CheckQuests` (`0x100092d0`)
+
+- **Модуль:** CORE
+- **Функция / адрес:** `LCORE::CheckQuests`, `0x100092d0`
+- **Совпадение:** 88.34% (`reports/reccmp/CORE.json`)
+- **Вердикт:** TIE-BREAK
+- **Краткий итог:** Отличаются поднятая загрузка `m_players` перед проверкой цикла, дублирование общего хвоста проверки `GetItem/GetGoods` и регистры/слоты; условия, вызовы и константы те же.
+- **Наш исходник:** `sd1_source/CORE/g_lcore.cpp:770-1002`
+- **Ref-доказательство:** `ref/rea/ida/CORE/asm/100092D0.asm`: `m_recLength/m_isOpen` 0x10009306-0x1000933d; таблица подтипов 0x100093a7; `OBTAIN Item` 0x10009525-0x10009574 (`PLAYER::GetItem` 0x1000956f, общий хвост 0x100095c5-0x100095d5 `cmp eax,ebp; jl; test eax,eax; jz; jmp 0x10009992`), `OBTAIN Goods` 0x10009576-0x1000960b (`GetGoods` 0x100095c0), `ESCORT` 0x100096c7-..., epilogue 0x100099d8-0x100099ee.
+- **Разбор различий:** 5 hunk. Hunk 1: в `OBTAIN Person` ref загружает `m_players` (`mov edx,[ecx+0x98]; mov [esp+0x18],edx`) после `test ebp,ebp; jle` в 0x10009421-0x10009429; recomp грузит `[ebx+0x98]` и сохраняет `[esp+0x18]` до `jle` (0x1000993d/0x1000994f). Это неволатильное чтение поля валидного объекта, поведение не меняется. В `OBTAIN Item/Goods` ref прыгает на общий хвост 0x100095c5, проверяющий `have >= need` (`cmp eax,ebp; jl`) и `have != 0` (`test eax,eax; jz`), затем на 0x10009992 (`AdvanceStoryLine`); recomp дублирует ту же проверку в обоих кейсах и после `mov ecx,[esp+0x14]; push ecx; jmp` попадает в общий вызов `AdvanceStoryLine` (0x10009ede). Условия и аргументы идентичны. Hunk 2: `add ebp,eax; mov ebp,[ebp]` заменено на `mov ebp,[eax+ebp]` (та же загрузка; обновление `ebp` дальше мёртво). Hunk 3-4: в `ESCORT` `add ebp,4; mov esi,ebp` заменено на `lea esi,[ebp+4]` (мёртвое обновление курсора); `test ecx,ecx` против `cmp ecx,edi` при нулевом `edi` эквивалентно; иная раскладка слотов/регистров. Hunk 5: смещения переходов и таблицы подтипов; порядок и все цели (`GOODS`, `PERSON`, `OFFICER`, default, epilogue) сохранены, константы/строки/вызовы те же.
+- **Эквивалентность поведения:** Да: все ветви условий (включая `have >= need && have`) и вызовы `GetItem`/`GetGoods`/`AdvanceStoryLine` сохранены; различия — планировка/дублирование хвоста и мёртвые обновления курсора.
+- **Рекомендуемое действие / фикс-план:** Оставить как документированный residue (TIE-BREAK): изменения относятся к codegen/раскладке и не требуют правки исходника.

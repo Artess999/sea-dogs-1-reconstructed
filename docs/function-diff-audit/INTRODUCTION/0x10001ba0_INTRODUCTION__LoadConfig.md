@@ -1,0 +1,12 @@
+# INTRODUCTION — `INTRODUCTION::LoadConfig` (`0x10001ba0`)
+
+- **Модуль:** INTRODUCTION
+- **Функция / адрес:** `INTRODUCTION::LoadConfig`, `0x10001ba0`
+- **Совпадение:** 93.91% (`reports/reccmp/INTRODUCTION.json`)
+- **Вердикт:** TIE-BREAK
+- **Краткий итог:** Весь разбор IDF (`rect`, `font`, `rgb1`, `time2shade`, `line_speed`), вычисление `m_rectA/B/C` и вызов `CreateTextPanel` совпадают; отличия — только порядок вычисления/копирования локального `RECT rect` и распределение значений по stack-слотам.
+- **Наш исходник:** `sd1_source/INTRODUCTION/a_intro.cpp:261-323`
+- **Ref-доказательство:** `ref/rea/ida/INTRODUCTION/asm/10001BA0.asm` — `0x10001ba0` `mov eax,222DCh`; `0x10001bc3`–`0x10001c19` инициализация `m_frac*` (`0.2/0.8`), `m_fontColor=0xFFFFFF`, `strcpy(m_fontName,"SeaDogs")`, `m_fontSize=45`; `0x10001c2b` `IDF::Open("resource\\worlds\\INTRODUCTION.idf")`, `0x10001c60` `FindRecord("default_settings")`; `0x10001c8d` `FindField("rect")` + `sscanf("%f,%f,%f,%f")`; `0x10001cc4` `FindField("font")` + `sscanf("%d,%s")`; `0x10001ced` `FindField("rgb1")` + `sscanf("%d,%d,%d")`, сборка `m_fontColor`; `0x10001d3b`/`0x10001d63` `time2shade`/`line_speed`; `0x10001d87`–`0x10001dce` расчёт четырёх сторон `m_rectA` с `__ftol`; `0x10001dd4`–`0x10001e1e` копирование `m_rectB`/`m_rectC`; `0x10001e02`–`0x10001e51` копирование `m_rectA` в локальный `rect`; `0x10001ea5` `call CreateTextPanel`, `0x10001eae` запись `m_color`, `0x10001eb1` `m_textBox`, `0x10001eb7` `Close`, `0x10001ec8` возврат `1`.
+- **Разбор различий:** Единственный hunk `@@ -0x10001e02,46 +0x10001e02,46 @@`: ref копирует `m_rectA -> rect` с `mov edi,[ecx]`/`mov [edx],edi` и затем `sub edi,edx` для `m_rectB.right`; наш компилятор переставляет загрузки/сдвиги (`mov ecx,[esi]`, `mov eax,[esi+8]`, `sub edi,edx`, `sub ecx,eax`), сохраняя итоговые `m_rectB.right -= m_rectB.left`, `m_rectB.left=0`, `m_rectB.bottom -= m_rectB.top`, `m_rectC.right += 10`; локальный `RECT rect` заполняется теми же четырьмя полями `m_rectA` (в нашем коде четвёртое поле пишется после двух `push` по адресу `[esp+0x38]`, который соответствует `[esp+0x30]` до push'ей). Все смещения `m_rect*`, константы, строки и вызовы совпадают.
+- **Эквивалентность поведения:** да — обе версии передают одинаковый `rect`, одинаковые `m_rectB/C` и создают панель с теми же аргументами.
+- **Рекомендуемое действие / фикс-план:** оставить как residue (stack-slot/scheduling tie-break).

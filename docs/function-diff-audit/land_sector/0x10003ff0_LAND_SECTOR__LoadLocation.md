@@ -1,0 +1,12 @@
+# land_sector — `LAND_SECTOR::LoadLocation` (`0x10003ff0`)
+
+- **Модуль:** land_sector
+- **Функция / адрес:** `LAND_SECTOR::LoadLocation`, `0x10003ff0`
+- **Совпадение:** 95.44% (`reports/reccmp/land_sector.json`)
+- **Вердикт:** TIE-BREAK
+- **Краткий итог:** Все операции загрузки локации (view/camera, primary/secondary model, alpha-blender, `GetBounds`, coordinator/make_light, fire loop, сообщение `0x11CA`) совпадают; отличия — только размер кадра и смещения локальных слотов.
+- **Наш исходник:** `sd1_source/land_sector/d_loaders.cpp:278-388`
+- **Ref-доказательство:** `ref/rea/ida/land_sector/asm/10004281.asm` — `0x10004281`–`0x10004335` (поиск `LAND_POINT_FIRE` и создание `"fire1"` через `CreateEntityDefault(...,4,0)` + `Send_Command(MSG_ENGINE_SET_DATA,...,"ffffffl",...)` с константами `0x3FE99999` (0.8), `-1.0` и полями `minX/minY/minZ/sizeX/angle`); `0x10004335`–`0x10004412` (сравнение `m_secondaryModelName` с `"null"`, создание второй модели, `LoadResourceByName`, `m_flags |= 0x100A`, `GetBounds`, `memset` и позиция `-0.03`); `0x10004412`–`0x10004454` (`MSG_CAM_TWN_SET_CONTEXT` `0x11CA`, возврат `1`, эпилог). Отдельного `10003FF0.asm` в IDA-дампе нет; `10003FE4.asm` — это данные/case-map соседней `setzombie` (0x10003fe4–0x10003fef), а хвост `LoadLocation` представлен `10004281.asm` (0x10004281–0x10004454). Начало `0x10003ff0` и остальные отличия видны в `reports/reccmp/land_sector.json` как stack-offset diff.
+- **Разбор различий:** Hunks `@@ -0x10003ff0,18 +0x10003f90,18 @@` (`sub esp,0x40` против `0x34`), `@@ -0x10004145,32 +0x100040e5,32 @@`, `@@ -0x100041bb,62 +0x1000415b,62 @@`, `@@ -0x100043d1,21 +0x10004371,21 @@`, `@@ -0x10004444,29 +0x100043e4,29 @@`: каждый hunk состоит только из замен вида `[ebp-0x40] ↔ [ebp-0x34]`, `[ebp-0x3c] ↔ [ebp-0x30]`, `[ebp-0x38] ↔ [ebp-0x2c]`, etc.; mnemonic-набор, call target'ы, константы и ветви не меняются (см. ref `10004281.asm`: `CreateEntityDefault("fire1")`, `Send_Command`, `LoadResourceByName`, `GetEntity`, `strcmp`/`"null"`, `MSG_CAM_TWN_SET_CONTEXT`). Frame в ref на 0xc байт больше (`0x40` vs `0x34`), и локальные слоты разложены со сдвигом/другими смещениями; отдельных операций в этих слотах нет — весь diff состоит из замен stack-смещений.
+- **Эквивалентность поведения:** да — камера, модели, alpha-blender, огонь, secondary-модель и финальное сообщение выполняются с теми же аргументами; смещения не меняют семантику.
+- **Рекомендуемое действие / фикс-план:** оставить как residue (frame/slot layout tie-break).

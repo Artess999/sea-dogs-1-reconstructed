@@ -1,0 +1,12 @@
+# NAVIGATOR — `NAVIGATOR::Execute` (`0x100048e0`)
+
+- **Модуль:** NAVIGATOR
+- **Функция / адрес:** `NAVIGATOR::Execute`, `0x100048e0`
+- **Совпадение:** 84.6389% (`reports/reccmp/NAVIGATOR.json`)
+- **Вердикт:** TIE-BREAK
+- **Краткий итог:** Большой diff — исключительно перестановка x87/целочисленных вычислений, выбор регистров, перераспределение локальных слотов и относительные адреса переходов; все вызовы, поля и константы сохранены.
+- **Наш исходник:** `sd1_source/NAVIGATOR/e_entity.cpp:528-945`
+- **Ref-доказательство:** ref/rea/ida/NAVIGATOR/asm/100048E0.asm — кадр sub esp,0x50 (у нас 0x48); вызовы vtable +0xb8 (Send_Message), +0xa0 (GetEntity), +0xa8 (FindEntityByName), +0x94 (UpdateEntityTransform), +0x14c/+0x34/+0x3c/+0x18; sub_10004790 (UpdateModeText), sub_10008650 (CanTarget), sub_100083C0 (UpdateTargets), sub_1000C180 (FindPath2), sub_1000B5F0 (StepToClear), sub_10009C50 (PLAYER::GetSkill); константы 0.00040000002, 0.3125, 2.2, g_minZoomScale, 1500/0x5dc, 220.0, 0.33333334, 0.82f и др.
+- **Разбор различий:** Diff: 10 hunk, O=150/R=152 различающихся инструкций (reports/reccmp/NAVIGATOR_full.json). Hunks 1–5 (0x100048e0–0x10004f98): отличаются размер кадра (0x50 против 0x48), слоты локальных переменных и порядок загрузки полей m_map/m_ui; вызовы GetEntity/Send_Message и константы совпадают; в частности, orig 0x10004c9f–0x10004ca3 содержит избыточную повторную проверку `cmp ecx, ebx; jge; mov [m_fortEventState],1`, которая всегда уходит по jge (ecx>=0 после 0x10004c7d), поэтому recomp 0x10005ba5 корректно её устраняет. Hunks 6–9 (0x10004f98–0x100056dc): те же ветви fortTimer/fortCannonId/owner/nation/marque и аргументы Send_Message/GetEntity; отличаются регистры и слоты; x87-вычисления boarding (0.0125, forward/targetForward, длины/нормализация, dot и 0.82) переставлены по регистрам и слотам; проверена эквивалентность формул (в т.ч. порядок двух fadd bounds на 0x10005022/0x10005028 — переставлены только коммутативные fadd), вызовы CanTarget/GetSkill/Send_Event_For_Reply/SendTargetEvent и строки "abordage_loader"/"ll"/"l" совпадают. Hunk 10 (0x100056dc–0x100056f4): те же вызовы, строки и возвраты; отличаются слоты, регистры и смещения переходов. Ни один вызов, аргумент, строка или побочный эффект не отсутствует.
+- **Эквивалентность поведения:** Да. Все 19 целей вызовов, строки, константы, поля m_map/m_ui/m_world/m_ship и ветви проверок совпадают; различаются только кодогенерация x87/регистров и размер стекового кадра.
+- **Рекомендуемое действие / фикс-план:** Оставить как residue; исходник не менять.

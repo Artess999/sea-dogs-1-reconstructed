@@ -1,0 +1,12 @@
+# MENU — `LOCALIZED_PATH::ResolveApp` (`0x1000f1a0`)
+
+- **Модуль:** MENU
+- **Функция / адрес:** `LOCALIZED_PATH::ResolveApp`, `0x1000f1a0`
+- **Совпадение:** 83.15% (`reports/reccmp/MENU.json`)
+- **Вердикт:** TIE-BREAK
+- **Краткий итог:** Совпадают все вызовы и ветви; отличия — ref держит `this` в `ebx` на всю функцию и пушит `ebx` до проверки `cursor`, а recomp сохраняет `this` в стек и использует `ebx` для `next/segment`, пуша `ebx` только в ветви `if (cursor)`. Слоты и смещения пересчитаны.
+- **Наш исходник:** `sd1_source/MENU/path_2d.cpp:89-141`
+- **Ref-доказательство:** `ref/rea/ida/MENU/asm/1000f1a0.asm` — `mov eax,0x1008; call __chkstk` (`0x1000f1a0`–`0x1000f1a5`), `push ebx; push esi; mov ebx,ecx` (`0x1000f1aa`–`0x1000f1ac`), `FindLayoutToken` (`0x1000f1c4`–`0x1000f1d6`), inlined `SplitTemplateToken` (`0x1000f1df`–`0x1000f25a`), `GetPrivateProfileStringA`/`ResolveTemplate`/рекурсивный `ResolveApp` (`0x1000f261`–`0x1000f29c`), tail `FindLayoutToken`/`strcpy` (`0x1000f395`–`0x1000f40d`).
+- **Разбор различий:** Один hunk (`191` ref / `194` recomp инструкций). Функция получает те же `__chkstk` `0x1008`, обнуляет `destination` и вызывает `FindLayoutToken(source, "@")`. В ref `ebx = this`, `esi = source`; recomp сохраняет `this` в `[esp+4]` и читает его из `[esp+0x10]` после добавления `push ebx/push ebp`, а `ebx` использует как `next/segment`. При `cursor == NULL` recomp прыгает на общий эпилог, не пушив `ebx`; ref пушит `ebx` до проверки и снимает его в конце — оба пути возвращают тот же результат. Inlined `SplitTemplateToken`: те же проверки `cursor && keyName && g_appTokenDelimiter`, `strlen(cursor)`, цикл до `g_appTokenDelimiter[0]`, запись `keyName`, `if (length > 0) ++cursor`, ветви `jle`/`inc`; различие — ref инкрементирует `ebp`, recomp `lea ebx,[ebp+1]`/`mov ebx,ebp`, и проверка `jz` на `cursor` та же. Далее те же `GetPrivateProfileStringA`, `ResolveTemplate(returned)`, рекурсивный `ResolveApp(app, returned)`, цикл `$`-развёртки с `strcat(expanded,m_language)`/`strlen`, `strcpy`, `strcat(destination,returned)`, `FindLayoutToken(next,"@")` и хвостовое `if(segment) strcat(destination,segment); strcpy(source,destination);`. Все смещения `[esp+...]` скорректированы на другой набор push; переходы отличаются смещениями; вызовов/констант/ветвей с иной логикой нет.
+- **Эквивалентность поведения:** Да — обе реализации возвращают/пишут те же строки при всех ветвях; различие только в хранении `this`/`next` и раскладке стека.
+- **Рекомендуемое действие / фикс-план:** Оставить как compiler tie-break/residue.

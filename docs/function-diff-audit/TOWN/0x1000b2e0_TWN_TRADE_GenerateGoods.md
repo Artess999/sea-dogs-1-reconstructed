@@ -1,0 +1,12 @@
+# TOWN — `TWN_TRADE::GenerateGoods` (`0x1000b2e0`)
+
+- **Модуль:** TOWN
+- **Функция / адрес:** `TWN_TRADE::GenerateGoods`, `0x1000b2e0`
+- **Совпадение:** 94.28% (`reports/reccmp/TOWN.json`)
+- **Вердикт:** TIE-BREAK
+- **Краткий итог:** 6 hunk: подменены слоты двух флагов `foundPlus/foundMinus` (согласованно), порядок инициализаций/ветвлений, выбор регистров и базы stockPtr; все константы, `_rand`-вызовы, x87-формулы и ветви совпадают.
+- **Наш исходник:** `sd1_source/TOWN/trade.cpp:189-412`
+- **Ref-доказательство:** `ref/rea/ida/TOWN/asm/1000B2E0.asm` (size 2173): чтение goods.idf 0x1000b4c3-0x1000b4ff, флаги списков 0x1000b65d/0x1000b6a9, генерация цены/quantity 0x1000b75b-0x1000b876 (`_rand`, `%250`, `+300`, `%17`, `*0.028571428`, `+1.3`, `%50`, `+80`, `%35`, `+2.0`, `%50`, `+100`, `%28-14`, `+1.0`, x87 `__ftol`), цикл дней 0x1000b8d9-0x1000b9a4, stockPtr/цена 0x1000b9aa-0x1000ba39 (x87 `0.0099999998`), клампы/state 0x1000ba54-0x1000bae4 (`TWN_LoadImage` 0x1000bafa, `add ebp,0x288`, `cmp edi,0x188`).
+- **Разбор различий:** Hunk 1: только смещения `je` к тем же меткам и общему `IDF::Close`/destructor cleanup. Hunk 2-4: ref хранит `foundPlus` в `[esp+0x24]`, `foundMinus` в `[esp+0x34]`; recomp использует `[esp+0x34]` для plus и `[esp+0x24]` для minus — все записи `=1` и все последующие `test`/`jz` обменены согласованно, поэтому условия `if(foundPlus)`, `if(foundMinus)`, `if(!foundPlus && !foundMinus)` и приоритет `foundBang` эквивалентны. Hunk 5: ref загружает/инкрементирует `edi` (индекс `0x148..0x188`) и пишет stock по `[edi+edx]` где `edx=g_regionEntry`; recomp сохраняет адрес `edi=base+index`, пишет `[edi]`, а индекс перезагружает из `[esp+0x30]/[0x14]` для `add 2`/`cmp 0x188`; адрес и значение те же. Ценовая x87-последовательность (`fild/fmul 0.0099999998/sub/add`, `__ftol`) и клампы (`cmp eax,ecx` vs `cmp ecx,eax` для `jne`) эквивалентны. Hunk 6: `lea`/регистры для клампов и `add edi,2`/`mov eax,index; add eax,2` — та же логика; `TWN_LoadImage` и `g_emptyGoodsPrefix` вызываются с теми же аргументами, `IDF::Close`/destructor в конце те же.
+- **Эквивалентность поведения:** Да: все `_rand`-вызовы, коэффициенты, ветви флагов, циклы и записи stock/m_goods совпадают; перестановка слотов `foundPlus/foundMinus` и выбор базы stockPtr не меняют результат.
+- **Рекомендуемое действие / фикс-план:** Оставить как документированный residue (TIE-BREAK): изменения относятся к codegen/раскладке и не требуют правки исходника.

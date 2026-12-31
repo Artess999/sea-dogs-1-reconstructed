@@ -1,0 +1,12 @@
+# nsea — `NSEA::AddRowCorrection` (`0x100038b0`)
+
+- **Модуль:** nsea
+- **Функция / адрес:** `NSEA::AddRowCorrection`, `0x100038b0`
+- **Совпадение:** 63.70% (`reports/reccmp/nsea.json`)
+- **Вердикт:** TIE-BREAK
+- **Краткий итог:** Логика, формулы, границы циклов и адреса полей совпадают с ref. Отличия — frame/stack-slot layout и перестановка регистров (`x`/`layer`, `this`/`inv`, `grid`/`endX`, `col`), из-за чего два hunks выглядят как широкая перестановка `mov/lea/inc`.
+- **Наш исходник:** `sd1_source/nsea/b_nsea.cpp:1007-1110`
+- **Ref-доказательство:** `ref/rea/ida/nsea/asm/100038b0.asm` — инициализация (`0x100038c7`–`0x100038e1`), прямой проход (`0x10003940`–`0x1000398e`), интерполяция (`0x10003993`–`0x10003a82`), конечный узел (`0x10003a8c`–`0x10003acc`), слои (`0x10003acf`–`0x10003af6`).
+- **Разбор различий:** Два hunks (`195` ref / `202` recomp инструкций). Пролог сохраняет `this` в `[esp+0x10]` вместо `[esp+0x14]`, `layer`/`lod`/`x`/`z`/`cells` размещены в других слотах; инициализация пишет те же `vertex->normal.z=0`, `pos.y=m_origin.y`, `normal.x=0` и идёт с шагом `0x50` (два `NSEA_VERTEX`), количество `cells+1`. В прямом проходе (`0x10003940`–`0x10003980`) индекс остаётся `((col & mask) + (z & mask)*dim)` с `mask = dim-1`, добавляются те же `m_height.m_re`, `m_normal.m_re`, `m_normal.m_im`, счётчик `col <= x+cells`; ref кладёт `grid` в `ebp`, recomp — в стек, но операнды и шаг `0x50` те же. В интерполяции `grid = *gridBase`, `shift = layer - lod`, `factor = 1 << shift`, `startZ = z >> shift`, `startX = x >> shift`, `inv = 1.0f/(float)factor`; для строки используется фиксированный `startZ` (как в ref), индекс пары `n0/n1` по `(startZ & mask)*dim + (col & mask)` и `((col+1)&mask)`, вычисляются `height/dh/nx/dnx/nz/dnz`; цикл `k=factor` с `vertex += 2` и приращениями `height += dh`, `nx += dnx`, `nz += dnz`, затем конечный узел для `col = startX + (cells >> shift)` (включая путь, где цикл не выполнялся). В конце `++layer`, `gridLevel += 0x2c`, `--level`, `gridBase += 0x30`, условие `layer < 4`. `inc x` в ref заменён на `inc col` в другом регистре/слоте, `lea`/`jmp` отражают только новую раскладку ветвей; отсутствующих statement/вызовов/констант нет.
+- **Эквивалентность поведения:** Да — все операции, включая сохранение quirk-индексации и границ, совпадают; различия — регистры/слоты/ветвевая раскладка.
+- **Рекомендуемое действие / фикс-план:** Оставить как compiler tie-break/residue.

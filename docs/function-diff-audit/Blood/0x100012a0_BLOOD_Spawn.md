@@ -1,0 +1,12 @@
+# Blood — `BLOOD::Spawn` (`0x100012a0`)
+
+- **Модуль:** Blood
+- **Функция / адрес:** `BLOOD::Spawn`, `0x100012a0`
+- **Совпадение:** 90.95%
+- **Вердикт:** TIE-BREAK
+- **Краткий итог:** Сдвинуты локальные слоты и изменена раскладка push-аргументов `BLOOD_ITEM::Spawn` относительно FPU-вычислений матрицы; все 16 элементов `combinedMatrix`, адреса/поля и вызовы совпадают.
+- **Наш исходник:** `sd1_source/Blood/BLOOD.cpp:89-245`
+- **Ref-доказательство:** `ref/rea/ida/Blood/asm/100012A0.asm` — hunk 0 (`0x100012b2–0x10001355`): локальные `modelId`/`apiResult`/`frameIndex` меняют слоты (`[esp+10]`↔`[esp+14]`, `[esp+14]`↔`[esp+18]`, `[esp+18]`↔`[esp+10]`), но те же `GetFrameCount`, `GetTrack`, `__strcmpi(group->m_name,"sab2")`; hunk 1–3 (`0x1000139b`, `0x10001425`, `0x10001567`): формулы `combinedMatrix[0..15]` те же (`fld [esi+0x60]`/`[edi+0xb4]` и последующие `fmul/faddp` для всех строк матрицы; `group->m_matrix` в `esi+0x54..+0x80`, `targetNode->m_matrix` в `edi+0x84..+0xbc`), и нулевые/единичные элементы кладутся в те же результирующие слоты относительно базы `combinedMatrix` `[esp+0x1c]`: `matrix[3]` = `pre [esp+0x28]`, `matrix[7]` = `pre [esp+0x38]`, `matrix[15]` = `pre [esp+0x58]` (в ref запись идёт после двух push-ей как `[esp+0x60]`, в recomp после трёх push-ей как `[esp+0x64]`; с поправкой на число push-ей это один и тот же эффективный адрес `pre [esp+0x58]`). `BLOOD_ITEM::Spawn` вызывается с одной и той же тройкой `combinedMatrix/vertexData/group` (`call BLOOD_ITEM::Spawn` в `0x100015a0`/`0x100018c0`).
+- **Разбор различий:** Hunks 0–3: stack-slot/register/ordering; ref рано делает `push esi; push edx` (`0x10001488–0x10001489`) и хранит `combinedMatrix[15]=1.0f` в `0x10001498`, recomp откладывает push-и до `0x100017ff–0x10001800` и кладёт `1.0f` в `0x100018b1` (`mov [esp+0x64],0x3f800000`); после учёта трёх/двух push-ей это один и тот же адрес (`pre esp+0x58`) и одно значение. В hunk 2 ref и recomp по-разному распределяют `mov [esp+0x50]`/`fstp` для элементов матрицы, но все они соответствуют одним и тем же `combinedMatrix[...]` после поправки на `esp`; ни один `fmul/fadd/fsub` с полями `m_matrix` не изменён. Все ветки цикла `for(;;)` с `++frameIndex >= apiResult` и возвратом `apiResult`, условие `_strcmpi==0`, `if(modelId>=0)` и `return apiResult` сохранены.
+- **Эквивалентность поведения:** Да. Значения всех элементов матрицы, порядок обхода кадров, поиск группы `"sab2"` и вызов `BLOOD_ITEM::Spawn` идентичны.
+- **Рекомендуемое действие / фикс-план:** Оставить как residue.
