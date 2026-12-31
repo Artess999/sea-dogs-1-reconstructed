@@ -493,7 +493,7 @@ int NAVIGATOR::RemoveTarget(int id)
         return 0;
     for (int i = 0; i < count; ++i)
     {
-        for (int j = 0; j < 16; ++j)
+        for (int j = 0; j < (int)(sizeof(m_map.m_targets[i].links) / sizeof(m_map.m_targets[i].links[0])); ++j)
         {
             if (m_map.m_targets[i].links[j] == id)
             {

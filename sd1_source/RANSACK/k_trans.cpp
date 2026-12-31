@@ -180,10 +180,10 @@ void RansackTransfer::Create()
             sprintf(imageName, "GOODS\\GOODS\\%s64.tga", filename);
             int classValue;
             sscanf(goodsIdf.FindField(itemIndex, "class"), "%d", &classValue);
-            RansackReadFile(Buffer, m_items[itemIndex].m_description, 0x200);
+            RansackReadFile(Buffer, m_items[itemIndex].m_description, sizeof(m_items[itemIndex].m_description));
             sprintf(Buffer, "RESOURCE\\TEXTS\\%s\\GOODS\\GOODS\\%s.nme", TransferLocaleOverlay(g_gameInfo)->language,
                     filename);
-            RansackReadFile(Buffer, m_items[itemIndex].m_name, 0x40);
+            RansackReadFile(Buffer, m_items[itemIndex].m_name, sizeof(m_items[itemIndex].m_name));
             int parsedPrice;
             sscanf(goodsIdf.FindField(itemIndex, "price"), "%d", &parsedPrice);
             int roll = (rand() % 2) ? (rand() % 20) : 0;
@@ -217,7 +217,7 @@ void RansackTransfer::Create()
                                                     (int)RansackTransferShopDescNotify, (int)this, m_ui2d);
         g_ransackPath->GetRectKey("Transfer", "rect_0", &m_rect0, g_uiScaleX, g_uiScaleY);
         g_ransackPath->GetRectKey("Transfer", "rect_1", &m_rect1, g_uiScaleX, g_uiScaleY);
-        for (int i = 0; i < 10; ++i)
+        for (int i = 0; i < (int)(sizeof(m_typeFormats) / sizeof(m_typeFormats[0])); ++i)
         {
             sprintf(Buffer, "t_%d", i);
             g_ransackPath->GetKeyInto("Transfer", Buffer, m_typeFormats[i]);
@@ -786,7 +786,7 @@ void RansackTransfer::Show()
     {
         sprintf(Buffer, "RESOURCE\\TEXTS\\%s\\GOODS\\SHIPS\\%s.nme", TransferLocaleOverlay(g_gameInfo)->language,
                 g_worldData->m_ships[g_ownShipIndex].m_filename);
-        RansackReadFile(Buffer, Source, 0x100);
+        RansackReadFile(Buffer, Source, sizeof(Source));
         m_editShipDesc->SetText(Source);
     }
     m_editShopName->SetText(g_targetShip->m_ship.m_shipName);
@@ -794,7 +794,7 @@ void RansackTransfer::Show()
     {
         sprintf(Buffer, "RESOURCE\\TEXTS\\%s\\GOODS\\SHIPS\\%s.nme", TransferLocaleOverlay(g_gameInfo)->language,
                 g_worldData->m_ships[g_targetShipIndex].m_filename);
-        RansackReadFile(Buffer, Source, 0x100);
+        RansackReadFile(Buffer, Source, sizeof(Source));
         m_editShopDesc->SetText(Source);
     }
     Render();

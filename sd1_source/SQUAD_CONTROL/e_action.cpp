@@ -17,7 +17,7 @@ int SQC_ACTION_ICON::Setup(VAPI *api, SERVICE *service, const char *name)
     if (!service)
         return 0;
 
-    char buf[260];
+    char buf[MAX_PATH];
     wsprintfA(buf, "icons\\%s_a.tf", name);
     m_texActive = m_service->LoadTextureResource((dword)buf);
     wsprintfA(buf, "icons\\%s_n.tf", name);

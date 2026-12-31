@@ -256,7 +256,7 @@ void CANNON_LIGHT::Update(dword delta)
 
 int PLAYER::AddItem(int index, int amount)
 {
-    if (index < 0 || index >= 128)
+    if (index < 0 || index >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
         return 0;
     m_ship.m_goods[index] += amount;
     if (m_profile.m_items[index] < 0)
@@ -269,7 +269,7 @@ int PLAYER::FindItemIndex(const char *name)
     if (m_goodsNames)
     {
         int index = 0;
-        while (index < 128)
+        while (index < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
         {
             if (!(m_goodsNames[index]))
                 return -1;
@@ -286,13 +286,13 @@ int PLAYER::GetItemCount(const char *name)
     if (m_goodsNames)
     {
         int index = 0;
-        while (index < 128)
+        while (index < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
         {
             if (!(m_goodsNames[index]))
                 return 0;
             if (!_strcmpi(name, m_goodsNames[index]))
             {
-                if (index < 0 || index >= 128)
+                if (index < 0 || index >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
                     return 0;
                 return (dword)m_ship.m_goods[index];
             }
@@ -307,13 +307,13 @@ int PLAYER::ConsumeItem(const char *name, int count)
     if (m_goodsNames)
     {
         int index = 0;
-        while (index < 128)
+        while (index < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
         {
             if (!(m_goodsNames[index]))
                 return 0;
             if (!_strcmpi(name, m_goodsNames[index]))
             {
-                if (index < 0 || index >= 128)
+                if (index < 0 || index >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
                     return 0;
                 int current = m_ship.m_goods[index];
                 if (current >= count)

@@ -164,7 +164,7 @@ Engine frame/target layouts:
   `shade = (long)(y * (255/0.7))`, clamps to 0..255, writes
   `color = (shade<<16)|(shade<<8)|shade`. Then issues `service->SetRenderState`
   states `(0x0E,0)`, `(0x0F,0)`, `(0x1B,1)`, `(0x13,2)`, `(0x14,2)`, draws with
-  `service->DrawSpriteQuads(0, s_texture, 1, 1, 32, &m_vertex[0])`, restores
+  `service->DrawSpriteQuads(0, s_texture, 1, 1, (dword)(sizeof(m_vertex) / sizeof(m_vertex[0])), &m_vertex[0])`, restores
   `(0x1B,0)`, and sets `(0x0E,1)`.
 
 The module's only initialized global is `static long s_texture = -1` at

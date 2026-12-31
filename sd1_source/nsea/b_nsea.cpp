@@ -288,7 +288,7 @@ void NSEA::UpdateTransform(float x, float y, float z, float ax, float ay, float 
     m_inv[8] = cellAxisZ.y * cellAxisX.x - cellAxisX.y * cellAxisZ.x;
 
     float invDet = 1.0f / (originDelta.x * m_inv[6] + originDelta.y * m_inv[7] + originDelta.z * m_inv[8]);
-    for (int i = 0; i < 9; ++i)
+    for (int i = 0; i < (int)(sizeof(m_inv) / sizeof(m_inv[0])); ++i)
     {
         m_inv[i] *= invDet;
     }

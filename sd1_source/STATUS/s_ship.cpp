@@ -171,7 +171,7 @@ void CSShip::Init()
         {
             sprintf(buffer, "resource\\TEXTS\\%s\\GOODS\\SHIPS\\%s.nme", g_localeInfo->language,
                     g_data->m_ships[iShipName].m_filename);
-            LoadTextFromFile(buffer, m_shipTypeNames[iShipName].m_name, 0x40);
+            LoadTextFromFile(buffer, m_shipTypeNames[iShipName].m_name, sizeof(m_shipTypeNames[iShipName].m_name));
         }
         for (int iShipDesc = 0; iShipDesc < g_data->m_shipCount; ++iShipDesc)
         {

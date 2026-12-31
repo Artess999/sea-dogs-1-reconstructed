@@ -677,7 +677,7 @@ void CSChest::DrawInventory()
             int itemIndex = m_inventoryItems[i];
             GAME_ITEM *item = &g_data->m_items[itemIndex];
             sprintf(buffer, "RESOURCE\\TEXTS\\%s\\GOODS\\ITEMS\\%s.nme", g_localeInfo->language, item->m_description);
-            LoadTextFromFile(buffer, source, 0x100);
+            LoadTextFromFile(buffer, source, sizeof(source));
             STATUS_DrawText(g_uiFont, m_editInventory->m_fontName, m_editInventory->m_fontSize, m_canvasSurface, x, y,
                             0, 1, m_editInventory->m_color, "%s", source);
         }

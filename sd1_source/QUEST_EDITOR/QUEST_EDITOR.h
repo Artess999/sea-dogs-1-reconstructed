@@ -76,7 +76,7 @@ public:
 
     VAPI *m_api;
     void *m_eventApi;
-    char m_name[0x104];
+    char m_name[MAX_PATH];
     RECT_F m_leftPaneRect;
     RECT_F m_rightPaneRect;
     RECT_F m_wizardRect;

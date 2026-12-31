@@ -10,7 +10,7 @@
 void TARGET_QUAD::Setup(RECT_F rect)
 {
     memset(face, 0, sizeof(face));
-    for (int faceIndex = 0; faceIndex < 6; ++faceIndex)
+    for (int faceIndex = 0; faceIndex < (int)(sizeof(face) / sizeof(face[0])); ++faceIndex)
     {
         face[faceIndex].color = 0x00FFFFFF;
         face[faceIndex].back = 0xFF000000;

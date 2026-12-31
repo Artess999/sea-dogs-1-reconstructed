@@ -123,7 +123,7 @@ int LoadGameWindow::RefreshFiles()
         do
         {
             m_saveFiles[m_count].lastWrite = findData.ftLastWriteTime;
-            strncpy(m_saveFiles[m_count].name, findData.cFileName, strlen(findData.cFileName) - 4);
+            strncpy(m_saveFiles[m_count].name, findData.cFileName, strlen(findData.cFileName) - (sizeof(".sav") - 1));
 
             char Buffer[256];
             sprintf(Buffer, "..\\SAVES\\%s.tga", m_saveFiles[m_count].name);
@@ -136,7 +136,7 @@ int LoadGameWindow::RefreshFiles()
                 fclose(file);
             }
             ++m_count;
-        } while (FindNextFileA(hFind, &findData) && m_count < 256);
+        } while (FindNextFileA(hFind, &findData) && m_count < (int)(sizeof(m_saveFiles) / sizeof(m_saveFiles[0])));
 
         for (int entryIndex = 0; entryIndex < m_count; ++entryIndex)
         {

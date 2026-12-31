@@ -381,7 +381,9 @@ dword FORT_CANNON::SpawnShot(CVECTOR pos, CVECTOR angles, dword extra)
     CVECTOR rayEnd;
     float normal[3];
     float sampleAngle = m_shots[m_shotCount].m_yaw - 0.6f;
-    for (int heightIndex = 0; heightIndex < 16; ++heightIndex)
+    for (int heightIndex = 0;
+         heightIndex < (int)(sizeof(m_shots[m_shotCount].m_heights) / sizeof(m_shots[m_shotCount].m_heights[0]));
+         ++heightIndex)
     {
         rayEnd.y = 0.0f;
         rayEnd.x = (float)sin(sampleAngle) * 15.0f + rayStart.x;

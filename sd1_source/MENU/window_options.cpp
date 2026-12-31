@@ -187,7 +187,7 @@ void OptionsWindow::Create()
     char Buffer[256];
     int index = 0;
     MENU_UI_SLOT *title = &m_titleSlots[0];
-    while (index < 0x40)
+    while (index < MENU_TITLE_SLOT_CAPACITY)
     {
         sprintf(Buffer, "title%d", index);
         if (!ParseTextFormatSlot("Options", Buffer, m_backgroundSurface, title))

@@ -133,7 +133,7 @@ long DIALOG_EDITOR::ProcessMessage(LPBYTE pData)
 
             if (head.command == (dword)list)
             {
-                char path[260];
+                char path[MAX_PATH];
 
                 wsprintfA(m_file, "%s.d", ((MESSAGE_STRING_PACKET *)pData)->text);
 
@@ -203,7 +203,7 @@ long DIALOG_EDITOR::BuildList(long old, RECT_F rect, char *group, char *filter)
 {
     char fileName[256];
     WIN32_FIND_DATAA findData;
-    char path[260];
+    char path[MAX_PATH];
 
     if (old > 0)
         m_api->DeleteEntity(old);

@@ -31,7 +31,7 @@ public:
     long unk_A4;
     long unk_A8;
     char pad_0AC[8];
-    char m_file[0x104];
+    char m_file[MAX_PATH];
     char pad_1B8[0x208];
     char m_captainName[0x104];
     char m_overlordName[0x104];

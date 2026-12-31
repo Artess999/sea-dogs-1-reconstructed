@@ -61,7 +61,7 @@ BOOL ZOMBI::Init(void *api)
     m_speechHandle = 0;
     m_entityMode = 0;
 
-    for (int ringIndex = 0; ringIndex < 17; ++ringIndex)
+    for (int ringIndex = 0; ringIndex < (int)(sizeof(m_actionRing) / sizeof(m_actionRing[0])); ++ringIndex)
         m_actionRing[ringIndex] = MAN_ACTION_STAND_CALM;
 
     m_actionRingIndex = 0;

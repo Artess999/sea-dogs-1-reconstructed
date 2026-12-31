@@ -480,8 +480,10 @@ Tried and reverted (did not improve instruction match):
 - Reference `LoadDialog` has a 0x99c frame whose 0x894-byte local starts at
   `[esp+0x118]` and is read as a dword into `m_nodeCount` before the link loop
   (overwritten again at the end); this is the same 0x894-byte dialog-link record
-  size used in `ACTION_EDITOR`. The source matches with `char recordData[0x894]`
-  and `m_nodeCount = *(int *)recordData` (uninitialized read warning in build,
+  size used in `ACTION_EDITOR` (`DIALOG_RECORD_BYTES = 2196` in
+  `COMMON_H/message.h`). The source matches with
+  `char recordData[DIALOG_RECORD_BYTES]` and `m_nodeCount = *(int *)recordData`
+  (uninitialized read warning in build,
   as in the reference idiom).
 - Text signatures use non-const `char *` where the reference reuses the parameter slot:
   LoadFile/SelectRecord `PAD`, LoadDialog `HHPAD`; `UpdateSlide` takes signed `int` (H),

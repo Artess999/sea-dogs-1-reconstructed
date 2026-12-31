@@ -418,9 +418,9 @@ void CMainMap::LoadIslands()
                 ++m_visibleIslandCount;
             }
             sprintf(buffer, "RESOURCE\\TEXTS\\%s\\GOODS\\ISLANDS\\%s.txt", g_gameInfo->language, namePtr);
-            MapReadFile(buffer, m_islands[position].text, 0x200);
+            MapReadFile(buffer, m_islands[position].text, sizeof(m_islands[position].text));
             sprintf(buffer, "RESOURCE\\TEXTS\\%s\\GOODS\\ISLANDS\\%s.nme", g_gameInfo->language, namePtr);
-            MapReadFile(buffer, m_islands[position].displayName, 0x40);
+            MapReadFile(buffer, m_islands[position].displayName, sizeof(m_islands[position].displayName));
             if (m_islands[position].mapCell < 0)
                 break;
             ++position;

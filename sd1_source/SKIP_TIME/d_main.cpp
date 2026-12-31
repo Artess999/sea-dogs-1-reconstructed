@@ -525,7 +525,7 @@ long SKIP_TIME::Realize(dword, long eventId)
         m_world.m_renderService->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ZERO);
         m_world.m_renderService->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_SRCCOLOR);
 
-        for (int faceIndex = 0; faceIndex < 5; ++faceIndex)
+        for (int faceIndex = 0; faceIndex < (int)(sizeof(m_world.faces) / sizeof(m_world.faces[0])); ++faceIndex)
         {
             dword shadeValue = (dword)m_world.shadeLevel;
             m_world.faces[faceIndex].color = shadeValue | ((shadeValue | (shadeValue << 8)) << 8);

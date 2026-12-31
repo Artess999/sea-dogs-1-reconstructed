@@ -11,6 +11,12 @@ extern const double g_d_one;
 extern const float g_f_depthMask;
 extern const float g_cameraAngleSpeed;
 
+enum
+{
+    ENGINE_LIGHT_RECORD_CHUNK = 0x100,
+    ENGINE_LIGHT_RECORD_CHUNK_MASK = 0xFF
+};
+
 float g_lightColor2Scale = 0.1f;
 float g_lightMinAttenuation = 0.0039215689f;
 
@@ -167,12 +173,16 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, ENGINE_LAYER_NODE 
                     groups[oldCount].meshId = meshId;
                     groups[oldCount].selection = g_geometryCache.GetAnimIndex(meshId);
                     groups[oldCount].count = 0;
-                    groups[oldCount].records = (ENGINE_LIGHT_RECORD *)operator new(sizeof(ENGINE_LIGHT_RECORD) * 256);
+                    groups[oldCount].records =
+                        (ENGINE_LIGHT_RECORD *)operator new(sizeof(ENGINE_LIGHT_RECORD) * ENGINE_LIGHT_RECORD_CHUNK);
                 }
-                if (((groups[groupIndex].count + 1) & ~0xFF) > (groups[groupIndex].count & ~0xFF))
+                if (((groups[groupIndex].count + 1) & ~ENGINE_LIGHT_RECORD_CHUNK_MASK)
+                    > (groups[groupIndex].count & ~ENGINE_LIGHT_RECORD_CHUNK_MASK))
                     groups[groupIndex].records = (ENGINE_LIGHT_RECORD *)realloc(
                         groups[groupIndex].records,
-                        sizeof(ENGINE_LIGHT_RECORD) * (((groups[groupIndex].count + 1) & ~0xFF) + 256));
+                        sizeof(ENGINE_LIGHT_RECORD)
+                            * (((groups[groupIndex].count + 1) & ~ENGINE_LIGHT_RECORD_CHUNK_MASK)
+                               + ENGINE_LIGHT_RECORD_CHUNK));
                 rec = &groups[groupIndex].records[groups[groupIndex].count];
                 groups[groupIndex].count = groups[groupIndex].count + 1;
                 rec->submeshIndex = (word)si;
@@ -310,12 +320,16 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, ENGINE_LAYER_NODE *node)
                 groups = (ENGINE_LIGHT_GROUP *)realloc(groups, sizeof(ENGINE_LIGHT_GROUP) * count);
                 groups[groupIndex].meshId = meshId;
                 groups[groupIndex].count = 0;
-                groups[groupIndex].records = (ENGINE_LIGHT_RECORD *)operator new(sizeof(ENGINE_LIGHT_RECORD) * 256);
+                groups[groupIndex].records =
+                    (ENGINE_LIGHT_RECORD *)operator new(sizeof(ENGINE_LIGHT_RECORD) * ENGINE_LIGHT_RECORD_CHUNK);
             }
-            if (((groups[groupIndex].count + 1) & ~0xFF) > (groups[groupIndex].count & ~0xFF))
+            if (((groups[groupIndex].count + 1) & ~ENGINE_LIGHT_RECORD_CHUNK_MASK)
+                > (groups[groupIndex].count & ~ENGINE_LIGHT_RECORD_CHUNK_MASK))
                 groups[groupIndex].records = (ENGINE_LIGHT_RECORD *)realloc(
                     groups[groupIndex].records,
-                    sizeof(ENGINE_LIGHT_RECORD) * (((groups[groupIndex].count + 1) & ~0xFF) + 256));
+                    sizeof(ENGINE_LIGHT_RECORD)
+                        * (((groups[groupIndex].count + 1) & ~ENGINE_LIGHT_RECORD_CHUNK_MASK)
+                           + ENGINE_LIGHT_RECORD_CHUNK));
             rec = &groups[groupIndex].records[groups[groupIndex].count++];
             rec->submeshIndex = (word)si;
             rec->vertexIndex = (word)vi;

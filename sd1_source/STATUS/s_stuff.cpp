@@ -131,7 +131,8 @@ void CSStuff::Init()
         STATUS_CreateLabel("SStuff", "s_OfficerSkill", m_backgroundSurface, &m_labelOfficerSkill, 0, 0, 1, 0);
 
         memset(m_officerText, 0, sizeof(m_officerText));
-        for (int officerIndex = 0; officerIndex < 6; ++officerIndex)
+        for (int officerIndex = 0; officerIndex < (int)(sizeof(m_officerText) / sizeof(m_officerText[0]));
+             ++officerIndex)
         {
             unsigned int index = (unsigned int)officerIndex;
             sprintf(buffer, "GOODS\\OFFICERS\\%s1.tga", g_data->m_officers[index].m_filename);
@@ -141,10 +142,10 @@ void CSStuff::Init()
             m_officerText[officerIndex][0] = 0;
             sprintf(buffer, "RESOURCE\\TEXTS\\%s\\GOODS\\OFFICERS\\%s.txt", g_localeInfo->language,
                     g_data->m_officers[index].m_filename);
-            LoadTextFromFile(buffer, m_officerText[officerIndex], 0x200);
+            LoadTextFromFile(buffer, m_officerText[officerIndex], sizeof(m_officerText[officerIndex]));
             sprintf(buffer, "RESOURCE\\TEXTS\\%s\\GOODS\\OFFICERS\\%s.nme", g_localeInfo->language,
                     g_data->m_officers[index].m_filename);
-            LoadTextFromFile(buffer, m_officerName[officerIndex], 0x80);
+            LoadTextFromFile(buffer, m_officerName[officerIndex], sizeof(m_officerName[officerIndex]));
         }
 
         m_officerFirst = 0;
@@ -184,7 +185,7 @@ void CSStuff::Init()
 
         m_selectedSkill = 0;
         memset(m_skillText, 0, sizeof(m_skillText));
-        for (int skillIndex = 0; skillIndex < 9; ++skillIndex)
+        for (int skillIndex = 0; skillIndex < (int)(sizeof(m_skillText) / sizeof(m_skillText[0])); ++skillIndex)
         {
             sprintf(buffer, "GOODS\\SKILLS\\%s1.tga", g_data->m_skills[skillIndex].m_name);
             m_skillImages[skillIndex][0] = LoadCachedImage(buffer, g_skillSelectedPrefix);
@@ -193,10 +194,10 @@ void CSStuff::Init()
             m_skillText[skillIndex][0] = 0;
             sprintf(buffer, "RESOURCE\\TEXTS\\%s\\GOODS\\SKILLS\\%s.txt", g_localeInfo->language,
                     g_data->m_skills[skillIndex].m_name);
-            LoadTextFromFile(buffer, m_skillText[skillIndex], 0x200);
+            LoadTextFromFile(buffer, m_skillText[skillIndex], sizeof(m_skillText[skillIndex]));
             sprintf(buffer, "RESOURCE\\TEXTS\\%s\\GOODS\\SKILLS\\%s.nme", g_localeInfo->language,
                     g_data->m_skills[skillIndex].m_name);
-            LoadTextFromFile(buffer, m_skillName[skillIndex], 0x200);
+            LoadTextFromFile(buffer, m_skillName[skillIndex], sizeof(m_skillName[skillIndex]));
         }
 
         m_skillFirst = 0;
@@ -402,7 +403,7 @@ void CSStuff::DrawOfficers()
     m_officerDrawStart = m_officerFirst;
     int start = m_officerFirst;
     char buffer[256];
-    while (start < 6)
+    while (start < (int)(sizeof(m_officerOrder) / sizeof(m_officerOrder[0])))
     {
         int slot;
         PLAYER *officer;

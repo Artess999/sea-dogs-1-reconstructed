@@ -19,6 +19,8 @@
 #include "ui_globals.h"
 #include "math_constants.h"
 
+#define TACTIC_SHIP_COUNT_PER_SIDE 8
+
 struct TACTIC_RESULT_MESSAGE
 {
     dword unk_00[4];

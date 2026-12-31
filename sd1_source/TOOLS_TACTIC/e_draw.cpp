@@ -43,12 +43,12 @@ void TACTIC::DrawShips()
     int enemyFormation = (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_enemyCountSpin, -1, 0);
     int ourCount = 0;
     int enemyCount = 0;
-    for (int ourShipIndex = 0; ourShipIndex < 8; ++ourShipIndex)
+    for (int ourShipIndex = 0; ourShipIndex < TACTIC_SHIP_COUNT_PER_SIDE; ++ourShipIndex)
     {
         if (strlen(m_ourShipNames[ourShipIndex]))
             ++ourCount;
     }
-    for (int enemyShipIndex = 0; enemyShipIndex < 8; ++enemyShipIndex)
+    for (int enemyShipIndex = 0; enemyShipIndex < TACTIC_SHIP_COUNT_PER_SIDE; ++enemyShipIndex)
     {
         if (strlen(m_enemyShipNames[enemyShipIndex]))
             ++enemyCount;
@@ -74,7 +74,7 @@ void TACTIC::DrawShips()
             dword texture = side == 0 ? m_ourTexture : m_enemyTexture;
 
             int column = 0;
-            for (int shipNameIndex = 0; shipNameIndex < 8; ++shipNameIndex)
+            for (int shipNameIndex = 0; shipNameIndex < TACTIC_SHIP_COUNT_PER_SIDE; ++shipNameIndex)
             {
                 const char *name = side == 0 ? m_ourShipNames[shipNameIndex] : m_enemyShipNames[shipNameIndex];
                 if (!strlen(name))

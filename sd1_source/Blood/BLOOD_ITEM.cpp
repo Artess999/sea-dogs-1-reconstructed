@@ -23,7 +23,7 @@ void BLOOD_ITEM::Spawn(float *matrix, float *scale, GeometryGroup *group)
         matrixPtr[2] * scalePtr[0] + matrixPtr[6] * scalePtr[1] + scalePtr[2] * matrixPtr[10] + matrixPtr[14],
     };
 
-    for (int vertexIndex = 0; vertexIndex < 32; ++vertexIndex)
+    for (int vertexIndex = 0; vertexIndex < (int)(sizeof(m_vertex) / sizeof(m_vertex[0])); ++vertexIndex)
     {
         m_vertex[vertexIndex].unk_00 = 0;
         float *vertexPos = &m_vertex[vertexIndex].x;
@@ -55,7 +55,7 @@ void BLOOD_ITEM::Update(SERVICE *service, dword delta)
         float gravity = (float)delta * 0.009800001f;
         float step = (float)delta * 0.001f;
 
-        for (int vertexIndex = 0; vertexIndex < 32; ++vertexIndex)
+        for (int vertexIndex = 0; vertexIndex < (int)(sizeof(m_vel) / sizeof(m_vel[0])); ++vertexIndex)
         {
             float *velocity = m_vel[vertexIndex];
             float dx = step * m_vel[vertexIndex][0];
@@ -85,7 +85,8 @@ void BLOOD_ITEM::Update(SERVICE *service, dword delta)
         service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
         service->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ONE);
         service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
-        service->DrawSpriteQuads(0, (dword)s_texture, 1, 1, 32, (dword)&m_vertex[0]);
+        service->DrawSpriteQuads(0, (dword)s_texture, 1, 1, (dword)(sizeof(m_vertex) / sizeof(m_vertex[0])),
+                                 (dword)&m_vertex[0]);
         service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
         service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
     }

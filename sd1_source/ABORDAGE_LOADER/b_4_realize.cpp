@@ -15,7 +15,7 @@ long ABORDAGE_LOADER::Realize(dword, long eventId)
     m_world.service->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ZERO);
     m_world.service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_SRCCOLOR);
 
-    for (int faceIndex = 0; faceIndex < 5; ++faceIndex)
+    for (int faceIndex = 0; faceIndex < (int)(sizeof(m_world.faces) / sizeof(m_world.faces[0])); ++faceIndex)
     {
         dword shadeValue = m_world.shadeLevel;
         m_world.faces[faceIndex].color = (shadeValue << 16) | (shadeValue << 8) | shadeValue;

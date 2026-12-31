@@ -132,7 +132,7 @@ BOOL SaveGameWindow::RefreshFileList()
     {
         do
         {
-            strncpy(m_files[m_count].name, findData.cFileName, strlen(findData.cFileName) - 4);
+            strncpy(m_files[m_count].name, findData.cFileName, strlen(findData.cFileName) - (sizeof(".sav") - 1));
             sprintf(Buffer, "..\\SAVES\\%s.tga", m_files[m_count].name);
             m_files[m_count].icon = LoadImageUncached(Buffer, g_savePreviewPrefix);
             sprintf(Buffer, "RESOURCE\\SAVES\\%s.txt", m_files[m_count].name);
@@ -143,7 +143,7 @@ BOOL SaveGameWindow::RefreshFileList()
                 fclose(file);
             }
             ++m_count;
-        } while (FindNextFileA(hFind, &findData) && m_count < 256);
+        } while (FindNextFileA(hFind, &findData) && m_count < (int)(sizeof(m_files) / sizeof(m_files[0])));
     }
 
     for (int entryIndex = 0; entryIndex < m_count; ++entryIndex)

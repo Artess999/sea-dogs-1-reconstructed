@@ -15,7 +15,7 @@ dword g_colorOurSpeechActive = 0x000032C8;
 char g_tagSeparators[4] = {'\n', '\r', ' ', '\t'};
 
 LOCALIZED_PATH *g_path = 0;
-char g_dialogPath[0x104];
+char g_dialogPath[MAX_PATH];
 char g_emptyStrings[16];
 char g_linkText[0x104];
 
@@ -358,7 +358,7 @@ BOOL DIALOG_TERMINAL::Init(void *api_)
 
 long DIALOG_TERMINAL::ProcessMessage(LPBYTE pData)
 {
-    char fileName[260];
+    char fileName[MAX_PATH];
     char recordName[256];
     if (!pData)
         return 0;
@@ -901,7 +901,7 @@ int DIALOG_TERMINAL::WrapText(const char *text, int index)
 
 int DIALOG_TERMINAL::LoadDialog(int index, char *name)
 {
-    char recordData[0x894];
+    char recordData[DIALOG_RECORD_BYTES];
     unk_25D34 = 0;
     unk_25D38 = 0;
     if (index >= 0)

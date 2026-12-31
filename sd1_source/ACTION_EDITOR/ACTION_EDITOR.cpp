@@ -8,14 +8,13 @@
 enum
 {
     ACTION_AREA_FIELD_BYTES = sizeof(dword) + sizeof(AREA_INFO),
-    DIALOG_RECORD_BYTES = 2196,
     DIALOG_NODE_NAME_OFFSET = sizeof(dword),
     DIALOG_LINK_ENTRY_OFFSET = 80,
     DIALOG_LINK_ENTRY_BYTES = 108
 };
 
 ENGINE_FONT_DATA *g_widget = 0;
-char g_fileName[260] = "";
+char g_fileName[MAX_PATH] = "";
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -275,7 +274,7 @@ long ACTION_EDITOR::ProcessMessage(LPBYTE pData)
                 cursor.SkipBytes(sizeof(dword));
                 strcpy(m_name, cursor.PeekText());
                 strcat(m_name, ".act");
-                char filePath[260];
+                char filePath[MAX_PATH];
                 wsprintfA(filePath, "RESOURCE\\ACTIONS\\%s", m_name);
                 HANDLE file = CreateFileA(filePath, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS,
                                           FILE_ATTRIBUTE_NORMAL, NULL);
@@ -951,7 +950,7 @@ int ACTION_EDITOR::SaveAction()
         VAPI_SEND_COMMAND_OF(m_api)(m_api, MSG_ENGINE_DELETE_ENTITY, 0, m_wizardEdit, 0);
     m_wizardEdit = -1;
 
-    char fileName[260];
+    char fileName[MAX_PATH];
     wsprintfA(fileName, "RESOURCE\\ACTIONS\\%s", m_name);
     strcat(fileName, ".act");
     HANDLE file =
@@ -973,7 +972,7 @@ int ACTION_EDITOR::SaveAction()
 
 int ACTION_EDITOR::DeleteActionRecord(int recordIndex)
 {
-    char fileName[260];
+    char fileName[MAX_PATH];
     wsprintfA(fileName, "RESOURCE\\ACTIONS\\%s", m_name);
     strcat(fileName, ".act");
     HANDLE file =

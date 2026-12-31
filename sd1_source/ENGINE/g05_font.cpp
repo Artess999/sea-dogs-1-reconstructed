@@ -56,7 +56,7 @@ int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
         return INVALID_FONT;
     }
 
-    char path[260];
+    char path[MAX_PATH];
     strcpy(path, "RESOURCE\\TEXTURES\\");
     strcat(path, m_fonts[slot]->m_fileName);
 

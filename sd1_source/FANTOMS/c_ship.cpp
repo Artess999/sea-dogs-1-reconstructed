@@ -68,13 +68,13 @@ int PLAYER::AddGood(const char *name, int count)
     if (m_goodsNames)
     {
         int itemIndex = 0;
-        while (itemIndex < 128)
+        while (itemIndex < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
         {
             if (!(m_goodsNames[itemIndex]))
                 return 0;
             if (_strcmpi(name, m_goodsNames[itemIndex]) == 0)
             {
-                if (itemIndex < 0 || itemIndex >= 128)
+                if (itemIndex < 0 || itemIndex >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
                     return 0;
                 m_ship.m_goods[itemIndex] += count;
                 if (m_profile.m_items[itemIndex] < 0)
@@ -92,13 +92,13 @@ int PLAYER::RemoveGood(const char *name, int count)
     if (!m_goodsNames)
         return 0;
     int itemIndex = 0;
-    while (itemIndex < 128)
+    while (itemIndex < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
     {
         if (!(m_goodsNames[itemIndex]))
             return 0;
         if (_strcmpi(name, m_goodsNames[itemIndex]) == 0)
         {
-            if (itemIndex < 0 || itemIndex >= 128)
+            if (itemIndex < 0 || itemIndex >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
                 return 0;
             int available = m_ship.m_goods[itemIndex];
             if (available >= count)
@@ -119,13 +119,13 @@ int PLAYER::AddSpecial(const char *name, int count)
     if (!m_itemNames)
         return 0;
     int itemIndex = 0;
-    while (itemIndex < 128)
+    while (itemIndex < (int)(sizeof(m_profile.m_items) / sizeof(m_profile.m_items[0])))
     {
         if (!(m_itemNames[itemIndex]))
             return 0;
         if (_strcmpi(name, m_itemNames[itemIndex]) == 0)
         {
-            if (itemIndex < 0 || itemIndex >= 128)
+            if (itemIndex < 0 || itemIndex >= (int)(sizeof(m_profile.m_items) / sizeof(m_profile.m_items[0])))
                 return 0;
             m_profile.m_items[itemIndex] += count;
             if (m_profile.m_items[itemIndex] < 0)

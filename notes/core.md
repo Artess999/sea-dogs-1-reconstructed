@@ -142,7 +142,7 @@
   `LoadQuest`, `AdvanceStoryLine`, `SetStoryLineQuest` and `SomeEventA` use
   the direct `FindEntityByName`/`GetSelectedEntityId`/`Send_Message` call
   shapes with full event arguments.  `AdvanceStoryLine` uses the reference
-  `char name[260]` buffer, separate bounds (`sl_index < 0 || sl_index >=
+  `char name[MAX_PATH]` buffer, separate bounds (`sl_index < 0 || sl_index >=
   m_scriptCount`) and `m_isOpen` early returns, and the clamp branch before
   the advance branch with its shared return epilogue; assigning
   `m_currentRecord = m_recordCount - 1; cur = m_currentRecord;` inside a
@@ -1286,7 +1286,7 @@ empty, `datacmp` 462 / 0.
 REA IDA/Ghidra at `0x1000AFD0` (278 bytes, frame `0x110`) confirms the full
 body: `ReadFile` the 4-byte name length and reject a failed read, zero byte
 count, negative length or length `>= 0x104`; `ReadFile` the name into
-`fileName[260]`, then the 4-byte file size and reject `-1`; `malloc` the
+`fileName[MAX_PATH]`, then the 4-byte file size and reject `-1`; `malloc` the
 payload and `ReadFile` it; `CreateFileA(fileName, 0x40000000, 1, 0, 2, 0x80,
 0)` and reject `-1`; `WriteFile` the payload, `CloseHandle`, `free`, return 1.
 All failure checks jump to one shared `fail` epilogue (`xor eax,eax`), while

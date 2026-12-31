@@ -47,7 +47,7 @@ struct SOUND_ENTRY
 
 struct MUSIC_ENTRY
 {
-    wchar_t m_wzFileName[260];
+    wchar_t m_wzFileName[MAX_PATH];
     char m_name[40];
     byte m_pad[2];
 };

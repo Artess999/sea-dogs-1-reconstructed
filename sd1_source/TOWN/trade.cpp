@@ -164,7 +164,7 @@ void TWN_TRADE::Create()
     g_townPath->GetRectKey("Trade", "rect_1", &m_rect1, g_uiScaleX, g_uiScaleY);
     g_townPath->GetRectKey("Trade", "rect_2", &m_rect2, g_uiScaleX, g_uiScaleY);
 
-    for (int t = 0; t < 10; ++t)
+    for (int t = 0; t < (int)(sizeof(m_tradeText) / sizeof(m_tradeText[0])); ++t)
     {
         sprintf(Buffer, "t_%d", t);
         g_townPath->GetKey("Trade", Buffer, m_tradeText[t]);
@@ -241,7 +241,7 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
     {
         m_goodsCount = 0;
         int goodIndex = 0;
-        while (goodIndex < 32)
+        while (goodIndex < (int)(sizeof(m_goods) / sizeof(m_goods[0])))
         {
             const char *name = goodsIdf.FindField(goodIndex, "name");
             if (!name)
@@ -288,9 +288,9 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
                 }
             }
 
-            TWN_ReadFile(Buffer, m_goods[goodIndex].m_description, 0x200);
+            TWN_ReadFile(Buffer, m_goods[goodIndex].m_description, sizeof(m_goods[goodIndex].m_description));
             sprintf(Buffer, "RESOURCE\\TEXTS\\%s\\GOODS\\GOODS\\%s.nme", TradeGameLanguage(), filename);
-            TWN_ReadFile(Buffer, m_goods[goodIndex].m_name, 0x40);
+            TWN_ReadFile(Buffer, m_goods[goodIndex].m_name, sizeof(m_goods[goodIndex].m_name));
 
             int price;
             sscanf(goodsIdf.FindField(goodIndex, "price"), "%d", &price);
@@ -443,7 +443,7 @@ void TWN_TRADE::Show()
                 strcpy(Source, idf.FindField(index, "type"));
                 const char *name = idf.FindField(index, "name");
                 sprintf(Buffer, "RESOURCE\\TEXTS\\%s\\GOODS\\ISLANDS\\%s.nme", TradeGameLanguage(), name);
-                TWN_ReadFile(Buffer, nameText, 0x100);
+                TWN_ReadFile(Buffer, nameText, sizeof(nameText));
                 sprintf(Source, m_titleTxt, nameText);
                 m_editTitle->SetText(Source);
             }

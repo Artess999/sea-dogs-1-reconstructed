@@ -656,14 +656,14 @@ BOOL CMainMap::GetWar(long exist_layer, long x, long y, long first_nation, long 
         int layers[5];
         int nations[5];
         layerCount = 0;
-        for (layerIndex = 0; layerIndex < 5; ++layerIndex)
+        for (layerIndex = 0; layerIndex < (int)(sizeof(m_patterns) / sizeof(m_patterns[0])); ++layerIndex)
         {
             if (m_patterns[layerIndex][x][y] != 0)
                 ++layerCount;
         }
         if (layerCount <= 1)
             return 0;
-        for (layerIndex = 0; layerIndex < 5; ++layerIndex)
+        for (layerIndex = 0; layerIndex < (int)(sizeof(m_patterns) / sizeof(m_patterns[0])); ++layerIndex)
         {
             if (m_patterns[layerIndex][x][y] != 0 && m_patterns[layerIndex][x][y] != exist_layer)
             {

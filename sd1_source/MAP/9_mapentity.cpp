@@ -238,7 +238,7 @@ BOOL MAP::Init(void *__API)
                         g_scrollTexUp[i] = MapLoadImage(g_path->GetKey("Common", Buffer), ReturnedString);
                     }
                     memset(g_unk_10055888, 0, sizeof(g_unk_10055888));
-                    for (i = 0; i < 27; ++i)
+                    for (i = 0; i < (int)(sizeof(g_facesTex) / sizeof(g_facesTex[0])); ++i)
                     {
                         sprintf(Buffer, "FACES\\face%d.tga", i);
                         g_facesTex[i] = MapLoadImage(Buffer, g_emptyPath2);

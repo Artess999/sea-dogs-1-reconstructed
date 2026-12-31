@@ -42,7 +42,7 @@ int LCORE::ReadChunk(HANDLE hFile)
 {
     int nameLen;
     dword read;
-    char fileName[260];
+    char fileName[MAX_PATH];
     dword fileSize;
     void *buf;
     HANDLE h;
@@ -432,7 +432,7 @@ int LCORE::SaveGame(const char *file)
     h = CreateFileA(fileName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
     if (h == INVALID_HANDLE_VALUE)
         return 0;
-    ClearStringTail(m_prevLocation.m_name, 0x40);
+    ClearStringTail(m_prevLocation.m_name, sizeof(m_prevLocation.m_name));
     WriteFile(h, &m_prevLocation, sizeof(m_prevLocation), &written, 0);
     WriteFile(h, &m_playerCount, sizeof(m_playerCount), &written, 0);
     for (int i = 0; i < m_playerCount; ++i)
@@ -440,7 +440,7 @@ int LCORE::SaveGame(const char *file)
         p = m_players[i];
         WriteFile(h, &p, sizeof(p), &written, 0);
         char *name = m_players[i]->m_profile.m_name;
-        ClearStringTail(name, 0x20);
+        ClearStringTail(name, sizeof(m_players[i]->m_profile.m_name));
         WriteFile(h, name, sizeof(m_players[i]->m_profile.m_name), &written, 0);
     }
     for (int playerIndex = 0; playerIndex < m_playerCount; ++playerIndex)
@@ -452,7 +452,7 @@ int LCORE::SaveGame(const char *file)
             free(buf);
     }
     wsprintfA(ExistingFileName, "RESOURCE\\QUESTS\\*.qst");
-    ClearStringTail(ExistingFileName, 0x100);
+    ClearStringTail(ExistingFileName, sizeof(ExistingFileName));
     findHandle = FindFirstFileA(ExistingFileName, &findData);
     if (findHandle == INVALID_HANDLE_VALUE)
     {

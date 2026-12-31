@@ -105,7 +105,7 @@ BOOL SHIP::Init(void *apiPtr)
         IDF idf;
         if (idf.Open("resource\\worlds\\goods.idf"))
         {
-            char pathBuffer[260];
+            char pathBuffer[MAX_PATH];
             for (int goodsIndex = 0; goodsIndex < (int)(sizeof(m_goodsNames) / sizeof(m_goodsNames[0])); ++goodsIndex)
             {
                 const char *goodsName = idf.FindField(goodsIndex, "FileName");

@@ -4,6 +4,8 @@
 #include "d_types.h"
 #include "messages.h"
 
+#define DIALOG_RECORD_BYTES 2196
+
 struct MESSAGE_HEAD
 {
     dword id;

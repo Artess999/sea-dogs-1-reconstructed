@@ -7,7 +7,7 @@
 struct MENU_SAVE_ENTRY
 {
     int surface;
-    char name[0x104];
+    char name[MAX_PATH];
     char description[0x100];
     dword unk_208;
     FILETIME lastWrite;

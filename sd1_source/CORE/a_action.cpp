@@ -189,7 +189,7 @@ void CORE_ACTION::GetGoodsText(char *name, const char *key, char *out)
     if (!env)
         return;
 
-    char fileName[260];
+    char fileName[MAX_PATH];
     if (_strcmpi(name, "items") == 0)
     {
         wsprintfA(fileName, "resource\\worlds\\%s.idf", name);
@@ -254,7 +254,7 @@ int CORE_ACTION::RunAction(char *text)
             do
             {
                 moved = 0;
-                for (int i = 0; i < 5; ++i)
+                for (int i = 0; i < (int)(sizeof(g_tokenDelimiters) / sizeof(g_tokenDelimiters[0])); ++i)
                 {
                     if (*cur == g_tokenDelimiters[i])
                     {

@@ -451,8 +451,8 @@ int TACTICLOGIC::LoadShips()
     int playerLoaded;
     PLAYER **shipSlot;
 
-    memset(g_allShips, 0, sizeof(g_allShips[0]) * 8);
-    memset(g_allShips + 8, 0, sizeof(g_allShips[0]) * 8);
+    memset(g_allShips, 0, sizeof(g_allShips[0]) * TACTIC_SHIP_COUNT_PER_SIDE);
+    memset(g_allShips + TACTIC_SHIP_COUNT_PER_SIDE, 0, sizeof(g_allShips[0]) * TACTIC_SHIP_COUNT_PER_SIDE);
 
     playerLoaded = 0;
     i = 0;

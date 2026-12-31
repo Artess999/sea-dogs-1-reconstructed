@@ -20,6 +20,8 @@
 #include "ui_globals.h"
 #include "math_constants.h"
 
+#define TACTIC_SHIP_COUNT_PER_SIDE 8
+
 struct TACTIC_FORT
 {
     char name[0x40];
@@ -134,7 +136,7 @@ public:
     char m_selectedName[0x100];
     TACTIC_FORT m_forts[64];
     char m_nations[16][0x40];
-    char m_tacticName[0x104];
+    char m_tacticName[MAX_PATH];
     byte unk_85A8[0x14];
 };
 

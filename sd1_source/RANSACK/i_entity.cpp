@@ -129,7 +129,7 @@ BOOL RansackEntity::Init(void *api)
     g_activeScreen = -1;
     g_requestedScreen = 0;
 
-    for (int row = 0; row < 32; ++row)
+    for (int row = 0; row < (int)(sizeof(g_frameImages) / sizeof(g_frameImages[0])); ++row)
     {
         for (int col = 0; col < (int)(sizeof(g_frameImages[0]) / sizeof(g_frameImages[0][0])); ++col)
         {
@@ -138,9 +138,9 @@ BOOL RansackEntity::Init(void *api)
         }
     }
 
-    for (int decorRow = 0; decorRow < 10; ++decorRow)
+    for (int decorRow = 0; decorRow < (int)(sizeof(g_decorImages) / sizeof(g_decorImages[0])); ++decorRow)
     {
-        for (int decorCol = 0; decorCol < 7; ++decorCol)
+        for (int decorCol = 0; decorCol < (int)(sizeof(g_strLeft) / sizeof(g_strLeft[0])); ++decorCol)
         {
             sprintf(frameBuffer, "frames\\decor\\%s%d.tga", g_strLeft[decorCol], decorRow);
             g_decorImages[decorRow][decorCol] = (dword)RansackLoadImage(frameBuffer, g_emptyDecorPrefix);

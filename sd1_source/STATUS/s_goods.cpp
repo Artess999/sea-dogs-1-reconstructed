@@ -128,14 +128,14 @@ void CSGoods::Init()
         idf.Open("RESOURCE\\WORLDS\\goods.idf");
         m_goodCount = 0;
         int goodIndex = 0;
-        while (goodIndex < 32 && idf.FindField(goodIndex, "name"))
+        while (goodIndex < (int)(sizeof(m_goods) / sizeof(m_goods[0])) && idf.FindField(goodIndex, "name"))
         {
             const char *filename = idf.FindField(goodIndex, "filename");
             sprintf(Buffer, "RESOURCE\\TEXTS\\%s\\GOODS\\GOODS\\%s.txt", g_localeInfo->language, filename);
-            LoadTextFromFile(Buffer, m_goods[goodIndex].m_description, 0x200);
+            LoadTextFromFile(Buffer, m_goods[goodIndex].m_description, sizeof(m_goods[goodIndex].m_description));
 
             sprintf(Buffer, "RESOURCE\\TEXTS\\%s\\GOODS\\GOODS\\%s.nme", g_localeInfo->language, filename);
-            LoadTextFromFile(Buffer, m_goods[goodIndex].m_name, 0x40);
+            LoadTextFromFile(Buffer, m_goods[goodIndex].m_name, sizeof(m_goods[goodIndex].m_name));
 
             char textureName[256];
             sprintf(textureName, "GOODS\\GOODS\\%s138.tga", filename);
@@ -173,7 +173,8 @@ void CSGoods::Init()
         g_path->GetRectWithText("SGoods", "rect_1", &m_rect1, 0);
         STATUS_ScaleRect(&m_rect1);
 
-        for (int templateIndex = 0; templateIndex < 10; ++templateIndex)
+        for (int templateIndex = 0; templateIndex < (int)(sizeof(m_templates) / sizeof(m_templates[0]));
+             ++templateIndex)
         {
             sprintf(Buffer, "t_%dGoods", templateIndex);
             g_path->ResolveHashString(m_templates[templateIndex], Buffer);

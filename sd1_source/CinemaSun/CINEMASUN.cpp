@@ -282,9 +282,10 @@ void CINEMASUN::LoadWeatherIni()
     char *lineCursor;
     int lineIndex;
 
-    for (int presetSlot = 0; presetSlot < 25; ++presetSlot)
+    for (int presetSlot = 0; presetSlot < (int)(sizeof(m_presets) / sizeof(m_presets[0])); ++presetSlot)
     {
-        for (int textureIndex = 0; textureIndex < 4; ++textureIndex)
+        for (int textureIndex = 0;
+             textureIndex < (int)(sizeof(m_presets[0].m_textures) / sizeof(m_presets[0].m_textures[0])); ++textureIndex)
             strcpy(m_presets[presetSlot].m_textures[textureIndex], g_defaultTexture);
     }
 
@@ -357,7 +358,7 @@ void CINEMASUN::LoadWeatherIni()
             tokenBuffer[tokenLength - 1] = 0;
             SetFilePointer(fileHandle, -1, NULL, FILE_CURRENT);
 
-            for (currentKey = 0; currentKey < 31; ++currentKey)
+            for (currentKey = 0; currentKey < (int)(sizeof(keyNames) / sizeof(keyNames[0])); ++currentKey)
             {
                 if (lstrcmpiA(tokenBuffer, keyNames[currentKey]) == 0)
                     break;

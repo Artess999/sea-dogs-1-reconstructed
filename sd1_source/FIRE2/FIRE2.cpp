@@ -59,7 +59,7 @@ __declspec(dllexport) Entity *CreateEntity()
 
 BOOL FIRE2::Init(void *api)
 {
-    char textureName[260];
+    char textureName[MAX_PATH];
     bool variant;
 
     m_api = (VAPI *)api;

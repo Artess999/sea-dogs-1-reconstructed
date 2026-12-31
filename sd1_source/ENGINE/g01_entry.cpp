@@ -166,7 +166,7 @@ MCIERROR ENGINE_MCI_VIDEO::Play(const char *fileName)
     m_open.lpstrDeviceType = "avivideo";
     m_open.lpstrElementName = fileName;
     MCIERROR err = mciSendCommandA(0, MCI_OPEN, MCI_OPEN_TYPE | MCI_OPEN_ELEMENT, (DWORD_PTR)&m_open);
-    mciGetErrorStringA(err, m_errorText, 0x100);
+    mciGetErrorStringA(err, m_errorText, sizeof(m_errorText));
 
     m_device = m_open.wDeviceID;
     m_break.nVirtKey = 0x1B;
@@ -175,17 +175,17 @@ MCIERROR ENGINE_MCI_VIDEO::Play(const char *fileName)
 
     m_window.hWnd = m_hwnd;
     err = mciSendCommandA(m_device, MCI_WINDOW, MCI_ANIM_WINDOW_HWND, (DWORD_PTR)&m_window);
-    mciGetErrorStringA(err, m_errorText, 0x100);
+    mciGetErrorStringA(err, m_errorText, sizeof(m_errorText));
 
     RECT rect;
     GetWindowRect(m_hwnd, &rect);
     m_rect.rc = rect;
     err = mciSendCommandA(m_device, MCI_PUT, MCI_ANIM_RECT | MCI_ANIM_PUT_DESTINATION | MCI_WAIT, (DWORD_PTR)&m_rect);
-    mciGetErrorStringA(err, m_errorText, 0x100);
+    mciGetErrorStringA(err, m_errorText, sizeof(m_errorText));
 
     m_play.dwCallback = (DWORD_PTR)m_hwnd;
     err = mciSendCommandA(m_device, MCI_PLAY, MCI_NOTIFY, (DWORD_PTR)&m_play);
-    mciGetErrorStringA(err, m_errorText, 0x100);
+    mciGetErrorStringA(err, m_errorText, sizeof(m_errorText));
     return err;
 }
 

@@ -133,7 +133,7 @@ public:
     int FindTag(int start, char tag, char **out);
     int SetState(char *pathName, const char *nodeName, int state);
 
-    char m_fileName[260];
+    char m_fileName[MAX_PATH];
     char *m_origData;
     char *m_editData;
     dword m_dataSize;
@@ -167,9 +167,9 @@ public:
     char m_recCommand[0x40];
     char m_recNext[0x80];
     int m_currentRecord;
-    char m_basePath[260];
-    char m_fileName[260];
-    char m_fullPath[260];
+    char m_basePath[MAX_PATH];
+    char m_fileName[MAX_PATH];
+    char m_fullPath[MAX_PATH];
     int m_isOpen;
     void *m_buffer;
     int m_bufferCap;
@@ -224,7 +224,7 @@ extern dword g_marqueStates[5];
 extern char g_goodsNames[128][32];
 extern char g_itemNames[128][32];
 extern char ExistingFileName[256];
-extern char NewFileName[260];
+extern char NewFileName[MAX_PATH];
 
 struct CORE_ISLAND_RECORD
 {

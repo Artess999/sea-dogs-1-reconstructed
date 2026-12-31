@@ -75,7 +75,7 @@ BOOL CINEMA::Init(void *api)
     m_effectState = CINEMA_EFFECT_NONE;
     m_keepResources = 0;
 
-    for (int idIndex = 0; idIndex < 32; ++idIndex)
+    for (int idIndex = 0; idIndex < (int)(sizeof(m_ids) / sizeof(m_ids[0])); ++idIndex)
         m_ids[idIndex] = -1;
 
     int entityCount = (int)m_api->GetCameraCount();

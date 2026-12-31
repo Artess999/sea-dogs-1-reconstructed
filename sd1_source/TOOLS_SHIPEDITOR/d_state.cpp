@@ -67,13 +67,13 @@ int PLAYER::GetGoodsCount(const char *name)
         return 0;
 
     int itemIndex = 0;
-    while (itemIndex < 128)
+    while (itemIndex < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
     {
         if (!(m_goodsNames[itemIndex]))
             return 0;
         if (_strcmpi(name, m_goodsNames[itemIndex]) == 0)
         {
-            if (itemIndex >= 0 && itemIndex < 128)
+            if (itemIndex >= 0 && itemIndex < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
                 return m_ship.m_goods[itemIndex];
             return 0;
         }
@@ -88,13 +88,13 @@ int PLAYER::AddGoodsCount(const char *name, int delta)
         return 0;
 
     int itemIndex = 0;
-    while (itemIndex < 128)
+    while (itemIndex < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
     {
         if (!(m_goodsNames[itemIndex]))
             return 0;
         if (_strcmpi(name, m_goodsNames[itemIndex]) == 0)
         {
-            if (itemIndex >= 0 && itemIndex < 128)
+            if (itemIndex >= 0 && itemIndex < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
             {
                 m_ship.m_goods[itemIndex] += delta;
                 if (m_profile.m_items[itemIndex] < 0)

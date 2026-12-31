@@ -516,7 +516,7 @@ int LAND_SECTOR::LoadLocatinFile(char *name)
         }
 
         int loopIndex = 0;
-        while (loopIndex < 70)
+        while (loopIndex < (int)(sizeof(m_locations) / sizeof(m_locations[0])))
         {
             m_locations[loopIndex].player = 0;
             ++loopIndex;

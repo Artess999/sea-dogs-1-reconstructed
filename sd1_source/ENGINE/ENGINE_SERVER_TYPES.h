@@ -425,8 +425,8 @@ struct ENGINE_FONT_DATA
     int m_glyphCount;
     ENGINE_GLYPH_BOUNDS m_glyphs[256];
     byte m_charMap[256];
-    char m_fontName[260];
-    char m_fileName[260];
+    char m_fontName[MAX_PATH];
+    char m_fileName[MAX_PATH];
     int m_textureHandle;
     int m_refCount;
     int m_fontHeight;

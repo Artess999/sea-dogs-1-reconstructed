@@ -673,7 +673,7 @@ int LCORE::AdvanceStoryLine(long sl_index)
             return 0;
         CORE_Trace(this, "Check Ok");
         int cur = m_scripts[sl_index]->GetCurrentRecord();
-        char name[260];
+        char name[MAX_PATH];
         name[0] = 0;
         if (cur < (int)m_scripts[sl_index]->m_recordCount)
             strcpy(name, m_scripts[sl_index]->m_recNext);

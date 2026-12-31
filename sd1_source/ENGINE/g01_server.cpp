@@ -14,7 +14,8 @@ CSOUND::CSOUND()
 {
     for (int i = 0; i < (int)(sizeof(m_sounds) / sizeof(m_sounds[0])); ++i)
     {
-        VectorConstruct(&m_sounds[i].m_subs[0], 0x18, 0x10, SoundVoiceConstruct);
+        VectorConstruct(&m_sounds[i].m_subs[0], sizeof(SOUND_VOICE),
+                        (int)(sizeof(m_sounds[i].m_subs) / sizeof(m_sounds[i].m_subs[0])), SoundVoiceConstruct);
     }
 
     m_dsound = 0;

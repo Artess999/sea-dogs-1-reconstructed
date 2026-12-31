@@ -155,7 +155,7 @@ int PLAYER::FindChild(PLAYER *child)
             return result;
         ++result;
         ++p;
-    } while (result < 8);
+    } while (result < (int)(sizeof(m_children) / sizeof(m_children[0])));
     return -1;
 }
 
@@ -187,9 +187,9 @@ int PLAYER::RemoveChild(PLAYER *child)
     {
         if (m_children[idx] == child)
         {
-            for (; idx < 7; ++idx)
+            for (; idx < (int)(sizeof(m_children) / sizeof(m_children[0])) - 1; ++idx)
                 m_children[idx] = m_children[idx + 1];
-            m_children[7] = 0;
+            m_children[(int)(sizeof(m_children) / sizeof(m_children[0])) - 1] = 0;
             return 0;
         }
         ++idx;

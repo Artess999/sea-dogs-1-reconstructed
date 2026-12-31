@@ -6,6 +6,11 @@
 #include <stddef.h>
 #include "g07_geometry.h"
 
+enum
+{
+    BSP_SPLIT_OUTPUT_PER_SIDE = 2
+};
+
 struct GeometryFileHeader
 {
     dword m_version;
@@ -226,8 +231,10 @@ BspNode *BspBuildNode::Build(GeometryTriangle **triangles, int count)
     m_record = record;
 
     g_bspIdWrite = &record->m_ids[0];
-    m_frontTriangles = static_cast<GeometryTriangle **>(::operator new(8 * count));
-    m_backTriangles = static_cast<GeometryTriangle **>(::operator new(8 * count));
+    m_frontTriangles = static_cast<GeometryTriangle **>(
+        ::operator new(sizeof(GeometryTriangle *) * BSP_SPLIT_OUTPUT_PER_SIDE * count));
+    m_backTriangles = static_cast<GeometryTriangle **>(
+        ::operator new(sizeof(GeometryTriangle *) * BSP_SPLIT_OUTPUT_PER_SIDE * count));
     m_backCount = 0;
     *g_bspIdWrite = g_planeTriangle.m_id;
     ++g_bspIdWrite;

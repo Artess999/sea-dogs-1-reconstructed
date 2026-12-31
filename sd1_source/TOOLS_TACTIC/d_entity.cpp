@@ -296,7 +296,7 @@ void TACTIC::BuildSaveBlock()
     m_save.enemyY = m_enemyY;
     m_save.enemyAngle = m_enemyAngle;
 
-    for (int shipIndex = 0; shipIndex < 8; ++shipIndex)
+    for (int shipIndex = 0; shipIndex < TACTIC_SHIP_COUNT_PER_SIDE; ++shipIndex)
     {
         strcpy(m_save.ourNames[shipIndex], m_ourShipNames[shipIndex]);
         strcpy(m_save.enemyNames[shipIndex], m_enemyShipNames[shipIndex]);
@@ -383,7 +383,7 @@ void TACTIC::LoadTactic(const char *name)
     m_enemyY = m_save.enemyY;
     m_enemyAngle = m_save.enemyAngle;
 
-    for (int shipIndex = 0; shipIndex < 8; ++shipIndex)
+    for (int shipIndex = 0; shipIndex < TACTIC_SHIP_COUNT_PER_SIDE; ++shipIndex)
     {
         strcpy(m_ourShipNames[shipIndex], m_save.ourNames[shipIndex]);
         strcpy(m_enemyShipNames[shipIndex], m_save.enemyNames[shipIndex]);
@@ -408,7 +408,7 @@ void TACTIC::RefreshShipMenus()
     int shipIndex;
 
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_CLEAR_LIST, m_ourMenu, -1, 0);
-    for (shipIndex = 0; shipIndex < 8; ++shipIndex)
+    for (shipIndex = 0; shipIndex < TACTIC_SHIP_COUNT_PER_SIDE; ++shipIndex)
     {
         const char *shipName = m_ourShipNames[shipIndex];
         const char *text = strlen(shipName) ? shipName : " ";
@@ -418,7 +418,7 @@ void TACTIC::RefreshShipMenus()
     }
 
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_CLEAR_LIST, m_enemyMenu, -1, 0);
-    for (shipIndex = 0; shipIndex < 8; ++shipIndex)
+    for (shipIndex = 0; shipIndex < TACTIC_SHIP_COUNT_PER_SIDE; ++shipIndex)
     {
         const char *shipName = m_enemyShipNames[shipIndex];
         const char *text = strlen(shipName) ? shipName : " ";

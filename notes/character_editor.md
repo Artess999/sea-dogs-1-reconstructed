@@ -128,7 +128,7 @@ reference address order). Headers are `CHARACTER_EDITOR.h` and the generated
   `SaveCharacter`.
 - Key layouts in `CHARACTER_EDITOR.h`:
   - `CHARACTER_EDITOR : Entity` (0x1880 bytes): VAPI at `+0x084`, extra
-    handle at `+0x088`, world service at `+0x08C`, `m_name[0x104]` at
+    handle at `+0x088`, world service at `+0x08C`, `m_name[MAX_PATH]` at
     `+0x090`, menu/list/model handles at `+0x194..+0x19C`, 21-entry handle
     arrays at `+0x1A0/+0x1F4/+0x248`, `m_values[21][0x104]` at `+0x29C`,
     right-list/widget handles and `m_values` page state through `+0x1838`.

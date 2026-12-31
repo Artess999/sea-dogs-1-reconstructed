@@ -73,7 +73,7 @@ void WS_SLIDER::BuildBox(RECT_F rect, RECT_F uv, WS_BOX *out)
 {
     memset(out, 0, sizeof(WS_BOX));
 
-    for (int faceIndex = 0; faceIndex < 6; ++faceIndex)
+    for (int faceIndex = 0; faceIndex < (int)(sizeof(out->face) / sizeof(out->face[0])); ++faceIndex)
     {
         out->face[faceIndex].color = 0x00FFFFFF;
         out->face[faceIndex].back = 0xFF000000;

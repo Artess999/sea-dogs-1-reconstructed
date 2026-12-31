@@ -79,7 +79,7 @@ public:
     int m_targetScanTimer;
     int m_targetsUpdateTimer;
     char m_mapName[0x40];
-    char m_mapPath[0x104];
+    char m_mapPath[MAX_PATH];
     byte m_mapGrid[NAVIGATOR_MAP_GRID_SIZE][NAVIGATOR_MAP_GRID_SIZE];
     float m_worldScale;
     int m_islandEntityId;

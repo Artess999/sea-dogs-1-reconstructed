@@ -92,13 +92,13 @@ BOOL NAVIGATOR::Init(void *api)
             m_map.m_coordinator = (COORDINATOR *)m_api->GetEntity(id);
     }
     m_api->GetScreenSize(&m_ui.m_width);
-    memset(&m_map.m_viewBase, 0, sizeof(float) * 4);
+    memset(&m_map.m_viewBase, 0, sizeof(m_map.m_viewBase));
     m_map.m_viewBase.right = 64.0f;
     m_map.m_viewBase.bottom = 64.0f;
     m_ui.m_uiScale = (float)m_ui.m_width * 0.0009765625f;
     srand(GetTickCount());
     m_map.m_scale = 256.0f / m_map.m_viewBase.right;
-    memset(&m_map.m_viewVelX, 0, sizeof(float) * 4);
+    memset(&m_map.m_viewVelX, 0, sizeof(NAV_QUAD_BASE));
     m_map.m_worldToMapScaleY = 0.0f;
     float viewVelY = m_map.m_viewBase.right * 5.0f;
     m_map.m_viewVelY = viewVelY * 0.01f;
@@ -521,7 +521,7 @@ BOOL NAVIGATOR::Init(void *api)
     m_map.m_trackedTargetId = -1;
     wsprintfA(m_map.m_speedText, "unknown");
     m_map.m_font = m_api->LoadFontPage("arial", 8, 0);
-    memset(&m_ui.m_camX, 0, sizeof(float) * 3);
+    memset(&m_ui.m_camX, 0, sizeof(m_ui.m_camPos));
     return 1;
 }
 

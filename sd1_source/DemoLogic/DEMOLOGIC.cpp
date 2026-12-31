@@ -52,14 +52,14 @@ BOOL DEMOLOGIC::Init(void *api)
     m_api->SetWatcher(1, m_id, 0);
     m_flags = 1;
 
-    for (int index = 0; index < 32; index++)
+    for (int index = 0; index < (int)(sizeof(m_ships) / sizeof(m_ships[0])); index++)
     {
         m_ships[index] = 0;
         m_shipIds[index] = -1;
     }
-    for (index = 0; index < 16; index++)
+    for (index = 0; index < (int)(sizeof(m_islandIds) / sizeof(m_islandIds[0])); index++)
         m_islandIds[index] = -1;
-    for (index = 0; index < 32; index++)
+    for (index = 0; index < (int)(sizeof(m_modelIds) / sizeof(m_modelIds[0])); index++)
         m_modelIds[index] = -1;
 
     m_modelCount = 0;

@@ -121,17 +121,17 @@ BOOL TOWN::Init(void *apiArg)
     g_screenWindows[1] = g_tradeWindow;
     g_screenWindows[2] = g_shipyardWindow;
 
-    for (int row = 0; row < 32; ++row)
+    for (int row = 0; row < (int)(sizeof(g_frameImages) / sizeof(g_frameImages[0])); ++row)
     {
-        for (int col = 0; col < 8; ++col)
+        for (int col = 0; col < (int)(sizeof(g_frameLineNames) / sizeof(g_frameLineNames[0])); ++col)
         {
             sprintf(framePath, "frames\\%s%d.tga", g_frameLineNames[col], row);
             g_frameImages[row][col] = (dword)TWN_LoadImage(framePath, g_emptyFramePrefix);
         }
     }
-    for (int decorRow = 0; decorRow < 10; ++decorRow)
+    for (int decorRow = 0; decorRow < (int)(sizeof(g_decorImages) / sizeof(g_decorImages[0])); ++decorRow)
     {
-        for (int decorCol = 0; decorCol < 7; ++decorCol)
+        for (int decorCol = 0; decorCol < (int)(sizeof(g_strDecorNames) / sizeof(g_strDecorNames[0])); ++decorCol)
         {
             sprintf(framePath, "frames\\decor\\%s%d.tga", g_strDecorNames[decorCol], decorRow);
             g_decorImages[decorRow][decorCol] = (dword)TWN_LoadImage(framePath, g_emptyDecorPrefix);

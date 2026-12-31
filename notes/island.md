@@ -96,7 +96,7 @@ and **6 VTABLE** markers.
   +0x140 value[6]`.
 - `ISLAND : ISLAND_BASE` (0x3a0 bytes): `+0x158 VAPI*, +0x15c SERVICE*
   (render/context 2), +0x160 SERVICE* (context 3), +0x168 island id,
-  +0x16c ISLAND_PATH*, +0x170 models dir[0x100], +0x270 models id[0x104],
+  +0x16c ISLAND_PATH*, +0x170 models dir[0x100], +0x270 models id[MAX_PATH],
   +0x374 ISLAND_MODEL*, +0x378 count, +0x37c main model id, +0x380=1000,
   +0x384..38c range block, +0x390 special, +0x394 event-3013 context,
   +0x398 owned ISLAND_FORT_DATA*, +0x39c fort index`.

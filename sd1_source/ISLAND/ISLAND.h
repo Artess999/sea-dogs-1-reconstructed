@@ -113,7 +113,7 @@ public:
     long m_islandId;
     LOCALIZED_PATH *m_path;
     char m_modelsDir[0x100];
-    char m_modelsID[0x104];
+    char m_modelsID[MAX_PATH];
     ISLAND_MODEL *m_models;
     int m_modelCount;
     long m_mainModelId;

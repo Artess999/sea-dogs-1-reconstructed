@@ -302,7 +302,7 @@ int CHARACTER_EDITOR::BuildFields(int update)
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_bg, m_id, "l", 3);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_bg, m_id, "s", sizeof(RECT_F), &rect);
 
-    char buf[260];
+    char buf[MAX_PATH];
     if (m_values[5][0])
     {
         wsprintfA(buf, "%s", m_values[5]);
@@ -489,7 +489,7 @@ int CHARACTER_EDITOR::BuildDialogList(const char *group, const char *filter)
     char FileName[256];
     int nameLength = strlen(m_values[1]);
     wsprintfA(FileName, "RESOURCE\\DIALOGS\\%s_*.d", m_values[1]);
-    char suffix[260];
+    char suffix[MAX_PATH];
     char *itemText = suffix + nameLength + 1;
 
     WIN32_FIND_DATAA findData;

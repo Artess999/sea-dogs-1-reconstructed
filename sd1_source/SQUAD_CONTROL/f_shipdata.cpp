@@ -31,7 +31,7 @@ int SQC_SHIP_DATA::Init(PLAYER *ship, SERVICE *service, VAPI *api)
         return 0;
 
     m_class[0] = 0;
-    char buf[260];
+    char buf[MAX_PATH];
     RECT rc;
     memset(&rc, 0, sizeof(rc));
     rc.right = 64;

@@ -306,7 +306,7 @@ void WS_BACKGROUND::QuadInit()
 {
     memset(m_quad, 0, sizeof(m_quad));
 
-    for (int b = 0; b < 8; ++b)
+    for (int b = 0; b < (int)(sizeof(m_quad) / sizeof(m_quad[0])); ++b)
     {
         for (int i = 0; i < (int)(sizeof(m_quad[0]) / sizeof(m_quad[0][0])); ++i)
         {
@@ -526,7 +526,7 @@ void WS_BACKGROUND::DrawQuads()
     m_service->SetRenderState(RENDER_STATE_TEXTUREMIN, RENDER_FILTER_NEAREST);
     m_service->SetRenderState(RENDER_STATE_TEXTUREMAG, RENDER_FILTER_NEAREST);
 
-    for (int band = 0; band < 8; ++band)
+    for (int band = 0; band < (int)(sizeof(m_quad) / sizeof(m_quad[0])); ++band)
     {
         m_service->DrawProjectedTriangles((dword)&m_quad[band][0], m_border);
         m_service->DrawProjectedTriangles((dword)&m_quad[band][3], m_border);

@@ -72,7 +72,7 @@ void KeyControlsWindow::Create()
     char Buffer[256];
     int i = 0;
     MENU_UI_SLOT *title = &m_titles[0];
-    while (i < 0x40)
+    while (i < MENU_TITLE_SLOT_CAPACITY)
     {
         sprintf(Buffer, "title%d", i);
         if (!ParseTextFormatSlot("KeyControls", Buffer, m_backgroundSurface, title))
@@ -104,7 +104,7 @@ void KeyControlsWindow::BuildControls()
     memset(m_groups, 0, sizeof(m_groups));
     for (int gi = 0; gi < (int)(sizeof(m_groups) / sizeof(m_groups[0])); ++gi)
     {
-        for (int ji = 0; ji < 48; ++ji)
+        for (int ji = 0; ji < (int)(sizeof(m_groups[gi].items) / sizeof(m_groups[gi].items[0])); ++ji)
             m_groups[gi].items[ji].keyIndex = -1;
     }
 
@@ -510,7 +510,7 @@ int KeyControlsWindow::Input(int msg, int wParam, int lParam)
                         int item = m_selectedItem + 1;
                         while (group < (int)(sizeof(m_groups) / sizeof(m_groups[0])))
                         {
-                            while (item < 48)
+                            while (item < (int)(sizeof(m_groups[group].items) / sizeof(m_groups[group].items[0])))
                             {
                                 if (m_groups[group].items[item].keyIndex >= 0)
                                 {

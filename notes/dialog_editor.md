@@ -67,7 +67,7 @@ reproduced, which is the bulk of the `.data`/`.rdata` size difference.
 +0x0A0  long   m_terminal    dialog_terminal handle, init -1
 +0x0A4  long   m_A4          init -1 (unused)
 +0x0A8  long   m_A8          init -1 (unused)
-+0x0B4  char   m_file[0x104] current dialog file / name
++0x0B4  char   m_file[MAX_PATH] current dialog file / name
 +0x1B8  0x208 untyped pad
 +0x3C0  char   m_name1[0x104] "Capitan Jack"
 +0x4C4  char   m_name2[0x104] "Overlord", then first byte cleared to 0

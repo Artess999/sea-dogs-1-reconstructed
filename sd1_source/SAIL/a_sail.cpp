@@ -41,11 +41,13 @@ int PLAYER::GetGoods(const char *name)
 {
     if (m_goodsNames)
     {
-        for (int itemIndex = 0; itemIndex < 128 && m_goodsNames[itemIndex]; ++itemIndex)
+        for (int itemIndex = 0;
+             itemIndex < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])) && m_goodsNames[itemIndex];
+             ++itemIndex)
         {
             if (_strcmpi(name, m_goodsNames[itemIndex]) == 0)
             {
-                if (itemIndex < 0 || itemIndex >= 128)
+                if (itemIndex < 0 || itemIndex >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
                     return 0;
                 return m_ship.m_goods[itemIndex];
             }
@@ -58,11 +60,13 @@ int PLAYER::ConsumeItem(const char *name, int count)
 {
     if (m_goodsNames)
     {
-        for (int itemIndex = 0; itemIndex < 128 && m_goodsNames[itemIndex]; ++itemIndex)
+        for (int itemIndex = 0;
+             itemIndex < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])) && m_goodsNames[itemIndex];
+             ++itemIndex)
         {
             if (_strcmpi(name, m_goodsNames[itemIndex]) == 0)
             {
-                if (itemIndex < 0 || itemIndex >= 128)
+                if (itemIndex < 0 || itemIndex >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
                     return 0;
                 int stock = m_ship.m_goods[itemIndex];
                 if (stock >= count)
@@ -443,7 +447,7 @@ long SAIL::ProcessMessage(LPBYTE pData)
                             m_cloth->Block(faceIndex);
                         ++faceIndex;
                         savedMask >>= 1;
-                    } while (faceIndex < 0x20);
+                    } while (faceIndex < SAIL_MESH_LOD0_FACE_COUNT);
                     if (playerObj->m_rig.m_curRig < 0.0f)
                         playerObj->m_rig.m_curRig = 0.0f;
                     float clothValue;
@@ -487,12 +491,12 @@ long SAIL::ProcessMessage(LPBYTE pData)
             m_flags = 0x59;
             m_handle = (long)&m_cloth->m_active;
             unsigned int matrixIndex;
-            for (matrixIndex = 0; matrixIndex < 16; ++matrixIndex)
+            for (matrixIndex = 0; matrixIndex < (int)(sizeof(m_matrix.m) / sizeof(m_matrix.m[0])); ++matrixIndex)
             {
                 if (m_matrix.m[matrixIndex] != 0.0f)
                     break;
             }
-            if (matrixIndex >= 16)
+            if (matrixIndex >= (int)(sizeof(m_matrix.m) / sizeof(m_matrix.m[0])))
                 m_renderService->UpdateEntityTransform(m_id);
             m_wearAccum = 0.0;
             return 1;

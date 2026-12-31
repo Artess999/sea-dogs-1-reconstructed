@@ -723,7 +723,8 @@ dword CSOUND::LoadConfig()
         {
             strcpy(m_musicEntries[i].m_name, buffer);
             wsprintfA(multiByte, "Resource\\Music\\%s.mp3", &buffer[strlen(buffer) + 1]);
-            MultiByteToWideChar(0, 0, multiByte, -1, m_musicEntries[i].m_wzFileName, 260);
+            MultiByteToWideChar(0, 0, multiByte, -1, m_musicEntries[i].m_wzFileName,
+                                sizeof(m_musicEntries[i].m_wzFileName) / sizeof(m_musicEntries[i].m_wzFileName[0]));
             m_musicCount = i + 1;
         }
     }
