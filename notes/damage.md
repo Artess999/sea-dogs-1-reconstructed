@@ -13,7 +13,7 @@ makes VC6 place the `push edi` save before the `DAMAGE_BASE` constructor call.
 (squared length then `sqrt`), the direct duplicate `.v` writes without a
 temporary, the single pre-loop loop-index zero store, and the `/Od`
 name-hash bucket slot layout for all 28 locals (`ty` at `-0x14` through
-`object` at `-0xF8`, `queryBuf` at `-0xB0..-0x34`). `RestoreStain` matches exactly: the `/Od` name-hash frame slots,
+`damageModelPointer` at `-0xF8`, `queryBuf` at `-0xB0..-0x34`). `RestoreStain` matches exactly: the `/Od` name-hash frame slots,
 merged reference slot reuse (`lenA` and the total/stain accumulator), `vv`
 removal, and the `aSize * tx` common subexpression in the `t` formula reproduce
 the reference `fst`/`fxch` sequence and all 263 instructions. `f4` matches the
@@ -191,7 +191,7 @@ Module data:
    using `for (; segIdx < sobj; ++segIdx)` with only the pre-loop zero store,
    and choosing semantic local names whose CV6 `/Od` name-hash buckets
    (`ident_key & 0xf`) place all 28 locals in the reference frame slots
-   (`ty -0x14` through `object -0xF8`, `queryBuf -0xB0..-0x34`; declaring
+   (`ty -0x14` through `damageModelPointer -0xF8`, `queryBuf -0xB0..-0x34`; declaring
    them bottom-to-top resolves same-bucket order). All calls, segment checks,
    query, three `CopyVertex` calls, random duration/inverse,
    matrix/Gram-Schmidt/UV math, `MoveByNormal`, state/owner save and counters

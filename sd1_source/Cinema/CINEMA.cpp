@@ -378,40 +378,40 @@ struct CINEMA_DISPATCH_LOCALS
     char path[256];
 };
 
-void CINEMA::Dispatch(dword eventType, const void *data)
+void CINEMA::Dispatch(dword eventType, const void *eventData)
 {
     CINEMA_DISPATCH_LOCALS local;
 
     switch (eventType)
     {
         case CINEMA_EVENT_LOAD_MODEL:
-            if (!data)
+            if (!eventData)
                 break;
             memset(local.path, 0, sizeof(local.path));
             strcpy(local.path, "Resource\\Desc\\");
-            strcat(local.path, (const char *)data);
+            strcat(local.path, (const char *)eventData);
             if (!strrchr(local.path, '.'))
                 strcat(local.path, ".ani");
             CreateFrameA(local.path);
             break;
 
         case CINEMA_EVENT_CREATE_FRAME_B:
-            if (!data)
+            if (!eventData)
                 break;
             memset(local.path, 0, sizeof(local.path));
             strcpy(local.path, "Resource\\Desc\\");
-            strcat(local.path, (const char *)data);
+            strcat(local.path, (const char *)eventData);
             if (!strrchr(local.path, '.'))
                 strcat(local.path, ".ani");
             CreateFrameB(local.path);
             break;
 
         case CINEMA_EVENT_CREATE_FRAME_C:
-            if (!data)
+            if (!eventData)
                 break;
             memset(local.path, 0, sizeof(local.path));
             strcpy(local.path, "Resource\\Desc\\");
-            strcat(local.path, (const char *)data);
+            strcat(local.path, (const char *)eventData);
             if (!strrchr(local.path, '.'))
                 strcat(local.path, ".ani");
             CreateFrameC(local.path);
@@ -419,7 +419,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
 
         case CINEMA_EVENT_SET_VIEW_MODE:
         {
-            const CINEMA_INT_PAYLOAD *modePayload = (const CINEMA_INT_PAYLOAD *)data;
+            const CINEMA_INT_PAYLOAD *modePayload = (const CINEMA_INT_PAYLOAD *)eventData;
             switch (modePayload->value)
             {
                 case CINEMA_VIEW_MODE_SWITCH_VIEW:
@@ -792,10 +792,10 @@ void CINEMA_FRAME::OpenFile(const char *FileName)
     file.close();
 }
 
-void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *data, int count)
+void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *recordCursor, int count)
 {
     CINEMA_RECORD *record;
-    CINEMA_RECORD *startRecord = data;
+    CINEMA_RECORD *startRecord = recordCursor;
     CINEMA_RECORD *destRecord;
     byte *payload;
     int totalSize = 0;
@@ -804,16 +804,16 @@ void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *data, int count)
 
     for (int i = count; i > 0; --i)
     {
-        record = data;
-        data = record->AfterHeader();
+        record = recordCursor;
+        recordCursor = record->AfterHeader();
         if (record->size == 0)
         {
             payload = 0;
         }
         else
         {
-            payload = data->Bytes();
-            data = data->Advance(record->size);
+            payload = recordCursor->Bytes();
+            recordCursor = recordCursor->Advance(record->size);
         }
         if (record->time == 0)
         {
@@ -831,19 +831,19 @@ void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *data, int count)
     memset(m_records, 0, totalSize);
 
     destRecord = m_records;
-    data = startRecord;
+    recordCursor = startRecord;
     for (int j = count; j > 0; --j)
     {
-        record = data;
-        data = record->AfterHeader();
+        record = recordCursor;
+        recordCursor = record->AfterHeader();
         if (record->size == 0)
         {
             payload = 0;
         }
         else
         {
-            payload = data->Bytes();
-            data = data->Advance(record->size);
+            payload = recordCursor->Bytes();
+            recordCursor = recordCursor->Advance(record->size);
         }
         if (record->time != 0)
         {
@@ -1011,8 +1011,8 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
         case CINEMA_EVENT_CREATE_FLAG:
         {
             dword flagId = m_api->CreateEntityDefault("flag", 10, 0);
-            GAME_ENTITY *flag = (GAME_ENTITY *)m_api->GetEntity(flagId);
-            if (!flag)
+            GAME_ENTITY *flagEntity = (GAME_ENTITY *)m_api->GetEntity(flagId);
+            if (!flagEntity)
                 return 0;
             const CINEMA_CREATE_FLAG_PAYLOAD *flagPayload = (const CINEMA_CREATE_FLAG_PAYLOAD *)payload;
             dword texture = m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_TEXTURE, flagPayload->name);
@@ -1029,14 +1029,14 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
                                 (double)flagPayload->m_angleOffset.floatValue);
             if (flagPayload->linkTargetId < 0)
             {
-                flag->m_pos.x = flagPayload->position.x;
-                flag->m_pos.y = flagPayload->position.y;
-                flag->m_pos.z = flagPayload->position.z;
-                flag->m_radius *= 10.0f;
+                flagEntity->m_pos.x = flagPayload->position.x;
+                flagEntity->m_pos.y = flagPayload->position.y;
+                flagEntity->m_pos.z = flagPayload->position.z;
+                flagEntity->m_radius *= 10.0f;
             }
             else
             {
-                flag->m_radius *= 30.0f;
+                flagEntity->m_radius *= 30.0f;
                 dword linkerId = m_api->CreateEntityDefault("Linker", 9, 0);
                 m_api->Send_Message(MSG_ENGINE_SET_DATA, linkerId, 0, "llfff", m_modelIdA,
                                     (dword)flagPayload->linkTargetId, (double)flagPayload->position.x,

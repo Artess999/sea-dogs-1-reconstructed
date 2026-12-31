@@ -47,17 +47,17 @@ public:
         m_used += sizeof(value);
     }
 
-    void AppendBytes(const void *data, dword length)
+    void AppendBytes(const void *sourceBytes, dword length)
     {
-        memcpy(m_buffer + m_used, data, length);
+        memcpy(m_buffer + m_used, sourceBytes, length);
         m_used += length;
     }
 
     dword ReadDword(dword offset) const
     {
-        dword value;
-        memcpy(&value, m_buffer + offset, sizeof(value));
-        return value;
+        dword storedDword;
+        memcpy(&storedDword, m_buffer + offset, sizeof(storedDword));
+        return storedDword;
     }
 
     int BuildEdit();

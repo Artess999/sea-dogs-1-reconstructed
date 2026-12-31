@@ -199,12 +199,12 @@ dword SERVER::ProcessSystemMessages_Direct(DWORD Msg, DWORD wParam, DWORD lParam
 
                 default:
                 {
-                    int idx = (int)g_typedCharCount;
-                    if (idx < 0 || idx >= 0x3F)
-                        idx = 0;
-                    g_typedBuffer[idx] = (char)wParam;
-                    g_typedBuffer[idx + 1] = 0;
-                    g_typedCharCount = idx + 1;
+                    int charIndex = (int)g_typedCharCount;
+                    if (charIndex < 0 || charIndex >= 0x3F)
+                        charIndex = 0;
+                    g_typedBuffer[charIndex] = (char)wParam;
+                    g_typedBuffer[charIndex + 1] = 0;
+                    g_typedCharCount = charIndex + 1;
                     if (_strcmpi(g_typedBuffer, "beyond the limit") == 0)
                     {
                         g_cheatFlag = 1;

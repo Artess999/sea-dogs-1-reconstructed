@@ -7,7 +7,7 @@ void __fastcall SetResultContext(VAPI *api, dword owner)
     g_resultOwner = owner;
 }
 
-int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, const char *text, int param)
+int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, const char *text, int flags)
 {
     RECT_F rect;
     float scaled;
@@ -30,7 +30,7 @@ int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, c
     int handle = (int)g_widgetApi->CreateEntityDefault("ws_button", id, 0);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_NOTIFY_TARGET, handle, -1, "ll", g_resultOwner,
                                         g_widgetApi);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_FLAGS, handle, -1, "l", param);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_FLAGS, handle, -1, "l", flags);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, handle, -1, "s", sizeof(RECT_F), &rect);
     if (text)
         (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_STRING, handle, -1, "s", strlen(text) + 1,
@@ -38,7 +38,7 @@ int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, c
     return handle;
 }
 
-int __fastcall CreateEditControl(int id, float x, float y, float w, float h, const char *text, int param)
+int __fastcall CreateEditControl(int id, float x, float y, float w, float h, const char *text, int flags)
 {
     RECT_F rect;
     float scaled;
@@ -61,7 +61,7 @@ int __fastcall CreateEditControl(int id, float x, float y, float w, float h, con
     int handle = (int)g_widgetApi->CreateEntityDefault("ws_editstring", id, 0);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_NOTIFY_TARGET, handle, -1, "ll", g_resultOwner,
                                         g_widgetApi);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_FLAGS, handle, -1, "l", param);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_FLAGS, handle, -1, "l", flags);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, handle, -1, "s", sizeof(RECT_F), &rect);
     if (text)
         (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_STRING, handle, -1, "s", strlen(text) + 1,

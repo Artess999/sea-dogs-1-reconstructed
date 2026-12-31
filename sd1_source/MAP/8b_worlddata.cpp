@@ -24,10 +24,10 @@ static __inline void MapSetString(char *dst, const char *src)
 __inline const char *WORLD_DATA::GetField(int index, const char *name)
 {
     strcpy(m_scratch, g_defaultFieldValue);
-    const char *value = m_idf.FindField(index, (char *)name);
-    if (!value)
+    const char *fieldValue = m_idf.FindField(index, (char *)name);
+    if (!fieldValue)
         return m_scratch;
-    return value;
+    return fieldValue;
 }
 
 int WORLD_DATA::LoadShips()
@@ -114,13 +114,13 @@ int WORLD_DATA::LoadNations()
     while (1)
     {
         GAME_NATION *nation = &m_nations[m_nationCount];
-        const char *value = m_idf.FindField(m_nationCount, "name");
-        if (!value || !strlen(value))
+        const char *fieldValue = m_idf.FindField(m_nationCount, "name");
+        if (!fieldValue || !strlen(fieldValue))
         {
             m_idf.Close();
             return m_nationCount;
         }
-        MapSetString(nation->m_name, value);
+        MapSetString(nation->m_name, fieldValue);
         MapSetString(nation->m_filename, m_idf.FindField(m_nationCount, "filename"));
         MapSetString(nation->m_text, m_idf.FindField(m_nationCount, "text"));
         MapSetString(nation->m_music, m_idf.FindField(m_nationCount, "music"));
@@ -137,13 +137,13 @@ int WORLD_DATA::LoadOfficers()
     {
         GAME_OFFICER *officer = &m_officers[m_officerCount];
         memset(officer, 0, sizeof(*officer));
-        const char *value = m_idf.FindField(m_officerCount, "name");
-        if (!value)
+        const char *fieldValue = m_idf.FindField(m_officerCount, "name");
+        if (!fieldValue)
         {
             m_idf.Close();
             return m_officerCount;
         }
-        MapSetString(officer->m_name, value);
+        MapSetString(officer->m_name, fieldValue);
         sscanf(GetField(m_officerCount, "class"), "%d", &officer->m_class);
         sscanf(GetField(m_officerCount, "shipclass"), "%d", &officer->m_shipclass);
         sscanf(GetField(m_officerCount, "gradation"), "%d", &officer->m_gradation);

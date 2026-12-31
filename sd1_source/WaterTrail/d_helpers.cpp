@@ -152,11 +152,11 @@ byte __fastcall ClipPolygon(TRAIL_LINE *line)
     int flags = 0;
     for (dword i = 0; i < count; ++i)
     {
-        float value = g_polyCur[i].z * line->nz;
-        value += g_polyCur[i].x * line->nx;
-        value -= line->d;
-        g_polyCur[i].dist = value;
-        if (value <= 0.0f)
+        float vertexDistance = g_polyCur[i].z * line->nz;
+        vertexDistance += g_polyCur[i].x * line->nx;
+        vertexDistance -= line->d;
+        g_polyCur[i].dist = vertexDistance;
+        if (vertexDistance <= 0.0f)
         {
             g_polyCur[i].flag = 0;
             flags |= 1;

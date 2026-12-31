@@ -35,10 +35,10 @@
 inline const char *WORLD_DATA::GetField(int index, const char *name)
 {
     strcpy(m_scratch, g_strZero);
-    const char *value = m_idf.FindField(index, name);
-    if (!value)
+    const char *fieldValue = m_idf.FindField(index, name);
+    if (!fieldValue)
         return m_scratch;
-    return value;
+    return fieldValue;
 }
 
 class UI_2D;
@@ -110,7 +110,7 @@ void TWN_ReleaseSurfaces();
 int __fastcall TWN_CreateSurface(RECT *rect);
 int __fastcall TWN_CreateImage(const char *name, const char *prefix);
 int __fastcall TWN_LoadImage(const char *name, const char *prefix);
-void __fastcall TWN_ReadFile(const char *name, void *buf, size_t size);
+void __fastcall TWN_ReadFile(const char *name, void *destinationBuffer, size_t size);
 const char *__fastcall TWN_SplitToken(const char *s, char *out, const char *delim);
 void __fastcall TWN_ClipScreenRects(RECT *src, RECT *dst);
 void __fastcall TWN_ClipRects(RECT *src, RECT *dst, RECT *bounds);

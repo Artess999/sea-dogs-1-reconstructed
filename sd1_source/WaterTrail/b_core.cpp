@@ -44,13 +44,13 @@ int WATER_TRAIL_CORE::Spawn(int trailIndex, float px, float pz, float power, flo
     int selected = 0;
     for (; i < (int)(sizeof(m_counts) / sizeof(m_counts[0])); ++i)
     {
-        int value = (int)m_counts[i];
-        if (minValue > value)
+        int trailCount = (int)m_counts[i];
+        if (minValue > trailCount)
         {
-            minValue = value;
+            minValue = trailCount;
             selected = i;
         }
-        allEqual = allEqual && (minValue == value);
+        allEqual = allEqual && (minValue == trailCount);
     }
     if (allEqual || (rand() & 0xF) != 0)
         selected = rand() & 0x3F;
@@ -72,25 +72,25 @@ void WATER_TRAIL_CORE::Update(dword delta, float *pointA, float *pointB, float s
 
     if (power > 0.025f)
     {
-        CVECTOR a, b;
-        memcpy(&a, pointA, sizeof(a));
+        CVECTOR rangeStart, b;
+        memcpy(&rangeStart, pointA, sizeof(rangeStart));
         memcpy(&b, pointB, sizeof(b));
         CVECTOR mid;
         for (int j = 0; j < 8; ++j)
         {
-            mid = a;
+            mid = rangeStart;
             mid += b;
             mid *= 0.5f;
             if (g_sea->WaveHeight(mid.x, mid.z) > mid.y)
             {
-                a = mid;
+                rangeStart = mid;
             }
             else
             {
                 b = mid;
             }
         }
-        mid = a;
+        mid = rangeStart;
         mid += b;
         mid *= 0.5f;
         if (started)
@@ -98,7 +98,7 @@ void WATER_TRAIL_CORE::Update(dword delta, float *pointA, float *pointB, float s
             dword frames = accumTime / spawnInterval;
             CVECTOR last;
             last.x = lastX;
-            last.y = a.y;
+            last.y = rangeStart.y;
             last.z = lastZ;
             CVECTOR step;
             CVECTOR diff;
@@ -114,7 +114,7 @@ void WATER_TRAIL_CORE::Update(dword delta, float *pointA, float *pointB, float s
             if (frames)
             {
                 float spawnX = lastX + step.x;
-                float spawnY = a.y + step.y;
+                float spawnY = rangeStart.y + step.y;
                 float spawnZ = lastZ + step.z;
                 while (frames > 0)
                 {

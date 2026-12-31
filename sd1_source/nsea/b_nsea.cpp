@@ -196,15 +196,15 @@ void NSEA::UpdateTransform(float x, float y, float z, float ax, float ay, float 
     vec.x = 0.5f / invTan;
     vec.y = 0.5f / aspect;
     vec.z = 1.0f;
-    NSEA_MAT3 tmp;
+    NSEA_MAT3 scaleMatrix;
     NSEA_MAT3 work;
     NSEA_MAT3 mscale;
-    mscale = *Mat3Scale(&tmp, &vec);
+    mscale = *Mat3Scale(&scaleMatrix, &vec);
 
     vec.x = viewWidth;
     vec.y = viewHeight;
     vec.z = 1.0f;
-    mscale = *Mat3MulMat(&work, Mat3Scale(&tmp, &vec), &mscale);
+    mscale = *Mat3MulMat(&work, Mat3Scale(&scaleMatrix, &vec), &mscale);
 
     float cosY = (float)cos(ay);
     float sinY = (float)sin(ay);
@@ -786,10 +786,11 @@ void NSEA::ColorizeVertices()
         int gray = (int)(reflectance * 255.0f);
         v->diffuse = (dword)(gray | ((gray | (gray << 8)) << 8));
         CVECTOR setTmp;
-        CVECTOR tmp = *Vec3Set(&setTmp, (1.0f - reflectance) * g_specularTint.x,
-                               (1.0f - reflectance) * g_specularTint.y, (1.0f - reflectance) * g_specularTint.z);
+        CVECTOR specularColor =
+            *Vec3Set(&setTmp, (1.0f - reflectance) * g_specularTint.x, (1.0f - reflectance) * g_specularTint.y,
+                     (1.0f - reflectance) * g_specularTint.z);
         CVECTOR color;
-        color.Copy(&tmp);
+        color.Copy(&specularColor);
         int fog = (int)(exp(-0.01f * dist) * 255.0);
         int red = (int)(color.x * 255.0f);
         int green = (int)(color.y * 255.0f);

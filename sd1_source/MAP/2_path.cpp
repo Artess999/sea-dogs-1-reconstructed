@@ -207,8 +207,8 @@ void LOCALIZED_PATH::WriteKey(const char *app, const char *key, const char *valu
 
 void LOCALIZED_PATH::GetRectKey(const char *app, const char *key, int *out, float scaleX, float scaleY)
 {
-    char *value = GetKey(app, key);
-    sscanf(value, "%d,%d,%d,%d", &out[0], &out[1], &out[2], &out[3]);
+    char *localizedKey = GetKey(app, key);
+    sscanf(localizedKey, "%d,%d,%d,%d", &out[0], &out[1], &out[2], &out[3]);
     out[0] = (int)((float)out[0] * scaleX);
     out[1] = (int)((float)out[1] * scaleY);
     out[2] = (int)((float)out[2] * scaleX);
@@ -217,8 +217,8 @@ void LOCALIZED_PATH::GetRectKey(const char *app, const char *key, int *out, floa
 
 void LOCALIZED_PATH::GetPoint(const char *app, const char *key, int *out, float scaleX, float scaleY)
 {
-    char *value = GetKey(app, key);
-    sscanf(value, "%d,%d", &out[0], &out[1]);
+    char *localizedKey = GetKey(app, key);
+    sscanf(localizedKey, "%d,%d", &out[0], &out[1]);
     out[0] = (int)((float)out[0] * scaleX);
     out[1] = (int)((float)out[1] * scaleX);
 }

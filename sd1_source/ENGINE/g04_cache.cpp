@@ -167,10 +167,11 @@ float GEOMETRY::GetBounds(int index, float *outA, float *outB)
 
 int GEOMETRY::IsInstanceVisible(int modelHandle, int coreItemId)
 {
-    int idx = g_server.GetCoreIndex(modelHandle);
-    if (idx < 0)
+    int coreLayerIndex = g_server.GetCoreIndex(modelHandle);
+    if (coreLayerIndex < 0)
         return 0;
-    ENGINE_GEOM_INSTANCE *inst = ViewAs<ENGINE_GEOM_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
+    ENGINE_GEOM_INSTANCE *inst =
+        ViewAs<ENGINE_GEOM_INSTANCE>(g_server.m_layerPtrs[coreLayerIndex]->GetEntity(coreItemId));
     if (inst == 0)
         return 0;
 
@@ -197,11 +198,12 @@ int GEOMETRY::IsInstanceVisible(int modelHandle, int coreItemId)
 
 int GEOMETRY::DrawInstance(int modelHandle, int coreItemId)
 {
-    int idx = g_server.GetCoreIndex(modelHandle);
-    if (idx < 0)
+    int coreLayerIndex = g_server.GetCoreIndex(modelHandle);
+    if (coreLayerIndex < 0)
         return 0;
 
-    ENGINE_GEOM_INSTANCE *inst = ViewAs<ENGINE_GEOM_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
+    ENGINE_GEOM_INSTANCE *inst =
+        ViewAs<ENGINE_GEOM_INSTANCE>(g_server.m_layerPtrs[coreLayerIndex]->GetEntity(coreItemId));
     int recordIndex = inst->m_recordIndex;
     if (recordIndex == -1)
         return 0;
@@ -238,11 +240,11 @@ int GEOMETRY::DrawInstance(int modelHandle, int coreItemId)
         }
 
         int drawCount = GetFrameCount(recordIndex);
-        int flag = 0;
+        int renderFlags = 0;
         if (inst->m_flags & 0x200)
-            flag = 1;
+            renderFlags = 1;
         for (int i = 0; i < drawCount; ++i)
-            lpContext->RenderGeometry(recordIndex, i, flag);
+            lpContext->RenderGeometry(recordIndex, i, renderFlags);
         return 1;
     }
 
@@ -281,10 +283,11 @@ int GEOMETRY::DrawInstanceSimple(ENGINE_GEOM_INSTANCE *instance)
 
 float GEOMETRY::GetInstanceDistance(int modelHandle, int coreItemId)
 {
-    int idx = g_server.GetCoreIndex(modelHandle);
-    if (idx < 0)
+    int coreLayerIndex = g_server.GetCoreIndex(modelHandle);
+    if (coreLayerIndex < 0)
         return g_f_zero;
-    ENGINE_GEOM_INSTANCE *inst = ViewAs<ENGINE_GEOM_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
+    ENGINE_GEOM_INSTANCE *inst =
+        ViewAs<ENGINE_GEOM_INSTANCE>(g_server.m_layerPtrs[coreLayerIndex]->GetEntity(coreItemId));
     float radius = inst->m_radius;
     if (radius < 15.0f)
         radius = 15.0f;
@@ -294,8 +297,8 @@ float GEOMETRY::GetInstanceDistance(int modelHandle, int coreItemId)
 
 int GEOMETRY::AnimateInstance(int modelHandle, int index)
 {
-    int idx = g_server.GetCoreIndex(modelHandle);
-    if (idx < 0)
+    int coreLayerIndex = g_server.GetCoreIndex(modelHandle);
+    if (coreLayerIndex < 0)
         return 0;
     if (index == -1)
         return 0;

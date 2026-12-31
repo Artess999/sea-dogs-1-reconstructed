@@ -162,7 +162,7 @@ reference address order). Headers are `CHARACTER_EDITOR.h` and the generated
 REA IDA (`0x10001B00`, asm + pseudocode) confirms the full body: the 5000
 timer and zero angle, optional background delete and `ws_background` creation
 with the `l`/`s` messages, the `m_values[5]` model block (`ws_editstring` /
-`model`, `LoadResourceByName(1, buf)`, `flags |= 0x212`, animation, position,
+`model`, `LoadResourceByName(1, modelPath)`, `flags |= 0x212`, animation, position,
 rotation, `GetBounds` radius and `unk_128` zeroing), then the 21-row loop
 deleting/creating `ws_editstring` label and value controls, the `i == 9`
 `"A:%d on island: %s"` address text, and the `ws_button` `"Set"` control when

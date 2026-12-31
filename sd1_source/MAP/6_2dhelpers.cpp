@@ -109,13 +109,13 @@ char *__fastcall MapSplitToken(const char *source, char *out, const char *delim)
     return remaining > 0 ? (char *)(source + 1) : (char *)source;
 }
 
-void __fastcall MapReadFile(const char *name, void *buf, size_t size)
+void __fastcall MapReadFile(const char *name, void *destinationBuffer, size_t size)
 {
-    memset(buf, 0, size);
+    memset(destinationBuffer, 0, size);
     FILE *f = fopen(name, "rb");
     if (f)
     {
-        fread(buf, size, 1, f);
+        fread(destinationBuffer, size, 1, f);
         fclose(f);
     }
 }

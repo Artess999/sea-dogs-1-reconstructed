@@ -235,7 +235,7 @@ long SHIP_EDITOR::Execute(dword delta)
     return 0;
 }
 
-void SHIP_EDITOR::OnControlChanged(dword control, dword value, dword arg)
+void SHIP_EDITOR::OnControlChanged(dword control, dword value, dword notifyArg)
 {
     char textBuffer[256];
 
@@ -511,8 +511,8 @@ long SHIP_EDITOR::ProcessMessage(LPBYTE pData)
         {
             dword value = cursor.PeekWord();
             cursor.SkipWords(1);
-            dword arg = cursor.PeekWord();
-            OnControlChanged(head.command, value, arg);
+            dword notifyArg = cursor.PeekWord();
+            OnControlChanged(head.command, value, notifyArg);
             if (head.command == (dword)m_list)
             {
                 cursor.SkipWords(2);

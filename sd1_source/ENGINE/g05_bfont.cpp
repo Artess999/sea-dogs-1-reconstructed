@@ -37,9 +37,9 @@ ENGINE_RENDER_CACHE::~ENGINE_RENDER_CACHE()
         lpContext->ReleaseSprite(m_entries[i].GetHandle());
 }
 
-int ENGINE_RENDER_CACHE::Load(const void *data)
+int ENGINE_RENDER_CACHE::Load(const void *fontData)
 {
-    const byte *p = (const byte *)data;
+    const byte *p = (const byte *)fontData;
     if (!p)
         return 0;
 
@@ -147,16 +147,17 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsign
                         int redValue = (int)((float)p->m_red * redScale * maxTo31);
                         int greenValue = (int)((float)p->m_green * greenScale * maxTo31);
                         int blueValue = (int)((float)p->m_blue * blueScale * maxTo31);
-                        word value = (word)((((redValue << 5) | greenValue) << 5) | blueValue);
-                        if (value == 0)
+                        word packedColor = (word)((((redValue << 5) | greenValue) << 5) | blueValue);
+                        if (packedColor == 0)
                         {
                             int fallbackRedValue = (int)(fallbackRedScale * fallbackScale);
                             int fallbackGreenValue = (int)(fallbackGreenScale * fallbackScale);
                             int fallbackBlueValue = (int)(fallbackBlueScale * fallbackScale);
-                            value = (word)((((fallbackRedValue << 5) | fallbackGreenValue) << 6) | fallbackBlueValue);
+                            packedColor =
+                                (word)((((fallbackRedValue << 5) | fallbackGreenValue) << 6) | fallbackBlueValue);
                         }
                         ++p;
-                        *dest++ = value;
+                        *dest++ = packedColor;
                     }
                     destRow += rowStride;
                     srcPixel += srcStride;
@@ -177,16 +178,17 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsign
                         int redValue = (int)((float)p->m_red * redScale * maxTo31);
                         int greenValue = (int)((float)p->m_green * greenScale * maxTo31);
                         int blueValue = (int)((float)p->m_blue * blueScale * maxTo31);
-                        word value = (word)((((redValue << 5) | greenValue) << 6) | blueValue);
-                        if (value == 0)
+                        word packedColor = (word)((((redValue << 5) | greenValue) << 6) | blueValue);
+                        if (packedColor == 0)
                         {
                             int fallbackRedValue = (int)(fallbackRedScale * fallbackScale);
                             int fallbackGreenValue = (int)(fallbackGreenScale * fallbackScale);
                             int fallbackBlueValue = (int)(fallbackBlueScale * fallbackScale);
-                            value = (word)((((fallbackRedValue << 5) | fallbackGreenValue) << 6) | fallbackBlueValue);
+                            packedColor =
+                                (word)((((fallbackRedValue << 5) | fallbackGreenValue) << 6) | fallbackBlueValue);
                         }
                         ++p;
-                        *dest++ = value;
+                        *dest++ = packedColor;
                     }
                     destRow += rowStride;
                     srcPixel += srcStride;

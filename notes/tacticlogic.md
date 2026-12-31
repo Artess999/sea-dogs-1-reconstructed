@@ -129,7 +129,7 @@ Key layouts:
   `VAPI::GetGameConfig()`, and entity +0x50 link slots use the shared
   `GAME_ENTITY_VIEW::m_owner` view.
 - The widget helpers use the reference declaration order
-  `(id, x, y, w, h, text/style[, param])`. `__fastcall` skips the float
+  `(id, x, y, w, h, text/style[, flags])`. `__fastcall` skips the float
   arguments when filling `ecx`/`edx`, so `id` stays in `ecx`, `text`/`style`
   stays in `edx`, and the float stack homes are unchanged: the helper bodies
   remain instruction-identical while the call-site `mov edx` / float-push

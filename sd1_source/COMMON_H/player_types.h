@@ -208,8 +208,8 @@ public:
     int AddLink(PLAYER *other);
     void *Serialize(int *size);
     void *SerializeData(int *size);
-    int Deserialize(void *data);
-    int DeserializeData(void *data);
+    int Deserialize(void *serializedData);
+    int DeserializeData(void *serializedData);
     int CalcExperience(int level);
     int AddShip(void *shipPtr);
     int RemoveSlot(void *shipPtr);

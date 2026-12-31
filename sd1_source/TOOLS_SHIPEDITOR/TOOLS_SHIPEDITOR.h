@@ -24,10 +24,10 @@
 inline const char *WORLD_DATA::GetField(int index, const char *name)
 {
     strcpy(m_scratch, g_strZero);
-    const char *value = m_idf.FindField(index, name);
-    if (!value)
+    const char *fieldValue = m_idf.FindField(index, name);
+    if (!fieldValue)
         return m_scratch;
-    return value;
+    return fieldValue;
 }
 
 class SHIP_EDITOR_WORLD_DATA : public WORLD_DATA
@@ -57,7 +57,7 @@ public:
     void LoadGoods();
     int BuildUI();
     void UpdateFromControls();
-    void OnControlChanged(dword control, dword value, dword arg);
+    void OnControlChanged(dword control, dword value, dword notifyArg);
     void SaveShip();
     void LoadShip(const char *name);
 
@@ -105,11 +105,11 @@ extern char g_emptyText1[4];
 extern char g_emptyText2[16];
 
 void __fastcall SetWidgetContext(VAPI *api, dword owner);
-int __fastcall CreateEditControl(int id, float x, float y, float w, float h, const char *text, int param);
+int __fastcall CreateEditControl(int id, float x, float y, float w, float h, const char *text, int flags);
 int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float h, int style);
 int __fastcall CreateSpinControl(dword *out, int value, int low, int high, int id, float x, float y, float w, float h,
-                                 int param);
-int __fastcall CreateMenuControl(dword *out, int id, float x, float y, float w, float h, int param);
+                                 int flags);
+int __fastcall CreateMenuControl(dword *out, int id, float x, float y, float w, float h, int flags);
 int __fastcall CreateListControl(dword *out, int id, float x, float y, float w, float h, const char *title, int rows);
 
 #endif

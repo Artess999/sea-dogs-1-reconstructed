@@ -602,7 +602,7 @@ public:
     void UpdateTargets(int delta);
     int CanTarget(int id);
     int IsFriendlyTarget(int id);
-    int SendTargetEvent(NAV_EVENT_PACKET *data, int, int);
+    int SendTargetEvent(NAV_EVENT_PACKET *eventPacket, int, int);
     int CheckTargets(int ignoreId, CVECTOR *pos);
     void ReduceMip(unsigned short *pixels);
     CVECTOR *FindNearbyPoint(CVECTOR *out, int id, CVECTOR *locate);

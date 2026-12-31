@@ -102,7 +102,7 @@ public:
     void CopyVertex(TSET_VERTEX &vd, Vertex3DF &vs);
 
     static dword __fastcall CodeDamageState(int trg, float tx, float ty);
-    static bool __fastcall DecodeDamageState(dword data, int &trg, float &tx, float &ty);
+    static bool __fastcall DecodeDamageState(dword packedState, int &trg, float &tx, float &ty);
 
     VAPI *m_api;
     SERVICE *m_service;

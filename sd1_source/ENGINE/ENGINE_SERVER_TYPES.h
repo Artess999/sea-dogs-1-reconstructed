@@ -537,7 +537,7 @@ class ENGINE_RENDER_CACHE
 public:
     ENGINE_RENDER_CACHE();
     ~ENGINE_RENDER_CACHE();
-    int Load(const void *data);
+    int Load(const void *fontData);
     int AddColor(unsigned char red, unsigned char green, unsigned char blue, unsigned char fallbackRed,
                  unsigned char fallbackGreen, unsigned char fallbackBlue);
     int ResetColors();
@@ -1059,7 +1059,7 @@ public:
     int GetRenderState(int state, dword *out);
     int ReleaseSpriteDC(int index, HDC hdc);
     void *GetSpriteDC(int index);
-    bool SetGlobalParam(int index, dword value, float param);
+    bool SetGlobalParam(int index, dword value, float secondTextureScale);
     int SetTextureStageState(dword stage, dword type, dword value);
     float *ProjectToScreen(const float *world, float *screen);
     float *UnprojectFromScreen(const float *screen, float *world);

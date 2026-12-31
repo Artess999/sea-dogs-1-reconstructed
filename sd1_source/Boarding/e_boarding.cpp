@@ -656,17 +656,17 @@ byte CBoarding::HitCheck(float health, float damage, float opponentHealth)
 {
     if (m_totalTime < 5.0f)
         return 0;
-    float value = health - 0.45f;
+    float chanceLimit = health - 0.45f;
     if (opponentHealth != 0.0f)
-        value = (damage / opponentHealth) * value;
-    if (value > 5.0f)
-        value = 5.0f;
-    value = value * m_totalTime * 0.00133333332f;
-    if (value > 0.300000012f)
-        value = 0.300000012f;
+        chanceLimit = (damage / opponentHealth) * chanceLimit;
+    if (chanceLimit > 5.0f)
+        chanceLimit = 5.0f;
+    chanceLimit = chanceLimit * m_totalTime * 0.00133333332f;
+    if (chanceLimit > 0.300000012f)
+        chanceLimit = 0.300000012f;
     int randomValue = rand();
     float chance = (float)randomValue * 0.000030518509f;
-    return chance > 0.100000001f && chance < value + 0.100000001f;
+    return chance > 0.100000001f && chance < chanceLimit + 0.100000001f;
 }
 
 __declspec(dllexport) Entity *CreateEntity()

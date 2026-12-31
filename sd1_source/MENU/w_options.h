@@ -56,6 +56,6 @@ void __fastcall OptionsButtonNotify(CButton *button, OptionsWindow *window);
 void __fastcall OptionsCheckNotify(CButton *button, OptionsWindow *window);
 void __fastcall OptionsSliderNotify(CButton *button, OptionsWindow *window);
 void __fastcall OptionsEditNotify(CEdit *edit, OptionsWindow *window);
-void __fastcall OptionsApplyConfirm(int data, int button);
+void __fastcall OptionsApplyConfirm(int notifyData, int button);
 
 #endif

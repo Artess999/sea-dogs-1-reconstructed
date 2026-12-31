@@ -31,7 +31,7 @@ int SQC_SHIP_DATA::Init(PLAYER *ship, SERVICE *service, VAPI *api)
         return 0;
 
     m_class[0] = 0;
-    char buf[MAX_PATH];
+    char texturePath[MAX_PATH];
     RECT rect;
     memset(&rect, 0, sizeof(rect));
     rect.right = 64;
@@ -74,8 +74,8 @@ int SQC_SHIP_DATA::Init(PLAYER *ship, SERVICE *service, VAPI *api)
             }
             else
             {
-                wsprintfA(buf, "icons\\%s1.tf", icon);
-                int texSelected = m_service->LoadTextureResource((dword)buf);
+                wsprintfA(texturePath, "icons\\%s1.tf", icon);
+                int texSelected = m_service->LoadTextureResource((dword)texturePath);
                 if (texSelected < 0)
                 {
                     m_quad1.SetupEx(m_service->LoadTextureResource((dword) "icons\\unk1.tf"), rect, m_service, texRect,
@@ -85,8 +85,8 @@ int SQC_SHIP_DATA::Init(PLAYER *ship, SERVICE *service, VAPI *api)
                 {
                     m_quad1.SetupEx(texSelected, rect, m_service, texRect, srcRect);
                 }
-                wsprintfA(buf, "icons\\%s2.tf", icon);
-                int texNormal = m_service->LoadTextureResource((dword)buf);
+                wsprintfA(texturePath, "icons\\%s2.tf", icon);
+                int texNormal = m_service->LoadTextureResource((dword)texturePath);
                 if (texNormal < 0)
                 {
                     m_quad2.SetupEx(m_service->LoadTextureResource((dword) "icons\\unk2.tf"), rect, m_service, texRect,
@@ -112,8 +112,8 @@ int SQC_SHIP_DATA::Init(PLAYER *ship, SERVICE *service, VAPI *api)
         int flagIcon = m_ship->m_profile.m_nation;
         if (flagIcon < 0)
             flagIcon = 0;
-        wsprintfA(buf, "icons\\tflag%d.tf", flagIcon);
-        m_quad3.SetupEx(m_service->LoadTextureResource((dword)buf), rect, m_service, texRect, srcRect);
+        wsprintfA(texturePath, "icons\\tflag%d.tf", flagIcon);
+        m_quad3.SetupEx(m_service->LoadTextureResource((dword)texturePath), rect, m_service, texRect, srcRect);
     }
     return 1;
 }

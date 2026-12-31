@@ -39,8 +39,8 @@ extern char g_defaultFieldValue[];
 inline const char *WORLD_DATA::GetField(int record, const char *name)
 {
     strcpy(m_scratch, g_defaultFieldValue);
-    const char *value = m_idf.FindField(record, name);
-    return value ? value : m_scratch;
+    const char *fieldValue = m_idf.FindField(record, name);
+    return fieldValue ? fieldValue : m_scratch;
 }
 
 class FANTOMS_WORLD_DATA : public WORLD_DATA

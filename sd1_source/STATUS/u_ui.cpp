@@ -505,15 +505,15 @@ int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
                 {
                     for (; searchOffset <= count && count >= 0; ++searchOffset)
                     {
-                        int idx = m_active + searchOffset + 1;
-                        if (idx >= count)
-                            idx -= count;
-                        CControl *widget = m_widgets[idx];
+                        int nextWidgetIndex = m_active + searchOffset + 1;
+                        if (nextWidgetIndex >= count)
+                            nextWidgetIndex -= count;
+                        CControl *widget = m_widgets[nextWidgetIndex];
                         if (widget->m_type == 2 && widget->m_inputActive)
                         {
                             if (m_active >= 0)
                                 m_widgets[m_active]->OnNotify();
-                            m_active = idx;
+                            m_active = nextWidgetIndex;
                             break;
                         }
                     }

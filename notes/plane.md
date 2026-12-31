@@ -16,7 +16,7 @@ frame slots, loop layout and second-loop register swap. `IsHostile` is now
 raw-exact; writing `neutral = (sideA == 1 || shipB->m_side == 1)` before the
 `!neutral && shipB->m_side == sideA` return check reproduces the reference's
 `esi`/`edi` allocation and shared return-0 block layout. `SetShipOrder` is
-raw-exact using `memcpy(m_records[index].m_payload, &arg[1], 12)` for the
+raw-exact using `memcpy(m_records[index].m_payload, &commandArg[1], 12)` for the
 12-byte payload copy, which makes VC6 inline three dword moves and reproduces
 the reference `esi`/`edi`/`ebp`/`ebx` allocation. `GetGroupRatio` is
 now raw-exact using the reference's un-inverted target loop (`while (1)` with a

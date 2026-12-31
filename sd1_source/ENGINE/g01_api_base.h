@@ -639,7 +639,7 @@ public:
     {
     }
 
-    virtual void UnlockSprite(dword spriteId, void *data)
+    virtual void UnlockSprite(dword spriteId, void *spriteData)
     {
     }
 
@@ -693,7 +693,7 @@ public:
     void DrawSpriteClipped(dword cameraSlot, dword srcId, RECT *rect, dword srcRect, dword flags);
     long GetSpriteRect(long id, RECT *out);
     void ReleaseSprite(dword spriteId);
-    void UnlockSprite(dword spriteId, void *data);
+    void UnlockSprite(dword spriteId, void *spriteData);
     void FillSprite(dword spriteId, dword color);
     byte *LockSprite(dword spriteId);
     void ReleaseSpriteDC(dword spriteId, HDC hdc);
@@ -901,7 +901,7 @@ public:
     {
     }
 
-    virtual bool SetGlobalParam(dword index, dword value, dword param)
+    virtual bool SetGlobalParam(dword index, dword value, dword secondTextureScale)
     {
         return false;
     }
@@ -971,7 +971,7 @@ public:
     void RemoveLight(dword slot);
     long GetLight(dword slot);
     void RealizeLightNode(dword entityHandle, dword, dword);
-    bool SetGlobalParam(dword index, dword value, dword param);
+    bool SetGlobalParam(dword index, dword value, dword secondTextureScale);
     void SetTextureStageState(dword stage, dword type, dword value);
     void DrawSpriteQuads(dword reserved, dword textureId, dword gridWidth, dword gridHeight, dword count,
                          dword sprites);

@@ -167,15 +167,15 @@ BOOL NAVIGATOR::Init(void *api)
         record = m_idf.FindKey("hooking");
         if (record >= 0)
         {
-            const char *value = m_idf.FindField(record, "upgrade_per_point");
-            if (value)
-                sscanf(value, "%d", &m_ui.m_boardingUpgradePerPoint);
-            value = m_idf.FindField(record, "min_value");
-            if (value)
-                sscanf(value, "%d", &m_ui.m_boardingUpgradeMin);
-            value = m_idf.FindField(record, "max_value");
-            if (value)
-                sscanf(value, "%d", &m_ui.m_boardingUpgradeMax);
+            const char *fieldValue = m_idf.FindField(record, "upgrade_per_point");
+            if (fieldValue)
+                sscanf(fieldValue, "%d", &m_ui.m_boardingUpgradePerPoint);
+            fieldValue = m_idf.FindField(record, "min_value");
+            if (fieldValue)
+                sscanf(fieldValue, "%d", &m_ui.m_boardingUpgradeMin);
+            fieldValue = m_idf.FindField(record, "max_value");
+            if (fieldValue)
+                sscanf(fieldValue, "%d", &m_ui.m_boardingUpgradeMax);
         }
         m_idf.Close();
     }
@@ -439,14 +439,14 @@ BOOL NAVIGATOR::Init(void *api)
         m_ui.m_mainButtonU1 = 1.0f;
         m_ui.m_mainButtonV1 = 0.0f;
         m_ui.m_mainButtonV0 = 1.0f;
-        const char *value = m_idf.FindField(record, "left");
-        if (value)
-            m_idf.NavParseFloat(&leftUI, value);
+        const char *fieldValue = m_idf.FindField(record, "left");
+        if (fieldValue)
+            m_idf.NavParseFloat(&leftUI, fieldValue);
         m_ui.m_mainButtonRect = m_map.m_panelBars[0].m_rect;
         m_ui.m_mainButtonRect.left = (float)m_ui.m_width * leftUI;
-        value = m_idf.FindField(record, "right");
-        if (value)
-            m_idf.NavParseFloat(&leftUI, value);
+        fieldValue = m_idf.FindField(record, "right");
+        if (fieldValue)
+            m_idf.NavParseFloat(&leftUI, fieldValue);
         m_ui.m_mainButtonRect.right = (float)m_ui.m_width * leftUI;
     }
     {
@@ -455,18 +455,18 @@ BOOL NAVIGATOR::Init(void *api)
         memset(zoomIn, 0, sizeof(*zoomIn));
         memset(zoomOut, 0, sizeof(*zoomOut));
         record = m_idf.FindKey("zoom");
-        const char *value = m_idf.FindField(record, "size");
-        if (value)
-            m_idf.NavParseFloat(&size, value);
+        const char *fieldValue = m_idf.FindField(record, "size");
+        if (fieldValue)
+            m_idf.NavParseFloat(&size, fieldValue);
         float sizePix = (float)m_ui.m_width * size;
         m_ui.m_zoomIn.right = sizePix;
         m_ui.m_zoomIn.bottom = sizePix;
         m_ui.m_zoomOut.right = sizePix;
         m_ui.m_zoomOut.bottom = sizePix;
-        value = m_idf.FindField(record, "zoom_in");
-        if (value)
+        fieldValue = m_idf.FindField(record, "zoom_in");
+        if (fieldValue)
         {
-            const char *rest = m_idf.NavParseFloat(&x, value);
+            const char *rest = m_idf.NavParseFloat(&x, fieldValue);
             if (rest)
                 m_idf.NavParseFloat(&y, rest);
         }
@@ -476,10 +476,10 @@ BOOL NAVIGATOR::Init(void *api)
         zoomIn->right += xin;
         zoomIn->top += yin;
         zoomIn->bottom += yin;
-        value = m_idf.FindField(record, "zoom_out");
-        if (value)
+        fieldValue = m_idf.FindField(record, "zoom_out");
+        if (fieldValue)
         {
-            const char *rest = m_idf.NavParseFloat(&x, value);
+            const char *rest = m_idf.NavParseFloat(&x, fieldValue);
             if (rest)
                 m_idf.NavParseFloat(&y, rest);
         }
@@ -494,10 +494,10 @@ BOOL NAVIGATOR::Init(void *api)
         record = m_idf.FindKey("charges_quant");
         pos = &m_ui.m_chargePos;
         memset(pos, 0, sizeof(*pos));
-        const char *value = m_idf.FindField(record, "pos");
-        if (value)
+        const char *fieldValue = m_idf.FindField(record, "pos");
+        if (fieldValue)
         {
-            const char *rest = m_idf.NavParseFloat(&x, value);
+            const char *rest = m_idf.NavParseFloat(&x, fieldValue);
             if (rest)
                 m_idf.NavParseFloat(&y, rest);
         }
@@ -650,13 +650,13 @@ long NAVIGATOR::Execute(dword delta)
             }
             else if ((PLAYER *)fortEnt->m_owner)
             {
-                int idx = ((PLAYER *)fortEnt->m_owner)->m_profile.m_nation;
-                if (idx < 0)
+                int nationIndex = ((PLAYER *)fortEnt->m_owner)->m_profile.m_nation;
+                if (nationIndex < 0)
                 {
                     m_map.m_fortEventState = 1;
                 }
                 else if (m_ui.m_currentShip->m_pointers.m_pMarqueStates
-                         && m_ui.m_currentShip->m_pointers.m_pMarqueStates[idx] != MARQUE_HOSTILE)
+                         && m_ui.m_currentShip->m_pointers.m_pMarqueStates[nationIndex] != MARQUE_HOSTILE)
                 {
                     m_map.m_fortEventState = 1;
                 }
@@ -1185,9 +1185,9 @@ long NAVIGATOR::Realize(dword, long viewIndex)
         {
             if (m_map.m_showCompass)
             {
-                int idx = m_map.m_currentIndex;
-                if (idx >= 0)
-                    UpdateCompassUV(m_map.m_targets[idx].id, m_map.m_verts, m_ui.m_zoom);
+                int targetIndex = m_map.m_currentIndex;
+                if (targetIndex >= 0)
+                    UpdateCompassUV(m_map.m_targets[targetIndex].id, m_map.m_verts, m_ui.m_zoom);
             }
             for (i = 0; i < NAVIGATOR_COMPASS_TRIANGLE_COUNT; ++i)
                 m_renderService->DrawProjectedTriangles((dword)&m_map.m_compassA[i * 3],

@@ -274,18 +274,18 @@ char *LOCALIZED_PATH::GetString(const char *app, const char *key)
 
 void LOCALIZED_PATH::GetText(const char *app, const char *key, char *source)
 {
-    char *tmp = m_key;
-    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, sizeof(m_key), m_dir);
-    ResolveIni(tmp);
-    ResolveAt(app, tmp);
+    char *localizedKey = m_key;
+    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, localizedKey, sizeof(m_key), m_dir);
+    ResolveIni(localizedKey);
+    ResolveAt(app, localizedKey);
     char expanded[1024];
     expanded[0] = 0;
     unsigned int outPos = 0;
-    if (tmp != NULL)
+    if (localizedKey != NULL)
     {
-        for (unsigned int i = 0; i < strlen(tmp) + 1; ++i)
+        for (unsigned int i = 0; i < strlen(localizedKey) + 1; ++i)
         {
-            char ch = tmp[i];
+            char ch = localizedKey[i];
             if (ch == '$')
             {
                 strcat(expanded, m_language);
@@ -298,7 +298,7 @@ void LOCALIZED_PATH::GetText(const char *app, const char *key, char *source)
                 expanded[outPos] = 0;
             }
         }
-        strcpy(tmp, expanded);
+        strcpy(localizedKey, expanded);
     }
 
     int outIndex = 0;
@@ -317,7 +317,7 @@ void LOCALIZED_PATH::GetText(const char *app, const char *key, char *source)
             source[outIndex++] = ch;
             sourceIndex++;
         }
-    } while (sourceIndex < strlen(tmp));
+    } while (sourceIndex < strlen(localizedKey));
     source[outIndex] = 0;
     ResolveIni(source);
 }
@@ -327,8 +327,8 @@ void LOCALIZED_PATH::GetText(char *source)
     if (!source)
         return;
     ResolveIni(source);
-    char *tmp = m_key;
-    strcpy(tmp, source);
+    char *localizedKey = m_key;
+    strcpy(localizedKey, source);
     int outIndex = 0;
     source[0] = 0;
     unsigned int sourceIndex = 0;
@@ -345,24 +345,24 @@ void LOCALIZED_PATH::GetText(char *source)
             source[outIndex++] = ch;
             sourceIndex++;
         }
-    } while (sourceIndex < strlen(tmp));
+    } while (sourceIndex < strlen(localizedKey));
     source[outIndex] = 0;
 }
 
 void LOCALIZED_PATH::GetRectKey(const char *app, const char *key, int *out, float sx, float sy)
 {
-    char *tmp = m_key;
-    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, sizeof(m_key), m_dir);
-    ResolveIni(tmp);
-    ResolveAt(app, tmp);
+    char *localizedKey = m_key;
+    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, localizedKey, sizeof(m_key), m_dir);
+    ResolveIni(localizedKey);
+    ResolveAt(app, localizedKey);
     char expanded[1024];
     expanded[0] = 0;
     unsigned int outPos = 0;
-    if (tmp != NULL)
+    if (localizedKey != NULL)
     {
-        for (unsigned int i = 0; i < strlen(tmp) + 1; ++i)
+        for (unsigned int i = 0; i < strlen(localizedKey) + 1; ++i)
         {
-            char ch = tmp[i];
+            char ch = localizedKey[i];
             if (ch == '$')
             {
                 strcat(expanded, m_language);
@@ -375,10 +375,10 @@ void LOCALIZED_PATH::GetRectKey(const char *app, const char *key, int *out, floa
                 expanded[outPos] = 0;
             }
         }
-        strcpy(tmp, expanded);
+        strcpy(localizedKey, expanded);
     }
 
-    sscanf(tmp, "%d,%d,%d,%d", out, out + 1, out + 2, out + 3);
+    sscanf(localizedKey, "%d,%d,%d,%d", out, out + 1, out + 2, out + 3);
     out[0] = (int)(out[0] * sx);
     out[1] = (int)(out[1] * sy);
     out[2] = (int)(out[2] * sx);
@@ -387,18 +387,18 @@ void LOCALIZED_PATH::GetRectKey(const char *app, const char *key, int *out, floa
 
 void LOCALIZED_PATH::GetRect(const char *app, const char *key, RECT *out)
 {
-    char *tmp = m_key;
-    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, sizeof(m_key), m_dir);
-    ResolveIni(tmp);
-    ResolveAt(app, tmp);
+    char *localizedKey = m_key;
+    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, localizedKey, sizeof(m_key), m_dir);
+    ResolveIni(localizedKey);
+    ResolveAt(app, localizedKey);
     char expanded[1024];
     expanded[0] = 0;
     unsigned int outPos = 0;
-    if (tmp != NULL)
+    if (localizedKey != NULL)
     {
-        for (unsigned int i = 0; i < strlen(tmp) + 1; ++i)
+        for (unsigned int i = 0; i < strlen(localizedKey) + 1; ++i)
         {
-            char ch = tmp[i];
+            char ch = localizedKey[i];
             if (ch == '$')
             {
                 strcat(expanded, m_language);
@@ -411,11 +411,11 @@ void LOCALIZED_PATH::GetRect(const char *app, const char *key, RECT *out)
                 expanded[outPos] = 0;
             }
         }
-        strcpy(tmp, expanded);
+        strcpy(localizedKey, expanded);
     }
 
     int left, top, width, height;
-    sscanf(tmp, g_rectFormat, &left, &top, &width, &height);
+    sscanf(localizedKey, g_rectFormat, &left, &top, &width, &height);
     out->left = left;
     out->top = top;
     out->right = width + left;
@@ -424,18 +424,18 @@ void LOCALIZED_PATH::GetRect(const char *app, const char *key, RECT *out)
 
 void LOCALIZED_PATH::GetRectEx(const char *app, const char *key, RECT *out, float sx, float sy)
 {
-    char *tmp = m_key;
-    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, sizeof(m_key), m_dir);
-    ResolveIni(tmp);
-    ResolveAt(app, tmp);
+    char *localizedKey = m_key;
+    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, localizedKey, sizeof(m_key), m_dir);
+    ResolveIni(localizedKey);
+    ResolveAt(app, localizedKey);
     char expanded[1024];
     expanded[0] = 0;
     unsigned int outPos = 0;
-    if (tmp != NULL)
+    if (localizedKey != NULL)
     {
-        for (unsigned int i = 0; i < strlen(tmp) + 1; ++i)
+        for (unsigned int i = 0; i < strlen(localizedKey) + 1; ++i)
         {
-            char ch = tmp[i];
+            char ch = localizedKey[i];
             if (ch == '$')
             {
                 strcat(expanded, m_language);
@@ -448,11 +448,11 @@ void LOCALIZED_PATH::GetRectEx(const char *app, const char *key, RECT *out, floa
                 expanded[outPos] = 0;
             }
         }
-        strcpy(tmp, expanded);
+        strcpy(localizedKey, expanded);
     }
 
     int left, top, width, height;
-    sscanf(tmp, g_rectFormat, &left, &top, &width, &height);
+    sscanf(localizedKey, g_rectFormat, &left, &top, &width, &height);
     out->left = (int)((double)left * sx);
     out->top = (int)((double)top * sy);
     out->right = (int)((double)(width + left) * sx);
@@ -461,18 +461,18 @@ void LOCALIZED_PATH::GetRectEx(const char *app, const char *key, RECT *out, floa
 
 void LOCALIZED_PATH::GetRectWithText(const char *app, const char *key, RECT *out, char *extra)
 {
-    char *tmp = m_key;
-    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, sizeof(m_key), m_dir);
-    ResolveIni(tmp);
-    ResolveAt(app, tmp);
+    char *localizedKey = m_key;
+    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, localizedKey, sizeof(m_key), m_dir);
+    ResolveIni(localizedKey);
+    ResolveAt(app, localizedKey);
     char expanded[1024];
     expanded[0] = 0;
     unsigned int outPos = 0;
-    if (tmp != NULL)
+    if (localizedKey != NULL)
     {
-        for (unsigned int i = 0; i < strlen(tmp) + 1; ++i)
+        for (unsigned int i = 0; i < strlen(localizedKey) + 1; ++i)
         {
-            char ch = tmp[i];
+            char ch = localizedKey[i];
             if (ch == '$')
             {
                 strcat(expanded, m_language);
@@ -485,11 +485,11 @@ void LOCALIZED_PATH::GetRectWithText(const char *app, const char *key, RECT *out
                 expanded[outPos] = 0;
             }
         }
-        strcpy(tmp, expanded);
+        strcpy(localizedKey, expanded);
     }
 
     int left, top, width, height;
-    sscanf(tmp, "%d,%d,%d,%d,%s", &left, &top, &width, &height, extra);
+    sscanf(localizedKey, "%d,%d,%d,%d,%s", &left, &top, &width, &height, extra);
     out->left = left;
     out->top = top;
     out->right = width + left;
@@ -498,18 +498,18 @@ void LOCALIZED_PATH::GetRectWithText(const char *app, const char *key, RECT *out
 
 int LOCALIZED_PATH::GetPair(const char *app, const char *key, int *out)
 {
-    char *tmp = m_key;
-    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, sizeof(m_key), m_dir);
-    ResolveIni(tmp);
-    ResolveAt(app, tmp);
+    char *localizedKey = m_key;
+    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, localizedKey, sizeof(m_key), m_dir);
+    ResolveIni(localizedKey);
+    ResolveAt(app, localizedKey);
     char expanded[1024];
     expanded[0] = 0;
     unsigned int outPos = 0;
-    if (tmp != NULL)
+    if (localizedKey != NULL)
     {
-        for (unsigned int i = 0; i < strlen(tmp) + 1; ++i)
+        for (unsigned int i = 0; i < strlen(localizedKey) + 1; ++i)
         {
-            char ch = tmp[i];
+            char ch = localizedKey[i];
             if (ch == '$')
             {
                 strcat(expanded, m_language);
@@ -522,25 +522,25 @@ int LOCALIZED_PATH::GetPair(const char *app, const char *key, int *out)
                 expanded[outPos] = 0;
             }
         }
-        strcpy(tmp, expanded);
+        strcpy(localizedKey, expanded);
     }
-    return sscanf(tmp, g_pointFormat, out, out + 1);
+    return sscanf(localizedKey, g_pointFormat, out, out + 1);
 }
 
 void LOCALIZED_PATH::GetPairScaled(const char *app, const char *key, int *out, float sx, float sy)
 {
-    char *tmp = m_key;
-    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, sizeof(m_key), m_dir);
-    ResolveIni(tmp);
-    ResolveAt(app, tmp);
+    char *localizedKey = m_key;
+    GetPrivateProfileStringA(app, key, g_defaultStrings + 8, localizedKey, sizeof(m_key), m_dir);
+    ResolveIni(localizedKey);
+    ResolveAt(app, localizedKey);
     char expanded[1024];
     expanded[0] = 0;
     unsigned int outPos = 0;
-    if (tmp != NULL)
+    if (localizedKey != NULL)
     {
-        for (unsigned int i = 0; i < strlen(tmp) + 1; ++i)
+        for (unsigned int i = 0; i < strlen(localizedKey) + 1; ++i)
         {
-            char ch = tmp[i];
+            char ch = localizedKey[i];
             if (ch == '$')
             {
                 strcat(expanded, m_language);
@@ -553,9 +553,9 @@ void LOCALIZED_PATH::GetPairScaled(const char *app, const char *key, int *out, f
                 expanded[outPos] = 0;
             }
         }
-        strcpy(tmp, expanded);
+        strcpy(localizedKey, expanded);
     }
-    sscanf(tmp, g_pointFormat, out, out + 1);
+    sscanf(localizedKey, g_pointFormat, out, out + 1);
     out[0] = (int)((double)out[0] * sx);
     out[1] = (int)((double)out[1] * sx);
 }

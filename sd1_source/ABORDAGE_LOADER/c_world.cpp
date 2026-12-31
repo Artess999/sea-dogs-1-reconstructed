@@ -34,12 +34,12 @@ const char *WORLD_DATA::GetField(int recordIndex, const char *fieldName)
 {
     strcpy(m_scratch, "0");
 
-    const char *value = m_idf.FindField(recordIndex, fieldName);
+    const char *fieldValue = m_idf.FindField(recordIndex, fieldName);
 
-    if (!value)
+    if (!fieldValue)
         return m_scratch;
 
-    return value;
+    return fieldValue;
 }
 
 int WORLD_DATA::LoadShips()

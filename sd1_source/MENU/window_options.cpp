@@ -635,12 +635,12 @@ void __fastcall OptionsEditNotify(CEdit *edit, OptionsWindow *window)
     }
 }
 
-void __fastcall OptionsApplyConfirm(int data, int button)
+void __fastcall OptionsApplyConfirm(int notifyData, int button)
 {
     switch (button)
     {
         case 1:
-            if (data == 13)
+            if (notifyData == 13)
             {
                 g_vapi->ChangeMode(&g_optionSettings, 1);
                 g_soundApi->ControlMusic(0);

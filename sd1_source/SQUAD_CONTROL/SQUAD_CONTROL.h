@@ -59,26 +59,26 @@ class SQC_DISPATCH
 public:
     VAPI_DISPATCH_TABLE *m_table;
 
-    void Cmd(dword cmd, dword arg0, dword arg1, void *fmt)
+    void Cmd(dword cmd, dword destination, dword source, void *fmt)
     {
-        m_table->Send_Command(this, cmd, arg0, arg1, (char *)fmt);
+        m_table->Send_Command(this, cmd, destination, source, (char *)fmt);
     }
 
-    dword Event(dword cmd, dword arg0, dword arg1, char *fmt, ...)
+    dword Event(dword cmd, dword destination, dword source, char *fmt, ...)
     {
         va_list args;
         va_start(args, fmt);
-        dword result = (dword)m_table->Send_Message(this, cmd, arg0, arg1, fmt, args);
+        dword result = (dword)m_table->Send_Message(this, cmd, destination, source, fmt, args);
         va_end(args);
         return result;
     }
 
-    dword EventArgs(dword cmd, dword arg0, dword arg1, ...)
+    dword EventArgs(dword cmd, dword destination, dword source, ...)
     {
         va_list args;
-        va_start(args, arg1);
+        va_start(args, source);
         dword result = (dword)((long(__cdecl *)(SQC_DISPATCH *, dword, dword, dword, ...))m_table->Send_Message)(
-            this, cmd, arg0, arg1);
+            this, cmd, destination, source);
         va_end(args);
         return result;
     }

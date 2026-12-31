@@ -41,7 +41,7 @@ void RansackReleaseSurfaces();
 int __fastcall RansackCreateSurface(RECT *rect);
 int __fastcall RansackCreateImage(const char *name, const char *prefix);
 int __fastcall RansackLoadImage(const char *name, const char *prefix);
-void __fastcall RansackReadFile(const char *name, void *buf, size_t size);
+void __fastcall RansackReadFile(const char *name, void *destinationBuffer, size_t size);
 const char *__fastcall RansackSplitToken(const char *s, char *out, const char *delim);
 void __fastcall RansackClipScreenRects(RECT *src, RECT *dst);
 void __fastcall RansackClipRects(RECT *src, RECT *dst, RECT *bounds);

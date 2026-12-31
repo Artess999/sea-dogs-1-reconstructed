@@ -466,13 +466,13 @@ int __fastcall RansackLoadImage(const char *name, const char *prefix)
     return result;
 }
 
-void __fastcall RansackReadFile(const char *name, void *buf, size_t size)
+void __fastcall RansackReadFile(const char *name, void *destinationBuffer, size_t size)
 {
-    memset(buf, 0, size);
+    memset(destinationBuffer, 0, size);
     FILE *file = fopen(name, "rb");
     if (file)
     {
-        fread(buf, size, 1, file);
+        fread(destinationBuffer, size, 1, file);
         fclose(file);
     }
 }

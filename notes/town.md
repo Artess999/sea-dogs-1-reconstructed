@@ -965,8 +965,8 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   dropping the `= 0` initializers from `left`/`top`/`width`/`height` removes
   the four extra zero stores and restores the reference stack slots and
   x87 conversion schedule.
-- Reading the member string through a local `char *value = m_value` alias
-  restores the reference `[edx+ebx]` SIB operand order for `value[in]` (the
+- Reading the member string through a local `char *localizedKey = m_value` alias
+  restores the reference `[edx+ebx]` SIB operand order for `localizedKey[in]` (the
   member-array form emitted `[ebx+edx]`), as in `TWN_PATH::GetIntList`.
 - `TWN_PATH::GetRectKey` is now **100.00%** raw and drops out of the method
   queue; re-measured TOWN Accuracy/Progress **99.75% / 99.75%**, Implemented
@@ -983,7 +983,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   functionally identical; the 99.07% row had the same single compiler
   tie-break diff as `GetKeyInto`, `mov al, [edx+ebx]` vs `mov al, [ebx+edx]`,
   on `m_value[in]` in the `'$'` expansion loop.
-- Reading the member string through a local `char *value = m_value` alias and
+- Reading the member string through a local `char *localizedKey = m_value` alias and
   using the `for (unsigned int in = 0; in < strlen(m_value) + 1; ++in)` loop
   shape restores the reference `[edx+ebx]` SIB operand order and register
   allocation.
@@ -1001,7 +1001,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   functionally identical; the 99.23% row had one compiler tie-break diff,
   `mov al, [edx+ebx]` vs `mov al, [ebx+edx]`, on `m_value[in]` in the `'$'`
   expansion loop.
-- Reading the member string through a local `char *value = m_value` alias and
+- Reading the member string through a local `char *localizedKey = m_value` alias and
   using the `for (unsigned int in = 0; in < strlen(m_value) + 1; ++in)` loop
   shape (as in `RansackPath::GetKeyInto`) restores the reference `[edx+ebx]`
   SIB operand order and register allocation.
@@ -1076,8 +1076,8 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `ReadKey`/`GetKey`/`GetRectKey`) restores the reference `in` spill and
   `strcat`/terminator register roles, and dropping the `= 0` initializers from
   `left`/`top`/`width`/`height` removes the four extra zero stores.
-- Reading through a local `char *value = m_value` alias restores the reference
-  `[edx+ebx]` SIB operand order for `value[in]` (the member-array form emitted
+- Reading through a local `char *localizedKey = m_value` alias restores the reference
+  `[edx+ebx]` SIB operand order for `localizedKey[in]` (the member-array form emitted
   `[ebx+edx]`).
 - `TWN_PATH::GetIntList` is now **100.00%** and drops out of the method queue;
   re-measured TOWN Accuracy/Progress **89.83% / 89.83%**, Implemented 210/210.
@@ -1442,7 +1442,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   functionally; the 61.16% row was source-shape, frame-layout and scheduling
   residue. The reference frame is `0x225cc`: `TWN_IDF` at `[esp+0x31c]`, a
   main 256-byte buffer at `[esp+0x21c]` used for every path/title/final
-  `sprintf`, a `temp` buffer at `[esp+0x11c]` used as the island text read
+  `sprintf`, an `islandDescription` buffer at `[esp+0x11c]` used as the island text read
   destination and title format source, and a third 256-byte island-path buffer
   at `[esp+0x1c]`. Splitting the island path buffer from the main buffer,
   removing the local `world`/`shipClass`/`row` copies, and accessing
@@ -2662,5 +2662,5 @@ verExp empty, 10/10 vtables 100%.
 ## P5 named constants
 
 - Touched files: `TOWN.h`, `ship.cpp`, `shipyard.cpp`, `shipyard.h`, `z_globals.cpp`.
-- `shipyard.h` adds `TWN_SHIPYARD_CAPACITY` for the ship-list row counts and text/description/name/island-line widths; `shipyard.cpp` reads use `sizeof(m_shipDescriptions[count])`, `sizeof(temp)`, `sizeof(m_islandLines[0])` and `TOWN_SHIP_NAME_READ_CAPACITY` (0x40, not `sizeof(m_shipNames[0])` = 0x44).
+- `shipyard.h` adds `TWN_SHIPYARD_CAPACITY` for the ship-list row counts and text/description/name/island-line widths; `shipyard.cpp` reads use `sizeof(m_shipDescriptions[count])`, `sizeof(islandDescription)`, `sizeof(m_islandLines[0])` and `TOWN_SHIP_NAME_READ_CAPACITY` (0x40, not `sizeof(m_shipNames[0])` = 0x44).
 - `g_surfacePathCache` uses `UI_TRACKED_SURFACE_CAPACITY` rows and `UI_SURFACE_PATH_CAPACITY` (128) columns; `strcpy` from `path[256]` has no explicit clamp (preserved reference boundary). J2 loops cover ship child/slot arrays, weapon rects, deck cannons and hull damage.

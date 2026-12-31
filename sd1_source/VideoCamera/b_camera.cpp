@@ -248,8 +248,8 @@ long VideoCamera::Execute(dword delta)
 
             CVECTOR point;
             float *verts;
-            dword *idx;
-            float collisionDistance = Collide(obj->m_handle, &verts, &idx, &desiredPos.x);
+            dword *indices;
+            float collisionDistance = Collide(obj->m_handle, &verts, &indices, &desiredPos.x);
 
             if (collisionDistance <= 1.0f)
             {
@@ -317,7 +317,7 @@ long VideoCamera::Execute(dword delta)
                     }
                 }
                 desiredPos = point;
-                collisionDistance = Collide(obj->m_handle, &verts, &idx, &desiredPos.x);
+                collisionDistance = Collide(obj->m_handle, &verts, &indices, &desiredPos.x);
                 if (collisionDistance <= 1.0f)
                 {
                     desiredPos.y = collisionDistance + m_collisionOffset;
@@ -558,12 +558,12 @@ long VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                     if (m_savedCameraPos.z + m_savedCameraPos.x + m_savedCameraPos.y == 0.0)
                     {
                         float *verts;
-                        unsigned short *idx;
-                        m_renderService->GetTrack((dword)&verts, (dword)&idx, entity->m_handle, 0);
+                        unsigned short *indices;
+                        m_renderService->GetTrack((dword)&verts, (dword)&indices, entity->m_handle, 0);
                         CVECTOR pos = CVECTOR(0.0f, 0.0f, 0.0f);
                         for (int corner = 0; corner < 3; ++corner)
                         {
-                            int vertexIndex = idx[corner];
+                            int vertexIndex = indices[corner];
                             pos.x += verts[vertexIndex * (int)(sizeof(GeometryVertex) / sizeof(float)) + 0];
                             pos.y += verts[vertexIndex * (int)(sizeof(GeometryVertex) / sizeof(float)) + 1];
                             pos.z += verts[vertexIndex * (int)(sizeof(GeometryVertex) / sizeof(float)) + 2];

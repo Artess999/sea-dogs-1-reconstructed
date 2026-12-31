@@ -135,12 +135,12 @@ void WS_SLIDER::Draw()
     float barTop = (rect.bottom - rect.top) * 0.5f + rect.top - g_height * 2.0f;
     float barBottom = g_height * 4.0f + barTop;
 
-    RECT_F bar = rect;
-    bar.top = barTop;
-    bar.bottom = barBottom;
+    RECT_F trackRect = rect;
+    trackRect.top = barTop;
+    trackRect.bottom = barBottom;
 
     WS_BOX box;
-    BuildBox(bar, SliderUV(), &box);
+    BuildBox(trackRect, SliderUV(), &box);
 
     m_service->DrawProjectedTriangles((dword)&box, m_texture);
     m_service->DrawProjectedTriangles((dword)&box.face[3], m_texture);

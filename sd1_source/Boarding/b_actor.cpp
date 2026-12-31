@@ -425,14 +425,14 @@ float CActorController::CalcDamage()
     return m_invCrew * m_damageTakenScale * damage;
 }
 
-void CActorController::OnEvent(int type, int id, char flag)
+void CActorController::OnEvent(int type, int id, char eventFlags)
 {
     float ratio;
 
     switch (type)
     {
         case BRD_EVENT_ACTION_STOP_SELF:
-            if (flag & 1)
+            if (eventFlags & 1)
                 return;
 
             if (id == BRD_ACTION_HIT_1 || id == BRD_ACTION_HIT_3 || id == BRD_ACTION_TO_ATTACK_POS
@@ -508,7 +508,7 @@ void CActorController::OnEvent(int type, int id, char flag)
                         m_opponent->OnHit(0);
                         g_boarding->OnInvoke((void *)"pain");
                     }
-                    if (flag)
+                    if (eventFlags)
                         return;
                     return;
                 }
@@ -528,9 +528,9 @@ void CActorController::OnEvent(int type, int id, char flag)
     }
 }
 
-void CActorController::OnHit(char flag)
+void CActorController::OnHit(char wasBlocked)
 {
-    if (g_boarding && flag == 0)
+    if (g_boarding && wasBlocked == 0)
         g_boarding->OnActorEvent(this);
 
     CActorController *self = this;
@@ -546,7 +546,7 @@ void CActorController::OnHit(char flag)
                    * opponentAttack * 0.1f / ownAttack;
     if (damage < 0.5f)
         damage = 0.5f;
-    if (flag)
+    if (wasBlocked)
         damage *= 0.1f;
     damage = m_invCrew * m_damageTakenScale * damage;
     m_lastDamage = damage;

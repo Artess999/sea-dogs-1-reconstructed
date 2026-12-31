@@ -191,7 +191,7 @@ BSS globals), `e_widgets.cpp` (widget-control helpers), and `f_main.cpp`
   returns reproduce the duplicated destructor around `0x10003ac9..0x10003b6c`).
   The remaining ~19 `mov edx,<text|style>` / `push imm` scheduler swaps closed
   by restoring the reference declaration order
-  `CreateEditControl(int id, float x, float y, float w, float h, const char * text, int param)`
+  `CreateEditControl(int id, float x, float y, float w, float h, const char * text, int flags)`
   and
   `CreateBackgroundControl(int id, float x, float y, float w, float h, int style)`
   with the matching call argument order in `BuildUI`. `__fastcall` still gives

@@ -51,9 +51,9 @@ void *PLAYER::Serialize(int *size)
     return SerializeData(size);
 }
 
-int PLAYER::Deserialize(void *data)
+int PLAYER::Deserialize(void *serializedData)
 {
-    return DeserializeData(data);
+    return DeserializeData(serializedData);
 }
 
 int PLAYER::CalcExperience(int level)
@@ -124,12 +124,12 @@ void *PLAYER::SerializeData(int *size)
     return record;
 }
 
-int PLAYER::DeserializeData(void *data)
+int PLAYER::DeserializeData(void *serializedData)
 {
-    if (!data)
+    if (!serializedData)
         return -1;
 
-    dword *cursor = (dword *)data;
+    dword *cursor = (dword *)serializedData;
     dword tag = *cursor++;
     if (tag != sizeof(PLAYER_SAVE))
         return -1;

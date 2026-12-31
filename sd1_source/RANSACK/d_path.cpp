@@ -237,10 +237,10 @@ char *RansackPath::GetKey(const char *app, const char *key)
     expanded[0] = 0;
     if (m_value)
     {
-        char *value = m_value;
+        char *localizedKey = m_value;
         for (unsigned int in = 0; in < strlen(m_value) + 1; ++in)
         {
-            char ch = value[in];
+            char ch = localizedKey[in];
             if (ch == '$')
             {
                 strcat(expanded, m_language);
@@ -268,10 +268,10 @@ void RansackPath::GetKeyInto(const char *app, const char *key, char *source)
     expanded[0] = 0;
     if (m_value)
     {
-        char *value = m_value;
+        char *localizedKey = m_value;
         for (unsigned int in = 0; in < strlen(m_value) + 1; ++in)
         {
-            char ch = value[in];
+            char ch = localizedKey[in];
             if (ch == '$')
             {
                 strcat(expanded, m_language);
@@ -318,13 +318,13 @@ void RansackPath::GetRectKey(const char *app, const char *key, int *out, float s
     expanded[0] = 0;
     if (m_value)
     {
-        char *value = m_value;
+        char *localizedKey = m_value;
         unsigned int in = 0;
         if (strlen(m_value) + 1 != 0)
         {
             do
             {
-                char ch = value[in];
+                char ch = localizedKey[in];
                 if (ch == '$')
                 {
                     strcat(expanded, m_language);
@@ -359,10 +359,10 @@ void RansackPath::GetIntList(const char *app, const char *key, int *out, int tra
     expanded[0] = 0;
     if (m_value)
     {
-        char *value = m_value;
+        char *localizedKey = m_value;
         for (unsigned int in = 0; in < strlen(m_value) + 1; ++in)
         {
-            char ch = value[in];
+            char ch = localizedKey[in];
             if (ch == '$')
             {
                 strcat(expanded, m_language);

@@ -12,9 +12,9 @@
 void __fastcall RansackLoadLayoutRect(const char *app, const char *key, int id, int dx, int dy, int image, RECT *out);
 int __fastcall RansackSwitchScreen(int index);
 
-static __inline PLAYER *TransferShipPlayer(PLAYER *object)
+static __inline PLAYER *TransferShipPlayer(PLAYER *player)
 {
-    return object;
+    return player;
 }
 
 static __inline ENGINE_CONFIG *TransferLocaleOverlay(ENGINE_CONFIG *address)

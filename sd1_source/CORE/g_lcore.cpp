@@ -590,23 +590,23 @@ int LCORE::OpenDialogTerminal(PLAYER *player)
     VAPI *iface = m_slots[m_mode].iface;
     if (m_selectedPlayer < 0)
         return 0;
-    int idx = -1;
+    int playerIndex = -1;
     for (int i = 0; i < m_playerCount; ++i)
     {
         if (player == m_players[i])
         {
-            idx = i;
+            playerIndex = i;
             break;
         }
     }
-    if (idx < 0)
+    if (playerIndex < 0)
         return 0;
     if (iface->FindEntityByName("dialog_terminal", 0) > 0)
         return 0;
     m_dialogWindow = iface->CreateEntityDefault("dialog_terminal", 512, 0);
     VAPI_SEND_MESSAGE_OF(iface)(iface, MSG_ENGINE_STOP_LAYER, 0, 0, 0);
-    wsprintfA(NewFileName, "resource\\dialogs\\%s_%s", m_players[idx]->m_profile.m_name,
-              m_players[idx]->m_profile.m_dialogFile);
+    wsprintfA(NewFileName, "resource\\dialogs\\%s_%s", m_players[playerIndex]->m_profile.m_name,
+              m_players[playerIndex]->m_profile.m_dialogFile);
     NewFileName[strlen(NewFileName) - 2] = 0;
     if (VAPI_SEND_MESSAGE_OF(iface)(iface, MSG_DIALOG_TERMINAL_LOAD_FILE, m_dialogWindow, m_id, "s",
                                     strlen(NewFileName) + 1, NewFileName))
@@ -618,7 +618,7 @@ int LCORE::OpenDialogTerminal(PLAYER *player)
     }
     VAPI_SEND_MESSAGE_OF(iface)(iface, MSG_DIALOG_TERMINAL_ACTIVATE, m_dialogWindow, m_id, "l", 0);
     m_api->SetupCursor(1, 0);
-    m_audio->PlaySoundByName(m_players[idx]->m_profile.m_name, 0, 0);
+    m_audio->PlaySoundByName(m_players[playerIndex]->m_profile.m_name, 0, 0);
     return 1;
 }
 
@@ -796,11 +796,11 @@ void LCORE::CheckQuests()
                     case CORE_ACTION_ARG_RANK:
                     {
                         CORE_Trace(this, "OBTAIN Rank:");
-                        dword value;
-                        memcpy(&value, cursor, sizeof(value));
-                        cursor += sizeof(value);
+                        dword requiredRank;
+                        memcpy(&requiredRank, cursor, sizeof(requiredRank));
+                        cursor += sizeof(requiredRank);
                         PLAYER *cur = m_players[m_selectedPlayer];
-                        if (cur->m_profile.m_rankNum >= (int)value)
+                        if (cur->m_profile.m_rankNum >= (int)requiredRank)
                             AdvanceStoryLine(scriptIdx);
                         break;
                     }
@@ -813,17 +813,17 @@ void LCORE::CheckQuests()
                         memcpy(name, cursor, length);
                         int count = m_playerCount;
                         PLAYER **players = m_players;
-                        int idx = -1;
+                        int playerIndex = -1;
                         for (int j = 0; j < count; ++j)
                         {
                             if (!strcmp(players[j]->m_profile.m_name, name))
                             {
-                                idx = j;
+                                playerIndex = j;
                                 break;
                             }
                         }
-                        if (idx >= 0 && idx != m_selectedPlayer
-                            && m_players[m_selectedPlayer]->FindChild(m_players[idx]) >= 0)
+                        if (playerIndex >= 0 && playerIndex != m_selectedPlayer
+                            && m_players[m_selectedPlayer]->FindChild(m_players[playerIndex]) >= 0)
                             AdvanceStoryLine(scriptIdx);
                         break;
                     }
@@ -841,11 +841,11 @@ void LCORE::CheckQuests()
                     case CORE_ACTION_ARG_REPUTATION:
                     {
                         CORE_Trace(this, "OBTAIN Reputation:");
-                        dword value;
-                        memcpy(&value, cursor, sizeof(value));
-                        cursor += sizeof(value);
+                        dword requiredReputation;
+                        memcpy(&requiredReputation, cursor, sizeof(requiredReputation));
+                        cursor += sizeof(requiredReputation);
                         PLAYER *cur = m_players[m_selectedPlayer];
-                        if (cur->m_profile.m_reputation >= (int)value)
+                        if (cur->m_profile.m_reputation >= (int)requiredReputation)
                             AdvanceStoryLine(scriptIdx);
                         break;
                     }
@@ -898,18 +898,18 @@ void LCORE::CheckQuests()
                     memcpy(name, cursor, length);
                     int count = m_playerCount;
                     PLAYER **players = m_players;
-                    int idx = -1;
+                    int playerIndex = -1;
                     for (int j = 0; j < count; ++j)
                     {
                         if (!strcmp(players[j]->m_profile.m_name, name))
                         {
-                            idx = j;
+                            playerIndex = j;
                             break;
                         }
                     }
-                    if (idx >= 0 && idx != m_selectedPlayer)
+                    if (playerIndex >= 0 && playerIndex != m_selectedPlayer)
                     {
-                        PLAYER *p = m_players[idx];
+                        PLAYER *p = m_players[playerIndex];
                         if (!((p->m_state & 1) && (p->m_state & 2)))
                             AdvanceStoryLine(scriptIdx);
                     }
@@ -925,23 +925,23 @@ void LCORE::CheckQuests()
                     cursor += sizeof(length);
                     memcpy(name, cursor, length);
                     cursor += length;
-                    int idx = -1;
+                    int playerIndex = -1;
                     for (int j = 0; j < m_playerCount; ++j)
                     {
                         if (!strcmp(m_players[j]->m_profile.m_name, name))
                         {
-                            idx = j;
+                            playerIndex = j;
                             break;
                         }
                     }
-                    if (idx >= 0)
+                    if (playerIndex >= 0)
                     {
                         cursor++;
                         if (cursor[-1] == CORE_ACTION_ARG_LOCATION)
                         {
                             cursor += sizeof(dword);
                             memcpy(dataBuffer, cursor, sizeof(dataBuffer));
-                            PLAYER *p = m_players[idx];
+                            PLAYER *p = m_players[playerIndex];
                             if (!strcmp(p->m_profile.m_location.m_name, dataBuffer)
                                 && p->m_profile.m_location.m_type != PLAYER_LOCATION_TYPE_SHIP)
                                 AdvanceStoryLine(scriptIdx);
@@ -984,16 +984,16 @@ void LCORE::CheckQuests()
                     memcpy(&length, cursor, sizeof(length));
                     cursor += sizeof(length);
                     memcpy(name, cursor, length);
-                    int idx = -1;
+                    int playerIndex = -1;
                     for (int j = 0; j < m_playerCount; ++j)
                     {
                         if (!strcmp(m_players[j]->m_profile.m_name, name))
                         {
-                            idx = j;
+                            playerIndex = j;
                             break;
                         }
                     }
-                    if (idx >= 0 && m_players[idx]->m_profile.m_nation == found)
+                    if (playerIndex >= 0 && m_players[playerIndex]->m_profile.m_nation == found)
                         AdvanceStoryLine(scriptIdx);
                 }
             }

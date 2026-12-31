@@ -187,9 +187,9 @@ void CINEMASUN::Apply()
         || !m_current.m_textureSea[0])
         return;
 
-    CVECTOR temp;
-    ColorToVec(m_current.m_directSpectrum, &temp);
-    CVECTOR directColor = temp;
+    CVECTOR workVector;
+    ColorToVec(m_current.m_directSpectrum, &workVector);
+    CVECTOR directColor = workVector;
     coordinator->SetVec3(0, &directColor);
 
     coordinator->SetFloat(3, m_current.m_fogDensity);
@@ -201,11 +201,11 @@ void CINEMASUN::Apply()
     m_sun.y = (float)sin(m_sunElevation) * 1000.0f;
     m_sun.z = (float)cos(m_sunAzimuth) * cosElevation * 1000.0f;
 
-    temp.x = m_sun.x;
-    temp.y = m_sun.y;
-    temp.z = m_sun.z;
+    workVector.x = m_sun.x;
+    workVector.y = m_sun.y;
+    workVector.z = m_sun.z;
 
-    CVECTOR sunDirVector = temp;
+    CVECTOR sunDirVector = workVector;
     float sunLength = (float)sqrt(sunDirVector.x * sunDirVector.x + sunDirVector.y * sunDirVector.y
                                   + sunDirVector.z * sunDirVector.z);
     float invLength = 1.0f / sunLength;
@@ -216,8 +216,8 @@ void CINEMASUN::Apply()
 
     coordinator->SetInt(2, m_current.m_fogColor);
 
-    ColorToVec(m_current.m_ambientSpectrum, &temp);
-    CVECTOR ambientColor = temp;
+    ColorToVec(m_current.m_ambientSpectrum, &workVector);
+    CVECTOR ambientColor = workVector;
     coordinator->SetVec3(2, &ambientColor);
 
     coordinator->SetFloat(4, m_current.m_specular);

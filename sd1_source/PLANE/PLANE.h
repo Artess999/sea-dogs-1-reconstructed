@@ -104,8 +104,8 @@ public:
     int ProcessEngagements();
     void UpdateFleetOrders();
     int UpdateShipEffects();
-    void HandleCommand2000(int id, int cmd, dword *arg);
-    void SetShipOrder(int id, int cmd, dword *arg);
+    void HandleCommand2000(int id, int cmd, dword *commandArg);
+    void SetShipOrder(int id, int cmd, dword *commandArg);
     float GetFleetRatio();
     int UpdateTactics();
     int AddShip(int id);

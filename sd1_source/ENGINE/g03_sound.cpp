@@ -145,24 +145,24 @@ unsigned int CSOUND::PlaySoundByName(const char *name, int position, int flags)
 
     m_currentSub = -1;
     m_currentSound = -1;
-    int idx = 0;
+    int soundIndex = 0;
     int variant = flags;
 
-    while (idx < m_soundCount)
+    while (soundIndex < m_soundCount)
     {
-        if (_strcmpi(m_sounds[idx].m_name, name) == 0)
+        if (_strcmpi(m_sounds[soundIndex].m_name, name) == 0)
         {
             if (m_currentSound < 0)
             {
-                if (m_sounds[idx].m_variantCount > 1)
-                    variant = rand() % m_sounds[idx].m_variantCount;
+                if (m_sounds[soundIndex].m_variantCount > 1)
+                    variant = rand() % m_sounds[soundIndex].m_variantCount;
                 else
                     variant = -1;
             }
-            m_currentSound = idx;
-            if (variant < 0 || m_sounds[idx].m_variantIndex == variant)
+            m_currentSound = soundIndex;
+            if (variant < 0 || m_sounds[soundIndex].m_variantIndex == variant)
             {
-                if (!(m_sounds[idx].m_flags & 1))
+                if (!(m_sounds[soundIndex].m_flags & 1))
                 {
                     if (!LoadSound(variant))
                         return (unsigned int)-100;
@@ -175,11 +175,11 @@ unsigned int CSOUND::PlaySoundByName(const char *name, int position, int flags)
                     for (int sub = 0; sub < (int)(sizeof(m_sounds[0].m_buffers) / sizeof(m_sounds[0].m_buffers[0]));
                          ++sub)
                     {
-                        IDirectSoundBuffer *buf = m_sounds[m_currentSound].m_buffers[sub];
-                        if (buf)
+                        IDirectSoundBuffer *soundBuffer = m_sounds[m_currentSound].m_buffers[sub];
+                        if (soundBuffer)
                         {
                             DWORD status;
-                            buf->GetStatus(&status);
+                            soundBuffer->GetStatus(&status);
                             if (status & DSBSTATUS_PLAYING)
                             {
                                 volume -= 200;
@@ -193,10 +193,10 @@ unsigned int CSOUND::PlaySoundByName(const char *name, int position, int flags)
         }
         else
         {
-            if (m_sounds[idx].m_variantCount > 1)
-                idx = idx + m_sounds[idx].m_variantCount - 1;
+            if (m_sounds[soundIndex].m_variantCount > 1)
+                soundIndex = soundIndex + m_sounds[soundIndex].m_variantCount - 1;
         }
-        ++idx;
+        ++soundIndex;
     }
 
     if (m_currentSound < 0 || m_currentSub < 0
@@ -228,27 +228,27 @@ unsigned int CSOUND::PlaySoundByName(const char *name, int position, int flags)
 
 int CSOUND::AllocateStreamBuffer()
 {
-    int idx = 0;
-    for (; idx < (int)(sizeof(m_sounds[0].m_buffers) / sizeof(m_sounds[0].m_buffers[0])); ++idx)
+    int bufferIndex = 0;
+    for (; bufferIndex < (int)(sizeof(m_sounds[0].m_buffers) / sizeof(m_sounds[0].m_buffers[0])); ++bufferIndex)
     {
-        IDirectSoundBuffer *buf = m_sounds[m_currentSound].m_buffers[idx];
-        if (!buf)
+        IDirectSoundBuffer *soundBuffer = m_sounds[m_currentSound].m_buffers[bufferIndex];
+        if (!soundBuffer)
         {
-            if (idx == 0)
+            if (bufferIndex == 0)
                 return 0;
             if (m_dsound->DuplicateSoundBuffer(m_sounds[m_currentSound].m_buffers[0],
-                                               &m_sounds[m_currentSound].m_buffers[idx])
+                                               &m_sounds[m_currentSound].m_buffers[bufferIndex])
                 != DS_OK)
                 return 0;
             m_sounds[m_currentSound].m_buffers[0]->AddRef();
             break;
         }
         DWORD status;
-        buf->GetStatus(&status);
+        soundBuffer->GetStatus(&status);
         if (!(status & DSBSTATUS_PLAYING))
             break;
     }
-    m_currentSub = idx;
+    m_currentSub = bufferIndex;
     return 1;
 }
 
@@ -273,9 +273,9 @@ char CSOUND::ControlSound(unsigned int id, char start)
                 for (int subIdx = 0; subIdx < (int)(sizeof(m_sounds[0].m_buffers) / sizeof(m_sounds[0].m_buffers[0]));
                      ++subIdx)
                 {
-                    IDirectSoundBuffer *buf = m_sounds[i].m_buffers[subIdx];
-                    if (buf)
-                        buf->Stop();
+                    IDirectSoundBuffer *soundBuffer = m_sounds[i].m_buffers[subIdx];
+                    if (soundBuffer)
+                        soundBuffer->Stop();
                 }
             }
         }
@@ -748,7 +748,7 @@ float CSOUND::GetMusicProgress(char *name)
 
 int CSOUND::PlayMusic(const char *name, char loop)
 {
-    int idx = 0;
+    int musicIndex = 0;
     __int64 currentPos = 0;
     __int64 stopPos = 0;
     if (m_musicDisabled)
@@ -756,17 +756,17 @@ int CSOUND::PlayMusic(const char *name, char loop)
     m_musicFading = 0;
     for (;;)
     {
-        if (idx >= m_musicCount)
+        if (musicIndex >= m_musicCount)
             return 1;
-        if (_strcmpi(m_musicEntries[idx].m_name, name) == 0)
+        if (_strcmpi(m_musicEntries[musicIndex].m_name, name) == 0)
             break;
-        ++idx;
+        ++musicIndex;
     }
     if (_strcmpi(name, m_musicName) != 0)
     {
         if (!InitMusic())
             return 0;
-        if (m_graph->RenderFile(m_musicEntries[idx].m_wzFileName, NULL) < 0)
+        if (m_graph->RenderFile(m_musicEntries[musicIndex].m_wzFileName, NULL) < 0)
             return 0;
         m_mediaSeeking->GetDuration(&m_musicLength);
         strcpy(m_musicName, name);
@@ -897,20 +897,20 @@ void CSOUND::SetMasterVolume(float factor)
 
 int CSOUND::IsSoundPlaying(const char *name)
 {
-    int idx = 0;
+    int soundIndex = 0;
     if (m_soundCount <= 0)
         return 0;
-    while (idx < m_soundCount)
+    while (soundIndex < m_soundCount)
     {
-        if (_strcmpi(m_sounds[idx].m_name, name) == 0)
+        if (_strcmpi(m_sounds[soundIndex].m_name, name) == 0)
         {
             for (int sub = 0; sub < (int)(sizeof(m_sounds[0].m_buffers) / sizeof(m_sounds[0].m_buffers[0])); ++sub)
             {
-                IDirectSoundBuffer *buf = m_sounds[idx].m_buffers[sub];
-                if (buf)
+                IDirectSoundBuffer *soundBuffer = m_sounds[soundIndex].m_buffers[sub];
+                if (soundBuffer)
                 {
                     DWORD status;
-                    buf->GetStatus(&status);
+                    soundBuffer->GetStatus(&status);
                     if (status & DSBSTATUS_PLAYING)
                         return 1;
                 }
@@ -918,10 +918,10 @@ int CSOUND::IsSoundPlaying(const char *name)
         }
         else
         {
-            if (m_sounds[idx].m_variantCount > 1)
-                idx += m_sounds[idx].m_variantCount - 1;
+            if (m_sounds[soundIndex].m_variantCount > 1)
+                soundIndex += m_sounds[soundIndex].m_variantCount - 1;
         }
-        ++idx;
+        ++soundIndex;
     }
     return 0;
 }
@@ -934,11 +934,11 @@ int CSOUND::IsSoundPlayingId(unsigned int id)
         return 0;
     if (sub < 0 || sub >= (int)(sizeof(m_sounds[0].m_buffers) / sizeof(m_sounds[0].m_buffers[0])))
         return 0;
-    IDirectSoundBuffer *buf = m_sounds[soundIdx].m_buffers[sub];
-    if (!buf)
+    IDirectSoundBuffer *soundBuffer = m_sounds[soundIdx].m_buffers[sub];
+    if (!soundBuffer)
         return 0;
     DWORD status;
-    buf->GetStatus(&status);
+    soundBuffer->GetStatus(&status);
     int playing = 1;
     if (!(status & DSBSTATUS_PLAYING))
         playing = 0;

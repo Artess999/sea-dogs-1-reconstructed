@@ -550,8 +550,8 @@ int LCORE::LoadCharacterFiles()
     while (FindNextFileA(hFind, &findData))
         ++m_playerCount;
     FindClose(hFind);
-    PLAYER_SAVE *buf = (PLAYER_SAVE *)malloc(fileSize);
-    if (!buf)
+    PLAYER_SAVE *playerSave = (PLAYER_SAVE *)malloc(fileSize);
+    if (!playerSave)
         return 0;
     m_players = (PLAYER **)malloc(sizeof(PLAYER *) * m_playerCount);
     if (!m_players)
@@ -574,14 +574,14 @@ int LCORE::LoadCharacterFiles()
                     delete m_players[j];
             }
             FindClose(hFind);
-            free(buf);
+            free(playerSave);
             return 0;
         }
         wsprintfA(fileName, "RESOURCE\\CHARACTERS\\%s", findData.cFileName);
         HANDLE f = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-        ReadFile(f, buf, fileSize, &read, 0);
+        ReadFile(f, playerSave, fileSize, &read, 0);
         CloseHandle(f);
-        m_players[i]->LoadFromBuffer(buf);
+        m_players[i]->LoadFromBuffer(playerSave);
         PLAYER *current = m_players[i];
         if (current->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
         {
@@ -624,7 +624,7 @@ int LCORE::LoadCharacterFiles()
             m_players[i]->m_shipSkills.m_viewState = 5;
     }
     FindClose(hFind);
-    free(buf);
+    free(playerSave);
     if (m_selectedPlayer >= 0)
         g_action.SetData(m_players[m_selectedPlayer], m_players, m_playerCount, (int)m_audio);
     return 1;
@@ -671,9 +671,9 @@ int LCORE::LoadWorldTables()
     int count = (int)idf.m_recordCount;
     for (int i = 0; i < count; ++i)
     {
-        const char *value = idf.FindField(i, "name");
-        if (value)
-            strcpy(g_goodsNames[i], value);
+        const char *fieldValue = idf.FindField(i, "name");
+        if (fieldValue)
+            strcpy(g_goodsNames[i], fieldValue);
     }
     idf.Close();
     if (!idf.Open("resource\\worlds\\items.idf"))
@@ -681,9 +681,9 @@ int LCORE::LoadWorldTables()
     count = (int)idf.m_recordCount;
     for (int j = 0; j < count; ++j)
     {
-        const char *value = idf.FindField(j, "name");
-        if (value)
-            strcpy(g_itemNames[j], value);
+        const char *fieldValue = idf.FindField(j, "name");
+        if (fieldValue)
+            strcpy(g_itemNames[j], fieldValue);
     }
     idf.Close();
     if (!idf.Open("resource\\worlds\\islands_x.idf"))
@@ -693,9 +693,9 @@ int LCORE::LoadWorldTables()
         g_worldTable.count = 64;
     for (int k = 0; k < (int)g_worldTable.count; ++k)
     {
-        const char *value = idf.FindField(k, "nation");
-        if (value)
-            g_worldTable.islands[k].nation = atoi(value);
+        const char *fieldValue = idf.FindField(k, "nation");
+        if (fieldValue)
+            g_worldTable.islands[k].nation = atoi(fieldValue);
         else
             g_worldTable.islands[k].nation = NATION_ENGLAND;
         const char *name = idf.FindField(k, "name");

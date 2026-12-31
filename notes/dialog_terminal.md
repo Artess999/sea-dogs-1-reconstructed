@@ -295,8 +295,8 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
 
 ## What changed in this pass
 
-- `GetString`: use the local `value = m_key` pointer, guard the expansion
-  with `if (value)`, and write the terminator inside each branch of the
+- `GetString`: use the local `localizedKey = m_key` pointer, guard the expansion
+  with `if (localizedKey)`, and write the terminator inside each branch of the
   `$`/literal split. This reproduces the reference's null-check block,
   stack spill choice and `[edx+ebx]` index form; 86.83 -> 100.00.
 - `Init`: pass the `fonts.ini` font value straight into `sscanf` via

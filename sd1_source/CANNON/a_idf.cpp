@@ -336,17 +336,17 @@ int PLAYER::GetSkill(int index)
         return m_block.m_level;
     if (index < 0 || index >= 9)
         return 1;
-    int value = m_block.m_stats[index];
+    int skillValue = m_block.m_stats[index];
     for (int i = 0; i < 6; ++i)
     {
         PLAYER *officer = m_slotBlock.m_slots[i];
         if (officer)
-            value += officer->m_block.m_stats[index];
+            skillValue += officer->m_block.m_stats[index];
     }
-    value -= m_block.m_level;
-    if (value < 0)
-        value = 0;
-    return value;
+    skillValue -= m_block.m_level;
+    if (skillValue < 0)
+        skillValue = 0;
+    return skillValue;
 }
 
 GAME_ENTITY::GAME_ENTITY()

@@ -154,10 +154,10 @@ long ENGINE_CORE_API::GetRenderState(dword state, dword outValue)
 
 void *ENGINE_CORE_API::GetLayerData()
 {
-    int idx = g_server.GetCoreIndex((int)m_nLayerId);
-    if (idx < 0)
+    int layerIndex = g_server.GetCoreIndex((int)m_nLayerId);
+    if (layerIndex < 0)
         return 0;
-    LAYER *layer = g_server.m_layerPtrs[idx];
+    LAYER *layer = g_server.m_layerPtrs[layerIndex];
     return &layer->m_layerData;
 }
 
@@ -233,9 +233,9 @@ void ENGINE_CORE_API::RealizeLightNode(dword entityHandle, dword, dword)
     ViewAddress<ENGINE_LIGHT_CACHE>(g_lightCache)->RealizeNode(ViewAs<ENGINE_LAYER_NODE>(entity), 0, (int)m_nLayerId);
 }
 
-bool ENGINE_CORE_API::SetGlobalParam(dword index, dword value, dword param)
+bool ENGINE_CORE_API::SetGlobalParam(dword index, dword value, dword secondTextureScale)
 {
-    return lpContext->SetGlobalParam((int)index, (dword)value, reinterpret_cast<float &>(param));
+    return lpContext->SetGlobalParam((int)index, (dword)value, reinterpret_cast<float &>(secondTextureScale));
 }
 
 void ENGINE_CORE_API::SetTextureStageState(dword stage, dword type, dword value)

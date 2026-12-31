@@ -248,10 +248,10 @@ char *LOCALIZED_PATH::GetKey(const char *app, const char *key)
     expanded[0] = 0;
     if (m_key)
     {
-        char *value = m_key;
+        char *localizedKey = m_key;
         for (unsigned int in = 0; in < strlen(m_key) + 1; ++in)
         {
-            char c = value[in];
+            char c = localizedKey[in];
             if (c == '$')
             {
                 strcat(expanded, m_language);
@@ -279,10 +279,10 @@ void LOCALIZED_PATH::GetKey(const char *app, const char *key, char *source)
     expanded[0] = 0;
     if (m_key)
     {
-        char *value = m_key;
+        char *localizedKey = m_key;
         for (unsigned int in = 0; in < strlen(m_key) + 1; ++in)
         {
-            char ch = value[in];
+            char ch = localizedKey[in];
             if (ch == '$')
             {
                 strcat(expanded, m_language);
@@ -327,15 +327,15 @@ void LOCALIZED_PATH::GetRectKey(const char *app, const char *key, int *out, floa
     ResolveApp(app, m_key);
     unsigned int outCount = 0;
     expanded[0] = 0;
-    char *value = m_key;
-    if (value)
+    char *localizedKey = m_key;
+    if (localizedKey)
     {
         unsigned int in = 0;
-        if (strlen(value) + 1 != 0)
+        if (strlen(localizedKey) + 1 != 0)
         {
             do
             {
-                char c = value[in];
+                char c = localizedKey[in];
                 if (c == '$')
                 {
                     strcat(expanded, m_language);
@@ -371,15 +371,15 @@ void LOCALIZED_PATH::GetIntList(const char *app, const char *key, int *out, int 
     ResolveApp(app, m_key);
     unsigned int outCount = 0;
     expanded[0] = 0;
-    char *value = m_key;
-    if (value)
+    char *localizedKey = m_key;
+    if (localizedKey)
     {
         unsigned int in = 0;
-        if (strlen(value) + 1 != 0)
+        if (strlen(localizedKey) + 1 != 0)
         {
             do
             {
-                char c = value[in];
+                char c = localizedKey[in];
                 if (c == '$')
                 {
                     strcat(expanded, m_language);

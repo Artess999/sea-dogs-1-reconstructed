@@ -36,12 +36,12 @@ float TWN_SHIPYARD::GetRigPercent()
                 if (((*mask >> i) & 1) == 0)
                     cleared += 1.0f;
             }
-            float value = (cleared * 0.03125f - 0.0625f) * 1.0666667f;
-            if (value < 0.0f)
-                value = 0.0f;
+            float clearedFraction = (cleared * 0.03125f - 0.0625f) * 1.0666667f;
+            if (clearedFraction < 0.0f)
+                clearedFraction = 0.0f;
             ++mask;
             --rows;
-            total += value;
+            total += clearedFraction;
         } while (rows);
     }
     return total / static_cast<float>(count) * 100.0f;
@@ -342,7 +342,7 @@ void TWN_SHIPYARD::Show()
 {
     char buffer[256];
     char islandPath[256];
-    char temp[256];
+    char islandDescription[256];
     int i;
     int k;
     int lastClass;
@@ -382,8 +382,8 @@ void TWN_SHIPYARD::Show()
             {
                 sprintf(islandPath, "RESOURCE\\TEXTS\\%s\\GOODS\\ISLANDS\\%s.nme", g_gameInfo->language,
                         idf.FindField(record, "name"));
-                TWN_ReadFile(islandPath, temp, sizeof(temp));
-                sprintf(buffer, m_titleText, temp);
+                TWN_ReadFile(islandPath, islandDescription, sizeof(islandDescription));
+                sprintf(buffer, m_titleText, islandDescription);
                 m_editTitle->SetText(buffer);
             }
         }
@@ -1157,10 +1157,10 @@ int TWN_SHIPYARD::SelectShip(int index)
     if (index < 0)
         return index;
 
-    int value = m_buyPrice;
+    int purchasePrice = m_buyPrice;
     g_shipIndex = index;
     int *gold = TwnShipyardGold();
-    *gold -= value;
+    *gold -= purchasePrice;
     if (*gold < 0)
         *gold = 0;
 

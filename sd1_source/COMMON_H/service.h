@@ -212,7 +212,7 @@ public:
     virtual void RemoveLight(dword slot);
     virtual long GetLight(dword slot);
     virtual void RealizeLightNode(dword entityHandle, dword, dword);
-    virtual bool SetGlobalParam(dword index, dword value, dword param);
+    virtual bool SetGlobalParam(dword index, dword value, dword secondTextureScale);
     virtual void SetTextureStageState(dword stage, dword type, dword value);
     virtual void DrawSpriteQuads(dword reserved, dword textureId, dword gridWidth, dword gridHeight, dword count,
                                  dword sprites);

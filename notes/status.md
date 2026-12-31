@@ -261,7 +261,7 @@ Catalogue/name decisions checked against the reference PE and PDB:
   fields and data match.
 - **STATUS_PATH::GetPairScaled (0x10010fb0) closure and REA recheck (2026-12-22):**
   row is now `100%`. The reference body wraps the expansion loop and the final
-  `strcpy(tmp, expanded)` in `if (tmp != NULL)`, and stores the terminator
+  `strcpy(localizedKey, expanded)` in `if (localizedKey != NULL)`, and stores the terminator
   `expanded[outPos] = 0` inside both the `$` and the ordinary-character
   branches. That source shape reproduces the reference `test ebx,ebx` guard,
   `xor esi,esi`/`expanded[0]=0` initialization order, the `edx` destination
@@ -272,9 +272,9 @@ Catalogue/name decisions checked against the reference PE and PDB:
   12 vtables 100%.
 - **STATUS_PATH::GetPair (0x10010e90) closure and REA recheck (2026-12-22):**
   row is now `100%`. REA IDA/Ghidra bodies confirm the same `$` language
-  expansion and `sscanf(tmp, "%d,%d", out, out + 1)` behavior as
-  `GetPairScaled`: the reference guards the loop and `strcpy(tmp, expanded)`
-  with `if (tmp != NULL)` and stores `expanded[outPos] = 0` inside both the
+  expansion and `sscanf(localizedKey, "%d,%d", out, out + 1)` behavior as
+  `GetPairScaled`: the reference guards the loop and `strcpy(localizedKey, expanded)`
+  with `if (localizedKey != NULL)` and stores `expanded[outPos] = 0` inside both the
   `$` and ordinary-character branches. Mirroring that source shape reproduces
   the reference `test ebx,ebx` guard, initialization order, destination
   registers and spill slots. No reference string names the method or its
@@ -282,7 +282,7 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `sscanf` roles.
 - **STATUS_PATH::GetRectScaled (0x100108d0) closure and REA recheck (2026-12-22):**
   row is now `100%`. Like `GetPairScaled`, the reference guards the `$` language
-  expansion and `strcpy(tmp, expanded)` with `if (tmp != NULL)` and stores
+  expansion and `strcpy(localizedKey, expanded)` with `if (localizedKey != NULL)` and stores
   `expanded[outPos] = 0` inside both the `$` and ordinary-character branches.
   The four coordinate scalings use plain `int * float` products (no redundant
   `(double)` casts), which yields the reference `fild`/`fmul` form for all four
@@ -293,7 +293,7 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%.
 - **STATUS_PATH::GetRect (0x10010a40) closure and REA recheck (2026-12-23):**
   row is now `100%`. Like `GetRectScaled`, the reference guards the `$` language
-  expansion and `strcpy(tmp, expanded)` with `if (tmp != NULL)` and stores
+  expansion and `strcpy(localizedKey, expanded)` with `if (localizedKey != NULL)` and stores
   `expanded[outPos] = 0` inside both the `$` and ordinary-character branches.
   Mirroring that source shape reproduces the reference `test ebx,ebx` guard,
   delayed `push edi`, spill slots and `sscanf` of four ints; the four output
@@ -303,7 +303,7 @@ Catalogue/name decisions checked against the reference PE and PDB:
   issues, `verexp` empty, 12 vtables 100%.
 - **STATUS_PATH::GetRectWithText (0x10010d30) closure and REA recheck
   (2026-12-23):** row is now `100%`. Like `GetRect`, the reference guards the
-  `$` language expansion and `strcpy(tmp, expanded)` with `if (tmp != NULL)`
+  `$` language expansion and `strcpy(localizedKey, expanded)` with `if (localizedKey != NULL)`
   and stores `expanded[outPos] = 0` inside both the `$` and ordinary-character
   branches, matching the delayed `push edi`/`pop edi` placement and spill
   slots. REA IDA pseudocode confirms the expansion, `sscanf` of four ints plus
@@ -314,8 +314,8 @@ Catalogue/name decisions checked against the reference PE and PDB:
   1078 variables / 0 issues, `verexp` empty, 12 vtables 100%.
 - **STATUS_PATH::GetRectEx (0x10010b90) closure and REA recheck (2026-12-23):**
   row is now `100%`. Like the neighboring `GetRect*` helpers, the reference
-  guards the `$` language expansion and `strcpy(tmp, expanded)` with
-  `if (tmp != NULL)` and stores `expanded[outPos] = 0` inside both the `$` and
+  guards the `$` language expansion and `strcpy(localizedKey, expanded)` with
+  `if (localizedKey != NULL)` and stores `expanded[outPos] = 0` inside both the `$` and
   ordinary-character branches. REA IDA/Ghidra bodies confirm the
   `GetPrivateProfileStringA` + `ResolveIni`/`ResolveAt` load, expansion loop,
   `sscanf` of four ints, and the four scaled outputs (`left*sx`, `top*sy`,
@@ -330,7 +330,7 @@ Catalogue/name decisions checked against the reference PE and PDB:
   null-source return, `ResolveIni(source)`, `strcpy(m_key, source)`,
   `source[0] = 0`, the `\`+`n` to newline loop over `m_key` (using
   `m_key[sourceIndex + 1] == 'n'`), and the trailing terminator store. The loop
-  is a `do { ... } while (sourceIndex < strlen(tmp));` (the reference has no
+  is a `do { ... } while (sourceIndex < strlen(localizedKey));` (the reference has no
   initial length pre-check), reads the current character into a local `char
   ch = m_key[sourceIndex]` before testing it (reference `mov al, [ebx+edx]` /
   `cmp al, 0x5c`, `[ebx+edx]` SIB order), and the else branch stores `ch` then
@@ -851,7 +851,7 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `alreadyScaled = 1`, `hasImage = 0`, `color = 0x9cff` in that declaration
   order to reproduce the three hoisted entry stores; assign `textRect.top`
   before `textRect.left`; capture `oldSurface = desc->m_surfaces[0]` before
-  the `strlen(desc->m_text)` test so its store reuses the reference `value`
+  the `strlen(desc->m_text)` test so its store reuses the reference `formatString`
   slot. The x87 denominator needs the sequential local form
   `float scale = g_scaleXBase; scale += g_fontScaleBias;` so the compiler
   emits `fld g_scaleXBase; fadd g_fontScaleBias` before `fdivp` (the inline
@@ -962,7 +962,7 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `GetPrivateProfileStringA` + `ResolveIni`/`ResolveAt` load, `$` language
   expansion, inlined `strcpy`, `\`+`n` newline expansion loop, and trailing
   `ResolveIni(source)`. Source-shape closure: mirror `GetString`'s guarded
-  expansion loop (`if (tmp != NULL)` around the loop and `strcpy`, with
+  expansion loop (`if (localizedKey != NULL)` around the loop and `strcpy`, with
   `expanded[outPos] = 0` in both branches) and `ExpandText`'s `do/while`
   newline loop reading `m_key[sourceIndex]`/`m_key[sourceIndex + 1]` with
   separate increments; declaring `sourceIndex` before `source[0] = 0`

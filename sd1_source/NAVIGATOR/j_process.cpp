@@ -387,11 +387,11 @@ target_found:
         }
         case MSG_NAVIGATOR_GET_COMBAT_SHIPS:
         {
-            int idx = 0;
+            int targetIndex = 0;
             memset(&g_combatShips, 0, sizeof(g_combatShips));
-            for (; idx < m_map.m_targetCount; ++idx)
+            for (; targetIndex < m_map.m_targetCount; ++targetIndex)
             {
-                int targetId = m_map.m_targets[idx].id;
+                int targetId = m_map.m_targets[targetIndex].id;
                 if (targetId != m_map.m_currentId)
                 {
                     SHIP *e = (SHIP *)m_api->GetEntity((dword)targetId);

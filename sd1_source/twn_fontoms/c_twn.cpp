@@ -102,16 +102,16 @@ long TWN_FONTOMS::ProcessMessage(LPBYTE pData)
         m_contextId = cursor.PeekWord();
         cursor.SkipWords(1);
         m_flag = 1;
-        TWN_WORD_FLOAT value;
-        value.word = cursor.PeekWord();
+        TWN_WORD_FLOAT wordValue;
+        wordValue.word = cursor.PeekWord();
         cursor.SkipWords(1);
         GAME_ENTITY *target = m_target;
-        target->m_pos.x = value.value;
-        value.word = cursor.PeekWord();
+        target->m_pos.x = wordValue.value;
+        wordValue.word = cursor.PeekWord();
         cursor.SkipWords(1);
-        target->m_pos.y = value.value;
-        value.word = cursor.PeekWord();
-        target->m_pos.z = value.value;
+        target->m_pos.y = wordValue.value;
+        wordValue.word = cursor.PeekWord();
+        target->m_pos.z = wordValue.value;
         m_active = 1;
     }
     return 1;

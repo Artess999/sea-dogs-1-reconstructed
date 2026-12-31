@@ -270,14 +270,14 @@ void __fastcall MainMenuButtonNotify(CButton *button, MainMenuWindow *window)
     window->m_redraw = 1;
 }
 
-void __fastcall MainMenuConfirmNotify(int data, int button)
+void __fastcall MainMenuConfirmNotify(int notifyData, int button)
 {
     switch (button)
     {
         case 1:
-            if (data)
+            if (notifyData)
             {
-                if (data == 6)
+                if (notifyData == 6)
                 {
                     VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_ENGINE_EXIT, 2, 0, 0);
                 }

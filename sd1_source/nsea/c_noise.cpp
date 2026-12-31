@@ -88,7 +88,7 @@ void NSEA_LOD::GenerateSpectrum(float angleCount, float amplitudeScale, float wi
     z->m_im = 0.0f;
 }
 
-void __fastcall FFT1D(int n, NSEA_GRID_CELL *data, int stride)
+void __fastcall FFT1D(int n, NSEA_GRID_CELL *grid, int stride)
 {
     int j = 0;
     int i = 0;
@@ -99,10 +99,10 @@ void __fastcall FFT1D(int n, NSEA_GRID_CELL *data, int stride)
         int halfN = n >> 1;
         do
         {
-            NSEA_GRID_CELL *pData = &data[i * stride];
+            NSEA_GRID_CELL *pData = &grid[i * stride];
             if (j > i)
             {
-                NSEA_GRID_CELL *pj = &data[j * stride];
+                NSEA_GRID_CELL *pj = &grid[j * stride];
                 t.Copy(&pj->m_height);
                 u.Copy(&pj->m_normal);
                 pj->m_height.Copy(&pData->m_height);
@@ -135,8 +135,8 @@ void __fastcall FFT1D(int n, NSEA_GRID_CELL *data, int stride)
             float wRe = 1.0f;
             if (half > 0)
             {
-                NSEA_GRID_CELL *pA = data;
-                NSEA_GRID_CELL *pB = data + half * stride;
+                NSEA_GRID_CELL *pA = grid;
+                NSEA_GRID_CELL *pB = grid + half * stride;
                 do
                 {
                     if (offset < n)
@@ -144,10 +144,10 @@ void __fastcall FFT1D(int n, NSEA_GRID_CELL *data, int stride)
                         NSEA_GRID_CELL *a = pA;
                         NSEA_GRID_CELL *b = pB;
                         int step = full * stride;
-                        int idx = offset;
+                        int cellIndex = offset;
                         do
                         {
-                            idx += full;
+                            cellIndex += full;
                             t = FFTMul(b->m_height, wRe, wIm);
                             u = FFTMul(b->m_normal, wRe, wIm);
                             NSEA_COMPLEX d = FFTSub(a->m_height, t);
@@ -164,7 +164,7 @@ void __fastcall FFT1D(int n, NSEA_GRID_CELL *data, int stride)
                             a->m_normal.m_re = d.m_re;
                             a->m_normal.m_im = d.m_im;
                             a += step;
-                        } while (idx < n);
+                        } while (cellIndex < n);
                     }
                     float newRe = wRe * cosA - wIm * sinA;
                     float newIm = wIm * cosA + wRe * sinA;
@@ -181,17 +181,17 @@ void __fastcall FFT1D(int n, NSEA_GRID_CELL *data, int stride)
     }
 }
 
-void __fastcall FFT2D(int n, NSEA_GRID_CELL *data)
+void __fastcall FFT2D(int n, NSEA_GRID_CELL *grid)
 {
     if (n <= 0)
         return;
-    NSEA_GRID_CELL *row = data;
+    NSEA_GRID_CELL *row = grid;
     for (int y = 0; y < n; ++y)
     {
         FFT1D(n, row, 1);
         row += n;
     }
-    NSEA_GRID_CELL *col = data;
+    NSEA_GRID_CELL *col = grid;
     for (int x = 0; x < n; ++x)
     {
         FFT1D(n, col, n);

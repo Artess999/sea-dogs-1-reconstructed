@@ -302,17 +302,17 @@ int CHARACTER_EDITOR::BuildFields(int update)
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_bg, m_id, "l", 3);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_RECT, m_bg, m_id, "s", sizeof(RECT_F), &rect);
 
-    char buf[MAX_PATH];
+    char modelPath[MAX_PATH];
     if (m_values[5][0])
     {
-        wsprintfA(buf, "%s", m_values[5]);
+        wsprintfA(modelPath, "%s", m_values[5]);
         if (m_model > 0)
             m_api->DeleteEntity(m_model);
         m_model = m_api->CreateEntityDefault("model", 2, 0);
         GAME_ENTITY *model = (GAME_ENTITY *)m_api->GetEntity(m_model);
         if (model)
         {
-            dword anim = m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, buf);
+            dword anim = m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, modelPath);
             model->m_flags |= 0x212;
             model->m_handle = anim;
             model->m_pos.x = 0.3f;
@@ -383,9 +383,9 @@ int CHARACTER_EDITOR::BuildFields(int update)
 
         if (i == 9)
         {
-            wsprintfA(buf, "A:%d on island: %s", m_islandInfo.value, m_islandInfo.name);
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_valueHandles[i], m_id, "s", strlen(buf) + 1,
-                                          buf);
+            wsprintfA(modelPath, "A:%d on island: %s", m_islandInfo.value, m_islandInfo.name);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_valueHandles[i], m_id, "s",
+                                          strlen(modelPath) + 1, modelPath);
         }
         else
         {
@@ -732,9 +732,9 @@ dword CHARACTER_EDITOR::LoadCharacter(const char *name)
         wsprintfA(m_values[12 + i], "%d", g_characterData.m_block.m_stats[i]);
     }
 
-    char buf[256];
-    wsprintfA(buf, "A:%d on island: %s", m_islandInfo.value, m_islandInfo.name);
-    strcpy(m_values[9], buf);
+    char islandStatusText[256];
+    wsprintfA(islandStatusText, "A:%d on island: %s", m_islandInfo.value, m_islandInfo.name);
+    strcpy(m_values[9], islandStatusText);
 
     dword type = g_characterData.m_profile.m_isPlayer;
     memcpy(&m_islandInfo, &g_characterData.m_profile.m_location, sizeof(m_islandInfo));
@@ -768,13 +768,16 @@ int CHARACTER_EDITOR::ShowTypes()
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("Types") + 1, "Types");
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 
-    char buf[256];
-    wsprintfA(buf, "%s", "NPC");
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s", strlen(buf) + 1, buf);
-    wsprintfA(buf, "%s", "Real player");
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s", strlen(buf) + 1, buf);
-    wsprintfA(buf, "%s", "Undead NPC");
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s", strlen(buf) + 1, buf);
+    char typeText[256];
+    wsprintfA(typeText, "%s", "NPC");
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s", strlen(typeText) + 1,
+                                  typeText);
+    wsprintfA(typeText, "%s", "Real player");
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s", strlen(typeText) + 1,
+                                  typeText);
+    wsprintfA(typeText, "%s", "Undead NPC");
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s", strlen(typeText) + 1,
+                                  typeText);
     return 1;
 }
 
@@ -790,11 +793,12 @@ int CHARACTER_EDITOR::ShowRanks()
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("Ranks") + 1, "Ranks");
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 
-    char buf[256];
+    char rankText[256];
     for (int i = 0; i < (int)(sizeof(g_ranks) / sizeof(g_ranks[0])); ++i)
     {
-        wsprintfA(buf, "%s", g_ranks[i]);
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s", strlen(buf) + 1, buf);
+        wsprintfA(rankText, "%s", g_ranks[i]);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s", strlen(rankText) + 1,
+                                      rankText);
     }
     return 1;
 }

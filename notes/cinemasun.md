@@ -190,8 +190,8 @@ reference `.data` literal placement and `Init`'s exact constant/order. Baseline
    379 instructions on both sides; frame `sub esp,0x38` matches). The source
    now uses the reference's shape: separate `FindEntityByName` handle for the
    coordinator and nested `GetEntity(FindEntityByName(...))` for the sky, a
-   reusable `CVECTOR temp` for the two `ColorToVec` results and raw sun vector,
-   `cosElevation` stored once, `CVECTOR sunDirVector = temp` normalized in place,
+   reusable `CVECTOR workVector` for the two `ColorToVec` results and raw sun vector,
+   `cosElevation` stored once, `CVECTOR sunDirVector = workVector` normalized in place,
    and a shared `ColorToVec(long, CVECTOR *)` helper. Same 20+ interface calls,
    coordinator indices, floats, events and string handles. Remaining 10
    mismatched instructions are compiler scheduling tie-breaks only:
@@ -213,7 +213,7 @@ reference `.data` literal placement and `Init`'s exact constant/order. Baseline
    `sched_compute_priorities.c` ranks tuples by height/successor/pipe flags and
    `sched_ready_insert.c` breaks equal-priority ties by tuple index
    (pre-schedule order). Isolated rebuilds of the same source with every
-   dependency-respecting ordering of the three `m_sun.x/y/z` and three `temp.*`
+   dependency-respecting ordering of the three `m_sun.x/y/z` and three `workVector.*`
    assignments (90 orders), all normalization orders, sqrt operand/tree
    permutations, declaration hoisting, local sun scalars, explicit field copies,
    CVECTOR constructor/assignment forms, return-by-value `ColorToVec`, pointer/

@@ -172,14 +172,14 @@ Current cleanup and layout fixes:
   `((CINEMA_ID_PAYLOAD *)destRecord)->id` before `destRecord->Advance(sizeof(dword))`.
   This restores the reference separate `add ebp,0xc`/`add ebp,4` and
   `mov [ebp-4],eax` event-record stores. The final slot order comes from the
-  parameter type and iterator form: `ParseRecords` takes `CINEMA_RECORD *data`
+  parameter type and iterator form: `ParseRecords` takes `CINEMA_RECORD *recordCursor`
   (`reccmp/annotations/Cinema.cpp` symbol
   `?ParseRecords@CINEMA_FRAME@@QAEXPAUCINEMA_RECORD@@H@Z`) and advances that
   parameter directly as the record-stream cursor in each loop, saving the
-  original start in the `startRecord` local (`startRecord = data;` then
-  `data = startRecord;` before the second pass). This makes the parameter's
+  original start in the `startRecord` local (`startRecord = recordCursor;` then
+  `recordCursor = startRecord;` before the second pass). This makes the parameter's
   incoming slot dead after the prologue, so `pack_stack_slots` colours the
-  first loop counter into the dead `data` argument slot (`[esp+0x1c]`), while
+  first loop counter into the dead `recordCursor` argument slot (`[esp+0x1c]`), while
   the saved start pointer occupies the local slot (`[esp+0x10]`). All 444 bytes
   and every instruction now match the reference.
 - **`CINEMA_FRAME::LoadModel` 92.59 -> 100.00.** Updated the `GetBounds` call
@@ -202,7 +202,7 @@ Current cleanup and layout fixes:
   left the camera FOV unset and reduced the cutscene to a background gradient.
 
 Remaining open residue in the current report: none. The last `ParseRecords`
-slot swap was resolved by making the record cursor the typed `data` parameter
+slot swap was resolved by making the record cursor the typed `recordCursor` parameter
 itself and saving the initial pointer in `startRecord`; every function and
 vtable row is 100.00%.
 

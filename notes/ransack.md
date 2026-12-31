@@ -747,8 +747,8 @@ The remaining differences were source-shape details:
   guard and the per-definition spill/restore of `in` around the inlined
   `strcat`, instead of the reconstructed `do`/`while` + explicit
   `strlen(m_value) != -1` guard (`cmp ecx, -1`).
-- A local `char *value = m_value;` alias makes VC6 emit the reference
-  `mov al, [edx+ebx]` SIB encoding for `value[in]`; using `m_value[in]`
+- A local `char *localizedKey = m_value;` alias makes VC6 emit the reference
+  `mov al, [edx+ebx]` SIB encoding for `localizedKey[in]`; using `m_value[in]`
   directly emitted the swapped `[ebx+edx]` encoding (same address, different
   SIB base/index order) and changed the inlined `strcpy` register choice.
 - Keeping the null terminator store in both branches (`expanded[out] = 0;`
@@ -1296,7 +1296,7 @@ Source-shape details required for the reference codegen:
   VC6 emits `inc ecx; jz` as in the reference.
 - Leave the four `sscanf` destination ints uninitialized (`int left, top,
   width, height;`); the reference has no zero stores before the call.
-- Use the local alias `char *value = m_value;` and `char ch = value[in];` (the
+- Use the local alias `char *localizedKey = m_value;` and `char ch = localizedKey[in];` (the
   same shape as the 100% `GetKey`/`GetKeyInto`/`GetIntList` siblings). This
   makes VC6 emit the reference loop load `8a 04 1a` (`mov al, [edx+ebx]`,
   base `edx`, index `ebx`) instead of `8a 04 13` (`mov al, [ebx+edx]`, base
@@ -1307,7 +1307,7 @@ Naming recheck: the canonical decorated symbol
 `void GetRectKey(const char *app, const char *key, int *out, float scaleX,
 float scaleY)`. No reference RANSACK DLL string contains `GetRectKey` or its
 parameter names; the semantic names `app`, `key`, `out`, `scaleX`, `scaleY`,
-`expanded`, `outCount`, `in`, `ch`, `value`, `left`, `top`, `width`, `height`
+`expanded`, `outCount`, `in`, `ch`, `localizedKey`, `left`, `top`, `width`, `height`
 are retained.
 
 Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK --skip-build`
@@ -1337,7 +1337,7 @@ sibling:
   with `for (unsigned int in = 0; in < strlen(m_value) + 1; ++in)`, which
   reproduces the reference `dec ecx; mov [esp+0x14], edx; inc ecx; je` guard
   and the per-iteration spill/reload of `in` around the inlined `strcat`.
-- Use the local alias `char *value = m_value;` for `value[in]`, producing the
+- Use the local alias `char *localizedKey = m_value;` for `localizedKey[in]`, producing the
   reference `mov al, [edx+ebx]` SIB encoding and the matching inlined `strcpy`
   register choice (`eax` count instead of `edx`).
 - Keep `expanded[outCount] = 0;` in both the `$` branch and the character
@@ -1578,7 +1578,7 @@ using the fourth stack argument as the `%s` destination, and write
 The remaining differences were source-shape details already proven by the
 100% sibling `RansackPath::GetKey`:
 
-- Use the same expansion loop shape: `char *value = m_value;` and
+- Use the same expansion loop shape: `char *localizedKey = m_value;` and
   `for (unsigned int in = 0; in < strlen(m_value) + 1; ++in)` with
   `expanded[outCount] = 0` in both branches. This restores the reference
   `xor edx,edx` / stored `in` slot / `inc ecx; je` guard and the

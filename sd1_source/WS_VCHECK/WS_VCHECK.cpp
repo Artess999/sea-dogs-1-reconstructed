@@ -218,10 +218,10 @@ long WS_VCHECK::ProcessMessage(LPBYTE pData)
 
             for (long i = 0; i < count; ++i)
             {
-                dword flag = cursor.PeekWord();
+                dword checked = cursor.PeekWord();
                 cursor.SkipWords(1);
 
-                if (flag)
+                if (checked)
                     m_checked[i] = 1;
                 else
                     m_checked[i] = 0;

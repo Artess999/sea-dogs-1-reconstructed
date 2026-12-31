@@ -258,7 +258,7 @@ public:
     virtual long Execute(dword delta);
 
     void OpenFile(const char *filename);
-    void ParseRecords(CINEMA_RECORD *data, int count);
+    void ParseRecords(CINEMA_RECORD *recordCursor, int count);
     dword CreateEvent(CINEMA_RECORD record, void *payload);
     dword Advance(float *time);
     dword ApplyEvent(CINEMA_RECORD record, void *payload);
@@ -319,7 +319,7 @@ public:
     void StartEffect(int state);
     dword Seek(int time);
     dword Next(int time);
-    void Dispatch(dword eventType, const void *data);
+    void Dispatch(dword eventType, const void *eventData);
     void CreateFrameA(const char *filename);
     void CreateFrameB(const char *filename);
     void CreateFrameC(const char *filename);

@@ -235,25 +235,25 @@ char *ENGINE::LoadSprite(int *outIndex, const char *fileName)
             return DirectDrawErrorMessage(hr);
 
         byte palette[768];
-        byte *temp8 = (byte *)&m_sprites[index];
-        byte *temp16 = (byte *)&m_sprites[index];
+        byte *indexedPixels = (byte *)&m_sprites[index];
+        byte *rgb565Pixels = (byte *)&m_sprites[index];
         if (header.m_depth == 0x08)
         {
-            temp8 = (byte *)malloc(header.m_width * header.m_height);
+            indexedPixels = (byte *)malloc(header.m_width * header.m_height);
             ReadFile(hFile, palette + 3 * header.m_colorMapOrigin, 3 * header.m_colorMapLength, &read, 0);
-            ReadFile(hFile, temp8, header.m_width * header.m_height, &read, 0);
+            ReadFile(hFile, indexedPixels, header.m_width * header.m_height, &read, 0);
         }
         if (header.m_depth == 0x10)
         {
-            temp16 = (byte *)malloc(2 * header.m_width * header.m_height);
-            ReadFile(hFile, temp16, 2 * header.m_width * header.m_height, &read, 0);
+            rgb565Pixels = (byte *)malloc(2 * header.m_width * header.m_height);
+            ReadFile(hFile, rgb565Pixels, 2 * header.m_width * header.m_height, &read, 0);
         }
 
         WORD *dst = (WORD *)desc.lpSurface;
 
         if (header.m_depth == 0x10)
         {
-            WORD *src = (WORD *)temp16;
+            WORD *src = (WORD *)rgb565Pixels;
             if (ddpf.dwGBitMask == 0x3E0)
             {
                 for (dword y = 0; y < header.m_height; ++y)
@@ -275,19 +275,19 @@ char *ENGINE::LoadSprite(int *outIndex, const char *fileName)
                     }
                 }
             }
-            free(temp16);
+            free(rgb565Pixels);
         }
         else
         {
-            byte *src = temp8;
+            byte *src = indexedPixels;
             if (ddpf.dwGBitMask == 0x3E0)
             {
                 for (dword y = 0; y < header.m_height; ++y)
                 {
                     for (dword x = 0; x < header.m_width; ++x)
                     {
-                        byte idx = src[(header.m_height - y - 1) * header.m_width + x];
-                        dst[y * (desc.lPitch >> 1) + x] = TgaPalette565(palette, idx);
+                        byte paletteIndex = src[(header.m_height - y - 1) * header.m_width + x];
+                        dst[y * (desc.lPitch >> 1) + x] = TgaPalette565(palette, paletteIndex);
                     }
                 }
             }
@@ -297,13 +297,13 @@ char *ENGINE::LoadSprite(int *outIndex, const char *fileName)
                 {
                     for (dword x = 0; x < header.m_width; ++x)
                     {
-                        byte idx = src[(header.m_height - y - 1) * header.m_width + x];
-                        WORD pixelValue = TgaPalette565(palette, idx);
+                        byte paletteIndex = src[(header.m_height - y - 1) * header.m_width + x];
+                        WORD pixelValue = TgaPalette565(palette, paletteIndex);
                         dst[y * (desc.lPitch >> 1) + x] = TgaConvert565(pixelValue);
                     }
                 }
             }
-            free(temp8);
+            free(indexedPixels);
         }
 
         (*surfaceSlot)->Unlock(0);
@@ -982,9 +982,9 @@ char *ENGINE::LoadTexture(const char *fileName, int *outIndex)
         header.m_height >>= 1;
     }
     dword bytes = sum * 2;
-    byte *data = (byte *)operator new(bytes);
-    m_textures[index].m_pixels = data;
-    ReadFile(hFile, data, bytes, &read, 0);
+    byte *textureData = (byte *)operator new(bytes);
+    m_textures[index].m_pixels = textureData;
+    ReadFile(hFile, textureData, bytes, &read, 0);
     *outIndex = index;
     CloseHandle(hFile);
     return 0;
@@ -1062,9 +1062,9 @@ void *ENGINE::GetSpriteDC(int index)
     return (void *)hdc;
 }
 
-bool ENGINE::SetGlobalParam(int index, dword value, float param)
+bool ENGINE::SetGlobalParam(int index, dword value, float secondTextureScale)
 {
-    g_secondTextureScale = param;
+    g_secondTextureScale = secondTextureScale;
     m_globalParams[index] = (int)value;
     return true;
 }

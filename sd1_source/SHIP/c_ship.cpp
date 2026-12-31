@@ -769,13 +769,13 @@ void SHIP::Sink(PLAYER *player)
     }
 }
 
-void SHIP::HitEffect(float x, float y, float z, char flag)
+void SHIP::HitEffect(float x, float y, float z, char forced)
 {
     if (m_smokeHandle == -1 || !m_owner)
         return;
 
     float hullRatio = m_owner->m_ship.m_hullRatio;
-    if (!flag)
+    if (!forced)
     {
         if (hullRatio > 0.5f)
             return;

@@ -382,7 +382,7 @@ differences are compiler code-generation choices, not missing statements.
    calls, all nine switch arms (20, 23, 2026, 2434, 4554, 4566, 5434, 9100,
    9111), the 3 `v40`/`v42`/`v46` message paths and every field offset. The
    clean source now reproduces the reference sequence exactly: head copy at
-   `+0`, payload cursor `param = (CAM_TWN_WORD *)pData; param += 4;` (the
+   `+0`, payload cursor `messageWords = (CAM_TWN_WORD *)pData; messageWords += 4;` (the
    reference's two `[ebp-0x68]` cursor stores), signed `switch
    ((int)messageHead.type)` comparison tree, and the two captured `GetEntity`
    result locals in case 9100. The 242 matched instructions are identical
@@ -390,7 +390,7 @@ differences are compiler code-generation choices, not missing statements.
    displacements (`sub esp,0x78` vs `0x34`, plus the 19 head-field, cursor,
    targetId, GetEntity-result, manEntityId and catch-handler accesses).
    The reference frame is 29 dwords (`-0x14..-0x84`): 11 slots for the same
-   locals (4 for `messageHead`, `param`, `targetId`, `targetEntity`,
+   locals (4 for `messageHead`, `messageWords`, `targetId`, `targetEntity`,
    `manEntityId`, `manEntity`, catch `errorText` and `$T`), one compiler temp
    home at `-0x84`, and 17 slots that are never read or written by the body or
    either catch funclet. Our `/Fc` listing confirms the clean frame is 12

@@ -99,9 +99,9 @@ void CBOARDING_FIGHTER::SetOpponent(CActorController *opponent)
     ClampWeights(m_parryWeights, m_parryWeightMax, m_parryWeightMin);
 }
 
-void CBOARDING_FIGHTER::OnEvent(int type, int id, char flag)
+void CBOARDING_FIGHTER::OnEvent(int type, int id, char eventFlags)
 {
-    CActorController::OnEvent(type, id, flag);
+    CActorController::OnEvent(type, id, eventFlags);
 
     switch (type)
     {
@@ -282,10 +282,10 @@ void CBOARDING_FIGHTER::AttackHit(int index)
     ClampWeights(m_blockWeights, m_blockWeightMax, m_blockWeightMin);
 }
 
-void CBOARDING_FIGHTER::OnHit(char flag)
+void CBOARDING_FIGHTER::OnHit(char wasBlocked)
 {
-    CActorController::OnHit(flag);
-    if (flag == 0)
+    CActorController::OnHit(wasBlocked);
+    if (wasBlocked == 0)
     {
         m_attackPowerThreshold = m_attackPowerThreshold * 0.930000007f;
         m_specialPowerThreshold = m_specialPowerThreshold * 0.930000007f;

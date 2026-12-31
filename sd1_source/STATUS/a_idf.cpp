@@ -144,10 +144,10 @@ static void __fastcall SetString(char *dst, const char *src)
 const char *WORLD_DATA::GetField(int index, const char *name)
 {
     strcpy(m_scratch, g_strZero);
-    const char *value = m_idf.FindField(index, name);
-    if (!value)
+    const char *fieldValue = m_idf.FindField(index, name);
+    if (!fieldValue)
         return m_scratch;
-    return value;
+    return fieldValue;
 }
 
 int WORLD_DATA::LoadShips()

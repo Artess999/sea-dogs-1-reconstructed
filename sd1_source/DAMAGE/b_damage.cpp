@@ -319,16 +319,16 @@ dword DAMAGE::CodeDamageState(int trg, float tx, float ty)
     }
 }
 
-bool DAMAGE::DecodeDamageState(dword data, int &trg, float &tx, float &ty)
+bool DAMAGE::DecodeDamageState(dword packedState, int &trg, float &tx, float &ty)
 {
     try
     {
-        if ((data & 0x80000000) == 0)
+        if ((packedState & 0x80000000) == 0)
             return false;
 
-        tx = SignedCharToFloat(data & 0xFF) * 0.0078740157f;
-        ty = SignedCharToFloat((data >> 8) & 0xFF) * 0.0078740157f;
-        trg = (int)((data >> 16) & 0x7FFF);
+        tx = SignedCharToFloat(packedState & 0xFF) * 0.0078740157f;
+        ty = SignedCharToFloat((packedState >> 8) & 0xFF) * 0.0078740157f;
+        trg = (int)((packedState >> 16) & 0x7FFF);
         return true;
     }
     catch (int e)
@@ -348,7 +348,7 @@ void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, float z
 {
     try
     {
-        DAMAGE_MODEL_OBJECT *object;
+        DAMAGE_MODEL_OBJECT *damageModelPointer;
         float edgeZDiff;
         float tx;
         float ayDelta;
@@ -402,13 +402,13 @@ void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, float z
         if (trg >= seg->m_triangleCount)
             return;
 
-        object = (DAMAGE_MODEL_OBJECT *)m_service->GetContextSlot(seg->m_unk_04);
-        if (!object)
+        damageModelPointer = (DAMAGE_MODEL_OBJECT *)m_service->GetContextSlot(seg->m_unk_04);
+        if (!damageModelPointer)
             return;
 
         memset(&queryBuf, 0, sizeof(queryBuf));
         queryBuf.m_size = 0x7C;
-        object->m_geometry->m_vtable->m_query(object->m_geometry, &queryBuf);
+        damageModelPointer->m_geometry->m_vtable->m_query(damageModelPointer->m_geometry, &queryBuf);
         if (queryBuf.m_result)
             return;
 

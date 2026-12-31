@@ -223,17 +223,17 @@ void LOCALIZED_PATH::ResolveAt(const char *app, char *source)
 char *LOCALIZED_PATH::GetString(const char *app, const char *key)
 {
     char expandedValue[1024];
-    char *value = m_key;
-    GetPrivateProfileStringA(app, key, &g_iniDefaultValues[8], value, sizeof(m_key), m_dir);
-    ResolveIni(value);
-    ResolveAt(app, value);
+    char *localizedKey = m_key;
+    GetPrivateProfileStringA(app, key, &g_iniDefaultValues[8], localizedKey, sizeof(m_key), m_dir);
+    ResolveIni(localizedKey);
+    ResolveAt(app, localizedKey);
     expandedValue[0] = 0;
     unsigned int expandedLength = 0;
-    if (value)
+    if (localizedKey)
     {
-        for (unsigned int i = 0; i < strlen(value) + 1; ++i)
+        for (unsigned int i = 0; i < strlen(localizedKey) + 1; ++i)
         {
-            char ch = value[i];
+            char ch = localizedKey[i];
             if (ch == '$')
             {
                 strcat(expandedValue, m_language);
@@ -246,7 +246,7 @@ char *LOCALIZED_PATH::GetString(const char *app, const char *key)
                 expandedValue[expandedLength] = 0;
             }
         }
-        strcpy(value, expandedValue);
+        strcpy(localizedKey, expandedValue);
     }
-    return value;
+    return localizedKey;
 }

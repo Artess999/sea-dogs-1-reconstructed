@@ -20,15 +20,15 @@ TORNADO_SMOKE::TORNADO_SMOKE(int texture)
 
     for (i = 0; i < (int)(sizeof(m_radial) / sizeof(m_radial[0])); i++)
     {
-        float param = (float)i * 0.043478262f;
-        float power6 = (float)pow(param, 6.0);
-        m_radial[i].radius = power6 * 31.200001f + param * 0.19999999f + 1.0f;
-        m_radial[i].wobble = (0.25f - (param - 0.3f) * (param - 0.3f)) * 4.0f;
-        m_radial[i].param = param;
+        float radialParam = (float)i * 0.043478262f;
+        float power6 = (float)pow(radialParam, 6.0);
+        m_radial[i].radius = power6 * 31.200001f + radialParam * 0.19999999f + 1.0f;
+        m_radial[i].wobble = (0.25f - (radialParam - 0.3f) * (radialParam - 0.3f)) * 4.0f;
+        m_radial[i].param = radialParam;
         m_radial[i].power6 = power6;
         m_radial[i].unk_10 = 0;
-        m_radial[i].height = param * 100.0f;
-        m_radial[i].brightness = (1.0f - (float)pow(param, 0.5)) * 76.5f;
+        m_radial[i].height = radialParam * 100.0f;
+        m_radial[i].brightness = (1.0f - (float)pow(radialParam, 0.5)) * 76.5f;
     }
 
     TORNADO_SMOKE_CELL *cell = m_cells;

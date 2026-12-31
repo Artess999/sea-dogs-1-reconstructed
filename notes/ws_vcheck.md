@@ -99,7 +99,7 @@ and all 1338 bytes). What made the row exact:
   shift and also restored the `fld rowHeight; fadd m_area.left` order in both
   `m_pos` loops and the `0x38B` temporary slots.
 - **`0x38F` binds the payload value to a named local.** Reading
-  `dword flag = *cursor.words++;` and testing `if (flag)` makes VC6 put the
+  `dword checked = *cursor.words++;` and testing `if (checked)` makes VC6 put the
   loop count in `edx`, the constant `1` in `bl` and the value in `ecx`; the
   direct `if (*cursor.words++)` form used `ecx`/`dl`/`edi` and cost 8
   instructions in the register-role tie-break. With the named local the whole

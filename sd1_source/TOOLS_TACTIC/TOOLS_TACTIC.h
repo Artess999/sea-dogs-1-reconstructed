@@ -184,16 +184,16 @@ extern int g_formation8[6][8];
 
 void __fastcall SetWidgetContext(VAPI *api, dword owner);
 int __fastcall CreateRadioControl(int id, float x, float y, float w, float h, int style);
-int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, const char *text, int param);
-int __fastcall CreateCheckControl(int id, float x, float y, float w, float h, int param);
-int __fastcall CreateEditControl(int id, float x, float y, float w, float h, const char *text, int param);
+int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, const char *text, int flags);
+int __fastcall CreateCheckControl(int id, float x, float y, float w, float h, int flags);
+int __fastcall CreateEditControl(int id, float x, float y, float w, float h, const char *text, int flags);
 int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float h, int style);
 int __fastcall CreateSpinControl(dword *out, int value, int low, int high, int id, float x, float y, float w, float h,
-                                 int param);
-int __fastcall CreateVMenuControl(dword *out, int id, float x, float y, float w, float h, int param);
-int __fastcall CreateHMenuControl(dword *out, int id, float x, float y, float w, float h, int param);
+                                 int flags);
+int __fastcall CreateVMenuControl(dword *out, int id, float x, float y, float w, float h, int flags);
+int __fastcall CreateHMenuControl(dword *out, int id, float x, float y, float w, float h, int flags);
 int __fastcall CreateSliderControl(dword *out, int value, int low, int high, int id, float x, float y, float w, float h,
-                                   int param);
+                                   int flags);
 int __fastcall CreateListControl(dword *out, int id, float x, float y, float w, float h, const char *text, int rows);
 void __fastcall InitQuad(TEXTURED_FACE *faces, RECT_F rect);
 

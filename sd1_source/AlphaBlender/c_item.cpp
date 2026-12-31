@@ -30,15 +30,15 @@ ALPHABLENDER_ITEM::ALPHABLENDER_ITEM(dword id)
     m_geoId = -1;
 }
 
-int ALPHABLENDER_ITEM::AddFrom(ALPHABLENDER_RECORD_DATA *data, dword count, dword id)
+int ALPHABLENDER_ITEM::AddFrom(ALPHABLENDER_RECORD_DATA *sourceRecords, dword count, dword id)
 {
     m_records = (ALPHABLENDER_RECORD *)realloc(m_records, sizeof(ALPHABLENDER_RECORD) * (m_count + count));
 
     for (dword i = 0; i < count; ++i)
     {
-        m_records[m_count + i].m_vertex[0] = data[i].m_vertex[0];
-        m_records[m_count + i].m_vertex[1] = data[i].m_vertex[1];
-        m_records[m_count + i].m_vertex[2] = data[i].m_vertex[2];
+        m_records[m_count + i].m_vertex[0] = sourceRecords[i].m_vertex[0];
+        m_records[m_count + i].m_vertex[1] = sourceRecords[i].m_vertex[1];
+        m_records[m_count + i].m_vertex[2] = sourceRecords[i].m_vertex[2];
 
         memcpy(&m_records[m_count + i].m_origin[0].x, &m_records[m_count + i].m_vertex[0].x,
                sizeof(m_records[0].m_origin[0]));

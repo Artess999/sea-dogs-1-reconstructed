@@ -379,42 +379,43 @@ void CANNON::UnloadCannons()
             return;
         CalculateAllSkills();
         int item = m_ship->FindItemIndex(m_lastAmmoName);
-        int idx;
+        int slotIndex;
         if (m_bortsLoaded)
         {
-            for (idx = 0; idx < (int)(sizeof(m_borts) / sizeof(m_borts[0])); ++idx)
+            for (slotIndex = 0; slotIndex < (int)(sizeof(m_borts) / sizeof(m_borts[0])); ++slotIndex)
             {
                 if (m_preserveReload)
                 {
-                    m_borts[idx].m_reloadTimer = (int)((1.0f - m_ship->m_borts[idx].m_progress)
-                                                       * ((float)m_borts[idx].m_reloadTime - m_reloadReduction));
-                    if (m_borts[idx].m_reloadTimer <= 0)
+                    m_borts[slotIndex].m_reloadTimer =
+                        (int)((1.0f - m_ship->m_borts[slotIndex].m_progress)
+                              * ((float)m_borts[slotIndex].m_reloadTime - m_reloadReduction));
+                    if (m_borts[slotIndex].m_reloadTimer <= 0)
                     {
                         int j;
                         for (j = 0; j < m_cannonCount; ++j)
                         {
-                            if (m_guns[j].m_bort == idx)
+                            if (m_guns[j].m_bort == slotIndex)
                                 m_guns[j].m_active = 1;
                         }
                     }
                 }
                 else
                 {
-                    m_borts[idx].m_reloadTimer = 10;
+                    m_borts[slotIndex].m_reloadTimer = 10;
                 }
             }
         }
         m_bortsLoaded = 0;
         if (item < 0)
             return;
-        for (idx = 0; idx < m_cannonCount; ++idx)
+        for (slotIndex = 0; slotIndex < m_cannonCount; ++slotIndex)
         {
-            if (m_guns[idx].m_active > 0)
+            if (m_guns[slotIndex].m_active > 0)
                 m_ship->AddItem(item, 1);
-            m_guns[idx].m_active = 0;
+            m_guns[slotIndex].m_active = 0;
         }
-        for (idx = 0; idx < (int)(sizeof(m_borts) / sizeof(m_borts[0])); ++idx)
-            m_borts[idx].m_reloadTimer = (int)((float)m_borts[idx].m_reloadTime - m_reloadReduction);
+        for (slotIndex = 0; slotIndex < (int)(sizeof(m_borts) / sizeof(m_borts[0])); ++slotIndex)
+            m_borts[slotIndex].m_reloadTimer = (int)((float)m_borts[slotIndex].m_reloadTime - m_reloadReduction);
     }
     catch (int exceptionCode)
     {

@@ -70,7 +70,7 @@ reference stack slots, and the `else if` / `j++` shape that keeps the
 dword)` (early-return guards on `m_ship`/`m_isPlayer`/`iMsg` before the key
 switch put the shared return block in the reference order between the `case 9`
 and `case 4` blocks), `CANNON::UnloadCannons` (the shared
-loop counter is named `idx` so VC6's name-hash local ordering places `idx`,
+loop counter is named `slotIndex` so VC6's name-hash local ordering places `slotIndex`,
 `item` and `j` in the reference slots, and the early returns restore the
 reference alternate epilogue), `CANNON_LIGHT::Launch`/`Update`,
 `CANNON_IDF::FindRecord`/`GetField`/

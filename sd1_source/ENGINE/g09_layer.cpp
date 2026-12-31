@@ -118,13 +118,13 @@ __forceinline void LAYER::ComputeEntityMatrix(ENGINE_ENTITY *entity, ENGINE_ENTI
 {
     if (parent != 0)
     {
-        ENGINE_MATRIX4 temp;
-        temp.SetFromAngles(entity->m_position.x, entity->m_position.y, entity->m_position.z, entity->m_rotation.x,
-                           entity->m_rotation.y, entity->m_rotation.z, 1.0f);
+        ENGINE_MATRIX4 localMatrix;
+        localMatrix.SetFromAngles(entity->m_position.x, entity->m_position.y, entity->m_position.z,
+                                  entity->m_rotation.x, entity->m_rotation.y, entity->m_rotation.z, 1.0f);
         entity->m_angle.x = parent->m_angle.x + entity->m_rotation.x;
         entity->m_angle.y = parent->m_angle.y + entity->m_rotation.y;
         entity->m_angle.z = parent->m_angle.z + entity->m_rotation.z;
-        EngineMatrixMultiply(temp.m, parent->m_matrix.m, entity->m_matrix.m);
+        EngineMatrixMultiply(localMatrix.m, parent->m_matrix.m, entity->m_matrix.m);
     }
     else
     {
@@ -1585,26 +1585,26 @@ int LAYER::MoveCamera(int slot, int direction)
     {
         case 0:
         {
-            ENGINE_CAMERA_RECORD temp = m_cameras[index];
+            ENGINE_CAMERA_RECORD savedCamera = m_cameras[index];
             for (int i = index; i > 0; --i)
             {
                 m_cameras[i] = m_cameras[i - 1];
                 m_cameraIndexMap[m_cameras[i].m_slot] = i;
             }
-            m_cameras[0] = temp;
-            m_cameraIndexMap[temp.m_slot] = 0;
+            m_cameras[0] = savedCamera;
+            m_cameraIndexMap[savedCamera.m_slot] = 0;
             break;
         }
         case 1:
         {
-            ENGINE_CAMERA_RECORD temp = m_cameras[index];
+            ENGINE_CAMERA_RECORD savedCamera = m_cameras[index];
             for (int i = index; i < m_cameraCount - 1; ++i)
             {
                 m_cameras[i] = m_cameras[i + 1];
                 m_cameraIndexMap[m_cameras[i].m_slot] = i;
             }
-            m_cameras[m_cameraCount - 1] = temp;
-            m_cameraIndexMap[temp.m_slot] = m_cameraCount - 1;
+            m_cameras[m_cameraCount - 1] = savedCamera;
+            m_cameraIndexMap[savedCamera.m_slot] = m_cameraCount - 1;
             break;
         }
     }

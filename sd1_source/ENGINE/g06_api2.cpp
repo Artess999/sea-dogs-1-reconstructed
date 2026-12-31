@@ -82,9 +82,9 @@ void ENGINE_2D_API::ReleaseSprite(dword spriteId)
     lpContext->ReleaseSprite((int)spriteId);
 }
 
-void ENGINE_2D_API::UnlockSprite(dword spriteId, void *data)
+void ENGINE_2D_API::UnlockSprite(dword spriteId, void *spriteData)
 {
-    lpContext->UnlockSprite((int)spriteId, (int)data);
+    lpContext->UnlockSprite((int)spriteId, (int)spriteData);
 }
 
 void ENGINE_2D_API::FillSprite(dword spriteId, dword color)

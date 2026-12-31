@@ -117,10 +117,10 @@ body). The target remains IN PROGRESS in `plan.md`.
   parameter's stack slot. `CBOARDING_ACTOR *opponent = m_opponent` around the
   ratio expression gives the two callee-saved registers (id `ebx`, opponent
   `edi`) and forces the constant-1 byte register `bl`. Finally, the redundant
-  `if (flag) return;` guard before the case 6 final return is removed by the
-  compiler, but keeps the `flag` parameter stack object live on the case 6 path
+  `if (eventFlags) return;` guard before the case 6 final return is removed by the
+  compiler, but keeps the `eventFlags` parameter stack object live on the case 6 path
   during `/Og` frame packing, so the shared float local is packed into the id
-  argument slot `[esp+0x18]` instead of the flag slot `[esp+0x1c]`; this is the
+  argument slot `[esp+0x18]` instead of the eventFlags slot `[esp+0x1c]`; this is the
   reference frame layout.
 - `CBoarding::EndBoarding` is now 100%: it uses nested `if`/`else` leaves
   with a single `m_ended = 1` at the end of the `try` block (so VC6 duplicates

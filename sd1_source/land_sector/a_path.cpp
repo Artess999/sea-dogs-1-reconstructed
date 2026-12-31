@@ -122,14 +122,14 @@ void LOCALIZED_PATH::ResolveIni(char *source)
 
 char *LOCALIZED_PATH::GetKey(const char *key)
 {
-    char *buf = m_key;
-    *buf = 0;
+    char *keyBuffer = m_key;
+    *keyBuffer = 0;
     if (key)
     {
-        sprintf(buf, "#%s#", key);
-        ResolveIni(buf);
+        sprintf(keyBuffer, "#%s#", key);
+        ResolveIni(keyBuffer);
     }
-    return buf;
+    return keyBuffer;
 }
 
 void LOCALIZED_PATH::ResolveKey(char *buffer, const char *key)

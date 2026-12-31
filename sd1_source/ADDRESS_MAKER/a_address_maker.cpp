@@ -214,11 +214,11 @@ dword ADDRESS_MAKER::LoadIslands()
 
         for (int i = 0; i < file.m_recordCount; ++i)
         {
-            const char *value = file.FindField(i, "name");
+            const char *fieldValue = file.FindField(i, "name");
 
-            if (value)
+            if (fieldValue)
                 (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, (dword)m_xwindowsHandle,
-                                              (dword)m_listHandle, "s", strlen(value) + 1, (char *)value);
+                                              (dword)m_listHandle, "s", strlen(fieldValue) + 1, (char *)fieldValue);
         }
 
         file.Close();

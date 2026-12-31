@@ -145,9 +145,9 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
                    && clusters[layerSlot].ids[slotIndex2] != j)
                 ++slotIndex2;
 
-            ENGINE_LIGHT_ITEM *tmp = items[i];
+            ENGINE_LIGHT_ITEM *swappedItem = items[i];
             items[i] = items[j];
-            items[j] = tmp;
+            items[j] = swappedItem;
             clusters[layerSlot].ids[slotIndex1] = j;
             clusters[layerSlot].ids[slotIndex2] = i;
         }

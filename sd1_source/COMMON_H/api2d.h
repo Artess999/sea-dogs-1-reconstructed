@@ -16,7 +16,7 @@ public:
     virtual void DrawSpriteClipped(dword cameraSlot, dword srcId, RECT *rect, dword srcRect, dword flags);
     virtual dword GetSpriteRect(dword surface, RECT *rect);
     virtual dword ReleaseSprite(dword surface);
-    virtual void UnlockSprite(dword surface, void *data);
+    virtual void UnlockSprite(dword surface, void *spriteData);
     virtual void FillSprite(dword surface, dword color);
     virtual byte *LockSprite(dword surface);
     virtual void ReleaseSpriteDC(dword surface, HDC hdc);

@@ -299,16 +299,16 @@ long CSGoods::CalculateVirtualWeight()
     {
         for (int listIndex = 0; listIndex < count; ++listIndex)
         {
-            int idx = m_goodIndexList[listIndex];
-            if (m_goods[idx].m_type != GOODS_TYPE_AMMUNITION)
+            int goodIndex = m_goodIndexList[listIndex];
+            if (m_goods[goodIndex].m_type != GOODS_TYPE_AMMUNITION)
             {
-                total += m_goods[idx].m_weight * g_player->m_ship.m_goods[idx];
+                total += m_goods[goodIndex].m_weight * g_player->m_ship.m_goods[goodIndex];
             }
             else
             {
-                total =
-                    (long)((double)g_player->m_ship.m_goods[idx] * (double)m_goods[idx].m_weight * g_cargoWeightScale
-                           + (double)total);
+                total = (long)((double)g_player->m_ship.m_goods[goodIndex] * (double)m_goods[goodIndex].m_weight
+                                   * g_cargoWeightScale
+                               + (double)total);
             }
         }
     }
@@ -548,8 +548,8 @@ void __fastcall CSGoods::ButtonCallback(CButton *b, char *Temp)
                 {
                     int increase = step * count;
                     self->m_pendingAmount += increase;
-                    int idx = self->m_goodIndexList[self->m_selectedIndex];
-                    int amount = g_player->m_ship.m_goods[idx];
+                    int goodIndex = self->m_goodIndexList[self->m_selectedIndex];
+                    int amount = g_player->m_ship.m_goods[goodIndex];
                     if (self->m_pendingAmount > amount)
                         self->m_pendingAmount = amount;
                     self->m_editThrow->SetIntText(self->m_pendingAmount);
@@ -770,10 +770,11 @@ void __fastcall CSGoods::EditShipTovarCallback(CEdit *e, char *Temp)
         {
             CScroll *scroll = self->m_scroll;
             int line = e->m_clickLine;
-            int idx = line + scroll->m_pos;
-            if (idx < self->m_goodVisibleCount && idx >= 0 && line < scroll->m_pageSize && self->m_selectedIndex != idx)
+            int goodIndex = line + scroll->m_pos;
+            if (goodIndex < self->m_goodVisibleCount && goodIndex >= 0 && line < scroll->m_pageSize
+                && self->m_selectedIndex != goodIndex)
             {
-                self->NewTovarSelect(idx);
+                self->NewTovarSelect(goodIndex);
             }
         }
     }

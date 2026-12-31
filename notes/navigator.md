@@ -118,7 +118,7 @@ variables / 0 issues):
    to its scalar slot); compute `markerCenterX`/`markerCenterY` before
    `markerRect`.
 5. Invert the fort and marker-colour branch conditions and declare the target
-   `idx` before the `targetCount` test, matching the reference branch layouts.
+   `targetIndex` before the `targetCount` test, matching the reference branch layouts.
 
 Residue: VC6 stack-slot density ordering still permutes most scalar slots and
 swaps the `results`/`saved` arrays; the first-quad `mapScale*`/`quadHalfHeight`
@@ -196,25 +196,25 @@ nation check, and x87 register-choice ties; no missing logic remains.
 Rechecked `0x100083C0` against `ref/rea/ida/NAVIGATOR/asm/100083C0.asm`,
 the IDA pseudocode and the raw reference disassembly. All timer accumulation/
 clamps, highlight set/reset, `GetEntity`/`SetChainField` payloads, uninitialised
-`idx` skip path, both loop bounds, the four matrix/scale `__ftol` conversions,
+`targetIndex` skip path, both loop bounds, the four matrix/scale `__ftol` conversions,
 `CheckPoint(x0, y0, x1, y1, 32, 24, out)` and the `out[0]` visibility reset are
 present and equivalent.
 
 The decisive frame-layout finding is that the reference `0x1c` frame holds one
 20-byte local stack object at `[esp+0x18..0x2b]` (the `CheckPoint` output
 buffer): `out[0]` at `+0x18` is passed as `blocked`, `out[1]` at `+0x1c` holds
-`x1`, and `out[4]` at `+0x28` holds `y0`, with the `idx`/`i` spill slots at
+`x1`, and `out[4]` at `+0x28` holds `y0`, with the `targetIndex`/`i` spill slots at
 `+0x10`/`+0x14`. Expressing the block with `int out[5]`, `out[4] = cur->y`,
 `out[1] = e->x` and `CheckPoint(x0, out[4], out[1], y1, 32, 24, out)` (instead
 of separate `x1`/`y0` locals and `out[4]`) reproduces the reference frame,
 all stack-slot offsets, the `__ftol`/store schedule and the entire
-`CheckPoint` call/push sequence. Using `if (idx != i)` also matches the
+`CheckPoint` call/push sequence. Using `if (targetIndex != i)` also matches the
 reference `cmp ebx,eax` operand order in the second loop.
 
-Residue: `idx` is still stack-resident (`[esp+0x10]`) in our first loop while
+Residue: `targetIndex` is still stack-resident (`[esp+0x10]`) in our first loop while
 the reference keeps it in `ebx`, spills/reloads it around the `x0` block and
 restores it at `0x10008618`; ours allocates `ebx` to the loop-live `4000`
-constant instead, updates `idx` through its stack slot and merges the two
+constant instead, updates `targetIndex` through its stack slot and merges the two
 `visibilityTimer = 0` tails. That single C2 register-allocation tie accounts for
 the remaining three diff hunks (including the missing `mov ebx,[esp+0x10]` on
 the `filterEnemies` skip path); no missing branch, call or statement remains.
@@ -941,7 +941,7 @@ reset. Reference details recovered during the rewrite:
    reference; the radius test is written as
    `radius * radius >= markerY * markerY + markerX * markerX` to reproduce the
    reference `fcompp` operand order and `test ah,41h` polarity.
-4. Target markers iterate `m_map.m_targets[idx]` (index form), which makes the
+4. Target markers iterate `m_map.m_targets[targetIndex]` (index form), which makes the
    compiler use the reference `&target+4` pointer base (`id` at `[esi-4]`,
    `color` at `[esi]`, `visibilityTimer` at `[esi+8]`, `m_alpha` at
    `[esi+0x6c]`). Marker color writes straight to `t->color`, then
@@ -1108,16 +1108,16 @@ parity `0x12580`, `datacmp` 362 variables / 0 issues, `verexp` empty.
 
 Functional identity was rechecked against the REA IDA/Ghidra dumps for
 `0x100083c0` (IDA pseudocode and assembly): timer accumulation/clamps, the
-`a40`/`a84` event payloads and ordering, the uninitialised `idx` skip path,
+`a40`/`a84` event payloads and ordering, the uninitialised `targetIndex` skip path,
 the current-target flag reset, both loop bounds, the four matrix/scale
 `__ftol` conversions, `out[1] = x1`, `CheckPoint(x0, y0, x1, y1, 32, 24, out)`
 and the `out[0]` visibility reset are all present and equivalent.
 
 The remaining difference is the C2 register-allocation decision at the second
 loop: the reference spills `cur` to the dead `delta` argument slot (reloading
-it from `[esp+30]` for x0/y0), keeps `idx` in `ebx` and gives `ebp` to the
+it from `[esp+30]` for x0/y0), keeps `targetIndex` in `ebx` and gives `ebp` to the
 `this+0x73198` target base; ours keeps `cur` in `ebp`, gives `ebx` to the base
-and spills `idx`. Source-form checks around this tie (declaration/scope order,
+and spills `targetIndex`. Source-form checks around this tie (declaration/scope order,
 temporary/alias locals, `for`/`do`/`while` and continue rewrites, pointer vs
 direct indexing, `out[1]` placement, inline coordinate helpers, name-hash
 bucket orders, return/condition forms, flag sets, and `GetEntity` return type)
@@ -1366,15 +1366,15 @@ match; only code-generation shape differed. Two real source fixes:
    `xor eax,eax` and leaves EAX from the loop exit. Updated the header and the
    catalogue symbol (`?UpdateTargets@NAVIGATOR@@QAEXH@Z`).
 2. The loops and the pre-loop current-target event use direct
-   `m_map.m_targets[idx]` / `m_map.m_targets[i]` indexing instead of record
+   `m_map.m_targets[targetIndex]` / `m_map.m_targets[i]` indexing instead of record
    pointer locals. This reproduces the reference bases: first loop
    `lea edi,[esi+0x7313c]` (`&timer8`), second loop base `this+0x73198`
    (`&flag64`), and the current-target `lea edi,[esi+eax*4]` with
    `+0x73134`/`+0x73198` field offsets.
 
 Residue: **78.14%**. The source is functionally identical, but VC6 colours
-`cur` in `ebp` and spills `idx`/the synthetic target base, whereas the
-reference spills `cur` to `[esp+0x30]`, keeps `idx` in `ebx` and gives `ebp` to
+`cur` in `ebp` and spills `targetIndex`/the synthetic target base, whereas the
+reference spills `cur` to `[esp+0x30]`, keeps `targetIndex` in `ebx` and gives `ebp` to
 the second-loop target base. The frame is therefore `sub esp,0x20` vs `0x1c`
 and `out[4]` lands at `[esp+0x20]` vs `[esp+0x18]`; all calls, field accesses
 and branches are present. Module measured **83.39% / 83.39%**, `.text` parity
@@ -1387,7 +1387,7 @@ Functional identity was checked against live REA Ghidra analysis of
 Three real source differences remained:
 
 1. The reference frame is `0x810`: a 0x10-byte `MESSAGE_HEAD` local at
-   `[esp+0x10]` copies `data->m_message.head` before the 0x800-byte packet
+   `[esp+0x10]` copies `eventPacket->m_message.head` before the 0x800-byte packet
    buffer at `[esp+0x20]`; `memcpy` uses `header.id`. Restored the local header.
 2. The loop tests `i < m_map.m_targetCount` directly (reloading the field each
    iteration); the old cached `count` local produced a decrement loop.

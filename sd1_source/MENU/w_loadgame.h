@@ -57,6 +57,6 @@ void __fastcall LoadGameButtonNotify(CButton *button, LoadGameWindow *window);
 void __fastcall LoadGameEditFilesNotify(CEdit *panel, LoadGameWindow *window);
 void __fastcall LoadGameEditTextNotify(CEdit *panel, LoadGameWindow *window);
 int __fastcall LoadGameEditFileNameNotify(CEdit *panel, LoadGameWindow *window);
-void __fastcall LoadGameDeleteConfirm(int data, int button);
+void __fastcall LoadGameDeleteConfirm(int notifyData, int button);
 
 #endif

@@ -7,7 +7,7 @@
 extern const float g_f_zero;
 extern const double g_d_zero;
 
-static __inline void TransformWorldToObject(const GeometryObject *object, float posX, float posY, float posZ,
+static __inline void TransformWorldToObject(const GeometryObject *geometryObject, float posX, float posY, float posZ,
                                             const float *start, const float *end, float startLocal[3],
                                             float endLocal[3])
 {
@@ -17,12 +17,12 @@ static __inline void TransformWorldToObject(const GeometryObject *object, float 
     float ex = end[0] - posX;
     float ey = end[1] - posY;
     float ez = end[2] - posZ;
-    startLocal[0] = pz * object->m_row0[2] + py * object->m_row0[1] + px * object->m_row0[0];
-    startLocal[1] = px * object->m_row1[0] + py * object->m_row1[1] + pz * object->m_row1[2];
-    startLocal[2] = pz * object->m_row2[2] + py * object->m_row2[1] + px * object->m_row2[0];
-    endLocal[0] = ez * object->m_row0[2] + ey * object->m_row0[1] + ex * object->m_row0[0];
-    endLocal[1] = ex * object->m_row1[0] + ey * object->m_row1[1] + ez * object->m_row1[2];
-    endLocal[2] = ez * object->m_row2[2] + ey * object->m_row2[1] + ex * object->m_row2[0];
+    startLocal[0] = pz * geometryObject->m_row0[2] + py * geometryObject->m_row0[1] + px * geometryObject->m_row0[0];
+    startLocal[1] = px * geometryObject->m_row1[0] + py * geometryObject->m_row1[1] + pz * geometryObject->m_row1[2];
+    startLocal[2] = pz * geometryObject->m_row2[2] + py * geometryObject->m_row2[1] + px * geometryObject->m_row2[0];
+    endLocal[0] = ez * geometryObject->m_row0[2] + ey * geometryObject->m_row0[1] + ex * geometryObject->m_row0[0];
+    endLocal[1] = ex * geometryObject->m_row1[0] + ey * geometryObject->m_row1[1] + ez * geometryObject->m_row1[2];
+    endLocal[2] = ez * geometryObject->m_row2[2] + ey * geometryObject->m_row2[1] + ex * geometryObject->m_row2[0];
 }
 
 char GEOMETRY::TraceBsp(BspNode *node, const double *start, const double *end)
@@ -388,7 +388,7 @@ char GEOMETRY::IntersectMesh(GeometryMesh *mesh, const float *start, const float
     return result;
 }
 
-static __inline char SkipByBoundingSphere(const GeometryObject *object, const float *start, const float *end,
+static __inline char SkipByBoundingSphere(const GeometryObject *geometryObject, const float *start, const float *end,
                                           float posX, float posY, float posZ)
 {
     float dx = end[0] - start[0];
@@ -400,7 +400,7 @@ static __inline char SkipByBoundingSphere(const GeometryObject *object, const fl
     float cx = py * dz - pz * dy;
     float cy = pz * dx - px * dz;
     float cz = px * dy - dx * py;
-    float radius = object->m_radius;
+    float radius = geometryObject->m_radius;
     float distSq = (cx * cx + cy * cy + cz * cz) / (dy * dy + dz * dz + dx * dx);
     return !(distSq < radius * radius);
 }
@@ -437,31 +437,32 @@ float GEOMETRY::TraceModel(int model, const float *start, const float *end, dwor
             const dword *idPtr = idList;
             do
             {
-                GeometryObject *object = (GeometryObject *)g_server.m_layerPtrs[modelSlot]->GetEntity((int)*idPtr);
-                if (!object)
+                GeometryObject *geometryObject =
+                    (GeometryObject *)g_server.m_layerPtrs[modelSlot]->GetEntity((int)*idPtr);
+                if (!geometryObject)
                     continue;
 
                 float startLocal[3];
                 float endLocal[3];
-                float posX = object->m_pos[0];
-                float posY = object->m_pos[1];
-                float posZ = object->m_pos[2];
-                if (SkipByBoundingSphere(object, start, end, posX, posY, posZ))
+                float posX = geometryObject->m_pos[0];
+                float posY = geometryObject->m_pos[1];
+                float posZ = geometryObject->m_pos[2];
+                if (SkipByBoundingSphere(geometryObject, start, end, posX, posY, posZ))
                     continue;
 
-                dword objFlags = object->m_flags;
+                dword objFlags = geometryObject->m_flags;
                 int useCache = objFlags & 2;
-                if (useCache && object->m_geometry.m_cacheIndex == -1)
+                if (useCache && geometryObject->m_geometry.m_cacheIndex == -1)
                     continue;
                 int useMesh = objFlags & 0x40;
-                if (useMesh && !object->m_geometry.m_cacheIndex)
+                if (useMesh && !geometryObject->m_geometry.m_cacheIndex)
                     continue;
 
-                TransformWorldToObject(object, posX, posY, posZ, start, end, startLocal, endLocal);
+                TransformWorldToObject(geometryObject, posX, posY, posZ, start, end, startLocal, endLocal);
 
                 if (useCache)
                 {
-                    int cacheIndex = object->m_geometry.m_cacheIndex;
+                    int cacheIndex = geometryObject->m_geometry.m_cacheIndex;
                     GeometryModelData *modelData = (GeometryModelData *)m_records[cacheIndex].m_parts[0];
                     g_activeGroupTable = &modelData->m_groups[0];
                     if (modelData->m_useTriangleScan == 0)
@@ -479,7 +480,7 @@ float GEOMETRY::TraceModel(int model, const float *start, const float *end, dwor
                                 g_hitNormal[0] = g_treeHitNormal[0];
                                 g_hitNormal[1] = g_treeHitNormal[1];
                                 g_hitNormal[2] = g_treeHitNormal[2];
-                                *objectIdOut = object->m_id;
+                                *objectIdOut = geometryObject->m_id;
                             }
                         }
                     }
@@ -487,16 +488,16 @@ float GEOMETRY::TraceModel(int model, const float *start, const float *end, dwor
                     {
                         char hit = TraceMeshTriangles(startLocal, endLocal, cacheIndex);
                         if (hit)
-                            *objectIdOut = object->m_id;
+                            *objectIdOut = geometryObject->m_id;
                     }
                 }
                 else
                 {
                     if (useMesh)
                     {
-                        char hit = IntersectMesh(object->m_geometry.m_mesh, startLocal, endLocal);
+                        char hit = IntersectMesh(geometryObject->m_geometry.m_mesh, startLocal, endLocal);
                         if (hit)
-                            *objectIdOut = object->m_id;
+                            *objectIdOut = geometryObject->m_id;
                     }
                 }
             } while (*++idPtr != -1);
@@ -507,8 +508,8 @@ float GEOMETRY::TraceModel(int model, const float *start, const float *end, dwor
         char hit;
         for (int objIndex = 0; objIndex < g_server.m_layerPtrs[modelSlot]->m_entityCount; ++objIndex)
         {
-            GeometryObject *object = (GeometryObject *)g_server.m_layerPtrs[modelSlot]->m_entities[objIndex];
-            dword objFlags = object->m_flags;
+            GeometryObject *geometryObject = (GeometryObject *)g_server.m_layerPtrs[modelSlot]->m_entities[objIndex];
+            dword objFlags = geometryObject->m_flags;
             if ((objFlags & 8) == 0)
                 continue;
 
@@ -523,7 +524,7 @@ float GEOMETRY::TraceModel(int model, const float *start, const float *end, dwor
                         const dword *idCursor = idList;
                         while (1)
                         {
-                            if (object->m_serviceId == handle)
+                            if (geometryObject->m_serviceId == handle)
                                 break;
                             ++idCursor;
                             handle = *idCursor;
@@ -540,7 +541,7 @@ float GEOMETRY::TraceModel(int model, const float *start, const float *end, dwor
                         const dword *idCursor = idList;
                         while (1)
                         {
-                            if (object->m_linkId == handle)
+                            if (geometryObject->m_linkId == handle)
                                 break;
                             ++idCursor;
                             handle = *idCursor;
@@ -565,7 +566,7 @@ float GEOMETRY::TraceModel(int model, const float *start, const float *end, dwor
                         const dword *idCursor = &idList[filterCount];
                         while (1)
                         {
-                            if (object->m_serviceId == handle)
+                            if (geometryObject->m_serviceId == handle)
                                 break;
                             ++idCursor;
                             handle = *idCursor;
@@ -583,7 +584,7 @@ float GEOMETRY::TraceModel(int model, const float *start, const float *end, dwor
                         const dword *idCursor = &idList[filterCount];
                         while (1)
                         {
-                            if (object->m_id == handle)
+                            if (geometryObject->m_id == handle)
                                 break;
                             ++idCursor;
                             handle = *idCursor;
@@ -601,7 +602,7 @@ float GEOMETRY::TraceModel(int model, const float *start, const float *end, dwor
                         const dword *idCursor = &idList[filterCount];
                         while (1)
                         {
-                            if (object->m_linkId == handle)
+                            if (geometryObject->m_linkId == handle)
                                 break;
                             ++idCursor;
                             handle = *idCursor;
@@ -618,22 +619,22 @@ float GEOMETRY::TraceModel(int model, const float *start, const float *end, dwor
             hit = 0;
             float startLocal[3];
             float endLocal[3];
-            float posX = object->m_pos[0];
-            float posY = object->m_pos[1];
-            float posZ = object->m_pos[2];
-            if (SkipByBoundingSphere(object, start, end, posX, posY, posZ))
+            float posX = geometryObject->m_pos[0];
+            float posY = geometryObject->m_pos[1];
+            float posZ = geometryObject->m_pos[2];
+            if (SkipByBoundingSphere(geometryObject, start, end, posX, posY, posZ))
                 continue;
 
-            if ((objFlags & 2) && object->m_geometry.m_cacheIndex == -1)
+            if ((objFlags & 2) && geometryObject->m_geometry.m_cacheIndex == -1)
                 continue;
-            if ((objFlags & 0x40) && !object->m_geometry.m_cacheIndex)
+            if ((objFlags & 0x40) && !geometryObject->m_geometry.m_cacheIndex)
                 continue;
 
-            TransformWorldToObject(object, posX, posY, posZ, start, end, startLocal, endLocal);
+            TransformWorldToObject(geometryObject, posX, posY, posZ, start, end, startLocal, endLocal);
 
             if ((objFlags & 2) != 0)
             {
-                int cacheIndex = object->m_geometry.m_cacheIndex;
+                int cacheIndex = geometryObject->m_geometry.m_cacheIndex;
                 GeometryModelData *modelData = (GeometryModelData *)m_records[cacheIndex].m_parts[0];
                 g_activeGroupTable = &modelData->m_groups[0];
                 if (modelData->m_useTriangleScan == 0)
@@ -661,9 +662,9 @@ float GEOMETRY::TraceModel(int model, const float *start, const float *end, dwor
             }
 
             if ((objFlags & 0x40) != 0)
-                hit = IntersectMesh(object->m_geometry.m_mesh, startLocal, endLocal);
+                hit = IntersectMesh(geometryObject->m_geometry.m_mesh, startLocal, endLocal);
             if (hit)
-                *objectIdOut = object->m_id;
+                *objectIdOut = geometryObject->m_id;
         }
     }
 

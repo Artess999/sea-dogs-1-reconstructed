@@ -144,40 +144,40 @@ and `WS_SLIDER.cpp`.
 
 1. **`Draw` 98.33 (549-byte body).** Every setup, `BuildBox` call, face draw
    and `SliderUV()` temporary matches. Computing both bar temporaries first and
-   storing `bar.top` before `bar.bottom`:
+   storing `trackRect.top` before `trackRect.bottom`:
 
    ```cpp
    float barTop = ...;
    float barBottom = g_height * 4.0f + barTop;
-   RECT_F bar = rect;
-   bar.top = barTop;
-   bar.bottom = barBottom;
+   RECT_F trackRect = rect;
+   trackRect.top = barTop;
+   trackRect.bottom = barBottom;
    ```
 
    keeps the reference stack layout and leaves only FPU scheduling around the
-   bar bottom: ours emits `fst [bar.top]`, `fadd st(1)` and an extra
-   `fstp st(0)` where the reference pops to `[bar.top]` (`fstp`), later reloads
-   it with `fadd [bar.top]`, and has no extra x87 pop.
+   trackRect bottom: ours emits `fst [trackRect.top]`, `fadd st(1)` and an extra
+   `fstp st(0)` where the reference pops to `[trackRect.top]` (`fstp`), later reloads
+   it with `fadd [trackRect.top]`, and has no extra x87 pop.
 
    The exact reference sequence is obtained by assigning
-   `bar.top = ...` directly and then `float barBottom = g_height * 4.0f +
-   bar.top; bar.bottom = barBottom;` (reading `bar.top` from memory). However,
-   that extra shared bar/knob stack-object reference makes VC6's
-   `pack_stack_slots` density sort swap the 16-byte `rect` and `bar`/`knob`
-   slots (`rect`/`bar` symbols `-212`/`-228` instead of `-228`/`-212`), costing
+   `trackRect.top = ...` directly and then `float barBottom = g_height * 4.0f +
+   trackRect.top; trackRect.bottom = barBottom;` (reading `trackRect.top` from memory). However,
+   that extra shared trackRect/knob stack-object reference makes VC6's
+   `pack_stack_slots` density sort swap the 16-byte `rect` and `trackRect`/`knob`
+   slots (`rect`/`trackRect` symbols `-212`/`-228` instead of `-228`/`-212`), costing
    far more instructions. Writing a knob `kx` temp removes one shared knob
    reference and restores the slots, but changes the knob x87 live range to
    `fst`/`fadd st(1)` plus an extra `fstp st(0)`. Redundant copies/aliases,
    inline helpers, `memcpy`, explicit field copies and extra rect
    temporaries were either optimized out before stack layout or emitted extra
    instructions; no clean source shape adds the one rect reference (or removes
-   one bar/knob reference) with an unchanged instruction stream.
+   one trackRect/knob reference) with an unchanged instruction stream.
    The function is behaviourally complete; remaining work is a VC6 stack-slot
    density + FPU live-range tie-break, not missing source.
    A 2026-12-27 compiler-source pass confirmed the reference count tie directly:
    the reference body has 13 stack-memory operands on the `rect` slot and 14 on
-   the shared `bar`/`knob` slot, while every source form that emits the
-   reference `bar.top` read reproduces the same 149 instructions modulo the
+   the shared `trackRect`/`knob` slot, while every source form that emits the
+   reference `trackRect.top` read reproduces the same 149 instructions modulo the
    0x10 slot swap. Scalar temporaries (`barTop`/`barBottom`, field locals,
    casts), inline getters/identity helpers returning `RECT_F`, explicit field
    copies, `memcpy` copies, union aliases, reference/pointer aliases, bare/void
@@ -313,8 +313,8 @@ The remaining `Execute` and `Draw` differences are compiler mechanics, and
 - For `Draw`, `c2/frame/pack_frame_locals.c` + `pack_stack_slots.c` sort
   stack slots by density (`refs * 1000 / size`, `sort_stack_slots_by_density.c`)
   once local bytes exceed `0x80`; `count_stack_object_references.c` and
-  `order_stack_object.c` set those counts. Changing `bar.top` to a read changes
-  the struct field reference counts, which permutes the 16-byte `r`/`bar`/
+  `order_stack_object.c` set those counts. Changing `trackRect.top` to a read changes
+  the struct field reference counts, which permutes the 16-byte `r`/`trackRect`/
   `knob` slots exactly as observed.
 
 ## Exact-source experiments (2026-12-17, after compiler-source hints)
@@ -331,16 +331,16 @@ The remaining `Execute` and `Draw` differences are compiler mechanics, and
   committed; plain `zone = delta` compiles to the branchless `setl`/mask form.
   A `_rotl(delta, 0)` arm also blocks conversion but leaves a `rol reg,0` and
   uses different register roles.
-- **`Draw` stack-slot conflict isolated.** `bar.top = barTop; bar.bottom =
+- **`Draw` stack-slot conflict isolated.** `trackRect.top = barTop; trackRect.bottom =
   g_height * 4.0f + bar.top;` reproduces the reference FPU spill/reload
-  sequence exactly, but the extra `bar` field reference swaps the 16-byte
-  `r` and shared `bar`/`knob` stack slots. Conversely `float kx =
+  sequence exactly, but the extra `trackRect` field reference swaps the 16-byte
+  `r` and shared `trackRect`/`knob` stack slots. Conversely `float kx =
   (float)m_knobX; knob.left = kx; knob.right = ... + kx;` removes one shared
   knob reference and restores the reference stack offsets, but makes VC6 keep
   the knob x position in x87 (`fst`/`fadd st(1)` plus an extra `fstp st(0)`).
   Keeping `knob.right` reading `knob.left` restores the reference knob FPU
   sequence but brings the slot swap back. The reference therefore needs one
-  extra stack-object reference to `r` (or one fewer to `bar`/`knob`) with no
+  extra stack-object reference to `r` (or one fewer to `trackRect`/`knob`) with no
   machine-instruction change; no clean source-level operation found yet.
 
 ## Batch I magic-number cleanup (I1-I6)

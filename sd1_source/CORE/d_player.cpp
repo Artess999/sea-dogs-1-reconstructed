@@ -182,17 +182,17 @@ int PLAYER::AddChild(PLAYER *child)
 
 int PLAYER::RemoveChild(PLAYER *child)
 {
-    int idx = 1;
-    while (idx < (int)(sizeof(m_children) / sizeof(m_children[0])))
+    int childIndex = 1;
+    while (childIndex < (int)(sizeof(m_children) / sizeof(m_children[0])))
     {
-        if (m_children[idx] == child)
+        if (m_children[childIndex] == child)
         {
-            for (; idx < (int)(sizeof(m_children) / sizeof(m_children[0])) - 1; ++idx)
-                m_children[idx] = m_children[idx + 1];
+            for (; childIndex < (int)(sizeof(m_children) / sizeof(m_children[0])) - 1; ++childIndex)
+                m_children[childIndex] = m_children[childIndex + 1];
             m_children[(int)(sizeof(m_children) / sizeof(m_children[0])) - 1] = 0;
             return 0;
         }
-        ++idx;
+        ++childIndex;
     }
     return 1;
 }
@@ -396,10 +396,10 @@ int PLAYER::RemoveChildSlot(PLAYER *other)
 {
     if (!other)
         return 3;
-    int idx = FindChildSlot(other);
-    if (idx < 0)
+    int slotIndex = FindChildSlot(other);
+    if (slotIndex < 0)
         return -1;
-    m_slotBlock.m_slots[idx] = 0;
+    m_slotBlock.m_slots[slotIndex] = 0;
     return 0;
 }
 

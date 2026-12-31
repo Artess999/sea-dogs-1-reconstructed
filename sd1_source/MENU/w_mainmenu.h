@@ -21,6 +21,6 @@ public:
 };
 
 void __fastcall MainMenuButtonNotify(CButton *button, MainMenuWindow *window);
-void __fastcall MainMenuConfirmNotify(int data, int button);
+void __fastcall MainMenuConfirmNotify(int notifyData, int button);
 
 #endif

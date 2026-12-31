@@ -218,7 +218,7 @@
   `sub`/`logic`/`lang` were rechecked against the call site and body order
   and retained; no reference string anchors them.
 - `sd1_source/CORE/a_action.cpp` - `CORE_ACTION::LoadAction` reconstructs the
-  reference inline byte-rotate `__asm` block (`mov esi, data; add esi, i; mov
+  reference inline byte-rotate `__asm` block (`mov esi, fileData; add esi, i; mov
   ah, [esi]; mov cl, rotate; ror ah, cl; mov [esi], ah; ...`) together with the
   loop update in that block; the inline asm keeps the EBP frame and the
   `/Ow` TU flag reproduces the reference scheduling and register roles exactly
@@ -344,7 +344,7 @@ or handlers.
 | Address | Row | Score | Evidence / residue |
 |---|---|---:|---|
 | 0x10004d40 | `LCORE::ProcessMessage` | 89.91 | Functional identity: every case body, guard, packet cursor update, helper expansion and both catch handlers match; the 9003 `.ql` extension now matches the reference string-literal operand at `0x10019bc0` (`STRING` marker). Source uses inline `UpdateLoading`, `SetCoreMenu`, `ProcessStoryPacket` and `FindScript` helpers; residue is missing original unreferenced helper-local slots (reference frame `0x32c` vs ours `0x318`, holes at `-0x178`, `-0x1a0`, `-0x1ac`, `-0x1b0`, `-0x2d8`), helper-local/temp slot offsets shifted by those holes (including 19 inlined-strcpy temps), two extra header local stores for `msgCmd`/`dialogPlayer`, and C2 block-order tie-break in the `3010` location switch (shared cinema tail after the middle branch rather than the first, shifting jump-table offsets) |
-| 0x100014a0 | `CORE_ACTION::RunAction` | 89.24 | Functional identity restored: case 3's inner item transfer now calls `m_players[idx]->AddItem` (not `m_currentPlayer`), matching the reference; the outer/inner `switch` case orders match the reference jump tables (case 1/2 case 23 after case 0, case 3 inner 3/13/7/19/18/2, outer case 3 15/7/0, case 7 15/17, case 11 7/16, case 0 `switch` on type 1), case 5 uses the failure-first `CreateFileA` branch, money checks use the equal-money first branch, hull/crew updates use `+=`/compare order, `ParseQuotedValue` uses one index, and the `.dlg` extension is a `STRING` literal (`0x1001962c`) instead of a named global. Residue is C2 stack-slot density/reuse layout (induction pointer vs `cmd` slot, `typePtr`/`textPtr` pair, case 5 `marker`/`size`/`data`/`got` slots, case 12 `dialogName`/`linkName` array order, `oldNation` slot), C2 shared-tail placement between cases (case 3 case 2 vs case 10 wsprintf+log tail; case 7 type 15 vs case 11 type 7 log tail), the `ParseQuotedValue` value-pointer register and `rem` association, and local register/spill tie-breaks in cases 1/2/12/27/28; frame `0x22940` and all logical branches match. Module Accuracy/Progress 98.59%, datacmp 0 issues (460 variables) |
+| 0x100014a0 | `CORE_ACTION::RunAction` | 89.24 | Functional identity restored: case 3's inner item transfer now calls `m_players[playerIndex]->AddItem` (not `m_currentPlayer`), matching the reference; the outer/inner `switch` case orders match the reference jump tables (case 1/2 case 23 after case 0, case 3 inner 3/13/7/19/18/2, outer case 3 15/7/0, case 7 15/17, case 11 7/16, case 0 `switch` on type 1), case 5 uses the failure-first `CreateFileA` branch, money checks use the equal-money first branch, hull/crew updates use `+=`/compare order, `ParseQuotedValue` uses one index, and the `.dlg` extension is a `STRING` literal (`0x1001962c`) instead of a named global. Residue is C2 stack-slot density/reuse layout (induction pointer vs `cmd` slot, `typePtr`/`textPtr` pair, case 5 `marker`/`size`/`fileData`/`got` slots, case 12 `dialogName`/`linkName` array order, `oldNation` slot), C2 shared-tail placement between cases (case 3 case 2 vs case 10 wsprintf+log tail; case 7 type 15 vs case 11 type 7 log tail), the `ParseQuotedValue` value-pointer register and `rem` association, and local register/spill tie-breaks in cases 1/2/12/27/28; frame `0x22940` and all logical branches match. Module Accuracy/Progress 98.59%, datacmp 0 issues (460 variables) |
 | 0x1000c810 | `LCORE::UpdateLoadingScreen` | 88.57 | Functional identity with the GOG reference: on a fixed drive the success path (`SetFrameFlags(4)`, `m_cdPresent = 1`, `CloseHandle(h)`, `return 1`) runs even when `CreateFileA("...seadogs.dat")` fails, matching the GOG image's no-CD patch. The source restores the pre-patch loop/buffer shape and handle-test codegen (frame 0x208, reference register roles) with `if (h != INVALID_HANDLE_VALUE || driveBuf[pos] != 0)`; `DRIVE_FIXED` implies a non-empty root string, so the condition reproduces the reference patch's unconditional success jump. Residue is the three GOG binary patches themselves: `0x1000c84b` six NOPs replace `jle 0x1000c90e`, `0x1000c857` `EB 11` replaces `75 11`, and `0x1000c8ed` `EB 2C` replaces `75 2C` (unconditional jump into the success block), plus the extra guard instructions and resulting branch-displacement shifts; clean source cannot emit the patched NOPs/forced jumps. Row 54.19 -> 88.57; CORE Accuracy/Progress 98.89%, `.text` parity `0x156aa`, `datacmp` 460 variables / 0 issues |
 | 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 85.18 | Functional identity: nested `switch` dispatch, guards, rect copy and handlers match. The two menu branches now call the inlined `SetCoreMenu` helper (reproducing the two reference dead-init `reload` stores), and the `if (!m_paused) SetPause(1); else SetPause(0);` shape reproduces the two separate reference `SetPause` call blocks. Every instruction shape matches; residue is frame/name-hash slot layout only: reference frame `0x190` vs ours `0x84` (a 0x100-byte unreferenced local slot plus three 4-byte unaccessed slots beyond the shared temp gap), and the reference post-catch helper-scope/name-bucket order of the quicksave locals; no missing statement, guard, handler or body |
 | 0x100092d0 | `LCORE::CheckQuests` | 88.34 | Functional identity: dispatcher/case order, separate buffer locals, direct AdvanceStoryLine call sites, reference self-compare bug, player/found stack slots (0x18/0x1c), type-1 sub-0/type-2 `add ebp,4; mov esi,ebp` cursor form and type-2 two-test state layout restored. Residue is C2 scheduling/register tie-breaks: hoisted `m_players` load/store in type-1 sub-0/type-2 (reference loads after the loop guard via `mov ecx/eax,ebx`), swapped `and ecx,3`/`add esp,8` order in the same blocks, combined `mov ebp,[eax+ebp]` vs `add ebp,eax; mov ebp,[ebp]` in item/goods, item/goods success checks not cross-jumped (success tail uses `mov ecx,scriptIdx; push ecx` vs shared compare + `jmp` Advance), type-2 post-loop this/players/scriptIdx register choices, `FindChild` this register ecx vs edx, and type-3 dataBuffer cursor `lea esi,[ebp+4]` vs `add ebp,4; mov esi,ebp` |
@@ -525,7 +525,7 @@ REA IDA/Ghidra at `0x10006F30` confirms the complete body: `goods.idf` and
 `"unknown"` fallback); missing-file paths return 0 after the IDF destructor,
 success returns 1. The row was 93.37% because the islands section used a local
 count copy and merged the `nation` assignment / fallback name branches; using
-`g_worldTable.count` directly with signed compare, separate `value` and
+`g_worldTable.count` directly with signed compare, separate `fieldValue` and
 `name` assignment branches (the two `strcpy` expansions share the reference
 tail), and the reloaded global loop bound makes `LCORE::LoadWorldTables`
 100.00% (`0x10006F30`). Naming recheck: the canonical decorated symbol
@@ -575,20 +575,20 @@ same fix as `GetGoods`) lets C2 CSE the address into EAX and the row is now
 
 REA IDA/Ghidra at `0x1000E890` (74 bytes) confirms the body: null `other` returns
 3; the six-entry `m_slots` walk stops on the first match, returns -1 when the
-loop exhausts, tests the matched index for negative, then clears `m_slots[idx]`
+loop exhausts, tests the matched index for negative, then clears `m_slots[slotIndex]`
 and returns 0. The reference body is an inlined `FindChildSlot(other)` call
-followed by the caller's `idx < 0` guard: the matched path jumps to
+followed by the caller's `slotIndex < 0` guard: the matched path jumps to
 `test eax,eax; jge clear`, while the not-found path tail is `or eax,-1; ret 4`.
-Our old independent `while (idx < 6 && ...)` plus `idx >= 6` check produced a
+Our old independent `while (slotIndex < 6 && ...)` plus `slotIndex >= 6` check produced a
 second `cmp eax,6; jge` on the matched path (92.59). Rewriting
 `FindChildSlot` as `for (idx = 0; idx < 6; ++idx) if (m_slots[idx] == other)
-return idx; return -1;` and having `RemoveChildSlot` call it with an `idx < 0`
+return idx; return -1;` and having `RemoveChildSlot` call it with a `slotIndex < 0`
 guard reproduces the reference at 100.00%; `FindChildSlot` itself is also
 100.00% (`0x1000E8E0`). Naming recheck: the canonical decorated symbols
 `?RemoveChildSlot@CORE_PLAYER@@QAEHPAV1@@Z` and
 `?FindChildSlot@CORE_PLAYER@@QAEHPAV1@@Z` confirm both `int __thiscall
 CORE_PLAYER::...(CORE_PLAYER *)` signatures; no reference DLL trace string
-mentions either method, so the semantic parameter names `other` and `idx` stay.
+mentions either method, so the semantic parameter name `other` and loop index `idx` stay.
 After recompiling, the linker ICF survivor at `0x10003c60` changed from the
 catalogue's `?f2@Entity@@UAEKK@Z` to `?Execute@Entity@@UAEKK@Z`; per the folded
 name rule the catalogue marker was updated to `?Execute@Entity@@UAEKK@Z`
@@ -622,11 +622,11 @@ seven-minus-index copy loop, clear `m_children[7]`, and return 0; if the scan
 exhausts the seven slots, return 1. The reference loop checks the current slot
 at the top with a direct memory compare, increments both the index and pointer,
 and branches back while the index is below 8; the not-found path is one shared
-epilogue. Our previous `while (idx < 8 && m_children[idx] != child) ++idx;`
-followed by a separate `if (idx >= 8) return 1;` made VC6 emit an extra
+epilogue. Our previous `while (childIndex < 8 && m_children[childIndex] != child) ++childIndex;`
+followed by a separate `if (childIndex >= 8) return 1;` made VC6 emit an extra
 `cmp eax,8; jl` guard and a second return-1 epilogue on the found path
 (91.53%). Moving the found path (shift loop, clear, `return 0`) inside the
-`while (idx < 8)` loop and keeping `return 1` after the loop removes that
+`while (childIndex < 8)` loop and keeping `return 1` after the loop removes that
 guard; the compiled function is now 100.00% (`CORE_PLAYER::RemoveChild`,
 0x1000E390; CORE Accuracy 79.29 -> 79.36). Naming recheck: the canonical
 decorated symbol `?RemoveChild@CORE_PLAYER@@QAEHPAV1@@Z` confirms `int
@@ -1212,7 +1212,7 @@ send command 12 for a positive window, clear `m_dialogWindow = -1` and return
 profile name on `m_audio` and return 1.  Source alignment: initialize `iface`
 before the selected-player guard (the reference loads the slot before testing
 `m_selectedPlayer`), drop the redundant explicit `m_playerCount <= 0` guard,
-compare `player == m_players[i]`, and index `m_players[idx]` directly instead
+compare `player == m_players[i]`, and index `m_players[playerIndex]` directly instead
 of caching a `CORE_PLAYER *p` local; the local `p` kept the repeated
 `m_profile.name` address live in `ebp` across the calls.  Naming recheck:
 canonical symbol `?OpenDialogTerminal@LCORE@@QAEHPAVCORE_PLAYER@@@Z` confirms
@@ -1588,7 +1588,7 @@ ignore the incoming `ECX`; declaring them as members reproduces the call-site
 annotation symbols were updated to
 `?CORE_CompressFile@LCORE@@QAEHPBD0@Z` and
 `?CORE_DecompressFile@LCORE@@QAEHPBD0@Z`, and `annotations_lint.py --strict`
-passes. Parameter/local names `lpFileName`, `outName`, `h`, `size`, `buf`,
+passes. Parameter/local names `lpFileName`, `outName`, `h`, `size`, `inputData`/`compressedData`,
 `got`, `litCount`, `run`, `pos`, `k`, `p`, `j` stay (no reference string
 anchors them).
 

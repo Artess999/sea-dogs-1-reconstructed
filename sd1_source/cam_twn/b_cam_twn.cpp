@@ -566,13 +566,13 @@ long CAM_TWN::ProcessMessage(BYTE *pData)
             return 0;
 
         MESSAGE_HEAD messageHead = ((CAM_TWN_DATA *)pData)->head;
-        CAM_TWN_WORD *param = (CAM_TWN_WORD *)pData;
-        param += 4;
+        CAM_TWN_WORD *messageWords = (CAM_TWN_WORD *)pData;
+        messageWords += 4;
 
         switch ((int)messageHead.type)
         {
             case MSG_CAMERA_SET_SENSITIVITY:
-                m_mouseSensitivity = param[0].f;
+                m_mouseSensitivity = messageWords[0].f;
                 break;
 
             case MSG_ENGINE_DEACTIVATE_INTERFACE:
@@ -581,41 +581,41 @@ long CAM_TWN::ProcessMessage(BYTE *pData)
                 break;
 
             case MSG_CAM_TWN_SET_TARGET:
-                unk_344 = param[0].d;
-                ++param;
-                unk_3E0 = param[0].d;
-                ++param;
+                unk_344 = messageWords[0].d;
+                ++messageWords;
+                unk_3E0 = messageWords[0].d;
+                ++messageWords;
                 break;
 
             case MSG_CAM_TWN_SET_FOLLOW_ENTITY:
-                m_entityId = param[0].d;
-                ++param;
+                m_entityId = messageWords[0].d;
+                ++messageWords;
                 m_entity = (GAME_ENTITY *)m_api->GetEntity(m_entityId);
                 unk_344 = m_entityId;
                 m_active = 1;
                 break;
 
             case MSG_CAM_TWN_SET_CONTEXT:
-                m_contextId = param[0].d;
-                ++param;
+                m_contextId = messageWords[0].d;
+                ++messageWords;
                 m_active = 1;
                 break;
 
             case MSG_CAM_TWN_SET_VIEW:
-                unk_35C = param[0].d;
-                ++param;
+                unk_35C = messageWords[0].d;
+                ++messageWords;
                 unk_3E0 = unk_35C;
                 break;
 
             case MSG_CAM_TWN_SET_FREE_POS_ANGLE:
-                m_freePosAngle = param[0].f;
-                ++param;
+                m_freePosAngle = messageWords[0].f;
+                ++messageWords;
                 break;
 
             case MSG_CAM_TWN_FOLLOW_TARGET:
             {
-                dword targetId = param[0].d;
-                ++param;
+                dword targetId = messageWords[0].d;
+                ++messageWords;
                 GAME_ENTITY *targetEntity = (GAME_ENTITY *)m_api->GetEntity(targetId);
                 dword manEntityId = m_api->FindEntityByName("man", 0);
                 GAME_ENTITY *manEntity = (GAME_ENTITY *)m_api->GetEntity(manEntityId);

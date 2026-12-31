@@ -568,12 +568,12 @@ int __fastcall LoadGameEditFileNameNotify(CEdit *panel, LoadGameWindow *window)
     }
 }
 
-void __fastcall LoadGameDeleteConfirm(int data, int button)
+void __fastcall LoadGameDeleteConfirm(int notifyData, int button)
 {
     switch (button)
     {
         case 1:
-            switch (data)
+            switch (notifyData)
             {
                 case 4:
                     g_loadGameWindow->DeleteSelectedFile();

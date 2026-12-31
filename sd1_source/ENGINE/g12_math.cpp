@@ -101,8 +101,9 @@ void ENGINE_3D_RENDERER::SetupCamera(float posX, float posY, float posZ, float a
         lengthSq += plane.z * plane.z;
         lengthSq += plane.y * plane.y;
         float length = (float)sqrt(lengthSq);
-        GeometryVec3 temp;
-        memcpy(&m_frustum[0], temp.Set(plane.x / length, plane.y / length, plane.z / length), sizeof(m_frustum[0]));
+        GeometryVec3 planeNormal;
+        memcpy(&m_frustum[0], planeNormal.Set(plane.x / length, plane.y / length, plane.z / length),
+               sizeof(m_frustum[0]));
     }
     {
         v1 = CVECTOR(m_projInvTan, m_projAspect, 1.0f);
@@ -111,22 +112,25 @@ void ENGINE_3D_RENDERER::SetupCamera(float posX, float posY, float posZ, float a
         lengthSq += plane.z * plane.z;
         lengthSq += plane.y * plane.y;
         float length = (float)sqrt(lengthSq);
-        GeometryVec3 temp;
-        memcpy(&m_frustum[3], temp.Set(plane.x / length, plane.y / length, plane.z / length), sizeof(m_frustum[3]));
+        GeometryVec3 planeNormal;
+        memcpy(&m_frustum[3], planeNormal.Set(plane.x / length, plane.y / length, plane.z / length),
+               sizeof(m_frustum[3]));
     }
     {
         v2 = CVECTOR(m_projInvTan, -m_projAspect, 1.0f);
         CVECTOR plane = CrossProduct(v1, v2);
         float length = (float)sqrt(plane.x * plane.x + plane.z * plane.z + plane.y * plane.y);
-        GeometryVec3 temp;
-        memcpy(&m_frustum[1], temp.Set(plane.x / length, plane.y / length, plane.z / length), sizeof(m_frustum[1]));
+        GeometryVec3 planeNormal;
+        memcpy(&m_frustum[1], planeNormal.Set(plane.x / length, plane.y / length, plane.z / length),
+               sizeof(m_frustum[1]));
     }
     {
         v1 = CVECTOR(-m_projInvTan, -m_projAspect, 1.0f);
         CVECTOR plane = CrossProduct(v2, v1);
         float length = (float)sqrt(GeometryLengthSquared(&plane.x));
-        GeometryVec3 temp;
-        memcpy(&m_frustum[2], temp.Set(plane.x / length, plane.y / length, plane.z / length), sizeof(m_frustum[2]));
+        GeometryVec3 planeNormal;
+        memcpy(&m_frustum[2], planeNormal.Set(plane.x / length, plane.y / length, plane.z / length),
+               sizeof(m_frustum[2]));
     }
 }
 
@@ -727,10 +731,10 @@ void ENGINE_3D_RENDERER::DrawGridSprite(float x, float y, float z, float size, i
 void ENGINE_3D_RENDERER::DrawProjectedTriangles(const ENGINE_TL_VERTEX *verts, int textureId)
 {
     m_device->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
-    ENGINE_TL_VERTEX buf[8];
-    memcpy(&buf[0], &verts[0], sizeof(ENGINE_TL_VERTEX));
-    memcpy(&buf[1], &verts[1], sizeof(ENGINE_TL_VERTEX));
-    memcpy(&buf[2], &verts[2], sizeof(ENGINE_TL_VERTEX));
+    ENGINE_TL_VERTEX clipVertices[8];
+    memcpy(&clipVertices[0], &verts[0], sizeof(ENGINE_TL_VERTEX));
+    memcpy(&clipVertices[1], &verts[1], sizeof(ENGINE_TL_VERTEX));
+    memcpy(&clipVertices[2], &verts[2], sizeof(ENGINE_TL_VERTEX));
 
     if (verts[0].x < g_f_zero || verts[0].x > (float)m_screenWidth || verts[1].x < g_f_zero
         || verts[1].x > (float)m_screenWidth || verts[2].x < g_f_zero || verts[2].x > (float)m_screenWidth
@@ -740,30 +744,30 @@ void ENGINE_3D_RENDERER::DrawProjectedTriangles(const ENGINE_TL_VERTEX *verts, i
         float width = (float)m_screenWidth;
         ENGINE_TL_VERTEX clipped[3];
         CVECTOR plane = CVECTOR(1.0f, 0.0f, 0.0f);
-        int count = ClipPolygonVertices(buf, plane.v, width, 3);
+        int count = ClipPolygonVertices(clipVertices, plane.v, width, 3);
         if (count)
         {
             plane = CVECTOR(-1.0f, 0.0f, 0.0f);
-            count = ClipPolygonVertices(buf, plane.v, 0.0f, count);
+            count = ClipPolygonVertices(clipVertices, plane.v, 0.0f, count);
         }
         if (count)
         {
             float height = (float)m_screenHeight;
             plane = CVECTOR(0.0f, 1.0f, 0.0f);
-            count = ClipPolygonVertices(buf, plane.v, height, count);
+            count = ClipPolygonVertices(clipVertices, plane.v, height, count);
         }
         if (count)
         {
             plane = CVECTOR(0.0f, -1.0f, 0.0f);
-            count = ClipPolygonVertices(buf, plane.v, 0.0f, count);
+            count = ClipPolygonVertices(clipVertices, plane.v, 0.0f, count);
         }
 
         if (count)
         {
             for (int k = 0; k < 3; ++k)
             {
-                clipped[k] = buf[k];
-                clipped[k].z = g_f_depthMask - buf[k].z;
+                clipped[k] = clipVertices[k];
+                clipped[k].z = g_f_depthMask - clipVertices[k].z;
             }
             ++m_statVertices;
             ViewAs<ENGINE>(this)->BindTexture(textureId, 0);
@@ -772,10 +776,10 @@ void ENGINE_3D_RENDERER::DrawProjectedTriangles(const ENGINE_TL_VERTEX *verts, i
             {
                 for (int k = 0; count > 3; ++k, --count)
                 {
-                    clipped[1] = buf[k + 2];
-                    clipped[1].z = g_f_depthMask - buf[k + 2].z;
-                    clipped[2] = buf[k + 3];
-                    clipped[2].z = g_f_depthMask - buf[k + 3].z;
+                    clipped[1] = clipVertices[k + 2];
+                    clipped[1].z = g_f_depthMask - clipVertices[k + 2].z;
+                    clipped[2] = clipVertices[k + 3];
+                    clipped[2].z = g_f_depthMask - clipVertices[k + 3].z;
                     ++m_statVertices;
                     ViewAs<ENGINE>(this)->BindTexture(textureId, 0);
                     m_device->DrawPrimitive(4, 452, clipped, 3, 28);
@@ -785,12 +789,12 @@ void ENGINE_3D_RENDERER::DrawProjectedTriangles(const ENGINE_TL_VERTEX *verts, i
     }
     else
     {
-        buf[0].z = g_f_depthMask - buf[0].z;
-        buf[1].z = g_f_depthMask - buf[1].z;
-        buf[2].z = g_f_depthMask - buf[2].z;
+        clipVertices[0].z = g_f_depthMask - clipVertices[0].z;
+        clipVertices[1].z = g_f_depthMask - clipVertices[1].z;
+        clipVertices[2].z = g_f_depthMask - clipVertices[2].z;
         ++m_statVertices;
         ViewAs<ENGINE>(this)->BindTexture(textureId, 0);
-        m_device->DrawPrimitive(4, 452, buf, 3, 28);
+        m_device->DrawPrimitive(4, 452, clipVertices, 3, 28);
     }
 }
 
@@ -939,7 +943,7 @@ void ENGINE_3D_RENDERER::DrawMesh(ENGINE_MESH *mesh)
     ENGINE_MESH_TRIANGLE *triangles = mesh->tris;
     ENGINE_MESH_TRIANGLE *tri;
     ENGINE_MODEL_VERTEX *mv;
-    int idx;
+    int triVertex;
     int i;
     int k;
 
@@ -1005,13 +1009,13 @@ restart:
                     tri = &triangles[triangleIndex];
                     for (k = 0; k < 3; ++k)
                     {
-                        idx = tri->index[k];
-                        m_clipX[k] = g_transformedVertices[idx].clipX;
-                        m_clipY[k] = g_transformedVertices[idx].clipY;
-                        m_clipZ[k] = g_transformedVertices[idx].clipZ;
-                        m_polyColor0[k] = g_transformedVertices[idx].diffuse;
-                        m_polyColor1[k] = g_transformedVertices[idx].color;
-                        mv = &mesh->verts[idx];
+                        triVertex = tri->index[k];
+                        m_clipX[k] = g_transformedVertices[triVertex].clipX;
+                        m_clipY[k] = g_transformedVertices[triVertex].clipY;
+                        m_clipZ[k] = g_transformedVertices[triVertex].clipZ;
+                        m_polyColor0[k] = g_transformedVertices[triVertex].diffuse;
+                        m_polyColor1[k] = g_transformedVertices[triVertex].color;
+                        mv = &mesh->verts[triVertex];
                         m_polyU[k] = mv->u;
                         m_polyV[k] = mv->v;
                     }

@@ -420,13 +420,13 @@ int __fastcall TWN_LoadImage(const char *name, const char *prefix)
     return result;
 }
 
-void __fastcall TWN_ReadFile(const char *name, void *buf, size_t size)
+void __fastcall TWN_ReadFile(const char *name, void *destinationBuffer, size_t size)
 {
-    memset(buf, 0, size);
+    memset(destinationBuffer, 0, size);
     FILE *f = fopen(name, "rb");
     if (f)
     {
-        fread(buf, size, 1, f);
+        fread(destinationBuffer, size, 1, f);
         fclose(f);
     }
 }

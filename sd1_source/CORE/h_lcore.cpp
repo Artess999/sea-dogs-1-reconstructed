@@ -85,7 +85,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
         byte *payload;
         char *messagePtr;
         int islandCounter;
-        dword value;
+        dword notifyArg;
         int marqueIdx;
 
         if (m_sequenceTimer > 0 || !pMData)
@@ -106,7 +106,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
             case MSG_CORE_GET_CONTROLS:
                 return (dword)&g_controls;
             case MSG_CORE_PLAY_CINEMA:
-                value = *(dword *)payload;
+                notifyArg = *(dword *)payload;
                 payload += 4;
                 m_questCheckPending = 1;
                 m_state = LCORE_STATE_INTERFACE;
@@ -131,14 +131,14 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 break;
             case MSG_CORE_SET_MUSIC:
                 m_musicPending = 1;
-                value = *(dword *)payload;
+                notifyArg = *(dword *)payload;
                 payload += 4;
                 strcpy(m_musicName, (const char *)payload);
                 break;
             case MSG_CORE_SET_ESCAPE_BLOCKED:
-                value = *(dword *)payload;
+                notifyArg = *(dword *)payload;
                 payload += 4;
-                if (value)
+                if (notifyArg)
                     m_escapeBlocked = 1;
                 else
                     m_escapeBlocked = 0;
@@ -148,19 +148,19 @@ long LCORE::ProcessMessage(LPBYTE pMData)
             case MSG_CORE_GET_INTERFACE:
                 return (dword)m_slots[0].iface;
             case MSG_CORE_SAVE_GAME:
-                value = *(dword *)payload;
+                notifyArg = *(dword *)payload;
                 payload += 4;
                 wsprintfA(NewFileName, "resource\\saves\\%s", (const char *)payload);
                 SaveGame(NewFileName);
                 break;
             case MSG_CORE_LOAD_GAME:
-                value = *(dword *)payload;
+                notifyArg = *(dword *)payload;
                 payload += 4;
                 wsprintfA(NewFileName, "resource\\saves\\%s", (const char *)payload);
                 LoadGame(NewFileName);
                 break;
             case MSG_CORE_FIND_PLAYER_BY_LOCATION:
-                value = *(dword *)payload;
+                notifyArg = *(dword *)payload;
                 payload += 4;
                 return (dword)FindPlayerByLocation((PLAYER_LOCATION *)payload);
             case MSG_CORE_GET_PLAYER:
@@ -284,17 +284,17 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                     m_interfaceDataSize = 0;
                 break;
             case MSG_CORE_SET_STATUS_MESSAGE:
-                value = *(dword *)payload;
+                notifyArg = *(dword *)payload;
                 payload += 4;
-                if ((int)value > 0)
+                if ((int)notifyArg > 0)
                 {
                     messagePtr = (char *)payload;
-                    payload += value;
+                    payload += notifyArg;
                     m_messageFlags = *(int *)payload;
                     payload += 4;
-                    value = *(dword *)payload;
+                    notifyArg = *(dword *)payload;
                     payload += 4;
-                    SetStatusMessage(messagePtr, m_messageFlags, (int)value);
+                    SetStatusMessage(messagePtr, m_messageFlags, (int)notifyArg);
                 }
                 else
                 {
@@ -302,7 +302,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 }
                 break;
             case MSG_CORE_LOAD_ACTION:
-                value = *(dword *)payload;
+                notifyArg = *(dword *)payload;
                 payload += 4;
                 g_action.LoadAction(m_slots[m_mode].iface, (const char *)payload);
                 break;
@@ -310,11 +310,11 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 m_api->SetupCursor(2, 0);
                 break;
             case MSG_CORE_UPDATE_NATION_MARQUE:
-                value = *(dword *)payload;
+                notifyArg = *(dword *)payload;
                 payload += 4;
                 marqueIdx = *(int *)payload;
                 payload += 4;
-                if ((int)value != m_selectedPlayer)
+                if ((int)notifyArg != m_selectedPlayer)
                     break;
                 if (m_players[m_selectedPlayer]->m_profile.m_nation < 0
                     || m_players[m_selectedPlayer]->m_profile.m_nation >= NATION_COUNT)
@@ -328,7 +328,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
             case MSG_CORE_SET_PLAYER_LOCATION:
                 targetIndex = *(int *)payload;
                 payload += 4;
-                value = *(dword *)payload;
+                notifyArg = *(dword *)payload;
                 payload += 4;
                 if (targetIndex >= 0 && targetIndex != m_selectedPlayer)
                 {
@@ -366,11 +366,11 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 m_cinemaMenuReady = 1;
                 return 0;
             case MSG_CORE_SET_ISLAND_NATION:
-                value = *(dword *)payload;
+                notifyArg = *(dword *)payload;
                 payload += 4;
                 memcpy(townName, payload, sizeof(townName));
                 payload += sizeof(townName);
-                value = *(dword *)payload;
+                notifyArg = *(dword *)payload;
                 payload += 4;
                 for (islandCounter = 0;; ++islandCounter)
                 {
@@ -378,7 +378,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                         break;
                     if (!_strcmpi(g_worldTable.islands[islandCounter].name, townName))
                     {
-                        g_worldTable.islands[islandCounter].nation = (int)value;
+                        g_worldTable.islands[islandCounter].nation = (int)notifyArg;
                         return 0;
                     }
                 }
@@ -386,14 +386,14 @@ long LCORE::ProcessMessage(LPBYTE pMData)
             case MSG_CORE_SET_LOCATION:
                 SaveAuto();
                 m_prevLocation = m_location;
-                value = *(dword *)payload;
+                notifyArg = *(dword *)payload;
                 payload += 4;
                 memcpy(&m_location, payload, sizeof(PLAYER_LOCATION));
                 payload += sizeof(PLAYER_LOCATION);
                 SyncLocationToPlayers();
                 break;
             case MSG_CORE_LOAD_QUEST:
-                value = *(dword *)payload;
+                notifyArg = *(dword *)payload;
                 payload += 4;
                 strcpy(NewFileName, (const char *)payload);
                 strcat(NewFileName, ".ql");
@@ -408,16 +408,16 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 m_questCheckPending = 0;
                 break;
             case MSG_CORE_SET_STORYLINE_QUEST:
-                value = *(dword *)payload;
+                notifyArg = *(dword *)payload;
                 payload += 4;
                 strcpy(ExistingFileName, (const char *)payload);
-                payload += value;
-                value = *(dword *)payload;
+                payload += notifyArg;
+                notifyArg = *(dword *)payload;
                 payload += 4;
                 SetStoryLineQuest(ExistingFileName, (char *)payload);
                 break;
             case MSG_CORE_ADVANCE_STORY:
-                value = *(dword *)payload;
+                notifyArg = *(dword *)payload;
                 payload += 4;
                 ProcessStoryPacket(this, (const char *)payload);
                 break;
@@ -436,11 +436,11 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 m_api->ChangeMode(&configView, 0);
                 break;
             case MSG_CORE_SHOW_INTERFACE:
-                value = *(dword *)payload;
+                notifyArg = *(dword *)payload;
                 payload += 4;
                 menuPath = (char *)payload;
-                payload += value;
-                value = *(dword *)payload;
+                payload += notifyArg;
+                notifyArg = *(dword *)payload;
                 payload += 4;
                 m_questCheckPending = 1;
                 m_state = LCORE_STATE_INTERFACE;
@@ -460,21 +460,21 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 }
                 break;
             case MSG_CORE_LOAD_SUBLEVEL:
-                value = *(dword *)payload;
+                notifyArg = *(dword *)payload;
                 payload += 4;
                 menuPath = (char *)payload;
-                payload += value;
+                payload += notifyArg;
                 m_subPlayer = *(PLAYER **)payload;
                 payload += 4;
                 m_state = LCORE_STATE_SUBLEVEL;
                 strcpy(m_menuName, menuPath);
                 break;
             case MSG_CORE_SHOW_MAIN_INTERFACE:
-                value = *(dword *)payload;
+                notifyArg = *(dword *)payload;
                 payload += 4;
                 menuPath = (char *)payload;
-                payload += value;
-                value = *(dword *)payload;
+                payload += notifyArg;
+                notifyArg = *(dword *)payload;
                 payload += 4;
                 m_questCheckPending = 1;
                 m_state = LCORE_STATE_MAIN;

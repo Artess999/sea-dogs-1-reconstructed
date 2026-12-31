@@ -17,11 +17,11 @@ int SQC_ACTION_ICON::Setup(VAPI *api, SERVICE *service, const char *name)
     if (!service)
         return 0;
 
-    char buf[MAX_PATH];
-    wsprintfA(buf, "icons\\%s_a.tf", name);
-    m_texActive = m_service->LoadTextureResource((dword)buf);
-    wsprintfA(buf, "icons\\%s_n.tf", name);
-    m_texNormal = m_service->LoadTextureResource((dword)buf);
+    char texturePath[MAX_PATH];
+    wsprintfA(texturePath, "icons\\%s_a.tf", name);
+    m_texActive = m_service->LoadTextureResource((dword)texturePath);
+    wsprintfA(texturePath, "icons\\%s_n.tf", name);
+    m_texNormal = m_service->LoadTextureResource((dword)texturePath);
     RECT rect;
     memset(&rect, 0, sizeof(rect));
     rect.right = 64;

@@ -813,7 +813,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   Naming recheck: the only sprite lock/unlock trace string in the reference
   is `0x4312E8` `ENGINE::SpriteLock(long id)` (for `0x40B2C0`); no string
   names `UnlockSprite`. The canonical `API2D` name is `UnlockSprite` and the
-  wrapper `ENGINE_2D_API::UnlockSprite(dword surface, void *data)` matches
+  wrapper `ENGINE_2D_API::UnlockSprite(dword surface, void *spriteData)` matches
   100%; the internal `?UnlockSprite@ENGINE@@QAEHHH@Z` keeps the canonical
   name, `int index`, and an unnamed unused second `int` (all reference call
   sites pass the locked pixel pointer, but the reference body never reads it).
@@ -1159,7 +1159,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 ## `ENGINE_SERVER::ChangeMode` and `ENGINE::SetClipScaleB` (2026-12-23)
 
 - `ENGINE_SERVER::ChangeMode` (`0x41EC00`) matches **100.00%**. REA confirms
-  the direct-copy path is the trailing `if (directCopy)` arm (`tmp` update
+  the direct-copy path is the trailing `if (directCopy)` arm (`newConfig` update
   first), the window fields store as `windowHeight`, `bpp = 16`,
   `windowWidth`, `windowMode` around the `ResetDirect3D` arguments, the
   clearScreen flag uses `m_flags |= 2` / `&= ~2u` with a single context/flags
@@ -1384,8 +1384,8 @@ differences are compiler tie-breaks and implementation-detail residues.
   are playing, store that slot index in `m_currentSub` and return 1. When a null
   slot is found, return 0 for slot 0, otherwise call `DuplicateSoundBuffer`
   from slot 0 into it, `AddRef` slot 0 and return 1 with `m_currentSub` set.
-  Keeping the duplicate block inside the loop's `!buf` branch and breaking to
-  the shared `m_currentSub = idx; return 1;` epilogue restores the reference
+  Keeping the duplicate block inside the loop's `!soundBuffer` branch and breaking to
+  the shared `m_currentSub = bufferIndex; return 1;` epilogue restores the reference
   loop shape (no first-iteration peel), register allocation and stack frame;
   `status` is left uninitialised before `GetStatus` as in the reference.
 - Naming recheck: the canonical mangled symbol
@@ -1688,7 +1688,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   ratio stays in its reference stack slot across the `inst->m_flags & 2`
   branch instead of being sunk into the `frameCount > 1` block by `/Ow`;
   test the field directly with the true-first branch/early return; use the
-  `flag = 0; if (inst->m_flags & 0x200) flag = 1;` form; and call the now
+  `renderFlags = 0; if (inst->m_flags & 0x200) renderFlags = 1;` form; and call the now
   matching `GetFrameCount` for the inlined bounds/count path.
 - Naming recheck: neither `DrawInstance` nor `GetFrameCount` appears in
   reference strings; the canonical annotations
@@ -1948,8 +1948,8 @@ differences are compiler tie-breaks and implementation-detail residues.
 - `ENGINE_RENDER_CACHE::Load` (`0x40E260`) now matches **100.00%** (was
   45.95%). REA (`ref/rea/ida/ENGINE/asm/40E260.asm`) shows the `0x14`-byte
   header copy, then `m_header[0]` glyph rects scattered at
-  `&m_glyphRects[data[0x14 + i]]` from `data + 0x14 + m_header[0]`, then the
-  max RGB component scan over `data + 0x14 + 17 * m_header[0]`.
+  `&m_glyphRects[fontData[0x14 + i]]` from `fontData + 0x14 + m_header[0]`, then the
+  max RGB component scan over `fontData + 0x14 + 17 * m_header[0]`.
 - The three dead setup instructions at `0x40E287` (`xor ecx, ecx`),
   `0x40E28D` (`mov eax, 0x1000`) and `0x40E299` (`lea edi, [ebx+0x44]`) come
   from a zero-length `memset(m_glyphRects, sizeof(m_glyphRects), 0)`; VC6
@@ -3068,7 +3068,7 @@ inline `__asm` blocks in four ENGINE bodies.
   `surfaceSlot` address in stack slot `0x30` (`mov ebx,[ebx]` for the Lock
   receiver, fallback `mov ebx/ebp,[esp+0x30]` at depth checks, `esi` reload at
   Unlock) while ours keeps that address in `ebx` and loads the receiver into
-  `eax`; consequently the `ddpf`/`desc` register colorings and the `idx` slot
+  `eax`; consequently the `ddpf`/`desc` register colorings and the `paletteIndex` slot
   (`0x30` vs `0x34`) shift. Candidate source forms (surface variable/pointer
   aliases, declaration scopes/order, temp-buffer types, descriptor orders,
   and flag matrices) did not change the allocator tie without losing the
@@ -3359,9 +3359,9 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
   tail all use the same field offsets, calls, branches and return values
   (`0`, `-1`, `-100`, `-1000`).
 - Residue is VC6 register/stack allocation only. The reference keeps `name`
-  in `ebx`, `variant` in `edi` and the hoisted `-1` in `esi`, spills `idx` to
-  `[esp+0x10]` (reused by `currentVolume`) and recomputes `this + idx*0x220`
-  at each access; our build keeps `idx` in `edi`, `variant` in `esi` and a
+  in `ebx`, `variant` in `edi` and the hoisted `-1` in `esi`, spills `soundIndex` to
+  `[esp+0x10]` (reused by `currentVolume`) and recomputes `this + soundIndex*0x220`
+  at each access; our build keeps `soundIndex` in `edi`, `variant` in `esi` and a
   CSE base in `ebx`, reloads `name` from its argument slot, and places `volume`
   at `[esp+0x10]` / `currentVolume` at `[esp+0x14]` (reference swaps them).
   All 61 extra reference loop bytes are the repeated index/base recomputation
@@ -3372,7 +3372,7 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
   `sounds`, `match`, `currentVolume` moves), parameter copies, `register`
   storage class, integer signedness/width, and compiler flags (`/Ow`, `/Ob2`,
   `/Oa`, `/Oi`, `/Ot`, `/Oy`, `/GX` and related) either compile identically or
-  lower the match; none flips the priority tie to spill `idx`/promote `name`.
+  lower the match; none flips the priority tie to spill `soundIndex`/promote `name`.
 - Naming recheck: the canonical symbol
   `?PlaySoundByName@CSOUND@@QAEIPBDHH@Z` confirms the method and
   `(const char *, int, int)` signature; no reference string names the method
@@ -3847,13 +3847,13 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
 Reccmp --nolib: ENGINE: acc 98.98->98.94 (d=-0.04) rows=560->560 fc=545->545 changed=1
 Changed rows (compiler scheduling / register / stack-frame tie-breaks from the typed cursor or field API; bodies verified functionally identical):
 - 0x41b470 match ENGINE_3D_RENDERER::SetupCamera:0.9663->ENGINE_3D_RENDERER::SetupCamera:0.7492
-`SetupCamera` keeps `GeometryVec3 temp.Set(...)` and copies components into `CVECTOR m_frustum[]` instead of the `CVECTOR*` reinterpret pun; x87/stack layout residue.
+`SetupCamera` keeps `GeometryVec3 planeNormal.Set(...)` and copies components into `CVECTOR m_frustum[]` instead of the `CVECTOR*` reinterpret pun; x87/stack layout residue.
 
 
 ## Batch G regression closure (2026-12-30)
 
 Reccmp --nolib: Accuracy **98.98%**, Progress **98.98%**, Implemented **545/545**; rows vs `baseline-batchG`: no score regression.
-- `ENGINE_3D_RENDERER::SetupCamera` restored by `memcpy(&m_frustum[i], temp.Set(...), sizeof(m_frustum[i]))`, a clean typed copy of the 12-byte normal with no `CVECTOR*` pun; row matches baseline.
+- `ENGINE_3D_RENDERER::SetupCamera` restored by `memcpy(&m_frustum[i], planeNormal.Set(...), sizeof(m_frustum[i]))`, a clean typed copy of the 12-byte normal with no `CVECTOR*` pun; row matches baseline.
 
 ## Array-offset cleanup H1/H3/H5 (2026-12-30)
 

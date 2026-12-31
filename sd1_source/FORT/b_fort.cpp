@@ -98,7 +98,7 @@ long FORT::ProcessMessage(LPBYTE pData)
         FORT_RAW_VEC3 dirVector;
         MESSAGE_PAYLOAD_CURSOR cursor;
         MESSAGE_HEAD msgHdr;
-        dword param0;
+        dword firstPayload;
         float dmg;
         dword sourceHandle;
         CVECTOR position;
@@ -162,7 +162,7 @@ long FORT::ProcessMessage(LPBYTE pData)
             }
             case MSG_ENGINE_DAMAGE:
             {
-                param0 = cursor.PeekWord();
+                firstPayload = cursor.PeekWord();
                 cursor.SkipWords(1);
                 position.x = cursor.PeekFloat();
                 cursor.SkipWords(1);
@@ -215,7 +215,7 @@ long FORT::ProcessMessage(LPBYTE pData)
 
                 if (m_damageHandle != -1)
                 {
-                    m_api->Send_Message(MSG_ENGINE_DAMAGE, (dword)m_damageHandle, m_id, "ll_fff", param0, hitArg4,
+                    m_api->Send_Message(MSG_ENGINE_DAMAGE, (dword)m_damageHandle, m_id, "ll_fff", firstPayload, hitArg4,
                                         position.x, position.y, position.z);
                 }
 

@@ -40,7 +40,7 @@ public:
 
     virtual int Load(dword geoID);
     virtual int Add(dword geoID, dword index);
-    virtual int AddFrom(ALPHABLENDER_RECORD_DATA *data, dword count, dword id);
+    virtual int AddFrom(ALPHABLENDER_RECORD_DATA *sourceRecords, dword count, dword id);
     virtual void Remove(dword index);
     virtual void Clear();
     virtual int GetCount();

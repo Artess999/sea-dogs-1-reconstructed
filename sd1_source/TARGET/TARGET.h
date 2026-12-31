@@ -67,10 +67,10 @@ struct TARGET_ENTITY : GAME_ENTITY
 inline const char *WORLD_DATA::GetField(int recordIndex, const char *fieldName)
 {
     strcpy(m_scratch, g_strDefaultFieldValue);
-    const char *value = m_idf.FindField(recordIndex, fieldName);
-    if (!value)
+    const char *fieldValue = m_idf.FindField(recordIndex, fieldName);
+    if (!fieldValue)
         return m_scratch;
-    return value;
+    return fieldValue;
 }
 
 class TARGET_WORLD_DATA : public WORLD_DATA

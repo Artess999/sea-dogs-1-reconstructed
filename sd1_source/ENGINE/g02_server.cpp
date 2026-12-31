@@ -65,22 +65,22 @@ void SERVER::ChangeMode(const ENGINE_CONFIG *config, int directCopy)
 
     if (!directCopy)
     {
-        ENGINE_CONFIG tmp = *config;
-        dword flags = tmp.changeFlags;
+        ENGINE_CONFIG newConfig = *config;
+        dword flags = newConfig.changeFlags;
 
         if (flags & 4)
         {
-            lpContext->SetGamma(tmp.gamma);
-            m_config.gamma = tmp.gamma;
+            lpContext->SetGamma(newConfig.gamma);
+            m_config.gamma = newConfig.gamma;
         }
         if (flags & 8)
         {
             m_config.bpp = 16;
-            m_config.windowWidth = tmp.windowWidth;
-            m_config.windowMode = tmp.windowMode;
-            m_config.windowHeight = tmp.windowHeight;
+            m_config.windowWidth = newConfig.windowWidth;
+            m_config.windowMode = newConfig.windowMode;
+            m_config.windowHeight = newConfig.windowHeight;
 
-            const char *error = lpContext->ResetDirect3D((int)tmp.windowWidth, (int)tmp.windowHeight);
+            const char *error = lpContext->ResetDirect3D((int)newConfig.windowWidth, (int)newConfig.windowHeight);
             if (error)
             {
                 lpContext->ShutdownDirect3D();
@@ -126,8 +126,8 @@ trace_log:
         }
         if (flags & 0x10)
         {
-            m_config.clearScreen = tmp.clearScreen;
-            if (tmp.clearScreen & 1)
+            m_config.clearScreen = newConfig.clearScreen;
+            if (newConfig.clearScreen & 1)
                 lpContext->m_flags |= 2;
             else
                 lpContext->m_flags &= ~2u;
@@ -334,8 +334,8 @@ int SERVER::Init(HWND hwnd)
 
         HRSRC resourceInfo = FindResourceA(0, (LPCSTR)0x66, "BINARY");
         HGLOBAL resource = LoadResource(0, resourceInfo);
-        void *data = LockResource(resource);
-        g_renderCache.Load(data);
+        void *resourceData = LockResource(resource);
+        g_renderCache.Load(resourceData);
 
         g_mciVideo.SetWnd(hwnd);
 
@@ -992,8 +992,9 @@ void SERVER::Realize_Layers()
 
         if (m_cursorMode == 1 && m_layerCount > 0)
         {
-            int idx = m_coreIndexMap[0];
-            if (idx >= 0 && idx < SERVER_LIMITS::CoreSlotCount && idx < m_layerCount && m_layerPtrs[idx])
+            int coreLayerIndex = m_coreIndexMap[0];
+            if (coreLayerIndex >= 0 && coreLayerIndex < SERVER_LIMITS::CoreSlotCount && coreLayerIndex < m_layerCount
+                && m_layerPtrs[coreLayerIndex])
             {
                 int size = 5 * lpContext->m_screenWidth / 100;
                 float fsize = (float)size;
@@ -1218,19 +1219,19 @@ int SERVER::RegisterData(const char *name)
 int SERVER::OpenResourceByName(const char *moduleName, const char *dataName)
 {
     const char *module;
-    const char *data;
+    const char *resourceName;
 
     if (!moduleName)
     {
         if (!dataName)
             return -1;
         module = dataName;
-        data = dataName;
+        resourceName = dataName;
     }
     else
     {
         module = moduleName;
-        data = dataName ? dataName : moduleName;
+        resourceName = dataName ? dataName : moduleName;
     }
     if (!module)
         return -1;
@@ -1242,7 +1243,7 @@ int SERVER::OpenResourceByName(const char *moduleName, const char *dataName)
         ReleaseMutex(m_mutex);
         return -1;
     }
-    int dataIndex = RegisterData(data);
+    int dataIndex = RegisterData(resourceName);
     if (dataIndex == -1)
     {
         ReleaseMutex(m_mutex);

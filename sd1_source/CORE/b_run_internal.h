@@ -9,7 +9,7 @@ static inline bool ParseQuotedValue(char **cursor, int *remain, char *out)
         ++index;
     }
     ++index;
-    char *value = &token[index];
+    char *quotedValue = &token[index];
     while (token[index] != '"')
     {
         if (!token[index])
@@ -18,7 +18,7 @@ static inline bool ParseQuotedValue(char **cursor, int *remain, char *out)
     }
     token[index] = 0;
     *cursor = &token[index + 1];
-    strcpy(out, value);
+    strcpy(out, quotedValue);
     *remain += -1 - index;
     return true;
 }

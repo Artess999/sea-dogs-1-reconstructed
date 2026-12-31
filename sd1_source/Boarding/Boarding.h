@@ -178,11 +178,11 @@ public:
     CActorController(CBOARDING_HOOK *hook, PLAYER *player, CBOARDING_HUD *hud);
     virtual ~CActorController();
     virtual void SetOpponent(CActorController *opponent);
-    virtual void OnEvent(int type, int id, char flag);
+    virtual void OnEvent(int type, int id, char eventFlags);
     virtual void Update(float delta);
     virtual void OnKeyDown(int key);
     virtual void OnKeyUp(int key);
-    virtual void OnHit(char flag);
+    virtual void OnHit(char wasBlocked);
 
     int FindAction(int id);
     byte StartAction(int id, float delay, float hitFraction, dword flags);
@@ -270,9 +270,9 @@ public:
     CBOARDING_FIGHTER(CBOARDING_HOOK *hook, PLAYER *player, CBOARDING_HUD *hud);
     virtual ~CBOARDING_FIGHTER();
     virtual void SetOpponent(CActorController *opponent);
-    virtual void OnEvent(int type, int id, char flag);
+    virtual void OnEvent(int type, int id, char eventFlags);
     virtual void Update(float delta);
-    virtual void OnHit(char flag);
+    virtual void OnHit(char wasBlocked);
 
     float m_attackWeights[4];
     float m_attackCooldownFactor;

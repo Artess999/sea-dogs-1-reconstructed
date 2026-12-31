@@ -337,7 +337,7 @@ extern RECT g_cursorBaseRect;
 char *__fastcall MapFindToken(const char *text, const char *token);
 char *__fastcall MapSplitToken(const char *source, char *out, const char *delim);
 int __fastcall MapFileExists(const char *name);
-void __fastcall MapReadFile(const char *name, void *buf, size_t size);
+void __fastcall MapReadFile(const char *name, void *destinationBuffer, size_t size);
 void __fastcall MapRegisterApi2D(API2D *api2d);
 void __fastcall MapSetCurrentSurface(dword surface);
 void __stdcall MapSetScale(float sx, float sy);

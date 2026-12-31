@@ -7,7 +7,7 @@ void __fastcall SetWidgetContext(VAPI *api, dword owner)
     g_eventOwner = (int)owner;
 }
 
-int __fastcall CreateEditControl(int id, float x, float y, float w, float h, const char *text, int param)
+int __fastcall CreateEditControl(int id, float x, float y, float w, float h, const char *text, int flags)
 {
     RECT_F rect;
     float coord;
@@ -30,7 +30,7 @@ int __fastcall CreateEditControl(int id, float x, float y, float w, float h, con
     int handle = (int)g_widgetApi->CreateEntityDefault("ws_editstring", id, 0);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_NOTIFY_TARGET, handle, -1, "ll", g_eventOwner,
                                         g_widgetApi);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_FLAGS, handle, -1, "l", param);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_FLAGS, handle, -1, "l", flags);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, handle, -1, "s", sizeof(RECT_F), &rect);
     if (text)
         (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_STRING, handle, -1, "s", strlen(text) + 1,
@@ -67,7 +67,7 @@ int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float 
 }
 
 int __fastcall CreateSpinControl(dword *out, int value, int low, int high, int id, float x, float y, float w, float h,
-                                 int param)
+                                 int flags)
 {
     RECT_F rect;
     float coord;
@@ -90,13 +90,13 @@ int __fastcall CreateSpinControl(dword *out, int value, int low, int high, int i
     *out = (dword)g_widgetApi->CreateEntityDefault("ws_spin", id, 0);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_NOTIFY_TARGET, *out, -1, "ll", g_eventOwner,
                                         g_widgetApi);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_FLAGS, *out, -1, "l", param);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_FLAGS, *out, -1, "l", flags);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, *out, -1, "s", sizeof(RECT_F), &rect);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_ENGINE_SET_PARAMETER, *out, -1, "lll", value, low, high);
     return (int)*out;
 }
 
-int __fastcall CreateMenuControl(dword *out, int id, float x, float y, float w, float h, int param)
+int __fastcall CreateMenuControl(dword *out, int id, float x, float y, float w, float h, int flags)
 {
     RECT_F rect;
     float coord;
@@ -119,7 +119,7 @@ int __fastcall CreateMenuControl(dword *out, int id, float x, float y, float w, 
     *out = (dword)g_widgetApi->CreateEntityDefault("ws_hmenu", id, 0);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_NOTIFY_TARGET, *out, -1, "ll", g_eventOwner,
                                         g_widgetApi);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_FLAGS, *out, -1, "l", param);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_FLAGS, *out, -1, "l", flags);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, *out, -1, "s", sizeof(RECT_F), &rect);
     return (int)*out;
 }

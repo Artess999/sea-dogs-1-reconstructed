@@ -81,15 +81,15 @@ BOOL PLANE::Init(void *api)
             int groupIndex = cannonsFile.HashLookup(cannonNames[i]);
             if (groupIndex >= 0)
             {
-                char *value = cannonsFile.GetValue(groupIndex, "reload_time");
-                if (value)
-                    sscanf(value, "%d", &m_cannons[i].m_reloadTime);
-                value = cannonsFile.GetValue(groupIndex, "firerange");
-                if (value)
-                    sscanf(value, "%f", &m_cannons[i].m_fireRange);
-                value = cannonsFile.GetValue(groupIndex, "damage");
-                if (value)
-                    sscanf(value, "%d", &m_cannons[i].m_damage);
+                char *fieldValue = cannonsFile.GetValue(groupIndex, "reload_time");
+                if (fieldValue)
+                    sscanf(fieldValue, "%d", &m_cannons[i].m_reloadTime);
+                fieldValue = cannonsFile.GetValue(groupIndex, "firerange");
+                if (fieldValue)
+                    sscanf(fieldValue, "%f", &m_cannons[i].m_fireRange);
+                fieldValue = cannonsFile.GetValue(groupIndex, "damage");
+                if (fieldValue)
+                    sscanf(fieldValue, "%d", &m_cannons[i].m_damage);
                 m_cannons[i].m_id = groupIndex;
             }
         }
@@ -102,12 +102,12 @@ BOOL PLANE::Init(void *api)
             int groupIndex = goodsFile.HashLookup(ammoNames[k]);
             if (groupIndex >= 0)
             {
-                char *value = goodsFile.GetValue(groupIndex, "firerange_modificator");
-                if (value)
-                    sscanf(value, "%f", &m_ammo[k].m_rangeMod);
-                value = goodsFile.GetValue(groupIndex, "damage_modificator");
-                if (value)
-                    sscanf(value, "%f", &m_ammo[k].m_damageMod);
+                char *fieldValue = goodsFile.GetValue(groupIndex, "firerange_modificator");
+                if (fieldValue)
+                    sscanf(fieldValue, "%f", &m_ammo[k].m_rangeMod);
+                fieldValue = goodsFile.GetValue(groupIndex, "damage_modificator");
+                if (fieldValue)
+                    sscanf(fieldValue, "%f", &m_ammo[k].m_damageMod);
                 float speed = m_cannons[0].m_fireRange * m_ammo[k].m_rangeMod;
                 float cosLaunch = (float)cos(-5.8f);
                 float sinLaunch = (float)sin(-5.8f);
@@ -661,7 +661,7 @@ long PLANE::Execute(dword delta)
     return 0;
 }
 
-void PLANE::HandleCommand2000(int id, int cmd, dword *arg)
+void PLANE::HandleCommand2000(int id, int cmd, dword *commandArg)
 {
     int index;
     for (index = 0; index < m_count; ++index)
@@ -675,14 +675,14 @@ void PLANE::HandleCommand2000(int id, int cmd, dword *arg)
                 switch (m_records[index].m_extCmd)
                 {
                     case SHIP_ORDER_ATTACK:
-                        record.m_extArg = (int)*arg;
+                        record.m_extArg = (int)*commandArg;
                         m_records[index].m_flags &= ~6;
                         return;
                     case SHIP_ORDER_ESCORT:
                     case SHIP_ORDER_FOLLOW:
                     case SHIP_ORDER_PATROL:
                     case SHIP_ORDER_REGROUP:
-                        record.m_extArg = (int)*arg;
+                        record.m_extArg = (int)*commandArg;
                         return;
                 }
             }
@@ -691,7 +691,7 @@ void PLANE::HandleCommand2000(int id, int cmd, dword *arg)
     }
 }
 
-void PLANE::SetShipOrder(int id, int cmd, dword *arg)
+void PLANE::SetShipOrder(int id, int cmd, dword *commandArg)
 {
     int orderArg;
     int index;
@@ -709,7 +709,7 @@ void PLANE::SetShipOrder(int id, int cmd, dword *arg)
                         if (IsOwnShip(m_records[index].m_id) || !m_records[index].m_ship
                             || m_records[index].m_ship->m_ship.m_shipClass != SHIP_CLASS_BOAT)
                         {
-                            orderArg = (int)*arg;
+                            orderArg = (int)*commandArg;
                             m_records[index].m_order = cmd;
                             m_records[index].m_orderArg = orderArg;
                             m_records[index].m_flags &= ~6;
@@ -762,14 +762,14 @@ void PLANE::SetShipOrder(int id, int cmd, dword *arg)
                             || m_records[index].m_ship->m_ship.m_shipClass != SHIP_CLASS_BOAT)
                         {
                             m_records[index].m_order = cmd;
-                            m_records[index].m_orderArg = (int)*arg;
-                            m_api->Send_Message(MSG_PLANE_SHIP_ORDER, id, m_id, "ll", cmd, *arg);
+                            m_records[index].m_orderArg = (int)*commandArg;
+                            m_api->Send_Message(MSG_PLANE_SHIP_ORDER, id, m_id, "ll", cmd, *commandArg);
                             return;
                         }
                         break;
                     case SHIP_ORDER_MOVE_TO_POINT:
                         m_records[index].m_order = cmd;
-                        memcpy(m_records[index].m_payload, &arg[1], sizeof(m_records[index].m_payload));
+                        memcpy(m_records[index].m_payload, &commandArg[1], sizeof(m_records[index].m_payload));
                         m_api->Send_Message(MSG_PLANE_SHIP_ORDER, id, m_id, "ls", cmd,
                                             sizeof(m_records[index].m_payload), m_records[index].m_payload);
                         return;

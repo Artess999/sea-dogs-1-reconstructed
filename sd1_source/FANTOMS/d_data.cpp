@@ -103,28 +103,28 @@ int WORLD_DATA::CheckCannons()
     return m_cannonCount;
 }
 
-int CheckShells(WORLD_DATA *data)
+int CheckShells(WORLD_DATA *worldData)
 {
     char name[0x40];
-    int value;
-    if (!data->m_idf.Open("RESOURCE\\WORLDS\\shells.idf"))
+    int parsedValue;
+    if (!worldData->m_idf.Open("RESOURCE\\WORLDS\\shells.idf"))
         return 0;
     for (int recordIndex = 0;; ++recordIndex)
     {
-        if (!data->m_idf.FindField(recordIndex, "shelltypes"))
+        if (!worldData->m_idf.FindField(recordIndex, "shelltypes"))
             break;
-        sscanf(data->GetField(recordIndex, "class"), "%d", &value);
-        sprintf(name, "shell%d", value);
-        sscanf(data->GetField(recordIndex, "hull"), "%d", &value);
-        sscanf(data->GetField(recordIndex, "rigging"), "%d", &value);
-        sscanf(data->GetField(recordIndex, "crew"), "%d", &value);
-        sscanf(data->GetField(recordIndex, "weight"), "%d", &value);
-        sscanf(data->GetField(recordIndex, "buy"), "%d", &value);
-        sscanf(data->GetField(recordIndex, "sell"), "%d", &value);
-        sscanf(data->GetField(recordIndex, "rangeadjust"), "%d", &value);
-        data->m_idf.FindField(recordIndex, "filename");
+        sscanf(worldData->GetField(recordIndex, "class"), "%d", &parsedValue);
+        sprintf(name, "shell%d", parsedValue);
+        sscanf(worldData->GetField(recordIndex, "hull"), "%d", &parsedValue);
+        sscanf(worldData->GetField(recordIndex, "rigging"), "%d", &parsedValue);
+        sscanf(worldData->GetField(recordIndex, "crew"), "%d", &parsedValue);
+        sscanf(worldData->GetField(recordIndex, "weight"), "%d", &parsedValue);
+        sscanf(worldData->GetField(recordIndex, "buy"), "%d", &parsedValue);
+        sscanf(worldData->GetField(recordIndex, "sell"), "%d", &parsedValue);
+        sscanf(worldData->GetField(recordIndex, "rangeadjust"), "%d", &parsedValue);
+        worldData->m_idf.FindField(recordIndex, "filename");
     }
-    data->m_idf.Close();
+    worldData->m_idf.Close();
     return 0;
 }
 
@@ -153,21 +153,21 @@ int WORLD_DATA::CheckNations()
     return m_nationCount;
 }
 
-int CheckCrew(WORLD_DATA *data)
+int CheckCrew(WORLD_DATA *worldData)
 {
     char name[0x40];
-    int value;
-    if (!data->m_idf.Open("RESOURCE\\WORLDS\\crew.idf"))
+    int parsedValue;
+    if (!worldData->m_idf.Open("RESOURCE\\WORLDS\\crew.idf"))
         return 0;
     for (int recordIndex = 0;; ++recordIndex)
     {
-        if (!data->m_idf.FindField(recordIndex, "crewtypes"))
+        if (!worldData->m_idf.FindField(recordIndex, "crewtypes"))
             break;
-        sscanf(data->GetField(recordIndex, "class"), "%d", &value);
-        sprintf(name, "crew%d", value);
-        sscanf(data->GetField(recordIndex, "buy"), "%d", &value);
+        sscanf(worldData->GetField(recordIndex, "class"), "%d", &parsedValue);
+        sprintf(name, "crew%d", parsedValue);
+        sscanf(worldData->GetField(recordIndex, "buy"), "%d", &parsedValue);
     }
-    data->m_idf.Close();
+    worldData->m_idf.Close();
     return 0;
 }
 
