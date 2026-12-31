@@ -678,7 +678,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   99.69%). REA at `0x41C170`..`0x41C5FC` confirms the full projection/clip/draw
   path; source-shape fixes restored the clip-coordinate accumulation order,
   `float invZ`, projection x/y multiplication order, `alphaIndex` int clamp,
-  the `g_d_256`-based alpha scale, direct screen-vertex indexing and
+  the `g_d_alphaRampScale`-based alpha scale, direct screen-vertex indexing and
   `m_polyCount > 3 && i >= 3` branch layout. The remaining insert-branch
   reload-order difference was also source shape rather than a scheduler
   tie-break: declaring one function-scope `int i` shared by both loops makes
@@ -2001,7 +2001,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   (`LoadModule`, `ProcessSystemMessage`) direct; `g01_entry.cpp`'s
   `EngineServer()` view returns `ENGINE_SERVER *`.
 - The constructor's `m_movieApi` vtable operand (`0x431CA8`) and the
-  `SERVER_API_4` destructor thunks (`0x41E710`, `0x41E740`) and base thunk
+  `SERVER_MOVIE_API` destructor thunks (`0x41E710`, `0x41E740`) and base thunk
   (`0x41E720`, vtable `0x431CB0`) are now catalogued in
   `reccmp/annotations/ENGINE.cpp`; all four functions and both vtables match
   100%. `SERVER::~SERVER` (`0x41E760`) remains outside this entry (its current
@@ -2112,7 +2112,7 @@ inline `__asm` blocks in four ENGINE bodies.
   with `SD1_INLINE_BASE_DESTRUCTORS` (already defined in `g01_server.cpp` and
   `g01_globals.cpp`) makes the implicit member destructors inline and
   dead-store-eliminate their derived vtables, reproducing the reference body:
-  stores to `ENGINE_BASE`, `SERVER_API_BASE_4`, `ISoundApi`, `IRenderApi` and
+  stores to `ENGINE_BASE`, `SERVER_MOVIE_API_BASE`, `ISoundApi`, `IRenderApi` and
   `ICoreApi` vtables, then `add ecx, 0x824; jmp ENGINE_IDF::~ENGINE_IDF`.
 - Folded-stub marker remaps required by this rebuild: `0x410B70` →
   `_ENGINE_TraceLog` (the log/stub group at recomp `0x418620`) and `0x411C10`

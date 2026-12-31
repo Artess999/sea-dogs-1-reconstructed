@@ -368,7 +368,7 @@ int *LOCALIZED_PATH::GetIntList(const char *app, const char *key, int *out)
     int y;
     int width;
     int height;
-    sscanf(value, g_strFormatInt4_3, &x, &y, &width, &height);
+    sscanf(value, g_rectFormat, &x, &y, &width, &height);
     out[0] = x;
     out[1] = y;
     out[2] = x + width;
@@ -409,7 +409,7 @@ void LOCALIZED_PATH::GetRect(const char *app, const char *key, RECT *out, float 
     int y;
     int width;
     int height;
-    sscanf(value, g_strFormatInt4_3, &x, &y, &width, &height);
+    sscanf(value, g_rectFormat, &x, &y, &width, &height);
     out->left = (LONG)(x * sx);
     out->top = (LONG)(y * sy);
     out->right = (LONG)((width + x) * sx);

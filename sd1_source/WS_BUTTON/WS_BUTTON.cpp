@@ -87,7 +87,7 @@ BOOL WS_BUTTON::Init(void *api)
     m_ready = 0;
     m_texture = INVALID_TEXTURE;
     m_handle = 0;
-    m_108C = 0;
+    m_state = 0;
 
     memset(m_data, 0, sizeof(m_data));
 
@@ -97,7 +97,7 @@ BOOL WS_BUTTON::Init(void *api)
         return 0;
 
     m_bg = m_api->CreateEntityDefault("ws_background", 0x40, 0);
-    m_10A8 = 0;
+    m_flags = 0;
 
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_bg, -1, "l", 0);
 
@@ -110,7 +110,7 @@ BOOL WS_BUTTON::Init(void *api)
 
 void WS_BUTTON::SetText()
 {
-    dword flags = m_10A8;
+    dword flags = m_flags;
 
     if (flags & 0x80)
     {
@@ -160,23 +160,23 @@ long WS_BUTTON::Execute(dword delta)
     if (!m_handle)
         return 0;
 
-    if (!m_10BC)
+    if (!m_repeatStep)
         return 0;
 
-    if (!(m_10A8 & 0x8000))
+    if (!(m_flags & 0x8000))
         return 0;
 
-    m_10A0 += (long)delta;
-    m_10A4 += (long)delta;
+    m_repeatDelay += (long)delta;
+    m_holdTime += (long)delta;
 
-    if (m_10A0 < 0)
+    if (m_repeatDelay < 0)
         return 0;
 
-    m_10A0 = m_10A0 - 50;
+    m_repeatDelay = m_repeatDelay - 50;
 
-    long step = (m_10A4 > 3000) ? 10 : 1;
+    long step = (m_holdTime > 3000) ? 10 : 1;
 
-    (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, MSG_XWINDOWS_NOTIFY_ACTION, m_target, m_id, "ll", step * m_10BC,
+    (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, MSG_XWINDOWS_NOTIFY_ACTION, m_target, m_id, "ll", step * m_repeatStep,
                                      (dword)m_handle);
 
     return 0;
@@ -193,16 +193,16 @@ long WS_BUTTON::Realize(dword a, long b)
     RECT_F r = m_rect;
     m_api->SetFontClipRect(r, 0);
 
-    if (m_10A8 & 2)
+    if (m_flags & 2)
     {
         double top = (double)m_screenHeight * 0.0027 + (double)r.top + 4.0;
         r.top = (float)top;
     }
 
-    if ((m_10A8 & 4) && g_widget)
+    if ((m_flags & 4) && g_widget)
         r.top = (float)(g_widget->m_fontHeight * 2) + r.top;
 
-    if (m_108C == 1 || m_108C == 2)
+    if (m_state == 1 || m_state == 2)
     {
         RECT_F box;
 
@@ -230,7 +230,7 @@ long WS_BUTTON::Realize(dword a, long b)
 
     dword font = 1;
 
-    if (m_108C == 1)
+    if (m_state == 1)
         font = 0;
 
     m_api->DrawFontText(font, &r, m_data, 0);
@@ -252,52 +252,52 @@ long WS_BUTTON::ProcessMessage(dword msg, dword a, dword b)
         case WM_LBUTTONUP:
         case WM_RBUTTONUP:
         {
-            if (m_108C == 3)
+            if (m_state == 3)
                 return 0;
 
             dword inside = m_rect.IsInside(pt.x, pt.y);
 
             if (inside && m_handle)
-                (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, MSG_XWINDOWS_NOTIFY_ACTION, m_target, m_id, "ll", m_10BC,
-                                                 (dword)m_handle);
+                (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, MSG_XWINDOWS_NOTIFY_ACTION, m_target, m_id, "ll",
+                                                 m_repeatStep, (dword)m_handle);
 
-            m_10BC = 0;
-            m_108C = inside ? 1 : 0;
+            m_repeatStep = 0;
+            m_state = inside ? 1 : 0;
             return 0;
         }
 
         case WM_LBUTTONDOWN:
         case WM_RBUTTONDOWN:
         {
-            if (m_108C == 3)
+            if (m_state == 3)
                 return 0;
 
             if (!m_rect.IsInside(pt.x, pt.y))
                 return 0;
 
-            m_10A0 = -300;
-            m_10A4 = 0;
-            m_108C = 2;
-            m_10BC = 1;
+            m_repeatDelay = -300;
+            m_holdTime = 0;
+            m_state = 2;
+            m_repeatStep = 1;
 
             if (msg == WM_RBUTTONDOWN)
-                m_10BC = 10;
+                m_repeatStep = 10;
 
             return 0;
         }
 
         case WM_MOUSEMOVE:
         {
-            if (m_108C == 3)
+            if (m_state == 3)
                 return 0;
 
             dword inside = m_rect.IsInside(pt.x, pt.y);
 
-            if (m_10BC)
+            if (m_repeatStep)
                 inside = (inside ? 1 : 0) + 1;
             else
                 inside = inside ? 1 : 0;
-            m_108C = inside;
+            m_state = inside;
             return 0;
         }
     }
@@ -333,9 +333,9 @@ long WS_BUTTON::ProcessMessage(LPBYTE pData)
         }
 
         case MSG_XWINDOWS_SET_FLAGS:
-            m_10A8 = cursor.PeekWord();
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_bg, m_id, "l", m_10A8);
-            m_10BC = 0;
+            m_flags = cursor.PeekWord();
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_FLAGS, m_bg, m_id, "l", m_flags);
+            m_repeatStep = 0;
             break;
 
         case MSG_XWINDOWS_SET_RECT:
@@ -364,7 +364,7 @@ long WS_BUTTON::ProcessMessage(LPBYTE pData)
 
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_bg, m_id, "s", strlen(text) + 1, text);
 
-            m_10A8 |= 4;
+            m_flags |= 4;
             break;
         }
 

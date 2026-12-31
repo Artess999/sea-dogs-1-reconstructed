@@ -1,7 +1,7 @@
 # NSEA - ocean / terrain entity
 
 Status: **IN PROGRESS** (2026-12-27). **69/69** catalogued module bodies
-implemented and matched, `Implemented == function_count`, `datacmp` 6
+implemented and matched, `Implemented == function_count`, `datacmp` 5
 variables / 0 issues, `verexp` empty, PE audit clean in the module range,
 `.text` parity accepted == analysis (`0x8c92`), and **all 4/4 vtables 100%**.
 Accuracy/Progress **93.72%**; the remaining rows below 100 are compiler
@@ -12,7 +12,7 @@ stack/scheduling/register tie-breaks and the open `BuildPatch` frame/residue.
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **93.72%**, Progress **93.72%**, Implemented 69/69 (4/4 vtables 100%) |
-| `datacmp --all` | 6 variables, 0 issues, all MATCH (`g_skyEnv`, `g_ambientColor`, `g_deadVecA`, `g_deadVecC`, `g_deadVecB`, `g_nseaTime`) |
+| `datacmp --all` | 5 variables, 0 issues, all MATCH (`g_ambientColor`, `g_specularTint`, `g_deadVecC`, `g_deadVecB`, `g_nseaTime`) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | **4/4 tables 100%** (`NSEA_BASE`, `Entity`, `NSEA`, `NSEA_MID`) |
 | `.text` | accepted == analysis `0x8c92` (`build_debug_vc6.py`); module body layout matches reference pull order |
@@ -52,7 +52,7 @@ Key layout facts verified against `ref`:
   `NSEA_BASE` and its slot 0 is the folded `Entity::scalar deleting
   destructor`. All four tables match 100%.
 - `CVECTOR` globals are declared in `a_base.cpp` in order
-  `g_deadVecC`, `g_deadVecB`, `g_deadVecA`, `g_ambientColor`, `g_nseaTime`;
+  `g_deadVecC`, `g_deadVecB`, `g_specularTint`, `g_ambientColor`, `g_nseaTime`;
   `MakeVec` copy-initialization reproduces the four reference dynamic
   initializer pairs and places the vectors at `0x1000b7d0..0x1000b80c`.
 - `b_nsea.cpp` includes `NSEA.h` at the **default inline depth** (no pragma

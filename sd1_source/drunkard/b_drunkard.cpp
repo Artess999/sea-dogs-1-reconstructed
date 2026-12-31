@@ -122,7 +122,7 @@ long DRUNKARD::ProcessMessage(LPBYTE pData)
             m_animHandle = m_animObject;
             m_service->ComputeAnimation(m_animObject, 0.0f);
 
-            unk_23150 = cursor.PeekWord();
+            m_collisionTargetId = cursor.PeekWord();
             cursor.SkipWords(1);
             m_wordFloat.u = cursor.PeekWord();
             cursor.SkipWords(1);
@@ -134,7 +134,7 @@ long DRUNKARD::ProcessMessage(LPBYTE pData)
             cursor.SkipWords(1);
             m_target->m_pos.z = m_wordFloat.f;
             m_wordFloat.u = cursor.PeekWord();
-            unk_2317C = cursor.PeekWord(1);
+            m_scriptMode = cursor.PeekWord(1);
             unk_7C = cursor.PeekWord(1);
             m_value[4] = m_target->m_dir.y = m_wordFloat.f;
             m_value[0] = m_target->m_pos.x;

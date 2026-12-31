@@ -85,7 +85,7 @@ BOOL MAN::Init(void *api)
     for (int ringIndex = 0; ringIndex < 17; ++ringIndex)
         m_actionRing[ringIndex] = MAN_ACTION_STAND_CALM;
 
-    unk_22C9D = 1;
+    m_actionEventFlag = 1;
     m_actionRingIndex = 0;
     unk_224DC = -1;
     unk_22C84 = 0;

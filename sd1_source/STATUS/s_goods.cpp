@@ -321,7 +321,7 @@ void CSGoods::DrawTovars()
         BlitRect(m_canvasSurface, m_backgroundSurface, &m_editShipTovars->m_rect, 0, 0, 0);
 
         RECT sampleRect;
-        g_api2d->GetSpriteRect(unk_F7A0, &sampleRect);
+        g_api2d->GetSpriteRect(m_sampleSpriteId, &sampleRect);
 
         int halfWidth;
         int lineHeight;

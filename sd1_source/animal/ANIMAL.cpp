@@ -168,7 +168,7 @@ long ANIMAL::ProcessMessage(LPBYTE pData)
 
     if (head.type == MSG_ENGINE_SET_DATA)
     {
-        ANIMAL_MESSAGE_0E *payload = (ANIMAL_MESSAGE_0E *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
+        ANIMAL_POSITION_MESSAGE *payload = (ANIMAL_POSITION_MESSAGE *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
         m_pos.x = m_homeX = payload->x;
         m_pos.z = m_homeZ = payload->z;
     }

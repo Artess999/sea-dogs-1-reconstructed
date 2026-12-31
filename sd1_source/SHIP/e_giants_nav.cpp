@@ -586,7 +586,7 @@ void SHIP::OnWave(float value)
 
             float oldAngSpeedY = m_state.m_angSpeed.y;
             m_state.m_speed.z = 0.02f;
-            unk_47BC = -1.0f;
+            m_collisionState = -1.0f;
             if (oldAngSpeedY > 0.1f)
                 m_state.m_angSpeed.y = 0.1f;
             if (m_state.m_angSpeed.y < -0.1f)
@@ -804,7 +804,7 @@ void SHIP::OnWave(float value)
                                             }
 
                                             m_state.m_speed.z = 0.02f;
-                                            unk_47BC = 0.0f;
+                                            m_collisionState = 0.0f;
                                         }
                                     }
                                 }

@@ -12,5 +12,5 @@ extern char g_strJonhGorynuch[14];
 extern char g_strFormatFloat2[5];
 extern char g_str0[2];
 extern char g_strTemplateCloseMarker[2];
-extern char g_strFormatInt4_3[12];
+extern char g_rectFormat[12];
 #endif

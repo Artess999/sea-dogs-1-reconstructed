@@ -323,7 +323,7 @@ long TACTICLOGIC::ProcessMessage(LPBYTE pData)
             break;
         case MSG_TOOLS_TACTIC_START_TASK:
             g_toolsApi = (VAPI *)((MESSAGE_CURSOR *)pData)->payload.word.word0;
-            memcpy(&m_result, &((TACTIC_MESSAGE_BB8 *)pData)->data, sizeof(m_result));
+            memcpy(&m_result, &((TACTIC_START_TASK_MESSAGE *)pData)->data, sizeof(m_result));
             m_showResult = 1;
             break;
     }
@@ -358,7 +358,7 @@ int TACTICLOGIC::StartBattle(const char *missingName, char *oceanName)
     {
         wsprintfA(g_buffer, "Missing module: %s", missingName);
         (VAPI_SEND_MESSAGE_OF(m_uiApi))(m_uiApi, MSG_ENGINE_SHOW_TEXT, 2, 0, "s", strlen(g_buffer), g_buffer);
-        m_uiApi->SetWorldState(-1, unk_CD674, 200);
+        m_uiApi->SetWorldState(-1, m_worldStateHandle, 200);
         strcpy(m_error1, g_err1);
         strcpy(m_error2, g_err2);
         return 0;
@@ -368,7 +368,7 @@ int TACTICLOGIC::StartBattle(const char *missingName, char *oceanName)
     if (entity)
         entity->m_owner = m_ship;
 
-    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PLAYER_CONTEXT, (dword)m_seaSectorId, 0, "l", unk_CE020);
+    (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_ENGINE_SET_PLAYER_CONTEXT, (dword)m_seaSectorId, 0, "l", m_playerContext);
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_CORE_LOAD_LOCATION, (dword)m_seaSectorId, 0, "s", strlen(oceanName),
                                   oceanName);
     const char *sectorName =

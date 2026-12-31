@@ -5,7 +5,7 @@
 
 CVECTOR g_deadVecC = MakeVec(-5.0f / (float)sqrt(51.0), 1.0f / (float)sqrt(51.0), -5.0f / (float)sqrt(51.0));
 CVECTOR g_deadVecB = MakeVec(2.0f, 1.86f, 1.52f);
-CVECTOR g_deadVecA = MakeVec(0.0f, 0.2f, 0.1f);
+CVECTOR g_specularTint = MakeVec(0.0f, 0.2f, 0.1f);
 CVECTOR g_ambientColor = MakeVec(0.0f, 1.0f, 1.0f);
 float g_nseaTime = 0.0f;
 

@@ -135,7 +135,7 @@ public:
     int m_locationCount;
     LAND_SOUND m_sound;
     int m_lastExitId;
-    char *unk_5188;
+    char *m_entityTypeName;
     int m_locationLoaded;
     byte pad_5190[8];
     dword m_inputTargetId;

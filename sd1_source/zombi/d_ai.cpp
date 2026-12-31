@@ -674,7 +674,7 @@ long ZOMBI::Execute(dword delta)
                 }
                 else
                 {
-                    if (unk_23864)
+                    if (m_actionRequestPending)
                     {
                         m_actionState = 0;
                         int nextAction = rand() % 4 + MAN_ACTION_TALK_1;
@@ -682,7 +682,7 @@ long ZOMBI::Execute(dword delta)
                     }
                     if (m_actionState)
                     {
-                        unk_23864 = 0;
+                        m_actionRequestPending = 0;
                         if (rand() % 5)
                             SetRingActions(MAN_ACTION_STAND_CALM, MAN_ACTION_STAND_CALM, -1, -1);
                         else
@@ -693,12 +693,12 @@ long ZOMBI::Execute(dword delta)
                     }
                     if (m_attackPending)
                     {
-                        unk_23864 = 0;
+                        m_actionRequestPending = 0;
                         m_actionState = 0;
                         int nextAction = rand() % 2 + MAN_ACTION_HI_1;
                         SetRingActions(nextAction, MAN_ACTION_STAND_CALM, -1, -1);
                     }
-                    if (!m_attackPending && !m_actionState && !unk_23864)
+                    if (!m_attackPending && !m_actionState && !m_actionRequestPending)
                         SetRingActions(MAN_ACTION_STAND_CALM, -1, -1, -1);
                 }
             }

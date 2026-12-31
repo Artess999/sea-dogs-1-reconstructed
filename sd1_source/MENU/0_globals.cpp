@@ -8,7 +8,7 @@ VAPI *g_vapi = 0;
 VAPI_DISPATCH_OBJECT *g_vapiDispatch = 0;
 API2D *g_api2d = 0;
 SOUND_API *g_soundApi = 0;
-void *g_unknownInterface = 0;
+void *g_movieApi = 0;
 
 CreditsWindow *g_creditsWindow = 0;
 KeyControlsWindow *g_keyControlsWindow = 0;

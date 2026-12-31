@@ -587,7 +587,7 @@ described above.
   addresses; `g_strZombi` stays a `char[6]` `GLOBAL` array because converting
   it grows `.text` 0xc25a -> 0xc26a and regresses
   `LAND_SECTOR::ProcessMessage(unsigned char *)` 0.899746 -> 0.892698 (the
-  reference loads it once into `esi` for both the `unk_5188` store and the
+  reference loads it once into `esi` for both the `m_entityTypeName` store and the
   return, while the literal form emits two immediate stores). `datacmp` finds
   the 14 remaining declared variables (by name) with 0 issues; raw `.data`
   layout/symbol addresses are shifted by the literal pool.

@@ -1104,13 +1104,13 @@ int g_transitionTimer;
 // "l"
 
 // GLOBAL: Cinema 0x1000dffc
-unsigned long g_unk_DFFC;
+unsigned long g_emptyFormatEndCinema;
 
 // GLOBAL: Cinema 0x1000e000
-unsigned long g_emptyFormat;
+unsigned long g_emptyFormatCinemaSun;
 
 // GLOBAL: Cinema 0x1000e004
-unsigned long g_emptyFormat_2;
+unsigned long g_emptyFormatBloodSpawn;
 
 // GLOBAL: Cinema 0x1000c194
 // filebuf::openprot

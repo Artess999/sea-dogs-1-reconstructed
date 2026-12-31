@@ -69,7 +69,7 @@ BOOL SHIP::Init(void *apiPtr)
     m_state.m_enemyId = -1;
     m_waveDrift = CVECTOR(0.0f);
     m_avoidingEnemy = 0;
-    unk_47BC = 9.0e9f;
+    m_collisionState = 9.0e9f;
     m_entries = 0;
     m_entryCount = 0;
 

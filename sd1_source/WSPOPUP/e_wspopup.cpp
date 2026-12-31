@@ -409,7 +409,7 @@ long WSPOPUP::ProcessMessage(LPBYTE pData)
             break;
 
         case MSG_XWINDOWS_SET_SCALE:
-            unk_4198 = (long)messageCursor.PeekWord();
+            m_windowScale = (long)messageCursor.PeekWord();
             break;
 
         default:

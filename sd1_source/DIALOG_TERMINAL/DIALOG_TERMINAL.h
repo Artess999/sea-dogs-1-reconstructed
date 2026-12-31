@@ -135,7 +135,7 @@ public:
     RECT m_textRect;
     float m_scale;
     RECT_F m_textAreaRect;
-    RECT_F unk_rect508;
+    RECT_F m_slideRect;
     long m_scrollUpHeld;
     long m_scrollDownHeld;
     int m_screenW;

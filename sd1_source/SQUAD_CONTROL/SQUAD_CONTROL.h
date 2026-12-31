@@ -209,7 +209,7 @@ public:
     long m_font;
     dword unk_30C;
     char m_class[0x20];
-    dword unk_330;
+    dword m_redHighlight;
     int m_actionIndex;
     PLAYER *m_target;
 };

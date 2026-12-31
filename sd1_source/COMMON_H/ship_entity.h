@@ -118,7 +118,7 @@ public:
     CVECTOR m_waveDamping;
     CVECTOR m_waveAngularDamping;
     CVECTOR m_waveDrift;
-    float unk_47BC;
+    float m_collisionState;
     int m_soundHandle;
     long m_sinkSoundHandle;
     long m_rotateSoundHandle;

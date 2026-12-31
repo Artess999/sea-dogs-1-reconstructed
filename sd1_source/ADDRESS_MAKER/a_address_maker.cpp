@@ -133,7 +133,7 @@ long ADDRESS_MAKER::ProcessMessage(LPBYTE pData)
                     break;
 
                 case ADDRESS_MAKER_LIST_ISLAND:
-                    strcpy(m_data.name, ((MESSAGE_STRING_1C *)pData)->text);
+                    strcpy(m_data.name, ((MESSAGE_STRING_PACKET *)pData)->text);
                     UpdateAddress();
                     return 0;
             }

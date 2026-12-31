@@ -4,7 +4,7 @@
 #include "camera.h"
 #include "NSEA.h"
 
-extern CVECTOR g_deadVecA;
+extern CVECTOR g_specularTint;
 
 float NSEA_MID::GetHeight(dword x, dword z)
 {
@@ -786,8 +786,8 @@ void NSEA::ColorizeVertices()
         int gray = (int)(reflectance * 255.0f);
         v->diffuse = (dword)(gray | ((gray | (gray << 8)) << 8));
         CVECTOR setTmp;
-        CVECTOR tmp = *Vec3Set(&setTmp, (1.0f - reflectance) * g_deadVecA.x, (1.0f - reflectance) * g_deadVecA.y,
-                               (1.0f - reflectance) * g_deadVecA.z);
+        CVECTOR tmp = *Vec3Set(&setTmp, (1.0f - reflectance) * g_specularTint.x,
+                               (1.0f - reflectance) * g_specularTint.y, (1.0f - reflectance) * g_specularTint.z);
         CVECTOR color;
         color.Copy(&tmp);
         int fog = (int)(exp(-0.01f * dist) * 255.0);

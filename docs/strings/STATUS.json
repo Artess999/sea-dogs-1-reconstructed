@@ -2519,7 +2519,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": "g_strLogCLogBookProcessMessage_0",
+   "symbol": "g_strLogCLogBookProcessMessagePacket",
    "reason": "",
    "code_refs": 0,
    "pointer_refs": 0,
@@ -2798,7 +2798,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": "g_strLogStatusProcessMessage_0",
+   "symbol": "g_strLogStatusProcessMessageParams",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -3088,7 +3088,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": "g_strLogCSChestProcessMessage_0",
+   "symbol": "g_strLogCSChestProcessMessagePacket",
    "reason": "",
    "code_refs": 0,
    "pointer_refs": 0,
@@ -3485,7 +3485,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": "g_strLogCSGoodsProcessMessage_0",
+   "symbol": "g_strLogCSGoodsProcessMessagePacket",
    "reason": "",
    "code_refs": 0,
    "pointer_refs": 0,
@@ -3789,7 +3789,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": "g_strLogCSShipProcessMessage_0",
+   "symbol": "g_strLogCSShipProcessMessagePacket",
    "reason": "",
    "code_refs": 0,
    "pointer_refs": 0,
@@ -4125,7 +4125,7 @@
    "evidence": [
     "RDATA"
    ],
-   "symbol": "g_strLogCSStuffProcessMessage_1",
+   "symbol": "g_strLogCSStuffProcessMessagePacket",
    "reason": "",
    "code_refs": 0,
    "pointer_refs": 0,
@@ -23261,7 +23261,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": "g_strFormatInt4_0",
+   "symbol": "g_rectFormat",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,
@@ -23299,7 +23299,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": "g_strFormatInt2_5",
+   "symbol": "g_pointFormat",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,

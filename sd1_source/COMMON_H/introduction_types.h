@@ -90,7 +90,7 @@ public:
     RECT m_rectC;
     char m_recordName[256];
     dword m_delta;
-    dword unk_34AAC;
+    dword m_lastFrameTick;
     dword m_shade;
     TEXTURED_FACE m_faces[5];
     byte pad_34B54[0x20];

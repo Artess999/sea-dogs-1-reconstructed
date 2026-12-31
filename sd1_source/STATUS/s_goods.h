@@ -59,7 +59,7 @@ public:
     int m_xTovarOnBoard;
     byte unk_F790[0xC];
     int m_selectedIndex;
-    int unk_F7A0;
+    int m_sampleSpriteId;
     int m_pixelSurface;
     int m_goodIndexList[32];
     STATUS_GOODS_ENTRY m_goods[32];

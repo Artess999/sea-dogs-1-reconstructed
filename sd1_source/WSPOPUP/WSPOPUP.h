@@ -96,7 +96,7 @@ public:
     long m_countdownEnabled;
     long m_countdown;
     long m_enabled;
-    long unk_4198;
+    long m_windowScale;
     byte unk_419C[0x40];
     dword m_color;
     long m_lineHeight;

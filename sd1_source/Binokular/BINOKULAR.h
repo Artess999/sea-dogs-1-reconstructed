@@ -19,7 +19,7 @@ public:
                  dword back);
 
     dword m_id;
-    dword m_8;
+    dword m_serviceId;
     dword m_flags;
     char m_pad[0x74];
     VAPI *m_api;

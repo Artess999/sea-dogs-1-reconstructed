@@ -73,7 +73,7 @@ extern LOCALIZED_PATH *g_menuPath;
 extern FONT *g_menuFont;
 extern VAPI *g_vapi;
 extern VAPI_DISPATCH_OBJECT *g_vapiDispatch;
-extern void *g_unknownInterface;
+extern void *g_movieApi;
 extern CreditsWindow *g_creditsWindow;
 extern KeyControlsWindow *g_keyControlsWindow;
 extern LoadGameWindow *g_loadGameWindow;

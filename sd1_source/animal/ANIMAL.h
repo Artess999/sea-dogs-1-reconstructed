@@ -10,7 +10,7 @@
 #include "service.h"
 #include "sound_api.h"
 
-struct ANIMAL_MESSAGE_0E
+struct ANIMAL_POSITION_MESSAGE
 {
     float x;
     float z;

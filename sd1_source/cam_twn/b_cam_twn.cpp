@@ -89,7 +89,7 @@ BOOL CAM_TWN::Init(void *_API)
         unk_384 = 0;
         m_cameraLocked = 0;
         unk_3AC = 0;
-        unk_4F8 = 0.0f;
+        m_yawOffset = 0.0f;
         unk_3A0 = 5.0f;
         unk_3A4 = 2.0f;
         unk_3A8 = 3.0f;
@@ -111,7 +111,7 @@ BOOL CAM_TWN::Init(void *_API)
         unk_3F8 = 0;
         unk_3FC = 0;
         unk_3F0 = 0;
-        unk_408 = 0;
+        m_cameraLockChanged = 0;
         unk_4FC = 0;
         unk_500 = 0;
         unk_504 = 0;
@@ -419,12 +419,12 @@ long CAM_TWN::ProcessMessage(dword Msg, dword wParam, dword lParam)
                     if (g_controls->Find(1, (int)wParam) != 0x29)
                     {
                         if (wParam == 'S')
-                            unk_4F8 -= 0.7853981633974483;
+                            m_yawOffset -= 0.7853981633974483;
                     }
                     else
                     {
                         m_cameraLocked = (m_cameraLocked == 0);
-                        unk_408 = 1;
+                        m_cameraLockChanged = 1;
                         if (m_cameraLocked)
                         {
                             m_api->Send_Message(MSG_MAN_SET_VISIBLE, m_api->FindEntityByName("man", 0), 0, "l", 1);

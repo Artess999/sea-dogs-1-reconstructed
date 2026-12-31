@@ -142,11 +142,11 @@ public:
     dword m_toolbarId;
     char unk_22C84;
     byte pad_22C85[3];
-    dword unk_22C88;
+    dword m_actionEventParam;
     byte pad_22C8C[0x0C];
     dword unk_22C98;
     byte unk_22C9C;
-    char unk_22C9D;
+    char m_actionEventFlag;
     byte unk_22C9E;
     byte m_walkForward;
     byte unk_22CA0;

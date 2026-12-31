@@ -49,7 +49,7 @@ const char g_strLogCLogBookRealize[20];
 // GLOBAL: STATUS 0x1001d1f4
 const char g_strLogCLogBookExecute[20];
 // GLOBAL: STATUS 0x1001d208
-const char g_strLogCLogBookProcessMessage_0[40];
+const char g_strLogCLogBookProcessMessagePacket[40];
 // GLOBAL: STATUS 0x1001d230
 const char g_strLogCLogBookProcessMessage[63];
 // GLOBAL: STATUS 0x1001d270
@@ -73,7 +73,7 @@ const char g_strLogStatusRealize[53];
 // GLOBAL: STATUS 0x1001d3f4
 const char g_strLogStatusProcessMessage[38];
 // GLOBAL: STATUS 0x1001d41c
-const char g_strLogStatusProcessMessage_0[61];
+const char g_strLogStatusProcessMessageParams[61];
 // GLOBAL: STATUS 0x1001d4a4
 const char g_strLogCSChestConstructor[19];
 // GLOBAL: STATUS 0x1001d4b8
@@ -91,7 +91,7 @@ const char g_strLogCSChestExecute[39];
 // GLOBAL: STATUS 0x1001d554
 const char g_strLogCSChestDrawInventory[30];
 // GLOBAL: STATUS 0x1001d574
-const char g_strLogCSChestProcessMessage_0[44];
+const char g_strLogCSChestProcessMessagePacket[44];
 // GLOBAL: STATUS 0x1001d5a0
 const char g_strLogCSChestProcessMessage[67];
 // GLOBAL: STATUS 0x1001d5e4
@@ -131,7 +131,7 @@ const char g_strLogCSGoodsDrawTovars[27];
 // GLOBAL: STATUS 0x1001d878
 const char g_strLogCSGoodsExecute[39];
 // GLOBAL: STATUS 0x1001d8a0
-const char g_strLogCSGoodsProcessMessage_0[44];
+const char g_strLogCSGoodsProcessMessagePacket[44];
 // GLOBAL: STATUS 0x1001d8cc
 const char g_strLogCSGoodsProcessMessage[67];
 // GLOBAL: STATUS 0x1001d910
@@ -163,7 +163,7 @@ const char g_strLogCSShipRealize[23];
 // GLOBAL: STATUS 0x1001dafc
 const char g_strLogCSShipExecute[38];
 // GLOBAL: STATUS 0x1001db24
-const char g_strLogCSShipProcessMessage_0[43];
+const char g_strLogCSShipProcessMessagePacket[43];
 // GLOBAL: STATUS 0x1001db50
 const char g_strLogCSShipProcessMessage[66];
 // GLOBAL: STATUS 0x1001db94
@@ -193,7 +193,7 @@ const char g_strLogCSStuffRealize[19];
 // GLOBAL: STATUS 0x1001dd7c
 const char g_strLogCSStuffExecute[34];
 // GLOBAL: STATUS 0x1001dda0
-const char g_strLogCSStuffProcessMessage_1[39];
+const char g_strLogCSStuffProcessMessagePacket[39];
 // GLOBAL: STATUS 0x1001ddc8
 const char g_strLogCSStuffFireCurrentOfficer[30];
 // GLOBAL: STATUS 0x1001dde8
@@ -1853,11 +1853,11 @@ char g_strTokenDelimiters[17];
 // STRING: STATUS 0x100233d4
 // "%d,%d,%d,%d,%s"
 // GLOBAL: STATUS 0x100233e4
-char g_strFormatInt4_0[12];
+char g_rectFormat[12];
 // STRING: STATUS 0x100233f0
 // "%d,%d,%d,%d,%s"
 // GLOBAL: STATUS 0x10023400
-char g_strFormatInt2_5[6];
+char g_pointFormat[6];
 // STRING: STATUS 0x10023408
 // "ERROR: Newfont - API || API2D == NULL\n"
 // STRING: STATUS 0x10023430

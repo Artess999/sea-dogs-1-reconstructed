@@ -22,7 +22,7 @@ int SQC_SHIP_DATA::Init(PLAYER *ship, SERVICE *service, VAPI *api)
     if (!api)
         return 0;
 
-    unk_330 = 0;
+    m_redHighlight = 0;
     m_service = service;
     if (!service)
         return 0;
@@ -122,7 +122,7 @@ int SQC_SHIP_DATA::Draw(RECT *rc)
     m_api->SetCurrentFontPage(m_font);
     if (m_ship)
     {
-        if (unk_330)
+        if (m_redHighlight)
         {
             m_quad2.SetColor(0x00FF1F1F);
             m_quad1.SetColor(0x00FF1F1F);

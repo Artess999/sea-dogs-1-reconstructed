@@ -1352,7 +1352,7 @@ Accuracy **87.11%**, Progress **85.36%**, Implemented **97.99% (195 / 199)**;
 REA IDA at `0x1000ABB0` (`0x1000ABB0..0x1000AF27`, 887 bytes) confirms the
 complete body: fetch the layout through `g_path->GetKey`, leave with 0 when it
 is empty, parse the font/type/shadow/dx/dy/rgb/rgb1 tokens (`fontSize` scaled by
-`g_uiScaleX` with `g_zeroFloat`/`g_unk_1bb1c`, dx/dy scaled by the inline
+`g_uiScaleX` with `g_zeroFloat`/`g_fontScaleBias`, dx/dy scaled by the inline
 `g_uiScaleX`/`g_uiScaleY` or `g_oneFloat` ternary), reset and populate `rc`
 through `MapLayoutPositions`/`OffsetRect`, fill the optional type-icon extent
 and shadow blit, then create the panel with `MAP_2D::CreateTextPanel` and store
@@ -1361,7 +1361,7 @@ and shadow blit, then create the panel with `MAP_2D::CreateTextPanel` and store
 Source-shape fixes: the initial value stores belong only to `scaleFlag`, `type`,
 `shadow`, `color` and `color2` (the other locals are uninitialized), the scale
 expressions use the module globals rather than literals and the font-size add
-uses the `denom` form so x87 emits `fld g_uiScaleX; fadd g_unk_1bb1c`, and
+uses the `denom` form so x87 emits `fld g_uiScaleX; fadd g_fontScaleBias`, and
 `red`/`green`/`blue` are block-local in each rgb `if` body, which makes the
 VC6 `/Od` frame slots match the reference exactly (block-1 `red`/`green`/`blue`
 at `S+0x10/0x08/0x04`, block-2 `red`/`green`/`blue` at
@@ -1922,10 +1922,10 @@ parameter names; the remaining locals use semantic names.
 recomp `0x1000e8b0`): aligned with the TOWN/RANSACK sibling helper — `colors[5]`
 frame reserve, in-place `options &= 0xFFF7FFFF`, indexed `for (count = 0; ...)`
 array loop, `rc.top` before `rc.left`, the int×float scaling form, and the
-named data globals (`g_zeroFloat`, `g_unk_1bb1c`, `g_oneFloat`). `g_unk_1bb20`
-at `0x1001BB20` is the compiler's 8-byte `1.2` double (not the two floats
-`g_unk_1bb20`/`g_unk_1bb24` previously split out of the same bytes), and
-`g_typeIcons` is catalogued at `0x10055140`.
+named data globals (`g_zeroFloat`, `g_fontScaleBias`, `g_oneFloat`). `g_typeIconScale`
+at `0x1001BB20` is the compiler's 8-byte `1.2` double; the two-float split
+previously posited for these bytes (historically `g_unk_1bb20`/`g_unk_1bb24`)
+is not present in this layout, and `g_typeIcons` is catalogued at `0x10055140`.
 
 Measured after a full rebuild: `.text 0x192ba bytes on both sides`; reccmp
 `--nolib` Accuracy **82.30%**, Progress **81.47%**, Implemented **197 / 199**;
@@ -2484,7 +2484,7 @@ the image surface, draw the text to the format surface and target surface, and
 clear `m_hasAvg` before returning 1. The 79.43% row had three source-shape
 differences: it initialised `fontSize`/`width`/`height` (absent at prologue in
 the reference), used `0.0f`/`0.1f` literals instead of the catalogue constants
-`g_zeroFloat`/`g_unk_1bb1c`, and assigned `textRect.left` before `textRect.top`
+`g_zeroFloat`/`g_fontScaleBias`, and assigned `textRect.left` before `textRect.top`
 (reference stores `top` then `left`). Removing the redundant zero-initializers,
 using the named constants with a local denominator, and writing `top` before
 `left` reproduces the reference instruction stream exactly; the row is now
@@ -2659,7 +2659,7 @@ and the thumb size clamped to `[1.0f, avail]`, then place the thumb from
 divide-by-one guard, write `m_thumbPos`, and call virtual `SetEnabled` with
 `range >= page`. The 75.61% row used literal float constants (emitting local
 `__real` constants instead of the reference's `g_zeroFloat`/`g_oneFloat`/
-`g_unk_1bbac` globals), kept an `int range` local (swapping the range/start
+`g_scrollThumbPadding` globals), kept an `int range` local (swapping the range/start
 registers `ebx`/`edi`), used `(height - 40.0f)` again in the thumb formula
 (swapping the `rangeF`/`avail` frame slots), and ordered `top`/height/range
 so the prologue stores differed. Referencing the named globals, declaring

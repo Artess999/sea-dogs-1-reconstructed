@@ -4,7 +4,7 @@
 #include <string.h>
 #include "MAP.h"
 
-double g_unk_1bb20 = 1.2;
+double g_typeIconScale = 1.2;
 
 void __fastcall MapLoadLayoutRect(const char *app, const char *key, int id, int dx, int dy, int image, RECT *out)
 {
@@ -139,7 +139,7 @@ int __fastcall MapParseFormat(const char *app, const char *key, int surface, voi
         if (!scaleFlag && g_uiScaleX != g_zeroFloat)
         {
             float denom = g_uiScaleX;
-            denom += g_unk_1bb1c;
+            denom += g_fontScaleBias;
             fontSize = (int)((double)fontSize / denom);
         }
     }
@@ -261,7 +261,7 @@ CEdit *__fastcall MapCreateText(const char *app, const char *key, int surface, i
         if (!scaleFlag && g_uiScaleX != g_zeroFloat)
         {
             float denom = g_uiScaleX;
-            denom += g_unk_1bb1c;
+            denom += g_fontScaleBias;
             fontSize = (int)((double)fontSize / denom);
         }
     }
@@ -392,7 +392,7 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
         if (!scaleFlag && g_uiScaleX != g_zeroFloat)
         {
             float denom = g_uiScaleX;
-            denom += g_unk_1bb1c;
+            denom += g_fontScaleBias;
             fontSize = (int)((double)fontSize / denom);
         }
     }
@@ -448,8 +448,8 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
         if (formatBlock->type >= 0)
         {
             g_api2d->GetSpriteRect(g_typeIcons[formatBlock->type].surface, &iconRect);
-            rc.right += (int)((double)iconRect.right * g_unk_1bb20);
-            rc.bottom += (int)((double)iconRect.bottom * g_unk_1bb20);
+            rc.right += (int)((double)iconRect.right * g_typeIconScale);
+            rc.bottom += (int)((double)iconRect.bottom * g_typeIconScale);
         }
     }
 

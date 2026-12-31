@@ -113,7 +113,7 @@ BOOL SEA_SECTOR::Init(void *api)
     m_seaReleasePending = 1;
     m_timerActive = 1;
     m_timerElapsed = 0;
-    m_api->UnknownStub54((dword)m_api->GetLayerId(), 1);
+    m_api->SetLayerFlags((dword)m_api->GetLayerId(), 1);
 
     return 1;
 }

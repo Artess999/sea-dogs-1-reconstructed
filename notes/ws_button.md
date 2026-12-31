@@ -9,7 +9,7 @@ carries `/Ow`; it raised Accuracy 97.70 -> 97.99 before the named-row closure
 passes. `f4` closed by restoring the reference helper as a free `__fastcall
 SetBox(RECT_F r, WS_BOX * box)` (rectangle argument first, box pointer
 second), `f5` closed by routing the `0x200` hover state through a local
-assignment before storing `m_108C`, and `ProcessMessage` closed by restoring
+assignment before storing `m_state`, and `ProcessMessage` closed by restoring
 the shared `done:` exit and the reference declaration order.
 
 ## Numbers
@@ -122,10 +122,10 @@ and both the rows and the table line up. `SetBox` (0x10001070) is a free `__fast
 - **`f4`** (0x100013f0) is the visible pass: `v23(rect, 0)`, the 0x2/0x4 top
   adjustments (`m_screenHeight * 0.0027 + 4`, `fontHeight*2`), then for state 1/2 a
   border box inset by 3 and 1 pixels drawn as two `v12` calls of three faces, and
-  the centred text through `v17`/`v21` (font 0 when `m_108C == 1`, else 1).
+  the centred text through `v17`/`v21` (font 0 when `m_state == 1`, else 1).
 - **`f5`** (0x10001940) is a six-case mouse state machine on `msg - 0x200`:
-  0x200 hover (`m_108C = inside [+1 when a repeat is armed]`), 0x201/0x204 press
-  (`m_10A0 = -300`, `m_10BC = 10` on the right button, state 2), 0x202/0x205
+  0x200 hover (`m_state = inside [+1 when a repeat is armed]`), 0x201/0x204 press
+  (`m_repeatDelay = -300`, `m_repeatStep = 10` on the right button, state 2), 0x202/0x205
   release (0x38D event with the repeat counter, state 0/1), 0x203 is the default.
 - **`ProcessMessage`** answers 0x385 (flags + event), 0x387 (rect, scaled by
   `m_screenWidth`/`m_screenHeight`, then `SetText`, `m_ready = 1`), 0x388 (text + event, sets
@@ -137,10 +137,10 @@ and both the rows and the table line up. `SetBox` (0x10001070) is a free `__fast
 ## `Realize` acceleration condition (closed)
 
 `Realize` was 0.9839 with one differing instruction: our source had
-`(m_10A4 <= 3000) ? 10 : 1`, so VC6 emitted `setg` where the reference has
+`(m_holdTime <= 3000) ? 10 : 1`, so VC6 emitted `setg` where the reference has
 `setle`. The reference sequence `setle bl; dec ebx; and ebx,9; inc ebx`
-selects `step = 1` while `m_10A4 <= 3000` and `step = 10` after 3000 ms.
-Writing `long step = (m_10A4 > 3000) ? 10 : 1;` matches the reference shape
+selects `step = 1` while `m_holdTime <= 3000` and `step = 10` after 3000 ms.
+Writing `long step = (m_holdTime > 3000) ? 10 : 1;` matches the reference shape
 and emits the exact sequence; the row is raw 100.00. (The equivalent
 `<= ? 1 : 10` spelling compiles to `setg`/`and 0xfffffff7`/`add 10` and
 scores only 0.8710.)
@@ -152,13 +152,13 @@ scores only 0.8710.)
   reference's single `return 0` block, entered through an `fstp st` only from the
   first test (the one that still has `x` in `st(0)` after `fcom`). Four separate
   `if (...) return 0;` score 0.6038; the single condition is 1.0000.
-- **`f5`'s press case is two statements**, not a ternary: `m_10BC = 1;` then
-  `if (msg == 0x204) m_10BC = 10;`. The ternary makes VC6 compute the value
+- **`f5`'s press case is two statements**, not a ternary: `m_repeatStep = 1;` then
+  `if (msg == 0x204) m_repeatStep = 10;`. The ternary makes VC6 compute the value
   arithmetically (`sub/neg/sbb/and 0xfffffff7/add 0xa`) and the row sat at
   0.8407; the branch form raised it to 0.8929. `f5` is now raw 100: the `0x200`
   hover arm writes the normalized value through the existing `inside` local
   (`inside = (inside ? 1 : 0) + 1; ... else inside = inside ? 1 : 0;`) and
-  then stores `m_108C = inside;`, which makes VC6 emit the reference's extra
+  then stores `m_state = inside;`, which makes VC6 emit the reference's extra
   `mov eax,edx` / `mov eax,ecx` before each store. The 383-byte body,
   pop placement and 6-entry jump table are exact.
 - Tried and **reverted** in `f4`: hoisting `long fontH = *(long *)(g_widget +
@@ -230,12 +230,12 @@ against the reference's `0xE8`, so every `esp+...` operand differed. The PDB
 at -0xC0, and `width` sharing -0xE4 with `old` - one dword short.
 
 The fix is a **declaration scope**, not a new statement: `dword old;` moved from
-the `if (m_108C == 1 || m_108C == 2)` block to the top of `f4`. Now `old` has its
+the `if (m_state == 1 || m_state == 2)` block to the top of `f4`. Now `old` has its
 own slot and the frame is exactly 0xE8: 0.7031 -> 0.8464.
 
 Then the font argument of `v21` had to be a **branch**, not a ternary:
-`dword font = 1; if (m_108C == 1) font = 0;` compiles to `mov eax,1; cmp; jnz;
-xor eax,eax`, where `(m_108C == 1) ? 0 : 1` gives `xor eax,eax; cmp; setne al`.
+`dword font = 1; if (m_state == 1) font = 0;` compiles to `mov eax,1; cmp; jnz;
+xor eax,eax`, where `(m_state == 1) ? 0 : 1` gives `xor eax,eax; cmp; setne al`.
 0.8464 -> 0.9252. What is left in `f4` is one scheduling cluster: the box
 rectangle is copied into the `v12` call arguments in a different order.
 

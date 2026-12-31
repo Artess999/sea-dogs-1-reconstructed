@@ -2343,7 +2343,7 @@ byte g_appTokenDelimiter;
 // STRING: MENU 0x1001cee0
 // "%d,%d,%d,%d,%s"
 // GLOBAL: MENU 0x1001cef0
-char g_strFormatInt4_3[12];
+char g_rectFormat[12];
 // STRING: MENU 0x1001cefc
 // "%d,%d,%d,%d,%s"
 // STRING: MENU 0x1001cf0c
@@ -2457,7 +2457,7 @@ API2D * g_api2d;
 // GLOBAL: MENU 0x1001f774
 SOUND_API * g_soundApi;
 // GLOBAL: MENU 0x1001f778
-dword g_unknownInterface;
+dword g_movieApi;
 // GLOBAL: MENU 0x1001f77c
 dword g_screenSwitchPending;
 // GLOBAL: MENU 0x1001f784

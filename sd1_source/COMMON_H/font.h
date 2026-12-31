@@ -40,8 +40,8 @@ union FONT_TAIL
 
     struct
     {
-        FONT_GLYPH wrap_251_254[4];
-        int wrap_255_width;
+        FONT_GLYPH m_wrapGlyphs[4];
+        int m_lastGlyphWidth;
         int pad_34;
         int m_fontCount;
     };

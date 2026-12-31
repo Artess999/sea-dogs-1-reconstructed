@@ -26,10 +26,10 @@ struct MESSAGE_EDIT
     char text[1];
 };
 
-struct MESSAGE_STRING_1C
+struct MESSAGE_STRING_PACKET
 {
     MESSAGE base;
-    dword unk_18;
+    dword length;
     char text[1];
 };
 

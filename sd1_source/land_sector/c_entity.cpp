@@ -45,7 +45,7 @@ BOOL LAND_SECTOR::Init(void *_API)
             return 0;
         m_renderService->SetGamma(0.2f);
 
-        m_api->UnknownStub54(m_api->GetLayerId(), 1);
+        m_api->SetLayerFlags(m_api->GetLayerId(), 1);
         m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
         if (!m_soundService)
             return 0;
@@ -435,8 +435,8 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                 return (dword)idNode;
             }
             case MSG_LAND_SECTOR_GET_TYPE:
-                unk_5188 = "zombi";
-                return (long)unk_5188;
+                m_entityTypeName = "zombi";
+                return (long)m_entityTypeName;
             case MSG_DIALOG_TERMINAL_CLOSE:
                 m_api->Send_Message(MSG_CHARACTER_STOP_TALK, m_api->FindEntityByName("man", 0), 0, "l", 1);
                 m_api->Send_Message(MSG_CHARACTER_STOP_TALK, m_api->FindEntityByName(m_viewName, 0), 0, "l", 1);

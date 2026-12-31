@@ -112,7 +112,7 @@ public:
     byte unk_23114[0x34];
     char m_slot;
     byte unk_23149[7];
-    dword unk_23150;
+    dword m_collisionTargetId;
     byte unk_23154[0x18];
     dword m_animHandle;
 
@@ -123,7 +123,7 @@ public:
     } m_wordFloat;
 
     byte unk_23174[8];
-    dword unk_2317C;
+    dword m_scriptMode;
     byte unk_23180[4];
     dword m_screenSize[2];
     GeometryGroup *m_currentGroup;

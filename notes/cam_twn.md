@@ -111,7 +111,7 @@ virtual override (`Realize` in our `entity.h` slot naming) and
   +0x3E4 active byte, +0x3E8 m_freePosAngle free-position probe angle, +0x3EC follow height,
   +0x3F4 SOUND_API* m_soundService, +0x400 initialized, +0x40C free-pos flag,
   +0x410/+0x414 free xz, +0x418/+0x41C/+0x420 look xyz, +0x424 fixed
-  man id, +0x4F0 use fixed man id flag, +0x4F8 yaw offset`. Note the 4-byte
+  man id, +0x4F0 use fixed man id flag, +0x4F8 m_yawOffset (yaw offset)`. Note the 4-byte
   pad at `+0x4F4` (object is 0x510, not 0x50c).
 - `CVECTOR` (`COMMON_H/cvector.h`): 3 floats, inline `operator/` component
   division and `operator!` = length normalize; reproduces the reference's

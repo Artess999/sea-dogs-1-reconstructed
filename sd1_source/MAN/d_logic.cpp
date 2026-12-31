@@ -659,8 +659,8 @@ long MAN::Execute(dword delta)
                         if (m_actionId == 334)
                         {
                             m_meshService->ComputeAnimation(m_animationHandle, 334.0f);
-                            m_api->Send_Message(MSG_MAN_ACTION_EVENT, m_actionNotifyTargetId, 0, "lb", unk_22C88,
-                                                (int)unk_22C9D);
+                            m_api->Send_Message(MSG_MAN_ACTION_EVENT, m_actionNotifyTargetId, 0, "lb",
+                                                m_actionEventParam, (int)m_actionEventFlag);
                         }
                         else
                         {

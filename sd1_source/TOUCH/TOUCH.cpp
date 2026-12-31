@@ -19,8 +19,8 @@ BOOL TOUCH::Init(void *api)
     if (!m_service)
         return 0;
 
-    m_api->SetEvent(1, m_field4, ENGINE_EVENT_ENTITY_CREATED, 0xF, 0x10);
-    m_api->SetEvent(1, m_field4, ENGINE_EVENT_ENTITY_DELETED, 0xF, 0x10);
+    m_api->SetEvent(1, m_id, ENGINE_EVENT_ENTITY_CREATED, 0xF, 0x10);
+    m_api->SetEvent(1, m_id, ENGINE_EVENT_ENTITY_DELETED, 0xF, 0x10);
     m_count = 0;
     return 1;
 }

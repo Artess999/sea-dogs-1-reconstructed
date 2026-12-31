@@ -863,9 +863,9 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 
 ### 46. Uninitialized sprite handle in `CSGoods::DrawTovars` (`STATUS`, `0x10008DC0`)
 
-- Source: `sd1_source/STATUS/s_goods.cpp:339`
-  (`g_api2d->GetSpriteRect(unk_F7A0, &sampleRect);`), field `unk_F7A0` at
-  `STATUS/s_goods.h:74`.
+- Source: `sd1_source/STATUS/s_goods.cpp:324`
+  (`g_api2d->GetSpriteRect(m_sampleSpriteId, &sampleRect);`), field `m_sampleSpriteId` at
+  `STATUS/s_goods.h:62`.
 - Reference `ref/rea/ida/STATUS/asm/10008DC0.asm:32` loads `mov eax,
   [esi+0F7A0h]`, pushes it and calls API2D vtable slot `+0x1C` (`GetSpriteRect`).
   The field is never written in STATUS asm/source.
@@ -875,12 +875,12 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 
 ### 47. Uninitialized `TACTICLOGIC` fields in `StartBattle` (`tacticlogic`, `0x10002880`)
 
-- Source: `sd1_source/tacticlogic/tacticlogic.cpp:352,
-  362`:
-  `m_uiApi->SetWorldState(-1, unk_CD674, 200);` and
-  `Send_Message(3005, m_seaSectorId, 0, format, unk_CE020);`; fields
-  `unk_CD674` (`+0xCD674`) and `unk_CE020` (`+0xCE020`) in
-  `tacticlogic/tacticlogic.h:82,95`.
+- Source: `sd1_source/tacticlogic/tacticlogic.cpp:361,
+  371`:
+  `m_uiApi->SetWorldState(-1, m_worldStateHandle, 200);` and
+  `Send_Message(3005, m_seaSectorId, 0, format, m_playerContext);`; fields
+  `m_worldStateHandle` (`+0xCD674`) and `m_playerContext` (`+0xCE020`) in
+  `tacticlogic/tacticlogic.h:74,87`.
 - Reference `ref/rea/ida/tacticlogic/asm/10002880.asm:127` loads
   `mov eax, [ebx+0CD674h]` for `SetWorldState`, and line 180 loads
   `mov ecx, [ebx+0CE020h]` for the `0x3005` sector event. Neither field has a
@@ -892,16 +892,16 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 
 ### 48. `MAN::Execute` reads uninitialized action-notify fields (`MAN`, `0x100031A0`)
 
-- Source: `sd1_source/MAN/d_logic.cpp:582-583,665`:
+- Source: `sd1_source/MAN/d_logic.cpp:577-578,662`:
   `if ((int)m_actionNotifyTargetId > 0) m_api->Send_Message(0x2382, m_actionNotifyTargetId, 0, "l", ...);`
-  and `Send_Message(0x1539, m_actionNotifyTargetId, 0, "lb", unk_22C88, ...);`; fields
-  `m_actionNotifyTargetId` (`+0x22C5C`) and `unk_22C88` (`+0x22C88`) in `MAN/MAN.h:151,160`.
+  and `Send_Message(0x1539, m_actionNotifyTargetId, 0, "lb", m_actionEventParam, ...);`; fields
+  `m_actionNotifyTargetId` (`+0x22C5C`) and `m_actionEventParam` (`+0x22C88`) in `MAN/MAN.h:136,145`.
 - Reference `ref/rea/ida/MAN/asm/100031A0.asm:438,638,641` reads
   `[esi+22C5Ch]`/`[esi+22C88h]`; no write to either field exists in MAN
   asm/source.
 - Effect: depending on garbage in `m_actionNotifyTargetId`, MAN sends action events to an
   arbitrary destination entity id and passes an uninitialized long payload
-  (`unk_22C88`); undefined behavior. Preserved verbatim to match `ref/`.
+  (`m_actionEventParam`); undefined behavior. Preserved verbatim to match `ref/`.
 
 ### 49. `ZOMBI::Execute` reads uninitialized action target id (`zombi`, `0x100032E0`)
 

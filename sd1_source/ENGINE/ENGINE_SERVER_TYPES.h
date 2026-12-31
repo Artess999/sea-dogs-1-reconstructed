@@ -205,10 +205,10 @@ struct ENGINE_MESSAGE_BUFFER
     byte m_data[0x3FF0];
 };
 
-class SERVER_API_BASE_4
+class SERVER_MOVIE_API_BASE
 {
 public:
-    virtual ~SERVER_API_BASE_4()
+    virtual ~SERVER_MOVIE_API_BASE()
     {
     }
 
@@ -218,14 +218,14 @@ public:
     }
 };
 
-class SERVER_API_4 : public SERVER_API_BASE_4
+class SERVER_MOVIE_API : public SERVER_MOVIE_API_BASE
 {
 public:
-    SERVER_API_4()
+    SERVER_MOVIE_API()
     {
     }
 
-    virtual ~SERVER_API_4();
+    virtual ~SERVER_MOVIE_API();
     virtual dword PlayMovie(const char *fileName);
 
     dword m_unk_04;
@@ -286,7 +286,7 @@ public:
     ENGINE_CORE_API m_coreApi;
     ENGINE_2D_API m_render2dApi;
     ENGINE_SOUND_API m_soundApi;
-    SERVER_API_4 m_movieApi;
+    SERVER_MOVIE_API m_movieApi;
 
     int m_savedState;
 

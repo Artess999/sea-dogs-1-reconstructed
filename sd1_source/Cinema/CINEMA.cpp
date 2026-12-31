@@ -14,9 +14,9 @@
 static int g_previousFrameIndex = -1;
 static int g_transitionTimer = 1000;
 
-static dword g_unk_DFFC;
-static dword g_emptyFormat;
-static dword g_emptyFormat_2;
+static dword g_emptyFormatEndCinema;
+static dword g_emptyFormatCinemaSun;
+static dword g_emptyFormatBloodSpawn;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -65,10 +65,10 @@ BOOL CINEMA::Init(void *api)
     m_recordCount = 0;
     m_recordIndex = 0;
     m_firstId = -1;
-    unk_1B8 = 0;
+    m_viewState = 0;
     m_currentFrame = 0;
     m_elapsedTime = 0;
-    unk_1C0 = 0;
+    m_paused = 0;
     m_state = CINEMA_STATE_IDLE;
     unk_1C8 = 0;
     m_seekTime = 0;
@@ -225,7 +225,7 @@ long CINEMA::Execute(dword delta)
         }
     }
 
-    if (!unk_1C0)
+    if (!m_paused)
     {
         m_elapsedTime += delta;
         CINEMA_FRAME *frame = m_frames[m_currentFrame];
@@ -306,7 +306,7 @@ finish:
     m_api->RemoveCamera((dword)m_frames[m_currentFrame]->m_view);
     m_frames[m_currentFrame]->m_view = -1;
     view->Send_Message(MSG_CORE_SET_ESCAPE_BLOCKED, 5, 0, "l", 0);
-    view->Send_Command(MSG_CORE_END_CINEMA, 5, 0, (char *)&g_unk_DFFC);
+    view->Send_Command(MSG_CORE_END_CINEMA, 5, 0, (char *)&g_emptyFormatEndCinema);
     m_api->Send_Command(MSG_ENGINE_DELETE_ENTITY, 0, m_id, 0);
 }
 
@@ -424,7 +424,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
             {
                 case CINEMA_VIEW_MODE_SWITCH_VIEW:
                 {
-                    unk_1B8 = CINEMA_VIEW_STATE_SWITCHED;
+                    m_viewState = CINEMA_VIEW_STATE_SWITCHED;
                     m_api->GetScreenSize(local.screenSize);
                     VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
                     local.view.m_flags = 1;
@@ -449,7 +449,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
                     break;
                 }
                 case CINEMA_VIEW_MODE_STATE_ONLY:
-                    unk_1B8 = CINEMA_VIEW_STATE_STATE_ONLY;
+                    m_viewState = CINEMA_VIEW_STATE_STATE_ONLY;
                     break;
                 default:
                     break;
@@ -704,7 +704,7 @@ BOOL CINEMA_FRAME::Init(void *api)
     m_api = (VAPI *)api;
     m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
-    m_api->UnknownStub54(m_api->GetLayerId(), 1);
+    m_api->SetLayerFlags(m_api->GetLayerId(), 1);
 
     m_view = -1;
     m_modelId = -1;
@@ -718,7 +718,7 @@ BOOL CINEMA_FRAME::Init(void *api)
     m_time = 0;
     m_state = CINEMA_FRAME_STATE_IDLE;
     m_done = 0;
-    unk_B0 = 0;
+    m_holdLastFrame = 0;
     m_fovDegrees = 0.0f;
     m_offsetY = 0.0f;
     m_timeOfDay = 12.0f;
@@ -877,25 +877,28 @@ void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *data, int count)
 
 dword CINEMA_FRAME::CreateEvent(CINEMA_RECORD record, void *payload)
 {
-    CINEMA_PAYLOAD_36 *payload36 = (CINEMA_PAYLOAD_36 *)payload;
-
     switch (record.type)
     {
         case CINEMA_EVENT_ACTIVATE_MODEL:
         {
+            CINEMA_SPAWN_EFFECT_PAYLOAD *spawnPayload = (CINEMA_SPAWN_EFFECT_PAYLOAD *)payload;
             dword entityId = m_api->CreateEntityDefault("FirePlace2", 10, 0);
-            m_api->Send_Message(MSG_ENGINE_SET_DATA, entityId, 0, "ffffff", (double)payload36->m_posX,
-                                (double)payload36->m_posY, (double)payload36->m_posZ, (double)payload36->m_dirY,
-                                (double)payload36->m_radius, (double)payload36->m_height);
-            m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, entityId, 0, "ffl", (double)payload36->m_remainingX,
-                                (double)payload36->m_remainingZ, 1000 * (int)payload36->m_fadeFrames);
+            m_api->Send_Message(MSG_ENGINE_SET_DATA, entityId, 0, "ffffff", (double)spawnPayload->m_posX,
+                                (double)spawnPayload->m_posY, (double)spawnPayload->m_posZ,
+                                (double)spawnPayload->m_dirY, (double)spawnPayload->m_radius,
+                                (double)spawnPayload->m_height);
+            m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, entityId, 0, "ffl", (double)spawnPayload->m_remainingX,
+                                (double)spawnPayload->m_remainingZ, 1000 * (int)spawnPayload->m_fadeFrames);
             GAME_ENTITY *model = (GAME_ENTITY *)m_api->GetEntity(entityId);
             if (model)
                 model->m_active = 0;
             return entityId;
         }
         case CINEMA_EVENT_PLAY_SOUND:
-            return (dword)m_soundService->PlaySoundByName(payload36->m_fileName, 0, payload36->m_soundFlags | 2);
+        {
+            CINEMA_AUDIO_PAYLOAD *audioPayload = (CINEMA_AUDIO_PAYLOAD *)payload;
+            return (dword)m_soundService->PlaySoundByName(audioPayload->m_fileName, 0, audioPayload->m_soundFlags | 2);
+        }
         default:
             return -1;
     }
@@ -965,7 +968,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
                 m_api->CreateEntityDefault("sea", 30, 0);
             if ((long)m_api->FindEntityByName("sky", 0) < 0)
                 m_api->CreateEntityDefault("sky", 4, 0);
-            m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)cinemaSunId, 0, (char *)&g_emptyFormat);
+            m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)cinemaSunId, 0, (char *)&g_emptyFormatCinemaSun);
             GAME_ENTITY *sunModel = (GAME_ENTITY *)m_api->GetEntity((dword)cinemaSunId);
             if (sunModel)
                 sunModel->Realize(50, (dword)m_view);
@@ -1011,7 +1014,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             GAME_ENTITY *flag = (GAME_ENTITY *)m_api->GetEntity(flagId);
             if (!flag)
                 return 0;
-            const CINEMA_EVENT6_PAYLOAD *flagPayload = (const CINEMA_EVENT6_PAYLOAD *)payload;
+            const CINEMA_CREATE_FLAG_PAYLOAD *flagPayload = (const CINEMA_CREATE_FLAG_PAYLOAD *)payload;
             dword texture = m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_TEXTURE, flagPayload->name);
             m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, flagId, 0, "bw", 75, texture & 0xFFFF);
             m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, flagId, 0, "b", 79);
@@ -1076,7 +1079,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             if (m_timeOfDay <= 19.0f && m_timeOfDay >= 6.0f)
                 return 0;
             dword groupId = m_api->CreateEntityDefault("Fakels_Group", 32, 0);
-            CINEMA_EVENT27_PAYLOAD *eventPayload = (CINEMA_EVENT27_PAYLOAD *)payload;
+            CINEMA_CREATE_FIRE_CUSTOM_PAYLOAD *eventPayload = (CINEMA_CREATE_FIRE_CUSTOM_PAYLOAD *)payload;
             dword modelTexture = eventPayload->m_modelSelector ? m_modelTexA : m_modelTexB;
             m_api->Send_Message(MSG_ENGINE_SET_DATA, groupId, 0, "ss_ff_fff_l_f", sizeof(eventPayload->m_tag) - 1,
                                 eventPayload->m_tag, strlen(eventPayload->m_textureName), eventPayload->m_textureName,
@@ -1144,8 +1147,8 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
         case CINEMA_EVENT_PLAY_SOUND:
             if ((int)record.size == 36)
             {
-                const CINEMA_PAYLOAD_36 *payload36 = (const CINEMA_PAYLOAD_36 *)payload;
-                m_soundService->PlaySoundByName(payload36->m_fileName, 0, payload36->m_soundFlags);
+                const CINEMA_AUDIO_PAYLOAD *audioPayload = (const CINEMA_AUDIO_PAYLOAD *)payload;
+                m_soundService->PlaySoundByName(audioPayload->m_fileName, 0, audioPayload->m_soundFlags);
             }
             else if ((int)record.size == 4)
             {
@@ -1158,19 +1161,19 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             return 0;
         case CINEMA_EVENT_PLAY_MUSIC:
         {
-            const CINEMA_PAYLOAD_36 *payload36 = (const CINEMA_PAYLOAD_36 *)payload;
-            m_soundService->PlayMusic((char *)payload36->m_fileName, payload36->m_musicLoop);
+            const CINEMA_AUDIO_PAYLOAD *audioPayload = (const CINEMA_AUDIO_PAYLOAD *)payload;
+            m_soundService->PlayMusic((char *)audioPayload->m_fileName, audioPayload->m_musicLoop);
         }
             return 0;
         case CINEMA_EVENT_SPAWN_BLOOD:
         {
             dword bloodId = m_api->CreateEntityDefault("blood", 40, 0);
-            m_api->Send_Message(MSG_BLOOD_SPAWN, bloodId, m_modelIdA, (char *)&g_emptyFormat_2);
+            m_api->Send_Message(MSG_BLOOD_SPAWN, bloodId, m_modelIdA, (char *)&g_emptyFormatBloodSpawn);
             return 0;
         }
         case CINEMA_EVENT_CREATE_CLOUDS:
         {
-            const CINEMA_EVENT20_PAYLOAD *eventPayload = (const CINEMA_EVENT20_PAYLOAD *)payload;
+            const CINEMA_CREATE_CLOUDS_PAYLOAD *eventPayload = (const CINEMA_CREATE_CLOUDS_PAYLOAD *)payload;
             dword cloudId = m_api->CreateEntityDefault("canclouds", 40, 0);
             m_api->Send_Message(MSG_ENGINE_SET_DATA, cloudId, 0, "ffffff", (double)eventPayload->m_offsetX,
                                 (double)eventPayload->m_offsetY, (double)eventPayload->m_offsetZ,
@@ -1447,7 +1450,7 @@ long CINEMA_FRAME::Execute(dword delta)
     {
         m_renderService->ComputeAnimation(m_modelTexA, frameTime);
     }
-    else if (m_nextTime < 0 && !unk_B0)
+    else if (m_nextTime < 0 && !m_holdLastFrame)
     {
         m_done = 1;
     }

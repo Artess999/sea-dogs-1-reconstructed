@@ -135,7 +135,7 @@ long DIALOG_EDITOR::ProcessMessage(LPBYTE pData)
             {
                 char path[260];
 
-                wsprintfA(m_file, "%s.d", ((MESSAGE_STRING_1C *)pData)->text);
+                wsprintfA(m_file, "%s.d", ((MESSAGE_STRING_PACKET *)pData)->text);
 
                 if (!m_api->GetEntity(m_terminal))
                     m_terminal = m_api->CreateEntityDefault("dialog_terminal", 0x80, 0);

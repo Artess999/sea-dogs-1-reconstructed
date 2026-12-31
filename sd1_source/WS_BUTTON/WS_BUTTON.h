@@ -35,13 +35,13 @@ public:
     VAPI *m_api;
     SERVICE *m_service;
     char m_data[0x1000];
-    dword m_108C;
+    dword m_state;
     char m_pad2[0x10];
-    long m_10A0;
-    long m_10A4;
-    dword m_10A8;
+    long m_repeatDelay;
+    long m_holdTime;
+    dword m_flags;
     RECT_F m_textRect;
-    long m_10BC;
+    long m_repeatStep;
     dword m_10C0;
     dword m_ready;
     long m_screenWidth;

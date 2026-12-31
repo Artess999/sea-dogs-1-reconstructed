@@ -177,7 +177,7 @@ public:
     long m_targetEntityId;
     dword m_eventEntityId;
     char m_actionsPath[0x3C];
-    dword unk_23864;
+    dword m_actionRequestPending;
     dword m_actionState;
     dword m_attackPending;
     dword pad_23870[2];

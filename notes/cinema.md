@@ -70,8 +70,9 @@ accepted/analysis parity.
   named/offset-commented `unk_XX` fields and padding arrays.
 - Added typed timeline/event payload structures: `CINEMA_HEADER`,
   `CINEMA_INT_PAYLOAD`, `CINEMA_FLOAT_PAYLOAD`, `CINEMA_ID_PAYLOAD`,
-  `CINEMA_SPEED_PAYLOAD`, `CINEMA_PAYLOAD_36`, `CINEMA_EVENT6_PAYLOAD`,
-  `CINEMA_EVENT20_PAYLOAD`, `CINEMA_EVENT27_PAYLOAD`, and
+  `CINEMA_SPEED_PAYLOAD`, `CINEMA_SPAWN_EFFECT_PAYLOAD`,
+  `CINEMA_AUDIO_PAYLOAD`, `CINEMA_CREATE_FLAG_PAYLOAD`,
+  `CINEMA_CREATE_CLOUDS_PAYLOAD`, `CINEMA_CREATE_FIRE_CUSTOM_PAYLOAD`, and
   `CINEMA_EVENT_RECORD`.
 - `CINEMA::StartEffect` goto audit: the two `goto finish` statements are
   forward exits to the single terminal view-restore cleanup block (initial

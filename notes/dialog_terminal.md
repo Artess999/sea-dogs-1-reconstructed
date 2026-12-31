@@ -41,8 +41,8 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
   `0.3125f`); the tail uses single-precision arithmetic
   (`m_layout.top - (float)m_lineHeight / (float)m_screenH` and
   `m_layout.top - 0.0016666667f`), removing the extra `double` temp/frame
-  slot; and the 16 zero bytes of `unk_rect508` come from the inlined
-  `memset(&unk_rect508, 0, sizeof(unk_rect508))`.
+  slot; and the 16 zero bytes of `m_slideRect` come from the inlined
+  `memset(&m_slideRect, 0, sizeof(m_slideRect))`.
 - Reordered face-field assignments to `x, y, u, a, b, v, color, back`
   (reference constant-store order `u, a, b, v, color`), moved `m_layout.left`
   before `m_layout.right`, and dropped the redundant

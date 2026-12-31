@@ -93,7 +93,7 @@ public:
     dword unk_3FC;
     dword m_positionInitialized;
     dword unk_404;
-    dword unk_408;
+    dword m_cameraLockChanged;
     dword m_freePosActive;
     float m_savedFreeX;
     float m_savedFreeZ;
@@ -104,7 +104,7 @@ public:
     byte pad_428[0x4F0 - 0x428];
     dword m_useFixedMan;
     byte pad_4F4[0x04];
-    float unk_4F8;
+    float m_yawOffset;
     dword unk_4FC;
     dword unk_500;
     dword unk_504;

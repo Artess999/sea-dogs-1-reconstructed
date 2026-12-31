@@ -401,12 +401,12 @@ long STATUS::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace((void *)g_strLogStatusProcessMessage_0);
+        g_log->AppendTrace((void *)g_strLogStatusProcessMessageParams);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)g_strLogStatusProcessMessage_0);
+        g_log->AppendTrace((void *)g_strLogStatusProcessMessageParams);
         throw;
     }
 }

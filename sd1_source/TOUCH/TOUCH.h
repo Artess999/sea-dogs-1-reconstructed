@@ -19,7 +19,7 @@ public:
     virtual long ProcessMessage(LPBYTE pData);
 
 private:
-    dword m_field4;
+    dword m_id;
     char m_pad0[0x7C];
     dword m_items[256];
     long m_count;

@@ -90,7 +90,7 @@ BOOL ZOMBI::Init(void *api)
     m_trackingEntity = 0;
     m_hasPointTarget = 0;
     m_talking = 0;
-    unk_23864 = 0;
+    m_actionRequestPending = 0;
     m_actionState = 0;
     m_attackPending = 0;
     unk_23880 = 0;

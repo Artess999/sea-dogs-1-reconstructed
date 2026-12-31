@@ -10,10 +10,10 @@
 #include "vapi.h"
 #include "service.h"
 
-struct SHELF_MESSAGE_0D
+struct SHELF_SET_PARAMETER_MESSAGE
 {
-    dword reserved;
-    char name[1];
+    dword length;
+    char textureName[1];
 };
 
 struct SHELF_VERTEX

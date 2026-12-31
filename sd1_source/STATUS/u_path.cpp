@@ -3,8 +3,8 @@
 #include <string.h>
 #include "STATUS.h"
 
-extern char g_strFormatInt4_0[12];
-extern char g_strFormatInt2_5[6];
+extern char g_rectFormat[12];
+extern char g_pointFormat[6];
 
 const char *__fastcall FindMarker(const char *text, const char *marker)
 {
@@ -415,7 +415,7 @@ void LOCALIZED_PATH::GetRect(const char *app, const char *key, RECT *out)
     }
 
     int left, top, width, height;
-    sscanf(tmp, g_strFormatInt4_0, &left, &top, &width, &height);
+    sscanf(tmp, g_rectFormat, &left, &top, &width, &height);
     out->left = left;
     out->top = top;
     out->right = width + left;
@@ -452,7 +452,7 @@ void LOCALIZED_PATH::GetRectEx(const char *app, const char *key, RECT *out, floa
     }
 
     int left, top, width, height;
-    sscanf(tmp, g_strFormatInt4_0, &left, &top, &width, &height);
+    sscanf(tmp, g_rectFormat, &left, &top, &width, &height);
     out->left = (int)((double)left * sx);
     out->top = (int)((double)top * sy);
     out->right = (int)((double)(width + left) * sx);
@@ -524,7 +524,7 @@ int LOCALIZED_PATH::GetPair(const char *app, const char *key, int *out)
         }
         strcpy(tmp, expanded);
     }
-    return sscanf(tmp, g_strFormatInt2_5, out, out + 1);
+    return sscanf(tmp, g_pointFormat, out, out + 1);
 }
 
 void LOCALIZED_PATH::GetPairScaled(const char *app, const char *key, int *out, float sx, float sy)
@@ -555,7 +555,7 @@ void LOCALIZED_PATH::GetPairScaled(const char *app, const char *key, int *out, f
         }
         strcpy(tmp, expanded);
     }
-    sscanf(tmp, g_strFormatInt2_5, out, out + 1);
+    sscanf(tmp, g_pointFormat, out, out + 1);
     out[0] = (int)((double)out[0] * sx);
     out[1] = (int)((double)out[1] * sx);
 }

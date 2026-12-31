@@ -38,7 +38,7 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
             return 1;
         }
 
-        m_api->UnknownStub54(m_api->GetLayerId(), 1);
+        m_api->SetLayerFlags(m_api->GetLayerId(), 1);
         if (m_api)
         {
             if (!LoadDecoration(RealPlayer, RivalPlayer, &mansPos))

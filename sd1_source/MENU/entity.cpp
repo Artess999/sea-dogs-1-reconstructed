@@ -75,8 +75,8 @@ BOOL MenuEntity::Init(void *api)
     if (!g_soundApi)
         return 0;
 
-    g_unknownInterface = g_vapi->GetService(g_vapi->GetLayerId(), 4);
-    if (!g_unknownInterface)
+    g_movieApi = g_vapi->GetService(g_vapi->GetLayerId(), 4);
+    if (!g_movieApi)
         return 0;
 
     m_flags = 1;

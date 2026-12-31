@@ -90,9 +90,9 @@ long FAKELS_GROUP::ProcessMessage(LPBYTE pData)
     char tag[4];
     MESSAGE_HEAD head;
     long frameCount;
-    float unkA;
+    float exponent;
     float *vertexData;
-    float unkB;
+    float scale;
     float colour[3];
     void *triangleData;
     char textureName[64];
@@ -118,9 +118,9 @@ long FAKELS_GROUP::ProcessMessage(LPBYTE pData)
         memcpy(textureName, cursor.PeekBytes(), nameLength);
         cursor.SkipBytes(nameLength);
 
-        unkA = cursor.PeekFloat();
+        exponent = cursor.PeekFloat();
         cursor.SkipWords(1);
-        unkB = cursor.PeekFloat();
+        scale = cursor.PeekFloat();
         cursor.SkipWords(1);
         memcpy(colour, cursor.PeekBytes(), sizeof(colour));
         cursor.SkipFloats(3);
@@ -182,8 +182,8 @@ long FAKELS_GROUP::ProcessMessage(LPBYTE pData)
                 RENDER_NODE *node = (RENDER_NODE *)m_renderer->GetLight(m_handles[m_pointCount]);
 
                 node->pos = m_points[m_pointCount];
-                node->m_exponent = unkA;
-                node->m_scale = unkB;
+                node->m_exponent = exponent;
+                node->m_scale = scale;
                 node->color = CVECTOR(colour[0], colour[1], colour[2]);
             }
             ++m_pointCount;

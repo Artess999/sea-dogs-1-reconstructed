@@ -90,7 +90,7 @@ public:
     virtual long CreateCore(const char *fileName);
     virtual long DestroyCore(long handle);
     virtual long SetCoreState(long handle, long shareMode, long paused, long shareLimit);
-    virtual void UnknownStub54(dword unused, dword flags);
+    virtual void SetLayerFlags(dword unused, dword flags);
     virtual long GetCoreId(long handle);
     virtual long GetCoreIndex(long handle);
     virtual long MoveCoreZOrder(long handle, long direction);

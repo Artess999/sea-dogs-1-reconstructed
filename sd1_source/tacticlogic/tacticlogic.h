@@ -34,7 +34,7 @@ struct TACTIC_RESULT_MESSAGE
     char m_shipNamesB[8][0x40];
 };
 
-struct TACTIC_MESSAGE_BB8
+struct TACTIC_START_TASK_MESSAGE
 {
     MESSAGE_HEAD head;
     dword reserved;
@@ -71,7 +71,7 @@ public:
     TACTIC_RESULT_MESSAGE m_result;
     IDF m_extraIdf[5];
     byte pad_CD660[0x14];
-    dword unk_CD674;
+    dword m_worldStateHandle;
     byte pad_CD678[0x84];
     PLAYER *m_ship;
     byte pad_CD700[0x3FC];
@@ -84,7 +84,7 @@ public:
     dword m_showResult;
     byte pad_CE004[0x18];
     dword unk_CE01C;
-    dword unk_CE020;
+    dword m_playerContext;
     int m_goodsCount;
     int m_itemsCount;
     byte pad_CE02C[8];

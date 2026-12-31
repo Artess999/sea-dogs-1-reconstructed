@@ -1,6 +1,6 @@
 #include "MENU.h"
 #include "api2d.h"
-char g_strFormatInt4_3[12] = "%d,%d,%d,%d";
+char g_rectFormat[12] = "%d,%d,%d,%d";
 char g_strTemplateCloseMarker[2] = "#";
 char g_str0[2] = "0";
 char g_strFormatFloat2[5] = "%.2f";

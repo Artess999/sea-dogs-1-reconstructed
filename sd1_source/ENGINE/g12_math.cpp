@@ -11,7 +11,7 @@ extern const double g_d_zero = 0.0;
 extern const double g_d_one = 1.0;
 extern const float g_f_half = 0.5f;
 extern const float g_f_depthMask = 0.99998999f;
-extern const double g_d_256 = 256.0;
+extern const double g_d_alphaRampScale = 256.0;
 extern const float g_f_minTriangleArea = 48000.0f;
 extern const float g_f_areaLimit = 960000.0f;
 extern const float g_f_neg255 = -255.0f;
@@ -525,7 +525,7 @@ void ENGINE_3D_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_TL_VERTE
         if (mode == 1)
         {
             double scaledZ = m_clipZ[i];
-            int alphaIndex = (int)(scaledZ * g_d_256);
+            int alphaIndex = (int)(scaledZ * g_d_alphaRampScale);
             if (alphaIndex < 0)
                 alphaIndex = 0;
             else if (alphaIndex > 0xFFFF)

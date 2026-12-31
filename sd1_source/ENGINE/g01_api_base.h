@@ -280,7 +280,7 @@ public:
         return 0;
     }
 
-    virtual void UnknownStub54(dword unused, dword flags)
+    virtual void SetLayerFlags(dword unused, dword flags)
     {
     }
 
@@ -549,7 +549,7 @@ public:
     long CreateCore(const char *fileName);
     long DestroyCore(long handle);
     long SetCoreState(long handle, long shareMode, long paused, long shareLimit);
-    void UnknownStub54(dword unused, dword flags);
+    void SetLayerFlags(dword unused, dword flags);
     long GetCoreId(long handle);
     long GetCoreIndex(long handle);
     long MoveCoreZOrder(long handle, long direction);

@@ -122,7 +122,7 @@ long INTRODUCTION::Execute(dword delta)
     GetCursorPoint(&pt);
     dword now = GetTickCount();
     m_delta = now - m_lastTime;
-    unk_34AAC = now;
+    m_lastFrameTick = now;
     m_lastTime = now;
     ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
 

@@ -35,14 +35,14 @@ void CScrollBar::UpdateScrollBar()
     float denom = (rangeF != g_zeroFloat) ? rangeF : g_oneFloat;
     int page = m_pageSize;
     float pageF = (float)page;
-    float avail = height - g_unk_1bbac;
+    float avail = height - g_scrollThumbPadding;
     int thumb = (int)(avail * pageF / denom);
     m_thumbSize = thumb;
     if (m_thumbSize < 0)
         m_thumbSize = 1;
     if ((float)m_thumbSize > avail)
         m_thumbSize = (int)avail;
-    float track = height - (float)m_thumbSize - g_unk_1bbac;
+    float track = height - (float)m_thumbSize - g_scrollThumbPadding;
     float scrollRange = rangeF - pageF;
     if (scrollRange == g_zeroFloat)
         scrollRange = g_oneFloat;

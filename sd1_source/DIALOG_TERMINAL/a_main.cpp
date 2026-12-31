@@ -166,13 +166,13 @@ void DIALOG_TERMINAL::Layout(float slide)
     InitFace(&m_faces[10], 0x00FFFFFF, faceXMiddle, faceYLower, 0.0f, 0.5f, 0.875f, 1.0f, 0xFF000000);
     InitFace(&m_faces[11], 0x00FFFFFF, faceXRight, faceYInset, 0.0f, 0.5f, 1.0f, 0.0f, 0xFF000000);
 
-    memset(&unk_rect508, 0, sizeof(unk_rect508));
-    unk_rect508.right = 0.01f;
-    unk_rect508.bottom = 0.01f;
+    memset(&m_slideRect, 0, sizeof(m_slideRect));
+    m_slideRect.right = 0.01f;
+    m_slideRect.bottom = 0.01f;
     float lineHeight = (float)m_lineHeight;
     float slideUnit = m_layout.top - lineHeight / (float)m_screenH;
-    unk_rect508.Offset(0.02f, slideUnit);
-    unk_rect508.top = m_layout.top - 0.0016666667f;
+    m_slideRect.Offset(0.02f, slideUnit);
+    m_slideRect.top = m_layout.top - 0.0016666667f;
 }
 
 BOOL DIALOG_TERMINAL::Init(void *api_)

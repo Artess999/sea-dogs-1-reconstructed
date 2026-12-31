@@ -369,7 +369,7 @@
 // GLOBAL: nsea 0x1000b7d0
 NSEA_VEC3 g_ambientColor;
 // GLOBAL: nsea 0x1000b7e0
-NSEA_VEC3 g_deadVecA;
+NSEA_VEC3 g_specularTint;
 // GLOBAL: nsea 0x1000b7f0
 NSEA_VEC3 g_deadVecC;
 // GLOBAL: nsea 0x1000b800

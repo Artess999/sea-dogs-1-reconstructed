@@ -15916,7 +15916,7 @@
    "evidence": [
     "MULTI_REF_UNPOOLED"
    ],
-   "symbol": "g_strFormatInt4_3",
+   "symbol": "g_rectFormat",
    "reason": "",
    "code_refs": 2,
    "pointer_refs": 0,

@@ -23,7 +23,6 @@ extern SERVER g_server;
 extern dword g_lightCache;
 extern LOG_OBJECT *g_logPointer;
 extern LAYER *g_layerList[ENGINE_LAYER_LIST_CAPACITY];
-extern const float g_f_one_1;
 extern const float g_f_half;
 extern const double g_d_zero;
 

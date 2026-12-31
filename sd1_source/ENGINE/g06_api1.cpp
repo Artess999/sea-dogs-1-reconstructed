@@ -509,7 +509,7 @@ long API_BASE_CON::SetCoreState(long handle, long shareMode, long paused, long s
     return (long)g_server.SetCoreState((int)handle, (int)shareMode, (int)paused, (int)shareLimit);
 }
 
-void API_BASE_CON::UnknownStub54(dword unused, dword flags)
+void API_BASE_CON::SetLayerFlags(dword unused, dword flags)
 {
     if (m_nLayerIndex < 0)
         return;

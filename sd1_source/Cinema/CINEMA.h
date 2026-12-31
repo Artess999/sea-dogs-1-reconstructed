@@ -164,33 +164,27 @@ struct CINEMA_SPEED_PAYLOAD
     dword m_applyAlpha;
 };
 
-struct CINEMA_PAYLOAD_36
+struct CINEMA_SPAWN_EFFECT_PAYLOAD
 {
+    float m_posX;
+    float m_posY;
+    float m_posZ;
+    float m_dirY;
+    float m_radius;
+    float m_height;
+    float m_remainingX;
+    float m_remainingZ;
+    dword m_fadeFrames;
+};
+
+struct CINEMA_AUDIO_PAYLOAD
+{
+    char m_fileName[0x20];
+
     union
     {
-        struct
-        {
-            float m_posX;
-            float m_posY;
-            float m_posZ;
-            float m_dirY;
-            float m_radius;
-            float m_height;
-            float m_remainingX;
-            float m_remainingZ;
-            dword m_fadeFrames;
-        };
-
-        struct
-        {
-            char m_fileName[0x20];
-
-            union
-            {
-                dword m_soundFlags;
-                dword m_musicLoop;
-            };
-        };
+        dword m_soundFlags;
+        dword m_musicLoop;
     };
 };
 
@@ -200,7 +194,7 @@ union CINEMA_FLOAT_DWORD
     dword dwordValue;
 };
 
-struct CINEMA_EVENT6_PAYLOAD
+struct CINEMA_CREATE_FLAG_PAYLOAD
 {
     CVECTOR position;
     dword unk_0C;
@@ -209,7 +203,7 @@ struct CINEMA_EVENT6_PAYLOAD
     char name[0x20];
 };
 
-struct CINEMA_EVENT20_PAYLOAD
+struct CINEMA_CREATE_CLOUDS_PAYLOAD
 {
     float m_offsetX;
     float m_offsetY;
@@ -219,7 +213,7 @@ struct CINEMA_EVENT20_PAYLOAD
     float unk_14;
 };
 
-struct CINEMA_EVENT27_PAYLOAD
+struct CINEMA_CREATE_FIRE_CUSTOM_PAYLOAD
 {
     char m_tag[4];
     char m_textureName[0x30];
@@ -287,7 +281,7 @@ public:
     int m_time;
     int m_state;
     int m_done;
-    int unk_B0;
+    int m_holdLastFrame;
     dword m_modelTexA;
     long m_modelIdA;
     dword m_modelTexB;
@@ -347,9 +341,9 @@ public:
     int m_recordIndex;
     long m_firstId;
     long m_ids[32];
-    int unk_1B8;
+    int m_viewState;
     int m_currentFrame;
-    int unk_1C0;
+    int m_paused;
     int m_state;
     int unk_1C8;
     int m_seekTime;
