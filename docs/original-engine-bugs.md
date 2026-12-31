@@ -1139,3 +1139,132 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   and are not length-checked before the copy.
 - Reconstruction status: preserved verbatim (no clamp added) to match `ref/`;
   P5 only named the row/entry capacities and did not change the copy behavior.
+
+### 62. `WORLD_DATA::LoadNations` reads a nonexistent `filename` column (`MAP`, 0x1000C690, and all 12 other `WORLD_DATA` copies + `FANTOMS`, 0x10004400)
+
+- Source: `sd1_source/MAP/8b_worlddata.cpp:124` (and the 12 other
+  `WORLD_DATA::LoadNations` copies) and `sd1_source/FANTOMS/d_data.cpp:146`,
+  `COMMON_H/game_data.h:48`: `m_filename` is filled from
+  `FindField(record, "filename")`.
+- Reference `ref/rea/ida/MAP/asm/1000C690.asm` opens
+  `"RESOURCE\\WORLDS\\nations.idf"` at `0x1000c693`, reads `"name"` at
+  `0x1000c6b6`, then `"filename"` at `0x1000c717` and on a NULL result writes
+  an empty string to the field (`mov byte ptr [edx], 0` at `0x1000c750`),
+  followed by `"text"` (`0x1000c759`) and `"music"` (`0x1000c79e`). The same
+  lookup is present in the other 12 module copies and `FANTOMS CheckNations`
+  (`ref/rea/ida/FANTOMS/asm/10004400.asm:55`).
+- The shipped `nations.idf` has five records with exactly 12 columns
+  (`name, class, flag, color, emb_sail, sail, tb_l_fl, tb_r_fl, model_name,
+  text, music, town_music`); there is no `filename` column, so
+  `GAME_NATION::m_filename` is always empty.
+- Effect: the lookup always fails and the field stays empty. The only consumer,
+  `MAP` (`0x10009bc0`/`0x1000a091`), builds a `"Color_%s"` key from it and
+  discards the `MapLoadImage` result; the key is absent from `map.ini`.
+- Reconstruction status: preserved verbatim (`"filename"` lookup in all 13
+  copies and `FANTOMS`).
+
+### 63. `PLANE::Init` looks up `reload_time` instead of the IDF column `reloadtime` (`PLANE`, 0x10001770)
+
+- Source: `sd1_source/PLANE/c_plane.cpp:84-86`:
+  `cannonsFile.GetValue(groupIndex, "reload_time")` then
+  `sscanf(value, "%d", &m_cannons[i].m_reloadTime)`.
+- Reference `ref/rea/ida/PLANE/asm/10001770.asm` opens
+  `"resource\\worlds\\Cannons.idf"` at `0x10001909`, pushes `"reload_time"`
+  at `0x10001a5a`, calls `IDF::GetValue` (`0x100016d0`), skips the `"%d"`
+  `sscanf` when it returns NULL (`test eax, eax; jz` at `0x10001a6c`), then
+  reads `"firerange"` (`0x10001a7f`) and `"damage"` (`0x10001aa7`).
+  `IDF::GetValue` compares the key with `_strcmpi` (`PLANE/b_data_early.cpp`),
+  so the underscore prevents any match.
+- `Cannons.idf` stores the field as `reloadtime` (`40.0`, `45.0`, `50.0`);
+  `WORLD_DATA::LoadCannons` and `CANNON::LoadWeaponTypes` use that correct
+  key. `PLANE::Init` therefore never writes `m_reloadTime`. `CreateEntity`
+  (`0x10001740`) allocates 0x34A4 bytes with `operator new` without zeroing,
+  and the constructor at `0x10001000` clears only `+0x84..+0xC3` and
+  `+0x140..+0x157`; `m_cannons` starts at `+0x174` (`m_reloadTime` at
+  `+0x1B8`), leaving the three reload fields uninitialized. No other PLANE
+  reference reads `m_reloadTime`, so the field is currently dead as well as
+  uninitialized.
+- Reconstruction status: preserved verbatim (`"reload_time"` and the NULL
+  guard in `PLANE/c_plane.cpp`).
+
+### 64. `MAN`/`ZOMBI`/`TWN_FONTOMS` `LoadActions` call `sscanf` on a NULL `speed` field for 4-column character IDFs (`MAN` 0x10003F00, `zombi` 0x10004300, `twn_fontoms` 0x100023D0)
+
+- Source: `sd1_source/MAN/d_logic.cpp:781`,
+  `sd1_source/zombi/d_ai.cpp:1024` and
+  `sd1_source/twn_fontoms/c_twn.cpp:468` all execute
+  `sscanf(FindField(record, "speed"), "%d", ...)` without checking the
+  `FindField` result for NULL.
+- Reference ASM confirms the missing check: `MAN::LoadActions`
+  `ref/rea/ida/MAN/asm/10003F00.asm:560-564` pushes `"speed"`
+  (`0x1000494e`), calls `FindField` (`0x10004954`) and pushes its `eax`
+  result straight into `_sscanf` (`0x1000495a`); `ZOMBI::LoadActions`
+  `ref/rea/ida/zombi/asm/10004300.asm:643-647` (`0x10004dbe`, `0x10004dca`)
+  and `TWN_FONTOMS::LoadActions`
+  `ref/rea/ida/twn_fontoms/asm/100023D0.asm:521-525` (`0x10002dcf`,
+  `0x10002ddb`) have the identical sequence. `IDF::FindField` returns NULL
+  when no field matches (for example `FANTOMS` `0x100034c0` ends in
+  `xor eax, eax` at `0x1000350a`).
+- The shipped data contains 25 four-column character action IDFs
+  (`beltrop.idf`, `drink.idf`, `hubernator*.idf`, `salor.idf`,
+  `shipmaster.idf`, the `*_dr.idf` files, etc.) with columns
+  `class, end_action, name, start_action` and no `speed`/`power`.
+  `anim_types.idf` maps 34 models to five of these files (`beltrop.idf` 1,
+  `drink.idf` 17, `hubernator.idf` 7, `salor.idf` 5, `shipmaster.idf` 4);
+  `ZOMBI::LoadActions` resolves the model through `anim_types.idf` and opens
+  `RESOURCE\\WORLDS\\CHARACTERS\\<anim_file>`, while `MAN::LoadActions`
+  opens the IDF derived from the configured model name. Their first record
+  (`do_some1`) matches the action-name table and reaches the `"speed"`
+  lookup, so `sscanf(NULL, "%d", ...)` dereferences a NULL format pointer
+  (access violation). `TWN_FONTOMS` only opens the 6-column
+  `CHARACTERS\\Chicken.idf` in stock code, so the same defect is latent
+  there.
+- Reconstruction status: preserved verbatim (no NULL guard added) to match
+  `ref/`.
+
+### 65. `GAME_CANNON`/`GAME_GOODS` `params` are parsed with five `%d` conversions although IDF rows carry 1, 4 or 5 values (`MAP` 0x1000C330, `STATUS` 0x10008130, `TOWN` 0x1000B2E0, `RANSACK` 0x10008160, and copies)
+
+- Source: `sd1_source/COMMON_H/game_data.h:41,112` declare `int m_params[5]`
+  for both structures; all cannon loaders and goods loaders use
+  `sscanf(..., "%d,%d,%d,%d,%d", &params[0], ..., &params[4])`, for example
+  `MAP/8b_worlddata.cpp:102-103`, `STATUS/s_goods.cpp:145-147`,
+  `TOWN/trade.cpp:257-259`, `RANSACK/k_trans.cpp:194-196`.
+- Reference ASM confirms the same five-destination format: `MAP`
+  `WORLD_DATA::LoadCannons` `0x1000C330` at `0x1000c5fa..0x1000c614`
+  pushes five member pointers (`+0x58..+0x68`) and
+  `"%d,%d,%d,%d,%d"`; `STATUS` `CSGoods::Init`
+  `ref/rea/ida/STATUS/asm/10008130.asm:510-523` pushes
+  `[edi+0xFA7C]..[edi+0xFA8C]` and the same format (`0x10008827`);
+  `RANSACK` `RansackTransfer::Create` (`10008160.asm:756-762`, format at
+  `0x10008b61`) and `TOWN` `TWN_TRADE::GenerateGoods`
+  (`1000B2E0.asm:239-245`, format at `0x1000b5c9`) do likewise.
+- Shipped data: `Cannons.idf` has three rows with four-value `params`
+  (`12,400,40,27`, etc.); `Goods.idf` has three `type=0` rows with four
+  values, four `type=1` rows with five values, and twelve `type=2`/`3` rows
+  with one value. `sscanf` writes only the matching prefix and leaves the
+  remaining elements of `m_params` untouched. The `GAME_GOODS` arrays are
+  members of heap-allocated objects (`new CSGoods`, `new TWN_TRADE`,
+  `new RansackTransfer`) whose constructors do not zero `m_goods`/`m_items`,
+  so those trailing elements are indeterminate there; in the global
+  `WORLD_DATA` they stay zero. `t_0Goods`/`t_1Goods`/`t_2Goods`/`t_3Goods`
+  formats use 4/5/1 conversions respectively, matching the per-type data, so
+  stock text output is unchanged, but the unparsed elements are still passed
+  as variadic arguments to `sprintf` and `GAME_CANNON::m_params[4]` is never
+  populated (it is not read elsewhere).
+- Reconstruction status: preserved verbatim (same five-conversion
+  `sscanf` calls and same structures).
+
+### 66. Data defect: `WORLDS\Ships.idf` Frigate record 11 has `speedrate=10,8` (`MAP` 0x1000BBD0)
+
+- Shipped data: `RESOURCE\WORLDS\Ships.idf`, record index 11 (12th record,
+  `type=Frigate`, `filename=VFrigat`), column `speedrate` contains `10,8`
+  (comma instead of decimal point). All other ship records use floats with
+  dots (for example record 10 `6.5`).
+- `WORLD_DATA::LoadShips` parses the field with
+  `sscanf(value, "%f", &ship->m_speedrate)` in every module copy; reference
+  `ref/rea/ida/MAP/asm/1000BBD0.asm:233-254` (`"speedrate"` at
+  `0x1000be89`, `"%f"` at `0x1000bebe`, `_sscanf` at `0x1000bec4`) does the
+  same. MSVC `%f` reads the leading `10` and stops at the comma, so the
+  Frigate's `m_speedrate` becomes `10.0` instead of the intended `10.8`.
+- Classification: data defect / original content typo, not engine undefined
+  behaviour. Reconstruction status: preserved (data is shipped content; the
+  loader is not modified).
