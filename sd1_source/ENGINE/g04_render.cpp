@@ -816,7 +816,7 @@ int ENGINE::FillSprite(int index, dword color)
             surface = m_renderSurface;
         else
             surface = (IDirectDrawSurface4 *)m_sprites[index];
-        surface->Blt(0, 0, 0, 0x1000400, &fx);
+        color = surface->Blt(0, 0, 0, 0x1000400, &fx);
     }
     return 0;
 }

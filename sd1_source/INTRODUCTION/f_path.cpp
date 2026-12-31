@@ -186,8 +186,7 @@ void LOCALIZED_PATH::ResolveAt(const char *app, char *source)
     }
     if (segmentResume)
         strcat(Destination, segmentResume);
-    if (source)
-        strcpy(source, Destination);
+    strcpy(source, Destination);
 }
 
 char *LOCALIZED_PATH::GetString(const char *app, const char *key)

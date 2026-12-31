@@ -4,6 +4,7 @@
 - **Функция / адрес:** `ENGINE::FillSprite`, `0x40b260`
 - **Совпадение:** 93.877551% (`reports/reccmp/ENGINE.json`)
 - **Вердикт:** НЕ TIE-BREAK
+- **Статус:** ИСПРАВЛЕНО (clean assignment; store оптимизирован VC6 `/Od /Og`, matching без изменения) — `color = surface->Blt(0, 0, 0, 0x1000400, &fx);`; store результата в by-value `color` (ref `0x40B2A7`) удалён оптимизатором, поэтому matching без изменения 93.877551%; остаток — отсутствующий `mov [esp+64h+arg_4], eax` и смещение `jge` (0x2d vs 0x29).
 - **Краткий итог:** В ref после `call dword ptr [ecx+14h]` есть запись результата Blt в слот параметра `color` (`mov [esp+64h+arg_4], eax`, 0x40B2A7); в нашем коде этой записи нет — отсутствует присваивание результата вызову Blt.
 - **Наш исходник:** `sd1_source/ENGINE/g04_render.cpp:807-822`
 - **Ref-доказательство:** `ref/rea/ida/ENGINE/asm/40B260.asm` — ref 0x40B2A4 `call dword ptr [ecx+14h]`; 0x40B2A7 `mov [esp+64h+arg_4], eax` — запись HRESULT в аргумент `color`; затем 0x40B2AB `xor eax,eax` и возврат 0. В recomp (0x40D0D0) сразу после call идёт `xor eax,eax`; единственный hunk содержит только сдвиг цели `jge` и пропуск этой `mov`.

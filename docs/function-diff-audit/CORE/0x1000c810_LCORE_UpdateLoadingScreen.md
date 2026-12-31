@@ -2,8 +2,9 @@
 
 - **Модуль:** CORE
 - **Функция / адрес:** `LCORE::UpdateLoadingScreen`, `0x1000c810`
-- **Совпадение:** 88.57% (`reports/reccmp/CORE.json`)
+- **Совпадение:** 88.571429% (`reports/reccmp/CORE.json`)
 - **Вердикт:** НЕ TIE-BREAK
+- **Статус:** фикс отложен: конфликт 0 регрессий / бинарный патч ref — исходник `sd1_source/CORE/i_save.cpp` возвращён к HEAD (baseline matching 88.571429% без просадки); лучшая чистая C-форма с потоком ref (убраны guard'ы, цикл перенесён после проверки типа, успешная ветка безусловна) даёт 55.208333% из-за frame 0x200 vs 0x208 и иной раскладки регистров (VC6 не генерирует 6 NOP/безусловные jmp ref `0x1000c84b–0x1000c850`, `0x1000c857`, `0x1000c8ed`); запись в `original-engine-bugs` не добавлена, нужно решение пользователя (принять просадку vs asm-исключение).
 - **Краткий итог:** В ref проверка длины после `GetLogicalDriveStringsA` заменена шестью NOP (0x1000c84b-0x1000c850), переход пропуска нулей — безусловным `jmp 0x1000c86a` (0x1000c857), а после `CreateFileA` — безусловный `jmp 0x1000c91b` (0x1000c8ed); recomp содержит условный `jle`, цикл пропуска нулей и условную проверку handle. Это структурное расхождение (следы правки ref), а не compiler codegen.
 - **Наш исходник:** `sd1_source/CORE/i_save.cpp:1150-1187`
 - **Ref-доказательство:** `ref/rea/ida/CORE/asm/1000C810.asm` (IDA size 317), байты `CORE.dll` подтверждают: 0x1000c843 `8b f0` (`mov esi,eax`); 0x1000c845 `3b f3` (`cmp esi,ebx`); 0x1000c847 `89 74 24 14` (`mov [esp+14h],esi`); 0x1000c84b-0x1000c850 `90 90 90 90 90 90` (шесть `nop`); 0x1000c851 `mov al,[esp+ebx+18h]`; 0x1000c855 `test al,al`; 0x1000c857 `eb 11` (`jmp short 0x1000c86a`, безусловно минуя 0x1000c859-0x1000c868); 0x1000c8ea `cmp esi,0FFFFFFFFh`; 0x1000c8ed `eb 2c` (`jmp short 0x1000c91b`, безусловно в успешную ветку); 0x1000c91b-0x1000c94c: `SetFrameFlags(4)` (+0x78), `m_cdPresent=1`, `CloseHandle`, `return 1`.

@@ -441,31 +441,13 @@ int SERVER::Init(HWND hwnd)
     }
     catch (char *text)
     {
-        if (text)
-        {
-            if (g_traceBuffer && g_traceLength > (int)strlen(text))
-                strcpy(g_traceBuffer, text);
-            else
-            {
-                if (g_traceBuffer)
-                {
-                    free(g_traceBuffer);
-                    g_traceBuffer = 0;
-                    g_traceLength = 0;
-                }
-                AppendTraceText(text);
-            }
-        }
-        if (g_traceBuffer && g_traceLength > (int)strlen("\n"))
-            strcpy(g_traceBuffer, "\n");
-        else
-            AppendTraceText("\n");
+        AppendErrorMessage(ViewAs<ENGINE_ERROR_STRING>(&g_traceBuffer), text);
+        AppendErrorMessage(ViewAs<ENGINE_ERROR_STRING>(&g_traceBuffer), "\n");
 
         WriteTraceLog(g_traceBuffer);
         if (m_config.systemMonitor)
         {
-            if (m_frameFlags != 1)
-                m_savedState = m_frameFlags;
+            m_savedState = m_frameFlags;
             m_movieApi.m_monitorPage = 0;
             m_frameFlags = 1;
             m_frameActive = 1;
@@ -475,28 +457,13 @@ int SERVER::Init(HWND hwnd)
     }
     catch (...)
     {
-        if (g_traceBuffer && g_traceLength > (int)strlen("SERVER::Init()"))
-            strcpy(g_traceBuffer, "SERVER::Init()");
-        else
-        {
-            if (g_traceBuffer)
-            {
-                free(g_traceBuffer);
-                g_traceBuffer = 0;
-                g_traceLength = 0;
-            }
-            AppendTraceText("SERVER::Init()");
-        }
-        if (g_traceBuffer && g_traceLength > (int)strlen("\n"))
-            strcpy(g_traceBuffer, "\n");
-        else
-            AppendTraceText("\n");
+        AppendErrorMessage(ViewAs<ENGINE_ERROR_STRING>(&g_traceBuffer), "SERVER::Init()");
+        AppendErrorMessage(ViewAs<ENGINE_ERROR_STRING>(&g_traceBuffer), "\n");
 
         WriteTraceLog(g_traceBuffer);
         if (m_config.systemMonitor)
         {
-            if (m_frameFlags != 1)
-                m_savedState = m_frameFlags;
+            m_savedState = m_frameFlags;
             m_movieApi.m_monitorPage = 0;
             m_frameFlags = 1;
             m_frameActive = 1;

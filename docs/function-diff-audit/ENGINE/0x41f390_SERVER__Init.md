@@ -2,8 +2,9 @@
 
 - **Модуль:** ENGINE
 - **Функция / адрес:** `SERVER::Init`, `0x41f390`
-- **Совпадение:** 69.033856% (`reports/reccmp/ENGINE.json`)
+- **Совпадение:** 91.838291% (`reports/reccmp/ENGINE.json`)
 - **Вердикт:** НЕ TIE-BREAK
+- **Статус:** ИСПРАВЛЕНО (2026-12-31) — catch-блоки переведены на безусловный inline `AppendErrorMessage` (`text` с проверкой внутри, `"\n"`, `"SERVER::Init()"`), в обоих handlers `m_savedState = m_frameFlags` безусловно; matching 69.033856% → 91.838291%, остаток — только codegen/раскладка и смещения переходов (5 hunks), поведенческих расхождений нет.
 - **Краткий итог:** В обоих catch-блоках исходник добавляет условную перезапись/освобождение trace-буфера вместо безусловного `AppendErrorMessage`, а также условно пишет `m_savedState` в отличие от безусловной записи в ref. Это меняет поведение обработчиков исключений.
 - **Наш исходник:** `sd1_source/ENGINE/g02_server.cpp:281-507`
 - **Ref-доказательство:** `ref/rea/ida/ENGINE/asm/41F390.asm` — ref catch(char*) 0x41F940–0x41FA85: если `text` != 0, inline `AppendErrorMessage(&g_traceBuffer, text)` (malloc/realloc/strcpy/strcat, 0x41F949–0x41F9E8), затем безусловно `AppendErrorMessage(&g_traceBuffer, "\n")` (0x41F9EA–0x41FA85); catch(...) 0x41FACE–0x41FC30: безусловно `AppendErrorMessage(...,"SERVER::Init()")` (0x41FAD4–0x41FB95), затем `AppendErrorMessage(...,"\n")` (0x41FB95–0x41FC30). В обоих handlers при `m_config.systemMonitor` ref пишет `m_savedState = m_frameFlags` без сравнения (0x41FA9B–0x41FABC, 0x41FC46–0x41FC6D). В ref нет сравнений `g_traceLength > strlen(...)` и нет `free`/`Append` в catch-пути.

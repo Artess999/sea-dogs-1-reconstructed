@@ -3824,3 +3824,10 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Reference: `ref/rea/ida/Binokular/asm/10001080.asm` `0x1000108a` stores `api`; `0x10001090 mov edi,[ecx]` with no test; `0x1000109f GetService`; `0x100010b5..0x100010b7` stores the service and immediately dereferences it; `0x100010c7 LoadTextureResource` result unchecked; `0x100010d1 mov eax,1`.
 - Effect: NULL API/service dereference, `INVALID_TEXTURE` ignored, `Init` always returns 1.
 - Reconstruction status: preserved verbatim to match `ref/`.
+
+### 389. `LOCALIZED_PATH::ResolveAt` copies to a NULL `source` (`INTRODUCTION`, `0x10005000`)
+
+- Source: `sd1_source/INTRODUCTION/f_path.cpp:189` (`LOCALIZED_PATH::ResolveAt`).
+- Reference: `ref/rea/ida/INTRODUCTION/asm/10005000.asm` `0x1000523b..0x10005262` computes the length of `Destination` and performs unconditional `mov edi,[esp+1014h+Source]; shr ecx,2; rep movsd; and ecx,3; rep movsb` with no `test`/`je` between `0x1000520f` and `0x1000523b`; `strcpy` into `Source` is unconditional.
+- Effect: when `source == 0` the original writes the resolved string to address 0 (`rep movsd`/`rep movsb` fault), crashing instead of silently skipping the copy.
+- Reconstruction status: preserved verbatim to match `ref/` (the reconstruction's extra `if (source)` guard was removed).

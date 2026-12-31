@@ -2,8 +2,9 @@
 
 - **Модуль:** INTRODUCTION
 - **Функция / адрес:** `LOCALIZED_PATH::ResolveAt`, `0x10005000`
-- **Совпадение:** 96.63% (`reports/reccmp/INTRODUCTION.json`)
+- **Совпадение:** 97.285068% (`reports/reccmp/INTRODUCTION.json`)
 - **Вердикт:** НЕ TIE-BREAK
+- **Статус:** ИСПРАВЛЕНО (2026-12-31) — удалён лишний guard `if (source)`, `strcpy(source, Destination)` безусловен (ref `0x1000523b..0x10005262`); matching 96.63% → 97.285068%; остаток — перестановка reload `segmentResume`/регистров и смещения переходов (2 hunks); поведение при `source == 0` сохранено, запись в `docs/original-engine-bugs.md` #389.
 - **Краткий итог:** Найдена лишняя защитная ветвь `if (source)` перед финальным `strcpy(source, Destination);` — её нет в ref; плюс codegen-перестановка reload `segmentResume` в цикле. Лишняя ветвь меняет поведение при `source == 0` (ref выполняет безусловное копирование `Destination -> Source` и при `source == 0` пишет в нулевой адрес на `rep movsd`/`rep movsb`; наш код молча пропускает запись).
 - **Наш исходник:** `sd1_source/INTRODUCTION/f_path.cpp:127-191`, конкретно `127-191` и строки `187-190`; лишний guard — `189` (`if (source)`).
 - **Ref-доказательство:** `ref/rea/ida/INTRODUCTION/asm/10005000.asm` — `0x10005000`–`0x1000500a`; `0x100050cb`–`0x100050fc` `GetPrivateProfileStringA`, `ResolveIni(ReturnedString)`, `ResolveAt(app, ReturnedString)`; `0x10005101`–`0x100051be` разворот `$`/`m_language` в `ReturnedString`; `0x100051c0`–`0x100051f3` `strcat(Destination, ReturnedString)`; `0x100051f5`–`0x10005202` `FindMarker(afterKey,"@")` и цикл; `0x10005208`–`0x1000520f` `if (segmentResume) strcat(Destination, segmentResume)`; `0x1000523b`–`0x10005262`: `lea edi, Destination`; `repne scasb` считает длину `Destination`; `0x10005251 mov edi,[esp+1014h+Source]`; `0x10005258 shr ecx,2`; `0x1000525b rep movsd`; `0x1000525f and ecx,3`; `0x10005262 rep movsb`. Между `0x1000520f` (`je` при нулевом `segmentResume`) и `0x1000523b` нет проверки `source`; между `0x1000523b` и `0x10005251` нет ни `test`, ни `je`.

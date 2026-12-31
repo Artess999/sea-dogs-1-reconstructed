@@ -641,7 +641,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
             stepVector = FLAG_DirScale(ribbonDir, segmentDistance);
             spinePoint = FLAG_PointSum(stepVector, originPoint);
             float phase = (float)vertexIndex * angleStep - baseAngle;
-            float waveSide = sin(phase) * lateralAmplitude * (float)vertexIndex * 0.1;
+            float waveSide = sin(phase) * lateralAmplitude * (float)vertexIndex * 0.1f;
             double waveUp = (double)vertexIndex * 0.1f * sin(phase + phase) * waveAmplitude;
             spinePoint = FLAG_PointSum(spinePoint, FLAG_DirScale(upDir, waveUp));
             edgePoint1 = FLAG_PointSum(spinePoint, widthHalf);
