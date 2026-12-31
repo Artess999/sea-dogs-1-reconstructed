@@ -227,6 +227,8 @@ int LAND_SECTOR::setzombie(long entity_id1, PLAYER *pl_ptr)
                         return entityId;
                     case LAND_POINT_STATIC_NPC:
                         spawnFlag = 0;
+                    case LAND_POINT_CROWD_LEGACY_1:
+                    case LAND_POINT_CROWD_LEGACY_2:
                     case LAND_POINT_CROWD_NPC:
                         if (m_msgB.type == PLAYER_LOCATION_TYPE_TOWNHALL)
                             spawnFlag = 0;

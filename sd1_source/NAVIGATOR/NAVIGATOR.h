@@ -74,8 +74,7 @@ class NAVIGATOR_WORLD_DATA : public WORLD_DATA
 {
 public:
     char m_statusText[0x100];
-    char m_musicNames[4][0x40];
-    byte unk_33A84[0x700];
+    char m_musicNames[32][0x40];
     int m_targetScanTimer;
     int m_targetsUpdateTimer;
     char m_mapName[0x40];

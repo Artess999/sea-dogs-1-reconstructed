@@ -5,8 +5,18 @@ Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 - `Implemented: 100.00% (97/97)`
 - `Accuracy: 96.35%`, `Progress: 96.35%`
 - `.text` accepted/analysis parity: `0x12520` bytes on both sides
-- `datacmp` 21 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
+- `datacmp` 22 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## OUR-BUG corrections (2026-12-31)
+
+Group-8 validation OUR-BUG fixes applied (minimal source changes, `ref/` oracle):
+
+1. `NAVIGATOR::Execute` (`e_entity.cpp`): boarding alignment threshold `0.82` -> `0.82f`, so the double comparison uses the reference `dbl_100141D8 = 0.8199999928474426` (`(double)0.82f`). Row `0x100048E0` rises 0.845371 -> 0.846389 (84.54% -> 84.64%); module Accuracy/Progress 96.345099% -> 96.346148% (reported 96.35%).
+2. `NAVIGATOR::DrawMap` (`h_mapui.cpp`): quad scale constant `1.273239544735163` -> `1.2732395447351628`, matching reference `dbl_100142D8` bit-for-bit (`83 c8 c9 6d 30 5f f4 3f`). No instruction-level row change (0.811075 stays); the constant-pool value now equals the reference.
+3. `NAVIGATOR_WORLD_DATA::m_musicNames` (`NAVIGATOR.h`): `char m_musicNames[4][0x40]` plus `byte unk_33A84[0x700]` replaced by `char m_musicNames[32][0x40]`; span/layout unchanged (`0x800`), matching the reference clamp `m_classCount <= 0x20` and `0x40` row stride. No row change; `PLANE` includes the header and was rebuilt with identical metrics.
+
+Verification after the fixes: `Implemented 100.00% (97/97)`, Accuracy/Progress 96.35% (96.346148%), `.text` parity `0x12520`, `datacmp` 0 issues, `verexp` empty, annotations lint clean; no row below baseline.
 
 ## Kept string globals
 
@@ -931,7 +941,7 @@ reset. Reference details recovered during the rewrite:
    `windDeltaAngle`). Restoring float locals removed the frame-pointer/8-byte
    aligned prologue and shrank the frame to `0x13c` (reference `0x140`).
 2. Quad math uses the reference constants (`0.69006699f`, `0.30292219f`,
-   `1.273239544735163`, `64.0f`, `7.0f`, `4.0f`, `0.94f`, `2.02f`,
+   `1.2732395447351628`, `64.0f`, `7.0f`, `4.0f`, `0.94f`, `2.02f`,
    `0.0635`, `800.0f`, `255.0f`) and writes `quadRect` fields directly.
    The first quad computes `quadHalfHeight = quadScale * quadScaleYNorm`
    before overwriting it with the scaled height; `drawMap` writes
@@ -1026,7 +1036,7 @@ recovered from the reference body:
    `Send_Message(3005)` dispatch is inside the
    `!abordageTriggered && proximity > dist && (flags & 4)` block, after the
    alignment check. Added the missing normalized target-direction dot check
-   `fabs(vec . targetDir) > 0.82`, with single-precision constants
+   `fabs(vec . targetDir) > 0.82f`, with single-precision constants
    (`0.00035714285f`, `0.00040000002f`, `0.0125f`, `0.14f`, `1.2f`) and
    float `boardingValue`/`enemyCrewPower`.
 4. Camera `dx`/`dz` declaration/order, the `int clear` FindPath2 results,

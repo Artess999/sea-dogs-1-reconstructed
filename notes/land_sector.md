@@ -105,7 +105,8 @@ Refinements made during matching:
   displaced offsets of the remaining locals (see the evidence section below);
   all code, branches, handlers, calls and data operations match exactly.
 - `setzombie` shares one outer location loop, separate inner second-index loop,
-  and reordered switch arms (5/6/7, 11/12, 2/3), with `entityClass`,
+  and reordered switch arms (5/6/7, 11/12, 2/3, 9/10 routed to the crowd arm
+  with 3), with `entityClass`,
   `spawnFlag`, `locationIndex`, `secondIndex` naming; residual is reference
   stack-slot order/frame `0x94` vs `0x8c` (including reference unaccessed
   slots). All switch cases, events and field stores match. The player
@@ -394,11 +395,18 @@ reference string names its synthetic locals (`idf`, `recordIndex`,
 
 ### `setzombie` (0x10003950) residue evidence
 
+GROUP-8 OUR-BUG LAND-BUG-01 fixed 2026-12-31: `LAND_POINT_CROWD_LEGACY_1` (9)
+and `LAND_POINT_CROWD_LEGACY_2` (10) now share the `CROWD_NPC` (3) switch arm,
+matching the reference jump table `00 01 04 02 02 02 04 01 01 03 03` (RVA
+`0x3fe4`) instead of falling to `default`; our analysis DLL jump table at RVA
+`0x3f78` now has the same bytes. The row stays at 0.909971 (91.00% reported)
+because reccmp compares instructions, not jump-table data; no new residue.
+
 REA IDA/Ghidra (`ref/rea/*/land_sector/asm/10003950.asm` and
 `pseudocode/functions/10003950.c`, plus the raw reference bytes
 `0x10003950..0x10003fcf`) confirm the complete reference body: the
 `CheckModelType` call, both player-location scans, the main location/switch
-scan (cases 2, 3, 5/6/7, 11/12), the second-index loop, and both catch
+scan (cases 2, 3/9/10, 5/6/7, 11/12), the second-index loop, and both catch
 funclets. Every reccmp diff hunk is a stack-frame displacement or the
 jump-table block whose relative addresses follow from it; no statement,
 branch, handler, event or field store is missing. reccmp: 91.22% with frame

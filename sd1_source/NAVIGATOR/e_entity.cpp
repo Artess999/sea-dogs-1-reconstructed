@@ -795,7 +795,7 @@ long NAVIGATOR::Execute(dword delta)
                                     vec[2] = forward.z / length;
                                     if (diffX * diffX + diffZ * diffZ < 0.039999999f
                                         && fabs(vec[0] * targetDir.x + vec[1] * targetDir.y + vec[2] * targetDir.z)
-                                               > 0.82)
+                                               > 0.82f)
                                     {
                                         m_ui.m_targetMode = NAV_TARGET_MODE_BOARDING;
                                         m_ui.m_selectedTargetShip = ((PLAYER *)ship->m_owner);

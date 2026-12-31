@@ -761,7 +761,7 @@ int NAVIGATOR::DrawMap()
             scaleXExtent = (float)(clampedScaleX + 0.7853981633974483);
 
             mapScaleX = m_map.m_mapScaleFactor * 0.69006699f;
-            quadScale = m_ui.m_uiScale / m_ui.m_zoom * 1.273239544735163;
+            quadScale = m_ui.m_uiScale / m_ui.m_zoom * 1.2732395447351628;
             quadHalfHeight = m_map.m_mapScaleFactor * 0.30292219f / m_world.m_worldScale;
             double compassCenterY = (double)m_map.m_compassCenterY;
             mapScaleXNorm = mapScaleX / m_world.m_worldScale;
