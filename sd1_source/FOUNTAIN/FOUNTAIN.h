@@ -15,6 +15,10 @@
 #include "sea_entity.h"
 #include "coordinator.h"
 
+#define FOUNTAIN_TEMPLATE_VERTEX_COUNT 25
+#define FOUNTAIN_TEXGROUP_COUNT 3
+#define FOUNTAIN_TRIANGLE_COUNT 16
+
 enum FOUNTAIN_CAPACITY
 {
     FOUNTAIN_INITIAL_PARTICLES = 64,

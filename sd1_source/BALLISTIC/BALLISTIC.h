@@ -10,6 +10,9 @@
 #include "service.h"
 #include "engine_views.h"
 
+#define BALLISTIC_TRAIL_POINT_COUNT 4
+#define BALLISTIC_CLOUD_RECORD_COUNT 4
+
 enum BALLISTIC_CANNON_TYPE
 {
     BALLISTIC_CANNON_TYPE_CANNONBALL = 1852727619,

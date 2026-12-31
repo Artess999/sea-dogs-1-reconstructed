@@ -8,9 +8,11 @@
 #include <math.h>
 #include "g05_gdi.h"
 
+#define ENGINE_FONT_RENDER_STATE_COUNT 3
+
 ENGINE_FONT_DATA *ENGINE_FONT_MANAGER::GetFont(int index)
 {
-    if (index < 0 || index >= (int)(sizeof(m_fonts) / sizeof(m_fonts[0])))
+    if (index < 0 || index >= (int)(ENGINE_FONT_CAPACITY))
         return 0;
     return m_fonts[index];
 }
@@ -22,7 +24,7 @@ int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
     if (!fileName)
         return INVALID_FONT;
 
-    for (int i = 0; i < (int)(sizeof(m_fonts) / sizeof(m_fonts[0])); ++i)
+    for (int i = 0; i < (int)(ENGINE_FONT_CAPACITY); ++i)
     {
         if (m_fonts[i] && strcmp(m_fonts[i]->m_fontName, name) == 0)
         {
@@ -32,12 +34,12 @@ int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
     }
 
     int slot;
-    for (slot = 0; slot < (int)(sizeof(m_fonts) / sizeof(m_fonts[0])); ++slot)
+    for (slot = 0; slot < (int)(ENGINE_FONT_CAPACITY); ++slot)
     {
         if (!m_fonts[slot])
             break;
     }
-    if (slot >= (int)(sizeof(m_fonts) / sizeof(m_fonts[0])))
+    if (slot >= (int)(ENGINE_FONT_CAPACITY))
         return INVALID_FONT;
 
     m_fonts[slot] = new ENGINE_FONT_DATA;
@@ -96,7 +98,7 @@ int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
 
 int ENGINE_FONT_MANAGER::DrawGlyphQuad(int fontIndex, float *position, unsigned char ch)
 {
-    if (fontIndex < 0 || fontIndex >= (int)(sizeof(m_fonts) / sizeof(m_fonts[0])))
+    if (fontIndex < 0 || fontIndex >= (int)(ENGINE_FONT_CAPACITY))
         return 0;
     ENGINE_FONT_DATA *font = m_fonts[fontIndex];
     if (!font)
@@ -187,7 +189,7 @@ int ENGINE_FONT_MANAGER::DrawGlyphQuad(int fontIndex, float *position, unsigned 
 
 int ENGINE_FONT_MANAGER::MeasureWord(int fontIndex, const char *text)
 {
-    if (fontIndex < 0 || fontIndex >= (int)(sizeof(m_fonts) / sizeof(m_fonts[0])))
+    if (fontIndex < 0 || fontIndex >= (int)(ENGINE_FONT_CAPACITY))
         return 0;
     if (!m_fonts[fontIndex])
         return 0;
@@ -218,7 +220,7 @@ int ENGINE_FONT_MANAGER::MeasureWord(int fontIndex, const char *text)
 
 int ENGINE_FONT_MANAGER::MeasureText(int fontIndex, const char *text)
 {
-    if (fontIndex < 0 || fontIndex >= (int)(sizeof(m_fonts) / sizeof(m_fonts[0])))
+    if (fontIndex < 0 || fontIndex >= (int)(ENGINE_FONT_CAPACITY))
         return 0;
     if (!m_fonts[fontIndex])
         return 0;
@@ -243,7 +245,7 @@ int ENGINE_FONT_MANAGER::MeasureText(int fontIndex, const char *text)
 
 void ENGINE_FONT_MANAGER::DrawText(int fontIndex, float *rect, const char *text, int flags)
 {
-    if (fontIndex < 0 || fontIndex >= (int)(sizeof(m_fonts) / sizeof(m_fonts[0])))
+    if (fontIndex < 0 || fontIndex >= (int)(ENGINE_FONT_CAPACITY))
         return;
     if (!m_fonts[fontIndex])
         return;
@@ -267,9 +269,9 @@ void ENGINE_FONT_MANAGER::DrawText(int fontIndex, float *rect, const char *text,
         dword oldValues[3];
         float pos[4];
         int i;
-        for (i = 0; i < (int)(sizeof(states) / sizeof(states[0])); ++i)
+        for (i = 0; i < (int)(ENGINE_FONT_RENDER_STATE_COUNT); ++i)
             results[i] = lpContext->GetRenderState(states[i], &oldValues[i]);
-        for (i = 0; i < (int)(sizeof(states) / sizeof(states[0])); ++i)
+        for (i = 0; i < (int)(ENGINE_FONT_RENDER_STATE_COUNT); ++i)
             lpContext->SetRenderState(states[i], (dword)values[i]);
 
         float x = rect[0];
@@ -284,7 +286,7 @@ void ENGINE_FONT_MANAGER::DrawText(int fontIndex, float *rect, const char *text,
             ++pixelCursor;
         }
 
-        for (i = 0; i < (int)(sizeof(states) / sizeof(states[0])); ++i)
+        for (i = 0; i < (int)(ENGINE_FONT_RENDER_STATE_COUNT); ++i)
         {
             if (!results[i])
                 lpContext->SetRenderState(states[i], oldValues[i]);
@@ -296,7 +298,7 @@ int ENGINE_FONT_MANAGER::WrapText(int fontIndex, void **lineStarts, const char *
 {
     *lineStarts = m_lineStarts;
 
-    if (fontIndex < 0 || fontIndex >= (int)(sizeof(m_fonts) / sizeof(m_fonts[0])))
+    if (fontIndex < 0 || fontIndex >= (int)(ENGINE_FONT_CAPACITY))
         return 0;
     if (!m_fonts[fontIndex])
         return 0;
@@ -315,7 +317,7 @@ int ENGINE_FONT_MANAGER::WrapText(int fontIndex, void **lineStarts, const char *
             {
                 ++lineCount;
                 *out++ = charIndex;
-                if (lineCount >= (int)(sizeof(m_lineStarts) / sizeof(m_lineStarts[0])))
+                if (lineCount >= (int)(ENGINE_FONT_LINE_START_CAPACITY))
                     return 0;
                 lineX = lineOrigin;
             }

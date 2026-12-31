@@ -32,7 +32,7 @@ BOOL XWINDOWS::Init(void *api)
     m_visible = 1;
     m_api->SetWatcher(1, m_id, 0);
 
-    for (int i = 0; i < (int)(sizeof(m_items) / sizeof(m_items[0])); ++i)
+    for (int i = 0; i < (int)(XWINDOWS_ITEM_CAPACITY); ++i)
     {
         m_map[i] = -1;
         m_items[i] = 0;
@@ -89,10 +89,10 @@ long XWINDOWS::ProcessMessage(LPBYTE pData)
             int slot = 0;
             long newItemIndex = m_count;
 
-            if (newItemIndex >= (int)(sizeof(m_items) / sizeof(m_items[0])))
+            if (newItemIndex >= (int)(XWINDOWS_ITEM_CAPACITY))
                 return -1;
 
-            while (slot < (int)(sizeof(m_map) / sizeof(m_map[0])))
+            while (slot < (int)(XWINDOWS_MAP_CELL_CAPACITY))
             {
                 if (m_map[slot] == -1)
                     goto found;
@@ -115,11 +115,11 @@ found:
         }
 
         default:
-            if (m_count > 0 && (long)head.command >= 0 && (long)head.command < (int)(sizeof(m_map) / sizeof(m_map[0])))
+            if (m_count > 0 && (long)head.command >= 0 && (long)head.command < (int)(XWINDOWS_MAP_CELL_CAPACITY))
             {
                 int index = m_map[head.command];
 
-                if (index >= 0 && index < (int)(sizeof(m_items) / sizeof(m_items[0])))
+                if (index >= 0 && index < (int)(XWINDOWS_ITEM_CAPACITY))
                 {
                     XW_WIDGET *item = m_items[index];
 
@@ -144,12 +144,12 @@ dword XWINDOWS::RemoveItem(long id)
     if (m_count <= 0)
         return 0;
 
-    if (id < 0 || id >= (int)(sizeof(m_map) / sizeof(m_map[0])))
+    if (id < 0 || id >= (int)(XWINDOWS_MAP_CELL_CAPACITY))
         return 0;
 
     int index = m_map[id];
 
-    if (index < 0 || index >= (int)(sizeof(m_items) / sizeof(m_items[0])))
+    if (index < 0 || index >= (int)(XWINDOWS_ITEM_CAPACITY))
         return 0;
 
     XW_WIDGET *item = m_items[index];
@@ -181,10 +181,10 @@ dword XWINDOWS::MoveItem(long id)
     int index = 0;
     bool valid = false;
 
-    if (m_count > 0 && id >= 0 && id < (int)(sizeof(m_map) / sizeof(m_map[0])))
+    if (m_count > 0 && id >= 0 && id < (int)(XWINDOWS_MAP_CELL_CAPACITY))
     {
         index = m_map[id];
-        valid = index >= 0 && index < (int)(sizeof(m_items) / sizeof(m_items[0]));
+        valid = index >= 0 && index < (int)(XWINDOWS_ITEM_CAPACITY);
     }
 
     if (!valid)
@@ -211,7 +211,7 @@ XW_WIDGET *XWINDOWS::CreateWidget(const char *name)
 {
     int found = -1;
 
-    for (int i = 0; i < 2; ++i)
+    for (int i = 0; i < XWINDOWS_WIDGET_TYPE_COUNT; ++i)
     {
         if (strcmp(name, g_widgetNames[i]) == 0)
             found = i;

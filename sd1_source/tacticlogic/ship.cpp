@@ -64,7 +64,7 @@ int PLAYER::AddLink(PLAYER *other)
             break;
         ++linkIndex;
         ++linkSlot;
-        if (linkIndex >= 8)
+        if (linkIndex >= PLAYER_CHILD_CAPACITY)
             return 2;
     }
     PLAYER *previousOwner = other->m_parent;
@@ -73,7 +73,7 @@ int PLAYER::AddLink(PLAYER *other)
     {
         int oldIndex = 1;
         PLAYER **oldSlot = &previousOwner->m_children[1];
-        while (oldIndex < 8)
+        while (oldIndex < PLAYER_CHILD_CAPACITY)
         {
             if (*oldSlot == other)
                 goto found;
@@ -82,10 +82,10 @@ int PLAYER::AddLink(PLAYER *other)
         }
         goto done;
 found:
-        if (oldIndex < 7)
+        if (oldIndex < PLAYER_CHILD_CAPACITY - 1)
         {
             PLAYER **shiftSlot = &previousOwner->m_children[oldIndex];
-            int remaining = 7 - oldIndex;
+            int remaining = PLAYER_CHILD_CAPACITY - 1 - oldIndex;
             do
             {
                 *shiftSlot = shiftSlot[1];
@@ -93,7 +93,7 @@ found:
                 --remaining;
             } while (remaining);
         }
-        previousOwner->m_children[7] = 0;
+        previousOwner->m_children[PLAYER_CHILD_CAPACITY - 1] = 0;
     }
     else
     {

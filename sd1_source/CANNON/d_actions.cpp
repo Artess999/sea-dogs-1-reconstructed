@@ -250,9 +250,9 @@ dword CANNON::AddCannon(CVECTOR v1, CVECTOR v2, long direction, long wtype, floa
 {
     try
     {
-        if (m_cannonCount >= 128)
+        if (m_cannonCount >= CANNON_GUN_COUNT)
             return 0;
-        if (direction < 0 || direction >= 5)
+        if (direction < 0 || direction >= CANNON_BORT_COUNT)
             direction = 0;
         m_guns[m_cannonCount].m_localPosition = v1;
         m_guns[m_cannonCount].m_localRotation = v2;
@@ -307,7 +307,7 @@ int CANNON::Add_Object(long id)
         CANNON_ENTITY *cannonEntity = (CANNON_ENTITY *)m_api->GetEntity((dword)id);
         if (!cannonEntity)
             return 0;
-        if (m_targetCount >= 256)
+        if (m_targetCount >= CANNON_TARGET_CAPACITY)
             return 0;
         for (int i = 0; i < m_targetCount; ++i)
         {
@@ -382,7 +382,7 @@ void CANNON::UnloadCannons()
         int slotIndex;
         if (m_bortsLoaded)
         {
-            for (slotIndex = 0; slotIndex < (int)(sizeof(m_borts) / sizeof(m_borts[0])); ++slotIndex)
+            for (slotIndex = 0; slotIndex < (int)(CANNON_BORT_COUNT); ++slotIndex)
             {
                 if (m_preserveReload)
                 {
@@ -414,7 +414,7 @@ void CANNON::UnloadCannons()
                 m_ship->AddItem(item, 1);
             m_guns[slotIndex].m_active = 0;
         }
-        for (slotIndex = 0; slotIndex < (int)(sizeof(m_borts) / sizeof(m_borts[0])); ++slotIndex)
+        for (slotIndex = 0; slotIndex < (int)(CANNON_BORT_COUNT); ++slotIndex)
             m_borts[slotIndex].m_reloadTimer = (int)((float)m_borts[slotIndex].m_reloadTime - m_reloadReduction);
     }
     catch (int exceptionCode)
@@ -472,7 +472,7 @@ int CANNON::isFriend(long id)
             return 0;
         if (vessel == m_flagship)
             return 1;
-        for (int i = 1; i < (int)(sizeof(m_flagship->m_children) / sizeof(m_flagship->m_children[0])); ++i)
+        for (int i = 1; i < (int)(PLAYER_CHILD_CAPACITY); ++i)
         {
             if (vessel == m_flagship->m_children[i])
                 return 1;
@@ -803,7 +803,7 @@ long CANNON::ProcessMessage(dword iMsg, dword wParam, dword lParam)
             case 4:
             {
                 int i;
-                for (i = 0; i < (int)(sizeof(m_borts) / sizeof(m_borts[0])); i++)
+                for (i = 0; i < (int)(CANNON_BORT_COUNT); i++)
                 {
                     m_borts[i].m_targetDistance = 100000.0f;
                 }
@@ -847,29 +847,29 @@ void CANNON::AddLight(float x, float y, float z, float vx, float vy, float vz, f
         int j = 0;
         int best = 0x7fffffff;
         int index = -1;
-        while (j < (int)(sizeof(m_lights) / sizeof(m_lights[0])))
+        while (j < (int)(CANNON_LIGHT_COUNT))
         {
             if (LightTimer(m_lights[j]) < 0)
             {
                 index = j;
-                for (j = 0; j < (int)(sizeof(m_lights) / sizeof(m_lights[0])); j++)
+                for (j = 0; j < (int)(CANNON_LIGHT_COUNT); j++)
                 {
                     if (LightDist(m_lights[j], x, y, z) < ((m_lights[j].m_angle != angle) ? 0.1f : 0.3f))
                         break;
                 }
-                if (j < 4)
+                if (j < (int)(CANNON_LIGHT_COUNT))
                     index = -1;
                 break;
             }
             else if (LightTimer(m_lights[j]) < best)
             {
                 int saved = j;
-                for (j = 0; j < (int)(sizeof(m_lights) / sizeof(m_lights[0])); j++)
+                for (j = 0; j < (int)(CANNON_LIGHT_COUNT); j++)
                 {
                     if (LightDist(m_lights[j], x, y, z) < ((m_lights[j].m_angle != angle) ? 0.1f : 0.3f))
                         break;
                 }
-                if (j == 4)
+                if (j == CANNON_LIGHT_COUNT)
                 {
                     best = (int)m_flagship;
                     index = saved;

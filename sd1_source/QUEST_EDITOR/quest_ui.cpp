@@ -23,7 +23,7 @@ int QUEST_EDITOR::BuildMenu()
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_hmenu, -1, "s", strlen(g_textBuffer) + 1,
                                   g_textBuffer);
 
-    for (int menuIndex = 0; menuIndex < 4; ++menuIndex)
+    for (int menuIndex = 0; menuIndex < QUEST_EDITOR_MENU_COUNT; ++menuIndex)
     {
         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_hmenu, -1, "s",
                                       strlen(g_menuStrings[menuIndex]) + 1, g_menuStrings[menuIndex]);
@@ -187,7 +187,7 @@ int QUEST_EDITOR::BuildQuestTypes()
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 
     dword addResult = 0;
-    for (int typeIndex = 0; typeIndex < (int)(sizeof(g_questTypes) / sizeof(g_questTypes[0])); ++typeIndex)
+    for (int typeIndex = 0; typeIndex < (int)(QUEST_EDITOR_CONDITION_COUNT); ++typeIndex)
     {
         addResult = (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s",
                                                   strlen(g_questTypes[typeIndex]) + 1, g_questTypes[typeIndex]);
@@ -208,7 +208,7 @@ int QUEST_EDITOR::BuildObjects()
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("Object") + 1, "Object");
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 
-    for (int typeIndex = 0; typeIndex < (int)(sizeof(g_types) / sizeof(g_types[0])); ++typeIndex)
+    for (int typeIndex = 0; typeIndex < (int)(QUEST_EDITOR_QUEST_TYPE_COUNT); ++typeIndex)
     {
         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s",
                                       strlen(g_types[typeIndex].name) + 1, g_types[typeIndex].name);
@@ -466,7 +466,7 @@ int QUEST_EDITOR::BuildRanks()
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 
     char rankText[256];
-    for (int rankIndex = 0; rankIndex < (int)(sizeof(g_ranks) / sizeof(g_ranks[0])); ++rankIndex)
+    for (int rankIndex = 0; rankIndex < (int)(QUEST_EDITOR_RANK_COUNT); ++rankIndex)
     {
         wsprintfA(rankText, "%s", g_ranks[rankIndex]);
         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s", strlen(rankText) + 1,

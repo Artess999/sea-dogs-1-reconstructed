@@ -26,7 +26,7 @@ ENGINE_RENDER_CACHE::ENGINE_RENDER_CACHE()
     m_targetLayer = -2;
 
     memset(m_entries, 0, sizeof(m_entries));
-    for (int i = 0; i < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++i)
+    for (int i = 0; i < (int)(ENGINE_RENDER_CACHE_COLOR_COUNT); ++i)
         m_entries[i].SetHandle(-1);
     m_colorCount = 0;
 }
@@ -85,7 +85,7 @@ int ENGINE_RENDER_CACHE::Load(const void *fontData)
 int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsigned char blue, unsigned char fallbackRed,
                                   unsigned char fallbackGreen, unsigned char fallbackBlue)
 {
-    if (m_colorCount >= 4)
+    if (m_colorCount >= ENGINE_RENDER_CACHE_COLOR_COUNT)
         return -1;
 
     int size[4];

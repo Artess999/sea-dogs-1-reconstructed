@@ -11,6 +11,10 @@
 #include "vapi.h"
 #include "service.h"
 
+#define DEMOLOGIC_SHIP_COUNT 32
+#define DEMOLOGIC_ISLAND_ID_COUNT 16
+#define DEMOLOGIC_MODEL_ID_COUNT 32
+
 #define DEMOLOGIC_RECORD_NAME_CAPACITY 0x40
 
 enum DEMO_RECORD_TYPE

@@ -15,6 +15,8 @@
 #include "engine_views.h"
 #include "player_types.h"
 
+#define CINEMA_FRAME_COUNT 32
+
 #define CINEMA_MODEL_RECORD_PATH_CAPACITY 0x40
 #define CINEMA_AUDIO_RECORD_FILE_CAPACITY 0x20
 #define CINEMA_CREATE_FLAG_PAYLOAD_NAME_CAPACITY 0x20

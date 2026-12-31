@@ -18,7 +18,7 @@ void SQUAD_CONTROL::ADD_sco(long engine_id)
         GAME_ENTITY *shipEntity = (GAME_ENTITY *)m_api->GetEntity(engine_id);
         if (shipEntity)
             shipServiceId = shipEntity->m_serviceId;
-        if (m_shipCount >= 256)
+        if (m_shipCount >= SQC_ENTRY_CAPACITY)
             return;
         m_entries[m_shipCount].m_shipId = engine_id;
         m_entries[m_shipCount].m_ship = 0;

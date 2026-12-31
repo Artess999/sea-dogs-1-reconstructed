@@ -9,6 +9,8 @@
 #include "vapi.h"
 #include "service.h"
 
+#define FIRE_PARTICLE_COUNT 50
+
 struct FIRE_PARTICLE
 {
     CVECTOR pos;

@@ -7,7 +7,7 @@
 void __fastcall MapRegisterApi2D(API2D *api2d)
 {
     g_blitApi2d = api2d;
-    for (int i = 0; i < (int)(sizeof(g_surfaceHandles) / sizeof(g_surfaceHandles[0])); ++i)
+    for (int i = 0; i < (int)(UI_SURFACE_CAPACITY); ++i)
         g_surfaceHandles[i] = -1234;
 }
 

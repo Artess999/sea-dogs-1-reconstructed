@@ -49,11 +49,11 @@ int PLAYER::GetSkill(int skillIndex)
 {
     if (skillIndex == 9)
         return m_block.m_level;
-    if (skillIndex < 0 || skillIndex >= 9)
+    if (skillIndex < 0 || skillIndex >= PLAYER_STATS_COUNT)
         return 1;
 
     dword sum = m_block.m_stats[skillIndex];
-    for (int i = 0; i < 6; ++i)
+    for (int i = 0; i < PLAYER_SLOT_CAPACITY; ++i)
     {
         PLAYER *linkedFort = m_slotBlock.m_slots[i];
         if (linkedFort)

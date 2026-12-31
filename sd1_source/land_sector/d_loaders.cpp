@@ -518,7 +518,7 @@ int LAND_SECTOR::LoadLocatinFile(char *name)
         }
 
         int loopIndex = 0;
-        while (loopIndex < (int)(sizeof(m_locations) / sizeof(m_locations[0])))
+        while (loopIndex < (int)(LAND_SECTOR_LOCATION_COUNT))
         {
             m_locations[loopIndex].player = 0;
             ++loopIndex;
@@ -724,7 +724,7 @@ long LAND_SECTOR::CalculateVirtualWeight(PLAYER *p)
         long totalWeight = 0;
         if (!p)
             return 0;
-        for (int itemIndex = 0; itemIndex < (int)(sizeof(m_weights) / sizeof(m_weights[0])); ++itemIndex)
+        for (int itemIndex = 0; itemIndex < (int)(LAND_SECTOR_WEIGHT_COUNT); ++itemIndex)
         {
             if (m_types[itemIndex] != GOODS_TYPE_AMMUNITION)
             {

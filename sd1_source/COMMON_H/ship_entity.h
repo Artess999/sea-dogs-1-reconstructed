@@ -7,6 +7,10 @@
 #include "game_entity.h"
 #include "idf_reader.h"
 
+#define SHIP_WAVE_SAMPLE_COUNT 20
+
+#define SHIP_TAIL_ITEM_COUNT 32
+
 #define SHIP_GOODS_COUNT 128
 #define SHIP_GOODS_NAME_CAPACITY 128
 #define SHIP_STATE_ENEMY_NAME_CAPACITY 0x20

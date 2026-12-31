@@ -147,7 +147,7 @@ int CEdit::Layout(int mode, const char *text, int widthLimit)
         (outLine + 1)->start = scan;
         ++lineIndex;
         ++outLine;
-        if (!*scan || lineIndex >= 511)
+        if (!*scan || lineIndex >= UI_EDIT_LINE_CAPACITY - 1)
             return lineIndex;
     }
 }

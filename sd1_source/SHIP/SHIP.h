@@ -30,6 +30,11 @@
 #include "ship_entity.h"
 #include "game_codes.h"
 
+#define SHIP_HULL_CORNER_COUNT 4
+
+#define SHIP_GOODS_INDEX_COUNT 13
+#define SHIP_FIRE_RANGE_TIER_COUNT 4
+
 #define SHIP_DEF_NAME_CAPACITY 0x100
 #define SHIP_DEF_ERROR_CAPACITY 256
 

@@ -172,8 +172,7 @@ unsigned int CSOUND::PlaySoundByName(const char *name, int position, int flags)
                 {
                     if (!AllocateStreamBuffer())
                         return (unsigned int)-100;
-                    for (int sub = 0; sub < (int)(sizeof(m_sounds[0].m_buffers) / sizeof(m_sounds[0].m_buffers[0]));
-                         ++sub)
+                    for (int sub = 0; sub < (int)(ENGINE_SOUND_BUFFER_COUNT); ++sub)
                     {
                         IDirectSoundBuffer *soundBuffer = m_sounds[m_currentSound].m_buffers[sub];
                         if (soundBuffer)
@@ -199,8 +198,7 @@ unsigned int CSOUND::PlaySoundByName(const char *name, int position, int flags)
         ++soundIndex;
     }
 
-    if (m_currentSound < 0 || m_currentSub < 0
-        || m_currentSub >= (int)(sizeof(m_sounds[0].m_buffers) / sizeof(m_sounds[0].m_buffers[0])))
+    if (m_currentSound < 0 || m_currentSub < 0 || m_currentSub >= (int)(ENGINE_SOUND_BUFFER_COUNT))
         return (unsigned int)-100;
 
     int id = m_currentSound + (m_currentSub << 16);
@@ -229,7 +227,7 @@ unsigned int CSOUND::PlaySoundByName(const char *name, int position, int flags)
 int CSOUND::AllocateStreamBuffer()
 {
     int bufferIndex = 0;
-    for (; bufferIndex < (int)(sizeof(m_sounds[0].m_buffers) / sizeof(m_sounds[0].m_buffers[0])); ++bufferIndex)
+    for (; bufferIndex < (int)(ENGINE_SOUND_BUFFER_COUNT); ++bufferIndex)
     {
         IDirectSoundBuffer *soundBuffer = m_sounds[m_currentSound].m_buffers[bufferIndex];
         if (!soundBuffer)
@@ -258,8 +256,8 @@ char CSOUND::ControlSound(unsigned int id, char start)
     {
         int soundIdx = id & 0xFFFF;
         int sub = (int)id >> 16;
-        if (soundIdx >= 0 && soundIdx < (int)(sizeof(m_sounds) / sizeof(m_sounds[0])) && sub >= 0
-            && sub < (int)(sizeof(m_sounds[0].m_buffers) / sizeof(m_sounds[0].m_buffers[0])))
+        if (soundIdx >= 0 && soundIdx < (int)(ENGINE_SOUND_CAPACITY) && sub >= 0
+            && sub < (int)(ENGINE_SOUND_BUFFER_COUNT))
         {
             if (start && m_sounds[soundIdx].m_buffers[sub])
                 return (char)m_sounds[soundIdx].m_buffers[sub]->Play(0, 0, 0);
@@ -268,10 +266,9 @@ char CSOUND::ControlSound(unsigned int id, char start)
         }
         else if (id == SOUND_ID_ALL)
         {
-            for (int i = 0; i < (int)(sizeof(m_sounds) / sizeof(m_sounds[0])); ++i)
+            for (int i = 0; i < (int)(ENGINE_SOUND_CAPACITY); ++i)
             {
-                for (int subIdx = 0; subIdx < (int)(sizeof(m_sounds[0].m_buffers) / sizeof(m_sounds[0].m_buffers[0]));
-                     ++subIdx)
+                for (int subIdx = 0; subIdx < (int)(ENGINE_SOUND_BUFFER_COUNT); ++subIdx)
                 {
                     IDirectSoundBuffer *soundBuffer = m_sounds[i].m_buffers[subIdx];
                     if (soundBuffer)
@@ -289,8 +286,7 @@ void CSOUND::ReleaseSound(unsigned int id)
 
     int soundIdx = id & 0xFFFF;
     int sub = (int)id >> 16;
-    if (soundIdx >= 0 && soundIdx < (int)(sizeof(m_sounds) / sizeof(m_sounds[0])) && sub >= 0
-        && sub < (int)(sizeof(m_sounds[0].m_buffers) / sizeof(m_sounds[0].m_buffers[0])))
+    if (soundIdx >= 0 && soundIdx < (int)(ENGINE_SOUND_CAPACITY) && sub >= 0 && sub < (int)(ENGINE_SOUND_BUFFER_COUNT))
     {
         if (m_sounds[soundIdx].m_buffers[sub])
         {
@@ -305,10 +301,9 @@ void CSOUND::ReleaseSound(unsigned int id)
     }
     else if (id == SOUND_ID_ALL)
     {
-        for (int i = 0; i < (int)(sizeof(m_sounds) / sizeof(m_sounds[0])); ++i)
+        for (int i = 0; i < (int)(ENGINE_SOUND_CAPACITY); ++i)
         {
-            for (int subIdx = 0; subIdx < (int)(sizeof(m_sounds[0].m_buffers) / sizeof(m_sounds[0].m_buffers[0]));
-                 ++subIdx)
+            for (int subIdx = 0; subIdx < (int)(ENGINE_SOUND_BUFFER_COUNT); ++subIdx)
             {
                 if (m_sounds[i].m_buffers[subIdx])
                 {
@@ -331,11 +326,11 @@ dword CSOUND::StopAllVoices()
     if (result != 0)
     {
         SOUND_ENTRY *sound = m_sounds;
-        int soundCount = (int)(sizeof(m_sounds) / sizeof(m_sounds[0]));
+        int soundCount = (int)(ENGINE_SOUND_CAPACITY);
         do
         {
             IDirectSoundBuffer **buffers = sound->m_buffers;
-            int subCount = (int)(sizeof(m_sounds[0].m_buffers) / sizeof(m_sounds[0].m_buffers[0]));
+            int subCount = (int)(ENGINE_SOUND_BUFFER_COUNT);
             do
             {
                 if (*buffers)
@@ -367,8 +362,7 @@ int CSOUND::SetSoundParam(unsigned int id, int type, int value)
     {
         soundIdx = id & 0xFFFF;
         sub = (int)id >> 16;
-        if (soundIdx >= (int)(sizeof(m_sounds) / sizeof(m_sounds[0]))
-            || sub >= (int)(sizeof(m_sounds[0].m_buffers) / sizeof(m_sounds[0].m_buffers[0]))
+        if (soundIdx >= (int)(ENGINE_SOUND_CAPACITY) || sub >= (int)(ENGINE_SOUND_BUFFER_COUNT)
             || !m_sounds[soundIdx].m_buffers[sub])
             return 0;
     }
@@ -491,9 +485,9 @@ dword CSOUND::Execute(dword deltaTime)
         m_activeBuffers = 0;
         m_activePrimary = 0;
         m_timeAccum = 0;
-        for (int i = 0; i < (int)(sizeof(m_sounds) / sizeof(m_sounds[0])); ++i)
+        for (int i = 0; i < (int)(ENGINE_SOUND_CAPACITY); ++i)
         {
-            for (int sub = (int)(sizeof(m_sounds[0].m_buffers) / sizeof(m_sounds[0].m_buffers[0])) - 1; sub >= 0; --sub)
+            for (int sub = (int)(ENGINE_SOUND_BUFFER_COUNT)-1; sub >= 0; --sub)
             {
                 if (!m_sounds[i].m_buffers[sub])
                     continue;
@@ -526,7 +520,7 @@ dword CSOUND::Execute(dword deltaTime)
         {
             for (i = 0; i < m_soundCount; ++i)
             {
-                for (int sub = 0; sub < (int)(sizeof(m_sounds[0].m_buffers) / sizeof(m_sounds[0].m_buffers[0])); ++sub)
+                for (int sub = 0; sub < (int)(ENGINE_SOUND_BUFFER_COUNT); ++sub)
                 {
                     if (m_sounds[i].m_buffers[sub])
                         m_sounds[i].m_buffers[sub]->Stop();
@@ -542,7 +536,7 @@ dword CSOUND::Execute(dword deltaTime)
         {
             for (i = 0; i < m_soundCount; ++i)
             {
-                for (int sub = 0; sub < (int)(sizeof(m_sounds[0].m_buffers) / sizeof(m_sounds[0].m_buffers[0])); ++sub)
+                for (int sub = 0; sub < (int)(ENGINE_SOUND_BUFFER_COUNT); ++sub)
                 {
                     if (m_sounds[i].m_buffers[sub])
                     {
@@ -596,7 +590,7 @@ dword CSOUND::Execute(dword deltaTime)
         memcpy(m_prevListenerDir.v, m_listenerDir.v, sizeof(m_listenerDir.v));
         for (int i = 0; i < m_soundCount; ++i)
         {
-            for (int sub = 0; sub < (int)(sizeof(m_sounds[0].m_buffers) / sizeof(m_sounds[0].m_buffers[0])); ++sub)
+            for (int sub = 0; sub < (int)(ENGINE_SOUND_BUFFER_COUNT); ++sub)
             {
                 if (m_sounds[i].m_buffers[sub] && (m_sounds[i].m_subs[sub].m_mode == 0) & 1)
                 {
@@ -672,7 +666,7 @@ dword CSOUND::LoadConfig()
 
     char buffer[256];
     int i = 0;
-    while (i < (int)(sizeof(m_sounds) / sizeof(m_sounds[0])))
+    while (i < (int)(ENGINE_SOUND_CAPACITY))
     {
         m_sounds[i].m_flags = 0;
         m_sounds[i].m_variantIndex = 0;
@@ -685,7 +679,7 @@ dword CSOUND::LoadConfig()
             m_sounds[i].m_variantCount = atoi(&buffer[nameLen + fileNameLen]);
             m_soundCount = i + 1;
         }
-        for (int j = 0; j < (int)(sizeof(m_sounds[0].m_buffers) / sizeof(m_sounds[0].m_buffers[0])); ++j)
+        for (int j = 0; j < (int)(ENGINE_SOUND_BUFFER_COUNT); ++j)
             m_sounds[i].m_buffers[j] = 0;
 
         int target = 16;
@@ -694,16 +688,16 @@ dword CSOUND::LoadConfig()
             for (int variant = 1; variant < m_sounds[i].m_variantCount; ++variant)
             {
                 target = i + variant;
-                if (target == (int)(sizeof(m_sounds) / sizeof(m_sounds[0])))
+                if (target == (int)(ENGINE_SOUND_CAPACITY))
                     break;
                 strcpy(m_sounds[target].m_name, m_sounds[i].m_name);
                 strcpy(m_sounds[target].m_fileName, m_sounds[i].m_fileName);
                 m_sounds[target].m_variantIndex = variant;
-                for (int j = 0; j < (int)(sizeof(m_sounds[0].m_buffers) / sizeof(m_sounds[0].m_buffers[0])); ++j)
+                for (int j = 0; j < (int)(ENGINE_SOUND_BUFFER_COUNT); ++j)
                     m_sounds[variant].m_buffers[j] = 0;
             }
             i = target;
-            if (target >= (int)(sizeof(m_sounds) / sizeof(m_sounds[0])))
+            if (target >= (int)(ENGINE_SOUND_CAPACITY))
                 break;
             m_soundCount = target + 1;
         }
@@ -716,15 +710,14 @@ dword CSOUND::LoadConfig()
         return 0;
 
     char multiByte[256];
-    for (i = 0; i < (int)(sizeof(m_musicEntries) / sizeof(m_musicEntries[0])); ++i)
+    for (i = 0; i < (int)(ENGINE_MUSIC_ENTRY_CAPACITY); ++i)
     {
         m_musicEntries[i].m_pad[0] = 0;
         if (ReadIniLine(stream, buffer))
         {
             strcpy(m_musicEntries[i].m_name, buffer);
             wsprintfA(multiByte, "Resource\\Music\\%s.mp3", &buffer[strlen(buffer) + 1]);
-            MultiByteToWideChar(0, 0, multiByte, -1, m_musicEntries[i].m_wzFileName,
-                                sizeof(m_musicEntries[i].m_wzFileName) / sizeof(m_musicEntries[i].m_wzFileName[0]));
+            MultiByteToWideChar(0, 0, multiByte, -1, m_musicEntries[i].m_wzFileName, MAX_PATH);
             m_musicCount = i + 1;
         }
     }
@@ -882,7 +875,7 @@ void CSOUND::SetMasterVolume(float factor)
     int soundVolume = (int)(soundRange * (1.0f - factor) + (float)m_soundVolume);
     for (int i = 0; i < m_soundCount; ++i)
     {
-        for (int sub = 0; sub < (int)(sizeof(m_sounds[0].m_buffers) / sizeof(m_sounds[0].m_buffers[0])); ++sub)
+        for (int sub = 0; sub < (int)(ENGINE_SOUND_BUFFER_COUNT); ++sub)
         {
             m_sounds[i].m_subs[sub].m_volume = soundVolume;
             m_defaultSub.m_volume = soundVolume;
@@ -904,7 +897,7 @@ int CSOUND::IsSoundPlaying(const char *name)
     {
         if (_strcmpi(m_sounds[soundIndex].m_name, name) == 0)
         {
-            for (int sub = 0; sub < (int)(sizeof(m_sounds[0].m_buffers) / sizeof(m_sounds[0].m_buffers[0])); ++sub)
+            for (int sub = 0; sub < (int)(ENGINE_SOUND_BUFFER_COUNT); ++sub)
             {
                 IDirectSoundBuffer *soundBuffer = m_sounds[soundIndex].m_buffers[sub];
                 if (soundBuffer)
@@ -932,7 +925,7 @@ int CSOUND::IsSoundPlayingId(unsigned int id)
     int sub = id >> 16;
     if (soundIdx < 0 || soundIdx >= m_soundCount)
         return 0;
-    if (sub < 0 || sub >= (int)(sizeof(m_sounds[0].m_buffers) / sizeof(m_sounds[0].m_buffers[0])))
+    if (sub < 0 || sub >= (int)(ENGINE_SOUND_BUFFER_COUNT))
         return 0;
     IDirectSoundBuffer *soundBuffer = m_sounds[soundIdx].m_buffers[sub];
     if (!soundBuffer)

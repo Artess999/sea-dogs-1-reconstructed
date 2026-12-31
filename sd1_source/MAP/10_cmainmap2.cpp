@@ -33,7 +33,7 @@ void CMainMap::Init()
         MapBlitRect(cloneSurface, m_backgroundSurface, &g_screenRect, 0);
         m_backgroundSurface = cloneSurface;
 
-        for (curIdx = 0; curIdx < (int)(sizeof(m_titles) / sizeof(m_titles[0])); ++curIdx)
+        for (curIdx = 0; curIdx < (int)(MAP_TITLE_COUNT); ++curIdx)
         {
             sprintf(textLine, "title%d", curIdx);
             if (!MapParseFormat("MainMap", textLine, m_backgroundSurface, &m_titles[curIdx]))
@@ -160,9 +160,9 @@ void CMainMap::Init()
                    (int)((g_uiScaleY * 1.0f) * g_designHalfHeight - (float)m_messageRect.bottom * g_half));
 
         LoadFlags();
-        for (curIdx = 0; curIdx < (int)(sizeof(m_cells) / sizeof(m_cells[0])); ++curIdx)
+        for (curIdx = 0; curIdx < (int)(MAP_CELL_ROW_COUNT); ++curIdx)
         {
-            for (cellX = 0; cellX < (int)(sizeof(m_cells[0]) / sizeof(m_cells[0][0])); ++cellX)
+            for (cellX = 0; cellX < (int)(MAP_CELL_COLUMN_COUNT); ++cellX)
                 m_cells[curIdx][cellX] = 0;
         }
         fpFile = fopen("RESOURCE\\IMAGES\\MAP\\map.dat", "rb");

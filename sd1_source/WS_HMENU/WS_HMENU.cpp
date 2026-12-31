@@ -25,7 +25,7 @@ void __fastcall SetBox(RECT_F rect, WS_BOX *box)
 {
     memset(box, 0, sizeof(*box));
 
-    for (int i = 0; i < (int)(sizeof(box->face) / sizeof(box->face[0])); ++i)
+    for (int i = 0; i < (int)(TEXTURED_QUAD_FACE_COUNT); ++i)
     {
         box->face[i].color = 0x0FFFFFF;
         box->face[i].back = 0xFF000000;
@@ -225,7 +225,7 @@ long WS_HMENU::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_STRING:
         {
-            if (m_count + 1 >= (int)(sizeof(m_rows) / sizeof(m_rows[0])))
+            if (m_count + 1 >= (int)(WS_HMENU_ROW_COUNT))
                 break;
 
             long length = cursor.PeekWord();

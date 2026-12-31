@@ -100,8 +100,8 @@ BOOL IDF::LoadRecord(int recordIndex)
     DWORD bytesRead;
     if (!ReadFile(m_hFile, &m_fieldCount, sizeof(m_fieldCount), &bytesRead, NULL))
         return 0;
-    if (m_fieldCount > (int)(sizeof(m_fields) / sizeof(m_fields[0])))
-        m_fieldCount = (int)(sizeof(m_fields) / sizeof(m_fields[0]));
+    if (m_fieldCount > (int)(IDF_FIELD_COUNT))
+        m_fieldCount = (int)(IDF_FIELD_COUNT);
     if (!ReadFile(m_hFile, m_fields, sizeof(IDF_FIELD) * m_fieldCount, &bytesRead, NULL))
         return 0;
 
@@ -111,10 +111,10 @@ BOOL IDF::LoadRecord(int recordIndex)
         m_cache[m_cacheNext].fieldCount = m_fieldCount;
         memcpy(m_cache[m_cacheNext].fields, m_fields, sizeof(IDF_FIELD) * m_fieldCount);
         m_cacheIds[m_cacheNext] = recordIndex;
-        if (m_cacheCount < (int)(sizeof(m_cache) / sizeof(m_cache[0])))
+        if (m_cacheCount < (int)(IDF_CACHE_ENTRY_COUNT))
             ++m_cacheCount;
         ++m_cacheNext;
-        if (m_cacheNext >= (int)(sizeof(m_cache) / sizeof(m_cache[0])))
+        if (m_cacheNext >= (int)(IDF_CACHE_ENTRY_COUNT))
             m_cacheNext = 0;
     }
     return 1;
@@ -190,7 +190,7 @@ int WORLD_DATA::LoadShips()
                &ship->m_deckcannons[2]);
         SetString(ship->m_filename, m_idf.FindField(m_shipCount, "filename"));
 
-        for (int i = 0; i < (int)(sizeof(ship->m_deckcannons) / sizeof(ship->m_deckcannons[0])); ++i)
+        for (int i = 0; i < (int)(GAME_DECK_CANNON_COUNT); ++i)
         {
             if (ship->m_deckcannons[i])
                 ++ship->m_cannonDeckCount;

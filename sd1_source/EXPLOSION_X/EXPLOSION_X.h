@@ -9,6 +9,9 @@
 #include "vapi.h"
 #include "service.h"
 
+#define EXPLOSION_X_PARTICLE_COUNT 64
+#define EXPLOSION_X_TEXTURE_COUNT 5
+
 struct EXPLOSION_X_SPARK_STATE
 {
     float x;

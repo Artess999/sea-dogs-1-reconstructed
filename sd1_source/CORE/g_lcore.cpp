@@ -626,7 +626,7 @@ int LCORE::OpenDialogTerminal(PLAYER *player)
 
 int LCORE::LoadQuest(const char *name, int loadAction)
 {
-    if (m_scriptCount >= 256)
+    if (m_scriptCount >= CORE_SCRIPT_CAPACITY)
         return 0;
     CORE_SCRIPT *newScript = new CORE_SCRIPT;
     CORE_SCRIPT *script = newScript ? newScript : 0;
@@ -834,7 +834,7 @@ void LCORE::CheckQuests()
                         memcpy(&slot, cursor, sizeof(slot));
                         cursor += sizeof(slot);
                         PLAYER *cur = m_players[m_selectedPlayer];
-                        if (slot >= 0 && slot < 6 && cur->m_slotBlock.m_slots[slot])
+                        if (slot >= 0 && slot < PLAYER_SLOT_CAPACITY && cur->m_slotBlock.m_slots[slot])
                             AdvanceStoryLine(scriptIdx);
                         break;
                     }

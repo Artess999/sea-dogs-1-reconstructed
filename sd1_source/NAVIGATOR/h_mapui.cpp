@@ -215,18 +215,16 @@ int NAVIGATOR::LoadMap()
             dir.z = halfScale;
             dir.y = entity->m_boundsB.y * 0.07692308f;
             int hitCount;
-            for (int y = 0; y < (int)(sizeof(m_world.m_mapGrid) / sizeof(m_world.m_mapGrid[0])); ++y)
+            for (int y = 0; y < (int)(NAVIGATOR_MAP_GRID_SIZE); ++y)
             {
                 float fy = (float)y;
-                for (int x = 0; x < (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0])); ++x)
+                for (int x = 0; x < (int)(NAVIGATOR_MAP_GRID_SIZE); ++x)
                 {
                     m_world.m_mapGrid[y][x] = 0;
                     for (int heightSample = 13; heightSample > -13; --heightSample)
                     {
                         float mapOffset =
-                            (m_world.m_worldScale
-                             - m_world.m_worldScale
-                                   * (float)((int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0]))))
+                            (m_world.m_worldScale - m_world.m_worldScale * (float)((int)(NAVIGATOR_MAP_GRID_SIZE)))
                             * 0.5;
                         CVECTOR pos;
                         pos.x = (float)x * m_world.m_worldScale + mapOffset;
@@ -277,8 +275,8 @@ int NAVIGATOR::BuildMapData()
 
     MAP_FILE_HEADER hdr;
 
-    hdr.width = (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0]));
-    hdr.height = (int)(sizeof(m_world.m_mapGrid) / sizeof(m_world.m_mapGrid[0]));
+    hdr.width = (int)(NAVIGATOR_MAP_GRID_SIZE);
+    hdr.height = (int)(NAVIGATOR_MAP_GRID_SIZE);
     hdr.levels = 6;
     hdr.scale = m_world.m_worldScale;
 
@@ -307,39 +305,35 @@ int NAVIGATOR::BuildMapData()
     int i;
     if (texData)
     {
-        for (int row = 0; row < (int)(sizeof(m_world.m_mapGrid) / sizeof(m_world.m_mapGrid[0])); ++row)
+        for (int row = 0; row < (int)(NAVIGATOR_MAP_GRID_SIZE); ++row)
         {
-            for (i = 0; i < (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0])); ++i)
+            for (i = 0; i < (int)(NAVIGATOR_MAP_GRID_SIZE); ++i)
             {
-                unsigned short value =
-                    m_world.m_mapGrid[(int)(sizeof(m_world.m_mapGrid) / sizeof(m_world.m_mapGrid[0])) - 1 - row][i];
-                unsigned short texel =
-                    texData[row * (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0])) + i];
-                mem[row * (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0])) + i] =
-                    (unsigned short)((
-                        (value * (texel & 0x1F) / 31)
-                        | (32 * (((value * (texel >> 11) / 31) << 6) | (value * ((texel >> 5) & 0x3F) / 31)))));
-                if (!mem[row * (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0])) + i])
-                    mem[row * (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0])) + i] = 8;
+                unsigned short value = m_world.m_mapGrid[(int)(NAVIGATOR_MAP_GRID_SIZE)-1 - row][i];
+                unsigned short texel = texData[row * (int)(NAVIGATOR_MAP_GRID_SIZE) + i];
+                mem[row * (int)(NAVIGATOR_MAP_GRID_SIZE) + i] = (unsigned short)((
+                    (value * (texel & 0x1F) / 31)
+                    | (32 * (((value * (texel >> 11) / 31) << 6) | (value * ((texel >> 5) & 0x3F) / 31)))));
+                if (!mem[row * (int)(NAVIGATOR_MAP_GRID_SIZE) + i])
+                    mem[row * (int)(NAVIGATOR_MAP_GRID_SIZE) + i] = 8;
                 if (row <= 3 || row >= 253 || i <= 2 || i >= 253)
-                    mem[row * (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0])) + i] = 8;
+                    mem[row * (int)(NAVIGATOR_MAP_GRID_SIZE) + i] = 8;
             }
         }
     }
     else
     {
-        for (int row = 0; row < (int)(sizeof(m_world.m_mapGrid) / sizeof(m_world.m_mapGrid[0])); ++row)
+        for (int row = 0; row < (int)(NAVIGATOR_MAP_GRID_SIZE); ++row)
         {
-            for (i = 0; i < (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0])); ++i)
+            for (i = 0; i < (int)(NAVIGATOR_MAP_GRID_SIZE); ++i)
             {
-                unsigned short gridColor =
-                    m_world.m_mapGrid[(int)(sizeof(m_world.m_mapGrid) / sizeof(m_world.m_mapGrid[0])) - 1 - row][i];
+                unsigned short gridColor = m_world.m_mapGrid[(int)(NAVIGATOR_MAP_GRID_SIZE)-1 - row][i];
                 unsigned short colorWord = (unsigned short)(gridColor | (32 * (gridColor | (gridColor << 6))));
-                mem[row * (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0])) + i] = colorWord;
+                mem[row * (int)(NAVIGATOR_MAP_GRID_SIZE) + i] = colorWord;
                 if (!colorWord)
-                    mem[row * (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0])) + i] = 8;
-                if (row == 0 || row == 255 || i == 0 || i == 255)
-                    mem[row * (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0])) + i] = 8;
+                    mem[row * (int)(NAVIGATOR_MAP_GRID_SIZE) + i] = 8;
+                if (row == 0 || row == (NAVIGATOR_MAP_GRID_SIZE - 1) || i == 0 || i == (NAVIGATOR_MAP_GRID_SIZE - 1))
+                    mem[row * (int)(NAVIGATOR_MAP_GRID_SIZE) + i] = 8;
             }
         }
     }
@@ -417,9 +411,9 @@ void NAVIGATOR::SelectAmmo(char *name)
     m_ui.m_ammoCounts[NAV_AMMO_BOMBS] = m_ui.m_currentShip->GetItemCount(g_ammoItemNameBombs);
 
     int index = 0;
-    while (index < 4 && _strcmpi(name, g_ammoItemNames[index]))
+    while (index < NAVIGATOR_AMMO_TYPE_COUNT && _strcmpi(name, g_ammoItemNames[index]))
         ++index;
-    if (index >= 4)
+    if (index >= NAVIGATOR_AMMO_TYPE_COUNT)
         return;
     if (m_map.m_selectedAmmo != index && m_ui.m_ammoCounts[index] > 0)
     {
@@ -462,8 +456,7 @@ int NAVIGATOR::InitMapTexture(char *)
     ReadFile(file, textureBuffer, m_map.m_mapFileData, &bytesRead, 0);
     CloseHandle(file);
     m_map.m_worldToMapScaleY =
-        m_map.m_viewBase.right
-        / (m_map.m_worldToMapScale * (float)((int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0]))));
+        m_map.m_viewBase.right / (m_map.m_worldToMapScale * (float)((int)(NAVIGATOR_MAP_GRID_SIZE)));
     m_renderService->TextureSlotUnused((dword)m_map.m_mapTextureId);
     m_renderService->BindTextureSlot((dword)m_map.m_compassFanTexture, (dword)m_map.m_mapTextureId);
     return 1;
@@ -474,7 +467,7 @@ int NAVIGATOR::AddTarget(int id)
     if (!m_api->GetEntity((dword)id))
         return 0;
     int targetCount = m_map.m_targetCount;
-    if (targetCount >= (int)(sizeof(m_map.m_targets) / sizeof(m_map.m_targets[0])))
+    if (targetCount >= (int)(NAVIGATOR_TARGET_CAPACITY))
         return 0;
     int searchIndex = 0;
     for (; searchIndex < targetCount; ++searchIndex)
@@ -500,7 +493,7 @@ int NAVIGATOR::RemoveTarget(int id)
         return 0;
     for (int i = 0; i < targetCount; ++i)
     {
-        for (int j = 0; j < (int)(sizeof(m_map.m_targets[i].links) / sizeof(m_map.m_targets[i].links[0])); ++j)
+        for (int j = 0; j < (int)(NAVIGATOR_TARGET_LINK_COUNT); ++j)
         {
             if (m_map.m_targets[i].links[j] == id)
             {
@@ -529,9 +522,9 @@ links_done:
 int NAVIGATOR::BuildMapMask()
 {
     byte *cell = &m_world.m_mapGrid[0][0];
-    for (int y = 0; y < (int)(sizeof(m_world.m_mapGrid) / sizeof(m_world.m_mapGrid[0])); ++y)
+    for (int y = 0; y < (int)(NAVIGATOR_MAP_GRID_SIZE); ++y)
     {
-        for (int x = 0; x < (int)(sizeof(m_world.m_mapGrid[0]) / sizeof(m_world.m_mapGrid[0][0])); ++x)
+        for (int x = 0; x < (int)(NAVIGATOR_MAP_GRID_SIZE); ++x)
         {
             if (*cell)
                 *cell = 0xFE;
@@ -677,7 +670,7 @@ int NAVIGATOR::IsFriendlyTarget(int id)
         return 0;
     if (sd == m_ui.m_currentShip)
         return 1;
-    for (int i = 1; i < (int)(sizeof(m_ui.m_currentShip->m_children) / sizeof(m_ui.m_currentShip->m_children[0])); ++i)
+    for (int i = 1; i < (int)(PLAYER_CHILD_CAPACITY); ++i)
     {
         if (sd == m_ui.m_currentShip->m_children[i])
             return 1;
@@ -696,7 +689,7 @@ int NAVIGATOR::DrawMap()
     int modes[4] = {8, 1, 6, 6};
     int results[4];
     int saved[4];
-    for (int i = 0; i < (int)(sizeof(ids) / sizeof(ids[0])); ++i)
+    for (int i = 0; i < (int)(NAVIGATOR_RENDER_STATE_COUNT); ++i)
     {
         results[i] = (int)m_renderService->GetRenderState((dword)ids[i], (dword)&saved[i]);
         m_renderService->SetRenderState((dword)ids[i], (dword)modes[i]);
@@ -916,7 +909,7 @@ int NAVIGATOR::DrawMap()
         cornerSignY[3] = 1.0f;
         float cosWind = (float)cos(windDeltaAngle);
         float sinWind = (float)sin(windDeltaAngle);
-        for (int k = 0; k < (int)(sizeof(cornerSignX) / sizeof(cornerSignX[0])); ++k)
+        for (int k = 0; k < (int)(NAVIGATOR_COMPASS_CORNER_COUNT); ++k)
         {
             float cornerX = cornerSignX[k] * 0.0635;
             float cornerY = cornerSignY[k] * 0.0635;
@@ -930,7 +923,7 @@ int NAVIGATOR::DrawMap()
         m_renderService->DrawProjectedTriangles((dword)&m_map.m_compassVerts[2], (dword)m_map.m_windTexture);
     }
 
-    for (int j = 0; j < (int)(sizeof(ids) / sizeof(ids[0])); ++j)
+    for (int j = 0; j < (int)(NAVIGATOR_RENDER_STATE_COUNT); ++j)
     {
         if (!results[j])
             m_renderService->SetRenderState((dword)ids[j], (dword)saved[j]);
@@ -1352,8 +1345,7 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                 int shipEntityId = m_ui.m_currentShip->m_profile.m_nodeHandle;
                 if (shipEntityId >= 0)
                     m_api->Send_Message(MSG_SHIP_SET_DATE, (dword)shipEntityId, 0, "l", m_map.m_skyEvent.m_name);
-                for (int j = 0;
-                     j < (int)(sizeof(m_ui.m_currentShip->m_children) / sizeof(m_ui.m_currentShip->m_children[0])); ++j)
+                for (int j = 0; j < (int)(PLAYER_CHILD_CAPACITY); ++j)
                 {
                     PLAYER *player = m_ui.m_currentShip->m_children[j];
                     if (player && player->m_profile.m_nodeHandle >= 0)

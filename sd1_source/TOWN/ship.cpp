@@ -2,14 +2,14 @@
 
 int PLAYER::FleetRemove(PLAYER *other)
 {
-    for (int index = 1; index < (int)(sizeof(m_children) / sizeof(m_children[0])); ++index)
+    for (int index = 1; index < (int)(PLAYER_CHILD_CAPACITY); ++index)
     {
         if (m_children[index] == other)
         {
-            if (index < 7)
+            if (index < PLAYER_CHILD_CAPACITY - 1)
             {
                 PLAYER **dst = &m_children[index];
-                int count = 7 - index;
+                int count = PLAYER_CHILD_CAPACITY - 1 - index;
                 do
                 {
                     *dst = dst[1];
@@ -17,7 +17,7 @@ int PLAYER::FleetRemove(PLAYER *other)
                     --count;
                 } while (count);
             }
-            m_children[7] = 0;
+            m_children[PLAYER_CHILD_CAPACITY - 1] = 0;
             return 0;
         }
     }
@@ -110,14 +110,14 @@ int PLAYER::FleetAssign(PLAYER *other)
         return 3;
 
     int index = other->m_slotBlock.m_slot;
-    if (index < 0 || index >= 6)
+    if (index < 0 || index >= PLAYER_SLOT_CAPACITY)
         return -1;
 
     PLAYER *old = m_slotBlock.m_slots[index];
     if (old)
     {
         int found = -1;
-        for (int i = 0; i < (int)(sizeof(m_slotBlock.m_slots) / sizeof(m_slotBlock.m_slots[0])); ++i)
+        for (int i = 0; i < (int)(PLAYER_SLOT_CAPACITY); ++i)
         {
             if (m_slotBlock.m_slots[i] == old)
             {
@@ -140,12 +140,12 @@ int PLAYER::GetSkill(int skillIndex)
         return m_block.m_level;
 
     int skillValue;
-    if (skillIndex < 0 || skillIndex >= 9)
+    if (skillIndex < 0 || skillIndex >= PLAYER_STATS_COUNT)
         skillValue = 1;
     else
     {
         skillValue = m_block.m_stats[skillIndex];
-        for (int i = 0; i < (int)(sizeof(m_slotBlock.m_slots) / sizeof(m_slotBlock.m_slots[0])); ++i)
+        for (int i = 0; i < (int)(PLAYER_SLOT_CAPACITY); ++i)
         {
             if (m_slotBlock.m_slots[i])
                 skillValue += m_slotBlock.m_slots[i]->m_block.m_stats[skillIndex];

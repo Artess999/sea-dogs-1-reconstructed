@@ -9,6 +9,8 @@
 #include "service.h"
 #include "Marker_Element.h"
 
+#define MARKER_ENTRY_CAPACITY 16
+
 class MARKER : public Entity, public ENTITY_BASE_FIELDS
 {
 public:

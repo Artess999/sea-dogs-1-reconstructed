@@ -10,6 +10,8 @@
 #include "vapi.h"
 #include "service.h"
 
+#define BACKGROUND_BAND_COUNT 8
+
 struct ENGINE_FONT_DATA;
 
 class XW_WIDGET : public Entity

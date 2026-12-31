@@ -141,8 +141,7 @@ void TACTIC::DrawShips()
                 dword color = side == 0 ? 0x000000FF : 0x0000FF00;
                 float markerACoords[4] = {0.0f, 1.0f, 1.0f, 0.0f};
                 float markerBCoords[4] = {0.0f, 0.0f, 1.0f, 1.0f};
-                for (int markerIndex = 0; markerIndex < (int)(sizeof(markerACoords) / sizeof(markerACoords[0]));
-                     ++markerIndex)
+                for (int markerIndex = 0; markerIndex < (int)(TACTIC_MARKER_COORD_COUNT); ++markerIndex)
                 {
                     marker[markerIndex].a = markerACoords[markerIndex];
                     marker[markerIndex].b = markerBCoords[markerIndex];
@@ -156,8 +155,7 @@ void TACTIC::DrawShips()
                 float cornerYOffsets[4] = {-1.0f, -1.0f, 1.0f, 1.0f};
                 double screenWidth = (double)g_screenWidth;
                 double screenHeight = (double)g_screenHeight;
-                for (int cornerIndex = 0; cornerIndex < (int)(sizeof(cornerXOffsets) / sizeof(cornerXOffsets[0]));
-                     ++cornerIndex)
+                for (int cornerIndex = 0; cornerIndex < (int)(TACTIC_CORNER_OFFSET_COUNT); ++cornerIndex)
                 {
                     float offsetX = cornerXOffsets[cornerIndex] * 0.0235;
                     float offsetY = cornerYOffsets[cornerIndex] * 0.0435;
@@ -189,8 +187,7 @@ long TACTIC::Realize(dword, long)
     TEXTURED_FACE windFaces[5];
     float cornerYOffsets[4] = {0.0f, 1.0f, 1.0f, 0.0f};
     float cornerXOffsets[4] = {0.0f, 0.0f, 1.0f, 1.0f};
-    for (int windFaceIndex = 0; windFaceIndex < (int)(sizeof(cornerYOffsets) / sizeof(cornerYOffsets[0]));
-         ++windFaceIndex)
+    for (int windFaceIndex = 0; windFaceIndex < (int)(TACTIC_CORNER_OFFSET_COUNT); ++windFaceIndex)
     {
         windFaces[windFaceIndex].a = cornerYOffsets[windFaceIndex];
         windFaces[windFaceIndex].b = cornerXOffsets[windFaceIndex];
@@ -215,7 +212,7 @@ long TACTIC::Realize(dword, long)
     double sinAngle = sin(m_compassAngle);
     float screenWidth = (float)g_screenWidth;
     float screenHeight = (float)g_screenHeight;
-    for (int cornerIndex = 0; cornerIndex < (int)(sizeof(cornerYOffsets) / sizeof(cornerYOffsets[0])); ++cornerIndex)
+    for (int cornerIndex = 0; cornerIndex < (int)(TACTIC_CORNER_OFFSET_COUNT); ++cornerIndex)
     {
         double offsetY = cornerYOffsets[cornerIndex] * 0.0635;
         double offsetX = cornerXOffsets[cornerIndex] * 0.0635;
@@ -230,14 +227,14 @@ long TACTIC::Realize(dword, long)
     if ((dword)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, MSG_XWINDOWS_GET_VALUE, m_mapRadio, -1, 0) == 1)
     {
         float mapFactor = g_drawScale * 1.25f;
-        for (int sectorIndex = 0; sectorIndex < (int)(sizeof(m_sectors) / sizeof(m_sectors[0])); ++sectorIndex)
+        for (int sectorIndex = 0; sectorIndex < (int)(TACTIC_SECTOR_FACE_COUNT); ++sectorIndex)
         {
             m_sectors[sectorIndex].a = ((m_screen[sectorIndex].a - 0.5f) * g_mapScale) / mapFactor + 0.5f;
             m_sectors[sectorIndex].b = ((m_screen[sectorIndex].b - 0.5f) * g_mapScale) / mapFactor + 0.5f;
         }
         m_service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_CLAMP);
         TEXTURED_FACE *sector = m_sectors;
-        for (int drawIndex = 0; drawIndex < (int)(sizeof(m_sectors) / sizeof(m_sectors[0])) / 3; ++drawIndex)
+        for (int drawIndex = 0; drawIndex < (int)(TACTIC_SECTOR_FACE_COUNT) / 3; ++drawIndex)
         {
             m_service->DrawProjectedTriangles((dword)sector, m_mapTexture);
             sector += 3;
@@ -318,7 +315,7 @@ int TACTIC::BuildUI()
 
     float centerX = (g_mapRect.right - g_mapRect.left) * 0.5f + g_mapRect.left;
     float centerY = (g_mapRect.bottom - g_mapRect.top) * 0.5f + g_mapRect.top;
-    for (int sectorIndex = 0; sectorIndex < (int)(sizeof(m_sectors) / sizeof(m_sectors[0])); ++sectorIndex)
+    for (int sectorIndex = 0; sectorIndex < (int)(TACTIC_SECTOR_FACE_COUNT); ++sectorIndex)
     {
         m_sectors[sectorIndex].x += centerX;
         m_sectors[sectorIndex].y += centerY;

@@ -10,6 +10,9 @@
 #include "vapi.h"
 #include "service.h"
 
+#define SPYGLASS_SCREEN_FACE_COUNT 6
+#define SPYGLASS_OCEAN_FACE_COUNT 32
+
 class SPYGLASS : public GAME_ENTITY
 {
 public:

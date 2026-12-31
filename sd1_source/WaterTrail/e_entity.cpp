@@ -42,7 +42,7 @@ BOOL WATER_TRAIL::Init(void *api)
     m_radius = 1.0f;
 
     float particleHeight = (float)rand() * 6.1037021e-8f + 0.001f;
-    for (int i = 0; i < (int)(sizeof(m_particles) / sizeof(m_particles[0])); ++i)
+    for (int i = 0; i < (int)(WATERTRAIL_PARTICLE_COUNT); ++i)
         m_particles[i].heightOffset = particleHeight;
     return 1;
 }
@@ -272,7 +272,7 @@ void WATER_TRAIL::UpdateTrail(dword delta)
             if (fadeRange > 1000.0f)
                 maxFadeInterval = 1000.0f;
             TRAIL_PARTICLE *chosen = 0;
-            for (int i = 1; i < (int)(sizeof(m_particles) / sizeof(m_particles[0])); ++i)
+            for (int i = 1; i < (int)(WATERTRAIL_PARTICLE_COUNT); ++i)
             {
                 TRAIL_PARTICLE *previous = m_particles[i].prev;
                 if (!m_particles[i].prev

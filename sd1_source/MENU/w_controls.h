@@ -5,6 +5,10 @@
 #include "idf.h"
 #include "MENU_idf.h"
 
+#define MENU_KEY_FIELD_CAPACITY 256
+#define MENU_KEY_GROUP_COUNT 6
+#define MENU_KEY_GROUP_ITEM_COUNT 48
+
 #define MENU_CONTROL_TEXT_CAPACITY 0x100
 #define MENU_CONTROL_FONT_CAPACITY 0x40
 

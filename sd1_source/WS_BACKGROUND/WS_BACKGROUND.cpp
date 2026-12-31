@@ -50,7 +50,7 @@ BOOL WS_BACKGROUND::Init(void *api)
     memset(m_face, 0, sizeof(m_face));
     memset(m_face2, 0, sizeof(m_face2));
 
-    for (int i = 0; i < (int)(sizeof(m_face) / sizeof(m_face[0])); ++i)
+    for (int i = 0; i < (int)(TEXTURED_QUAD_FACE_COUNT); ++i)
     {
         m_face[i].color = 0x0FFFFFF;
         m_face[i].back = 0xFF000000;
@@ -330,9 +330,9 @@ void WS_BACKGROUND::QuadInit()
 {
     memset(m_quad, 0, sizeof(m_quad));
 
-    for (int b = 0; b < (int)(sizeof(m_quad) / sizeof(m_quad[0])); ++b)
+    for (int b = 0; b < (int)(BACKGROUND_BAND_COUNT); ++b)
     {
-        for (int i = 0; i < (int)(sizeof(m_quad[0]) / sizeof(m_quad[0][0])); ++i)
+        for (int i = 0; i < (int)(TEXTURED_QUAD_FACE_COUNT); ++i)
         {
             m_quad[b][i].color = 0x0FFFFFF;
             m_quad[b][i].back = 0xFF000000;
@@ -347,7 +347,7 @@ void WS_BACKGROUND::QuadInit()
     base.bottom = 0.25f;
     RECT_F rect;
 
-    for (int band = 0; band < 8; ++band)
+    for (int band = 0; band < BACKGROUND_BAND_COUNT; ++band)
     {
         switch (band)
         {
@@ -453,7 +453,7 @@ void WS_BACKGROUND::QuadBand()
     float band_fw = (float)floor(m_area.right - m_area.left);
     float band_fh = (float)floor(m_area.bottom - m_area.top);
 
-    for (long band = 0; band < 8; ++band)
+    for (long band = 0; band < BACKGROUND_BAND_COUNT; ++band)
     {
         RECT_F bandRect;
 
@@ -555,7 +555,7 @@ void WS_BACKGROUND::DrawQuads()
     m_service->SetRenderState(RENDER_STATE_TEXTUREMIN, RENDER_FILTER_NEAREST);
     m_service->SetRenderState(RENDER_STATE_TEXTUREMAG, RENDER_FILTER_NEAREST);
 
-    for (int band = 0; band < (int)(sizeof(m_quad) / sizeof(m_quad[0])); ++band)
+    for (int band = 0; band < (int)(BACKGROUND_BAND_COUNT); ++band)
     {
         m_service->DrawProjectedTriangles((dword)&m_quad[band][0], m_border);
         m_service->DrawProjectedTriangles((dword)&m_quad[band][3], m_border);

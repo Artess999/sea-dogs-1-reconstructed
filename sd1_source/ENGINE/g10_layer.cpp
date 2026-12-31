@@ -302,7 +302,7 @@ int LAYER::ExecuteChain(long rootId)
 
 int LAYER::SetChainField(long rootId, int field, dword value, int mode)
 {
-    if (field >= 0x20)
+    if (field >= ENGINE_LAYER_NODE_FIELD_COUNT)
         return 0;
     Build_ChainList(rootId);
     for (int i = 0; i < m_chainCount; ++i)

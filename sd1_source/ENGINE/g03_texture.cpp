@@ -33,7 +33,7 @@ void ENGINE::InitTextureCache()
     if (m_textureTimeout < 300)
         m_textureTimeout = 300;
 
-    for (int i = 0; i < (int)(sizeof(m_textureSlots) / sizeof(m_textureSlots[0])); ++i)
+    for (int i = 0; i < (int)(ENGINE_TEXTURE_SLOT_CAPACITY); ++i)
     {
         strcpy(m_textureSlots[i].m_name, g_emptyTextureName);
         m_textureSlots[i].m_width = 0;
@@ -50,7 +50,7 @@ void ENGINE::InitTextureCache()
 int ENGINE::ReleaseTextures()
 {
     int result = 0;
-    for (int i = 0; i < (int)(sizeof(m_textureSlots) / sizeof(m_textureSlots[0])); ++i)
+    for (int i = 0; i < (int)(ENGINE_TEXTURE_SLOT_CAPACITY); ++i)
     {
         strcpy(m_textureSlots[i].m_name, g_emptySlotName);
         if (m_textureSlots[i].m_surface)
@@ -71,7 +71,7 @@ int ENGINE::CreateTexture(char *uni_name, int, int width, int height, int format
         wsprintfA(uniqueName, "@%s.tf", uni_name);
 
         int dataIndex = 0;
-        while (dataIndex < (int)(sizeof(m_textures) / sizeof(m_textures[0])) && m_textures[dataIndex].m_pixels)
+        while (dataIndex < (int)(ENGINE_TEXTURE_CAPACITY) && m_textures[dataIndex].m_pixels)
             ++dataIndex;
 
         m_textures[dataIndex].m_width = width;
@@ -82,17 +82,16 @@ int ENGINE::CreateTexture(char *uni_name, int, int width, int height, int format
         *outDataIndex = dataIndex;
         m_textures[dataIndex].m_pixels = pixels;
 
-        for (int i = 0; i < (int)(sizeof(m_textureSlots) / sizeof(m_textureSlots[0])); ++i)
+        for (int i = 0; i < (int)(ENGINE_TEXTURE_SLOT_CAPACITY); ++i)
         {
             if (_strcmpi(m_textureSlots[i].m_name, uniqueName) == 0)
                 return i;
         }
 
         int empty = 0;
-        while (empty < (int)(sizeof(m_textureSlots) / sizeof(m_textureSlots[0]))
-               && m_textureSlots[empty].m_name[0] != 0)
+        while (empty < (int)(ENGINE_TEXTURE_SLOT_CAPACITY) && m_textureSlots[empty].m_name[0] != 0)
             ++empty;
-        if (empty == (int)(sizeof(m_textureSlots) / sizeof(m_textureSlots[0])))
+        if (empty == (int)(ENGINE_TEXTURE_SLOT_CAPACITY))
             return INVALID_TEXTURE;
 
         strcpy(m_textureSlots[empty].m_name, uniqueName);
@@ -133,20 +132,20 @@ int ENGINE::CreateTexture(char *fname)
         strcat(str, fname);
         strcpy(strrchr(str, '.'), ".tf");
 
-        for (int i = 0; i < (int)(sizeof(m_textureSlots) / sizeof(m_textureSlots[0])); ++i)
+        for (int i = 0; i < (int)(ENGINE_TEXTURE_SLOT_CAPACITY); ++i)
         {
             if (_strcmpi(m_textureSlots[i].m_name, str) == 0)
                 return i;
         }
 
         int empty = 0;
-        while (empty < (int)(sizeof(m_textureSlots) / sizeof(m_textureSlots[0])))
+        while (empty < (int)(ENGINE_TEXTURE_SLOT_CAPACITY))
         {
             if (m_textureSlots[empty].m_name[0] == 0)
                 break;
             ++empty;
         }
-        if (empty == (int)(sizeof(m_textureSlots) / sizeof(m_textureSlots[0])))
+        if (empty == (int)(ENGINE_TEXTURE_SLOT_CAPACITY))
             return INVALID_TEXTURE;
 
         strcpy(m_textureSlots[empty].m_name, str);
@@ -208,9 +207,9 @@ int ENGINE::CreateTexture(char *fname)
 
 void ENGINE::ReleaseLostTextures()
 {
-    for (int j = 0; j < (int)(sizeof(m_textureStages) / sizeof(m_textureStages[0])); ++j)
+    for (int j = 0; j < (int)(ENGINE_TEXTURE_STAGE_COUNT); ++j)
         m_textureStages[j] = INVALID_TEXTURE;
-    for (int i = 0; i < (int)(sizeof(m_textureSlots) / sizeof(m_textureSlots[0])); ++i)
+    for (int i = 0; i < (int)(ENGINE_TEXTURE_SLOT_CAPACITY); ++i)
     {
         if (m_textureSlots[i].m_surface && m_textureSlots[i].m_surface->IsLost())
         {
@@ -431,7 +430,7 @@ reload:
                 {
                     lruIndex = 0;
                     maxScore = 0;
-                    for (index = 0; index < (int)(sizeof(m_textureSlots) / sizeof(m_textureSlots[0])); index++)
+                    for (index = 0; index < (int)(ENGINE_TEXTURE_SLOT_CAPACITY); index++)
                     {
                         if (m_textureSlots[index].m_surface)
                         {
@@ -514,7 +513,7 @@ int ENGINE::UpdateTextureCache()
     g_textureNameCount = 0;
     g_loadedTextureBytes = 0;
 
-    for (int i = 0; i < (int)(sizeof(m_textureSlots) / sizeof(m_textureSlots[0])); ++i)
+    for (int i = 0; i < (int)(ENGINE_TEXTURE_SLOT_CAPACITY); ++i)
     {
         if (m_textureSlots[i].m_name[0] != 0)
         {

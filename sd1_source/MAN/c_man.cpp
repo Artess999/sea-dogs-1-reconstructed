@@ -82,7 +82,7 @@ BOOL MAN::Init(void *api)
     m_lastLookDelta = 0;
     m_toolbarId = m_api->FindEntityByName("toolbarB", 0);
 
-    for (int ringIndex = 0; ringIndex < (int)(sizeof(m_actionRing) / sizeof(m_actionRing[0])); ++ringIndex)
+    for (int ringIndex = 0; ringIndex < (int)(MAN_ACTION_RING_CAPACITY); ++ringIndex)
         m_actionRing[ringIndex] = MAN_ACTION_STAND_CALM;
 
     m_actionEventFlag = 1;

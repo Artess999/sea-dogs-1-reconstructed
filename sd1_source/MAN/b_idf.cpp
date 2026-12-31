@@ -5,7 +5,7 @@
 
 dword KEY_TABLE::Find(dword type, dword code)
 {
-    for (int entryIndex = 0; entryIndex < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++entryIndex)
+    for (int entryIndex = 0; entryIndex < (int)(KEY_TABLE_ENTRY_CAPACITY); ++entryIndex)
     {
         if (m_entries[entryIndex].m_type == type
             && (m_entries[entryIndex].code1 == code || m_entries[entryIndex].code2 == code))
@@ -135,8 +135,8 @@ BOOL IDF::LoadRecord(int recordIndex)
     SetFilePointer(m_hFile, m_offsets[recordIndex], NULL, FILE_BEGIN);
     if (!ReadFile(m_hFile, &m_fieldCount, sizeof(m_fieldCount), &bytesRead, NULL))
         return 0;
-    if (m_fieldCount > (int)(sizeof(m_fields) / sizeof(m_fields[0])))
-        m_fieldCount = (int)(sizeof(m_fields) / sizeof(m_fields[0]));
+    if (m_fieldCount > (int)(IDF_FIELD_COUNT))
+        m_fieldCount = (int)(IDF_FIELD_COUNT);
     if (!ReadFile(m_hFile, m_fields, sizeof(IDF_FIELD) * m_fieldCount, &bytesRead, NULL))
         return 0;
 
@@ -146,10 +146,10 @@ BOOL IDF::LoadRecord(int recordIndex)
         m_cache[m_cacheNext].fieldCount = m_fieldCount;
         memcpy(m_cache[m_cacheNext].fields, m_fields, sizeof(IDF_FIELD) * m_fieldCount);
         m_cacheIds[m_cacheNext] = recordIndex;
-        if (m_cacheCount < (int)(sizeof(m_cache) / sizeof(m_cache[0])))
+        if (m_cacheCount < (int)(IDF_CACHE_ENTRY_COUNT))
             ++m_cacheCount;
         ++m_cacheNext;
-        if (m_cacheNext >= (int)(sizeof(m_cache) / sizeof(m_cache[0])))
+        if (m_cacheNext >= (int)(IDF_CACHE_ENTRY_COUNT))
             m_cacheNext = 0;
     }
     return 1;

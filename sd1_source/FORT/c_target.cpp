@@ -3,16 +3,18 @@
 #include <string.h>
 #include "FORT.h"
 
+#define FORT_TARGET_DISTANCE_COUNT 128
+
 void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCosine)
 {
     int slot;
     FORT_RECORD *rec = m_records;
-    for (slot = 0; slot < 16; ++slot, ++rec)
+    for (slot = 0; slot < FORT_RECORD_CAPACITY; ++slot, ++rec)
     {
         if (rec->id < 0)
             break;
     }
-    if (slot > 15)
+    if (slot > FORT_RECORD_CAPACITY - 1)
         return;
 
     float shellPosX = x;
@@ -211,7 +213,7 @@ void FORT::CollectTargets(int index, float x, float y, float z)
                 float dist = (dy * dy + dx * dx) + dz * dz;
                 if (dist <= 0.09f)
                 {
-                    if (m_records[index].count < 128)
+                    if (m_records[index].count < FORT_TARGET_HIT_CAPACITY)
                     {
                         dists[m_records[index].count] = dist;
                         m_records[index].hits[m_records[index].count].group = gi;
@@ -221,7 +223,7 @@ void FORT::CollectTargets(int index, float x, float y, float z)
                     else
                     {
                         int at = 0;
-                        while (at < (int)(sizeof(dists) / sizeof(dists[0])))
+                        while (at < (int)(FORT_TARGET_DISTANCE_COUNT))
                         {
                             if (dist < dists[at])
                             {

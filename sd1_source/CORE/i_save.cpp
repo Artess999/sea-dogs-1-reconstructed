@@ -798,9 +798,7 @@ int LCORE::LoadGame(const char *file)
         free(saveBuffer);
     if (m_selectedPlayer >= 0)
     {
-        for (childIndex = 1; childIndex < (int)(sizeof(m_players[m_selectedPlayer]->m_children)
-                                                / sizeof(m_players[m_selectedPlayer]->m_children[0]));
-             ++childIndex)
+        for (childIndex = 1; childIndex < (int)(PLAYER_CHILD_CAPACITY); ++childIndex)
         {
             oldChild = m_players[m_selectedPlayer]->m_children[childIndex];
             if (!oldChild)
@@ -821,9 +819,7 @@ int LCORE::LoadGame(const char *file)
                 }
             }
         }
-        for (slotIndex = 0; slotIndex < (int)(sizeof(m_players[m_selectedPlayer]->m_slotBlock.m_slots)
-                                              / sizeof(m_players[m_selectedPlayer]->m_slotBlock.m_slots[0]));
-             ++slotIndex)
+        for (slotIndex = 0; slotIndex < (int)(PLAYER_SLOT_CAPACITY); ++slotIndex)
         {
             oldSlot = m_players[m_selectedPlayer]->m_slotBlock.m_slots[slotIndex];
             if (!oldSlot)
@@ -911,7 +907,7 @@ int LCORE::LoadGame(const char *file)
         case 'l':
             m_loadedLandWorld = 1;
             ReadFile(hFile, &count, sizeof(count), &read, 0);
-            if (count >= 32)
+            if (count >= CORE_TOWN_RECORD_COUNT)
                 return 0;
             g_townRecordCount = count;
             for (i = 0; i < count; ++i)
@@ -935,7 +931,7 @@ int LCORE::LoadGame(const char *file)
         case 's':
             m_loadedSeaWorld = 1;
             ReadFile(hFile, &count, sizeof(count), &read, 0);
-            if (count >= 32)
+            if (count >= CORE_SEA_RECORD_COUNT)
                 return 0;
             g_coreTable.count = count;
             if (!g_coreTable.chars)

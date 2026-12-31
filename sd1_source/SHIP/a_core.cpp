@@ -223,8 +223,8 @@ int IDF::LoadRecord(int recordIndex)
     DWORD bytesRead;
     if (!ReadFile(m_hFile, &m_fieldCount, sizeof(m_fieldCount), &bytesRead, 0))
         return 0;
-    if (m_fieldCount > (int)(sizeof(m_fields) / sizeof(m_fields[0])))
-        m_fieldCount = (int)(sizeof(m_fields) / sizeof(m_fields[0]));
+    if (m_fieldCount > (int)(IDF_FIELD_COUNT))
+        m_fieldCount = (int)(IDF_FIELD_COUNT);
     if (!ReadFile(m_hFile, m_fields, sizeof(IDF_FIELD) * m_fieldCount, &bytesRead, 0))
         return 0;
 
@@ -234,10 +234,10 @@ int IDF::LoadRecord(int recordIndex)
         m_cache[m_cacheNext].fieldCount = m_fieldCount;
         memcpy(m_cache[m_cacheNext].fields, m_fields, sizeof(IDF_FIELD) * m_fieldCount);
         m_cacheIds[m_cacheNext] = recordIndex;
-        if (m_cacheCount < (int)(sizeof(m_cache) / sizeof(m_cache[0])))
+        if (m_cacheCount < (int)(IDF_CACHE_ENTRY_COUNT))
             ++m_cacheCount;
         int nextCacheSlot = ++m_cacheNext;
-        if (nextCacheSlot >= (int)(sizeof(m_cache) / sizeof(m_cache[0])))
+        if (nextCacheSlot >= (int)(IDF_CACHE_ENTRY_COUNT))
             m_cacheNext = 0;
     }
     return 1;
@@ -416,7 +416,7 @@ int PLAYER::UpdateExperienceFor(int delta, PLAYER *other, int extra)
         return UpdateExperience(delta);
     int result = 0;
     PLAYER **childSlot = m_children;
-    for (; result < 8; ++result, ++childSlot)
+    for (; result < PLAYER_CHILD_CAPACITY; ++result, ++childSlot)
     {
         if (!*childSlot && result)
             break;
@@ -437,11 +437,10 @@ int PLAYER::GetStat(int statIndex)
 {
     if (statIndex == 9)
         return m_block.m_level;
-    if (statIndex < 0 || statIndex >= 9)
+    if (statIndex < 0 || statIndex >= PLAYER_STATS_COUNT)
         return 1;
     int statValue = m_block.m_stats[statIndex];
-    for (int slotIndex = 0; slotIndex < (int)(sizeof(m_slotBlock.m_slots) / sizeof(m_slotBlock.m_slots[0]));
-         ++slotIndex)
+    for (int slotIndex = 0; slotIndex < (int)(PLAYER_SLOT_CAPACITY); ++slotIndex)
     {
         if (m_slotBlock.m_slots[slotIndex])
             statValue += m_slotBlock.m_slots[slotIndex]->m_block.m_stats[statIndex];
@@ -474,7 +473,7 @@ SHIP::SHIP() : m_idf()
     m_state.m_hullRepairFraction = 0.0;
     m_state.m_plankCredit = 0.0;
     m_damageTimer = 0;
-    for (int i = 0; i < (int)(sizeof(m_tailIds) / sizeof(m_tailIds[0])); ++i)
+    for (int i = 0; i < (int)(SHIP_TAIL_ITEM_COUNT); ++i)
         m_tailIds[i] = -1;
     m_state.m_sinkAngVel = CVECTOR(0.0f);
     unk_48C0 = 0;

@@ -157,9 +157,7 @@ long TARGET::Realize(dword delta, long viewIndex)
         m_service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_SRCCOLOR);
         m_service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_CLAMP);
 
-        for (int faceIndex = 0;
-             faceIndex < (int)(sizeof(Default.m_faces) / sizeof(Default.m_faces[0])) / TARGET_FACE_GROUP_STRIDE;
-             ++faceIndex)
+        for (int faceIndex = 0; faceIndex < (int)(TARGET_DEFAULT_FACE_COUNT) / TARGET_FACE_GROUP_STRIDE; ++faceIndex)
             m_service->DrawProjectedTriangles((dword)&Default.m_faces[faceIndex * TARGET_FACE_GROUP_STRIDE],
                                               g_textureFill);
 
@@ -272,7 +270,7 @@ long TARGET::Realize(dword delta, long viewIndex)
                             (TARGET_ENTITY *)m_api->GetEntity(systemData->m_profile.m_nodeHandle);
 
                         int goodsIndex = m_items->FindGoodsType(systemData->m_ship.m_ammoName);
-                        if (goodsIndex <= 0 || goodsIndex >= 0x20)
+                        if (goodsIndex <= 0 || goodsIndex >= TARGET_GOODS_TYPE_COUNT)
                             goodsIndex = m_items->FindGoodsType("Cannonballs");
 
                         float ownerSpeedZ;

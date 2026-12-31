@@ -70,7 +70,7 @@ BOOL FAKELS_GROUP::Init(void *api)
     m_renderer = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     m_flags = 0x13;
 
-    for (long handleIndex = 0; handleIndex < (int)(sizeof(m_handles) / sizeof(m_handles[0])); ++handleIndex)
+    for (long handleIndex = 0; handleIndex < (int)(FAKELS_GROUP_HANDLE_CAPACITY); ++handleIndex)
         m_handles[handleIndex] = -1;
     memset(m_pointFrames, 0, sizeof(m_pointFrames));
     return 1;
@@ -78,7 +78,7 @@ BOOL FAKELS_GROUP::Init(void *api)
 
 FAKELS_GROUP::~FAKELS_GROUP()
 {
-    for (long i = 0; i < (int)(sizeof(m_handles) / sizeof(m_handles[0])); ++i)
+    for (long i = 0; i < (int)(FAKELS_GROUP_HANDLE_CAPACITY); ++i)
     {
         if (m_handles[i] >= 0)
             m_renderer->RemoveLight(m_handles[i]);
@@ -139,7 +139,7 @@ long FAKELS_GROUP::ProcessMessage(LPBYTE pData)
             if (strncmp(group->m_name, tag, 3) != 0)
                 continue;
 
-            if (m_pointCount >= 64)
+            if (m_pointCount >= FAKELS_GROUP_POINT_CAPACITY)
                 continue;
 
             if (group->m_count == 0)

@@ -3,6 +3,8 @@
 
 #include "d_types.h"
 
+#define TEXTURED_QUAD_FACE_COUNT 6
+
 struct TEXTURED_FACE
 {
     float x;

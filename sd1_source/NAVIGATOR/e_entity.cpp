@@ -110,7 +110,7 @@ BOOL NAVIGATOR::Init(void *api)
     m_api->SetEvent(1, m_id, ENGINE_EVENT_ENTITY_DELETED, 15, 8);
 
     m_map.m_targetCount = 0;
-    for (i = 0; i < (int)(sizeof(m_map.m_targets) / sizeof(m_map.m_targets[0])); ++i)
+    for (i = 0; i < (int)(NAVIGATOR_TARGET_CAPACITY); ++i)
     {
         m_map.m_targets[i].m_eventFlags = 0;
         m_map.m_targets[i].id = 0;
@@ -139,8 +139,8 @@ BOOL NAVIGATOR::Init(void *api)
     m_map.m_classCount = 0;
     m_idf.Open("resource\\worlds\\nations.idf");
     m_map.m_classCount = m_idf.m_recordCount;
-    if (m_map.m_classCount >= 32)
-        m_map.m_classCount = 32;
+    if (m_map.m_classCount >= NAVIGATOR_CLASS_CAPACITY)
+        m_map.m_classCount = NAVIGATOR_CLASS_CAPACITY;
     m_map.m_gunsStatusTexture = m_renderService->LoadTextureResource((dword) "toolbar\\guns_status.tf");
     m_map.m_gunsInfoTexture = m_renderService->LoadTextureResource((dword) "toolbar\\guns_info.tf");
     m_map.m_selectTexture = m_renderService->LoadTextureResource((dword) "toolbar\\selection2.tf");
@@ -179,7 +179,7 @@ BOOL NAVIGATOR::Init(void *api)
         }
         m_idf.Close();
     }
-    for (i = 0; i < (int)(sizeof(m_map.m_panelBars) / sizeof(m_map.m_panelBars[0])); ++i)
+    for (i = 0; i < (int)(NAVIGATOR_PANEL_BAR_COUNT); ++i)
     {
         float x = (float)m_ui.m_width * (float)i * 0.25f;
         m_map.m_panelBars[i].m_rect.left = x;
@@ -229,7 +229,7 @@ BOOL NAVIGATOR::Init(void *api)
     {
         const float us[4] = {0.0f, 1.0f, 1.0f, 0.0f};
         const float vs[4] = {0.0f, 0.0f, 1.0f, 1.0f};
-        for (i = 0; i < (int)(sizeof(us) / sizeof(us[0])); ++i)
+        for (i = 0; i < (int)(NAVIGATOR_COMPASS_CORNER_COUNT); ++i)
         {
             m_map.m_compassVerts[i].u = us[i];
             m_map.m_compassVerts[i].v = vs[i];
@@ -273,7 +273,7 @@ BOOL NAVIGATOR::Init(void *api)
             m_idf.NavParseFloat(&dheight, text);
         float leftPix = quarter * left;
         float rightPix = quarter * right;
-        for (i = 0; i < (int)(sizeof(m_map.m_damageLayout.m_levels) / sizeof(m_map.m_damageLayout.m_levels[0])); ++i)
+        for (i = 0; i < (int)(NAVIGATOR_DAMAGE_LEVEL_COUNT); ++i)
         {
             m_map.m_damageLayout.m_levels[i].m_left = leftPix;
             m_map.m_damageLayout.m_levels[i].m_alphaLeft = left;
@@ -332,7 +332,7 @@ BOOL NAVIGATOR::Init(void *api)
         record = m_idf.FindKey("charge_indicator");
         float *chargeRight = &m_map.m_chargeIndicator[0].right;
         char (*name)[256] = names;
-        for (i = 0; i < 3; ++i)
+        for (i = 0; i < NAVIGATOR_CHARGE_NAME_COUNT; ++i)
         {
             RECT_F *rect = CONTAINING_RECORD(chargeRight + i * (sizeof(RECT_F) / sizeof(*chargeRight)), RECT_F, right);
             const char *text = m_idf.FindField(record, *name);
@@ -354,14 +354,14 @@ BOOL NAVIGATOR::Init(void *api)
     m_map.m_selectedAmmo = -1;
     {
         record = m_idf.FindKey("charges");
-        for (i = 0; i < (int)(sizeof(m_map.m_chargeBars) / sizeof(m_map.m_chargeBars[0])); ++i)
+        for (i = 0; i < (int)(NAVIGATOR_CHARGE_BAR_COUNT); ++i)
         {
             m_map.m_chargeBars[i].m_rect = m_map.m_panelBars[1].m_rect;
             m_map.m_chargeBars[i].m_rect.top =
                 (float)m_ui.m_height - (m_map.m_panelBars[1].m_rect.bottom - m_map.m_panelBars[1].m_rect.top) * 0.5f;
             m_map.m_chargeBars[i].m_uv = m_map.m_panelBars[1].m_uv;
         }
-        for (i = 0; i < 4; ++i)
+        for (i = 0; i < NAVIGATOR_CHARGE_BAR_COUNT; ++i)
         {
             wsprintfA(number, "%d", i + 1);
             const char *text = m_idf.FindField(record, number);
@@ -406,7 +406,7 @@ BOOL NAVIGATOR::Init(void *api)
         m_ui.m_commandRect.left = leftPix;
         float rightWidth = (float)m_ui.m_width * 128.0f;
         m_ui.m_commandRect.right = rightWidth * 0.0009765625f + leftPix;
-        for (i = 0; i < (int)(sizeof(m_ui.m_rows) / sizeof(m_ui.m_rows[0])); ++i)
+        for (i = 0; i < (int)(NAVIGATOR_UI_ROW_COUNT); ++i)
         {
             m_ui.m_rows[i].m_u0 = 0.0f;
             m_ui.m_rows[i].m_v0 = 1.0f;
@@ -591,9 +591,7 @@ long NAVIGATOR::Execute(dword delta)
                                         && ts->m_profile.m_nation != NATION_PIRATE)
                                     {
                                         int found = 0;
-                                        for (k = 0; k < (int)(sizeof(m_ui.m_currentShip->m_children)
-                                                              / sizeof(m_ui.m_currentShip->m_children[0]));
-                                             ++k)
+                                        for (k = 0; k < (int)(PLAYER_CHILD_CAPACITY); ++k)
                                         {
                                             if (ts->m_pointers.m_flagship == m_ui.m_currentShip->m_children[i])
                                             {
@@ -724,14 +722,12 @@ long NAVIGATOR::Execute(dword delta)
                             SHIP *ship = (SHIP *)m_api->GetEntity((dword)m_map.m_targets[i].id);
                             if (ship && (ship->m_categoryFlags & 0xC))
                             {
-                                for (k = 0; k < (int)(sizeof(m_ui.m_currentShip->m_children)
-                                                      / sizeof(m_ui.m_currentShip->m_children[0]));
-                                     ++k)
+                                for (k = 0; k < (int)(PLAYER_CHILD_CAPACITY); ++k)
                                 {
                                     if (m_ui.m_currentShip->m_children[k] == ((PLAYER *)ship->m_owner))
                                         break;
                                 }
-                                if (k == 8)
+                                if (k == PLAYER_CHILD_CAPACITY)
                                 {
                                     float dx = ship->m_value[0] - cur->m_value[0];
                                     float dz = ship->m_value[2] - cur->m_value[2];
@@ -922,8 +918,8 @@ long NAVIGATOR::Execute(dword delta)
             }
             if (clear)
             {
-                if (m_map.m_pathCount >= 64)
-                    m_map.m_pathCount = 64;
+                if (m_map.m_pathCount >= NAVIGATOR_ROUTE_POINT_COUNT)
+                    m_map.m_pathCount = NAVIGATOR_ROUTE_POINT_COUNT;
                 for (i = 0; i < m_map.m_pathCount; ++i)
                 {
                     m_map.m_routes[i].x = (float)m_map.m_path[i].x * m_map.m_worldToMapScale;
@@ -974,7 +970,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
         modes[2] = 1;
         modes[3] = 1;
         m_api->SetFontCacheClipRect(0);
-        for (i = 0; i < (int)(sizeof(ids) / sizeof(ids[0])); ++i)
+        for (i = 0; i < (int)(NAVIGATOR_RENDER_STATE_COUNT); ++i)
         {
             savedStates[i] = (int)m_renderService->GetRenderState((dword)ids[i], (dword)&oldStates[i]);
             m_renderService->SetRenderState((dword)ids[i], (dword)modes[i]);
@@ -1204,7 +1200,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
             for (i = 0; i < NAVIGATOR_COMPASS_TRIANGLE_COUNT; ++i)
                 m_renderService->DrawProjectedTriangles((dword)&m_map.m_compassB[i * 3],
                                                         (dword)m_map.m_compassGearTextureA);
-            for (i = 0; i < (int)(sizeof(ids) / sizeof(ids[0])); ++i)
+            for (i = 0; i < (int)(NAVIGATOR_RENDER_STATE_COUNT); ++i)
                 m_renderService->SetRenderState((dword)ids[i], (dword)modes[i]);
             m_renderService->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 1);
             m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
@@ -1234,7 +1230,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
         }
         m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
         m_renderService->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
-        for (k = 0; k < (int)(sizeof(ids) / sizeof(ids[0])); ++k)
+        for (k = 0; k < (int)(NAVIGATOR_RENDER_STATE_COUNT); ++k)
         {
             if (!savedStates[k])
                 m_renderService->SetRenderState((dword)ids[k], (dword)oldStates[k]);

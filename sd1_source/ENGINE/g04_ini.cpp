@@ -28,7 +28,7 @@ int ENGINE_INI_NAME::Parse(ENGINE_CONFIG *config)
         return 0;
     DWORD read;
 
-    for (int line = 0; line < 17; ++line)
+    for (int line = 0; line < ENGINE_INI_KEY_COUNT; ++line)
     {
         char text[ENGINE_INI_TEXT_CAPACITY];
         memset(text, 0, sizeof(text));
@@ -57,7 +57,7 @@ int ENGINE_INI_NAME::Parse(ENGINE_CONFIG *config)
         text[length - 1] = 0;
 
         int keyIndex = -1;
-        for (int k = 0; k < (int)(sizeof(g_iniKeyNames) / sizeof(g_iniKeyNames[0])); ++k)
+        for (int k = 0; k < (int)(ENGINE_INI_KEY_COUNT); ++k)
         {
             if (lstrcmpiA(text, g_iniKeyNames[k]) == 0)
             {
@@ -210,7 +210,7 @@ int ENGINE_INI_NAME::Save(ENGINE_CONFIG *config)
         return 0;
 
     char buffer[ENGINE_INI_TEXT_CAPACITY];
-    for (int i = 0; i < (int)(sizeof(g_iniKeyNames) / sizeof(g_iniKeyNames[0])); ++i)
+    for (int i = 0; i < (int)(ENGINE_INI_KEY_COUNT); ++i)
     {
         DWORD written;
         const char *key = g_iniKeyNames[i];

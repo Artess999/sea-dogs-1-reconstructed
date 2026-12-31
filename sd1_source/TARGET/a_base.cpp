@@ -95,7 +95,7 @@ dword PANEL::Setup(long texture, RECT rect, SERVICE *owner)
 
     memset(&m_face[0], 0, sizeof(m_face));
 
-    for (int faceIndex = 0; faceIndex < (int)(sizeof(m_face) / sizeof(m_face[0])); ++faceIndex)
+    for (int faceIndex = 0; faceIndex < (int)(TEXTURED_QUAD_FACE_COUNT); ++faceIndex)
     {
         m_face[faceIndex].color = 0x0FFFFFF;
         m_face[faceIndex].back = 0xFF000000;
@@ -166,7 +166,7 @@ dword PANEL::SetupTextured(long texture, RECT destRect, SERVICE *owner, RECT tex
 
 dword TARGET_SYSTEMDATA::GetItemCount(dword itemIndex)
 {
-    if ((int)itemIndex < 0 || (int)itemIndex >= 128)
+    if ((int)itemIndex < 0 || (int)itemIndex >= PLAYER_ITEM_CAPACITY)
         return 0;
     return m_profile.m_items[itemIndex];
 }

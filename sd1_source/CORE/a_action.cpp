@@ -254,7 +254,7 @@ int CORE_ACTION::RunAction(char *text)
             do
             {
                 moved = 0;
-                for (int i = 0; i < (int)(sizeof(g_tokenDelimiters) / sizeof(g_tokenDelimiters[0])); ++i)
+                for (int i = 0; i < (int)(CORE_TOKEN_DELIMITER_COUNT); ++i)
                 {
                     if (*cur == g_tokenDelimiters[i])
                     {
@@ -276,7 +276,7 @@ int CORE_ACTION::RunAction(char *text)
             if (!ParseQuotedValue(&cur, &rem, g_scriptArgs[slot].text))
                 return 0;
             ++slot;
-            if (slot >= 16)
+            if (slot >= CORE_SCRIPT_ARG_COUNT)
                 return 0;
             int curType = g_scriptArgs[slot - 1].type;
             if (curType == CORE_ACTION_ARG_ITEM || curType == CORE_ACTION_ARG_GOODS)
@@ -285,7 +285,7 @@ int CORE_ACTION::RunAction(char *text)
                 if (!ParseQuotedValue(&cur, &rem, g_scriptArgs[slot].text))
                     return 0;
                 ++slot;
-                if (slot >= 16)
+                if (slot >= CORE_SCRIPT_ARG_COUNT)
                     return 0;
             }
             if (rem <= 0)
@@ -336,7 +336,7 @@ int CORE_ACTION::RunAction(char *text)
                     if (playerIndex >= 0)
                     {
                         int slotIdx = m_players[playerIndex]->m_slotBlock.m_slot;
-                        if (slotIdx >= 0 && slotIdx < 6)
+                        if (slotIdx >= 0 && slotIdx < PLAYER_SLOT_CAPACITY)
                         {
                             PLAYER *old = m_currentPlayer->m_slotBlock.m_slots[slotIdx];
                             if (old)
@@ -663,9 +663,7 @@ int CORE_ACTION::RunAction(char *text)
                                 PLAYER *otherPlayer = m_players[playerIndex];
                                 int oldNation = otherPlayer->m_profile.m_nation;
                                 otherPlayer->m_profile.m_nation = amount;
-                                for (int k = 0;
-                                     k < (int)(sizeof(otherPlayer->m_children) / sizeof(otherPlayer->m_children[0]));
-                                     ++k)
+                                for (int k = 0; k < (int)(PLAYER_CHILD_CAPACITY); ++k)
                                 {
                                     if (otherPlayer->m_children[k])
                                         otherPlayer->m_children[k]->m_profile.m_nation = amount;
@@ -879,7 +877,7 @@ int KEY_TABLE::Load()
     memset(m_entries, 0xFF, sizeof(m_entries));
     char key[256];
     char iniValue[256];
-    for (int i = 0; i < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++i)
+    for (int i = 0; i < (int)(KEY_TABLE_ENTRY_CAPACITY); ++i)
     {
         sprintf(key, "control%d", i);
         iniValue[0] = 0;
@@ -893,7 +891,7 @@ int KEY_TABLE::Load()
 
 dword KEY_TABLE::Find(dword key, dword code)
 {
-    for (int i = 0; i < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++i)
+    for (int i = 0; i < (int)(KEY_TABLE_ENTRY_CAPACITY); ++i)
     {
         if (m_entries[i].m_type == key && (m_entries[i].code1 == code || m_entries[i].code2 == code))
             return i;

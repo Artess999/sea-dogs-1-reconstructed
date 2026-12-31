@@ -37,6 +37,9 @@ extern char g_defaultFieldValue[];
 
 #include "world_data.h"
 
+#define FANTOMS_GOODS_LIMIT 128
+#define FANTOMS_EVENT_GROUP_COUNT 2
+
 inline const char *WORLD_DATA::GetField(int record, const char *name)
 {
     strcpy(m_scratch, g_defaultFieldValue);

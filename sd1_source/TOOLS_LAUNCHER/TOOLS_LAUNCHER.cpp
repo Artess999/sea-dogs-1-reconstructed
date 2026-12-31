@@ -22,7 +22,7 @@ BOOL TOOLS_LAUNCHER::Init(void *api)
     m_api->SetFrameFlags(2);
     unk_98 = -1;
 
-    for (int screenIndex = 0; screenIndex < 2; ++screenIndex)
+    for (int screenIndex = 0; screenIndex < LAUNCHER_SCREEN_COUNT; ++screenIndex)
         m_screen[screenIndex].index = -2;
 
     ENGINE_CONFIG desc;

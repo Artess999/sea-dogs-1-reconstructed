@@ -5,7 +5,7 @@
 
 TORNADO_PARTICLES::TORNADO_PARTICLES()
 {
-    for (int i = 0; i < (int)(sizeof(m_states) / sizeof(m_states[0])); i++)
+    for (int i = 0; i < (int)(TORNADO_SMOKE_PARTICLE_STATE_COUNT); i++)
         m_states[i].age = 3.0f;
     m_spawnTimer = 16.0f;
 }
@@ -19,7 +19,7 @@ void TORNADO_PARTICLES::Update(float delta, float x, float z)
     m_spawnTimer += delta * 3.0f;
     m_vertexCount = 0;
 
-    for (int i = 0; i < (int)(sizeof(m_states) / sizeof(m_states[0])); i++)
+    for (int i = 0; i < (int)(TORNADO_SMOKE_PARTICLE_STATE_COUNT); i++)
     {
         TORNADO_PARTICLE_STATE *state = &m_states[i];
 

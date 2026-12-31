@@ -89,7 +89,7 @@ FOUNTAIN_MESH::FOUNTAIN_MESH()
         tri[8 + fanTriangleIndex].texture = 0;
     }
 
-    for (int templateIndex = 0; templateIndex < (int)(sizeof(m_template) / sizeof(m_template[0])); templateIndex++)
+    for (int templateIndex = 0; templateIndex < (int)(FOUNTAIN_TEMPLATE_VERTEX_COUNT); templateIndex++)
         m_template[templateIndex].color2 = 0xFF000000;
 
     m_pTris = m_tri;
@@ -107,7 +107,7 @@ FOUNTAIN_MESH::~FOUNTAIN_MESH()
 
 void FOUNTAIN_MESH::LoadTextures(SERVICE *renderer)
 {
-    for (int groupIndex = 0; groupIndex < (int)(sizeof(g_tex1) / sizeof(g_tex1[0])); groupIndex++)
+    for (int groupIndex = 0; groupIndex < (int)(FOUNTAIN_TEXGROUP_COUNT); groupIndex++)
     {
         for (int tex1Variant = 0; tex1Variant < g_tex1[groupIndex].variantCount; tex1Variant++)
             g_tex1[groupIndex].handles[tex1Variant] =
@@ -162,7 +162,7 @@ void FOUNTAIN_MESH::Render(FOUNTAIN_PARTICLE *particle, SEA *sea)
         m_tri[splashTriangleIndex].texture = splashHandle;
 
     dword fanHandle = g_tex2[particle->type].handles[sheetIndex];
-    for (int fanTriangleIndex = 8; fanTriangleIndex < (int)(sizeof(m_tri) / sizeof(m_tri[0])); fanTriangleIndex++)
+    for (int fanTriangleIndex = 8; fanTriangleIndex < (int)(FOUNTAIN_TRIANGLE_COUNT); fanTriangleIndex++)
         m_tri[fanTriangleIndex].texture = fanHandle;
 }
 

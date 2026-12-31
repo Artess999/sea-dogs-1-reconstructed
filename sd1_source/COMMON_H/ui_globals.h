@@ -4,6 +4,8 @@
 #include <windows.h>
 #include "d_types.h"
 
+#define UI_SLIDER_IMAGE_COUNT 3
+
 class UI_MANAGER;
 struct ENGINE_CONFIG;
 struct VAPI_DISPATCH_OBJECT;

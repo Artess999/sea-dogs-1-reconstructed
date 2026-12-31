@@ -4,6 +4,10 @@
 #include "TOWN.h"
 #include "ui_types.h"
 
+#define TOWN_TRADE_TITLE_COUNT 64
+#define TOWN_TRADE_TEXT_COUNT 10
+#define TOWN_GOODS_COUNT 32
+
 #define TOWN_TRADE_TEXT_CAPACITY 256
 #define TOWN_TRADE_MONEY_FORMAT_CAPACITY 512
 

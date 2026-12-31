@@ -598,7 +598,7 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
         CopyToken(found, fileName, "\"");
         if (strlen(fileName))
         {
-            for (i = 0; i < (int)(sizeof(MenuButtonSuffixes) / sizeof(MenuButtonSuffixes[0])); ++i)
+            for (i = 0; i < (int)(UI_BUTTON_SUFFIX_COUNT); ++i)
             {
                 sprintf(Buffer, "%s%s.tga", fileName, MenuButtonSuffixes[i]);
                 image = LoadImageCached(Buffer, g_pathPrefix);
@@ -717,7 +717,7 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
     localRect.bottom = rect.bottom;
     OffsetRect(&rect, formatBlock->x, formatBlock->y);
 
-    for (buttonSurfaceIndex = 0; buttonSurfaceIndex < 4; ++buttonSurfaceIndex)
+    for (buttonSurfaceIndex = 0; buttonSurfaceIndex < UI_FORMAT_SURFACE_COUNT; ++buttonSurfaceIndex)
     {
         if (!strlen(fileName))
         {
@@ -741,7 +741,7 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
 
     widget = menu2d->CreateButton(id, &rect, style, flags, (UI_NOTIFY)callback, (dword)owner);
     formatBlock->widget = widget;
-    for (i = 0; i < 4; ++i)
+    for (i = 0; i < UI_CONTROL_BUTTON_SURFACE_COUNT; ++i)
     {
         widget->m_btnSurfaces[i] = formatBlock->surfaces[i];
         widget->m_btnColors[i] = (dword)colors[i];

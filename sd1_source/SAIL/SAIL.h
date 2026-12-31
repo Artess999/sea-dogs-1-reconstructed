@@ -20,6 +20,9 @@
 #include "coordinator.h"
 #include "game_codes.h"
 
+#define SAIL_NOISE_SAMPLE_COUNT 0x4000
+#define SAIL_MATRIX_ELEMENT_COUNT 16
+
 #define SAIL_FILE_SECTION_NAME_CAPACITY 32
 
 enum SAIL_MESH_CAPACITY

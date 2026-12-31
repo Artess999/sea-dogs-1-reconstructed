@@ -94,13 +94,13 @@ void SHIP::Move(float ftime)
 
                 m_wakeLeftScore = 0.0f;
                 m_wakeRightScore = 0.0f;
-                for (int sampleIndex = 0; sampleIndex < 20; ++sampleIndex)
+                for (int sampleIndex = 0; sampleIndex < SHIP_WAVE_SAMPLE_COUNT; ++sampleIndex)
                 {
                     float angle;
-                    if (sampleIndex < 10)
+                    if (sampleIndex < SHIP_WAVE_SAMPLE_COUNT / 2)
                         angle = m_value[4] - ((float)sampleIndex + 1.0f) * 0.06f;
                     else
-                        angle = ((float)(sampleIndex - 10) + 1.0f) * 0.06f + m_value[4];
+                        angle = ((float)(sampleIndex - SHIP_WAVE_SAMPLE_COUNT / 2) + 1.0f) * 0.06f + m_value[4];
 
                     float cosA = (float)cos((double)angle);
                     float sinA = (float)sin((double)angle);
@@ -118,10 +118,10 @@ void SHIP::Move(float ftime)
                         frac = 1.0f;
                     m_waveSamples[sampleIndex] = frac;
                     float span = 1.0f - frac;
-                    if (sampleIndex < 10)
+                    if (sampleIndex < SHIP_WAVE_SAMPLE_COUNT / 2)
                         m_wakeLeftScore += span * (float)sampleIndex * 0.1f;
                     else
-                        m_wakeRightScore += span * (float)(19 - sampleIndex) * 0.1f;
+                        m_wakeRightScore += span * (float)(SHIP_WAVE_SAMPLE_COUNT - 1 - sampleIndex) * 0.1f;
                 }
                 m_wakeLeftScore *= 0.22222222f;
                 m_wakeRightScore *= 0.22222222f;

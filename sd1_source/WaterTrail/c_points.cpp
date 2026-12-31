@@ -248,7 +248,7 @@ void TRAIL_PARTICLE::Render(SERVICE *renderer, float alpha, float *color)
     if (g_trailTexture == INVALID_TEXTURE)
     {
         g_trailTexture = (int)renderer->LoadTextureResource((dword) "trail.tf");
-        for (int i = 0; i < (int)(sizeof(g_indices) / sizeof(g_indices[0])); ++i)
+        for (int i = 0; i < (int)(WATERTRAIL_INDEX_CAPACITY); ++i)
         {
             g_indices[i].texture = g_trailTexture;
             g_indices[i].i0 = 3 * i;
@@ -398,7 +398,7 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
     int *candidatePtr = g_candidates;
     while (candidateIndex < (int)g_renderDesc.candidateCount)
     {
-        if (outCount >= (int)(sizeof(g_renderTriangles) / sizeof(g_renderTriangles[0])))
+        if (outCount >= (int)(WATERTRAIL_RENDER_TRIANGLE_CAPACITY))
             break;
         g_polyCount = 3;
         TRAIL_FACE *face = &faces[*candidatePtr];
@@ -500,7 +500,7 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
 
         for (dword k = 2; k < g_polyCount; ++k)
         {
-            if (outCount >= (int)(sizeof(g_renderTriangles) / sizeof(g_renderTriangles[0])))
+            if (outCount >= (int)(WATERTRAIL_RENDER_TRIANGLE_CAPACITY))
                 break;
             TRAIL_TRIANGLE_RECORD *rec = &g_renderTriangles[outCount];
             TRAIL_MESH_VERTEX *vertex = &rec->vertices[0];

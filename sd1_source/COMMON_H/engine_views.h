@@ -6,6 +6,8 @@
 #include "entity.h"
 #include "cvector.h"
 
+#define KEY_TABLE_ENTRY_CAPACITY 96
+
 struct RENDER_NODE
 {
     byte unk_00[0x08];

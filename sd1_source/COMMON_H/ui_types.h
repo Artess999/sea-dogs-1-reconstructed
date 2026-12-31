@@ -4,6 +4,10 @@
 #include <windows.h>
 #include "d_types.h"
 
+#define UI_FORMAT_SURFACE_COUNT 4
+
+#define UI_BUTTON_SUFFIX_COUNT 4
+
 #define UI_WIDGET_TEXT_CAPACITY 0x104
 #define UI_FORMAT_TEXT_CAPACITY 0x100
 #define UI_FORMAT_FONT_NAME_CAPACITY 0x40

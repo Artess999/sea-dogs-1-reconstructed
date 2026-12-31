@@ -3,6 +3,8 @@
 
 #include "cvector.h"
 
+#define FORT_CANNON_SHOT_HEIGHT_COUNT 16
+
 struct FORT_CANNON_SHOT
 {
     CVECTOR pos;

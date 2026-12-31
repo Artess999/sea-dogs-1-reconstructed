@@ -5,7 +5,7 @@
 
 BALLISTIC_CLOUD::BALLISTIC_CLOUD()
 {
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < BALLISTIC_CLOUD_RECORD_COUNT; ++i)
     {
         float radius, angle, elevation;
         radius = ((float)rand() * 0.000021362304f + 0.3f) * 0.01f;

@@ -61,11 +61,9 @@ long SHIP::ProcessMessage(BYTE *pData)
                     goodsIdf.Close();
                     g_avoidRangeNeedsInit = 0;
 
-                    for (rangeLoopIndex = 0; rangeLoopIndex < (int)(sizeof(fireRanges) / sizeof(fireRanges[0]));
-                         ++rangeLoopIndex)
+                    for (rangeLoopIndex = 0; rangeLoopIndex < (int)(SHIP_FIRE_RANGE_TIER_COUNT); ++rangeLoopIndex)
                     {
-                        for (int modifierIndex = 0; modifierIndex < (int)(sizeof(mods) / sizeof(mods[0]));
-                             ++modifierIndex)
+                        for (int modifierIndex = 0; modifierIndex < (int)(SHIP_FIRE_RANGE_TIER_COUNT); ++modifierIndex)
                         {
                             float firingAngle = 5.8f;
                             float maxRange = mods[modifierIndex] * fireRanges[rangeLoopIndex];

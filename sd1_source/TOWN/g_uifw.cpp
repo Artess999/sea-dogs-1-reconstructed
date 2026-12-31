@@ -523,7 +523,7 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
         TWN_SplitToken(found, fileName, "\"");
         if (strlen(fileName))
         {
-            for (i = 0; i < (int)(sizeof(g_strButtonImageSuffixes) / sizeof(g_strButtonImageSuffixes[0])); ++i)
+            for (i = 0; i < (int)(UI_BUTTON_SUFFIX_COUNT); ++i)
             {
                 sprintf(Buffer, "%s%s.tga", fileName, g_strButtonImageSuffixes[i]);
                 image = TWN_LoadImage(Buffer, g_pathPrefix);
@@ -642,7 +642,7 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
     localRect.bottom = rect.bottom;
     OffsetRect(&rect, formatDesc->x, formatDesc->y);
 
-    for (buttonSurfaceIndex = 0; buttonSurfaceIndex < 4; ++buttonSurfaceIndex)
+    for (buttonSurfaceIndex = 0; buttonSurfaceIndex < UI_FORMAT_SURFACE_COUNT; ++buttonSurfaceIndex)
     {
         if (!strlen(fileName))
         {
@@ -666,7 +666,7 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
 
     widget = r2d->CreateButton(id, &rect, style, widgetFlags, (UI_NOTIFY)callback, (dword)owner);
     formatDesc->widget = widget;
-    for (i = 0; i < 4; ++i)
+    for (i = 0; i < UI_CONTROL_BUTTON_SURFACE_COUNT; ++i)
     {
         widget->m_btnSurfaces[i] = formatDesc->surfaces[i];
         widget->m_btnColors[i] = (dword)colors[i];

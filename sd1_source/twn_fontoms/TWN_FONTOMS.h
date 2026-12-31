@@ -24,6 +24,8 @@ union TWN_WORD_FLOAT
 
 #include "idf_reader.h"
 
+#define TWN_FONTOMS_QUEUE_CAPACITY 17
+
 #define TWN_ACTION_NAME_CAPACITY 24
 
 struct TWN_ACTION

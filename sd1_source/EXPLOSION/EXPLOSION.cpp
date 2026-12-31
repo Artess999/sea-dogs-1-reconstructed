@@ -49,7 +49,7 @@ BOOL EXPLOSION::Init(void *api)
     if (textureHandle == INVALID_TEXTURE)
         return 0;
 
-    for (particleIndex = 0; particleIndex < 20; ++particleIndex)
+    for (particleIndex = 0; particleIndex < EXPLOSION_PARTICLE_COUNT; ++particleIndex)
     {
         float radius;
         float angle[3];

@@ -3,6 +3,8 @@
 
 #include "STATUS.h"
 
+#define STATUS_CHEST_GOODS_TYPE_COUNT 128
+
 class CSChest : public UI_PANEL
 {
 public:

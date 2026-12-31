@@ -160,7 +160,7 @@ int SKIP_TIME::AddShip(int shipId)
     if (!entity)
         return 0;
 
-    if (m_world.shipLinkCount >= 256)
+    if (m_world.shipLinkCount >= SKIP_TIME_SHIP_LINK_CAPACITY)
         return 0;
 
     for (int linkIndex = 0; linkIndex < m_world.shipLinkCount; ++linkIndex)
@@ -197,7 +197,7 @@ int SKIP_TIME::IsOwnShip(int shipId)
 
     int groupIndex = 1;
     PLAYER **shipGroup = &m_world.primaryShip->m_children[1];
-    while (groupIndex < 8)
+    while (groupIndex < PLAYER_CHILD_CAPACITY)
     {
         if (shipData == *shipGroup)
             return 1;
@@ -525,7 +525,7 @@ long SKIP_TIME::Realize(dword, long eventId)
         m_world.m_renderService->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ZERO);
         m_world.m_renderService->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_SRCCOLOR);
 
-        for (int faceIndex = 0; faceIndex < (int)(sizeof(m_world.faces) / sizeof(m_world.faces[0])); ++faceIndex)
+        for (int faceIndex = 0; faceIndex < (int)(SKIP_TIME_WORLD_FACE_COUNT); ++faceIndex)
         {
             dword shadeValue = (dword)m_world.shadeLevel;
             m_world.faces[faceIndex].color = shadeValue | ((shadeValue | (shadeValue << 8)) << 8);

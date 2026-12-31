@@ -173,9 +173,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
                     for (int j = 0; j < rand() % 3; ++j)
                     {
                         int shipFlag = rand() % 2;
-                        for (int slotIndex = 0; slotIndex < (int)(sizeof(m_map.m_skyEvent.m_shipSlots[0])
-                                                                  / sizeof(m_map.m_skyEvent.m_shipSlots[0][0]));
-                             ++slotIndex)
+                        for (int slotIndex = 0; slotIndex < (int)(NAVIGATOR_SKY_SHIP_SLOT_COUNT); ++slotIndex)
                         {
                             if (m_map.m_skyEvent.m_shipSlots[nationSlot][slotIndex] < 0)
                             {
@@ -188,9 +186,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
                     }
                     for (int k = 0; k < rand() % 4; ++k)
                     {
-                        for (int slotIndex = 0; slotIndex < (int)(sizeof(m_map.m_skyEvent.m_shipSlots[0])
-                                                                  / sizeof(m_map.m_skyEvent.m_shipSlots[0][0]));
-                             ++slotIndex)
+                        for (int slotIndex = 0; slotIndex < (int)(NAVIGATOR_SKY_SHIP_SLOT_COUNT); ++slotIndex)
                         {
                             if (m_map.m_skyEvent.m_shipSlots[nationSlot][slotIndex] < 0)
                             {
@@ -244,7 +240,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
         }
         case MSG_NAVIGATOR_ADD_WAYPOINT:
         {
-            if (m_map.m_waypointCount >= 32)
+            if (m_map.m_waypointCount >= NAVIGATOR_WAYPOINT_CAPACITY)
                 return 2;
             NAV_MSG_WAYPOINT *msg = MessagePayloadView<NAV_MSG_WAYPOINT>(pData);
             m_map.m_waypoints[m_map.m_waypointCount].id = msg->m_id;

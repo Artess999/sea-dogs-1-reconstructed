@@ -20,6 +20,10 @@
 #include "ui_globals.h"
 #include "math_constants.h"
 
+#define TACTIC_SECTOR_FACE_COUNT 192
+#define TACTIC_MARKER_COORD_COUNT 4
+#define TACTIC_CORNER_OFFSET_COUNT 4
+
 #define TACTIC_SHIP_COUNT_PER_SIDE 8
 #define TACTIC_SHIP_COUNT 16
 #define TACTIC_SHIP_NAME_CAPACITY 0x40

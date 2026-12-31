@@ -10,6 +10,10 @@
 #include "vapi.h"
 #include "service.h"
 
+#define FAKELS_GROUP_POINT_CAPACITY 64
+
+#define FAKELS_GROUP_HANDLE_CAPACITY 64
+
 class FAKELS_GROUP : public GAME_ENTITY
 {
 public:

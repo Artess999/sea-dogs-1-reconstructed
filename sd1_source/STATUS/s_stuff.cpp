@@ -77,7 +77,7 @@ void CSStuff::Init()
         BlitImageRect(m_backgroundSurface, crewIcon, &rect, 0);
 
         char buffer[256];
-        for (int titleIndex = 1; titleIndex < (int)(sizeof(m_titles) / sizeof(m_titles[0])); ++titleIndex)
+        for (int titleIndex = 1; titleIndex < (int)(STATUS_TITLE_COUNT); ++titleIndex)
         {
             sprintf(buffer, "title%d", titleIndex);
             if (!STATUS_CreateText("SStuff", buffer, m_backgroundSurface, &m_titles[titleIndex]))
@@ -216,8 +216,7 @@ void CSStuff::Init()
         m_buttons[12].m_control->SetEnabled(0);
         m_buttons[13].m_control->SetEnabled(0);
 
-        for (int childIndex = 1; childIndex < (int)(sizeof(g_player->m_children) / sizeof(g_player->m_children[0]));
-             ++childIndex)
+        for (int childIndex = 1; childIndex < (int)(PLAYER_CHILD_CAPACITY); ++childIndex)
         {
             if (g_player->m_children[childIndex])
             {

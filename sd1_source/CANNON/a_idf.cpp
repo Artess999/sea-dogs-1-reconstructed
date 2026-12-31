@@ -7,7 +7,7 @@
 
 dword KEY_TABLE::Find(dword type, dword code)
 {
-    for (int i = 0; i < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++i)
+    for (int i = 0; i < (int)(KEY_TABLE_ENTRY_CAPACITY); ++i)
     {
         if (m_entries[i].m_type == type && (m_entries[i].code1 == code || m_entries[i].code2 == code))
             return (dword)i;
@@ -132,8 +132,8 @@ int IDF::LoadRecord(int recordIndex)
     DWORD bytesRead;
     if (!ReadFile(m_hFile, &m_fieldCount, sizeof(m_fieldCount), &bytesRead, 0))
         return 0;
-    if (m_fieldCount > (int)(sizeof(m_fields) / sizeof(m_fields[0])))
-        m_fieldCount = (int)(sizeof(m_fields) / sizeof(m_fields[0]));
+    if (m_fieldCount > (int)(IDF_FIELD_COUNT))
+        m_fieldCount = (int)(IDF_FIELD_COUNT);
     if (!ReadFile(m_hFile, m_fields, sizeof(IDF_FIELD) * m_fieldCount, &bytesRead, 0))
         return 0;
     m_currentRecord = recordIndex;
@@ -142,9 +142,9 @@ int IDF::LoadRecord(int recordIndex)
         m_cache[m_cacheNext].fieldCount = m_fieldCount;
         memcpy(m_cache[m_cacheNext].fields, m_fields, sizeof(IDF_FIELD) * m_fieldCount);
         m_cacheIds[m_cacheNext] = recordIndex;
-        if (m_cacheCount < (int)(sizeof(m_cache) / sizeof(m_cache[0])))
+        if (m_cacheCount < (int)(IDF_CACHE_ENTRY_COUNT))
             ++m_cacheCount;
-        if (++m_cacheNext >= (int)(sizeof(m_cache) / sizeof(m_cache[0])))
+        if (++m_cacheNext >= (int)(IDF_CACHE_ENTRY_COUNT))
             m_cacheNext = 0;
     }
     return 1;
@@ -334,10 +334,10 @@ int PLAYER::GetSkill(int skillIndex)
 {
     if (skillIndex == 9)
         return m_block.m_level;
-    if (skillIndex < 0 || skillIndex >= 9)
+    if (skillIndex < 0 || skillIndex >= PLAYER_STATS_COUNT)
         return 1;
     int skillValue = m_block.m_stats[skillIndex];
-    for (int i = 0; i < 6; ++i)
+    for (int i = 0; i < PLAYER_SLOT_CAPACITY; ++i)
     {
         PLAYER *officer = m_slotBlock.m_slots[i];
         if (officer)

@@ -74,7 +74,7 @@ void CLogBook::Init()
         g_path->GetKey("SStuff", "s_NotAccepted", m_marqueText[MARQUE_NOT_ACCEPTED]);
 
         char buffer[256];
-        for (int i = 0; i < (int)(sizeof(m_labels) / sizeof(m_labels[0])); ++i)
+        for (int i = 0; i < (int)(STATUS_LOG_LABEL_COUNT); ++i)
         {
             sprintf(buffer, "s_Nation%d", i);
             STATUS_CreateLabel("LogBook", buffer, m_canvasSurface, &m_labels[i], 0, 0, 1, 0);
@@ -88,7 +88,7 @@ void CLogBook::Init()
         m_editPage2->SetInputEnabled(0);
 
         STATUS_CreateText("LogBook", "title0", m_backgroundSurface, &m_titles[0]);
-        for (int j = 1; j < (int)(sizeof(m_titles) / sizeof(m_titles[0])); ++j)
+        for (int j = 1; j < (int)(STATUS_TITLE_COUNT); ++j)
         {
             sprintf(buffer, "title%d", j);
             if (!STATUS_CreateText("LogBook", buffer, m_backgroundSurface, &m_titles[j]))
@@ -304,7 +304,7 @@ BOOL CLogBook::Realize()
             dword *flags = g_player->m_pointers.m_pMarqueStates;
             if (flags)
             {
-                for (int i = 0; i < (int)(sizeof(m_labels) / sizeof(m_labels[0])); ++i)
+                for (int i = 0; i < (int)(STATUS_LOG_LABEL_COUNT); ++i)
                 {
                     if (i == NATION_PIRATE)
                         continue;

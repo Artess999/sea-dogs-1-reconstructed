@@ -343,7 +343,7 @@ int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
 int __fastcall RansackRegisterApi2D(API2D *api2d)
 {
     g_renderer = api2d;
-    for (int i = 0; i < (int)(sizeof(g_trackedSurfaces) / sizeof(g_trackedSurfaces[0])); ++i)
+    for (int i = 0; i < (int)(UI_TRACKED_SURFACE_CAPACITY); ++i)
         g_trackedSurfaces[i] = (dword)-1234;
     return -1234;
 }

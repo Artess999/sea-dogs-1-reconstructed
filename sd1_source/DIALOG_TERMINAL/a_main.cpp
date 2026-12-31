@@ -42,7 +42,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 void DT_QUAD::Setup(RECT_F rect)
 {
     memset(m_face, 0, sizeof(m_face));
-    for (int i = 0; i < (int)(sizeof(m_face) / sizeof(m_face[0])); ++i)
+    for (int i = 0; i < (int)(TEXTURED_QUAD_FACE_COUNT); ++i)
     {
         m_face[i].color = 0x00FFFFFF;
         m_face[i].back = 0xFF000000;
@@ -89,7 +89,7 @@ DIALOG_TERMINAL::DIALOG_TERMINAL()
     g_path = 0;
     m_header.unk_424 = -1;
     m_header.unk_428 = -1;
-    for (int i = 0; i < (int)(sizeof(m_nodes) / sizeof(m_nodes[0])); ++i)
+    for (int i = 0; i < (int)(DIALOG_TERMINAL_NODE_COUNT); ++i)
     {
         m_nodes[i].unk_424 = -1;
         m_nodes[i].unk_428 = -1;
@@ -295,7 +295,7 @@ BOOL DIALOG_TERMINAL::Init(void *api_)
     m_lineHeight = (int)((float)fontLineHeight - (float)fontSizeDefault * m_scale);
 
     memset(m_charWidths, 0, sizeof(m_charWidths));
-    for (int i = 32; i < (int)(sizeof(m_charWidths) / sizeof(m_charWidths[0])); ++i)
+    for (int i = 32; i < (int)(DIALOG_TERMINAL_CHAR_WIDTH_COUNT); ++i)
     {
         glyphText[0] = (char)i;
         glyphText[1] = 0;
@@ -312,7 +312,7 @@ BOOL DIALOG_TERMINAL::Init(void *api_)
     m_textRect.top = (long)m_textAreaRect.top;
     m_textRect.bottom = (long)m_textAreaRect.bottom;
 
-    for (int textureIndex = 0; textureIndex < (int)(sizeof(m_textures) / sizeof(m_textures[0])); ++textureIndex)
+    for (int textureIndex = 0; textureIndex < (int)(DIALOG_TERMINAL_TEXTURE_COUNT); ++textureIndex)
     {
         sprintf(texturePath, "TOWN_TOOLBAR\\dialog0%d.tf", textureIndex);
         m_textures[textureIndex] = m_service->LoadTextureResource((dword)texturePath);
@@ -445,9 +445,9 @@ void DIALOG_TERMINAL::PushStates()
     m_stateIds[0] = 23;
     m_stateFlags[1] = 1;
     m_stateFlags[2] = 1;
-    for (int i = 0; i < (int)(sizeof(m_stateIds) / sizeof(m_stateIds[0])); ++i)
+    for (int i = 0; i < (int)(DIALOG_TERMINAL_STATE_COUNT); ++i)
         m_stateStatus[i] = m_service->GetRenderState(m_stateIds[i], (dword)&m_oldStates[i]);
-    for (int j = 0; j < (int)(sizeof(m_stateIds) / sizeof(m_stateIds[0])); ++j)
+    for (int j = 0; j < (int)(DIALOG_TERMINAL_STATE_COUNT); ++j)
         m_service->SetRenderState(m_stateIds[j], m_stateFlags[j]);
 }
 
@@ -458,7 +458,7 @@ dword DIALOG_TERMINAL::Render(long a, long b)
     m_showNext = 0;
     m_showPrev = 0;
 
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < DIALOG_TERMINAL_TEXTURE_COUNT; ++i)
     {
         RECT_F rect = m_layout;
         DT_QUAD quad;
@@ -674,7 +674,7 @@ long DIALOG_TERMINAL::Realize(dword, long)
 {
     PushStates();
     Render((long)&m_header, -1);
-    for (int i = 0; i < (int)(sizeof(m_stateIds) / sizeof(m_stateIds[0])); ++i)
+    for (int i = 0; i < (int)(DIALOG_TERMINAL_STATE_COUNT); ++i)
     {
         if (!m_stateStatus[i])
             m_service->SetRenderState(m_stateIds[i], m_oldStates[i]);

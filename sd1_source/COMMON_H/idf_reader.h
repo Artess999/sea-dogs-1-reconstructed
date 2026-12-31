@@ -4,6 +4,9 @@
 #include <windows.h>
 #include "idf.h"
 
+#define IDF_FIELD_COUNT 32
+#define IDF_CACHE_ENTRY_COUNT 32
+
 enum
 {
     IDF_INVALID_RECORD = -1

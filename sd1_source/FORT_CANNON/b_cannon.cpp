@@ -44,7 +44,7 @@ BOOL FORT_CANNON::Init(void *api)
     if (!m_soundService)
         return 0;
 
-    for (int gunIndex = 0; gunIndex < (int)(sizeof(m_guns) / sizeof(m_guns[0])); ++gunIndex)
+    for (int gunIndex = 0; gunIndex < (int)(FORT_CANNON_GUN_COUNT); ++gunIndex)
         m_guns[gunIndex].m_service = m_renderService;
 
     m_flags = 0x11;
@@ -64,7 +64,7 @@ BOOL FORT_CANNON::Init(void *api)
     m_api->SetEvent(1, m_id, ENGINE_EVENT_ENTITY_CREATED, 15, 4);
     m_api->SetEvent(1, m_id, ENGINE_EVENT_ENTITY_DELETED, 15, 4);
 
-    for (int targetIndex = 0; targetIndex < (int)(sizeof(m_targets) / sizeof(m_targets[0])); ++targetIndex)
+    for (int targetIndex = 0; targetIndex < (int)(FORT_CANNON_TARGET_COUNT); ++targetIndex)
     {
         m_targets[targetIndex].id = -1;
         m_targets[targetIndex].entity = 0;
@@ -111,7 +111,7 @@ long FORT_CANNON::Execute(dword delta)
         return 0;
     }
 
-    for (int gunIndex = 0; gunIndex < (int)(sizeof(m_guns) / sizeof(m_guns[0])); ++gunIndex)
+    for (int gunIndex = 0; gunIndex < (int)(FORT_CANNON_GUN_COUNT); ++gunIndex)
         m_guns[gunIndex].Update(delta);
 
     if (!m_startEventSent && m_owner)
@@ -226,7 +226,7 @@ long FORT_CANNON::ProcessMessage(LPBYTE pData)
         {
             if (m_owner)
                 memset(m_owner->m_shotHealthBits, 0, sizeof(m_owner->m_shotHealthBits));
-            for (int shotIndex = 0; shotIndex < (int)(sizeof(m_shots) / sizeof(m_shots[0])); ++shotIndex)
+            for (int shotIndex = 0; shotIndex < (int)(FORT_CANNON_SHOT_COUNT); ++shotIndex)
                 m_shots[shotIndex].m_health = 1.0f;
             return 1;
         }
@@ -273,7 +273,7 @@ long FORT_CANNON::ProcessMessage(LPBYTE pData)
 
 dword FORT_CANNON::AddTarget(dword id)
 {
-    if (m_targetCount >= 256)
+    if (m_targetCount >= FORT_CANNON_TARGET_COUNT)
         return 0;
     if (id == m_id)
         return 0;
@@ -300,9 +300,7 @@ void FORT_CANNON::DistributeShots()
     if (fortData)
     {
         int zeroTargets = 0;
-        for (int targetIndex = 0;
-             targetIndex < (int)(sizeof(fortData->m_rig.m_rigDamage) / sizeof(fortData->m_rig.m_rigDamage[0]));
-             ++targetIndex)
+        for (int targetIndex = 0; targetIndex < (int)(PLAYER_RIG_DAMAGE_COUNT); ++targetIndex)
         {
             if (fortData->m_rig.m_rigDamage[targetIndex] == 0)
                 ++zeroTargets;
@@ -344,7 +342,7 @@ void FORT_CANNON::DistributeShots()
 
 dword FORT_CANNON::SpawnShot(CVECTOR pos, CVECTOR angles, dword extra)
 {
-    if (m_shotCount >= 128)
+    if (m_shotCount >= FORT_CANNON_SHOT_COUNT)
         return 0;
 
     m_shots[m_shotCount].m_timer = 0;
@@ -381,9 +379,7 @@ dword FORT_CANNON::SpawnShot(CVECTOR pos, CVECTOR angles, dword extra)
     CVECTOR rayEnd;
     float normal[3];
     float sampleAngle = m_shots[m_shotCount].m_yaw - 0.6f;
-    for (int heightIndex = 0;
-         heightIndex < (int)(sizeof(m_shots[m_shotCount].m_heights) / sizeof(m_shots[m_shotCount].m_heights[0]));
-         ++heightIndex)
+    for (int heightIndex = 0; heightIndex < (int)(FORT_CANNON_SHOT_HEIGHT_COUNT); ++heightIndex)
     {
         rayEnd.y = 0.0f;
         rayEnd.x = (float)sin(sampleAngle) * 15.0f + rayStart.x;
@@ -476,7 +472,7 @@ void FORT_CANNON::FireShot(int shotIndex, float *targetPos)
                 float velocityZ = cosYaw * cosPitch;
                 int best = -1;
                 int minTimer = 0x7FFFFFFF;
-                for (int gunIndex = 0; gunIndex < (int)(sizeof(m_guns) / sizeof(m_guns[0])); ++gunIndex)
+                for (int gunIndex = 0; gunIndex < (int)(FORT_CANNON_GUN_COUNT); ++gunIndex)
                 {
                     if (m_guns[gunIndex].m_timer < minTimer)
                     {
@@ -513,7 +509,7 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
                         FORT_CANNON_TARGET **candidateSlot = m_candidates;
                         do
                         {
-                            if (candidateCount >= 256)
+                            if (candidateCount >= FORT_CANNON_TARGET_COUNT)
                                 break;
                             FORT_CANNON_TARGET *target = &m_targets[targetIndex];
                             m_targets[targetIndex].entity = (GAME_ENTITY *)m_api->GetEntity(target->id);
@@ -544,10 +540,10 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
                                                 float heightSample = (angle + 0.6f) * 12.499999f;
                                                 int heightIndex = (int)heightSample;
                                                 float heightFraction = heightSample - heightIndex;
-                                                if (heightIndex >= 0 && heightIndex < 16)
+                                                if (heightIndex >= 0 && heightIndex < FORT_CANNON_SHOT_HEIGHT_COUNT)
                                                 {
                                                     float height = m_shots[shotIndex].m_heights[heightIndex];
-                                                    if (++heightIndex < 16)
+                                                    if (++heightIndex < FORT_CANNON_SHOT_HEIGHT_COUNT)
                                                         height = height
                                                                  + (height - m_shots[shotIndex].m_heights[heightIndex])
                                                                        * heightFraction;
@@ -727,7 +723,7 @@ void FORT_CANNON::ApplyDamage(float damage, CVECTOR pos, dword sourceId, dword t
                 float launchY = m_shots[shotIndex].pos.y + 0.1f;
                 int best = -1;
                 int minTimer = 0x7FFFFFFF;
-                for (int gunIndex = 0; gunIndex < (int)(sizeof(m_guns) / sizeof(m_guns[0])); ++gunIndex)
+                for (int gunIndex = 0; gunIndex < (int)(FORT_CANNON_GUN_COUNT); ++gunIndex)
                 {
                     if (m_guns[gunIndex].m_timer < minTimer)
                     {

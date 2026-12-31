@@ -4,6 +4,8 @@
 #include <string.h>
 #include "MAP.h"
 
+#define MAP_CELL_CHUNK_COUNT 9
+
 BOOL CMainMap::Execute(DWORD DeltaTime)
 {
     int sailGridY;
@@ -266,7 +268,7 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
             nearIslandPos = -1;
             for (loopIdx = 0; loopIdx < m_islandCount; ++loopIdx)
             {
-                for (inner = 0; inner < (int)(sizeof(mapCells) / sizeof(mapCells[0])); ++inner)
+                for (inner = 0; inner < (int)(MAP_CELL_CHUNK_COUNT); ++inner)
                 {
                     if (mapCells[inner] == m_islands[loopIdx].mapCell)
                     {
@@ -312,7 +314,7 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
             }
         }
 
-        for (loopIdx = 0; loopIdx < 4; ++loopIdx)
+        for (loopIdx = 0; loopIdx < MAP_FLAG_TYPE_COUNT; ++loopIdx)
             g_flagCounts[loopIdx] += (int)DeltaTime;
 
         if (m_moving == 0

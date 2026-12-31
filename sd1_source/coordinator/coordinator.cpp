@@ -253,7 +253,7 @@ long COORDINATOR::Realize(dword, long)
 
 dword COORDINATOR::GetValue(dword type, int index, dword *out)
 {
-    if (index < 0 || index >= 0x20 || out == 0)
+    if (index < 0 || index >= COORDINATOR_VALUE_COUNT || out == 0)
         return 0;
 
     switch (type)
@@ -274,7 +274,7 @@ dword COORDINATOR::GetValue(dword type, int index, dword *out)
 
 dword COORDINATOR::SetValue(dword type, int index, dword *in)
 {
-    if (index < 0 || index >= 0x20 || in == 0)
+    if (index < 0 || index >= COORDINATOR_VALUE_COUNT || in == 0)
         return 0;
 
     switch (type)
@@ -295,14 +295,14 @@ dword COORDINATOR::SetValue(dword type, int index, dword *in)
 
 float COORDINATOR::GetFloat(int index)
 {
-    if (index < 0 || index >= 0x20)
+    if (index < 0 || index >= COORDINATOR_VALUE_COUNT)
         return 0.0f;
     return m_floats[index].asFloat;
 }
 
 dword COORDINATOR::SetFloat(int index, float value)
 {
-    if (index < 0 || index >= 0x20)
+    if (index < 0 || index >= COORDINATOR_VALUE_COUNT)
         return 0;
 
     m_floats[index].asFloat = value;
@@ -315,14 +315,14 @@ dword COORDINATOR::SetFloat(int index, float value)
 
 dword COORDINATOR::GetInt(int index)
 {
-    if (index < 0 || index >= 0x20)
+    if (index < 0 || index >= COORDINATOR_VALUE_COUNT)
         return 0;
     return m_ints[index];
 }
 
 dword COORDINATOR::SetInt(int index, dword value)
 {
-    if (index < 0 || index >= 0x20)
+    if (index < 0 || index >= COORDINATOR_VALUE_COUNT)
         return 0;
 
     m_ints[index] = value;
@@ -338,7 +338,7 @@ dword COORDINATOR::SetInt(int index, dword value)
 
 dword COORDINATOR::GetVec3(int index, CVECTOR *out)
 {
-    if (index < 0 || index >= 0x20)
+    if (index < 0 || index >= COORDINATOR_VALUE_COUNT)
         return 0;
 
     *out = m_vecs[index];
@@ -347,7 +347,7 @@ dword COORDINATOR::GetVec3(int index, CVECTOR *out)
 
 dword COORDINATOR::SetVec3(int index, const CVECTOR *in)
 {
-    if (index < 0 || index >= 0x20)
+    if (index < 0 || index >= COORDINATOR_VALUE_COUNT)
         return 0;
 
     m_vecs[index] = *in;

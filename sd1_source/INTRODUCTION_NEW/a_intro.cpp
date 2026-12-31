@@ -248,7 +248,7 @@ long INTRODUCTION::Realize(dword delta, long viewIndex)
         m_renderApi->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
         m_renderApi->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ZERO);
         m_renderApi->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_SRCCOLOR);
-        for (int i = 0; i < (int)(sizeof(m_faces) / sizeof(m_faces[0])); ++i)
+        for (int i = 0; i < (int)(INTRODUCTION_FACE_COUNT); ++i)
             m_faces[i].color = m_shade | (m_shade << 8) | (m_shade << 16);
         m_renderApi->DrawProjectedTriangles((dword)&m_faces[0], m_texture);
         m_renderApi->DrawProjectedTriangles((dword)&m_faces[2], m_texture);

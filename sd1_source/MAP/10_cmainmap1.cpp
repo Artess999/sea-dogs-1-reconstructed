@@ -147,10 +147,10 @@ void CMainMap::LoadFlags()
     char buffer[256];
     try
     {
-        for (int i = 0; i < 4; ++i)
+        for (int i = 0; i < MAP_FLAG_TYPE_COUNT; ++i)
         {
             g_flagCounts[i] = 0;
-            for (int j = 0; j < 10; ++j)
+            for (int j = 0; j < MAP_FLAG_FRAME_COUNT; ++j)
             {
                 sprintf(buffer, "flags\\gerb%d-%d.tga", i, j);
                 if ((g_flagTextures[i][j] = MapLoadImage(buffer, ReturnedString)) < 0)
@@ -233,7 +233,7 @@ void CMainMap::LoadPatterns()
         memset(m_patterns, 0, sizeof(m_patterns));
         memset(m_patternInfo, 0, sizeof(m_patternInfo));
         memset(m_patternIsland, 0, sizeof(m_patternIsland));
-        for (mapIndex = 0; mapIndex < (int)(sizeof(m_patternInfo) / sizeof(m_patternInfo[0])); ++mapIndex)
+        for (mapIndex = 0; mapIndex < (int)(MAP_PATTERN_INFO_COUNT); ++mapIndex)
         {
             sprintf(key, "pattern%d", mapIndex);
             path->GetKey("MapPatterns", key, rowBuffer);

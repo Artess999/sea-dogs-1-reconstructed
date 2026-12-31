@@ -11,7 +11,7 @@ SQC_QUAD::SQC_QUAD()
 
 void SQC_QUAD::SetColor(dword color)
 {
-    for (int i = 0; i < (int)(sizeof(m_faces) / sizeof(m_faces[0])); ++i)
+    for (int i = 0; i < (int)(TEXTURED_QUAD_FACE_COUNT); ++i)
         m_faces[i].color = color;
 }
 
@@ -28,7 +28,7 @@ int SQC_QUAD::Setup(int texture, RECT rect, SERVICE *service)
     m_rect = rect;
 
     memset(m_faces, 0, sizeof(m_faces));
-    for (int i = 0; i < (int)(sizeof(m_faces) / sizeof(m_faces[0])); ++i)
+    for (int i = 0; i < (int)(TEXTURED_QUAD_FACE_COUNT); ++i)
     {
         m_faces[i].color = 0x00FFFFFF;
         m_faces[i].back = 0xFF000000;

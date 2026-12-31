@@ -141,7 +141,7 @@ int CEdit::Layout(int mode, const char *text, int widthLimit)
         m_lines[lineIndex].width = lineWidth;
         m_lines[lineIndex + 1].start = text;
         ++lineIndex;
-        if (!*text || lineIndex >= 511)
+        if (!*text || lineIndex >= UI_EDIT_LINE_CAPACITY - 1)
             return lineIndex;
     }
 }

@@ -6,6 +6,8 @@
 #include "face.h"
 #include "service.h"
 
+#define BLOOD_TRAIL_VERTEX_COUNT 32
+
 class BLOOD_ITEM
 {
 public:

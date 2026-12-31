@@ -16,6 +16,15 @@
 #include "game_vector.h"
 #include "g04_track.h"
 
+#define ENGINE_FONT_VERTEX_COUNT 6
+#define ENGINE_FONT_CAPACITY 256
+#define ENGINE_SERVER_LAYER_CAPACITY 1024
+#define ENGINE_CORE_INDEX_MAP_CAPACITY 1024
+#define ENGINE_SERVER_MODULE_CAPACITY 1024
+#define ENGINE_SERVER_DATA_CAPACITY 1024
+#define ENGINE_TEXTURE_STAGE_COUNT 8
+#define ENGINE_RENDER_CACHE_COLOR_COUNT 4
+
 struct IDirectDraw4;
 struct IDirectDrawSurface4;
 struct IDirectDrawGammaControl;

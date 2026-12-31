@@ -24,7 +24,7 @@ dword EXPLOSION_X_ITEM::Init(void *api, void *parent)
     m_spawnTimer = 5.0f;
     m_spawnAccumulator = 0.0f;
 
-    for (int i = 0; i < (int)(sizeof(m_particles) / sizeof(m_particles[0])); ++i)
+    for (int i = 0; i < (int)(EXPLOSION_X_PARTICLE_COUNT); ++i)
     {
         EXPLOSION_X_FX_PARTICLE *particle = &m_particles[i];
         particle->lifetime = 1.0f;
@@ -70,7 +70,7 @@ dword EXPLOSION_X_ITEM::Realize(float dt)
             float dirLength, dirScale;
             for (long n = 0; n < spawnCount; ++n)
             {
-                for (int slot = 0; slot < (int)(sizeof(m_particles) / sizeof(m_particles[0])); ++slot)
+                for (int slot = 0; slot < (int)(EXPLOSION_X_PARTICLE_COUNT); ++slot)
                 {
                     if (m_particles[slot].lifeFraction >= 1.0f)
                     {

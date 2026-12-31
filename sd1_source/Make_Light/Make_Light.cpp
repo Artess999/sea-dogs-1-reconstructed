@@ -23,7 +23,7 @@ BOOL MAKE_LIGHT::Init(void *api)
 
     m_active = 0;
     m_entryIndex = 0;
-    for (int i = 0; i < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++i)
+    for (int i = 0; i < (int)(MAKE_LIGHT_ENTRY_CAPACITY); ++i)
     {
         m_entries[i].light = -1;
         m_entries[i].effect = -1;
@@ -92,7 +92,7 @@ long MAKE_LIGHT::ProcessMessage(LPBYTE pData)
                 if (group->m_name[3] == 'x')
                 {
                     m_entryIndex++;
-                    if (m_entryIndex >= 64)
+                    if (m_entryIndex >= MAKE_LIGHT_ENTRY_CAPACITY)
                         return 0;
 
                     m_entries[m_entryIndex].effect = m_api->CreateEntityDefault("fly", 0x27, 0);
@@ -101,7 +101,7 @@ long MAKE_LIGHT::ProcessMessage(LPBYTE pData)
                 }
 
                 m_entryIndex++;
-                if (m_entryIndex >= 64)
+                if (m_entryIndex >= MAKE_LIGHT_ENTRY_CAPACITY)
                     return 0;
             }
         }

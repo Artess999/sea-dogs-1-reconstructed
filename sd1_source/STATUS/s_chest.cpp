@@ -159,7 +159,7 @@ int __fastcall STATUS_CalcCargoWeight(PLAYER *player)
     int total = 0;
     if (!player)
         return 0;
-    for (int i = 0; i < (int)(sizeof(g_chestGoodsType) / sizeof(g_chestGoodsType[0])); ++i)
+    for (int i = 0; i < (int)(STATUS_CHEST_GOODS_TYPE_COUNT); ++i)
     {
         if (g_chestGoodsType[i] != GOODS_TYPE_AMMUNITION)
             total += player->m_ship.m_goods[i] * g_chestGoodsWeight[i];
@@ -221,7 +221,7 @@ void CSChest::Init()
 
         STATUS_CreateText("SChest", "title0", m_backgroundSurface, &m_titles[0]);
         char buffer[256];
-        for (int i = 1; i < (int)(sizeof(m_titles) / sizeof(m_titles[0])); ++i)
+        for (int i = 1; i < (int)(STATUS_TITLE_COUNT); ++i)
         {
             sprintf(buffer, "title%d", i);
             if (!STATUS_CreateText("SChest", buffer, m_backgroundSurface, &m_titles[i]))

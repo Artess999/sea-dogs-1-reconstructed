@@ -158,7 +158,7 @@ BOOL MenuEntity::Init(void *api)
     g_scrollDownHot = LoadSuffixedImage(Buffer, "-hi.tga", g_pathPrefix);
     g_scrollDownDown = LoadSuffixedImage(Buffer, "-down.tga", g_pathPrefix);
 
-    for (int i = 0; i < 3; ++i)
+    for (int i = 0; i < UI_SLIDER_IMAGE_COUNT; ++i)
     {
         sprintf(Buffer, "scroll_polzun%d", i);
         g_sliderImages[i] = (dword)LoadImageCached(g_menuPath->GetKey("Common", Buffer), g_pathPrefix);

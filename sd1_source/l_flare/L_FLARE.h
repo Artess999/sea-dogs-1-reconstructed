@@ -10,6 +10,9 @@
 #include "vapi.h"
 #include "service.h"
 
+#define LFLARE_TEXTURE_COUNT 4
+#define LFLARE_RECORD_COUNT 17
+
 struct LFLARE_RECORD
 {
     long texture;

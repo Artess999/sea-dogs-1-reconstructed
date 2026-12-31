@@ -11,6 +11,8 @@
 #include "service.h"
 #include "sound_api.h"
 
+#define MAKE_LIGHT_ENTRY_CAPACITY 64
+
 struct MAKE_LIGHT_ENTRY
 {
     long effect;
@@ -24,7 +26,7 @@ class MAKE_LIGHT : public GAME_ENTITY
 public:
     virtual ~MAKE_LIGHT()
     {
-        for (int i = 0; i < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++i)
+        for (int i = 0; i < (int)(MAKE_LIGHT_ENTRY_CAPACITY); ++i)
         {
             if (m_entries[i].light >= 0)
                 m_renderService->RemoveLight(m_entries[i].light);

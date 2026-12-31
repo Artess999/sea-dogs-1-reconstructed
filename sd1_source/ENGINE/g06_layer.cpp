@@ -25,7 +25,7 @@ LAYER::LAYER()
     m_entityCount = 0;
     m_handleCursor = 10;
 
-    for (int i = 0; i < (int)(sizeof(m_slots) / sizeof(m_slots[0])); ++i)
+    for (int i = 0; i < (int)(ENGINE_LAYER_SLOT_CAPACITY); ++i)
         m_slots[i].m_used = 0;
 
     m_active = 0;
@@ -35,7 +35,7 @@ LAYER::LAYER()
     m_watcherCount = 0;
     m_unk_2054 = 0;
 
-    for (i = 0; i < (int)(sizeof(m_watchers) / sizeof(m_watchers[0])); ++i)
+    for (i = 0; i < (int)(ENGINE_LAYER_WATCHER_CAPACITY); ++i)
     {
         m_watchers[i].m_id = -1;
         m_watchers[i].m_limit = 0;
@@ -43,10 +43,10 @@ LAYER::LAYER()
     m_watcherLimit = -1;
 
     m_eventCount = 0;
-    for (i = 0; i < (int)(sizeof(m_events) / sizeof(m_events[0])); ++i)
+    for (i = 0; i < (int)(ENGINE_LAYER_EVENT_CAPACITY); ++i)
         m_events[i].m_entityHandle = -1;
 
-    for (i = 0; i < (int)(sizeof(m_cameraIndexMap) / sizeof(m_cameraIndexMap[0])); ++i)
+    for (i = 0; i < (int)(ENGINE_LAYER_CAMERA_CAPACITY); ++i)
         m_cameraIndexMap[i] = -1;
 
     m_executingId1 = -1;
@@ -109,7 +109,7 @@ long LAYER::Reset()
         m_baseApi.UnloadByName(m_moduleName, m_moduleName);
     }
 
-    for (i = 0; i < (int)(sizeof(m_slots) / sizeof(m_slots[0])); ++i)
+    for (i = 0; i < (int)(ENGINE_LAYER_SLOT_CAPACITY); ++i)
         m_slots[i].m_used = 0;
 
     m_currentPriority = -1;
@@ -119,7 +119,7 @@ long LAYER::Reset()
     m_issued = 0;
     m_handleCursor = 10;
 
-    for (i = 0; i < (int)(sizeof(m_cameraIndexMap) / sizeof(m_cameraIndexMap[0])); ++i)
+    for (i = 0; i < (int)(ENGINE_LAYER_CAMERA_CAPACITY); ++i)
         m_cameraIndexMap[i] = -1;
 
     m_cameraCount = 0;

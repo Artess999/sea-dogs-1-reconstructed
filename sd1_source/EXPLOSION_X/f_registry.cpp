@@ -1,13 +1,15 @@
 #include <windows.h>
 #include "EXPLOSION_X.h"
 
+#define EXPLOSION_X_PARTICLE_TEXTURE_COUNT 5
+
 static char *s_particleTextureNames[5] = {"particle0.cff", "particle1.cff", "particle2.cff", "particle3.cff",
                                           "particle4.cff"};
 
 EXPLOSION_X_REGISTRY::EXPLOSION_X_REGISTRY()
 {
     m_api = 0;
-    for (int i = 0; i < (int)(sizeof(m_textures) / sizeof(m_textures[0])); ++i)
+    for (int i = 0; i < (int)(EXPLOSION_X_TEXTURE_COUNT); ++i)
         m_textures[i] = -1;
 }
 
@@ -15,7 +17,7 @@ EXPLOSION_X_REGISTRY::~EXPLOSION_X_REGISTRY()
 {
     if (m_api)
     {
-        for (int i = 0; i < (int)(sizeof(m_textures) / sizeof(m_textures[0])); ++i)
+        for (int i = 0; i < (int)(EXPLOSION_X_TEXTURE_COUNT); ++i)
             m_api->ReleaseGeometryRecord((dword)m_textures[i]);
     }
 }
@@ -26,7 +28,7 @@ char EXPLOSION_X_REGISTRY::EnsureTextures(VAPI *api)
         return 1;
 
     int count = 0;
-    while (count < (int)(sizeof(s_particleTextureNames) / sizeof(s_particleTextureNames[0])))
+    while (count < (int)(EXPLOSION_X_PARTICLE_TEXTURE_COUNT))
     {
         dword handle = api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, s_particleTextureNames[count]);
         m_textures[count] = (long)handle;

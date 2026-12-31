@@ -156,7 +156,7 @@ int PLAYER::FindChild(PLAYER *child)
             return result;
         ++result;
         ++childSlot;
-    } while (result < (int)(sizeof(m_children) / sizeof(m_children[0])));
+    } while (result < (int)(PLAYER_CHILD_CAPACITY));
     return -1;
 }
 
@@ -165,7 +165,7 @@ int PLAYER::AddChild(PLAYER *child)
     if (!child)
         return 3;
     int slot = 1;
-    while (slot < (int)(sizeof(m_children) / sizeof(m_children[0])))
+    while (slot < (int)(PLAYER_CHILD_CAPACITY))
     {
         if (!m_children[slot])
         {
@@ -184,13 +184,13 @@ int PLAYER::AddChild(PLAYER *child)
 int PLAYER::RemoveChild(PLAYER *child)
 {
     int childIndex = 1;
-    while (childIndex < (int)(sizeof(m_children) / sizeof(m_children[0])))
+    while (childIndex < (int)(PLAYER_CHILD_CAPACITY))
     {
         if (m_children[childIndex] == child)
         {
-            for (; childIndex < (int)(sizeof(m_children) / sizeof(m_children[0])) - 1; ++childIndex)
+            for (; childIndex < (int)(PLAYER_CHILD_CAPACITY)-1; ++childIndex)
                 m_children[childIndex] = m_children[childIndex + 1];
-            m_children[(int)(sizeof(m_children) / sizeof(m_children[0])) - 1] = 0;
+            m_children[(int)(PLAYER_CHILD_CAPACITY)-1] = 0;
             return 0;
         }
         ++childIndex;
@@ -379,7 +379,7 @@ int PLAYER::SetChildSlot(PLAYER *other)
     if (!other)
         return 3;
     int slotIndex = other->m_slotBlock.m_slot;
-    if (slotIndex < 0 || slotIndex >= 6)
+    if (slotIndex < 0 || slotIndex >= PLAYER_SLOT_CAPACITY)
         return -1;
     PLAYER *oldChild = m_slotBlock.m_slots[slotIndex];
     if (oldChild)
@@ -406,7 +406,7 @@ int PLAYER::RemoveChildSlot(PLAYER *other)
 
 int PLAYER::FindChildSlot(PLAYER *other)
 {
-    for (int idx = 0; idx < (int)(sizeof(m_slotBlock.m_slots) / sizeof(m_slotBlock.m_slots[0])); ++idx)
+    for (int idx = 0; idx < (int)(PLAYER_SLOT_CAPACITY); ++idx)
     {
         if (m_slotBlock.m_slots[idx] == other)
             return idx;

@@ -98,7 +98,7 @@ long FLY::Realize(dword, long)
     m_service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
     m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
 
-    for (dword particleIndex = 0; particleIndex < (int)(sizeof(m_particles) / sizeof(m_particles[0])); ++particleIndex)
+    for (dword particleIndex = 0; particleIndex < (int)(FLY_PARTICLE_COUNT); ++particleIndex)
         m_service->DrawGridSprite(m_particles[particleIndex].x, m_particles[particleIndex].y,
                                   m_particles[particleIndex].z, 0.02f, (dword)m_texture, 1.0f, 1, 1, 0);
 
@@ -128,8 +128,7 @@ long FLY::ProcessMessage(LPBYTE pData)
         m_dir.v[1] = 1.0f;
         m_dir.v[2] = 0.0f;
 
-        for (dword particleIndex = 0; particleIndex < (int)(sizeof(m_particles) / sizeof(m_particles[0]));
-             ++particleIndex)
+        for (dword particleIndex = 0; particleIndex < (int)(FLY_PARTICLE_COUNT); ++particleIndex)
         {
             double phase;
 
@@ -186,7 +185,7 @@ long FLY::Execute(dword delta)
 
     m_elapsedTime += delta;
 
-    for (dword particleIndex = 0; particleIndex < (int)(sizeof(m_particles) / sizeof(m_particles[0])); ++particleIndex)
+    for (dword particleIndex = 0; particleIndex < (int)(FLY_PARTICLE_COUNT); ++particleIndex)
     {
         float elapsedTime = (float)m_elapsedTime;
         float phase2 = elapsedTime * m_particles[particleIndex].phaseCoeff2;

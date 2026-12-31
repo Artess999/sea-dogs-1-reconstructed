@@ -55,7 +55,7 @@ void SHIP_EDITOR::LoadGoods()
         return;
 
     m_goodsCount = 0;
-    for (int goodIndex = 0; goodIndex < (int)(sizeof(m_goods) / sizeof(m_goods[0])); ++goodIndex)
+    for (int goodIndex = 0; goodIndex < (int)(SHIPEDITOR_GOOD_COUNT); ++goodIndex)
     {
         const char *name = idf.FindField(goodIndex, "name");
         if (!name)

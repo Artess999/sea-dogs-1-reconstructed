@@ -45,6 +45,10 @@ struct SKIP_SHIP_LINK
 
 #include "world_data.h"
 
+#define SKIP_TIME_SHIP_LINK_CAPACITY 256
+
+#define SKIP_TIME_WORLD_FACE_COUNT 5
+
 class SKIP_TIME_WORLD_DATA : public WORLD_DATA
 {
 public:

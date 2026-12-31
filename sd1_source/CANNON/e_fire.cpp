@@ -46,7 +46,7 @@ void CANNON::FireSingleCannon(long idx)
 {
     try
     {
-        if (idx < 0 || idx >= 128)
+        if (idx < 0 || idx >= CANNON_GUN_COUNT)
             return;
         if (!m_guns[idx].m_active)
             return;
@@ -452,9 +452,7 @@ void CANNON::Fire()
                                             if (shipId >= 0)
                                                 VAPI_SEND_MESSAGE_OF(m_dispatch2)(m_dispatch2, MSG_SHIP_UPDATE_SAILS,
                                                                                   shipId, 0, 0);
-                                            for (index = 1; index < (int)(sizeof(m_ship->m_children)
-                                                                          / sizeof(m_ship->m_children[0]));
-                                                 ++index)
+                                            for (index = 1; index < (int)(PLAYER_CHILD_CAPACITY); ++index)
                                             {
                                                 allyVessel = m_ship->m_children[index];
                                                 if (allyVessel)

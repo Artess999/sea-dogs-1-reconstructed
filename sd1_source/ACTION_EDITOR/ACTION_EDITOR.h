@@ -83,4 +83,8 @@ public:
 
 #include "ACTION_EDITOR_data.h"
 
+#define ACTION_EDITOR_MENU_COUNT 4
+#define ACTION_EDITOR_COMMAND_COUNT 13
+#define ACTION_EDITOR_QUEST_TYPE_COUNT 26
+
 #endif

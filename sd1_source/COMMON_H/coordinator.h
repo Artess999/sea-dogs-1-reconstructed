@@ -10,6 +10,8 @@
 #include "vapi.h"
 #include "service.h"
 
+#define COORDINATOR_VALUE_COUNT 32
+
 union COORDINATOR_FLOAT
 {
     float asFloat;

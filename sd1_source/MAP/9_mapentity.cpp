@@ -126,10 +126,10 @@ int PLAYER::GetSkill(int skillIndex)
 {
     if (skillIndex == 9)
         return m_block.m_level;
-    if (skillIndex < 0 || skillIndex >= 9)
+    if (skillIndex < 0 || skillIndex >= PLAYER_STATS_COUNT)
         return 1;
     int skillValue = m_block.m_stats[skillIndex];
-    for (int i = 0; i < 6; ++i)
+    for (int i = 0; i < PLAYER_SLOT_CAPACITY; ++i)
     {
         PLAYER *sub = m_slotBlock.m_slots[i];
         if (sub)
@@ -232,7 +232,7 @@ BOOL MAP::Init(void *__API)
                     g_scrollDownTex[0] = MapLoadImageVariant(Buffer, "-nor.tga", ReturnedString);
                     g_scrollDownTex[1] = MapLoadImageVariant(Buffer, "-hi.tga", ReturnedString);
                     g_scrollDownTex[2] = MapLoadImageVariant(Buffer, "-down.tga", ReturnedString);
-                    for (i = 0; i < 3; ++i)
+                    for (i = 0; i < MAP_SCROLL_IMAGE_COUNT; ++i)
                     {
                         sprintf(Buffer, "scroll_polzun%d", i);
                         g_scrollTexUp[i] = MapLoadImage(g_path->GetKey("Common", Buffer), ReturnedString);

@@ -13,6 +13,8 @@
 #include "service.h"
 #include "sound_api.h"
 
+#define DRUNKARD_QUEUE_CAPACITY 17
+
 #define DRUNKARD_ANIM_NAME_CAPACITY 56
 #define DRUNKARD_MODEL_NAME_CAPACITY 0x50
 #define DRUNKARD_MODEL_PATH_CAPACITY 0x50

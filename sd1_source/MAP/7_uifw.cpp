@@ -403,7 +403,7 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
         MapSplitToken(found, fileName, "\"");
         if (strlen(fileName))
         {
-            for (i = 0; i < (int)(sizeof(g_buttonSuffixes) / sizeof(g_buttonSuffixes[0])); ++i)
+            for (i = 0; i < (int)(UI_BUTTON_SUFFIX_COUNT); ++i)
             {
                 sprintf(Buffer, "%s%s.tga", fileName, g_buttonSuffixes[i]);
                 image = MapLoadImage(Buffer, ReturnedString);
@@ -522,7 +522,7 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
     localRect.bottom = rect.bottom;
     OffsetRect(&rect, formatBlock->x, formatBlock->y);
 
-    for (buttonSurfaceIndex = 0; buttonSurfaceIndex < 4; ++buttonSurfaceIndex)
+    for (buttonSurfaceIndex = 0; buttonSurfaceIndex < UI_FORMAT_SURFACE_COUNT; ++buttonSurfaceIndex)
     {
         if (!strlen(fileName))
         {
@@ -546,7 +546,7 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
 
     widget = r2d->CreateButton(id, &rect, options, flags, callback, owner);
     formatBlock->widget = widget;
-    for (i = 0; i < 4; ++i)
+    for (i = 0; i < UI_CONTROL_BUTTON_SURFACE_COUNT; ++i)
     {
         widget->m_btnSurfaces[i] = formatBlock->surfaces[i];
         widget->m_btnColors[i] = (dword)colors[i];

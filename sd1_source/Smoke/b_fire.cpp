@@ -4,6 +4,8 @@
 #include <string.h>
 #include "smoke.h"
 
+#define SMOKE_FIRE_PHASE_COUNT 4
+
 static long g_fireFortTexture = INVALID_TEXTURE;
 static const float s_firePhaseSpeed[4] = {1.0f, 1.4f, 0.8f, 0.9f};
 
@@ -30,7 +32,7 @@ CFireFort::~CFireFort()
 void CFireFort::Init(float extentX, float extentZ, float duration, long flags)
 {
     m_flags = flags;
-    for (int faceIndex = 0; faceIndex < (int)(sizeof(m_faces) / sizeof(m_faces[0])); ++faceIndex)
+    for (int faceIndex = 0; faceIndex < (int)(SMOKE_FACE_COUNT); ++faceIndex)
     {
         m_faces[faceIndex].color = 0x00FFFFFF;
         m_faces[faceIndex].back = 0xFF000000;
@@ -100,7 +102,7 @@ void CFireFort::Update(float x, float y, float z, int delta)
     }
 
     float dt = (float)delta;
-    for (int phaseIndex = 0; phaseIndex < (int)(sizeof(s_firePhaseSpeed) / sizeof(s_firePhaseSpeed[0])); ++phaseIndex)
+    for (int phaseIndex = 0; phaseIndex < (int)(SMOKE_FIRE_PHASE_COUNT); ++phaseIndex)
     {
         m_phase[phaseIndex] += dt * s_firePhaseSpeed[phaseIndex] * 0.05f;
         if (m_phase[phaseIndex] > 16.0f)
@@ -183,7 +185,7 @@ void CFireFort::Prepare(float x, float y, float z)
         alpha = 0;
 
     alpha = (alpha << 16) | (alpha << 8) | alpha;
-    for (int faceIndex = 0; faceIndex < (int)(sizeof(m_faces) / sizeof(m_faces[0])); ++faceIndex)
+    for (int faceIndex = 0; faceIndex < (int)(SMOKE_FACE_COUNT); ++faceIndex)
         m_faces[faceIndex].color = (dword)alpha;
 }
 

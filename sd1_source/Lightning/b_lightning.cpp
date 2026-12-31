@@ -234,7 +234,7 @@ void LIGHTNING::GenerateStrike()
 
 void LIGHTNING::AddSegment(CVECTOR start, CVECTOR end)
 {
-    if (m_vertexCursor < 1024 && m_triangleCursor < 512)
+    if (m_vertexCursor < LIGHTNING_VERTEX_CAPACITY && m_triangleCursor < LIGHTNING_TRIANGLE_CAPACITY)
     {
         if (end.y < 0.05f)
             end.y = 0.05f;

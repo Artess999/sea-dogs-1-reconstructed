@@ -11,6 +11,8 @@
 #include "service.h"
 #include "sound_api.h"
 
+#define FLY_PARTICLE_COUNT 32
+
 struct FLY_PARTICLE
 {
     float x, y, z;

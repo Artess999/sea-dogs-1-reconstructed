@@ -34,7 +34,7 @@ byte CBOARDING_HUD::Setup(VAPI *api, SERVICE *service, PLAYER *player, float x, 
     if (m_font == INVALID_FONT || m_texBg == INVALID_TEXTURE)
         return 0;
 
-    for (int i = 0; i < (int)(sizeof(m_panelFaces) / sizeof(m_panelFaces[0])); ++i)
+    for (int i = 0; i < (int)(BOARDING_PANEL_FACE_COUNT); ++i)
     {
         m_panelFaces[i].color = 0x00FFFFFF;
         m_panelFaces[i].back = 0xFF000000;
@@ -66,7 +66,7 @@ byte CBOARDING_HUD::Setup(VAPI *api, SERVICE *service, PLAYER *player, float x, 
     m_panelFaces[3].a = 1.0f;
     m_panelFaces[3].b = 1.0f;
 
-    for (int j = 0; j < (int)(sizeof(m_shadowFaces) / sizeof(m_shadowFaces[0])); ++j)
+    for (int j = 0; j < (int)(BOARDING_SHADOW_FACE_COUNT); ++j)
     {
         m_shadowFaces[j] = m_panelFaces[j];
         m_shadowFaces[j].color = 0;

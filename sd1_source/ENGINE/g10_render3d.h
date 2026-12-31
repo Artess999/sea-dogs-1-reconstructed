@@ -12,6 +12,11 @@
 #include "vapi.h"
 #include "g09_layer.h"
 
+#define ENGINE_LAYER_NODE_FIELD_COUNT 32
+
+#define ENGINE_LIGHT_CLUSTER_COUNT 64
+#define ENGINE_LIGHT_CLUSTER_ITEM_CAPACITY 64
+
 struct GeometryGroup;
 struct ENGINE_LAYER_NODE;
 class PLAYER;

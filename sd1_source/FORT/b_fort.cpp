@@ -43,7 +43,7 @@ BOOL FORT::Init(void *_API)
         if (handlePointer)
             handlePointer->m_refId = m_id;
 
-        for (int itemIndex = 0; itemIndex < (int)(sizeof(m_records) / sizeof(m_records[0])); ++itemIndex)
+        for (int itemIndex = 0; itemIndex < (int)(FORT_RECORD_CAPACITY); ++itemIndex)
             m_records[itemIndex].id = -1;
 
         return 1;
@@ -135,8 +135,7 @@ long FORT::ProcessMessage(LPBYTE pData)
                 if (!m_owner)
                     return 0;
 
-                for (slot = 0; slot < (int)(sizeof(m_owner->m_rig.m_rigDamage) / sizeof(m_owner->m_rig.m_rigDamage[0]));
-                     ++slot)
+                for (slot = 0; slot < (int)(PLAYER_RIG_DAMAGE_COUNT); ++slot)
                 {
                     if (!m_owner->m_rig.m_rigDamage[slot])
                         continue;
@@ -257,7 +256,7 @@ long FORT::ProcessMessage(LPBYTE pData)
 long FORT::Realize(dword delta, long viewIndex)
 {
 
-    for (int itemIndex = 0; itemIndex < (int)(sizeof(m_records) / sizeof(m_records[0])); ++itemIndex)
+    for (int itemIndex = 0; itemIndex < (int)(FORT_RECORD_CAPACITY); ++itemIndex)
     {
         if (m_records[itemIndex].id >= 0)
             ReleaseTargets(itemIndex);
@@ -275,7 +274,7 @@ long FORT::Execute(dword Time)
         if (!m_owner)
             throw "FORT::Execute(SystemData[LOGIC_POINTER] == 0)";
 
-        for (int itemIndex = 0; itemIndex < (int)(sizeof(m_records) / sizeof(m_records[0])); ++itemIndex)
+        for (int itemIndex = 0; itemIndex < (int)(FORT_RECORD_CAPACITY); ++itemIndex)
         {
             if (m_records[itemIndex].id >= 0)
                 ReleaseTargets(itemIndex);

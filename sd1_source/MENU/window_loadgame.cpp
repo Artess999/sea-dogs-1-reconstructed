@@ -107,7 +107,7 @@ void LoadGameWindow::Create()
 
 int LoadGameWindow::RefreshFiles()
 {
-    for (int i = 0; i < (int)(sizeof(m_saveFiles) / sizeof(m_saveFiles[0])); ++i)
+    for (int i = 0; i < (int)(MENU_SAVE_FILE_CAPACITY); ++i)
     {
         if (i < m_count)
             g_api2d->ReleaseSprite(m_saveFiles[i].surface);
@@ -136,7 +136,7 @@ int LoadGameWindow::RefreshFiles()
                 fclose(file);
             }
             ++m_count;
-        } while (FindNextFileA(hFind, &findData) && m_count < (int)(sizeof(m_saveFiles) / sizeof(m_saveFiles[0])));
+        } while (FindNextFileA(hFind, &findData) && m_count < (int)(MENU_SAVE_FILE_CAPACITY));
 
         for (int entryIndex = 0; entryIndex < m_count; ++entryIndex)
         {

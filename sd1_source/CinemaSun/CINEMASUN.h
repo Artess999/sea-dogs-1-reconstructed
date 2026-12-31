@@ -11,6 +11,9 @@
 #include "vapi.h"
 #include "service.h"
 
+#define CINEMASUN_PRESET_COUNT 25
+#define CINEMASUN_KEY_NAME_COUNT 31
+
 struct CINEMASUN_MESSAGE_STATE
 {
     MESSAGE_HEAD head;

@@ -32,10 +32,10 @@ int PLAYER::GetSkill(int skillIndex)
 {
     if (skillIndex == 9)
         return m_block.m_level;
-    if (skillIndex < 0 || skillIndex >= 9)
+    if (skillIndex < 0 || skillIndex >= PLAYER_STATS_COUNT)
         return 1;
     int total = m_block.m_stats[skillIndex];
-    for (int i = 0; i < (int)(sizeof(m_slotBlock.m_slots) / sizeof(m_slotBlock.m_slots[0])); ++i)
+    for (int i = 0; i < (int)(PLAYER_SLOT_CAPACITY); ++i)
     {
         if (m_slotBlock.m_slots[i])
             total += m_slotBlock.m_slots[i]->m_block.m_stats[skillIndex];

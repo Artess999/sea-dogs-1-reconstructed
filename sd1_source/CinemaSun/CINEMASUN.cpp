@@ -282,7 +282,7 @@ void CINEMASUN::LoadWeatherIni()
     char *lineCursor;
     int lineIndex;
 
-    for (int presetSlot = 0; presetSlot < (int)(sizeof(m_presets) / sizeof(m_presets[0])); ++presetSlot)
+    for (int presetSlot = 0; presetSlot < (int)(CINEMASUN_PRESET_COUNT); ++presetSlot)
     {
         for (int textureIndex = 0; textureIndex < WEATHER_TEXTURE_COUNT; ++textureIndex)
             strcpy(m_presets[presetSlot].m_textures[textureIndex], g_defaultTexture);
@@ -357,12 +357,12 @@ void CINEMASUN::LoadWeatherIni()
             tokenBuffer[tokenLength - 1] = 0;
             SetFilePointer(fileHandle, -1, NULL, FILE_CURRENT);
 
-            for (currentKey = 0; currentKey < (int)(sizeof(keyNames) / sizeof(keyNames[0])); ++currentKey)
+            for (currentKey = 0; currentKey < (int)(CINEMASUN_KEY_NAME_COUNT); ++currentKey)
             {
                 if (lstrcmpiA(tokenBuffer, keyNames[currentKey]) == 0)
                     break;
             }
-            if (currentKey >= 31)
+            if (currentKey >= CINEMASUN_KEY_NAME_COUNT)
                 continue;
 
             while (1)

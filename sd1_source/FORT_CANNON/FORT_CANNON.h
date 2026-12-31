@@ -15,6 +15,10 @@
 #include "service.h"
 #include "sound_api.h"
 
+#define FORT_CANNON_GUN_COUNT 4
+#define FORT_CANNON_TARGET_COUNT 256
+#define FORT_CANNON_SHOT_COUNT 128
+
 #define FORT_CANNON_NAME_CAPACITY 0x20
 
 class PLAYER;

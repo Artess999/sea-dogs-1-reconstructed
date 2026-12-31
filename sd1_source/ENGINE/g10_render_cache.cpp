@@ -13,10 +13,10 @@ ENGINE_LIGHT_CACHE::ENGINE_LIGHT_CACHE(void *contextPtr, GEOMETRY *cachePtr)
 {
     context = contextPtr;
     cache = cachePtr;
-    for (int i = 0; i < (int)(sizeof(clusters) / sizeof(clusters[0])); ++i)
+    for (int i = 0; i < (int)(ENGINE_LIGHT_CLUSTER_COUNT); ++i)
     {
         clusters[i].count = 0;
-        for (int j = 0; j < (int)(sizeof(clusters[0].ids) / sizeof(clusters[0].ids[0])); ++j)
+        for (int j = 0; j < (int)(ENGINE_LIGHT_CLUSTER_ITEM_CAPACITY); ++j)
             clusters[i].ids[j] = -1;
     }
 }
@@ -137,12 +137,10 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
                 continue;
 
             int slotIndex1 = 0;
-            while (slotIndex1 < (int)(sizeof(clusters[0].ids) / sizeof(clusters[0].ids[0]))
-                   && clusters[layerSlot].ids[slotIndex1] != i)
+            while (slotIndex1 < (int)(ENGINE_LIGHT_CLUSTER_ITEM_CAPACITY) && clusters[layerSlot].ids[slotIndex1] != i)
                 ++slotIndex1;
             int slotIndex2 = 0;
-            while (slotIndex2 < (int)(sizeof(clusters[0].ids) / sizeof(clusters[0].ids[0]))
-                   && clusters[layerSlot].ids[slotIndex2] != j)
+            while (slotIndex2 < (int)(ENGINE_LIGHT_CLUSTER_ITEM_CAPACITY) && clusters[layerSlot].ids[slotIndex2] != j)
                 ++slotIndex2;
 
             ENGINE_LIGHT_ITEM *swappedItem = items[i];
@@ -265,11 +263,11 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
 
 int ENGINE_LIGHT_CACHE::AddLight(int layerSlot, int)
 {
-    if (clusters[layerSlot].count == (int)(sizeof(clusters[0].ids) / sizeof(clusters[0].ids[0])))
+    if (clusters[layerSlot].count == (int)(ENGINE_LIGHT_CLUSTER_ITEM_CAPACITY))
         return -1;
 
     int slot = 0;
-    while (slot < (int)(sizeof(clusters[0].ids) / sizeof(clusters[0].ids[0])) && clusters[layerSlot].ids[slot] != -1)
+    while (slot < (int)(ENGINE_LIGHT_CLUSTER_ITEM_CAPACITY) && clusters[layerSlot].ids[slot] != -1)
         ++slot;
 
     ENGINE_LIGHT_ITEM *item = new ENGINE_LIGHT_ITEM();
@@ -297,7 +295,7 @@ void ENGINE_LIGHT_CACHE::RemoveLight(long Layer_code, long id)
             if (clusters[Layer_code].items[clusters[Layer_code].ids[id]])
                 delete clusters[Layer_code].items[clusters[Layer_code].ids[id]];
             int freeSlot = 0;
-            while (freeSlot < (int)(sizeof(clusters[0].ids) / sizeof(clusters[0].ids[0]))
+            while (freeSlot < (int)(ENGINE_LIGHT_CLUSTER_ITEM_CAPACITY)
                    && clusters[Layer_code].ids[freeSlot] != clusters[Layer_code].count)
                 ++freeSlot;
             clusters[Layer_code].items[clusters[Layer_code].ids[id]] =
@@ -328,7 +326,7 @@ ENGINE_LIGHT_ITEM *ENGINE_LIGHT_CACHE::GetLight(int layerSlot, int slot)
 
 void ENGINE_LIGHT_CACHE::RemoveMeshLights(int meshId)
 {
-    for (int clusterIndex = 0; clusterIndex < (int)(sizeof(clusters) / sizeof(clusters[0])); ++clusterIndex)
+    for (int clusterIndex = 0; clusterIndex < (int)(ENGINE_LIGHT_CLUSTER_COUNT); ++clusterIndex)
     {
         for (int i = clusters[clusterIndex].count - 1; i > -1; --i)
             clusters[clusterIndex].items[i]->RemoveMesh(meshId);

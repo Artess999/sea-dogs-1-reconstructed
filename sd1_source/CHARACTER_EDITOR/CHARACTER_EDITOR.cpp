@@ -242,7 +242,7 @@ int CHARACTER_EDITOR::BuildMenu()
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_hmenu, -1, "s", strlen(g_textBuffer) + 1,
                                   g_textBuffer);
 
-    for (int i = 0; i < 3; ++i)
+    for (int i = 0; i < CHARACTER_EDITOR_MENU_COUNT; ++i)
     {
         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_hmenu, -1, "s", strlen(g_menuStrings[i]) + 1,
                                       g_menuStrings[i]);
@@ -621,8 +621,7 @@ dword CHARACTER_EDITOR::SaveCharacter()
     g_characterData.m_profile.m_experience = g_characterData.CalcExperience(g_characterData.m_profile.m_rankNum);
     memcpy(&g_characterData.m_profile.m_location, &m_islandInfo, sizeof(m_islandInfo));
 
-    for (int j = 0; j < (int)(sizeof(g_characterData.m_block.m_stats) / sizeof(g_characterData.m_block.m_stats[0]));
-         ++j)
+    for (int j = 0; j < (int)(PLAYER_STATS_COUNT); ++j)
         g_characterData.m_block.m_stats[j] = atol(m_values[12 + j]);
 
     if (strcmp(m_values[10], "NPC") == 0)
@@ -641,7 +640,7 @@ dword CHARACTER_EDITOR::SaveCharacter()
         g_characterData.m_profile.m_flags &= ~1;
     }
 
-    for (int k = 0; k < (int)(sizeof(g_ranks) / sizeof(g_ranks[0])); ++k)
+    for (int k = 0; k < (int)(CHARACTER_EDITOR_RANK_COUNT); ++k)
     {
         if (strcmp(g_ranks[k], m_values[11]) == 0)
         {
@@ -698,10 +697,10 @@ dword CHARACTER_EDITOR::LoadCharacter(const char *name)
     DestroyControls();
 
     int nameLength = strlen(name) + 1;
-    if (nameLength > 32)
-        nameLength = 32;
+    if (nameLength > PLAYER_PROFILE_NAME_CAPACITY)
+        nameLength = PLAYER_PROFILE_NAME_CAPACITY;
     memcpy(g_characterData.m_profile.m_name, name, nameLength);
-    g_characterData.m_profile.m_name[31] = 0;
+    g_characterData.m_profile.m_name[PLAYER_PROFILE_NAME_CAPACITY - 1] = 0;
 
     strcpy(m_values[0], g_characterData.m_profile.m_title);
     strcpy(m_values[1], g_characterData.m_profile.m_name);
@@ -726,8 +725,7 @@ dword CHARACTER_EDITOR::LoadCharacter(const char *name)
     }
 
     wsprintfA(m_values[4], "%d", g_characterData.m_profile.m_rankNum);
-    for (int i = 0; i < (int)(sizeof(g_characterData.m_block.m_stats) / sizeof(g_characterData.m_block.m_stats[0]));
-         ++i)
+    for (int i = 0; i < (int)(PLAYER_STATS_COUNT); ++i)
     {
         wsprintfA(m_values[12 + i], "%d", g_characterData.m_block.m_stats[i]);
     }
@@ -794,7 +792,7 @@ int CHARACTER_EDITOR::ShowRanks()
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 
     char rankText[256];
-    for (int i = 0; i < (int)(sizeof(g_ranks) / sizeof(g_ranks[0])); ++i)
+    for (int i = 0; i < (int)(CHARACTER_EDITOR_RANK_COUNT); ++i)
     {
         wsprintfA(rankText, "%s", g_ranks[i]);
         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, m_rightList, m_id, "s", strlen(rankText) + 1,

@@ -46,7 +46,7 @@ const char *ENGINE::SetDisplayMode(int adapterIndex, int width, int height, int 
     m_ddraw = 0;
 
     memset(m_sprites, 0, sizeof(m_sprites));
-    for (int i = 0; i < (int)(sizeof(m_textures) / sizeof(m_textures[0])); ++i)
+    for (int i = 0; i < (int)(ENGINE_TEXTURE_CAPACITY); ++i)
         m_textures[i].m_pixels = 0;
     memset(m_textures, 0, sizeof(m_textures));
 
@@ -298,7 +298,7 @@ const char *ENGINE::SetDisplayMode(int adapterIndex, int width, int height, int 
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_FOGCOLOR, 0xFFFFFF);
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_SPECULARENABLE, 1);
 
-    for (int stage = 0; stage < 8; ++stage)
+    for (int stage = 0; stage < ENGINE_TEXTURE_STAGE_COUNT; ++stage)
     {
         m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_TEXCOORDINDEX, 0);
         m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_COLORARG1, D3DTA_TEXTURE);
@@ -587,7 +587,7 @@ char *ENGINE::ResetDirect3D(int width, int height)
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_FOGCOLOR, 0xFFFFFF);
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_SPECULARENABLE, 1);
 
-    for (int stage = 0; stage < 8; ++stage)
+    for (int stage = 0; stage < ENGINE_TEXTURE_STAGE_COUNT; ++stage)
     {
         m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_TEXCOORDINDEX, 0);
         m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_COLORARG1, D3DTA_TEXTURE);
@@ -612,12 +612,12 @@ void ENGINE::ShutdownDirect3D()
     ReleaseTextures();
 
     int i;
-    for (i = 0; i < (int)(sizeof(m_textures) / sizeof(m_textures[0])); ++i)
+    for (i = 0; i < (int)(ENGINE_TEXTURE_CAPACITY); ++i)
     {
         operator delete(m_textures[i].m_pixels);
     }
 
-    for (i = 0; i < (int)(sizeof(m_sprites) / sizeof(m_sprites[0])); ++i)
+    for (i = 0; i < (int)(ENGINE_SPRITE_CAPACITY); ++i)
     {
         if (m_sprites[i])
         {

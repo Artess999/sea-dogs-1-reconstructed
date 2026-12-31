@@ -12,10 +12,10 @@ void *__fastcall SoundVoiceConstruct(void *voice)
 
 CSOUND::CSOUND()
 {
-    for (int i = 0; i < (int)(sizeof(m_sounds) / sizeof(m_sounds[0])); ++i)
+    for (int i = 0; i < (int)(ENGINE_SOUND_CAPACITY); ++i)
     {
-        VectorConstruct(&m_sounds[i].m_subs[0], sizeof(SOUND_VOICE),
-                        (int)(sizeof(m_sounds[i].m_subs) / sizeof(m_sounds[i].m_subs[0])), SoundVoiceConstruct);
+        VectorConstruct(&m_sounds[i].m_subs[0], sizeof(SOUND_VOICE), (int)(ENGINE_SOUND_VOICE_COUNT),
+                        SoundVoiceConstruct);
     }
 
     m_dsound = 0;
@@ -70,7 +70,7 @@ dword ENGINE::SendEntityCommand(dword vertices, int vertexCount, dword textureId
 
 SERVER::SERVER()
 {
-    for (int i = 0; i < (int)(sizeof(m_layerPtrs) / sizeof(m_layerPtrs[0])); ++i)
+    for (int i = 0; i < (int)(ENGINE_SERVER_LAYER_CAPACITY); ++i)
     {
         m_layerPtrs[i] = 0;
         m_coreIndexMap[i] = -1;
@@ -200,7 +200,7 @@ dword SERVER::ProcessSystemMessages_Direct(DWORD Msg, DWORD wParam, DWORD lParam
                 default:
                 {
                     int charIndex = (int)g_typedCharCount;
-                    if (charIndex < 0 || charIndex >= 0x3F)
+                    if (charIndex < 0 || charIndex >= ENGINE_TYPED_BUFFER_CAPACITY - 1)
                         charIndex = 0;
                     g_typedBuffer[charIndex] = (char)wParam;
                     g_typedBuffer[charIndex + 1] = 0;

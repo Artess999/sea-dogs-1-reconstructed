@@ -9,6 +9,8 @@
 #include "message.h"
 #include "vapi.h"
 
+#define LAUNCHER_SCREEN_COUNT 2
+
 struct LAUNCHER_SCREEN
 {
     long index;

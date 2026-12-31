@@ -65,7 +65,7 @@ BOOL WS_LIST::Init(void *api)
 
     memset(m_faceNormal, 0, sizeof(m_faceNormal));
 
-    for (int i = 0; i < (int)(sizeof(m_faceNormal) / sizeof(m_faceNormal[0])); ++i)
+    for (int i = 0; i < (int)(TEXTURED_QUAD_FACE_COUNT); ++i)
     {
         m_faceNormal[i].color = 0x00FFFFFF;
         m_faceNormal[i].back = 0xFF000000;
@@ -703,7 +703,7 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_STRING:
         {
-            if (m_count < (int)(sizeof(m_items) / sizeof(m_items[0])))
+            if (m_count < (int)(WS_LIST_ROW_CAPACITY))
             {
                 long length = (long)cursor.PeekWord();
                 cursor.SkipWords(1);

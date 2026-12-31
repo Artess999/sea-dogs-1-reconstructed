@@ -14,6 +14,8 @@
 #include "service.h"
 #include "sound_api.h"
 
+#define TORNADO_SMOKE_PARTICLE_STATE_COUNT 256
+
 enum
 {
     TORNADO_SMOKE_RINGS = 17,

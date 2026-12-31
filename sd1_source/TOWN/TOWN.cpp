@@ -121,17 +121,17 @@ BOOL TOWN::Init(void *apiArg)
     g_screenWindows[1] = g_tradeWindow;
     g_screenWindows[2] = g_shipyardWindow;
 
-    for (int row = 0; row < (int)(sizeof(g_frameImages) / sizeof(g_frameImages[0])); ++row)
+    for (int row = 0; row < (int)(TOWN_FRAME_IMAGE_COUNT); ++row)
     {
-        for (int col = 0; col < (int)(sizeof(g_frameLineNames) / sizeof(g_frameLineNames[0])); ++col)
+        for (int col = 0; col < (int)(TOWN_FRAME_LINE_NAME_COUNT); ++col)
         {
             sprintf(framePath, "frames\\%s%d.tga", g_frameLineNames[col], row);
             g_frameImages[row][col] = (dword)TWN_LoadImage(framePath, g_emptyFramePrefix);
         }
     }
-    for (int decorRow = 0; decorRow < (int)(sizeof(g_decorImages) / sizeof(g_decorImages[0])); ++decorRow)
+    for (int decorRow = 0; decorRow < (int)(TOWN_DECOR_IMAGE_COUNT); ++decorRow)
     {
-        for (int decorCol = 0; decorCol < (int)(sizeof(g_strDecorNames) / sizeof(g_strDecorNames[0])); ++decorCol)
+        for (int decorCol = 0; decorCol < (int)(TOWN_DECOR_NAME_COUNT); ++decorCol)
         {
             sprintf(framePath, "frames\\decor\\%s%d.tga", g_strDecorNames[decorCol], decorRow);
             g_decorImages[decorRow][decorCol] = (dword)TWN_LoadImage(framePath, g_emptyDecorPrefix);
@@ -151,7 +151,7 @@ BOOL TOWN::Init(void *apiArg)
     g_scrollDownHot = (dword)TWN_LoadImageVariant(Buffer, "-hi.tga", g_pathPrefix);
     g_scrollDownDown = (dword)TWN_LoadImageVariant(Buffer, "-down.tga", g_pathPrefix);
 
-    for (int i = 0; i < 3; ++i)
+    for (int i = 0; i < UI_SLIDER_IMAGE_COUNT; ++i)
     {
         sprintf(Buffer, "scroll_polzun%d", i);
         g_sliderImages[i] = (dword)TWN_LoadImage(g_townPath->GetKey("Common", Buffer), g_pathPrefix);
@@ -240,7 +240,7 @@ long TOWN::Execute(dword delta)
         g_shipIndex = TWN_FindShipIndexLocal(g_playerShip);
         g_fleetShips[0] = g_playerShip;
         g_fleetCount = 1;
-        for (int i = 0; i < 7; ++i)
+        for (int i = 0; i < PLAYER_CHILD_CAPACITY - 1; ++i)
         {
             PLAYER *other = g_playerShip->m_children[i + 1];
             if (other && strlen(other->m_ship.m_model))

@@ -160,7 +160,7 @@ int SERVER::HardwareRestart()
             }
         }
 
-        for (int j = 0; j < (int)(sizeof(m_coreIndexMap) / sizeof(m_coreIndexMap[0])); ++j)
+        for (int j = 0; j < (int)(ENGINE_CORE_INDEX_MAP_CAPACITY); ++j)
             m_coreIndexMap[j] = -1;
         m_layerCount = 0;
         m_messageSize = 0;
@@ -530,7 +530,7 @@ int SERVER::Shutdown()
         }
     }
 
-    for (int j = 0; j < (int)(sizeof(m_coreIndexMap) / sizeof(m_coreIndexMap[0])); ++j)
+    for (int j = 0; j < (int)(ENGINE_CORE_INDEX_MAP_CAPACITY); ++j)
         m_coreIndexMap[j] = -1;
     m_layerCount = 0;
     m_messageSize = 0;
@@ -764,7 +764,7 @@ void SERVER::Realize_Core()
             case 1:
             {
                 int textures = 0;
-                for (int t = 0; t < (int)(sizeof(lpContext->m_sprites) / sizeof(lpContext->m_sprites[0])); ++t)
+                for (int t = 0; t < (int)(ENGINE_SPRITE_CAPACITY); ++t)
                 {
                     if (lpContext->m_sprites[t])
                         ++textures;
@@ -1020,7 +1020,7 @@ void SERVER::Realize_Layers()
         {
             char decoded[256];
             memset(decoded, 0, sizeof(decoded));
-            for (unsigned int i = 0; i < (unsigned int)(sizeof(g_creditsEncoded) / sizeof(g_creditsEncoded[0])); ++i)
+            for (unsigned int i = 0; i < (unsigned int)(ENGINE_CREDITS_ENCODED_COUNT); ++i)
                 decoded[i] = (char)(g_creditsEncoded[i] ^ 0x55);
             ENGINE_DrawFormattedText(&g_renderCache, 0, 0, "STORM ENGINE v %d.%d %s", 1, 5, decoded);
         }
@@ -1049,11 +1049,11 @@ void SERVER::RenderCoreItem(int handle, int itemIndex)
 {
     if (m_layerCount <= 0)
         return;
-    if (handle < 0 || handle >= (int)(sizeof(m_coreIndexMap) / sizeof(m_coreIndexMap[0])))
+    if (handle < 0 || handle >= (int)(ENGINE_CORE_INDEX_MAP_CAPACITY))
         return;
 
     int index = m_coreIndexMap[handle];
-    if (index < 0 || index >= (int)(sizeof(m_layerPtrs) / sizeof(m_layerPtrs[0])))
+    if (index < 0 || index >= (int)(ENGINE_SERVER_LAYER_CAPACITY))
         return;
     if (!m_layerPtrs[index])
         return;
@@ -1147,7 +1147,7 @@ int SERVER::LoadModule(const char *name)
     {
         index = moduleCount;
         addCount = 1;
-        if (moduleCount >= (int)(sizeof(m_modules) / sizeof(m_modules[0])))
+        if (moduleCount >= (int)(ENGINE_SERVER_MODULE_CAPACITY))
             return -1;
     }
 
@@ -1204,7 +1204,7 @@ int SERVER::RegisterData(const char *name)
     {
         index = dataCount;
         addCount = 1;
-        if (dataCount >= (int)(sizeof(m_data) / sizeof(m_data[0])))
+        if (dataCount >= (int)(ENGINE_SERVER_DATA_CAPACITY))
             return -1;
     }
 
@@ -1582,7 +1582,7 @@ void *SERVER::ProcessSystemMessage(MESSAGE *message)
             return 0;
 
         case MSG_ENGINE_GET_DISPLAY_DEVICE_NAME:
-            if ((int)message->reserved < 0 || (int)message->reserved >= 4)
+            if ((int)message->reserved < 0 || (int)message->reserved >= ENGINE_CONSOLE_LINE_COUNT)
                 return 0;
             return &g_consoleLines[message->reserved][0];
 
@@ -1596,16 +1596,16 @@ void *SERVER::ProcessSystemMessage(MESSAGE *message)
 
 int SERVER::CreateCore(const char *fileName)
 {
-    if (m_layerCount >= (int)(sizeof(m_layerPtrs) / sizeof(m_layerPtrs[0])))
+    if (m_layerCount >= (int)(ENGINE_SERVER_LAYER_CAPACITY))
         return -1;
 
     int slot = 0;
-    for (; slot < (int)(sizeof(m_coreIndexMap) / sizeof(m_coreIndexMap[0])); ++slot)
+    for (; slot < (int)(ENGINE_CORE_INDEX_MAP_CAPACITY); ++slot)
     {
         if (m_coreIndexMap[slot] < 0)
             break;
     }
-    if (slot >= (int)(sizeof(m_coreIndexMap) / sizeof(m_coreIndexMap[0])))
+    if (slot >= (int)(ENGINE_CORE_INDEX_MAP_CAPACITY))
         return -1;
 
     m_layerPtrs[m_layerCount] = new LAYER;
@@ -1630,10 +1630,10 @@ int SERVER::GetCoreIndex(int handle)
 {
     if (m_layerCount <= 0)
         return -1;
-    if (handle < 0 || handle >= (int)(sizeof(m_coreIndexMap) / sizeof(m_coreIndexMap[0])))
+    if (handle < 0 || handle >= (int)(ENGINE_CORE_INDEX_MAP_CAPACITY))
         return -1;
     int index = m_coreIndexMap[handle];
-    if (index < 0 || index >= (int)(sizeof(m_layerPtrs) / sizeof(m_layerPtrs[0])))
+    if (index < 0 || index >= (int)(ENGINE_SERVER_LAYER_CAPACITY))
         return -1;
     return index;
 }
@@ -1677,10 +1677,10 @@ int SERVER::DestroyCore(int handle)
 
 int SERVER::IsCoreValid(int handle)
 {
-    if (m_layerCount > 0 && handle >= 0 && handle < (int)(sizeof(m_coreIndexMap) / sizeof(m_coreIndexMap[0])))
+    if (m_layerCount > 0 && handle >= 0 && handle < (int)(ENGINE_CORE_INDEX_MAP_CAPACITY))
     {
         int index = m_coreIndexMap[handle];
-        if (index >= 0 && index < (int)(sizeof(m_layerPtrs) / sizeof(m_layerPtrs[0])) && index < m_layerCount
+        if (index >= 0 && index < (int)(ENGINE_SERVER_LAYER_CAPACITY) && index < m_layerCount
             && m_layerPtrs[index] != 0)
             return 1;
     }
@@ -1780,10 +1780,10 @@ int SERVER::SetWorldState(int mode, int handle, int value)
         {
             if (g_server.m_layerCount > 0)
             {
-                if (handle < 0 || handle >= (int)(sizeof(g_server.m_coreIndexMap) / sizeof(g_server.m_coreIndexMap[0])))
+                if (handle < 0 || handle >= (int)(ENGINE_CORE_INDEX_MAP_CAPACITY))
                     return handle;
                 int target = g_server.m_coreIndexMap[handle];
-                if (target < 0 || target >= (int)(sizeof(g_server.m_layerPtrs) / sizeof(g_server.m_layerPtrs[0])))
+                if (target < 0 || target >= (int)(ENGINE_SERVER_LAYER_CAPACITY))
                     return handle;
                 for (int i = 0; i < g_server.m_layerCount; ++i)
                 {

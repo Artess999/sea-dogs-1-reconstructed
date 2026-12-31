@@ -11,6 +11,8 @@
 #include "engine_views.h"
 #include "coordinator.h"
 
+#define CANCLOUDS_PARTICLE_COUNT 20
+
 struct CANCLOUDS_PARTICLE
 {
     float x;

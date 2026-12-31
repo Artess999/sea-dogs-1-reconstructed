@@ -38,7 +38,7 @@ void BALLISTIC_TRAIL::Add(int delta, float x, float y, float z)
     }
 
     float offset = 0.01f;
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < BALLISTIC_TRAIL_POINT_COUNT; ++i)
     {
         m_points[i].x = offset * m_dx + x;
         m_points[i].y = offset * m_dy + y;

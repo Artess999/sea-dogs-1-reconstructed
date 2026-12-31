@@ -57,7 +57,7 @@ void SHIP_MID::OnWave(float value)
 
 dword KEY_TABLE::Find(dword key, dword code)
 {
-    for (int recordIndex = 0; recordIndex < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++recordIndex)
+    for (int recordIndex = 0; recordIndex < (int)(KEY_TABLE_ENTRY_CAPACITY); ++recordIndex)
     {
         if (m_entries[recordIndex].m_type == key
             && (m_entries[recordIndex].code1 == code || m_entries[recordIndex].code2 == code))

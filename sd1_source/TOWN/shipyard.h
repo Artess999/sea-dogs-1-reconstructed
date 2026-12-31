@@ -4,6 +4,8 @@
 #include "TOWN.h"
 #include "ui_types.h"
 
+#define TOWN_SHIP_WEAPON_COUNT 3
+
 #define TOWN_SHIPYARD_FILENAME_CAPACITY 0x80
 #define TOWN_WELCOME_TEXT_CAPACITY 0x200
 

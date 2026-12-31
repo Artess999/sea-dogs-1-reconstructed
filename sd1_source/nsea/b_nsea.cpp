@@ -29,7 +29,7 @@ inline void NSEA_InitLods(NSEA_LOD *lod)
     {
         lod->m_scale = 10.0f;
         lod->m_size = NSEA_BASE_GRID;
-        lod->m_levels = (int)(sizeof(lod->m_grids) / sizeof(lod->m_grids[0]));
+        lod->m_levels = (int)(NSEA_LOD_GRID_LEVEL_COUNT);
         lod->m_spectrum = new NSEA_COMPLEX[NSEA_SPECTRUM_SAMPLES];
         int i = 0;
         NSEA_GRID_CELL **grid;
@@ -288,7 +288,7 @@ void NSEA::UpdateTransform(float x, float y, float z, float ax, float ay, float 
     m_inv[8] = cellAxisZ.y * cellAxisX.x - cellAxisX.y * cellAxisZ.x;
 
     float invDet = 1.0f / (originDelta.x * m_inv[6] + originDelta.y * m_inv[7] + originDelta.z * m_inv[8]);
-    for (int i = 0; i < (int)(sizeof(m_inv) / sizeof(m_inv[0])); ++i)
+    for (int i = 0; i < (int)(NSEA_MATRIX_ELEMENT_COUNT); ++i)
     {
         m_inv[i] *= invDet;
     }
@@ -1001,7 +1001,7 @@ void NSEA::FillPatchVertices(NSEA_VERTEX *verts, int x0, int z0, int cells, int 
         --level;
         gridBase += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *);
         gridLevel += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *) - 1;
-    } while (layer < 4);
+    } while (layer < NSEA_LOD_COUNT);
 }
 
 void NSEA::AddRowCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int lod)
@@ -1106,7 +1106,7 @@ void NSEA::AddRowCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int lod
         gridLevel += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *) - 1;
         --level;
         gridBase += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *);
-    } while (layer < 4);
+    } while (layer < NSEA_LOD_COUNT);
 }
 void NSEA::AddColumnCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int lod)
 {
@@ -1194,7 +1194,7 @@ void NSEA::AddColumnCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int 
         gridLevel += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *) - 1;
         --level;
         gridBase += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *);
-    } while (layer < 4);
+    } while (layer < NSEA_LOD_COUNT);
 }
 
 void NSEA::AddCornerVertex(NSEA_VERTEX *vert, int x, int z, int lod)
@@ -1239,7 +1239,7 @@ void NSEA::AddCornerVertex(NSEA_VERTEX *vert, int x, int z, int lod)
         gridLevel += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *) - 1;
         --level;
         gridBase += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *);
-    } while (layer < 4);
+    } while (layer < NSEA_LOD_COUNT);
 }
 
 void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)

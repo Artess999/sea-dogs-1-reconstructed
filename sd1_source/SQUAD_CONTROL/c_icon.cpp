@@ -233,7 +233,7 @@ void ICON_HP::Update()
         }
     }
 
-    for (int i = 0; i < (int)(sizeof(m_bars) / sizeof(m_bars[0])); ++i)
+    for (int i = 0; i < (int)(SQC_ICON_BAR_COUNT); ++i)
     {
         m_faces[8].x = (float)width * m_bars[i].m_value + (float)m_rect.left;
         m_faces[9].x = (float)width * m_bars[i].m_value + (float)m_rect.left;

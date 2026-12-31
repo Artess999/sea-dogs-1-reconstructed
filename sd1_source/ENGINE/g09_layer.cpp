@@ -160,7 +160,7 @@ __forceinline void LAYER::ComputeEntityMatrix(ENGINE_ENTITY *entity, ENGINE_ENTI
 
 int LAYER::AllocSlot(int priority)
 {
-    if (priority != (int)(sizeof(m_slots) / sizeof(m_slots[0])))
+    if (priority != (int)(ENGINE_LAYER_SLOT_CAPACITY))
     {
         if (priority != 10000)
         {
@@ -168,7 +168,7 @@ int LAYER::AllocSlot(int priority)
                 m_currentPriority = priority;
         }
     }
-    if (priority == (int)(sizeof(m_slots) / sizeof(m_slots[0])))
+    if (priority == (int)(ENGINE_LAYER_SLOT_CAPACITY))
     {
         if (m_active)
             return ++m_issued;
@@ -391,7 +391,7 @@ BOOL LAYER::_DeleteEntity(long Id, BOOL free_entity_memory)
             savedEntity = entity;
         m_entities[slotIndex] = 0;
 
-        if (type == (int)(sizeof(m_slots) / sizeof(m_slots[0])))
+        if (type == (int)(ENGINE_LAYER_SLOT_CAPACITY))
         {
             if (!m_active)
                 return 0;
@@ -436,12 +436,12 @@ BOOL LAYER::_DeleteEntity(long Id, BOOL free_entity_memory)
                 }
             }
         }
-        if (type != (int)(sizeof(m_slots) / sizeof(m_slots[0])))
+        if (type != (int)(ENGINE_LAYER_SLOT_CAPACITY))
         {
             if (m_slots[type].m_last < m_slots[type].m_first)
             {
                 m_slots[type].m_used = 0;
-                int lastSlotIndex = (int)(sizeof(m_slots) / sizeof(m_slots[0])) - 1;
+                int lastSlotIndex = (int)(ENGINE_LAYER_SLOT_CAPACITY)-1;
                 while (lastSlotIndex >= 0 && !m_slots[lastSlotIndex].m_used)
                     --lastSlotIndex;
                 m_currentPriority = lastSlotIndex;
@@ -539,9 +539,9 @@ int LAYER::CreateEntity(const char *name, const char *category, int configId, in
 
         if (m_entityCount >= ENGINE_LAYER_MAX_HANDLES - ENGINE_LAYER_MIN_HANDLE)
             return -1;
-        if (type < 0 || type >= (int)(sizeof(m_slots) / sizeof(m_slots[0])))
+        if (type < 0 || type >= (int)(ENGINE_LAYER_SLOT_CAPACITY))
         {
-            if (type != 10000 && type != (int)(sizeof(m_slots) / sizeof(m_slots[0])))
+            if (type != 10000 && type != (int)(ENGINE_LAYER_SLOT_CAPACITY))
                 type = 2;
         }
 
@@ -1208,7 +1208,7 @@ int LAYER::ProcessInput(int message, int wParam, int lParam)
 int LAYER::AddWatcher(int handle, int limit)
 {
     int watcherCount = m_watcherCount;
-    if (watcherCount >= (int)(sizeof(m_watchers) / sizeof(m_watchers[0])))
+    if (watcherCount >= (int)(ENGINE_LAYER_WATCHER_CAPACITY))
         return 0;
     int index = GetHandleSlot(handle);
     if (index < 0)
@@ -1257,7 +1257,7 @@ int LAYER::SetWatcherLimit(int limit)
 int LAYER::AddEvent(int handle, int eventCode, int fieldIndex, int mask)
 {
     int eventCount = m_eventCount;
-    if (eventCount >= (int)(sizeof(m_events) / sizeof(m_events[0])))
+    if (eventCount >= (int)(ENGINE_LAYER_EVENT_CAPACITY))
         return 0;
     int index = GetHandleSlot(handle);
     if (index < 0)
@@ -1310,9 +1310,7 @@ void LAYER::ProcessEvent(long event_code, long event_data_size, BYTE *event_data
             if (m_events[i].m_eventCode == event_code)
             {
                 int fieldIndex = m_events[i].m_fieldIndex;
-                if (fieldIndex < 0
-                    || fieldIndex
-                           >= (int)(sizeof(((ENGINE_ENTITY *)0)->m_words) / sizeof(((ENGINE_ENTITY *)0)->m_words[0])))
+                if (fieldIndex < 0 || fieldIndex >= (int)(ENGINE_ENTITY_WORD_COUNT))
                 {
                     m_baseApi.Send_Message(MSG_ENGINE_EVENT, m_events[i].m_entityHandle, event_code, "s",
                                            event_data_size, event_data_PTR);
@@ -1383,15 +1381,15 @@ int LAYER::AddCamera(const ENGINE_CAMERA_RECORD *desc)
     if (desc == 0)
         return -1;
     int cameraCount = m_cameraCount;
-    if (cameraCount >= (int)(sizeof(m_cameras) / sizeof(m_cameras[0])))
+    if (cameraCount >= (int)(ENGINE_LAYER_CAMERA_CAPACITY))
         return -1;
     int slot = 0;
-    for (slot = 0; slot < (int)(sizeof(m_cameraIndexMap) / sizeof(m_cameraIndexMap[0])); ++slot)
+    for (slot = 0; slot < (int)(ENGINE_LAYER_CAMERA_CAPACITY); ++slot)
     {
         if (m_cameraIndexMap[slot] < 0)
             break;
     }
-    if (slot >= (int)(sizeof(m_cameraIndexMap) / sizeof(m_cameraIndexMap[0])))
+    if (slot >= (int)(ENGINE_LAYER_CAMERA_CAPACITY))
         return -1;
 
     memcpy(&m_cameras[cameraCount], desc, sizeof(ENGINE_CAMERA_RECORD));
@@ -1471,10 +1469,10 @@ int LAYER::GetCameraIndexBySlot(int slot)
 {
     if (m_cameraCount <= 0)
         return -1;
-    if (slot < 0 || slot >= (int)(sizeof(m_cameraIndexMap) / sizeof(m_cameraIndexMap[0])))
+    if (slot < 0 || slot >= (int)(ENGINE_LAYER_CAMERA_CAPACITY))
         return -1;
     int index = m_cameraIndexMap[slot];
-    if (index < 0 || index >= (int)(sizeof(m_cameras) / sizeof(m_cameras[0])))
+    if (index < 0 || index >= (int)(ENGINE_LAYER_CAMERA_CAPACITY))
         return -1;
     return index;
 }

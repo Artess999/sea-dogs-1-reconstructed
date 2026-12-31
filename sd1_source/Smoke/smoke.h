@@ -14,6 +14,10 @@
 #include "log.h"
 #include "ui_globals.h"
 
+#define SMOKE_FACE_COUNT 16
+#define SMOKE_PARTICLE_COUNT 32
+#define SMOKE_CONTAINER_CAPACITY 32
+
 extern SOUND_API *g_soundService;
 
 class CFireFort

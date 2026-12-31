@@ -63,7 +63,7 @@ BOOL SPYGLASS::Init(void *api)
 
     memset(m_screenFaces, 0, sizeof(m_screenFaces));
 
-    for (int i = 0; i < (int)(sizeof(m_screenFaces) / sizeof(m_screenFaces[0])); i++)
+    for (int i = 0; i < (int)(SPYGLASS_SCREEN_FACE_COUNT); i++)
     {
         m_screenFaces[i].color = 0;
         m_screenFaces[i].back = 0;
@@ -136,7 +136,7 @@ long SPYGLASS::Realize(dword, long viewIndex)
     m_service->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ONE);
     m_service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
 
-    for (int i = 0; i < (int)(sizeof(m_ocean) / sizeof(m_ocean[0])); i++)
+    for (int i = 0; i < (int)(SPYGLASS_OCEAN_FACE_COUNT); i++)
         m_service->DrawProjectedTriangles((dword)&m_ocean[i][0], m_oceanTexture);
 
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
@@ -226,7 +226,7 @@ long SPYGLASS::ProcessMessage(dword msg, dword wparam, dword lparam)
 
 void SPYGLASS::BuildOcean(float centerX, float centerY, float radius)
 {
-    for (dword i = 0; i < sizeof(m_ocean) / sizeof(m_ocean[0]); i++)
+    for (dword i = 0; i < SPYGLASS_OCEAN_FACE_COUNT; i++)
     {
         m_ocean[i][0].color = 0xFFFFFF;
         m_ocean[i][0].back = 0xFF000000;

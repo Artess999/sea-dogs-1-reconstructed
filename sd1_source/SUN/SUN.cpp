@@ -357,7 +357,7 @@ void SUN::LoadWeatherIni()
     char *lineCursor;
     int lineIndex;
 
-    for (int presetIndex = 0; presetIndex < (int)(sizeof(m_presets) / sizeof(m_presets[0])); ++presetIndex)
+    for (int presetIndex = 0; presetIndex < (int)(SUN_PRESET_COUNT); ++presetIndex)
     {
         for (int textureIndex = 0; textureIndex < WEATHER_TEXTURE_COUNT; ++textureIndex)
             strcpy(m_presets[presetIndex].m_textures[textureIndex], g_defaultTexture);
@@ -436,10 +436,10 @@ void SUN::LoadWeatherIni()
         while (lstrcmpiA(inputBuffer, keyNames[keyIndex]) != 0)
         {
             ++keyIndex;
-            if (keyIndex >= 31)
+            if (keyIndex >= SUN_KEY_NAME_COUNT)
                 break;
         }
-        if (keyIndex >= 31)
+        if (keyIndex >= SUN_KEY_NAME_COUNT)
             continue;
 
         while (1)

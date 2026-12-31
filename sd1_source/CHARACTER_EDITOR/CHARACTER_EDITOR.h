@@ -65,4 +65,8 @@ public:
 
 #include "CHARACTER_EDITOR_data.h"
 
+#define CHARACTER_EDITOR_MENU_COUNT 3
+
+#define CHARACTER_EDITOR_RANK_COUNT 7
+
 #endif

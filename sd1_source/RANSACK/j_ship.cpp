@@ -72,7 +72,7 @@ void RansackShipExchange::Create()
     RansackSyncLayoutRect("ShipExchange", "vignette1", m_backgroundSurface);
     RansackSyncLayoutRect("Common", "vignette_desc", m_backgroundSurface);
 
-    for (int i = 1; i < (int)(sizeof(m_titleDescs) / sizeof(m_titleDescs[0])); ++i)
+    for (int i = 1; i < (int)(RANSACK_SHIP_LIST_CAPACITY); ++i)
     {
         sprintf(buffer, "title%d", i);
         if (!RansackParseFormat("ShipExchange", buffer, m_backgroundSurface, &m_titleDescs[i]))

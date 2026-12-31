@@ -75,7 +75,7 @@ BOOL CINEMA::Init(void *api)
     m_effectState = CINEMA_EFFECT_NONE;
     m_keepResources = 0;
 
-    for (int idIndex = 0; idIndex < (int)(sizeof(m_ids) / sizeof(m_ids[0])); ++idIndex)
+    for (int idIndex = 0; idIndex < (int)(CINEMA_FRAME_COUNT); ++idIndex)
         m_ids[idIndex] = -1;
 
     int entityCount = (int)m_api->GetCameraCount();
@@ -624,7 +624,7 @@ void CINEMA::CreateFrameB(const char *FileName)
 
 void CINEMA::CreateFrameC(const char *FileName)
 {
-    if (m_frameCount >= 32)
+    if (m_frameCount >= CINEMA_FRAME_COUNT)
         return;
 
     VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);

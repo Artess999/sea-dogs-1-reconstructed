@@ -68,6 +68,18 @@ struct MAP_EDITBOX_LAYOUT
 #include "ui_panel.h"
 #include "MAP_ui_manager.h"
 #include "ui_globals.h"
+
+#define MAP_FLAG_TYPE_COUNT 4
+#define MAP_FLAG_FRAME_COUNT 10
+#define MAP_SCROLL_IMAGE_COUNT 3
+
+#define MAP_TITLE_COUNT 64
+#define MAP_CELL_ROW_COUNT 1200
+#define MAP_CELL_COLUMN_COUNT 900
+#define MAP_PATTERN_NATION_COUNT 2
+#define MAP_ENEMY_PATTERN_FLEET_COUNT 24
+#define MAP_PATTERN_INFO_COUNT 64
+
 #undef UI_PANEL_CONCRETE
 
 struct MAP_TYPE_ICON

@@ -21,6 +21,8 @@
 #include "ui_globals.h"
 #include "math_constants.h"
 
+#define SHIPEDITOR_GOOD_COUNT 256
+
 #define SHIPEDITOR_NATION_COUNT 16
 #define SHIPEDITOR_NATION_NAME_CAPACITY 0x40
 #define SHIPEDITOR_CURRENT_SHIP_NAME_CAPACITY 0x100

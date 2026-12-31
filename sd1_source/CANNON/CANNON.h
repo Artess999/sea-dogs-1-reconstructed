@@ -26,6 +26,12 @@ class CANNON;
 #include "world_data.h"
 #include "ui_globals.h"
 
+#define CANNON_GUN_COUNT 128
+
+#define CANNON_TARGET_CAPACITY 256
+#define CANNON_BORT_COUNT 5
+#define CANNON_LIGHT_COUNT 4
+
 #define CANNON_MESSAGE_TEXT_CAPACITY 0x100
 #define CANNON_AMMO_NAME_CAPACITY 0x20
 

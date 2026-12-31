@@ -71,6 +71,11 @@ struct TWN_REGION_TABLE
 #include "ui_manager.h"
 #include "ui_globals.h"
 
+#define TOWN_FRAME_IMAGE_COUNT 32
+#define TOWN_FRAME_LINE_NAME_COUNT 8
+#define TOWN_DECOR_IMAGE_COUNT 10
+#define TOWN_DECOR_NAME_COUNT 7
+
 inline int TwnGetFontId(FONT *font, char *face, int size)
 {
     return font->GetFontId(face, size);

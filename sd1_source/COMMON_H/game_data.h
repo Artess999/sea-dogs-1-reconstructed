@@ -4,6 +4,8 @@
 #include "d_types.h"
 #include "game_vector.h"
 
+#define GAME_DECK_CANNON_COUNT 3
+
 #define GAME_RECORD_NAME_CAPACITY 0x40
 #define GAME_RECORD_FILENAME_CAPACITY 0x40
 #define GAME_RECORD_TEXT_CAPACITY 0x40

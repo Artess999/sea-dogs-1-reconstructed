@@ -161,7 +161,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
 
             if (index == m_cacheLimit)
                 ++m_cacheLimit;
-            if (m_cacheLimit == 0x1000)
+            if (m_cacheLimit == ENGINE_GEOM_RECORD_CAPACITY)
                 return -1;
         }
 

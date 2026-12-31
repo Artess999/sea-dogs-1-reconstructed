@@ -90,7 +90,7 @@ void KeyControlsWindow::BuildControls()
 
     m_contentHeight = 0;
     memset(m_keyFields, 0, sizeof(m_keyFields));
-    for (int i = 0; i < (int)(sizeof(m_keyFields) / sizeof(m_keyFields[0])); ++i)
+    for (int i = 0; i < (int)(MENU_KEY_FIELD_CAPACITY); ++i)
     {
         sprintf(m_keyFields[i].name, "#Key_%d#", i);
         g_menuPath->ResolveTemplate(m_keyFields[i].name);
@@ -102,9 +102,9 @@ void KeyControlsWindow::BuildControls()
     m_selectedGroup = -1;
     m_selectedItem = -1;
     memset(m_groups, 0, sizeof(m_groups));
-    for (int gi = 0; gi < (int)(sizeof(m_groups) / sizeof(m_groups[0])); ++gi)
+    for (int gi = 0; gi < (int)(MENU_KEY_GROUP_COUNT); ++gi)
     {
-        for (int ji = 0; ji < (int)(sizeof(m_groups[gi].items) / sizeof(m_groups[gi].items[0])); ++ji)
+        for (int ji = 0; ji < (int)(MENU_KEY_GROUP_ITEM_COUNT); ++ji)
             m_groups[gi].items[ji].keyIndex = -1;
     }
 
@@ -113,7 +113,7 @@ void KeyControlsWindow::BuildControls()
     for (int control = 0; control < 288; ++control)
     {
         sprintf(Buffer, "control%d", control);
-        if (ParseControlEntry("KeyControls", Buffer, &desc) && desc.code >= 0 && desc.code < 6)
+        if (ParseControlEntry("KeyControls", Buffer, &desc) && desc.code >= 0 && desc.code < MENU_KEY_GROUP_COUNT)
             m_groups[desc.code].items[m_groups[desc.code].count++] = desc;
     }
 
@@ -122,7 +122,7 @@ void KeyControlsWindow::BuildControls()
     g_menuFont->m_avgG = 133;
     g_menuFont->m_avgB = 99;
 
-    for (int g = 0; g < (int)(sizeof(m_groups) / sizeof(m_groups[0])); ++g)
+    for (int g = 0; g < (int)(MENU_KEY_GROUP_COUNT); ++g)
     {
         MENU_KEY_GROUP *group = &m_groups[g];
         if (group->count == 0)
@@ -191,7 +191,7 @@ int KeyControlsWindow::Update()
         m_ui2d->Reset();
         int y = m_scrollY;
         MENU_KEY_GROUP *group = &m_groups[0];
-        for (int g = 0; g < 6; ++g, ++group)
+        for (int g = 0; g < MENU_KEY_GROUP_COUNT; ++g, ++group)
         {
             if (group->count)
             {
@@ -265,7 +265,7 @@ int KeyControlsWindow::HitTest(POINT *point)
     int y = self->m_scrollY;
     RECT rect;
     MENU_KEY_GROUP *group = &self->m_groups[0];
-    for (int g = 0; g < 6; ++g, ++group)
+    for (int g = 0; g < MENU_KEY_GROUP_COUNT; ++g, ++group)
     {
         if (group->count)
         {
@@ -334,7 +334,7 @@ void KeyControlsWindow::ClampScroll()
 {
     int y = m_scrollY;
     int baseScroll = m_scrollY;
-    for (int g = 0; g < (int)(sizeof(m_groups) / sizeof(m_groups[0])); ++g)
+    for (int g = 0; g < (int)(MENU_KEY_GROUP_COUNT); ++g)
     {
         if (m_groups[g].count)
         {
@@ -508,9 +508,9 @@ int KeyControlsWindow::Input(int msg, int wParam, int lParam)
                         int group = m_selectedGroup;
                         int found = 0;
                         int item = m_selectedItem + 1;
-                        while (group < (int)(sizeof(m_groups) / sizeof(m_groups[0])))
+                        while (group < (int)(MENU_KEY_GROUP_COUNT))
                         {
-                            while (item < (int)(sizeof(m_groups[group].items) / sizeof(m_groups[group].items[0])))
+                            while (item < (int)(MENU_KEY_GROUP_ITEM_COUNT))
                             {
                                 if (m_groups[group].items[item].keyIndex >= 0)
                                 {
@@ -581,7 +581,7 @@ int KeyControlsWindow::Input(int msg, int wParam, int lParam)
 
 void KeyControlsWindow::RestoreDefaults()
 {
-    for (int g = 0; g < (int)(sizeof(m_groups) / sizeof(m_groups[0])); ++g)
+    for (int g = 0; g < (int)(MENU_KEY_GROUP_COUNT); ++g)
     {
         MENU_KEY_GROUP *group = &m_groups[g];
         if (group->count)
@@ -607,9 +607,7 @@ void KeyControlsWindow::SaveControls()
     LOCALIZED_PATH *controlPath = new LOCALIZED_PATH("controls.ini", "RESOURCE\\INI\\", 0);
     char Buffer[256];
     char String[256];
-    for (int i = 0;
-         i < (int)(sizeof(((MenuKeyTable *)g_keyTable)->m_lines) / sizeof(((MenuKeyTable *)g_keyTable)->m_lines[0]));
-         ++i)
+    for (int i = 0; i < (int)(MENU_KEY_LINE_CAPACITY); ++i)
     {
         MENU_KEY_LINE *line = ((MenuKeyTable *)g_keyTable)->GetLineAt(i);
         if (!line)

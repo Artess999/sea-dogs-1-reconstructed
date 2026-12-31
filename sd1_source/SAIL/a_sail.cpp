@@ -10,7 +10,7 @@
 
 void InitNoise()
 {
-    for (unsigned int sampleIndex = 0; sampleIndex < (sizeof(g_noise) / sizeof(g_noise[0])); ++sampleIndex)
+    for (unsigned int sampleIndex = 0; sampleIndex < (SAIL_NOISE_SAMPLE_COUNT); ++sampleIndex)
     {
         g_noise[sampleIndex] = (signed char)(((rand() + rand()) & 7) - 2);
     }
@@ -20,7 +20,7 @@ int PLAYER::GetStat(int statIndex)
 {
     if (statIndex == 9)
         return m_block.m_level;
-    if (statIndex < 0 || statIndex >= 9)
+    if (statIndex < 0 || statIndex >= PLAYER_STATS_COUNT)
         return 1;
     int statValue = m_block.m_stats[statIndex];
     PLAYER **officer = m_slotBlock.m_slots;
@@ -433,7 +433,7 @@ long SAIL::ProcessMessage(LPBYTE pData)
             if (playerObj)
             {
                 int slotIndex = m_slotIndex;
-                if (slotIndex < 16)
+                if (slotIndex < PLAYER_RIG_DAMAGE_COUNT)
                 {
                     dword savedMask = playerObj->m_rig.m_rigDamage[slotIndex];
                     unsigned int faceIndex = 0;
@@ -487,12 +487,12 @@ long SAIL::ProcessMessage(LPBYTE pData)
             m_flags = 0x59;
             m_handle = (long)&m_cloth->m_active;
             unsigned int matrixIndex;
-            for (matrixIndex = 0; matrixIndex < (int)(sizeof(m_matrix.m) / sizeof(m_matrix.m[0])); ++matrixIndex)
+            for (matrixIndex = 0; matrixIndex < (int)(SAIL_MATRIX_ELEMENT_COUNT); ++matrixIndex)
             {
                 if (m_matrix.m[matrixIndex] != 0.0f)
                     break;
             }
-            if (matrixIndex >= (int)(sizeof(m_matrix.m) / sizeof(m_matrix.m[0])))
+            if (matrixIndex >= (int)(SAIL_MATRIX_ELEMENT_COUNT))
                 m_renderService->UpdateEntityTransform(m_id);
             m_wearAccum = 0.0;
             return 1;

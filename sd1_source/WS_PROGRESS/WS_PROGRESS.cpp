@@ -28,7 +28,7 @@ void WS_PROGRESS::BuildBox(RECT_F rect, WS_BOX *out)
 
     dword fillColor = m_color | 0xFF000000;
 
-    for (int faceIndex = 0; faceIndex < (int)(sizeof(out->face) / sizeof(out->face[0])); ++faceIndex)
+    for (int faceIndex = 0; faceIndex < (int)(TEXTURED_QUAD_FACE_COUNT); ++faceIndex)
     {
         out->face[faceIndex].color = 0;
         out->face[faceIndex].back = fillColor;

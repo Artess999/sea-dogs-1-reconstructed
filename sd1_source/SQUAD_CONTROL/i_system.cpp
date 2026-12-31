@@ -4,7 +4,7 @@
 
 int PLAYER::FindSquadMember(long memberRef)
 {
-    for (int i = 0; i < 8; ++i)
+    for (int i = 0; i < PLAYER_CHILD_CAPACITY; ++i)
     {
         if ((long)m_children[i] == 0 && i != 0)
             break;

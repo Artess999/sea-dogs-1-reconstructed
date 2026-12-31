@@ -325,7 +325,7 @@ int PLAYER::AddShip(void *shipPtr)
         if (!m_children[slot])
             break;
         ++slot;
-        if (slot >= 8)
+        if (slot >= PLAYER_CHILD_CAPACITY)
             return 2;
     }
     PLAYER *oldFleet = ship->m_parent;
@@ -333,16 +333,16 @@ int PLAYER::AddShip(void *shipPtr)
     if (oldFleet)
     {
         int oldSlot = 1;
-        while (oldSlot < (int)(sizeof(oldFleet->m_children) / sizeof(oldFleet->m_children[0])))
+        while (oldSlot < (int)(PLAYER_CHILD_CAPACITY))
         {
             if (oldFleet->m_children[oldSlot] == ship)
             {
-                if (oldSlot < 7)
+                if (oldSlot < PLAYER_CHILD_CAPACITY - 1)
                 {
-                    for (int k = oldSlot; k < 7; ++k)
+                    for (int k = oldSlot; k < PLAYER_CHILD_CAPACITY - 1; ++k)
                         oldFleet->m_children[k] = oldFleet->m_children[k + 1];
                 }
-                oldFleet->m_children[7] = 0;
+                oldFleet->m_children[PLAYER_CHILD_CAPACITY - 1] = 0;
                 break;
             }
             ++oldSlot;
@@ -362,7 +362,7 @@ int PLAYER::RemoveSlot(void *shipPtr)
     {
         if (m_slotBlock.m_slots[slot] == ship)
             break;
-        if (++slot >= 6)
+        if (++slot >= PLAYER_SLOT_CAPACITY)
             return -1;
     }
     if (slot < 0)

@@ -78,7 +78,7 @@ BOOL TWN_FONTOMS::Init(void *api)
                     m_accum = 0;
                     m_active = 0;
                     m_direction = 1;
-                    for (int queueIndex = 0; queueIndex < (int)(sizeof(m_queue) / sizeof(m_queue[0])); ++queueIndex)
+                    for (int queueIndex = 0; queueIndex < (int)(TWN_FONTOMS_QUEUE_CAPACITY); ++queueIndex)
                         m_queue[queueIndex] = 1;
                     m_slot = 0;
                     return 1;

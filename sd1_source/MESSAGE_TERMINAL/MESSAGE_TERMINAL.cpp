@@ -6,6 +6,8 @@
 #include "message_cursor.h"
 #include "player_types.h"
 
+#define MESSAGE_TERMINAL_RENDER_STATE_COUNT 4
+
 static const char g_traceMessageTerminalInit[] = "MESSAGE_TERMINAL::Init(void * _API)";
 static const char g_traceMessageTerminalProcessMessageArgs[] =
     "MESSAGE_TERMINAL::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)";
@@ -190,7 +192,7 @@ long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
         flags[2] = 1;
         flags[3] = 1;
 
-        for (int i = 0; i < (int)(sizeof(ids) / sizeof(ids[0])); ++i)
+        for (int i = 0; i < (int)(MESSAGE_TERMINAL_RENDER_STATE_COUNT); ++i)
         {
             state[i] = (long)m_renderService->GetRenderState(ids[i], (dword)&old[i]);
             m_renderService->SetRenderState(ids[i], flags[i]);
@@ -285,7 +287,7 @@ long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
             }
         }
 
-        for (long k = 0; k < (int)(sizeof(ids) / sizeof(ids[0])); ++k)
+        for (long k = 0; k < (int)(MESSAGE_TERMINAL_RENDER_STATE_COUNT); ++k)
         {
             if (!state[k])
                 m_renderService->SetRenderState(ids[k], old[k]);

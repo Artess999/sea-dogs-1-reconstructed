@@ -81,7 +81,7 @@ BOOL FIRE_CANDLE2::Init(void *api)
         return 0;
 
     memset(m_state, 0, sizeof(m_state));
-    for (long handleIndex = 0; handleIndex < (int)(sizeof(m_nodeHandles) / sizeof(m_nodeHandles[0])); ++handleIndex)
+    for (long handleIndex = 0; handleIndex < (int)(FIRE_CANDLE_LIGHT_HANDLE_COUNT); ++handleIndex)
         m_nodeHandles[handleIndex] = -1;
     return 1;
 }
@@ -90,7 +90,7 @@ FIRE_CANDLE2::~FIRE_CANDLE2()
 {
     long handleIndex;
 
-    for (handleIndex = 0; handleIndex < (int)(sizeof(m_nodeHandles) / sizeof(m_nodeHandles[0])); ++handleIndex)
+    for (handleIndex = 0; handleIndex < (int)(FIRE_CANDLE_LIGHT_HANDLE_COUNT); ++handleIndex)
     {
         if (m_nodeHandles[handleIndex] >= 0)
             m_renderer->RemoveLight(m_nodeHandles[handleIndex]);
@@ -134,7 +134,7 @@ long FIRE_CANDLE2::ProcessMessage(LPBYTE pData)
 
             if (strncmp(group->m_name, "LS", 2) == 0)
             {
-                if (m_spawnedCount < 64)
+                if (m_spawnedCount < FIRE_CANDLE_SPAWN_CAPACITY)
                 {
                     FIRE_CANDLE2_OBJ *nodeObject;
                     GAME_VECTOR nodeScale;

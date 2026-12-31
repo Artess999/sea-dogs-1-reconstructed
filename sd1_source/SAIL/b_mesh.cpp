@@ -14,13 +14,13 @@ signed char g_group16[16] = {0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 7, 8, 13, 14, 1
 
 static __inline float NoiseSum4(dword &noiseIndex)
 {
-    noiseIndex = g_noiseIndex & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+    noiseIndex = g_noiseIndex & ((SAIL_NOISE_SAMPLE_COUNT)-1);
     float sample0 = (float)g_noise[noiseIndex];
-    noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+    noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
     float sample1 = (float)g_noise[noiseIndex];
-    noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+    noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
     float sample2 = (float)g_noise[noiseIndex];
-    noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+    noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
     float sample3 = (float)g_noise[noiseIndex];
     return sample0 + sample1 + sample2 + sample3;
 }
@@ -204,7 +204,7 @@ static __inline float EdgeLengthSquared(const float *from, const float *to)
 SAIL_MESH::SAIL_MESH(SAIL_DESC *desc, int normalColor, int blockedColor) : SAIL_CLOTH(desc, normalColor, blockedColor)
 {
     m_render = AlignRenderStorage(m_renderStorage);
-    memset(m_render, 0, sizeof(m_vertices) / sizeof(m_vertices[0]) * sizeof(SAIL_RENDER_VERTEX));
+    memset(m_render, 0, SAIL_MESH_LOD0_VERTEX_COUNT * sizeof(SAIL_RENDER_VERTEX));
     m_invLengthAB = 1.0f / (float)sqrt(EdgeLengthSquared(desc->m_cornerA.v, desc->m_cornerB.v));
     m_verts = m_vertices;
     m_faces32 = m_faces32Data;
@@ -820,7 +820,7 @@ SAIL_MESH_LOD1::SAIL_MESH_LOD1(SAIL_DESC *desc, int normalColor, int blockedColo
     : SAIL_CLOTH(desc, normalColor, blockedColor)
 {
     m_render = AlignRenderStorage(m_renderStorage);
-    memset(m_render, 0, sizeof(m_vertices) / sizeof(m_vertices[0]) * sizeof(SAIL_RENDER_VERTEX));
+    memset(m_render, 0, SAIL_MESH_LOD1_VERTEX_COUNT * sizeof(SAIL_RENDER_VERTEX));
     m_normalX = -m_normalX;
     m_normalY = -m_normalY;
     m_normalZ = -m_normalZ;
@@ -1280,56 +1280,56 @@ void SAIL_MESH_LOD0::Advance(int delta)
         if (currentLevel == 1)
         {
             SAIL_RENDER_VERTEX *render = m_render;
-            dword noiseIndex = g_noiseIndex & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            dword noiseIndex = g_noiseIndex & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             int sample0 = g_noise[noiseIndex];
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[10].force = (float)sample0 * m_turbulence;
             render[12].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[14].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[22].force = (float)g_noise[noiseIndex] * m_turbulence;
             g_noiseIndex = noiseIndex + 1;
         }
         else if (currentLevel == 0)
         {
-            dword noiseIndex = g_noiseIndex & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            dword noiseIndex = g_noiseIndex & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             int sample0 = g_noise[noiseIndex];
             SAIL_RENDER_VERTEX *render = m_render;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[5].force = (float)sample0 * m_turbulence;
             render[6].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[7].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[8].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[9].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[10].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[11].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[12].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[13].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[14].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[15].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[16].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[17].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[18].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[19].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[21].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[22].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[23].force = (float)g_noise[noiseIndex] * m_turbulence;
             g_noiseIndex = noiseIndex + 1;
         }
@@ -1789,9 +1789,9 @@ void SAIL_MESH_LOD1_LOW::Advance(int delta)
         m_noiseTimer = 22;
         if (currentLevel == 1)
         {
-            dword noiseIndex = g_noiseIndex & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            dword noiseIndex = g_noiseIndex & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             float sample0 = (float)g_noise[noiseIndex];
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             float sample1 = (float)g_noise[noiseIndex];
             m_render[3].force = sample0 * m_turbulence;
             m_render[12].force = sample1 * m_turbulence;
@@ -1799,25 +1799,25 @@ void SAIL_MESH_LOD1_LOW::Advance(int delta)
         }
         else if (currentLevel == 0)
         {
-            dword noiseIndex = g_noiseIndex & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            dword noiseIndex = g_noiseIndex & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             int sample0 = g_noise[noiseIndex];
             SAIL_RENDER_VERTEX *render = m_render;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[1].force = (float)sample0 * m_turbulence;
             render[3].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[4].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[6].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[7].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[8].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[11].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[12].force = (float)g_noise[noiseIndex] * m_turbulence;
-            noiseIndex = (noiseIndex + 1) & ((sizeof(g_noise) / sizeof(g_noise[0])) - 1);
+            noiseIndex = (noiseIndex + 1) & ((SAIL_NOISE_SAMPLE_COUNT)-1);
             render[13].force = (float)g_noise[noiseIndex] * m_turbulence;
             g_noiseIndex = noiseIndex + 1;
         }

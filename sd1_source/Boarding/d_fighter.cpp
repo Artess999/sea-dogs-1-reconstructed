@@ -12,7 +12,7 @@ CBOARDING_FIGHTER::CBOARDING_FIGHTER(CBOARDING_HOOK *hook, PLAYER *player, CBOAR
     player->GetStat(7);
     float skill3Factor = (float)player->GetStat(3) * 0.111111112f;
 
-    for (int i = 0; i < (int)(sizeof(m_attackWeights) / sizeof(m_attackWeights[0])); ++i)
+    for (int i = 0; i < (int)(BOARDING_ATTACK_WEIGHT_COUNT); ++i)
         m_attackWeights[i] = (float)rand() * 0.000015259255f + 0.5f;
 
     float attackFactorFifth = attackFactor * 0.2f;
@@ -38,7 +38,7 @@ CBOARDING_FIGHTER::CBOARDING_FIGHTER(CBOARDING_HOOK *hook, PLAYER *player, CBOAR
     if (specialChanceRaw > 0.300000012f)
         m_specialChance = 0.300000012f;
 
-    for (int j = 0; j < (int)(sizeof(m_blockWeights) / sizeof(m_blockWeights[0])); ++j)
+    for (int j = 0; j < (int)(BOARDING_BLOCK_WEIGHT_COUNT); ++j)
         m_blockWeights[j] = (float)rand() * 0.000015259255f + 0.5f;
 
     float blockWeightRange = (attackFactor + 1.0f) * 0.0299999993f;
@@ -53,7 +53,7 @@ CBOARDING_FIGHTER::CBOARDING_FIGHTER(CBOARDING_HOOK *hook, PLAYER *player, CBOAR
     if (blockWeightMinRaw > blockWeightMinLimit)
         m_blockWeightMin = blockWeightMinLimit;
 
-    for (int k = 0; k < (int)(sizeof(m_parryWeights) / sizeof(m_parryWeights[0])); ++k)
+    for (int k = 0; k < (int)(BOARDING_PARRY_WEIGHT_COUNT); ++k)
         m_parryWeights[k] = (float)rand() * 0.000015259255f + 0.5f;
 
     float parryWeightMaxRaw = skill3Factor * 0.0299999993f + attackFactorTenth + 0.0599999987f;
@@ -209,13 +209,12 @@ void CBOARDING_FIGHTER::Update(float delta)
             }
             ++attackIndex;
             ++weightPtr;
-        } while (attackIndex < (int)(sizeof(m_attackWeights) / sizeof(m_attackWeights[0])));
+        } while (attackIndex < (int)(BOARDING_ATTACK_WEIGHT_COUNT));
     }
     else
     {
         int bestIndex = 0;
-        for (int weightIndex = 1; weightIndex < (int)(sizeof(m_attackWeights) / sizeof(m_attackWeights[0]));
-             ++weightIndex)
+        for (int weightIndex = 1; weightIndex < (int)(BOARDING_ATTACK_WEIGHT_COUNT); ++weightIndex)
         {
             if (m_attackWeights[bestIndex] < m_attackWeights[weightIndex])
                 bestIndex = weightIndex;

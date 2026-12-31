@@ -120,7 +120,7 @@ int FANTOMS::CalcWeight(PLAYER *ship)
     if (!ship)
         return totalWeight;
     int goodsIndex = 0;
-    while (goodsIndex < (int)(sizeof(m_goodsWeight) / sizeof(m_goodsWeight[0])))
+    while (goodsIndex < (int)(FANTOMS_GOODS_LIMIT))
     {
         if (m_goodsType[goodsIndex] != GOODS_TYPE_AMMUNITION)
             totalWeight += m_goodsWeight[goodsIndex] * ship->m_ship.m_goods[goodsIndex];
@@ -154,7 +154,7 @@ long FANTOMS::ProcessMessage(LPBYTE pData)
     if (!owner)
         return 0;
 
-    for (int group = 0; group < (int)(sizeof(m_event.m_nation) / sizeof(m_event.m_nation[0])); ++group)
+    for (int group = 0; group < (int)(FANTOMS_EVENT_GROUP_COUNT); ++group)
     {
         if (m_event.m_nation[group] >= 0)
         {
@@ -220,10 +220,7 @@ long FANTOMS::ProcessMessage(LPBYTE pData)
                                 rumBase = 32 / shipClass;
                             float classTraitScale = shipClass * g_traitClassFactor;
                             float traitBase = g_baseTraitValue - classTraitScale;
-                            for (int traitIndex = 0;
-                                 traitIndex < (int)(sizeof(m_ships[m_shipIndex]->m_block.m_stats)
-                                                    / sizeof(m_ships[m_shipIndex]->m_block.m_stats[0]));
-                                 ++traitIndex)
+                            for (int traitIndex = 0; traitIndex < (int)(PLAYER_STATS_COUNT); ++traitIndex)
                             {
                                 int traitFactor = 13 - owner->m_profile.m_rankNum;
                                 if (traitFactor < 1)
@@ -349,10 +346,7 @@ long FANTOMS::ProcessMessage(LPBYTE pData)
                                 m_ships[m_shipIndex]->m_profile.m_rankNum = 1;
                             m_ships[m_shipIndex]->m_block.m_stats[6] =
                                 (int)((float)(rand() % 3 - 1) + (g_maxTraitValue - classTraitScale));
-                            for (int clampIndex = 0;
-                                 clampIndex < (int)(sizeof(m_ships[m_shipIndex]->m_block.m_stats)
-                                                    / sizeof(m_ships[m_shipIndex]->m_block.m_stats[0]));
-                                 ++clampIndex)
+                            for (int clampIndex = 0; clampIndex < (int)(PLAYER_STATS_COUNT); ++clampIndex)
                             {
                                 if (m_ships[m_shipIndex]->m_block.m_stats[clampIndex] < 0)
                                     m_ships[m_shipIndex]->m_block.m_stats[clampIndex] = 0;

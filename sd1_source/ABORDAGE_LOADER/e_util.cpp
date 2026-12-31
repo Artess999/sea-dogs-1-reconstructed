@@ -21,7 +21,7 @@ static int g_handleCount;
 int __fastcall InitNodes(API2D *nodeApi)
 {
     g_nodeApi = nodeApi;
-    for (int handleIndex = 0; handleIndex < (int)(sizeof(g_handles) / sizeof(g_handles[0])); ++handleIndex)
+    for (int handleIndex = 0; handleIndex < (int)(ABORDAGE_HANDLE_CAPACITY); ++handleIndex)
         g_handles[handleIndex] = -1234;
     return -1234;
 }

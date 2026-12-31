@@ -129,18 +129,18 @@ BOOL RansackEntity::Init(void *api)
     g_activeScreen = -1;
     g_requestedScreen = 0;
 
-    for (int row = 0; row < (int)(sizeof(g_frameImages) / sizeof(g_frameImages[0])); ++row)
+    for (int row = 0; row < (int)(RANSACK_FRAME_IMAGE_COUNT); ++row)
     {
-        for (int col = 0; col < (int)(sizeof(g_frameImages[0]) / sizeof(g_frameImages[0][0])); ++col)
+        for (int col = 0; col < (int)(RANSACK_FRAME_IMAGE_COLUMN_COUNT); ++col)
         {
             sprintf(frameBuffer, "frames\\%s%d.tga", g_strUpLine[col], row);
             g_frameImages[row][col] = (dword)RansackLoadImage(frameBuffer, g_emptyFramePrefix);
         }
     }
 
-    for (int decorRow = 0; decorRow < (int)(sizeof(g_decorImages) / sizeof(g_decorImages[0])); ++decorRow)
+    for (int decorRow = 0; decorRow < (int)(RANSACK_DECOR_IMAGE_COUNT); ++decorRow)
     {
-        for (int decorCol = 0; decorCol < (int)(sizeof(g_strLeft) / sizeof(g_strLeft[0])); ++decorCol)
+        for (int decorCol = 0; decorCol < (int)(RANSACK_DECOR_NAME_COUNT); ++decorCol)
         {
             sprintf(frameBuffer, "frames\\decor\\%s%d.tga", g_strLeft[decorCol], decorRow);
             g_decorImages[decorRow][decorCol] = (dword)RansackLoadImage(frameBuffer, g_emptyDecorPrefix);
@@ -159,7 +159,7 @@ BOOL RansackEntity::Init(void *api)
     g_scrollDownHot = (dword)RansackLoadImageVariant(Buffer, "-hi.tga", g_pathPrefix);
     g_scrollDownDown = (dword)RansackLoadImageVariant(Buffer, "-down.tga", g_pathPrefix);
 
-    for (int slider = 0; slider < (int)(sizeof(g_sliderImages) / sizeof(g_sliderImages[0])); ++slider)
+    for (int slider = 0; slider < (int)(UI_SLIDER_IMAGE_COUNT); ++slider)
     {
         sprintf(Buffer, "scroll_polzun%d", slider);
         g_sliderImages[slider] = (dword)RansackLoadImage(g_ransackPath->GetKey("Common", Buffer), g_pathPrefix);

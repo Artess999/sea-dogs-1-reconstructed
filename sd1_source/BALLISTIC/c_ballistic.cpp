@@ -359,7 +359,7 @@ long BALLISTIC::Realize(dword, long)
         m_service->SetRenderState(RENDER_STATE_ZENABLE, 1);
 
         float alpha = 0.028f;
-        for (int i = 0; i < 4; ++i)
+        for (int i = 0; i < BALLISTIC_TRAIL_POINT_COUNT; ++i)
         {
             CVECTOR *point = &m_trail.m_points[i];
             m_service->DrawGridSprite(point->x, point->y, point->z, alpha, m_effectTexture, 1.0f, 4, 4,
@@ -389,7 +389,7 @@ long BALLISTIC::Realize(dword, long)
         m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
         m_service->SetRenderState(RENDER_STATE_ZENABLE, 1);
 
-        for (int i = 0; i < 4; ++i)
+        for (int i = 0; i < BALLISTIC_CLOUD_RECORD_COUNT; ++i)
         {
             BALLISTIC_CLOUD_RECORD *record = &m_cloud.m_records[i];
             m_service->DrawGridSprite(m_value[0] + record->pos[0], m_value[1] + record->pos[1],

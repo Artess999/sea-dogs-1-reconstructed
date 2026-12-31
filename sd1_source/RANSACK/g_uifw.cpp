@@ -525,7 +525,7 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
         RansackSplitToken(found, fileName, "\"");
         if (strlen(fileName))
         {
-            for (i = 0; i < (int)(sizeof(RansackButtonSuffixes) / sizeof(RansackButtonSuffixes[0])); ++i)
+            for (i = 0; i < (int)(UI_BUTTON_SUFFIX_COUNT); ++i)
             {
                 sprintf(Buffer, "%s%s.tga", fileName, RansackButtonSuffixes[i]);
                 image = RansackLoadImage(Buffer, g_pathPrefix);
@@ -644,7 +644,7 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
     localRect.bottom = rect.bottom;
     OffsetRect(&rect, formatDesc->x, formatDesc->y);
 
-    for (buttonSurfaceIndex = 0; buttonSurfaceIndex < 4; ++buttonSurfaceIndex)
+    for (buttonSurfaceIndex = 0; buttonSurfaceIndex < UI_FORMAT_SURFACE_COUNT; ++buttonSurfaceIndex)
     {
         if (!strlen(fileName))
         {
@@ -668,7 +668,7 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
 
     widget = r2d->CreateButton(id, &rect, style, widgetFlags, (UI_NOTIFY)callback, (dword)owner);
     formatDesc->widget = widget;
-    for (i = 0; i < (int)(sizeof(widget->m_btnSurfaces) / sizeof(widget->m_btnSurfaces[0])); ++i)
+    for (i = 0; i < (int)(UI_CONTROL_BUTTON_SURFACE_COUNT); ++i)
     {
         widget->m_btnSurfaces[i] = formatDesc->surfaces[i];
         widget->m_btnColors[i] = (dword)colors[i];

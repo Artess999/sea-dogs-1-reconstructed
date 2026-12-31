@@ -11,6 +11,9 @@
 #include "service.h"
 #include "sound_api.h"
 
+#define LIGHTNING_VERTEX_CAPACITY 1024
+#define LIGHTNING_TRIANGLE_CAPACITY 512
+
 struct LIGHTNING_VERTEX
 {
     CVECTOR pos;

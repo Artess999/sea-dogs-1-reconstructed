@@ -160,7 +160,7 @@ void TWN_SHIPYARD::Create()
 
     TWN_ParseFormat("ShipYard", "title0", m_backgroundSurface, &m_titleDescs[0]);
     {
-        for (int i = 1; i < (int)(sizeof(m_titleDescs) / sizeof(m_titleDescs[0])); ++i)
+        for (int i = 1; i < (int)(TOWN_SHIP_LIST_CAPACITY); ++i)
         {
             sprintf(Buffer, "title%d", i);
             if (!TWN_ParseFormat("ShipYard", Buffer, m_backgroundSurface, &m_titleDescs[i]))
@@ -261,7 +261,7 @@ void TWN_SHIPYARD::Create()
 
     memset(m_weapons, 0, sizeof(m_weapons));
     {
-        for (int i = 0; i < (int)(sizeof(m_weaponRects) / sizeof(m_weaponRects[0])); ++i)
+        for (int i = 0; i < (int)(TOWN_SHIP_WEAPON_COUNT); ++i)
         {
             sprintf(Buffer, "r_weapon%d", i);
             g_townPath->GetRectKey("ShipYard", Buffer, &m_weaponRects[i], g_uiScaleX, g_uiScaleY);
@@ -907,9 +907,7 @@ void TWN_SHIPYARD::UpdateInfo()
 
     int cannonBackSum = 0;
     int deckCannonSum = 0;
-    for (int i = 0; i < (int)(sizeof(g_worldData->m_ships[m_selectedShip].m_deckcannons)
-                              / sizeof(g_worldData->m_ships[m_selectedShip].m_deckcannons[0]));
-         ++i)
+    for (int i = 0; i < (int)(GAME_DECK_CANNON_COUNT); ++i)
     {
         deckCannonSum += g_worldData->m_ships[m_selectedShip].m_deckcannons[i];
         cannonBackSum += g_worldData->m_ships[m_selectedShip].m_cannonback[i];
@@ -1092,18 +1090,14 @@ void TWN_SHIPYARD::ApplyRepair()
             g_selectedShip->m_ship.m_hullCur = g_selectedShip->m_ship.m_hullMax;
 
         int limit = static_cast<int>((1.0f - g_selectedShip->m_ship.m_hullRatio) * 16.0f);
-        for (int i = 0;
-             i < (int)(sizeof(g_selectedShip->m_ship.m_hullDamage) / sizeof(g_selectedShip->m_ship.m_hullDamage[0]));
-             ++i)
+        for (int i = 0; i < (int)(PLAYER_HULL_DAMAGE_COUNT); ++i)
         {
             if (g_selectedShip->m_ship.m_hullDamage[i])
                 ++count;
         }
         if (count > limit)
         {
-            for (int j = 0; j < (int)(sizeof(g_selectedShip->m_ship.m_hullDamage)
-                                      / sizeof(g_selectedShip->m_ship.m_hullDamage[0]));
-                 ++j)
+            for (int j = 0; j < (int)(PLAYER_HULL_DAMAGE_COUNT); ++j)
             {
                 if (g_selectedShip->m_ship.m_hullDamage[j])
                 {
@@ -1317,7 +1311,7 @@ void __fastcall TWN_ShipyardButtonNotify(CButton *button, TWN_SHIPYARD *self)
 
                     g_fleetCount = 1;
                     g_fleetShips[0] = g_playerShip;
-                    for (int i = 0; i < 7; ++i)
+                    for (int i = 0; i < PLAYER_CHILD_CAPACITY - 1; ++i)
                     {
                         PLAYER *other = g_playerShip->m_children[i + 1];
                         if (other && strlen(other->m_ship.m_model))

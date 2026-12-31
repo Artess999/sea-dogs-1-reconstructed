@@ -60,7 +60,7 @@ int WORLD_DATA::LoadShips()
         sscanf(GetField(m_shipCount, "deckcannons"), "%d,%d,%d", &record->m_deckcannons[0], &record->m_deckcannons[1],
                &record->m_deckcannons[2]);
         SetString(record->m_filename, m_idf.FindField(m_shipCount, "filename"));
-        for (int i = 0; i < 3; ++i)
+        for (int i = 0; i < GAME_DECK_CANNON_COUNT; ++i)
         {
             if (record->m_deckcannons[i])
                 ++record->m_cannonDeckCount;

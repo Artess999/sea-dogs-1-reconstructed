@@ -30,6 +30,8 @@ double __stdcall CalcAngle(float sourceX, float sourceY, float targetX, float ta
 #include "world_data.h"
 #include "math_constants.h"
 
+#define ABORDAGE_WORLD_FACE_COUNT 5
+
 class ABORDAGE_LOADER_WORLD_DATA : public WORLD_DATA
 {
 public:

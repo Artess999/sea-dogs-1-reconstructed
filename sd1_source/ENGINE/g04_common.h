@@ -11,6 +11,8 @@
 #include "g09_layer.h"
 #include "g10_render3d.h"
 
+#define ENGINE_INI_KEY_COUNT 17
+
 #define ENGINE_LOCAL_ERROR_TEXT_CAPACITY 256
 
 struct ENGINE_GEOM_INSTANCE;

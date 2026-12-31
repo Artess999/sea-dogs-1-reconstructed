@@ -36,7 +36,7 @@ BOOL L_FLARE::Init(void *api)
         return 0;
 
     char textureName[256];
-    for (int i = 0; i < (int)(sizeof(m_tex) / sizeof(m_tex[0])); i++)
+    for (int i = 0; i < (int)(LFLARE_TEXTURE_COUNT); i++)
     {
         wsprintfA(textureName, "lensflare%d.tf", i);
         m_tex[i] = m_renderer->LoadTextureResource((dword)textureName);
@@ -135,7 +135,7 @@ long L_FLARE::Realize(dword, long)
         m_sunOffset.y = flareCenter.y - m_screenCenter.y;
         m_sunOffset.z = -m_screenCenter.z;
 
-        for (int i = 0; i < (int)(sizeof(m_records) / sizeof(m_records[0])); ++i)
+        for (int i = 0; i < (int)(LFLARE_RECORD_COUNT); ++i)
         {
             LFLARE_RECORD *record = &m_records[i];
             float recordPos = record->pos;

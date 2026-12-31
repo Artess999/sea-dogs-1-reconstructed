@@ -16,6 +16,10 @@
 #include "sound_api.h"
 #include "NAVIGATOR/NAVIGATOR.h"
 
+#define PLANE_RECORD_COUNT 48
+#define PLANE_CANNON_COUNT 3
+#define PLANE_AMMO_COUNT 4
+
 #define PLANE_CANNON_NAME_CAPACITY 64
 #define PLANE_AMMO_NAME_CAPACITY 64
 

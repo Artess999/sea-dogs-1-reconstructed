@@ -14,6 +14,10 @@
 #include "service.h"
 #include "sound_api.h"
 
+#define SUN_KEY_NAME_COUNT 31
+
+#define SUN_PRESET_COUNT 64
+
 union SUN_MESSAGE_FIELD
 {
     float m_float;

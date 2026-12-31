@@ -107,7 +107,7 @@ BOOL SQUAD_CONTROL::Init(void *_API)
         PLAYER *shipPtr = m_playerShip;
         if (shipPtr)
         {
-            for (i = 0; i < 3; ++i)
+            for (i = 0; i < SQUAD_GLASS_COUNT; ++i)
             {
                 if (shipPtr->GetItemCountByName(g_glassNames[i]))
                 {
@@ -676,7 +676,7 @@ long SQUAD_CONTROL::Realize(dword DeltaTime, long viewport_code)
         stateParams[1] = 0;
         stateParams[2] = 1;
         stateParams[3] = 1;
-        for (k = 0; k < (int)(sizeof(renderStateIds) / sizeof(renderStateIds[0])); ++k)
+        for (k = 0; k < (int)(SQC_RENDER_STATE_COUNT); ++k)
         {
             prevStates[k + 4] = (int)m_renderService->GetRenderState(renderStateIds[k], (dword)&prevStates[k]);
             m_renderService->SetRenderState(renderStateIds[k], stateParams[k]);
@@ -775,7 +775,7 @@ long SQUAD_CONTROL::Realize(dword DeltaTime, long viewport_code)
             statusPanel.right = 64;
             statusPanel.bottom = 50;
             OffsetRect(&statusPanel, 71, size[1] - 55);
-            for (k = 0; k < (int)(sizeof(m_actionIcons) / sizeof(m_actionIcons[0])); ++k)
+            for (k = 0; k < (int)(SQUAD_ACTION_COUNT); ++k)
             {
                 m_actionIcons[k].Draw(&statusPanel);
                 OffsetRect(&statusPanel, 66, 0);
@@ -798,7 +798,7 @@ long SQUAD_CONTROL::Realize(dword DeltaTime, long viewport_code)
             statusPanel.bottom = 50;
             OffsetRect(&statusPanel, 71, size[1] - 55);
             playerObj = m_playerShip;
-            for (k = 0; k < 5; ++k)
+            for (k = 0; k < SQUAD_COMMAND_COUNT; ++k)
             {
                 if (playerObj)
                 {
@@ -896,7 +896,7 @@ long SQUAD_CONTROL::Realize(dword DeltaTime, long viewport_code)
                 m_command.Draw(&statusPanel);
             }
         }
-        for (k = 0; k < (int)(sizeof(renderStateIds) / sizeof(renderStateIds[0])); ++k)
+        for (k = 0; k < (int)(SQC_RENDER_STATE_COUNT); ++k)
         {
             if (!prevStates[k + 4])
                 m_renderService->SetRenderState(renderStateIds[k], prevStates[k]);

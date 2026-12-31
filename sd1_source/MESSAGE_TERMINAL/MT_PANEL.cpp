@@ -34,7 +34,7 @@ dword PANEL::Setup(long handle, RECT destRect, SERVICE *owner)
 
     memset(&m_face[0], 0, sizeof(m_face));
 
-    for (int i = 0; i < (int)(sizeof(m_face) / sizeof(m_face[0])); ++i)
+    for (int i = 0; i < (int)(TEXTURED_QUAD_FACE_COUNT); ++i)
     {
         m_face[i].color = 0x0FFFFFF;
         m_face[i].back = 0xFF000000;

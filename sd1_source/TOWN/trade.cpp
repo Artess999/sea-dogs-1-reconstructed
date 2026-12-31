@@ -90,7 +90,7 @@ void TWN_TRADE::Create()
     m_slotLeft.widget->SetEnabled(0);
     m_slotRight.widget->SetEnabled(0);
 
-    for (int i = 1; i < (int)(sizeof(m_titleSlots) / sizeof(m_titleSlots[0])); ++i)
+    for (int i = 1; i < (int)(TOWN_TRADE_TITLE_COUNT); ++i)
     {
         sprintf(Buffer, "title%d", i);
         if (!TWN_ParseFormat("Trade", Buffer, m_backgroundSurface, &m_titleSlots[i - 1]))
@@ -164,7 +164,7 @@ void TWN_TRADE::Create()
     g_townPath->GetRectKey("Trade", "rect_1", &m_rect1, g_uiScaleX, g_uiScaleY);
     g_townPath->GetRectKey("Trade", "rect_2", &m_rect2, g_uiScaleX, g_uiScaleY);
 
-    for (int t = 0; t < (int)(sizeof(m_tradeText) / sizeof(m_tradeText[0])); ++t)
+    for (int t = 0; t < (int)(TOWN_TRADE_TEXT_COUNT); ++t)
     {
         sprintf(Buffer, "t_%d", t);
         g_townPath->GetKey("Trade", Buffer, m_tradeText[t]);
@@ -241,7 +241,7 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
     {
         m_goodsCount = 0;
         int goodIndex = 0;
-        while (goodIndex < (int)(sizeof(m_goods) / sizeof(m_goods[0])))
+        while (goodIndex < (int)(TOWN_GOODS_COUNT))
         {
             const char *name = goodsIdf.FindField(goodIndex, "name");
             if (!name)

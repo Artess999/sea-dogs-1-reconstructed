@@ -23,6 +23,8 @@
 #include "world_data.h"
 #include "ui_globals.h"
 
+#define TARGET_DEFAULT_FACE_COUNT 16
+
 #define TARGET_TEXT_BUFFER_COUNT 5
 #define TARGET_TEXT_BUFFER_CAPACITY 0x200
 #define TARGET_GOODS_TYPE_COUNT 32

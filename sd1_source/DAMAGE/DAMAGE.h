@@ -17,6 +17,10 @@
 #include "log.h"
 #include "ui_globals.h"
 
+#define DAMAGE_SET_COUNT 16
+#define DAMAGE_STAIN_COUNT 16
+#define DAMAGE_VERTEX_COUNT 48
+
 struct TSET_VERTEX
 {
     float x;

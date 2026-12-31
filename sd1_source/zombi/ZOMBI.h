@@ -18,6 +18,8 @@
 #include "service.h"
 #include "sound_api.h"
 
+#define ZOMBI_ACTION_RING_CAPACITY 17
+
 #define ZOMBI_SOUND_SLOT_COUNT 12
 #define ZOMBI_SOUND_NAME_CAPACITY 0x50
 #define ZOMBI_ACTION_NAME_CAPACITY 0x18

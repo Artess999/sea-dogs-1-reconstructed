@@ -3,6 +3,8 @@
 #include <math.h>
 #include "CAM_TWN.h"
 
+#define CAM_TWN_PROBE_ANGLE_COUNT 6
+
 static const char g_funcInitName[] = "BOOL CAM_TWN::Init(void * _API)";
 static const char g_funcCheckName[] = "int CAM_TWN::CheckZombi()";
 static const char g_funcExecuteName[] = "long CAM_TWN::Execute(DWORD time)";
@@ -514,7 +516,7 @@ float CAM_TWN::chaek_free_pos(int id1, int id2)
         m_lookAtY = 0.7f;
         m_lookAtZ = midpoint.z;
 
-        for (sampleIndex = 0; sampleIndex < (int)(sizeof(probeAngles) / sizeof(probeAngles[0])); ++sampleIndex)
+        for (sampleIndex = 0; sampleIndex < (int)(CAM_TWN_PROBE_ANGLE_COUNT); ++sampleIndex)
         {
             scanPoint.x = (float)(sin(baseRotation + probeAngles[sampleIndex]) * scanRange + midpoint.x);
             scanPoint.z = (float)(cos(baseRotation + probeAngles[sampleIndex]) * scanRange + midpoint.z);
@@ -539,7 +541,7 @@ float CAM_TWN::chaek_free_pos(int id1, int id2)
                 break;
         }
 
-        if (sampleIndex >= 6)
+        if (sampleIndex >= CAM_TWN_PROBE_ANGLE_COUNT)
             m_freePosActive = 0;
         m_savedFreeX = scanPoint.x;
         m_savedFreeZ = scanPoint.z;

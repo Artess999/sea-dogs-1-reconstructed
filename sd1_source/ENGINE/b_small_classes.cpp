@@ -66,7 +66,7 @@ ENGINE_FONT_MANAGER::ENGINE_FONT_MANAGER()
     memset(m_fonts, 0, sizeof(m_fonts));
     memset(&m_clipRect, 0, sizeof(m_clipRect));
     memset(m_vertices, 0, sizeof(m_vertices));
-    for (int i = 0; i < (int)(sizeof(m_vertices) / sizeof(m_vertices[0])); ++i)
+    for (int i = 0; i < (int)(ENGINE_FONT_VERTEX_COUNT); ++i)
     {
         m_vertices[i].m_diffuse = 0x00FFFFFF;
         m_vertices[i].m_specular = 0xFF000000;
@@ -80,7 +80,7 @@ ENGINE_FONT_MANAGER::ENGINE_FONT_MANAGER()
 
 ENGINE_FONT_MANAGER::~ENGINE_FONT_MANAGER()
 {
-    for (int i = 0; i < (int)(sizeof(m_fonts) / sizeof(m_fonts[0])); ++i)
+    for (int i = 0; i < (int)(ENGINE_FONT_CAPACITY); ++i)
     {
         if (m_fonts[i])
             operator delete(m_fonts[i]);
@@ -91,7 +91,7 @@ GEOMETRY::GEOMETRY()
 {
     m_count = 0;
     m_cacheLimit = 0;
-    for (int i = 0; i < (int)(sizeof(m_records) / sizeof(m_records[0])); ++i)
+    for (int i = 0; i < (int)(ENGINE_GEOM_RECORD_CAPACITY); ++i)
     {
         m_records[i].m_lodCount = 0;
         m_records[i].m_bsp.m_root = 0;

@@ -389,7 +389,7 @@ int CEdit::Layout(int, const char *text, int)
         m_lines[lineIndex].width = lineWidth;
         m_lines[lineIndex + 1].start = scan;
         ++lineIndex;
-        if (!*scan || lineIndex >= 511)
+        if (!*scan || lineIndex >= UI_EDIT_LINE_CAPACITY - 1)
             return lineIndex;
     }
 }

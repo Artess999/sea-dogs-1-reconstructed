@@ -318,13 +318,13 @@ void SHIP::OnWave(float value)
         SHIP_BuildBoundsXZ(other->m_state.m_pos, other->m_matrix, other->m_boundsB.x, other->m_boundsB.z, otherCorners);
 
         int ownCornerIdx;
-        for (ownCornerIdx = 0; ownCornerIdx < 4; ++ownCornerIdx)
+        for (ownCornerIdx = 0; ownCornerIdx < SHIP_HULL_CORNER_COUNT; ++ownCornerIdx)
         {
             const CVECTOR &shipCorner = shipCorners[ownCornerIdx];
             int edgeIndex = 0;
-            for (; edgeIndex < 4; ++edgeIndex)
+            for (; edgeIndex < SHIP_HULL_CORNER_COUNT; ++edgeIndex)
             {
-                int nextEdgeIndex = (edgeIndex == 3) ? 0 : (edgeIndex + 1);
+                int nextEdgeIndex = (edgeIndex == SHIP_HULL_CORNER_COUNT - 1) ? 0 : (edgeIndex + 1);
                 float cross = (shipCorner.x - otherCorners[edgeIndex].x)
                                   * (otherCorners[nextEdgeIndex].z - otherCorners[edgeIndex].z)
                               - (shipCorner.z - otherCorners[edgeIndex].z)
@@ -332,7 +332,7 @@ void SHIP::OnWave(float value)
                 if (cross < 0.0)
                     break;
             }
-            if (edgeIndex == 4)
+            if (edgeIndex == SHIP_HULL_CORNER_COUNT)
                 break;
         }
 
@@ -340,14 +340,14 @@ void SHIP::OnWave(float value)
         CVECTOR ownPenetration(0.0f, 0.0f, 0.0f);
         float ownTorque = 0.0f;
 
-        if (ownCornerIdx < 4)
+        if (ownCornerIdx < SHIP_HULL_CORNER_COUNT)
         {
             const CVECTOR &ownCorner = shipCorners[ownCornerIdx];
             float bestDistSq = 1.0e20f;
 
-            for (int edgeIndex = 0; edgeIndex < 4; ++edgeIndex)
+            for (int edgeIndex = 0; edgeIndex < SHIP_HULL_CORNER_COUNT; ++edgeIndex)
             {
-                int nextEdgeIndex = (edgeIndex + 1) & 3;
+                int nextEdgeIndex = (edgeIndex + 1) & (SHIP_HULL_CORNER_COUNT - 1);
                 const CVECTOR &start = otherCorners[edgeIndex];
                 const CVECTOR &end = otherCorners[nextEdgeIndex];
                 float cross = (ownCorner.x - start.x) * (end.z - start.z) - (ownCorner.z - start.z) * (end.x - start.x);
@@ -402,13 +402,13 @@ void SHIP::OnWave(float value)
         }
 
         int otherCornerIdx = -1;
-        for (int otherCornerCandidate = 0; otherCornerCandidate < 4; ++otherCornerCandidate)
+        for (int otherCornerCandidate = 0; otherCornerCandidate < SHIP_HULL_CORNER_COUNT; ++otherCornerCandidate)
         {
             const CVECTOR &otherCornerPoint = otherCorners[otherCornerCandidate];
             bool inside = true;
-            for (int edgeIndex = 0; edgeIndex < 4; ++edgeIndex)
+            for (int edgeIndex = 0; edgeIndex < SHIP_HULL_CORNER_COUNT; ++edgeIndex)
             {
-                int nextEdgeIndex = (edgeIndex == 3) ? 0 : (edgeIndex + 1);
+                int nextEdgeIndex = (edgeIndex == SHIP_HULL_CORNER_COUNT - 1) ? 0 : (edgeIndex + 1);
                 float cross = (otherCornerPoint.x - shipCorners[edgeIndex].x)
                                   * (shipCorners[nextEdgeIndex].z - shipCorners[edgeIndex].z)
                               - (otherCornerPoint.z - shipCorners[edgeIndex].z)
@@ -433,9 +433,9 @@ void SHIP::OnWave(float value)
             CVECTOR secondPenetration(0.0f, 0.0f, 0.0f);
             float secondTorque = 0.0f;
 
-            for (int edgeIndex = 0; edgeIndex < 4; ++edgeIndex)
+            for (int edgeIndex = 0; edgeIndex < SHIP_HULL_CORNER_COUNT; ++edgeIndex)
             {
-                int nextEdgeIndex = (edgeIndex + 1) & 3;
+                int nextEdgeIndex = (edgeIndex + 1) & (SHIP_HULL_CORNER_COUNT - 1);
                 const CVECTOR &start = shipCorners[edgeIndex];
                 const CVECTOR &end = shipCorners[nextEdgeIndex];
                 float cross =
@@ -485,9 +485,9 @@ void SHIP::OnWave(float value)
 
                 int previousCornerIndex = otherCornerIdx - 1;
                 if (previousCornerIndex < 0)
-                    previousCornerIndex = 3;
+                    previousCornerIndex = SHIP_HULL_CORNER_COUNT - 1;
                 int nextCornerIndex = otherCornerIdx + 1;
-                if (nextCornerIndex == 4)
+                if (nextCornerIndex == SHIP_HULL_CORNER_COUNT)
                     nextCornerIndex = 0;
 
                 CVECTOR edgeA = SHIP_SubVec(otherCorners[previousCornerIndex], otherCorner);

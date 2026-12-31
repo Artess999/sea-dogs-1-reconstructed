@@ -21,6 +21,9 @@ enum XWINDOWS_CAPACITY
 
 #define WS_BACKGROUND_HAS_CTOR
 #include "ws_background_types.h"
+
+#define XWINDOWS_WIDGET_TYPE_COUNT 2
+
 #undef WS_BACKGROUND_HAS_CTOR
 
 class WS_LIST : public XW_WIDGET

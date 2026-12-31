@@ -4,6 +4,8 @@
 #include "SHADER.h"
 #include "message_cursor.h"
 
+#define SHADER_FACE_COUNT 5
+
 static TEXTURED_FACE g_face[5] = {{0}};
 static dword g_gap[2] = {0, 0};
 static char g_interface[0xE4] = {0};
@@ -111,7 +113,7 @@ long SHADER::Realize(dword frameDelta, long)
         dword color = (level << 8) | level;
         color = (color << 8) | level;
 
-        for (int i = 0; i < (int)(sizeof(g_face) / sizeof(g_face[0])); ++i)
+        for (int i = 0; i < (int)(SHADER_FACE_COUNT); ++i)
             g_face[i].color = color;
 
         long nextFrame = currentFrame + (long)frameDelta;

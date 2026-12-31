@@ -9,10 +9,10 @@ int PLAYER::GetStat(int statIndex)
 {
     if (statIndex == 9)
         return m_block.m_level;
-    if (statIndex < 0 || statIndex >= 9)
+    if (statIndex < 0 || statIndex >= PLAYER_STATS_COUNT)
         return 1;
     int statValue = m_block.m_stats[statIndex];
-    for (int i = 0; i < (int)(sizeof(m_slotBlock.m_slots) / sizeof(m_slotBlock.m_slots[0])); ++i)
+    for (int i = 0; i < (int)(PLAYER_SLOT_CAPACITY); ++i)
     {
         if (m_slotBlock.m_slots[i])
             statValue += m_slotBlock.m_slots[i]->m_block.m_stats[statIndex];
@@ -36,7 +36,7 @@ int __stdcall BoardingStrHash(const char *text)
 
 dword KEY_TABLE::Find(dword type, dword code)
 {
-    for (int i = 0; i < (int)(sizeof(m_entries) / sizeof(m_entries[0])); ++i)
+    for (int i = 0; i < (int)(KEY_TABLE_ENTRY_CAPACITY); ++i)
     {
         if (m_entries[i].m_type == type && (m_entries[i].code1 == code || m_entries[i].code2 == code))
             return i;

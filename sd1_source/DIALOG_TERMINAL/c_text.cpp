@@ -228,7 +228,7 @@ int DT_TEXT::FindTag(int start, char tag, char **out)
                             if (ch == g_tagSeparators[sepIndex])
                                 break;
                             ++sepIndex;
-                            if (sepIndex >= 4)
+                            if (sepIndex >= DIALOG_TERMINAL_TAG_SEPARATOR_COUNT)
                             {
                                 done = 1;
                                 break;
@@ -263,7 +263,7 @@ int DT_TEXT::FindTag(int start, char tag, char **out)
                             if (ch == g_tagSeparators[sepIndex])
                                 break;
                             ++sepIndex;
-                            if (sepIndex >= 4)
+                            if (sepIndex >= DIALOG_TERMINAL_TAG_SEPARATOR_COUNT)
                             {
                                 done = 1;
                                 break;

@@ -8,6 +8,8 @@
 #include "vapi.h"
 #include "service.h"
 
+#define WS_HMENU_ROW_COUNT 32
+
 #define WS_HMENU_ROW_TEXT_CAPACITY 0x100
 
 struct ENGINE_FONT_DATA;

@@ -56,7 +56,7 @@ static __inline void UpdateLoading(LCORE *self)
     {
         g_lastLoadingTick = (int)startTime;
         g_loadingFrame++;
-        if (g_loadingFrame >= 3)
+        if (g_loadingFrame >= CORE_LOADING_TEXTURE_COUNT)
             g_loadingFrame = 0;
         self->m_renderer->GetSpriteRect(g_loadingTextures[g_loadingFrame], &boundsRect);
         rightEdge = boundsRect.right;

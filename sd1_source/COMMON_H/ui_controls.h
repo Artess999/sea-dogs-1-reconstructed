@@ -6,6 +6,10 @@
 #include "api2d.h"
 #include "ui_types.h"
 
+#define UI_EDIT_LINE_CAPACITY 512
+
+#define UI_CONTROL_BUTTON_SURFACE_COUNT 4
+
 #define UI_CONTROL_FONT_NAME_CAPACITY 0x80
 #define UI_CONTROL_TITLE_CAPACITY 0x80
 #define UI_EDIT_TEXT_CAPACITY 0x1000

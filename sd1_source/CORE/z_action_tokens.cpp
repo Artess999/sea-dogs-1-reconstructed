@@ -4,7 +4,7 @@
 
 static int IsTokenDelimiter(char ch)
 {
-    for (int i = 0; i < (int)(sizeof(g_tokenDelimiters) / sizeof(g_tokenDelimiters[0])); ++i)
+    for (int i = 0; i < (int)(CORE_TOKEN_DELIMITER_COUNT); ++i)
     {
         if (ch == g_tokenDelimiters[i])
             return 1;
@@ -40,7 +40,7 @@ int CORE_ACTION::FindArgDesc(char *text, dword *outPos)
         ++end;
     text[end] = 0;
     *outPos = (dword)end;
-    for (int c = 0; c < (int)(sizeof(g_argDesc) / sizeof(g_argDesc[0])); ++c)
+    for (int c = 0; c < (int)(CORE_ACTION_ARG_COUNT); ++c)
     {
         if (!_strcmpi(g_argDesc[c].name, &text[start]))
             return c;

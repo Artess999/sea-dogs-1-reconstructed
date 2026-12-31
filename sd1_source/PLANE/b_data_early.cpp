@@ -120,8 +120,8 @@ dword IDF::LoadGroup(int index)
     DWORD bytesRead;
     if (!ReadFile(m_hFile, &m_fieldCount, sizeof(m_fieldCount), &bytesRead, 0))
         return 0;
-    if (m_fieldCount > (int)(sizeof(m_fields) / sizeof(m_fields[0])))
-        m_fieldCount = (int)(sizeof(m_fields) / sizeof(m_fields[0]));
+    if (m_fieldCount > (int)(IDF_FIELD_COUNT))
+        m_fieldCount = (int)(IDF_FIELD_COUNT);
     if (!ReadFile(m_hFile, m_fields, sizeof(IDF_FIELD) * m_fieldCount, &bytesRead, 0))
         return 0;
     m_currentRecord = index;
@@ -130,10 +130,10 @@ dword IDF::LoadGroup(int index)
         m_cache[m_cacheNext].fieldCount = m_fieldCount;
         memcpy(m_cache[m_cacheNext].fields, m_fields, sizeof(IDF_FIELD) * m_fieldCount);
         m_cacheIds[m_cacheNext] = index;
-        if (m_cacheCount < (int)(sizeof(m_cache) / sizeof(m_cache[0])))
+        if (m_cacheCount < (int)(IDF_CACHE_ENTRY_COUNT))
             ++m_cacheCount;
         ++m_cacheNext;
-        if (m_cacheNext >= (int)(sizeof(m_cache) / sizeof(m_cache[0])))
+        if (m_cacheNext >= (int)(IDF_CACHE_ENTRY_COUNT))
             m_cacheNext = 0;
     }
     return 1;
@@ -185,7 +185,7 @@ char g_taskNames[8][32] = {"Run Away",   "Group",  "Follow",        "WayPoints",
 
 int PLAYER::GetSlot(int index)
 {
-    if (index < 0 || index >= 128)
+    if (index < 0 || index >= PLAYER_GOODS_CAPACITY)
         return 0;
     return m_ship.m_goods[index];
 }

@@ -13,7 +13,7 @@ void EXPLOSION_X_GROUP::Activate(VAPI *api, EXPLOSION_X_REGISTRY *registry, CVEC
 {
     m_active = 1;
     dword effectHandle = api->FindEntityByName((char *)"fountain", (char *)0);
-    for (int i = 0; i < (int)(sizeof(m_particles) / sizeof(m_particles[0])); ++i)
+    for (int i = 0; i < (int)(EXPLOSION_X_PARTICLE_COUNT); ++i)
     {
         long texture = registry->m_textures[rand() % 5];
         m_particles[i].Init(api, -1, texture, origin, effectHandle);
@@ -25,7 +25,7 @@ void EXPLOSION_X_GROUP::Update(float dt)
     if (!m_active)
         return;
     m_active = 0;
-    for (int i = 0; i < (int)(sizeof(m_particles) / sizeof(m_particles[0])); ++i)
+    for (int i = 0; i < (int)(EXPLOSION_X_PARTICLE_COUNT); ++i)
     {
         m_particles[i].Update(dt);
         m_active |= m_particles[i].m_active;
@@ -36,6 +36,6 @@ void EXPLOSION_X_GROUP::Draw()
 {
     if (!m_active)
         return;
-    for (int i = 0; i < (int)(sizeof(m_particles) / sizeof(m_particles[0])); ++i)
+    for (int i = 0; i < (int)(EXPLOSION_X_PARTICLE_COUNT); ++i)
         m_particles[i].Draw();
 }

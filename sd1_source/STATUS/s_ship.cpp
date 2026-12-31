@@ -91,7 +91,7 @@ void CSShip::Init()
         STATUS_DrawFrame("SShip", "vignette3", m_backgroundSurface);
         STATUS_DrawFrame("Common", "vignette_desc", m_backgroundSurface);
 
-        for (int iTitle = 1; iTitle < (int)(sizeof(m_titles) / sizeof(m_titles[0])); ++iTitle)
+        for (int iTitle = 1; iTitle < (int)(STATUS_TITLE_COUNT); ++iTitle)
         {
             sprintf(buffer, "title%d", iTitle);
             if (!STATUS_CreateText("SShip", buffer, m_backgroundSurface, &m_titles[iTitle]))
@@ -184,7 +184,7 @@ void CSShip::Init()
         g_path->GetRectEx("SShip", "r_cannon", &m_cannonRect, g_scaleXBase, g_scaleYBase);
 
         memset(m_weapons, 0, sizeof(m_weapons));
-        for (int iWeapon = 0; iWeapon < (int)(sizeof(m_weapons) / sizeof(m_weapons[0])); ++iWeapon)
+        for (int iWeapon = 0; iWeapon < (int)(STATUS_WEAPON_COUNT); ++iWeapon)
         {
             sprintf(m_weapons[iWeapon].m_text, "#ShipYardWeapon%d#", iWeapon);
             g_path->ResolveIni(m_weapons[iWeapon].m_text);
@@ -346,9 +346,7 @@ void CSShip::DrawInfo()
 
         int deckCannons = 0;
         int backCannons = 0;
-        for (int iCannon = 0; iCannon < (int)(sizeof(g_data->m_ships[g_partyShipIndex].m_deckcannons)
-                                              / sizeof(g_data->m_ships[g_partyShipIndex].m_deckcannons[0]));
-             ++iCannon)
+        for (int iCannon = 0; iCannon < (int)(GAME_DECK_CANNON_COUNT); ++iCannon)
         {
             deckCannons += g_data->m_ships[g_partyShipIndex].m_deckcannons[iCannon];
             backCannons += g_data->m_ships[g_partyShipIndex].m_cannonback[iCannon];

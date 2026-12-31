@@ -70,7 +70,7 @@ int WORLD_DATA::LoadShips()
                &ship->m_deckcannons[2]);
         SetString(ship->m_filename, m_idf.FindField(m_shipCount, "filename"));
 
-        for (int deckSlot = 0; deckSlot < 3; ++deckSlot)
+        for (int deckSlot = 0; deckSlot < GAME_DECK_CANNON_COUNT; ++deckSlot)
         {
             if (ship->m_deckcannons[deckSlot])
                 ++ship->m_cannonDeckCount;

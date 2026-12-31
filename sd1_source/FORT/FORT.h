@@ -12,6 +12,10 @@
 #include "sound_api.h"
 #include "log.h"
 
+#define FORT_TARGET_HIT_CAPACITY 128
+
+#define FORT_RECORD_CAPACITY 16
+
 struct CVECTOR;
 struct FORT_RAW_VEC3;
 struct FORT_POINT;

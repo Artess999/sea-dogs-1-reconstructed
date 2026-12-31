@@ -72,7 +72,7 @@ long CSmokeContainer::ProcessMessage(LPBYTE data)
             unsigned int clearIndex = 0;
             if (!(flags & 0x80))
             {
-                for (spawnIndex = 0; spawnIndex < (int)(sizeof(m_smoke) / sizeof(m_smoke[0])); ++spawnIndex)
+                for (spawnIndex = 0; spawnIndex < (int)(SMOKE_CONTAINER_CAPACITY); ++spawnIndex)
                 {
                     if (!m_smoke[spawnIndex].IsActive())
                     {
@@ -84,7 +84,7 @@ long CSmokeContainer::ProcessMessage(LPBYTE data)
             }
             else
             {
-                for (; clearIndex < (int)(sizeof(m_smoke) / sizeof(m_smoke[0])); ++clearIndex)
+                for (; clearIndex < (int)(SMOKE_CONTAINER_CAPACITY); ++clearIndex)
                 {
                     m_smoke[clearIndex].Kill();
                 }
@@ -108,7 +108,7 @@ long CSmokeContainer::ProcessMessage(LPBYTE data)
 long CSmokeContainer::Realize(dword delta, long viewIndex)
 {
 
-    for (int smokeIndex = 0; smokeIndex < (int)(sizeof(m_smoke) / sizeof(m_smoke[0])); ++smokeIndex)
+    for (int smokeIndex = 0; smokeIndex < (int)(SMOKE_CONTAINER_CAPACITY); ++smokeIndex)
     {
         if (m_smoke[smokeIndex].m_active)
             m_smoke[smokeIndex].Draw(m_service);
@@ -121,7 +121,7 @@ long CSmokeContainer::Execute(dword delta)
     float angle = m_coord->GetFloat(1);
     float radius = m_coord->GetFloat(0) * 0.2f;
 
-    for (int smokeIndex = 0; smokeIndex < (int)(sizeof(m_smoke) / sizeof(m_smoke[0])); ++smokeIndex)
+    for (int smokeIndex = 0; smokeIndex < (int)(SMOKE_CONTAINER_CAPACITY); ++smokeIndex)
     {
         if (m_smoke[smokeIndex].m_active)
         {

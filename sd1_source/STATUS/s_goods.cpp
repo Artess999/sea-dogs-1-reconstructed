@@ -87,7 +87,7 @@ void CSGoods::Init()
         STATUS_DrawFrame("SGoods", "vignette2", m_backgroundSurface);
 
         char Buffer[256];
-        for (int titleIndex = 1; titleIndex < (int)(sizeof(m_titles) / sizeof(m_titles[0])); ++titleIndex)
+        for (int titleIndex = 1; titleIndex < (int)(STATUS_TITLE_COUNT); ++titleIndex)
         {
             sprintf(Buffer, "title%d", titleIndex);
             if (!STATUS_CreateText("SGoods", Buffer, m_backgroundSurface, &m_titles[titleIndex]))
@@ -667,8 +667,7 @@ void __fastcall CSGoods::Scroll_Tovar(CScroll *s, char *Temp)
             }
             case 1:
             {
-                for (int buttonIndex = 0; buttonIndex < (int)(sizeof(s->m_buttons) / sizeof(s->m_buttons[0]));
-                     ++buttonIndex)
+                for (int buttonIndex = 0; buttonIndex < (int)(STATUS_SCROLL_BUTTON_COUNT); ++buttonIndex)
                 {
                     if (s->m_buttons[buttonIndex])
                     {

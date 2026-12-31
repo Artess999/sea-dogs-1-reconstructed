@@ -38,7 +38,7 @@ BOOL TACTIC::Init(void *api)
     radius = radius * 13.25f;
     radius = radius * 0.01f;
 
-    for (int sectorIndex = 0; sectorIndex < (int)(sizeof(m_sectors) / sizeof(m_sectors[0])) / 3; ++sectorIndex)
+    for (int sectorIndex = 0; sectorIndex < (int)(TACTIC_SECTOR_FACE_COUNT) / 3; ++sectorIndex)
     {
         float angle = (float)sectorIndex * 0.098174773f;
         for (int vertexIndex = 0; vertexIndex < 3; ++vertexIndex)

@@ -425,7 +425,7 @@ long CMainMap::GetNationFromLayer(long layer, long x, long z, long near_island, 
             if (pattern)
                 *pattern = m_patterns[layer][x][z];
             long nation = layer;
-            if (layer == 4)
+            if (layer == MAP_PATTERN_LAYER_COUNT - 1)
             {
                 nation = (near_island >= 0) ? m_islands[near_island].nation : -1;
                 if (nation == NATION_PIRATE && pattern && *pattern <= 0x14)
@@ -566,18 +566,18 @@ void CMainMap::CalculateOurEnemyHP(long *our_hp, long *enemy_hp)
         long enemy_total = 0;
         long our_total = 0;
         int i, j;
-        for (i = 0; i < (int)(sizeof(m_patternNations) / sizeof(m_patternNations[0])); ++i)
+        for (i = 0; i < (int)(MAP_PATTERN_NATION_COUNT); ++i)
         {
             if (m_patternNations[i] < 0)
                 continue;
-            for (j = 0; j < (int)(sizeof(m_enemyPatterns[0]) / sizeof(m_enemyPatterns[0][0])); ++j)
+            for (j = 0; j < (int)(MAP_ENEMY_PATTERN_FLEET_COUNT); ++j)
             {
                 if (m_enemyPatterns[i][j] >= 0)
                     enemy_total += g_worldData.m_ships[m_enemyPatterns[i][j]].m_hitpoint;
             }
         }
         our_total += g_player->m_ship.m_hullMax;
-        for (i = 1; i < (int)(sizeof(g_player->m_children) / sizeof(g_player->m_children[0])); ++i)
+        for (i = 1; i < (int)(PLAYER_CHILD_CAPACITY); ++i)
         {
             if (g_player->m_children[i])
             {

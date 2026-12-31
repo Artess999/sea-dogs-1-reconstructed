@@ -70,7 +70,7 @@ int PLAYER::FireSlot(PLAYER *officer)
     if (!officer)
         return 3;
     int slot = -1;
-    for (int i = 0; i < (int)(sizeof(m_slotBlock.m_slots) / sizeof(m_slotBlock.m_slots[0])); ++i)
+    for (int i = 0; i < (int)(PLAYER_SLOT_CAPACITY); ++i)
     {
         if (m_slotBlock.m_slots[i] == officer)
         {

@@ -9,6 +9,10 @@
 #include "vapi.h"
 #include "service.h"
 
+#define FIRE_CANDLE_SPAWN_CAPACITY 64
+
+#define FIRE_CANDLE_LIGHT_HANDLE_COUNT 64
+
 struct FIRE_CANDLE2_STATE
 {
     byte frame;

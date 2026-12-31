@@ -13,6 +13,9 @@
 #include "vapi.h"
 #include "service.h"
 
+#define NSEA_LOD_GRID_LEVEL_COUNT 5
+#define NSEA_MATRIX_ELEMENT_COUNT 9
+
 enum
 {
     NSEA_LOD_COUNT = 4,

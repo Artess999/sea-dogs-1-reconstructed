@@ -88,4 +88,9 @@ extern char g_surfacePathCache[UI_TRACKED_SURFACE_CAPACITY][UI_SURFACE_PATH_CAPA
 #include "player_types.h"
 #include "RANSACK_strings.h"
 
+#define RANSACK_FRAME_IMAGE_COUNT 32
+#define RANSACK_FRAME_IMAGE_COLUMN_COUNT 8
+#define RANSACK_DECOR_IMAGE_COUNT 10
+#define RANSACK_DECOR_NAME_COUNT 7
+
 #endif

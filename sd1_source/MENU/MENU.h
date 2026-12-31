@@ -19,6 +19,8 @@
 #include "ui_window.h"
 #include "ui_globals.h"
 
+#define MENU_SAVE_FILE_CAPACITY 256
+
 #define MENU_CURRENT_LANGUAGE_CAPACITY 0x100
 #define MENU_PATH_PREFIX_CAPACITY 0x1000
 #define MENU_SLOT_TEXT_CAPACITY 0x80

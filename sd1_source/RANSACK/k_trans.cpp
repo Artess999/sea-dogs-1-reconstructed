@@ -64,7 +64,7 @@ void RansackTransfer::Create()
     RansackParseFormat("Transfer", "title0", m_backgroundSurface, &m_titles[63]);
 
     char Buffer[256];
-    for (int i = 1; i < (int)(sizeof(m_titles) / sizeof(m_titles[0])); ++i)
+    for (int i = 1; i < (int)(RANSACK_TRANSFER_TITLE_COUNT); ++i)
     {
         sprintf(Buffer, "title%d", i);
         if (!RansackParseFormat("Transfer", Buffer, m_backgroundSurface, &m_titles[i - 1]))

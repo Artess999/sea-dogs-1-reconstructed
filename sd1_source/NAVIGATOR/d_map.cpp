@@ -179,12 +179,12 @@ NAV_POINT *NAVIGATOR_MAP::StepToClear(NAV_POINT *out, NAV_POINT *from)
         gridY = (m_height / 2) + probeDir.y;
         if (gridY >= 0 && gridY < m_height && m_grid[gridY * m_width + gridX])
         {
-            for (i = 0; i < (int)(sizeof(rayPoints) / sizeof(rayPoints[0])); ++i)
+            for (i = 0; i < (int)(NAVIGATOR_RAY_POINT_COUNT); ++i)
                 rayPoints[i] = *from;
             passes = 128;
             while (1)
             {
-                for (dirIndex = 0; dirIndex < (int)(sizeof(rayPoints) / sizeof(rayPoints[0])); ++dirIndex)
+                for (dirIndex = 0; dirIndex < (int)(NAVIGATOR_RAY_POINT_COUNT); ++dirIndex)
                 {
                     rayPoints[dirIndex].x += g_dirs[dirIndex][0];
                     rayPoints[dirIndex].y += g_dirs[dirIndex][1];
@@ -683,7 +683,7 @@ int NAVIGATOR_MAP::FindPath3(int obstacleValue, NAV_POINT start, NAV_POINT away,
         tgt = *NextDir(&nextTgt, &cur, &next, 1);
         m_temp[m_tempCount] = next;
         ++m_tempCount;
-        if (m_tempCount >= 2048)
+        if (m_tempCount >= NAVIGATOR_POINT_CAPACITY)
         {
             firstFound = 0;
             goto second_pass;
@@ -724,7 +724,7 @@ second_pass:
         tgt = *NextDir(&nextTgt, &cur, &next, 0);
         m_temp[m_tempCount] = next;
         ++m_tempCount;
-        if (m_tempCount >= 2048)
+        if (m_tempCount >= NAVIGATOR_POINT_CAPACITY)
             return 0;
         cur.x = next.x;
         cur.y = next.y;

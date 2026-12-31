@@ -10,6 +10,8 @@
 #include "service.h"
 #include "sound_api.h"
 
+#define EXPLOSION_PARTICLE_COUNT 20
+
 inline float EXPLOSION_LENGTH(const CVECTOR &v)
 {
     float z = v.z;
