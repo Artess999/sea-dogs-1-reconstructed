@@ -212,7 +212,7 @@ int KeyControlsWindow::Update()
 
 void KeyControlsWindow::SelectItem(int group, int item, int highlight)
 {
-    RECT rc;
+    RECT rect;
     MENU_CONTROL_ENTRY *entry = &m_groups[group].items[item];
     if (entry && entry->keyIndex < 0)
         return;
@@ -231,11 +231,11 @@ void KeyControlsWindow::SelectItem(int group, int item, int highlight)
             MENU_CONTROL_ENTRY *oldEntry = &m_groups[m_selectedGroup].items[m_selectedItem];
             if (oldEntry && oldEntry->keyIndex >= 0)
             {
-                rc.left = 0;
-                rc.right = (int)(g_controlsHalfWidth * g_uiScaleX);
-                rc.top = oldEntry->rect.top;
-                rc.bottom = oldEntry->rect.bottom + 1;
-                DrawImageRectOffset(m_groups[m_selectedGroup].surface, m_overlaySurface, &rc, 0, 0, 0);
+                rect.left = 0;
+                rect.right = (int)(g_controlsHalfWidth * g_uiScaleX);
+                rect.top = oldEntry->rect.top;
+                rect.bottom = oldEntry->rect.bottom + 1;
+                DrawImageRectOffset(m_groups[m_selectedGroup].surface, m_overlaySurface, &rect, 0, 0, 0);
                 MenuDrawText(g_menuFont, oldEntry->fontName, oldEntry->fontSize, m_groups[m_selectedGroup].surface,
                              oldEntry->x, oldEntry->y, oldEntry->flags, 0, oldEntry->color, oldEntry->text);
             }
@@ -256,28 +256,28 @@ void KeyControlsWindow::SelectItem(int group, int item, int highlight)
     m_selectedItem = item;
 }
 
-int KeyControlsWindow::HitTest(POINT *pt)
+int KeyControlsWindow::HitTest(POINT *point)
 {
     KeyControlsWindow *self = this;
-    if (!pt || !PtInRect(&self->m_controlsRect, *pt))
+    if (!point || !PtInRect(&self->m_controlsRect, *point))
         return -1;
 
     int y = self->m_scrollY;
-    RECT rc;
+    RECT rect;
     MENU_KEY_GROUP *group = &self->m_groups[0];
     for (int g = 0; g < 6; ++g, ++group)
     {
         if (group->count)
         {
-            rc = group->rect;
-            OffsetRect(&rc, self->m_controlsRect.left, self->m_controlsRect.top + y);
-            if (PtInRect(&rc, *pt))
+            rect = group->rect;
+            OffsetRect(&rect, self->m_controlsRect.left, self->m_controlsRect.top + y);
+            if (PtInRect(&rect, *point))
             {
                 for (int j = 0; j < group->count; ++j)
                 {
-                    rc = group->items[j].rect;
-                    OffsetRect(&rc, self->m_controlsRect.left, self->m_controlsRect.top + y);
-                    if (PtInRect(&rc, *pt))
+                    rect = group->items[j].rect;
+                    OffsetRect(&rect, self->m_controlsRect.left, self->m_controlsRect.top + y);
+                    if (PtInRect(&rect, *point))
                         return ((unsigned short)j) | ((unsigned short)g << 16);
                 }
             }
@@ -310,13 +310,13 @@ void KeyControlsWindow::RenderItem(int group, int item)
         if (line->m_primaryKey >= 0 && line->m_secondaryKey >= 0)
             sprintf(Buffer, "%s or %s", m_keyFields[line->m_primaryKey].name, m_keyFields[line->m_secondaryKey].name);
 
-        RECT rc;
-        rc.left = (int)(g_keyColumnOffset * g_uiScaleX + (double)entry->x);
+        RECT rect;
+        rect.left = (int)(g_keyColumnOffset * g_uiScaleX + (double)entry->x);
         float scaleX = g_uiScaleX;
-        rc.right = (int)(g_controlsWidth * scaleX);
-        rc.top = entry->rect.top;
-        rc.bottom = entry->rect.bottom + 1;
-        DrawImageRectOffset(m_groups[group].surface, m_overlaySurface, &rc, 0, 0, 0);
+        rect.right = (int)(g_controlsWidth * scaleX);
+        rect.top = entry->rect.top;
+        rect.bottom = entry->rect.bottom + 1;
+        DrawImageRectOffset(m_groups[group].surface, m_overlaySurface, &rect, 0, 0, 0);
 
         if (strlen(Buffer))
         {
@@ -364,9 +364,9 @@ void KeyControlsWindow::ClampScroll()
 
 int KeyControlsWindow::Input(int msg, int wParam, int lParam)
 {
-    POINT pt;
+    POINT point;
     int newKey = -1;
-    GetMenuCursorPos(&pt);
+    GetMenuCursorPos(&point);
 
     if (m_editing == 1)
     {
@@ -449,7 +449,7 @@ int KeyControlsWindow::Input(int msg, int wParam, int lParam)
                 {
                     case 1:
                     {
-                        int hit = HitTest(&pt);
+                        int hit = HitTest(&point);
                         if (hit >= 0)
                         {
                             int group = HIWORD(hit);
@@ -559,7 +559,7 @@ int KeyControlsWindow::Input(int msg, int wParam, int lParam)
                 break;
             case WM_MOUSEMOVE:
             {
-                int hit = HitTest(&pt);
+                int hit = HitTest(&point);
                 if (hit >= 0)
                     SelectItem(HIWORD(hit), (unsigned short)hit, 0);
                 break;
@@ -574,7 +574,7 @@ int KeyControlsWindow::Input(int msg, int wParam, int lParam)
             }
         }
 
-        m_ui2d->ProcessEvent(&pt, msg, wParam, lParam);
+        m_ui2d->ProcessEvent(&point, msg, wParam, lParam);
     }
     return 1;
 }

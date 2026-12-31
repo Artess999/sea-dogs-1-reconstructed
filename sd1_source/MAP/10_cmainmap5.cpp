@@ -44,29 +44,29 @@ void CMainMap::SetMessages(BOOL flag, long message, char *txt)
                 m_buttons[6].widget->SetTitle("pay_no");
             }
             m_messageType = (int)message;
-            RECT rc = m_mapRect;
-            OffsetRect(&rc, (int)m_mapShiftX, (int)m_mapShiftY);
+            RECT rect = m_mapRect;
+            OffsetRect(&rect, (int)m_mapShiftX, (int)m_mapShiftY);
             DrawIslandsFlags();
-            rc = m_mapRect;
-            OffsetRect(&rc, (int)m_mapPosX, (int)m_mapPosY);
-            MapBlitClipped(m_canvasSurface, m_shipImage, &rc,
+            rect = m_mapRect;
+            OffsetRect(&rect, (int)m_mapPosX, (int)m_mapPosY);
+            MapBlitClipped(m_canvasSurface, m_shipImage, &rect,
                            (int)(m_shipX - m_mapShiftX + m_mapPosX - (float)(m_shipRect.right / 2)),
                            (int)(m_shipY - m_mapShiftY + m_mapPosY - (float)(m_shipRect.bottom / 2)), 1);
             if (m_currentAnchor >= 0)
             {
-                MapBlitClipped(m_canvasSurface, m_anchorTexture, &rc,
+                MapBlitClipped(m_canvasSurface, m_anchorTexture, &rect,
                                (int)(m_shipX - m_mapShiftX + m_mapPosX - (float)(m_anchorRect.right / 2)),
                                (int)(m_shipY - m_mapShiftY + m_mapPosY - (float)(m_anchorRect.bottom / 2)), 1);
             }
-            rc = m_messageRect;
-            rc.right -= rc.left;
-            rc.bottom -= rc.top;
-            rc.left = 0;
-            rc.top = 0;
+            rect = m_messageRect;
+            rect.right -= rect.left;
+            rect.bottom -= rect.top;
+            rect.left = 0;
+            rect.top = 0;
             if (g_mapMessageTexture2 < 0)
-                g_mapMessageTexture2 = MapCreateSurface(&rc);
+                g_mapMessageTexture2 = MapCreateSurface(&rect);
             MapBlitRectAt(g_mapMessageTexture2, m_canvasSurface, &m_messageRect, 0, 0, 0);
-            MapBlitRect(g_mapMessageTexture2, m_messageTexture, &rc, 0);
+            MapBlitRect(g_mapMessageTexture2, m_messageTexture, &rect, 0);
             m_editMessages->SetText(txt ? txt : g_emptyMessage);
             m_editMessages->SetEnabled(1);
             m_buttons[4].widget->SetEnabled(m_messages[message].number == MAP_MESSAGE_BUTTON_OK ? 1 : 0);
@@ -433,8 +433,8 @@ void __fastcall CMainMap::EditCallback(CEdit *e, char *Temp)
     {
         CMainMap *mapOwner = reinterpret_cast<CMainMap *>(Temp);
         mapOwner->m_redraw = 1;
-        RECT rc = e->m_rect;
-        MapBlitScaled(mapOwner->m_canvasSurface, mapOwner->m_backgroundSurface, &rc, 0, 0, 0);
+        RECT rect = e->m_rect;
+        MapBlitScaled(mapOwner->m_canvasSurface, mapOwner->m_backgroundSurface, &rect, 0, 0, 0);
         const char *sourceText = (e->m_mode == 1) ? e->m_maskedText : e->m_text;
         int top = e->m_rect.top;
         int textBlock =
@@ -472,9 +472,9 @@ void __fastcall CMainMap::EditMessagesCallback(CEdit *e, char *Temp)
     {
         CMainMap *mapOwner = reinterpret_cast<CMainMap *>(Temp);
         mapOwner->m_redraw = 1;
-        RECT rc = mapOwner->m_messageRect;
+        RECT rect = mapOwner->m_messageRect;
         g_messageEditRect = e->m_rect;
-        MapBlitImage(mapOwner->m_canvasSurface, g_mapMessageTexture2, rc.left, rc.top, 0);
+        MapBlitImage(mapOwner->m_canvasSurface, g_mapMessageTexture2, rect.left, rect.top, 0);
         const char *sourceText = (e->m_mode == 1) ? e->m_maskedText : e->m_text;
         int top = e->m_rect.top;
         int textBlock = ((e->m_lineCount > e->m_visibleLines) ? e->m_visibleLines : e->m_lineCount) * e->m_lineHeight;

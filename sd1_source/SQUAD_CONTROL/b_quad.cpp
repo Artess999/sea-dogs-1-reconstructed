@@ -15,7 +15,7 @@ void SQC_QUAD::SetColor(dword color)
         m_faces[i].color = color;
 }
 
-int SQC_QUAD::Setup(int texture, RECT rc, SERVICE *service)
+int SQC_QUAD::Setup(int texture, RECT rect, SERVICE *service)
 {
     m_service = service;
     if (!service)
@@ -25,7 +25,7 @@ int SQC_QUAD::Setup(int texture, RECT rc, SERVICE *service)
     if (texture < 0)
         return 0;
 
-    m_rect = rc;
+    m_rect = rect;
 
     memset(m_faces, 0, sizeof(m_faces));
     for (int i = 0; i < (int)(sizeof(m_faces) / sizeof(m_faces[0])); ++i)
@@ -67,9 +67,9 @@ int SQC_QUAD::Setup(int texture, RECT rc, SERVICE *service)
     return 1;
 }
 
-int SQC_QUAD::SetupEx(int texture, RECT rc, SERVICE *service, RECT texRect, RECT srcRect)
+int SQC_QUAD::SetupEx(int texture, RECT rect, SERVICE *service, RECT texRect, RECT srcRect)
 {
-    if (!Setup(texture, rc, service))
+    if (!Setup(texture, rect, service))
         return 0;
 
     int width = m_rect.right - m_rect.left;
@@ -98,9 +98,9 @@ int SQC_QUAD::SetupEx(int texture, RECT rc, SERVICE *service, RECT texRect, RECT
     return 1;
 }
 
-void SQC_QUAD::SetRect(const RECT *rc)
+void SQC_QUAD::SetRect(const RECT *rect)
 {
-    m_rect = *rc;
+    m_rect = *rect;
 
     m_faces[0].x = (float)m_rect.left;
     m_faces[0].y = (float)m_rect.top;

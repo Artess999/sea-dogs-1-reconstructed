@@ -311,8 +311,8 @@ found_ship:
             }
         }
 
-        POINT pt;
-        GetCursorPoint(&pt);
+        POINT point;
+        GetCursorPoint(&point);
         g_ui.Execute(DeltaTime);
         g_screenFlag = (int)DeltaTime;
         return 1;
@@ -334,8 +334,8 @@ long STATUS::Realize(dword DeltaTime, long viewport_index)
 {
     try
     {
-        POINT pt;
-        GetCursorPoint(&pt);
+        POINT point;
+        GetCursorPoint(&point);
         if (g_api->GetCameraSlotByIndex(viewport_index))
             return 0;
         g_ui.Realize();

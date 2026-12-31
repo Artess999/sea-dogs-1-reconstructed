@@ -98,8 +98,8 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
 
 ## ProcessMessage(DWORD,DWORD,DWORD) pass (2026-12-22)
 
-- Split `lparam` directly into a `POINT pt` (`pt.x = LOWORD(lparam)`, scalar `y = HIWORD(lparam)`,
-  then `pt.y = y`) and moved the two scroll-button resets before the POINT setup in case
+- Split `lparam` directly into a `POINT point` (`point.x = LOWORD(lparam)`, scalar `y = HIWORD(lparam)`,
+  then `point.y = y`) and moved the two scroll-button resets before the POINT setup in case
   0x202, reproducing the reference `shr`/`and` order, `ebx`/`edi` roles, `y` spill into the
   incoming argument slot, and the store ordering.
 - Dropped the redundant `m_nodeCount` guard before each node loop (the loop head emits the
@@ -188,9 +188,9 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
   reproduces the reference `not ecx` / `sub edi,ecx` / `mov eax,ecx` copy block.
 - Inlined token extraction with the reference `while (1)` loop shape and
   reproduced the reference destination/remaining register split. The current
-  token setup is `remaining = strlen(cursor); len = remaining; dst = keyName;
-  --remaining; if (len != 0) ...`; this yields `lea esi` for `keyName`,
-  `remaining` in ECX and `len` in a caller-saved register with the exact loop
+  token setup is `remaining = strlen(cursor); length = remaining; dst = keyName;
+  --remaining; if (length != 0) ...`; this yields `lea esi` for `keyName`,
+  `remaining` in ECX and `length` in a caller-saved register with the exact loop
   and post-loop increment sequence. The helper `ExtractToken` remains for
   `ResolveAt` only.
 - 64.31 -> 91.76 (overall Accuracy 93.53 -> 94.08). Remaining difference is a
@@ -198,16 +198,16 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
   stack slot without hoisting the `GetPrivateProfileStringA` import target
   (so the inline `strcat` saves its length in EBX); ours hoists the import
   into EBX (forcing EDX for the strcat saved length), uses EAX instead of EDX
-  for the `len` guard copy, and schedules the `source` load before the
+  for the `length` guard copy, and schedules the `source` load before the
   `destination` clear (`mov ebp,[source]` vs `mov ecx,[source]` after
   `rep stosd`). All statements, guards, calls, branches and data match.
 
 ### ResolveIni token-loop pass (2026-12-26)
 
-- Replaced the separate `remaining`/`len` guard and delimiter temporary with
-  the canonical `int len = (int)strlen(cursor); char *dst = keyName;
-  while (len--) { if (*cursor == g_iniKeyDelim[0]) break; *dst++ = *cursor++; }
-  *dst = 0; if (len > 0) ++cursor;` form (the same shape used by the 93.19%
+- Replaced the separate `remaining`/`length` guard and delimiter temporary with
+  the canonical `int length = (int)strlen(cursor); char *dst = keyName;
+  while (length--) { if (*cursor == g_iniKeyDelim[0]) break; *dst++ = *cursor++; }
+  *dst = 0; if (length > 0) ++cursor;` form (the same shape used by the 93.19%
   SHIP/STATUS sibling rows).  It preserves the reference token-loop instruction
   stream and selects EDX for the length guard, removing the token-guard and
   tail-strcat register hunks: 91.76 -> 93.19 (overall Accuracy 98.98 -> 99.01).
@@ -230,7 +230,7 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
 
 - Rechecked the reference body (`0x10004580`) and rebuilt the source shape:
   the token extraction is inlined exactly like `ResolveIni` (`keyCursor` in
-  `EBP`, `strlen(marker)` scan, `remaining`/`len` split), the `$` expansion is
+  `EBP`, `strlen(marker)` scan, `remaining`/`length` split), the `$` expansion is
   the reference `for` loop with `expandedValue[0]`/`expandedLength`
   initialized outside the `if (iniValue)` guard, and the final
   `marker = (const char *)(strlen(destination) + 1)` copy is shared with the
@@ -244,7 +244,7 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
   `afterKey` at `[esp+0x10]` and its copy at `[esp+0x14]`, with `EBX` holding
   `this`; ours also keeps both locals but assigns the two stack slots in the
   opposite order and swaps the `expandedValue`/`destination` stack order, so
-  every array displacement differs by 0x400. The token `len` copy is `EAX` vs
+  every array displacement differs by 0x400. The token `length` copy is `EAX` vs
   the reference `EDX`, and the final `memcpy` length materializes `dec/inc`
   instead of folding into the `not ecx` strlen expansion. All calls, guards,
   branch targets and data references match.
@@ -270,14 +270,14 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
   layout and the `afterKey`/`segmentResume` callee-saved register choice depend
   on the front-end local list/reference order; tested branch/common
   `segmentResume` assignments, declaration orders, loop shapes, simple
-  `while (len--)` token form, and names. None reproduced the reference's
+  `while (length--)` token form, and names. None reproduced the reference's
   combined `afterKey`/`segmentResume` slot and register allocation without
   regressing elsewhere.
 - Remaining diff is the documented C2 tie: reference keeps `afterKey` at
   `[esp+0x10]`, `segmentResume` at `[esp+0x14]`, stores `segmentResume`
   commonly before the call and reloads `[esp+0x14]` at the loop top; ours
   stores `segmentResume` in both branches, reloads `[esp+0x10]` through ESI,
-  omits the redundant `keyCursor` null test, uses EAX for the `len` guard
+  omits the redundant `keyCursor` null test, uses EAX for the `length` guard
   (reference EDX), and orders the `GetPrivateProfileStringA` argument setup
   registers differently. All statements, calls, branches, guards and data
   references match; 83.56 -> 88.18 (overall Accuracy 99.01 -> 99.10).
@@ -333,7 +333,7 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
 - `ProcessMessage(LPBYTE)`: use `VAPI_SEND_MESSAGE_OF(m_event)` /
   `VAPI_SEND_COMMAND_OF` in cases 8 and 2; 66.87 -> 85.58.
 - `ProcessMessage(DWORD,DWORD,DWORD)`: keep LOWORD/HIWORD in named `x`/`y`
-  locals used by `POINT pt` and the `float fy` conversion, and restore the
+  locals used by `POINT point` and the `float fy` conversion, and restore the
   shared case-13/32 block shape; 77.34 -> 85.20.
 - Earlier third-pass work retained in this commit:
   - `FindMarker`: copied the accepted ABORDAGE/ISLAND `goto fail`/`goto found`
@@ -518,7 +518,7 @@ Tried and reverted (did not improve instruction match):
 | 0x10002130 | DIALOG_TERMINAL::ProcessMessage(LPBYTE) | 95.05% | case-7 C2 scheduler tie-break: reference emits `mov ebx,[edx]` then `add edx,4` late; ours emits `add edx,4` early and loads `[edx-4]` late (sched_break_dep_by_displacement), shifting one lea and xor/and slot; jump/table offsets +1 |
 | 0x10002580 | DIALOG_TERMINAL::Render | 98.48% | 7 instructions: first draw-loop argument-copy temps use `ecx` instead of `eax` and `lea ecx,[quad]` lands after the copies; `overflow` emits `fild [content]; fisub [diff]` instead of `fild [diff]; fisubr [content]` (C2 operand-lowering/register-allocation tie; instruction multiset, branches, calls, constants and all 0x110 frame offsets match) |
 | 0x100043d0 | DT_PATH::ResolveIni | 93.19% | C2 register/scheduling tie: prologue source/marker loads before `rep stosd` (vs ECX load + `mov ebp,ecx` after clear), import-target hoist into EBX (vs direct call + EBX first strcat length) |
-| 0x10004580 | DT_PATH::ResolveAt | 88.18% | C2 slot/register tie: branch-assigned `segmentResume` store vs common store, loop-top reload uses ESI from `[esp+0x10]` instead of `[esp+0x14]`, omitted redundant `keyCursor` null test, token `len` guard EAX vs EDX, and `GetPrivateProfileStringA` argument-setup register order; statements/calls/branches/data match |
+| 0x10004580 | DT_PATH::ResolveAt | 88.18% | C2 slot/register tie: branch-assigned `segmentResume` store vs common store, loop-top reload uses ESI from `[esp+0x10]` instead of `[esp+0x14]`, omitted redundant `keyCursor` null test, token `length` guard EAX vs EDX, and `GetPrivateProfileStringA` argument-setup register order; statements/calls/branches/data match |
 
 ## Missing CRT code closure restored (2026-12-18)
 

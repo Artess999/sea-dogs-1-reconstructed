@@ -132,15 +132,15 @@ char *__fastcall STATUS_CutToken(const char *src, char *dst, const char *delims)
     if (!src || !dst || !delims)
         return 0;
     char *out = dst;
-    int len = (int)strlen(src);
-    while (len--)
+    int length = (int)strlen(src);
+    while (length--)
     {
         if (*src == *delims)
             break;
         *out++ = *src++;
     }
     *out = 0;
-    return len > 0 ? const_cast<char *>(src + 1) : const_cast<char *>(src);
+    return length > 0 ? const_cast<char *>(src + 1) : const_cast<char *>(src);
 }
 
 void IDF::Close()

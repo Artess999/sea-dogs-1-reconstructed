@@ -71,8 +71,8 @@ long ENGINE_2D_API::GetSpriteRect(long id, RECT *out)
 {
     if (out)
     {
-        RECT rc;
-        *out = *lpContext->GetSpriteRect(&rc, (int)id);
+        RECT rect;
+        *out = *lpContext->GetSpriteRect(&rect, (int)id);
     }
     return (long)lpContext->GetSpriteLineSize((int)id);
 }

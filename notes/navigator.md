@@ -1054,10 +1054,10 @@ slots, which the body updates through `target = *NextDir(...)` (20 bytes of
 frame locals, `ret 0x10`).
 
 `BuildPath` now takes `NAV_POINT target` by value. Its only caller,
-`NAVIGATOR::BuildMapMask`, declares `NAV_POINT pt` (passed to `Offscreen` as
-`&pt.x`) and calls `BuildPath(startX, pt.y, pt)` with the existing
-`const int &startX = pt.x - 1;` binding. Both rows are **100.00%** with the
-reference call sequence (`mov eax,pt.x; mov edx,pt.y; push edx; push eax;
+`NAVIGATOR::BuildMapMask`, declares `NAV_POINT point` (passed to `Offscreen` as
+`&point.x`) and calls `BuildPath(startX, point.y, point)` with the existing
+`const int &startX = point.x - 1;` binding. Both rows are **100.00%** with the
+reference call sequence (`mov eax,point.x; mov edx,point.y; push edx; push eax;
 lea ecx,[eax-1]; push edx; push ecx`). Module measured Accuracy **85.26%**,
 Progress **85.26%**, Implemented **100.00% (97/97)**, `.text` parity `0x12280`,
 `datacmp` 363 variables / 0 issues, `verexp` empty, 6/6 vtables 100%.
@@ -1757,16 +1757,16 @@ pointer). Verified with RTM 8168: `.text 0x12580` on both sides, reccmp
 
 2. **Argument register/allocation form.** Our output emitted
    `mov eax,[esp+0xc]; mov ecx,[esp+8]; push eax; push ecx; dec ecx; push eax; push ecx`
-   (`dec` reuses the `pt[0]` live range after its last push). The reference
+   (`dec` reuses the `point[0]` live range after its last push). The reference
    emits `mov eax,[esp+8]; mov edx,[esp+0xc]; push edx; push eax;
-   lea ecx,[eax-1]; push edx; push ecx`: the `pt[0]-1` temp is a separate
-   live range from `pt[0]` (`enforce_two_address_form` /
+   lea ecx,[eax-1]; push edx; push ecx`: the `point[0]-1` temp is a separate
+   live range from `point[0]` (`enforce_two_address_form` /
    `tie_dest_to_source_temp` cannot tie the destination to a source that is
    still live for the arg-3 `push eax`), so instruction selection picks
    `lea ecx,[eax-1]` instead of the in-place `dec`. Forward propagation of a
-   plain `int x = pt[0] - 1;` or `const int x = ...` collapses back to the
+   plain `int x = point[0] - 1;` or `const int x = ...` collapses back to the
    `dec` form. Keeping the start-X value as its own named temp with a
-   reference binding (`const int & startX = pt[0] - 1;`) keeps the temp
+   reference binding (`const int & startX = point[0] - 1;`) keeps the temp
    definition ahead of the call-argument pushes and reproduces the exact
    reference instruction sequence. `NAVIGATOR::BuildMapMask` is **100%**
    (`50/50` instructions including prologue).

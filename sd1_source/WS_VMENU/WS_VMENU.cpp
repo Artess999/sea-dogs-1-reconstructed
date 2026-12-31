@@ -250,14 +250,14 @@ long WS_VMENU::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_TEXT:
         {
-            long len = (long)cursor.PeekWord();
+            long length = (long)cursor.PeekWord();
             cursor.SkipWords(1);
 
-            if (len >= (long)sizeof(text))
-                len = (long)sizeof(text) - 1;
+            if (length >= (long)sizeof(text))
+                length = (long)sizeof(text) - 1;
 
             memset(text, 0, sizeof(text));
-            memcpy(text, cursor.PeekText(), len);
+            memcpy(text, cursor.PeekText(), length);
 
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
             return 0;
@@ -272,15 +272,15 @@ long WS_VMENU::ProcessMessage(LPBYTE pData)
             if (m_count >= (int)(sizeof(m_data) / sizeof(m_data[0])))
                 return 0;
 
-            long len = (long)cursor.PeekWord();
+            long length = (long)cursor.PeekWord();
             cursor.SkipWords(1);
 
             memset(&m_data[m_count], 0, sizeof(m_data[m_count]));
 
-            if (len >= (long)sizeof(m_data[0]))
-                len = (long)sizeof(m_data[0]) - 1;
+            if (length >= (long)sizeof(m_data[0]))
+                length = (long)sizeof(m_data[0]) - 1;
 
-            memcpy(&m_data[m_count], cursor.PeekText(), len);
+            memcpy(&m_data[m_count], cursor.PeekText(), length);
 
             m_pos[m_count].left = m_area.left + m_rowHeight;
             m_pos[m_count].right = m_area.right - m_rowHeight;

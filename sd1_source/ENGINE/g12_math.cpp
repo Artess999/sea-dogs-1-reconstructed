@@ -100,9 +100,9 @@ void ENGINE_3D_RENDERER::SetupCamera(float posX, float posY, float posZ, float a
         float lengthSq = plane.x * plane.x;
         lengthSq += plane.z * plane.z;
         lengthSq += plane.y * plane.y;
-        float len = (float)sqrt(lengthSq);
+        float length = (float)sqrt(lengthSq);
         GeometryVec3 temp;
-        memcpy(&m_frustum[0], temp.Set(plane.x / len, plane.y / len, plane.z / len), sizeof(m_frustum[0]));
+        memcpy(&m_frustum[0], temp.Set(plane.x / length, plane.y / length, plane.z / length), sizeof(m_frustum[0]));
     }
     {
         v1 = CVECTOR(m_projInvTan, m_projAspect, 1.0f);
@@ -110,23 +110,23 @@ void ENGINE_3D_RENDERER::SetupCamera(float posX, float posY, float posZ, float a
         float lengthSq = plane.x * plane.x;
         lengthSq += plane.z * plane.z;
         lengthSq += plane.y * plane.y;
-        float len = (float)sqrt(lengthSq);
+        float length = (float)sqrt(lengthSq);
         GeometryVec3 temp;
-        memcpy(&m_frustum[3], temp.Set(plane.x / len, plane.y / len, plane.z / len), sizeof(m_frustum[3]));
+        memcpy(&m_frustum[3], temp.Set(plane.x / length, plane.y / length, plane.z / length), sizeof(m_frustum[3]));
     }
     {
         v2 = CVECTOR(m_projInvTan, -m_projAspect, 1.0f);
         CVECTOR plane = CrossProduct(v1, v2);
-        float len = (float)sqrt(plane.x * plane.x + plane.z * plane.z + plane.y * plane.y);
+        float length = (float)sqrt(plane.x * plane.x + plane.z * plane.z + plane.y * plane.y);
         GeometryVec3 temp;
-        memcpy(&m_frustum[1], temp.Set(plane.x / len, plane.y / len, plane.z / len), sizeof(m_frustum[1]));
+        memcpy(&m_frustum[1], temp.Set(plane.x / length, plane.y / length, plane.z / length), sizeof(m_frustum[1]));
     }
     {
         v1 = CVECTOR(-m_projInvTan, -m_projAspect, 1.0f);
         CVECTOR plane = CrossProduct(v2, v1);
-        float len = (float)sqrt(GeometryLengthSquared(&plane.x));
+        float length = (float)sqrt(GeometryLengthSquared(&plane.x));
         GeometryVec3 temp;
-        memcpy(&m_frustum[2], temp.Set(plane.x / len, plane.y / len, plane.z / len), sizeof(m_frustum[2]));
+        memcpy(&m_frustum[2], temp.Set(plane.x / length, plane.y / length, plane.z / length), sizeof(m_frustum[2]));
     }
 }
 

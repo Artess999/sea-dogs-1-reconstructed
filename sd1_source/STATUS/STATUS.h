@@ -306,7 +306,7 @@ const char *__fastcall FindMarker(const char *text, const char *marker);
 void __fastcall RegisterApi2D(API2D *api2d);
 void __fastcall SetCurrentSurface(dword surface);
 void __stdcall SetRenderScale(float sx, float sy);
-BOOL __fastcall GetCursorPoint(LPPOINT pt);
+BOOL __fastcall GetCursorPoint(LPPOINT point);
 void __fastcall AddToSurfaceCache(dword handle);
 void __fastcall ReleaseSurfaces();
 dword __fastcall CreateSurface(RECT *rect);

@@ -4,7 +4,7 @@
 
 REA IDA at `0x10009480` (`0x10009480..0x100096f7`, 643 bytes plus both EH catch
 handlers) confirms the complete body: mark `m_redraw`, copy `m_messageRect` into
-`rc`, copy the edit rect into `g_messageEditRect`, call `MapBlitImage` with
+`rect`, copy the edit rect into `g_messageEditRect`, call `MapBlitImage` with
 `m_canvasSurface`, `g_mapMessageTexture2` and the message rect origin, pick the
 masked/text buffer from `e->m_mode`, compute `top`, the clamped `textBlock` using
 `m_lineHeight`, and the half-height `bottom`, then loop the visible lines
@@ -299,8 +299,8 @@ post-switch `m_redraw = 1; return;` tail. That matches the sibling
 break-exit redraw tails into one shared block but leaves the VK_LEFT
 fallthrough return inline (`jle` to the shared tail followed by `dec eax`,
 `mov [m_cursor], eax`, `mov [m_redraw], 1`), so the reference block layout
-is reproduced exactly. The Backspace branch uses `if (cursor != len)` for
-the `memcpy` path and `m_text[len - 1] = 0` for the other, which selects the
+is reproduced exactly. The Backspace branch uses `if (cursor != length)` for
+the `memcpy` path and `m_text[length - 1] = 0` for the other, which selects the
 reference `ecx`/strlen index and `je` layout; the two-step
 `cursor = m_cursor - 1; m_cursor = cursor;` keeps the reference `eax`
 temporary for the copy length.
@@ -563,7 +563,7 @@ Source-shape fixes that closed the row:
   reference body order (`WM_KEYDOWN`, `0x0F`/`WM_PAINT`, `WM_CHAR`, `WM_TIMER`,
   `WM_MOUSEMOVE`, `default`, `WM_RBUTTONDOWN`, `WM_LBUTTONUP`,
   `WM_LBUTTONDOWN`), reproducing the reference unsigned `ja` dispatch tree.
-- `localPt` copies `pt` first and then subtracts the viewport, restoring the
+- `localPt` copies `point` first and then subtracts the viewport, restoring the
   reference `mov ecx,[eax]; mov edx,[eax+4]; mov ebp,[esi+824h]` load order.
 - `WM_LBUTTONUP` tests the inactive (`m_active < 0`) loop first; the
   `WM_MOUSEMOVE` handler tests the inactive/type-2 loop first with the shared
@@ -579,7 +579,7 @@ Source-shape fixes that closed the row:
 The row is now **100.00%** with an empty diff and left the method queue. Naming
 recheck: the decorated symbol `?ProcessEvent@MAP_2D@@QAEHPAUtagPOINT@@HHH@Z`
 confirms `int __thiscall MAP_2D::ProcessEvent(POINT *, int, int, int)`; no
-reference MAP DLL string mentions `ProcessEvent`, `pt`, `event`, `wParam`,
+reference MAP DLL string mentions `ProcessEvent`, `point`, `event`, `wParam`,
 `lParam` or `m_drawPos`, so the canonical method name and semantic names are
 retained. Measured after a full MAP rebuild: `.text 0x1925a bytes on both
 sides`; reccmp `--nolib` Accuracy **97.30%**, Progress **96.32%**, Implemented
@@ -726,29 +726,29 @@ REA IDA at `0x10007FF0` (`0x10007FF0..0x100081F0`, 508 bytes including both EH
 handlers) confirms the complete body: when `m_currentIsland >= 0`, set the
 description edit text to `m_islands[m_currentIsland].text`; leave early when
 `m_editIsland->m_enabled` is false; copy `m_editIsland->m_rect` into a local
-`rc`, blit the edit background, measure the `WICKED` text into `outWidth` and
+`rect`, blit the edit background, measure the `WICKED` text into `outWidth` and
 `outHeight`, then iterate `m_scroll->m_scrollPos .. m_scrollPos +
 m_scroll->m_pageSize`, skipping entries beyond `m_visibleIslandCount`. For each
 visible island it computes `y = line * outHeight + m_editIsland->m_rect.top`
 and `x = m_editIsland->m_rect.left`, highlights the selected entry with
-`MapBlitRect(m_canvasSurface, g_highlightTexture, &rc, 0)` using the fields in
+`MapBlitRect(m_canvasSurface, g_highlightTexture, &rect, 0)` using the fields in
 left/right/top/bottom order, draws the display name with `MapDrawText`, and
 advances the line counter; it sets `m_redraw = 1` after the loop. Both catch
 blocks log unconditionally (`int` also logs the exception value) and rethrow.
 
-Source-shape fixes: the reference passes `&m_editIsland->m_rect` (not `&rc`) to
-`MapBlitScaled`; keeping that call while still initializing `RECT rc = ...`
+Source-shape fixes: the reference passes `&m_editIsland->m_rect` (not `&rect`) to
+`MapBlitScaled`; keeping that call while still initializing `RECT rect = ...`
 preserves `eax` as the edit-rect pointer, producing the reference
 `add eax, 0Ch; mov ecx, eax` copy and also restoring the reference
 `MeasureText` argument-address register order. `textWidth`/`textHeight` are
 left uninitialized (the reference emits no zero stores) and `lineNo`/`slot`
 use the reference C1XX hash buckets (`rc` 2, `lineNo` 3, `slot` 4,
 `textWidth` 6, `textHeight` 9) to place the locals at `-0x20..-0x14`, `-0x24`,
-`-0x28`, `-0x2C`, `-0x30`; the loop-body `x`/`y` locals occupy `-0x34/-0x38`.
-The highlight writes `rc.left = m_editIsland->m_rect.left` (the separate `x`
+`-0x28`, `-0x2C`, `-0x30` (the V3 rename `rc` -> `rect`, bucket 1, preserves this slot order); the loop-body `x`/`y` locals occupy `-0x34/-0x38`.
+The highlight writes `rect.left = m_editIsland->m_rect.left` (the separate `x`
 local remains for the `MapDrawText` argument), which matches the reference
 `imul edi, [ebp-0x30]` memory operand, keeps `x` in `ecx`, reloads
-`textHeight` in the highlight, and puts `&rc` in `eax` for `MapBlitRect`.
+`textHeight` in the highlight, and puts `&rect` in `eax` for `MapBlitRect`.
 The enabled check is written as an early return so the false edge skips the EH
 state clear as in the reference; both catches log unconditionally. The row is
 now 100.00% with an empty diff and left the queue.
@@ -756,7 +756,7 @@ now 100.00% with an empty diff and left the queue.
 Naming recheck: the canonical decorated symbol `?DrawIslands@CMainMap@@QAEXXZ`
 confirms `void __thiscall CMainMap::DrawIslands()`, and the reference trace
 string `g_logDrawIslands` reads `"void CMainMap::DrawIslands()"`; no reference
-string names the locals, so the semantic names `rc`/`textWidth`/`textHeight`/
+string names the locals, so the semantic names `rect`/`textWidth`/`textHeight`/
 `lineNo`/`slot`/`x`/`y` are kept. Measured after a full MAP rebuild: `.text
 0x1922a bytes on both sides`; reccmp `--nolib` row **100.00%**, Accuracy
 **93.61%**, Progress **91.73%**, Implemented **97.99% (195 / 199)**; `datacmp`
@@ -844,7 +844,7 @@ cell, scroll the map near the ship, detect/announce nearby islands, update the
 edit-time text on date change, add the frame delta to `g_flagCounts[4]`, update
 the inactive-time clock text, run the monthly salary / weekly crew message and
 `MAP_PLAYER_TIME::TimeSet` / `MAP_PLAYER::PlayerUpdate` block, then zero
-`g_timeRate` and dispatch `m_map2d->ProcessEvent(&pt, 0x113, DeltaTime, 0)`.
+`g_timeRate` and dispatch `m_map2d->ProcessEvent(&pointValue, 0x113, DeltaTime, 0)`.
 Both catches log unconditionally and rethrow (`int` also logs the exception
 value).
 
@@ -858,11 +858,11 @@ guard, use `g_periodPmUnused`/`g_periodAmUnused` for the >=10-minute time
 format, copy the six cached date fields with the reference `rep movsd`, pass
 `displayName` before the nation template in the island message, invert the
 month-change branch and compute the week `(unsigned)dateParts[3] / 7` once,
-and make the catches log unconditionally. Source-shape fixes: one shared `rc`
+and make the catches log unconditionally. Source-shape fixes: one shared `rect`
 for cursor and cell rectangles, separate cursor-zone `if` blocks matching the
 reference branch layout, non-loop locals declared at function scope in `/Od`
 name-hash bucket order (fields match the reference frame exactly: `source`
--0x220, `format` -0x628, `nationBuf` -0x424, `work` -0x790, `pt` -0x65c,
+-0x220, `format` -0x628, `nationBuf` -0x424, `work` -0x790, `pointValue` -0x65c,
 `mapCells` -0x654, etc.), `motion = 1` assigned at the start of the try block,
 inline cell-offset formulas without extra intermediate locals, and branch-local
 `work`/`msgIndex` inside the month branch.
@@ -1027,7 +1027,7 @@ variables, 0 issues; analysis parity clean.
 REA IDA at `0x10009270` (`0x10009270..0x10009479`, main body plus both EH catch
 handlers) confirms the complete body: store `owner->m_redraw = 1`, copy
 `e->m_rect` to a local `RECT`, call `MapBlitScaled(owner->m_canvasSurface,
-owner->m_backgroundSurface, &rc, 0, 0, 0)`, compute the reference's dead
+owner->m_backgroundSurface, &rect, 0, 0, 0)`, compute the reference's dead
 `sourceText` local from `e->m_mode == 1 ? e->m_maskedText : e->m_text`, cache
 `top = e->m_rect.top` and `textBlock = min(lineCount, visibleLines) *
 m_measuredHeight`, compute `bottom = (int)((float)(e->m_rect.bottom -
@@ -1164,9 +1164,9 @@ message 3, and set `m_redraw` on both paths). Both catch blocks log
 null guard on `g_log`, matching the reference. Source-shape fixes: restore the
 reference guard order (`if (m_messageOpen != 0) ... else ...`), write
 `if (flag)` with the close branch out-of-line, inline the ship/anchor
-coordinates into the `MapBlitClipped` calls, reuse the single `RECT rc` for the
-message rect (`rc = m_messageRect; rc.right -= rc.left; rc.bottom -= rc.top;
-rc.left = 0; rc.top = 0;`), use `txt ? txt : g_emptyMessage`, read
+coordinates into the `MapBlitClipped` calls, reuse the single `RECT rect` for the
+message rect (`rect = m_messageRect; rect.right -= rect.left; rect.bottom -= rect.top;
+rect.left = 0; rect.top = 0;`), use `txt ? txt : g_emptyMessage`, read
 `m_messages[message].number` directly instead of a scalar/pointer local, and
 place `m_redraw = 1` after the message-3 check inside the open branch (plus in
 the close branch) instead of an early `return`. These choices reproduce the
@@ -1279,7 +1279,7 @@ empty; annotations lint clean.
 
 REA IDA at `0x10007CC0` (`0x10007cc0..0x10007ff0`, 816 bytes: body, both
 catch funclets and EH tables) confirms the complete body: capture the cursor
-with `MapGetCursor(&pt)`, dispatch `iMsg` through a `switch` with cases
+with `MapGetCursor(&point)`, dispatch `iMsg` through a `switch` with cases
 `WM_LBUTTONUP` (0x202), `WM_LBUTTONDOWN` (0x201) and `WM_KEYDOWN` (0x100);
 `WM_LBUTTONUP` clears `m_suppressIslandMessage`, and when `m_messageOpen == 0`
 checks `GetTickCount() - g_lastClickTick < 300` for `m_pendingSectorStart`,
@@ -1291,7 +1291,7 @@ no island open is pending. `WM_KEYDOWN` is a nested switch on `wParam`:
 `VK_RETURN`/`VK_SPACE` press buttons 4, 5, 11 and 8 when a message is open;
 `VK_ESCAPE` either calls `PressExit` (no message) or closes a type-7 anchor
 and presses buttons 6, 12 and 7. Finally it calls
-`m_map2d->ProcessEvent(&pt, iMsg, wParam, lParam)`. The source-shape fixes:
+`m_map2d->ProcessEvent(&point, iMsg, wParam, lParam)`. The source-shape fixes:
 the dispatch is a `switch` in descending case order (VC6 emits the
 `sub 0x100`/`sub 0x101`/`dec` chain) with the inner `wParam` switch sharing
 the return/space body, `GetTickCount()` is called directly (no `now` local),
@@ -1301,9 +1301,8 @@ indexed directly (no `islandIndex` local), button presses use direct
 forces a frame home under EH), `return 1` sits inside the `try` block (no
 state-clear store, with the reference `fwait`), and both catches log
 unconditionally (the reference has no `g_log` null check). Locals are hoisted
-to the try scope and named so the C1XX name-hash buckets reproduce the exact
-frame (`rc` bucket 2 at `-0x20`, `islandMissing` 5 at `-0x24`, `i` 9 at
-`-0x28`, `pt` 11 at `-0x30`, `cell` 14 at `-0x34`, catch `e` at `-0x38`,
+to the try scope and named so the locals reproduce the exact
+frame (`rect` at `-0x20`, `islandMissing` at `-0x24`, `i` at `-0x28`, `point` at `-0x30`, `cell` at `-0x34`, catch `e` at `-0x38`,
 throw temp at `-0x3c`, frame `0x34`). Added `GLOBAL` markers for
 `g_emptyDescription` (`0x10020758`) and `g_emptyMessage` (`0x1002075C`),
 resolving the remaining `push <OFFSET5>` operand. The row is now 100.00% with
@@ -1353,7 +1352,7 @@ REA IDA at `0x1000ABB0` (`0x1000ABB0..0x1000AF27`, 887 bytes) confirms the
 complete body: fetch the layout through `g_path->GetKey`, leave with 0 when it
 is empty, parse the font/type/shadow/dx/dy/rgb/rgb1 tokens (`fontSize` scaled by
 `g_uiScaleX` with `g_zeroFloat`/`g_fontScaleBias`, dx/dy scaled by the inline
-`g_uiScaleX`/`g_uiScaleY` or `g_oneFloat` ternary), reset and populate `rc`
+`g_uiScaleX`/`g_uiScaleY` or `g_oneFloat` ternary), reset and populate `rect`
 through `MapLayoutPositions`/`OffsetRect`, fill the optional type-icon extent
 and shadow blit, then create the panel with `MAP_2D::CreateTextPanel` and store
 `color2` into the panel's `shadowColor` (`+0x30`) and `color` into its
@@ -1365,7 +1364,7 @@ uses the `denom` form so x87 emits `fld g_uiScaleX; fadd g_fontScaleBias`, and
 `red`/`green`/`blue` are block-local in each rgb `if` body, which makes the
 VC6 `/Od` frame slots match the reference exactly (block-1 `red`/`green`/`blue`
 at `S+0x10/0x08/0x04`, block-2 `red`/`green`/`blue` at
-`S+0x2C/0x08/0x10`, with `color` at `S+0x04`, `rc` at `S+0x18`, `imageRect` at
+`S+0x2C/0x08/0x10`, with `color` at `S+0x04`, `rect` at `S+0x18`, `imageRect` at
 `S+0x40`, `token` at `S+0x50`, `fontName` at `S+0x150`). The row is now 100.00%
 with an empty diff and left the queue. Naming recheck: the canonical decorated
 symbol `?MapCreateText@@YIPAVCEdit@@PBD0HHP6IXPAXK@ZKPAVMAP_2D@@@Z` confirms
@@ -1652,8 +1651,8 @@ spills). The shared quotient/remainder pair plus the direct `OffsetRect`
 expressions restore the reference instruction stream. VC6's `/Od` frame-slot
 order follows the name hash buckets (`frameorder`/`c1-od-locals-in-name-hash-order`
 in `MSVC6-tooling`): the reference slot order (`rc`, `tx`, `col`, `row`, `ty`) is
-reproduced by the semantic local names `rc`, `islandX`, `cellCol`, `cellRow`,
-`islandY` (buckets 2, 4, 5, 6, 7). The row is now 100.00% with an empty diff and
+reproduced by the semantic local names `rc` (bucket 2; V3 `rect` bucket 1 keeps
+the same slot order), `islandX`, `cellCol`, `cellRow`, `islandY`. The row is now 100.00% with an empty diff and
 left the queue. Naming recheck: the canonical decorated symbol
 `?OpenIsland@CMainMap@@QAEXJJ@Z` confirms
 `void __thiscall CMainMap::OpenIsland(long, long)`, and the reference trace
@@ -1921,7 +1920,7 @@ parameter names; the remaining locals use semantic names.
 `MapCreateButton` now matches the reference at **100.00%** (`0x1000af30`,
 recomp `0x1000e8b0`): aligned with the TOWN/RANSACK sibling helper — `colors[5]`
 frame reserve, in-place `options &= 0xFFF7FFFF`, indexed `for (count = 0; ...)`
-array loop, `rc.top` before `rc.left`, the int×float scaling form, and the
+array loop, `rect.top` before `rect.left`, the int×float scaling form, and the
 named data globals (`g_zeroFloat`, `g_fontScaleBias`, `g_oneFloat`). `g_typeIconScale`
 at `0x1001BB20` is the compiler's 8-byte `1.2` double; the two-float split
 previously posited for these bytes (historically `g_unk_1bb20`/`g_unk_1bb24`)
@@ -2333,9 +2332,9 @@ the unrelated GDI import), so the semantic parameter name `text` is kept.
 ## MAP_UI_MANAGER::UiMouseMove functional identity and naming recheck (2026-12-22)
 
 REA IDA/Ghidra at `0x100116A0` (`0x100116A0..0x1001176A`, 202 bytes) confirms
-the complete body: return 1 when `count <= 0`; call `MapGetCursor(&pt)`; scan
+the complete body: return 1 when `count <= 0`; call `MapGetCursor(&point)`; scan
 `widgets[target]` (`target` starts at 0) computing its offset screen rect and
-stopping on `PtInRect(&rc, pt) || m_modal`; if the scan reaches `count`, set
+stopping on `PtInRect(&rect, point) || m_modal`; if the scan reaches `count`, set
 `target = -1`; then `if (active >= 0) target = active; if (active < 0 &&
 pressed >= 0) target = pressed; if (target >= 0)
 widgets[target]->Execute(delta); return 1;`. The reference shares the
@@ -2411,10 +2410,10 @@ mentions `GetKey`, so the parameter names are kept.
 ## MAP::Realize functional identity and naming recheck (2026-12-23)
 
 REA IDA at `0x1000A3A0` (`0x1000A3A0..0x1000A412`, 114 bytes) confirms the
-complete body: `MapGetCursor(&pt)`, then when `g_player` is non-null
+complete body: `MapGetCursor(&point)`, then when `g_player` is non-null
 `g_uiManager.UiUpdate()`, `MapBlitImage(-2, g_screenSurface, 0, 0, 0)`, and
-`MapBlitImage(-2, g_cursorTex[g_cursorIndex], g_cursorOffsetX + pt.x,
-g_cursorOffsetY + pt.y, 1)`; return 1. The source already matched the
+`MapBlitImage(-2, g_cursorTex[g_cursorIndex], g_cursorOffsetX + point.x,
+g_cursorOffsetY + point.y, 1)`; return 1. The source already matched the
 instruction stream; the 83.33% score came from five unmarked data operands
 (`<OFFSET#>`): adding `GLOBAL` markers for `g_cursorTex` (`0x100207D0`),
 `g_cursorOffsetX` (`0x10054094`), `g_cursorOffsetY` (`0x10054098`),
@@ -2684,7 +2683,7 @@ set `m_redraw`; when `m_messageDelay == 0 && m_pendingMessage >= 0`, call
 `SetMessages(1, m_pendingMessage, m_messages[m_pendingMessage].text)` and clear
 `m_pendingMessage`; when `m_redraw`, call `DrawIslandsFlags` if the message is
 closed, and when `g_mainMapA->m_messageOpen == 0` copy `m_mapRect`, call
-`OffsetRect(&rc, (int)m_mapPosX, (int)m_mapPosY)`, then `MapBlitClipped` with
+`OffsetRect(&rect, (int)m_mapPosX, (int)m_mapPosY)`, then `MapBlitClipped` with
 the computed ship X/Y and sprite-clipped rect; blit with `m_offsetX`/`m_offsetY`,
 set `m_redraw`, decrement `m_messageDelay` and return 1; both catch blocks log
 `g_logRealize` and rethrow. The 62.17% row used explicit `idx`, `dx`, `dy`,
@@ -2951,7 +2950,7 @@ height offset plus bottom padding and top; finally `Update` buttons
 previous source wrapped both `AppendTrace` calls in `if (g_log)` guards that
 the reference does not have. Reference stack frame is `0x148`; local names
 were chosen for C1XX name-hash buckets so the frame slots match:
-`rc` (2) at `-0x20`, `text[256]` (8) at `-0x120`, `sourceText` (8, declared
+`rc` (2; V3 `rect` 1 preserves the slot order) at `-0x20`, `text[256]` (8) at `-0x120`, `sourceText` (8, declared
 before `text`) at `-0x124`, `i` (9) at `-0x128`, `top` (12) at `-0x12c`,
 `textBlock` (13) at `-0x130`, `mapOwner` (14) at `-0x134`, `bottom` (15) at
 `-0x138`, catch `e` at `-0x13c`, throw temp at `-0x140`, and the C2 cast/CSE
@@ -3170,8 +3169,8 @@ then compose the sprite over the map surface: `(*dst & 0xFFFFFF) |
 
 The previous source had no `try`/`catch`, so the SEH prologue, catch funclets
 and string references were missing, and it used untransposed loop bounds.
-The reference loop actually iterates `scanLine < rc.right` and
-`srcColumn < rc.bottom` while indexing the source with `rc.right` as its row
+The reference loop actually iterates `scanLine < rect.right` and
+`srcColumn < rect.bottom` while indexing the source with `rect.right` as its row
 stride; this original defect is preserved verbatim (see
 `docs/original-engine-bugs.md` entry 21). Moving all try-scope declarations to
 the top of the `try` block, naming them with semantic `/Od` name-hash bucket
@@ -3274,13 +3273,13 @@ Implemented **98.99% (197 / 199)**; `datacmp` 749 variables / 0 issues;
 REA IDA disassembly `0x100039B0` (`0x100039B0..0x10003B93` plus the two
 catch funclets at `0x10003B96..`, 563 bytes) confirms the complete body:
 `GetSpriteRect`, early `return 0` when `flag == 0 && m_cells[x][y] != 0`,
-mark the cell, compute `startX = x - rc.right / 2` and
-`startY = y - rc.bottom / 2`, lock the sprite and `m_mapOpenImage`, show the
+mark the cell, compute `startX = x - rect.right / 2` and
+`startY = y - rect.bottom / 2`, lock the sprite and `m_mapOpenImage`, show the
 two `MessageBoxA` lock-failure errors, then compose the sprite over the map
 surface: `(*dst & 0xFFFFFF) | (min((src >> 24) + (*dst >> 24), 0xFF) << 24)`.
 Both catch handlers log through `g_log` unconditionally (`int` also logs
-the exception value) and rethrow. The outer loop iterates `rc.right` and the
-inner loop `rc.bottom` while the source stride advances by `rc.right`, the
+the exception value) and rethrow. The outer loop iterates `rect.right` and the
+inner loop `rect.bottom` while the source stride advances by `rect.right`, the
 same transposed-bounds original defect as `ShowCell` (preserved verbatim per
 `docs/original-engine-bugs.md` entry 21).
 

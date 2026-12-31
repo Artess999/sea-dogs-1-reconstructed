@@ -118,8 +118,8 @@ BOOL INTRODUCTION::Init(void *api)
 
 long INTRODUCTION::Execute(dword delta)
 {
-    POINT pt;
-    GetCursorPoint(&pt);
+    POINT point;
+    GetCursorPoint(&point);
     dword now = GetTickCount();
     m_delta = now - m_lastTime;
     m_lastFrameTick = now;

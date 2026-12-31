@@ -1,9 +1,9 @@
 #include "RANSACK_widget.h"
 #include "RANSACK_2d.h"
 
-BOOL __fastcall RansackGetCursor(POINT *pt)
+BOOL __fastcall RansackGetCursor(POINT *point)
 {
-    return GetCursorPos(pt);
+    return GetCursorPos(point);
 }
 
 CControl::CControl()

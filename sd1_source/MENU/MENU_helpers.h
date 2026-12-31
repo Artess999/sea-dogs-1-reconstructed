@@ -26,7 +26,7 @@ void __fastcall SetHelperSurface(dword surface);
 void __stdcall SetHelperScale(float sx, float sy);
 int __fastcall MenuFileExists(const char *name);
 void DrawDraggedImage();
-BOOL __fastcall GetMenuCursorPos(POINT *pt);
+BOOL __fastcall GetMenuCursorPos(POINT *point);
 int __fastcall LoadSuffixedImage(const char *name, const char *suffix, const char *prefix);
 void FreeMenuHelpers();
 int __fastcall CreateTrackedSurface(RECT *rect);

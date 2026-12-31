@@ -30,18 +30,22 @@ compiler/source-shape residues, none with missing logic or a missing call.
 - **Shared `CVECTOR(float)` constructor.** `COMMON_H/cvector.h` writes
   `x = a; y = a; z = a;` separately; this matches the reference constructor
   field-store order for `CVECTOR(0.03f)` and `CVECTOR(0.0f)` in `Move`.
-- **Shared `CVECTOR::GetLength` helper.** `operator!` now calls a static inline
-  `GetLength(v)` helper instead of declaring `len` in `operator!` itself.  The
-  helper's length expression is inlined before the division helper, so C2's
-  inlined temp ordering allocates the 4-byte `len` home after the 12-byte
-  return-copy temp (`len` `-0x188`, copy `-0x184..-0x17c` in `trace`).  This
+- **Shared `CVECTOR::GetLength` helper.** In CAMERA_FOLLOW `CVECTOR_OUT_OF_LINE` is
+  not defined, so `operator!` compiles to `return v / GetLength(v);` and declares
+  no normalization local. The `CVECTOR_OUT_OF_LINE` branch in `COMMON_H/cvector.h`
+  (used by SHIP, not compiled for CAMERA_FOLLOW) declares the out-of-line local
+  `vectorLength` (renamed from `len` in V3; `SHIP/b_physics.cpp`'s
+  `CVECTOR_UPDATE_NORMALIZE_LOCALS` path keeps its separate `length`/`normal`
+  branch). The helper's length expression is inlined before the division helper,
+  so C2's inlined temp ordering allocates the 4-byte `length` home (CAMERA_FOLLOW's
+  inlined `NormalizeVector` local, renamed from `len` in V3) after the 12-byte
+  return-copy temp (`length` `-0x188`, copy `-0x184..-0x17c` in `trace`).  This
   matches the reference `assign_temp_homes_in_reference_order` order for both
-  `Camera::trace` and both normalizations in
-  `Camera::ProcessMessage(unsigned char *)`; `CVECTOR_OUT_OF_LINE` (SHIP)
-  keeps the out-of-line `Set` path.
+  `Camera::trace` and both normalizations in `Camera::ProcessMessage(unsigned char *)`;
+  `CVECTOR_OUT_OF_LINE` (SHIP) keeps the out-of-line `Set` path.
 - **`Camera::trace` exact.** Parenthesizing the products in `CVECTOR::operator^`
   reproduces the reference `mirrorDelta` x87 sequence, and the shared
-  `GetLength` helper fixes the `len`/return-copy slot order; every instruction,
+  `GetLength` helper fixes the inlined `NormalizeVector` `length`/return-copy slot order; every instruction,
   memory offset, control-flow edge, call, constant and temporary copy layer
   matches (frame `0x1a8`).
 - **`Camera::Execute` normalizers and query loop.** Module-local inline

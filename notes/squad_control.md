@@ -67,7 +67,7 @@ variables / 0 issues, `verexp` empty, 3/3 vtables 100%, `.text` parity
   `delete resolver` null check/destructor call. `0x100033d0` is catalogued as a
   `LIBRARY` symbol `??1SQC_PATH@@QAE@XZ`.
 - At `/Od` VC6 orders frame slots by scope and VS6 name-hash buckets. The
-  semantic locals `infoBuf`, `configData`, `rc`, `imageRect`, `resolver`,
+  semantic locals `infoBuf`, `configData`, `rect`, `imageRect`, `resolver`,
   `sourceArea`, `shipPtr`, `i` were named so their buckets reproduce the
   reference slots `-0x110`, `-0x114`, `-0x124`, `-0x134`, `-0x138`, `-0x148`,
   `-0x14c`, `-0x150`; `sourceArea` holds the 64x50 source rect and `imageRect`
@@ -142,7 +142,7 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 
 - `SQC_ACTION_ICON::Setup` **49.26 -> 100.00**: switched the two
   `LoadTextureResource` calls and the `SetupEx` service argument to
-  `m_service`, and built `rc`, `texRect`, `srcRect` in declaration order with
+  `m_service`, and built `rect`, `texRect`, `srcRect` in declaration order with
   `memset(&rect, 0, sizeof(rect))` followed by `right`/`bottom` stores (the
   same `SQC_COMMAND::Setup` idiom). This reproduces the reference frame
   `0x124`, zeroed RECT slots, argument-pack copy schedule and `wsprintfA`
@@ -200,7 +200,7 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 
 - `SQC_COMMAND::Setup` **56.36 -> 100.00**: switched to the reference's
   `m_api`/`m_service` member accesses and built the three local RECTs in
-  declaration order `rc`, `texRect`, `srcRect` with
+  declaration order `rect`, `texRect`, `srcRect` with
   `memset(&rect, 0, sizeof(rect))` followed by the `right`/`bottom` field
   stores. That preserves the reference's zeroed frame slots and argument-pack
   copy schedule instruction-for-instruction. Accuracy/Progress **91.28 ->
@@ -224,7 +224,7 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
   Accuracy/Progress **90.84 -> 91.28**, 67 / 84 exact rows, datacmp 137/0,
   `.text` parity `0xc25a`.
 
-- `SQC_SHIP_DATA::Draw` **64.36 -> 84.51**: wrapped the body in `if (m_ship) { ... return m_api->DrawCurrentPageText(...); }` (the reference guard is a single `je` to the shared callee-save tail with `eax` still zero, not a duplicated `return 0` epilogue), restored the reference branch layout with `else if (!m_selected)` for the colour selection and `if (!m_selected) m_quad2.SetRect(rc); else m_quad1.SetRect(rc)` (so `ebp` holds `rc` after the join). All logic, calls, branches and string/data references are instruction-identical; 120 / 142 instructions match. The residual is the VC6 `/Og` frame layout (`sub esp,0x20` with `rcFlag` at `-0x20`, `x` at `-0x10`, `y` at `-0x4` and an 8-byte unaccessed gap) versus our `sub esp,0x14` (`rcFlag -0x10`, `x -0x14`, `y` reusing the `rc` argument slot), plus the resulting x87 load/add schedule after `SetFontCacheClipRect` (reference `fld x/fadd 6; fld y/fadd 27` before the two `__ftol` calls; ours loads and converts `y` before loading `x`). Tried declaration order/scope, `{0}` vs initializer list, `double`/`__int64` casts, temp locals, and compound expressions in a scratch TU: the slot layout and x87 schedule are C2 frame-packing/scheduling tie-breaks over the same statements; adding unreferenced locals to force the frame is forbidden by the AGENTS style rule.
+- `SQC_SHIP_DATA::Draw` **64.36 -> 84.51**: wrapped the body in `if (m_ship) { ... return m_api->DrawCurrentPageText(...); }` (the reference guard is a single `je` to the shared callee-save tail with `eax` still zero, not a duplicated `return 0` epilogue), restored the reference branch layout with `else if (!m_selected)` for the colour selection and `if (!m_selected) m_quad2.SetRect(rect); else m_quad1.SetRect(rect)` (so `ebp` holds `rect` after the join). All logic, calls, branches and string/data references are instruction-identical; 120 / 142 instructions match. The residual is the VC6 `/Og` frame layout (`sub esp,0x20` with `rcFlag` at `-0x20`, `x` at `-0x10`, `y` at `-0x4` and an 8-byte unaccessed gap) versus our `sub esp,0x14` (`rcFlag -0x10`, `x -0x14`, `y` reusing the `rect` argument slot), plus the resulting x87 load/add schedule after `SetFontCacheClipRect` (reference `fld x/fadd 6; fld y/fadd 27` before the two `__ftol` calls; ours loads and converts `y` before loading `x`). Tried declaration order/scope, `{0}` vs initializer list, `double`/`__int64` casts, temp locals, and compound expressions in a scratch TU: the slot layout and x87 schedule are C2 frame-packing/scheduling tie-breaks over the same statements; adding unreferenced locals to force the frame is forbidden by the AGENTS style rule.
 
 - `ICON_HP::Setup` **67.13 -> 100.00**: the second `LoadTextureResource` call goes through `m_service` (the reference reloads `[esi]` into `ecx`), both the bar-offset stores and the face 0..5 coordinate stores use the canonical grouped order, and `du`/`barDu` divide the direct `(m_rect.right - m_rect.left)` expression instead of a local `width` (VC6 CSEs it into the same `eax`/argument-slot temp). The canonical `du`/`du2` 0..5 store order then matches the reference x87 stack/spill schedule and `push 0`/`SetState` call placement instruction-for-instruction. Accuracy/Progress **89.80 -> 90.19**, 66 / 84 exact rows. The split destructor TU is `h_idg_header.cpp` so the link order under both PowerShell `Get-ChildItem` orderings keeps `h_idf` (out-of-line destructor call); after the explicit empty `~SQUAD_CONTROL` the folded `Entity` stub public is `?f2@Entity@@UAEKK@Z` and the catalogue uses that name.
 
@@ -246,7 +246,7 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
   a 16-byte local frame with float slots at +0 (`x`) and +0xC (`y`), which is
   the existing `RECT_F` layout (`left`/`top`). Using a named `RECT_F pos` and
   `pos.left`/`pos.top` preserves the reference x87 evaluation order (`fild
-  rc->left`, `fild rc->top`, width calculation, `fadd st(1)`) without the
+  rect->left`, `fild rect->top`, width calculation, `fadd st(1)`) without the
   artificial `float pos[4]` index trick (later closed at 100.00%; see the
   latest improvements entry).
 - `SQUAD_CONTROL::SelectOtherPrev` **82.81 -> 100.00**: moved the loop counter
@@ -295,7 +295,7 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
   made the current-ship flag assignment conditional; the 935-byte body is
   byte-identical to the reference.
 - `SQUAD_CONTROL::f4` **3.33 -> 37.31**: rewrote to the reference shape with
-  one shared function-scope `v32`/`v35`/`rc`/`v40`, shared loop index `i`,
+  one shared function-scope `v32`/`v35`/`rect`/`v40`, shared loop index `i`,
   `size[2]` output for `m_api->v29`, unconditional `player->m_94`, reference
   `v38` flag tests, shared `m_entries[i]` accesses (no reference locals),
   `{ 0 }` + right/bottom RECT resets, and the `m_65898` 1/4/5/3 blocks and tail
@@ -333,9 +333,9 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 ## SQC_SHIP_INFO::Init closure (2026-12-25)
 
 `SQC_SHIP_INFO::Init` **42.29 -> 100.00** (instruction-identical,
-`0x100021f0`, 280 bytes). The reference RECT schedule closes when `rc`,
+`0x100021f0`, 280 bytes). The reference RECT schedule closes when `rect`,
 `texRect` and `srcRect` all use the `memset`-then-field idiom in declaration
-order `rc`, `texRect`, `srcRect`, and the `SetupEx`/`LoadFontPage` calls read
+order `rect`, `texRect`, `srcRect`, and the `SetupEx`/`LoadFontPage` calls read
 `m_service`/`m_api` instead of keeping the parameters live across the call,
 which frees `ebx`/`edi` for VC6's zero-register rematerialization. Module
 Accuracy/Progress **96.60 -> 97.28**, 76 / 84 exact rows, `.text` parity
@@ -346,10 +346,10 @@ Accuracy/Progress **96.60 -> 97.28**, 76 / 84 exact rows, `.text` parity
 `SQC_SHIP_DATA::Init` **38.22 -> 100.00** (465 / 465 instructions,
 `0x10002ad0`). The reference shape is closed by using `m_service`/`m_ship`
 through the object (freeing `ebx` for `this`), reusing the three existing
-`rc`/`texRect`/`srcRect` locals for the flag setup, and keeping the fallback
+`rect`/`texRect`/`srcRect` locals for the flag setup, and keeping the fallback
 paths as negative checks with `LoadTextureResource` inlined as the `SetupEx`
 texture argument. RECT setup uses the `memset`-then-field idiom; the flag
-branch reuses the locals in order `rc`, `texRect`, `srcRect` (all three reset
+branch reuses the locals in order `rect`, `texRect`, `srcRect` (all three reset
 before `flagIcon`). Added the `__chkstk` `LIBRARY` symbol at `0x10007410` so
 the stack-probe call resolves on both sides. Module Accuracy/Progress
 **97.28 -> 98.02**, 77 / 84 exact rows, `datacmp` 137 variables / 0 issues,

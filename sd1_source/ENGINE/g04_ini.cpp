@@ -30,7 +30,7 @@ int ENGINE_INI_NAME::Parse(ENGINE_CONFIG *config)
     {
         char text[260];
         memset(text, 0, sizeof(text));
-        int len = 0;
+        int length = 0;
         char ch;
         do
         {
@@ -44,15 +44,15 @@ int ENGINE_INI_NAME::Parse(ENGINE_CONFIG *config)
                 CloseHandle(hFile);
                 return 0;
             }
-            text[len++] = ch;
+            text[length++] = ch;
         } while (ch != 9 && ch != 32);
 
-        if (len <= 0)
+        if (length <= 0)
         {
             CloseHandle(hFile);
             return 0;
         }
-        text[len - 1] = 0;
+        text[length - 1] = 0;
 
         int keyIndex = -1;
         for (int k = 0; k < (int)(sizeof(g_iniKeyNames) / sizeof(g_iniKeyNames[0])); ++k)
@@ -81,7 +81,7 @@ int ENGINE_INI_NAME::Parse(ENGINE_CONFIG *config)
         SetFilePointer(hFile, -1, 0, FILE_CURRENT);
 
         memset(text, 0, sizeof(text));
-        len = 0;
+        length = 0;
         do
         {
             if (!ReadFile(hFile, &ch, sizeof(ch), &read, 0))
@@ -94,15 +94,15 @@ int ENGINE_INI_NAME::Parse(ENGINE_CONFIG *config)
                 CloseHandle(hFile);
                 return 0;
             }
-            text[len++] = ch;
+            text[length++] = ch;
         } while (ch != 9 && ch != 32 && ch != 10 && ch != 13);
 
-        if (len <= 0)
+        if (length <= 0)
         {
             CloseHandle(hFile);
             return 0;
         }
-        text[len - 1] = 0;
+        text[length - 1] = 0;
 
         switch (keyIndex)
         {

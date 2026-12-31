@@ -99,16 +99,16 @@ void LOCALIZED_PATH::ResolveIni(char *source)
             cursor = marker;
             if (cursor && keyName && g_iniTagDelimiter)
             {
-                int len = (int)strlen(cursor);
+                int length = (int)strlen(cursor);
                 char *dst = keyName;
-                while (len--)
+                while (length--)
                 {
                     if (*cursor == g_iniTagDelimiter[0])
                         break;
                     *dst++ = *cursor++;
                 }
                 *dst = 0;
-                if (len > 0)
+                if (length > 0)
                     ++cursor;
             }
             else

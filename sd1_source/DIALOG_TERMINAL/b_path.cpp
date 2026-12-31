@@ -98,16 +98,16 @@ void LOCALIZED_PATH::ResolveIni(char *source)
             cursor = marker;
             if (cursor && keyName && g_iniKeyDelim)
             {
-                int len = (int)strlen(cursor);
+                int length = (int)strlen(cursor);
                 char *dst = keyName;
-                while (len--)
+                while (length--)
                 {
                     if (*cursor == g_iniKeyDelim[0])
                         break;
                     *dst++ = *cursor++;
                 }
                 *dst = 0;
-                if (len > 0)
+                if (length > 0)
                     ++cursor;
             }
             else
@@ -157,10 +157,10 @@ void LOCALIZED_PATH::ResolveAt(const char *app, char *source)
             if (keyCursor && keyName && g_iniAtKeyDelim)
             {
                 int remaining = (int)strlen(marker);
-                int len = remaining;
+                int length = remaining;
                 char *dst = keyName;
                 --remaining;
-                if (len != 0)
+                if (length != 0)
                 {
                     char delim = g_iniAtKeyDelim[0];
                     while (1)

@@ -157,12 +157,12 @@ void CEdit::SetText(const char *text)
     if (!text)
         return;
     m_relayout = 1;
-    int len = (int)strlen(text);
-    if (len >= (int)sizeof(m_text))
-        len = sizeof(m_text) - 1;
+    int length = (int)strlen(text);
+    if (length >= (int)sizeof(m_text))
+        length = sizeof(m_text) - 1;
     memset(m_text, 0, sizeof(m_text));
-    strncpy(m_text, text, len);
-    m_text[len] = 0;
+    strncpy(m_text, text, length);
+    m_text[length] = 0;
     m_topLine = 0;
     m_cursor = 0;
     if (m_enabled)
@@ -226,7 +226,7 @@ void CEdit::Update()
 int CEdit::InputChar(unsigned int ch)
 {
     int result = 0;
-    int len;
+    int length;
     if (m_mode == 2)
     {
         if (ch < 0x30)
@@ -249,11 +249,11 @@ int CEdit::InputChar(unsigned int ch)
         m_cursor = 0;
         m_topLine = 0;
     }
-    len = (int)strlen(m_text);
+    length = (int)strlen(m_text);
     result = m_maxLen - 1;
-    if (len < result)
+    if (length < result)
     {
-        if (m_cursor != len)
+        if (m_cursor != length)
         {
             if (m_cursor < (int)sizeof(m_text) - 1)
             {
@@ -268,8 +268,8 @@ int CEdit::InputChar(unsigned int ch)
         }
         else
         {
-            m_text[len] = (char)ch;
-            m_text[len + 1] = 0;
+            m_text[length] = (char)ch;
+            m_text[length + 1] = 0;
         }
         m_redraw = 1;
         result = m_cursor + 1;
@@ -290,10 +290,10 @@ void CEdit::HandleKey(int key)
                 m_clearFlag = 0;
             }
             {
-                int len = (int)strlen(m_text);
-                if (len > 0)
+                int length = (int)strlen(m_text);
+                if (length > 0)
                 {
-                    if (m_cursor < len)
+                    if (m_cursor < length)
                     {
                         memcpy(&m_text[m_cursor], &m_text[m_cursor + 1], sizeof(m_text) - 2 - m_cursor);
                     }
@@ -333,13 +333,13 @@ void CEdit::HandleKey(int key)
                 m_cursor = 0;
             }
             {
-                int len = (int)strlen(m_text);
-                if (len >= 0 && m_cursor > 0)
+                int length = (int)strlen(m_text);
+                if (length >= 0 && m_cursor > 0)
                 {
-                    if (m_cursor != len)
+                    if (m_cursor != length)
                         memcpy(&m_text[m_cursor - 1], &m_text[m_cursor], sizeof(m_text) - 1 - m_cursor);
                     else
-                        m_text[len - 1] = 0;
+                        m_text[length - 1] = 0;
                     --m_cursor;
                     m_redraw = 1;
                 }

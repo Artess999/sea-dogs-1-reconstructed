@@ -550,9 +550,9 @@ int UI_2D::Reset()
 
 int UI_2D::SetModal(int mode)
 {
-    POINT pt;
-    pt.x = 3000;
-    pt.y = 3000;
+    POINT point;
+    point.x = 3000;
+    point.y = 3000;
 
     if (mode == 0 && m_modal == 1)
     {
@@ -578,10 +578,10 @@ int UI_2D::SetModal(int mode)
         }
     }
     m_modal = mode;
-    return ProcessEvent(&pt, 512, 3000, 3000);
+    return ProcessEvent(&point, 512, 3000, 3000);
 }
 
-int UI_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
+int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
 {
     if (m_widgetCount <= 0)
         return 1;
@@ -589,8 +589,8 @@ int UI_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
         return 1;
 
     POINT p;
-    p.x = pt->x;
-    p.y = pt->y;
+    p.x = point->x;
+    p.y = point->y;
     p.x -= m_viewportX;
     p.y -= m_viewportY;
 

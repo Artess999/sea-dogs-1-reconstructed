@@ -104,7 +104,7 @@ and all 1338 bytes). What made the row exact:
   direct `if (*cursor.words++)` form used `ecx`/`dl`/`edi` and cost 8
   instructions in the register-role tie-break. With the named local the whole
   8-case body is exact.
-- Earlier statement-order fixes remain in place: the `len >= 0x40` clamp runs
+- Earlier statement-order fixes remain in place: the `length >= 0x40` clamp runs
   after the `memset`, `fontHeight` is read after the two `m_pos` stores, the
   seven handlers are in reference emission order (`0x38E, 0x38F, 0x38A, 0x385,
   0x387, 0x388, 0x38B`), and the payload is walked through the typed

@@ -446,7 +446,7 @@ void SaveGameWindow::RenderFileList()
     int measuredHeight;
     g_menuFont->MeasureText(fontName, fontSize, 1, "WICKED", &measuredWidth, &measuredHeight);
 
-    RECT rc;
+    RECT rect;
     for (int row = m_scrollBox->m_scrollPos; row < m_scrollBox->m_scrollPos + m_rows; ++row)
     {
         for (int col = 0; col < m_columns; ++col)
@@ -460,14 +460,14 @@ void SaveGameWindow::RenderFileList()
 
             if (m_files[index].icon >= 0)
             {
-                rc = m_spriteRect;
-                OffsetRect(&rc, x, y);
-                DrawImageRect(m_screenSurface, m_files[index].icon, &rc, 0);
+                rect = m_spriteRect;
+                OffsetRect(&rect, x, y);
+                DrawImageRect(m_screenSurface, m_files[index].icon, &rect, 0);
             }
             DrawImageAt(m_screenSurface, m_icons[index != m_selected], x, y, 1);
 
-            rc = m_fileNameRect;
-            OffsetRect(&rc, x, y);
+            rect = m_fileNameRect;
+            OffsetRect(&rect, x, y);
             dword oldFileNameColor = m_editFileName->m_color;
             dword oldFileTextColor = m_editFileText->m_color;
             m_editFileText->m_color = 0xDCDCDC;
@@ -481,14 +481,14 @@ void SaveGameWindow::RenderFileList()
             {
                 m_editFileName->m_color = 0xDCDCDC;
             }
-            m_editFileName->m_rect = rc;
+            m_editFileName->m_rect = rect;
             m_editFileName->SetText(m_files[index].name);
             m_editFileName->m_color = oldFileNameColor;
             if (strlen(m_files[index].description) != 0)
             {
-                rc = m_fileTextRect;
-                OffsetRect(&rc, x, y);
-                m_editFileText->m_rect = rc;
+                rect = m_fileTextRect;
+                OffsetRect(&rect, x, y);
+                m_editFileText->m_rect = rect;
                 m_editFileText->SetText(m_files[index].description);
             }
             m_editFileText->m_color = oldFileTextColor;
@@ -615,14 +615,14 @@ void __fastcall SaveGameFilesNotify(CEdit *panel, SaveGameWindow *window)
 void __fastcall SaveGameDescNotify(CEdit *panel, SaveGameWindow *window)
 {
     char Destination[256];
-    RECT rc;
+    RECT rect;
     window->m_redraw = 1;
-    rc = panel->m_rect;
-    rc.left -= 7;
-    rc.top -= 7;
-    rc.right += 7;
-    rc.bottom += 7;
-    DrawImageClippedToSurface(window->m_screenSurface, window->m_backgroundSurface, &rc, 0, 0, 0);
+    rect = panel->m_rect;
+    rect.left -= 7;
+    rect.top -= 7;
+    rect.right += 7;
+    rect.bottom += 7;
+    DrawImageClippedToSurface(window->m_screenSurface, window->m_backgroundSurface, &rect, 0, 0, 0);
 
     int centerY = panel->m_rect.top + (panel->m_rect.bottom - panel->m_rect.top) / 2;
     for (int line = panel->m_topLine; line <= panel->m_topLine; ++line)

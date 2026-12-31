@@ -151,10 +151,10 @@ void WS_BUTTON::SetText()
 
 long WS_BUTTON::Execute(dword delta)
 {
-    POINT pt;
-    GetCursorPos(&pt);
+    POINT point;
+    GetCursorPos(&point);
 
-    if (!m_rect.IsInside(pt.x, pt.y))
+    if (!m_rect.IsInside(point.x, point.y))
         return 0;
 
     if (!m_handle)
@@ -241,8 +241,8 @@ long WS_BUTTON::Realize(dword a, long b)
 long WS_BUTTON::ProcessMessage(dword msg, dword a, dword b)
 {
 
-    POINT pt;
-    GetCursorPos(&pt);
+    POINT point;
+    GetCursorPos(&point);
 
     if (!m_ready)
         return 0;
@@ -255,7 +255,7 @@ long WS_BUTTON::ProcessMessage(dword msg, dword a, dword b)
             if (m_state == 3)
                 return 0;
 
-            dword inside = m_rect.IsInside(pt.x, pt.y);
+            dword inside = m_rect.IsInside(point.x, point.y);
 
             if (inside && m_handle)
                 (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, MSG_XWINDOWS_NOTIFY_ACTION, m_target, m_id, "ll",
@@ -272,7 +272,7 @@ long WS_BUTTON::ProcessMessage(dword msg, dword a, dword b)
             if (m_state == 3)
                 return 0;
 
-            if (!m_rect.IsInside(pt.x, pt.y))
+            if (!m_rect.IsInside(point.x, point.y))
                 return 0;
 
             m_repeatDelay = -300;
@@ -291,7 +291,7 @@ long WS_BUTTON::ProcessMessage(dword msg, dword a, dword b)
             if (m_state == 3)
                 return 0;
 
-            dword inside = m_rect.IsInside(pt.x, pt.y);
+            dword inside = m_rect.IsInside(point.x, point.y);
 
             if (m_repeatStep)
                 inside = (inside ? 1 : 0) + 1;
@@ -324,11 +324,11 @@ long WS_BUTTON::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_STRING:
         {
-            long len = (long)cursor.PeekWord();
+            long length = (long)cursor.PeekWord();
             cursor.SkipWords(1);
 
-            strncpy(m_data, cursor.PeekText(), len);
-            m_data[len] = 0;
+            strncpy(m_data, cursor.PeekText(), length);
+            m_data[length] = 0;
             break;
         }
 
@@ -353,14 +353,14 @@ long WS_BUTTON::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_TEXT:
         {
-            long len = (long)cursor.PeekWord();
+            long length = (long)cursor.PeekWord();
             cursor.SkipWords(1);
 
-            if (len >= (long)sizeof(text))
-                len = (long)sizeof(text) - 1;
+            if (length >= (long)sizeof(text))
+                length = (long)sizeof(text) - 1;
 
             memset(text, 0, sizeof(text));
-            memcpy(text, cursor.PeekText(), len);
+            memcpy(text, cursor.PeekText(), length);
 
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_bg, m_id, "s", strlen(text) + 1, text);
 

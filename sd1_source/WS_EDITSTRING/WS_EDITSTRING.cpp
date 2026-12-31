@@ -219,14 +219,14 @@ long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_TEXT:
         {
-            long len = cursor.PeekWord();
+            long length = cursor.PeekWord();
             cursor.SkipWords(1);
 
-            if (len >= (long)sizeof(eventText))
-                len = (long)sizeof(eventText) - 1;
+            if (length >= (long)sizeof(eventText))
+                length = (long)sizeof(eventText) - 1;
 
             memset(eventText, 0, sizeof(eventText));
-            memcpy(eventText, cursor.PeekText(), len);
+            memcpy(eventText, cursor.PeekText(), length);
 
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, (dword)m_bg, m_id, "s", strlen(eventText) + 1,
                                           eventText);
@@ -248,11 +248,11 @@ long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_STRING:
         {
-            long len = (long)cursor.PeekWord();
+            long length = (long)cursor.PeekWord();
             cursor.SkipWords(1);
 
-            strncpy(m_text, cursor.PeekText(), len);
-            m_text[len] = 0;
+            strncpy(m_text, cursor.PeekText(), length);
+            m_text[length] = 0;
 
             m_cursor = 0;
             m_scroll = 0;
@@ -344,12 +344,12 @@ void WS_EDITSTRING::InsertChar(dword ch)
         m_cursor = 0;
     }
 
-    long len = (long)strlen(m_text);
+    long length = (long)strlen(m_text);
 
-    if (len >= m_limit - 1)
+    if (length >= m_limit - 1)
         return;
 
-    if (m_cursor != len)
+    if (m_cursor != length)
     {
         if (m_cursor < (long)sizeof(m_text) - 1)
         {
@@ -361,8 +361,8 @@ void WS_EDITSTRING::InsertChar(dword ch)
     }
     else
     {
-        m_text[len] = (char)ch;
-        m_text[len + 1] = 0;
+        m_text[length] = (char)ch;
+        m_text[length + 1] = 0;
     }
 
     ++m_cursor;
@@ -382,12 +382,12 @@ void WS_EDITSTRING::KeyPress(dword key)
                 m_allSelected = 0;
             }
 
-            long len = (long)strlen(m_text);
+            long length = (long)strlen(m_text);
 
-            if (len <= 0)
+            if (length <= 0)
                 return;
 
-            if (m_cursor >= len)
+            if (m_cursor >= length)
                 return;
 
             memcpy(m_text + m_cursor, m_text + m_cursor + 1, sizeof(m_text) - 2 - m_cursor);
@@ -448,21 +448,21 @@ void WS_EDITSTRING::KeyPress(dword key)
                 m_cursor = 0;
             }
 
-            long len = (long)strlen(m_text);
+            long length = (long)strlen(m_text);
 
-            if (len < 0)
+            if (length < 0)
                 return;
 
             if (m_cursor <= 0)
                 return;
 
-            if (m_cursor != len)
+            if (m_cursor != length)
             {
                 memcpy(m_text + m_cursor - 1, m_text + m_cursor, sizeof(m_text) - 1 - m_cursor);
             }
             else
             {
-                m_text[len - 1] = 0;
+                m_text[length - 1] = 0;
             }
 
             --m_cursor;

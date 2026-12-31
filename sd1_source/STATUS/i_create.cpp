@@ -220,7 +220,7 @@ CEdit *__fastcall STATUS_CreateEdit(const char *app, const char *key, int surfac
     int offsetX;
     int offsetY;
     float scale;
-    RECT rc;
+    RECT rect;
     RECT typeRect;
     char token[256];
     char fontName[256];
@@ -261,7 +261,7 @@ CEdit *__fastcall STATUS_CreateEdit(const char *app, const char *key, int surfac
         STATUS_CutToken(mark, token, "\"");
         sscanf(token, "%d", &dxValue);
         scale = alreadyScaled ? g_scaleXBase : g_oneFloat;
-        rc.right = (int)(dxValue * scale);
+        rect.right = (int)(dxValue * scale);
     }
     mark = FindMarker(value, "dy:");
     if (mark)
@@ -269,7 +269,7 @@ CEdit *__fastcall STATUS_CreateEdit(const char *app, const char *key, int surfac
         STATUS_CutToken(mark, token, "\"");
         sscanf(token, "%d", &dyValue);
         scale = alreadyScaled ? g_scaleYBase : g_oneFloat;
-        rc.bottom = (int)(dyValue * scale);
+        rect.bottom = (int)(dyValue * scale);
     }
     mark = FindMarker(value, "rgb:\"");
     if (mark)
@@ -285,16 +285,16 @@ CEdit *__fastcall STATUS_CreateEdit(const char *app, const char *key, int surfac
         sscanf(mark, "%d,%d,%d", &blue, &green, &red);
         altColor = (blue & 0xFF) | ((green & 0xFF) << 8) | ((red & 0xFF) << 16);
     }
-    rc.left = 0;
-    rc.top = 0;
-    STATUS_ParseRect(value, &rc, &offsetX, &offsetY);
-    OffsetRect(&rc, offsetX, offsetY);
+    rect.left = 0;
+    rect.top = 0;
+    STATUS_ParseRect(value, &rect, &offsetX, &offsetY);
+    OffsetRect(&rect, offsetX, offsetY);
     if (typeIndex >= 0)
         g_api2d->GetSpriteRect(g_typeImages[typeIndex][0], &typeRect);
     if (hasShadow)
-        BlitImageRect(surface, g_textureTrans, &rc, 1);
+        BlitImageRect(surface, g_textureTrans, &rect, 1);
     CEdit *edit =
-        wrapper->CreateTextPanel(id, &rc, g_uiFont, fontName, fontSize, surface, (UI_NOTIFY)callback, (dword)thisArg);
+        wrapper->CreateTextPanel(id, &rect, g_uiFont, fontName, fontSize, surface, (UI_NOTIFY)callback, (dword)thisArg);
     edit->m_color = textColor;
     edit->m_shadowColor = altColor;
     return edit;

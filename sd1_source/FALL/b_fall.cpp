@@ -125,32 +125,35 @@ long FALL::Execute(dword delta)
     {
         CVECTOR accel = CVECTOR(0.0f, 0.0f, 0.0f);
         CVECTOR torque = CVECTOR(0.0f, 0.0f, 0.0f);
-        CVECTOR pt;
+        CVECTOR samplePoint;
 
         for (int i = 0; i < 4; ++i)
         {
-            pt.x = (float)i * m_boundsB.x * 0.6666667f - m_boundsB.x;
+            samplePoint.x = (float)i * m_boundsB.x * 0.6666667f - m_boundsB.x;
 
             for (int j = 0; j < 4; ++j)
             {
-                pt.z = (float)j * m_boundsB.z * 0.6666667f - m_boundsB.z;
+                samplePoint.z = (float)j * m_boundsB.z * 0.6666667f - m_boundsB.z;
 
                 for (int k = 0; k < 4; ++k)
                 {
-                    pt.y = (float)k * m_boundsB.y * 0.6666667f - m_boundsB.y;
+                    samplePoint.y = (float)k * m_boundsB.y * 0.6666667f - m_boundsB.y;
 
                     CVECTOR own;
-                    own.x = pt.x * m_matrix.m[0] + pt.y * m_matrix.m[4] + pt.z * m_matrix.m[8] + m_matrix.m[12];
-                    own.y = pt.y * m_matrix.m[5] + pt.z * m_matrix.m[9] + pt.x * m_matrix.m[1] + m_matrix.m[13];
-                    own.z = pt.x * m_matrix.m[2] + pt.y * m_matrix.m[6] + pt.z * m_matrix.m[10] + m_matrix.m[14];
+                    own.x = samplePoint.x * m_matrix.m[0] + samplePoint.y * m_matrix.m[4]
+                            + samplePoint.z * m_matrix.m[8] + m_matrix.m[12];
+                    own.y = samplePoint.y * m_matrix.m[5] + samplePoint.z * m_matrix.m[9]
+                            + samplePoint.x * m_matrix.m[1] + m_matrix.m[13];
+                    own.z = samplePoint.x * m_matrix.m[2] + samplePoint.y * m_matrix.m[6]
+                            + samplePoint.z * m_matrix.m[10] + m_matrix.m[14];
 
                     CVECTOR other;
-                    other.x = pt.y * obj->m_matrix.m[4] + pt.z * obj->m_matrix.m[8] + pt.x * obj->m_matrix.m[0]
-                              + obj->m_matrix.m[12];
-                    other.y = pt.x * obj->m_matrix.m[1] + pt.y * obj->m_matrix.m[5] + pt.z * obj->m_matrix.m[9]
-                              + obj->m_matrix.m[13];
-                    other.z = pt.y * obj->m_matrix.m[6] + pt.z * obj->m_matrix.m[10] + pt.x * obj->m_matrix.m[2]
-                              + obj->m_matrix.m[14];
+                    other.x = samplePoint.y * obj->m_matrix.m[4] + samplePoint.z * obj->m_matrix.m[8]
+                              + samplePoint.x * obj->m_matrix.m[0] + obj->m_matrix.m[12];
+                    other.y = samplePoint.x * obj->m_matrix.m[1] + samplePoint.y * obj->m_matrix.m[5]
+                              + samplePoint.z * obj->m_matrix.m[9] + obj->m_matrix.m[13];
+                    other.z = samplePoint.y * obj->m_matrix.m[6] + samplePoint.z * obj->m_matrix.m[10]
+                              + samplePoint.x * obj->m_matrix.m[2] + obj->m_matrix.m[14];
 
                     if (own.y - sea->WaveHeight(own.x, own.z) < 0.0f)
                     {
@@ -159,22 +162,22 @@ long FALL::Execute(dword delta)
 
                         float extentLength = (float)sqrt(m_boundsB.x * m_boundsB.x + m_boundsB.y * m_boundsB.y
                                                          + m_boundsB.z * m_boundsB.z);
-                        torque +=
-                            Cross(pt, CVECTOR(m_matrix.m[1] / m_mass, m_matrix.m[5] / m_mass, m_matrix.m[9] / m_mass))
-                            * 10.0f / extentLength;
+                        torque += Cross(samplePoint,
+                                        CVECTOR(m_matrix.m[1] / m_mass, m_matrix.m[5] / m_mass, m_matrix.m[9] / m_mass))
+                                  * 10.0f / extentLength;
 
                         CVECTOR diff = other - own;
                         CVECTOR local;
                         local.x = diff.y * m_matrix.m[1] + diff.z * m_matrix.m[2] + diff.x * m_matrix.m[0];
                         local.y = diff.x * m_matrix.m[4] + diff.y * m_matrix.m[5] + diff.z * m_matrix.m[6];
                         local.z = diff.x * m_matrix.m[8] + diff.y * m_matrix.m[9] + diff.z * m_matrix.m[10];
-                        torque += Cross(pt, local) * 30.0f / (~m_boundsB);
+                        torque += Cross(samplePoint, local) * 30.0f / (~m_boundsB);
                         torque -= m_angularVelocity * 5.0f;
                     }
                     accel.y -= 1.0f;
 
                     CVECTOR upAxis = CVECTOR(m_matrix.m[1], m_matrix.m[5], m_matrix.m[9]);
-                    torque += Cross(pt, -upAxis) * 10.0f
+                    torque += Cross(samplePoint, -upAxis) * 10.0f
                               / (float)sqrt(m_boundsB.x * m_boundsB.x + m_boundsB.y * m_boundsB.y
                                             + m_boundsB.z * m_boundsB.z);
                 }

@@ -97,9 +97,9 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
             totalWidth = 0.0f;
             for (int wi = 0; wi < wordCount; ++wi)
             {
-                size_t len = wordLength[wi];
-                strncpy(word, wordStart[wi], len);
-                word[len] = 0;
+                size_t length = wordLength[wi];
+                strncpy(word, wordStart[wi], length);
+                word[length] = 0;
                 int y = top + offset + edit->m_lineHeight * (lineIndex - edit->m_topLine);
                 int x = (int)((double)edit->m_rect.left + totalWidth);
                 STATUS_DrawText(g_uiFont, edit->m_fontName, edit->m_fontSize, panel->m_canvasSurface, x, y, 0, 1,

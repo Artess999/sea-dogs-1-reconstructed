@@ -17,7 +17,7 @@ ICON_HP::ICON_HP()
     m_healthChecks = 0;
 }
 
-int ICON_HP::Setup(int texture, RECT rc, RECT texRect, SERVICE *service)
+int ICON_HP::Setup(int texture, RECT rect, RECT texRect, SERVICE *service)
 {
     m_service = service;
     if (!service)
@@ -25,7 +25,7 @@ int ICON_HP::Setup(int texture, RECT rc, RECT texRect, SERVICE *service)
 
     m_texNormal = service->LoadTextureResource((dword) "icons\\ship_status.tf");
     m_texDisabled = m_service->LoadTextureResource((dword) "icons\\ship_status_l.tf");
-    m_rect = rc;
+    m_rect = rect;
 
     memset(&m_faces[0], 0, sizeof(m_faces[0]) * 6);
     for (int i = 0; i < 6; ++i)
@@ -94,9 +94,9 @@ int ICON_HP::Setup(int texture, RECT rc, RECT texRect, SERVICE *service)
     return 1;
 }
 
-int ICON_HP::SetupEx(PLAYER *ship, int texture, RECT rc, SERVICE *service, RECT texRect, RECT srcRect)
+int ICON_HP::SetupEx(PLAYER *ship, int texture, RECT rect, SERVICE *service, RECT texRect, RECT srcRect)
 {
-    if (!Setup(texture, rc, texRect, service))
+    if (!Setup(texture, rect, texRect, service))
         return 0;
 
     m_owner = ship;
@@ -125,12 +125,12 @@ int ICON_HP::SetupEx(PLAYER *ship, int texture, RECT rc, SERVICE *service, RECT 
     return 1;
 }
 
-void ICON_HP::SetRect(const RECT *rc)
+void ICON_HP::SetRect(const RECT *rect)
 {
     if (!m_owner)
         return;
 
-    m_rect = *rc;
+    m_rect = *rect;
 
     m_faces[0].x = (float)m_rect.left;
     m_faces[0].y = (float)m_rect.top;

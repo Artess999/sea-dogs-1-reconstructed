@@ -1612,8 +1612,8 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             {
                 CVECTOR pos = src->pos;
                 CVECTOR dir = MakeVec(pos.x - cam.x, 0.0f, pos.z - cam.z);
-                float len = (float)sqrt(dir.z * dir.z + dir.y * dir.y + dir.x * dir.x);
-                CVECTOR scaled = dir / len * 10000.0f;
+                float length = (float)sqrt(dir.z * dir.z + dir.y * dir.y + dir.x * dir.x);
+                CVECTOR scaled = dir / length * 10000.0f;
                 dst->pos = MakeVec(scaled.x + cam.x, scaled.y + pos.y, scaled.z + cam.z);
                 dst->normal = MakeVec(0.0f, 1.0f, 0.0f);
                 ++src;
@@ -1653,8 +1653,8 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             {
                 CVECTOR pos = src->pos;
                 CVECTOR dir = MakeVec(pos.x - cam.x, 0.0f, pos.z - cam.z);
-                float len = (float)sqrt(dir.x * dir.x + dir.z * dir.z + dir.y * dir.y);
-                CVECTOR scaled = dir / len * 10000.0f;
+                float length = (float)sqrt(dir.x * dir.x + dir.z * dir.z + dir.y * dir.y);
+                CVECTOR scaled = dir / length * 10000.0f;
                 dst->pos = MakeVec(scaled.x + cam.x, scaled.y + pos.y, scaled.z + cam.z);
                 dst->normal = MakeVec(0.0f, 1.0f, 0.0f);
                 ++dst;
@@ -1699,8 +1699,8 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             {
                 CVECTOR pos = src->pos;
                 CVECTOR dir = MakeVec(pos.x - cam.x, 0.0f, pos.z - cam.z);
-                float len = (float)sqrt(dir.x * dir.x + dir.z * dir.z + dir.y * dir.y);
-                CVECTOR scaled = dir / len * 10000.0f;
+                float length = (float)sqrt(dir.x * dir.x + dir.z * dir.z + dir.y * dir.y);
+                CVECTOR scaled = dir / length * 10000.0f;
                 dst->pos = MakeVec(scaled.x + cam.x, scaled.y + pos.y, scaled.z + cam.z);
                 dst->normal = MakeVec(0.0f, 1.0f, 0.0f);
                 ++dst;
@@ -1746,8 +1746,8 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             {
                 CVECTOR pos = src->pos;
                 CVECTOR dir = MakeVec(pos.x - cam.x, 0.0f, pos.z - cam.z);
-                float len = (float)sqrt(dir.x * dir.x + dir.z * dir.z + dir.y * dir.y);
-                CVECTOR scaled = dir / len * 10000.0f;
+                float length = (float)sqrt(dir.x * dir.x + dir.z * dir.z + dir.y * dir.y);
+                CVECTOR scaled = dir / length * 10000.0f;
                 dst->pos = MakeVec(scaled.x + cam.x, scaled.y + pos.y, scaled.z + cam.z);
                 dst->normal = MakeVec(0.0f, 1.0f, 0.0f);
                 ++dst;

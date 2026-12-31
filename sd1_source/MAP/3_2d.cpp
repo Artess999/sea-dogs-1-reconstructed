@@ -32,12 +32,12 @@ void UI_2D::SetViewport(int x, int y)
     m_viewportY = y;
 }
 
-CButton *UI_2D::CreateButton(int id, RECT *rc, int state, int flags, UI_NOTIFY callback, dword user)
+CButton *UI_2D::CreateButton(int id, RECT *rect, int state, int flags, UI_NOTIFY callback, dword user)
 {
     CButton *button = new CButton((API2D *)m_owner);
     if (!button)
         return 0;
-    if (!button->Setup((dword)id, rc, (dword)state, (dword)flags, callback, user))
+    if (!button->Setup((dword)id, rect, (dword)state, (dword)flags, callback, user))
     {
         static_cast<CControl *>(button)->~CControl();
         operator delete(button);
@@ -49,14 +49,14 @@ CButton *UI_2D::CreateButton(int id, RECT *rc, int state, int flags, UI_NOTIFY c
     return button;
 }
 
-CEdit *UI_2D::CreateTextPanel(int id, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
+CEdit *UI_2D::CreateTextPanel(int id, RECT *rect, FONT *font, const char *fontName, int fontSize, int surface,
                               UI_NOTIFY callback, dword user)
 {
     CEdit *panel = new CEdit;
     if (!panel)
         return 0;
     panel->m_font = font;
-    if (!panel->Setup((dword)id, rc, fontName, fontSize, (dword)surface, callback, user))
+    if (!panel->Setup((dword)id, rect, fontName, fontSize, (dword)surface, callback, user))
     {
         static_cast<CControl *>(panel)->~CControl();
         operator delete(panel);
@@ -68,13 +68,13 @@ CEdit *UI_2D::CreateTextPanel(int id, RECT *rc, FONT *font, const char *fontName
     return panel;
 }
 
-CScrollBar *UI_2D::CreateEditBox(int id, RECT *rc, int pageSize, UI_NOTIFY callback, dword user)
+CScrollBar *UI_2D::CreateEditBox(int id, RECT *rect, int pageSize, UI_NOTIFY callback, dword user)
 {
     CScrollBar *scroll = new CScrollBar;
     if (!scroll)
         return 0;
     scroll->m_flags |= 0x10;
-    if (!scroll->Setup(id, rc, pageSize, callback, user))
+    if (!scroll->Setup(id, rect, pageSize, callback, user))
     {
         scroll->Reset();
         operator delete(scroll);
@@ -179,9 +179,9 @@ int UI_2D::Reset()
 
 int UI_2D::SetModal(int mode)
 {
-    POINT pt;
-    pt.x = 3000;
-    pt.y = 3000;
+    POINT point;
+    point.x = 3000;
+    point.y = 3000;
     if (mode == 0 && m_modal == 1)
     {
         m_modal = 0;
@@ -206,10 +206,10 @@ int UI_2D::SetModal(int mode)
         }
     }
     m_modal = mode;
-    return ProcessEvent(&pt, 512, 3000, 3000);
+    return ProcessEvent(&point, 512, 3000, 3000);
 }
 
-int UI_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
+int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
 {
     if (m_widgetCount <= 0)
         return 1;
@@ -217,8 +217,8 @@ int UI_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
         return 1;
 
     POINT localPt;
-    localPt.x = pt->x;
-    localPt.y = pt->y;
+    localPt.x = point->x;
+    localPt.y = point->y;
     localPt.x -= m_viewportX;
     localPt.y -= m_viewportY;
 

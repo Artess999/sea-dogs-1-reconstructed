@@ -95,8 +95,8 @@ static inline float VectorLength(const CVECTOR &v)
 
 static inline CVECTOR NormalizeVector(const CVECTOR &v)
 {
-    float len = CVECTOR::GetLength(v);
-    return CVECTOR(v.x / len, v.y / len, v.z / len);
+    float length = CVECTOR::GetLength(v);
+    return CVECTOR(v.x / length, v.y / length, v.z / length);
 }
 
 long Camera::Execute(dword time)

@@ -10,11 +10,11 @@
 
 FONT::FONT(VAPI *api, API2D *)
 {
-    RECT rc;
-    rc.left = 0;
-    rc.top = 0;
-    rc.right = 5;
-    rc.bottom = 5;
+    RECT rect;
+    rect.left = 0;
+    rect.top = 0;
+    rect.right = 5;
+    rect.bottom = 5;
 
     m_api = api;
     m_api2d = reinterpret_cast<API2D *>(m_api->GetService(m_api->GetLayerId(), 1));
@@ -23,7 +23,7 @@ FONT::FONT(VAPI *api, API2D *)
         m_path = new LOCALIZED_PATH("fonts.ini", "RESOURCE\\INI\\", g_fontLanguage);
         m_tail.m_fontCount = 0;
         m_scale = 1.0f;
-        m_surface = m_api2d->CreateSprite(&rc);
+        m_surface = m_api2d->CreateSprite(&rect);
         m_hdc = m_api2d->GetSpriteDC(m_surface);
         SetMapMode(m_hdc, MM_TEXT);
         unk_18 = 0x74;
@@ -336,7 +336,7 @@ LONG __cdecl MenuDrawText(FONT *font, char *face, int size, int surface, int x, 
     int yPositioned;
     HGDIOBJ oldFont;
     RECT textRect;
-    RECT rc;
+    RECT rect;
     RECT scaledTextRect;
     int alignRight;
     int workSurface;
@@ -367,7 +367,7 @@ LONG __cdecl MenuDrawText(FONT *font, char *face, int size, int surface, int x, 
         {
             workSurface = (int)font->m_api2d->CreateSprite(&textRect);
             scaledTextRect = textRect;
-            rc = textRect;
+            rect = textRect;
             scaledTextRect.right = scaledTextRect.right - scaledTextRect.left;
             scaledTextRect.left = 0;
             scaledTextRect.bottom = scaledTextRect.bottom - scaledTextRect.top;
@@ -382,32 +382,32 @@ LONG __cdecl MenuDrawText(FONT *font, char *face, int size, int surface, int x, 
                     alignCenterX = flags & 1;
                     if ((flags & 1) != 0)
                     {
-                        OffsetRect(&rc, (LONG)(x - textRect.right * 0.5f), 0);
+                        OffsetRect(&rect, (LONG)(x - textRect.right * 0.5f), 0);
                         xPositioned = 1;
                     }
                     alignCenterY = flags & 4;
                     if ((flags & 4) != 0)
                     {
-                        OffsetRect(&rc, 0, (LONG)(y - textRect.bottom * 0.5f));
+                        OffsetRect(&rect, 0, (LONG)(y - textRect.bottom * 0.5f));
                         yPositioned = 1;
                     }
                     alignRight = flags & 2;
                     if ((flags & 2) != 0)
                     {
-                        OffsetRect(&rc, x - textRect.right, 0);
+                        OffsetRect(&rect, x - textRect.right, 0);
                         xPositioned = 1;
                     }
                     alignBottom = flags & 8;
                     if ((flags & 8) != 0)
                     {
-                        OffsetRect(&rc, 0, y - textRect.bottom);
+                        OffsetRect(&rect, 0, y - textRect.bottom);
                         yPositioned = 1;
                     }
                     if (!xPositioned)
-                        OffsetRect(&rc, x, 0);
+                        OffsetRect(&rect, x, 0);
                     if (!yPositioned)
-                        OffsetRect(&rc, 0, y);
-                    font->m_api2d->DrawSpriteBlend(0, drawSurface, surface, &scaledTextRect, &rc, 0);
+                        OffsetRect(&rect, 0, y);
+                    font->m_api2d->DrawSpriteBlend(0, drawSurface, surface, &scaledTextRect, &rect, 0);
                     hdc = font->m_api2d->GetSpriteDC(drawSurface);
                     SetBkMode(hdc, 1);
                     SetTextColor(hdc, color);

@@ -495,13 +495,13 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   reference reserves five entries), a separate `styleFlags` local where the
   reference masks the `style` argument in place, explicit `(double)` casts in
   the `dx`/`dy` scaling expressions (producing `fimul` instead of the reference
-  `fild`/`fmul`/`fstp` sequence), an inverted caption branch layout, `rc.left`
-  before `rc.top`, and explicit `surfacePtr`/`colorPtr` pointer loops where the
+  `fild`/`fmul`/`fstp` sequence), an inverted caption branch layout, `rect.left`
+  before `rect.top`, and explicit `surfacePtr`/`colorPtr` pointer loops where the
   reference uses the shared index-loop form.
 - Aligning the function with the already-exact RANSACK
   `RansackCreateButton` shapes (five-entry color array, in-place `style` mask,
   plain `dxValue * scale` / `dyValue * scale`, `strlen(...) > 1` caption
-  branch, `rc.top` before `rc.left`, `rc.bottom = rc.bottom + 1` before the
+  branch, `rect.top` before `rect.left`, `rect.bottom = rect.bottom + 1` before the
   `localRect` copies, `for (count = 0; count < 4; ++count)` loop using
   `formatDesc->surfaces[count]`/`colors[count]`, and the cast-to-`int` suffix
   loop condition) restored the reference instruction sequence.
@@ -1227,7 +1227,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `?HandleKey@TWN_TEXTPANEL@@QAEXH@Z`.
 - The reference switch block order is 46, 37, 39, 13, 35/36/38/40, 8, default;
   the early paths use `break`/`return;` rather than returning through a shared
-  result variable. Case 8 checks `if (result != len)` before the `memcpy` so the
+  result variable. Case 8 checks `if (result != length)` before the `memcpy` so the
   copy is the fall-through path and the single-byte terminator store is the
   branch; its cursor tail is `result = m_cursor - 1; m_cursor = result;
   m_redraw = 1;` (this prevents the cross-jump merge with case 37).
@@ -1903,7 +1903,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `m_dragTimer` by `delta` and calls `SelectItem(m_dragTarget)` while a drag is
   pending, enables the description scroll buttons from `m_editDesc`'s
   `m_topLine` / `m_visibleLines` / `m_lineCount`, forwards
-  `ProcessEvent(&pt, 0x113, delta, 0)` through `m_ui2d`, and returns 1.
+  `ProcessEvent(&point, 0x113, delta, 0)` through `m_ui2d`, and returns 1.
 - Source-shape fixes that closed the row:
   - Removed the cached `TWN_TEXTPANEL *desc` local and accessed `m_editDesc`
     directly in both `SetEnabledState` calls. This makes VC6 reload
@@ -1980,11 +1980,11 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   then draws `cargo[row] - delta` and `stock[row] + delta` at `fontSize + 2`.
 - Source-shape fixes that closed the row: the reference has three
   16-byte RECT locals (`sourceRect` at -0x10, `sizeRect` at -0x20 and
-  `rc` at -0x30). `sizeRect` is the `{0, 0, width, height}` text-cell
-  rectangle, and `rc` is a copy of it (`RECT rc = sizeRect;`) before each
+  `rect` at -0x30). `sizeRect` is the `{0, 0, width, height}` text-cell
+  rectangle, and `rect` is a copy of it (`RECT rect = sizeRect;`) before each
   `OffsetRect`; VC6 keeps only `sizeRect.right`/`.bottom` live and emits
   the reference reloads from those slots, while the old per-field
-  `rc.left = 0; rc.top = 0; ...` form hoisted the zero constant into
+  `rect.left = 0; rect.top = 0; ...` form hoisted the zero constant into
   `edi` across both calls and shifted the codegen. Passing `row * height`
   and `fontSize + 2` directly in the `TWN_DrawText` calls (same form as
   `BuildGoodsOverlay`) restores the `ebp`/`ebx` callee-saved pair and the
@@ -1996,7 +1996,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: decorated symbol `?DrawRowAdjust@TWN_TRADE@@QAEXHH@Z`
   confirms `void __thiscall TWN_TRADE::DrawRowAdjust(int, int)`; no
   reference TOWN DLL string mentions `DrawRowAdjust` or its locals, so the
-  semantic names (`row`, `delta`, `sizeRect`, `rc`, `sourceRect`) are
+  semantic names (`row`, `delta`, `sizeRect`, `rect`, `sourceRect`) are
   retained.
 
 ## `TWN_ClipRects` exact match (2026-12-25)
@@ -2369,7 +2369,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
     order `WM_LBUTTONDOWN`, `WM_LBUTTONUP`, `WM_RBUTTONDOWN`, `WM_MOUSEMOVE`,
     `WM_TIMER`, `WM_CHAR`, `WM_PAINT`, `WM_KEYDOWN` plus `default`, producing
     the reference unsigned `ja` dispatch tree and reverse body layout.
-  - `p.x`/`p.y` are formed by copying `pt` first and then subtracting the
+  - `p.x`/`p.y` are formed by copying `point` first and then subtracting the
     viewport, restoring the reference `mov ecx,[eax]; mov edx,[eax+4];
     mov ebp,[esi+824h]` load order.
   - `WM_LBUTTONUP` tests the inactive (`m_active < 0`) loop first, keeping the
@@ -2390,7 +2390,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: decorated symbol
   `?ProcessEvent@TWN_2D@@QAEHPAUtagPOINT@@HHH@Z` confirms
   `int __thiscall TWN_2D::ProcessEvent(POINT *, int, int, int)`; no reference
-  TOWN DLL string mentions `ProcessEvent`, `pt`, `event`, `wParam`, `lParam`
+  TOWN DLL string mentions `ProcessEvent`, `point`, `event`, `wParam`, `lParam`
   or `m_drawPos`, so the canonical method name and semantic names are retained.
 
 ## `TOWN::Realize` exact match (2026-12-26)

@@ -431,9 +431,9 @@ void SERVER::SetupCursor(dword mode, POINT *pos)
     {
         if (pos)
         {
-            POINT pt = *pos;
-            m_cursorPos = pt;
-            m_cursorSaved = pt;
+            POINT point = *pos;
+            m_cursorPos = point;
+            m_cursorSaved = point;
             SetCursorPos(m_cursorPos.x, m_cursorPos.y);
             m_eventCount = 0;
             return;

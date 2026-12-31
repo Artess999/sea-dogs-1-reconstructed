@@ -222,25 +222,25 @@ long FAKELS_GROUP::Execute(dword delta)
                                                                              m_model, m_pointFrames[i]);
                 float *matrix = group->m_matrix.m;
                 float *scale = vertexData;
-                CVECTOR pt;
+                CVECTOR point;
 
                 float x = matrix[4] * scale[1];
                 x = x + matrix[8] * scale[2];
                 x = x + matrix[0] * scale[0];
-                pt.x = x + matrix[12];
+                point.x = x + matrix[12];
 
                 float y = matrix[5] * scale[1];
                 y = y + matrix[1] * scale[0];
                 y = y + matrix[9] * scale[2];
                 y = y + matrix[13];
-                pt.y = y + m_verticalOffset * 0.5f;
+                point.y = y + m_verticalOffset * 0.5f;
 
                 float z = matrix[6] * scale[1];
                 z = z + matrix[2] * scale[0];
                 z = z + matrix[10] * scale[2];
-                pt.z = z + matrix[14];
+                point.z = z + matrix[14];
 
-                m_points[i] = pt;
+                m_points[i] = point;
 
                 RENDER_NODE *node = (RENDER_NODE *)m_renderer->GetLight(m_handles[i]);
                 node->pos = m_points[i];

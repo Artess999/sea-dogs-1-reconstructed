@@ -69,16 +69,16 @@ dword STATUS_UI_MANAGER::Realize()
 {
     if (m_count <= 0)
         return 1;
-    POINT pt;
-    GetCursorPoint(&pt);
+    POINT point;
+    GetCursorPoint(&point);
     int hovered = -1;
     int i;
     for (i = 0; i < m_count; ++i)
     {
         UI_PANEL *widget = m_widgets[i];
-        RECT rc = widget->m_screenRect;
-        OffsetRect(&rc, widget->m_offsetX, widget->m_offsetY);
-        if (PtInRect(&rc, pt))
+        RECT rect = widget->m_screenRect;
+        OffsetRect(&rect, widget->m_offsetX, widget->m_offsetY);
+        if (PtInRect(&rect, point))
         {
             hovered = i;
             break;
@@ -100,8 +100,8 @@ dword STATUS_UI_MANAGER::Execute(dword delta)
 {
     if (m_count <= 0)
         return 1;
-    POINT pt;
-    GetCursorPoint(&pt);
+    POINT point;
+    GetCursorPoint(&point);
     int hit = 0;
     for (;;)
     {
@@ -110,9 +110,9 @@ dword STATUS_UI_MANAGER::Execute(dword delta)
             hit = -1;
             break;
         }
-        RECT rc = m_widgets[hit]->m_screenRect;
-        OffsetRect(&rc, m_widgets[hit]->m_offsetX, m_widgets[hit]->m_offsetY);
-        if (PtInRect(&rc, pt) || m_widgets[hit]->m_modal)
+        RECT rect = m_widgets[hit]->m_screenRect;
+        OffsetRect(&rect, m_widgets[hit]->m_offsetX, m_widgets[hit]->m_offsetY);
+        if (PtInRect(&rect, point) || m_widgets[hit]->m_modal)
             break;
         ++hit;
     }
@@ -164,8 +164,8 @@ dword STATUS_UI_MANAGER::Dispatch(dword iMsg, dword wParam, dword lParam)
         return 1;
     if (iMsg == WM_LBUTTONDOWN)
         m_prevHover = -1;
-    POINT pt;
-    GetCursorPoint(&pt);
+    POINT point;
+    GetCursorPoint(&point);
     int i = 0;
     int index;
     for (;;)
@@ -176,9 +176,9 @@ dword STATUS_UI_MANAGER::Dispatch(dword iMsg, dword wParam, dword lParam)
             break;
         }
         UI_PANEL *w = m_widgets[i];
-        RECT rc = w->m_screenRect;
-        OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-        if (PtInRect(&rc, pt) || m_widgets[i]->m_modal)
+        RECT rect = w->m_screenRect;
+        OffsetRect(&rect, w->m_offsetX, w->m_offsetY);
+        if (PtInRect(&rect, point) || m_widgets[i]->m_modal)
         {
             index = i;
             break;
@@ -197,7 +197,7 @@ dword STATUS_UI_MANAGER::Dispatch(dword iMsg, dword wParam, dword lParam)
     {
         case WM_LBUTTONDOWN:
         {
-            GetCursorPoint(&pt);
+            GetCursorPoint(&point);
             index = 0;
             for (;;)
             {
@@ -207,14 +207,14 @@ dword STATUS_UI_MANAGER::Dispatch(dword iMsg, dword wParam, dword lParam)
                     break;
                 }
                 UI_PANEL *w = m_widgets[index];
-                RECT rc = w->m_screenRect;
-                OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-                if (PtInRect(&rc, pt) || m_widgets[index]->m_modal)
+                RECT rect = w->m_screenRect;
+                OffsetRect(&rect, w->m_offsetX, w->m_offsetY);
+                if (PtInRect(&rect, point) || m_widgets[index]->m_modal)
                     break;
                 ++index;
             }
             BringToFront(index);
-            GetCursorPoint(&pt);
+            GetCursorPoint(&point);
             index = 0;
             for (;;)
             {
@@ -224,9 +224,9 @@ dword STATUS_UI_MANAGER::Dispatch(dword iMsg, dword wParam, dword lParam)
                     break;
                 }
                 UI_PANEL *w = m_widgets[index];
-                RECT rc = w->m_screenRect;
-                OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-                if (PtInRect(&rc, pt) || m_widgets[index]->m_modal)
+                RECT rect = w->m_screenRect;
+                OffsetRect(&rect, w->m_offsetX, w->m_offsetY);
+                if (PtInRect(&rect, point) || m_widgets[index]->m_modal)
                     break;
                 ++index;
             }
@@ -374,9 +374,9 @@ int UI_2D::Reset()
 
 int UI_2D::SetModal(int mode)
 {
-    POINT pt;
-    pt.x = 3000;
-    pt.y = 3000;
+    POINT point;
+    point.x = 3000;
+    point.y = 3000;
     if (!mode && m_modal == 1)
     {
         UI_NOTIFY callback = m_callback;
@@ -401,7 +401,7 @@ int UI_2D::SetModal(int mode)
         }
     }
     m_modal = mode;
-    return ProcessEvent(&pt, 512, 3000, 3000);
+    return ProcessEvent(&point, 512, 3000, 3000);
 }
 
 int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)

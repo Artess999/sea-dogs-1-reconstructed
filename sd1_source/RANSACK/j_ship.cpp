@@ -342,28 +342,28 @@ int RansackShipExchange::Update()
 
 int RansackShipExchange::MouseMove(int delta)
 {
-    POINT pt;
-    RansackGetCursor(&pt);
+    POINT point;
+    RansackGetCursor(&point);
 
     m_buttonSlots[7].m_widget->SetEnabledState(m_editDesc->m_topLine > 0);
     m_buttonSlots[8].m_widget->SetEnabledState(m_editDesc->m_topLine + m_editDesc->m_visibleLines
                                                < m_editDesc->m_lineCount);
 
-    m_ui2d->ProcessEvent(&pt, 275, delta, 0);
+    m_ui2d->ProcessEvent(&point, 275, delta, 0);
     return 1;
 }
 
 int RansackShipExchange::Input(int event, int wParam, int lParam)
 {
-    POINT pt;
-    RansackGetCursor(&pt);
+    POINT point;
+    RansackGetCursor(&point);
 
     if (event == WM_KEYDOWN && wParam == VK_ESCAPE)
     {
         m_buttonSlots[0].m_widget->m_dragStep = 1;
         m_buttonSlots[0].m_widget->Update();
     }
-    m_ui2d->ProcessEvent(&pt, event, wParam, lParam);
+    m_ui2d->ProcessEvent(&point, event, wParam, lParam);
     return 1;
 }
 

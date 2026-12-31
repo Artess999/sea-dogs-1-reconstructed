@@ -47,7 +47,7 @@ NSEA_COMPLEX *NSEA_COMPLEX::Copy(const NSEA_COMPLEX *src)
 void NSEA_LOD::GenerateSpectrum(float angleCount, float amplitudeScale, float windSpeed, float windDirX, float windDirZ)
 {
     float windScale = windSpeed * windSpeed / m_scale;
-    float len = (float)sqrt(windDirZ * windDirZ + windDirX * windDirX);
+    float length = (float)sqrt(windDirZ * windDirZ + windDirX * windDirX);
 
     struct NSEA_DIR2
     {
@@ -55,8 +55,8 @@ void NSEA_LOD::GenerateSpectrum(float angleCount, float amplitudeScale, float wi
         float z;
     } dir;
 
-    dir.x = windDirX / len;
-    dir.z = windDirZ / len;
+    dir.x = windDirX / length;
+    dir.z = windDirZ / length;
     m_angleStep = (float)(6.28318530717959 / (double)angleCount);
     for (int j = 0; j < m_size; ++j)
     {

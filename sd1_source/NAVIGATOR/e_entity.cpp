@@ -789,10 +789,10 @@ long NAVIGATOR::Execute(dword delta)
                                     targetDir.x = targetForward.x / targetLen;
                                     targetDir.y = 0.0f / targetLen;
                                     targetDir.z = targetForward.z / targetLen;
-                                    float len = (float)sqrt(forward.x * forward.x + forward.z * forward.z);
-                                    vec[0] = forward.x / len;
-                                    vec[1] = 0.0f / len;
-                                    vec[2] = forward.z / len;
+                                    float length = (float)sqrt(forward.x * forward.x + forward.z * forward.z);
+                                    vec[0] = forward.x / length;
+                                    vec[1] = 0.0f / length;
+                                    vec[2] = forward.z / length;
                                     if (diffX * diffX + diffZ * diffZ < 0.039999999f
                                         && fabs(vec[0] * targetDir.x + vec[1] * targetDir.y + vec[2] * targetDir.z)
                                                > 0.82)

@@ -401,27 +401,27 @@ void ENGINE::ReleaseSprite(int index)
 
 RECT *ENGINE::GetSpriteRect(RECT *outRect, int index)
 {
-    RECT rc;
-    rc.left = 0;
-    rc.top = 0;
-    rc.right = 1;
-    rc.bottom = 1;
+    RECT rect;
+    rect.left = 0;
+    rect.top = 0;
+    rect.right = 1;
+    rect.bottom = 1;
     if (index < 0 || index >= ENGINE_SPRITE_CAPACITY)
     {
-        *outRect = rc;
+        *outRect = rect;
         return outRect;
     }
     if (m_sprites[index] == 0)
     {
-        *outRect = rc;
+        *outRect = rect;
         return outRect;
     }
     if ((m_spriteFlags[index] & 1) != 0)
     {
-        rc.left = 0;
-        rc.top = 0;
-        rc.right = m_spriteWidths[index];
-        rc.bottom = m_spriteHeights[index];
+        rect.left = 0;
+        rect.top = 0;
+        rect.right = m_spriteWidths[index];
+        rect.bottom = m_spriteHeights[index];
     }
     else
     {
@@ -430,12 +430,12 @@ RECT *ENGINE::GetSpriteRect(RECT *outRect, int index)
         desc.dwSize = sizeof(DDSURFACEDESC2);
         IDirectDrawSurface4 *surface = (IDirectDrawSurface4 *)m_sprites[index];
         surface->GetSurfaceDesc(&desc);
-        rc.left = 0;
-        rc.top = 0;
-        rc.right = desc.dwWidth;
-        rc.bottom = desc.dwHeight;
+        rect.left = 0;
+        rect.top = 0;
+        rect.right = desc.dwWidth;
+        rect.bottom = desc.dwHeight;
     }
-    *outRect = rc;
+    *outRect = rect;
     return outRect;
 }
 

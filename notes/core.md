@@ -162,7 +162,7 @@
   `FindEntityByName` for the message terminal handle and pass `"s"`, length
   and text to `VAPI_SEND_MESSAGE_OF`. `UpdateLoadingScreen` keeps the
   pre-patch loop/buffer shape (`while (driveBuf[pos] == 0)` / `while
-  (driveBuf[pos] != 0)` skip loops with `if (pos >= len) return 0` and
+  (driveBuf[pos] != 0)` skip loops with `if (pos >= length) return 0` and
   `strcat(path, "seadogs.dat")`; `seadogs.dat` is a reference `STRING`, not a
   global) but mirrors the GOG reference's functional no-CD behavior: on a
   fixed drive the success path (`SetFrameFlags(4); m_cdPresent = 1;
@@ -184,7 +184,7 @@
   block, label after it), which reproduces the reference `mov eax,[got]` /
   `push ebx` / `cmp eax,esi` compare sequence.  The shared run-length byte
   is kept through a function-scope byte reference (`byte lenValue;
-  byte &len = lenValue;`) so VC6's alias pass marks the stack slot
+  byte &length = lenValue;`) so VC6's alias pass marks the stack slot
   memory-resident; the reference scheduler then sees the byte store/load
   as memory dependencies (latency 0) and emits the fill broadcast and
   literal destination LEA in the reference order.  A plain byte local is
@@ -257,7 +257,7 @@
   zero constant to `ebx`, matching the reference exactly (100.00%;
   `0x10003cd0`). `LCORE::LoadCharacterFiles` strips the
   four-character `.mtx` extension when copying `findData.cFileName` into
-  `m_profile.name` (`name[len - 5] = 0`, matching the reference
+  `m_profile.name` (`name[length - 5] = 0`, matching the reference
   `mov byte ptr [eax+ecx-0x275], 0`). Keeping `.mtx` broke new-game action
   lookups by character name and made `OpenDialogTerminal` build a nonexistent
   `resource\dialogs\<name>.mtx_<dialog>.d` path, leaving dialog text empty;
@@ -832,8 +832,8 @@ names; no rename was needed.  Row is 84.67% (CORE Accuracy 80.27 ->
 empty).  Remaining residue is compiler frame/register shape only: the
 reference frame is `0x1e4` vs ours `0x1c8` (the reference has a 16-byte
 `screenRect` local write sequence plus 12 bytes of unaccessed frame slots
-between `fullRect`/`rc` and before the vtable spill, and its name-hash
-scope order places the `screenRect`/`screen`/`fullRect`/`rc`/`src`/`right`/
+between `fullRect`/`rect` and before the vtable spill, and its name-hash
+scope order places the `screenRect`/`screen`/`fullRect`/`rect`/`src`/`right`/
 `tex` groups at different offsets); our descriptor zero constant is kept
 in `edi` (`xor edi,edi`) while the reference materializes zeros in
 `edx/eax/ecx` after the inline `strcpy`, so `windowId` stays in `eax`
@@ -864,12 +864,12 @@ now 85.77% (`LCORE::LoadInterface`, `0x10007150`; CORE Accuracy 98.23%,
 Implemented 114 / 114, canonical `--nolib` report regenerated).
 Residue is compiler tie-break/placement only: the reference frame is
 `0x1e4` vs ours `0x1d8` because of three unreferenced 4-byte helper slots
-before `rc`, between `src`/`rightEdge` and after `texture`; the zero
+before `rect`, between `src`/`rightEdge` and after `texture`; the zero
 constant is held in `edi` across the descriptor block instead of the
 reference `edx`/`eax`/`ecx` split (so `windowId` spills instead of living
 in `edi`, several `push 0`/`test` vs `push edi`/`cmp` forms differ, and the
 reuse-path tail does not sink into the new-path tail); the inlined loading
-helper's `rc`/`src`/`rightEdge`/`texture` offsets are 4/8 bytes higher and
+helper's `rect`/`src`/`rightEdge`/`texture` offsets are 4/8 bytes higher and
 the vtable-spill temp is `-0x1e4` vs `-0x1f0`; and the `return 1` epilogue
 sits inline before the catch funclets instead of the shared post-funclet
 epilogue.  Adding unused locals to fill the three helper slots would
@@ -1054,7 +1054,7 @@ copy-pasted LoadMain naming (`settings`, `coreInterface`, `view`,
 `c1xx/declarations/hash_scope_link.c`, bucket `hash16 & 0xf`; ascending
 buckets in `hash_scope_emit_il.c`) puts settings/coreInterface/view in buckets
 0/2/5, so the try-scope order matches the reference `-0x14`/`-0x18`/`-0xFC`
-slots.  The `rc = src` copy is replaced by the reference explicit
+slots.  The `rect = src` copy is replaced by the reference explicit
 `LONG right = src.right;` / field-copy sequence shared with LoadInterface and
 LoadMain, which restores the 9-instruction block and its dead `right` stack
 store and equalizes every branch displacement.  Row is now 92.90%
@@ -1063,7 +1063,7 @@ store and equalizes every branch displacement.  Row is now 92.90%
 empty, vtables 100%).  Remaining residue is stack-frame placement only: the
 reference frame is `0x24c` vs our `0x134`, with an unaccessed 0x108-byte local
 block after `view` plus 4-byte unreferenced slots, pushing every local after
-`view` (node, nodeHandle, shader, catch `e`, throw temp, rc/src/right/tex and
+`view` (node, nodeHandle, shader, catch `e`, throw temp, rect/src/right/tex and
 the inlined-strcpy temp) to `-0x208..-0x258` beyond this frame.  Compiler-source
 check: `c2/ir/fe_symbol_assign_frame.c` calls `frame_alloc_local` for every
 emitted auto local (`c2/ir/frame_alloc_local.c`) and probes confirm
@@ -1104,12 +1104,12 @@ C1XX emits each scope's locals in identifier-hash bucket order, and `/GX-`
 functions take the FE-assigned offsets, so `settings` (0) -> `-0x14`,
 `coreInterface` (2) -> `-0x18`, `view` (5) -> `-0xFC`, `locationDisplay` (9),
 `shaderWidget` (11), `coreNode` (14, at the reference node slot `-0x208`),
-then inner-scope `tex`/`rc`/`right`/`src` and catch `e`.  Row is 95.26%
+then inner-scope `tex`/`rect`/`right`/`src` and catch `e`.  Row is 95.26%
 (Implemented 114 / 114, `datacmp` 462 MATCH / 0 issues, `.text` parity
 `0x155aa` both sides).  The 21 remaining operand diffs are stack-slot offsets
 only: the reference frame `0x344` vs ours `0x230` has an unaccessed 0x108-byte
 FE local plus two unaccessed 4-byte holes seen in `LoadSublevel`, which shift
-the deeper reference locals (`locationDisplay`/`shaderWidget`/`e`/`rc`/`src`/
+the deeper reference locals (`locationDisplay`/`shaderWidget`/`e`/`rect`/`src`/
 `right`/`tex` are at `-0x30C..-0x348` in the reference, beyond this frame's
 `-0x238` depth); every instruction sequence, call, guard, handler and branch is
 present and identical.  Adding unused locals to reproduce the reference frame
@@ -1849,7 +1849,7 @@ AGENTS dummy-local rule; the clean source is kept. `.text` parity and
 ## Batch K1 typed reads (2026-12-31)
 
 - `h_lcore.cpp` `LCORE::ProcessMessage` (`0x10004d40`): header reads now use `MESSAGE_CURSOR`/`MESSAGE_HEAD` fields (`((MESSAGE_CURSOR *)payload)->head.id/type/source/command`) and payload via `payload = (byte *)&((MESSAGE_CURSOR *)payload)->payload`; added `message_cursor.h` include. Exact named `MESSAGE_CURSOR *message` variant raised the frame `0x318 -> 0x31c` and dropped the row to 86.91%; direct casts without the initial `payload = (byte *)pMData` store dropped to 89.884%; reading through the initial `payload` preserves the reference initial store/codegen and keeps 89.91 (0 row change vs `baseline-batchI`). Existing frame/header-store/scheduling residue remains as documented above.
-- `g_lcore.cpp` `LCORE::CheckQuests` (`0x100092d0`): both unaligned length reads (`*(const dword *)(cursor - sizeof(dword))` in OBTAIN Person and KILL Person) were replaced with typed `memcpy`; the requested order `memcpy(&len, cursor, sizeof(len)); cursor += sizeof(len);` emitted `lea esi,[ebp+4]` and dropped the row 88.34 -> 87.81, so the zero-regression form `cursor += sizeof(len); memcpy(&len, cursor - sizeof(len), sizeof(len));` is kept. Behavior is unchanged, including the unbounded `memcpy(name, cursor, len)` copies recorded as bug #60 in `docs/original-engine-bugs.md`; row remains 88.34.
+- `g_lcore.cpp` `LCORE::CheckQuests` (`0x100092d0`): both unaligned length reads (`*(const dword *)(cursor - sizeof(dword))` in OBTAIN Person and KILL Person) were replaced with typed `memcpy`; the requested order `memcpy(&length, cursor, sizeof(length)); cursor += sizeof(length);` emitted `lea esi,[ebp+4]` and dropped the row 88.34 -> 87.81, so the zero-regression form `cursor += sizeof(length); memcpy(&length, cursor - sizeof(length), sizeof(length));` is kept. Behavior is unchanged, including the unbounded `memcpy(name, cursor, length)` copies recorded as bug #60 in `docs/original-engine-bugs.md`; row remains 88.34.
 - CORE `reccmp --nolib`: Accuracy 98.88% / Progress 98.88%, Implemented 114/114, 0 row differences vs `baseline-batchI`.
 
 

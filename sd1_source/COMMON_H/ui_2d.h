@@ -21,7 +21,7 @@ public:
     int SelectWidget(CControl *w);
     int Reset();
     int SetModal(int mode);
-    int ProcessEvent(POINT *pt, int event, int wParam, int lParam);
+    int ProcessEvent(POINT *point, int event, int wParam, int lParam);
 
     void ReleaseWidgets();
     CScroll *CreateCustomControl(dword id, RECT *rect, int pageSize, int orientation, int user);

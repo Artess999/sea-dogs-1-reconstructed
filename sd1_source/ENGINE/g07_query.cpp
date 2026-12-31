@@ -357,9 +357,9 @@ char GEOMETRY::IntersectMesh(GeometryMesh *mesh, const float *start, const float
                         g_bestHitDistance = hitDistance;
                         float crossNormal[3];
                         float *crossPtr = GeometryCross(crossNormal, edge1f, edge2);
-                        float len = (float)sqrt(GeometryLengthSquared(crossPtr));
+                        float length = (float)sqrt(GeometryLengthSquared(crossPtr));
                         float scaledNormal[3];
-                        float *scaledPtr = GeometryScaleVector(scaledNormal, crossPtr, len);
+                        float *scaledPtr = GeometryScaleVector(scaledNormal, crossPtr, length);
                         float normal[3] = {scaledPtr[0], scaledPtr[1], scaledPtr[2]};
                         float direction[3];
                         float *directionPtr = GeometrySubtractVector(direction, end, start);

@@ -360,12 +360,12 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
         case MSG_XWINDOWS_SET_TEXT:
         {
             char text[0x104];
-            long len = (long)cursor.PeekWord();
+            long length = (long)cursor.PeekWord();
             cursor.SkipWords(1);
-            if (len >= (long)sizeof(text))
-                len = (long)sizeof(text) - 1;
+            if (length >= (long)sizeof(text))
+                length = (long)sizeof(text) - 1;
             memset(text, 0, sizeof(text));
-            memcpy(text, cursor.PeekText(), len);
+            memcpy(text, cursor.PeekText(), length);
 
             dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, 0, m_id, "s",
                                                                     strlen(text) + 1, text);
@@ -377,12 +377,12 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
         {
             if (m_count < (int)(sizeof(m_items) / sizeof(m_items[0])))
             {
-                long len = (long)cursor.PeekWord();
+                long length = (long)cursor.PeekWord();
                 cursor.SkipWords(1);
                 memset(m_items[m_count], 0, sizeof(m_items[m_count]));
-                if (len >= (long)sizeof(m_items[0]))
-                    len = (long)sizeof(m_items[0]) - 1;
-                memcpy(m_items[m_count], cursor.PeekText(), len);
+                if (length >= (long)sizeof(m_items[0]))
+                    length = (long)sizeof(m_items[0]) - 1;
+                memcpy(m_items[m_count], cursor.PeekText(), length);
                 ++m_count;
                 UpdateHoverFace(m_hover);
             }

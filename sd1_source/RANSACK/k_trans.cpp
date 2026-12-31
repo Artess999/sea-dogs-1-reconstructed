@@ -238,7 +238,7 @@ FONT *RansackTransfer::Render()
 {
     int outWidth;
     int outHeight;
-    RECT rc = {0, 0, 0, 0};
+    RECT rect = {0, 0, 0, 0};
     char *fontName = m_editShipTovars->m_fontName;
     int fontSize = m_editShipTovars->m_fontSize;
     g_ransackFont->m_hasAvg = 1;
@@ -246,11 +246,11 @@ FONT *RansackTransfer::Render()
     g_ransackFont->m_avgG = 129;
     g_ransackFont->m_avgB = 95;
     RansackMeasureText(g_ransackFont, fontName, fontSize, 1, "WICKED", &outWidth, &outHeight);
-    rc.right = (LONG)(g_uiScaleX * 800.0f);
-    rc.bottom = (LONG)(outHeight * (m_itemCount + 1));
+    rect.right = (LONG)(g_uiScaleX * 800.0f);
+    rect.bottom = (LONG)(outHeight * (m_itemCount + 1));
     if (m_titleSurface >= 0)
         g_api2d->ReleaseSprite((dword)m_titleSurface);
-    m_titleSurface = (int)g_api2d->CreateSprite(&rc);
+    m_titleSurface = (int)g_api2d->CreateSprite(&rect);
     for (int i = 0; i < m_itemCount; ++i)
     {
         int rowY = outHeight * i;
@@ -278,12 +278,12 @@ int RansackTransfer::UpdateRow(int itemIndex, int)
     RECT surfaceRect;
     g_api2d->GetSpriteRect((dword)m_pixelSurface, &surfaceRect);
     RECT sizeRect = {0, 0, outWidth, outHeight};
-    RECT rc = sizeRect;
-    OffsetRect(&rc, m_xShipOnBoard - outWidth, itemIndex * outHeight);
-    g_api2d->DrawSpriteBlend(0, (dword)m_titleSurface, (dword)m_pixelSurface, &rc, &surfaceRect, 0);
-    rc = sizeRect;
-    OffsetRect(&rc, m_xShopStore - outWidth, itemIndex * outHeight);
-    g_api2d->DrawSpriteBlend(0, (dword)m_titleSurface, (dword)m_pixelSurface, &rc, &surfaceRect, 0);
+    RECT rect = sizeRect;
+    OffsetRect(&rect, m_xShipOnBoard - outWidth, itemIndex * outHeight);
+    g_api2d->DrawSpriteBlend(0, (dword)m_titleSurface, (dword)m_pixelSurface, &rect, &surfaceRect, 0);
+    rect = sizeRect;
+    OffsetRect(&rect, m_xShopStore - outWidth, itemIndex * outHeight);
+    g_api2d->DrawSpriteBlend(0, (dword)m_titleSurface, (dword)m_pixelSurface, &rect, &surfaceRect, 0);
     int textSize = fontSize + 2;
     RansackDrawText(g_ransackFont, fontName, textSize, m_titleSurface, m_xShipOnBoard, itemIndex * outHeight, 2, 1,
                     m_editShipTovars->m_color, "%d", g_ownShip->m_ship.m_goods[itemIndex]);
@@ -351,8 +351,8 @@ int RansackTransfer::RenderList()
 
 int RansackTransfer::MouseMove(int delta)
 {
-    POINT pt;
-    RansackGetCursor(&pt);
+    POINT point;
+    RansackGetCursor(&point);
     if (m_prevHover != m_hover)
         m_prevHover = m_hover;
     BOOL upEnabled = 1;
@@ -365,7 +365,7 @@ int RansackTransfer::MouseMove(int delta)
         downEnabled = 0;
     m_slots[9].widget->SetEnabledState(downEnabled);
     m_slots[11].widget->SetEnabledState(downEnabled);
-    m_ui2d->ProcessEvent(&pt, 275, delta, 0);
+    m_ui2d->ProcessEvent(&point, 275, delta, 0);
     return 1;
 }
 
@@ -385,8 +385,8 @@ BOOL RansackTransfer::OnNotify(void *message)
 
 int RansackTransfer::Input(int event, int wParam, int lParam)
 {
-    POINT pt;
-    RansackGetCursor(&pt);
+    POINT point;
+    RansackGetCursor(&point);
     if (event == WM_KEYDOWN || event == WM_MOUSEWHEEL)
     {
         if (event == WM_MOUSEWHEEL)
@@ -440,7 +440,7 @@ int RansackTransfer::Input(int event, int wParam, int lParam)
                 break;
         }
     }
-    m_ui2d->ProcessEvent(&pt, event, wParam, lParam);
+    m_ui2d->ProcessEvent(&point, event, wParam, lParam);
     return 1;
 }
 

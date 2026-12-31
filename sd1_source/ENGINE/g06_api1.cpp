@@ -305,12 +305,12 @@ void __cdecl API_BASE_CON::Send_Command(long message, long destination, long sou
                 case 'S':
                 case 's':
                 {
-                    dword len = va_arg(ap, dword);
-                    *(dword *)out = len;
+                    dword length = va_arg(ap, dword);
+                    *(dword *)out = length;
                     out += 4;
                     void *src = va_arg(ap, void *);
-                    memcpy(out, src, len);
-                    out += len;
+                    memcpy(out, src, length);
+                    out += length;
                     break;
                 }
                 case 'F':
@@ -375,12 +375,12 @@ long __cdecl API_BASE_CON::Send_Message(long _Message, long _Destination, long _
                     case 'S':
                     case 's':
                     {
-                        dword len = va_arg(ap, dword);
-                        *(dword *)out = len;
+                        dword length = va_arg(ap, dword);
+                        *(dword *)out = length;
                         out += 4;
                         void *src = va_arg(ap, void *);
-                        memcpy(out, src, len);
-                        out += len;
+                        memcpy(out, src, length);
+                        out += length;
                         break;
                     }
                     case 'F':
@@ -455,12 +455,12 @@ void *__cdecl API_BASE_CON::Send_Event_For_Reply(long message, long destination,
                 case 'S':
                 case 's':
                 {
-                    dword len = va_arg(ap, dword);
-                    *(dword *)out = len;
+                    dword length = va_arg(ap, dword);
+                    *(dword *)out = length;
                     out += 4;
                     void *src = va_arg(ap, void *);
-                    memcpy(out, src, len);
-                    out += len;
+                    memcpy(out, src, length);
+                    out += length;
                     break;
                 }
                 case 'F':

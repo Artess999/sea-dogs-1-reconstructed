@@ -28,12 +28,12 @@ void UI_2D::SetViewport(int x, int y)
     m_viewportY = y;
 }
 
-CButton *UI_2D::CreateButton(int id, RECT *rc, int state, int flags, UI_NOTIFY callback, dword userData)
+CButton *UI_2D::CreateButton(int id, RECT *rect, int state, int flags, UI_NOTIFY callback, dword userData)
 {
     CButton *w = new CButton((API2D *)m_owner);
     if (!w)
         return 0;
-    if (!w->Setup((dword)id, rc, (dword)state, (dword)flags, (UI_NOTIFY)callback, (dword)userData))
+    if (!w->Setup((dword)id, rect, (dword)state, (dword)flags, (UI_NOTIFY)callback, (dword)userData))
     {
         static_cast<CControl *>(w)->~CControl();
         operator delete(w);
@@ -45,14 +45,14 @@ CButton *UI_2D::CreateButton(int id, RECT *rc, int state, int flags, UI_NOTIFY c
     return w;
 }
 
-CEdit *UI_2D::CreateTextPanel(int tag, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
+CEdit *UI_2D::CreateTextPanel(int tag, RECT *rect, FONT *font, const char *fontName, int fontSize, int surface,
                               UI_NOTIFY callback, dword user)
 {
     CEdit *w = new CEdit;
     if (!w)
         return 0;
     w->m_font = font;
-    if (!w->Setup((dword)tag, rc, fontName, fontSize, (dword)surface, (UI_NOTIFY)callback, (dword)user))
+    if (!w->Setup((dword)tag, rect, fontName, fontSize, (dword)surface, (UI_NOTIFY)callback, (dword)user))
     {
         static_cast<CControl *>(w)->~CControl();
         operator delete(w);
@@ -63,13 +63,13 @@ CEdit *UI_2D::CreateTextPanel(int tag, RECT *rc, FONT *font, const char *fontNam
     return w;
 }
 
-CScrollBar *UI_2D::CreateEditBox(int id, RECT *rc, int pageSize, UI_NOTIFY callback, dword userData)
+CScrollBar *UI_2D::CreateEditBox(int id, RECT *rect, int pageSize, UI_NOTIFY callback, dword userData)
 {
     CScrollBar *w = new CScrollBar;
     if (!w)
         return 0;
     w->m_flags |= 0x10;
-    if (!w->Setup(id, rc, pageSize, (UI_NOTIFY)callback, (dword)userData))
+    if (!w->Setup(id, rect, pageSize, (UI_NOTIFY)callback, (dword)userData))
     {
         w->Reset();
         operator delete(w);
@@ -129,9 +129,9 @@ int UI_2D::Reset()
 
 int UI_2D::SetModal(int mode)
 {
-    POINT pt;
-    pt.x = 3000;
-    pt.y = 3000;
+    POINT point;
+    point.x = 3000;
+    point.y = 3000;
     if (mode == 0 && m_modal == 1)
     {
         m_modal = 0;
@@ -156,10 +156,10 @@ int UI_2D::SetModal(int mode)
         }
     }
     m_modal = mode;
-    return ProcessEvent(&pt, 512, 3000, 3000);
+    return ProcessEvent(&point, 512, 3000, 3000);
 }
 
-int UI_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
+int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
 {
     if (m_widgetCount <= 0)
         return 1;
@@ -167,8 +167,8 @@ int UI_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
         return 1;
 
     POINT p;
-    p.x = pt->x;
-    p.y = pt->y;
+    p.x = point->x;
+    p.y = point->y;
     p.x -= m_viewportX;
     p.y -= m_viewportY;
 
@@ -341,12 +341,12 @@ int TWN_BlitBackground()
     }
 }
 
-void __fastcall TWN_ScaleRect(RECT *rc)
+void __fastcall TWN_ScaleRect(RECT *rect)
 {
-    rc->left = (int)(rc->left * g_scaleX);
-    rc->right = (int)(rc->right * g_scaleX);
-    rc->top = (int)(rc->top * g_scaleY);
-    rc->bottom = (int)(rc->bottom * g_scaleY);
+    rect->left = (int)(rect->left * g_scaleX);
+    rect->right = (int)(rect->right * g_scaleX);
+    rect->top = (int)(rect->top * g_scaleY);
+    rect->bottom = (int)(rect->bottom * g_scaleY);
 }
 
 int __fastcall TWN_LoadImageVariant(const char *name, const char *suffix, const char *prefix)
@@ -370,9 +370,9 @@ void TWN_ReleaseSurfaces()
     g_trackedSurfaceCount = 0;
 }
 
-int __fastcall TWN_CreateSurface(RECT *rc)
+int __fastcall TWN_CreateSurface(RECT *rect)
 {
-    int result = (int)g_renderer->CreateSprite(rc);
+    int result = (int)g_renderer->CreateSprite(rect);
     if (result >= 0)
     {
         dword index = g_trackedSurfaceCount;
@@ -686,15 +686,15 @@ int UI_MANAGER::Update()
 {
     if (this->m_count <= 0)
         return 1;
-    POINT pt;
-    TWN_GetCursor(&pt);
+    POINT point;
+    TWN_GetCursor(&point);
     int target = -1;
     for (int i = 0; i < this->m_count; ++i)
     {
         UI_WINDOW_BASE *w = this->m_widgets[i];
-        RECT rc = w->m_screenRect;
-        OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-        if (PtInRect(&rc, pt))
+        RECT rect = w->m_screenRect;
+        OffsetRect(&rect, w->m_offsetX, w->m_offsetY);
+        if (PtInRect(&rect, point))
         {
             target = i;
             break;
@@ -716,8 +716,8 @@ int UI_MANAGER::MouseMove(int delta)
 {
     if (this->m_count <= 0)
         return 1;
-    POINT pt;
-    TWN_GetCursor(&pt);
+    POINT point;
+    TWN_GetCursor(&point);
     int target = 0;
     for (;;)
     {
@@ -727,9 +727,9 @@ int UI_MANAGER::MouseMove(int delta)
             break;
         }
         UI_WINDOW_BASE *w = this->m_widgets[target];
-        RECT rc = w->m_screenRect;
-        OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-        if (PtInRect(&rc, pt) || this->m_widgets[target]->m_modal)
+        RECT rect = w->m_screenRect;
+        OffsetRect(&rect, w->m_offsetX, w->m_offsetY);
+        if (PtInRect(&rect, point) || this->m_widgets[target]->m_modal)
             break;
         ++target;
     }
@@ -786,8 +786,8 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
         return 1;
     if (event == WM_LBUTTONDOWN)
         this->m_pressed = -1;
-    POINT pt;
-    TWN_GetCursor(&pt);
+    POINT point;
+    TWN_GetCursor(&point);
     int index = 0;
     int hit;
     if (this->m_count > 0)
@@ -800,9 +800,9 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                 break;
             }
             UI_WINDOW_BASE *w = this->m_widgets[index];
-            RECT rc = w->m_screenRect;
-            OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-            if (PtInRect(&rc, pt) || this->m_widgets[index]->m_modal)
+            RECT rect = w->m_screenRect;
+            OffsetRect(&rect, w->m_offsetX, w->m_offsetY);
+            if (PtInRect(&rect, point) || this->m_widgets[index]->m_modal)
                 break;
             ++index;
         }
@@ -826,7 +826,7 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
     {
         case WM_LBUTTONDOWN:
         {
-            TWN_GetCursor(&pt);
+            TWN_GetCursor(&point);
             index = 0;
             for (;;)
             {
@@ -836,14 +836,14 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                     break;
                 }
                 UI_WINDOW_BASE *w = this->m_widgets[index];
-                RECT rc = w->m_screenRect;
-                OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-                if (PtInRect(&rc, pt) || this->m_widgets[index]->m_modal)
+                RECT rect = w->m_screenRect;
+                OffsetRect(&rect, w->m_offsetX, w->m_offsetY);
+                if (PtInRect(&rect, point) || this->m_widgets[index]->m_modal)
                     break;
                 ++index;
             }
             this->BringToFront(index);
-            TWN_GetCursor(&pt);
+            TWN_GetCursor(&point);
             index = 0;
             for (;;)
             {
@@ -853,9 +853,9 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                     break;
                 }
                 UI_WINDOW_BASE *w = this->m_widgets[index];
-                RECT rc = w->m_screenRect;
-                OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-                if (PtInRect(&rc, pt) || this->m_widgets[index]->m_modal)
+                RECT rect = w->m_screenRect;
+                OffsetRect(&rect, w->m_offsetX, w->m_offsetY);
+                if (PtInRect(&rect, point) || this->m_widgets[index]->m_modal)
                     break;
                 ++index;
             }

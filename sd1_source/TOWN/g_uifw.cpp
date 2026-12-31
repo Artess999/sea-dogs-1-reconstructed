@@ -96,7 +96,7 @@ int __fastcall TWN_ParseFormat(const char *app, const char *key, int surface, vo
     char fileName[256];
     RECT imageRect;
     RECT textRect;
-    RECT rc;
+    RECT rect;
     const char *layout;
     const char *found;
     const char *rest;
@@ -171,10 +171,10 @@ int __fastcall TWN_ParseFormat(const char *app, const char *key, int surface, vo
     {
         if (surface >= 0)
         {
-            rc = imageRect;
-            TWN_LayoutPositions(layout, &rc, &formatDesc->x, &formatDesc->y);
-            OffsetRect(&rc, formatDesc->x, formatDesc->y);
-            TWN_BlitRect(surface, formatDesc->surfaces[0], &rc, 1);
+            rect = imageRect;
+            TWN_LayoutPositions(layout, &rect, &formatDesc->x, &formatDesc->y);
+            OffsetRect(&rect, formatDesc->x, formatDesc->y);
+            TWN_BlitRect(surface, formatDesc->surfaces[0], &rect, 1);
         }
     }
     else if (!strlen(formatDesc->head.text))
@@ -182,17 +182,17 @@ int __fastcall TWN_ParseFormat(const char *app, const char *key, int surface, vo
         return 1;
     }
 
-    rc = textRect;
-    TWN_LayoutPositions(layout, &rc, &formatDesc->x, &formatDesc->y);
+    rect = textRect;
+    TWN_LayoutPositions(layout, &rect, &formatDesc->x, &formatDesc->y);
     oldSurface = formatDesc->surfaces[0];
     if (strlen(formatDesc->head.text))
     {
-        newSurface = TWN_CreateSurface(&rc);
+        newSurface = TWN_CreateSurface(&rect);
         formatDesc->surfaces[0] = newSurface;
         if (hasImage)
             TWN_BlitImage(newSurface, oldSurface, 0, 0, 0);
     }
-    OffsetRect(&rc, formatDesc->x, formatDesc->y);
+    OffsetRect(&rect, formatDesc->x, formatDesc->y);
 
     TWN_DrawText(g_townFont, fontName, fontSize, formatDesc->surfaces[0], 0, 0, 0, 0, color, formatDesc->head.text);
     if (surface >= 0)
@@ -221,7 +221,7 @@ int __fastcall TWN_CreateText(const char *app, const char *key, int surface, int
     float scale;
     char fontName[256];
     char token[256];
-    RECT rc;
+    RECT rect;
     RECT imageRect;
     const char *layout;
     const char *found;
@@ -261,7 +261,7 @@ int __fastcall TWN_CreateText(const char *app, const char *key, int surface, int
         TWN_SplitToken(found, token, "\"");
         sscanf(token, "%d", &dxValue);
         scale = scaleFlag ? g_uiScaleX : 1.0f;
-        rc.right = (LONG)(dxValue * scale);
+        rect.right = (LONG)(dxValue * scale);
     }
 
     found = TWN_FindToken(layout, "dy:");
@@ -270,7 +270,7 @@ int __fastcall TWN_CreateText(const char *app, const char *key, int surface, int
         TWN_SplitToken(found, token, "\"");
         sscanf(token, "%d", &dyValue);
         scale = scaleFlag ? g_uiScaleY : 1.0f;
-        rc.bottom = (LONG)(dyValue * scale);
+        rect.bottom = (LONG)(dyValue * scale);
     }
 
     found = TWN_FindToken(layout, "rgb:\"");
@@ -289,22 +289,23 @@ int __fastcall TWN_CreateText(const char *app, const char *key, int surface, int
         color2 = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
-    rc.left = 0;
-    rc.top = 0;
-    TWN_LayoutPositions(layout, &rc, &xOffset, &yOffset);
-    OffsetRect(&rc, xOffset, yOffset);
+    rect.left = 0;
+    rect.top = 0;
+    TWN_LayoutPositions(layout, &rect, &xOffset, &yOffset);
+    OffsetRect(&rect, xOffset, yOffset);
 
     if (type >= 0)
     {
         g_api2d->GetSpriteRect(g_frameImages[type][4], &imageRect);
-        TWN_FillRect(surface, type, rc.left - imageRect.right, rc.top - imageRect.bottom, rc.right + imageRect.right,
-                     rc.bottom + imageRect.bottom, 0);
+        TWN_FillRect(surface, type, rect.left - imageRect.right, rect.top - imageRect.bottom,
+                     rect.right + imageRect.right, rect.bottom + imageRect.bottom, 0);
     }
 
     if (shadow)
-        TWN_BlitRect(surface, (int)g_transparentOverlay, &rc, 1);
+        TWN_BlitRect(surface, (int)g_transparentOverlay, &rect, 1);
 
-    panel = r2d->CreateTextPanel(tag, &rc, g_townFont, fontName, fontSize, surface, (UI_NOTIFY)callback, (dword)owner);
+    panel =
+        r2d->CreateTextPanel(tag, &rect, g_townFont, fontName, fontSize, surface, (UI_NOTIFY)callback, (dword)owner);
     panel->m_shadowColor = (dword)color2;
     panel->m_color = (dword)color;
     return (int)panel;
@@ -476,7 +477,7 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
     char fileName[256];
     char savedCaption[256];
     COLORREF colors[5];
-    RECT rc;
+    RECT rect;
     RECT imageRect;
     RECT iconRect;
     RECT localRect;
@@ -560,15 +561,15 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
         else
             sprintf(Buffer, "%s", formatDesc->head.button.caption);
         g_townFont->MeasureText(fontName, fontSize, 0, Buffer, &width, &height);
-        rc.top = 0;
-        rc.left = 0;
-        rc.right = width;
-        rc.bottom = height;
+        rect.top = 0;
+        rect.left = 0;
+        rect.right = width;
+        rect.bottom = height;
         if (formatDesc->type >= 0)
         {
             g_api2d->GetSpriteRect(g_frameImages[formatDesc->type][4], &iconRect);
-            rc.right += (int)((double)iconRect.right * 1.2);
-            rc.bottom += (int)((double)iconRect.bottom * 1.2);
+            rect.right += (int)((double)iconRect.right * 1.2);
+            rect.bottom += (int)((double)iconRect.bottom * 1.2);
         }
     }
 
@@ -578,14 +579,14 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
     if (found)
     {
         sscanf(found, "%d", &dxValue);
-        rc.right = (LONG)(dxValue * (scaleFlag ? g_uiScaleX : 1.0f));
+        rect.right = (LONG)(dxValue * (scaleFlag ? g_uiScaleX : 1.0f));
     }
 
     found = TWN_FindToken(layout, "dy:");
     if (found)
     {
         sscanf(found, "%d", &dyValue);
-        rc.bottom = (LONG)(dyValue * (scaleFlag ? g_uiScaleY : 1.0f));
+        rect.bottom = (LONG)(dyValue * (scaleFlag ? g_uiScaleY : 1.0f));
     }
 
     found = TWN_FindToken(layout, "run:\"");
@@ -631,15 +632,15 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
     }
 
     if (strlen(fileName))
-        rc = imageRect;
-    TWN_LayoutPositions(layout, &rc, &formatDesc->x, &formatDesc->y);
+        rect = imageRect;
+    TWN_LayoutPositions(layout, &rect, &formatDesc->x, &formatDesc->y);
 
-    rc.bottom = rc.bottom + 1;
-    localRect.left = rc.left;
-    localRect.top = rc.top;
-    localRect.right = rc.right;
-    localRect.bottom = rc.bottom;
-    OffsetRect(&rc, formatDesc->x, formatDesc->y);
+    rect.bottom = rect.bottom + 1;
+    localRect.left = rect.left;
+    localRect.top = rect.top;
+    localRect.right = rect.right;
+    localRect.bottom = rect.bottom;
+    OffsetRect(&rect, formatDesc->x, formatDesc->y);
 
     for (count = 0; count < 4; ++count)
     {
@@ -647,7 +648,7 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
         {
             stateSurface = TWN_CreateSurface(&localRect);
             formatDesc->surfaces[count] = stateSurface;
-            TWN_BlitRects(stateSurface, surface, &localRect, &rc, 0);
+            TWN_BlitRects(stateSurface, surface, &localRect, &rect, 0);
         }
         if (strlen(formatDesc->head.button.caption))
         {
@@ -663,7 +664,7 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
         }
     }
 
-    widget = r2d->CreateButton(id, &rc, style, widgetFlags, (UI_NOTIFY)callback, (dword)owner);
+    widget = r2d->CreateButton(id, &rect, style, widgetFlags, (UI_NOTIFY)callback, (dword)owner);
     formatDesc->widget = widget;
     for (i = 0; i < 4; ++i)
     {

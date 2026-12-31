@@ -142,9 +142,9 @@ struct CVECTOR
         CVECTOR normal;
         return normal.Set(v.x / length, v.y / length, v.z / length);
 #else
-        float len = (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+        float vectorLength = (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
         CVECTOR result;
-        return result.Set(v.x / len, v.y / len, v.z / len);
+        return result.Set(v.x / vectorLength, v.y / vectorLength, v.z / vectorLength);
 #endif
 #else
         return v / GetLength(v);

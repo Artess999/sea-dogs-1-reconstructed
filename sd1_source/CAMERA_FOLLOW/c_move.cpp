@@ -8,10 +8,10 @@ static inline float VectorLength(const CVECTOR &v)
     return (float)sqrt(~v);
 }
 
-static inline CVECTOR NormalizeVector(const CVECTOR &v, float len)
+static inline CVECTOR NormalizeVector(const CVECTOR &v, float length)
 {
 #pragma inline_depth(0)
-    return CVECTOR(v.x / len, v.y / len, v.z / len);
+    return CVECTOR(v.x / length, v.y / length, v.z / length);
 #pragma inline_depth()
 }
 

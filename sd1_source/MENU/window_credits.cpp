@@ -148,8 +148,8 @@ int CreditsWindow::Update()
 
 int CreditsWindow::MouseMove(int delta)
 {
-    POINT pt;
-    GetMenuCursorPos(&pt);
+    POINT point;
+    GetMenuCursorPos(&point);
 
     if (fabs(m_scrollPos) > (double)(m_totalHeight + 10))
         m_scrollPos = (float)(m_viewRect.bottom - m_viewRect.top + 10);
@@ -169,14 +169,14 @@ int CreditsWindow::MouseMove(int delta)
     DrawImageClipped(m_screenSurface, m_contentSurface, &m_viewRect, m_viewRect.left, m_viewRect.top + (int)m_scrollPos,
                      1);
     m_redraw = 1;
-    m_ui2d->ProcessEvent(&pt, 275, delta, 0);
+    m_ui2d->ProcessEvent(&point, 275, delta, 0);
     return 1;
 }
 
 int CreditsWindow::Input(int msg, int wParam, int lParam)
 {
-    POINT pt;
-    GetMenuCursorPos(&pt);
+    POINT point;
+    GetMenuCursorPos(&point);
 
     unsigned int event = (unsigned int)msg;
     switch (event)
@@ -208,7 +208,7 @@ int CreditsWindow::Input(int msg, int wParam, int lParam)
             break;
     }
 
-    m_ui2d->ProcessEvent(&pt, msg, wParam, lParam);
+    m_ui2d->ProcessEvent(&point, msg, wParam, lParam);
     return 1;
 }
 

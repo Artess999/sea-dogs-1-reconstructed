@@ -397,15 +397,15 @@ long LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                     if (tex >= 0)
                                     {
                                         RECT src;
-                                        RECT rc;
+                                        RECT rect;
                                         m_renderer->GetSpriteRect(tex, &src);
                                         LONG right = src.right;
-                                        rc.left = src.left;
-                                        rc.top = src.top;
-                                        rc.right = right;
-                                        rc.bottom = src.bottom;
-                                        OffsetRect(&rc, 5, 5);
-                                        m_renderer->DrawSpriteBlend(0, -1, tex, &rc, &src, 0);
+                                        rect.left = src.left;
+                                        rect.top = src.top;
+                                        rect.right = right;
+                                        rect.bottom = src.bottom;
+                                        OffsetRect(&rect, 5, 5);
+                                        m_renderer->DrawSpriteBlend(0, -1, tex, &rect, &src, 0);
                                         m_renderer->ReleaseSprite(tex);
                                     }
                                 }
@@ -494,15 +494,15 @@ long LCORE::Realize(dword delta, long viewIndex)
         {
             RECT src;
             m_renderer->GetSpriteRect(texture, &src);
-            RECT rc;
-            rc.left = src.left;
-            rc.top = src.top;
-            rc.right = src.right;
-            rc.bottom = src.bottom;
+            RECT rect;
+            rect.left = src.left;
+            rect.top = src.top;
+            rect.right = src.right;
+            rect.bottom = src.bottom;
             int screenSize[2];
             m_api->GetScreenSize(screenSize);
-            OffsetRect(&rc, (screenSize[0] - src.right) / 2, (screenSize[1] - src.bottom) / 2);
-            m_renderer->DrawSpriteBlend(0, -2, texture, &rc, &src, 0);
+            OffsetRect(&rect, (screenSize[0] - src.right) / 2, (screenSize[1] - src.bottom) / 2);
+            m_renderer->DrawSpriteBlend(0, -2, texture, &rect, &src, 0);
             m_renderer->ReleaseSprite(texture);
         }
     }
@@ -602,17 +602,17 @@ int LCORE::LoadCharacterFiles()
         PLAYER *metaPlayer = m_players[i];
         metaPlayer->m_pointers.m_pMarqueStates = &g_marqueStates[0];
         metaPlayer->m_pointers.m_pWorldTable = &g_worldTable.count;
-        int len = (int)strlen(findData.cFileName) + 1;
-        if (len > 32)
-            len = 32;
+        int length = (int)strlen(findData.cFileName) + 1;
+        if (length > 32)
+            length = 32;
         PLAYER *namePlayer = m_players[i];
-        memcpy(namePlayer->m_profile.m_name, findData.cFileName, len);
-        namePlayer->m_profile.m_name[len - 5] = 0;
+        memcpy(namePlayer->m_profile.m_name, findData.cFileName, length);
+        namePlayer->m_profile.m_name[length - 5] = 0;
         wsprintfA(fileName, "RESOURCE\\SHIPS\\%s", namePlayer->m_profile.m_shipName);
         HANDLE ship = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
         if (ship != INVALID_HANDLE_VALUE)
         {
-            ReadFile(ship, &len, sizeof(len), &read, 0);
+            ReadFile(ship, &length, sizeof(length), &read, 0);
             ReadFile(ship, &m_players[i]->m_ship, sizeof(m_players[i]->m_ship), &read, 0);
             ReadFile(ship, &m_players[i]->m_shipSkills, sizeof(m_players[i]->m_shipSkills), &read, 0);
             CloseHandle(ship);

@@ -746,25 +746,25 @@ long DIALOG_TERMINAL::ProcessMessage(dword msg, dword wparam, dword lparam)
         case WM_LBUTTONUP:
         {
             long y;
-            POINT pt;
+            POINT point;
             m_scrollUpHeld = 0;
             m_scrollDownHeld = 0;
-            pt.x = LOWORD(lparam);
+            point.x = LOWORD(lparam);
             y = HIWORD(lparam);
-            pt.y = y;
-            if (PtInRect(&m_btnNext, pt) && m_showNext)
+            point.y = y;
+            if (PtInRect(&m_btnNext, point) && m_showNext)
             {
                 long page = (m_textRect.bottom - m_textRect.top) / m_lineHeight;
                 m_scrollRemainder = 0;
                 m_scrollAmount = m_lineHeight * page;
             }
-            if (PtInRect(&m_btnPrev, pt) && m_showPrev)
+            if (PtInRect(&m_btnPrev, point) && m_showPrev)
             {
                 long page = (m_textRect.bottom - m_textRect.top) / m_lineHeight;
                 m_scrollRemainder = 0;
                 m_scrollAmount = -(m_lineHeight * page);
             }
-            if (!PtInRect(&m_textRect, pt))
+            if (!PtInRect(&m_textRect, point))
                 return 0;
             if (m_showNext)
                 return 0;
@@ -785,17 +785,17 @@ long DIALOG_TERMINAL::ProcessMessage(dword msg, dword wparam, dword lparam)
         case WM_MOUSEWHEEL:
         {
             long y;
-            POINT pt;
-            pt.x = LOWORD(lparam);
+            POINT point;
+            point.x = LOWORD(lparam);
             y = HIWORD(lparam);
-            pt.y = y;
+            point.y = y;
             m_hoverNext = 0;
             m_hoverPrev = 0;
-            if (PtInRect(&m_btnNext, pt) && m_showNext && !m_scrollAmount)
+            if (PtInRect(&m_btnNext, point) && m_showNext && !m_scrollAmount)
                 m_hoverNext = 1;
-            if (PtInRect(&m_btnPrev, pt) && m_showPrev && !m_scrollAmount)
+            if (PtInRect(&m_btnPrev, point) && m_showPrev && !m_scrollAmount)
                 m_hoverPrev = 1;
-            if (PtInRect(&m_textRect, pt))
+            if (PtInRect(&m_textRect, point))
             {
                 if (!m_showNext)
                 {

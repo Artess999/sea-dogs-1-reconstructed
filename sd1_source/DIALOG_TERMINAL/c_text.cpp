@@ -217,11 +217,11 @@ int DT_TEXT::FindTag(int start, char tag, char **out)
                     tokenLength = 0;
                 else
                 {
-                    int len = 0;
+                    int length = 0;
                     int done = 0;
                     while (!done)
                     {
-                        char ch = tokenStart[len];
+                        char ch = tokenStart[length];
                         int sepIndex = 0;
                         while (1)
                         {
@@ -235,9 +235,9 @@ int DT_TEXT::FindTag(int start, char tag, char **out)
                             }
                         }
                         if (!done)
-                            ++len;
+                            ++length;
                     }
-                    tokenLength = len;
+                    tokenLength = length;
                 }
                 scanPos += tokenLength + 2;
                 *out = m_textData + scanPos;
@@ -252,11 +252,11 @@ int DT_TEXT::FindTag(int start, char tag, char **out)
                     tokenLength = 0;
                 else
                 {
-                    int len = 0;
+                    int length = 0;
                     int done = 0;
                     while (!done)
                     {
-                        char ch = tokenStart[len];
+                        char ch = tokenStart[length];
                         int sepIndex = 0;
                         while (1)
                         {
@@ -270,9 +270,9 @@ int DT_TEXT::FindTag(int start, char tag, char **out)
                             }
                         }
                         if (!done)
-                            ++len;
+                            ++length;
                     }
-                    tokenLength = len;
+                    tokenLength = length;
                 }
                 scanPos += tokenLength + 2;
                 *out = m_textData + scanPos;

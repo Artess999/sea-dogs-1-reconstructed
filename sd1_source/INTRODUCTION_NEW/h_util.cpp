@@ -21,9 +21,9 @@ void __stdcall SetRenderScale(float sx, float sy)
     g_scaleY = sy;
 }
 
-BOOL __fastcall GetCursorPoint(LPPOINT pt)
+BOOL __fastcall GetCursorPoint(LPPOINT point)
 {
-    return GetCursorPos(pt);
+    return GetCursorPos(point);
 }
 
 void ReleaseSurfaces()

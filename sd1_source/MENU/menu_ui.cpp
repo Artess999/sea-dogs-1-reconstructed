@@ -145,7 +145,7 @@ int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface
     int textHeight;
     int newSurface;
     int oldSurface;
-    RECT rc;
+    RECT rect;
     RECT textRect;
     RECT imageRect;
     COLORREF color = 40191;
@@ -225,10 +225,10 @@ int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface
     {
         if (surface >= 0)
         {
-            rc = imageRect;
-            ParseLayoutPosition(layout, &rc, &formatBlock->x, &formatBlock->y);
-            OffsetRect(&rc, formatBlock->x, formatBlock->y);
-            DrawImageRect(surface, formatBlock->surfaces[0], &rc, 1);
+            rect = imageRect;
+            ParseLayoutPosition(layout, &rect, &formatBlock->x, &formatBlock->y);
+            OffsetRect(&rect, formatBlock->x, formatBlock->y);
+            DrawImageRect(surface, formatBlock->surfaces[0], &rect, 1);
         }
     }
     else if (!strlen(formatBlock->head.text))
@@ -236,17 +236,17 @@ int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface
         return 1;
     }
 
-    rc = textRect;
-    ParseLayoutPosition(layout, &rc, &formatBlock->x, &formatBlock->y);
+    rect = textRect;
+    ParseLayoutPosition(layout, &rect, &formatBlock->x, &formatBlock->y);
     oldSurface = formatBlock->surfaces[0];
     if (strlen(formatBlock->head.text))
     {
-        newSurface = CreateTrackedSurface(&rc);
+        newSurface = CreateTrackedSurface(&rect);
         formatBlock->surfaces[0] = newSurface;
         if (hasImage)
             DrawImageAt(newSurface, oldSurface, 0, 0, 0);
     }
-    OffsetRect(&rc, formatBlock->x, formatBlock->y);
+    OffsetRect(&rect, formatBlock->x, formatBlock->y);
 
     MenuDrawText(g_menuFont, fontName, fontSize, formatBlock->surfaces[0], 0, 0, 0, 0, color, formatBlock->head.text);
     if (surface >= 0)
@@ -274,7 +274,7 @@ int __fastcall CreateLayoutTextPanel(const char *app, const char *key, int surfa
     float scale;
     char fontName[256];
     char Buffer[256];
-    RECT rc;
+    RECT rect;
     RECT iconRect;
     const char *layout;
     const char *found;
@@ -318,7 +318,7 @@ int __fastcall CreateLayoutTextPanel(const char *app, const char *key, int surfa
         CopyToken(found, Buffer, "\"");
         sscanf(Buffer, "%d", &dxValue);
         scale = scaleFlag ? g_uiScaleX : g_oneFloat;
-        rc.right = (LONG)(dxValue * scale);
+        rect.right = (LONG)(dxValue * scale);
     }
 
     found = FindLayoutToken(layout, "dy:");
@@ -327,7 +327,7 @@ int __fastcall CreateLayoutTextPanel(const char *app, const char *key, int surfa
         CopyToken(found, Buffer, "\"");
         sscanf(Buffer, "%d", &dyValue);
         scale = scaleFlag ? g_uiScaleY : g_oneFloat;
-        rc.bottom = (LONG)(dyValue * scale);
+        rect.bottom = (LONG)(dyValue * scale);
     }
 
     found = FindLayoutToken(layout, "rgb:\"");
@@ -346,23 +346,23 @@ int __fastcall CreateLayoutTextPanel(const char *app, const char *key, int surfa
         color2 = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
-    rc.left = 0;
-    rc.top = 0;
-    ParseLayoutPosition(layout, &rc, &xOffset, &yOffset);
-    OffsetRect(&rc, xOffset, yOffset);
+    rect.left = 0;
+    rect.top = 0;
+    ParseLayoutPosition(layout, &rect, &xOffset, &yOffset);
+    OffsetRect(&rect, xOffset, yOffset);
 
     if (type >= 0)
     {
         g_api2d->GetSpriteRect(g_typeIconSurfaces[type][0], &iconRect);
-        FillScaledRect(surface, type, rc.left - iconRect.right, rc.top - iconRect.bottom, rc.right + iconRect.right,
-                       rc.bottom + iconRect.bottom, 0);
+        FillScaledRect(surface, type, rect.left - iconRect.right, rect.top - iconRect.bottom,
+                       rect.right + iconRect.right, rect.bottom + iconRect.bottom, 0);
     }
 
     if (shadow)
-        DrawImageRect(surface, (int)g_textShadowImage, &rc, 1);
+        DrawImageRect(surface, (int)g_textShadowImage, &rect, 1);
 
     panel =
-        menu2d->CreateTextPanel(id, &rc, g_menuFont, fontName, fontSize, surface, (UI_NOTIFY)callback, (dword)owner);
+        menu2d->CreateTextPanel(id, &rect, g_menuFont, fontName, fontSize, surface, (UI_NOTIFY)callback, (dword)owner);
     panel->m_shadowColor = (dword)color2;
     panel->m_color = (dword)color;
     return (int)panel;
@@ -549,7 +549,7 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
     char fileName[256];
     char savedCaption[256];
     COLORREF colors[5];
-    RECT rc;
+    RECT rect;
     RECT imageRect;
     RECT iconRect;
     RECT localRect;
@@ -636,15 +636,15 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
         else
             sprintf(Buffer, "%s", formatBlock->head.button.caption);
         g_menuFont->MeasureText(fontName, fontSize, 0, Buffer, &width, &height);
-        rc.top = 0;
-        rc.left = 0;
-        rc.right = width;
-        rc.bottom = height;
+        rect.top = 0;
+        rect.left = 0;
+        rect.right = width;
+        rect.bottom = height;
         if (formatBlock->type >= 0)
         {
             g_api2d->GetSpriteRect(g_typeIconSurfaces[formatBlock->type][0], &iconRect);
-            rc.right += (int)((double)iconRect.right * g_iconPaddingScale);
-            rc.bottom += (int)((double)iconRect.bottom * g_iconPaddingScale);
+            rect.right += (int)((double)iconRect.right * g_iconPaddingScale);
+            rect.bottom += (int)((double)iconRect.bottom * g_iconPaddingScale);
         }
     }
 
@@ -654,14 +654,14 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
     if (found)
     {
         sscanf(found, "%d", &dxValue);
-        rc.right = (LONG)(dxValue * (scaleFlag ? g_uiScaleX : g_oneFloat));
+        rect.right = (LONG)(dxValue * (scaleFlag ? g_uiScaleX : g_oneFloat));
     }
 
     found = FindLayoutToken(layout, "dy:");
     if (found)
     {
         sscanf(found, "%d", &dyValue);
-        rc.bottom = (LONG)(dyValue * (scaleFlag ? g_uiScaleY : g_oneFloat));
+        rect.bottom = (LONG)(dyValue * (scaleFlag ? g_uiScaleY : g_oneFloat));
     }
 
     found = FindLayoutToken(layout, "run:\"");
@@ -707,15 +707,15 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
     }
 
     if (strlen(fileName))
-        rc = imageRect;
-    ParseLayoutPosition(layout, &rc, &formatBlock->x, &formatBlock->y);
+        rect = imageRect;
+    ParseLayoutPosition(layout, &rect, &formatBlock->x, &formatBlock->y);
 
-    rc.bottom = rc.bottom + 1;
-    localRect.left = rc.left;
-    localRect.top = rc.top;
-    localRect.right = rc.right;
-    localRect.bottom = rc.bottom;
-    OffsetRect(&rc, formatBlock->x, formatBlock->y);
+    rect.bottom = rect.bottom + 1;
+    localRect.left = rect.left;
+    localRect.top = rect.top;
+    localRect.right = rect.right;
+    localRect.bottom = rect.bottom;
+    OffsetRect(&rect, formatBlock->x, formatBlock->y);
 
     for (count = 0; count < 4; ++count)
     {
@@ -723,7 +723,7 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
         {
             newSurface = CreateTrackedSurface(&localRect);
             formatBlock->surfaces[count] = newSurface;
-            BlitClipped(newSurface, surface, &localRect, &rc, 0);
+            BlitClipped(newSurface, surface, &localRect, &rect, 0);
         }
         if (strlen(formatBlock->head.button.caption))
         {
@@ -739,7 +739,7 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
         }
     }
 
-    widget = menu2d->CreateButton(id, &rc, style, flags, (UI_NOTIFY)callback, (dword)owner);
+    widget = menu2d->CreateButton(id, &rect, style, flags, (UI_NOTIFY)callback, (dword)owner);
     formatBlock->widget = widget;
     for (i = 0; i < 4; ++i)
     {

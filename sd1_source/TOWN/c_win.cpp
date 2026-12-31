@@ -96,9 +96,9 @@ int UI_DIALOG_WINDOW::Update()
 
 int UI_DIALOG_WINDOW::MouseMove(int delta)
 {
-    POINT pt;
-    TWN_GetCursor(&pt);
-    m_ui2d->ProcessEvent(&pt, 275, delta, 0);
+    POINT point;
+    TWN_GetCursor(&point);
+    m_ui2d->ProcessEvent(&point, 275, delta, 0);
     return 1;
 }
 
@@ -109,8 +109,8 @@ BOOL UI_DIALOG_WINDOW::OnNotify(void *message)
 
 int UI_DIALOG_WINDOW::Input(int event, int wParam, int lParam)
 {
-    POINT pt;
-    TWN_GetCursor(&pt);
+    POINT point;
+    TWN_GetCursor(&point);
     if (event == WM_KEYDOWN)
     {
         switch (wParam)
@@ -152,7 +152,7 @@ int UI_DIALOG_WINDOW::Input(int event, int wParam, int lParam)
                 break;
         }
     }
-    m_ui2d->ProcessEvent(&pt, event, wParam, lParam);
+    m_ui2d->ProcessEvent(&point, event, wParam, lParam);
     return 1;
 }
 

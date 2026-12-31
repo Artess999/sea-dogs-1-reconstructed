@@ -535,13 +535,13 @@ void TWN_TRADE::DrawRowAdjust(int row, int delta)
     g_api2d->GetSpriteRect(static_cast<dword>(m_pixelSurface), &sourceRect);
 
     RECT sizeRect = {0, 0, width, height};
-    RECT rc = sizeRect;
-    OffsetRect(&rc, m_pShipOnBoard - width, row * height);
-    g_api2d->DrawSpriteBlend(0, static_cast<dword>(m_goodsSurface), static_cast<dword>(m_pixelSurface), &rc,
+    RECT rect = sizeRect;
+    OffsetRect(&rect, m_pShipOnBoard - width, row * height);
+    g_api2d->DrawSpriteBlend(0, static_cast<dword>(m_goodsSurface), static_cast<dword>(m_pixelSurface), &rect,
                              &sourceRect, 0);
-    rc = sizeRect;
-    OffsetRect(&rc, m_pShopStore - width, row * height);
-    g_api2d->DrawSpriteBlend(0, static_cast<dword>(m_goodsSurface), static_cast<dword>(m_pixelSurface), &rc,
+    rect = sizeRect;
+    OffsetRect(&rect, m_pShopStore - width, row * height);
+    g_api2d->DrawSpriteBlend(0, static_cast<dword>(m_goodsSurface), static_cast<dword>(m_pixelSurface), &rect,
                              &sourceRect, 0);
 
     TWN_DrawText(g_townFont, faceName, fontSize + 2, m_goodsSurface, m_pShipOnBoard, row * height, 2, 1,
@@ -659,8 +659,8 @@ void TWN_TRADE::DrawTradeInfo()
 
 int TWN_TRADE::MouseMove(int delta)
 {
-    POINT pt;
-    TWN_GetCursor(&pt);
+    POINT point;
+    TWN_GetCursor(&point);
 
     m_slotDescUp.widget->SetEnabledState(m_editDesc->m_topLine > 0);
     m_slotDescDown.widget->SetEnabledState(m_editDesc->m_topLine + m_editDesc->m_visibleLines
@@ -692,7 +692,7 @@ int TWN_TRADE::MouseMove(int delta)
     m_slotTovarDown.widget->SetEnabledState(downEnabled);
     m_slotTovarDown1.widget->SetEnabledState(downEnabled);
 
-    m_ui2d->ProcessEvent(&pt, 275, delta, 0);
+    m_ui2d->ProcessEvent(&point, 275, delta, 0);
     return 1;
 }
 
@@ -708,8 +708,8 @@ BOOL TWN_TRADE::OnNotify(void *message)
 
 int TWN_TRADE::Input(int event, int wParam, int lParam)
 {
-    POINT pt;
-    TWN_GetCursor(&pt);
+    POINT point;
+    TWN_GetCursor(&point);
 
     switch (event)
     {
@@ -827,7 +827,7 @@ int TWN_TRADE::Input(int event, int wParam, int lParam)
             break;
     }
 
-    m_ui2d->ProcessEvent(&pt, event, wParam, lParam);
+    m_ui2d->ProcessEvent(&point, event, wParam, lParam);
     return 1;
 }
 

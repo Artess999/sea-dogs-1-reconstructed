@@ -236,13 +236,13 @@ int CORE_ACTION::RunAction(char *text)
     char linkName[260];
     int amount;
     DWORD got;
-    int len = 0;
-    while (text[len])
-        ++len;
+    int length = 0;
+    while (text[length])
+        ++length;
     dword pos;
     int slot = 0;
     int cmd = FindCommand(text, &pos);
-    int remain = len - (int)pos;
+    int remain = length - (int)pos;
     if (cmd < 0)
         return 0;
     char *cur = &text[pos];

@@ -141,16 +141,16 @@ void LOCALIZED_PATH::ResolveAt(const char *app, char *source)
             const char *keyCursor = marker;
             if (marker && KeyName && g_atKeyDelim)
             {
-                int len = (int)strlen(marker);
+                int length = (int)strlen(marker);
                 char *dst = KeyName;
-                while (len--)
+                while (length--)
                 {
                     if (*keyCursor == g_atKeyDelim[0])
                         break;
                     *dst++ = *keyCursor++;
                 }
                 *dst = 0;
-                if (len > 0)
+                if (length > 0)
                     ++keyCursor;
                 marker = keyCursor;
             }

@@ -386,7 +386,7 @@ void LoadGameWindow::RenderFiles()
     int measuredHeight;
     g_menuFont->MeasureText(fontName, fontSize, 1, "WICKED", &measuredWidth, &measuredHeight);
 
-    RECT rc;
+    RECT rect;
     for (int row = m_scrollBox->m_scrollPos; row < m_scrollBox->m_scrollPos + m_rows; ++row)
     {
         for (int col = 0; col < m_columns; ++col)
@@ -400,14 +400,14 @@ void LoadGameWindow::RenderFiles()
 
             if (m_saveFiles[index].surface >= 0)
             {
-                rc = m_spriteRect;
-                OffsetRect(&rc, x, y);
-                DrawImageRect(m_screenSurface, m_saveFiles[index].surface, &rc, 0);
+                rect = m_spriteRect;
+                OffsetRect(&rect, x, y);
+                DrawImageRect(m_screenSurface, m_saveFiles[index].surface, &rect, 0);
             }
             DrawImageAt(m_screenSurface, m_icons[index != m_selected], x, y, 1);
 
-            rc = m_fileNameRect;
-            OffsetRect(&rc, x, y);
+            rect = m_fileNameRect;
+            OffsetRect(&rect, x, y);
             dword oldFileNameColor = m_editFileName->m_color;
             dword oldFileTextColor = m_editFileText->m_color;
             m_editFileText->m_color = 0xDCDCDC;
@@ -421,14 +421,14 @@ void LoadGameWindow::RenderFiles()
             {
                 m_editFileName->m_color = 0xDCDCDC;
             }
-            m_editFileName->m_rect = rc;
+            m_editFileName->m_rect = rect;
             m_editFileName->SetText(m_saveFiles[index].name);
             m_editFileName->m_color = oldFileNameColor;
             if (strlen(m_saveFiles[index].description) != 0)
             {
-                rc = m_fileTextRect;
-                OffsetRect(&rc, x, y);
-                m_editFileText->m_rect = rc;
+                rect = m_fileTextRect;
+                OffsetRect(&rect, x, y);
+                m_editFileText->m_rect = rect;
                 m_editFileText->SetText(m_saveFiles[index].description);
             }
             m_editFileText->m_color = oldFileTextColor;

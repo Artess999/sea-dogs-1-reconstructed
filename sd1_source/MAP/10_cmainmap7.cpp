@@ -18,7 +18,7 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
     int cursorSpeed;
     int cellRowY;
     int colCell;
-    POINT pt;
+    POINT pointValue;
     int mapCells[9];
     int inner;
     int loopIdx;
@@ -27,68 +27,69 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
     char nationBuf[512];
     float deltaStep;
     char source[512];
-    RECT rc;
+    RECT rect;
     try
     {
         motion = 1;
-        MapGetCursor(&pt);
+        MapGetCursor(&pointValue);
         g_cursorIndex = 0;
         g_cursorOffsetX = 0;
         g_cursorOffsetY = 0;
 
         if (m_messageOpen == 0)
         {
-            if (pt.x >= 10)
+            if (pointValue.x >= 10)
             {
-                if (pt.x <= g_screenRect.right - 10 && pt.y < 10)
+                if (pointValue.x <= g_screenRect.right - 10 && pointValue.y < 10)
                 {
                     g_cursorIndex = 1;
                     g_cursorOffsetX = -(g_cursorRects[6].right / 2);
                 }
-                if (pt.x <= g_screenRect.right - 10 && pt.y > g_screenRect.bottom - 10)
+                if (pointValue.x <= g_screenRect.right - 10 && pointValue.y > g_screenRect.bottom - 10)
                 {
                     g_cursorIndex = 5;
                     g_cursorOffsetY = -(g_cursorRects[4].bottom);
                     g_cursorOffsetX = -(g_cursorRects[6].right / 2);
                 }
             }
-            if (pt.x < 10)
+            if (pointValue.x < 10)
             {
-                if (pt.y >= 10 && pt.y <= g_screenRect.bottom - 10)
+                if (pointValue.y >= 10 && pointValue.y <= g_screenRect.bottom - 10)
                 {
                     g_cursorIndex = 7;
                     g_cursorOffsetY = -(g_cursorRects[6].bottom / 2);
                 }
             }
-            if (pt.x < 10)
+            if (pointValue.x < 10)
             {
-                if (pt.y < 10)
+                if (pointValue.y < 10)
                 {
                     g_cursorIndex = 8;
                 }
-                if (pt.y > g_screenRect.bottom - 10)
+                if (pointValue.y > g_screenRect.bottom - 10)
                 {
                     g_cursorIndex = 6;
                     g_cursorOffsetY = -(g_cursorRects[5].bottom);
                 }
             }
-            if (pt.x > g_screenRect.right - 10 && pt.y >= 10 && pt.y <= g_screenRect.bottom - 10)
+            if (pointValue.x > g_screenRect.right - 10 && pointValue.y >= 10
+                && pointValue.y <= g_screenRect.bottom - 10)
             {
                 g_cursorIndex = 3;
                 g_cursorOffsetY = -(g_cursorRects[2].bottom / 2);
                 g_cursorOffsetX = -(g_cursorRects[2].right);
             }
-            if (pt.x > g_screenRect.right - 10)
+            if (pointValue.x > g_screenRect.right - 10)
             {
-                if (pt.y < 10)
+                if (pointValue.y < 10)
                 {
                     g_cursorIndex = 2;
                     g_cursorOffsetX = -(g_cursorRects[1].right);
                 }
             }
-            if (pt.x > g_screenRect.right - 10)
+            if (pointValue.x > g_screenRect.right - 10)
             {
-                if (pt.y > g_screenRect.bottom - 10)
+                if (pointValue.y > g_screenRect.bottom - 10)
                 {
                     g_cursorIndex = 4;
                     g_cursorOffsetX = -(g_cursorRects[3].right);
@@ -99,9 +100,9 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
             g_moveSpeedRemainder += (int)DeltaTime;
             cursorSpeed = g_moveSpeedRemainder / 10;
             g_moveSpeedRemainder -= cursorSpeed * 10;
-            rc = m_mapRect;
-            OffsetRect(&rc, (int)m_mapPosX, (int)m_mapPosY);
-            if (!PtInRect(&rc, pt) && GetAsyncKeyState(VK_LBUTTON) < 0 || GetAsyncKeyState(VK_SHIFT) < 0)
+            rect = m_mapRect;
+            OffsetRect(&rect, (int)m_mapPosX, (int)m_mapPosY);
+            if (!PtInRect(&rect, pointValue) && GetAsyncKeyState(VK_LBUTTON) < 0 || GetAsyncKeyState(VK_SHIFT) < 0)
             {
                 cursorSpeed *= 4;
             }
@@ -196,11 +197,11 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
                     MapSailAndEvent(DeltaTime, sailCoordX, mainYSail);
             }
 
-            rc = m_mapRect;
-            rc.left = g_mapCellWidth * colCell - (g_mapWidth - g_mapCellWidth) / 2;
-            rc.top = g_mapCellHeight * cellRowY - (g_mapHeight - g_mapCellHeight) / 2;
-            rc.right = rc.left + g_mapWidth;
-            rc.bottom = rc.top + g_mapWidth;
+            rect = m_mapRect;
+            rect.left = g_mapCellWidth * colCell - (g_mapWidth - g_mapCellWidth) / 2;
+            rect.top = g_mapCellHeight * cellRowY - (g_mapHeight - g_mapCellHeight) / 2;
+            rect.right = rect.left + g_mapWidth;
+            rect.bottom = rect.top + g_mapWidth;
 
             mapCells[0] = (int)((m_shipX * 1.0f) * g_cellGridScale) - 20 * (int)((m_shipY * 1.0f) * g_negCellGridScale);
             mapCells[1] = (int)((m_shipX * 1.0f) * g_cellGridScale)
@@ -223,8 +224,8 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
             CheckCell(mapCells[0]);
             if (ShowCell(colCell, cellRowY, 0, m_maskBlackImage))
             {
-                MapBlitScaled(m_mapCloseImage, m_mapCloseSurface, &rc, 0, 0, 1);
-                MapBlitScaled(m_mapCloseImage, m_mapOpenImage, &rc, 0, 0, 1);
+                MapBlitScaled(m_mapCloseImage, m_mapCloseSurface, &rect, 0, 0, 1);
+                MapBlitScaled(m_mapCloseImage, m_mapOpenImage, &rect, 0, 0, 1);
                 m_redraw = 1;
             }
 
@@ -382,7 +383,7 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
             g_player->PlayerUpdate((int)DeltaTime);
         }
         g_timeRate = 0.0f;
-        m_map2d->ProcessEvent(&pt, 0x113, (int)DeltaTime, 0);
+        m_map2d->ProcessEvent(&pointValue, 0x113, (int)DeltaTime, 0);
         return 1;
     }
     catch (int e)

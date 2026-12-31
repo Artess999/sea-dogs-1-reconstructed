@@ -94,16 +94,16 @@ int MessageBoxWindow::Update()
 
 int MessageBoxWindow::MouseMove(int delta)
 {
-    POINT pt;
-    GetMenuCursorPos(&pt);
-    m_ui2d->ProcessEvent(&pt, 275, delta, 0);
+    POINT point;
+    GetMenuCursorPos(&point);
+    m_ui2d->ProcessEvent(&point, 275, delta, 0);
     return 1;
 }
 
 int MessageBoxWindow::Input(int msg, int wParam, int lParam)
 {
-    POINT pt;
-    GetMenuCursorPos(&pt);
+    POINT point;
+    GetMenuCursorPos(&point);
     if (msg == WM_KEYDOWN)
     {
         switch (wParam)
@@ -145,7 +145,7 @@ int MessageBoxWindow::Input(int msg, int wParam, int lParam)
                 break;
         }
     }
-    m_ui2d->ProcessEvent(&pt, msg, wParam, lParam);
+    m_ui2d->ProcessEvent(&point, msg, wParam, lParam);
     return 1;
 }
 

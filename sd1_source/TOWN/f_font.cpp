@@ -8,11 +8,11 @@
 
 FONT::FONT(VAPI *api, API2D *)
 {
-    RECT rc;
-    rc.left = 0;
-    rc.top = 0;
-    rc.right = 5;
-    rc.bottom = 5;
+    RECT rect;
+    rect.left = 0;
+    rect.top = 0;
+    rect.right = 5;
+    rect.bottom = 5;
 
     m_api = api;
     m_api2d = reinterpret_cast<API2D *>(m_api->GetService(m_api->GetLayerId(), 1));
@@ -21,7 +21,7 @@ FONT::FONT(VAPI *api, API2D *)
         m_path = new LOCALIZED_PATH("fonts.ini", "RESOURCE\\INI\\", g_fontLanguage);
         m_tail.m_fontCount = 0;
         m_scale = 1.0f;
-        m_surface = m_api2d->CreateSprite(&rc);
+        m_surface = m_api2d->CreateSprite(&rect);
         m_hdc = m_api2d->GetSpriteDC(m_surface);
         SetMapMode(m_hdc, MM_TEXT);
         unk_18 = 0x74;

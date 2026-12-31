@@ -334,14 +334,14 @@ long WS_SLIDER::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_TEXT:
         {
-            long len = (long)cursor.PeekWord();
+            long length = (long)cursor.PeekWord();
             cursor.SkipWords(1);
 
-            if (len >= 0x104)
-                len = 0x103;
+            if (length >= 0x104)
+                length = 0x103;
 
             memset(text, 0, 0x104);
-            memcpy(text, cursor.PeekText(), len);
+            memcpy(text, cursor.PeekText(), length);
 
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_child, m_id, "s", strlen(text) + 1, text);
 

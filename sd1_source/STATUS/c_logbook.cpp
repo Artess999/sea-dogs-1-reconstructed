@@ -340,14 +340,14 @@ BOOL CLogBook::Execute(DWORD DeltaTime)
 {
     try
     {
-        POINT pt;
-        GetCursorPoint(&pt);
+        POINT point;
+        GetCursorPoint(&point);
         if (!m_questText)
         {
             ((CButton *)m_buttons[7].m_control)->SetEnabledState(0);
             ((CButton *)m_buttons[6].m_control)->SetEnabledState(0);
         }
-        m_wrapper->ProcessEvent(&pt, 0x113, DeltaTime, 0);
+        m_wrapper->ProcessEvent(&point, 0x113, DeltaTime, 0);
         return 1;
     }
     catch (int errorCode)
@@ -367,11 +367,11 @@ BOOL CLogBook::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
 {
     try
     {
-        POINT pt;
-        GetCursorPoint(&pt);
+        POINT point;
+        GetCursorPoint(&point);
         if (iMsg == WM_KEYDOWN && wParam == VK_ESCAPE)
             STATUS_SwitchScreen(0x0A);
-        m_wrapper->ProcessEvent(&pt, iMsg, wParam, lParam);
+        m_wrapper->ProcessEvent(&point, iMsg, wParam, lParam);
         return 1;
     }
     catch (int errorCode)
@@ -505,9 +505,9 @@ void __fastcall CLogBook::EditHelpCallback(CEdit *e, char *Temp)
     {
         CLogBook *self = (CLogBook *)Temp;
         self->m_redraw = 1;
-        RECT rc = e->m_rect;
-        rc.right = (int)(g_editHelpExtraWidth * g_scaleXBase + rc.right);
-        BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &rc, 0, 0, 0);
+        RECT rect = e->m_rect;
+        rect.right = (int)(g_editHelpExtraWidth * g_scaleXBase + rect.right);
+        BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &rect, 0, 0, 0);
 
         g_uiFont->m_hasAvg = 1;
         g_uiFont->m_avgR = 0xEF;
@@ -519,11 +519,11 @@ void __fastcall CLogBook::EditHelpCallback(CEdit *e, char *Temp)
         {
             if (i >= e->m_lineCount)
                 continue;
-            int len = e->m_lines[i].count;
-            if (len > 0x3FF)
-                len = 0x3FF;
-            strncpy(buffer, e->m_lines[i].start, len);
-            buffer[len] = 0;
+            int length = e->m_lines[i].count;
+            if (length > 0x3FF)
+                length = 0x3FF;
+            strncpy(buffer, e->m_lines[i].start, length);
+            buffer[length] = 0;
             STATUS_DrawText(g_uiFont, e->m_fontName, e->m_fontSize, self->m_canvasSurface, e->m_rect.left,
                             e->m_rect.top + (i - e->m_topLine) * e->m_lineHeight, 0, 1, e->m_color, "%s", buffer);
         }

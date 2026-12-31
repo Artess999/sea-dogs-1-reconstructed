@@ -300,7 +300,7 @@ below record the exact closures and the remaining ResolveAt tie-break:
 - `InputChar` `0x10004880` is exact (100%): use the sibling source shape with
   split mode-2 digit checks (`if (ch < 0x30) goto done; if (ch > 0x39) goto
   done;`), the branchy `if (ch > 0x1F && ch < 0x7F) result = 1;` predicate,
-  function-scope `int len;` assigned after the clear-flag block, and the
+  function-scope `int length;` assigned after the clear-flag block, and the
   `do { ... --j; } while (j > m_cursor);` shift loop. This reproduces the
   reference callee-saved register allocation (`ebx`=ch, `esi`=m_mode,
   `edi`=strlen/loop), the mode-2 `ja`/`jmp` block layout, and the branchy
@@ -326,7 +326,7 @@ below record the exact closures and the remaining ResolveAt tie-break:
   reproduced by listing cases in order `46, 37, 39, 13, 35/36/38/40, 8,
   default`, with case 8 falling through into `default` (`m_redraw = 1`) and
   `--m_cursor` before `m_redraw = 1`. The case-8 delete branch uses
-  `if (m_cursor != len) memcpy(...) else m_text[len - 1] = 0;`; the inverted
+  `if (m_cursor != length) memcpy(...) else m_text[length - 1] = 0;`; the inverted
   predicate places the `je` delete block after the `memcpy` block as in the
   reference. Naming rechecked: no reference string mentions `HandleKey` or its
   `key` parameter; no missing bodies/handlers.

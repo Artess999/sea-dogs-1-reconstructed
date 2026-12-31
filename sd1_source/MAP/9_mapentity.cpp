@@ -291,8 +291,8 @@ long MAP::Execute(dword delta)
                 g_mainMapA->OpenIsland(g_islandNameBuf, 0);
         }
     }
-    POINT pt;
-    MapGetCursor(&pt);
+    POINT point;
+    MapGetCursor(&point);
     MapBlitBackground();
     g_uiManager.MouseMove((int)delta);
     g_lastDelta = (int)delta;
@@ -309,14 +309,14 @@ long MAP::Execute(dword delta)
 
 long MAP::Realize(dword, long)
 {
-    POINT pt;
-    MapGetCursor(&pt);
+    POINT point;
+    MapGetCursor(&point);
     if (g_player)
     {
         g_uiManager.Update();
         MapBlitImage(-2, g_screenSurface, 0, 0, 0);
-        int x = g_cursorOffsetX + pt.x;
-        int y = g_cursorOffsetY + pt.y;
+        int x = g_cursorOffsetX + point.x;
+        int y = g_cursorOffsetY + point.y;
         MapBlitImage(-2, g_cursorTex[g_cursorIndex], x, y, 1);
     }
     return 1;

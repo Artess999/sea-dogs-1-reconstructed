@@ -311,8 +311,8 @@ int OptionsWindow::Update()
 
 int OptionsWindow::MouseMove(int delta)
 {
-    POINT pt;
-    GetMenuCursorPos(&pt);
+    POINT point;
+    GetMenuCursorPos(&point);
     int changed = 0;
     g_gameInfo = (ENGINE_CONFIG *)g_vapi->GetGameConfig();
     if (g_gameInfo->windowWidth != g_optionWidth)
@@ -332,17 +332,17 @@ int OptionsWindow::MouseMove(int delta)
     if (_strcmpi(g_optionLanguageBuffer, g_gameInfo->language))
         changed = 1;
     m_slots[13].m_widget->SetEnabledState(changed);
-    m_ui2d->ProcessEvent(&pt, 275, delta, 0);
+    m_ui2d->ProcessEvent(&point, 275, delta, 0);
     return 1;
 }
 
 int OptionsWindow::Input(int msg, int wParam, int lParam)
 {
-    POINT pt;
-    GetMenuCursorPos(&pt);
+    POINT point;
+    GetMenuCursorPos(&point);
     if (msg == WM_KEYDOWN && wParam == VK_ESCAPE)
         RequestScreenSwitch(0);
-    m_ui2d->ProcessEvent(&pt, msg, wParam, lParam);
+    m_ui2d->ProcessEvent(&point, msg, wParam, lParam);
     return 1;
 }
 
@@ -526,14 +526,14 @@ void __fastcall OptionsCheckNotify(CButton *button, OptionsWindow *window)
 
 void __fastcall OptionsSliderNotify(CButton *button, OptionsWindow *window)
 {
-    POINT pt;
-    GetMenuCursorPos(&pt);
+    POINT point;
+    GetMenuCursorPos(&point);
     int dragging = button->m_dragging;
     int state = button->m_state;
     button->m_result = 0;
     if (dragging && (state == 2 || state == 1))
     {
-        int x = pt.x - button->m_dragX;
+        int x = point.x - button->m_dragX;
         if (x < window->m_slots[button->m_id].m_sliderRect.left)
             x = window->m_slots[button->m_id].m_sliderRect.left;
         int maxX = window->m_slots[button->m_id].m_sliderRect.right - window->m_sliderWidth;
@@ -554,13 +554,13 @@ void __fastcall OptionsSliderNotify(CButton *button, OptionsWindow *window)
         }
     }
 
-    RECT rc = button->m_rect;
-    rc.left = window->m_slots[button->m_id].m_sliderRect.left;
+    RECT rect = button->m_rect;
+    rect.left = window->m_slots[button->m_id].m_sliderRect.left;
     int offset = button->m_rect.left - window->m_slots[button->m_id].m_sliderRect.left;
-    rc.right = window->m_slots[button->m_id].m_sliderRect.right + button->m_rect.right - button->m_rect.left;
+    rect.right = window->m_slots[button->m_id].m_sliderRect.right + button->m_rect.right - button->m_rect.left;
     float width = window->m_polsunWidth;
     float fOffset = (float)offset;
-    DrawImageClippedToSurface(window->m_screenSurface, window->m_backgroundSurface, &rc, 0, 0, 0);
+    DrawImageClippedToSurface(window->m_screenSurface, window->m_backgroundSurface, &rect, 0, 0, 0);
     DrawImageAt(window->m_screenSurface, window->m_slots[button->m_id].m_surfaces[state], button->m_rect.left,
                 button->m_rect.top, 1);
 

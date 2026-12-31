@@ -155,9 +155,9 @@ long CBoarding::ProcessMessage(dword Msg, dword wParam, dword lParam)
             case WM_MOUSEMOVE:
                 if (!m_battleOn)
                 {
-                    BRD_POINT pt;
-                    m_api->GetCursorState(&pt);
-                    m_camera.AddDelta((float)(WordToInt(lParam) - pt.x), (float)((int)(lParam >> 16) - pt.y));
+                    BRD_POINT point;
+                    m_api->GetCursorState(&point);
+                    m_camera.AddDelta((float)(WordToInt(lParam) - point.x), (float)((int)(lParam >> 16) - point.y));
                 }
                 break;
         }

@@ -1,8 +1,8 @@
 #include "TOWN.h"
 
-BOOL __fastcall TWN_GetCursor(POINT *pt)
+BOOL __fastcall TWN_GetCursor(POINT *point)
 {
-    return GetCursorPos(pt);
+    return GetCursorPos(point);
 }
 
 CControl::CControl()

@@ -647,8 +647,8 @@ void __fastcall CSGoods::Scroll_Tovar(CScroll *s, char *Temp)
         {
             case 0:
             {
-                RECT rc;
-                g_api2d->GetSpriteRect(g_scrollThumbMiddleImage, &rc);
+                RECT rect;
+                g_api2d->GetSpriteRect(g_scrollThumbMiddleImage, &rect);
                 BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &s->m_rect, 0, 0, 0);
 
                 int thumbSize = s->m_thumbSize;
@@ -656,14 +656,14 @@ void __fastcall CSGoods::Scroll_Tovar(CScroll *s, char *Temp)
                     thumbSize++;
                 BlitImageAuto(self->m_canvasSurface, g_scrollThumbTopImage, s->m_rect.left + 2, s->m_thumbPos, 1);
 
-                rc.top = s->m_thumbPos + 19;
+                rect.top = s->m_thumbPos + 19;
                 for (int part = 0; part < thumbSize - 1; part += 3)
                 {
-                    BlitImageAuto(self->m_canvasSurface, g_scrollThumbMiddleImage, s->m_rect.left + 2, rc.top + part,
+                    BlitImageAuto(self->m_canvasSurface, g_scrollThumbMiddleImage, s->m_rect.left + 2, rect.top + part,
                                   1);
                 }
-                rc.bottom = rc.top + thumbSize - 1;
-                BlitImageAuto(self->m_canvasSurface, g_scrollThumbBottomImage, s->m_rect.left + 2, rc.bottom, 1);
+                rect.bottom = rect.top + thumbSize - 1;
+                BlitImageAuto(self->m_canvasSurface, g_scrollThumbBottomImage, s->m_rect.left + 2, rect.bottom, 1);
                 break;
             }
             case 1:

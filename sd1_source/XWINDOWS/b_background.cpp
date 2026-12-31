@@ -258,14 +258,14 @@ long WS_BACKGROUND::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_TEXT:
         {
-            long len = (long)cursor.PeekWord();
+            long length = (long)cursor.PeekWord();
             cursor.SkipWords(1);
 
-            if (len >= (long)sizeof(m_text))
-                len = (long)sizeof(m_text) - 1;
+            if (length >= (long)sizeof(m_text))
+                length = (long)sizeof(m_text) - 1;
 
             memset(m_text, 0, sizeof(m_text));
-            memcpy(m_text, cursor.PeekText(), len);
+            memcpy(m_text, cursor.PeekText(), length);
 
             m_textOn = 1;
             break;

@@ -525,8 +525,8 @@ long SHIP::ProcessMessage(BYTE *pData)
                 hitPos.y = 1.0f;
                 CVECTOR normal(fall->m_pos.x, 0.0f, fall->m_pos.z);
                 normal -= hitPos;
-                float len = (float)sqrt(normal.x * normal.x + normal.z * normal.z + 1.0f);
-                CVECTOR dir = normal / len;
+                float normalLength = (float)sqrt(normal.x * normal.x + normal.z * normal.z + 1.0f);
+                CVECTOR dir = normal / normalLength;
                 CVECTOR side = dir ^ direction;
                 float cz = side.z;
 

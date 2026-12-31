@@ -192,7 +192,7 @@ and 1 up (`strcpy(&m_498[i<<8], &m_498[(i+1)<<8])` for i=0,1) and
 `f != dbl_10009228`, return 0. Four texture ids {0x17,0x1B,0x12,0x11} are
 switched on with `v28(id,&old)`/`v27(id,flag)` for flags {8,0,1,1}, then
 `v27(0x17,8)`. If `f > 1.0` draw panel3, if `f == flt_10009224` draw panel2.
-When `m_79C` is set, the clip state of `m_7A0+0x94` decides an `OffsetRect(&rc,
+When `m_79C` is set, the clip state of `m_7A0+0x94` decides an `OffsetRect(&rect,
 0x42, 0)` shift, `panel0.SetRect(&m_rect)`, then panel1 at `m_488` with the
 `0xFA`/`0x172` height thresholds and a second `0x78` shift. The text loop uses
 `v17`, `v88`, `v93` per line (slot 0x178 for the draw, 0x170 for the line
@@ -320,7 +320,7 @@ Accuracy = Progress = **98.86%**, `Implemented 20/20`, both vtables 100.
 `Init` 0x100014c0 is exact (1.0000). Its RECT construction follows the
 WSPOPUP pattern: a zeroed `base` RECT with field assignments in
 `right`, `bottom`, `top` order, an `uvA` copy with changed `bottom`, and the
-destination `rc` copy with `bottom` then `top` changed before `OffsetRect`;
+destination `rect` copy with `bottom` then `top` changed before `OffsetRect`;
 the panel-2/3 uv literals are declared after `OffsetRect` and before the
 texture lookup. The catch literals match the reference exactly (no leading
 `>`), and the catalogue resolves the EH operands with `GLOBAL 0x10009970

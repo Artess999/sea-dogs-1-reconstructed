@@ -588,13 +588,13 @@ void __fastcall CSShip::EditShipNameCallback(CEdit *e, char *Temp)
     try
     {
         CSShip *self = (CSShip *)Temp;
-        RECT rc = e->m_rect;
-        rc.left -= 7;
-        rc.top -= 7;
-        rc.right += 7;
-        rc.bottom += 7;
+        RECT rect = e->m_rect;
+        rect.left -= 7;
+        rect.top -= 7;
+        rect.right += 7;
+        rect.bottom += 7;
         self->m_redraw = 1;
-        BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &rc, 0, 0, 0);
+        BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &rect, 0, 0, 0);
 
         if (g_partyIndex == 0)
         {

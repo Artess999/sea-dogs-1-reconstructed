@@ -124,12 +124,12 @@ a handle at `+0x10` and its 4x4 matrix at `+0x84`.
   and `s37(m_04)`; resolves `obj = v40(targetId)` (returns -1 if null) and
   `sea = v40(v42("sea", 0))`.
   If sea is null or `m_state & 4`, `m_vec1.y -= dt`. Otherwise runs the
-  4x4x4 sample grid over `pt = (i*m_11C, k*m_120, j*m_124) * 2/3 - size`
+  4x4x4 sample grid over `samplePoint = (i*m_11C, k*m_120, j*m_124) * 2/3 - size`
   (x/y/z), transforming each sample by the entity matrix and the target
   object matrix; below sea height adds buoyancy `1/m_15C - m_vec1*3`,
-  cross-products `Cross(pt, axis/m_15C)*10/|size|`,
-  `Cross(pt, localDiff)*30/|size|^2`, and `-m_vec2*5`; above water adds only
-  the unconditional `Cross(pt, -axes)*10/|size|` and gravity `-1` on
+  cross-products `Cross(samplePoint, axis/m_15C)*10/|size|`,
+  `Cross(samplePoint, localDiff)*30/|size|^2`, and `-m_vec2*5`; above water adds only
+  the unconditional `Cross(samplePoint, -axes)*10/|size|` and gravity `-1` on
   `accel.y`; scales accumulated vectors by `0.015625` and integrates them with
   `dt`, zeroing `m_vec2.y`.
   When `(m_state & 2) == 0`, builds the island/fort/model target list through

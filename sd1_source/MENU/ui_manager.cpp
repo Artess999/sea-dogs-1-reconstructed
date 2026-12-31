@@ -79,14 +79,14 @@ int UI_MANAGER::Update()
 {
     if (m_count <= 0)
         return 1;
-    POINT pt;
-    GetMenuCursorPos(&pt);
+    POINT point;
+    GetMenuCursorPos(&point);
     for (int i = 0; i < m_count; ++i)
     {
         UI_WINDOW_BASE *w = m_widgets[i];
-        RECT rc = w->m_screenRect;
-        OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-        if (PtInRect(&rc, pt))
+        RECT rect = w->m_screenRect;
+        OffsetRect(&rect, w->m_offsetX, w->m_offsetY);
+        if (PtInRect(&rect, point))
         {
             if (i >= 0)
                 m_widgets[i]->Input(15, 0, 0);
@@ -107,8 +107,8 @@ int UI_MANAGER::MouseMove(int delta)
 {
     if (m_count <= 0)
         return 1;
-    POINT pt;
-    GetMenuCursorPos(&pt);
+    POINT point;
+    GetMenuCursorPos(&point);
     int target = 0;
     for (;;)
     {
@@ -118,9 +118,9 @@ int UI_MANAGER::MouseMove(int delta)
             break;
         }
         UI_WINDOW_BASE *w = m_widgets[target];
-        RECT rc = w->m_screenRect;
-        OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-        if (PtInRect(&rc, pt) || m_widgets[target]->m_modal)
+        RECT rect = w->m_screenRect;
+        OffsetRect(&rect, w->m_offsetX, w->m_offsetY);
+        if (PtInRect(&rect, point) || m_widgets[target]->m_modal)
             break;
         ++target;
     }
@@ -177,8 +177,8 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
         return 1;
     if (event == WM_LBUTTONDOWN)
         m_pressed = -1;
-    POINT pt;
-    GetMenuCursorPos(&pt);
+    POINT point;
+    GetMenuCursorPos(&point);
     int index = 0;
     int hit;
     if (m_count > 0)
@@ -191,9 +191,9 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                 break;
             }
             UI_WINDOW_BASE *w = m_widgets[index];
-            RECT rc = w->m_screenRect;
-            OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-            if (PtInRect(&rc, pt) || m_widgets[index]->m_modal)
+            RECT rect = w->m_screenRect;
+            OffsetRect(&rect, w->m_offsetX, w->m_offsetY);
+            if (PtInRect(&rect, point) || m_widgets[index]->m_modal)
                 break;
             ++index;
         }
@@ -215,7 +215,7 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
     {
         case WM_LBUTTONDOWN:
         {
-            GetMenuCursorPos(&pt);
+            GetMenuCursorPos(&point);
             index = 0;
             for (;;)
             {
@@ -225,14 +225,14 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                     break;
                 }
                 UI_WINDOW_BASE *w = m_widgets[index];
-                RECT rc = w->m_screenRect;
-                OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-                if (PtInRect(&rc, pt) || m_widgets[index]->m_modal)
+                RECT rect = w->m_screenRect;
+                OffsetRect(&rect, w->m_offsetX, w->m_offsetY);
+                if (PtInRect(&rect, point) || m_widgets[index]->m_modal)
                     break;
                 ++index;
             }
             BringToFront(index);
-            GetMenuCursorPos(&pt);
+            GetMenuCursorPos(&point);
             index = 0;
             for (;;)
             {
@@ -242,9 +242,9 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                     break;
                 }
                 UI_WINDOW_BASE *w = m_widgets[index];
-                RECT rc = w->m_screenRect;
-                OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-                if (PtInRect(&rc, pt) || m_widgets[index]->m_modal)
+                RECT rect = w->m_screenRect;
+                OffsetRect(&rect, w->m_offsetX, w->m_offsetY);
+                if (PtInRect(&rect, point) || m_widgets[index]->m_modal)
                     break;
                 ++index;
             }

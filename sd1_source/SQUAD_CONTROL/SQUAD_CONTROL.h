@@ -89,9 +89,9 @@ class SQC_QUAD
 public:
     SQC_QUAD();
     void SetColor(dword color);
-    int Setup(int texture, RECT rc, SERVICE *service);
-    int SetupEx(int texture, RECT rc, SERVICE *service, RECT texRect, RECT srcRect);
-    void SetRect(const RECT *rc);
+    int Setup(int texture, RECT rect, SERVICE *service);
+    int SetupEx(int texture, RECT rect, SERVICE *service, RECT texRect, RECT srcRect);
+    void SetRect(const RECT *rect);
     void Draw();
 
     SERVICE *m_service;
@@ -106,9 +106,9 @@ class ICON_HP
 {
 public:
     ICON_HP();
-    int Setup(int texture, RECT rc, RECT texRect, SERVICE *service);
-    int SetupEx(PLAYER *ship, int texture, RECT rc, SERVICE *service, RECT texRect, RECT srcRect);
-    void SetRect(const RECT *rc);
+    int Setup(int texture, RECT rect, RECT texRect, SERVICE *service);
+    int SetupEx(PLAYER *ship, int texture, RECT rect, SERVICE *service, RECT texRect, RECT srcRect);
+    void SetRect(const RECT *rect);
     void Realize();
     void Update();
     void SetState(BOOL _state);
@@ -135,7 +135,7 @@ public:
     ~SQC_SHIP_INFO();
     int Init(VAPI *api, SERVICE *service);
     void SetSystem(PLAYER *system);
-    void Draw(RECT *rc);
+    void Draw(RECT *rect);
     void SetFormat(const char *text);
 
     VAPI *m_api;
@@ -154,7 +154,7 @@ public:
     SQC_ACTION_ICON();
     int Setup(VAPI *api, SERVICE *service, const char *name);
     dword SetActive(dword active);
-    void Draw(RECT *rc);
+    void Draw(RECT *rect);
 
     VAPI *m_api;
     SERVICE *m_service;
@@ -173,7 +173,7 @@ public:
     ~SQC_COMMAND();
     int Setup(VAPI *api, SERVICE *service);
     dword SetText(const char *text);
-    void Draw(RECT *rc);
+    void Draw(RECT *rect);
 
     VAPI *m_api;
     SERVICE *m_service;
@@ -195,7 +195,7 @@ public:
     SQC_SHIP_DATA();
     ~SQC_SHIP_DATA();
     int Init(PLAYER *ship, SERVICE *service, VAPI *api);
-    int Draw(RECT *rc);
+    int Draw(RECT *rect);
     dword SetSelected(dword selected);
 
     SERVICE *m_service;

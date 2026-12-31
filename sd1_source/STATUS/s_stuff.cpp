@@ -67,14 +67,14 @@ void CSStuff::Init()
 
         STATUS_CreateText("SStuff", "title0", m_backgroundSurface, &m_titles[0]);
 
-        RECT rc;
-        STATUS_GetIniRect("SStuff", "ramka_captain", -1, 0, 0, m_backgroundSurface, &rc);
-        BlitImage(m_backgroundSurface, g_faceImage, &rc, 0, 0, 0);
+        RECT rect;
+        STATUS_GetIniRect("SStuff", "ramka_captain", -1, 0, 0, m_backgroundSurface, &rect);
+        BlitImage(m_backgroundSurface, g_faceImage, &rect, 0, 0, 0);
 
         STATUS_CreateLabel("SStuff", "s_CrewNum", m_canvasSurface, &m_labelCrewNum, 0, 0, 1, 0);
-        g_path->GetRectEx("SStuff", "rect_crew", &rc, g_scaleXBase, g_scaleYBase);
+        g_path->GetRectEx("SStuff", "rect_crew", &rect, g_scaleXBase, g_scaleYBase);
         int crewIcon = LoadCachedImage("crew_icon.tga", g_texturePath);
-        BlitImageRect(m_backgroundSurface, crewIcon, &rc, 0);
+        BlitImageRect(m_backgroundSurface, crewIcon, &rect, 0);
 
         char buffer[256];
         for (int titleIndex = 1; titleIndex < (int)(sizeof(m_titles) / sizeof(m_titles[0])); ++titleIndex)
@@ -149,7 +149,7 @@ void CSStuff::Init()
         }
 
         m_officerFirst = 0;
-        g_path->GetRect("SStuff", "gerb_rect", &rc);
+        g_path->GetRect("SStuff", "gerb_rect", &rect);
         STATUS_LABEL_DESC gerbLabel;
         STATUS_CreateLabel("SStuff", "s_GerbName", m_backgroundSurface, &gerbLabel, 0, 0, 1, 0);
 
@@ -621,11 +621,11 @@ BOOL CSStuff::Execute(DWORD DeltaTime)
 {
     try
     {
-        POINT pt;
-        GetCursorPoint(&pt);
+        POINT point;
+        GetCursorPoint(&point);
         BOOL enabled = g_player->m_profile.m_freeSkillPoints > 0;
         ((CButton *)m_buttons[6].m_control)->SetEnabledState(enabled);
-        m_wrapper->ProcessEvent(&pt, 0x113, DeltaTime, 0);
+        m_wrapper->ProcessEvent(&point, 0x113, DeltaTime, 0);
         return 1;
     }
     catch (int errorCode)
@@ -673,9 +673,9 @@ BOOL CSStuff::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
 {
     try
     {
-        POINT pt;
-        GetCursorPoint(&pt);
-        m_wrapper->ProcessEvent(&pt, iMsg, wParam, lParam);
+        POINT point;
+        GetCursorPoint(&point);
+        m_wrapper->ProcessEvent(&point, iMsg, wParam, lParam);
         if (iMsg <= WM_LBUTTONDOWN)
         {
             if (iMsg != WM_LBUTTONDOWN)
@@ -731,9 +731,9 @@ BOOL CSStuff::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
             short delta = (short)(wParam >> 16);
             int steps = (int)(delta * g_wheelDeltaScale);
             int buttonId = -1;
-            if (PtInRect(&m_officerRect, pt))
+            if (PtInRect(&m_officerRect, point))
                 buttonId = (steps < 0) + 15;
-            if (PtInRect(&m_skillsRect, pt))
+            if (PtInRect(&m_skillsRect, point))
                 buttonId = (steps < 0) + 17;
             if (buttonId >= 0)
             {

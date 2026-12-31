@@ -134,9 +134,9 @@ at +0xD0, tail 0x60).
 - **`TARGET_PATH::ResolveIni`** 83.45 -> **93.19%**: replaced the custom
   `remainingChars` decrement loop and hoisted `iniFile` local with the canonical
   sibling source shape (DIALOG_TERMINAL/STATUS/SHIP): `memset` before
-  `FindMarker`, `int len = (int)strlen(cursor); char *dst = keyName; while
-  (len--) { if (*cursor == g_iniTagDelimiter[0]) break; *dst++ = *cursor++; }
-  *dst = 0; if (len > 0) ++cursor;`, and `m_ini` passed directly to
+  `FindMarker`, `int length = (int)strlen(cursor); char *dst = keyName; while
+  (length--) { if (*cursor == g_iniTagDelimiter[0]) break; *dst++ = *cursor++; }
+  *dst = 0; if (length > 0) ++cursor;`, and `m_ini` passed directly to
   `GetPrivateProfileStringA`. The token-guard and tail-strcat register hunks
   disappear (the function body matches the sibling 93.19% residue exactly).
   Remaining diff is the C2 local-register tie: the source load is

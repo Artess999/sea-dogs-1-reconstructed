@@ -227,11 +227,11 @@ long WS_HMENU::ProcessMessage(LPBYTE pData)
             if (m_count + 1 >= (int)(sizeof(m_rows) / sizeof(m_rows[0])))
                 break;
 
-            long len = cursor.PeekWord();
+            long length = cursor.PeekWord();
             cursor.SkipWords(1);
 
-            strncpy(m_rows[m_count].text, cursor.PeekText(), len);
-            m_rows[m_count].text[len] = 0;
+            strncpy(m_rows[m_count].text, cursor.PeekText(), length);
+            m_rows[m_count].text[length] = 0;
 
             ++m_count;
 
@@ -262,14 +262,14 @@ long WS_HMENU::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_TEXT:
         {
-            long len = cursor.PeekWord();
+            long length = cursor.PeekWord();
             cursor.SkipWords(1);
 
-            if (len >= (long)sizeof(text))
-                len = (long)sizeof(text) - 1;
+            if (length >= (long)sizeof(text))
+                length = (long)sizeof(text) - 1;
 
             memset(text, 0, sizeof(text));
-            memcpy(text, cursor.PeekText(), len);
+            memcpy(text, cursor.PeekText(), length);
 
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
 

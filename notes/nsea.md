@@ -90,7 +90,7 @@ Key layout facts verified against `ref`:
     (offsets +0x00/+0x0c, same 0x28-byte layout), which reproduces the
     reference skirt vertex copies: `CVECTOR pos = src->pos`,
     `dir = MakeVec(pos.x - cam.x, 0.0f, pos.z - cam.z)`,
-    `scaled = dir / len * 10000.0f`, `dst->pos = MakeVec(...)`,
+    `scaled = dir / length * 10000.0f`, `dst->pos = MakeVec(...)`,
     `dst->normal = MakeVec(0,1,0)` for all four skirts. The interior quad
     test uses the reference's odd-parity branch first, and the top skirt
     evaluates the squared terms in the reference order

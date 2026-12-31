@@ -717,8 +717,8 @@ static __inline CVECTOR MakeCross(CVECTOR &x, CVECTOR &y)
 
 static __inline void Normalize(CVECTOR &v)
 {
-    float len = (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-    float inv = 1.0f / len;
+    float magnitude = (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+    float inv = 1.0f / magnitude;
     v.x *= inv;
     v.y *= inv;
     v.z *= inv;

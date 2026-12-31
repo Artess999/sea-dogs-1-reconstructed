@@ -2,12 +2,12 @@
 #include "MENU.h"
 #include "MENU_2d.h"
 
-CButton *UI_2D::CreateButton(int id, RECT *rc, int state, int flags, UI_NOTIFY callback, dword user)
+CButton *UI_2D::CreateButton(int id, RECT *rect, int state, int flags, UI_NOTIFY callback, dword user)
 {
     CButton *w = new CButton((API2D *)m_owner);
     if (!w)
         return 0;
-    if (!w->Setup((dword)id, rc, (dword)state, (dword)flags, (UI_NOTIFY)callback, (dword)user))
+    if (!w->Setup((dword)id, rect, (dword)state, (dword)flags, (UI_NOTIFY)callback, (dword)user))
     {
         static_cast<CControl *>(w)->~CControl();
         operator delete(w);
@@ -19,14 +19,14 @@ CButton *UI_2D::CreateButton(int id, RECT *rc, int state, int flags, UI_NOTIFY c
     return w;
 }
 
-CEdit *UI_2D::CreateTextPanel(int id, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
+CEdit *UI_2D::CreateTextPanel(int id, RECT *rect, FONT *font, const char *fontName, int fontSize, int surface,
                               UI_NOTIFY callback, dword user)
 {
     CEdit *w = new CEdit;
     if (!w)
         return 0;
     w->m_font = font;
-    if (!w->Setup((dword)id, rc, fontName, fontSize, (dword)surface, (UI_NOTIFY)callback, (dword)user))
+    if (!w->Setup((dword)id, rect, fontName, fontSize, (dword)surface, (UI_NOTIFY)callback, (dword)user))
     {
         static_cast<CControl *>(w)->~CControl();
         operator delete(w);
@@ -38,13 +38,13 @@ CEdit *UI_2D::CreateTextPanel(int id, RECT *rc, FONT *font, const char *fontName
     return w;
 }
 
-CScrollBar *UI_2D::CreateEditBox(int id, RECT *rc, int pageSize, UI_NOTIFY callback, dword user)
+CScrollBar *UI_2D::CreateEditBox(int id, RECT *rect, int pageSize, UI_NOTIFY callback, dword user)
 {
     CScrollBar *w = new CScrollBar;
     if (!w)
         return 0;
     w->m_flags |= 0x10;
-    if (!w->Setup(id, rc, pageSize, (UI_NOTIFY)callback, (dword)user))
+    if (!w->Setup(id, rect, pageSize, (UI_NOTIFY)callback, (dword)user))
     {
         w->Reset();
         operator delete(w);

@@ -48,9 +48,9 @@ void DrawDraggedImage()
     }
 }
 
-BOOL __fastcall GetMenuCursorPos(POINT *pt)
+BOOL __fastcall GetMenuCursorPos(POINT *point)
 {
-    return GetCursorPos(pt);
+    return GetCursorPos(point);
 }
 
 int __fastcall LoadSuffixedImage(const char *name, const char *suffix, const char *prefix)

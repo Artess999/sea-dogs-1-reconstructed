@@ -532,8 +532,8 @@ struct DVECTOR
 
     void Normalize()
     {
-        double len = sqrt(x * x + y * y + z * z);
-        double inv = g_d_one / len;
+        double magnitude = sqrt(x * x + y * y + z * z);
+        double inv = g_d_one / magnitude;
         x *= inv;
         y *= inv;
         z *= inv;
@@ -555,8 +555,8 @@ struct DVECTOR
 
     friend inline DVECTOR operator!(const DVECTOR &v)
     {
-        double len = 1.0 / sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-        return DVECTOR(v.x * len, v.y * len, v.z * len);
+        double length = 1.0 / sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+        return DVECTOR(v.x * length, v.y * length, v.z * length);
     }
 
     friend inline DVECTOR operator+(const DVECTOR &v)

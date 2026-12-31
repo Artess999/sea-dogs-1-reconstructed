@@ -58,12 +58,12 @@ void CMainMap::OpenIsland(long i, long cell)
         int cellCol = cell - cellRow * 20;
         int islandX = cellCol * 60 + 30;
         int islandY = cellRow * 60 + 30;
-        RECT rc;
-        g_api2d->GetSpriteRect(m_islandMaskImage, &rc);
-        OffsetRect(&rc, islandX - rc.right / 2, islandY - rc.bottom / 2);
+        RECT rect;
+        g_api2d->GetSpriteRect(m_islandMaskImage, &rect);
+        OffsetRect(&rect, islandX - rect.right / 2, islandY - rect.bottom / 2);
         ShowIslandCell(islandX, islandY, 1, m_islandMaskImage);
-        MapBlitScaled(m_mapCloseImage, m_mapCloseSurface, &rc, 0, 0, 1);
-        MapBlitScaled(m_mapCloseImage, m_mapOpenImage, &rc, 0, 0, 1);
+        MapBlitScaled(m_mapCloseImage, m_mapCloseSurface, &rect, 0, 0, 1);
+        MapBlitScaled(m_mapCloseImage, m_mapOpenImage, &rect, 0, 0, 1);
         DrawIslands();
     }
     catch (int e)
@@ -184,12 +184,12 @@ BOOL CMainMap::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
 {
     try
     {
-        POINT pt;
-        RECT rc;
+        POINT point;
+        RECT rect;
         int cell;
         int i;
         BOOL islandMissing;
-        MapGetCursor(&pt);
+        MapGetCursor(&point);
         switch (iMsg)
         {
             case WM_LBUTTONUP:
@@ -202,12 +202,12 @@ BOOL CMainMap::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
                         m_pendingSectorStart = 0;
                     g_lastClickTick = GetTickCount();
                     m_editDesc->SetText(g_emptyDescription);
-                    rc = m_mapRect;
-                    OffsetRect(&rc, (int)m_mapPosX, (int)m_mapPosY);
-                    if (PtInRect(&rc, pt))
+                    rect = m_mapRect;
+                    OffsetRect(&rect, (int)m_mapPosX, (int)m_mapPosY);
+                    if (PtInRect(&rect, point))
                     {
-                        m_targetX = (float)pt.x + m_mapShiftX - m_mapPosX;
-                        m_targetY = (float)pt.y + m_mapShiftY - m_mapPosY;
+                        m_targetX = (float)point.x + m_mapShiftX - m_mapPosX;
+                        m_targetY = (float)point.y + m_mapShiftY - m_mapPosY;
                         cell = (int)(m_targetX * g_cellGridScale) - (int)(m_targetY * g_negCellGridScale) * 20;
                         m_currentIsland = -1;
                         islandMissing = TRUE;
@@ -221,8 +221,8 @@ BOOL CMainMap::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
                                 break;
                             }
                         }
-                        m_targetX = (float)pt.x + m_mapShiftX - m_mapPosX;
-                        m_targetY = (float)pt.y + m_mapShiftY - m_mapPosY;
+                        m_targetX = (float)point.x + m_mapShiftX - m_mapPosX;
+                        m_targetY = (float)point.y + m_mapShiftY - m_mapPosY;
                         if (islandMissing)
                             DrawIslands();
                         if (g_pendingIslandOpen == 0)
@@ -277,7 +277,7 @@ BOOL CMainMap::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
                 }
                 break;
         }
-        m_map2d->ProcessEvent(&pt, (int)iMsg, (int)wParam, (int)lParam);
+        m_map2d->ProcessEvent(&point, (int)iMsg, (int)wParam, (int)lParam);
         return 1;
     }
     catch (int e)
@@ -301,7 +301,7 @@ void CMainMap::DrawIslands()
             m_editDesc->SetText(m_islands[m_currentIsland].text);
         if (!m_editIsland->m_enabled)
             return;
-        RECT rc = m_editIsland->m_rect;
+        RECT rect = m_editIsland->m_rect;
         MapBlitScaled(m_canvasSurface, m_backgroundSurface, &m_editIsland->m_rect, 0, 0, 0);
         int textWidth;
         int textHeight;
@@ -316,11 +316,11 @@ void CMainMap::DrawIslands()
             int x = m_editIsland->m_rect.left;
             if (m_visibleIslands[slot] == m_currentIsland)
             {
-                rc.left = m_editIsland->m_rect.left;
-                rc.right = m_editIsland->m_rect.right;
-                rc.top = y;
-                rc.bottom = y + textHeight;
-                MapBlitRect(m_canvasSurface, g_highlightTexture, &rc, 0);
+                rect.left = m_editIsland->m_rect.left;
+                rect.right = m_editIsland->m_rect.right;
+                rect.top = y;
+                rect.bottom = y + textHeight;
+                MapBlitRect(m_canvasSurface, g_highlightTexture, &rect, 0);
             }
             MapDrawText(g_font, m_editIsland->m_fontName, m_editIsland->m_fontSize, m_canvasSurface, x, y, 0, 1,
                         (COLORREF)m_editIsland->m_color, "%s", m_islands[m_visibleIslands[slot]].displayName);

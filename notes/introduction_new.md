@@ -156,9 +156,9 @@ Key layout facts verified against `ref`:
   ASCII or `0xC0..0xFF`; clear flag clears text/cursor/topLine; insert at
   cursor or append at end, shift rest of 4096-byte buffer; returns new cursor.
   The exact 100.00% form shares one exit path through `goto done` after
-  declaring `len` before validation, splits the mode-2 bounds into two exits,
+  declaring `length` before validation, splits the mode-2 bounds into two exits,
   uses the explicit `if (ch > 0x1F && ch < 0x7F) result = 1;` flag, and writes
-  the insert/append branches as `if (m_cursor != len)` with a `do/while`
+  the insert/append branches as `if (m_cursor != length)` with a `do/while`
   backward-shift loop (matching `MenuTextPanel::InputChar`), which restores the
   reference `ebx = ch`, `ecx = 0`, `esi = m_mode` allocation and `push edi`
   placement.
@@ -256,7 +256,7 @@ Key layout facts verified against `ref`:
   - `INTRO_TEXTBOX::InputChar`: uses standard cleanup `goto done` exits to a
     shared epilogue; mode-2 bound checks are separate exits, the printable flag
     is the explicit `if (ch > 0x1F && ch < 0x7F) result = 1;`, and the
-    insert/append branches use `if (m_cursor != len)` with a `do/while`
+    insert/append branches use `if (m_cursor != length)` with a `do/while`
     backward-shift loop. The earlier `if`/`else` validation rewrite was
     superseded and the row is now exact (100.00%).
   - `e_textbox.cpp` unsigned-byte casts cleaned from pointer-deref form to

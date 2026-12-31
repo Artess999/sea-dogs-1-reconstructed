@@ -949,8 +949,8 @@ void TWN_SHIPYARD::UpdateInfo()
 
 int TWN_SHIPYARD::MouseMove(int delta)
 {
-    POINT pt;
-    TWN_GetCursor(&pt);
+    POINT point;
+    TWN_GetCursor(&point);
 
     int target = m_dragTarget;
     if (target >= 0)
@@ -966,7 +966,7 @@ int TWN_SHIPYARD::MouseMove(int delta)
     m_buttonSlots[14].widget->SetEnabledState(m_editDesc->m_topLine > 0);
     m_buttonSlots[15].widget->SetEnabledState(m_editDesc->m_topLine + m_editDesc->m_visibleLines
                                               < m_editDesc->m_lineCount);
-    m_ui2d->ProcessEvent(&pt, 275, delta, 0);
+    m_ui2d->ProcessEvent(&point, 275, delta, 0);
     return 1;
 }
 
@@ -982,8 +982,8 @@ BOOL TWN_SHIPYARD::OnNotify(void *message)
 
 int TWN_SHIPYARD::Input(int event, int wParam, int lParam)
 {
-    POINT pt;
-    TWN_GetCursor(&pt);
+    POINT point;
+    TWN_GetCursor(&point);
 
     int result = 1;
     switch (event)
@@ -1023,7 +1023,7 @@ int TWN_SHIPYARD::Input(int event, int wParam, int lParam)
         {
             for (int i = 0; i < m_weaponChoiceCount + 1; ++i)
             {
-                if (PtInRect(&m_weaponRects[i], pt) && m_selectedWeaponChoice != i)
+                if (PtInRect(&m_weaponRects[i], point) && m_selectedWeaponChoice != i)
                 {
                     m_selectedWeaponChoice = i;
                     if ((i > 0 && *TwnShipyardGold() < m_weaponAlts[i - 1].cost) || m_selectedRow > 0)
@@ -1073,7 +1073,7 @@ int TWN_SHIPYARD::Input(int event, int wParam, int lParam)
             break;
     }
 
-    m_ui2d->ProcessEvent(&pt, event, wParam, lParam);
+    m_ui2d->ProcessEvent(&point, event, wParam, lParam);
     return result;
 }
 

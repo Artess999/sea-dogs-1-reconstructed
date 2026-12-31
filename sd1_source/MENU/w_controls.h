@@ -39,7 +39,7 @@ public:
     virtual int Input(int msg, int wParam, int lParam);
     void BuildControls();
     void SelectItem(int group, int item, int highlight);
-    int HitTest(POINT *pt);
+    int HitTest(POINT *point);
     void RenderItem(int group, int item);
     void ClampScroll();
     void RestoreDefaults();

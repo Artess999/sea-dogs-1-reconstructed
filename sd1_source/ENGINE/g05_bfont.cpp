@@ -243,7 +243,7 @@ void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE *font, int x, int y, const cha
 
     int curX = x;
     int curY = y;
-    RECT rc;
+    RECT rect;
     int pos = 0;
     va_list args;
     va_start(args, format);
@@ -301,10 +301,10 @@ void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE *font, int x, int y, const cha
                     const char *p = g_textFormatBuffer;
                     do
                     {
-                        rc = font->m_glyphRects[SignedCharToInt(*p)];
-                        int width = rc.right - rc.left;
-                        OffsetRect(&rc, curX - rc.left, curY - rc.top);
-                        lpContext->DrawSpriteBlend(font->m_targetLayer, font->m_currentHandle, &rc,
+                        rect = font->m_glyphRects[SignedCharToInt(*p)];
+                        int width = rect.right - rect.left;
+                        OffsetRect(&rect, curX - rect.left, curY - rect.top);
+                        lpContext->DrawSpriteBlend(font->m_targetLayer, font->m_currentHandle, &rect,
                                                    &font->m_glyphRects[SignedCharToInt(*p)], 1);
                         curX += width;
                         ++p;
@@ -314,10 +314,10 @@ void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE *font, int x, int y, const cha
             }
             default:
             {
-                rc = font->m_glyphRects[SignedCharToInt(format[pos])];
-                int width = rc.right - rc.left;
-                OffsetRect(&rc, curX - rc.left, curY - rc.top);
-                lpContext->DrawSpriteBlend(font->m_targetLayer, font->m_currentHandle, &rc,
+                rect = font->m_glyphRects[SignedCharToInt(format[pos])];
+                int width = rect.right - rect.left;
+                OffsetRect(&rect, curX - rect.left, curY - rect.top);
+                lpContext->DrawSpriteBlend(font->m_targetLayer, font->m_currentHandle, &rect,
                                            &font->m_glyphRects[SignedCharToInt(format[pos])], 1);
                 curX += width;
                 ++pos;

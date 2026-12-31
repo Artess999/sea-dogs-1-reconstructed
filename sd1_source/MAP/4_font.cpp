@@ -20,7 +20,7 @@ static dword g_blendP1 = 0;
 
 FONT::FONT(VAPI *api, API2D *)
 {
-    RECT rc = {0, 0, 5, 5};
+    RECT rect = {0, 0, 5, 5};
     m_api = api;
     m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
     if (m_api && m_api2d)
@@ -28,7 +28,7 @@ FONT::FONT(VAPI *api, API2D *)
         m_path = new LOCALIZED_PATH("fonts.ini", "RESOURCE\\INI\\", g_fontLang);
         m_tail.m_fontCount = 0;
         m_scale = 1.0f;
-        m_surface = m_api2d->CreateSprite(&rc);
+        m_surface = m_api2d->CreateSprite(&rect);
         m_hdc = m_api2d->GetSpriteDC(m_surface);
         SetMapMode(m_hdc, MM_TEXT);
         unk_18 = 0x74;

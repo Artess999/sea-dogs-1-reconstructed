@@ -161,14 +161,14 @@ dword CButton::PointInRect(int *, int *)
 
 dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
 {
-    POINT *pt = (POINT *)point;
+    POINT *cursorPoint = (POINT *)point;
     if (!m_enabled)
         return 0;
 
     switch (msg)
     {
         case WM_LBUTTONUP:
-            if (::PtInRect(&m_rect, *pt) && m_dragging)
+            if (::PtInRect(&m_rect, *cursorPoint) && m_dragging)
             {
                 m_result = 1;
                 Update();
@@ -180,10 +180,10 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
         case WM_LBUTTONDOWN:
             if (m_state == 3)
                 return 0;
-            if (!::PtInRect(&m_rect, *pt))
+            if (!::PtInRect(&m_rect, *cursorPoint))
                 return 0;
-            m_dragX = pt->x - m_rect.left;
-            m_dragY = pt->y - m_rect.top;
+            m_dragX = cursorPoint->x - m_rect.left;
+            m_dragY = cursorPoint->y - m_rect.top;
             m_dragOffset = -300;
             m_dragAccum = -300;
             m_dragging = 1;
@@ -197,7 +197,7 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
 
         case WM_MOUSEMOVE:
         {
-            BOOL inside = ::PtInRect(&m_rect, *pt);
+            BOOL inside = ::PtInRect(&m_rect, *cursorPoint);
             int hover = m_dragging ? ((inside != 0) + 1) : (inside != 0);
             if (m_state != 3 && hover != m_state)
             {
@@ -217,7 +217,7 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
         case WM_TIMER:
             if (m_state != 3)
             {
-                BOOL inside = ::PtInRect(&m_rect, *pt);
+                BOOL inside = ::PtInRect(&m_rect, *cursorPoint);
                 int dragOffset = m_dragOffset;
                 int repeatPeriod = m_stepSize;
                 int dragSteps = dragOffset / repeatPeriod;
@@ -401,12 +401,12 @@ void CEdit::SetText(const char *text)
     if (!text)
         return;
     m_relayout = 1;
-    int len = (int)strlen(text);
-    if (len >= (int)sizeof(m_text))
-        len = sizeof(m_text) - 1;
+    int length = (int)strlen(text);
+    if (length >= (int)sizeof(m_text))
+        length = sizeof(m_text) - 1;
     memset(m_text, 0, sizeof(m_text));
-    strncpy(m_text, text, len);
-    m_text[len] = 0;
+    strncpy(m_text, text, length);
+    m_text[length] = 0;
     m_topLine = 0;
     m_cursor = 0;
     if (m_enabled)
@@ -447,11 +447,11 @@ int CEdit::InputChar(unsigned int ch)
             m_cursor = 0;
             m_topLine = 0;
         }
-        int len = (int)strlen(m_text);
+        int length = (int)strlen(m_text);
         result = m_maxLen - 1;
-        if (len < result)
+        if (length < result)
         {
-            if (m_cursor != len)
+            if (m_cursor != length)
             {
                 if ((int)sizeof(m_text) - 1 > m_cursor)
                 {
@@ -462,8 +462,8 @@ int CEdit::InputChar(unsigned int ch)
             }
             else
             {
-                m_text[len] = (char)ch;
-                m_text[len + 1] = 0;
+                m_text[length] = (char)ch;
+                m_text[length + 1] = 0;
             }
             m_redraw = 1;
             result = m_cursor + 1;
@@ -486,11 +486,11 @@ void CEdit::HandleKey(int key)
                 m_clearFlag = 0;
             }
             result = 0;
-            int len = (int)strlen(m_text);
-            if (len > 0)
+            int length = (int)strlen(m_text);
+            if (length > 0)
             {
                 result = m_cursor;
-                if (result >= len)
+                if (result >= length)
                 {
                     m_redraw = 1;
                     break;
@@ -543,17 +543,17 @@ void CEdit::HandleKey(int key)
                 m_clearFlag = 0;
                 m_cursor = 0;
             }
-            int len = (int)strlen(m_text);
+            int length = (int)strlen(m_text);
             result = 0;
-            if (len >= 0)
+            if (length >= 0)
             {
                 result = m_cursor;
                 if (result > 0)
                 {
-                    if (result != len)
+                    if (result != length)
                         memcpy(&m_text[result - 1], &m_text[result], sizeof(m_text) - 1 - result);
                     else
-                        m_text[len - 1] = 0;
+                        m_text[length - 1] = 0;
                     result = m_cursor - 1;
                     m_cursor = result;
                     m_redraw = 1;
@@ -636,7 +636,7 @@ void CEdit::Update()
 
 dword CEdit::ProcessMessage(int *point, dword event, dword wParam, dword lParam)
 {
-    POINT *pt = (POINT *)point;
+    POINT *cursorPoint = (POINT *)point;
     if (!m_enabled)
         return 0;
     m_lastEvent = event;
@@ -648,7 +648,7 @@ dword CEdit::ProcessMessage(int *point, dword event, dword wParam, dword lParam)
         case WM_MOUSEMOVE:
             if (PointInRect(point, (int *)&m_rect))
             {
-                m_clickLine = (pt->y - m_rect.top) / m_lineHeight + m_topLine;
+                m_clickLine = (cursorPoint->y - m_rect.top) / m_lineHeight + m_topLine;
             }
             break;
         case WM_KEYDOWN:
@@ -699,7 +699,7 @@ dword CEdit::ProcessMessage(int *point, dword event, dword wParam, dword lParam)
         case WM_LBUTTONUP:
             if (PointInRect(point, (int *)&m_rect))
             {
-                m_clickLine = (pt->y - m_rect.top) / m_lineHeight + m_topLine;
+                m_clickLine = (cursorPoint->y - m_rect.top) / m_lineHeight + m_topLine;
                 m_result = 100;
                 Update();
                 return 1;

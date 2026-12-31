@@ -33,7 +33,7 @@ static __inline void ShowScreenSprite(LCORE *self)
 static __inline void ShowLoadingScreen(LCORE *self, char *path)
 {
     int texture;
-    RECT rc;
+    RECT rect;
     RECT src;
     LONG rightEdge;
     texture = self->m_renderer->LoadSprite(path);
@@ -41,12 +41,12 @@ static __inline void ShowLoadingScreen(LCORE *self, char *path)
     {
         self->m_renderer->GetSpriteRect(texture, &src);
         rightEdge = src.right;
-        rc.left = src.left;
-        rc.top = src.top;
-        rc.right = rightEdge;
-        rc.bottom = src.bottom;
-        OffsetRect(&rc, 5, 5);
-        self->m_renderer->DrawSpriteBlend(0, -1, texture, &rc, &src, 0);
+        rect.left = src.left;
+        rect.top = src.top;
+        rect.right = rightEdge;
+        rect.bottom = src.bottom;
+        OffsetRect(&rect, 5, 5);
+        self->m_renderer->DrawSpriteBlend(0, -1, texture, &rect, &src, 0);
         self->m_renderer->ReleaseSprite(texture);
     }
 }
@@ -210,15 +210,15 @@ int LCORE::LoadMain(char *logic_name, char *sub_name)
             if (tex >= 0)
             {
                 RECT src;
-                RECT rc;
+                RECT rect;
                 m_renderer->GetSpriteRect(tex, &src);
                 LONG right = src.right;
-                rc.left = src.left;
-                rc.top = src.top;
-                rc.right = right;
-                rc.bottom = src.bottom;
-                OffsetRect(&rc, 5, 5);
-                m_renderer->DrawSpriteBlend(0, -1, tex, &rc, &src, 0);
+                rect.left = src.left;
+                rect.top = src.top;
+                rect.right = right;
+                rect.bottom = src.bottom;
+                OffsetRect(&rect, 5, 5);
+                m_renderer->DrawSpriteBlend(0, -1, tex, &rect, &src, 0);
                 m_renderer->ReleaseSprite(tex);
             }
         }
@@ -320,15 +320,15 @@ int LCORE::LoadSublevel(char *logic_name, PLAYER *sub_PTR)
             if (tex >= 0)
             {
                 RECT src;
-                RECT rc;
+                RECT rect;
                 m_renderer->GetSpriteRect(tex, &src);
                 LONG right = src.right;
-                rc.left = src.left;
-                rc.top = src.top;
-                rc.right = right;
-                rc.bottom = src.bottom;
-                OffsetRect(&rc, 5, 5);
-                m_renderer->DrawSpriteBlend(0, -1, tex, &rc, &src, 0);
+                rect.left = src.left;
+                rect.top = src.top;
+                rect.right = right;
+                rect.bottom = src.bottom;
+                OffsetRect(&rect, 5, 5);
+                m_renderer->DrawSpriteBlend(0, -1, tex, &rect, &src, 0);
                 m_renderer->ReleaseSprite(tex);
             }
         }
@@ -807,10 +807,10 @@ void LCORE::CheckQuests()
                     case CORE_ACTION_ARG_PERSON:
                     {
                         CORE_Trace(this, "OBTAIN Person:");
-                        dword len;
-                        cursor += sizeof(len);
-                        memcpy(&len, cursor - sizeof(len), sizeof(len));
-                        memcpy(name, cursor, len);
+                        dword length;
+                        cursor += sizeof(length);
+                        memcpy(&length, cursor - sizeof(length), sizeof(length));
+                        memcpy(name, cursor, length);
                         int count = m_playerCount;
                         PLAYER **players = m_players;
                         int idx = -1;
@@ -852,11 +852,11 @@ void LCORE::CheckQuests()
                     case CORE_ACTION_ARG_ITEM:
                     {
                         CORE_Trace(this, "OBTAIN Item:");
-                        dword len;
-                        memcpy(&len, cursor, sizeof(len));
-                        cursor += sizeof(len);
-                        memcpy(name, cursor, len);
-                        cursor += len;
+                        dword length;
+                        memcpy(&length, cursor, sizeof(length));
+                        cursor += sizeof(length);
+                        memcpy(name, cursor, length);
+                        cursor += length;
                         PLAYER *cur = m_players[m_selectedPlayer];
                         int need;
                         memcpy(&need, cursor, sizeof(need));
@@ -869,11 +869,11 @@ void LCORE::CheckQuests()
                     case CORE_ACTION_ARG_GOODS:
                     {
                         CORE_Trace(this, "OBTAIN Goods:");
-                        dword len;
-                        memcpy(&len, cursor, sizeof(len));
-                        cursor += sizeof(len);
-                        memcpy(name, cursor, len);
-                        cursor += len;
+                        dword length;
+                        memcpy(&length, cursor, sizeof(length));
+                        cursor += sizeof(length);
+                        memcpy(name, cursor, length);
+                        cursor += length;
                         PLAYER *cur = m_players[m_selectedPlayer];
                         int need;
                         memcpy(&need, cursor, sizeof(need));
@@ -892,10 +892,10 @@ void LCORE::CheckQuests()
                 if (!sub)
                 {
                     CORE_Trace(this, "KILL Person:");
-                    dword len;
-                    cursor += sizeof(len);
-                    memcpy(&len, cursor - sizeof(len), sizeof(len));
-                    memcpy(name, cursor, len);
+                    dword length;
+                    cursor += sizeof(length);
+                    memcpy(&length, cursor - sizeof(length), sizeof(length));
+                    memcpy(name, cursor, length);
                     int count = m_playerCount;
                     PLAYER **players = m_players;
                     int idx = -1;
@@ -920,11 +920,11 @@ void LCORE::CheckQuests()
                 if (!sub)
                 {
                     CORE_Trace(this, "ESCORT Person:");
-                    dword len;
-                    memcpy(&len, cursor, sizeof(len));
-                    cursor += sizeof(len);
-                    memcpy(name, cursor, len);
-                    cursor += len;
+                    dword length;
+                    memcpy(&length, cursor, sizeof(length));
+                    cursor += sizeof(length);
+                    memcpy(name, cursor, length);
+                    cursor += length;
                     int idx = -1;
                     for (int j = 0; j < m_playerCount; ++j)
                     {
@@ -952,11 +952,11 @@ void LCORE::CheckQuests()
             else if (type == CORE_STORY_CHECK_MATCH && sub == CORE_ACTION_ARG_PLAYSIDE)
             {
                 CORE_Trace(this, "MATCH:");
-                dword len;
-                memcpy(&len, cursor, sizeof(len));
-                cursor += sizeof(len);
-                memcpy(name, cursor, len);
-                cursor += len;
+                dword length;
+                memcpy(&length, cursor, sizeof(length));
+                cursor += sizeof(length);
+                memcpy(name, cursor, length);
+                cursor += length;
                 idf.Open("resource\\worlds\\nations.idf");
                 int found = idf.FindRecord("name", name);
                 idf.Close();
@@ -981,9 +981,9 @@ void LCORE::CheckQuests()
                 }
                 else
                 {
-                    memcpy(&len, cursor, sizeof(len));
-                    cursor += sizeof(len);
-                    memcpy(name, cursor, len);
+                    memcpy(&length, cursor, sizeof(length));
+                    cursor += sizeof(length);
+                    memcpy(name, cursor, length);
                     int idx = -1;
                     for (int j = 0; j < m_playerCount; ++j)
                     {

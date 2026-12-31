@@ -4,11 +4,11 @@ CScrollBar::CScrollBar() : CControl()
 {
 }
 
-int CScrollBar::Setup(int id, RECT *rc, int pageSize, UI_NOTIFY callback, dword userData)
+int CScrollBar::Setup(int id, RECT *rect, int pageSize, UI_NOTIFY callback, dword userData)
 {
     m_id = id;
     m_state = -1;
-    m_rect = *rc;
+    m_rect = *rect;
     m_enabled = 1;
     m_callback = callback;
     m_scrollPos = 0;

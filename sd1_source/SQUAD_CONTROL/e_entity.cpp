@@ -67,12 +67,12 @@ BOOL SQUAD_CONTROL::Init(void *_API)
         m_commandIcons[SQUAD_COMMAND_SAIL_TO].Setup(m_api, m_renderService, "chase");
         m_commandIcons[SQUAD_COMMAND_ASSAULT].Setup(m_api, m_renderService, "assault");
 
-        RECT rc;
-        rc.left = 0;
-        rc.top = 0;
-        rc.right = 64;
-        rc.bottom = 50;
-        OffsetRect(&rc, 5, 5);
+        RECT rect;
+        rect.left = 0;
+        rect.top = 0;
+        rect.right = 64;
+        rect.bottom = 50;
+        OffsetRect(&rect, 5, 5);
         RECT sourceArea;
         sourceArea.left = 0;
         sourceArea.top = 0;
@@ -83,14 +83,14 @@ BOOL SQUAD_CONTROL::Init(void *_API)
         imageRect.top = 0;
         imageRect.right = 64;
         imageRect.bottom = 64;
-        m_quadTime.SetupEx(m_renderService->LoadTextureResource((dword) "icons\\time_a.tf"), rc, m_renderService,
+        m_quadTime.SetupEx(m_renderService->LoadTextureResource((dword) "icons\\time_a.tf"), rect, m_renderService,
                            imageRect, sourceArea);
 
-        rc.left = 0;
-        rc.top = 0;
-        rc.right = 30;
-        rc.bottom = 16;
-        OffsetRect(&rc, 48, 42);
+        rect.left = 0;
+        rect.top = 0;
+        rect.right = 30;
+        rect.bottom = 16;
+        OffsetRect(&rect, 48, 42);
         sourceArea.left = 0;
         sourceArea.top = 0;
         sourceArea.right = 30;

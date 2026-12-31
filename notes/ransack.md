@@ -429,9 +429,9 @@ The row reached 100.00% (was 85.47%) by restoring the reference source shape:
   than a local `styleFlags`, and `dx`/`dy` scale as `dxValue * float` without
   a double cast, reproducing the reference `fild`/`fmul st(1)` sequence.
 - The caption branch is `strlen(caption) > 1` (reference `cmp ecx,1; jbe`),
-  `rc.top` is stored before `rc.left`, and the layout-rect update starts with
-  `rc.bottom = rc.bottom + 1` before copying `localRect` and finishing with
-  `localRect.bottom = rc.bottom`.
+  `rect.top` is stored before `rect.left`, and the layout-rect update starts with
+  `rect.bottom = rect.bottom + 1` before copying `localRect` and finishing with
+  `localRect.bottom = rect.bottom`.
 - The four-state surface loop uses indexed `formatDesc->surfaces[count]` /
   `colors[count]` for `count = 0..3`; the image-suffix loop increments
   `surfaceSlot` before advancing `suffix`, matching the reference pointer
@@ -498,7 +498,7 @@ button's state, decrements `m_currentButton` with wrap to `m_buttonCount - 1`,
 and sets the new current button's state, `39` clears and sets those states
 while incrementing `m_currentButton` with wrap to `0`, and `13` sets
 `m_result = 1` and calls `Update` on the current button when its index is
-non-negative; then forward `ProcessEvent(&pt, event, wParam, lParam)` and
+non-negative; then forward `ProcessEvent(&point, event, wParam, lParam)` and
 return 1. The row is now **100.00%** (was 84.85%).
 
 The only remaining difference was switch block layout: an explicit
@@ -562,7 +562,7 @@ colours in the returned panel state. The row is now **100.00%** (was 83.33%).
 
 The remaining differences were two source-shape details:
 
-- `rc.right` and `rc.bottom` used explicit `(double)` casts in our source, which
+- `rect.right` and `rect.bottom` used explicit `(double)` casts in our source, which
   compiled to `fimul` / `fxch` + `fmulp`; the reference uses single-precision
   multiplication (`fld scale; fild value; fmul st(1); call __ftol; fstp st(0)`).
   Removing the casts from `(LONG)(dxValue * scale)` and
@@ -1624,7 +1624,7 @@ source now mirrors the TOWN void helper shape: declare `HandleKey` `void`
 materialisation), order the arms `46, 37, 39, 13, 35/36/38/40, 8, default`,
 use `break`-terminated arms with the shared default redraw, keep the
 `result = m_cursor - 1; m_cursor = result;` backspace tail, and use the
-`result != len` memcpy fall-through condition.
+`result != length` memcpy fall-through condition.
 
 Naming recheck: the updated decorated symbol is
 `?HandleKey@RansackTextPanel@@QAEXH@Z` (`void __thiscall (int)`) after the
@@ -1751,7 +1751,7 @@ Naming recheck: the canonical decorated symbol
 `?Process@RansackButton@@UAEHPAUtagPOINT@@HHH@Z` confirms
 `int __thiscall RansackButton::Process(POINT *, int, int, int)`. No reference
 RANSACK DLL ASCII or UTF-16 string contains `RansackButton`, `Process` or the
-parameter names, so the existing semantic `pt`, `msg`, `wParam`, `lParam`
+parameter names, so the existing semantic `cursorPoint`, `msg`, `wParam`, `lParam`
 names are retained.
 
 Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
@@ -2015,7 +2015,7 @@ A functional discrepancy was also fixed: the third `RansackDrawText` call
 passed bare `fontSize`. The matching source shape then followed from the
 reference stack frame and register roles: keep the local `fontSize` (spilled at
 `[esp+0]`), leave `outWidth`/`outHeight` uninitialized (the measure call writes
-them), declare `RECT rc` before the `fontName`/`fontSize` locals so VC6 emits the
+them), declare `RECT rect` before the `fontName`/`fontSize` locals so VC6 emits the
 `lea ebx,[eax+0x7c]` load after the four zero stores, and use a plain
 `for (int i = 0; i < m_itemCount; ++i)` without an outer `if` so the index
 initialization stays before the `jle` and `EBP` holds the `0x560` goods offset.
@@ -2096,19 +2096,19 @@ goods counts with `fontSize + 2` through `RansackDrawText`. The row is now
 **92.09%** (was 60.14%).
 
 The reference frame is `0x38`: outWidth/outHeight at `-0x34/-0x38`, the
-operation `RECT rc` at `-0x30..-0x21`, a 16-byte local at `-0x20..-0x11` whose
+operation `RECT rect` at `-0x30..-0x21`, a 16-byte local at `-0x20..-0x11` whose
 `right`/`bottom` fields (`-0x18/-0x14`) hold the measured width/height, and
 `surfaceRect` at `-0x10..-0x1`. Modeling that local as `RECT sizeRect` whose
-`right`/`bottom` are copied into `rc` reproduces the reference stack frame,
+`right`/`bottom` are copied into `rect` reproduces the reference stack frame,
 all local slots, all writes, calls and both rect offsets; the second rect
 setup and the remainder of the body are instruction-for-instruction identical.
 
 Remaining residue: only the first rect setup's instruction schedule/register
 allocation (18 vs 22 instructions, 92.09% matching). The reference loads
-outWidth/outHeight into EDX/EAX, stores `sizeRect.right`, zeroes `rc.top` in
+outWidth/outHeight into EDX/EAX, stores `sizeRect.right`, zeroes `rect.top` in
 EDI before `itemIndex` reaches EDI, copies outHeight to EDX before `imul`, and
-reloads `sizeRect.right` into ECX for `rc.right`; our VC6 `/Og` build keeps
-outWidth in ECX, zeroes rc.left/top together in EDX after `imul`, and defers
+reloads `sizeRect.right` into ECX for `rect.right`; our VC6 `/Og` build keeps
+outWidth in ECX, zeroes rect.left/top together in EDX after `imul`, and defers
 the width stores into the OffsetRect push shadow. All operands, offsets,
 stores, calls and branches are present; source-assignment-order, declaration
 order, struct-copy/aggregate/temporary/dx-dy variants and the TOWN
@@ -2773,9 +2773,9 @@ Source-shape details that reproduce the reference codegen:
   localPoint` reproduces the reference struct copy and its `pop ebx` between
   the two stores; the earlier separate scalar assignments placed the pop
   before both stores.
-- The local point uses split assignments (`localPoint.x = pt->x;
-  localPoint.y = pt->y; localPoint.x -= m_viewportX; localPoint.y -=
-  m_viewportY;`) to reproduce the reference `pt->y`/`m_viewportX` load order.
+- The local point uses split assignments (`localPoint.x = point->x;
+  localPoint.y = point->y; localPoint.x -= m_viewportX; localPoint.y -=
+  m_viewportY;`) to reproduce the reference `point->y`/`m_viewportX` load order.
 - The `VK_TAB` focus search uses the sibling-manager loop shape
   `int step = 0; if (count >= 0) for (; step <= count && count >= 0; ++step)`,
   which reproduces the reference `ecx`/`edx`/`ebx` allocation without a
@@ -2785,7 +2785,7 @@ Naming recheck: the canonical decorated symbol
 `?ProcessEvent@Ransack2D@@QAEHPAUtagPOINT@@HHH@Z` confirms
 `int __thiscall Ransack2D::ProcessEvent(POINT *, int, int, int)`. No reference
 RANSACK DLL ASCII or UTF-16 string contains `ProcessEvent`, `localPoint`,
-`viewport`, `VK_TAB` or `m_drawPos`; the semantic `pt`, `event`, `wParam`,
+`viewport`, `VK_TAB` or `m_drawPos`; the semantic `point`, `event`, `wParam`,
 `lParam` and `localPoint` names are retained.
 
 Measured with `SD1_TC=rtm`: `build.ps1 -Target RANSACK` (accepted + analysis),
@@ -2848,8 +2848,8 @@ vtables **10/10 100%**; `verexp` empty; annotation lint `--strict` clean.
   goods counts with `fontSize + 2` through `RansackDrawText`.
 - Source-shape fix that closed the row: use the same clean RECT form as the
   matching TOWN sibling `TWN_TRADE::DrawRowAdjust`: declare
-  `RECT sizeRect = {0, 0, outWidth, outHeight};` and `RECT rc = sizeRect;`
-  before the first `OffsetRect`, then restore `rc = sizeRect;` before the
+  `RECT sizeRect = {0, 0, outWidth, outHeight};` and `RECT rect = sizeRect;`
+  before the first `OffsetRect`, then restore `rect = sizeRect;` before the
   second `OffsetRect`. This replaces the manual field assignments and
   reproduces the reference first rect setup schedule/register allocation as
   well as the 0x38 stack frame. The row is now **100.00%**.

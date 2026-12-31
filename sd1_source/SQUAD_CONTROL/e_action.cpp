@@ -22,10 +22,10 @@ int SQC_ACTION_ICON::Setup(VAPI *api, SERVICE *service, const char *name)
     m_texActive = m_service->LoadTextureResource((dword)buf);
     wsprintfA(buf, "icons\\%s_n.tf", name);
     m_texNormal = m_service->LoadTextureResource((dword)buf);
-    RECT rc;
-    memset(&rc, 0, sizeof(rc));
-    rc.right = 64;
-    rc.bottom = 50;
+    RECT rect;
+    memset(&rect, 0, sizeof(rect));
+    rect.right = 64;
+    rect.bottom = 50;
     RECT texRect;
     memset(&texRect, 0, sizeof(texRect));
     texRect.right = 64;
@@ -34,7 +34,7 @@ int SQC_ACTION_ICON::Setup(VAPI *api, SERVICE *service, const char *name)
     memset(&srcRect, 0, sizeof(srcRect));
     srcRect.right = 64;
     srcRect.bottom = 50;
-    m_quad.SetupEx(m_texNormal, rc, m_service, texRect, srcRect);
+    m_quad.SetupEx(m_texNormal, rect, m_service, texRect, srcRect);
     return 1;
 }
 
@@ -44,7 +44,7 @@ dword SQC_ACTION_ICON::SetActive(dword active)
     return active;
 }
 
-void SQC_ACTION_ICON::Draw(RECT *rc)
+void SQC_ACTION_ICON::Draw(RECT *rect)
 {
     RECT texRect;
     memset(&texRect, 0, sizeof(texRect));
@@ -57,15 +57,15 @@ void SQC_ACTION_ICON::Draw(RECT *rc)
     srcRect.bottom = 50;
     if (m_active)
     {
-        m_quad.SetupEx(m_texActive, *rc, m_service, texRect, srcRect);
+        m_quad.SetupEx(m_texActive, *rect, m_service, texRect, srcRect);
         m_quad.SetColor(0x00FFFFFF);
     }
     else
     {
-        m_quad.SetupEx(m_texNormal, *rc, m_service, texRect, srcRect);
+        m_quad.SetupEx(m_texNormal, *rect, m_service, texRect, srcRect);
         m_quad.SetColor(0x008F8F8F);
     }
-    m_quad.SetRect(rc);
+    m_quad.SetRect(rect);
 }
 
 SQC_COMMAND::SQC_COMMAND()
@@ -91,10 +91,10 @@ int SQC_COMMAND::Setup(VAPI *api, SERVICE *service)
 
     strcpy(m_text, "No command");
     m_texture = m_service->LoadTextureResource((dword) "icons\\command_text.tf");
-    RECT rc;
-    memset(&rc, 0, sizeof(rc));
-    rc.right = 128;
-    rc.bottom = 20;
+    RECT rect;
+    memset(&rect, 0, sizeof(rect));
+    rect.right = 128;
+    rect.bottom = 20;
     RECT texRect;
     memset(&texRect, 0, sizeof(texRect));
     texRect.right = 128;
@@ -103,7 +103,7 @@ int SQC_COMMAND::Setup(VAPI *api, SERVICE *service)
     memset(&srcRect, 0, sizeof(srcRect));
     srcRect.right = 128;
     srcRect.bottom = 20;
-    m_quad.SetupEx(m_texture, rc, m_service, texRect, srcRect);
+    m_quad.SetupEx(m_texture, rect, m_service, texRect, srcRect);
     m_font = m_api->LoadFontPage("arial", 10, 0);
     m_api->SetCurrentFontPage(m_font);
     m_textWidth = m_api->MeasureCurrentText(m_text);
@@ -118,7 +118,7 @@ dword SQC_COMMAND::SetText(const char *text)
     return m_textWidth;
 }
 
-void SQC_COMMAND::Draw(RECT *rc)
+void SQC_COMMAND::Draw(RECT *rect)
 {
     m_visible = 1;
     RECT texRect;
@@ -126,11 +126,11 @@ void SQC_COMMAND::Draw(RECT *rc)
     texRect.right = 128;
     texRect.bottom = 32;
     RECT srcRect = {0, 0, 128, 20};
-    m_quad.SetupEx(m_texture, *rc, m_service, texRect, srcRect);
-    m_quad.SetRect(rc);
+    m_quad.SetupEx(m_texture, *rect, m_service, texRect, srcRect);
+    m_quad.SetRect(rect);
     RECT_F pos;
-    pos.left = (float)rc->left;
-    pos.top = (float)rc->top;
+    pos.left = (float)rect->left;
+    pos.top = (float)rect->top;
     pos.left += (float)(128 - (int)m_textWidth) * 0.5f;
     pos.top += 2.0f;
     m_api->SetCurrentFontPage(m_font);

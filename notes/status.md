@@ -202,9 +202,9 @@ Catalogue/name decisions checked against the reference PE and PDB:
   IDA/Ghidra asm confirms the 384-byte body: zero `destination[1024]`;
   `mark = FindMarker(source, g_iniHashMarker)` with the no-marker shared
   epilogue; per `#` segment `strncat` of the preceding text; the guarded key
-  extraction (`cursor && keyName && g_iniKeyDelim` pointer test, `len =
-  strlen(cursor)`, `while (len--)` copy up to `g_iniKeyDelim[0]`, terminator
-  and `if (len > 0) ++cursor` delimiter step);
+  extraction (`cursor && keyName && g_iniKeyDelim` pointer test, `length =
+  strlen(cursor)`, `while (length--)` copy up to `g_iniKeyDelim[0]`, terminator
+  and `if (length > 0) ++cursor` delimiter step);
   `GetPrivateProfileStringA(g_strIniMainSection, keyName, g_defaultStrings,
   returned, 0x400, m_ini)`; `strcat(destination, returned)`; loop on
   `FindMarker(cursor, g_iniNextMarker)`; trailing `if (cursor)
@@ -217,7 +217,7 @@ Catalogue/name decisions checked against the reference PE and PDB:
   (`-3072`/`-2048`/`-1024`), `ebp` cursor and `edi` mark roles; the key loop
   and its branches/instructions match exactly. The array names
   `destination`/`keyName`/`returned` reproduce the reference `/Od` name-hash
-  slot order; local names `mark`/`cursor`/`len`/`dst` match their marker,
+  slot order; local names `mark`/`cursor`/`length`/`dst` match their marker,
   cursor, length and destination-pointer roles. Remaining diff is a VC6
   scheduling/register-allocation tie: our prologue hoists `mov ebp,[source]`
   and the marker load before `rep stosd` (reference loads source into ECX,
@@ -235,7 +235,7 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `segmentStart = source`; `marker = FindMarker(source, g_atMarker)` with the
   no-marker early exit; `strncat(destination, segmentStart, marker -
   segmentStart - 1)`; inlined token extraction from `marker` into `keyName`
-  (`keyCursor`/2-byte delimiter scan, `remaining`/`len` split, guarded
+  (`keyCursor`/2-byte delimiter scan, `remaining`/`length` split, guarded
   `++keyCursor`, `afterKey`/`segmentResume`); `GetPrivateProfileStringA(app,
   keyName, g_defaultStrings + 4, returned, 0x400, m_dir)` (the reference
   passes `this + 0`, i.e. `m_dir`, not `m_ini`); `ResolveIni(returned)`;
@@ -255,7 +255,7 @@ Catalogue/name decisions checked against the reference PE and PDB:
   slot/register tie (same as DIALOG_TERMINAL/INTRODUCTION/INTRODUCTION_NEW
   ResolveAt): the reference keeps the early-return epilogue at the shared
   exit, reloads `segmentResume` at the loop-top jump target, tests
-  `keyCursor` before the `keyName` pointer, and uses EDX for the `len` guard
+  `keyCursor` before the `keyName` pointer, and uses EDX for the `length` guard
   copy where ours keeps EBX-only reload, hoists `lea keyName` above `add
   esp`, and copies the guard through EAX; all statements, branches, calls,
   fields and data match.
@@ -678,7 +678,7 @@ Catalogue/name decisions checked against the reference PE and PDB:
   reference string names the method or its parameter; the canonical PDB symbol
   `?InputChar@CEdit@@QAEHI@Z` and semantic `ch` name are retained. Source shape
   uses the reference validation branch form (`result` flag with `if (result)`)
-  and the `m_cursor != len` / `4095 > m_cursor` operand order, reproducing the
+  and the `m_cursor != length` / `4095 > m_cursor` operand order, reproducing the
   reference register allocation and branch layout. `datacmp` remains 1078
   variables / 0 issues, `verexp` empty, 12 vtables 100%, `.text` parity
   `0x1b30a`; reccmp `--nolib` Accuracy/Progress **87.64%**.
@@ -686,7 +686,7 @@ Catalogue/name decisions checked against the reference PE and PDB:
   row is now `100%`. REA IDA/Ghidra bodies confirm the case-46 delete path
   (`m_clearFlag` clear, `strlen`, cursor-bounded `memcpy` of `4094 - cursor`,
   no cursor change), case 37/39 cursor movement, case 13 `m_result = 1`, arrow
-  keys clear-flag/redraw, case 8 backspace clear/`memcpy`/`m_text[len-1] = 0`
+  keys clear-flag/redraw, case 8 backspace clear/`memcpy`/`m_text[length-1] = 0`
   and cursor decrement, and the shared default redraw. It is the same void
   helper shape as the already-closed `INTRO_TEXTBOX::HandleKey` and
   `MenuTextPanel::HandleKey`: reordering the switch arms to the reference
@@ -795,7 +795,7 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%,
   `.text` parity `0x1b32a`; reccmp `--nolib` Accuracy/Progress **89.07%**.
 - **STATUS_FONT::STATUS_FONT (0x10011E90) exact and REA recheck (2026-12-23):**
-  row is now `100%`. REA IDA body confirms the `rc` 0/0/5/5 setup,
+  row is now `100%`. REA IDA body confirms the `rect` 0/0/5/5 setup,
   `m_api = api`, `m_api2d = GetService(GetLayerId(), 1)` with null guard,
   `new STATUS_PATH(fonts.ini, RESOURCE\INI\, empty)`, `m_fontCount = 0`,
   `m_scale = 1.0f`, `CreateSprite`/`GetSpriteDC`/`SetMapMode(MM_TEXT)`, the
@@ -1035,7 +1035,7 @@ import or resource is missing.
 - **STATUS_CreateEdit (0x100058F0) exact and REA/naming recheck (2026-12-24):**
   row is now `100%`. REA IDA/Ghidra bodies confirm the font/type/shadow/dx/dy/
   rgb/rgb1 marker parsing, float font-scale and dx/dy ternary scaling,
-  `sscanf` RGB packing, `rc.left`/`rc.top` zeroing before `STATUS_ParseRect`,
+  `sscanf` RGB packing, `rect.left`/`rect.top` zeroing before `STATUS_ParseRect`,
   `OffsetRect`, type sprite lookup, shadow blit, `STATUS_UI_WRAPPER::CreateEdit`
   call and `m_color`/`m_shadowColor` stores. The `/Od /Og` frame-pack tie order
   was the remaining diff: declaring the RGB temporaries block-scoped in each
@@ -1482,11 +1482,11 @@ import or resource is missing.
   **96.65%**, Implemented 229 / 229, 212 rows raw 100% / 29 below 100%,
   `.text` parity `0x1b2aa`, `datacmp` 1078 variables / 0 issues, `verexp`
   empty, 12 vtables 100%). REA IDA body confirms the full 711-byte body: RECT
-  `rc = e->m_rect` shifted by ±7 and blitted, redraw flag, party-0 ship-name
+  `rect = e->m_rect` shifted by ±7 and blitted, redraw flag, party-0 ship-name
   `strncpy`, `centerY`, one-line redraw loop with inline `STATUS_DrawText`
   expressions, blink branch with two `Measure` calls, `cursorPos` truncation,
   final cursor `STATUS_DrawText`, and both EH handlers. Source-shape closure:
-  `RECT rc = e->m_rect` with `-= / += 7` (hoists the cached rect pointer and
+  `RECT rect = e->m_rect` with `-= / += 7` (hoists the cached rect pointer and
   Temp in EBX), inline DrawText arguments, repeated `m_lines[...]` member
   accesses, `int cursorPos` local, and `g_cursorOffsetScale * g_scaleXBase`
   operand order (reference `fld g_scaleXBase; fmul g_cursorOffsetScale`).
@@ -1539,17 +1539,17 @@ import or resource is missing.
   expanded `RECT` (`left/top/right/bottom` from `e->m_rect`, `right` widened by
   `g_editHelpExtraWidth * g_scaleXBase` via FPU `fiadd` + `__ftol`), the
   `Temp->m_redraw = 1` store and `BlitRect(Temp->m_canvasSurface,
-  Temp->m_backgroundSurface, &rc, 0, 0, 0)` call, the `g_uiFont` average-color
+  Temp->m_backgroundSurface, &rect, 0, 0, 0)` call, the `g_uiFont` average-color
   fields (`m_hasAvg = 1`, `m_avgR = 0xEF`, `m_avgG = 0xDE`, `m_avgB = 0xB5`),
   the visible-line loop (`i < e->m_visibleLines + e->m_topLine`, skip when
-  `i >= e->m_lineCount`, clamp `len` to `0x3FF`, `strncpy` + NUL,
+  `i >= e->m_lineCount`, clamp `length` to `0x3FF`, `strncpy` + NUL,
   `STATUS_DrawText` with `%s` and `buffer`), `m_hasAvg = 0`, and both EH
   catch/log/rethrow handlers. Source-shape closure: place
-  `Temp->m_redraw = 1` before the `RECT rc = e->m_rect` copy, write the right
-  edge as `rc.right = (int)(g_editHelpExtraWidth * g_scaleXBase + rc.right)`
+  `Temp->m_redraw = 1` before the `RECT rect = e->m_rect` copy, write the right
+  edge as `rect.right = (int)(g_editHelpExtraWidth * g_scaleXBase + rect.right)`
   (yields the reference stack store then `fiadd`), and keep the loop bound
   expression inline instead of hoisting `startLine`/`endLine` locals (frame
-  `sub esp, 0x420`, `rc` at `ebp-0x28`, `buffer` at `ebp-0x42c`). No reference
+  `sub esp, 0x420`, `rect` at `ebp-0x28`, `buffer` at `ebp-0x42c`). No reference
   string names the body locals beyond the canonical
   `CLogBook::EditHelpCallback(CEdit *e, CLogBook *Temp)` signature.
 
@@ -1596,12 +1596,12 @@ import or resource is missing.
   `.text` parity `0x1b2fa`, `datacmp` 1078 variables / 0 issues, `verexp`
   empty, 12 vtables 100%). REA IDA/Ghidra asm confirms the 90-byte body:
   null guards for `src`/`dst`/`delims`, inlined `strlen` (`repne scasb`),
-  `while (len--)` copy loop breaking at `*delims`, NUL-terminated output,
-  and the ternary return (`len > 0 ? src + 1 : src`, preserving the
+  `while (length--)` copy loop breaking at `*delims`, NUL-terminated output,
+  and the ternary return (`length > 0 ? src + 1 : src`, preserving the
   reference quirk that a delimiter at the final character returns the
   delimiter position). Source-shape closure: keep direct parameter
   increments (no cursor/out aliases), declare `char *out = dst;` before
-  `int len = (int)strlen(src);` (yields `push ebx`/`push esi` then
+  `int length = (int)strlen(src);` (yields `push ebx`/`push esi` then
   shrink-wrapped `push ebp`/`push edi`, `ebp` output, `ebx` delimiters),
   and use the ternary return (single shared epilogue with `jg`). No
   reference string names the function or parameters; the canonical
@@ -1698,13 +1698,13 @@ import or resource is missing.
   Implemented 229 / 229, `.text` parity `0x1b1ea`, `datacmp` 1078 variables /
   0 issues, `verexp` empty, 12 vtables 100%). REA IDA/Ghidra bodies confirm
   the switch over `m_drawMode` (case 0 scroll thumb, case 1 the two control
-  buttons), `GetSpriteRect(g_scrollThumbMiddleImage, &rc)` + `BlitRect` +
+  buttons), `GetSpriteRect(g_scrollThumbMiddleImage, &rect)` + `BlitRect` +
   thumb top/middle/bottom blits, the `(thumbSize == 0)` normalization, and
   the `m_dirty` -> `m_redrawGoods`/`m_redraw` tail. The canonical
   `g_strLogCSGoodsScrollTovar` signature string anchors `(CScroll *s, char
   *Temp)`. Source-shape closure: use `switch` (case 1 laid out inline, case 0
   after), model `CScroll` +0x19C/+0x1A0 as `CControl *m_buttons[2]` indexed by
-  the button loop (update `CScroll::Setup` zeroing), reuse the `RECT rc`
+  the button loop (update `CScroll::Setup` zeroing), reuse the `RECT rect`
   top/bottom fields for the thumb y/bottom positions so the frame is `0x20`
   and the loop index stays in `edi`, and keep the separate `part`/`buttonIndex`
   loops (sharing one pre-switch index spills `s` and adds 4 frame bytes).
@@ -1884,7 +1884,7 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   `if (marker)` instead of a separate early `return 0`, keep one
   `segmentResume` and reassign `marker` to `keyCursor` / `0` during key
   extraction, test `marker` (not `keyCursor`) in the key guard, and use the
-  single `int len` `while (len--)` token loop. That source shape reproduces
+  single `int length` `while (length--)` token loop. That source shape reproduces
   the shared early-exit epilogue, the loop-top reload of `segmentResume`, the
   `marker` guard test and every remaining instruction exactly. Naming rechecked
   against the canonical PDB symbol `?ResolveAt@STATUS_PATH@@QAEPBDPBDPAD@Z`:

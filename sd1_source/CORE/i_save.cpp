@@ -182,23 +182,23 @@ int LCORE::CORE_DecompressFile(const char *lpFileName, const char *outName)
         int pos = 4;
         int outPos = 0;
         byte lenValue;
-        byte &len = lenValue;
+        byte &length = lenValue;
         while (pos < (int)size)
         {
             byte tag = buf[pos++];
             if (tag & 0x80)
             {
-                len = tag & 0x7F;
-                memset(out + outPos, buf[pos], len);
-                outPos += len;
+                length = tag & 0x7F;
+                memset(out + outPos, buf[pos], length);
+                outPos += length;
                 ++pos;
             }
             else
             {
-                len = tag & 0x7F;
-                memcpy(out + outPos, buf + pos, len);
-                outPos += len;
-                pos += len;
+                length = tag & 0x7F;
+                memcpy(out + outPos, buf + pos, length);
+                outPos += length;
+                pos += length;
             }
         }
         HANDLE dst = CreateFileA(outName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
@@ -389,8 +389,8 @@ static void ClearStringTail(char *str, int capacity)
 {
     if (str)
     {
-        int len = (int)strlen(str);
-        memset(str + len, 0, capacity - len);
+        int length = (int)strlen(str);
+        memset(str + length, 0, capacity - length);
     }
 }
 
@@ -1053,9 +1053,9 @@ void LCORE::GetLocationText(PLAYER_LOCATION *loc, char *out)
         return;
     }
     strcpy(name, loc->m_name);
-    int len = (int)strlen(name);
-    if (len > 0 && name[len - 1] == '_')
-        name[len - 1] = 0;
+    int length = (int)strlen(name);
+    if (length > 0 && name[length - 1] == '_')
+        name[length - 1] = 0;
     wsprintfA(locationText, "%s", name);
     ENGINE_CONFIG *env = (ENGINE_CONFIG *)m_api->GetGameConfig();
     if (env)
@@ -1153,14 +1153,14 @@ int LCORE::UpdateLoadingScreen()
     m_api->SetFrameFlags(2);
     char driveBuf[256];
     char path[256];
-    int len = (int)GetLogicalDriveStringsA(0x100, driveBuf);
+    int length = (int)GetLogicalDriveStringsA(0x100, driveBuf);
     int pos = 0;
-    while (pos < len)
+    while (pos < length)
     {
         while (driveBuf[pos] == 0)
         {
             ++pos;
-            if (pos >= len)
+            if (pos >= length)
                 return 0;
         }
         if (GetDriveTypeA(&driveBuf[pos]) == 3)
@@ -1179,7 +1179,7 @@ int LCORE::UpdateLoadingScreen()
         while (driveBuf[pos] != 0)
         {
             ++pos;
-            if (pos >= len)
+            if (pos >= length)
                 return 0;
         }
     }
@@ -1224,15 +1224,15 @@ void LCORE::SaveAuto()
         m_renderer->DrawSpriteBlend(0, m_screenTexture, -2, &fullRect, &fullRect, 0);
     if (m_screenTexture >= 0)
     {
-        RECT rc;
-        rc.left = 0;
-        rc.top = 0;
-        rc.right = 116;
-        rc.bottom = 89;
-        int tex = m_renderer->CreateSprite(&rc);
+        RECT rect;
+        rect.left = 0;
+        rect.top = 0;
+        rect.right = 116;
+        rect.bottom = 89;
+        int tex = m_renderer->CreateSprite(&rect);
         RECT uv;
         m_renderer->GetSpriteRect(m_screenTexture, &uv);
-        m_renderer->DrawSpriteBlend(0, tex, m_screenTexture, &rc, &uv, 0);
+        m_renderer->DrawSpriteBlend(0, tex, m_screenTexture, &rect, &uv, 0);
         m_renderer->SaveScreenTga(tex, "resource\\saves\\autosave.tga");
         m_renderer->ReleaseSprite(tex);
     }

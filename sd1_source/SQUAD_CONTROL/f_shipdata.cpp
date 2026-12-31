@@ -32,10 +32,10 @@ int SQC_SHIP_DATA::Init(PLAYER *ship, SERVICE *service, VAPI *api)
 
     m_class[0] = 0;
     char buf[MAX_PATH];
-    RECT rc;
-    memset(&rc, 0, sizeof(rc));
-    rc.right = 64;
-    rc.bottom = 50;
+    RECT rect;
+    memset(&rect, 0, sizeof(rect));
+    rect.right = 64;
+    rect.bottom = 50;
     RECT texRect;
     memset(&texRect, 0, sizeof(texRect));
     texRect.right = 64;
@@ -48,14 +48,15 @@ int SQC_SHIP_DATA::Init(PLAYER *ship, SERVICE *service, VAPI *api)
 
     if (!idf.Open("resource\\worlds\\ships.idf"))
     {
-        m_quad1.SetupEx(m_service->LoadTextureResource((dword) "icons\\it_unk.tf"), rc, m_service, texRect, srcRect);
+        m_quad1.SetupEx(m_service->LoadTextureResource((dword) "icons\\it_unk.tf"), rect, m_service, texRect, srcRect);
     }
     else
     {
         int record = idf.FindRecord("filename", m_ship->m_ship.m_model);
         if (record < 0)
         {
-            m_quad1.SetupEx(m_service->LoadTextureResource((dword) "icons\\unk1.tf"), rc, m_service, texRect, srcRect);
+            m_quad1.SetupEx(m_service->LoadTextureResource((dword) "icons\\unk1.tf"), rect, m_service, texRect,
+                            srcRect);
         }
         else
         {
@@ -68,7 +69,7 @@ int SQC_SHIP_DATA::Init(PLAYER *ship, SERVICE *service, VAPI *api)
             const char *icon = idf.FindField(record, "icon");
             if (!icon)
             {
-                m_quad1.SetupEx(m_service->LoadTextureResource((dword) "icons\\unk1.tf"), rc, m_service, texRect,
+                m_quad1.SetupEx(m_service->LoadTextureResource((dword) "icons\\unk1.tf"), rect, m_service, texRect,
                                 srcRect);
             }
             else
@@ -77,31 +78,31 @@ int SQC_SHIP_DATA::Init(PLAYER *ship, SERVICE *service, VAPI *api)
                 int texSelected = m_service->LoadTextureResource((dword)buf);
                 if (texSelected < 0)
                 {
-                    m_quad1.SetupEx(m_service->LoadTextureResource((dword) "icons\\unk1.tf"), rc, m_service, texRect,
+                    m_quad1.SetupEx(m_service->LoadTextureResource((dword) "icons\\unk1.tf"), rect, m_service, texRect,
                                     srcRect);
                 }
                 else
                 {
-                    m_quad1.SetupEx(texSelected, rc, m_service, texRect, srcRect);
+                    m_quad1.SetupEx(texSelected, rect, m_service, texRect, srcRect);
                 }
                 wsprintfA(buf, "icons\\%s2.tf", icon);
                 int texNormal = m_service->LoadTextureResource((dword)buf);
                 if (texNormal < 0)
                 {
-                    m_quad2.SetupEx(m_service->LoadTextureResource((dword) "icons\\unk2.tf"), rc, m_service, texRect,
+                    m_quad2.SetupEx(m_service->LoadTextureResource((dword) "icons\\unk2.tf"), rect, m_service, texRect,
                                     srcRect);
                 }
                 else
                 {
-                    m_quad2.SetupEx(texNormal, rc, m_service, texRect, srcRect);
+                    m_quad2.SetupEx(texNormal, rect, m_service, texRect, srcRect);
                 }
             }
         }
 
         idf.Close();
-        memset(&rc, 0, sizeof(rc));
-        rc.right = 19;
-        rc.bottom = 17;
+        memset(&rect, 0, sizeof(rect));
+        rect.right = 19;
+        rect.bottom = 17;
         memset(&texRect, 0, sizeof(texRect));
         texRect.right = 32;
         texRect.bottom = 32;
@@ -112,12 +113,12 @@ int SQC_SHIP_DATA::Init(PLAYER *ship, SERVICE *service, VAPI *api)
         if (flagIcon < 0)
             flagIcon = 0;
         wsprintfA(buf, "icons\\tflag%d.tf", flagIcon);
-        m_quad3.SetupEx(m_service->LoadTextureResource((dword)buf), rc, m_service, texRect, srcRect);
+        m_quad3.SetupEx(m_service->LoadTextureResource((dword)buf), rect, m_service, texRect, srcRect);
     }
     return 1;
 }
 
-int SQC_SHIP_DATA::Draw(RECT *rc)
+int SQC_SHIP_DATA::Draw(RECT *rect)
 {
     m_api->SetCurrentFontPage(m_font);
     if (m_ship)
@@ -151,20 +152,20 @@ int SQC_SHIP_DATA::Draw(RECT *rc)
         }
 
         if (!m_selected)
-            m_quad2.SetRect(rc);
+            m_quad2.SetRect(rect);
         else
-            m_quad1.SetRect(rc);
+            m_quad1.SetRect(rect);
 
         RECT rcFlag;
         memset(&rcFlag, 0, sizeof(rcFlag));
         rcFlag.right = 19;
         rcFlag.bottom = 17;
-        OffsetRect(&rcFlag, rc->left + 2, rc->top + 2);
+        OffsetRect(&rcFlag, rect->left + 2, rect->top + 2);
         m_quad3.SetRect(&rcFlag);
 
         RECT_F pos;
-        pos.left = (float)rc->left;
-        pos.top = (float)rc->top;
+        pos.left = (float)rect->left;
+        pos.top = (float)rect->top;
         m_api->SetFontCacheClipRect(0);
         pos.left += 6.0f;
         pos.top += 27.0f;

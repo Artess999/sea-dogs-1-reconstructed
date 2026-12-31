@@ -39,7 +39,7 @@ static inline float ComputeSectorAngle(float targetX, float targetY, float shipX
 
 BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)
 {
-    RECT rc;
+    RECT rect;
     try
     {
         int readPos;
@@ -56,14 +56,14 @@ BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)
         dword *colorPtr;
         dword resultAlpha;
         int dy;
-        g_api2d->GetSpriteRect(sprite, &rc);
+        g_api2d->GetSpriteRect(sprite, &rect);
         if (flag == 0 && m_cells[x][y] != 0)
             return 0;
         m_cells[x][y] = 1;
-        mapX = (int)x - rc.right / 2;
-        topY = (int)y - rc.bottom / 2;
+        mapX = (int)x - rect.right / 2;
+        topY = (int)y - rect.bottom / 2;
         imagePixels = (dword *)g_api2d->LockSprite(sprite);
-        inputWidth = rc.right;
+        inputWidth = rect.right;
         dstPixels = (dword *)g_api2d->LockSprite(m_mapOpenImage);
         destWidth = m_mapCloseRect.right;
         if ((int)imagePixels < 10000)
@@ -72,9 +72,9 @@ BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)
             MessageBoxA(0, "ShowIslandCell (DWORD*)_API_2D->SpriteLock(map_open) return < 10000", "Error", 0);
         lineOffset = destWidth * topY;
         readPos = 0;
-        for (scanLine = 0; scanLine < rc.right; ++scanLine)
+        for (scanLine = 0; scanLine < rect.right; ++scanLine)
         {
-            for (srcColumn = 0; srcColumn < rc.bottom; ++srcColumn)
+            for (srcColumn = 0; srcColumn < rect.bottom; ++srcColumn)
             {
                 destXPos = srcColumn + mapX;
                 dy = scanLine + topY;
@@ -106,7 +106,7 @@ BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)
 
 BOOL CMainMap::ShowCell(long x, long y, long flag, long sprite)
 {
-    RECT rc;
+    RECT rect;
     try
     {
         int readPos;
@@ -123,14 +123,14 @@ BOOL CMainMap::ShowCell(long x, long y, long flag, long sprite)
         dword *colorPtr;
         dword resultAlpha;
         int dy;
-        g_api2d->GetSpriteRect(sprite, &rc);
+        g_api2d->GetSpriteRect(sprite, &rect);
         if (flag == 0 && m_cells[x][y] != 0)
             return 0;
         m_cells[x][y] = 1;
-        mapX = g_mapCellWidth * (int)x - (rc.right - g_mapCellWidth) / 2;
-        topY = g_mapCellHeight * (int)y - (rc.bottom - g_mapCellHeight) / 2;
+        mapX = g_mapCellWidth * (int)x - (rect.right - g_mapCellWidth) / 2;
+        topY = g_mapCellHeight * (int)y - (rect.bottom - g_mapCellHeight) / 2;
         imagePixels = (dword *)g_api2d->LockSprite(sprite);
-        inputWidth = rc.right;
+        inputWidth = rect.right;
         dstPixels = (dword *)g_api2d->LockSprite(m_mapOpenImage);
         destWidth = m_mapCloseRect.right;
         if ((int)imagePixels < 10000)
@@ -139,9 +139,9 @@ BOOL CMainMap::ShowCell(long x, long y, long flag, long sprite)
             MessageBoxA(0, "ShowCell (DWORD*)_API_2D->SpriteLock(map_open) return < 10000", "Error", 0);
         lineOffset = destWidth * topY;
         readPos = 0;
-        for (scanLine = 0; scanLine < rc.right; ++scanLine)
+        for (scanLine = 0; scanLine < rect.right; ++scanLine)
         {
-            for (srcColumn = 0; srcColumn < rc.bottom; ++srcColumn)
+            for (srcColumn = 0; srcColumn < rect.bottom; ++srcColumn)
             {
                 destXPos = srcColumn + mapX;
                 dy = scanLine + topY;
@@ -217,9 +217,9 @@ BOOL CMainMap::Realize()
                 DrawIslandsFlags();
             if (g_mainMapA->m_messageOpen == 0)
             {
-                RECT rc = m_mapRect;
-                OffsetRect(&rc, (int)m_mapPosX, (int)m_mapPosY);
-                MapBlitClipped(m_canvasSurface, m_shipImage, &rc,
+                RECT rect = m_mapRect;
+                OffsetRect(&rect, (int)m_mapPosX, (int)m_mapPosY);
+                MapBlitClipped(m_canvasSurface, m_shipImage, &rect,
                                (int)(m_shipX - m_mapShiftX + m_mapPosX - (float)(m_shipRect.right / 2)),
                                (int)(m_shipY - m_mapShiftY + m_mapPosY - (float)(m_shipRect.bottom / 2)), 1);
             }

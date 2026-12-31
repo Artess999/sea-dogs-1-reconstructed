@@ -226,7 +226,7 @@ Module data:
    clean inline helper form: `MakeEdge` returns a `CVECTOR` difference for
    two vertices, `MakeCross` fills a local `CVECTOR r` component-by-
    component (which gives the reference's left-to-right cross evaluation and
-   register copy chain), `Normalize` scales by `1.0f / len` via a local `inv`,
+   register copy chain), `Normalize` scales by `1.0f / magnitude` via a local `inv`,
    and `AddNormal` adds the resulting vector to a `TSET_VERTEX`. This matches
    the reference's value-copy chains, stack/register coloring, FPU operand
    scheduling and all 168 instructions / 41 stack slots slot-for-slot; no

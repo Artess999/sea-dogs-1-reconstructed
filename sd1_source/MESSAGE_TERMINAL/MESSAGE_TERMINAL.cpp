@@ -75,14 +75,14 @@ BOOL MESSAGE_TERMINAL::Init(void *_API)
             base.top = 1;
             RECT uvA = base;
             uvA.bottom = 0x40;
-            RECT rc = base;
-            rc.bottom = 0x32;
-            rc.top = 0;
-            OffsetRect(&rc, 5, 5);
+            RECT rect = base;
+            rect.bottom = 0x32;
+            rect.top = 0;
+            OffsetRect(&rect, 5, 5);
 
-            m_mainRect = rc;
+            m_mainRect = rect;
 
-            m_panel0.SetupTextured((long)texture, rc, m_renderService, uvA, base);
+            m_panel0.SetupTextured((long)texture, rect, m_renderService, uvA, base);
         }
 
         texture = m_renderService->LoadTextureResource((dword) "icons\\message_terminal_ext.tf");
@@ -95,14 +95,14 @@ BOOL MESSAGE_TERMINAL::Init(void *_API)
             base.top = 1;
             RECT uvA = base;
             uvA.bottom = 0x40;
-            RECT rc = base;
-            rc.bottom = 0x32;
-            rc.top = 0;
-            OffsetRect(&rc, 0xFD, 5);
+            RECT rect = base;
+            rect.bottom = 0x32;
+            rect.top = 0;
+            OffsetRect(&rect, 0xFD, 5);
 
-            m_extensionRect = rc;
+            m_extensionRect = rect;
 
-            m_panel1.SetupTextured((long)texture, rc, m_renderService, uvA, base);
+            m_panel1.SetupTextured((long)texture, rect, m_renderService, uvA, base);
         }
 
         m_font = m_api->LoadFontPage("arial", 0x0A, 2);
@@ -115,21 +115,21 @@ BOOL MESSAGE_TERMINAL::Init(void *_API)
         m_api->SetWatcher(1, m_id, 0);
 
         {
-            RECT rc = {0, 0, 0x40, 0x32};
-            OffsetRect(&rc, 5, 5);
+            RECT rect = {0, 0, 0x40, 0x32};
+            OffsetRect(&rect, 5, 5);
             RECT uvA2 = {0, 0, 0x40, 0x40};
             RECT uvB2 = {0, 0, 0x40, 0x33};
 
             texture = m_renderService->LoadTextureResource((dword) "icons\\time_a.tf");
 
-            m_panel2.SetupTextured((long)texture, rc, m_renderService, uvA2, uvB2);
+            m_panel2.SetupTextured((long)texture, rect, m_renderService, uvA2, uvB2);
 
             RECT uvA3 = {0, 0, 0x40, 0x40};
             RECT uvB3 = {0, 0, 0x40, 0x34};
 
             texture = m_renderService->LoadTextureResource((dword) "icons\\uskorenie_frame1.tf");
 
-            m_panel3.SetupTextured((long)texture, rc, m_renderService, uvA3, uvB3);
+            m_panel3.SetupTextured((long)texture, rect, m_renderService, uvA3, uvB3);
         }
 
         return 1;
@@ -160,7 +160,7 @@ long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
     long old[4];
     long state[4];
     long shift;
-    RECT rc;
+    RECT rect;
     RECT rc2;
     RECT_F rectF;
     RECT clip;
@@ -228,17 +228,17 @@ long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
                     shift = 1;
             }
 
-            rc = m_mainRect;
+            rect = m_mainRect;
 
             if (shift)
-                OffsetRect(&rc, 0x42, 0);
+                OffsetRect(&rect, 0x42, 0);
 
-            m_panel0.SetRect(&rc);
+            m_panel0.SetRect(&rect);
 
-            rectF.left = (float)rc.left;
-            rectF.right = (float)rc.right;
-            rectF.top = (float)rc.top;
-            rectF.bottom = (float)rc.bottom;
+            rectF.left = (float)rect.left;
+            rectF.right = (float)rect.right;
+            rectF.top = (float)rect.top;
+            rectF.bottom = (float)rect.bottom;
 
             if (m_textHeight >= 0xFA)
             {

@@ -43,7 +43,7 @@ body). The target remains IN PROGRESS in `plan.md`.
   as `if (!m_battleOn)` with the key-release branch first flips the inner
   branch to the reference `jnz` layout, and passing direct `(float)`
   conversions of the cursor-delta expressions to `m_camera.AddDelta` produces
-  the reference `0x20` frame, `pt` slot and interleaved `fild`/`push`/`fstp`.
+  the reference `0x20` frame, `point` slot and interleaved `fild`/`push`/`fstp`.
 - `CBoarding::OnActorHit` (`0x10004b20`) is now 100%: the actor branch is
   written as `actor != m_actorLeft` with `g_strLll` for the won path and
   `g_strLll_2` for the lost path, producing the reference non-equal-first block
