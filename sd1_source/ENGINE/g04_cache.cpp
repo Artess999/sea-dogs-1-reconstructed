@@ -16,8 +16,8 @@ void GEOMETRY::DeleteRecord(int index)
     ViewAddress<ENGINE_LIGHT_CACHE>(g_lightCache)->RemoveMeshLights(index);
     if (m_records[index].m_lodCount != 0)
         operator delete(m_records[index].m_lods[0]);
-    if (m_records[index].m_extra.m_pointer != 0)
-        operator delete(m_records[index].m_extra.m_pointer);
+    if (m_records[index].m_bsp.m_root != 0)
+        operator delete(m_records[index].m_bsp.m_root);
     m_records[index].m_lodCount = 0;
 }
 

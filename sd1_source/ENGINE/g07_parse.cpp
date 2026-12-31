@@ -16,7 +16,7 @@ struct GeometryFileHeader
     dword m_version;
     dword m_countA;
     dword m_countB;
-    dword m_extra;
+    dword m_extraWords;
     dword m_dataBytes;
 };
 
@@ -723,8 +723,9 @@ BspNode *GEOMETRY::LoadGeometry(int model, HANDLE hFile)
         return baseNode;
     }
 
-    baseNode = reinterpret_cast<BspNode *>(
-        new dword[BspNodeStorageWordCount(geometryHeader.m_countB + geometryHeader.m_countA) + geometryHeader.m_extra]);
+    baseNode =
+        reinterpret_cast<BspNode *>(new dword[BspNodeStorageWordCount(geometryHeader.m_countB + geometryHeader.m_countA)
+                                              + geometryHeader.m_extraWords]);
     g_geometryBitBuffer = new byte[geometryHeader.m_dataBytes];
     g_geometryBitPosition = 0;
     ReadFile(hFile, g_geometryBitBuffer, geometryHeader.m_dataBytes, &bytesRead, 0);

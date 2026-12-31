@@ -467,7 +467,7 @@ float GEOMETRY::TraceModel(int model, const float *start, const float *end, dwor
                     g_activeGroupTable = &modelData->m_groups[0];
                     if (modelData->m_useTriangleScan == 0)
                     {
-                        BspNode *root = (BspNode *)m_records[cacheIndex].m_extra.m_pointer;
+                        BspNode *root = m_records[cacheIndex].m_bsp.m_root;
                         if (root)
                         {
                             double startD[3] = {startLocal[0], startLocal[1], startLocal[2]};
@@ -639,7 +639,7 @@ float GEOMETRY::TraceModel(int model, const float *start, const float *end, dwor
                 g_activeGroupTable = &modelData->m_groups[0];
                 if (modelData->m_useTriangleScan == 0)
                 {
-                    BspNode *root = (BspNode *)m_records[cacheIndex].m_extra.m_pointer;
+                    BspNode *root = m_records[cacheIndex].m_bsp.m_root;
                     if (!root)
                         continue;
                     double startD[3] = {startLocal[0], startLocal[1], startLocal[2]};

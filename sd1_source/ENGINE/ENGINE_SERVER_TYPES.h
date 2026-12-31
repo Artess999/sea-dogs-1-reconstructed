@@ -604,10 +604,12 @@ struct ENGINE_GEOM_LOD
 
 };
 
-union ENGINE_GEOM_EXTRA
+struct BspNode;
+
+union ENGINE_GEOM_BSP
 {
-    LONG m_offset;
-    void *m_pointer;
+    LONG m_fileOffset;
+    BspNode *m_root;
 };
 
 struct ENGINE_GEOM_BOUNDS
@@ -624,11 +626,10 @@ struct ENGINE_GEOM_RECORD
     ENGINE_GEOM_BOUNDS m_bounds;
     int m_lodCount;
     ENGINE_GEOM_LOD *m_lods[4];
-    ENGINE_GEOM_EXTRA m_extra;
+    ENGINE_GEOM_BSP m_bsp;
     char m_fileName[256];
 };
 
-struct BspNode;
 struct GeometryMesh;
 struct ENGINE_GEOM_INSTANCE;
 

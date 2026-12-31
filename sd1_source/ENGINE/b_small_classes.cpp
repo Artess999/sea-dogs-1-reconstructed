@@ -94,7 +94,7 @@ GEOMETRY::GEOMETRY()
     for (int i = 0; i < (int)(sizeof(m_records) / sizeof(m_records[0])); ++i)
     {
         m_records[i].m_lodCount = 0;
-        m_records[i].m_extra.m_pointer = 0;
+        m_records[i].m_bsp.m_root = 0;
     }
 }
 
@@ -104,8 +104,8 @@ GEOMETRY::~GEOMETRY()
     {
         if (m_records[i].m_lodCount)
             operator delete(m_records[i].m_lods[0]);
-        if (m_records[i].m_extra.m_pointer)
-            operator delete(m_records[i].m_extra.m_pointer);
+        if (m_records[i].m_bsp.m_root)
+            operator delete(m_records[i].m_bsp.m_root);
     }
 }
 

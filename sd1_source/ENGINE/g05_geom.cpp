@@ -18,7 +18,7 @@ struct ENGINE_GEOM_FILEHDR
     int m_textureCount;
     int m_materialCount;
     int m_lodCount;
-    int m_extraOffset;
+    int m_bspOffset;
     float m_radius;
 };
 
@@ -186,7 +186,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
             ReadFile(resourceFile, &geomFileHeader, sizeof(geomFileHeader), &numberRead, 0);
 
             m_records[index].m_lodCount = geomFileHeader.m_lodCount;
-            m_records[index].m_extra.m_offset = (LONG)geomFileHeader.m_extraOffset;
+            m_records[index].m_bsp.m_fileOffset = (LONG)geomFileHeader.m_bspOffset;
             m_records[index].m_bounds.m_min = geomFileHeader.m_min;
             m_records[index].m_bounds.m_extent = geomFileHeader.m_extent;
             m_records[index].m_bounds.m_radius = geomFileHeader.m_radius;
@@ -422,10 +422,10 @@ int GEOMETRY::LoadFile(char *fname, long pos)
             delete[] materialArray;
             delete[] subRecordTable;
 
-            if (m_records[index].m_extra.m_offset)
+            if (m_records[index].m_bsp.m_fileOffset)
             {
-                SetFilePointer(resourceFile, m_records[index].m_extra.m_offset, 0, FILE_BEGIN);
-                m_records[index].m_extra.m_pointer = LoadGeometry(index, resourceFile);
+                SetFilePointer(resourceFile, m_records[index].m_bsp.m_fileOffset, 0, FILE_BEGIN);
+                m_records[index].m_bsp.m_root = LoadGeometry(index, resourceFile);
             }
 
             CloseHandle(resourceFile);
