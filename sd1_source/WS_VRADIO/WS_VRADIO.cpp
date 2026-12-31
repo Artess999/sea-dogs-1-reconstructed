@@ -133,7 +133,7 @@ void WS_VRADIO::DrawList()
     }
 }
 
-long WS_VRADIO::Realize(dword a, long b)
+long WS_VRADIO::Realize(dword deltaTime, long viewportCode)
 {
 
     DrawList();

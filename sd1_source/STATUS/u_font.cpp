@@ -167,7 +167,7 @@ void __fastcall ClipRects(RECT *src, RECT *dst, RECT *bounds)
     }
 }
 
-int __fastcall DrawImageRect(int image, int dx, int dy, int flag)
+int __fastcall DrawImageRect(int image, int dx, int dy, int blendFlags)
 {
     RECT src;
     RECT dst;
@@ -177,11 +177,11 @@ int __fastcall DrawImageRect(int image, int dx, int dy, int flag)
         dst = src;
         OffsetRect(&dst, dx, dy);
         ClipScreenRects(&src, &dst);
-        return (int)g_api2dGlobal->DrawSpriteBlend(0, g_currentSurface, image, &dst, &src, flag);
+        return (int)g_api2dGlobal->DrawSpriteBlend(0, g_currentSurface, image, &dst, &src, blendFlags);
     }
 }
 
-int __fastcall BlitImageAuto(int surface, int image, int dx, int dy, int flag)
+int __fastcall BlitImageAuto(int surface, int image, int dx, int dy, int blendFlags)
 {
     RECT src;
     RECT dst;
@@ -191,22 +191,22 @@ int __fastcall BlitImageAuto(int surface, int image, int dx, int dy, int flag)
         dst = src;
         OffsetRect(&dst, dx, dy);
         ClipScreenRects(&src, &dst);
-        return (int)g_api2dGlobal->DrawSpriteBlend(0, surface, image, &dst, &src, flag);
+        return (int)g_api2dGlobal->DrawSpriteBlend(0, surface, image, &dst, &src, blendFlags);
     }
 }
 
-int __fastcall BlitImageRect(int surface, int image, RECT *dst, int flag)
+int __fastcall BlitImageRect(int surface, int image, RECT *dst, int blendFlags)
 {
     RECT src;
     if (surface >= -2 && image >= 0)
     {
         g_api2dGlobal->GetSpriteRect(image, &src);
         ClipScreenRects(&src, dst);
-        return (int)g_api2dGlobal->DrawSpriteBlend(0, surface, image, dst, &src, flag);
+        return (int)g_api2dGlobal->DrawSpriteBlend(0, surface, image, dst, &src, blendFlags);
     }
 }
 
-int __fastcall BlitImage(dword surface, int image, RECT *rect, int dx, int dy, int flag)
+int __fastcall BlitImage(dword surface, int image, RECT *rect, int dx, int dy, int blendFlags)
 {
     if ((int)surface >= -2 && image >= 0)
     {
@@ -214,11 +214,11 @@ int __fastcall BlitImage(dword surface, int image, RECT *rect, int dx, int dy, i
         g_api2dGlobal->GetSpriteRect((dword)image, &src);
         OffsetRect(rect, dx, dy);
         ClipScreenRects(&src, rect);
-        return (int)g_api2dGlobal->DrawSpriteBlend(0, surface, (dword)image, rect, &src, (dword)flag);
+        return (int)g_api2dGlobal->DrawSpriteBlend(0, surface, (dword)image, rect, &src, (dword)blendFlags);
     }
 }
 
-int __fastcall BlitRect(int surface, int image, RECT *rect, dword, dword, dword flag)
+int __fastcall BlitRect(int surface, int image, RECT *rect, dword, dword, dword blendFlags)
 {
     RECT src;
     RECT dst;
@@ -229,16 +229,16 @@ int __fastcall BlitRect(int surface, int image, RECT *rect, dword, dword, dword 
         dst = *rect;
         g_api2dGlobal->GetSpriteRect(surface, &bounds);
         ClipRects(&src, &dst, &bounds);
-        return (int)g_api2dGlobal->DrawSpriteBlend(0, surface, image, &dst, &src, flag);
+        return (int)g_api2dGlobal->DrawSpriteBlend(0, surface, image, &dst, &src, blendFlags);
     }
 }
 
-void __fastcall DrawImageRaw(int surface, int image, RECT *dst, RECT *src, int flag)
+void __fastcall DrawImageRaw(int surface, int image, RECT *dst, RECT *src, int blendFlags)
 {
     if (surface >= -2 && image >= 0)
     {
         ClipScreenRects(src, dst);
-        g_api2dGlobal->DrawSpriteBlend(0, surface, image, dst, src, flag);
+        g_api2dGlobal->DrawSpriteBlend(0, surface, image, dst, src, blendFlags);
     }
 }
 

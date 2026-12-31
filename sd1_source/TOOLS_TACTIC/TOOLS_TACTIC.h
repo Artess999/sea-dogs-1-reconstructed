@@ -188,8 +188,8 @@ int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, c
 int __fastcall CreateCheckControl(int id, float x, float y, float w, float h, int flags);
 int __fastcall CreateEditControl(int id, float x, float y, float w, float h, const char *text, int flags);
 int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float h, int style);
-int __fastcall CreateSpinControl(dword *out, int value, int low, int high, int id, float x, float y, float w, float h,
-                                 int flags);
+int __fastcall CreateSpinControl(dword *out, int initialValue, int low, int high, int id, float x, float y, float w,
+                                 float h, int flags);
 int __fastcall CreateVMenuControl(dword *out, int id, float x, float y, float w, float h, int flags);
 int __fastcall CreateHMenuControl(dword *out, int id, float x, float y, float w, float h, int flags);
 int __fastcall CreateSliderControl(dword *out, int value, int low, int high, int id, float x, float y, float w, float h,

@@ -193,13 +193,13 @@ void WS_LIST::Draw()
     }
 }
 
-long WS_LIST::Realize(dword delta, long b)
+long WS_LIST::Realize(dword delta, long viewportCode)
 {
 
     if (!m_enabled)
         return 0;
 
-    m_bgChild->Realize(delta, b);
+    m_bgChild->Realize(delta, viewportCode);
 
     if (m_scrollUpPressed)
     {

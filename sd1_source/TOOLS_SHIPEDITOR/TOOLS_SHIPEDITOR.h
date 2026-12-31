@@ -21,10 +21,10 @@
 #include "ui_globals.h"
 #include "math_constants.h"
 
-inline const char *WORLD_DATA::GetField(int index, const char *name)
+inline const char *WORLD_DATA::GetField(int recordIndex, const char *name)
 {
     strcpy(m_scratch, g_strZero);
-    const char *fieldValue = m_idf.FindField(index, name);
+    const char *fieldValue = m_idf.FindField(recordIndex, name);
     if (!fieldValue)
         return m_scratch;
     return fieldValue;
@@ -107,8 +107,8 @@ extern char g_emptyText2[16];
 void __fastcall SetWidgetContext(VAPI *api, dword owner);
 int __fastcall CreateEditControl(int id, float x, float y, float w, float h, const char *text, int flags);
 int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float h, int style);
-int __fastcall CreateSpinControl(dword *out, int value, int low, int high, int id, float x, float y, float w, float h,
-                                 int flags);
+int __fastcall CreateSpinControl(dword *out, int initialValue, int low, int high, int id, float x, float y, float w,
+                                 float h, int flags);
 int __fastcall CreateMenuControl(dword *out, int id, float x, float y, float w, float h, int flags);
 int __fastcall CreateListControl(dword *out, int id, float x, float y, float w, float h, const char *title, int rows);
 

@@ -134,21 +134,21 @@ int PLAYER::FleetAssign(PLAYER *other)
     return 0;
 }
 
-int PLAYER::GetSkill(int index)
+int PLAYER::GetSkill(int skillIndex)
 {
-    if (index == 9)
+    if (skillIndex == 9)
         return m_block.m_level;
 
     int skillValue;
-    if (index < 0 || index >= 9)
+    if (skillIndex < 0 || skillIndex >= 9)
         skillValue = 1;
     else
     {
-        skillValue = m_block.m_stats[index];
+        skillValue = m_block.m_stats[skillIndex];
         for (int i = 0; i < (int)(sizeof(m_slotBlock.m_slots) / sizeof(m_slotBlock.m_slots[0])); ++i)
         {
             if (m_slotBlock.m_slots[i])
-                skillValue += m_slotBlock.m_slots[i]->m_block.m_stats[index];
+                skillValue += m_slotBlock.m_slots[i]->m_block.m_stats[skillIndex];
         }
         skillValue -= m_block.m_level;
         if (skillValue < 0)

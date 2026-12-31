@@ -34,7 +34,7 @@ public:
     }
 
     virtual BOOL Init(void *api);
-    virtual long Realize(dword delta, long b);
+    virtual long Realize(dword delta, long viewportCode);
     virtual long ProcessMessage(dword msg, dword wparam, dword lparam);
     virtual long ProcessMessage(LPBYTE pData);
 
@@ -89,8 +89,8 @@ class XWINDOWS : public XW_WIDGET
 public:
     virtual BOOL Init(void *api);
     virtual long Execute(dword delta);
-    virtual long Realize(dword a, long b);
-    virtual long ProcessMessage(dword a, dword b, dword c);
+    virtual long Realize(dword deltaTime, long viewportCode);
+    virtual long ProcessMessage(dword iMsg, dword wParam, dword lParam);
     virtual long ProcessMessage(LPBYTE pData);
 
     dword RemoveItem(long id);

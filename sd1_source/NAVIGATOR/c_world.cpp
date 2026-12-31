@@ -6,10 +6,10 @@
 #include "NAVIGATOR.h"
 #include "NAVIGATOR_data.h"
 
-inline const char *WORLD_DATA::GetField(int index, const char *name)
+inline const char *WORLD_DATA::GetField(int recordIndex, const char *name)
 {
     strcpy(m_scratch, g_defaultFieldValue);
-    const char *fieldValue = m_idf.FindField(index, name);
+    const char *fieldValue = m_idf.FindField(recordIndex, name);
     if (!fieldValue)
         return m_scratch;
     return fieldValue;

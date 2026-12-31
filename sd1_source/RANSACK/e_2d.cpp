@@ -574,7 +574,7 @@ void __fastcall RansackClipRects(RECT *src, RECT *dst, RECT *bounds)
     }
 }
 
-void __fastcall RansackBlit(int surface, int x, int y, int flag)
+void __fastcall RansackBlit(int surface, int x, int y, int blendFlags)
 {
     if (surface >= 0)
     {
@@ -584,11 +584,11 @@ void __fastcall RansackBlit(int surface, int x, int y, int flag)
         dst = src;
         OffsetRect(&dst, x, y);
         RansackClipScreenRects(&src, &dst);
-        g_renderer->DrawSpriteBlend(0, g_currentSurface, surface, &dst, &src, flag);
+        g_renderer->DrawSpriteBlend(0, g_currentSurface, surface, &dst, &src, blendFlags);
     }
 }
 
-void __fastcall RansackBlitImage(int surface, int image, int x, int y, int flag)
+void __fastcall RansackBlitImage(int surface, int image, int x, int y, int blendFlags)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -598,22 +598,22 @@ void __fastcall RansackBlitImage(int surface, int image, int x, int y, int flag)
         dst = src;
         OffsetRect(&dst, x, y);
         RansackClipScreenRects(&src, &dst);
-        g_renderer->DrawSpriteBlend(0, surface, image, &dst, &src, flag);
+        g_renderer->DrawSpriteBlend(0, surface, image, &dst, &src, blendFlags);
     }
 }
 
-void __fastcall RansackBlitRect(int surface, int image, RECT *rect, int flag)
+void __fastcall RansackBlitRect(int surface, int image, RECT *rect, int blendFlags)
 {
     if (surface >= -2 && image >= 0)
     {
         RECT src;
         g_renderer->GetSpriteRect(image, &src);
         RansackClipScreenRects(&src, rect);
-        g_renderer->DrawSpriteBlend(0, surface, image, rect, &src, flag);
+        g_renderer->DrawSpriteBlend(0, surface, image, rect, &src, blendFlags);
     }
 }
 
-void __fastcall RansackBlitRectOffset(int surface, int image, RECT *rect, int dx, int dy, int flag)
+void __fastcall RansackBlitRectOffset(int surface, int image, RECT *rect, int dx, int dy, int blendFlags)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -621,11 +621,11 @@ void __fastcall RansackBlitRectOffset(int surface, int image, RECT *rect, int dx
         g_renderer->GetSpriteRect(image, &src);
         OffsetRect(rect, dx, dy);
         RansackClipScreenRects(&src, rect);
-        g_renderer->DrawSpriteBlend(0, surface, image, rect, &src, flag);
+        g_renderer->DrawSpriteBlend(0, surface, image, rect, &src, blendFlags);
     }
 }
 
-void __fastcall RansackBlitScaled(int surface, int image, RECT *rect, int, int, int flag)
+void __fastcall RansackBlitScaled(int surface, int image, RECT *rect, int, int, int blendFlags)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -634,16 +634,16 @@ void __fastcall RansackBlitScaled(int surface, int image, RECT *rect, int, int, 
         RECT bounds;
         g_renderer->GetSpriteRect(surface, &bounds);
         RansackClipRects(&src, &dst, &bounds);
-        g_renderer->DrawSpriteBlend(0, surface, image, &dst, &src, flag);
+        g_renderer->DrawSpriteBlend(0, surface, image, &dst, &src, blendFlags);
     }
 }
 
-void __fastcall RansackBlitRects(int surface, int image, RECT *dst, RECT *src, int flag)
+void __fastcall RansackBlitRects(int surface, int image, RECT *dst, RECT *src, int blendFlags)
 {
     if (surface >= -2 && image >= 0)
     {
         RansackClipScreenRects(src, dst);
-        g_renderer->DrawSpriteBlend(0, surface, image, dst, src, flag);
+        g_renderer->DrawSpriteBlend(0, surface, image, dst, src, blendFlags);
     }
 }
 

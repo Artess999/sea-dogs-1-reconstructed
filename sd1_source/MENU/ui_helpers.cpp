@@ -219,7 +219,7 @@ void __fastcall ClipRectToBounds(RECT *src, RECT *dst, RECT *bounds)
     }
 }
 
-void __fastcall DrawSurfaceAt(int surface, int x, int y, int flag)
+void __fastcall DrawSurfaceAt(int surface, int x, int y, int blendFlags)
 {
     if (surface >= 0)
     {
@@ -229,11 +229,11 @@ void __fastcall DrawSurfaceAt(int surface, int x, int y, int flag)
         dst = src;
         OffsetRect(&dst, x, y);
         ClipRectToScreen(&src, &dst);
-        g_helperApi2d->DrawSpriteBlend(0, g_helperTargetSurface, surface, &dst, &src, flag);
+        g_helperApi2d->DrawSpriteBlend(0, g_helperTargetSurface, surface, &dst, &src, blendFlags);
     }
 }
 
-void __fastcall DrawImageAt(int surface, int image, int x, int y, int flag)
+void __fastcall DrawImageAt(int surface, int image, int x, int y, int blendFlags)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -243,11 +243,11 @@ void __fastcall DrawImageAt(int surface, int image, int x, int y, int flag)
         dst = src;
         OffsetRect(&dst, x, y);
         ClipRectToScreen(&src, &dst);
-        g_helperApi2d->DrawSpriteBlend(0, surface, image, &dst, &src, flag);
+        g_helperApi2d->DrawSpriteBlend(0, surface, image, &dst, &src, blendFlags);
     }
 }
 
-void __fastcall DrawImageClipped(int surface, int image, RECT *bounds, int x, int y, int flag)
+void __fastcall DrawImageClipped(int surface, int image, RECT *bounds, int x, int y, int blendFlags)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -257,33 +257,33 @@ void __fastcall DrawImageClipped(int surface, int image, RECT *bounds, int x, in
         dst = src;
         OffsetRect(&dst, x, y);
         ClipRectToBounds(&src, &dst, bounds);
-        g_helperApi2d->DrawSpriteBlend(0, surface, image, &dst, &src, flag);
+        g_helperApi2d->DrawSpriteBlend(0, surface, image, &dst, &src, blendFlags);
     }
 }
 
-void __fastcall DrawImageRect(int surface, int image, RECT *rect, int flag)
+void __fastcall DrawImageRect(int surface, int image, RECT *rect, int blendFlags)
 {
     if (surface >= -2 && image >= 0)
     {
         RECT src;
         g_helperApi2d->GetSpriteRect(image, &src);
         ClipRectToScreen(&src, rect);
-        g_helperApi2d->DrawSpriteBlend(0, surface, image, rect, &src, flag);
+        g_helperApi2d->DrawSpriteBlend(0, surface, image, rect, &src, blendFlags);
     }
 }
 
-void __fastcall DrawImageRectOffset(int surface, int image, RECT *rect, int x, int y, int flag)
+void __fastcall DrawImageRectOffset(int surface, int image, RECT *rect, int x, int y, int blendFlags)
 {
     if (surface >= -2 && image >= 0)
     {
         RECT src;
         g_helperApi2d->GetSpriteRect(image, &src);
         OffsetRect(rect, x, y);
-        g_helperApi2d->DrawSpriteBlend(0, surface, image, rect, &src, flag);
+        g_helperApi2d->DrawSpriteBlend(0, surface, image, rect, &src, blendFlags);
     }
 }
 
-void __fastcall DrawImageClippedToSurface(int surface, int image, RECT *rect, int, int, int flag)
+void __fastcall DrawImageClippedToSurface(int surface, int image, RECT *rect, int, int, int blendFlags)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -294,16 +294,16 @@ void __fastcall DrawImageClippedToSurface(int surface, int image, RECT *rect, in
         dst = *rect;
         g_helperApi2d->GetSpriteRect(surface, &bounds);
         ClipRectToBounds(&src, &dst, &bounds);
-        g_helperApi2d->DrawSpriteBlend(0, surface, image, &dst, &src, flag);
+        g_helperApi2d->DrawSpriteBlend(0, surface, image, &dst, &src, blendFlags);
     }
 }
 
-void __fastcall BlitClipped(int surface, int image, RECT *dst, RECT *src, int flag)
+void __fastcall BlitClipped(int surface, int image, RECT *dst, RECT *src, int blendFlags)
 {
     if (surface >= -2 && image >= 0)
     {
         ClipRectToScreen(src, dst);
-        g_helperApi2d->DrawSpriteBlend(0, surface, image, dst, src, flag);
+        g_helperApi2d->DrawSpriteBlend(0, surface, image, dst, src, blendFlags);
     }
 }
 

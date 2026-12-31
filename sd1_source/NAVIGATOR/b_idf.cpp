@@ -82,11 +82,11 @@ int IDF::LoadIndex()
     return 1;
 }
 
-int IDF::LoadRecord(int index)
+int IDF::LoadRecord(int recordIndex)
 {
     if (!m_hFile)
         return 0;
-    if (index >= m_recordCount)
+    if (recordIndex >= m_recordCount)
         return 0;
     if (!m_offsets)
         return 0;
@@ -94,7 +94,7 @@ int IDF::LoadRecord(int index)
     {
         for (int i = 0; i < m_cacheCount; ++i)
         {
-            if (m_cacheIds[i] == index)
+            if (m_cacheIds[i] == recordIndex)
             {
                 m_fieldCount = m_cache[i].fieldCount;
                 memcpy(m_fields, m_cache[i].fields, sizeof(IDF_FIELD) * m_fieldCount);
@@ -102,7 +102,7 @@ int IDF::LoadRecord(int index)
             }
         }
     }
-    SetFilePointer(m_hFile, m_offsets[index], 0, FILE_BEGIN);
+    SetFilePointer(m_hFile, m_offsets[recordIndex], 0, FILE_BEGIN);
     DWORD bytesRead;
     if (!ReadFile(m_hFile, &m_fieldCount, sizeof(m_fieldCount), &bytesRead, 0))
         return 0;
@@ -110,12 +110,12 @@ int IDF::LoadRecord(int index)
         m_fieldCount = (int)(sizeof(m_fields) / sizeof(m_fields[0]));
     if (!ReadFile(m_hFile, m_fields, sizeof(IDF_FIELD) * m_fieldCount, &bytesRead, 0))
         return 0;
-    m_currentRecord = index;
+    m_currentRecord = recordIndex;
     if (m_cacheEnabled)
     {
         m_cache[m_cacheNext].fieldCount = m_fieldCount;
         memcpy(m_cache[m_cacheNext].fields, m_fields, sizeof(IDF_FIELD) * m_fieldCount);
-        m_cacheIds[m_cacheNext] = index;
+        m_cacheIds[m_cacheNext] = recordIndex;
         if (m_cacheCount < (int)(sizeof(m_cache) / sizeof(m_cache[0])))
             ++m_cacheCount;
         if (++m_cacheNext >= (int)(sizeof(m_cache) / sizeof(m_cache[0])))
@@ -124,7 +124,7 @@ int IDF::LoadRecord(int index)
     return 1;
 }
 
-int IDF::FindRecord(const char *field, const char *value)
+int IDF::FindRecord(const char *field, const char *fieldValue)
 {
     m_lastFindRecord = 0;
     for (dword i = 0; i < (dword)m_recordCount; ++i)
@@ -132,7 +132,7 @@ int IDF::FindRecord(const char *field, const char *value)
         LoadRecord((int)i);
         for (dword fieldIndex = 0; fieldIndex < m_fieldCount; ++fieldIndex)
         {
-            if (!_strcmpi(field, m_fields[fieldIndex].name) && !_strcmpi(m_fields[fieldIndex].value, value))
+            if (!_strcmpi(field, m_fields[fieldIndex].name) && !_strcmpi(m_fields[fieldIndex].value, fieldValue))
             {
                 m_lastFindRecord = i;
                 return (int)i;
@@ -142,13 +142,13 @@ int IDF::FindRecord(const char *field, const char *value)
     return IDF_INVALID_RECORD;
 }
 
-const char *IDF::FindField(int index, const char *field)
+const char *IDF::FindField(int recordIndex, const char *field)
 {
-    if (index >= m_recordCount)
+    if (recordIndex >= m_recordCount)
         return 0;
-    if (index < 0)
+    if (recordIndex < 0)
         return 0;
-    LoadRecord(index);
+    LoadRecord(recordIndex);
     for (dword i = 0; i < m_fieldCount; ++i)
     {
         if (!_strcmpi(field, m_fields[i].name))

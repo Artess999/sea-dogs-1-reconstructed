@@ -13,7 +13,7 @@ class BINOKULAR : public Entity
 {
 public:
     virtual BOOL Init(void *api);
-    virtual long Realize(dword a, long b);
+    virtual long Realize(dword deltaTime, long viewportCode);
 
     void SetQuad(TEXTURED_SPRITE_FACE *quad, float x, float y, float u, float v, float w, float h, dword color,
                  dword back);

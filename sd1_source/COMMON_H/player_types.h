@@ -159,7 +159,7 @@ public:
     {
     }
 
-    int GetStat(int index);
+    int GetStat(int statIndex);
     int UpdateExperience(int delta);
     int CalcLevel(int xp);
     int XpForLevel(int level);
@@ -185,7 +185,7 @@ public:
     int RemoveChildSlot(PLAYER *other);
     int FindChildSlot(PLAYER *other);
     void PlayerUpdate(int timeValue);
-    int GetSkill(int index);
+    int GetSkill(int skillIndex);
     int ConsumeItem(const char *name, int itemCount);
     int FindItemIndex(const char *name);
     int GetItemCount(const char *name);

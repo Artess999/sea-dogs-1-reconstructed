@@ -97,12 +97,12 @@ int IDF::LoadIndex()
     return 1;
 }
 
-int IDF::LoadRecord(int index)
+int IDF::LoadRecord(int recordIndex)
 {
     HANDLE hFile = m_hFile;
     if (!hFile)
         return 0;
-    if (index >= m_recordCount)
+    if (recordIndex >= m_recordCount)
         return 0;
     if (!m_offsets)
         return 0;
@@ -112,7 +112,7 @@ int IDF::LoadRecord(int index)
         int cacheCount = m_cacheCount;
         for (int i = 0; i < cacheCount; ++i)
         {
-            if (m_cacheIds[i] == index)
+            if (m_cacheIds[i] == recordIndex)
             {
                 m_fieldCount = m_cache[i].fieldCount;
                 memcpy(m_fields, m_cache[i].fields, sizeof(IDF_FIELD) * m_fieldCount);
@@ -121,7 +121,7 @@ int IDF::LoadRecord(int index)
         }
     }
 
-    SetFilePointer(m_hFile, m_offsets[index], 0, FILE_BEGIN);
+    SetFilePointer(m_hFile, m_offsets[recordIndex], 0, FILE_BEGIN);
     DWORD bytesRead;
     if (!ReadFile(m_hFile, &m_fieldCount, sizeof(m_fieldCount), &bytesRead, 0))
         return 0;
@@ -130,12 +130,12 @@ int IDF::LoadRecord(int index)
     if (!ReadFile(m_hFile, m_fields, sizeof(IDF_FIELD) * m_fieldCount, &bytesRead, 0))
         return 0;
 
-    m_currentRecord = index;
+    m_currentRecord = recordIndex;
     if (m_cacheEnabled)
     {
         m_cache[m_cacheNext].fieldCount = m_fieldCount;
         memcpy(m_cache[m_cacheNext].fields, m_fields, sizeof(IDF_FIELD) * m_fieldCount);
-        m_cacheIds[m_cacheNext] = index;
+        m_cacheIds[m_cacheNext] = recordIndex;
         if (m_cacheCount < (int)(sizeof(m_cache) / sizeof(m_cache[0])))
             ++m_cacheCount;
         if (++m_cacheNext >= (int)(sizeof(m_cache) / sizeof(m_cache[0])))
@@ -144,11 +144,11 @@ int IDF::LoadRecord(int index)
     return 1;
 }
 
-const char *IDF::FindField(int index, const char *field)
+const char *IDF::FindField(int recordIndex, const char *field)
 {
-    if (index < m_recordCount && index >= 0)
+    if (recordIndex < m_recordCount && recordIndex >= 0)
     {
-        LoadRecord(index);
+        LoadRecord(recordIndex);
         int i = 0;
         while ((dword)i < m_fieldCount)
         {

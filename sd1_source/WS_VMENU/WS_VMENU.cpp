@@ -128,7 +128,7 @@ void WS_VMENU::DrawList()
     }
 }
 
-long WS_VMENU::Realize(dword a, long b)
+long WS_VMENU::Realize(dword deltaTime, long viewportCode)
 {
 
     DrawList();

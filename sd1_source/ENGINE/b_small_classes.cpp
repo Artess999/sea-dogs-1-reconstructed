@@ -43,21 +43,21 @@ dword ENGINE_API_OBJECT::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword ENGINE_API_OBJECT::SetValue(dword index, float value)
+dword ENGINE_API_OBJECT::SetValue(dword cameraParamIndex, float cameraParamValue)
 {
-    m_cameraParams[index] = value;
+    m_cameraParams[cameraParamIndex] = cameraParamValue;
     return 1;
 }
 
-dword ENGINE_API_OBJECT::SetAllValues(float value0, float value1, float value2, float value3, float value4,
-                                      float value5)
+dword ENGINE_API_OBJECT::SetAllValues(float cameraPosX, float cameraPosY, float cameraPosZ, float cameraAngleX,
+                                      float cameraAngleY, float cameraAngleZ)
 {
-    m_cameraParams[0] = value0;
-    m_cameraParams[1] = value1;
-    m_cameraParams[2] = value2;
-    m_cameraParams[3] = value3;
-    m_cameraParams[4] = value4;
-    m_cameraParams[5] = value5;
+    m_cameraParams[0] = cameraPosX;
+    m_cameraParams[1] = cameraPosY;
+    m_cameraParams[2] = cameraPosZ;
+    m_cameraParams[3] = cameraAngleX;
+    m_cameraParams[4] = cameraAngleY;
+    m_cameraParams[5] = cameraAngleZ;
     return 1;
 }
 

@@ -118,14 +118,14 @@ BOOL IDF::LoadIndex()
     return 1;
 }
 
-BOOL IDF::LoadRecord(int index)
+BOOL IDF::LoadRecord(int recordIndex)
 {
     HANDLE handle = m_hFile;
 
     if (!handle)
         return 0;
 
-    if (index >= m_recordCount)
+    if (recordIndex >= m_recordCount)
         return 0;
 
     if (!m_offsets)
@@ -135,7 +135,7 @@ BOOL IDF::LoadRecord(int index)
     {
         for (long i = 0; i < m_cacheCount; ++i)
         {
-            if (m_cacheIds[i] == index)
+            if (m_cacheIds[i] == recordIndex)
             {
                 m_fieldCount = m_cache[i].fieldCount;
                 memcpy(m_fields, m_cache[i].fields, sizeof(IDF_FIELD) * m_fieldCount);
@@ -144,7 +144,7 @@ BOOL IDF::LoadRecord(int index)
         }
     }
 
-    SetFilePointer(handle, m_offsets[index], 0, FILE_BEGIN);
+    SetFilePointer(handle, m_offsets[recordIndex], 0, FILE_BEGIN);
 
     DWORD bytesRead;
 
@@ -157,13 +157,13 @@ BOOL IDF::LoadRecord(int index)
     if (!ReadFile(m_hFile, m_fields, sizeof(IDF_FIELD) * m_fieldCount, &bytesRead, 0))
         return 0;
 
-    m_currentRecord = index;
+    m_currentRecord = recordIndex;
 
     if (m_cacheEnabled)
     {
         m_cache[m_cacheNext].fieldCount = m_fieldCount;
         memcpy(m_cache[m_cacheNext].fields, m_fields, sizeof(IDF_FIELD) * m_fieldCount);
-        m_cacheIds[m_cacheNext] = index;
+        m_cacheIds[m_cacheNext] = recordIndex;
 
         if (m_cacheCount < (int)(sizeof(m_cache) / sizeof(m_cache[0])))
             ++m_cacheCount;
@@ -177,12 +177,12 @@ BOOL IDF::LoadRecord(int index)
     return 1;
 }
 
-const char *IDF::FindField(int index, const char *name)
+const char *IDF::FindField(int recordIndex, const char *name)
 {
-    if (index >= m_recordCount || index < 0)
+    if (recordIndex >= m_recordCount || recordIndex < 0)
         return 0;
 
-    LoadRecord(index);
+    LoadRecord(recordIndex);
 
     for (dword i = 0; i < m_fieldCount; ++i)
     {

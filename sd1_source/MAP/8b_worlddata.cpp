@@ -21,10 +21,10 @@ static __inline void MapSetString(char *dst, const char *src)
     }
 }
 
-__inline const char *WORLD_DATA::GetField(int index, const char *name)
+__inline const char *WORLD_DATA::GetField(int recordIndex, const char *name)
 {
     strcpy(m_scratch, g_defaultFieldValue);
-    const char *fieldValue = m_idf.FindField(index, (char *)name);
+    const char *fieldValue = m_idf.FindField(recordIndex, (char *)name);
     if (!fieldValue)
         return m_scratch;
     return fieldValue;

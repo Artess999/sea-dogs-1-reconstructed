@@ -21,8 +21,8 @@ public:
 
     virtual BOOL Init(void *api);
     virtual long Execute(dword delta);
-    virtual long Realize(dword a, long b);
-    virtual long ProcessMessage(dword a, dword b, dword c);
+    virtual long Realize(dword deltaTime, long viewportCode);
+    virtual long ProcessMessage(dword iMsg, dword wParam, dword lParam);
     virtual long ProcessMessage(LPBYTE pData);
 
     void Update(RECT_F r, long a, long b, dword c);

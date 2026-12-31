@@ -5,17 +5,17 @@
 #include <math.h>
 #include "Boarding.h"
 
-int PLAYER::GetStat(int index)
+int PLAYER::GetStat(int statIndex)
 {
-    if (index == 9)
+    if (statIndex == 9)
         return m_block.m_level;
-    if (index < 0 || index >= 9)
+    if (statIndex < 0 || statIndex >= 9)
         return 1;
-    int statValue = m_block.m_stats[index];
+    int statValue = m_block.m_stats[statIndex];
     for (int i = 0; i < (int)(sizeof(m_slotBlock.m_slots) / sizeof(m_slotBlock.m_slots[0])); ++i)
     {
         if (m_slotBlock.m_slots[i])
-            statValue += m_slotBlock.m_slots[i]->m_block.m_stats[index];
+            statValue += m_slotBlock.m_slots[i]->m_block.m_stats[statIndex];
     }
     statValue -= m_block.m_level;
     if (statValue < 0)

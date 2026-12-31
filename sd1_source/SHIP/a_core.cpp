@@ -195,11 +195,11 @@ int IDF::LoadIndex()
     return 1;
 }
 
-int IDF::LoadRecord(int index)
+int IDF::LoadRecord(int recordIndex)
 {
     if (!m_hFile)
         return 0;
-    if (index >= (int)m_recordCount)
+    if (recordIndex >= (int)m_recordCount)
         return 0;
     if (!m_offsets)
         return 0;
@@ -209,7 +209,7 @@ int IDF::LoadRecord(int index)
         int cachedCount = m_cacheCount;
         for (int cacheIndex = 0; cacheIndex < cachedCount; ++cacheIndex)
         {
-            if (m_cacheIds[cacheIndex] == index)
+            if (m_cacheIds[cacheIndex] == recordIndex)
             {
                 dword fieldCount = m_cache[cacheIndex].fieldCount;
                 m_fieldCount = fieldCount;
@@ -219,7 +219,7 @@ int IDF::LoadRecord(int index)
         }
     }
 
-    SetFilePointer(m_hFile, m_offsets[index], 0, 0);
+    SetFilePointer(m_hFile, m_offsets[recordIndex], 0, 0);
     DWORD bytesRead;
     if (!ReadFile(m_hFile, &m_fieldCount, sizeof(m_fieldCount), &bytesRead, 0))
         return 0;
@@ -228,12 +228,12 @@ int IDF::LoadRecord(int index)
     if (!ReadFile(m_hFile, m_fields, sizeof(IDF_FIELD) * m_fieldCount, &bytesRead, 0))
         return 0;
 
-    m_currentRecord = index;
+    m_currentRecord = recordIndex;
     if (m_cacheEnabled)
     {
         m_cache[m_cacheNext].fieldCount = m_fieldCount;
         memcpy(m_cache[m_cacheNext].fields, m_fields, sizeof(IDF_FIELD) * m_fieldCount);
-        m_cacheIds[m_cacheNext] = index;
+        m_cacheIds[m_cacheNext] = recordIndex;
         if (m_cacheCount < (int)(sizeof(m_cache) / sizeof(m_cache[0])))
             ++m_cacheCount;
         int nextCacheSlot = ++m_cacheNext;
@@ -433,18 +433,18 @@ int PLAYER::UpdateExperienceFor(int delta, PLAYER *other, int extra)
     return UpdateExperience(delta * classDifference);
 }
 
-int PLAYER::GetStat(int index)
+int PLAYER::GetStat(int statIndex)
 {
-    if (index == 9)
+    if (statIndex == 9)
         return m_block.m_level;
-    if (index < 0 || index >= 9)
+    if (statIndex < 0 || statIndex >= 9)
         return 1;
-    int statValue = m_block.m_stats[index];
+    int statValue = m_block.m_stats[statIndex];
     for (int slotIndex = 0; slotIndex < (int)(sizeof(m_slotBlock.m_slots) / sizeof(m_slotBlock.m_slots[0]));
          ++slotIndex)
     {
         if (m_slotBlock.m_slots[slotIndex])
-            statValue += m_slotBlock.m_slots[slotIndex]->m_block.m_stats[index];
+            statValue += m_slotBlock.m_slots[slotIndex]->m_block.m_stats[statIndex];
     }
     statValue -= m_block.m_level;
     if (statValue < 0)

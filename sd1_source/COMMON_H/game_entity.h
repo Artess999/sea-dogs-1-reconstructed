@@ -18,8 +18,8 @@ public:
     virtual long Execute(dword delta);
     virtual long Realize(dword delta, long viewIndex);
     virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
+    virtual dword SetValue(dword componentIndex, float componentValue);
+    virtual dword SetAllValues(float posX, float posY, float posZ, float dirX, float dirY, float dirZ);
 
     dword m_id;
     dword m_serviceId;

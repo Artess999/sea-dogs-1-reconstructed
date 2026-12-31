@@ -45,19 +45,19 @@ PLAYER::PLAYER()
     m_slotBlock.m_slot = -1;
 }
 
-int PLAYER::GetSkill(int index)
+int PLAYER::GetSkill(int skillIndex)
 {
-    if (index == 9)
+    if (skillIndex == 9)
         return m_block.m_level;
-    if (index < 0 || index >= 9)
+    if (skillIndex < 0 || skillIndex >= 9)
         return 1;
 
-    dword sum = m_block.m_stats[index];
+    dword sum = m_block.m_stats[skillIndex];
     for (int i = 0; i < 6; ++i)
     {
         PLAYER *linkedFort = m_slotBlock.m_slots[i];
         if (linkedFort)
-            sum += linkedFort->m_block.m_stats[index];
+            sum += linkedFort->m_block.m_stats[skillIndex];
     }
     int skillValue = (int)sum - (int)m_block.m_level;
     if (skillValue < 0)

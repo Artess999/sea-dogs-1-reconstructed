@@ -10,7 +10,7 @@ public:
     WORLD_DATA();
     ~WORLD_DATA();
 
-    const char *GetField(int index, const char *name);
+    const char *GetField(int recordIndex, const char *name);
 
     int LoadShips();
     int LoadCannons();

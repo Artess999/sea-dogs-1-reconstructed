@@ -27,20 +27,20 @@ long GAME_ENTITY::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword GAME_ENTITY::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
+dword GAME_ENTITY::SetAllValues(float posX, float posY, float posZ, float dirX, float dirY, float dirZ)
 {
-    m_pos.x = value0;
-    m_pos.y = value1;
-    m_pos.z = value2;
-    m_dir.x = value3;
-    m_dir.y = value4;
-    m_dir.z = value5;
+    m_pos.x = posX;
+    m_pos.y = posY;
+    m_pos.z = posZ;
+    m_dir.x = dirX;
+    m_dir.y = dirY;
+    m_dir.z = dirZ;
     return 1;
 }
 
-dword GAME_ENTITY::SetValue(dword index, float value)
+dword GAME_ENTITY::SetValue(dword componentIndex, float componentValue)
 {
-    m_pos.v[index] = value;
+    m_pos.v[componentIndex] = componentValue;
     return 1;
 }
 

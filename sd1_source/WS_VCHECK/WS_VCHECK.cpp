@@ -137,7 +137,7 @@ void WS_VCHECK::DrawList()
     }
 }
 
-long WS_VCHECK::Realize(dword a, long b)
+long WS_VCHECK::Realize(dword deltaTime, long viewportCode)
 {
 
     DrawList();

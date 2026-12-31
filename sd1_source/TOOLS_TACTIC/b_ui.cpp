@@ -158,8 +158,8 @@ int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float 
     return handle;
 }
 
-int __fastcall CreateSpinControl(dword *out, int value, int low, int high, int id, float x, float y, float w, float h,
-                                 int flags)
+int __fastcall CreateSpinControl(dword *out, int initialValue, int low, int high, int id, float x, float y, float w,
+                                 float h, int flags)
 {
     RECT_F rect;
     float scaled;
@@ -184,7 +184,8 @@ int __fastcall CreateSpinControl(dword *out, int value, int low, int high, int i
                                         g_widgetApi);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_FLAGS, *out, -1, "l", flags);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_XWINDOWS_SET_RECT, *out, -1, "s", sizeof(RECT_F), &rect);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_ENGINE_SET_PARAMETER, *out, -1, "lll", value, low, high);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, MSG_ENGINE_SET_PARAMETER, *out, -1, "lll", initialValue, low,
+                                        high);
     return (int)*out;
 }
 

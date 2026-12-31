@@ -45,11 +45,11 @@ void __fastcall RansackReadFile(const char *name, void *destinationBuffer, size_
 const char *__fastcall RansackSplitToken(const char *source, char *out, const char *delim);
 void __fastcall RansackClipScreenRects(RECT *src, RECT *dst);
 void __fastcall RansackClipRects(RECT *src, RECT *dst, RECT *bounds);
-void __fastcall RansackBlit(int surface, int x, int y, int flag);
-void __fastcall RansackBlitImage(int surface, int image, int x, int y, int flag);
-void __fastcall RansackBlitRect(int surface, int image, RECT *rect, int flag);
-void __fastcall RansackBlitRectOffset(int surface, int image, RECT *rect, int dx, int dy, int flag);
-void __fastcall RansackBlitScaled(int surface, int image, RECT *rect, int, int, int flag);
-void __fastcall RansackBlitRects(int surface, int image, RECT *dst, RECT *src, int flag);
+void __fastcall RansackBlit(int surface, int x, int y, int blendFlags);
+void __fastcall RansackBlitImage(int surface, int image, int x, int y, int blendFlags);
+void __fastcall RansackBlitRect(int surface, int image, RECT *rect, int blendFlags);
+void __fastcall RansackBlitRectOffset(int surface, int image, RECT *rect, int dx, int dy, int blendFlags);
+void __fastcall RansackBlitScaled(int surface, int image, RECT *rect, int, int, int blendFlags);
+void __fastcall RansackBlitRects(int surface, int image, RECT *dst, RECT *src, int blendFlags);
 
 #endif

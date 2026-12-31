@@ -28,17 +28,17 @@ int PLAYER::GetItemCount(const char *name)
     return 0;
 }
 
-int PLAYER::GetSkill(int index)
+int PLAYER::GetSkill(int skillIndex)
 {
-    if (index == 9)
+    if (skillIndex == 9)
         return m_block.m_level;
-    if (index < 0 || index >= 9)
+    if (skillIndex < 0 || skillIndex >= 9)
         return 1;
-    int total = m_block.m_stats[index];
+    int total = m_block.m_stats[skillIndex];
     for (int i = 0; i < (int)(sizeof(m_slotBlock.m_slots) / sizeof(m_slotBlock.m_slots[0])); ++i)
     {
         if (m_slotBlock.m_slots[i])
-            total += m_slotBlock.m_slots[i]->m_block.m_stats[index];
+            total += m_slotBlock.m_slots[i]->m_block.m_stats[skillIndex];
     }
     int skillValue = total - m_block.m_level;
     if (skillValue < 0)

@@ -16,19 +16,19 @@ void InitNoise()
     }
 }
 
-int PLAYER::GetStat(int index)
+int PLAYER::GetStat(int statIndex)
 {
-    if (index == 9)
+    if (statIndex == 9)
         return m_block.m_level;
-    if (index < 0 || index >= 9)
+    if (statIndex < 0 || statIndex >= 9)
         return 1;
-    int statValue = m_block.m_stats[index];
+    int statValue = m_block.m_stats[statIndex];
     PLAYER **officer = m_slotBlock.m_slots;
     int count = 6;
     do
     {
         if (*officer)
-            statValue += (*officer)->m_block.m_stats[index];
+            statValue += (*officer)->m_block.m_stats[statIndex];
         ++officer;
     } while (--count);
     statValue -= m_block.m_level;
@@ -112,20 +112,20 @@ long GAME_ENTITY::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword GAME_ENTITY::SetValue(dword index, float value)
+dword GAME_ENTITY::SetValue(dword componentIndex, float componentValue)
 {
-    m_value[index] = value;
+    m_value[componentIndex] = componentValue;
     return 1;
 }
 
-dword GAME_ENTITY::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
+dword GAME_ENTITY::SetAllValues(float posX, float posY, float posZ, float dirX, float dirY, float dirZ)
 {
-    m_value[0] = value0;
-    m_value[1] = value1;
-    m_value[2] = value2;
-    m_value[3] = value3;
-    m_value[4] = value4;
-    m_value[5] = value5;
+    m_value[0] = posX;
+    m_value[1] = posY;
+    m_value[2] = posZ;
+    m_value[3] = dirX;
+    m_value[4] = dirY;
+    m_value[5] = dirZ;
     return 1;
 }
 

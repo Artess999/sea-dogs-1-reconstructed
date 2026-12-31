@@ -312,20 +312,20 @@ void __fastcall ReleaseSurfaces();
 dword __fastcall CreateSurface(RECT *rect);
 void __fastcall ClipRects(RECT *src, RECT *dst, RECT *bounds);
 int __fastcall BlitSurface(int targetSurface, int sourceSurface, RECT *rect, int dx, int dy, int flag);
-int __fastcall BlitRect(int surface, int image, RECT *rect, dword, dword, dword flag);
+int __fastcall BlitRect(int surface, int image, RECT *rect, dword, dword, dword blendFlags);
 int __fastcall LoadCachedImage(const char *name, const char *prefix);
 void __fastcall ClipScreenRects(RECT *src, RECT *dst);
-int __fastcall BlitImage(dword surface, int image, RECT *rect, int dx, int dy, int flag);
+int __fastcall BlitImage(dword surface, int image, RECT *rect, int dx, int dy, int blendFlags);
 int __fastcall LoadImageTextureRaw(const char *name, dword flags, RECT *rect);
 int __fastcall CreateManagedImage(dword surface, dword image, dword flags);
 int __fastcall CreateManagedImageB(dword surface, dword image);
 int __fastcall CreateManagedImageC(dword surface, dword image, dword flags);
 int __fastcall LoadTextureName(const char *name, const char *prefix);
-int __fastcall BlitImageAuto(int surface, int image, int dx, int dy, int flag);
-int __fastcall BlitImageRect(int surface, int image, RECT *dst, int flag);
+int __fastcall BlitImageAuto(int surface, int image, int dx, int dy, int blendFlags);
+int __fastcall BlitImageRect(int surface, int image, RECT *dst, int blendFlags);
 int __fastcall BlitImageRects(int surface, int image, RECT *src, RECT *dst, int flag);
-int __fastcall DrawImageRect(int image, int dx, int dy, int flag);
-void __fastcall DrawImageRaw(int surface, int image, RECT *dst, RECT *src, int flag);
+int __fastcall DrawImageRect(int image, int dx, int dy, int blendFlags);
+void __fastcall DrawImageRaw(int surface, int image, RECT *dst, RECT *src, int blendFlags);
 
 long __cdecl STATUS_DrawText(FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
                              COLORREF color, char *fmt, ...);

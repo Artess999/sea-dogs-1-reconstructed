@@ -188,7 +188,7 @@ void WS_BACKGROUND::DrawFrame()
     }
 }
 
-long WS_BACKGROUND::Realize(dword a, long b)
+long WS_BACKGROUND::Realize(dword deltaTime, long viewportCode)
 {
 
     if (m_enabled)
@@ -548,7 +548,7 @@ void WS_BACKGROUND::DrawQuads()
         m_service->SetRenderState(RENDER_STATE_TEXTUREMAG, out11);
 }
 
-long WS_BACKGROUND::ProcessMessage(dword a, dword b, dword c)
+long WS_BACKGROUND::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 {
 
     return 0;

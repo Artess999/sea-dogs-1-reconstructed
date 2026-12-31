@@ -19,7 +19,7 @@ BOOL BINOKULAR::Init(void *api)
     return 1;
 }
 
-long BINOKULAR::Realize(dword a, long b)
+long BINOKULAR::Realize(dword deltaTime, long viewportCode)
 {
 
     if (!m_ready)

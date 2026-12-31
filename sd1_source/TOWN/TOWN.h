@@ -32,10 +32,10 @@
 
 #include "world_data.h"
 
-inline const char *WORLD_DATA::GetField(int index, const char *name)
+inline const char *WORLD_DATA::GetField(int recordIndex, const char *name)
 {
     strcpy(m_scratch, g_strZero);
-    const char *fieldValue = m_idf.FindField(index, name);
+    const char *fieldValue = m_idf.FindField(recordIndex, name);
     if (!fieldValue)
         return m_scratch;
     return fieldValue;
@@ -114,13 +114,13 @@ void __fastcall TWN_ReadFile(const char *name, void *destinationBuffer, size_t s
 const char *__fastcall TWN_SplitToken(const char *source, char *out, const char *delim);
 void __fastcall TWN_ClipScreenRects(RECT *src, RECT *dst);
 void __fastcall TWN_ClipRects(RECT *src, RECT *dst, RECT *bounds);
-void __fastcall TWN_Blit(int surface, int x, int y, int flag);
-void __fastcall TWN_BlitImage(int surface, int image, int x, int y, int flag);
-void __fastcall TWN_BlitRect(int surface, int image, RECT *rect, int flag);
-void __fastcall TWN_BlitRectOffset(int surface, int image, RECT *rect, int dx, int dy, int flag);
-void __fastcall TWN_BlitScaled(int surface, int image, RECT *rect, int, int, int flag);
-void __fastcall TWN_BlitRects(int surface, int image, RECT *dst, RECT *src, int flag);
-void __fastcall TWN_BlitImageRect(int surface, int image, RECT *rect, int dx, int dy, int flag);
+void __fastcall TWN_Blit(int surface, int x, int y, int blendFlags);
+void __fastcall TWN_BlitImage(int surface, int image, int x, int y, int blendFlags);
+void __fastcall TWN_BlitRect(int surface, int image, RECT *rect, int blendFlags);
+void __fastcall TWN_BlitRectOffset(int surface, int image, RECT *rect, int dx, int dy, int blendFlags);
+void __fastcall TWN_BlitScaled(int surface, int image, RECT *rect, int, int, int blendFlags);
+void __fastcall TWN_BlitRects(int surface, int image, RECT *dst, RECT *src, int blendFlags);
+void __fastcall TWN_BlitImageRect(int surface, int image, RECT *rect, int dx, int dy, int blendFlags);
 
 void __fastcall TWN_WindowButtonNotify(CButton *button, UI_DIALOG_WINDOW *win);
 void __fastcall TWN_WindowEditNotify(CEdit *edit, UI_DIALOG_WINDOW *win);

@@ -37,19 +37,19 @@ long GAME_ENTITY::Realize(dword delta, long viewIndex)
     return 1;
 }
 
-dword GAME_ENTITY::SetValue(dword index, float value)
+dword GAME_ENTITY::SetValue(dword componentIndex, float componentValue)
 {
-    m_value[index] = value;
+    m_value[componentIndex] = componentValue;
     return 1;
 }
 
-dword GAME_ENTITY::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
+dword GAME_ENTITY::SetAllValues(float posX, float posY, float posZ, float dirX, float dirY, float dirZ)
 {
-    m_value[0] = value0;
-    m_value[1] = value1;
-    m_value[2] = value2;
-    m_value[3] = value3;
-    m_value[4] = value4;
-    m_value[5] = value5;
+    m_value[0] = posX;
+    m_value[1] = posY;
+    m_value[2] = posZ;
+    m_value[3] = dirX;
+    m_value[4] = dirY;
+    m_value[5] = dirZ;
     return 1;
 }

@@ -182,7 +182,7 @@ long WS_BUTTON::Execute(dword delta)
     return 0;
 }
 
-long WS_BUTTON::Realize(dword a, long b)
+long WS_BUTTON::Realize(dword deltaTime, long viewportCode)
 {
 
     if (!m_ready)
@@ -238,7 +238,7 @@ long WS_BUTTON::Realize(dword a, long b)
     return 0;
 }
 
-long WS_BUTTON::ProcessMessage(dword msg, dword a, dword b)
+long WS_BUTTON::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 {
 
     POINT point;
@@ -247,7 +247,7 @@ long WS_BUTTON::ProcessMessage(dword msg, dword a, dword b)
     if (!m_ready)
         return 0;
 
-    switch (msg)
+    switch (iMsg)
     {
         case WM_LBUTTONUP:
         case WM_RBUTTONUP:
@@ -280,7 +280,7 @@ long WS_BUTTON::ProcessMessage(dword msg, dword a, dword b)
             m_state = 2;
             m_repeatStep = 1;
 
-            if (msg == WM_RBUTTONDOWN)
+            if (iMsg == WM_RBUTTONDOWN)
                 m_repeatStep = 10;
 
             return 0;

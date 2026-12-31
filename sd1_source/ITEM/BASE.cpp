@@ -28,9 +28,9 @@ dword GAME_ENTITY::SetAllValues(float posX, float posY, float posZ, float dirX, 
     return 1;
 }
 
-dword GAME_ENTITY::SetValue(dword index, float value)
+dword GAME_ENTITY::SetValue(dword componentIndex, float componentValue)
 {
-    m_pos.v[index] = value;
+    m_pos.v[componentIndex] = componentValue;
     return 1;
 }
 

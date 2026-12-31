@@ -26,8 +26,8 @@ public:
     WS_BACKGROUND();
 #endif
     virtual BOOL Init(void *api);
-    virtual long Realize(dword a, long b);
-    virtual long ProcessMessage(dword a, dword b, dword c);
+    virtual long Realize(dword deltaTime, long viewportCode);
+    virtual long ProcessMessage(dword iMsg, dword wParam, dword lParam);
     virtual long ProcessMessage(LPBYTE pData);
 
     void DrawBorders();

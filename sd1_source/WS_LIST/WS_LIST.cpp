@@ -305,7 +305,7 @@ void WS_LIST::DrawArrows()
         m_service->SetRenderState(RENDER_STATE_ZFUNC, old);
 }
 
-long WS_LIST::Realize(dword delta, long b)
+long WS_LIST::Realize(dword delta, long viewportCode)
 {
 
     if (!m_enabled)

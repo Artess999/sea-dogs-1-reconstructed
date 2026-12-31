@@ -122,18 +122,18 @@ void PLAYER::PlayerUpdate(int timeValue)
     }
 }
 
-int PLAYER::GetSkill(int index)
+int PLAYER::GetSkill(int skillIndex)
 {
-    if (index == 9)
+    if (skillIndex == 9)
         return m_block.m_level;
-    if (index < 0 || index >= 9)
+    if (skillIndex < 0 || skillIndex >= 9)
         return 1;
-    int skillValue = m_block.m_stats[index];
+    int skillValue = m_block.m_stats[skillIndex];
     for (int i = 0; i < 6; ++i)
     {
         PLAYER *sub = m_slotBlock.m_slots[i];
         if (sub)
-            skillValue += sub->m_block.m_stats[index];
+            skillValue += sub->m_block.m_stats[skillIndex];
     }
     skillValue -= m_block.m_level;
     if (skillValue < 0)

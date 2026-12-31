@@ -2,20 +2,20 @@
 #include <string.h>
 #include "FORT_CANNON.h"
 
-int PLAYER::GetSkill(int index)
+int PLAYER::GetSkill(int skillIndex)
 {
-    if (index == 9)
+    if (skillIndex == 9)
         return m_block.m_level;
-    if (index < 0 || index >= 9)
+    if (skillIndex < 0 || skillIndex >= 9)
         return 1;
 
-    dword sum = m_block.m_stats[index];
+    dword sum = m_block.m_stats[skillIndex];
     for (int linkedIndex = 0; linkedIndex < (int)(sizeof(m_slotBlock.m_slots) / sizeof(m_slotBlock.m_slots[0]));
          ++linkedIndex)
     {
         PLAYER *linkedFort = m_slotBlock.m_slots[linkedIndex];
         if (linkedFort)
-            sum += linkedFort->m_block.m_stats[index];
+            sum += linkedFort->m_block.m_stats[skillIndex];
     }
     int skillValue = (int)sum - m_block.m_level;
     if (skillValue < 0)

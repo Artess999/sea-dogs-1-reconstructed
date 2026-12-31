@@ -122,7 +122,7 @@ long WS_HMENU::Execute(dword delta)
     return 0;
 }
 
-long WS_HMENU::Realize(dword a, long b)
+long WS_HMENU::Realize(dword deltaTime, long viewportCode)
 {
 
     if (!m_ready)

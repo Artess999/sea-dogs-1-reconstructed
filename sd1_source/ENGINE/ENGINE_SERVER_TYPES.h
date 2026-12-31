@@ -93,8 +93,9 @@ public:
     virtual dword Execute(dword DeltaTime);
     virtual long Realize(dword DeltaTime, long viewportCode);
     virtual dword ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
+    virtual dword SetValue(dword cameraParamIndex, float cameraParamValue);
+    virtual dword SetAllValues(float cameraPosX, float cameraPosY, float cameraPosZ, float cameraAngleX,
+                               float cameraAngleY, float cameraAngleZ);
 
     dword m_id;
     dword m_serviceId;

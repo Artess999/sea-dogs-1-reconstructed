@@ -19,11 +19,11 @@ public:
     void Close();
     BOOL ReadHeader();
     BOOL LoadIndex();
-    BOOL LoadRecord(int index);
-    int FindRecord(const char *field, const char *value);
+    BOOL LoadRecord(int recordIndex);
+    int FindRecord(const char *field, const char *fieldValue);
     int FindRecord(const char *name);
     int FindKey(const char *key);
-    const char *FindField(int index, const char *field);
+    const char *FindField(int recordIndex, const char *field);
     const char *NextField(int record, const char *fieldName);
     int FindName(const char *name);
     const char *NavParseInt(int *out, const char *text);

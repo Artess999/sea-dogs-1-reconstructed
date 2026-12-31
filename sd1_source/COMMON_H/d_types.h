@@ -22,184 +22,184 @@ enum
     INVALID_FONT = -1
 };
 
-__inline dword TruncToDword(int value)
+__inline dword TruncToDword(int sourceValue)
 {
-    return (dword)value;
+    return (dword)sourceValue;
 }
 
-__inline dword TruncToDword(long value)
+__inline dword TruncToDword(long sourceValue)
 {
-    return (dword)value;
+    return (dword)sourceValue;
 }
 
-__inline dword TruncToDword(dword value)
+__inline dword TruncToDword(dword sourceValue)
 {
-    return value;
+    return sourceValue;
 }
 
-__inline dword LongToDword(long value)
+__inline dword LongToDword(long sourceValue)
 {
-    return (dword)value;
+    return (dword)sourceValue;
 }
 
-__inline dword ShortToDword(short value)
+__inline dword ShortToDword(short sourceValue)
 {
-    return (dword)value;
+    return (dword)sourceValue;
 }
 
-__inline dword WordToDword(word value)
+__inline dword WordToDword(word sourceValue)
 {
-    return (dword)value;
+    return (dword)sourceValue;
 }
 
-__inline dword ByteToDword(byte value)
+__inline dword ByteToDword(byte sourceValue)
 {
-    return (dword)value;
+    return (dword)sourceValue;
 }
 
-__inline int DwordToInt(dword value)
+__inline int DwordToInt(dword sourceValue)
 {
-    return (int)value;
+    return (int)sourceValue;
 }
 
-__inline int FloatToInt(float value)
+__inline int FloatToInt(float sourceValue)
 {
-    return (int)value;
+    return (int)sourceValue;
 }
 
-__inline int DoubleToInt(double value)
+__inline int DoubleToInt(double sourceValue)
 {
-    return (int)value;
+    return (int)sourceValue;
 }
 
-__inline int LongLongToInt(__int64 value)
+__inline int LongLongToInt(__int64 sourceValue)
 {
-    return (int)value;
+    return (int)sourceValue;
 }
 
-__inline dword TruncToDword(float value)
+__inline dword TruncToDword(float sourceValue)
 {
-    return TruncToDword(FloatToInt(value));
+    return TruncToDword(FloatToInt(sourceValue));
 }
 
-__inline dword TruncToDword(double value)
+__inline dword TruncToDword(double sourceValue)
 {
-    return TruncToDword(DoubleToInt(value));
+    return TruncToDword(DoubleToInt(sourceValue));
 }
 
-__inline int ShortToInt(short value)
+__inline int ShortToInt(short sourceValue)
 {
-    return value;
+    return sourceValue;
 }
 
-__inline int WordToInt(word value)
+__inline int WordToInt(word sourceValue)
 {
-    return value;
+    return sourceValue;
 }
 
-__inline int SignedCharToInt(signed char value)
+__inline int SignedCharToInt(signed char sourceValue)
 {
-    return value;
+    return sourceValue;
 }
 
-__inline int ByteToInt(byte value)
+__inline int ByteToInt(byte sourceValue)
 {
-    return value;
+    return sourceValue;
 }
 
-__inline float TruncToFloat(int value)
+__inline float TruncToFloat(int sourceValue)
 {
-    return (float)value;
+    return (float)sourceValue;
 }
 
-__inline float TruncToFloat(long value)
+__inline float TruncToFloat(long sourceValue)
 {
-    return (float)value;
+    return (float)sourceValue;
 }
 
-__inline float TruncToFloat(dword value)
+__inline float TruncToFloat(dword sourceValue)
 {
-    return TruncToFloat(DwordToInt(value));
+    return TruncToFloat(DwordToInt(sourceValue));
 }
 
-__inline float TruncToFloat(float value)
+__inline float TruncToFloat(float sourceValue)
 {
-    return TruncToFloat(FloatToInt(value));
+    return TruncToFloat(FloatToInt(sourceValue));
 }
 
-__inline float TruncToFloat(double value)
+__inline float TruncToFloat(double sourceValue)
 {
-    return TruncToFloat(DoubleToInt(value));
+    return TruncToFloat(DoubleToInt(sourceValue));
 }
 
-__inline float DwordToFloat(dword value)
+__inline float DwordToFloat(dword sourceValue)
 {
-    return (float)value;
+    return (float)sourceValue;
 }
 
-__inline float UIntToFloat(unsigned int value)
+__inline float UIntToFloat(unsigned int sourceValue)
 {
-    return (float)value;
+    return (float)sourceValue;
 }
 
-__inline float ShortToFloat(short value)
+__inline float ShortToFloat(short sourceValue)
 {
-    return value;
+    return sourceValue;
 }
 
-__inline float WordToFloat(word value)
+__inline float WordToFloat(word sourceValue)
 {
-    return value;
+    return sourceValue;
 }
 
-__inline float SignedCharToFloat(signed char value)
+__inline float SignedCharToFloat(signed char sourceValue)
 {
-    return value;
+    return sourceValue;
 }
 
-__inline double TruncToDouble(int value)
+__inline double TruncToDouble(int sourceValue)
 {
-    return (double)value;
+    return (double)sourceValue;
 }
 
-__inline double TruncToDouble(long value)
+__inline double TruncToDouble(long sourceValue)
 {
-    return (double)value;
+    return (double)sourceValue;
 }
 
-__inline double TruncToDouble(dword value)
+__inline double TruncToDouble(dword sourceValue)
 {
-    return TruncToDouble(DwordToInt(value));
+    return TruncToDouble(DwordToInt(sourceValue));
 }
 
-__inline double TruncToDouble(__int64 value)
+__inline double TruncToDouble(__int64 sourceValue)
 {
-    return TruncToDouble(LongLongToInt(value));
+    return TruncToDouble(LongLongToInt(sourceValue));
 }
 
-__inline double TruncToDouble(float value)
+__inline double TruncToDouble(float sourceValue)
 {
-    return TruncToDouble(FloatToInt(value));
+    return TruncToDouble(FloatToInt(sourceValue));
 }
 
-__inline double TruncToDouble(double value)
+__inline double TruncToDouble(double sourceValue)
 {
-    return TruncToDouble(DoubleToInt(value));
+    return TruncToDouble(DoubleToInt(sourceValue));
 }
 
-__inline double DwordToDouble(dword value)
+__inline double DwordToDouble(dword sourceValue)
 {
-    return (double)value;
+    return (double)sourceValue;
 }
 
-__inline double UIntToDouble(unsigned int value)
+__inline double UIntToDouble(unsigned int sourceValue)
 {
-    return (double)value;
+    return (double)sourceValue;
 }
 
-__inline double ShortToDouble(short value)
+__inline double ShortToDouble(short sourceValue)
 {
-    return value;
+    return sourceValue;
 }
 
 __inline int PointerToInt(void *pointer)
@@ -207,7 +207,7 @@ __inline int PointerToInt(void *pointer)
     return DwordToInt((dword)pointer);
 }
 
-__inline dword FloatBitsToDword(float value)
+__inline dword FloatBitsToDword(float sourceValue)
 {
     union
     {
@@ -215,11 +215,11 @@ __inline dword FloatBitsToDword(float value)
         dword d;
     } bits;
 
-    bits.f = value;
+    bits.f = sourceValue;
     return bits.d;
 }
 
-__inline float PointerBitsToFloat(const void *value)
+__inline float PointerBitsToFloat(const void *pointer)
 {
     union
     {
@@ -227,11 +227,11 @@ __inline float PointerBitsToFloat(const void *value)
         float f;
     } bits;
 
-    bits.p = value;
+    bits.p = pointer;
     return bits.f;
 }
 
-__inline float DwordBitsToFloat(dword value)
+__inline float DwordBitsToFloat(dword sourceValue)
 {
     union
     {
@@ -239,7 +239,7 @@ __inline float DwordBitsToFloat(dword value)
         float f;
     } bits;
 
-    bits.d = value;
+    bits.d = sourceValue;
     return bits.f;
 }
 

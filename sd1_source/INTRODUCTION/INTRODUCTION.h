@@ -8,7 +8,7 @@ long __cdecl IntroDrawText(FONT *font, char *face, int size, int surface, int x,
                            COLORREF color, char *fmt, ...);
 int __fastcall LoadCachedImage(const char *name, const char *prefix);
 void __fastcall ClipScreenRects(RECT *src, RECT *dst);
-int __fastcall BlitImage(dword surface, int image, RECT *rect, int dx, int dy, int flag);
+int __fastcall BlitImage(dword surface, int image, RECT *rect, int dx, int dy, int blendFlags);
 
 extern "C" void __fastcall IgnoreTextNotify(void *widget, dword user);
 

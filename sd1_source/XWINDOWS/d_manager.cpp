@@ -46,10 +46,10 @@ long XWINDOWS::Execute(dword delta)
     return 0;
 }
 
-long XWINDOWS::ProcessMessage(dword a, dword b, dword c)
+long XWINDOWS::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 {
     for (int i = 0; i < m_count; ++i)
-        m_items[i]->ProcessMessage(a, b, c);
+        m_items[i]->ProcessMessage(iMsg, wParam, lParam);
 
     return 0;
 }
@@ -129,10 +129,10 @@ found:
     }
 }
 
-long XWINDOWS::Realize(dword a, long b)
+long XWINDOWS::Realize(dword deltaTime, long viewportCode)
 {
     for (int i = 0; i < m_count; ++i)
-        m_items[i]->Realize(a, b);
+        m_items[i]->Realize(deltaTime, viewportCode);
 
     return 0;
 }
