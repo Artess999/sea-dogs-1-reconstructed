@@ -243,9 +243,9 @@ void ENGINE_CORE_API::SetTextureStageState(dword stage, dword type, dword value)
     lpContext->SetTextureStageState((dword)stage, (dword)type, (dword)value);
 }
 
-void ENGINE_CORE_API::DrawSpriteQuads(dword reserved, dword textureId, dword gridWidth, dword gridHeight, dword count,
-                                      dword sprites)
+void ENGINE_CORE_API::DrawSpriteQuads(dword reserved, dword textureId, dword gridWidth, dword gridHeight,
+                                      dword spriteCount, dword sprites)
 {
-    lpContext->DrawSpriteQuads((int)reserved, (int)textureId, (int)gridWidth, (int)gridHeight, (int)count,
+    lpContext->DrawSpriteQuads((int)reserved, (int)textureId, (int)gridWidth, (int)gridHeight, (int)spriteCount,
                                ViewAddress<ENGINE_SPRITE_INSTANCE>(sprites));
 }

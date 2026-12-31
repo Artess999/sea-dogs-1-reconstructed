@@ -86,7 +86,7 @@ void CSStuff::DelOneSkillPoint()
 
 void CSStuff::ProcessOfficersOrder()
 {
-    int count = 0;
+    int officerCount = 0;
     int i = 0;
     int *dst = &m_officerOrder[0];
     for (; i < (int)(sizeof(g_player->m_slotBlock.m_slots) / sizeof(g_player->m_slotBlock.m_slots[0])); ++i)
@@ -94,11 +94,11 @@ void CSStuff::ProcessOfficersOrder()
         if (g_player->m_slotBlock.m_slots[i])
         {
             *dst = i;
-            ++count;
+            ++officerCount;
             ++dst;
         }
     }
-    dst = &m_officerOrder[count];
+    dst = &m_officerOrder[officerCount];
     int j;
     for (j = 0; j < (int)(sizeof(g_player->m_slotBlock.m_slots) / sizeof(g_player->m_slotBlock.m_slots[0])); ++j)
     {

@@ -85,14 +85,14 @@ void UI_2D::AttachEditBoxButtons(CScrollBar *edit, RECT *upRect, RECT *downRect,
     if (!edit)
         return;
 
-    int count = m_widgetCount;
+    int widgetCount = m_widgetCount;
     int i;
-    for (i = 0; i < count; ++i)
+    for (i = 0; i < widgetCount; ++i)
     {
         if (m_widgets[i] == edit)
             break;
     }
-    if (i == count)
+    if (i == widgetCount)
         return;
 
     int flags = extraFlags | 0x10;
@@ -116,15 +116,15 @@ int UI_2D::Reset()
     }
     if (m_callback)
         m_callback(this, 0);
-    int count = m_widgetCount;
-    for (int i = 0; i < count; ++i)
+    int widgetCount = m_widgetCount;
+    for (int i = 0; i < widgetCount; ++i)
     {
         m_widgets[i]->m_result = 0;
         m_widgets[i]->Update();
-        count = m_widgetCount;
+        widgetCount = m_widgetCount;
     }
     m_closeFlag = 0;
-    return count;
+    return widgetCount;
 }
 
 int UI_2D::SetModal(int mode)
@@ -145,12 +145,12 @@ int UI_2D::SetModal(int mode)
         {
             if (m_callback)
                 m_callback(this, 0);
-            int count = m_widgetCount;
-            for (int i = 0; i < count; ++i)
+            int widgetCount = m_widgetCount;
+            for (int i = 0; i < widgetCount; ++i)
             {
                 m_widgets[i]->m_result = 0;
                 m_widgets[i]->Update();
-                count = m_widgetCount;
+                widgetCount = m_widgetCount;
             }
             m_closeFlag = 0;
         }
@@ -262,15 +262,15 @@ int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
                 m_widgets[m_active]->ProcessMessage((int *)&localPoint, WM_KEYDOWN, wParam, lParam);
             if (wParam == 9)
             {
-                int count = m_widgetCount;
+                int widgetCount = m_widgetCount;
                 int step = 0;
-                if (count >= 0)
+                if (widgetCount >= 0)
                 {
-                    for (; step <= count && count >= 0; ++step)
+                    for (; step <= widgetCount && widgetCount >= 0; ++step)
                     {
                         int next = m_active + step + 1;
-                        if (next >= count)
-                            next -= count;
+                        if (next >= widgetCount)
+                            next -= widgetCount;
                         CControl *control = m_widgets[next];
                         if (control->m_type == 2 && control->m_inputActive != 0)
                         {
@@ -372,14 +372,14 @@ void TWN_ReleaseSurfaces()
 
 int __fastcall TWN_CreateSurface(RECT *rect)
 {
-    int result = (int)g_renderer->CreateSprite(rect);
-    if (result >= 0)
+    int surfaceIndex = (int)g_renderer->CreateSprite(rect);
+    if (surfaceIndex >= 0)
     {
         dword index = g_trackedSurfaceCount;
-        g_trackedSurfaces[index] = (dword)result;
+        g_trackedSurfaces[index] = (dword)surfaceIndex;
         g_trackedSurfaceCount = index + 1;
     }
-    return result;
+    return surfaceIndex;
 }
 
 int __fastcall TWN_CreateImage(const char *name, const char *prefix)
@@ -410,14 +410,14 @@ int __fastcall TWN_LoadImage(const char *name, const char *prefix)
             return (int)g_trackedSurfaces[i];
     }
 
-    int result = (int)g_renderer->LoadSprite(path);
-    if (result < 0)
+    int imageIndex = (int)g_renderer->LoadSprite(path);
+    if (imageIndex < 0)
         return -1234;
     dword index = g_trackedSurfaceCount;
-    g_trackedSurfaces[index] = (dword)result;
+    g_trackedSurfaces[index] = (dword)imageIndex;
     strcpy(g_surfacePathCache[index], path);
     g_trackedSurfaceCount++;
-    return result;
+    return imageIndex;
 }
 
 void __fastcall TWN_ReadFile(const char *name, void *destinationBuffer, size_t size)

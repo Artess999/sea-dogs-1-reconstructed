@@ -40,12 +40,12 @@ void ReleaseSurfaces()
 
 dword __fastcall CreateManagedSurface(RECT *rect)
 {
-    dword result = g_api2dGlobal->CreateSprite(rect);
-    if ((int)result >= 0)
+    dword surfaceIndex = g_api2dGlobal->CreateSprite(rect);
+    if ((int)surfaceIndex >= 0)
     {
-        g_surfaces[g_surfaceCount++] = result;
+        g_surfaces[g_surfaceCount++] = surfaceIndex;
     }
-    return result;
+    return surfaceIndex;
 }
 
 void __fastcall ClipRects(RECT *srcRect, RECT *dstRect, RECT *clipRect)

@@ -24,7 +24,7 @@ void NSEA_MID::SetData(dword, dword, dword, dword, dword)
 
 inline void NSEA_InitLods(NSEA_LOD *lod)
 {
-    int count = NSEA_LOD_COUNT;
+    int lodCount = NSEA_LOD_COUNT;
     do
     {
         lod->m_scale = 10.0f;
@@ -46,7 +46,7 @@ inline void NSEA_InitLods(NSEA_LOD *lod)
             } while (i < lod->m_levels);
         }
         ++lod;
-    } while (--count);
+    } while (--lodCount);
 }
 
 #pragma inline_depth()
@@ -101,14 +101,14 @@ NSEA::~NSEA()
     delete[] m_heightMap[0];
     delete[] m_heightMap;
     NSEA_LOD *lod = &m_lods[3] + 1;
-    int count = NSEA_LOD_COUNT;
+    int lodCount = NSEA_LOD_COUNT;
     do
     {
         --lod;
         for (int n = lod->m_levels - 1; n >= 0; --n)
             delete[] lod->m_grids[n];
         delete[] lod->m_spectrum;
-    } while (--count);
+    } while (--lodCount);
 }
 
 BOOL NSEA::Init(void *api)
@@ -378,33 +378,33 @@ int NSEA::TestPoint(CVECTOR point)
 
 int NSEA::TestBox(CVECTOR min, CVECTOR max)
 {
-    int result = TestPoint(MakeVec(min.x, min.y, min.z));
-    int all = (unsigned char)result;
+    int cornerFlags = TestPoint(MakeVec(min.x, min.y, min.z));
+    int all = (unsigned char)cornerFlags;
     int corner;
     corner = TestPoint(MakeVec(min.x, max.y, min.z));
     all &= corner;
-    result |= corner;
+    cornerFlags |= corner;
     corner = TestPoint(MakeVec(max.x, min.y, min.z));
     all &= corner;
-    result |= corner;
+    cornerFlags |= corner;
     corner = TestPoint(MakeVec(max.x, max.y, min.z));
     all &= corner;
-    result |= corner;
+    cornerFlags |= corner;
     corner = TestPoint(MakeVec(min.x, min.y, max.z));
     all &= corner;
-    result |= corner;
+    cornerFlags |= corner;
     corner = TestPoint(MakeVec(min.x, max.y, max.z));
     all &= corner;
-    result |= corner;
+    cornerFlags |= corner;
     corner = TestPoint(MakeVec(max.x, min.y, max.z));
     all &= corner;
-    result |= corner;
+    cornerFlags |= corner;
     corner = TestPoint(MakeVec(max.x, max.y, max.z));
     all &= corner;
-    result |= corner;
+    cornerFlags |= corner;
     if (all != 0)
         return -1;
-    return result;
+    return cornerFlags;
 }
 
 void NSEA::BuildQuadtree(int x, int y, int level, int visible)
@@ -445,8 +445,8 @@ void NSEA::BuildQuadtree(int x, int y, int level, int visible)
 
 char NSEA::NeighborBottom(int x, int y, int level)
 {
-    char result = (char)m_heightMap[level][(y << level) + x];
-    if (result == -2)
+    char cellValue = (char)m_heightMap[level][(y << level) + x];
+    if (cellValue == -2)
     {
         x <<= 1;
         y <<= 1;
@@ -455,20 +455,20 @@ char NSEA::NeighborBottom(int x, int y, int level)
         byte secondChild = NeighborBottom(x + 1, y, level);
         return (firstChild == secondChild) ? firstChild : 0xff;
     }
-    while (result == -1)
+    while (cellValue == -1)
     {
         x >>= 1;
         y >>= 1;
         --level;
-        result = (char)m_heightMap[level][(y << level) + x];
+        cellValue = (char)m_heightMap[level][(y << level) + x];
     }
-    return result;
+    return cellValue;
 }
 
 char NSEA::NeighborTop(int x, int y, int level)
 {
-    char result = (char)m_heightMap[level][(y << level) + x];
-    if (result == -2)
+    char cellValue = (char)m_heightMap[level][(y << level) + x];
+    if (cellValue == -2)
     {
         x <<= 1;
         y <<= 1;
@@ -477,20 +477,20 @@ char NSEA::NeighborTop(int x, int y, int level)
         byte secondChild = NeighborTop(x + 1, y + 1, level);
         return (firstChild == secondChild) ? firstChild : 0xff;
     }
-    while (result == -1)
+    while (cellValue == -1)
     {
         x >>= 1;
         y >>= 1;
         --level;
-        result = (char)m_heightMap[level][(y << level) + x];
+        cellValue = (char)m_heightMap[level][(y << level) + x];
     }
-    return result;
+    return cellValue;
 }
 
 char NSEA::NeighborLeft(int x, int y, int level)
 {
-    char result = (char)m_heightMap[level][(y << level) + x];
-    if (result == -2)
+    char cellValue = (char)m_heightMap[level][(y << level) + x];
+    if (cellValue == -2)
     {
         x <<= 1;
         y <<= 1;
@@ -499,20 +499,20 @@ char NSEA::NeighborLeft(int x, int y, int level)
         byte secondChild = NeighborLeft(x + 1, y + 1, level);
         return (firstChild == secondChild) ? firstChild : 0xff;
     }
-    while (result == -1)
+    while (cellValue == -1)
     {
         x >>= 1;
         y >>= 1;
         --level;
-        result = (char)m_heightMap[level][(y << level) + x];
+        cellValue = (char)m_heightMap[level][(y << level) + x];
     }
-    return result;
+    return cellValue;
 }
 
 char NSEA::NeighborRight(int x, int y, int level)
 {
-    char result = (char)m_heightMap[level][(y << level) + x];
-    if (result == -2)
+    char cellValue = (char)m_heightMap[level][(y << level) + x];
+    if (cellValue == -2)
     {
         x <<= 1;
         y <<= 1;
@@ -521,106 +521,106 @@ char NSEA::NeighborRight(int x, int y, int level)
         byte secondChild = NeighborRight(x, y + 1, level);
         return (firstChild == secondChild) ? firstChild : 0xff;
     }
-    while (result == -1)
+    while (cellValue == -1)
     {
         x >>= 1;
         y >>= 1;
         --level;
-        result = (char)m_heightMap[level][(y << level) + x];
+        cellValue = (char)m_heightMap[level][(y << level) + x];
     }
-    return result;
+    return cellValue;
 }
 
 char NSEA::NeighborBottomLeft(int x, int y, int level)
 {
-    char result = (char)m_heightMap[level][(y << level) + x];
-    while (result == -2)
+    char cellValue = (char)m_heightMap[level][(y << level) + x];
+    while (cellValue == -2)
     {
         y <<= 1;
         x = (x << 1) + 1;
         ++level;
-        result = (char)m_heightMap[level][(y << level) + x];
+        cellValue = (char)m_heightMap[level][(y << level) + x];
     }
-    if (result == -1)
+    if (cellValue == -1)
     {
         do
         {
             y >>= 1;
             x >>= 1;
             --level;
-            result = (char)m_heightMap[level][(y << level) + x];
-        } while (result == -1);
+            cellValue = (char)m_heightMap[level][(y << level) + x];
+        } while (cellValue == -1);
     }
-    return result;
+    return cellValue;
 }
 
 char NSEA::NeighborBottomRight(int x, int y, int level)
 {
-    char result = (char)m_heightMap[level][(y << level) + x];
-    while (result == -2)
+    char cellValue = (char)m_heightMap[level][(y << level) + x];
+    while (cellValue == -2)
     {
         y <<= 1;
         x <<= 1;
         ++level;
-        result = (char)m_heightMap[level][(y << level) + x];
+        cellValue = (char)m_heightMap[level][(y << level) + x];
     }
-    if (result == -1)
+    if (cellValue == -1)
     {
         do
         {
             x >>= 1;
             y >>= 1;
             --level;
-            result = (char)m_heightMap[level][(y << level) + x];
-        } while (result == -1);
+            cellValue = (char)m_heightMap[level][(y << level) + x];
+        } while (cellValue == -1);
     }
-    return result;
+    return cellValue;
 }
 
 char NSEA::NeighborTopLeft(int x, int y, int level)
 {
-    char result = (char)m_heightMap[level][(y << level) + x];
-    while (result == -2)
+    char cellValue = (char)m_heightMap[level][(y << level) + x];
+    while (cellValue == -2)
     {
         y = (y << 1) + 1;
         x = (x << 1) + 1;
         ++level;
-        result = (char)m_heightMap[level][(y << level) + x];
+        cellValue = (char)m_heightMap[level][(y << level) + x];
     }
-    if (result == -1)
+    if (cellValue == -1)
     {
         do
         {
             x >>= 1;
             y >>= 1;
             --level;
-            result = (char)m_heightMap[level][(y << level) + x];
-        } while (result == -1);
+            cellValue = (char)m_heightMap[level][(y << level) + x];
+        } while (cellValue == -1);
     }
-    return result;
+    return cellValue;
 }
 
 char NSEA::NeighborTopRight(int x, int y, int level)
 {
-    char result = (char)m_heightMap[level][(y << level) + x];
-    while (result == -2)
+    char cellValue = (char)m_heightMap[level][(y << level) + x];
+    while (cellValue == -2)
     {
         y = (y << 1) + 1;
         x <<= 1;
         ++level;
-        result = (char)m_heightMap[level][(y << level) + x];
+        cellValue = (char)m_heightMap[level][(y << level) + x];
     }
-    if (result == -1)
+    if (cellValue == -1)
     {
         do
         {
             y >>= 1;
             x >>= 1;
             --level;
-            result = (char)m_heightMap[level][(y << level) + x];
-        } while (result == -1);
+            cellValue = (char)m_heightMap[level][(y << level) + x];
+        } while (cellValue == -1);
     }
-    return result;
+    return cellValue;
 }
 
 void NSEA::GeneratePatch(int x, int y, int level)
@@ -870,13 +870,13 @@ void NSEA::FillPatchVertices(NSEA_VERTEX *verts, int x0, int z0, int cells, int 
             {
                 int shift = layer - lod;
                 int factor = 1 << shift;
-                int count = cells >> shift;
+                int cellCount = cells >> shift;
                 int dim = m_baseGrid;
                 NSEA_GRID_CELL *grid = *gridBase;
                 int startX = x0 >> shift;
                 int startZ = z0 >> shift;
-                int endZ = startZ + count;
-                int endX = startX + count;
+                int endZ = startZ + cellCount;
+                int endX = startX + cellCount;
                 float inv = 1.0f / (float)factor;
                 float heightStep;
                 float normalXStep;

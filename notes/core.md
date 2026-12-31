@@ -125,7 +125,7 @@
   the reference's self-comparison `strcmp(dataBuffer, dataBuffer)`; the earlier
   fix that compared against `g_worldTable.islands[nationIdx].name` changed
   behavior and lowered the match.  Rank/reputation/officer checks use signed
-  `int` bounds; the player lookup loops cache `count` and use the local
+  `int` bounds; the player lookup loops cache `playerCount` and use the local
   `players` alias only in the loop while the final lookups read `m_players`
   directly, so VC6 places the players temp at `[esp+0x18]` and `found` at
   `[esp+0x1c]` as in the reference.  The type-1 sub-0 and type-2 length reads

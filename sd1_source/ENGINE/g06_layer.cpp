@@ -194,11 +194,11 @@ long SERVER_HOOK_API::Hook(long fileName)
     return (long)g_server.PlayMovie((const char *)fileName);
 }
 
-void __stdcall VectorConstruct(void *base, dword stride, int count, ENGINE_CTOR_FN ctor)
+void __stdcall VectorConstruct(void *base, dword stride, int elementCount, ENGINE_CTOR_FN ctor)
 {
-    if (--count < 0)
+    if (--elementCount < 0)
         return;
-    int remaining = count + 1;
+    int remaining = elementCount + 1;
     do
     {
         ctor(base);

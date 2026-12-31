@@ -61,14 +61,14 @@ void UI_2D::AttachEditBoxButtons(CScrollBar *edit, RECT *upRect, RECT *downRect,
     if (!edit)
         return;
 
-    int count = m_widgetCount;
+    int widgetCount = m_widgetCount;
     int i;
-    for (i = 0; i < count; ++i)
+    for (i = 0; i < widgetCount; ++i)
     {
         if (m_widgets[i] == edit)
             break;
     }
-    if (i == count)
+    if (i == widgetCount)
         return;
 
     int flags = baseFlags | 0x10;

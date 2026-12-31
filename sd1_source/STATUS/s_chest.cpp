@@ -452,25 +452,25 @@ void __fastcall CSChest::ButtonCallback(CButton *b, char *Temp)
     try
     {
         CSChest *self = (CSChest *)Temp;
-        int count = b->m_dragStep;
+        int dragStep = b->m_dragStep;
         int clicked = (b->m_result == 1);
         b->m_dragStep = 0;
         b->m_result = 0;
         BlitImageAuto(self->m_canvasSurface, self->m_buttons[b->m_id].m_surfaces[b->m_state], b->m_rect.left,
                       b->m_rect.top, 1);
-        if (clicked || count)
+        if (clicked || dragStep)
         {
             switch (b->m_id)
             {
                 case 6:
                 {
-                    for (int i = 0; i < count; ++i)
+                    for (int i = 0; i < dragStep; ++i)
                         self->ProcessMessage(WM_KEYDOWN, VK_UP, 0);
                     break;
                 }
                 case 7:
                 {
-                    for (int j = 0; j < count; ++j)
+                    for (int j = 0; j < dragStep; ++j)
                         self->ProcessMessage(WM_KEYDOWN, VK_DOWN, 0);
                     break;
                 }
@@ -490,14 +490,14 @@ void __fastcall CSChest::ButtonCallback(CButton *b, char *Temp)
                     STATUS_SwitchScreen(4);
                     break;
                 case 8:
-                    if (count)
+                    if (dragStep)
                     {
                         self->m_editInvText->m_topLine--;
                         self->m_editInvText->Update();
                     }
                     break;
                 case 9:
-                    if (count)
+                    if (dragStep)
                     {
                         self->m_editInvText->m_topLine++;
                         self->m_editInvText->Update();

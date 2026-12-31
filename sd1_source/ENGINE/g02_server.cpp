@@ -1123,8 +1123,8 @@ int SERVER::LoadModule(const char *name)
     if (!name)
         return -1;
 
-    int count = m_moduleCount;
-    for (int i = 0; i < count; ++i)
+    int moduleCount = m_moduleCount;
+    for (int i = 0; i < moduleCount; ++i)
     {
         if (strcmp(name, m_modules[i].name) == 0 && m_modules[i].refCount != 0)
         {
@@ -1135,7 +1135,7 @@ int SERVER::LoadModule(const char *name)
 
     int index = -1;
     int addCount = 0;
-    for (int j = 0; j < count; ++j)
+    for (int j = 0; j < moduleCount; ++j)
     {
         if (m_modules[j].refCount == 0)
         {
@@ -1145,9 +1145,9 @@ int SERVER::LoadModule(const char *name)
     }
     if (index < 0)
     {
-        index = count;
+        index = moduleCount;
         addCount = 1;
-        if (count >= (int)(sizeof(m_modules) / sizeof(m_modules[0])))
+        if (moduleCount >= (int)(sizeof(m_modules) / sizeof(m_modules[0])))
             return -1;
     }
 
@@ -1180,8 +1180,8 @@ int SERVER::RegisterData(const char *name)
     if (!name)
         return 0;
 
-    int count = m_dataCount;
-    for (int i = 0; i < count; ++i)
+    int dataCount = m_dataCount;
+    for (int i = 0; i < dataCount; ++i)
     {
         if (strcmp(name, m_data[i].name) == 0 && m_data[i].refCount != 0)
         {
@@ -1192,7 +1192,7 @@ int SERVER::RegisterData(const char *name)
 
     int index = -1;
     int addCount = 0;
-    for (int j = 0; j < count; ++j)
+    for (int j = 0; j < dataCount; ++j)
     {
         if (m_data[j].refCount == 0)
         {
@@ -1202,9 +1202,9 @@ int SERVER::RegisterData(const char *name)
     }
     if (index < 0)
     {
-        index = count;
+        index = dataCount;
         addCount = 1;
-        if (count >= (int)(sizeof(m_data) / sizeof(m_data[0])))
+        if (dataCount >= (int)(sizeof(m_data) / sizeof(m_data[0])))
             return -1;
     }
 
@@ -1617,9 +1617,9 @@ int SERVER::CreateCore(const char *fileName)
 
     if (fileName)
     {
-        int result = m_layerPtrs[m_layerCount]->CreateEntityDefault(fileName, 0, 0);
-        if (result >= 0)
-            m_layerPtrs[m_layerCount]->SetControlledEntity(result);
+        int coreHandle = m_layerPtrs[m_layerCount]->CreateEntityDefault(fileName, 0, 0);
+        if (coreHandle >= 0)
+            m_layerPtrs[m_layerCount]->SetControlledEntity(coreHandle);
     }
 
     ++m_layerCount;

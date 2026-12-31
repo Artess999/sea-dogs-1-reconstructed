@@ -143,14 +143,14 @@ void __fastcall MapReleaseSurfaces()
 
 int __fastcall MapCreateSurface(RECT *rect)
 {
-    int result = (int)g_blitApi2d->CreateSprite(rect);
-    if (result >= 0)
+    int surfaceIndex = (int)g_blitApi2d->CreateSprite(rect);
+    if (surfaceIndex >= 0)
     {
         int index = g_surfaceCount;
-        g_surfaceHandles[index] = result;
+        g_surfaceHandles[index] = surfaceIndex;
         g_surfaceCount = index + 1;
     }
-    return result;
+    return surfaceIndex;
 }
 
 int __fastcall MapLoadImage(const char *name, const char *prefix)
@@ -169,13 +169,13 @@ int __fastcall MapLoadImage(const char *name, const char *prefix)
         if (MapFindToken(g_surfaceNames[i], path))
             return g_surfaceHandles[i];
     }
-    int result = (int)g_blitApi2d->LoadSprite(path);
-    if (result < 0)
+    int imageIndex = (int)g_blitApi2d->LoadSprite(path);
+    if (imageIndex < 0)
         return -1234;
-    g_surfaceHandles[g_surfaceCount] = result;
+    g_surfaceHandles[g_surfaceCount] = imageIndex;
     strcpy(g_surfaceNames[g_surfaceCount], path);
     g_surfaceCount = g_surfaceCount + 1;
-    return result;
+    return imageIndex;
 }
 
 void __fastcall MapClipScreenRects(RECT *src, RECT *dst)

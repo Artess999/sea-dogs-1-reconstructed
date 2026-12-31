@@ -486,7 +486,7 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
     const char *layout;
     const char *found;
     const char *rest;
-    int count;
+    int buttonSurfaceIndex;
     int i;
     CButton *widget;
     UI_FORMAT_BLOCK *formatDesc;
@@ -644,24 +644,24 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
     localRect.bottom = rect.bottom;
     OffsetRect(&rect, formatDesc->x, formatDesc->y);
 
-    for (count = 0; count < 4; ++count)
+    for (buttonSurfaceIndex = 0; buttonSurfaceIndex < 4; ++buttonSurfaceIndex)
     {
         if (!strlen(fileName))
         {
             stateSurface = RansackCreateSurface(&localRect);
-            formatDesc->surfaces[count] = stateSurface;
+            formatDesc->surfaces[buttonSurfaceIndex] = stateSurface;
             RansackBlitRects(stateSurface, surface, &localRect, &rect, 0);
         }
         if (strlen(formatDesc->head.button.caption))
         {
-            RansackDrawText(g_ransackFont, fontName, fontSize, formatDesc->surfaces[count],
+            RansackDrawText(g_ransackFont, fontName, fontSize, formatDesc->surfaces[buttonSurfaceIndex],
                             (int)((localRect.right - localRect.left) / 2),
-                            (int)((localRect.bottom - localRect.top) / 2 + 1), 5, 0, colors[count],
+                            (int)((localRect.bottom - localRect.top) / 2 + 1), 5, 0, colors[buttonSurfaceIndex],
                             formatDesc->head.button.caption);
         }
         if (formatDesc->type >= 0)
         {
-            RansackFillRect(formatDesc->surfaces[count], formatDesc->type, localRect.left, localRect.top,
+            RansackFillRect(formatDesc->surfaces[buttonSurfaceIndex], formatDesc->type, localRect.left, localRect.top,
                             localRect.right, localRect.bottom, 0);
         }
     }

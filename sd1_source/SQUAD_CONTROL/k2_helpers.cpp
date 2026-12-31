@@ -16,9 +16,9 @@ int SQUAD_CONTROL::FindPlayerIndex()
 
 int SQUAD_CONTROL::CountInactive()
 {
-    int count = m_shipCount;
+    int shipCount = m_shipCount;
     int inactiveCount = 0;
-    if (count > 0)
+    if (shipCount > 0)
     {
         SQC_ENTRY *entry = &m_entries[0];
         do
@@ -26,8 +26,8 @@ int SQUAD_CONTROL::CountInactive()
             if (!entry->m_active)
                 ++inactiveCount;
             ++entry;
-            --count;
-        } while (count);
+            --shipCount;
+        } while (shipCount);
     }
     return inactiveCount;
 }

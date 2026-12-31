@@ -75,24 +75,24 @@ public:
     virtual long ProcessMessage(LPBYTE pData);
 
     void LoadShipNames();
-    dword GetShipName(int nation, char *result);
+    dword GetShipName(int nation, char *shipName);
     void LoadGoods();
     int CalcWeight(PLAYER *ship);
 
-    void AddCargo(PLAYER *ship, const char *name, int count)
+    void AddCargo(PLAYER *ship, const char *name, int cargoCount)
     {
         if (!ship)
             return;
-        ship->AddGood(name, count);
+        ship->AddGood(name, cargoCount);
         if (CalcWeight(ship) > m_maxWeight)
         {
-            ship->RemoveGood(name, count);
-            while (count > 0)
+            ship->RemoveGood(name, cargoCount);
+            while (cargoCount > 0)
             {
                 if (CalcWeight(ship) <= m_maxWeight)
                     break;
                 ship->AddGood(name, 1);
-                --count;
+                --cargoCount;
             }
         }
     }

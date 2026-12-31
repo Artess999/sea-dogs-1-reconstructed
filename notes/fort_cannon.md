@@ -138,7 +138,7 @@ markers.
   directly from `GetLight` and writes all node fields through `m_node` (no
   local `node` pointer); that source shape reproduces the reference
   instruction scheduling exactly. `FORT_CANNON_DATA::GetSkill`'s negative
-  clamp is `if (result < 0) result = 0; return result;`; the two-return form
+  clamp is `if (skillValue < 0) skillValue = 0; return skillValue;`; the two-return form
   compiles to `sets cl; dec ecx; and eax,ecx` instead of the reference
   `sub eax,edx; jns; xor eax,eax`. The SpawnShot health bitfield uses `char bitShift =
   (char)((m_shotCount & 3) << 1)` and `char healthLevel = (char)(~(... >> bitShift) & 3)`,

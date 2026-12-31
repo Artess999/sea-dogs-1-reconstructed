@@ -20,9 +20,9 @@ static inline float ShipVectorLength(const CVECTOR *vec)
 static inline CVECTOR ShipUnitVector(const CVECTOR *vec)
 {
     float length = (float)sqrt(vec->x * vec->x + vec->y * vec->y + vec->z * vec->z);
-    CVECTOR result;
-    result = CVECTOR(vec->x / length, vec->y / length, vec->z / length);
-    return result;
+    CVECTOR unitVector;
+    unitVector = CVECTOR(vec->x / length, vec->y / length, vec->z / length);
+    return unitVector;
 }
 
 static inline CVECTOR ShipNormalize(const CVECTOR &v)

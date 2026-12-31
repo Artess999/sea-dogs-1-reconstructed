@@ -23,8 +23,8 @@ float TWN_SHIPYARD::GetRigPercent()
         g_selectedShip->m_rig.m_maxRig = 16;
 
     float total = 0.0f;
-    int count = g_selectedShip->m_rig.m_maxRig;
-    if (count > 0)
+    int maxRig = g_selectedShip->m_rig.m_maxRig;
+    if (maxRig > 0)
     {
         int *mask = g_selectedShip->m_rig.m_rigDamage;
         int rows = g_selectedShip->m_rig.m_maxRig;
@@ -44,7 +44,7 @@ float TWN_SHIPYARD::GetRigPercent()
             total += clearedFraction;
         } while (rows);
     }
-    return total / static_cast<float>(count) * 100.0f;
+    return total / static_cast<float>(maxRig) * 100.0f;
 }
 
 TWN_SHIPYARD::TWN_SHIPYARD()
@@ -318,19 +318,19 @@ void TWN_SHIPYARD::Create()
     g_townPath->GetRectKey("ShipYard", "shipsprite_rect", &m_shipSpriteRect, g_uiScaleX, g_uiScaleY);
     g_townPath->GetKey("ShipYard", "ShipYardBoatWelcome", m_boatWelcome);
 
-    int count = 0;
+    int shipCount = 0;
     if (g_worldData->m_shipCount > 0)
     {
         do
         {
             ENGINE_CONFIG *info = g_gameInfo;
             sprintf(Buffer, "resource\\TEXTS\\%s\\GOODS\\SHIPS\\%s.txt", info->language,
-                    g_worldData->m_ships[count].m_filename);
-            TWN_ReadFile(Buffer, m_shipDescriptions[count], sizeof(m_shipDescriptions[count]));
-            sprintf(Buffer, "GOODS\\SHIPS\\%s_lg.tga", g_worldData->m_ships[count].m_filename);
-            m_shipImages[count] = static_cast<dword>(TWN_LoadImage(Buffer, g_emptyShipImagePrefix));
-            ++count;
-        } while (count < g_worldData->m_shipCount);
+                    g_worldData->m_ships[shipCount].m_filename);
+            TWN_ReadFile(Buffer, m_shipDescriptions[shipCount], sizeof(m_shipDescriptions[shipCount]));
+            sprintf(Buffer, "GOODS\\SHIPS\\%s_lg.tga", g_worldData->m_ships[shipCount].m_filename);
+            m_shipImages[shipCount] = static_cast<dword>(TWN_LoadImage(Buffer, g_emptyShipImagePrefix));
+            ++shipCount;
+        } while (shipCount < g_worldData->m_shipCount);
     }
 
     m_dragTimer = 0;

@@ -194,16 +194,16 @@ only by VC6 scheduling/register allocation/stack-slot choices.
    giving the reference `lea edx,[+0x10]` / `add edx,4` access), the slot scan
    is the reference `while (slot < 0x100)` / `goto found` form with the
    loop-body `cmp [edx],-1` and `inc/add/cmp/jl` sequence matching, and the
-   item/result checks allocate `item` in `esi` and `result` in `eax` with the
+   item/newItemIndex checks allocate `item` in `esi` and `newItemIndex` in `eax` with the
    item check preceding the count load. Initializing `int slot = 0;` before
-   `long result = m_count;` after the item check is what selects this
+   `long newItemIndex = m_count;` after the item check is what selects this
    reference allocation and check order (83.90 -> 86.89); moving the slot
-   initialization after the result check regresses to 79.40% and swaps the
-   result/item registers. Remaining differences are compiler tie-breaks:
+   initialization after the newItemIndex check regresses to 79.40% and swaps the
+   newItemIndex/item registers. Remaining differences are compiler tie-breaks:
    `edi` is saved globally rather than shrink-wrapped into case 0x21 (so head
    copies use `[esp+0xc]/[esp+0x14]` instead of `+8/+0x10`, all epilogues pop
    `edi` and branch displacements shift); `xor ecx,ecx` for `slot = 0` is
-   scheduled before the `result >= 0x100` compare instead of after its
+   scheduled before the `newItemIndex >= 0x100` compare instead of after its
    branch; and `push edx` for `CreateWidget` is scheduled after `sub edi,ecx`
    instead of before `repne scasb` in the inline `strcpy` block. Every
    reference branch, call, field offset and constant is present; checked many

@@ -53,7 +53,7 @@ void RECT_F::Offset(float dx, float dy)
     bottom = bottom + dy;
 }
 
-void ENGINE::DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, int count,
+void ENGINE::DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, int spriteCount,
                              ENGINE_SPRITE_INSTANCE *sprites)
 {
     float invWidth = 1.0f / (float)gridWidth;
@@ -62,9 +62,9 @@ void ENGINE::DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, 
     BindTexture(textureId, 0);
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_CULLMODE, D3DCULL_NONE);
 
-    if (count > 0)
+    if (spriteCount > 0)
     {
-        for (int i = 0; i < count; ++i)
+        for (int i = 0; i < spriteCount; ++i)
         {
             ENGINE_SPRITE_INSTANCE *sprite = &sprites[i];
             int cell = sprite->m_cell;
@@ -276,9 +276,9 @@ int FontTexturePage::CreatePageTexture(int slot, int width, int height, void *bi
     char name[256];
     wsprintfA(name, "%sr%d", m_faceKey, slot);
 
-    int result = lpContext->CreateTexture(name, 1, width, height, 2, &m_textureBuffer[slot]);
-    m_textureHandle[slot] = result;
-    if (result < 0)
+    int textureHandle = lpContext->CreateTexture(name, 1, width, height, 2, &m_textureBuffer[slot]);
+    m_textureHandle[slot] = textureHandle;
+    if (textureHandle < 0)
     {
         if (m_textureBuffer[slot] >= 0)
             lpContext->FreeTexture(m_textureBuffer[slot]);

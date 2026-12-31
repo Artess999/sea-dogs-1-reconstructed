@@ -910,7 +910,7 @@ public:
     {
     }
 
-    virtual void DrawSpriteQuads(dword reserved, dword textureId, dword gridWidth, dword gridHeight, dword count,
+    virtual void DrawSpriteQuads(dword reserved, dword textureId, dword gridWidth, dword gridHeight, dword spriteCount,
                                  dword sprites)
     {
     }
@@ -973,7 +973,7 @@ public:
     void RealizeLightNode(dword entityHandle, dword, dword);
     bool SetGlobalParam(dword index, dword value, dword secondTextureScale);
     void SetTextureStageState(dword stage, dword type, dword value);
-    void DrawSpriteQuads(dword reserved, dword textureId, dword gridWidth, dword gridHeight, dword count,
+    void DrawSpriteQuads(dword reserved, dword textureId, dword gridWidth, dword gridHeight, dword spriteCount,
                          dword sprites);
 };
 

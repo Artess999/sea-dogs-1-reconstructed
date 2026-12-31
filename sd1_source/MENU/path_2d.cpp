@@ -73,14 +73,14 @@ void LOCALIZED_PATH::ResolveTemplate(char *source)
 
 char *LOCALIZED_PATH::GetKeyByName(const char *name)
 {
-    char *result = m_key;
+    char *localizedKey = m_key;
     m_key[0] = 0;
     if (name)
     {
         sprintf(m_key, "#%s#", name);
         ResolveTemplate(m_key);
     }
-    return result;
+    return localizedKey;
 }
 
 #pragma warning(push)
@@ -510,11 +510,11 @@ int UI_2D::SelectWidget(CControl *control)
             m_active = -1;
         }
     }
-    int count = m_widgetCount;
+    int widgetCount = m_widgetCount;
     int result = 0;
-    if (count > 0)
+    if (widgetCount > 0)
     {
-        for (; result < count; ++result)
+        for (; result < widgetCount; ++result)
         {
             if (m_widgets[result] == control)
             {
@@ -567,12 +567,12 @@ int UI_2D::SetModal(int mode)
         {
             if (m_callback)
                 m_callback(this, 0);
-            int count = m_widgetCount;
-            for (int i = 0; i < count; ++i)
+            int widgetCount = m_widgetCount;
+            for (int i = 0; i < widgetCount; ++i)
             {
                 m_widgets[i]->m_result = 0;
                 m_widgets[i]->Update();
-                count = m_widgetCount;
+                widgetCount = m_widgetCount;
             }
             m_closeFlag = 0;
         }
@@ -598,12 +598,12 @@ int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
     {
         if (m_callback)
             m_callback(this, 0);
-        int count = m_widgetCount;
-        for (int i = 0; i < count; ++i)
+        int widgetCount = m_widgetCount;
+        for (int i = 0; i < widgetCount; ++i)
         {
             m_widgets[i]->m_result = 0;
             m_widgets[i]->Update();
-            count = m_widgetCount;
+            widgetCount = m_widgetCount;
         }
         m_closeFlag = 0;
     }
@@ -616,15 +616,15 @@ int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
                 m_widgets[m_active]->ProcessMessage((int *)&localPoint, 0x100, wParam, lParam);
             if (wParam == 9)
             {
-                int count = m_widgetCount;
+                int widgetCount = m_widgetCount;
                 int step = 0;
-                if (count >= 0)
+                if (widgetCount >= 0)
                 {
-                    for (; step <= count && count >= 0; ++step)
+                    for (; step <= widgetCount && widgetCount >= 0; ++step)
                     {
                         int next = m_active + step + 1;
-                        if (next >= count)
-                            next -= count;
+                        if (next >= widgetCount)
+                            next -= widgetCount;
                         CControl *control = m_widgets[next];
                         if (control->m_type == 2 && control->m_inputActive != 0)
                         {

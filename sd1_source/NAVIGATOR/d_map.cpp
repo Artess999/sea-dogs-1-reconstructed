@@ -57,10 +57,10 @@ NAV_POINT *NAVIGATOR_MAP::NextDir(NAV_POINT *out, NAV_POINT *from, NAV_POINT *to
         --dir;
     else
         dir = 7;
-    NAV_POINT result;
-    result.x = fromX + g_dirs[dir][0];
-    result.y = fromY + g_dirs[dir][1];
-    *out = result;
+    NAV_POINT nextPoint;
+    nextPoint.x = fromX + g_dirs[dir][0];
+    nextPoint.y = fromY + g_dirs[dir][1];
+    *out = nextPoint;
     return out;
 }
 
@@ -148,10 +148,10 @@ NAV_POINT *NAVIGATOR_MAP::StepDir(NAV_POINT *out, NAV_POINT *from, NAV_POINT *to
                 break;
         }
     }
-    NAV_POINT result;
-    result.x = fromPt.x + g_dirs[dir][0];
-    result.y = fromPt.y + g_dirs[dir][1];
-    *out = result;
+    NAV_POINT stepPoint;
+    stepPoint.x = fromPt.x + g_dirs[dir][0];
+    stepPoint.y = fromPt.y + g_dirs[dir][1];
+    *out = stepPoint;
     return out;
 }
 

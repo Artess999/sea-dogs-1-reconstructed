@@ -67,14 +67,14 @@ void FANTOMS::LoadShipNames()
     }
 }
 
-dword FANTOMS::GetShipName(int nation, char *result)
+dword FANTOMS::GetShipName(int nation, char *shipName)
 {
-    if (result)
+    if (shipName)
     {
         if (!(nation >= 0 || nation < FANTOMS_NATION_LIMIT) || m_data.m_nameCounts[nation] <= 0)
         {
-            *result = 0;
-            return (dword)result;
+            *shipName = 0;
+            return (dword)shipName;
         }
 
         int attempts = 1;
@@ -86,11 +86,11 @@ dword FANTOMS::GetShipName(int nation, char *result)
                 int attempt = attempts++;
                 if (attempt < 1024)
                     continue;
-                strcpy(result, m_data.m_names[nation][rand() % m_data.m_nameCounts[nation]].name);
+                strcpy(shipName, m_data.m_names[nation][rand() % m_data.m_nameCounts[nation]].name);
                 return 0;
             }
             m_data.m_names[nation][nameIndex].used = 1;
-            strcpy(result, m_data.m_names[nation][nameIndex].name);
+            strcpy(shipName, m_data.m_names[nation][nameIndex].name);
             break;
         }
     }

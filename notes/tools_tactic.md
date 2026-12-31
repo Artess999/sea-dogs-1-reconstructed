@@ -126,7 +126,7 @@ as `100.00%*` in the CLI rounded display; raw JSON matching is 0.9960 /
 - `DrawShips`: 59.13% -> 71.35% by using double intermediates for the cell
   transform, explicit `qpts[4]` quad coordinates, reference marker array
   order/transform (Y before X), and reference ternary branch direction; local
-  declaration/early-zero order was aligned for the count/formation registers.
+  declaration/early-zero order was aligned for the `shipCount`/formation registers.
 - `f4`: 86.46% -> 87.68% by fixing the two marker corner arrays' orientation
   and declaration/source order; `Realize`/`f4` now use unnamed parameters
   instead of `(void)` statements (codegen and PDB symbols unchanged).

@@ -690,9 +690,9 @@ int LCORE::SaveGame(const char *file)
     return 1;
 }
 
-static int FindPlayerIndexByName(PLAYER **players, int count, const char *name)
+static int FindPlayerIndexByName(PLAYER **players, int playerCount, const char *name)
 {
-    for (int i = 0; i < count; ++i)
+    for (int i = 0; i < playerCount; ++i)
     {
         if (!strcmp(players[i]->m_profile.m_name, name))
             return i;
@@ -700,9 +700,9 @@ static int FindPlayerIndexByName(PLAYER **players, int count, const char *name)
     return -1;
 }
 
-static int FindScriptByName(CORE_SCRIPT **scripts, int count, const char *fileName)
+static int FindScriptByName(CORE_SCRIPT **scripts, int scriptCount, const char *fileName)
 {
-    for (int i = 0; i < count; ++i)
+    for (int i = 0; i < scriptCount; ++i)
     {
         if (!_strcmpi(scripts[i]->m_fileName, fileName))
             return i;

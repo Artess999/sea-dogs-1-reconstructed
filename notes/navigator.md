@@ -340,7 +340,7 @@ this build reloads it from the argument slot and assigns EBP/EDI to the
 loop-invariant target arguments; tail sinking then merges the two stuck returns
 and places the overflow block inline (extra `jne`/`jmp` at both loop exits),
 with the related register/schedule ties in the LineClearTarget argument setup,
-NextDir result stores and firstFound cost math. The frame (`0x2c`), every local
+NextDir nextPoint stores and firstFound cost math. The frame (`0x2c`), every local
 offset, parameter-slot packing and every call/branch/statement match; the
 remaining difference is VC6 `/Og` register-allocation/block-layout residue.
 Module measured Accuracy **96.20%**, Progress **96.20%**, Implemented
@@ -756,8 +756,8 @@ identical. The remaining differences were source shape and register coloring:
 2. The non-turn decrement uses the positive condition
    `else if (dir > 0) --dir; else dir = 7;`, matching the reference
    `test`/`jle`/`dec`/`jmp`/`mov 7` branch order.
-3. Writing the output through a local `NAV_POINT result` and then
-   `*out = result;` (as `StepDir` already does) matches the reference register
+3. Writing the output through a local `NAV_POINT nextPoint` and then
+   `*out = nextPoint;` (as `StepDir` already does) matches the reference register
    roles: `dir` stays in EAX, the table entries load into ECX/EAX, and the
    out pointer reloads into EDX with no EDI push. Direct `out->x`/`out->y`
    assignments forced `dir` into ECX and an extra EDI save.
@@ -785,8 +785,8 @@ already matched. The remaining differences were source-form residues:
    start of both branches lets c2 hoist the shared zero store and emit the
    reference `mov edx, turn; xor eax, eax; cmp edx, eax; mov [arg_8], eax`
    sequence, with `width` loaded afterwards into `eax`.
-4. The shared success tail writes a local `NAV_POINT result` (fields then
-   `*out = result`), matching the reference register order in the common
+4. The shared success tail writes a local `NAV_POINT stepPoint` (fields then
+   `*out = stepPoint`), matching the reference register order in the common
    return block; bounds exits keep the direct shared fail block.
 
 `NAVIGATOR_MAP::StepDir` is **100.00%** (156/156 instructions). Module measured
@@ -1348,7 +1348,7 @@ The rest was VC6 layout. Direct `m_map.m_targets[index]` field expressions in
 both loops (instead of record-pointer locals) reproduce the reference pointer
 bases and loop layout: first loop `lea esi,[edi+0x73148]`, second loop
 `lea ecx,[edi+0x73134]` with the reference `jl` backedge and return-1/return-0
-tails. Declaration order `count, px, pz, scale` and a `for` loop in the second
+tails. Declaration order `targetCount, px, pz, scale` and a `for` loop in the second
 pass give the reference startup schedule (`fmul`/`fstp` placement).
 
 `NAVIGATOR::CheckTargets` is **100.00%**; module measured **83.81% / 83.81%**,
@@ -1600,11 +1600,11 @@ Restored the reference loop structure:
   and leaving both loops through `goto links_done` (the reference itself has
   `goto LAB_100082b2`; this matches the existing search-loop `goto` style in
   `h_mapui.cpp`);
-- second scan: `for (found = 0; found < count; ++found)` with `id == id` operand
-  order, then a shared `int last = count - 1;` used for both `memcpy` and the
+- second scan: `for (found = 0; found < targetCount; ++found)` with `id == id` operand
+  order, then a shared `int last = targetCount - 1;` used for both `memcpy` and the
   final `found == last` test. This reproduces the single `lea edx,[ecx-1]` and
   avoids the extra `dec`/displacement form;
-- kept the early `if (count <= 0) return 0;` so VC6 keeps the reference
+- kept the early `if (targetCount <= 0) return 0;` so VC6 keeps the reference
   prologue, delayed `id` load and shared failure epilogue.
 
 `NAVIGATOR::RemoveTarget` is **100.00%**; module measured **80.79% / 80.79%**.
@@ -1932,17 +1932,17 @@ prologue).
 
 ## Eleventh pass: `NAVIGATOR_SHIP_DATA::GetSkill` 80.00 -> 100%
 
-Our `GetSkill` ended with `if (result < 0) return 0; return result;`.
+Our `GetSkill` ended with `if (skillValue < 0) return 0; return skillValue;`.
 VC6 optimized that form to a branchless clamp (`mov edi,m_penalty; mov ecx,0;
 sub eax,edi; sets cl; dec ecx; and eax,ecx`), while the reference keeps the
 branch (`mov edx,[ecx+0x860]; sub eax,edx; jns epilogue; xor eax,eax; ret 4`).
 Writing the clamp as an assignment before the single return,
 
 ```cpp
-int result = total - m_penalty;
-if (result < 0)
-    result = 0;
-return result;
+int skillValue = total - m_penalty;
+if (skillValue < 0)
+    skillValue = 0;
+return skillValue;
 ```
 
 keeps the conditional return block (`jns` over `xor eax,eax`) and matches the

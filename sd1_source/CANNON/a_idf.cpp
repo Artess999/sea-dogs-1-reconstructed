@@ -302,7 +302,7 @@ int PLAYER::GetItemCount(const char *name)
     return 0;
 }
 
-int PLAYER::ConsumeItem(const char *name, int count)
+int PLAYER::ConsumeItem(const char *name, int itemCount)
 {
     if (m_goodsNames)
     {
@@ -316,10 +316,10 @@ int PLAYER::ConsumeItem(const char *name, int count)
                 if (index < 0 || index >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
                     return 0;
                 int current = m_ship.m_goods[index];
-                if (current >= count)
+                if (current >= itemCount)
                 {
-                    m_ship.m_goods[index] = current - count;
-                    return count;
+                    m_ship.m_goods[index] = current - itemCount;
+                    return itemCount;
                 }
                 m_ship.m_goods[index] = 0;
                 return current;

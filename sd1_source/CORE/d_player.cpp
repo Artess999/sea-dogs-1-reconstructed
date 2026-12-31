@@ -360,15 +360,15 @@ int PLAYER::UpdateExperience(int delta)
             }
         }
         int half = (cur->m_profile.m_rankNum - 1) / 2;
-        int result = 6 - half - cur->m_ship.m_shipClass;
-        cur->m_block.m_level = result;
-        if (result < 0)
+        int blockLevel = 6 - half - cur->m_ship.m_shipClass;
+        cur->m_block.m_level = blockLevel;
+        if (blockLevel < 0)
             cur->m_block.m_level = 0;
         if (cur->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
-            return result;
+            return blockLevel;
         cur = cur->m_parent;
         if (!cur)
-            return result;
+            return blockLevel;
         delta /= 2;
     }
 }

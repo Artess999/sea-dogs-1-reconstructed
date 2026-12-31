@@ -294,10 +294,10 @@ BOOL CSGoods::Realize()
 long CSGoods::CalculateVirtualWeight()
 {
     long total = 0;
-    int count = m_goodVisibleCount;
-    if (count > 0)
+    int goodVisibleCount = m_goodVisibleCount;
+    if (goodVisibleCount > 0)
     {
-        for (int listIndex = 0; listIndex < count; ++listIndex)
+        for (int listIndex = 0; listIndex < goodVisibleCount; ++listIndex)
         {
             int goodIndex = m_goodIndexList[listIndex];
             if (m_goods[goodIndex].m_type != GOODS_TYPE_AMMUNITION)
@@ -512,7 +512,7 @@ void __fastcall CSGoods::ButtonCallback(CButton *b, char *Temp)
     try
     {
         int clicked = (b->m_result == 1);
-        int count = b->m_dragStep;
+        int dragStep = b->m_dragStep;
         b->m_dragStep = 0;
         b->m_result = 0;
 
@@ -523,7 +523,7 @@ void __fastcall CSGoods::ButtonCallback(CButton *b, char *Temp)
         if (GetAsyncKeyState(VK_SHIFT) < 0)
             step = 10;
 
-        if (clicked != 0 || count != 0)
+        if (clicked != 0 || dragStep != 0)
         {
             switch (b->m_id)
             {
@@ -537,7 +537,7 @@ void __fastcall CSGoods::ButtonCallback(CButton *b, char *Temp)
                 }
                 case BUTTON_LEFT:
                 {
-                    int decrease = step * count;
+                    int decrease = step * dragStep;
                     self->m_pendingAmount -= decrease;
                     if (self->m_pendingAmount < 0)
                         self->m_pendingAmount = 0;
@@ -546,7 +546,7 @@ void __fastcall CSGoods::ButtonCallback(CButton *b, char *Temp)
                 }
                 case BUTTON_RIGHT:
                 {
-                    int increase = step * count;
+                    int increase = step * dragStep;
                     self->m_pendingAmount += increase;
                     int goodIndex = self->m_goodIndexList[self->m_selectedIndex];
                     int amount = g_player->m_ship.m_goods[goodIndex];
@@ -572,13 +572,13 @@ void __fastcall CSGoods::ButtonCallback(CButton *b, char *Temp)
                     break;
                 case BUTTON_ITEMUP:
                 {
-                    for (int upStep = 0; upStep < count; ++upStep)
+                    for (int upStep = 0; upStep < dragStep; ++upStep)
                         self->ProcessMessage(WM_KEYDOWN, VK_UP, 0);
                     break;
                 }
                 case BUTTON_ITEMDOWN:
                 {
-                    for (int downStep = 0; downStep < count; ++downStep)
+                    for (int downStep = 0; downStep < dragStep; ++downStep)
                         self->ProcessMessage(WM_KEYDOWN, VK_DOWN, 0);
                     break;
                 }

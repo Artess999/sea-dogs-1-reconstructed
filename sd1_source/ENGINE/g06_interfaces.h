@@ -75,7 +75,7 @@ extern word g_screenSaveBuffer[ENGINE_SCREEN_SAVE_CAPACITY];
 extern void __cdecl Engine_Trace(void *server, const char *fmt, ...);
 
 typedef void *(__fastcall *ENGINE_CTOR_FN)(void *);
-void __stdcall VectorConstruct(void *base, dword stride, int count, ENGINE_CTOR_FN ctor);
+void __stdcall VectorConstruct(void *base, dword stride, int elementCount, ENGINE_CTOR_FN ctor);
 void Engine_NoOpA();
 void Engine_NoOpB();
 

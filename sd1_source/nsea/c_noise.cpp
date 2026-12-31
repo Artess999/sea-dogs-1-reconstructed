@@ -38,10 +38,10 @@ static float NormalRandom()
 
 NSEA_COMPLEX *NSEA_COMPLEX::Copy(const NSEA_COMPLEX *src)
 {
-    NSEA_COMPLEX *result = this;
-    result->m_re = src->m_re;
-    result->m_im = src->m_im;
-    return result;
+    NSEA_COMPLEX *self = this;
+    self->m_re = src->m_re;
+    self->m_im = src->m_im;
+    return self;
 }
 
 void NSEA_LOD::GenerateSpectrum(float angleCount, float amplitudeScale, float windSpeed, float windDirX, float windDirZ)
@@ -306,15 +306,15 @@ void NSEA_LOD::Update(float time)
 
 void NSEA_LOD::UpdateBounds()
 {
-    int count = m_size * m_size;
+    int cellCount = m_size * m_size;
     NSEA_GRID_CELL *grid = m_grids[0];
     float first = grid[0].m_height.m_re;
     m_maxHeight = first;
     m_minHeight = first;
-    if (count > 1)
+    if (cellCount > 1)
     {
         ++grid;
-        int lastIndex = count - 1;
+        int lastIndex = cellCount - 1;
         do
         {
             float heightValue = grid->m_height.m_re;

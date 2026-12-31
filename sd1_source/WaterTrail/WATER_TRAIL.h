@@ -122,7 +122,7 @@ public:
 
     int Reset(int slotIndex, float x, float z, float power, float sinv, float cosv, float size, float pAx, float pAz);
     void Update(float delta);
-    void Append(TRAIL_CORE_VERTEX *buffer, int *count, float alpha, float *color);
+    void Append(TRAIL_CORE_VERTEX *buffer, int *pointCount, float alpha, float *color);
 
     float x;
     float y;

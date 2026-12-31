@@ -172,7 +172,7 @@ static __inline CVECTOR GeometryCrossVector(const CVECTOR &a, const CVECTOR &rig
 
 char GEOMETRY::TraceMeshTriangles(const float *start, const float *end, int model)
 {
-    char result = 0;
+    char intersected = 0;
     int groupIndex;
     int triangleIndex;
     GeometryVertex *vertices;
@@ -264,26 +264,26 @@ char GEOMETRY::TraceMeshTriangles(const float *start, const float *end, int mode
                             g_hitGroupIndex = (dword)groupIndex;
                             g_hitTriangleIndex = (dword)triangleIndex;
                             g_bestHitDistance = hitT;
-                            result = 1;
+                            intersected = 1;
                         }
                     }
                 }
             }
         }
     }
-    return result;
+    return intersected;
 }
 
 static __inline GeometryVec3 GeometrySubtractVertices(const GeometryMeshVertex *a, const GeometryVec3 &offset)
 {
-    GeometryVec3 result;
+    GeometryVec3 differenceVector;
     float x = a->m_x - offset.m_x;
     float y = a->m_y - offset.m_y;
     float z = a->m_z - offset.m_z;
-    result.m_x = x;
-    result.m_y = y;
-    result.m_z = z;
-    return result;
+    differenceVector.m_x = x;
+    differenceVector.m_y = y;
+    differenceVector.m_z = z;
+    return differenceVector;
 }
 
 static __inline float GeometryDotInline(const float *left, const float *right)
@@ -293,16 +293,16 @@ static __inline float GeometryDotInline(const float *left, const float *right)
 
 static __inline GeometryVec3 GeometryCrossInline(const float *left, const float *right)
 {
-    GeometryVec3 result;
-    result.m_x = right[2] * left[1] - left[2] * right[1];
-    result.m_y = left[2] * right[0] - right[2] * left[0];
-    result.m_z = left[0] * right[1] - right[0] * left[1];
-    return result;
+    GeometryVec3 crossProduct;
+    crossProduct.m_x = right[2] * left[1] - left[2] * right[1];
+    crossProduct.m_y = left[2] * right[0] - right[2] * left[0];
+    crossProduct.m_z = left[0] * right[1] - right[0] * left[1];
+    return crossProduct;
 }
 
 char GEOMETRY::IntersectMesh(GeometryMesh *mesh, const float *start, const float *end)
 {
-    char result = 0;
+    char intersected = 0;
     int triangleIndex = 0;
     for (triangleIndex = 0; triangleIndex < mesh->m_triangleCount; ++triangleIndex)
     {
@@ -379,13 +379,13 @@ char GEOMETRY::IntersectMesh(GeometryMesh *mesh, const float *start, const float
                         }
                         g_hitTriangleIndex = (dword)triangleIndex;
                         g_hitGroupIndex = -1;
-                        result = 1;
+                        intersected = 1;
                     }
                 }
             }
         }
     }
-    return result;
+    return intersected;
 }
 
 static __inline char SkipByBoundingSphere(const GeometryObject *geometryObject, const float *start, const float *end,

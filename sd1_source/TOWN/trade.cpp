@@ -557,11 +557,11 @@ int TWN_TRADE::CalcShipWeight()
     int sign = 1;
     if (m_tradeMode == 1)
         sign = -1;
-    int count = m_goodsCount2;
-    if (count > 0)
+    int goodsCount = m_goodsCount2;
+    if (goodsCount > 0)
     {
         GAME_GOODS *goods = m_goods;
-        for (int i = 0; i < count; ++i)
+        for (int i = 0; i < goodsCount; ++i)
         {
             if (goods[i].m_type != GOODS_TYPE_AMMUNITION)
                 total = goods[i].m_weight * TradeSelectedShip()->m_ship.m_goods[i] + total;

@@ -157,10 +157,10 @@ void WATER_TRAIL_CORE::Render(SERVICE *renderer, float alpha, float *color)
 {
     if (g_frothTexture == INVALID_TEXTURE)
         g_frothTexture = (int)renderer->LoadTextureResource((dword) "froth.tf");
-    int count = 0;
+    int pointCount = 0;
     for (int i = 0; i < (int)(sizeof(m_points) / sizeof(m_points[0])); ++i)
-        m_points[i].Append(m_vertices, &count, alpha, color);
+        m_points[i].Append(m_vertices, &pointCount, alpha, color);
     renderer->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ONE);
     renderer->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
-    renderer->DrawSpriteQuads(0, (dword)g_frothTexture, 1, 1, (dword)count, (dword)m_vertices);
+    renderer->DrawSpriteQuads(0, (dword)g_frothTexture, 1, 1, (dword)pointCount, (dword)m_vertices);
 }

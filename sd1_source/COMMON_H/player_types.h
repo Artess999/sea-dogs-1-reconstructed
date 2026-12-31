@@ -163,7 +163,7 @@ public:
     int UpdateExperience(int delta);
     int CalcLevel(int xp);
     int XpForLevel(int level);
-    int TakeGoods(const char *name, int count);
+    int TakeGoods(const char *name, int goodsCount);
     void ApplyDamage(int amount, int type);
     int UpdateExperienceFor(int delta, PLAYER *other, int extra);
     void SetNameTables(char (*goodsNames)[32], char (*itemNames)[32]);
@@ -186,7 +186,7 @@ public:
     int FindChildSlot(PLAYER *other);
     void PlayerUpdate(int timeValue);
     int GetSkill(int index);
-    int ConsumeItem(const char *name, int count);
+    int ConsumeItem(const char *name, int itemCount);
     int FindItemIndex(const char *name);
     int GetItemCount(const char *name);
     dword GetItemCount(int index);
@@ -200,9 +200,9 @@ public:
     void SetTables(void *goods, void *items);
     char (*SetTables(char (*goodsTable)[32], char (*specialTable)[32]))[32];
     BOOL SetName(const char *name);
-    int AddGood(const char *name, int count);
-    int RemoveGood(const char *name, int count);
-    int AddSpecial(const char *name, int count);
+    int AddGood(const char *name, int goodsCount);
+    int RemoveGood(const char *name, int goodsCount);
+    int AddSpecial(const char *name, int specialCount);
     int FleetRemove(PLAYER *other);
     int FleetAssign(PLAYER *other);
     int AddLink(PLAYER *other);

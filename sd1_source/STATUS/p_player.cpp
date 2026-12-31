@@ -52,15 +52,15 @@ int PLAYER::UpdateExperience(int delta)
             else
                 cur->m_profile.m_freeSkillPoints += 3 * rankDelta;
         }
-        unsigned int result = 6 - (cur->m_profile.m_rankNum - 1) / 2 - cur->m_ship.m_shipClass;
-        cur->m_block.m_level = result;
+        unsigned int blockLevel = 6 - (cur->m_profile.m_rankNum - 1) / 2 - cur->m_ship.m_shipClass;
+        cur->m_block.m_level = blockLevel;
         if (cur->m_block.m_level < 0)
             cur->m_block.m_level = 0;
         if (cur->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
-            return result;
+            return blockLevel;
         cur = cur->m_parent;
         if (!cur)
-            return result;
+            return blockLevel;
         delta /= 2;
     }
 }

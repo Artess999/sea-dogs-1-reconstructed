@@ -201,15 +201,15 @@ void WATER_TRAIL::ResetTrail()
     float initialOffset = ship->m_state.m_speed.z * backDistance;
     anchorX = shipX - initialOffset * sinHeading * 0.001f;
     anchorZ = shipZ - initialOffset * cosHeading * 0.001f;
-    int count = 301;
+    int remainingSteps = 301;
     do
     {
         shipEntity->m_pos.x = shipX - (backDistance * shipEntity->m_state.m_speed.z) * sinHeading * 0.001f;
         shipEntity->m_pos.z = shipZ - (backDistance * shipEntity->m_state.m_speed.z) * cosHeading * 0.001f;
         UpdateTrail(100);
         backDistance -= 100.0f;
-        --count;
-    } while (count);
+        --remainingSteps;
+    } while (remainingSteps);
     ship = shipEntity;
     ship->m_pos.x = shipX;
     ship->m_pos.z = shipZ;

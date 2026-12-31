@@ -13,22 +13,22 @@ int TACTIC::LoadIslands()
         return 0;
 
     memset(m_forts, 0, sizeof(m_forts));
-    int count = 0;
+    int islandCount = 0;
     while (1)
     {
-        const char *name = idf.FindField(count, "name");
+        const char *name = idf.FindField(islandCount, "name");
         if (!name)
             break;
 
-        m_forts[count].nation = rand() % 3;
-        strcpy(m_forts[count].className, name);
-        strcpy(m_forts[count].name, idf.FindField(count, "class"));
-        sscanf(idf.FindField(count, "nation"), "%d", &m_forts[count].nation);
-        ++count;
+        m_forts[islandCount].nation = rand() % 3;
+        strcpy(m_forts[islandCount].className, name);
+        strcpy(m_forts[islandCount].name, idf.FindField(islandCount, "class"));
+        sscanf(idf.FindField(islandCount, "nation"), "%d", &m_forts[islandCount].nation);
+        ++islandCount;
     }
 
     idf.Close();
-    return count;
+    return islandCount;
 }
 
 void TACTIC::DrawShips()
@@ -64,8 +64,8 @@ void TACTIC::DrawShips()
         float cosAngle = (float)cos(angle);
         float sinAngle = (float)sin(angle);
         int formation = side == 0 ? ourFormation : enemyFormation;
-        int count = side == 0 ? ourCount : enemyCount;
-        if (count > 0)
+        int shipCount = side == 0 ? ourCount : enemyCount;
+        if (shipCount > 0)
         {
             float worldX = side == 0 ? m_ourX : m_enemyX;
             float worldY = side == 0 ? m_ourY : m_enemyY;
@@ -81,7 +81,7 @@ void TACTIC::DrawShips()
                     continue;
 
                 int cell;
-                switch (count)
+                switch (shipCount)
                 {
                     case 2:
                         cell = g_formation2[formation][column];

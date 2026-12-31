@@ -811,10 +811,10 @@ void LCORE::CheckQuests()
                         cursor += sizeof(length);
                         memcpy(&length, cursor - sizeof(length), sizeof(length));
                         memcpy(name, cursor, length);
-                        int count = m_playerCount;
+                        int playerCount = m_playerCount;
                         PLAYER **players = m_players;
                         int playerIndex = -1;
-                        for (int j = 0; j < count; ++j)
+                        for (int j = 0; j < playerCount; ++j)
                         {
                             if (!strcmp(players[j]->m_profile.m_name, name))
                             {
@@ -896,10 +896,10 @@ void LCORE::CheckQuests()
                     cursor += sizeof(length);
                     memcpy(&length, cursor - sizeof(length), sizeof(length));
                     memcpy(name, cursor, length);
-                    int count = m_playerCount;
+                    int playerCount = m_playerCount;
                     PLAYER **players = m_players;
                     int playerIndex = -1;
-                    for (int j = 0; j < count; ++j)
+                    for (int j = 0; j < playerCount; ++j)
                     {
                         if (!strcmp(players[j]->m_profile.m_name, name))
                         {

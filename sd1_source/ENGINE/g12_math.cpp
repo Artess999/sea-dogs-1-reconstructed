@@ -43,11 +43,11 @@ ENGINE_TL_VERTEX g_screenVertices[256];
 
 static __inline CVECTOR CrossProduct(const CVECTOR &lhs, const CVECTOR &rhs)
 {
-    CVECTOR result;
-    result.x = (lhs.y * rhs.z) - lhs.z * rhs.y;
-    result.y = (lhs.z * rhs.x - lhs.x * rhs.z);
-    result.z = ((lhs.x * rhs.y) - (lhs.y * rhs.x));
-    return result;
+    CVECTOR crossProduct;
+    crossProduct.x = (lhs.y * rhs.z) - lhs.z * rhs.y;
+    crossProduct.y = (lhs.z * rhs.x - lhs.x * rhs.z);
+    crossProduct.z = ((lhs.x * rhs.y) - (lhs.y * rhs.x));
+    return crossProduct;
 }
 
 void ENGINE_3D_RENDERER::SetupCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ)
@@ -371,35 +371,36 @@ static __inline dword LerpColor(dword cur, dword prev, double blend)
     return ((dword)alpha << 24) | ((dword)red & 0xFF0000) | ((dword)green & 0xFF00) | ((dword)blue & 0xFF);
 }
 
-int ENGINE_3D_RENDERER::ClipPolygonVertices(ENGINE_TL_VERTEX *verts, const float *plane, float distance, int count)
+int ENGINE_3D_RENDERER::ClipPolygonVertices(ENGINE_TL_VERTEX *verts, const float *plane, float distance,
+                                            int vertexCount)
 {
     int negativeCount = 0;
-    for (int i = 0; i < count; ++i)
+    for (int i = 0; i < vertexCount; ++i)
     {
         float vertexDistance = verts[i].x * plane[0] + verts[i].z * plane[2] + plane[1] * verts[i].y - distance;
         if (vertexDistance < g_d_zero)
             ++negativeCount;
     }
-    if (negativeCount == count || negativeCount == 0)
+    if (negativeCount == vertexCount || negativeCount == 0)
         return negativeCount;
 
     int firstIndex = 0;
     float curDist;
     float prevDist;
     int prevIndex;
-    if (count > 0)
+    if (vertexCount > 0)
     {
         for (;;)
         {
-            if (firstIndex >= count)
-                return count;
+            if (firstIndex >= vertexCount)
+                return vertexCount;
             curDist = verts[firstIndex].x * plane[0] + verts[firstIndex].z * plane[2] + plane[1] * verts[firstIndex].y
                       - distance;
             if (curDist > g_d_zero)
             {
                 prevIndex = firstIndex - 1;
                 if (firstIndex < 1)
-                    prevIndex = count - 1;
+                    prevIndex = vertexCount - 1;
                 prevDist = verts[prevIndex].x * plane[0] + verts[prevIndex].z * plane[2] + plane[1] * verts[prevIndex].y
                            - distance;
                 if (prevDist <= g_d_zero)
@@ -420,28 +421,28 @@ int ENGINE_3D_RENDERER::ClipPolygonVertices(ENGINE_TL_VERTEX *verts, const float
         intersectionA.rhw = 0.5f;
 
         int next = firstIndex + 1;
-        if (next >= count)
+        if (next >= vertexCount)
             next = 0;
         float nextDist = verts[next].x * plane[0] + verts[next].z * plane[2] + plane[1] * verts[next].y - distance;
 
         if (nextDist <= g_d_zero)
         {
-            if (count > next)
+            if (vertexCount > next)
             {
-                for (int destIndex = count; destIndex > next; --destIndex)
+                for (int destIndex = vertexCount; destIndex > next; --destIndex)
                     verts[destIndex] = verts[destIndex - 1];
             }
             if (firstIndex > next)
                 firstIndex = firstIndex + 1;
-            ++count;
+            ++vertexCount;
         }
         else
         {
-            for (int j = count - 1;;)
+            for (int j = vertexCount - 1;;)
             {
                 int removed = next;
                 ++next;
-                if (next >= count)
+                if (next >= vertexCount)
                     next = 0;
                 nextDist = verts[next].x * plane[0] + verts[next].z * plane[2] + plane[1] * verts[next].y - distance;
                 if (nextDist <= g_f_zero)
@@ -451,7 +452,7 @@ int ENGINE_3D_RENDERER::ClipPolygonVertices(ENGINE_TL_VERTEX *verts, const float
                     for (int destIndex = removed; destIndex < j; ++destIndex)
                         verts[destIndex] = verts[destIndex + 1];
                 }
-                --count;
+                --vertexCount;
                 --j;
                 if (removed < firstIndex)
                     --firstIndex;
@@ -462,7 +463,7 @@ int ENGINE_3D_RENDERER::ClipPolygonVertices(ENGINE_TL_VERTEX *verts, const float
 
         int secondPrevIndex = next - 1;
         if (secondPrevIndex < 0)
-            secondPrevIndex = count - 1;
+            secondPrevIndex = vertexCount - 1;
         float nextDistance = verts[next].x * plane[0] + verts[next].z * plane[2] + verts[next].y * plane[1] - distance;
         float secondPrevDistance = verts[secondPrevIndex].x * plane[0] + verts[secondPrevIndex].z * plane[2]
                                    + verts[secondPrevIndex].y * plane[1] - distance;
@@ -479,11 +480,11 @@ int ENGINE_3D_RENDERER::ClipPolygonVertices(ENGINE_TL_VERTEX *verts, const float
 
         verts[firstIndex] = intersectionA;
         int secondIndex = firstIndex + 1;
-        if (secondIndex >= count)
+        if (secondIndex >= vertexCount)
             secondIndex = 0;
         verts[secondIndex] = intersectionB;
     }
-    return count;
+    return vertexCount;
 }
 
 void ENGINE_3D_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_TL_VERTEX *verts, int mode)

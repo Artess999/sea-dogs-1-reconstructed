@@ -56,10 +56,10 @@ int GEOMETRY::SetAnimIndex(int index, int newIndex)
 {
     if (index < 0 || index >= m_cacheLimit)
         return -1;
-    int result = m_records[index].m_partCount;
-    if (newIndex >= 0 && newIndex < result)
+    int partCount = m_records[index].m_partCount;
+    if (newIndex >= 0 && newIndex < partCount)
         m_records[index].m_animIndex = newIndex;
-    return result;
+    return partCount;
 }
 
 float GEOMETRY::GetAnimTime(int index)

@@ -42,7 +42,7 @@ struct BspBuildNode
     BspBuildNode *m_backChild;
 
     ~BspBuildNode();
-    BspNode *Build(GeometryTriangle **triangles, int count);
+    BspNode *Build(GeometryTriangle **triangles, int triangleCount);
 };
 
 struct GeometryModelData

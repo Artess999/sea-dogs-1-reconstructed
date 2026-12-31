@@ -462,10 +462,10 @@ issues.
 
 REA IDA at `0x1000BA90` (`0x1000BA90..0x1000BB1C`, 140 bytes) confirms the
 complete body: call `m_time.TimeUpdate(timeValue)`, clear bit 4 in `m_state`,
-and when `m_experience >= m_nextRank` increment `m_rankNum` into `count`,
+and when `m_experience >= m_nextRank` increment `m_rankNum` into `rankNum`,
 compute the rank delay from `3000` on the first iteration and
 `(int)((float)delay * g_repairTimeFactor)` on the remaining iterations, store
-`m_nextRank = delay`, and set bit 4 in `m_state`. The loop runs `count` times
+`m_nextRank = delay`, and set bit 4 in `m_state`. The loop runs `rankNum` times
 with a zero-trip test and uses the 1.5 float at `0x1001BAA0`
 (`g_repairTimeFactor`).
 
@@ -473,7 +473,7 @@ Source-shape fixes that closed the row:
 
 - Write the condition as `if (m_experience >= m_nextRank)` so VC6 emits the
   reference `mov eax,[nextRank]; ... mov ecx,[experience]; cmp ecx,eax; jl`.
-- Use `int count = ++m_rankNum;` with a `for (int i = 0; i < count; ++i)`
+- Use `int rankNum = ++m_rankNum;` with a `for (int i = 0; i < rankNum; ++i)`
   loop: this produces the reference pre-increment in `ecx`, copy to `ebx`
   (`mov ebx,ecx`), zero-trip `test ebx,ebx; jle`, and `ebx`/`edi` loop
   registers.
@@ -492,7 +492,7 @@ Naming recheck: the canonical decorated symbol
 `void __thiscall MAP_PLAYER::PlayerUpdate(int)`; no reference MAP DLL string
 mentions `PlayerUpdate`, `timeValue` or `delay`, so the canonical method name
 and semantic local names are kept. Note the uninitialized `delay` source
-form is a latent original-source UB when `count <= 0` (the reference assembly
+form is a latent original-source UB when `rankNum <= 0` (the reference assembly
 then reads the stale argument slot); recorded in
 `docs/original-engine-bugs.md` and preserved by our source. Measured after a
 full MAP rebuild: `.text 0x1929a bytes on both sides` (analysis parity);
@@ -568,8 +568,8 @@ Source-shape fixes that closed the row:
 - `WM_LBUTTONUP` tests the inactive (`m_active < 0`) loop first; the
   `WM_MOUSEMOVE` handler tests the inactive/type-2 loop first with the shared
   `m_moveX`/`m_moveY` update source shape.
-- The `WM_KEYDOWN` Tab loop uses `int count = m_widgetCount; int step = 0;`
-  with `if (count >= 0) for (; step <= count && count >= 0; ++step)`, which
+- The `WM_KEYDOWN` Tab loop uses `int widgetCount = m_widgetCount; int step = 0;`
+  with `if (widgetCount >= 0) for (; step <= widgetCount && widgetCount >= 0; ++step)`, which
   keeps VC6 `/Og` from strength-reducing the rotated widget index and matches
   `lea ebx,[eax+edx+1]` / `inc edx; cmp edx,ecx; jle`.
 - The draw position at `+0x0C..+0x13` is modeled as `POINT m_drawPos` and
@@ -1720,10 +1720,10 @@ REA IDA at `0x1000BB20` (`0x1000BB20..0x1000BB7E`, 95 bytes) confirms the
 complete body: return `m_level` for index 9, return 1 for an out-of-range
 index, start from `m_stats[index]`, add `sub->unk_83C[index]` for each non-null
 `m_officerStats[i]` over six slots, subtract `m_level`, clamp a negative result
-to 0 and return it. The 68.57% row used `if (result < 0) return 0; return
-result;`, which VC6 canonicalised to the branchless `sets al; dec eax; and`
-max idiom and allocated the accumulator in `edx`; writing `if (result < 0)
-result = 0; return result;` produces the reference `sub eax, edx; jns`
+to 0 and return it. The 68.57% row used `if (skillValue < 0) return 0; return
+skillValue;`, which VC6 canonicalised to the branchless `sets al; dec eax; and`
+max idiom and allocated the accumulator in `edx`; writing `if (skillValue < 0)
+skillValue = 0; return skillValue;` produces the reference `sub eax, edx; jns`
 sequence with the accumulator in `eax` and an empty diff. The row is now
 100.00% and left the queue. Naming recheck: the canonical decorated symbol
 `?GetSkill@MAP_PLAYER@@QAEHH@Z` confirms `int __thiscall MAP_PLAYER::GetSkill(int)`;
@@ -1919,7 +1919,7 @@ parameter names; the remaining locals use semantic names.
 
 `MapCreateButton` now matches the reference at **100.00%** (`0x1000af30`,
 recomp `0x1000e8b0`): aligned with the TOWN/RANSACK sibling helper — `colors[5]`
-frame reserve, in-place `options &= 0xFFF7FFFF`, indexed `for (count = 0; ...)`
+frame reserve, in-place `options &= 0xFFF7FFFF`, indexed `for (buttonSurfaceIndex = 0; ...)`
 array loop, `rect.top` before `rect.left`, the int×float scaling form, and the
 named data globals (`g_zeroFloat`, `g_fontScaleBias`, `g_oneFloat`). `g_typeIconScale`
 at `0x1001BB20` is the compiler's 8-byte `1.2` double; the two-float split

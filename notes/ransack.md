@@ -432,8 +432,8 @@ The row reached 100.00% (was 85.47%) by restoring the reference source shape:
   `rect.top` is stored before `rect.left`, and the layout-rect update starts with
   `rect.bottom = rect.bottom + 1` before copying `localRect` and finishing with
   `localRect.bottom = rect.bottom`.
-- The four-state surface loop uses indexed `formatDesc->surfaces[count]` /
-  `colors[count]` for `count = 0..3`; the image-suffix loop increments
+- The four-state surface loop uses indexed `formatDesc->surfaces[buttonSurfaceIndex]` /
+  `colors[buttonSurfaceIndex]` for `buttonSurfaceIndex = 0..3`; the image-suffix loop increments
   `surfaceSlot` before advancing `suffix`, matching the reference pointer
   register and loop order.
 
@@ -2777,7 +2777,7 @@ Source-shape details that reproduce the reference codegen:
   localPoint.y = point->y; localPoint.x -= m_viewportX; localPoint.y -=
   m_viewportY;`) to reproduce the reference `point->y`/`m_viewportX` load order.
 - The `VK_TAB` focus search uses the sibling-manager loop shape
-  `int step = 0; if (count >= 0) for (; step <= count && count >= 0; ++step)`,
+  `int step = 0; if (widgetCount >= 0) for (; step <= widgetCount && widgetCount >= 0; ++step)`,
   which reproduces the reference `ecx`/`edx`/`ebx` allocation without a
   stack spill.
 

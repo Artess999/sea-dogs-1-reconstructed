@@ -388,7 +388,7 @@ Catalogue/name decisions checked against the reference PE and PDB:
 - **CSChest::ButtonCallback (0x10007B60) closure and REA recheck (2026-12-23):**
   row is now `100%`. REA IDA body confirms the full body: button state save/reset
   (`m_dragStep`/`m_result`), `BlitImageAuto` of the current button surface, the
-  `clicked || count` guard, the `m_id` switch (exit/panel switches, 6/7
+  `clicked || dragStep` guard, the `m_id` switch (exit/panel switches, 6/7
   `ProcessMessage(256, 38/40, 0)` loops, 8/9 edit top-line scroll and update)
   and the `m_redraw = 1` store, plus both EH catch handlers. The only residual
   was switch-block layout: VC6 emits case blocks in source order, and the
@@ -864,12 +864,12 @@ Catalogue/name decisions checked against the reference PE and PDB:
 - **CSStuff::ButtonCallback (0x1000E3E0) REA/source-shape pass (2026-12-23):**
   row is raw **93.71%** (up from 68.37%) and functionally identical. REA
   IDA body confirms the full body: button state save/reset, `BlitImageAuto`
-  of the current surface, `clicked || count` guard, the `m_id` switch
+  of the current surface, `clicked || dragStep` guard, the `m_id` switch
   (exit/panel switches, skill points, officer fire, crew mode buttons,
   edit top-line scroll/update, officer/skill scrolling) and both catch
   handlers. Source-shape fixes that closed all but one instruction:
-  declaring `clicked`, `count`, `shift` in that order reproduces the
-  reference prologue (shift in `ebx`, count at `[ebp-0x14]`, clicked at
+  declaring `clicked`, `dragStep`, `shift` in that order reproduces the
+  reference prologue (shift in `ebx`, dragStep at `[ebp-0x14]`, clicked at
   `[ebp-0x18]`, same initialisation order); the switch cases are emitted in
   the reference block order `0,4,2,3,5,6,14,7,8,9,11,10,12,13,15..18`; the
   crew-mode 8/9 block is a `switch` (giving the reference
@@ -878,7 +878,7 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `cdq/xor/sub` absolute value; and writing the case-0 button pointer
   expression directly (no local `cancel`) puts the `m_result` store before
   the vtable load. The remaining difference is one encoding in case 13:
-  reference `imul ebx,[ebp-0x14]` versus ours `imul ebx,eax` (count is
+  reference `imul ebx,[ebp-0x14]` versus ours `imul ebx,eax` (dragStep is
   live in `eax` from the dispatch load); the 1-byte size difference only
   shifts later relative branches and jump-table entries. Operand order,
   casts, local temporaries, loop forms and declaration/scope variants all
@@ -895,7 +895,7 @@ Catalogue/name decisions checked against the reference PE and PDB:
   the case-13 operand encoding (`imul ebx,[ebp-0x14]` vs `imul ebx,eax`).
   Compiler evidence: `c2/regalloc/local_color_registers.c` resets the
   holder/rotation state per function, and declaration-order permutations
-  show the operand mode follows C2's local register assignment of `count`:
+  show the operand mode follows C2's local register assignment of `dragStep`:
   both case-12/13 multiplies switch together between `imul ebx,eax` and the
   folded `imul ebx,[ebp-0x14]`. Exhaustive clean variants (48 declaration/
   initialization orderings, expression/assignment/operand-order/cast forms,
@@ -916,7 +916,7 @@ Catalogue/name decisions checked against the reference PE and PDB:
   case-13 affordability loop with the cached `CalculateVirtualMoney()` result
   (`int virtualMoney = self->CalculateVirtualMoney(); while (virtualMoney < 0)
   { --self->m_crewAmount; virtualMoney = self->CalculateVirtualMoney(); }`)
-  inside the case-13 block makes C2 use the `count` home memory operand in
+  inside the case-13 block makes C2 use the `dragStep` home memory operand in
   the multiply and removes the 1-byte branch/jump-table displacement shift,
   while every other instruction (prologue, both multiplies' result path, both
   EH catch handlers) stays identical. REA IDA/Ghidra pseudocode confirms the
@@ -924,7 +924,7 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `m_crewAmount`, and re-evaluates until non-negative; the cached
   `virtualMoney` name follows that role (no reference string names locals;
   canonical `"CSStuff::ButtonCallback(CButton *b, char *Temp)"` anchors method
-  and parameters; `clicked`/`count`/`shift` names rechecked against the
+  and parameters; `clicked`/`dragStep`/`shift` names rechecked against the
   IDA/Ghidra temporaries). Remaining below-100 rows are
   `STATUS::Execute` 88.09%, `CSStuff::CalculateVirtualMoney` 89.32%,
   `STATUS_PATH::ResolveIni` 93.19%, `STATUS_PATH::ResolveAt` 87.19%.
@@ -1174,7 +1174,7 @@ import or resource is missing.
   threshold walks use separate `threshold`/`stepThreshold` locals (which also
   gives the reference `+0x14`/`+0x10` `/Od` stack-slot hash order), the rank-up
   path increments `newRankNum` for the loop limit, and the level local is
-  `unsigned int result` with the sign clamp checked through `cur->m_level`,
+  `unsigned int blockLevel` with the sign clamp checked through `cur->m_level`,
   reproducing the reference operand order and `jns` clamp (the signed/combined
   forms canonicalised to the `neg`/`add 6` shape). No reference string names
   the method or its parameter; canonical `UpdateExperience` is retained.
@@ -1207,15 +1207,15 @@ import or resource is missing.
   93.35 -> 93.55, Implemented 229 / 229, `.text` parity `0x1b2ea`, `datacmp`
   1078 variables / 0 issues, `verexp` empty, 12 vtables 100%). REA IDA body and
   pseudocode confirm the full body: `clicked = (b->m_result == 1)` boolean,
-  `count = b->m_dragStep`, clearing both fields, direct
+  `dragStep = b->m_dragStep`, clearing both fields, direct
   `Temp->m_buttons[b->m_id].m_surfaces[b->m_state]` selection and
   `BlitImageAuto(Temp->m_canvasSurface, ..., b->m_rect.left, b->m_rect.top, 1)`;
-  the `clicked || count` guard; switch on `b->m_id` with cases 6/7 (party index
+  the `clicked || dragStep` guard; switch on `b->m_id` with cases 6/7 (party index
   step, `STATUS_FindShipIndex`, conditional `b->SetEnabled(0)`,
   `STATUS_SwitchScreen(2)`, enabling the opposite button), 0/1/2/4/5
   `STATUS_SwitchScreen` targets; the final `Temp->m_redraw = 1`; and both EH
   catch handlers. Source-shape closure: the bool `clicked` local occupies EBX
-  (with `count` in the `[ebp-0x14]` slot) so `Temp` binds to EDI; caching
+  (with `dragStep` in the `[ebp-0x14]` slot) so `Temp` binds to EDI; caching
   `id`/`surface` locals had changed register allocation and evaluation order,
   so direct field expressions are used; and the switch case labels are ordered
   to the reference emitted block order `6,7,0,4,1,2,5`. The canonical
@@ -1247,13 +1247,13 @@ import or resource is missing.
   IDA/Ghidra asm and pseudocode confirm the full body: old `b->m_dragStep`
   count and `b->m_result == 1` click saved and cleared, `BlitImageAuto` of the
   current button surface at `b->m_rect.left/top`, `GetAsyncKeyState(VK_SHIFT)`
-  step 1/10, the `clicked || count` guard, the `b->m_id` switch (OK commits
+  step 1/10, the `clicked || dragStep` guard, the `b->m_id` switch (OK commits
   `g_player->m_goods[idx] -= pending` and clears pending/edit text/rebuild,
   LEFT/RIGHT adjust and clamp pending and update the edit, EXIT/STUFF/CHEST/
   SHIP/LOGBOOK switch screens, ITEMUP/DOWN loop `ProcessMessage(WM_KEYDOWN,
-  VK_UP/VK_DOWN, 0)` `count` times), `m_redraw = 1`, and both EH catch
+  VK_UP/VK_DOWN, 0)` `dragStep` times), `m_redraw = 1`, and both EH catch
   handlers. Source-shape closure: `clicked = (b->m_result == 1)` then
-  `count = b->m_dragStep`; the OK case uses the inline compound assignment
+  `dragStep = b->m_dragStep`; the OK case uses the inline compound assignment
   `g_player->m_goods[self->m_goodIndexList[self->m_selectedIndex]] -=
   self->m_pendingAmount` before clearing pending (keeping the zero constant in
   ECX); switch cases are ordered `6,7,8,0,1,4,3,5,9,10`; and omitting the
@@ -1261,7 +1261,7 @@ import or resource is missing.
   case7/8 tail layout. The canonical
   `"void CSGoods::ButtonCallback(CButton *b, char *Temp)"` string anchors the
   method and parameter names; locals use the sibling panel names `clicked`/
-  `count` (the earlier `wasPressed`/`oldClicked` names were misleading).
+  `dragStep` (the earlier `wasPressed`/`oldClicked` names were misleading).
 - **STATUS_UI_MANAGER::Dispatch (0x10013870) functional closure and REA/naming
   recheck (2026-12-25):** row is now 99.51% (up from 54.41%; STATUS
   Accuracy/Progress 93.94 -> 94.13, Implemented 229 / 229, `.text` parity
@@ -1466,11 +1466,11 @@ import or resource is missing.
   **96.42%**, Implemented 229 / 229, `.text` parity `0x1b29a`, `datacmp` 1078
   variables / 0 issues, `verexp` empty, 12 vtables 100%). REA IDA asm confirms
   the 314-byte body: save `m_result == 1` as `clicked` and `m_dragStep` as
-  `count`, clear both, blit `m_buttons[m_id].m_surfaces[m_state]` onto
-  `m_canvasSurface` at `m_rect.left/top`, and on `clicked || count` dispatch
-  `m_id`: 0/1/2/3/4 switch screen, 6/7 page by `2 * count`/`-2 * count`; then
+  `dragStep`, clear both, blit `m_buttons[m_id].m_surfaces[m_state]` onto
+  `m_canvasSurface` at `m_rect.left/top`, and on `clicked || dragStep` dispatch
+  `m_id`: 0/1/2/3/4 switch screen, 6/7 page by `2 * dragStep`/`-2 * dragStep`; then
   set `m_redraw = 1`, with both EH handlers unchanged. Source-shape closure:
-  restore the shared panel idiom `int clicked = (b->m_result == 1); int count =
+  restore the shared panel idiom `int clicked = (b->m_result == 1); int dragStep =
   b->m_dragStep;`, inline the `BlitImageAuto` member accesses in the argument
   list (fixing the push/index-order difference), switch directly on `b->m_id`,
   and keep the reference case-block order `0, 6, 7, 2, 4, 1, 3`. No reference
@@ -1751,7 +1751,7 @@ import or resource is missing.
   empty for-init reproduces the reference `xor eax,eax` then `lea edx` order
   exactly. The canonical `g_strLogCSStuffProcessOfficersOrder` string
   (`"CSStuff::ProcessOfficersOrder()"`) anchors the method name; no reference
-  string names the locals, so the semantic `count`/`i`/`dst`/`j` names are
+  string names the locals, so the semantic `officerCount`/`i`/`dst`/`j` names are
   retained.
 
 - **CSChest::CSChest (0x10006EE0) exact (2026-12-26):** row is now `100%` (up

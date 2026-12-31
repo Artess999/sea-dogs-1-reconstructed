@@ -1365,7 +1365,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   `left.x * right.y - right.x * left.y`), each spilled to a stack local, then
   copied to `out` and the `out` pointer returned. The reference evaluates all
   three components before writing `out`; materializing them in a
-  `GeometryVec3 result` local and copying it through a typed view forces VC6
+  `GeometryVec3 crossProduct` local and copying it through a typed view forces VC6
   to keep the three stack slots and reproduces the reference instruction
   sequence, stack offsets and register allocation exactly.
 - Naming recheck: the mangled symbol `?GeometryCross@@YIPAMPAMPBM1@Z` confirms
@@ -2211,13 +2211,13 @@ inline `__asm` blocks in four ENGINE bodies.
   10..0x27ff, `m_handleMap`, index bounds, non-null `m_entities[index]`) and
   re-indexes `m_entities[m_handleMap[id]]`; missing/invalid watchers are
   compacted out by swapping the last watcher into the found slot.
-- Source shape: the branch order (`m_watcherLimit < 0` first), `while (i < count)`
-  loop with `++i; count = m_watcherCount;` at the bottom, inline
+- Source shape: the branch order (`m_watcherLimit < 0` first), `while (i < watcherCount)`
+  loop with `++i; watcherCount = m_watcherCount;` at the bottom, inline
   `ValidateEntityInline(id)` (validation predicate plus the re-indexed entity
   reload that preserves the double null test) and inline
-  `RemoveWatcherInline(id)` (the `if (count > 0)` guard plus the swap loop)
+  `RemoveWatcherInline(id)` (the `if (watcherCount > 0)` guard plus the swap loop)
   reproduce the reference instruction stream and register allocation
-  (`edx` counter, `ecx` predicate count, `esi` this, `ebx` watcher base, `ebp`
+  (`edx` counter, `ecx` predicate `watcherCount`, `esi` this, `ebx` watcher base, `ebp`
   index, `edi` watcher id).
 - Naming recheck: the canonical decorated symbol
   `?ProcessInput@LAYER@@QAEHHHH@Z` and parameter order are unchanged; reference
@@ -2409,7 +2409,7 @@ inline `__asm` blocks in four ENGINE bodies.
   single-precision divisions `in[i] / scale` evaluated in x, y, z order,
   spilled to the three result stack slots, copied to `out`, and `out`
   returned.
-- Source shape: materializing the result in a `GeometryVec3 result` local and
+- Source shape: materializing the result in a `GeometryVec3 scaledVector` local and
   copying it through a `reinterpret_cast<GeometryVec3 *>` matches the existing
   `GeometryNegateVector`/`GeometrySubtractVector` pattern and reproduces the
   reference stack slots, x/y copy scheduling between the z divide and its
@@ -2567,7 +2567,7 @@ inline `__asm` blocks in four ENGINE bodies.
 - Source shape: resolve the entity slot through `GetHandleSlot(handle)` and
   test `< 0` so VC6 inlines the shared handle/index guard chain and places the
   early-return epilogues exactly as the reference does; loop directly with
-  `for (int i = 0; i < count; ++i)` (no outer `if (count > 0)`, which added a
+  `for (int i = 0; i < watcherCount; ++i)` (no outer `if (watcherCount > 0)`, which added a
   duplicate test), and increment `m_watcherCount++` in place so the reference
   reloads the count before storing it.
 - Naming recheck: the mangled symbol `?AddWatcher@LAYER@@QAEHHH@Z` confirms
@@ -2805,7 +2805,7 @@ inline `__asm` blocks in four ENGINE bodies.
   `414900.c`) confirms the descriptor/slot guards, the 0x61-byte packed record
   copy, enabled/entity-clearing flag paths, frustum geometry, and the tangent
   aspect computation.
-- Source shape: access `m_cameras[count]` directly instead of caching a record
+- Source shape: access `m_cameras[cameraCount]` directly instead of caching a record
   pointer, clear `m_rect`/`m_vecB`/`m_vecA` with `memset` (giving the reference
   per-branch zero and `lea ecx` layout), keep a local `fov` and use the shared
   `g_f_half`/`g_f_zero` globals (matching the reference `fld fov; fmul g_f_half`
@@ -3686,7 +3686,7 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
   uses the reversed comparison form (`Y OUT_TEST scale * X`, with the
   plane0/1/2/3 operators adjusted) so the compiler strength-reduces the `X`
   pointer as in the reference, uses the `1.0e-10` literal directly in the
-  intersection guard, and accumulates `LerpColor` into a `dword result` in
+  intersection guard, and accumulates `LerpColor` into a `dword blendedColor` in
   blue/red/green order. No assembly is used in this function (clean C only).
 - Residue: the helper/inlined code is instruction-for-instruction identical
   modulo VC6 register/schedule tie-breaks: the reference colors the loop

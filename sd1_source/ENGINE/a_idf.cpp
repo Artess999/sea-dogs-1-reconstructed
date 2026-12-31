@@ -72,9 +72,9 @@ int IDF::LoadIndex()
     {
         m_offsets[i] = offset;
         LoadRecord(i);
-        dword count = m_fieldCount;
+        dword fieldCount = m_fieldCount;
         m_keys[i] = m_fields[0].id;
-        offset += sizeof(IDF_FIELD) * count + sizeof(dword);
+        offset += sizeof(IDF_FIELD) * fieldCount + sizeof(dword);
         SetFilePointer(m_hFile, offset, 0, 0);
     }
     return 1;
@@ -91,8 +91,8 @@ int IDF::LoadRecord(int index)
 
     if (m_cacheEnabled)
     {
-        int count = m_cacheCount;
-        for (int i = 0; i < count; ++i)
+        int cacheCount = m_cacheCount;
+        for (int i = 0; i < cacheCount; ++i)
         {
             if (m_cacheIds[i] == index)
             {

@@ -11,27 +11,27 @@ int PLAYER::GetStat(int index)
         return m_block.m_level;
     if (index < 0 || index >= 9)
         return 1;
-    int result = m_block.m_stats[index];
+    int statValue = m_block.m_stats[index];
     for (int i = 0; i < (int)(sizeof(m_slotBlock.m_slots) / sizeof(m_slotBlock.m_slots[0])); ++i)
     {
         if (m_slotBlock.m_slots[i])
-            result += m_slotBlock.m_slots[i]->m_block.m_stats[index];
+            statValue += m_slotBlock.m_slots[i]->m_block.m_stats[index];
     }
-    result -= m_block.m_level;
-    if (result < 0)
-        result = 0;
-    return result;
+    statValue -= m_block.m_level;
+    if (statValue < 0)
+        statValue = 0;
+    return statValue;
 }
 
 int __stdcall BoardingStrHash(const char *text)
 {
-    int result = 0;
+    int hash = 0;
     for (int index = 0; text[index]; ++index)
     {
-        result += text[index];
-        result += result << index;
+        hash += text[index];
+        hash += hash << index;
     }
-    return result;
+    return hash;
 }
 
 dword KEY_TABLE::Find(dword type, dword code)

@@ -100,28 +100,28 @@ static __inline void CopyIntersectionPosition(GeometryVertexKey &vertex, const D
     memcpy(&vertex.m_x, &position, sizeof(position));
 }
 
-static __inline void SubtractVertexPosition(DoubleVector &result, const double *to, const double *from)
+static __inline void SubtractVertexPosition(DoubleVector &outPosition, const double *to, const double *from)
 {
-    result.m_x = to[0] - from[0];
-    result.m_y = to[1] - from[1];
-    result.m_z = to[2] - from[2];
+    outPosition.m_x = to[0] - from[0];
+    outPosition.m_y = to[1] - from[1];
+    outPosition.m_z = to[2] - from[2];
 }
 
-static __inline void ScalePosition(DoubleVector &result, const DoubleVector &in, double scale)
+static __inline void ScalePosition(DoubleVector &outPosition, const DoubleVector &in, double scale)
 {
-    result.m_x = in.m_x * scale;
-    result.m_y = in.m_y * scale;
-    result.m_z = in.m_z * scale;
+    outPosition.m_x = in.m_x * scale;
+    outPosition.m_y = in.m_y * scale;
+    outPosition.m_z = in.m_z * scale;
 }
 
-static __inline void OffsetPosition(DoubleVector &result, const DoubleVector &in, const double *origin)
+static __inline void OffsetPosition(DoubleVector &outPosition, const DoubleVector &in, const double *origin)
 {
-    result.m_x = in.m_x + origin[0];
-    result.m_y = in.m_y + origin[1];
-    result.m_z = in.m_z + origin[2];
+    outPosition.m_x = in.m_x + origin[0];
+    outPosition.m_y = in.m_y + origin[1];
+    outPosition.m_z = in.m_z + origin[2];
 }
 
-BspNode *BspBuildNode::Build(GeometryTriangle **triangles, int count)
+BspNode *BspBuildNode::Build(GeometryTriangle **triangles, int triangleCount)
 {
     BspBuildScratch scratch;
     double product;
@@ -132,9 +132,9 @@ BspNode *BspBuildNode::Build(GeometryTriangle **triangles, int count)
     g_bestScore = -1;
     g_bestTriangleIndex = 0;
 
-    if (count > 10)
+    if (triangleCount > 10)
     {
-        int bits = (int)ceil(log((double)count) / log(2.0));
+        int bits = (int)ceil(log((double)triangleCount) / log(2.0));
         int bitIndex = 0;
         if (bits > 0)
         {
@@ -150,7 +150,7 @@ BspNode *BspBuildNode::Build(GeometryTriangle **triangles, int count)
     }
     else
     {
-        for (g_candidateLoop = 0; g_candidateLoop < count; ++g_candidateLoop)
+        for (g_candidateLoop = 0; g_candidateLoop < triangleCount; ++g_candidateLoop)
         {
             g_curSplitCount = 0;
             g_frontCount = 0;
@@ -163,7 +163,7 @@ BspNode *BspBuildNode::Build(GeometryTriangle **triangles, int count)
             g_candidateNormal = candidate->m_normal;
             g_candidatePlaneD = candidate->m_d;
 
-            for (g_otherLoop = 0; g_otherLoop < count; ++g_otherLoop)
+            for (g_otherLoop = 0; g_otherLoop < triangleCount; ++g_otherLoop)
             {
                 if (g_otherLoop == g_candidateLoop)
                     continue;
@@ -232,16 +232,16 @@ BspNode *BspBuildNode::Build(GeometryTriangle **triangles, int count)
 
     g_bspIdWrite = &record->m_ids[0];
     m_frontTriangles = static_cast<GeometryTriangle **>(
-        ::operator new(sizeof(GeometryTriangle *) * BSP_SPLIT_OUTPUT_PER_SIDE * count));
+        ::operator new(sizeof(GeometryTriangle *) * BSP_SPLIT_OUTPUT_PER_SIDE * triangleCount));
     m_backTriangles = static_cast<GeometryTriangle **>(
-        ::operator new(sizeof(GeometryTriangle *) * BSP_SPLIT_OUTPUT_PER_SIDE * count));
+        ::operator new(sizeof(GeometryTriangle *) * BSP_SPLIT_OUTPUT_PER_SIDE * triangleCount));
     m_backCount = 0;
     *g_bspIdWrite = g_planeTriangle.m_id;
     ++g_bspIdWrite;
     g_frontCount = 0;
     g_nodeIdCount = 1;
 
-    for (g_otherLoop = 0; g_otherLoop < count; ++g_otherLoop)
+    for (g_otherLoop = 0; g_otherLoop < triangleCount; ++g_otherLoop)
     {
         g_currentTriangle = triangles[g_otherLoop];
 
@@ -415,29 +415,29 @@ BspNode *BspBuildNode::Build(GeometryTriangle **triangles, int count)
     g_bspNodeWrite = BspNodeFromWordCursor(g_bspIdWrite);
     ::operator delete(triangles);
 
-    BspNode *result = m_record;
+    BspNode *node = m_record;
     if (g_frontCount > 0)
     {
         m_frontChild = new BspBuildNode();
-        result->m_front = m_frontChild->Build(m_frontTriangles, g_frontCount);
+        node->m_front = m_frontChild->Build(m_frontTriangles, g_frontCount);
     }
     else
     {
         m_frontChild = 0;
-        result->m_front = 0;
+        node->m_front = 0;
     }
 
     if (m_backCount > 0)
     {
         m_backChild = new BspBuildNode();
-        result->m_back = m_backChild->Build(m_backTriangles, m_backCount);
+        node->m_back = m_backChild->Build(m_backTriangles, m_backCount);
     }
     else
     {
         m_backChild = 0;
-        result->m_back = 0;
+        node->m_back = 0;
     }
-    return result;
+    return node;
 }
 
 #pragma optimize("g", off)

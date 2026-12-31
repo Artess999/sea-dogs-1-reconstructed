@@ -109,8 +109,8 @@ int IDF::LoadRecord(int index)
 
     if (m_cacheEnabled)
     {
-        int count = m_cacheCount;
-        for (int i = 0; i < count; ++i)
+        int cacheCount = m_cacheCount;
+        for (int i = 0; i < cacheCount; ++i)
         {
             if (m_cacheIds[i] == index)
             {

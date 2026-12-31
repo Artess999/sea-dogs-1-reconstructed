@@ -799,7 +799,7 @@ public:
     void DrawGridSprite(float x, float y, float z, float size, int layer, float alpha, int columns, int rows,
                         int frame);
     void DrawProjectedTriangles(const ENGINE_TL_VERTEX *verts, int textureId);
-    int ClipPolygonVertices(ENGINE_TL_VERTEX *verts, const float *plane, float distance, int count);
+    int ClipPolygonVertices(ENGINE_TL_VERTEX *verts, const float *plane, float distance, int vertexCount);
     void DrawMesh(ENGINE_MESH *mesh);
     void ApplyTransform(const GAME_MATRIX *matrix);
 
@@ -1065,7 +1065,8 @@ public:
     float *UnprojectFromScreen(const float *screen, float *world);
     void SetGamma(float gamma);
     dword SetClipScaleB(dword value);
-    void DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, int count, ENGINE_SPRITE_INSTANCE *sprites);
+    void DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, int spriteCount,
+                         ENGINE_SPRITE_INSTANCE *sprites);
     int GetFreeVideoMemory();
     void InitTextureCache();
     int ReleaseTextures();

@@ -17,15 +17,15 @@ int PLAYER::GetSkill(int index)
         if (linkedFort)
             sum += linkedFort->m_block.m_stats[index];
     }
-    int result = (int)sum - m_block.m_level;
-    if (result < 0)
-        result = 0;
-    return result;
+    int skillValue = (int)sum - m_block.m_level;
+    if (skillValue < 0)
+        skillValue = 0;
+    return skillValue;
 }
 
 int PLAYER::UpdateExperience(int amount)
 {
-    int result = 0;
+    int blockLevel = 0;
     PLAYER *current = this;
     int thresholdTotal;
     int thresholdStep;
@@ -77,15 +77,15 @@ int PLAYER::UpdateExperience(int amount)
                 current->m_profile.m_freeSkillPoints += 3 * gained;
         }
 
-        result = 6 - (current->m_profile.m_rankNum - 1) / 2 - current->m_ship.m_shipClass;
-        current->m_block.m_level = result;
-        if (result < 0)
+        blockLevel = 6 - (current->m_profile.m_rankNum - 1) / 2 - current->m_ship.m_shipClass;
+        current->m_block.m_level = blockLevel;
+        if (blockLevel < 0)
             current->m_block.m_level = 0;
         if (current->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
-            return result;
+            return blockLevel;
         current = current->m_parent;
         if (!current)
-            return result;
+            return blockLevel;
         amount /= 2;
     }
 }

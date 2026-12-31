@@ -173,14 +173,14 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
                             const float *normal = g_collisionQuery.m_planes[k];
                             float planeDistValue = planeDist[k];
                             float width = g_collisionQuery.m_slabWidth[k];
-                            int count = polyCount;
+                            int polygonVertexCount = polyCount;
 
                             int pos = 0;
                             int neg = 0;
                             int i;
                             float normalY = normal[1];
 
-                            for (i = 0; i < count; ++i)
+                            for (i = 0; i < polygonVertexCount; ++i)
                             {
                                 float distance = poly[i][0] * normal[0] + poly[i][1] * normalY + poly[i][2] * normal[2]
                                                  - planeDistValue;
@@ -189,7 +189,7 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
                                 if (distance + width < g_d_zero)
                                     ++neg;
                             }
-                            if (pos == count || neg == count)
+                            if (pos == polygonVertexCount || neg == polygonVertexCount)
                             {
                                 polyCount = 0;
                                 break;
@@ -197,10 +197,10 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
                             if (pos + neg == 0)
                                 continue;
 
-                            for (i = 0; i < count; ++i)
+                            for (i = 0; i < polygonVertexCount; ++i)
                             {
                                 int j = i + 1;
-                                if (j == count)
+                                if (j == polygonVertexCount)
                                     j = 0;
 
                                 float dA = poly[i][0] * normal[0] + poly[i][1] * normalY + poly[i][2] * normal[2]
@@ -239,13 +239,13 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
                                     pw[1] = scaled1[1] + poly[i][1];
                                     pw[2] = scaled1[2] + poly[i][2];
 
-                                    for (int k = count - 1; k > i; --k)
+                                    for (int k = polygonVertexCount - 1; k > i; --k)
                                     {
                                         poly[k + 2][0] = poly[k][0];
                                         poly[k + 2][1] = poly[k][1];
                                         poly[k + 2][2] = poly[k][2];
                                     }
-                                    count += 2;
+                                    polygonVertexCount += 2;
                                     if (dA <= g_d_zero)
                                     {
                                         poly[i + 1][0] = pw[0];
@@ -281,13 +281,13 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
                                     point[1] = scaled[1] + poly[i][1];
                                     point[2] = scaled[2] + poly[i][2];
 
-                                    for (int k = count - 1; k > i; --k)
+                                    for (int k = polygonVertexCount - 1; k > i; --k)
                                     {
                                         poly[k + 1][0] = poly[k][0];
                                         poly[k + 1][1] = poly[k][1];
                                         poly[k + 1][2] = poly[k][2];
                                     }
-                                    count += 1;
+                                    polygonVertexCount += 1;
                                     poly[i + 1][0] = point[0];
                                     poly[i + 1][1] = point[1];
                                     poly[i + 1][2] = point[2];
@@ -310,13 +310,13 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
                                     point[1] = scaled[1] + poly[i][1];
                                     point[2] = scaled[2] + poly[i][2];
 
-                                    for (int k = count - 1; k > i; --k)
+                                    for (int k = polygonVertexCount - 1; k > i; --k)
                                     {
                                         poly[k + 1][0] = poly[k][0];
                                         poly[k + 1][1] = poly[k][1];
                                         poly[k + 1][2] = poly[k][2];
                                     }
-                                    count += 1;
+                                    polygonVertexCount += 1;
                                     poly[i + 1][0] = point[0];
                                     poly[i + 1][1] = point[1];
                                     poly[i + 1][2] = point[2];
@@ -324,23 +324,23 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
                                 }
                             }
 
-                            for (i = 0; i < count; ++i)
+                            for (i = 0; i < polygonVertexCount; ++i)
                             {
                                 float distance = poly[i][0] * normal[0] + poly[i][1] * normalY + poly[i][2] * normal[2]
                                                  - planeDistValue;
                                 if (distance > 0.00001 || distance + width < -0.00001)
                                 {
-                                    for (int k = i; k < count - 1; ++k)
+                                    for (int k = i; k < polygonVertexCount - 1; ++k)
                                     {
                                         poly[k][0] = poly[k + 1][0];
                                         poly[k][1] = poly[k + 1][1];
                                         poly[k][2] = poly[k + 1][2];
                                     }
-                                    --count;
+                                    --polygonVertexCount;
                                     --i;
                                 }
                             }
-                            polyCount = count;
+                            polyCount = polygonVertexCount;
                             if (polyCount <= 0)
                                 break;
                         }

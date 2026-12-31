@@ -59,8 +59,8 @@ int PLAYER::GetSkill(int index)
         if (linkedFort)
             sum += linkedFort->m_block.m_stats[index];
     }
-    int result = (int)sum - (int)m_block.m_level;
-    if (result < 0)
-        result = 0;
-    return result;
+    int skillValue = (int)sum - (int)m_block.m_level;
+    if (skillValue < 0)
+        skillValue = 0;
+    return skillValue;
 }

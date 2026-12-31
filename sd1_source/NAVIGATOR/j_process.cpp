@@ -293,11 +293,11 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
         case MSG_NAVIGATOR_SET_TARGET:
         {
             NAV_MSG_ID *msg = MessagePayloadView<NAV_MSG_ID>(pData);
-            int count = m_map.m_targetCount;
+            int targetCount = m_map.m_targetCount;
             int id = msg->m_id;
             int found = 0;
             m_map.m_trackedTargetId = id;
-            for (; found < count; ++found)
+            for (; found < targetCount; ++found)
             {
                 if (m_map.m_targets[found].id == id)
                     goto target_found;

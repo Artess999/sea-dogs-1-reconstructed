@@ -63,7 +63,7 @@ BOOL PLAYER::SetName(const char *name)
     return 1;
 }
 
-int PLAYER::AddGood(const char *name, int count)
+int PLAYER::AddGood(const char *name, int goodsCount)
 {
     if (m_goodsNames)
     {
@@ -76,10 +76,10 @@ int PLAYER::AddGood(const char *name, int count)
             {
                 if (itemIndex < 0 || itemIndex >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
                     return 0;
-                m_ship.m_goods[itemIndex] += count;
+                m_ship.m_goods[itemIndex] += goodsCount;
                 if (m_profile.m_items[itemIndex] < 0)
                     m_profile.m_items[itemIndex] = 0;
-                return count;
+                return goodsCount;
             }
             ++itemIndex;
         }
@@ -87,7 +87,7 @@ int PLAYER::AddGood(const char *name, int count)
     return 0;
 }
 
-int PLAYER::RemoveGood(const char *name, int count)
+int PLAYER::RemoveGood(const char *name, int goodsCount)
 {
     if (!m_goodsNames)
         return 0;
@@ -101,10 +101,10 @@ int PLAYER::RemoveGood(const char *name, int count)
             if (itemIndex < 0 || itemIndex >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
                 return 0;
             int available = m_ship.m_goods[itemIndex];
-            if (available >= count)
+            if (available >= goodsCount)
             {
-                m_ship.m_goods[itemIndex] = available - count;
-                return count;
+                m_ship.m_goods[itemIndex] = available - goodsCount;
+                return goodsCount;
             }
             m_ship.m_goods[itemIndex] = 0;
             return available;
@@ -114,7 +114,7 @@ int PLAYER::RemoveGood(const char *name, int count)
     return 0;
 }
 
-int PLAYER::AddSpecial(const char *name, int count)
+int PLAYER::AddSpecial(const char *name, int specialCount)
 {
     if (!m_itemNames)
         return 0;
@@ -127,10 +127,10 @@ int PLAYER::AddSpecial(const char *name, int count)
         {
             if (itemIndex < 0 || itemIndex >= (int)(sizeof(m_profile.m_items) / sizeof(m_profile.m_items[0])))
                 return 0;
-            m_profile.m_items[itemIndex] += count;
+            m_profile.m_items[itemIndex] += specialCount;
             if (m_profile.m_items[itemIndex] < 0)
                 m_profile.m_items[itemIndex] = 0;
-            return count;
+            return specialCount;
         }
         ++itemIndex;
     }

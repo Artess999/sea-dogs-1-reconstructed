@@ -184,7 +184,7 @@ public:
     {
     }
 
-    int SetData(PLAYER *current, PLAYER **players, int count, int audioService);
+    int SetData(PLAYER *current, PLAYER **players, int playerCount, int audioService);
     void LogMessage(int, const char *text);
     void LogActionMessage(const char *text);
     void SetInterface(VAPI *api, int interfaceValue);

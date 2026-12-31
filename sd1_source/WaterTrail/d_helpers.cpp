@@ -146,11 +146,11 @@ void __fastcall FinishVertexUV(TRAIL_MESH_VERTEX *vertex, TRAIL_PARTICLE *, TRAI
 
 byte __fastcall ClipPolygon(TRAIL_LINE *line)
 {
-    dword count = g_polyCount;
-    if (count < 3)
+    dword polygonVertexCount = g_polyCount;
+    if (polygonVertexCount < 3)
         return 0;
     int flags = 0;
-    for (dword i = 0; i < count; ++i)
+    for (dword i = 0; i < polygonVertexCount; ++i)
     {
         float vertexDistance = g_polyCur[i].z * line->nz;
         vertexDistance += g_polyCur[i].x * line->nx;
@@ -177,7 +177,7 @@ byte __fastcall ClipPolygon(TRAIL_LINE *line)
 
     int outCount = 0;
     dword next = 1;
-    for (dword j = 0; j < count; ++j)
+    for (dword j = 0; j < polygonVertexCount; ++j)
     {
         if (g_polyCur[j].flag)
         {
@@ -187,7 +187,7 @@ byte __fastcall ClipPolygon(TRAIL_LINE *line)
             out->z = g_polyCur[j].z;
         }
         dword nextIndex = next;
-        if (nextIndex >= count)
+        if (nextIndex >= polygonVertexCount)
             nextIndex = 0;
         if (g_polyCur[j].flag != g_polyCur[nextIndex].flag)
         {

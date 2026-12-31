@@ -77,14 +77,14 @@ void FreeMenuHelpers()
 
 int __fastcall CreateTrackedSurface(RECT *rect)
 {
-    int result = (int)g_helperApi2d->CreateSprite(rect);
-    if (result >= 0)
+    int surfaceIndex = (int)g_helperApi2d->CreateSprite(rect);
+    if (surfaceIndex >= 0)
     {
         dword index = g_trackedSurfaceCount;
-        g_trackedSurfaces[index] = (dword)result;
+        g_trackedSurfaces[index] = (dword)surfaceIndex;
         g_trackedSurfaceCount = index + 1;
     }
-    return result;
+    return surfaceIndex;
 }
 
 int __fastcall LoadImageUncached(const char *name, const char *prefix)
@@ -115,13 +115,13 @@ int __fastcall LoadImageCached(const char *name, const char *prefix)
             return (int)g_trackedSurfaces[i];
     }
 
-    int result = (int)g_helperApi2d->LoadSprite(path);
-    if (result < 0)
+    int imageIndex = (int)g_helperApi2d->LoadSprite(path);
+    if (imageIndex < 0)
         return -1234;
-    g_trackedSurfaces[g_trackedSurfaceCount] = (dword)result;
+    g_trackedSurfaces[g_trackedSurfaceCount] = (dword)imageIndex;
     strcpy(g_surfacePathCache[g_trackedSurfaceCount], path);
     g_trackedSurfaceCount++;
-    return result;
+    return imageIndex;
 }
 
 const char *__fastcall CopyToken(const char *text, char *out, const char *delim)

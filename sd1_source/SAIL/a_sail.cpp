@@ -22,19 +22,19 @@ int PLAYER::GetStat(int index)
         return m_block.m_level;
     if (index < 0 || index >= 9)
         return 1;
-    int result = m_block.m_stats[index];
+    int statValue = m_block.m_stats[index];
     PLAYER **officer = m_slotBlock.m_slots;
     int count = 6;
     do
     {
         if (*officer)
-            result += (*officer)->m_block.m_stats[index];
+            statValue += (*officer)->m_block.m_stats[index];
         ++officer;
     } while (--count);
-    result -= m_block.m_level;
-    if (result < 0)
-        result = 0;
-    return result;
+    statValue -= m_block.m_level;
+    if (statValue < 0)
+        statValue = 0;
+    return statValue;
 }
 
 int PLAYER::GetGoods(const char *name)
@@ -56,7 +56,7 @@ int PLAYER::GetGoods(const char *name)
     return 0;
 }
 
-int PLAYER::ConsumeItem(const char *name, int count)
+int PLAYER::ConsumeItem(const char *name, int itemCount)
 {
     if (m_goodsNames)
     {
@@ -69,10 +69,10 @@ int PLAYER::ConsumeItem(const char *name, int count)
                 if (itemIndex < 0 || itemIndex >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
                     return 0;
                 int stock = m_ship.m_goods[itemIndex];
-                if (stock >= count)
+                if (stock >= itemCount)
                 {
-                    m_ship.m_goods[itemIndex] = stock - count;
-                    return count;
+                    m_ship.m_goods[itemIndex] = stock - itemCount;
+                    return itemCount;
                 }
                 m_ship.m_goods[itemIndex] = 0;
                 return stock;

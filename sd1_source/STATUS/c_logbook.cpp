@@ -447,14 +447,14 @@ void __fastcall CLogBook::ButtonCallback(CButton *b, char *Temp)
     {
         CLogBook *self = (CLogBook *)Temp;
         int clicked = (b->m_result == 1);
-        int count = b->m_dragStep;
+        int dragStep = b->m_dragStep;
         b->m_dragStep = 0;
         b->m_result = 0;
 
         BlitImageAuto(self->m_canvasSurface, self->m_buttons[b->m_id].m_surfaces[b->m_state], b->m_rect.left,
                       b->m_rect.top, 1);
 
-        if (clicked || count)
+        if (clicked || dragStep)
         {
             switch (b->m_id)
             {
@@ -462,12 +462,12 @@ void __fastcall CLogBook::ButtonCallback(CButton *b, char *Temp)
                     STATUS_SwitchScreen(0x0A);
                     break;
                 case 6:
-                    if (count)
-                        self->NewPage(2 * count);
+                    if (dragStep)
+                        self->NewPage(2 * dragStep);
                     break;
                 case 7:
-                    if (count)
-                        self->NewPage(-2 * count);
+                    if (dragStep)
+                        self->NewPage(-2 * dragStep);
                     break;
                 case 2:
                     STATUS_SwitchScreen(1);

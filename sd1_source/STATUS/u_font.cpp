@@ -45,10 +45,10 @@ void __fastcall ReleaseSurfaces()
 
 dword __fastcall CreateSurface(RECT *rect)
 {
-    dword result = g_api2dGlobal->CreateSprite(rect);
-    if ((int)result >= 0)
-        g_surfaces[g_surfaceCount++] = result;
-    return result;
+    dword surfaceIndex = g_api2dGlobal->CreateSprite(rect);
+    if ((int)surfaceIndex >= 0)
+        g_surfaces[g_surfaceCount++] = surfaceIndex;
+    return surfaceIndex;
 }
 
 int __fastcall LoadTextureName(const char *name, const char *prefix)

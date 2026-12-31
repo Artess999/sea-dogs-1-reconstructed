@@ -23,12 +23,12 @@ static __forceinline dword LerpColor(dword startColor, dword endColor, double bl
                     + (double)(int)(startColor & 0xFF0000));
     int green = (int)((double)((int)(endColor & 0xFF00) - (int)(startColor & 0xFF00)) * blend
                       + (double)(int)(startColor & 0xFF00));
-    dword result = 0;
-    result |= (dword)alpha << 24;
-    result |= (dword)blue & 0xFF;
-    result |= (dword)red & 0xFF0000;
-    result |= (dword)green & 0xFF00;
-    return result;
+    dword blendedColor = 0;
+    blendedColor |= (dword)alpha << 24;
+    blendedColor |= (dword)blue & 0xFF;
+    blendedColor |= (dword)red & 0xFF0000;
+    blendedColor |= (dword)green & 0xFF00;
+    return blendedColor;
 }
 
 #define COPY_CLIP_VERTEX(dst, src)                                                                                     \

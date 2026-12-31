@@ -280,7 +280,7 @@ const char *IDF::FindField(int recordIndex, const char *fieldName)
     return 0;
 }
 
-int PLAYER::TakeGoods(const char *name, int count)
+int PLAYER::TakeGoods(const char *name, int goodsCount)
 {
     if (m_goodsNames)
     {
@@ -294,10 +294,10 @@ int PLAYER::TakeGoods(const char *name, int count)
                 if (index < 0 || index >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
                     return 0;
                 int have = m_ship.m_goods[index];
-                if (have >= count)
+                if (have >= goodsCount)
                 {
-                    m_ship.m_goods[index] = have - count;
-                    return count;
+                    m_ship.m_goods[index] = have - goodsCount;
+                    return goodsCount;
                 }
                 m_ship.m_goods[index] = 0;
                 return have;
@@ -370,15 +370,15 @@ int PLAYER::UpdateExperience(int delta)
             }
         }
         int half = (cur->m_profile.m_rankNum - 1) / 2;
-        int result = 6 - half - cur->m_ship.m_shipClass;
-        cur->m_block.m_level = result;
-        if (result < 0)
+        int blockLevel = 6 - half - cur->m_ship.m_shipClass;
+        cur->m_block.m_level = blockLevel;
+        if (blockLevel < 0)
             cur->m_block.m_level = 0;
         if (cur->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
-            return result;
+            return blockLevel;
         cur = cur->m_parent;
         if (!cur)
-            return result;
+            return blockLevel;
         delta /= 2;
     }
 }
@@ -439,17 +439,17 @@ int PLAYER::GetStat(int index)
         return m_block.m_level;
     if (index < 0 || index >= 9)
         return 1;
-    int result = m_block.m_stats[index];
+    int statValue = m_block.m_stats[index];
     for (int slotIndex = 0; slotIndex < (int)(sizeof(m_slotBlock.m_slots) / sizeof(m_slotBlock.m_slots[0]));
          ++slotIndex)
     {
         if (m_slotBlock.m_slots[slotIndex])
-            result += m_slotBlock.m_slots[slotIndex]->m_block.m_stats[index];
+            statValue += m_slotBlock.m_slots[slotIndex]->m_block.m_stats[index];
     }
-    result -= m_block.m_level;
-    if (result < 0)
-        result = 0;
-    return result;
+    statValue -= m_block.m_level;
+    if (statValue < 0)
+        statValue = 0;
+    return statValue;
 }
 
 __declspec(dllexport) Entity *CreateEntity(char *name)

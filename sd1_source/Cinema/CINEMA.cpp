@@ -792,7 +792,7 @@ void CINEMA_FRAME::OpenFile(const char *FileName)
     file.close();
 }
 
-void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *recordCursor, int count)
+void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *recordCursor, int recordCount)
 {
     CINEMA_RECORD *record;
     CINEMA_RECORD *startRecord = recordCursor;
@@ -800,9 +800,9 @@ void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *recordCursor, int count)
     byte *payload;
     int totalSize = 0;
 
-    m_recordCount = count;
+    m_recordCount = recordCount;
 
-    for (int i = count; i > 0; --i)
+    for (int i = recordCount; i > 0; --i)
     {
         record = recordCursor;
         recordCursor = record->AfterHeader();
@@ -832,7 +832,7 @@ void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *recordCursor, int count)
 
     destRecord = m_records;
     recordCursor = startRecord;
-    for (int j = count; j > 0; --j)
+    for (int j = recordCount; j > 0; --j)
     {
         record = recordCursor;
         recordCursor = record->AfterHeader();

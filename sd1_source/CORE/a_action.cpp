@@ -19,11 +19,11 @@ CORE_ACTION::CORE_ACTION()
     m_msgTerminal = -1;
 }
 
-int CORE_ACTION::SetData(PLAYER *current, PLAYER **players, int count, int audioService)
+int CORE_ACTION::SetData(PLAYER *current, PLAYER **players, int playerCount, int audioService)
 {
     m_currentPlayer = current;
     m_players = players;
-    m_playerCount = count;
+    m_playerCount = playerCount;
     m_audioService = audioService;
     return 1;
 }

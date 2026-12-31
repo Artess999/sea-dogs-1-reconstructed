@@ -502,8 +502,8 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `RansackCreateButton` shapes (five-entry color array, in-place `style` mask,
   plain `dxValue * scale` / `dyValue * scale`, `strlen(...) > 1` caption
   branch, `rect.top` before `rect.left`, `rect.bottom = rect.bottom + 1` before the
-  `localRect` copies, `for (count = 0; count < 4; ++count)` loop using
-  `formatDesc->surfaces[count]`/`colors[count]`, and the cast-to-`int` suffix
+  `localRect` copies, `for (buttonSurfaceIndex = 0; buttonSurfaceIndex < 4; ++buttonSurfaceIndex)` loop using
+  `formatDesc->surfaces[buttonSurfaceIndex]`/`colors[buttonSurfaceIndex]`, and the cast-to-`int` suffix
   loop condition) restored the reference instruction sequence.
 - The suffix-array end compare immediate resolved to the neighbouring string in
   our PDB because the reference `.data` order has `g_requestedScreen`,
@@ -1031,10 +1031,10 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   - Cannon fields are read directly through `g_worldData->m_cannons[i]` instead
     of a cached reference, restoring the reference `[edx+esi+...]` SIB operand
     order in the weapon loop.
-  - The ship description/image loop indexes `m_shipDescriptions[count]` and
-    `m_shipImages[count]` directly; VC6 strength-reduces them to the reference
+  - The ship description/image loop indexes `m_shipDescriptions[shipCount]` and
+    `m_shipImages[shipCount]` directly; VC6 strength-reduces them to the reference
     induction pointers with `description` spilled and `image` in `ebp`,
-    matching the reference store/increment/count schedule.
+    matching the reference store/increment/`shipCount` update schedule.
 - `TWN_SHIPYARD::Create` is now **100.00%**; re-measured TOWN Accuracy/Progress
   **89.42% / 89.42%**, Implemented 210/210, `.text` parity `0x1863a`,
   `datacmp` 861 variables / 0 issues, 10/10 vtables 100%, `verexp` empty,
@@ -1773,12 +1773,12 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   epilogue (`mov eax,1` at `0x10002456`). The reconstruction declared
   `unsigned int index`, so VC6 emitted a single unsigned `cmp edi,8; jbe`
   guard and duplicate epilogues.
-- Rewriting `GetSkill(int index)` with an uninitialized `int result` assigned
+- Rewriting `GetSkill(int index)` with an uninitialized `int skillValue` assigned
   `1` on the invalid branch and returned once after the `else` block
-  (`if (index < 0 || index >= 9) result = 1; else { result = m_stats[index];
-  for (int i = 0; i < 6; ++i) { if (m_slots[i]) result +=
-  m_slots[i]->m_stats[index]; } result -= m_level; if (result < 0) return 0; }
-  return result;`) also restored the reference loop register roles (partial sum
+  (`if (index < 0 || index >= 9) skillValue = 1; else { skillValue = m_stats[index];
+  for (int i = 0; i < 6; ++i) { if (m_slots[i]) skillValue +=
+  m_slots[i]->m_stats[index]; } skillValue -= m_level; if (skillValue < 0) return 0; }
+  return skillValue;`) also restored the reference loop register roles (partial sum
   in `eax`, slot pointer in `edx`) and the signed `sub eax,edx; jns` clamp with
   `xor eax,eax` on the negative path.
 - `TWN_GAME_SHIP::GetSkill` is now **100.00%** and drops out of the method
@@ -2375,7 +2375,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   - `WM_LBUTTONUP` tests the inactive (`m_active < 0`) loop first, keeping the
     reference branch polarity and register roles.
   - The `WM_KEYDOWN` Tab loop uses `int step = 0` and
-    `for (; step <= count && count >= 0; ++step)` under `if (count >= 0)`,
+    `for (; step <= widgetCount && widgetCount >= 0; ++step)` under `if (widgetCount >= 0)`,
     which prevents VC6 `/Og` from strength-reducing the rotated widget index
     and matches `lea ebx,[eax+edx+1]` / `inc edx; cmp edx,ecx; jle` and the
     `cmp [eax+50h],edi` zero test exactly.
@@ -2445,7 +2445,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: decorated symbol `?CalcShipWeight@TWN_TRADE@@QAEHXZ`
   confirms `int __thiscall TWN_TRADE::CalcShipWeight()`; no reference TOWN
   DLL string mentions the method or its locals, so the semantic names
-  (`goods`, `total`, `sign`, `count`) are retained.
+  (`goods`, `total`, `sign`, `goodsCount`) are retained.
 
 ## `TWN_SHIPYARD::GetRigPercent` exact match (2026-12-26)
 
@@ -2453,10 +2453,10 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   (149 bytes): clamp `m_maxRig` to 16 when non-positive, sum each rig row's
   cleared-bit percentage over `m_maxRig` rows, convert `cleared` with
   `(cleared * 0.03125f - 0.0625f) * 1.0666667f` clamped at zero, and return
-  `total / (float)count * 100.0f`.
+  `total / (float)maxRig * 100.0f`.
 - The remaining 80.00% raw-matching residue was only a register swap: the
-  local `TWN_GAME_SHIP *ship` cache put the ship in `eax` and the count in
-  `ecx`, while the reference keeps the ship in `ecx` and the count in `eax`
+  local `TWN_GAME_SHIP *ship` cache put the ship in `eax` and `maxRig` in
+  `ecx`, while the reference keeps the ship in `ecx` and `maxRig` in `eax`
   (`mov ecx,[g_selectedShip]; mov eax,[ecx+0x7f0]`). Accessing
   `reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)` directly lets VC6 CSE
   the global load into `ecx` and reproduces every reference instruction.
@@ -2662,5 +2662,5 @@ verExp empty, 10/10 vtables 100%.
 ## P5 named constants
 
 - Touched files: `TOWN.h`, `ship.cpp`, `shipyard.cpp`, `shipyard.h`, `z_globals.cpp`.
-- `shipyard.h` adds `TWN_SHIPYARD_CAPACITY` for the ship-list row counts and text/description/name/island-line widths; `shipyard.cpp` reads use `sizeof(m_shipDescriptions[count])`, `sizeof(islandDescription)`, `sizeof(m_islandLines[0])` and `TOWN_SHIP_NAME_READ_CAPACITY` (0x40, not `sizeof(m_shipNames[0])` = 0x44).
+- `shipyard.h` adds `TWN_SHIPYARD_CAPACITY` for the ship-list row counts and text/description/name/island-line widths; `shipyard.cpp` reads use `sizeof(m_shipDescriptions[shipCount])`, `sizeof(islandDescription)`, `sizeof(m_islandLines[0])` and `TOWN_SHIP_NAME_READ_CAPACITY` (0x40, not `sizeof(m_shipNames[0])` = 0x44).
 - `g_surfacePathCache` uses `UI_TRACKED_SURFACE_CAPACITY` rows and `UI_SURFACE_PATH_CAPACITY` (128) columns; `strcpy` from `path[256]` has no explicit clamp (preserved reference boundary). J2 loops cover ship child/slot arrays, weapon rects, deck cannons and hull damage.

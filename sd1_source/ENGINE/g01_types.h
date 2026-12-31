@@ -15,7 +15,7 @@
 #include "g09_layer.h"
 
 typedef void *(__fastcall *ENGINE_CTOR_FN)(void *);
-void __stdcall VectorConstruct(void *base, dword stride, int count, ENGINE_CTOR_FN ctor);
+void __stdcall VectorConstruct(void *base, dword stride, int elementCount, ENGINE_CTOR_FN ctor);
 void *__fastcall SoundVoiceConstruct(void *voice);
 void __cdecl WriteTraceLog(const char *format, ...);
 void __cdecl TakeScreenshot();

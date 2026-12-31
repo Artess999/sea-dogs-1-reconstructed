@@ -30,11 +30,11 @@ ALPHABLENDER_ITEM::ALPHABLENDER_ITEM(dword id)
     m_geoId = -1;
 }
 
-int ALPHABLENDER_ITEM::AddFrom(ALPHABLENDER_RECORD_DATA *sourceRecords, dword count, dword id)
+int ALPHABLENDER_ITEM::AddFrom(ALPHABLENDER_RECORD_DATA *sourceRecords, dword recordCount, dword id)
 {
-    m_records = (ALPHABLENDER_RECORD *)realloc(m_records, sizeof(ALPHABLENDER_RECORD) * (m_count + count));
+    m_records = (ALPHABLENDER_RECORD *)realloc(m_records, sizeof(ALPHABLENDER_RECORD) * (m_count + recordCount));
 
-    for (dword i = 0; i < count; ++i)
+    for (dword i = 0; i < recordCount; ++i)
     {
         m_records[m_count + i].m_vertex[0] = sourceRecords[i].m_vertex[0];
         m_records[m_count + i].m_vertex[1] = sourceRecords[i].m_vertex[1];
@@ -54,7 +54,7 @@ int ALPHABLENDER_ITEM::AddFrom(ALPHABLENDER_RECORD_DATA *sourceRecords, dword co
 
     int oldCount = m_count;
     m_boundsValid = 0;
-    m_count += count;
+    m_count += recordCount;
     return oldCount;
 }
 

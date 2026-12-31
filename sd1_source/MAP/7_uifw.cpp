@@ -360,7 +360,7 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
     const char *layout;
     const char *found;
     const char *rest;
-    int count;
+    int buttonSurfaceIndex;
     int i;
     CButton *widget;
     UI_FORMAT_BLOCK *formatBlock;
@@ -522,25 +522,25 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
     localRect.bottom = rect.bottom;
     OffsetRect(&rect, formatBlock->x, formatBlock->y);
 
-    for (count = 0; count < 4; ++count)
+    for (buttonSurfaceIndex = 0; buttonSurfaceIndex < 4; ++buttonSurfaceIndex)
     {
         if (!strlen(fileName))
         {
             stateSurface = MapCreateSurface(&localRect);
-            formatBlock->surfaces[count] = stateSurface;
+            formatBlock->surfaces[buttonSurfaceIndex] = stateSurface;
             MapBlitRects(stateSurface, surface, &localRect, &rect, 0);
         }
         if (strlen(formatBlock->head.button.caption))
         {
-            MapDrawText(g_font, fontName, fontSize, formatBlock->surfaces[count],
+            MapDrawText(g_font, fontName, fontSize, formatBlock->surfaces[buttonSurfaceIndex],
                         (int)((localRect.right - localRect.left) / 2),
-                        (int)((localRect.bottom - localRect.top) / 2 + 1), 5, 0, colors[count],
+                        (int)((localRect.bottom - localRect.top) / 2 + 1), 5, 0, colors[buttonSurfaceIndex],
                         formatBlock->head.button.caption);
         }
         if (formatBlock->type >= 0)
         {
-            MapFillRect(formatBlock->surfaces[count], formatBlock->type, localRect.left, localRect.top, localRect.right,
-                        localRect.bottom, 0);
+            MapFillRect(formatBlock->surfaces[buttonSurfaceIndex], formatBlock->type, localRect.left, localRect.top,
+                        localRect.right, localRect.bottom, 0);
         }
     }
 

@@ -40,10 +40,10 @@ int PLAYER::GetSkill(int index)
         if (m_slotBlock.m_slots[i])
             total += m_slotBlock.m_slots[i]->m_block.m_stats[index];
     }
-    int result = total - m_block.m_level;
-    if (result < 0)
-        result = 0;
-    return result;
+    int skillValue = total - m_block.m_level;
+    if (skillValue < 0)
+        skillValue = 0;
+    return skillValue;
 }
 
 GAME_DATE::GAME_DATE()

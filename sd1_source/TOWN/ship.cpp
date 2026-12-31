@@ -27,7 +27,7 @@ int PLAYER::FleetRemove(PLAYER *other)
 int PLAYER::UpdateExperience(int amount)
 {
     PLAYER *ship = this;
-    int result = 0;
+    int blockLevel = 0;
     for (;;)
     {
         ship->m_profile.m_experience += amount;
@@ -90,16 +90,16 @@ int PLAYER::UpdateExperience(int amount)
             }
         }
 
-        result = 6 - (ship->m_profile.m_rankNum - 1) / 2 - ship->m_ship.m_shipClass;
-        ship->m_block.m_level = result;
-        if (result < 0)
+        blockLevel = 6 - (ship->m_profile.m_rankNum - 1) / 2 - ship->m_ship.m_shipClass;
+        ship->m_block.m_level = blockLevel;
+        if (blockLevel < 0)
             ship->m_block.m_level = 0;
         if (ship->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
-            return result;
+            return blockLevel;
 
         ship = ship->m_parent;
         if (!ship)
-            return result;
+            return blockLevel;
         amount /= 2;
     }
 }
@@ -139,20 +139,20 @@ int PLAYER::GetSkill(int index)
     if (index == 9)
         return m_block.m_level;
 
-    int result;
+    int skillValue;
     if (index < 0 || index >= 9)
-        result = 1;
+        skillValue = 1;
     else
     {
-        result = m_block.m_stats[index];
+        skillValue = m_block.m_stats[index];
         for (int i = 0; i < (int)(sizeof(m_slotBlock.m_slots) / sizeof(m_slotBlock.m_slots[0])); ++i)
         {
             if (m_slotBlock.m_slots[i])
-                result += m_slotBlock.m_slots[i]->m_block.m_stats[index];
+                skillValue += m_slotBlock.m_slots[i]->m_block.m_stats[index];
         }
-        result -= m_block.m_level;
-        if (result < 0)
+        skillValue -= m_block.m_level;
+        if (skillValue < 0)
             return 0;
     }
-    return result;
+    return skillValue;
 }

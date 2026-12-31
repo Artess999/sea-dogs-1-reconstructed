@@ -6,11 +6,11 @@
 
 static __forceinline GAME_VECTOR MakeFireCandlePos(float x, float y, float z)
 {
-    GAME_VECTOR result;
-    result.x = x;
-    result.y = y;
-    result.z = z;
-    return result;
+    GAME_VECTOR candlePosition;
+    candlePosition.x = x;
+    candlePosition.y = y;
+    candlePosition.z = z;
+    return candlePosition;
 }
 
 GAME_ENTITY::GAME_ENTITY()

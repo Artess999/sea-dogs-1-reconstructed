@@ -274,7 +274,7 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 ## Third-pass improvements
 
 - `SQC_IDF::LoadRecord` **91.53 -> 100.00**: removed the redundant
-  `count > 0` guard around the cache lookup loop and referenced
+  `cacheCount > 0` guard around the cache lookup loop and referenced
   `m_cache[m_cacheNext]`/`m_cacheIds[m_cacheNext]` directly instead of a
   local `slot`, so VC6 emits the reference branch/lookup and repeated
   `m_cacheNext` reload/addressing shape.

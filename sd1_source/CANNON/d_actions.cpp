@@ -76,21 +76,21 @@ float CANNON::CalculateAngleForCannon(int bort, float angle)
 {
     try
     {
-        float result = -1.0f;
+        float normalizedAngle = -1.0f;
         CANNON_ENTITY *ship = GetShipEntity();
         switch (bort)
         {
             case 3:
-                result = NormalizeAngleF(angle - ship->m_roll);
+                normalizedAngle = NormalizeAngleF(angle - ship->m_roll);
                 break;
             case 1:
-                result = NormalizeAngleF(angle + ship->m_roll);
+                normalizedAngle = NormalizeAngleF(angle + ship->m_roll);
                 break;
             case 2:
-                result = NormalizeAngleF(angle - ship->m_pitch);
+                normalizedAngle = NormalizeAngleF(angle - ship->m_pitch);
                 break;
         }
-        return result;
+        return normalizedAngle;
     }
     catch (int exceptionCode)
     {
@@ -109,21 +109,21 @@ float CANNON::CalculateAngle(int bort, float angle)
 {
     try
     {
-        float result = -1.0f;
+        float normalizedAngle = -1.0f;
         CANNON_ENTITY *ship = GetShipEntity();
         switch (bort)
         {
             case 3:
-                result = NormalizeAngleF(angle + ship->m_roll);
+                normalizedAngle = NormalizeAngleF(angle + ship->m_roll);
                 break;
             case 1:
-                result = NormalizeAngleF(angle - ship->m_roll);
+                normalizedAngle = NormalizeAngleF(angle - ship->m_roll);
                 break;
             case 2:
-                result = NormalizeAngleF(angle + ship->m_pitch);
+                normalizedAngle = NormalizeAngleF(angle + ship->m_pitch);
                 break;
         }
-        return result;
+        return normalizedAngle;
     }
     catch (int exceptionCode)
     {

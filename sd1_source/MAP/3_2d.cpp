@@ -91,14 +91,14 @@ void UI_2D::AttachEditBoxButtons(CScrollBar *edit, RECT *upRect, RECT *downRect,
     if (!edit)
         return;
 
-    int count = m_widgetCount;
+    int widgetCount = m_widgetCount;
     int i;
-    for (i = 0; i < count; ++i)
+    for (i = 0; i < widgetCount; ++i)
     {
         if (m_widgets[i] == edit)
             break;
     }
-    if (i == count)
+    if (i == widgetCount)
         return;
 
     int buttonFlags = flags | 0x10;
@@ -166,15 +166,15 @@ int UI_2D::Reset()
     }
     if (m_callback)
         m_callback(this, 0);
-    int count = m_widgetCount;
-    for (int i = 0; i < count; ++i)
+    int widgetCount = m_widgetCount;
+    for (int i = 0; i < widgetCount; ++i)
     {
         m_widgets[i]->m_result = 0;
         m_widgets[i]->Update();
-        count = m_widgetCount;
+        widgetCount = m_widgetCount;
     }
     m_closeFlag = 0;
-    return count;
+    return widgetCount;
 }
 
 int UI_2D::SetModal(int mode)
@@ -195,12 +195,12 @@ int UI_2D::SetModal(int mode)
         {
             if (m_callback)
                 m_callback(this, 0);
-            int count = m_widgetCount;
-            for (int i = 0; i < count; ++i)
+            int widgetCount = m_widgetCount;
+            for (int i = 0; i < widgetCount; ++i)
             {
                 m_widgets[i]->m_result = 0;
                 m_widgets[i]->Update();
-                count = m_widgetCount;
+                widgetCount = m_widgetCount;
             }
             m_closeFlag = 0;
         }
@@ -226,12 +226,12 @@ int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
     {
         if (m_callback)
             m_callback(this, 0);
-        int count = m_widgetCount;
-        for (int i = 0; i < count; ++i)
+        int widgetCount = m_widgetCount;
+        for (int i = 0; i < widgetCount; ++i)
         {
             m_widgets[i]->m_result = 0;
             m_widgets[i]->Update();
-            count = m_widgetCount;
+            widgetCount = m_widgetCount;
         }
         m_closeFlag = 0;
     }
@@ -244,15 +244,15 @@ int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
                 m_widgets[m_active]->ProcessMessage((int *)&localPt, 0x100, wParam, lParam);
             if (wParam == 9)
             {
-                int count = m_widgetCount;
+                int widgetCount = m_widgetCount;
                 int step = 0;
-                if (count >= 0)
+                if (widgetCount >= 0)
                 {
-                    for (; step <= count && count >= 0; ++step)
+                    for (; step <= widgetCount && widgetCount >= 0; ++step)
                     {
                         int next = m_active + step + 1;
-                        if (next >= count)
-                            next -= count;
+                        if (next >= widgetCount)
+                            next -= widgetCount;
                         CControl *widget = m_widgets[next];
                         if (widget->m_type == 2 && widget->m_inputActive != 0)
                         {

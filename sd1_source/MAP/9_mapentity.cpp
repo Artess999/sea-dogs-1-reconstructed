@@ -108,9 +108,9 @@ void PLAYER::PlayerUpdate(int timeValue)
     m_state &= ~4;
     if (m_profile.m_experience >= m_nextRank)
     {
-        int count = ++m_profile.m_rankNum;
+        int rankNum = ++m_profile.m_rankNum;
         int delay;
-        for (int i = 0; i < count; ++i)
+        for (int i = 0; i < rankNum; ++i)
         {
             if (i == 0)
                 delay = 3000;
@@ -128,17 +128,17 @@ int PLAYER::GetSkill(int index)
         return m_block.m_level;
     if (index < 0 || index >= 9)
         return 1;
-    int result = m_block.m_stats[index];
+    int skillValue = m_block.m_stats[index];
     for (int i = 0; i < 6; ++i)
     {
         PLAYER *sub = m_slotBlock.m_slots[i];
         if (sub)
-            result += sub->m_block.m_stats[index];
+            skillValue += sub->m_block.m_stats[index];
     }
-    result -= m_block.m_level;
-    if (result < 0)
-        result = 0;
-    return result;
+    skillValue -= m_block.m_level;
+    if (skillValue < 0)
+        skillValue = 0;
+    return skillValue;
 }
 
 MAP::MAP()

@@ -85,9 +85,9 @@ long XWINDOWS::ProcessMessage(LPBYTE pData)
                 return -1;
 
             int slot = 0;
-            long result = m_count;
+            long newItemIndex = m_count;
 
-            if (result >= (int)(sizeof(m_items) / sizeof(m_items[0])))
+            if (newItemIndex >= (int)(sizeof(m_items) / sizeof(m_items[0])))
                 return -1;
 
             while (slot < (int)(sizeof(m_map) / sizeof(m_map[0])))
@@ -104,12 +104,12 @@ found:
             if (slot < 0)
                 return -1;
 
-            m_map[slot] = (int)result;
+            m_map[slot] = (int)newItemIndex;
             item->m_id = (dword)slot;
-            m_items[result] = item;
+            m_items[newItemIndex] = item;
             ++m_count;
 
-            return (dword)result;
+            return (dword)newItemIndex;
         }
 
         default:

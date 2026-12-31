@@ -838,7 +838,7 @@ void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
     {
         CSStuff *self = (CSStuff *)Temp;
         int clicked = (b->m_result == 1);
-        int count = b->m_dragStep;
+        int dragStep = b->m_dragStep;
         int shift = 1;
         if (GetAsyncKeyState(VK_SHIFT) < 0)
             shift = 10;
@@ -846,7 +846,7 @@ void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
         b->m_result = 0;
         BlitImageAuto(self->m_canvasSurface, self->m_buttons[b->m_id].m_surfaces[b->m_state], b->m_rect.left,
                       b->m_rect.top, 1);
-        if (clicked || count)
+        if (clicked || dragStep)
         {
             switch (b->m_id)
             {
@@ -937,7 +937,7 @@ void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
                     self->m_crewAmount = 0;
                     break;
                 case 12:
-                    self->m_crewAmount -= shift * count;
+                    self->m_crewAmount -= shift * dragStep;
                     if (self->m_crewAmount < 0)
                         self->m_crewAmount = 0;
                     self->CalculateVirtualMoney();
@@ -945,7 +945,7 @@ void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
                     break;
                 case 13:
                 {
-                    self->m_crewAmount += shift * count;
+                    self->m_crewAmount += shift * dragStep;
                     int virtualMoney = self->CalculateVirtualMoney();
                     while (virtualMoney < 0)
                     {
@@ -965,7 +965,7 @@ void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
                     self->DrawCrew();
                     break;
                 case 15:
-                    if (count)
+                    if (dragStep)
                     {
                         if (self->m_officerFirst > 0)
                         {
@@ -975,7 +975,7 @@ void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
                     }
                     break;
                 case 16:
-                    if (count)
+                    if (dragStep)
                     {
                         if (self->m_officerFirst < 5)
                         {
@@ -985,7 +985,7 @@ void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
                     }
                     break;
                 case 17:
-                    if (count)
+                    if (dragStep)
                     {
                         if (self->m_skillFirst > 0)
                         {
@@ -995,7 +995,7 @@ void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
                     }
                     break;
                 case 18:
-                    if (count)
+                    if (dragStep)
                     {
                         if (self->m_skillFirst < 8)
                         {

@@ -330,9 +330,9 @@ int UI_2D::SelectWidget(CControl *widget)
             m_active = -1;
         }
     }
-    int count = m_widgetCount;
+    int widgetCount = m_widgetCount;
     int result = 0;
-    if (count > 0)
+    if (widgetCount > 0)
     {
         CControl **cursor = m_widgets;
         do
@@ -345,7 +345,7 @@ int UI_2D::SelectWidget(CControl *widget)
             }
             ++result;
             ++cursor;
-        } while (result < count);
+        } while (result < widgetCount);
     }
     return result;
 }
@@ -361,15 +361,15 @@ int UI_2D::Reset()
     UI_NOTIFY callback = m_callback;
     if (callback)
         callback(this, 0);
-    int count = m_widgetCount;
-    for (int i = 0; i < count; ++i)
+    int widgetCount = m_widgetCount;
+    for (int i = 0; i < widgetCount; ++i)
     {
         m_widgets[i]->m_result = 0;
         m_widgets[i]->Update();
-        count = m_widgetCount;
+        widgetCount = m_widgetCount;
     }
     m_closeFlag = 0;
-    return count;
+    return widgetCount;
 }
 
 int UI_2D::SetModal(int mode)
@@ -499,15 +499,15 @@ int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
                 m_widgets[m_active]->ProcessMessage((int *)&localPoint, 256, wParam, lParam);
             if (wParam == 9)
             {
-                int count = m_widgetCount;
+                int widgetCount = m_widgetCount;
                 int searchOffset = 0;
-                if (count >= 0)
+                if (widgetCount >= 0)
                 {
-                    for (; searchOffset <= count && count >= 0; ++searchOffset)
+                    for (; searchOffset <= widgetCount && widgetCount >= 0; ++searchOffset)
                     {
                         int nextWidgetIndex = m_active + searchOffset + 1;
-                        if (nextWidgetIndex >= count)
-                            nextWidgetIndex -= count;
+                        if (nextWidgetIndex >= widgetCount)
+                            nextWidgetIndex -= widgetCount;
                         CControl *widget = m_widgets[nextWidgetIndex];
                         if (widget->m_type == 2 && widget->m_inputActive)
                         {

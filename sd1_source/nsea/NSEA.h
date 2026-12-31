@@ -27,11 +27,11 @@ enum
 
 inline CVECTOR MakeVec(float x, float y, float z)
 {
-    CVECTOR result;
-    result.x = x;
-    result.y = y;
-    result.z = z;
-    return result;
+    CVECTOR vector;
+    vector.x = x;
+    vector.y = y;
+    vector.z = z;
+    return vector;
 }
 
 struct NSEA_MAT3

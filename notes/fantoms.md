@@ -97,7 +97,7 @@ GLOBAL markers), plus `LIBRARY` markers for `__CRT_INIT@12` and
   matches `0x10c` and the loop/register allocation matches reference.
   **49.03 -> 100.00%**.
 - **GetShipName**: restored the reference early-invalid/retry structure:
-  `if (result)` guard, merged bounds/count guard using the original
+  `if (shipName)` guard, merged bounds/count guard using the original
   `nation >= 0 || nation < 5` condition (a logical guard in the shipped
   code), retry loop with 1024 cap, `strlen+1`/`strcpy` success copy and
   dword return. Removed dummy `v6`. **55.37 -> 85.87%**; remaining diff is
@@ -157,7 +157,7 @@ GLOBAL markers), plus `LIBRARY` markers for `__CRT_INIT@12` and
 - **GetShipName**: found the reference success block is a single inlined
   `strcpy` with the function's success path falling through (one `scasb`,
   leaving `eax = strlen+1`), not a separate `strcpy` + `strlen` pair. The
-  source now uses the reference `if (result)` / retry loop / success
+  source now uses the reference `if (shipName)` / retry loop / success
   `strcpy` + `break` shape, 87 instructions (exact reference length),
   **85.87 -> 89.66%**. The C4715 fall-through warning is expected: the
   reference success path has no explicit return either and leaves the
@@ -196,9 +196,9 @@ GLOBAL markers), plus `LIBRARY` markers for `__CRT_INIT@12` and
 
 REA IDA `analyze_function` at `0x100012f0` (`ev_60b1837c3de6bc93d490d0377305fdb39d15af40c758e60f761c2603823be4a8`,
 87 instructions / `0xef` bytes) confirms the reference body: the
-`if (result)` null guard, the tautological
+`if (shipName)` null guard, the tautological
 `!(nation >= 0 || nation < FANTOMS_NATION_LIMIT)` bounds test followed by the
-`m_nameCounts[nation] <= 0` invalid path (`*result = 0`, return the result
+`m_nameCounts[nation] <= 0` invalid path (`*shipName = 0`, return the result
 pointer), `attempts = 1`, the `rand() % m_nameCounts[nation]` loop, the `used`
 check, post-increment retry cap at 1024, the retry `strcpy` that returns 0,
 and the success `used = 1; strcpy(...)` path whose stale EAX is the inlined
@@ -208,8 +208,8 @@ are present in our source.
 Naming recheck: no reference string contains `GetShipName` or its parameter
 names (the module literals only carry `FANTOMS.dll`, IDF paths and data
 strings). The canonical name `GetShipName` and semantic parameters
-`nation` (nation-table index) / `result` (output buffer) are kept; no rename
-was needed.
+`nation` (nation-table index) / `shipName` (output buffer) are semantic parameter
+names.
 
 The remaining 89.66% is a VC6 register-allocation / epilogue tie-break, not a
 missing statement. `c2/regalloc/build_live_ranges.c` (`web->tie =
@@ -239,7 +239,7 @@ callers ignore the return value.
 
 A follow-up identity/closure pass (2026-12-22) rechecked the same REA body and
 the naming (no reference string carries the method or parameter names; the
-canonical `GetShipName(int nation, char *result)` signature stays). Additional
+canonical `GetShipName(int nation, char *shipName)` signature stays). Additional
 source and compiler checks all kept either the same residue or a worse
 allocation: mixed SP3/RTM front-end/back-end pairings, individual flag
 toggles, early-return/`else`/`goto` return-block shapes, success-after-loop
@@ -254,10 +254,10 @@ with functional identity complete.
 Rechecked against REA IDA `0x100012f0` (`87` instructions / `0xef` bytes) and
 `ref/rea/ida/FANTOMS/pseudocode/functions/100012F0.c`: the body is functionally
 identical (null return, tautological bounds check plus count guard,
-`*result = 0` invalid path, retry loop with `attempts = 1` / post-increment
+`*shipName = 0` invalid path, retry loop with `attempts = 1` / post-increment
 1024 cap, retry `strcpy` returning 0, success `used = 1` + inlined `strcpy`
 whose stale EAX is the inline length). No reference literal contains
-`GetShipName` or its parameter names; canonical naming is unchanged.
+`GetShipName` or its parameter names; canonical semantic naming is retained.
 
 Compiler-source recheck: `c2/regalloc/build_live_ranges.c` assigns live-range
 `web->tie = tuple_ordinal` walking each block backwards; `build_colour_queue.c`
@@ -269,12 +269,12 @@ inlined `strcpy` count temp `edx` vs reference `edx`/`eax`. Re-tried clean
 forms: else-return puts the null branch on the retry epilogue (matching the
 `je` target) but materialises the else value with `xor eax,eax` (row 89.14%,
 worse); void tail-merges the two `strcpy` copies; flat/pointer/reference row
-indexing, local `rand`/row/name/result aliases, inline accessors, const /
+indexing, local `rand`/row/name/shipName aliases, inline accessors, const /
 register qualifiers, declaration orders/scopes, guard and loop spellings,
 casts, comparisons and no-op identities all normalise to the same IL and 87
 instructions; `/Os` changes the frame/loop shape, `/G6` changes scheduling,
 and the RTM toolchain gives the same colour choice. The clean baseline source
-(outer `if (result)`, no else) remains the best form at **89.66%**; branch
+(outer `if (shipName)`, no else) remains the best form at **89.66%**; branch
 target/register colouring is recorded as a VC6 tie-break residue, and the two
 original defects (broken bounds guard and missing success return) are recorded
 in `docs/original-engine-bugs.md`.

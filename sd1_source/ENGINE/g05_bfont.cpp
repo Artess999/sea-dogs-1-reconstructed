@@ -216,7 +216,7 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsign
 
 int ENGINE_RENDER_CACHE::ResetColors()
 {
-    int count = m_colorCount;
+    int colorCount = m_colorCount;
     m_targetLayer = -2;
 
     int i;
@@ -226,7 +226,7 @@ int ENGINE_RENDER_CACHE::ResetColors()
         lpContext->ReleaseSprite(m_entries[i].GetHandle());
     }
 
-    for (i = 0; i < count; ++i)
+    for (i = 0; i < colorCount; ++i)
     {
         m_colorCount = i;
         AddColor(m_entries[i].m_bytes[0], m_entries[i].m_bytes[1], m_entries[i].m_bytes[2], m_entries[i].m_bytes[3],

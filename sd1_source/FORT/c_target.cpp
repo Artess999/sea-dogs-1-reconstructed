@@ -40,11 +40,11 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
         if (!obj || !points || !triangleData)
             return;
 
-        int count = obj->m_vertexCount;
-        if (count > 0)
+        int vertexCount = obj->m_vertexCount;
+        if (vertexCount > 0)
         {
             FORT_POINT *point = points;
-            int left = count;
+            int left = vertexCount;
             while (left > 0)
             {
                 float ez = point->z - tz;
@@ -156,8 +156,8 @@ char FORT::UpdateTarget(dword packedTarget, int index)
                 return 0;
 
             int pi = 0;
-            int count = obj->m_vertexCount;
-            if (count > 0)
+            int vertexCount = obj->m_vertexCount;
+            if (vertexCount > 0)
             {
                 do
                 {
@@ -171,7 +171,7 @@ char FORT::UpdateTarget(dword packedTarget, int index)
                     }
                     ++pi;
                     ++total;
-                } while (pi < count);
+                } while (pi < vertexCount);
             }
         }
     }
@@ -198,9 +198,9 @@ void FORT::CollectTargets(int index, float x, float y, float z)
         if (!obj || !points || !triangleData)
             return;
 
-        int count = obj->m_vertexCount;
+        int vertexCount = obj->m_vertexCount;
         int pi = 0;
-        if (count > 0)
+        if (vertexCount > 0)
         {
             FORT_POINT *point = points;
             do
@@ -236,7 +236,7 @@ void FORT::CollectTargets(int index, float x, float y, float z)
                 }
                 ++pi;
                 ++point;
-            } while (pi < count);
+            } while (pi < vertexCount);
         }
     }
 }

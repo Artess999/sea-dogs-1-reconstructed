@@ -495,10 +495,10 @@ int NAVIGATOR::AddTarget(int id)
 
 int NAVIGATOR::RemoveTarget(int id)
 {
-    int count = m_map.m_targetCount;
-    if (count <= 0)
+    int targetCount = m_map.m_targetCount;
+    if (targetCount <= 0)
         return 0;
-    for (int i = 0; i < count; ++i)
+    for (int i = 0; i < targetCount; ++i)
     {
         for (int j = 0; j < (int)(sizeof(m_map.m_targets[i].links) / sizeof(m_map.m_targets[i].links[0])); ++j)
         {
@@ -510,12 +510,12 @@ int NAVIGATOR::RemoveTarget(int id)
         }
     }
 links_done:
-    count = m_map.m_targetCount;
-    for (int found = 0; found < count; ++found)
+    targetCount = m_map.m_targetCount;
+    for (int found = 0; found < targetCount; ++found)
     {
         if (id == m_map.m_targets[found].id)
         {
-            int last = count - 1;
+            int last = targetCount - 1;
             memcpy(&m_map.m_targets[found], &m_map.m_targets[last], sizeof(NAV_TARGET_RECORD));
             if (found == last)
                 m_map.m_targets[found].id = -1;
@@ -1404,11 +1404,11 @@ int NAVIGATOR::CheckTargets(int ignoreId, CVECTOR *pos)
             ++index;
         } while (index < m_map.m_targetCount);
     }
-    int count = m_map.m_targetCount;
+    int targetCount = m_map.m_targetCount;
     float px = pos->x;
     float pz = pos->z;
     float scale = g_gridStep * 0.5f;
-    for (int i = 0; i < count; ++i)
+    for (int i = 0; i < targetCount; ++i)
     {
         if (m_map.m_targets[i].id != ignoreId && m_map.m_targets[i].id != m_map.m_fortId)
         {

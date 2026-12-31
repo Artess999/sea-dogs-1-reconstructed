@@ -214,7 +214,7 @@ public:
     virtual void RealizeLightNode(dword entityHandle, dword, dword);
     virtual bool SetGlobalParam(dword index, dword value, dword secondTextureScale);
     virtual void SetTextureStageState(dword stage, dword type, dword value);
-    virtual void DrawSpriteQuads(dword reserved, dword textureId, dword gridWidth, dword gridHeight, dword count,
+    virtual void DrawSpriteQuads(dword reserved, dword textureId, dword gridWidth, dword gridHeight, dword spriteCount,
                                  dword sprites);
 };
 

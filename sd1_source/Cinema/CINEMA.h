@@ -258,7 +258,7 @@ public:
     virtual long Execute(dword delta);
 
     void OpenFile(const char *filename);
-    void ParseRecords(CINEMA_RECORD *recordCursor, int count);
+    void ParseRecords(CINEMA_RECORD *recordCursor, int recordCount);
     dword CreateEvent(CINEMA_RECORD record, void *payload);
     dword Advance(float *time);
     dword ApplyEvent(CINEMA_RECORD record, void *payload);

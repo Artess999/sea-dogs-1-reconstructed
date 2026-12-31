@@ -77,14 +77,14 @@ inline void LAYER::MoveEntitySlot(int fromIndex, int toIndex)
 
 inline int LAYER::RemoveWatcherInline(int handle)
 {
-    int count = m_watcherCount;
-    if (count > 0)
+    int watcherCount = m_watcherCount;
+    if (watcherCount > 0)
     {
-        for (int i = 0; i < count; ++i)
+        for (int i = 0; i < watcherCount; ++i)
         {
             if (handle == m_watchers[i].m_id)
             {
-                int last = count - 1;
+                int last = watcherCount - 1;
                 m_watchers[i] = m_watchers[last];
                 if (i == last)
                     m_watchers[i].m_id = -1;
@@ -179,10 +179,10 @@ int LAYER::AllocSlot(int priority)
             m_issued = 0;
             return 0;
         }
-        int result = m_slots[m_currentPriority].m_last + 1;
-        m_scanIndex = result;
-        m_issued = result;
-        return result;
+        int slotIndex = m_slots[m_currentPriority].m_last + 1;
+        m_scanIndex = slotIndex;
+        m_issued = slotIndex;
+        return slotIndex;
     }
     if (priority == 10000)
     {
@@ -351,14 +351,14 @@ BOOL LAYER::_DeleteEntity(long Id, BOOL free_entity_memory)
                 RemoveWatcherInline(entityId);
             if (m_entities[slotIndex]->m.m_flags2 & 4)
             {
-                int count = m_eventCount;
-                if (count > 0)
+                int eventCount = m_eventCount;
+                if (eventCount > 0)
                 {
-                    for (int j = 0; j < count; ++j)
+                    for (int j = 0; j < eventCount; ++j)
                     {
                         if (entityId == m_events[j].m_entityHandle)
                         {
-                            int last = count - 1;
+                            int last = eventCount - 1;
                             m_events[j] = m_events[last];
                             if (j == last)
                                 m_events[j].m_entityHandle = -1;
@@ -484,8 +484,8 @@ int LAYER::FindEntityByName(const char *moduleName, const char *dataName)
     if (serviceId == -1)
         return -1;
     m_currentServiceId = serviceId;
-    int count = m_entityCount;
-    for (int i = 0; i < count; ++i)
+    int entityCount = m_entityCount;
+    for (int i = 0; i < entityCount; ++i)
     {
         ENGINE_ENTITY *entity = m_entities[i];
         if (entity != 0 && entity->m.m_serviceId == serviceId)
@@ -502,8 +502,8 @@ int LAYER::FindEntityByServiceId(int serviceId)
     if (serviceId == -1)
         return -1;
     m_currentServiceId = serviceId;
-    int count = m_entityCount;
-    for (int i = 0; i < count; ++i)
+    int entityCount = m_entityCount;
+    for (int i = 0; i < entityCount; ++i)
     {
         ENGINE_ENTITY *entity = m_entities[i];
         if (entity != 0 && entity->m.m_serviceId == serviceId)
@@ -517,8 +517,8 @@ int LAYER::FindEntityByServiceId(int serviceId)
 
 int LAYER::SelectNextEntity()
 {
-    int count = m_entityCount;
-    for (int i = m_currentSlot + 1; i < count; ++i)
+    int entityCount = m_entityCount;
+    for (int i = m_currentSlot + 1; i < entityCount; ++i)
     {
         ENGINE_ENTITY *entity = m_entities[i];
         if (entity != 0 && entity->m.m_serviceId == m_currentServiceId)
@@ -1158,9 +1158,9 @@ int LAYER::ProcessInput(int message, int wParam, int lParam)
 
     if (m_watcherLimit < 0)
     {
-        int count = m_watcherCount;
+        int watcherCount = m_watcherCount;
         int i = 0;
-        while (i < count)
+        while (i < watcherCount)
         {
             if (m_stopFlag)
                 return 1;
@@ -1175,14 +1175,14 @@ int LAYER::ProcessInput(int message, int wParam, int lParam)
                 RemoveWatcherInline(id);
             }
             ++i;
-            count = m_watcherCount;
+            watcherCount = m_watcherCount;
         }
     }
     else
     {
-        int count = m_watcherCount;
+        int watcherCount = m_watcherCount;
         int i = 0;
-        while (i < count)
+        while (i < watcherCount)
         {
             if (m_stopFlag)
                 return 1;
@@ -1199,7 +1199,7 @@ int LAYER::ProcessInput(int message, int wParam, int lParam)
                 RemoveWatcherInline(id);
             }
             ++i;
-            count = m_watcherCount;
+            watcherCount = m_watcherCount;
         }
     }
     return 1;
@@ -1207,8 +1207,8 @@ int LAYER::ProcessInput(int message, int wParam, int lParam)
 
 int LAYER::AddWatcher(int handle, int limit)
 {
-    int count = m_watcherCount;
-    if (count >= (int)(sizeof(m_watchers) / sizeof(m_watchers[0])))
+    int watcherCount = m_watcherCount;
+    if (watcherCount >= (int)(sizeof(m_watchers) / sizeof(m_watchers[0])))
         return 0;
     int index = GetHandleSlot(handle);
     if (index < 0)
@@ -1217,27 +1217,27 @@ int LAYER::AddWatcher(int handle, int limit)
     if (entity == 0)
         return 0;
     entity->m.m_flags2 |= 1;
-    for (int i = 0; i < count; ++i)
+    for (int i = 0; i < watcherCount; ++i)
     {
         if (m_watchers[i].m_id == handle)
             return 1;
     }
-    m_watchers[count].m_id = handle;
-    m_watchers[count].m_limit = limit;
+    m_watchers[watcherCount].m_id = handle;
+    m_watchers[watcherCount].m_limit = limit;
     m_watcherCount++;
     return 1;
 }
 
 int LAYER::RemoveWatcher(int handle)
 {
-    int count = m_watcherCount;
-    if (count <= 0)
+    int watcherCount = m_watcherCount;
+    if (watcherCount <= 0)
         return 0;
-    for (int i = 0; i < count; ++i)
+    for (int i = 0; i < watcherCount; ++i)
     {
         if (handle == m_watchers[i].m_id)
         {
-            int last = count - 1;
+            int last = watcherCount - 1;
             m_watchers[i] = m_watchers[last];
             if (i == last)
                 m_watchers[i].m_id = -1;
@@ -1256,8 +1256,8 @@ int LAYER::SetWatcherLimit(int limit)
 
 int LAYER::AddEvent(int handle, int eventCode, int fieldIndex, int mask)
 {
-    int count = m_eventCount;
-    if (count >= (int)(sizeof(m_events) / sizeof(m_events[0])))
+    int eventCount = m_eventCount;
+    if (eventCount >= (int)(sizeof(m_events) / sizeof(m_events[0])))
         return 0;
     int index = GetHandleSlot(handle);
     if (index < 0)
@@ -1271,26 +1271,26 @@ int LAYER::AddEvent(int handle, int eventCode, int fieldIndex, int mask)
     entry.m_eventCode = eventCode;
     entry.m_fieldIndex = fieldIndex;
     entry.m_mask = mask;
-    for (int i = 0; i < count; ++i)
+    for (int i = 0; i < eventCount; ++i)
     {
         if (memcmp(&entry, &m_events[i], sizeof(entry)) == 0)
             return 1;
     }
-    m_events[count] = entry;
+    m_events[eventCount] = entry;
     ++m_eventCount;
     return 1;
 }
 
 int LAYER::RemoveEvent(int handle)
 {
-    int count = m_eventCount;
-    if (count <= 0)
+    int eventCount = m_eventCount;
+    if (eventCount <= 0)
         return 0;
-    for (int i = 0; i < count; ++i)
+    for (int i = 0; i < eventCount; ++i)
     {
         if (handle == m_events[i].m_entityHandle)
         {
-            int last = count - 1;
+            int last = eventCount - 1;
             m_events[i] = m_events[last];
             if (i == last)
                 m_events[i].m_entityHandle = -1;
@@ -1365,11 +1365,11 @@ void LAYER::ProcessEvent(long event_code, long event_data_size, BYTE *event_data
 
 int LAYER::SetControlledEntity(int handle)
 {
-    int count = m_entityCount;
-    if (count != 0 && handle >= ENGINE_LAYER_MIN_HANDLE && handle < ENGINE_LAYER_MAX_HANDLES)
+    int entityCount = m_entityCount;
+    if (entityCount != 0 && handle >= ENGINE_LAYER_MIN_HANDLE && handle < ENGINE_LAYER_MAX_HANDLES)
     {
         int index = m_handleMap[handle];
-        if (index >= 0 && index < count && m_entities[index] != 0)
+        if (index >= 0 && index < entityCount && m_entities[index] != 0)
         {
             m_selectedEntityId = handle;
             AddWatcher(handle, 0);
@@ -1382,8 +1382,8 @@ int LAYER::AddCamera(const ENGINE_CAMERA_RECORD *desc)
 {
     if (desc == 0)
         return -1;
-    int count = m_cameraCount;
-    if (count >= (int)(sizeof(m_cameras) / sizeof(m_cameras[0])))
+    int cameraCount = m_cameraCount;
+    if (cameraCount >= (int)(sizeof(m_cameras) / sizeof(m_cameras[0])))
         return -1;
     int slot = 0;
     for (slot = 0; slot < (int)(sizeof(m_cameraIndexMap) / sizeof(m_cameraIndexMap[0])); ++slot)
@@ -1394,24 +1394,24 @@ int LAYER::AddCamera(const ENGINE_CAMERA_RECORD *desc)
     if (slot >= (int)(sizeof(m_cameraIndexMap) / sizeof(m_cameraIndexMap[0])))
         return -1;
 
-    memcpy(&m_cameras[count], desc, sizeof(ENGINE_CAMERA_RECORD));
-    m_cameras[count].m_slot = slot;
-    m_cameraIndexMap[slot] = count;
+    memcpy(&m_cameras[cameraCount], desc, sizeof(ENGINE_CAMERA_RECORD));
+    m_cameras[cameraCount].m_slot = slot;
+    m_cameraIndexMap[slot] = cameraCount;
 
-    dword flags = m_cameras[count].m_flags;
+    dword flags = m_cameras[cameraCount].m_flags;
     if (!(flags & 0x20))
-        m_cameras[count].m_enabled = 1;
+        m_cameras[cameraCount].m_enabled = 1;
     else
-        m_cameras[count].m_enabled = desc->m_enabled;
+        m_cameras[cameraCount].m_enabled = desc->m_enabled;
 
     if (!(flags & 4))
     {
-        m_cameras[count].m_entityB = -1;
-        m_cameras[count].m_entityA = -1;
+        m_cameras[cameraCount].m_entityB = -1;
+        m_cameras[cameraCount].m_entityA = -1;
     }
     else
     {
-        int entityA = m_cameras[count].m_entityA;
+        int entityA = m_cameras[cameraCount].m_entityA;
         if (m_entityCount != 0 && entityA >= ENGINE_LAYER_MIN_HANDLE && entityA < ENGINE_LAYER_MAX_HANDLES)
         {
             int index = m_handleMap[entityA];
@@ -1422,7 +1422,7 @@ int LAYER::AddCamera(const ENGINE_CAMERA_RECORD *desc)
                     resolvedA->m.m_flags2 |= 2;
             }
         }
-        int entityB = m_cameras[count].m_entityB;
+        int entityB = m_cameras[cameraCount].m_entityB;
         if (m_entityCount != 0 && entityB >= ENGINE_LAYER_MIN_HANDLE && entityB < ENGINE_LAYER_MAX_HANDLES)
         {
             int index = m_handleMap[entityB];
@@ -1437,33 +1437,34 @@ int LAYER::AddCamera(const ENGINE_CAMERA_RECORD *desc)
 
     if (!(flags & 0x10))
     {
-        m_cameras[count].m_unk_40 = 0;
-        m_cameras[count].m_unk_14 = 0;
+        m_cameras[cameraCount].m_unk_40 = 0;
+        m_cameras[cameraCount].m_unk_14 = 0;
     }
     if (!(flags & 1))
-        memset(&m_cameras[count].m_rect, 0, sizeof(m_cameras[count].m_rect));
+        memset(&m_cameras[cameraCount].m_rect, 0, sizeof(m_cameras[cameraCount].m_rect));
     if (!(flags & 2))
     {
-        memset(&m_cameras[count].m_vecB, 0, sizeof(m_cameras[count].m_vecB));
-        memset(&m_cameras[count].m_vecA, 0, sizeof(m_cameras[count].m_vecA));
+        memset(&m_cameras[cameraCount].m_vecB, 0, sizeof(m_cameras[cameraCount].m_vecB));
+        memset(&m_cameras[cameraCount].m_vecA, 0, sizeof(m_cameras[cameraCount].m_vecA));
     }
     if (!(flags & 8))
-        m_cameras[count].m_fov = 1.22f;
+        m_cameras[cameraCount].m_fov = 1.22f;
 
-    float fov = m_cameras[count].m_fov;
+    float fov = m_cameras[cameraCount].m_fov;
     float tangent = (float)tan(1.570000f - fov * g_f_half);
-    m_cameras[count].m_width = m_cameras[count].m_rect.right - m_cameras[count].m_rect.left;
-    m_cameras[count].m_height = m_cameras[count].m_rect.bottom - m_cameras[count].m_rect.top;
-    m_cameras[count].m_centerX = m_cameras[count].m_rect.left + m_cameras[count].m_width / 2;
-    m_cameras[count].m_centerY = m_cameras[count].m_rect.top + m_cameras[count].m_height / 2;
-    m_cameras[count].m_tan = tangent;
-    if (tangent != g_f_zero && m_cameras[count].m_width != 0)
+    m_cameras[cameraCount].m_width = m_cameras[cameraCount].m_rect.right - m_cameras[cameraCount].m_rect.left;
+    m_cameras[cameraCount].m_height = m_cameras[cameraCount].m_rect.bottom - m_cameras[cameraCount].m_rect.top;
+    m_cameras[cameraCount].m_centerX = m_cameras[cameraCount].m_rect.left + m_cameras[cameraCount].m_width / 2;
+    m_cameras[cameraCount].m_centerY = m_cameras[cameraCount].m_rect.top + m_cameras[cameraCount].m_height / 2;
+    m_cameras[cameraCount].m_tan = tangent;
+    if (tangent != g_f_zero && m_cameras[cameraCount].m_width != 0)
     {
-        m_cameras[count].m_aspect = (float)m_cameras[count].m_height / (float)m_cameras[count].m_width / tangent;
+        m_cameras[cameraCount].m_aspect =
+            (float)m_cameras[cameraCount].m_height / (float)m_cameras[cameraCount].m_width / tangent;
     }
-    m_cameras[count].m_renderValue = -1.0f;
+    m_cameras[cameraCount].m_renderValue = -1.0f;
     ++m_cameraCount;
-    return m_cameras[count].m_slot;
+    return m_cameras[cameraCount].m_slot;
 }
 
 int LAYER::GetCameraIndexBySlot(int slot)

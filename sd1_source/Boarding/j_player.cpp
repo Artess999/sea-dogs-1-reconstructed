@@ -53,7 +53,7 @@ int PLAYER::UpdateExperience(int delta)
 {
     PLAYER *player = this;
     int xpAmount = delta;
-    int result;
+    int blockLevel;
     for (;;)
     {
         player->m_profile.m_experience += xpAmount;
@@ -72,8 +72,8 @@ int PLAYER::UpdateExperience(int delta)
                 player->m_profile.m_freeSkillPoints += levelDiff * 3;
         }
         player->m_block.m_level = (player->m_profile.m_rankNum - 1) / -2 - player->m_ship.m_shipClass + 6;
-        result = player->m_block.m_level;
-        if (result < 0)
+        blockLevel = player->m_block.m_level;
+        if (blockLevel < 0)
             player->m_block.m_level = 0;
         if (player->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
             break;
@@ -82,5 +82,5 @@ int PLAYER::UpdateExperience(int delta)
             break;
         xpAmount /= 2;
     }
-    return result;
+    return blockLevel;
 }
