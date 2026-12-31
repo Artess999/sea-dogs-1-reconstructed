@@ -10,6 +10,8 @@
 #include "vapi.h"
 #include "quest_file.h"
 
+#define EDITOR_FILE_BUFFER_CAPACITY 0x4097
+
 struct ACTION_MESSAGE_AREA
 {
     MESSAGE_HEAD head;
@@ -72,7 +74,7 @@ public:
     long m_mode;
     long unk_630;
     long unk_634;
-    char m_buffer[0x4097];
+    char m_buffer[EDITOR_FILE_BUFFER_CAPACITY];
     int m_used;
     dword m_building;
     int m_selectedType;

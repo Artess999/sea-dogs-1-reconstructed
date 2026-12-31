@@ -15,6 +15,9 @@
 #include "vapi.h"
 #include "service.h"
 
+#define WSPOPUP_ITEM_COUNT 16
+#define WSPOPUP_ITEM_TEXT_CAPACITY 0x400
+
 int __fastcall WSPopupFontInit(void *api2d);
 void __fastcall WSPopupFontSetMode(int mode);
 void __stdcall WSPopupFontSetScale(float sx, float sy);
@@ -90,7 +93,7 @@ public:
     long unk_178;
     long m_font;
     long m_count;
-    char m_items[16][0x400];
+    char m_items[WSPOPUP_ITEM_COUNT][WSPOPUP_ITEM_TEXT_CAPACITY];
     long unk_4184;
     long unk_4188;
     long m_countdownEnabled;

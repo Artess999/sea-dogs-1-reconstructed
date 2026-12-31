@@ -193,7 +193,7 @@ BOOL TARGET::Init(void *api)
         m_goodsCount = 0;
         while (1)
         {
-            if (m_goodsCount >= 32 || !goodsFile.FindField(m_goodsCount, "name"))
+            if (m_goodsCount >= TARGET_GOODS_TYPE_COUNT || !goodsFile.FindField(m_goodsCount, "name"))
                 break;
             const char *fileName = goodsFile.FindField(m_goodsCount, "filename");
             if (fileName)

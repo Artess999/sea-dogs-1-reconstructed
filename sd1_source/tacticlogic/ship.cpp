@@ -47,8 +47,8 @@ PLAYER::PLAYER()
 
 void PLAYER::SetTables(void *goods, void *items)
 {
-    m_goodsNames = (char (*)[32])goods;
-    m_itemNames = (char (*)[32])items;
+    m_goodsNames = (char (*)[PLAYER_GOODS_NAME_CAPACITY])goods;
+    m_itemNames = (char (*)[PLAYER_GOODS_NAME_CAPACITY])items;
 }
 
 int PLAYER::AddLink(PLAYER *other)

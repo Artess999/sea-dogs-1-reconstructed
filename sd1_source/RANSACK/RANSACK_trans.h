@@ -6,6 +6,10 @@
 #include "RANSACK_win.h"
 #include "RANSACK_uifw.h"
 
+#define RANSACK_TYPE_FORMAT_COUNT 10
+#define RANSACK_TYPE_FORMAT_CAPACITY 0x100
+#define RANSACK_ITEM_CAPACITY 32
+
 class RansackTransfer : public UI_WINDOW_BASE
 {
 public:
@@ -47,7 +51,7 @@ public:
     int m_pixelSurface;
     int unk_9684;
     int m_itemPrices[63];
-    GAME_GOODS m_items[32];
+    GAME_GOODS m_items[RANSACK_ITEM_CAPACITY];
     int m_itemCount;
     int m_weightItemCount;
     int m_selectionLocked;
@@ -61,7 +65,7 @@ public:
     char m_itemFormat[0x200];
     char m_moreItemFormat[0x200];
     byte unk_EEA8[0x100];
-    char m_typeFormats[10][0x100];
+    char m_typeFormats[RANSACK_TYPE_FORMAT_COUNT][RANSACK_TYPE_FORMAT_CAPACITY];
     UI_EDITBOX_LAYOUT m_scrollLayout;
     int unk_F9F8;
     CScrollBar *m_scrollBox;

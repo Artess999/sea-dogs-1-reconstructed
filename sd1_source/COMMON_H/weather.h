@@ -3,6 +3,10 @@
 
 #include "d_types.h"
 
+#define WEATHER_TEXTURE_COUNT 4
+#define WEATHER_TEXTURE_PATH_CAPACITY 0x100
+#define WEATHER_COMPACT_TEXTURE_CAPACITY 0x30
+
 struct WEATHER_STATE
 {
     float m_angle;
@@ -39,13 +43,13 @@ struct WEATHER_PRESET : WEATHER_STATE
     {
         struct
         {
-            char m_textureSun[0x100];
-            char m_textureMoon[0x100];
-            char m_textureSky[0x100];
-            char m_textureSea[0x100];
+            char m_textureSun[WEATHER_TEXTURE_PATH_CAPACITY];
+            char m_textureMoon[WEATHER_TEXTURE_PATH_CAPACITY];
+            char m_textureSky[WEATHER_TEXTURE_PATH_CAPACITY];
+            char m_textureSea[WEATHER_TEXTURE_PATH_CAPACITY];
         };
 
-        char m_textures[4][0x100];
+        char m_textures[WEATHER_TEXTURE_COUNT][WEATHER_TEXTURE_PATH_CAPACITY];
     };
 };
 
@@ -56,7 +60,7 @@ struct SUN_PRESET : WEATHER_PRESET
 
 struct CINEMASUN_COMPACT_STATE : WEATHER_STATE
 {
-    char m_textures[4][0x30];
+    char m_textures[WEATHER_TEXTURE_COUNT][WEATHER_COMPACT_TEXTURE_CAPACITY];
 };
 
 struct CINEMASUN_MESSAGE_SEA
@@ -66,7 +70,7 @@ struct CINEMASUN_MESSAGE_SEA
     int m_seaFrequency;
     float m_waterTransparency;
     float m_seaTile;
-    char m_textureSea[0x30];
+    char m_textureSea[WEATHER_COMPACT_TEXTURE_CAPACITY];
 };
 
 #endif

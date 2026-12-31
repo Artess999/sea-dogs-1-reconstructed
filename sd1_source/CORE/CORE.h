@@ -221,8 +221,8 @@ struct SCRIPT_ARG_SLOT
 extern SCRIPT_ARG_SLOT g_scriptArgs[16];
 extern char g_eventText[27][128];
 extern dword g_marqueStates[5];
-extern char g_goodsNames[128][32];
-extern char g_itemNames[128][32];
+extern char g_goodsNames[PLAYER_GOODS_CAPACITY][PLAYER_GOODS_NAME_CAPACITY];
+extern char g_itemNames[PLAYER_GOODS_CAPACITY][PLAYER_GOODS_NAME_CAPACITY];
 extern char ExistingFileName[256];
 extern char NewFileName[MAX_PATH];
 

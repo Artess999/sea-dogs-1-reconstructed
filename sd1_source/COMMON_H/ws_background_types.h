@@ -3,6 +3,7 @@
 
 #include <windows.h>
 #include "d_types.h"
+#include "ui_types.h"
 #include "face.h"
 #include "entity.h"
 #include "message.h"
@@ -52,7 +53,7 @@ public:
     TEXTURED_FACE m_face2[6];
     TEXTURED_FACE m_face3[6];
     long m_font;
-    char m_text[0x104];
+    char m_text[UI_WIDGET_TEXT_CAPACITY];
     long m_border;
     TEXTURED_FACE m_quad[8][6];
     float m_k;

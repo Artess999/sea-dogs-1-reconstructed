@@ -11,6 +11,8 @@
 #include "vapi.h"
 #include "quest_file.h"
 
+#define EDITOR_FILE_BUFFER_CAPACITY 0x4097
+
 struct QUEST_MESSAGE_LIST_TAIL
 {
     dword length;
@@ -83,7 +85,7 @@ public:
     RECT_F m_contentListRect;
     RECT_F m_questListRect;
     RECT_F m_recordListRect;
-    char m_buffer[0x4097];
+    char m_buffer[EDITOR_FILE_BUFFER_CAPACITY];
     int m_used;
     dword m_building;
     int m_selectedType;

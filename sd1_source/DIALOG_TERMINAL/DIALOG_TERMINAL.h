@@ -13,6 +13,12 @@
 #include "api2d.h"
 #include "vapi.h"
 
+#define DIALOG_TERMINAL_LINE_COUNT 25
+#define DIALOG_TERMINAL_LINE_TEXT_CAPACITY 0x180
+#define DIALOG_TERMINAL_LINE_RECORD_COUNT 16
+#define DIALOG_TERMINAL_MESSAGE_TEXT_CAPACITY 0x104
+#define DIALOG_TERMINAL_TEXT_CAPACITY 0x100
+
 class DT_QUAD
 {
 public:
@@ -24,7 +30,7 @@ public:
 struct DT_LINE_RECORD
 {
     int lineCount;
-    char lines[25][0x180];
+    char lines[DIALOG_TERMINAL_LINE_COUNT][DIALOG_TERMINAL_LINE_TEXT_CAPACITY];
 };
 
 struct DT_NODE
@@ -96,7 +102,7 @@ public:
     long m_fontShadow;
     dword m_charWidths[256];
     long m_fontShadowFlag;
-    DT_LINE_RECORD m_lines[16];
+    DT_LINE_RECORD m_lines[DIALOG_TERMINAL_LINE_RECORD_COUNT];
 
     VAPI *m_api;
     VAPI *m_event;
@@ -122,9 +128,9 @@ public:
     dword m_stateStatus[3];
     long m_dialogId;
     long unk_25D70;
-    char unk_25D74[0x104];
+    char unk_25D74[DIALOG_TERMINAL_MESSAGE_TEXT_CAPACITY];
     char m_dialogName[MAX_PATH];
-    char m_messageText[0x104];
+    char m_messageText[DIALOG_TERMINAL_MESSAGE_TEXT_CAPACITY];
     int m_nodeCount;
     DT_NODE m_header;
     DT_NODE m_nodes[256];
@@ -144,9 +150,9 @@ public:
     int m_fontSize;
     int m_selected;
     int m_recordId;
-    char m_fontName[0x100];
-    char m_dtPrevText[0x100];
-    char m_dtNextText[0x100];
+    char m_fontName[DIALOG_TERMINAL_TEXT_CAPACITY];
+    char m_dtPrevText[DIALOG_TERMINAL_TEXT_CAPACITY];
+    char m_dtNextText[DIALOG_TERMINAL_TEXT_CAPACITY];
     dword unk_69838;
     dword unk_6983C;
     dword unk_69840;
@@ -157,8 +163,8 @@ public:
     long m_textures[4];
     long m_buttonTexture;
     TEXTURED_FACE m_faces[12];
-    char m_bgTextureName[0x100];
-    char m_borderTextureName[0x100];
+    char m_bgTextureName[DIALOG_TERMINAL_TEXT_CAPACITY];
+    char m_borderTextureName[DIALOG_TERMINAL_TEXT_CAPACITY];
     int m_contentHeight;
     byte unk_69BEC[12];
     float m_scroll;
@@ -166,7 +172,7 @@ public:
     dword m_savedCursorMode;
 };
 
-extern char g_linkText[0x104];
+extern char g_linkText[DIALOG_TERMINAL_MESSAGE_TEXT_CAPACITY];
 extern char g_tagSeparators[4];
 
 #endif

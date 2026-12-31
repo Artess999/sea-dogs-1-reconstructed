@@ -404,7 +404,7 @@ int NAVIGATOR::UpdateModeText(int mode, int musicIndex)
             int musicSlot;
             if (mode == NAV_MODE_TEXT_MUSIC)
             {
-                for (musicSlot = 0; musicSlot < 4; ++musicSlot)
+                for (musicSlot = 0; musicSlot < NAVIGATOR_MUSIC_COUNT; ++musicSlot)
                 {
                     result = _strcmpi(currentText, m_world.m_musicNames[musicSlot]);
                     if (!result)
@@ -413,7 +413,7 @@ int NAVIGATOR::UpdateModeText(int mode, int musicIndex)
                         break;
                     }
                 }
-                if (musicSlot < 4)
+                if (musicSlot < NAVIGATOR_MUSIC_COUNT)
                     send = false;
             }
             if (send)

@@ -23,6 +23,12 @@
 #include "world_data.h"
 #include "ui_globals.h"
 
+#define TARGET_TEXT_BUFFER_COUNT 5
+#define TARGET_TEXT_BUFFER_CAPACITY 0x200
+#define TARGET_GOODS_TYPE_COUNT 32
+#define TARGET_GOODS_NAME_CAPACITY 0x40
+#define TARGET_FORMAT_TEXT_CAPACITY 0x100
+
 enum TARGET_GLASS_LEVEL
 {
     TARGET_GLASS_NONE = 0,
@@ -114,21 +120,21 @@ public:
 
     VAPI *m_api;
     SERVICE *m_service;
-    char m_textBuffers[5][0x200];
-    char m_goodsNames[32][0x40];
+    char m_textBuffers[TARGET_TEXT_BUFFER_COUNT][TARGET_TEXT_BUFFER_CAPACITY];
+    char m_goodsNames[TARGET_GOODS_TYPE_COUNT][TARGET_GOODS_NAME_CAPACITY];
     int m_goodsCount;
     long m_cameraEntityId;
     int m_scrollMax;
     float m_scroll;
-    char m_fmtFortGarrison[0x100];
-    char m_fmtFortCannons[0x100];
-    char m_fmtFortDestruct[0x100];
-    char m_fmtFortLocation[0x100];
-    char m_fmtShipSkills[0x100];
-    char m_fmtShipDamage[0x100];
-    char m_fmtShipCrew[0x100];
-    char m_fmtShipRealShip[0x100];
-    char m_fmtShipBoat[0x100];
+    char m_fmtFortGarrison[TARGET_FORMAT_TEXT_CAPACITY];
+    char m_fmtFortCannons[TARGET_FORMAT_TEXT_CAPACITY];
+    char m_fmtFortDestruct[TARGET_FORMAT_TEXT_CAPACITY];
+    char m_fmtFortLocation[TARGET_FORMAT_TEXT_CAPACITY];
+    char m_fmtShipSkills[TARGET_FORMAT_TEXT_CAPACITY];
+    char m_fmtShipDamage[TARGET_FORMAT_TEXT_CAPACITY];
+    char m_fmtShipCrew[TARGET_FORMAT_TEXT_CAPACITY];
+    char m_fmtShipRealShip[TARGET_FORMAT_TEXT_CAPACITY];
+    char m_fmtShipBoat[TARGET_FORMAT_TEXT_CAPACITY];
     LOCALIZED_PATH *m_path;
     int m_superiorIdx;
     int m_fineIdx;

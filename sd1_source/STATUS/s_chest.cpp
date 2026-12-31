@@ -298,7 +298,7 @@ void CSChest::Start()
         m_inventoryCount = 0;
         m_selectedItem = 0;
         m_inventoryItems[0] = 0;
-        for (int i = 1; i < (int)(sizeof(g_player->m_profile.m_items) / sizeof(g_player->m_profile.m_items[0])); ++i)
+        for (int i = 1; i < PLAYER_ITEM_CAPACITY; ++i)
         {
             if (g_player->m_profile.m_items[i] > 0)
             {

@@ -87,13 +87,13 @@ int PLAYER::GetGoods(const char *name)
     if (m_goodsNames)
     {
         int index = 0;
-        for (; index < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])); ++index)
+        for (; index < PLAYER_GOODS_CAPACITY; ++index)
         {
             if (!(m_goodsNames[index]))
                 return 0;
             if (!_strcmpi(name, m_goodsNames[index]))
             {
-                if (index < 0 || index >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
+                if (index < 0 || index >= PLAYER_GOODS_CAPACITY)
                     return 0;
                 return m_ship.m_goods[index];
             }
@@ -238,7 +238,7 @@ BOOL MAP::Init(void *__API)
                         g_scrollTexUp[i] = MapLoadImage(g_path->GetKey("Common", Buffer), ReturnedString);
                     }
                     memset(g_unk_10055888, 0, sizeof(g_unk_10055888));
-                    for (i = 0; i < (int)(sizeof(g_facesTex) / sizeof(g_facesTex[0])); ++i)
+                    for (i = 0; i < MAP_FACE_TEXTURE_COUNT; ++i)
                     {
                         sprintf(Buffer, "FACES\\face%d.tga", i);
                         g_facesTex[i] = MapLoadImage(Buffer, g_emptyPath2);

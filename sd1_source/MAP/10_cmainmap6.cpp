@@ -181,7 +181,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
         int nationIndex = NATION_PIRATE;
         long pattern = -1;
         int patternNum = 0;
-        for (patternLayer = 0; patternLayer < (int)(sizeof(m_patterns) / sizeof(m_patterns[0])); ++patternLayer)
+        for (patternLayer = 0; patternLayer < MAP_PATTERN_LAYER_COUNT; ++patternLayer)
         {
             if (m_patterns[patternLayer][(int)x][(int)z] != 0)
                 ++patternNum;
@@ -246,7 +246,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
         {
             int pickedIdx = rand() % patternNum;
             int layerIndex = 0;
-            for (; layerIndex < 5; ++layerIndex)
+            for (; layerIndex < MAP_PATTERN_LAYER_COUNT; ++layerIndex)
             {
                 if (m_patterns[layerIndex][(int)x][(int)z] == 0)
                     continue;

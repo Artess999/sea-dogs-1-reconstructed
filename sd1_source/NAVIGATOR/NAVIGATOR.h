@@ -70,11 +70,14 @@ enum
     NAVIGATOR_COMPASS_VERTEX_COUNT = NAVIGATOR_COMPASS_TRIANGLE_COUNT * 3
 };
 
+#define NAVIGATOR_MUSIC_COUNT 4
+#define NAVIGATOR_MUSIC_NAME_CAPACITY 0x40
+
 class NAVIGATOR_WORLD_DATA : public WORLD_DATA
 {
 public:
     char m_statusText[0x100];
-    char m_musicNames[32][0x40];
+    char m_musicNames[32][NAVIGATOR_MUSIC_NAME_CAPACITY];
     int m_targetScanTimer;
     int m_targetsUpdateTimer;
     char m_mapName[0x40];

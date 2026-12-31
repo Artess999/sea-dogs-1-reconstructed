@@ -14,6 +14,9 @@
 
 class PLAYER;
 
+#define MESSAGE_TERMINAL_TEXT_LINE_COUNT 3
+#define MESSAGE_TERMINAL_TEXT_CAPACITY 0x100
+
 class MESSAGE_TERMINAL : public Entity
 {
 public:
@@ -55,7 +58,7 @@ public:
     PANEL m_panel3;
     RECT m_mainRect;
     RECT m_extensionRect;
-    char m_textLines[3][0x100];
+    char m_textLines[MESSAGE_TERMINAL_TEXT_LINE_COUNT][MESSAGE_TERMINAL_TEXT_CAPACITY];
     long m_lineCount;
     long m_visible;
     PLAYER *m_statePlayer;

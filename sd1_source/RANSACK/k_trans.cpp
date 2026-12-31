@@ -168,7 +168,7 @@ void RansackTransfer::Create()
         m_itemCount = 0;
         int itemIndex = 0;
         char imageName[256];
-        for (; itemIndex < (int)(sizeof(m_items) / sizeof(m_items[0])); ++itemIndex)
+        for (; itemIndex < RANSACK_ITEM_CAPACITY; ++itemIndex)
         {
             const char *itemName = goodsIdf.FindField(itemIndex, "name");
             if (!itemName)
@@ -217,7 +217,7 @@ void RansackTransfer::Create()
                                                     (int)RansackTransferShopDescNotify, (int)this, m_ui2d);
         g_ransackPath->GetRectKey("Transfer", "rect_0", &m_rect0, g_uiScaleX, g_uiScaleY);
         g_ransackPath->GetRectKey("Transfer", "rect_1", &m_rect1, g_uiScaleX, g_uiScaleY);
-        for (int i = 0; i < (int)(sizeof(m_typeFormats) / sizeof(m_typeFormats[0])); ++i)
+        for (int i = 0; i < RANSACK_TYPE_FORMAT_COUNT; ++i)
         {
             sprintf(Buffer, "t_%d", i);
             g_ransackPath->GetKeyInto("Transfer", Buffer, m_typeFormats[i]);
@@ -878,8 +878,7 @@ int RansackTransfer::Update()
                 TransferShipPlayer(g_targetShip)->m_profile.m_items[0];
             TransferShipPlayer(g_targetShip)->m_profile.m_items[0] = 0;
             int first = 1;
-            for (int i = 1;
-                 i < (int)(sizeof(g_targetShip->m_profile.m_items) / sizeof(g_targetShip->m_profile.m_items[0])); ++i)
+            for (int i = 1; i < PLAYER_ITEM_CAPACITY; ++i)
             {
                 if (TransferShipPlayer(g_targetShip)->m_profile.m_items[i] != 0
                     && TransferShipPlayer(g_ownShip)->m_profile.m_items[i] <= 0)

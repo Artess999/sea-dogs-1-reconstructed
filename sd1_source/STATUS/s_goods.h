@@ -3,6 +3,10 @@
 
 #include "STATUS.h"
 
+#define STATUS_GOODS_CAPACITY 32
+#define STATUS_GOODS_TEMPLATE_COUNT 10
+#define STATUS_GOODS_TEMPLATE_CAPACITY 0x100
+
 struct STATUS_GOODS_ENTRY : public GAME_GOODS
 {
     int unk_288;
@@ -61,8 +65,8 @@ public:
     int m_selectedIndex;
     int m_sampleSpriteId;
     int m_pixelSurface;
-    int m_goodIndexList[32];
-    STATUS_GOODS_ENTRY m_goods[32];
+    int m_goodIndexList[STATUS_GOODS_CAPACITY];
+    STATUS_GOODS_ENTRY m_goods[STATUS_GOODS_CAPACITY];
     int m_goodCount;
     int m_goodVisibleCount;
     int m_selectLockFlag;
@@ -70,7 +74,7 @@ public:
     int unk_149B8;
     int unk_149BC;
     int unk_149C0;
-    char m_templates[10][0x100];
+    char m_templates[STATUS_GOODS_TEMPLATE_COUNT][STATUS_GOODS_TEMPLATE_CAPACITY];
     int m_redrawGoods;
     byte m_scrollData[0x54];
     CScroll *m_scroll;

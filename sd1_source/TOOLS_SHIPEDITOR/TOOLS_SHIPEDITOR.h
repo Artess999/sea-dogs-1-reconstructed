@@ -21,6 +21,9 @@
 #include "ui_globals.h"
 #include "math_constants.h"
 
+#define SHIPEDITOR_NATION_COUNT 16
+#define SHIPEDITOR_NATION_NAME_CAPACITY 0x40
+
 inline const char *WORLD_DATA::GetField(int recordIndex, const char *name)
 {
     strcpy(m_scratch, g_strZero);
@@ -90,7 +93,7 @@ public:
     int m_nationCount;
     dword unk_1F4;
     int m_selectedShipIndex;
-    char m_nations[16][0x40];
+    char m_nations[SHIPEDITOR_NATION_COUNT][SHIPEDITOR_NATION_NAME_CAPACITY];
     SHIP_EDITOR_GOOD m_goods[256];
     int m_goodsCount;
     byte m_pad28E00[0x18];
@@ -99,8 +102,8 @@ public:
 extern int g_eventOwner;
 extern SHIP_EDITOR_WORLD_DATA g_world;
 extern PLAYER g_shipEditorState;
-extern char g_goods[128][32];
-extern char g_items[128][32];
+extern char g_goods[PLAYER_GOODS_CAPACITY][PLAYER_GOODS_NAME_CAPACITY];
+extern char g_items[PLAYER_GOODS_CAPACITY][PLAYER_GOODS_NAME_CAPACITY];
 extern char g_emptyText1[4];
 extern char g_emptyText2[16];
 

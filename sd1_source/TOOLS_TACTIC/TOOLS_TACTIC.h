@@ -21,6 +21,12 @@
 #include "math_constants.h"
 
 #define TACTIC_SHIP_COUNT_PER_SIDE 8
+#define TACTIC_SHIP_COUNT 16
+#define TACTIC_SHIP_NAME_CAPACITY 0x40
+#define TACTIC_SAVE_SHIP_NAME_CAPACITY 0x100
+#define TACTIC_FORT_COUNT 64
+#define TACTIC_NATION_CAPACITY 16
+#define TACTIC_NATION_NAME_CAPACITY 0x40
 
 struct TACTIC_FORT
 {
@@ -52,8 +58,8 @@ struct TACTIC_SAVE_BLOCK
     dword rain;
     dword tornado;
     dword lensflare;
-    char ourNames[8][0x40];
-    char enemyNames[8][0x40];
+    char ourNames[TACTIC_SHIP_COUNT_PER_SIDE][TACTIC_SHIP_NAME_CAPACITY];
+    char enemyNames[TACTIC_SHIP_COUNT_PER_SIDE][TACTIC_SHIP_NAME_CAPACITY];
 };
 
 class TACTIC : public Entity, public ENTITY_BASE_FIELDS
@@ -81,8 +87,8 @@ public:
     TEXTURED_FACE m_extraFaces[192];
     TEXTURED_FACE m_screen[192];
     TACTIC_SAVE_BLOCK m_save;
-    char m_ourShipNames[8][0x100];
-    char m_enemyShipNames[8][0x100];
+    char m_ourShipNames[TACTIC_SHIP_COUNT_PER_SIDE][TACTIC_SAVE_SHIP_NAME_CAPACITY];
+    char m_enemyShipNames[TACTIC_SHIP_COUNT_PER_SIDE][TACTIC_SAVE_SHIP_NAME_CAPACITY];
     dword m_taskId;
     VAPI *m_taskApi;
     dword unk_5DE4;
@@ -134,8 +140,8 @@ public:
     int m_nationCount;
     int m_selectedShipIndex;
     char m_selectedName[0x100];
-    TACTIC_FORT m_forts[64];
-    char m_nations[16][0x40];
+    TACTIC_FORT m_forts[TACTIC_FORT_COUNT];
+    char m_nations[TACTIC_NATION_CAPACITY][TACTIC_NATION_NAME_CAPACITY];
     char m_tacticName[MAX_PATH];
     byte unk_85A8[0x14];
 };

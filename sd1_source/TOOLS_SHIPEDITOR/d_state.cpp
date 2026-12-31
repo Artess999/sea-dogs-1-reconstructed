@@ -7,8 +7,8 @@ VAPI *g_api;
 VAPI *g_extraApi;
 SHIP_EDITOR_WORLD_DATA g_world;
 PLAYER g_shipEditorState;
-char g_goods[128][32];
-char g_items[128][32];
+char g_goods[PLAYER_GOODS_CAPACITY][PLAYER_GOODS_NAME_CAPACITY];
+char g_items[PLAYER_GOODS_CAPACITY][PLAYER_GOODS_NAME_CAPACITY];
 char g_emptyText1[4];
 char g_emptyText2[16];
 
@@ -57,8 +57,8 @@ PLAYER::PLAYER()
 
 void PLAYER::SetTables(void *goods, void *items)
 {
-    m_goodsNames = (char (*)[32])goods;
-    m_itemNames = (char (*)[32])items;
+    m_goodsNames = (char (*)[PLAYER_GOODS_NAME_CAPACITY])goods;
+    m_itemNames = (char (*)[PLAYER_GOODS_NAME_CAPACITY])items;
 }
 
 int PLAYER::GetGoodsCount(const char *name)
@@ -67,13 +67,13 @@ int PLAYER::GetGoodsCount(const char *name)
         return 0;
 
     int itemIndex = 0;
-    while (itemIndex < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
+    while (itemIndex < PLAYER_GOODS_CAPACITY)
     {
         if (!(m_goodsNames[itemIndex]))
             return 0;
         if (_strcmpi(name, m_goodsNames[itemIndex]) == 0)
         {
-            if (itemIndex >= 0 && itemIndex < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
+            if (itemIndex >= 0 && itemIndex < PLAYER_GOODS_CAPACITY)
                 return m_ship.m_goods[itemIndex];
             return 0;
         }
@@ -88,13 +88,13 @@ int PLAYER::AddGoodsCount(const char *name, int delta)
         return 0;
 
     int itemIndex = 0;
-    while (itemIndex < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
+    while (itemIndex < PLAYER_GOODS_CAPACITY)
     {
         if (!(m_goodsNames[itemIndex]))
             return 0;
         if (_strcmpi(name, m_goodsNames[itemIndex]) == 0)
         {
-            if (itemIndex >= 0 && itemIndex < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
+            if (itemIndex >= 0 && itemIndex < PLAYER_GOODS_CAPACITY)
             {
                 m_ship.m_goods[itemIndex] += delta;
                 if (m_profile.m_items[itemIndex] < 0)

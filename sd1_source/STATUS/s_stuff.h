@@ -3,6 +3,17 @@
 
 #include "STATUS.h"
 
+#define STATUS_REPUTATION_COUNT 7
+#define STATUS_REPUTATION_TEXT_CAPACITY 0x80
+#define STATUS_SKILL_COUNT 9
+#define STATUS_SKILL_TEXT_CAPACITY 0x200
+#define STATUS_SKILL_ORDER_CAPACITY 0x40
+#define STATUS_OFFICER_COUNT 6
+#define STATUS_OFFICER_TEXT_CAPACITY 0x200
+#define STATUS_OFFICER_NAME_CAPACITY 0x80
+#define STATUS_COORDINATE_PAIR_CAPACITY 2
+#define STATUS_IMAGE_STATE_COUNT 2
+
 enum STATUS_CREW_MODE
 {
     STATUS_CREW_MODE_NONE = 0,
@@ -61,16 +72,16 @@ public:
     CEdit *m_editOfficerDesc;
     CEdit *m_editCrewHireOnTavern;
     byte pad_EA54[0x48];
-    int m_skillAddPos[2];
-    int m_skillDelPos[2];
-    char m_reputationText[7][0x80];
-    char m_skillText[9][0x200];
-    char m_skillName[9][0x200];
-    char m_officerText[6][0x200];
-    char m_officerName[6][0x80];
+    int m_skillAddPos[STATUS_COORDINATE_PAIR_CAPACITY];
+    int m_skillDelPos[STATUS_COORDINATE_PAIR_CAPACITY];
+    char m_reputationText[STATUS_REPUTATION_COUNT][STATUS_REPUTATION_TEXT_CAPACITY];
+    char m_skillText[STATUS_SKILL_COUNT][STATUS_SKILL_TEXT_CAPACITY];
+    char m_skillName[STATUS_SKILL_COUNT][STATUS_SKILL_TEXT_CAPACITY];
+    char m_officerText[STATUS_OFFICER_COUNT][STATUS_OFFICER_TEXT_CAPACITY];
+    char m_officerName[STATUS_OFFICER_COUNT][STATUS_OFFICER_NAME_CAPACITY];
     int m_lastSkillDesc;
     int m_lastOfficerDesc;
-    int m_officerOrder[6];
+    int m_officerOrder[STATUS_OFFICER_COUNT];
     int m_reputationTextCount;
     int m_crewAmount;
     int m_crewValue;
@@ -80,7 +91,7 @@ public:
     char m_textCrewFire[0x200];
     char m_textCrewPrice[0x200];
     UI_2D *m_wrapper;
-    RECT m_officerRowRects[6];
+    RECT m_officerRowRects[STATUS_OFFICER_COUNT];
     int m_selectedOfficer;
     STATUS_LABEL_DESC m_labelOfficerName;
     STATUS_LABEL_DESC m_labelOfficerType;
@@ -90,23 +101,23 @@ public:
     STATUS_LABEL_DESC m_labelOfficerGold;
     STATUS_LABEL_DESC m_labelOfficerGoldNum;
     STATUS_LABEL_DESC m_labelOfficerSkill;
-    int m_officerImages[6][2];
+    int m_officerImages[STATUS_OFFICER_COUNT][STATUS_IMAGE_STATE_COUNT];
     int m_officerDrawEnd;
     int m_officerDrawStart;
     STATUS_LABEL_DESC m_labelSkillName;
     STATUS_LABEL_DESC m_labelSkillPoints;
     byte pad_13884[8];
-    int m_skillDxDy[2];
-    int m_skillStartPos[2];
-    int m_skillEStartPos[2];
-    int m_skillBStartPos[2];
+    int m_skillDxDy[STATUS_COORDINATE_PAIR_CAPACITY];
+    int m_skillStartPos[STATUS_COORDINATE_PAIR_CAPACITY];
+    int m_skillEStartPos[STATUS_COORDINATE_PAIR_CAPACITY];
+    int m_skillBStartPos[STATUS_COORDINATE_PAIR_CAPACITY];
     RECT m_whiteRect;
     RECT m_skillsRect;
-    RECT m_skillRowRects[9];
-    char m_skillOrder[9][0x40];
+    RECT m_skillRowRects[STATUS_SKILL_COUNT];
+    char m_skillOrder[STATUS_SKILL_COUNT][STATUS_SKILL_ORDER_CAPACITY];
     int m_skillOrderCount;
     int m_selectedSkill;
-    int m_skillImages[9][2];
+    int m_skillImages[STATUS_SKILL_COUNT][STATUS_IMAGE_STATE_COUNT];
     int m_skillFirst;
     int m_skillDrawStart;
     int m_skillDrawEnd;

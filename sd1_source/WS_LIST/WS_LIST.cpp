@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <string.h>
+#include "ui_types.h"
 #include "WS_LIST.h"
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
@@ -688,7 +689,7 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_TEXT:
         {
-            char text[0x104];
+            char text[UI_WIDGET_TEXT_CAPACITY];
             long length = (long)cursor.PeekWord();
             cursor.SkipWords(1);
             if (length >= (long)sizeof(text))

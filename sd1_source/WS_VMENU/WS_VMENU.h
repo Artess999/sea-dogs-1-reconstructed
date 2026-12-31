@@ -9,6 +9,9 @@
 #include "vapi.h"
 #include "service.h"
 
+#define WS_SELECTION_ITEM_COUNT 64
+#define WS_SELECTION_TEXT_CAPACITY 0x40
+
 class WS_VMENU : public Entity
 {
 public:
@@ -31,8 +34,8 @@ public:
     long m_fontDim;
     long m_count;
     long m_current;
-    byte m_data[64][0x40];
-    RECT_F m_pos[64];
+    byte m_data[WS_SELECTION_ITEM_COUNT][WS_SELECTION_TEXT_CAPACITY];
+    RECT_F m_pos[WS_SELECTION_ITEM_COUNT];
     RECT_F m_area;
     RECT_F m_clip;
     float m_rowHeight;

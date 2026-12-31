@@ -20,6 +20,8 @@
 #include "math_constants.h"
 
 #define TACTIC_SHIP_COUNT_PER_SIDE 8
+#define TACTIC_SHIP_COUNT 16
+#define TACTIC_SHIP_NAME_CAPACITY 0x40
 
 struct TACTIC_RESULT_MESSAGE
 {
@@ -32,8 +34,8 @@ struct TACTIC_RESULT_MESSAGE
     byte unk_138[8];
     dword m_winCondition;
     byte unk_144[0x0C];
-    char m_shipNamesA[8][0x40];
-    char m_shipNamesB[8][0x40];
+    char m_shipNamesA[TACTIC_SHIP_COUNT_PER_SIDE][TACTIC_SHIP_NAME_CAPACITY];
+    char m_shipNamesB[TACTIC_SHIP_COUNT_PER_SIDE][TACTIC_SHIP_NAME_CAPACITY];
 };
 
 struct TACTIC_START_TASK_MESSAGE
@@ -104,9 +106,9 @@ int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float 
 
 extern dword g_resultOwner;
 extern PLAYER g_staticShip;
-extern char g_goods[128][32];
-extern char g_items[128][32];
-extern PLAYER *g_allShips[16];
+extern char g_goods[PLAYER_GOODS_CAPACITY][PLAYER_GOODS_NAME_CAPACITY];
+extern char g_items[PLAYER_GOODS_CAPACITY][PLAYER_GOODS_NAME_CAPACITY];
+extern PLAYER *g_allShips[TACTIC_SHIP_COUNT];
 extern char g_buffer[0x100];
 extern VAPI *g_toolsApi;
 extern dword g_resultShown;

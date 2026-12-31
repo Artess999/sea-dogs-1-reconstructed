@@ -44,7 +44,8 @@ PLAYER::PLAYER()
     m_slotBlock.m_slot = -1;
 }
 
-char (*PLAYER::SetTables(char (*goodsTable)[32], char (*specialTable)[32]))[32]
+char (*PLAYER::SetTables(char (*goodsTable)[PLAYER_GOODS_NAME_CAPACITY],
+                         char (*specialTable)[PLAYER_GOODS_NAME_CAPACITY])) [PLAYER_GOODS_NAME_CAPACITY]
 {
     m_goodsNames = goodsTable;
     m_itemNames = specialTable;
@@ -68,13 +69,13 @@ int PLAYER::AddGood(const char *name, int goodsCount)
     if (m_goodsNames)
     {
         int itemIndex = 0;
-        while (itemIndex < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
+        while (itemIndex < PLAYER_GOODS_CAPACITY)
         {
             if (!(m_goodsNames[itemIndex]))
                 return 0;
             if (_strcmpi(name, m_goodsNames[itemIndex]) == 0)
             {
-                if (itemIndex < 0 || itemIndex >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
+                if (itemIndex < 0 || itemIndex >= PLAYER_GOODS_CAPACITY)
                     return 0;
                 m_ship.m_goods[itemIndex] += goodsCount;
                 if (m_profile.m_items[itemIndex] < 0)
@@ -92,13 +93,13 @@ int PLAYER::RemoveGood(const char *name, int goodsCount)
     if (!m_goodsNames)
         return 0;
     int itemIndex = 0;
-    while (itemIndex < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
+    while (itemIndex < PLAYER_GOODS_CAPACITY)
     {
         if (!(m_goodsNames[itemIndex]))
             return 0;
         if (_strcmpi(name, m_goodsNames[itemIndex]) == 0)
         {
-            if (itemIndex < 0 || itemIndex >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
+            if (itemIndex < 0 || itemIndex >= PLAYER_GOODS_CAPACITY)
                 return 0;
             int available = m_ship.m_goods[itemIndex];
             if (available >= goodsCount)
@@ -119,13 +120,13 @@ int PLAYER::AddSpecial(const char *name, int specialCount)
     if (!m_itemNames)
         return 0;
     int itemIndex = 0;
-    while (itemIndex < (int)(sizeof(m_profile.m_items) / sizeof(m_profile.m_items[0])))
+    while (itemIndex < PLAYER_ITEM_CAPACITY)
     {
         if (!(m_itemNames[itemIndex]))
             return 0;
         if (_strcmpi(name, m_itemNames[itemIndex]) == 0)
         {
-            if (itemIndex < 0 || itemIndex >= (int)(sizeof(m_profile.m_items) / sizeof(m_profile.m_items[0])))
+            if (itemIndex < 0 || itemIndex >= PLAYER_ITEM_CAPACITY)
                 return 0;
             m_profile.m_items[itemIndex] += specialCount;
             if (m_profile.m_items[itemIndex] < 0)

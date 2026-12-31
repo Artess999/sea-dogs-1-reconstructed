@@ -40,7 +40,7 @@ void CLogBook::SetCurrentQuest(long q)
 
 void CSStuff::GetSkills(long code, long *our_points, long *officer_points)
 {
-    if ((int)code < 0 || code >= 9)
+    if ((int)code < 0 || code >= STATUS_SKILL_COUNT)
         return;
     if (our_points)
         *our_points = g_player->m_block.m_stats[code];

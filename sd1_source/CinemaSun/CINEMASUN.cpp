@@ -119,7 +119,7 @@ long CINEMASUN::ProcessMessage(LPBYTE pData)
 
                 memset(current, 0, sizeof(*current));
                 memcpy(current, state, sizeof(CINEMASUN_COMPACT_STATE));
-                for (int textureIndex = 0; textureIndex < 4; ++textureIndex)
+                for (int textureIndex = 0; textureIndex < WEATHER_TEXTURE_COUNT; ++textureIndex)
                     memcpy(m_current.m_textures[textureIndex], state->m_textures[textureIndex],
                            sizeof(state->m_textures[textureIndex]));
 
@@ -284,8 +284,7 @@ void CINEMASUN::LoadWeatherIni()
 
     for (int presetSlot = 0; presetSlot < (int)(sizeof(m_presets) / sizeof(m_presets[0])); ++presetSlot)
     {
-        for (int textureIndex = 0;
-             textureIndex < (int)(sizeof(m_presets[0].m_textures) / sizeof(m_presets[0].m_textures[0])); ++textureIndex)
+        for (int textureIndex = 0; textureIndex < WEATHER_TEXTURE_COUNT; ++textureIndex)
             strcpy(m_presets[presetSlot].m_textures[textureIndex], g_defaultTexture);
     }
 

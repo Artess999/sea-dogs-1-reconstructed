@@ -35,11 +35,11 @@ BOOL CHARACTER_EDITOR::Init(void *api)
     m_page = -1;
     m_timer = 5000;
     long i;
-    for (i = 0; i < (int)(sizeof(m_labelHandles) / sizeof(m_labelHandles[0])); ++i)
+    for (i = 0; i < CHARACTER_EDITOR_FIELD_COUNT; ++i)
         m_labelHandles[i] = -1;
-    for (i = 0; i < (int)(sizeof(m_valueHandles) / sizeof(m_valueHandles[0])); ++i)
+    for (i = 0; i < CHARACTER_EDITOR_FIELD_COUNT; ++i)
         m_valueHandles[i] = -1;
-    for (i = 0; i < (int)(sizeof(m_buttonHandles) / sizeof(m_buttonHandles[0])); ++i)
+    for (i = 0; i < CHARACTER_EDITOR_FIELD_COUNT; ++i)
         m_buttonHandles[i] = -1;
     memset(m_values, 0, sizeof(m_values));
     strcpy(m_name, "none");
@@ -326,7 +326,7 @@ int CHARACTER_EDITOR::BuildFields(int update)
         }
     }
 
-    for (int i = 0; i < (int)(sizeof(m_labelHandles) / sizeof(m_labelHandles[0])); ++i)
+    for (int i = 0; i < CHARACTER_EDITOR_FIELD_COUNT; ++i)
     {
         if (m_labelHandles[i] > 0)
             m_api->DeleteEntity(m_labelHandles[i]);
@@ -428,7 +428,7 @@ dword CHARACTER_EDITOR::DestroyControls()
         m_api->DeleteEntity(oldModel);
     m_model = -1;
 
-    for (int i = 0; i < (int)(sizeof(m_labelHandles) / sizeof(m_labelHandles[0])); ++i)
+    for (int i = 0; i < CHARACTER_EDITOR_FIELD_COUNT; ++i)
     {
         if (m_labelHandles[i] > 0)
             m_api->DeleteEntity(m_labelHandles[i]);
@@ -585,7 +585,7 @@ dword CHARACTER_EDITOR::SaveCharacter()
 {
     IDF idf;
 
-    for (int i = 0; i < (int)(sizeof(m_valueHandles) / sizeof(m_valueHandles[0])); ++i)
+    for (int i = 0; i < CHARACTER_EDITOR_FIELD_COUNT; ++i)
     {
         if (m_valueHandles[i] > 0)
         {

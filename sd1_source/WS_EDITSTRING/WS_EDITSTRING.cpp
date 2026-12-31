@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <string.h>
+#include "ui_types.h"
 #include "WS_EDITSTRING.h"
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
@@ -177,7 +178,7 @@ void WS_EDITSTRING::Layout()
 
 long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
 {
-    char eventText[0x104];
+    char eventText[UI_WIDGET_TEXT_CAPACITY];
 
     if (!pData)
         return -1;

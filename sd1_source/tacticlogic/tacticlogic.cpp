@@ -13,15 +13,15 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 TACTICLOGIC::~TACTICLOGIC()
 {
     int i;
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < TACTIC_SHIP_COUNT_PER_SIDE; i++)
     {
         if (g_allShips[i])
             delete g_allShips[i];
     }
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < TACTIC_SHIP_COUNT_PER_SIDE; i++)
     {
-        if (g_allShips[8 + i])
-            delete g_allShips[8 + i];
+        if (g_allShips[TACTIC_SHIP_COUNT_PER_SIDE + i])
+            delete g_allShips[TACTIC_SHIP_COUNT_PER_SIDE + i];
     }
 }
 
@@ -127,7 +127,7 @@ int TACTICLOGIC::ShowResult(int index)
         CreateEditControl(512, 480.0f, 150.0f, 200.0f, 28.0f, "Enemy", 0);
 
         int i;
-        for (i = 0; i < 8; i++)
+        for (i = 0; i < TACTIC_SHIP_COUNT_PER_SIDE; i++)
         {
             PLAYER *ship = g_allShips[i];
             if (ship)
@@ -139,9 +139,9 @@ int TACTICLOGIC::ShowResult(int index)
                     ++playerLosses;
             }
         }
-        for (i = 0; i < 8; i++)
+        for (i = 0; i < TACTIC_SHIP_COUNT_PER_SIDE; i++)
         {
-            PLAYER *ship = g_allShips[8 + i];
+            PLAYER *ship = g_allShips[TACTIC_SHIP_COUNT_PER_SIDE + i];
             if (ship)
             {
                 enemyDamage += ship->m_ship.m_hullMax - ship->m_ship.m_hullCur;
@@ -203,7 +203,7 @@ long TACTICLOGIC::Execute(dword delta)
         int noEnemyShips = 1;
         int i;
 
-        for (i = 0; i < 8; i++)
+        for (i = 0; i < TACTIC_SHIP_COUNT_PER_SIDE; i++)
         {
             if (g_allShips[i] && !((byte)g_allShips[i]->m_state & 1))
             {
@@ -215,16 +215,17 @@ long TACTICLOGIC::Execute(dword delta)
                 g_allShips[i]->m_profile.m_nodeHandle = -1;
             }
         }
-        for (i = 0; i < 8; i++)
+        for (i = 0; i < TACTIC_SHIP_COUNT_PER_SIDE; i++)
         {
-            if (g_allShips[8 + i] && !((byte)g_allShips[8 + i]->m_state & 1))
+            if (g_allShips[TACTIC_SHIP_COUNT_PER_SIDE + i]
+                && !((byte)g_allShips[TACTIC_SHIP_COUNT_PER_SIDE + i]->m_state & 1))
             {
-                if (g_allShips[8 + i]->m_profile.m_nodeHandle > 0)
+                if (g_allShips[TACTIC_SHIP_COUNT_PER_SIDE + i]->m_profile.m_nodeHandle > 0)
                 {
-                    g_api->ExecuteChain((dword)g_allShips[8 + i]->m_profile.m_nodeHandle);
-                    g_api->DeleteEntity((dword)g_allShips[8 + i]->m_profile.m_nodeHandle);
+                    g_api->ExecuteChain((dword)g_allShips[TACTIC_SHIP_COUNT_PER_SIDE + i]->m_profile.m_nodeHandle);
+                    g_api->DeleteEntity((dword)g_allShips[TACTIC_SHIP_COUNT_PER_SIDE + i]->m_profile.m_nodeHandle);
                 }
-                g_allShips[8 + i]->m_profile.m_nodeHandle = -1;
+                g_allShips[TACTIC_SHIP_COUNT_PER_SIDE + i]->m_profile.m_nodeHandle = -1;
             }
         }
 
@@ -245,14 +246,15 @@ long TACTICLOGIC::Execute(dword delta)
             }
         }
 
-        for (i = 0; i < 8; i++)
+        for (i = 0; i < TACTIC_SHIP_COUNT_PER_SIDE; i++)
         {
             if (g_allShips[i] && ((byte)g_allShips[i]->m_state & 2))
                 noPlayerShips = 0;
         }
-        for (i = 0; i < 8; i++)
+        for (i = 0; i < TACTIC_SHIP_COUNT_PER_SIDE; i++)
         {
-            if (g_allShips[8 + i] && ((byte)g_allShips[8 + i]->m_state & 2))
+            if (g_allShips[TACTIC_SHIP_COUNT_PER_SIDE + i]
+                && ((byte)g_allShips[TACTIC_SHIP_COUNT_PER_SIDE + i]->m_state & 2))
                 noEnemyShips = 0;
         }
 
@@ -446,7 +448,7 @@ int TACTICLOGIC::LoadShips()
 {
     char Buffer[256];
     int i;
-    char (*shipName)[sizeof(m_result.m_shipNamesA[0])];
+    char (*shipName)[TACTIC_SHIP_NAME_CAPACITY];
     char *cannonballs;
     int playerLoaded;
     PLAYER **shipSlot;
@@ -496,14 +498,14 @@ int TACTICLOGIC::LoadShips()
         }
         ++shipName;
         ++i;
-    } while (i < 8);
+    } while (i < TACTIC_SHIP_COUNT_PER_SIDE);
     if (playerLoaded > 0)
         g_allShips[0]->m_children[0] = g_allShips[0];
 
     i = 0;
-    shipSlot = g_allShips + 8;
+    shipSlot = g_allShips + TACTIC_SHIP_COUNT_PER_SIDE;
     shipName = &m_result.m_shipNamesB[0];
-    for (; i < 8; i++)
+    for (; i < TACTIC_SHIP_COUNT_PER_SIDE; i++)
     {
         if (strlen(*shipName))
         {

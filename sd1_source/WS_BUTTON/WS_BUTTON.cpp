@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "face.h"
+#include "ui_types.h"
 #include <string.h>
 #include "WS_BUTTON.h"
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
@@ -313,7 +314,7 @@ long WS_BUTTON::ProcessMessage(LPBYTE pData)
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
     MESSAGE_PAYLOAD_CURSOR cursor;
     cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
-    char text[0x104];
+    char text[UI_WIDGET_TEXT_CAPACITY];
 
     switch (msg.type)
     {

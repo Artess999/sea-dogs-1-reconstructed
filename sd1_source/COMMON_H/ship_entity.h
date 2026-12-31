@@ -7,6 +7,9 @@
 #include "game_entity.h"
 #include "idf_reader.h"
 
+#define SHIP_GOODS_COUNT 128
+#define SHIP_GOODS_NAME_CAPACITY 128
+
 class PLAYER;
 class LOCALIZED_PATH;
 class VAPI;
@@ -88,7 +91,7 @@ public:
     char m_textDestroy[0x100];
     char m_textExp[0x100];
     char m_textCritical[0x100];
-    char m_goodsNames[128][128];
+    char m_goodsNames[SHIP_GOODS_COUNT][SHIP_GOODS_NAME_CAPACITY];
     float m_stormStrength;
     float m_stormRemaining;
     int m_waypointCount;

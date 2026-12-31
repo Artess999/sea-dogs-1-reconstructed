@@ -24,7 +24,8 @@ PLAYER::PLAYER()
     m_slotBlock.m_slot = -1;
 }
 
-void PLAYER::SetNameTables(char (*goodsNames)[32], char (*itemNames)[32])
+void PLAYER::SetNameTables(char (*goodsNames)[PLAYER_GOODS_NAME_CAPACITY],
+                           char (*itemNames)[PLAYER_GOODS_NAME_CAPACITY])
 {
     m_goodsNames = goodsNames;
     m_itemNames = itemNames;
@@ -35,13 +36,13 @@ int PLAYER::GetGoods(const char *name)
     if (m_goodsNames)
     {
         int index = 0;
-        for (; index < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])); ++index)
+        for (; index < PLAYER_GOODS_CAPACITY; ++index)
         {
             if (!(m_goodsNames[index]))
                 return 0;
             if (!_strcmpi(name, m_goodsNames[index]))
             {
-                if (index < 0 || index >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
+                if (index < 0 || index >= PLAYER_GOODS_CAPACITY)
                     return 0;
                 return m_ship.m_goods[index];
             }
@@ -55,13 +56,13 @@ int PLAYER::AddGoods(const char *name, int amount)
     if (m_goodsNames)
     {
         int index = 0;
-        for (; index < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])); ++index)
+        for (; index < PLAYER_GOODS_CAPACITY; ++index)
         {
             if (!(m_goodsNames[index]))
                 return 0;
             if (!_strcmpi(name, m_goodsNames[index]))
             {
-                if (index < 0 || index >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
+                if (index < 0 || index >= PLAYER_GOODS_CAPACITY)
                     return 0;
                 m_ship.m_goods[index] += amount;
                 if (m_profile.m_items[index] < 0)
@@ -78,13 +79,13 @@ int PLAYER::GetItem(const char *name)
     if (m_itemNames)
     {
         int index = 0;
-        for (; index < (int)(sizeof(m_profile.m_items) / sizeof(m_profile.m_items[0])); ++index)
+        for (; index < PLAYER_ITEM_CAPACITY; ++index)
         {
             if (!(m_itemNames[index]))
                 return 0;
             if (!_strcmpi(name, m_itemNames[index]))
             {
-                if (index < 0 || index >= (int)(sizeof(m_profile.m_items) / sizeof(m_profile.m_items[0])))
+                if (index < 0 || index >= PLAYER_ITEM_CAPACITY)
                     return 0;
                 return m_profile.m_items[index];
             }
@@ -98,13 +99,13 @@ int PLAYER::AddItem(const char *name, int amount)
     if (m_itemNames)
     {
         int index = 0;
-        for (; index < (int)(sizeof(m_profile.m_items) / sizeof(m_profile.m_items[0])); ++index)
+        for (; index < PLAYER_ITEM_CAPACITY; ++index)
         {
             if (!(m_itemNames[index]))
                 return 0;
             if (!_strcmpi(name, m_itemNames[index]))
             {
-                if (index < 0 || index >= (int)(sizeof(m_profile.m_items) / sizeof(m_profile.m_items[0])))
+                if (index < 0 || index >= PLAYER_ITEM_CAPACITY)
                     return 0;
                 m_profile.m_items[index] += amount;
                 if (m_profile.m_items[index] < 0)
@@ -121,13 +122,13 @@ int PLAYER::TakeItem(const char *name, int amount)
     if (m_itemNames)
     {
         int index = 0;
-        for (; index < (int)(sizeof(m_profile.m_items) / sizeof(m_profile.m_items[0])); ++index)
+        for (; index < PLAYER_ITEM_CAPACITY; ++index)
         {
             if (!(m_itemNames[index]))
                 return 0;
             if (!_strcmpi(name, m_itemNames[index]))
             {
-                if (index < 0 || index >= (int)(sizeof(m_profile.m_items) / sizeof(m_profile.m_items[0])))
+                if (index < 0 || index >= PLAYER_ITEM_CAPACITY)
                     return 0;
                 int result = m_profile.m_items[index];
                 if (result >= amount)

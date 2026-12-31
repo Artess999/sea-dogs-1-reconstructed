@@ -13,13 +13,13 @@ int PLAYER::GetItemCount(const char *name)
 {
     if (m_goodsNames)
     {
-        for (int i = 0; i < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])); ++i)
+        for (int i = 0; i < PLAYER_GOODS_CAPACITY; ++i)
         {
             if (!(m_goodsNames[i]))
                 return 0;
             if (!_strcmpi(name, m_goodsNames[i]))
             {
-                if (i < 0 || i >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
+                if (i < 0 || i >= PLAYER_GOODS_CAPACITY)
                     return 0;
                 return m_ship.m_goods[i];
             }

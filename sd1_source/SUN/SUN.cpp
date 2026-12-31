@@ -359,8 +359,7 @@ void SUN::LoadWeatherIni()
 
     for (int presetIndex = 0; presetIndex < (int)(sizeof(m_presets) / sizeof(m_presets[0])); ++presetIndex)
     {
-        for (int textureIndex = 0;
-             textureIndex < (int)(sizeof(m_presets[0].m_textures) / sizeof(m_presets[0].m_textures[0])); ++textureIndex)
+        for (int textureIndex = 0; textureIndex < WEATHER_TEXTURE_COUNT; ++textureIndex)
             strcpy(m_presets[presetIndex].m_textures[textureIndex], g_defaultTexture);
     }
 

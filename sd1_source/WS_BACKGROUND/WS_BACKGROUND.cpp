@@ -274,8 +274,8 @@ long WS_BACKGROUND::ProcessMessage(LPBYTE pData)
             long length = (long)cursor.PeekWord();
             cursor.SkipWords(1);
 
-            if (length >= (long)sizeof(m_text))
-                length = (long)sizeof(m_text) - 1;
+            if (length >= UI_WIDGET_TEXT_CAPACITY)
+                length = UI_WIDGET_TEXT_CAPACITY - 1;
 
             memset(m_text, 0, sizeof(m_text));
             memcpy(m_text, cursor.PeekText(), length);

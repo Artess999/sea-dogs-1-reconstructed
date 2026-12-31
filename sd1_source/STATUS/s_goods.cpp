@@ -128,7 +128,7 @@ void CSGoods::Init()
         idf.Open("RESOURCE\\WORLDS\\goods.idf");
         m_goodCount = 0;
         int goodIndex = 0;
-        while (goodIndex < (int)(sizeof(m_goods) / sizeof(m_goods[0])) && idf.FindField(goodIndex, "name"))
+        while (goodIndex < STATUS_GOODS_CAPACITY && idf.FindField(goodIndex, "name"))
         {
             const char *filename = idf.FindField(goodIndex, "filename");
             sprintf(Buffer, "RESOURCE\\TEXTS\\%s\\GOODS\\GOODS\\%s.txt", g_localeInfo->language, filename);
@@ -151,7 +151,7 @@ void CSGoods::Init()
         m_goodCount = goodIndex;
 
         int visible = 0;
-        for (int goodSlot = 0; goodSlot < (int)(sizeof(m_goodIndexList) / sizeof(m_goodIndexList[0])); ++goodSlot)
+        for (int goodSlot = 0; goodSlot < STATUS_GOODS_CAPACITY; ++goodSlot)
         {
             if (g_player->m_ship.m_goods[goodSlot] > 0)
                 m_goodIndexList[visible++] = goodSlot;
@@ -173,8 +173,7 @@ void CSGoods::Init()
         g_path->GetRectWithText("SGoods", "rect_1", &m_rect1, 0);
         STATUS_ScaleRect(&m_rect1);
 
-        for (int templateIndex = 0; templateIndex < (int)(sizeof(m_templates) / sizeof(m_templates[0]));
-             ++templateIndex)
+        for (int templateIndex = 0; templateIndex < STATUS_GOODS_TEMPLATE_COUNT; ++templateIndex)
         {
             sprintf(Buffer, "t_%dGoods", templateIndex);
             g_path->ResolveHashString(m_templates[templateIndex], Buffer);
@@ -222,7 +221,7 @@ void CSGoods::Start()
 
         int visible = 0;
         m_pendingAmount = 0;
-        for (int goodSlot = 0; goodSlot < (int)(sizeof(m_goodIndexList) / sizeof(m_goodIndexList[0])); ++goodSlot)
+        for (int goodSlot = 0; goodSlot < STATUS_GOODS_CAPACITY; ++goodSlot)
         {
             if (g_player->m_ship.m_goods[goodSlot] > 0)
                 m_goodIndexList[visible++] = goodSlot;

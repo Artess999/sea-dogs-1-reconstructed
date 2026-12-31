@@ -131,8 +131,7 @@ void CSStuff::Init()
         STATUS_CreateLabel("SStuff", "s_OfficerSkill", m_backgroundSurface, &m_labelOfficerSkill, 0, 0, 1, 0);
 
         memset(m_officerText, 0, sizeof(m_officerText));
-        for (int officerIndex = 0; officerIndex < (int)(sizeof(m_officerText) / sizeof(m_officerText[0]));
-             ++officerIndex)
+        for (int officerIndex = 0; officerIndex < STATUS_OFFICER_COUNT; ++officerIndex)
         {
             unsigned int index = (unsigned int)officerIndex;
             sprintf(buffer, "GOODS\\OFFICERS\\%s1.tga", g_data->m_officers[index].m_filename);
@@ -185,7 +184,7 @@ void CSStuff::Init()
 
         m_selectedSkill = 0;
         memset(m_skillText, 0, sizeof(m_skillText));
-        for (int skillIndex = 0; skillIndex < (int)(sizeof(m_skillText) / sizeof(m_skillText[0])); ++skillIndex)
+        for (int skillIndex = 0; skillIndex < STATUS_SKILL_COUNT; ++skillIndex)
         {
             sprintf(buffer, "GOODS\\SKILLS\\%s1.tga", g_data->m_skills[skillIndex].m_name);
             m_skillImages[skillIndex][0] = LoadCachedImage(buffer, g_skillSelectedPrefix);
@@ -403,7 +402,7 @@ void CSStuff::DrawOfficers()
     m_officerDrawStart = m_officerFirst;
     int start = m_officerFirst;
     char buffer[256];
-    while (start < (int)(sizeof(m_officerOrder) / sizeof(m_officerOrder[0])))
+    while (start < STATUS_OFFICER_COUNT)
     {
         int slot;
         PLAYER *officer;
@@ -412,7 +411,7 @@ void CSStuff::DrawOfficers()
         int skillLineHeight;
         int skillIndex;
         int *statPtr;
-        char (*skillName)[sizeof(m_skillName[0])];
+        char (*skillName)[STATUS_SKILL_TEXT_CAPACITY];
         slot = m_officerOrder[start];
         officer = g_player->m_slotBlock.m_slots[slot];
         blockHeight = 0;
@@ -483,7 +482,7 @@ void CSStuff::DrawOfficers()
                 ++skillIndex;
                 ++statPtr;
                 ++skillName;
-            } while (skillIndex < 9);
+            } while (skillIndex < STATUS_SKILL_COUNT);
         }
 
         if (start == m_selectedOfficer && m_lastOfficerDesc != m_selectedOfficer)
@@ -499,14 +498,14 @@ void CSStuff::DrawOfficers()
         if (totalHeight + rowHeight >= m_officerRect.bottom - m_officerRect.top)
         {
             m_officerDrawEnd = start + 1;
-            if (start == 5)
+            if (start == STATUS_OFFICER_COUNT - 1)
                 ((CButton *)m_buttons[16].m_control)->SetEnabledState(0);
             break;
         }
-        if (start == 5)
+        if (start == STATUS_OFFICER_COUNT - 1)
         {
             ((CButton *)m_buttons[16].m_control)->SetEnabledState(0);
-            m_officerDrawEnd = 6;
+            m_officerDrawEnd = STATUS_OFFICER_COUNT;
         }
         ++start;
     }

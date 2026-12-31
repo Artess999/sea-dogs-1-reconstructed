@@ -285,13 +285,13 @@ int PLAYER::TakeGoods(const char *name, int goodsCount)
     if (m_goodsNames)
     {
         int index = 0;
-        for (; index < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])); ++index)
+        for (; index < PLAYER_GOODS_CAPACITY; ++index)
         {
             if (!(m_goodsNames[index]))
                 return 0;
             if (!_strcmpi(name, m_goodsNames[index]))
             {
-                if (index < 0 || index >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
+                if (index < 0 || index >= PLAYER_GOODS_CAPACITY)
                     return 0;
                 int have = m_ship.m_goods[index];
                 if (have >= goodsCount)

@@ -41,7 +41,7 @@ void CMainMap::Init()
         }
         MapLoadLayoutRect("MainMap", "ramka0", -1, 0, 0, m_backgroundSurface, &frameRect);
 
-        for (curIdx = 0; curIdx < (int)(sizeof(g_cursorRects) / sizeof(g_cursorRects[0])); ++curIdx)
+        for (curIdx = 0; curIdx < MAP_CURSOR_COUNT; ++curIdx)
         {
             sprintf(textLine, "%s%d.tga", g_path->GetKey("MainMap", "cursors"), curIdx);
             g_cursorTex[curIdx + 1] = MapLoadImage(textLine, ReturnedString);

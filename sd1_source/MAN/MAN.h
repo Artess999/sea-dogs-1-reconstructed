@@ -19,6 +19,9 @@
 #include "service.h"
 #include "sound_api.h"
 
+#define MAN_SOUND_SLOT_COUNT 12
+#define MAN_SOUND_NAME_CAPACITY 0x50
+
 enum MAN_CONTROL_GROUP
 {
     MAN_CONTROL_GROUP_MAN = 1
@@ -209,7 +212,7 @@ public:
     dword m_idleTime;
     byte pad_22F08[0x14];
     char m_soundName[0x50];
-    char m_sndNames[12][0x50];
+    char m_sndNames[MAN_SOUND_SLOT_COUNT][MAN_SOUND_NAME_CAPACITY];
     dword m_collisionBlocked;
     float m_lastLookDelta;
     KEY_TABLE *m_controls;

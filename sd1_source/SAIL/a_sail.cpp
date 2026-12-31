@@ -41,13 +41,11 @@ int PLAYER::GetGoods(const char *name)
 {
     if (m_goodsNames)
     {
-        for (int itemIndex = 0;
-             itemIndex < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])) && m_goodsNames[itemIndex];
-             ++itemIndex)
+        for (int itemIndex = 0; itemIndex < PLAYER_GOODS_CAPACITY && m_goodsNames[itemIndex]; ++itemIndex)
         {
             if (_strcmpi(name, m_goodsNames[itemIndex]) == 0)
             {
-                if (itemIndex < 0 || itemIndex >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
+                if (itemIndex < 0 || itemIndex >= PLAYER_GOODS_CAPACITY)
                     return 0;
                 return m_ship.m_goods[itemIndex];
             }
@@ -60,13 +58,11 @@ int PLAYER::ConsumeItem(const char *name, int itemCount)
 {
     if (m_goodsNames)
     {
-        for (int itemIndex = 0;
-             itemIndex < (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])) && m_goodsNames[itemIndex];
-             ++itemIndex)
+        for (int itemIndex = 0; itemIndex < PLAYER_GOODS_CAPACITY && m_goodsNames[itemIndex]; ++itemIndex)
         {
             if (_strcmpi(name, m_goodsNames[itemIndex]) == 0)
             {
-                if (itemIndex < 0 || itemIndex >= (int)(sizeof(m_ship.m_goods) / sizeof(m_ship.m_goods[0])))
+                if (itemIndex < 0 || itemIndex >= PLAYER_GOODS_CAPACITY)
                     return 0;
                 int stock = m_ship.m_goods[itemIndex];
                 if (stock >= itemCount)

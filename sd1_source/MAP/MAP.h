@@ -32,6 +32,14 @@
 
 #include "ui_2d.h"
 
+#define MAP_REPAIR_TEXT_COUNT 6
+#define MAP_REPAIR_TEXT_CAPACITY 0x100
+#define MAP_PATTERN_LAYER_COUNT 5
+#define MAP_PATTERN_WIDTH 20
+#define MAP_PATTERN_HEIGHT 15
+#define MAP_CURSOR_COUNT 8
+#define MAP_FACE_TEXTURE_COUNT 27
+
 struct MAP_EDITBOX_LAYOUT
 {
     int unk_00;
@@ -191,10 +199,10 @@ public:
     int unk_321EC;
     MAP_MESSAGE_ENTRY m_messages[64];
     int m_messageCount;
-    char m_repairText[6][0x100];
+    char m_repairText[MAP_REPAIR_TEXT_COUNT][MAP_REPAIR_TEXT_CAPACITY];
     int m_patternWidth;
     int m_patternHeight;
-    int m_patterns[5][20][15];
+    int m_patterns[MAP_PATTERN_LAYER_COUNT][MAP_PATTERN_WIDTH][MAP_PATTERN_HEIGHT];
     int m_patternIsland[32][32];
     MAP_PATTERN_INFO m_patternInfo[64];
     int m_patternCount2;
@@ -311,11 +319,11 @@ extern int g_cursorTex[9];
 extern char g_emptyDirs[6][4];
 extern char g_emptyDescription[4];
 extern char g_emptyMessage[4];
-extern RECT g_cursorRects[8];
+extern RECT g_cursorRects[MAP_CURSOR_COUNT];
 extern byte g_unk_10055818[0x70];
 extern int g_unk_10055888[0x55];
 extern char g_emptyPath2[4];
-extern int g_facesTex[27];
+extern int g_facesTex[MAP_FACE_TEXTURE_COUNT];
 extern RECT g_screenRect2;
 extern RECT g_messageEditRect;
 extern int g_flagCounts[4];

@@ -14,6 +14,10 @@
 #include "quest_file.h"
 #include "game_date.h"
 
+#define CHARACTER_EDITOR_FIELD_COUNT 21
+#define CHARACTER_EDITOR_FIELD_TEXT_CAPACITY 0x104
+#define CHARACTER_EDITOR_TEXT_CAPACITY 0x104
+
 class CHARACTER_EDITOR : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
@@ -43,10 +47,10 @@ public:
     long m_hmenu;
     long m_charList;
     long m_model;
-    long m_labelHandles[21];
-    long m_valueHandles[21];
-    long m_buttonHandles[21];
-    char m_values[21][0x104];
+    long m_labelHandles[CHARACTER_EDITOR_FIELD_COUNT];
+    long m_valueHandles[CHARACTER_EDITOR_FIELD_COUNT];
+    long m_buttonHandles[CHARACTER_EDITOR_FIELD_COUNT];
+    char m_values[CHARACTER_EDITOR_FIELD_COUNT][CHARACTER_EDITOR_FIELD_TEXT_CAPACITY];
     long m_rightList;
     long m_bg;
     long m_page;

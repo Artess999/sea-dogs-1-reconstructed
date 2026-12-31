@@ -646,24 +646,24 @@ BOOL CMainMap::isEnemy(long nation1, long nation2)
 
 BOOL CMainMap::GetWar(long exist_layer, long x, long y, long first_nation, long near_island, long *nation)
 {
-    int patterns[5];
+    int patterns[MAP_PATTERN_LAYER_COUNT];
     long localPattern;
     int layerCount;
     try
     {
         int layerIndex;
         int matchCount = 0;
-        int layers[5];
-        int nations[5];
+        int layers[MAP_PATTERN_LAYER_COUNT];
+        int nations[MAP_PATTERN_LAYER_COUNT];
         layerCount = 0;
-        for (layerIndex = 0; layerIndex < (int)(sizeof(m_patterns) / sizeof(m_patterns[0])); ++layerIndex)
+        for (layerIndex = 0; layerIndex < MAP_PATTERN_LAYER_COUNT; ++layerIndex)
         {
             if (m_patterns[layerIndex][x][y] != 0)
                 ++layerCount;
         }
         if (layerCount <= 1)
             return 0;
-        for (layerIndex = 0; layerIndex < (int)(sizeof(m_patterns) / sizeof(m_patterns[0])); ++layerIndex)
+        for (layerIndex = 0; layerIndex < MAP_PATTERN_LAYER_COUNT; ++layerIndex)
         {
             if (m_patterns[layerIndex][x][y] != 0 && m_patterns[layerIndex][x][y] != exist_layer)
             {

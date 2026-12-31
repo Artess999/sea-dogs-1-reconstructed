@@ -4,6 +4,8 @@
 #include <windows.h>
 #include "d_types.h"
 
+#define UI_WIDGET_TEXT_CAPACITY 0x104
+
 typedef void(__fastcall *UI_NOTIFY)(void *sender, dword user);
 
 struct TEXT_LINE

@@ -186,13 +186,13 @@ void CMainMap::UpdateIslandsLayer()
         {
             if (m_islands[island].mapCell < 0)
                 continue;
-            cellRow = m_islands[island].mapCell / 20;
-            mapCol = m_islands[island].mapCell - cellRow * 20;
+            cellRow = m_islands[island].mapCell / MAP_PATTERN_WIDTH;
+            mapCol = m_islands[island].mapCell - cellRow * MAP_PATTERN_WIDTH;
             for (rowLoop = cellRow - halfRowSpan; rowLoop <= cellRow + halfRowSpan; ++rowLoop)
             {
                 for (col = mapCol - halfWidth; col <= mapCol + halfWidth; ++col)
                 {
-                    if (col < 0 || col >= 20 || rowLoop < 0 || rowLoop >= 15)
+                    if (col < 0 || col >= MAP_PATTERN_WIDTH || rowLoop < 0 || rowLoop >= MAP_PATTERN_HEIGHT)
                         continue;
                     pattern = (m_islands[island].nation < 0)
                                   ? 0
@@ -250,12 +250,12 @@ void CMainMap::LoadPatterns()
         for (mapIndex = 0; mapIndex < 4; ++mapIndex)
         {
             sprintf(groupText, "Pattern%s", g_worldData.m_nations[mapIndex].m_name);
-            for (rowIdx = 0; rowIdx < 15; ++rowIdx)
+            for (rowIdx = 0; rowIdx < MAP_PATTERN_HEIGHT; ++rowIdx)
             {
                 sprintf(key, "map%d", rowIdx);
                 path->GetKey(groupText, key, rowBuffer);
                 cursor = rowBuffer;
-                for (colNum = 0; colNum < 20; ++colNum)
+                for (colNum = 0; colNum < MAP_PATTERN_WIDTH; ++colNum)
                 {
                     cursor = MapSplitToken(cursor, token, ",");
                     if (strlen(token))

@@ -177,8 +177,8 @@ long WS_VCHECK::ProcessMessage(LPBYTE pData)
 {
     long size[2];
     MESSAGE_HEAD head;
-    char text[0x104];
-    dword list[64];
+    char text[UI_WIDGET_TEXT_CAPACITY];
+    dword list[WS_SELECTION_ITEM_COUNT];
 
     if (!pData)
         return -1;
@@ -274,7 +274,7 @@ long WS_VCHECK::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_STRING:
         {
-            if (m_count >= (int)(sizeof(m_data) / sizeof(m_data[0])))
+            if (m_count >= WS_SELECTION_ITEM_COUNT)
                 return 0;
 
             long length = (long)cursor.PeekWord();
@@ -282,8 +282,8 @@ long WS_VCHECK::ProcessMessage(LPBYTE pData)
 
             memset(&m_data[m_count], 0, sizeof(m_data[m_count]));
 
-            if (length >= (long)sizeof(m_data[0]))
-                length = (long)sizeof(m_data[0]) - 1;
+            if (length >= WS_SELECTION_TEXT_CAPACITY)
+                length = WS_SELECTION_TEXT_CAPACITY - 1;
 
             memcpy(&m_data[m_count], cursor.PeekText(), length);
 

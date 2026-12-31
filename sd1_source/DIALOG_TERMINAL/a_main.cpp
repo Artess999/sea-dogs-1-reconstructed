@@ -17,7 +17,7 @@ char g_tagSeparators[4] = {'\n', '\r', ' ', '\t'};
 LOCALIZED_PATH *g_path = 0;
 char g_dialogPath[MAX_PATH];
 char g_emptyStrings[16];
-char g_linkText[0x104];
+char g_linkText[DIALOG_TERMINAL_MESSAGE_TEXT_CAPACITY];
 
 static __inline void InitFace(TEXTURED_FACE *face, dword color, float x, float y, float u, float v, float a, float b,
                               dword back)

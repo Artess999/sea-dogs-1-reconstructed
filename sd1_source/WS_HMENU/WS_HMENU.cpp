@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <string.h>
+#include "ui_types.h"
 #include "WS_HMENU.h"
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
@@ -213,7 +214,7 @@ long WS_HMENU::ProcessMessage(LPBYTE pData)
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
     MESSAGE_PAYLOAD_CURSOR cursor;
     cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
-    char text[0x104];
+    char text[UI_WIDGET_TEXT_CAPACITY];
 
     switch (msg.type)
     {

@@ -106,7 +106,7 @@ BOOL SHIP::Init(void *apiPtr)
         if (idf.Open("resource\\worlds\\goods.idf"))
         {
             char pathBuffer[MAX_PATH];
-            for (int goodsIndex = 0; goodsIndex < (int)(sizeof(m_goodsNames) / sizeof(m_goodsNames[0])); ++goodsIndex)
+            for (int goodsIndex = 0; goodsIndex < SHIP_GOODS_COUNT; ++goodsIndex)
             {
                 const char *goodsName = idf.FindField(goodsIndex, "FileName");
                 if (!goodsName)
@@ -360,9 +360,7 @@ int SHIP::AdvancedExecute(dword dtime)
                         {
                             idf.Open("resource\\worlds\\goods.idf");
                             opened = true;
-                            for (int goodsTypeIndex = 0; goodsTypeIndex < (int)(sizeof(player->m_ship.m_goods)
-                                                                                / sizeof(player->m_ship.m_goods[0]));
-                                 ++goodsTypeIndex)
+                            for (int goodsTypeIndex = 0; goodsTypeIndex < PLAYER_GOODS_CAPACITY; ++goodsTypeIndex)
                             {
                                 const char *fieldName = idf.FindField(goodsTypeIndex, "name");
                                 if (!fieldName)

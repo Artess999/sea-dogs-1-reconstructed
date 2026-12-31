@@ -366,13 +366,13 @@ long WSPOPUP::ProcessMessage(LPBYTE pData)
             return 0;
 
         case MSG_ENGINE_SET_PARAMETER:
-            if (m_count < 16)
+            if (m_count < WSPOPUP_ITEM_COUNT)
             {
                 long textLength = (long)messageCursor.PeekWord();
                 messageCursor.SkipWords(1);
                 memset(m_items[m_count], 0, sizeof(m_items[m_count]));
-                if (textLength >= (long)sizeof(m_items[m_count]))
-                    textLength = (long)sizeof(m_items[m_count]) - 1;
+                if (textLength >= WSPOPUP_ITEM_TEXT_CAPACITY)
+                    textLength = WSPOPUP_ITEM_TEXT_CAPACITY - 1;
                 memcpy(m_items[m_count], messageCursor.PeekBytes(), (size_t)textLength);
                 ++m_count;
             }

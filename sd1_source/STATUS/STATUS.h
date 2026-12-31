@@ -44,6 +44,9 @@ class STATUS;
 #include "ui_controls.h"
 #include "ui_globals.h"
 
+#define STATUS_MARQUE_COUNT NATION_COUNT
+#define STATUS_TEXT_CAPACITY 0x100
+
 class CScroll : public CControl
 {
 public:
@@ -166,7 +169,7 @@ public:
     static void __fastcall ButtonCallback(CButton *b, char *Temp);
     static void __fastcall EditHelpCallback(CEdit *e, char *Temp);
 
-    char m_marqueText[5][0x100];
+    char m_marqueText[STATUS_MARQUE_COUNT][STATUS_TEXT_CAPACITY];
     STATUS_LABEL_DESC m_labels[4];
     STATUS_ITEM_DESC m_buttons[16];
     STATUS_ITEM_DESC m_titles[64];

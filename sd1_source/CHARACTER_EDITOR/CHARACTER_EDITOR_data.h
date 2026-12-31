@@ -4,11 +4,11 @@
 #include "player_types.h"
 
 extern char *g_menuStrings[3];
-extern char *g_fieldLabels[21];
-extern byte g_fieldFlags[21];
+extern char *g_fieldLabels[CHARACTER_EDITOR_FIELD_COUNT];
+extern byte g_fieldFlags[CHARACTER_EDITOR_FIELD_COUNT];
 extern char *g_ranks[7];
 extern char *g_months[12];
-extern char g_textBuffer[0x104];
+extern char g_textBuffer[CHARACTER_EDITOR_TEXT_CAPACITY];
 extern PLAYER g_characterData;
 
 #endif

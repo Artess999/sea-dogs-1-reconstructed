@@ -18,6 +18,9 @@
 #include "service.h"
 #include "sound_api.h"
 
+#define ZOMBI_SOUND_SLOT_COUNT 12
+#define ZOMBI_SOUND_NAME_CAPACITY 0x50
+
 union ZOMBI_VALUE
 {
     dword w;
@@ -191,7 +194,7 @@ public:
     dword m_speechHandle;
     char m_soundName[0x50];
     char m_soundFileName[0x50];
-    char m_sndNames[12][0x50];
+    char m_sndNames[ZOMBI_SOUND_SLOT_COUNT][ZOMBI_SOUND_NAME_CAPACITY];
     dword m_noIdleSound;
     dword m_collisionTimer;
     dword m_stepRemainder;

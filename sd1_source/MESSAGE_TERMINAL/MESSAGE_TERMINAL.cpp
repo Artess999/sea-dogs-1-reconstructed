@@ -276,7 +276,7 @@ long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
             m_api->SetCurrentFontPage(m_font);
             m_api->SetFontColor(0xFF, 0xFF, 0xC8);
 
-            for (j = 0; j < 3; ++j)
+            for (j = 0; j < MESSAGE_TERMINAL_TEXT_LINE_COUNT; ++j)
             {
                 m_api->DrawCurrentPageText((dword)x, (long)rectF.top, m_textLines[j]);
 
@@ -362,17 +362,17 @@ long MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)
         MESSAGE_PAYLOAD_STRING *payload = (MESSAGE_PAYLOAD_STRING *)&((MESSAGE_CURSOR *)pMData)->payload.word.word0;
         char *text = payload->text;
 
-        if (m_lineCount < 3)
+        if (m_lineCount < MESSAGE_TERMINAL_TEXT_LINE_COUNT)
         {
             strcpy(m_textLines[m_lineCount], text);
             ++m_lineCount;
         }
         else
         {
-            for (long i = 0; i < 2; ++i)
+            for (long i = 0; i < MESSAGE_TERMINAL_TEXT_LINE_COUNT - 1; ++i)
                 strcpy(m_textLines[i], m_textLines[i + 1]);
 
-            strcpy(m_textLines[2], text);
+            strcpy(m_textLines[MESSAGE_TERMINAL_TEXT_LINE_COUNT - 1], text);
         }
 
         m_textHeight = 0;

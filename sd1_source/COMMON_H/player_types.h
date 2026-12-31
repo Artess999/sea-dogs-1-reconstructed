@@ -6,6 +6,10 @@
 #include "game_date.h"
 #include "game_codes.h"
 
+#define PLAYER_GOODS_CAPACITY 128
+#define PLAYER_ITEM_CAPACITY 128
+#define PLAYER_GOODS_NAME_CAPACITY 32
+
 class PLAYER;
 
 enum PLAYER_LOCATION_TYPE
@@ -39,7 +43,7 @@ struct PLAYER_PROFILE
     int m_nation;
     int m_rankNum;
     int m_experience;
-    int m_items[128];
+    int m_items[PLAYER_ITEM_CAPACITY];
     int m_relation;
     int m_reputation;
     int m_originalNation;
@@ -94,7 +98,7 @@ struct PLAYER_SHIP
 
     int m_weaponIndex;
     byte m_pad_558[8];
-    int m_goods[128];
+    int m_goods[PLAYER_GOODS_CAPACITY];
     byte m_unk_760_head[0x20];
     int m_hullDamage[16];
     int m_shipClass;
@@ -166,7 +170,7 @@ public:
     int TakeGoods(const char *name, int goodsCount);
     void ApplyDamage(int amount, int type);
     int UpdateExperienceFor(int delta, PLAYER *other, int extra);
-    void SetNameTables(char (*goodsNames)[32], char (*itemNames)[32]);
+    void SetNameTables(char (*goodsNames)[PLAYER_GOODS_NAME_CAPACITY], char (*itemNames)[PLAYER_GOODS_NAME_CAPACITY]);
     int GetGoods(const char *name);
     int AddGoods(const char *name, int amount);
     int GetItem(const char *name);
@@ -198,7 +202,8 @@ public:
     int GetGoodsCount(const char *name);
     int AddGoodsCount(const char *name, int delta);
     void SetTables(void *goods, void *items);
-    char (*SetTables(char (*goodsTable)[32], char (*specialTable)[32]))[32];
+    char (*SetTables(char (*goodsTable)[PLAYER_GOODS_NAME_CAPACITY],
+                     char (*specialTable)[PLAYER_GOODS_NAME_CAPACITY]))[PLAYER_GOODS_NAME_CAPACITY];
     BOOL SetName(const char *name);
     int AddGood(const char *name, int goodsCount);
     int RemoveGood(const char *name, int goodsCount);
@@ -249,8 +254,8 @@ public:
     PLAYER_RIG_DATA m_rig;
     PLAYER_BLOCK m_block;
     PLAYER_SLOT_BLOCK m_slotBlock;
-    char (*m_goodsNames)[32];
-    char (*m_itemNames)[32];
+    char (*m_goodsNames)[PLAYER_GOODS_NAME_CAPACITY];
+    char (*m_itemNames)[PLAYER_GOODS_NAME_CAPACITY];
 };
 
 struct PLAYER_SAVE
