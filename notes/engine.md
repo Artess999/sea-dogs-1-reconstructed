@@ -2926,10 +2926,10 @@ inline `__asm` blocks in four ENGINE bodies.
 - `GEOMETRY::LoadFile` (`0x40ecd0`, 5176 bytes) is closed at **100.00%**
   matching with 0 diff. The method uses per-file `/Od /Oi`; the source
   reconstructs the cache scan, resource load, material/submesh parsing,
-  duplicate-mesh copy/reflection, index decompression, skin-angle
+  duplicate-mesh copy/reflection, index decompression, animation-key angle
   normalization, and exception handlers.
-- The mesh count guard
-  `if (geomFileHeader.m_meshCount <= 0) { __asm { int 3 } }` reproduces the
+- The material count guard
+  `if (geomFileHeader.m_materialCount <= 0) { __asm { int 3 } }` reproduces the
   reference `cmp [ebp-0x38], 0; jg +1; int 3`. The inline asm block was
   explicitly approved by the user on 2026-12-26.
 - Verification: `reccmp --nolib` GEOMETRY::LoadFile **100.00%** (0 diff),
@@ -3879,14 +3879,14 @@ Reccmp --nolib: Accuracy **98.98%**, Progress **98.98%**, Implemented **545/545*
   `group->KeyframeAt(frame)`/`GetKeyframes() + frame` remains a residue (frame
   0x5c -> 0x64, 1.0 -> 0.550186).
 - A29 `GEOMETRY::LoadFile` (`g05_geom.cpp`): added typed cursor boundary helpers
-  (`GeomSubmeshFromSlot`, `GeomSubmeshAfterVertices/Indices/Skins/Bytes`,
-  `GeomSubmeshByteSpan`, `GeomPartFromSubmesh`, `GeomIndexWords`,
+  (`GeomSubmeshFromSlot`, `GeomSubmeshAfterVertices/Indices/AnimationKeys/Bytes`,
+  `GeomSubmeshByteSpan`, `GeomLodFromSubmesh`, `GeomIndexWords`,
   `GeomIndexWordsAfterVertices`, `GeomIndexTrianglesAfterVertices`,
-  `GeomSkinsAfterIndices`) and removed the manual casts from `LoadFile`; layout probe
-  (VC6): `sizeof(ENGINE_GEOM_SUBMESH)=148`, `sizeof(ENGINE_GEOM_PART)=16`,
-  `offsetof(ENGINE_GEOM_PART,m_submeshes)=12`, `sizeof(GeometryVertex)=40`,
-  `sizeof(ENGINE_GEOM_INDEX_TRIANGLE)=6`, `sizeof(ENGINE_GEOM_SKIN)=28`,
-  `offsetof(ENGINE_GEOM_SKIN,m_angles)=12`. A stateful `GeometryBlobCursor` class
+  `GeomAnimationKeysAfterIndices`) and removed the manual casts from `LoadFile`; layout probe
+  (VC6): `sizeof(ENGINE_GEOM_SUBMESH)=148`, `sizeof(ENGINE_GEOM_LOD)=16`,
+  `offsetof(ENGINE_GEOM_LOD,m_submeshes)=12`, `sizeof(GeometryVertex)=40`,
+  `sizeof(ENGINE_GEOM_INDEX_TRIANGLE)=6`, `sizeof(ENGINE_GEOM_ANIMATION_KEY)=28`,
+  `offsetof(ENGINE_GEOM_ANIMATION_KEY,m_rot)=12`. A stateful `GeometryBlobCursor` class
   dropped LoadFile 1.0 -> 0.608838 (pointer local -> byte cursor changed register
   allocation); rewrapped as the inline typed helpers above to keep 1.0. The packed-byte
   index expansion still reads bytes from `word *indicesPtr` via the format boundary
@@ -3894,9 +3894,9 @@ Reccmp --nolib: Accuracy **98.98%**, Progress **98.98%**, Implemented **545/545*
   1.0 -> 0.925361 and was reverted (left as packed-index format boundary).
   `GeomSubmeshFromSlot(ENGINE_GEOM_SUBMESH **slot)` is a packed-layout boundary name:
   the argument is the address of the one-past-end slot of the pointer table inside the
-  flexible `ENGINE_GEOM_PART` allocation, and the helper reinterprets that byte address
+  flexible `ENGINE_GEOM_LOD` allocation, and the helper reinterprets that byte address
   as the first submesh blob (not a real submesh pointer); its offset is bit-identical to
-  the old cast (`offsetof(ENGINE_GEOM_PART,m_submeshes)=12`).
+  the old cast (`offsetof(ENGINE_GEOM_LOD,m_submeshes)=12`).
 - Build: ENGINE analysis rebuilt with SD1_TC=rtm; reccmp --nolib all rows unchanged
   vs baseline-batchH. ENGINE_SERVER_TYPES.h dependents rebuilt too
   (ACTION_EDITOR, ADDRESS_MAKER, Boarding, CHARACTER_EDITOR, DIALOG_EDITOR,
@@ -3909,7 +3909,7 @@ Reccmp --nolib: Accuracy **98.98%**, Progress **98.98%**, Implemented **545/545*
 
 - Changed source files: `a_idf.cpp`, `b_small_classes.cpp`, `g01_server.cpp`, `g02_server.cpp`, `g03_sound.cpp`, `g03_texture.cpp`, `g04_ini.cpp`, `g04_render.cpp`, `g05_bfont.cpp`, `g05_font.cpp`, `g05_gdi.cpp`, `g05_geom.cpp`, `g06_layer.cpp`, `g07_parse.cpp`, `g08_d3d.cpp`, `g08_fontcache.cpp`, `g09_layer.cpp`, `g09_layer.h`, `g10_light.cpp`, `g10_render_cache.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
-- I4/I5: ENGINE capacity/loop `sizeof` replacements and geometry blob sizes (`offsetof(ENGINE_GEOM_PART, m_submeshes)`, `sizeof(ENGINE_GEOM_SUBMESH)`, submesh pointer) verified with zero row changes vs baseline.
+- I4/I5: ENGINE capacity/loop `sizeof` replacements and geometry blob sizes (`offsetof(ENGINE_GEOM_LOD, m_submeshes)`, `sizeof(ENGINE_GEOM_SUBMESH)`, submesh pointer) verified with zero row changes vs baseline.
 
 ## Batch I review fixes (2026-12-31)
 
@@ -3943,3 +3943,10 @@ Reccmp --nolib: Accuracy **98.98%**, Progress **98.98%**, Implemented **545/545*
 - Touched files: `ENGINE_SERVER_TYPES.h`, `b_small_classes.cpp`, `g01_globals.cpp`, `g01_types.h`, `g03_texture.cpp`, `g04_common.h`, `g04_ini.cpp`, `g04_render.cpp`, `g05_bfont.cpp`, `g05_font.cpp`, `g05_gdi.cpp`, `g06_interfaces.h`, `g06_layer.cpp`, `g07_geometry.h`, `g08_collision.cpp`, `g08_d3d.cpp`, `g08_geometry.h`, `g09_layer.h`, `g10_layer.cpp`, `g10_render3d.h`.
 - `ENGINE_SERVER_TYPES.h` introduces engine capacity constants as macros (an enum block perturbed `ACTION_EDITOR::BuildQuests` register tie-break) and uses them in `m_lineStarts`, `m_pages`, `m_records`, `m_meshes`, `m_sectors`, `m_textureSlots`, `m_textures`, `m_globalParams`, `m_sprites`/flags/heights/widths; `g_layerList`, `g_gammaRamp`, `g_screenSaveBuffer`, `LAYER::m_chain`, collision node stack and `g04_render` sprite/texture bounds use the same capacities. `COLLISION_HIT_CAPACITY` remains the K1 enumerator, `COLLISION_SECTOR_CAPACITY` is separate.
 - `g04_ini`, `g05_gdi`, `g05_font`, `g03_texture`, `g05_bfont`, `b_small_classes` and `g10_layer` loop bounds use `sizeof` array counts or the named layer-chain capacity.
+
+## Format naming
+
+- CFF geometry header: `ENGINE_GEOM_FILEHDR::m_materialCount` is the number of material/texture subrecords (`ENGINE_GEOM_MATERIAL` + `ENGINE_GEOM_SUBRECORD` arrays; fan `MaterialCount`), not a mesh count. `ENGINE_GEOM_FILEHDR::m_lodCount` and `ENGINE_GEOM_RECORD::m_lodCount` count LOD models (`ENGINE_GEOM_RECORD::m_lods[]`, `ENGINE_GEOM_LOD`; fan `LOD`), with the per-LOD header local `lodHeaderPair[0]` holding the submesh count. `m_animIndex`, `GetAnimIndex` and `SetAnimIndex` keep their existing API names and select the active LOD index.
+- CFF animation records: `ENGINE_GEOM_ANIMATION_KEY` is the 28-byte per-submesh key (`m_posX/m_posY/m_posZ`, `m_rot`, `m_frame`; fan `ANIMATIONS {TRANSLATION,ROTATION,Frame}`), not skin/bone data. `ENGINE_GEOM_SUBMESH::m_animationKeyCount`, `ENGINE_GEOM_SUBHDR::m_animationKeyCount` and `ENGINE_GEOM_LOD::m_maxAnimationKeyCount` are animation-key counts/capacities. `COMMON_H/g04_track.h` `GeometryKeyframe::m_frame` is the key's frame/time field.
+- CFF mesh tag: `ENGINE_GEOM_SUBMESH::m_name` and `ENGINE_GEOM_SUBHDR::m_name` are the 4-byte mesh name/tag (`Name[4]`, fan `name`), copied into `GeometryGroup::m_name` by `LoadFile`.
+- TF header: `ENGINE_TEXTURE_FILE_HEADER::m_maskCount` is the 8th header byte, the palette mask count (`MaskCount` in the fan format). The engine does not read it; format/width/height/mips handling is unchanged.

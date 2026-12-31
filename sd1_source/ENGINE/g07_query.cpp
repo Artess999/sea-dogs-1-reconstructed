@@ -194,7 +194,7 @@ char GEOMETRY::TraceMeshTriangles(const float *start, const float *end, int mode
     CVECTOR fromV1;
     CVECTOR edge3Cross;
 
-    for (groupIndex = 0; groupIndex < ((GeometryModelData *)m_records[model].m_parts[0])->m_groupCount; ++groupIndex)
+    for (groupIndex = 0; groupIndex < ((GeometryModelData *)m_records[model].m_lods[0])->m_groupCount; ++groupIndex)
     {
         group = GetTrack((void **)&vertices, (void **)&indices, model, groupIndex);
         for (triangleIndex = 0; triangleIndex < (int)group->m_triangleCount; ++triangleIndex)
@@ -463,7 +463,7 @@ float GEOMETRY::TraceModel(int model, const float *start, const float *end, dwor
                 if (useCache)
                 {
                     int cacheIndex = geometryObject->m_geometry.m_cacheIndex;
-                    GeometryModelData *modelData = (GeometryModelData *)m_records[cacheIndex].m_parts[0];
+                    GeometryModelData *modelData = (GeometryModelData *)m_records[cacheIndex].m_lods[0];
                     g_activeGroupTable = &modelData->m_groups[0];
                     if (modelData->m_useTriangleScan == 0)
                     {
@@ -635,7 +635,7 @@ float GEOMETRY::TraceModel(int model, const float *start, const float *end, dwor
             if ((objFlags & 2) != 0)
             {
                 int cacheIndex = geometryObject->m_geometry.m_cacheIndex;
-                GeometryModelData *modelData = (GeometryModelData *)m_records[cacheIndex].m_parts[0];
+                GeometryModelData *modelData = (GeometryModelData *)m_records[cacheIndex].m_lods[0];
                 g_activeGroupTable = &modelData->m_groups[0];
                 if (modelData->m_useTriangleScan == 0)
                 {

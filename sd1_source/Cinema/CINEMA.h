@@ -138,7 +138,7 @@ struct CINEMA_MODEL_RECORD
 struct CINEMA_HEADER
 {
     dword m_dataOffset;
-    int recordCount;
+    int eventCount;
     dword dataEnd;
     int trackCount;
 };
@@ -258,7 +258,7 @@ public:
     virtual long Execute(dword delta);
 
     void OpenFile(const char *filename);
-    void ParseRecords(CINEMA_RECORD *recordCursor, int recordCount);
+    void ParseRecords(CINEMA_RECORD *recordCursor, int eventCount);
     dword CreateEvent(CINEMA_RECORD record, void *payload);
     dword Advance(float *time);
     dword ApplyEvent(CINEMA_RECORD record, void *payload);
@@ -288,7 +288,7 @@ public:
     int m_startTime;
     int m_nextTime;
     CINEMA_RECORD *m_cursor;
-    int m_recordCount;
+    int m_eventCount;
     int m_recordIndex;
     long unk_D4;
     RECT m_rect;
@@ -337,7 +337,7 @@ public:
     int m_elapsedTime;
     int unk_124;
     int m_nextRecordTime;
-    int m_recordCount;
+    int m_eventCount;
     int m_recordIndex;
     long m_firstId;
     long m_ids[32];

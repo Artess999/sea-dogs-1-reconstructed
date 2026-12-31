@@ -1016,7 +1016,7 @@ int SHIP::LoadDef()
             case SHIP_DEF_TYPE_MODEL:
                 typeName = "model";
                 break;
-            case SHIP_DEF_TYPE_MODEL_ALT:
+            case SHIP_DEF_TYPE_MODEL_REY:
                 typeName = "model";
                 break;
             case SHIP_DEF_TYPE_SAIL:
@@ -1028,7 +1028,7 @@ int SHIP::LoadDef()
             case SHIP_DEF_TYPE_FLAG:
                 typeName = "flag";
                 break;
-            case SHIP_DEF_TYPE_MODEL_DETAIL:
+            case SHIP_DEF_TYPE_MODEL_PATCH:
                 typeName = "model";
                 break;
             case SHIP_DEF_TYPE_WAVE_OFFSET:
@@ -1138,7 +1138,7 @@ int SHIP::LoadDef()
                 }
                 break;
 
-            case SHIP_DEF_TYPE_MODEL_DETAIL:
+            case SHIP_DEF_TYPE_MODEL_PATCH:
                 entity = (GAME_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
                 if (entity)
                 {
@@ -1159,7 +1159,7 @@ int SHIP::LoadDef()
                 break;
 
             case SHIP_DEF_TYPE_MODEL:
-            case SHIP_DEF_TYPE_MODEL_ALT:
+            case SHIP_DEF_TYPE_MODEL_REY:
                 entity = (GAME_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
                 if (entity)
                 {

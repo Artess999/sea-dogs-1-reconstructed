@@ -244,3 +244,7 @@ Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **40/40*
 
 - Changed source files: `b_path.cpp`, `c_island.cpp`, `d_idf.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Format naming
+
+- DEF record type 201 remains `ISLAND_DEF_TYPE_MODEL_ALT = 201`: in the 97-`.def`/3121-record sample set, type 201 occurs only in 4 ship `.def` files (`Mf_Bark.def`, `Shnyava.def`, `Vasa.def`, `sloop_No_Cannon.def`; 31 records, names `*_Rey_*.clf`) and in no island `.def` file (0 records), so a ship-only `REY` name is not justified for ISLAND. Type 206 is `ISLAND_DEF_TYPE_MODEL_PATCH = 206`: `*_Patch*` records occur in both ship and island `.def` files (e.g. `FreeIsland.def`, `NetIsland.def`, `Si.def`, `Toir.def`, `CostaSi.def`, `city_test.def`, `costa.def`, `sinistra.def`). In `ISLAND::LoadModels`, the first switch maps 200/201/206 to `typeName = "model"`, but the second setup switch handles only `ISLAND_DEF_TYPE_MODEL` (200); 201 and 206 fall into its `default` branch. Enum values and layout are unchanged; the `ISLAND_DEF_RECORD` fields `subtype`/`parent` are untouched.

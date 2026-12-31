@@ -564,14 +564,14 @@ struct ENGINE_GEOM_RAW_VECTOR
 
 struct ENGINE_GEOM_SUBMESH
 {
-    dword m_skinCount;
+    dword m_animationKeyCount;
     int m_textureHandle;
     int m_vertexCount;
     dword m_indexCount;
     dword m_radius;
     ENGINE_GEOM_RAW_VECTOR m_center;
     dword m_flags;
-    dword m_unk_24;
+    dword m_name;
     ENGINE_GEOM_MATERIAL m_material;
     void *m_subRecords;
     byte m_zero54[0x40];
@@ -586,14 +586,14 @@ struct ENGINE_GEOM_SUBHDR
     int m_vertexCount;
     dword m_indexCount;
     dword m_flags;
-    dword m_skinCount;
-    dword m_unk_28;
+    dword m_animationKeyCount;
+    dword m_name;
 };
 
-struct ENGINE_GEOM_PART
+struct ENGINE_GEOM_LOD
 {
     dword m_submeshCount;
-    dword m_maxSkinCount;
+    dword m_maxAnimationKeyCount;
     dword m_totalSize;
     ENGINE_GEOM_SUBMESH *m_submeshes[1];
 
@@ -622,8 +622,8 @@ struct ENGINE_GEOM_RECORD
     int m_animIndex;
     float m_animTime;
     ENGINE_GEOM_BOUNDS m_bounds;
-    int m_partCount;
-    ENGINE_GEOM_PART *m_parts[4];
+    int m_lodCount;
+    ENGINE_GEOM_LOD *m_lods[4];
     ENGINE_GEOM_EXTRA m_extra;
     char m_fileName[256];
 };

@@ -14,7 +14,7 @@ struct ENGINE_TEXTURE_FILE_HEADER
     byte m_unknown00[5];
     byte m_format;
     byte m_mipCount;
-    byte m_reserved;
+    byte m_maskCount;
     dword m_width;
     dword m_height;
 };

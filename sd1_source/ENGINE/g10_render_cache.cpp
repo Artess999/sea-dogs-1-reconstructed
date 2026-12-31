@@ -104,7 +104,7 @@ void ENGINE_LIGHT_CACHE::RealizeNode(ENGINE_LAYER_NODE *node, int, int layerSlot
         {
             items[i]->ApplyDiffuse(1, layerSlot, node);
         }
-        else if ((int)cache->m_records[node->u.f.meshRef.meshId].m_parts[0]->m_maxSkinCount > 0)
+        else if ((int)cache->m_records[node->u.f.meshRef.meshId].m_lods[0]->m_maxAnimationKeyCount > 0)
         {
             items[i]->ApplySpecular(layerSlot, node);
         }
@@ -220,7 +220,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
             {
                 items[j]->ApplyDiffuse(1, layerSlot, node);
             }
-            else if ((int)cache->m_records[node->u.f.meshRef.meshId].m_parts[0]->m_maxSkinCount > 0)
+            else if ((int)cache->m_records[node->u.f.meshRef.meshId].m_lods[0]->m_maxAnimationKeyCount > 0)
             {
                 items[j]->ApplySpecular(layerSlot, node);
             }
@@ -248,7 +248,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
             {
                 items[j]->ApplyDiffuse(1, layerSlot, node);
             }
-            else if ((int)cache->m_records[node->u.f.meshRef.meshId].m_parts[0]->m_maxSkinCount > 0)
+            else if ((int)cache->m_records[node->u.f.meshRef.meshId].m_lods[0]->m_maxAnimationKeyCount > 0)
             {
                 items[j]->ApplySpecular(layerSlot, node);
             }

@@ -451,3 +451,7 @@ Reccmp --nolib: Accuracy **96.22%**, Progress **96.22%**, Implemented **59/59**;
 
 - Touched files: `a_core.cpp`, `c_ship.cpp`, `z_process.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+
+## Format naming
+
+- DEF record type 201 is `SHIP_DEF_TYPE_MODEL_REY = 201`: across the 97 `.def` files / 3121 records it occurs only in 4 ship files (`Mf_Bark.def`, `Shnyava.def`, `Vasa.def`, `sloop_No_Cannon.def`; 31 records) with names `*_Rey_*.clf` (Rey/yard model). Type 206 is `SHIP_DEF_TYPE_MODEL_PATCH = 206`: `*_Patch*` records occur in both ship and island `.def` files (e.g. `_Bark.def`, `FreeIsland.def`, `costa.def`). Both spawn `"model"` entities with the existing handling (`201` joins the model mesh path, `206` sets `m_modelId`). Enum values and layout are unchanged; `m_subtype`/`m_parent` are untouched.

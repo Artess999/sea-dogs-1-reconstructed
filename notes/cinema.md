@@ -282,3 +282,7 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 ## Batch I review fixes (2026-12-31)
 
 - `Cinema/CINEMA.cpp`: the three 3-byte fire tags use `sizeof("lml") - 1`, `sizeof("fkl") - 1` and `sizeof(eventPayload->m_tag) - 1`; the reference pushes literal `3` at `0x10003751`, `0x10003864`, `0x10003938`, and `Fakels_Group` consumes exactly 3 non-NUL tag bytes.
+
+## Format naming
+
+- ANI stream counters count events, not objects: `CINEMA_HEADER::eventCount`, `CINEMA_FRAME::m_eventCount` and `CINEMA::m_eventCount` count `CINEMA_RECORD` entries whose `type` is a `CINEMA_EVENT_*` event (`ParseRecords`/`OpenFile`/`Load`/`Seek`/`Next`/`Advance`/`GetRatio`/`Cleanup`). The fan ANI `ObjectCount` names the same header dword, but each record is an event with its own payload; layout is unchanged.

@@ -1857,3 +1857,7 @@ AGENTS dummy-local rule; the clean source is kept. `.text` parity and
 
 - Touched files: `CORE.h`, `a_action.cpp`, `d_player.cpp`, `e_dialog.cpp`, `f_lcore.cpp`, `i_save.cpp`, `z_action_tokens.cpp`.
 - `CORE.h` adds `CORE_ACTION_COMMAND_COUNT = 13`; `z_action_tokens.cpp` uses it for `g_cmdNames[14]` (the 14th entry is the NUL terminator, preserving the 13-command bound). `e_dialog`, `f_lcore`, `z_action_tokens` loops use `sizeof` on the referenced tables; `a_action`, `d_player`, `f_lcore`, `i_save` child/slot loops use `sizeof` on the indexed member arrays.
+
+## IDF header naming
+
+- `IDF::m_header2` (`COMMON_H/idf_reader.h`) keeps its neutral name: the fan IDF format names the third dword `PropertyCount`, and in 25 of 26 sample files the header dword matches the maximum field count across records; only `anim_types.idf` differs (header 7 vs maximum 3 fields per record; its 89 records comprise 88 three-field records and one service record with 2 fields). Because the value is inconsistent across the samples and `CORE_IDF::Open` reads but ignores it (each record carries its own `m_fieldCount`, `LoadRecord`), it is not renamed. The field layout and behaviour are unchanged.

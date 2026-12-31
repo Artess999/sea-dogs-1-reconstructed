@@ -93,7 +93,7 @@ GEOMETRY::GEOMETRY()
     m_cacheLimit = 0;
     for (int i = 0; i < (int)(sizeof(m_records) / sizeof(m_records[0])); ++i)
     {
-        m_records[i].m_partCount = 0;
+        m_records[i].m_lodCount = 0;
         m_records[i].m_extra.m_pointer = 0;
     }
 }
@@ -102,8 +102,8 @@ GEOMETRY::~GEOMETRY()
 {
     for (int i = 0; i < m_count; ++i)
     {
-        if (m_records[i].m_partCount)
-            operator delete(m_records[i].m_parts[0]);
+        if (m_records[i].m_lodCount)
+            operator delete(m_records[i].m_lods[0]);
         if (m_records[i].m_extra.m_pointer)
             operator delete(m_records[i].m_extra.m_pointer);
     }

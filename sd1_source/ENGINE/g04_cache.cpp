@@ -14,18 +14,18 @@ void GEOMETRY::DeleteRecord(int index)
         return;
 
     ViewAddress<ENGINE_LIGHT_CACHE>(g_lightCache)->RemoveMeshLights(index);
-    if (m_records[index].m_partCount != 0)
-        operator delete(m_records[index].m_parts[0]);
+    if (m_records[index].m_lodCount != 0)
+        operator delete(m_records[index].m_lods[0]);
     if (m_records[index].m_extra.m_pointer != 0)
         operator delete(m_records[index].m_extra.m_pointer);
-    m_records[index].m_partCount = 0;
+    m_records[index].m_lodCount = 0;
 }
 
 int GEOMETRY::GetFrameCount(int index)
 {
     if (index < 0 || index >= m_cacheLimit)
         return -1;
-    return (int)m_records[index].m_parts[m_records[index].m_animIndex]->m_submeshCount;
+    return (int)m_records[index].m_lods[m_records[index].m_animIndex]->m_submeshCount;
 }
 
 GeometryGroup *GEOMETRY::GetTrack(void **outVertices, void **outTriangles, int index, int subIndex)
@@ -35,11 +35,11 @@ GeometryGroup *GEOMETRY::GetTrack(void **outVertices, void **outTriangles, int i
     if (subIndex < 0)
         return 0;
 
-    ENGINE_GEOM_PART *part = m_records[index].m_parts[m_records[index].m_animIndex];
-    if (subIndex >= (int)part->m_submeshCount)
+    ENGINE_GEOM_LOD *lod = m_records[index].m_lods[m_records[index].m_animIndex];
+    if (subIndex >= (int)lod->m_submeshCount)
         return 0;
 
-    GeometryGroup *group = reinterpret_cast<GeometryGroup *>(part->m_submeshes[subIndex]);
+    GeometryGroup *group = reinterpret_cast<GeometryGroup *>(lod->m_submeshes[subIndex]);
     *outVertices = (void *)&group->m_vertices[0];
     *outTriangles = (void *)group->GetTriangles();
     return group;
@@ -56,10 +56,10 @@ int GEOMETRY::SetAnimIndex(int index, int newIndex)
 {
     if (index < 0 || index >= m_cacheLimit)
         return -1;
-    int partCount = m_records[index].m_partCount;
-    if (newIndex >= 0 && newIndex < partCount)
+    int lodCount = m_records[index].m_lodCount;
+    if (newIndex >= 0 && newIndex < lodCount)
         m_records[index].m_animIndex = newIndex;
-    return partCount;
+    return lodCount;
 }
 
 float GEOMETRY::GetAnimTime(int index)
@@ -76,17 +76,17 @@ double GEOMETRY::ComputeAnimation(int index, float time)
     if (index < 0 || index >= m_cacheLimit)
         return g_f_negOne;
 
-    ENGINE_GEOM_PART *anim = m_records[index].m_parts[m_records[index].m_animIndex];
-    if ((int)anim->m_maxSkinCount < 2)
+    ENGINE_GEOM_LOD *anim = m_records[index].m_lods[m_records[index].m_animIndex];
+    if ((int)anim->m_maxAnimationKeyCount < 2)
         return g_f_zero;
 
-    if (time >= g_d_zero && (int)anim->m_maxSkinCount > time)
+    if (time >= g_d_zero && (int)anim->m_maxAnimationKeyCount > time)
         m_records[index].m_animTime = time;
 
-    for (int i = 0; i < (int)m_records[index].m_parts[m_records[index].m_animIndex]->m_submeshCount; ++i)
+    for (int i = 0; i < (int)m_records[index].m_lods[m_records[index].m_animIndex]->m_submeshCount; ++i)
     {
         GeometryGroup *group =
-            reinterpret_cast<GeometryGroup *>(m_records[index].m_parts[m_records[index].m_animIndex]->m_submeshes[i]);
+            reinterpret_cast<GeometryGroup *>(m_records[index].m_lods[m_records[index].m_animIndex]->m_submeshes[i]);
         if (time >= g_d_zero && group->m_count - 2 >= time)
         {
             GeometryTriangleIndices *triangleBase = group->GetTriangles();
@@ -149,7 +149,7 @@ double GEOMETRY::ComputeAnimation(int index, float time)
             group->m_matrix.m32 = (key[1].m_pos.z - key[0].m_pos.z) * blend + key[0].m_pos.z;
         }
     }
-    return (double)(int)anim->m_maxSkinCount;
+    return (double)(int)anim->m_maxAnimationKeyCount;
 }
 
 #pragma optimize("", on)
@@ -222,16 +222,16 @@ int GEOMETRY::DrawInstance(int modelHandle, int coreItemId)
     {
         if (recordIndex >= 0 && recordIndex < m_cacheLimit)
         {
-            int frameCount = m_records[recordIndex].m_partCount;
-            if (frameCount > 1)
+            int lodCount = m_records[recordIndex].m_lodCount;
+            if (lodCount > 1)
             {
                 int frame = -1 - (int)(ratio * -0.2f);
                 if (frame < 0)
                     frame = 0;
-                if (frame >= frameCount)
-                    frame = frameCount - 1;
+                if (frame >= lodCount)
+                    frame = lodCount - 1;
                 int oldFrame = m_records[recordIndex].m_animIndex;
-                if (frame >= 0 && frame < frameCount)
+                if (frame >= 0 && frame < lodCount)
                     m_records[recordIndex].m_animIndex = frame;
                 if (frame != oldFrame)
                     ViewAddress<ENGINE_LIGHT_CACHE>(g_lightCache)
@@ -266,7 +266,7 @@ int GEOMETRY::DrawInstanceSimple(ENGINE_GEOM_INSTANCE *instance)
     {
         if (recordIndex >= 0 && recordIndex < m_cacheLimit)
         {
-            if (m_records[recordIndex].m_partCount > 0)
+            if (m_records[recordIndex].m_lodCount > 0)
                 m_records[recordIndex].m_animIndex = 0;
         }
 
@@ -304,7 +304,7 @@ int GEOMETRY::AnimateInstance(int modelHandle, int index)
         return 0;
 
     int drawCount = index >= 0 && index < m_cacheLimit
-                        ? (int)m_records[index].m_parts[m_records[index].m_animIndex]->m_submeshCount
+                        ? (int)m_records[index].m_lods[m_records[index].m_animIndex]->m_submeshCount
                         : -1;
 
     for (int i = 0; i < drawCount; ++i)

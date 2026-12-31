@@ -328,7 +328,7 @@ int ISLAND::LoadModels()
             case ISLAND_DEF_TYPE_FLAG:
                 typeName = "flag";
                 break;
-            case ISLAND_DEF_TYPE_MODEL_DETAIL:
+            case ISLAND_DEF_TYPE_MODEL_PATCH:
                 typeName = "model";
                 break;
             case ISLAND_DEF_TYPE_NOTIFY:

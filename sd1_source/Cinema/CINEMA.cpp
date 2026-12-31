@@ -62,7 +62,7 @@ BOOL CINEMA::Init(void *api)
     m_nextRecordTime = -1;
     unk_124 = -1;
     m_cursor = 0;
-    m_recordCount = 0;
+    m_eventCount = 0;
     m_recordIndex = 0;
     m_firstId = -1;
     m_viewState = 0;
@@ -161,7 +161,7 @@ void CINEMA::Load(const char *name)
         m_nextRecordTime = 0;
         unk_124 = 0;
         m_recordIndex = 0;
-        m_recordCount = header.recordCount;
+        m_eventCount = header.eventCount;
         m_state = CINEMA_STATE_READY;
         file.close();
     }
@@ -334,7 +334,7 @@ dword CINEMA::Seek(int time)
         Dispatch(record.type, 0);
     }
     m_recordIndex++;
-    if (m_recordIndex >= m_recordCount)
+    if (m_recordIndex >= m_eventCount)
     {
         m_nextRecordTime = -1;
         return 1;
@@ -361,7 +361,7 @@ dword CINEMA::Next(int time)
         Dispatch(record.type, 0);
     }
     m_recordIndex++;
-    if (m_recordIndex >= m_recordCount)
+    if (m_recordIndex >= m_eventCount)
     {
         m_nextRecordTime = -1;
         return 1;
@@ -770,7 +770,7 @@ void CINEMA_FRAME::OpenFile(const char *FileName)
     byte *recordData = (byte *)operator new(dataSize);
     memset(recordData, 0, dataSize);
     file.read((char *)recordData, dataSize);
-    ParseRecords((CINEMA_RECORD *)recordData, header.recordCount);
+    ParseRecords((CINEMA_RECORD *)recordData, header.eventCount);
     operator delete(recordData);
 
     if (m_trackCount > 0)
@@ -792,7 +792,7 @@ void CINEMA_FRAME::OpenFile(const char *FileName)
     file.close();
 }
 
-void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *recordCursor, int recordCount)
+void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *recordCursor, int eventCount)
 {
     CINEMA_RECORD *record;
     CINEMA_RECORD *startRecord = recordCursor;
@@ -800,9 +800,9 @@ void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *recordCursor, int recordCount)
     byte *payload;
     int totalSize = 0;
 
-    m_recordCount = recordCount;
+    m_eventCount = eventCount;
 
-    for (int i = recordCount; i > 0; --i)
+    for (int i = eventCount; i > 0; --i)
     {
         record = recordCursor;
         recordCursor = record->AfterHeader();
@@ -817,7 +817,7 @@ void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *recordCursor, int recordCount)
         }
         if (record->time == 0)
         {
-            --m_recordCount;
+            --m_eventCount;
             ApplyEvent(*record, payload);
         }
         totalSize += sizeof(CINEMA_RECORD);
@@ -832,7 +832,7 @@ void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *recordCursor, int recordCount)
 
     destRecord = m_records;
     recordCursor = startRecord;
-    for (int j = recordCount; j > 0; --j)
+    for (int j = eventCount; j > 0; --j)
     {
         record = recordCursor;
         recordCursor = record->AfterHeader();
@@ -932,7 +932,7 @@ dword CINEMA_FRAME::Advance(float *time)
     }
 
     m_recordIndex++;
-    if (m_recordIndex >= m_recordCount)
+    if (m_recordIndex >= m_eventCount)
         m_nextTime = -1;
     else
         m_nextTime = m_cursor->time;
@@ -1351,10 +1351,10 @@ int CINEMA_FRAME::GetRatio(float *out)
     CINEMA_RECORD *record = m_records;
     if (!record)
         return 0;
-    if (m_recordCount <= 0)
+    if (m_eventCount <= 0)
         return 0;
 
-    for (int recordIndex = 0; recordIndex < m_recordCount; ++recordIndex)
+    for (int recordIndex = 0; recordIndex < m_eventCount; ++recordIndex)
     {
         if (record->time > currentFrame)
             return 0;
@@ -1394,11 +1394,11 @@ void CINEMA_FRAME::Cleanup()
 {
     if (!m_records)
         return;
-    if (m_recordCount <= 0)
+    if (m_eventCount <= 0)
         return;
 
     CINEMA_RECORD *recordCursor = m_records;
-    for (int recordIndex = 0; recordIndex < m_recordCount; ++recordIndex)
+    for (int recordIndex = 0; recordIndex < m_eventCount; ++recordIndex)
     {
         CINEMA_RECORD *record = recordCursor;
         if (record->type == CINEMA_EVENT_PLAY_SOUND)

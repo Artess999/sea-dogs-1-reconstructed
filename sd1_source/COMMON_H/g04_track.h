@@ -25,7 +25,7 @@ struct GeometryKeyframe
 {
     GAME_VECTOR m_pos;
     GAME_VECTOR m_rot;
-    float m_unk_18;
+    float m_frame;
 };
 
 struct GeometryVertex
