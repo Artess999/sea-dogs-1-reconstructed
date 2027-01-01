@@ -3,14 +3,14 @@
 #include <string.h>
 #include "SAIL.h"
 
-signed char g_map32[32] = {0, 0, 0, 1, 2, 2, 2, 3, 0, 1, 1, 1, 2, 3, 3, 3,
-                           4, 4, 4, 5, 6, 6, 6, 7, 4, 5, 5, 5, 6, 7, 7, 7};
-signed char g_group32[32] = {0,  1,  2,  8,  3,  9,  10, 11, 4,  5,  6,  12, 7,  13, 14, 15,
-                             16, 17, 18, 24, 19, 25, 26, 27, 20, 21, 22, 28, 23, 29, 30, 31};
-signed char g_group8Map[8] = {0, 0, 0, 1, 0, 1, 1, 1};
-signed char g_group8[8] = {0, 1, 2, 4, 3, 5, 6, 7};
-signed char g_map16[16] = {0, 0, 0, 0, 1, 1, 1, 2, 3, 1, 2, 2, 2, 3, 3, 3};
-signed char g_group16[16] = {0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 7, 8, 13, 14, 15};
+signed char g_map32[SAIL_MESH_LOD0_FACE_COUNT] = {0, 0, 0, 1, 2, 2, 2, 3, 0, 1, 1, 1, 2, 3, 3, 3,
+                                                  4, 4, 4, 5, 6, 6, 6, 7, 4, 5, 5, 5, 6, 7, 7, 7};
+signed char g_group32[SAIL_MESH_LOD0_FACE_COUNT] = {0,  1,  2,  8,  3,  9,  10, 11, 4,  5,  6,  12, 7,  13, 14, 15,
+                                                    16, 17, 18, 24, 19, 25, 26, 27, 20, 21, 22, 28, 23, 29, 30, 31};
+signed char g_group8Map[SAIL_MESH_LOD0_FACE8_COUNT] = {0, 0, 0, 1, 0, 1, 1, 1};
+signed char g_group8[SAIL_MESH_LOD0_FACE8_COUNT] = {0, 1, 2, 4, 3, 5, 6, 7};
+signed char g_map16[SAIL_MESH_LOD1_FACE_COUNT] = {0, 0, 0, 0, 1, 1, 1, 2, 3, 1, 2, 2, 2, 3, 3, 3};
+signed char g_group16[SAIL_MESH_LOD1_FACE_COUNT] = {0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 7, 8, 13, 14, 15};
 
 static __inline float NoiseSum4(dword &noiseIndex)
 {
@@ -27,9 +27,9 @@ static __inline float NoiseSum4(dword &noiseIndex)
 
 static __inline void SetTri(SAIL_TRI &tri, dword vertex0, dword vertex1, dword vertex2, dword color)
 {
-    tri.i0 = vertex0;
-    tri.i1 = vertex1;
-    tri.i2 = vertex2;
+    tri.vertex0 = vertex0;
+    tri.vertex1 = vertex1;
+    tri.vertex2 = vertex2;
     tri.color = color;
 }
 

@@ -27,6 +27,10 @@
 
 #define SAIL_COLOR_SCALE_COUNT 25
 #define SAIL_COLOR_SCALE_LOD1_COUNT 15
+#define SAIL_FACE_UV_FLOAT_COUNT 6
+#define SAIL_TARGET_AXIS_COUNT 3
+#define SAIL_RENDER_STORAGE_ALIGNMENT 16
+#define SAIL_RENDER_STORAGE_SLACK (SAIL_RENDER_STORAGE_ALIGNMENT - 1)
 enum SAIL_MESH_CAPACITY
 {
     SAIL_MESH_LOD0_VERTEX_COUNT = 25,
@@ -119,7 +123,7 @@ struct SAIL_FILE_FACE
     unsigned short m_i1;
     unsigned short m_i2;
     unsigned short m_pad;
-    float m_uv[6];
+    float m_uv[SAIL_FACE_UV_FLOAT_COUNT];
 };
 
 struct SAIL_DESC_FACE
@@ -134,9 +138,9 @@ struct SAIL_DESC_FACE
 
 struct SAIL_TRI
 {
-    dword i0;
-    dword i1;
-    dword i2;
+    dword vertex0;
+    dword vertex1;
+    dword vertex2;
     dword color;
 };
 
@@ -179,7 +183,9 @@ struct SAIL_ACTIVE
 
 static __inline SAIL_RENDER_VERTEX *AlignRenderStorage(byte *storage)
 {
-    return (SAIL_RENDER_VERTEX *)(((dword)storage + 15) & ~(dword)15);
+    dword address = (dword)storage;
+    address = (address + SAIL_RENDER_STORAGE_SLACK) & ~(dword)SAIL_RENDER_STORAGE_SLACK;
+    return (SAIL_RENDER_VERTEX *)address;
 }
 
 class SAIL_CLOTH
@@ -243,7 +249,7 @@ public:
     void BuildVertex(unsigned int gx, unsigned int gy, int index, SAIL_DESC *desc);
     void UpdateNeighbors(int index);
 
-    byte m_renderStorage[SAIL_MESH_LOD0_VERTEX_COUNT * sizeof(SAIL_RENDER_VERTEX) + 15];
+    byte m_renderStorage[SAIL_MESH_LOD0_VERTEX_COUNT * sizeof(SAIL_RENDER_VERTEX) + SAIL_RENDER_STORAGE_SLACK];
     SAIL_VERTEX m_vertices[SAIL_MESH_LOD0_VERTEX_COUNT];
     SAIL_TRI m_faces32Data[SAIL_MESH_LOD0_FACE_COUNT];
     SAIL_TRI m_faces8Data[SAIL_MESH_LOD0_FACE8_COUNT];
@@ -305,7 +311,7 @@ public:
     void CalcTargetPos(unsigned int gx, unsigned int gy, int index, SAIL_DESC *desc);
     void UpdateNeighbors(int index);
 
-    byte m_renderStorage[SAIL_MESH_LOD1_VERTEX_COUNT * sizeof(SAIL_RENDER_VERTEX) + 15];
+    byte m_renderStorage[SAIL_MESH_LOD1_VERTEX_COUNT * sizeof(SAIL_RENDER_VERTEX) + SAIL_RENDER_STORAGE_SLACK];
     SAIL_VERTEX m_vertices[SAIL_MESH_LOD1_VERTEX_COUNT];
     SAIL_TRI m_faces16Data[SAIL_MESH_LOD1_FACE_COUNT];
     SAIL_TRI m_faces4Data[4];
@@ -313,7 +319,7 @@ public:
     byte pad_61B;
     float m_invLengthCB;
     float m_invLengthAB;
-    float m_target[SAIL_MESH_LOD1_VERTEX_COUNT][3];
+    float m_target[SAIL_MESH_LOD1_VERTEX_COUNT][SAIL_TARGET_AXIS_COUNT];
 };
 
 class SAIL_MESH_LOD1_LOW : public SAIL_MESH_LOD1

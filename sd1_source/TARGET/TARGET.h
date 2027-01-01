@@ -34,6 +34,12 @@
 #define TARGET_EMPTY_PATH_CAPACITY 4
 #define TARGET_EMPTY_SUFFIX_CAPACITY 8
 
+#define TARGET_PANEL_WIDTH 256
+#define TARGET_PANEL_MARGIN 5
+#define TARGET_CENTER_PANEL_MARGIN 253
+#define TARGET_INI_DEFAULT_CAPACITY 208
+#define TARGET_MATRIX_ELEMENT_COUNT 16
+
 enum TARGET_GLASS_LEVEL
 {
     TARGET_GLASS_NONE = 0,
@@ -50,12 +56,12 @@ struct TARGET_QUAD
     void Setup(RECT_F rect);
 };
 
-void __fastcall SetupFace(TEXTURED_FACE *face, int color, float x, float y, float u, float v, float a, float b,
-                          int back);
+void __fastcall SetupFace(TEXTURED_FACE *face, int color, float x, float y, float texU, float texV, float quadX,
+                          float quadY, int back);
 
 struct TARGET_MATRIX
 {
-    float m[16];
+    float m[TARGET_MATRIX_ELEMENT_COUNT];
 
     void Build(float posX, float posY, float posZ, float rotX, float rotY, float rotZ, float scale);
 };
@@ -92,9 +98,9 @@ public:
 
 struct TARGET_DEFAULT
 {
-    char m_iniDefault[0xD0];
+    char m_iniDefault[TARGET_INI_DEFAULT_CAPACITY];
     TEXTURED_FACE m_faces[TARGET_DEFAULT_FACE_COUNT];
-    byte m_tail[0x60];
+    byte m_pad_2D0[0x60];
 };
 
 extern TARGET_DEFAULT Default;

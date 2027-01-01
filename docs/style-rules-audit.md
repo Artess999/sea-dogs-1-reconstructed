@@ -1784,3 +1784,222 @@ tacticlogic `datacmp` 20 variables / 0 issues, `verexp` empty,
 `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
 `%TEMP%\opencode\style-audit-after-m3.json` (tacticlogic candidate 2, both
 documented above; total candidate 688).
+
+### 8.21. TARGET (M-4)
+
+The M-4 batch audited every TARGET candidate from the fresh module scan
+(14 candidates: r6 9, r8 5; before summary candidate=688). 13 candidates were
+fixed and 1 remains as an explicitly documented exception below (scanner keeps
+it `candidate`; no blanket suppression was added). Fixed categories: rule 6 8,
+rule 8 5.
+
+Rule 6 fixes: `TARGET.h:59-60` and `a_base.cpp:53-54` rename the `SetupFace`
+parameters `u`/`v`/`a`/`b` to `texU`/`texV`/`quadX`/`quadY`, matching the
+documented `TEXTURED_FACE` roles (texture coordinates `u`/`v` and quad
+overlay/second-corner coordinates `a`/`b`, §8.1/§8.13) while preserving the
+reference field assignment order (`x, y, u, a, b, v, color, back`); the
+`x`/`y` coordinate parameters stay unchanged. The `SetupFace` row remains
+100.00%.
+
+New TARGET constants (all decimal UPPER_SNAKE, `TARGET.h:37-41`):
+`TARGET_PANEL_WIDTH 256`, `TARGET_PANEL_MARGIN 5`,
+`TARGET_CENTER_PANEL_MARGIN 253`, `TARGET_INI_DEFAULT_CAPACITY 208`,
+`TARGET_MATRIX_ELEMENT_COUNT 16`. Rule 8 fixes:
+`TARGET.h:64` uses `TARGET_MATRIX_ELEMENT_COUNT` for `TARGET_MATRIX::m`
+(4x4 matrix storage, same layout as `GAME_MATRIX::m`); `TARGET.h:101` uses
+`TARGET_INI_DEFAULT_CAPACITY 208` (decimal for the former `0xD0`) for
+`TARGET_DEFAULT::m_iniDefault` passed as the `GetPrivateProfileStringA`
+default buffer in `b_path.cpp:119`; `TARGET.h:103` renames the unused 0x60-byte
+tail of the reference `Default` global block to the layout-placeholder form
+`m_pad_2D0[0x60]` (offset 0x2D0 after `m_iniDefault` + 16 `TEXTURED_FACE`
+entries; scanner `likely_exempt` `layout_placeholder_array`; `Default` bytes
+and layout unchanged). `f_target.cpp:148,157` replace the UI layout offsets
+`0x105`/`0x1FA` with `size[2] - (TARGET_PANEL_WIDTH + TARGET_PANEL_MARGIN)`
+and `size[2] - (TARGET_CENTER_PANEL_MARGIN * 2)` (same compile-time `0x105`/
+`0x1FA`, reference `TARGET::Init` `lea ecx, [eax-1FAh]` at `0x10003c6f`;
+`TARGET::Init` stays 100.00%).
+
+Documented TARGET exception (exact line):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Conventional matrix field name: `TARGET.h:64` `float m[TARGET_MATRIX_ELEMENT_COUNT];` | 6 | 4x4 matrix storage named `m` in `TARGET_MATRIX`, overlaid on `GAME_ENTITY::m_matrix` (`GAME_MATRIX::m[16]`, `COMMON_H/game_vector.h:10`) by `g_ui.cpp:137-138` and built by `TARGET_MATRIX::Build` (`g_ui.cpp:16-40`); same conventional matrix-field exception as §8.1 `GAME_MATRIX::m[16]`/`ENGINE_MATRIX4::m` §8.3 and `NSEA_MAT3::m` §8.7. The extent is now the named constant; layout/indexing is fixed. |
+
+No external module includes `TARGET.h` or `TARGET_strings.h` (verified across
+`sd1_source/` excluding BUILD/TOOLCHAIN); only TARGET sources were rebuilt and
+remeasured. No new original-engine bug was identified by these style-only
+changes, no source comments were added and scanner/tests were not changed.
+Verification: TARGET accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target TARGET --skip-build` parity `.text 0xb2f0`
+bytes on both sides; `update_html.py --include-exact TARGET` regenerated
+`TARGET.html`, `TARGET_full.html`, `TARGET.json`, `TARGET_full.json` and
+`index.html`; all 210 canonical target JSON reports match
+`baseline-style-audit` semantically (0 row/matching/diff/recomp differences
+ignoring timestamp/source; the other targets' canonical JSON files were not
+rewritten); TARGET 56/56 implemented, Accuracy/Progress 99.50% (the three
+pre-existing open rows `LOCALIZED_PATH::ResolveIni` 93.19%,
+`TARGET::UpdateGeometry` 95.18%, `TARGET::Realize` 83.62% are unchanged),
+overall 4632/4632, 99.361729%; TARGET `datacmp` 14 variables / 0 issues,
+`verexp` empty, `reccmp-vtable` 4/4 100%, `annotations_lint --strict` clean,
+pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF;
+final scan `%TEMP%\opencode\style-audit-after-m4.json` (TARGET candidate 1,
+documented above; total candidate 638).
+
+### 8.22. DAMAGE (M-4)
+
+The M-4 batch audited every DAMAGE candidate from the fresh module scan
+(19 candidates: r6 19; before summary candidate=688). 17 candidates were fixed
+and 2 remain as an explicitly documented exception below (scanner keeps them
+`candidate`; no blanket suppression was added). Fixed categories: rule 6 17.
+
+Rule 6 fixes: the 12 `catch (int e)` handlers in `b_damage.cpp:86,167,195,276,
+308,333,490,532,577,690,746,774` become `catch (int errorValue)` with
+`AppendTrace((void *)errorValue)` at the following lines; `errorValue` has the
+same C1XX name-hash bucket (5) as `e` (`notes/land_sector.md:120`,
+`notes/land_sector.md` §8.14), preserving every `/Od` frame slot and baseline
+diff. `b_damage.cpp:30-32` (`ScaleColor`) rename the RGB locals `r`/`g`/`b` to
+the semantic names `redColorPart`/`greenChannel`/`blueScaledValue`; the names
+deliberately keep the original C1XX name-hash buckets (2/7/2) and declaration
+order (a `red`/`green`/`blue` trial shifted the inlined `ScaleColor` slots
+and dropped `DAMAGE::Realize` 100.00% -> 96.57%; same bucket-preserving
+precedent as SHIP §8.12). `b_damage.cpp:717-723` renames `Normalize`'s
+parameter `v` to `vec`; `b_damage.cpp:726-730` renames `AddNormal`'s
+`TSET_VERTEX *v` parameter to `vertex`. All 25 function rows and 3 vtables
+remain equal to baseline (DAMAGE 100.00%).
+
+Documented DAMAGE exception (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Conventional texture-coordinate vertex fields: `DAMAGE.h:32-33` `TSET_VERTEX::u/v` | 6 | D3D texture coordinates in the fixed 0x28-byte `TSET_VERTEX` layout (`x,y,z,nx,ny,nz,u,v,color,color2`) copied/read by `CopyVertex`, `SetStain`, `RestoreStain` and `MoveByNormal`; same documented class as §8.12 `SHIP_MESH_VERTEX::u/v`, §8.7 `NSEA_VERTEX::u/v` and §8.1 `TEXTURED_FACE::u/v/a/b` (`notes/damage.md:131`). Layout and type are preserved. |
+
+No new DAMAGE constants were needed. `DAMAGE.h` is included only by DAMAGE
+sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); only DAMAGE sources
+were rebuilt and remeasured. No new original-engine bug was identified by
+these style-only changes, no source comments were added and scanner/tests were
+not changed. Verification: DAMAGE accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target DAMAGE --skip-build` parity `.text 0x6f0a` bytes
+on both sides; `update_html.py --include-exact DAMAGE` regenerated
+`DAMAGE.html`, `DAMAGE_full.html`, `DAMAGE.json`, `DAMAGE_full.json` and
+`index.html`; all 210 canonical target JSON reports match
+`baseline-style-audit` semantically (0 row/matching/diff/recomp differences
+ignoring timestamp/source; the other targets' canonical JSON files were not
+rewritten); DAMAGE 25/25 implemented, Accuracy/Progress 100.00%, overall
+4632/4632, 99.361729%; DAMAGE `datacmp` 14 variables / 0 issues, `verexp`
+empty, `reccmp-vtable` 3/3 100%, `annotations_lint --strict` clean, pytest 177
+passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-m4.json` (DAMAGE candidate 2, documented
+above; total candidate 638).
+
+### 8.23. SAIL (M-4)
+
+The M-4 batch audited every SAIL candidate from the fresh module scan
+(18 candidates: r1 1, r6 7, r8 10; before summary candidate=688). 14 candidates
+were fixed and 4 remain as an explicitly documented exception below (scanner
+keeps them `candidate`; no blanket suppression was added). Fixed categories:
+rule 1 1, rule 6 3, rule 8 10.
+
+Rule 1 fix: `SAIL.h:184-189` (`AlignRenderStorage`) computes the aligned
+address through a named integer local (`dword address = (dword)storage;
+address = (address + SAIL_RENDER_STORAGE_SLACK) &
+~(dword)SAIL_RENDER_STORAGE_SLACK; return (SAIL_RENDER_VERTEX *)address;`),
+removing the pointer-cast arithmetic while preserving the 16-byte alignment
+and the reference constructor codegen (`SAIL_MESH::SAIL_MESH` and
+`SAIL_MESH_LOD1::SAIL_MESH_LOD1` stay 100.00%).
+
+Rule 6 fix: `SAIL.h:141-143` renames the `SAIL_TRI` index fields
+`i0`/`i1`/`i2` to `vertex0`/`vertex1`/`vertex2`, matching the existing
+`SetTri` parameter names (`b_mesh.cpp:28-33`); field layout and types are
+unchanged.
+
+New SAIL constants (all decimal UPPER_SNAKE, `SAIL.h:30-33`):
+`SAIL_FACE_UV_FLOAT_COUNT 6`, `SAIL_TARGET_AXIS_COUNT 3`,
+`SAIL_RENDER_STORAGE_ALIGNMENT 16`,
+`SAIL_RENDER_STORAGE_SLACK (SAIL_RENDER_STORAGE_ALIGNMENT - 1)` (=15).
+Rule 8 fixes: `SAIL.h:126` uses `SAIL_FACE_UV_FLOAT_COUNT` for the
+`SAIL_FILE_FACE::m_uv` file-format UV array (3 vertices x 2 floats);
+`SAIL.h:252,314` use `SAIL_RENDER_STORAGE_SLACK` for both aligned
+`m_renderStorage` buffers (same `count * sizeof(SAIL_RENDER_VERTEX) + 15`
+layout); `SAIL.h:322` uses `SAIL_TARGET_AXIS_COUNT` for
+`SAIL_MESH_LOD1::m_target[count][3]`; `b_mesh.cpp:6-13` use the existing
+`SAIL_MESH_LOD0_FACE_COUNT` (32), `SAIL_MESH_LOD0_FACE8_COUNT` (8) and
+`SAIL_MESH_LOD1_FACE_COUNT` (16) capacities for the six signed-char lookup
+tables (`g_map32`, `g_group32`, `g_group8Map`, `g_group8`, `g_map16`,
+`g_group16`), preserving sizes/data and all rows.
+
+Documented SAIL exception (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Conventional texture-coordinate vertex fields: `SAIL.h:96-97` `SAIL_DESC_VERTEX::u/v` and `SAIL.h:155-156` `SAIL_VERTEX::u/v` | 6 | D3D texture coordinates in the fixed file and render vertex layouts (`SAIL_FILE_VERTEX`/`SAIL_DESC_VERTEX` and `SAIL_VERTEX`) written by `SAIL_MESH::BuildVertex`/`SAIL_MESH_LOD1::BuildVertex` (`b_mesh.cpp:158-159,748-749`) and copied to `SAIL_FILE_FACE::m_uv` (`a_sail.cpp:261-266`); same documented class as §8.12 `SHIP_MESH_VERTEX::u/v`, §8.7 `NSEA_VERTEX::u/v` and §8.1 `TEXTURED_FACE::u/v/a/b` (`notes/sail.md`). Layout and types are preserved. |
+
+No external module includes `SAIL.h` across `sd1_source/` (excluding
+BUILD/TOOLCHAIN); only SAIL sources were rebuilt and remeasured. No new
+original-engine bug was identified by these style-only changes, no source
+comments were added and scanner/tests were not changed. Verification: SAIL
+accepted+analysis rebuilt with `pwsh 7`; `build_debug_vc6.py --target SAIL
+--skip-build` parity `.text 0xe5be` bytes on both sides; `update_html.py
+--include-exact SAIL` regenerated `SAIL.html`, `SAIL_full.html`, `SAIL.json`,
+`SAIL_full.json` and `index.html`; all 210 canonical target JSON reports match
+`baseline-style-audit` semantically (0 row/matching/diff/recomp differences
+ignoring timestamp/source; the other targets' canonical JSON files were not
+rewritten); SAIL 86/86 implemented, Accuracy/Progress 99.99% (the pre-existing
+`SAIL_MESH_LOD0::Advance` 99.39% residue is unchanged), overall 4632/4632,
+99.361729%; SAIL `datacmp` 14 variables / 0 issues, `verexp` empty,
+`reccmp-vtable` 9/9 100%, `annotations_lint --strict` clean, pytest 177
+passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-m4.json` (SAIL candidate 4, all documented
+above; total candidate 638).
+
+### 8.24. cam_twn (M-4)
+
+The M-4 batch audited every cam_twn candidate from the fresh module scan
+(17 candidates: r6 15, r7 1, r8 1; before summary candidate=688). 6 candidates
+were fixed and 11 remain as explicitly documented exceptions below (scanner
+keeps them `candidate`; no blanket suppression was added). Fixed categories:
+rule 6 5, rule 7 1.
+
+Rule 6 fixes: `b_cam_twn.cpp:24-28` renames the `CAM_TWN_WORD` bit-pun union
+fields `d`/`f` to `dwordValue`/`floatValue` (same layout and semantics as
+`SHIP_DEF_VALUE` in §8.12), updating all message word reads at
+`b_cam_twn.cpp:581,590,592,597,605,611,617,623`. `b_cam_twn.cpp:198-202` and
+its uses rename the `CAM_TWN::Execute` ray locals `p1`/`p2`/`p3` to
+`rayStart`/`rayEnd`/`traceUpper`; the semantic names keep the original C1XX
+name-hash buckets (8/9/10), so the reference `/Od` stack slots (`p1` -0x2c,
+`p2` -0x38, `p3` -0x44; `notes/cam_twn.md` Execute residue) and the baseline
+diff stay identical.
+
+New cam_twn constant (decimal UPPER_SNAKE, `b_cam_twn.cpp:7`):
+`CAM_TWN_MESSAGE_HEAD_WORD_COUNT 4`. Rule 7 fix: `b_cam_twn.cpp:576` replaces
+`messageWords += 4;` with `messageWords += CAM_TWN_MESSAGE_HEAD_WORD_COUNT;`
+(the typed `CAM_TWN_WORD *` cursor advances by the four-dword `MESSAGE_HEAD`
+payload offset; same `add ..., 10h` / two reference `[ebp-0x68]` cursor
+stores in `CAM_TWN::ProcessMessage(BYTE*)`, row 92.37% residue unchanged).
+
+Documented cam_twn exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Real reference parameter names: `CAM_TWN.h:33` and `b_cam_twn.cpp:359` `xyztoaxay(float x, float y, float z, float x1, float y1, float z1, float *ax, float *ay)` (`x1`, `y1`, `z1`) | 6 | Real original parameter names fixed by the reference trace string `g_funcXyzName` at `0x10009170`: `"void CAM_TWN::xyztoaxay(float x,float y,float z,float x1,float y1,float z1,float* ax,float* ay)"` (`docs/strings/cam_twn.json`, `notes/cam_twn.md`); AGENTS rule 6 allows real names from `ref/`. `x`/`y`/`z` are conventional coordinates; renaming `x1`/`y1`/`z1` would contradict the reference signature string. |
+| Real reference parameter names: `CAM_TWN.h:34` and `b_cam_twn.cpp:472` `chaek_free_pos(int id1, int id2)` (`id1`, `id2`) | 6 | Real original parameter names fixed by the reference trace string `g_funcFreePosName` at `0x100092a4`: `"float CAM_TWN::chaek_free_pos(int id1,int id2)"` (`docs/strings/cam_twn.json`, `notes/cam_twn.md`); AGENTS rule 6 allows real names from `ref/`. |
+| Flexible-tail layout member: `b_cam_twn.cpp:33` `CAM_TWN_WORD params[1];` in `CAM_TWN_DATA` | 8 | Classic trailing `[1]` flexible-member placeholder for the variable-length message payload after `MESSAGE_HEAD head` (`CAM_TWN_DATA` overlay at `b_cam_twn.cpp:31-34,573`); offsets/API layout are fixed, same class as §8.1/§8.3 `MESSAGE_*::text[1]`/`items[1]` and `BspNode::m_ids[1]` §8.3. |
+
+No external module includes `CAM_TWN.h` across `sd1_source/` (excluding
+BUILD/TOOLCHAIN); only cam_twn sources were rebuilt and remeasured. No new
+original-engine bug was identified by these style-only changes, no source
+comments were added and scanner/tests were not changed. Verification: cam_twn
+accepted+analysis rebuilt with `pwsh 7`; `build_debug_vc6.py --target cam_twn
+--skip-build` parity `.text 0x715a` bytes on both sides; `update_html.py
+--include-exact cam_twn` regenerated `cam_twn.html`, `cam_twn_full.html`,
+`cam_twn.json`, `cam_twn_full.json` and `index.html`; all 210 canonical target
+JSON reports match `baseline-style-audit` semantically (0 row/matching/diff/
+recomp differences ignoring timestamp/source; the other targets' canonical
+JSON files were not rewritten); cam_twn 21/21 implemented, Accuracy/Progress
+98.75% (pre-existing `CheckZombi` effective 100.00% raw 95.08, `Execute`
+87.20%, `ProcessMessage(dword,dword,dword)` 94.08% and
+`ProcessMessage(BYTE*)` 92.37% residues unchanged), overall 4632/4632,
+99.361729%; cam_twn `datacmp` 12 variables / 0 issues, `verexp` empty,
+`reccmp-vtable` 3/3 100%, `annotations_lint --strict` clean, pytest 177
+passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-m4.json` (cam_twn candidate 11, all
+documented above; total candidate 638).

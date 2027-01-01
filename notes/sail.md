@@ -367,3 +367,34 @@ Reccmp --nolib: Accuracy **99.99%**, Progress **99.99%**, Implemented **86/86**;
 
 - Touched files: `SAIL.h`, `b_mesh.cpp`.
 - `SAIL.h` adds `SAIL_MESH_CAPACITY` for LOD0 (25 vertices / 32 faces / 8 / 2) and LOD1 (15 vertices / 16 faces) storage and `m_target`; `b_mesh.cpp` counts, loops, `Block` guard and face-color loops use the constants. `Block` keeps `index > SAIL_MESH_LOD1_FACE_COUNT - 1` so the reference compare form stays exact. `0xFFFFFF` colors and vertex/face indices are left as reference data.
+
+## Style-rule audit (SAIL)
+
+- Tree state: branch `main`, HEAD `c70accee`; style-audit edits unstaged, index untouched.
+- Scanner before (`%TEMP%\opencode\style-audit-before-m4.json`): candidate=18, likely_exempt=20, approved_exception=0 (r1 1, r6 7, r8 10).
+- Scanner after (`%TEMP%\opencode\style-audit-after-m4.json`): candidate=4, likely_exempt=20, approved_exception=0 (r6 4, documented exception).
+- Triaged: 14 fixed (r1 1, r6 3, r8 10), 4 retained exception findings.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 1 | 1 | fixed: `AlignRenderStorage` uses integer local `address` + `SAIL_RENDER_STORAGE_SLACK`, removing pointer-cast arithmetic | `SAIL.h:184-189`; same 16-byte alignment; `SAIL_MESH::SAIL_MESH`/`SAIL_MESH_LOD1::SAIL_MESH_LOD1` stay 100.00% |
+| 2 dummy/volatile | 0 | 0 | - | - |
+| 3 cast chains | 0 | 0 | - | - |
+| 4 asm/intrinsics | 0 | 0 | - | - |
+| 5 goto | 0 | 0 | - | - |
+| 6 names | 7 | 7 | fixed 3: `SAIL_TRI::i0`/`i1`/`i2` -> `vertex0`/`vertex1`/`vertex2` (`SAIL.h:141-143`, `b_mesh.cpp:30-32`); exception 4: `SAIL_DESC_VERTEX::u/v` and `SAIL_VERTEX::u/v` | texture-coordinate vertex layouts `b_mesh.cpp:158-159,802-803`, `a_sail.cpp:261-266`; same class as §8.1/§8.7/§8.12; layout/types preserved |
+| 7 byte-walking | 0 | 0 | - | - |
+| 8 magic/capacity | 10 | 10 | fixed 10: `SAIL_FACE_UV_FLOAT_COUNT 6` for `SAIL_FILE_FACE::m_uv` (`SAIL.h:126`), `SAIL_TARGET_AXIS_COUNT 3` for `m_target` (`SAIL.h:322`), `SAIL_RENDER_STORAGE_ALIGNMENT 16`/`SAIL_RENDER_STORAGE_SLACK` for both `m_renderStorage` extents (`SAIL.h:252,314`) and alignment helper; six lookup table extents use existing `SAIL_MESH_LOD0_FACE_COUNT`/`SAIL_MESH_LOD0_FACE8_COUNT`/`SAIL_MESH_LOD1_FACE_COUNT` (`b_mesh.cpp:6-13`) | same sizes/data/layout; all rows equal baseline |
+
+- Retained exception (documented in `docs/style-rules-audit.md` §8.23):
+  - `SAIL.h:96-97` `SAIL_DESC_VERTEX::u/v` and `SAIL.h:155-156` `SAIL_VERTEX::u/v` conventional D3D texture coordinates (same class as §8.1/§8.7/§8.12).
+- New constants: `SAIL_FACE_UV_FLOAT_COUNT 6`, `SAIL_TARGET_AXIS_COUNT 3`, `SAIL_RENDER_STORAGE_ALIGNMENT 16`, `SAIL_RENDER_STORAGE_SLACK` (=15) (`SAIL.h:30-33`).
+- Renames: `SAIL_TRI` fields `i0`/`i1`/`i2` -> `vertex0`/`vertex1`/`vertex2`.
+- Original-engine bug references: none new. GOG patches: none.
+- Cross-module checks: no SAIL header is included by an external module; only SAIL rebuilt.
+- Mandatory checks:
+  - `build.ps1 -Target SAIL`: accepted+analysis OK (`pwsh 7`).
+  - `build_debug_vc6.py --target SAIL --skip-build`: `.text 0xe5be` on both sides.
+  - reccmp --nolib: 86/86 implemented, Accuracy/Progress 99.99% (pre-existing `SAIL_MESH_LOD0::Advance` 99.39% residue unchanged), all report rows equal baseline (0 row/matching/diff/recomp differences).
+  - datacmp: 14 variables, 0 issues; verexp: empty; reccmp-vtable: 9/9 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none new; one pre-existing open row unchanged.

@@ -50,15 +50,15 @@ long GAME_ENTITY::Realize(dword delta, long viewIndex)
     return 1;
 }
 
-void __fastcall SetupFace(TEXTURED_FACE *face, int color, float x, float y, float u, float v, float a, float b,
-                          int back)
+void __fastcall SetupFace(TEXTURED_FACE *face, int color, float x, float y, float texU, float texV, float quadX,
+                          float quadY, int back)
 {
     face->x = x;
     face->y = y;
-    face->u = u;
-    face->a = a;
-    face->b = b;
-    face->v = v;
+    face->u = texU;
+    face->a = quadX;
+    face->b = quadY;
+    face->v = texV;
     face->color = color;
     face->back = back;
 }

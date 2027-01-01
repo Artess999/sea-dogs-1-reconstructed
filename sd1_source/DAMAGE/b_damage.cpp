@@ -27,10 +27,10 @@ LOG *g_log = 0;
 
 static __inline dword ScaleColor(dword color, float factor)
 {
-    dword r = TruncToDword((double)((color >> 16) & 0xFF) * factor) & 0xFF;
-    dword g = TruncToDword((double)((color >> 8) & 0xFF) * factor) & 0xFF;
-    dword b = TruncToDword((double)(color & 0xFF) * factor) & 0xFF;
-    return (r << 16) | (g << 8) | b;
+    dword redColorPart = TruncToDword((double)((color >> 16) & 0xFF) * factor) & 0xFF;
+    dword greenChannel = TruncToDword((double)((color >> 8) & 0xFF) * factor) & 0xFF;
+    dword blueScaledValue = TruncToDword((double)(color & 0xFF) * factor) & 0xFF;
+    return (redColorPart << 16) | (greenChannel << 8) | blueScaledValue;
 }
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
@@ -83,9 +83,9 @@ BOOL DAMAGE::Init(void *_API)
         m_colorRamp = ((LAYER_DATA *)m_service->GetLayerData())->m_alphaRamp;
         return 1;
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)errorValue);
         ((LOG *)g_log)->AppendTrace((void *)g_funcInit);
         throw 0;
     }
@@ -164,9 +164,9 @@ long DAMAGE::ProcessMessage(BYTE *pData)
         }
         return 1;
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)errorValue);
         ((LOG *)g_log)->AppendTrace((void *)g_funcProcess);
         throw 0;
     }
@@ -192,9 +192,9 @@ long DAMAGE::Execute(dword DeltaTime)
         }
         return 1;
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)errorValue);
         ((LOG *)g_log)->AppendTrace((void *)g_funcExecute);
         throw 0;
     }
@@ -273,9 +273,9 @@ long DAMAGE::Realize(dword DeltaTime, long vp_ind)
         m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
         return 1;
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)errorValue);
         ((LOG *)g_log)->AppendTrace((void *)g_funcRealize);
         throw 0;
     }
@@ -305,9 +305,9 @@ dword DAMAGE::CodeDamageState(int trg, float tx, float ty)
         int yByte = (int)(ty * 127.0f) & 0xFF;
         return xByte | ((yByte | ((trg | 0xFFFF8000) << 8)) << 8);
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)errorValue);
         ((LOG *)g_log)->AppendTrace((void *)g_funcCode);
         throw 0;
     }
@@ -330,9 +330,9 @@ bool DAMAGE::DecodeDamageState(dword packedState, int &trg, float &tx, float &ty
         trg = (int)((packedState >> 16) & 0x7FFF);
         return true;
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)errorValue);
         ((LOG *)g_log)->AppendTrace((void *)g_funcDecode);
         throw 0;
     }
@@ -487,9 +487,9 @@ void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, float z
         if (m_owner)
             m_owner->m_ship.m_hullDamage[stainSlotIndex] = m_stains[stainSlotIndex].m_state;
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)errorValue);
         ((LOG *)g_log)->AppendTrace((void *)g_funcSetStain);
         throw 0;
     }
@@ -529,9 +529,9 @@ void DAMAGE::FreeStain(UINT i)
         m_render.m_stainCount--;
         m_render.m_vertexCount -= 3;
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)errorValue);
         ((LOG *)g_log)->AppendTrace((void *)g_funcFreeStain);
         throw 0;
     }
@@ -574,9 +574,9 @@ int DAMAGE::FindFreeStain()
             return -1;
         return longest;
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)errorValue);
         ((LOG *)g_log)->AppendTrace((void *)g_funcFindFree);
         throw 0;
     }
@@ -687,9 +687,9 @@ void DAMAGE::RestoreStain(long geoID, dword state)
             m_render.m_stainCount++;
         }
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)errorValue);
         ((LOG *)g_log)->AppendTrace((void *)g_funcRestore);
         throw 0;
     }
@@ -714,20 +714,20 @@ static __inline CVECTOR MakeCross(CVECTOR &left, CVECTOR &right)
     return crossProduct;
 }
 
-static __inline void Normalize(CVECTOR &v)
+static __inline void Normalize(CVECTOR &vec)
 {
-    float magnitude = (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+    float magnitude = (float)sqrt(vec.x * vec.x + vec.y * vec.y + vec.z * vec.z);
     float inv = 1.0f / magnitude;
-    v.x *= inv;
-    v.y *= inv;
-    v.z *= inv;
+    vec.x *= inv;
+    vec.y *= inv;
+    vec.z *= inv;
 }
 
-static __inline void AddNormal(TSET_VERTEX *v, CVECTOR &normal)
+static __inline void AddNormal(TSET_VERTEX *vertex, CVECTOR &normal)
 {
-    v->x += normal.x;
-    v->y += normal.y;
-    v->z += normal.z;
+    vertex->x += normal.x;
+    vertex->y += normal.y;
+    vertex->z += normal.z;
 }
 
 void DAMAGE::MoveByNormal(UINT iTrg)
@@ -743,9 +743,9 @@ void DAMAGE::MoveByNormal(UINT iTrg)
         AddNormal(&m_vertices[3 * iTrg + 1], faceNormal);
         AddNormal(&m_vertices[3 * iTrg + 2], faceNormal);
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)errorValue);
         ((LOG *)g_log)->AppendTrace((void *)g_funcMoveByNormal);
         throw 0;
     }
@@ -771,9 +771,9 @@ void DAMAGE::CopyVertex(TSET_VERTEX &vd, Vertex3DF &vs)
         vd.ny = vs.ny;
         vd.nz = vs.nz;
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)errorValue);
         ((LOG *)g_log)->AppendTrace((void *)g_funcCopyVertex);
         throw 0;
     }

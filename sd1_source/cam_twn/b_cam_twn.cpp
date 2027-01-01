@@ -4,6 +4,7 @@
 #include "CAM_TWN.h"
 
 #define CAM_TWN_PROBE_ANGLE_COUNT 6
+#define CAM_TWN_MESSAGE_HEAD_WORD_COUNT 4
 
 static const char g_funcInitName[] = "BOOL CAM_TWN::Init(void * _API)";
 static const char g_funcCheckName[] = "int CAM_TWN::CheckZombi()";
@@ -22,8 +23,8 @@ KEY_TABLE *g_controls = 0;
 
 union CAM_TWN_WORD
 {
-    dword d;
-    float f;
+    dword dwordValue;
+    float floatValue;
 };
 
 struct CAM_TWN_DATA
@@ -194,11 +195,11 @@ long CAM_TWN::Execute(dword time)
         dword context[2];
         int manId;
         float result;
-        CVECTOR p1;
-        CVECTOR p2;
+        CVECTOR rayStart;
+        CVECTOR rayEnd;
         CVECTOR worldAngles;
         float rayHit;
-        CVECTOR p3;
+        CVECTOR traceUpper;
         CVECTOR outVec;
         CVECTOR coords;
         float cameraDist;
@@ -260,15 +261,16 @@ long CAM_TWN::Execute(dword time)
                             m_cameraHeight = 0.9f;
 
                         cameraDist = 2.0f;
-                        p1.x = m_man->m_pos.x;
-                        p1.y = 0.6f;
-                        p1.z = m_man->m_pos.z;
-                        p2.x = (float)(sin(m_manAngle + 3.141592653589793) * 2.0 + m_man->m_pos.x);
-                        p2.y = 0.6f;
-                        p2.z = (float)(cos(m_manAngle + 3.141592653589793) * 2.0 + m_man->m_pos.z);
+                        rayStart.x = m_man->m_pos.x;
+                        rayStart.y = 0.6f;
+                        rayStart.z = m_man->m_pos.z;
+                        rayEnd.x = (float)(sin(m_manAngle + 3.141592653589793) * 2.0 + m_man->m_pos.x);
+                        rayEnd.y = 0.6f;
+                        rayEnd.z = (float)(cos(m_manAngle + 3.141592653589793) * 2.0 + m_man->m_pos.z);
 
-                        rayHit = m_renderService->TraceModel((dword)&p1, (dword)&p2, (dword)&result, (dword)&result,
-                                                             (dword)&result, (dword)&outVec, 1, (dword)context);
+                        rayHit = m_renderService->TraceModel((dword)&rayStart, (dword)&rayEnd, (dword)&result,
+                                                             (dword)&result, (dword)&result, (dword)&outVec, 1,
+                                                             (dword)context);
                         if (rayHit <= 1.0f)
                             cameraDist = (rayHit - 0.15f) * 2.0f;
                         else
@@ -298,18 +300,19 @@ long CAM_TWN::Execute(dword time)
                     m_value[2] = m_value[2] + distZ;
                     m_value[1] = (m_cameraHeight + m_freePosHeight - m_value[1]) * 0.14285715f + m_value[1];
 
-                    p1.x = m_value[0];
-                    p1.y = m_value[1] - 0.2f;
-                    p1.z = m_value[2];
-                    p3.x = p1.x;
-                    p3.z = m_value[2];
-                    p3.y = m_value[1] + 0.25f;
+                    rayStart.x = m_value[0];
+                    rayStart.y = m_value[1] - 0.2f;
+                    rayStart.z = m_value[2];
+                    traceUpper.x = rayStart.x;
+                    traceUpper.z = m_value[2];
+                    traceUpper.y = m_value[1] + 0.25f;
 
-                    rayHit = m_renderService->TraceModel((dword)&p1, (dword)&p3, (dword)&result, (dword)&result,
-                                                         (dword)&result, (dword)&outVec, 1, (dword)context);
+                    rayHit =
+                        m_renderService->TraceModel((dword)&rayStart, (dword)&traceUpper, (dword)&result,
+                                                    (dword)&result, (dword)&result, (dword)&outVec, 1, (dword)context);
                     if (rayHit <= 1.0f)
                     {
-                        m_value[1] = m_value[1] - (p3.y - p1.y) * (1.0f - rayHit) * 0.14285715f;
+                        m_value[1] = m_value[1] - (traceUpper.y - rayStart.y) * (1.0f - rayHit) * 0.14285715f;
                     }
 
                     xyztoaxay(m_value[0], m_value[1], m_value[2], m_lookAtX, m_lookAtY, m_lookAtZ, &m_value[3],
@@ -570,12 +573,12 @@ long CAM_TWN::ProcessMessage(BYTE *pData)
 
         MESSAGE_HEAD messageHead = ((CAM_TWN_DATA *)pData)->head;
         CAM_TWN_WORD *messageWords = (CAM_TWN_WORD *)pData;
-        messageWords += 4;
+        messageWords += CAM_TWN_MESSAGE_HEAD_WORD_COUNT;
 
         switch ((int)messageHead.type)
         {
             case MSG_CAMERA_SET_SENSITIVITY:
-                m_mouseSensitivity = messageWords[0].f;
+                m_mouseSensitivity = messageWords[0].floatValue;
                 break;
 
             case MSG_ENGINE_DEACTIVATE_INTERFACE:
@@ -584,14 +587,14 @@ long CAM_TWN::ProcessMessage(BYTE *pData)
                 break;
 
             case MSG_CAM_TWN_SET_TARGET:
-                unk_344 = messageWords[0].d;
+                unk_344 = messageWords[0].dwordValue;
                 ++messageWords;
-                unk_3E0 = messageWords[0].d;
+                unk_3E0 = messageWords[0].dwordValue;
                 ++messageWords;
                 break;
 
             case MSG_CAM_TWN_SET_FOLLOW_ENTITY:
-                m_entityId = messageWords[0].d;
+                m_entityId = messageWords[0].dwordValue;
                 ++messageWords;
                 m_entity = (GAME_ENTITY *)m_api->GetEntity(m_entityId);
                 unk_344 = m_entityId;
@@ -599,25 +602,25 @@ long CAM_TWN::ProcessMessage(BYTE *pData)
                 break;
 
             case MSG_CAM_TWN_SET_CONTEXT:
-                m_contextId = messageWords[0].d;
+                m_contextId = messageWords[0].dwordValue;
                 ++messageWords;
                 m_active = 1;
                 break;
 
             case MSG_CAM_TWN_SET_VIEW:
-                unk_35C = messageWords[0].d;
+                unk_35C = messageWords[0].dwordValue;
                 ++messageWords;
                 unk_3E0 = unk_35C;
                 break;
 
             case MSG_CAM_TWN_SET_FREE_POS_ANGLE:
-                m_freePosAngle = messageWords[0].f;
+                m_freePosAngle = messageWords[0].floatValue;
                 ++messageWords;
                 break;
 
             case MSG_CAM_TWN_FOLLOW_TARGET:
             {
-                dword targetId = messageWords[0].d;
+                dword targetId = messageWords[0].dwordValue;
                 ++messageWords;
                 GAME_ENTITY *targetEntity = (GAME_ENTITY *)m_api->GetEntity(targetId);
                 dword manEntityId = m_api->FindEntityByName("man", 0);

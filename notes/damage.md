@@ -321,3 +321,34 @@ Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **25/25*
 
 - Touched files: `b_damage.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+
+## Style-rule audit (DAMAGE)
+
+- Tree state: branch `main`, HEAD `c70accee`; style-audit edits unstaged, index untouched.
+- Scanner before (`%TEMP%\opencode\style-audit-before-m4.json`): candidate=19, likely_exempt=29, approved_exception=0 (r6 19).
+- Scanner after (`%TEMP%\opencode\style-audit-after-m4.json`): candidate=2, likely_exempt=29, approved_exception=0 (r6 2, documented exception).
+- Triaged: 17 fixed (r6 17), 2 retained exception findings.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 0 | 0 | - | - |
+| 2 dummy/volatile | 0 | 0 | - | - |
+| 3 cast chains | 0 | 0 | - | - |
+| 4 asm/intrinsics | 0 | 0 | - | - |
+| 5 goto | 0 | 0 | - | - |
+| 6 names | 19 | 19 | fixed 17: 12 `catch (int e)` -> `catch (int errorValue)` with `AppendTrace((void *)errorValue)` (`b_damage.cpp:86,167,195,276,308,333,490,532,577,690,746,774` and next lines); RGB locals `r`/`g`/`b` -> `redColorPart`/`greenChannel`/`blueScaledValue` (`b_damage.cpp:30-33`); `Normalize` parameter `v` -> `vec` (`:717-723`); `AddNormal` parameter `v` -> `vertex` (`:726-730`); exception 2: `TSET_VERTEX::u/v` | `errorValue` bucket 5 = `e` bucket 5 preserves `/Od` slots; RGB names keep buckets 2/7/2 (`red`/`green`/`blue` trial shifted slots and dropped `DAMAGE::Realize` 100.00% -> 96.57%); same class as `SHIP_DEF_VALUE`/`TSET_VERTEX` UV §8.1/§8.7/§8.12; all rows stay 100.00% |
+| 7 byte-walking | 0 | 0 | - | - |
+| 8 magic/capacity | 0 | 0 | - | - |
+
+- Retained exception (documented in `docs/style-rules-audit.md` §8.22):
+  - `DAMAGE.h:32-33` `TSET_VERTEX::u/v` conventional texture-coordinate fields (same class as §8.1/§8.7/§8.12).
+- New constants: none.
+- Renames: `r`/`g`/`b` -> `redColorPart`/`greenChannel`/`blueScaledValue`; `Normalize` parameter `v` -> `vec`; `AddNormal` parameter `v` -> `vertex`; 12 `catch (int e)` -> `catch (int errorValue)`.
+- Original-engine bug references: none new. GOG patches: none.
+- Cross-module checks: no DAMAGE header is included by an external module; only DAMAGE rebuilt.
+- Mandatory checks:
+  - `build.ps1 -Target DAMAGE`: accepted+analysis OK (`pwsh 7`).
+  - `build_debug_vc6.py --target DAMAGE --skip-build`: `.text 0x6f0a` on both sides.
+  - reccmp --nolib: 25/25 implemented, Accuracy/Progress 100.00%, all report rows equal baseline (0 row/matching/diff/recomp differences).
+  - datacmp: 14 variables, 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none new; module remains closed at 100.00%.

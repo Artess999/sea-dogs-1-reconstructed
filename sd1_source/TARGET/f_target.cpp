@@ -145,7 +145,7 @@ BOOL TARGET::Init(void *api)
         panelRect.top = 0;
         panelRect.right = 0x100;
         panelRect.bottom = 0x32;
-        OffsetRect(&panelRect, size[2] - 0x105, 5);
+        OffsetRect(&panelRect, size[2] - (TARGET_PANEL_WIDTH + TARGET_PANEL_MARGIN), 5);
         m_rightPanel.SetupTextured(m_service->LoadTextureResource((dword) "icons\\message_terminal.tf"), panelRect,
                                    m_service, textureRect, sourceRect);
 
@@ -154,7 +154,7 @@ BOOL TARGET::Init(void *api)
         panelRect.left = 0;
         panelRect.top = 0;
         panelRect.bottom = 0x32;
-        panelRect.right = size[2] - 0x1FA;
+        panelRect.right = size[2] - (TARGET_CENTER_PANEL_MARGIN * 2);
         if (panelRect.right < 0x40)
             panelRect.right = 0x50;
         OffsetRect(&panelRect, (size[2] - panelRect.right) / 2, 5);

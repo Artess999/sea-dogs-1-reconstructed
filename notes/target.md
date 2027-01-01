@@ -333,3 +333,34 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 
 - Touched files: `a_base.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+
+## Style-rule audit (TARGET)
+
+- Tree state: branch `main`, HEAD `c70accee`; style-audit edits unstaged, index untouched.
+- Scanner before (`%TEMP%\opencode\style-audit-before-m4.json`): candidate=14, likely_exempt=34, approved_exception=0 (r6 9, r8 5).
+- Scanner after (`%TEMP%\opencode\style-audit-after-m4.json`): candidate=1, likely_exempt=35, approved_exception=0 (r6 1, documented exception).
+- Triaged: 13 fixed (r6 8, r8 5), 1 retained exception.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 0 | 0 | - | - |
+| 2 dummy/volatile | 0 | 0 | - | - |
+| 3 cast chains | 0 | 0 | - | - |
+| 4 asm/intrinsics | 0 | 0 | - | - |
+| 5 goto | 0 | 0 | - | - |
+| 6 names | 9 | 9 | fixed 8: `SetupFace` parameters `u`/`v`/`a`/`b` -> `texU`/`texV`/`quadX`/`quadY` (`TARGET.h:59-60`, `a_base.cpp:53-54`; `x`/`y` remain coordinates); exception 1: `TARGET_MATRIX::m` conventional matrix field | `TEXTURED_FACE` roles §8.1/§8.13; `SetupFace` stays 100.00%; `TARGET.h:64`; `GAME_MATRIX::m[16]` `COMMON_H/game_vector.h:10`; `g_ui.cpp:16-40,137-138` |
+| 7 byte-walking | 0 | 0 | - | - |
+| 8 magic/capacity | 5 | 5 | fixed 5: matrix extent `TARGET_MATRIX_ELEMENT_COUNT 16` (`TARGET.h:64`), `m_iniDefault[0xD0]` -> `TARGET_INI_DEFAULT_CAPACITY 208` (`TARGET.h:101`), `m_tail[0x60]` -> layout placeholder `m_pad_2D0[0x60]` (`TARGET.h:103`, scanner `likely_exempt`), panel offsets `0x105`/`0x1FA` -> `TARGET_PANEL_WIDTH 256`+`TARGET_PANEL_MARGIN 5`, `TARGET_CENTER_PANEL_MARGIN 253 * 2` (`TARGET.h:37-39`, `f_target.cpp:148,157`) | layout/data unchanged; `b_path.cpp:119` default INI buffer; `Default` global block 0x330 bytes; reference `TARGET::Init` `lea ecx, [eax-1FAh]` at `0x10003c6f`; `TARGET::Init` stays 100.00% |
+
+- Retained exception (documented in `docs/style-rules-audit.md` §8.21):
+  - `TARGET.h:64` `TARGET_MATRIX::m[TARGET_MATRIX_ELEMENT_COUNT]` conventional 4x4 matrix field name `m` (same class as §8.1/§8.3/§8.7).
+- New constants: `TARGET_PANEL_WIDTH 256`, `TARGET_PANEL_MARGIN 5`, `TARGET_CENTER_PANEL_MARGIN 253`, `TARGET_INI_DEFAULT_CAPACITY 208`, `TARGET_MATRIX_ELEMENT_COUNT 16` (`TARGET.h:37-41`).
+- Renames: `SetupFace` parameters `u`/`v`/`a`/`b` -> `texU`/`texV`/`quadX`/`quadY`; `Default` tail `m_tail` -> `m_pad_2D0`.
+- Original-engine bug references: none new. GOG patches: none.
+- Cross-module checks: no TARGET header is included by an external module; only TARGET rebuilt.
+- Mandatory checks:
+  - `build.ps1 -Target TARGET`: accepted+analysis OK (`pwsh 7`).
+  - `build_debug_vc6.py --target TARGET --skip-build`: `.text 0xb2f0` on both sides.
+  - reccmp --nolib: 56/56 implemented, Accuracy/Progress 99.50% (pre-existing 3 open rows unchanged), all report rows equal baseline (0 row/matching/diff/recomp differences).
+  - datacmp: 14 variables, 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none new; the three pre-existing open rows are unchanged.

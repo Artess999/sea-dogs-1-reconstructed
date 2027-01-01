@@ -470,3 +470,36 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 
 - Touched files: `b_cam_twn.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+
+## Style-rule audit (cam_twn)
+
+- Tree state: branch `main`, HEAD `c70accee`; style-audit edits unstaged, index untouched.
+- Scanner before (`%TEMP%\opencode\style-audit-before-m4.json`): candidate=17, likely_exempt=61, approved_exception=0 (r6 15, r7 1, r8 1).
+- Scanner after (`%TEMP%\opencode\style-audit-after-m4.json`): candidate=11, likely_exempt=61, approved_exception=0 (r6 10, r8 1, all documented exceptions).
+- Triaged: 6 fixed (r6 5, r7 1), 11 retained exception findings.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 0 | 0 | - | - |
+| 2 dummy/volatile | 0 | 0 | - | - |
+| 3 cast chains | 0 | 0 | - | - |
+| 4 asm/intrinsics | 0 | 0 | - | - |
+| 5 goto | 0 | 0 | - | - |
+| 6 names | 15 | 15 | fixed 5: `CAM_TWN_WORD::d`/`f` -> `dwordValue`/`floatValue` (`b_cam_twn.cpp:24-28`, all reads `:581,590,592,597,605,611,617,623`); `CAM_TWN::Execute` ray locals `p1`/`p2`/`p3` -> `rayStart`/`rayEnd`/`traceUpper` (`:198-202` and uses); exception 10: real reference signature parameters `x1/y1/z1` (`xyztoaxay`, header `CAM_TWN.h:33`, def `b_cam_twn.cpp:359`) and `id1/id2` (`chaek_free_pos`, header `CAM_TWN.h:34`, def `:472`) | `SHIP_DEF_VALUE` union precedent §8.12; Execute names keep C1XX buckets 8/9/10 and `/Od` slots (`p1 -0x2c`, `p2 -0x38`, `p3 -0x44`); reference strings `g_funcXyzName` `0x10009170`, `g_funcFreePosName` `0x100092a4` (`docs/strings/cam_twn.json`); rows equal baseline |
+| 7 byte-walking | 1 | 1 | fixed: `messageWords += 4` -> `messageWords += CAM_TWN_MESSAGE_HEAD_WORD_COUNT` (`b_cam_twn.cpp:576`; constant at `:7`) | four-dword `MESSAGE_HEAD` payload offset; same cursor stores/row 92.37% residue unchanged |
+| 8 magic/capacity | 1 | 1 | exception: `CAM_TWN_WORD params[1]` flexible-tail layout (`b_cam_twn.cpp:33`) | `CAM_TWN_DATA { MESSAGE_HEAD head; CAM_TWN_WORD params[1]; }`; same class as §8.1/§8.3 `MESSAGE_*` tail arrays |
+
+- Retained exceptions (all documented in `docs/style-rules-audit.md` §8.24):
+  - `CAM_TWN.h:33` / `b_cam_twn.cpp:359` `xyztoaxay` parameters `x1`/`y1`/`z1` real reference names (`g_funcXyzName`, `0x10009170`).
+  - `CAM_TWN.h:34` / `b_cam_twn.cpp:472` `chaek_free_pos` parameters `id1`/`id2` real reference names (`g_funcFreePosName`, `0x100092a4`).
+  - `b_cam_twn.cpp:33` `CAM_TWN_DATA::params[1]` flexible-tail message payload layout.
+- New constants: `CAM_TWN_MESSAGE_HEAD_WORD_COUNT 4` (`b_cam_twn.cpp:7`).
+- Renames: `CAM_TWN_WORD` union fields `d`/`f` -> `dwordValue`/`floatValue`; Execute locals `p1`/`p2`/`p3` -> `rayStart`/`rayEnd`/`traceUpper`.
+- Original-engine bug references: none new. GOG patches: none.
+- Cross-module checks: no cam_twn header is included by an external module; only cam_twn rebuilt.
+- Mandatory checks:
+  - `build.ps1 -Target cam_twn`: accepted+analysis OK (`pwsh 7`).
+  - `build_debug_vc6.py --target cam_twn --skip-build`: `.text 0x715a` on both sides.
+  - reccmp --nolib: 21/21 implemented, Accuracy/Progress 98.75% (pre-existing `CheckZombi` effective raw 95.08, `Execute` 87.20%, `ProcessMessage(dword,dword,dword)` 94.08%, `ProcessMessage(BYTE*)` 92.37% residues unchanged), all report rows equal baseline (0 row/matching/diff/recomp differences).
+  - datacmp: 12 variables, 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none new.
