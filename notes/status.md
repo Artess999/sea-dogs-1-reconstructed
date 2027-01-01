@@ -2018,3 +2018,7 @@ Reccmp --nolib: Accuracy **99.97%**, Progress **99.97%**, Implemented **229/229*
   passed, `git diff --check` clean, EOL preserved; final scan
   `%TEMP%\opencode\style-audit-after-status.json` (`STATUS` candidate 63,
   total candidate 1061).
+
+## R-016 develop cleanup (2027-01-02)
+
+- `FONT::BlendSurfaces` pixel loop uses `BlendFontPixel2x2`. Covered by `test/behavior/test_font_blend.cpp` (STATUS). `STATUS` rebuilt clean.

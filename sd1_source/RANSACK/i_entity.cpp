@@ -266,11 +266,6 @@ long RansackEntity::Realize(dword delta, long viewIndex)
     if (g_api->GetCameraSlotByIndex(viewIndex))
         return 0;
     g_uiManager.Update();
-    __asm
-        {
-        rdtsc
-        mov viewIndex, eax
-        }
     g_api2d->DrawSpriteBlend(0, (dword)-2, g_mainSurface, &g_screenRect, &g_screenRect, 0);
     return 1;
 }

@@ -1,12 +1,13 @@
-#include <windows.h>
-#include "service.h"
-#include "g_view.h"
+#include "g02_server.h"
 #include <stdlib.h>
 #include <string.h>
-#include "game_entity.h"
-#include "g02_server.h"
+#include <windows.h>
 #include "g03_sound.h"
 #include "g10_render3d.h"
+#include "g_view.h"
+#include "game_entity.h"
+#include "service.h"
+#include "timing.h"
 #include "vapi.h"
 
 enum
@@ -888,34 +889,16 @@ void SERVER::Realize_Layers()
                     m_layerPtrs[coreIndex]->m_executingId2 = item->m_fields.m_id;
                     if (item->m_fields.m_flags & 1)
                     {
-                        __asm
-                            {
-                            rdtsc
-                            mov g_renderTicks, eax
-                            }
+                        g_renderTicks = ReadPerformanceCounter();
                         item->Realize(m_deltaTime, (dword)cameraIndex);
-                        __asm
-                            {
-                            rdtsc
-                            sub eax, g_renderTicks
-                            mov g_renderTicks, eax
-                            }
+                        g_renderTicks = ReadPerformanceCounter() - g_renderTicks;
                         item->m_fields.m_time = g_renderTicks;
                     }
                     else
                     {
-                        __asm
-                            {
-                            rdtsc
-                            mov g_renderTicks, eax
-                            }
+                        g_renderTicks = ReadPerformanceCounter();
                         g_geometryCache.DrawInstance(m_layerPtrs[coreIndex]->m_layerTag, item->m_fields.m_id);
-                        __asm
-                            {
-                            rdtsc
-                            sub eax, g_renderTicks
-                            mov g_renderTicks, eax
-                            }
+                        g_renderTicks = ReadPerformanceCounter() - g_renderTicks;
                         item->m_fields.m_time = g_renderTicks;
                     }
                     m_layerPtrs[coreIndex]->m_executingId2 = -1;

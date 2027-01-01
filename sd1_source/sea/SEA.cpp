@@ -689,12 +689,7 @@ long SEA::Realize(dword, long viewIndex)
     float dirVecY = m_sunDir.y / length;
     float dirVecZ = m_sunDir.z / length;
     float brightScale = 0.2f / pos.y * m_waterTransparency;
-    dword timingStamp;
-    __asm
-    {
-        rdtsc
-        mov timingStamp, eax
-    }
+
 
     int verticesPerSlice = radialTotal;
     for (int sliceIndex = m_firstSlice; sliceIndex <= m_lastSlice; ++sliceIndex)

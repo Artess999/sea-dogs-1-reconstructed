@@ -1,11 +1,13 @@
-#include <windows.h>
+#include "g12_math.h"
 #include <d3d.h>
-#include "service.h"
-#include "g_view.h"
 #include <math.h>
 #include <string.h>
-#include "g12_math.h"
+#include <windows.h>
+#include "float_control.h"
 #include "g07_geometry.h"
+#include "g_view.h"
+#include "math_utils.h"
+#include "service.h"
 
 extern const float g_f_zero = 0.0f;
 extern const double g_d_zero = 0.0;
@@ -815,126 +817,49 @@ void ENGINE::DrawMesh(ENGINE_MESH *mesh)
     int backface = mesh->flags & 1;
     int vertexCount = mesh->vertCount;
     ENGINE_MODEL_VERTEX *verts = mesh->verts;
-    word fpuCw;
-    int alphaIndex;
 
-    __asm
+    SetFloatingPoint24BitPrecision();
+    for (int vertexIndex = 0; vertexIndex < vertexCount; ++vertexIndex)
     {
-        fnstcw fpuCw
-        and fpuCw, 0FCFFh
-        fldcw fpuCw
-        mov esi, verts
-        mov ecx, vertexCount
-        mov edi, offset g_transformedVertices
-    render_drawmesh_loop:
-        fld dword ptr [esi]
-        fmul dword ptr [g_clipM00]
-        fld dword ptr [esi + 4]
-        fmul dword ptr [g_clipM01]
-        fld dword ptr [esi + 8]
-        fmul dword ptr [g_clipM02]
-        fxch st(1)
-        faddp st(2), st
-        fld dword ptr [esi]
-        fmul dword ptr [g_clipM10]
-        fld dword ptr [esi + 4]
-        fmul dword ptr [g_clipM11]
-        fxch st(2)
-        faddp st(3), st
-        fld dword ptr [esi + 8]
-        fmul dword ptr [g_clipM12]
-        fld dword ptr [esi]
-        fmul dword ptr [g_clipM20]
-        fld dword ptr [g_clipTx]
-        faddp st(5), st
-        fxch st(1)
-        faddp st(2), st
-        fld dword ptr [g_clipTy]
-        faddp st(3), st
-        fld dword ptr [esi + 4]
-        fmul dword ptr [g_clipM21]
-        fld dword ptr [esi + 8]
-        fmul dword ptr [g_clipM22]
-        fxch st(3)
-        faddp st(4), st
-        fadd dword ptr [g_clipTz]
-        fxch st(1)
-        faddp st(2), st
-        fxch st(3)
-        fst dword ptr [edi]
-        fxch st(3)
-        faddp st(1), st
-        fst dword ptr [edi + 8]
-        fxch st(1)
-        fst dword ptr [edi + 4]
-        fxch st(1)
-        fld dword ptr [g_planeScaleACached]
-        fmul st, st(3)
-        fcom st(1)
-        fstsw ax
-        sahf
-        setnbe byte ptr [edi + 0Ch]
-        fchs
-        fcomp st(1)
-        fstsw ax
-        sahf
-        setnbe byte ptr [edi + 0Dh]
-        fld dword ptr [g_planeScaleBCached]
-        fmul st, st(1)
-        fcom st(2)
-        fstsw ax
-        sahf
-        setb byte ptr [edi + 0Eh]
-        fchs
-        fcomp st(2)
-        fstsw ax
-        sahf
-        setnbe byte ptr [edi + 0Fh]
-        fld dword ptr [g_activeDepthAlphaScale]
-        fmul st, st(1)
-        fistp dword ptr [alphaIndex]
-        fld dword ptr [g_invZScale]
-        fdivrp st(1), st
-        mov eax, dword ptr [alphaIndex]
-        test eax, eax
-        jge render_drawmesh_alpha_low
-        xor eax, eax
-    render_drawmesh_alpha_low:
-        cmp eax, 0FFFFh
-        jle render_drawmesh_alpha_high
-        mov eax, 0FFFFh
-    render_drawmesh_alpha_high:
-        add eax, dword ptr [g_alphaRamp]
-        mov al, byte ptr [eax]
-        shl eax, 18h
-        mov edx, dword ptr [esi + 24h]
-        or eax, edx
-        mov dword ptr [edi + 24h], eax
-        mov eax, dword ptr [esi + 20h]
-        mov dword ptr [edi + 20h], eax
-        mov eax, dword ptr [esi + 18h]
-        mov dword ptr [edi + 28h], eax
-        mov eax, dword ptr [esi + 1Ch]
-        mov dword ptr [edi + 2Ch], eax
-        fst dword ptr [edi + 1Ch]
-        fld dword ptr [g_depthFogScale]
-        fmul st, st(1)
-        fstp dword ptr [edi + 18h]
-        fmul dword ptr [g_projScaleCached]
-        fmul st(1), st
-        fmulp st(2), st
-        fsubr dword ptr [g_screenCenterY]
-        fstp dword ptr [edi + 14h]
-        fadd dword ptr [g_screenCenterX]
-        fstp dword ptr [edi + 10h]
-        add esi, 28h
-        add edi, 30h
-        dec ecx
-        jnz render_drawmesh_loop
-        or fpuCw, 300h
-        fldcw fpuCw
+        const ENGINE_MODEL_VERTEX &vertex = verts[vertexIndex];
+        ENGINE_TRANSFORMED_VERTEX &output = g_transformedVertices[vertexIndex];
+        float vertexX = vertex.x;
+        float vertexY = vertex.y;
+        float vertexZ = vertex.z;
+        float clipX = ((g_clipM00 * vertexX + g_clipM01 * vertexY) + g_clipM02 * vertexZ) + g_clipTx;
+        float clipY = (g_clipM10 * vertexX + g_clipM12 * vertexZ) + (g_clipM11 * vertexY + g_clipTy);
+        float clipZ = (g_clipM22 * vertexZ + g_clipM20 * vertexX) + (g_clipM21 * vertexY + g_clipTz);
+        float scaledX = g_planeScaleACached * clipX;
+        float scaledZ = g_planeScaleBCached * clipZ;
+        output.clipX = clipX;
+        output.clipY = clipY;
+        output.clipZ = clipZ;
+        output.clipFlags[0] = scaledX > clipZ ? 1 : 0;
+        output.clipFlags[1] = -scaledX > clipZ ? 1 : 0;
+        output.clipFlags[2] = scaledZ < clipY ? 1 : 0;
+        output.clipFlags[3] = -scaledZ > clipY ? 1 : 0;
+        int alphaIndex = RoundToNearestInt((double)g_activeDepthAlphaScale * (double)clipZ);
+        if (alphaIndex < 0)
+        {
+            alphaIndex = 0;
+        }
+        else if (alphaIndex > 0xFFFF)
+        {
+            alphaIndex = 0xFFFF;
+        }
+        float invZ = g_invZScale / clipZ;
+        output.invZ = invZ;
+        output.fog = g_depthFogScale * invZ;
+        float proj = invZ * g_projScaleCached;
+        output.screenY = g_screenCenterY - clipY * proj;
+        output.screenX = g_screenCenterX + clipX * proj;
+        dword alpha = (dword)g_alphaRamp[alphaIndex] << 24;
+        output.color = alpha | vertex.color1;
+        output.diffuse = vertex.color0;
+        output.texU = vertex.u;
+        output.texV = vertex.v;
     }
-
+    SetFloatingPoint64BitPrecision();
     int outCount = 0;
     int group = mesh->tris[0].group;
     int triangleIndex = 0;

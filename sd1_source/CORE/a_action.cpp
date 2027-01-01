@@ -1,8 +1,9 @@
-#include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <windows.h>
 #include "CORE.h"
+#include "byte_ops.h"
 
 enum
 {
@@ -126,19 +127,11 @@ int CORE_ACTION::LoadAction(VAPI *api, const char *name)
     byte rotate = 0;
     for (int i = 0; i < size; ++i)
     {
-        __asm
+        fileData[i] = (char)RotateRightByte((byte)fileData[i], rotate);
+        ++rotate;
+        if (rotate == 8)
         {
-            mov esi, fileData
-            add esi, i
-            mov ah, byte ptr [esi]
-            mov cl, rotate
-            ror ah, cl
-            mov byte ptr [esi], ah
-            inc rotate
-            cmp rotate, 8
-            jb rotate_done
-            mov rotate, 0
-        rotate_done:
+            rotate = 0;
         }
     }
     int lineStart = 0;

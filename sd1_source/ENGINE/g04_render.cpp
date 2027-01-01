@@ -1,4 +1,5 @@
 #include <math.h>
+#include "pixel_blend.h"
 #include "g_view.h"
 #include "g04_common.h"
 #include "g03_texture.h"
@@ -637,88 +638,17 @@ void ENGINE::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect
         {
             int destLeft = destRect->left;
             int srcWidth = m_spriteWidths[srcId];
-            int red;
-            int green;
-            int blue;
-            float alphaFactor;
-            float invFactor;
-            float one = 1.0f;
-            float inverseByteScale = 0.0039215689f;
             dword pitch = (dword)desc.lPitch / 2;
             for (int y = 0; y < dstH; ++y)
             {
                 DWORD *srcRow = &sourceData[(srcRect->top + y) * srcWidth + srcRect->left];
                 WORD *dstRow = &targetBase[(destRect->top + y) * pitch + destLeft];
-                __asm
+                for (int blendX = 0; blendX < dstW; ++blendX)
                 {
-                    mov ecx, dstW
-                    mov esi, srcRow
-                    mov edi, dstRow
-                blend565_loop:
-                    mov eax, dword ptr [esi + ecx * 4 - 4]
-                    shr eax, 18h
-                    cmp eax, 0
-                    jz blend565_skip
-                    mov red, eax
-                    fild red
-                    fmul inverseByteScale
-                    fst alphaFactor
-                    fsubr one
-                    fstp invFactor
-                    mov dx, word ptr [edi + ecx * 2 - 2]
-                    mov eax, dword ptr [esi + ecx * 4 - 4]
-                    mov ebx, edx
-                    and edx, 0F800h
-                    mov red, edx
-                    fild red
-                    fmul invFactor
-                    mov edx, ebx
-                    and ebx, 7C0h
-                    and edx, 1Fh
-                    mov green, ebx
-                    fild green
-                    fmul invFactor
-                    mov blue, edx
-                    mov edx, eax
-                    fild blue
-                    fmul invFactor
-                    shr eax, 8
-                    mov ebx, edx
-                    shr edx, 5
-                    and eax, 0F800h
-                    shr ebx, 3
-                    mov red, eax
-                    fild red
-                    fmul alphaFactor
-                    and edx, 7C0h
-                    and ebx, 1Fh
-                    faddp st(3), st
-                    mov green, edx
-                    fild green
-                    mov blue, ebx
-                    fmul alphaFactor
-                    fild blue
-                    fmul alphaFactor
-                    fxch st(1)
-                    faddp st(3), st
-                    faddp st(1), st
-                    fistp dword ptr blue
-                    mov eax, blue
-                    fistp dword ptr green
-                    and eax, 1Fh
-                    mov edx, green
-                    fistp dword ptr red
-                    mov ebx, red
-                    and edx, 7C0h
-                    or eax, edx
-                    and ebx, 0F800h
-                    or eax, ebx
-                    mov word ptr [edi + ecx * 2 - 2], ax
-                blend565_skip:
-                    dec ecx
-                    jnz blend565_loop
-                }
-            }
+                    dword sourcePixel = srcRow[blendX];
+                    if ((sourcePixel >> 24) != 0)
+                        dstRow[blendX] = BlendSourcePixelOverRgb565(sourcePixel, dstRow[blendX]);
+                }            }
         }
         else
         {

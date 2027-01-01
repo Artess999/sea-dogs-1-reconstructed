@@ -2660,3 +2660,7 @@ verExp empty, 10/10 vtables 100%.
   - scanner after: `%TEMP%\opencode\style-audit-after-town.json` TOWN candidate=4 (all documented above), likely_exempt=192, approved_exception=2; total candidate=887.
   - pytest: 177 passed; EOL: C/C++ CRLF, docs/notes LF.
 - Open questions/residues: only the two documented exception classes remain (flexible-tail `entries[1]`, write-only coordinate parse sinks); no open questions.
+
+## R-016 develop cleanup (2027-01-02)
+
+- `FONT::BlendSurfaces` pixel loop uses `BlendFontPixel2x2`; dead `rdtsc` store in `TOWN::Realize` removed. Covered by `test/behavior/test_font_blend.cpp` (TOWN). `TOWN` rebuilt clean.

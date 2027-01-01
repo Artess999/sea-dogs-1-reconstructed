@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "math_utils.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -240,7 +241,6 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, ENGINE_LAYER_NODE *node)
     float vx, vy, vz, dot;
     float squaredDistance, power, atten;
     ENGINE_LIGHT_RECORD *rec;
-    int converted;
 
     dx = x - node->matrix.m4[3][0];
     dy = y - node->matrix.m4[3][1];
@@ -293,24 +293,7 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, ENGINE_LAYER_NODE *node)
                 continue;
 
             squaredDistance = vz * vz + vy * vy + vx * vx;
-            __asm
-                {
-                fld qword ptr [expHalf]
-                fld dword ptr [squaredDistance]
-                fyl2x
-                fld st(0)
-                frndint
-                fsubr st(1), st
-                fxch st(1)
-                fchs
-                f2xm1
-                fld1
-                faddp st(1), st
-                fscale
-                fstp st(1)
-                fstp dword ptr [power]
-                }
-            atten = power * scale * dot;
+            power = (float)pow((double)squaredDistance, expHalf);            atten = power * scale * dot;
             if (atten < g_lightMinAttenuation)
                 continue;
 
@@ -336,90 +319,34 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, ENGINE_LAYER_NODE *node)
             rec->color1 = vertexData[vi].m_color;
             rec->color2 = vertexData[vi].m_specular;
 
-            __asm
-                {
-                mov esi, vi
-                imul esi, esi, 28h
-                add esi, vertexData
-                mov ebx, dword ptr [esi + 14h]
-                and ebx, 0FF0000h
-                fld atten
-                fld dword ptr [baseColor]
-                fmul st, st(1)
-                fistp dword ptr converted
-                mov edx, dword ptr converted
-                shl edx, 10h
-                add ebx, edx
-                cmp ebx, 0FF0000h
-                jb spec_red1_ok
-                mov ebx, 0FF0000h
-            spec_red1_ok:
-                mov eax, dword ptr [esi + 14h]
-                and eax, 0FF00h
-                fld dword ptr [baseColor + 4]
-                fmul st, st(1)
-                fistp dword ptr converted
-                mov edx, dword ptr converted
-                shl edx, 8
-                add eax, edx
-                cmp eax, 0FF00h
-                jb spec_green1_ok
-                mov eax, 0FF00h
-            spec_green1_ok:
-                or ebx, eax
-                mov eax, dword ptr [esi + 14h]
-                and eax, 0FFh
-                fld dword ptr [baseColor + 8]
-                fmul st, st(1)
-                fistp dword ptr converted
-                mov edx, dword ptr converted
-                add eax, edx
-                cmp eax, 0FFh
-                jb spec_blue1_ok
-                mov eax, 0FFh
-            spec_blue1_ok:
-                or ebx, eax
-                mov dword ptr [esi + 14h], ebx
-                fmul dword ptr [g_lightColor2Scale]
-                mov ebx, dword ptr [esi + 18h]
-                and ebx, 0FF0000h
-                fld dword ptr [baseColor]
-                fmul st, st(1)
-                fistp dword ptr converted
-                mov edx, dword ptr converted
-                shl edx, 10h
-                add ebx, edx
-                cmp ebx, 0FF0000h
-                jb spec_red2_ok
-                mov ebx, 0FF0000h
-            spec_red2_ok:
-                mov eax, dword ptr [esi + 18h]
-                and eax, 0FF00h
-                fld dword ptr [baseColor + 4]
-                fmul st, st(1)
-                fistp dword ptr converted
-                mov edx, dword ptr converted
-                shl edx, 8
-                add eax, edx
-                cmp eax, 0FF00h
-                jl spec_green2_ok
-                mov eax, 0FF00h
-            spec_green2_ok:
-                or ebx, eax
-                mov eax, dword ptr [esi + 18h]
-                and eax, 0FFh
-                fmul dword ptr [baseColor + 8]
-                fistp dword ptr converted
-                mov edx, dword ptr converted
-                add eax, edx
-                cmp eax, 0FFh
-                jl spec_blue2_ok
-                mov eax, 0FFh
-            spec_blue2_ok:
-                or ebx, eax
-                mov dword ptr [esi + 18h], ebx
-                }
-            vertexData[vi].m_specular |= 0x2000000;
+            int redDelta = RoundToNearestInt((double)baseColor.x * (double)atten);
+            int greenDelta = RoundToNearestInt((double)baseColor.y * (double)atten);
+            int blueDelta = RoundToNearestInt((double)baseColor.z * (double)atten);
+            dword redChannel = (vertexData[vi].m_color & 0x00FF0000) + ((dword)redDelta << 16);
+            if (redChannel > 0x00FF0000)
+                redChannel = 0x00FF0000;
+            dword greenChannel = (vertexData[vi].m_color & 0x0000FF00) + ((dword)greenDelta << 8);
+            if (greenChannel > 0x0000FF00)
+                greenChannel = 0x0000FF00;
+            dword blueChannel = (vertexData[vi].m_color & 0x000000FF) + (dword)blueDelta;
+            if (blueChannel > 0xFF)
+                blueChannel = 0xFF;
+            vertexData[vi].m_color = redChannel | greenChannel | blueChannel;
+
+            double scaledAtten = (double)atten * (double)g_lightColor2Scale;
+            int red2Delta = RoundToNearestInt((double)baseColor.x * scaledAtten);
+            int green2Delta = RoundToNearestInt((double)baseColor.y * scaledAtten);
+            int blue2Delta = RoundToNearestInt((double)baseColor.z * scaledAtten);
+            dword red2Channel = (vertexData[vi].m_specular & 0x00FF0000) + ((dword)red2Delta << 16);
+            if (red2Channel > 0x00FF0000)
+                red2Channel = 0x00FF0000;
+            dword green2Channel = (vertexData[vi].m_specular & 0x0000FF00) + ((dword)green2Delta << 8);
+            if (green2Channel > 0x0000FF00)
+                green2Channel = 0x0000FF00;
+            dword blue2Channel = (vertexData[vi].m_specular & 0x000000FF) + (dword)blue2Delta;
+            if (blue2Channel > 0xFF)
+                blue2Channel = 0xFF;
+            vertexData[vi].m_specular = red2Channel | green2Channel | blue2Channel;            vertexData[vi].m_specular |= 0x2000000;
             sub->m_flags |= 0x20;
             ++g_lightPassCounterB;
         }

@@ -4352,6 +4352,7 @@ This section is the current develop state; the per-module exception ledgers in
 §8–§10 remain historical reconstruction evidence.
 
 Resolved in develop:
+- Rule-4 inline-assembly exceptions: all 33 `__asm` blocks (CORE action decode rotate, ENGINE timing/render/light/blend/conversion/debug-break, VideoCamera AVI and FPU reset, WaterTrail breakpoint, all seven font-module `BlendSurfaces` loops, MENU TGA conversion and four dead `rdtsc` stores) were replaced with C/C++ helpers in `COMMON_H/` (`pixel_convert.h`, `pixel_blend.h`, `font_blend.h`, `byte_ops.h`, `math_utils.h`, `float_control.h`, `timing.h`, `debug_break.h`). Behavior-preservation tests live in `test/behavior/` and `test/unit/test_r016_helpers.cpp`; no inline assembly or compiler intrinsics remain in `sd1_source/` outside `TOOLCHAIN/`.
 - Bug #56 fixed with bounded `CopyMessageText`/`ClampMessageTextLength`
   (`COMMON_H/message_text.h`) in `WS_PROGRESS`, `WS_SLIDER`, `WS_HMENU`,
   `WS_VCHECK` and `WS_VRADIO` `SET_TEXT`/`SET_STRING` handlers, including

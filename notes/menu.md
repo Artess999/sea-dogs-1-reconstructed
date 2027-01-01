@@ -419,3 +419,7 @@ Reccmp --nolib: Accuracy **99.89%**, Progress **99.89%**, Implemented **241/241*
 - Open questions/residues: existing `OptionsWindow::Create` (99.104143%),
   `LOCALIZED_PATH::ResolveApp` (83.146067%) and `DrawDraggedImage` (91.666667%)
   residues are unchanged.
+
+## R-016 develop cleanup (2027-01-02)
+
+- `FONT::BlendSurfaces` pixel loop uses `BlendFontPixel2x2`; `SaveSurfaceAsTga` 565->555 conversion uses `ConvertRgb565ToRgb555` (original `QueryDisplayMode == 0` bug #411 preserved); dead `rdtsc` store in `MenuEntity::Realize` removed. Covered by `test/behavior/test_font_blend.cpp` (MENU) and `test_menu_tga.cpp`. `MENU` rebuilt clean.

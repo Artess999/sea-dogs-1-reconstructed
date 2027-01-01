@@ -506,3 +506,7 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   - reccmp --nolib: 81/81 implemented, Accuracy/Progress 99.891335% (reported 99.89%), all report rows equal baseline (0 row/matching/diff/recomp differences).
   - datacmp: 32 variables, 0 issues; verexp: empty; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, notes LF.
 - Open questions/residues: none new; open `LoadConfig`/`ResolveAt` rows unchanged.
+
+## R-016 develop cleanup (2027-01-02)
+
+- `FONT::BlendSurfaces` pixel loop uses `BlendFontPixel2x2`. Covered by `test/behavior/test_font_blend.cpp` (INTRODUCTION). `INTRODUCTION` rebuilt clean.

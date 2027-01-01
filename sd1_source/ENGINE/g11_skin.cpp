@@ -1,8 +1,10 @@
-#include <windows.h>
-#include <ddraw.h>
-#include <d3d.h>
-#include "service.h"
 #include "g11_skin.h"
+#include <d3d.h>
+#include <ddraw.h>
+#include <windows.h>
+#include "float_control.h"
+#include "math_utils.h"
+#include "service.h"
 
 static int BindTextureStage(ENGINE *self, int textureIndex, int stage)
 {
@@ -234,113 +236,49 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
         return;
     }
 
-    int alphaIndex;
     int vertexCount = geometry->m_vertexCount;
     float projScale = m_projScale;
     float offX = m_centerX;
     float offY = m_centerY;
-    word fpuCw;
 
-    __asm
+    SetFloatingPoint24BitPrecision();
+    for (int vertexIndex = 0; vertexIndex < vertexCount; ++vertexIndex)
+    {
+        const GeometryVertex &vertex = vertexStart[vertexIndex];
+        ENGINE_SCREEN_VERTEX &output = g_geometryVertexBuffer[vertexIndex];
+        float vertexX = vertex.m_x;
+        float vertexY = vertex.m_y;
+        float vertexZ = vertex.m_z;
+        float clipZ = (g_clipM22 * vertexZ + g_clipTz) + (g_clipM20 * vertexX + g_clipM21 * vertexY);
+        float clipX = (g_clipM02 * vertexZ + g_clipTx) + (g_clipM00 * vertexX + g_clipM01 * vertexY);
+        float partialY = g_clipM11 * vertexY + (g_clipM10 * vertexX + g_clipTy);
+        float clipY = partialY + g_clipM12 * vertexZ;
+        int alphaIndex = RoundToNearestInt((double)g_activeDepthAlphaScale * (double)clipZ);
+        if (alphaIndex < 0)
         {
-        fnstcw fpuCw
-        and fpuCw, 0FCFFh
-        fldcw fpuCw
-        mov esi, vertexStart
-        mov edi, offset g_geometryVertexBuffer
-        mov ecx, vertexCount
-    render_geometry_loop:
-        fld dword ptr [esi]
-        fmul dword ptr [g_clipM20]
-        fld dword ptr [esi + 4]
-        fmul dword ptr [g_clipM21]
-        fld dword ptr [esi + 8]
-        fmul dword ptr [g_clipM22]
-        fxch st(1)
-        faddp st(2), st
-        fadd dword ptr [g_clipTz]
-        fld dword ptr [esi]
-        fmul dword ptr [g_clipM00]
-        fxch st(1)
-        faddp st(2), st
-        fld dword ptr [esi + 4]
-        fmul dword ptr [g_clipM01]
-        fld dword ptr [g_activeDepthAlphaScale]
-        fmul st, st(3)
-        fxch st(1)
-        faddp st(2), st
-        fistp dword ptr [alphaIndex]
-        fld dword ptr [g_invZScale]
-        fdivrp st(2), st
-        mov eax, alphaIndex
-        mov edx, dword ptr [esi + 14h]
-        test eax, eax
-        jge render_geometry_alpha_hi
-        xor eax, eax
-    render_geometry_alpha_hi:
-        cmp eax, 0FFFFh
-        jle render_geometry_alpha_ok
-        mov eax, 0FFFFh
-    render_geometry_alpha_ok:
-        add eax, dword ptr [g_alphaRamp]
-        mov al, byte ptr [eax]
-        mov dword ptr [edi + 10h], edx
-        shl eax, 18h
-        mov edx, dword ptr [esi + 18h]
-        and edx, 0FFFFFFh
-        or eax, edx
-        mov dword ptr [edi + 14h], eax
-        mov eax, dword ptr [esi + 0Ch]
-        mov dword ptr [edi + 18h], eax
-        mov edx, dword ptr [esi + 10h]
-        mov dword ptr [edi + 1Ch], edx
-        fld dword ptr [esi + 8]
-        fmul dword ptr [g_clipM02]
-        fxch st(2)
-        fld dword ptr [g_clipTx]
-        faddp st(3), st
-        fst dword ptr [edi + 0Ch]
-        fld dword ptr [g_depthFogScale]
-        fmul st, st(1)
-        fld dword ptr [esi]
-        fmul dword ptr [g_clipM10]
-        fxch st(1)
-        fstp dword ptr [edi + 8]
-        fadd dword ptr [g_clipTy]
-        fld dword ptr [esi + 4]
-        fmul dword ptr [g_clipM11]
-        fxch st(3)
-        faddp st(4), st
-        fxch st(1)
-        fmul dword ptr [projScale]
-        fld dword ptr [esi + 8]
-        fmul dword ptr [g_clipM12]
-        fxch st(2)
-        faddp st(3), st
-        fmul st(3), st
-        fxch st(1)
-        faddp st(2), st
-        fxch st(2)
-        fadd dword ptr [offX]
-        fxch st(1)
-        fmulp st(2), st
-        fstp dword ptr [edi]
-        fsubr dword ptr [offY]
-        fstp dword ptr [edi + 4]
-        fld dword ptr [esi + 0Ch]
-        fmul dword ptr [g_secondTextureScale]
-        fstp dword ptr [edi + 20h]
-        fld dword ptr [esi + 10h]
-        fmul dword ptr [g_secondTextureScale]
-        fstp dword ptr [edi + 24h]
-        add esi, 28h
-        add edi, 28h
-        dec ecx
-        jnz render_geometry_loop
-        or fpuCw, 300h
-        fldcw fpuCw
+            alphaIndex = 0;
         }
-
+        else if (alphaIndex > 0xFFFF)
+        {
+            alphaIndex = 0xFFFF;
+        }
+        float invZ = g_invZScale / clipZ;
+        float fog = g_depthFogScale * invZ;
+        float proj = invZ * projScale;
+        float screenX = clipX * proj + offX;
+        float screenY = offY - clipY * proj;
+        output.screenX = screenX;
+        output.screenY = screenY;
+        output.fog = fog;
+        output.invZ = invZ;
+        output.diffuse = vertex.m_color;
+        output.specular = ((dword)g_alphaRamp[alphaIndex] << 24) | (vertex.m_specular & 0x00FFFFFF);
+        output.tex0u = vertex.m_u;
+        output.tex0v = vertex.m_v;
+        output.tex1u = vertex.m_u * g_secondTextureScale;
+        output.tex1v = vertex.m_v * g_secondTextureScale;
+    }
+    SetFloatingPoint64BitPrecision();
     g_geometryCullFlag = geometry->m_flags & 1;
     if (!g_geometryCullFlag)
         m_device->SetRenderState((D3DRENDERSTATETYPE)RENDER_STATE_CULLMODE, RENDER_CULL_CCW);

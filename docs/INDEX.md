@@ -20,8 +20,8 @@ Reconstruction annotations, reccmp reports and reference-extraction tooling
 have been removed. Historical reconstruction evidence is kept in `notes/`,
 `reviews/` and the reference/audit documents listed below.
 
-Native tests: `pwsh test/unit/run_tests.ps1` and `pwsh test/integration/run_tests.ps1`
-(see `docs/TOOLS.md`).
+Native tests: `pwsh test/unit/run_tests.ps1`, `pwsh test/integration/run_tests.ps1`
+and `pwsh test/behavior/run_tests.ps1` (see `docs/TOOLS.md`).
 
 ## Documents
 

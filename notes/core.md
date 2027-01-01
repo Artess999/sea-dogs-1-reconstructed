@@ -1910,3 +1910,7 @@ empty, `vtable` 7/7 100%.
   - scanner after: `%TEMP%\opencode\style-audit-after-core.json` CORE candidate=26 (all documented above), likely_exempt=137, approved_exception=1; total candidate=989.
   - pytest: 177 passed.
 - Open questions/residues: rule 5 block layout in `LoadRecordByName` (compiler tie-break, documented); structural serialization `sizeof/sizeof` steps kept as documented exceptions.
+
+## R-016 develop cleanup (2027-01-02)
+
+- `CORE_ACTION::LoadAction` byte-rotation `__asm` loop replaced with `RotateRightByte` (`COMMON_H/byte_ops.h`); exhaustive rotate behavior covered by `test/unit/test_r016_helpers.cpp`. `CORE` rebuilt clean.

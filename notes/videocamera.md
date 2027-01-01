@@ -290,3 +290,7 @@ and `docs/INDEX.md` were not edited.
   - reccmp --nolib: 32/32 implemented, Accuracy/Progress 99.78% (open `Execute` 96.61 and `ProcessMessage(dword,dword,dword)` 96.29 unchanged), all report rows equal baseline (0 matching/diff/recomp differences).
   - datacmp: 2 variables, 0 issues; verexp: empty; reccmp-vtable: 5/5 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, notes LF.
 - Open questions/residues: none new; two pre-existing open rows unchanged.
+
+## R-016 develop cleanup (2027-01-02)
+
+- `VIDEO_AVI::Frame` formats 1-4 converted from `__asm` to C++ loops; `VideoCamera::Execute` `fninit` replaced with `ResetFloatingPointUnit` (`COMMON_H/float_control.h`). Pixel behavior locked by `test/behavior/test_avi_frame.cpp`; `VideoCamera` rebuilt clean.

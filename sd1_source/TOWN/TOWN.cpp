@@ -288,11 +288,6 @@ long TOWN::Realize(dword, long key)
     if (g_api->GetCameraSlotByIndex(key))
         return 0;
     g_uiManager.Update();
-    __asm
-        {
-        rdtsc
-        mov key, eax
-        }
     g_api2d->DrawSpriteBlend(0, (dword)-2, g_mainSurface, &g_screenRect, &g_screenRect, 0);
     return 1;
 }

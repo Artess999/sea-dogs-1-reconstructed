@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "float_control.h"
 #include <ddraw.h>
 #include "engine_views.h"
 #include "sea_entity.h"
@@ -492,7 +493,7 @@ long VideoCamera::Execute(dword delta)
                 m_dir.y = -(float)acos(yawDir.z);
             targetPos = CVECTOR(obj->m_matrix.m[12], obj->m_matrix.m[13], obj->m_matrix.m[14]);
             CVECTOR pitchDir = !(targetPos - desiredPos);
-            __asm { fninit }
+            ResetFloatingPointUnit();
             m_dir.x = (float)acos(pitchDir | yawDir);
         }
     }

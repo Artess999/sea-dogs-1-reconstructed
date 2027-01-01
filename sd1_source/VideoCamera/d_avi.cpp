@@ -134,35 +134,17 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
             int y = (int)m_bih.biHeight;
             BYTE *src = (BYTE *)pixels;
             BYTE *dst = AviBottomRow(m_buffer, y, bmpPtch);
-            __asm
+            for (int rowIndex = 0; rowIndex < y; ++rowIndex)
             {
-            outloop1:
-                mov esi, src
-                mov edi, dst
-                mov edx, x
-            inloop1:
-                mov eax, [esi]
-                mov ecx, 0x001f
-                mov ebx, 0x03e0
-                and ecx, eax
-                and ebx, eax
-                and eax, 0x7c00
-                shl ecx, 3
-                shl ebx, 6
-                shl eax, 1
-                mov [edi + 0], cl
-                mov [edi + 1], bh
-                mov [edi + 2], ah
-                add esi, 2
-                add edi, 3
-                dec edx
-                jnz inloop1
-                mov eax, pitch
-                mov ebx, bmpPtch
-                add src, eax
-                sub dst, ebx
-                dec y
-                jnz outloop1
+                const BYTE *sourceRow = src + rowIndex * pitch;
+                BYTE *destinationRow = dst - rowIndex * (int)bmpPtch;
+                for (int columnIndex = 0; columnIndex < x; ++columnIndex)
+                {
+                    word pixel = (word)(sourceRow[columnIndex * 2] | (sourceRow[columnIndex * 2 + 1] << 8));
+                    destinationRow[columnIndex * 3 + 0] = (BYTE)((pixel & 0x001F) << 3);
+                    destinationRow[columnIndex * 3 + 1] = (BYTE)(((pixel & 0x03E0) << 6) >> 8);
+                    destinationRow[columnIndex * 3 + 2] = (BYTE)(((pixel & 0x7C00) << 1) >> 8);
+                }
             }
             return;
         }
@@ -174,34 +156,17 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
             int y = (int)m_bih.biHeight;
             BYTE *src = (BYTE *)pixels;
             BYTE *dst = AviBottomRow(m_buffer, y, bmpPtch);
-            __asm
+            for (int rowIndex = 0; rowIndex < y; ++rowIndex)
             {
-            outloop2:
-                mov esi, src
-                mov edi, dst
-                mov edx, x
-            inloop2:
-                mov eax, [esi]
-                mov ecx, 0x001f
-                mov ebx, 0x07e0
-                and ecx, eax
-                and ebx, eax
-                and eax, 0xf800
-                shl ecx, 3
-                shl ebx, 5
-                mov [edi + 0], cl
-                mov [edi + 1], bh
-                mov [edi + 2], ah
-                add esi, 2
-                add edi, 3
-                dec edx
-                jnz inloop2
-                mov eax, pitch
-                mov ebx, bmpPtch
-                add src, eax
-                sub dst, ebx
-                dec y
-                jnz outloop2
+                const BYTE *sourceRow = src + rowIndex * pitch;
+                BYTE *destinationRow = dst - rowIndex * (int)bmpPtch;
+                for (int columnIndex = 0; columnIndex < x; ++columnIndex)
+                {
+                    word pixel = (word)(sourceRow[columnIndex * 2] | (sourceRow[columnIndex * 2 + 1] << 8));
+                    destinationRow[columnIndex * 3 + 0] = (BYTE)((pixel & 0x001F) << 3);
+                    destinationRow[columnIndex * 3 + 1] = (BYTE)(((pixel & 0x07E0) << 5) >> 8);
+                    destinationRow[columnIndex * 3 + 2] = (BYTE)(((pixel & 0xF800) >> 8));
+                }
             }
             return;
         }
@@ -213,27 +178,16 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
             int y = (int)m_bih.biHeight;
             BYTE *src = (BYTE *)pixels;
             BYTE *dst = AviBottomRow(m_buffer, y, bmpPtch);
-            __asm
+            for (int rowIndex = 0; rowIndex < y; ++rowIndex)
             {
-            outloop3:
-                mov esi, src
-                mov edi, dst
-                mov edx, x
-            inloop3:
-                mov eax, [esi]
-                mov [edi + 0], ax
-                shr eax, 8
-                mov [edi + 2], ah
-                add esi, 3
-                add edi, 3
-                dec edx
-                jnz inloop3
-                mov eax, pitch
-                mov ebx, bmpPtch
-                add src, eax
-                sub dst, ebx
-                dec y
-                jnz outloop3
+                const BYTE *sourceRow = src + rowIndex * pitch;
+                BYTE *destinationRow = dst - rowIndex * (int)bmpPtch;
+                for (int columnIndex = 0; columnIndex < x; ++columnIndex)
+                {
+                    destinationRow[columnIndex * 3 + 0] = sourceRow[columnIndex * 3 + 0];
+                    destinationRow[columnIndex * 3 + 1] = sourceRow[columnIndex * 3 + 1];
+                    destinationRow[columnIndex * 3 + 2] = sourceRow[columnIndex * 3 + 2];
+                }
             }
             return;
         }
@@ -245,27 +199,16 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
             int y = (int)m_bih.biHeight;
             BYTE *src = (BYTE *)pixels;
             BYTE *dst = AviBottomRow(m_buffer, y, bmpPtch);
-            __asm
+            for (int rowIndex = 0; rowIndex < y; ++rowIndex)
             {
-            outloop4:
-                mov esi, src
-                mov edi, dst
-                mov edx, x
-            inloop4:
-                mov eax, [esi]
-                mov [edi + 0], ax
-                shr eax, 8
-                mov [edi + 2], ah
-                add esi, 3
-                add edi, 4
-                dec edx
-                jnz inloop4
-                mov eax, pitch
-                mov ebx, bmpPtch
-                add src, eax
-                sub dst, ebx
-                dec y
-                jnz outloop4
+                const BYTE *sourceRow = src + rowIndex * pitch;
+                BYTE *destinationRow = dst - rowIndex * (int)bmpPtch;
+                for (int columnIndex = 0; columnIndex < x; ++columnIndex)
+                {
+                    destinationRow[columnIndex * 4 + 0] = sourceRow[columnIndex * 3 + 0];
+                    destinationRow[columnIndex * 4 + 1] = sourceRow[columnIndex * 3 + 1];
+                    destinationRow[columnIndex * 4 + 2] = sourceRow[columnIndex * 3 + 2];
+                }
             }
             return;
         }

@@ -103,6 +103,7 @@ rules.
   engine contract.
 - `tools/recon/` — build scripts, target table and pre-commit formatter.
 - `docs/` — conventions and historical reconstruction records.
+- `test/unit/`, `test/integration/`, `test/behavior/` — native VC6 unit, widget integration and behavior-preservation tests.
 - `notes/`, `reviews/` — historical per-target and review evidence.
 - `ref/` — optional local reference binaries (not committed).
 

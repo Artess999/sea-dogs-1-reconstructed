@@ -2,6 +2,7 @@
 #define CINTERFACE
 #endif
 #include <windows.h>
+#include "debug_break.h"
 #include "g_view.h"
 #include <stdlib.h>
 #include <string.h>
@@ -213,7 +214,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
 
             if (geomFileHeader.m_materialCount <= 0)
             {
-                __asm { int 3 }
+                TriggerDebugBreak();
             }
 
             ENGINE_GEOM_MATERIAL *materialArray = new ENGINE_GEOM_MATERIAL[geomFileHeader.m_materialCount];

@@ -186,3 +186,7 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   - reccmp --nolib: 48/48 implemented, Accuracy/Progress 98.898165% (equal baseline; pre-existing `WATER_TRAIL_CORE::Update` 79.49%, `BuildStrip` 80.36%, `WATER_TRAIL::UpdateTrail` 87.27% unchanged); canonical JSON matches baseline semantically: 0 row/matching/name/recomp differences; `BuildStrip` diff annotation symbol text now renders renamed `g_indices[0].index2` instead of `g_indices[0].i2` (same offset/instructions/matching; recorded in §8.30).
   - datacmp: 31 variables / 0 issues; verexp: empty; reccmp-vtable: 6/6 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: pre-existing three residues unchanged; field-rename PDB annotation noted above.
+
+## R-016 develop cleanup (2027-01-02)
+
+- `BuildStrip` `int 3` replaced with `TriggerDebugBreak` (`COMMON_H/debug_break.h`). `WaterTrail` rebuilt clean.

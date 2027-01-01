@@ -1,7 +1,8 @@
 #include "g03_texture.h"
-#include "g_view.h"
 #include "g09_layer.h"
 #include "g_global_params.h"
+#include "g_view.h"
+#include "pixel_convert.h"
 static const char g_strTraceEngineCreateTextureName[] = "ENGINE::CreateTexture(char * uni_name)";
 static const char g_strTraceEngineCreateTextureFile[] = "ENGINE::CreateTexture(char *fname)";
 
@@ -634,24 +635,11 @@ void TakeScreenshot()
             }
             else
             {
-                __asm
+                word *convertBuffer = reinterpret_cast<word *>(g_scanlineConvertBuffer);
+                int wordCount = pitch >> 1;
+                for (int convertIndex = 0; convertIndex < wordCount; ++convertIndex)
                 {
-                    mov esi, rowPtr
-                    mov edi, offset g_scanlineConvertBuffer
-                    mov ecx, pitch
-                    shr ecx, 1
-                screenshot_conv_loop:
-                    movzx eax, word ptr [esi]
-                    mov ebx, eax
-                    and eax, 1Fh
-                    shr ebx, 1
-                    and ebx, 7FE0h
-                    or eax, ebx
-                    mov word ptr [edi], ax
-                    add esi, 2
-                    add edi, 2
-                    dec ecx
-                    jnz screenshot_conv_loop
+                    convertBuffer[convertIndex] = ConvertRgb565ToRgb555(rowPtr[convertIndex]);
                 }
             }
             fwrite(g_scanlineConvertBuffer, 2, lpContext->m_screenWidth, stream);

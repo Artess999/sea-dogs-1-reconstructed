@@ -4004,3 +4004,7 @@ Reccmp --nolib: Accuracy **98.98%**, Progress **98.98%**, Implemented **545/545*
 - `ENGINE_3D_RENDERER`/`ENGINE_RENDER_DEVICE` were merged into `ENGINE`; `CollisionQueryWorkspace` was folded into `CollisionQueryState` (the temporary unions were removed); `ENGINE_ERROR_STRING` was replaced by `ClearTraceBuffer`/`AppendErrorMessage`/`SetTraceMessage`; `GeometryObject` was replaced by `ENGINE_ENTITY`; API mirrors were aligned with `COMMON_H`.
 - `ENGINE_ENTITY`/`ENGINE_LAYER_NODE` keep their raw-word field-index unions as the indexed field contract, guarded by compile-time size checks; field offsets are checked in `test/unit/test_engine_layout.cpp`.
 - The deferred-view/ABI exception notes in this file and `docs/style-rules-audit.md` §8.3 describe the reconstructed baseline and are historical.
+
+## R-016 develop cleanup (2027-01-02)
+
+- All 14 ENGINE `__asm` blocks removed. `SERVER::Realize_Layers`/`LAYER::ExecuteNormal` elapsed timing now uses `ReadPerformanceCounter` (`QueryPerformanceCounter`, low dword; `COMMON_H/timing.h`); 565->555 scanline conversion uses `ConvertRgb565ToRgb555`; `BlendRawSprite` RGB565 path uses `BlendSourcePixelOverRgb565`; `ApplySpecular` uses `pow` and `RoundToNearestInt` color math; `RenderGeometry`/`DrawMesh` transforms are C++ with `SetFloatingPoint24BitPrecision`/`SetFloatingPoint64BitPrecision`; material-count guard uses `TriggerDebugBreak`. Behavior locked by `test/behavior/test_engine_light.cpp`, `test_engine_render.cpp` and `test/unit/test_r016_helpers.cpp`. `ENGINE` rebuilt clean.

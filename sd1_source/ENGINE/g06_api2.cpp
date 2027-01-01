@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "pixel_convert.h"
 #include <stdlib.h>
 #include <string.h>
 #include "g06_interfaces.h"
@@ -167,25 +168,10 @@ long ENGINE_2D_API::SaveScreenTga(long id, const char *fileName)
             }
             else
             {
-                __asm
-                {
-                    mov esi, row
-                    mov edi, offset g_screenSaveBuffer
-                    mov ecx, stride
-                    shr ecx, 1
-                save_screen_conv_loop:
-                    movzx eax, word ptr [esi]
-                    mov ebx, eax
-                    and eax, 1Fh
-                    shr ebx, 1
-                    and ebx, 7FE0h
-                    or eax, ebx
-                    mov word ptr [edi], ax
-                    add esi, 2
-                    add edi, 2
-                    dec ecx
-                    jnz save_screen_conv_loop
-                }
+                word *sourceRow = reinterpret_cast<word *>(row);
+                dword wordCount = stride >> 1;
+                for (dword wordIndex = 0; wordIndex < wordCount; ++wordIndex)
+                    g_screenSaveBuffer[wordIndex] = ConvertRgb565ToRgb555(sourceRow[wordIndex]);
             }
             WriteFile(hFile, g_screenSaveBuffer, lineBytes, &written, 0);
         } while (--rows);

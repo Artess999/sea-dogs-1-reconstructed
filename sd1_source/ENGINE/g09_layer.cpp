@@ -1,14 +1,15 @@
-#include <windows.h>
+#include "g09_layer.h"
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
-#include <math.h>
-#include "d_types.h"
-#include "log.h"
-#include "g09_layer.h"
+#include <windows.h>
 #include "ENGINE_strings.h"
+#include "d_types.h"
 #include "g03_util.h"
 #include "g_view.h"
 #include "game_codes.h"
+#include "log.h"
+#include "timing.h"
 static const char g_strTraceDeleteEntity[] = "_DeleteEntity(long Id,BOOL free_entity_memory)";
 static const char g_strTraceLayerExecuteServerMessage[] = "LAYER::ExecuteServerMessage(BYTE* pMData)";
 static const char g_strTraceLayerProcessMessages[] = "LAYER::ProcessMessages()";
@@ -975,11 +976,7 @@ int LAYER::ExecuteNormal(dword DeltaTime)
             if (m_entities[i]->m_fields.m_active != 0)
             {
                 ENGINE_ENTITY *entity = m_entities[i];
-                __asm
-                    {
-                    rdtsc
-                    mov g_engineTickSaved, eax
-                    }
+                g_engineTickSaved = ReadPerformanceCounter();
                 entity->m_fields.m_slotIndex = i;
                 m_executingId1 = entity->m_fields.m_id;
                 try
@@ -998,12 +995,7 @@ int LAYER::ExecuteNormal(dword DeltaTime)
                     _DeleteEntity(entity->m_fields.m_id, 1);
                     throw g_sharedMessageBuffer;
                 }
-                __asm
-                    {
-                    rdtsc
-                    sub eax, g_engineTickSaved
-                    mov g_engineTickSaved, eax
-                    }
+                g_engineTickSaved = ReadPerformanceCounter() - g_engineTickSaved;
                 entity->m_fields.m_ticks = g_engineTickSaved;
 
                 if (entity->m_fields.m_flags & 0x10)

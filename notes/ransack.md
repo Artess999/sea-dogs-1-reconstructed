@@ -3043,3 +3043,7 @@ verExp empty, 10/10 vtables 100%.
   - reccmp --nolib: 196/196 implemented, Accuracy/Progress 99.87% (pre-existing `RansackPath::ResolveApp` 83.60% and `RansackBlitBackground` 91.67% residues unchanged), all report rows equal baseline (0 matching/diff/recomp differences).
   - datacmp: 102 variables, 0 issues; verexp: empty; reccmp-vtable: 10/10 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new; two pre-existing open rows unchanged.
+
+## R-016 develop cleanup (2027-01-02)
+
+- `FONT::BlendSurfaces` pixel loop uses `BlendFontPixel2x2`; dead `rdtsc` store in `RansackEntity::Realize` removed. Covered by `test/behavior/test_font_blend.cpp` (RANSACK). `RANSACK` rebuilt clean.

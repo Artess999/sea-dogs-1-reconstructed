@@ -1,4 +1,5 @@
 #include "MENU_helpers.h"
+#include "pixel_convert.h"
 #include "api2d.h"
 
 int __fastcall InitMenuHelpers(API2D *api2d)
@@ -341,25 +342,9 @@ void __fastcall SaveSurfaceAsTga(int surface, const char *filename)
             }
             else
             {
-                __asm
-                {
-                    mov esi, row
-                    mov edi, offset g_tgaRowBuffer
-                    mov ecx, pitch
-                    shr ecx, 1
-                conv_loop1:
-                    movzx eax, word ptr [esi]
-                    mov ebx, eax
-                    and eax, 1Fh
-                    shr ebx, 1
-                    and ebx, 7FE0h
-                    or eax, ebx
-                    mov word ptr [edi], ax
-                    add esi, 2
-                    add edi, 2
-                    dec ecx
-                    jnz conv_loop1
-                }
+                dword wordCount = pitch >> 1;
+                for (dword wordIndex = 0; wordIndex < wordCount; ++wordIndex)
+                    g_tgaRowBuffer[wordIndex] = ConvertRgb565ToRgb555(row[wordIndex]);
             }
             fwrite(g_tgaRowBuffer, 2, rect.right, stream);
             ++rowIndex;

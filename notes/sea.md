@@ -256,3 +256,7 @@ scheduling, register choice or stack-slot layout differs.
   - reccmp --nolib: 24/24 implemented, Accuracy/Progress 98.06% (before/after equal; `SEA::Realize` 53.52% residue unchanged); canonical JSON matches baseline semantically.
   - datacmp: 12 variables / 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: pre-existing `SEA::Realize` 53.52% source-form residue; no new questions.
+
+## R-016 develop cleanup (2027-01-02)
+
+- Dead `rdtsc` `timingStamp` read in `SEA::Realize` removed. `sea` rebuilt clean.

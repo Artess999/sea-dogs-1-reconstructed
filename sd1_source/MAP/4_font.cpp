@@ -1,10 +1,11 @@
-#include <windows.h>
-#include "api2d.h"
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdarg.h>
 #include <string.h>
+#include <windows.h>
 #include "MAP.h"
+#include "api2d.h"
+#include "font_blend.h"
 
 static dword g_blendSrcPitch = 0;
 static dword g_blendDstPitch = 0;
@@ -159,7 +160,8 @@ void FONT::BlendSurfaces(int destSurface, int srcSurface)
     WORD *dstPixels = (WORD *)m_api2d->LockSprite(destSurface);
     g_blendDstPitch = m_api2d->GetSpriteRect(destSurface, 0);
     g_blendAverage = 0;
-    if (m_api2d->IsScreenFlipped())
+    bool rgb565 = m_api2d->IsScreenFlipped() != 0;
+    if (rgb565)
     {
         g_blendShift = 11;
         g_blendMask = 0x3F003F;
@@ -182,107 +184,26 @@ void FONT::BlendSurfaces(int destSurface, int srcSurface)
     m_api2d->GetSpriteRect(destSurface, &dstBounds);
     g_blendWidth = dstBounds.right;
     g_blendHeight = dstBounds.bottom;
-    __asm
+    dword sourcePitchWords = g_blendSrcPitch >> 1;
+    dword destinationPitchWords = g_blendDstPitch >> 1;
+    word *sourceWords = reinterpret_cast<word *>(srcPixels);
+    word *destinationWords = reinterpret_cast<word *>(dstPixels);
+    for (dword row = 0; row < g_blendHeight; ++row)
+    {
+        word *topRow = sourceWords + (row * 2) * sourcePitchWords;
+        word *bottomRow = topRow + sourcePitchWords;
+        word *destinationRow = destinationWords + row * destinationPitchWords;
+        for (dword column = 0; column < g_blendWidth; ++column)
         {
-        mov g_blendRow, 0
-        mov esi, srcPixels
-        mov edi, dstPixels
-        mov edx, g_blendSrcPitch
-    blend_outer:
-        push edi
-        push esi
-        mov dword ptr g_blendCol, 0
-    blend_inner:
-        mov eax, dword ptr [esi]
-        mov ebx, dword ptr [esi+edx]
-        mov ecx, eax
-        or ecx, ebx
-        jz blend_skip
-        xor ecx, ecx
-        test eax, 0FFFF0000h
-        setz cl
-        neg cx
-        and ecx, g_blendAverage
-        shl ecx, 10h
-        or eax, ecx
-        xor ecx, ecx
-        test eax, 0FFFFh
-        setz cl
-        neg cx
-        and ecx, g_blendAverage
-        or eax, ecx
-        xor ecx, ecx
-        test ebx, 0FFFF0000h
-        setz cl
-        neg cx
-        and ecx, g_blendAverage
-        shl ecx, 10h
-        or ebx, ecx
-        xor ecx, ecx
-        test ebx, 0FFFFh
-        setz cl
-        neg cx
-        and ecx, g_blendAverage
-        or ebx, ecx
-        mov g_blendP0, eax
-        mov g_blendP1, ebx
-        and eax, 1F001Fh
-        and ebx, 1F001Fh
-        xor ecx, ecx
-        add eax, ebx
-        mov ch, al
-        shr eax, 10h
-        add ch, al
-        shr ch, 2
-        mov cl, g_blendShift
-        mov eax, g_blendP0
-        mov ebx, g_blendP1
-        shr eax, cl
-        shr ebx, cl
-        and eax, 1F001Fh
-        and ebx, 1F001Fh
-        add eax, ebx
-        mov bl, al
-        shr eax, 10h
-        add bl, al
-        xor bh, bh
-        shr bl, 2
-        shl ebx, cl
-        mov cl, ch
-        xor ch, ch
-        or ecx, ebx
-        mov eax, g_blendP0
-        mov ebx, g_blendP1
-        shr eax, 5
-        shr ebx, 5
-        and eax, g_blendMask
-        and ebx, g_blendMask
-        add eax, ebx
-        mov ebx, eax
-        shr eax, 10h
-        add ebx, eax
-        shr ebx, 2
-        and ebx, g_blendMask
-        shl ebx, 5
-        or ecx, ebx
-    blend_skip:
-        add esi, 4
-        mov word ptr [edi], cx
-        mov eax, g_blendWidth
-        add edi, 2
-        inc g_blendCol
-        cmp eax, g_blendCol
-        ja blend_inner
-        pop esi
-        pop edi
-        add esi, edx
-        add edi, g_blendDstPitch
-        inc g_blendRow
-        mov eax, g_blendHeight
-        add esi, edx
-        cmp eax, g_blendRow
-        ja blend_outer
+            destinationRow[column] = BlendFontPixel2x2(
+                topRow[column * 2],
+                topRow[column * 2 + 1],
+                bottomRow[column * 2],
+                bottomRow[column * 2 + 1],
+                (word)g_blendAverage,
+                rgb565);
         }
+    }
     m_api2d->UnlockSprite(destSurface, dstPixels);
     m_api2d->UnlockSprite(srcSurface, srcPixels);
 }
