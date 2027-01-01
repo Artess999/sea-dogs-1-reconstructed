@@ -1,63 +1,14 @@
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
+#include "token_search.h"
 #include "TARGET.h"
 
 char g_iniTagDelimiter[] = "#";
-int g_dead40a = 0x40;
-int g_dead40b = 0x40;
-int g_dead40c = 0x40;
 
 static const char *__fastcall FindMarker(const char *text, const char *marker)
 {
-    const char *cursor = text;
-    const char *savedMarker;
-    int textLen;
-    int markerLen;
-    int scanPos;
-    int remainingLength;
-    if (!text || !marker)
-        goto fail;
-    savedMarker = marker;
-    if (!strlen(text))
-        goto fail;
-    textLen = (int)strlen(text);
-    markerLen = (int)strlen(marker);
-    scanPos = 0;
-    if (textLen > 0)
-    {
-        remainingLength = textLen;
-        do
-        {
-            const char *matchStart = cursor;
-            if (*cursor == *marker)
-            {
-                int matchedChars = 0;
-                if (markerLen <= 0)
-                    goto found;
-                while (1)
-                {
-                    if (*cursor++ != *marker++)
-                        break;
-                    if (++matchedChars >= markerLen)
-                        goto found;
-                }
-                marker = savedMarker;
-                cursor = matchStart;
-            }
-            ++cursor;
-            ++scanPos;
-        } while (scanPos < textLen);
-        goto fail;
-    }
-    if (remainingLength == 0)
-        goto fail;
-found:
-    while (*cursor == ' ')
-        ++cursor;
-    return cursor;
-fail:
-    return 0;
+    return FindTokenAfterMarker(text, marker);
 }
 
 LOCALIZED_PATH::~LOCALIZED_PATH()

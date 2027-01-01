@@ -24,7 +24,7 @@ int PLAYER::GetStat(int statIndex)
         return 1;
     int statValue = m_block.m_stats[statIndex];
     PLAYER **officer = m_slotBlock.m_slots;
-    int count = 6;
+    int count = PLAYER_SLOT_CAPACITY;
     do
     {
         if (*officer)
@@ -312,7 +312,7 @@ void SAIL::ReleaseCloth()
         {
             dword mask = m_cloth->m_mask;
             unsigned int unblockedCount = 0;
-            int bitCount = 32;
+            int bitCount = sizeof(dword) * 8;
             do
             {
                 unblockedCount += (~mask) & 1;

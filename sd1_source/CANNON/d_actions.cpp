@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CANNON_math.h"
 #include "cvector.h"
 #include <stdlib.h>
 #include <stdio.h>
@@ -55,21 +56,6 @@ static inline float NormalizeAngleF(float angle)
         angle = (float)((double)(2 * fullCycles) * 3.141592653589793 + angle + 6.283185307179586);
     }
     return angle;
-}
-
-static inline float BearingRaw(float fromX, float fromZ, float toZ, float toX)
-{
-    float xShift = toX - fromX;
-    float zShift = toZ - fromZ;
-    if (xShift == 0.0f)
-        return 0.0f;
-    float slope = zShift / xShift;
-    float direction;
-    if (toX > fromX)
-        direction = (float)(1.5707963267948966 - atan(slope));
-    else
-        direction = (float)(4.71238898038469 - atan(slope));
-    return (float)(direction - 3.141592653589793);
 }
 
 float CANNON::CalculateAngleForCannon(int bort, float angle)
@@ -438,7 +424,6 @@ int CANNON::LoadCannon(long idx)
             return 0;
         if (m_guns[idx].m_active > 0)
             return 1;
-        int ammoIndex = m_ship->FindItemIndex(m_ship->m_ship.m_ammoName);
         m_guns[idx].m_active = m_ship->ConsumeItem(m_ship->m_ship.m_ammoName, 1);
         m_usingKnippels = !_strcmpi(m_ship->m_ship.m_ammoName, "knippels");
         return m_guns[idx].m_active;
@@ -700,8 +685,8 @@ BOOL CANNON::isCanFire(long bort, CVECTOR *v_src, CVECTOR *v_dst)
             return 0;
         fromPointZ = targetPoint.z;
         rawFromX = targetPoint.x;
-        shipBearing = NormalizeAngleF(shipEntity->m_dir.y
-                                      - BearingRaw(rawFromX, fromPointZ, shipEntity->m_pos.z, shipEntity->m_pos.x));
+        shipBearing = NormalizeAngleF(
+            shipEntity->m_dir.y - CannonBearingRaw(shipEntity->m_pos.x, shipEntity->m_pos.z, rawFromX, fromPointZ));
         if ((int)bort != GetBortFromAngleForShip(shipBearing))
             return 0;
         shotRange = m_borts[bort].m_fireRange * m_fireRangeMod;

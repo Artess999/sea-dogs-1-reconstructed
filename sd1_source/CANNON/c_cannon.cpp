@@ -145,7 +145,6 @@ BOOL CANNON::Init(void *api)
     }
 }
 
-#pragma optimize("p", on)
 
 long CANNON::ProcessMessage(LPBYTE pMData)
 {
@@ -260,7 +259,6 @@ long CANNON::ProcessMessage(LPBYTE pMData)
     }
 }
 
-#pragma optimize("", on)
 
 long CANNON::Execute(dword dtime)
 {

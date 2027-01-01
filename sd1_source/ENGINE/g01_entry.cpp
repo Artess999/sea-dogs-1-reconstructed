@@ -75,7 +75,7 @@ LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam
                 g_server.m_cursorMode = g_server.m_savedCursorMode;
                 g_server.SetFrameFlags(g_savedFrameFlags);
                 g_server.SetSoundEnabled(1);
-                *(float *)&Rect.left = 0.0f;
+                Rect.left = 0;
                 Rect.top = 0;
                 Rect.right = g_server.m_config.windowWidth;
                 Rect.bottom = g_server.m_config.windowHeight;
@@ -146,11 +146,10 @@ LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam
             break;
 
         default:
-            goto defproc;
+            return DefWindowProcA(hWnd, Msg, wParam, lParam);
     }
 
     g_server.PushEvent(Msg, wParam, lParam);
-defproc:
     return DefWindowProcA(hWnd, Msg, wParam, lParam);
 }
 

@@ -3,15 +3,53 @@
 #include <string.h>
 #include "g02_server.h"
 
-void ENGINE_ERROR_STRING::Clear()
+void ClearTraceBuffer()
 {
-    if (data)
-        free(data);
-    data = 0;
-    capacity = 0;
+    if (g_traceBuffer)
+        free(g_traceBuffer);
+    g_traceBuffer = 0;
+    g_traceLength = 0;
 }
 
-void ENGINE_ERROR_STRING::Append(const char *text)
+void AppendErrorMessage(const char *text)
 {
-    AppendErrorMessage(this, text);
+    if (!text)
+        return;
+
+    if (!g_traceBuffer)
+    {
+        g_traceLength = (int)strlen(text) + 1;
+        g_traceBuffer = (char *)malloc(g_traceLength);
+        if (g_traceBuffer)
+            strcpy(g_traceBuffer, text);
+    }
+    else
+    {
+        g_traceLength += (int)strlen(text);
+        g_traceBuffer = (char *)realloc(g_traceBuffer, g_traceLength);
+        if (g_traceBuffer)
+            strcat(g_traceBuffer, text);
+    }
+}
+
+void SetTraceMessage(const char *text)
+{
+    if (g_traceBuffer == 0)
+    {
+        if (!text)
+            return;
+        g_traceLength = (int)strlen(text);
+        g_traceBuffer = (char *)malloc(++g_traceLength);
+        if (g_traceBuffer)
+            strcpy(g_traceBuffer, text);
+    }
+    else if (g_traceLength <= (int)strlen(text))
+    {
+        ClearTraceBuffer();
+        AppendErrorMessage(text);
+    }
+    else
+    {
+        strcpy(g_traceBuffer, text);
+    }
 }

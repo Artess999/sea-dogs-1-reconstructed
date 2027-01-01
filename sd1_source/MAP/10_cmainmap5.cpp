@@ -435,7 +435,6 @@ void __fastcall CMainMap::EditCallback(CEdit *e, char *Temp)
         mapOwner->m_redraw = 1;
         RECT rect = e->m_rect;
         MapBlitScaled(mapOwner->m_canvasSurface, mapOwner->m_backgroundSurface, &rect, 0, 0, 0);
-        const char *sourceText = (e->m_mode == 1) ? e->m_maskedText : e->m_text;
         int top = e->m_rect.top;
         int textBlock =
             ((e->m_lineCount > e->m_visibleLines) ? e->m_visibleLines : e->m_lineCount) * e->m_measuredHeight;
@@ -475,7 +474,6 @@ void __fastcall CMainMap::EditMessagesCallback(CEdit *e, char *Temp)
         RECT rect = mapOwner->m_messageRect;
         g_messageEditRect = e->m_rect;
         MapBlitImage(mapOwner->m_canvasSurface, g_mapMessageTexture2, rect.left, rect.top, 0);
-        const char *sourceText = (e->m_mode == 1) ? e->m_maskedText : e->m_text;
         int top = e->m_rect.top;
         int textBlock = ((e->m_lineCount > e->m_visibleLines) ? e->m_visibleLines : e->m_lineCount) * e->m_lineHeight;
         int bottom = (int)((float)(e->m_rect.bottom - e->m_rect.top - textBlock) * g_half);

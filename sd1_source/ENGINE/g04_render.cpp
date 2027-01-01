@@ -493,16 +493,16 @@ void ENGINE::DrawSpriteProjected(int index, float leftFrac, float topFrac, float
     m_renderSurface->Blt(&destRect, (IDirectDrawSurface4 *)m_sprites[index], &srcRect, bltFlags, 0);
 }
 
-void ENGINE::DrawSpriteBlend(int destId, int srcId, RECT *destRect, RECT *srcRect, int flags)
+dword ENGINE::DrawSpriteBlend(int destId, int srcId, RECT *destRect, RECT *srcRect, int flags)
 {
     if (destId >= ENGINE_SPRITE_CAPACITY)
-        return;
+        return 0;
     if (destId >= 0 && m_sprites[destId] == 0)
-        return;
+        return 0;
     if (srcId >= ENGINE_SPRITE_CAPACITY)
-        return;
+        return 0;
     if (srcId >= 0 && m_sprites[srcId] == 0)
-        return;
+        return 0;
 
     IDirectDrawSurface4 *srcSurface;
     if (srcId >= 0)
@@ -531,10 +531,10 @@ void ENGINE::DrawSpriteBlend(int destId, int srcId, RECT *destRect, RECT *srcRec
     if (srcId >= 0 && (m_spriteFlags[srcId] & 1) != 0)
     {
         BlendRawSprite(destId, srcId, srcRect, destRect);
-        return;
+        return 0;
     }
 
-    destSurface->Blt(destRect, srcSurface, srcRect, bltFlags | 0x1000000, 0);
+    return (dword)destSurface->Blt(destRect, srcSurface, srcRect, bltFlags | 0x1000000, 0);
 }
 
 void ENGINE::DrawSpriteClipped(int srcId, RECT *destRect, RECT *srcRect, dword flags)
@@ -600,7 +600,6 @@ void ENGINE::DrawSpriteClipped(int srcId, RECT *destRect, RECT *srcRect, dword f
     m_renderSurface->Blt(&dstCopy, (IDirectDrawSurface4 *)m_sprites[srcId], &srcCopy, bltFlags, 0);
 }
 
-#pragma optimize("y", off)
 void ENGINE::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect)
 {
     if (destId >= 0 && (m_spriteFlags[destId] & 1) != 0)
@@ -802,7 +801,6 @@ void ENGINE::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect
     target->Unlock(0);
 }
 
-#pragma optimize("y", on)
 
 int ENGINE::FillSprite(int index, dword color)
 {

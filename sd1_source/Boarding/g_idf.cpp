@@ -173,7 +173,6 @@ const char *IDF::NextField(int record, const char *fieldName)
     return 0;
 }
 
-#pragma optimize("s", on)
 
 int IDF::FindName(const char *name)
 {
@@ -188,7 +187,6 @@ int IDF::FindName(const char *name)
     return IDF_INVALID_RECORD;
 }
 
-#pragma optimize("t", on)
 
 CBOARDING_HOOK::CBOARDING_HOOK(GAME_ENTITY *entity, VAPI *api, SERVICE *service)
 {

@@ -8,6 +8,7 @@
 enum
 {
     ACTION_AREA_FIELD_BYTES = sizeof(dword) + sizeof(AREA_INFO),
+    ACTION_RECORD_TYPE_OFFSET = 1,
     ACTION_FIELD_TEXT_OFFSET = 5,
     DIALOG_NODE_NAME_OFFSET = sizeof(dword),
     DIALOG_LINK_ENTRY_OFFSET = 80,
@@ -705,11 +706,11 @@ void ACTION_EDITOR::BuildQuests()
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_rightList, m_id, "s", strlen("QUESTS") + 1, "QUESTS");
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_NOTIFY_TARGET, m_rightList, m_id, "ll", m_id, m_api);
 
-    if (m_used >= 3 && (byte)m_buffer[1] == 0x0F)
+    if (m_used >= 3 && (byte)m_buffer[ACTION_RECORD_TYPE_OFFSET] == 0x0F)
     {
         int recordIndex;
         char questFileName[256];
-        strcpy(questFileName, m_buffer + 6);
+        strcpy(questFileName, &m_buffer[ACTION_RECORD_TYPE_OFFSET + ACTION_FIELD_TEXT_OFFSET]);
         strcat(questFileName, ".ql");
         m_quest.SetDirectory("resource\\quests");
         m_quest.Open(questFileName);

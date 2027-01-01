@@ -17,6 +17,11 @@ enum ADDRESS_MAKER_LIST_STATE
     ADDRESS_MAKER_LIST_ISLAND = 1
 };
 
+enum
+{
+    ADDRESS_MAKER_TYPE_COUNT = 9
+};
+
 class ADDRESS_MAKER : public Entity, public ENTITY_BASE_FIELDS
 {
 public:

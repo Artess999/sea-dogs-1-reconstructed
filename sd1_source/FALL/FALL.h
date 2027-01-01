@@ -11,6 +11,12 @@
 #include "vapi.h"
 #include "service.h"
 
+enum
+{
+    FALL_CHAIN_ID_CAPACITY = 256,
+    FALL_COLLISION_TARGET_COUNT = 4
+};
+
 struct FALL_SCAN_OUT
 {
     dword count;

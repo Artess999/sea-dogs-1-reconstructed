@@ -281,13 +281,11 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
         g_logObject->AppendTrace((void *)exceptionCode);
         g_logObject->AppendTrace((void *)g_traceBoardingLoadDecoration);
         throw 0;
-        return 0;
     }
     catch (...)
     {
         g_logObject->AppendTrace((void *)g_traceBoardingLoadDecoration);
         throw;
-        return 0;
     }
 }
 
@@ -412,7 +410,6 @@ send:
         g_logObject->AppendTrace((void *)exceptionCode);
         g_logObject->AppendTrace((void *)g_traceBoardingLoadMan);
         throw 0;
-        return -1;
     }
     catch (...)
     {

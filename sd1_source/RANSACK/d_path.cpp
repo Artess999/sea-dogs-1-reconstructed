@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
+#include "token_search.h"
 #include "RANSACK.h"
 #include "RANSACK_path.h"
 
@@ -13,54 +14,7 @@ char g_templateDefault[RANSACK_INI_DEFAULT_VALUE_CAPACITY];
 
 const char *__fastcall RansackFindToken(const char *text, const char *token)
 {
-    const char *cursor = text;
-    const char *tokenBase;
-    int textLength;
-    int tokenLength;
-    int index;
-    int spilledLength;
-    if (!text || !token)
-        goto fail;
-    tokenBase = token;
-    if (!strlen(text))
-        goto fail;
-    textLength = (int)strlen(text);
-    tokenLength = (int)strlen(token);
-    index = 0;
-    if (textLength > 0)
-    {
-        spilledLength = textLength;
-        do
-        {
-            const char *start = cursor;
-            if (*cursor == *token)
-            {
-                int matched = 0;
-                if (tokenLength <= 0)
-                    goto found;
-                while (1)
-                {
-                    if (*cursor++ != *token++)
-                        break;
-                    if (++matched >= tokenLength)
-                        goto found;
-                }
-                token = tokenBase;
-                cursor = start;
-            }
-            ++cursor;
-            ++index;
-        } while (index < textLength);
-        goto fail;
-    }
-    if (spilledLength == 0)
-        goto fail;
-found:
-    while (*cursor == ' ')
-        ++cursor;
-    return cursor;
-fail:
-    return 0;
+    return FindTokenAfterMarker(text, token);
 }
 
 RansackPath::RansackPath(const char *file, const char *dir, const char *lang)

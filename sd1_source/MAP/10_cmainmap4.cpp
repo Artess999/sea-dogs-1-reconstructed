@@ -108,7 +108,6 @@ BOOL CMainMap::ProcessMessage(LPBYTE pMData)
         dword *cursor = &((MESSAGE_CURSOR *)pMData)->head.id;
         MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pMData)->head;
         cursor += MAP_MESSAGE_HEAD_DWORD_COUNT;
-        dword argument;
         switch ((int)head.type)
         {
             case MSG_MAP_SHOW_ATTACK_WARNING:
@@ -117,7 +116,6 @@ BOOL CMainMap::ProcessMessage(LPBYTE pMData)
                 {
                     g_lastMessageValue = (int)*cursor;
                     ++cursor;
-                    argument = *cursor;
                     ++cursor;
                     SetMessages(1, MAP_MESSAGE_ATTACKED_BY_SHIPS, (char *)cursor);
                     break;
@@ -154,7 +152,6 @@ BOOL CMainMap::ProcessMessage(LPBYTE pMData)
                 {
                     g_lastMessageValue = (int)*cursor;
                     ++cursor;
-                    argument = *cursor;
                     ++cursor;
                     SetMessages(1, MAP_MESSAGE_FLEET_ON_HORIZON, (char *)cursor);
                     break;

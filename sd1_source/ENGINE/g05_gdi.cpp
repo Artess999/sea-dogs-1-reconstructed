@@ -1,7 +1,6 @@
 #ifndef CINTERFACE
 #define CINTERFACE
 #endif
-#pragma optimize("w", off)
 #include <windows.h>
 #include "g_view.h"
 #include <stdlib.h>
@@ -12,7 +11,6 @@
 #define ENGINE_GDRAW_RENDER_STATE_COUNT 6
 #define ENGINE_GDRAW_STAGE_STATE_COUNT 7
 
-#pragma optimize("w", on)
 
 extern ENGINE_TL_VERTEX g_screenVertices[ENGINE_SCREEN_VERTEX_CAPACITY];
 extern float g_accumulatedArea;
@@ -28,7 +26,6 @@ enum
     FONT_PRINTABLE_GLYPH_START = 32
 };
 
-#pragma optimize("w", off)
 
 dword FontTexturePage::SetColor(byte red, byte green, byte blue)
 {
@@ -47,7 +44,6 @@ dword FontTexturePage::SetColor(byte red, byte green, byte blue)
     return (dword)vertexColor;
 }
 
-#pragma optimize("w", on)
 
 void RECT_F::Offset(float dx, float dy)
 {
@@ -454,7 +450,7 @@ int FontTexturePage::Load(const char *faceName, int pointSize, int flags)
         areaSum += size.cx * size.cy;
     }
 
-    int side = (int)(floor(sqrt((double)(int)areaSum)) + g_d_one);
+    int side = (int)(floor(sqrt((double)areaSum)) + g_d_one);
 
     unsigned int factor = (unsigned int)side;
     unsigned int bit = 0x80000000u;

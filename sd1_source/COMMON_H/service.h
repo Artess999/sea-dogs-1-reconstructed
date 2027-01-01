@@ -186,12 +186,12 @@ public:
     virtual void AnimateInstance(dword index);
     virtual void SetGamma(float value);
     virtual dword IsInstanceVisible(dword coreItemId);
-    virtual float GetInstanceDistance(dword coreItemId, float);
+    virtual float GetInstanceDistance(dword coreItemId);
     virtual long CheckObjectState(dword, dword, dword);
     virtual float GetBounds(dword handle, float *outA, float *outB);
     virtual long GetFrameCount(dword index);
     virtual long GetTrack(dword outVertices, dword outTriangles, dword index, dword subIndex);
-    virtual float GetAnimTime(float indexArg);
+    virtual float GetAnimTime(dword index);
     virtual float ComputeAnimation(dword index, float time);
     virtual long GetAnimIndex(dword index);
     virtual long SetAnimIndex(dword index, dword newIndex);
@@ -212,7 +212,7 @@ public:
     virtual void RemoveLight(dword slot);
     virtual long GetLight(dword slot);
     virtual void RealizeLightNode(dword entityHandle, dword, dword);
-    virtual bool SetGlobalParam(dword index, dword value, dword secondTextureScale);
+    virtual bool SetGlobalParam(dword index, dword value, float secondTextureScale);
     virtual void SetTextureStageState(dword stage, dword type, dword value);
     virtual void DrawSpriteQuads(dword reserved, dword textureId, dword gridWidth, dword gridHeight, dword spriteCount,
                                  dword sprites);

@@ -344,11 +344,10 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                     {
                         ReadFile(resourceFile, submeshOut,
                                  (sizeof(ENGINE_GEOM_INDEX_TRIANGLE) * meshHeader.m_indexCount) >> 1, &numberRead, 0);
-                        int jj;
-                        for (jj = 0; jj < 3 * (int)meshHeader.m_indexCount; ++jj)
+                        byte *indexBytes = reinterpret_cast<byte *>(indicesPtr);
+                        for (int jj = 3 * (int)meshHeader.m_indexCount - 1; jj >= 0; --jj)
                         {
-                            *(indicesPtr + 3 * (int)meshHeader.m_indexCount - jj - 1) =
-                                (word) * ((byte *)indicesPtr + 3 * (int)meshHeader.m_indexCount - jj - 1);
+                            indicesPtr[jj] = (word)indexBytes[jj];
                         }
                     }
 

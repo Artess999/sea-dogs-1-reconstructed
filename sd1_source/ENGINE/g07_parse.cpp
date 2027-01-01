@@ -1,4 +1,3 @@
-#pragma optimize("y", off)
 #include <windows.h>
 #include "g_view.h"
 #include <math.h>
@@ -32,7 +31,7 @@ static __inline dword BspNodeStorageWordCount(dword nodeCount)
 
 static __inline BspNode *BspNodeAtByteOffset(BspNode *base, dword byteOffset)
 {
-    return reinterpret_cast<BspNode *>(byteOffset + reinterpret_cast<dword>(base));
+    return reinterpret_cast<BspNode *>(reinterpret_cast<byte *>(base) + byteOffset);
 }
 
 static BspNode *BspNodeFromWordCursor(dword *cursor)
@@ -440,7 +439,6 @@ BspNode *BspBuildNode::Build(GeometryTriangle **triangles, int triangleCount)
     return node;
 }
 
-#pragma optimize("g", off)
 
 struct DVECTOR
 {
@@ -709,9 +707,9 @@ BspNode *GEOMETRY::LoadGeometry(int model, HANDLE hFile)
             GeometryVertex *pVertex2 = &nodeVerts[geomIndices[faceIndex].m_index[2]];
 
             DVECTOR vertexPos0 = DVECTOR(triVertex0->m_x, triVertex0->m_y, triVertex0->m_z);
-            DVECTOR p1 = DVECTOR(vertex1->m_x, vertex1->m_y, vertex1->m_z);
-            DVECTOR point2 = DVECTOR(pVertex2->m_x, pVertex2->m_y, pVertex2->m_z);
-            DVECTOR faceNormal = (p1 - vertexPos0) ^ (point2 - vertexPos0);
+            DVECTOR vertexPos1 = DVECTOR(vertex1->m_x, vertex1->m_y, vertex1->m_z);
+            DVECTOR vertexPos2 = DVECTOR(pVertex2->m_x, pVertex2->m_y, pVertex2->m_z);
+            DVECTOR faceNormal = (vertexPos1 - vertexPos0) ^ (vertexPos2 - vertexPos0);
             faceNormal.Normalize();
             nodeCursor->m_normal = CVECTOR_FROM_DVECTOR(faceNormal);
             nodeCursor->m_d = (float)(faceNormal | vertexPos0);

@@ -832,7 +832,6 @@ int CSOUND::InitMusic()
     return 0;
 }
 
-#pragma auto_inline(off)
 #pragma warning(push)
 #pragma warning(disable : 4716)
 dword CSOUND::ReleaseStreams()
@@ -861,7 +860,6 @@ dword CSOUND::ReleaseStreams()
 }
 
 #pragma warning(pop)
-#pragma auto_inline(on)
 
 void CSOUND::SetMasterVolume(float factor)
 {

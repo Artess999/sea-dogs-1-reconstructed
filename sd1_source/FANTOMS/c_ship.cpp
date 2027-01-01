@@ -57,7 +57,7 @@ BOOL PLAYER::SetName(const char *name)
     if (!name)
         return 0;
     int nameLength = (int)strlen(name);
-    if (nameLength >= 0x20)
+    if (nameLength >= PLAYER_PROFILE_NAME_CAPACITY)
         return 0;
     memset(m_profile.m_name, 0, sizeof(m_profile.m_name));
     memcpy(m_profile.m_name, name, nameLength);

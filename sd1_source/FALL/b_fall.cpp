@@ -76,7 +76,7 @@ long FALL::Execute(dword delta)
 
     FALL_SCAN_OUT scanOut;
     dword *idList = (dword *)m_api->BuildChainList(m_id, &scanOut);
-    dword ids[256];
+    dword ids[FALL_CHAIN_ID_CAPACITY];
     memcpy(ids, idList, scanOut.count * sizeof(dword));
     dword targetId = ids[1];
 
@@ -193,7 +193,7 @@ long FALL::Execute(dword delta)
 
     if ((m_state & 2) == 0)
     {
-        long targets[4];
+        long targets[FALL_COLLISION_TARGET_COUNT];
         int targetCount = 0;
 
         targets[targetCount] = m_api->FindResourceHandle("island", 0);
@@ -213,8 +213,8 @@ long FALL::Execute(dword delta)
 
         dword scanResult;
         obj->m_flags = obj->m_flags & ~8;
-        if (m_service->QueryCollision((dword)&pos, (dword)&scanVelocity, (dword)&scanExtent, (dword)&scanResult, 4,
-                                      (dword)targets))
+        if (m_service->QueryCollision((dword)&pos, (dword)&scanVelocity, (dword)&scanExtent, (dword)&scanResult,
+                                      FALL_COLLISION_TARGET_COUNT, (dword)targets))
         {
             CVECTOR hitPos = pos;
             float bestFrac = 1.0f;

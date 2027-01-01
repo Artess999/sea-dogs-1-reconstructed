@@ -2,6 +2,7 @@
 #define _ENGINE_API_BASE_H_
 
 #include "d_types.h"
+#include "cvector.h"
 
 struct ENGINE_FLOAT3
 {
@@ -616,13 +617,14 @@ public:
         return -1;
     }
 
-    virtual void DrawSpriteProjected(dword layer, dword spriteIndex, dword leftFrac, dword topFrac, dword rightFrac,
-                                     float flags)
+    virtual void DrawSpriteProjected(dword layer, dword spriteIndex, float leftFrac, float topFrac, float rightFrac,
+                                     dword flags)
     {
     }
 
-    virtual void DrawSpriteBlend(dword layer, dword destId, dword srcId, dword destRect, dword srcRect, dword flags)
+    virtual dword DrawSpriteBlend(dword layer, dword destId, dword srcId, RECT *destRect, RECT *srcRect, dword flags)
     {
+        return 0;
     }
 
     virtual void DrawSpriteClipped(dword cameraSlot, dword srcId, RECT *rect, dword srcRect, dword flags)
@@ -686,9 +688,9 @@ public:
     void BeginFrame();
     long CreateSprite(RECT *rect);
     long LoadSprite(const char *name);
-    void DrawSpriteProjected(dword layer, dword spriteIndex, dword leftFrac, dword topFrac, dword rightFrac,
-                             float flags);
-    void DrawSpriteBlend(dword layer, dword destId, dword srcId, dword destRect, dword srcRect, dword flags);
+    void DrawSpriteProjected(dword layer, dword spriteIndex, float leftFrac, float topFrac, float rightFrac,
+                             dword flags);
+    dword DrawSpriteBlend(dword layer, dword destId, dword srcId, RECT *destRect, RECT *srcRect, dword flags);
     void DrawSpriteClipped(dword cameraSlot, dword srcId, RECT *rect, dword srcRect, dword flags);
     long GetSpriteRect(long id, RECT *out);
     void ReleaseSprite(dword spriteId);
@@ -794,7 +796,7 @@ public:
         return 0;
     }
 
-    virtual float GetBounds(float indexArg, float outAArg, float outBArg)
+    virtual float GetBounds(dword handle, float *outA, float *outB)
     {
         return g_f_zero;
     }
@@ -809,7 +811,7 @@ public:
         return 0;
     }
 
-    virtual float GetAnimTime(float indexArg)
+    virtual float GetAnimTime(dword index)
     {
         return g_f_negOne;
     }
@@ -900,7 +902,7 @@ public:
     {
     }
 
-    virtual bool SetGlobalParam(dword index, dword value, dword secondTextureScale)
+    virtual bool SetGlobalParam(dword index, dword value, float secondTextureScale)
     {
         return false;
     }
@@ -946,10 +948,10 @@ public:
     dword IsInstanceVisible(dword coreItemId);
     float GetInstanceDistance(dword coreItemId);
     long CheckObjectState(dword, dword, dword);
-    float GetBounds(float indexArg, float outAArg, float outBArg);
+    float GetBounds(dword handle, float *outA, float *outB);
     long GetFrameCount(dword index);
     long GetTrack(dword outVertices, dword outTriangles, dword index, dword subIndex);
-    float GetAnimTime(float indexArg);
+    float GetAnimTime(dword index);
     float ComputeAnimation(dword index, float time);
     long GetAnimIndex(dword index);
     long SetAnimIndex(dword index, dword newIndex);
@@ -970,7 +972,7 @@ public:
     void RemoveLight(dword slot);
     long GetLight(dword slot);
     void RealizeLightNode(dword entityHandle, dword, dword);
-    bool SetGlobalParam(dword index, dword value, dword secondTextureScale);
+    bool SetGlobalParam(dword index, dword value, float secondTextureScale);
     void SetTextureStageState(dword stage, dword type, dword value);
     void DrawSpriteQuads(dword reserved, dword textureId, dword gridWidth, dword gridHeight, dword spriteCount,
                          dword sprites);
@@ -1001,12 +1003,11 @@ public:
     {
     }
 
-    virtual void PlayMusic(char *name, void *loop)
+    virtual void PlayMusic(char *name, dword loop)
     {
     }
 
-    virtual void SetSoundParams(dword soundParam0, dword soundParam1, dword soundParam2, dword soundParam3,
-                                dword soundParam4, dword soundParam5)
+    virtual void SetSoundParams(CVECTOR position, CVECTOR angles)
     {
     }
 
@@ -1063,9 +1064,8 @@ public:
     long PlaySoundByName(const char *name, dword position, dword flags);
     long SetSoundParam(dword id, dword type, dword value);
     void ControlSound(dword id, void *active);
-    void PlayMusic(char *name, void *loop);
-    void SetSoundParams(dword soundParam0, dword soundParam1, dword soundParam2, dword soundParam3, dword soundParam4,
-                        dword soundParam5);
+    void PlayMusic(char *name, dword loop);
+    void SetSoundParams(CVECTOR position, CVECTOR angles);
     void ControlMusic(dword value);
     float GetMusicProgress(dword name);
     void ReleaseSound(dword id);

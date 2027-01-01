@@ -20,36 +20,9 @@
 #define ENGINE_CONSOLE_LINE_CAPACITY 256
 class CSOUND;
 
-class ENGINE_ERROR_STRING
-{
-public:
-    void Clear();
-    void Append(const char *text);
-
-    char *data;
-    int capacity;
-};
-
-inline void AppendErrorMessage(ENGINE_ERROR_STRING *str, const char *text)
-{
-    if (!text)
-        return;
-
-    if (!str->data)
-    {
-        str->capacity = (int)strlen(text) + 1;
-        str->data = (char *)malloc(str->capacity);
-        if (str->data)
-            strcpy(str->data, text);
-    }
-    else
-    {
-        str->capacity += (int)strlen(text);
-        str->data = (char *)realloc(str->data, str->capacity);
-        if (str->data)
-            strcat(str->data, text);
-    }
-}
+void ClearTraceBuffer();
+void AppendErrorMessage(const char *text);
+void SetTraceMessage(const char *text);
 
 void __cdecl WriteTraceLog(const char *format, ...);
 void __cdecl EngineLogNoop(void *logger, const char *format, ...);

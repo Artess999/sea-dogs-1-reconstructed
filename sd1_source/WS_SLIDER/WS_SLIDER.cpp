@@ -222,6 +222,8 @@ dword WS_SLIDER::SetValue(long value)
     if (owner)
         return (VAPI_SEND_MESSAGE_OF(owner))(owner, MSG_XWINDOWS_NOTIFY_ACTION, m_notifyId, m_id, "ll", clampedValue,
                                              owner);
+
+    return 0;
 }
 
 void WS_SLIDER::TrackPoint(POINT *point)

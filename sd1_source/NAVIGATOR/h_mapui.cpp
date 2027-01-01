@@ -491,18 +491,19 @@ int NAVIGATOR::RemoveTarget(int id)
     int targetCount = m_map.m_targetCount;
     if (targetCount <= 0)
         return 0;
-    for (int i = 0; i < targetCount; ++i)
+    bool linkCleared = false;
+    for (int i = 0; i < targetCount && !linkCleared; ++i)
     {
         for (int j = 0; j < (int)(NAVIGATOR_TARGET_LINK_COUNT); ++j)
         {
             if (m_map.m_targets[i].links[j] == id)
             {
                 m_map.m_targets[i].links[j] = 0;
-                goto links_done;
+                linkCleared = true;
+                break;
             }
         }
     }
-links_done:
     targetCount = m_map.m_targetCount;
     for (int found = 0; found < targetCount; ++found)
     {
@@ -1022,7 +1023,10 @@ CVECTOR *NAVIGATOR::FindNearbyPoint(CVECTOR *out, int id, CVECTOR *locate)
                                              (dword)ids))
         {
             if (CheckTargets(id, &pos))
-                goto found;
+            {
+                *out = pos;
+                return out;
+            }
         }
         int diameter = 2 * ringRadius;
         if (ringRadius >= 0)
@@ -1036,14 +1040,20 @@ CVECTOR *NAVIGATOR::FindNearbyPoint(CVECTOR *out, int id, CVECTOR *locate)
                                                      5, (dword)ids))
                 {
                     if (CheckTargets(id, &pos))
-                        goto found;
+                    {
+                        *out = pos;
+                        return out;
+                    }
                 }
                 pos.x = offset * g_gridStep + origin.x;
                 if (!m_renderService->QueryCollision((dword)&pos, (dword)scanExtents, (dword)&ray, (dword)&scanResult,
                                                      5, (dword)ids))
                 {
                     if (CheckTargets(id, &pos))
-                        goto found;
+                    {
+                        *out = pos;
+                        return out;
+                    }
                 }
             } while (--diameter >= 0);
         }
@@ -1060,23 +1070,26 @@ CVECTOR *NAVIGATOR::FindNearbyPoint(CVECTOR *out, int id, CVECTOR *locate)
                                                      5, (dword)ids))
                 {
                     if (CheckTargets(id, &pos))
-                        goto found;
+                    {
+                        *out = pos;
+                        return out;
+                    }
                 }
                 pos.z = offset * g_gridStep + origin.z;
                 if (!m_renderService->QueryCollision((dword)&pos, (dword)scanExtents, (dword)&ray, (dword)&scanResult,
                                                      5, (dword)ids))
                 {
                     if (CheckTargets(id, &pos))
-                        goto found;
+                    {
+                        *out = pos;
+                        return out;
+                    }
                 }
             } while (++sideIndex < sideCount);
         }
         coordinateRadius = ringRadius + 1;
         ringRadius = coordinateRadius;
     }
-found:
-    *out = pos;
-    return out;
 }
 
 #pragma warning(push)

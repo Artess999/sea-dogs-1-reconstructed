@@ -69,13 +69,11 @@ BOOL ADDRESS_MAKER::Init(void *api)
     m_listHandle = -1;
     m_listHandle = CreateList("Specify address");
 
-    char **typeName = g_addrTypes;
-
-    while ((long)typeName < (long)(g_addrTypes + 9))
+    for (int typeIndex = 0; typeIndex < ADDRESS_MAKER_TYPE_COUNT; ++typeIndex)
     {
+        char *typeName = g_addrTypes[typeIndex];
         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_STRING, (dword)m_xwindowsHandle, (dword)m_listHandle, "s",
-                                      strlen(*typeName) + 1, *typeName);
-        ++typeName;
+                                      strlen(typeName) + 1, typeName);
     }
 
     m_listState = ADDRESS_MAKER_LIST_ADDRESS_TYPE;

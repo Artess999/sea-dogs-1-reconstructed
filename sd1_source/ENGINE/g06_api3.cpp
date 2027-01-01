@@ -99,12 +99,9 @@ long ENGINE_CORE_API::CheckObjectState(dword, dword, dword)
     return 0;
 }
 
-float ENGINE_CORE_API::GetBounds(float indexArg, float outAArg, float outBArg)
+float ENGINE_CORE_API::GetBounds(dword handle, float *outA, float *outB)
 {
-    int index = reinterpret_cast<int &>(indexArg);
-    float *outA = reinterpret_cast<float *&>(outAArg);
-    float *outB = reinterpret_cast<float *&>(outBArg);
-    return g_geometryCache.GetBounds(index, outA, outB);
+    return g_geometryCache.GetBounds((int)handle, outA, outB);
 }
 
 long ENGINE_CORE_API::GetFrameCount(dword index)
@@ -117,9 +114,9 @@ long ENGINE_CORE_API::GetTrack(dword outVertices, dword outTriangles, dword inde
     return (long)g_geometryCache.GetTrack((void **)outVertices, (void **)outTriangles, (int)index, (int)subIndex);
 }
 
-float ENGINE_CORE_API::GetAnimTime(float indexArg)
+float ENGINE_CORE_API::GetAnimTime(dword index)
 {
-    return g_geometryCache.GetAnimTime(reinterpret_cast<int &>(indexArg));
+    return g_geometryCache.GetAnimTime((int)index);
 }
 
 float ENGINE_CORE_API::ComputeAnimation(dword index, float time)
@@ -233,9 +230,9 @@ void ENGINE_CORE_API::RealizeLightNode(dword entityHandle, dword, dword)
     ViewAddress<ENGINE_LIGHT_CACHE>(g_lightCache)->RealizeNode(ViewAs<ENGINE_LAYER_NODE>(entity), 0, (int)m_nLayerId);
 }
 
-bool ENGINE_CORE_API::SetGlobalParam(dword index, dword value, dword secondTextureScale)
+bool ENGINE_CORE_API::SetGlobalParam(dword index, dword value, float secondTextureScale)
 {
-    return lpContext->SetGlobalParam((int)index, (dword)value, reinterpret_cast<float &>(secondTextureScale));
+    return lpContext->SetGlobalParam((int)index, value, secondTextureScale);
 }
 
 void ENGINE_CORE_API::SetTextureStageState(dword stage, dword type, dword value)

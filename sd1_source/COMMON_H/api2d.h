@@ -11,7 +11,8 @@ public:
     virtual void BeginFrame();
     virtual dword CreateSprite(RECT *rect);
     virtual dword LoadSprite(const char *name);
-    virtual void DrawSpriteProjected();
+    virtual void DrawSpriteProjected(dword layer, dword spriteIndex, float leftFrac, float topFrac, float rightFrac,
+                                     dword flags);
     virtual dword DrawSpriteBlend(dword layer, dword destId, dword srcId, RECT *destRect, RECT *srcRect, dword flags);
     virtual void DrawSpriteClipped(dword cameraSlot, dword srcId, RECT *rect, dword srcRect, dword flags);
     virtual dword GetSpriteRect(dword surface, RECT *rect);

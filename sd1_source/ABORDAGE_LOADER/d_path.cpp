@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
+#include "token_search.h"
 #include "ABORDAGE_LOADER.h"
 
 char g_defaultPath[ABORDAGE_LOADER_DEFAULT_PATH_CAPACITY];
@@ -8,54 +9,7 @@ char g_iniDefaultValue[ABORDAGE_LOADER_INI_DEFAULT_VALUE_CAPACITY];
 
 static const char *__fastcall FindMarker(const char *source, const char *marker)
 {
-    const char *scan = source;
-    const char *markerOrigin;
-    int sourceLength;
-    int markerLength;
-    int scanPosition;
-    int spilledLength;
-    if (!source || !marker)
-        goto fail;
-    markerOrigin = marker;
-    if (!strlen(source))
-        goto fail;
-    sourceLength = (int)strlen(source);
-    markerLength = (int)strlen(marker);
-    scanPosition = 0;
-    if (sourceLength > 0)
-    {
-        spilledLength = sourceLength;
-        do
-        {
-            const char *matchStart = scan;
-            if (*scan == *marker)
-            {
-                int markerIndex = 0;
-                if (markerLength <= 0)
-                    goto found;
-                while (1)
-                {
-                    if (*scan++ != *marker++)
-                        break;
-                    if (++markerIndex >= markerLength)
-                        goto found;
-                }
-                marker = markerOrigin;
-                scan = matchStart;
-            }
-            ++scan;
-            ++scanPosition;
-        } while (scanPosition < sourceLength);
-        goto fail;
-    }
-    if (spilledLength == 0)
-        goto fail;
-found:
-    while (*scan == ' ')
-        ++scan;
-    return scan;
-fail:
-    return 0;
+    return FindTokenAfterMarker(source, marker);
 }
 
 static const char *__fastcall ExtractToken(const char *source, char *destination, const char *delimiter)

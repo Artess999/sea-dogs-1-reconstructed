@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CANNON_math.h"
 #include "cvector.h"
 #include <stdlib.h>
 #include <stdio.h>
@@ -25,21 +26,6 @@ static inline float NormalizeAngleF(float angle)
         angle = (float)((double)(2 * fullCycles) * 3.141592653589793 + angle + 6.283185307179586);
     }
     return angle;
-}
-
-static inline float BearingRaw(float toX, float toZ, float fromX, float fromZ)
-{
-    float xShift = toX - fromX;
-    float zShift = toZ - fromZ;
-    if (xShift == 0.0f)
-        return 0.0f;
-    float slope = zShift / xShift;
-    float direction;
-    if (toX > fromX)
-        direction = (float)(1.5707963267948966 - atan(slope));
-    else
-        direction = (float)(4.71238898038469 - atan(slope));
-    return (float)(direction - 3.141592653589793);
 }
 
 void CANNON::FireSingleCannon(long idx)
@@ -249,8 +235,8 @@ void CANNON::Fire()
                     targetSpan = zDisplacement * zDisplacement + dx * dx;
 
                     shotAngle = NormalizeAngleF(sourceEntity->m_dir.y
-                                                - BearingRaw(sourceEntity->m_pos.x, sourceEntity->m_pos.z,
-                                                             targetEntity->m_pos.x, targetEntity->m_pos.z));
+                                                - CannonBearingRaw(sourceEntity->m_pos.x, sourceEntity->m_pos.z,
+                                                                   targetEntity->m_pos.x, targetEntity->m_pos.z));
                     bort = GetBortFromAngleForShip(shotAngle);
                     if (bort < 0)
                         continue;
@@ -310,8 +296,8 @@ void CANNON::Fire()
                                     m_borts[bort].aim.y = 0.0f;
 
                                 m_borts[bort].m_yaw =
-                                    NormalizeAngleF(BearingRaw(sourceEntity->m_pos.x, sourceEntity->m_pos.z,
-                                                               targetEntity->m_pos.x, targetEntity->m_pos.z));
+                                    NormalizeAngleF(CannonBearingRaw(sourceEntity->m_pos.x, sourceEntity->m_pos.z,
+                                                                     targetEntity->m_pos.x, targetEntity->m_pos.z));
                                 for (iterIdx = 0; iterIdx < m_cannonCount; ++iterIdx)
                                 {
                                     if (m_guns[iterIdx].m_bort == bort)
@@ -344,10 +330,10 @@ void CANNON::Fire()
                             dx = m_fortShots[iterIdx].pos.x - sourceEntity->m_pos.x;
                             zDisplacement = m_fortShots[iterIdx].pos.z - sourceEntity->m_pos.z;
                             fortDistance = zDisplacement * zDisplacement + dx * dx;
-                            shotAngle =
-                                NormalizeAngleF(sourceEntity->m_dir.y
-                                                - BearingRaw(sourceEntity->m_pos.x, sourceEntity->m_pos.z,
-                                                             m_fortShots[iterIdx].pos.x, m_fortShots[iterIdx].pos.z));
+                            shotAngle = NormalizeAngleF(sourceEntity->m_dir.y
+                                                        - CannonBearingRaw(sourceEntity->m_pos.x, sourceEntity->m_pos.z,
+                                                                           m_fortShots[iterIdx].pos.x,
+                                                                           m_fortShots[iterIdx].pos.z));
                             bort = GetBortFromAngleForShip(shotAngle);
                             if (bort < 0)
                                 continue;
@@ -363,9 +349,9 @@ void CANNON::Fire()
                             m_borts[bort].m_targetDistance = fortDistance;
                             m_borts[bort].aim = m_fortShots[iterIdx].pos;
                             m_borts[bort].aim.y += 0.05f;
-                            m_borts[bort].m_yaw =
-                                NormalizeAngleF(BearingRaw(sourceEntity->m_pos.x, sourceEntity->m_pos.z,
-                                                           m_fortShots[iterIdx].pos.x, m_fortShots[iterIdx].pos.z));
+                            m_borts[bort].m_yaw = NormalizeAngleF(
+                                CannonBearingRaw(sourceEntity->m_pos.x, sourceEntity->m_pos.z,
+                                                 m_fortShots[iterIdx].pos.x, m_fortShots[iterIdx].pos.z));
                             didFire = 1;
                             for (index = 0; index < m_cannonCount; ++index)
                             {
@@ -388,7 +374,7 @@ void CANNON::Fire()
 
             if (m_ship->m_profile.m_isPlayer == PLAYER_KIND_HUMAN && !didFire && m_manualAim)
             {
-                rawBearingAngle = BearingRaw(m_aimPointX, m_aimPointZ, m_matrix.m[12], m_matrix.m[14]);
+                rawBearingAngle = CannonBearingRaw(m_aimPointX, m_aimPointZ, m_matrix.m[12], m_matrix.m[14]);
                 yaw = NormalizeAngleF(cameraObj->m_angles.y - m_angles.y);
                 bort = GetBortFromAngle(yaw);
                 if (m_gunReadyTimer <= 0 && bort >= 0 && m_borts[bort].m_reloadTimer > 0

@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <string.h>
+#include "token_search.h"
 #include "SQUAD_CONTROL.h"
 
 dword KEY_TABLE::Find(dword type, dword code)
@@ -14,53 +15,7 @@ dword KEY_TABLE::Find(dword type, dword code)
 
 const char *__fastcall SQC_FindChar(const char *text, const char *substring)
 {
-    const char *substringStart;
-    int textLen;
-    int subLen;
-    int pos;
-    int spilledLength;
-    if (!text || !substring)
-        goto fail;
-    substringStart = substring;
-    if (!strlen(text))
-        goto fail;
-    textLen = (int)strlen(text);
-    subLen = (int)strlen(substring);
-    pos = 0;
-    if (textLen > 0)
-    {
-        spilledLength = textLen;
-        do
-        {
-            const char *matchStart = text;
-            if (*text == *substring)
-            {
-                int i = 0;
-                if (subLen <= 0)
-                    goto found;
-                while (1)
-                {
-                    if (*text++ != *substring++)
-                        break;
-                    if (++i >= subLen)
-                        goto found;
-                }
-                substring = substringStart;
-                text = matchStart;
-            }
-            ++text;
-            ++pos;
-        } while (pos < textLen);
-        goto fail;
-    }
-    if (spilledLength == 0)
-        goto fail;
-found:
-    while (*text == ' ')
-        ++text;
-    return text;
-fail:
-    return 0;
+    return FindTokenAfterMarker(text, substring);
 }
 
 const char *__fastcall SQC_SkipToChar(const char *text, char *out, const char *stop)

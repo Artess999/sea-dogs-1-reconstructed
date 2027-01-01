@@ -102,7 +102,6 @@ int CActorController::FindAction(int id)
     return -1;
 }
 
-#pragma optimize("aw", off)
 
 byte CActorController::StartAction(int id, float delay, float hitFraction, dword flags)
 {
@@ -154,7 +153,6 @@ byte CActorController::StartAction(int id, float delay, float hitFraction, dword
     return 1;
 }
 
-#pragma optimize("", on)
 
 void CActorController::SetActionPos(float progress)
 {
@@ -508,9 +506,6 @@ void CActorController::OnEvent(int type, int id, char eventFlags)
                         m_opponent->OnHit(0);
                         g_boarding->OnInvoke((void *)"pain");
                     }
-                    if (eventFlags)
-                        return;
-                    return;
                 }
                 default:
                     break;

@@ -10,9 +10,7 @@ static inline float VectorLength(const CVECTOR &sourceVec)
 
 static inline CVECTOR NormalizeVector(const CVECTOR &sourceVec, float length)
 {
-#pragma inline_depth(0)
     return CVECTOR(sourceVec.x / length, sourceVec.y / length, sourceVec.z / length);
-#pragma inline_depth()
 }
 
 static inline CVECTOR MakeNormal(const CVECTOR &cross)

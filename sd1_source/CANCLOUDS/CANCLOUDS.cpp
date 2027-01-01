@@ -58,7 +58,7 @@ long CANCLOUDS::Realize(dword, long)
     m_renderer->SetRenderState(RENDER_STATE_DITHERENABLE, 0);
     m_renderer->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
 
-    for (long i = 19; i >= 0; --i)
+    for (long i = CANCLOUDS_PARTICLE_COUNT - 1; i >= 0; --i)
     {
         CANCLOUDS_PARTICLE *particle = &m_particle[i];
 
@@ -170,7 +170,7 @@ long CANCLOUDS::Execute(dword delta)
 
     long alive = 0;
 
-    for (long i = 19; i >= 0; --i)
+    for (long i = CANCLOUDS_PARTICLE_COUNT - 1; i >= 0; --i)
     {
         CANCLOUDS_PARTICLE *particle = &m_particle[i];
 

@@ -69,7 +69,6 @@ float GEOMETRY::GetAnimTime(int index)
     return m_records[index].m_animTime;
 }
 
-#pragma optimize("aw", off)
 
 double GEOMETRY::ComputeAnimation(int index, float time)
 {
@@ -153,7 +152,6 @@ double GEOMETRY::ComputeAnimation(int index, float time)
     return (double)keyCount;
 }
 
-#pragma optimize("", on)
 
 float GEOMETRY::GetBounds(int index, float *outA, float *outB)
 {

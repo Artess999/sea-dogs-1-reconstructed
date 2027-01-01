@@ -177,7 +177,6 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
         if ((g_gameInfo->languageMask & 8) != 0)
             intervalMultiplier = 1.5f;
         randInterval *= intervalMultiplier;
-        int initial = 1;
         int nationIndex = NATION_PIRATE;
         long pattern = -1;
         int patternNum = 0;

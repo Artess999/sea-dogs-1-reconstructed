@@ -1085,7 +1085,7 @@ public:
     RECT *GetSpriteRect(RECT *outRect, int index);
     int GetSpriteLineSize(int index);
     void DrawSpriteProjected(int index, float leftFrac, float topFrac, float rightFrac, int flags);
-    void DrawSpriteBlend(int destId, int srcId, RECT *destRect, RECT *srcRect, int flags);
+    dword DrawSpriteBlend(int destId, int srcId, RECT *destRect, RECT *srcRect, int flags);
     void DrawSpriteClipped(int srcId, RECT *destRect, RECT *srcRect, dword flags);
     int FillSprite(int index, dword color);
     void *SpriteLock(long id);

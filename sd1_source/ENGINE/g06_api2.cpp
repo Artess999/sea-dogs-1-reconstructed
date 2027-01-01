@@ -41,17 +41,15 @@ long ENGINE_2D_API::LoadSprite(const char *name)
     return -1;
 }
 
-void ENGINE_2D_API::DrawSpriteProjected(dword layer, dword spriteIndex, dword leftFrac, dword topFrac, dword rightFrac,
-                                        float flags)
+void ENGINE_2D_API::DrawSpriteProjected(dword layer, dword spriteIndex, float leftFrac, float topFrac, float rightFrac,
+                                        dword flags)
 {
-    lpContext->DrawSpriteProjected((int)spriteIndex, reinterpret_cast<float &>(leftFrac),
-                                   reinterpret_cast<float &>(topFrac), reinterpret_cast<float &>(rightFrac),
-                                   reinterpret_cast<int &>(flags));
+    lpContext->DrawSpriteProjected((int)spriteIndex, leftFrac, topFrac, rightFrac, (int)flags);
 }
 
-void ENGINE_2D_API::DrawSpriteBlend(dword layer, dword destId, dword srcId, dword destRect, dword srcRect, dword flags)
+dword ENGINE_2D_API::DrawSpriteBlend(dword layer, dword destId, dword srcId, RECT *destRect, RECT *srcRect, dword flags)
 {
-    lpContext->DrawSpriteBlend((int)destId, (int)srcId, (RECT *)destRect, (RECT *)srcRect, (int)flags);
+    return lpContext->DrawSpriteBlend((int)destId, (int)srcId, destRect, srcRect, (int)flags);
 }
 
 void ENGINE_2D_API::DrawSpriteClipped(dword cameraSlot, dword srcId, RECT *rect, dword srcRect, dword flags)

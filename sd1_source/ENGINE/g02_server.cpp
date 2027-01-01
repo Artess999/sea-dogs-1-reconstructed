@@ -29,7 +29,7 @@ const unsigned char g_creditsEncoded[ENGINE_CREDITS_ENCODED_COUNT] = {
 
 static void AppendTraceText(const char *text)
 {
-    ViewAs<ENGINE_ERROR_STRING>(&g_traceBuffer)->Append(text);
+    AppendErrorMessage(text);
 }
 
 char g_traceMessageBuffer[ENGINE_TRACE_MESSAGE_CAPACITY];
@@ -97,9 +97,8 @@ void SERVER::ChangeMode(const ENGINE_CONFIG *config, int directCopy)
                 {
                     if (g_traceLength > (int)strlen(error))
                         goto trace_copy;
-                    ENGINE_ERROR_STRING *trace = ViewAs<ENGINE_ERROR_STRING>(&g_traceBuffer);
-                    trace->Clear();
-                    trace->Append(error);
+                    ClearTraceBuffer();
+                    AppendErrorMessage(error);
                     goto trace_log;
                 }
 trace_copy:
@@ -441,8 +440,8 @@ int SERVER::Init(HWND hwnd)
     }
     catch (char *text)
     {
-        AppendErrorMessage(ViewAs<ENGINE_ERROR_STRING>(&g_traceBuffer), text);
-        AppendErrorMessage(ViewAs<ENGINE_ERROR_STRING>(&g_traceBuffer), "\n");
+        AppendErrorMessage(text);
+        AppendErrorMessage("\n");
 
         WriteTraceLog(g_traceBuffer);
         if (m_config.systemMonitor)
@@ -457,8 +456,8 @@ int SERVER::Init(HWND hwnd)
     }
     catch (...)
     {
-        AppendErrorMessage(ViewAs<ENGINE_ERROR_STRING>(&g_traceBuffer), "SERVER::Init()");
-        AppendErrorMessage(ViewAs<ENGINE_ERROR_STRING>(&g_traceBuffer), "\n");
+        AppendErrorMessage("SERVER::Init()");
+        AppendErrorMessage("\n");
 
         WriteTraceLog(g_traceBuffer);
         if (m_config.systemMonitor)
@@ -571,7 +570,7 @@ int SERVER::LoadResourceByName(int type, const char *name)
 
         if (!g_traceBuffer)
         {
-            AppendErrorMessage(ViewAs<ENGINE_ERROR_STRING>(&g_traceBuffer), g_traceMessageBuffer);
+            AppendErrorMessage(g_traceMessageBuffer);
         }
         else
         {
@@ -621,33 +620,8 @@ void SERVER::ReleaseLoadedResource(void *resource)
 
 int SERVER::SetErrorText(const char *text)
 {
-    char *buffer = g_traceBuffer;
-
-    do
-    {
-        if (buffer == 0)
-        {
-            if (!text)
-                break;
-            g_traceLength = (int)strlen(text);
-            buffer = (char *)malloc(++g_traceLength);
-            g_traceBuffer = buffer;
-            if (!buffer)
-                break;
-        }
-        else if (g_traceLength <= (int)strlen(text))
-        {
-            free(buffer);
-            g_traceBuffer = 0;
-            g_traceLength = 0;
-            AppendTraceText(text);
-            buffer = g_traceBuffer;
-            break;
-        }
-        strcpy(buffer, text);
-    } while (0);
-
-    WriteTraceLog(buffer);
+    SetTraceMessage(text);
+    WriteTraceLog(g_traceBuffer);
 
     int result = m_config.systemMonitor;
     if (result)
@@ -1421,7 +1395,7 @@ void *SERVER::Transfer_Message(MESSAGE *message)
 
         if (!g_traceBuffer)
         {
-            AppendErrorMessage(ViewAs<ENGINE_ERROR_STRING>(&g_traceBuffer), g_traceMessageBuffer);
+            AppendErrorMessage(g_traceMessageBuffer);
         }
         else
         {

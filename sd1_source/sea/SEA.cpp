@@ -529,7 +529,6 @@ long SEA::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-#pragma optimize("y", off)
 
 long SEA::Realize(dword, long viewIndex)
 {
@@ -960,5 +959,3 @@ long SEA::Realize(dword, long viewIndex)
     m_service->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_CCW);
     return 1;
 }
-
-#pragma optimize("y", on)

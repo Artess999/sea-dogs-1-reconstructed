@@ -25,7 +25,7 @@ void ENGINE_SOUND_API::ControlSound(dword id, void *active)
     g_sound.ControlSound((unsigned int)id, (char)(active != 0));
 }
 
-void ENGINE_SOUND_API::PlayMusic(char *name, void *loop)
+void ENGINE_SOUND_API::PlayMusic(char *name, dword loop)
 {
     if (!g_server.m_api.m_soundEnabled)
         return;
@@ -38,20 +38,15 @@ void ENGINE_SOUND_API::PlayMusic(char *name, void *loop)
             Engine_Trace(&g_server, "Loading music: error -> zero name pointer");
     }
 
-    g_sound.PlayMusic((const char *)name, (char)(loop != 0));
+    g_sound.PlayMusic(name, (char)(loop != 0));
 }
 
-void ENGINE_SOUND_API::SetSoundParams(dword soundParam0, dword soundParam1, dword soundParam2, dword soundParam3,
-                                      dword soundParam4, dword soundParam5)
+void ENGINE_SOUND_API::SetSoundParams(CVECTOR position, CVECTOR angles)
 {
     if (!g_server.m_api.m_soundEnabled)
         return;
-    g_soundVarsA[0] = soundParam0;
-    g_soundVarsA[1] = soundParam1;
-    g_soundVarsA[2] = soundParam2;
-    g_soundVarsB[0] = soundParam3;
-    g_soundVarsB[1] = soundParam4;
-    g_soundVarsB[2] = soundParam5;
+    memcpy(g_soundVarsA, &position, sizeof(position));
+    memcpy(g_soundVarsB, &angles, sizeof(angles));
 }
 
 void ENGINE_SOUND_API::ControlMusic(dword value)

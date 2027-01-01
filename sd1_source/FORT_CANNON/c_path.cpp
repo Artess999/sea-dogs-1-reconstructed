@@ -1,64 +1,15 @@
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
+#include "token_search.h"
 #include "FORT_CANNON.h"
 static char g_iniKeyDelim[] = "#";
 
-static int g_unusedConst64A = 0x40;
-static int g_unusedConst64B = 0x40;
-static int g_unusedConst64C = 0x40;
 char g_defaultStrings[FORT_CANNON_DEFAULT_STRING_CAPACITY];
 
 static const char *__fastcall FindMarker(const char *text, const char *marker)
 {
-    const char *cursor = text;
-    const char *markerOrigin;
-    int textLength;
-    int markerLength;
-    int scanPosition;
-    int spilledLength;
-    if (!text || !marker)
-        goto fail;
-    markerOrigin = marker;
-    if (!strlen(text))
-        goto fail;
-    textLength = (int)strlen(text);
-    markerLength = (int)strlen(marker);
-    scanPosition = 0;
-    if (textLength > 0)
-    {
-        spilledLength = textLength;
-        do
-        {
-            const char *matchStart = cursor;
-            if (*cursor == *marker)
-            {
-                int matchedChars = 0;
-                if (markerLength <= 0)
-                    goto found;
-                while (1)
-                {
-                    if (*cursor++ != *marker++)
-                        break;
-                    if (++matchedChars >= markerLength)
-                        goto found;
-                }
-                marker = markerOrigin;
-                cursor = matchStart;
-            }
-            ++cursor;
-            ++scanPosition;
-        } while (scanPosition < textLength);
-        goto fail;
-    }
-    if (spilledLength == 0)
-        goto fail;
-found:
-    while (*cursor == ' ')
-        ++cursor;
-    return cursor;
-fail:
-    return 0;
+    return FindTokenAfterMarker(text, marker);
 }
 
 LOCALIZED_PATH::~LOCALIZED_PATH()
