@@ -283,31 +283,31 @@ BOOL NAVIGATOR::Init(void *api)
         text = m_idf.FindField(record, "d1");
         if (text)
             m_idf.NavParseFloat(&damageFraction, text);
-        float y1 = (float)m_ui.m_height - damageFraction * heightStep;
-        m_map.m_damageLayout.m_levels[0].m_bottom = y1;
+        float damageBottom0 = (float)m_ui.m_height - damageFraction * heightStep;
+        m_map.m_damageLayout.m_levels[0].m_bottom = damageBottom0;
         float uvRight = (float)(1.0 - damageFraction);
         m_map.m_damageLayout.m_levels[0].m_uvRight = uvRight;
-        m_map.m_damageLayout.m_levels[0].m_top = dheight * heightStep + y1;
+        m_map.m_damageLayout.m_levels[0].m_top = dheight * heightStep + damageBottom0;
         m_map.m_damageLayout.m_levels[0].m_uvLeft = uvRight + dheight;
 
         text = m_idf.FindField(record, "d2");
         if (text)
             m_idf.NavParseFloat(&damageFraction, text);
-        float y2 = (float)m_ui.m_height - damageFraction * heightStep;
-        m_map.m_damageLayout.m_levels[1].m_bottom = y2;
+        float damageBottom1 = (float)m_ui.m_height - damageFraction * heightStep;
+        m_map.m_damageLayout.m_levels[1].m_bottom = damageBottom1;
         uvRight = (float)(1.0 - damageFraction);
         m_map.m_damageLayout.m_levels[1].m_uvRight = uvRight;
-        m_map.m_damageLayout.m_levels[1].m_top = dheight * heightStep + y2;
+        m_map.m_damageLayout.m_levels[1].m_top = dheight * heightStep + damageBottom1;
         m_map.m_damageLayout.m_levels[1].m_uvLeft = uvRight + dheight;
 
         text = m_idf.FindField(record, "d3");
         if (text)
             m_idf.NavParseFloat(&damageFraction, text);
-        float y3 = (float)m_ui.m_height - damageFraction * heightStep;
-        m_map.m_damageLayout.m_levels[2].m_bottom = y3;
+        float damageBottom2 = (float)m_ui.m_height - damageFraction * heightStep;
+        m_map.m_damageLayout.m_levels[2].m_bottom = damageBottom2;
         uvRight = (float)(1.0 - damageFraction);
         m_map.m_damageLayout.m_levels[2].m_uvRight = uvRight;
-        m_map.m_damageLayout.m_levels[2].m_top = dheight * heightStep + y3;
+        m_map.m_damageLayout.m_levels[2].m_top = dheight * heightStep + damageBottom2;
         m_map.m_damageLayout.m_levels[2].m_uvLeft = uvRight + dheight;
     }
     m_map.m_whiteTexture = m_renderService->LoadTextureResource((dword) "toolbar\\white-zapolnenie.tf");
@@ -335,7 +335,7 @@ BOOL NAVIGATOR::Init(void *api)
         char (*name)[256] = names;
         for (i = 0; i < NAVIGATOR_CHARGE_NAME_COUNT; ++i)
         {
-            RECT_F *rect = CONTAINING_RECORD(chargeRight + i * (sizeof(RECT_F) / sizeof(*chargeRight)), RECT_F, right);
+            RECT_F *rect = CONTAINING_RECORD(chargeRight + i * NAVIGATOR_RECT_COMPONENT_COUNT, RECT_F, right);
             const char *text = m_idf.FindField(record, *name);
             if (text)
                 sscanf(text, "%f,%f,%f,%f", &rect->left, &rect->top, &rect->right, &rect->bottom);
@@ -369,15 +369,15 @@ BOOL NAVIGATOR::Init(void *api)
             if (text)
             {
                 const char *rest = m_idf.NavParseInt(&value, text);
-                float u = (float)value * 0.00390625f;
+                float chargeU = (float)value * 0.00390625f;
                 m_map.m_chargeBars[i].m_rect.left =
-                    u * ((float)m_ui.m_width * 0.25f) + m_map.m_panelBars[1].m_rect.left;
-                m_map.m_chargeBars[i].m_u0 = u;
+                    chargeU * ((float)m_ui.m_width * 0.25f) + m_map.m_panelBars[1].m_rect.left;
+                m_map.m_chargeBars[i].m_u0 = chargeU;
                 m_idf.NavParseInt(&value, rest);
-                float v = (float)value * 0.00390625f;
+                float chargeV = (float)value * 0.00390625f;
                 m_map.m_chargeBars[i].m_rect.right =
-                    v * ((float)m_ui.m_width * 0.25f) + m_map.m_panelBars[1].m_rect.left;
-                m_map.m_chargeBars[i].m_v0 = v;
+                    chargeV * ((float)m_ui.m_width * 0.25f) + m_map.m_panelBars[1].m_rect.left;
+                m_map.m_chargeBars[i].m_v0 = chargeV;
             }
         }
     }
@@ -1073,12 +1073,12 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                     quadRect.right = panelLeft + 128.0f;
                     quadUV.uLeft = 0.0f;
                     quadUV.uRight = 1.0f;
-                    float y0 = barX + yoff + 2.0f;
-                    float y1 = y0 + 58.0f;
+                    float panelBottom = barX + yoff + 2.0f;
+                    float panelTop = panelBottom + 58.0f;
                     quadUV.vTop = 0.921875f;
                     quadUV.vBottom = 0.0f;
-                    quadRect.bottom = y0;
-                    quadRect.top = y1;
+                    quadRect.bottom = panelBottom;
+                    quadRect.top = panelTop;
                     BuildQuadColor(quadRect, quadUV, m_map.m_verts);
                     m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0], (dword)m_map.m_gunsInfoTexture);
                     m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3], (dword)m_map.m_gunsInfoTexture);
@@ -1093,10 +1093,11 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                         m_api->SetCurrentFontPage(m_map.m_font);
                         sprintf(buffer, "%d", m_ui.m_currentShip->m_borts[i].m_count);
                         x = panelLeft + xOffsets[i - 1] + 2.0f;
-                        textWidth = (int)(float)m_api->MeasureCurrentText(buffer);
+                        float measuredWidth = (float)m_api->MeasureCurrentText(buffer);
+                        textWidth = (int)measuredWidth;
                         float drawX = x - (float)textWidth * 0.5f;
                         float drawY = barX + yOffsets[i - 1] + yoff;
-                        m_api->DrawCurrentPageText((dword)(int)drawX, (dword)(int)drawY, buffer);
+                        m_api->DrawCurrentPageText(TruncToDword(drawX), TruncToDword(drawY), buffer);
                     }
                 }
             }
@@ -1187,7 +1188,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                     UpdateCompassUV(m_map.m_targets[targetIndex].id, m_map.m_verts, m_ui.m_zoom);
             }
             for (i = 0; i < NAVIGATOR_COMPASS_TRIANGLE_COUNT; ++i)
-                m_renderService->DrawProjectedTriangles((dword)&m_map.m_compassA[i * 3],
+                m_renderService->DrawProjectedTriangles((dword)&m_map.m_compassA[i * NAVIGATOR_TRIANGLE_VERTEX_COUNT],
                                                         (dword)m_map.m_compassFanTexture);
             DrawMap();
             UpdateCompass();
@@ -1199,7 +1200,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
             m_renderService->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_INVSRCALPHA);
             m_renderService->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_SRCALPHA);
             for (i = 0; i < NAVIGATOR_COMPASS_TRIANGLE_COUNT; ++i)
-                m_renderService->DrawProjectedTriangles((dword)&m_map.m_compassB[i * 3],
+                m_renderService->DrawProjectedTriangles((dword)&m_map.m_compassB[i * NAVIGATOR_TRIANGLE_VERTEX_COUNT],
                                                         (dword)m_map.m_compassGearTextureA);
             for (i = 0; i < (int)(NAVIGATOR_RENDER_STATE_COUNT); ++i)
                 m_renderService->SetRenderState((dword)ids[i], (dword)modes[i]);
@@ -1219,13 +1220,17 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                 float windSpeed = m_map.m_coordinator->GetFloat(0);
                 sprintf(m_map.m_speedText, "%.1f", current ? current->m_state.m_speed.z * 33.0f : -1.0f);
                 sprintf(m_map.m_windSpeedText, "%.1f", windSpeed * 12.0f);
-                int speedWidth = (int)(float)m_api->MeasureCurrentText(m_map.m_speedText);
+                float speedWidthValue = (float)m_api->MeasureCurrentText(m_map.m_speedText);
+                int speedWidth = (int)speedWidthValue;
                 int speedX = (int)((float)(m_map.m_compassCenterX - 46) - (float)speedWidth * 0.5f);
-                int speedY = (int)(float)(m_map.m_compassCenterY + 49);
+                float speedYValue = (float)(m_map.m_compassCenterY + 49);
+                int speedY = (int)speedYValue;
                 m_api->DrawCurrentPageText((dword)speedX, (dword)speedY, m_map.m_speedText);
-                int windWidth = (int)(float)m_api->MeasureCurrentText(m_map.m_windSpeedText);
+                float windWidthValue = (float)m_api->MeasureCurrentText(m_map.m_windSpeedText);
+                int windWidth = (int)windWidthValue;
                 int windX = (int)((float)(m_map.m_compassCenterX + 47) - (float)windWidth * 0.5f);
-                int windY = (int)(float)(m_map.m_compassCenterY + 49);
+                float windYValue = (float)(m_map.m_compassCenterY + 49);
+                int windY = (int)windYValue;
                 m_api->DrawCurrentPageText((dword)windX, (dword)windY, m_map.m_windSpeedText);
             }
         }

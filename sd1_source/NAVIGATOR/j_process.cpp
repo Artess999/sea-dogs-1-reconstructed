@@ -293,13 +293,17 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
             int id = msg->m_id;
             int found = 0;
             m_map.m_trackedTargetId = id;
+            bool matched = false;
             for (; found < targetCount; ++found)
             {
                 if (m_map.m_targets[found].id == id)
-                    goto target_found;
+                {
+                    matched = true;
+                    break;
+                }
             }
-            found = -1;
-target_found:
+            if (!matched)
+                found = -1;
             m_map.m_currentIndex = found;
             m_map.m_currentId = id;
             SHIP *targetShip = (SHIP *)m_api->GetEntity((dword)id);

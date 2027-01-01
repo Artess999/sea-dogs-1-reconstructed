@@ -81,12 +81,12 @@ static __inline int NavFloatBits(float value)
 {
     union
     {
-        float f;
-        int i;
+        float floatValue;
+        int intValue;
     } bits;
 
-    bits.f = value;
-    return bits.i;
+    bits.floatValue = value;
+    return bits.intValue;
 }
 
 void NAVIGATOR::BuildQuad(NAV_QUAD_RECT rect, D3D_TLVERTEX *verts)
@@ -174,15 +174,15 @@ void NAVIGATOR::BuildQuadU(NAV_QUAD_RECT rect, NAV_QUAD_UV uv, D3D_TLVERTEX *ver
     float width = rect.right - rect.left;
     float du = uv.uRight - uv.uLeft;
     float clipFraction = (rect.left < clipX) ? (rect.right - clipX) / width : 1.0f;
-    float x0 = rect.right - clipFraction * width;
-    float u0 = uv.uRight - clipFraction * du;
-    verts[0].x = x0;
+    float clippedX = rect.right - clipFraction * width;
+    float clippedU = uv.uRight - clipFraction * du;
+    verts[0].x = clippedX;
     verts[0].y = rect.bottom;
-    verts[0].u = u0;
+    verts[0].u = clippedU;
     verts[0].v = uv.vBottom;
-    verts[1].x = x0;
+    verts[1].x = clippedX;
     verts[1].y = rect.top;
-    verts[1].u = u0;
+    verts[1].u = clippedU;
     verts[1].v = uv.vTop;
     verts[2].x = rect.right;
     verts[2].y = rect.bottom;
@@ -192,9 +192,9 @@ void NAVIGATOR::BuildQuadU(NAV_QUAD_RECT rect, NAV_QUAD_UV uv, D3D_TLVERTEX *ver
     verts[3].y = rect.bottom;
     verts[3].u = uv.uRight;
     verts[3].v = uv.vBottom;
-    verts[4].x = x0;
+    verts[4].x = clippedX;
     verts[4].y = rect.top;
-    verts[4].u = u0;
+    verts[4].u = clippedU;
     verts[4].v = uv.vTop;
     verts[5].x = rect.right;
     verts[5].y = rect.top;
@@ -215,15 +215,15 @@ void NAVIGATOR::BuildQuadU2(NAV_QUAD_RECT rect, NAV_QUAD_UV uv, D3D_TLVERTEX *ve
     float width = rect.left - rect.right;
     float du = uv.uRight - uv.uLeft;
     float clipFraction = (rect.left > clipX) ? (clipX - rect.right) / width : 1.0f;
-    float x0 = clipFraction * width + rect.right;
-    float u0 = uv.uRight - clipFraction * du;
-    verts[0].x = x0;
+    float clippedX = clipFraction * width + rect.right;
+    float clippedU = uv.uRight - clipFraction * du;
+    verts[0].x = clippedX;
     verts[0].y = rect.bottom;
-    verts[0].u = u0;
+    verts[0].u = clippedU;
     verts[0].v = uv.vBottom;
-    verts[1].x = x0;
+    verts[1].x = clippedX;
     verts[1].y = rect.top;
-    verts[1].u = u0;
+    verts[1].u = clippedU;
     verts[1].v = uv.vTop;
     verts[2].x = rect.right;
     verts[2].y = rect.bottom;
@@ -233,9 +233,9 @@ void NAVIGATOR::BuildQuadU2(NAV_QUAD_RECT rect, NAV_QUAD_UV uv, D3D_TLVERTEX *ve
     verts[3].y = rect.bottom;
     verts[3].u = uv.uRight;
     verts[3].v = uv.vBottom;
-    verts[4].x = x0;
+    verts[4].x = clippedX;
     verts[4].y = rect.top;
-    verts[4].u = u0;
+    verts[4].u = clippedU;
     verts[4].v = uv.vTop;
     verts[5].x = rect.right;
     verts[5].y = rect.top;
@@ -256,14 +256,14 @@ void NAVIGATOR::BuildQuadRot(NAV_QUAD_RECT rect, NAV_QUAD_UV uv, D3D_TLVERTEX *v
     float height = rect.top - rect.bottom;
     float dv = uv.vTop - uv.vBottom;
     float clipFraction = (rect.top > (float)clipY) ? ((float)clipY - rect.bottom) / height : 1.0f;
-    float y0 = clipFraction * height + rect.bottom;
+    float clippedY = clipFraction * height + rect.bottom;
     float clippedV = clipFraction * dv + uv.vBottom;
     verts[0].x = rect.left;
     verts[0].y = rect.bottom;
     verts[0].u = uv.uLeft;
     verts[0].v = uv.vBottom;
     verts[1].x = rect.left;
-    verts[1].y = y0;
+    verts[1].y = clippedY;
     verts[1].u = uv.uLeft;
     verts[1].v = clippedV;
     verts[2].x = rect.right;
@@ -275,11 +275,11 @@ void NAVIGATOR::BuildQuadRot(NAV_QUAD_RECT rect, NAV_QUAD_UV uv, D3D_TLVERTEX *v
     verts[3].u = uv.uRight;
     verts[3].v = uv.vBottom;
     verts[4].x = rect.left;
-    verts[4].y = y0;
+    verts[4].y = clippedY;
     verts[4].u = uv.uLeft;
     verts[4].v = clippedV;
     verts[5].x = rect.right;
-    verts[5].y = y0;
+    verts[5].y = clippedY;
     verts[5].u = uv.uRight;
     verts[5].v = clippedV;
 }

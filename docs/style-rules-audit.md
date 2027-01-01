@@ -1105,3 +1105,112 @@ TOWN `datacmp` 111 variables / 0 issues, `verexp` empty, `reccmp-vtable`
 `git diff --check` clean, final scan
 `%TEMP%\opencode\style-audit-after-town.json` (TOWN candidate 4, all
 documented above; total candidate 887).
+
+### 8.10. NAVIGATOR (L-NAVIGATOR)
+
+The L-NAVIGATOR batch audited every NAVIGATOR candidate from the fresh module
+scan (56 candidates: r3 12, r5 4, r6 23, r7 7, r8 10; before summary
+candidate=887). 47 candidates were fixed and 9 remain as explicitly documented
+exceptions below (scanner keeps them `candidate`; no blanket suppression was
+added). Fixed categories: rule 3 12 (cast chains replaced by existing typed
+`TruncToDword`/`TruncToFloat`/`TruncToDouble` helpers or intermediate typed
+locals), rule 5 2 (the `j_process.cpp` target-search goto/label rewritten with
+a `matched` flag and `break`), rule 6 19 (semantic local/union/field renames),
+rule 7 7 (typed triangle stride and named mip decimation factor), rule 8 7
+(six new decimal constants and the `CONTAINING_RECORD` RECT_F component
+stride).
+
+New NAVIGATOR constants (decimal UPPER_SNAKE, `NAVIGATOR.h`):
+`NAVIGATOR_TARGET_NAME_CAPACITY 64` for `NAV_TARGET_RECORD::name[0x40]`;
+`NAVIGATOR_ISLAND_TOWN_ENTRY_REST_BYTES 720` for
+`NAV_ISLAND_TOWN_ENTRY::m_rest[0x2D0]` (record stays 0x314 bytes);
+`NAVIGATOR_MAP_SCRATCH_BYTES 16384` for `m_mapScratch[0x4000]`;
+`NAVIGATOR_RECT_COMPONENT_COUNT 4` for the RECT_F float stride in
+`NAVIGATOR::Init` (`chargeRight + i * NAVIGATOR_RECT_COMPONENT_COUNT` inside
+`CONTAINING_RECORD`, preserving the reference `right` anchor and 1.0 match);
+`NAVIGATOR_TRIANGLE_VERTEX_COUNT 3` for `m_compassA/B[i * 3]` in
+`NAVIGATOR::Realize`; and `NAVIGATOR_MIP_DECIMATE_FACTOR 2` for the mip-chain
+decimation/stride arithmetic in `NAVIGATOR::BuildMapData` (`width /= 2`,
+`height /= 2`, `srcBot[col * 2]`, `top += 2`, and `4 * w` written as
+`width * NAVIGATOR_MIP_DECIMATE_FACTOR * NAVIGATOR_MIP_DECIMATE_FACTOR`, with
+the fourth factor for `srcOff`). Layout, types and generated code are
+unchanged for all six.
+
+Rule 3 fixes (all nested cast chains removed, identical codegen):
+`e_entity.cpp:1096-1097` `textWidth` uses intermediate
+`float measuredWidth = (float)m_api->MeasureCurrentText(buffer);` followed by
+`textWidth = (int)measuredWidth;`; `e_entity.cpp:1100`
+`DrawCurrentPageText(TruncToDword(drawX), TruncToDword(drawY), buffer)`;
+`e_entity.cpp:1223-1233` `speedWidthValue`/`speedYValue`/`windWidthValue`/
+`windYValue` intermediate typed floats followed by single int casts;
+`h_mapui.cpp:1113-1114` `pos.x`/`pos.z` grid snap uses
+`TruncToFloat(pos.x / g_gridStep) * g_gridStep` and the same for `pos.z`;
+`h_mapui.cpp:1156,1158,1179,1181` angle normalization uses the existing
+`TruncToDouble(...)` helper (already used by `NavNormalizeAngle` and
+`UpdateCompass`) instead of `(double)(int)(...)`. A first trial using
+`FloatToInt((float)MeasureCurrentText(...))` changed VC6 scheduling and
+dropped `NAVIGATOR::Realize` 0.938034 -> 0.880470; intermediate typed locals
+restore the reference `fild; __ftol; mov` sequence and all rows stay equal to
+baseline.
+
+Rule 5 fix: `j_process.cpp:296-308` replaces `goto target_found`/`target_found:`
+with a `bool matched = false;` loop plus `break;` and `if (!matched) found = -1;`.
+This matches the reference single loop-exit branch at
+`ref/rea/ida/NAVIGATOR/asm/100037E0.asm` (`0x1000441f-0x10004431`); a plain
+`found == targetCount` break form introduced an extra post-loop compare and
+dropped `NAVIGATOR::ProcessMessage(LPBYTE)` 0.951103 -> 0.941634 in a trial.
+
+Rule 6 fixes: `e_entity.cpp` `y1/y2/y3` -> `damageBottom0/1/2` (`:286,296,306`),
+`u/v` -> `chargeU/chargeV` (`:372,377`), `y0/y1` -> `panelBottom/panelTop`
+(`:1076,1077`); `g_helpers.cpp` bit-pun union `f/i` -> `floatValue/intValue`
+(`:84-85`), `x0/u0` -> `clippedX/clippedU` in `BuildQuadU` (`:177-178`) and
+`BuildQuadU2` (`:218-219`), `y0` -> `clippedY` in `BuildQuadRot` (`:259`);
+`h_mapui.cpp` `w` -> `width` (`:343`), `x0` -> `currentMapX` (`:605`),
+`y1` -> `shipMapY` (`:609`); `h_mapui_reducemip.cpp` `r/g/b` ->
+`red/green/blue` (`:21-23`). Names only; declaration order, layout and codegen
+are unchanged.
+
+Rule 7 fixes: `e_entity.cpp:1191,1203` compass triangle stride uses
+`NAVIGATOR_TRIANGLE_VERTEX_COUNT`; `h_mapui.cpp:350-388` mip-chain steps use
+`NAVIGATOR_MIP_DECIMATE_FACTOR` (the reference `top` pointer cursor and row
+pointer updates in `BuildMapData` are preserved; the earlier Batch H6
+indexing rewrite that regressed 0.950783 -> 0.793757 is not reintroduced).
+`e_entity.cpp:338` replaces `sizeof(RECT_F) / sizeof(*chargeRight)` with
+`NAVIGATOR_RECT_COMPONENT_COUNT` inside the unchanged `CONTAINING_RECORD`
+anchor (the exact 1.0 `NAVIGATOR::Init` row and codegen stay identical).
+
+Documented NAVIGATOR exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Flexible-tail layout member: `NAVIGATOR.h:141` `NAV_ISLAND_TOWN_ENTRY m_entries[1];` in `NAV_ISLAND_TOWN_LIST` | 8 | Classic trailing `[1]` placeholder after `int m_count`; reference `NAVIGATOR::ProcessMessage(LPBYTE)` (`ref/rea/ida/NAVIGATOR/asm/100037E0.asm`, `0x10004506-0x1000453f`) reads the `[edi]` count, starts entries at `lea ebx,[edi+4]` (`0x1000450e`), walks 0x314-byte records (`add ebx, 314h`, `0x10004528`) and indexes the matched entry with `lea ecx,[esi+esi*2]; shl ecx,4; add ecx,esi; lea edx,[esi+ecx*4]` (`0x10004534-0x1000453c`). Entry size is 64 + 4 + 720 = 788 = 0x314 bytes; a capacity constant would change the trailing-flexible layout contract. Same class as §8.1 `MESSAGE_*::text[1]`, §8.5 `STATUS_TAVERN_LIST::m_entries[1]` and §8.9 `TWN_REGION_TABLE::entries[1]`. |
+| Conventional UV-rectangle coordinate fields: `NAVIGATOR.h:178-181` `NAV_UV_RECT::u0`, `v0`, `u1`, `v1` | 6 | Conventional UV corner names in the fixed 16-byte `NAV_UV_RECT` unioned with `NAV_PANEL_BAR`/`NAV_CHARGE_BAR` anonymous `m_u0/m_v0/m_u1/m_v1` views (`NAVIGATOR.h:178-213`); the struct is block-copied (`e_entity.cpp:363` `m_uv`) and fields are not read individually, so no reference name or orientation is provable; same convention as §8.1 UV vertex fields and §8.3 `texU0/texV0/texU1/texV1`. |
+| Flexible-tail message string payload: `NAVIGATOR.h:332` `char m_name[1];` in `NAV_MSG_AMMO` | 8 | Message payload is a trailing NUL-terminated string after `dword m_reserved`; reference `ProcessMessage(LPBYTE)` case 2028 (`ref/rea/ida/NAVIGATOR/asm/100037E0.asm`, `0x1000466a-0x10004670`) does `add eax,4; push eax; call sub_100072D0` (`NAVIGATOR::SelectAmmo`) directly on the variable-length payload. Same class as §8.1 `MESSAGE_PAYLOAD_STRING::text[1]`; replacing `[1]` with a capacity would break the message layout contract. |
+| Flexible-tail event payload: `NAVIGATOR.h:380` `dword m_payload[1];` in `NAV_EVENT_PACKET` | 8 | `NAV_EVENT_PACKET` views a variable-length `Send_Event_For_Reply` event packet; reference `NAVIGATOR::SendTargetEvent` (`ref/rea/ida/NAVIGATOR/asm/10008780.asm`, `0x100087b6-0x100087e5`) copies `header.id` bytes from the packet (`mov ecx,[edx]; ... rep movsd; ... rep movsb`) into a local event buffer. `m_payload[1]` is the classic trailing flexible payload placeholder, same class as §8.1 `MESSAGE_*` flexible tails. |
+| Shared second-pass goto/label: `d_map.cpp:689` `goto second_pass;` and `d_map.cpp:708` `second_pass:` in `NAVIGATOR_MAP::FindPath3` | 5 | Reference `ref/rea/ida/NAVIGATOR/asm/1000C3B0.asm` shares the second-pass head between the temp-full overflow path (`0x1000C478` `jge loc_1000C60E`; `0x1000C60E-0x1000C61A` sets `firstFound = 0` and `jmp loc_1000C51C`) and the normal first-pass copy path (`0x1000C4AE-0x1000C4F9`, then fall-through to `0x1000C51C`). A structured `if (firstFound)`/break rewrite tested in this batch added a post-loop branch and dropped `NAVIGATOR_MAP::FindPath3` 0.695205 -> 0.617241; reference jump structure preserved. |
+
+`NAVIGATOR.h` is included externally only by `PLANE/PLANE.h:17`; `PLANE.h`
+is included only by `PLANE/a_base.cpp`, `b_data_early.cpp` and `c_plane.cpp`
+(verified across `sd1_source/`). Both `NAVIGATOR` (RTM, `$env:SD1_TC='rtm'`)
+and `PLANE` were rebuilt; no `COMMON_H` or other module changes were made.
+No new original-engine bug was identified by these style-only changes, no
+source comments were added, and scanner/tests were not changed. Verification:
+NAVIGATOR accepted+analysis rebuilt with `pwsh 7`; NAVIGATOR
+`build_debug_vc6.py --target NAVIGATOR --skip-build` parity `.text 0x12520`
+bytes on both sides; PLANE rebuilt normally and parity `.text 0x8294` bytes;
+`update_html.py --include-exact NAVIGATOR PLANE` regenerated
+`NAVIGATOR.html`, `NAVIGATOR_full.html`, `NAVIGATOR.json`,
+`NAVIGATOR_full.json`, `PLANE.html`, `PLANE_full.html`, `PLANE.json`,
+`PLANE_full.json` and `index.html`; all 210 canonical target JSON reports
+match `baseline-style-audit` semantically (0 row/matching/diff differences
+ignoring timestamp/source; only NAVIGATOR source snippets changed in this
+batch, plus the pre-existing earlier-batch source-snippet differences; all
+103 NAVIGATOR nolib rows and all 47 PLANE nolib rows equal baseline);
+NAVIGATOR 97/97 implemented, Accuracy/Progress 96.346148% (reported 96.35%),
+PLANE 43/43 100.00%, overall 4632/4632, Implemented 100.000000%,
+Accuracy/Progress 99.361729%; NAVIGATOR `datacmp` 22 variables / 0 issues,
+PLANE `datacmp` 2 variables / 0 issues; `verexp` empty for both;
+`annotations_lint --strict` clean; pytest 177 passed; `git diff --check`
+clean; EOL C/C++ CRLF, docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-navigator.json` (NAVIGATOR candidate 9,
+likely_exempt 140, approved_exception 0; total candidate 840).

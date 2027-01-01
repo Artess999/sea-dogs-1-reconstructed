@@ -2478,3 +2478,49 @@ Reccmp --nolib: Accuracy **96.35%**, Progress **96.35%**, Implemented **97/97**;
 
 - Touched files: `NAVIGATOR.h`, `d_map.cpp`, `e_entity.cpp`, `g_helpers.cpp`, `h_mapui.cpp`, `i_clock.cpp`, `j_process.cpp`.
 - `NAVIGATOR_POINT_CAPACITY = 0x800` names `m_temp`/`m_path`; `h_mapui.cpp` names the 0x800 event buffer and keeps the `sizeof(MESSAGE)` subtraction. J1/J2 loops use `sizeof` for command rows, panel/charge bars, damage levels, children and ship slots.
+
+## Style-rule audit (NAVIGATOR)
+
+- Tree state: branch `main`, HEAD `dc419339`; only NAVIGATOR sources,
+  `notes/navigator.md` and `docs/style-rules-audit.md` changed for this batch.
+- Scanner: `python tools\recon\style_rules_scan.py --module NAVIGATOR --include-exempt --json %TEMP%\opencode\style-audit-nav-trial.json` (full before/after snapshots in `%TEMP%\opencode\style-audit-before-navigator.json` and `%TEMP%\opencode\style-audit-after-navigator.json`).
+- Summary: before candidate=56, likely_exempt=141, approved_exception=0 (rules 3=12, 5=4, 6=23, 7=7, 8=10); after candidate=9, likely_exempt=140, approved_exception=0 (rules 5=2, 6=4, 8=3). Total candidate overall 887 -> 840.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 0 | 0 | none | - |
+| 2 dummy/volatile | 0 | 0 | none | - |
+| 3 cast chains | 12 | 12 | fixed: 6 in `e_entity.cpp` (`1096,1099,1222,1224,1226,1228`) and 6 in `h_mapui.cpp` (`1113,1114,1156,1158,1179,1181`) replaced by intermediate typed locals or existing `TruncToDword`/`TruncToFloat`/`TruncToDouble` helpers | 0 row diffs vs baseline; `d_types.h` helpers; trial `FloatToInt` regressed Realize 0.938034 -> 0.880470, intermediate locals restore baseline |
+| 4 asm/intrinsics | 0 | 0 | none | - |
+| 5 goto/label | 4 | 4 | fixed 2: `j_process.cpp:299,302` target-search goto/label -> `matched` flag/`break` (`:296-308`); exception 2: `d_map.cpp:689,708` `goto second_pass`/`second_pass:` in `FindPath3` | `ref/rea/ida/NAVIGATOR/asm/100037E0.asm` `0x1000441f-0x10004431` matches `matched` form (plain break trial 0.951103 -> 0.941634); `1000C3B0.asm` `0x1000C478`, `0x1000C60E-0x1000C61A`, `0x1000C51C` shared second-pass head; structured rewrite trial 0.695205 -> 0.617241 |
+| 6 names | 23 | 23 | fixed 19: `e_entity.cpp` `damageBottom0/1/2`, `chargeU/chargeV`, `panelBottom/panelTop`; `g_helpers.cpp` `floatValue/intValue`, `clippedX/clippedU` (2 functions), `clippedY`; `h_mapui.cpp` `width`, `currentMapX`, `shipMapY`; `h_mapui_reducemip.cpp` `red/green/blue`; exception 4: `NAVIGATOR.h:178-181` `NAV_UV_RECT::u0/v0/u1/v1` | declaration order/layout/codegen unchanged; 0 row diffs; UV exception rows below |
+| 7 byte-walking | 7 | 7 | fixed: `e_entity.cpp:1191,1203` compass triangle stride `NAVIGATOR_TRIANGLE_VERTEX_COUNT`; `h_mapui.cpp:350-388` mip decimation steps `NAVIGATOR_MIP_DECIMATE_FACTOR`; `e_entity.cpp:338` RECT_F component stride `NAVIGATOR_RECT_COMPONENT_COUNT` inside unchanged `CONTAINING_RECORD` anchor | 0 row diffs; `notes/navigator.md` Batch H6 `BuildMapData` pointer-cursor residue kept (`top` remains the cursor, only literals named) |
+| 8 magic/capacity | 10 | 10 | fixed 7: `NAVIGATOR.h` `NAVIGATOR_ISLAND_TOWN_ENTRY_REST_BYTES 720`, `NAVIGATOR_TARGET_NAME_CAPACITY 64`, `NAVIGATOR_MAP_SCRATCH_BYTES 16384`, plus `NAVIGATOR_RECT_COMPONENT_COUNT 4`, `NAVIGATOR_TRIANGLE_VERTEX_COUNT 3`, `NAVIGATOR_MIP_DECIMATE_FACTOR 2`; exception 3: `NAVIGATOR.h:141` `m_entries[1]`, `:332` `m_name[1]`, `:380` `m_payload[1]` | layout/size unchanged; flexible-tail references below |
+
+- New NAVIGATOR constants (all decimal UPPER_SNAKE in `NAVIGATOR.h`): `NAVIGATOR_TARGET_NAME_CAPACITY 64` (`:85`, `NAV_TARGET_RECORD::name[64]`), `NAVIGATOR_ISLAND_TOWN_ENTRY_REST_BYTES 720` (`:94`, `NAV_ISLAND_TOWN_ENTRY::m_rest[720]`, record 0x314 bytes), `NAVIGATOR_MAP_SCRATCH_BYTES 16384` (`:98`, `m_mapScratch[16384]`), `NAVIGATOR_RECT_COMPONENT_COUNT 4` (`:99`, RECT_F float stride at `e_entity.cpp:338`), `NAVIGATOR_TRIANGLE_VERTEX_COUNT 3` (`:100`, compass triangle stride at `e_entity.cpp:1191,1203`), `NAVIGATOR_MIP_DECIMATE_FACTOR 2` (`:101`, mip-chain decimation/stride arithmetic at `h_mapui.cpp:350-388`).
+- Rule 3 fixes:
+  - `e_entity.cpp:1096-1097` `float measuredWidth = (float)m_api->MeasureCurrentText(buffer); textWidth = (int)measuredWidth;`; `:1100` `DrawCurrentPageText(TruncToDword(drawX), TruncToDword(drawY), buffer)`.
+  - `e_entity.cpp:1223-1233` `speedWidthValue`/`speedYValue`/`windWidthValue`/`windYValue` typed float intermediates then single int casts.
+  - `h_mapui.cpp:1113-1114` `pos.x`/`pos.z` snap `TruncToFloat(...) * g_gridStep`; `:1156,1158,1179,1181` angle wrap `TruncToDouble(...)` matching existing `NavNormalizeAngle`/`UpdateCompass` usage.
+  - `FloatToInt((float)MeasureCurrentText(...))` trial produced a different VC6 schedule and dropped `NAVIGATOR::Realize` 0.938034 -> 0.880470; intermediate typed locals keep the reference `fild; __ftol; mov` sequence and all rows identical.
+- Rule 5 fix: `j_process.cpp:296-308` `bool matched = false;` loop with `break` and `if (!matched) found = -1;`; reference `100037E0.asm` `0x1000441f-0x10004431` has the single loop-exit branch and `or ecx,-1` fall-through, while a plain `found == targetCount` break trial added a post-loop compare (ProcessMessage 0.951103 -> 0.941634).
+- Rule 6 fixes: `damageBottom0/1/2` (`e_entity.cpp:286,296,306`), `chargeU/chargeV` (`:372,377`), `panelBottom/panelTop` (`:1076,1077`); union `floatValue/intValue` (`g_helpers.cpp:84-85`), `clippedX/clippedU` (`g_helpers.cpp:177-178,218-219`), `clippedY` (`:259`); `width`/`currentMapX`/`shipMapY` (`h_mapui.cpp:343,605,609`); `red/green/blue` (`h_mapui_reducemip.cpp:21-23`).
+- Rule 7/8 fixes: mip arithmetic uses `width * NAVIGATOR_MIP_DECIMATE_FACTOR * NAVIGATOR_MIP_DECIMATE_FACTOR` for the two-source-row (`4*w`) advance and adds `* height` for `srcOff`; all compiled immediates and rows are identical to baseline.
+- Retained exceptions (with justification and AGENTS/notes/ref link):
+  - Rule 8: `NAVIGATOR.h:141` `NAV_ISLAND_TOWN_LIST::m_entries[1]` is a trailing flexible member after `int m_count`; `ref/rea/ida/NAVIGATOR/asm/100037E0.asm` `0x10004506-0x1000453f` reads `[edi]`, starts entries at `lea ebx,[edi+4]`, advances `add ebx,314h`, and indexes `[esi+esi*2]`/`shl 4`/`add esi`/`lea edx,[esi+ecx*4]`. Entry size 64 + 4 + 720 = 788 = 0x314; same class as §8.1/§8.5/§8.9 flexible tails.
+  - Rule 6: `NAVIGATOR.h:178-181` `NAV_UV_RECT::u0`, `v0`, `u1`, `v1` are conventional UV corner fields in the 16-byte union with the `m_u0/m_v0/m_u1/m_v1` views (`NAV_PANEL_BAR`/`NAV_CHARGE_BAR`), block-copied at `e_entity.cpp:363` and never read individually; same class as §8.1 UV fields and §8.3 `texU0/texV0/texU1/texV1`.
+  - Rule 8: `NAVIGATOR.h:332` `NAV_MSG_AMMO::m_name[1]` is a trailing message string payload; `100037E0.asm` case 2028 `0x1000466a-0x10004670` does `add eax,4; push eax; call sub_100072D0` (`SelectAmmo`) on the payload; same as §8.1 message flexible tails.
+  - Rule 8: `NAVIGATOR.h:380` `NAV_EVENT_PACKET::m_payload[1]` is the trailing variable-length event payload; `ref/rea/ida/NAVIGATOR/asm/10008780.asm` `0x100087b6-0x100087e5` copies `header.id` bytes from the packet (`rep movsd`/`rep movsb`) into the local event buffer; same as §8.1 flexible tails.
+  - Rule 5: `d_map.cpp:689` `goto second_pass;` and `:708` `second_pass:` in `NAVIGATOR_MAP::FindPath3`; reference `ref/rea/ida/NAVIGATOR/asm/1000C3B0.asm` shares the second-pass head (`0x1000C478` `jge loc_1000C60E`; `0x1000C60E-0x1000C61A` sets `firstFound=0` and jumps to `0x1000C51C`, also reached after the normal copy at `0x1000C4AE-0x1000C4F9`). Structured rewrite trial dropped 0.695205 -> 0.617241.
+- Original-engine bug references (`docs/original-engine-bugs.md`): existing NAVIGATOR entries preserved; no new original-engine bug identified by this style-only batch.
+- GOG patches (`docs/gog-binary-patches.md`): unchanged.
+- Cross-module checks: `NAVIGATOR.h` is included directly only by `PLANE/PLANE.h:17` (itself included only by `PLANE/a_base.cpp`, `b_data_early.cpp`, `c_plane.cpp`), verified across `sd1_source/`; no COMMON_H or other module changes. Both NAVIGATOR and PLANE were rebuilt and measured; PLANE has 0 row/matching/recomp diffs vs baseline.
+- Mandatory checks after edits:
+  - build.ps1: NAVIGATOR accepted+analysis RTM built with `pwsh 7` (`SD1_TC=rtm`); PLANE rebuilt normally with `pwsh 7`.
+  - build_debug_vc6.py: `--target NAVIGATOR --skip-build` parity `.text 0x12520` bytes on both sides; `--target PLANE --skip-build` parity `.text 0x8294` bytes on both sides.
+  - reccmp --nolib: NAVIGATOR 97/97 implemented, Accuracy/Progress 96.346148% (reported 96.35%), 103 rows; PLANE 43/43, 100.00%, 47 rows; all rows equal baseline (0 row/matching/recomp diffs); overall 4632/4632, 99.361729%.
+  - update_html.py --include-exact NAVIGATOR PLANE: regenerated both reports and `index.html`; all 210 canonical target JSON reports match `baseline-style-audit` semantically (0 row/matching/diff differences ignoring timestamp/source; PLANE raw equal ignoring timestamp; only NAVIGATOR source snippets updated by this batch).
+  - datacmp: NAVIGATOR 22 variables / 0 issues; PLANE 2 variables / 0 issues. verexp: empty for both.
+  - annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL: C/C++ CRLF, docs/notes LF.
+  - scanner after: `%TEMP%\opencode\style-audit-after-navigator.json` NAVIGATOR candidate=9 (all documented above), likely_exempt=140, approved_exception=0; total candidate=840.
+- Open questions/residues: only the documented exceptions remain (three flexible-tail layout/message/event members, four conventional UV-rect coordinate fields, and the shared `FindPath3` second-pass goto/label); no open questions.

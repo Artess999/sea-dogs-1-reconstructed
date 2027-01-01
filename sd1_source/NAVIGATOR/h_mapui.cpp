@@ -340,31 +340,31 @@ int NAVIGATOR::BuildMapData()
 
     ReduceMip(mem);
 
-    int w = hdr.width;
+    int width = hdr.width;
     int height = hdr.height;
     int dstOff = 0;
     int srcOff = 0;
     for (i = 0; i < hdr.levels - 1; ++i)
     {
-        dstOff += w * height;
-        w /= 2;
-        height /= 2;
+        dstOff += width * height;
+        width /= NAVIGATOR_MIP_DECIMATE_FACTOR;
+        height /= NAVIGATOR_MIP_DECIMATE_FACTOR;
         if (height > 0)
         {
             unsigned short *dest = mem + dstOff;
             unsigned short *srcTop = mem + srcOff;
-            unsigned short *srcBot = mem + srcOff + 2 * w;
+            unsigned short *srcBot = mem + srcOff + width * NAVIGATOR_MIP_DECIMATE_FACTOR;
             for (int row = 0; row < height; ++row)
             {
-                if (w > 0)
+                if (width > 0)
                 {
                     unsigned short *top = srcTop;
-                    for (int col = 0; col < w; ++col)
+                    for (int col = 0; col < width; ++col)
                     {
                         int topLeft = top[0];
                         int topRight = top[1];
-                        int bottomLeft = srcBot[col * 2];
-                        int bottomRight = srcBot[col * 2 + 1];
+                        int bottomLeft = srcBot[col * NAVIGATOR_MIP_DECIMATE_FACTOR];
+                        int bottomRight = srcBot[col * NAVIGATOR_MIP_DECIMATE_FACTOR + 1];
                         dest[col] = (unsigned short)(((((topLeft & 0x7E0) + (topRight & 0x7E0) + (bottomLeft & 0x7E0)
                                                         + (bottomRight & 0x7E0))
                                                        >> 2)
@@ -377,15 +377,15 @@ int NAVIGATOR::BuildMapData()
                                                           + (bottomRight & 0x1F))
                                                          >> 2)
                                                         & 0x1F));
-                        top += 2;
+                        top += NAVIGATOR_MIP_DECIMATE_FACTOR;
                     }
                 }
-                srcBot += 4 * w;
-                dest += w;
-                srcTop += 4 * w;
+                srcBot += width * NAVIGATOR_MIP_DECIMATE_FACTOR * NAVIGATOR_MIP_DECIMATE_FACTOR;
+                dest += width;
+                srcTop += width * NAVIGATOR_MIP_DECIMATE_FACTOR * NAVIGATOR_MIP_DECIMATE_FACTOR;
             }
         }
-        srcOff += 4 * w * height;
+        srcOff += width * NAVIGATOR_MIP_DECIMATE_FACTOR * NAVIGATOR_MIP_DECIMATE_FACTOR * height;
     }
 
     DWORD written;
@@ -602,12 +602,12 @@ void NAVIGATOR::UpdateTargets(int delta)
                     }
                     else
                     {
-                        int x0 = (int)(cur->m_matrix.m[12] / m_map.m_worldToMapScale);
+                        int currentMapX = (int)(cur->m_matrix.m[12] / m_map.m_worldToMapScale);
                         int out[5];
                         out[4] = (int)(cur->m_matrix.m[14] / m_map.m_worldToMapScale);
                         out[1] = (int)(ship->m_matrix.m[12] / m_map.m_worldToMapScale);
-                        int y1 = (int)(ship->m_matrix.m[14] / m_map.m_worldToMapScale);
-                        if (!m_map.CheckPoint(x0, out[4], out[1], y1, 32, 24, out))
+                        int shipMapY = (int)(ship->m_matrix.m[14] / m_map.m_worldToMapScale);
+                        if (!m_map.CheckPoint(currentMapX, out[4], out[1], shipMapY, 32, 24, out))
                         {
                             if (m_map.m_targets[i].m_highlightEnabled)
                                 m_api->SetChainField((dword)m_map.m_targets[i].id, 2, -4097, 2);
@@ -1110,8 +1110,8 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                 pos.z = (float)(sin((double)params.m_angle) * dist);
             }
         }
-        pos.x = (float)(int)(pos.x / g_gridStep) * g_gridStep;
-        pos.z = (float)(int)(pos.z / g_gridStep) * g_gridStep;
+        pos.x = TruncToFloat(pos.x / g_gridStep) * g_gridStep;
+        pos.z = TruncToFloat(pos.z / g_gridStep) * g_gridStep;
 
         SHIP *cur = (SHIP *)m_api->GetEntity((dword)m_map.m_currentId);
         if (cur)
@@ -1153,9 +1153,9 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                 }
                 float normalized = angle - 3.141592653589793;
                 if (normalized >= 6.283185307179586)
-                    normalized -= (double)(int)(2 * (__int64)(normalized * 0.15915494309189535)) * 3.141592653589793;
+                    normalized -= TruncToDouble(2 * (__int64)(normalized * 0.15915494309189535)) * 3.141592653589793;
                 if (normalized < 0.0f)
-                    normalized = (double)(int)(-2 * (__int64)(normalized * 0.15915494309189535)) * 3.141592653589793
+                    normalized = TruncToDouble(-2 * (__int64)(normalized * 0.15915494309189535)) * 3.141592653589793
                                  + normalized + 6.283185307179586;
                 shipHeading = (float)normalized;
             }
@@ -1176,9 +1176,9 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                 }
                 float normalized = angle - 3.141592653589793;
                 if (normalized >= 6.283185307179586)
-                    normalized -= (double)(int)(2 * (__int64)(normalized * 0.15915494309189535)) * 3.141592653589793;
+                    normalized -= TruncToDouble(2 * (__int64)(normalized * 0.15915494309189535)) * 3.141592653589793;
                 if (normalized < 0.0f)
-                    normalized = (double)(int)(-2 * (__int64)(normalized * 0.15915494309189535)) * 3.141592653589793
+                    normalized = TruncToDouble(-2 * (__int64)(normalized * 0.15915494309189535)) * 3.141592653589793
                                  + normalized + 6.283185307179586;
                 shipHeading = (float)(normalized + 3.141592653589793);
             }
