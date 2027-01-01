@@ -504,11 +504,11 @@ void SHIP::Move(float ftime)
                                 if (((otherFuture - m_state.m_pos) | ownFwd) >= 0.0f)
                                 {
                                     CVECTOR ownAxis = CVECTOR(m_matrix.m00, m_matrix.m01, m_matrix.m02);
-                                    CVECTOR norm1 = !(otherFuture - m_state.m_pos);
-                                    float row0Dot = norm1 | ownAxis;
+                                    CVECTOR toOtherNormal = !(otherFuture - m_state.m_pos);
+                                    float row0Dot = toOtherNormal | ownAxis;
 
-                                    CVECTOR norm2 = !(otherFuture - m_state.m_pos);
-                                    float row2Dot = norm2 | ownFwd;
+                                    CVECTOR headingDirection = !(otherFuture - m_state.m_pos);
+                                    float row2Dot = headingDirection | ownFwd;
 
                                     if (row0Dot < 0.0f)
                                         m_state.m_steer += row2Dot / gap;
@@ -517,10 +517,10 @@ void SHIP::Move(float ftime)
                                 }
                             }
 
-                            CVECTOR norm3 = !(otherFuture - m_state.m_pos);
+                            CVECTOR interceptNormal = !(otherFuture - m_state.m_pos);
                             float otherStateDist = (float)sqrt(~(other->m_state.m_pos - m_state.m_pos));
-                            float steerFwdDot = norm3 | ownFwd;
-                            float steerAxisDot = norm3 | CVECTOR(m_matrix.m00, m_matrix.m01, m_matrix.m02);
+                            float steerFwdDot = interceptNormal | ownFwd;
+                            float steerAxisDot = interceptNormal | CVECTOR(m_matrix.m00, m_matrix.m01, m_matrix.m02);
 
                             if (steerFwdDot >= 0.0f)
                             {

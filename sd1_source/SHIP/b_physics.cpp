@@ -25,9 +25,9 @@ static inline CVECTOR ShipUnitVector(const CVECTOR *vec)
     return unitVector;
 }
 
-static inline CVECTOR ShipNormalize(const CVECTOR &v)
+static inline CVECTOR ShipNormalize(const CVECTOR &vec)
 {
-    return !v;
+    return !vec;
 }
 
 int SHIP::Update(SHIP_STATE *state, CVECTOR *wind, float dtime)

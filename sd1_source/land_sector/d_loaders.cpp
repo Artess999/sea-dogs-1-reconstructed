@@ -41,9 +41,9 @@ int LAND_SECTOR::Check_dlg(float x, float z, float ay)
         }
         return -1;
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)errorValue);
         ((LOG *)g_logger)->AppendTrace((void *)g_funcCheckDlg);
         throw 0;
     }
@@ -91,9 +91,9 @@ int LAND_SECTOR::Check_exit(float x, float z, float ay, int mode)
         }
         return -1;
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)errorValue);
         ((LOG *)g_logger)->AppendTrace((void *)g_funcCheckExit);
         throw 0;
     }
@@ -130,9 +130,9 @@ void LAND_SECTOR::setfantom()
             }
         }
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)errorValue);
         ((LOG *)g_logger)->AppendTrace((void *)g_funcSetFantom);
         throw 0;
     }
@@ -262,9 +262,9 @@ int LAND_SECTOR::setzombie(long entity_id1, PLAYER *pl_ptr)
         }
         return entityId;
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)errorValue);
         ((LOG *)g_logger)->AppendTrace((void *)g_funcSetZombie);
         throw 0;
     }
@@ -374,9 +374,9 @@ int LAND_SECTOR::LoadLocation()
         m_api->Send_Message(MSG_CAM_TWN_SET_CONTEXT, m_view.m_entityA, 0, "l", m_activeModelId);
         return 1;
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)errorValue);
         ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadLocation);
         throw 0;
     }
@@ -437,9 +437,9 @@ void LAND_SECTOR::loadpoint(FILE *f_id, int i)
         m_locations[i].sizeZ = (float)(atof(token) + 0.07f);
         fscanf(f_id, "%s", m_locations[i].name);
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)errorValue);
         ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadPoint);
         throw 0;
     }
@@ -575,9 +575,9 @@ int LAND_SECTOR::LoadLocatinFile(char *name)
         LoadLocSound(m_locationTypeName);
         return 0;
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)errorValue);
         ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadLocFile);
         throw 0;
     }
@@ -616,9 +616,9 @@ void LAND_SECTOR::LoadLocSound(char *filename)
         fscanf(fileHandle, "%s", m_sound.soundNameL);
         fclose(fileHandle);
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)errorValue);
         ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadLocSound);
         throw 0;
     }
@@ -666,9 +666,9 @@ int LAND_SECTOR::CheckModelType(char *name)
         idfInfo.Close();
         return modelClass;
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)errorValue);
         ((LOG *)g_logger)->AppendTrace((void *)g_funcCheckModelType);
         throw 0;
     }
@@ -704,9 +704,9 @@ void LAND_SECTOR::LoadGoodsWeight()
         }
         idf.Close();
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)errorValue);
         ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadGoodsWeight);
         throw 0;
     }
@@ -738,9 +738,9 @@ long LAND_SECTOR::CalculateVirtualWeight(PLAYER *p)
         }
         return totalWeight;
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)errorValue);
         ((LOG *)g_logger)->AppendTrace((void *)g_funcCalcVirtualWeight);
         throw 0;
     }

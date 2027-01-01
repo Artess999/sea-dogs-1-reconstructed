@@ -737,3 +737,36 @@ Reccmp --nolib: Accuracy **98.54%**, Progress **98.54%**, Implemented **41/41**;
 
 - Changed source files: `a_path.cpp`, `b_idf.cpp`, `c_entity.cpp`, `d_loaders.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Style-rule audit (land_sector)
+
+- Tree state: branch `main`, HEAD `a46e64c0`; style-audit edits unstaged, index untouched.
+- Scanner before (`%TEMP%\opencode\style-audit-before-m1.json`): candidate=23, likely_exempt=62, approved_exception=0 (r1 1, r6 21, r7 1).
+- Scanner after (`%TEMP%\opencode\style-audit-after-m1.json`): candidate=4, likely_exempt=62, approved_exception=0 (r6 4, all documented exceptions).
+- Triaged: 19 fixed (r1 1, r6 17, r7 1), 4 retained exceptions.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 1 | 1 | fixed: `ExtractIniToken` returns `const char *` with plain `source + 1`/`source` | `a_path.cpp:81,94,110` |
+| 2 dummy/volatile | 0 | 0 | - | - |
+| 3 cast chains | 0 | 0 | - | - |
+| 4 asm/intrinsics | 0 | 0 | - | - |
+| 5 goto | 0 | 0 | - | - |
+| 6 names | 21 | 21 | fixed 17: `Realize` params `a/b` -> `delta/viewportCode` (`LAND_SECTOR.h:114`, `c_entity.cpp:346`); 15 `catch (int e)` -> `catch (int errorValue)` (`c_entity.cpp:95,333,358,590`; `d_loaders.cpp:44,94,133,265,377,440,578,619,669,707,741`) plus `int err = errorValue;`; exceptions 4: `f2` declaration/definition and `PLAYER *p` declaration/definition | name-hash bucket of `errorValue` = bucket of `e` (5), preserving `/Od` frame slots and baseline diffs; `e_ehnames.cpp:16` reference string `"long LAND_SECTOR::CalculateVirtualWeight(PLAYER *p)"` (`docs/strings/land_sector.json` record 14 at `0x1000e3c4`); `?f2@LAND_SECTOR@@UAEKK@Z` |
+| 7 byte-walking | 1 | 1 | fixed: same `ExtractIniToken` change | `a_path.cpp:81,94`; `ResolveIni` 100.00% |
+| 8 magic/capacity | 0 | 0 | - | - |
+
+- Retained exceptions (all documented in `docs/style-rules-audit.md` §8.14):
+  - `LAND_SECTOR.h:112`/`c_entity.cpp:109` `LAND_SECTOR::f2` virtual slot identity (§8.1).
+  - `LAND_SECTOR.h:128`/`d_loaders.cpp:720` `CalculateVirtualWeight(PLAYER *p)` real reference parameter name from `g_funcCalcVirtualWeight`.
+- New constants: none.
+- Original-engine bug references: none new.
+- GOG patches: none.
+- Cross-module checks: `LAND_SECTOR.h` changed (parameter names only, no layout/ABI change) and is included externally only by `zombi/d_ai.cpp`; no module includes `ZOMBI.h`; land_sector and zombi rebuilt and remeasured.
+- Mandatory checks:
+  - `build.ps1 -Target land_sector`: accepted+analysis OK (`pwsh 7`).
+  - `build_debug_vc6.py --target land_sector --skip-build`: `.text 0xc25a` on both sides.
+  - `build.ps1 -Target zombi` OK; `build_debug_vc6.py --target zombi --skip-build`: `.text 0xaa48` on both sides.
+  - reccmp --nolib: land_sector 41/41 implemented, Accuracy/Progress 98.535183% (reported 98.54%); zombi 42/42, 99.060962% (reported 99.06%); all report rows equal baseline (0 row/matching/diff/recomp differences).
+  - datacmp: land_sector 29 variables / 0 issues; zombi 2 variables / 0 issues; verexp: empty for both; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, notes LF.
+- Open questions/residues: none new; open land_sector rows unchanged.

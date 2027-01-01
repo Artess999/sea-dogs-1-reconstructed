@@ -111,7 +111,7 @@ public:
     virtual BOOL Init(void *_API);
     virtual dword f2(dword apiValue);
     virtual long Execute(dword DeltaTime);
-    virtual long Realize(dword a, long b);
+    virtual long Realize(dword delta, long viewportCode);
     virtual long ProcessMessage(dword iMsg, dword wParam, dword lParam);
     virtual long ProcessMessage(LPBYTE pData);
 

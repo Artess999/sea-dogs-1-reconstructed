@@ -236,7 +236,7 @@ long SHIP::Execute(dword delta)
                         (int)(repairValue * 9.99999985098839 + m_state.m_hullRepairFraction);
                     m_state.m_hullRepairFraction =
                         repairValue * 9.99999985098839 + m_state.m_hullRepairFraction
-                        - (double)(int)(repairValue * 9.99999985098839 + m_state.m_hullRepairFraction);
+                        - TruncToDouble((int)(repairValue * 9.99999985098839 + m_state.m_hullRepairFraction));
 
                     if (repairTarget->m_ship.m_hullCur >= repairTarget->m_ship.m_hullMax)
                     {
@@ -1036,13 +1036,13 @@ int SHIP::LoadDef()
         }
 
         if (rec->m_type == SHIP_DEF_TYPE_WAVE_OFFSET)
-            g_waveOffsetRaw = (int)rec->m_values[1].d;
+            g_waveOffsetRaw = (int)rec->m_values[1].dwordValue;
 
         if (rec->m_type == SHIP_DEF_TYPE_WATERTRAIL && m_watertrailHandle != -1)
         {
-            m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_watertrailHandle, m_id, "fff_fff", rec->m_values[0].f,
-                                rec->m_values[1].f, rec->m_values[2].f, rec->m_values[3].f, rec->m_values[4].f,
-                                rec->m_values[5].f);
+            m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_watertrailHandle, m_id, "fff_fff",
+                                rec->m_values[0].floatValue, rec->m_values[1].floatValue, rec->m_values[2].floatValue,
+                                rec->m_values[3].floatValue, rec->m_values[4].floatValue, rec->m_values[5].floatValue);
         }
 
         if (!typeName)
@@ -1056,12 +1056,12 @@ int SHIP::LoadDef()
 
         SHIP_DEF_VALUE linkPos[3];
         SHIP_DEF_VALUE linkAxis[3];
-        linkPos[0].f = rec->m_values[0].f;
-        linkPos[1].f = rec->m_values[1].f;
-        linkPos[2].f = rec->m_values[2].f;
-        linkAxis[0].f = rec->m_values[3].f;
-        linkAxis[1].f = rec->m_values[4].f;
-        linkAxis[2].f = rec->m_values[5].f;
+        linkPos[0].floatValue = rec->m_values[0].floatValue;
+        linkPos[1].floatValue = rec->m_values[1].floatValue;
+        linkPos[2].floatValue = rec->m_values[2].floatValue;
+        linkAxis[0].floatValue = rec->m_values[3].floatValue;
+        linkAxis[1].floatValue = rec->m_values[4].floatValue;
+        linkAxis[2].floatValue = rec->m_values[5].floatValue;
 
         if (records[defRecordIndex].m_type != SHIP_DEF_TYPE_CANNON)
         {
@@ -1097,7 +1097,8 @@ int SHIP::LoadDef()
             player->GetStat(1);
 
             m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_cannonId, m_id, "lsslff", rec->m_subtype, sizeof(linkPos),
-                                &linkPos[0].f, sizeof(linkAxis), &linkAxis[0].f, cannonType, 0.3f, 1.0f);
+                                &linkPos[0].floatValue, sizeof(linkAxis), &linkAxis[0].floatValue, cannonType, 0.3f,
+                                1.0f);
             memset(linkPos, 0, sizeof(linkPos));
             memset(linkAxis, 0, sizeof(linkAxis));
 
@@ -1112,12 +1113,12 @@ int SHIP::LoadDef()
         GAME_ENTITY *spawnedEntity = (GAME_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
         if (spawnedEntity)
         {
-            spawnedEntity->m_pos.x = linkPos[0].f;
-            spawnedEntity->m_pos.y = linkPos[1].f;
-            spawnedEntity->m_pos.z = linkPos[2].f;
-            spawnedEntity->m_dir.x = linkAxis[0].f;
-            spawnedEntity->m_dir.y = linkAxis[1].f;
-            spawnedEntity->m_dir.z = linkAxis[2].f;
+            spawnedEntity->m_pos.x = linkPos[0].floatValue;
+            spawnedEntity->m_pos.y = linkPos[1].floatValue;
+            spawnedEntity->m_pos.z = linkPos[2].floatValue;
+            spawnedEntity->m_dir.x = linkAxis[0].floatValue;
+            spawnedEntity->m_dir.y = linkAxis[1].floatValue;
+            spawnedEntity->m_dir.z = linkAxis[2].floatValue;
         }
 
         GAME_ENTITY *entity;

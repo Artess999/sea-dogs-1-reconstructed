@@ -455,3 +455,35 @@ Reccmp --nolib: Accuracy **96.22%**, Progress **96.22%**, Implemented **59/59**;
 ## Format naming
 
 - DEF record type 201 is `SHIP_DEF_TYPE_MODEL_REY = 201`: across the 97 `.def` files / 3121 records it occurs only in 4 ship files (`Mf_Bark.def`, `Shnyava.def`, `Vasa.def`, `sloop_No_Cannon.def`; 31 records) with names `*_Rey_*.clf` (Rey/yard model). Type 206 is `SHIP_DEF_TYPE_MODEL_PATCH = 206`: `*_Patch*` records occur in both ship and island `.def` files (e.g. `_Bark.def`, `FreeIsland.def`, `costa.def`). Both spawn `"model"` entities with the existing handling (`201` joins the model mesh path, `206` sets `m_modelId`). Enum values and layout are unchanged; `m_subtype`/`m_parent` are untouched.
+
+## Style-rule audit (SHIP)
+
+- Tree state: branch `main`, HEAD `a46e64c0`; style-audit edits unstaged, index untouched.
+- Scanner before (`%TEMP%\opencode\style-audit-before-m1.json`): candidate=19, likely_exempt=31, approved_exception=0 (r1 1, r3 1, r6 14, r7 3).
+- Scanner after (`%TEMP%\opencode\style-audit-after-m1.json`): candidate=5, likely_exempt=31, approved_exception=0 (r6 3, r7 2; all 5 documented exceptions).
+- Triaged: 14 fixed (r1 1, r3 1, r6 11, r7 1), 5 retained exceptions.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 1 | 1 | fixed: `ExtractIniToken` returns `const char *` with plain `source + 1`/`source` | `a_core.cpp:81,94,110`; `ResolveIni` stays 100.00% |
+| 2 dummy/volatile | 0 | 0 | - | - |
+| 3 cast chains | 1 | 1 | fixed: `TruncToDouble((int)(...))` replaces `(double)(int)(...)` | `c_ship.cpp:239`; `d_types.h:160`; reference `10004588 __ftol`/`100045a1 fild`; `SHIP::Execute` 100.00% |
+| 4 asm/intrinsics | 0 | 0 | - | - |
+| 5 goto | 0 | 0 | - | - |
+| 6 names | 14 | 14 | fixed 11: union `f/d` -> `floatValue/dwordValue`, `ShipNormalize` `v` -> `vec`, `norm1-3` -> `toOtherNormal/headingDirection/interceptNormal`, `triP0/triP1/triEdge01..12` and `edge01..12` -> `meshTrianglePoint0/1`, `meshEdgePoint0To1/0To2/From1To2`, `triangleFirstEdge/SecondEdge/EndEdge`; exception 3: `SHIP_MESH_VERTEX::u/v`, `SHIP::f2` | `SHIP.h:64-65,128-129`; `b_physics.cpp:28`; `e_giants.cpp:507,510,520-523`; `e_giants_nav.cpp:614-618,646-652,727-744,820-824`; `a_base.cpp:69`; C1XX name-hash buckets preserved for open `SHIP::Move`/`SHIP::OnWave` |
+| 7 byte-walking | 3 | 3 | fixed 1: same `ExtractIniToken` change; exception 2: `z_process.cpp:246,465` `dir * 80.0f`/`dir * 99.99f` are `CVECTOR` scalar scaling, not index strides | `COMMON_H/cvector.h`; scanner `indexed_numeric_stride` matches `pos` substring |
+| 8 magic/capacity | 0 | 0 | - | - |
+
+- Retained exceptions (all documented in `docs/style-rules-audit.md` §8.12):
+  - `SHIP.h:128-129` `SHIP_MESH_VERTEX::u/v` conventional D3D texture coordinates (same class as §8.1/§8.7).
+  - `a_base.cpp:69` `SHIP::f2` virtual slot PDB/catalogue name `?f2@SHIP@@UAEKK@Z` (§8.1).
+  - `z_process.cpp:246,465` vector scaling (`CVECTOR::operator*(float)`/`operator+`) false positives of the lexical index-stride scanner.
+- Original-engine bug references: none new.
+- GOG patches: none.
+- Cross-module checks: `SHIP.h` included only by SHIP sources; external modules use `COMMON_H/ship_entity.h` (unchanged). Only SHIP rebuilt.
+- Mandatory checks:
+  - `build.ps1 -Target SHIP`: accepted+analysis OK (`pwsh 7`).
+  - `build_debug_vc6.py --target SHIP --skip-build`: `.text 0x1916a` on both sides.
+  - reccmp --nolib: 59/59 implemented, Accuracy/Progress 96.223783% (reported 96.22%), all report rows equal baseline (0 row/matching/diff/recomp differences).
+  - datacmp: 26 variables, 0 issues; verexp: empty; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, notes LF.
+- Open questions/residues: none new; open SHIP rows are unchanged compiler residues.

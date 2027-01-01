@@ -61,8 +61,8 @@ const char *__fastcall SHIP_FindDelimiter(const char *text, const char *delim);
 
 union SHIP_DEF_VALUE
 {
-    float f;
-    dword d;
+    float floatValue;
+    dword dwordValue;
 };
 
 enum SHIP_DEF_RECORD_TYPE

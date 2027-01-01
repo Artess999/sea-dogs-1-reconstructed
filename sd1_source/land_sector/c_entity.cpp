@@ -92,9 +92,9 @@ BOOL LAND_SECTOR::Init(void *_API)
             return 0;
         return 1;
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        int err = e;
+        int err = errorValue;
         ((LOG *)g_logger)->AppendTrace((void *)err);
         ((LOG *)g_logger)->AppendTrace((void *)g_funcInit);
         throw 0;
@@ -330,9 +330,9 @@ long LAND_SECTOR::Execute(dword DeltaTime)
         }
         return 1;
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)errorValue);
         ((LOG *)g_logger)->AppendTrace((void *)g_funcExecute);
         throw 0;
     }
@@ -343,7 +343,7 @@ long LAND_SECTOR::Execute(dword DeltaTime)
     }
 }
 
-long LAND_SECTOR::Realize(dword, long)
+long LAND_SECTOR::Realize(dword delta, long viewportCode)
 {
     return 0;
 }
@@ -355,9 +355,9 @@ long LAND_SECTOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
         IDF recordReader;
         return 1;
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)errorValue);
         ((LOG *)g_logger)->AppendTrace((void *)g_funcProcDword);
         throw 0;
     }
@@ -587,9 +587,9 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
         }
         return 0;
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)errorValue);
         ((LOG *)g_logger)->AppendTrace((void *)g_funcProcDword2);
         throw 0;
     }

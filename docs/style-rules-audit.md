@@ -1287,3 +1287,189 @@ issues, `verexp` empty, `annotations_lint --strict` clean, pytest 177 passed,
 `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
 `%TEMP%\opencode\style-audit-after-menu.json` (MENU candidate 1 documented
 exception, likely_exempt 252, approved_exception 3; total candidate 829).
+
+### 8.12. SHIP (MED-01)
+
+The MED-01 batch audited every SHIP candidate from the fresh module scan
+(19 candidates: r1 1, r3 1, r6 14, r7 3; before summary candidate=829).
+14 candidates were fixed and 5 remain as explicitly documented exceptions
+below (scanner keeps them `candidate`; no blanket suppression was added).
+Fixed categories: rule 1 1, rule 3 1, rule 6 11, rule 7 1.
+
+Rule 6 fixes: `SHIP.h:64-65` renames the `SHIP_DEF_VALUE` union fields
+`f`/`d` to `floatValue`/`dwordValue` (same 4-byte layout and semantics as
+`dword`/`float` bit-pun unions in `COMMON_H/d_types.h`), updating all uses in
+`c_ship.cpp:1039,1043-1046,1058-1065,1100-1102,1117-1122`; `b_physics.cpp:28`
+renames the `ShipNormalize` parameter `v` to `vec`, matching the sibling
+`ShipVectorLength`/`ShipUnitVector` helpers; `e_giants.cpp:507,510,520-523`
+renames `norm1`/`norm2`/`norm3` to `toOtherNormal`/`headingDirection`/
+`interceptNormal`; `e_giants_nav.cpp:614-618,646-652,727-744,820-824`
+renames the triangle point/edge arrays `triP0`/`triP1`/`triEdge01`/
+`triEdge02`/`triEdge12` to `meshTrianglePoint0`/`meshTrianglePoint1`/
+`meshEdgePoint0To1`/`meshEdgePoint0To2`/`meshEdgeFrom1To2` and the local edge
+references `edge01`/`edge02`/`edge12` to `triangleFirstEdge`/
+`triangleSecondEdge`/`triangleEndEdge`. The new names were chosen with the
+same C1XX name-hash buckets as the old names (7/8/9 and 6/7/2/1/5 plus
+5/10/14) so the `/Od` frame slots and the baseline diffs of the open
+`SHIP::Move` and `SHIP::OnWave` rows stay byte-for-byte identical.
+
+Rule 1/7 fix: `a_core.cpp:81,94` changes the file-local `ExtractIniToken`
+return type to `const char *` and returns the plain string cursor
+`remaining > 0 ? source + 1 : source`, removing the `(char *)` casts and
+byte-pointer offset arithmetic; the caller (`a_core.cpp:110`) already stores
+the result in `const char *next`, and `LOCALIZED_PATH::ResolveIni` keeps its
+reference codegen and 100.00% row.
+
+Rule 3 fix: `c_ship.cpp:239` replaces `(double)(int)(...)` with
+`TruncToDouble((int)(...))` using the existing `COMMON_H/d_types.h:160`
+helper; the reference `SHIP::Execute` `0x10004588 __ftol` / `0x100045a1
+fild [ebp+var_E0]` conversion sequence is preserved and the row stays
+100.00%.
+
+Documented SHIP exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Conventional texture-coordinate vertex fields: `SHIP.h:128-129` `SHIP_MESH_VERTEX::u/v` | 6 | D3D texture coordinates in the fixed `SHIP_MESH_VERTEX` vertex layout (`x,y,z,m_normalX/Y/Z,u,v,diffuse,specular`) used by `ShipMeshVertices` (`c_ship.cpp:17-20,819`) and `SHIP_TransformMeshVertex`/`SHIP::OnWave` (`e_giants_nav.cpp:259,641,681`); same documented class as §8.1 `TEXTURED_FACE`/`D3D_TLVERTEX` and §8.7 `NSEA_VERTEX::u/v`. Layout and type are preserved. |
+| Virtual slot name: `a_base.cpp:69` `SHIP::f2(dword delta)` | 6 | Virtual-slot PDB/catalogue/vtable identity `?f2@SHIP@@UAEKK@Z` (declaration `COMMON_H/ship_entity.h:74`, `SHIP` vtable `0x1001b338` slot 2); same documented exception as §8.1 virtual slot placeholder names (`notes/ship.md` lists the row as exact/raw 100%). Renaming breaks annotation/vtable/PDB matching. |
+| Vector scaling flagged as index stride: `z_process.cpp:246` `m_state.m_navTarget = randomPos + dir * 80.0f;` and `:465` `m_state.m_navTarget = m_state.m_pos + dir * 99.99f;` | 7 | `randomPos`, `m_state.m_pos` and `m_state.m_navTarget` are `CVECTOR` values and `dir` is a normalized `CVECTOR` direction (`dir = delta / (float)sqrt(~delta)`); `dir * 80.0f` / `dir * 99.99f` invoke `CVECTOR::operator*(float)` scalar scaling and `operator+` vector addition (`COMMON_H/cvector.h`), not array/pointer indexing. The lexical scanner matches the `pos` substring in the base name with `+ identifier * number` (`indexed_numeric_stride`); rows are unchanged. |
+
+No new SHIP constants were needed. `SHIP.h` is included only by SHIP sources
+across `sd1_source/` (external modules include `COMMON_H/ship_entity.h`,
+which was not changed), so only SHIP was rebuilt. No new original-engine bug
+was identified by these style-only changes, no source comments were added and
+scanner/tests were not changed. Verification: SHIP accepted+analysis rebuilt
+with `pwsh 7`; `build_debug_vc6.py --target SHIP --skip-build` parity
+`.text 0x1916a` bytes on both sides; `update_html.py --include-exact SHIP`
+regenerated `SHIP.html`, `SHIP_full.html`, `SHIP.json`, `SHIP_full.json` and
+`index.html`; all 210 canonical target JSON reports match
+`baseline-style-audit` semantically (0 row/matching/diff/recomp differences
+ignoring timestamp/source); SHIP 59/59 implemented, Accuracy/Progress
+96.223783% (reported 96.22%), overall 4632/4632, Implemented 100.000000%,
+Accuracy/Progress 99.361729%; SHIP `datacmp` 26 variables / 0 issues,
+`verexp` empty, `annotations_lint --strict` clean, pytest 177 passed,
+`git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-m1.json` (SHIP candidate 5, all documented
+above; total candidate 775).
+
+### 8.13. INTRODUCTION and INTRODUCTION_NEW (MED-02)
+
+The MED-02 batch audited every candidate of both sibling modules from the
+fresh module scan: INTRODUCTION 10 candidates (r1 1, r6 7, r7 2) and
+INTRODUCTION_NEW 12 candidates (r1 1, r3 1, r6 7, r7 2, r8 1; before summary
+candidate=829). INTRODUCTION: 10 fixed and 0 exceptions. INTRODUCTION_NEW:
+11 fixed and 1 documented exception below.
+
+Rule 6 fixes (both modules): `a_intro.cpp:14-25` (INTRODUCTION) and `:14-25`
+(INTRODUCTION_NEW) rename the file-local `InitFace` parameters `u`/`v`/`a`/`b`
+to `texU`/`texV`/`quadX`/`quadY`, matching the documented `TEXTURED_FACE`
+roles (texture coordinates `u/v` and quad overlay/second-corner coordinates
+`a/b`, §8.1) while keeping the assignment order unchanged; `a_intro.cpp:291-293`
+(INTRODUCTION) and `:301-303` (INTRODUCTION_NEW) rename the parsed RGB locals
+`r`/`g`/`b` to `red`/`green`/`blue`, matching the RGB channel convention used
+in MAP/STATUS/TOWN/NAVIGATOR/RANSACK.
+
+Rule 7 fix (both modules): `INTRODUCTION.h:7` adds
+`INTRODUCTION_LINEBREAK_PAIR_LENGTH 2` and `INTRODUCTION_NEW.h:7` adds
+`INTRODUCTION_NEW_LINEBREAK_PAIR_LENGTH 2` (decimal UPPER_SNAKE, module-local
+like `STATUS_LOG_LINEBREAK_PAIR_LENGTH` in §8.5); `a_intro.cpp:454-455` in
+both modules uses the constant for the two-character LF/CR pair step
+(`src +=`/`size -=`, reference `add reg,2`/`sub reg,2` in each
+`LoadTextResource` body).
+
+Rule 1/7 fix (both modules): `f_path.cpp:85,98` changes the file-local
+`ExtractIniToken` return type to `const char *` and returns `remaining > 0 ?
+source + 1 : source`, removing the C casts and byte-pointer offset
+arithmetic; the caller (`f_path.cpp:114`) already stores the result in
+`const char *next`, and `ResolveIni` keeps its reference codegen.
+
+Rule 3 fix (INTRODUCTION_NEW): `a_intro.cpp:263` replaces
+`(int)(float)m_rectC.left` with `FloatToInt((float)m_rectC.left)` using the
+existing `COMMON_H/d_types.h:65` helper; `INTRODUCTION::Realize` keeps its
+reference conversion sequence and exact 100.00% row.
+
+Documented INTRODUCTION_NEW exception (exact line):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Literal loop bound in the 256-glyph font setup: `g_font.cpp:128` `for (int charCode = 0; charCode < 256; ++charCode)` | 8 | The local array is `char glyphText[2];` (`:125`), a two-character glyph buffer plus NUL; the loop bound 256 is the ANSI single-byte character code range and the reference 256-glyph sequential width fill (`m_fonts[fontIndex].glyphs[charCode].cx`, same shape as MAP/TOWN/RANSACK/MENU `GetFont` loops; the reference 256-glyph write sequence is preserved as-is, including its pre-existing out-of-range glyph slot quirk, and was not introduced by this batch). The scanner's cross-file array-extent table merges the unrelated `DIALOG_TERMINAL` `char glyphText[256]` (`a_main.cpp:184`) into the `glyphText` name, producing a false `literal_loop_bound_array_extent` match ("extent 256 of glyphText"). The reference body is preserved without renaming to fit the scanner. |
+
+New constants (all decimal UPPER_SNAKE): `INTRODUCTION_LINEBREAK_PAIR_LENGTH 2`
+(`INTRODUCTION.h:7`), `INTRODUCTION_NEW_LINEBREAK_PAIR_LENGTH 2`
+(`INTRODUCTION_NEW.h:7`). Both replace the literal 2 in the CRLF/LF pair
+step of `LoadTextResource` and compile to the same immediates.
+
+Both headers (`INTRODUCTION.h`, `INTRODUCTION_NEW.h`) and their module
+sources are included only within their own module across `sd1_source/`; the
+sibling `data_externs.h` headers were not changed, and both modules were
+nevertheless rebuilt and remeasured. No external targets depend on them. No
+new original-engine bug was identified by these style-only changes, no source
+comments were added and scanner/tests were not changed. Verification:
+INTRODUCTION and INTRODUCTION_NEW accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --skip-build` parity `.text 0xbfb0` (INTRODUCTION) and
+`.text 0xbd30` (INTRODUCTION_NEW) on both sides; `update_html.py
+--include-exact INTRODUCTION INTRODUCTION_NEW` regenerated both HTML/JSON
+pairs and `index.html`; all 210 canonical target JSON reports match
+`baseline-style-audit` semantically (0 row/matching/diff/recomp differences
+ignoring timestamp/source); INTRODUCTION 81/81 implemented, Accuracy/Progress
+99.891335% (reported 99.89%); INTRODUCTION_NEW 78/78 implemented,
+Accuracy/Progress 99.921962% (reported 99.92%); overall 4632/4632,
+Implemented 100.000000%, Accuracy/Progress 99.361729%; `datacmp` 0 issues
+(INTRODUCTION 32 variables, INTRODUCTION_NEW 27 variables), `verexp` empty
+for both, `annotations_lint --strict` clean, pytest 177 passed,
+`git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-m1.json` (INTRODUCTION candidate 0;
+INTRODUCTION_NEW candidate 1, documented above; total candidate 775).
+
+### 8.14. land_sector (MED-03)
+
+The MED-03 batch audited every land_sector candidate from the fresh module
+scan (23 candidates: r1 1, r6 21, r7 1; before summary candidate=829).
+19 candidates were fixed and 4 remain as explicitly documented exceptions
+below (scanner keeps them `candidate`; no blanket suppression was added).
+Fixed categories: rule 1 1, rule 6 17, rule 7 1.
+
+Rule 6 fixes: `LAND_SECTOR.h:114` and `c_entity.cpp:346` rename the virtual
+`Realize` parameters `a`/`b` to `delta`/`viewportCode` (same semantic names
+as the `Entity` base declaration); all 15 exception handlers `catch (int e)`
+become `catch (int errorValue)` — `c_entity.cpp:95,333,358,590` and
+`d_loaders.cpp:44,94,133,265,377,440,578,619,669,707,741` — with the Init
+copy `int err = errorValue;` (`c_entity.cpp:97`). `errorValue` has the same
+C1XX name-hash bucket (5) as `e`, so the /Od frame slots and every baseline
+diff stay identical (including `Init`'s `err` bucket 2 at `-0x18` and
+`errorValue` at `-0x1c`; `notes/land_sector.md:118-124`).
+
+Rule 1/7 fix: `a_path.cpp:81,94` changes the file-local `ExtractIniToken`
+return type to `const char *` and returns `remaining > 0 ? source + 1 :
+source`, removing the C casts and byte-pointer offset arithmetic; the caller
+(`a_path.cpp:110`) already uses `const char *next`, and
+`LAND_SECTOR_PATH::ResolveIni` keeps its reference 100.00% body.
+
+Documented land_sector exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Virtual slot name: `LAND_SECTOR.h:112` `virtual dword f2(dword apiValue);` and `c_entity.cpp:109` `dword LAND_SECTOR::f2(dword apiValue)` | 6 | Virtual-slot PDB/catalogue/vtable identity `?f2@LAND_SECTOR@@UAEKK@Z` (`LAND_SECTOR` vtable slot 2); same documented exception as §8.1 virtual slot placeholder names (`Entity::f2`/`SHIP::f2`/`COORDINATOR::f2`). Renaming breaks annotation/vtable/PDB matching. |
+| Real reference parameter name: `LAND_SECTOR.h:128` `long CalculateVirtualWeight(PLAYER *p);` and `d_loaders.cpp:720` `long LAND_SECTOR::CalculateVirtualWeight(PLAYER *p)` | 6 | Real original parameter name from the reference trace string `g_funcCalcVirtualWeight` = `"long LAND_SECTOR::CalculateVirtualWeight(PLAYER *p)"` (`e_ehnames.cpp:16`, `docs/strings/land_sector.json` record 14 at `0x1000e3c4`, `notes/land_sector.md:453-456`); AGENTS rule 6 allows real names from `ref/`. Renaming would contradict the reference signature string. |
+
+No new land_sector constants were needed. `LAND_SECTOR.h` is included
+externally only by `sd1_source/zombi/d_ai.cpp`, and no module includes
+`ZOMBI.h`; because `LAND_SECTOR.h` changed (parameter names only, no
+layout/ABI change), both land_sector and zombi were rebuilt and verified. No
+new original-engine bug was identified by these style-only changes, no source
+comments were added and scanner/tests were not changed. Verification:
+land_sector accepted+analysis rebuilt with `pwsh 7`; `build_debug_vc6.py
+--target land_sector --skip-build` parity `.text 0xc25a` bytes on both sides;
+zombi rebuilt with `pwsh 7`, `build_debug_vc6.py --target zombi --skip-build`
+parity `.text 0xaa48` bytes on both sides; `update_html.py --include-exact
+land_sector zombi` regenerated both HTML/JSON pairs and `index.html`; all 210
+canonical target JSON reports match `baseline-style-audit` semantically (0
+row/matching/diff/recomp differences ignoring timestamp/source); land_sector
+41/41 implemented, Accuracy/Progress 98.535183% (reported 98.54%); zombi
+42/42 implemented, Accuracy/Progress 99.060962% (reported 99.06%); overall
+4632/4632, Implemented 100.000000%, Accuracy/Progress 99.361729%;
+`datacmp` 0 issues (land_sector 29 variables, zombi 2 variables), `verexp`
+empty for both, `annotations_lint --strict` clean, pytest 177 passed,
+`git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-m1.json` (land_sector candidate 4, all
+documented above; zombi candidate 14 unchanged; total candidate 775).

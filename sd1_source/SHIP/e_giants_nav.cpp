@@ -611,11 +611,11 @@ void SHIP::OnWave(float value)
         {
             int hitRecordCount = hitCount;
 
-            CVECTOR *triP0 = new CVECTOR[hitRecordCount];
-            CVECTOR *triP1 = new CVECTOR[hitRecordCount];
-            CVECTOR *triEdge01 = new CVECTOR[hitRecordCount];
-            CVECTOR *triEdge02 = new CVECTOR[hitRecordCount];
-            CVECTOR *triEdge12 = new CVECTOR[hitRecordCount];
+            CVECTOR *meshTrianglePoint0 = new CVECTOR[hitRecordCount];
+            CVECTOR *meshTrianglePoint1 = new CVECTOR[hitRecordCount];
+            CVECTOR *meshEdgePoint0To1 = new CVECTOR[hitRecordCount];
+            CVECTOR *meshEdgePoint0To2 = new CVECTOR[hitRecordCount];
+            CVECTOR *meshEdgeFrom1To2 = new CVECTOR[hitRecordCount];
             CVECTOR *scratchAllocation = new CVECTOR[hitRecordCount];
             CVECTOR *triNormals = new CVECTOR[hitRecordCount];
             float *triPlaneD = new float[hitRecordCount];
@@ -643,13 +643,13 @@ void SHIP::OnWave(float value)
                     CVECTOR trianglePoint1 = SHIP_TransformMeshVertex(meshVertices[vertexIndex1], hitEntity->m_matrix);
                     CVECTOR trianglePoint2 = SHIP_TransformMeshVertex(meshVertices[vertexIndex2], hitEntity->m_matrix);
 
-                    triP0[hitIndex] = trianglePoint0;
-                    triP1[hitIndex] = trianglePoint1;
-                    triEdge01[hitIndex] = SHIP_SubVec(trianglePoint1, trianglePoint0);
-                    triEdge02[hitIndex] = SHIP_SubVec(trianglePoint2, trianglePoint0);
-                    triEdge12[hitIndex] = SHIP_SubVec(trianglePoint2, trianglePoint1);
+                    meshTrianglePoint0[hitIndex] = trianglePoint0;
+                    meshTrianglePoint1[hitIndex] = trianglePoint1;
+                    meshEdgePoint0To1[hitIndex] = SHIP_SubVec(trianglePoint1, trianglePoint0);
+                    meshEdgePoint0To2[hitIndex] = SHIP_SubVec(trianglePoint2, trianglePoint0);
+                    meshEdgeFrom1To2[hitIndex] = SHIP_SubVec(trianglePoint2, trianglePoint1);
 
-                    CVECTOR crossN = SHIP_CrossVec(triEdge01[hitIndex], triEdge02[hitIndex]);
+                    CVECTOR crossN = SHIP_CrossVec(meshEdgePoint0To1[hitIndex], meshEdgePoint0To2[hitIndex]);
                     float normalLength = (float)sqrt(crossN.x * crossN.x + crossN.z * crossN.z + crossN.y * crossN.y);
                     CVECTOR faceNormal;
                     VecDivide(&faceNormal, &crossN, normalLength);
@@ -724,24 +724,30 @@ void SHIP::OnWave(float value)
                             hitPoint.y = segmentDelta.y * planeT + savedWorld.y;
                             hitPoint.z = segmentDelta.z * planeT + savedWorld.z;
 
-                            CVECTOR hitRelative = SHIP_SubVec(hitPoint, triP0[triangleIndex]);
-                            const CVECTOR &edge01 = triEdge01[triangleIndex];
-                            const CVECTOR &edge02 = triEdge02[triangleIndex];
-                            const CVECTOR &edge12 = triEdge12[triangleIndex];
+                            CVECTOR hitRelative = SHIP_SubVec(hitPoint, meshTrianglePoint0[triangleIndex]);
+                            const CVECTOR &triangleFirstEdge = meshEdgePoint0To1[triangleIndex];
+                            const CVECTOR &triangleSecondEdge = meshEdgePoint0To2[triangleIndex];
+                            const CVECTOR &triangleEndEdge = meshEdgeFrom1To2[triangleIndex];
 
-                            float cross01X = hitRelative.z * edge01.y - hitRelative.y * edge01.z;
-                            float cross01Y = hitRelative.x * edge01.z - hitRelative.z * edge01.x;
-                            float cross01Z = hitRelative.y * edge01.x - hitRelative.x * edge01.y;
-                            float cross02X = hitRelative.y * edge02.z - hitRelative.z * edge02.y;
-                            float cross02Y = hitRelative.z * edge02.x - hitRelative.x * edge02.z;
-                            float cross02Z = hitRelative.x * edge02.y - hitRelative.y * edge02.x;
+                            float cross01X = hitRelative.z * triangleFirstEdge.y - hitRelative.y * triangleFirstEdge.z;
+                            float cross01Y = hitRelative.x * triangleFirstEdge.z - hitRelative.z * triangleFirstEdge.x;
+                            float cross01Z = hitRelative.y * triangleFirstEdge.x - hitRelative.x * triangleFirstEdge.y;
+                            float cross02X =
+                                hitRelative.y * triangleSecondEdge.z - hitRelative.z * triangleSecondEdge.y;
+                            float cross02Y =
+                                hitRelative.z * triangleSecondEdge.x - hitRelative.x * triangleSecondEdge.z;
+                            float cross02Z =
+                                hitRelative.x * triangleSecondEdge.y - hitRelative.y * triangleSecondEdge.x;
 
                             if (cross02Z * cross01Z + cross02Y * cross01Y + cross02X * cross01X >= 0.0)
                             {
-                                CVECTOR hitRelativeToP1 = SHIP_SubVec(hitPoint, triP1[triangleIndex]);
-                                float cross12X = hitRelativeToP1.y * edge12.z - hitRelativeToP1.z * edge12.y;
-                                float cross12Y = hitRelativeToP1.z * edge12.x - hitRelativeToP1.x * edge12.z;
-                                float cross12Z = hitRelativeToP1.x * edge12.y - hitRelativeToP1.y * edge12.x;
+                                CVECTOR hitRelativeToP1 = SHIP_SubVec(hitPoint, meshTrianglePoint1[triangleIndex]);
+                                float cross12X =
+                                    hitRelativeToP1.y * triangleEndEdge.z - hitRelativeToP1.z * triangleEndEdge.y;
+                                float cross12Y =
+                                    hitRelativeToP1.z * triangleEndEdge.x - hitRelativeToP1.x * triangleEndEdge.z;
+                                float cross12Z =
+                                    hitRelativeToP1.x * triangleEndEdge.y - hitRelativeToP1.y * triangleEndEdge.x;
 
                                 if (cross12Z * cross01Z + cross12Y * cross01Y + cross12X * cross01X < 0.0)
                                 {
@@ -817,11 +823,11 @@ void SHIP::OnWave(float value)
             m_state.m_angSpeed = savedAngSpeed;
             m_state.m_pos = newPos;
 
-            delete[] triP0;
-            delete[] triP1;
-            delete[] triEdge01;
-            delete[] triEdge02;
-            delete[] triEdge12;
+            delete[] meshTrianglePoint0;
+            delete[] meshTrianglePoint1;
+            delete[] meshEdgePoint0To1;
+            delete[] meshEdgePoint0To2;
+            delete[] meshEdgeFrom1To2;
             delete[] scratchAllocation;
             delete[] triNormals;
             delete[] triPlaneD;

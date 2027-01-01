@@ -475,3 +475,33 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 - Touched files: `0_data.cpp`, `data_externs.h`.
 - `g_surfaces` definition uses `UI_SURFACE_CAPACITY` from `ui_globals.h`.
 - `g_cacheNames` declaration/definition in `data_externs.h`/`0_data.cpp` use `[UI_SURFACE_CAPACITY][UI_SURFACE_PATH_CAPACITY]` (0x400 x 128, matching STATUS surface cache); `data_externs.h` includes `ui_globals.h`. `LoadCachedImage` in `h_util.cpp` builds `char key[255]` then `strcpy`s into a 128-byte cache row with no clamp; reference behavior preserved and the boundary is noted like `g_surfacePathCache`.
+
+## Style-rule audit (INTRODUCTION)
+
+- Tree state: branch `main`, HEAD `a46e64c0`; style-audit edits unstaged, index untouched.
+- Scanner before (`%TEMP%\opencode\style-audit-before-m1.json`): candidate=10, likely_exempt=66, approved_exception=1 (r1 1, r6 7, r7 2).
+- Scanner after (`%TEMP%\opencode\style-audit-after-m1.json`): candidate=0, likely_exempt=66, approved_exception=1.
+- Triaged: 10 fixed, 0 exceptions.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 1 | 1 | fixed: `ExtractIniToken` returns `const char *` with plain `source + 1`/`source` | `f_path.cpp:85,98,114`; `ResolveIni` unchanged |
+| 2 dummy/volatile | 0 | 0 | - | - |
+| 3 cast chains | 0 | 0 | - | - |
+| 4 asm/intrinsics | 0 | 0 | - | - |
+| 5 goto | 0 | 0 | - | - |
+| 6 names | 7 | 7 | fixed: `InitFace` params `u/v/a/b` -> `texU/texV/quadX/quadY`; RGB locals `r/g/b` -> `red/green/blue` | `a_intro.cpp:14-25,291-293`; assignment order/layout unchanged |
+| 7 byte-walking | 2 | 2 | fixed: same `ExtractIniToken`; `src +=`/`size -=` use new `INTRODUCTION_LINEBREAK_PAIR_LENGTH 2` | `f_path.cpp:85,98`; `INTRODUCTION.h:7`; `a_intro.cpp:454-455` (reference `add`/`sub 2`) |
+| 8 magic/capacity | 0 | 0 | - | - |
+
+- Retained exceptions: none.
+- New constants: `INTRODUCTION_LINEBREAK_PAIR_LENGTH 2` (`INTRODUCTION.h:7`), decimal UPPER_SNAKE; same immediate as the reference two-character LF/CR step.
+- Original-engine bug references: none new.
+- GOG patches: none.
+- Cross-module checks: `INTRODUCTION.h` and module sources included only by INTRODUCTION; `data_externs.h` unchanged; INTRODUCTION_NEW rebuilt independently (sibling pair).
+- Mandatory checks:
+  - `build.ps1 -Target INTRODUCTION`: accepted+analysis OK (`pwsh 7`).
+  - `build_debug_vc6.py --target INTRODUCTION --skip-build`: `.text 0xbfb0` on both sides.
+  - reccmp --nolib: 81/81 implemented, Accuracy/Progress 99.891335% (reported 99.89%), all report rows equal baseline (0 row/matching/diff/recomp differences).
+  - datacmp: 32 variables, 0 issues; verexp: empty; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, notes LF.
+- Open questions/residues: none new; open `LoadConfig`/`ResolveAt` rows unchanged.

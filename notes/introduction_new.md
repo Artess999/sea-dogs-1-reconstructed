@@ -480,3 +480,33 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 
 - Touched files: `0_data.cpp`.
 - `g_surfaces` definition uses `UI_SURFACE_CAPACITY` from `ui_globals.h`.
+
+## Style-rule audit (INTRODUCTION_NEW)
+
+- Tree state: branch `main`, HEAD `a46e64c0`; style-audit edits unstaged, index untouched.
+- Scanner before (`%TEMP%\opencode\style-audit-before-m1.json`): candidate=12, likely_exempt=60, approved_exception=1 (r1 1, r3 1, r6 7, r7 2, r8 1).
+- Scanner after (`%TEMP%\opencode\style-audit-after-m1.json`): candidate=1, likely_exempt=60, approved_exception=1 (r8 1 false positive documented).
+- Triaged: 11 fixed, 1 retained exception.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 1 | 1 | fixed: `ExtractIniToken` returns `const char *` with plain `source + 1`/`source` | `f_path.cpp:85,98,114`; `ResolveIni` unchanged |
+| 2 dummy/volatile | 0 | 0 | - | - |
+| 3 cast chains | 1 | 1 | fixed: `(int)(float)m_rectC.left` -> `FloatToInt((float)m_rectC.left)` | `a_intro.cpp:263`; `COMMON_H/d_types.h:65`; `Realize` 100.00% |
+| 4 asm/intrinsics | 0 | 0 | - | - |
+| 5 goto | 0 | 0 | - | - |
+| 6 names | 7 | 7 | fixed: `InitFace` params `u/v/a/b` -> `texU/texV/quadX/quadY`; RGB locals `r/g/b` -> `red/green/blue` | `a_intro.cpp:14-25,301-303` |
+| 7 byte-walking | 2 | 2 | fixed: same `ExtractIniToken`; `src +=`/`size -=` use new `INTRODUCTION_NEW_LINEBREAK_PAIR_LENGTH 2` | `f_path.cpp:85,98`; `INTRODUCTION_NEW.h:7`; `a_intro.cpp:454-455` |
+| 8 magic/capacity | 1 | 1 | exception: `g_font.cpp:128` loop bound 256 is the ANSI code range / 256-glyph reference fill; scanner merges `DIALOG_TERMINAL` `glyphText[256]` into local `glyphText[2]` | `g_font.cpp:125,128-134`; `notes/introduction_new.md:173-177`; documented in `docs/style-rules-audit.md` §8.13 |
+
+- Retained exception: `INTRODUCTION_NEW/g_font.cpp:128` `for (int charCode = 0; charCode < 256; ++charCode)` (scanner cross-file `glyphText[256]` false positive; local is `char glyphText[2]`; reference 256-glyph fill unchanged).
+- New constants: `INTRODUCTION_NEW_LINEBREAK_PAIR_LENGTH 2` (`INTRODUCTION_NEW.h:7`).
+- Original-engine bug references: none new.
+- GOG patches: none.
+- Cross-module checks: `INTRODUCTION_NEW.h` and sources included only by INTRODUCTION_NEW; `data_externs.h` unchanged; INTRODUCTION rebuilt independently (sibling pair).
+- Mandatory checks:
+  - `build.ps1 -Target INTRODUCTION_NEW`: accepted+analysis OK (`pwsh 7`).
+  - `build_debug_vc6.py --target INTRODUCTION_NEW --skip-build`: `.text 0xbd30` on both sides.
+  - reccmp --nolib: 78/78 implemented, Accuracy/Progress 99.921962% (reported 99.92%), all report rows equal baseline (0 row/matching/diff/recomp differences).
+  - datacmp: 27 variables, 0 issues; verexp: empty; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, notes LF.
+- Open questions/residues: none new; open `LoadConfig` row unchanged.

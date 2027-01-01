@@ -11,15 +11,15 @@
 #include "INTRODUCTION_NEW.h"
 #include "message_cursor.h"
 
-static __inline void InitFace(TEXTURED_FACE *face, dword color, float x, float y, float u, float v, float a, float b,
-                              dword back)
+static __inline void InitFace(TEXTURED_FACE *face, dword color, float x, float y, float texU, float texV, float quadX,
+                              float quadY, dword back)
 {
     face->x = x;
     face->y = y;
-    face->u = u;
-    face->a = a;
-    face->b = b;
-    face->v = v;
+    face->u = texU;
+    face->a = quadX;
+    face->b = quadY;
+    face->v = texV;
     face->color = color;
     face->back = back;
 }
@@ -260,7 +260,7 @@ long INTRODUCTION::Realize(dword delta, long viewIndex)
         for (int i = 0; i < m_textBox->m_lineCount; ++i)
         {
             int dy = (int)((double)(m_textBox->m_lineHeight * i + m_rectC.bottom) - m_scroll);
-            int dx = (int)(float)m_rectC.left;
+            int dx = FloatToInt((float)m_rectC.left);
             BlitSurface(m_surfaceA, m_lineIds[i], &m_rectC, dx, dy, 1);
         }
         m_api2d->DrawSpriteBlend(0, (dword)-2, m_surfaceA, &m_clientRect, &m_clientRect, 0);
@@ -298,9 +298,9 @@ int INTRODUCTION::LoadConfig(int recordIndex)
     fieldValue = idf.FindField(rec, "rgb1");
     if (fieldValue)
     {
-        int r, g, b;
-        sscanf(fieldValue, "%d,%d,%d", &r, &g, &b);
-        m_fontColor = (r & 0xFF) | ((g & 0xFF) << 8) | ((b & 0xFF) << 16);
+        int red, green, blue;
+        sscanf(fieldValue, "%d,%d,%d", &red, &green, &blue);
+        m_fontColor = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
     fieldValue = idf.FindField(rec, "time2shade");
     if (fieldValue)
@@ -451,8 +451,8 @@ char *INTRODUCTION::LoadTextResource(const char *name)
     {
         if ((*src == 10 && src[1] == 13) || (*src == 13 && src[1] == 10))
         {
-            src += 2;
-            size -= 2;
+            src += INTRODUCTION_NEW_LINEBREAK_PAIR_LENGTH;
+            size -= INTRODUCTION_NEW_LINEBREAK_PAIR_LENGTH;
             *dst++ = 13;
             continue;
         }
