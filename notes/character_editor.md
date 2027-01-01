@@ -334,3 +334,34 @@ only.
 
 - Touched files: `CHARACTER_EDITOR.cpp`, `CHARACTER_EDITOR.h`.
 - `m_name` uses `MAX_PATH`; `m_values[21][0x104]` stays an edit-field capacity. J2 loops over `g_characterData.m_block.m_stats`, `g_ranks` and stats use `sizeof`.
+
+## Style-rule audit (CHARACTER_EDITOR)
+
+- Tree state: branch `main`, HEAD `ff3f1c47`; style-audit edits unstaged, index untouched.
+- Scanner before (`%TEMP%\opencode\style-audit-before-m2.json`): candidate=24, likely_exempt=30, approved_exception=0 (r6 2, r8 22).
+- Scanner after (`%TEMP%\opencode\style-audit-after-m2.json`): candidate=22, likely_exempt=30, approved_exception=0 (r8 22, all documented exceptions).
+- Triaged: 2 fixed (r6 2), 22 retained exceptions.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 0 | 0 | - | - |
+| 2 dummy/volatile | 0 | 0 | - | - |
+| 3 cast chains | 0 | 0 | - | - |
+| 4 asm/intrinsics | 0 | 0 | - | - |
+| 5 goto | 0 | 0 | - | - |
+| 6 names | 2 | 2 | fixed 2: virtual `Realize` parameters `a`/`b` -> `delta`/`viewportCode` in declaration and definition; vtable/ABI and body unchanged | `CHARACTER_EDITOR.h:26`; `CHARACTER_EDITOR.cpp:220`; `CHARACTER_EDITOR::Realize` 100.00% |
+| 7 byte-walking | 0 | 0 | - | - |
+| 8 magic/capacity | 22 | 22 | exception 22: structural dword cursor steps `cursor += sizeof(member) / sizeof(dword)` in `PLAYER::SerializeData`/`DeserializeData`; typed field blocks copied against fixed `PLAYER_SAVE` layout, not capacity constants | `entity_data.cpp:102,104,106,108,110,112,114,116,118,120,122,140,142,144,146,148,150,152,154,156,158,160`; same class as CORE §8.6; helper rewrite regressed rows in Batch H6 (`notes/character_editor.md`) |
+
+- Retained exceptions (all documented in `docs/style-rules-audit.md` §8.17):
+  - `entity_data.cpp:102-122,140-160` structural serialization dword cursor steps (22 `sizeof_array_division` rows) — fixed `PLAYER_SAVE` layout contract, instruction-identical sibling CORE `PLAYER::SaveRecord`/`LoadRecord`, helper/typed-cursor rewrite regressed 1.0 -> 0.903226/0.783784.
+- New constants: none.
+- Renames: `CHARACTER_EDITOR::Realize` parameters `a`/`b` -> `delta`/`viewportCode`.
+- Original-engine bug references: none new. GOG patches: none.
+- Cross-module checks: `CHARACTER_EDITOR.h`/`CHARACTER_EDITOR_data.h` are included only by CHARACTER_EDITOR sources; only CHARACTER_EDITOR rebuilt.
+- Mandatory checks:
+  - `build.ps1 -Target CHARACTER_EDITOR`: accepted+analysis OK (`pwsh 7`).
+  - `build_debug_vc6.py --target CHARACTER_EDITOR --skip-build`: `.text 0x7716` on both sides.
+  - reccmp --nolib: 44/44 implemented, Accuracy/Progress 99.82% (pre-existing `PLAYER::CalcExperience` 91.89% residue unchanged), all report rows equal baseline (0 matching/diff/recomp differences).
+  - datacmp: 7 variables, 0 issues; verexp: empty; reccmp-vtable: 5/5 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, notes LF.
+- Open questions/residues: none new; one pre-existing open row unchanged.

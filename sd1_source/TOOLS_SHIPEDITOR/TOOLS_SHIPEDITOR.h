@@ -22,6 +22,7 @@
 #include "math_constants.h"
 
 #define SHIPEDITOR_GOOD_COUNT 256
+#define SHIPEDITOR_GOOD_NAME_CAPACITY 636
 
 #define SHIPEDITOR_NATION_COUNT 16
 #define SHIPEDITOR_NATION_NAME_CAPACITY 64
@@ -47,7 +48,7 @@ public:
 
 struct SHIP_EDITOR_GOOD
 {
-    char m_name[0x27C];
+    char m_name[SHIPEDITOR_GOOD_NAME_CAPACITY];
     int m_weight;
     int m_type;
     dword pad;
@@ -91,7 +92,7 @@ public:
     long m_ammoSpin2;
     long m_ammoSpin3;
     long m_ammoSpin4;
-    byte m_padD8[0x0C];
+    byte m_pad_D8[0x0C];
     long m_menu;
     long m_weaponSpin;
     char m_currentShipName[SHIPEDITOR_CURRENT_SHIP_NAME_CAPACITY];
@@ -114,11 +115,12 @@ extern char g_emptyText1[SHIPEDITOR_EMPTY_NAME_CAPACITY];
 extern char g_emptyText2[SHIPEDITOR_EMPTY_INFO_CAPACITY];
 
 void __fastcall SetWidgetContext(VAPI *api, dword owner);
-int __fastcall CreateEditControl(int id, float x, float y, float w, float h, const char *text, int flags);
-int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float h, int style);
-int __fastcall CreateSpinControl(dword *out, int initialValue, int low, int high, int id, float x, float y, float w,
-                                 float h, int flags);
-int __fastcall CreateMenuControl(dword *out, int id, float x, float y, float w, float h, int flags);
-int __fastcall CreateListControl(dword *out, int id, float x, float y, float w, float h, const char *title, int rows);
+int __fastcall CreateEditControl(int id, float x, float y, float width, float height, const char *text, int flags);
+int __fastcall CreateBackgroundControl(int id, float x, float y, float width, float height, int style);
+int __fastcall CreateSpinControl(dword *out, int initialValue, int low, int high, int id, float x, float y, float width,
+                                 float height, int flags);
+int __fastcall CreateMenuControl(dword *out, int id, float x, float y, float width, float height, int flags);
+int __fastcall CreateListControl(dword *out, int id, float x, float y, float width, float height, const char *title,
+                                 int rows);
 
 #endif

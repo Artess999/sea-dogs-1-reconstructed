@@ -222,3 +222,33 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 
 - Changed source files: `b_idf.cpp`, `e_widgets.cpp`, `f_main.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Style-rule audit (TOOLS_SHIPEDITOR)
+
+- Tree state: branch `main`, HEAD `ff3f1c47`; style-audit edits unstaged, index untouched.
+- Scanner before (`%TEMP%\opencode\style-audit-before-m2.json`): candidate=22, likely_exempt=34, approved_exception=0 (r6 20, r8 2).
+- Scanner after (`%TEMP%\opencode\style-audit-after-m2.json`): candidate=0, likely_exempt=35, approved_exception=0.
+- Triaged: 22 fixed (r6 20, r8 2), 0 retained candidate exceptions.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 0 | 0 | - | - |
+| 2 dummy/volatile | 0 | 0 | - | - |
+| 3 cast chains | 0 | 0 | - | - |
+| 4 asm/intrinsics | 0 | 0 | - | - |
+| 5 goto | 0 | 0 | - | - |
+| 6 names | 20 | 20 | fixed 20: `w`/`h` -> `width`/`height` in the five `Create*Control` declarations and definitions, body coalescing updated; `x`/`y` origin coordinates remain documented `likely_exempt` | `TOOLS_SHIPEDITOR.h:118-124`; `e_widgets.cpp:10,41,69-70,100,128,20,24,51,55,80,84,110,114,139,143` (final); all 53 rows stay 100.00% |
+| 7 byte-walking | 0 | 0 | - | - |
+| 8 magic/capacity | 2 | 2 | fixed 2: `SHIP_EDITOR_GOOD::m_name[0x27C]` -> `SHIPEDITOR_GOOD_NAME_CAPACITY 636` (decimal, 0x288 struct stride preserved); `m_padD8[0x0C]` -> `m_pad_D8[0x0C]` layout placeholder (12-byte padding before `m_menu`, scanner `likely_exempt` `layout_placeholder_array`, reference layout preserved) | `TOOLS_SHIPEDITOR.h:24-25,51,95,104`; `notes/tools_shipeditor.md` layout notes |
+
+- Retained exceptions: none.
+- New constants: `SHIPEDITOR_GOOD_NAME_CAPACITY 636` (`TOOLS_SHIPEDITOR.h:25`, decimal).
+- Renames: `Create*Control` parameters `w`/`h` -> `width`/`height`; layout padding field `m_padD8` -> `m_pad_D8`.
+- Original-engine bug references: none new. GOG patches: none.
+- Cross-module checks: `TOOLS_SHIPEDITOR.h`/`TOOLS_SHIPEDITOR_strings.h` are included only by TOOLS_SHIPEDITOR sources; only TOOLS_SHIPEDITOR rebuilt.
+- Mandatory checks:
+  - `build.ps1 -Target TOOLS_SHIPEDITOR`: accepted+analysis OK (`pwsh 7`).
+  - `build_debug_vc6.py --target TOOLS_SHIPEDITOR --skip-build`: `.text 0xd26a` on both sides.
+  - reccmp --nolib: 53/53 implemented, Accuracy/Progress 100.00%, all report rows equal baseline (0 matching/diff/recomp differences).
+  - datacmp: 16 variables, 0 issues; verexp: empty; reccmp-vtable: 5/5 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, notes LF.
+- Open questions/residues: none.

@@ -1473,3 +1473,157 @@ empty for both, `annotations_lint --strict` clean, pytest 177 passed,
 `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
 `%TEMP%\opencode\style-audit-after-m1.json` (land_sector candidate 4, all
 documented above; zombi candidate 14 unchanged; total candidate 775).
+
+### 8.15. VideoCamera (M-2)
+
+The M-2 batch audited every VideoCamera candidate from the fresh module scan
+(29 candidates: r1 1, r5 4, r7 5, r8 19; before summary candidate=775). 25
+candidates were fixed and 4 remain as explicitly documented exceptions below
+(scanner keeps them `candidate`; no blanket suppression was added). Fixed
+categories: rule 1 1, rule 7 5, rule 8 19.
+
+New VideoCamera constants (decimal UPPER_SNAKE, `VideoCamera.h:23-24`):
+`VIDEOCAMERA_GEOMETRY_VERTEX_FLOAT_STRIDE 10` for the 40-byte
+`GeometryVertex` record (`COMMON_H/g04_track.h:31-43`; ten 4-byte slots
+x/y/z/u/v/color/specular/nx/ny/nz) indexed through the raw `float *` vertex
+buffer returned by the render service, and
+`VIDEOCAMERA_TRIANGLE_VERTEX_COUNT 3` for the three vertices/indices per
+triangle (matching `ENGINE_TRIANGLE_VERTEX_COUNT` and
+`NAVIGATOR_TRIANGLE_VERTEX_COUNT`). The named stride replaces all 15
+`sizeof(GeometryVertex) / sizeof(float)` expressions in `b_camera.cpp`
+(`Collide`, `Execute`, `ProcessMessage(dword,dword,dword)`) with the same
+immediate. `VIDEOCAMERA_TRIANGLE_VERTEX_COUNT` replaces the numeric triangle
+stride `triangleIndex * 3`, the three-vertex loop bounds, the `edgeIndex == 3`
+and `nextEdge == 3` checks, the `base += 3` advance and the `corner < 3` bound.
+Layout and types are unchanged.
+
+Rule 1/7 fixes: `b_camera.cpp:94` (`VideoCamera::Collide`) replaces
+`*outIdx = (dword *)(indices + triangleIndex * 3);` with
+`*outIdx = reinterpret_cast<dword *>(&indices[triangleIndex *
+VIDEOCAMERA_TRIANGLE_VERTEX_COUNT]);`; the returned pointer value is
+unchanged. Rule 7 also fixes `b_camera.cpp:416` (`VideoCamera::Execute`):
+`m_distanceOffset = m_distanceOffset + (dt + dt);` replaces the old
+`m_distanceOffset = dt + dt + m_distanceOffset;`. The scanner's
+`array_byte_offset_arithmetic` fired on the old form because the move-distance
+accumulator name ends in `Offset` and `dt` matched its pointer-like heuristic;
+the symmetric add form is the same x87 accumulation and keeps the baseline
+row. All VideoCamera rows remain equal to the baseline (32/32 implemented;
+`Execute` 96.61%, `ProcessMessage(dword,dword,dword)` 96.29%, module
+Accuracy/Progress 99.78%).
+
+Documented VideoCamera exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Assembly loop labels inside the approved pixel-conversion asm blocks: `d_avi.cpp:140` `outloop1:`, `:180` `outloop2:`, `:219` `outloop3:`, `:251` `outloop4:` in `VIDEO_AVI::Frame` | 5 | These are the inner/outer loop labels of the four hand-written `__asm` pixel-conversion loops (format cases 1-4) reproduced from the reference and user-approved 2026-12-25 in AGENTS.md rule 4 (`notes/videocamera.md` `VIDEO_AVI::Frame` entry; reference `ref/rea/ida/VideoCamera/asm/10003C30.asm`). They are assembly-local labels inside the approved reference-matching asm bodies, not C `goto`/label control flow; replacing them with structured C would abandon the approved reference-matching pixel loop. |
+
+No external source includes `VideoCamera.h` across `sd1_source/` (excluding
+BUILD/TOOLCHAIN); only VideoCamera sources were rebuilt and remeasured. No new
+original-engine bug was identified by these style-only changes, no source
+comments were added and scanner/tests were not changed. Verification:
+VideoCamera accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target VideoCamera --skip-build` parity `.text 0x8dd6`
+bytes on both sides; `update_html.py --include-exact` regenerated
+`VideoCamera.html`, `VideoCamera_full.html`, `VideoCamera.json`,
+`VideoCamera_full.json` and `index.html`; all 210 canonical target JSON
+reports match `baseline-style-audit` semantically (0 row/matching/diff/recomp
+differences ignoring timestamp/source; the other targets' canonical JSON files
+were not rewritten); VideoCamera 32/32 implemented, Accuracy/Progress 99.78%,
+overall 4632/4632, 99.361729%; VideoCamera `datacmp` 2 variables / 0 issues,
+`verexp` empty, `reccmp-vtable` 5/5 100%, `annotations_lint --strict` clean,
+pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF;
+final scan `%TEMP%\opencode\style-audit-after-m2.json` (VideoCamera candidate
+4, all documented above; total candidate 726).
+
+### 8.16. TOOLS_SHIPEDITOR (M-2)
+
+The M-2 batch audited every TOOLS_SHIPEDITOR candidate from the fresh module
+scan (22 candidates: r6 20, r8 2; before summary candidate=775). All 22
+candidates were fixed and none remain (the scanner reports
+`TOOLS_SHIPEDITOR: candidate=0, likely_exempt=35`; no blanket suppression was
+added). Fixed categories: rule 6 20, rule 8 2.
+
+Rule 6 fixes: the five widget factory signatures in `TOOLS_SHIPEDITOR.h:118-124`
+and their definitions in `e_widgets.cpp:10,41,69-70,100,128` rename the
+geometry parameters `w`/`h` to `width`/`height` (`CreateEditControl`,
+`CreateBackgroundControl`, `CreateSpinControl`, `CreateMenuControl`,
+`CreateListControl`), updating the body extent computations
+(`e_widgets.cpp:20,24,51,55,80,84,110,114,139,143`). The conventional
+`x`/`y` origin parameters stay unchanged (`likely_exempt`
+`conventional_coordinate_name`), matching the TOOLS_TACTIC factory naming
+precedent; all 53 function rows stay exact at 100.00%.
+
+New TOOLS_SHIPEDITOR constant (decimal UPPER_SNAKE,
+`TOOLS_SHIPEDITOR.h:25`): `SHIPEDITOR_GOOD_NAME_CAPACITY 636` for
+`SHIP_EDITOR_GOOD::m_name` (`:51`, formerly `char m_name[0x27C]`), preserving
+the 0x288-byte `SHIP_EDITOR_GOOD` struct stride (636 + 4 + 4 + 4 = 648 bytes)
+used by `m_goods[SHIPEDITOR_GOOD_COUNT]` (`:104`, `notes/tools_shipeditor.md`
+layout notes). Layout padding `m_padD8[0x0C]` (`:94`) was renamed to the
+layout-placeholder form `m_pad_D8[0x0C]` (`:95`): it is 12 bytes of alignment
+padding before `m_menu`, not a domain capacity; the scanner recognizes the
+`m_pad_*` name as `likely_exempt` `layout_placeholder_array` and the reference
+offset/layout is unchanged.
+
+No TOOLS_SHIPEDITOR candidate remains as a documented exception. The existing
+`likely_exempt` rows (`conventional_coordinate_name` x/y, `unk_*`/layout
+placeholders, local scratch arrays, cleanup goto/labels) are unchanged and
+covered by section 4. TOOLS_SHIPEDITOR headers (`TOOLS_SHIPEDITOR.h`,
+`TOOLS_SHIPEDITOR_strings.h`) are not included by any external module (verified
+across `sd1_source/` excluding BUILD/TOOLCHAIN); only TOOLS_SHIPEDITOR sources
+were rebuilt and remeasured. No new original-engine bug was identified by
+these style-only changes, no source comments were added and scanner/tests were
+not changed. Verification: TOOLS_SHIPEDITOR accepted+analysis rebuilt with
+`pwsh 7`; `build_debug_vc6.py --target TOOLS_SHIPEDITOR --skip-build` parity
+`.text 0xd26a` bytes on both sides; `update_html.py --include-exact`
+regenerated `TOOLS_SHIPEDITOR.html`, `TOOLS_SHIPEDITOR_full.html`,
+`TOOLS_SHIPEDITOR.json`, `TOOLS_SHIPEDITOR_full.json` and `index.html`; all
+210 canonical target JSON reports match `baseline-style-audit` semantically
+(0 row/matching/diff/recomp differences ignoring timestamp/source; the other
+targets' canonical JSON files were not rewritten); TOOLS_SHIPEDITOR 53/53
+implemented, Accuracy/Progress 100.00%, overall 4632/4632, 99.361729%;
+TOOLS_SHIPEDITOR `datacmp` 16 variables / 0 issues, `verexp` empty,
+`reccmp-vtable` 5/5 100%, `annotations_lint --strict` clean, pytest 177
+passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-m2.json` (TOOLS_SHIPEDITOR candidate 0,
+likely_exempt 35; total candidate 726).
+
+### 8.17. CHARACTER_EDITOR (M-2)
+
+The M-2 batch audited every CHARACTER_EDITOR candidate from the fresh module
+scan (24 candidates: r6 2, r8 22; before summary candidate=775). 2 candidates
+were fixed and 22 remain as explicitly documented exceptions below (scanner
+keeps them `candidate`; no blanket suppression was added). Fixed categories:
+rule 6 2.
+
+Rule 6 fix: `CHARACTER_EDITOR.h:26` and `CHARACTER_EDITOR.cpp:220` rename the
+virtual `Realize` parameters `a`/`b` to `delta`/`viewportCode` (same semantic
+names as the base `Entity::Realize` parameters and the LAND_SECTOR precedent);
+the body and vtable/ABI are unchanged, and `CHARACTER_EDITOR::Realize` stays
+at 100.00%.
+
+Documented CHARACTER_EDITOR exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Structural serialization dword cursor steps: `entity_data.cpp:102,104,106,108,110,112,114,116,118,120,122` (`PLAYER::SerializeData`) and `:140,142,144,146,148,150,152,154,156,158,160` (`PLAYER::DeserializeData`) `cursor += sizeof(member) / sizeof(dword);` | 8 | Byte-to-dword advances over typed field blocks copied against the fixed `PLAYER_SAVE` record layout (not array extents or capacities); reference `0x10003dc0`/`0x10003ef0` is instruction-identical to sibling CORE `PLAYER::SaveRecord`/`LoadRecord` documented in §8.6 (`notes/core.md:1389-1414`). Helper/typed-cursor rewrites regressed both rows in Batch H6 (`notes/character_editor.md`; `SerializeData` 1.0 -> 0.903226, `DeserializeData` 1.0 -> 0.783784), and per-member capacity constants would misstate the layout contract. |
+
+No new CHARACTER_EDITOR constants were needed. `CHARACTER_EDITOR.h` and
+`CHARACTER_EDITOR_data.h` are not included by any external module (verified
+across `sd1_source/` excluding BUILD/TOOLCHAIN); only CHARACTER_EDITOR sources
+were rebuilt and remeasured. No new original-engine bug was identified by
+these style-only changes, no source comments were added and scanner/tests were
+not changed. Verification: CHARACTER_EDITOR accepted+analysis rebuilt with
+`pwsh 7`; `build_debug_vc6.py --target CHARACTER_EDITOR --skip-build` parity
+`.text 0x7716` bytes on both sides; `update_html.py --include-exact` regenerated
+`CHARACTER_EDITOR.html`, `CHARACTER_EDITOR_full.html`,
+`CHARACTER_EDITOR.json`, `CHARACTER_EDITOR_full.json` and `index.html`; all
+210 canonical target JSON reports match `baseline-style-audit` semantically
+(0 row/matching/diff/recomp differences ignoring timestamp/source; the other
+targets' canonical JSON files were not rewritten); CHARACTER_EDITOR 44/44
+implemented, Accuracy/Progress 99.82% (the pre-existing `PLAYER::CalcExperience`
+91.89% residue is unchanged), overall 4632/4632, 99.361729%;
+CHARACTER_EDITOR `datacmp` 7 variables / 0 issues, `verexp` empty,
+`reccmp-vtable` 5/5 100%, `annotations_lint --strict` clean, pytest 177
+passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-m2.json` (CHARACTER_EDITOR candidate 22,
+all documented above; total candidate 726).

@@ -217,7 +217,7 @@ long CHARACTER_EDITOR::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-long CHARACTER_EDITOR::Realize(dword, long)
+long CHARACTER_EDITOR::Realize(dword delta, long viewportCode)
 {
     return 0;
 }

@@ -37,22 +37,29 @@ float VideoCamera::Collide(dword handle, float **outVerts, dword **outIdx, float
     while (triangleIndex < triangleCount)
     {
         int edgeIndex;
-        for (edgeIndex = 0; edgeIndex < 3; ++edgeIndex)
+        for (edgeIndex = 0; edgeIndex < VIDEOCAMERA_TRIANGLE_VERTEX_COUNT; ++edgeIndex)
         {
-            float *vertexA =
-                vertices + indices[triangleIndex * 3 + edgeIndex] * (int)(sizeof(GeometryVertex) / sizeof(float));
+            float *vertexA = vertices
+                             + indices[triangleIndex * VIDEOCAMERA_TRIANGLE_VERTEX_COUNT + edgeIndex]
+                                   * VIDEOCAMERA_GEOMETRY_VERTEX_FLOAT_STRIDE;
             float *vertexB;
             if (edgeIndex == 2)
-                vertexB = vertices + indices[triangleIndex * 3] * (int)(sizeof(GeometryVertex) / sizeof(float));
+                vertexB = vertices
+                          + indices[triangleIndex * VIDEOCAMERA_TRIANGLE_VERTEX_COUNT]
+                                * VIDEOCAMERA_GEOMETRY_VERTEX_FLOAT_STRIDE;
             else
                 vertexB = vertices
-                          + indices[triangleIndex * 3 + edgeIndex + 1] * (int)(sizeof(GeometryVertex) / sizeof(float));
+                          + indices[triangleIndex * VIDEOCAMERA_TRIANGLE_VERTEX_COUNT + edgeIndex + 1]
+                                * VIDEOCAMERA_GEOMETRY_VERTEX_FLOAT_STRIDE;
             float *vertexC;
             if (edgeIndex == 0)
-                vertexC = vertices + indices[triangleIndex * 3 + 2] * (int)(sizeof(GeometryVertex) / sizeof(float));
+                vertexC = vertices
+                          + indices[triangleIndex * VIDEOCAMERA_TRIANGLE_VERTEX_COUNT + 2]
+                                * VIDEOCAMERA_GEOMETRY_VERTEX_FLOAT_STRIDE;
             else
                 vertexC = vertices
-                          + indices[triangleIndex * 3 + edgeIndex - 1] * (int)(sizeof(GeometryVertex) / sizeof(float));
+                          + indices[triangleIndex * VIDEOCAMERA_TRIANGLE_VERTEX_COUNT + edgeIndex - 1]
+                                * VIDEOCAMERA_GEOMETRY_VERTEX_FLOAT_STRIDE;
 
             CVECTOR pointRel(point[0] - vertexA[0], 0.0f, point[2] - vertexA[2]);
             CVECTOR edgeB(vertexB[0] - vertexA[0], 0.0f, vertexB[2] - vertexA[2]);
@@ -62,13 +69,18 @@ float VideoCamera::Collide(dword handle, float **outVerts, dword **outIdx, float
             if (pointCross.y * edgeCross.y < 0.0)
                 break;
         }
-        if (edgeIndex == 3)
+        if (edgeIndex == VIDEOCAMERA_TRIANGLE_VERTEX_COUNT)
         {
-            float *triA = vertices + indices[triangleIndex * 3] * (int)(sizeof(GeometryVertex) / sizeof(float));
-            float *triVertex =
-                vertices + indices[triangleIndex * 3 + 1] * (int)(sizeof(GeometryVertex) / sizeof(float));
+            float *triA =
+                vertices
+                + indices[triangleIndex * VIDEOCAMERA_TRIANGLE_VERTEX_COUNT] * VIDEOCAMERA_GEOMETRY_VERTEX_FLOAT_STRIDE;
+            float *triVertex = vertices
+                               + indices[triangleIndex * VIDEOCAMERA_TRIANGLE_VERTEX_COUNT + 1]
+                                     * VIDEOCAMERA_GEOMETRY_VERTEX_FLOAT_STRIDE;
             CVECTOR ab(triVertex[0] - triA[0], triVertex[1] - triA[1], triVertex[2] - triA[2]);
-            triVertex = vertices + indices[triangleIndex * 3 + 2] * (int)(sizeof(GeometryVertex) / sizeof(float));
+            triVertex = vertices
+                        + indices[triangleIndex * VIDEOCAMERA_TRIANGLE_VERTEX_COUNT + 2]
+                              * VIDEOCAMERA_GEOMETRY_VERTEX_FLOAT_STRIDE;
             CVECTOR ac(triVertex[0] - triA[0], triVertex[1] - triA[1], triVertex[2] - triA[2]);
             CVECTOR cross = ab ^ ac;
             float crossLength = (float)sqrt(cross.z * cross.z + cross.y * cross.y + cross.x * cross.x);
@@ -79,7 +91,7 @@ float VideoCamera::Collide(dword handle, float **outVerts, dword **outIdx, float
             float pointDotZ = normal.z * point[2];
             float planeDistance = pointDotX - normal.y + pointDotZ - planeOffset;
             *outVerts = vertices;
-            *outIdx = (dword *)(indices + triangleIndex * 3);
+            *outIdx = reinterpret_cast<dword *>(&indices[triangleIndex * VIDEOCAMERA_TRIANGLE_VERTEX_COUNT]);
             float mirrorPlaneDistance = normal.y;
             mirrorPlaneDistance += pointDotZ;
             mirrorPlaneDistance += pointDotX;
@@ -271,19 +283,19 @@ long VideoCamera::Execute(dword delta)
                         int base = 0;
                         for (int triangleIndex = 0; triangleIndex < triCount; ++triangleIndex)
                         {
-                            for (int edgeIndex = 0; edgeIndex < 3; ++edgeIndex)
+                            for (int edgeIndex = 0; edgeIndex < VIDEOCAMERA_TRIANGLE_VERTEX_COUNT; ++edgeIndex)
                             {
                                 int nextEdge = edgeIndex + 1;
-                                if (nextEdge == 3)
+                                if (nextEdge == VIDEOCAMERA_TRIANGLE_VERTEX_COUNT)
                                     nextEdge = 0;
                                 int vertexIndex = meshIdx[base + edgeIndex];
-                                CVECTOR edgeStartVec = CVECTOR(
-                                    meshVerts[vertexIndex * (int)(sizeof(GeometryVertex) / sizeof(float))], 0.0f,
-                                    meshVerts[vertexIndex * (int)(sizeof(GeometryVertex) / sizeof(float)) + 2]);
+                                CVECTOR edgeStartVec =
+                                    CVECTOR(meshVerts[vertexIndex * VIDEOCAMERA_GEOMETRY_VERTEX_FLOAT_STRIDE], 0.0f,
+                                            meshVerts[vertexIndex * VIDEOCAMERA_GEOMETRY_VERTEX_FLOAT_STRIDE + 2]);
                                 int nextVertexIndex = meshIdx[base + nextEdge];
-                                CVECTOR edgeEndVec = CVECTOR(
-                                    meshVerts[nextVertexIndex * (int)(sizeof(GeometryVertex) / sizeof(float))], 0.0f,
-                                    meshVerts[nextVertexIndex * (int)(sizeof(GeometryVertex) / sizeof(float)) + 2]);
+                                CVECTOR edgeEndVec =
+                                    CVECTOR(meshVerts[nextVertexIndex * VIDEOCAMERA_GEOMETRY_VERTEX_FLOAT_STRIDE], 0.0f,
+                                            meshVerts[nextVertexIndex * VIDEOCAMERA_GEOMETRY_VERTEX_FLOAT_STRIDE + 2]);
                                 CVECTOR edge(edgeEndVec.x - edgeStartVec.x, 0.0f, edgeEndVec.z - edgeStartVec.z);
                                 CVECTOR normal = !(edge ^ CVECTOR(0.0f, 1.0f, 0.0f));
                                 CVECTOR unitNormal = normal;
@@ -312,7 +324,7 @@ long VideoCamera::Execute(dword delta)
                                     }
                                 }
                             }
-                            base += 3;
+                            base += VIDEOCAMERA_TRIANGLE_VERTEX_COUNT;
                         }
                     }
                 }
@@ -401,7 +413,7 @@ long VideoCamera::Execute(dword delta)
         {
             if (m_moveBackward)
             {
-                m_distanceOffset = dt + dt + m_distanceOffset;
+                m_distanceOffset = m_distanceOffset + (dt + dt);
                 if (m_distanceOffset > 2.0f)
                     m_distanceOffset = 2.0f;
             }
@@ -561,12 +573,12 @@ long VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                         unsigned short *indices;
                         m_renderService->GetTrack((dword)&verts, (dword)&indices, entity->m_handle, 0);
                         CVECTOR pos = CVECTOR(0.0f, 0.0f, 0.0f);
-                        for (int corner = 0; corner < 3; ++corner)
+                        for (int corner = 0; corner < VIDEOCAMERA_TRIANGLE_VERTEX_COUNT; ++corner)
                         {
                             int vertexIndex = indices[corner];
-                            pos.x += verts[vertexIndex * (int)(sizeof(GeometryVertex) / sizeof(float)) + 0];
-                            pos.y += verts[vertexIndex * (int)(sizeof(GeometryVertex) / sizeof(float)) + 1];
-                            pos.z += verts[vertexIndex * (int)(sizeof(GeometryVertex) / sizeof(float)) + 2];
+                            pos.x += verts[vertexIndex * VIDEOCAMERA_GEOMETRY_VERTEX_FLOAT_STRIDE + 0];
+                            pos.y += verts[vertexIndex * VIDEOCAMERA_GEOMETRY_VERTEX_FLOAT_STRIDE + 1];
+                            pos.z += verts[vertexIndex * VIDEOCAMERA_GEOMETRY_VERTEX_FLOAT_STRIDE + 2];
                         }
                         m_pos.x = pos.x * 0.33333334f;
                         m_pos.y = pos.y * 0.33333334f;

@@ -240,3 +240,33 @@ and `docs/INDEX.md` were not edited.
 ## Batch H6 boundary helpers (O4)
 
 - `d_avi.cpp`: added `AviBottomRow(buffer, height, stride)` for the bottom-up DIB row start and used it in all four `VIDEO_AVI::Frame` format cases; `VIDEO_AVI::Frame` remains 1.0 and all rows unchanged vs `baseline-batchH6`.
+
+## Style-rule audit (VideoCamera)
+
+- Tree state: branch `main`, HEAD `ff3f1c47`; style-audit edits unstaged, index untouched.
+- Scanner before (`%TEMP%\opencode\style-audit-before-m2.json`): candidate=29, likely_exempt=31, approved_exception=5 (r1 1, r5 4, r7 5, r8 19).
+- Scanner after (`%TEMP%\opencode\style-audit-after-m2.json`): candidate=4, likely_exempt=31, approved_exception=5 (r5 4, all documented exceptions).
+- Triaged: 25 fixed (r1 1, r7 5, r8 19), 4 retained exceptions.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 1 | 1 | fixed: `Collide` index pointer uses `reinterpret_cast<dword *>(&indices[triangleIndex * VIDEOCAMERA_TRIANGLE_VERTEX_COUNT])` | `b_camera.cpp:94` (final); same returned pointer value; `Collide` 100.00% |
+| 2 dummy/volatile | 0 | 0 | - | - |
+| 3 cast chains | 0 | 0 | - | - |
+| 4 asm/intrinsics | 0 | 0 | - | approved asm blocks unchanged (5) |
+| 5 goto | 4 | 4 | exception 4: asm loop labels `outloop1..4` inside the four approved `__asm` cases of `VIDEO_AVI::Frame` | `d_avi.cpp:140,180,219,251`; AGENTS rule 4 user approval 2026-12-25; reference `ref/rea/ida/VideoCamera/asm/10003C30.asm`; not C labels/goto |
+| 6 names | 0 | 0 | - | - |
+| 7 byte-walking | 5 | 5 | fixed 5: `array_numeric_stride` 2 and `literal_offset_or_stride` 2 resolved by the triangle vertex constant (`triangleIndex * VIDEOCAMERA_TRIANGLE_VERTEX_COUNT`); `indexed_numeric_stride` 1 resolved by the same constant plus pointer-to-element form; `pointer_increment_literal` 1 uses `base += VIDEOCAMERA_TRIANGLE_VERTEX_COUNT`; `array_byte_offset_arithmetic` 1 rewritten symmetrically to `m_distanceOffset = m_distanceOffset + (dt + dt);` (scanner matched the `Offset` suffix and `dt` heuristic; same x87 accumulation) | `b_camera.cpp:46,67,82,315,404` (before); `b_camera.cpp:40,94,286,327,416` (final); all report rows equal baseline |
+| 8 magic/capacity | 19 | 19 | fixed 19: 15 `sizeof_array_division` use `VIDEOCAMERA_GEOMETRY_VERTEX_FLOAT_STRIDE 10`; 2 `literal_loop_bound_array_extent` use `VIDEOCAMERA_TRIANGLE_VERTEX_COUNT 3`; 2 `literal_offset_or_stride` resolve through the same triangle constant | `VideoCamera.h:23-24`; `COMMON_H/g04_track.h:31-43` (40-byte `GeometryVertex`); `b_camera.cpp:40,43,46,49,52,55,67,69,71,281-286,315,564,567-569` (before); layouts/immediates unchanged |
+
+- Retained exceptions (all documented in `docs/style-rules-audit.md` §8.15):
+  - `d_avi.cpp:140,180,219,251` `outloop1..4` are assembly-local loop labels in the user-approved reference-matching `__asm` pixel-conversion bodies (`VIDEO_AVI::Frame`), not C `goto`/label control flow.
+- New constants: `VIDEOCAMERA_GEOMETRY_VERTEX_FLOAT_STRIDE 10`, `VIDEOCAMERA_TRIANGLE_VERTEX_COUNT 3` (`VideoCamera.h:23-24`, decimal).
+- Original-engine bug references: none new. GOG patches: none.
+- Cross-module checks: `VideoCamera.h` is included only by VideoCamera sources; only VideoCamera rebuilt.
+- Mandatory checks:
+  - `build.ps1 -Target VideoCamera`: accepted+analysis OK (`pwsh 7`).
+  - `build_debug_vc6.py --target VideoCamera --skip-build`: `.text 0x8dd6` on both sides.
+  - reccmp --nolib: 32/32 implemented, Accuracy/Progress 99.78% (open `Execute` 96.61 and `ProcessMessage(dword,dword,dword)` 96.29 unchanged), all report rows equal baseline (0 matching/diff/recomp differences).
+  - datacmp: 2 variables, 0 issues; verexp: empty; reccmp-vtable: 5/5 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, notes LF.
+- Open questions/residues: none new; two pre-existing open rows unchanged.

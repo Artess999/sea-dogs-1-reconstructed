@@ -7,7 +7,7 @@ void __fastcall SetWidgetContext(VAPI *api, dword owner)
     g_eventOwner = (int)owner;
 }
 
-int __fastcall CreateEditControl(int id, float x, float y, float w, float h, const char *text, int flags)
+int __fastcall CreateEditControl(int id, float x, float y, float width, float height, const char *text, int flags)
 {
     RECT_F rect;
     float coord;
@@ -17,11 +17,11 @@ int __fastcall CreateEditControl(int id, float x, float y, float w, float h, con
 
     coord = x;
     rect.left = coord * g_inv800;
-    coord = x + w;
+    coord = x + width;
     rect.right = coord * g_inv800;
     coord = y;
     rect.top = coord * g_inv600;
-    coord = y + h;
+    coord = y + height;
     rect.bottom = coord * g_inv600;
 
     if (id < 0)
@@ -38,7 +38,7 @@ int __fastcall CreateEditControl(int id, float x, float y, float w, float h, con
     return handle;
 }
 
-int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float h, int style)
+int __fastcall CreateBackgroundControl(int id, float x, float y, float width, float height, int style)
 {
     RECT_F rect;
     float coord;
@@ -48,11 +48,11 @@ int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float 
 
     coord = x;
     rect.left = coord * g_inv800;
-    coord = x + w;
+    coord = x + width;
     rect.right = coord * g_inv800;
     coord = y;
     rect.top = coord * g_inv600;
-    coord = y + h;
+    coord = y + height;
     rect.bottom = coord * g_inv600;
 
     if (id < 0)
@@ -66,8 +66,8 @@ int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float 
     return handle;
 }
 
-int __fastcall CreateSpinControl(dword *out, int initialValue, int low, int high, int id, float x, float y, float w,
-                                 float h, int flags)
+int __fastcall CreateSpinControl(dword *out, int initialValue, int low, int high, int id, float x, float y, float width,
+                                 float height, int flags)
 {
     RECT_F rect;
     float coord;
@@ -77,11 +77,11 @@ int __fastcall CreateSpinControl(dword *out, int initialValue, int low, int high
 
     coord = x;
     rect.left = coord * g_inv800;
-    coord = x + w;
+    coord = x + width;
     rect.right = coord * g_inv800;
     coord = y;
     rect.top = coord * g_inv600;
-    coord = y + h;
+    coord = y + height;
     rect.bottom = coord * g_inv600;
 
     if (id < 0)
@@ -97,7 +97,7 @@ int __fastcall CreateSpinControl(dword *out, int initialValue, int low, int high
     return (int)*out;
 }
 
-int __fastcall CreateMenuControl(dword *out, int id, float x, float y, float w, float h, int flags)
+int __fastcall CreateMenuControl(dword *out, int id, float x, float y, float width, float height, int flags)
 {
     RECT_F rect;
     float coord;
@@ -107,11 +107,11 @@ int __fastcall CreateMenuControl(dword *out, int id, float x, float y, float w, 
 
     coord = x;
     rect.left = coord * g_inv800;
-    coord = x + w;
+    coord = x + width;
     rect.right = coord * g_inv800;
     coord = y;
     rect.top = coord * g_inv600;
-    coord = y + h;
+    coord = y + height;
     rect.bottom = coord * g_inv600;
 
     if (id < 0)
@@ -125,7 +125,8 @@ int __fastcall CreateMenuControl(dword *out, int id, float x, float y, float w, 
     return (int)*out;
 }
 
-int __fastcall CreateListControl(dword *out, int id, float x, float y, float w, float h, const char *title, int rows)
+int __fastcall CreateListControl(dword *out, int id, float x, float y, float width, float height, const char *title,
+                                 int rows)
 {
     RECT_F rect;
     float coord;
@@ -135,11 +136,11 @@ int __fastcall CreateListControl(dword *out, int id, float x, float y, float w, 
 
     coord = x;
     rect.left = coord * g_inv800;
-    coord = x + w;
+    coord = x + width;
     rect.right = coord * g_inv800;
     coord = y;
     rect.top = coord * g_inv600;
-    coord = y + h;
+    coord = y + height;
     rect.bottom = coord * g_inv600;
 
     if (id < 0)
