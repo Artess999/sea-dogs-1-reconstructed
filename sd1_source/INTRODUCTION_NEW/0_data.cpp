@@ -1,9 +1,9 @@
 #include "INTRODUCTION_NEW.h"
 #include "api2d.h"
 
-char g_strDefaultValue[2] = "0";
-char g_iniKeyDelim[2] = "#";
-char g_atKeyDelim[2] = "@";
+char g_strDefaultValue[] = "0";
+char g_iniKeyDelim[] = "#";
+char g_atKeyDelim[] = "@";
 
 dword g_surfaceDefault = -1;
 float g_scaleX = 1.0f;

@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include "g05_gdi.h"
 #include "g09_layer.h"
-static const char g_strTraceGeometryLoadFile[47] = "long GEOMETRY::LoadFile(char *fname, long pos)";
+static const char g_strTraceGeometryLoadFile[] = "long GEOMETRY::LoadFile(char *fname, long pos)";
 
 struct ENGINE_GEOM_FILEHDR
 {

@@ -32,9 +32,9 @@ an acceptance gate**: `reccmp` and structural audits remain mandatory.
 Findings have these statuses:
 
 - `candidate` - requires manual review; only this status counts for `--fail-on candidate`;
-- `likely_exempt` - heuristic documented exemption (string data objects,
-  `unk_*`/`pad_*`, geometry/format/API/§7 KEEP, local scratch, cleanup-goto,
-  decimal constants, etc.);
+- `likely_exempt` - heuristic documented exemption (`unk_*`/`pad_*`,
+  geometry/format/API/§7 KEEP, local scratch, cleanup-goto, decimal constants,
+  etc.);
 - `approved_exception` - explicit approval from `AGENTS.md` (currently the
   rule-4 `__asm` exception allowlist).
 
@@ -81,7 +81,7 @@ Example category dictionary (used in JSON/text and in the sections below):
 `dummy_name`, `stacked_c_cast`, `inline_asm`, `intrinsic`, `goto_cleanup`,
 `placeholder_name`, `single_letter_name`, `allowed_unk_placeholder`,
 `indexed_numeric_stride`, `deref_offset_arithmetic`, `literal_array_extent`,
-`exact_string_data_object`, `local_scratch_array`, `sizeof_array_division`,
+`explicit_string_literal_extent`, `local_scratch_array`, `sizeof_array_division`,
 `literal_memory_size`, `literal_loop_bound_array_extent`,
 `hex_capacity_constant`, `define_not_upper_snake`, `duplicate_define`,
 `unused_define`, etc. The full set is in the scanner's `REASONS`/category logic
@@ -157,7 +157,11 @@ for affected shared headers):
      use that to synchronize the constant name between declaration and
      definition.
 3. **Shared string/data objects**:
-   - exact `const char name[N] = "..."` with `N = len+1` is `likely_exempt`;
+   - string data objects initialized with a string literal use inferred `[]`
+     (`char name[] = "...";` / `const char name[] = "...";`,
+     `extern char name[];` / `extern const char name[];`);
+   - an explicit literal `[N]` equal to literal bytes + NUL is `candidate`
+     (`explicit_string_literal_extent`; recommendation: inferred `[]`);
    - oversized buffers (`N > len+1`) are `candidate`: that is capacity, so
      name it with a decimal constant or justify it as format/API.
 4. **Duplicate/unused constants**:
@@ -176,7 +180,7 @@ for affected shared headers):
    decimal values (not hex); hex is allowed only for masks/flags/protocol/API/
    format/offsets, and such names are marked `hex_constant_exempt`.
 2. Verify every exception against its source:
-   - string data objects - extent exactly equals literal bytes + NUL;
+   - string data objects - inferred `[]` for a string literal initializer; an explicit `[N]` equal to literal bytes + NUL is candidate `explicit_string_literal_extent`;
    - `unk_*`/`pad_*` - allowed placeholder/layout (not a rule 6/8 violation);
    - geometry/format/API/§7 KEEP - really geometry/format/API or a fixed layout
      from `ref/`;
@@ -422,6 +426,10 @@ including #54-#66) are preserved per `ref/`.
   indexing, or a semantic constant expresses the meaning;
 - a fixed array is declared with a named capacity constant
   (`MENU_FILE_CAPACITY`, `FIELD_COUNT`, etc.), not a literal;
+- string data objects initialized with a string literal use an inferred extent
+  (`char name[] = "...";`, `const char name[] = "...";`, `extern char name[];`,
+  `extern const char name[];`); do not hard-code the literal's byte count as a
+  numeric extent or capacity constant;
 - use `sizeof(array)/sizeof(array[0])` only in genuinely generic code with an
   unknown extent, not as a substitute for a capacity name;
 - `memset`/`memcpy`/`memmove`/alloc use `sizeof(x)` or a named capacity, not a
@@ -438,10 +446,14 @@ including #54-#66) are preserved per `ref/`.
 **What the scanner finds.**
 - (a) `literal_array_extent` - all fixed-array declarations with numeric
   literal extents (extern/definitions/fields/static/locals/2D), with
-  `likely_exempt` for `exact_string_data_object` (extent equals string literal
-  bytes + NUL), `layout_placeholder_array` (`unk_*`/`pad_*`),
+  `likely_exempt` for `layout_placeholder_array` (`unk_*`/`pad_*`),
   `local_scratch_array` (non-static local buffer),
   `geometry_format_api_array` (geometry/format/API/§7 KEEP heuristic);
+  `explicit_string_literal_extent` - a char/byte 1-D array with a string
+  literal initializer whose explicit literal extent equals literal bytes + NUL
+  (candidate; recommendation: inferred `[]`); `char x[] = "...";`,
+  `const char x[] = "...";`, `extern char x[];` and `extern const char x[];`
+  produce no finding;
 - (b) `sizeof_array_division` - remaining `sizeof(arr)/sizeof(arr[0])` and
   `sizeof(arr)/sizeof(*arr)` forms (any `sizeof(...) / sizeof(...)` for manual
   review: generic helper or forgotten capacity);
@@ -467,6 +479,9 @@ including #54-#66) are preserved per `ref/`.
 - every `literal_array_extent`: replace the literal with a named UPPER_SNAKE
   capacity constant in decimal; for extern, synchronize with the definition
   (stage 3); if geometry/format/API/layout, justify and keep;
+- every `explicit_string_literal_extent`: replace the definition with inferred
+  `[]` (`char name[] = "...";`, preserving `const`/`static`) and all matching
+  `extern` declarations with `extern [const] char name[];`;
 - hex sizes and hex capacity values: convert to decimal; exception only if it
   is truly a mask/flag/protocol/API/format/offset (not a power-of-two capacity
   such as `0x100`);
@@ -482,7 +497,7 @@ including #54-#66) are preserved per `ref/`.
 - `COMMON_H`: new capacity constants are decimal UPPER_SNAKE `#define`s; do not
   add new enums/global objects; do not touch existing enums (`NATION_COUNT`).
 
-**Documented exceptions.** Exact string data objects; `unk_*`/`pad_*` layout;
+**Documented exceptions.** `unk_*`/`pad_*` layout;
 geometry/format/API/§7 KEEP; local scratch; constants with hex for
 masks/flags/protocol/API/format/offsets/ASCII tags; preserved original-engine
 bugs (`docs/original-engine-bugs.md`, including #54-#66); GOG patches

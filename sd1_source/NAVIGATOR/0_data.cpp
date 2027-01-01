@@ -22,10 +22,10 @@ int g_townNationData[NAVIGATOR_TOWN_NATION_DATA_COUNT] = {
     67, 10, 29, 48, 50, 33, 16, 13, 30, 32, 47, 51, 64, 70, 40, 10, 20, 30, 50, 60, 70, 40, 16, 24, 32, 48, 56,
     64, 40, 36, 37, 38, 39, 41, 42, 43, 13, 22, 31, 40, 49, 58, 67, 76, 57, 0,  19, 38, 59, 42, 25, 8,  21, 23,
     38, 55, 72, 80, 61, 42, 40, 10, 20, 30, 50, 60, 70, 80, 40, 16, 24, 32, 48, 56, 64, 72};
-char g_ammoItemNameCannonballs[12] = "Cannonballs";
-char g_ammoItemNameGrapes[7] = "Grapes";
-char g_ammoItemNameKnippels[9] = "Knippels";
-char g_ammoItemNameBombs[6] = "Bombs";
-char g_defaultFieldValue[2] = "0";
+char g_ammoItemNameCannonballs[] = "Cannonballs";
+char g_ammoItemNameGrapes[] = "Grapes";
+char g_ammoItemNameKnippels[] = "Knippels";
+char g_ammoItemNameBombs[] = "Bombs";
+char g_defaultFieldValue[] = "0";
 
 int g_dirs[NAVIGATOR_RAY_POINT_COUNT][2] = {{-1, -1}, {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}};

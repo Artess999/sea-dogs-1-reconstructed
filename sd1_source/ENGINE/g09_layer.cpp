@@ -8,13 +8,13 @@
 #include "ENGINE_strings.h"
 #include "g03_util.h"
 #include "game_codes.h"
-static const char g_strTraceDeleteEntity[47] = "_DeleteEntity(long Id,BOOL free_entity_memory)";
-static const char g_strTraceLayerExecuteServerMessage[42] = "LAYER::ExecuteServerMessage(BYTE* pMData)";
-static const char g_strTraceLayerProcessMessages[25] = "LAYER::ProcessMessages()";
-static const char g_strTraceLayerExecute[32] = "LAYER::Execute(DWORD DeltaTime)";
-static const char g_strTraceLayerExecuteExclusive[41] = "LAYER::ExecuteExclusive(DWORD DeltaTime)";
-static const char g_strTraceLayerExecuteNormal[38] = "LAYER::ExecuteNormal(DWORD DeltaTime)";
-static const char g_strTraceLayerProcessEvent[79] =
+static const char g_strTraceDeleteEntity[] = "_DeleteEntity(long Id,BOOL free_entity_memory)";
+static const char g_strTraceLayerExecuteServerMessage[] = "LAYER::ExecuteServerMessage(BYTE* pMData)";
+static const char g_strTraceLayerProcessMessages[] = "LAYER::ProcessMessages()";
+static const char g_strTraceLayerExecute[] = "LAYER::Execute(DWORD DeltaTime)";
+static const char g_strTraceLayerExecuteExclusive[] = "LAYER::ExecuteExclusive(DWORD DeltaTime)";
+static const char g_strTraceLayerExecuteNormal[] = "LAYER::ExecuteNormal(DWORD DeltaTime)";
+static const char g_strTraceLayerProcessEvent[] =
     "LAYER::ProcessEvent(long event_code,long event_data_size,BYTE* event_data_PTR)";
 
 extern const float g_f_half;

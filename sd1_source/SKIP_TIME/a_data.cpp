@@ -1,7 +1,7 @@
 #include <windows.h>
 #include "SKIP_TIME.h"
 
-char g_defaultFieldValue[2] = "0";
+char g_defaultFieldValue[] = "0";
 
 char *g_months[GAME_MONTH_COUNT] = {
     "January", "February", "March",     "April",   "May",      "June",

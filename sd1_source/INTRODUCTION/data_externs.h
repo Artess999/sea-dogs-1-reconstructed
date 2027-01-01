@@ -3,9 +3,9 @@
 #ifndef _INTRO_DATA_EXTERNS_H_
 #define _INTRO_DATA_EXTERNS_H_
 
-extern char g_strDefaultValue[2];
-extern char g_iniKeyDelim[2];
-extern char g_atKeyDelim[2];
+extern char g_strDefaultValue[];
+extern char g_iniKeyDelim[];
+extern char g_atKeyDelim[];
 
 extern int g_unkE834;
 extern int g_unkE838;

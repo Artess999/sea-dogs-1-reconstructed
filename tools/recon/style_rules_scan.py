@@ -7,7 +7,7 @@ module and rule, and classifies each finding as one of:
 
 * ``candidate`` - needs manual review (the only status ``--fail-on`` counts);
 * ``likely_exempt`` - heuristic exemption documented in the scanner (layout
-  placeholders, exact string data objects, local scratch arrays, approved
+  placeholders, local scratch arrays, approved
   constant forms, cleanup gotos, etc.);
 * ``approved_exception`` - an explicit user-approved exception from AGENTS.md
   (currently the rule-4 inline-asm allowlist).
@@ -1254,15 +1254,16 @@ def _classify_array_decl(
             "unk_*/pad_* layout placeholder array; keep the reference layout",
             "layout_placeholder_array",
         )
-    # Exact string data object: char/byte 1-D array sized to the literal + NUL.
+    # String literal initializer matched to an explicit byte-count extent:
+    # prefer an inferred array bound (char name[] = "..."; / extern char name[];).
     if not is_typedef and initializer and all(t.kind == "string" for t in initializer):
         if re.search(r"\b(?:char|byte|u8|s8|int8_t)\b", lower_type) and len(extents) == 1 and len(numeric_dims) == 1:
             total_bytes = sum(_c_string_byte_length(t.value) for t in initializer) + 1
             if extents[0] == total_bytes:
                 return (
-                    LIKELY_EXEMPT,
-                    "exact string data object: extent matches literal byte length + NUL",
-                    "exact_string_data_object",
+                    CANDIDATE,
+                    "explicit string literal extent duplicates literal byte length + NUL; use inferred [] (char name[] = \"...\"; / extern char name[];)",
+                    "explicit_string_literal_extent",
                 )
     if in_function and not is_extern and not is_static and not is_typedef:
         return (

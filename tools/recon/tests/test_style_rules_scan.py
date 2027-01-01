@@ -232,7 +232,7 @@ def test_rule8_arrays_sizeof_memory_loop_offsets(tmp_path):
         by_line.setdefault(f.line, []).append(f)
     assert any(f.status == scanmod.CANDIDATE and f.category == "literal_array_extent" for f in by_line[1])
     assert any(f.status == scanmod.CANDIDATE and f.category == "literal_array_extent" for f in by_line[2])
-    assert any(f.status == scanmod.LIKELY_EXEMPT and f.category == "exact_string_data_object" for f in by_line[3])
+    assert any(f.status == scanmod.CANDIDATE and f.category == "explicit_string_literal_extent" for f in by_line[3])
     assert any(f.status == scanmod.LIKELY_EXEMPT and f.category == "layout_placeholder_array" for f in by_line[4])
     assert any(f.status == scanmod.CANDIDATE and f.category == "literal_array_extent" for f in by_line[5])
     assert by_line.get(6) is None  # named extent, not a numeric literal
@@ -250,6 +250,44 @@ def test_rule8_arrays_sizeof_memory_loop_offsets(tmp_path):
     assert any(f.category == "literal_loop_bound_array_extent" and f.line == 16 for f in findings)
     assert not any(f.category == "literal_loop_bound_array_extent" and f.line == 17 for f in findings)
     assert any(f.category == "literal_offset_or_stride" and f.line == 18 for f in findings)
+
+
+def test_rule8_inferred_string_literal_extents(tmp_path):
+    text = (
+        "extern char g_externInferred[];\n"
+        "char g_inferred[] = \"hello\";\n"
+        "const char g_constInferred[] = \"hello\";\n"
+        "char g_explicit[6] = \"hello\";\n"
+        "char g_capacity[8] = \"hello\";\n"
+        "extern const char g_externExplicit[6];\n"
+        "void f()\n"
+        "{\n"
+        "    char localInferred[] = \"x\";\n"
+        "    char localExplicit[2] = \"x\";\n"
+        "}\n"
+    )
+    findings = collect(tmp_path, {"TEST/a.cpp": text}, [8])
+    by_line = {}
+    for f in findings:
+        by_line.setdefault(f.line, []).append(f)
+    for line in (1, 2, 3, 9):
+        assert not any(f.category == "explicit_string_literal_extent" for f in by_line.get(line, []))
+    assert any(
+        f.status == scanmod.CANDIDATE and f.category == "explicit_string_literal_extent"
+        for f in by_line[4]
+    )
+    assert any(
+        f.status == scanmod.CANDIDATE and f.category == "literal_array_extent"
+        for f in by_line[5]
+    )
+    assert any(
+        f.status == scanmod.CANDIDATE and f.category == "literal_array_extent"
+        for f in by_line[6]
+    )
+    assert any(
+        f.status == scanmod.CANDIDATE and f.category == "explicit_string_literal_extent"
+        for f in by_line[10]
+    )
 
 
 def test_rule8_hex_capacity_convention_and_define_hygiene(tmp_path):

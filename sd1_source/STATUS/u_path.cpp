@@ -3,8 +3,8 @@
 #include <string.h>
 #include "STATUS.h"
 
-extern char g_rectFormat[12];
-extern char g_pointFormat[6];
+extern char g_rectFormat[];
+extern char g_pointFormat[];
 
 const char *__fastcall FindMarker(const char *text, const char *marker)
 {

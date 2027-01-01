@@ -13,11 +13,11 @@ extern float g_fireRangeModifier;
 extern int g_unk_15098[12];
 extern char g_ammoItemNames[NAVIGATOR_AMMO_TYPE_COUNT][NAVIGATOR_AMMO_NAME_CAPACITY];
 extern int g_townNationData[NAVIGATOR_TOWN_NATION_DATA_COUNT];
-extern char g_ammoItemNameCannonballs[12];
-extern char g_ammoItemNameGrapes[7];
-extern char g_ammoItemNameKnippels[9];
-extern char g_ammoItemNameBombs[6];
+extern char g_ammoItemNameCannonballs[];
+extern char g_ammoItemNameGrapes[];
+extern char g_ammoItemNameKnippels[];
+extern char g_ammoItemNameBombs[];
 extern char *g_months[GAME_MONTH_COUNT];
-extern char g_defaultFieldValue[2];
+extern char g_defaultFieldValue[];
 
 #endif

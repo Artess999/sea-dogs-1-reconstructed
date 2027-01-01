@@ -6,7 +6,7 @@
 extern int g_eventOwner;
 extern char *g_months[GAME_MONTH_COUNT];
 
-extern char g_strZero[2];
-extern char g_strShipFilePattern[21];
-extern char g_strFormatS[2];
+extern char g_strZero[];
+extern char g_strShipFilePattern[];
+extern char g_strFormatS[];
 #endif

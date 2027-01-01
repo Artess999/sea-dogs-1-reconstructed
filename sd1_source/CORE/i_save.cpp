@@ -428,7 +428,7 @@ int LCORE::SaveGame(const char *file)
         if (env && m_players[m_selectedPlayer])
             m_players[m_selectedPlayer]->m_block.m_flags = env->languageMask;
     }
-    char fileName[24] = "resource\\saves\\temp.dat";
+    char fileName[] = "resource\\saves\\temp.dat";
     fileHandle = CreateFileA(fileName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
     if (fileHandle == INVALID_HANDLE_VALUE)
         return 0;
@@ -712,7 +712,7 @@ static int FindScriptByName(CORE_SCRIPT **scripts, int scriptCount, const char *
 
 int LCORE::LoadGame(const char *file)
 {
-    char fileName[24] = "resource\\saves\\temp.dat";
+    char fileName[] = "resource\\saves\\temp.dat";
     char questName[276];
     char scriptName[304];
     char nameBuffer[32];

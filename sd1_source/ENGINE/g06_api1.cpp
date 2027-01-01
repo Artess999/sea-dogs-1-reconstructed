@@ -5,7 +5,7 @@
 #include <stdarg.h>
 #include "g06_interfaces.h"
 #include "ENGINE_strings.h"
-static const char g_strTraceApiBaseConSend[96] =
+static const char g_strTraceApiBaseConSend[] =
     "API_BASE_CON::Send_Message(long _Message,long _Destination,long _Source,char *_Data_Format,...)";
 
 long API_BASE_CON::OpenResourceByName(const char *moduleName, const char *dataName)

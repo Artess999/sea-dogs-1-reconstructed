@@ -4,7 +4,7 @@
 #include <string.h>
 #include <math.h>
 #include "g10_render3d.h"
-static const char g_strTraceRemoveLight[38] = "RemoveLight(long Layer_code, long id)";
+static const char g_strTraceRemoveLight[] = "RemoveLight(long Layer_code, long id)";
 
 int g_lightPassCounterA = 0;
 int g_lightPassCounterB = 0;

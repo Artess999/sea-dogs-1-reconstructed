@@ -3,10 +3,10 @@
 #include <string.h>
 #include "QUEST_EDITOR.h"
 
-char g_questPathFormatCreate[6] = "%s\\%s";
-char g_questPathFormatOpen[6] = "%s\\%s";
-char g_questPathFormatHeaderRead[6] = "%s\\%s";
-char g_questPathFormatHeaderWrite[6] = "%s\\%s";
+char g_questPathFormatCreate[] = "%s\\%s";
+char g_questPathFormatOpen[] = "%s\\%s";
+char g_questPathFormatHeaderRead[] = "%s\\%s";
+char g_questPathFormatHeaderWrite[] = "%s\\%s";
 
 static __inline void QuestReadRecordHeader(byte *&cursor, QUEST_RECORD *record)
 {

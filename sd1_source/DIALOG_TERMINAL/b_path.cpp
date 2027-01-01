@@ -3,8 +3,8 @@
 #include <string.h>
 #include "DIALOG_TERMINAL.h"
 
-static char g_iniKeyDelim[2] = "#";
-static char g_iniAtKeyDelim[2] = "@";
+static char g_iniKeyDelim[] = "#";
+static char g_iniAtKeyDelim[] = "@";
 char g_iniDefaultValues[28];
 
 static const char *__fastcall FindMarker(const char *text, const char *marker)

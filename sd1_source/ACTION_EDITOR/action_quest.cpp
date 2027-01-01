@@ -3,7 +3,7 @@
 #include <string.h>
 #include "ACTION_EDITOR.h"
 
-char g_questPathFormatHeader[6] = "%s\\%s";
+char g_questPathFormatHeader[] = "%s\\%s";
 
 QUEST_FILE::QUEST_FILE()
 {

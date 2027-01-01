@@ -355,7 +355,10 @@ Strictly forbidden (do not use to force a match):
    never new global objects; preserve array dimensions and layout exactly.
    Write capacity/count constants and fixed-array extents in decimal
    (`#define MENU_FILE_CAPACITY 256`, not `0x100`); keep hexadecimal for masks,
-   flags, protocol/API/file-format values and offsets.
+   flags, protocol/API/file-format values and offsets. String data objects
+   initialized with a string literal use an inferred extent
+   (`char name[] = "...";`, `extern char name[];`); do not hard-code the
+   literal's byte count as a numeric extent or capacity constant.
 
 Required workflow:
 

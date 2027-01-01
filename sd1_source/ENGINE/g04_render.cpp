@@ -2,7 +2,7 @@
 #include "g_view.h"
 #include "g04_common.h"
 #include "g03_texture.h"
-static const char g_strTraceEngineSpriteLock[28] = "ENGINE::SpriteLock(long id)";
+static const char g_strTraceEngineSpriteLock[] = "ENGINE::SpriteLock(long id)";
 
 #pragma pack(push, 1)
 

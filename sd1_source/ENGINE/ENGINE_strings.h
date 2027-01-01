@@ -4,24 +4,23 @@
 #define ENGINE_INI_KEY_COUNT 17
 #define ENGINE_INI_LEGACY_KEY_COUNT 7
 
-extern const char g_strTraceServerHardwareRestart[26];
-extern const char g_strTraceServerRealize[18];
-extern const char g_strTraceServerRealizeCore[23];
+extern const char g_strTraceServerHardwareRestart[];
+extern const char g_strTraceServerRealize[];
+extern const char g_strTraceServerRealizeCore[];
 
-extern const char g_strTraceServerRealizeLayers[25];
+extern const char g_strTraceServerRealizeLayers[];
 
-extern const char g_strTraceServerProcessSystemMessages[32];
-extern const char g_strTraceServerProcessMessages[26];
+extern const char g_strTraceServerProcessSystemMessages[];
+extern const char g_strTraceServerProcessMessages[];
 
-extern const char g_strTraceExclusiveEntityExecute[36];
+extern const char g_strTraceExclusiveEntityExecute[];
 
-extern const char g_strTraceServerExecuteLayers[34];
+extern const char g_strTraceServerExecuteLayers[];
 
-extern const char g_strTraceSoundExecute[26];
+extern const char g_strTraceSoundExecute[];
 
 extern char *g_iniKeyNames[ENGINE_INI_KEY_COUNT];
 
-extern char g_strScreenshotTgaName[13];
-
+extern char g_strScreenshotTgaName[];
 
 #endif

@@ -2,8 +2,8 @@
 #include "g_view.h"
 #include "g09_layer.h"
 #include "g_global_params.h"
-static const char g_strTraceEngineCreateTextureName[39] = "ENGINE::CreateTexture(char * uni_name)";
-static const char g_strTraceEngineCreateTextureFile[35] = "ENGINE::CreateTexture(char *fname)";
+static const char g_strTraceEngineCreateTextureName[] = "ENGINE::CreateTexture(char * uni_name)";
+static const char g_strTraceEngineCreateTextureFile[] = "ENGINE::CreateTexture(char *fname)";
 
 void *__cdecl operator new(unsigned int size);
 

@@ -3,7 +3,7 @@
 #include <string.h>
 #include "TARGET.h"
 
-char g_iniTagDelimiter[2] = "#";
+char g_iniTagDelimiter[] = "#";
 int g_dead40a = 0x40;
 int g_dead40b = 0x40;
 int g_dead40c = 0x40;

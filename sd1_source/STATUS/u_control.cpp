@@ -7,7 +7,7 @@
 #include "sound_api.h"
 #include "ui_2d.h"
 
-extern char g_strTokenDelimiters[17];
+extern char g_strTokenDelimiters[];
 
 void CControl::SetTitle(const char *text)
 {

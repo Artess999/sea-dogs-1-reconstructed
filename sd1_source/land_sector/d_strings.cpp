@@ -1,5 +1,5 @@
 #include "LAND_SECTOR.h"
-char g_iniKeyDelim[2] = "#";
+char g_iniKeyDelim[] = "#";
 
 int g_unusedConst64A = 0x40;
 int g_unusedConst64B = 0x40;

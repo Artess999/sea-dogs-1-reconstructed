@@ -153,7 +153,7 @@ extern float g_gammaRange;
 extern float g_virtualScreenHeight;
 extern float g_virtualScreenWidth;
 
-extern char g_strSaveRequestTag[2];
+extern char g_strSaveRequestTag[];
 
 #include "MENU_strings.h"
 

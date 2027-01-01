@@ -5,7 +5,7 @@
 #include <string.h>
 #include "STATUS.h"
 
-extern char g_strZero[2];
+extern char g_strZero[];
 
 IDF::~IDF()
 {

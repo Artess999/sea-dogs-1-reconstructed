@@ -26,4 +26,4 @@ float g_virtualScreenWidth = 800.0f;
 float g_helperScaleX = 1.0f;
 float g_helperScaleY = 1.0f;
 
-char g_strSaveRequestTag[2] = "s";
+char g_strSaveRequestTag[] = "s";

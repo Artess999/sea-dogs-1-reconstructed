@@ -132,5 +132,5 @@ public:
     SKIP_TIME_WORLD_DATA m_world;
 };
 
-extern char g_defaultFieldValue[2];
+extern char g_defaultFieldValue[];
 #endif

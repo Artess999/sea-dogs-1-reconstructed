@@ -6,6 +6,6 @@
 
 extern char g_cannonballs[CANNON_AMMO_TYPE_COUNT][CANNON_AMMO_NAME_CAPACITY];
 extern char *g_months[GAME_MONTH_COUNT];
-extern char g_strDefaultValue[2];
+extern char g_strDefaultValue[];
 
 #endif

@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "ISLAND.h"
-static char g_iniKeyDelim[2] = "#";
+static char g_iniKeyDelim[] = "#";
 
 static int g_unusedConst64A = 0x40;
 static int g_unusedConst64B = 0x40;
