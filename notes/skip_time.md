@@ -111,11 +111,17 @@ module body and only `_srand` in the non-module review list.
   `WORLD_DATA` (`SKIP_TIME_WORLD_DATA : public WORLD_DATA`), game info uses
   shared `ENGINE_CONFIG`, `spriteRect` is `RECT`, camera nodes use shared
   `ENGINE_CAMERA_RECORD`, and `TEXTURED_SPRITE_FACE` is shared from `face.h`;
-  no raw pointer arithmetic. `SKIP_TIME_WORLD_DATA` keeps the opaque layout gaps
-  `unk_340A8[0x14]`/`unk_34340[0x1130]`/`unk_35558[0x10]`/`unk_35578[0x10C]`
-  as documented layout exceptions (`docs/style-rules-audit.md` §8.61) because
-  the reference only witnesses the offsets before/after them (`E+0x342F0`,
-  `E+0x35540..35618`, `E+0x35684..356A4`).
+  no raw pointer arithmetic. The four unaccessed opaque layout gaps that
+  preserved original reference offsets (`unk_340A8[0x14]`,
+  `unk_34340[0x1130]`, `unk_35558[0x10]`, `unk_35578[0x10C]`) were removed in
+  the 2027-01-02 develop cleanup: `SKIP_TIME_WORLD_DATA` is internal to this
+  module, its layout is not exposed to other modules, and all accesses go
+  through named fields. The compact layout is covered by
+  `test/unit/test_skip_time_layout.cpp`; `AddShip`, `IsOwnShip`,
+  `SelectBehaviorDefault` and `ProcessMessage` are covered by
+  `test/behavior/test_skip_time_world.cpp`. Reference offsets before/after the
+  former gaps (`E+0x342F0`, `E+0x35540..35618`, `E+0x35684..356A4`) remain
+  recorded above as historical reconstruction evidence.
   `CalcAngle` is a single inline helper in `d_main.cpp` with the reference
   normalization order and `g_zeroF` comparison.
 - Module data: the `.data` block at `0x1000b030..0x1000b883` holds shared ship

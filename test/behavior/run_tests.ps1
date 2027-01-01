@@ -88,6 +88,12 @@ $targets = @(
         Includes = ''
         Libs = ''
     }
+    @{
+        Name = 'skip_time_world'
+        Sources = 'test\behavior\test_skip_time_world.cpp test\unit\test_main.cpp test\integration\fake_api_stubs.cpp sd1_source\SKIP_TIME\d_main.cpp sd1_source\SKIP_TIME\c_world.cpp sd1_source\SKIP_TIME\b_idf.cpp sd1_source\SKIP_TIME\a_data.cpp sd1_source\SKIP_TIME\b_zero.cpp sd1_source\SKIP_TIME\e_const.cpp'
+        Includes = '/I"test\integration"'
+        Libs = 'user32.lib gdi32.lib'
+    }
 )
 
 foreach ($target in $targets) {

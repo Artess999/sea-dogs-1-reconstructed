@@ -43,10 +43,6 @@ struct SKIP_SHIP_LINK
 #define SKIP_TIME_SHIP_LINK_CAPACITY 256
 
 #define SKIP_TIME_WORLD_FACE_COUNT 5
-#define SKIP_TIME_WORLD_GAP_340A8_BYTES 20
-#define SKIP_TIME_WORLD_GAP_34340_BYTES 4400
-#define SKIP_TIME_WORLD_GAP_35558_BYTES 16
-#define SKIP_TIME_WORLD_GAP_35578_BYTES 268
 
 class SKIP_TIME_WORLD_DATA : public WORLD_DATA
 {
@@ -61,7 +57,6 @@ public:
     API2D *nodeApi;
     SERVICE *m_renderService;
     SOUND_API *m_soundService;
-    byte unk_340A8[SKIP_TIME_WORLD_GAP_340A8_BYTES];
     RECT spriteRect;
     dword lastTick;
     dword unk_3432C;
@@ -69,7 +64,6 @@ public:
     float scaleX;
     float scaleY;
     dword unk_3433C;
-    byte unk_34340[SKIP_TIME_WORLD_GAP_34340_BYTES];
     dword tickDelta;
     dword tickNow;
     int shadeLevel;
@@ -82,12 +76,10 @@ public:
     int fadeState;
     long texture;
     float fadeTimer;
-    byte unk_35558[SKIP_TIME_WORLD_GAP_35558_BYTES];
     dword unk_35568;
     float screenWf;
     float viewportBottom;
     float viewportTop;
-    byte unk_35578[SKIP_TIME_WORLD_GAP_35578_BYTES];
     int width3;
     int height3;
     dword navigatorId;

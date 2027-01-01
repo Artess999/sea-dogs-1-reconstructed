@@ -7,6 +7,7 @@ $sources = @(
     'test\unit\test_helpers.cpp',
     'test\unit\test_engine_error.cpp',
     'test\unit\test_engine_layout.cpp',
+    'test\unit\test_skip_time_layout.cpp',
     'test\unit\test_r016_helpers.cpp',
     'sd1_source\ENGINE\g02_error.cpp'
 ) -join ' '

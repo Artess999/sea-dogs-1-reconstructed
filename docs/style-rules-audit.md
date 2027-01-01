@@ -3489,9 +3489,10 @@ at `+0x19C` instead of the invented `m_forwardSpeed` field. The offset is
 remeasured with 37/37 implemented, Accuracy/Progress 99.99% (unchanged single
 `SelectBehavior8` residue), `.text` parity `0x8c74`, `datacmp` 9 variables /
 0 issues, 3/3 vtables 100%; `SKIP_TIME.h` is included only by SKIP_TIME
-sources. `SKIP_TIME_WORLD_DATA` keeps its opaque layout gaps (`unk_340A8[0x14]`,
+sources. `SKIP_TIME_WORLD_DATA` kept its opaque layout gaps (`unk_340A8[0x14]`,
 `unk_34340[0x1130]`, `unk_35558[0x10]`, `unk_35578[0x10C]`) as documented
-layout exceptions below.
+layout exceptions below; they were removed in the 2027-01-02 develop cleanup
+(see §11).
 
 The SM-07 batch audited every SKIP_TIME candidate from the fresh module scan
 (2 candidates: r6 2; before summary candidate=432). All 2 candidates were
@@ -4374,11 +4375,15 @@ Resolved in develop:
   XWINDOWS/WS_* headers, SKIP_TIME layout constants). The intentional MAP
   `StartNewSector` `roll`/`rand()` block is kept verbatim to preserve the
   random stream.
+- SKIP_TIME opaque world-data layout gaps removed: the internal-only
+  `SKIP_TIME_WORLD_DATA` no longer carries the four unaccessed `unk_*` gap
+  arrays; its compact layout is covered by `test/unit/test_skip_time_layout.cpp`
+  and `test/behavior/test_skip_time_world.cpp`, and SKIP_TIME was rebuilt.
 
 Remaining documented exceptions:
 - virtual-slot names (`f2`, `v8`, `v9`) retained for ABI/vtable identity;
-- opaque layout placeholders in `SKIP_TIME_WORLD_DATA` and a few unrelated
-  `WS_*`/`Smoke`/`TOOLS_SHIPEDITOR` fields;
+- opaque layout placeholders in a few unrelated `WS_*`/`Smoke`/`TOOLS_SHIPEDITOR`
+  fields;
 - `CORE/d_player.cpp` shared `goto check` and standard cleanup gotos;
 - original-engine bugs in `docs/original-engine-bugs.md` remain preserved
   except #56 and #509;
