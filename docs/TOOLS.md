@@ -43,6 +43,7 @@
 | `tools/reccmp/vtable_coverage.py` | vtable match/unmatched coverage per target. |
 | `tools/recon/doctor.py` | read-only workspace health check. |
 | `tools/recon/bootstrap_targets.py` | regenerate the target table and reccmp YAML template (explicit use only). |
+| `tools/recon/style_rules_scan.py` | read-only deterministic scanner for `AGENTS.md` matching style rules 1–8 (candidate / likely_exempt / approved_exception by module and rule; `--module`, `--rule`, `--json`, `--include-exempt`, `--fail-on candidate`). Run it before and after a module style audit and when closing a module; checklist and workflow are in [`style-rules-audit.md`](style-rules-audit.md). |
 
 ## 4. Diagnostics (never accept a module on their word)
 

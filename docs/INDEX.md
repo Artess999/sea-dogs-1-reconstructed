@@ -40,6 +40,7 @@ No round logs or per-target pass histories live in this document or in
 | [`plan.md`](../plan.md) | goal, acceptance, rules, queue, decisions |
 | [`INDEX.md`](INDEX.md) | this map |
 | [`TOOLS.md`](TOOLS.md) | what each tool decides and when |
+| [`style-rules-audit.md`](style-rules-audit.md) | AGENTS matching style rules 1–8 audit checklist, scanner workflow and per-module report template |
 | [`original-engine-bugs.md`](original-engine-bugs.md) | defects found in the original shipped engine code (not reconstruction errors) |
 | [`value-conventions.md`](value-conventions.md) | sentinel and all-ones value conventions, applied migration, deferred cleanup |
 | [`gog-binary-patches.md`](gog-binary-patches.md) | known binary patches in the GOG reference PEs and how the source handles them |

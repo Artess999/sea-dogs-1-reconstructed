@@ -1,0 +1,582 @@
+# Audit checklist for AGENTS.md § "Matching decompilation rules and style guide" (rules 1-8)
+
+> **Status: ACTIVE (2027-01-01).** Practical process for per-module verification
+> of `sd1_source/` against rules 1-8 from `AGENTS.md` using
+> `tools/recon/style_rules_scan.py`. This document does not replace `AGENTS.md`
+> or `plan.md`: in case of disagreement, `ref/`, `reccmp` reports, then
+> `AGENTS.md`/`plan.md` take precedence.
+
+## 1. What we check and with what
+
+The goal is not byte identity at any cost, but a **semantically correct
+reconstruction** that also closes in `reccmp` (see `AGENTS.md`). Rules 1-8
+forbid reconstruction workarounds:
+
+1. raw pointer arithmetic (`*(type*)((char*)ptr + N)`, `(char*)arr + ...`);
+2. dummy variables / artificial `volatile` / `(void)var;` / artificial
+   `do { ... } while (0)`;
+3. cast chains (C-style and nested C++ casts);
+4. inline assembly/intrinsics without explicit user approval;
+5. `goto` spaghetti (only standard cleanup/error-exit is allowed);
+6. non-semantic names (only `unk_*` placeholders and real names from `ref/` are
+   allowed as exceptions);
+7. array byte-walking / manual byte offsets instead of typed indexing;
+8. magic numbers for sizes/strides/offsets, literal fixed-array extents,
+   `sizeof(arr)/sizeof(arr[0])`, literal `memset`/`memcpy`/alloc sizes,
+   literal loop/clamp bounds, constant hygiene, and the **decimal convention
+   for capacity/count/size constants and array extents**.
+
+Scanner: `tools/recon/style_rules_scan.py` is read-only, uses only the standard
+library, is deterministic, and groups findings by module and rule. It is **not
+an acceptance gate**: `reccmp` and structural audits remain mandatory.
+Findings have these statuses:
+
+- `candidate` - requires manual review; only this status counts for `--fail-on candidate`;
+- `likely_exempt` - heuristic documented exemption (string data objects,
+  `unk_*`/`pad_*`, geometry/format/API/§7 KEEP, local scratch, cleanup-goto,
+  decimal constants, etc.);
+- `approved_exception` - explicit approval from `AGENTS.md` (currently the
+  rule-4 `__asm` exception allowlist).
+
+By default only `candidate` findings are listed; `likely_exempt` and
+`approved_exception` are always counted in the summary and are listed with
+`--include-exempt`. This keeps exceptions transparent without hiding real
+`candidate` findings.
+
+## 2. Running the scanner
+
+From the repository root with system Python:
+
+```powershell
+# Entire sd1_source (BUILD/TOOLCHAIN excluded), all rules 1-8
+python tools\recon\style_rules_scan.py
+
+# One module, all rules, with exemptions in the output
+python tools\recon\style_rules_scan.py --module TOUCH --include-exempt
+
+# Several modules and specific rules
+python tools\recon\style_rules_scan.py --module CORE SHIP --rule 1 --rule 8
+
+# Machine-readable report for triage (a file is written only by --json)
+python tools\recon\style_rules_scan.py --module TOUCH --format json --json "$env:TEMP\touch-style.json"
+
+# Blocking mode for CI/local verification of one module
+python tools\recon\style_rules_scan.py --module TOUCH --fail-on candidate
+```
+
+CLI options: `--module <T> ...` (repeatable, accepts multiple values and
+comma-separated names, case-insensitive; `COMMON_H` and directory names under
+`sd1_source/` are accepted), `--all`, `--rule <1..8> ...`, `--json <path>`,
+`--format text|json`, `--include-exempt`, `--fail-on candidate`, and the
+auxiliary `--root <path>` for temporary trees/tests.
+
+Exit codes: `0` - normal scan (even when `candidate` findings exist), `1` -
+only with `--fail-on candidate` and at least one `candidate`, `2` - CLI error /
+unknown module / missing `sd1_source`. The scanner writes nothing to the
+repository except the optional `--json` report; under `sd1_source/` it only
+reads.
+
+Example category dictionary (used in JSON/text and in the sections below):
+`raw_pointer_deref_offset`, `byte_pointer_arithmetic`, `volatile_qualifier`,
+`dummy_name`, `stacked_c_cast`, `inline_asm`, `intrinsic`, `goto_cleanup`,
+`placeholder_name`, `single_letter_name`, `allowed_unk_placeholder`,
+`indexed_numeric_stride`, `deref_offset_arithmetic`, `literal_array_extent`,
+`exact_string_data_object`, `local_scratch_array`, `sizeof_array_division`,
+`literal_memory_size`, `literal_loop_bound_array_extent`,
+`hex_capacity_constant`, `define_not_upper_snake`, `duplicate_define`,
+`unused_define`, etc. The full set is in the scanner's `REASONS`/category logic
+and JSON output.
+
+## 3. Audit stages
+
+### Stage 0. Preparation and baseline state
+
+1. Make sure the working tree does not contain unrelated uncommitted changes
+   that you do not want to mix into the audit; do not touch the index.
+2. Save baseline module metrics before edits (`build.ps1 -Target <T>`,
+   `reccmp --nolib`, `datacmp`, `verexp`) - if the module is already closed or
+   in progress, see `notes/<T>.md` and `reports/reccmp/`.
+3. When other executors work in parallel, remember that the scanner reads the
+   current state of `sd1_source/`; trial-run numbers are a snapshot of the tree
+   at run time, not a frozen metric.
+
+### Stage 1. Scan
+
+1. Run the scanner for the module (or module group) with `--json` to a
+   temporary path; on the first pass `--include-exempt` is useful so both
+   candidates and heuristic exemptions are visible.
+2. Review the summary by rule/module and the `candidate` list.
+3. Do not treat `likely_exempt` as an automatic "OK": exemptions are checked
+   selectively/according to section 4, especially in new functions and headers.
+
+### Stage 2. Per-module candidate triage
+
+For every `candidate`:
+
+1. Open the file/line and `ref/rea/...` (ASM/pseudocode) or `notes/<T>.md`.
+2. Classify it:
+   - **fix**: replace with a semantically correct form (struct field, typed
+     array, named capacity constant, proper cast/type, remove dummy/volatile,
+     rewrite goto);
+   - **keep as an approved exception**: only if there is explicit approval in
+     `AGENTS.md` (rule 4) or a confirmed original-engine bug / GOG patch
+     (section 4);
+   - **scanner false positive**: record the reason in the module report (and,
+     if needed, improve the scanner heuristic in a separate change without
+     bending the source to fit);
+   - **open residue**: if the semantically correct form lowers `reccmp`,
+     record the exact cause (compiler tie-break, register allocation, etc.) in
+     `notes/<T>.md` according to `AGENTS.md`, without restoring an incorrect
+     hack.
+3. If source changed, rebuild/re-measure (stage 5) and re-run the scan until
+   only explained candidates remain.
+
+### Stage 3. Cross-module stage (COMMON_H, shared headers, extern vs definition)
+
+This stage is performed separately after the per-module passes (or in parallel
+for affected shared headers):
+
+1. **COMMON_H and shared headers**:
+   - all capacity/count/size constants and array extents use decimal; hex is
+     reserved for masks/flags/protocol/API/format/offsets;
+   - new capacity constants in `COMMON_H` are added as `#define` UPPER_SNAKE
+     (not new global objects, not enum), unless a VC6 tie-break requires
+     otherwise;
+   - do not break or rewrite existing enum constants (for example,
+     `NATION_COUNT`) just for style; do not introduce new capacity-type enum
+     constants;
+   - keep `unk_*`/`pad_*` layout fields and array dimensions without changing
+     layout (§7: preserve array dimensions and layout exactly).
+2. **extern vs definition**:
+   - for every `extern` array, find the definition (in the same module or in
+     another `.cpp`/`COMMON_H`); sizes/constants must match and be named
+     (decimal for capacity);
+   - verify there are no duplicate conflicting definitions with the same name
+     and different sizes; if found, resolve with the module owner;
+   - the scanner marks `extern` arrays with literal extents as `candidate`;
+     use that to synchronize the constant name between declaration and
+     definition.
+3. **Shared string/data objects**:
+   - exact `const char name[N] = "..."` with `N = len+1` is `likely_exempt`;
+   - oversized buffers (`N > len+1`) are `candidate`: that is capacity, so
+     name it with a decimal constant or justify it as format/API.
+4. **Duplicate/unused constants**:
+   - `#define` duplicates within one module with different values are `candidate`;
+   - unused `#define` constants in a module are `candidate` (check whether the
+     constant is part of an external contract/header);
+   - unused `COMMON_H` constants are `likely_exempt` (verify before removal).
+5. **Approved asm exceptions**: compare the scanner allowlist with the current
+   list in `AGENTS.md` (rule 4). The scanner never extends the allowlist on its
+   own: a new exception exists only after explicit user approval and updates
+   to `AGENTS.md`, `notes/<T>.md`, and `APPROVED_ASM` in the scanner.
+
+### Stage 4. Constant and exception verification
+
+1. Verify that all named capacity constants are UPPER_SNAKE and written as
+   decimal values (not hex); hex is allowed only for masks/flags/protocol/API/
+   format/offsets, and such names are marked `hex_constant_exempt`.
+2. Verify every exception against its source:
+   - string data objects - extent exactly equals literal bytes + NUL;
+   - `unk_*`/`pad_*` - allowed placeholder/layout (not a rule 6/8 violation);
+   - geometry/format/API/§7 KEEP - really geometry/format/API or a fixed layout
+     from `ref/`;
+   - local scratch - a local buffer, not a domain capacity;
+   - approved asm - a line from `AGENTS.md` (path + function);
+   - original-engine bugs - see `docs/original-engine-bugs.md` (in particular
+     entries #54-#66 for arrays/buffers/limits: `SEA::GenerateCosTable` #54,
+     `MAN`/`ZOMBI` #55, `WS_PROGRESS`/`WS_SLIDER` #56, `KEY_TABLE::Load` #57,
+     `WATER_TRAIL_CORE::Update` #58, `ALPHABLENDER_ITEM::Remove` #59,
+     `LCORE::CheckQuests` #60, string buffers #61-#62, `PLANE::Init` #63,
+     `MAN`/`ZOMBI`/`TWN_FONTOMS` #64, `GAME_CANNON`/`GAME_GOODS` #65,
+     `Ships.idf` #66; and any other applicable entries) - behaviour is preserved
+     unless the user asked to fix it;
+   - GOG patches - `docs/gog-binary-patches.md` (`CORE::UpdateLoadingScreen`
+     no-CD patches; there are no other patches).
+3. Make sure the exception justification is recorded in `notes/<T>.md`/the
+   module report, not in a C/C++ comment (comments are forbidden in
+   `sd1_source/` by the hard rules).
+
+### Stage 5. Build, reccmp, and mandatory checks after edits
+
+For affected modules and dependent targets (sequentially, `pwsh 7`):
+
+```powershell
+.\tools\recon\build.ps1 -Target <T>
+python tools\reccmp\build_debug_vc6.py --target <T>
+.\.venv-reccmp\Scripts\reccmp-reccmp.exe --target <T> --nolib `
+    --json reports\reccmp\<T>.json --html reports\reccmp\<T>.html
+.\.venv-reccmp\Scripts\reccmp-datacmp.exe --target <T> --all --verbose
+.\.venv-reccmp\Scripts\reccmp-verexp.exe --target <T>
+.\.venv-reccmp\Scripts\python.exe tools\reccmp\update_html.py <T>
+python tools\reccmp\annotations_lint.py
+git diff --check
+```
+
+When signatures/structs/sizes change, also run the structural audit from
+`AGENTS.md` (`blindspots.py`, `structure_audit.py`) and the vtable check when
+needed. Acceptance criteria: no regressions (`regress.py`, no row may drop;
+`datacmp` 0; `verexp` empty; `annotations_lint` clean) and functional identity;
+`Accuracy 100.00%` is closure, while a tie-break residue is recorded in
+`notes/<T>.md` rather than "cured" with a forbidden hack.
+
+## 4. Rule-by-rule review (rules 1-8)
+
+### Rule 1. Raw pointer arithmetic
+
+**Requirement.** Do not write `*(type*)((char*)ptr + 0x10)`, `(char*)arr + ...`
+and other manual memory walks; use structs/fields (`unk_XX` when needed) and
+typed indexing.
+
+**What the scanner finds.** `raw_pointer_cast_deref`,
+`raw_pointer_deref_offset` (`*(T*)(ptr + N)`), `byte_pointer_cast_offset`,
+`byte_pointer_arithmetic`, `pointer_cast_arithmetic` (pointer cast plus
+arithmetic). Ordinary `arr[i]` indexing and ordinary casts to `char*` without
+arithmetic are not violations (but are checked by rule 7).
+
+**Check manually.**
+- whether `ptr + N` walks struct/array fields that should become a field/typed
+  pointer;
+- whether it is string/protocol-buffer handling where a typed form is
+  appropriate (`byte*` plus named offset/header struct);
+- whether the replacement kept layout/offsets unchanged (compare `ref/` and
+  `sizeof`/`offsetof`).
+
+**Exceptions/caveats.** String operations on `char*` without arithmetic;
+format/protocol headers represented as a struct; confirmed original-engine
+bugs (`docs/original-engine-bugs.md`) are preserved only when that is the
+`ref/` behaviour. Rule 1 has no approved asm exceptions.
+
+**Evidence.** For each confirmed case record path/line and the proposed
+replacement or a reference to `notes/<T>.md`; after the fix re-run the scanner
+and `reccmp`.
+
+### Rule 2. Dummy variables / artificial volatility
+
+**Requirement.** No unused variables (`int dummy;`), fake `volatile`, or
+artificial `do { ... } while (0)` for register allocation. Fix register order
+by reordering legitimate locals and extracting meaningful sub-expressions.
+
+**What the scanner finds.** `volatile_qualifier`, `void_discard` (`(void)var;`),
+`do_while_zero`, `dummy_name` (names such as `dummy*`, `unused*`, `discard*`,
+`ignored*`, `junk*`, etc.). The scanner does not perform full dataflow analysis
+of unused variables, so dead locals without a characteristic name must also be
+checked manually/with the compiler.
+
+**Check manually.**
+- `volatile` - a real hardware/OS/API requirement or artificial;
+- `(void)expr;` - warning suppression for a genuinely needed call (for example,
+  an intentional side-effecting call) or a dummy trick;
+- `do { ... } while (0)` - a standard macro/scope idiom, not a register trick;
+- `unused` parameters of virtual/interface functions - names from `ref/` are
+  allowed (real names from DLL/EXE/PDB), but `dummy` locals are not.
+
+**Exceptions.** Real names from `ref/`; original bugs/UB (for example,
+uninitialized locals in `docs/original-engine-bugs.md`, including entries
+#1-#66 and later) are preserved according to `AGENTS.md`; a `(void)` call for
+its side effect is a scanner false positive and is recorded in the report.
+
+### Rule 3. Cast chains
+
+**Requirement.** Avoid stacked casts `(u16)(s32)(u8)x`; check whether the field
+is actually a bitfield/enum/smaller integer type.
+
+**What the scanner finds.** `stacked_c_cast` (two or more immediately nested
+C-style casts) and `stacked_cpp_cast` (immediately nested
+`static_cast`/`reinterpret_cast`/...). A grouping such as `(int)(MACRO)` is not
+a cast chain if `MACRO` does not look like a type (the type heuristic is built
+from `typedef/struct/class/enum` and known WinAPI/DirectX aliases).
+
+**Check manually.**
+- whether the conversion can be expressed with one correct type/bitfield/enum;
+- whether the second cast is required by `dword`/signed API contracts (then
+  verify `ref/` and `docs/value-conventions.md`);
+- whether removing the cast hurts `reccmp` (semantics outrank score; if the
+  correct form lowers a row, record the residue in `notes/<T>.md` instead of
+  restoring the chain for points).
+
+**Exceptions.** Explicit WinAPI/COM interface casts and `reinterpret_cast` for
+serialization/raw buffers are acceptable when that is the only semantically
+correct form and it matches `ref/`; mark every such case as explained in the
+report.
+
+### Rule 4. Inline assembly / intrinsics
+
+**Requirement.** No `__asm`, `asm()`, or target intrinsics (`_rotl`, `_rotr`,
+`__rdtsc`, etc.) without explicit user approval.
+
+**What the scanner finds.** `inline_asm` (including `__asm`, `_asm`, `asm(`,
+`__declspec(naked)`), `intrinsic` (`_rotl*`, `_rotr*`, `__rdtsc`,
+`_ReadWriteBarrier`, `_Interlocked*`, `_mm_*`, etc.), `intrinsic_pragma`
+(`#pragma intrinsic`). For `__asm` the scanner resolves the enclosing function;
+a match against the `APPROVED_ASM` allowlist (path + short function name) yields
+`approved_exception`, otherwise `candidate`.
+
+**Check manually.**
+- every `candidate` - either rewrite in clean C or obtain explicit user
+  approval;
+- every `approved_exception` - that the allowlist matches the current text of
+  `AGENTS.md` (including approval date/wording), and that `notes/<T>.md`
+  records the body forms from `ref/rea/ida/<T>/asm/*.asm` and compiler
+  evidence (`MSVC6-decomp`/`probe`);
+- `__declspec(naked)` and intrinsics do not become approved merely because they
+  sit next to an approved function.
+
+**Documented exceptions.** The only source is the rule-4 list in `AGENTS.md`
+(as of 2027-01-01: `CORE_ACTION::LoadAction`, pixel/conversion font blocks
+`TWN_FONT`/`MenuFont`/`STATUS_FONT`/`RansackFont`/`MAP_FONT`/`INTRO_FONT`,
+`SaveSurfaceAsTga`, `VIDEO_AVI::Frame`, `SaveScreenTga`, `TakeScreenshot`,
+`rdtsc` in `MenuEntity::Realize`/`RansackEntity::Realize`/`TOWN::Realize`/
+`SEA::Realize`, `LAYER::ExecuteNormal`, `SERVER::Realize_Layers`, `fninit` in
+`VideoCamera::Execute`, `int 3` in `GEOMETRY::LoadFile`,
+`WaterTrail::BuildStrip`, FPU/`fistp` blocks in `ENGINE::RenderGeometry`,
+`ENGINE_3D_RENDERER::DrawMesh`, `ENGINE_LIGHT_ITEM::ApplySpecular`,
+`ENGINE::BlendRawSprite`). A new exception is added to `AGENTS.md` only after
+user approval; only then is `APPROVED_ASM` in the scanner updated.
+
+### Rule 5. Goto
+
+**Requirement.** Use `if/else`, `for`, `while`, `switch`; `goto` is allowed
+only for standard C cleanup/error-exit patterns.
+
+**What the scanner finds.** All `goto` statements and all labels
+(`goto_cleanup`/`goto_non_cleanup`/`goto_unresolved`;
+`label_cleanup`/`label_general`). A forward `goto` to a cleanup-like name
+(`fail`, `error`, `cleanup`, `exit`, `done`, `finish`, `out`, `end`, `found`,
+`ret*`, ...) is `likely_exempt` when the label block contains a cleanup
+call/`return` or reaches such a block through a goto chain. Everything else is
+`candidate`.
+
+**Check manually.**
+- `goto_non_cleanup`: control flow expressible with structured control flow;
+  `goto` into the middle of a loop/shared `send:`/`check:`, etc.;
+- `label_general`: whether the label is needed or is spaghetti;
+- cleanup labels: whether they hide a bug/leak that the original preserves
+  (original-engine bug) or fixes (if the user requested a fix);
+- `goto` in macros/generated switch tables: check the context.
+
+**Exceptions.** Standard cleanup/error-exit patterns (`likely_exempt`);
+original bugs with leaked handles/cleanup are preserved per `ref/` and
+`docs/original-engine-bugs.md`.
+
+### Rule 6. Semantic names
+
+**Requirement.** Semantic, readable names for entities (variables, parameters,
+classes, structs, functions, methods, fields, enum values, constants).
+Exceptions: `unk_*` placeholders for not-yet-understood data and real names
+from `ref/` (exports, symbols, RTTI, debug names).
+
+**What the scanner finds.** `placeholder_name` (`tmp*`, `temp*`, `varN`, `fooN`,
+`dummy*`, ...), `numbered_name` (short names with digits such as `a1`, `ship1`,
+`v0`, etc.), `single_letter_name` (single-letter declarations outside a `for`
+header), `loop_single_letter_name` (`likely_exempt` for `for` counters),
+`placeholder_type_name`/`placeholder_enum_name`, and `unk_*` is marked
+`allowed_unk_placeholder` (`likely_exempt`, not a violation).
+
+**Check manually.**
+- `single_letter_name`/`numbered_name`: for domain entities replace with
+  semantic names; for local coordinates/math/index variables it may stay with a
+  justification in the report;
+- `temp`/`tmp`/`varN`: even when local, check whether it hides meaning; for a
+  real original name from `ref/`, keep it and record the source;
+- `unk_*`: may stay while the field is not understood; once understood, rename
+  to a semantic name and verify against `ref/`;
+- names from reference tables/API (for example, exports and callback parameters
+  named in `ref/`): do not rename "for beauty" if that breaks meaning/contract;
+  record it in the report.
+
+**Exceptions.** `unk_*`; real names from `ref/`; conventional short
+coordinate/counter names (with a note in the report); names required by ABI/
+export.
+
+### Rule 7. Array byte-walking / byte offsets
+
+**Requirement.** Use typed arrays, indexing, and pointer-to-array; do not write
+`base + i * 0x20`, `+= 0x20` on pointers, `*(arr + byteOffset)`,
+`(char*)array + ...`; declare fixed arrays with semantic capacity constants
+(see rule 8) and use the same constant for loop bounds/clamps.
+
+**What the scanner finds.** `indexed_numeric_stride` (`base + i * 0x20`),
+`array_numeric_stride` (`arr[i * 4]`), `pointer_increment_literal`
+(`ptr += const`), `deref_offset_arithmetic` (`*(arr + byteOffset)`),
+`byte_array_arithmetic` (`(char*)arr + ...`), `array_byte_offset_arithmetic`
+(`arr + byteOffset`). Ordinary `arr[i]` and clearly non-array arithmetic are
+not flagged.
+
+**Check manually.**
+- whether this really walks an array/buffer; if so, replace with `arr[index]`,
+  `pointer-to-array`, or an element/header struct;
+- whether `arr + offset` is original-style C-string pointer handling; if kept,
+  justify it;
+- for `+= const`, the step must be `sizeof(element)` or a semantic
+  constant/typed pointer;
+- after the change, verify bounds and stride match `ref/`.
+
+**Exceptions.** Typed indexing; `pointer-to-array` such as `char (*p)[N]`;
+original bugs with offsets/wrong stride (see `docs/original-engine-bugs.md`,
+including #54-#66) are preserved per `ref/`.
+
+### Rule 8. Magic numbers / capacity constants and the decimal convention
+
+**Requirement.**
+- do not hard-code literal sizes/strides/offsets/limits where `sizeof`, typed
+  indexing, or a semantic constant expresses the meaning;
+- a fixed array is declared with a named capacity constant
+  (`MENU_FILE_CAPACITY`, `FIELD_COUNT`, etc.), not a literal;
+- use `sizeof(array)/sizeof(array[0])` only in genuinely generic code with an
+  unknown extent, not as a substitute for a capacity name;
+- `memset`/`memcpy`/`memmove`/alloc use `sizeof(x)` or a named capacity, not a
+  literal;
+- loop bounds/clamps use the same named constant as the array declaration;
+- **convention (AGENTS §8, fixed by the user):** capacity/count/size constants
+  and fixed-array extents are written in **decimal** (`#define
+  MENU_FILE_CAPACITY 256`, not `0x100`); hex remains for masks, flags,
+  protocol/API/file-format values, and offsets;
+- constants are UPPER_SNAKE; new capacity constants in `COMMON_H` are `#define`,
+  existing enums (for example, `NATION_COUNT`) are preserved; keep array
+  layout/dimensions exact (§7 KEEP).
+
+**What the scanner finds.**
+- (a) `literal_array_extent` - all fixed-array declarations with numeric
+  literal extents (extern/definitions/fields/static/locals/2D), with
+  `likely_exempt` for `exact_string_data_object` (extent equals string literal
+  bytes + NUL), `layout_placeholder_array` (`unk_*`/`pad_*`),
+  `local_scratch_array` (non-static local buffer),
+  `geometry_format_api_array` (geometry/format/API/§7 KEEP heuristic);
+- (b) `sizeof_array_division` - remaining `sizeof(arr)/sizeof(arr[0])` and
+  `sizeof(arr)/sizeof(*arr)` forms (any `sizeof(...) / sizeof(...)` for manual
+  review: generic helper or forgotten capacity);
+- (c) `literal_memory_size` / `literal_alloc_size` - numeric literal size in
+  `memset`/`memcpy`/`memmove`/`ZeroMemory`/`CopyMemory`/`FillMemory`/
+  `malloc`/`calloc`/`realloc`/`new T[N]`; a zero size is `likely_exempt` as a
+  candidate original-bug witness (#24, etc.);
+- (d) `hex_capacity_constant` - `#define`, enum members, and `static const`/
+  `const` with capacity/count/size-like names (`CAPACITY`, `COUNT`, `SIZE`,
+  `LENGTH`, `SLOTS`, `BYTES`, `CHARS`, `WIDTH`, `HEIGHT`, `TEXT`, `NAME`,
+  `PATH`, `LIMIT`, `MAX`, `MIN`, ...) but with a hex value;
+  `hex_constant_exempt` - names/values where hex is appropriate (masks, flags,
+  protocol/API/format/offsets, fourcc/ASCII tags, bitwise expressions);
+- `define_not_upper_snake`, `duplicate_define` (one `#define` name with
+  different values in a module), `unused_define` (no token usages; in
+  `COMMON_H` it is `likely_exempt` as a shared contract);
+- (g) `literal_loop_bound_array_extent` - a literal loop/clamp bound matching
+  the declared extent of an array indexed in the body (via a simple declaration
+  table); `literal_offset_or_stride` - hex/dec literals in `+/- offset`, hex
+  indices, and numeric strides `arr[i * N]`.
+
+**Check manually.**
+- every `literal_array_extent`: replace the literal with a named UPPER_SNAKE
+  capacity constant in decimal; for extern, synchronize with the definition
+  (stage 3); if geometry/format/API/layout, justify and keep;
+- hex sizes and hex capacity values: convert to decimal; exception only if it
+  is truly a mask/flag/protocol/API/format/offset (not a power-of-two capacity
+  such as `0x100`);
+- `sizeof_array_division`: acceptable for a generic helper; for a domain array
+  replace with `CAPACITY`; for structural `sizeof(A)/sizeof(w)`, verify the
+  meaning and whether it hides a layout contract;
+- literal `memset`/alloc/bounds: use `sizeof(x)`/capacity; if the literal is
+  kept as an original bug (#24, #54-#66, etc.), record a link to
+  `docs/original-engine-bugs.md`;
+- `duplicate_define`/`unused_define`: check whether the constant is part of an
+  external/shared contract; duplicates with different values are dangerous and
+  must be resolved;
+- `COMMON_H`: new capacity constants are decimal UPPER_SNAKE `#define`s; do not
+  add new enums/global objects; do not touch existing enums (`NATION_COUNT`).
+
+**Documented exceptions.** Exact string data objects; `unk_*`/`pad_*` layout;
+geometry/format/API/§7 KEEP; local scratch; constants with hex for
+masks/flags/protocol/API/format/offsets/ASCII tags; preserved original-engine
+bugs (`docs/original-engine-bugs.md`, including #54-#66); GOG patches
+(`docs/gog-binary-patches.md`). Every exception must have a reference/
+justification in the module report; the scanner keeps such findings in the
+summary and marks them with a status instead of removing them.
+
+## 5. Per-module report template
+
+Fill in `notes/<T>.md` (section "Style-rule audit") or in a separate working
+report; do not add a round log to `plan.md`/`docs/INDEX.md`.
+
+```markdown
+## Style-rule audit (<T>)
+
+- Tree state: commit/branch; note about parallel edits (if any).
+- Scanner: `python tools\recon\style_rules_scan.py --module <T> --include-exempt --json <path>`
+- Summary: candidate=..., likely_exempt=..., approved_exception=... (by rules 1-8: ...).
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | | | fixed / exception / residue | `notes/<T>.md`, `ref/...` |
+| 2 dummy/volatile | | | | |
+| 3 cast chains | | | | |
+| 4 asm/intrinsics | | | | |
+| 5 goto | | | | |
+| 6 names | | | | |
+| 7 byte-walking | | | | |
+| 8 magic/capacity | | | | |
+
+- Retained exceptions (with justification and AGENTS/notes/ref link):
+  - ...
+- Original-engine bug references (docs/original-engine-bugs.md #...):
+  - ...
+- GOG patches (docs/gog-binary-patches.md): ...
+- Cross-module checks (COMMON_H/extern vs definition/shared constants): ...
+- Mandatory checks after edits:
+  - build.ps1: ...
+  - build_debug_vc6.py: ...
+  - reccmp --nolib Accuracy/Progress: ... (before/after)
+  - datacmp: 0; verexp: empty; annotations_lint: clean; git diff --check: clean
+  - regress.py: no drops
+- Open questions/residues: ...
+```
+
+## 6. Related AGENTS.md hard rules (always check)
+
+- **No comments in C/C++** under `sd1_source/` (including `COMMON_H`): names,
+  types, and structure carry the meaning; comments are allowed only in
+  `reccmp/annotations/` as catalogue markers.
+- **No `__FILE__`/`__LINE__`** in our code; log/string literals must match
+  `ref/`.
+- **No byte patches** and no edits made only "for points": source, project,
+  and build config only.
+- **CRLF/UTF-8/file state**: C/C++ sources are CRLF; do not revert or overwrite
+  others' edits; UTF-8 without any cp1251 constraint.
+- **Index and git**: without an explicit user command do not run `git add`,
+  `git reset`, `git restore --staged`, `git checkout`, or `git stash`; do not
+  commit/push; do not hand-edit `reports/`.
+- **Original-engine bugs**: a confirmed defect in shipped code is recorded in
+  `docs/original-engine-bugs.md` (module, function/address, source path,
+  evidence, effect, preserved/worked around); matching `ref/` wins by default
+  over fixing it.
+- **GOG patches**: `docs/gog-binary-patches.md` is the only known set
+  (`CORE::UpdateLoadingScreen`); do not "fix" it with byte patches.
+- **Zero regressions**: after edits run `build.ps1`, `reccmp --nolib`,
+  `datacmp`, `verexp`, `annotations_lint`, `git diff --check` (and
+  `structure_audit`/`blindspots`/`vtables` when structures/signatures change).
+- **Order and environment**: build/measure with `pwsh 7`, run VC6 builds
+  sequentially (never parallel in one tree); refresh reports with
+  `update_html.py`/the hook, not by hand.
+
+## 7. Known scanner limitations and false positives
+
+- The scanner is lexical/heuristic, not a compiler or dataflow analysis:
+  `single_letter_name`/`numbered_name` can be noisy (coordinates, counters,
+  original names); `dummy_name` catches meaningful names such as `discardChar`;
+  dead locals without characteristic names must be checked manually.
+- `literal_array_extent` covers declarations recognized by the statement/
+  segment parser: function parameters and complex templates/macros may be
+  missed or require manual review; `geometry_format_api_array` is a heuristic,
+  and its `likely_exempt` needs confirmation.
+- `literal_offset_or_stride` matches any `+/- 0x...` (including arithmetic
+  constants such as `rand() - 0x7FFE`) - these are candidates for manual
+  filtering.
+- `literal_loop_bound_array_extent` matches an array name from the global
+  declaration table; a numeric coincidence may be accidental (for example, the
+  coordinate loop `axis < 3` and an array `[3]`) - verify the context.
+- `sizeof_array_division` reports any form of `sizeof(...) / sizeof(...)`,
+  including structural counts and generic helpers; this is not an automatic
+  blocker.
+- Rule 4 resolves the enclosing function heuristically (signatures,
+  constructors/macros may need manual review); the allowlist is synchronized
+  with `AGENTS.md` by hand and is not permission to add new asm blocks.
+- The scanner does not replace `reccmp`, `datacmp`, `verexp`, structural
+  audits, or review; `likely_exempt`/`approved_exception` are visible only with
+  `--include-exempt`, but are always counted in the summary.
