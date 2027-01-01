@@ -394,7 +394,7 @@ int CSOUND::SetSoundParam(unsigned int id, int type, int value)
                     m_sounds[soundIdx].m_subs[sub].m_mode = 0;
                     float pc[3];
                     memcpy(pc, pos, sizeof(pc));
-                    for (int i = 0; i < 3; ++i)
+                    for (int i = 0; i < ENGINE_VECTOR_COMPONENT_COUNT; ++i)
                         m_sounds[soundIdx].m_subs[sub].m_pos[i] = pos[i];
                     float dx = pc[0] - m_listenerPos.x;
                     float dy = pc[1] - m_listenerPos.y;
@@ -632,7 +632,7 @@ int CSOUND::ReadIniLine(FILE *stream, char *buffer)
         int count = 0;
         int endOfLine = 0;
         char *cursor = buffer;
-        while (count < 256)
+        while (count < ENGINE_SOUND_INI_LINE_CAPACITY)
         {
             if (fread(cursor, 1, 1, stream))
             {
@@ -664,7 +664,7 @@ dword CSOUND::LoadConfig()
     if (!stream)
         return 0;
 
-    char buffer[256];
+    char buffer[ENGINE_SOUND_INI_LINE_CAPACITY];
     int i = 0;
     while (i < (int)(ENGINE_SOUND_CAPACITY))
     {
@@ -709,7 +709,7 @@ dword CSOUND::LoadConfig()
     if (!stream)
         return 0;
 
-    char multiByte[256];
+    char multiByte[ENGINE_SOUND_INI_LINE_CAPACITY];
     for (i = 0; i < (int)(ENGINE_MUSIC_ENTRY_CAPACITY); ++i)
     {
         m_musicEntries[i].m_pad[0] = 0;

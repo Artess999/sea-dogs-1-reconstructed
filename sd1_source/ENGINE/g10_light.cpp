@@ -33,7 +33,7 @@ ENGINE_LIGHT_ITEM::ENGINE_LIGHT_ITEM()
 
     vectorValue = CVECTOR(1.0f, 1.0f, 1.0f);
     memcpy(&m_oldR, &vectorValue, sizeof(vectorValue));
-    memcpy(&r, &vectorValue, sizeof(vectorValue));
+    memcpy(&m_red, &vectorValue, sizeof(vectorValue));
 
     scale = 0.0f;
     exponent = 1.0f;
@@ -98,10 +98,10 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, ENGINE_LAYER_NODE 
     if (dist > range + node->radius)
         return;
 
-    CVECTOR baseColor(r * 255.0f, g * 255.0f, b * 255.0f);
+    CVECTOR baseColor(m_red * 255.0f, m_green * 255.0f, m_blue * 255.0f);
 
     groupIndex = -1;
-    meshId = node->u.f.meshRef.meshId;
+    meshId = node->u.m_fields.meshRef.meshId;
     submeshTotal = g_geometryCache.GetFrameCount(meshId);
 
     for (si = 0; si < submeshTotal; ++si)
@@ -128,7 +128,7 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, ENGINE_LAYER_NODE 
 
             if ((flags & 1) && (mode & 1))
             {
-                refs[0] = (dword)node->u.f.id;
+                refs[0] = (dword)node->u.m_fields.id;
                 refs[1] = -1;
                 CVECTOR normal = CVECTOR(vertexData[vi].m_nx, vertexData[vi].m_ny, vertexData[vi].m_nz);
                 CVECTOR offset;
@@ -256,9 +256,9 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, ENGINE_LAYER_NODE *node)
         return;
 
     expHalf = ((double)exponent + g_d_one) * -0.5;
-    baseColor = CVECTOR(r * 255.0f, g * 255.0f, b * 255.0f);
+    baseColor = CVECTOR(m_red * 255.0f, m_green * 255.0f, m_blue * 255.0f);
     groupIndex = -1;
-    meshId = node->u.f.meshRef.meshId;
+    meshId = node->u.m_fields.meshRef.meshId;
     submeshTotal = g_geometryCache.GetFrameCount(meshId);
 
     for (si = 0; si < submeshTotal; ++si)
@@ -464,9 +464,9 @@ void ENGINE_LIGHT_ITEM::ApplyMesh(int, int layerSlot, ENGINE_LAYER_NODE *node)
     if (dist > range + node->radius)
         return;
 
-    baseColor = CVECTOR(r * 255.0f, g * 255.0f, b * 255.0f);
+    baseColor = CVECTOR(m_red * 255.0f, m_green * 255.0f, m_blue * 255.0f);
 
-    mesh = node->u.f.meshRef.mesh;
+    mesh = node->u.m_fields.meshRef.mesh;
     if (mesh->flags & 0x10)
         return;
     count = mesh->count;
@@ -510,16 +510,16 @@ void ENGINE_LIGHT_ITEM::ApplyMesh(int, int layerSlot, ENGINE_LAYER_NODE *node)
             blueOut = 0xFF;
         vertex->color1 = redOut | greenOut | blueOut;
 
-        dword red2 = (vertexColor & 0x00FF0000) + (TruncToDword(litColor.x * g_lightColor2Scale) << 16);
-        if (red2 > 0x00FF0000)
-            red2 = 0x00FF0000;
-        dword green2 = (vertexColor & 0x0000FF00) + (TruncToDword(litColor.y * g_lightColor2Scale) << 8);
-        if (green2 > 0x0000FF00)
-            green2 = 0x0000FF00;
-        dword blue2 = (vertexColor & 0x000000FF) + TruncToDword(litColor.z * g_lightColor2Scale);
-        if (blue2 > 0xFF)
-            blue2 = 0xFF;
-        vertex->color2 = red2 | green2 | blue2;
+        dword redColor2 = (vertexColor & 0x00FF0000) + (TruncToDword(litColor.x * g_lightColor2Scale) << 16);
+        if (redColor2 > 0x00FF0000)
+            redColor2 = 0x00FF0000;
+        dword greenColor2 = (vertexColor & 0x0000FF00) + (TruncToDword(litColor.y * g_lightColor2Scale) << 8);
+        if (greenColor2 > 0x0000FF00)
+            greenColor2 = 0x0000FF00;
+        dword blueColor2 = (vertexColor & 0x000000FF) + TruncToDword(litColor.z * g_lightColor2Scale);
+        if (blueColor2 > 0xFF)
+            blueColor2 = 0xFF;
+        vertex->color2 = redColor2 | greenColor2 | blueColor2;
         ++g_lightPassCounterA;
     }
 }

@@ -15,14 +15,10 @@ dword g_geometryCullFlag;
 
 static __forceinline dword LerpColor(dword startColor, dword endColor, double blend)
 {
-    int alpha =
-        (int)((double)((int)(endColor >> 24) - (int)(startColor >> 24)) * blend + (double)(int)(startColor >> 24));
-    int blue =
-        (int)((double)((int)(endColor & 0xFF) - (int)(startColor & 0xFF)) * blend + (double)(int)(startColor & 0xFF));
-    int red = (int)((double)((int)(endColor & 0xFF0000) - (int)(startColor & 0xFF0000)) * blend
-                    + (double)(int)(startColor & 0xFF0000));
-    int green = (int)((double)((int)(endColor & 0xFF00) - (int)(startColor & 0xFF00)) * blend
-                      + (double)(int)(startColor & 0xFF00));
+    int alpha = (int)(((int)(endColor >> 24) - (int)(startColor >> 24)) * blend + (int)(startColor >> 24));
+    int blue = (int)(((int)(endColor & 0xFF) - (int)(startColor & 0xFF)) * blend + (int)(startColor & 0xFF));
+    int red = (int)(((int)(endColor & 0xFF0000) - (int)(startColor & 0xFF0000)) * blend + (int)(startColor & 0xFF0000));
+    int green = (int)(((int)(endColor & 0xFF00) - (int)(startColor & 0xFF00)) * blend + (int)(startColor & 0xFF00));
     dword blendedColor = 0;
     blendedColor |= (dword)alpha << 24;
     blendedColor |= (dword)blue & 0xFF;
@@ -118,10 +114,10 @@ static __forceinline dword LerpColor(dword startColor, dword endColor, double bl
                     cur = 0;                                                                                           \
             }                                                                                                          \
         }                                                                                                              \
-        int prev2 = cur - 1;                                                                                           \
-        if (prev2 < 0)                                                                                                 \
-            prev2 = self->m_clipCount - 1;                                                                             \
-        COMPUTE_INTERSECTION(X, Y, OTHER, SCALE, cur, prev2, 8)                                                        \
+        int previous = cur - 1;                                                                                        \
+        if (previous < 0)                                                                                              \
+            previous = self->m_clipCount - 1;                                                                          \
+        COMPUTE_INTERSECTION(X, Y, OTHER, SCALE, cur, previous, 8)                                                     \
         int dst = i + 1;                                                                                               \
         COPY_CLIP_VERTEX(dst - 1, 7)                                                                                   \
         if (dst >= self->m_clipCount)                                                                                  \
@@ -464,7 +460,7 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
                 outputVertexCount = 0;
             }
 
-            const word *tri = indexStart + triIndex * 3;
+            const word *tri = indexStart + triIndex * ENGINE_TRIANGLE_VERTEX_COUNT;
             int vertexIndex0 = tri[0];
             int vertexIndex1 = tri[1];
             int vertexIndex2 = tri[2];

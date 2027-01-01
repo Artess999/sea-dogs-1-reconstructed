@@ -37,7 +37,7 @@ const float g_cameraAngleSpeed = 0.001f;
 
 int SERVER::QueueMessage(const void *message)
 {
-    ENGINE_STREAM_PACKET packet = *(const ENGINE_STREAM_PACKET *)message;
+    ENGINE_STREAM_PACKET packet = *reinterpret_cast<const ENGINE_STREAM_PACKET *>(message);
     int newLength = m_messageSize + packet.m_size;
     if (newLength >= ENGINE_MESSAGE_BUFFER_CAPACITY)
         return 0;
@@ -242,7 +242,7 @@ int SERVER::HardwareRestart()
                 g_apiBaseCon.m_nLayerId = -1;
                 g_apiBaseCon.m_nLayerIndex = -1;
                 m_coreModule->Init(&g_apiBaseCon);
-                m_coreModule->m.m_active = 1;
+                m_coreModule->m_fields.m_active = 1;
             }
         }
         else
@@ -372,7 +372,7 @@ int SERVER::Init(HWND hwnd)
                 g_apiBaseCon.m_nLayerId = -1;
                 g_apiBaseCon.m_nLayerIndex = -1;
                 m_coreModule->Init(&g_apiBaseCon);
-                m_coreModule->m.m_active = 1;
+                m_coreModule->m_fields.m_active = 1;
             }
         }
         else
@@ -887,21 +887,21 @@ void SERVER::Realize_Layers()
                 for (int ii = 0; ii < m_layerPtrs[coreIndex]->m_entityCount; ++ii)
                 {
                     ENGINE_ENTITY *item = m_layerPtrs[coreIndex]->m_entities[ii];
-                    if (!item->m.m_active)
+                    if (!item->m_fields.m_active)
                         continue;
-                    if (item->m.m_flags & 0x1000)
+                    if (item->m_fields.m_flags & 0x1000)
                         continue;
 
-                    if (item->m.m_flags & 0x10)
+                    if (item->m_fields.m_flags & 0x10)
                     {
-                        if (item->m.m_ownerId <= 0)
+                        if (item->m_fields.m_ownerId <= 0)
                         {
                             ViewAs<ENGINE_3D_RENDERER>(lpContext)->ApplyCamera(
                                 item->m_position.x, item->m_position.y, item->m_position.z, item->m_rotation.x,
                                 item->m_rotation.y, item->m_rotation.z, &item->m_matrix, 1);
                         }
-                        else if (item->m.m_ownerId < ENGINE_LAYER_MAX_HANDLES
-                                 && m_layerPtrs[coreIndex]->GetEntity(item->m.m_ownerId))
+                        else if (item->m_fields.m_ownerId < ENGINE_LAYER_MAX_HANDLES
+                                 && m_layerPtrs[coreIndex]->GetEntity(item->m_fields.m_ownerId))
                         {
                             ViewAs<ENGINE_3D_RENDERER>(lpContext)->ApplyCamera(0.0f, 0.0f, 0.0f, item->m_angle.x,
                                                                                item->m_angle.y, item->m_angle.z,
@@ -913,8 +913,8 @@ void SERVER::Realize_Layers()
                         }
                     }
 
-                    m_layerPtrs[coreIndex]->m_executingId2 = item->m.m_id;
-                    if (item->m.m_flags & 1)
+                    m_layerPtrs[coreIndex]->m_executingId2 = item->m_fields.m_id;
+                    if (item->m_fields.m_flags & 1)
                     {
                         __asm
                             {
@@ -928,7 +928,7 @@ void SERVER::Realize_Layers()
                             sub eax, g_renderTicks
                             mov g_renderTicks, eax
                             }
-                        item->m.m_time = g_renderTicks;
+                        item->m_fields.m_time = g_renderTicks;
                     }
                     else
                     {
@@ -937,14 +937,14 @@ void SERVER::Realize_Layers()
                             rdtsc
                             mov g_renderTicks, eax
                             }
-                        g_geometryCache.DrawInstance(m_layerPtrs[coreIndex]->m_layerTag, item->m.m_id);
+                        g_geometryCache.DrawInstance(m_layerPtrs[coreIndex]->m_layerTag, item->m_fields.m_id);
                         __asm
                             {
                             rdtsc
                             sub eax, g_renderTicks
                             mov g_renderTicks, eax
                             }
-                        item->m.m_time = g_renderTicks;
+                        item->m_fields.m_time = g_renderTicks;
                     }
                     m_layerPtrs[coreIndex]->m_executingId2 = -1;
                 }
@@ -1029,7 +1029,7 @@ void SERVER::RenderCoreItem(int handle, int itemIndex)
     if (!item)
         return;
 
-    if (item->m.m_ownerId <= 0)
+    if (item->m_fields.m_ownerId <= 0)
     {
         ViewAs<ENGINE_3D_RENDERER>(lpContext)->ApplyCamera(item->m_position.x, item->m_position.y, item->m_position.z,
                                                            item->m_rotation.x, item->m_rotation.y, item->m_rotation.z,
@@ -1037,14 +1037,14 @@ void SERVER::RenderCoreItem(int handle, int itemIndex)
     }
     else
     {
-        if (item->m.m_ownerId >= ENGINE_LAYER_MAX_HANDLES)
+        if (item->m_fields.m_ownerId >= ENGINE_LAYER_MAX_HANDLES)
             return;
-        if (!m_layerPtrs[index]->GetEntity(item->m.m_ownerId))
+        if (!m_layerPtrs[index]->GetEntity(item->m_fields.m_ownerId))
             return;
         ViewAs<ENGINE_3D_RENDERER>(lpContext)->ApplyCamera(0.0f, 0.0f, 0.0f, item->m_angle.x, item->m_angle.y,
                                                            item->m_angle.z, &item->m_matrix, 0);
     }
-    g_geometryCache.DrawInstance(handle, item->m.m_id);
+    g_geometryCache.DrawInstance(handle, item->m_fields.m_id);
 }
 
 void SERVER::ProcessSystemMessages()

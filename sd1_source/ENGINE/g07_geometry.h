@@ -19,7 +19,7 @@ struct GeometryTriangle
     dword m_id;
     dword m_pad04;
     GeometryVertexKey m_v[3];
-    double m_normal[3];
+    double m_normal[ENGINE_VECTOR_COMPONENT_COUNT];
     double m_d;
 };
 
@@ -27,7 +27,7 @@ struct BspNode
 {
     BspNode *m_back;
     BspNode *m_front;
-    float m_normal[3];
+    float m_normal[ENGINE_VECTOR_COMPONENT_COUNT];
     float m_d;
     dword m_ids[1];
 };
@@ -105,13 +105,13 @@ struct GeometryObject
     byte pad_054[0x28];
     dword unk_7C;
     byte pad_080[0x04];
-    float m_row0[3];
+    float m_row0[ENGINE_VECTOR_COMPONENT_COUNT];
     float m_m03;
-    float m_row1[3];
+    float m_row1[ENGINE_VECTOR_COMPONENT_COUNT];
     float m_m13;
-    float m_row2[3];
+    float m_row2[ENGINE_VECTOR_COMPONENT_COUNT];
     float m_m23;
-    float m_pos[3];
+    float m_pos[ENGINE_VECTOR_COMPONENT_COUNT];
     float m_m33;
     byte pad_0C4[0x20];
     float unk_E4;
@@ -141,9 +141,9 @@ struct CollisionQueryWorkspace
     dword m_bspHitTriangleIndex;
     dword m_hitGroupIndex;
     byte m_pad_014[0x34];
-    float m_hitNormal[3];
+    float m_hitNormal[ENGINE_VECTOR_COMPONENT_COUNT];
     byte m_pad_054[4];
-    float m_treeHitNormal[3];
+    float m_treeHitNormal[ENGINE_VECTOR_COMPONENT_COUNT];
     byte m_pad_064[0x3c];
     dword m_hitTriangleIndex;
     dword m_pad_0a4;

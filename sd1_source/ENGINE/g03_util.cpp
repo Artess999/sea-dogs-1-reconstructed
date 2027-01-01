@@ -87,12 +87,12 @@ void __cdecl WriteTraceLog(const char *format, ...)
 
 void __fastcall EngineMatrixMultiply(float *lhs, float *rhs, float *out)
 {
-    for (int row = 0; row < 4; ++row)
+    for (int row = 0; row < ENGINE_MATRIX4_DIMENSION; ++row)
     {
-        for (int col = 0; col < 4; ++col)
+        for (int col = 0; col < ENGINE_MATRIX4_DIMENSION; ++col)
         {
             float sum = g_f_zero;
-            for (int k = 0; k < 4; ++k)
+            for (int k = 0; k < ENGINE_MATRIX4_DIMENSION; ++k)
                 sum += lhs[row * 4 + k] * rhs[k * 4 + col];
             out[row * 4 + col] = sum;
         }

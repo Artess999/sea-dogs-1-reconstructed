@@ -78,7 +78,7 @@ void *API_BASE_CON::GetFontLineHeightPtr()
     return &g_debugLineHeight;
 }
 
-dword API_BASE_CON::UnknownStub15(dword unused)
+dword API_BASE_CON::UnknownStub15(dword)
 {
     return 0;
 }
@@ -193,12 +193,12 @@ long API_BASE_CON::CreateEntityDefault(const char *name, long type, long initArg
     return (long)g_server.m_layerPtrs[m_nLayerIndex]->CreateEntityDefault(name, (int)type, (int)initArg);
 }
 
-long API_BASE_CON::CreateEntity(const char *name, const char *category, long unused, long configId, long type,
+long API_BASE_CON::CreateEntity(const char *name, const char *category, long reserved, long configId, long type,
                                 long initArg)
 {
     if (m_nLayerIndex < 0)
         return -1;
-    return (long)g_server.m_layerPtrs[m_nLayerIndex]->CreateEntity(name, category, (int)configId, (int)unused,
+    return (long)g_server.m_layerPtrs[m_nLayerIndex]->CreateEntity(name, category, (int)configId, (int)reserved,
                                                                    (int)type, (int)initArg);
 }
 
@@ -290,24 +290,24 @@ void __cdecl API_BASE_CON::Send_Command(long message, long destination, long sou
                 case 'B':
                 case 'b':
                     *out = (byte)va_arg(ap, int);
-                    out += 1;
+                    out += sizeof(byte);
                     break;
                 case 'W':
                 case 'w':
-                    *(word *)out = (word)va_arg(ap, int);
-                    out += 2;
+                    *reinterpret_cast<word *>(out) = (word)va_arg(ap, int);
+                    out += sizeof(word);
                     break;
                 case 'L':
                 case 'l':
-                    *(dword *)out = va_arg(ap, dword);
-                    out += 4;
+                    *reinterpret_cast<dword *>(out) = va_arg(ap, dword);
+                    out += sizeof(dword);
                     break;
                 case 'S':
                 case 's':
                 {
                     dword length = va_arg(ap, dword);
-                    *(dword *)out = length;
-                    out += 4;
+                    *reinterpret_cast<dword *>(out) = length;
+                    out += sizeof(dword);
                     void *src = va_arg(ap, void *);
                     memcpy(out, src, length);
                     out += length;
@@ -315,8 +315,8 @@ void __cdecl API_BASE_CON::Send_Command(long message, long destination, long sou
                 }
                 case 'F':
                 case 'f':
-                    *(float *)out = (float)va_arg(ap, double);
-                    out += 4;
+                    *reinterpret_cast<float *>(out) = (float)va_arg(ap, double);
+                    out += sizeof(float);
                     break;
                 default:
                     break;
@@ -360,24 +360,24 @@ long __cdecl API_BASE_CON::Send_Message(long _Message, long _Destination, long _
                     case 'B':
                     case 'b':
                         *out = (byte)va_arg(ap, int);
-                        out += 1;
+                        out += sizeof(byte);
                         break;
                     case 'W':
                     case 'w':
-                        *(word *)out = (word)va_arg(ap, int);
-                        out += 2;
+                        *reinterpret_cast<word *>(out) = (word)va_arg(ap, int);
+                        out += sizeof(word);
                         break;
                     case 'L':
                     case 'l':
-                        *(dword *)out = va_arg(ap, dword);
-                        out += 4;
+                        *reinterpret_cast<dword *>(out) = va_arg(ap, dword);
+                        out += sizeof(dword);
                         break;
                     case 'S':
                     case 's':
                     {
                         dword length = va_arg(ap, dword);
-                        *(dword *)out = length;
-                        out += 4;
+                        *reinterpret_cast<dword *>(out) = length;
+                        out += sizeof(dword);
                         void *src = va_arg(ap, void *);
                         memcpy(out, src, length);
                         out += length;
@@ -385,8 +385,8 @@ long __cdecl API_BASE_CON::Send_Message(long _Message, long _Destination, long _
                     }
                     case 'F':
                     case 'f':
-                        *(float *)out = (float)va_arg(ap, double);
-                        out += 4;
+                        *reinterpret_cast<float *>(out) = (float)va_arg(ap, double);
+                        out += sizeof(float);
                         break;
                     default:
                         break;
@@ -440,24 +440,24 @@ void *__cdecl API_BASE_CON::Send_Event_For_Reply(long message, long destination,
                 case 'B':
                 case 'b':
                     *out = (byte)va_arg(ap, int);
-                    out += 1;
+                    out += sizeof(byte);
                     break;
                 case 'W':
                 case 'w':
-                    *(word *)out = (word)va_arg(ap, int);
-                    out += 2;
+                    *reinterpret_cast<word *>(out) = (word)va_arg(ap, int);
+                    out += sizeof(word);
                     break;
                 case 'L':
                 case 'l':
-                    *(dword *)out = va_arg(ap, dword);
-                    out += 4;
+                    *reinterpret_cast<dword *>(out) = va_arg(ap, dword);
+                    out += sizeof(dword);
                     break;
                 case 'S':
                 case 's':
                 {
                     dword length = va_arg(ap, dword);
-                    *(dword *)out = length;
-                    out += 4;
+                    *reinterpret_cast<dword *>(out) = length;
+                    out += sizeof(dword);
                     void *src = va_arg(ap, void *);
                     memcpy(out, src, length);
                     out += length;
@@ -465,8 +465,8 @@ void *__cdecl API_BASE_CON::Send_Event_For_Reply(long message, long destination,
                 }
                 case 'F':
                 case 'f':
-                    *(float *)out = (float)va_arg(ap, double);
-                    out += 4;
+                    *reinterpret_cast<float *>(out) = (float)va_arg(ap, double);
+                    out += sizeof(float);
                     break;
                 default:
                     break;
@@ -509,7 +509,7 @@ long API_BASE_CON::SetCoreState(long handle, long shareMode, long paused, long s
     return (long)g_server.SetCoreState((int)handle, (int)shareMode, (int)paused, (int)shareLimit);
 }
 
-void API_BASE_CON::SetLayerFlags(dword unused, dword flags)
+void API_BASE_CON::SetLayerFlags(dword, dword flags)
 {
     if (m_nLayerIndex < 0)
         return;

@@ -93,7 +93,7 @@ long LAYER::Reset()
     {
         if (m_entities[i])
         {
-            dword id = m_entities[i]->m.m_serviceId;
+            dword id = m_entities[i]->m_fields.m_serviceId;
             m_baseApi.ReleaseLoadedResource(m_entities[i]);
             delete m_entities[i];
             m_entities[i] = 0;

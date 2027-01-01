@@ -58,6 +58,19 @@ class PLAYER;
 #define ENGINE_INI_FILENAME_CAPACITY 264
 #define ENGINE_MCI_ERROR_TEXT_CAPACITY 256
 #define ENGINE_TEXTURE_NAME_CAPACITY 256
+#define ENGINE_VECTOR_COMPONENT_COUNT 3
+#define ENGINE_CAMERA_PARAM_COUNT 6
+#define ENGINE_GEOM_SUBMESH_ZERO_BYTES 64
+#define ENGINE_MATRIX3_DIMENSION 3
+#define ENGINE_MATRIX3_ELEMENT_COUNT 9
+#define ENGINE_COLLISION_TRANSFORM_ROW_COUNT 3
+#define ENGINE_COLLISION_TRANSFORM_COLUMN_COUNT 4
+#define ENGINE_COLLISION_PLANE_COUNT 3
+#define ENGINE_CLIP_PLANE_COUNT 4
+#define ENGINE_TRIANGLE_VERTEX_COUNT 3
+#define ENGINE_MATRIX4_DIMENSION 4
+#define ENGINE_MATRIX4_ELEMENT_COUNT 16
+#define ENGINE_GDRAW_VERTEX_DWORD_COUNT 8
 
 class ENGINE_BASE
 {
@@ -147,7 +160,7 @@ public:
     byte pad_0C4[0x20];
     float unk_E4;
     byte pad_0E8[0x1C];
-    dword m_angles[3];
+    dword m_angles[ENGINE_VECTOR_COMPONENT_COUNT];
     CVECTOR m_boundsB;
     CVECTOR m_boundsA;
     CVECTOR unk_128;
@@ -157,7 +170,7 @@ public:
 
     union
     {
-        float m_cameraParams[6];
+        float m_cameraParams[ENGINE_CAMERA_PARAM_COUNT];
 
         struct
         {
@@ -602,7 +615,7 @@ struct ENGINE_GEOM_SUBMESH
     dword m_name;
     ENGINE_GEOM_MATERIAL m_material;
     void *m_subRecords;
-    byte m_zero54[0x40];
+    byte m_zero54[ENGINE_GEOM_SUBMESH_ZERO_BYTES];
 };
 
 struct ENGINE_GEOM_SUBHDR
@@ -852,7 +865,7 @@ public:
     float m_clipTop;
     float m_clipBottom;
     float m_projScale;
-    float m_orient[9];
+    float m_orient[ENGINE_MATRIX3_ELEMENT_COUNT];
     dword m_unk_9C3B4;
     dword m_unk_9C3B8;
     int m_statVertices;
@@ -883,9 +896,9 @@ public:
     float m_projAspect;
     float m_projInvTan;
     float m_projInvAspect;
-    float m_view[9];
-    float m_cameraRotation[3][3];
-    float m_cameraPosition[3];
+    float m_view[ENGINE_MATRIX3_ELEMENT_COUNT];
+    float m_cameraRotation[ENGINE_MATRIX3_DIMENSION][ENGINE_MATRIX3_DIMENSION];
+    float m_cameraPosition[ENGINE_VECTOR_COMPONENT_COUNT];
 };
 
 struct CollisionObject
@@ -898,8 +911,8 @@ struct CollisionObject
     byte m_unk_14[0x20];
     dword m_filterIdC;
     byte m_unk_38[0x4C];
-    float m_rotation[3][4];
-    float m_position[3];
+    float m_rotation[ENGINE_COLLISION_TRANSFORM_ROW_COUNT][ENGINE_COLLISION_TRANSFORM_COLUMN_COUNT];
+    float m_position[ENGINE_VECTOR_COMPONENT_COUNT];
     byte m_unk_C0[0x74];
     float m_radius;
 };
@@ -926,7 +939,7 @@ struct CollisionMesh
 
     unsigned short *IndexArray()
     {
-        return (unsigned short *)(m_vertices + m_vertexCount);
+        return reinterpret_cast<unsigned short *>(m_vertices + m_vertexCount);
     }
 };
 
@@ -942,7 +955,7 @@ struct CollisionNode
 {
     CollisionNode *m_left;
     CollisionNode *m_right;
-    float m_plane[3];
+    float m_plane[ENGINE_VECTOR_COMPONENT_COUNT];
     float m_planeDist;
     dword m_faces[ENGINE_COLLISION_FACE_CAPACITY];
 };
@@ -971,7 +984,7 @@ struct CollisionHit
 
 struct CollisionQueryState
 {
-    float m_origin[3];
+    float m_origin[ENGINE_VECTOR_COMPONENT_COUNT];
     byte m_pad_0C[0x0C];
     GAME_VECTOR m_corner0;
     byte m_pad_24[4];
@@ -980,15 +993,15 @@ struct CollisionQueryState
     GAME_VECTOR m_corner2;
     byte m_pad_44[0x20];
     int m_scanStart;
-    float m_slabWidth[3];
+    float m_slabWidth[ENGINE_VECTOR_COMPONENT_COUNT];
     byte m_pad_74[4];
-    float m_planes[3][3];
+    float m_planes[ENGINE_COLLISION_PLANE_COUNT][ENGINE_VECTOR_COMPONENT_COUNT];
     int m_hitCount;
     dword m_endMarker;
     dword m_flags;
     CollisionMesh **m_meshTable;
     byte m_pad_AC[0x0C];
-    float m_transformedOrigin[3];
+    float m_transformedOrigin[ENGINE_VECTOR_COMPONENT_COUNT];
     float m_tolerance;
     GAME_VECTOR m_rotRow0;
     byte m_pad_D4[4];
@@ -1192,9 +1205,9 @@ public:
 
     float m_camMatrix[9];
 
-    float m_cameraRotation[3][3];
+    float m_cameraRotation[ENGINE_MATRIX3_DIMENSION][ENGINE_MATRIX3_DIMENSION];
 
-    float m_cameraPosition[3];
+    float m_cameraPosition[ENGINE_VECTOR_COMPONENT_COUNT];
 
     float m_gamma;
 

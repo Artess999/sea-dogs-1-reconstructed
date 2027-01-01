@@ -1,14 +1,14 @@
 #ifndef _G_VIEW_H_
 #define _G_VIEW_H_
 
-template <class T> inline T *ViewAs(void *pointer)
+template <class ViewType> inline ViewType *ViewAs(void *pointer)
 {
-    return reinterpret_cast<T *>(pointer);
+    return reinterpret_cast<ViewType *>(pointer);
 }
 
-template <class T> inline T *ViewAddress(unsigned long address)
+template <class ViewType> inline ViewType *ViewAddress(unsigned long address)
 {
-    return reinterpret_cast<T *>(address);
+    return reinterpret_cast<ViewType *>(address);
 }
 
 #endif

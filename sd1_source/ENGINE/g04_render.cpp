@@ -644,7 +644,7 @@ void ENGINE::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect
             float alphaFactor;
             float invFactor;
             float one = 1.0f;
-            float inv255 = 0.0039215689f;
+            float inverseByteScale = 0.0039215689f;
             dword pitch = (dword)desc.lPitch / 2;
             for (int y = 0; y < dstH; ++y)
             {
@@ -662,7 +662,7 @@ void ENGINE::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect
                     jz blend565_skip
                     mov red, eax
                     fild red
-                    fmul inv255
+                    fmul inverseByteScale
                     fst alphaFactor
                     fsubr one
                     fstp invFactor

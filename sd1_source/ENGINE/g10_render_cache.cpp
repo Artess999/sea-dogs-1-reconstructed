@@ -48,7 +48,7 @@ void ENGINE_LIGHT_CACHE::ResetLayer(int layerSlot)
     for (i = 0; i < layer->m_entityCount; ++i)
     {
         node = (ENGINE_LAYER_NODE *)layer->m_nodes[i];
-        if (node->u.f.flags & 0x0C00)
+        if (node->u.m_fields.flags & 0x0C00)
         {
             node->oldMatrix.m4[2][1] = 0.0f;
             node->oldMatrix.m4[2][0] = 100.0f;
@@ -72,9 +72,9 @@ void ENGINE_LIGHT_CACHE::RealizeNode(ENGINE_LAYER_NODE *node, int, int layerSlot
     color = layerColor;
 
     int i;
-    if (node->u.f.flags & 0x40)
+    if (node->u.m_fields.flags & 0x40)
     {
-        ENGINE_LIGHT_MESH *mesh = node->u.f.meshRef.mesh;
+        ENGINE_LIGHT_MESH *mesh = node->u.m_fields.meshRef.mesh;
         if (mesh->flags & 0x10)
             return;
         for (i = 0; i < mesh->count; ++i)
@@ -96,15 +96,15 @@ void ENGINE_LIGHT_CACHE::RealizeNode(ENGINE_LAYER_NODE *node, int, int layerSlot
 
     ENGINE_LIGHT_ITEM **items = clusters[layerSlot].items;
     for (i = clusters[layerSlot].count - 1; i > -1; --i)
-        items[i]->RemoveMesh(node->u.f.meshRef.meshId);
+        items[i]->RemoveMesh(node->u.m_fields.meshRef.meshId);
 
     for (i = 0; i < clusters[layerSlot].count; ++i)
     {
-        if (node->u.f.flags & 0x400)
+        if (node->u.m_fields.flags & 0x400)
         {
             items[i]->ApplyDiffuse(1, layerSlot, node);
         }
-        else if ((int)cache->m_records[node->u.f.meshRef.meshId].m_lods[0]->m_maxAnimationKeyCount > 0)
+        else if ((int)cache->m_records[node->u.m_fields.meshRef.meshId].m_lods[0]->m_maxAnimationKeyCount > 0)
         {
             items[i]->ApplySpecular(layerSlot, node);
         }
@@ -173,8 +173,8 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
     for (entityIndex = 0; entityIndex < g_server.m_layerPtrs[layerIndex]->m_entityCount; ++entityIndex)
     {
         ENGINE_LAYER_NODE *node = g_server.m_layerPtrs[layerIndex]->m_nodes[entityIndex];
-        dword flags = node->u.f.flags;
-        if ((flags & 2) == 0 || (flags & 0x0C00) == 0 || (flags & 0x2000) == 0 || node->u.f.meshRef.meshId == -1)
+        dword flags = node->u.m_fields.flags;
+        if ((flags & 2) == 0 || (flags & 0x0C00) == 0 || (flags & 0x2000) == 0 || node->u.m_fields.meshRef.meshId == -1)
             continue;
 
         if (node->oldMatrix.m4[2][1] == 100.0f)
@@ -210,15 +210,15 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
 
         memcpy(&node->oldMatrix, &node->matrix, sizeof(node->oldMatrix));
         for (j = cluster->count - 1; j > -1; --j)
-            items[j]->RemoveMesh(node->u.f.meshRef.meshId);
+            items[j]->RemoveMesh(node->u.m_fields.meshRef.meshId);
 
         for (j = 0; j < cluster->count; ++j)
         {
-            if (node->u.f.flags & 0x400)
+            if (node->u.m_fields.flags & 0x400)
             {
                 items[j]->ApplyDiffuse(1, layerSlot, node);
             }
-            else if ((int)cache->m_records[node->u.f.meshRef.meshId].m_lods[0]->m_maxAnimationKeyCount > 0)
+            else if ((int)cache->m_records[node->u.m_fields.meshRef.meshId].m_lods[0]->m_maxAnimationKeyCount > 0)
             {
                 items[j]->ApplySpecular(layerSlot, node);
             }
@@ -235,18 +235,18 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
     for (entityIndex = 0; entityIndex < g_server.m_layerPtrs[layerIndex]->m_entityCount; ++entityIndex)
     {
         ENGINE_LAYER_NODE *node = g_server.m_layerPtrs[layerIndex]->m_nodes[entityIndex];
-        dword flags = node->u.f.flags;
-        if ((flags & 2) == 0 || node->u.f.meshRef.meshId == -1 || (flags & 0x0C00) == 0 || (flags & 0x2000) == 0)
+        dword flags = node->u.m_fields.flags;
+        if ((flags & 2) == 0 || node->u.m_fields.meshRef.meshId == -1 || (flags & 0x0C00) == 0 || (flags & 0x2000) == 0)
             continue;
 
-        node->u.f.flags = flags & ~0x2000u;
+        node->u.m_fields.flags = flags & ~0x2000u;
         for (j = dynamicStart; j < cluster->count; ++j)
         {
-            if (node->u.f.flags & 0x400)
+            if (node->u.m_fields.flags & 0x400)
             {
                 items[j]->ApplyDiffuse(1, layerSlot, node);
             }
-            else if ((int)cache->m_records[node->u.f.meshRef.meshId].m_lods[0]->m_maxAnimationKeyCount > 0)
+            else if ((int)cache->m_records[node->u.m_fields.meshRef.meshId].m_lods[0]->m_maxAnimationKeyCount > 0)
             {
                 items[j]->ApplySpecular(layerSlot, node);
             }
@@ -345,9 +345,9 @@ void ENGINE_LIGHT_CACHE::InitLight(ENGINE_LAYER_NODE *node, int layerSlot)
     int blue = (int)(layer->m_layerData.m_lightColor.z * layer->m_layerData.m_lightScale * 255.0f);
     color = (dword)(((red << 8) | green) << 8 | blue);
 
-    if ((node->u.f.flags & 2) == 0 || (node->u.f.flags & 0x0C00) == 0)
+    if ((node->u.m_fields.flags & 2) == 0 || (node->u.m_fields.flags & 0x0C00) == 0)
         return;
-    int meshId = node->u.f.meshRef.meshId;
+    int meshId = node->u.m_fields.meshRef.meshId;
     if (meshId == -1)
         return;
 

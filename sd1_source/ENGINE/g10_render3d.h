@@ -86,7 +86,7 @@ struct ENGINE_LAYER_NODE
 
     union
     {
-        ENGINE_LAYER_NODE_FIELDS f;
+        ENGINE_LAYER_NODE_FIELDS m_fields;
         dword fields[ENGINE_LAYER_NODE_FIELD_COUNT];
     } u;
 
@@ -137,9 +137,9 @@ public:
     float m_dirX;
     float m_dirY;
     float m_dirZ;
-    float r;
-    float g;
-    float b;
+    float m_red;
+    float m_green;
+    float m_blue;
     float scale;
     float exponent;
     float unk_38;

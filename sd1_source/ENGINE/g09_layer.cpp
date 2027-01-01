@@ -7,6 +7,7 @@
 #include "g09_layer.h"
 #include "ENGINE_strings.h"
 #include "g03_util.h"
+#include "g_view.h"
 #include "game_codes.h"
 static const char g_strTraceDeleteEntity[] = "_DeleteEntity(long Id,BOOL free_entity_memory)";
 static const char g_strTraceLayerExecuteServerMessage[] = "LAYER::ExecuteServerMessage(BYTE* pMData)";
@@ -54,13 +55,13 @@ inline ENGINE_ENTITY *LAYER::FindEntityInline(int handle)
 
 inline int ReadOwner(ENGINE_ENTITY *entity)
 {
-    return entity->m.m_ownerId;
+    return entity->m_fields.m_ownerId;
 }
 
 inline void LAYER::MoveEntitySlot(int fromIndex, int toIndex)
 {
     ENGINE_ENTITY *entity = m_entities[fromIndex];
-    int handle = entity->m.m_id;
+    int handle = entity->m_fields.m_id;
     if (m_entityCount != 0 && handle >= ENGINE_LAYER_MIN_HANDLE && handle < ENGINE_LAYER_MAX_HANDLES)
     {
         int *mapEntry = &m_handleMap[handle];
@@ -70,7 +71,7 @@ inline void LAYER::MoveEntitySlot(int fromIndex, int toIndex)
             m_entities[toIndex] = entity;
             m_entities[fromIndex] = 0;
             *mapEntry = toIndex;
-            m_entities[toIndex]->m.m_slotIndex = toIndex;
+            m_entities[toIndex]->m_fields.m_slotIndex = toIndex;
         }
     }
 }
@@ -341,15 +342,15 @@ BOOL LAYER::_DeleteEntity(long Id, BOOL free_entity_memory)
         if (m_executingId1 == entityId || m_executingId2 == entityId)
         {
             m_baseApi.Send_Message(MSG_ENGINE_DELETE_ENTITY, 0, entityId, 0);
-            m_entities[slotIndex]->m.m_active = 0;
+            m_entities[slotIndex]->m_fields.m_active = 0;
             return 1;
         }
 
         if (free_entity_memory)
         {
-            if (m_entities[slotIndex]->m.m_flags2 & 1)
+            if (m_entities[slotIndex]->m_fields.m_flags2 & 1)
                 RemoveWatcherInline(entityId);
-            if (m_entities[slotIndex]->m.m_flags2 & 4)
+            if (m_entities[slotIndex]->m_fields.m_flags2 & 4)
             {
                 int eventCount = m_eventCount;
                 if (eventCount > 0)
@@ -368,7 +369,7 @@ BOOL LAYER::_DeleteEntity(long Id, BOOL free_entity_memory)
                     }
                 }
             }
-            if (m_entities[slotIndex]->m.m_flags2 & 2)
+            if (m_entities[slotIndex]->m_fields.m_flags2 & 2)
             {
                 for (int k = 0; k < m_cameraCount; ++k)
                 {
@@ -384,8 +385,8 @@ BOOL LAYER::_DeleteEntity(long Id, BOOL free_entity_memory)
         }
 
         ENGINE_ENTITY *entity = m_entities[slotIndex];
-        int type = entity->m.m_type;
-        int serviceId = entity->m.m_serviceId;
+        int type = entity->m_fields.m_type;
+        int serviceId = entity->m_fields.m_serviceId;
         ENGINE_ENTITY *savedEntity;
         if (free_entity_memory)
             savedEntity = entity;
@@ -488,10 +489,10 @@ int LAYER::FindEntityByName(const char *moduleName, const char *dataName)
     for (int i = 0; i < entityCount; ++i)
     {
         ENGINE_ENTITY *entity = m_entities[i];
-        if (entity != 0 && entity->m.m_serviceId == serviceId)
+        if (entity != 0 && entity->m_fields.m_serviceId == serviceId)
         {
             m_currentSlot = i;
-            return m_entities[i]->m.m_id;
+            return m_entities[i]->m_fields.m_id;
         }
     }
     return -1;
@@ -506,10 +507,10 @@ int LAYER::FindEntityByServiceId(int serviceId)
     for (int i = 0; i < entityCount; ++i)
     {
         ENGINE_ENTITY *entity = m_entities[i];
-        if (entity != 0 && entity->m.m_serviceId == serviceId)
+        if (entity != 0 && entity->m_fields.m_serviceId == serviceId)
         {
             m_currentSlot = i;
-            return m_entities[i]->m.m_id;
+            return m_entities[i]->m_fields.m_id;
         }
     }
     return -1;
@@ -521,10 +522,10 @@ int LAYER::SelectNextEntity()
     for (int i = m_currentSlot + 1; i < entityCount; ++i)
     {
         ENGINE_ENTITY *entity = m_entities[i];
-        if (entity != 0 && entity->m.m_serviceId == m_currentServiceId)
+        if (entity != 0 && entity->m_fields.m_serviceId == m_currentServiceId)
         {
             m_currentSlot = i;
-            return m_entities[i]->m.m_id;
+            return m_entities[i]->m_fields.m_id;
         }
     }
     return -1;
@@ -552,16 +553,16 @@ int LAYER::CreateEntity(const char *name, const char *category, int configId, in
         if (!entity)
             return -1;
 
-        entity->m.m_serviceId = serviceId;
-        entity->m.m_flags = 0;
-        entity->m.m_unk_40 = 0;
-        entity->m.m_flags2 = 0;
-        entity->m.m_configId = configId;
-        entity->m.m_layerTag = m_layerTag;
-        entity->m.m_owner = 0;
-        entity->m.m_state = -1;
+        entity->m_fields.m_serviceId = serviceId;
+        entity->m_fields.m_flags = 0;
+        entity->m_fields.m_unk_40 = 0;
+        entity->m_fields.m_flags2 = 0;
+        entity->m_fields.m_configId = configId;
+        entity->m_fields.m_layerTag = m_layerTag;
+        entity->m_fields.m_owner = 0;
+        entity->m_fields.m_state = -1;
         if (configId >= 0)
-            entity->m.m_state = (int)m_baseApi.OpenResourceStub(configId, (long)entity);
+            entity->m_fields.m_state = (int)m_baseApi.OpenResourceStub(configId, (long)entity);
 
         int slot = AllocSlot(type);
         if (slot < 0 || slot >= ENGINE_LAYER_MAX_HANDLES)
@@ -587,7 +588,7 @@ int LAYER::CreateEntity(const char *name, const char *category, int configId, in
         }
         entityId = -1;
 done:
-        entity->m.m_id = entityId;
+        entity->m_fields.m_id = entityId;
 
         if (m_active)
         {
@@ -602,23 +603,23 @@ done:
             m_entityCount = 1;
         }
 
-        entity->m.m_type = type;
-        entity->m.m_ownerId = -1;
-        entity->m.m_unk_44 = -1;
-        entity->m.m_unk_48 = -1;
-        entity->m.m_unk_4C = -1;
+        entity->m_fields.m_type = type;
+        entity->m_fields.m_ownerId = -1;
+        entity->m_fields.m_unk_44 = -1;
+        entity->m_fields.m_unk_48 = -1;
+        entity->m_fields.m_unk_4C = -1;
         m_entities[slot] = entity;
-        entity->m.m_slotIndex = slot;
-        entity->m.m_active = 1;
-        entity->m.m_linkId = -2;
-        entity->m.m_ticks = 0;
+        entity->m_fields.m_slotIndex = slot;
+        entity->m_fields.m_active = 1;
+        entity->m_fields.m_linkId = -2;
+        entity->m_fields.m_ticks = 0;
 
         int slotIndex;
         dword ok;
         try
         {
             ok = entity->Init(&m_baseApi);
-            slotIndex = entity->m.m_slotIndex;
+            slotIndex = entity->m_fields.m_slotIndex;
             m_entities[slotIndex] = entity;
         }
         catch (...)
@@ -629,28 +630,28 @@ done:
                 wsprintfA(g_sharedMessageBuffer, "Entity deleted : [%s] HPIO [pE->Init(api)]", category);
             else
                 wsprintfA(g_sharedMessageBuffer, "Entity deleted :[unknown] HPIO [pE->Init(api)]");
-            _DeleteEntity(entity->m.m_id, 1);
+            _DeleteEntity(entity->m_fields.m_id, 1);
             throw;
         }
         if (!ok)
         {
-            _DeleteEntity(entity->m.m_id, 1);
+            _DeleteEntity(entity->m_fields.m_id, 1);
             return -1;
         }
 
-        entity->m.m_type = type;
-        if (entity->m.m_flags & 0x10)
+        entity->m_fields.m_type = type;
+        if (entity->m_fields.m_flags & 0x10)
         {
-            UpdateEntityTransform(entity->m.m_id);
+            UpdateEntityTransform(entity->m_fields.m_id);
             entity->m_unk_E4 = 100.0f;
             entity->m_unk_E8 = 100.0f;
         }
-        int handleVar = entity->m.m_id;
+        int handleVar = entity->m_fields.m_id;
         if (initArg != 0)
             entity->ProcessMessage((LPBYTE)initArg);
         BYTE *handleData = (BYTE *)&handleVar;
         ProcessEvent(ENGINE_EVENT_ENTITY_CREATED, 4, handleData);
-        return m_entities[slotIndex]->m.m_id;
+        return m_entities[slotIndex]->m_fields.m_id;
     }
     catch (char *errorText)
     {
@@ -704,7 +705,7 @@ int LAYER::Transfer_Message(BYTE *pTemp)
         {
             char *outA;
             char *outB;
-            m_baseApi.GetResourceNames(entity->m.m_serviceId, &outA, &outB);
+            m_baseApi.GetResourceNames(entity->m_fields.m_serviceId, &outA, &outB);
             wsprintfA(m_errorBuffer, "LAYER::Transfer_Message(BYTE * pTemp) -> %s", outB);
         }
 
@@ -800,7 +801,7 @@ int LAYER::ExecuteServerMessage(BYTE *pMData)
                 for (int i = 0; i < m_entityCount; ++i)
                 {
                     ENGINE_ENTITY *entity = m_entities[i];
-                    if (entity->m.m_serviceId == serviceId)
+                    if (entity->m_fields.m_serviceId == serviceId)
                         entity->ProcessMessage(pMData);
                 }
                 break;
@@ -808,7 +809,7 @@ int LAYER::ExecuteServerMessage(BYTE *pMData)
             case MSG_ENGINE_CREATE_ENTITY:
             {
                 ++pData;
-                ENGINE_CREATE_PAYLOAD payload = *(ENGINE_CREATE_PAYLOAD *)pData;
+                ENGINE_CREATE_PAYLOAD payload = *reinterpret_cast<const ENGINE_CREATE_PAYLOAD *>(pData);
                 CreateEntity(payload.m_name, payload.m_category, payload.m_configId, (int)payload.m_unused,
                              payload.m_type, 0);
                 break;
@@ -857,7 +858,7 @@ signed int LAYER::ProcessMessages()
                 if (result)
                     goto cleanup;
                 result = next;
-                packet = (ENGINE_STREAM_PACKET *)((char *)packet + size);
+                packet = ViewAs<ENGINE_STREAM_PACKET>(&ViewAs<byte>(packet)[size]);
             }
             result = m_streamLength;
             if (result > total)
@@ -971,7 +972,7 @@ int LAYER::ExecuteNormal(dword DeltaTime)
         {
             if ((int)m_entities[i] <= 0)
                 throw "invalid entity pointer";
-            if (m_entities[i]->m.m_active != 0)
+            if (m_entities[i]->m_fields.m_active != 0)
             {
                 ENGINE_ENTITY *entity = m_entities[i];
                 __asm
@@ -979,8 +980,8 @@ int LAYER::ExecuteNormal(dword DeltaTime)
                     rdtsc
                     mov g_engineTickSaved, eax
                     }
-                entity->m.m_slotIndex = i;
-                m_executingId1 = entity->m.m_id;
+                entity->m_fields.m_slotIndex = i;
+                m_executingId1 = entity->m_fields.m_id;
                 try
                 {
                     entity->Execute(DeltaTime);
@@ -991,10 +992,10 @@ int LAYER::ExecuteNormal(dword DeltaTime)
                     char *outA;
                     char *outB;
                     m_executingId1 = -1;
-                    m_baseApi.GetResourceNames(entity->m.m_serviceId, &outA, &outB);
+                    m_baseApi.GetResourceNames(entity->m_fields.m_serviceId, &outA, &outB);
                     wsprintfA(g_sharedMessageBuffer, "[%s / %s] ID:%d  illegal operation (deleted)", outA, outB,
-                              entity->m.m_id);
-                    _DeleteEntity(entity->m.m_id, 1);
+                              entity->m_fields.m_id);
+                    _DeleteEntity(entity->m_fields.m_id, 1);
                     throw g_sharedMessageBuffer;
                 }
                 __asm
@@ -1003,11 +1004,11 @@ int LAYER::ExecuteNormal(dword DeltaTime)
                     sub eax, g_engineTickSaved
                     mov g_engineTickSaved, eax
                     }
-                entity->m.m_ticks = g_engineTickSaved;
+                entity->m_fields.m_ticks = g_engineTickSaved;
 
-                if (entity->m.m_flags & 0x10)
+                if (entity->m_fields.m_flags & 0x10)
                 {
-                    int owner = entity->m.m_ownerId;
+                    int owner = entity->m_fields.m_ownerId;
                     if (owner <= 0)
                     {
                         ComputeEntityMatrix(entity, 0);
@@ -1045,9 +1046,9 @@ void LAYER::UpdateEntityTransform(int handle)
         if (index >= 0 && index < m_entityCount && m_entities[index] != 0)
         {
             ENGINE_ENTITY *entity = m_entities[m_handleMap[handle]];
-            if (entity != 0 && (entity->m.m_flags & 0x10))
+            if (entity != 0 && (entity->m_fields.m_flags & 0x10))
             {
-                int owner = entity->m.m_ownerId;
+                int owner = entity->m_fields.m_ownerId;
                 if (owner <= 0)
                 {
                     ComputeEntityMatrix(entity, 0);
@@ -1124,7 +1125,7 @@ void LAYER::SetExclusiveEntity(int mode, const char *name)
             if (entity == 0)
                 return;
             m_exclusiveEntity->Init(&m_baseApi);
-            m_exclusiveEntity->m.m_active = 1;
+            m_exclusiveEntity->m_fields.m_active = 1;
         }
         else
         {
@@ -1216,7 +1217,7 @@ int LAYER::AddWatcher(int handle, int limit)
     ENGINE_ENTITY *entity = m_entities[index];
     if (entity == 0)
         return 0;
-    entity->m.m_flags2 |= 1;
+    entity->m_fields.m_flags2 |= 1;
     for (int i = 0; i < watcherCount; ++i)
     {
         if (m_watchers[i].m_id == handle)
@@ -1265,7 +1266,7 @@ int LAYER::AddEvent(int handle, int eventCode, int fieldIndex, int mask)
     ENGINE_ENTITY *entity = m_entities[index];
     if (entity == 0)
         return 0;
-    entity->m.m_flags2 |= 4;
+    entity->m_fields.m_flags2 |= 4;
     ENGINE_EVENT_ENTRY entry;
     entry.m_entityHandle = handle;
     entry.m_eventCode = eventCode;
@@ -1417,7 +1418,7 @@ int LAYER::AddCamera(const ENGINE_CAMERA_RECORD *desc)
             {
                 ENGINE_ENTITY *resolvedA = m_entities[m_handleMap[entityA]];
                 if (resolvedA != 0)
-                    resolvedA->m.m_flags2 |= 2;
+                    resolvedA->m_fields.m_flags2 |= 2;
             }
         }
         int entityB = m_cameras[cameraCount].m_entityB;
@@ -1428,7 +1429,7 @@ int LAYER::AddCamera(const ENGINE_CAMERA_RECORD *desc)
             {
                 ENGINE_ENTITY *resolvedB = m_entities[m_handleMap[entityB]];
                 if (resolvedB != 0)
-                    resolvedB->m.m_flags2 |= 2;
+                    resolvedB->m_fields.m_flags2 |= 2;
             }
         }
     }
@@ -1530,7 +1531,7 @@ int LAYER::UpdateCamera(int slot, const ENGINE_CAMERA_RECORD *desc)
             {
                 ENGINE_ENTITY *resolvedA = m_entities[m_handleMap[entityA]];
                 if (resolvedA != 0)
-                    resolvedA->m.m_flags2 |= 2;
+                    resolvedA->m_fields.m_flags2 |= 2;
             }
         }
         int entityB = m_cameras[index].m_entityB;
@@ -1541,7 +1542,7 @@ int LAYER::UpdateCamera(int slot, const ENGINE_CAMERA_RECORD *desc)
             {
                 ENGINE_ENTITY *resolvedB = m_entities[m_handleMap[entityB]];
                 if (resolvedB != 0)
-                    resolvedB->m.m_flags2 |= 2;
+                    resolvedB->m_fields.m_flags2 |= 2;
             }
         }
     }

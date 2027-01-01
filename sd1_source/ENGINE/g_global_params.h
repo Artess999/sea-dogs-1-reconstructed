@@ -26,7 +26,7 @@ inline int &AvailableVidMem(ENGINE &engine)
     return engine.m_globalParams[GLOBAL_PARAM_AVAILABLE_VID_MEM];
 }
 
-inline int &Unk90160(ENGINE &engine)
+inline int &ReservedGlobalParameter(ENGINE &engine)
 {
     return engine.m_globalParams[GLOBAL_PARAM_UNK_90160];
 }

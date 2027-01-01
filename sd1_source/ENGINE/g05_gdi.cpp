@@ -37,8 +37,8 @@ dword FontTexturePage::SetColor(byte red, byte green, byte blue)
     color |= ((dword)(green & 0xFF)) << 8;
     color |= ((dword)(blue & 0xFF));
     m_color = color;
-    dword(*vertexColor)[sizeof(ENGINE_GDRAW_VERTEX) / sizeof(dword)] =
-        reinterpret_cast<dword(*)[sizeof(ENGINE_GDRAW_VERTEX) / sizeof(dword)]>(&m_vertices[0].m_diffuse);
+    dword(*vertexColor)[ENGINE_GDRAW_VERTEX_DWORD_COUNT] =
+        reinterpret_cast<dword(*)[ENGINE_GDRAW_VERTEX_DWORD_COUNT]>(&m_vertices[0].m_diffuse);
     for (int i = 0; i < ENGINE_FONT_VERTEX_COUNT; ++i)
     {
         (*vertexColor)[0] = m_color;
@@ -199,7 +199,8 @@ void ENGINE::SetGamma(float gamma)
     for (int i = 0; i < 256; ++i)
     {
         double value = pow((double)i * 0.00392156862745098, inv) * 65535.0;
-        word entry = (word)(int)value;
+        int intValue = (int)value;
+        word entry = (word)intValue;
         ramp.red[i] = entry;
         ramp.green[i] = entry;
         ramp.blue[i] = entry;
@@ -257,17 +258,17 @@ void FontTexturePage::AttachDevice(IDirect3DDevice3 *device)
 
     if (m_device)
     {
-        D3DDEVICEDESC desc1;
-        D3DDEVICEDESC desc2;
-        memset(&desc1, 0, sizeof(desc1));
-        memset(&desc2, 0, sizeof(desc2));
-        desc1.dwSize = sizeof(desc1);
-        desc2.dwSize = sizeof(desc2);
+        D3DDEVICEDESC hardwareDesc;
+        D3DDEVICEDESC softwareDesc;
+        memset(&hardwareDesc, 0, sizeof(hardwareDesc));
+        memset(&softwareDesc, 0, sizeof(softwareDesc));
+        hardwareDesc.dwSize = sizeof(hardwareDesc);
+        softwareDesc.dwSize = sizeof(softwareDesc);
 
-        if (m_device->lpVtbl->GetCaps(m_device, &desc1, &desc2) == 0)
+        if (m_device->lpVtbl->GetCaps(m_device, &hardwareDesc, &softwareDesc) == 0)
         {
-            m_maxTextureWidth = (int)desc1.dwMaxTextureWidth;
-            m_maxTextureHeight = (int)desc1.dwMaxTextureHeight;
+            m_maxTextureWidth = (int)hardwareDesc.dwMaxTextureWidth;
+            m_maxTextureHeight = (int)hardwareDesc.dwMaxTextureHeight;
             m_maxTextureSize = m_maxTextureWidth;
             if (m_maxTextureWidth > m_maxTextureHeight)
                 m_maxTextureSize = m_maxTextureHeight;
@@ -315,7 +316,7 @@ int FontTexturePage::CreatePageTexture(int slot, int width, int height, void *bi
         for (int col = 0; col < (int)textureWidth; ++col)
         {
             const byte *src = srcBase + 4 * (col + textureWidth * row);
-            if (*(const dword *)src == 0)
+            if (*reinterpret_cast<const dword *>(src) == 0)
                 destBase[col] = 0xF000;
             else
                 destBase[col] = (word)((~((word)src[0] << 8)) | 0x0FFF);
@@ -446,7 +447,7 @@ int FontTexturePage::Load(const char *faceName, int pointSize, int flags)
     char str[2];
     str[1] = 0;
     ZeroMemory(&size, sizeof(size));
-    for (int charCode = 32; charCode < 256; ++charCode)
+    for (int charCode = FONT_PRINTABLE_GLYPH_START; charCode < ENGINE_FONT_GLYPH_COUNT; ++charCode)
     {
         str[0] = (char)charCode;
         GetTextExtentPoint32A(dc, str, 1, &size);

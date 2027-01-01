@@ -92,11 +92,11 @@ void ENGINE_3D_RENDERER::SetupCamera(float posX, float posY, float posZ, float a
     m_cosNegZ = cos(negZ);
     m_sinNegZ = sin(negZ);
 
-    CVECTOR v1(-m_projInvTan, -m_projAspect, 1.0f);
-    CVECTOR v2(-m_projInvTan, m_projAspect, 1.0f);
+    CVECTOR frustumCornerA(-m_projInvTan, -m_projAspect, 1.0f);
+    CVECTOR frustumCornerB(-m_projInvTan, m_projAspect, 1.0f);
 
     {
-        CVECTOR plane = CrossProduct(v1, v2);
+        CVECTOR plane = CrossProduct(frustumCornerA, frustumCornerB);
         float lengthSq = plane.x * plane.x;
         lengthSq += plane.z * plane.z;
         lengthSq += plane.y * plane.y;
@@ -106,8 +106,8 @@ void ENGINE_3D_RENDERER::SetupCamera(float posX, float posY, float posZ, float a
                sizeof(m_frustum[0]));
     }
     {
-        v1 = CVECTOR(m_projInvTan, m_projAspect, 1.0f);
-        CVECTOR plane = CrossProduct(v2, v1);
+        frustumCornerA = CVECTOR(m_projInvTan, m_projAspect, 1.0f);
+        CVECTOR plane = CrossProduct(frustumCornerB, frustumCornerA);
         float lengthSq = plane.x * plane.x;
         lengthSq += plane.z * plane.z;
         lengthSq += plane.y * plane.y;
@@ -117,16 +117,16 @@ void ENGINE_3D_RENDERER::SetupCamera(float posX, float posY, float posZ, float a
                sizeof(m_frustum[3]));
     }
     {
-        v2 = CVECTOR(m_projInvTan, -m_projAspect, 1.0f);
-        CVECTOR plane = CrossProduct(v1, v2);
+        frustumCornerB = CVECTOR(m_projInvTan, -m_projAspect, 1.0f);
+        CVECTOR plane = CrossProduct(frustumCornerA, frustumCornerB);
         float length = (float)sqrt(plane.x * plane.x + plane.z * plane.z + plane.y * plane.y);
         GeometryVec3 planeNormal;
         memcpy(&m_frustum[1], planeNormal.Set(plane.x / length, plane.y / length, plane.z / length),
                sizeof(m_frustum[1]));
     }
     {
-        v1 = CVECTOR(-m_projInvTan, -m_projAspect, 1.0f);
-        CVECTOR plane = CrossProduct(v2, v1);
+        frustumCornerA = CVECTOR(-m_projInvTan, -m_projAspect, 1.0f);
+        CVECTOR plane = CrossProduct(frustumCornerB, frustumCornerA);
         float length = (float)sqrt(GeometryLengthSquared(&plane.x));
         GeometryVec3 planeNormal;
         memcpy(&m_frustum[2], planeNormal.Set(plane.x / length, plane.y / length, plane.z / length),
@@ -364,10 +364,10 @@ void ENGINE_3D_RENDERER::ApplyCamera(float posX, float posY, float posZ, float a
 
 static __inline dword LerpColor(dword cur, dword prev, double blend)
 {
-    int alpha = (int)((double)((int)(prev >> 24) - (int)(cur >> 24)) * blend + (double)(int)(cur >> 24));
-    int green = (int)((double)((int)(prev & 0xFF00) - (int)(cur & 0xFF00)) * blend + (double)(int)(cur & 0xFF00));
-    int blue = (int)((double)((int)(prev & 0xFF) - (int)(cur & 0xFF)) * blend + (double)(int)(cur & 0xFF));
-    int red = (int)((double)((int)(prev & 0xFF0000) - (int)(cur & 0xFF0000)) * blend + (double)(int)(cur & 0xFF0000));
+    int alpha = (int)(((int)(prev >> 24) - (int)(cur >> 24)) * blend + (int)(cur >> 24));
+    int green = (int)(((int)(prev & 0xFF00) - (int)(cur & 0xFF00)) * blend + (int)(cur & 0xFF00));
+    int blue = (int)(((int)(prev & 0xFF) - (int)(cur & 0xFF)) * blend + (int)(cur & 0xFF));
+    int red = (int)(((int)(prev & 0xFF0000) - (int)(cur & 0xFF0000)) * blend + (int)(cur & 0xFF0000));
     return ((dword)alpha << 24) | ((dword)red & 0xFF0000) | ((dword)green & 0xFF00) | ((dword)blue & 0xFF);
 }
 
@@ -765,7 +765,7 @@ void ENGINE_3D_RENDERER::DrawProjectedTriangles(const ENGINE_TL_VERTEX *verts, i
 
         if (count)
         {
-            for (int k = 0; k < 3; ++k)
+            for (int k = 0; k < ENGINE_TRIANGLE_VERTEX_COUNT; ++k)
             {
                 clipped[k] = clipVertices[k];
                 clipped[k].z = g_f_depthMask - clipVertices[k].z;
@@ -773,9 +773,9 @@ void ENGINE_3D_RENDERER::DrawProjectedTriangles(const ENGINE_TL_VERTEX *verts, i
             ++m_statVertices;
             ViewAs<ENGINE>(this)->BindTexture(textureId, 0);
             m_device->DrawPrimitive(4, 452, clipped, 3, 28);
-            if (count > 3)
+            if (count > ENGINE_TRIANGLE_VERTEX_COUNT)
             {
-                for (int k = 0; count > 3; ++k, --count)
+                for (int k = 0; count > ENGINE_TRIANGLE_VERTEX_COUNT; ++k, --count)
                 {
                     clipped[1] = clipVertices[k + 2];
                     clipped[1].z = g_f_depthMask - clipVertices[k + 2].z;
@@ -984,7 +984,7 @@ restart:
             }
 
             dword clipSum = 0;
-            for (i = 0; i < 3; ++i)
+            for (i = 0; i < ENGINE_TRIANGLE_VERTEX_COUNT; ++i)
             {
                 const ENGINE_TRANSFORMED_VERTEX *src = &g_transformedVertices[tri->index[i]];
                 ENGINE_TL_VERTEX *dst = &g_screenVertices[outCount + i];
@@ -1008,7 +1008,7 @@ restart:
                 else
                 {
                     tri = &triangles[triangleIndex];
-                    for (k = 0; k < 3; ++k)
+                    for (k = 0; k < ENGINE_TRIANGLE_VERTEX_COUNT; ++k)
                     {
                         triVertex = tri->index[k];
                         m_clipX[k] = g_transformedVertices[triVertex].clipX;

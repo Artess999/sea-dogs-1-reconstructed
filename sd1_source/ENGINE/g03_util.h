@@ -5,7 +5,7 @@
 
 struct ENGINE_MATRIX4
 {
-    float m[16];
+    float m[ENGINE_MATRIX4_ELEMENT_COUNT];
 
     void SetFromAngles(float posX, float posY, float posZ, float angleX, float angleY, float angleZ, float);
 };

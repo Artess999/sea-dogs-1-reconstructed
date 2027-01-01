@@ -689,4 +689,72 @@ buffers, sound/global variable slots, and geometry/shared matrix arrays;
 their constants are decimal UPPER_SNAKE definitions in the declaring module
 header and are used by both the `extern` and the definition. Module-local-only
 `literal_array_extent` candidates remain for the per-module batches as
-recorded in the B2.2 progress report.
+recorded in the B2.2 progress report.### 8.3. ENGINE (L-ENGINE)
+
+The first per-module batch audited every `ENGINE` candidate from the fresh
+module scan (252 candidates before: r1 40, r2 10, r3 13, r5 15, r6 106,
+r7 20, r8 48). 156 candidates were fixed and 96 remain as explicitly
+documented exceptions below (scanner keeps them `candidate`; no blanket
+suppression was added). Fixed categories: rule 1 38 (typed
+`reinterpret_cast`/`ViewAs` views, pointer-to-member/array reads and cursor
+indexing), rule 2 9 (removed/renamed dummy `unused` parameter names),
+rule 3 12 (clean single-cast forms and removed redundant `(double)` casts),
+rule 6 38 (semantic local/parameter/field renames), rule 7 18 (typed indexing,
+`sizeof(byte/word/dword/float)` steps and `ENGINE_TRIANGLE_VERTEX_COUNT`
+stride), rule 8 41 (14 new decimal UPPER_SNAKE constants and extent/loop
+cleanup). Rule 1 exceptions 2 + rule 7 exceptions 2 are the two preserved
+byte-offset lines below (each emits one rule-1 and one rule-7 candidate).
+
+New ENGINE constants (all decimal): `ENGINE_SERVER_TYPES.h:61-73`:
+`ENGINE_VECTOR_COMPONENT_COUNT 3`, `ENGINE_CAMERA_PARAM_COUNT 6`,
+`ENGINE_GEOM_SUBMESH_ZERO_BYTES 64`, `ENGINE_MATRIX3_DIMENSION 3`,
+`ENGINE_MATRIX3_ELEMENT_COUNT 9`, `ENGINE_COLLISION_TRANSFORM_ROW_COUNT 3`,
+`ENGINE_COLLISION_TRANSFORM_COLUMN_COUNT 4`, `ENGINE_COLLISION_PLANE_COUNT 3`,
+`ENGINE_CLIP_PLANE_COUNT 4`, `ENGINE_TRIANGLE_VERTEX_COUNT 3`,
+`ENGINE_MATRIX4_DIMENSION 4`, `ENGINE_MATRIX4_ELEMENT_COUNT 16`,
+`ENGINE_GDRAW_VERTEX_DWORD_COUNT 8`; `g03_sound.h:23`
+`ENGINE_SOUND_INI_LINE_CAPACITY 256`.
+
+Rule 3 B1 closure: the 10 cast chains are really removed, not parenthesized
+around the inner cast: `g04_cache.cpp:152` uses the intermediate typed
+`int keyCount`; `g05_gdi.cpp:202-203` uses the intermediate typed
+`int intValue`; both `LerpColor` copies (`g11_skin.cpp:19-25`,
+`g12_math.cpp:367-370`) drop the redundant `(double)` casts and rely on the
+implicit double promotion of the `double blend` expression (single C-style
+casts remain). The two `stacked_cpp_cast` rows in `g05_geom.cpp:63,104`
+remain grouping-only parentheses around a distinct inner
+`reinterpret_cast<byte *>` conversion (not a cast-to-cast chain).
+
+External includes/dependencies: `ENGINE_SERVER_TYPES.h` is included directly
+by 18 files in 17 external modules (all via `#include
+"ENGINE/ENGINE_SERVER_TYPES.h"`: `ACTION_EDITOR`, `ADDRESS_MAKER`, `Boarding`
+(12 files), `CHARACTER_EDITOR`, `DIALOG_EDITOR`, `QUEST_EDITOR`,
+`WS_BACKGROUND`, `WS_BUTTON`, `WS_EDITSTRING`, `WS_HMENU`, `WS_LIST`,
+`WS_PROGRESS`, `WS_SLIDER`, `WS_VCHECK`, `WS_VMENU`, `WS_VRADIO`, `XWINDOWS`
+(2 files)), and through it these modules also see `g01_api_base.h`; no other
+changed `ENGINE` header is included by an external module. All 105 targets
+were rebuilt sequentially after the final ENGINE changes (ENGINE, NAVIGATOR,
+RANSACK with `SD1_TC=rtm`), and all 210 canonical `reports/reccmp` JSON files
+remain equal to `baseline-style-audit` (0 diffs; ENGINE 545/545; overall
+4632/4632, 99.361729%).
+
+Documented ENGINE exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Virtual slot names: `ENGINE_SERVER_TYPES.h:87` `ENGINE_BASE::f2`, `g09_layer.h:77` `ENGINE_ENTITY::f2` | 6 | Virtual-slot names are the class/vtable/PDB identity (slot 2 after the virtual destructor/InitBase), same class as `Entity::f2`/`SHIP::f2`/`COORDINATOR::f2` in §8.1 (`COMMON_H/entity.h:23`, `ship_entity.h:74`); renaming changes vtable/PDB symbols and reference matching. |
+| Conventional UV coordinates: `ENGINE_SERVER_TYPES.h:766-767` `ENGINE_TL_VERTEX::u/v`, `:778-779` `ENGINE_MODEL_VERTEX::u/v`, `g05_gdi.cpp:75-78` `texU0/texV0/texU1/texV1` (`ENGINE::DrawSpriteQuads`), `g12_math.cpp:614-617` `texU0/texV0/texU1/texV1` (`ENGINE_3D_RENDERER::DrawGridSprite`) | 6 | Conventional texture-coordinate names (`u`/`v`, atlas cell `0/1` corners) in D3D vertex layouts and quad/grid UV math; same convention as §8.1 COMMON_H `TEXTURED_FACE`/`D3D_TLVERTEX` UV fields (`notes/target.md:42`, `notes/message_terminal.md:104-106`). |
+| Conventional matrix field: `g03_util.h:8` `ENGINE_MATRIX4::m[ENGINE_MATRIX4_ELEMENT_COUNT]` | 6 | 4x4 matrix storage name `m` (16 floats) used by `SetFromAngles`/`EngineMatrixMultiply`; same class as `GAME_MATRIX::m[16]` in §8.1; layout/indexing must stay fixed. |
+| Conventional matrix-element locals: `g08_collision.cpp:415-423` `m00..m22` in `CollisionWorld::Query` (3x3 rotation matrix); `g12_math.cpp:147-209` `r00..r23`/`c00..c23` in `ENGINE_3D_RENDERER::UpdateCamera`, `:242-259` and `:311-343` `r00..r23`/`c00..c23` in `ENGINE_3D_RENDERER::ApplyCamera` | 6 | Standard row/column 3x3 rotation/camera transform element notation, analogous to documented `m00..m33` matrix fields in §8.1; the direct matrix formula is the reference x87 schedule (`notes/engine.md:3203-3225`, `2272-2301`). |
+| Ref-matching local in exact geometry function: `g07_parse.cpp:712` `p1` in `GEOMETRY::LoadGeometry` | 6 | Renaming `p1` to `vertexPos1`/`point1`/`pVertex1Pos` changes VC6 local stack-slot allocation and drops the exact reference match (`GEOMETRY::LoadGeometry` 1.0 -> 0.988/0.969, recomp address/size shift); ref-matching local form preserved (same tie-break class as `notes/engine.md` `UpdateCamera` naming recheck at `:3222-3225`). |
+| TGA file-format fields: `g03_texture.h:14` `byte m_unknown00[5]`, `:41` `byte m_colorMapSpec[5]` | 8 | Fixed on-disk TGA header specification fields (5-byte color-map spec and 5-byte unknown/reserved header slot) in `ENGINE_TGA_HEADER`; rule 8 permits file-format/API literal widths; replacing with a capacity name would misdescribe a binary format field. |
+| Flexible-tail layout members: `g07_geometry.h:32` `BspNode::m_ids[1]`, `g07_parse.cpp:650` `BspNodeDV::m_ids[1]`, `g07_geometry.h:53` `GeometryModelData::m_groups[1]`, `g09_layer.h:153-154` `ENGINE_SERVER_PAYLOAD::m_text[1]`/`m_words[1]` | 8 | Classic trailing `[1]` flexible-member placeholders for variable-length BSP id/group arrays and message payload bytes/words; offsets and API layout are fixed, same class as §8.1 `MESSAGE_*::text[1]`/`items[1]`. |
+| Generic untyped placement loop byte stride: `g06_layer.cpp:205` `base = (char *)base + stride;` in `VectorConstruct(void *base, dword stride, int elementCount, ENGINE_CTOR_FN ctor)` | 1, 7 | `VectorConstruct` is the generic placement-constructor loop over raw `void *` storage with a runtime byte `stride` (there is no element type or typed array extent to express the advance); typed views are unavailable and the reference advances the raw storage cursor. Documented exception; scanner reports one rule-1 and one rule-7 candidate. |
+| BSP byte-index expansion walk: `g05_geom.cpp:351` `(word) * ((byte *)indicesPtr + 3 * (int)meshHeader.m_indexCount - jj - 1)` in `GEOMETRY::LoadFile` | 1, 7 | Backward in-place expansion of 8-bit file indices into 16-bit words. Clean typed byte indexing (`reinterpret_cast<const byte *>(indicesPtr)[offset]`, tested alone and with word-index destination) changes `GEOMETRY::LoadFile` instruction scheduling and drops its exact reference match 1.0 -> 0.983/0.989; the ref-matching byte-pointer offset form is preserved. Documented exception; scanner reports one rule-1 and one rule-7 candidate. |
+| Single-pass `do { ... } while (0)` in `SERVER::SetErrorText`: `g02_server.cpp:626-648` | 2 | Not register-shaping: it is a single-pass error/early-exit block whose `break`s skip `strcpy`; rewriting to structured `if`/`else` changes VC6 control flow and drops matching `SERVER::SetErrorText` 1.0 -> 0.702; reference-matching form preserved. |
+| Stacked cast in quantization: `g05_gdi.cpp:457` `FontTexturePage::Load` `(int)(floor(sqrt((double)(int)areaSum)) + g_d_one)` | 3 | Clean alternatives (`(double)areaSum`, grouped `(double)((int)areaSum)`, `static_cast` forms, local `int`) change x87 scheduling of `fadd g_d_one` and drop `FontTexturePage::Load` 1.0 -> 0.9958; reference cast chain preserved for exact match. |
+| `goto defproc`/`defproc:`: `g01_entry.cpp:149,153` (`EngineWndProc`) | 5 | Reference dispatch skips `PushEvent` and returns `DefWindowProcA` directly; replacing `goto` with a direct return drops matching `EngineWndProc` 1.0 -> 0.796; control flow is reference-coupled. |
+| `goto trace_copy`/`trace_log` + labels: `g02_server.cpp:94,99,103,105,107` (`SERVER::ChangeMode`) | 5 | Shared trace-copy/log error path reached from both allocation and length branches; structured `if`/`else` rewrite drops `SERVER::ChangeMode` 1.0 -> 0.895; reference jump structure preserved. |
+| `reload:`/`goto reload`: `g03_texture.cpp:287,456` (`ENGINE::BindTexture`) | 5 | Reload directly re-enters the nested texture-load/switch block after `LowDetail(*this) = 1` on LRU eviction; loop restructuring changes control flow/register schedule (BindTexture already has documented reccmp symbolization residue `notes/engine.md:2940-2977`). |
+| `goto done`/`done:`: `g09_layer.cpp:583,590` (`LAYER::CreateEntity`) | 5 | Handle-slot allocation early exit; clean `break` + post-loop condition rewrite drops `LAYER::CreateEntity` 1.0 -> 0.972; reference loop exit preserved. |
+| `restart:`/`goto restart`: `g12_math.cpp:953,1027,1086,1091` (`ENGINE_3D_RENDERER::DrawMesh`) | 5 | Label is the outer loop head of the clipping/draw loop that follows the approved FPU/asm transform block; the direct restart jump is reference loop control flow (DrawMesh residue `notes/engine.md:3799-3830`); restructuring would alter instruction scheduling. |

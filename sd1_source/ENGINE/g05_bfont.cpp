@@ -48,7 +48,7 @@ int ENGINE_RENDER_CACHE::Load(const void *fontData)
     memset(m_glyphRects, sizeof(m_glyphRects), 0);
 
     const byte *glyphData = byteCursor + sizeof(m_header);
-    const RECT *rectData = (const RECT *)(glyphData + m_header[0]);
+    const RECT *rectData = reinterpret_cast<const RECT *>(glyphData + m_header[0]);
     int i;
     for (i = 0; i < m_header[0]; ++i)
     {

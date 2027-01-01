@@ -64,11 +64,11 @@ struct BSP_OUTPUT_CURSOR
     }
 };
 
-static __inline bool GetPointPlaneDot(const double *point, dword vertexKey, const double *planeNormal, dword key0,
-                                      dword key1, dword key2, double *dotProduct)
+static __inline bool GetPointPlaneDot(const double *point, dword vertexKey, const double *planeNormal, dword firstKey,
+                                      dword secondKey, dword thirdKey, double *dotProduct)
 {
     g_tempVertexKey = vertexKey;
-    if (vertexKey == key0 || vertexKey == key1 || vertexKey == key2)
+    if (vertexKey == firstKey || vertexKey == secondKey || vertexKey == thirdKey)
         return false;
     double dot = planeNormal[0] * point[0];
     dot += planeNormal[1] * point[1];
@@ -92,7 +92,7 @@ struct BspBuildScratch
     DoubleVector m_scaled1;
     DoubleVector m_edge2;
     DoubleVector m_edge1;
-    double m_planeDot[3];
+    double m_planeDot[ENGINE_VECTOR_COMPONENT_COUNT];
 };
 
 static __inline void CopyIntersectionPosition(GeometryVertexKey &vertex, const DoubleVector &position)
@@ -498,35 +498,35 @@ struct DVECTOR
         z = vector.z;
     }
 
-    inline DVECTOR &operator+=(const DVECTOR &v)
+    inline DVECTOR &operator+=(const DVECTOR &rhs)
     {
-        x += v.x;
-        y += v.y;
-        z += v.z;
+        x += rhs.x;
+        y += rhs.y;
+        z += rhs.z;
         return *this;
     }
 
-    inline DVECTOR &operator-=(const DVECTOR &v)
+    inline DVECTOR &operator-=(const DVECTOR &rhs)
     {
-        x -= v.x;
-        y -= v.y;
-        z -= v.z;
+        x -= rhs.x;
+        y -= rhs.y;
+        z -= rhs.z;
         return *this;
     }
 
-    inline DVECTOR &operator*=(const DVECTOR &v)
+    inline DVECTOR &operator*=(const DVECTOR &rhs)
     {
-        x *= v.x;
-        y *= v.y;
-        z *= v.z;
+        x *= rhs.x;
+        y *= rhs.y;
+        z *= rhs.z;
         return *this;
     }
 
-    inline DVECTOR &operator/=(const DVECTOR &v)
+    inline DVECTOR &operator/=(const DVECTOR &rhs)
     {
-        x /= v.x;
-        y /= v.y;
-        z /= v.z;
+        x /= rhs.x;
+        y /= rhs.y;
+        z /= rhs.z;
         return *this;
     }
 
@@ -548,20 +548,20 @@ struct DVECTOR
         return *this;
     }
 
-    friend inline double operator~(const DVECTOR &v)
+    friend inline double operator~(const DVECTOR &vector)
     {
-        return v.x * v.x + v.y * v.y + v.z * v.z;
+        return vector.x * vector.x + vector.y * vector.y + vector.z * vector.z;
     }
 
-    friend inline DVECTOR operator!(const DVECTOR &v)
+    friend inline DVECTOR operator!(const DVECTOR &vector)
     {
-        double length = 1.0 / sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-        return DVECTOR(v.x * length, v.y * length, v.z * length);
+        double length = 1.0 / sqrt(vector.x * vector.x + vector.y * vector.y + vector.z * vector.z);
+        return DVECTOR(vector.x * length, vector.y * length, vector.z * length);
     }
 
-    friend inline DVECTOR operator+(const DVECTOR &v)
+    friend inline DVECTOR operator+(const DVECTOR &vector)
     {
-        return v;
+        return vector;
     }
 
     friend inline DVECTOR operator+(const DVECTOR &lhs, const DVECTOR &rhs)
@@ -569,9 +569,9 @@ struct DVECTOR
         return DVECTOR(lhs.x + rhs.x, lhs.y + rhs.y, lhs.z + rhs.z);
     }
 
-    friend inline DVECTOR operator-(const DVECTOR &v)
+    friend inline DVECTOR operator-(const DVECTOR &vector)
     {
-        return DVECTOR(-v.x, -v.y, -v.z);
+        return DVECTOR(-vector.x, -vector.y, -vector.z);
     }
 
     friend inline DVECTOR operator-(const DVECTOR &lhs, const DVECTOR &rhs)
@@ -617,11 +617,11 @@ struct DVECTOR
 
 struct CVECTOR_FROM_DVECTOR : public CVECTOR
 {
-    CVECTOR_FROM_DVECTOR(const DVECTOR &v)
+    CVECTOR_FROM_DVECTOR(const DVECTOR &vector)
     {
-        x = (float)v.x;
-        y = (float)v.y;
-        z = (float)v.z;
+        x = (float)vector.x;
+        y = (float)vector.y;
+        z = (float)vector.z;
     }
 };
 
@@ -751,7 +751,7 @@ BspNode *GEOMETRY::LoadGeometry(int model, HANDLE hFile)
         for (int k = 0; k < (int)group->m_triangleCount; ++k)
         {
             triangleList[meshTriCount] = new GeometryTriangleDV();
-            for (int n = 0; n < 3; ++n)
+            for (int n = 0; n < ENGINE_TRIANGLE_VERTEX_COUNT; ++n)
             {
                 GeometryVertex *vertex = &vertexData[faceIndexArray[k].m_index[n]];
                 triangleList[meshTriCount]->m_v[n].m_pos = DVECTOR(vertex->m_x, vertex->m_y, vertex->m_z);

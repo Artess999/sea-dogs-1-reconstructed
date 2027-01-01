@@ -133,7 +133,7 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
                     poly[2][2] = mesh->m_vertices[indices[2]].z;
 
                     int reject = 0;
-                    for (int k = 0; k < 3; ++k)
+                    for (int k = 0; k < ENGINE_COLLISION_PLANE_COUNT; ++k)
                     {
                         int pos = 0;
                         int neg = 0;
@@ -168,7 +168,7 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
                     int polyCount = 3;
                     if (!reject)
                     {
-                        for (int k = 0; k < 3; ++k)
+                        for (int k = 0; k < ENGINE_COLLISION_PLANE_COUNT; ++k)
                         {
                             const float *normal = g_collisionQuery.m_planes[k];
                             float planeDistValue = planeDist[k];
@@ -220,20 +220,20 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
                                     scaled0[0] = delta0[0] * edgeFraction;
                                     scaled0[1] = delta0[1] * edgeFraction;
                                     scaled0[2] = delta0[2] * edgeFraction;
-                                    float p0[3];
-                                    p0[0] = scaled0[0] + poly[i][0];
-                                    p0[1] = scaled0[1] + poly[i][1];
-                                    p0[2] = scaled0[2] + poly[i][2];
+                                    float edgePoint[3];
+                                    edgePoint[0] = scaled0[0] + poly[i][0];
+                                    edgePoint[1] = scaled0[1] + poly[i][1];
+                                    edgePoint[2] = scaled0[2] + poly[i][2];
 
-                                    float t2 = (float)fabs((dA + width) / ((dA + width) - (dB + width)));
+                                    float slabFraction = (float)fabs((dA + width) / ((dA + width) - (dB + width)));
                                     float delta1[3];
                                     delta1[0] = poly[j][0] - poly[i][0];
                                     delta1[1] = poly[j][1] - poly[i][1];
                                     delta1[2] = poly[j][2] - poly[i][2];
                                     float scaled1[3];
-                                    scaled1[0] = delta1[0] * t2;
-                                    scaled1[1] = delta1[1] * t2;
-                                    scaled1[2] = delta1[2] * t2;
+                                    scaled1[0] = delta1[0] * slabFraction;
+                                    scaled1[1] = delta1[1] * slabFraction;
+                                    scaled1[2] = delta1[2] * slabFraction;
                                     float pw[3];
                                     pw[0] = scaled1[0] + poly[i][0];
                                     pw[1] = scaled1[1] + poly[i][1];
@@ -251,15 +251,15 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
                                         poly[i + 1][0] = pw[0];
                                         poly[i + 1][1] = pw[1];
                                         poly[i + 1][2] = pw[2];
-                                        poly[i + 2][0] = p0[0];
-                                        poly[i + 2][1] = p0[1];
-                                        poly[i + 2][2] = p0[2];
+                                        poly[i + 2][0] = edgePoint[0];
+                                        poly[i + 2][1] = edgePoint[1];
+                                        poly[i + 2][2] = edgePoint[2];
                                     }
                                     else
                                     {
-                                        poly[i + 1][0] = p0[0];
-                                        poly[i + 1][1] = p0[1];
-                                        poly[i + 1][2] = p0[2];
+                                        poly[i + 1][0] = edgePoint[0];
+                                        poly[i + 1][1] = edgePoint[1];
+                                        poly[i + 1][2] = edgePoint[2];
                                         poly[i + 2][0] = pw[0];
                                         poly[i + 2][1] = pw[1];
                                         poly[i + 2][2] = pw[2];

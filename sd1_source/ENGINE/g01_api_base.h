@@ -94,7 +94,7 @@ public:
         return 0;
     }
 
-    virtual dword UnknownStub15(dword unused)
+    virtual dword UnknownStub15(dword)
     {
         return 0;
     }
@@ -191,8 +191,7 @@ public:
         return -1;
     }
 
-    virtual long CreateEntity(const char *name, const char *category, long unused, long configId, long type,
-                              long initArg)
+    virtual long CreateEntity(const char *name, const char *category, long, long configId, long type, long initArg)
     {
         return -1;
     }
@@ -280,7 +279,7 @@ public:
         return 0;
     }
 
-    virtual void SetLayerFlags(dword unused, dword flags)
+    virtual void SetLayerFlags(dword, dword flags)
     {
     }
 
@@ -510,7 +509,7 @@ public:
     void *GetLog();
     void *GetFont(dword index);
     void *GetFontLineHeightPtr();
-    dword UnknownStub15(dword unused);
+    dword UnknownStub15(dword);
     long LoadFont(const char *name, const char *fileName);
     long MeasureText(long fontIndex, const char *text);
     long MeasureWord(long fontIndex, const char *text);
@@ -531,7 +530,7 @@ public:
     void GetSetTimeScale(float value, float *oldValue);
     long CreateEntity_By_LogicName(const char *name, long category, long type);
     long CreateEntityDefault(const char *name, long type, long initArg);
-    long CreateEntity(const char *name, const char *category, long unused, long configId, long type, long initArg);
+    long CreateEntity(const char *name, const char *category, long, long configId, long type, long initArg);
     dword DeleteEntity(dword handle);
     long GetEntityCount();
     void *GetEntityByIndex(dword entityIndex);
@@ -549,7 +548,7 @@ public:
     long CreateCore(const char *fileName);
     long DestroyCore(long handle);
     long SetCoreState(long handle, long shareMode, long paused, long shareLimit);
-    void SetLayerFlags(dword unused, dword flags);
+    void SetLayerFlags(dword, dword flags);
     long GetCoreId(long handle);
     long GetCoreIndex(long handle);
     long MoveCoreZOrder(long handle, long direction);

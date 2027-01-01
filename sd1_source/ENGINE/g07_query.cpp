@@ -161,12 +161,12 @@ char GEOMETRY::TraceBsp(BspNode *node, const double *start, const double *end)
     return 0;
 }
 
-static __inline CVECTOR GeometryCrossVector(const CVECTOR &a, const CVECTOR &right)
+static __inline CVECTOR GeometryCrossVector(const CVECTOR &left, const CVECTOR &right)
 {
     CVECTOR crossProduct;
-    crossProduct.x = a.y * right.z - a.z * right.y;
-    crossProduct.y = a.z * right.x - a.x * right.z;
-    crossProduct.z = a.x * right.y - a.y * right.x;
+    crossProduct.x = left.y * right.z - left.z * right.y;
+    crossProduct.y = left.z * right.x - left.x * right.z;
+    crossProduct.z = left.x * right.y - left.y * right.x;
     return crossProduct;
 }
 
@@ -180,8 +180,8 @@ char GEOMETRY::TraceMeshTriangles(const float *start, const float *end, int mode
     GeometryGroup *group;
     GeometryVertex *vertex;
     float triPos[3][3];
-    CVECTOR edge1;
-    CVECTOR edge2;
+    CVECTOR edgeV0V1;
+    CVECTOR edgeV0V2;
     CVECTOR cross;
     CVECTOR normalInput;
     float normalLength;
@@ -190,7 +190,7 @@ char GEOMETRY::TraceMeshTriangles(const float *start, const float *end, int mode
     CVECTOR hit;
     CVECTOR fromV0;
     CVECTOR baryCross, baryCross2;
-    CVECTOR edge3;
+    CVECTOR edgeV1V2;
     CVECTOR fromV1;
     CVECTOR edge3Cross;
 
@@ -224,42 +224,48 @@ char GEOMETRY::TraceMeshTriangles(const float *start, const float *end, int mode
             triPos[2][2] = group->m_matrix.m12 * vertex->m_y + vertex->m_x * group->m_matrix.m02
                            + vertex->m_z * group->m_matrix.m22 + group->m_matrix.m32;
 
-            edge1 = *(CVECTOR *)triPos[1] - *(CVECTOR *)triPos[0];
-            edge2 = *(CVECTOR *)triPos[2] - *(CVECTOR *)triPos[0];
-            cross = GeometryCrossVector(edge1, edge2);
+            edgeV0V1 = *reinterpret_cast<CVECTOR *>(triPos[1]) - *reinterpret_cast<CVECTOR *>(triPos[0]);
+            edgeV0V2 = *reinterpret_cast<CVECTOR *>(triPos[2]) - *reinterpret_cast<CVECTOR *>(triPos[0]);
+            cross = GeometryCrossVector(edgeV0V1, edgeV0V2);
             normalInput = cross;
             normalLength = (float)sqrt(cross | cross);
             const float &normalLengthRef = normalLength;
             float *normalPtr = GeometryScaleVector(normalBuffer.v, normalInput.v, normalLengthRef);
-            CVECTOR normal = *(const CVECTOR *)normalPtr;
+            CVECTOR normal = *reinterpret_cast<const CVECTOR *>(normalPtr);
 
-            planeD = normal | *(const CVECTOR *)triPos[0];
-            startDist = (normal | *(const CVECTOR *)start) - planeD;
-            endDist = (normal | *(const CVECTOR *)end) - planeD;
+            planeD = normal | *reinterpret_cast<const CVECTOR *>(triPos[0]);
+            startDist = (normal | *reinterpret_cast<const CVECTOR *>(start)) - planeD;
+            endDist = (normal | *reinterpret_cast<const CVECTOR *>(end)) - planeD;
             if (endDist * startDist < g_f_zero)
             {
                 hitT = startDist / (startDist - endDist);
                 const float &bestRef = g_bestHitDistance;
                 if (hitT < bestRef)
                 {
-                    hit = *(const CVECTOR *)start + (*(const CVECTOR *)end - *(const CVECTOR *)start) * hitT;
-                    fromV0 = hit - *(CVECTOR *)triPos[0];
-                    baryCross = edge1 ^ fromV0;
-                    baryCross2 = fromV0 ^ edge2;
+                    hit =
+                        *reinterpret_cast<const CVECTOR *>(start)
+                        + (*reinterpret_cast<const CVECTOR *>(end) - *reinterpret_cast<const CVECTOR *>(start)) * hitT;
+                    fromV0 = hit - *reinterpret_cast<CVECTOR *>(triPos[0]);
+                    baryCross = edgeV0V1 ^ fromV0;
+                    baryCross2 = fromV0 ^ edgeV0V2;
                     if ((baryCross2 | baryCross) >= g_d_zero)
                     {
-                        edge3 = *(CVECTOR *)triPos[2] - *(CVECTOR *)triPos[1];
-                        fromV1 = hit - *(CVECTOR *)triPos[1];
-                        edge3Cross = fromV1 ^ edge3;
+                        edgeV1V2 = *reinterpret_cast<CVECTOR *>(triPos[2]) - *reinterpret_cast<CVECTOR *>(triPos[1]);
+                        fromV1 = hit - *reinterpret_cast<CVECTOR *>(triPos[1]);
+                        edge3Cross = fromV1 ^ edgeV1V2;
                         if ((edge3Cross | baryCross) < g_d_zero)
                         {
-                            if ((normal | (*(const CVECTOR *)end - *(const CVECTOR *)start)) < g_d_zero)
+                            if ((normal
+                                 | (*reinterpret_cast<const CVECTOR *>(end)
+                                    - *reinterpret_cast<const CVECTOR *>(start)))
+                                < g_d_zero)
                             {
-                                *(CVECTOR *)g_hitNormal = *(const CVECTOR *)normalPtr;
+                                *reinterpret_cast<CVECTOR *>(g_hitNormal) =
+                                    *reinterpret_cast<const CVECTOR *>(normalPtr);
                             }
                             else
                             {
-                                *(CVECTOR *)g_hitNormal = -normal;
+                                *reinterpret_cast<CVECTOR *>(g_hitNormal) = -normal;
                             }
                             g_hitGroupIndex = (dword)groupIndex;
                             g_hitTriangleIndex = (dword)triangleIndex;
@@ -274,12 +280,12 @@ char GEOMETRY::TraceMeshTriangles(const float *start, const float *end, int mode
     return intersected;
 }
 
-static __inline GeometryVec3 GeometrySubtractVertices(const GeometryMeshVertex *a, const GeometryVec3 &offset)
+static __inline GeometryVec3 GeometrySubtractVertices(const GeometryMeshVertex *vertex, const GeometryVec3 &offset)
 {
     GeometryVec3 differenceVector;
-    float x = a->m_x - offset.m_x;
-    float y = a->m_y - offset.m_y;
-    float z = a->m_z - offset.m_z;
+    float x = vertex->m_x - offset.m_x;
+    float y = vertex->m_y - offset.m_y;
+    float z = vertex->m_z - offset.m_z;
     differenceVector.m_x = x;
     differenceVector.m_y = y;
     differenceVector.m_z = z;
@@ -317,19 +323,19 @@ char GEOMETRY::IntersectMesh(GeometryMesh *mesh, const float *start, const float
         float vertex0Y = vertex0Vec.m_y;
         float vertex0Z = vertex0Vec.m_z;
         GeometryMeshVertex *vertex1 = &mesh->m_vertices[tri.m_index[1]];
-        GeometryVec3 edge1 = GeometrySubtractVertices(vertex1, vertex0Vec);
-        const float *edge1f = reinterpret_cast<const float *>(&edge1);
+        GeometryVec3 edgeToVertex1 = GeometrySubtractVertices(vertex1, vertex0Vec);
+        const float *edgeToVertex1Floats = reinterpret_cast<const float *>(&edgeToVertex1);
         GeometryMeshVertex *vertex2 = &mesh->m_vertices[tri.m_index[2]];
         GeometryVec3 edge2Result;
         edge2Result.m_x = vertex2->m_x - vertex0X;
         edge2Result.m_y = vertex2->m_y - vertex0Y;
         edge2Result.m_z = vertex2->m_z - vertex0Z;
-        float edge2[3];
-        GeometryVec3 *edge2View = reinterpret_cast<GeometryVec3 *>(edge2);
-        *edge2View = edge2Result;
+        float edgeToVertex2[3];
+        GeometryVec3 *edgeToVertex2View = reinterpret_cast<GeometryVec3 *>(edgeToVertex2);
+        *edgeToVertex2View = edge2Result;
         GeometryVec3 crossRayEdge2 = GeometryCrossInline(rayDir, reinterpret_cast<const float *>(&edge2Result));
-        float determinant =
-            crossRayEdge2.m_z * edge1.m_z + crossRayEdge2.m_y * edge1.m_y + crossRayEdge2.m_x * edge1.m_x;
+        float determinant = crossRayEdge2.m_z * edgeToVertex1.m_z + crossRayEdge2.m_y * edgeToVertex1.m_y
+                            + crossRayEdge2.m_x * edgeToVertex1.m_x;
         if (determinant <= -0.000001f || determinant >= 0.000001f)
         {
             float invDeterminant = 1.0f / determinant;
@@ -344,19 +350,19 @@ char GEOMETRY::IntersectMesh(GeometryMesh *mesh, const float *start, const float
                           * invDeterminant;
             if (baryU >= g_f_zero && baryU <= g_d_one)
             {
-                GeometryVec3 crossRelEdge1 = GeometryCrossInline(relativeVec, edge1f);
+                GeometryVec3 crossRelEdge1 = GeometryCrossInline(relativeVec, edgeToVertex1Floats);
                 float baryV =
                     GeometryDotInline(reinterpret_cast<const float *>(&crossRelEdge1), rayDir) * invDeterminant;
                 if (baryV >= g_f_zero && baryV + baryU <= g_d_one)
                 {
-                    float hitDistance =
-                        (crossRelEdge1.m_x * edge2[0] + crossRelEdge1.m_z * edge2[2] + crossRelEdge1.m_y * edge2[1])
-                        * invDeterminant;
+                    float hitDistance = (crossRelEdge1.m_x * edgeToVertex2[0] + crossRelEdge1.m_z * edgeToVertex2[2]
+                                         + crossRelEdge1.m_y * edgeToVertex2[1])
+                                        * invDeterminant;
                     if (hitDistance >= g_f_zero && hitDistance <= g_d_one)
                     {
                         g_bestHitDistance = hitDistance;
                         float crossNormal[3];
-                        float *crossPtr = GeometryCross(crossNormal, edge1f, edge2);
+                        float *crossPtr = GeometryCross(crossNormal, edgeToVertex1Floats, edgeToVertex2);
                         float length = (float)sqrt(GeometryLengthSquared(crossPtr));
                         float scaledNormal[3];
                         float *scaledPtr = GeometryScaleVector(scaledNormal, crossPtr, length);

@@ -20,6 +20,7 @@
 #define ENGINE_MUSIC_ENTRY_CAPACITY 32
 
 #define ENGINE_SOUND_NAME_CAPACITY 40
+#define ENGINE_SOUND_INI_LINE_CAPACITY 256
 
 struct SOUND_VOICE
 {
@@ -36,7 +37,7 @@ struct SOUND_VOICE
             float m_z;
         };
 
-        float m_pos[3];
+        float m_pos[ENGINE_VECTOR_COMPONENT_COUNT];
     };
 };
 

@@ -60,7 +60,7 @@ struct ENGINE_GEOM_INDEX_TRIANGLE
 
 static inline GeometryVertex *GeomVertices(ENGINE_GEOM_SUBMESH *meshRef)
 {
-    return reinterpret_cast<GeometryVertex *>(reinterpret_cast<byte *>(meshRef) + sizeof(ENGINE_GEOM_SUBMESH));
+    return reinterpret_cast<GeometryVertex *>((reinterpret_cast<byte *>(meshRef) + sizeof(ENGINE_GEOM_SUBMESH)));
 }
 
 static inline byte *GeomAfterVertices(ENGINE_GEOM_SUBMESH *meshRef, int vertexCount)
@@ -101,7 +101,7 @@ static inline ENGINE_GEOM_SUBMESH *GeomSubmeshAfterAnimationKeys(ENGINE_GEOM_SUB
 
 static inline ENGINE_GEOM_SUBMESH *GeomSubmeshAfterBytes(ENGINE_GEOM_SUBMESH *submesh, int byteCount)
 {
-    return reinterpret_cast<ENGINE_GEOM_SUBMESH *>(reinterpret_cast<byte *>(submesh) + byteCount);
+    return reinterpret_cast<ENGINE_GEOM_SUBMESH *>((reinterpret_cast<byte *>(submesh) + byteCount));
 }
 
 static inline int GeomSubmeshByteSpan(ENGINE_GEOM_SUBMESH *first, ENGINE_GEOM_SUBMESH *next)

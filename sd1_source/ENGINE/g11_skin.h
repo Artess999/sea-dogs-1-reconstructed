@@ -9,7 +9,7 @@ struct ENGINE_TRANSFORMED_VERTEX
     float clipX;
     float clipY;
     float clipZ;
-    byte clipFlags[4];
+    byte clipFlags[ENGINE_CLIP_PLANE_COUNT];
     float screenX;
     float screenY;
     float fog;

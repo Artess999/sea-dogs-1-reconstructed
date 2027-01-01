@@ -149,7 +149,8 @@ double GEOMETRY::ComputeAnimation(int index, float time)
             group->m_matrix.m32 = (key[1].m_pos.z - key[0].m_pos.z) * blend + key[0].m_pos.z;
         }
     }
-    return (double)(int)anim->m_maxAnimationKeyCount;
+    int keyCount = (int)anim->m_maxAnimationKeyCount;
+    return (double)keyCount;
 }
 
 #pragma optimize("", on)

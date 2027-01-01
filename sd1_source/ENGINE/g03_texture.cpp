@@ -521,7 +521,7 @@ int ENGINE::UpdateTextureCache()
             if (m_textureSlots[i].m_surface)
             {
                 ++g_loadedTextureCount;
-                g_loadedTextureBytes += 2 * m_textureSlots[i].m_width * m_textureSlots[i].m_height;
+                g_loadedTextureBytes += sizeof(word) * m_textureSlots[i].m_width * m_textureSlots[i].m_height;
             }
         }
         if (m_textureSlots[i].m_surface)
@@ -533,12 +533,12 @@ int ENGINE::UpdateTextureCache()
                 m_textureSlots[i].m_surface->Release();
                 m_textureSlots[i].m_surface = NULL;
 
-                DWORD total2;
-                DWORD free2;
+                DWORD totalBytes;
+                DWORD freeBytes;
                 memset(&caps, 0, sizeof(caps));
                 caps.dwCaps = DDSCAPS_TEXTURE;
-                m_ddraw->GetAvailableVidMem(&caps, &total2, &free2);
-                AvailableVidMem(*this) = (int)free2;
+                m_ddraw->GetAvailableVidMem(&caps, &totalBytes, &freeBytes);
+                AvailableVidMem(*this) = (int)freeBytes;
                 if (!g_server.m_config.textureDetail)
                     LowDetail(*this) = 0;
             }

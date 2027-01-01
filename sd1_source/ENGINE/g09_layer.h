@@ -82,7 +82,7 @@ public:
 
     union
     {
-        ENGINE_ENTITY_FIELDS m;
+        ENGINE_ENTITY_FIELDS m_fields;
         dword m_words[ENGINE_ENTITY_WORD_COUNT];
     };
 
