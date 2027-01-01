@@ -1,0 +1,14 @@
+id: no-source-comments
+snapshots:
+  "/* block comment */\nint value = 0;\n":
+    labels:
+    - source: /* block comment */
+      style: primary
+      start: 0
+      end: 19
+  "// line comment\nint value = 0;\n":
+    labels:
+    - source: // line comment
+      style: primary
+      start: 0
+      end: 15

@@ -334,7 +334,7 @@ void INTRODUCTION::LoadRecord(const char *name)
             if (music)
                 m_sound->PlayMusic((char *)music, 1);
 
-            int imageHandle;
+            int imageHandle = -1;
             const char *imageField = idf.FindField(rec, "image");
             if (imageField)
                 imageHandle = LoadCachedImage(imageField, g_imageCachePrefix);

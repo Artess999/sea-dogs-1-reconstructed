@@ -237,8 +237,10 @@ long CINEMA::Execute(dword delta)
         {
             if (frameResult > 0)
                 Dispatch(frameResult, 0);
-            if (m_currentFrame != previousFrame)
+            if (m_currentFrame != previousFrame && m_frames[m_currentFrame])
+            {
                 m_frames[m_currentFrame]->Execute(delta);
+            }
             if (frameResult < 0)
             {
                 m_seekTime = -frameResult;
@@ -246,7 +248,7 @@ long CINEMA::Execute(dword delta)
                 return 1;
             }
         }
-        if (m_frames[m_currentFrame]->m_done || (m_effectState && g_transitionTimer < 0))
+        if ((m_frames[m_currentFrame] && m_frames[m_currentFrame]->m_done) || (m_effectState && g_transitionTimer < 0))
         {
             StartEffect(1);
         }
@@ -421,6 +423,10 @@ void CINEMA::Dispatch(dword eventType, const void *eventData)
         case CINEMA_EVENT_SET_VIEW_MODE:
         {
             const CINEMA_INT_PAYLOAD *modePayload = (const CINEMA_INT_PAYLOAD *)eventData;
+            if (!modePayload)
+            {
+                return;
+            }
             switch (modePayload->value)
             {
                 case CINEMA_VIEW_MODE_SWITCH_VIEW:
@@ -781,7 +787,7 @@ void CINEMA_FRAME::OpenFile(const char *FileName)
     }
 
     GAME_ENTITY *model = (GAME_ENTITY *)m_api->GetEntity(m_modelId);
-    if (model)
+    if (model && m_tracks && m_trackCount > 0)
     {
         model->m_pos.x = m_tracks[0].x;
         model->m_pos.y = m_tracks[0].y;
@@ -871,7 +877,7 @@ void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *recordCursor, int eventCount)
 
     m_recordIndex = 0;
     m_cursor = m_records;
-    int firstTime = m_records->time;
+    int firstTime = (m_eventCount > 0 && m_records) ? m_records->time : 0;
     m_nextTime = firstTime;
     m_startTime = firstTime;
 }
@@ -1124,8 +1130,12 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
         {
             long cinemaSunId = (long)m_api->FindEntityByName("cinemasun", 0);
             VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
-            PLAYER *timeObject;
-            if (view && (timeObject = (PLAYER *)view->Send_Message(MSG_CORE_GET_PLAYER, 5, 0, 0)) != 0)
+            PLAYER *timeObject = 0;
+            if (view)
+            {
+                timeObject = (PLAYER *)view->Send_Message(MSG_CORE_GET_PLAYER, 5, 0, 0);
+            }
+            if (timeObject)
             {
                 m_timeOfDay =
                     (float)timeObject->m_date.m_time.m_minute * 0.016666668f + timeObject->m_date.m_time.m_hour;

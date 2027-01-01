@@ -203,9 +203,13 @@ long FALL::Execute(dword delta)
         if (targets[targetCount] != -1)
             targetCount++;
         if (m_state & 1)
+        {
             targets[targetCount] = m_api->FindResourceHandle("model", 0);
-        if (targets[targetCount] != -1)
-            targetCount++;
+            if (targets[targetCount] != -1)
+            {
+                targetCount++;
+            }
+        }
         targets[targetCount] = -1;
 
         CVECTOR scanVelocity = GetVel();

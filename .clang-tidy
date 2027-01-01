@@ -1,0 +1,37 @@
+# C++03/VC6 lint configuration.
+# modernize-* is intentionally disabled: it suggests C++11+ constructs the
+# VC6 toolchain cannot compile. Legacy-noise checks and path-sensitive checks
+# dominated by union/sentinel/container-of layouts are excluded so diagnostics
+# stay actionable; enable them explicitly with --checks when reviewing a file.
+Checks: >
+  -*,
+  clang-analyzer-core.*,
+  clang-analyzer-unix.Malloc,
+  clang-analyzer-cplusplus.NewDeleteLeaks,
+  bugprone-*,
+  -bugprone-branch-clone,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-empty-catch,
+  -bugprone-incorrect-roundings,
+  -bugprone-integer-division,
+  -bugprone-macro-parentheses,
+  -bugprone-misplaced-widening-cast,
+  -bugprone-multi-level-implicit-pointer-conversion,
+  -bugprone-narrowing-conversions,
+  -bugprone-random-generator-seed,
+  -bugprone-reserved-identifier,
+  -bugprone-signed-char-misuse,
+  -bugprone-suspicious-string-compare,
+  -bugprone-switch-missing-default-case,
+  -bugprone-throwing-static-initialization,
+  -bugprone-unchecked-string-to-number-conversion,
+  readability-misleading-indentation,
+  misc-redundant-expression,
+  performance-*,
+  -performance-no-int-to-ptr,
+  -performance-type-promotion-in-math-fn
+WarningsAsErrors: ''
+HeaderFilterRegex: '.*[\\/]sd1_source[\\/].*'
+ExcludeHeaderFilterRegex: '.*[\\/]sd1_source[\\/](BUILD|TOOLCHAIN)[\\/].*'
+SystemHeaders: false
+FormatStyle: file

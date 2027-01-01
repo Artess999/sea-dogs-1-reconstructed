@@ -6,6 +6,11 @@
 #include "game_date.h"
 #include "game_codes.h"
 
+__inline void AdvanceDwordCursor(dword *&cursor, unsigned int byteCount)
+{
+    cursor = &cursor[byteCount / sizeof(dword)];
+}
+
 #define PLAYER_CHILD_CAPACITY 8
 #define PLAYER_SLOT_CAPACITY 6
 #define PLAYER_STATS_COUNT 9

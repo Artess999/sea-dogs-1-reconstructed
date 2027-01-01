@@ -25,14 +25,11 @@ void WATER_TRAIL_CORE::SetTrailOffset(float value)
 void WATER_TRAIL_CORE::SetBaseSize(float value)
 {
     float scaledValue = value * 0.8f;
-    TRAIL_POINT *point = m_points;
-    int remaining = (int)(WATERTRAIL_POINT_COUNT);
-    do
+    for (int i = 0; i < (int)(WATERTRAIL_POINT_COUNT); ++i)
     {
-        point->autoSize = 0;
-        point->baseSize = scaledValue;
-        ++point;
-    } while (--remaining);
+        m_points[i].autoSize = 0;
+        m_points[i].baseSize = scaledValue;
+    }
 }
 
 int WATER_TRAIL_CORE::Spawn(int trailIndex, float px, float pz, float power, float sinv, float cosv, float size,

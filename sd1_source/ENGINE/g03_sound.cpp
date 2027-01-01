@@ -473,7 +473,7 @@ dword CSOUND::Execute(dword deltaTime)
     DWORD status;
     __int64 currentPos = 0;
     __int64 stopPos = 0;
-    __int64 pos;
+    __int64 pos = 0;
 
     if (!m_dsound)
         return 0;
@@ -604,7 +604,7 @@ dword CSOUND::Execute(dword deltaTime)
 
     if (m_musicActive)
     {
-        if (m_musicLoop)
+        if (m_musicLoop && m_mediaSeeking)
         {
             m_mediaSeeking->GetPositions(&pos, NULL);
             if (pos >= m_musicLength)

@@ -284,8 +284,6 @@ int CEdit::SetLineHeight(int height)
 int CEdit::Layout(int, const char *text, int)
 {
     const char *cursor = text;
-    char line[1024];
-    line[0] = 0;
     int lineIndex = 0;
     if (!strlen(text))
         return 0;
@@ -302,7 +300,6 @@ int CEdit::Layout(int, const char *text, int)
     {
         int lineWidth = 0;
         int lineLength = 0;
-        line[0] = 0;
         for (; lineWidth < maxWidth; ++lineLength)
         {
             char ch = *cursor;
@@ -364,13 +361,6 @@ int CEdit::Layout(int, const char *text, int)
             {
                 nextChar = *++cursor;
             } while (nextChar == ' ');
-        }
-        if (lineLength)
-        {
-            if (line[lineLength - 1] == 13)
-                --lineLength;
-            if (lineLength && line[lineLength - 1] == 10)
-                --lineLength;
         }
         m_lines[lineIndex].count = lineLength;
         m_lines[lineIndex].width = lineWidth;

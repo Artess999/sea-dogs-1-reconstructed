@@ -96,7 +96,10 @@ void UI_2D::AttachEditBoxButtons(CScrollBar *edit, RECT *upRect, RECT *downRect,
         }
     }
     edit->m_scrollUp = up;
-    up->SetWidth(60);
+    if (up)
+    {
+        up->SetWidth(60);
+    }
 
     CButton *down = 0;
     CButton *createdDown = new CButton((API2D *)m_owner);
@@ -121,5 +124,8 @@ void UI_2D::AttachEditBoxButtons(CScrollBar *edit, RECT *upRect, RECT *downRect,
         }
     }
     edit->m_scrollDown = down;
-    down->SetWidth(60);
+    if (down)
+    {
+        down->SetWidth(60);
+    }
 }

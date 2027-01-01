@@ -877,9 +877,9 @@ void NSEA::FillPatchVertices(NSEA_VERTEX *verts, int originX, int originZ, int c
                 int endZ = startZ + cellCount;
                 int endX = startX + cellCount;
                 float inv = 1.0f / (float)factor;
-                float rightHeightStep;
-                float rightNormalXStep;
-                float rightNormalZStep;
+                float rightHeightStep = 0.0f;
+                float rightNormalXStep = 0.0f;
+                float rightNormalZStep = 0.0f;
                 int row = startZ;
                 if (startZ < endZ)
                 {

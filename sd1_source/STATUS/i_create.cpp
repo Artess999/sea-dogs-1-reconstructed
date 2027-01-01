@@ -32,8 +32,8 @@ void __fastcall STATUS_GetIniRect(const char *app, const char *key, int flags, i
 void __fastcall STATUS_ParseRect(const char *value, RECT *rect, int *outX, int *outY)
 {
     int coordY;
-    int centerX;
-    int centerY;
+    int centerX = rect->right / 2;
+    int centerY = rect->bottom / 2;
     int coordX;
     int resultX;
     int resultY;
@@ -45,7 +45,6 @@ void __fastcall STATUS_ParseRect(const char *value, RECT *rect, int *outX, int *
     {
         STATUS_CutToken(mark, buffer, ",");
         sscanf(buffer, "%d", &coordX);
-        centerX = rect->right / 2;
         resultX = (int)(coordX * g_scaleXBase - centerX);
     }
     else
@@ -57,7 +56,6 @@ void __fastcall STATUS_ParseRect(const char *value, RECT *rect, int *outX, int *
     {
         STATUS_CutToken(mark, buffer, ",");
         sscanf(buffer, "%d", &coordY);
-        centerY = rect->bottom / 2;
         resultY = (int)(coordY * g_scaleYBase - centerY);
     }
     else
@@ -101,13 +99,13 @@ int __fastcall STATUS_CreateText(const char *app, const char *key, int surface, 
     int alreadyScaled = 1;
     int hasImage = 0;
     int color = 40191;
-    int fontSize;
+    int fontSize = 0;
     int red, green, blue;
     int textWidth;
     int textHeight;
     RECT workRect;
-    RECT textRect;
-    RECT imageRect;
+    RECT textRect = {0, 0, 0, 0};
+    RECT imageRect = {0, 0, 0, 0};
     char fontName[256];
     char token[256];
     const char *formatString;
@@ -212,7 +210,7 @@ CEdit *__fastcall STATUS_CreateEdit(const char *app, const char *key, int surfac
     int alreadyScaled = 1;
     int typeIndex = -1;
     int hasShadow = 1;
-    int fontSize;
+    int fontSize = 0;
     int textColor = 13565951;
     int altColor = 13565951;
     int dxValue;
@@ -220,7 +218,7 @@ CEdit *__fastcall STATUS_CreateEdit(const char *app, const char *key, int surfac
     int offsetX;
     int offsetY;
     float scale;
-    RECT rect;
+    RECT rect = {0, 0, 0, 0};
     RECT typeRect;
     char token[256];
     char fontName[256];
@@ -421,14 +419,14 @@ int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface,
 int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface, int id, int stateFlags,
                                    int buttonFlags, int callback, void *thisArg, STATUS_ITEM_DESC *desc, UI_2D *wrapper)
 {
-    int fontSize;
+    int fontSize = 0;
     int alreadyScaled = 1;
     int red, green, blue;
     int dxValue, dyValue;
     int textWidth, textHeight;
     int i;
-    RECT rect;
-    RECT imageRect;
+    RECT rect = {0, 0, 0, 0};
+    RECT imageRect = {0, 0, 0, 0};
     char buffer[256];
     char fontName[256];
     char fileName[256];

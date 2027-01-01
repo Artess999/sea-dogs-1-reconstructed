@@ -103,7 +103,7 @@ long SKY::Realize(dword, long)
     SKY_VIEW_BUFFER viewBuffer;
     m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)viewBuffer.dwordValue);
 
-    CVECTOR camPos;
+    CVECTOR camPos(0.0f, 0.0f, 0.0f);
     ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
     if (view)
     {

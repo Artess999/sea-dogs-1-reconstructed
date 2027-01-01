@@ -260,7 +260,8 @@ BOOL SEA::Init(void *api)
 
     int ringCount = m_ringCount;
     float stepValue = m_baseStep;
-    for (int ringIndex = 0; ringIndex < ringCount; ++ringIndex)
+    int ringIndex;
+    for (ringIndex = 0; ringIndex < ringCount; ++ringIndex)
     {
         m_pCounts[ringIndex] = 3;
         m_pPhaseOffsets[ringIndex] = 0.0f;

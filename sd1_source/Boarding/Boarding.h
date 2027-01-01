@@ -353,7 +353,7 @@ public:
     int LoadMan(PLAYER *player, char *name);
     void LoadActions(char *name, CActorController *ac);
     void Release();
-    int CreateLight(CVECTOR &pos, CVECTOR &spect, long flags, float intensity, float attenuation);
+    int CreateLight(const CVECTOR &pos, const CVECTOR &spect, long flags, float intensity, float attenuation);
     void EndBoarding();
     void PlayMovie(char *actionName);
     byte HitCheck(float attackSkill, float damage, float actorHealth);

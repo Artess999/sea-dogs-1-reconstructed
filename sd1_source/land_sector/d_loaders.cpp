@@ -338,10 +338,18 @@ int LAND_SECTOR::LoadLocation()
             if (m_locations[locationScanIndex].type == LAND_POINT_FIRE && m_locations[locationScanIndex].player == 0)
             {
                 fireId = m_api->CreateEntityDefault("fire1", 4, 0);
-                m_api->Send_Command(MSG_ENGINE_SET_DATA, fireId, 0, "ffffffl", m_locations[locationScanIndex].minX,
-                                    m_locations[locationScanIndex].minY, m_locations[locationScanIndex].minZ,
-                                    m_locations[locationScanIndex].sizeX, 0.8f,
-                                    m_locations[locationScanIndex].angle * -1.0f, locationModel->m_id);
+                m_api->Send_Command(
+                    MSG_ENGINE_SET_DATA,
+                    fireId,
+                    0,
+                    "ffffffl",
+                    m_locations[locationScanIndex].minX,
+                    m_locations[locationScanIndex].minY,
+                    m_locations[locationScanIndex].minZ,
+                    m_locations[locationScanIndex].sizeX,
+                    0.8f,
+                    m_locations[locationScanIndex].angle * -1.0f,
+                    locationModel ? locationModel->m_id : -1);
                 break;
             }
             ++locationScanIndex;

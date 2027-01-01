@@ -45,7 +45,7 @@ int ENGINE_RENDER_CACHE::Load(const void *fontData)
 
     memcpy(m_header, byteCursor, sizeof(m_header));
     m_lineHeight = m_header[4];
-    memset(m_glyphRects, sizeof(m_glyphRects), 0);
+    memset(m_glyphRects, 0, sizeof(m_glyphRects));
 
     const byte *glyphData = byteCursor + sizeof(m_header);
     const RECT *rectData = reinterpret_cast<const RECT *>(glyphData + m_header[0]);

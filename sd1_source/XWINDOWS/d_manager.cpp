@@ -90,7 +90,10 @@ long XWINDOWS::ProcessMessage(LPBYTE pData)
             long newItemIndex = m_count;
 
             if (newItemIndex >= (int)(XWINDOWS_ITEM_CAPACITY))
+            {
+                delete item;
                 return -1;
+            }
 
             while (slot < (int)(XWINDOWS_MAP_CELL_CAPACITY))
             {
@@ -100,11 +103,15 @@ long XWINDOWS::ProcessMessage(LPBYTE pData)
                 ++slot;
             }
 
+            delete item;
             return -1;
 
 found:
             if (slot < 0)
+            {
+                delete item;
                 return -1;
+            }
 
             m_map[slot] = (int)newItemIndex;
             item->m_id = (dword)slot;

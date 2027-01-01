@@ -50,6 +50,7 @@ void SQC_SHIP_INFO::Draw(RECT *rect)
     texRect.right = 256;
     texRect.bottom = 256;
     RECT srcRect;
+    memset(&srcRect, 0, sizeof(srcRect));
     char weapon = m_system->m_ship.m_ammoName[0];
     switch (weapon)
     {

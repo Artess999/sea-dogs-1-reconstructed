@@ -1,0 +1,12 @@
+id: no-do-while-zero
+language: cpp
+severity: warning
+message: Do not use an artificial do { ... } while (0) block in sd1_source game sources.
+files:
+  - sd1_source/**/*.cpp
+  - sd1_source/**/*.h
+ignores:
+  - sd1_source/BUILD/**
+  - sd1_source/TOOLCHAIN/**
+rule:
+  pattern: do { $$$BODY } while (0);

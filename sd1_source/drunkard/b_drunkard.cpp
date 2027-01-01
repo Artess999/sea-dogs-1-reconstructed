@@ -94,6 +94,10 @@ long DRUNKARD::ProcessMessage(LPBYTE pData)
                 m_target->m_pos.z = 4.0f;
             }
 
+            if (!m_target)
+            {
+                break;
+            }
             int frameCount = (int)m_service->GetFrameCount(m_target->m_handle);
             m_btl1Count = 0;
             m_btl2Count = 0;

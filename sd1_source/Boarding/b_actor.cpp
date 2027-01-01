@@ -553,7 +553,10 @@ void CActorController::OnHit(char wasBlocked)
         m_stopped = 1;
         if (opponent)
             opponent->m_stopped = 1;
-        g_boarding->OnActorHit(this);
+        if (g_boarding)
+        {
+            g_boarding->OnActorHit(this);
+        }
     }
     m_hud->SetHealth(m_health);
 }

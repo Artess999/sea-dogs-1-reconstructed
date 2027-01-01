@@ -10,7 +10,7 @@ static const char *__fastcall FindMarker(const char *text, const char *marker)
     int textLen;
     int markerLen;
     int offset;
-    int lengthCheck;
+    int lengthCheck = 0;
     if (!text || !marker)
         goto fail;
     markerSaved = marker;

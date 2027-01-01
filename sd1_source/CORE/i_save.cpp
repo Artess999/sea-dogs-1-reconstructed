@@ -438,7 +438,7 @@ int LCORE::SaveGame(const char *file)
     for (int i = 0; i < m_playerCount; ++i)
     {
         targetPlayer = m_players[i];
-        WriteFile(fileHandle, &targetPlayer, sizeof(targetPlayer), &written, 0);
+        WriteFile(fileHandle, &targetPlayer, sizeof(PLAYER *), &written, 0);
         char *name = m_players[i]->m_profile.m_name;
         ClearStringTail(name, sizeof(m_players[i]->m_profile.m_name));
         WriteFile(fileHandle, name, sizeof(m_players[i]->m_profile.m_name), &written, 0);
@@ -572,7 +572,14 @@ int LCORE::SaveGame(const char *file)
                         break;
                     }
                 }
-                if (!found)
+                if (!player)
+                {
+                    size = 0;
+                    WriteFile(fileHandle, &size, sizeof(size), &written, 0);
+                    memset(block, 0, PLAYER_PROFILE_NAME_CAPACITY);
+                    WriteFile(fileHandle, block, PLAYER_PROFILE_NAME_CAPACITY, &written, 0);
+                }
+                else if (!found)
                 {
                     playerSave = player->SaveToBuffer(&size);
                     WriteFile(fileHandle, &size, sizeof(size), &written, 0);
@@ -761,17 +768,23 @@ int LCORE::LoadGame(const char *file)
         return 0;
     for (headerIndex = 0; headerIndex < m_playerCount; ++headerIndex)
     {
-        ReadFile(hFile, &playerHeaders[headerIndex].pointer, sizeof(playerHeaders[headerIndex].pointer), &read, 0);
+        ReadFile(hFile, &playerHeaders[headerIndex].pointer, sizeof(PLAYER *), &read, 0);
         ReadFile(hFile, playerHeaders[headerIndex].name, sizeof(playerHeaders[headerIndex].name), &read, 0);
     }
     m_players = (PLAYER **)malloc(sizeof(PLAYER *) * m_playerCount);
     if (!m_players)
+    {
+        free(playerHeaders);
         return 0;
+    }
     saveBuffer = 0;
     for (playerIndex = 0; playerIndex < m_playerCount; ++playerIndex)
     {
-        if (!(m_players[playerIndex] = new PLAYER))
+        m_players[playerIndex] = new PLAYER;
+        if (!m_players[playerIndex])
+        {
             return 0;
+        }
         ReadFile(hFile, &size, sizeof(size), &read, 0);
         if (!saveBuffer)
         {

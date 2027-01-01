@@ -270,6 +270,7 @@ int ISLAND::LoadModels()
     m_models = (ISLAND_MODEL *)malloc(sizeof(ISLAND_MODEL) * m_modelCount);
     if (!m_models)
         return 0;
+    memset(m_models, 0, sizeof(ISLAND_MODEL) * m_modelCount);
 
     ISLAND_DEF_RECORD *records = (ISLAND_DEF_RECORD *)malloc(sizeof(ISLAND_DEF_RECORD) * m_modelCount);
     if (!records)

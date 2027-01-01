@@ -26,9 +26,9 @@ void __fastcall MapLoadLayoutRect(const char *app, const char *key, int id, int 
 int __fastcall MapLayoutPositions(const char *layout, RECT *rect, int *xOut, int *yOut)
 {
     int valueX;
-    int centerX;
+    int centerX = rect->right / 2;
     int valueY;
-    int centerY;
+    int centerY = rect->bottom / 2;
     int x;
     int y;
     char Buffer[256];
@@ -39,7 +39,6 @@ int __fastcall MapLayoutPositions(const char *layout, RECT *rect, int *xOut, int
     {
         MapSplitToken(found, Buffer, ",");
         sscanf(Buffer, "%d", &valueX);
-        centerX = rect->right / 2;
         x = (int)(valueX * g_uiScaleX - centerX);
     }
     else
@@ -52,7 +51,6 @@ int __fastcall MapLayoutPositions(const char *layout, RECT *rect, int *xOut, int
     {
         MapSplitToken(found, Buffer, ",");
         sscanf(Buffer, "%d", &valueY);
-        centerY = rect->bottom / 2;
         y = (int)(valueY * g_uiScaleY - centerY);
     }
     else
@@ -104,7 +102,7 @@ int __fastcall MapParseFormat(const char *app, const char *key, int surface, voi
 {
     int scaleFlag = 1;
     int hasImage = 0;
-    int fontSize;
+    int fontSize = 0;
     int red, green, blue;
     int width, height;
     int image;
@@ -112,9 +110,9 @@ int __fastcall MapParseFormat(const char *app, const char *key, int surface, voi
     COLORREF color = 40191;
     char fontName[256];
     char fileName[256];
-    RECT imageRect;
-    RECT textRect;
-    RECT rect;
+    RECT imageRect = {0, 0, 0, 0};
+    RECT textRect = {0, 0, 0, 0};
+    RECT rect = {0, 0, 0, 0};
     const char *layout;
     const char *found;
     const char *rest;
@@ -233,7 +231,7 @@ CEdit *__fastcall MapCreateText(const char *app, const char *key, int surface, i
     int scaleFlag = 1;
     int type = -1;
     int shadow = 1;
-    int fontSize;
+    int fontSize = 0;
     int color = 0xCEFFFF;
     int shadowColor = 0xCEFFFF;
     int dxValue;
@@ -242,8 +240,8 @@ CEdit *__fastcall MapCreateText(const char *app, const char *key, int surface, i
     int yOffset;
     char fontName[256];
     char token[256];
-    RECT rect;
-    RECT imageRect;
+    RECT rect = {0, 0, 0, 0};
+    RECT imageRect = {0, 0, 0, 0};
     const char *layout;
     const char *found;
     const char *rest;
@@ -337,7 +335,7 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
                                UI_NOTIFY callback, dword owner, void *slot, UI_2D *r2d)
 {
     int scaleFlag = 1;
-    int fontSize;
+    int fontSize = 0;
     int copyCaption2;
     int red;
     int green;
@@ -353,10 +351,10 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
     char fileName[256];
     char savedCaption[256];
     COLORREF colors[5];
-    RECT rect;
-    RECT imageRect;
+    RECT rect = {0, 0, 0, 0};
+    RECT imageRect = {0, 0, 0, 0};
     RECT iconRect;
-    RECT localRect;
+    RECT localRect = {0, 0, 0, 0};
     const char *layout;
     const char *found;
     const char *rest;

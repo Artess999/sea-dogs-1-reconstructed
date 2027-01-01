@@ -458,7 +458,8 @@ dword DIALOG_TERMINAL::Render(long, long)
     m_showNext = 0;
     m_showPrev = 0;
 
-    for (int i = 0; i < DIALOG_TERMINAL_TEXTURE_COUNT; ++i)
+    int i;
+    for (i = 0; i < DIALOG_TERMINAL_TEXTURE_COUNT; ++i)
     {
         RECT_F rect = m_layout;
         DT_QUAD quad;
@@ -928,7 +929,6 @@ int DIALOG_TERMINAL::LoadDialog(int index, char *name)
     m_header.m_height = (int)((float)lineCount * m_lineHeight + 3.0f);
     m_contentHeight = m_header.m_height;
     m_header.m_rect = m_textAreaRect;
-    m_nodeCount = *reinterpret_cast<int *>(recordData);
     if (m_text.m_linkCount > 0)
     {
         for (int i = 0; i < m_text.m_linkCount; ++i)

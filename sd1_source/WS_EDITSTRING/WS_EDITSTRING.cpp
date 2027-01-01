@@ -159,7 +159,12 @@ void WS_EDITSTRING::Layout()
             m_rect.bottom = (float)m_size[1] * m_scale * 2.0f + m_rect.bottom + 8.0f;
 
         if (m_flags & 4)
-            m_rect.bottom = (float)(g_widget->m_fontHeight * 2 + 4) + m_rect.bottom;
+        {
+            if (g_widget)
+            {
+                m_rect.bottom = (float)(g_widget->m_fontHeight * 2 + 4) + m_rect.bottom;
+            }
+        }
     }
 
     if (m_flags & 0x100)

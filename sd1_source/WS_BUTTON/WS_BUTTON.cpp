@@ -126,7 +126,7 @@ void WS_BUTTON::SetText()
             m_rect.bottom = (float)bottom;
         }
 
-        if (flags & 4)
+        if ((flags & 4) && widget)
         {
             long height = widget->m_fontHeight * 2 + 4;
             m_rect.bottom = (float)height + m_rect.bottom;
@@ -210,7 +210,7 @@ long WS_BUTTON::Realize(dword deltaTime, long viewportCode)
         box.left = buttonRect.left + 3.0f;
         box.right = buttonRect.right - 3.0f;
         box.top = buttonRect.top - 1.0f;
-        box.bottom = (float)g_widget->m_fontHeight + box.top + 1.0f;
+        box.bottom = (g_widget ? (float)g_widget->m_fontHeight : 0.0f) + box.top + 1.0f;
 
         dword state = m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)&old);
         m_service->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_ALWAYS);

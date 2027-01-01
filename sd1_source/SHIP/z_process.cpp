@@ -363,7 +363,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                 if (head.command == (dword)m_modelId)
                 {
                     damageRatio = 0.5f;
-                    int factor;
+                    int factor = 0;
                     switch (hitKind)
                     {
                         case PROJECTILE_KIND_CANNONBALL:
@@ -394,7 +394,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                 }
 
                 damageRatio = 0.2f;
-                int baseDamage;
+                int baseDamage = 0;
                 switch (hitKind)
                 {
                     case PROJECTILE_KIND_CANNONBALL:

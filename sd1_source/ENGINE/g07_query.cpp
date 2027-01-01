@@ -182,11 +182,11 @@ char GEOMETRY::TraceMeshTriangles(const float *start, const float *end, int mode
     char intersected = 0;
     int groupIndex;
     int triangleIndex;
-    GeometryVertex *vertices;
-    GeometryTriangleIndices *indices;
+    GeometryVertex *vertices = 0;
+    GeometryTriangleIndices *indices = 0;
     GeometryGroup *group;
     GeometryVertex *vertex;
-    float triPos[3][3];
+    float triPos[3][3] = {{0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}};
     CVECTOR edgeV0V1;
     CVECTOR edgeV0V2;
     CVECTOR cross;
@@ -200,10 +200,16 @@ char GEOMETRY::TraceMeshTriangles(const float *start, const float *end, int mode
     CVECTOR edgeV1V2;
     CVECTOR fromV1;
     CVECTOR edge3Cross;
+    const CVECTOR startPoint(start[0], start[1], start[2]);
+    const CVECTOR endPoint(end[0], end[1], end[2]);
 
     for (groupIndex = 0; groupIndex < ((GeometryModelData *)m_records[model].m_lods[0])->m_groupCount; ++groupIndex)
     {
         group = GetTrack((void **)&vertices, (void **)&indices, model, groupIndex);
+        if (!group || !vertices || !indices)
+        {
+            continue;
+        }
         for (triangleIndex = 0; triangleIndex < (int)group->m_triangleCount; ++triangleIndex)
         {
             GeometryTriangleIndices &tri = indices[triangleIndex];
@@ -231,41 +237,39 @@ char GEOMETRY::TraceMeshTriangles(const float *start, const float *end, int mode
             triPos[2][2] = group->m_matrix.m12 * vertex->m_y + vertex->m_x * group->m_matrix.m02
                            + vertex->m_z * group->m_matrix.m22 + group->m_matrix.m32;
 
-            edgeV0V1 = *reinterpret_cast<CVECTOR *>(triPos[1]) - *reinterpret_cast<CVECTOR *>(triPos[0]);
-            edgeV0V2 = *reinterpret_cast<CVECTOR *>(triPos[2]) - *reinterpret_cast<CVECTOR *>(triPos[0]);
+            const CVECTOR point0(triPos[0][0], triPos[0][1], triPos[0][2]);
+            const CVECTOR point1(triPos[1][0], triPos[1][1], triPos[1][2]);
+            const CVECTOR point2(triPos[2][0], triPos[2][1], triPos[2][2]);
+            edgeV0V1 = point1 - point0;
+            edgeV0V2 = point2 - point0;
             cross = GeometryCrossVector(edgeV0V1, edgeV0V2);
             normalInput = cross;
-            normalLength = (float)sqrt(cross | cross);
+            normalLength = (float)sqrt(cross.LengthSq());
             const float &normalLengthRef = normalLength;
             float *normalPtr = GeometryScaleVector(normalBuffer.v, normalInput.v, normalLengthRef);
-            CVECTOR normal = *reinterpret_cast<const CVECTOR *>(normalPtr);
+            CVECTOR normal(normalBuffer.v[0], normalBuffer.v[1], normalBuffer.v[2]);
 
-            planeD = normal | *reinterpret_cast<const CVECTOR *>(triPos[0]);
-            startDist = (normal | *reinterpret_cast<const CVECTOR *>(start)) - planeD;
-            endDist = (normal | *reinterpret_cast<const CVECTOR *>(end)) - planeD;
+            planeD = normal | point0;
+            startDist = (normal | startPoint) - planeD;
+            endDist = (normal | endPoint) - planeD;
             if (endDist * startDist < g_f_zero)
             {
                 hitT = startDist / (startDist - endDist);
                 const float &bestRef = g_collisionQuery.m_bspTail.m_bestHitDistance;
                 if (hitT < bestRef)
                 {
-                    hit =
-                        *reinterpret_cast<const CVECTOR *>(start)
-                        + (*reinterpret_cast<const CVECTOR *>(end) - *reinterpret_cast<const CVECTOR *>(start)) * hitT;
-                    fromV0 = hit - *reinterpret_cast<CVECTOR *>(triPos[0]);
+                    hit = startPoint + (endPoint - startPoint) * hitT;
+                    fromV0 = hit - point0;
                     baryCross = edgeV0V1 ^ fromV0;
                     baryCross2 = fromV0 ^ edgeV0V2;
                     if ((baryCross2 | baryCross) >= g_d_zero)
                     {
-                        edgeV1V2 = *reinterpret_cast<CVECTOR *>(triPos[2]) - *reinterpret_cast<CVECTOR *>(triPos[1]);
-                        fromV1 = hit - *reinterpret_cast<CVECTOR *>(triPos[1]);
+                        edgeV1V2 = point2 - point1;
+                        fromV1 = hit - point1;
                         edge3Cross = fromV1 ^ edgeV1V2;
                         if ((edge3Cross | baryCross) < g_d_zero)
                         {
-                            if ((normal
-                                 | (*reinterpret_cast<const CVECTOR *>(end)
-                                    - *reinterpret_cast<const CVECTOR *>(start)))
-                                < g_d_zero)
+                            if ((normal | (endPoint - startPoint)) < g_d_zero)
                             {
                                 g_collisionQuery.m_hitNormal[0] = normalPtr[0];
                                 g_collisionQuery.m_hitNormal[1] = normalPtr[1];

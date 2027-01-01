@@ -156,8 +156,10 @@ BOOL LCORE::Init(void *_API)
         ClearGameData();
         LoadCharacterFiles();
         m_returnToMenu = 0;
-        if (m_selectedPlayer >= 0)
+        if (m_selectedPlayer >= 0 && m_players)
+        {
             m_location = m_players[m_selectedPlayer]->m_profile.m_location;
+        }
         m_questCheckPending = 1;
         m_state = LCORE_STATE_INTERFACE;
         if (g_menuDefault)
@@ -555,7 +557,10 @@ int LCORE::LoadCharacterFiles()
         return 0;
     m_players = (PLAYER **)malloc(sizeof(PLAYER *) * m_playerCount);
     if (!m_players)
+    {
+        free(playerSave);
         return 0;
+    }
     DWORD read;
     for (int i = 0; i < m_playerCount; ++i)
     {

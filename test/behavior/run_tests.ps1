@@ -94,6 +94,12 @@ $targets = @(
         Includes = '/I"test\integration"'
         Libs = 'user32.lib gdi32.lib'
     }
+    @{
+        Name = 'player_serialize'
+        Sources = 'test\behavior\test_player_serialize.cpp test\unit\test_main.cpp sd1_source\CHARACTER_EDITOR\entity_data.cpp'
+        Includes = '/I"sd1_source\CHARACTER_EDITOR"'
+        Libs = ''
+    }
 )
 
 foreach ($target in $targets) {

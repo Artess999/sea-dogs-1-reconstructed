@@ -1,0 +1,12 @@
+id: no-source-comments
+language: cpp
+severity: warning
+message: Do not write comments in sd1_source game sources; express intent through names and types.
+files:
+  - sd1_source/**/*.cpp
+  - sd1_source/**/*.h
+ignores:
+  - sd1_source/BUILD/**
+  - sd1_source/TOOLCHAIN/**
+rule:
+  kind: comment

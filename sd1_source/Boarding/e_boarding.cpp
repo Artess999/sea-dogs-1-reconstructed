@@ -510,7 +510,7 @@ void CBoarding::Release()
     }
 }
 
-int CBoarding::CreateLight(CVECTOR &pos, CVECTOR &spect, long flags, float intensity, float attenuation)
+int CBoarding::CreateLight(const CVECTOR &pos, const CVECTOR &spect, long flags, float intensity, float attenuation)
 {
     try
     {

@@ -377,7 +377,7 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
         VAPI *uiApi;
         char musicData[268];
         int capNum;
-        long idNode;
+        long idNode = 0;
         const char *musicString;
         MESSAGE_HEAD msgHeader;
         GAME_ENTITY *modelItem;

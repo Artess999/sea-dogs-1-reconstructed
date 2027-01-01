@@ -61,8 +61,8 @@ int __fastcall ParseLayoutPosition(const char *layout, RECT *rect, int *xOut, in
     const char *found;
     int valueX;
     int valueY;
-    int centerX;
-    int centerY;
+    int centerX = rect->right / 2;
+    int centerY = rect->bottom / 2;
     int x;
     int y;
     char Buffer[256];
@@ -72,7 +72,6 @@ int __fastcall ParseLayoutPosition(const char *layout, RECT *rect, int *xOut, in
     {
         CopyToken(found, Buffer, ",");
         sscanf(Buffer, "%d", &valueX);
-        centerX = rect->right / 2;
         x = (int)(valueX * g_uiScaleX - centerX);
     }
     else
@@ -85,7 +84,6 @@ int __fastcall ParseLayoutPosition(const char *layout, RECT *rect, int *xOut, in
     {
         CopyToken(found, Buffer, ",");
         sscanf(Buffer, "%d", &valueY);
-        centerY = rect->bottom / 2;
         y = (int)(valueY * g_uiScaleY - centerY);
     }
     else
@@ -137,7 +135,7 @@ int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface
     UI_FORMAT_BLOCK *formatBlock = (UI_FORMAT_BLOCK *)slot;
     int scaleFlag = 1;
     int hasImage = 0;
-    int fontSize;
+    int fontSize = 0;
     int red;
     int green;
     int blue;
@@ -145,9 +143,9 @@ int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface
     int textHeight;
     int newSurface;
     int oldSurface;
-    RECT rect;
-    RECT textRect;
-    RECT imageRect;
+    RECT rect = {0, 0, 0, 0};
+    RECT textRect = {0, 0, 0, 0};
+    RECT imageRect = {0, 0, 0, 0};
     COLORREF color = 40191;
     char fontName[256];
     char fileName[256];
@@ -264,7 +262,7 @@ int __fastcall CreateLayoutTextPanel(const char *app, const char *key, int surfa
     int scaleFlag = 1;
     int type = -1;
     int shadow = 1;
-    int fontSize;
+    int fontSize = 0;
     int color = 0xCEFFFF;
     int shadowColor = 0xCEFFFF;
     int dxValue;
@@ -274,7 +272,7 @@ int __fastcall CreateLayoutTextPanel(const char *app, const char *key, int surfa
     float scale;
     char fontName[256];
     char Buffer[256];
-    RECT rect;
+    RECT rect = {0, 0, 0, 0};
     RECT iconRect;
     const char *layout;
     const char *found;
@@ -533,7 +531,7 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
                                   int callback, int owner, MENU_UI_SLOT *slot, UI_2D *menu2d)
 {
     int scaleFlag = 1;
-    int fontSize;
+    int fontSize = 0;
     int copyCaption2;
     int red;
     int green;
@@ -549,10 +547,10 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
     char fileName[256];
     char savedCaption[256];
     COLORREF colors[5];
-    RECT rect;
-    RECT imageRect;
+    RECT rect = {0, 0, 0, 0};
+    RECT imageRect = {0, 0, 0, 0};
     RECT iconRect;
-    RECT localRect;
+    RECT localRect = {0, 0, 0, 0};
     const char *layout;
     const char *found;
     const char *rest;

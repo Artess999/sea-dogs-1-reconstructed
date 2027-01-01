@@ -1,0 +1,7 @@
+id: no-do-while-zero
+valid:
+  - |
+    do { work(); } while (running);
+invalid:
+  - |
+    do { work(); } while (0);

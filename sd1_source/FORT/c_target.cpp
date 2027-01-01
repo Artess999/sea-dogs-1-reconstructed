@@ -263,6 +263,10 @@ void FORT::ReleaseTargets(int index)
                 break;
         }
 
+        if (!points)
+        {
+            continue;
+        }
         int point = hit->point;
         points[point].unk_14 = 0;
         points[point].unk_18 = 0;

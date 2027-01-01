@@ -10,7 +10,7 @@ const char *__fastcall TWN_FindToken(const char *text, const char *token)
     int textLength;
     int tokenLength;
     int scanPosition;
-    int spilledLength;
+    int spilledLength = 0;
     if (!text || !token)
         goto fail;
     tokenOrigin = token;

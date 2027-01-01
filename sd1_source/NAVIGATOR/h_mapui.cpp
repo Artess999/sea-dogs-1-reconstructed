@@ -550,7 +550,7 @@ int NAVIGATOR::BuildMapMask()
 
 void NAVIGATOR::UpdateTargets(int delta)
 {
-    int targetIndex;
+    int targetIndex = 0;
     if (!_strcmpi(m_world.m_mapName, "ocean"))
         return;
 
@@ -1102,10 +1102,8 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
     if (m_ui.m_currentShip)
     {
         params.m_angle = m_ui.m_currentShip->m_tail.m_sectorAngle;
-        CVECTOR pos;
-        memset(&pos, 0, sizeof(pos));
-        CVECTOR tgtPos;
-        memset(&tgtPos, 0, sizeof(tgtPos));
+        CVECTOR pos(0.0f, 0.0f, 0.0f);
+        CVECTOR tgtPos(0.0f, 0.0f, 0.0f);
         SHIP *worldEnt = (SHIP *)m_api->GetEntity((dword)m_world.m_islandEntityId);
         if (worldEnt)
         {
@@ -1367,7 +1365,7 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                 }
             }
 
-            if (m_map.m_skyEvent.m_state == MAP_MESSAGE_TORNADO && m_map.m_coordinator)
+            if (m_map.m_skyEvent.m_state == MAP_MESSAGE_TORNADO && m_map.m_coordinator && m_ui.m_currentShip)
             {
                 int skillRoll = 2 * m_ui.m_currentShip->GetSkill(0);
                 float baseSkill = (float)skillRoll;

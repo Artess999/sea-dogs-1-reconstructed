@@ -173,6 +173,11 @@ long MAN::ProcessMessage(LPBYTE pData)
                 m_model->m_pos.z = 4.0f;
             }
 
+            if (!m_model)
+            {
+                break;
+            }
+
             if (_strcmpi(m_modelFileName + strlen(m_modelFileName) - 7, "_fk.cff") == 0)
             {
                 m_isFakel2 = 1;

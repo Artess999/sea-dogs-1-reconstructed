@@ -13,7 +13,7 @@ static const char *__fastcall FindMarker(const char *text, const char *marker)
     int textLength;
     int markerLength;
     int scanPosition;
-    int spilledLength;
+    int spilledLength = 0;
     if (!text || !marker)
         goto fail;
     markerOrigin = marker;

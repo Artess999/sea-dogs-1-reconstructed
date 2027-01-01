@@ -1,0 +1,8 @@
+id: no-do-while-zero
+snapshots:
+  "do { work(); } while (0);\n":
+    labels:
+    - source: do { work(); } while (0);
+      style: primary
+      start: 0
+      end: 25

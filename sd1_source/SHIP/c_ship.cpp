@@ -596,8 +596,10 @@ bool SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
 {
     try
     {
-        if (!enemy)
+        if (!enemy || !iam)
+        {
             return 0;
+        }
 
         int divisor = _strcmpi(enemy->m_ship.m_model, "fort") != 0 ? 200 : 500;
         if (rand() % divisor)
@@ -900,7 +902,7 @@ void SHIP::UpdateSails()
             m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, m_entries[entryIndex].m_entityId, 0, "bw", 75,
                                 (dword)flagTexture);
         }
-        if (m_entries[entryIndex].m_type == SHIP_DEF_TYPE_SAIL && idfOpened)
+        if (m_entries[entryIndex].m_type == SHIP_DEF_TYPE_SAIL && idfOpened && m_owner)
         {
             const char *sailBase;
             int nation;
@@ -960,6 +962,7 @@ int SHIP::LoadDef()
     m_entries = (SHIP_ENTRY *)malloc(sizeof(SHIP_ENTRY) * m_entryCount);
     if (!m_entries)
         return 0;
+    memset(m_entries, 0, sizeof(SHIP_ENTRY) * m_entryCount);
 
     SHIP_DEF_RECORD *records = (SHIP_DEF_RECORD *)malloc(sizeof(SHIP_DEF_RECORD) * m_entryCount);
     if (!records)
@@ -1121,7 +1124,7 @@ int SHIP::LoadDef()
             spawnedEntity->m_dir.z = linkAxis[2].floatValue;
         }
 
-        GAME_ENTITY *entity;
+        GAME_ENTITY *entity = 0;
         switch (rec->m_type)
         {
             case SHIP_DEF_TYPE_CANNON:
@@ -1239,7 +1242,7 @@ int SHIP::LoadDef()
                 break;
         }
 
-        if (defRecordIndex == 1)
+        if (defRecordIndex == 1 && entity)
         {
             m_shipMeshHandle = entity->m_handle;
             m_boundsB.x = (float)fabs(entity->m_boundsA.x) + entity->m_boundsB.x;

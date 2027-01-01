@@ -25,10 +25,15 @@ void AppendErrorMessage(const char *text)
     }
     else
     {
-        g_traceLength += (int)strlen(text);
-        g_traceBuffer = (char *)realloc(g_traceBuffer, g_traceLength);
-        if (g_traceBuffer)
-            strcat(g_traceBuffer, text);
+        int newLength = g_traceLength + (int)strlen(text);
+        char *resized = (char *)realloc(g_traceBuffer, newLength);
+        if (!resized)
+        {
+            return;
+        }
+        g_traceBuffer = resized;
+        g_traceLength = newLength;
+        strcat(g_traceBuffer, text);
     }
 }
 

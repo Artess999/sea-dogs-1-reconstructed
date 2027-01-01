@@ -204,6 +204,11 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
                 m_model->m_pos.z = 4.0f;
             }
 
+            if (!m_model)
+            {
+                break;
+            }
+
             if (!_strcmpi(m_modelFileName + strlen(m_modelFileName) - 7, "_fk.cff"))
             {
                 dword fakel2Id = m_api->CreateEntityDefault("fakel2", 2, 0);

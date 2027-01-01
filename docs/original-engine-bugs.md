@@ -424,9 +424,8 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   `timeValue` cannot be proven from the binary, and normal player data starts
   with a non-negative rank count. This source-level UB is inferred from the
   reconstruction, not a deviation from `ref/`.
-- Reconstruction status: preserved verbatim as `int delay;` declared inside
-  the `if` branch with no initializer to match the reference stack shape and
-  opcodes; the row now matches at 100%.
+- Reconstruction status: fixed in develop during the 2027-01-02 lint cleanup;
+  `delay` is initialized to `0` (`int delay = 0;`).
 
 ### 24. No-op zero-length fill of glyph rects (`ENGINE`, `0x40e260`)
 
@@ -447,9 +446,8 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Evidence: `ref/rea/ida/ENGINE/asm/40E260.asm` lines
   `0x40e285`/`0x40e28d`/`0x40e299`; the rest of `Load` matches 100.00% only
   when the source contains that exact zero-length `memset`.
-- Reconstruction status: preserved as `memset(m_glyphRects,
-  sizeof(m_glyphRects), 0);` to keep the reference instruction stream and
-  register assignment; the row matches at 100.00%.
+- Reconstruction status: fixed in develop during the 2027-01-02 lint cleanup;
+  now `memset(m_glyphRects, 0, sizeof(m_glyphRects));`.
 
 ### 25. Sprite index `-1` reads before `m_sprites` (`ENGINE`, `0x40c210`, `0x40c260`)
 
@@ -3190,7 +3188,9 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Source: `sd1_source/DIALOG_TERMINAL/a_main.cpp:904,931,950`: `char recordData[...]` is never initialized before `m_nodeCount = *(int *)recordData;`, then overwritten at line 950.
 - Reference `ref/rea/ida/DIALOG_TERMINAL/asm/10002F70.asm` `0x1000307c mov edx,[esp+9ACh+var_894]` → `0x10003083 mov [esi+26080h],edx`; overwritten at `0x10003177 mov [esi+26080h],edx`; `notes/dialog_terminal.md:487-494` documents it.
 - Effect: undefined stack read/warning only; preserved to match `ref/`.
-- Reconstruction status: preserved verbatim to match `ref/`.
+- Reconstruction status: fixed in develop during the 2027-01-02 lint cleanup;
+  the dead uninitialized read into `m_nodeCount` was removed (it was
+  overwritten unconditionally later).
 
 ### 301. `DIALOG_TERMINAL::WrapText` indexes `line[strlen(line)-1]` on an empty buffer (`DIALOG_TERMINAL`, `0x10003700`)
 

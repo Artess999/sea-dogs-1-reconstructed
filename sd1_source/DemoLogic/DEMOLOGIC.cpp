@@ -52,7 +52,8 @@ BOOL DEMOLOGIC::Init(void *api)
     m_api->SetWatcher(1, m_id, 0);
     m_flags = 1;
 
-    for (int index = 0; index < (int)(DEMOLOGIC_SHIP_COUNT); index++)
+    int index;
+    for (index = 0; index < (int)(DEMOLOGIC_SHIP_COUNT); index++)
     {
         m_ships[index] = 0;
         m_shipIds[index] = -1;

@@ -7,8 +7,8 @@ int __fastcall RansackLayoutPositions(const char *layout, RECT *rect, int *xOut,
     int x;
     int y;
     int valueX;
-    int centerX;
-    int centerY;
+    int centerX = rect->right / 2;
+    int centerY = rect->bottom / 2;
     int valueY;
     char Buffer[256];
     const char *found;
@@ -18,7 +18,6 @@ int __fastcall RansackLayoutPositions(const char *layout, RECT *rect, int *xOut,
     {
         RansackSplitToken(found, Buffer, ",");
         sscanf(Buffer, "%d", &valueX);
-        centerX = rect->right / 2;
         x = (int)(valueX * g_uiScaleX - centerX);
     }
     else
@@ -31,7 +30,6 @@ int __fastcall RansackLayoutPositions(const char *layout, RECT *rect, int *xOut,
     {
         RansackSplitToken(found, Buffer, ",");
         sscanf(Buffer, "%d", &valueY);
-        centerY = rect->bottom / 2;
         y = (int)(valueY * g_uiScaleY - centerY);
     }
     else
@@ -83,7 +81,7 @@ int __fastcall RansackParseFormat(const char *app, const char *key, int surface,
 {
     int scaleFlag = 1;
     int hasImage = 0;
-    int fontSize;
+    int fontSize = 0;
     int red;
     int green;
     int blue;
@@ -94,9 +92,9 @@ int __fastcall RansackParseFormat(const char *app, const char *key, int surface,
     COLORREF color = 40191;
     char fontName[256];
     char fileName[256];
-    RECT imageRect;
-    RECT textRect;
-    RECT rect;
+    RECT imageRect = {0, 0, 0, 0};
+    RECT textRect = {0, 0, 0, 0};
+    RECT rect = {0, 0, 0, 0};
     const char *layout;
     const char *found;
     const char *rest;
@@ -212,7 +210,7 @@ int __fastcall RansackCreateText(const char *app, const char *key, int surface, 
     int scaleFlag = 1;
     int type = -1;
     int shadow = 1;
-    int fontSize;
+    int fontSize = 0;
     int color = 0xCEFFFF;
     int shadowColor = 0xCEFFFF;
     int dxValue;
@@ -222,8 +220,8 @@ int __fastcall RansackCreateText(const char *app, const char *key, int surface, 
     float scale;
     char fontName[256];
     char token[256];
-    RECT rect;
-    RECT imageRect;
+    RECT rect = {0, 0, 0, 0};
+    RECT imageRect = {0, 0, 0, 0};
     const char *layout;
     const char *found;
     const char *rest;
@@ -463,7 +461,7 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
                                    int callback, int owner, void *slot, UI_2D *r2d)
 {
     int scaleFlag = 1;
-    int fontSize;
+    int fontSize = 0;
     int copyCaption2;
     int red;
     int green;
@@ -479,10 +477,10 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
     char fileName[256];
     char savedCaption[256];
     COLORREF colors[5];
-    RECT rect;
-    RECT imageRect;
+    RECT rect = {0, 0, 0, 0};
+    RECT imageRect = {0, 0, 0, 0};
     RECT iconRect;
-    RECT localRect;
+    RECT localRect = {0, 0, 0, 0};
     const char *layout;
     const char *found;
     const char *rest;

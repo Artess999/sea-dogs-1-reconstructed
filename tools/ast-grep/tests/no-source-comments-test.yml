@@ -1,0 +1,11 @@
+id: no-source-comments
+valid:
+  - |
+    int value = 0;
+invalid:
+  - |
+    // line comment
+    int value = 0;
+  - |
+    /* block comment */
+    int value = 0;

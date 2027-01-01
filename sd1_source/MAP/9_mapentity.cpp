@@ -109,7 +109,7 @@ void PLAYER::PlayerUpdate(int timeValue)
     if (m_profile.m_experience >= m_nextRank)
     {
         int rankNum = ++m_profile.m_rankNum;
-        int delay;
+        int delay = 0;
         for (int i = 0; i < rankNum; ++i)
         {
             if (i == 0)

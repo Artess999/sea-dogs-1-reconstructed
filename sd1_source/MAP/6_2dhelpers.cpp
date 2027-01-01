@@ -52,7 +52,7 @@ void MapBlitBackground()
 
 char *__fastcall MapFindToken(const char *text, const char *token)
 {
-    int found;
+    int found = 0;
     const char *savedText, *tokenBase;
     if (text == 0 || token == 0)
         return 0;

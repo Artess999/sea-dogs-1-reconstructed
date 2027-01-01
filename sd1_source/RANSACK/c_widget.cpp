@@ -295,8 +295,6 @@ int CEdit::Setup(dword tag, RECT *rect, const char *fontName, int fontSize, dwor
 int CEdit::Layout(int, const char *text, int)
 {
     const char *scan = text;
-    char line[1024];
-    line[0] = 0;
     int lineIndex = 0;
     if (!strlen(text))
         return 0;
@@ -314,7 +312,6 @@ int CEdit::Layout(int, const char *text, int)
     {
         int lineWidth = 0;
         int charCount = 0;
-        line[0] = 0;
         for (; lineWidth < maxWidth; ++charCount)
         {
             char ch = *scan;
@@ -377,13 +374,6 @@ int CEdit::Layout(int, const char *text, int)
             {
                 spaceChar = *++scan;
             } while (spaceChar == ' ');
-        }
-        if (charCount)
-        {
-            if (line[charCount - 1] == 13)
-                --charCount;
-            if (charCount && line[charCount - 1] == 10)
-                --charCount;
         }
         m_lines[lineIndex].count = charCount;
         m_lines[lineIndex].width = lineWidth;

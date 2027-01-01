@@ -25,8 +25,11 @@ LAYER::LAYER()
     m_entityCount = 0;
     m_handleCursor = 10;
 
-    for (int i = 0; i < (int)(ENGINE_LAYER_SLOT_CAPACITY); ++i)
+    int i;
+    for (i = 0; i < (int)(ENGINE_LAYER_SLOT_CAPACITY); ++i)
+    {
         m_slots[i].m_used = 0;
+    }
 
     m_active = 0;
     m_currentPriority = -1;
@@ -89,7 +92,8 @@ long LAYER::Reset()
 {
     m_unk_3D38 = 0;
 
-    for (int i = 0; i < m_entityCount; ++i)
+    int i;
+    for (i = 0; i < m_entityCount; ++i)
     {
         if (m_entities[i])
         {

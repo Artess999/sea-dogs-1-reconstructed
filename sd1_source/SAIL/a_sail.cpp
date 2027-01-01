@@ -331,7 +331,10 @@ void SAIL::ReleaseCloth()
         if (newRig < 0.0f)
             player->m_rig.m_curRig = 0.0f;
         player->m_rig.m_rigRatio = player->m_rig.m_curRig / (float)player->m_rig.m_maxRig;
-        player->m_rig.m_rigDamage[m_slotIndex] = m_cloth->m_mask;
+        if (m_cloth)
+        {
+            player->m_rig.m_rigDamage[m_slotIndex] = m_cloth->m_mask;
+        }
         m_clothReleased = 1;
     }
     else

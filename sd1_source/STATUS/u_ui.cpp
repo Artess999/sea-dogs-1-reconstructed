@@ -22,7 +22,8 @@ void STATUS_UI_MANAGER::Add(UI_PANEL *panel)
 {
     if (panel)
     {
-        for (int i = 0; i < m_count; ++i)
+        int i;
+        for (i = 0; i < m_count; ++i)
         {
             if (m_widgets[i] == panel)
             {

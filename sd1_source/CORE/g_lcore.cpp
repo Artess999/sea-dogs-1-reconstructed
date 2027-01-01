@@ -419,6 +419,10 @@ int LCORE::LoadCharacters()
             {
                 for (playerIdx = 0; playerIdx < m_playerCount; ++playerIdx)
                 {
+                    if (!m_players[playerIdx])
+                    {
+                        continue;
+                    }
                     playerFlag = m_players[playerIdx]->m_profile.m_flags & 1;
                     if (playerFlag)
                     {

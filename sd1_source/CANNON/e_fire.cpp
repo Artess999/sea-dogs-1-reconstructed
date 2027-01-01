@@ -420,7 +420,7 @@ void CANNON::Fire()
                                     m_teamFlags[targetNation] = MARQUE_HOSTILE;
                                 }
                                 myNation = m_ship->m_profile.m_nation;
-                                if (myNation != NATION_PIRATE)
+                                if (myNation != NATION_PIRATE && targetShipData)
                                 {
                                     targetSide = targetShipData->m_profile.m_nation;
                                     if (targetSide == myNation)

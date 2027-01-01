@@ -565,7 +565,7 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
                             ++targetIndex;
                         } while (targetIndex < m_targetCount);
                     }
-                    if (candidateCount > 0)
+                    if (candidateCount > 0 && m_worldFort)
                     {
                         int ownFortIndex = m_owner->m_profile.m_nation;
                         dword *marqueStates = m_worldFort->m_pointers.m_pMarqueStates;

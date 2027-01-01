@@ -379,6 +379,10 @@ int ZOMBI::SelectPathPoint()
             m_filtered[pointIndex] = m_points[pointIndex];
     }
 
+    if (m_filteredCount <= 0)
+    {
+        return 0;
+    }
     srand((dword)(GetTickCount() + 1) * m_id);
     int result = rand() % m_filteredCount;
     m_pathPointIndex = (dword)result;

@@ -776,7 +776,7 @@ BspNode *GEOMETRY::LoadGeometry(int model, HANDLE hFile)
         }
     }
 
-    g_nextVertexKey = triangleList[meshTriCount - 1]->m_v[2].m_index + 1;
+    g_nextVertexKey = meshTriCount > 0 ? triangleList[meshTriCount - 1]->m_v[2].m_index + 1 : 0;
     g_bspNodeWrite = baseNode;
     BspBuildNode *nodeTree = new BspBuildNodeCtor();
     nodeTree->Build(reinterpret_cast<GeometryTriangle **>(triangleList), totalTriangles);

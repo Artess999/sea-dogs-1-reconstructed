@@ -64,7 +64,7 @@ CMainMap::~CMainMap()
 void CMainMap::SaveAllFiles()
 {
     char Buffer[512];
-    RECT rect;
+    RECT rect = {0, 0, 0, 0};
     char ReturnedString[256];
     char spriteText[256];
     FILE *fileOutput;
@@ -153,7 +153,9 @@ void CMainMap::LoadFlags()
             for (int j = 0; j < MAP_FLAG_FRAME_COUNT; ++j)
             {
                 sprintf(buffer, "flags\\gerb%d-%d.tga", i, j);
-                if ((g_flagTextures[i][j] = MapLoadImage(buffer, ReturnedString)) < 0)
+                int texture = MapLoadImage(buffer, ReturnedString);
+                g_flagTextures[i][j] = texture;
+                if (texture < 0)
                 {
                     g_flagMissing[i] = j;
                     break;
@@ -374,7 +376,10 @@ void CMainMap::LoadIslands()
             new LOCALIZED_PATH("RESOURCE\\INI\\mapparam.ini", g_emptyDirs[4], g_gameInfo->language);
         MAP_PLAYER_ISLAND_ENTRY *worldTable;
         if (!m_idf.Open("RESOURCE\\WORLDS\\islands_x.idf"))
+        {
+            delete mapPath;
             return;
+        }
         m_visibleIslandCount = 0;
         memset(m_islands, 0, sizeof(m_islands));
         flagsStr = mapPath->GetKey("Islands", "islands");

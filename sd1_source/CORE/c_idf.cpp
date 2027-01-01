@@ -55,7 +55,7 @@ const char *__fastcall CORE_FindDelimiter(const char *text, const char *delim)
     int textLen;
     int delimLen;
     int scanPos;
-    int spilledLength;
+    int spilledLength = 0;
     if (!text || !delim)
         goto fail;
     delimStart = delim;
