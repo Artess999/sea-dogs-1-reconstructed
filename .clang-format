@@ -19,12 +19,15 @@ ReferenceAlignment: Pointer
 DerivePointerAlignment: false
 QualifierAlignment: Leave
 AccessModifierOffset: -4
-AlignAfterOpenBracket: Align
+AlignAfterOpenBracket: AlwaysBreak
 AlignOperands: Align
 AlignTrailingComments: Always
 AlwaysBreakAfterReturnType: None
-BinPackArguments: true
-BinPackParameters: true
+AlwaysBreakTemplateDeclarations: Yes
+BinPackArguments: false
+BinPackParameters: false
+AllowAllArgumentsOnNextLine: false
+AllowAllParametersOfDeclarationOnNextLine: false
 BreakBeforeBinaryOperators: NonAssignment
 BreakBeforeTernaryOperators: true
 BreakConstructorInitializers: BeforeColon
@@ -33,14 +36,20 @@ EmptyLineBeforeAccessModifier: LogicalBlock
 FixNamespaceComments: true
 IndentCaseLabels: true
 IndentGotoLabels: false
+IndentPPDirectives: None
 InsertNewlineAtEOF: true
+MaxEmptyLinesToKeep: 1
 NamespaceIndentation: None
 ReflowComments: Always
 SeparateDefinitionBlocks: Always
-# Token-preserving pass only: include reordering and automatic brace insertion
-# are disabled so compiled code and reccmp accuracy stay unchanged.
-SortIncludes: false
-InsertBraces: false
+SortIncludes: CaseSensitive
+IncludeBlocks: Preserve
+IncludeCategories:
+  - Regex: '^<'
+    Priority: 1
+  - Regex: '^"'
+    Priority: 2
+InsertBraces: true
 SpaceAfterCStyleCast: false
 SpaceBeforeParens: ControlStatements
 SpacesBeforeTrailingComments: 2
