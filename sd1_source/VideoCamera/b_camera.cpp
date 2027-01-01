@@ -30,6 +30,10 @@ float VideoCamera::Collide(dword handle, float **outVerts, dword **outIdx, float
     float *vertices;
     unsigned short *indices;
     GeometryGroup *meshInfo = (GeometryGroup *)m_renderService->GetTrack((dword)&vertices, (dword)&indices, handle, 0);
+    if (!meshInfo)
+    {
+        return 999.99902f;
+    }
     int triangleCount = meshInfo->m_triangleCount;
     int triangleIndex = 0;
     if (triangleCount <= 0)
@@ -260,6 +264,7 @@ long VideoCamera::Execute(dword delta)
             }
 
             CVECTOR point;
+            bool hitFound = false;
             float *verts;
             dword *indices;
             float collisionDistance = Collide(obj->m_handle, &verts, &indices, &desiredPos.x);
@@ -278,6 +283,10 @@ long VideoCamera::Execute(dword delta)
                     unsigned short *meshIdx;
                     GeometryGroup *mesh = (GeometryGroup *)m_renderService->GetTrack((dword)&meshVerts, (dword)&meshIdx,
                                                                                      obj->m_handle, (dword)part);
+                    if (!mesh)
+                    {
+                        continue;
+                    }
                     int triCount = mesh->m_triangleCount;
                     if (triCount > 0)
                     {
@@ -322,6 +331,7 @@ long VideoCamera::Execute(dword delta)
                                         CVECTOR scaledNormal = unitNormal * 1.01f;
                                         float hitDot = unitNormal | offset;
                                         point = scaledNormal * hitDot + desiredPos;
+                                        hitFound = true;
                                     }
                                 }
                             }
@@ -329,7 +339,10 @@ long VideoCamera::Execute(dword delta)
                         }
                     }
                 }
-                desiredPos = point;
+                if (hitFound)
+                {
+                    desiredPos = point;
+                }
                 collisionDistance = Collide(obj->m_handle, &verts, &indices, &desiredPos.x);
                 if (collisionDistance <= 1.0f)
                 {
@@ -358,19 +371,28 @@ long VideoCamera::Execute(dword delta)
     if (entityId != -1)
     {
         GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity((dword)entityId);
-        m_targetIds[targetCount++] = (long)entity->m_serviceId;
+        if (entity)
+        {
+            m_targetIds[targetCount++] = (long)entity->m_serviceId;
+        }
     }
     entityId = (int)m_api->FindEntityByName("model", 0);
     if (entityId != -1)
     {
         GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity((dword)entityId);
-        m_targetIds[targetCount++] = (long)entity->m_serviceId;
+        if (entity)
+        {
+            m_targetIds[targetCount++] = (long)entity->m_serviceId;
+        }
     }
     entityId = (int)m_api->FindEntityByName("fort", 0);
     if (entityId != -1)
     {
         GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity((dword)entityId);
-        m_targetIds[targetCount++] = (long)entity->m_serviceId;
+        if (entity)
+        {
+            m_targetIds[targetCount++] = (long)entity->m_serviceId;
+        }
     }
     m_targetIds[targetCount] = -1;
     ++targetCount;

@@ -119,6 +119,18 @@ SD1_TEST(blend_source_pixel_over_rgb565_matches_reference_asm)
     SD1_CHECK_INT(BlendSourcePixelOverRgb565(0xFEFFFFFF, 0xFFFF), 0xFFDF);
 }
 
+SD1_TEST(blend_source_pixel_over_rgb555_matches_normalized_formula)
+{
+    SD1_CHECK_INT(BlendSourcePixelOverRgb555(0x00FFFFFF, 0x1234), 0x1234);
+    SD1_CHECK_INT(BlendSourcePixelOverRgb555(0xFFFFFFFF, 0x0000), 0x7FFF);
+    SD1_CHECK_INT(BlendSourcePixelOverRgb555(0xFF000000, 0x1234), 0x0000);
+    SD1_CHECK_INT(BlendSourcePixelOverRgb555(0xFFFF0000, 0x0000), 0x7C00);
+    SD1_CHECK_INT(BlendSourcePixelOverRgb555(0x80FFFFFF, 0x0000), 0x3DEF);
+    SD1_CHECK_INT(BlendSourcePixelOverRgb555(0x80FFFFFF, 0x1234), 0x4719);
+    SD1_CHECK_INT(BlendSourcePixelOverRgb555(0x80000000, 0x1234), 0x0509);
+    SD1_CHECK_INT(BlendSourcePixelOverRgb555(0x01FFFFFF, 0x0000), 0x0000);
+}
+
 SD1_TEST(float_precision_helpers_toggle_and_reset_control_word)
 {
     _controlfp(_PC_64, _MCW_PC);

@@ -423,3 +423,7 @@ Reccmp --nolib: Accuracy **99.89%**, Progress **99.89%**, Implemented **241/241*
 ## R-016 develop cleanup (2027-01-02)
 
 - `FONT::BlendSurfaces` pixel loop uses `BlendFontPixel2x2`; `SaveSurfaceAsTga` 565->555 conversion uses `ConvertRgb565ToRgb555` (original `QueryDisplayMode == 0` bug #411 preserved); dead `rdtsc` store in `MenuEntity::Realize` removed. Covered by `test/behavior/test_font_blend.cpp` (MENU) and `test_menu_tga.cpp`. `MENU` rebuilt clean.
+
+## Original bug fixes in touched functions (2027-01-02)
+
+- #411: `SaveSurfaceAsTga` calls `QueryDisplayMode(g_helperApi2d)` (real `IsScreenFlipped` result) and closes `stream` when `LockSprite` fails; covered by `test/behavior/test_menu_tga.cpp` (unflipped, flipped, handle-leak cases). `MENU` rebuilt clean.

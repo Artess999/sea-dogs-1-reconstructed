@@ -104,9 +104,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   shipped code raises a breakpoint exception instead of taking the zero-length
   fallback; it looks like a leftover debug/assert trap.
 - Evidence: `notes/watertrail.md` (`BuildStrip` caveat and structural audit).
-- Reconstruction status: preserved with the user-approved `__asm int 3` in
-  `sd1_source/WaterTrail/c_points.cpp` (AGENTS.md approval); the reference body
-  is reproduced including the trap at `0x10002500`.
+- Reconstruction status: fixed in develop (2027-01-02): the debugger trap was removed; the degenerate branch takes the existing zero-length fallback (`g_edgeLengthScale` inverse when nonzero, otherwise `g_projectionMode = 1`). `WaterTrail` rebuilt clean.
 
 ### 7. `STATUS_PATH::GetPairScaled` ignores `sy` and scales both axes by `sx` (`STATUS`, `0x10010fb0`)
 
@@ -816,8 +814,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Effect: on the 1:1 555 path the source colour contribution is up to 255x
   too large, overflowing the 5-bit channel packing and producing incorrect
   palette/blend output whenever `alpha != 0`.
-- Reconstruction status: preserved verbatim to match `ref/`; see
-  `notes/engine.md` (`ENGINE::BlendRawSprite (2026-12-27)`).
+- Reconstruction status: fixed in develop (2027-01-02): the 1:1 555 path uses `BlendSourcePixelOverRgb555` with normalized alpha weights for both destination and source terms; behavior covered by `test/unit/test_r016_helpers.cpp`.
 
 
 ### 44. Uninitialized camera slot passed to `RemoveCamera` in `RansackEntity` destructor (`RANSACK`, `0x10002340`)
@@ -1301,7 +1298,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Effect: screenshots saved on a 555-mode display (`m_is565 == 0`) have every pixel
   channel-repacked as 565-to-555, corrupting the TGA; on `SpriteLock` failure the file
   handle leaks and the TGA is left truncated. The MENU counterpart (`SaveSurfaceAsTga`, `0x10012320`) is recorded in #411.
-- Reconstruction status: preserved verbatim; the row matches 100.00%.
+- Reconstruction status: fixed in develop (2027-01-02): `SaveScreenToTga` (`ENGINE/g06_tga_save.h`) calls `context->IsScreenFlipped()` and closes `hFile` when `SpriteLock` fails; behavior covered by `test/behavior/test_engine_tga.cpp`.
 
 ### 69. `ENGINE::ClipPolygon` leaks negated `m_planeScaleB` / `m_tanHalfFov` on clipping failure (`ENGINE`, `0x4191A0`)
 
@@ -1374,7 +1371,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   LOD 0's submesh table read out of bounds), while LOD `nn`'s own keys stay unnormalized
   (out-of-range angles); if LOD 0 has no animation keys the whole pass is skipped even when
   another LOD has keys.
-- Reconstruction status: preserved verbatim; the row matches 100.00%.
+- Reconstruction status: fixed in develop (2027-01-02): `NormalizeGeometryRecordAnimationKeys` iterates each LOD's own submeshes and normalizes every animation key; behavior covered by `test/behavior/test_engine_geometry.cpp`.
 
 ### 73. `ENGINE_LIGHT_ITEM::ApplySpecular` leaves `ENGINE_LIGHT_GROUP::selection` uninitialized (`ENGINE`, `0x417040`)
 
@@ -1392,8 +1389,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   mesh to that garbage LOD index before restoring vertex colors (wrong but in-range indices
   select a foreign LOD; out-of-range indices are ignored by `SetAnimIndex`), so restored
   colors/mesh LOD can be wrong; undefined read of uninitialized memory.
-- Reconstruction status: preserved; row 99.51% residue is only prologue `push edi`/`mov`
-  scheduling.
+- Reconstruction status: fixed in develop (2027-01-02): `ApplySpecular` stores `g_geometryCache.GetAnimIndex(meshId)` in `ENGINE_LIGHT_GROUP::selection`; behavior covered by `test/behavior/test_engine_light.cpp`.
 
 ### 74. `CSOUND::LoadConfig` clears `m_sounds[variant].m_buffers` instead of `m_sounds[target].m_buffers` (`ENGINE`, `0x424110`)
 
@@ -1508,7 +1504,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   overwrite fields after `m_lods[4]` (`m_bsp`/`m_fileName`), or request huge/negative
   allocations; a `materialCount <= 0` (present in `Reef.CfF`) hits `int3` and can crash a
   non-debug build if that file is loaded.
-- Reconstruction status: preserved verbatim; the row matches 100.00%.
+- Reconstruction status: fixed in develop (2027-01-02): `LoadFile` validates header counts (`textureCount` 0..1024, `materialCount` > 0 and bounded by file size, `lodCount` 1..4, non-negative `bspOffset`), subrecord counts and texture indices, closes the file handle on failure, and returns -1 instead of executing `int3` for `materialCount <= 0`; validation helper covered by `test/behavior/test_engine_geometry.cpp`, `ENGINE` rebuilt clean.
 
 ### 80. `API_BASE_CON::GetEntityByIndex` indexes `m_layerPtrs[-1]` when the layer index is negative (`ENGINE`, `0x402110`)
 
@@ -1706,14 +1702,14 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Source: `sd1_source/VideoCamera/d_avi.cpp:47-60,106-107,242-272`. `Open` always sets `biBitCount=24`, `stride=align4(3*w)`, `biSizeImage=stride*h`, and allocates `stride*h + sizeof(BIH)`. `Frame(...,format=4)` (called with `m_bytesPerPixel=4` for 32-bpp display) writes 3 bytes per pixel but does `add esi,3` (source 32-bpp needs 4) and `add edi,4` (24-bpp destination needs 3).
 - Reference: `ref/rea/ida/VideoCamera/asm/10003C30.asm` case 4 `0x10003dd0 mov [edi+2],ah`; `0x10003dd3 add esi,3`; `0x10003dd6 add edi,4`; `10003970.asm` `0x10003a4f word [ebp+52h]=18h`, stride `0x10003a0d..0x10003a13`, size `0x10003a32..0x10003a35`, `GlobalAlloc(size+0x28)` `0x10003b78..0x10003b7e`, lock `0x10003b88`.
 - Effect: writes past the allocated block by `4w - stride - 41 ≈ w - 41` bytes (about 599 B at 640×480, 759 B at 800×600), corrupting the heap; rows also overlap inside the buffer (each spans ~4w bytes at ~3w stride), and source pixels are misread because `esi` advances by 3.
-- Reconstruction status: preserved verbatim (approved asm) to match `ref/`.
+- Reconstruction status: fixed in develop (2027-01-02): format 4 reads 4-byte 32-bpp source pixels and writes 3-byte 24-bpp destination pixels with the row stride; behavior covered by `test/behavior/test_avi_frame.cpp`.
 
 ### 96. `VideoCamera::Execute` copies an uninitialized `CVECTOR point` to `desiredPos` when no collision triangle matches (`VideoCamera`, `0x10001470`)
 
 - Source: `sd1_source/VideoCamera/b_camera.cpp:261-331` (`CVECTOR point;` line 261; assigned only in the hit branch; `desiredPos=point` line 331).
 - Reference: `ref/rea/ida/VideoCamera/asm/10001470.asm` hit-only writes `0x10001b68/0x10001b7a/0x10001b89` to `var_28/var_24/var_20`; unconditional reads `0x10001bd4/0x10001bd7/0x10001bda` and copy to `desiredPos` at `0x10001bdd/0x10001be3`. `CVECTOR` default ctor is empty (`COMMON_H/cvector.h`).
 - Effect: camera teleports to stack garbage and subsequent collision/transform uses invalid coordinates when no triangle is hit.
-- Reconstruction status: preserved verbatim to match `ref/`.
+- Reconstruction status: fixed in develop (2027-01-02): `hitFound` tracks whether a collision triangle produced `point`; `desiredPos` is updated only when a hit was found (`VideoCamera::Execute`), with null checks for `GetTrack`/`GetEntity` results from #401; `VideoCamera` rebuilt clean.
 
 ### 97. `VideoCamera::ProcessMessage` dereferences `GetEntity` results before NULL checks in the `T` and `Q` key handlers (`VideoCamera`, `0x100023B0`)
 
@@ -3950,7 +3946,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Source: `sd1_source/VideoCamera/b_camera.cpp:31-32` (`Collide`: `meshInfo = GetTrack(...); int triangleCount = meshInfo->m_triangleCount;`), `:278-280` (`Execute`: `mesh = GetTrack(...); int triCount = mesh->m_triangleCount;`), `:359-373` (`Execute`: `island`/`model`/`fort` lookups copy `entity->m_serviceId` with no check of the `GetEntity` result at `:359-360,365-366,371-372`).
 - Reference: `ref/rea/ida/VideoCamera/asm/100034B0.asm` `0x100034d1 call [eax+54h]` (GetTrack), `0x100034d4 mov eax,[eax+0Ch]` with no `test`; `10001470.asm` `0x10001841 call [edx+54h]`, `0x10001844 mov eax,[eax+0Ch]`; `0x10001cc9 call [edx+0A0h]` (GetEntity), `0x10001ccf mov eax,[eax+8]`; `0x10001d00 call [edx+0A0h]`, `0x10001d06 mov eax,[eax+8]`; `0x10001d34 call [edx+0A0h]`, `0x10001d3a mov eax,[eax+8]`, all with no null tests.
 - Effect: a null `GetTrack` or `GetEntity` result is dereferenced immediately in collision/recording and target setup.
-- Reconstruction status: preserved verbatim to match `ref/`.
+- Reconstruction status: fixed in develop (2027-01-02): `Collide`/`Execute` check the `GetTrack` result before dereference and `Execute` skips null `GetEntity` results in the island/model/fort lookups; `VideoCamera` rebuilt clean.
 
 ### 402. `VideoCamera::ProcessMessage(dword,dword,dword)` dereferences an unchecked `GetCoreInterface(-1)` result in the `'s'`/`'t'` handlers (`VideoCamera`, `0x100023B0`)
 
@@ -4024,7 +4020,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - `QueryDisplayMode` is compared with 0 instead of being called, so the non-NULL function address always selects the 565-to-555 conversion and the `memcpy` branch is dead. After `fopen` and writing the TGA header, a NULL `LockSprite` result returns without `fclose(stream)` or `UnlockSprite`, leaking the handle and leaving a truncated TGA. This is the MENU counterpart of the ENGINE defect recorded in #68.
 - Reference: `ref/rea/ida/MENU/asm/10012320.asm` `0x100123f1 mov ecx, offset sub_10012490`; `0x100123f6 test ecx,ecx`; `0x100123fb jnz 0x10012414`; dead `memcpy` branch `0x100123fd..0x10012412`; conversion loop `0x10012414..`. `ref/rea/ida/MENU/asm/10012490.asm` is the 5-byte thunk `mov eax,[ecx]; jmp dword ptr [eax+38h]` (`IsScreenFlipped`) and its only xref is the `mov ecx, offset sub_10012490` in `10012320.asm`, so it is never called. `10012320.asm` `0x100123a1 call LockSprite`, `0x100123a6 test esi,esi`, `0x100123a8 jz loc_10012487`; the epilogue at `0x10012487` contains no `fclose`.
 - Effect: screenshots taken on a 555-mode display have their pixels repacked as 565-to-555; a `LockSprite` failure leaks the open file and leaves a partial TGA.
-- Reconstruction status: preserved verbatim to match `ref/`.
+- Reconstruction status: fixed in develop (2027-01-02): `SaveSurfaceAsTga` calls `QueryDisplayMode(g_helperApi2d)` and closes `stream` when `LockSprite` fails; behavior covered by `test/behavior/test_menu_tga.cpp`.
 
 ### 412. `STATUS::Init` calls `api->GetLog()` before the NULL check on `api` (`STATUS`, `0x10004500`)
 
@@ -4206,7 +4202,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - `GetCamera(viewportId)` is dereferenced for `view->m_fov` before any NULL test; the check occurs only much later.
 - Reference: `ref/rea/ida/sea/asm/100015C0.asm` `0x100015fd call dword ptr [eax+12Ch]` (`GetCamera`), `0x10001603 fld dword ptr [eax+10h]` with no `test eax,eax`; the later check is at `0x100017ca`.
 - Effect: NULL dereference when the viewport camera is absent.
-- Reconstruction status: preserved verbatim to match `ref/`.
+- Reconstruction status: fixed in develop (2027-01-02): `SEA::Realize` returns 0 when `GetCamera(viewportId)` is NULL at both lookups; behavior covered by `test/behavior/test_sea_realize.cpp`.
 
 ### 435. `SEA_SECTOR` destructor dereferences `m_api` after `Init(NULL)` or without `Init` (`sea_sector`, `0x10001080` / `0x10001180`)
 

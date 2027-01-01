@@ -43,7 +43,7 @@ GeometryGroup *GEOMETRY::GetTrack(void **outVertices, void **outTriangles, int, 
 
 int GEOMETRY::GetAnimIndex(int)
 {
-    return 0;
+    return 3;
 }
 
 int GEOMETRY::SetAnimIndex(int, int)
@@ -137,6 +137,7 @@ SD1_TEST(apply_specular_matches_reference_power_and_rounding)
     SD1_CHECK_INT(vertices[1].m_color, 0x00FFFFC0);
     SD1_CHECK_INT(vertices[1].m_specular, 0x020D07FF);
     SD1_CHECK_INT(light.count, 1);
+    SD1_CHECK_INT(light.groups[0].selection, 3);
     SD1_CHECK(g_lightPassCounterB == 2);
     freeLightGroups(light);
 }

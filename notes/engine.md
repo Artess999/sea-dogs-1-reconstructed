@@ -4008,3 +4008,10 @@ Reccmp --nolib: Accuracy **98.98%**, Progress **98.98%**, Implemented **545/545*
 ## R-016 develop cleanup (2027-01-02)
 
 - All 14 ENGINE `__asm` blocks removed. `SERVER::Realize_Layers`/`LAYER::ExecuteNormal` elapsed timing now uses `ReadPerformanceCounter` (`QueryPerformanceCounter`, low dword; `COMMON_H/timing.h`); 565->555 scanline conversion uses `ConvertRgb565ToRgb555`; `BlendRawSprite` RGB565 path uses `BlendSourcePixelOverRgb565`; `ApplySpecular` uses `pow` and `RoundToNearestInt` color math; `RenderGeometry`/`DrawMesh` transforms are C++ with `SetFloatingPoint24BitPrecision`/`SetFloatingPoint64BitPrecision`; material-count guard uses `TriggerDebugBreak`. Behavior locked by `test/behavior/test_engine_light.cpp`, `test_engine_render.cpp` and `test/unit/test_r016_helpers.cpp`. `ENGINE` rebuilt clean.
+
+## Original bug fixes in touched functions (2027-01-02)
+
+- #43: `ENGINE::BlendRawSprite` 1:1 555 path uses `BlendSourcePixelOverRgb555` with normalized weights; covered by `test/unit/test_r016_helpers.cpp`.
+- #68: `ENGINE_2D_API::SaveScreenTga` now delegates to `SaveScreenToTga` (`ENGINE/g06_tga_save.h`), calls `IsScreenFlipped()` and closes the file on `SpriteLock` failure; covered by `test/behavior/test_engine_tga.cpp`.
+- #72/#79: `GEOMETRY::LoadFile` validates header/subrecord counts and texture indices, closes its handle on failure, and uses `NormalizeGeometryRecordAnimationKeys` over every LOD's submeshes and keys; covered by `test/behavior/test_engine_geometry.cpp`.
+- #73: `ENGINE_LIGHT_ITEM::ApplySpecular` initializes `selection` via `GetAnimIndex`; covered by `test/behavior/test_engine_light.cpp`. `ENGINE` rebuilt clean.

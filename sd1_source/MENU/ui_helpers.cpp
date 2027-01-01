@@ -326,7 +326,10 @@ void __fastcall SaveSurfaceAsTga(int surface, const char *filename)
     g_helperApi2d->UnlockSprite(surface, 0);
     word *locked = (word *)g_helperApi2d->LockSprite(surface);
     if (!locked)
+    {
+        fclose(stream);
         return;
+    }
 
     dword pitch = g_helperApi2d->GetSpriteRect(surface, 0);
     word *row = locked + ((rect.bottom * pitch) >> 1);
@@ -336,7 +339,7 @@ void __fastcall SaveSurfaceAsTga(int surface, const char *filename)
         while (1)
         {
             row -= pitch >> 1;
-            if (QueryDisplayMode == 0)
+            if (!QueryDisplayMode(g_helperApi2d))
             {
                 memcpy(g_tgaRowBuffer, row, pitch);
             }

@@ -656,19 +656,12 @@ void ENGINE::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect
             int destOffset = destRect->top * (int)pitch;
             for (int y = 0; y < dstH; ++y)
             {
-                for (int x = 0; x < dstW; ++x)
+                for (int blend555X = 0; blend555X < dstW; ++blend555X)
                 {
-                    DWORD srcPixel = sourceData[(srcRect->top + y) * m_spriteWidths[srcId] + srcRect->left + x];
-                    int dstPixel = targetBase[destOffset + destRect->left + x];
-                    int alpha = (int)(srcPixel >> 24);
-                    int invFactor = 255 - alpha;
-                    int red = (int)((double)(((dstPixel >> 10) & 0x1F) * invFactor) * 0.003921568627451
-                                    + (double)(((srcPixel >> 19) & 0x1F) * alpha));
-                    int green = (int)((double)(((dstPixel >> 5) & 0x1F) * invFactor) * 0.003921568627451
-                                      + (double)(((srcPixel >> 11) & 0x1F) * alpha));
-                    int blue = (int)((double)((dstPixel & 0x1F) * invFactor) * 0.003921568627451
-                                     + (double)(((srcPixel >> 3) & 0x1F) * alpha));
-                    targetBase[destOffset + destRect->left + x] = (WORD)(((red << 5) | green) << 5 | blue);
+                    dword sourcePixel =
+                        sourceData[(srcRect->top + y) * m_spriteWidths[srcId] + srcRect->left + blend555X];
+                    targetBase[destOffset + destRect->left + blend555X] =
+                        BlendSourcePixelOverRgb555(sourcePixel, targetBase[destOffset + destRect->left + blend555X]);
                 }
                 destOffset += pitch;
             }

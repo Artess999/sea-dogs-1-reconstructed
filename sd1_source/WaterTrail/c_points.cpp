@@ -1,5 +1,4 @@
 #include <windows.h>
-#include "debug_break.h"
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
@@ -383,7 +382,6 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
             dx = prevParticle->rightX - currParticle->rightX;
             g_projectionMode = 5;
             g_edgeLengthScale = dx * dx + dz * dz;
-            TriggerDebugBreak();
             if (g_edgeLengthScale != 0.0f)
             {
                 float invScale = 1.0f / (float)sqrt(g_edgeLengthScale);

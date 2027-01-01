@@ -302,6 +302,7 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, ENGINE_LAYER_NODE *node)
                 groupIndex = count++;
                 groups = (ENGINE_LIGHT_GROUP *)realloc(groups, sizeof(ENGINE_LIGHT_GROUP) * count);
                 groups[groupIndex].meshId = meshId;
+                groups[groupIndex].selection = g_geometryCache.GetAnimIndex(meshId);
                 groups[groupIndex].count = 0;
                 groups[groupIndex].records =
                     (ENGINE_LIGHT_RECORD *)operator new(sizeof(ENGINE_LIGHT_RECORD) * ENGINE_LIGHT_RECORD_CHUNK);

@@ -260,3 +260,7 @@ scheduling, register choice or stack-slot layout differs.
 ## R-016 develop cleanup (2027-01-02)
 
 - Dead `rdtsc` `timingStamp` read in `SEA::Realize` removed. `sea` rebuilt clean.
+
+## Original bug fixes in touched functions (2027-01-02)
+
+- #434: `SEA::Realize` returns 0 when `GetCamera(viewportId)` is NULL at both lookups; covered by `test/behavior/test_sea_realize.cpp`. `sea` rebuilt clean.

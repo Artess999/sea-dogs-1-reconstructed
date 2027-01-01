@@ -106,8 +106,8 @@ static void checkFormat4()
 {
     const int width = 3;
     const int height = 2;
-    const int srcPitch = 12;
-    const int dstPitch = width * 4 + 4;
+    const int srcPitch = 16;
+    const int dstPitch = 12;
     unsigned char source[height * srcPitch];
     unsigned char output[height * dstPitch];
     for (int i = 0; i < height * srcPitch; ++i)
@@ -120,14 +120,14 @@ static void checkFormat4()
         int dstRow = height - 1 - row;
         for (int x = 0; x < width; ++x)
         {
-            int srcOffset = row * srcPitch + x * 3;
-            int dstOffset = dstRow * dstPitch + x * 4;
+            int srcOffset = row * srcPitch + x * 4;
+            int dstOffset = dstRow * dstPitch + x * 3;
             SD1_CHECK_INT(output[dstOffset + 0], source[srcOffset + 0]);
             SD1_CHECK_INT(output[dstOffset + 1], source[srcOffset + 1]);
             SD1_CHECK_INT(output[dstOffset + 2], source[srcOffset + 2]);
-            SD1_CHECK_INT(output[dstOffset + 3], 0xCC);
         }
-        SD1_CHECK_INT(output[dstRow * dstPitch + width * 4], 0xCC);
+        for (int pad = width * 3; pad < dstPitch; ++pad)
+            SD1_CHECK_INT(output[dstRow * dstPitch + pad], 0xCC);
     }
     free(avi);
 }
@@ -142,7 +142,7 @@ SD1_TEST(avi_frame_copies_24_bit_rows)
     checkFormat3();
 }
 
-SD1_TEST(avi_frame_expands_24_bit_rows_to_32_bit_stride)
+SD1_TEST(avi_frame_converts_32_bit_rows_to_24_bit_stride)
 {
     checkFormat4();
 }

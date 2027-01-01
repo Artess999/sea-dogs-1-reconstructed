@@ -190,3 +190,7 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 ## R-016 develop cleanup (2027-01-02)
 
 - `BuildStrip` `int 3` replaced with `TriggerDebugBreak` (`COMMON_H/debug_break.h`). `WaterTrail` rebuilt clean.
+
+## Original bug fixes in touched functions (2027-01-02)
+
+- #6: `BuildStrip` debugger trap removed; the degenerate zero-length edge branch now takes its fallback path. `WaterTrail` rebuilt clean.

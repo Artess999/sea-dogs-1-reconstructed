@@ -70,6 +70,24 @@ $targets = @(
         Includes = '/I"sd1_source\MENU"'
         Libs = 'user32.lib gdi32.lib'
     }
+    @{
+        Name = 'engine_tga'
+        Sources = 'test\behavior\test_engine_tga.cpp test\unit\test_main.cpp'
+        Includes = ''
+        Libs = 'user32.lib gdi32.lib'
+    }
+    @{
+        Name = 'sea_realize'
+        Sources = 'test\behavior\test_sea_realize.cpp test\integration\fake_api_stubs.cpp test\unit\test_main.cpp sd1_source\sea\SEA.cpp'
+        Includes = '/I"test\integration"'
+        Libs = 'user32.lib gdi32.lib'
+    }
+    @{
+        Name = 'engine_geometry'
+        Sources = 'test\behavior\test_engine_geometry.cpp test\unit\test_main.cpp'
+        Includes = ''
+        Libs = ''
+    }
 )
 
 foreach ($target in $targets) {

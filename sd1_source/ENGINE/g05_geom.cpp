@@ -1,150 +1,18 @@
 #ifndef CINTERFACE
 #define CINTERFACE
 #endif
-#include <windows.h>
-#include "debug_break.h"
-#include "g_view.h"
-#include <stdlib.h>
-#include <string.h>
 #include <math.h>
 #include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
+#include <windows.h>
 #include "g05_gdi.h"
+#include "g05_geom_animation.h"
+#include "g05_geom_types.h"
+#include "g05_geom_validation.h"
 #include "g09_layer.h"
+#include "g_view.h"
 static const char g_strTraceGeometryLoadFile[] = "long GEOMETRY::LoadFile(char *fname, long pos)";
-
-struct ENGINE_GEOM_FILEHDR
-{
-    CVECTOR m_min;
-    CVECTOR m_extent;
-    int m_textureCount;
-    int m_materialCount;
-    int m_lodCount;
-    int m_bspOffset;
-    float m_radius;
-};
-
-#pragma pack(push, 1)
-
-struct ENGINE_GEOM_RAW_VERTEX
-{
-    short m_x;
-    short m_y;
-    short m_z;
-    short m_u;
-    short m_v;
-    signed char m_nx;
-    signed char m_ny;
-    signed char m_nz;
-};
-
-#pragma pack(pop)
-
-struct ENGINE_GEOM_SUBRECORD
-{
-    int m_textureIndex;
-    dword m_unk[4];
-};
-
-struct ENGINE_GEOM_ANIMATION_KEY
-{
-    dword m_posX;
-    dword m_posY;
-    dword m_posZ;
-    GAME_VECTOR m_rot;
-    dword m_frame;
-};
-
-struct ENGINE_GEOM_INDEX_TRIANGLE
-{
-    word m_index[3];
-};
-
-static inline GeometryVertex *GeomVertices(ENGINE_GEOM_SUBMESH *meshRef)
-{
-    return reinterpret_cast<GeometryVertex *>((reinterpret_cast<byte *>(meshRef) + sizeof(ENGINE_GEOM_SUBMESH)));
-}
-
-static inline byte *GeomAfterVertices(ENGINE_GEOM_SUBMESH *meshRef, int vertexCount)
-{
-    return reinterpret_cast<byte *>(GeomVertices(meshRef)) + sizeof(GeometryVertex) * vertexCount;
-}
-
-static inline byte *GeomAfterIndices(byte *indicesPtr, int indexCount)
-{
-    return indicesPtr + sizeof(ENGINE_GEOM_INDEX_TRIANGLE) * indexCount;
-}
-
-static inline byte *GeomAfterAnimationKeys(byte *animationKeys, int animationKeyCount)
-{
-    return animationKeys + sizeof(ENGINE_GEOM_ANIMATION_KEY) * animationKeyCount;
-}
-
-static inline ENGINE_GEOM_SUBMESH *GeomSubmeshFromSlot(ENGINE_GEOM_SUBMESH **slot)
-{
-    return reinterpret_cast<ENGINE_GEOM_SUBMESH *>(slot);
-}
-
-static inline ENGINE_GEOM_SUBMESH *GeomSubmeshAfterVertices(ENGINE_GEOM_SUBMESH *meshRef, int vertexCount)
-{
-    return reinterpret_cast<ENGINE_GEOM_SUBMESH *>(GeomAfterVertices(meshRef, vertexCount));
-}
-
-static inline ENGINE_GEOM_SUBMESH *GeomSubmeshAfterIndices(ENGINE_GEOM_SUBMESH *submesh, int indexCount)
-{
-    return reinterpret_cast<ENGINE_GEOM_SUBMESH *>(GeomAfterIndices(reinterpret_cast<byte *>(submesh), indexCount));
-}
-
-static inline ENGINE_GEOM_SUBMESH *GeomSubmeshAfterAnimationKeys(ENGINE_GEOM_SUBMESH *submesh, int animationKeyCount)
-{
-    return reinterpret_cast<ENGINE_GEOM_SUBMESH *>(
-        GeomAfterAnimationKeys(reinterpret_cast<byte *>(submesh), animationKeyCount));
-}
-
-static inline ENGINE_GEOM_SUBMESH *GeomSubmeshAfterBytes(ENGINE_GEOM_SUBMESH *submesh, int byteCount)
-{
-    return reinterpret_cast<ENGINE_GEOM_SUBMESH *>((reinterpret_cast<byte *>(submesh) + byteCount));
-}
-
-static inline int GeomSubmeshByteSpan(ENGINE_GEOM_SUBMESH *first, ENGINE_GEOM_SUBMESH *next)
-{
-    return (int)(reinterpret_cast<byte *>(next) - reinterpret_cast<byte *>(first));
-}
-
-static inline ENGINE_GEOM_LOD *GeomLodFromSubmesh(ENGINE_GEOM_SUBMESH *submesh)
-{
-    return reinterpret_cast<ENGINE_GEOM_LOD *>(submesh);
-}
-
-static inline word *GeomIndexWords(ENGINE_GEOM_SUBMESH *submesh)
-{
-    return reinterpret_cast<word *>(submesh);
-}
-
-static inline word *GeomIndexWordsAfterVertices(ENGINE_GEOM_SUBMESH *meshRef, int vertexCount)
-{
-    return reinterpret_cast<word *>(GeomAfterVertices(meshRef, vertexCount));
-}
-
-static inline ENGINE_GEOM_INDEX_TRIANGLE *GeomIndexTrianglesAfterVertices(ENGINE_GEOM_SUBMESH *meshRef, int vertexCount)
-{
-    return reinterpret_cast<ENGINE_GEOM_INDEX_TRIANGLE *>(GeomAfterVertices(meshRef, vertexCount));
-}
-
-static inline ENGINE_GEOM_ANIMATION_KEY *GeomAnimationKeysAfterIndices(word *indicesPtr, int indexCount)
-{
-    return reinterpret_cast<ENGINE_GEOM_ANIMATION_KEY *>(
-        GeomAfterIndices(reinterpret_cast<byte *>(indicesPtr), indexCount));
-}
-
-static inline void NormalizeAngles(ENGINE_GEOM_ANIMATION_KEY *animationKey)
-{
-    float scaled0 = animationKey->m_rot.x * 0.15915493667125702f;
-    animationKey->m_rot.x = animationKey->m_rot.x - (float)floor(scaled0) * 6.2831854820251465f;
-    float scaled1 = animationKey->m_rot.y * 0.15915493667125702f;
-    animationKey->m_rot.y = animationKey->m_rot.y - (float)floor(scaled1) * 6.2831854820251465f;
-    float scaled2 = animationKey->m_rot.z * 0.15915493667125702f;
-    animationKey->m_rot.z = animationKey->m_rot.z - (float)floor(scaled2) * 6.2831854820251465f;
-}
 
 int GEOMETRY::LoadFile(char *fname, long pos)
 {
@@ -185,6 +53,17 @@ int GEOMETRY::LoadFile(char *fname, long pos)
             DWORD numberRead;
             ENGINE_GEOM_FILEHDR geomFileHeader;
             ReadFile(resourceFile, &geomFileHeader, sizeof(geomFileHeader), &numberRead, 0);
+            if (numberRead != sizeof(geomFileHeader))
+            {
+                CloseHandle(resourceFile);
+                return -1;
+            }
+            DWORD fileSize = GetFileSize(resourceFile, 0);
+            if (fileSize == INVALID_FILE_SIZE || !IsValidGeomFileHeader(geomFileHeader, (dword)fileSize))
+            {
+                CloseHandle(resourceFile);
+                return -1;
+            }
 
             m_records[index].m_lodCount = geomFileHeader.m_lodCount;
             m_records[index].m_bsp.m_fileOffset = (LONG)geomFileHeader.m_bspOffset;
@@ -192,7 +71,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
             m_records[index].m_bounds.m_extent = geomFileHeader.m_extent;
             m_records[index].m_bounds.m_radius = geomFileHeader.m_radius;
 
-            int texTable[1024];
+            int texTable[ENGINE_GEOM_TEXTURE_TABLE_CAPACITY];
             int textureTotal = geomFileHeader.m_textureCount;
             int loopNum;
             for (loopNum = 0; loopNum < textureTotal; ++loopNum)
@@ -212,32 +91,64 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                 g_server.NotifyExclusiveLayer();
             }
 
-            if (geomFileHeader.m_materialCount <= 0)
-            {
-                TriggerDebugBreak();
-            }
-
             ENGINE_GEOM_MATERIAL *materialArray = new ENGINE_GEOM_MATERIAL[geomFileHeader.m_materialCount];
             ENGINE_GEOM_SUBRECORD **subRecordTable = new ENGINE_GEOM_SUBRECORD *[geomFileHeader.m_materialCount];
+            for (loopNum = 0; loopNum < geomFileHeader.m_materialCount; ++loopNum)
+            {
+                subRecordTable[loopNum] = 0;
+            }
 
+            bool materialsValid = true;
             for (loopNum = 0; loopNum < geomFileHeader.m_materialCount; ++loopNum)
             {
                 ReadFile(resourceFile, &materialArray[loopNum], sizeof(materialArray[loopNum]), &numberRead, 0);
-                subRecordTable[loopNum] = new ENGINE_GEOM_SUBRECORD[materialArray[loopNum].m_subRecordCount];
-                ReadFile(resourceFile, subRecordTable[loopNum],
-                         sizeof(ENGINE_GEOM_SUBRECORD) * materialArray[loopNum].m_subRecordCount, &numberRead, 0);
+                int subRecordCount = materialArray[loopNum].m_subRecordCount;
+                if (!IsValidGeomSubRecordCount(subRecordCount, (dword)fileSize))
+                {
+                    materialsValid = false;
+                    break;
+                }
+                subRecordTable[loopNum] = new ENGINE_GEOM_SUBRECORD[subRecordCount];
+                ReadFile(
+                    resourceFile,
+                    subRecordTable[loopNum],
+                    sizeof(ENGINE_GEOM_SUBRECORD) * subRecordCount,
+                    &numberRead,
+                    0);
 
                 int k;
-                for (k = 0; k < materialArray[loopNum].m_subRecordCount; ++k)
+                for (k = 0; k < subRecordCount; ++k)
                 {
-                    subRecordTable[loopNum][k].m_textureIndex = texTable[subRecordTable[loopNum][k].m_textureIndex];
+                    int textureIndex = subRecordTable[loopNum][k].m_textureIndex;
+                    if (textureIndex < 0 || textureIndex >= textureTotal)
+                    {
+                        materialsValid = false;
+                        break;
+                    }
+                    subRecordTable[loopNum][k].m_textureIndex = texTable[textureIndex];
                 }
+                if (!materialsValid)
+                {
+                    break;
+                }
+            }
+            if (!materialsValid)
+            {
+                for (loopNum = 0; loopNum < geomFileHeader.m_materialCount; ++loopNum)
+                {
+                    delete[] subRecordTable[loopNum];
+                }
+                delete[] subRecordTable;
+                delete[] materialArray;
+                CloseHandle(resourceFile);
+                return -1;
             }
 
             int totalLodLength = 0;
             int lodCountFromHeader = geomFileHeader.m_lodCount;
             LONG dataPos = SetFilePointer(resourceFile, 0, 0, FILE_CURRENT);
-            int lodDupCounts[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+            int lodDupCounts[ENGINE_GEOM_LOD_COUNT];
+            memset(lodDupCounts, 0, sizeof(lodDupCounts));
             int lodLoopCounter;
             int subNodeIndex;
 
@@ -281,7 +192,16 @@ int GEOMETRY::LoadFile(char *fname, long pos)
 
             ENGINE_GEOM_LOD *outputPtr = (ENGINE_GEOM_LOD *)new byte[totalLodLength];
             if (!outputPtr)
+            {
+                for (loopNum = 0; loopNum < geomFileHeader.m_materialCount; ++loopNum)
+                {
+                    delete[] subRecordTable[loopNum];
+                }
+                delete[] subRecordTable;
+                delete[] materialArray;
+                CloseHandle(resourceFile);
                 return -1;
+            }
 
             SetFilePointer(resourceFile, dataPos, 0, FILE_BEGIN);
 
@@ -431,25 +351,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
             CloseHandle(resourceFile);
         }
 
-        if ((int)m_records[index].m_lods[0]->m_maxAnimationKeyCount > 0)
-        {
-            int nn;
-            for (nn = 0; nn < m_records[index].m_lodCount; ++nn)
-            {
-                int innerIndex;
-                ENGINE_GEOM_LOD *lodModelPtr = m_records[index].m_lods[nn];
-                for (innerIndex = 0; innerIndex < (int)m_records[index].m_lods[nn]->m_submeshCount; ++innerIndex)
-                {
-                    ENGINE_GEOM_SUBMESH **submeshRefs =
-                        m_records[index].m_lods[m_records[index].m_animIndex]->m_submeshes;
-                    ENGINE_GEOM_SUBMESH *meshRef = submeshRefs[innerIndex];
-                    word *indicesPtr = GeomIndexWordsAfterVertices(meshRef, meshRef->m_vertexCount);
-                    ENGINE_GEOM_ANIMATION_KEY *key =
-                        GeomAnimationKeysAfterIndices(indicesPtr, (int)meshRef->m_indexCount);
-                    NormalizeAngles(key);
-                }
-            }
-        }
+        NormalizeGeometryRecordAnimationKeys(m_records[index]);
 
         ComputeAnimation(index, 0.0f);
         g_server.NotifyExclusiveLayer();

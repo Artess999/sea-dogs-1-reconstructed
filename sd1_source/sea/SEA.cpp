@@ -535,6 +535,10 @@ long SEA::Realize(dword, long viewIndex)
     dword viewportId = m_api->GetCameraSlotByIndex(viewIndex);
     memset(m_value, 0, sizeof(m_value));
     ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(viewportId);
+    if (!view)
+    {
+        return 0;
+    }
     m_angleStep = view->m_fov * 0.037500001f;
 
     if (m_islandHandle != -1)
@@ -586,21 +590,21 @@ long SEA::Realize(dword, long viewIndex)
     }
 
     view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(viewportId);
-    CVECTOR pos;
-    CVECTOR origPos;
-    CVECTOR ang;
-    if (view)
+    if (!view)
     {
-        pos = *(CVECTOR *)&view->m_vecA;
-        origPos = pos;
-        ang = *(CVECTOR *)&view->m_vecB;
+        return 0;
+    }
+    CVECTOR pos = *(CVECTOR *)&view->m_vecA;
+    CVECTOR origPos = pos;
+    CVECTOR ang = *(CVECTOR *)&view->m_vecB;
 
-        SEA_MATRIX mat;
-        mat.Build(0.0f, 0.0f, 0.0f, ang.x, ang.y, ang.z, 1.0f);
+    SEA_MATRIX mat;
+    mat.Build(0.0f, 0.0f, 0.0f, ang.x, ang.y, ang.z, 1.0f);
 
-        pos -= CVECTOR(mat.m[8], 0.0f, mat.m[10]) * 0.025f;
-        if (ang.x > 0.0f)
-            pos -= CVECTOR(mat.m[4], 0.0f, mat.m[6]) * 0.25f;
+    pos -= CVECTOR(mat.m[8], 0.0f, mat.m[10]) * 0.025f;
+    if (ang.x > 0.0f)
+    {
+        pos -= CVECTOR(mat.m[4], 0.0f, mat.m[6]) * 0.25f;
     }
 
     float cosPitch = (float)cos(ang.x);

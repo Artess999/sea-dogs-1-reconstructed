@@ -294,3 +294,8 @@ and `docs/INDEX.md` were not edited.
 ## R-016 develop cleanup (2027-01-02)
 
 - `VIDEO_AVI::Frame` formats 1-4 converted from `__asm` to C++ loops; `VideoCamera::Execute` `fninit` replaced with `ResetFloatingPointUnit` (`COMMON_H/float_control.h`). Pixel behavior locked by `test/behavior/test_avi_frame.cpp`; `VideoCamera` rebuilt clean.
+
+## Original bug fixes in touched functions (2027-01-02)
+
+- #95: `VIDEO_AVI::Frame` format 4 now reads 32-bpp source pixels (4-byte stride) and writes a 24-bpp destination (3-byte stride) within the allocated frame; covered by `test/behavior/test_avi_frame.cpp`.
+- #96/#401: `VideoCamera::Execute` keeps the desired position when no collision triangle matches, and `Collide`/`Execute` check `GetTrack`/`GetEntity` results for NULL; `VideoCamera` rebuilt clean.

@@ -17,6 +17,14 @@ class FakeApi2D : public API2D
 public:
     FakeSurface surfaces[8];
     dword flipped;
+    int lockFails;
+
+    FakeApi2D()
+    {
+        memset(surfaces, 0, sizeof(surfaces));
+        flipped = 0;
+        lockFails = 0;
+    }
 
     virtual ~FakeApi2D()
     {
@@ -71,6 +79,8 @@ public:
 
     virtual byte *LockSprite(dword surface)
     {
+        if (lockFails)
+            return 0;
         return surfaces[surface].pixels;
     }
 

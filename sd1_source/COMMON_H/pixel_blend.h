@@ -4,6 +4,23 @@
 #include "d_types.h"
 #include "math_utils.h"
 
+__inline word BlendSourcePixelOverRgb555(dword sourcePixel, word destinationPixel)
+{
+    int alpha = (int)(sourcePixel >> 24);
+    if (alpha == 0)
+    {
+        return destinationPixel;
+    }
+    float alphaFactor = (float)alpha * 0.0039215689f;
+    float invFactor = 1.0f - alphaFactor;
+    int red =
+        (int)((float)((destinationPixel >> 10) & 0x1F) * invFactor + (float)((sourcePixel >> 19) & 0x1F) * alphaFactor);
+    int green =
+        (int)((float)((destinationPixel >> 5) & 0x1F) * invFactor + (float)((sourcePixel >> 11) & 0x1F) * alphaFactor);
+    int blue = (int)((float)(destinationPixel & 0x1F) * invFactor + (float)((sourcePixel >> 3) & 0x1F) * alphaFactor);
+    return (word)(((red << 5) | green) << 5 | blue);
+}
+
 __inline word BlendSourcePixelOverRgb565(dword sourcePixel, word destinationPixel)
 {
     int alpha = (int)(sourcePixel >> 24);

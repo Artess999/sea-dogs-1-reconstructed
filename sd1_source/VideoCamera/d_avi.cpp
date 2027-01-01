@@ -205,9 +205,9 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
                 BYTE *destinationRow = dst - rowIndex * (int)bmpPtch;
                 for (int columnIndex = 0; columnIndex < x; ++columnIndex)
                 {
-                    destinationRow[columnIndex * 4 + 0] = sourceRow[columnIndex * 3 + 0];
-                    destinationRow[columnIndex * 4 + 1] = sourceRow[columnIndex * 3 + 1];
-                    destinationRow[columnIndex * 4 + 2] = sourceRow[columnIndex * 3 + 2];
+                    destinationRow[columnIndex * 3 + 0] = sourceRow[columnIndex * 4 + 0];
+                    destinationRow[columnIndex * 3 + 1] = sourceRow[columnIndex * 4 + 1];
+                    destinationRow[columnIndex * 3 + 2] = sourceRow[columnIndex * 4 + 2];
                 }
             }
             return;

@@ -21,7 +21,7 @@
 | `tools/recon/tests/test_format_staged_cpp.py`, `test_sd1_paths.py` | unit tests for the kept formatter and path helpers (`python -m pytest tools\recon\tests -q`). |
 | `test/unit/run_tests.ps1` | builds and runs the native VC6 C++ unit tests (`test/unit/`); covers shared token-search, cannon-bearing, message-text and R-016 pixel/font/rounding/rotate/float/timing helpers plus the ENGINE trace-buffer helpers. |
 | `test/integration/run_tests.ps1` | builds the widget targets and runs the native VC6 C++ integration tests (`test/integration/`); loads the staged widget DLLs with a fake VAPI/SERVICE and checks `SET_TEXT`/`SET_STRING` bounds behavior. |
-| `test/behavior/run_tests.ps1` | builds and runs native VC6 behavior-preservation tests (`test/behavior/`); exercises the AVI frame conversions, ENGINE light/specular and mesh/geometry transforms, seven font-module blend loops and the MENU TGA save path against the current sources. |
+| `test/behavior/run_tests.ps1` | builds and runs native VC6 behavior-preservation tests (`test/behavior/`); exercises the AVI frame conversions, ENGINE geometry validation/animation normalization, light/specular and mesh/geometry transforms, seven font-module blend loops, screen/MENU TGA save paths and SEA camera-missing handling against the current sources. |
 
 ## Historical records
 
