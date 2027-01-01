@@ -366,3 +366,48 @@ Reccmp --nolib: Accuracy **99.89%**, Progress **99.89%**, Implemented **241/241*
 - `MENU.h` capacity constants are macros, not an enum: the enum form shifted the `ParseTextFormat` register tie-break. `Ui_globals.h` surface/path cache capacities drive `g_surfacePathCache` (`UI_TRACKED_SURFACE_CAPACITY` rows, `UI_SURFACE_PATH_CAPACITY` = 128 bytes per row) and `g_trackedSurfaces`.
 - Path-cache check: `LoadImageCached` builds into `char path[256]` then `strcpy` into a 128-byte cache row with no explicit clamp; reference behavior is preserved (call literals are shorter) and the boundary is noted as an original unclamped copy.
 - J2 `window_controls` group loops use `sizeof(m_groups)`; `m_lines`/`m_titles` declarations use the shared capacities.
+
+## Style-rule audit (MENU)
+
+- Tree state: branch `main`, HEAD `fa3deb88`; only `sd1_source/MENU/**`,
+  `docs/style-rules-audit.md` and `notes/menu.md` changed for this batch; no
+  index changes.
+- Scanner before: `python tools\recon\style_rules_scan.py --all --include-exempt --json %TEMP%\opencode\style-audit-before-menu.json`
+  -> MENU candidate=12, likely_exempt=253, approved_exception=3 (r1 4, r3 3,
+  r6 3, r7 1, r8 1; overall candidate=840). Scanner after:
+  `%TEMP%\opencode\style-audit-after-menu.json` -> MENU candidate=1 (only
+  the documented exception below), likely_exempt=252, approved_exception=3;
+  overall candidate=829.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 4 | 4 | fixed: `window_options.cpp:83-84` typed `reinterpret_cast<ENGINE_CONFIG *>` (both `GetGameConfig` calls preserved); `path_2d.cpp:31,44` `SplitTemplateToken` returns `const char *` with plain `source + 1` cursor; `ui_helpers.cpp:326,331` typed `word *locked`/`word *row` 16bpp cursor | `ref/rea/ida/MENU/asm/10008E00.asm`, `10012320.asm`; 0 row diffs vs baseline |
+| 2 dummy/volatile | 0 | 0 | none | - |
+| 3 cast chains | 3 | 3 | fixed: `window_credits.cpp:157,159,165` nested `(float)(unsigned int)` casts replaced by existing `UIntToFloat(...)` | `COMMON_H/d_types.h:140`; `ref/rea/ida/MENU/asm/10001500.asm`; `CreditsWindow::MouseMove` 100.00% |
+| 4 asm/intrinsics | 0 | 0 | existing `approved_exception` 3; unchanged | `AGENTS.md` rule 4 |
+| 5 goto | 0 | 0 | none | - |
+| 6 names | 3 | 3 | fixed: `font_text.cpp:344,361,363,366` `w` -> `textWidth`; `path_2d_widgets.cpp:7-19` `w` -> `button`; `window_controls.cpp:132-135` `j1` -> `measureIndex`, `:147-157` `j` -> `itemIndex` | declaration/layout unchanged; 0 row diffs vs baseline |
+| 7 byte-walking | 1 | 1 | fixed: `path_2d.cpp:44` string cursor without `(char *)` casts | `ResolveTemplate` 100.00%, `ResolveApp` 83.146067% unchanged |
+| 8 magic/capacity | 1 | 1 | exception: `MENU_helpers.h:13` `byte colorMapSpec[5]` in `MENU_TGA_HEADER` | 18-byte TGA header written verbatim by `fwrite(&g_tgaHeader, sizeof(g_tgaHeader), 1, stream)` (`ui_helpers.cpp:324`), initializer `data_helpers.cpp:3`; fixed on-disk format field, same class as docs section 8.3 ENGINE TGA header fields; see `docs/style-rules-audit.md` section 8.11 |
+
+- Retained exceptions: fixed-layout TGA header `byte colorMapSpec[5]`
+  (`MENU_helpers.h:13`) - on-disk TGA color-map specification field, layout
+  and type preserved; documented in `docs/style-rules-audit.md` section 8.11.
+- Original-engine bug references: none (style-only changes).
+- GOG patches: none.
+- Cross-module checks: no external source includes `MENU.h` or any other MENU
+  header across `sd1_source/`; the similarly named `WS_HMENU`/`WS_VMENU`
+  sources include their own `WS_*.h` headers. No header was changed and
+  `MENU_helpers.h` is included only by MENU sources, so only MENU was rebuilt.
+- Mandatory checks:
+  - `build.ps1 -Target MENU` (accepted+analysis, `pwsh 7`): OK.
+  - `build_debug_vc6.py --target MENU --skip-build`: `.text 0x18ef2` bytes on
+    both sides.
+  - `reccmp --nolib`: MENU 241/241 implemented, Accuracy/Progress 99.891771%
+    (reported 99.89%); overall 4632/4632, 99.361729%; 0 row/matching/diff
+    differences vs baseline-style-audit across all 210 canonical JSON reports.
+  - datacmp: 0 issues; verexp: empty; annotations_lint --strict: clean;
+    pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: existing `OptionsWindow::Create` (99.104143%),
+  `LOCALIZED_PATH::ResolveApp` (83.146067%) and `DrawDraggedImage` (91.666667%)
+  residues are unchanged.

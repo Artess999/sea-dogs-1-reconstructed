@@ -154,15 +154,15 @@ int CreditsWindow::MouseMove(int delta)
     if (fabs(m_scrollPos) > (double)(m_totalHeight + 10))
         m_scrollPos = (float)(m_viewRect.bottom - m_viewRect.top + 10);
     if (m_scrollForward)
-        m_scrollPos = m_scrollPos - (float)(unsigned int)(10 * delta) / m_scrollDiv;
+        m_scrollPos = m_scrollPos - UIntToFloat(10 * delta) / m_scrollDiv;
     if (m_scrollBack)
-        m_scrollPos = (float)(unsigned int)(12 * delta) / m_scrollDiv + m_scrollPos;
+        m_scrollPos = UIntToFloat(12 * delta) / m_scrollDiv + m_scrollPos;
 
     m_scrollPause -= delta;
     if (m_scrollPause <= 0)
     {
         m_scrollPause = 0;
-        m_scrollPos = m_scrollPos - (float)(unsigned int)delta / m_scrollDiv;
+        m_scrollPos = m_scrollPos - UIntToFloat(delta) / m_scrollDiv;
     }
 
     DrawImageClippedToSurface(m_screenSurface, m_backgroundSurface, &m_viewRect, 0, 0, 0);

@@ -28,7 +28,7 @@ LOCALIZED_PATH::LOCALIZED_PATH(const char *file, const char *dir, const char *la
         sprintf(m_ini, "RESOURCE\\TEXTS\\%s\\INI\\interface.ini", lang);
 }
 
-static __inline char *SplitTemplateToken(const char *source, char *out, const char *delim)
+static __inline const char *SplitTemplateToken(const char *source, char *out, const char *delim)
 {
     if (!source || !out || !delim)
         return 0;
@@ -41,7 +41,7 @@ static __inline char *SplitTemplateToken(const char *source, char *out, const ch
         *dst++ = *source++;
     }
     *dst = 0;
-    return remaining > 0 ? (char *)(source + 1) : (char *)source;
+    return remaining > 0 ? source + 1 : source;
 }
 
 void LOCALIZED_PATH::ResolveTemplate(char *source)

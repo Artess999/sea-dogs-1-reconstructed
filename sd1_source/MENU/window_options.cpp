@@ -80,8 +80,8 @@ void OptionsWindow::Create()
     g_api2d->ReleaseSprite(m_backgroundSurface);
     m_backgroundSurface = backgroundSurface;
     m_soundTest = -1;
-    g_optionSettings = *(ENGINE_CONFIG *)g_vapi->GetGameConfig();
-    g_optionBackupSettings = *(ENGINE_CONFIG *)g_vapi->GetGameConfig();
+    g_optionSettings = *reinterpret_cast<ENGINE_CONFIG *>(g_vapi->GetGameConfig());
+    g_optionBackupSettings = *reinterpret_cast<ENGINE_CONFIG *>(g_vapi->GetGameConfig());
 
     m_toggle[0] = g_optionSoundOff != 0;
     m_toggle[1] = g_optionMusicOff != 0;

@@ -689,7 +689,9 @@ buffers, sound/global variable slots, and geometry/shared matrix arrays;
 their constants are decimal UPPER_SNAKE definitions in the declaring module
 header and are used by both the `extern` and the definition. Module-local-only
 `literal_array_extent` candidates remain for the per-module batches as
-recorded in the B2.2 progress report.### 8.3. ENGINE (L-ENGINE)
+recorded in the B2.2 progress report.
+
+### 8.3. ENGINE (L-ENGINE)
 
 The first per-module batch audited every `ENGINE` candidate from the fresh
 module scan (252 candidates before: r1 40, r2 10, r3 13, r5 15, r6 106,
@@ -1214,3 +1216,74 @@ PLANE `datacmp` 2 variables / 0 issues; `verexp` empty for both;
 clean; EOL C/C++ CRLF, docs/notes LF; final scan
 `%TEMP%\opencode\style-audit-after-navigator.json` (NAVIGATOR candidate 9,
 likely_exempt 140, approved_exception 0; total candidate 840).
+
+### 8.11. MENU (L-MENU)
+
+The L-MENU batch audited every MENU candidate from the fresh module scan
+(12 candidates: r1 4, r3 3, r6 3, r7 1, r8 1; before summary candidate=840).
+11 candidates were fixed and 1 remains as an explicitly documented exception
+below (scanner keeps it `candidate`; no blanket suppression was added). Fixed
+categories: rule 1 4, rule 3 3, rule 6 3, rule 7 1.
+
+Rule 1/7 fixes (typed views and semantic cursor, identical codegen):
+`window_options.cpp:83-84` replaces `*(ENGINE_CONFIG *)g_vapi->GetGameConfig()`
+with `*reinterpret_cast<ENGINE_CONFIG *>(g_vapi->GetGameConfig())` in both
+statements, preserving the two separate virtual `GetGameConfig` calls in the
+reference `OptionsWindow::Create` (`ref/rea/ida/MENU/asm/10008E00.asm`,
+`0x10008edc` and `0x10008ef5`, each followed by a `0xE4`-byte
+`g_optionSettings`/`g_optionBackupSettings` copy); the row stays at
+99.104143%. `path_2d.cpp:31,44` changes the file-local `SplitTemplateToken`
+return type to `const char *` and returns the plain string cursor
+`remaining > 0 ? source + 1 : source`, removing both the `(char *)` C casts and
+the byte-pointer offset arithmetic; both callers (`path_2d.cpp:61,104`)
+already store the result in `const char *next`, and `ResolveTemplate`
+(100.00%) and `ResolveApp` (83.146067%, existing register-colour residue)
+match the baseline rows. `ui_helpers.cpp:326,331` types the locked surface
+cursor as `word *locked = (word *)g_helperApi2d->LockSprite(surface);` and
+`word *row = locked + ((rect.bottom * pitch) >> 1);`, preserving the reference
+`SaveSurfaceAsTga` `0x10012320` sequence (`imul edx,ecx; shr edx,1; ...; lea
+esi,[esi+edx*2]`) and the exact 100.00% row.
+
+Rule 3 fixes: `window_credits.cpp:157,159,165` replace the nested
+`(float)(unsigned int)(...)` casts with the existing `UIntToFloat(...)` helper
+(`COMMON_H/d_types.h:140`, also used by DIALOG_TERMINAL/WSPOPUP), keeping the
+same unsigned-to-float conversion and the reference `0x10001500` `fild qword`
+(zero upper dword) sequence; `CreditsWindow::MouseMove` remains 100.00%.
+
+Rule 6 fixes: `font_text.cpp:344,361,363,366` rename the measured width local
+`w` to `textWidth`; `path_2d_widgets.cpp:7-19` rename `w` to `button` in
+`UI_2D::CreateButton` (matching the `editBox`/`scrollBar` siblings and the
+TOWN `UI_2D::CreateButton` name); `window_controls.cpp:132-135` rename `j1` to
+`measureIndex` and `:147-157` rename `j` to `itemIndex` (VC6 rejects reusing
+`itemIndex` in both loops because of its function-scope for-init variables, so
+the two loops carry distinct semantic names). All rows are unchanged,
+including `KeyControlsWindow::BuildControls` at 100.00%.
+
+Documented MENU exception (exact line):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Fixed-layout TGA header field: `MENU_helpers.h:13` `byte colorMapSpec[5];` in `MENU_TGA_HEADER` | 8 | On-disk TGA header specification field: the 5-byte color-map specification block (2-byte first entry index, 2-byte color-map length, 1-byte entry size) between `imageType` and `xOrigin`. `MENU_TGA_HEADER` is 18 bytes and is written verbatim as the TGA header by `fwrite(&g_tgaHeader, sizeof(g_tgaHeader), 1, stream)` (`ui_helpers.cpp:324`), with initializer `{0, 0, 2, {0, 0, 0, 0, 0}, ...}` in `data_helpers.cpp:3`. Replacing it with a capacity constant would misdescribe a binary format field; same class as the §8.3 `ENGINE_TGA_HEADER` `m_unknown00[5]`/`m_colorMapSpec[5]` exception (`g03_texture.h:14,41`). Layout and type are preserved. |
+
+No new MENU constants were needed. No external source includes `MENU.h` (or
+any other MENU header) across `sd1_source/`; the similarly named
+`WS_HMENU`/`WS_VMENU` sources include their own `WS_*.h` headers. No header was
+changed in this batch and `MENU_helpers.h` is included only by MENU sources, so
+only MENU was rebuilt. No `COMMON_H` or
+other module changes were made. No new original-engine bug was identified by
+these style-only changes, no source comments were added and scanner/tests were
+not changed. Verification: MENU accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target MENU --skip-build` parity `.text 0x18ef2` bytes
+on both sides; `update_html.py --include-exact MENU` regenerated `MENU.html`,
+`MENU_full.html`, `MENU.json`, `MENU_full.json` and `index.html`; all 210
+canonical target JSON reports match `baseline-style-audit` semantically (0
+row/matching/diff differences ignoring timestamp/source; the only changed
+MENU source snippet is `window_options.cpp` in `OptionsWindow::Create`, while
+the source-snippet differences in other modules are pre-existing earlier-batch
+updates); MENU 241/241
+implemented, Accuracy/Progress 99.891771% (reported 99.89%), overall 4632/4632,
+Implemented 100.000000%, Accuracy/Progress 99.361729%; MENU `datacmp` 0
+issues, `verexp` empty, `annotations_lint --strict` clean, pytest 177 passed,
+`git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-menu.json` (MENU candidate 1 documented
+exception, likely_exempt 252, approved_exception 3; total candidate 829).

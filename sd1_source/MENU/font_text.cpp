@@ -341,7 +341,7 @@ LONG __cdecl MenuDrawText(FONT *font, char *face, int size, int surface, int x, 
     int alignRight;
     int workSurface;
     int alignCenterX;
-    int w;
+    int textWidth;
     int alignCenterY;
     int hgt;
     int alignBottom;
@@ -358,12 +358,12 @@ LONG __cdecl MenuDrawText(FONT *font, char *face, int size, int surface, int x, 
     fontId = font->GetFont(face, size);
     if (fontId >= 0)
     {
-        font->MeasureFont(fontId, chText, &w, &hgt);
+        font->MeasureFont(fontId, chText, &textWidth, &hgt);
         textRect.left = 0;
-        textRect.right = w;
+        textRect.right = textWidth;
         textRect.top = 0;
         textRect.bottom = hgt;
-        if (w > 0 && hgt > 0)
+        if (textWidth > 0 && hgt > 0)
         {
             workSurface = (int)font->m_api2d->CreateSprite(&textRect);
             scaledTextRect = textRect;

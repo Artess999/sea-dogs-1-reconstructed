@@ -129,10 +129,10 @@ void KeyControlsWindow::BuildControls()
             continue;
 
         int maxHeight = 0;
-        for (int j1 = 0; j1 < group->count; ++j1)
+        for (int measureIndex = 0; measureIndex < group->count; ++measureIndex)
         {
-            if (group->items[j1].rect.bottom > maxHeight)
-                maxHeight = group->items[j1].rect.bottom;
+            if (group->items[measureIndex].rect.bottom > maxHeight)
+                maxHeight = group->items[measureIndex].rect.bottom;
         }
 
         RECT groupRect;
@@ -144,17 +144,17 @@ void KeyControlsWindow::BuildControls()
         group->rect = groupRect;
         group->surface = CreateTrackedSurface(&groupRect);
 
-        for (int j = 0; j < group->count; ++j)
+        for (int itemIndex = 0; itemIndex < group->count; ++itemIndex)
         {
-            MENU_CONTROL_ENTRY *item = &group->items[j];
+            MENU_CONTROL_ENTRY *item = &group->items[itemIndex];
             if (item->keyIndex >= 0 && m_selectedGroup < 0)
             {
-                m_selectedItem = j;
+                m_selectedItem = itemIndex;
                 m_selectedGroup = g;
             }
             MenuDrawText(g_menuFont, item->fontName, item->fontSize, group->surface, item->x, item->y, item->flags, 0,
                          item->color, item->text);
-            RenderItem(g, j);
+            RenderItem(g, itemIndex);
         }
     }
 
