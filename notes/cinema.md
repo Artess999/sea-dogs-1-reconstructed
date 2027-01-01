@@ -317,3 +317,9 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   - reccmp --nolib: 39/39 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none (100.00%).
+
+
+## Review R-017 static closure (2027-01-01)
+
+- `B10-n1.3` (`CINEMA_FRAME::OpenFile`) is unreachable as a repeated call: `OpenFile` has only the three call sites in `CreateFrameA/B/C` (`CINEMA.cpp:559,601,640`), each immediately after `new CINEMA_FRAME`; the module exports only `CreateEntity`.
+- `B10-n1.7` (`CINEMA::Load`/frame reuse) is unreachable in the shipped flow: `Load` is only reached from `ProcessMessage(LPBYTE)` on `MSG_ENGINE_SET_DATA`; every CORE transition into menu `cinema` sets `m_forceInterfaceReload=1` so `LCORE::LoadInterface` recreates the core/entity (the reuse branch is not taken), and the finish path sends `MSG_ENGINE_DELETE_ENTITY`. All 70 shipped `RESOURCE\DESC\*.ani` were parsed: 11 cutscene scripts have at most one `LOAD_MODEL` and one `CREATE_FRAME_B`; frame C uses increasing `m_frameCount`, and `CLEANUP_FRAMES` deletes/resets frames. Duplicate events exist only in custom/malformed data or external repeated messages. See `reviews/R017-suspicions.md` §6.

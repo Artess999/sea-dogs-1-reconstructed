@@ -304,3 +304,8 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   - scanner after: `%TEMP%\opencode\style-audit-after-nsea.json` nsea candidate=17 (all documented above), likely_exempt=112, approved_exception=0; total candidate=944.
   - pytest: 177 passed.
 - Open questions/residues: rule 5 reference block layout in `GeneratePatch` and structural `NSEA_LOD` pointer-walk strides are documented compiler tie-breaks; no open questions.
+
+
+## Review R-017 static closure (2027-01-01)
+
+- `B12-7` (`BuildPatch` capacity 8704) is not an overflow: `BuildQuadtree` leaf/clamp conditions bound `cells` to `{2,4,8,16,32,64}`; exhaustive enumeration of border/side flag combinations gives a maximum of **8704 triangles** (`cells=64, flags=0xF000`) and **4485 vertices** (`65^2 + 4*65`), exactly `NSEA_MESH_TRIANGLE_COUNT`/`NSEA_MESH_VERTEX_COUNT` (`NSEA.h:25-26`). The earlier 8954 estimate was an overcount. See `reviews/R017-suspicions.md` §6.
