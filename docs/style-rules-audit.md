@@ -4382,4 +4382,6 @@ Remaining documented exceptions:
 - `CORE/d_player.cpp` shared `goto check` and standard cleanup gotos;
 - original-engine bugs in `docs/original-engine-bugs.md` remain preserved
   except #56 and #509;
-- `notes/` and earlier batch reports are historical reconstruction records.
+- `notes/` and earlier batch reports are historical reconstruction records;
+- `docs/approved-exceptions.md` lists the exceptions and retained source shapes
+  the user explicitly approved during the develop cleanup.

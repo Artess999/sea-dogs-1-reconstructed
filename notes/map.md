@@ -694,7 +694,7 @@ exceptions in `docs/style-rules-audit.md` §8.4, each backed by the reference
 dead stores (`10007980.asm` `0x10007a20/22`, `10009270.asm` `0x100092f1`,
 `10009480.asm` `0x10009523`, `10005640.asm` `0x1000590e/13`, `100048b0.asm`
 `0x10004bae..0x10004c0d`). They are preserved original instructions/slots, not
-reconstruction dummies.
+reconstruction dummies. The user explicitly approved keeping the MAP `StartNewSector` `roll`/`rand()` block verbatim (R-011; see `docs/approved-exceptions.md`).
 
 Source-shape fixes: use a real `MESSAGE_HEAD` copy and a `cursor` whose
 declaration order (C1XX bucket 3: `cursor` before `argument`) places `argument`

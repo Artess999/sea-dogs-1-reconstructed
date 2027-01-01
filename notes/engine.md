@@ -4004,6 +4004,7 @@ Reccmp --nolib: Accuracy **98.98%**, Progress **98.98%**, Implemented **545/545*
 - `ENGINE_3D_RENDERER`/`ENGINE_RENDER_DEVICE` were merged into `ENGINE`; `CollisionQueryWorkspace` was folded into `CollisionQueryState` (the temporary unions were removed); `ENGINE_ERROR_STRING` was replaced by `ClearTraceBuffer`/`AppendErrorMessage`/`SetTraceMessage`; `GeometryObject` was replaced by `ENGINE_ENTITY`; API mirrors were aligned with `COMMON_H`.
 - `ENGINE_ENTITY`/`ENGINE_LAYER_NODE` keep their raw-word field-index unions as the indexed field contract, guarded by compile-time size checks; field offsets are checked in `test/unit/test_engine_layout.cpp`.
 - The deferred-view/ABI exception notes in this file and `docs/style-rules-audit.md` §8.3 describe the reconstructed baseline and are historical.
+- User-approved retained source shapes (raw-word `ENGINE_ENTITY`/`ENGINE_LAYER_NODE` unions, direct `CollisionQueryState` fields, single `m_resourceIndex`/`m_mesh` union) are listed in `docs/approved-exceptions.md`; do not re-fix them.
 
 ## R-016 develop cleanup (2027-01-02)
 

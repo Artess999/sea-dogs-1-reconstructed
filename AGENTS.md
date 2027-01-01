@@ -26,6 +26,7 @@ build gate.
 |---|---|
 | Which document is authoritative? | `docs/INDEX.md` |
 | What does a tool do? | `docs/TOOLS.md` |
+| Which exceptions and source shapes did the user approve to keep? | `docs/approved-exceptions.md` |
 | What is known about original engine bugs? | `docs/original-engine-bugs.md` |
 | Value and sentinel conventions | `docs/value-conventions.md` |
 | Historical reconstruction evidence | `notes/<target>.md`, `reviews/`, audit docs in `docs/` |
@@ -116,6 +117,10 @@ and one writer owns a module at a time.
   (serialized; never parallel VC6 builds in one tree). Report the build
   result for every affected target.
 - **Source and build config only.** No byte patches to binaries.
+- **Test before refactoring.** Before refactoring a function, write tests that
+  capture its current behavior. The tests must pass on the existing code and
+  stay green after the refactor. This does not apply to fixing a bug: a bug fix
+  is tested against the corrected behavior, not the defective one.
 - **Self-documenting code only.** Do not write comments in C/C++ game source
   (`sd1_source/`, including `COMMON_H`): names, types and structure must carry
   the meaning; no explanatory comments, offset/ref notes, or commented-out

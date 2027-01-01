@@ -30,6 +30,7 @@ and `pwsh test/behavior/run_tests.ps1` (see `docs/TOOLS.md`).
 | [`AGENTS.md`](../AGENTS.md) | goal, acceptance, rules, decisions, style guide, build |
 | [`INDEX.md`](INDEX.md) | this map |
 | [`TOOLS.md`](TOOLS.md) | what each active tool does |
+| [`approved-exceptions.md`](approved-exceptions.md) | user-approved exceptions and retained source shapes that must not be re-fixed |
 | [`original-engine-bugs.md`](original-engine-bugs.md) | defects found in the original shipped engine code (not reconstruction errors) |
 | [`value-conventions.md`](value-conventions.md) | sentinel and all-ones value conventions |
 | [`gog-binary-patches.md`](gog-binary-patches.md) | known binary patches in the original PEs and how the source handles them (historical reference) |
