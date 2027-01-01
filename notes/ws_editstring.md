@@ -170,3 +170,23 @@ Reccmp --nolib: Accuracy **99.91%**, Progress **99.91%**, Implemented **18/18**;
 
 - Changed source files: `WS_EDITSTRING.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Style-rule audit (WS_EDITSTRING)
+
+- Tree state: branch `main`, HEAD `5d6164e5`; unstaged batch S-4 edits (SM-07).
+- Scanner: `python tools\recon\style_rules_scan.py --module WS_EDITSTRING --include-exempt --json %TEMP%\opencode\style-audit-after-s4.json`
+- Summary: before candidate=2 (r8 2) -> after candidate=0; fixed 2, retained documented exceptions 0. Final global scan candidate 413; WS_EDITSTRING candidate 0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-7 | 0 | 0 | - | - |
+| 8 magic/capacity | 2 | 2 | fixed 2 | `WS_EDITSTRING.h:11-12` `WS_EDITSTRING_SCREEN_SIZE_COMPONENT_COUNT 2`/`WS_EDITSTRING_TEXT_WIDTH_PADDING 18`; `:73` `m_size[...]`; `WS_EDITSTRING.cpp:170` uses padding (`100015A0.asm` `0x10001655 add eax, 12h`) |
+
+- Retained exceptions: none.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `WS_EDITSTRING.h` changed, included only by WS_EDITSTRING.cpp; only WS_EDITSTRING rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x59d2` bytes on both sides.
+  - reccmp --nolib: 18/18 implemented, Accuracy/Progress 99.91% (baseline `WS_EDITSTRING::Realize` 98.33 residue unchanged).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none new.

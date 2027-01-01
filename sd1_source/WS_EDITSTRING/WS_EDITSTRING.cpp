@@ -167,7 +167,7 @@ void WS_EDITSTRING::Layout()
         m_rect.right = ((m_flags & 2) ? (float)m_size[0] * m_scale * 2.0f + 4.0f : 0.0f) + m_rect.left;
 
         long textWidth = (long)m_api->MeasureText(0, m_text);
-        m_rect.right = (float)(textWidth + 0x12) + m_rect.right;
+        m_rect.right = (float)(textWidth + WS_EDITSTRING_TEXT_WIDTH_PADDING) + m_rect.right;
     }
 
     m_clip.bottom = m_rect.bottom / (float)m_size[1];

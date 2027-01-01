@@ -405,3 +405,26 @@ classes; `DEMOLOGIC.cpp` maps the ship/body fields to `PLAYER` subrecords.
 
 - Changed source files: `DEMOLOGIC.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Style-rule audit (DemoLogic)
+
+- Tree state: branch `main`, HEAD `5d6164e5`; unstaged batch S-4 edits (SM-07).
+- Scanner: `python tools\recon\style_rules_scan.py --module DemoLogic --include-exempt --json %TEMP%\opencode\style-audit-after-s4.json`
+- Summary: before candidate=2 (r2 1, r6 1) -> after candidate=1 (r6 1); fixed 1, retained documented exception 1. Final global scan candidate 413; DemoLogic candidate 1.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 | 0 | 0 | - | - |
+| 2 dummy/volatile | 1 | 1 | fixed 1 | `DEMOLOGIC.cpp:325` removed `(void)` from the real touch-resolution call `m_api->GetEntity(m_api->FindEntityByName("touch", 0));` |
+| 3-5 | 0 | 0 | - | - |
+| 6 names | 1 | 1 | exception 1 | `DEMOLOGIC.h:46` inline virtual slot 2 `?f2@DEMOLOGIC@@UAEKK@Z` (`reccmp/annotations/DemoLogic.cpp:12-15`, vtable `0x100090e4`) |
+| 7-8 | 0 | 0 | - | - |
+
+- Retained exceptions (documented in 8.63): `DEMOLOGIC.h:46` `f2` virtual slot placeholder.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `DEMOLOGIC.h` unchanged and included only by DemoLogic sources; only DemoLogic rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x7be6` bytes on both sides.
+  - reccmp --nolib: 20/20 implemented, Accuracy/Progress 99.80% (baseline `DEMOLOGIC::Init` 96.00 residue unchanged).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none new.

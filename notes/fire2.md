@@ -152,3 +152,24 @@ points at it.
 
 - Changed source files: `FIRE2.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Style-rule audit (FIRE2)
+
+- Tree state: branch `main`, HEAD `5d6164e5`; unstaged batch S-4 edits (SM-10).
+- Scanner: `python tools\recon\style_rules_scan.py --module FIRE2 --include-exempt --json %TEMP%\opencode\style-audit-after-s4.json`
+- Summary: before candidate=1 (r6 1) -> after candidate=1 (r6 1); fixed 0, retained documented exception 1. Final global scan candidate 413; FIRE2 candidate 1.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5 | 0 | 0 | - | - |
+| 6 names | 1 | 1 | exception 1 | `FIRE2.h:14` `class FIRE2` is kept as the module/domain identity name; the reference binary has no class symbols/RTTI/debug names (only `Fire2` module identity and `CreateEntity` export), while project annotations/PDB use the reconstructed `FIRE2` decorated names (`annotations/FIRE2.cpp:33-40`, vtables `0x100060a0`/`0x100060f0`) |
+| 7-8 | 0 | 0 | - | - |
+
+- Retained exceptions (documented in 8.75): `FIRE2.h:14` class name `FIRE2` module/domain identity (project annotations/PDB identity).
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `FIRE2.h` unchanged and included only by FIRE2/Fire2 sources; only FIRE2 rebuilt. Canonical target/report name is `Fire2`.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --target Fire2 --skip-build parity `.text 0x45f2` bytes on both sides.
+  - reccmp --nolib: 16/16 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none.

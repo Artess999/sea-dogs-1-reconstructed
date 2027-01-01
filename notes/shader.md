@@ -226,3 +226,23 @@ Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **17/17*
 
 - Touched files: `SHADER.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+
+## Style-rule audit (SHADER)
+
+- Tree state: branch `main`, HEAD `5d6164e5`; unstaged batch S-4 edits (SM-09).
+- Scanner: `python tools\recon\style_rules_scan.py --module SHADER --include-exempt --json %TEMP%\opencode\style-audit-after-s4.json`
+- Summary: before candidate=1 (r8 1) -> after candidate=0; fixed 1, retained documented exceptions 0. Final global scan candidate 413; SHADER candidate 0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-7 | 0 | 0 | - | - |
+| 8 magic/capacity | 1 | 1 | fixed 1 | `SHADER.cpp:8` `SHADER_GAP_DWORD_COUNT 2`; `:11` `g_gap[...]` preserves the unreferenced 8-byte `.data` gap (`notes/shader.md:163-172`) |
+
+- Retained exceptions: none.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `SHADER.h` unchanged and included only by SHADER sources; only SHADER rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x4792` bytes on both sides.
+  - reccmp --nolib: 17/17 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none.

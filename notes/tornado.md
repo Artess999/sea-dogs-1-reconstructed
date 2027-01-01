@@ -280,3 +280,24 @@ module range `0x10001000..0x10001ff5`; the first unexplained span is
 
 - Changed source files: `PARTICLE.cpp`, `SMOKE.cpp`, `TORNADO.h`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Style-rule audit (Tornado)
+
+- Tree state: branch `main`, HEAD `5d6164e5`; unstaged batch S-4 edits (SM-09).
+- Scanner: `python tools\recon\style_rules_scan.py --module Tornado --include-exempt --json %TEMP%\opencode\style-audit-after-s4.json`
+- Summary: before candidate=1 (r6 1) -> after candidate=1 (r6 1); fixed 0, retained documented exception 1. Final global scan candidate 413; Tornado candidate 1.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5 | 0 | 0 | - | - |
+| 6 names | 1 | 1 | exception 1 | `TORNADO.h:71` `TORNADO_RING::u` ring texture U coordinate (`SMOKE.cpp:16,134`; `notes/tornado.md:106-109`; same class as 8.43) |
+| 7-8 | 0 | 0 | - | - |
+
+- Retained exceptions (documented in 8.70): `TORNADO.h:71` `TORNADO_RING::u` texture coordinate.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `TORNADO.h` unchanged and included only by Tornado sources; only Tornado rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x7002` bytes on both sides.
+  - reccmp --nolib: 27/27 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none.

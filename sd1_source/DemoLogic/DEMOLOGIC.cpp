@@ -322,7 +322,7 @@ dword DEMOLOGIC::Load(const char *name)
 
         file.close();
 
-        (void)m_api->GetEntity(m_api->FindEntityByName("touch", 0));
+        m_api->GetEntity(m_api->FindEntityByName("touch", 0));
 
         for (int round = 0; round < 40; round++)
         {

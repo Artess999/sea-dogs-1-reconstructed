@@ -295,3 +295,24 @@ ICF folded survivor names shifted with the new library members; catalogue marker
 
 - Changed source files: `SEA_SECTOR.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Style-rule audit (sea_sector)
+
+- Tree state: branch `main`, HEAD `5d6164e5`; unstaged batch S-4 edits (SM-07).
+- Scanner: `python tools\recon\style_rules_scan.py --module sea_sector --include-exempt --json %TEMP%\opencode\style-audit-after-s4.json`
+- Summary: before candidate=2 (r6 2) -> after candidate=2 (r6 2); fixed 0, retained documented exceptions 2. Final global scan candidate 413; sea_sector candidate 2.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5 | 0 | 0 | - | - |
+| 6 names | 2 | 2 | exception 2 | `SEA_SECTOR.h:18` / `SEA_SECTOR.cpp:121` virtual slot 2 `?f2@SEA_SECTOR@@UAEKK@Z` (`reccmp/annotations/sea_sector.cpp:27-28`, vtable `0x100080dc`) |
+| 7-8 | 0 | 0 | - | - |
+
+- Retained exceptions (documented in 8.58): `SEA_SECTOR.h:18`, `SEA_SECTOR.cpp:121` `f2` virtual slot placeholder.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `SEA_SECTOR.h` unchanged and included only by sea_sector sources; only sea_sector rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x67b4` bytes on both sides.
+  - reccmp --nolib: 14/14 implemented, Accuracy/Progress 99.72% (baseline `SEA_SECTOR::Init` 96.03 residue unchanged).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none new.

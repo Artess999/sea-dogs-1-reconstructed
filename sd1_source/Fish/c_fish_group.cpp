@@ -19,7 +19,7 @@ FISH_GROUP::~FISH_GROUP()
 
 void FISH_GROUP::Add(FISH_UNIT *unit)
 {
-    if (m_count < 1)
+    if (m_count < FISH_GROUP_UNIT_CAPACITY)
         m_units[m_count++] = unit;
 }
 

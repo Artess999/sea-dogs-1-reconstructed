@@ -198,3 +198,24 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 
 - Changed source files: `b_idf.cpp`, `d_main.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Style-rule audit (SKIP_TIME)
+
+- Tree state: branch `main`, HEAD `5d6164e5`; unstaged batch S-4 edits (SM-07).
+- Scanner: `python tools\recon\style_rules_scan.py --module SKIP_TIME --include-exempt --json %TEMP%\opencode\style-audit-after-s4.json`
+- Summary: before candidate=2 (r6 2) -> after candidate=0; fixed 2, retained documented exceptions 0. Final global scan candidate 413; SKIP_TIME candidate 0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5 | 0 | 0 | - | - |
+| 6 names | 2 | 2 | fixed 2 | `d_main.cpp:38,43,46` `InitFace` parameters `u`/`v` -> `texU`/`texV` for `TEXTURED_SPRITE_FACE` fields; `x`/`y` stay conventional coordinates |
+| 7-8 | 0 | 0 | - | - |
+
+- Retained exceptions: none.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `SKIP_TIME.h` unchanged and included only by SKIP_TIME sources; only SKIP_TIME rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x8c74` bytes on both sides.
+  - reccmp --nolib: 37/37 implemented, Accuracy/Progress 99.99% (baseline `SKIP_TIME::SelectBehavior8` 99.76 residue unchanged).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none new.

@@ -61,7 +61,7 @@ long MAKE_LIGHT::ProcessMessage(LPBYTE pData)
             if (group->m_flags & 0x40)
                 continue;
 
-            memcpy(frameName, group->m_name, 3);
+            memcpy(frameName, group->m_name, sizeof("lm"));
             frameName[2] = 0;
 
             if (strcmp(frameName, "lm") == 0)

@@ -348,3 +348,23 @@ The remaining `Execute` and `Draw` differences are compiler mechanics, and
 - Changed source files: `WS_SLIDER.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 - I6 UM-03/UM-WIDGET-CAP: `ProcessMessage(SET_TEXT)` (`0x100019c0`, `0x10001b75..`) keeps `char text[0x100]` with `memset(text,0,0x104)` and `0x103` cap; reference verified; preserved and recorded as original stack overflow bug #56 in `docs/original-engine-bugs.md`. PROBE/pm.cpp is absent from the tree/105 targets.
+
+## Style-rule audit (WS_SLIDER)
+
+- Tree state: branch `main`, HEAD `5d6164e5`; unstaged batch S-4 edits (SM-08).
+- Scanner: `python tools\recon\style_rules_scan.py --module WS_SLIDER --include-exempt --json %TEMP%\opencode\style-audit-after-s4.json`
+- Summary: before candidate=1 (r8 1) -> after candidate=1 (r8 1); fixed 0, retained documented exception 1. Final global scan candidate 413; WS_SLIDER candidate 1.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-7 | 0 | 0 | - | - |
+| 8 magic/capacity | 1 | 1 | exception 1 | `WS_SLIDER.cpp:343` `memset(text, 0, 0x104)` original-engine bug #56 (`docs/original-engine-bugs.md`; `100019C0.asm` `0x10001b75..`; `notes/ws_slider.md:123-125,350`) |
+
+- Retained exceptions (documented in 8.67): `WS_SLIDER.cpp:343` preserved original-engine bug #56.
+- Original-engine bug references: #56 preserved verbatim; GOG patches: none.
+- Cross-module checks: `WS_SLIDER.h` unchanged and included only by WS_SLIDER sources; only WS_SLIDER rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x5712` bytes on both sides.
+  - reccmp --nolib: 19/19 implemented, Accuracy/Progress 99.31% (baseline `Draw` 98.33, `Execute` 88.57, `ProcessMessage` raw 98.98 effective match residues unchanged).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none new.

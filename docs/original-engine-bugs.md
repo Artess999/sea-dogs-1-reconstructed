@@ -1014,7 +1014,8 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 
 ### 56. `WS_PROGRESS`/`WS_SLIDER` `ProcessMessage(SET_TEXT)` stack buffer overflow (`WS_PROGRESS` 0x100016A0, `WS_SLIDER` 0x100019C0)
 
-- Source: `sd1_source/WS_PROGRESS/WS_PROGRESS.cpp` (`char text[0x100]`,
+- Source: `sd1_source/WS_PROGRESS/WS_PROGRESS.cpp` (`char text[WS_PROGRESS_TEXT_CAPACITY]`
+  where `WS_PROGRESS_TEXT_CAPACITY` is 256 == `0x100`,
   `if (textLength >= 0x104) textLength = 0x103; memset(text, 0, 0x104);
   memcpy(text, cursor.PeekText(), textLength);`) and the same pattern in
   `sd1_source/WS_SLIDER/WS_SLIDER.cpp`.

@@ -13,6 +13,8 @@
 #include "service.h"
 #include "alphablender_item.h"
 
+#define ALPHABLENDER_PLANE_COEFFICIENT_COUNT 4
+
 struct ALPHABLENDER_QUERY
 {
     dword m_size;
@@ -88,7 +90,7 @@ public:
     GAME_MATRIX *m_cachedA;
     GAME_MATRIX *m_cachedB;
     GAME_MATRIX m_cached;
-    float m_plane[4];
+    float m_plane[ALPHABLENDER_PLANE_COEFFICIENT_COUNT];
 };
 
 class AlphaBlender : public GAME_ENTITY

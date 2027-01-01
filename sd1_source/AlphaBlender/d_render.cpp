@@ -127,15 +127,16 @@ void ALPHABLENDER_RENDER_MANAGER::AddRecord(ALPHABLENDER_RECORD *record)
         }
     }
 
-    float v0[3];
-    memcpy(v0, &record->m_vertex[0], sizeof(v0));
-    v0[0] += record->m_vertex[1].x;
-    v0[1] += record->m_vertex[1].y;
-    v0[0] += record->m_vertex[2].x;
-    v0[1] += record->m_vertex[2].y;
-    v0[0] *= (1.0f / 3.0f);
-    v0[1] *= (1.0f / 3.0f);
-    m_entries[m_count].m_key = (m_transform[2] + m_transform[1]) * v0[1] + v0[0] * m_transform[0] + m_transform[3];
+    float centroid[3];
+    memcpy(centroid, &record->m_vertex[0], sizeof(centroid));
+    centroid[0] += record->m_vertex[1].x;
+    centroid[1] += record->m_vertex[1].y;
+    centroid[0] += record->m_vertex[2].x;
+    centroid[1] += record->m_vertex[2].y;
+    centroid[0] *= (1.0f / 3.0f);
+    centroid[1] *= (1.0f / 3.0f);
+    m_entries[m_count].m_key =
+        (m_transform[2] + m_transform[1]) * centroid[1] + centroid[0] * m_transform[0] + m_transform[3];
     m_entries[m_count].m_record = record;
     m_count++;
 }

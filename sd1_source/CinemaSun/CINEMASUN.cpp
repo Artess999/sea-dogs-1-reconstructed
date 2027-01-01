@@ -111,7 +111,7 @@ long CINEMASUN::ProcessMessage(LPBYTE pData)
 
         case MSG_ENGINE_SET_DATA:
             head.id -= sizeof(dword);
-            payload += 1;
+            ++payload;
             if (head.id == sizeof(CINEMASUN_COMPACT_STATE))
             {
                 CINEMASUN_COMPACT_STATE *state = (CINEMASUN_COMPACT_STATE *)payload;

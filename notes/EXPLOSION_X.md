@@ -263,3 +263,23 @@ reference `jl` branch, the `this`/index `ebx`/`esi` callee-saved roles, the
 
 - Touched files: `f_registry.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+
+## Style-rule audit (EXPLOSION_X)
+
+- Tree state: branch `main`, HEAD `5d6164e5`; unstaged batch S-4 edits (SM-10).
+- Scanner: `python tools\recon\style_rules_scan.py --module EXPLOSION_X --include-exempt --json %TEMP%\opencode\style-audit-after-s4.json`
+- Summary: before candidate=1 (r8 1) -> after candidate=0; fixed 1, retained documented exceptions 0. Final global scan candidate 413; EXPLOSION_X candidate 0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-7 | 0 | 0 | - | - |
+| 8 magic/capacity | 1 | 1 | fixed 1 | `EXPLOSION_X.h:14` `EXPLOSION_X_SPARK_AXIS_COUNT 3`; `:63` union `dword out[...]` matching the 3-float angle view; `g_spark.cpp:97` uses `out` |
+
+- Retained exceptions: none.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `EXPLOSION_X.h` changed, included only by EXPLOSION_X sources; only EXPLOSION_X rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x5682` bytes on both sides.
+  - reccmp --nolib: 46/46 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 7/7 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none.

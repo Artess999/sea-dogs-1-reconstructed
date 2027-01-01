@@ -17,7 +17,7 @@ void BLOOD_ITEM::Spawn(float *matrix, float *scale, GeometryGroup *group)
 {
     float *matrixPtr = matrix;
     float *scalePtr = scale;
-    float position[3] = {
+    float position[BLOOD_TRAIL_AXIS_COUNT] = {
         matrixPtr[4] * scalePtr[1] + scalePtr[2] * matrixPtr[8] + matrixPtr[0] * scalePtr[0] + matrixPtr[12],
         matrixPtr[1] * scalePtr[0] + matrixPtr[5] * scalePtr[1] + scalePtr[2] * matrixPtr[9] + matrixPtr[13],
         matrixPtr[2] * scalePtr[0] + matrixPtr[6] * scalePtr[1] + scalePtr[2] * matrixPtr[10] + matrixPtr[14],
@@ -27,7 +27,7 @@ void BLOOD_ITEM::Spawn(float *matrix, float *scale, GeometryGroup *group)
     {
         m_vertex[vertexIndex].unk_00 = 0;
         float *vertexPos = &m_vertex[vertexIndex].x;
-        for (int axis = 0; axis < 3; ++axis)
+        for (int axis = 0; axis < BLOOD_TRAIL_AXIS_COUNT; ++axis)
             vertexPos[axis] = position[axis];
         m_vertex[vertexIndex].m_size = 0.005f;
         m_vertex[vertexIndex].m_rotation = 0;

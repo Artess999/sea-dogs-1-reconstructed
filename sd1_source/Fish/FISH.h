@@ -15,6 +15,7 @@
 #include "service.h"
 
 #define FISH_GROUP_CAPACITY 16
+#define FISH_GROUP_UNIT_CAPACITY 1
 #define FISH_UNIT_CAPACITY 16
 class FISH_UNIT
 {
@@ -51,7 +52,7 @@ public:
     void Update(float x, float z, float delta);
 
     int m_count;
-    FISH_UNIT *m_units[1];
+    FISH_UNIT *m_units[FISH_GROUP_UNIT_CAPACITY];
     float m_x;
     float m_y;
     float m_z;

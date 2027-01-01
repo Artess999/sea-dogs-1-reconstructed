@@ -198,3 +198,23 @@ real starts; the six `LIBRARY` markers map the CRT bodies the diff calls.
 - Changed source files: `BASE.cpp`, `Make_Light.cpp`, `Make_Light.h`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 - I6 UM-06: `MAKE_LIGHT::ProcessMessage` (`0x100012b0`, `0x10001358..0x10001373`) copies 3 bytes from `group->m_name` then stores 0 to `frameName[2]`; verified reference dead third-byte copy (still compares `"lm"` and reads `group->m_name[2]` separately); preserved as reference-boundary artifact (no UB; 4-byte `m_name` is readable).
+
+## Style-rule audit (Make_Light)
+
+- Tree state: branch `main`, HEAD `5d6164e5`; unstaged batch S-4 edits (SM-09).
+- Scanner: `python tools\recon\style_rules_scan.py --module Make_Light --include-exempt --json %TEMP%\opencode\style-audit-after-s4.json`
+- Summary: before candidate=1 (r8 1) -> after candidate=0; fixed 1, retained documented exceptions 0. Final global scan candidate 413; Make_Light candidate 0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-7 | 0 | 0 | - | - |
+| 8 magic/capacity | 1 | 1 | fixed 1 | `Make_Light.cpp:64` `memcpy(frameName, group->m_name, sizeof("lm"))` preserves the reference 3-byte copy and dead third byte (`notes/make_light.md:156,200`); no new bug (within 4-byte `m_name`) |
+
+- Retained exceptions: none.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `Make_Light.h` unchanged and included only by Make_Light sources; only Make_Light rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x4592` bytes on both sides.
+  - reccmp --nolib: 15/15 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none.

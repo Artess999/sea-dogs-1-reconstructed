@@ -274,3 +274,26 @@ reference `.data` literal placement and `Init`'s exact constant/order. Baseline
 
 - Changed source files: `CINEMASUN.cpp`, `CINEMASUN.h`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Style-rule audit (CinemaSun)
+
+- Tree state: branch `main`, HEAD `5d6164e5`; unstaged batch S-4 edits (SM-08).
+- Scanner: `python tools\recon\style_rules_scan.py --module CinemaSun --include-exempt --json %TEMP%\opencode\style-audit-after-s4.json`
+- Summary: before candidate=2 (r7 1, r2 1) -> after candidate=1 (r2 1); fixed 1, retained documented exception 1. Final global scan candidate 413; CinemaSun candidate 1.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 | 0 | 0 | - | - |
+| 2 dummy/volatile | 1 | 1 | exception 1 | `CINEMASUN.cpp:281` `char discardChar` is the real one-byte `ReadFile` buffer in the line-discard loop (`:390-391`); section 7 `dummy_name` false positive |
+| 3-6 | 0 | 0 | - | - |
+| 7 byte-walking | 1 | 1 | fixed 1 | `CINEMASUN.cpp:114` `payload += 1` -> typed `++payload;` (reference `10001160.asm` `0x10001202 add edx, 4`) |
+| 8 | 0 | 0 | - | - |
+
+- Retained exceptions (documented in 8.64): `CINEMASUN.cpp:281` meaningful `discardChar` local.
+- Original-engine bug references: none new (existing #106/#107 preserved); GOG patches: none.
+- Cross-module checks: `CINEMASUN.h` unchanged and included only by CinemaSun sources; only CinemaSun rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x5fe6` bytes on both sides.
+  - reccmp --nolib: 17/17 implemented, Accuracy/Progress 99.84% (baseline `CINEMASUN::Apply` 97.36 residue unchanged).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none new.

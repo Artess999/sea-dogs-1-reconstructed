@@ -129,3 +129,24 @@ None. All 10 module rows match at raw 100.00%.
   **real** declaration line (`long g_texture;`, not a commented one) is what
   makes the two global references compare; without it the row reports the
   reference operand as `<OFFSET1>` and `Init` stays at 0.9643.
+
+## Style-rule audit (Shadow)
+
+- Tree state: branch `main`, HEAD `5d6164e5`; unstaged batch S-4 edits (SM-09).
+- Scanner: `python tools\recon\style_rules_scan.py --module Shadow --include-exempt --json %TEMP%\opencode\style-audit-after-s4.json`
+- Summary: before candidate=1 (r6 1) -> after candidate=1 (r6 1); fixed 0, retained documented exception 1. Final global scan candidate 413; Shadow candidate 1.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5 | 0 | 0 | - | - |
+| 6 names | 1 | 1 | exception 1 | `Shadow.h:15` `SHADOW_FACE::u` conventional texture/quad-coordinate field in fixed 0x20-byte layout (`Shadow.cpp:93,102,111,120`; `notes/shadow.md:87-91,104-106`) |
+| 7-8 | 0 | 0 | - | - |
+
+- Retained exceptions (documented in 8.71): `Shadow.h:15` `SHADOW_FACE::u` conventional coordinate field.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `Shadow.h` unchanged and included only by Shadow sources; only Shadow rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x4552` bytes on both sides.
+  - reccmp --nolib: 10/10 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none.

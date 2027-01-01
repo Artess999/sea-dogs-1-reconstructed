@@ -8,6 +8,8 @@
 #include "service.h"
 
 #define WS_EDITSTRING_TEXT_CAPACITY 4096
+#define WS_EDITSTRING_SCREEN_SIZE_COMPONENT_COUNT 2
+#define WS_EDITSTRING_TEXT_WIDTH_PADDING 18
 
 class PLAYER;
 
@@ -68,7 +70,7 @@ public:
     long m_enabled;
     long unk_10CC;
     long m_ready;
-    long m_size[2];
+    long m_size[WS_EDITSTRING_SCREEN_SIZE_COMPONENT_COUNT];
     long unk_10DC;
     RECT_F m_rect;
     long unk_10F0;

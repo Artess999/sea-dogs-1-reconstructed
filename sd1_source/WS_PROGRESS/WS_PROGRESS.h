@@ -8,6 +8,8 @@
 #include "vapi.h"
 #include "service.h"
 
+#define WS_PROGRESS_TEXT_CAPACITY 256
+
 class PLAYER;
 
 class WS_PROGRESS : public Entity
@@ -51,7 +53,7 @@ public:
     VAPI *m_api;
     SERVICE *m_service;
     dword unk_8C;
-    char m_text[0x100];
+    char m_text[WS_PROGRESS_TEXT_CAPACITY];
     dword m_child;
     dword m_color;
     long m_direction;

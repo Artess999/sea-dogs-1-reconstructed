@@ -7,6 +7,7 @@
 #include "service.h"
 
 #define BLOOD_TRAIL_VERTEX_COUNT 32
+#define BLOOD_TRAIL_AXIS_COUNT 3
 
 class BLOOD_ITEM
 {
@@ -19,7 +20,7 @@ public:
 
     byte m_free;
     SPRITE_TRAIL_VERTEX m_vertex[BLOOD_TRAIL_VERTEX_COUNT];
-    float m_vel[BLOOD_TRAIL_VERTEX_COUNT][3];
+    float m_vel[BLOOD_TRAIL_VERTEX_COUNT][BLOOD_TRAIL_AXIS_COUNT];
 };
 
 #endif

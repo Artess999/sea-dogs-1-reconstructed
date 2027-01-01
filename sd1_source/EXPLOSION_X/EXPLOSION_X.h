@@ -11,6 +11,7 @@
 
 #define EXPLOSION_X_PARTICLE_COUNT 64
 #define EXPLOSION_X_TEXTURE_COUNT 5
+#define EXPLOSION_X_SPARK_AXIS_COUNT 3
 
 struct EXPLOSION_X_SPARK_STATE
 {
@@ -59,7 +60,7 @@ struct EXPLOSION_X_SPARK
             float angleZ;
         };
 
-        dword out[3];
+        dword out[EXPLOSION_X_SPARK_AXIS_COUNT];
     };
 
     VAPI *m_api;

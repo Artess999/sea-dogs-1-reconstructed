@@ -146,7 +146,7 @@ void WS_PROGRESS::Draw()
 
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
 
-    char text[0x100];
+    char text[WS_PROGRESS_TEXT_CAPACITY];
     strcpy(text, m_text);
 
     RECT_F captionRect = m_rect;
@@ -208,7 +208,7 @@ void WS_PROGRESS::SetText()
 
 long WS_PROGRESS::ProcessMessage(LPBYTE pData)
 {
-    char text[0x100];
+    char text[WS_PROGRESS_TEXT_CAPACITY];
 
     if (!pData)
         return -1;

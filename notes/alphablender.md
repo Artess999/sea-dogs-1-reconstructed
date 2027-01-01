@@ -300,3 +300,25 @@ The full `ALPHABLENDER_ITEM` declaration and its `GAME_MATRIX` /
 ## Batch I review fixes (2026-12-31)
 
 - `AlphaBlender/d_render.cpp`: the draw-item growth chunk is named `ALPHABLENDER_DRAW_ITEM_CHUNK = 128` (reference `0x10002433 add eax, 80h`; zeroing `0x100` dwords = 128 entries), replacing both the increment and zero-fill literals.
+
+## Style-rule audit (AlphaBlender)
+
+- Tree state: branch `main`, HEAD `5d6164e5`; unstaged batch S-4 edits (SM-08).
+- Scanner: `python tools\recon\style_rules_scan.py --module AlphaBlender --include-exempt --json %TEMP%\opencode\style-audit-after-s4.json`
+- Summary: before candidate=2 (r6 1, r8 1) -> after candidate=0; fixed 2, retained documented exceptions 0. Final global scan candidate 413; AlphaBlender candidate 0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5 | 0 | 0 | - | - |
+| 6 names | 1 | 1 | fixed 1 | `d_render.cpp:130-138` local `v0` -> `centroid` (three-vertex x/y average for sort key) |
+| 7 | 0 | 0 | - | - |
+| 8 magic/capacity | 1 | 1 | fixed 1 | `AlphaBlender.h:16` `ALPHABLENDER_PLANE_COEFFICIENT_COUNT 4`; `:93` `m_plane[...]` |
+
+- Retained exceptions: none.
+- Original-engine bug references: none new (existing #30/#59/#102-#104 preserved); GOG patches: none.
+- Cross-module checks: `AlphaBlender.h` changed, included only by AlphaBlender sources; only AlphaBlender rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x6012` bytes on both sides.
+  - reccmp --nolib: 37/37 implemented, Accuracy/Progress 99.43% (baseline `ProcessMessage` 97.77, `AddRecord` 85.98, `SortEntries` 95.28 residues unchanged).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none new.

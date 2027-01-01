@@ -35,15 +35,15 @@ static __inline double CalcAngle(float sourceX, float sourceY, float targetX, fl
     return angle;
 }
 
-static __inline void InitFace(TEXTURED_SPRITE_FACE *face, dword color, float x, float y, float u, float v, float tw,
-                              float th, dword back)
+static __inline void InitFace(TEXTURED_SPRITE_FACE *face, dword color, float x, float y, float texU, float texV,
+                              float tw, float th, dword back)
 {
     face->x = x;
     face->y = y;
-    face->u = u;
+    face->u = texU;
     face->tw = tw;
     face->th = th;
-    face->v = v;
+    face->v = texV;
     face->color = color;
     face->back = back;
 }

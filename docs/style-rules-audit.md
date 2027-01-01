@@ -3227,3 +3227,667 @@ drift in sea/WaterTrail; FORT 21/21 implemented, Accuracy/Progress 99.04%
 clean, EOL C/C++ CRLF and docs/notes LF; final scan
 `%TEMP%\opencode\style-audit-after-s3.json` (FORT candidate 0; total
 candidate 432).
+
+### 8.58. sea_sector (SM-07)
+
+The SM-07 batch audited every sea_sector candidate from the fresh module scan
+(2 candidates: r6 2; before summary candidate=432). No candidates were fixed;
+2 remain as explicitly documented exceptions below. Fixed categories: none.
+
+Documented sea_sector exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Virtual slot placeholder names: `SEA_SECTOR.h:18` `virtual dword f2(dword delta);` and `SEA_SECTOR.cpp:121` `dword SEA_SECTOR::f2(dword delta)` | 6 | Virtual-slot PDB/catalogue/vtable identity `?f2@SEA_SECTOR@@UAEKK@Z` (`reccmp/annotations/sea_sector.cpp:27-28`, `SEA_SECTOR` vtable `0x100080dc` slot 2, annotation lines 145-146); same documented class as 8.1/8.55. Renaming breaks catalogue/PDB/vtable matching. |
+
+No source changes were needed; `SEA_SECTOR.h` was not changed and is included
+only by sea_sector sources across `sd1_source/` (excluding BUILD/TOOLCHAIN);
+only sea_sector was rebuilt and remeasured. No new original-engine bug was
+identified, no source comments were added and scanner/tests were not changed.
+Verification: sea_sector accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target sea_sector --skip-build` parity `.text 0x67b4`
+bytes on both sides; `update_html.py --include-exact` regenerated the
+sea_sector HTML/JSON pair and `index.html`; all 210 canonical target JSON
+reports retain identical rows/names/matching/recomp/diffs apart from the
+pre-existing S-1 baseline drift in sea/WaterTrail; sea_sector 14/14
+implemented, Accuracy/Progress 99.72% (1 pre-existing open row unchanged),
+overall 4632/4632, 99.361729%; sea_sector `datacmp` 0 issues, `verexp` empty,
+`reccmp-vtable` 2/2 100%, `annotations_lint --strict` clean, pytest 177
+passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s4.json` (sea_sector candidate 2, documented
+above; total candidate 413).
+
+### 8.59. WS_PROGRESS (SM-07)
+
+The SM-07 batch audited every WS_PROGRESS candidate from the fresh module scan
+(2 candidates: r8 2; before summary candidate=432). 1 candidate was fixed and
+1 remains as an explicitly documented exception below. Fixed categories:
+rule 8 1.
+
+Rule 8 fix: `WS_PROGRESS.h:11` adds the decimal capacity constant
+`WS_PROGRESS_TEXT_CAPACITY 256`; `WS_PROGRESS.h:56` uses it for `m_text` and
+`WS_PROGRESS.cpp:149,211` use it for the two local caption buffers (same
+layout/stack frames; reference `100016A0.asm`, `10001360.asm`, `100015F0.asm`
+unchanged).
+
+Documented WS_PROGRESS exception (exact line):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Preserved original-engine bug: `WS_PROGRESS.cpp:270` `memset(text, 0, 0x104);` in `ProcessMessage(SET_TEXT)` | 8 | Reference `ref/rea/ida/WS_PROGRESS/asm/100016A0.asm` `0x100018b1..0x100018dc` (`cmp edx,104h`; `mov edx,103h`; `mov ecx,41h`; `rep stosd` = 0x104 bytes) clears 4 bytes past the 0x100-byte local buffer; this is original-engine bug #56 (`docs/original-engine-bugs.md`; `notes/ws_progress.md:84-87,147`), preserved verbatim to match `ref/`. |
+
+`WS_PROGRESS.h` is included only by WS_PROGRESS sources across `sd1_source/`
+(excluding BUILD/TOOLCHAIN); only WS_PROGRESS was rebuilt and remeasured. No
+new original-engine bug was identified, no source comments were added and
+scanner/tests were not changed. Verification: WS_PROGRESS accepted+analysis
+rebuilt with `pwsh 7`; `build_debug_vc6.py --target WS_PROGRESS --skip-build`
+parity `.text 0x5302` bytes on both sides; `update_html.py --include-exact`
+regenerated the WS_PROGRESS HTML/JSON pair and `index.html`; all 210 canonical
+target JSON reports retain identical rows/names/matching/recomp/diffs apart
+from the pre-existing S-1 baseline drift in sea/WaterTrail; WS_PROGRESS 16/16
+implemented, Accuracy/Progress 100.00% (all rows exact), overall 4632/4632,
+99.361729%; WS_PROGRESS `datacmp` 3 variables / 0 issues, `verexp` empty,
+`reccmp-vtable` 2/2 100%, `annotations_lint --strict` clean, pytest 177
+passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s4.json` (WS_PROGRESS candidate 1,
+documented above; total candidate 413).
+
+### 8.60. WS_EDITSTRING (SM-07)
+
+The SM-07 batch audited every WS_EDITSTRING candidate from the fresh module
+scan (2 candidates: r8 2; before summary candidate=432). All 2 candidates were
+fixed; no candidate exceptions remain. Fixed categories: rule 8 2.
+
+Rule 8 fixes: `WS_EDITSTRING.h:11` adds
+`WS_EDITSTRING_SCREEN_SIZE_COMPONENT_COUNT 2` and `:12` adds
+`WS_EDITSTRING_TEXT_WIDTH_PADDING 18`; `WS_EDITSTRING.h:73` uses the component
+count for `m_size` (screen width/height pair from `GetScreenSize`; same
+convention as 8.49); `WS_EDITSTRING.cpp:170` uses the width padding in
+`Layout` for the measured text right edge (reference
+`ref/rea/ida/WS_EDITSTRING/asm/100015A0.asm` `0x10001655 add eax, 12h`; same
+immediate and row).
+
+No new original-engine bug was identified. `WS_EDITSTRING.h` is included only
+by WS_EDITSTRING sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); only
+WS_EDITSTRING was rebuilt and remeasured. No source comments were added and
+scanner/tests were not changed. Verification: WS_EDITSTRING accepted+analysis
+rebuilt with `pwsh 7`; `build_debug_vc6.py --target WS_EDITSTRING --skip-build`
+parity `.text 0x59d2` bytes on both sides; `update_html.py --include-exact`
+regenerated the WS_EDITSTRING HTML/JSON pair and `index.html`; all 210
+canonical target JSON reports retain identical rows/names/matching/recomp/diffs
+apart from the pre-existing S-1 baseline drift in sea/WaterTrail;
+WS_EDITSTRING 18/18 implemented, Accuracy/Progress 99.91% (1 pre-existing open
+row unchanged), overall 4632/4632, 99.361729%; WS_EDITSTRING `datacmp` 2
+variables / 0 issues, `verexp` empty, `reccmp-vtable` 2/2 100%,
+`annotations_lint --strict` clean, pytest 177 passed, `git diff --check` clean,
+EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s4.json` (WS_EDITSTRING candidate 0; total
+candidate 413).
+
+### 8.61. SKIP_TIME (SM-07)
+
+The SM-07 batch audited every SKIP_TIME candidate from the fresh module scan
+(2 candidates: r6 2; before summary candidate=432). All 2 candidates were
+fixed; no candidate exceptions remain. Fixed categories: rule 6 2.
+
+Rule 6 fix: `SKIP_TIME/d_main.cpp:38` renames the static `__inline InitFace`
+parameters `u`/`v` to `texU`/`texV` (the `TEXTURED_SPRITE_FACE` fields written
+at `:43,45,46`); `x`/`y` remain conventional screen coordinates (already
+`likely_exempt`). Callers `d_main.cpp:89-93` stay positional and `InitFace` is
+inlined with unchanged codegen.
+
+No new constants were needed; `SKIP_TIME.h` was not changed and is included
+only by SKIP_TIME sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); only
+SKIP_TIME was rebuilt and remeasured. No new original-engine bug was
+identified, no source comments were added and scanner/tests were not changed.
+Verification: SKIP_TIME accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target SKIP_TIME --skip-build` parity `.text 0x8c74`
+bytes on both sides; `update_html.py --include-exact` regenerated the SKIP_TIME
+HTML/JSON pair and `index.html`; all 210 canonical target JSON reports retain
+identical rows/names/matching/recomp/diffs apart from the pre-existing S-1
+baseline drift in sea/WaterTrail; SKIP_TIME 37/37 implemented,
+Accuracy/Progress 99.99% (1 pre-existing open row unchanged), overall
+4632/4632, 99.361729%; SKIP_TIME `datacmp` 9 variables / 0 issues, `verexp`
+empty, `reccmp-vtable` 3/3 100%, `annotations_lint --strict` clean, pytest 177
+passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s4.json` (SKIP_TIME candidate 0; total
+candidate 413).
+
+### 8.62. Rain (SM-07)
+
+The SM-07 batch audited every Rain candidate from the fresh module scan
+(2 candidates: r6 2; before summary candidate=432). No candidates were fixed;
+2 remain as an explicitly documented exception below. Fixed categories: none.
+
+Documented Rain exception (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Conventional texture coordinates: `RAIN.h:36-37` `RAIN_VERTEX::u/v` | 6 | D3D texture coordinates in the fixed 0x28-byte `RAIN_VERTEX` layout written by `DrawDrops`/`DrawSplashes` (`notes/rain.md:115-120,152-155`); same documented class as 8.1/8.53/8.56. Layout/type preserved. |
+
+No source changes were needed; `RAIN.h` was not changed and is included only by
+Rain sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); only Rain was
+rebuilt and remeasured. No new original-engine bug was identified, no source
+comments were added and scanner/tests were not changed. Verification: Rain
+accepted+analysis rebuilt with `pwsh 7`; `build_debug_vc6.py --target Rain
+--skip-build` parity `.text 0x5382` bytes on both sides;
+`update_html.py --include-exact` regenerated the Rain HTML/JSON pair and
+`index.html`; all 210 canonical target JSON reports retain identical
+rows/names/matching/recomp/diffs apart from the pre-existing S-1 baseline drift
+in sea/WaterTrail; Rain 18/18 implemented, Accuracy/Progress 100.00% (all rows
+exact), overall 4632/4632, 99.361729%; Rain `datacmp` 1 variable / 0 issues,
+`verexp` empty, `reccmp-vtable` 3/3 100%, `annotations_lint --strict` clean,
+pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF;
+final scan `%TEMP%\opencode\style-audit-after-s4.json` (Rain candidate 2,
+documented above; total candidate 413).
+
+### 8.63. DemoLogic (SM-07)
+
+The SM-07 batch audited every DemoLogic candidate from the fresh module scan
+(2 candidates: r2 1, r6 1; before summary candidate=432). 1 candidate was fixed
+and 1 remains as an explicitly documented exception below. Fixed categories:
+rule 2 1.
+
+Rule 2 fix: `DemoLogic/DEMOLOGIC.cpp:325` removes the artificial `(void)` cast
+from the real touch-resolution side-effect call (`m_api->GetEntity(
+m_api->FindEntityByName("touch", 0));`, `notes/demologic.md:258-260`); the
+statement, call and codegen are unchanged.
+
+Documented DemoLogic exception (exact line):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Virtual slot placeholder name: `DEMOLOGIC.h:46` `virtual dword f2(dword delta)` (inline `return 1;`) | 6 | Virtual-slot PDB/catalogue/vtable identity `?f2@DEMOLOGIC@@UAEKK@Z` (`reccmp/annotations/DemoLogic.cpp:12-15`; `DEMOLOGIC` vtable `0x100090e4`, annotation lines 159-160); same documented class as 8.1/8.39/8.55. |
+
+No new constants were needed; `DEMOLOGIC.h` was not changed and is included
+only by DemoLogic sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); only
+DemoLogic was rebuilt and remeasured. No new
+original-engine bug was identified, no source comments were added and
+scanner/tests were not changed. Verification: DemoLogic accepted+analysis
+rebuilt with `pwsh 7`; `build_debug_vc6.py --target DemoLogic --skip-build`
+parity `.text 0x7be6` bytes on both sides; `update_html.py --include-exact`
+regenerated the DemoLogic HTML/JSON pair and `index.html`; all 210 canonical
+target JSON reports retain identical rows/names/matching/recomp/diffs apart
+from the pre-existing S-1 baseline drift in sea/WaterTrail; DemoLogic 20/20
+implemented, Accuracy/Progress 99.80% (1 pre-existing open row unchanged),
+overall 4632/4632, 99.361729%; DemoLogic `datacmp` 2 variables / 0 issues,
+`verexp` empty, `reccmp-vtable` 4/4 100%, `annotations_lint --strict` clean,
+pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF;
+final scan `%TEMP%\opencode\style-audit-after-s4.json` (DemoLogic candidate 1,
+documented above; total candidate 413).
+
+### 8.64. CinemaSun (SM-08)
+
+The SM-08 batch audited every CinemaSun candidate from the fresh module scan
+(2 candidates: r7 1, r2 1; before summary candidate=432). 1 candidate was fixed
+and 1 remains as an explicitly documented exception below. Fixed categories:
+rule 7 1.
+
+Rule 7 fix: `CinemaSun/CINEMASUN.cpp:114` replaces `payload += 1;` with the
+typed `dword *` pointer advance `++payload;` (steps from `MESSAGE::reserved` to
+the message body; reference `ref/rea/ida/CinemaSun/asm/10001160.asm`
+`0x10001202 add edx, 4`, same instruction; no byte arithmetic).
+
+Documented CinemaSun exception (exact line):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Meaningful local buffer name: `CINEMASUN.cpp:281` `char discardChar;` | 2 | Not a dummy: the local is the one-byte `ReadFile` buffer in the line-discard loop (`CINEMASUN.cpp:390-391` uses `&discardChar`, `sizeof(discardChar)` and compares `discardChar != '\n'`; `notes/cinemasun.md:230`); section 7 lists `discardChar` as a `dummy_name` false positive. |
+
+No new constants were needed; `CINEMASUN.h` was not changed and is included
+only by CinemaSun sources across `sd1_source/` (excluding BUILD/TOOLCHAIN);
+only CinemaSun was rebuilt and remeasured. No new original-engine bug was
+identified, no source comments were added and scanner/tests were not changed.
+Verification: CinemaSun accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target CinemaSun --skip-build` parity `.text 0x5fe6`
+bytes on both sides; `update_html.py --include-exact` regenerated the
+CinemaSun HTML/JSON pair and `index.html`; all 210 canonical target JSON
+reports retain identical rows/names/matching/recomp/diffs apart from the
+pre-existing S-1 baseline drift in sea/WaterTrail; CinemaSun 17/17
+implemented, Accuracy/Progress 99.84% (1 pre-existing open row unchanged),
+overall 4632/4632, 99.361729%; CinemaSun `datacmp` 3 variables / 0 issues,
+`verexp` empty, `reccmp-vtable` 2/2 100%, `annotations_lint --strict` clean,
+pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF;
+final scan `%TEMP%\opencode\style-audit-after-s4.json` (CinemaSun candidate 1,
+documented above; total candidate 413).
+
+### 8.65. Blood (SM-08)
+
+The SM-08 batch audited every Blood candidate from the fresh module scan
+(2 candidates: r8 2; before summary candidate=432). All 2 candidates were fixed;
+no candidate exceptions remain. Fixed categories: rule 8 2.
+
+Rule 8 fixes: `Blood/BLOOD_ITEM.h:10` adds `BLOOD_TRAIL_AXIS_COUNT 3`;
+`:23` declares `m_vel[BLOOD_TRAIL_VERTEX_COUNT][BLOOD_TRAIL_AXIS_COUNT]`;
+`BLOOD_ITEM.cpp:20` uses it for the local `position` array and `:30` for the
+`axis < BLOOD_TRAIL_AXIS_COUNT` copy loop (3D position/velocity components;
+layout preserved).
+
+No new constants beyond the named axis count were needed; `BLOOD_ITEM.h` is
+included only by Blood sources across `sd1_source/` (excluding
+BUILD/TOOLCHAIN); only Blood was rebuilt and remeasured. No new original-engine
+bug was identified (existing #33/#52 preserved), no source comments were added
+and scanner/tests were not changed. Verification: Blood accepted+analysis
+rebuilt with `pwsh 7`; `build_debug_vc6.py --target Blood --skip-build` parity
+`.text 0x4e22` bytes on both sides; `update_html.py --include-exact` regenerated
+the Blood HTML/JSON pair and `index.html`; all 210 canonical target JSON reports
+retain identical rows/names/matching/recomp/diffs apart from the pre-existing
+S-1 baseline drift in sea/WaterTrail; Blood 19/19 implemented, Accuracy/Progress
+99.13% (2 pre-existing open rows unchanged), overall 4632/4632, 99.361729%;
+Blood `datacmp` 1 variable / 0 issues, `verexp` empty, `reccmp-vtable` 3/3
+100%, `annotations_lint --strict` clean, pytest 177 passed, `git diff --check`
+clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s4.json` (Blood candidate 0; total candidate
+413).
+
+### 8.66. AlphaBlender (SM-08)
+
+The SM-08 batch audited every AlphaBlender candidate from the fresh module scan
+(2 candidates: r6 1, r8 1; before summary candidate=432). All 2 candidates were
+fixed; no candidate exceptions remain. Fixed categories: rule 6 1, rule 8 1.
+
+Rule 8 fix: `AlphaBlender/AlphaBlender.h:16` adds
+`ALPHABLENDER_PLANE_COEFFICIENT_COUNT 4`; `:93` uses it for
+`ALPHABLENDER_RENDER_MANAGER::m_plane` (plane equation x/y/z/d coefficients
+written at `b_alphablender.cpp:178-183`; layout preserved). Rule 6 fix:
+`AlphaBlender/d_render.cpp:130-138` renames the local `v0` to `centroid` (the
+average x/y of the three record vertices used for the sort key; same codegen).
+
+`AlphaBlender.h` is included only by AlphaBlender sources across `sd1_source/`
+(excluding BUILD/TOOLCHAIN); only AlphaBlender was rebuilt and remeasured. No
+new original-engine bug was identified (existing #30/#59/#102-#104 preserved),
+no source comments were added and scanner/tests were not changed. Verification:
+AlphaBlender accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target AlphaBlender --skip-build` parity `.text 0x6012`
+bytes on both sides; `update_html.py --include-exact` regenerated the
+AlphaBlender HTML/JSON pair and `index.html`; all 210 canonical target JSON
+reports retain identical rows/names/matching/recomp/diffs apart from the
+pre-existing S-1 baseline drift in sea/WaterTrail; AlphaBlender 37/37
+implemented, Accuracy/Progress 99.43% (3 pre-existing open rows unchanged),
+overall 4632/4632, 99.361729%; AlphaBlender `datacmp` 1 variable / 0 issues,
+`verexp` empty, `reccmp-vtable` 4/4 100%, `annotations_lint --strict` clean,
+pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF;
+final scan `%TEMP%\opencode\style-audit-after-s4.json` (AlphaBlender candidate
+0; total candidate 413).
+
+### 8.67. WS_SLIDER (SM-08)
+
+The SM-08 batch audited every WS_SLIDER candidate from the fresh module scan
+(1 candidate: r8 1; before summary candidate=432). No candidates were fixed;
+1 remains as an explicitly documented exception below. Fixed categories: none.
+
+Documented WS_SLIDER exception (exact line):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Preserved original-engine bug: `WS_SLIDER.cpp:343` `memset(text, 0, 0x104);` in `ProcessMessage(SET_TEXT)` | 8 | Reference `ref/rea/ida/WS_SLIDER/asm/100019C0.asm` `0x10001b75..0x10001ba5` (`cmp edx,104h`; clamp `103h`; `rep stosd`/`rep movsd`) clears 4 bytes past the 0x100-byte local buffer; original-engine bug #56 (`docs/original-engine-bugs.md`; `notes/ws_slider.md:123-125,350`), preserved verbatim to match `ref/`. |
+
+No source changes were needed; `WS_SLIDER.h` was not changed and is included
+only by WS_SLIDER sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); only
+WS_SLIDER was rebuilt and remeasured. No new original-engine bug was
+identified, no source comments were added and scanner/tests were not changed.
+Verification: WS_SLIDER accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target WS_SLIDER --skip-build` parity `.text 0x5712`
+bytes on both sides; `update_html.py --include-exact` regenerated the WS_SLIDER
+HTML/JSON pair and `index.html`; all 210 canonical target JSON reports retain
+identical rows/names/matching/recomp/diffs apart from the pre-existing S-1
+baseline drift in sea/WaterTrail; WS_SLIDER 19/19 implemented,
+Accuracy/Progress 99.31% (3 pre-existing open rows unchanged), overall
+4632/4632, 99.361729%; WS_SLIDER `datacmp` 2 variables / 0 issues, `verexp`
+empty, `reccmp-vtable` 2/2 100%, `annotations_lint --strict` clean, pytest 177
+passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s4.json` (WS_SLIDER candidate 1, documented
+above; total candidate 413).
+
+### 8.68. WS_HMENU (SM-08)
+
+The SM-08 batch audited every WS_HMENU candidate from the fresh module scan
+(1 candidate: r8 1; before summary candidate=432). The candidate was fixed; no
+candidate exceptions remain. Fixed categories: rule 8 1.
+
+Rule 8 fix: `WS_HMENU/WS_HMENU.h:14` adds
+`WS_HMENU_SCREEN_SIZE_COMPONENT_COUNT 2`; `:61` uses it for `m_size` (screen
+width/height pair from `GetScreenSize`; same convention as 8.49 and 8.60;
+layout preserved).
+
+No other constants were needed; `WS_HMENU.h` is included only by WS_HMENU
+sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); only WS_HMENU was
+rebuilt and remeasured. No new original-engine bug was identified, no source
+comments were added and scanner/tests were not changed. Verification: WS_HMENU
+accepted+analysis rebuilt with `pwsh 7`; `build_debug_vc6.py --target WS_HMENU
+--skip-build` parity `.text 0x5522` bytes on both sides;
+`update_html.py --include-exact` regenerated the WS_HMENU HTML/JSON pair and
+`index.html`; all 210 canonical target JSON reports retain identical
+rows/names/matching/recomp/diffs apart from the pre-existing S-1 baseline drift
+in sea/WaterTrail; WS_HMENU 15/15 implemented, Accuracy/Progress 100.00% (all
+rows exact), overall 4632/4632, 99.361729%; WS_HMENU `datacmp` 1 variable / 0
+issues, `verexp` empty, `reccmp-vtable` 2/2 100%, `annotations_lint --strict`
+clean, pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and
+docs/notes LF; final scan `%TEMP%\opencode\style-audit-after-s4.json` (WS_HMENU
+candidate 0; total candidate 413).
+
+### 8.69. WSPOPUP (SM-08)
+
+The SM-08 batch audited every WSPOPUP candidate from the fresh module scan
+(1 candidate: r8 1; before summary candidate=432). The candidate was resolved
+as a documented layout placeholder exception below; no candidate exceptions
+remain (the final scanner reports it as `likely_exempt`). Fixed categories:
+none.
+
+Rule 8 / layout placeholder fix: `WSPOPUP/WSPOPUP.h:55` renames the unused
+`byte m_tail[0xC04]` to `byte m_unk_tail[0xC04]`; the `WSPOPUP_FONT` layout
+ends with this unreferenced tail immediately before `m_count` at `+0x9FD68`
+(object `0x9FD6C`, `notes/wspopup.md:121-124`: 195 entries of `0xD0C` bytes at
+`+0x140`). The `unk_*` name records the layout placeholder per AGENTS rule 6;
+the fixed 0xC04 extent is preserved per rule 8 layout KEEP (same class as 8.2
+and `PLAYER_BLOCK::m_unk_02C` in 8.1).
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Layout placeholder tail: `WSPOPUP.h:55` `byte m_unk_tail[0xC04]` | 6, 8 | Unreferenced trailing layout bytes of `WSPOPUP_FONT` before `m_count` (`notes/wspopup.md:121-124`); `unk_*` placeholder allowed by AGENTS rule 6 and fixed extent preserved by layout KEEP; scanner now `likely_exempt` (`allowed_unk_placeholder`/`layout_placeholder_array`). |
+
+`WSPOPUP.h` is included only by WSPOPUP sources across `sd1_source/`
+(excluding BUILD/TOOLCHAIN); only WSPOPUP was rebuilt and remeasured. No new
+original-engine bug was identified, no source comments were added and
+scanner/tests were not changed. Verification: WSPOPUP accepted+analysis rebuilt
+with `pwsh 7`; `build_debug_vc6.py --target WSPOPUP --skip-build` parity
+`.text 0x8960` bytes on both sides; `update_html.py --include-exact` regenerated
+the WSPOPUP HTML/JSON pair and `index.html`; all 210 canonical target JSON
+reports retain identical rows/names/matching/recomp/diffs apart from the
+pre-existing S-1 baseline drift in sea/WaterTrail; WSPOPUP 39/39 implemented,
+Accuracy/Progress 100.00% (all rows exact), overall 4632/4632, 99.361729%;
+WSPOPUP `datacmp` 15 variables / 0 issues, `verexp` empty, `reccmp-vtable` 4/4
+100%, `annotations_lint --strict` clean, pytest 177 passed, `git diff --check`
+clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s4.json` (WSPOPUP candidate 0; total
+candidate 413).
+
+### 8.70. Tornado (SM-09)
+
+The SM-09 batch audited every Tornado candidate from the fresh module scan
+(1 candidate: r6 1; before summary candidate=432). No candidates were fixed;
+1 remains as an explicitly documented exception below. Fixed categories: none.
+
+Documented Tornado exception (exact line):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Conventional texture coordinate: `TORNADO.h:71` `TORNADO_RING::u` | 6 | Ring texture U coordinate in the fixed 17-ring 0x10-byte descriptor (`SMOKE.cpp:16` `m_rings[i].u = (float)i * 0.0625f`; consumed at `SMOKE.cpp:134` as `tw = m_rings[j].u + m_texScrollU`; `notes/tornado.md:106-109`); same documented class as 8.43 `SKY_FACE::u`. Layout/type preserved. |
+
+No source changes were needed; `TORNADO.h` was not changed and is included only
+by Tornado sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); only
+Tornado was rebuilt and remeasured. No new original-engine bug was identified,
+no source comments were added and scanner/tests were not changed. Verification:
+Tornado accepted+analysis rebuilt with `pwsh 7`; `build_debug_vc6.py --target
+Tornado --skip-build` parity `.text 0x7002` bytes on both sides;
+`update_html.py --include-exact` regenerated the Tornado HTML/JSON pair and
+`index.html`; all 210 canonical target JSON reports retain identical
+rows/names/matching/recomp/diffs apart from the pre-existing S-1 baseline drift
+in sea/WaterTrail; Tornado 27/27 implemented, Accuracy/Progress 100.00% (all
+rows exact), overall 4632/4632, 99.361729%; Tornado `datacmp` 2 variables / 0
+issues, `verexp` empty, `reccmp-vtable` 4/4 100%, `annotations_lint --strict`
+clean, pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and
+docs/notes LF; final scan `%TEMP%\opencode\style-audit-after-s4.json` (Tornado
+candidate 1, documented above; total candidate 413).
+
+### 8.71. Shadow (SM-09)
+
+The SM-09 batch audited every Shadow candidate from the fresh module scan
+(1 candidate: r6 1; before summary candidate=432). No candidates were fixed;
+1 remains as an explicitly documented exception below. Fixed categories: none.
+
+Documented Shadow exception (exact line):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Conventional texture/quad-coordinate field: `Shadow.h:15` `SHADOW_FACE::u` | 6 | Field in the fixed 0x20-byte `SHADOW_FACE` layout alongside `texU`/`texV`, set to 0.5 at `Shadow.cpp:93,102,111,120` before the ordered colour stores required for raw 100 (`notes/shadow.md:87-91,104-106`); same conventional coordinate class as 8.1 `face.h`. Layout/type preserved. |
+
+No source changes were needed; `Shadow.h` was not changed and is included only
+by Shadow sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); only Shadow
+was rebuilt and remeasured. No new original-engine bug was identified, no
+source comments were added and scanner/tests were not changed. Verification:
+Shadow accepted+analysis rebuilt with `pwsh 7`; `build_debug_vc6.py --target
+Shadow --skip-build` parity `.text 0x4552` bytes on both sides;
+`update_html.py --include-exact` regenerated the Shadow HTML/JSON pair and
+`index.html`; all 210 canonical target JSON reports retain identical
+rows/names/matching/recomp/diffs apart from the pre-existing S-1 baseline drift
+in sea/WaterTrail; Shadow 10/10 implemented, Accuracy/Progress 100.00% (all rows
+exact), overall 4632/4632, 99.361729%; Shadow `datacmp` 1 variable / 0 issues,
+`verexp` empty, `reccmp-vtable` 2/2 100%, `annotations_lint --strict` clean,
+pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF;
+final scan `%TEMP%\opencode\style-audit-after-s4.json` (Shadow candidate 1,
+documented above; total candidate 413).
+
+### 8.72. SHADER (SM-09)
+
+The SM-09 batch audited every SHADER candidate from the fresh module scan
+(1 candidate: r8 1; before summary candidate=432). The candidate was fixed; no
+candidate exceptions remain. Fixed categories: rule 8 1.
+
+Rule 8 fix: `SHADER/SHADER.cpp:8` adds `SHADER_GAP_DWORD_COUNT 2`; `:11`
+declares `static dword g_gap[SHADER_GAP_DWORD_COUNT] = {0, 0};`, preserving the
+intentionally unreferenced 8-byte `.data` gap at `0x10007870` that orders the
+module statics exactly (`notes/shader.md:163-172`); layout and initializers are
+unchanged.
+
+No other constants were needed; `SHADER.h` was not changed and is included only
+by SHADER sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); only SHADER
+was rebuilt and remeasured. No new original-engine bug was identified, no
+source comments were added and scanner/tests were not changed. Verification:
+SHADER accepted+analysis rebuilt with `pwsh 7`; `build_debug_vc6.py --target
+SHADER --skip-build` parity `.text 0x4792` bytes on both sides;
+`update_html.py --include-exact` regenerated the SHADER HTML/JSON pair and
+`index.html`; all 210 canonical target JSON reports retain identical
+rows/names/matching/recomp/diffs apart from the pre-existing S-1 baseline drift
+in sea/WaterTrail; SHADER 17/17 implemented, Accuracy/Progress 100.00% (all rows
+exact), overall 4632/4632, 99.361729%; SHADER `datacmp` 3 variables / 0 issues,
+`verexp` empty, `reccmp-vtable` 3/3 100%, `annotations_lint --strict` clean,
+pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF;
+final scan `%TEMP%\opencode\style-audit-after-s4.json` (SHADER candidate 0;
+total candidate 413).
+
+### 8.73. Make_Light (SM-09)
+
+The SM-09 batch audited every Make_Light candidate from the fresh module scan
+(1 candidate: r8 1; before summary candidate=432). The candidate was fixed; no
+candidate exceptions remain. Fixed categories: rule 8 1.
+
+Rule 8 fix: `Make_Light/Make_Light.cpp:64` replaces the literal `3` in
+`memcpy(frameName, group->m_name, sizeof("lm"))`; this preserves the reference's
+3-byte copy including the third byte overwritten by `frameName[2] = 0`
+(`notes/make_light.md:156,200`, reference `100012b0.asm`
+`0x10001358..0x10001373`). The read is within the 4-byte `GeometryGroup::m_name`
+and the `MAX_PATH` `frameName`, so no new original-engine bug is involved; same
+constant/immediate and codegen.
+
+No other constants were needed; `Make_Light.h` was not changed and is included
+only by Make_Light sources across `sd1_source/` (excluding BUILD/TOOLCHAIN);
+only Make_Light was rebuilt and remeasured. No new original-engine bug was
+identified, no source comments were added and scanner/tests were not changed.
+Verification: Make_Light accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target Make_Light --skip-build` parity `.text 0x4592`
+bytes on both sides; `update_html.py --include-exact` regenerated the Make_Light
+HTML/JSON pair and `index.html`; all 210 canonical target JSON reports retain
+identical rows/names/matching/recomp/diffs apart from the pre-existing S-1
+baseline drift in sea/WaterTrail; Make_Light 15/15 implemented,
+Accuracy/Progress 100.00% (all rows exact), overall 4632/4632, 99.361729%;
+Make_Light `datacmp` 1 variable / 0 issues, `verexp` empty, `reccmp-vtable` 3/3
+100%, `annotations_lint --strict` clean, pytest 177 passed, `git diff --check`
+clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s4.json` (Make_Light candidate 0; total
+candidate 413).
+
+### 8.74. Fish (SM-09)
+
+The SM-09 batch audited every Fish candidate from the fresh module scan
+(1 candidate: r8 1; before summary candidate=432). The candidate was fixed; no
+candidate exceptions remain. Fixed categories: rule 8 1.
+
+Rule 8 fix: `Fish/FISH.h:18` adds `FISH_GROUP_UNIT_CAPACITY 1`;
+`FISH.h:55` declares `FISH_UNIT *m_units[FISH_GROUP_UNIT_CAPACITY]` and
+`c_fish_group.cpp:22` uses `if (m_count < FISH_GROUP_UNIT_CAPACITY)`. The
+`FISH_GROUP` fixed 0x34-byte layout has one child pointer slot at `+8`
+(`notes/fish.md:112-115`); this is a fixed single-child capacity, not a
+flexible-tail placeholder, and the layout is preserved.
+
+No other constants were needed; `FISH.h` is included only by Fish sources
+across `sd1_source/` (excluding BUILD/TOOLCHAIN); only Fish was rebuilt and
+remeasured. `c_fish_group.cpp` had pre-existing LF line endings in the
+worktree; after editing it was normalized to CRLF, with the same one-line diff
+(the index keeps LF via autocrlf). No new original-engine bug was identified,
+no source comments were added and scanner/tests were not changed. Verification:
+Fish accepted+analysis rebuilt with `pwsh 7`; `build_debug_vc6.py --target Fish
+--skip-build` parity `.text 0x4da2` bytes on both sides;
+`update_html.py --include-exact` regenerated the Fish HTML/JSON pair and
+`index.html`; all 210 canonical target JSON reports retain identical
+rows/names/matching/recomp/diffs apart from the pre-existing S-1 baseline drift
+in sea/WaterTrail; Fish 27/27 implemented, Accuracy/Progress 100.00% (all rows
+exact), overall 4632/4632, 99.361729%; Fish `datacmp` 1 variable / 0 issues,
+`verexp` empty, `reccmp-vtable` 4/4 100%, `annotations_lint --strict` clean,
+pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF;
+final scan `%TEMP%\opencode\style-audit-after-s4.json` (Fish candidate 0; total
+candidate 413).
+
+### 8.75. FIRE2 (SM-10)
+
+The SM-10 batch audited every FIRE2 candidate from the fresh module scan
+(1 candidate: r6 1; before summary candidate=432). No candidates were fixed;
+1 remains as an explicitly documented exception below. Fixed categories: none.
+The target manifest row and canonical report are named `Fire2`; the module
+source directory is `FIRE2`.
+
+Documented FIRE2 exception (exact line):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Reference class/symbol name: `FIRE2.h:14` `class FIRE2 : public GAME_ENTITY` | 6 | `FIRE2` is kept as the module/domain identity name: the reference binary carries only the `Fire2`/`FIRE2` module identity and `CreateEntity` export (no class symbols, RTTI or debug names), while the project catalogue and analysis PDB use the `FIRE2` decorated method names from our annotations (`?Init@FIRE2@@UAEHPAX@Z`, `?Realize@FIRE2@@UAEJ...`, `?ProcessMessage@FIRE2@@...`, `?Execute@FIRE2@@...` in `reccmp/annotations/FIRE2.cpp:33-40`; vtables `0x100060a0`/`0x100060f0`, `class FIRE2 {}` at lines 61-66); renaming breaks catalogue/PDB/vtable matching; same class as 8.1 virtual/type identity names. |
+
+No source changes were needed; `FIRE2.h` was not changed and is included only
+by FIRE2/Fire2 sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); only
+FIRE2 was rebuilt and remeasured. No new original-engine bug was identified, no
+source comments were added and scanner/tests were not changed. Verification:
+FIRE2 accepted+analysis rebuilt with `pwsh 7`; `build_debug_vc6.py --target
+Fire2 --skip-build` parity `.text 0x45f2` bytes on both sides;
+`update_html.py --include-exact Fire2` regenerated the Fire2 HTML/JSON pair and
+`index.html`; all 210 canonical target JSON reports retain identical
+rows/names/matching/recomp/diffs apart from the pre-existing S-1 baseline drift
+in sea/WaterTrail; FIRE2 16/16 implemented, Accuracy/Progress 100.00% (all rows
+exact), overall 4632/4632, 99.361729%; FIRE2 `datacmp` 0 variables / 0 issues,
+`verexp` empty, `reccmp-vtable` 3/3 100%, `annotations_lint --strict` clean,
+pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF;
+final scan `%TEMP%\opencode\style-audit-after-s4.json` (FIRE2 candidate 1,
+documented above; total candidate 413).
+
+### 8.76. FIRE1 (SM-10)
+
+The SM-10 batch audited every FIRE1 candidate from the fresh module scan
+(1 candidate: r6 1; before summary candidate=432). No candidates were fixed;
+1 remains as an explicitly documented exception below. Fixed categories: none.
+
+Documented FIRE1 exception (exact line):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Reference class/symbol name: `FIRE1.h:14` `class FIRE1 : public GAME_ENTITY` | 6 | `FIRE1` is kept as the module/domain identity name: the reference binary carries only the `FIRE1.dll` module identity and `CreateEntity` export (no class symbols, RTTI or debug names), while the project catalogue and analysis PDB use the `FIRE1` decorated method names from our annotations (`??_EFIRE1@@UAEPAXI@Z`, `?Init@FIRE1@@UAEHPAX@Z`, `?Realize@FIRE1@@UAEJ...`, `?ProcessMessage@FIRE1@@...`, `?Execute@FIRE1@@...` in `reccmp/annotations/FIRE1.cpp:32-41`; vtable `0x100060e8`, `class FIRE1 {}` at lines 62-63); renaming breaks catalogue/PDB/vtable matching; same class as 8.1 virtual/type identity names. |
+
+No source changes were needed; `FIRE1.h` was not changed and is included only
+by FIRE1 sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); only FIRE1
+was rebuilt and remeasured. No new original-engine bug was identified, no
+source comments were added and scanner/tests were not changed. Verification:
+FIRE1 accepted+analysis rebuilt with `pwsh 7`; `build_debug_vc6.py --target
+FIRE1 --skip-build` parity `.text 0x49b2` bytes on both sides;
+`update_html.py --include-exact FIRE1` regenerated the FIRE1 HTML/JSON pair and
+`index.html`; all 210 canonical target JSON reports retain identical
+rows/names/matching/recomp/diffs apart from the pre-existing S-1 baseline drift
+in sea/WaterTrail; FIRE1 17/17 implemented, Accuracy/Progress 100.00% (effective
+match; `FIRE1::ProcessMessage` raw 98.90 baseline residue unchanged), overall
+4632/4632, 99.361729%; FIRE1 `datacmp` 0 variables / 0 issues, `verexp` empty,
+`reccmp-vtable` 3/3 100%, `annotations_lint --strict` clean, pytest 177 passed,
+`git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s4.json` (FIRE1 candidate 1, documented
+above; total candidate 413).
+
+### 8.77. EXPLOSION_X (SM-10)
+
+The SM-10 batch audited every EXPLOSION_X candidate from the fresh module scan
+(1 candidate: r8 1; before summary candidate=432). The candidate was fixed; no
+candidate exceptions remain. Fixed categories: rule 8 1.
+
+Rule 8 fix: `EXPLOSION_X/EXPLOSION_X.h:14` adds
+`EXPLOSION_X_SPARK_AXIS_COUNT 3`; `:63` declares
+`dword out[EXPLOSION_X_SPARK_AXIS_COUNT]` in the union with the three-float
+`angleX`/`angleY`/`angleZ` view; `g_spark.cpp:97` passes `out` as the camera
+orientation to `UpdateCamera`; layout and type are preserved.
+
+No other constants were needed; `EXPLOSION_X.h` is included only by EXPLOSION_X
+sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); only EXPLOSION_X was
+rebuilt and remeasured. No new original-engine bug was identified, no source
+comments were added and scanner/tests were not changed. Verification:
+EXPLOSION_X accepted+analysis rebuilt with `pwsh 7`; `build_debug_vc6.py
+--target EXPLOSION_X --skip-build` parity `.text 0x5682` bytes on both sides;
+`update_html.py --include-exact` regenerated the EXPLOSION_X HTML/JSON pair and
+`index.html`; all 210 canonical target JSON reports retain identical
+rows/names/matching/recomp/diffs apart from the pre-existing S-1 baseline drift
+in sea/WaterTrail; EXPLOSION_X 46/46 implemented, Accuracy/Progress 100.00%
+(all rows exact), overall 4632/4632, 99.361729%; EXPLOSION_X `datacmp` 4
+variables / 0 issues, `verexp` empty, `reccmp-vtable` 7/7 100%,
+`annotations_lint --strict` clean, pytest 177 passed, `git diff --check` clean,
+EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s4.json` (EXPLOSION_X candidate 0; total
+candidate 413).
+
+### 8.78. EXPLOSION (SM-10)
+
+The SM-10 batch audited every EXPLOSION candidate from the fresh module scan
+(1 candidate: r6 1; before summary candidate=432). The candidate was fixed; no
+candidate exceptions remain. Fixed categories: rule 6 1.
+
+Rule 6 fix: `EXPLOSION/EXPLOSION.h:16-20` renames the inline
+`EXPLOSION_LENGTH` const-reference parameter `v` to `vector` (reads
+`vector.z`/`vector.y`/`vector.x`); callers `EXPLOSION.cpp:121,123` stay
+positional; the inlined helper and its unchanged packing/order are described in
+`notes/explosion.md:98-108`; no symbol/ABI change.
+
+No new constants were needed; `EXPLOSION.h` is included only by EXPLOSION
+sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); only EXPLOSION was
+rebuilt and remeasured. No new original-engine bug was identified, no source
+comments were added and scanner/tests were not changed. Verification: EXPLOSION
+accepted+analysis rebuilt with `pwsh 7`; `build_debug_vc6.py --target EXPLOSION
+--skip-build` parity `.text 0x46e2` bytes on both sides;
+`update_html.py --include-exact` regenerated the EXPLOSION HTML/JSON pair and
+`index.html`; all 210 canonical target JSON reports retain identical
+rows/names/matching/recomp/diffs apart from the pre-existing S-1 baseline drift
+in sea/WaterTrail; EXPLOSION 10/10 implemented, Accuracy/Progress 100.00% (all
+rows exact), overall 4632/4632, 99.361729%; EXPLOSION `datacmp` 2 variables / 0
+issues, `verexp` empty, `reccmp-vtable` 2/2 100%, `annotations_lint --strict`
+clean, pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and
+docs/notes LF; final scan `%TEMP%\opencode\style-audit-after-s4.json` (EXPLOSION
+candidate 0; total candidate 413).
+
+### 8.79. BALLISTIC (SM-10)
+
+The SM-10 batch audited every BALLISTIC candidate from the fresh module scan
+(1 candidate: r8 1; before summary candidate=432). The candidate was fixed; no
+candidate exceptions remain. Fixed categories: rule 8 1.
+
+Rule 8 fix: `BALLISTIC/BALLISTIC.h:15` adds
+`BALLISTIC_CLOUD_POSITION_AXIS_COUNT 3`; `:48` uses it in
+`BALLISTIC_CLOUD_RECORD::pos`. `matrix[9]` at `:49` is the confirmed fixed 3x3
+rotation matrix layout (`notes/BALLISTIC.md:126`; scanner likely_exempt
+`geometry_format_api_array`) and is preserved unchanged; layout preserved.
+
+No other constants were needed; `BALLISTIC.h` is included only by BALLISTIC
+sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); only BALLISTIC was
+rebuilt and remeasured. No new original-engine bug was identified, no source
+comments were added and scanner/tests were not changed. Verification: BALLISTIC
+accepted+analysis rebuilt with `pwsh 7`; `build_debug_vc6.py --target BALLISTIC
+--skip-build` parity `.text 0x5770` bytes on both sides;
+`update_html.py --include-exact` regenerated the BALLISTIC HTML/JSON pair and
+`index.html`; all 210 canonical target JSON reports retain identical
+rows/names/matching/recomp/diffs apart from the pre-existing S-1 baseline drift
+in sea/WaterTrail; BALLISTIC 24/24 implemented, Accuracy/Progress 100.00% (all
+rows exact), overall 4632/4632, 99.361729%; BALLISTIC `datacmp` 2 variables / 0
+issues, `verexp` empty, `reccmp-vtable` 4/4 100%, `annotations_lint --strict`
+clean, pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and
+docs/notes LF; final scan `%TEMP%\opencode\style-audit-after-s4.json` (BALLISTIC
+candidate 0; total candidate 413).

@@ -176,3 +176,24 @@ real starts.
 
 - Changed source files: `FIRE1.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Style-rule audit (FIRE1)
+
+- Tree state: branch `main`, HEAD `5d6164e5`; unstaged batch S-4 edits (SM-10).
+- Scanner: `python tools\recon\style_rules_scan.py --module FIRE1 --include-exempt --json %TEMP%\opencode\style-audit-after-s4.json`
+- Summary: before candidate=1 (r6 1) -> after candidate=1 (r6 1); fixed 0, retained documented exception 1. Final global scan candidate 413; FIRE1 candidate 1.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5 | 0 | 0 | - | - |
+| 6 names | 1 | 1 | exception 1 | `FIRE1.h:14` `class FIRE1` is kept as the module/domain identity name; the reference binary has no class symbols/RTTI/debug names (only `FIRE1.dll` module identity and `CreateEntity` export), while project annotations/PDB use the reconstructed `FIRE1` decorated names (`annotations/FIRE1.cpp:32-41`, vtable `0x100060e8`) |
+| 7-8 | 0 | 0 | - | - |
+
+- Retained exceptions (documented in 8.76): `FIRE1.h:14` class name `FIRE1` module/domain identity (project annotations/PDB identity).
+- Original-engine bug references: none new (existing #112/#113 preserved); GOG patches: none.
+- Cross-module checks: `FIRE1.h` unchanged and included only by FIRE1 sources; only FIRE1 rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x49b2` bytes on both sides.
+  - reccmp --nolib: 17/17 implemented, Accuracy/Progress 100.00% (effective match; `FIRE1::ProcessMessage` raw 98.90 baseline residue unchanged).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none new.

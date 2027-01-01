@@ -13,11 +13,12 @@
 #define EXPLOSION_PARTICLE_COUNT 20
 
 #define EXPLOSION_SERVICE_ID_CAPACITY 4
-inline float EXPLOSION_LENGTH(const CVECTOR &v)
+
+inline float EXPLOSION_LENGTH(const CVECTOR &vector)
 {
-    float z = v.z;
-    float y = v.y;
-    float x = v.x;
+    float z = vector.z;
+    float y = vector.y;
+    float x = vector.x;
     return (float)sqrt(x * x + y * y + z * z);
 }
 

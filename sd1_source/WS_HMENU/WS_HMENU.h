@@ -11,6 +11,7 @@
 #define WS_HMENU_ROW_COUNT 32
 
 #define WS_HMENU_ROW_TEXT_CAPACITY 256
+#define WS_HMENU_SCREEN_SIZE_COMPONENT_COUNT 2
 
 struct ENGINE_FONT_DATA;
 
@@ -57,7 +58,7 @@ public:
     long m_inside;
     long m_21D0;
     long m_ready;
-    long m_size[2];
+    long m_size[WS_HMENU_SCREEN_SIZE_COMPONENT_COUNT];
     long m_texture;
     RECT_F m_rect;
     long m_21F4;

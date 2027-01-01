@@ -146,3 +146,24 @@ before `fstp st(0); fld 1.0; fsub [esi-0x18]` and `push edx; push ecx; fmul`.
 - The message body, emitter origin and direction vectors use the original
   common `CVECTOR` (`COMMON_H/cvector.h`); the closed target remains at
   Accuracy 100.00% / Progress 100.00% with the same effective rows.
+
+## Style-rule audit (EXPLOSION)
+
+- Tree state: branch `main`, HEAD `5d6164e5`; unstaged batch S-4 edits (SM-10).
+- Scanner: `python tools\recon\style_rules_scan.py --module EXPLOSION --include-exempt --json %TEMP%\opencode\style-audit-after-s4.json`
+- Summary: before candidate=1 (r6 1) -> after candidate=0; fixed 1, retained documented exceptions 0. Final global scan candidate 413; EXPLOSION candidate 0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5 | 0 | 0 | - | - |
+| 6 names | 1 | 1 | fixed 1 | `EXPLOSION.h:16-20` inline `EXPLOSION_LENGTH` parameter `v` -> `vector`; callers unchanged (`EXPLOSION.cpp:121,123`) |
+| 7-8 | 0 | 0 | - | - |
+
+- Retained exceptions: none.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `EXPLOSION.h` changed, included only by EXPLOSION sources; only EXPLOSION rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x46e2` bytes on both sides.
+  - reccmp --nolib: 10/10 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none.

@@ -210,3 +210,24 @@ instruction exact (`Accuracy 100.00%`, `Progress 100.00%`).
 
 - Changed source files: `RAIN.h`, `b_rain.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Style-rule audit (Rain)
+
+- Tree state: branch `main`, HEAD `5d6164e5`; unstaged batch S-4 edits (SM-07).
+- Scanner: `python tools\recon\style_rules_scan.py --module Rain --include-exempt --json %TEMP%\opencode\style-audit-after-s4.json`
+- Summary: before candidate=2 (r6 2) -> after candidate=2 (r6 2); fixed 0, retained documented exception 2. Final global scan candidate 413; Rain candidate 2.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5 | 0 | 0 | - | - |
+| 6 names | 2 | 2 | exception 2 | `RAIN.h:36-37` `RAIN_VERTEX::u/v` conventional D3D texture coordinates in fixed 0x28-byte layout (`notes/rain.md:115-120,152-155`) |
+| 7-8 | 0 | 0 | - | - |
+
+- Retained exceptions (documented in 8.62): `RAIN.h:36-37` `RAIN_VERTEX::u/v` texture coordinates.
+- Original-engine bug references: none new (existing #5 preserved); GOG patches: none.
+- Cross-module checks: `RAIN.h` unchanged and included only by Rain sources; only Rain rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x5382` bytes on both sides.
+  - reccmp --nolib: 18/18 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none.

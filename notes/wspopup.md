@@ -227,3 +227,23 @@ Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **39/39*
 
 - Touched files: `b_panel.cpp`, `g_font.cpp`.
 - `g_font.cpp` adds `WSPOPUP_FONT_CAPACITY = 0x400` for `g_fontTable`; J2 panel face loop uses `sizeof`.
+
+## Style-rule audit (WSPOPUP)
+
+- Tree state: branch `main`, HEAD `5d6164e5`; unstaged batch S-4 edits (SM-08).
+- Scanner: `python tools\recon\style_rules_scan.py --module WSPOPUP --include-exempt --json %TEMP%\opencode\style-audit-after-s4.json`
+- Summary: before candidate=1 (r8 1) -> after candidate=0 (documented layout placeholder exception); fixed 0, documented layout exception 1. Final global scan candidate 413; WSPOPUP candidate 0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-7 | 0 | 0 | - | - |
+| 8 magic/capacity | 1 | 1 | exception 1 (layout placeholder) | `WSPOPUP.h:55` `byte m_tail[0xC04]` -> `byte m_unk_tail[0xC04]`; unreferenced tail before `m_count` (`notes/wspopup.md:121-124`); scanner now `likely_exempt` (`allowed_unk_placeholder`/`layout_placeholder_array`) |
+
+- Retained exceptions (documented in 8.69): `WSPOPUP.h:55` `m_unk_tail[0xC04]` layout placeholder.
+- Original-engine bug references: none new (existing #111 preserved); GOG patches: none.
+- Cross-module checks: `WSPOPUP.h` changed, included only by WSPOPUP sources; only WSPOPUP rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x8960` bytes on both sides.
+  - reccmp --nolib: 39/39 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none.

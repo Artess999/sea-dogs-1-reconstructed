@@ -52,7 +52,7 @@ public:
     LOCALIZED_PATH *m_path;
     byte unk_38[0x108];
     WSPOPUP_FONT_ENTRY m_entries[WSPOPUP_FONT_ENTRY_COUNT];
-    byte m_tail[0xC04];
+    byte m_unk_tail[0xC04];
     int m_count;
 };
 

@@ -145,3 +145,23 @@ Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **16/16*
 - Changed source files: `WS_PROGRESS.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 - I6 UM-03/UM-WIDGET-CAP: `ProcessMessage(SET_TEXT)` (`0x100016a0`, `0x100018b1..`) keeps `char text[0x100]` with `memset(text,0,0x104)` and `0x103` cap; reference verified; preserved and recorded as original stack overflow bug #56 in `docs/original-engine-bugs.md`. PROBE/pm.cpp is absent from the tree/105 targets.
+
+## Style-rule audit (WS_PROGRESS)
+
+- Tree state: branch `main`, HEAD `5d6164e5`; unstaged batch S-4 edits (SM-07).
+- Scanner: `python tools\recon\style_rules_scan.py --module WS_PROGRESS --include-exempt --json %TEMP%\opencode\style-audit-after-s4.json`
+- Summary: before candidate=2 (r8 2) -> after candidate=1 (r8 1); fixed 1, retained documented exception 1. Final global scan candidate 413; WS_PROGRESS candidate 1.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-7 | 0 | 0 | - | - |
+| 8 magic/capacity | 2 | 2 | fixed 1, exception 1 | `WS_PROGRESS.h:11` `WS_PROGRESS_TEXT_CAPACITY 256`; `:56` `m_text[...]` and `WS_PROGRESS.cpp:149,211` local buffers use it; `WS_PROGRESS.cpp:270` `memset(text,0,0x104)` preserved original bug #56 (`100016A0.asm` `0x100018b1..`) |
+
+- Retained exceptions (documented in 8.59): `WS_PROGRESS.cpp:270` `memset(text, 0, 0x104)` original-engine bug #56 (`docs/original-engine-bugs.md`).
+- Original-engine bug references: #56 preserved verbatim; GOG patches: none.
+- Cross-module checks: `WS_PROGRESS.h` changed, included only by WS_PROGRESS.cpp; only WS_PROGRESS rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x5302` bytes on both sides.
+  - reccmp --nolib: 16/16 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none.
