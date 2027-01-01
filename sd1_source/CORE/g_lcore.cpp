@@ -583,7 +583,6 @@ int LCORE::LoadCharacters()
     return 1;
 }
 
-#pragma optimize("w", on)
 
 int LCORE::OpenDialogTerminal(PLAYER *player)
 {
@@ -622,7 +621,6 @@ int LCORE::OpenDialogTerminal(PLAYER *player)
     return 1;
 }
 
-#pragma optimize("", on)
 
 int LCORE::LoadQuest(const char *name, int loadAction)
 {
@@ -662,7 +660,6 @@ int LCORE::LoadQuest(const char *name, int loadAction)
     return 1;
 }
 
-#pragma optimize("w", on)
 int LCORE::AdvanceStoryLine(long sl_index)
 {
     try
@@ -710,7 +707,6 @@ int LCORE::AdvanceStoryLine(long sl_index)
     return 1;
 }
 
-#pragma optimize("", on)
 
 static int FindScriptByName(LCORE *core, const char *fileName)
 {

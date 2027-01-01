@@ -542,7 +542,6 @@ void FONT::ClipBlit(int surface, RECT *srcRect, RECT *dstRect)
     }
 }
 
-#pragma inline_depth(0)
 
 long __cdecl STATUS_DrawText(FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
                              COLORREF color, char *fmt, ...)
@@ -670,7 +669,6 @@ long __cdecl STATUS_DrawText(FONT *font, char *face, int size, int surface, int 
     return result;
 }
 
-#pragma inline_depth()
 
 int *FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight)
 {

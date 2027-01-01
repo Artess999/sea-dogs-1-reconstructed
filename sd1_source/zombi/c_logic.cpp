@@ -1,4 +1,3 @@
-#pragma optimize("w", off)
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -100,7 +99,6 @@ BOOL ZOMBI::Init(void *api)
     return 1;
 }
 
-#pragma optimize("w", on)
 #include "message_cursor.h"
 
 long ZOMBI::ProcessMessage(LPBYTE pData)

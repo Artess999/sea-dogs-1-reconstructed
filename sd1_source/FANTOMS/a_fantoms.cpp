@@ -31,7 +31,7 @@ long FANTOMS::Execute(dword delta)
 void FANTOMS::LoadShipNames()
 {
     ENGINE_CONFIG *world = (ENGINE_CONFIG *)m_api->GetGameConfig();
-    char filePath[256];
+    char filePath[FANTOMS_PATH_CAPACITY];
     int nationIndex = 0;
     while (nationIndex < FANTOMS_NATION_LIMIT)
     {
@@ -172,7 +172,7 @@ long FANTOMS::ProcessMessage(LPBYTE pData)
                         m_ships[m_shipIndex]->m_pointers.m_pMarqueStates = owner->m_pointers.m_pMarqueStates;
                         m_ships[m_shipIndex]->m_profile.m_nation = m_event.m_nation[group];
                         m_ships[m_shipIndex]->m_profile.m_isPlayer = PLAYER_KIND_AI;
-                        char nameBuffer[256];
+                        char nameBuffer[FANTOMS_PATH_CAPACITY];
                         sprintf(nameBuffer, "fantom %d", fantomNumber++);
                         m_ships[m_shipIndex]->SetName(nameBuffer);
                         int recordIndex = m_event.m_ships[group][slot];
@@ -182,7 +182,7 @@ long FANTOMS::ProcessMessage(LPBYTE pData)
                         {
                             if (m_event.m_nation[group] == NATION_ENGLAND && !isLarge && shipClass <= 3)
                             {
-                                char prefixedName[256];
+                                char prefixedName[FANTOMS_PATH_CAPACITY];
                                 sprintf(prefixedName, "HMS %s", shipName);
                                 strcpy(shipName, prefixedName);
                             }

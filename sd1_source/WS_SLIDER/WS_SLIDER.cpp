@@ -2,6 +2,7 @@
 #include "face.h"
 #include <math.h>
 #include <string.h>
+#include "message_text.h"
 #include "WS_SLIDER.h"
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
@@ -290,7 +291,7 @@ void WS_SLIDER::SetText()
 
 long WS_SLIDER::ProcessMessage(LPBYTE pData)
 {
-    char text[0x100];
+    char text[WS_SLIDER_TEXT_CAPACITY];
 
     if (!pData)
         return -1;
@@ -339,11 +340,7 @@ long WS_SLIDER::ProcessMessage(LPBYTE pData)
             long length = (long)cursor.PeekWord();
             cursor.SkipWords(1);
 
-            if (length >= 0x104)
-                length = 0x103;
-
-            memset(text, 0, 0x104);
-            memcpy(text, cursor.PeekText(), length);
+            CopyMessageText(text, sizeof(text), cursor.PeekText(), length);
 
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_child, m_id, "s", strlen(text) + 1, text);
 

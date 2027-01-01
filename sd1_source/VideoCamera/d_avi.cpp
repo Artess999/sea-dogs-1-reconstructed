@@ -119,7 +119,6 @@ byte VIDEO_AVI::Open(char *filename, unsigned int width, unsigned int height, by
     return 1;
 }
 
-#pragma optimize("y", off)
 
 void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
 {
@@ -276,7 +275,6 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
     }
 }
 
-#pragma optimize("y", on)
 
 byte VIDEO_AVI::WriteFrame()
 {

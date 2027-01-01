@@ -2,6 +2,7 @@
 #define _WSPOPUP_H_
 
 #include <windows.h>
+#define WSPOPUP_SCREEN_SIZE_COMPONENT_COUNT 2
 #include "d_types.h"
 #include "camera.h"
 #include "path.h"

@@ -39,7 +39,6 @@ BOOL SHADOW::Init(void *api)
     return 1;
 }
 
-#pragma optimize("w", on)
 
 long SHADOW::ProcessMessage(LPBYTE pData)
 {
@@ -56,7 +55,6 @@ long SHADOW::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-#pragma optimize("", on)
 
 long SHADOW::Realize(dword, long viewContext)
 {

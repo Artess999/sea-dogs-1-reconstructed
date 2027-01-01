@@ -11,6 +11,7 @@
 #include "service.h"
 
 #define LFLARE_TEXTURE_COUNT 4
+#define LFLARE_TEXTURE_NAME_CAPACITY 256
 #define LFLARE_RECORD_COUNT 17
 #define LFLARE_FADE_RATE 3.0f
 

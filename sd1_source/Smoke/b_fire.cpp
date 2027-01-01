@@ -66,7 +66,6 @@ void CFireFort::Reset()
     }
 }
 
-#pragma optimize("w", on)
 void CFireFort::Update(float x, float y, float z, int delta)
 {
     if (m_elapsed.dwordValue >= m_duration.dwordValue)
@@ -110,7 +109,6 @@ void CFireFort::Update(float x, float y, float z, int delta)
     m_elapsed.floatValue += dt * 0.001f;
 }
 
-#pragma optimize("w", off)
 void CFireFort::SetUV(int quadIndex, int frameIndex)
 {
     int faceBase = quadIndex * 4;

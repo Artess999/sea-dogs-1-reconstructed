@@ -83,8 +83,8 @@ BOOL WS_BUTTON::Init(void *api)
 
     g_height = (float)m_screenWidth * 0.00125f;
 
-    m_10E4 = 1;
-    m_10C0 = 0;
+    unk_10E4 = 1;
+    unk_10C0 = 0;
     m_ready = 0;
     m_texture = INVALID_TEXTURE;
     m_handle = 0;

@@ -41,7 +41,7 @@ BOOL WS_LIST::Init(void *api)
     m_scrollDnPressed = 0;
     m_selected = -1;
 
-    long size[2];
+    long size[XWINDOWS_SCREEN_SIZE_COMPONENT_COUNT];
     m_api->GetScreenSize(size);
     m_rowHeight = size[0] * 0.0027;
 
@@ -311,7 +311,7 @@ long WS_LIST::ProcessMessage(LPBYTE pData)
                                                                     sizeof(RECT_F), &m_normRect);
             m_bgChild->ProcessMessage((LPBYTE)ev);
 
-            long size[2];
+            long size[XWINDOWS_SCREEN_SIZE_COMPONENT_COUNT];
             m_api->GetScreenSize(size);
 
             m_rect = m_normRect;

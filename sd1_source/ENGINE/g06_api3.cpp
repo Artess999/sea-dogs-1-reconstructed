@@ -53,25 +53,23 @@ void ENGINE_CORE_API::SetRenderStateBlock(dword, dword, dword, dword, dword, dwo
 
 void ENGINE_CORE_API::DrawClippedPolygon(dword textureId, dword verts, dword mode)
 {
-    ViewAs<ENGINE_3D_RENDERER>(lpContext)->DrawClippedPolygon((int)textureId, (const ENGINE_TL_VERTEX *)verts,
-                                                              (int)mode);
+    lpContext->DrawClippedPolygon((int)textureId, (const ENGINE_TL_VERTEX *)verts, (int)mode);
 }
 
 void ENGINE_CORE_API::DrawGridSprite(float x, float y, float z, float size, dword layer, float alpha, dword columns,
                                      dword rows, dword frame)
 {
-    ViewAs<ENGINE_3D_RENDERER>(lpContext)->DrawGridSprite(x, y, z, size, (int)layer, alpha, (int)columns, (int)rows,
-                                                          (int)frame);
+    lpContext->DrawGridSprite(x, y, z, size, (int)layer, alpha, (int)columns, (int)rows, (int)frame);
 }
 
 void ENGINE_CORE_API::DrawProjectedTriangles(dword verts, dword textureId)
 {
-    ViewAs<ENGINE_3D_RENDERER>(lpContext)->DrawProjectedTriangles((const ENGINE_TL_VERTEX *)verts, (int)textureId);
+    lpContext->DrawProjectedTriangles((const ENGINE_TL_VERTEX *)verts, (int)textureId);
 }
 
 void ENGINE_CORE_API::DrawMesh(dword mesh)
 {
-    ViewAs<ENGINE_3D_RENDERER>(lpContext)->DrawMesh(ViewAddress<ENGINE_MESH>(mesh));
+    lpContext->DrawMesh(ViewAddress<ENGINE_MESH>(mesh));
 }
 
 void ENGINE_CORE_API::AnimateInstance(dword index)
@@ -191,13 +189,12 @@ void ENGINE_CORE_API::UnprojectFromScreen(dword, dword screen, dword world)
 
 void ENGINE_CORE_API::ApplyTransform(dword matrix)
 {
-    ViewAs<ENGINE_3D_RENDERER>(lpContext)->ApplyTransform((const GAME_MATRIX *)matrix);
+    lpContext->ApplyTransform((const GAME_MATRIX *)matrix);
 }
 
 void ENGINE_CORE_API::UpdateCamera(const ENGINE_FLOAT3 *position, const ENGINE_FLOAT3 *angles)
 {
-    ViewAs<ENGINE_3D_RENDERER>(lpContext)->UpdateCamera(position->x, position->y, position->z, angles->x, angles->y,
-                                                        angles->z);
+    lpContext->UpdateCamera(position->x, position->y, position->z, angles->x, angles->y, angles->z);
 }
 
 void ENGINE_CORE_API::UpdateEntityTransform(dword handle)

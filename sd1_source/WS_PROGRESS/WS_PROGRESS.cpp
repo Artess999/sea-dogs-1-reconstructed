@@ -1,6 +1,7 @@
 #include <windows.h>
 #include "face.h"
 #include <string.h>
+#include "message_text.h"
 #include "WS_PROGRESS.h"
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
@@ -261,14 +262,10 @@ long WS_PROGRESS::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_TEXT:
         {
-            long textLength = (long)cursor.PeekWord();
+            long messageTextLength = (long)cursor.PeekWord();
             cursor.SkipWords(1);
 
-            if (textLength >= 0x104)
-                textLength = 0x103;
-
-            memset(text, 0, 0x104);
-            memcpy(text, cursor.PeekText(), textLength);
+            CopyMessageText(text, sizeof(text), cursor.PeekText(), messageTextLength);
 
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, m_child, m_id, "s", strlen(text) + 1, text);
 

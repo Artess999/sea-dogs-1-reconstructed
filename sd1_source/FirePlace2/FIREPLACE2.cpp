@@ -1,4 +1,3 @@
-#pragma optimize("w", on)
 #include <windows.h>
 #include "engine_views.h"
 #include "face.h"
@@ -71,7 +70,6 @@ FIREPLACE2::~FIREPLACE2()
         m_renderer->RemoveLight(m_secondNodeHandle);
 }
 
-#pragma optimize("w", on)
 
 BOOL FIREPLACE2::Init(void *api)
 {
@@ -105,7 +103,6 @@ BOOL FIREPLACE2::Init(void *api)
     return 1;
 }
 
-#pragma optimize("", on)
 
 long FIREPLACE2::Realize(dword delta, long)
 {
@@ -213,7 +210,6 @@ long FIREPLACE2::Realize(dword delta, long)
     return 1;
 }
 
-#pragma optimize("w", on)
 
 long FIREPLACE2::ProcessMessage(LPBYTE pData)
 {
@@ -291,7 +287,6 @@ long FIREPLACE2::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-#pragma optimize("", on)
 
 long FIREPLACE2::Execute(dword delta)
 {

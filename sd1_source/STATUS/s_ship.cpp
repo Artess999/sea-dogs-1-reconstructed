@@ -46,7 +46,6 @@ CSShip::~CSShip()
     }
 }
 
-#pragma inline_depth(0)
 
 void CSShip::Init()
 {
@@ -210,7 +209,6 @@ void CSShip::Init()
     }
 }
 
-#pragma inline_depth()
 
 void CSShip::Start()
 {

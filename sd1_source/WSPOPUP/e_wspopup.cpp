@@ -81,7 +81,7 @@ BOOL WSPOPUP::Init(void *api)
     if (!m_api2d)
         return 0;
 
-    long screenSize[2];
+    long screenSize[WSPOPUP_SCREEN_SIZE_COMPONENT_COUNT];
     m_api->GetScreenSize(screenSize);
 
     m_panelTexture = m_service->LoadTextureResource((dword) "icons\\message_terminal.tf");

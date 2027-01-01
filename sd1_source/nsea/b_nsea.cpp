@@ -20,7 +20,6 @@ void NSEA_MID::SetData(dword, dword, dword, dword, dword)
 {
 }
 
-#pragma inline_depth(1)
 
 inline void NSEA_InitLods(NSEA_LOD *lod)
 {
@@ -49,7 +48,6 @@ inline void NSEA_InitLods(NSEA_LOD *lod)
     } while (--lodCount);
 }
 
-#pragma inline_depth()
 
 NSEA::NSEA()
 {
@@ -637,12 +635,13 @@ void NSEA::GeneratePatch(int x, int y, int level)
         int px = x * size;
         int py = y * size;
         int flags = 0;
+        bool subdivide = false;
         if (y > 0)
         {
             int neighbor = (unsigned char)NeighborTop(x, y - 1, level);
             if (neighbor == 0xff)
-                goto subdivide;
-            if (neighbor != 0xfd && neighbor > cell)
+                subdivide = true;
+            else if (neighbor != 0xfd && neighbor > cell)
                 flags = 0x200;
         }
         else
@@ -653,8 +652,8 @@ void NSEA::GeneratePatch(int x, int y, int level)
         {
             int neighbor = (unsigned char)NeighborBottom(x, y + 1, level);
             if (neighbor == 0xff)
-                goto subdivide;
-            if (neighbor != 0xfd && neighbor > cell)
+                subdivide = true;
+            else if (neighbor != 0xfd && neighbor > cell)
                 flags |= 0x100;
         }
         else
@@ -665,8 +664,8 @@ void NSEA::GeneratePatch(int x, int y, int level)
         {
             int neighbor = (unsigned char)NeighborLeft(x - 1, y, level);
             if (neighbor == 0xff)
-                goto subdivide;
-            if (neighbor != 0xfd && neighbor > cell)
+                subdivide = true;
+            else if (neighbor != 0xfd && neighbor > cell)
                 flags |= 0x400;
         }
         else
@@ -677,8 +676,8 @@ void NSEA::GeneratePatch(int x, int y, int level)
         {
             int neighbor = (unsigned char)NeighborRight(x + 1, y, level);
             if (neighbor == 0xff)
-                goto subdivide;
-            if (neighbor != 0xfd && neighbor > cell)
+                subdivide = true;
+            else if (neighbor != 0xfd && neighbor > cell)
                 flags |= 0x800;
         }
         else
@@ -733,10 +732,12 @@ void NSEA::GeneratePatch(int x, int y, int level)
                     flags |= 0x40;
             }
         }
-        BuildPatch(px, py, size, cell, flags);
-        return;
+        if (!subdivide)
+        {
+            BuildPatch(px, py, size, cell, flags);
+            return;
+        }
 
-subdivide:
         y <<= 1;
         m_heightMap[level][rowOffset + x] = 0xfe;
         x <<= 1;

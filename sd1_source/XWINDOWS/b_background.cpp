@@ -243,7 +243,7 @@ long WS_BACKGROUND::ProcessMessage(LPBYTE pData)
             cursor.SkipWords(1);
             m_area = cursor.PeekRect();
 
-            long size[2];
+            long size[XWINDOWS_SCREEN_SIZE_COMPONENT_COUNT];
             m_api->GetScreenSize(size);
 
             m_area.left = m_area.left * (float)size[0];

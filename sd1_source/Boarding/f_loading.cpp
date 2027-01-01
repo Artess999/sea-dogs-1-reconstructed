@@ -305,6 +305,7 @@ int CBoarding::LoadMan(PLAYER *player, char *name)
         int index;
         int nameLen;
 
+        bool profileModelMatched = false;
         if (player->m_profile.m_model[0])
         {
             strcpy(name, player->m_profile.m_model);
@@ -320,84 +321,99 @@ int CBoarding::LoadMan(PLAYER *player, char *name)
                 if (field && !_strcmpi(field, name))
                 {
                     strcpy(name, player->m_profile.m_model);
-                    goto send;
+                    profileModelMatched = true;
                 }
 
-                index = manFile.FindName("frnc");
-                field = manFile.FindField(index, "model");
-                if (field && !_strcmpi(field, name))
+                if (!profileModelMatched)
                 {
-                    strcpy(name, player->m_profile.m_model);
-                    goto send;
-                }
-
-                index = manFile.FindName("span");
-                field = manFile.FindField(index, "model");
-                if (field && !_strcmpi(field, name))
-                {
-                    strcpy(name, player->m_profile.m_model);
-                    goto send;
-                }
-
-                index = manFile.FindName("pira");
-                field = manFile.FindField(index, "model");
-                if (field && !_strcmpi(field, name))
-                {
-                    strcpy(name, player->m_profile.m_model);
-                    goto send;
-                }
-
-                index = manFile.FindName("othe");
-                for (field = manFile.FindField(index, "model"); field; field = manFile.NextField(index, "model"))
-                {
-                    if (!_strcmpi(field, name))
+                    index = manFile.FindName("frnc");
+                    field = manFile.FindField(index, "model");
+                    if (field && !_strcmpi(field, name))
                     {
                         strcpy(name, player->m_profile.m_model);
-                        goto send;
+                        profileModelMatched = true;
+                    }
+                }
+
+                if (!profileModelMatched)
+                {
+                    index = manFile.FindName("span");
+                    field = manFile.FindField(index, "model");
+                    if (field && !_strcmpi(field, name))
+                    {
+                        strcpy(name, player->m_profile.m_model);
+                        profileModelMatched = true;
+                    }
+                }
+
+                if (!profileModelMatched)
+                {
+                    index = manFile.FindName("pira");
+                    field = manFile.FindField(index, "model");
+                    if (field && !_strcmpi(field, name))
+                    {
+                        strcpy(name, player->m_profile.m_model);
+                        profileModelMatched = true;
+                    }
+                }
+
+                if (!profileModelMatched)
+                {
+                    index = manFile.FindName("othe");
+                    for (field = manFile.FindField(index, "model"); field; field = manFile.NextField(index, "model"))
+                    {
+                        if (!_strcmpi(field, name))
+                        {
+                            strcpy(name, player->m_profile.m_model);
+                            profileModelMatched = true;
+                            break;
+                        }
                     }
                 }
             }
         }
 
-        switch (player->m_profile.m_nation)
+        if (!profileModelMatched)
         {
-            case NATION_ENGLAND:
-                index = manFile.FindName("engl");
-                break;
-            case NATION_PIRATE:
-                index = manFile.FindName("pira");
-                break;
-            case NATION_FRANCE:
-                index = manFile.FindName("frnc");
-                break;
-            case NATION_SPAIN:
-                index = manFile.FindName("span");
-                break;
-            default:
-                return -1;
-        }
-
-        field = manFile.FindField(index, "model");
-        if (!field)
-            return -1;
-        strcpy(name, field);
-        field = manFile.FindField(index, "models");
-        index = 0;
-        if (field)
-        {
-            index = (int)atol(field);
-            if (index < 0)
-                index = 0;
-            else if (index != 0)
+            switch (player->m_profile.m_nation)
             {
-                index = rand() % index;
-                if (index != 0)
-                    sprintf(name + strlen(name), "%i", index);
+                case NATION_ENGLAND:
+                    index = manFile.FindName("engl");
+                    break;
+                case NATION_PIRATE:
+                    index = manFile.FindName("pira");
+                    break;
+                case NATION_FRANCE:
+                    index = manFile.FindName("frnc");
+                    break;
+                case NATION_SPAIN:
+                    index = manFile.FindName("span");
+                    break;
+                default:
+                    return -1;
             }
-        }
-        strcat(name, ".cff");
 
-send:
+            field = manFile.FindField(index, "model");
+            if (!field)
+                return -1;
+            strcpy(name, field);
+            field = manFile.FindField(index, "models");
+            index = 0;
+            if (field)
+            {
+                index = (int)atol(field);
+                if (index < 0)
+                    index = 0;
+                else if (index != 0)
+                {
+                    index = rand() % index;
+                    if (index != 0)
+                        sprintf(name + strlen(name), "%i", index);
+                }
+            }
+            strcat(name, ".cff");
+        }
+
         if ((int)(VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_MODEL_LOAD, model, m_id, "ls", 0, strlen(name) + 1, name) < 0)
         {
             m_api->DeleteEntity(model);

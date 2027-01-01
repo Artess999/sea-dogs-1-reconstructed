@@ -9,6 +9,7 @@
 #include "service.h"
 
 #define WS_BUTTON_TEXT_CAPACITY 4096
+#define WS_BUTTON_STATE_GAP_BYTES 16
 
 void __fastcall SetBox(RECT_F rect, WS_BOX *box);
 
@@ -31,26 +32,26 @@ public:
     void SetText();
 
     dword m_id;
-    dword m_unused08;
+    dword unk_08;
     dword m_visible;
     char m_pad[0x74];
     VAPI *m_api;
     SERVICE *m_service;
     char m_data[WS_BUTTON_TEXT_CAPACITY];
     dword m_state;
-    char m_pad2[0x10];
+    char unk_Pad2[WS_BUTTON_STATE_GAP_BYTES];
     long m_repeatDelay;
     long m_holdTime;
     dword m_flags;
     RECT_F m_textRect;
     long m_repeatStep;
-    dword m_10C0;
+    dword unk_10C0;
     dword m_ready;
     long m_screenWidth;
     long m_screenHeight;
     long m_texture;
     RECT_F m_rect;
-    dword m_10E4;
+    dword unk_10E4;
     long m_target;
     dword m_bg;
     void *m_handle;

@@ -12,6 +12,7 @@
 
 #define WS_HMENU_ROW_TEXT_CAPACITY 256
 #define WS_HMENU_SCREEN_SIZE_COMPONENT_COUNT 2
+#define WS_HMENU_ROW_GAP_BYTES 20
 
 struct ENGINE_FONT_DATA;
 
@@ -51,17 +52,17 @@ public:
     WS_ROW m_rows[WS_HMENU_ROW_COUNT];
     float m_top;
     float m_height;
-    char m_pad2[0x14];
+    char unk_Pad2[WS_HMENU_ROW_GAP_BYTES];
     dword m_flags;
     RECT_F m_clip;
     long m_pressed;
     long m_inside;
-    long m_21D0;
+    long unk_21D0;
     long m_ready;
     long m_size[WS_HMENU_SCREEN_SIZE_COMPONENT_COUNT];
     long m_texture;
     RECT_F m_rect;
-    long m_21F4;
+    long unk_21F4;
     dword m_target;
     long m_bg;
     void *m_handle;

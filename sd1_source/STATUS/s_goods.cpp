@@ -35,7 +35,6 @@ CSGoods::~CSGoods()
     }
 }
 
-#pragma inline_depth(0)
 
 void CSGoods::Init()
 {
@@ -206,7 +205,6 @@ void CSGoods::Init()
     }
 }
 
-#pragma inline_depth()
 
 void CSGoods::Start()
 {

@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <string.h>
+#include "message_text.h"
 #include "ui_types.h"
 #include "WS_HMENU.h"
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
@@ -84,11 +85,11 @@ BOOL WS_HMENU::Init(void *api)
 
     m_api->GetScreenSize(m_size);
 
-    m_21F4 = 1;
+    unk_21F4 = 1;
 
     g_rowHeight = (float)m_size[0] * 0.00125f;
 
-    m_21D0 = 0;
+    unk_21D0 = 0;
     m_ready = 0;
     m_texture = INVALID_TEXTURE;
     m_handle = 0;
@@ -231,6 +232,11 @@ long WS_HMENU::ProcessMessage(LPBYTE pData)
             long length = cursor.PeekWord();
             cursor.SkipWords(1);
 
+            if (length < 0)
+                length = 0;
+            else if (length >= (long)sizeof(m_rows[m_count].text))
+                length = (long)sizeof(m_rows[m_count].text) - 1;
+
             strncpy(m_rows[m_count].text, cursor.PeekText(), length);
             m_rows[m_count].text[length] = 0;
 
@@ -266,11 +272,7 @@ long WS_HMENU::ProcessMessage(LPBYTE pData)
             long length = cursor.PeekWord();
             cursor.SkipWords(1);
 
-            if (length >= (long)sizeof(text))
-                length = (long)sizeof(text) - 1;
-
-            memset(text, 0, sizeof(text));
-            memcpy(text, cursor.PeekText(), length);
+            CopyMessageText(text, sizeof(text), cursor.PeekText(), length);
 
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
 

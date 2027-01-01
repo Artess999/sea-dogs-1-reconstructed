@@ -1019,7 +1019,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   data (including the saved return context). The `PROBE/pm.cpp` occurrence
   cited by the audit is not present in this tree (PROBE is not one of the 105
   targets), so only the two widget modules are reproduced here.
-- Reconstruction status: preserved verbatim to match `ref/`.
+- Reconstruction status: preserved verbatim during reconstruction to match `ref/`. In develop this is fixed: `CopyMessageText` (`COMMON_H/message_text.h`) clamps lengths to `capacity - 1`, turns negative lengths into 0, clears exactly the destination size and always terminates; `WS_PROGRESS`, `WS_SLIDER`, `WS_HMENU`, `WS_VCHECK` and `WS_VRADIO` `SET_TEXT`/`SET_STRING` handlers use the bounded helper.
 - Same signed-clamp negative-length path in `WS_HMENU`/`WS_VCHECK`/`WS_VRADIO` (`sd1_source/WS_HMENU/WS_HMENU.cpp:264-273,226-241`; `sd1_source/WS_VCHECK/WS_VCHECK.cpp:260-269,280-288`; `sd1_source/WS_VRADIO/WS_VRADIO.cpp:232-241,252-260`): the check `cmp edx,104h; jl` accepts a negative length before `memcpy`/`rep movs`/`strncpy`. Reference: `ref/rea/ida/WS_HMENU/asm/100016D0.asm` `0x1000184f..0x1000187f`; `ref/rea/ida/WS_VCHECK/asm/100014D0.asm` `0x10001708..0x100017d8`; `ref/rea/ida/WS_VRADIO/asm/100014D0.asm` `0x1000169c..0x1000176c`.
 
 ### 57. `KEY_TABLE::Load` passes a 1024-byte buffer size for a 256-byte stack buffer (`CORE`, 0x100039C0)
@@ -4758,7 +4758,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Source: `sd1_source/WS_SLIDER/WS_SLIDER.cpp:203-225` (`dword WS_SLIDER::SetValue(long value)` returns only inside `if (owner)` and has no trailing return).
 - Reference: `ref/rea/ida/WS_SLIDER/asm/10001710.asm` `0x10001783 mov eax,[esi+108h]; 0x10001789 test eax,eax; 0x1000178b jz short loc_100017B0`; `0x100017b0 pop edi; pop esi; 0x100017b2 retn 4` returns `eax=0` because the zero from the `test` path stays in `eax` and shares the epilogue.
 - Effect: C++ undefined behavior (C4715: not all control paths return a value); compiled code returns 0 by accident of the shared epilogue, matching the reference. An explicit `return 0;` adds a separate `xor eax,eax` epilogue and drops the row 100.00% -> 93.75%.
-- Reconstruction status: preserved verbatim (missing trailing return) to match `ref/`; explicit style-audit §8.67 exception per owner decision.
+- Reconstruction status: preserved verbatim during reconstruction to match `ref/`; in develop an explicit `return 0;` was added (matches the reference `eax=0` return path) for defined C++ behavior.
 
 ### 510. `WS_VCHECK`/`WS_VMENU`/`WS_VRADIO` leak their `ws_background` child on deletion (`WS_VCHECK`, `WS_VMENU`, `WS_VRADIO`, `0x100010F0` / `0x100010E0`)
 

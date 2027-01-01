@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <math.h>
 #include <string.h>
+#include "message_text.h"
 #include "WS_VRADIO.h"
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
@@ -234,11 +235,7 @@ long WS_VRADIO::ProcessMessage(LPBYTE pData)
             long length = (long)cursor.PeekWord();
             cursor.SkipWords(1);
 
-            if (length >= (long)sizeof(text))
-                length = (long)sizeof(text) - 1;
-
-            memset(text, 0, sizeof(text));
-            memcpy(text, cursor.PeekText(), length);
+            CopyMessageText(text, sizeof(text), cursor.PeekText(), length);
 
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_XWINDOWS_SET_TEXT, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
             return 0;
@@ -252,12 +249,7 @@ long WS_VRADIO::ProcessMessage(LPBYTE pData)
             long length = (long)cursor.PeekWord();
             cursor.SkipWords(1);
 
-            memset(&m_data[m_count], 0, sizeof(m_data[m_count]));
-
-            if (length >= WS_SELECTION_TEXT_CAPACITY)
-                length = WS_SELECTION_TEXT_CAPACITY - 1;
-
-            memcpy(&m_data[m_count], cursor.PeekText(), length);
+            CopyMessageText(m_data[m_count], sizeof(m_data[m_count]), cursor.PeekText(), length);
 
             m_pos[m_count].left = m_rowHeight + m_area.left;
             m_pos[m_count].right = m_area.right - m_rowHeight;

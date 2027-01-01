@@ -77,52 +77,6 @@ struct GeometryMesh
 
 class PLAYER;
 
-struct GeometryObject
-{
-    void *m_vtable;
-    dword m_id;
-    dword m_serviceId;
-    dword m_flags;
-
-    union
-    {
-        int m_cacheIndex;
-        GeometryMesh *m_mesh;
-    } m_geometry;
-
-    dword m_configId;
-    dword m_active;
-    dword unk_1C;
-    dword m_refId;
-    dword unk_24;
-    dword m_level;
-    byte pad_02C[0x08];
-    dword m_linkId;
-    byte pad_038[0x08];
-    dword m_categoryFlags;
-    byte pad_044[0x0c];
-    PLAYER *m_owner;
-    byte pad_054[0x28];
-    dword unk_7C;
-    byte pad_080[0x04];
-    float m_row0[ENGINE_VECTOR_COMPONENT_COUNT];
-    float m_m03;
-    float m_row1[ENGINE_VECTOR_COMPONENT_COUNT];
-    float m_m13;
-    float m_row2[ENGINE_VECTOR_COMPONENT_COUNT];
-    float m_m23;
-    float m_pos[ENGINE_VECTOR_COMPONENT_COUNT];
-    float m_m33;
-    byte pad_0C4[0x20];
-    float unk_E4;
-    byte pad_0E8[0x1c];
-    GAME_VECTOR m_angles;
-    CVECTOR m_boundsA;
-    CVECTOR m_boundsB;
-    CVECTOR unk_128;
-    float m_radius;
-};
-
 class LAYER;
 extern SERVER g_server;
 
@@ -134,39 +88,6 @@ struct GeometryGroup;
 
 struct CollisionQueryState;
 extern CollisionQueryState g_collisionQuery;
-
-struct CollisionQueryWorkspace
-{
-    byte m_pad_000[0x0c];
-    dword m_bspHitTriangleIndex;
-    dword m_hitGroupIndex;
-    byte m_pad_014[0x34];
-    float m_hitNormal[ENGINE_VECTOR_COMPONENT_COUNT];
-    byte m_pad_054[4];
-    float m_treeHitNormal[ENGINE_VECTOR_COMPONENT_COUNT];
-    byte m_pad_064[0x3c];
-    dword m_hitTriangleIndex;
-    dword m_pad_0a4;
-    GeometryGroup **m_activeGroupTable;
-    dword m_bspHitGroupIndex;
-    float m_treeHitT;
-    float m_bestHitDistance;
-};
-
-static __inline CollisionQueryWorkspace *CollisionQueryWorkspaceView()
-{
-    return (CollisionQueryWorkspace *)&g_collisionQuery;
-}
-
-#define g_bspHitTriangleIndex (CollisionQueryWorkspaceView()->m_bspHitTriangleIndex)
-#define g_hitGroupIndex (CollisionQueryWorkspaceView()->m_hitGroupIndex)
-#define g_hitNormal (CollisionQueryWorkspaceView()->m_hitNormal)
-#define g_treeHitNormal (CollisionQueryWorkspaceView()->m_treeHitNormal)
-#define g_hitTriangleIndex (CollisionQueryWorkspaceView()->m_hitTriangleIndex)
-#define g_activeGroupTable (CollisionQueryWorkspaceView()->m_activeGroupTable)
-#define g_bspHitGroupIndex (CollisionQueryWorkspaceView()->m_bspHitGroupIndex)
-#define g_treeHitT (CollisionQueryWorkspaceView()->m_treeHitT)
-#define g_bestHitDistance (CollisionQueryWorkspaceView()->m_bestHitDistance)
 
 struct GeometryVec3
 {

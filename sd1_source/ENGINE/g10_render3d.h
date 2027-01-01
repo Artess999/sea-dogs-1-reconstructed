@@ -80,6 +80,9 @@ struct ENGINE_LAYER_NODE_FIELDS
     byte pad_080[0x04];
 };
 
+typedef char ENGINE_LAYER_NODE_FIELDS_WORD_SIZE_CHECK
+    [(sizeof(ENGINE_LAYER_NODE_FIELDS) == ENGINE_LAYER_NODE_FIELD_COUNT * sizeof(dword)) ? 1 : -1];
+
 struct ENGINE_LAYER_NODE
 {
     void *m_vtable;
@@ -88,7 +91,7 @@ struct ENGINE_LAYER_NODE
     {
         ENGINE_LAYER_NODE_FIELDS m_fields;
         dword fields[ENGINE_LAYER_NODE_FIELD_COUNT];
-    } u;
+    };
 
     GAME_MATRIX matrix;
     GAME_MATRIX oldMatrix;

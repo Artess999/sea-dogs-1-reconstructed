@@ -9,6 +9,8 @@
 #include "service.h"
 #include "sound_api.h"
 
+#define SHADER_LAYOUT_GAP_BYTES 12
+
 class SHADER : public GAME_ENTITY
 {
 public:
@@ -32,7 +34,7 @@ public:
     float m_alpha;
     float m_alphaBase;
     float m_alphaScale;
-    char pad_180[0x0C];
+    byte unk_180[SHADER_LAYOUT_GAP_BYTES];
     VAPI *m_api;
     SERVICE *m_render;
     SOUND_API *m_material;

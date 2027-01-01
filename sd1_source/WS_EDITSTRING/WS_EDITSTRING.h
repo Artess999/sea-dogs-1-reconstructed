@@ -8,6 +8,7 @@
 #include "service.h"
 
 #define WS_EDITSTRING_TEXT_CAPACITY 4096
+#define WS_EDITSTRING_VISIBLE_TEXT_CAPACITY 512
 #define WS_EDITSTRING_SCREEN_SIZE_COMPONENT_COUNT 2
 #define WS_EDITSTRING_TEXT_WIDTH_PADDING 18
 
@@ -34,7 +35,7 @@ public:
     void KeyPress(dword key);
 
     dword m_id;
-    dword m_unused08;
+    dword unk_08;
     dword m_visible;
     long m_handle;
     dword m_configId;

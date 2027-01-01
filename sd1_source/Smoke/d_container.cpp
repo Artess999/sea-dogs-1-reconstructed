@@ -12,7 +12,6 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new CSmokeContainer;
 }
 
-#pragma optimize("w", on)
 
 BOOL CSmokeContainer::Init(void *_API)
 {
@@ -33,7 +32,6 @@ BOOL CSmokeContainer::Init(void *_API)
     return 1;
 }
 
-#pragma optimize("", on)
 
 long CSmokeContainer::ProcessMessage(LPBYTE data)
 {

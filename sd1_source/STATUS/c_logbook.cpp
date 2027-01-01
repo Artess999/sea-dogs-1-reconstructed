@@ -23,7 +23,6 @@ CLogBook::~CLogBook()
         free(m_questText);
 }
 
-#pragma inline_depth(0)
 
 void CLogBook::Init()
 {
@@ -115,7 +114,6 @@ void CLogBook::Init()
     }
 }
 
-#pragma inline_depth()
 
 void CLogBook::Start()
 {

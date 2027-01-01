@@ -199,7 +199,6 @@ CSChest::~CSChest()
     }
 }
 
-#pragma inline_depth(0)
 
 void CSChest::Init()
 {
@@ -283,7 +282,6 @@ void CSChest::Init()
     }
 }
 
-#pragma inline_depth()
 
 void CSChest::Start()
 {

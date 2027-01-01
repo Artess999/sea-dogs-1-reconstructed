@@ -2,6 +2,7 @@
 #define _XWINDOWS_H_
 
 #include <windows.h>
+#define XWINDOWS_SCREEN_SIZE_COMPONENT_COUNT 2
 #include "d_types.h"
 #include "face.h"
 #include "entity.h"
@@ -68,7 +69,7 @@ public:
     dword m_bg;
     dword m_flags;
     long m_texNormal;
-    dword m_unused25C;
+    dword unk_25C;
     dword m_notifyId;
     void *m_owner;
     long m_texArrowUp;
@@ -105,7 +106,7 @@ public:
     int m_map[XWINDOWS_MAP_CELL_CAPACITY];
     XW_WIDGET *m_items[XWINDOWS_ITEM_CAPACITY];
     long m_count;
-    long m_unknown88C;
+    long unk_88C;
 };
 
 #endif

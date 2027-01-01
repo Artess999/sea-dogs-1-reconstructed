@@ -1090,13 +1090,12 @@ float *ENGINE::UnprojectFromScreen(const float *screen, float *world)
     float invScale = 1.0f / m_projScale;
     float vx = (screen[0] - m_centerX) * invScale;
     float vy = (m_centerY - screen[1]) * invScale;
-    float de = (m_invProj[3]) * m_invProj[4];
+    float de = (m_sinX)*m_cosZ;
 
-    world[0] = ((de * m_invProj[1] - ((m_invProj[0]) * (m_invProj[5]))) * vy)
-               + ((m_invProj[3] * m_invProj[5] * m_invProj[1] + ((m_invProj[0])) * (m_invProj[4])) * vx)
-               + (m_invProj[2] * m_invProj[1]);
-    world[1] = ((m_invProj[2] * m_invProj[5]) * vx) + ((m_invProj[2] * m_invProj[4]) * vy) + (-m_invProj[3]);
-    world[2] = ((m_invProj[3] * m_invProj[5] * m_invProj[0] - m_invProj[4] * m_invProj[1]) * vx)
-               + ((de * m_invProj[0] + m_invProj[5] * m_invProj[1]) * vy) + ((m_invProj[0]) * m_invProj[2]);
+    world[0] = ((de * m_sinY - ((m_cosY) * (m_sinZ))) * vy) + ((m_sinX * m_sinZ * m_sinY + ((m_cosY)) * (m_cosZ)) * vx)
+               + (m_cosX * m_sinY);
+    world[1] = ((m_cosX * m_sinZ) * vx) + ((m_cosX * m_cosZ) * vy) + (-m_sinX);
+    world[2] = ((m_sinX * m_sinZ * m_cosY - m_cosZ * m_sinY) * vx) + ((de * m_cosY + m_sinZ * m_sinY) * vy)
+               + ((m_cosY)*m_cosX);
     return world;
 }

@@ -18,6 +18,7 @@
 #define ENGINE_LAYER_ERROR_CAPACITY 256
 
 class LAYER;
+struct GeometryMesh;
 class ENGINE_ENTITY;
 struct ENGINE_LAYER_NODE;
 
@@ -46,10 +47,15 @@ struct ENGINE_ENTITY_FIELDS
     dword m_id;
     int m_serviceId;
     dword m_flags;
-    int m_state;
+
+    union
+    {
+        int m_resourceIndex;
+        GeometryMesh *m_mesh;
+    };
     int m_configId;
     int m_active;
-    byte m_unk_1C[4];
+    dword m_unk_1C;
     int m_ownerId;
     int m_unk_24;
     int m_type;
@@ -64,10 +70,13 @@ struct ENGINE_ENTITY_FIELDS
     int m_unk_4C;
     int m_owner;
     int m_slotIndex;
-    byte pad_058[0x24];
+    dword m_pad_054[9];
     dword unk_7C;
-    byte pad_080[0x04];
+    dword m_pad_07C[1];
 };
+
+typedef char ENGINE_ENTITY_FIELDS_WORD_SIZE_CHECK
+    [(sizeof(ENGINE_ENTITY_FIELDS) == ENGINE_ENTITY_WORD_COUNT * sizeof(dword)) ? 1 : -1];
 
 class ENGINE_ENTITY
 {

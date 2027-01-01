@@ -1108,7 +1108,6 @@ void LCORE::GetLocationText(PLAYER_LOCATION *loc, char *out)
     wsprintfA(out, "%s, %s", locationText, locationBuffer);
 }
 
-#pragma optimize("w", on)
 void LCORE::SetPause(int pause)
 {
     if (pause)

@@ -36,7 +36,6 @@ void MARKER_ELEMENT::Kill()
         m_speed = -2.0f;
 }
 
-#pragma optimize("w", on)
 
 void MARKER_ELEMENT::Realize(float delta)
 {
@@ -68,7 +67,6 @@ void MARKER_ELEMENT::Realize(float delta)
     m_service->DrawSpriteQuads(0, (dword)g_texture, 1, 1, 1, (dword)&m_vertex);
 }
 
-#pragma optimize("w", off)
 
 void MARKER_ELEMENT::UpdatePosition()
 {

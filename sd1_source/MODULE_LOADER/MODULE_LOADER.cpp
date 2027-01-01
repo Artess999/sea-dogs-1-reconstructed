@@ -5,7 +5,6 @@
 #include <ctype.h>
 #include "MODULE_LOADER.h"
 
-#pragma optimize("w", on)
 
 static dword g_pending = 0;
 

@@ -35,7 +35,7 @@ BOOL L_FLARE::Init(void *api)
     if (!m_view)
         return 0;
 
-    char textureName[256];
+    char textureName[LFLARE_TEXTURE_NAME_CAPACITY];
     for (int i = 0; i < (int)(LFLARE_TEXTURE_COUNT); i++)
     {
         wsprintfA(textureName, "lensflare%d.tf", i);

@@ -221,7 +221,6 @@ void ENGINE::ReleaseLostTextures()
     }
 }
 
-#pragma optimize("", off)
 int ENGINE::BindTexture(int texIndex, int stage)
 {
     HRESULT result;
@@ -284,216 +283,223 @@ int ENGINE::BindTexture(int texIndex, int stage)
 
         if (!m_textureSlots[texIndex].m_surface)
         {
-reload:
-            if (!m_textureSlots[texIndex].m_data)
+            for (;;)
             {
-                if (m_textureSlots[texIndex].m_name[0] == '*')
-                    return m_device->SetTexture(stage, NULL);
-                handle = CreateFileA(m_textureSlots[texIndex].m_name, GENERIC_READ, FILE_SHARE_READ, NULL,
-                                     OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-                ReadFile(handle, &textureHeader, sizeof(textureHeader), &readCount, NULL);
-            }
-            else
-            {
-                if (!m_textureSlots[texIndex].m_data->m_pixels)
-                    return m_device->SetTexture(stage, NULL);
-                textureHeader.m_width = m_textureSlots[texIndex].m_data->m_width;
-                textureHeader.m_height = m_textureSlots[texIndex].m_data->m_height;
-                textureHeader.m_mipCount = (byte)m_textureSlots[texIndex].m_data->m_mipCount;
-                pixelBuffer = m_textureSlots[texIndex].m_data->m_pixels;
-                textureHeader.m_format = (byte)m_textureSlots[texIndex].m_pixelFormat;
-            }
-
-            if (LowDetail(*this) == 1 && textureHeader.m_mipCount > 1)
-            {
-                --textureHeader.m_mipCount;
-                SetFilePointer(handle, textureHeader.m_width * textureHeader.m_height * 2, NULL, FILE_CURRENT);
-                pixelBuffer += textureHeader.m_width * textureHeader.m_height * 2;
-                textureHeader.m_width >>= 1;
-                textureHeader.m_height >>= 1;
-            }
-
-            m_textureSlots[texIndex].m_width = textureHeader.m_width;
-            m_textureSlots[texIndex].m_height = textureHeader.m_height;
-
-            switch (textureHeader.m_format)
-            {
-                case 0:
-                    redBits = 0xF800;
-                    greenChannel = 0x7E0;
-                    bMask = 0x1F;
-                    alphaBits = 0;
-                    alphaBitDepth = 0;
-                    pixelFlags = 0x40;
-                    m_textureSlots[texIndex].m_pixelFormat = 0;
-                    break;
-                case 1:
-                    redBits = 0x7C00;
-                    greenChannel = 0x3E0;
-                    bMask = 0x1F;
-                    alphaBits = 0x8000;
-                    alphaBitDepth = 1;
-                    pixelFlags = 0x41;
-                    m_textureSlots[texIndex].m_pixelFormat = 1;
-                    textureHeader.m_mipCount = 1;
-                    break;
-                case 2:
-                    redBits = 0xF00;
-                    greenChannel = 0xF0;
-                    bMask = 0xF;
-                    alphaBits = 0xF000;
-                    alphaBitDepth = 4;
-                    pixelFlags = 0x41;
-                    m_textureSlots[texIndex].m_pixelFormat = 2;
-                    break;
-            }
-
-            memset(&desc, 0, sizeof(desc));
-            desc.dwSize = sizeof(DDSURFACEDESC2);
-            desc.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT | DDSD_MIPMAPCOUNT;
-            desc.ddsCaps.dwCaps = DDSCAPS_SYSTEMMEMORY | DDSCAPS_COMPLEX | DDSCAPS_TEXTURE | DDSCAPS_MIPMAP;
-            desc.dwMipMapCount = textureHeader.m_mipCount;
-            desc.dwWidth = textureHeader.m_width;
-            desc.dwHeight = textureHeader.m_height;
-            desc.ddpfPixelFormat.dwSize = sizeof(DDPIXELFORMAT);
-            desc.ddpfPixelFormat.dwFlags = pixelFlags;
-            desc.ddpfPixelFormat.dwRGBBitCount = 16;
-            desc.dwAlphaBitDepth = alphaBitDepth;
-            desc.ddpfPixelFormat.dwRBitMask = redBits;
-            desc.ddpfPixelFormat.dwGBitMask = greenChannel;
-            desc.ddpfPixelFormat.dwBBitMask = bMask;
-            desc.ddpfPixelFormat.dwRGBAlphaBitMask = alphaBits;
-
-            result = m_ddraw->CreateSurface(&desc, &systemSurface, NULL);
-            if (result != 0)
-                return m_device->SetTexture(stage, NULL);
-
-            result = systemSurface->QueryInterface(g_iidTexture2, (void **)&sourceTexture);
-            if (result != 0)
-                return m_device->SetTexture(stage, NULL);
-
-            surfaceLevelPtr = systemSurface;
-            mipWidthSpan = textureHeader.m_width;
-            mipHeight = textureHeader.m_height;
-            for (mipLevel = 0; mipLevel < textureHeader.m_mipCount; mipLevel++)
-            {
-                if (mipLevel > 0)
-                {
-                    capsData.dwCaps = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP;
-                    result = surfaceLevelPtr->GetAttachedSurface(&capsData, &surfaceLevelPtr);
-                    if (result != 0)
-                        return m_device->SetTexture(stage, NULL);
-                }
-
-                desc.dwSize = sizeof(DDSURFACEDESC2);
-                result = surfaceLevelPtr->Lock(NULL, &desc, DDLOCK_WAIT, NULL);
-                if (result != 0)
-                    return m_device->SetTexture(stage, NULL);
-
+                bool reloadNeeded = false;
                 if (!m_textureSlots[texIndex].m_data)
                 {
-                    ReadFile(handle, desc.lpSurface, mipWidthSpan * mipHeight * 2, &readCount, NULL);
+                    if (m_textureSlots[texIndex].m_name[0] == '*')
+                        return m_device->SetTexture(stage, NULL);
+                    handle = CreateFileA(m_textureSlots[texIndex].m_name, GENERIC_READ, FILE_SHARE_READ, NULL,
+                                         OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+                    ReadFile(handle, &textureHeader, sizeof(textureHeader), &readCount, NULL);
                 }
                 else
                 {
-                    memcpy(desc.lpSurface, pixelBuffer, mipWidthSpan * mipHeight * 2);
-                    pixelBuffer += mipWidthSpan * mipHeight * 2;
+                    if (!m_textureSlots[texIndex].m_data->m_pixels)
+                        return m_device->SetTexture(stage, NULL);
+                    textureHeader.m_width = m_textureSlots[texIndex].m_data->m_width;
+                    textureHeader.m_height = m_textureSlots[texIndex].m_data->m_height;
+                    textureHeader.m_mipCount = (byte)m_textureSlots[texIndex].m_data->m_mipCount;
+                    pixelBuffer = m_textureSlots[texIndex].m_data->m_pixels;
+                    textureHeader.m_format = (byte)m_textureSlots[texIndex].m_pixelFormat;
                 }
-                surfaceLevelPtr->Unlock(NULL);
-                mipWidthSpan >>= 1;
-                mipHeight >>= 1;
-            }
 
-            if (!m_textureSlots[texIndex].m_data)
-                CloseHandle(handle);
-
-            memset(&desc, 0, sizeof(desc));
-            desc.dwSize = sizeof(DDSURFACEDESC2);
-            desc.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT | DDSD_MIPMAPCOUNT;
-            desc.ddsCaps.dwCaps = 0x4405008;
-            desc.dwMipMapCount = textureHeader.m_mipCount;
-            desc.dwWidth = textureHeader.m_width;
-            desc.dwHeight = textureHeader.m_height;
-            desc.dwAlphaBitDepth = alphaBitDepth;
-            desc.ddpfPixelFormat.dwRGBBitCount = 16;
-            desc.ddpfPixelFormat.dwFlags = pixelFlags;
-            desc.ddpfPixelFormat.dwRBitMask = redBits;
-            desc.ddpfPixelFormat.dwGBitMask = greenChannel;
-            desc.ddpfPixelFormat.dwBBitMask = bMask;
-            desc.ddpfPixelFormat.dwRGBAlphaBitMask = alphaBits;
-
-            for (;;)
-            {
-                AvailableVidMem(*this) = GetFreeVideoMemory();
-                result = m_ddraw->CreateSurface(&desc, &m_textureSlots[texIndex].m_surface, NULL);
-                if (result != 0)
+                if (LowDetail(*this) == 1 && textureHeader.m_mipCount > 1)
                 {
-                    lruIndex = 0;
-                    maxScore = 0;
-                    for (index = 0; index < (int)(ENGINE_TEXTURE_SLOT_CAPACITY); index++)
+                    --textureHeader.m_mipCount;
+                    SetFilePointer(handle, textureHeader.m_width * textureHeader.m_height * 2, NULL, FILE_CURRENT);
+                    pixelBuffer += textureHeader.m_width * textureHeader.m_height * 2;
+                    textureHeader.m_width >>= 1;
+                    textureHeader.m_height >>= 1;
+                }
+
+                m_textureSlots[texIndex].m_width = textureHeader.m_width;
+                m_textureSlots[texIndex].m_height = textureHeader.m_height;
+
+                switch (textureHeader.m_format)
+                {
+                    case 0:
+                        redBits = 0xF800;
+                        greenChannel = 0x7E0;
+                        bMask = 0x1F;
+                        alphaBits = 0;
+                        alphaBitDepth = 0;
+                        pixelFlags = 0x40;
+                        m_textureSlots[texIndex].m_pixelFormat = 0;
+                        break;
+                    case 1:
+                        redBits = 0x7C00;
+                        greenChannel = 0x3E0;
+                        bMask = 0x1F;
+                        alphaBits = 0x8000;
+                        alphaBitDepth = 1;
+                        pixelFlags = 0x41;
+                        m_textureSlots[texIndex].m_pixelFormat = 1;
+                        textureHeader.m_mipCount = 1;
+                        break;
+                    case 2:
+                        redBits = 0xF00;
+                        greenChannel = 0xF0;
+                        bMask = 0xF;
+                        alphaBits = 0xF000;
+                        alphaBitDepth = 4;
+                        pixelFlags = 0x41;
+                        m_textureSlots[texIndex].m_pixelFormat = 2;
+                        break;
+                }
+
+                memset(&desc, 0, sizeof(desc));
+                desc.dwSize = sizeof(DDSURFACEDESC2);
+                desc.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT | DDSD_MIPMAPCOUNT;
+                desc.ddsCaps.dwCaps = DDSCAPS_SYSTEMMEMORY | DDSCAPS_COMPLEX | DDSCAPS_TEXTURE | DDSCAPS_MIPMAP;
+                desc.dwMipMapCount = textureHeader.m_mipCount;
+                desc.dwWidth = textureHeader.m_width;
+                desc.dwHeight = textureHeader.m_height;
+                desc.ddpfPixelFormat.dwSize = sizeof(DDPIXELFORMAT);
+                desc.ddpfPixelFormat.dwFlags = pixelFlags;
+                desc.ddpfPixelFormat.dwRGBBitCount = 16;
+                desc.dwAlphaBitDepth = alphaBitDepth;
+                desc.ddpfPixelFormat.dwRBitMask = redBits;
+                desc.ddpfPixelFormat.dwGBitMask = greenChannel;
+                desc.ddpfPixelFormat.dwBBitMask = bMask;
+                desc.ddpfPixelFormat.dwRGBAlphaBitMask = alphaBits;
+
+                result = m_ddraw->CreateSurface(&desc, &systemSurface, NULL);
+                if (result != 0)
+                    return m_device->SetTexture(stage, NULL);
+
+                result = systemSurface->QueryInterface(g_iidTexture2, (void **)&sourceTexture);
+                if (result != 0)
+                    return m_device->SetTexture(stage, NULL);
+
+                surfaceLevelPtr = systemSurface;
+                mipWidthSpan = textureHeader.m_width;
+                mipHeight = textureHeader.m_height;
+                for (mipLevel = 0; mipLevel < textureHeader.m_mipCount; mipLevel++)
+                {
+                    if (mipLevel > 0)
                     {
-                        if (m_textureSlots[index].m_surface)
-                        {
-                            usageWeight = 2 - m_textureSlots[index].m_usage;
-                            ageScore = m_textureSlots[index].m_width * m_textureSlots[index].m_height
-                                       * (FrameCounter(*this) - m_textureSlots[index].m_lastUsedFrame + 1)
-                                       * usageWeight;
-                            if (ageScore > maxScore)
-                            {
-                                maxScore = ageScore;
-                                lruIndex = index;
-                            }
-                        }
+                        capsData.dwCaps = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP;
+                        result = surfaceLevelPtr->GetAttachedSurface(&capsData, &surfaceLevelPtr);
+                        if (result != 0)
+                            return m_device->SetTexture(stage, NULL);
                     }
-                    pendingReload = 0;
-                    if (LowDetail(*this) == 0)
+
+                    desc.dwSize = sizeof(DDSURFACEDESC2);
+                    result = surfaceLevelPtr->Lock(NULL, &desc, DDLOCK_WAIT, NULL);
+                    if (result != 0)
+                        return m_device->SetTexture(stage, NULL);
+
+                    if (!m_textureSlots[texIndex].m_data)
                     {
-                        if (m_textureSlots[lruIndex].m_lastUsedFrame >= FrameCounter(*this) - 1)
-                        {
-                            sourceTexture->Release();
-                            systemSurface->Release();
-                            LowDetail(*this) = 1;
-                            goto reload;
-                        }
-                        m_textureSlots[lruIndex].m_texture->Release();
-                        m_textureSlots[lruIndex].m_texture = NULL;
-                        m_textureSlots[lruIndex].m_surface->Release();
-                        m_textureSlots[lruIndex].m_surface = NULL;
-                        continue;
+                        ReadFile(handle, desc.lpSurface, mipWidthSpan * mipHeight * 2, &readCount, NULL);
                     }
                     else
                     {
-                        m_textureSlots[lruIndex].m_texture->Release();
-                        m_textureSlots[lruIndex].m_texture = NULL;
-                        m_textureSlots[lruIndex].m_surface->Release();
-                        m_textureSlots[lruIndex].m_surface = NULL;
-                        continue;
+                        memcpy(desc.lpSurface, pixelBuffer, mipWidthSpan * mipHeight * 2);
+                        pixelBuffer += mipWidthSpan * mipHeight * 2;
                     }
+                    surfaceLevelPtr->Unlock(NULL);
+                    mipWidthSpan >>= 1;
+                    mipHeight >>= 1;
                 }
+
+                if (!m_textureSlots[texIndex].m_data)
+                    CloseHandle(handle);
+
+                memset(&desc, 0, sizeof(desc));
+                desc.dwSize = sizeof(DDSURFACEDESC2);
+                desc.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT | DDSD_MIPMAPCOUNT;
+                desc.ddsCaps.dwCaps = 0x4405008;
+                desc.dwMipMapCount = textureHeader.m_mipCount;
+                desc.dwWidth = textureHeader.m_width;
+                desc.dwHeight = textureHeader.m_height;
+                desc.dwAlphaBitDepth = alphaBitDepth;
+                desc.ddpfPixelFormat.dwRGBBitCount = 16;
+                desc.ddpfPixelFormat.dwFlags = pixelFlags;
+                desc.ddpfPixelFormat.dwRBitMask = redBits;
+                desc.ddpfPixelFormat.dwGBitMask = greenChannel;
+                desc.ddpfPixelFormat.dwBBitMask = bMask;
+                desc.ddpfPixelFormat.dwRGBAlphaBitMask = alphaBits;
+
+                for (;;)
+                {
+                    AvailableVidMem(*this) = GetFreeVideoMemory();
+                    result = m_ddraw->CreateSurface(&desc, &m_textureSlots[texIndex].m_surface, NULL);
+                    if (result != 0)
+                    {
+                        lruIndex = 0;
+                        maxScore = 0;
+                        for (index = 0; index < (int)(ENGINE_TEXTURE_SLOT_CAPACITY); index++)
+                        {
+                            if (m_textureSlots[index].m_surface)
+                            {
+                                usageWeight = 2 - m_textureSlots[index].m_usage;
+                                ageScore = m_textureSlots[index].m_width * m_textureSlots[index].m_height
+                                           * (FrameCounter(*this) - m_textureSlots[index].m_lastUsedFrame + 1)
+                                           * usageWeight;
+                                if (ageScore > maxScore)
+                                {
+                                    maxScore = ageScore;
+                                    lruIndex = index;
+                                }
+                            }
+                        }
+                        pendingReload = 0;
+                        if (LowDetail(*this) == 0)
+                        {
+                            if (m_textureSlots[lruIndex].m_lastUsedFrame >= FrameCounter(*this) - 1)
+                            {
+                                sourceTexture->Release();
+                                systemSurface->Release();
+                                LowDetail(*this) = 1;
+                                reloadNeeded = true;
+                                break;
+                            }
+                            m_textureSlots[lruIndex].m_texture->Release();
+                            m_textureSlots[lruIndex].m_texture = NULL;
+                            m_textureSlots[lruIndex].m_surface->Release();
+                            m_textureSlots[lruIndex].m_surface = NULL;
+                            continue;
+                        }
+                        else
+                        {
+                            m_textureSlots[lruIndex].m_texture->Release();
+                            m_textureSlots[lruIndex].m_texture = NULL;
+                            m_textureSlots[lruIndex].m_surface->Release();
+                            m_textureSlots[lruIndex].m_surface = NULL;
+                            continue;
+                        }
+                    }
+                    break;
+                }
+
+                if (reloadNeeded)
+                    continue;
+
+                result = m_textureSlots[texIndex].m_surface->QueryInterface(
+                    g_iidTexture2, (void **)&m_textureSlots[texIndex].m_texture);
+                if (result != 0)
+                    return m_device->SetTexture(stage, NULL);
+
+                result = m_textureSlots[texIndex].m_texture->Load(sourceTexture);
+                if (result != 0)
+                    return m_device->SetTexture(stage, NULL);
+
+                sourceTexture->Release();
+                systemSurface->Release();
+                m_textureSlots[texIndex].m_width = textureHeader.m_width;
+                m_textureSlots[texIndex].m_height = textureHeader.m_height;
+                m_textureSlots[texIndex].m_usage = LowDetail(*this);
                 break;
             }
-
-            result = m_textureSlots[texIndex].m_surface->QueryInterface(g_iidTexture2,
-                                                                        (void **)&m_textureSlots[texIndex].m_texture);
-            if (result != 0)
-                return m_device->SetTexture(stage, NULL);
-
-            result = m_textureSlots[texIndex].m_texture->Load(sourceTexture);
-            if (result != 0)
-                return m_device->SetTexture(stage, NULL);
-
-            sourceTexture->Release();
-            systemSurface->Release();
-            m_textureSlots[texIndex].m_width = textureHeader.m_width;
-            m_textureSlots[texIndex].m_height = textureHeader.m_height;
-            m_textureSlots[texIndex].m_usage = LowDetail(*this);
         }
 
         result = m_device->SetTexture(stage, m_textureSlots[texIndex].m_texture);
     }
 }
 
-#pragma optimize("", on)
 
 int ENGINE::UpdateTextureCache()
 {

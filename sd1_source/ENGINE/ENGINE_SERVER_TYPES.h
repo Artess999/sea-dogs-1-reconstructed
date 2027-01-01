@@ -41,6 +41,7 @@ struct IDirectDrawSurface4;
 struct IDirectDrawGammaControl;
 struct IDirect3DTexture2;
 struct ENGINE_SPRITE_INSTANCE;
+struct GeometryGroup;
 struct IDirect3D3;
 struct IDirect3DDevice3;
 struct IDirect3DViewport3;
@@ -796,111 +797,6 @@ struct ENGINE_MESH
     int triCount;
 };
 
-class ENGINE_RENDER_DEVICE
-{
-public:
-    virtual int __stdcall Unk00() = 0;
-    virtual int __stdcall Unk01() = 0;
-    virtual int __stdcall Unk02() = 0;
-    virtual int __stdcall Unk03() = 0;
-    virtual int __stdcall Unk04() = 0;
-    virtual int __stdcall Unk05() = 0;
-    virtual int __stdcall Unk06() = 0;
-    virtual int __stdcall Unk07() = 0;
-    virtual int __stdcall Unk08() = 0;
-    virtual int __stdcall Unk09() = 0;
-    virtual int __stdcall Unk10() = 0;
-    virtual int __stdcall Unk11() = 0;
-    virtual int __stdcall Unk12() = 0;
-    virtual int __stdcall Unk13() = 0;
-    virtual int __stdcall Unk14() = 0;
-    virtual int __stdcall Unk15() = 0;
-    virtual int __stdcall Unk16() = 0;
-    virtual int __stdcall Unk17() = 0;
-    virtual int __stdcall Unk18() = 0;
-    virtual int __stdcall Unk19() = 0;
-    virtual int __stdcall Unk20() = 0;
-    virtual int __stdcall Unk21() = 0;
-    virtual int __stdcall SetRenderState(dword state, dword value) = 0;
-    virtual int __stdcall Unk23() = 0;
-    virtual int __stdcall Unk24() = 0;
-    virtual int __stdcall Unk25() = 0;
-    virtual int __stdcall Unk26() = 0;
-    virtual int __stdcall Unk27() = 0;
-    virtual int __stdcall DrawPrimitive(dword primitive, dword fvf, const void *vertices, dword count, dword flags) = 0;
-};
-
-class ENGINE_3D_RENDERER
-{
-public:
-    void SetupCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ);
-    void UpdateCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ);
-    void ApplyCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ, GAME_MATRIX *matrix,
-                     int useMatrix);
-    void DrawClippedPolygon(int textureId, const ENGINE_TL_VERTEX *verts, int mode);
-    void DrawGridSprite(float x, float y, float z, float size, int layer, float alpha, int columns, int rows,
-                        int frame);
-    void DrawProjectedTriangles(const ENGINE_TL_VERTEX *verts, int textureId);
-    int ClipPolygonVertices(ENGINE_TL_VERTEX *verts, const float *plane, float distance, int vertexCount);
-    void DrawMesh(ENGINE_MESH *mesh);
-    void ApplyTransform(const GAME_MATRIX *matrix);
-
-    byte m_unk_0000[0x9C17C];
-    ENGINE_RENDER_DEVICE *m_device;
-    byte m_unk_9C180[0x9C1D8 - 0x9C180];
-    double m_clipX[ENGINE_CLIP_VERTEX_CAPACITY];
-    double m_clipY[ENGINE_CLIP_VERTEX_CAPACITY];
-    double m_clipZ[ENGINE_CLIP_VERTEX_CAPACITY];
-    float m_polyU[ENGINE_CLIP_VERTEX_CAPACITY];
-    float m_polyV[ENGINE_CLIP_VERTEX_CAPACITY];
-    dword m_polyColor0[ENGINE_CLIP_VERTEX_CAPACITY];
-    dword m_polyColor1[ENGINE_CLIP_VERTEX_CAPACITY];
-    int m_polyCount;
-    dword m_lockedScreen;
-    dword m_is565;
-    float m_centerX;
-    float m_centerY;
-    float m_clipLeft;
-    float m_clipRight;
-    float m_clipTop;
-    float m_clipBottom;
-    float m_projScale;
-    float m_orient[ENGINE_MATRIX3_ELEMENT_COUNT];
-    dword m_unk_9C3B4;
-    dword m_unk_9C3B8;
-    int m_statVertices;
-    CVECTOR m_frustum[4];
-    int m_screenWidth;
-    int m_screenHeight;
-    int m_flags;
-    int m_hwnd;
-    float m_angleX;
-    float m_angleY;
-    float m_angleZ;
-    float m_posX;
-    float m_posY;
-    float m_posZ;
-    float m_cosY;
-    float m_sinY;
-    float m_cosX;
-    float m_sinX;
-    float m_cosZ;
-    float m_sinZ;
-    float m_cosNegY;
-    float m_sinNegY;
-    float m_cosNegX;
-    float m_sinNegX;
-    float m_cosNegZ;
-    float m_sinNegZ;
-    float m_projTan;
-    float m_projAspect;
-    float m_projInvTan;
-    float m_projInvAspect;
-    float m_view[ENGINE_MATRIX3_ELEMENT_COUNT];
-    float m_cameraRotation[ENGINE_MATRIX3_DIMENSION][ENGINE_MATRIX3_DIMENSION];
-    float m_cameraPosition[ENGINE_VECTOR_COMPONENT_COUNT];
-};
-
 struct CollisionObject
 {
     byte m_unk_00[4];
@@ -982,25 +878,38 @@ struct CollisionHit
     dword m_faceIndex;
 };
 
+struct CollisionQueryScratch
+{
+    dword m_bspHitGroupIndex;
+    float m_treeHitT;
+    float m_bestHitDistance;
+};
+
 struct CollisionQueryState
 {
     float m_origin[ENGINE_VECTOR_COMPONENT_COUNT];
-    byte m_pad_0C[0x0C];
+    dword m_bspHitTriangleIndex;
+    dword m_hitGroupIndex;
+    byte m_pad_14[4];
     GAME_VECTOR m_corner0;
     byte m_pad_24[4];
     GAME_VECTOR m_corner1;
     byte m_pad_34[4];
     GAME_VECTOR m_corner2;
-    byte m_pad_44[0x20];
+    byte m_pad_44[4];
+    float m_hitNormal[ENGINE_VECTOR_COMPONENT_COUNT];
+    byte m_pad_54[4];
+    float m_treeHitNormal[ENGINE_VECTOR_COMPONENT_COUNT];
     int m_scanStart;
     float m_slabWidth[ENGINE_VECTOR_COMPONENT_COUNT];
     byte m_pad_74[4];
     float m_planes[ENGINE_COLLISION_PLANE_COUNT][ENGINE_VECTOR_COMPONENT_COUNT];
     int m_hitCount;
-    dword m_endMarker;
+    dword m_hitTriangleIndex;
     dword m_flags;
     CollisionMesh **m_meshTable;
-    byte m_pad_AC[0x0C];
+    GeometryGroup **m_activeGroupTable;
+    CollisionQueryScratch m_bspTail;
     float m_transformedOrigin[ENGINE_VECTOR_COMPONENT_COUNT];
     float m_tolerance;
     GAME_VECTOR m_rotRow0;
@@ -1063,6 +972,17 @@ public:
     void RenderGeometry(int geometryIndex, int meshIndex, dword flags);
     void RenderClippedGeometry(int geometryIndex, int meshIndex, dword flags);
     int ClipPolygon();
+    void SetupCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ);
+    void UpdateCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ);
+    void ApplyCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ, GAME_MATRIX *matrix,
+                     int useMatrix);
+    void DrawClippedPolygon(int textureId, const ENGINE_TL_VERTEX *verts, int mode);
+    void DrawGridSprite(float x, float y, float z, float size, int layer, float alpha, int columns, int rows,
+                        int frame);
+    void DrawProjectedTriangles(const ENGINE_TL_VERTEX *verts, int textureId);
+    int ClipPolygonVertices(ENGINE_TL_VERTEX *verts, const float *plane, float distance, int vertexCount);
+    void DrawMesh(ENGINE_MESH *mesh);
+    void ApplyTransform(const GAME_MATRIX *matrix);
 
     dword SendEntityCommand(dword vertices, int vertexCount, dword textureId);
     int BindTexture(int texIndex, int stage);
@@ -1176,7 +1096,9 @@ public:
 
     float m_projScale;
 
-    byte m_pad_9C390[0x9C3BC - 0x9C390];
+    float m_orient[ENGINE_MATRIX3_ELEMENT_COUNT];
+    dword m_unk_9C3B4;
+    dword m_unk_9C3B8;
 
     dword m_processedTriangles;
 
@@ -1189,14 +1111,26 @@ public:
 
     HWND m_hwnd;
 
-    byte m_pad_9C400[0x9C40C - 0x9C400];
+    float m_angleX;
+    float m_angleY;
+    float m_angleZ;
 
     float m_cameraX;
     float m_cameraY;
     float m_cameraZ;
 
-    float m_invProj[6];
-    byte m_pad_9C430[0x9C448 - 0x9C430];
+    float m_cosY;
+    float m_sinY;
+    float m_cosX;
+    float m_sinX;
+    float m_cosZ;
+    float m_sinZ;
+    float m_cosNegY;
+    float m_sinNegY;
+    float m_cosNegX;
+    float m_sinNegX;
+    float m_cosNegZ;
+    float m_sinNegZ;
 
     float m_tanHalfFov;
     float m_planeScaleB;

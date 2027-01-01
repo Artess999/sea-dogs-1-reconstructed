@@ -105,7 +105,7 @@ int WORLD_DATA::CheckCannons()
 
 int CheckShells(WORLD_DATA *worldData)
 {
-    char name[0x40];
+    char name[FANTOMS_CHECK_NAME_CAPACITY];
     int parsedValue;
     if (!worldData->m_idf.Open("RESOURCE\\WORLDS\\shells.idf"))
         return 0;
@@ -155,7 +155,7 @@ int WORLD_DATA::CheckNations()
 
 int CheckCrew(WORLD_DATA *worldData)
 {
-    char name[0x40];
+    char name[FANTOMS_CHECK_NAME_CAPACITY];
     int parsedValue;
     if (!worldData->m_idf.Open("RESOURCE\\WORLDS\\crew.idf"))
         return 0;

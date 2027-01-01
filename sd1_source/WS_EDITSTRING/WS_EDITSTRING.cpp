@@ -133,7 +133,7 @@ long WS_EDITSTRING::Realize(dword, long)
 
     if (blink && m_editActive && m_inside)
     {
-        char visibleText[0x200];
+        char visibleText[WS_EDITSTRING_VISIBLE_TEXT_CAPACITY];
 
         strncpy(visibleText, m_text + m_scroll, m_cursor - m_scroll);
         visibleText[m_cursor - m_scroll] = 0;
@@ -291,7 +291,7 @@ long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
 
 void WS_EDITSTRING::AdjustScroll()
 {
-    char visibleText[0x200];
+    char visibleText[WS_EDITSTRING_VISIBLE_TEXT_CAPACITY];
 
     float maxWidth = m_rect.right - m_rect.left - ((float)m_size[0] * m_scale + 8.0f);
 

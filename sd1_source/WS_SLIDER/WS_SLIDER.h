@@ -9,6 +9,8 @@
 #include "vapi.h"
 #include "service.h"
 
+#define WS_SLIDER_TEXT_CAPACITY 256
+
 class PLAYER;
 
 class WS_SLIDER : public Entity

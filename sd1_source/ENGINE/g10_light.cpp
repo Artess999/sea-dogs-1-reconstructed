@@ -101,7 +101,7 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, ENGINE_LAYER_NODE 
     CVECTOR baseColor(m_red * 255.0f, m_green * 255.0f, m_blue * 255.0f);
 
     groupIndex = -1;
-    meshId = node->u.m_fields.meshRef.meshId;
+    meshId = node->m_fields.meshRef.meshId;
     submeshTotal = g_geometryCache.GetFrameCount(meshId);
 
     for (si = 0; si < submeshTotal; ++si)
@@ -128,7 +128,7 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, ENGINE_LAYER_NODE 
 
             if ((flags & 1) && (mode & 1))
             {
-                refs[0] = (dword)node->u.m_fields.id;
+                refs[0] = (dword)node->m_fields.id;
                 refs[1] = -1;
                 CVECTOR normal = CVECTOR(vertexData[vi].m_nx, vertexData[vi].m_ny, vertexData[vi].m_nz);
                 CVECTOR offset;
@@ -258,7 +258,7 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, ENGINE_LAYER_NODE *node)
     expHalf = ((double)exponent + g_d_one) * -0.5;
     baseColor = CVECTOR(m_red * 255.0f, m_green * 255.0f, m_blue * 255.0f);
     groupIndex = -1;
-    meshId = node->u.m_fields.meshRef.meshId;
+    meshId = node->m_fields.meshRef.meshId;
     submeshTotal = g_geometryCache.GetFrameCount(meshId);
 
     for (si = 0; si < submeshTotal; ++si)
@@ -466,7 +466,7 @@ void ENGINE_LIGHT_ITEM::ApplyMesh(int, int layerSlot, ENGINE_LAYER_NODE *node)
 
     baseColor = CVECTOR(m_red * 255.0f, m_green * 255.0f, m_blue * 255.0f);
 
-    mesh = node->u.m_fields.meshRef.mesh;
+    mesh = node->m_fields.meshRef.mesh;
     if (mesh->flags & 0x10)
         return;
     count = mesh->count;

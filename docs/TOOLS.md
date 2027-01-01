@@ -20,6 +20,7 @@
 | `tools/recon/format_staged_cpp.py --staged` | formats staged C/C++ hunks under `sd1_source/` with `clang-format`; restages changed files and exits 1 so the commit pauses for review/rebuild. Resolves `SD1_CLANG_FORMAT`, `PATH`, or Visual Studio LLVM. |
 | `tools/recon/tests/test_format_staged_cpp.py`, `test_sd1_paths.py` | unit tests for the kept formatter and path helpers (`python -m pytest tools\recon\tests -q`). |
 | `test/unit/run_tests.ps1` | builds and runs the native VC6 C++ unit tests (`test/unit/`); covers shared token-search and cannon-bearing helpers and the ENGINE trace-buffer helpers. |
+| `test/integration/run_tests.ps1` | builds the widget targets and runs the native VC6 C++ integration tests (`test/integration/`); loads the staged widget DLLs with a fake VAPI/SERVICE and checks `SET_TEXT`/`SET_STRING` bounds behavior. |
 
 ## Historical records
 

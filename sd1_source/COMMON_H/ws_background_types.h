@@ -2,6 +2,7 @@
 #define _WS_BACKGROUND_TYPES_H_
 
 #include <windows.h>
+#define WS_BACKGROUND_SCREEN_SIZE_COMPONENT_COUNT 2
 #include "d_types.h"
 #include "ui_types.h"
 #include "face.h"

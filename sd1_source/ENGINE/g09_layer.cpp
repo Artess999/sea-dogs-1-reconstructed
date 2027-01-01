@@ -560,9 +560,9 @@ int LAYER::CreateEntity(const char *name, const char *category, int configId, in
         entity->m_fields.m_configId = configId;
         entity->m_fields.m_layerTag = m_layerTag;
         entity->m_fields.m_owner = 0;
-        entity->m_fields.m_state = -1;
+        entity->m_fields.m_resourceIndex = -1;
         if (configId >= 0)
-            entity->m_fields.m_state = (int)m_baseApi.OpenResourceStub(configId, (long)entity);
+            entity->m_fields.m_resourceIndex = (int)m_baseApi.OpenResourceStub(configId, (long)entity);
 
         int slot = AllocSlot(type);
         if (slot < 0 || slot >= ENGINE_LAYER_MAX_HANDLES)

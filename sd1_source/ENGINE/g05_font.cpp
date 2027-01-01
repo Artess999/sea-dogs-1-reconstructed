@@ -179,10 +179,8 @@ int ENGINE_FONT_MANAGER::DrawGlyphQuad(int fontIndex, float *position, unsigned 
     m_vertices[5].m_u = m_glyphRect.right;
     m_vertices[5].m_v = m_glyphRect.bottom;
 
-    ViewAs<ENGINE_3D_RENDERER>(lpContext)->DrawProjectedTriangles((const ENGINE_TL_VERTEX *)m_vertices,
-                                                                  m_fonts[fontIndex]->m_textureHandle);
-    ViewAs<ENGINE_3D_RENDERER>(lpContext)->DrawProjectedTriangles((const ENGINE_TL_VERTEX *)&m_vertices[3],
-                                                                  m_fonts[fontIndex]->m_textureHandle);
+    lpContext->DrawProjectedTriangles((const ENGINE_TL_VERTEX *)m_vertices, m_fonts[fontIndex]->m_textureHandle);
+    lpContext->DrawProjectedTriangles((const ENGINE_TL_VERTEX *)&m_vertices[3], m_fonts[fontIndex]->m_textureHandle);
 
     return roundedWidth;
 }

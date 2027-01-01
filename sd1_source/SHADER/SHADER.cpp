@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "engine_config.h"
 #include "face.h"
 #include <string.h>
 #include "SHADER.h"
@@ -9,7 +10,7 @@
 
 static TEXTURED_FACE g_face[SHADER_FACE_COUNT] = {{0}};
 static dword g_gap[SHADER_GAP_DWORD_COUNT] = {0, 0};
-static char g_interface[0xE4] = {0};
+static char g_interface[sizeof(ENGINE_CONFIG)] = {0};
 static dword g_texture = 0;
 
 BOOL SHADER::Init(void *api)

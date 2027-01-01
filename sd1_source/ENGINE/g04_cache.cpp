@@ -248,7 +248,7 @@ int GEOMETRY::DrawInstance(int modelHandle, int coreItemId)
     }
 
     if (inst->m_flags & 0x40)
-        ViewAs<ENGINE_3D_RENDERER>(lpContext)->DrawMesh(reinterpret_cast<ENGINE_MESH *>(recordIndex));
+        lpContext->DrawMesh(reinterpret_cast<ENGINE_MESH *>(recordIndex));
     return 1;
 }
 
@@ -275,7 +275,7 @@ int GEOMETRY::DrawInstanceSimple(ENGINE_GEOM_INSTANCE *instance)
     }
     else if (instance->m_flags & 0x40)
     {
-        ViewAs<ENGINE_3D_RENDERER>(lpContext)->DrawMesh(reinterpret_cast<ENGINE_MESH *>(recordIndex));
+        lpContext->DrawMesh(reinterpret_cast<ENGINE_MESH *>(recordIndex));
     }
     return 1;
 }

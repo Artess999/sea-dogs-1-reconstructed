@@ -17,7 +17,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     if (!item)
         return 0;
 
-    item->m_unknown88C = -1;
+    item->unk_88C = -1;
 
     return item;
 }

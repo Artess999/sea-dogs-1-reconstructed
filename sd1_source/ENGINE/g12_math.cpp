@@ -1,4 +1,5 @@
 #include <windows.h>
+#include <d3d.h>
 #include "service.h"
 #include "g_view.h"
 #include <math.h>
@@ -50,11 +51,11 @@ static __inline CVECTOR CrossProduct(const CVECTOR &lhs, const CVECTOR &rhs)
     return crossProduct;
 }
 
-void ENGINE_3D_RENDERER::SetupCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ)
+void ENGINE::SetupCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ)
 {
-    m_posX = posX;
-    m_posY = posY;
-    m_posZ = posZ;
+    m_cameraX = posX;
+    m_cameraY = posY;
+    m_cameraZ = posZ;
     m_angleX = angleX;
     m_angleY = angleY;
     m_angleZ = angleZ;
@@ -70,17 +71,17 @@ void ENGINE_3D_RENDERER::SetupCamera(float posX, float posY, float posZ, float a
 
     float sinZSinX = m_sinZ * m_sinX;
     float view0Term = m_sinY * sinZSinX;
-    m_view[0] = view0Term + m_cosZ * m_cosY;
-    m_view[1] = m_sinZ * m_cosX;
-    m_view[2] = m_cosY * sinZSinX - m_cosZ * m_sinY;
+    m_camMatrix[0] = view0Term + m_cosZ * m_cosY;
+    m_camMatrix[1] = m_sinZ * m_cosX;
+    m_camMatrix[2] = m_cosY * sinZSinX - m_cosZ * m_sinY;
     float cosZSinX = m_cosZ * m_sinX;
-    m_view[3] = m_sinY * cosZSinX - m_sinZ * m_cosY;
-    m_view[4] = m_cosZ * m_cosX;
+    m_camMatrix[3] = m_sinY * cosZSinX - m_sinZ * m_cosY;
+    m_camMatrix[4] = m_cosZ * m_cosX;
     float view5Term = m_cosY * cosZSinX;
-    m_view[5] = view5Term + m_sinZ * m_sinY;
-    m_view[6] = m_cosX * m_sinY;
-    m_view[7] = -sinX;
-    m_view[8] = m_cosX * m_cosY;
+    m_camMatrix[5] = view5Term + m_sinZ * m_sinY;
+    m_camMatrix[6] = m_cosX * m_sinY;
+    m_camMatrix[7] = -sinX;
+    m_camMatrix[8] = m_cosX * m_cosY;
 
     float negY = -angleY;
     m_cosNegY = cos(negY);
@@ -92,8 +93,8 @@ void ENGINE_3D_RENDERER::SetupCamera(float posX, float posY, float posZ, float a
     m_cosNegZ = cos(negZ);
     m_sinNegZ = sin(negZ);
 
-    CVECTOR frustumCornerA(-m_projInvTan, -m_projAspect, 1.0f);
-    CVECTOR frustumCornerB(-m_projInvTan, m_projAspect, 1.0f);
+    CVECTOR frustumCornerA(-m_projInvTan, -m_planeScaleB, 1.0f);
+    CVECTOR frustumCornerB(-m_projInvTan, m_planeScaleB, 1.0f);
 
     {
         CVECTOR plane = CrossProduct(frustumCornerA, frustumCornerB);
@@ -102,39 +103,39 @@ void ENGINE_3D_RENDERER::SetupCamera(float posX, float posY, float posZ, float a
         lengthSq += plane.y * plane.y;
         float length = (float)sqrt(lengthSq);
         GeometryVec3 planeNormal;
-        memcpy(&m_frustum[0], planeNormal.Set(plane.x / length, plane.y / length, plane.z / length),
-               sizeof(m_frustum[0]));
+        memcpy(&m_frustumPlane[0], planeNormal.Set(plane.x / length, plane.y / length, plane.z / length),
+               sizeof(m_frustumPlane[0]));
     }
     {
-        frustumCornerA = CVECTOR(m_projInvTan, m_projAspect, 1.0f);
+        frustumCornerA = CVECTOR(m_projInvTan, m_planeScaleB, 1.0f);
         CVECTOR plane = CrossProduct(frustumCornerB, frustumCornerA);
         float lengthSq = plane.x * plane.x;
         lengthSq += plane.z * plane.z;
         lengthSq += plane.y * plane.y;
         float length = (float)sqrt(lengthSq);
         GeometryVec3 planeNormal;
-        memcpy(&m_frustum[3], planeNormal.Set(plane.x / length, plane.y / length, plane.z / length),
-               sizeof(m_frustum[3]));
+        memcpy(&m_frustumPlane[3], planeNormal.Set(plane.x / length, plane.y / length, plane.z / length),
+               sizeof(m_frustumPlane[3]));
     }
     {
-        frustumCornerB = CVECTOR(m_projInvTan, -m_projAspect, 1.0f);
+        frustumCornerB = CVECTOR(m_projInvTan, -m_planeScaleB, 1.0f);
         CVECTOR plane = CrossProduct(frustumCornerA, frustumCornerB);
         float length = (float)sqrt(plane.x * plane.x + plane.z * plane.z + plane.y * plane.y);
         GeometryVec3 planeNormal;
-        memcpy(&m_frustum[1], planeNormal.Set(plane.x / length, plane.y / length, plane.z / length),
-               sizeof(m_frustum[1]));
+        memcpy(&m_frustumPlane[1], planeNormal.Set(plane.x / length, plane.y / length, plane.z / length),
+               sizeof(m_frustumPlane[1]));
     }
     {
-        frustumCornerA = CVECTOR(-m_projInvTan, -m_projAspect, 1.0f);
+        frustumCornerA = CVECTOR(-m_projInvTan, -m_planeScaleB, 1.0f);
         CVECTOR plane = CrossProduct(frustumCornerB, frustumCornerA);
         float length = (float)sqrt(GeometryLengthSquared(&plane.x));
         GeometryVec3 planeNormal;
-        memcpy(&m_frustum[2], planeNormal.Set(plane.x / length, plane.y / length, plane.z / length),
-               sizeof(m_frustum[2]));
+        memcpy(&m_frustumPlane[2], planeNormal.Set(plane.x / length, plane.y / length, plane.z / length),
+               sizeof(m_frustumPlane[2]));
     }
 }
 
-void ENGINE_3D_RENDERER::UpdateCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ)
+void ENGINE::UpdateCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ)
 {
     float cosY = cos(angleY);
     float sinY = sin(angleY);
@@ -164,50 +165,50 @@ void ENGINE_3D_RENDERER::UpdateCamera(float posX, float posY, float posZ, float 
     float r23 = cosY * cosX;
     m_orient[8] = r23;
 
-    float dx = posX - m_posX;
-    float dy = posY - m_posY;
-    float dz = posZ - m_posZ;
+    float dx = posX - m_cameraX;
+    float dy = posY - m_cameraY;
+    float dz = posZ - m_cameraZ;
 
-    float c00 = r00 * m_view[0];
-    c00 += r12 * m_view[1] + r02 * m_view[2];
+    float c00 = r00 * m_camMatrix[0];
+    c00 += r12 * m_camMatrix[1] + r02 * m_camMatrix[2];
     m_cameraRotation[0][0] = c00;
-    float c01 = r01 * m_view[0];
-    c01 += r22 * m_view[1] + r13 * m_view[2];
+    float c01 = r01 * m_camMatrix[0];
+    c01 += r22 * m_camMatrix[1] + r13 * m_camMatrix[2];
     m_cameraRotation[0][1] = c01;
-    float c02 = r11 * m_view[0];
-    c02 += r21 * m_view[1] + r23 * m_view[2];
+    float c02 = r11 * m_camMatrix[0];
+    c02 += r21 * m_camMatrix[1] + r23 * m_camMatrix[2];
     m_cameraRotation[0][2] = c02;
-    float c03 = dy * m_view[1];
-    c03 += dx * m_view[0];
-    c03 += dz * m_view[2];
+    float c03 = dy * m_camMatrix[1];
+    c03 += dx * m_camMatrix[0];
+    c03 += dz * m_camMatrix[2];
     m_cameraPosition[0] = c03;
 
-    float c10 = r12 * m_view[4];
-    c10 += r02 * m_view[5] + r00 * m_view[3];
+    float c10 = r12 * m_camMatrix[4];
+    c10 += r02 * m_camMatrix[5] + r00 * m_camMatrix[3];
     m_cameraRotation[1][0] = c10;
-    float c11 = r22 * m_view[4];
-    c11 += r13 * m_view[5] + r01 * m_view[3];
+    float c11 = r22 * m_camMatrix[4];
+    c11 += r13 * m_camMatrix[5] + r01 * m_camMatrix[3];
     m_cameraRotation[1][1] = c11;
-    float c12 = r21 * m_view[4];
-    c12 += r23 * m_view[5] + r11 * m_view[3];
+    float c12 = r21 * m_camMatrix[4];
+    c12 += r23 * m_camMatrix[5] + r11 * m_camMatrix[3];
     m_cameraRotation[1][2] = c12;
-    float c13 = dy * m_view[4];
-    c13 += dz * m_view[5];
-    c13 += dx * m_view[3];
+    float c13 = dy * m_camMatrix[4];
+    c13 += dz * m_camMatrix[5];
+    c13 += dx * m_camMatrix[3];
     m_cameraPosition[1] = c13;
 
-    float c20 = r02 * m_view[8] + r00 * m_view[6];
-    c20 += r12 * m_view[7];
+    float c20 = r02 * m_camMatrix[8] + r00 * m_camMatrix[6];
+    c20 += r12 * m_camMatrix[7];
     m_cameraRotation[2][0] = c20;
-    float c21 = r13 * m_view[8] + r01 * m_view[6];
-    c21 += r22 * m_view[7];
+    float c21 = r13 * m_camMatrix[8] + r01 * m_camMatrix[6];
+    c21 += r22 * m_camMatrix[7];
     m_cameraRotation[2][1] = c21;
-    float c22 = r23 * m_view[8];
-    c22 += r11 * m_view[6];
-    c22 += r21 * m_view[7];
+    float c22 = r23 * m_camMatrix[8];
+    c22 += r11 * m_camMatrix[6];
+    c22 += r21 * m_camMatrix[7];
     m_cameraRotation[2][2] = c22;
-    float c23 = dz * m_view[8] + dx * m_view[6];
-    c23 += dy * m_view[7];
+    float c23 = dz * m_camMatrix[8] + dx * m_camMatrix[6];
+    c23 += dy * m_camMatrix[7];
     m_cameraPosition[2] = c23;
     g_clipM00 = c00;
     g_clipM20 = c20;
@@ -224,12 +225,12 @@ void ENGINE_3D_RENDERER::UpdateCamera(float posX, float posY, float posZ, float 
     g_projScaleCached = m_projScale;
     g_screenCenterX = m_centerX;
     g_screenCenterY = m_centerY;
-    g_planeScaleACached = m_projTan;
-    g_planeScaleBCached = m_projAspect;
+    g_planeScaleACached = m_tanHalfFov;
+    g_planeScaleBCached = m_planeScaleB;
 }
 
-void ENGINE_3D_RENDERER::ApplyCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ,
-                                     GAME_MATRIX *matrix, int useMatrix)
+void ENGINE::ApplyCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ,
+                         GAME_MATRIX *matrix, int useMatrix)
 {
     float cosY = cos(angleY);
     float sinY = sin(angleY);
@@ -304,43 +305,43 @@ void ENGINE_3D_RENDERER::ApplyCamera(float posX, float posY, float posZ, float a
         posZ = matrix->m4[3][2];
     }
 
-    float dx = posX - m_posX;
-    float dy = posY - m_posY;
-    float dz = posZ - m_posZ;
+    float dx = posX - m_cameraX;
+    float dy = posY - m_cameraY;
+    float dz = posZ - m_cameraZ;
 
-    float c00 = m_view[2] * m_orient[6];
-    c00 += m_orient[0] * m_view[0];
-    c00 += m_view[1] * m_orient[3];
+    float c00 = m_camMatrix[2] * m_orient[6];
+    c00 += m_orient[0] * m_camMatrix[0];
+    c00 += m_camMatrix[1] * m_orient[3];
     m_cameraRotation[0][0] = c00;
-    float c01 = m_view[1] * m_orient[4];
-    c01 += m_orient[7] * m_view[2];
-    c01 += m_orient[1] * m_view[0];
+    float c01 = m_camMatrix[1] * m_orient[4];
+    c01 += m_orient[7] * m_camMatrix[2];
+    c01 += m_orient[1] * m_camMatrix[0];
     m_cameraRotation[0][1] = c01;
-    float c02 = m_orient[2] * m_view[0];
-    c02 += m_orient[8] * m_view[2];
-    c02 += m_view[1] * m_orient[5];
+    float c02 = m_orient[2] * m_camMatrix[0];
+    c02 += m_orient[8] * m_camMatrix[2];
+    c02 += m_camMatrix[1] * m_orient[5];
     m_cameraRotation[0][2] = c02;
-    float c03 = dy * m_view[1];
-    c03 += dz * m_view[2];
-    c03 += dx * m_view[0];
+    float c03 = dy * m_camMatrix[1];
+    c03 += dz * m_camMatrix[2];
+    c03 += dx * m_camMatrix[0];
     m_cameraPosition[0] = c03;
 
-    float c10 = m_orient[0] * m_view[3] + m_view[5] * m_orient[6] + m_view[4] * m_orient[3];
+    float c10 = m_orient[0] * m_camMatrix[3] + m_camMatrix[5] * m_orient[6] + m_camMatrix[4] * m_orient[3];
     m_cameraRotation[1][0] = c10;
-    float c11 = m_view[4] * m_orient[4] + m_orient[7] * m_view[5] + m_view[3] * m_orient[1];
+    float c11 = m_camMatrix[4] * m_orient[4] + m_orient[7] * m_camMatrix[5] + m_camMatrix[3] * m_orient[1];
     m_cameraRotation[1][1] = c11;
-    float c12 = m_orient[2] * m_view[3] + m_view[5] * m_orient[8] + m_view[4] * m_orient[5];
+    float c12 = m_orient[2] * m_camMatrix[3] + m_camMatrix[5] * m_orient[8] + m_camMatrix[4] * m_orient[5];
     m_cameraRotation[1][2] = c12;
-    float c13 = dy * m_view[4] + dz * m_view[5] + dx * m_view[3];
+    float c13 = dy * m_camMatrix[4] + dz * m_camMatrix[5] + dx * m_camMatrix[3];
     m_cameraPosition[1] = c13;
 
-    float c20 = m_view[8] * m_orient[6] + m_view[6] * m_orient[0] + m_orient[3] * m_view[7];
+    float c20 = m_camMatrix[8] * m_orient[6] + m_camMatrix[6] * m_orient[0] + m_orient[3] * m_camMatrix[7];
     m_cameraRotation[2][0] = c20;
-    float c21 = m_view[6] * m_orient[1] + m_view[8] * m_orient[7] + m_view[7] * m_orient[4];
+    float c21 = m_camMatrix[6] * m_orient[1] + m_camMatrix[8] * m_orient[7] + m_camMatrix[7] * m_orient[4];
     m_cameraRotation[2][1] = c21;
-    float c22 = m_view[8] * m_orient[8] + m_orient[5] * m_view[7] + m_view[6] * m_orient[2];
+    float c22 = m_camMatrix[8] * m_orient[8] + m_orient[5] * m_camMatrix[7] + m_camMatrix[6] * m_orient[2];
     m_cameraRotation[2][2] = c22;
-    float c23 = dz * m_view[8] + dx * m_view[6] + dy * m_view[7];
+    float c23 = dz * m_camMatrix[8] + dx * m_camMatrix[6] + dy * m_camMatrix[7];
     m_cameraPosition[2] = c23;
 
     g_clipM00 = c00;
@@ -358,8 +359,8 @@ void ENGINE_3D_RENDERER::ApplyCamera(float posX, float posY, float posZ, float a
     g_projScaleCached = m_projScale;
     g_screenCenterX = m_centerX;
     g_screenCenterY = m_centerY;
-    g_planeScaleACached = m_projTan;
-    g_planeScaleBCached = m_projAspect;
+    g_planeScaleACached = m_tanHalfFov;
+    g_planeScaleBCached = m_planeScaleB;
 }
 
 static __inline dword LerpColor(dword cur, dword prev, double blend)
@@ -371,8 +372,7 @@ static __inline dword LerpColor(dword cur, dword prev, double blend)
     return ((dword)alpha << 24) | ((dword)red & 0xFF0000) | ((dword)green & 0xFF00) | ((dword)blue & 0xFF);
 }
 
-int ENGINE_3D_RENDERER::ClipPolygonVertices(ENGINE_TL_VERTEX *verts, const float *plane, float distance,
-                                            int vertexCount)
+int ENGINE::ClipPolygonVertices(ENGINE_TL_VERTEX *verts, const float *plane, float distance, int vertexCount)
 {
     int negativeCount = 0;
     for (int i = 0; i < vertexCount; ++i)
@@ -487,59 +487,59 @@ int ENGINE_3D_RENDERER::ClipPolygonVertices(ENGINE_TL_VERTEX *verts, const float
     return vertexCount;
 }
 
-void ENGINE_3D_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_TL_VERTEX *verts, int mode)
+void ENGINE::DrawClippedPolygon(int textureId, const ENGINE_TL_VERTEX *verts, int mode)
 {
     int i;
-    m_device->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
+    m_device->SetRenderState(static_cast<D3DRENDERSTATETYPE>(RENDER_STATE_CULLMODE), RENDER_CULL_NONE);
     g_clipCounts.plane0 = 0;
     g_clipCounts.plane1 = 0;
     g_clipCounts.plane2 = 0;
     g_clipCounts.plane3 = 0;
-    m_polyCount = 3;
+    m_clipCount = 3;
 
     for (i = 0; i < 3; ++i)
     {
         const ENGINE_TL_VERTEX *vertex = &verts[i];
-        float dx = vertex->x - m_posX;
-        float dy = vertex->y - m_posY;
-        float dz = vertex->z - m_posZ;
-        m_clipX[i] = dx * m_view[0] + dz * m_view[2] + dy * m_view[1];
-        m_clipY[i] = dx * m_view[3] + dz * m_view[5] + dy * m_view[4];
-        double clipZ = dx * m_view[6];
-        clipZ += dz * m_view[8];
-        clipZ += dy * m_view[7];
-        m_clipZ[i] = clipZ;
+        float dx = vertex->x - m_cameraX;
+        float dy = vertex->y - m_cameraY;
+        float dz = vertex->z - m_cameraZ;
+        m_clipA[i] = dx * m_camMatrix[0] + dz * m_camMatrix[2] + dy * m_camMatrix[1];
+        m_clipB[i] = dx * m_camMatrix[3] + dz * m_camMatrix[5] + dy * m_camMatrix[4];
+        double clipZ = dx * m_camMatrix[6];
+        clipZ += dz * m_camMatrix[8];
+        clipZ += dy * m_camMatrix[7];
+        m_clipC[i] = clipZ;
 
-        double clipXLimit = m_projTan * m_clipX[i];
-        if (m_clipZ[i] < clipXLimit)
+        double clipXLimit = m_tanHalfFov * m_clipA[i];
+        if (m_clipC[i] < clipXLimit)
             ++g_clipCounts.plane0;
-        if (m_clipZ[i] < -clipXLimit)
+        if (m_clipC[i] < -clipXLimit)
             ++g_clipCounts.plane1;
-        double aspectClipZ = m_clipZ[i] * m_projAspect;
-        if (aspectClipZ < m_clipY[i])
+        double aspectClipZ = m_clipC[i] * m_planeScaleB;
+        if (aspectClipZ < m_clipB[i])
             ++g_clipCounts.plane2;
-        if (-aspectClipZ > m_clipY[i])
+        if (-aspectClipZ > m_clipB[i])
             ++g_clipCounts.plane3;
 
-        m_polyU[i] = vertex->u;
-        m_polyV[i] = vertex->v;
-        m_polyColor0[i] = vertex->color0;
+        m_clipU[i] = vertex->u;
+        m_clipV[i] = vertex->v;
+        m_clipColor0[i] = vertex->color0;
         dword secondaryColor = vertex->color1;
-        m_polyColor1[i] = secondaryColor;
+        m_clipColor1[i] = secondaryColor;
 
         if (mode == 1)
         {
-            double scaledZ = m_clipZ[i];
+            double scaledZ = m_clipC[i];
             int alphaIndex = (int)(scaledZ * g_d_alphaRampScale);
             if (alphaIndex < 0)
                 alphaIndex = 0;
             else if (alphaIndex > 0xFFFF)
                 alphaIndex = 0xFFFF;
-            m_polyColor1[i] = secondaryColor | ((dword)g_alphaRamp[alphaIndex] << 24);
+            m_clipColor1[i] = secondaryColor | ((dword)g_alphaRamp[alphaIndex] << 24);
         }
     }
 
-    int result = m_polyCount;
+    int result = m_clipCount;
     if (g_clipCounts.plane0 != result && g_clipCounts.plane1 != result && g_clipCounts.plane2 != result
         && g_clipCounts.plane3 != result)
     {
@@ -553,22 +553,22 @@ void ENGINE_3D_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_TL_VERTE
 
         int inserted = 0;
         int rejectCount = 0;
-        for (i = 0; i < m_polyCount; ++i)
+        for (i = 0; i < m_clipCount; ++i)
         {
-            if (m_polyCount > 3 && i >= 3)
+            if (m_clipCount > 3 && i >= 3)
             {
                 int base = i + inserted;
                 g_screenVertices[base] = g_screenVertices[0];
                 g_screenVertices[base + 1] = g_screenVertices[base - 1];
-                float invZ = (float)(g_d_one / m_clipZ[i]);
-                g_screenVertices[base + 2].x = (float)(m_projScale * m_clipX[i] * invZ + m_centerX);
-                g_screenVertices[base + 2].y = (float)(m_centerY - m_projScale * m_clipY[i] * invZ);
-                g_screenVertices[base + 2].z = (float)(g_depthFogScale / m_clipZ[i]);
+                float invZ = (float)(g_d_one / m_clipC[i]);
+                g_screenVertices[base + 2].x = (float)(m_projScale * m_clipA[i] * invZ + m_centerX);
+                g_screenVertices[base + 2].y = (float)(m_centerY - m_projScale * m_clipB[i] * invZ);
+                g_screenVertices[base + 2].z = (float)(g_depthFogScale / m_clipC[i]);
                 g_screenVertices[base + 2].rhw = (float)invZ;
-                g_screenVertices[base + 2].u = m_polyU[i];
-                g_screenVertices[base + 2].v = m_polyV[i];
-                g_screenVertices[base + 2].color0 = m_polyColor0[i];
-                g_screenVertices[base + 2].color1 = m_polyColor1[i];
+                g_screenVertices[base + 2].u = m_clipU[i];
+                g_screenVertices[base + 2].v = m_clipV[i];
+                g_screenVertices[base + 2].color0 = m_clipColor0[i];
+                g_screenVertices[base + 2].color1 = m_clipColor1[i];
                 if (g_screenVertices[base + 2].x >= m_clipRight || g_screenVertices[base + 2].x < m_clipLeft
                     || g_screenVertices[base + 2].y >= m_clipBottom || g_screenVertices[base + 2].y < m_clipTop)
                 {
@@ -578,15 +578,15 @@ void ENGINE_3D_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_TL_VERTE
             }
             else
             {
-                float invZ = (float)(g_d_one / m_clipZ[i]);
-                g_screenVertices[i].x = (float)(m_projScale * m_clipX[i] * invZ + m_centerX);
-                g_screenVertices[i].y = (float)(m_centerY - m_projScale * m_clipY[i] * invZ);
-                g_screenVertices[i].z = (float)(g_depthFogScale / m_clipZ[i]);
+                float invZ = (float)(g_d_one / m_clipC[i]);
+                g_screenVertices[i].x = (float)(m_projScale * m_clipA[i] * invZ + m_centerX);
+                g_screenVertices[i].y = (float)(m_centerY - m_projScale * m_clipB[i] * invZ);
+                g_screenVertices[i].z = (float)(g_depthFogScale / m_clipC[i]);
                 g_screenVertices[i].rhw = (float)invZ;
-                g_screenVertices[i].u = m_polyU[i];
-                g_screenVertices[i].v = m_polyV[i];
-                g_screenVertices[i].color0 = m_polyColor0[i];
-                g_screenVertices[i].color1 = m_polyColor1[i];
+                g_screenVertices[i].u = m_clipU[i];
+                g_screenVertices[i].v = m_clipV[i];
+                g_screenVertices[i].color0 = m_clipColor0[i];
+                g_screenVertices[i].color1 = m_clipColor1[i];
                 if (g_screenVertices[i].x >= m_clipRight || g_screenVertices[i].x < m_clipLeft
                     || g_screenVertices[i].y >= m_clipBottom || g_screenVertices[i].y < m_clipTop)
                 {
@@ -596,15 +596,15 @@ void ENGINE_3D_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_TL_VERTE
         }
         if (rejectCount != 0)
             return;
-        int drawCount = 3 * m_polyCount - 6;
-        m_statVertices += drawCount / 3;
+        int drawCount = 3 * m_clipCount - 6;
+        m_processedTriangles += drawCount / 3;
         ViewAs<ENGINE>(this)->BindTexture(textureId, 0);
-        m_device->DrawPrimitive(4, 452, g_screenVertices, drawCount, 28);
+        m_device->DrawPrimitive(static_cast<D3DPRIMITIVETYPE>(4), 452, g_screenVertices, drawCount, 28);
     }
 }
 
-void ENGINE_3D_RENDERER::DrawGridSprite(float x, float y, float z, float size, int layer, float alpha, int columns,
-                                        int rows, int frame)
+void ENGINE::DrawGridSprite(float x, float y, float z, float size, int layer, float alpha, int columns, int rows,
+                            int frame)
 {
     int cell = frame % (rows * columns);
     float invColumns = 1.0f / columns;
@@ -616,14 +616,14 @@ void ENGINE_3D_RENDERER::DrawGridSprite(float x, float y, float z, float size, i
     float texU1 = texU0 + invColumns;
     float texV1 = texV0 + invRows;
 
-    m_device->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
+    m_device->SetRenderState(static_cast<D3DRENDERSTATETYPE>(RENDER_STATE_CULLMODE), RENDER_CULL_NONE);
 
-    float dz = z - m_posZ;
-    float dy = y - m_posY;
-    float dx = x - m_posX;
-    float tx = dx * m_view[0] + dy * m_view[1] + dz * m_view[2];
-    float ty = dx * m_view[3] + dy * m_view[4] + dz * m_view[5];
-    float tz = dx * m_view[6] + dy * m_view[7] + dz * m_view[8];
+    float dz = z - m_cameraZ;
+    float dy = y - m_cameraY;
+    float dx = x - m_cameraX;
+    float tx = dx * m_camMatrix[0] + dy * m_camMatrix[1] + dz * m_camMatrix[2];
+    float ty = dx * m_camMatrix[3] + dy * m_camMatrix[4] + dz * m_camMatrix[5];
+    float tz = dx * m_camMatrix[6] + dy * m_camMatrix[7] + dz * m_camMatrix[8];
     if (tz < g_f_zero)
         return;
 
@@ -714,24 +714,24 @@ void ENGINE_3D_RENDERER::DrawGridSprite(float x, float y, float z, float size, i
             - (g_screenVertices[1].y - g_screenVertices[0].y) * (g_screenVertices[2].x - g_screenVertices[0].x);
         if (g_accumulatedArea < g_f_areaLimit)
         {
-            m_statVertices += 2;
+            m_processedTriangles += 2;
             ViewAs<ENGINE>(this)->BindTexture(layer, 0);
-            m_device->DrawPrimitive(4, 452, g_screenVertices, 6, 28);
+            m_device->DrawPrimitive(static_cast<D3DPRIMITIVETYPE>(4), 452, g_screenVertices, 6, 28);
             g_accumulatedArea += area;
         }
         else if (area < g_f_minTriangleArea)
         {
-            m_statVertices += 2;
+            m_processedTriangles += 2;
             ViewAs<ENGINE>(this)->BindTexture(layer, 0);
-            m_device->DrawPrimitive(4, 452, g_screenVertices, 6, 28);
+            m_device->DrawPrimitive(static_cast<D3DPRIMITIVETYPE>(4), 452, g_screenVertices, 6, 28);
             g_accumulatedArea += area;
         }
     }
 }
 
-void ENGINE_3D_RENDERER::DrawProjectedTriangles(const ENGINE_TL_VERTEX *verts, int textureId)
+void ENGINE::DrawProjectedTriangles(const ENGINE_TL_VERTEX *verts, int textureId)
 {
-    m_device->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
+    m_device->SetRenderState(static_cast<D3DRENDERSTATETYPE>(RENDER_STATE_CULLMODE), RENDER_CULL_NONE);
     ENGINE_TL_VERTEX clipVertices[8];
     memcpy(&clipVertices[0], &verts[0], sizeof(ENGINE_TL_VERTEX));
     memcpy(&clipVertices[1], &verts[1], sizeof(ENGINE_TL_VERTEX));
@@ -770,9 +770,9 @@ void ENGINE_3D_RENDERER::DrawProjectedTriangles(const ENGINE_TL_VERTEX *verts, i
                 clipped[k] = clipVertices[k];
                 clipped[k].z = g_f_depthMask - clipVertices[k].z;
             }
-            ++m_statVertices;
+            ++m_processedTriangles;
             ViewAs<ENGINE>(this)->BindTexture(textureId, 0);
-            m_device->DrawPrimitive(4, 452, clipped, 3, 28);
+            m_device->DrawPrimitive(static_cast<D3DPRIMITIVETYPE>(4), 452, clipped, 3, 28);
             if (count > ENGINE_TRIANGLE_VERTEX_COUNT)
             {
                 for (int k = 0; count > ENGINE_TRIANGLE_VERTEX_COUNT; ++k, --count)
@@ -781,9 +781,9 @@ void ENGINE_3D_RENDERER::DrawProjectedTriangles(const ENGINE_TL_VERTEX *verts, i
                     clipped[1].z = g_f_depthMask - clipVertices[k + 2].z;
                     clipped[2] = clipVertices[k + 3];
                     clipped[2].z = g_f_depthMask - clipVertices[k + 3].z;
-                    ++m_statVertices;
+                    ++m_processedTriangles;
                     ViewAs<ENGINE>(this)->BindTexture(textureId, 0);
-                    m_device->DrawPrimitive(4, 452, clipped, 3, 28);
+                    m_device->DrawPrimitive(static_cast<D3DPRIMITIVETYPE>(4), 452, clipped, 3, 28);
                 }
             }
         }
@@ -793,9 +793,9 @@ void ENGINE_3D_RENDERER::DrawProjectedTriangles(const ENGINE_TL_VERTEX *verts, i
         clipVertices[0].z = g_f_depthMask - clipVertices[0].z;
         clipVertices[1].z = g_f_depthMask - clipVertices[1].z;
         clipVertices[2].z = g_f_depthMask - clipVertices[2].z;
-        ++m_statVertices;
+        ++m_processedTriangles;
         ViewAs<ENGINE>(this)->BindTexture(textureId, 0);
-        m_device->DrawPrimitive(4, 452, clipVertices, 3, 28);
+        m_device->DrawPrimitive(static_cast<D3DPRIMITIVETYPE>(4), 452, clipVertices, 3, 28);
     }
 }
 
@@ -806,9 +806,7 @@ static __inline dword LoadTransformedClipFlags(const ENGINE_TRANSFORMED_VERTEX *
     return flags;
 }
 
-#pragma optimize("g", off)
-
-void ENGINE_3D_RENDERER::DrawMesh(ENGINE_MESH *mesh)
+void ENGINE::DrawMesh(ENGINE_MESH *mesh)
 {
     if (mesh->triCount <= 0 || mesh->vertCount < 3)
         return;
@@ -950,10 +948,9 @@ void ENGINE_3D_RENDERER::DrawMesh(ENGINE_MESH *mesh)
 
     for (;;)
     {
-restart:
-        m_polyCount = 3;
         while (outCount < 200 && group == triangles[triangleIndex].group)
         {
+            m_clipCount = 3;
             tri = &triangles[triangleIndex];
             if (backface)
             {
@@ -1011,39 +1008,39 @@ restart:
                     for (k = 0; k < ENGINE_TRIANGLE_VERTEX_COUNT; ++k)
                     {
                         triVertex = tri->index[k];
-                        m_clipX[k] = g_transformedVertices[triVertex].clipX;
-                        m_clipY[k] = g_transformedVertices[triVertex].clipY;
-                        m_clipZ[k] = g_transformedVertices[triVertex].clipZ;
-                        m_polyColor0[k] = g_transformedVertices[triVertex].diffuse;
-                        m_polyColor1[k] = g_transformedVertices[triVertex].color;
+                        m_clipA[k] = g_transformedVertices[triVertex].clipX;
+                        m_clipB[k] = g_transformedVertices[triVertex].clipY;
+                        m_clipC[k] = g_transformedVertices[triVertex].clipZ;
+                        m_clipColor0[k] = g_transformedVertices[triVertex].diffuse;
+                        m_clipColor1[k] = g_transformedVertices[triVertex].color;
                         mv = &mesh->verts[triVertex];
-                        m_polyU[k] = mv->u;
-                        m_polyV[k] = mv->v;
+                        m_clipU[k] = mv->u;
+                        m_clipV[k] = mv->v;
                     }
                     if (!ViewAs<ENGINE>(this)->ClipPolygon())
                     {
                         if (++triangleIndex == triCount)
                             break;
-                        goto restart;
+                        continue;
                     }
                     int inserted = 0;
                     int rejectCount = 0;
-                    for (k = 0; k < m_polyCount; ++k)
+                    for (k = 0; k < m_clipCount; ++k)
                     {
                         if (k < 3)
                         {
-                            float invZ = (float)(g_d_one / m_clipZ[k]);
-                            float x = m_centerX + m_projScale * m_clipX[k] * invZ;
+                            float invZ = (float)(g_d_one / m_clipC[k]);
+                            float x = m_centerX + m_projScale * m_clipA[k] * invZ;
                             g_screenVertices[outCount + k].x = x;
-                            float y = m_centerY - m_projScale * m_clipY[k] * invZ;
+                            float y = m_centerY - m_projScale * m_clipB[k] * invZ;
                             g_screenVertices[outCount + k].y = y;
-                            float z = (float)(g_depthFogScale / m_clipZ[k]);
+                            float z = (float)(g_depthFogScale / m_clipC[k]);
                             g_screenVertices[outCount + k].z = z;
                             g_screenVertices[outCount + k].rhw = invZ;
-                            g_screenVertices[outCount + k].u = m_polyU[k];
-                            g_screenVertices[outCount + k].v = m_polyV[k];
-                            g_screenVertices[outCount + k].color0 = m_polyColor0[k];
-                            g_screenVertices[outCount + k].color1 = m_polyColor1[k];
+                            g_screenVertices[outCount + k].u = m_clipU[k];
+                            g_screenVertices[outCount + k].v = m_clipV[k];
+                            g_screenVertices[outCount + k].color0 = m_clipColor0[k];
+                            g_screenVertices[outCount + k].color1 = m_clipColor1[k];
                             if (g_screenVertices[outCount + k].x >= m_clipRight
                                 || g_screenVertices[outCount + k].x < m_clipLeft
                                 || g_screenVertices[outCount + k].y >= m_clipBottom
@@ -1057,18 +1054,18 @@ restart:
                             g_screenVertices[outCount + k + inserted] = g_screenVertices[outCount];
                             g_screenVertices[outCount + k + inserted + 1] =
                                 g_screenVertices[outCount + k + inserted - 1];
-                            float invZ = (float)(g_d_one / m_clipZ[k]);
-                            float x = m_centerX + m_projScale * m_clipX[k] * invZ;
+                            float invZ = (float)(g_d_one / m_clipC[k]);
+                            float x = m_centerX + m_projScale * m_clipA[k] * invZ;
                             g_screenVertices[outCount + k + inserted + 2].x = x;
-                            float y = m_centerY - m_projScale * m_clipY[k] * invZ;
+                            float y = m_centerY - m_projScale * m_clipB[k] * invZ;
                             g_screenVertices[outCount + k + inserted + 2].y = y;
-                            float z = (float)(g_depthFogScale / m_clipZ[k]);
+                            float z = (float)(g_depthFogScale / m_clipC[k]);
                             g_screenVertices[outCount + k + inserted + 2].z = z;
                             g_screenVertices[outCount + k + inserted + 2].rhw = invZ;
-                            g_screenVertices[outCount + k + inserted + 2].u = m_polyU[k];
-                            g_screenVertices[outCount + k + inserted + 2].v = m_polyV[k];
-                            g_screenVertices[outCount + k + inserted + 2].color0 = m_polyColor0[k];
-                            g_screenVertices[outCount + k + inserted + 2].color1 = m_polyColor1[k];
+                            g_screenVertices[outCount + k + inserted + 2].u = m_clipU[k];
+                            g_screenVertices[outCount + k + inserted + 2].v = m_clipV[k];
+                            g_screenVertices[outCount + k + inserted + 2].color0 = m_clipColor0[k];
+                            g_screenVertices[outCount + k + inserted + 2].color1 = m_clipColor1[k];
                             if (g_screenVertices[outCount + k + inserted + 2].x >= m_clipRight
                                 || g_screenVertices[outCount + k + inserted + 2].x < m_clipLeft
                                 || g_screenVertices[outCount + k + inserted + 2].y >= m_clipBottom
@@ -1083,12 +1080,12 @@ restart:
                     {
                         if (++triangleIndex == triCount)
                             break;
-                        goto restart;
+                        continue;
                     }
-                    outCount += 3 * (m_polyCount - 2);
+                    outCount += 3 * (m_clipCount - 2);
                     if (++triangleIndex >= triCount)
                         break;
-                    goto restart;
+                    continue;
                 }
             }
             if (++triangleIndex == triCount)
@@ -1108,38 +1105,45 @@ restart:
     }
 }
 
-#pragma optimize("g", on)
-
-void ENGINE_3D_RENDERER::ApplyTransform(const GAME_MATRIX *matrix)
+void ENGINE::ApplyTransform(const GAME_MATRIX *matrix)
 {
-    float deltaX = matrix->m4[3][0] - m_posX;
-    float deltaY = matrix->m4[3][1] - m_posY;
-    float deltaZ = matrix->m4[3][2] - m_posZ;
-    float camRot00 = matrix->m4[0][1] * m_view[1] + matrix->m4[0][0] * m_view[0] + matrix->m4[0][2] * m_view[2];
+    float deltaX = matrix->m4[3][0] - m_cameraX;
+    float deltaY = matrix->m4[3][1] - m_cameraY;
+    float deltaZ = matrix->m4[3][2] - m_cameraZ;
+    float camRot00 =
+        matrix->m4[0][1] * m_camMatrix[1] + matrix->m4[0][0] * m_camMatrix[0] + matrix->m4[0][2] * m_camMatrix[2];
     m_cameraRotation[0][0] = camRot00;
-    float camRot01 = m_view[2] * matrix->m4[1][2] + matrix->m4[1][0] * m_view[0] + matrix->m4[1][1] * m_view[1];
+    float camRot01 =
+        m_camMatrix[2] * matrix->m4[1][2] + matrix->m4[1][0] * m_camMatrix[0] + matrix->m4[1][1] * m_camMatrix[1];
     m_cameraRotation[0][1] = camRot01;
-    float camRot02 = m_view[2] * matrix->m4[2][2] + matrix->m4[2][0] * m_view[0] + matrix->m4[2][1] * m_view[1];
+    float camRot02 =
+        m_camMatrix[2] * matrix->m4[2][2] + matrix->m4[2][0] * m_camMatrix[0] + matrix->m4[2][1] * m_camMatrix[1];
     m_cameraRotation[0][2] = camRot02;
-    float camPos0 = deltaZ * m_view[2] + deltaY * m_view[1] + deltaX * m_view[0];
+    float camPos0 = deltaZ * m_camMatrix[2] + deltaY * m_camMatrix[1] + deltaX * m_camMatrix[0];
     m_cameraPosition[0] = camPos0;
 
-    float camRot10 = m_view[3] * matrix->m4[0][0] + matrix->m4[0][2] * m_view[5] + matrix->m4[0][1] * m_view[4];
+    float camRot10 =
+        m_camMatrix[3] * matrix->m4[0][0] + matrix->m4[0][2] * m_camMatrix[5] + matrix->m4[0][1] * m_camMatrix[4];
     m_cameraRotation[1][0] = camRot10;
-    float camRot11 = matrix->m4[1][2] * m_view[5] + matrix->m4[1][1] * m_view[4] + matrix->m4[1][0] * m_view[3];
+    float camRot11 =
+        matrix->m4[1][2] * m_camMatrix[5] + matrix->m4[1][1] * m_camMatrix[4] + matrix->m4[1][0] * m_camMatrix[3];
     m_cameraRotation[1][1] = camRot11;
-    float camRot12 = matrix->m4[2][2] * m_view[5] + matrix->m4[2][1] * m_view[4] + matrix->m4[2][0] * m_view[3];
+    float camRot12 =
+        matrix->m4[2][2] * m_camMatrix[5] + matrix->m4[2][1] * m_camMatrix[4] + matrix->m4[2][0] * m_camMatrix[3];
     m_cameraRotation[1][2] = camRot12;
-    float camPos1 = deltaX * m_view[3] + deltaZ * m_view[5] + deltaY * m_view[4];
+    float camPos1 = deltaX * m_camMatrix[3] + deltaZ * m_camMatrix[5] + deltaY * m_camMatrix[4];
     m_cameraPosition[1] = camPos1;
 
-    float camRot20 = m_view[7] * matrix->m4[0][1] + matrix->m4[0][2] * m_view[8] + m_view[6] * matrix->m4[0][0];
+    float camRot20 =
+        m_camMatrix[7] * matrix->m4[0][1] + matrix->m4[0][2] * m_camMatrix[8] + m_camMatrix[6] * matrix->m4[0][0];
     m_cameraRotation[2][0] = camRot20;
-    float camRot21 = matrix->m4[1][1] * m_view[7] + matrix->m4[1][2] * m_view[8] + matrix->m4[1][0] * m_view[6];
+    float camRot21 =
+        matrix->m4[1][1] * m_camMatrix[7] + matrix->m4[1][2] * m_camMatrix[8] + matrix->m4[1][0] * m_camMatrix[6];
     m_cameraRotation[2][1] = camRot21;
-    float camRot22 = matrix->m4[2][1] * m_view[7] + matrix->m4[2][2] * m_view[8] + matrix->m4[2][0] * m_view[6];
+    float camRot22 =
+        matrix->m4[2][1] * m_camMatrix[7] + matrix->m4[2][2] * m_camMatrix[8] + matrix->m4[2][0] * m_camMatrix[6];
     m_cameraRotation[2][2] = camRot22;
-    float camPos2 = deltaX * m_view[6] + deltaZ * m_view[8] + deltaY * m_view[7];
+    float camPos2 = deltaX * m_camMatrix[6] + deltaZ * m_camMatrix[8] + deltaY * m_camMatrix[7];
     m_cameraPosition[2] = camPos2;
 
     g_clipM00 = camRot00;
@@ -1157,6 +1161,6 @@ void ENGINE_3D_RENDERER::ApplyTransform(const GAME_MATRIX *matrix)
     g_projScaleCached = m_projScale;
     g_screenCenterX = m_centerX;
     g_screenCenterY = m_centerY;
-    g_planeScaleACached = m_projTan;
-    g_planeScaleBCached = m_projAspect;
+    g_planeScaleACached = m_tanHalfFov;
+    g_planeScaleBCached = m_planeScaleB;
 }

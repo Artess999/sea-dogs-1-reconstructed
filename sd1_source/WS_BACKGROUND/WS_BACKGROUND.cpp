@@ -256,7 +256,7 @@ long WS_BACKGROUND::ProcessMessage(LPBYTE pData)
         {
             m_area = cursor.PeekPayloadRect();
 
-            long size[2];
+            long size[WS_BACKGROUND_SCREEN_SIZE_COMPONENT_COUNT];
             m_api->GetScreenSize(size);
 
             m_area.left = m_area.left * (float)size[0];
