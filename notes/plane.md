@@ -174,3 +174,23 @@ absent from ours; imports are unchanged.
 
 - Touched files: `c_plane.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+
+## Style-rule audit (PLANE)
+
+- Tree state: branch `main`, HEAD `d16d90a1`; unstaged batch S-1 edits (SM-01).
+- Scanner: `python tools\recon\style_rules_scan.py --module PLANE --include-exempt --json %TEMP%\opencode\style-audit-after-s1.json`
+- Summary: before candidate=11 (r5 9, r8 2) -> after candidate=0; fixed 11, retained 0. Final global scan candidate 549; PLANE candidate 0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 5 goto/labels | 9 | 9 | fixed 9 | `PLANE/b_data_early.cpp:56,60,68` `readFailed` -> `fail`; `PLANE/c_plane.cpp:289,293,313,328,339,354` `zero` -> `fail` (standard forward error-exit; codegen unchanged; `ref/rea/ida/PLANE/asm/10001290.asm`, `10002200.asm`, `100022E0.asm`); §8.29 |
+| 8 magic/capacity | 2 | 2 | fixed 2 | `PLANE.h:22-23` `PLANE_ORDER_PAYLOAD_COUNT 3`, `PLANE_ORDER_DATA_WORD_COUNT 4`; `PLANE.h:79` `m_payload[...]`; `c_plane.cpp:12` `dwords[...]` |
+
+- Retained exceptions: none.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `PLANE.h` included only by PLANE sources; `NAVIGATOR.h` untouched; only PLANE rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x8294` bytes on both sides.
+  - reccmp --nolib: 43/43 implemented, Accuracy/Progress 100.00% (effective 100.00%; pre-existing `PLANE::HandleCommand2000` raw 96.08% unchanged); canonical JSON matches baseline semantically.
+  - datacmp: 2 variables / 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: pre-existing HandleCommand2000 raw tie-break unchanged; no open questions.

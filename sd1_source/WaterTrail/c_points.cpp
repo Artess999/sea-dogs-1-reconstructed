@@ -251,9 +251,9 @@ void TRAIL_PARTICLE::Render(SERVICE *renderer, float alpha, float *color)
         for (int i = 0; i < (int)(WATERTRAIL_INDEX_CAPACITY); ++i)
         {
             g_indices[i].texture = g_trailTexture;
-            g_indices[i].i0 = 3 * i;
-            g_indices[i].i1 = 3 * i + 1;
-            g_indices[i].i2 = 3 * i + 2;
+            g_indices[i].index0 = 3 * i;
+            g_indices[i].index1 = 3 * i + 1;
+            g_indices[i].index2 = 3 * i + 2;
         }
         g_renderDesc.unk_14 = -1;
         g_renderDesc.m_flags = 0;
@@ -299,17 +299,17 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
 
     g_lineA.nx = -prevParticle->dirSin;
     g_lineA.nz = -prevParticle->dirCos;
-    g_lineA.d = g_lineA.nz * prevParticle->z + g_lineA.nx * prevParticle->x;
+    g_lineA.offset = g_lineA.nz * prevParticle->z + g_lineA.nx * prevParticle->x;
     g_lineB.nx = currParticle->dirSin;
     g_lineB.nz = currParticle->dirCos;
-    g_lineB.d = g_lineB.nz * currParticle->z + g_lineB.nx * currParticle->x;
+    g_lineB.offset = g_lineB.nz * currParticle->z + g_lineB.nx * currParticle->x;
 
     float edge1NegDz = -(currParticle->leftZ - prevParticle->leftZ);
     g_edge1Line.nz = currParticle->leftX - prevParticle->leftX;
     float invLen = 1.0f / (float)sqrt(g_edge1Line.nz * g_edge1Line.nz + edge1NegDz * edge1NegDz);
     g_edge1Line.nx = edge1NegDz * invLen;
     g_edge1Line.nz = g_edge1Line.nz * invLen;
-    g_edge1Line.d = g_edge1Line.nx * prevParticle->leftX + g_edge1Line.nz * prevParticle->leftZ;
+    g_edge1Line.offset = g_edge1Line.nx * prevParticle->leftX + g_edge1Line.nz * prevParticle->leftZ;
 
     float edge2Dz = currParticle->rightZ - prevParticle->rightZ;
     float edge2NegDx = -(currParticle->rightX - prevParticle->rightX);
@@ -319,7 +319,7 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
     g_edge2Line.nz = g_edge2Line.nz * invLen;
     float edge2D = g_edge2Line.nz * prevParticle->rightZ;
     edge2D += g_edge2Line.nx * prevParticle->rightX;
-    g_edge2Line.d = edge2D;
+    g_edge2Line.offset = edge2D;
 
     float lineCross = g_lineB.nz * g_lineA.nx - g_lineB.nx * g_lineA.nz;
     if (fabsf(lineCross) <= 0.0000099999997f)
@@ -333,10 +333,10 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
         {
             float invCross = 1.0f / edgeCross;
             g_projectionMode = 0;
-            g_centerX = (g_edge2Line.nz * g_edge1Line.d - g_edge2Line.d * g_edge1Line.nz) * invCross;
-            g_centerZ = (g_edge2Line.d * g_edge1Line.nx - g_edge2Line.nx * g_edge1Line.d) * invCross;
-            g_centerDistanceA = g_centerZ * g_lineA.nz + g_centerX * g_lineA.nx - g_lineA.d;
-            g_centerDistanceB = g_centerZ * g_lineB.nz + g_centerX * g_lineB.nx - g_lineB.d;
+            g_centerX = (g_edge2Line.nz * g_edge1Line.offset - g_edge2Line.offset * g_edge1Line.nz) * invCross;
+            g_centerZ = (g_edge2Line.offset * g_edge1Line.nx - g_edge2Line.nx * g_edge1Line.offset) * invCross;
+            g_centerDistanceA = g_centerZ * g_lineA.nz + g_centerX * g_lineA.nx - g_lineA.offset;
+            g_centerDistanceB = g_centerZ * g_lineB.nz + g_centerX * g_lineB.nx - g_lineB.offset;
             float dz = prevParticle->leftZ - prevParticle->rightZ;
             float dx = prevParticle->leftX - prevParticle->rightX;
             float edgeLengthSq = dx * dx + dz * dz;
@@ -361,14 +361,14 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
     {
         float invCross = 1.0f / lineCross;
         g_projectionMode = 1;
-        g_centerX = (g_lineB.nz * g_lineA.d - g_lineB.d * g_lineA.nz) * invCross;
-        g_centerZ = (g_lineB.d * g_lineA.nx - g_lineB.nx * g_lineA.d) * invCross;
+        g_centerX = (g_lineB.nz * g_lineA.offset - g_lineB.offset * g_lineA.nz) * invCross;
+        g_centerZ = (g_lineB.offset * g_lineA.nx - g_lineB.nx * g_lineA.offset) * invCross;
         float distA = g_centerZ * g_edge1Line.nz;
         distA += g_centerX * g_edge1Line.nx;
-        g_centerDistanceA = distA - g_edge1Line.d;
+        g_centerDistanceA = distA - g_edge1Line.offset;
         float distB = g_centerZ * g_edge2Line.nz;
         distB += g_centerX * g_edge2Line.nx;
-        g_centerDistanceB = distB - g_edge2Line.d;
+        g_centerDistanceB = distB - g_edge2Line.offset;
         float dz = prevParticle->leftZ - currParticle->leftZ;
         float dx = prevParticle->leftX - currParticle->leftX;
         float edgeLengthSq = dx * dx + dz * dz;

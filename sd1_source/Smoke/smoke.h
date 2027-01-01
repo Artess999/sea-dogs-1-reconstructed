@@ -38,8 +38,8 @@ public:
 
     union SMOKE_TIME
     {
-        float f;
-        dword u;
+        float floatValue;
+        dword dwordValue;
     };
 
     SMOKE_TIME m_elapsed;

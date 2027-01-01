@@ -89,7 +89,7 @@ struct TRAIL_LINE
 {
     float nx;
     float nz;
-    float d;
+    float offset;
 
     float Eval(const TRAIL_CLIP_VERTEX &vertex) const;
     float Eval(float x, float z) const;
@@ -102,9 +102,9 @@ struct TRAIL_TRIANGLE_RECORD
 
 struct TRAIL_INDEX
 {
-    dword i0;
-    dword i1;
-    dword i2;
+    dword index0;
+    dword index1;
+    dword index2;
     long texture;
 };
 

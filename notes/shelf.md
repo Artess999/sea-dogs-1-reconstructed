@@ -204,3 +204,27 @@ volatile/cast variants, and the `SHELF.h` layout experiments.
 
 - Changed source files: `SHELF.cpp`, `SHELF.h`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Style-rule audit (shelf)
+
+- Tree state: branch `main`, HEAD `d16d90a1`; unstaged batch S-1 edits (SM-02).
+- Scanner: `python tools\recon\style_rules_scan.py --module shelf --include-exempt --json %TEMP%\opencode\style-audit-after-s1.json`
+- Summary: before candidate=9 (r6 3, r7 4, r8 2) -> after candidate=3 (r6 2, r8 1); fixed 6, retained documented exceptions 3. Final global scan candidate 549; shelf candidate 3.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5 | 0 | 0 | - | - |
+| 6 names | 3 | 3 | fixed 1, exceptions 2 (`u`/`v`) | `SHELF.h:33` `SHELF_TRIANGLE::v` -> `indices` (all 30 stores `SHELF.cpp:240-365`); `SHELF.h:25-26` UV exceptions §8.32 |
+| 7 byte-walking | 4 | 4 | fixed 4 | `SHELF.cpp:315` `&m_mesh.vertices[vertexStride - 1]`; `:324,354` `skirtBase + 2/3 * vertexStride`; `:326` `2 * vertexStride - 1` (same integer index values/codegen) |
+| 8 magic/capacity | 2 | 2 | fixed 1, exception 1 (`textureName[1]`) | `SHELF.h:13` `SHELF_TRIANGLE_VERTEX_COUNT 3`; `:33` `indices[SHELF_TRIANGLE_VERTEX_COUNT]`; `SHELF.h:17` flexible-tail `[1]` exception §8.32 |
+
+- Retained exceptions (documented in §8.32):
+  - `SHELF.h:17` `SHELF_SET_PARAMETER_MESSAGE::textureName[1]` flexible-tail payload string (§8.1/§8.3/§8.24/§8.32).
+  - `SHELF.h:25-26` `SHELF_VERTEX::u/v` conventional D3D UV coordinates (§8.1/§8.7/§8.12/§8.23/§8.32).
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `SHELF.h` included only by shelf sources; only shelf rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x52c2` bytes on both sides.
+  - reccmp --nolib: 13/13 implemented, Accuracy/Progress 93.35% (equal baseline; pre-existing `SHELF::Realize` 43.22%, `GenerateHeights` 70.31% unchanged); canonical JSON matches baseline semantically.
+  - datacmp: 2 variables / 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: pre-existing Realize/GenerateHeights residues unchanged; no open questions.

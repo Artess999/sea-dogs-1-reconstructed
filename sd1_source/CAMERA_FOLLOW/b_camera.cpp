@@ -16,7 +16,7 @@ static const char g_funcProcessDataName[] = "Camera::ProcessMessage(BYTE* pData)
 const char g_funcMoveName[] = "Camera::Move(CVECTOR prev_pos, CVECTOR pos)";
 const char g_funcTraceName[] = "Camera::trace(long geoid, Vertex3DF** _vrt, Triangle3DF** _trg, CVECTOR *pos)";
 LOG *g_log = 0;
-static char g_eventData[4];
+static char g_eventData[CAMERA_FOLLOW_EVENT_DATA_CAPACITY];
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -88,15 +88,15 @@ BOOL Camera::Init(void *apiPtr)
     return 1;
 }
 
-static inline float VectorLength(const CVECTOR &v)
+static inline float VectorLength(const CVECTOR &sourceVec)
 {
-    return (float)sqrt(~v);
+    return (float)sqrt(~sourceVec);
 }
 
-static inline CVECTOR NormalizeVector(const CVECTOR &v)
+static inline CVECTOR NormalizeVector(const CVECTOR &sourceVec)
 {
-    float length = CVECTOR::GetLength(v);
-    return CVECTOR(v.x / length, v.y / length, v.z / length);
+    float length = CVECTOR::GetLength(sourceVec);
+    return CVECTOR(sourceVec.x / length, sourceVec.y / length, sourceVec.z / length);
 }
 
 long Camera::Execute(dword time)
@@ -787,7 +787,7 @@ long Camera::ProcessMessage(LPBYTE pData)
 
         head = ((CAMERA_FOLLOW_MESSAGE *)pData)->head;
         payloadPtr = (CAMERA_FOLLOW_WORD *)pData;
-        payloadPtr += 4;
+        payloadPtr += CAMERA_FOLLOW_MESSAGE_HEAD_WORD_COUNT;
 
         switch ((int)head.type)
         {
@@ -796,35 +796,35 @@ long Camera::ProcessMessage(LPBYTE pData)
                 break;
 
             case MSG_ENGINE_SET_DATA:
-                m_currentPos.x = payloadPtr[0].f;
+                m_currentPos.x = payloadPtr[0].floatValue;
                 ++payloadPtr;
-                m_currentPos.y = payloadPtr[0].f;
+                m_currentPos.y = payloadPtr[0].floatValue;
                 ++payloadPtr;
-                m_currentPos.z = payloadPtr[0].f;
+                m_currentPos.z = payloadPtr[0].floatValue;
                 ++payloadPtr;
                 m_pos.x = m_currentPos.x;
                 m_pos.y = m_currentPos.y;
                 m_pos.z = m_currentPos.z;
-                m_dir.x = payloadPtr[0].f;
+                m_dir.x = payloadPtr[0].floatValue;
                 ++payloadPtr;
-                m_dir.y = payloadPtr[0].f;
+                m_dir.y = payloadPtr[0].floatValue;
                 ++payloadPtr;
-                m_dir.z = payloadPtr[0].f;
+                m_dir.z = payloadPtr[0].floatValue;
                 ++payloadPtr;
                 break;
 
             case MSG_CAMERA_SET_SENSITIVITY:
-                m_mouseSensitivity = payloadPtr[0].f;
+                m_mouseSensitivity = payloadPtr[0].floatValue;
                 break;
 
             case MSG_CAMERA_FOLLOW_SET_TARGET:
             {
-                selector = payloadPtr[0].d;
+                selector = payloadPtr[0].dwordValue;
                 ++payloadPtr;
                 if (selector == 0)
                 {
-                    m_targetId = (long)payloadPtr[0].d;
-                    m_lastTargetId = (long)payloadPtr[0].d;
+                    m_targetId = (long)payloadPtr[0].dwordValue;
+                    m_lastTargetId = (long)payloadPtr[0].dwordValue;
                     if (m_targetMarkerId < 0)
                     {
                         m_targetMarkerId = (long)m_api->CreateEntityDefault("target", 0x1ff, 0);
@@ -842,8 +842,8 @@ long Camera::ProcessMessage(LPBYTE pData)
                 }
                 else
                 {
-                    m_lookTargetId = (long)payloadPtr[0].d;
-                    entityObj = (GAME_ENTITY *)m_api->GetEntity(payloadPtr[0].d);
+                    m_lookTargetId = (long)payloadPtr[0].dwordValue;
+                    entityObj = (GAME_ENTITY *)m_api->GetEntity(payloadPtr[0].dwordValue);
                     if (!entityObj)
                         break;
                     m_renderService->GetTrack((dword)&vertList, (dword)&idxArray, entityObj->m_handle, 0);
@@ -927,7 +927,7 @@ long Camera::ProcessMessage(LPBYTE pData)
 
             case MSG_CAMERA_SET_AIM_STATE:
             {
-                dataArg = payloadPtr[0].d;
+                dataArg = payloadPtr[0].dwordValue;
                 (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, MSG_ENGINE_SET_PARAMETER, m_targetMarkerId,
                                                                       -1, "ll", dataArg, 0);
                 break;

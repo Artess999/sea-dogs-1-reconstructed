@@ -9,7 +9,7 @@ static float g_waveCoef[SEA_WAVE_COEFFICIENT_COUNT] = {0};
 static float g_ampSq[SEA_WAVE_DIRECTION_COUNT] = {0};
 static float g_amp[SEA_WAVE_DIRECTION_COUNT] = {0};
 static float g_waveTime = 0;
-static float g_cosTable[1023] = {0};
+static float g_cosTable[SEA_COS_TABLE_CAPACITY] = {0};
 static float g_sinWave[SEA_WAVE_DIRECTION_COUNT] = {0};
 static float g_heightAbs = 0;
 static float g_heightSum = 0;
@@ -801,10 +801,10 @@ long SEA::Realize(dword, long viewIndex)
                 }
                 else
                 {
-                    float dirZ2 = (wz + 0.05f) * g_sinWave[2] + wx * g_cosWave[2];
-                    float dirZ3 = (wz + 0.05f) * g_sinWave[3] + wx * g_cosWave[3];
-                    float dirX2 = (wx + 0.05f) * g_cosWave[2] + wz * g_sinWave[2];
-                    float dirX3 = (wx + 0.05f) * g_cosWave[3] + wz * g_sinWave[3];
+                    float dirWaveZ2 = (wz + 0.05f) * g_sinWave[2] + wx * g_cosWave[2];
+                    float dirWaveZ3 = (wz + 0.05f) * g_sinWave[3] + wx * g_cosWave[3];
+                    float dirWaveX2 = (wx + 0.05f) * g_cosWave[2] + wz * g_sinWave[2];
+                    float dirWaveX3 = (wx + 0.05f) * g_cosWave[3] + wz * g_sinWave[3];
                     CVECTOR tangentX;
                     CVECTOR tangentZ;
                     tangentX = CVECTOR(0.05f, 0.0f, 0.0f);
@@ -813,26 +813,30 @@ long SEA::Realize(dword, long viewIndex)
                     float sumX = 0.0f;
                     for (int layerIndex = 0; layerIndex <= 2; ++layerIndex)
                     {
-                        int idxZ2 = ((int)((dirZ2 * g_ampSq[layerIndex + 1] - g_waveTime * g_amp[layerIndex + 1]
-                                            + g_phaseData[(layerIndex + 1) * 4 + 0])
-                                           * g_tableScale))
-                                    & 0x3FF;
-                        int idxZ3 = ((int)((dirZ3 * g_ampSq[layerIndex + 1] - g_waveTime * g_amp[layerIndex + 1]
-                                            + g_phaseData[(layerIndex + 1) * 4 + 1])
-                                           * g_tableScale))
-                                    & 0x3FF;
-                        int idxX2 = ((int)((dirX2 * g_ampSq[layerIndex + 1] - g_waveTime * g_amp[layerIndex + 1]
-                                            + g_phaseData[(layerIndex + 1) * 4 + 0])
-                                           * g_tableScale))
-                                    & 0x3FF;
-                        int idxX3 = ((int)((dirX3 * g_ampSq[layerIndex + 1] - g_waveTime * g_amp[layerIndex + 1]
-                                            + g_phaseData[(layerIndex + 1) * 4 + 1])
-                                           * g_tableScale))
-                                    & 0x3FF;
-                        sumZ = sumZ + g_cosTable[idxZ2] * g_waveCoef[layerIndex * 4 + 4]
-                               + g_cosTable[idxZ3] * g_waveCoef[layerIndex * 4 + 5];
-                        sumX = sumX + g_cosTable[idxX2] * g_waveCoef[layerIndex * 4 + 4]
-                               + g_cosTable[idxX3] * g_waveCoef[layerIndex * 4 + 5];
+                        int phaseIndexZ2 =
+                            ((int)((dirWaveZ2 * g_ampSq[layerIndex + 1] - g_waveTime * g_amp[layerIndex + 1]
+                                    + g_phaseData[(layerIndex + 1) * 4 + 0])
+                                   * g_tableScale))
+                            & 0x3FF;
+                        int phaseIndexZ3 =
+                            ((int)((dirWaveZ3 * g_ampSq[layerIndex + 1] - g_waveTime * g_amp[layerIndex + 1]
+                                    + g_phaseData[(layerIndex + 1) * 4 + 1])
+                                   * g_tableScale))
+                            & 0x3FF;
+                        int phaseIndexX2 =
+                            ((int)((dirWaveX2 * g_ampSq[layerIndex + 1] - g_waveTime * g_amp[layerIndex + 1]
+                                    + g_phaseData[(layerIndex + 1) * 4 + 0])
+                                   * g_tableScale))
+                            & 0x3FF;
+                        int phaseIndexX3 =
+                            ((int)((dirWaveX3 * g_ampSq[layerIndex + 1] - g_waveTime * g_amp[layerIndex + 1]
+                                    + g_phaseData[(layerIndex + 1) * 4 + 1])
+                                   * g_tableScale))
+                            & 0x3FF;
+                        sumZ = sumZ + g_cosTable[phaseIndexZ2] * g_waveCoef[layerIndex * 4 + 4]
+                               + g_cosTable[phaseIndexZ3] * g_waveCoef[layerIndex * 4 + 5];
+                        sumX = sumX + g_cosTable[phaseIndexX2] * g_waveCoef[layerIndex * 4 + 4]
+                               + g_cosTable[phaseIndexX3] * g_waveCoef[layerIndex * 4 + 5];
                     }
                     float heightZ = (sumZ + g_heightAbs) * m_waveAmplitude * g_heightInv + m_value[1];
                     float heightX = (sumX + g_heightAbs) * m_waveAmplitude * g_heightInv + m_value[1];

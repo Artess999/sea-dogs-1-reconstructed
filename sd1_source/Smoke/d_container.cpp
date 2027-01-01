@@ -53,19 +53,19 @@ long CSmokeContainer::ProcessMessage(LPBYTE data)
         data += sizeof(MESSAGE_HEAD);
         if (head.type == MSG_ENGINE_SET_DATA)
         {
-            durationMs = *(dword *)data;
+            durationMs = *reinterpret_cast<dword *>(data);
             data += sizeof(dword);
-            flags = *(long *)data;
+            flags = *reinterpret_cast<long *>(data);
             data += sizeof(long);
-            worldX = *(float *)data;
+            worldX = *reinterpret_cast<float *>(data);
             data += sizeof(float);
-            worldY = *(float *)data;
+            worldY = *reinterpret_cast<float *>(data);
             data += sizeof(float);
-            localZ = *(float *)data;
+            localZ = *reinterpret_cast<float *>(data);
             data += sizeof(float);
-            fireWidth = *(float *)data;
+            fireWidth = *reinterpret_cast<float *>(data);
             data += sizeof(float);
-            fireDepth = *(float *)data;
+            fireDepth = *reinterpret_cast<float *>(data);
             data += sizeof(float);
 
             unsigned int spawnIndex;

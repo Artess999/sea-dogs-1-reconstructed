@@ -2003,3 +2003,450 @@ JSON files were not rewritten); cam_twn 21/21 implemented, Accuracy/Progress
 passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
 `%TEMP%\opencode\style-audit-after-m4.json` (cam_twn candidate 11, all
 documented above; total candidate 638).
+
+### 8.25. sea (SM-01)
+
+The SM-01 batch audited every sea candidate from the fresh module scan
+(12 candidates: r6 10, r8 2; before summary candidate=638). 10 candidates were
+fixed and 2 remain as explicitly documented exceptions below (scanner keeps
+them `candidate`; no blanket suppression was added). Fixed categories: rule 6 8,
+rule 8 2.
+
+Rule 8 fixes: `SEA.h:18-19` adds decimal capacity constants
+`SEA_MATRIX_ELEMENT_COUNT 16` and `SEA_COS_TABLE_CAPACITY 1023`; `SEA.h:28`
+uses `SEA_MATRIX_ELEMENT_COUNT` for `SEA_MATRIX::m` (same 16-float 4x4 matrix
+layout as `GAME_MATRIX::m`/`TARGET_MATRIX::m`); `SEA.cpp:12` uses
+`SEA_COS_TABLE_CAPACITY` for the static `g_cosTable` declaration (size 1023,
+reference global layout preserved; the reference 1024-iteration
+`SEA::GenerateCosTable` out-of-bounds write into `g_sinWave[0]` is preserved
+verbatim as original-engine bug #54 in `docs/original-engine-bugs.md`,
+`ref/rea/ida/sea/asm/10002E70.asm`, `SEA::GenerateCosTable` stays 100.00%).
+Rule 6 fixes: `SEA.cpp:804-807,816-835` rename the `SEA::Realize` normal-loop
+locals `dirZ2`/`dirZ3`/`dirX2`/`dirX3` to `dirWaveZ2`/`dirWaveZ3`/`dirWaveX2`/
+`dirWaveX3` and `idxZ2`/`idxZ3`/`idxX2`/`idxX3` to `phaseIndexZ2`/
+`phaseIndexZ3`/`phaseIndexX2`/`phaseIndexX3` (wave-direction derivatives and
+cos-table indices for wave layers 2/3); the names keep the original C1XX
+name-hash buckets (11/12/3/4 and 0/1/8/9), so `SEA::Realize` stays at its
+pre-existing 53.52% source-form residue and the reccmp diff is unchanged.
+
+Documented sea exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Virtual slot placeholder name: `SEA.cpp:403` `void SEA::f9(dword, dword, dword, dword, dword)` | 6 | Virtual-slot PDB/catalogue/vtable identity `?f9@SEA@@UAEXKKKKK@Z` (declaration `COMMON_H/sea_entity.h:57`, `SEA` vtable `0x1000a0f0` slot 9); already documented in §8.1 virtual slot placeholder names (`notes/sea.md:51,73`). |
+| Conventional matrix field: `SEA.h:28` `float m[SEA_MATRIX_ELEMENT_COUNT];` | 6 | 4x4 matrix storage named `m` in `SEA_MATRIX`, built and read by `SEA_MATRIX::Build`/`SEA::Realize` (`SEA.cpp:77-101,599-604`); same conventional matrix-field class as §8.1 `GAME_MATRIX::m[16]`, §8.7 `NSEA_MAT3::m` and §8.21 `TARGET_MATRIX::m`. Extent is now the named constant; layout/indexing unchanged. |
+
+No new sea constants beyond the two above. Only `SEA.h` is included by sea
+sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); `COMMON_H/sea_entity.h`
+was not changed, so only sea was rebuilt and remeasured. No new original-engine
+bug was identified, no source comments were added and scanner/tests were not
+changed. Verification: sea accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target sea --skip-build` parity `.text 0x86c2` bytes on
+both sides; `update_html.py --include-exact` regenerated `sea.html`,
+`sea_full.html`, `sea.json`, `sea_full.json` and `index.html`; all 210
+canonical target JSON reports match `baseline-style-audit` semantically (0
+row/matching/diff/recomp differences ignoring timestamp/source); sea 24/24
+implemented, Accuracy/Progress 98.06% (pre-existing `SEA::Realize` 53.52%
+residue unchanged), overall 4632/4632, 99.361729%; sea `datacmp` 12 variables /
+0 issues, `verexp` empty, `reccmp-vtable` 3/3 100%, `annotations_lint --strict`
+clean, pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes
+LF; final scan `%TEMP%\opencode\style-audit-after-s1.json` (sea candidate 2,
+documented above; total candidate 549).
+
+### 8.26. XWINDOWS (SM-01)
+
+The SM-01 batch audited every XWINDOWS candidate from the fresh module scan
+(10 candidates: r6 10; before summary candidate=638). All 10 candidates were
+fixed; no candidate exceptions remain. Fixed categories: rule 6 10.
+
+Rule 6 fixes in `XWINDOWS/b_background.cpp`: `Faces` (`:288,295,297,301`)
+renames the scaled area-width local `w` to `areaWidth`; `QuadBand`
+(`:398,403,409,411,414,416,418,420,422,424`) renames the doubled font height
+`h2` to `fontSpan`; `DrawQuads` (`:511-548`) renames the ten render-state
+query locals to semantic roles: `old17`/`out17` -> `zFuncStatus`/`zFuncValue`,
+`old1B`/`out1B` -> `alphaResult`/`alphaSavedValue`, `old03`/`out03` ->
+`textureAddressStatus`/`textureAddressSaved`, `old12`/`out12` ->
+`minFilterResult`/`minFilterState`, `old11`/`out11` ->
+`textureMagStateResult`/`magOldValue` (GetRenderState query result paired with
+the current render-state value; reference `RENDER_STATE_*` values in
+`COMMON_H/service.h:9,14,15,20,22`). Every replacement keeps the original C1XX
+name-hash bucket and declaration order (`areaWidth` b7 = `w` 7; `fontSpan` b8
+= `h2` 8; `zFuncStatus` 2/`zFuncValue` 0; `alphaResult` 13/`alphaSavedValue`
+11; `textureAddressStatus` 10/`textureAddressSaved` 8; `minFilterResult`
+13/`minFilterState` 11; `textureMagStateResult` 12/`magOldValue` 10), so
+`Faces`/`DrawQuads` stay 100.00%, `QuadBand` stays at its pre-existing 53.10%
+schedule residue, and every row/diff is unchanged from baseline. No new
+constants were needed. `XWINDOWS.h`/`ws_background_types.h` were not changed;
+only XWINDOWS sources include `XWINDOWS.h` (verified across `sd1_source/`
+excluding BUILD/TOOLCHAIN), so only XWINDOWS was rebuilt and remeasured. No new
+original-engine bug was identified, no source comments were added and
+scanner/tests were not changed. Verification: XWINDOWS accepted+analysis
+rebuilt with `pwsh 7`; `build_debug_vc6.py --target XWINDOWS --skip-build`
+parity `.text 0x77b2` bytes on both sides; `update_html.py --include-exact`
+regenerated the XWINDOWS HTML/JSON pair and `index.html`; all 210 canonical
+target JSON reports match `baseline-style-audit` semantically; XWINDOWS 38/38
+implemented, Accuracy/Progress 98.42% (pre-existing `WS_BACKGROUND::QuadBand`
+53.10% and `XWINDOWS::ProcessMessage(unsigned char *)` 86.89% residues
+unchanged), overall 4632/4632, 99.361729%; XWINDOWS `datacmp` 2 variables / 0
+issues, `verexp` empty, `reccmp-vtable` 4/4 100%, `annotations_lint --strict`
+clean, pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and
+docs/notes LF; final scan `%TEMP%\opencode\style-audit-after-s1.json` (XWINDOWS
+candidate 0; total candidate 549).
+
+### 8.27. WS_BACKGROUND (SM-01)
+
+The SM-01 batch audited every WS_BACKGROUND candidate from the fresh module scan
+(10 candidates: r6 10; before summary candidate=638). All 10 candidates were
+fixed; no candidate exceptions remain. Fixed categories: rule 6 10.
+
+The standalone WS_BACKGROUND source mirrors the XWINDOWS background helpers with
+the same module-local names. Rule 6 fixes in `WS_BACKGROUND/WS_BACKGROUND.cpp`:
+`Faces` (`:311,322,323,325`) renames `w` to `areaWidth`; `QuadBand`
+(`:422,425,430,436,438,441,443,445,447,449,451`) renames `long h2` to
+`long fontSpan`; `DrawQuads` (`:540-578`) applies the same semantic render-state
+names as §8.26 (`zFuncStatus`/`zFuncValue`, `alphaResult`/`alphaSavedValue`,
+`textureAddressStatus`/`textureAddressSaved`, `minFilterResult`/`minFilterState`,
+`textureMagStateResult`/`magOldValue`). Every local keeps its original C1XX
+name-hash bucket (b7, b8 and the same 2/0, 13/11, 10/8, 13/11, 12/10 pairs), so
+`Faces`/`DrawQuads` stay 100.00%, `QuadBand` stays at its pre-existing 55.26%
+schedule residue, and every row/diff is unchanged from baseline. No new
+constants were needed. `WS_BACKGROUND.h`/`ws_background_types.h` were not
+changed; only WS_BACKGROUND sources include `WS_BACKGROUND.h` (excluding
+BUILD/TOOLCHAIN), so only WS_BACKGROUND was rebuilt and remeasured. No new
+original-engine bug was identified, no source comments were added and
+scanner/tests were not changed. Verification: WS_BACKGROUND accepted+analysis
+rebuilt with `pwsh 7`; `build_debug_vc6.py --target WS_BACKGROUND --skip-build`
+parity `.text 0x5bd2` bytes on both sides; `update_html.py --include-exact`
+regenerated the WS_BACKGROUND HTML/JSON pair and `index.html`; all 210 canonical
+target JSON reports match `baseline-style-audit` semantically; WS_BACKGROUND
+19/19 implemented, Accuracy/Progress 97.65% (pre-existing
+`WS_BACKGROUND::QuadBand` 55.26% residue unchanged), overall 4632/4632,
+99.361729%; WS_BACKGROUND `datacmp` 5 variables / 0 issues, `verexp` empty,
+`reccmp-vtable` 2/2 100%, `annotations_lint --strict` clean, pytest 177 passed,
+`git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s1.json` (WS_BACKGROUND candidate 0; total
+candidate 549).
+
+### 8.28. twn_fontoms (SM-01)
+
+The SM-01 batch audited every twn_fontoms candidate from the fresh module scan
+(11 candidates: r6 10, r8 1; before summary candidate=638). 9 candidates were
+fixed and 2 remain as explicitly documented exceptions below. Fixed
+categories: rule 6 8, rule 8 1.
+
+New twn_fontoms constant (decimal UPPER_SNAKE, `TWN_FONTOMS.h:21`):
+`TWN_FONTOMS_TRACE_OUT_COUNT 3`. Rule 8 fix: `TWN_FONTOMS.h:90` uses it for
+`TWN_FONTOMS::m_traceOut[3]`, the three-float trace output block passed to the
+mesh trace calls (`c_twn.cpp:244,249,254`). Rule 6 fixes: `TWN_FONTOMS.h:101`
+and `c_twn.cpp:23` rename `TwnDist` parameters `x1`/`y1`/`x2`/`y2` to
+`startX`/`startY`/`endX`/`endY` (the 2D start/end point passed by `CheckZombi`
+and `CheckMan`; same name in declaration and definition; `TwnDist` stays
+100.00%).
+
+Documented twn_fontoms exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Virtual slot placeholder name: `TWN_FONTOMS.h:50` `virtual dword f2(dword delta);` and `c_twn.cpp:393` `dword TWN_FONTOMS::f2(dword delta)` | 6 | Virtual-slot PDB/catalogue/vtable identity `?f2@TWN_FONTOMS@@UAEKK@Z` (`TWN_FONTOMS` vtable slot 2); same documented class as §8.1 virtual slot placeholder names (`Entity::f2`, `SHIP::f2`, `COORDINATOR::f2`, `SEA::f9`). Renaming breaks the annotation/vtable/PDB match. |
+
+Only twn_fontoms sources include `TWN_FONTOMS.h` (excluding BUILD/TOOLCHAIN);
+only twn_fontoms was rebuilt and remeasured. No new original-engine bug was
+identified, no source comments were added and scanner/tests were not changed.
+Verification: twn_fontoms accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target twn_fontoms --skip-build` parity `.text 0x7646`
+bytes on both sides; `update_html.py --include-exact` regenerated the
+twn_fontoms HTML/JSON pair and `index.html`; all 210 canonical target JSON
+reports match `baseline-style-audit` semantically; twn_fontoms 36/36
+implemented, Accuracy/Progress 100.00%, overall 4632/4632, 99.361729%;
+twn_fontoms `datacmp` 12 variables / 0 issues, `verexp` empty,
+`reccmp-vtable` 4/4 100%, `annotations_lint --strict` clean, pytest 177 passed,
+`git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s1.json` (twn_fontoms candidate 2,
+documented above; total candidate 549).
+
+### 8.29. PLANE (SM-01)
+
+The SM-01 batch audited every PLANE candidate from the fresh module scan
+(11 candidates: r5 9, r8 2; before summary candidate=638). All 11 candidates
+were fixed; no candidate exceptions remain. Fixed categories: rule 5 9, rule 8 2.
+
+New PLANE constants (decimal UPPER_SNAKE, `PLANE.h:22-23`):
+`PLANE_ORDER_PAYLOAD_COUNT 3`, `PLANE_ORDER_DATA_WORD_COUNT 4`. Rule 8 fixes:
+`PLANE.h:79` uses `PLANE_ORDER_PAYLOAD_COUNT` for
+`PLANE_RECORD::m_payload[3]` (three payload words copied by `SetShipOrder`,
+`c_plane.cpp:1102`); `c_plane.cpp:12` uses `PLANE_ORDER_DATA_WORD_COUNT` for
+`PLANE_ORDER_DATA::dwords[4]` (the four-dword order payload `code/x/zero/z`).
+Rule 5 fixes: `b_data_early.cpp:56,60,68` rename the shared failure exit
+`readFailed` to the standard error-exit label `fail` (`fail: return 0;` already
+allowed as cleanup/error-exit); `c_plane.cpp:289,293,313` (`GetGroupRatio`) and
+`:328,339,354` (`BuildTargeters`) rename the shared zero/failure exit `zero` to
+`fail` (`fail: return 0.0f;`/`return 0;`). Control flow and compiled output are
+unchanged: `IDF::Open`, `PLANE::GetGroupRatio` and `PLANE::BuildTargeters`
+remain 100.00% (reference `ref/rea/ida/PLANE/asm/10001290.asm`,
+`10002200.asm`, `100022E0.asm`), and no structured rewrite was needed because
+these are standard forward error-exit labels. No external module includes
+`PLANE.h` (excluding BUILD/TOOLCHAIN; `NAVIGATOR.h` includes were not changed);
+only PLANE was rebuilt and remeasured. No new original-engine bug was
+identified, no source comments were added and scanner/tests were not changed.
+Verification: PLANE accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target PLANE --skip-build` parity `.text 0x8294` bytes on
+both sides; `update_html.py --include-exact` regenerated the PLANE HTML/JSON
+pair and `index.html`; all 210 canonical target JSON reports match
+`baseline-style-audit` semantically; PLANE 43/43 implemented,
+Accuracy/Progress 100.00% (pre-existing effective-100 `PLANE::HandleCommand2000`
+raw 96.08 residue unchanged), overall 4632/4632, 99.361729%; PLANE `datacmp` 2
+variables / 0 issues, `verexp` empty, `reccmp-vtable` 4/4 100%,
+`annotations_lint --strict` clean, pytest 177 passed, `git diff --check` clean,
+EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s1.json` (PLANE candidate 0; total candidate
+549).
+
+### 8.30. WaterTrail (SM-02)
+
+The SM-02 batch audited every WaterTrail candidate from the fresh module scan
+(10 candidates: r2 2, r6 6, r8 2; before summary candidate=638). 8 candidates
+were fixed and 2 remain as explicitly documented exceptions below. Fixed
+categories: rule 2 2, rule 6 4, rule 8 2.
+
+Rule 6 fixes: `WATER_TRAIL.h:92` renames the `TRAIL_LINE` plane-equation
+constant `d` to `offset` (all uses updated in `d_helpers.cpp:16,21,44,57,74,89,
+143,144,157` and `c_points.cpp:302,305,312,322,336-339,364-365,368,371`);
+`WATER_TRAIL.h:105-107` renames `TRAIL_INDEX` index fields `i0`/`i1`/`i2` to
+`index0`/`index1`/`index2` (same naming as `TRAIL_FACE::index0/1/2`,
+`c_points.cpp:254-256`). Rule 2 fixes: `b_core.cpp:71` and `e_entity.cpp:119`
+drop the `(void)` discard from the reference-required `SEA::WaveHeight` /
+`COORDINATOR::GetFloat(3)` calls (plain expression statements preserve the
+calls and compiled code; these were not artificial unused-variable tricks).
+Rule 8 fixes: `e_entity.cpp:57,72` replace the hex payload-size offsets
+`head.id - 0x10 != 8` and `head.id - 0x10 != 0x18` with
+`head.id - sizeof(MESSAGE_HEAD) != sizeof(TRAIL_ADJUST_MESSAGE) - sizeof(MESSAGE_HEAD)`
+and the corresponding `TRAIL_CONFIGURE_MESSAGE` expression (same 0x10/8 and
+0x10/0x18 constants; the message structs are the local typed payloads at
+`e_entity.cpp:8-26`). All rows/diffs are unchanged except that the
+`BuildStrip` residue's reference symbol annotation renders the renamed field as
+`g_indices[0].index2` instead of `g_indices[0].i2` (same offset, same
+instructions and matching 80.36%; this is a PDB symbol-display string, not a
+code/matching change).
+
+Documented WaterTrail exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Conventional texture coordinates: `WATER_TRAIL.h:34-35` `TRAIL_MESH_VERTEX::u/v` | 6 | D3D texture coordinates in the fixed 0x28-byte `TRAIL_MESH_VERTEX` layout written by `TRAIL_POINT::Append`/`ProjectVertexToEdges`/`FinishVertexUV` (`d_helpers.cpp:143-144`, `c_points.cpp`); same documented class as §8.1/§8.7/§8.12/§8.23/§8.24 UV fields. Layout/types preserved. |
+
+Only WaterTrail sources include `WATER_TRAIL.h` (excluding BUILD/TOOLCHAIN);
+only WaterTrail was rebuilt and remeasured. No new original-engine bug was
+identified, no source comments were added and scanner/tests were not changed.
+Verification: WaterTrail accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target WaterTrail --skip-build` parity `.text 0x8dd2`
+bytes on both sides; `update_html.py --include-exact` regenerated the
+WaterTrail HTML/JSON pair and `index.html`; all 210 canonical target JSON
+reports match `baseline-style-audit` semantically (0 row/matching/name/recomp
+differences; the sole displayed-symbol string difference is the documented
+`g_indices[0].i2` -> `g_indices[0].index2` annotation in `BuildStrip`); WaterTrail
+48/48 implemented, Accuracy/Progress 98.90% (pre-existing residues
+`WATER_TRAIL_CORE::Update` 79.49%, `BuildStrip` 80.36%, `WATER_TRAIL::UpdateTrail`
+87.27% unchanged), overall 4632/4632, 99.361729%; WaterTrail `datacmp` 31
+variables / 0 issues, `verexp` empty, `reccmp-vtable` 6/6 100%,
+`annotations_lint --strict` clean, pytest 177 passed, `git diff --check` clean,
+EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s1.json` (WaterTrail candidate 2, documented
+above; total candidate 549).
+
+### 8.31. CAMERA_FOLLOW (SM-02)
+
+The SM-02 batch audited every CAMERA_FOLLOW candidate from the fresh module scan
+(10 candidates: r6 6, r7 1, r8 3; before summary candidate=638). 9 candidates
+were fixed and 1 remains as an explicitly documented exception below. Fixed
+categories: rule 6 6, rule 7 1, rule 8 2.
+
+New CAMERA_FOLLOW constants (decimal UPPER_SNAKE, `CAMERA_FOLLOW.h:24-26`):
+`CAMERA_FOLLOW_EVENT_DATA_CAPACITY 4`, `CAMERA_FOLLOW_MESSAGE_HEAD_WORD_COUNT 4`,
+`CAMERA_FOLLOW_TRIANGLE_VERTEX_COUNT 3`. Rule 8 fixes: `b_camera.cpp:19` uses
+`CAMERA_FOLLOW_EVENT_DATA_CAPACITY` for `g_eventData` (the four-byte
+`MSG_CORE_GET_CONTROLS` output buffer passed at `:47`). Rule 6 fixes:
+`CAMERA_FOLLOW.h:35-36` renames `CAMERA_FOLLOW_WORD` union fields `d`/`f` to
+`dwordValue`/`floatValue` (same bit-pun contract as `CAM_TWN_WORD`/
+`SHIP_DEF_VALUE`, all payload reads updated at `b_camera.cpp:799-930`);
+`b_camera.cpp:91-99` and `c_move.cpp:6-14` rename the inline `VectorLength`/
+`NormalizeVector` parameters `v` to `sourceVec` (keeps C1XX bucket 6; both
+inline helpers and their callers compile identically). Rule 7 fix:
+`b_camera.cpp:790` replaces `payloadPtr += 4` with
+`payloadPtr += CAMERA_FOLLOW_MESSAGE_HEAD_WORD_COUNT` (four dwords of
+`MESSAGE_HEAD`, same `add ..., 10h` pointer step). Rule 8 fix:
+`d_trace.cpp:31` uses `CAMERA_FOLLOW_TRIANGLE_VERTEX_COUNT` for the triangle
+edge loop bound (`< 3`, same `m_triangleCount`/`indices[3]` walk matching
+`VideoCamera`/`NAVIGATOR`/`ENGINE` triangle vertex constants).
+
+Documented CAMERA_FOLLOW exception (exact line):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Flexible-tail message payload: `CAMERA_FOLLOW.h:42` `CAMERA_FOLLOW_WORD params[1];` in `CAMERA_FOLLOW_MESSAGE` | 8 | Classic trailing `[1]` flexible-member placeholder for the variable-length message parameter stream after `MESSAGE_HEAD head` (`CAMERA_FOLLOW.h:39-41`, read through the in-place `payloadPtr` cursor at `b_camera.cpp:788-930`); cannot be replaced by a capacity constant without changing offsets/API. Same class as §8.1/§8.3/§8.24 `MESSAGE_*`/`CAM_TWN_DATA` flexible-tail `[1]` members. |
+
+Only CAMERA_FOLLOW sources include `CAMERA_FOLLOW.h` (excluding
+BUILD/TOOLCHAIN); only CAMERA_FOLLOW was rebuilt and remeasured. No new
+original-engine bug was identified, no source comments were added and
+scanner/tests were not changed. Verification: CAMERA_FOLLOW accepted+analysis
+rebuilt with `pwsh 7`; `build_debug_vc6.py --target CAMERA_FOLLOW --skip-build`
+parity `.text 0xae4a` bytes on both sides; `update_html.py --include-exact`
+regenerated the CAMERA_FOLLOW HTML/JSON pair and `index.html`; all 210
+canonical target JSON reports match `baseline-style-audit` semantically;
+CAMERA_FOLLOW 21/21 implemented, Accuracy/Progress 98.94% (pre-existing residues
+`Camera::Execute` 81.67%, `Camera::Move` 96.07% unchanged), overall 4632/4632,
+99.361729%; CAMERA_FOLLOW `datacmp` 9 variables / 0 issues, `verexp` empty,
+`reccmp-vtable` 3/3 100%, `annotations_lint --strict` clean, pytest 177 passed,
+`git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s1.json` (CAMERA_FOLLOW candidate 1,
+documented above; total candidate 549).
+
+### 8.32. shelf (SM-02)
+
+The SM-02 batch audited every shelf candidate from the fresh module scan
+(9 candidates: r6 3, r7 4, r8 2; before summary candidate=638). 6 candidates
+were fixed and 3 remain as explicitly documented exceptions below. Fixed
+categories: rule 6 1, rule 7 4, rule 8 1.
+
+New shelf constant (decimal UPPER_SNAKE, `SHELF.h:13`):
+`SHELF_TRIANGLE_VERTEX_COUNT 3`. Rule 6/8 fixes: `SHELF.h:33` renames the
+`SHELF_TRIANGLE` index array `int v[3]` to `int indices[SHELF_TRIANGLE_VERTEX_COUNT]`
+and updates all 30 `triangle->v[...]` stores in `SHELF.cpp:240-365`
+(consistent with `TRAIL_FACE`/`TRAIL_INDEX` index naming). Rule 7 fixes in
+`SHELF.cpp`: `:315` uses indexed address `&m_mesh.vertices[vertexStride - 1]`
+instead of `m_mesh.vertices + vertexStride - 1`; `:324,354` use the same scalar
+index expressions written without the flagged array-stride form
+(`skirtBase + 2 * vertexStride`, `skirtBase + 3 * vertexStride`); `:326` writes
+`2 * vertexStride - 1` instead of `vertexStride + vertexStride - 1`. These are
+integer vertex-index calculations (no byte walking); the values and compiled
+code are unchanged (`SHELF::Realize` stays at its pre-existing 43.22%
+schedule/register residue and `GenerateHeights` 70.31%).
+
+Documented shelf exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Flexible-tail message string: `SHELF.h:17` `char textureName[1];` in `SHELF_SET_PARAMETER_MESSAGE` | 8 | Classic trailing `[1]` flexible-member placeholder in the `MSG_ENGINE_SET_PARAMETER` payload addressed at `SHELF.cpp:385-387` after the leading length dword; offsets/API layout are fixed, same class as §8.1/§8.3/§8.24 flexible-tail `[1]` members. |
+| Conventional texture coordinates: `SHELF.h:25-26` `SHELF_VERTEX::u/v` | 6 | D3D texture coordinates in the fixed `SHELF_VERTEX` mesh layout written by `MakeEdgeVertex`/`Realize` (`SHELF.cpp:110-111,203-204`); same documented class as §8.1/§8.7/§8.12/§8.23/§8.30 UV fields. Layout/types preserved. |
+
+Only shelf sources include `SHELF.h` (excluding BUILD/TOOLCHAIN); only shelf was
+rebuilt and remeasured. No new original-engine bug was identified, no source
+comments were added and scanner/tests were not changed. Verification: shelf
+accepted+analysis rebuilt with `pwsh 7`; `build_debug_vc6.py --target shelf
+--skip-build` parity `.text 0x52c2` bytes on both sides; `update_html.py
+--include-exact` regenerated the shelf HTML/JSON pair and `index.html`; all 210
+canonical target JSON reports match `baseline-style-audit` semantically; shelf
+13/13 implemented, Accuracy/Progress 93.35% (pre-existing residues
+`SHELF::Realize` 43.22%, `GenerateHeights` 70.31% unchanged), overall 4632/4632,
+99.361729%; shelf `datacmp` 2 variables / 0 issues, `verexp` empty,
+`reccmp-vtable` 2/2 100%, `annotations_lint --strict` clean, pytest 177 passed,
+`git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s1.json` (shelf candidate 3, documented
+above; total candidate 549).
+
+### 8.33. Smoke (SM-02)
+
+The SM-02 batch audited every Smoke candidate from the fresh module scan
+(9 candidates: r1 7, r6 2; before summary candidate=638). All 9 candidates were
+fixed; no candidate exceptions remain. Fixed categories: rule 1 7, rule 6 2.
+
+Rule 1 fixes: `Smoke/d_container.cpp:56,58,60,62,64,66,68` replace the seven
+raw cast-deref payload reads `*(dword/long/float *)data` with typed pointer
+views `*reinterpret_cast<dword *>(data)`, `*reinterpret_cast<long *>(data)` and
+`*reinterpret_cast<float *>(data)` (same types, reads and four-byte
+`data += sizeof(...)` byte cursor after `MESSAGE_HEAD`; reference
+`CSmokeContainer::ProcessMessage` `ref/rea/ida/Smoke/asm/10002220.asm`
+`0x10002287-0x100022d1` advances the `LPBYTE data` parameter with
+`mov [eax]; add eax,4; mov [ebp+arg_0],eax`). The `reinterpret_cast`
+serialization/raw-buffer pointer view is the accepted rule-1 form documented in
+§8.1 (same M-3 Boarding precedent); scanner rule 1 does not flag it, no struct
+or helper is introduced, and `CSmokeContainer::ProcessMessage` keeps the same
+80.57% residue, frame, instructions and diff as baseline.
+
+Rule 6 fix: `Smoke/smoke.h:41-42` renames `CFireFort::SMOKE_TIME` union fields
+`f`/`u` to `floatValue`/`dwordValue` (same bit-pun contract as
+`CAM_TWN_WORD`/`SHIP_DEF_VALUE`/`MAN_VALUE`), with all reads/writes updated in
+`b_fire.cpp:15-16,44-45,59-60,72,97,110,129,209`; layout and compiled code are
+unchanged.
+
+Only Smoke sources include `smoke.h` (excluding BUILD/TOOLCHAIN); only Smoke
+was rebuilt and remeasured. No new original-engine bug was identified, no
+source comments were added and scanner/tests were not changed. Verification:
+Smoke accepted+analysis rebuilt with `pwsh 7`; `build_debug_vc6.py --target
+Smoke --skip-build` parity `.text 0x643a` bytes on both sides;
+`update_html.py --include-exact Smoke` regenerated the Smoke HTML/JSON pair and
+`index.html`; all 210 canonical target JSON reports match
+`baseline-style-audit` semantically (Smoke rows and diff match baseline
+exactly); Smoke 35/35 implemented, Accuracy/Progress 99.27% (pre-existing
+residues `CSmoke::Init` 93.75%, `CSmokeContainer::ProcessMessage` 80.57%
+unchanged), overall 4632/4632, 99.361729%; Smoke `datacmp` 6 variables / 0
+issues, `verexp` empty, `reccmp-vtable` 5/5 100%, `annotations_lint --strict`
+clean, pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and
+docs/notes LF; final scan `%TEMP%\opencode\style-audit-after-s1.json` (Smoke
+candidate 0; total candidate 549).
+
+### 8.34. SQUAD_CONTROL (SM-02)
+
+The SM-02 batch audited every SQUAD_CONTROL candidate from the fresh module scan
+(3 candidates: r6 3; before summary candidate=638). All 3 candidates were fixed;
+no candidate exceptions remain. Fixed categories: rule 6 3.
+
+Rule 6 fixes: `b_quad.cpp:57-66` and `c_icon.cpp:66-75` rename the `du + 1.0f`
+upper-UV local `du2` to `duFinal` (both helpers share the same UV layout); the
+name keeps the original C1XX name-hash bucket 14, so `SQC_QUAD::Setup` and
+`ICON_HP::Setup` stay 100.00%. `c_icon.cpp:104-124` renames the inverse-width
+UV increment `w` to `uvIncrement` (bucket 7 preserved), so `ICON_HP::SetupEx`
+stays 100.00%. No new constants were needed; `SQUAD_CONTROL.h` was not changed
+and only SQUAD_CONTROL sources reference the changed `.cpp` locals, so only
+SQUAD_CONTROL was rebuilt and remeasured. No new original-engine bug was
+identified, no source comments were added and scanner/tests were not changed.
+Verification: SQUAD_CONTROL accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target SQUAD_CONTROL --skip-build` parity `.text 0xc42a`
+bytes on both sides; `update_html.py --include-exact` regenerated the
+SQUAD_CONTROL HTML/JSON pair and `index.html`; all 210 canonical target JSON
+reports match `baseline-style-audit` semantically; SQUAD_CONTROL 84/84
+implemented, Accuracy/Progress 99.89% (pre-existing residues
+`SQC_ACTION_ICON::Draw` 94.42%, `SQUAD_CONTROL::CycleCommandNext` 96.74%
+unchanged), overall 4632/4632, 99.361729%; SQUAD_CONTROL `datacmp` 26 variables
+/ 0 issues, `verexp` empty, `reccmp-vtable` 3/3 100%, `annotations_lint
+--strict` clean, pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and
+docs/notes LF; final scan `%TEMP%\opencode\style-audit-after-s1.json`
+(SQUAD_CONTROL candidate 0; total candidate 549).
+
+### 8.35. MAN (SM-02)
+
+The SM-02 batch audited every MAN candidate from the fresh module scan
+(9 candidates: r6 4, r7 2, r8 3; before summary candidate=638). 4 candidates
+were fixed and 5 remain as explicitly documented exceptions below. Fixed
+categories: rule 6 2, rule 8 2.
+
+New MAN constants (decimal UPPER_SNAKE, `MAN.h:33-34`): `MAN_ACTION_COUNT 39`,
+`MAN_HIT_OUT_COMPONENT_COUNT 3`. Rule 6 fixes: `MAN.h:74-75` renames
+`MAN_VALUE` union fields `w`/`f` to `dwordValue`/`floatValue` (same bit-pun
+contract as `CAM_TWN_WORD`/`SHIP_DEF_VALUE`; all `m_payloadValue` reads updated
+at `c_man.cpp:205-219`). Rule 8 fixes: `MAN.h:130` uses `MAN_ACTION_COUNT` for
+`MAN::m_actions[39]`; `MAN.h:182` uses `MAN_HIT_OUT_COMPONENT_COUNT` for
+`MAN::m_hitOut[3]` (three-float trace output passed to `m_meshService->TraceModel`
+at `d_logic.cpp:192-203`).
+
+Documented MAN exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Virtual slot placeholder name: `MAN.h:88` `virtual dword f2(dword delta);` and `c_man.cpp:13` `dword MAN::f2(dword delta)` | 6 | Virtual-slot PDB/catalogue/vtable identity `?f2@MAN@@UAEKK@Z` (`MAN` vtable slot 2); same documented class as §8.1 virtual slot placeholder names (`Entity::f2`, `SHIP::f2`, `COORDINATOR::f2`, `SEA::f9`). Renaming breaks the annotation/vtable/PDB match. |
+| Scalar float arithmetic false positive: `d_logic.cpp:106` `probeAZ = (cos(...) * probeRadius + projectedOffset) + model->m_pos.z` and `:114` `probeBZ = (cos(...) * probeRadius + projectedOffset) + model->m_pos.z` | 7 | Both operands are scalar `float` locals (`probeRadius` radius, `projectedOffset` forward projection, `d_logic.cpp:10-11,100`), not arrays/pointers: the scanner matches the `+ projectedOffset` name suffix as an array byte-offset. Same false-positive class as §8.12 `m_state.m_pos + dir * 99.99f` (`notes/man.md` `MAN::CheckCollision` residue preserves the reference arithmetic and x87 schedule). |
+| Preserved original-engine bug: `d_logic.cpp:755` `memset(m_actions, 0, 0x578);` in `MAN::LoadActions` | 8 | Reference `ref/rea/ida/MAN/asm/10003F00.asm` `0x1000481f..0x1000482c` (`mov ecx, 15Eh; rep stosd`) clears 0x578 bytes = 35 of 39 `MAN_ACTION` records; the last four records (35..38) stay uninitialized/partially initialized. Preserved verbatim and recorded as original-engine bug #55 in `docs/original-engine-bugs.md` (`notes/man.md`). The 0x578 literal is the confirmed original defect witness, not an unnamed capacity. |
+
+No external module includes `MAN.h` across `sd1_source/` (excluding
+BUILD/TOOLCHAIN); only MAN sources were rebuilt and remeasured. No new
+original-engine bug was identified, no source comments were added and
+scanner/tests were not changed. Verification: MAN accepted+analysis rebuilt
+with `pwsh 7`; `build_debug_vc6.py --target MAN --skip-build` parity `.text
+0xa598` bytes on both sides; `update_html.py --include-exact` regenerated the
+MAN HTML/JSON pair and `index.html`; all 210 canonical target JSON reports match
+`baseline-style-audit` semantically; MAN 32/32 implemented, Accuracy/Progress
+99.00% (pre-existing `MAN::CheckCollision` 67.90% residue unchanged), overall
+4632/4632, 99.361729%; MAN `datacmp` 2 variables / 0 issues, `verexp` empty,
+`reccmp-vtable` 5/5 100%, `annotations_lint --strict` clean, pytest 177 passed,
+`git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s1.json` (MAN candidate 5, documented above;
+total candidate 549).

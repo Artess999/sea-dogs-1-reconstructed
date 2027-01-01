@@ -30,6 +30,8 @@
 
 #define MAN_PROBE_POSITION_COUNT 21
 #define MAN_SABER_GROUP_CAPACITY 2
+#define MAN_ACTION_COUNT 39
+#define MAN_HIT_OUT_COMPONENT_COUNT 3
 #define MAN_ACTION_NAME_ROW_COUNT 40
 #define MAN_ACTION_NAME_TABLE_CAPACITY 40
 enum MAN_CONTROL_GROUP
@@ -69,8 +71,8 @@ struct MAN_ACTION
 
 union MAN_VALUE
 {
-    dword w;
-    float f;
+    dword dwordValue;
+    float floatValue;
 };
 
 class MAN : public MAN_CORE
@@ -125,7 +127,7 @@ public:
     byte pad_224D0[0x0C];
     dword unk_224DC;
     byte pad_224E0[8];
-    MAN_ACTION m_actions[39];
+    MAN_ACTION m_actions[MAN_ACTION_COUNT];
     byte pad_22B00[0xC8];
     dword m_actionRing[MAN_ACTION_RING_CAPACITY];
     char m_actionRingIndex;
@@ -177,7 +179,7 @@ public:
     dword m_screenHeight;
     float m_probePositions[MAN_PROBE_POSITION_COUNT];
     byte pad_22D20[0x30];
-    float m_hitOut[3];
+    float m_hitOut[MAN_HIT_OUT_COMPONENT_COUNT];
     float m_hitScratch;
     GeometryGroup *m_currentSegment;
     dword m_modelReady;

@@ -511,3 +511,23 @@ Reccmp --nolib: Accuracy **99.89%**, Progress **99.89%**, Implemented **84/84**;
 - Touched files: `0_data.cpp`, `SQUAD_CONTROL.h`, `b_quad.cpp`, `c_icon.cpp`, `e_entity.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
 - `g_actionText`/`g_commandText` use the existing `SQUAD_ACTION_COUNT` (4) and `SQUAD_COMMAND_COUNT` (5) row counts and new `SQUAD_TEXT_CAPACITY = 0x80` in `SQUAD_CONTROL.h`/`0_data.cpp`.
+
+## Style-rule audit (SQUAD_CONTROL)
+
+- Tree state: branch `main`, HEAD `d16d90a1`; unstaged batch S-1 edits (SM-02).
+- Scanner: `python tools\recon\style_rules_scan.py --module SQUAD_CONTROL --include-exempt --json %TEMP%\opencode\style-audit-after-s1.json`
+- Summary: before candidate=3 (r6 3) -> after candidate=0; fixed 3, retained 0. Final global scan candidate 549; SQUAD_CONTROL candidate 0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5, 7-8 | 0 | 0 | - | - |
+| 6 names | 3 | 3 | fixed 3 | `b_quad.cpp:57-66`/`c_icon.cpp:66-75` `du2` -> `duFinal` (bucket 14 preserved; `SQC_QUAD::Setup`/`ICON_HP::Setup` stay 100.00%); `c_icon.cpp:104-124` `w` -> `uvIncrement` (bucket 7 preserved; `ICON_HP::SetupEx` 100.00%); §8.34 |
+
+- Retained exceptions: none.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `SQUAD_CONTROL.h` unchanged; changed `.cpp` locals only; only SQUAD_CONTROL rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0xc42a` bytes on both sides.
+  - reccmp --nolib: 84/84 implemented, Accuracy/Progress 99.89% (equal baseline; `SQC_ACTION_ICON::Draw` 94.42%, `SQUAD_CONTROL::CycleCommandNext` 96.74% residues unchanged); canonical JSON matches baseline semantically.
+  - datacmp: 26 variables / 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: pre-existing residues unchanged; no open questions.

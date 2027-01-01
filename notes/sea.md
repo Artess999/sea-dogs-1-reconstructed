@@ -221,3 +221,32 @@ scheduling, register choice or stack-slot layout differs.
   cursor is the clean element pointer `float *ampCursor = &g_amp[1]` with `++ampCursor`.
   Function bytes/relocs and 1.0 match baseline; `sea` reccmp --nolib all rows unchanged
   vs baseline-batchH6.
+
+## Style-rule audit (sea)
+
+- Tree state: branch `main`, HEAD `d16d90a1`; unstaged batch S-1 edits (SM-01).
+- Scanner: `python tools\recon\style_rules_scan.py --module sea --include-exempt --json %TEMP%\opencode\style-audit-after-s1.json`
+- Summary: before candidate=12 (r6 10, r8 2) -> after candidate=2 (r6 2); fixed 10, retained documented exceptions 2; likely_exempt/approved unchanged. Final global scan `%TEMP%\opencode\style-audit-after-s1.json`: candidate 549 = baseline 638 - 89 fixed; sea candidate 2.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 0 | 0 | - | - |
+| 2 dummy/volatile | 0 | 0 | - | - |
+| 3 cast chains | 0 | 0 | - | - |
+| 4 asm/intrinsics | 0 | 0 | - | - |
+| 5 goto | 0 | 0 | - | - |
+| 6 names | 10 | 10 | fixed 8, exceptions 2 (`SEA.h:28` matrix `m`, `SEA.cpp:403` `f9`) | `SEA.cpp:804-835` wave locals -> `dirWaveZ2/Z3/X2/X3`, `phaseIndexZ2/Z3/X2/X3` (same name-hash buckets); `SEA.cpp:403` `f9` virtual slot (§8.1/§8.25); `SEA.h:28` matrix `m` (§8.25); `ref/rea/ida/sea/asm/100015C0.asm` |
+| 7 byte-walking | 0 | 0 | - | - |
+| 8 magic/capacity | 2 | 2 | fixed 2 | `SEA.h:18-19` `SEA_MATRIX_ELEMENT_COUNT 16`, `SEA_COS_TABLE_CAPACITY 1023`; `SEA.cpp:12` `g_cosTable[SEA_COS_TABLE_CAPACITY]`; original bug #54 (`docs/original-engine-bugs.md`, `10002E70.asm`) preserved |
+
+- Retained exceptions (documented in `docs/style-rules-audit.md` §8.25):
+  - `SEA.cpp:403` `SEA::f9` virtual-slot PDB/catalogue identity `?f9@SEA@@UAEXKKKKK@Z` (§8.1/§8.25).
+  - `SEA.h:28` conventional 4x4 matrix field `m[SEA_MATRIX_ELEMENT_COUNT]` (§8.1/§8.7/§8.21/§8.25).
+- Original-engine bug references: `docs/original-engine-bugs.md` #54 (`SEA::GenerateCosTable` 1024-iteration write past 1023-entry `g_cosTable`, declaration/loop preserved).
+- GOG patches: none; no new original-engine bug identified.
+- Cross-module checks: `SEA.h` included only by `sea/SEA.cpp`; `COMMON_H/sea_entity.h` unchanged; only sea rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x86c2` bytes on both sides.
+  - reccmp --nolib: 24/24 implemented, Accuracy/Progress 98.06% (before/after equal; `SEA::Realize` 53.52% residue unchanged); canonical JSON matches baseline semantically.
+  - datacmp: 12 variables / 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: pre-existing `SEA::Realize` 53.52% source-form residue; no new questions.

@@ -161,3 +161,26 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 - Changed source files: `b_core.cpp`, `c_points.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 - I6 UM-WATERTRAIL-SPAWN: `WATER_TRAIL_CORE::Update` (`0x10001210`, `0x1000159e` push `80h`) calls `Spawn(128, ...)` while `m_points[128]` ends at `m_vertices` start (+0x104 + 0x2000 = +0x2104); verified original OOB write, preserved and recorded as bug #58 in `docs/original-engine-bugs.md`.
+
+## Style-rule audit (WaterTrail)
+
+- Tree state: branch `main`, HEAD `d16d90a1`; unstaged batch S-1 edits (SM-02).
+- Scanner: `python tools\recon\style_rules_scan.py --module WaterTrail --include-exempt --json %TEMP%\opencode\style-audit-after-s1.json`
+- Summary: before candidate=10 (r2 2, r6 6, r8 2) -> after candidate=2 (r6 2); fixed 8, retained documented exceptions 2. Final global scan candidate 549; WaterTrail candidate 2.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1,3,4,5,7 | 0 | 0 | - | - |
+| 2 dummy/volatile | 2 | 2 | fixed 2 | `b_core.cpp:71`, `e_entity.cpp:119` removed `(void)` discard from reference-required `WaveHeight`/`GetFloat(3)` calls (plain calls; codegen unchanged) |
+| 6 names | 6 | 6 | fixed 4, exception 2 (`TRAIL_MESH_VERTEX::u/v`) | `WATER_TRAIL.h:92` `TRAIL_LINE::d` -> `offset` (all uses); `WATER_TRAIL.h:105-107` `TRAIL_INDEX::i0/i1/i2` -> `index0/index1/index2` (`c_points.cpp:254-256`); `WATER_TRAIL.h:34-35` UV exception §8.30 |
+| 8 magic/capacity | 2 | 2 | fixed 2 | `e_entity.cpp:57,72` `head.id - 0x10 != 8/0x18` -> `sizeof(MESSAGE_HEAD)`/`sizeof(TRAIL_*_MESSAGE) - sizeof(MESSAGE_HEAD)` (same constants) |
+
+- Retained exceptions (documented in §8.30):
+  - `WATER_TRAIL.h:34-35` `TRAIL_MESH_VERTEX::u/v` conventional D3D UV coordinates (§8.1/§8.7/§8.12/§8.23/§8.30).
+- Original-engine bug references: existing #58 preserved; no new bug identified; GOG patches: none.
+- Cross-module checks: `WATER_TRAIL.h` included only by WaterTrail sources; `sea_entity.h`/`coordinator.h` untouched; only WaterTrail rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x8dd2` bytes on both sides.
+  - reccmp --nolib: 48/48 implemented, Accuracy/Progress 98.90% (equal baseline; pre-existing `WATER_TRAIL_CORE::Update` 79.49%, `BuildStrip` 80.36%, `WATER_TRAIL::UpdateTrail` 87.27% unchanged); canonical JSON matches baseline semantically: 0 row/matching/name/recomp differences; `BuildStrip` diff annotation symbol text now renders renamed `g_indices[0].index2` instead of `g_indices[0].i2` (same offset/instructions/matching; recorded in §8.30).
+  - datacmp: 31 variables / 0 issues; verexp: empty; reccmp-vtable: 6/6 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: pre-existing three residues unchanged; field-rename PDB annotation noted above.

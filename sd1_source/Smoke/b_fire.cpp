@@ -12,8 +12,8 @@ SOUND_API *g_soundService = 0;
 CFireFort::CFireFort()
 {
     memset(m_phase, 0, sizeof(m_phase));
-    m_elapsed.f = 0.0f;
-    m_duration.f = 0.0f;
+    m_elapsed.floatValue = 0.0f;
+    m_duration.floatValue = 0.0f;
     m_handle = -1;
     m_started = 0;
 }
@@ -41,8 +41,8 @@ void CFireFort::Init(float extentX, float extentZ, float duration, long flags)
 
     m_extentX = extentX;
     m_extentZ = extentZ;
-    m_duration.f = duration;
-    m_elapsed.f = 0.0f;
+    m_duration.floatValue = duration;
+    m_elapsed.floatValue = 0.0f;
     if (duration != 0.0f)
         m_invDuration = 1.0f / duration;
 
@@ -56,8 +56,8 @@ void CFireFort::Init(float extentX, float extentZ, float duration, long flags)
 
 void CFireFort::Reset()
 {
-    m_duration.f = 0.0f;
-    m_elapsed.f = 0.0f;
+    m_duration.floatValue = 0.0f;
+    m_elapsed.floatValue = 0.0f;
     if (m_handle >= 0)
     {
         g_soundService->ReleaseSound((dword)m_handle);
@@ -69,7 +69,7 @@ void CFireFort::Reset()
 #pragma optimize("w", on)
 void CFireFort::Update(float x, float y, float z, int delta)
 {
-    if (m_elapsed.u >= m_duration.u)
+    if (m_elapsed.dwordValue >= m_duration.dwordValue)
     {
         if (m_handle >= 0)
         {
@@ -94,7 +94,7 @@ void CFireFort::Update(float x, float y, float z, int delta)
 
     if (m_handle >= 0)
     {
-        int animationValue = (int)(m_invDuration * m_elapsed.f * -5100.0f);
+        int animationValue = (int)(m_invDuration * m_elapsed.floatValue * -5100.0f);
         g_soundService->SetSoundParam((dword)m_handle, 0, (dword)pos);
         g_soundService->SetSoundParam((dword)m_handle, 2, (dword)animationValue);
     }
@@ -107,7 +107,7 @@ void CFireFort::Update(float x, float y, float z, int delta)
             m_phase[phaseIndex] -= 16.0f;
         SetUV(phaseIndex, (int)m_phase[phaseIndex]);
     }
-    m_elapsed.f += dt * 0.001f;
+    m_elapsed.floatValue += dt * 0.001f;
 }
 
 #pragma optimize("w", off)
@@ -126,7 +126,7 @@ void CFireFort::SetUV(int quadIndex, int frameIndex)
 
 void CFireFort::Prepare(float x, float y, float z)
 {
-    float remainingFraction = (m_duration.f - m_elapsed.f) * m_invDuration;
+    float remainingFraction = (m_duration.floatValue - m_elapsed.floatValue) * m_invDuration;
     int alpha = (int)(remainingFraction * 255.0f);
     float flameSize = remainingFraction * 0.08f;
 
@@ -206,7 +206,7 @@ void CFireFort::SetQuad(int quadIndex, float baseX, float baseY, float baseZ, fl
 
 void CFireFort::Draw(SERVICE *service)
 {
-    if (m_elapsed.f < m_duration.f)
+    if (m_elapsed.floatValue < m_duration.floatValue)
     {
         if (g_fireFortTexture < 0)
             g_fireFortTexture = (long)service->LoadTextureResource((dword) "fire_fort.tf");

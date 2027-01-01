@@ -302,3 +302,24 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 
 - Touched files: `b_fire.cpp`, `c_smoke.cpp`, `d_container.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+
+## Style-rule audit (Smoke)
+
+- Tree state: branch `main`, HEAD `d16d90a1`; unstaged batch S-1 edits (SM-02).
+- Scanner: `python tools\recon\style_rules_scan.py --module Smoke --include-exempt --json %TEMP%\opencode\style-audit-after-s1.json`
+- Summary: before candidate=9 (r1 7, r6 2) -> after candidate=0; fixed 9, retained documented exceptions 0. Final global scan candidate 549; Smoke candidate 0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 7 | 7 | fixed 7 (typed pointer view) | `d_container.cpp:56,58,60,62,64,66,68` replace `*(dword/long/float *)data` with `*reinterpret_cast<dword/long/float *>(data)`; same types, reads and four-byte `data += sizeof(...)` byte cursor/frame; `reinterpret_cast` serialization/raw-buffer pointer view allowed by §8.1 (M-3 Boarding precedent); scanner rule 1 clean; reference `ref/rea/ida/Smoke/asm/10002220.asm` `0x10002287-0x100022d1`; row 80.57% and diff match baseline exactly; §8.33 |
+| 2-5, 7, 8 | 0 | 0 | - | - |
+| 6 names | 2 | 2 | fixed 2 | `Smoke/smoke.h:41-42` `SMOKE_TIME::f/u` -> `floatValue/dwordValue` (all `b_fire.cpp` uses updated); layout/codegen unchanged |
+
+- Retained exceptions: none.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `smoke.h` included only by Smoke sources; `coordinator.h` untouched; only Smoke rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x643a` bytes on both sides.
+  - reccmp --nolib: 35/35 implemented, Accuracy/Progress 99.27% (equal baseline; pre-existing `CSmoke::Init` 93.75%, `CSmokeContainer::ProcessMessage` 80.57% unchanged); canonical JSON matches baseline semantically (Smoke rows and diff identical).
+  - datacmp: 6 variables / 0 issues; verexp: empty; reccmp-vtable: 5/5 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: pre-existing residues unchanged; no open questions.

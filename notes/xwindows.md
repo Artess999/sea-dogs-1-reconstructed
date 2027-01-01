@@ -267,3 +267,23 @@ Reccmp --nolib: Accuracy **98.42%**, Progress **98.42%**, Implemented **38/38**;
 
 - Touched files: `XWINDOWS.h`, `b_background.cpp`, `c_list.cpp`.
 - `XWINDOWS_CAPACITY` defines row capacity, `XWINDOWS_ITEM_TEXT_CAPACITY = 0x40`, map-cell capacity and widget-item capacity; `m_items` uses `[XWINDOWS_ROW_CAPACITY][XWINDOWS_ITEM_TEXT_CAPACITY]`, and `c_list.cpp` already uses `sizeof(m_items[0])` for text lengths without magic 0x40. J2 face/quad loops use `sizeof`.
+
+## Style-rule audit (XWINDOWS)
+
+- Tree state: branch `main`, HEAD `d16d90a1`; unstaged batch S-1 edits (SM-01).
+- Scanner: `python tools\recon\style_rules_scan.py --module XWINDOWS --include-exempt --json %TEMP%\opencode\style-audit-after-s1.json`
+- Summary: before candidate=10 (r6 10) -> after candidate=0; fixed 10, retained 0. Final global scan candidate 549; XWINDOWS candidate 0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5, 7-8 | 0 | 0 | - | - |
+| 6 names | 10 | 10 | fixed 10 | `XWINDOWS/b_background.cpp:288-301` `w` -> `areaWidth`; `:398-424` `h2` -> `fontSpan`; `:511-548` DrawQuads locals -> `zFuncStatus/zFuncValue`, `alphaResult/alphaSavedValue`, `textureAddressStatus/textureAddressSaved`, `minFilterResult/minFilterState`, `textureMagStateResult/magOldValue` (C1XX buckets preserved); `COMMON_H/service.h` render-state IDs; §8.26 |
+
+- Retained exceptions: none.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `XWINDOWS.h`/`ws_background_types.h` unchanged; `XWINDOWS.h` included only by XWINDOWS sources; only XWINDOWS rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x77b2` bytes on both sides.
+  - reccmp --nolib: 38/38 implemented, Accuracy/Progress 98.42% (equal baseline; `WS_BACKGROUND::QuadBand` 53.10%, `XWINDOWS::ProcessMessage(unsigned char *)` 86.89% residues unchanged); canonical JSON matches baseline semantically.
+  - datacmp: 2 variables / 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: pre-existing residues unchanged; no open questions.

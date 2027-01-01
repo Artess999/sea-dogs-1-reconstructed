@@ -13,12 +13,12 @@ void TRAIL_CLIP_VERTEX::CopyXYZ(const TRAIL_CLIP_VERTEX &src)
 
 float TRAIL_LINE::Eval(const TRAIL_CLIP_VERTEX &vertex) const
 {
-    return vertex.z * nz + vertex.x * nx - d;
+    return vertex.z * nz + vertex.x * nx - offset;
 }
 
 float TRAIL_LINE::Eval(float x, float z) const
 {
-    return z * nz + x * nx - d;
+    return z * nz + x * nx - offset;
 }
 
 void __fastcall IntersectClipVertices(const TRAIL_CLIP_VERTEX *first, const TRAIL_CLIP_VERTEX *second,
@@ -41,7 +41,7 @@ void __fastcall IntersectClipVertices(const TRAIL_CLIP_VERTEX *first, const TRAI
 void __fastcall ProjectVertexToLines(const TRAIL_MESH_VERTEX *vertex, float *outAx, float *outAz, float *outBx,
                                      float *outBz, const TRAIL_LINE *lineA, const TRAIL_LINE *lineB)
 {
-    float lineAValue = lineA->nz * vertex->z + vertex->x * lineA->nx - lineA->d;
+    float lineAValue = lineA->nz * vertex->z + vertex->x * lineA->nx - lineA->offset;
     float lineADiff = g_centerDistanceA - lineAValue;
     if (lineADiff != 0.0f)
     {
@@ -54,7 +54,7 @@ void __fastcall ProjectVertexToLines(const TRAIL_MESH_VERTEX *vertex, float *out
         *outAx = g_centerX;
         *outAz = g_centerZ;
     }
-    float lineBValue = lineB->nz * vertex->z + vertex->x * lineB->nx - lineB->d;
+    float lineBValue = lineB->nz * vertex->z + vertex->x * lineB->nx - lineB->offset;
     float lineBDiff = g_centerDistanceB - lineBValue;
     if (lineBDiff != 0.0f)
     {
@@ -71,7 +71,7 @@ void __fastcall ProjectVertexToLines(const TRAIL_MESH_VERTEX *vertex, float *out
 
 void __fastcall ProjectVertexToEdges(TRAIL_MESH_VERTEX *vertex, TRAIL_PARTICLE *refParticle, TRAIL_PARTICLE *)
 {
-    float edge1Value = g_edge1Line.nx * vertex->x + g_edge1Line.nz * vertex->z - g_edge1Line.d;
+    float edge1Value = g_edge1Line.nx * vertex->x + g_edge1Line.nz * vertex->z - g_edge1Line.offset;
     float outAx;
     float outAz;
     float edge1Diff = g_centerDistanceA - edge1Value;
@@ -86,7 +86,7 @@ void __fastcall ProjectVertexToEdges(TRAIL_MESH_VERTEX *vertex, TRAIL_PARTICLE *
         outAx = g_centerX;
         outAz = g_centerZ;
     }
-    float edge2Value = g_edge2Line.nx * vertex->x + g_edge2Line.nz * vertex->z - g_edge2Line.d;
+    float edge2Value = g_edge2Line.nx * vertex->x + g_edge2Line.nz * vertex->z - g_edge2Line.offset;
     float outBx;
     float outBz;
     float edge2Diff = g_centerDistanceB - edge2Value;
@@ -140,8 +140,8 @@ void __fastcall ProjectVertexToEdges(TRAIL_MESH_VERTEX *vertex, TRAIL_PARTICLE *
 
 void __fastcall FinishVertexUV(TRAIL_MESH_VERTEX *vertex, TRAIL_PARTICLE *, TRAIL_PARTICLE *)
 {
-    vertex->u = g_edge1Line.nx * vertex->x + g_edge1Line.nz * vertex->z - g_edge1Line.d;
-    vertex->v = g_lineA.nx * vertex->x + g_lineA.nz * vertex->z - g_lineA.d;
+    vertex->u = g_edge1Line.nx * vertex->x + g_edge1Line.nz * vertex->z - g_edge1Line.offset;
+    vertex->v = g_lineA.nx * vertex->x + g_lineA.nz * vertex->z - g_lineA.offset;
 }
 
 byte __fastcall ClipPolygon(TRAIL_LINE *line)
@@ -154,7 +154,7 @@ byte __fastcall ClipPolygon(TRAIL_LINE *line)
     {
         float vertexDistance = g_polyCur[i].z * line->nz;
         vertexDistance += g_polyCur[i].x * line->nx;
-        vertexDistance -= line->d;
+        vertexDistance -= line->offset;
         g_polyCur[i].dist = vertexDistance;
         if (vertexDistance <= 0.0f)
         {

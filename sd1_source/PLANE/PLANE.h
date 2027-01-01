@@ -19,6 +19,8 @@
 #define PLANE_RECORD_COUNT 48
 #define PLANE_CANNON_COUNT 3
 #define PLANE_AMMO_COUNT 4
+#define PLANE_ORDER_PAYLOAD_COUNT 3
+#define PLANE_ORDER_DATA_WORD_COUNT 4
 
 #define PLANE_CANNON_NAME_CAPACITY 64
 #define PLANE_AMMO_NAME_CAPACITY 64
@@ -74,7 +76,7 @@ struct PLANE_RECORD
     dword unk_24;
     int m_order;
     int m_orderArg;
-    dword m_payload[3];
+    dword m_payload[PLANE_ORDER_PAYLOAD_COUNT];
     int m_timer;
     int m_targets[PLANE_RECORD_COUNT];
 };

@@ -63,16 +63,16 @@ int ICON_HP::Setup(int texture, RECT rect, RECT texRect, SERVICE *service)
     m_faces[0].a = du;
     m_faces[0].b = du;
     m_faces[1].a = du;
-    float du2 = du + 1.0f;
-    m_faces[1].b = du2;
-    m_faces[2].a = du2;
+    float duFinal = du + 1.0f;
+    m_faces[1].b = duFinal;
+    m_faces[2].a = duFinal;
     m_faces[2].b = du;
-    m_faces[3].a = du2;
+    m_faces[3].a = duFinal;
     m_faces[3].b = du;
     m_faces[4].a = du;
-    m_faces[4].b = du2;
-    m_faces[5].a = du2;
-    m_faces[5].b = du2;
+    m_faces[4].b = duFinal;
+    m_faces[5].a = duFinal;
+    m_faces[5].b = duFinal;
 
     float barDu = 3.0f / (float)(m_rect.right - m_rect.left);
     m_faces[8].a = 1.0f;
@@ -101,7 +101,7 @@ int ICON_HP::SetupEx(PLAYER *ship, int texture, RECT rect, SERVICE *service, REC
 
     m_owner = ship;
     int width = m_rect.right - m_rect.left;
-    float w = 1.0f / (float)width;
+    float uvIncrement = 1.0f / (float)width;
     m_texRect = texRect;
     m_srcRect = srcRect;
 
@@ -110,18 +110,18 @@ int ICON_HP::SetupEx(PLAYER *ship, int texture, RECT rect, SERVICE *service, REC
     float vStart = (float)m_srcRect.top / (float)m_texRect.bottom;
     float vEnd = (float)m_srcRect.bottom / (float)m_texRect.bottom;
 
-    m_faces[0].a = uStart + w;
-    m_faces[0].b = vStart + w;
-    m_faces[1].a = uStart + w;
-    m_faces[1].b = vEnd + w;
-    m_faces[2].a = uEnd + w;
-    m_faces[2].b = vStart + w;
-    m_faces[3].a = uEnd + w;
-    m_faces[3].b = vStart + w;
-    m_faces[4].a = uStart + w;
-    m_faces[4].b = vEnd + w;
-    m_faces[5].a = uEnd + w;
-    m_faces[5].b = vEnd + w;
+    m_faces[0].a = uStart + uvIncrement;
+    m_faces[0].b = vStart + uvIncrement;
+    m_faces[1].a = uStart + uvIncrement;
+    m_faces[1].b = vEnd + uvIncrement;
+    m_faces[2].a = uEnd + uvIncrement;
+    m_faces[2].b = vStart + uvIncrement;
+    m_faces[3].a = uEnd + uvIncrement;
+    m_faces[3].b = vStart + uvIncrement;
+    m_faces[4].a = uStart + uvIncrement;
+    m_faces[4].b = vEnd + uvIncrement;
+    m_faces[5].a = uEnd + uvIncrement;
+    m_faces[5].b = vEnd + uvIncrement;
     return 1;
 }
 

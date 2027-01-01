@@ -285,20 +285,20 @@ long WS_BACKGROUND::ProcessMessage(LPBYTE pData)
 
 void WS_BACKGROUND::Faces(dword, float height)
 {
-    float w = (m_area.right - m_area.left) * 0.00390625f;
+    float areaWidth = (m_area.right - m_area.left) * 0.00390625f;
     height = (m_area.bottom - m_area.top) * 0.00390625f;
 
     m_face[0].a = 0;
     m_face[0].b = 0;
     m_face[1].a = 0;
     m_face[1].b = height;
-    m_face[2].a = w;
+    m_face[2].a = areaWidth;
     m_face[2].b = 0;
-    m_face[3].a = w;
+    m_face[3].a = areaWidth;
     m_face[3].b = 0;
     m_face[4].a = 0;
     m_face[4].b = height;
-    m_face[5].a = w;
+    m_face[5].a = areaWidth;
     m_face[5].b = height;
 }
 
@@ -395,33 +395,33 @@ void WS_BACKGROUND::QuadBand()
     m_face[5].x = m_area.right;
     m_face[5].y = m_area.bottom;
 
-    float h2 = (float)(m_widget->m_fontHeight * 2);
+    float fontSpan = (float)(m_widget->m_fontHeight * 2);
 
     m_face2[0].x = m_area.left;
     m_face2[0].y = m_area.top;
     m_face2[1].x = m_area.left;
-    m_face2[1].y = h2 + m_area.top;
+    m_face2[1].y = fontSpan + m_area.top;
     m_face2[2].x = m_area.right;
     m_face2[2].y = m_area.top;
     m_face2[3].x = m_area.right;
     m_face2[3].y = m_area.top;
     m_face2[4].x = m_area.left;
-    m_face2[4].y = h2 + m_area.top;
+    m_face2[4].y = fontSpan + m_area.top;
     m_face2[5].x = m_area.right;
-    m_face2[5].y = h2 + m_area.top;
+    m_face2[5].y = fontSpan + m_area.top;
 
     m_face3[0].x = (float)m_width * m_k * 0.5f + m_area.left;
-    m_face3[0].y = (h2 + m_area.top) - (float)m_width * m_k;
+    m_face3[0].y = (fontSpan + m_area.top) - (float)m_width * m_k;
     m_face3[1].x = (float)m_width * m_k * 0.5f + m_area.left;
-    m_face3[1].y = h2 + m_area.top;
+    m_face3[1].y = fontSpan + m_area.top;
     m_face3[2].x = m_area.right - (float)m_width * m_k * 0.5f;
-    m_face3[2].y = (h2 + m_area.top) - (float)m_width * m_k;
+    m_face3[2].y = (fontSpan + m_area.top) - (float)m_width * m_k;
     m_face3[3].x = m_area.right - (float)m_width * m_k * 0.5f;
-    m_face3[3].y = (h2 + m_area.top) - (float)m_width * m_k;
+    m_face3[3].y = (fontSpan + m_area.top) - (float)m_width * m_k;
     m_face3[4].x = (float)m_width * m_k * 0.5f + m_area.left;
-    m_face3[4].y = h2 + m_area.top;
+    m_face3[4].y = fontSpan + m_area.top;
     m_face3[5].x = m_area.right - (float)m_width * m_k * 0.5f;
-    m_face3[5].y = h2 + m_area.top;
+    m_face3[5].y = fontSpan + m_area.top;
 
     float band_fw = (float)floor(m_area.right - m_area.left);
     float band_fh = (float)floor(m_area.bottom - m_area.top);
@@ -508,17 +508,17 @@ void WS_BACKGROUND::QuadBand()
 
 void WS_BACKGROUND::DrawQuads()
 {
-    dword old17, out17;
-    dword old1B, out1B;
-    dword old03, out03;
-    dword old12, out12;
-    dword old11, out11;
+    dword zFuncStatus, zFuncValue;
+    dword alphaResult, alphaSavedValue;
+    dword textureAddressStatus, textureAddressSaved;
+    dword minFilterResult, minFilterState;
+    dword textureMagStateResult, magOldValue;
 
-    old17 = m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)&out17);
-    old1B = m_service->GetRenderState(RENDER_STATE_ALPHABLENDENABLE, (dword)&out1B);
-    old03 = m_service->GetRenderState(RENDER_STATE_TEXTUREADDRESS, (dword)&out03);
-    old12 = m_service->GetRenderState(RENDER_STATE_TEXTUREMIN, (dword)&out12);
-    old11 = m_service->GetRenderState(RENDER_STATE_TEXTUREMAG, (dword)&out11);
+    zFuncStatus = m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)&zFuncValue);
+    alphaResult = m_service->GetRenderState(RENDER_STATE_ALPHABLENDENABLE, (dword)&alphaSavedValue);
+    textureAddressStatus = m_service->GetRenderState(RENDER_STATE_TEXTUREADDRESS, (dword)&textureAddressSaved);
+    minFilterResult = m_service->GetRenderState(RENDER_STATE_TEXTUREMIN, (dword)&minFilterState);
+    textureMagStateResult = m_service->GetRenderState(RENDER_STATE_TEXTUREMAG, (dword)&magOldValue);
 
     m_service->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_ALWAYS);
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
@@ -532,20 +532,20 @@ void WS_BACKGROUND::DrawQuads()
         m_service->DrawProjectedTriangles((dword)&m_quad[band][3], m_border);
     }
 
-    if (!old17)
-        m_service->SetRenderState(RENDER_STATE_ZFUNC, out17);
+    if (!zFuncStatus)
+        m_service->SetRenderState(RENDER_STATE_ZFUNC, zFuncValue);
 
-    if (!old1B)
-        m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, out1B);
+    if (!alphaResult)
+        m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, alphaSavedValue);
 
-    if (!old03)
-        m_service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, out03);
+    if (!textureAddressStatus)
+        m_service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, textureAddressSaved);
 
-    if (!old12)
-        m_service->SetRenderState(RENDER_STATE_TEXTUREMIN, out12);
+    if (!minFilterResult)
+        m_service->SetRenderState(RENDER_STATE_TEXTUREMIN, minFilterState);
 
-    if (!old11)
-        m_service->SetRenderState(RENDER_STATE_TEXTUREMAG, out11);
+    if (!textureMagStateResult)
+        m_service->SetRenderState(RENDER_STATE_TEXTUREMAG, magOldValue);
 }
 
 long WS_BACKGROUND::ProcessMessage(dword iMsg, dword wParam, dword lParam)

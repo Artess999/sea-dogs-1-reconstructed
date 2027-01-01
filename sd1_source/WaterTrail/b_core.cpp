@@ -68,7 +68,7 @@ void WATER_TRAIL_CORE::Update(dword delta, float *pointA, float *pointB, float s
     float deltaSeconds = (float)delta * 0.001f;
     for (int i = 0; i < (int)(WATERTRAIL_POINT_COUNT); ++i)
         m_points[i].Update(deltaSeconds);
-    (void)g_sea->WaveHeight(pointA[0], pointA[2]);
+    g_sea->WaveHeight(pointA[0], pointA[2]);
 
     if (power > 0.025f)
     {

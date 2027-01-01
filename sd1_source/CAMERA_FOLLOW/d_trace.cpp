@@ -28,7 +28,7 @@ float Camera::trace(long geoid, Vertex3DF **_vrt, Triangle3DF **_trg, CVECTOR *p
         while (triIndex < model->m_triangleCount)
         {
             int edgeIndex;
-            for (edgeIndex = 0; edgeIndex < 3; ++edgeIndex)
+            for (edgeIndex = 0; edgeIndex < CAMERA_FOLLOW_TRIANGLE_VERTEX_COUNT; ++edgeIndex)
             {
                 Vertex3DF *edgeStart = &vertexList[triangles[triIndex].indices[edgeIndex]];
                 Vertex3DF *followingVertex;

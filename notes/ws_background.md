@@ -272,3 +272,23 @@ labels and mid-function branch targets. Not a missed method.
 
 - Touched files: `WS_BACKGROUND.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+
+## Style-rule audit (WS_BACKGROUND)
+
+- Tree state: branch `main`, HEAD `d16d90a1`; unstaged batch S-1 edits (SM-01).
+- Scanner: `python tools\recon\style_rules_scan.py --module WS_BACKGROUND --include-exempt --json %TEMP%\opencode\style-audit-after-s1.json`
+- Summary: before candidate=10 (r6 10) -> after candidate=0; fixed 10, retained 0. Final global scan candidate 549; WS_BACKGROUND candidate 0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5, 7-8 | 0 | 0 | - | - |
+| 6 names | 10 | 10 | fixed 10 | `WS_BACKGROUND/WS_BACKGROUND.cpp:311-325` `w` -> `areaWidth`; `:422-451` `h2` -> `fontSpan`; `:540-578` DrawQuads locals -> same semantic render-state names as §8.26 (`zFuncStatus/zFuncValue`, `alphaResult/alphaSavedValue`, `textureAddressStatus/textureAddressSaved`, `minFilterResult/minFilterState`, `textureMagStateResult/magOldValue`; C1XX buckets preserved); §8.27 |
+
+- Retained exceptions: none.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `WS_BACKGROUND.h`/`ws_background_types.h` unchanged; `WS_BACKGROUND.h` included only by WS_BACKGROUND sources; only WS_BACKGROUND rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x5bd2` bytes on both sides.
+  - reccmp --nolib: 19/19 implemented, Accuracy/Progress 97.65% (equal baseline; `WS_BACKGROUND::QuadBand` 55.26% residue unchanged); canonical JSON matches baseline semantically.
+  - datacmp: 5 variables / 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: pre-existing QuadBand residue unchanged; no open questions.

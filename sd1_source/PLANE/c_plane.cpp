@@ -9,7 +9,7 @@
 
 union PLANE_ORDER_DATA
 {
-    dword dwords[4];
+    dword dwords[PLANE_ORDER_DATA_WORD_COUNT];
 
     struct
     {
@@ -286,11 +286,11 @@ float PLANE::GetGroupRatio(int id, int *outSum, int *outTargetersStrength)
     for (i = 0;; ++i)
     {
         if (i >= m_count)
-            goto zero;
+            goto fail;
         if (id == m_records[i].m_id)
         {
             if (i < 0)
-                goto zero;
+                goto fail;
             BuildTargeters(m_records[i].m_id, &targetersStrength);
             int *target = m_records[i].m_targets;
             while (1)
@@ -310,7 +310,7 @@ float PLANE::GetGroupRatio(int id, int *outSum, int *outTargetersStrength)
         }
     }
     return 0.0f;
-zero:
+fail:
     return 0.0f;
 }
 
@@ -325,7 +325,7 @@ int PLANE::BuildTargeters(int id, int *out)
     PLANE_RECORD *scan;
     int i;
     if (matchIndex >= recordCount)
-        goto zero;
+        goto fail;
     record = m_records;
     scan = record;
     for (;; ++matchIndex, ++scan)
@@ -336,7 +336,7 @@ int PLANE::BuildTargeters(int id, int *out)
             break;
     }
     if (matchIndex < 0)
-        goto zero;
+        goto fail;
     i = 0;
     for (; i < m_count; ++i, ++record)
     {
@@ -351,7 +351,7 @@ int PLANE::BuildTargeters(int id, int *out)
         }
     }
     return targetCount;
-zero:
+fail:
     return 0;
 }
 

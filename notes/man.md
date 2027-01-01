@@ -352,3 +352,28 @@ Reccmp --nolib: Accuracy **99.00%**, Progress **99.00%**, Implemented **32/32**;
 - Changed source files: `b_idf.cpp`, `c_man.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 - I6 UM-02: `MAN::LoadActions` (`0x10003f00`, `0x1000481f`) clears `0x15E` dwords = 0x578 = 35 of 39 `MAN_ACTION` records; verified reference partial clear, preserved and recorded as original bug #55 in `docs/original-engine-bugs.md` (last four action records uninitialized/partially initialized).
+
+## Style-rule audit (MAN)
+
+- Tree state: branch `main`, HEAD `d16d90a1`; unstaged batch S-1 edits (SM-02).
+- Scanner: `python tools\recon\style_rules_scan.py --module MAN --include-exempt --json %TEMP%\opencode\style-audit-after-s1.json`
+- Summary: before candidate=9 (r6 4, r7 2, r8 3) -> after candidate=5 (r6 2, r7 2, r8 1); fixed 4, retained documented exceptions 5. Final global scan candidate 549; MAN candidate 5.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5 | 0 | 0 | - | - |
+| 6 names | 4 | 4 | fixed 2, exceptions 2 (`f2` declaration/definition) | `MAN.h:74-75` `MAN_VALUE::w/f` -> `dwordValue/floatValue` (`c_man.cpp:205-219` updated); `MAN.h:88`/`c_man.cpp:13` `f2` virtual slot exceptions §8.1/§8.35 |
+| 7 byte-walking | 2 | 2 | exceptions 2 (scalar float arithmetic false positives) | `d_logic.cpp:106,114` `probeRadius + projectedOffset` are float scalars, not array offsets; `MAN::CheckCollision` residue schedule preserved; §8.35 |
+| 8 magic/capacity | 3 | 3 | fixed 2, exception 1 (bug #55 `0x578`) | `MAN.h:33-34` `MAN_ACTION_COUNT 39`, `MAN_HIT_OUT_COMPONENT_COUNT 3`; `MAN.h:130` `m_actions[...]`; `:182` `m_hitOut[...]`; `d_logic.cpp:755` `memset(m_actions,0,0x578)` preserved original bug #55 (`docs/original-engine-bugs.md`, `ref/rea/ida/MAN/asm/10003F00.asm`) |
+
+- Retained exceptions (documented in §8.35):
+  - `MAN.h:88`/`c_man.cpp:13` `f2` virtual-slot PDB/catalogue identity `?f2@MAN@@UAEKK@Z` (§8.1/§8.35).
+  - `d_logic.cpp:106,114` rule-7 scalar float arithmetic false positives (same class as §8.12); reference `MAN::CheckCollision` arithmetic/residue preserved.
+  - `d_logic.cpp:755` `memset(m_actions, 0, 0x578)` preserved original-engine bug #55.
+- Original-engine bug references: `docs/original-engine-bugs.md` #55 (`MAN::LoadActions` clears only 35 of 39 records); GOG patches: none.
+- Cross-module checks: `MAN.h` included only by MAN sources; only MAN rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0xa598` bytes on both sides.
+  - reccmp --nolib: 32/32 implemented, Accuracy/Progress 99.00% (equal baseline; pre-existing `MAN::CheckCollision` 67.90% residue unchanged); canonical JSON matches baseline semantically.
+  - datacmp: 2 variables / 0 issues; verexp: empty; reccmp-vtable: 5/5 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: pre-existing CheckCollision 67.90% residue unchanged; no open questions.

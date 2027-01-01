@@ -53,11 +53,11 @@ BOOL IDF::Open(const char *fileName)
     if (m_hFile == INVALID_HANDLE_VALUE)
         return 0;
     if (!m_hFile)
-        goto readFailed;
+        goto fail;
     SetFilePointer(m_hFile, 0, 0, FILE_BEGIN);
     DWORD bytesRead;
     if (!ReadFile(m_hFile, &m_header0, sizeof(m_header0) + sizeof(m_recordCount) + sizeof(m_header2), &bytesRead, 0))
-        goto readFailed;
+        goto fail;
     if (!LoadGroups())
         return 0;
     strcpy(m_filename, fileName);
@@ -65,7 +65,7 @@ BOOL IDF::Open(const char *fileName)
     m_cacheCount = 0;
     m_cacheNext = 0;
     return 1;
-readFailed:
+fail:
     return 0;
 }
 

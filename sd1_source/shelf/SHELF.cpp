@@ -237,14 +237,14 @@ long SHELF::Realize(dword, long)
             int vertexIndex = rowBase + columnIndex + diagonalFlip;
             int otherIndex = rowBase + columnIndex - diagonalFlip;
 
-            triangle->v[0] = vertexIndex;
-            triangle->v[1 + diagonalFlip] = vertexStride + vertexIndex;
-            triangle->v[2 - diagonalFlip] = vertexStride + otherIndex + 1;
+            triangle->indices[0] = vertexIndex;
+            triangle->indices[1 + diagonalFlip] = vertexStride + vertexIndex;
+            triangle->indices[2 - diagonalFlip] = vertexStride + otherIndex + 1;
             triangle->texture = m_texture;
             triangle++;
-            triangle->v[0] = vertexStride + otherIndex + 1;
-            triangle->v[1 + diagonalFlip] = otherIndex + 1;
-            triangle->v[2 - diagonalFlip] = vertexIndex;
+            triangle->indices[0] = vertexStride + otherIndex + 1;
+            triangle->indices[1 + diagonalFlip] = otherIndex + 1;
+            triangle->indices[2 - diagonalFlip] = vertexIndex;
             triangle->texture = m_texture;
             triangle++;
         }
@@ -268,14 +268,14 @@ long SHELF::Realize(dword, long)
         {
             int prevSkirtIndex = skirtBase + skirtIndex - 1;
             int currSkirtIndex = skirtBase + skirtIndex;
-            triangle->v[0] = prevSkirtIndex;
-            triangle->v[1] = skirtIndex;
-            triangle->v[2] = currSkirtIndex;
+            triangle->indices[0] = prevSkirtIndex;
+            triangle->indices[1] = skirtIndex;
+            triangle->indices[2] = currSkirtIndex;
             triangle->texture = m_texture;
             triangle++;
-            triangle->v[0] = skirtIndex;
-            triangle->v[1] = prevSkirtIndex;
-            triangle->v[2] = skirtIndex - 1;
+            triangle->indices[0] = skirtIndex;
+            triangle->indices[1] = prevSkirtIndex;
+            triangle->indices[2] = skirtIndex - 1;
             triangle->texture = m_texture;
             triangle++;
             ++skirtIndex;
@@ -296,14 +296,14 @@ long SHELF::Realize(dword, long)
         int trailingIndex = skirtBase - 1;
         for (int bottomStripIndex = 0; bottomStripIndex < m_gridCells; ++bottomStripIndex)
         {
-            triangle->v[0] = outerIndex;
-            triangle->v[1] = innerIndex;
-            triangle->v[2] = outerIndex + 1;
+            triangle->indices[0] = outerIndex;
+            triangle->indices[1] = innerIndex;
+            triangle->indices[2] = outerIndex + 1;
             triangle->texture = m_texture;
             triangle++;
-            triangle->v[0] = innerIndex;
-            triangle->v[1] = outerIndex;
-            triangle->v[2] = trailingIndex;
+            triangle->indices[0] = innerIndex;
+            triangle->indices[1] = outerIndex;
+            triangle->indices[2] = trailingIndex;
             triangle->texture = m_texture;
             triangle++;
             --trailingIndex;
@@ -312,7 +312,7 @@ long SHELF::Realize(dword, long)
         }
     }
 
-    srcVertexPtr = m_mesh.vertices + vertexStride - 1;
+    srcVertexPtr = &m_mesh.vertices[vertexStride - 1];
     for (int rightEdgeIndex = 0; rightEdgeIndex < vertexStride; ++rightEdgeIndex)
     {
         MakeEdgeVertex(dstVertexPtr, srcVertexPtr, cameraPos, this);
@@ -321,19 +321,19 @@ long SHELF::Realize(dword, long)
     }
 
     {
-        int skirtVertex = skirtBase + vertexStride * 2;
+        int skirtVertex = skirtBase + 2 * vertexStride;
         int srcIndex = vertexStride - 1;
-        int nextRowIndex = vertexStride + vertexStride - 1;
+        int nextRowIndex = 2 * vertexStride - 1;
         for (int rightStripIndex = 0; rightStripIndex < m_gridCells; ++rightStripIndex)
         {
-            triangle->v[0] = skirtVertex;
-            triangle->v[1] = nextRowIndex;
-            triangle->v[2] = skirtVertex + 1;
+            triangle->indices[0] = skirtVertex;
+            triangle->indices[1] = nextRowIndex;
+            triangle->indices[2] = skirtVertex + 1;
             triangle->texture = m_texture;
             triangle++;
-            triangle->v[0] = nextRowIndex;
-            triangle->v[1] = skirtVertex;
-            triangle->v[2] = srcIndex;
+            triangle->indices[0] = nextRowIndex;
+            triangle->indices[1] = skirtVertex;
+            triangle->indices[2] = srcIndex;
             triangle->texture = m_texture;
             triangle++;
             ++skirtVertex;
@@ -351,18 +351,18 @@ long SHELF::Realize(dword, long)
     }
 
     {
-        int skirtVertex = skirtBase + vertexStride * 3;
+        int skirtVertex = skirtBase + 3 * vertexStride;
         int srcIndex = vertexStride * (vertexStride - 1);
         for (int leftStripIndex = 0; leftStripIndex < m_gridCells; ++leftStripIndex)
         {
-            triangle->v[0] = skirtVertex;
-            triangle->v[1] = srcIndex - vertexStride;
-            triangle->v[2] = skirtVertex + 1;
+            triangle->indices[0] = skirtVertex;
+            triangle->indices[1] = srcIndex - vertexStride;
+            triangle->indices[2] = skirtVertex + 1;
             triangle->texture = m_texture;
             triangle++;
-            triangle->v[0] = srcIndex - vertexStride;
-            triangle->v[1] = skirtVertex;
-            triangle->v[2] = srcIndex;
+            triangle->indices[0] = srcIndex - vertexStride;
+            triangle->indices[1] = skirtVertex;
+            triangle->indices[2] = srcIndex;
             triangle->texture = m_texture;
             triangle++;
             skirtVertex++;

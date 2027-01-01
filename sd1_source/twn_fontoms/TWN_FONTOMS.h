@@ -18,6 +18,7 @@
 
 #define TWN_FONTOMS_QUEUE_STORAGE_COUNT 16
 #define TWN_FONTOMS_TRACE_POINT_COUNT 6
+#define TWN_FONTOMS_TRACE_OUT_COUNT 3
 union TWN_WORD_FLOAT
 {
     dword word;
@@ -86,7 +87,7 @@ public:
     byte pad_229FC[4];
     CVECTOR m_tracePoints[TWN_FONTOMS_TRACE_POINT_COUNT];
     byte pad_22A48[0x30];
-    float m_traceOut[3];
+    float m_traceOut[TWN_FONTOMS_TRACE_OUT_COUNT];
     long m_targetId;
     dword m_flag;
     byte pad_22A8C[8];
@@ -97,6 +98,6 @@ public:
     int m_timer;
 };
 
-float __stdcall TwnDist(float x1, float y1, float x2, float y2);
+float __stdcall TwnDist(float startX, float startY, float endX, float endY);
 
 #endif

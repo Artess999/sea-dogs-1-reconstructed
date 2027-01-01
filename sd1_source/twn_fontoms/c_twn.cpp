@@ -20,10 +20,10 @@ extern const float g_turnMul;
 extern const float g_slowScale;
 extern const float g_speedScale;
 
-float __stdcall TwnDist(float x1, float y1, float x2, float y2)
+float __stdcall TwnDist(float startX, float startY, float endX, float endY)
 {
-    float dx = x1 - x2;
-    float dy = y1 - y2;
+    float dx = startX - endX;
+    float dy = startY - endY;
     return (float)sqrt(dx * dx + dy * dy);
 }
 

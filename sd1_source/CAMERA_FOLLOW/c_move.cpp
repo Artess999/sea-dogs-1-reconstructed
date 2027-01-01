@@ -3,15 +3,15 @@
 #include <math.h>
 #include "CAMERA_FOLLOW.h"
 
-static inline float VectorLength(const CVECTOR &v)
+static inline float VectorLength(const CVECTOR &sourceVec)
 {
-    return (float)sqrt(~v);
+    return (float)sqrt(~sourceVec);
 }
 
-static inline CVECTOR NormalizeVector(const CVECTOR &v, float length)
+static inline CVECTOR NormalizeVector(const CVECTOR &sourceVec, float length)
 {
 #pragma inline_depth(0)
-    return CVECTOR(v.x / length, v.y / length, v.z / length);
+    return CVECTOR(sourceVec.x / length, sourceVec.y / length, sourceVec.z / length);
 #pragma inline_depth()
 }
 

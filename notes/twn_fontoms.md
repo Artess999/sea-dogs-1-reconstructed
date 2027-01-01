@@ -216,3 +216,25 @@ CRT library range).
 
 - Touched files: `c_twn.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+
+## Style-rule audit (twn_fontoms)
+
+- Tree state: branch `main`, HEAD `d16d90a1`; unstaged batch S-1 edits (SM-01).
+- Scanner: `python tools\recon\style_rules_scan.py --module twn_fontoms --include-exempt --json %TEMP%\opencode\style-audit-after-s1.json`
+- Summary: before candidate=11 (r6 10, r8 1) -> after candidate=2 (r6 2); fixed 9, retained documented exceptions 2. Final global scan candidate 549; twn_fontoms candidate 2.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5, 7 | 0 | 0 | - | - |
+| 6 names | 10 | 10 | fixed 8, exception 2 (`f2` declaration/definition window slot) | `TWN_FONTOMS.h:101`/`c_twn.cpp:23` `TwnDist` params `x1/y1/x2/y2` -> `startX/startY/endX/endY`; `TWN_FONTOMS.h:50`/`c_twn.cpp:393` `f2` virtual slot (§8.1/§8.28); `TwnDist` stays 100.00% |
+| 8 magic/capacity | 1 | 1 | fixed 1 | `TWN_FONTOMS.h:21` `TWN_FONTOMS_TRACE_OUT_COUNT 3`; `:90` `m_traceOut[TWN_FONTOMS_TRACE_OUT_COUNT]` |
+
+- Retained exceptions (documented in §8.28):
+  - `TWN_FONTOMS.h:50`/`c_twn.cpp:393` `f2` virtual-slot PDB/catalogue identity `?f2@TWN_FONTOMS@@UAEKK@Z` (§8.1/§8.28).
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `TWN_FONTOMS.h` included only by twn_fontoms sources; only twn_fontoms rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x7646` bytes on both sides.
+  - reccmp --nolib: 36/36 implemented, Accuracy/Progress 100.00% (before/after equal); canonical JSON matches baseline semantically.
+  - datacmp: 12 variables / 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none (closed 100.00%).

@@ -54,7 +54,7 @@ long WATER_TRAIL::ProcessMessage(LPBYTE pData)
     {
         case MSG_ENGINE_SET_PARAMETER:
         {
-            if (!enabled || head.id - 0x10 != 8)
+            if (!enabled || head.id - sizeof(MESSAGE_HEAD) != sizeof(TRAIL_ADJUST_MESSAGE) - sizeof(MESSAGE_HEAD))
                 break;
             TRAIL_ADJUST_MESSAGE *msg = (TRAIL_ADJUST_MESSAGE *)pData;
             if (msg->selector == 0)
@@ -69,7 +69,7 @@ long WATER_TRAIL::ProcessMessage(LPBYTE pData)
         }
         case MSG_ENGINE_SET_DATA:
         {
-            if (enabled || head.id - 0x10 != 0x18)
+            if (enabled || head.id - sizeof(MESSAGE_HEAD) != sizeof(TRAIL_CONFIGURE_MESSAGE) - sizeof(MESSAGE_HEAD))
                 break;
             TRAIL_CONFIGURE_MESSAGE *msg = (TRAIL_CONFIGURE_MESSAGE *)pData;
             enabled = 1;
@@ -116,7 +116,7 @@ long WATER_TRAIL::Realize(dword delta, long viewIndex)
     color.z = 255.0f;
     if (m_coordinator)
     {
-        (void)m_coordinator->GetFloat(3);
+        m_coordinator->GetFloat(3);
         m_coordinator->GetInt(0);
         m_coordinator->GetVec3(2, &color);
         float colorScale = m_coordinator->GetFloat(2) * 255.0f;

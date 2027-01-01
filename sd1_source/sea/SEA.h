@@ -15,6 +15,8 @@
 #define SEA_WAVE_COEFFICIENT_COUNT 14
 #define SEA_WAVE_DIRECTION_COUNT 4
 #define SEA_PHASE_DATA_COUNT 14
+#define SEA_MATRIX_ELEMENT_COUNT 16
+#define SEA_COS_TABLE_CAPACITY 1023
 union SEA_MESSAGE_VALUE
 {
     dword dwordValue;
@@ -23,7 +25,7 @@ union SEA_MESSAGE_VALUE
 
 struct SEA_MATRIX
 {
-    float m[16];
+    float m[SEA_MATRIX_ELEMENT_COUNT];
 
     void Build(float tx, float ty, float tz, float ax, float ay, float az, float);
 };

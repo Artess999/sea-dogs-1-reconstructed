@@ -21,6 +21,9 @@
 #include "ui_globals.h"
 
 #define CAMERA_FOLLOW_TARGET_CAPACITY 16
+#define CAMERA_FOLLOW_EVENT_DATA_CAPACITY 4
+#define CAMERA_FOLLOW_MESSAGE_HEAD_WORD_COUNT 4
+#define CAMERA_FOLLOW_TRIANGLE_VERTEX_COUNT 3
 struct CAMERA_MESH_ENTRY
 {
     dword entityId;
@@ -29,8 +32,8 @@ struct CAMERA_MESH_ENTRY
 
 union CAMERA_FOLLOW_WORD
 {
-    dword d;
-    float f;
+    dword dwordValue;
+    float floatValue;
 };
 
 struct CAMERA_FOLLOW_MESSAGE

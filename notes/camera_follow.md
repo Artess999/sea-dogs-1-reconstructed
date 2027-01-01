@@ -198,3 +198,26 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 
 - Changed source files: `d_trace.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Style-rule audit (CAMERA_FOLLOW)
+
+- Tree state: branch `main`, HEAD `d16d90a1`; unstaged batch S-1 edits (SM-02).
+- Scanner: `python tools\recon\style_rules_scan.py --module CAMERA_FOLLOW --include-exempt --json %TEMP%\opencode\style-audit-after-s1.json`
+- Summary: before candidate=10 (r6 6, r7 1, r8 3) -> after candidate=1 (r8 1); fixed 9, retained documented exception 1. Final global scan candidate 549; CAMERA_FOLLOW candidate 1.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5 | 0 | 0 | - | - |
+| 6 names | 6 | 6 | fixed 6 | `CAMERA_FOLLOW.h:35-36` `CAMERA_FOLLOW_WORD::d/f` -> `dwordValue/floatValue` (all payload reads `b_camera.cpp:799-930`); `b_camera.cpp:91-99`/`c_move.cpp:6-14` `v` params -> `sourceVec` (bucket 6 preserved); §8.31 |
+| 7 byte-walking | 1 | 1 | fixed 1 | `b_camera.cpp:790` `payloadPtr += CAMERA_FOLLOW_MESSAGE_HEAD_WORD_COUNT` (4 header dwords, `add ...,10h` unchanged) |
+| 8 magic/capacity | 3 | 3 | fixed 2, exception 1 (`params[1]`) | `CAMERA_FOLLOW.h:24-26` `CAMERA_FOLLOW_EVENT_DATA_CAPACITY 4`, `CAMERA_FOLLOW_MESSAGE_HEAD_WORD_COUNT 4`, `CAMERA_FOLLOW_TRIANGLE_VERTEX_COUNT 3`; `b_camera.cpp:19` `g_eventData[...]`; `d_trace.cpp:31` loop bound; `CAMERA_FOLLOW.h:42` flexible-tail `[1]` exception §8.31 |
+
+- Retained exceptions (documented in §8.31):
+  - `CAMERA_FOLLOW.h:42` `CAMERA_FOLLOW_WORD params[1];` flexible-tail message payload after `MESSAGE_HEAD` (§8.1/§8.3/§8.24/§8.31).
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `CAMERA_FOLLOW.h` included only by CAMERA_FOLLOW sources; `sea_entity.h`/`coordinator.h` untouched; only CAMERA_FOLLOW rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0xae4a` bytes on both sides.
+  - reccmp --nolib: 21/21 implemented, Accuracy/Progress 98.94% (equal baseline; pre-existing `Camera::Execute` 81.67%, `Camera::Move` 96.07% residues unchanged); canonical JSON matches baseline semantically.
+  - datacmp: 9 variables / 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: pre-existing Execute/Move residues unchanged; no open questions.

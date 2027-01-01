@@ -10,6 +10,7 @@
 #include "vapi.h"
 #include "service.h"
 
+#define SHELF_TRIANGLE_VERTEX_COUNT 3
 struct SHELF_SET_PARAMETER_MESSAGE
 {
     dword length;
@@ -29,7 +30,7 @@ struct SHELF_VERTEX
 
 struct SHELF_TRIANGLE
 {
-    int v[3];
+    int indices[SHELF_TRIANGLE_VERTEX_COUNT];
     long texture;
 };
 
