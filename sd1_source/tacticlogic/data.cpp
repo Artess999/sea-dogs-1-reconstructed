@@ -26,5 +26,5 @@ dword g_resultShown;
 dword g_battleStarted;
 dword g_battleTime;
 byte g_padEE78[4];
-char g_err1[4];
-char g_err2[16];
+char g_err1[TACTICLOGIC_ERROR_SHORT_CAPACITY];
+char g_err2[TACTICLOGIC_ERROR_TEXT_CAPACITY];

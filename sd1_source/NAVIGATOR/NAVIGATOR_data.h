@@ -4,7 +4,7 @@
 #include "game_date.h"
 #include "NAVIGATOR.h"
 
-extern int g_dirs[NAVIGATOR_RAY_POINT_COUNT][2];
+extern int g_dirs[NAVIGATOR_RAY_POINT_COUNT][NAVIGATOR_RAY_DIRECTION_COMPONENT_COUNT];
 extern float g_minZoomScale;
 extern float g_gridStep;
 extern float g_minDistanceToEnemy;

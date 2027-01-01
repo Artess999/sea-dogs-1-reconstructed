@@ -38,7 +38,7 @@ char g_scriptRecordPathFormat[] = "%s\\%s";
 char g_idfDelims[CORE_TOKEN_IDF_DELIMITER_COUNT] = {10, 13, 32, 9};
 char g_iniHashDelimiter[] = "#";
 
-char g_emptyProfileDefault[1];
+char g_emptyProfileDefault[CORE_EMPTY_PROFILE_DEFAULT_CAPACITY];
 
 char *g_cmdNames[CORE_ACTION_COMMAND_NAME_COUNT] = {"CLOSE",   "ADD",         "DELETE", "SET_FOR", "COMPLETE",
                                                     "DESTROY", "PLAY",        "LAUNCH", "CHECK",   "ADVANCE",
@@ -76,8 +76,8 @@ const char g_lcoreSetStoryLineQuestName[] = "LCORE::SetStoryLineQuest(char * sto
 CORE_CORE_TABLE g_coreTable;
 int g_loadingFrame;
 int g_lastLoadingTick;
-char g_pathLogic[4];
-char g_pathSub[4];
+char g_pathLogic[CORE_PATH_PART_CAPACITY];
+char g_pathSub[CORE_PATH_PART_CAPACITY];
 char g_defaultSubName[CORE_DEFAULT_SUB_NAME_CAPACITY];
 int g_townRecordCount;
 CORE_TOWN_RECORD g_townRecords[CORE_TOWN_RECORD_COUNT];
@@ -89,5 +89,5 @@ dword g_marqueStates[NATION_COUNT];
 char g_goodsNames[PLAYER_GOODS_CAPACITY][PLAYER_GOODS_NAME_CAPACITY];
 char g_itemNames[PLAYER_GOODS_CAPACITY][PLAYER_GOODS_NAME_CAPACITY];
 LOG *g_log;
-char ExistingFileName[256];
+char ExistingFileName[CORE_EXISTING_FILE_NAME_CAPACITY];
 CORE_WORLD_TABLE g_worldTable;

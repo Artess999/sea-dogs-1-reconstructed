@@ -68,6 +68,11 @@ class STATUS;
 #define STATUS_LABEL_TEXT_CAPACITY 256
 #define STATUS_LABEL_FONT_CAPACITY 64
 
+#define STATUS_EMPTY_TEXT_CAPACITY 4
+#define STATUS_EMPTY_PATH_CAPACITY 8
+#define STATUS_EMPTY_LANGUAGE_CAPACITY 8
+#define STATUS_DEFAULT_STRING_CAPACITY 12
+
 class CScroll : public CControl
 {
 public:
@@ -251,8 +256,8 @@ extern int g_scrollThumbTopImage;
 extern int g_scrollThumbMiddleImage;
 extern int g_scrollThumbBottomImage;
 extern int g_scrollButtonImages[STATUS_SCROLL_BUTTON_COUNT][STATUS_SCROLL_BUTTON_IMAGE_COUNT];
-extern char g_logbookEmptyText[4];
-extern char g_logbookNoPageText[4];
+extern char g_logbookEmptyText[STATUS_EMPTY_TEXT_CAPACITY];
+extern char g_logbookNoPageText[STATUS_EMPTY_TEXT_CAPACITY];
 extern int *g_playerGoldPtr;
 extern STATUS_TAVERN_INFO *g_tavernInfo;
 extern PLAYER *g_party[STATUS_PARTY_CAPACITY];
@@ -264,19 +269,19 @@ extern UI_PANEL *g_screens[STATUS_SCREEN_COUNT];
 extern int g_prevScreen;
 extern int g_screenChanged;
 extern int g_screenFlag;
-extern char g_emptyPathDir[8];
+extern char g_emptyPathDir[STATUS_EMPTY_PATH_CAPACITY];
 extern int g_goodsSelectCounter;
 extern int g_goodsTexturePrefix;
-extern char g_officerNormalPrefix[4];
-extern char g_officerSelectedPrefix[4];
-extern char g_skillSelectedPrefix[4];
-extern char g_skillNormalPrefix[4];
-extern char g_officerSkillEmptySign[4];
-extern char g_officerEmptyText[4];
-extern char g_crewAvailableEmptyText[4];
-extern char g_crewModeEmptyText[4];
-extern char g_crewPriceEmptyText[4];
-extern char g_crewAmountEmptyText[4];
+extern char g_officerNormalPrefix[STATUS_EMPTY_TEXT_CAPACITY];
+extern char g_officerSelectedPrefix[STATUS_EMPTY_TEXT_CAPACITY];
+extern char g_skillSelectedPrefix[STATUS_EMPTY_TEXT_CAPACITY];
+extern char g_skillNormalPrefix[STATUS_EMPTY_TEXT_CAPACITY];
+extern char g_officerSkillEmptySign[STATUS_EMPTY_TEXT_CAPACITY];
+extern char g_officerEmptyText[STATUS_EMPTY_TEXT_CAPACITY];
+extern char g_crewAvailableEmptyText[STATUS_EMPTY_TEXT_CAPACITY];
+extern char g_crewModeEmptyText[STATUS_EMPTY_TEXT_CAPACITY];
+extern char g_crewPriceEmptyText[STATUS_EMPTY_TEXT_CAPACITY];
+extern char g_crewAmountEmptyText[STATUS_EMPTY_TEXT_CAPACITY];
 extern VAPI_DISPATCH_OBJECT *g_dispatchUi;
 extern SOUND_API *g_sound;
 
@@ -296,8 +301,8 @@ extern float g_scrollThumbPadding;
 extern float g_screenRoundingBias;
 
 extern char g_stateSuffixes[UI_BUTTON_SUFFIX_COUNT][UI_BUTTON_SUFFIX_CAPACITY];
-extern char g_defaultStrings[12];
-extern char g_emptyLanguage[8];
+extern char g_defaultStrings[STATUS_DEFAULT_STRING_CAPACITY];
+extern char g_emptyLanguage[STATUS_EMPTY_LANGUAGE_CAPACITY];
 extern word g_texturePrefixA;
 extern word g_texturePrefixB;
 extern dword g_blendColorKey;

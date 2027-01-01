@@ -29,6 +29,9 @@
 #define TACTICLOGIC_IDF_PATH_COUNT 5
 #define TACTICLOGIC_MESSAGE_COUNT 5
 #define TACTICLOGIC_MESSAGE_CAPACITY 64
+
+#define TACTICLOGIC_ERROR_SHORT_CAPACITY 4
+#define TACTICLOGIC_ERROR_TEXT_CAPACITY 16
 struct TACTIC_RESULT_MESSAGE
 {
     dword unk_00[4];
@@ -120,8 +123,8 @@ extern VAPI *g_toolsApi;
 extern dword g_resultShown;
 extern dword g_battleStarted;
 extern dword g_battleTime;
-extern char g_err1[4];
-extern char g_err2[16];
+extern char g_err1[TACTICLOGIC_ERROR_SHORT_CAPACITY];
+extern char g_err2[TACTICLOGIC_ERROR_TEXT_CAPACITY];
 
 extern char *g_months[GAME_MONTH_COUNT];
 extern int unk_0B214;

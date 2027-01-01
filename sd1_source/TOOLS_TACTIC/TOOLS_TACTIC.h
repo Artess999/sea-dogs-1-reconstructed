@@ -36,6 +36,8 @@
 #define TACTIC_FORT_CLASS_NAME_CAPACITY 64
 #define TACTIC_SELECTED_NAME_CAPACITY 256
 
+#define TACTIC_EMPTY_TEXT_CAPACITY 4
+
 struct TACTIC_FORT
 {
     char name[TACTIC_FORT_NAME_CAPACITY];
@@ -178,13 +180,13 @@ extern float g_drawScale;
 extern dword g_tornadoEnabled;
 extern dword g_rainEnabled;
 extern dword g_lensflareEnabled;
-extern char g_emptyText0[4];
-extern char g_emptyText1[4];
-extern char g_emptyText2[4];
-extern char g_emptyText3[4];
-extern char g_emptyText4[4];
-extern char g_emptyText5[4];
-extern char g_emptyText6[4];
+extern char g_emptyText0[TACTIC_EMPTY_TEXT_CAPACITY];
+extern char g_emptyText1[TACTIC_EMPTY_TEXT_CAPACITY];
+extern char g_emptyText2[TACTIC_EMPTY_TEXT_CAPACITY];
+extern char g_emptyText3[TACTIC_EMPTY_TEXT_CAPACITY];
+extern char g_emptyText4[TACTIC_EMPTY_TEXT_CAPACITY];
+extern char g_emptyText5[TACTIC_EMPTY_TEXT_CAPACITY];
+extern char g_emptyText6[TACTIC_EMPTY_TEXT_CAPACITY];
 
 extern int g_compassTexture;
 extern float g_mapScale;

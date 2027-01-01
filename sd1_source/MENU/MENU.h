@@ -24,6 +24,10 @@
 
 #define MENU_CURRENT_LANGUAGE_CAPACITY 256
 #define MENU_PATH_PREFIX_CAPACITY 4096
+
+#define MENU_PATH_COMPONENT_CAPACITY 4
+#define MENU_TGA_ROW_BUFFER_CAPACITY 2688
+#define MENU_INI_DEFAULT_VALUE_CAPACITY 4
 #define MENU_SLOT_TEXT_CAPACITY 128
 #define MENU_SLOT_TEXT_LONG_CAPACITY 256
 #define MENU_SAVE_DESCRIPTION_CAPACITY 256
@@ -121,15 +125,15 @@ extern dword g_menu2dSound;
 extern byte g_blendShift;
 extern char g_currentLanguage[MENU_CURRENT_LANGUAGE_CAPACITY];
 extern char g_pathPrefix[MENU_PATH_PREFIX_CAPACITY];
-extern char g_menuExtraDir[4];
-extern char g_creditsDir[4];
-extern char g_loadPreviewPrefix[4];
-extern char g_savePreviewPrefix[4];
+extern char g_menuExtraDir[MENU_PATH_COMPONENT_CAPACITY];
+extern char g_creditsDir[MENU_PATH_COMPONENT_CAPACITY];
+extern char g_loadPreviewPrefix[MENU_PATH_COMPONENT_CAPACITY];
+extern char g_savePreviewPrefix[MENU_PATH_COMPONENT_CAPACITY];
 extern byte g_appTokenDelimiter;
 extern dword g_typeIconSurfaces[MENU_TYPE_ICON_COUNT][MENU_TYPE_ICON_COLUMN_COUNT];
 extern char g_surfacePathCache[UI_TRACKED_SURFACE_CAPACITY][UI_SURFACE_PATH_CAPACITY];
 extern API2D *g_helperApi2d;
-extern word g_tgaRowBuffer[0xA80];
+extern word g_tgaRowBuffer[MENU_TGA_ROW_BUFFER_CAPACITY];
 
 extern float g_zeroFloat;
 extern float g_wheelStepScale;

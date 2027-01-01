@@ -23,6 +23,8 @@
 
 #define WATERTRAIL_CANDIDATE_CAPACITY 8096
 #define WATERTRAIL_POLY_BUFFER_CAPACITY 16
+
+#define WATERTRAIL_MATRIX_ELEMENT_COUNT 16
 struct TRAIL_MESH_VERTEX
 {
     float x;
@@ -288,7 +290,7 @@ extern float g_centerZ;
 extern TRAIL_LINE g_lineA;
 extern dword g_unk_57C7C;
 extern TRAIL_RENDER_DESC g_renderDesc;
-extern float g_trailMatrix[16];
+extern float g_trailMatrix[WATERTRAIL_MATRIX_ELEMENT_COUNT];
 extern SEA *g_seaObject;
 extern float *g_colorPtr;
 extern byte g_unk_57CE8[0x204];

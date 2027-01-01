@@ -24,7 +24,7 @@ dword g_planeKey2 = 0;
 int g_nodeIdCount = 0;
 int g_oddVertex = 0;
 int g_nextVertexKey = 0;
-double g_vertexDistances[3] = {0.0, 0.0, 0.0};
+double g_vertexDistances[ENGINE_VERTEX_DISTANCE_COUNT] = {0.0, 0.0, 0.0};
 dword *g_bspIdWrite = 0;
 double g_candidatePlaneD = 0.0;
 GeometryVertexKey g_intersection1;

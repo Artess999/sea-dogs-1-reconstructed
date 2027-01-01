@@ -12,10 +12,10 @@ enum
     STATUS_SHIP_LABEL_LIMIT = 128
 };
 
-char g_shipWeaponImagePrefix[4];
-char g_shipSpriteImagePrefix[4];
-char g_shipNoLeakText[4];
-char g_shipNoMastBrokenText[4];
+char g_shipWeaponImagePrefix[STATUS_EMPTY_TEXT_CAPACITY];
+char g_shipSpriteImagePrefix[STATUS_EMPTY_TEXT_CAPACITY];
+char g_shipNoLeakText[STATUS_EMPTY_TEXT_CAPACITY];
+char g_shipNoMastBrokenText[STATUS_EMPTY_TEXT_CAPACITY];
 
 CSShip::CSShip()
 {

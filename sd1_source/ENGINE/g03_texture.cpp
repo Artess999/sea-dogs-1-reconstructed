@@ -11,9 +11,9 @@ int g_textureNameCount;
 int g_loadedTextureCount;
 int g_loadedTextureBytes;
 DDSURFACEDESC2 g_surfaceDescScratch;
-char g_emptyTextureName[4];
-char g_emptySlotName[4];
-byte g_scanlineConvertBuffer[0x2000];
+char g_emptyTextureName[ENGINE_EMPTY_TEXTURE_NAME_CAPACITY];
+char g_emptySlotName[ENGINE_EMPTY_SLOT_NAME_CAPACITY];
+byte g_scanlineConvertBuffer[ENGINE_SCANLINE_CONVERT_BUFFER_CAPACITY];
 
 ENGINE_TGA_HEADER g_tgaHeader = {0, 0, 2, {0, 0, 0, 0, 0}, 0, 0, 0, 0, 0x10, 0, {0, 0}};
 

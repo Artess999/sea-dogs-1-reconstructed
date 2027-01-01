@@ -9,7 +9,7 @@ enum
     RANSACK_PATH_OUTPUT_CAPACITY = 1024
 };
 
-char g_templateDefault[4];
+char g_templateDefault[RANSACK_INI_DEFAULT_VALUE_CAPACITY];
 
 const char *__fastcall RansackFindToken(const char *text, const char *token)
 {

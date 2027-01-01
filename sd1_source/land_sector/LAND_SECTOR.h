@@ -36,6 +36,11 @@
 #define LAND_SECTOR_POPUP_TEXT_CAPACITY 260
 
 #define LAND_SECTOR_TYPE_COUNT 128
+
+#define LAND_SECTOR_DEFAULT_STRING_CAPACITY 16
+#define LAND_SECTOR_POPUP_PARAM_COUNT 4
+#define LAND_SECTOR_PATH_SUBDIR_CAPACITY 4
+#define LAND_SECTOR_PATH_FILE_CAPACITY 16
 class LAND_SECTOR;
 
 enum LAND_POINT_TYPE
@@ -200,13 +205,13 @@ public:
     int m_realizePaused;
 };
 
-extern char g_defaultStrings[16];
-extern float g_popupParams[4];
+extern char g_defaultStrings[LAND_SECTOR_DEFAULT_STRING_CAPACITY];
+extern float g_popupParams[LAND_SECTOR_POPUP_PARAM_COUNT];
 extern void *g_logger;
 extern int g_popupId;
 extern char g_popupText[LAND_SECTOR_POPUP_TEXT_CAPACITY];
-extern char g_pathSubdir[4];
-extern char g_pathFile[16];
+extern char g_pathSubdir[LAND_SECTOR_PATH_SUBDIR_CAPACITY];
+extern char g_pathFile[LAND_SECTOR_PATH_FILE_CAPACITY];
 
 extern const char g_funcInit[];
 extern const char g_funcExecute[];

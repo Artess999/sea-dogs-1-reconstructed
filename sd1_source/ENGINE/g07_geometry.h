@@ -216,7 +216,9 @@ extern dword g_planeKey2;
 extern int g_nodeIdCount;
 extern int g_oddVertex;
 extern int g_nextVertexKey;
-extern double g_vertexDistances[3];
+#define ENGINE_VERTEX_DISTANCE_COUNT 3
+
+extern double g_vertexDistances[ENGINE_VERTEX_DISTANCE_COUNT];
 extern dword *g_bspIdWrite;
 extern double g_candidatePlaneD;
 extern GeometryVertexKey g_intersection1;

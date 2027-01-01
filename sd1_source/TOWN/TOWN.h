@@ -38,6 +38,11 @@
 
 #define TOWN_REGION_GOODS_COUNT 32
 #define TOWN_SCREEN_WINDOW_COUNT 32
+
+#define TOWN_EMPTY_TEXT_CAPACITY 4
+#define TOWN_BLEND_SHIFT_CAPACITY 4
+#define TOWN_INI_DEFAULT_VALUE_CAPACITY 4
+#define TOWN_MINUS_SIGN_CAPACITY 4
 inline const char *WORLD_DATA::GetField(int recordIndex, const char *name)
 {
     strcpy(m_scratch, g_strZero);
@@ -154,38 +159,38 @@ extern PLAYER *g_playerShip;
 extern PLAYER *g_selectedShip;
 extern int *g_shipRankNumPtr;
 extern dword g_unk_1F550;
-extern char g_emptyPathDir[4];
-extern char g_emptyFramePrefix[4];
-extern char g_emptyDecorPrefix[4];
-extern char g_emptyCharsText[4];
-extern char g_emptyGoodsPrefix[4];
-extern char g_emptyTitleText[4];
-extern char g_emptyShipNameText[4];
-extern char g_emptyShopNameText[4];
+extern char g_emptyPathDir[TOWN_EMPTY_TEXT_CAPACITY];
+extern char g_emptyFramePrefix[TOWN_EMPTY_TEXT_CAPACITY];
+extern char g_emptyDecorPrefix[TOWN_EMPTY_TEXT_CAPACITY];
+extern char g_emptyCharsText[TOWN_EMPTY_TEXT_CAPACITY];
+extern char g_emptyGoodsPrefix[TOWN_EMPTY_TEXT_CAPACITY];
+extern char g_emptyTitleText[TOWN_EMPTY_TEXT_CAPACITY];
+extern char g_emptyShipNameText[TOWN_EMPTY_TEXT_CAPACITY];
+extern char g_emptyShopNameText[TOWN_EMPTY_TEXT_CAPACITY];
 extern VAPI_DISPATCH_OBJECT *g_twn2dDispatch;
 extern VAPI *g_twn2dApi;
 extern API2D *g_twn2dApi2d;
 extern SOUND_API *g_twn2dSound;
-extern byte g_blendShift[4];
+extern byte g_blendShift[TOWN_BLEND_SHIFT_CAPACITY];
 extern char g_surfacePathCache[UI_TRACKED_SURFACE_CAPACITY][UI_SURFACE_PATH_CAPACITY];
 
-extern char g_templateDefault[4];
+extern char g_templateDefault[TOWN_INI_DEFAULT_VALUE_CAPACITY];
 
 extern char g_templateDelimiter;
 extern char g_appDelimiter;
 
 extern dword g_transparentOverlay;
 
-extern char g_emptyWeaponPrefix[4];
-extern char g_emptyShipName[4];
-extern char g_emptyShipImagePrefix[4];
-extern char g_emptyIslandTitle[4];
-extern char g_emptyHullText[4];
-extern char g_emptyRigText[4];
-extern char g_emptyBuyText[4];
-extern char g_emptyHullSumText[4];
-extern char g_emptyRigSumText[4];
-extern char g_minusSign[4];
+extern char g_emptyWeaponPrefix[TOWN_EMPTY_TEXT_CAPACITY];
+extern char g_emptyShipName[TOWN_EMPTY_TEXT_CAPACITY];
+extern char g_emptyShipImagePrefix[TOWN_EMPTY_TEXT_CAPACITY];
+extern char g_emptyIslandTitle[TOWN_EMPTY_TEXT_CAPACITY];
+extern char g_emptyHullText[TOWN_EMPTY_TEXT_CAPACITY];
+extern char g_emptyRigText[TOWN_EMPTY_TEXT_CAPACITY];
+extern char g_emptyBuyText[TOWN_EMPTY_TEXT_CAPACITY];
+extern char g_emptyHullSumText[TOWN_EMPTY_TEXT_CAPACITY];
+extern char g_emptyRigSumText[TOWN_EMPTY_TEXT_CAPACITY];
+extern char g_minusSign[TOWN_MINUS_SIGN_CAPACITY];
 extern PLAYER *g_fleetShips[PLAYER_CHILD_CAPACITY];
 
 extern char g_pathPrefix[TOWN_PATH_PREFIX_CAPACITY];

@@ -14,7 +14,7 @@ dword g_serviceApi = 0;
 dword g_wrapperApi = 0;
 dword g_wrapperApi2d = 0;
 dword g_wrapperSound = 0;
-char g_defaultStrings[12];
+char g_defaultStrings[INTRODUCTION_NEW_DEFAULT_STRING_CAPACITY];
 dword g_blendPixel0 = 0;
 dword g_blendSrcPitch = 0;
 dword g_blendGreenMask = 0;
@@ -26,7 +26,7 @@ dword g_blendCol = 0;
 byte g_blendBlueShift = 0;
 dword g_blendRow = 0;
 dword g_blendTransparentColor = 0;
-char g_emptyLang[4];
+char g_emptyLang[INTRODUCTION_NEW_EMPTY_LANGUAGE_CAPACITY];
 
 dword g_surfaces[UI_SURFACE_CAPACITY];
 int g_surfaceCount = 0;

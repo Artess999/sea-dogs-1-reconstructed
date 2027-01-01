@@ -21,8 +21,11 @@
 #include "sound_api.h"
 #include "cvector.h"
 
-extern char g_defaultPath[28];
-extern char g_iniDefaultValue[28];
+#define ABORDAGE_LOADER_DEFAULT_PATH_CAPACITY 28
+#define ABORDAGE_LOADER_INI_DEFAULT_VALUE_CAPACITY 28
+
+extern char g_defaultPath[ABORDAGE_LOADER_DEFAULT_PATH_CAPACITY];
+extern char g_iniDefaultValue[ABORDAGE_LOADER_INI_DEFAULT_VALUE_CAPACITY];
 
 double __stdcall NormalizeAngle(float angle);
 double __stdcall CalcAngle(float sourceX, float sourceY, float targetX, float targetY);

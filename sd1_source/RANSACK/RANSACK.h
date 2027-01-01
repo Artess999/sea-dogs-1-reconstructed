@@ -27,6 +27,10 @@ class SOUND_API;
 
 #define RANSACK_PATH_PREFIX_CAPACITY 4112
 
+#define RANSACK_EMPTY_TEXT_CAPACITY 4
+#define RANSACK_BLEND_SHIFT_CAPACITY 4
+#define RANSACK_INI_DEFAULT_VALUE_CAPACITY 4
+
 class RansackPath;
 class WORLD_DATA;
 class UI_2D;
@@ -77,15 +81,15 @@ extern char g_pathPrefix[RANSACK_PATH_PREFIX_CAPACITY];
 extern char *g_months[GAME_MONTH_COUNT];
 extern char g_templateDelimiter;
 extern char g_appDelimiter;
-extern char g_emptyShipName[4];
-extern char g_emptyShopName[4];
-extern char g_blendShift[4];
-extern char g_emptyPathDir[4];
-extern char g_emptyFramePrefix[4];
-extern char g_emptyDecorPrefix[4];
-extern char g_emptyShipImagePrefix[4];
-extern char g_emptyShipTypeName[4];
-extern char g_emptyGoodsPrefix[4];
+extern char g_emptyShipName[RANSACK_EMPTY_TEXT_CAPACITY];
+extern char g_emptyShopName[RANSACK_EMPTY_TEXT_CAPACITY];
+extern char g_blendShift[RANSACK_BLEND_SHIFT_CAPACITY];
+extern char g_emptyPathDir[RANSACK_EMPTY_TEXT_CAPACITY];
+extern char g_emptyFramePrefix[RANSACK_EMPTY_TEXT_CAPACITY];
+extern char g_emptyDecorPrefix[RANSACK_EMPTY_TEXT_CAPACITY];
+extern char g_emptyShipImagePrefix[RANSACK_EMPTY_TEXT_CAPACITY];
+extern char g_emptyShipTypeName[RANSACK_EMPTY_TEXT_CAPACITY];
+extern char g_emptyGoodsPrefix[RANSACK_EMPTY_TEXT_CAPACITY];
 
 extern dword g_frameImages[RANSACK_FRAME_IMAGE_COUNT][RANSACK_FRAME_IMAGE_COLUMN_COUNT];
 extern dword g_decorImages[RANSACK_DECOR_IMAGE_COUNT][RANSACK_DECOR_IMAGE_COLUMN_COUNT];

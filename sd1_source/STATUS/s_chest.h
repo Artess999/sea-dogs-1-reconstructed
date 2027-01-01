@@ -53,7 +53,7 @@ void __fastcall LoadTextFromFile(char *fileName, void *buffer, unsigned int size
 
 extern int g_chestGoodsWeight[STATUS_CHEST_GOODS_TYPE_COUNT];
 extern int g_chestGoodsType[STATUS_CHEST_GOODS_TYPE_COUNT];
-extern char g_chestEmptyText[4];
-extern char g_chestTexturePrefix[4];
+extern char g_chestEmptyText[STATUS_EMPTY_TEXT_CAPACITY];
+extern char g_chestTexturePrefix[STATUS_EMPTY_TEXT_CAPACITY];
 
 #endif

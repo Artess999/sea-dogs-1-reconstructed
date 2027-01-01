@@ -28,4 +28,5 @@ char g_ammoItemNameKnippels[] = "Knippels";
 char g_ammoItemNameBombs[] = "Bombs";
 char g_defaultFieldValue[] = "0";
 
-int g_dirs[NAVIGATOR_RAY_POINT_COUNT][2] = {{-1, -1}, {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}};
+int g_dirs[NAVIGATOR_RAY_POINT_COUNT][NAVIGATOR_RAY_DIRECTION_COMPONENT_COUNT] = {{-1, -1}, {0, -1}, {1, -1}, {1, 0},
+                                                                                  {1, 1},   {0, 1},  {-1, 1}, {-1, 0}};

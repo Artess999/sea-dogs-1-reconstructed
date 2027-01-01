@@ -40,6 +40,11 @@
 
 #define SHIP_DEF_VALUE_COUNT 6
 #define SHIP_DEF_PAYLOAD_COUNT 16
+
+#define SHIP_DEFAULT_NAME_CAPACITY 4
+#define SHIP_CONTROLS_BUFFER_CAPACITY 4
+#define SHIP_PATH_PART_CAPACITY 4
+#define SHIP_INI_DEFAULT_VALUE_CAPACITY 12
 struct MESSAGE_DATE_PAYLOAD
 {
     dword m_reserved;
@@ -142,8 +147,8 @@ struct SHIP_ENTRY
     dword m_hitCount;
 };
 
-extern char g_defaultEnemyName[4];
-extern char g_defaultEntityName[4];
+extern char g_defaultEnemyName[SHIP_DEFAULT_NAME_CAPACITY];
+extern char g_defaultEntityName[SHIP_DEFAULT_NAME_CAPACITY];
 
 __declspec(dllexport) Entity *CreateEntity(char *name);
 
@@ -151,13 +156,13 @@ __declspec(dllexport) Entity *CreateEntity(char *name);
 
 extern int g_waveOffsetRaw;
 extern char g_defErrorBuffer[SHIP_DEF_ERROR_CAPACITY];
-extern char g_defaultEnemyName[4];
-extern char g_defaultEntityName[4];
-extern char g_controlsBuffer[4];
+extern char g_defaultEnemyName[SHIP_DEFAULT_NAME_CAPACITY];
+extern char g_defaultEntityName[SHIP_DEFAULT_NAME_CAPACITY];
+extern char g_controlsBuffer[SHIP_CONTROLS_BUFFER_CAPACITY];
 extern float g_avoidRangeTable[SHIP_FIRE_RANGE_TIER_COUNT][SHIP_FIRE_RANGE_TIER_COUNT];
-extern char g_pathLogic[4];
-extern char g_pathSub[4];
+extern char g_pathLogic[SHIP_PATH_PART_CAPACITY];
+extern char g_pathSub[SHIP_PATH_PART_CAPACITY];
 extern char g_avoidRangeNeedsInit;
-extern char g_strIniDefaultValue[12];
+extern char g_strIniDefaultValue[SHIP_INI_DEFAULT_VALUE_CAPACITY];
 
 #endif

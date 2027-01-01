@@ -7,7 +7,7 @@ static char g_iniKeyDelim[] = "#";
 static int g_unusedConst64A = 0x40;
 static int g_unusedConst64B = 0x40;
 static int g_unusedConst64C = 0x40;
-char g_defaultStrings[28];
+char g_defaultStrings[ISLAND_DEFAULT_STRING_CAPACITY];
 
 static const char *__fastcall FindMarker(const char *text, const char *marker)
 {

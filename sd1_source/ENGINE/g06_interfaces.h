@@ -66,9 +66,12 @@ extern dword g_displaySizeA;
 extern dword g_displaySizeB;
 extern dword g_displayOtherA;
 extern dword g_displayOtherB;
-extern dword g_globalVars1[4];
-extern dword g_soundVarsA[3];
-extern dword g_soundVarsB[3];
+#define ENGINE_GLOBAL_VARS_COUNT 4
+#define ENGINE_SOUND_VARS_COUNT 3
+
+extern dword g_globalVars1[ENGINE_GLOBAL_VARS_COUNT];
+extern dword g_soundVarsA[ENGINE_SOUND_VARS_COUNT];
+extern dword g_soundVarsB[ENGINE_SOUND_VARS_COUNT];
 extern ENGINE_MESSAGE_BUFFER g_defaultMessage;
 extern word g_screenSaveBuffer[ENGINE_SCREEN_SAVE_CAPACITY];
 

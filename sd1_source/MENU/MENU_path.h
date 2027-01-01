@@ -5,7 +5,7 @@
 
 #include "MENU.h"
 
-extern char g_strDefaultProfileValue[4];
+extern char g_strDefaultProfileValue[MENU_INI_DEFAULT_VALUE_CAPACITY];
 
 const char *__fastcall FindLayoutToken(const char *str, const char *sub);
 

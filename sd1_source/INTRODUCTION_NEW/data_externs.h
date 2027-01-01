@@ -7,8 +7,11 @@ extern char g_strDefaultValue[];
 extern char g_iniKeyDelim[];
 extern char g_atKeyDelim[];
 
-extern char g_defaultStrings[12];
-extern char g_emptyLang[4];
+#define INTRODUCTION_NEW_DEFAULT_STRING_CAPACITY 12
+#define INTRODUCTION_NEW_EMPTY_LANGUAGE_CAPACITY 4
+
+extern char g_defaultStrings[INTRODUCTION_NEW_DEFAULT_STRING_CAPACITY];
+extern char g_emptyLang[INTRODUCTION_NEW_EMPTY_LANGUAGE_CAPACITY];
 extern dword g_timeBase;
 
 #endif

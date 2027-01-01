@@ -9,7 +9,7 @@
 #include "message_cursor.h"
 #include "game_codes.h"
 
-extern char g_defaultStrings[28];
+extern char g_defaultStrings[FORT_CANNON_DEFAULT_STRING_CAPACITY];
 
 float g_aimCos = (float)cos(0.6f);
 

@@ -134,9 +134,9 @@ public:
     byte pad_1AB38[0x0C];
 };
 
-extern char g_shipWeaponImagePrefix[4];
-extern char g_shipSpriteImagePrefix[4];
-extern char g_shipNoLeakText[4];
-extern char g_shipNoMastBrokenText[4];
+extern char g_shipWeaponImagePrefix[STATUS_EMPTY_TEXT_CAPACITY];
+extern char g_shipSpriteImagePrefix[STATUS_EMPTY_TEXT_CAPACITY];
+extern char g_shipNoLeakText[STATUS_EMPTY_TEXT_CAPACITY];
+extern char g_shipNoMastBrokenText[STATUS_EMPTY_TEXT_CAPACITY];
 
 #endif

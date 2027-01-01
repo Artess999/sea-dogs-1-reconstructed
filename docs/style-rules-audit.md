@@ -655,3 +655,38 @@ All other `COMMON_H` candidates were fixed in B2.1:
 - Rule 8 constants/layout fixes: `ENGINE_CONFIG_ANTIALIAS_MODE_BYTE_COUNT 4` for `ENGINE_CONFIG::antialiasModeBytes` (decimal named constant; `sizeof(dword)` variant changed MENU `ParseTextFormat` register allocation, so the named capacity constant is used instead), `GAME_RECORD_PARAM_COUNT 5` (`GAME_CANNON`/`GAME_GOODS::m_params`), `PLAYER_SHOT_HEALTH_CAPACITY`/`PLAYER_ISLAND_NAME_CAPACITY` 32 in both `PLAYER`/`PLAYER_SAVE` unions, `UI_DEFAULT_KEY_CAPACITY`/`UI_FONT_LANGUAGE_CAPACITY` 4 in `ui_globals.h` and MENU/RANSACK/TOWN definitions, `PLAYER_BLOCK::m_rest[117]` renamed to unknown layout remainder `m_unk_02C[117]`.
 - Rule 1/2/7: `message_cursor.h` typed cursor reads use `DwordToInt`/`reinterpret_cast` serialization views and typed byte indexing (no C-style raw pointer casts/arithmetic); `vapi.h` removes dummy parameter names from the three shared virtual declarations while keeping `UnknownStub15`/virtual slot names.
 - Rule 4: `COMMON_H` has no approved asm findings; all 33 approved asm rows belong to other modules.
+
+### 8.2. Shared data objects / extern-definition sync (B2.2)
+
+All 129 `extern` fixed-array declarations with literal extents and their
+matching definitions were synchronized in B2.2 with named decimal UPPER_SNAKE
+capacity constants owned by the module header that declares the `extern`
+(including the 10 `likely_exempt` heuristic rows for shared geometry/format or
+`unk_*` buffers). The `COMMON_H` legacy `char_data_object` rows (9) were already
+resolved in B2.1 (`ENGINE_CONFIG_ANTIALIAS_MODE_BYTE_COUNT`,
+`PLAYER_SHOT_HEALTH_CAPACITY`, `PLAYER_ISLAND_NAME_CAPACITY`,
+`UI_DEFAULT_KEY_CAPACITY`, `UI_FONT_LANGUAGE_CAPACITY`, plus the documented
+geometry/format `g04_track.h:59` `m_name[4]` exception). `CORE`
+`g_defaultIniValue[16]` (`CORE/CORE_data.h:35`, `CORE/z_globals.cpp:5`) is the
+zero-initialized `GetPrivateProfileStringA` default buffer in
+`LOCALIZED_PATH::ResolveIni` (`CORE/c_idf.cpp:135`) and now uses
+`CORE_INI_DEFAULT_VALUE_CAPACITY 16` in `CORE/CORE.h`.
+
+The following shared `unk_*` layout/data placeholders remain unchanged as
+documented exceptions (no blanket KEEP; scanner keeps them as `likely_exempt`
+`allowed_unk_placeholder`/`layout_placeholder_array`):
+
+| Declarations and definition | Rule(s) | Evidence/justification |
+|---|---|---|
+| `MAP/MAP.h:367` `extern byte g_unk_10055818[0x70];` and `MAP/0_globals.cpp:48` `byte g_unk_10055818[0x70] = {0};` | 6, 8 | Unknown zero-initialized global layout/data buffer (`0x70` = 112 bytes); `unk_*` placeholder is allowed by AGENTS rule 6 and the fixed dimensions are preserved by rule 7/8 layout KEEP; no semantic capacity is known, renaming would invent meaning. |
+| `MAP/MAP.h:368` `extern int g_unk_10055888[0x55];` and `MAP/0_globals.cpp:49` `int g_unk_10055888[0x55] = {0};` | 6, 8 | Unknown zero-initialized global word buffer (`0x55` = 85 words); same `unk_*`/layout KEEP justification as `g_unk_10055818`. |
+| `NAVIGATOR/NAVIGATOR_data.h:13` `extern int g_unk_15098[12];` and `NAVIGATOR/0_data.cpp:13` `int g_unk_15098[12] = {-1, 4, 3, 6, 8, 7, 5, 4, 3, 2, 1, 0};` | 6, 8 | Unknown 12-entry int table with fixed literal values; `unk_*` placeholder and fixed layout/data extent preserved per rules 6/7/8. |
+| `STATUS/STATUS.h:247` `extern byte g_unk_25D68[0x154];` and `STATUS/0_globals.cpp:59` `byte g_unk_25D68[0x154];` | 6, 8 | Unknown global layout buffer (`0x154` = 340 bytes); `unk_*` placeholder and fixed byte extent preserved per rules 6/7/8. |
+| `WaterTrail/WATER_TRAIL.h:296` `extern byte g_unk_57CE8[0x204];` and `WaterTrail/a_base.cpp:85` `byte g_unk_57CE8[0x204];` | 6, 8 | Unknown global layout buffer (`0x204` = 516 bytes); `unk_*` placeholder and fixed byte extent preserved per rules 6/7/8. |
+
+All other shared/extern rows are fixed, including string/empty/INI/path
+buffers, sound/global variable slots, and geometry/shared matrix arrays;
+their constants are decimal UPPER_SNAKE definitions in the declaring module
+header and are used by both the `extern` and the definition. Module-local-only
+`literal_array_extent` candidates remain for the per-module batches as
+recorded in the B2.2 progress report.

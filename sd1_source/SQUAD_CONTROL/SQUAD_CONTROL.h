@@ -32,6 +32,10 @@
 #define SQUAD_CONTROL_CLASS_CAPACITY 32
 #define SQUAD_CONTROL_MESSAGE_CAPACITY 260
 
+#define SQUAD_CONTROL_INI_DEFAULT_VALUE_CAPACITY 12
+#define SQUAD_CONTROL_PATH_PREFIX_CAPACITY 4
+#define SQUAD_CONTROL_PATH_SUFFIX_CAPACITY 16
+
 #define SQUAD_ICON_FACE_COUNT 12
 enum SQUAD_COMMAND
 {
@@ -300,11 +304,11 @@ public:
 };
 
 extern char g_textBuffer[SQUAD_CONTROL_MESSAGE_CAPACITY];
-extern char g_iniDefaultString[12];
+extern char g_iniDefaultString[SQUAD_CONTROL_INI_DEFAULT_VALUE_CAPACITY];
 extern char g_actionText[SQUAD_ACTION_COUNT][SQUAD_TEXT_CAPACITY];
 extern char g_commandText[SQUAD_COMMAND_COUNT][SQUAD_TEXT_CAPACITY];
-extern char g_pathPrefix[4];
-extern char g_pathSuffix[0x10];
+extern char g_pathPrefix[SQUAD_CONTROL_PATH_PREFIX_CAPACITY];
+extern char g_pathSuffix[SQUAD_CONTROL_PATH_SUFFIX_CAPACITY];
 extern char *g_monthNames[GAME_MONTH_COUNT];
 extern char *g_actionNames[SQUAD_ACTION_COUNT];
 extern char *g_commandNames[SQUAD_COMMAND_COUNT];

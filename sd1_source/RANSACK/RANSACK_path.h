@@ -8,7 +8,7 @@
 #define RANSACK_PATH_INTERFACE_CAPACITY 256
 #define RANSACK_PATH_LANGUAGE_CAPACITY 256
 
-extern char g_templateDefault[4];
+extern char g_templateDefault[RANSACK_INI_DEFAULT_VALUE_CAPACITY];
 
 const char *__fastcall RansackFindToken(const char *text, const char *token);
 

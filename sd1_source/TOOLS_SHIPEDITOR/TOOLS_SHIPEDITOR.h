@@ -27,6 +27,9 @@
 #define SHIPEDITOR_NATION_NAME_CAPACITY 64
 #define SHIPEDITOR_CURRENT_SHIP_NAME_CAPACITY 256
 
+#define SHIPEDITOR_EMPTY_NAME_CAPACITY 4
+#define SHIPEDITOR_EMPTY_INFO_CAPACITY 16
+
 inline const char *WORLD_DATA::GetField(int recordIndex, const char *name)
 {
     strcpy(m_scratch, g_strZero);
@@ -107,8 +110,8 @@ extern SHIP_EDITOR_WORLD_DATA g_world;
 extern PLAYER g_shipEditorState;
 extern char g_goods[PLAYER_GOODS_CAPACITY][PLAYER_GOODS_NAME_CAPACITY];
 extern char g_items[PLAYER_GOODS_CAPACITY][PLAYER_GOODS_NAME_CAPACITY];
-extern char g_emptyText1[4];
-extern char g_emptyText2[16];
+extern char g_emptyText1[SHIPEDITOR_EMPTY_NAME_CAPACITY];
+extern char g_emptyText2[SHIPEDITOR_EMPTY_INFO_CAPACITY];
 
 void __fastcall SetWidgetContext(VAPI *api, dword owner);
 int __fastcall CreateEditControl(int id, float x, float y, float w, float h, const char *text, int flags);

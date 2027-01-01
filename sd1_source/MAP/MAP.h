@@ -63,6 +63,15 @@
 #define MAP_MAX_RECORD_COUNT 20
 #define MAP_SPRITE_CELL_CAPACITY 98
 #define MAP_SECTOR_NAME_CAPACITY 64
+
+#define MAP_RETURNED_STRING_CAPACITY 4096
+#define MAP_IMAGE_PREFIX_CAPACITY 2
+#define MAP_ISLAND_NAME_BUFFER_CAPACITY 256
+#define MAP_EMPTY_DIR_COUNT 6
+#define MAP_EMPTY_DIR_CAPACITY 4
+#define MAP_EMPTY_TEXT_CAPACITY 4
+#define MAP_FONT_LANGUAGE_CAPACITY 4
+#define MAP_INI_DEFAULT_VALUE_CAPACITY 4
 struct MAP_EDITBOX_LAYOUT
 {
     int unk_00;
@@ -326,10 +335,10 @@ extern SOUND_API *g_sound;
 extern API2D *g_blitApi2d;
 extern VAPI_DISPATCH_OBJECT *g_uiDispatch;
 
-extern char ReturnedString[4096];
+extern char ReturnedString[MAP_RETURNED_STRING_CAPACITY];
 extern int g_surfaceHandles[UI_SURFACE_CAPACITY];
 extern char g_surfaceNames[UI_SURFACE_CAPACITY][UI_SURFACE_PATH_CAPACITY];
-extern char g_imagePrefix[2];
+extern char g_imagePrefix[MAP_IMAGE_PREFIX_CAPACITY];
 extern MAP_TYPE_ICON g_typeIcons[MAP_TYPE_ICON_COUNT];
 extern WORLD_DATA g_worldData;
 extern CMainMap *g_mainMapA;
@@ -347,17 +356,17 @@ extern int g_pendingIslandOpen;
 extern int g_playerMonth;
 extern int g_screenSurface;
 extern int g_scrollTexUp[MAP_SCROLL_IMAGE_COUNT];
-extern char g_islandNameBuf[0x100];
+extern char g_islandNameBuf[MAP_ISLAND_NAME_BUFFER_CAPACITY];
 extern int g_scrollUpTex[MAP_SCROLL_IMAGE_COUNT];
 extern int g_scrollDownTex[MAP_SCROLL_IMAGE_COUNT];
 extern int g_cursorTex[MAP_CURSOR_TEXTURE_COUNT];
-extern char g_emptyDirs[6][4];
-extern char g_emptyDescription[4];
-extern char g_emptyMessage[4];
+extern char g_emptyDirs[MAP_EMPTY_DIR_COUNT][MAP_EMPTY_DIR_CAPACITY];
+extern char g_emptyDescription[MAP_EMPTY_TEXT_CAPACITY];
+extern char g_emptyMessage[MAP_EMPTY_TEXT_CAPACITY];
 extern RECT g_cursorRects[MAP_CURSOR_COUNT];
 extern byte g_unk_10055818[0x70];
 extern int g_unk_10055888[0x55];
-extern char g_emptyPath2[4];
+extern char g_emptyPath2[MAP_EMPTY_TEXT_CAPACITY];
 extern int g_facesTex[MAP_FACE_TEXTURE_COUNT];
 extern RECT g_screenRect2;
 extern RECT g_messageEditRect;
@@ -416,8 +425,8 @@ long __cdecl MapDrawText(FONT *font, char *face, int size, int surface, int x, i
                          COLORREF color, const char *fmt, ...);
 
 #endif
-extern char g_fontLang[4];
-extern char Default[4];
-extern char g_empty1[4];
-extern char g_empty2[4];
-extern char g_emptyPath[4];
+extern char g_fontLang[MAP_FONT_LANGUAGE_CAPACITY];
+extern char Default[MAP_INI_DEFAULT_VALUE_CAPACITY];
+extern char g_empty1[MAP_EMPTY_TEXT_CAPACITY];
+extern char g_empty2[MAP_EMPTY_TEXT_CAPACITY];
+extern char g_emptyPath[MAP_EMPTY_TEXT_CAPACITY];

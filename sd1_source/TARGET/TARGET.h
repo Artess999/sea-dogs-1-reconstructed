@@ -31,6 +31,9 @@
 #define TARGET_GOODS_NAME_CAPACITY 64
 #define TARGET_FORMAT_TEXT_CAPACITY 256
 
+#define TARGET_EMPTY_PATH_CAPACITY 4
+#define TARGET_EMPTY_SUFFIX_CAPACITY 8
+
 enum TARGET_GLASS_LEVEL
 {
     TARGET_GLASS_NONE = 0,
@@ -99,9 +102,9 @@ extern TARGET_WORLD_DATA g_targetData;
 
 extern dword g_textureFill;
 extern dword g_textureTube;
-extern char g_emptyLogic[4];
-extern char g_emptySub[4];
-extern char g_emptySuffix[8];
+extern char g_emptyLogic[TARGET_EMPTY_PATH_CAPACITY];
+extern char g_emptySub[TARGET_EMPTY_PATH_CAPACITY];
+extern char g_emptySuffix[TARGET_EMPTY_SUFFIX_CAPACITY];
 
 class TARGET : public GAME_ENTITY
 {

@@ -58,6 +58,11 @@
 #define CORE_CHAR_RECORD_COUNT 32
 #define CORE_EVENT_NAME_COUNT 27
 #define CORE_ACTION_COMMAND_NAME_COUNT 14
+
+#define CORE_EXISTING_FILE_NAME_CAPACITY 256
+#define CORE_PATH_PART_CAPACITY 4
+#define CORE_INI_DEFAULT_VALUE_CAPACITY 16
+#define CORE_EMPTY_PROFILE_DEFAULT_CAPACITY 1
 class LOG;
 
 enum LCORE_MODE
@@ -256,7 +261,7 @@ extern char g_eventText[CORE_EVENT_TEXT_COUNT][CORE_EVENT_TEXT_CAPACITY];
 extern dword g_marqueStates[NATION_COUNT];
 extern char g_goodsNames[PLAYER_GOODS_CAPACITY][PLAYER_GOODS_NAME_CAPACITY];
 extern char g_itemNames[PLAYER_GOODS_CAPACITY][PLAYER_GOODS_NAME_CAPACITY];
-extern char ExistingFileName[256];
+extern char ExistingFileName[CORE_EXISTING_FILE_NAME_CAPACITY];
 extern char NewFileName[MAX_PATH];
 
 struct CORE_ISLAND_RECORD
@@ -331,8 +336,8 @@ extern CORE_TOWN_RECORD g_townRecords[CORE_TOWN_RECORD_COUNT];
 extern ENGINE_CAMERA_RECORD g_townWorldBlock;
 extern int g_loadingFrame;
 extern int g_lastLoadingTick;
-extern char g_pathLogic[4];
-extern char g_pathSub[4];
+extern char g_pathLogic[CORE_PATH_PART_CAPACITY];
+extern char g_pathSub[CORE_PATH_PART_CAPACITY];
 extern char g_defaultSubName[CORE_DEFAULT_SUB_NAME_CAPACITY];
 
 struct LCORE_SLOT

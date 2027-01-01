@@ -9,8 +9,8 @@
 
 int g_chestGoodsWeight[STATUS_CHEST_GOODS_TYPE_COUNT];
 int g_chestGoodsType[STATUS_CHEST_GOODS_TYPE_COUNT];
-char g_chestEmptyText[4];
-char g_chestTexturePrefix[4];
+char g_chestEmptyText[STATUS_EMPTY_TEXT_CAPACITY];
+char g_chestTexturePrefix[STATUS_EMPTY_TEXT_CAPACITY];
 
 void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
 {

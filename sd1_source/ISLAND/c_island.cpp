@@ -8,7 +8,7 @@
 #include "ISLAND.h"
 #include "message_cursor.h"
 
-extern char g_defaultStrings[28];
+extern char g_defaultStrings[ISLAND_DEFAULT_STRING_CAPACITY];
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {

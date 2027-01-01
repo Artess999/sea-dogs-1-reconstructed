@@ -3,8 +3,8 @@
 #include <string.h>
 #include "ABORDAGE_LOADER.h"
 
-char g_defaultPath[28];
-char g_iniDefaultValue[28];
+char g_defaultPath[ABORDAGE_LOADER_DEFAULT_PATH_CAPACITY];
+char g_iniDefaultValue[ABORDAGE_LOADER_INI_DEFAULT_VALUE_CAPACITY];
 
 static const char *__fastcall FindMarker(const char *source, const char *marker)
 {

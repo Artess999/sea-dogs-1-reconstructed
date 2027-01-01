@@ -11,6 +11,8 @@
 #define MENU_OPTION_TOGGLE_COUNT 8
 #define MENU_LANGUAGE_COUNT 32
 #define MENU_LANGUAGE_NAME_CAPACITY 64
+
+#define MENU_SLIDER_LABEL_CAPACITY 4
 struct MENU_RESOLUTION_PRESET
 {
     int width;
@@ -20,9 +22,9 @@ struct MENU_RESOLUTION_PRESET
 
 extern ENGINE_CONFIG g_optionSettings;
 extern ENGINE_CONFIG g_optionBackupSettings;
-extern char g_soundSliderLabel[4];
-extern char g_musicSliderLabel[4];
-extern char g_gammaSliderLabel[4];
+extern char g_soundSliderLabel[MENU_SLIDER_LABEL_CAPACITY];
+extern char g_musicSliderLabel[MENU_SLIDER_LABEL_CAPACITY];
+extern char g_gammaSliderLabel[MENU_SLIDER_LABEL_CAPACITY];
 
 class OptionsWindow : public UI_WINDOW_BASE
 {

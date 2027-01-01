@@ -25,9 +25,13 @@ extern int g_textureNameCount;
 extern int g_loadedTextureCount;
 extern int g_loadedTextureBytes;
 extern DDSURFACEDESC2 g_surfaceDescScratch;
-extern char g_emptyTextureName[4];
-extern char g_emptySlotName[4];
-extern byte g_scanlineConvertBuffer[0x2000];
+
+#define ENGINE_EMPTY_TEXTURE_NAME_CAPACITY 4
+#define ENGINE_EMPTY_SLOT_NAME_CAPACITY 4
+#define ENGINE_SCANLINE_CONVERT_BUFFER_CAPACITY 8192
+extern char g_emptyTextureName[ENGINE_EMPTY_TEXTURE_NAME_CAPACITY];
+extern char g_emptySlotName[ENGINE_EMPTY_SLOT_NAME_CAPACITY];
+extern byte g_scanlineConvertBuffer[ENGINE_SCANLINE_CONVERT_BUFFER_CAPACITY];
 
 struct ENGINE_TGA_HEADER
 {
