@@ -96,9 +96,9 @@ void CMainMap::SetMessages(BOOL flag, long message, char *txt)
             m_redraw = 1;
         }
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logSetMessages);
         throw 0;
     }
@@ -123,9 +123,9 @@ void CMainMap::PressExit()
             g_dispatch->table->Send_Message(g_dispatch, MSG_CORE_RETURN_TO_MAIN_MENU, 5, 0, 0);
         }
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logPressExit);
         throw 0;
     }
@@ -155,9 +155,9 @@ BOOL CMainMap::Sail2Island(long island)
         }
         return 0;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logSail2Island);
         throw 0;
     }
@@ -172,11 +172,11 @@ BOOL CMainMap::TryBuntInSea()
 {
     try
     {
-        if (g_player->m_profile.m_reputation < -0x23)
-            g_player->m_profile.m_reputation = -0x23;
-        if (g_player->m_profile.m_reputation < -0x1E)
+        if (g_player->m_profile.m_reputation < -MAP_REPUTATION_FLOOR)
+            g_player->m_profile.m_reputation = -MAP_REPUTATION_FLOOR;
+        if (g_player->m_profile.m_reputation < -MAP_REPUTATION_MUTINY_THRESHOLD)
         {
-            int limit = (abs(g_player->m_profile.m_reputation) - 0x1E) * 6;
+            int limit = (abs(g_player->m_profile.m_reputation) - MAP_REPUTATION_MUTINY_THRESHOLD) * 6;
             if (limit != 0)
             {
                 if ((int)(rand() % limit) == (limit >> 1))
@@ -188,9 +188,9 @@ BOOL CMainMap::TryBuntInSea()
         }
         return 0;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logTryBuntInSea);
         throw 0;
     }
@@ -206,8 +206,8 @@ void CMainMap::TryBunt()
 {
     try
     {
-        if (g_player->m_profile.m_reputation < -0x23)
-            g_player->m_profile.m_reputation = -0x23;
+        if (g_player->m_profile.m_reputation < -MAP_REPUTATION_FLOOR)
+            g_player->m_profile.m_reputation = -MAP_REPUTATION_FLOOR;
         if (g_player->m_profile.m_reputation < 0)
         {
             for (int i = 1; i < abs(g_player->m_profile.m_reputation); ++i)
@@ -220,9 +220,9 @@ void CMainMap::TryBunt()
             }
         }
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logTryBunt);
         throw 0;
     }
@@ -289,9 +289,9 @@ void CMainMap::ProcessButtonYes()
                 break;
         }
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logProcessButtonYes);
         throw 0;
     }
@@ -321,9 +321,9 @@ long CMainMap::SetReputationMessage()
         msg = bucket + MAP_MESSAGE_REPUTATION_BASE;
         return msg;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logSetReputationMessage);
         throw 0;
     }
@@ -414,9 +414,9 @@ void __fastcall CMainMap::ButtonCallback(CButton *b, char *Temp)
                      b->m_rect.top, 1);
         owner->m_redraw = 1;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logButtonCallback);
         throw 0;
     }
@@ -453,9 +453,9 @@ void __fastcall CMainMap::EditCallback(CEdit *e, char *Temp)
                         text);
         }
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logEditCallback);
         throw 0;
     }
@@ -499,9 +499,9 @@ void __fastcall CMainMap::EditMessagesCallback(CEdit *e, char *Temp)
         mapOwner->m_buttons[7].widget->Update();
         mapOwner->m_buttons[8].widget->Update();
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logEditMessagesCallback);
         throw 0;
     }
@@ -546,9 +546,9 @@ void __fastcall CMainMap::EditAnchorCallback(CEdit *e, char *Temp)
             owner->m_redraw = 1;
         }
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logEditAnchorCallback);
         throw 0;
     }
@@ -574,9 +574,9 @@ void __fastcall CMainMap::EditIslandCallback(CEdit *e, char *Temp)
                 owner->m_redraw = 1;
         }
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logEditIslandCallback);
         throw 0;
     }

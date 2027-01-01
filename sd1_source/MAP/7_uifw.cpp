@@ -559,42 +559,43 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
 CScrollBar *__fastcall MapCreateTextBox(const char *app, const char *key, int surface, UI_2D *r2d, int id, void *desc,
                                         UI_NOTIFY callback, dword owner)
 {
-    int type, x1, y1, x2, y2, x3, y3, height;
+    int type, scrollUpX, scrollUpY, scrollDownX, scrollDownY, editBoxX, editBoxY, height;
     type = -1;
-    sscanf(g_path->GetKey(app, key), "%d,%d,%d,%d,%d,%d,%d,%d", &type, &x1, &y1, &x2, &y2, &x3, &y3, &height);
+    sscanf(g_path->GetKey(app, key), "%d,%d,%d,%d,%d,%d,%d,%d", &type, &scrollUpX, &scrollUpY, &scrollDownX,
+           &scrollDownY, &editBoxX, &editBoxY, &height);
 
     MAP_EDITBOX_LAYOUT *layout = (MAP_EDITBOX_LAYOUT *)desc;
-    layout->x1 = (int)(x1 * g_uiScaleX - g_editBoxScrollWidth);
-    layout->y1 = (int)(y1 * g_uiScaleY);
-    layout->x2 = (int)(x2 * g_uiScaleX - g_editBoxScrollWidth);
-    layout->y2 = (int)(y2 * g_uiScaleY);
-    layout->x3 = (int)(x3 * g_uiScaleX - g_editBoxScrollWidth);
-    layout->y3 = (int)(y3 * g_uiScaleY);
+    layout->scrollUpX = (int)(scrollUpX * g_uiScaleX - g_editBoxScrollWidth);
+    layout->scrollUpY = (int)(scrollUpY * g_uiScaleY);
+    layout->scrollDownX = (int)(scrollDownX * g_uiScaleX - g_editBoxScrollWidth);
+    layout->scrollDownY = (int)(scrollDownY * g_uiScaleY);
+    layout->editBoxX = (int)(editBoxX * g_uiScaleX - g_editBoxScrollWidth);
+    layout->editBoxY = (int)(editBoxY * g_uiScaleY);
     layout->height = (int)(height * g_uiScaleY);
 
     RECT box;
-    box.left = layout->x3;
-    box.top = layout->y3;
-    box.right = layout->x3 + 22;
-    box.bottom = layout->y3 + layout->height;
+    box.left = layout->editBoxX;
+    box.top = layout->editBoxY;
+    box.right = layout->editBoxX + 22;
+    box.bottom = layout->editBoxY + layout->height;
     CScrollBar *edit = r2d->CreateEditBox(id, &box, 10, callback, owner);
 
     RECT rectUp;
     RECT rectDown;
     g_api2d->GetSpriteRect(g_scrollUpTex[0], &rectUp);
-    OffsetRect(&rectUp, layout->x1, layout->y1);
+    OffsetRect(&rectUp, layout->scrollUpX, layout->scrollUpY);
     g_api2d->GetSpriteRect(g_scrollDownTex[0], &rectDown);
-    OffsetRect(&rectDown, layout->x2, layout->y2);
+    OffsetRect(&rectDown, layout->scrollDownX, layout->scrollDownY);
     r2d->AttachEditBoxButtons(edit, &rectUp, &rectDown, 0, 7);
 
     if (type == -1)
     {
-        RECT unusedRect1;
-        RECT unusedRect2;
-        RECT unusedRect3;
-        g_api2d->GetSpriteRect(g_unk_100555A0, &unusedRect1);
-        g_api2d->GetSpriteRect(g_unk_100555A4, &unusedRect2);
-        g_api2d->GetSpriteRect(g_unk_100555A8, &unusedRect3);
+        RECT spriteRectA;
+        RECT spriteRectB;
+        RECT spriteRectC;
+        g_api2d->GetSpriteRect(g_unk_100555A0, &spriteRectA);
+        g_api2d->GetSpriteRect(g_unk_100555A4, &spriteRectB);
+        g_api2d->GetSpriteRect(g_unk_100555A8, &spriteRectC);
     }
     if (type >= 0)
     {

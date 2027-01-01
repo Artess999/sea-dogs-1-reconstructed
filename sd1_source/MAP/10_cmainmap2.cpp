@@ -217,9 +217,9 @@ void CMainMap::Init()
         g_path->ResolveKey(m_repairText[4], "t_CantRepairDamages");
         g_path->ResolveKey(m_repairText[5], "t_CantRepairSkill");
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logInit);
         throw 0;
     }

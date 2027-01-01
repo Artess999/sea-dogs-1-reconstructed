@@ -72,15 +72,18 @@
 #define MAP_EMPTY_TEXT_CAPACITY 4
 #define MAP_FONT_LANGUAGE_CAPACITY 4
 #define MAP_INI_DEFAULT_VALUE_CAPACITY 4
+#define MAP_REPUTATION_FLOOR 35
+#define MAP_REPUTATION_MUTINY_THRESHOLD 30
+#define MAP_MESSAGE_HEAD_DWORD_COUNT 4
 struct MAP_EDITBOX_LAYOUT
 {
     int unk_00;
-    int x1;
-    int y1;
-    int x2;
-    int y2;
-    int x3;
-    int y3;
+    int scrollUpX;
+    int scrollUpY;
+    int scrollDownX;
+    int scrollDownY;
+    int editBoxX;
+    int editBoxY;
     int unk_1C[12];
     int height;
     int unk_50;
@@ -101,6 +104,10 @@ struct MAP_EDITBOX_LAYOUT
 #define MAP_PATTERN_NATION_COUNT 2
 #define MAP_ENEMY_PATTERN_FLEET_COUNT 24
 #define MAP_PATTERN_INFO_COUNT 64
+#define MAP_PATTERN_FIXED_MAX 20
+#define MAP_PATTERN_RANDOM_BASE 21
+#define MAP_PATTERN_FLEET_BASE 16
+#define MAP_PATTERN_FLEET_VARIANT_COUNT 3
 
 #undef UI_PANEL_CONCRETE
 

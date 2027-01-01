@@ -91,9 +91,9 @@ BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)
         }
         return 1;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logShowIslandCell);
         throw 0;
     }
@@ -158,9 +158,9 @@ BOOL CMainMap::ShowCell(long x, long y, long flag, long sprite)
         }
         return 1;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logShowCell);
         throw 0;
     }
@@ -178,9 +178,9 @@ BOOL CMainMap::Stop()
         m_stopRequested = 1;
         return 1;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logStop);
         throw 0;
     }
@@ -230,9 +230,9 @@ BOOL CMainMap::Realize()
             m_messageDelay = 0;
         return 1;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logRealize);
         throw 0;
     }
@@ -261,9 +261,9 @@ void CMainMap::CheckCell(long CELL)
             }
         }
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logCheckCell);
         throw 0;
     }
@@ -317,9 +317,9 @@ void CMainMap::WaitForTime(DWORD DeltaTime)
         float worldPositionY = (m_shipY - (float)(tileGridY * 60)) * g_cellGridScale + (float)tileGridY;
         MapSailAndEvent(DeltaTime, worldPositionX, worldPositionY);
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logWaitForTime);
         throw 0;
     }
@@ -341,9 +341,9 @@ void CMainMap::StartNewSector(long island)
             {
                 throw "CMainMap::StartNewSector(long island); api_core == NULL";
             }
-            catch (int e)
+            catch (int exceptionCode)
             {
-                g_log->AppendTrace((void *)e);
+                g_log->AppendTrace((void *)exceptionCode);
                 g_log->AppendTrace((void *)g_logStartNewSectorNoApi);
                 throw 0;
             }
@@ -403,9 +403,9 @@ void CMainMap::StartNewSector(long island)
                                         sector.name);
         g_dispatch->table->Send_Message(g_dispatch, MSG_CORE_ACTIVATE_INTERFACE, 5, 0, 0);
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logStartNewSector);
         throw 0;
     }
@@ -428,16 +428,16 @@ long CMainMap::GetNationFromLayer(long layer, long x, long z, long near_island, 
             if (layer == MAP_PATTERN_LAYER_COUNT - 1)
             {
                 nation = (near_island >= 0) ? m_islands[near_island].nation : -1;
-                if (nation == NATION_PIRATE && pattern && *pattern <= 0x14)
-                    *pattern = rand() % m_patternCount2 + 0x15;
+                if (nation == NATION_PIRATE && pattern && *pattern <= MAP_PATTERN_FIXED_MAX)
+                    *pattern = rand() % m_patternCount2 + MAP_PATTERN_RANDOM_BASE;
             }
             return nation;
         }
         return -1;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logGetNationFromLayer);
         throw 0;
     }
@@ -474,9 +474,9 @@ long CMainMap::GetShipType(BOOL merchant, long class_code)
             return matches[rand() % count];
         return -1;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logGetShipTypeByClass);
         throw 0;
     }
@@ -516,9 +516,9 @@ long CMainMap::GetShipType(BOOL merchant, long min_class, long max_class)
         }
         return shipIndex;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logGetShipTypeByClassRange);
         throw 0;
     }
@@ -546,9 +546,9 @@ long CMainMap::ProcessPattern(long idx, long _nation, long _pattern)
                 (int)GetShipType(0, m_patternInfo[_pattern].enemyMinClass, m_patternInfo[_pattern].enemyMaxClass);
         return m_patternInfo[_pattern].enemyCount + m_patternInfo[_pattern].merchantCount;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logProcessPattern);
         throw 0;
     }
@@ -590,9 +590,9 @@ void CMainMap::CalculateOurEnemyHP(long *our_hp, long *enemy_hp)
         if (enemy_hp)
             *enemy_hp = enemy_total;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logCalculateOurEnemyHP);
         throw 0;
     }
@@ -631,9 +631,9 @@ BOOL CMainMap::isEnemy(long nation1, long nation2)
         }
         return 1;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logIsEnemy);
         throw 0;
     }
@@ -691,9 +691,9 @@ BOOL CMainMap::GetWar(long exist_layer, long x, long y, long first_nation, long 
         }
         return 0;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logGetWar);
         throw 0;
     }

@@ -97,9 +97,9 @@ void CMainMap::Start()
         m_mapShiftY = m_shipY - (float)m_mapRect.bottom * g_half;
         m_redraw = 1;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logStart);
         throw 0;
     }
@@ -236,7 +236,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                 sprintf(textBuf, "#map%s#", g_worldData.m_nations[nationIndex].m_name);
                 g_path->ResolveTemplate(textBuf);
                 sprintf(msgText, m_fleetLabel, textBuf);
-                ProcessPattern(0, nationIndex, rand() % 3 + 0x10);
+                ProcessPattern(0, nationIndex, rand() % MAP_PATTERN_FLEET_VARIANT_COUNT + MAP_PATTERN_FLEET_BASE);
                 SetMessages(1, m_eventType, msgText);
                 return;
             }
@@ -381,9 +381,9 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
         m_lastSailX = x;
         m_lastSailZ = z;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logMapSailAndEvent);
         throw 0;
     }

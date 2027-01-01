@@ -18,9 +18,9 @@ void CMainMap::GoGoGo()
         m_prevShipY = m_shipY;
         m_moving = 1;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logGoGoGo);
         throw 0;
     }

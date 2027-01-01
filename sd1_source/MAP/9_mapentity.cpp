@@ -255,9 +255,9 @@ BOOL MAP::Init(void *__API)
         }
         return 0;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logMapInit);
         throw 0;
     }
@@ -351,7 +351,7 @@ long MAP::ProcessMessage(LPBYTE pData)
     switch (head.type)
     {
         case MSG_ENGINE_SET_DATA:
-            payload += 4;
+            payload += sizeof(dword);
             if (_strcmpi(payload, "map") != 0)
             {
                 g_pendingIslandOpen = 1;

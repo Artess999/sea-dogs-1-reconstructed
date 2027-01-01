@@ -388,9 +388,9 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
         m_map2d->ProcessEvent(&pointValue, 0x113, (int)DeltaTime, 0);
         return 1;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logExecute);
         throw 0;
     }

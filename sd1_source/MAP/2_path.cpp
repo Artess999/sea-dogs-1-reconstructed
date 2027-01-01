@@ -20,7 +20,7 @@ static __inline char *SplitTemplateToken(const char *source, char *out, const ch
         *dst++ = *source++;
     }
     *dst = 0;
-    return remaining > 0 ? (char *)(source + 1) : (char *)source;
+    return remaining > 0 ? (char *)&source[1] : (char *)source;
 }
 
 LOCALIZED_PATH::LOCALIZED_PATH(const char *file, const char *dir, const char *lang)

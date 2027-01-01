@@ -25,9 +25,9 @@ CMainMap::CMainMap()
     {
         m_map2d = 0;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logCMainMapCtor);
         throw 0;
     }
@@ -48,9 +48,9 @@ CMainMap::~CMainMap()
             delete m_map2d;
         }
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logCMainMapDtor);
         throw 0;
     }
@@ -129,9 +129,9 @@ void CMainMap::SaveAllFiles()
         delete ini;
         _flushall();
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logSaveAllFiles);
         throw 0;
     }
@@ -161,9 +161,9 @@ void CMainMap::LoadFlags()
             }
         }
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logLoadFlags);
         throw 0;
     }
@@ -203,9 +203,9 @@ void CMainMap::UpdateIslandsLayer()
             }
         }
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logUpdateIslandsLayer);
         throw 0;
     }
@@ -243,7 +243,7 @@ void CMainMap::LoadPatterns()
                        &m_patternInfo[mapIndex].merchantMaxClass, &m_patternInfo[mapIndex].merchantMinClass,
                        &m_patternInfo[mapIndex].enemyCount, &m_patternInfo[mapIndex].enemyMaxClass,
                        &m_patternInfo[mapIndex].enemyMinClass);
-                if (mapIndex > 20)
+                if (mapIndex > MAP_PATTERN_FIXED_MAX)
                     ++m_patternCount2;
             }
         }
@@ -278,9 +278,9 @@ void CMainMap::LoadPatterns()
         }
         delete path;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logLoadPatterns);
         throw 0;
     }
@@ -325,9 +325,9 @@ void CMainMap::LoadMessages()
             ++month;
         }
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logLoadMessages);
         throw 0;
     }
@@ -349,9 +349,9 @@ void CMainMap::LoadSprites()
         sscanf(path->GetKey("Common", "crew_angry_event_message"), "%d", &m_crewAngryFlag);
         delete path;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logLoadSprites);
         throw 0;
     }
@@ -429,9 +429,9 @@ void CMainMap::LoadIslands()
         m_scroll->SetScrollRange(0, 0, m_visibleIslandCount);
         delete mapPath;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logLoadIslands);
         throw 0;
     }
@@ -462,9 +462,9 @@ void CMainMap::LoadAnchors()
         }
         delete path;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_logLoadAnchors);
         throw 0;
     }
