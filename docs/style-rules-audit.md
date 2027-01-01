@@ -1627,3 +1627,160 @@ CHARACTER_EDITOR `datacmp` 7 variables / 0 issues, `verexp` empty,
 passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
 `%TEMP%\opencode\style-audit-after-m2.json` (CHARACTER_EDITOR candidate 22,
 all documented above; total candidate 726).
+
+### 8.18. RANSACK (M-3)
+
+The M-3 batch audited every RANSACK candidate from the fresh module scan
+(7 candidates: r6 5, r7 1, r8 1; before summary candidate=726). 4 candidates
+were fixed and 3 remain as explicitly documented exceptions below (scanner
+keeps them `candidate`; no blanket suppression was added). Fixed categories:
+rule 6 2, rule 7 1, rule 8 1.
+
+Rule 6 fixes: `e_2d.cpp:37-49` (`UI_2D::CreateButton`) renames local `w` to
+`button`, matching the sibling TOWN rename in §8.9; `f_font.cpp:341,358,360,363`
+(`RansackDrawText`) renames local `w` to `textWidth`, matching the sibling TOWN
+`TWN_DrawText` rename in §8.9. The declaration order (`textWidth`,
+`centerVertically`, `hgt`) preserves the reference `/Od` stack slots; both rows
+stay 100.00%.
+
+New RANSACK constant (decimal UPPER_SNAKE, `RANSACK.h:15`):
+`RANSACK_ITEM_PRICE_STRIDE 2` replaces the literal item-price stride in
+`k_trans.cpp:190` (`m_itemPrices[itemIndex * RANSACK_ITEM_PRICE_STRIDE] = roll;`),
+resolving the rule 7 `array_numeric_stride` and rule 8 `literal_offset_or_stride`
+findings on the same line. The `m_itemPrices[RANSACK_ITEM_PRICE_COUNT]` layout
+(`63` elements) is unchanged and the row stays identical.
+
+Documented RANSACK exception (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Write-only coordinate parse sinks: `b_layout.cpp:9-11` `x2`, `y2`, `x1` in `RansackSyncLayoutRect` | 6 | `sscanf(g_ransackPath->GetKey(app, key), "%d,%d,%d,%d", &entryId, &x1, &y2, &x2)` fills three coordinate destinations that are never read; only `entryId` is consumed to index `g_decorImages[entryId][0/3/2]`. Reference `ref/rea/ida/RANSACK/asm/10002980.asm` passes four live stack slots (`var_3C`, `var_38`, `var_34`, `var_40` at `0x10002983-0x10002996`) and reads only `var_40` afterward (`0x100029bf`, `0x100029db`, `0x100029f9`); same class as TOWN `TWN_SyncLayoutRect` §8.9 (`TOWN/b_layout.cpp:9-11`, `ref/rea/ida/TOWN/asm/10008220.asm`; RANSACK's second parsed slot is `y2` rather than TOWN's `y1`). Renaming write-only coordinate sinks invents semantics not present in `ref/`, and the declaration order/stack slots preserve the 100.00% row. |
+
+No external module includes any RANSACK header (verified across `sd1_source/`
+excluding BUILD/TOOLCHAIN); only RANSACK sources were rebuilt and remeasured.
+No new original-engine bug was identified by these style-only changes, no source
+comments were added and scanner/tests were not changed. Verification: RANSACK
+accepted+analysis rebuilt with `pwsh 7` and `SD1_TC=rtm`;
+`build_debug_vc6.py --target RANSACK --skip-build` parity `.text 0x1553a` bytes
+on both sides; `update_html.py --include-exact RANSACK` regenerated
+`RANSACK.html`, `RANSACK_full.html`, `RANSACK.json`, `RANSACK_full.json` and
+`index.html`; all 210 canonical target JSON reports match `baseline-style-audit`
+semantically (0 row/matching/diff/recomp differences ignoring timestamp/source;
+the other targets' canonical JSON files were not rewritten); RANSACK 196/196
+implemented, Accuracy/Progress 99.87% (pre-existing `RansackPath::ResolveApp`
+83.60% and `RansackBlitBackground` 91.67% residues unchanged), overall
+4632/4632, 99.361729%; RANSACK `datacmp` 102 variables / 0 issues, `verexp`
+empty, `reccmp-vtable` 10/10 100%, `annotations_lint --strict` clean, pytest 177
+passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-m3.json` (RANSACK candidate 3, all documented
+above; total candidate 688).
+
+### 8.19. Boarding (M-3)
+
+The M-3 batch audited every Boarding candidate from the fresh module scan
+(25 candidates: r1 3, r3 2, r5 6, r6 14; before summary candidate=726).
+19 candidates were fixed and 6 remain as explicitly documented exceptions below
+(scanner keeps them `candidate`; no blanket suppression was added). Fixed
+categories: rule 1 3, rule 3 2, rule 6 14.
+
+Rule 1 fix: `f_loading.cpp:199,270,274` replace the C-style raw pointer cast
+dereferences `*(const dword *)nationName/field` with the typed dword view
+`*reinterpret_cast<const dword *>(nationName/field)` (the same project
+convention as `ENGINE/g05_gdi.cpp:319`, CORE `h_lcore.cpp` and M-2
+`window_options.cpp`). The view compiles to the identical reference
+`cmp dword ptr [edi/eax], 656E6F6Eh` 4-byte prefix compare
+(`ref/rea/ida/Boarding/asm/10003C80.asm` at `0x10003db2`, `0x10003f9d`,
+`0x10003ffc`; `0x656e6f6e` is little-endian `"none"`), removes the three
+rule-1 candidates, and keeps `CBoarding::LoadDecoration` at 100.00%.
+
+Rule 6 fixes: `Boarding.h:419` renames the `BoardingStrHash` parameter `s` to
+`text`, matching its definition in `b_actor.cpp:26`; the 12 exception handlers
+`catch (int e)` become `catch (int exceptionCode)` (with
+`AppendTrace((void *)exceptionCode)`) at `e_boarding.cpp:87,115,166,190,385,533,620,642`,
+`e_init.cpp:216` and `f_loading.cpp:144,279,410`; `e_boarding.cpp:500` becomes
+`catch (char *errorText)` with `AppendTrace(errorText)`, matching the ENGINE
+`errorText` convention. No row changes.
+
+Rule 3 fix: `e_boarding.cpp:442,444` replaces the stacked casts
+`(float)(int)(angle * 0.15915494f +/- 0.5f)` with
+`TruncToFloat(angle * 0.15915494f +/- 0.5f)` using the existing
+`COMMON_H/d_types.h:125` helper (`TruncToFloat(float)` delegates to
+`TruncToFloat(FloatToInt(value))`). The conversion sequence matches the
+reference `CBoarding::OnActorHit` `0x10004b20`
+(`ref/rea/ida/Boarding/asm/10004B20.asm`: `call __ftol; mov [esp+4+arg_0], eax;
+fild [esp+4+arg_0]`), and the row stays 100.00%.
+
+Documented Boarding exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Reference shared-exit `goto send`/`send:` in `CBoarding::LoadMan`: `f_loading.cpp:325,333,341,349,358` and label `:402` | 5 | Reference `ref/rea/ida/Boarding/asm/100040D0.asm` has five model-record match branches that repeat the inline `strcpy` and jump directly to the shared send/finalize block at `0x1000450D`, skipping the nation fallback switch; the finalize block loads the model, deletes the entity on `MSG_MODEL_LOAD < 0` and returns. A structured clean rewrite (`BOOL modelMatched` plus nested `if`/`else`, no `goto`) compiled to extra flag stores/tests and dropped `CBoarding::LoadMan` 100.00% -> 77.10%; the reference shared-exit control flow is preserved (`notes/boarding.md:75-82`). |
+
+No external module includes any Boarding header (verified across `sd1_source/`
+excluding BUILD/TOOLCHAIN); only Boarding sources were rebuilt and remeasured.
+No new original-engine bug was identified by these style-only changes, no source
+comments were added and scanner/tests were not changed. Verification: Boarding
+accepted+analysis rebuilt with `pwsh 7`; `build_debug_vc6.py --target Boarding
+--skip-build` parity `.text 0xdbea` bytes on both sides;
+`update_html.py --include-exact Boarding` regenerated `Boarding.html`,
+`Boarding_full.html`, `Boarding.json`, `Boarding_full.json` and `index.html`;
+all 210 canonical target JSON reports match `baseline-style-audit` semantically
+(0 row/matching/diff/recomp differences ignoring timestamp/source; the other
+targets' canonical JSON files were not rewritten); Boarding 115/115 implemented,
+Accuracy/Progress 99.77% (pre-existing 2 open rows unchanged), overall 4632/4632,
+99.361729%; Boarding `datacmp` 19 variables / 0 issues, `verexp` empty,
+`reccmp-vtable` 12/12 100%, `annotations_lint --strict` clean, pytest 177 passed,
+`git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-m3.json` (Boarding candidate 6, all documented
+above; total candidate 688).
+
+### 8.20. tacticlogic (M-3)
+
+The M-3 batch audited every tacticlogic candidate from the fresh module scan
+(17 candidates: r6 14, r8 3; before summary candidate=726). 15 candidates were
+fixed and 2 remain as explicitly documented exceptions below (scanner keeps them
+`candidate`; no blanket suppression was added). Fixed categories: rule 6 12,
+rule 8 3.
+
+Rule 6 fixes: `tacticlogic.h:112-114` and `widgets.cpp:10,20,24,41,51,55,72,82,86`
+rename the `CreateButtonControl`/`CreateEditControl`/`CreateBackgroundControl`
+geometry parameters `w`/`h` to `width`/`height` (matching TOOLS_SHIPEDITOR
+§8.16); the conventional `x`/`y` origin parameters remain unchanged
+(`conventional_coordinate_name`). All rows stay equal to baseline.
+
+Rule 8 fixes: `data.cpp:17,24,28` rename the BSS gap placeholder globals
+`g_padC23C[0x84]`, `g_padEE64[8]`, `g_padEE78[4]` to the layout-placeholder form
+`g_pad_C23C[0x84]`, `g_pad_EE64[8]`, `g_pad_EE78[4]` (same class as TOOLS_SHIPEDITOR
+§8.16 `m_padD8` -> `m_pad_D8`). These unreferenced zero-initialized buffers occupy
+the gaps between reference globals (`reccmp/annotations/tacticlogic.cpp` GLOBAL
+addresses: `g_widgetApi` `0x1000c230`, `g_api` `0x1000c238`, next `g_staticShip`
+`0x1000c2c0` = 0x84-byte gap; `g_toolsApi` `0x1000ee60` -> `g_resultShown`
+`0x1000ee6c` = 8-byte gap; `g_battleTime` `0x1000ee74` -> `g_err1` `0x1000ee7c`
+= 4-byte gap; `notes/tacticlogic.md`). The scanner recognizes `g_pad_*` as
+`likely_exempt` `layout_placeholder_array`; layout, types and addresses are
+unchanged (all report rows equal baseline, `datacmp` 0 issues).
+
+Documented tacticlogic exception (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Virtual slot name: `tacticlogic.h:69` `virtual dword f2(dword delta);` and `tacticlogic.cpp:56` `dword TACTICLOGIC::f2(dword delta)` | 6 | Virtual-slot PDB/catalogue/vtable identity `?f2@TACTICLOGIC@@UAEKK@Z` (`reccmp/annotations/tacticlogic.cpp:64`, `TACTICLOGIC` vtable `0x1000a11c` slot 2); same documented exception as §8.1 virtual slot placeholder names (`Entity::f2`/`SHIP::f2`/`COORDINATOR::f2`) and LAND_SECTOR §8.14. Renaming breaks annotation/vtable/PDB matching. |
+
+No external module includes any tacticlogic header (verified across `sd1_source/`
+excluding BUILD/TOOLCHAIN); only tacticlogic sources were rebuilt and remeasured.
+No new original-engine bug was identified by these style-only changes, no source
+comments were added and scanner/tests were not changed. Verification:
+tacticlogic accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target tacticlogic --skip-build` parity `.text 0x8572`
+bytes on both sides; `update_html.py --include-exact tacticlogic` regenerated
+`tacticlogic.html`, `tacticlogic_full.html`, `tacticlogic.json`,
+`tacticlogic_full.json` and `index.html`; all 210 canonical target JSON reports
+match `baseline-style-audit` semantically (0 row/matching/diff/recomp differences
+ignoring timestamp/source; the other targets' canonical JSON files were not
+rewritten); tacticlogic 38/38 implemented, Accuracy/Progress 99.73% (pre-existing
+`LoadShips` 89.85% residue unchanged), overall 4632/4632, 99.361729%;
+tacticlogic `datacmp` 20 variables / 0 issues, `verexp` empty,
+`reccmp-vtable` 5/5 100%, `annotations_lint --strict` clean, pytest 177 passed,
+`git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-m3.json` (tacticlogic candidate 2, both
+documented above; total candidate 688).

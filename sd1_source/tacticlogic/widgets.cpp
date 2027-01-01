@@ -7,7 +7,7 @@ void __fastcall SetResultContext(VAPI *api, dword owner)
     g_resultOwner = owner;
 }
 
-int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, const char *text, int flags)
+int __fastcall CreateButtonControl(int id, float x, float y, float width, float height, const char *text, int flags)
 {
     RECT_F rect;
     float scaled;
@@ -17,11 +17,11 @@ int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, c
 
     scaled = x;
     rect.left = scaled * g_inv800;
-    scaled = x + w;
+    scaled = x + width;
     rect.right = scaled * g_inv800;
     scaled = y;
     rect.top = scaled * g_inv600;
-    scaled = y + h;
+    scaled = y + height;
     rect.bottom = scaled * g_inv600;
 
     if (id < 0)
@@ -38,7 +38,7 @@ int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, c
     return handle;
 }
 
-int __fastcall CreateEditControl(int id, float x, float y, float w, float h, const char *text, int flags)
+int __fastcall CreateEditControl(int id, float x, float y, float width, float height, const char *text, int flags)
 {
     RECT_F rect;
     float scaled;
@@ -48,11 +48,11 @@ int __fastcall CreateEditControl(int id, float x, float y, float w, float h, con
 
     scaled = x;
     rect.left = scaled * g_inv800;
-    scaled = x + w;
+    scaled = x + width;
     rect.right = scaled * g_inv800;
     scaled = y;
     rect.top = scaled * g_inv600;
-    scaled = y + h;
+    scaled = y + height;
     rect.bottom = scaled * g_inv600;
 
     if (id < 0)
@@ -69,7 +69,7 @@ int __fastcall CreateEditControl(int id, float x, float y, float w, float h, con
     return handle;
 }
 
-int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float h, int style)
+int __fastcall CreateBackgroundControl(int id, float x, float y, float width, float height, int style)
 {
     RECT_F rect;
     float scaled;
@@ -79,11 +79,11 @@ int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float 
 
     scaled = x;
     rect.left = scaled * g_inv800;
-    scaled = x + w;
+    scaled = x + width;
     rect.right = scaled * g_inv800;
     scaled = y;
     rect.top = scaled * g_inv600;
-    scaled = y + h;
+    scaled = y + height;
     rect.bottom = scaled * g_inv600;
 
     if (id < 0)

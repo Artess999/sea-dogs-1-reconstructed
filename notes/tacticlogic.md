@@ -205,3 +205,34 @@ ours; imports are unchanged.
 
 - Changed source files: `idf.cpp`, `ship.cpp`, `tacticlogic.cpp`, `widgets.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Style-rule audit (tacticlogic)
+
+- Tree state: branch `main`, HEAD `0cb92486`; style-audit edits unstaged, index untouched.
+- Scanner before (`%TEMP%\opencode\style-audit-before-m3.json`): candidate=17, likely_exempt=48, approved_exception=0 (r6 14, r8 3).
+- Scanner after (`%TEMP%\opencode\style-audit-after-m3.json`): candidate=2, likely_exempt=51, approved_exception=0 (r6 2, both documented exceptions).
+- Triaged: 15 fixed (r6 12, r8 3), 2 retained exceptions.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 0 | 0 | - | - |
+| 2 dummy/volatile | 0 | 0 | - | - |
+| 3 cast chains | 0 | 0 | - | - |
+| 4 asm/intrinsics | 0 | 0 | - | - |
+| 5 goto | 0 | 0 | - | - |
+| 6 names | 14 | 14 | fixed 12: `CreateButtonControl`/`CreateEditControl`/`CreateBackgroundControl` geometry parameters `w`/`h` -> `width`/`height` (`tacticlogic.h:112-114`; `widgets.cpp:10,20,24,41,51,55,72,82,86`; `x`/`y` remain conventional coordinates); exception 2: virtual `f2` declaration/definition | `tacticlogic.h:69`; `tacticlogic.cpp:56`; TOOLS_SHIPEDITOR §8.16 precedent; `?f2@TACTICLOGIC@@UAEKK@Z`; all rows equal baseline |
+| 7 byte-walking | 0 | 0 | - | - |
+| 8 magic/capacity | 3 | 3 | fixed 3: layout padding globals `g_padC23C`/`g_padEE64`/`g_padEE78` -> `g_pad_C23C`/`g_pad_EE64`/`g_pad_EE78` (scanner `likely_exempt` `layout_placeholder_array`; reference BSS gaps/layout preserved) | `data.cpp:17,24,28`; `reccmp/annotations/tacticlogic.cpp` GLOBAL addresses (`0x1000c230`/`0x1000c238`/`0x1000c2c0` 0x84 gap; `0x1000ee60`->`0x1000ee6c` 8; `0x1000ee74`->`0x1000ee7c` 4) |
+
+- Retained exception (documented in `docs/style-rules-audit.md` §8.20):
+  - `tacticlogic.h:69` and `tacticlogic.cpp:56` virtual slot `f2` (`?f2@TACTICLOGIC@@UAEKK@Z`, `TACTICLOGIC` vtable `0x1000a11c` slot 2; same class as §8.1/§8.14).
+- New constants: none.
+- Renames: `Create*Control` geometry parameters `w`/`h` -> `width`/`height`; BSS padding globals `g_pad*` -> `g_pad_*`.
+- Original-engine bug references: none new. GOG patches: none.
+- Cross-module checks: no tacticlogic header is included by an external module; only tacticlogic rebuilt.
+- Mandatory checks:
+  - `build.ps1 -Target tacticlogic`: accepted+analysis OK (`pwsh 7`).
+  - `build_debug_vc6.py --target tacticlogic --skip-build`: `.text 0x8572` on both sides.
+  - reccmp --nolib: 38/38 implemented, Accuracy/Progress 99.73% (pre-existing `LoadShips` 89.85% residue unchanged), all report rows equal baseline (0 matching/diff/recomp differences).
+  - datacmp: 20 variables, 0 issues; verexp: empty; reccmp-vtable: 5/5 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none new; one pre-existing open row unchanged.

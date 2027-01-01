@@ -187,7 +187,7 @@ void RansackTransfer::Create()
             int parsedPrice;
             sscanf(goodsIdf.FindField(itemIndex, "price"), "%d", &parsedPrice);
             int roll = (rand() % 2) ? (rand() % 20) : 0;
-            m_itemPrices[itemIndex * 2] = roll;
+            m_itemPrices[itemIndex * RANSACK_ITEM_PRICE_STRIDE] = roll;
             m_items[itemIndex].m_classMask = classMask & classValue;
             m_items[itemIndex].m_image = RansackLoadImage(imageName, g_emptyGoodsPrefix);
             sscanf(goodsIdf.FindField(itemIndex, "type"), "%d", &m_items[itemIndex].m_type);

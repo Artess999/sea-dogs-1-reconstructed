@@ -84,9 +84,9 @@ BOOL CBoarding::Init(void *_api)
         m_keyTable = (KEY_TABLE *)(VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_CORE_GET_CONTROLS, 5, 0, (char *)0);
         return 1;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_logObject->AppendTrace((void *)e);
+        g_logObject->AppendTrace((void *)exceptionCode);
         g_logObject->AppendTrace((void *)g_traceBoardingInitApi);
         throw 0;
     }
@@ -112,9 +112,9 @@ long CBoarding::ProcessMessage(LPBYTE data)
         }
         return 0;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_logObject->AppendTrace((void *)e);
+        g_logObject->AppendTrace((void *)exceptionCode);
         g_logObject->AppendTrace((void *)g_traceBoardingProcessMessageData);
         throw 0;
     }
@@ -163,9 +163,9 @@ long CBoarding::ProcessMessage(dword Msg, dword wParam, dword lParam)
         }
         return 0;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_logObject->AppendTrace((void *)e);
+        g_logObject->AppendTrace((void *)exceptionCode);
         g_logObject->AppendTrace((void *)g_traceBoardingProcessMessageArgs);
         throw 0;
     }
@@ -187,9 +187,9 @@ long CBoarding::Realize(dword DeltaTime, long viewport_code)
         }
         return 0;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_logObject->AppendTrace((void *)e);
+        g_logObject->AppendTrace((void *)exceptionCode);
         g_logObject->AppendTrace((void *)g_traceBoardingRealize);
         throw 0;
     }
@@ -382,9 +382,9 @@ long CBoarding::Execute(dword DeltaTime)
         }
         return 0;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_logObject->AppendTrace((void *)e);
+        g_logObject->AppendTrace((void *)exceptionCode);
         g_logObject->AppendTrace((void *)g_traceBoardingExecute);
         throw 0;
     }
@@ -439,9 +439,9 @@ void CBoarding::OnActorHit(CActorController *actor)
     float angle = m_dir.y;
     float rounded;
     if (angle >= 0.0f)
-        rounded = (float)(int)(angle * 0.15915494f + 0.5f);
+        rounded = TruncToFloat(angle * 0.15915494f + 0.5f);
     else
-        rounded = (float)(int)(angle * 0.15915494f - 0.5f);
+        rounded = TruncToFloat(angle * 0.15915494f - 0.5f);
     float remainder = angle;
     remainder = remainder - rounded * 6.2831855f;
     m_cameraDirection = (remainder >= 0.0f);
@@ -497,9 +497,9 @@ void CBoarding::Release()
         if (m_hookRight)
             delete m_hookRight;
     }
-    catch (char *e)
+    catch (char *errorText)
     {
-        g_logObject->AppendTrace(e);
+        g_logObject->AppendTrace(errorText);
         g_logObject->AppendTrace((void *)g_traceBoardingRelease);
         throw 0;
     }
@@ -530,9 +530,9 @@ int CBoarding::CreateLight(CVECTOR &pos, CVECTOR &spect, long flags, float inten
         light->unk_20 = 0;
         return id;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_logObject->AppendTrace((void *)e);
+        g_logObject->AppendTrace((void *)exceptionCode);
         g_logObject->AppendTrace((void *)g_traceBoardingCreateLight);
         throw 0;
     }
@@ -617,9 +617,9 @@ void CBoarding::EndBoarding()
         }
         m_ended = 1;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_logObject->AppendTrace((void *)e);
+        g_logObject->AppendTrace((void *)exceptionCode);
         g_logObject->AppendTrace((void *)g_traceBoardingEndBoarding);
         throw 0;
     }
@@ -639,9 +639,9 @@ void CBoarding::PlayMovie(char *actionName)
         void *dispatch = m_api->GetCoreInterface(-1);
         (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_CORE_LOAD_ACTION, 0, 0, "s", strlen(actionName) + 1, actionName);
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_logObject->AppendTrace((void *)e);
+        g_logObject->AppendTrace((void *)exceptionCode);
         g_logObject->AppendTrace((void *)g_traceBoardingPlayMovie);
         throw 0;
     }

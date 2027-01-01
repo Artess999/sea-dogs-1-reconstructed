@@ -141,9 +141,9 @@ void CBoarding::LoadActions(char *name, CActorController *ac)
         ac->LoadActionFile(&baseName[index]);
         return;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_logObject->AppendTrace((void *)e);
+        g_logObject->AppendTrace((void *)exceptionCode);
         g_logObject->AppendTrace((void *)g_traceBoardingLoadActions);
         throw 0;
     }
@@ -196,7 +196,7 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
                 if (rec < 0)
                     rec = idf.FindName("to_all");
                 nationName = (char *)idf.FindField(rec, nationName);
-                if (nationName && *(const dword *)nationName == 0x656e6f6eUL)
+                if (nationName && *reinterpret_cast<const dword *>(nationName) == 0x656e6f6eUL)
                     nationName = 0;
                 idf.Close();
             }
@@ -267,18 +267,18 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
         {
             int rec = idf.FindName(bName);
             const char *field = idf.FindField(rec, "class");
-            if (field && *(const dword *)field != 0x656e6f6eUL)
+            if (field && *reinterpret_cast<const dword *>(field) != 0x656e6f6eUL)
                 strcpy(m_movieAction, field);
             rec = idf.FindName(endName);
             field = idf.FindField(rec, "class");
-            if (field && *(const dword *)field != 0x656e6f6eUL)
+            if (field && *reinterpret_cast<const dword *>(field) != 0x656e6f6eUL)
                 strcpy(m_endAction, field);
         }
         return 1;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_logObject->AppendTrace((void *)e);
+        g_logObject->AppendTrace((void *)exceptionCode);
         g_logObject->AppendTrace((void *)g_traceBoardingLoadDecoration);
         throw 0;
         return 0;
@@ -407,9 +407,9 @@ send:
         }
         return model;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_logObject->AppendTrace((void *)e);
+        g_logObject->AppendTrace((void *)exceptionCode);
         g_logObject->AppendTrace((void *)g_traceBoardingLoadMan);
         throw 0;
         return -1;

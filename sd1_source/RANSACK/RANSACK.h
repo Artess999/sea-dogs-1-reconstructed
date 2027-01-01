@@ -12,6 +12,7 @@
 #include "game_date.h"
 #include "engine_config.h"
 #define RANSACK_ITEM_PRICE_COUNT 63
+#define RANSACK_ITEM_PRICE_STRIDE 2
 #define RANSACK_TYPE_IMAGE_COUNT 256
 #define RANSACK_SCREEN_WINDOW_COUNT 32
 class SOUND_API;

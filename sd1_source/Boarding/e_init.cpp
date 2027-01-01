@@ -213,9 +213,9 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
         m_actorRight->PlayHook();
         return 1;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_logObject->AppendTrace((void *)e);
+        g_logObject->AppendTrace((void *)exceptionCode);
         g_logObject->AppendTrace((void *)g_traceBoardingInitPlayers);
         throw 0;
     }

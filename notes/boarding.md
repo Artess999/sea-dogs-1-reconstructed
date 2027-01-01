@@ -69,9 +69,10 @@ body). The target remains IN PROGRESS in `plan.md`.
 - `CreateEntity` now uses the clean secondary-base conversion
   `static_cast<Entity *>(obj)` instead of `(char *)obj + 4`; it reaches 100%
   and produces the reference `add eax,4` conversion.
-- `f_loading.cpp` no longer type-puns strings through `dword *`: the three
-  `"none"` tests use `memcmp(s, "none", 4)`, preserving the 4-byte prefix
-  semantics of the reference's `cmp dword ptr [s], 656E6F6Eh`.
+- `f_loading.cpp` reads the three `"none"` 4-byte prefixes through the typed
+  dword view `*reinterpret_cast<const dword *>(nationName/field) ==/!=
+  0x656e6f6eUL`, preserving the reference `cmp dword ptr [reg], 656E6F6Eh`
+  4-byte prefix semantics without a C-style cast dereference.
 - `CBoarding::LoadMan` (`0x100040d0`) is now 100%: the reference try-scope
   locals (`model`, `manFile`, `field`, `index`, `nameLen`) reproduce the `/Od`
   name-hash frame slots, each model-record match branch repeats the inline
@@ -140,12 +141,16 @@ body). The target remains IN PROGRESS in `plan.md`.
   VC6 suppresses the full EH state reset (`mov [ebp-4], -1`) on that return
   path, matching the reference epilogue and raising the row from 94.02% to
   100%.
-- Style audit: no raw pointer arithmetic, no `*(type *)ptr` type-punning, no
-  `goto`, no `#pragma`, no `volatile`, no inline asm and no dummy locals remain
-  in `sd1_source/Boarding`. The only remaining `(char *)` cast is the string
-  pointer `nationName = (char *)s` in `LoadDecoration`; event null pointers
-  and log-string casts are unchanged. `mi.obj` was the old MI probe object and
-  was deleted.
+- Style audit: no raw pointer arithmetic and no C-style cast dereferences remain
+  in `sd1_source/Boarding`; the three `"none"` prefix tests use the typed
+  `*reinterpret_cast<const dword *>(...)` view matching the reference
+  `cmp dword` form, and no `#pragma`, `volatile`, inline asm or dummy locals
+  remain. `LoadDecoration` retains the reference `(char *)` string-pointer
+  conversion (`nationName = (char *)idf.FindField(rec, nationName)`); event
+  null pointers and log-string casts are unchanged. `LoadMan` retains the
+  reference shared-exit `goto send`/`send:` control flow (documented in the
+  Style-rule audit section). `mi.obj` was the old MI probe object and was
+  deleted.
 - `CBoarding::Release` now uses the reference catch shape (`catch (char *e)`
   passing `e` to `AppendTrace`, then `throw 0`) verified from the xdata catch
   descriptor (`.PAD`, flags 0, offset `-0x18`) and the typed `__TI1H` rethrow.
@@ -466,9 +471,9 @@ Current lowest rows:
   and callee-saved EDI opponent across `rand`.
 
 The remaining rows are honest VC6 source-shape/register-allocation residues,
-not missing statements, handlers, or bodies. No `goto` is used; the old
-`LoadMan` fallback labels were replaced by the structured `useOriginal`
-branch. `m_34` is the dword flag word as in the reference; `StartAction` takes
+not missing statements, handlers, or bodies. `LoadMan` preserves the reference
+shared-exit `goto send`/`send:` control flow (documented in the Style-rule
+audit section). `m_34` is the dword flag word as in the reference; `StartAction` takes
 a dword flags argument (symbol `?StartAction@...QAEEHMMK@Z` is annotated).
 
 ## Review concerns
@@ -537,3 +542,34 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 
 - Touched files: `b_actor.cpp`, `d_fighter.cpp`, `h_hud.cpp`.
 - J2 loops use `sizeof` for attack/block/parry weights, HUD faces and `m_slotBlock.m_slots`.
+
+## Style-rule audit (Boarding)
+
+- Tree state: branch `main`, HEAD `0cb92486`; style-audit edits unstaged, index untouched.
+- Scanner before (`%TEMP%\opencode\style-audit-before-m3.json`): candidate=25, likely_exempt=60, approved_exception=0 (r1 3, r3 2, r5 6, r6 14).
+- Scanner after (`%TEMP%\opencode\style-audit-after-m3.json`): candidate=6, likely_exempt=60, approved_exception=0 (r5 6, all documented exceptions).
+- Triaged: 19 fixed (r1 3, r3 2, r6 14), 6 retained exceptions.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 3 | 3 | fixed 3: `*(const dword *)nationName/field` -> typed dword view `*reinterpret_cast<const dword *>(nationName/field)` at `f_loading.cpp:199,270,274`; same reference `cmp dword ptr ..., 656E6F6Eh` (4-byte `"none"` prefix), `LoadDecoration` 100.00% | `ref/rea/ida/Boarding/asm/10003C80.asm` `0x10003db2`, `0x10003f9d`, `0x10003ffc`; `ENGINE/g05_gdi.cpp:319` / CORE / M-2 precedent; `notes/boarding.md:56-60` |
+| 2 dummy/volatile | 0 | 0 | - | - |
+| 3 cast chains | 2 | 2 | fixed: `(float)(int)(angle * 0.15915494f +/- 0.5f)` -> `TruncToFloat(angle * 0.15915494f +/- 0.5f)` using `COMMON_H/d_types.h:125`; same `__ftol`/`fild` reference sequence, `OnActorHit` 100.00% | `e_boarding.cpp:442,444`; `ref/rea/ida/Boarding/asm/10004B20.asm` |
+| 4 asm/intrinsics | 0 | 0 | - | - |
+| 5 goto | 6 | 6 | exception 6: five `goto send` at `f_loading.cpp:325,333,341,349,358` plus `send:` at `:402` in `CBoarding::LoadMan`; structured `modelMatched`/`if-else` rewrite trial dropped `LoadMan` 100.00% -> 77.10% | `ref/rea/ida/Boarding/asm/100040D0.asm` five branches `jmp loc_1000450D` to shared send/finalize; `notes/boarding.md:75-82` |
+| 6 names | 14 | 14 | fixed 14: `BoardingStrHash` header parameter `s` -> `text` (`Boarding.h:419`, matches `b_actor.cpp:26`); 12 `catch (int e)` -> `catch (int exceptionCode)` (`e_boarding.cpp:87,115,166,190,385,533,620,642`; `e_init.cpp:216`; `f_loading.cpp:144,279,410`); 1 `catch (char *e)` -> `catch (char *errorText)` (`e_boarding.cpp:500`) | all rows equal baseline; `OnActorHit`/`LoadDecoration`/`LoadMan` 100.00% |
+| 7 byte-walking | 0 | 0 | - | - |
+| 8 magic/capacity | 0 | 0 | - | - |
+
+- Retained exceptions (all documented in `docs/style-rules-audit.md` §8.19):
+  - `f_loading.cpp:325,333,341,349,358,402` reference shared-exit `goto send`/`send:` control flow in `LoadMan`; structured rewrite drops it to 77.10%.
+- New constants: none.
+- Renames: `BoardingStrHash` parameter `s` -> `text`; 12 `catch (int e)` -> `catch (int exceptionCode)`; `catch (char *e)` -> `catch (char *errorText)`; stacked rounding cast -> `TruncToFloat`; 3 C-style dword cast dereferences -> `reinterpret_cast<const dword *>` typed view.
+- Original-engine bug references: none new. GOG patches: none.
+- Cross-module checks: no Boarding header is included by an external module; only Boarding rebuilt.
+- Mandatory checks:
+  - `build.ps1 -Target Boarding`: accepted+analysis OK (`pwsh 7`).
+  - `build_debug_vc6.py --target Boarding --skip-build`: `.text 0xdbea` on both sides.
+  - reccmp --nolib: 115/115 implemented, Accuracy/Progress 99.77% (2 pre-existing open rows unchanged), all report rows equal baseline (0 matching/diff/recomp differences).
+  - datacmp: 19 variables, 0 issues; verexp: empty; reccmp-vtable: 12/12 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none new; two pre-existing open rows unchanged.

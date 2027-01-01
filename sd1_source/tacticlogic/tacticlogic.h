@@ -109,9 +109,9 @@ public:
 };
 
 void __fastcall SetResultContext(VAPI *api, dword owner);
-int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, const char *text, int flags);
-int __fastcall CreateEditControl(int id, float x, float y, float w, float h, const char *text, int flags);
-int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float h, int style);
+int __fastcall CreateButtonControl(int id, float x, float y, float width, float height, const char *text, int flags);
+int __fastcall CreateEditControl(int id, float x, float y, float width, float height, const char *text, int flags);
+int __fastcall CreateBackgroundControl(int id, float x, float y, float width, float height, int style);
 
 extern dword g_resultOwner;
 extern PLAYER g_staticShip;

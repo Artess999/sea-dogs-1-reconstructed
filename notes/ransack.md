@@ -3006,3 +3006,34 @@ verExp empty, 10/10 vtables 100%.
 - Touched files: `0_globals.cpp`, `RANSACK.h`, `RANSACK_ship.h`, `c_win.cpp`, `g_uifw.cpp`, `i_entity.cpp`, `j_ship.cpp`, `k_trans.cpp`.
 - `g_surfacePathCache` uses `UI_TRACKED_SURFACE_CAPACITY` rows and `UI_SURFACE_PATH_CAPACITY` (128) columns; the `strcpy` from `path[256]` in `RansackLoadImage` has no explicit clamp (preserved reference boundary). J2 loops use `sizeof` for item table, children, frame images, slider images and button surfaces.
 - `RansackShipExchange::m_shipDescriptions`/`m_shipNames` use `RANSACK_SHIP_CAPACITY` (64 rows, 0x200 descriptions, 0x44 names); `j_ship.cpp` reads use `RANSACK_SHIP_NAME_READ_CAPACITY` (0x40, not 0x44) and `sizeof(m_shipDescriptions[ship])` (0x200), matching TOWN shipyard semantics.
+
+## Style-rule audit (RANSACK)
+
+- Tree state: branch `main`, HEAD `0cb92486`; style-audit edits unstaged, index untouched.
+- Scanner before (`%TEMP%\opencode\style-audit-before-m3.json`): candidate=7, likely_exempt=174, approved_exception=2 (r6 5, r7 1, r8 1).
+- Scanner after (`%TEMP%\opencode\style-audit-after-m3.json`): candidate=3, likely_exempt=174, approved_exception=2 (r6 3, all documented exceptions).
+- Triaged: 4 fixed (r6 2, r7 1, r8 1), 3 retained exceptions.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 0 | 0 | - | - |
+| 2 dummy/volatile | 0 | 0 | - | - |
+| 3 cast chains | 0 | 0 | - | - |
+| 4 asm/intrinsics | 0 | 0 | - | - |
+| 5 goto | 0 | 0 | - | - |
+| 6 names | 5 | 5 | fixed 2: `UI_2D::CreateButton` local `w` -> `button`; `RansackDrawText` local `w` -> `textWidth` (declaration order `textWidth`, `centerVertically`, `hgt` preserves `/Od` slots); exception 3: write-only coordinate parse sinks `x2`/`y2`/`x1` in `RansackSyncLayoutRect` | `e_2d.cpp:37-49`; `f_font.cpp:341,358,360,363`; `b_layout.cpp:9-11`; TOWN §8.9 precedent; `ref/rea/ida/RANSACK/asm/10002980.asm`; both renamed rows 100.00% |
+| 7 byte-walking | 1 | 1 | fixed: `m_itemPrices[itemIndex * 2]` -> `m_itemPrices[itemIndex * RANSACK_ITEM_PRICE_STRIDE]` | `k_trans.cpp:190`; `RANSACK.h:15`; same immediate/layout |
+| 8 magic/capacity | 1 | 1 | fixed: new `RANSACK_ITEM_PRICE_STRIDE 2` (decimal) replaces the literal stride on the same line | `RANSACK.h:15`; `k_trans.cpp:190`; `RANSACK_ITEM_PRICE_COUNT` 63 layout unchanged |
+
+- Retained exceptions (all documented in `docs/style-rules-audit.md` §8.18):
+  - `b_layout.cpp:9-11` `x2`/`y2`/`x1` write-only coordinate sinks in `RansackSyncLayoutRect`; reference `10002980.asm` fills four live stack slots and reads only `entryId`; same class as TOWN `TWN_SyncLayoutRect` §8.9.
+- New constants: `RANSACK_ITEM_PRICE_STRIDE 2` (`RANSACK.h:15`, decimal).
+- Renames: `UI_2D::CreateButton` `w` -> `button`; `RansackDrawText` `w` -> `textWidth`.
+- Original-engine bug references: none new. GOG patches: none.
+- Cross-module checks: no RANSACK header is included by an external module; only RANSACK rebuilt (with `SD1_TC=rtm`).
+- Mandatory checks:
+  - `build.ps1 -Target RANSACK` (`SD1_TC=rtm`): accepted+analysis OK (`pwsh 7`).
+  - `build_debug_vc6.py --target RANSACK --skip-build`: `.text 0x1553a` on both sides.
+  - reccmp --nolib: 196/196 implemented, Accuracy/Progress 99.87% (pre-existing `RansackPath::ResolveApp` 83.60% and `RansackBlitBackground` 91.67% residues unchanged), all report rows equal baseline (0 matching/diff/recomp differences).
+  - datacmp: 102 variables, 0 issues; verexp: empty; reccmp-vtable: 10/10 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none new; two pre-existing open rows unchanged.

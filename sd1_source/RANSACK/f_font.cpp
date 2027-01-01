@@ -338,7 +338,7 @@ long __cdecl RansackDrawText(FONT *font, char *face, int size, int surface, int 
     int alignRight;
     int renderSurface;
     int centerHorizontally;
-    int w;
+    int textWidth;
     int centerVertically;
     int hgt;
     int alignBottom;
@@ -355,12 +355,12 @@ long __cdecl RansackDrawText(FONT *font, char *face, int size, int surface, int 
     fontId = font->GetFont(face, size);
     if (fontId >= 0)
     {
-        font->MeasureFont(fontId, chText, &w, &hgt);
+        font->MeasureFont(fontId, chText, &textWidth, &hgt);
         measuredRect.left = 0;
-        measuredRect.right = w;
+        measuredRect.right = textWidth;
         measuredRect.top = 0;
         measuredRect.bottom = hgt;
-        if (w > 0 && hgt > 0)
+        if (textWidth > 0 && hgt > 0)
         {
             renderSurface = (int)font->m_api2d->CreateSprite(&measuredRect);
             renderRect = measuredRect;

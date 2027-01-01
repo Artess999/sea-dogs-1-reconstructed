@@ -34,19 +34,19 @@ void UI_2D::SetViewport(int x, int y)
 
 CButton *UI_2D::CreateButton(int id, RECT *rect, int state, int flags, UI_NOTIFY callback, dword userData)
 {
-    CButton *w = new CButton((API2D *)m_owner);
-    if (!w)
+    CButton *button = new CButton((API2D *)m_owner);
+    if (!button)
         return 0;
-    if (!w->Setup((dword)id, rect, (dword)state, (dword)flags, (UI_NOTIFY)callback, (dword)userData))
+    if (!button->Setup((dword)id, rect, (dword)state, (dword)flags, (UI_NOTIFY)callback, (dword)userData))
     {
-        static_cast<CControl *>(w)->~CControl();
-        operator delete(w);
+        static_cast<CControl *>(button)->~CControl();
+        operator delete(button);
         return 0;
     }
-    m_widgets[m_widgetCount] = w;
+    m_widgets[m_widgetCount] = button;
     m_widgets[m_widgetCount]->m_type = 0;
     ++m_widgetCount;
-    return w;
+    return button;
 }
 
 CEdit *UI_2D::CreateTextPanel(int tag, RECT *rect, FONT *font, const char *fontName, int fontSize, int surface,

@@ -416,7 +416,7 @@ public:
     float m_totalTime;
 };
 
-int __stdcall BoardingStrHash(const char *s);
+int __stdcall BoardingStrHash(const char *text);
 void AdjustWeights(float *weights, int index, float factor);
 void ClampWeights(float *weights, float upper, float lower);
 
