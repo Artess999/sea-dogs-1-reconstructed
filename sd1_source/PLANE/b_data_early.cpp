@@ -180,8 +180,8 @@ char *IDF::GetValue(int index, const char *key)
     return 0;
 }
 
-char g_taskNames[8][32] = {"Run Away",   "Group",  "Follow",        "WayPoints",
-                           "Goto Point", "Attack", "Select Target", "Defend"};
+char g_taskNames[PLANE_TASK_COUNT][PLANE_TASK_NAME_CAPACITY] = {"Run Away",   "Group",  "Follow",        "WayPoints",
+                                                                "Goto Point", "Attack", "Select Target", "Defend"};
 
 int PLAYER::GetSlot(int index)
 {

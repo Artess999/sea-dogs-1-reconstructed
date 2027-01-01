@@ -35,9 +35,11 @@
 #define SHIP_GOODS_INDEX_COUNT 13
 #define SHIP_FIRE_RANGE_TIER_COUNT 4
 
-#define SHIP_DEF_NAME_CAPACITY 0x100
+#define SHIP_DEF_NAME_CAPACITY 256
 #define SHIP_DEF_ERROR_CAPACITY 256
 
+#define SHIP_DEF_VALUE_COUNT 6
+#define SHIP_DEF_PAYLOAD_COUNT 16
 struct MESSAGE_DATE_PAYLOAD
 {
     dword m_reserved;
@@ -106,7 +108,7 @@ struct SHIP_DEF_RECORD
     dword m_type;
     dword m_subtype;
     char m_name[SHIP_DEF_NAME_CAPACITY];
-    SHIP_DEF_VALUE m_values[6];
+    SHIP_DEF_VALUE m_values[SHIP_DEF_VALUE_COUNT];
     int m_parent;
 };
 
@@ -127,7 +129,7 @@ struct SHIP_MESH_VERTEX
 struct SHIP_MESSAGE_EXT
 {
     MESSAGE_HEAD head;
-    SHIP_DEF_VALUE payload[16];
+    SHIP_DEF_VALUE payload[SHIP_DEF_PAYLOAD_COUNT];
 };
 
 struct SHIP_ENTRY
@@ -152,7 +154,7 @@ extern char g_defErrorBuffer[SHIP_DEF_ERROR_CAPACITY];
 extern char g_defaultEnemyName[4];
 extern char g_defaultEntityName[4];
 extern char g_controlsBuffer[4];
-extern float g_avoidRangeTable[4][4];
+extern float g_avoidRangeTable[SHIP_FIRE_RANGE_TIER_COUNT][SHIP_FIRE_RANGE_TIER_COUNT];
 extern char g_pathLogic[4];
 extern char g_pathSub[4];
 extern char g_avoidRangeNeedsInit;

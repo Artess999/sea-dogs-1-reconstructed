@@ -10,7 +10,7 @@
 
 #define WS_HMENU_ROW_COUNT 32
 
-#define WS_HMENU_ROW_TEXT_CAPACITY 0x100
+#define WS_HMENU_ROW_TEXT_CAPACITY 256
 
 struct ENGINE_FONT_DATA;
 
@@ -47,7 +47,7 @@ public:
     ENGINE_FONT_DATA *m_widget;
     long m_count;
     long m_current;
-    WS_ROW m_rows[32];
+    WS_ROW m_rows[WS_HMENU_ROW_COUNT];
     float m_top;
     float m_height;
     char m_pad2[0x14];

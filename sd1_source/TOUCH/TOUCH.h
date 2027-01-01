@@ -7,6 +7,7 @@
 #include "vapi.h"
 #include "service.h"
 
+#define TOUCH_ITEM_COUNT 256
 class TOUCH : public Entity
 {
 public:
@@ -21,7 +22,7 @@ public:
 private:
     dword m_id;
     char m_pad0[0x7C];
-    dword m_items[256];
+    dword m_items[TOUCH_ITEM_COUNT];
     long m_count;
     VAPI *m_api;
     SERVICE *m_service;

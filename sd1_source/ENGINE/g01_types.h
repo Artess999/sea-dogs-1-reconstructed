@@ -14,7 +14,7 @@
 #include "g03_sound.h"
 #include "g09_layer.h"
 
-#define ENGINE_TYPED_BUFFER_CAPACITY 0x40
+#define ENGINE_TYPED_BUFFER_CAPACITY 64
 
 typedef void *(__fastcall *ENGINE_CTOR_FN)(void *);
 void __stdcall VectorConstruct(void *base, dword stride, int elementCount, ENGINE_CTOR_FN ctor);

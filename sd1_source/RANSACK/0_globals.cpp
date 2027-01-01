@@ -10,7 +10,7 @@ API2D *g_api2d = 0;
 SOUND_API *g_soundApi = 0;
 API2D *g_renderer = 0;
 
-char RansackButtonSuffixes[4][20] = {"-nor", "-hi", "-down", "-dis"};
+char RansackButtonSuffixes[UI_BUTTON_SUFFIX_COUNT][UI_BUTTON_SUFFIX_CAPACITY] = {"-nor", "-hi", "-down", "-dis"};
 int g_requestedScreen = -1;
 int g_ownShipIndex = -1;
 int g_targetShipIndex = -1;
@@ -28,14 +28,14 @@ dword g_whiteImage = 0;
 WORLD_DATA *g_worldData = 0;
 
 int g_activeScreen = 0;
-dword g_frameImages[32][8] = {0};
+dword g_frameImages[RANSACK_FRAME_IMAGE_COUNT][RANSACK_FRAME_IMAGE_COLUMN_COUNT] = {0};
 float g_uiScaleX = 0.0f;
 float g_uiScaleY = 0.0f;
-dword g_decorImages[10][8] = {0};
+dword g_decorImages[RANSACK_DECOR_IMAGE_COUNT][RANSACK_DECOR_IMAGE_COLUMN_COUNT] = {0};
 int g_mainSurface = 0;
-dword g_sliderImages[3] = {0};
+dword g_sliderImages[UI_SLIDER_IMAGE_COUNT] = {0};
 dword g_unk_1BE44 = 0;
-dword g_typeImages[256][8];
+dword g_typeImages[RANSACK_TYPE_IMAGE_COUNT][RANSACK_FRAME_IMAGE_COLUMN_COUNT];
 dword g_decorImageUp = 0;
 dword g_decorImageDown = 0;
 dword g_decorImageVLine = 0;
@@ -49,7 +49,7 @@ dword g_scrollDownNormal = 0;
 dword g_scrollDownHot = 0;
 dword g_scrollDownDown = 0;
 ENGINE_CONFIG *g_gameInfo = 0;
-UI_WINDOW_BASE *g_screenWindows[32];
+UI_WINDOW_BASE *g_screenWindows[RANSACK_SCREEN_WINDOW_COUNT];
 
 dword g_screenSwitchPending = 0;
 dword g_lastFrameDelta = 0;

@@ -7,8 +7,8 @@
 #include "s_chest.h"
 #include "ui_2d.h"
 
-int g_chestGoodsWeight[128];
-int g_chestGoodsType[128];
+int g_chestGoodsWeight[STATUS_CHEST_GOODS_TYPE_COUNT];
+int g_chestGoodsType[STATUS_CHEST_GOODS_TYPE_COUNT];
 char g_chestEmptyText[4];
 char g_chestTexturePrefix[4];
 

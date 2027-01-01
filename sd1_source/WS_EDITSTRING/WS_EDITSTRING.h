@@ -7,7 +7,7 @@
 #include "vapi.h"
 #include "service.h"
 
-#define WS_EDITSTRING_TEXT_CAPACITY 0x1000
+#define WS_EDITSTRING_TEXT_CAPACITY 4096
 
 class PLAYER;
 

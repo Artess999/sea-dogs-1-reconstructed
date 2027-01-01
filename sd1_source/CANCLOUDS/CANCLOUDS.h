@@ -54,7 +54,7 @@ public:
     float unk_A4;
     long m_lifetimeBudget;
     float m_spawnAccumulator;
-    CANCLOUDS_PARTICLE m_particle[20];
+    CANCLOUDS_PARTICLE m_particle[CANCLOUDS_PARTICLE_COUNT];
     VAPI *m_api;
     SERVICE *m_renderer;
     COORDINATOR *m_node;

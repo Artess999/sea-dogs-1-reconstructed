@@ -8,8 +8,9 @@
 #include "service.h"
 #include "vapi.h"
 
-#define DIALOG_EDITOR_TEXT_CAPACITY 0x104
+#define DIALOG_EDITOR_TEXT_CAPACITY 260
 
+#define DIALOG_EDITOR_RECT_COUNT 5
 class DIALOG_EDITOR : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
@@ -44,7 +45,7 @@ public:
     long unk_5DC;
     long unk_5E0;
     long unk_5E4;
-    RECT_F m_rect[5];
+    RECT_F m_rect[DIALOG_EDITOR_RECT_COUNT];
     long unk_638;
     long m_rebuild;
 };

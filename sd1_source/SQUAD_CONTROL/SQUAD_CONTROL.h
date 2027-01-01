@@ -27,11 +27,12 @@
 #define SQC_ICON_BAR_COUNT 3
 #define SQC_RENDER_STATE_COUNT 4
 
-#define SQUAD_CONTROL_FORMAT_CAPACITY 0x100
-#define SQUAD_CONTROL_TEXT_CAPACITY 0x20
-#define SQUAD_CONTROL_CLASS_CAPACITY 0x20
-#define SQUAD_CONTROL_MESSAGE_CAPACITY 0x104
+#define SQUAD_CONTROL_FORMAT_CAPACITY 256
+#define SQUAD_CONTROL_TEXT_CAPACITY 32
+#define SQUAD_CONTROL_CLASS_CAPACITY 32
+#define SQUAD_CONTROL_MESSAGE_CAPACITY 260
 
+#define SQUAD_ICON_FACE_COUNT 12
 enum SQUAD_COMMAND
 {
     SQUAD_COMMAND_SEA_MAP = 0,
@@ -53,7 +54,7 @@ enum SQUAD_ACTION
 
 enum SQUAD_CAPACITY
 {
-    SQUAD_TEXT_CAPACITY = 0x80
+    SQUAD_TEXT_CAPACITY = 128
 };
 
 struct SQC_ICON_BAR
@@ -106,7 +107,7 @@ public:
     void Draw();
 
     SERVICE *m_service;
-    TEXTURED_FACE m_faces[6];
+    TEXTURED_FACE m_faces[TEXTURED_QUAD_FACE_COUNT];
     long m_texture;
     RECT m_rect;
     RECT m_texRect;
@@ -129,14 +130,14 @@ public:
     dword m_flashOn;
     dword m_healthChecks;
     dword m_flashTimer;
-    TEXTURED_FACE m_faces[12];
+    TEXTURED_FACE m_faces[SQUAD_ICON_FACE_COUNT];
     long m_texNormal;
     long m_texDisabled;
     RECT m_rect;
     RECT m_texRect;
     RECT m_srcRect;
     PLAYER *m_owner;
-    SQC_ICON_BAR m_bars[3];
+    SQC_ICON_BAR m_bars[SQC_ICON_BAR_COUNT];
     dword m_state;
 };
 
@@ -277,13 +278,13 @@ public:
     SERVICE *m_renderService;
     SOUND_API *m_soundService;
     int m_shipCount;
-    SQC_ENTRY m_entries[256];
+    SQC_ENTRY m_entries[SQC_ENTRY_CAPACITY];
     int m_uiMode;
     int m_rebuildList;
     int unk_658A0;
     SQC_SHIP_INFO m_shipInfo;
-    SQC_ACTION_ICON m_actionIcons[4];
-    SQC_ACTION_ICON m_commandIcons[5];
+    SQC_ACTION_ICON m_actionIcons[SQUAD_ACTION_COUNT];
+    SQC_ACTION_ICON m_commandIcons[SQUAD_COMMAND_COUNT];
     SQC_COMMAND m_command;
     SQC_QUAD m_quadTime;
     SQC_QUAD m_quadInfo;
@@ -304,10 +305,10 @@ extern char g_actionText[SQUAD_ACTION_COUNT][SQUAD_TEXT_CAPACITY];
 extern char g_commandText[SQUAD_COMMAND_COUNT][SQUAD_TEXT_CAPACITY];
 extern char g_pathPrefix[4];
 extern char g_pathSuffix[0x10];
-extern char *g_monthNames[12];
-extern char *g_actionNames[4];
-extern char *g_commandNames[5];
-extern char *g_glassNames[3];
+extern char *g_monthNames[GAME_MONTH_COUNT];
+extern char *g_actionNames[SQUAD_ACTION_COUNT];
+extern char *g_commandNames[SQUAD_COMMAND_COUNT];
+extern char *g_glassNames[SQUAD_GLASS_COUNT];
 
 const char *__fastcall SQC_FindChar(const char *text, const char *substring);
 const char *__fastcall SQC_SkipToChar(const char *text, char *out, const char *stop);

@@ -285,7 +285,7 @@ long SHIP::Execute(dword delta)
 struct SHIP_ITEM_QUERY
 {
     int m_goodsIndex;
-    float m_defaults[4];
+    float m_defaults[SHIP_FIRE_RANGE_TIER_COUNT];
 };
 
 static inline float ShipVecLength(const CVECTOR &vec)
@@ -719,7 +719,7 @@ void SHIP::Sink(PLAYER *player)
     m_sinkSoundHandle = m_soundService->PlaySoundByName("ship_sink", (dword)&m_state.m_pos, 1);
     m_soundService->PlaySoundByName("say_ship_sink", 0, 0);
 
-    int goodsIdx[13] = {0, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18};
+    int goodsIdx[SHIP_GOODS_INDEX_COUNT] = {0, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18};
     int keptGoods = 0;
 
     for (int goodsListIndex = 0; goodsListIndex < (int)(SHIP_GOODS_INDEX_COUNT); ++goodsListIndex)

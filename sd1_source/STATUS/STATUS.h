@@ -24,6 +24,13 @@
 #include <string.h>
 #include <windows.h>
 
+#define STATUS_UI_WIDGET_CAPACITY 16
+#define STATUS_LOG_BUTTON_COUNT 16
+#define STATUS_TYPE_IMAGE_ROW_COUNT 8
+#define STATUS_TYPE_IMAGE_COLUMN_COUNT 8
+#define STATUS_SCROLL_BUTTON_IMAGE_COUNT 5
+#define STATUS_PARTY_CAPACITY 8
+#define STATUS_SCREEN_COUNT 5
 class SOUND_API;
 class WORLD_DATA;
 class CControl;
@@ -46,19 +53,20 @@ class STATUS;
 
 #define STATUS_TITLE_COUNT 64
 #define STATUS_LOG_LABEL_COUNT 4
+#define STATUS_LOG_LINE_CAPACITY 16385
 #define STATUS_ITEM_SURFACE_COUNT 4
 #define STATUS_SCROLL_BUTTON_COUNT 2
 
 #define STATUS_MARQUE_COUNT NATION_COUNT
-#define STATUS_TEXT_CAPACITY 0x100
-#define STATUS_TEXTURE_PATH_CAPACITY 0x1000
-#define STATUS_LANGUAGE_NAME_CAPACITY 0x100
-#define STATUS_TAVERN_NAME_CAPACITY 0x44
-#define STATUS_ITEM_TEXT_CAPACITY 0x80
-#define STATUS_ITEM_ALT_TEXT_CAPACITY 0x80
-#define STATUS_ITEM_FONT_CAPACITY 0x80
-#define STATUS_LABEL_TEXT_CAPACITY 0x100
-#define STATUS_LABEL_FONT_CAPACITY 0x40
+#define STATUS_TEXT_CAPACITY 256
+#define STATUS_TEXTURE_PATH_CAPACITY 4096
+#define STATUS_LANGUAGE_NAME_CAPACITY 256
+#define STATUS_TAVERN_NAME_CAPACITY 68
+#define STATUS_ITEM_TEXT_CAPACITY 128
+#define STATUS_ITEM_ALT_TEXT_CAPACITY 128
+#define STATUS_ITEM_FONT_CAPACITY 128
+#define STATUS_LABEL_TEXT_CAPACITY 256
+#define STATUS_LABEL_FONT_CAPACITY 64
 
 class CScroll : public CControl
 {
@@ -84,7 +92,7 @@ public:
     int m_thumbSize;
     int m_thumbPos;
     int m_pageSize;
-    CControl *m_buttons[2];
+    CControl *m_buttons[STATUS_SCROLL_BUTTON_COUNT];
     int m_drawMode;
     int unk_1A8;
     int unk_1AC;
@@ -122,7 +130,7 @@ struct STATUS_ITEM_DESC
     int unk_188;
     int unk_18C;
     int m_type;
-    int m_surfaces[4];
+    int m_surfaces[STATUS_ITEM_SURFACE_COUNT];
     int unk_1A4[10];
     CControl *m_control;
 };
@@ -156,7 +164,7 @@ public:
     void BringToFront(int index);
     dword Dispatch(dword iMsg, dword wParam, dword lParam);
 
-    UI_PANEL *m_widgets[16];
+    UI_PANEL *m_widgets[STATUS_UI_WIDGET_CAPACITY];
     int m_modal;
     int m_count;
     int m_hover;
@@ -183,16 +191,16 @@ public:
     static void __fastcall EditHelpCallback(CEdit *e, char *Temp);
 
     char m_marqueText[STATUS_MARQUE_COUNT][STATUS_TEXT_CAPACITY];
-    STATUS_LABEL_DESC m_labels[4];
-    STATUS_ITEM_DESC m_buttons[16];
-    STATUS_ITEM_DESC m_titles[64];
+    STATUS_LABEL_DESC m_labels[STATUS_LOG_LABEL_COUNT];
+    STATUS_ITEM_DESC m_buttons[STATUS_LOG_BUTTON_COUNT];
+    STATUS_ITEM_DESC m_titles[STATUS_TITLE_COUNT];
     STATUS_ITEM_DESC m_itemDesc;
     char *m_questText;
-    RECT m_nationRects[5];
+    RECT m_nationRects[NATION_COUNT];
     byte pad_9E54[0x40];
     CEdit *m_editPage1;
     CEdit *m_editPage2;
-    char *m_lines[16385];
+    char *m_lines[STATUS_LOG_LINE_CAPACITY];
     int m_lineCount;
     int m_firstLine;
     int m_currentQuest;
@@ -238,21 +246,21 @@ extern float g_scaleYBase;
 extern int g_fontScale;
 extern int *g_playerCrewPtr;
 extern int *g_playerRankNumPtr;
-extern int g_typeImages[8][8];
+extern int g_typeImages[STATUS_TYPE_IMAGE_ROW_COUNT][STATUS_TYPE_IMAGE_COLUMN_COUNT];
 extern int g_scrollThumbTopImage;
 extern int g_scrollThumbMiddleImage;
 extern int g_scrollThumbBottomImage;
-extern int g_scrollButtonImages[2][5];
+extern int g_scrollButtonImages[STATUS_SCROLL_BUTTON_COUNT][STATUS_SCROLL_BUTTON_IMAGE_COUNT];
 extern char g_logbookEmptyText[4];
 extern char g_logbookNoPageText[4];
 extern int *g_playerGoldPtr;
 extern STATUS_TAVERN_INFO *g_tavernInfo;
-extern PLAYER *g_party[8];
+extern PLAYER *g_party[STATUS_PARTY_CAPACITY];
 extern PLAYER *g_partyPlayer;
 extern int g_partyShipIndex;
 extern int g_partyCount;
 extern int g_partyIndex;
-extern UI_PANEL *g_screens[5];
+extern UI_PANEL *g_screens[STATUS_SCREEN_COUNT];
 extern int g_prevScreen;
 extern int g_screenChanged;
 extern int g_screenFlag;
@@ -287,7 +295,7 @@ extern float g_cursorOffsetScale;
 extern float g_scrollThumbPadding;
 extern float g_screenRoundingBias;
 
-extern char g_stateSuffixes[4][20];
+extern char g_stateSuffixes[UI_BUTTON_SUFFIX_COUNT][UI_BUTTON_SUFFIX_CAPACITY];
 extern char g_defaultStrings[12];
 extern char g_emptyLanguage[8];
 extern word g_texturePrefixA;

@@ -3,6 +3,7 @@
 
 #include "d_types.h"
 
+#define UI_MANAGER_WIDGET_CAPACITY 16
 class UI_WINDOW_BASE;
 
 class UI_MANAGER
@@ -18,7 +19,7 @@ public:
     void BringToFront(int index);
     int Dispatch(int event, int wParam, int lParam);
 
-    UI_WINDOW_BASE *m_widgets[16];
+    UI_WINDOW_BASE *m_widgets[UI_MANAGER_WIDGET_CAPACITY];
     dword m_redrawAll;
     int m_count;
     int m_active;

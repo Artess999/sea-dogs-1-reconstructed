@@ -21,7 +21,7 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
     int cellRowY;
     int colCell;
     POINT pointValue;
-    int mapCells[9];
+    int mapCells[MAP_CELL_CHUNK_COUNT];
     int inner;
     int loopIdx;
     char format[512];

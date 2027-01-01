@@ -21,7 +21,7 @@ public:
     void Draw();
 
     SERVICE *m_owner;
-    TEXTURED_FACE m_face[6];
+    TEXTURED_FACE m_face[TEXTURED_QUAD_FACE_COUNT];
     long m_handle;
     RECT m_destRect;
     RECT m_textureRect;

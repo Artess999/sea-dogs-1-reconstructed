@@ -13,8 +13,8 @@ struct ENGINE_FONT_DATA;
 
 enum
 {
-    WS_LIST_ROW_CAPACITY = 0x800,
-    WS_LIST_ITEM_TEXT_CAPACITY = 0x40
+    WS_LIST_ROW_CAPACITY = 2048,
+    WS_LIST_ITEM_TEXT_CAPACITY = 64
 };
 
 class WS_LIST : public Entity
@@ -45,8 +45,8 @@ public:
     SERVICE *m_service;
     long m_texGray;
     long m_selected;
-    TEXTURED_FACE m_faceNormal[6];
-    TEXTURED_FACE m_faceSelected[6];
+    TEXTURED_FACE m_faceNormal[TEXTURED_QUAD_FACE_COUNT];
+    TEXTURED_FACE m_faceSelected[TEXTURED_QUAD_FACE_COUNT];
     long m_font;
     long m_fontDim;
     long m_count;
@@ -70,8 +70,8 @@ public:
     long m_texArrowDn;
     RECT_F m_upRect;
     RECT_F m_downRect;
-    TEXTURED_FACE m_arrowUpFace[6];
-    TEXTURED_FACE m_arrowDnFace[6];
+    TEXTURED_FACE m_arrowUpFace[TEXTURED_QUAD_FACE_COUNT];
+    TEXTURED_FACE m_arrowDnFace[TEXTURED_QUAD_FACE_COUNT];
     long m_scrollUpPressed;
     long m_scrollDnPressed;
     long m_repeatCounter;

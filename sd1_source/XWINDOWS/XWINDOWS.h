@@ -13,10 +13,10 @@ struct ENGINE_FONT_DATA;
 
 enum XWINDOWS_CAPACITY
 {
-    XWINDOWS_ROW_CAPACITY = 0x100,
-    XWINDOWS_ITEM_TEXT_CAPACITY = 0x40,
-    XWINDOWS_MAP_CELL_CAPACITY = 0x100,
-    XWINDOWS_ITEM_CAPACITY = 0x100
+    XWINDOWS_ROW_CAPACITY = 256,
+    XWINDOWS_ITEM_TEXT_CAPACITY = 64,
+    XWINDOWS_MAP_CELL_CAPACITY = 256,
+    XWINDOWS_ITEM_CAPACITY = 256
 };
 
 #define WS_BACKGROUND_HAS_CTOR
@@ -52,8 +52,8 @@ public:
     SERVICE *m_service;
     long m_texGray;
     long m_selected;
-    TEXTURED_FACE m_faceNormal[6];
-    TEXTURED_FACE m_faceSelected[6];
+    TEXTURED_FACE m_faceNormal[TEXTURED_QUAD_FACE_COUNT];
+    TEXTURED_FACE m_faceSelected[TEXTURED_QUAD_FACE_COUNT];
     long m_font;
     long m_fontDim;
     long m_count;
@@ -75,8 +75,8 @@ public:
     long m_texArrowDn;
     RECT_F m_upRect;
     RECT_F m_downRect;
-    TEXTURED_FACE m_arrowUpFace[6];
-    TEXTURED_FACE m_arrowDnFace[6];
+    TEXTURED_FACE m_arrowUpFace[TEXTURED_QUAD_FACE_COUNT];
+    TEXTURED_FACE m_arrowDnFace[TEXTURED_QUAD_FACE_COUNT];
     long m_scrollUpPressed;
     long m_scrollDnPressed;
     long m_repeatCounter;

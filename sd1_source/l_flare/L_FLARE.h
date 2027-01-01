@@ -38,7 +38,7 @@ public:
     virtual long ProcessMessage(LPBYTE pData);
     void DrawQuad(long x, long y, long size, dword color, dword texture);
 
-    long m_tex[4];
+    long m_tex[LFLARE_TEXTURE_COUNT];
     CVECTOR m_sun;
     dword m_sunValid;
     float m_baseAlpha;
@@ -51,7 +51,7 @@ public:
     float unk_1AC;
     dword m_visible;
     ENGINE_CAMERA_RECORD *m_view;
-    LFLARE_RECORD m_records[17];
+    LFLARE_RECORD m_records[LFLARE_RECORD_COUNT];
     VAPI *m_api;
     SERVICE *m_renderer;
 };

@@ -159,8 +159,8 @@ const char *IDF::FindField(int record, const char *fieldName)
     return 0;
 }
 
-static char *g_monthNames[12] = {"January", "February", "March",     "April",   "May",      "June",
-                                 "July",    "August",   "September", "October", "November", "December"};
+static char *g_monthNames[GAME_MONTH_COUNT] = {"January", "February", "March",     "April",   "May",      "June",
+                                               "July",    "August",   "September", "October", "November", "December"};
 
 void FormatFantomsDate(char *buffer, int month, int day, int year, int timeValue)
 {

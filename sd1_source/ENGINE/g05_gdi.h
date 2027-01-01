@@ -18,7 +18,7 @@
 #define ENGINE_FONT_PAGE_TEXTURE_COUNT 4
 
 #define ENGINE_TEXT_FORMAT_BUFFER_CAPACITY 256
-#define ENGINE_FONT_FACE_KEY_CAPACITY 0x100
+#define ENGINE_FONT_FACE_KEY_CAPACITY 256
 
 struct ENGINE_SPRITE_INSTANCE
 {
@@ -70,8 +70,8 @@ public:
     void ReleaseRef();
 
     IDirect3DDevice3 *m_device;
-    int m_textureHandle[4];
-    int m_textureBuffer[4];
+    int m_textureHandle[ENGINE_FONT_PAGE_TEXTURE_COUNT];
+    int m_textureBuffer[ENGINE_FONT_PAGE_TEXTURE_COUNT];
     dword m_unk_24;
     int m_clipEnabled;
     RECT m_clipRect;
@@ -80,10 +80,10 @@ public:
     dword m_color;
     int m_refCount;
     int m_fontHeight;
-    ENGINE_GDIFONT_GLYPH m_glyphs[256];
+    ENGINE_GDIFONT_GLYPH m_glyphs[ENGINE_FONT_GLYPH_COUNT];
     int m_atlasWidth;
     int m_atlasHeight;
-    ENGINE_GDRAW_VERTEX m_vertices[6];
+    ENGINE_GDRAW_VERTEX m_vertices[ENGINE_FONT_VERTEX_COUNT];
     RECT m_glyphRectTemp;
     byte m_unk_2928[0x20];
     char m_faceKey[ENGINE_FONT_FACE_KEY_CAPACITY];

@@ -19,6 +19,7 @@
 #define FOUNTAIN_TEXGROUP_COUNT 3
 #define FOUNTAIN_TRIANGLE_COUNT 16
 
+#define FOUNTAIN_NAME_COUNT 4
 enum FOUNTAIN_CAPACITY
 {
     FOUNTAIN_INITIAL_PARTICLES = 64,
@@ -72,8 +73,8 @@ struct FOUNTAIN_TEXGROUP
     char variantCount;
     char pad_01[3];
     int frames;
-    char *names[4];
-    long handles[4];
+    char *names[FOUNTAIN_NAME_COUNT];
+    long handles[FOUNTAIN_NAME_COUNT];
 };
 
 class FOUNTAIN_MESH
@@ -94,9 +95,9 @@ public:
     int m_triCount;
     dword unk_14;
     dword unk_18;
-    FOUNTAIN_TRI m_tri[16];
-    FOUNTAIN_VERTEX m_template[25];
-    FOUNTAIN_VERTEX m_work[25];
+    FOUNTAIN_TRI m_tri[FOUNTAIN_TRIANGLE_COUNT];
+    FOUNTAIN_VERTEX m_template[FOUNTAIN_TEMPLATE_VERTEX_COUNT];
+    FOUNTAIN_VERTEX m_work[FOUNTAIN_TEMPLATE_VERTEX_COUNT];
 };
 
 class FOUNTAIN : public Entity, public ENTITY_BASE_FIELDS
@@ -133,7 +134,7 @@ public:
     float m_matrix[16];
 };
 
-extern FOUNTAIN_TEXGROUP g_tex1[3];
-extern FOUNTAIN_TEXGROUP g_tex2[3];
+extern FOUNTAIN_TEXGROUP g_tex1[FOUNTAIN_TEXGROUP_COUNT];
+extern FOUNTAIN_TEXGROUP g_tex2[FOUNTAIN_TEXGROUP_COUNT];
 
 #endif

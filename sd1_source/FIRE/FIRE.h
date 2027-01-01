@@ -31,7 +31,7 @@ public:
     char pad_158[0x10];
     long m_timer;
     float m_spawnFraction;
-    FIRE_PARTICLE m_particles[50];
+    FIRE_PARTICLE m_particles[FIRE_PARTICLE_COUNT];
     VAPI *m_api;
     SERVICE *m_service;
 };

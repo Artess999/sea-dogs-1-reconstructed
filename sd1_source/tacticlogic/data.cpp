@@ -2,14 +2,15 @@
 
 dword g_resultOwner = -1;
 
-char *g_months[12] = {"January", "February", "March",     "April",   "May",      "June",
-                      "July",    "August",   "September", "October", "November", "December"};
+char *g_months[GAME_MONTH_COUNT] = {"January", "February", "March",     "April",   "May",      "June",
+                                    "July",    "August",   "September", "October", "November", "December"};
 
 int unk_0B214 = 1;
 long g_fortCannonId = -1;
 
-char *g_idfPaths[5] = {"resource\\worlds\\ships.idf", "resource\\worlds\\ship_names.idf", "resource\\worlds\\goods.idf",
-                       "resource\\worlds\\items.idf", "resource\\worlds\\nations.idf"};
+char *g_idfPaths[TACTICLOGIC_IDF_PATH_COUNT] = {"resource\\worlds\\ships.idf", "resource\\worlds\\ship_names.idf",
+                                                "resource\\worlds\\goods.idf", "resource\\worlds\\items.idf",
+                                                "resource\\worlds\\nations.idf"};
 
 VAPI *g_widgetApi;
 VAPI *g_api;
@@ -18,7 +19,7 @@ PLAYER g_staticShip;
 char g_goods[PLAYER_GOODS_CAPACITY][PLAYER_GOODS_NAME_CAPACITY];
 char g_items[PLAYER_GOODS_CAPACITY][PLAYER_GOODS_NAME_CAPACITY];
 PLAYER *g_allShips[TACTIC_SHIP_COUNT];
-char g_buffer[0x100];
+char g_buffer[TACTICLOGIC_UI_TEXT_CAPACITY];
 VAPI *g_toolsApi;
 byte g_padEE64[8];
 dword g_resultShown;

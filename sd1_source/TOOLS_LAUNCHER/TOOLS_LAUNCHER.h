@@ -11,6 +11,7 @@
 
 #define LAUNCHER_SCREEN_COUNT 2
 
+#define LAUNCHER_HANDLE_COUNT 6
 struct LAUNCHER_SCREEN
 {
     long index;
@@ -30,11 +31,11 @@ public:
     void *Load(char *name);
 
     VAPI *m_api;
-    LAUNCHER_SCREEN m_screen[2];
+    LAUNCHER_SCREEN m_screen[LAUNCHER_SCREEN_COUNT];
     dword unk_98;
     long m_page;
     void *m_menu;
-    void *m_handles[6];
+    void *m_handles[LAUNCHER_HANDLE_COUNT];
 };
 
 #endif

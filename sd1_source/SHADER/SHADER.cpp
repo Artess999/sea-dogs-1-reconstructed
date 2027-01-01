@@ -6,7 +6,7 @@
 
 #define SHADER_FACE_COUNT 5
 
-static TEXTURED_FACE g_face[5] = {{0}};
+static TEXTURED_FACE g_face[SHADER_FACE_COUNT] = {{0}};
 static dword g_gap[2] = {0, 0};
 static char g_interface[0xE4] = {0};
 static dword g_texture = 0;

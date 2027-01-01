@@ -4,13 +4,17 @@
 #include "RANSACK.h"
 #include "RANSACK_win.h"
 
-#define RANSACK_STAT_TEXT_CAPACITY 0x100
-#define RANSACK_STAT_FONT_CAPACITY 0x40
-#define RANSACK_TITLE_TEXT_CAPACITY 0x100
-#define RANSACK_TITLE_FONT_CAPACITY 0x80
-#define RANSACK_SHIP_TEXT_CAPACITY 0x100
-#define RANSACK_ACTION_FORMAT_CAPACITY 0x300
+#define RANSACK_STAT_TEXT_CAPACITY 256
+#define RANSACK_STAT_FONT_CAPACITY 64
+#define RANSACK_TITLE_TEXT_CAPACITY 256
+#define RANSACK_TITLE_FONT_CAPACITY 128
+#define RANSACK_SHIP_TEXT_CAPACITY 256
+#define RANSACK_ACTION_FORMAT_CAPACITY 768
 
+#define RANSACK_SHIP_TITLE_COUNT 64
+#define RANSACK_SHIP_BUTTON_COUNT 9
+#define RANSACK_SHIP_PAIR_COUNT 2
+#define RANSACK_SHIP_STAT_COUNT 21
 struct RANSACK_NOTIFY_EVENT
 {
     dword id;
@@ -47,9 +51,9 @@ struct RANSACK_TITLE_DESC
 enum RANSACK_SHIP_CAPACITY
 {
     RANSACK_SHIP_LIST_CAPACITY = 64,
-    RANSACK_SHIP_DESCRIPTION_CAPACITY = 0x200,
-    RANSACK_SHIP_NAME_CAPACITY = 0x44,
-    RANSACK_SHIP_NAME_READ_CAPACITY = 0x40
+    RANSACK_SHIP_DESCRIPTION_CAPACITY = 512,
+    RANSACK_SHIP_NAME_CAPACITY = 68,
+    RANSACK_SHIP_NAME_READ_CAPACITY = 64
 };
 
 class RansackShipExchange : public UI_WINDOW_BASE
@@ -74,8 +78,8 @@ public:
     char m_goldText[RANSACK_SHIP_TEXT_CAPACITY];
     char m_getShipButtonText[RANSACK_SHIP_TEXT_CAPACITY];
     char m_shipDescriptions[RANSACK_SHIP_LIST_CAPACITY][RANSACK_SHIP_DESCRIPTION_CAPACITY];
-    UI_DIALOG_SLOT m_buttonSlots[9];
-    RANSACK_TITLE_DESC m_titleDescs[64];
+    UI_DIALOG_SLOT m_buttonSlots[RANSACK_SHIP_BUTTON_COUNT];
+    RANSACK_TITLE_DESC m_titleDescs[RANSACK_SHIP_TITLE_COUNT];
     char m_shipNames[RANSACK_SHIP_LIST_CAPACITY][RANSACK_SHIP_NAME_CAPACITY];
     byte unk_117B4[0x58];
     CEdit *m_editHelp;
@@ -83,20 +87,20 @@ public:
     byte unk_11814[4];
     CEdit *m_editChar;
     byte unk_1181C[0x24];
-    CEdit *m_editHullPercent[2];
-    CEdit *m_editRigPercent[2];
-    CEdit *m_editHullHP[2];
-    CEdit *m_editRigHP[2];
-    CEdit *m_editHullRepair[2];
-    CEdit *m_editRigRepair[2];
+    CEdit *m_editHullPercent[RANSACK_SHIP_PAIR_COUNT];
+    CEdit *m_editRigPercent[RANSACK_SHIP_PAIR_COUNT];
+    CEdit *m_editHullHP[RANSACK_SHIP_PAIR_COUNT];
+    CEdit *m_editRigHP[RANSACK_SHIP_PAIR_COUNT];
+    CEdit *m_editHullRepair[RANSACK_SHIP_PAIR_COUNT];
+    CEdit *m_editRigRepair[RANSACK_SHIP_PAIR_COUNT];
     byte unk_11870[0x10];
-    CEdit *m_editHullUpgrade[2];
+    CEdit *m_editHullUpgrade[RANSACK_SHIP_PAIR_COUNT];
     CEdit *m_editCenterSName;
     CEdit *m_editCenterSType;
     byte unk_11890[0x0C];
     int m_shipCountPlus3;
     byte unk_118A0[4];
-    RANSACK_STAT_TEXT m_statTexts[21];
+    RANSACK_STAT_TEXT m_statTexts[RANSACK_SHIP_STAT_COUNT];
     char m_hullRepair0Text[RANSACK_SHIP_TEXT_CAPACITY];
     char m_hullRepair1Text[RANSACK_SHIP_TEXT_CAPACITY];
     char m_rigRepair0Text[RANSACK_SHIP_TEXT_CAPACITY];

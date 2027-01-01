@@ -26,15 +26,15 @@
 
 #define TACTIC_SHIP_COUNT_PER_SIDE 8
 #define TACTIC_SHIP_COUNT 16
-#define TACTIC_SHIP_NAME_CAPACITY 0x40
-#define TACTIC_SAVE_SHIP_NAME_CAPACITY 0x100
+#define TACTIC_SHIP_NAME_CAPACITY 64
+#define TACTIC_SAVE_SHIP_NAME_CAPACITY 256
 #define TACTIC_FORT_COUNT 64
 #define TACTIC_NATION_CAPACITY 16
-#define TACTIC_NATION_NAME_CAPACITY 0x40
-#define TACTIC_SAVE_ISLAND_CLASS_CAPACITY 0x100
-#define TACTIC_FORT_NAME_CAPACITY 0x40
-#define TACTIC_FORT_CLASS_NAME_CAPACITY 0x40
-#define TACTIC_SELECTED_NAME_CAPACITY 0x100
+#define TACTIC_NATION_NAME_CAPACITY 64
+#define TACTIC_SAVE_ISLAND_CLASS_CAPACITY 256
+#define TACTIC_FORT_NAME_CAPACITY 64
+#define TACTIC_FORT_CLASS_NAME_CAPACITY 64
+#define TACTIC_SELECTED_NAME_CAPACITY 256
 
 struct TACTIC_FORT
 {
@@ -91,9 +91,9 @@ public:
 
     VAPI *m_api;
     SERVICE *m_service;
-    TEXTURED_FACE m_sectors[192];
-    TEXTURED_FACE m_extraFaces[192];
-    TEXTURED_FACE m_screen[192];
+    TEXTURED_FACE m_sectors[TACTIC_SECTOR_FACE_COUNT];
+    TEXTURED_FACE m_extraFaces[TACTIC_SECTOR_FACE_COUNT];
+    TEXTURED_FACE m_screen[TACTIC_SECTOR_FACE_COUNT];
     TACTIC_SAVE_BLOCK m_save;
     char m_ourShipNames[TACTIC_SHIP_COUNT_PER_SIDE][TACTIC_SAVE_SHIP_NAME_CAPACITY];
     char m_enemyShipNames[TACTIC_SHIP_COUNT_PER_SIDE][TACTIC_SAVE_SHIP_NAME_CAPACITY];
@@ -188,13 +188,13 @@ extern char g_emptyText6[4];
 
 extern int g_compassTexture;
 extern float g_mapScale;
-extern int g_formation2[6][2];
-extern int g_formation3[6][3];
-extern int g_formation4[6][4];
-extern int g_formation5[6][5];
-extern int g_formation6[6][6];
-extern int g_formation7[6][7];
-extern int g_formation8[6][8];
+extern int g_formation2[TACTIC_FORMATION_COUNT][TACTIC_FORMATION_2_SHIP_COUNT];
+extern int g_formation3[TACTIC_FORMATION_COUNT][TACTIC_FORMATION_3_SHIP_COUNT];
+extern int g_formation4[TACTIC_FORMATION_COUNT][TACTIC_FORMATION_4_SHIP_COUNT];
+extern int g_formation5[TACTIC_FORMATION_COUNT][TACTIC_FORMATION_5_SHIP_COUNT];
+extern int g_formation6[TACTIC_FORMATION_COUNT][TACTIC_FORMATION_6_SHIP_COUNT];
+extern int g_formation7[TACTIC_FORMATION_COUNT][TACTIC_FORMATION_7_SHIP_COUNT];
+extern int g_formation8[TACTIC_FORMATION_COUNT][TACTIC_FORMATION_8_SHIP_COUNT];
 
 void __fastcall SetWidgetContext(VAPI *api, dword owner);
 int __fastcall CreateRadioControl(int id, float x, float y, float w, float h, int style);

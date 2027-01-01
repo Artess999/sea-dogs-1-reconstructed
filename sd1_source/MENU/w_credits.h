@@ -34,7 +34,7 @@ public:
     virtual int MouseMove(int delta);
     virtual int Input(int msg, int wParam, int lParam);
     UI_FORMAT m_lines[MENU_CREDITS_LINE_CAPACITY];
-    MENU_UI_SLOT m_buttonSlots[10];
+    MENU_UI_SLOT m_buttonSlots[MENU_BUTTON_SLOT_COUNT];
     MENU_UI_SLOT m_titles[MENU_TITLE_SLOT_CAPACITY];
     UI_2D *m_ui2d;
     RECT m_viewRect;

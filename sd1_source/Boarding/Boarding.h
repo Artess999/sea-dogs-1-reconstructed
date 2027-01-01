@@ -31,9 +31,13 @@
 #define BOARDING_PANEL_FACE_COUNT 4
 #define BOARDING_SHADOW_FACE_COUNT 4
 
-#define BOARDING_CREW_TEXT_CAPACITY 0x10
-#define BOARDING_ACTION_NAME_CAPACITY 0x20
+#define BOARDING_CREW_TEXT_CAPACITY 16
+#define BOARDING_ACTION_NAME_CAPACITY 32
 
+#define BOARDING_ACTION_DEF_COUNT 19
+#define BOARDING_HEALTH_FACE_COUNT 4
+#define BOARDING_POWER_FACE_COUNT 4
+#define BOARDING_ENERGY_FACE_COUNT 4
 struct BRD_POINT
 {
     int x;
@@ -165,11 +169,11 @@ public:
     long m_texMask;
     long m_font;
     long m_texEnergy;
-    TEXTURED_FACE m_panelFaces[4];
-    TEXTURED_FACE m_shadowFaces[4];
-    TEXTURED_FACE m_healthFaces[4];
-    TEXTURED_FACE m_powerFaces[4];
-    TEXTURED_FACE m_energyFaces[4];
+    TEXTURED_FACE m_panelFaces[BOARDING_PANEL_FACE_COUNT];
+    TEXTURED_FACE m_shadowFaces[BOARDING_SHADOW_FACE_COUNT];
+    TEXTURED_FACE m_healthFaces[BOARDING_HEALTH_FACE_COUNT];
+    TEXTURED_FACE m_powerFaces[BOARDING_POWER_FACE_COUNT];
+    TEXTURED_FACE m_energyFaces[BOARDING_ENERGY_FACE_COUNT];
     char m_crewText[BOARDING_CREW_TEXT_CAPACITY];
     RECT_F m_crewRect;
     char m_maxCrewText[BOARDING_CREW_TEXT_CAPACITY];
@@ -283,7 +287,7 @@ public:
     virtual void Update(float delta);
     virtual void OnHit(char wasBlocked);
 
-    float m_attackWeights[4];
+    float m_attackWeights[BOARDING_ATTACK_WEIGHT_COUNT];
     float m_attackCooldownFactor;
     float m_attackWeightMax;
     float m_attackWeightMin;
@@ -291,10 +295,10 @@ public:
     byte m_followUpAttack;
     byte m_canAct;
     word pad_96;
-    float m_blockWeights[4];
+    float m_blockWeights[BOARDING_BLOCK_WEIGHT_COUNT];
     float m_blockWeightMax;
     float m_blockWeightMin;
-    float m_parryWeights[4];
+    float m_parryWeights[BOARDING_PARRY_WEIGHT_COUNT];
     float m_parryWeightMax;
     float m_parryWeightMin;
     float m_attackPowerThreshold;
@@ -420,6 +424,6 @@ extern CBoarding *g_boarding;
 extern byte g_blockKey;
 extern byte g_attackKey;
 
-extern BRD_ACTION_DEF g_actionDefs[19];
+extern BRD_ACTION_DEF g_actionDefs[BOARDING_ACTION_DEF_COUNT];
 
 #endif

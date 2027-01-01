@@ -8,6 +8,8 @@
 #include "vapi.h"
 #include "service.h"
 
+#define EXP_PIECE_TEXTURE_COUNT 5
+#define EXP_PIECE_TEXTURE_NAME_CAPACITY 256
 class EXP_PIECE : public GAME_ENTITY
 {
 public:

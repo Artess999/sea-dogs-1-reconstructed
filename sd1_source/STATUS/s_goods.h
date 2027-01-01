@@ -5,7 +5,7 @@
 
 #define STATUS_GOODS_CAPACITY 32
 #define STATUS_GOODS_TEMPLATE_COUNT 10
-#define STATUS_GOODS_TEMPLATE_CAPACITY 0x100
+#define STATUS_GOODS_TEMPLATE_CAPACITY 256
 
 struct STATUS_GOODS_ENTRY : public GAME_GOODS
 {
@@ -50,8 +50,8 @@ public:
         BUTTON_ITEMDOWN = 10
     };
 
-    STATUS_ITEM_DESC m_buttons[64];
-    STATUS_ITEM_DESC m_titles[64];
+    STATUS_ITEM_DESC m_buttons[STATUS_TITLE_COUNT];
+    STATUS_ITEM_DESC m_titles[STATUS_TITLE_COUNT];
     byte unk_E860[0xBFC];
     STATUS_LABEL_DESC m_labelMaxWeight;
     STATUS_LABEL_DESC m_labelTotalWeight;

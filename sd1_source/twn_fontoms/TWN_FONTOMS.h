@@ -16,6 +16,8 @@
 
 #define TWN_FONTOMS_ACTIONS 35
 
+#define TWN_FONTOMS_QUEUE_STORAGE_COUNT 16
+#define TWN_FONTOMS_TRACE_POINT_COUNT 6
 union TWN_WORD_FLOAT
 {
     dword word;
@@ -69,11 +71,11 @@ public:
 
     union
     {
-        dword m_queue[17];
+        dword m_queue[TWN_FONTOMS_QUEUE_CAPACITY];
 
         struct
         {
-            int m_queueStorage[16];
+            int m_queueStorage[TWN_FONTOMS_QUEUE_STORAGE_COUNT];
             char m_slot;
             byte pad_229F1[3];
         };
@@ -82,7 +84,7 @@ public:
     byte pad_229F4[4];
     dword m_contextId;
     byte pad_229FC[4];
-    CVECTOR m_tracePoints[6];
+    CVECTOR m_tracePoints[TWN_FONTOMS_TRACE_POINT_COUNT];
     byte pad_22A48[0x30];
     float m_traceOut[3];
     long m_targetId;

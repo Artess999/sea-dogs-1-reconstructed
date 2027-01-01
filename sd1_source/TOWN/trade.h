@@ -55,7 +55,7 @@ public:
     UI_FORMAT_BLOCK m_slotDescUp;
     UI_FORMAT_BLOCK m_slotDescDown;
     UI_FORMAT_BLOCK m_slotReserved;
-    UI_FORMAT_BLOCK m_titleSlots[64];
+    UI_FORMAT_BLOCK m_titleSlots[TOWN_TRADE_TITLE_COUNT];
 
     UI_FORMAT m_fmtQuant;
     UI_FORMAT m_fmtSum;
@@ -83,7 +83,7 @@ public:
     char m_exportLabel[TOWN_TRADE_TEXT_CAPACITY];
     char m_importLabel[TOWN_TRADE_TEXT_CAPACITY];
     char m_moneyFmt[TOWN_TRADE_MONEY_FORMAT_CAPACITY];
-    GAME_GOODS m_goods[32];
+    GAME_GOODS m_goods[TOWN_GOODS_COUNT];
 
     int m_goodsCount;
     int m_goodsCount2;
@@ -93,7 +93,7 @@ public:
     int m_totalSum;
     int m_fleetShipIndex;
     char m_titleTxt[TOWN_TRADE_TEXT_CAPACITY];
-    char m_tradeText[10][256];
+    char m_tradeText[TOWN_TRADE_TEXT_COUNT][TOWN_TRADE_TEXT_CAPACITY];
     UI_EDITBOX_LAYOUT m_editBoxLayout;
     byte pad_101DC[4];
     CScrollBar *m_scrollEdit;

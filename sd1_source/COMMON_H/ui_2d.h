@@ -3,6 +3,7 @@
 
 #include "ui_controls.h"
 
+#define UI_2D_WIDGET_CAPACITY 512
 class VAPI;
 class CScroll;
 
@@ -32,7 +33,7 @@ public:
     POINT m_drawPos;
     int m_moveX;
     int m_moveY;
-    CControl *m_widgets[512];
+    CControl *m_widgets[UI_2D_WIDGET_CAPACITY];
     int m_widgetCount;
     int m_active;
     int m_viewportX;

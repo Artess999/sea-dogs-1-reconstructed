@@ -8,6 +8,7 @@
 #include <string.h>
 #include <math.h>
 #include "d_types.h"
+#include "game_date.h"
 #include "g04_track.h"
 #include "idf_reader.h"
 #include "entity.h"
@@ -22,11 +23,15 @@
 #define MAN_ACTION_RING_CAPACITY 17
 
 #define MAN_SOUND_SLOT_COUNT 12
-#define MAN_SOUND_NAME_CAPACITY 0x50
-#define MAN_ACTION_NAME_CAPACITY 0x18
-#define MAN_MODEL_FILENAME_CAPACITY 0x50
-#define MAN_ACTIONS_PATH_CAPACITY 0x34
+#define MAN_SOUND_NAME_CAPACITY 80
+#define MAN_ACTION_NAME_CAPACITY 24
+#define MAN_MODEL_FILENAME_CAPACITY 80
+#define MAN_ACTIONS_PATH_CAPACITY 52
 
+#define MAN_PROBE_POSITION_COUNT 21
+#define MAN_SABER_GROUP_CAPACITY 2
+#define MAN_ACTION_NAME_ROW_COUNT 40
+#define MAN_ACTION_NAME_TABLE_CAPACITY 40
 enum MAN_CONTROL_GROUP
 {
     MAN_CONTROL_GROUP_MAN = 1
@@ -108,8 +113,8 @@ public:
     byte pad_2248C[0x10];
     dword m_vertexData;
     dword m_triangleData;
-    GeometryGroup *m_sab1[2];
-    GeometryGroup *m_sab2[2];
+    GeometryGroup *m_sab1[MAN_SABER_GROUP_CAPACITY];
+    GeometryGroup *m_sab2[MAN_SABER_GROUP_CAPACITY];
     float m_lookDeltaX;
     float m_mouseX;
     float m_cursorX;
@@ -122,7 +127,7 @@ public:
     byte pad_224E0[8];
     MAN_ACTION m_actions[39];
     byte pad_22B00[0xC8];
-    dword m_actionRing[17];
+    dword m_actionRing[MAN_ACTION_RING_CAPACITY];
     char m_actionRingIndex;
     byte pad_22C0D[7];
     dword unk_22C14;
@@ -170,7 +175,7 @@ public:
     dword unk_22CC0;
     dword m_screenWidth;
     dword m_screenHeight;
-    float m_probePositions[21];
+    float m_probePositions[MAN_PROBE_POSITION_COUNT];
     byte pad_22D20[0x30];
     float m_hitOut[3];
     float m_hitScratch;
@@ -225,6 +230,6 @@ public:
 };
 
 extern int g_deadControlCount;
-extern char *g_months[12];
+extern char *g_months[GAME_MONTH_COUNT];
 
 #endif

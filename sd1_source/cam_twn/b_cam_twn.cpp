@@ -476,7 +476,8 @@ float CAM_TWN::chaek_free_pos(int id1, int id2)
         traceContext[0] = m_contextId;
         traceContext[1] = -1;
 
-        float probeAngles[6] = {-1.5707964f, 1.5707964f, -0.7853982f, 0.7853982f, -2.3561945f, 2.3561945f};
+        float probeAngles[CAM_TWN_PROBE_ANGLE_COUNT] = {-1.5707964f, 1.5707964f,  -0.7853982f,
+                                                        0.7853982f,  -2.3561945f, 2.3561945f};
 
         CVECTOR secondPos;
         CVECTOR endpoint;

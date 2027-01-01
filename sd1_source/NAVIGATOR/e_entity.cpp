@@ -227,8 +227,8 @@ BOOL NAVIGATOR::Init(void *api)
     g_babaBottomTexture = (int)m_renderService->LoadTextureResource((dword) "toolbar\\baba_niz.tf");
     m_map.m_windTexture = m_renderService->LoadTextureResource((dword) "toolbar\\wind.tf");
     {
-        const float us[4] = {0.0f, 1.0f, 1.0f, 0.0f};
-        const float vs[4] = {0.0f, 0.0f, 1.0f, 1.0f};
+        const float us[NAVIGATOR_COMPASS_CORNER_COUNT] = {0.0f, 1.0f, 1.0f, 0.0f};
+        const float vs[NAVIGATOR_COMPASS_CORNER_COUNT] = {0.0f, 0.0f, 1.0f, 1.0f};
         for (i = 0; i < (int)(NAVIGATOR_COMPASS_CORNER_COUNT); ++i)
         {
             m_map.m_compassVerts[i].u = us[i];
@@ -328,7 +328,8 @@ BOOL NAVIGATOR::Init(void *api)
             sscanf(text, "%f", &g_distanceBetweenShips);
     }
     {
-        char names[3][256] = {"left_charge", "back_charge", "right_charge"};
+        char names[NAVIGATOR_CHARGE_NAME_COUNT][NAVIGATOR_CHARGE_NAME_CAPACITY] = {"left_charge", "back_charge",
+                                                                                   "right_charge"};
         record = m_idf.FindKey("charge_indicator");
         float *chargeRight = &m_map.m_chargeIndicator[0].right;
         char (*name)[256] = names;
@@ -949,12 +950,12 @@ long NAVIGATOR::Realize(dword, long viewIndex)
     NAV_QUAD_UV quadUV;
     float x;
     int textWidth;
-    int ids[4];
-    int modes[4];
+    int ids[NAVIGATOR_RENDER_STATE_COUNT];
+    int modes[NAVIGATOR_RENDER_STATE_COUNT];
     float yOffsets[3];
     float xOffsets[3];
-    int savedStates[4];
-    int oldStates[4];
+    int savedStates[NAVIGATOR_RENDER_STATE_COUNT];
+    int oldStates[NAVIGATOR_RENDER_STATE_COUNT];
     char buffer[256];
 
     if (m_ui.m_currentShip && !m_api->GetCameraSlotByIndex(viewIndex))

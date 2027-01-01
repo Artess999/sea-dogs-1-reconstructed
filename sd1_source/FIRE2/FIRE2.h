@@ -10,6 +10,7 @@
 #include "vapi.h"
 #include "service.h"
 
+#define FIRE2_TEXTURE_COUNT 2
 class FIRE2 : public GAME_ENTITY
 {
 public:
@@ -20,7 +21,7 @@ public:
 
     byte m_textureSelector;
     char pad_159[3];
-    long m_texture[2];
+    long m_texture[FIRE2_TEXTURE_COUNT];
     dword unk_164;
     long m_ready;
     long m_frame;

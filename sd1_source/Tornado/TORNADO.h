@@ -58,8 +58,8 @@ public:
 
     void Update(float delta, float x, float z);
 
-    TORNADO_PARTICLE_VERTEX m_vertices[256];
-    TORNADO_PARTICLE_STATE m_states[256];
+    TORNADO_PARTICLE_VERTEX m_vertices[TORNADO_SMOKE_PARTICLE_STATE_COUNT];
+    TORNADO_PARTICLE_STATE m_states[TORNADO_SMOKE_PARTICLE_STATE_COUNT];
     float m_spawnTimer;
     dword m_vertexCount;
 };

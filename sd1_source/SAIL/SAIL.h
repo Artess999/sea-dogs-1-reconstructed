@@ -20,11 +20,13 @@
 #include "coordinator.h"
 #include "game_codes.h"
 
-#define SAIL_NOISE_SAMPLE_COUNT 0x4000
+#define SAIL_NOISE_SAMPLE_COUNT 16384
 #define SAIL_MATRIX_ELEMENT_COUNT 16
 
 #define SAIL_FILE_SECTION_NAME_CAPACITY 32
 
+#define SAIL_COLOR_SCALE_COUNT 25
+#define SAIL_COLOR_SCALE_LOD1_COUNT 15
 enum SAIL_MESH_CAPACITY
 {
     SAIL_MESH_LOD0_VERTEX_COUNT = 25,
@@ -392,11 +394,11 @@ public:
 
 #pragma pack(pop)
 
-extern signed char g_noise[0x4000];
+extern signed char g_noise[SAIL_NOISE_SAMPLE_COUNT];
 extern dword g_noiseIndex;
-extern float g_colorScale[25];
+extern float g_colorScale[SAIL_COLOR_SCALE_COUNT];
 extern byte g_scaleReady;
-extern float g_colorScaleLod1[15];
+extern float g_colorScaleLod1[SAIL_COLOR_SCALE_LOD1_COUNT];
 extern byte g_scaleReadyLod1;
 
 void InitNoise();

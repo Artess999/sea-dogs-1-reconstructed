@@ -7,6 +7,7 @@
 #include <string.h>
 #include <math.h>
 #include "d_types.h"
+#include "game_date.h"
 #include "g04_track.h"
 #include "cvector.h"
 #include "idf_reader.h"
@@ -21,11 +22,15 @@
 #define ZOMBI_ACTION_RING_CAPACITY 17
 
 #define ZOMBI_SOUND_SLOT_COUNT 12
-#define ZOMBI_SOUND_NAME_CAPACITY 0x50
-#define ZOMBI_ACTION_NAME_CAPACITY 0x18
-#define ZOMBI_MODEL_FILENAME_CAPACITY 0x3C
-#define ZOMBI_ACTIONS_PATH_CAPACITY 0x3C
+#define ZOMBI_SOUND_NAME_CAPACITY 80
+#define ZOMBI_ACTION_NAME_CAPACITY 24
+#define ZOMBI_MODEL_FILENAME_CAPACITY 60
+#define ZOMBI_ACTIONS_PATH_CAPACITY 60
 
+#define ZOMBI_POINT_CAPACITY 100
+#define ZOMBI_SABER_GROUP_CAPACITY 2
+#define ZOMBI_ACTION_NAME_ROW_COUNT 40
+#define ZOMBI_ACTION_NAME_TABLE_CAPACITY 40
 union ZOMBI_VALUE
 {
     dword w;
@@ -96,8 +101,8 @@ public:
     byte pad_22480[0x0C];
     dword m_vertexData;
     dword m_triangleData;
-    GeometryGroup *m_sab1[2];
-    GeometryGroup *m_sab2[2];
+    GeometryGroup *m_sab1[ZOMBI_SABER_GROUP_CAPACITY];
+    GeometryGroup *m_sab2[ZOMBI_SABER_GROUP_CAPACITY];
     dword m_sab1Count;
     dword m_sab2Count;
     SOUND_API *m_soundService;
@@ -107,7 +112,7 @@ public:
     ZOMBI_ACTION m_actions[39];
     byte pad_22AE0[0x1B8];
 
-    dword m_actionRing[17];
+    dword m_actionRing[ZOMBI_ACTION_RING_CAPACITY];
     char m_actionRingIndex;
     byte pad_22CDD[7];
     dword unk_22CE4;
@@ -171,8 +176,8 @@ public:
     dword unk_22E58;
     dword unk_22E5C;
     char m_modelFileName[ZOMBI_MODEL_FILENAME_CAPACITY];
-    CVECTOR m_points[100];
-    CVECTOR m_filtered[100];
+    CVECTOR m_points[ZOMBI_POINT_CAPACITY];
+    CVECTOR m_filtered[ZOMBI_POINT_CAPACITY];
     int m_filteredCount;
     dword m_pointCount;
     dword m_needPathPoint;
@@ -211,7 +216,7 @@ public:
 
 float __stdcall CalcDistance(float x1, float y1, float x2, float y2);
 
-extern char *g_months[12];
+extern char *g_months[GAME_MONTH_COUNT];
 extern int g_deadOne;
 
 #endif

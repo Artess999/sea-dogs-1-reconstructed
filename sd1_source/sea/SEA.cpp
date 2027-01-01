@@ -5,17 +5,17 @@
 #include "coordinator.h"
 #include "message_cursor.h"
 
-static float g_waveCoef[14] = {0};
-static float g_ampSq[4] = {0};
-static float g_amp[4] = {0};
+static float g_waveCoef[SEA_WAVE_COEFFICIENT_COUNT] = {0};
+static float g_ampSq[SEA_WAVE_DIRECTION_COUNT] = {0};
+static float g_amp[SEA_WAVE_DIRECTION_COUNT] = {0};
 static float g_waveTime = 0;
 static float g_cosTable[1023] = {0};
-static float g_sinWave[4] = {0};
+static float g_sinWave[SEA_WAVE_DIRECTION_COUNT] = {0};
 static float g_heightAbs = 0;
 static float g_heightSum = 0;
 static float g_heightInv = 0;
-static float g_phaseData[14] = {0};
-static float g_cosWave[4] = {0};
+static float g_phaseData[SEA_PHASE_DATA_COUNT] = {0};
+static float g_cosWave[SEA_WAVE_DIRECTION_COUNT] = {0};
 static float g_tableScale = 0;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)

@@ -157,10 +157,10 @@ long MESSAGE_TERMINAL::Execute(dword delta)
 long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
 {
     float fade;
-    long ids[4];
-    long flags[4];
-    long old[4];
-    long state[4];
+    long ids[MESSAGE_TERMINAL_RENDER_STATE_COUNT];
+    long flags[MESSAGE_TERMINAL_RENDER_STATE_COUNT];
+    long old[MESSAGE_TERMINAL_RENDER_STATE_COUNT];
+    long state[MESSAGE_TERMINAL_RENDER_STATE_COUNT];
     long shift;
     RECT rect;
     RECT panelRect;

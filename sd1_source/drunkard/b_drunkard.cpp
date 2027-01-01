@@ -301,10 +301,10 @@ long DRUNKARD::Execute(dword delta)
 
 void DRUNKARD::LoadAnimSet(const char *filename)
 {
-    char animNames[45][45] = {"do_some1", "do_some2", "do_some3",    "do_some4",    "do_some5", "do_some6",
-                              "do_some7", "do_some8", "talk_2_some", "some_2_talk", "talk_1",   "talk_2",
-                              "talk_3",   "talk_4",   "talk_5",      "talk_6",      "talk_7",   "talk_8",
-                              "talk_9",   "talk_10",  "talk_11",     "talk_12",     "btl_on",   "0"};
+    char animNames[DRUNKARD_ANIM_NAME_ROW_COUNT][DRUNKARD_ANIM_TABLE_NAME_CAPACITY] = {
+        "do_some1",    "do_some2",    "do_some3", "do_some4", "do_some5", "do_some6", "do_some7", "do_some8",
+        "talk_2_some", "some_2_talk", "talk_1",   "talk_2",   "talk_3",   "talk_4",   "talk_5",   "talk_6",
+        "talk_7",      "talk_8",      "talk_9",   "talk_10",  "talk_11",  "talk_12",  "btl_on",   "0"};
     char path[256];
     char selectedPath[256];
 

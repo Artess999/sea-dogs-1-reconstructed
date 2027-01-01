@@ -82,7 +82,7 @@ public:
     void Update(float dt);
     void Draw();
 
-    EXPLOSION_X_SPARK m_particles[64];
+    EXPLOSION_X_SPARK m_particles[EXPLOSION_X_PARTICLE_COUNT];
     byte m_active;
 };
 
@@ -145,7 +145,7 @@ public:
     char pad_008[0x10];
     float m_spawnTimer;
     float m_spawnAccumulator;
-    EXPLOSION_X_FX_PARTICLE m_particles[64];
+    EXPLOSION_X_FX_PARTICLE m_particles[EXPLOSION_X_PARTICLE_COUNT];
     VAPI *m_api;
     SERVICE *m_service;
     EXPLOSION_X_SPARK_STATE *m_sparkState;
@@ -176,7 +176,7 @@ public:
 
     char EnsureTextures(VAPI *api);
 
-    long m_textures[5];
+    long m_textures[EXPLOSION_X_TEXTURE_COUNT];
     VAPI *m_api;
 };
 

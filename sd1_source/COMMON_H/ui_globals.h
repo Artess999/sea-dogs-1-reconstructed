@@ -75,10 +75,10 @@ extern dword g_scrollDownDown;
 extern word g_pathPrefixWordA;
 extern word g_pathPrefixWordB;
 extern dword g_trackedSurfaceCount;
-extern dword g_sliderImages[3];
+extern dword g_sliderImages[UI_SLIDER_IMAGE_COUNT];
 
-#define UI_SURFACE_CAPACITY 0x400
-#define UI_TRACKED_SURFACE_CAPACITY 0x400
+#define UI_SURFACE_CAPACITY 1024
+#define UI_TRACKED_SURFACE_CAPACITY 1024
 #define UI_SURFACE_PATH_CAPACITY 128
 
 extern dword g_surfaces[UI_SURFACE_CAPACITY];

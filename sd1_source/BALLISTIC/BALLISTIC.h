@@ -13,6 +13,7 @@
 #define BALLISTIC_TRAIL_POINT_COUNT 4
 #define BALLISTIC_CLOUD_RECORD_COUNT 4
 
+#define BALLISTIC_TEXTURE_COUNT 6
 enum BALLISTIC_CANNON_TYPE
 {
     BALLISTIC_CANNON_TYPE_CANNONBALL = 1852727619,
@@ -37,7 +38,7 @@ public:
     float m_dx;
     float m_dy;
     float m_dz;
-    CVECTOR m_points[4];
+    CVECTOR m_points[BALLISTIC_TRAIL_POINT_COUNT];
     int m_frameParity;
 };
 
@@ -52,7 +53,7 @@ class BALLISTIC_CLOUD
 public:
     BALLISTIC_CLOUD();
 
-    BALLISTIC_CLOUD_RECORD m_records[4];
+    BALLISTIC_CLOUD_RECORD m_records[BALLISTIC_CLOUD_RECORD_COUNT];
 };
 
 class BALLISTIC : public GAME_ENTITY

@@ -19,8 +19,8 @@ public:
     virtual int Input(int msg, int wParam, int lParam);
     void OpenDialog(int surface, char *source, int callbackData, int flags, int callback);
 
-    MENU_UI_SLOT m_slots[5];
-    int m_buttonOrder[5];
+    MENU_UI_SLOT m_slots[MENU_DIALOG_SLOT_COUNT];
+    int m_buttonOrder[MENU_DIALOG_SLOT_COUNT];
     int m_currentButton;
     int m_buttonCount;
     UI_2D *m_ui2d;

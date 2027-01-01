@@ -1,6 +1,8 @@
 #ifndef _MAP_DATA_H_
 #define _MAP_DATA_H_
 #include "ui_globals.h"
+#include "ui_types.h"
+#include "game_date.h"
 
 extern const char g_logCMainMapCtor[21];
 extern const char g_logSaveAllFiles[30];
@@ -87,12 +89,12 @@ extern int g_whiteMessagesTexture;
 extern int g_mapMessageTexture2;
 extern int g_lastClickTick;
 extern int g_lastMessageValue;
-extern char g_monthTable[13][32];
+extern char g_monthTable[GAME_MONTH_TABLE_ROW_COUNT][GAME_MONTH_NAME_CAPACITY];
 extern int g_firstMovePending;
 extern int g_unk_1e204;
-extern char g_buttonSuffixes[4][20];
+extern char g_buttonSuffixes[UI_BUTTON_SUFFIX_COUNT][UI_BUTTON_SUFFIX_CAPACITY];
 extern int g_unk_1edac;
-extern char *g_monthNames[12];
+extern char *g_monthNames[GAME_MONTH_COUNT];
 extern int g_bgSurface;
 extern int g_bgOffsetX;
 extern int g_bgOffsetY;

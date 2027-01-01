@@ -283,7 +283,7 @@ void SHIP::OnWave(float value)
 {
     SHIP_ROT_AXES curAxes = SHIP_MakeRotAxes(m_state.m_ang);
 
-    CVECTOR shipCorners[4];
+    CVECTOR shipCorners[SHIP_HULL_CORNER_COUNT];
     SHIP_BuildBoundsXZ(m_state.m_pos, m_matrix, m_boundsB.x, m_boundsB.z, shipCorners);
     float savedPosY = m_state.m_pos.y;
 
@@ -314,7 +314,7 @@ void SHIP::OnWave(float value)
                          + m_boundsB.z * m_boundsB.z + other->m_boundsB.y * other->m_boundsB.y
                          + other->m_boundsB.z * other->m_boundsB.z);
 
-        CVECTOR otherCorners[4];
+        CVECTOR otherCorners[SHIP_HULL_CORNER_COUNT];
         SHIP_BuildBoundsXZ(other->m_state.m_pos, other->m_matrix, other->m_boundsB.x, other->m_boundsB.z, otherCorners);
 
         int ownCornerIdx;

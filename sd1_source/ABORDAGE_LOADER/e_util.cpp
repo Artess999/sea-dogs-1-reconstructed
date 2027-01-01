@@ -12,7 +12,7 @@ static API2D *g_nodeApi;
 
 enum
 {
-    ABORDAGE_HANDLE_CAPACITY = 0x400
+    ABORDAGE_HANDLE_CAPACITY = 1024
 };
 
 static long g_handles[ABORDAGE_HANDLE_CAPACITY];

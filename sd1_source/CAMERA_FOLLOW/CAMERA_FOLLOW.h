@@ -20,6 +20,7 @@
 #include "face.h"
 #include "ui_globals.h"
 
+#define CAMERA_FOLLOW_TARGET_CAPACITY 16
 struct CAMERA_MESH_ENTRY
 {
     dword entityId;
@@ -62,7 +63,7 @@ public:
     long m_lastTargetId;
     long m_lookTargetId;
     float m_viewDistance;
-    dword m_targetIds[16];
+    dword m_targetIds[CAMERA_FOLLOW_TARGET_CAPACITY];
     byte m_controlsEnabled;
     byte m_lookMode;
     byte m_yawFollowTarget;

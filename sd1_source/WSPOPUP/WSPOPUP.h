@@ -16,9 +16,10 @@
 #include "service.h"
 
 #define WSPOPUP_ITEM_COUNT 16
-#define WSPOPUP_ITEM_TEXT_CAPACITY 0x400
-#define WSPOPUP_FONT_NAME_CAPACITY 0x100
+#define WSPOPUP_ITEM_TEXT_CAPACITY 1024
+#define WSPOPUP_FONT_NAME_CAPACITY 256
 
+#define WSPOPUP_FONT_ENTRY_COUNT 195
 int __fastcall WSPopupFontInit(void *api2d);
 void __fastcall WSPopupFontSetMode(int mode);
 void __stdcall WSPopupFontSetScale(float sx, float sy);
@@ -50,7 +51,7 @@ public:
     long m_hasAvg;
     LOCALIZED_PATH *m_path;
     byte unk_38[0x108];
-    WSPOPUP_FONT_ENTRY m_entries[195];
+    WSPOPUP_FONT_ENTRY m_entries[WSPOPUP_FONT_ENTRY_COUNT];
     byte m_tail[0xC04];
     int m_count;
 };

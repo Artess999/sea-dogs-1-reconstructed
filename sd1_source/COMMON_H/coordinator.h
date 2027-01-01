@@ -53,9 +53,9 @@ public:
     char pad_085[3];
     VAPI *m_api;
     SERVICE *m_service;
-    dword m_ints[32];
-    COORDINATOR_FLOAT m_floats[32];
-    CVECTOR m_vecs[32];
+    dword m_ints[COORDINATOR_VALUE_COUNT];
+    COORDINATOR_FLOAT m_floats[COORDINATOR_VALUE_COUNT];
+    CVECTOR m_vecs[COORDINATOR_VALUE_COUNT];
     byte *m_texbuf;
     long m_nodeHandle;
     long m_rainHandle;

@@ -11,7 +11,7 @@ class UI_DIALOG_WINDOW;
 
 void __fastcall RansackFillRect(int image, int fillType, int left, int top, int right, int bottom, RECT *out);
 
-extern char RansackButtonSuffixes[4][20];
+extern char RansackButtonSuffixes[UI_BUTTON_SUFFIX_COUNT][UI_BUTTON_SUFFIX_CAPACITY];
 
 int __fastcall RansackLayoutPositions(const char *layout, RECT *rect, int *xOut, int *yOut);
 

@@ -6,15 +6,17 @@
 
 #define GAME_DECK_CANNON_COUNT 3
 
-#define GAME_RECORD_NAME_CAPACITY 0x40
-#define GAME_RECORD_FILENAME_CAPACITY 0x40
-#define GAME_RECORD_TEXT_CAPACITY 0x40
-#define GAME_NATION_MUSIC_CAPACITY 0x4C
-#define GAME_ITEM_NAME_CAPACITY 0x44
-#define GAME_RECORD_DESCRIPTION_CAPACITY 0x40
-#define GAME_RECORD_CLASS_NAME_CAPACITY 0x40
-#define GAME_GOODS_DESCRIPTION_CAPACITY 0x200
+#define GAME_RECORD_NAME_CAPACITY 64
+#define GAME_RECORD_FILENAME_CAPACITY 64
+#define GAME_RECORD_TEXT_CAPACITY 64
+#define GAME_NATION_MUSIC_CAPACITY 76
+#define GAME_ITEM_NAME_CAPACITY 68
+#define GAME_RECORD_DESCRIPTION_CAPACITY 64
+#define GAME_RECORD_CLASS_NAME_CAPACITY 64
+#define GAME_GOODS_DESCRIPTION_CAPACITY 512
 
+#define GAME_SHIP_DRAFT_COUNT 2
+#define GAME_ISLAND_TYPE_COUNT 3
 struct GAME_SHIP
 {
     int m_class;
@@ -26,11 +28,11 @@ struct GAME_SHIP
     float m_speedrate;
     float m_turnrate;
     int m_hitpoint;
-    int m_draft[2];
+    int m_draft[GAME_SHIP_DRAFT_COUNT];
     int m_damagemin;
     int m_cannonforward;
-    int m_cannonback[3];
-    int m_deckcannons[3];
+    int m_cannonback[GAME_DECK_CANNON_COUNT];
+    int m_deckcannons[GAME_DECK_CANNON_COUNT];
     int m_cannonDeckCount;
     int m_cannonstotal;
     int m_buyprice;
@@ -100,7 +102,7 @@ struct GAME_ISLAND
     char m_tradeName[GAME_RECORD_NAME_CAPACITY];
     int m_nation;
     int m_mapCell;
-    int m_type[3];
+    int m_type[GAME_ISLAND_TYPE_COUNT];
     int unk_114;
     int unk_118;
 };

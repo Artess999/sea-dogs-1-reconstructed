@@ -16,12 +16,15 @@
 #define DRUNKARD_QUEUE_CAPACITY 17
 
 #define DRUNKARD_ANIM_NAME_CAPACITY 56
-#define DRUNKARD_MODEL_NAME_CAPACITY 0x50
-#define DRUNKARD_MODEL_PATH_CAPACITY 0x50
-#define DRUNKARD_ANIM_FILE_CAPACITY 0x100
+#define DRUNKARD_MODEL_NAME_CAPACITY 80
+#define DRUNKARD_MODEL_PATH_CAPACITY 80
+#define DRUNKARD_ANIM_FILE_CAPACITY 256
 
 #define DRUNKARD_MAX_ANIMS 35
 
+#define DRUNKARD_ANIM_NAME_ROW_COUNT 45
+#define DRUNKARD_ANIM_TABLE_NAME_CAPACITY 45
+#define DRUNKARD_ANIMATION_GROUP_CAPACITY 5
 class DRUNKARD_IDF
 {
 public:
@@ -38,12 +41,12 @@ public:
     int m_recordCount;
     dword m_header2;
     dword m_fieldCount;
-    IDF_FIELD m_fields[32];
+    IDF_FIELD m_fields[IDF_FIELD_COUNT];
     dword m_cacheEnabled;
     int m_cacheCount;
     int m_cacheNext;
-    int m_cacheIds[32];
-    IDF_CACHE_ENTRY m_cache[32];
+    int m_cacheIds[IDF_CACHE_ENTRY_COUNT];
+    IDF_CACHE_ENTRY m_cache[IDF_CACHE_ENTRY_COUNT];
     HANDLE m_hFile;
     int m_currentRecord;
     dword unk_221A8;
@@ -100,10 +103,10 @@ public:
     byte unk_22464[0x0C];
     dword m_vertexData;
     dword m_triangleData;
-    GeometryGroup *m_btl1[5];
-    GeometryGroup *m_btl2[5];
-    GeometryGroup *m_mug1[5];
-    GeometryGroup *m_mug2[5];
+    GeometryGroup *m_btl1[DRUNKARD_ANIMATION_GROUP_CAPACITY];
+    GeometryGroup *m_btl2[DRUNKARD_ANIMATION_GROUP_CAPACITY];
+    GeometryGroup *m_mug1[DRUNKARD_ANIMATION_GROUP_CAPACITY];
+    GeometryGroup *m_mug2[DRUNKARD_ANIMATION_GROUP_CAPACITY];
     int m_btl1Count;
     int m_btl2Count;
     int m_mug1Count;
@@ -115,7 +118,7 @@ public:
     DRUNKARD_ANIM m_anims[DRUNKARD_MAX_ANIMS];
     byte unk_22F50[0x17C];
     int m_totalWeight;
-    dword m_queue[17];
+    dword m_queue[DRUNKARD_QUEUE_CAPACITY];
     byte unk_23114[0x34];
     char m_slot;
     byte unk_23149[7];

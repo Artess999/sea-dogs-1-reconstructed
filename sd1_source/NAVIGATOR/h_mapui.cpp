@@ -25,7 +25,7 @@ static const double NAV_PI = 3.141592653589793;
 
 enum
 {
-    NAVIGATOR_EVENT_BUFFER_BYTES = 0x800
+    NAVIGATOR_EVENT_BUFFER_BYTES = 2048
 };
 
 static double NavNormalizeAngle(double angle)
@@ -685,10 +685,10 @@ int NAVIGATOR::DrawMap()
     D3D_TLVERTEX quad[6];
     NAV_QUAD_RECT quadRect;
     memset(&quadRect, 0, sizeof(quadRect));
-    int ids[4] = {23, 27, 18, 17};
-    int modes[4] = {8, 1, 6, 6};
-    int results[4];
-    int saved[4];
+    int ids[NAVIGATOR_RENDER_STATE_COUNT] = {23, 27, 18, 17};
+    int modes[NAVIGATOR_RENDER_STATE_COUNT] = {8, 1, 6, 6};
+    int results[NAVIGATOR_RENDER_STATE_COUNT];
+    int saved[NAVIGATOR_RENDER_STATE_COUNT];
     for (int i = 0; i < (int)(NAVIGATOR_RENDER_STATE_COUNT); ++i)
     {
         results[i] = (int)m_renderService->GetRenderState((dword)ids[i], (dword)&saved[i]);
@@ -897,12 +897,12 @@ int NAVIGATOR::DrawMap()
     {
         float coordinatorHeading = m_map.m_coordinator->GetFloat(1);
         double windDeltaAngle = refAngle - coordinatorHeading + 3.141592653589793;
-        float cornerSignX[4];
+        float cornerSignX[NAVIGATOR_COMPASS_CORNER_COUNT];
         cornerSignX[0] = -1.0f;
         cornerSignX[1] = 1.0f;
         cornerSignX[2] = 1.0f;
         cornerSignX[3] = -1.0f;
-        float cornerSignY[4];
+        float cornerSignY[NAVIGATOR_COMPASS_CORNER_COUNT];
         cornerSignY[0] = -1.0f;
         cornerSignY[1] = -1.0f;
         cornerSignY[2] = 1.0f;

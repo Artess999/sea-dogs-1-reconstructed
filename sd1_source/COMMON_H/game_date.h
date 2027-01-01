@@ -3,6 +3,10 @@
 
 #include "d_types.h"
 
+#define GAME_DATE_PART_COUNT 6
+#define GAME_MONTH_COUNT 12
+#define GAME_MONTH_TABLE_ROW_COUNT 13
+#define GAME_MONTH_NAME_CAPACITY 32
 struct GAME_DATE_TIME
 {
     dword m_milliseconds;
@@ -50,7 +54,7 @@ struct GAME_DATE_TIME
 struct PLAYER_TIME_TAIL
 {
     int m_savedDateReached;
-    int m_savedParts[6];
+    int m_savedParts[GAME_DATE_PART_COUNT];
 };
 
 class GAME_DATE
@@ -67,8 +71,8 @@ public:
     int TimeSet(float value);
     void TimeUpdate(int delta);
 
-    dword m_divisors[6];
-    dword m_resets[6];
+    dword m_divisors[GAME_DATE_PART_COUNT];
+    dword m_resets[GAME_DATE_PART_COUNT];
     GAME_DATE_TIME m_time;
     float m_rate;
     dword m_watchUnit;

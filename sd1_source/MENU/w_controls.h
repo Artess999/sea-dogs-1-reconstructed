@@ -9,8 +9,8 @@
 #define MENU_KEY_GROUP_COUNT 6
 #define MENU_KEY_GROUP_ITEM_COUNT 48
 
-#define MENU_CONTROL_TEXT_CAPACITY 0x100
-#define MENU_CONTROL_FONT_CAPACITY 0x40
+#define MENU_CONTROL_TEXT_CAPACITY 256
+#define MENU_CONTROL_FONT_CAPACITY 64
 
 struct MENU_CONTROL_ENTRY
 {
@@ -31,7 +31,7 @@ struct MENU_KEY_GROUP
     int surface;
     RECT rect;
     int count;
-    MENU_CONTROL_ENTRY items[48];
+    MENU_CONTROL_ENTRY items[MENU_KEY_GROUP_ITEM_COUNT];
 };
 
 class KeyControlsWindow : public MenuScreenBase
@@ -56,8 +56,8 @@ public:
     int m_overlaySurface;
     int m_editing;
     dword unk_8690[2];
-    MENU_KEY_GROUP m_groups[6];
-    IDF_FIELD m_keyFields[256];
+    MENU_KEY_GROUP m_groups[MENU_KEY_GROUP_COUNT];
+    IDF_FIELD m_keyFields[MENU_KEY_FIELD_CAPACITY];
     RECT m_controlsRect;
     dword unk_2A4B8[2];
     int m_captureGroup;

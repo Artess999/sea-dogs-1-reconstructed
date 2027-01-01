@@ -38,8 +38,8 @@ float g_screenCenterX = 0.0f;
 float g_screenCenterY = 0.0f;
 ENGINE_CLIP_COUNTS g_clipCounts;
 float g_clipScaleB = 0.0f;
-ENGINE_TRANSFORMED_VERTEX g_transformedVertices[32768];
-ENGINE_TL_VERTEX g_screenVertices[256];
+ENGINE_TRANSFORMED_VERTEX g_transformedVertices[ENGINE_TRANSFORMED_VERTEX_CAPACITY];
+ENGINE_TL_VERTEX g_screenVertices[ENGINE_SCREEN_VERTEX_CAPACITY];
 
 static __inline CVECTOR CrossProduct(const CVECTOR &lhs, const CVECTOR &rhs)
 {

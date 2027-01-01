@@ -162,7 +162,7 @@ NAV_POINT *NAVIGATOR_MAP::StepToClear(NAV_POINT *out, NAV_POINT *from)
     int gridX;
     int gridY;
     NAV_POINT probe;
-    NAV_POINT rayPoints[8];
+    NAV_POINT rayPoints[NAVIGATOR_RAY_POINT_COUNT];
     int dirIndex;
     int i;
 

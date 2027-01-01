@@ -14,6 +14,7 @@
 #define LIGHTNING_VERTEX_CAPACITY 1024
 #define LIGHTNING_TRIANGLE_CAPACITY 512
 
+#define LIGHTNING_POINT_CAPACITY 128
 struct LIGHTNING_VERTEX
 {
     CVECTOR pos;
@@ -82,9 +83,9 @@ public:
     byte m_thunder;
     byte pad_17F;
 
-    CVECTOR m_points[128];
-    LIGHTNING_VERTEX m_vertices[1024];
-    LIGHTNING_TRIANGLE m_triangles[512];
+    CVECTOR m_points[LIGHTNING_POINT_CAPACITY];
+    LIGHTNING_VERTEX m_vertices[LIGHTNING_VERTEX_CAPACITY];
+    LIGHTNING_TRIANGLE m_triangles[LIGHTNING_TRIANGLE_CAPACITY];
     LIGHTNING_MESH m_mesh;
     ENGINE_CAMERA_RECORD *m_view;
     VAPI *m_api;

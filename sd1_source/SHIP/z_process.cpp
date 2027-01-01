@@ -48,8 +48,8 @@ long SHIP::ProcessMessage(BYTE *pData)
                     IDF goodsIdf;
                     goodsIdf.Open("resource\\worlds\\goods.idf");
 
-                    float fireRanges[4];
-                    float mods[4];
+                    float fireRanges[SHIP_FIRE_RANGE_TIER_COUNT];
+                    float mods[SHIP_FIRE_RANGE_TIER_COUNT];
                     fireRanges[0] = strtod(goodsIdf.FindField(0, "firerange"), 0);
                     fireRanges[1] = strtod(goodsIdf.FindField(1, "firerange"), 0);
                     fireRanges[2] = strtod(goodsIdf.FindField(2, "firerange"), 0);

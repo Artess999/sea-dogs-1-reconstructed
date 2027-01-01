@@ -33,23 +33,36 @@
 #include "ui_2d.h"
 
 #define MAP_REPAIR_TEXT_COUNT 6
-#define MAP_REPAIR_TEXT_CAPACITY 0x100
+#define MAP_REPAIR_TEXT_CAPACITY 256
 #define MAP_PATTERN_LAYER_COUNT 5
 #define MAP_PATTERN_WIDTH 20
 #define MAP_PATTERN_HEIGHT 15
 #define MAP_CURSOR_COUNT 8
 #define MAP_FACE_TEXTURE_COUNT 27
-#define MAP_PLAYER_ISLAND_NAME_CAPACITY 0x40
-#define MAP_ISLAND_CLASS_NAME_CAPACITY 0x40
-#define MAP_ISLAND_DISPLAY_NAME_CAPACITY 0x40
-#define MAP_ISLAND_NAME_CAPACITY 0x40
-#define MAP_ISLAND_TEXT_CAPACITY 0x200
-#define MAP_ISLAND_TOWN_CAPACITY 0x40
-#define MAP_ANCHOR_POSITION_CAPACITY 0x40
-#define MAP_MESSAGE_TEXT_CAPACITY 0x800
-#define MAP_ARMADA_LABEL_CAPACITY 0x100
-#define MAP_FLEET_LABEL_CAPACITY 0x100
+#define MAP_PLAYER_ISLAND_NAME_CAPACITY 64
+#define MAP_ISLAND_CLASS_NAME_CAPACITY 64
+#define MAP_ISLAND_DISPLAY_NAME_CAPACITY 64
+#define MAP_ISLAND_NAME_CAPACITY 64
+#define MAP_ISLAND_TEXT_CAPACITY 512
+#define MAP_ISLAND_TOWN_CAPACITY 64
+#define MAP_ANCHOR_POSITION_CAPACITY 64
+#define MAP_MESSAGE_TEXT_CAPACITY 2048
+#define MAP_ARMADA_LABEL_CAPACITY 256
+#define MAP_FLEET_LABEL_CAPACITY 256
 
+#define MAP_ISLAND_CAPACITY 64
+#define MAP_SPRITE_CAPACITY 64
+#define MAP_ANCHOR_CAPACITY 10
+#define MAP_MESSAGE_CAPACITY 64
+#define MAP_PATTERN_ISLAND_SIZE 32
+#define MAP_PLAYER_STATE_COUNT 6
+#define MAP_SAVED_STATE_COUNT 7
+#define MAP_BUTTON_CAPACITY 20
+#define MAP_CURSOR_TEXTURE_COUNT 9
+#define MAP_TYPE_ICON_COUNT 32
+#define MAP_MAX_RECORD_COUNT 20
+#define MAP_SPRITE_CELL_CAPACITY 98
+#define MAP_SECTOR_NAME_CAPACITY 64
 struct MAP_EDITBOX_LAYOUT
 {
     int unk_00;
@@ -129,7 +142,7 @@ struct MAP_SPRITE_ENTRY
     int unk_00[3];
     int active;
     int count;
-    word cells[98];
+    word cells[MAP_SPRITE_CELL_CAPACITY];
 };
 
 struct MAP_ANCHOR
@@ -207,33 +220,33 @@ public:
     int m_suppressIslandMessage;
     int m_messageOpen;
     IDF m_idf;
-    MAP_ISLAND_ENTRY m_islands[64];
-    int m_visibleIslands[64];
+    MAP_ISLAND_ENTRY m_islands[MAP_ISLAND_CAPACITY];
+    int m_visibleIslands[MAP_ISLAND_CAPACITY];
     int m_islandCount;
     int m_visibleIslandCount;
     int m_currentIsland;
     int m_currentAnchor;
     int m_nearIsland;
-    MAP_SPRITE_ENTRY m_sprites[64];
+    MAP_SPRITE_ENTRY m_sprites[MAP_SPRITE_CAPACITY];
     int m_spriteCount;
-    MAP_ANCHOR m_anchors[10];
+    MAP_ANCHOR m_anchors[MAP_ANCHOR_CAPACITY];
     int m_anchorCount;
     int unk_321EC;
-    MAP_MESSAGE_ENTRY m_messages[64];
+    MAP_MESSAGE_ENTRY m_messages[MAP_MESSAGE_CAPACITY];
     int m_messageCount;
     char m_repairText[MAP_REPAIR_TEXT_COUNT][MAP_REPAIR_TEXT_CAPACITY];
     int m_patternWidth;
     int m_patternHeight;
     int m_patterns[MAP_PATTERN_LAYER_COUNT][MAP_PATTERN_WIDTH][MAP_PATTERN_HEIGHT];
-    int m_patternIsland[32][32];
-    MAP_PATTERN_INFO m_patternInfo[64];
+    int m_patternIsland[MAP_PATTERN_ISLAND_SIZE][MAP_PATTERN_ISLAND_SIZE];
+    MAP_PATTERN_INFO m_patternInfo[MAP_PATTERN_INFO_COUNT];
     int m_patternCount2;
-    float m_playerState[6];
+    float m_playerState[MAP_PLAYER_STATE_COUNT];
     int m_messageDelay;
     int m_eventType;
-    int m_patternNations[2];
-    int m_enemyPatterns[2][24];
-    int m_savedState[7];
+    int m_patternNations[MAP_PATTERN_NATION_COUNT];
+    int m_enemyPatterns[MAP_PATTERN_NATION_COUNT][MAP_ENEMY_PATTERN_FLEET_COUNT];
+    int m_savedState[MAP_SAVED_STATE_COUNT];
     CEdit *m_editDesc;
     CEdit *m_editTime;
     CEdit *m_editIsland;
@@ -253,9 +266,9 @@ public:
     float m_timeFactor;
     float m_lastSailX;
     float m_lastSailZ;
-    byte m_cells[1200][900];
-    UI_FORMAT_BLOCK m_buttons[20];
-    UI_FORMAT_BLOCK m_titles[64];
+    byte m_cells[MAP_CELL_ROW_COUNT][MAP_CELL_COLUMN_COUNT];
+    UI_FORMAT_BLOCK m_buttons[MAP_BUTTON_CAPACITY];
+    UI_FORMAT_BLOCK m_titles[MAP_TITLE_COUNT];
     UI_2D *m_map2d;
     int m_cachedSeconds;
     int m_cachedMinutes;
@@ -317,10 +330,10 @@ extern char ReturnedString[4096];
 extern int g_surfaceHandles[UI_SURFACE_CAPACITY];
 extern char g_surfaceNames[UI_SURFACE_CAPACITY][UI_SURFACE_PATH_CAPACITY];
 extern char g_imagePrefix[2];
-extern MAP_TYPE_ICON g_typeIcons[32];
+extern MAP_TYPE_ICON g_typeIcons[MAP_TYPE_ICON_COUNT];
 extern WORLD_DATA g_worldData;
 extern CMainMap *g_mainMapA;
-extern CMainMap *g_maps[20];
+extern CMainMap *g_maps[MAP_MAX_RECORD_COUNT];
 extern int g_cursorIndex;
 extern int g_unk_100555A0;
 extern int g_unk_100555A4;
@@ -333,11 +346,11 @@ extern int g_mapActive;
 extern int g_pendingIslandOpen;
 extern int g_playerMonth;
 extern int g_screenSurface;
-extern int g_scrollTexUp[3];
+extern int g_scrollTexUp[MAP_SCROLL_IMAGE_COUNT];
 extern char g_islandNameBuf[0x100];
-extern int g_scrollUpTex[3];
-extern int g_scrollDownTex[3];
-extern int g_cursorTex[9];
+extern int g_scrollUpTex[MAP_SCROLL_IMAGE_COUNT];
+extern int g_scrollDownTex[MAP_SCROLL_IMAGE_COUNT];
+extern int g_cursorTex[MAP_CURSOR_TEXTURE_COUNT];
 extern char g_emptyDirs[6][4];
 extern char g_emptyDescription[4];
 extern char g_emptyMessage[4];
@@ -348,9 +361,9 @@ extern char g_emptyPath2[4];
 extern int g_facesTex[MAP_FACE_TEXTURE_COUNT];
 extern RECT g_screenRect2;
 extern RECT g_messageEditRect;
-extern int g_flagCounts[4];
-extern int g_flagTextures[4][10];
-extern int g_flagMissing[4];
+extern int g_flagCounts[MAP_FLAG_TYPE_COUNT];
+extern int g_flagTextures[MAP_FLAG_TYPE_COUNT][MAP_FLAG_FRAME_COUNT];
+extern int g_flagMissing[MAP_FLAG_TYPE_COUNT];
 extern int g_cursorOffsetX;
 extern int g_cursorOffsetY;
 extern int g_sectorActive;

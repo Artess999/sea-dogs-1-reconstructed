@@ -24,8 +24,8 @@
 #define SHIPEDITOR_GOOD_COUNT 256
 
 #define SHIPEDITOR_NATION_COUNT 16
-#define SHIPEDITOR_NATION_NAME_CAPACITY 0x40
-#define SHIPEDITOR_CURRENT_SHIP_NAME_CAPACITY 0x100
+#define SHIPEDITOR_NATION_NAME_CAPACITY 64
+#define SHIPEDITOR_CURRENT_SHIP_NAME_CAPACITY 256
 
 inline const char *WORLD_DATA::GetField(int recordIndex, const char *name)
 {
@@ -97,7 +97,7 @@ public:
     dword unk_1F4;
     int m_selectedShipIndex;
     char m_nations[SHIPEDITOR_NATION_COUNT][SHIPEDITOR_NATION_NAME_CAPACITY];
-    SHIP_EDITOR_GOOD m_goods[256];
+    SHIP_EDITOR_GOOD m_goods[SHIPEDITOR_GOOD_COUNT];
     int m_goodsCount;
     byte m_pad28E00[0x18];
 };

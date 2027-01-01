@@ -21,10 +21,14 @@
 
 #define TACTIC_SHIP_COUNT_PER_SIDE 8
 #define TACTIC_SHIP_COUNT 16
-#define TACTIC_SHIP_NAME_CAPACITY 0x40
-#define TACTIC_RESULT_NAME_CAPACITY 0x100
-#define TACTICLOGIC_UI_TEXT_CAPACITY 0x100
+#define TACTIC_SHIP_NAME_CAPACITY 64
+#define TACTIC_RESULT_NAME_CAPACITY 256
+#define TACTICLOGIC_UI_TEXT_CAPACITY 256
 
+#define TACTICLOGIC_EXTRA_IDF_COUNT 5
+#define TACTICLOGIC_IDF_PATH_COUNT 5
+#define TACTICLOGIC_MESSAGE_COUNT 5
+#define TACTICLOGIC_MESSAGE_CAPACITY 64
 struct TACTIC_RESULT_MESSAGE
 {
     dword unk_00[4];
@@ -75,7 +79,7 @@ public:
     SERVICE *m_overlayService;
     IDF m_idf;
     TACTIC_RESULT_MESSAGE m_result;
-    IDF m_extraIdf[5];
+    IDF m_extraIdf[TACTICLOGIC_EXTRA_IDF_COUNT];
     byte pad_CD660[0x14];
     dword m_worldStateHandle;
     byte pad_CD678[0x84];
@@ -111,7 +115,7 @@ extern PLAYER g_staticShip;
 extern char g_goods[PLAYER_GOODS_CAPACITY][PLAYER_GOODS_NAME_CAPACITY];
 extern char g_items[PLAYER_GOODS_CAPACITY][PLAYER_GOODS_NAME_CAPACITY];
 extern PLAYER *g_allShips[TACTIC_SHIP_COUNT];
-extern char g_buffer[0x100];
+extern char g_buffer[TACTICLOGIC_UI_TEXT_CAPACITY];
 extern VAPI *g_toolsApi;
 extern dword g_resultShown;
 extern dword g_battleStarted;
@@ -119,9 +123,9 @@ extern dword g_battleTime;
 extern char g_err1[4];
 extern char g_err2[16];
 
-extern char *g_months[12];
+extern char *g_months[GAME_MONTH_COUNT];
 extern int unk_0B214;
 extern long g_fortCannonId;
-extern char *g_idfPaths[5];
+extern char *g_idfPaths[TACTICLOGIC_IDF_PATH_COUNT];
 
 #endif

@@ -6,6 +6,9 @@
 #include "cvector.h"
 #include "game_entity.h"
 
+#define SEA_BLOCK_CAPACITY 4096
+#define SEA_VERTEX_CAPACITY 4096
+#define SEA_ANGLE_COUNT 7
 class VAPI;
 class SERVICE;
 
@@ -63,8 +66,8 @@ public:
     CVECTOR m_skyColor;
     float m_skyBrightArea;
 
-    SEA_BLOCK m_blocks[4096];
-    SEA_VERTEX m_vertices[4096];
+    SEA_BLOCK m_blocks[SEA_BLOCK_CAPACITY];
+    SEA_VERTEX m_vertices[SEA_VERTEX_CAPACITY];
 
     dword m_meshFlags;
     SEA_VERTEX *m_pVertices;
@@ -122,7 +125,7 @@ public:
     float m_gridStep;
     float m_density;
     CVECTOR m_sunDir;
-    float m_angles[7];
+    float m_angles[SEA_ANGLE_COUNT];
     float m_seaSpeed;
     int m_seaFrequency;
     float m_seaAmplitude;

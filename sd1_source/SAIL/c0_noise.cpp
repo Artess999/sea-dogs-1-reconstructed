@@ -1,3 +1,3 @@
 #include "SAIL.h"
 
-signed char g_noise[0x4000];
+signed char g_noise[SAIL_NOISE_SAMPLE_COUNT];

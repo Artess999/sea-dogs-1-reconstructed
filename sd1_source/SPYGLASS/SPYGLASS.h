@@ -40,8 +40,8 @@ public:
     float m_zoom;
     float m_minZoom;
     float m_maxZoom;
-    TEXTURED_SPRITE_FACE m_screenFaces[6];
-    TEXTURED_SPRITE_FACE m_ocean[32][3];
+    TEXTURED_SPRITE_FACE m_screenFaces[SPYGLASS_SCREEN_FACE_COUNT];
+    TEXTURED_SPRITE_FACE m_ocean[SPYGLASS_OCEAN_FACE_COUNT][3];
 };
 
 #endif

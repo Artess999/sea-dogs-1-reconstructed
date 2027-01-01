@@ -10,7 +10,7 @@
 #include "service.h"
 
 #define WS_SELECTION_ITEM_COUNT 64
-#define WS_SELECTION_TEXT_CAPACITY 0x40
+#define WS_SELECTION_TEXT_CAPACITY 64
 
 class WS_VMENU : public Entity
 {
@@ -29,7 +29,7 @@ public:
     char m_pad[0x74];
     VAPI *m_api;
     SERVICE *m_service;
-    TEXTURED_FACE m_face[6];
+    TEXTURED_FACE m_face[TEXTURED_QUAD_FACE_COUNT];
     long m_font;
     long m_fontDim;
     long m_count;

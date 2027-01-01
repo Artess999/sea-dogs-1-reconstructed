@@ -4,10 +4,8 @@
 #include <string.h>
 #include "smoke.h"
 
-#define SMOKE_FIRE_PHASE_COUNT 4
-
 static long g_fireFortTexture = INVALID_TEXTURE;
-static const float s_firePhaseSpeed[4] = {1.0f, 1.4f, 0.8f, 0.9f};
+static const float s_firePhaseSpeed[SMOKE_FIRE_PHASE_COUNT] = {1.0f, 1.4f, 0.8f, 0.9f};
 
 SOUND_API *g_soundService = 0;
 

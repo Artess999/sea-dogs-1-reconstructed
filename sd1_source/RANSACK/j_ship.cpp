@@ -388,7 +388,7 @@ int RansackShipExchange::SwapShips()
         targetCount += currentCount - remainingCurrent;
     }
 
-    PLAYER_BORT tempBorts[5];
+    PLAYER_BORT tempBorts[PLAYER_BORT_COUNT];
     memcpy(tempBorts, g_ownShip->m_borts, sizeof(tempBorts));
     memcpy(g_ownShip->m_borts, g_targetShip->m_borts, sizeof(tempBorts));
     memcpy(g_targetShip->m_borts, tempBorts, sizeof(tempBorts));

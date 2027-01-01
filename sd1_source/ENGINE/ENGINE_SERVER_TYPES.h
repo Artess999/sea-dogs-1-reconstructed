@@ -25,6 +25,17 @@
 #define ENGINE_TEXTURE_STAGE_COUNT 8
 #define ENGINE_RENDER_CACHE_COLOR_COUNT 4
 
+#define ENGINE_SYSTEM_MESSAGE_CAPACITY 256
+#define ENGINE_FONT_GLYPH_COUNT 256
+#define ENGINE_CLIP_VERTEX_CAPACITY 10
+#define ENGINE_COLLISION_FACE_CAPACITY 1024
+#define ENGINE_GEOM_LOD_COUNT 4
+#define ENGINE_SERVER_LAYER_TABLE_COUNT 20
+#define ENGINE_GEOMETRY_VERTEX_CAPACITY 32768
+#define ENGINE_CLIPPED_VERTEX_CAPACITY 256
+#define ENGINE_TRANSFORMED_VERTEX_CAPACITY 32768
+#define ENGINE_SCREEN_VERTEX_CAPACITY 256
+#define ENGINE_TIMING_COUNT 4
 struct IDirectDraw4;
 struct IDirectDrawSurface4;
 struct IDirectDrawGammaControl;
@@ -37,15 +48,15 @@ struct IDirectDrawClipper;
 class FontTexturePage;
 class PLAYER;
 
-#define ENGINE_LAYER_LIST_CAPACITY 0x400
-#define ENGINE_GAMMA_RAMP_ENTRIES 0x4000
-#define ENGINE_SCREEN_SAVE_CAPACITY 0x800
-#define ENGINE_MESSAGE_DATA_CAPACITY 0x3FF0
-#define ENGINE_SERVER_NAME_CAPACITY 0x20
-#define ENGINE_CORE_NAME_CAPACITY 0x20
+#define ENGINE_LAYER_LIST_CAPACITY 1024
+#define ENGINE_GAMMA_RAMP_ENTRIES 16384
+#define ENGINE_SCREEN_SAVE_CAPACITY 2048
+#define ENGINE_MESSAGE_DATA_CAPACITY 16368
+#define ENGINE_SERVER_NAME_CAPACITY 32
+#define ENGINE_CORE_NAME_CAPACITY 32
 #define ENGINE_GEOM_FILENAME_CAPACITY 256
-#define ENGINE_INI_FILENAME_CAPACITY 0x108
-#define ENGINE_MCI_ERROR_TEXT_CAPACITY 0x100
+#define ENGINE_INI_FILENAME_CAPACITY 264
+#define ENGINE_MCI_ERROR_TEXT_CAPACITY 256
 #define ENGINE_TEXTURE_NAME_CAPACITY 256
 
 class ENGINE_BASE
@@ -255,16 +266,16 @@ class ENGINE_ENTITY;
 class SERVER
 {
 public:
-    SERVER_LAYER m_layersA[20];
-    SERVER_LAYER m_layersB[20];
+    SERVER_LAYER m_layersA[ENGINE_SERVER_LAYER_TABLE_COUNT];
+    SERVER_LAYER m_layersB[ENGINE_SERVER_LAYER_TABLE_COUNT];
 
     int m_tableLayerCount;
 
     IDF m_idf;
 
-    SERVER_MODULE m_modules[1024];
+    SERVER_MODULE m_modules[ENGINE_SERVER_MODULE_CAPACITY];
 
-    SERVER_DATA m_data[1024];
+    SERVER_DATA m_data[ENGINE_SERVER_DATA_CAPACITY];
     HANDLE m_mutex;
 
     dword m_exitCode;
@@ -289,7 +300,7 @@ public:
 
     dword m_quitFlag;
 
-    SYSTEM_MESSAGE m_events[256];
+    SYSTEM_MESSAGE m_events[ENGINE_SYSTEM_MESSAGE_CAPACITY];
 
     int m_eventCount;
 
@@ -314,9 +325,9 @@ public:
     int m_messageAbort;
     ENGINE_CONFIG m_config;
 
-    LAYER *m_layerPtrs[1024];
+    LAYER *m_layerPtrs[ENGINE_LAYER_LIST_CAPACITY];
 
-    int m_coreIndexMap[1024];
+    int m_coreIndexMap[ENGINE_CORE_INDEX_MAP_CAPACITY];
 
     int m_layerCount;
 
@@ -333,7 +344,7 @@ public:
     POINT m_cursorPos;
     POINT m_cursorCenter;
     POINT m_cursorSaved;
-    dword m_timing[4];
+    dword m_timing[ENGINE_TIMING_COUNT];
     ENGINE_API_OBJECT m_api;
 
     dword m_restartRequested;
@@ -440,8 +451,8 @@ typedef RECT_F ENGINE_GLYPH_BOUNDS;
 struct ENGINE_FONT_DATA
 {
     int m_glyphCount;
-    ENGINE_GLYPH_BOUNDS m_glyphs[256];
-    byte m_charMap[256];
+    ENGINE_GLYPH_BOUNDS m_glyphs[ENGINE_FONT_GLYPH_COUNT];
+    byte m_charMap[ENGINE_FONT_GLYPH_COUNT];
     char m_fontName[MAX_PATH];
     char m_fileName[MAX_PATH];
     int m_textureHandle;
@@ -462,7 +473,7 @@ struct ENGINE_GDRAW_VERTEX
     float m_v;
 };
 
-#define ENGINE_FONT_LINE_START_CAPACITY 0x400
+#define ENGINE_FONT_LINE_START_CAPACITY 1024
 
 class ENGINE_FONT_MANAGER
 {
@@ -478,8 +489,8 @@ public:
     void DrawText(int fontIndex, float *rect, const char *text, int flags);
     int WrapText(int fontIndex, void **lineStarts, const char *text);
 
-    ENGINE_FONT_DATA *m_fonts[256];
-    ENGINE_GDRAW_VERTEX m_vertices[6];
+    ENGINE_FONT_DATA *m_fonts[ENGINE_FONT_CAPACITY];
+    ENGINE_GDRAW_VERTEX m_vertices[ENGINE_FONT_VERTEX_COUNT];
     RECT_F m_tempRect;
     RECT_F m_glyphRect;
     RECT_F m_clipRect;
@@ -489,7 +500,7 @@ public:
     dword m_unk_14FC;
 };
 
-#define ENGINE_FONT_PAGE_CAPACITY 0x100
+#define ENGINE_FONT_PAGE_CAPACITY 256
 
 class FontTextureCache
 {
@@ -559,11 +570,11 @@ public:
                  unsigned char fallbackGreen, unsigned char fallbackBlue);
     int ResetColors();
 
-    ENGINE_FONT_COLOR_ENTRY m_entries[4];
+    ENGINE_FONT_COLOR_ENTRY m_entries[ENGINE_RENDER_CACHE_COLOR_COUNT];
     int m_colorCount;
     int m_loaded;
     int m_header[5];
-    RECT m_glyphRects[256];
+    RECT m_glyphRects[ENGINE_FONT_GLYPH_COUNT];
     const void *m_pixelData;
     int m_currentHandle;
     int m_lineHeight;
@@ -642,7 +653,7 @@ struct ENGINE_GEOM_RECORD
     float m_animTime;
     ENGINE_GEOM_BOUNDS m_bounds;
     int m_lodCount;
-    ENGINE_GEOM_LOD *m_lods[4];
+    ENGINE_GEOM_LOD *m_lods[ENGINE_GEOM_LOD_COUNT];
     ENGINE_GEOM_BSP m_bsp;
     char m_fileName[ENGINE_GEOM_FILENAME_CAPACITY];
 };
@@ -650,7 +661,7 @@ struct ENGINE_GEOM_RECORD
 struct GeometryMesh;
 struct ENGINE_GEOM_INSTANCE;
 
-#define ENGINE_GEOM_RECORD_CAPACITY 0x1000
+#define ENGINE_GEOM_RECORD_CAPACITY 4096
 
 class GEOMETRY
 {
@@ -824,13 +835,13 @@ public:
     byte m_unk_0000[0x9C17C];
     ENGINE_RENDER_DEVICE *m_device;
     byte m_unk_9C180[0x9C1D8 - 0x9C180];
-    double m_clipX[10];
-    double m_clipY[10];
-    double m_clipZ[10];
-    float m_polyU[10];
-    float m_polyV[10];
-    dword m_polyColor0[10];
-    dword m_polyColor1[10];
+    double m_clipX[ENGINE_CLIP_VERTEX_CAPACITY];
+    double m_clipY[ENGINE_CLIP_VERTEX_CAPACITY];
+    double m_clipZ[ENGINE_CLIP_VERTEX_CAPACITY];
+    float m_polyU[ENGINE_CLIP_VERTEX_CAPACITY];
+    float m_polyV[ENGINE_CLIP_VERTEX_CAPACITY];
+    dword m_polyColor0[ENGINE_CLIP_VERTEX_CAPACITY];
+    dword m_polyColor1[ENGINE_CLIP_VERTEX_CAPACITY];
     int m_polyCount;
     dword m_lockedScreen;
     dword m_is565;
@@ -919,7 +930,7 @@ struct CollisionMesh
     }
 };
 
-#define ENGINE_COLLISION_MESH_CAPACITY 0x8000
+#define ENGINE_COLLISION_MESH_CAPACITY 32768
 
 struct CollisionMeshTable
 {
@@ -933,7 +944,7 @@ struct CollisionNode
     CollisionNode *m_right;
     float m_plane[3];
     float m_planeDist;
-    dword m_faces[1024];
+    dword m_faces[ENGINE_COLLISION_FACE_CAPACITY];
 };
 
 struct CollisionSector
@@ -947,10 +958,10 @@ struct CollisionSector
 
 enum
 {
-    COLLISION_HIT_CAPACITY = 0x400
+    COLLISION_HIT_CAPACITY = 1024
 };
 
-#define COLLISION_SECTOR_CAPACITY 0x400
+#define COLLISION_SECTOR_CAPACITY 1024
 
 struct CollisionHit
 {
@@ -1021,10 +1032,10 @@ struct ENGINE_TEXTURE_ENTRY
 
 #pragma pack(push, 4)
 
-#define ENGINE_TEXTURE_SLOT_CAPACITY 0x800
-#define ENGINE_TEXTURE_CAPACITY 0x800
-#define ENGINE_GLOBAL_PARAM_COUNT 0x4C
-#define ENGINE_SPRITE_CAPACITY 0x400
+#define ENGINE_TEXTURE_SLOT_CAPACITY 2048
+#define ENGINE_TEXTURE_CAPACITY 2048
+#define ENGINE_GLOBAL_PARAM_COUNT 76
+#define ENGINE_SPRITE_CAPACITY 1024
 
 class ENGINE
 {
@@ -1099,7 +1110,7 @@ public:
     int m_deviceCount;
 
     int m_textureTimeout;
-    int m_textureStages[8];
+    int m_textureStages[ENGINE_TEXTURE_STAGE_COUNT];
 
     int m_globalParams[ENGINE_GLOBAL_PARAM_COUNT];
 
@@ -1129,13 +1140,13 @@ public:
     dword m_unk_9C190;
     GUID m_deviceGuids[4];
     char (*m_deviceNames)[256];
-    double m_clipA[10];
-    double m_clipB[10];
-    double m_clipC[10];
-    float m_clipU[10];
-    float m_clipV[10];
-    dword m_clipColor0[10];
-    dword m_clipColor1[10];
+    double m_clipA[ENGINE_CLIP_VERTEX_CAPACITY];
+    double m_clipB[ENGINE_CLIP_VERTEX_CAPACITY];
+    double m_clipC[ENGINE_CLIP_VERTEX_CAPACITY];
+    float m_clipU[ENGINE_CLIP_VERTEX_CAPACITY];
+    float m_clipV[ENGINE_CLIP_VERTEX_CAPACITY];
+    dword m_clipColor0[ENGINE_CLIP_VERTEX_CAPACITY];
+    dword m_clipColor1[ENGINE_CLIP_VERTEX_CAPACITY];
     int m_clipCount;
 
     void *m_lockedScreen;

@@ -51,13 +51,13 @@ public:
     long m_texture1;
     long m_texture2;
     RECT_F m_area;
-    TEXTURED_FACE m_face[6];
-    TEXTURED_FACE m_face2[6];
-    TEXTURED_FACE m_face3[6];
+    TEXTURED_FACE m_face[TEXTURED_QUAD_FACE_COUNT];
+    TEXTURED_FACE m_face2[TEXTURED_QUAD_FACE_COUNT];
+    TEXTURED_FACE m_face3[TEXTURED_QUAD_FACE_COUNT];
     long m_font;
     char m_text[UI_WIDGET_TEXT_CAPACITY];
     long m_border;
-    TEXTURED_FACE m_quad[8][6];
+    TEXTURED_FACE m_quad[BACKGROUND_BAND_COUNT][TEXTURED_QUAD_FACE_COUNT];
     float m_k;
     long m_textOn;
     dword m_flags;

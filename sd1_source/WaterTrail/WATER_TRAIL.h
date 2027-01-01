@@ -21,6 +21,8 @@
 #define WATERTRAIL_RENDER_TRIANGLE_CAPACITY 2048
 #define WATERTRAIL_INDEX_CAPACITY 2048
 
+#define WATERTRAIL_CANDIDATE_CAPACITY 8096
+#define WATERTRAIL_POLY_BUFFER_CAPACITY 16
 struct TRAIL_MESH_VERTEX
 {
     float x;
@@ -161,7 +163,7 @@ public:
     void SetTrailOffset(float value);
     void SetBaseSize(float value);
 
-    dword m_counts[64];
+    dword m_counts[WATERTRAIL_COUNT_TABLE_CAPACITY];
     TRAIL_POINT m_points[128];
     TRAIL_CORE_VERTEX m_vertices[256];
     dword accumTime;
@@ -222,7 +224,7 @@ public:
     SERVICE *m_renderService;
     COORDINATOR *m_coordinator;
     WATER_TRAIL_CORE m_core;
-    TRAIL_PARTICLE m_particles[32];
+    TRAIL_PARTICLE m_particles[WATERTRAIL_PARTICLE_COUNT];
     TRAIL_WORLD_ENTITY *shipEntity;
     TRAIL_WORLD_ENTITY *emitterEntity;
     dword spawnElapsed;
@@ -268,19 +270,19 @@ extern SEA *g_sea;
 extern dword g_unk_bb24;
 extern TRAIL_LINE g_lineB;
 extern dword g_polyCount;
-extern TRAIL_TRIANGLE_RECORD g_renderTriangles[2048];
+extern TRAIL_TRIANGLE_RECORD g_renderTriangles[WATERTRAIL_RENDER_TRIANGLE_CAPACITY];
 extern TRAIL_LINE g_edge2Line;
 extern dword g_unk_47B44;
-extern TRAIL_INDEX g_indices[2048];
+extern TRAIL_INDEX g_indices[WATERTRAIL_INDEX_CAPACITY];
 extern TRAIL_LINE g_edge1Line;
-extern int g_candidates[8096];
+extern int g_candidates[WATERTRAIL_CANDIDATE_CAPACITY];
 extern float g_centerDistanceB;
 extern float g_edgeLengthScale;
 extern dword g_projectionMode;
 extern float g_centerDistanceA;
 extern dword g_unk_579E4;
-extern TRAIL_CLIP_VERTEX g_polyBufferA[16];
-extern TRAIL_CLIP_VERTEX g_polyBufferB[16];
+extern TRAIL_CLIP_VERTEX g_polyBufferA[WATERTRAIL_POLY_BUFFER_CAPACITY];
+extern TRAIL_CLIP_VERTEX g_polyBufferB[WATERTRAIL_POLY_BUFFER_CAPACITY];
 extern float g_centerX;
 extern float g_centerZ;
 extern TRAIL_LINE g_lineA;

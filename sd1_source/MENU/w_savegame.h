@@ -18,7 +18,7 @@ struct MENU_SAVE_FILE_RECORD
     FILETIME lastWrite;
 };
 
-extern char g_monthNames[13][32];
+extern char g_monthNames[GAME_MONTH_TABLE_ROW_COUNT][GAME_MONTH_NAME_CAPACITY];
 
 class SaveGameWindow : public UI_WINDOW_BASE
 {
@@ -46,13 +46,13 @@ public:
     CEdit *m_editFileName;
     CEdit *m_editFileText;
     CEdit *m_editDesc;
-    MENU_SAVE_FILE_RECORD m_files[256];
+    MENU_SAVE_FILE_RECORD m_files[MENU_SAVE_FILE_CAPACITY];
     RECT m_iconsRect;
     RECT m_iconRect;
     RECT m_spriteRect;
     int m_columns;
     int m_rows;
-    int m_icons[2];
+    int m_icons[MENU_DIALOG_ICON_COUNT];
     RECT m_fileNameRect;
     RECT m_fileTextRect;
     RECT m_screenshotRect;
@@ -60,7 +60,7 @@ public:
     char m_deleteText[MENU_WINDOW_TEXT_CAPACITY];
     char m_overwriteText[MENU_WINDOW_TEXT_CAPACITY];
     char m_overNameText[MENU_WINDOW_TEXT_CAPACITY];
-    MENU_UI_SLOT m_buttonSlots[5];
+    MENU_UI_SLOT m_buttonSlots[MENU_DIALOG_SLOT_COUNT];
     MENU_UI_SLOT m_titles[MENU_TITLE_SLOT_CAPACITY];
     UI_2D *m_ui2d;
     dword m_lastClickTick;

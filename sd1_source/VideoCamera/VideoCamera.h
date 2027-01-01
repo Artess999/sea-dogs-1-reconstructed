@@ -16,9 +16,10 @@
 #include "api2d.h"
 #include "sound_api.h"
 
-#define VIDEOCAMERA_HUD_TEXT_CAPACITY 0x40
-#define VIDEOCAMERA_FILENAME_CAPACITY 0x100
+#define VIDEOCAMERA_HUD_TEXT_CAPACITY 64
+#define VIDEOCAMERA_FILENAME_CAPACITY 256
 
+#define VIDEOCAMERA_TARGET_CAPACITY 16
 class VIDEO_HUD
 {
 public:
@@ -85,7 +86,7 @@ public:
     long m_targetEntityId;
     long m_attachEntityId;
     float m_cameraDistance;
-    long m_targetIds[16];
+    long m_targetIds[VIDEOCAMERA_TARGET_CAPACITY];
     byte m_mouseLookEnabled;
     byte m_attached;
     char pad_1AE[2];

@@ -16,18 +16,25 @@
 #include "vapi.h"
 #include "engine_config.h"
 #include "ui_manager.h"
+#include "ui_types.h"
 #include "ui_window.h"
 #include "ui_globals.h"
 
 #define MENU_SAVE_FILE_CAPACITY 256
 
-#define MENU_CURRENT_LANGUAGE_CAPACITY 0x100
-#define MENU_PATH_PREFIX_CAPACITY 0x1000
-#define MENU_SLOT_TEXT_CAPACITY 0x80
-#define MENU_SLOT_TEXT_LONG_CAPACITY 0x100
-#define MENU_SAVE_DESCRIPTION_CAPACITY 0x100
-#define MENU_WINDOW_TEXT_CAPACITY 0x200
+#define MENU_CURRENT_LANGUAGE_CAPACITY 256
+#define MENU_PATH_PREFIX_CAPACITY 4096
+#define MENU_SLOT_TEXT_CAPACITY 128
+#define MENU_SLOT_TEXT_LONG_CAPACITY 256
+#define MENU_SAVE_DESCRIPTION_CAPACITY 256
+#define MENU_WINDOW_TEXT_CAPACITY 512
 
+#define MENU_BUTTON_SLOT_COUNT 10
+#define MENU_DIALOG_SLOT_COUNT 5
+#define MENU_DIALOG_ICON_COUNT 2
+#define MENU_TYPE_ICON_COUNT 32
+#define MENU_TYPE_ICON_COLUMN_COUNT 8
+#define MENU_SCREEN_WINDOW_COUNT 7
 class CButton;
 
 struct MENU_UI_SLOT
@@ -38,7 +45,7 @@ struct MENU_UI_SLOT
     int m_y;
     int unk_188[2];
     int m_type;
-    int m_surfaces[4];
+    int m_surfaces[UI_FORMAT_SURFACE_COUNT];
     byte pad_1A4[0x18];
     RECT m_sliderRect;
     CButton *m_widget;
@@ -46,16 +53,16 @@ struct MENU_UI_SLOT
 
 class UI_2D;
 
-#define MENU_KEY_LINE_CAPACITY 0x60
-#define MENU_CREDITS_LINE_CAPACITY 0x200
-#define MENU_TITLE_SLOT_CAPACITY 0x40
+#define MENU_KEY_LINE_CAPACITY 96
+#define MENU_CREDITS_LINE_CAPACITY 512
+#define MENU_TITLE_SLOT_CAPACITY 64
 
 class MenuScreenBase : public UI_WINDOW_BASE
 {
 public:
     virtual int MouseMove(int delta);
 
-    MENU_UI_SLOT m_buttonSlots[10];
+    MENU_UI_SLOT m_buttonSlots[MENU_BUTTON_SLOT_COUNT];
     MENU_UI_SLOT m_titles[MENU_TITLE_SLOT_CAPACITY];
     UI_2D *m_ui2d;
 };
@@ -92,7 +99,7 @@ extern OptionsWindow *g_optionsWindow;
 extern SaveGameWindow *g_saveGameWindow;
 extern WORLD_DATA *g_menuWorld;
 
-extern UI_WINDOW_BASE *g_screenWindows[7];
+extern UI_WINDOW_BASE *g_screenWindows[MENU_SCREEN_WINDOW_COUNT];
 
 extern int g_pendingScreen;
 extern dword g_defaultFaceImage;
@@ -119,7 +126,7 @@ extern char g_creditsDir[4];
 extern char g_loadPreviewPrefix[4];
 extern char g_savePreviewPrefix[4];
 extern byte g_appTokenDelimiter;
-extern dword g_typeIconSurfaces[32][8];
+extern dword g_typeIconSurfaces[MENU_TYPE_ICON_COUNT][MENU_TYPE_ICON_COLUMN_COUNT];
 extern char g_surfacePathCache[UI_TRACKED_SURFACE_CAPACITY][UI_SURFACE_PATH_CAPACITY];
 extern API2D *g_helperApi2d;
 extern word g_tgaRowBuffer[0xA80];

@@ -35,14 +35,15 @@ char g_menuSeaSector[11] = "sea_sector";
 char g_menuLandSector[12] = "land_sector";
 char g_menuBoarding[9] = "boarding";
 char g_scriptRecordPathFormat[6] = "%s\\%s";
-char g_idfDelims[4] = {10, 13, 32, 9};
+char g_idfDelims[CORE_TOKEN_IDF_DELIMITER_COUNT] = {10, 13, 32, 9};
 char g_iniHashDelimiter[2] = "#";
 
 char g_emptyProfileDefault[1];
 
-char *g_cmdNames[14] = {"CLOSE",  "ADD",   "DELETE",  "SET_FOR", "COMPLETE",    "DESTROY", "PLAY",
-                        "LAUNCH", "CHECK", "ADVANCE", "OPEN",    "MESSAGE BOX", "SET",     0};
-CORE_ARG_DESC g_argDesc[29] = {
+char *g_cmdNames[CORE_ACTION_COMMAND_NAME_COUNT] = {"CLOSE",   "ADD",         "DELETE", "SET_FOR", "COMPLETE",
+                                                    "DESTROY", "PLAY",        "LAUNCH", "CHECK",   "ADVANCE",
+                                                    "OPEN",    "MESSAGE BOX", "SET",    0};
+CORE_ARG_DESC g_argDesc[CORE_ACTION_ARG_COUNT] = {
     {"Person", "s"},          {"Game", "s"},     {"Ship", "s"},      {"Item", "sl"},      {"Goods", "sl"},
     {"Record", "s"},          {"Quest", "s"},    {"Location", "a"},  {"Expirience", "l"}, {"Module", "s"},
     {"Characteristics", "s"}, {"File", "s"},     {"Rank", "l"},      {"Dialog", "s"},     {"DLink", "s"},
@@ -51,14 +52,14 @@ CORE_ARG_DESC g_argDesc[29] = {
     {"Engine_movie", "s"},    {"Quantity", "l"}, {"hull_hp", "l"},   {"team_hp", "l"},
 };
 char g_tokenDelimiters[5] = " \t\n\r";
-char *g_eventNames[27] = {
+char *g_eventNames[CORE_EVENT_NAME_COUNT] = {
     "level_up",         "game_saved",     "game_paused",   "game_unpaused", "exp_points", "journal",
     "got_item",         "lost_item",      "got_gold",      "lost_gold",     "got_goods",  "lost_goods",
     "island_opened",    "officer_joined", "officer_leave", "joined",        "leave",      "reputations_up",
     "reputations_down", "got_ship",       "open_sea",      "street",        "tavern",     "store",
     "shipyard",         "townhall",       "fort"};
-char *g_monthNames[12] = {"January", "February", "March",     "April",   "May",      "June",
-                          "July",    "August",   "September", "October", "November", "December"};
+char *g_monthNames[GAME_MONTH_COUNT] = {"January", "February", "March",     "April",   "May",      "June",
+                                        "July",    "August",   "September", "October", "November", "December"};
 
 const char g_lcoreInitName[24] = "LCORE::Init(void* _API)";
 const char g_lcoreExecuteName[32] = "LCORE::Execute(DWORD DeltaTime)";
@@ -79,12 +80,12 @@ char g_pathLogic[4];
 char g_pathSub[4];
 char g_defaultSubName[CORE_DEFAULT_SUB_NAME_CAPACITY];
 int g_townRecordCount;
-CORE_TOWN_RECORD g_townRecords[32];
+CORE_TOWN_RECORD g_townRecords[CORE_TOWN_RECORD_COUNT];
 ENGINE_CAMERA_RECORD g_townWorldBlock;
-int g_loadingTextures[3];
-SCRIPT_ARG_SLOT g_scriptArgs[16];
-char g_eventText[27][128];
-dword g_marqueStates[5];
+int g_loadingTextures[CORE_LOADING_TEXTURE_COUNT];
+SCRIPT_ARG_SLOT g_scriptArgs[CORE_SCRIPT_ARG_COUNT];
+char g_eventText[CORE_EVENT_TEXT_COUNT][CORE_EVENT_TEXT_CAPACITY];
+dword g_marqueStates[NATION_COUNT];
 char g_goodsNames[PLAYER_GOODS_CAPACITY][PLAYER_GOODS_NAME_CAPACITY];
 char g_itemNames[PLAYER_GOODS_CAPACITY][PLAYER_GOODS_NAME_CAPACITY];
 LOG *g_log;

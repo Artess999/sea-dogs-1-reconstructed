@@ -25,11 +25,11 @@ public:
 
     VAPI *m_api;
     SERVICE *m_renderer;
-    CVECTOR m_points[64];
-    long m_handles[64];
+    CVECTOR m_points[FAKELS_GROUP_POINT_CAPACITY];
+    long m_handles[FAKELS_GROUP_HANDLE_CAPACITY];
     long m_model;
     dword m_animated;
-    word m_pointFrames[64];
+    word m_pointFrames[FAKELS_GROUP_POINT_CAPACITY];
     dword m_alive;
     long m_pointCount;
     long m_texture;

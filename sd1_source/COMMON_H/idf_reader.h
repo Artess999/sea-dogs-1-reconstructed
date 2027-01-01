@@ -4,9 +4,6 @@
 #include <windows.h>
 #include "idf.h"
 
-#define IDF_FIELD_COUNT 32
-#define IDF_CACHE_ENTRY_COUNT 32
-
 enum
 {
     IDF_INVALID_RECORD = -1
@@ -40,12 +37,12 @@ public:
     int m_recordCount;
     dword m_header2;
     dword m_fieldCount;
-    IDF_FIELD m_fields[32];
+    IDF_FIELD m_fields[IDF_FIELD_COUNT];
     dword m_cacheEnabled;
     int m_cacheCount;
     int m_cacheNext;
-    int m_cacheIds[32];
-    IDF_CACHE_ENTRY m_cache[32];
+    int m_cacheIds[IDF_CACHE_ENTRY_COUNT];
+    IDF_CACHE_ENTRY m_cache[IDF_CACHE_ENTRY_COUNT];
     HANDLE m_hFile;
     int m_currentRecord;
     dword unk_221A8;

@@ -3,7 +3,7 @@
 #include <string.h>
 #include "WSPOPUP.h"
 
-#define WSPOPUP_LANGUAGE_CAPACITY 0x100
+#define WSPOPUP_LANGUAGE_CAPACITY 256
 
 static char g_language[WSPOPUP_LANGUAGE_CAPACITY];
 
@@ -17,7 +17,7 @@ static void *g_fontApi2d;
 
 enum
 {
-    WSPOPUP_FONT_CAPACITY = 0x400
+    WSPOPUP_FONT_CAPACITY = 1024
 };
 
 static int g_fontTable[WSPOPUP_FONT_CAPACITY];

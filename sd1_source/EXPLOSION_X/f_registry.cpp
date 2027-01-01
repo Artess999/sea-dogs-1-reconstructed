@@ -3,8 +3,8 @@
 
 #define EXPLOSION_X_PARTICLE_TEXTURE_COUNT 5
 
-static char *s_particleTextureNames[5] = {"particle0.cff", "particle1.cff", "particle2.cff", "particle3.cff",
-                                          "particle4.cff"};
+static char *s_particleTextureNames[EXPLOSION_X_PARTICLE_TEXTURE_COUNT] = {
+    "particle0.cff", "particle1.cff", "particle2.cff", "particle3.cff", "particle4.cff"};
 
 EXPLOSION_X_REGISTRY::EXPLOSION_X_REGISTRY()
 {

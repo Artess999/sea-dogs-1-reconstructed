@@ -32,10 +32,12 @@
 
 #include "world_data.h"
 
-#define TOWN_REGION_NAME_CAPACITY 0x48
-#define TOWN_REGION_STOCK_COUNT 0x80
+#define TOWN_REGION_NAME_CAPACITY 72
+#define TOWN_REGION_STOCK_COUNT 128
 #define TOWN_PATH_PREFIX_CAPACITY 4096
 
+#define TOWN_REGION_GOODS_COUNT 32
+#define TOWN_SCREEN_WINDOW_COUNT 32
 inline const char *WORLD_DATA::GetField(int recordIndex, const char *name)
 {
     strcpy(m_scratch, g_strZero);
@@ -54,7 +56,7 @@ struct TWN_REGION_ENTRY
     char name[TOWN_REGION_NAME_CAPACITY];
     signed char stockA[TOWN_REGION_STOCK_COUNT];
     signed char stockB[TOWN_REGION_STOCK_COUNT];
-    unsigned short stock[32];
+    unsigned short stock[TOWN_REGION_GOODS_COUNT];
     byte pad_188[0x180];
     dword m_lastDay;
     dword m_lastMonth;
@@ -71,10 +73,6 @@ struct TWN_REGION_TABLE
 #include "ui_manager.h"
 #include "ui_globals.h"
 
-#define TOWN_FRAME_IMAGE_COUNT 32
-#define TOWN_FRAME_LINE_NAME_COUNT 8
-#define TOWN_DECOR_IMAGE_COUNT 10
-#define TOWN_DECOR_NAME_COUNT 7
 
 inline int TwnGetFontId(FONT *font, char *face, int size)
 {
@@ -145,9 +143,9 @@ extern int g_shipIndex;
 extern dword g_priceModifier;
 extern dword g_tradeSkillBonus;
 extern dword g_fleetCount;
-extern dword g_frameImages[32][8];
-extern dword g_decorImages[10][8];
-extern UI_WINDOW_BASE *g_screenWindows[32];
+extern dword g_frameImages[TOWN_FRAME_IMAGE_COUNT][TOWN_FRAME_IMAGE_COLUMN_COUNT];
+extern dword g_decorImages[TOWN_DECOR_IMAGE_COUNT][TOWN_DECOR_IMAGE_COLUMN_COUNT];
+extern UI_WINDOW_BASE *g_screenWindows[TOWN_SCREEN_WINDOW_COUNT];
 extern dword g_regionFlags;
 extern TWN_REGION_ENTRY *g_regionEntry;
 extern TWN_TRADE *g_tradeWindow;
@@ -188,7 +186,7 @@ extern char g_emptyBuyText[4];
 extern char g_emptyHullSumText[4];
 extern char g_emptyRigSumText[4];
 extern char g_minusSign[4];
-extern PLAYER *g_fleetShips[8];
+extern PLAYER *g_fleetShips[PLAYER_CHILD_CAPACITY];
 
 extern char g_pathPrefix[TOWN_PATH_PREFIX_CAPACITY];
 

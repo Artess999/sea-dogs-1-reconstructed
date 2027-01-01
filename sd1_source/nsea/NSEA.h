@@ -16,6 +16,7 @@
 #define NSEA_LOD_GRID_LEVEL_COUNT 5
 #define NSEA_MATRIX_ELEMENT_COUNT 9
 
+#define NSEA_GRID_PLANE_COUNT 5
 enum
 {
     NSEA_LOD_COUNT = 4,
@@ -39,7 +40,7 @@ inline CVECTOR MakeVec(float x, float y, float z)
 
 struct NSEA_MAT3
 {
-    float m[9];
+    float m[NSEA_MATRIX_ELEMENT_COUNT];
 };
 
 CVECTOR *__fastcall Vec3Set(CVECTOR *out, float x, float y, float z);
@@ -88,7 +89,7 @@ struct NSEA_LOD
     float m_maxHeight;
     float m_minHeight;
     NSEA_COMPLEX *m_spectrum;
-    NSEA_GRID_CELL *m_grids[5];
+    NSEA_GRID_CELL *m_grids[NSEA_LOD_GRID_LEVEL_COUNT];
 
     void GenerateSpectrum(float angleCount, float amplitudeScale, float windSpeed, float windDirX, float windDirZ);
     void Update(float time);
@@ -147,17 +148,17 @@ public:
     byte **m_heightMap;
     int m_lodMax;
     int m_lodMin;
-    float m_matrix[9];
+    float m_matrix[NSEA_MATRIX_ELEMENT_COUNT];
     CVECTOR m_cam;
-    float m_inv[9];
+    float m_inv[NSEA_MATRIX_ELEMENT_COUNT];
     CVECTOR m_origin;
-    CVECTOR m_planes[5];
+    CVECTOR m_planes[NSEA_GRID_PLANE_COUNT];
     long m_material;
     dword unk_21c;
     NSEA_MESH m_mesh;
     dword unk_234;
     int unk_238;
-    NSEA_LOD m_lods[4];
+    NSEA_LOD m_lods[NSEA_LOD_COUNT];
 };
 
 class NSEA : public NSEA_MID

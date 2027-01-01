@@ -288,10 +288,10 @@ void NAVIGATOR::BuildRotatedQuad(NAV_QUAD_BASE rect, float offsetX, float offset
                                  D3D_TLVERTEX *verts)
 {
     float halfWidth = rect.width * 0.5f;
-    float xs[4];
-    float ys[4];
-    float us[4];
-    float vs[4];
+    float xs[NAVIGATOR_COMPASS_CORNER_COUNT];
+    float ys[NAVIGATOR_COMPASS_CORNER_COUNT];
+    float us[NAVIGATOR_COMPASS_CORNER_COUNT];
+    float vs[NAVIGATOR_COMPASS_CORNER_COUNT];
     us[0] = 0.0f;
     us[1] = 1.0f;
     us[2] = 1.0f;

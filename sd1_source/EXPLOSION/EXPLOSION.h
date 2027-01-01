@@ -12,6 +12,7 @@
 
 #define EXPLOSION_PARTICLE_COUNT 20
 
+#define EXPLOSION_SERVICE_ID_CAPACITY 4
 inline float EXPLOSION_LENGTH(const CVECTOR &v)
 {
     float z = v.z;
@@ -52,7 +53,7 @@ public:
     virtual long ProcessMessage(LPBYTE pData);
 
     dword m_id;
-    char m_serviceId[0x04];
+    char m_serviceId[EXPLOSION_SERVICE_ID_CAPACITY];
     dword m_flags;
     long m_handle;
     char pad1[0x70];
@@ -63,7 +64,7 @@ public:
     char pad2[0x04];
     long m_budget;
     char pad3[0x04];
-    EXPLOSION_PARTICLE m_particle[20];
+    EXPLOSION_PARTICLE m_particle[EXPLOSION_PARTICLE_COUNT];
     VAPI *m_api;
     SERVICE *m_service;
     SOUND_API *m_soundService;

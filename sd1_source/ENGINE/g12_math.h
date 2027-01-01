@@ -28,8 +28,8 @@ extern float g_screenCenterX;
 extern float g_screenCenterY;
 extern ENGINE_CLIP_COUNTS g_clipCounts;
 extern float g_clipScaleB;
-extern ENGINE_TRANSFORMED_VERTEX g_transformedVertices[32768];
-extern ENGINE_TL_VERTEX g_screenVertices[256];
+extern ENGINE_TRANSFORMED_VERTEX g_transformedVertices[ENGINE_TRANSFORMED_VERTEX_CAPACITY];
+extern ENGINE_TL_VERTEX g_screenVertices[ENGINE_SCREEN_VERTEX_CAPACITY];
 
 extern const float g_f_zero;
 extern const double g_d_zero;

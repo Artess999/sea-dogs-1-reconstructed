@@ -23,6 +23,7 @@
 
 #include "world_data.h"
 
+#define INTRODUCTION_LINE_ID_CAPACITY 1024
 inline const char *WORLD_DATA::GetField(int recordIndex, const char *name)
 {
     strcpy(m_scratch, g_strDefaultValue);
@@ -89,7 +90,7 @@ public:
     float m_scaleX;
     float m_scaleY;
     char *m_textBuffer;
-    int m_lineIds[1024];
+    int m_lineIds[INTRODUCTION_LINE_ID_CAPACITY];
     RECT m_rectA;
     RECT m_rectB;
     RECT m_rectC;
@@ -97,7 +98,7 @@ public:
     dword m_delta;
     dword m_lastFrameTick;
     dword m_shade;
-    TEXTURED_FACE m_faces[5];
+    TEXTURED_FACE m_faces[INTRODUCTION_FACE_COUNT];
     byte pad_34B54[0x20];
     float m_fade;
     float m_alpha;

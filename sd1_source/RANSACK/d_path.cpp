@@ -103,9 +103,9 @@ static __inline const char *SplitPathToken(const char *source, char *out, const 
 
 void RansackPath::ResolveTemplate(char *source)
 {
-    char destination[1024];
-    char keyName[1024];
-    char returned[1024];
+    char destination[RANSACK_PATH_OUTPUT_CAPACITY];
+    char keyName[RANSACK_PATH_OUTPUT_CAPACITY];
+    char returned[RANSACK_PATH_OUTPUT_CAPACITY];
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
     const char *cursor = RansackFindToken(source, "#");
@@ -140,10 +140,10 @@ void RansackPath::ResolveKey(char *buffer, const char *token)
 #pragma warning(disable : 4716)
 const char *RansackPath::ResolveApp(const char *app, char *source)
 {
-    char returned[1024];
-    char destination[1024];
-    char expanded[1024];
-    char keyName[1024];
+    char returned[RANSACK_PATH_OUTPUT_CAPACITY];
+    char destination[RANSACK_PATH_OUTPUT_CAPACITY];
+    char expanded[RANSACK_PATH_OUTPUT_CAPACITY];
+    char keyName[RANSACK_PATH_OUTPUT_CAPACITY];
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
     const char *cursor = RansackFindToken(source, "@");
@@ -195,7 +195,7 @@ const char *RansackPath::ResolveApp(const char *app, char *source)
 
 void RansackPath::ReadKey(const char *app, const char *key, char *out)
 {
-    char expanded[1024];
+    char expanded[RANSACK_PATH_OUTPUT_CAPACITY];
     GetPrivateProfileStringA(app, key, g_readKeyDefault, out, RANSACK_PATH_OUTPUT_CAPACITY, m_dir);
     ResolveTemplate(out);
     ResolveApp(app, out);
@@ -229,7 +229,7 @@ void RansackPath::ReadKey(const char *app, const char *key, char *out)
 
 char *RansackPath::GetKey(const char *app, const char *key)
 {
-    char expanded[1024];
+    char expanded[RANSACK_PATH_OUTPUT_CAPACITY];
     GetPrivateProfileStringA(app, key, g_getKeyDefault, m_value, sizeof(m_value), m_dir);
     ResolveTemplate(m_value);
     ResolveApp(app, m_value);
@@ -260,7 +260,7 @@ char *RansackPath::GetKey(const char *app, const char *key)
 
 void RansackPath::GetKeyInto(const char *app, const char *key, char *source)
 {
-    char expanded[1024];
+    char expanded[RANSACK_PATH_OUTPUT_CAPACITY];
     GetPrivateProfileStringA(app, key, g_getKeyDefault, m_value, sizeof(m_value), m_dir);
     ResolveTemplate(m_value);
     ResolveApp(app, m_value);
@@ -310,7 +310,7 @@ void RansackPath::GetKeyInto(const char *app, const char *key, char *source)
 
 void RansackPath::GetRectKey(const char *app, const char *key, int *out, float scaleX, float scaleY)
 {
-    char expanded[1024];
+    char expanded[RANSACK_PATH_OUTPUT_CAPACITY];
     GetPrivateProfileStringA(app, key, g_getKeyDefault, m_value, sizeof(m_value), m_dir);
     ResolveTemplate(m_value);
     ResolveApp(app, m_value);
@@ -351,7 +351,7 @@ void RansackPath::GetRectKey(const char *app, const char *key, int *out, float s
 
 void RansackPath::GetIntList(const char *app, const char *key, int *out, int trailingDest)
 {
-    char expanded[1024];
+    char expanded[RANSACK_PATH_OUTPUT_CAPACITY];
     GetPrivateProfileStringA(app, key, g_getKeyDefault, m_value, sizeof(m_value), m_dir);
     ResolveTemplate(m_value);
     ResolveApp(app, m_value);

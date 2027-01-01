@@ -19,7 +19,7 @@ OptionsWindow *g_optionsWindow = 0;
 SaveGameWindow *g_saveGameWindow = 0;
 WORLD_DATA *g_menuWorld = 0;
 
-UI_WINDOW_BASE *g_screenWindows[7];
+UI_WINDOW_BASE *g_screenWindows[MENU_SCREEN_WINDOW_COUNT];
 
 int g_currentScreen = 0;
 dword g_screenSwitchPending = 0;
@@ -53,7 +53,7 @@ dword g_scrollUpDown = 0;
 dword g_scrollDownNormal = 0;
 dword g_scrollDownHot = 0;
 dword g_scrollDownDown = 0;
-dword g_sliderImages[3] = {0, 0, 0};
+dword g_sliderImages[UI_SLIDER_IMAGE_COUNT] = {0, 0, 0};
 dword g_unusedSurface = 0;
 ENGINE_CONFIG *g_gameInfo = 0;
 float g_uiScaleX = 0.0f;
@@ -86,7 +86,7 @@ char g_savePreviewPrefix[4];
 byte g_appTokenDelimiter = 0x40;
 char g_assetDelimiter = ',';
 
-dword g_typeIconSurfaces[32][8];
+dword g_typeIconSurfaces[MENU_TYPE_ICON_COUNT][MENU_TYPE_ICON_COLUMN_COUNT];
 
 char g_surfacePathCache[UI_TRACKED_SURFACE_CAPACITY][UI_SURFACE_PATH_CAPACITY];
 dword g_trackedSurfaces[UI_TRACKED_SURFACE_CAPACITY];

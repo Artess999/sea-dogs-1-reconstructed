@@ -24,7 +24,7 @@ public:
 
     VAPI *m_api;
     SERVICE *m_service;
-    MARKER_ELEMENT m_entries[16];
+    MARKER_ELEMENT m_entries[MARKER_ENTRY_CAPACITY];
 };
 
 #endif

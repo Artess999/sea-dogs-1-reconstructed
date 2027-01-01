@@ -1,4 +1,5 @@
 #include "d_types.h"
+#include "game_date.h"
 
 void RECT_F::Offset(float dx, float dy)
 {
@@ -8,5 +9,5 @@ void RECT_F::Offset(float dx, float dy)
     bottom = bottom + dy;
 }
 
-char *g_months[12] = {"January", "February", "March",     "April",   "May",      "June",
-                      "July",    "August",   "September", "October", "November", "December"};
+char *g_months[GAME_MONTH_COUNT] = {"January", "February", "March",     "April",   "May",      "June",
+                                    "July",    "August",   "September", "October", "November", "December"};

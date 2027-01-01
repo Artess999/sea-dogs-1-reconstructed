@@ -4,6 +4,8 @@
 #include "MENU.h"
 #include "ui_types.h"
 
+#define MENU_ICON_SET_COUNT 32
+#define MENU_SCROLL_SURFACE_SET_COUNT 2
 struct MENU_ICON_SET
 {
     int surfaceA;
@@ -13,7 +15,7 @@ struct MENU_ICON_SET
     dword unk_10[4];
 };
 
-extern MENU_ICON_SET g_iconSets[32];
+extern MENU_ICON_SET g_iconSets[MENU_ICON_SET_COUNT];
 
 struct MENU_UI_SURFACE_SET
 {
@@ -23,11 +25,11 @@ struct MENU_UI_SURFACE_SET
     dword unk_0C[5];
 };
 
-extern MENU_UI_SURFACE_SET g_scrollSurfaceSets[2];
+extern MENU_UI_SURFACE_SET g_scrollSurfaceSets[MENU_SCROLL_SURFACE_SET_COUNT];
 
 extern double g_iconPaddingScale;
 
-extern char MenuButtonSuffixes[4][20];
+extern char MenuButtonSuffixes[UI_BUTTON_SUFFIX_COUNT][UI_BUTTON_SUFFIX_CAPACITY];
 
 int __fastcall QueryIconSurfaceRects(const char *lpAppName, const char *lpKeyName, int);
 int __fastcall FillScaledRect(int surface, int type, int left, int top, int right, int bottom, RECT *out);

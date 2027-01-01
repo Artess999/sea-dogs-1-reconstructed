@@ -14,7 +14,7 @@ dword g_colorNpcName = 0x005A6464;
 dword g_colorNpcSpeech = 0x00BFF0E1;
 dword g_colorOurSpeechNormal = 0x00FFFFFF;
 dword g_colorOurSpeechActive = 0x000032C8;
-char g_tagSeparators[4] = {'\n', '\r', ' ', '\t'};
+char g_tagSeparators[DIALOG_TERMINAL_TAG_SEPARATOR_COUNT] = {'\n', '\r', ' ', '\t'};
 
 LOCALIZED_PATH *g_path = 0;
 char g_dialogPath[MAX_PATH];

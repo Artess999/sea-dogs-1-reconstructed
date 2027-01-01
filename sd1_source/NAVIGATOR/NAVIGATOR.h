@@ -24,6 +24,14 @@
 #include "api2d.h"
 #include "log.h"
 
+#define NAVIGATOR_MUSIC_NAME_COUNT 32
+#define NAVIGATOR_AMMO_NAME_CAPACITY 32
+#define NAVIGATOR_PATTERN_NATION_COUNT 2
+#define NAVIGATOR_SKY_GROUP_COUNT 2
+#define NAVIGATOR_CLASS_TEXTURE_COUNT 33
+#define NAVIGATOR_SHIP_CAPACITY 64
+#define NAVIGATOR_TOWN_NATION_DATA_COUNT 211
+#define NAVIGATOR_CHARGE_NAME_CAPACITY 256
 enum NAV_TARGET_MODE
 {
     NAV_TARGET_MODE_SCAN = -1,
@@ -77,31 +85,31 @@ struct NAV_ROUTE_POINT
 #define NAVIGATOR_RAY_POINT_COUNT 8
 #define NAVIGATOR_SKY_SHIP_SLOT_COUNT 24
 
-#define NAVIGATOR_STATUS_TEXT_CAPACITY 0x100
-#define NAVIGATOR_MAP_NAME_CAPACITY 0x40
-#define NAVIGATOR_ISLAND_TOWN_NAME_CAPACITY 0x40
-#define NAVIGATOR_MAP_DESCRIPTOR_NAME_CAPACITY 0x40
+#define NAVIGATOR_STATUS_TEXT_CAPACITY 256
+#define NAVIGATOR_MAP_NAME_CAPACITY 64
+#define NAVIGATOR_ISLAND_TOWN_NAME_CAPACITY 64
+#define NAVIGATOR_MAP_DESCRIPTOR_NAME_CAPACITY 64
 #define NAVIGATOR_SKY_EVENT_NAME_CAPACITY 20
-#define NAVIGATOR_HUD_TEXT_CAPACITY 0x100
+#define NAVIGATOR_HUD_TEXT_CAPACITY 256
 
 enum
 {
     NAVIGATOR_MAP_GRID_SIZE = 256,
     NAVIGATOR_MAP_REDUCE_EXTENT = NAVIGATOR_MAP_GRID_SIZE - 2,
     NAVIGATOR_TARGET_CAPACITY = 256,
-    NAVIGATOR_POINT_CAPACITY = 0x800,
+    NAVIGATOR_POINT_CAPACITY = 2048,
     NAVIGATOR_COMPASS_TRIANGLE_COUNT = 28,
     NAVIGATOR_COMPASS_VERTEX_COUNT = NAVIGATOR_COMPASS_TRIANGLE_COUNT * 3
 };
 
 #define NAVIGATOR_MUSIC_COUNT 4
-#define NAVIGATOR_MUSIC_NAME_CAPACITY 0x40
+#define NAVIGATOR_MUSIC_NAME_CAPACITY 64
 
 class NAVIGATOR_WORLD_DATA : public WORLD_DATA
 {
 public:
     char m_statusText[NAVIGATOR_STATUS_TEXT_CAPACITY];
-    char m_musicNames[32][NAVIGATOR_MUSIC_NAME_CAPACITY];
+    char m_musicNames[NAVIGATOR_MUSIC_NAME_COUNT][NAVIGATOR_MUSIC_NAME_CAPACITY];
     int m_targetScanTimer;
     int m_targetsUpdateTimer;
     char m_mapName[NAVIGATOR_MAP_NAME_CAPACITY];
@@ -146,7 +154,7 @@ struct NAV_TARGET_RECORD
     union
     {
         char name[0x40];
-        int links[16];
+        int links[NAVIGATOR_TARGET_LINK_COUNT];
     };
 
     int m_highlightEnabled;
@@ -230,10 +238,10 @@ struct NAV_SKY_EVENT
             int m_nationB;
         };
 
-        int m_nations[2];
+        int m_nations[NAVIGATOR_PATTERN_NATION_COUNT];
     };
 
-    int m_shipSlots[2][24];
+    int m_shipSlots[NAVIGATOR_SKY_GROUP_COUNT][NAVIGATOR_SKY_SHIP_SLOT_COUNT];
     char m_name[NAVIGATOR_SKY_EVENT_NAME_CAPACITY];
     int m_flags;
     int m_extra;
@@ -255,7 +263,7 @@ struct NAV_DAMAGE_LAYOUT
 {
     float unk_00;
     float unk_04;
-    NAV_DAMAGE_LEVEL m_levels[3];
+    NAV_DAMAGE_LEVEL m_levels[NAVIGATOR_DAMAGE_LEVEL_COUNT];
     int m_extraInt0;
     int m_extraInt1;
     int m_extraInt2;
@@ -400,12 +408,12 @@ public:
     int m_combatStarted;
     int m_skyEventActive;
     int m_combatState;
-    long m_classTextures[33];
+    long m_classTextures[NAVIGATOR_CLASS_TEXTURE_COUNT];
     long m_selectTexture;
     int m_classCount;
-    NAV_WAYPOINT m_waypoints[32];
+    NAV_WAYPOINT m_waypoints[NAVIGATOR_WAYPOINT_CAPACITY];
     int m_waypointCount;
-    NAV_ROUTE_POINT m_routes[64];
+    NAV_ROUTE_POINT m_routes[NAVIGATOR_ROUTE_POINT_COUNT];
     GAME_VECTOR m_waypointTarget;
     COORDINATOR *m_coordinator;
     int m_viewportId;
@@ -450,7 +458,7 @@ public:
     char m_windSpeedText[NAVIGATOR_HUD_TEXT_CAPACITY];
     char m_ammoText[NAVIGATOR_HUD_TEXT_CAPACITY];
     char m_chargeText[NAVIGATOR_HUD_TEXT_CAPACITY];
-    NAV_PANEL_BAR m_panelBars[4];
+    NAV_PANEL_BAR m_panelBars[NAVIGATOR_PANEL_BAR_COUNT];
     long m_compassGearTextureA;
     long m_compassGearTextureB;
     D3D_TLVERTEX m_compassA[NAVIGATOR_COMPASS_VERTEX_COUNT];
@@ -465,7 +473,7 @@ public:
     float m_mapScaleFactor;
     int m_cannonSideExtra;
     byte unk_7E010[0xC];
-    RECT_F m_chargeIndicator[3];
+    RECT_F m_chargeIndicator[NAVIGATOR_CHARGE_NAME_COUNT];
     byte unk_7E04C[0x10];
     int m_damagePanelCenterX;
     int m_damagePanelCenterY;
@@ -485,7 +493,7 @@ public:
     int m_trackedTargetId;
     long m_objectLandTexture;
     NAV_DAMAGE_LAYOUT m_damageLayout;
-    NAV_CHARGE_BAR m_chargeBars[4];
+    NAV_CHARGE_BAR m_chargeBars[NAVIGATOR_CHARGE_BAR_COUNT];
     int m_selectedAmmo;
 };
 
@@ -513,7 +521,7 @@ public:
     float m_commandUVLeft;
     float m_commandUVTop;
     int m_commandUVRight;
-    NAV_UI_ROW m_rows[6];
+    NAV_UI_ROW m_rows[NAVIGATOR_UI_ROW_COUNT];
     byte unk_ui_1264[0x40];
     int m_scrollTop;
     int m_scrollBottom;
@@ -565,7 +573,7 @@ public:
     RECT_F m_zoomOut;
     int m_zoomOutHeld;
     int m_zoomInHeld;
-    int m_ammoCounts[4];
+    int m_ammoCounts[NAVIGATOR_AMMO_TYPE_COUNT];
     RECT_F m_chargePos;
     PLAYER *m_currentShip;
     PLAYER *m_selectedTargetShip;
@@ -662,7 +670,7 @@ struct NAV_COMBAT_SHIPS
 {
     int m_count;
     int m_listSize;
-    PLAYER *m_ships[64];
+    PLAYER *m_ships[NAVIGATOR_SHIP_CAPACITY];
 };
 
 extern NAV_COMBAT_SHIPS g_combatShips;

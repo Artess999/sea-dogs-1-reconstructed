@@ -10,10 +10,11 @@
 
 #define UI_CONTROL_BUTTON_SURFACE_COUNT 4
 
-#define UI_CONTROL_FONT_NAME_CAPACITY 0x80
-#define UI_CONTROL_TITLE_CAPACITY 0x80
-#define UI_EDIT_TEXT_CAPACITY 0x1000
+#define UI_CONTROL_FONT_NAME_CAPACITY 128
+#define UI_CONTROL_TITLE_CAPACITY 128
+#define UI_EDIT_TEXT_CAPACITY 4096
 
+#define UI_CONTROL_BUTTON_COLOR_COUNT 4
 class FONT;
 
 class CControl
@@ -49,12 +50,12 @@ public:
     int m_flags;
     dword m_color;
     dword m_shadowColor;
-    dword m_btnColors[4];
+    dword m_btnColors[UI_CONTROL_BUTTON_COLOR_COUNT];
     dword m_userData;
     dword m_dragAccum;
     int m_enabled;
     int m_inputActive;
-    int m_btnSurfaces[4];
+    int m_btnSurfaces[UI_CONTROL_BUTTON_SURFACE_COUNT];
     dword m_lastEvent;
     dword m_lastWParam;
     dword m_lastLParam;
@@ -141,7 +142,7 @@ public:
     void SetIntText(int value);
 
     dword m_tag;
-    TEXT_LINE m_lines[512];
+    TEXT_LINE m_lines[UI_EDIT_LINE_CAPACITY];
     int m_lineCount;
     int m_cursor;
     int m_topLine;

@@ -15,7 +15,7 @@ CollisionQueryState g_collisionQuery;
 
 enum
 {
-    ENGINE_COLLISION_NODE_STACK_CAPACITY = 0x100
+    ENGINE_COLLISION_NODE_STACK_CAPACITY = 256
 };
 
 static inline GAME_VECTOR MakeCollisionVector(float x, float y, float z)

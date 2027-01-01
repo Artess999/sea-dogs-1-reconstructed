@@ -87,7 +87,7 @@ struct ENGINE_LAYER_NODE
     union
     {
         ENGINE_LAYER_NODE_FIELDS f;
-        dword fields[32];
+        dword fields[ENGINE_LAYER_NODE_FIELD_COUNT];
     } u;
 
     GAME_MATRIX matrix;
@@ -162,8 +162,8 @@ public:
 struct ENGINE_LIGHT_CLUSTER
 {
     int count;
-    int ids[64];
-    ENGINE_LIGHT_ITEM *items[64];
+    int ids[ENGINE_LIGHT_CLUSTER_COUNT];
+    ENGINE_LIGHT_ITEM *items[ENGINE_LIGHT_CLUSTER_ITEM_CAPACITY];
 };
 
 class ENGINE_LIGHT_CACHE
@@ -183,7 +183,7 @@ public:
     void *context;
     GEOMETRY *cache;
     dword color;
-    ENGINE_LIGHT_CLUSTER clusters[64];
+    ENGINE_LIGHT_CLUSTER clusters[ENGINE_LIGHT_CLUSTER_COUNT];
 };
 
 extern SERVER g_server;

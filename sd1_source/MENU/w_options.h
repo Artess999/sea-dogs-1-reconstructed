@@ -6,6 +6,11 @@
 
 #define MENU_RESOLUTION_NAME_CAPACITY 16
 
+#define MENU_RESOLUTION_PRESET_COUNT 10
+#define MENU_OPTIONS_SLOT_COUNT 92
+#define MENU_OPTION_TOGGLE_COUNT 8
+#define MENU_LANGUAGE_COUNT 32
+#define MENU_LANGUAGE_NAME_CAPACITY 64
 struct MENU_RESOLUTION_PRESET
 {
     int width;
@@ -30,18 +35,18 @@ public:
     virtual int Update();
     virtual int MouseMove(int delta);
     virtual int Input(int msg, int wParam, int lParam);
-    MENU_RESOLUTION_PRESET m_resolutions[10];
+    MENU_RESOLUTION_PRESET m_resolutions[MENU_RESOLUTION_PRESET_COUNT];
     int m_resolutionCount;
-    MENU_UI_SLOT m_slots[92];
-    MENU_UI_SLOT m_titleSlots[64];
+    MENU_UI_SLOT m_slots[MENU_OPTIONS_SLOT_COUNT];
+    MENU_UI_SLOT m_titleSlots[MENU_TITLE_SLOT_CAPACITY];
     UI_2D *m_ui2d;
     dword unk_11C18;
-    int m_toggle[8];
+    int m_toggle[MENU_OPTION_TOGGLE_COUNT];
     byte unk_11C3C[0x150];
     int m_soundTest;
     int m_sliderWidth;
     char m_applyText[MENU_WINDOW_TEXT_CAPACITY];
-    char m_languages[32][64];
+    char m_languages[MENU_LANGUAGE_COUNT][MENU_LANGUAGE_NAME_CAPACITY];
     int m_languageCount;
     int m_deviceCount;
     float m_polsunWidth;

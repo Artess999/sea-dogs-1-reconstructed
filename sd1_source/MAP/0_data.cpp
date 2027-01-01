@@ -95,15 +95,16 @@ int g_whiteMessagesTexture = INVALID_TEXTURE;
 int g_mapMessageTexture2 = INVALID_TEXTURE;
 int g_lastClickTick = 1000;
 int g_lastMessageValue = -1;
-char g_monthTable[13][32] = {"",     "January", "February",  "March",   "April",    "May",     "June",
-                             "July", "August",  "September", "October", "November", "December"};
+char g_monthTable[GAME_MONTH_TABLE_ROW_COUNT][GAME_MONTH_NAME_CAPACITY] = {
+    "",     "January", "February",  "March",   "April",    "May",     "June",
+    "July", "August",  "September", "October", "November", "December"};
 int g_firstMovePending = 1;
 int g_unk_1e204 = 97;
-char g_buttonSuffixes[4][20] = {"-nor", "-hi", "-down", "-dis"};
+char g_buttonSuffixes[UI_BUTTON_SUFFIX_COUNT][UI_BUTTON_SUFFIX_CAPACITY] = {"-nor", "-hi", "-down", "-dis"};
 int g_activeMapIndex = -1;
 int g_unk_1edac = -1;
-char *g_monthNames[12] = {"January", "February", "March",     "April",   "May",      "June",
-                          "July",    "August",   "September", "October", "November", "December"};
+char *g_monthNames[GAME_MONTH_COUNT] = {"January", "February", "March",     "April",   "May",      "June",
+                                        "July",    "August",   "September", "October", "November", "December"};
 char g_defaultFieldValue[2] = "0";
 char g_templateDelimiter[2] = "#";
 char g_appDelimiter[2] = "@";

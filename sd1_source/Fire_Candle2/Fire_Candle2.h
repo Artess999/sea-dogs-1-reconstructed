@@ -13,6 +13,7 @@
 
 #define FIRE_CANDLE_LIGHT_HANDLE_COUNT 64
 
+#define FIRE_CANDLE_TEXTURE_HANDLE_COUNT 2
 struct FIRE_CANDLE2_STATE
 {
     byte frame;
@@ -42,12 +43,12 @@ public:
 
     VAPI *m_api;
     SERVICE *m_renderer;
-    GAME_VECTOR m_points[64];
-    FIRE_CANDLE2_STATE m_state[64];
-    long m_nodeHandles[64];
+    GAME_VECTOR m_points[FIRE_CANDLE_SPAWN_CAPACITY];
+    FIRE_CANDLE2_STATE m_state[FIRE_CANDLE_SPAWN_CAPACITY];
+    long m_nodeHandles[FIRE_CANDLE_LIGHT_HANDLE_COUNT];
     long m_ready;
     long m_spawnedCount;
-    long m_textureHandles[2];
+    long m_textureHandles[FIRE_CANDLE_TEXTURE_HANDLE_COUNT];
 };
 
 #endif

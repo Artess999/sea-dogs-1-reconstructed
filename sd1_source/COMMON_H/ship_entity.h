@@ -13,10 +13,10 @@
 
 #define SHIP_GOODS_COUNT 128
 #define SHIP_GOODS_NAME_CAPACITY 128
-#define SHIP_STATE_ENEMY_NAME_CAPACITY 0x20
-#define SHIP_STATE_ENTITY_NAME_CAPACITY 0x20
-#define SHIP_TEXT_CAPACITY 0x100
-#define SHIP_FORMAT_BUFFER_CAPACITY 0x204
+#define SHIP_STATE_ENEMY_NAME_CAPACITY 32
+#define SHIP_STATE_ENTITY_NAME_CAPACITY 32
+#define SHIP_TEXT_CAPACITY 256
+#define SHIP_FORMAT_BUFFER_CAPACITY 516
 
 class PLAYER;
 class LOCALIZED_PATH;
@@ -153,7 +153,7 @@ public:
     int m_cannonId;
     IDF m_idf;
     dword unk_26DA0;
-    float m_waveSamples[20];
+    float m_waveSamples[SHIP_WAVE_SAMPLE_COUNT];
     float m_wakeLeftScore;
     float m_wakeRightScore;
     float m_forwardRayScore;
@@ -165,7 +165,7 @@ public:
     dword unk_26E14;
     dword unk_26E18;
     long m_modelId;
-    dword m_tailIds[32];
+    dword m_tailIds[SHIP_TAIL_ITEM_COUNT];
 };
 
 #endif

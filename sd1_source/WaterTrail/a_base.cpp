@@ -49,8 +49,8 @@ long GAME_ENTITY::Realize(dword, long)
     return 1;
 }
 
-extern TRAIL_CLIP_VERTEX g_polyBufferA[16];
-extern TRAIL_CLIP_VERTEX g_polyBufferB[16];
+extern TRAIL_CLIP_VERTEX g_polyBufferA[WATERTRAIL_POLY_BUFFER_CAPACITY];
+extern TRAIL_CLIP_VERTEX g_polyBufferB[WATERTRAIL_POLY_BUFFER_CAPACITY];
 
 int g_frothTexture = INVALID_TEXTURE;
 int g_trailTexture = INVALID_TEXTURE;
@@ -61,19 +61,19 @@ SEA *g_sea;
 dword g_unk_bb24;
 TRAIL_LINE g_lineB;
 dword g_polyCount;
-TRAIL_TRIANGLE_RECORD g_renderTriangles[2048];
+TRAIL_TRIANGLE_RECORD g_renderTriangles[WATERTRAIL_RENDER_TRIANGLE_CAPACITY];
 TRAIL_LINE g_edge2Line;
 dword g_unk_47B44;
-TRAIL_INDEX g_indices[2048];
+TRAIL_INDEX g_indices[WATERTRAIL_INDEX_CAPACITY];
 TRAIL_LINE g_edge1Line;
-int g_candidates[8096];
+int g_candidates[WATERTRAIL_CANDIDATE_CAPACITY];
 float g_centerDistanceB;
 float g_edgeLengthScale;
 dword g_projectionMode;
 float g_centerDistanceA;
 dword g_unk_579E4;
-TRAIL_CLIP_VERTEX g_polyBufferA[16];
-TRAIL_CLIP_VERTEX g_polyBufferB[16];
+TRAIL_CLIP_VERTEX g_polyBufferA[WATERTRAIL_POLY_BUFFER_CAPACITY];
+TRAIL_CLIP_VERTEX g_polyBufferB[WATERTRAIL_POLY_BUFFER_CAPACITY];
 float g_centerX;
 float g_centerZ;
 TRAIL_LINE g_lineA;

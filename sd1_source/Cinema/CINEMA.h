@@ -17,11 +17,11 @@
 
 #define CINEMA_FRAME_COUNT 32
 
-#define CINEMA_MODEL_RECORD_PATH_CAPACITY 0x40
-#define CINEMA_AUDIO_RECORD_FILE_CAPACITY 0x20
-#define CINEMA_CREATE_FLAG_PAYLOAD_NAME_CAPACITY 0x20
+#define CINEMA_MODEL_RECORD_PATH_CAPACITY 64
+#define CINEMA_AUDIO_RECORD_FILE_CAPACITY 32
+#define CINEMA_CREATE_FLAG_PAYLOAD_NAME_CAPACITY 32
 #define CINEMA_FIRE_TAG_BYTES 4
-#define CINEMA_FIRE_TEXTURE_NAME_CAPACITY 0x30
+#define CINEMA_FIRE_TEXTURE_NAME_CAPACITY 48
 
 enum CINEMA_VIEW_MODE
 {
@@ -338,7 +338,7 @@ public:
     VAPI *m_viewObj;
     SERVICE *m_renderService;
     SOUND_API *m_soundService;
-    CINEMA_FRAME *m_frames[32];
+    CINEMA_FRAME *m_frames[CINEMA_FRAME_COUNT];
     int m_frameCount;
     CINEMA_RECORD *m_data;
     CINEMA_RECORD *m_cursor;
@@ -348,7 +348,7 @@ public:
     int m_eventCount;
     int m_recordIndex;
     long m_firstId;
-    long m_ids[32];
+    long m_ids[CINEMA_FRAME_COUNT];
     int m_viewState;
     int m_currentFrame;
     int m_paused;

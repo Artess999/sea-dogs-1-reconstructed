@@ -2,8 +2,8 @@
 #include "NAVIGATOR.h"
 #include "NAVIGATOR_data.h"
 
-char *g_months[12] = {"January", "February", "March",     "April",   "May",      "June",
-                      "July",    "August",   "September", "October", "November", "December"};
+char *g_months[GAME_MONTH_COUNT] = {"January", "February", "March",     "April",   "May",      "June",
+                                    "July",    "August",   "September", "October", "November", "December"};
 
 float g_minZoomScale = 0.300000012f;
 float g_gridStep = 3.0f;
@@ -11,8 +11,9 @@ float g_minDistanceToEnemy = 7.0f;
 float g_distanceBetweenShips = 5.0f;
 float g_fireRangeModifier = 1.0f;
 int g_unk_15098[12] = {-1, 4, 3, 6, 8, 7, 5, 4, 3, 2, 1, 0};
-char g_ammoItemNames[4][32] = {"Cannonballs", "Grapes", "Knippels", "Bombs"};
-int g_townNationData[211] = {
+char g_ammoItemNames[NAVIGATOR_AMMO_TYPE_COUNT][NAVIGATOR_AMMO_NAME_CAPACITY] = {"Cannonballs", "Grapes", "Knippels",
+                                                                                 "Bombs"};
+int g_townNationData[NAVIGATOR_TOWN_NATION_DATA_COUNT] = {
     -1, 40, 41, 40, 49, 49, 39, 40, 48, 40, 50, 40, 32, 40, 39, 41, 31, 40, 49, 49, 39, 41, 40, 48, 50, 40, 30,
     50, 40, 32, 48, 40, 39, 38, 41, 31, 40, 49, 58, 48, 29, 50, 33, 39, 41, 56, 60, 40, 30, 50, 60, 40, 32, 48,
     56, 40, 38, 39, 41, 42, 22, 31, 40, 49, 58, 58, 48, 29, 50, 33, 31, 39, 41, 56, 60, 40, 20, 30, 50, 60, 40,
@@ -27,4 +28,4 @@ char g_ammoItemNameKnippels[9] = "Knippels";
 char g_ammoItemNameBombs[6] = "Bombs";
 char g_defaultFieldValue[2] = "0";
 
-int g_dirs[8][2] = {{-1, -1}, {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}};
+int g_dirs[NAVIGATOR_RAY_POINT_COUNT][2] = {{-1, -1}, {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}};

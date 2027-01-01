@@ -12,6 +12,9 @@
 #include "engine_views.h"
 #include "sea_entity.h"
 
+#define SEA_WAVE_COEFFICIENT_COUNT 14
+#define SEA_WAVE_DIRECTION_COUNT 4
+#define SEA_PHASE_DATA_COUNT 14
 union SEA_MESSAGE_VALUE
 {
     dword dwordValue;

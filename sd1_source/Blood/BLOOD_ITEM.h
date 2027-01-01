@@ -18,8 +18,8 @@ public:
     void Update(SERVICE *service, dword delta);
 
     byte m_free;
-    SPRITE_TRAIL_VERTEX m_vertex[32];
-    float m_vel[32][3];
+    SPRITE_TRAIL_VERTEX m_vertex[BLOOD_TRAIL_VERTEX_COUNT];
+    float m_vel[BLOOD_TRAIL_VERTEX_COUNT][3];
 };
 
 #endif

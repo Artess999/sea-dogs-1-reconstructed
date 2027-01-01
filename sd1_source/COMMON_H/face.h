@@ -43,7 +43,7 @@ struct TEXTURED_VERTEX3
 
 struct WS_BOX
 {
-    TEXTURED_FACE face[6];
+    TEXTURED_FACE face[TEXTURED_QUAD_FACE_COUNT];
 };
 
 struct D3D_TLVERTEX

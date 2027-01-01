@@ -14,7 +14,7 @@
 
 #pragma optimize("w", on)
 
-extern ENGINE_TL_VERTEX g_screenVertices[256];
+extern ENGINE_TL_VERTEX g_screenVertices[ENGINE_SCREEN_VERTEX_CAPACITY];
 extern float g_accumulatedArea;
 extern const double g_d_one;
 extern const float g_f_zero;
@@ -546,15 +546,15 @@ int FontTexturePage::Draw(int x, int y, byte *text)
     engine->BindTexture(m_textureHandle[0], 0);
     m_currentTextureHandle = m_textureHandle[0];
 
-    static const D3DRENDERSTATETYPE s_renderStates[6] = {D3DRENDERSTATE_CULLMODE, D3DRENDERSTATE_ALPHATESTENABLE,
-                                                         D3DRENDERSTATE_ALPHAREF, D3DRENDERSTATE_ALPHAFUNC,
-                                                         D3DRENDERSTATE_ZENABLE,  D3DRENDERSTATE_ALPHABLENDENABLE};
-    static const D3DTEXTURESTAGESTATETYPE s_stageStates[7] = {D3DTSS_COLOROP,  D3DTSS_COLORARG1, D3DTSS_COLORARG2,
-                                                              D3DTSS_ALPHAOP,  D3DTSS_ALPHAARG1, D3DTSS_MINFILTER,
-                                                              D3DTSS_MAGFILTER};
+    static const D3DRENDERSTATETYPE s_renderStates[ENGINE_GDRAW_RENDER_STATE_COUNT] = {
+        D3DRENDERSTATE_CULLMODE,  D3DRENDERSTATE_ALPHATESTENABLE, D3DRENDERSTATE_ALPHAREF,
+        D3DRENDERSTATE_ALPHAFUNC, D3DRENDERSTATE_ZENABLE,         D3DRENDERSTATE_ALPHABLENDENABLE};
+    static const D3DTEXTURESTAGESTATETYPE s_stageStates[ENGINE_GDRAW_STAGE_STATE_COUNT] = {
+        D3DTSS_COLOROP,   D3DTSS_COLORARG1, D3DTSS_COLORARG2, D3DTSS_ALPHAOP,
+        D3DTSS_ALPHAARG1, D3DTSS_MINFILTER, D3DTSS_MAGFILTER};
 
-    DWORD oldRenderStates[6];
-    DWORD oldStageStates[7];
+    DWORD oldRenderStates[ENGINE_GDRAW_RENDER_STATE_COUNT];
+    DWORD oldStageStates[ENGINE_GDRAW_STAGE_STATE_COUNT];
 
     int i;
     for (i = 0; i < (int)(ENGINE_GDRAW_RENDER_STATE_COUNT); ++i)

@@ -13,7 +13,7 @@ extern const float g_cameraAngleSpeed;
 
 enum
 {
-    ENGINE_LIGHT_RECORD_CHUNK = 0x100,
+    ENGINE_LIGHT_RECORD_CHUNK = 256,
     ENGINE_LIGHT_RECORD_CHUNK_MASK = 0xFF
 };
 

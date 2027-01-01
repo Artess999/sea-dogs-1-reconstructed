@@ -8,12 +8,13 @@
 
 #define UI_BUTTON_SUFFIX_COUNT 4
 
-#define UI_WIDGET_TEXT_CAPACITY 0x104
-#define UI_FORMAT_TEXT_CAPACITY 0x100
-#define UI_FORMAT_FONT_NAME_CAPACITY 0x40
-#define UI_FORMAT_CAPTION_CAPACITY 0x80
-#define UI_FORMAT_RUN_CAPACITY 0x80
+#define UI_WIDGET_TEXT_CAPACITY 260
+#define UI_FORMAT_TEXT_CAPACITY 256
+#define UI_FORMAT_FONT_NAME_CAPACITY 64
+#define UI_FORMAT_CAPTION_CAPACITY 128
+#define UI_FORMAT_RUN_CAPACITY 128
 
+#define UI_BUTTON_SUFFIX_CAPACITY 20
 typedef void(__fastcall *UI_NOTIFY)(void *sender, dword user);
 
 struct TEXT_LINE
@@ -56,7 +57,7 @@ struct UI_FORMAT_BLOCK
     int y;
     int unk_188[2];
     int type;
-    int surfaces[4];
+    int surfaces[UI_FORMAT_SURFACE_COUNT];
     byte unk_1A4[0x28];
     CButton *widget;
 };

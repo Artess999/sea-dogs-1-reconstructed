@@ -353,6 +353,9 @@ Strictly forbidden (do not use to force a match):
    (`enum`/`static const int` in module-local headers, `#define` in shared
    `COMMON_H` headers where VC6 codegen/name-hash tie-breaks require it),
    never new global objects; preserve array dimensions and layout exactly.
+   Write capacity/count constants and fixed-array extents in decimal
+   (`#define MENU_FILE_CAPACITY 256`, not `0x100`); keep hexadecimal for masks,
+   flags, protocol/API/file-format values and offsets.
 
 Required workflow:
 

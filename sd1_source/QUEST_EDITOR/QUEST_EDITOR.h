@@ -11,8 +11,9 @@
 #include "vapi.h"
 #include "quest_file.h"
 
-#define EDITOR_FILE_BUFFER_CAPACITY 0x4097
+#define EDITOR_FILE_BUFFER_CAPACITY 16535
 
+#define QUEST_EDITOR_COMMAND_COUNT 13
 struct QUEST_MESSAGE_LIST_TAIL
 {
     dword length;
@@ -104,12 +105,12 @@ public:
     float m_lineHeight;
 };
 
-#include "QUEST_EDITOR_data.h"
-
 #define QUEST_EDITOR_MENU_COUNT 4
 
 #define QUEST_EDITOR_CONDITION_COUNT 5
 #define QUEST_EDITOR_QUEST_TYPE_COUNT 26
 #define QUEST_EDITOR_RANK_COUNT 7
+
+#include "QUEST_EDITOR_data.h"
 
 #endif

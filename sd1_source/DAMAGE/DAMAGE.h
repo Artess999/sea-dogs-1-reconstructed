@@ -113,10 +113,10 @@ public:
     SOUND_API *m_soundService;
     GAME_ENTITY *m_entity;
     DAMAGE_RENDER_INFO m_render;
-    TSET_VERTEX m_vertices[48];
-    DAMAGE_SET m_sets[16];
+    TSET_VERTEX m_vertices[DAMAGE_VERTEX_COUNT];
+    DAMAGE_SET m_sets[DAMAGE_SET_COUNT];
     byte *m_colorRamp;
-    DAMAGE_STAIN m_stains[16];
+    DAMAGE_STAIN m_stains[DAMAGE_STAIN_COUNT];
 };
 
 extern const char g_funcInit[];

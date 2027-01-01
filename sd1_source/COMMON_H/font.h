@@ -4,8 +4,11 @@
 #include <windows.h>
 #include "d_types.h"
 
-#define FONT_FACE_NAME_CAPACITY 0x100
+#define FONT_FACE_NAME_CAPACITY 256
 
+#define FONT_GLYPH_COUNT 251
+#define FONT_WRAP_GLYPH_COUNT 4
+#define FONT_CAPACITY 196
 class VAPI;
 class API2D;
 
@@ -32,7 +35,7 @@ struct FONT_ENTRY
     char faceName[FONT_FACE_NAME_CAPACITY];
     int bold;
     HFONT font;
-    FONT_GLYPH glyphs[251];
+    FONT_GLYPH glyphs[FONT_GLYPH_COUNT];
     int unk_D08;
 };
 
@@ -42,7 +45,7 @@ union FONT_TAIL
 
     struct
     {
-        FONT_GLYPH m_wrapGlyphs[4];
+        FONT_GLYPH m_wrapGlyphs[FONT_WRAP_GLYPH_COUNT];
         int m_lastGlyphWidth;
         int pad_34;
         int m_fontCount;
@@ -85,7 +88,7 @@ public:
 
         struct
         {
-            FONT_ENTRY m_fonts[196];
+            FONT_ENTRY m_fonts[FONT_CAPACITY];
             FONT_TAIL m_tail;
         };
     };

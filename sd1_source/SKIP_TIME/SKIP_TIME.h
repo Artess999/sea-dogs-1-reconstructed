@@ -27,9 +27,9 @@ extern const double g_threePiHalf;
 extern const double g_piHalf;
 extern const double g_seven;
 
-extern char *g_months[12];
+extern char *g_months[GAME_MONTH_COUNT];
 
-extern char g_monthTable[13][32];
+extern char g_monthTable[GAME_MONTH_TABLE_ROW_COUNT][GAME_MONTH_NAME_CAPACITY];
 
 struct SKIP_ENTITY : GAME_ENTITY
 {
@@ -53,7 +53,7 @@ class SKIP_TIME_WORLD_DATA : public WORLD_DATA
 {
 public:
     PLAYER *primaryShip;
-    SKIP_SHIP_LINK shipLinks[256];
+    SKIP_SHIP_LINK shipLinks[SKIP_TIME_SHIP_LINK_CAPACITY];
     int shipLinkCount;
     int screenWidth;
     int screenHeight;
@@ -74,7 +74,7 @@ public:
     dword tickDelta;
     dword tickNow;
     int shadeLevel;
-    TEXTURED_SPRITE_FACE faces[5];
+    TEXTURED_SPRITE_FACE faces[SKIP_TIME_WORLD_FACE_COUNT];
     TEXTURED_SPRITE_FACE m_extraFace;
     float alpha;
     float fov;

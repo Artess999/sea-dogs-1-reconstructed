@@ -1,1 +1,3 @@
-char *g_menuStrings[4] = {" Delete ", " Save ", " New ", " Exit "};
+#include "ACTION_EDITOR.h"
+
+char *g_menuStrings[ACTION_EDITOR_MENU_COUNT] = {" Delete ", " Save ", " New ", " Exit "};

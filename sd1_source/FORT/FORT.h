@@ -31,7 +31,7 @@ struct FORT_RECORD
     int id;
     dword key;
     int count;
-    FORT_HIT hits[128];
+    FORT_HIT hits[FORT_TARGET_HIT_CAPACITY];
 };
 
 struct FORT_POINT
@@ -72,7 +72,7 @@ public:
     SOUND_API *m_soundService;
     long m_damageHandle;
     long m_smokeHandle;
-    FORT_RECORD m_records[16];
+    FORT_RECORD m_records[FORT_RECORD_CAPACITY];
 };
 
 #endif

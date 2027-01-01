@@ -18,6 +18,7 @@
 #include "sound_api.h"
 #include "log.h"
 
+#define CANNON_WEAPON_TYPE_COUNT 32
 class PLAYER;
 class CANNON_ENTITY;
 class CANNON_LIGHT;
@@ -32,8 +33,9 @@ class CANNON;
 #define CANNON_BORT_COUNT 5
 #define CANNON_LIGHT_COUNT 4
 
-#define CANNON_MESSAGE_TEXT_CAPACITY 0x100
-#define CANNON_AMMO_NAME_CAPACITY 0x20
+#define CANNON_MESSAGE_TEXT_CAPACITY 256
+#define CANNON_AMMO_NAME_CAPACITY 32
+#define CANNON_AMMO_TYPE_COUNT 4
 
 class CANNON_LIGHT
 {
@@ -185,7 +187,7 @@ public:
     void AddLight(float x, float y, float z, float vx, float vy, float vz, float angle);
 
     WORLD_DATA m_world;
-    CANNON_LIGHT m_lights[4];
+    CANNON_LIGHT m_lights[CANNON_LIGHT_COUNT];
     VAPI *m_api;
     VAPI_DISPATCH_OBJECT *m_dispatch;
     VAPI_DISPATCH_OBJECT *m_dispatch2;
@@ -199,12 +201,12 @@ public:
     long m_soundHandle;
     int unk_33BC8;
     int m_fortId;
-    CANNON_WEAPON_TYPE m_weaponTypes[32];
-    CANNON_BORT m_borts[5];
+    CANNON_WEAPON_TYPE m_weaponTypes[CANNON_WEAPON_TYPE_COUNT];
+    CANNON_BORT m_borts[CANNON_BORT_COUNT];
     int m_bortsLoaded;
     int m_initialReloadPending;
     int m_ready;
-    CANNON_GUN m_guns[128];
+    CANNON_GUN m_guns[CANNON_GUN_COUNT];
     FORT_CANNON_SHOT *m_fortShots;
     int m_fortShotCount;
     int m_cannonCount;
@@ -236,7 +238,7 @@ public:
     int m_reloadMin;
     int m_coordinationMin;
     int m_coordinationMax;
-    CANNON_TARGET_RECORD m_targets[256];
+    CANNON_TARGET_RECORD m_targets[CANNON_TARGET_CAPACITY];
     int m_targetCount;
     byte pad_45D50[0x14];
 };

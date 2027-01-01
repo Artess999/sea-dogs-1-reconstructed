@@ -11,10 +11,7 @@
 #include "g09_layer.h"
 #include "g10_render3d.h"
 
-#define ENGINE_INI_KEY_COUNT 17
-
 #define ENGINE_LOCAL_ERROR_TEXT_CAPACITY 256
-
 struct ENGINE_GEOM_INSTANCE;
 
 struct ENGINE_MESH;
@@ -35,7 +32,7 @@ extern float g_accumulatedArea;
 extern int g_animationUpdateCount;
 extern float g_secondTextureScale;
 extern float g_depthFogScale;
-extern char *g_iniKeyNames[17];
+extern char *g_iniKeyNames[ENGINE_INI_KEY_COUNT];
 
 extern char *__fastcall D3DErrorMessage(int errorCode);
 extern char *__fastcall DirectDrawErrorMessage(int errorCode);

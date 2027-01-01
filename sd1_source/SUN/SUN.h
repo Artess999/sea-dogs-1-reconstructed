@@ -18,6 +18,7 @@
 
 #define SUN_PRESET_COUNT 64
 
+#define SUN_KEY_NAME_CAPACITY 36
 union SUN_MESSAGE_FIELD
 {
     float m_float;
@@ -57,7 +58,7 @@ public:
     int m_count;
     int m_cycleDays;
 
-    SUN_PRESET m_presets[64];
+    SUN_PRESET m_presets[SUN_PRESET_COUNT];
 
     float m_angle;
     float m_time;

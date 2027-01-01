@@ -19,7 +19,7 @@
 #define FORT_CANNON_TARGET_COUNT 256
 #define FORT_CANNON_SHOT_COUNT 128
 
-#define FORT_CANNON_NAME_CAPACITY 0x20
+#define FORT_CANNON_NAME_CAPACITY 32
 
 class PLAYER;
 class FORT_CANNON_GUN;
@@ -75,15 +75,15 @@ public:
     SOUND_API *m_soundService;
     long m_explosionId;
     PLAYER *m_worldFort;
-    FORT_CANNON_GUN m_guns[4];
+    FORT_CANNON_GUN m_guns[FORT_CANNON_GUN_COUNT];
     LOCALIZED_PATH *m_path;
     int m_started;
-    FORT_CANNON_SHOT m_shots[128];
+    FORT_CANNON_SHOT m_shots[FORT_CANNON_SHOT_COUNT];
     int m_shotCount;
     char m_name[FORT_CANNON_NAME_CAPACITY];
-    FORT_CANNON_TARGET m_targets[256];
+    FORT_CANNON_TARGET m_targets[FORT_CANNON_TARGET_COUNT];
     int m_targetCount;
-    FORT_CANNON_TARGET *m_candidates[256];
+    FORT_CANNON_TARGET *m_candidates[FORT_CANNON_TARGET_COUNT];
     int m_shotInterval;
     int m_shotSpread;
     byte m_destroyed;

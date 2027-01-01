@@ -27,14 +27,15 @@
 #define LAND_SECTOR_LOCATION_COUNT 70
 #define LAND_SECTOR_WEIGHT_COUNT 128
 
-#define LAND_LOCATION_NAME_CAPACITY 0x4C
-#define LAND_SOUND_NAME_CAPACITY 0x50
-#define LAND_LOCMSG_NAME_CAPACITY 0x40
-#define LAND_SECTOR_NAME_CAPACITY 0x50
-#define LAND_SECTOR_LOCATION_NAME_CAPACITY 0x32
-#define LAND_SECTOR_SELECTED_NAME_CAPACITY 0x1E
+#define LAND_LOCATION_NAME_CAPACITY 76
+#define LAND_SOUND_NAME_CAPACITY 80
+#define LAND_LOCMSG_NAME_CAPACITY 64
+#define LAND_SECTOR_NAME_CAPACITY 80
+#define LAND_SECTOR_LOCATION_NAME_CAPACITY 50
+#define LAND_SECTOR_SELECTED_NAME_CAPACITY 30
 #define LAND_SECTOR_POPUP_TEXT_CAPACITY 260
 
+#define LAND_SECTOR_TYPE_COUNT 128
 class LAND_SECTOR;
 
 enum LAND_POINT_TYPE
@@ -142,7 +143,7 @@ public:
     char m_storeTemplate[LAND_SECTOR_NAME_CAPACITY];
     char m_shipyardTemplate[LAND_SECTOR_NAME_CAPACITY];
     char m_townhallTemplate[LAND_SECTOR_NAME_CAPACITY];
-    LAND_LOCATION m_locations[70];
+    LAND_LOCATION m_locations[LAND_SECTOR_LOCATION_COUNT];
     int m_locationCount;
     LAND_SOUND m_sound;
     int m_lastExitId;
@@ -192,8 +193,8 @@ public:
     int unk_5404;
     int unk_5408;
     int m_alphaBlenderId;
-    int m_weights[128];
-    int m_types[128];
+    int m_weights[LAND_SECTOR_WEIGHT_COUNT];
+    int m_types[LAND_SECTOR_TYPE_COUNT];
     int m_shipCapacity;
     int unk_5814;
     int m_realizePaused;

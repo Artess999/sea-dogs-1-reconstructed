@@ -10,7 +10,7 @@
 #include "vapi.h"
 #include "quest_file.h"
 
-#define EDITOR_FILE_BUFFER_CAPACITY 0x4097
+#define EDITOR_FILE_BUFFER_CAPACITY 16535
 
 struct ACTION_MESSAGE_AREA
 {
@@ -81,10 +81,10 @@ public:
     int m_fieldIndex;
 };
 
-#include "ACTION_EDITOR_data.h"
-
 #define ACTION_EDITOR_MENU_COUNT 4
 #define ACTION_EDITOR_COMMAND_COUNT 13
 #define ACTION_EDITOR_QUEST_TYPE_COUNT 26
+
+#include "ACTION_EDITOR_data.h"
 
 #endif

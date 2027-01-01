@@ -21,17 +21,18 @@
 #define DIALOG_TERMINAL_STATE_COUNT 3
 
 #define DIALOG_TERMINAL_LINE_COUNT 25
-#define DIALOG_TERMINAL_LINE_TEXT_CAPACITY 0x180
+#define DIALOG_TERMINAL_LINE_TEXT_CAPACITY 384
 #define DIALOG_TERMINAL_LINE_RECORD_COUNT 16
-#define DIALOG_TERMINAL_MESSAGE_TEXT_CAPACITY 0x104
-#define DIALOG_TERMINAL_TEXT_CAPACITY 0x100
+#define DIALOG_TERMINAL_MESSAGE_TEXT_CAPACITY 260
+#define DIALOG_TERMINAL_TEXT_CAPACITY 256
 
+#define DIALOG_TERMINAL_FACE_COUNT 12
 class DT_QUAD
 {
 public:
     void Setup(RECT_F rect);
 
-    TEXTURED_FACE m_face[6];
+    TEXTURED_FACE m_face[TEXTURED_QUAD_FACE_COUNT];
 };
 
 struct DT_LINE_RECORD
@@ -83,7 +84,7 @@ public:
     char *m_recordName;
     char *m_recordTitle;
     int m_linkCount;
-    DT_LINK m_links[256];
+    DT_LINK m_links[DIALOG_TERMINAL_NODE_COUNT];
 };
 
 class DIALOG_TERMINAL : public Entity, public ENTITY_BASE_FIELDS
@@ -107,7 +108,7 @@ public:
 
     long m_font;
     long m_fontShadow;
-    dword m_charWidths[256];
+    dword m_charWidths[DIALOG_TERMINAL_CHAR_WIDTH_COUNT];
     long m_fontShadowFlag;
     DT_LINE_RECORD m_lines[DIALOG_TERMINAL_LINE_RECORD_COUNT];
 
@@ -129,10 +130,10 @@ public:
     long m_scrollRemainder;
     dword unk_25D34;
     dword unk_25D38;
-    dword m_oldStates[3];
-    dword m_stateFlags[3];
-    dword m_stateIds[3];
-    dword m_stateStatus[3];
+    dword m_oldStates[DIALOG_TERMINAL_STATE_COUNT];
+    dword m_stateFlags[DIALOG_TERMINAL_STATE_COUNT];
+    dword m_stateIds[DIALOG_TERMINAL_STATE_COUNT];
+    dword m_stateStatus[DIALOG_TERMINAL_STATE_COUNT];
     long m_dialogId;
     long unk_25D70;
     char unk_25D74[DIALOG_TERMINAL_MESSAGE_TEXT_CAPACITY];
@@ -140,7 +141,7 @@ public:
     char m_messageText[DIALOG_TERMINAL_MESSAGE_TEXT_CAPACITY];
     int m_nodeCount;
     DT_NODE m_header;
-    DT_NODE m_nodes[256];
+    DT_NODE m_nodes[DIALOG_TERMINAL_NODE_COUNT];
 
     RECT_F m_layout;
     RECT_F m_panelRect;
@@ -167,9 +168,9 @@ public:
     float m_slide;
     long m_slideState;
     long m_slideDuration;
-    long m_textures[4];
+    long m_textures[DIALOG_TERMINAL_TEXTURE_COUNT];
     long m_buttonTexture;
-    TEXTURED_FACE m_faces[12];
+    TEXTURED_FACE m_faces[DIALOG_TERMINAL_FACE_COUNT];
     char m_bgTextureName[DIALOG_TERMINAL_TEXT_CAPACITY];
     char m_borderTextureName[DIALOG_TERMINAL_TEXT_CAPACITY];
     int m_contentHeight;
@@ -180,6 +181,6 @@ public:
 };
 
 extern char g_linkText[DIALOG_TERMINAL_MESSAGE_TEXT_CAPACITY];
-extern char g_tagSeparators[4];
+extern char g_tagSeparators[DIALOG_TERMINAL_TAG_SEPARATOR_COUNT];
 
 #endif

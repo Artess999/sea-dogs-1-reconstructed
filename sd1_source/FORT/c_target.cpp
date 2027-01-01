@@ -188,7 +188,7 @@ void FORT::CollectTargets(int index, float x, float y, float z)
     void *triangleData = 0;
     m_records[index].count = 0;
 
-    float dists[128];
+    float dists[FORT_TARGET_DISTANCE_COUNT];
 
     if (groups <= 0)
         return;

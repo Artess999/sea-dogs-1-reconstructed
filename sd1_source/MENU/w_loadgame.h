@@ -4,7 +4,7 @@
 #include "MENU.h"
 #include "MENU_menu.h"
 
-#define MENU_DELETE_FORMAT_CAPACITY 0x400
+#define MENU_DELETE_FORMAT_CAPACITY 1024
 
 struct MENU_SAVE_ENTRY
 {
@@ -39,16 +39,16 @@ public:
     CEdit *m_editFileName;
     CEdit *m_editFileText;
     CEdit *m_editDesc;
-    MENU_SAVE_ENTRY m_saveFiles[256];
+    MENU_SAVE_ENTRY m_saveFiles[MENU_SAVE_FILE_CAPACITY];
     RECT m_iconsRect;
     RECT m_iconRect;
     RECT m_spriteRect;
     int m_columns;
     int m_rows;
-    int m_icons[2];
+    int m_icons[MENU_DIALOG_ICON_COUNT];
     RECT m_fileNameRect;
     RECT m_fileTextRect;
-    MENU_UI_SLOT m_buttonSlots[5];
+    MENU_UI_SLOT m_buttonSlots[MENU_DIALOG_SLOT_COUNT];
     MENU_UI_SLOT m_titles[MENU_TITLE_SLOT_CAPACITY];
     UI_2D *m_ui2d;
     char m_deleteFormat[MENU_DELETE_FORMAT_CAPACITY];

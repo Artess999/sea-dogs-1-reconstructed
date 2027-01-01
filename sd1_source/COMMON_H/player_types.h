@@ -16,17 +16,18 @@
 #define PLAYER_ITEM_CAPACITY 128
 #define PLAYER_GOODS_NAME_CAPACITY 32
 #define PLAYER_LOCATION_NAME_CAPACITY 64
-#define PLAYER_PROFILE_TITLE_CAPACITY 0x20
-#define PLAYER_PROFILE_NAME_CAPACITY 0x20
-#define PLAYER_PROFILE_MODEL_CAPACITY 0x20
-#define PLAYER_PROFILE_SHIP_NAME_CAPACITY 0x20
-#define PLAYER_PROFILE_DIALOG_FILE_CAPACITY 0x20
-#define PLAYER_PROFILE_SPEECH_CAPACITY 0x20
-#define PLAYER_SHIP_NAME_CAPACITY 0x20
-#define PLAYER_SHIP_MODEL_CAPACITY 0x20
-#define PLAYER_SHIP_AMMO_NAME_CAPACITY 0x20
+#define PLAYER_PROFILE_TITLE_CAPACITY 32
+#define PLAYER_PROFILE_NAME_CAPACITY 32
+#define PLAYER_PROFILE_MODEL_CAPACITY 32
+#define PLAYER_PROFILE_SHIP_NAME_CAPACITY 32
+#define PLAYER_PROFILE_DIALOG_FILE_CAPACITY 32
+#define PLAYER_PROFILE_SPEECH_CAPACITY 32
+#define PLAYER_SHIP_NAME_CAPACITY 32
+#define PLAYER_SHIP_MODEL_CAPACITY 32
+#define PLAYER_SHIP_AMMO_NAME_CAPACITY 32
 #define PLAYER_HEADER_NAME_CAPACITY 32
 
+#define PLAYER_BORT_COUNT 5
 class PLAYER;
 
 enum PLAYER_LOCATION_TYPE
@@ -117,7 +118,7 @@ struct PLAYER_SHIP
     byte m_pad_558[8];
     int m_goods[PLAYER_GOODS_CAPACITY];
     byte m_unk_760_head[0x20];
-    int m_hullDamage[16];
+    int m_hullDamage[PLAYER_HULL_DAMAGE_COUNT];
     int m_shipClass;
 };
 
@@ -133,12 +134,12 @@ struct PLAYER_RIG_DATA
     int m_maxRig;
     float m_curRig;
     float m_rigRatio;
-    int m_rigDamage[16];
+    int m_rigDamage[PLAYER_RIG_DAMAGE_COUNT];
 };
 
 struct PLAYER_BLOCK
 {
-    int m_stats[9];
+    int m_stats[PLAYER_STATS_COUNT];
     int m_level;
     int m_flags;
     int m_rest[117];
@@ -166,7 +167,7 @@ struct PLAYER_POINTERS
 struct PLAYER_SLOT_BLOCK
 {
     int m_slot;
-    PLAYER *m_slots[6];
+    PLAYER *m_slots[PLAYER_SLOT_CAPACITY];
 };
 
 struct PLAYER_SAVE;
@@ -254,7 +255,7 @@ public:
     dword m_state;
     GAME_DATE m_date;
     PLAYER *m_parent;
-    PLAYER *m_children[8];
+    PLAYER *m_children[PLAYER_CHILD_CAPACITY];
 
     union
     {
@@ -267,7 +268,7 @@ public:
     PLAYER_PROFILE m_profile;
     PLAYER_SHIP_SKILLS m_shipSkills;
     PLAYER_SHIP m_ship;
-    PLAYER_BORT m_borts[5];
+    PLAYER_BORT m_borts[PLAYER_BORT_COUNT];
     PLAYER_RIG_DATA m_rig;
     PLAYER_BLOCK m_block;
     PLAYER_SLOT_BLOCK m_slotBlock;
@@ -280,7 +281,7 @@ struct PLAYER_SAVE
     dword size;
     int state;
     PLAYER *parent;
-    PLAYER *children[8];
+    PLAYER *children[PLAYER_CHILD_CAPACITY];
 
     union
     {
@@ -293,12 +294,12 @@ struct PLAYER_SAVE
     PLAYER_PROFILE profile;
     PLAYER_SHIP_SKILLS shipSkills;
     PLAYER_SHIP ship;
-    PLAYER_BORT borts[5];
+    PLAYER_BORT borts[PLAYER_BORT_COUNT];
     PLAYER_RIG_DATA rig;
-    dword date[6];
+    dword date[GAME_DATE_PART_COUNT];
     PLAYER_BLOCK block;
     int slot;
-    PLAYER *slots[6];
+    PLAYER *slots[PLAYER_SLOT_CAPACITY];
 };
 
 struct PLAYER_HEADER

@@ -653,14 +653,14 @@ long SQUAD_CONTROL::Realize(dword DeltaTime, long viewport_code)
     int size[2];
     dword stateFlags;
     RECT statusPanel;
-    int renderStateIds[4];
+    int renderStateIds[SQC_RENDER_STATE_COUNT];
     BOOL canCommand;
     RECT itemBox;
     RECT cellRect;
     int prevStates[8];
     RECT shipStatusBounds;
     int k;
-    int stateParams[4];
+    int stateParams[SQC_RENDER_STATE_COUNT];
     int inactiveTotal;
     PLAYER *playerObj;
     try

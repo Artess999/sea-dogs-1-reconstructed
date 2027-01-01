@@ -42,8 +42,8 @@ struct ENGINE_CLIP_COUNTS
     byte plane3;
 };
 
-extern ENGINE_SCREEN_VERTEX g_geometryVertexBuffer[32768];
-extern ENGINE_SCREEN_VERTEX g_clippedVertexBuffer[256];
+extern ENGINE_SCREEN_VERTEX g_geometryVertexBuffer[ENGINE_GEOMETRY_VERTEX_CAPACITY];
+extern ENGINE_SCREEN_VERTEX g_clippedVertexBuffer[ENGINE_CLIPPED_VERTEX_CAPACITY];
 extern dword g_geometryCullFlag;
 
 extern byte *g_alphaRamp;
@@ -66,7 +66,7 @@ extern float g_clipM21;
 extern float g_clipM22;
 extern float g_clipTz;
 
-extern ENGINE_TRANSFORMED_VERTEX g_transformedVertices[32768];
+extern ENGINE_TRANSFORMED_VERTEX g_transformedVertices[ENGINE_TRANSFORMED_VERTEX_CAPACITY];
 extern ENGINE_CLIP_COUNTS g_clipCounts;
 extern GEOMETRY g_geometryCache;
 

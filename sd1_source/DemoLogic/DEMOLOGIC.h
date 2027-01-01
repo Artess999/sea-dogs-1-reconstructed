@@ -15,8 +15,9 @@
 #define DEMOLOGIC_ISLAND_ID_COUNT 16
 #define DEMOLOGIC_MODEL_ID_COUNT 32
 
-#define DEMOLOGIC_RECORD_NAME_CAPACITY 0x40
+#define DEMOLOGIC_RECORD_NAME_CAPACITY 64
 
+#define DEMOLOGIC_RECORD_VALUE_COUNT 6
 enum DEMO_RECORD_TYPE
 {
     DEMO_RECORD_MODEL = 0,
@@ -29,7 +30,7 @@ struct DEMOLOGIC_RECORD
 {
     dword type;
     char name[DEMOLOGIC_RECORD_NAME_CAPACITY];
-    float values[6];
+    float values[DEMOLOGIC_RECORD_VALUE_COUNT];
     byte pad_05C[0x0C];
     byte flag;
     byte pad_069[7];
@@ -62,12 +63,12 @@ public:
     void *unk_94;
     dword m_viewHandle;
     long m_shipCount;
-    PLAYER *m_ships[32];
-    long m_shipIds[32];
+    PLAYER *m_ships[DEMOLOGIC_SHIP_COUNT];
+    long m_shipIds[DEMOLOGIC_SHIP_COUNT];
     long m_islandCount;
-    long m_islandIds[16];
+    long m_islandIds[DEMOLOGIC_ISLAND_ID_COUNT];
     long m_modelCount;
-    long m_modelIds[32];
+    long m_modelIds[DEMOLOGIC_MODEL_ID_COUNT];
     long m_touchPending;
     long m_elapsed;
     long m_duration;

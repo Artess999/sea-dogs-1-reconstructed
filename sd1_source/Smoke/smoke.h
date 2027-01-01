@@ -1,6 +1,8 @@
 #ifndef _SMOKE_H_
 #define _SMOKE_H_
 
+#define SMOKE_FIRE_PHASE_COUNT 4
+
 #include "d_types.h"
 #include "face.h"
 #include "entity.h"
@@ -43,8 +45,8 @@ public:
     SMOKE_TIME m_elapsed;
     SMOKE_TIME m_duration;
     float m_invDuration;
-    float m_phase[4];
-    TEXTURED_VERTEX3 m_faces[16];
+    float m_phase[SMOKE_FIRE_PHASE_COUNT];
+    TEXTURED_VERTEX3 m_faces[SMOKE_FACE_COUNT];
     float m_extentX;
     float m_extentZ;
     long m_flags;
@@ -113,7 +115,7 @@ public:
     float m_worldX;
     float m_worldY;
     float m_worldZ;
-    SMOKE_PARTICLE m_particles[32];
+    SMOKE_PARTICLE m_particles[SMOKE_PARTICLE_COUNT];
     float m_fade;
     float m_size;
     CFireFort m_fire;
@@ -129,7 +131,7 @@ public:
     virtual long Realize(dword delta, long viewIndex);
     virtual long ProcessMessage(LPBYTE data);
 
-    CSmoke m_smoke[32];
+    CSmoke m_smoke[SMOKE_CONTAINER_CAPACITY];
     VAPI *m_api;
     SERVICE *m_service;
     COORDINATOR *m_coord;

@@ -9,10 +9,11 @@
 #define RANSACK_TRANSFER_TITLE_COUNT 64
 
 #define RANSACK_TYPE_FORMAT_COUNT 10
-#define RANSACK_TYPE_FORMAT_CAPACITY 0x100
+#define RANSACK_TYPE_FORMAT_CAPACITY 256
 #define RANSACK_ITEM_CAPACITY 32
-#define RANSACK_TRANSFER_FORMAT_CAPACITY 0x200
+#define RANSACK_TRANSFER_FORMAT_CAPACITY 512
 
+#define RANSACK_TRANSFER_SLOT_COUNT 13
 class RansackTransfer : public UI_WINDOW_BASE
 {
 public:
@@ -33,8 +34,8 @@ public:
     void AdjustItem(int amount, int itemIndex);
     int SelectItem(int index);
 
-    UI_FORMAT_BLOCK m_slots[13];
-    UI_FORMAT_BLOCK m_titles[64];
+    UI_FORMAT_BLOCK m_slots[RANSACK_TRANSFER_SLOT_COUNT];
+    UI_FORMAT_BLOCK m_titles[RANSACK_TRANSFER_TITLE_COUNT];
     byte pad_8BF0[0xA2C];
 
     RECT m_rect0;
@@ -53,7 +54,7 @@ public:
     int m_titleSurface;
     int m_pixelSurface;
     int unk_9684;
-    int m_itemPrices[63];
+    int m_itemPrices[RANSACK_ITEM_PRICE_COUNT];
     GAME_GOODS m_items[RANSACK_ITEM_CAPACITY];
     int m_itemCount;
     int m_weightItemCount;

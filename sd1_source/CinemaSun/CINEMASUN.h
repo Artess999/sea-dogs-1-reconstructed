@@ -14,6 +14,7 @@
 #define CINEMASUN_PRESET_COUNT 25
 #define CINEMASUN_KEY_NAME_COUNT 31
 
+#define CINEMASUN_KEY_NAME_CAPACITY 36
 struct CINEMASUN_MESSAGE_STATE
 {
     MESSAGE_HEAD head;
@@ -41,7 +42,7 @@ public:
     float m_sunAzimuth;
     float m_sunElevation;
     float m_sunSize;
-    WEATHER_PRESET m_presets[25];
+    WEATHER_PRESET m_presets[CINEMASUN_PRESET_COUNT];
     WEATHER_PRESET m_current;
     int m_count;
     long m_textureSun;

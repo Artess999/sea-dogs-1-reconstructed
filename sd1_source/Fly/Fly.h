@@ -40,7 +40,7 @@ public:
     long m_count;
     long m_elapsedTime;
     float m_distanceSquared;
-    FLY_PARTICLE m_particles[32];
+    FLY_PARTICLE m_particles[FLY_PARTICLE_COUNT];
     VAPI *m_api;
     SERVICE *m_service;
     SOUND_API *m_particleService;

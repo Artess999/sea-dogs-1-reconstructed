@@ -73,7 +73,8 @@ BOOL PLANE::Init(void *api)
     IDF cannonsFile;
     if (cannonsFile.Open("resource\\worlds\\Cannons.idf") && goodsFile.Open("resource\\worlds\\goods.idf"))
     {
-        char cannonNames[3][32] = {"Demi-culverins", "Culverins", "Demi-cannons"};
+        char cannonNames[PLANE_CANNON_COUNT][PLANE_CANNON_DISPLAY_NAME_CAPACITY] = {"Demi-culverins", "Culverins",
+                                                                                    "Demi-cannons"};
         for (i = 0; i < (int)(PLANE_CANNON_COUNT); ++i)
         {
             m_cannons[i].m_id = -1;
@@ -94,7 +95,8 @@ BOOL PLANE::Init(void *api)
             }
         }
 
-        char ammoNames[4][32] = {"Cannonballs", "Grapes", "Knippels", "Bombs"};
+        char ammoNames[PLANE_AMMO_COUNT][PLANE_AMMO_DISPLAY_NAME_CAPACITY] = {"Cannonballs", "Grapes", "Knippels",
+                                                                              "Bombs"};
         for (int k = 0; k < (int)(PLANE_AMMO_COUNT); ++k)
         {
             m_ammo[k].m_id = -1;

@@ -4,9 +4,11 @@
 #include <windows.h>
 #include "d_types.h"
 
-#define UI_DIALOG_SLOT_TEXT_CAPACITY 0x80
-#define UI_DIALOG_SLOT_TEXT_LONG_CAPACITY 0x100
+#define UI_DIALOG_SLOT_TEXT_CAPACITY 128
+#define UI_DIALOG_SLOT_TEXT_LONG_CAPACITY 256
 
+#define UI_DIALOG_SLOT_COUNT 5
+#define UI_DIALOG_SLOT_SURFACE_COUNT 4
 class UI_WINDOW_BASE
 {
 public:
@@ -76,7 +78,7 @@ struct UI_DIALOG_SLOT
     int m_y;
     byte pad_188[8];
     int m_type;
-    int m_surfaces[4];
+    int m_surfaces[UI_DIALOG_SLOT_SURFACE_COUNT];
     byte pad_1A4[0x28];
     CButton *m_widget;
 };
@@ -97,8 +99,8 @@ public:
 
     void OpenDialog(int image, char *source, int callbackData, int flags, int callback);
 
-    UI_DIALOG_SLOT m_slots[5];
-    int m_buttonOrder[5];
+    UI_DIALOG_SLOT m_slots[UI_DIALOG_SLOT_COUNT];
+    int m_buttonOrder[UI_DIALOG_SLOT_COUNT];
     int m_currentButton;
     int m_buttonCount;
     UI_2D *m_ui2d;

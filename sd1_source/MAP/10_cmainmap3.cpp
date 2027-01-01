@@ -11,7 +11,7 @@ struct MAP_SECTOR_INFO
     int cell;
     int unk_04[3];
     int dispatchResult;
-    char name[0x40];
+    char name[MAP_SECTOR_NAME_CAPACITY];
     int type;
     int sectorCell;
     char unk_5C[0x100];

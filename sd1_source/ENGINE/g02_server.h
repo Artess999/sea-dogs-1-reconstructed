@@ -13,10 +13,11 @@
 
 #define ENGINE_CONSOLE_LINE_COUNT 4
 
-#define ENGINE_CREDITS_ENCODED_COUNT 0x25
+#define ENGINE_CREDITS_ENCODED_COUNT 37
 
 #define ENGINE_TRACE_MESSAGE_CAPACITY 260
 
+#define ENGINE_CONSOLE_LINE_CAPACITY 256
 class CSOUND;
 
 class ENGINE_ERROR_STRING
@@ -83,14 +84,14 @@ extern const float g_f_zero;
 extern const float g_f_half;
 extern char g_sharedMessageBuffer[ENGINE_SHARED_MESSAGE_CAPACITY];
 
-extern char g_consoleLines[4][256];
+extern char g_consoleLines[ENGINE_CONSOLE_LINE_COUNT][ENGINE_CONSOLE_LINE_CAPACITY];
 extern int g_renderedItemCount;
 extern dword g_renderTicks;
 extern int g_frameValue;
 extern int g_soundCount;
 extern int g_soundBufferCount;
 extern const float g_mbScale;
-extern const unsigned char g_creditsEncoded[0x25];
+extern const unsigned char g_creditsEncoded[ENGINE_CREDITS_ENCODED_COUNT];
 extern char g_traceMessageBuffer[ENGINE_TRACE_MESSAGE_CAPACITY];
 extern const float g_cameraAngleSpeed;
 

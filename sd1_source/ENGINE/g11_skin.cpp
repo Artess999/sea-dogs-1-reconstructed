@@ -9,8 +9,8 @@ static int BindTextureStage(ENGINE *self, int textureIndex, int stage)
     return self->BindTexture(textureIndex, stage);
 }
 
-ENGINE_SCREEN_VERTEX g_geometryVertexBuffer[32768];
-ENGINE_SCREEN_VERTEX g_clippedVertexBuffer[256];
+ENGINE_SCREEN_VERTEX g_geometryVertexBuffer[ENGINE_GEOMETRY_VERTEX_CAPACITY];
+ENGINE_SCREEN_VERTEX g_clippedVertexBuffer[ENGINE_CLIPPED_VERTEX_CAPACITY];
 dword g_geometryCullFlag;
 
 static __forceinline dword LerpColor(dword startColor, dword endColor, double blend)

@@ -3,6 +3,8 @@
 
 #include "d_types.h"
 
+#define MAP_UI_WIDGET_CAPACITY 16
+
 class UI_PANEL;
 
 class UI_MANAGER
@@ -18,7 +20,7 @@ public:
     void BringToFront(int index);
     int Dispatch(int event, int wParam, int lParam);
 
-    UI_PANEL *m_widgets[16];
+    UI_PANEL *m_widgets[MAP_UI_WIDGET_CAPACITY];
     dword m_redrawAll;
     int m_count;
     int m_active;

@@ -48,8 +48,8 @@ struct SOUND_ENTRY
     int m_variantIndex;
     int m_dataSize;
     dword m_flags;
-    SOUND_VOICE m_subs[16];
-    IDirectSoundBuffer *m_buffers[16];
+    SOUND_VOICE m_subs[ENGINE_SOUND_VOICE_COUNT];
+    IDirectSoundBuffer *m_buffers[ENGINE_SOUND_BUFFER_COUNT];
 };
 
 struct MUSIC_ENTRY
@@ -106,7 +106,7 @@ public:
     byte m_musicLoop;
     byte m_pad_04A[6];
 
-    MUSIC_ENTRY m_musicEntries[32];
+    MUSIC_ENTRY m_musicEntries[ENGINE_MUSIC_ENTRY_CAPACITY];
 
     int m_activePrimary;
     int m_activeBuffers;
@@ -121,7 +121,7 @@ public:
     byte m_soundDisabled;
     byte m_pad_46EA[2];
 
-    SOUND_ENTRY m_sounds[768];
+    SOUND_ENTRY m_sounds[ENGINE_SOUND_CAPACITY];
 
     int m_soundCount;
     int m_musicCount;

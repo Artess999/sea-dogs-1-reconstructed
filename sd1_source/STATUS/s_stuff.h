@@ -4,16 +4,16 @@
 #include "STATUS.h"
 
 #define STATUS_REPUTATION_COUNT 7
-#define STATUS_REPUTATION_TEXT_CAPACITY 0x80
+#define STATUS_REPUTATION_TEXT_CAPACITY 128
 #define STATUS_SKILL_COUNT 9
-#define STATUS_SKILL_TEXT_CAPACITY 0x200
-#define STATUS_SKILL_ORDER_CAPACITY 0x40
+#define STATUS_SKILL_TEXT_CAPACITY 512
+#define STATUS_SKILL_ORDER_CAPACITY 64
 #define STATUS_OFFICER_COUNT 6
-#define STATUS_OFFICER_TEXT_CAPACITY 0x200
-#define STATUS_OFFICER_NAME_CAPACITY 0x80
+#define STATUS_OFFICER_TEXT_CAPACITY 512
+#define STATUS_OFFICER_NAME_CAPACITY 128
 #define STATUS_COORDINATE_PAIR_CAPACITY 2
 #define STATUS_IMAGE_STATE_COUNT 2
-#define STATUS_CREW_TEXT_CAPACITY 0x200
+#define STATUS_CREW_TEXT_CAPACITY 512
 
 enum STATUS_CREW_MODE
 {
@@ -55,8 +55,8 @@ public:
     static void __fastcall CrewEditCallback(CEdit *edit, char *userData);
     static void __fastcall OfficerEditCallback(CEdit *edit, char *userData);
 
-    STATUS_ITEM_DESC m_buttons[64];
-    STATUS_ITEM_DESC m_titles[64];
+    STATUS_ITEM_DESC m_buttons[STATUS_TITLE_COUNT];
+    STATUS_ITEM_DESC m_titles[STATUS_TITLE_COUNT];
     byte pad_E860[0x18];
     RECT m_officerRect;
     int m_officerFirst;

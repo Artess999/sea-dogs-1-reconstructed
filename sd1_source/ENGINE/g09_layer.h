@@ -13,9 +13,9 @@
 #define ENGINE_LAYER_CAMERA_CAPACITY 32
 #define ENGINE_ENTITY_WORD_COUNT 32
 
-#define ENGINE_SHARED_MESSAGE_CAPACITY 0x100
-#define ENGINE_LAYER_MODULE_NAME_CAPACITY 0x40
-#define ENGINE_LAYER_ERROR_CAPACITY 0x100
+#define ENGINE_SHARED_MESSAGE_CAPACITY 256
+#define ENGINE_LAYER_MODULE_NAME_CAPACITY 64
+#define ENGINE_LAYER_ERROR_CAPACITY 256
 
 class LAYER;
 class ENGINE_ENTITY;
@@ -37,7 +37,7 @@ enum LAYER_CAPACITY
 {
     ENGINE_LAYER_MIN_HANDLE = 10,
     ENGINE_LAYER_MAX_HANDLES = 10240,
-    ENGINE_LAYER_CHAIN_CAPACITY = 0x400,
+    ENGINE_LAYER_CHAIN_CAPACITY = 1024,
     ENGINE_MESSAGE_BUFFER_CAPACITY = 65535
 };
 
@@ -83,7 +83,7 @@ public:
     union
     {
         ENGINE_ENTITY_FIELDS m;
-        dword m_words[32];
+        dword m_words[ENGINE_ENTITY_WORD_COUNT];
     };
 
     GAME_MATRIX m_matrix;
@@ -251,21 +251,21 @@ public:
     ENGINE_2D_API m_render2dApi;
     ENGINE_CORE_API m_coreApi;
     ENGINE_SOUND_API m_soundApi;
-    ENGINE_SLOT_INFO m_slots[512];
+    ENGINE_SLOT_INFO m_slots[ENGINE_LAYER_SLOT_CAPACITY];
     int m_active;
     int m_scanIndex;
     int m_issued;
     int m_currentPriority;
     byte m_unk_184C[4];
-    ENGINE_WATCHER m_watchers[256];
+    ENGINE_WATCHER m_watchers[ENGINE_LAYER_WATCHER_CAPACITY];
     int m_watcherCount;
     dword m_unk_2054;
     int m_watcherLimit;
-    ENGINE_CAMERA_RECORD m_cameras[32];
-    int m_cameraIndexMap[32];
+    ENGINE_CAMERA_RECORD m_cameras[ENGINE_LAYER_CAMERA_CAPACITY];
+    int m_cameraIndexMap[ENGINE_LAYER_CAMERA_CAPACITY];
     LAYER_DATA m_layerData;
 
-    ENGINE_EVENT_ENTRY m_events[256];
+    ENGINE_EVENT_ENTRY m_events[ENGINE_LAYER_EVENT_CAPACITY];
     int m_eventCount;
 
     int m_chainCount;

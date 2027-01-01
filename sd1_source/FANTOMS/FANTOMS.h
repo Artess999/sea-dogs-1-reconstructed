@@ -27,6 +27,9 @@
 #define FANTOMS_NAME_ROWS 640
 #define FANTOMS_NAME_CAPACITY 96
 
+#define FANTOMS_EVENT_SHIP_SLOT_COUNT 24
+#define FANTOMS_SAVED_STATE_COUNT 6
+#define FANTOMS_ACTIVE_SHIP_CAPACITY 16
 struct FANTOMS_NAME_ROW
 {
     char name[FANTOMS_NAME_CAPACITY];
@@ -57,9 +60,9 @@ public:
 struct FANTOMS_MAP_EVENT
 {
     int m_eventType;
-    int m_nation[2];
-    int m_ships[2][24];
-    int m_savedState[6];
+    int m_nation[FANTOMS_EVENT_GROUP_COUNT];
+    int m_ships[FANTOMS_EVENT_GROUP_COUNT][FANTOMS_EVENT_SHIP_SLOT_COUNT];
+    int m_savedState[FANTOMS_SAVED_STATE_COUNT];
     int m_flag;
 };
 
@@ -104,12 +107,12 @@ public:
     FANTOMS_WORLD_DATA m_data;
     IDF m_idf;
     FANTOMS_MAP_EVENT m_event;
-    int m_goodsWeight[128];
-    int m_goodsType[128];
+    int m_goodsWeight[FANTOMS_GOODS_LIMIT];
+    int m_goodsType[FANTOMS_GOODS_LIMIT];
     int m_random20;
     int m_shipIndex;
     int m_maxWeight;
-    PLAYER *m_ships[16];
+    PLAYER *m_ships[FANTOMS_ACTIVE_SHIP_CAPACITY];
     VAPI *m_api;
 };
 

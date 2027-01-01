@@ -54,7 +54,7 @@ void TACTIC::DrawShips()
             ++enemyCount;
     }
 
-    TEXTURED_FACE shipQuad[6];
+    TEXTURED_FACE shipQuad[TEXTURED_QUAD_FACE_COUNT];
     TEXTURED_FACE marker[5];
 
     for (int side = 0; side < 2; ++side)
@@ -139,8 +139,8 @@ void TACTIC::DrawShips()
             if (!outOfBounds)
             {
                 dword color = side == 0 ? 0x000000FF : 0x0000FF00;
-                float markerACoords[4] = {0.0f, 1.0f, 1.0f, 0.0f};
-                float markerBCoords[4] = {0.0f, 0.0f, 1.0f, 1.0f};
+                float markerACoords[TACTIC_MARKER_COORD_COUNT] = {0.0f, 1.0f, 1.0f, 0.0f};
+                float markerBCoords[TACTIC_MARKER_COORD_COUNT] = {0.0f, 0.0f, 1.0f, 1.0f};
                 for (int markerIndex = 0; markerIndex < (int)(TACTIC_MARKER_COORD_COUNT); ++markerIndex)
                 {
                     marker[markerIndex].a = markerACoords[markerIndex];
@@ -151,8 +151,8 @@ void TACTIC::DrawShips()
                     marker[markerIndex].u = 0.99999f;
                 }
 
-                float cornerXOffsets[4] = {-1.0f, 1.0f, 1.0f, -1.0f};
-                float cornerYOffsets[4] = {-1.0f, -1.0f, 1.0f, 1.0f};
+                float cornerXOffsets[TACTIC_CORNER_OFFSET_COUNT] = {-1.0f, 1.0f, 1.0f, -1.0f};
+                float cornerYOffsets[TACTIC_CORNER_OFFSET_COUNT] = {-1.0f, -1.0f, 1.0f, 1.0f};
                 double screenWidth = (double)g_screenWidth;
                 double screenHeight = (double)g_screenHeight;
                 for (int cornerIndex = 0; cornerIndex < (int)(TACTIC_CORNER_OFFSET_COUNT); ++cornerIndex)
@@ -185,8 +185,8 @@ long TACTIC::Realize(dword, long)
     m_service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
 
     TEXTURED_FACE windFaces[5];
-    float cornerYOffsets[4] = {0.0f, 1.0f, 1.0f, 0.0f};
-    float cornerXOffsets[4] = {0.0f, 0.0f, 1.0f, 1.0f};
+    float cornerYOffsets[TACTIC_CORNER_OFFSET_COUNT] = {0.0f, 1.0f, 1.0f, 0.0f};
+    float cornerXOffsets[TACTIC_CORNER_OFFSET_COUNT] = {0.0f, 0.0f, 1.0f, 1.0f};
     for (int windFaceIndex = 0; windFaceIndex < (int)(TACTIC_CORNER_OFFSET_COUNT); ++windFaceIndex)
     {
         windFaces[windFaceIndex].a = cornerYOffsets[windFaceIndex];
@@ -245,7 +245,7 @@ long TACTIC::Realize(dword, long)
     DrawShips();
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
 
-    TEXTURED_FACE mapBorder[6];
+    TEXTURED_FACE mapBorder[TEXTURED_QUAD_FACE_COUNT];
     InitQuad(mapBorder, g_mapRect);
     m_service->DrawProjectedTriangles((dword)&mapBorder[0], g_compassTexture);
     m_service->DrawProjectedTriangles((dword)&mapBorder[3], g_compassTexture);

@@ -43,7 +43,7 @@ public:
     long m_active;
     long m_entryIndex;
     char pad_168[0x0C];
-    MAKE_LIGHT_ENTRY m_entries[64];
+    MAKE_LIGHT_ENTRY m_entries[MAKE_LIGHT_ENTRY_CAPACITY];
     VAPI *m_api;
     SERVICE *m_renderService;
     SOUND_API *m_secondaryService;

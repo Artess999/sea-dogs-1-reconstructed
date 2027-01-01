@@ -24,10 +24,10 @@ public:
     static void __fastcall EditInventoryCallback(CEdit *e, char *Temp);
     static void __fastcall Scroll_Tovar(CScroll *s, char *Temp);
 
-    STATUS_ITEM_DESC m_buttons[64];
-    STATUS_ITEM_DESC m_titles[64];
+    STATUS_ITEM_DESC m_buttons[STATUS_TITLE_COUNT];
+    STATUS_ITEM_DESC m_titles[STATUS_TITLE_COUNT];
     STATUS_ITEM_DESC m_itemDesc;
-    int m_inventoryItems[128];
+    int m_inventoryItems[STATUS_CHEST_GOODS_TYPE_COUNT];
     int m_inventoryImage;
     RECT m_inventoryPictRect;
     byte pad_EC44[0x94];
@@ -51,8 +51,8 @@ int __fastcall STATUS_CalcCargoWeight(PLAYER *player);
 void __fastcall STATUS_SwitchScreen(int screen);
 void __fastcall LoadTextFromFile(char *fileName, void *buffer, unsigned int size);
 
-extern int g_chestGoodsWeight[128];
-extern int g_chestGoodsType[128];
+extern int g_chestGoodsWeight[STATUS_CHEST_GOODS_TYPE_COUNT];
+extern int g_chestGoodsType[STATUS_CHEST_GOODS_TYPE_COUNT];
 extern char g_chestEmptyText[4];
 extern char g_chestTexturePrefix[4];
 

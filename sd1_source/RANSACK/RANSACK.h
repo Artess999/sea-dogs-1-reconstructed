@@ -9,7 +9,11 @@
 #include <stdarg.h>
 #include "d_types.h"
 #include "game_data.h"
+#include "game_date.h"
 #include "engine_config.h"
+#define RANSACK_ITEM_PRICE_COUNT 63
+#define RANSACK_TYPE_IMAGE_COUNT 256
+#define RANSACK_SCREEN_WINDOW_COUNT 32
 class SOUND_API;
 #include "api2d.h"
 #include "entity.h"
@@ -18,6 +22,8 @@ class SOUND_API;
 #include "service.h"
 #include "ui_manager.h"
 #include "ui_globals.h"
+#include "ui_types.h"
+#include "RANSACK_strings.h"
 
 #define RANSACK_PATH_PREFIX_CAPACITY 4112
 
@@ -48,7 +54,7 @@ extern dword g_shadowImage;
 extern dword g_whiteImage;
 extern WORLD_DATA *g_worldData;
 
-extern dword g_typeImages[256][8];
+extern dword g_typeImages[RANSACK_TYPE_IMAGE_COUNT][RANSACK_FRAME_IMAGE_COLUMN_COUNT];
 extern dword g_decorImageUp;
 extern dword g_decorImageDown;
 extern dword g_decorImageVLine;
@@ -56,7 +62,7 @@ extern dword g_decorImageUp2;
 extern dword g_decorImageDown2;
 extern dword g_decorImageVLine2;
 extern dword g_unk_1BE44;
-extern UI_WINDOW_BASE *g_screenWindows[32];
+extern UI_WINDOW_BASE *g_screenWindows[RANSACK_SCREEN_WINDOW_COUNT];
 
 extern RansackTransfer *g_transferWindow;
 extern RansackShipExchange *g_shipExchangeWindow;
@@ -68,7 +74,7 @@ extern API2D *g_ransack2dApi2d;
 extern SOUND_API *g_ransack2dSound;
 
 extern char g_pathPrefix[RANSACK_PATH_PREFIX_CAPACITY];
-extern char *g_months[12];
+extern char *g_months[GAME_MONTH_COUNT];
 extern char g_templateDelimiter;
 extern char g_appDelimiter;
 extern char g_emptyShipName[4];
@@ -81,16 +87,10 @@ extern char g_emptyShipImagePrefix[4];
 extern char g_emptyShipTypeName[4];
 extern char g_emptyGoodsPrefix[4];
 
-extern dword g_frameImages[32][8];
-extern dword g_decorImages[10][8];
+extern dword g_frameImages[RANSACK_FRAME_IMAGE_COUNT][RANSACK_FRAME_IMAGE_COLUMN_COUNT];
+extern dword g_decorImages[RANSACK_DECOR_IMAGE_COUNT][RANSACK_DECOR_IMAGE_COLUMN_COUNT];
 extern char g_surfacePathCache[UI_TRACKED_SURFACE_CAPACITY][UI_SURFACE_PATH_CAPACITY];
 
 #include "player_types.h"
-#include "RANSACK_strings.h"
-
-#define RANSACK_FRAME_IMAGE_COUNT 32
-#define RANSACK_FRAME_IMAGE_COLUMN_COUNT 8
-#define RANSACK_DECOR_IMAGE_COUNT 10
-#define RANSACK_DECOR_NAME_COUNT 7
 
 #endif

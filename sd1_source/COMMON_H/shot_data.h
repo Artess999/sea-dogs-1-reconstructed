@@ -15,7 +15,7 @@ struct FORT_CANNON_SHOT
     float m_yawCos;
     int m_timer;
     float m_health;
-    float m_heights[16];
+    float m_heights[FORT_CANNON_SHOT_HEIGHT_COUNT];
 };
 
 #endif

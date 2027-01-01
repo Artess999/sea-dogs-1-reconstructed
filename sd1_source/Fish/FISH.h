@@ -14,6 +14,8 @@
 #include "vapi.h"
 #include "service.h"
 
+#define FISH_GROUP_CAPACITY 16
+#define FISH_UNIT_CAPACITY 16
 class FISH_UNIT
 {
 public:
@@ -80,8 +82,8 @@ public:
     dword m_spawnTimer;
     byte m_schoolActive;
     char pad_099[3];
-    FISH_GROUP m_groups[16];
-    FISH_UNIT m_units[16];
+    FISH_GROUP m_groups[FISH_GROUP_CAPACITY];
+    FISH_UNIT m_units[FISH_UNIT_CAPACITY];
     dword m_groupCount;
     dword m_unitCount;
 };

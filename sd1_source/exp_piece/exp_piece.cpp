@@ -18,7 +18,8 @@ BOOL EXP_PIECE::Init(void *api)
     if (!m_service)
         return 0;
 
-    char textureNames[5][256] = {"particle0.clf", "particle1.clf", "particle2.clf", "particle3.clf", "particle4.clf"};
+    char textureNames[EXP_PIECE_TEXTURE_COUNT][EXP_PIECE_TEXTURE_NAME_CAPACITY] = {
+        "particle0.clf", "particle1.clf", "particle2.clf", "particle3.clf", "particle4.clf"};
 
     m_flags = 0x12;
     m_vx = 0.0f;

@@ -71,7 +71,7 @@ public:
     dword tickDelta;
     dword tickNow;
     int shadeLevel;
-    TEXTURED_SPRITE_FACE faces[5];
+    TEXTURED_SPRITE_FACE faces[ABORDAGE_WORLD_FACE_COUNT];
     TEXTURED_SPRITE_FACE m_extraFace;
     float alpha;
     float fov;

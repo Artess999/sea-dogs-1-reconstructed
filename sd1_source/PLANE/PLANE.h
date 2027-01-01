@@ -23,6 +23,10 @@
 #define PLANE_CANNON_NAME_CAPACITY 64
 #define PLANE_AMMO_NAME_CAPACITY 64
 
+#define PLANE_TASK_COUNT 8
+#define PLANE_TASK_NAME_CAPACITY 32
+#define PLANE_CANNON_DISPLAY_NAME_CAPACITY 32
+#define PLANE_AMMO_DISPLAY_NAME_CAPACITY 32
 enum PLANE_ORDER_DATA_CODE
 {
     PLANE_ORDER_DATA_MOVE = 12
@@ -72,7 +76,7 @@ struct PLANE_RECORD
     int m_orderArg;
     dword m_payload[3];
     int m_timer;
-    int m_targets[48];
+    int m_targets[PLANE_RECORD_COUNT];
 };
 
 class PLANE : public GAME_ENTITY
@@ -90,9 +94,9 @@ public:
     int m_targetCursor;
     PLAYER *m_currentShip;
     dword *m_sideFlags;
-    PLANE_CANNON m_cannons[3];
-    PLANE_AMMO m_ammo[4];
-    PLANE_RECORD m_records[48];
+    PLANE_CANNON m_cannons[PLANE_CANNON_COUNT];
+    PLANE_AMMO m_ammo[PLANE_AMMO_COUNT];
+    PLANE_RECORD m_records[PLANE_RECORD_COUNT];
     int m_count;
     NAV_SKY_EVENT m_command;
     dword unk_3490;

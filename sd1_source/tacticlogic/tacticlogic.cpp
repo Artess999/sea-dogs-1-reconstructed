@@ -61,7 +61,7 @@ dword TACTICLOGIC::f2(dword delta)
 int TACTICLOGIC::ShowResult(int index)
 {
     char Buffer[256];
-    char messages[5][64];
+    char messages[TACTICLOGIC_MESSAGE_COUNT][TACTICLOGIC_MESSAGE_CAPACITY];
     int playerExperience, enemyExperience, playerLosses, playerClassSum;
     int enemyDamage, enemyClassSum, playerDamage, enemyLosses;
     dword hours, minutes;

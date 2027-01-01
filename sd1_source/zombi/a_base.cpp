@@ -2,8 +2,8 @@
 #include <string.h>
 #include "ZOMBI.h"
 
-char *g_months[12] = {"January", "February", "March",     "April",   "May",      "June",
-                      "July",    "August",   "September", "October", "November", "December"};
+char *g_months[GAME_MONTH_COUNT] = {"January", "February", "March",     "April",   "May",      "June",
+                                    "July",    "August",   "September", "October", "November", "December"};
 
 int g_deadOne = 1;
 

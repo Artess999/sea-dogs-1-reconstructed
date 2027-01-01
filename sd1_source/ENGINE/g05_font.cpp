@@ -263,10 +263,10 @@ void ENGINE_FONT_MANAGER::DrawText(int fontIndex, float *rect, const char *text,
 
     if (m_fonts[fontIndex])
     {
-        int states[3] = {23, 18, 17};
-        int values[3] = {8, 1, 1};
-        int results[3];
-        dword oldValues[3];
+        int states[ENGINE_FONT_RENDER_STATE_COUNT] = {23, 18, 17};
+        int values[ENGINE_FONT_RENDER_STATE_COUNT] = {8, 1, 1};
+        int results[ENGINE_FONT_RENDER_STATE_COUNT];
+        dword oldValues[ENGINE_FONT_RENDER_STATE_COUNT];
         float pos[4];
         int i;
         for (i = 0; i < (int)(ENGINE_FONT_RENDER_STATE_COUNT); ++i)

@@ -39,11 +39,11 @@
 #define CORE_EVENT_TEXT_COUNT 27
 #define CORE_ACTION_ARG_COUNT 29
 
-#define CORE_SCRIPT_RECORD_NAME_CAPACITY 0x40
-#define CORE_SCRIPT_RECORD_COMMAND_CAPACITY 0x40
-#define CORE_SCRIPT_RECORD_NEXT_CAPACITY 0x80
+#define CORE_SCRIPT_RECORD_NAME_CAPACITY 64
+#define CORE_SCRIPT_RECORD_COMMAND_CAPACITY 64
+#define CORE_SCRIPT_RECORD_NEXT_CAPACITY 128
 #define CORE_ISLAND_RECORD_NAME_CAPACITY 64
-#define CORE_COORD_DATA_BYTES 0x280
+#define CORE_COORD_DATA_BYTES 640
 #define CORE_DEFAULT_SUB_NAME_CAPACITY 64
 #define CORE_LCORE_SLOT_NAME_CAPACITY 64
 #define CORE_MENU_NAME_CAPACITY 64
@@ -53,6 +53,11 @@
 #define CORE_ACTION_TEXT_CAPACITY 260
 #define CORE_SCRIPT_ARG_TEXT_CAPACITY 260
 
+#define CORE_EVENT_TEXT_CAPACITY 128
+#define CORE_DIALOG_LINK_CAPACITY 256
+#define CORE_CHAR_RECORD_COUNT 32
+#define CORE_EVENT_NAME_COUNT 27
+#define CORE_ACTION_COMMAND_NAME_COUNT 14
 class LOG;
 
 enum LCORE_MODE
@@ -169,7 +174,7 @@ public:
     char *m_currentName;
     char *m_currentValue;
     int m_linkCount;
-    CORE_DIALOG_LINK m_links[256];
+    CORE_DIALOG_LINK m_links[CORE_DIALOG_LINK_CAPACITY];
     dword unk_11A4[1];
 };
 
@@ -246,9 +251,9 @@ struct SCRIPT_ARG_SLOT
     int type;
 };
 
-extern SCRIPT_ARG_SLOT g_scriptArgs[16];
-extern char g_eventText[27][128];
-extern dword g_marqueStates[5];
+extern SCRIPT_ARG_SLOT g_scriptArgs[CORE_SCRIPT_ARG_COUNT];
+extern char g_eventText[CORE_EVENT_TEXT_COUNT][CORE_EVENT_TEXT_CAPACITY];
+extern dword g_marqueStates[NATION_COUNT];
 extern char g_goodsNames[PLAYER_GOODS_CAPACITY][PLAYER_GOODS_NAME_CAPACITY];
 extern char g_itemNames[PLAYER_GOODS_CAPACITY][PLAYER_GOODS_NAME_CAPACITY];
 extern char ExistingFileName[256];
@@ -264,7 +269,7 @@ struct CORE_ISLAND_RECORD
 struct CORE_WORLD_TABLE
 {
     dword count;
-    CORE_ISLAND_RECORD islands[64];
+    CORE_ISLAND_RECORD islands[CORE_WORLD_ISLAND_COUNT];
 };
 
 extern CORE_WORLD_TABLE g_worldTable;
@@ -305,7 +310,7 @@ struct CORE_CORE_TABLE
 {
     int count;
     int unk_04;
-    CORE_CHAR_RECORD chars[32];
+    CORE_CHAR_RECORD chars[CORE_CHAR_RECORD_COUNT];
     ENGINE_CAMERA_RECORD world;
     byte coordData[CORE_COORD_DATA_BYTES];
     byte pad_1FE9[3];
@@ -322,7 +327,7 @@ struct CORE_TOWN_RECORD
 
 extern CORE_CORE_TABLE g_coreTable;
 extern int g_townRecordCount;
-extern CORE_TOWN_RECORD g_townRecords[32];
+extern CORE_TOWN_RECORD g_townRecords[CORE_TOWN_RECORD_COUNT];
 extern ENGINE_CAMERA_RECORD g_townWorldBlock;
 extern int g_loadingFrame;
 extern int g_lastLoadingTick;
@@ -396,7 +401,7 @@ public:
     int m_selectedPlayer;
     PLAYER_LOCATION m_location;
     PLAYER_LOCATION m_prevLocation;
-    LCORE_SLOT m_slots[3];
+    LCORE_SLOT m_slots[CORE_LCORE_SLOT_COUNT];
     int m_mode;
     int m_state;
     char m_menuName[CORE_MENU_NAME_CAPACITY];
@@ -408,7 +413,7 @@ public:
     int m_returnToMenu;
     int unk_330;
     int m_musicPending;
-    CORE_SCRIPT *m_scripts[256];
+    CORE_SCRIPT *m_scripts[CORE_SCRIPT_CAPACITY];
     int m_scriptCount;
     void *m_interfaceData;
     int m_interfaceDataSize;
