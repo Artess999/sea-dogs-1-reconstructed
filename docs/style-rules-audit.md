@@ -964,7 +964,7 @@ reference-matching shared `goto subdivide` form is kept. The structural
 all four rows (FillPatchVertices 0.310766 -> 0.310268/0.291759,
 AddRowCorrection 0.637037 -> 0.545906/0.579208, AddColumnCorrection 0.749403
 -> 0.464455/0.472554, AddCornerVertex 1.0 -> 0.507614/0.505155;
-`notes/nsea.md` H4/P3). `b_nsea.cpp:1439` `cells + rowLen * 2` is a
+`notes/nsea.md` H4/P3). `b_nsea.cpp:1441` `cells + rowLen * 2` is a
 triangle-band vertex index, not a byte/pointer stride; the scanner misreads
 `(cells + 1) * cells` (`b_nsea.cpp:1742`) as a pointer declaration, so it is
 documented as a false positive.
@@ -977,7 +977,7 @@ Documented nsea exceptions (exact lines):
 | Conventional UV fields: `NSEA.h:106-107` `NSEA_VERTEX::u/v` | 6 | D3D vertex texture coordinates in the fixed 0x28-byte `NSEA_VERTEX` layout (`CVECTOR pos`/`normal`, `u`, `v`, `diffuse`, `specular`) used by `ColorizeVertices`/`BuildPatch`; same convention as `TEXTURED_FACE`/`ENGINE_TL_VERTEX::u/v` in §8.1/§8.3 (`notes/nsea.md:43-45,80-97`). |
 | Shared subdivide goto/label in `GeneratePatch`: `b_nsea.cpp:644,656,668,680` `goto subdivide` and `:739` `subdivide:` | 5 | Reference `0x10002f40` (`ref/rea/ida/nsea/asm/10002F40.asm`) shares the subdivide block from the four `0xff` neighbour checks and matches exactly at 100.00%; a clean structured `bool subdivide` rewrite retested in this batch dropped the row 100.00% -> 97.43% and module accuracy 93.72% -> 93.69% (`notes/nsea.md:79-85` and style audit section). Reference-matching jump structure kept. |
 | Structural `NSEA_LOD` grid pointer walk: `b_nsea.cpp:1002,1003,1106,1108,1194,1196,1239,1241` `gridBase += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *);` and `gridLevel += (sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *)) - 1;` | 8 | Typed `NSEA_GRID_CELL **` walk over `m_lods[].m_grids[]` in `FillPatchVertices`, `AddRowCorrection`, `AddColumnCorrection` and `AddCornerVertex`; the structural stride equals adjacent `NSEA_LOD::m_grids` row offsets and is not an array extent/capacity. Direct indexing and `NSEA_LOD *` rewrites regressed all four rows (`notes/nsea.md:239-259`, H4/P3 evidence). The rule-1 false positive on the `sizeof(type *)` cast match is removed by the quotient parentheses. |
-| Numeric-stride false positive: `b_nsea.cpp:1439` `int innerVertex = cells + rowLen * 2;` | 7 | Triangle-band vertex index `cells + 2*rowLen`; the scanner treats multiplication `(cells + 1) * cells` at `b_nsea.cpp:1742` as a pointer declaration and then flags `cells + rowLen * 2` as a numeric stride. There is no byte-walking or pointer stride; `BuildPatch` reference body (`ref/rea/ida/nsea/asm/10004220.asm`) and its residue are preserved (`notes/nsea.md:86-104`). |
+| Numeric-stride false positive: `b_nsea.cpp:1441` `int innerVertex = cells + rowLen * 2;` | 7 | Triangle-band vertex index `cells + 2*rowLen`; the scanner treats multiplication `(cells + 1) * cells` at `b_nsea.cpp:1742` as a pointer declaration and then flags `cells + rowLen * 2` as a numeric stride. There is no byte-walking or pointer stride; `BuildPatch` reference body (`ref/rea/ida/nsea/asm/10004220.asm`) and its residue are preserved (`notes/nsea.md:86-104`). |
 
 `NSEA.h` is not included by any external module (verified across
 `sd1_source/`); only nsea sources were rebuilt and remeasured. No new
@@ -3891,3 +3891,125 @@ issues, `verexp` empty, `reccmp-vtable` 4/4 100%, `annotations_lint --strict`
 clean, pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and
 docs/notes LF; final scan `%TEMP%\opencode\style-audit-after-s4.json` (BALLISTIC
 candidate 0; total candidate 413).
+
+## 9. Audit closure
+
+The AGENTS.md rules 1-8 audit is closed for the 748 files / 106 modules under
+`sd1_source/` (excluding BUILD/TOOLCHAIN). The final scan is
+`%TEMP%\opencode\style-audit-final.json`:
+
+| state | total findings | candidate | likely_exempt | approved_exception |
+|---|---:|---:|---:|---:|
+| start baseline | 5950 | 2769 | 3148 | 33 |
+| after stage-1 scanner noise filters | 5950 | 1624 | 4293 | 33 |
+| final | 4733 | 413 | 4287 | 33 |
+
+Stage-1 filtering reclassified 1145 candidate findings as `likely_exempt`
+without source changes. The final candidate count is 413: 2356 fewer than the
+2769 baseline candidates (1145 reclassified + 1211 resolved by the audit
+batches). The 33 `approved_exception` rows are the unchanged rule-4 inline-asm
+allowlist.
+
+### 9.1. Final counts by rule
+
+| Rule | Description | Start candidates | Final candidates | Final likely_exempt | Final approved | Final total |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | raw pointer arithmetic | 133 | 2 | 0 | 0 | 2 |
+| 2 | dummy variables / artificial volatility | 21 | 3 | 0 | 0 | 3 |
+| 3 | cast chains | 43 | 1 | 0 | 0 | 1 |
+| 4 | inline assembly / intrinsics | 0 | 0 | 0 | 33 | 33 |
+| 5 | goto / labels | 52 | 36 | 332 | 0 | 368 |
+| 6 | semantic names | 1824 | 270 | 2625 | 0 | 2895 |
+| 7 | array byte-walking / byte offsets | 116 | 7 | 0 | 0 | 7 |
+| 8 | magic numbers / capacity constants | 580 | 94 | 1330 | 0 | 1424 |
+
+### 9.2. Final candidates by scanner category
+
+| Category | Candidate | Final total |
+|---|---:|---:|
+| `numbered_name` | 134 | 134 |
+| `single_letter_name` | 96 | 96 |
+| `sizeof_array_division` | 52 | 52 |
+| `placeholder_name` | 38 | 38 |
+| `literal_array_extent` | 36 | 36 |
+| `goto_non_cleanup` | 22 | 22 |
+| `label_general` | 14 | 14 |
+| `literal_memory_size` | 4 | 4 |
+| `indexed_numeric_stride` | 3 | 3 |
+| `dummy_name` | 2 | 2 |
+| `byte_pointer_arithmetic` | 2 | 2 |
+| `byte_array_arithmetic` | 2 | 2 |
+| `placeholder_type_name` | 2 | 2 |
+| `array_byte_offset_arithmetic` | 2 | 2 |
+| `define_not_upper_snake` | 1 | 1 |
+| `do_while_zero` | 1 | 1 |
+| `stacked_c_cast` | 1 | 1 |
+| `literal_loop_bound_array_extent` | 1 | 1 |
+
+### 9.3. Batch summary
+
+The table records the resolved/fixed findings (not source-edit counts),
+remaining documented exceptions, and new decimal named constants. The 413
+candidate exceptions are distributed across 48 modules; 58 modules have zero
+candidates (56 keep only `likely_exempt`/`approved_exception` findings and
+`MODEL`, `Marker` have no findings). Every remaining candidate is documented
+in sections 8.1-8.79 with module, rule, current file:line and evidence; the
+automated ledger cross-check reports 413/413 covered and 0 undocumented.
+
+| Batch | Scope | Fixed/resolved | Documented exceptions | New decimal constants |
+|---|---|---:|---:|---:|
+| B2.1 | COMMON_H | 64 | 62 | 6 |
+| B2.2 | shared extern arrays / definitions | 236 findings (124 extern lines + 122 definitions) | 5 shared `unk_*` exceptions (likely_exempt) | 62 |
+| L-ENGINE | ENGINE | 156 | 96 | 14 |
+| L-MAP | MAP | 83 | 20 | 7 |
+| L-STATUS | STATUS | 11 | 63 | 4 |
+| L-CORE | CORE | 72 | 26 | 2 |
+| L-nsea | nsea | 45 | 17 | 1 |
+| L-TOOLS_TACTIC | TOOLS_TACTIC | 43 | 0 | 1 |
+| L-TOWN | TOWN | 14 | 4 | 0 |
+| L-NAVIGATOR | NAVIGATOR | 47 | 9 | 6 |
+| L-MENU | MENU | 11 | 1 | 0 |
+| M-1 | SHIP, INTRODUCTION, INTRODUCTION_NEW, land_sector | 54 | 10 | 2 |
+| M-2 | VideoCamera, TOOLS_SHIPEDITOR, CHARACTER_EDITOR | 49 | 26 | 3 |
+| M-3 | RANSACK, Boarding, tacticlogic | 38 | 11 | 1 |
+| M-4 | TARGET, DAMAGE, SAIL, cam_twn | 50 | 18 | 10 |
+| S-1 | 11 modules (SM-01, SM-02) | 89 | 15 | 11 |
+| S-2 | 10 modules (SM-03, SM-04) | 81 (78 fixed + 3 reclassified cleanup) | 9 | 6 |
+| S-3 | 12 modules (SM-05, SM-06) | 36 | 14 | 6 |
+| S-4 | 22 modules (SM-07..SM-10) | 19 (18 fixed + 1 layout placeholder to likely_exempt) | 12 | 10 |
+
+Totals: 1198 fixed/resolved findings (plus 13 incidental shared-use findings
+removed in B2.1 = 1211 overall candidate reduction), 413 candidate exceptions
+(plus the 5 shared B2.2 exceptions that remain `likely_exempt`), and 152 new
+decimal named capacity/count/size/stride/layout constants. Rule-6 name fixes
+account for 492 resolved findings across the batches (renames and parameter
+removals; not a unique-identifier count). Source changes touch 311 C/C++ files
+in 101 module directories (COMMON_H plus 100 target modules); all 105 targets
+were verified in the final state, and batches that changed shared headers
+rebuilt all 105 targets.
+
+### 9.4. Verified final state
+
+- 210 canonical reports (105 x `<T>.json` + `<T>_full.json`) compared with
+  `%TEMP%\opencode\baseline-style-audit`: 0 semantic row/address/name/matching/
+  recomp/effective/stub diffs; overall 4632/4632 implemented, Accuracy/Progress
+  99.361729%; ENGINE 545/545.
+- Only allowed non-source report differences remain: `sea.json`/`sea_full.json`
+  51 instruction-label source-line annotations per file shifted by the S-1
+  formatting hook (mostly +4, one +2), and `WaterTrail.json`/`WaterTrail_full.json`
+  one BuildStrip token `g_indices[0].i2 (OFFSET)` -> `g_indices[0].index2
+  (OFFSET)`; embedded `source` snippets differ only where audit refactors
+  changed source text.
+- `build_debug_vc6.py --skip-build`: 105/105 `.text` parity; `datacmp`: 104/105
+  clean (0 issues) and CORE 1 pre-existing `g_eventNames` issue; `verexp`:
+  105/105 empty; `annotations_lint.py --strict`: clean; pytest: 177 passed;
+  `git diff --check`: clean; `reports/reccmp/index.html` lists 105 rows / 210
+  links and its values match the canonical reports.
+- EOL state: all 311 audit-touched C/C++ files are CRLF and the edited
+  `docs/style-rules-audit.md` / `notes/nsea.md` are LF. Pre-existing LF-only
+  C/C++ files were left untouched.
+
+Per-module evidence and exception details remain in sections 8.1-8.79 and the
+`notes/<module>.md` style-audit sections; report comparison artifacts are
+`%TEMP%\opencode\style-audit-final.json` and
+`%TEMP%\opencode\style-rules-audit-final-report.md`.
