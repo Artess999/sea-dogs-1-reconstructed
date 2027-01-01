@@ -546,3 +546,8 @@ nolib report as designed.
   - reccmp --nolib: 15/15 implemented, Accuracy/Progress 100.00% (all rows exact; `0x10001d06` `LIBRARY` excluded by `--nolib`).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none.
+
+
+## Develop cleanup (2027-01-02)
+
+- Opaque fields were renamed `unk_08`/`unk_Pad2`/`unk_10C0`/`unk_10E4` and the state gap uses `WS_BUTTON_STATE_GAP_BYTES`; `WS_BUTTON` rebuilds clean.

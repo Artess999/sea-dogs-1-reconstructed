@@ -225,3 +225,8 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 
 Reccmp --nolib: Accuracy **97.11%**, Progress **97.11%**, Implemented **15/15**; rows vs `baseline-batchG`: no score regression.
 - `FALL::ProcessMessage` restored by the typed cursor pointer/index IR forms; row matches baseline.
+
+
+## Develop cleanup (2027-01-02)
+
+- Scratch arrays now use `FALL_CHAIN_ID_CAPACITY` (256) and `FALL_COLLISION_TARGET_COUNT` (4); `FALL` rebuilds clean.

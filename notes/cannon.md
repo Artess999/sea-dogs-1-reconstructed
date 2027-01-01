@@ -520,3 +520,8 @@ Reccmp --nolib: Accuracy **98.91%**, Progress **98.91%**, Implemented **70/70**;
   - reccmp --nolib: 70/70 implemented, Accuracy/Progress 98.91% (6 pre-existing open rows unchanged; equal baseline).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 5/5 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new (baseline 6 open function rows unchanged).
+
+
+## Develop cleanup (2027-01-02)
+
+- `BearingRaw` moved to shared `CANNON/CANNON_math.h` (`CannonBearingRaw`), dead `ammoIndex` store removed, and `#pragma optimize` removed; `CANNON` rebuilds clean.

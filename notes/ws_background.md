@@ -296,3 +296,8 @@ labels and mid-function branch targets. Not a missed method.
   - reccmp --nolib: 18/18 implemented, Accuracy/Progress 97.514620% (`0x10002400` is an explicit `LIBRARY` row excluded; `WS_BACKGROUND::QuadBand` 55.26% residue unchanged); canonical JSON regenerated.
   - datacmp: 5 variables / 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: pre-existing QuadBand residue unchanged; no open questions.
+
+
+## Develop cleanup (2027-01-02)
+
+- Screen-size pair uses `WS_BACKGROUND_SCREEN_SIZE_COMPONENT_COUNT`; `WS_BACKGROUND` rebuilds clean.

@@ -1,10 +1,9 @@
 # Audit checklist for AGENTS.md § "Matching decompilation rules and style guide" (rules 1-8)
 
-> **Status: ACTIVE (2027-01-01).** Practical process for per-module verification
-> of `sd1_source/` against rules 1-8 from `AGENTS.md` using
-> `tools/recon/style_rules_scan.py`. This document does not replace `AGENTS.md`
-> or `plan.md`: in case of disagreement, `ref/`, `reccmp` reports, then
-> `AGENTS.md`/`plan.md` take precedence.
+> **Status: REFERENCE (2027-01-01; develop addendum 2027-01-02).** Historical
+> reconstruction audit of `sd1_source/` against reconstruction style rules;
+> active style rules live in `AGENTS.md`. See §11 for the develop cleanup
+> status; §1–§10 are historical reconstruction evidence.
 
 ## 1. What we check and with what
 
@@ -4346,3 +4345,40 @@ R-013 follow-up (STYLE-REPORT-SYNC) is complete: B13-22 is resolved by the
 points to `CANNON.h:171`. The original style pass was documentation-only and
 changed no source, report, notes or catalogue files; style scanner
 behavior/counts are unchanged.
+
+## 11. Develop cleanup status (2027-01-02)
+
+This section is the current develop state; the per-module exception ledgers in
+§8–§10 remain historical reconstruction evidence.
+
+Resolved in develop:
+- Bug #56 fixed with bounded `CopyMessageText`/`ClampMessageTextLength`
+  (`COMMON_H/message_text.h`) in `WS_PROGRESS`, `WS_SLIDER`, `WS_HMENU`,
+  `WS_VCHECK` and `WS_VRADIO` `SET_TEXT`/`SET_STRING` handlers, including
+  negative-length handling; covered by `test/unit` and `test/integration`.
+- Bug #509 fixed: `WS_SLIDER::SetValue` now has an explicit `return 0`.
+- ENGINE reconstruction artifacts removed: `ENGINE_3D_RENDERER`/
+  `ENGINE_RENDER_DEVICE` merged into `ENGINE`, `CollisionQueryWorkspace`
+  folded into `CollisionQueryState` (unions removed), `ENGINE_ERROR_STRING`
+  replaced by trace-buffer helpers, `GeometryObject` replaced by
+  `ENGINE_ENTITY`, and API mirrors aligned with `COMMON_H`. Raw-word view
+  unions in `ENGINE_ENTITY`/`ENGINE_LAYER_NODE` remain as the indexed field
+  contract, guarded by compile-time size checks and
+  `test/unit/test_engine_layout.cpp`.
+- Mechanical cleanup: all `#pragma optimize`/`inline_depth`/`auto_inline`
+  directives removed; explicit `goto reload`/`restart`/`subdivide`/`send`
+  chains rewritten with equivalent control flow; deferred literals, helper
+  labels, buffer capacities and opaque field names updated (SAIL, CANNON,
+  ADDRESS_MAKER, FALL, CANCLOUDS, ACTION_EDITOR, FANTOMS, l_flare, SHADER,
+  XWINDOWS/WS_* headers, SKIP_TIME layout constants). The intentional MAP
+  `StartNewSector` `roll`/`rand()` block is kept verbatim to preserve the
+  random stream.
+
+Remaining documented exceptions:
+- virtual-slot names (`f2`, `v8`, `v9`) retained for ABI/vtable identity;
+- opaque layout placeholders in `SKIP_TIME_WORLD_DATA` and a few unrelated
+  `WS_*`/`Smoke`/`TOOLS_SHIPEDITOR` fields;
+- `CORE/d_player.cpp` shared `goto check` and standard cleanup gotos;
+- original-engine bugs in `docs/original-engine-bugs.md` remain preserved
+  except #56 and #509;
+- `notes/` and earlier batch reports are historical reconstruction records.

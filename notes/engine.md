@@ -3997,3 +3997,10 @@ Reccmp --nolib: Accuracy **98.98%**, Progress **98.98%**, Implemented **545/545*
 - External dependencies: `ENGINE_SERVER_TYPES.h` is included by 18 files in 17 external modules (`ENGINE/ENGINE_SERVER_TYPES.h`; ACTION_EDITOR, ADDRESS_MAKER, Boarding, CHARACTER_EDITOR, DIALOG_EDITOR, QUEST_EDITOR, WS_BACKGROUND, WS_BUTTON, WS_EDITSTRING, WS_HMENU, WS_LIST, WS_PROGRESS, WS_SLIDER, WS_VCHECK, WS_VMENU, WS_VRADIO, XWINDOWS) and transitively exposes `g01_api_base.h`; no other changed ENGINE header is included externally. All 105 targets were rebuilt sequentially (RTM for ENGINE/NAVIGATOR/RANSACK) with zero canonical report diffs vs baseline.
 - No new original-engine bug was identified by these mechanical/style-only changes; no source comments added; scanner/tests unchanged.
 - Verification: all 105 targets rebuilt (`SD1_TC=rtm` for ENGINE/NAVIGATOR/RANSACK) OK; `build_debug_vc6.py --skip-build` parity 105/105 OK; `update_html.py --include-exact` + `index.html`; 210 canonical JSON vs baseline `semantic_diffs 0`, `line_label_only_diffs 0`, ENGINE 545/545, overall 4632/4632, 99.361729%; `datacmp` 104 zero + CORE only `g_eventNames`; `verexp` 105/105 empty; `annotations_lint --strict` clean; pytest 177 passed; `git diff --check` clean; EOL clean; final scan `%TEMP%\opencode\style-audit-after-engine.json`.
+
+
+## Develop cleanup (2027-01-02)
+
+- `ENGINE_3D_RENDERER`/`ENGINE_RENDER_DEVICE` were merged into `ENGINE`; `CollisionQueryWorkspace` was folded into `CollisionQueryState` (the temporary unions were removed); `ENGINE_ERROR_STRING` was replaced by `ClearTraceBuffer`/`AppendErrorMessage`/`SetTraceMessage`; `GeometryObject` was replaced by `ENGINE_ENTITY`; API mirrors were aligned with `COMMON_H`.
+- `ENGINE_ENTITY`/`ENGINE_LAYER_NODE` keep their raw-word field-index unions as the indexed field contract, guarded by compile-time size checks; field offsets are checked in `test/unit/test_engine_layout.cpp`.
+- The deferred-view/ABI exception notes in this file and `docs/style-rules-audit.md` §8.3 describe the reconstructed baseline and are historical.

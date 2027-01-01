@@ -202,3 +202,8 @@ Reccmp --nolib: Accuracy **98.79%**, Progress **98.79%**, Implemented **10/10**;
 - Touched files: `CANCLOUDS.cpp`.
 - Replaced fixed-array capacities with named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
 - Review B18-m03 notes that the two reverse loops in `CANCLOUDS.cpp:61,173` still use literal `19` (`CANCLOUDS_PARTICLE_COUNT 20` exists); that source-style follow-up is pending outside these notes.
+
+
+## Develop cleanup (2027-01-02)
+
+- Reverse particle loops use `CANCLOUDS_PARTICLE_COUNT - 1`; `CANCLOUDS` rebuilds clean.

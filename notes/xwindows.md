@@ -303,3 +303,8 @@ Reccmp --nolib: Accuracy **98.42%**, Progress **98.42%**, Implemented **38/38**;
   - reccmp --nolib: 38/38 implemented, Accuracy/Progress 98.42% (equal baseline; `WS_BACKGROUND::QuadBand` 53.10%, `XWINDOWS::ProcessMessage(unsigned char *)` 86.89% residues unchanged); canonical JSON matches baseline semantically.
   - datacmp: 2 variables / 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: pre-existing residues unchanged; no open questions.
+
+
+## Develop cleanup (2027-01-02)
+
+- Opaque fields became `unk_25C`/`unk_88C`; screen-size pair locals use `XWINDOWS_SCREEN_SIZE_COMPONENT_COUNT`; `XWINDOWS` rebuilds clean.

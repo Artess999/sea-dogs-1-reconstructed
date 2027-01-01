@@ -110,3 +110,8 @@ and two .data globals).
 
 - Touched files: `WS_VRADIO.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+
+
+## Develop cleanup (2027-01-02)
+
+- `SET_TEXT`/`SET_STRING` use bounded `CopyMessageText` (`COMMON_H/message_text.h`), including negative-length clamping for bug #56 siblings; covered by `test/integration`.

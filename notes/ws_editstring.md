@@ -214,3 +214,8 @@ Reccmp --nolib: Accuracy **99.91%**, Progress **99.91%**, Implemented **18/18**;
   - reccmp --nolib: 18/18 implemented, Accuracy/Progress 99.907407% (baseline `WS_EDITSTRING::Realize` 98.33 residue unchanged).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new.
+
+
+## Develop cleanup (2027-01-02)
+
+- Visible-text buffer uses `WS_EDITSTRING_VISIBLE_TEXT_CAPACITY` (512); `m_unused08` became `unk_08`; `WS_EDITSTRING` rebuilds clean.

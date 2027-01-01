@@ -170,3 +170,8 @@ helper). `structure_audit.py` in the module range finds no `code` or
   - reccmp --nolib: 15/15 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none.
+
+
+## Develop cleanup (2027-01-02)
+
+- `SET_TEXT`/`SET_STRING` use bounded message-text handling (bug #56 sibling negative-length clamp fixed; positive `SET_STRING` keeps `strncpy` semantics with capacity-1 clamp). Opaque layout fields were renamed `unk_Pad2`/`unk_21D0`/`unk_21F4` with constants; verified by `test/integration`.

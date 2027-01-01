@@ -207,3 +207,8 @@ ours; imports are unchanged.
 
 - Changed source files: `a_address_maker.cpp`, `c_idf.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+
+## Develop cleanup (2027-01-02)
+
+- Type table loop uses `ADDRESS_MAKER_TYPE_COUNT` (9) and typed indexing; `ADDRESS_MAKER` rebuilds clean.

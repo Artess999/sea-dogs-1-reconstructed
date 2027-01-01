@@ -379,3 +379,8 @@ The remaining `Execute` and `Draw` differences are compiler mechanics, and
   - reccmp --nolib: 19/19 implemented, Accuracy/Progress 99.31% (`Draw` 98.33, `Execute` 88.57, `ProcessMessage` raw 98.98 effective match residues unchanged; `SetValue` ref-matching UB exception documented, bug #509).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new.
+
+
+## Develop cleanup (2027-01-02)
+
+- Bug #56 fixed: `ProcessMessage(SET_TEXT)` uses bounded `CopyMessageText` (`COMMON_H/message_text.h`); legacy overflow constants were removed. Bug #509 fixed: `SetValue` has an explicit `return 0`. Covered by `test/unit` and `test/integration` (real staged DLL).

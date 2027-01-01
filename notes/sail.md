@@ -407,3 +407,8 @@ Reccmp --nolib: Accuracy **99.99%**, Progress **99.99%**, Implemented **86/86**;
   - reccmp --nolib: 86/86 implemented, Accuracy/Progress 99.99% (pre-existing `SAIL_MESH_LOD0::Advance` 99.39% residue unchanged), all report rows equal baseline (0 row/matching/diff/recomp differences).
   - datacmp: 14 variables, 0 issues; verexp: empty; reccmp-vtable: 9/9 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF except the five LF-only BSS TUs (`c0_noise.cpp`, `c1_noiseIndex.cpp`, `c2_colorScale.cpp`, `c4_colorScaleLod1.cpp`, `c5_scaleReadyLod1.cpp`, SAIL-02), docs/notes LF.
 - Open questions/residues: none new; one pre-existing open row unchanged.
+
+
+## Develop cleanup (2027-01-02)
+
+- The slot-count and mask-bit literals were replaced with `PLAYER_SLOT_CAPACITY` and `sizeof(dword) * 8`; `SAIL` rebuilds clean.

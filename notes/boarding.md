@@ -583,3 +583,8 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   - reccmp --nolib: 115/115 implemented, Accuracy/Progress 99.77% (2 pre-existing open rows unchanged), all report rows equal baseline (0 matching/diff/recomp differences); dead-code guard/returns retained as documented §8.19 exceptions.
   - datacmp: 19 variables, 0 issues; verexp: empty; reccmp-vtable: 12/12 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new; two pre-existing open rows unchanged.
+
+
+## Develop cleanup (2027-01-02)
+
+- The `#pragma optimize` directives and dead trailing guard/unreachable returns (B08-Boarding-M2) were removed; `CBoarding::LoadMan` `goto send` was rewritten with an equivalent match flag; path helper `FindMarker` delegates to `COMMON_H/token_search.h`. `Boarding` rebuilds clean.

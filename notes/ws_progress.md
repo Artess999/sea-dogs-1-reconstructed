@@ -166,3 +166,8 @@ Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **16/16*
   - reccmp --nolib: 16/16 implemented, Accuracy/Progress 100.00% (16/16 rows exact; equal baseline).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none.
+
+
+## Develop cleanup (2027-01-02)
+
+- Bug #56 fixed: `ProcessMessage(SET_TEXT)` now uses bounded `CopyMessageText` from `COMMON_H/message_text.h`; positive lengths are clamped to `sizeof(text) - 1`, negative lengths become `0`, and the stack overrun is gone. Covered by `test/unit` and `test/integration` (real staged DLL).
