@@ -57,8 +57,10 @@ reconstruction evidence), `ref/` (local original binaries, git-ignored).
 - On a fresh clone: `git config core.hooksPath .githooks`. The hook runs
   `tools/recon/format_staged_cpp.py` (formats staged C/C++ under `sd1_source/`
   with `clang-format`; resolves `SD1_CLANG_FORMAT`, `PATH`, or Visual Studio
-  LLVM; restages changes and exits 1 so the commit pauses for review/rebuild).
-  Set `SD1_PYTHON` if the default `python` is not the desired interpreter.
+  LLVM; restages changes and exits 1 so the commit pauses for review/rebuild),
+  then `tools/recon/clang_tidy.py --staged --warnings-as-errors` and
+  `tools/recon/ast_grep_check.py --staged`. Set `SD1_PYTHON` if the default
+  `python` is not the desired interpreter.
 
 ## Build
 

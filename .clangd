@@ -1,3 +1,0 @@
-# Use the compilation database written by tools/recon/clang_tidy.py --compile-commands.
-CompileFlags:
-  CompilationDatabase: sd1_source/BUILD

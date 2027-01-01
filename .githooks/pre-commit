@@ -1,5 +1,5 @@
 #!/bin/sh
-# Format staged C/C++ lines under sd1_source/.
+# Format and lint staged C/C++ changes under sd1_source/.
 # Wired in with: git config core.hooksPath .githooks
 ROOT=$(git rev-parse --show-toplevel) || exit 1
 PY="${SD1_PYTHON:-python}"
@@ -7,4 +7,6 @@ if ! command -v "$PY" >/dev/null 2>&1; then
     echo "pre-commit: python not found; install Python 3.10+ or set SD1_PYTHON" >&2
     exit 1
 fi
-exec "$PY" "$ROOT/tools/recon/format_staged_cpp.py" --staged
+"$PY" "$ROOT/tools/recon/format_staged_cpp.py" --staged || exit $?
+"$PY" "$ROOT/tools/recon/clang_tidy.py" --staged --warnings-as-errors || exit $?
+exec "$PY" "$ROOT/tools/recon/ast_grep_check.py" --staged

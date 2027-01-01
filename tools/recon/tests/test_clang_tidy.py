@@ -97,6 +97,73 @@ def test_find_clang_tidy_rejects_missing_env_override(tmp_path, monkeypatch):
         ct.find_clang_tidy()
 
 
+def test_target_for_source_resolves_targets_and_common_headers():
+    targets = {"TOUCH": {}, "ENGINE": {}}
+
+    assert ct.target_for_source("sd1_source/TOUCH/TOUCH.cpp", targets) == "TOUCH"
+    assert ct.target_for_source("sd1_source/engine/g06_layer.cpp", targets) == "ENGINE"
+    assert ct.target_for_source("sd1_source/COMMON_H/player_types.h", targets) is None
+    assert ct.is_source_target("sd1_source/TOUCH/TOUCH.cpp")
+    assert ct.is_source_target("sd1_source/TOUCH/TOUCH.h")
+    assert not ct.is_source_target("sd1_source/BUILD/TOUCH/TOUCH.cpp")
+    assert not ct.is_source_target("tools/recon/clang_tidy.py")
+
+
+def test_consumer_source_follows_includes_to_translation_unit():
+    importers = {
+        "sd1_source/TEST/a.h": ["sd1_source/TEST/b.h"],
+        "sd1_source/TEST/b.h": ["sd1_source/TEST/a.cpp"],
+    }
+
+    assert ct.consumer_source("sd1_source/TEST/a.h", importers) == "sd1_source/TEST/a.cpp"
+
+
+def test_run_clang_tidy_staged_uses_target_and_common_defines(tmp_path, monkeypatch):
+    (tmp_path / ".clang-tidy").write_text("Checks: '*'\n", encoding="utf-8")
+    targets = {"TOUCH": {"defines": ["WIN32", "TOUCH_EXPORTS"]}}
+    calls = []
+
+    def fake_run(cmd, **kwargs):
+        calls.append((cmd, kwargs))
+        return type("Result", (), {"returncode": 0})()
+
+    monkeypatch.setattr(ct, "staged_source_files",
+                        lambda root: ["sd1_source/TOUCH/a.cpp", "sd1_source/COMMON_H/b.h"])
+    monkeypatch.setattr(ct.subprocess, "run", fake_run)
+
+    result = ct.run_clang_tidy_staged(
+        tmp_path,
+        "clang-tidy",
+        targets,
+        warnings_as_errors=True,
+    )
+
+    assert result == 0
+    assert len(calls) == 2
+    first_cmd, first_kwargs = calls[0]
+    second_cmd, _ = calls[1]
+    assert "--warnings-as-errors=*" in first_cmd
+    assert f"--config-file={tmp_path / '.clang-tidy'}" in first_cmd
+    assert "-DTOUCH_EXPORTS" in first_cmd
+    assert "-DUSRDLL" not in second_cmd
+    assert "-DTOUCH_EXPORTS" not in second_cmd
+    assert "-DWIN32" in second_cmd
+    assert second_cmd[second_cmd.index("--") + 1 :][:2] == ["-include", "windows.h"]
+    assert first_cmd[first_cmd.index("--") + 1 :][:5] == list(ct.COMMON_COMPILER_ARGS)
+    assert first_cmd[1] == str(tmp_path / "sd1_source" / "TOUCH" / "a.cpp")
+    assert second_cmd[1] == str(tmp_path / "sd1_source" / "COMMON_H" / "b.h")
+    assert first_kwargs["cwd"] == tmp_path
+
+
+def test_run_clang_tidy_staged_returns_failure_on_tool_error(tmp_path, monkeypatch):
+    targets = {"TOUCH": {"defines": ["WIN32"]}}
+    monkeypatch.setattr(ct, "staged_source_files", lambda root: ["sd1_source/TOUCH/a.cpp"])
+    monkeypatch.setattr(ct.subprocess, "run",
+                        lambda cmd, **kwargs: type("Result", (), {"returncode": 1})())
+
+    assert ct.run_clang_tidy_staged(tmp_path, "clang-tidy", targets) == 1
+
+
 def test_run_clang_tidy_passes_project_config_checks_and_fix(tmp_path, monkeypatch):
     source_dir = tmp_path / "sd1_source" / "EXAMPLE"
     source_dir.mkdir(parents=True)

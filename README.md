@@ -13,9 +13,9 @@ The tree builds with Visual C++ 6 and stages a playable overlay into
 - Git and Python 3.10+ (64-bit) on `PATH`.
 - Visual C++ 6.0 SP3 toolchain, RTM `VC98\LIB` + RTM compiler for three targets,
   and DirectX 8.1b headers/libs (below).
-- Optional: `clang-format` and `clang-tidy` (Visual Studio LLVM), `clangd`
-  and `ast-grep` for the pre-commit formatter, C++ linting and structural
-  source checks.
+- Optional: `clang-format` and `clang-tidy` (Visual Studio LLVM) and
+  `ast-grep` (or `npx`) for the pre-commit formatter, C++ linting and
+  structural source checks.
 
 ## Setup
 
@@ -101,26 +101,30 @@ rules.
 
 ## Lint and editor support
 
-`clang-format` runs in the pre-commit hook. `clang-tidy` uses `.clang-tidy`
-and the target table for VC6 defines and include paths:
+The pre-commit hook formats staged C/C++ with `clang-format`, then runs
+`clang-tidy` and `ast-grep` on the staged `sd1_source/` files. `clang-tidy`
+uses `.clang-tidy` and the target table for VC6 defines and include paths:
 
 ```powershell
 # lint one target (or comma-separated targets / all)
 python tools\recon\clang_tidy.py --target TOUCH
 
+# lint only staged files with warnings treated as errors
+python tools\recon\clang_tidy.py --staged --warnings-as-errors
+
 # apply suggested fixes in place (review the diff; included headers may change)
 python tools\recon\clang_tidy.py --target TOUCH --fix
 
-# write sd1_source/BUILD/compile_commands.json for clangd / clang-tidy
+# write sd1_source/BUILD/compile_commands.json for clang-tidy/clangd
 python tools\recon\clang_tidy.py --compile-commands
 ```
 
-The compilation database is used by `.clangd` when `clangd` is installed.
 ast-grep rules live in `tools/ast-grep/`:
 
 ```powershell
 ast-grep test --config sgconfig.yml
 ast-grep scan --config sgconfig.yml
+python tools\recon\ast_grep_check.py --staged
 ```
 
 ## Repository layout
