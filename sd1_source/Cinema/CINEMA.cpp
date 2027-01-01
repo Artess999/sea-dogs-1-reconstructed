@@ -115,9 +115,9 @@ long CINEMA::ProcessMessage(LPBYTE pData)
     if (head.type == MSG_ENGINE_SET_DATA)
     {
         int count = (int)((MESSAGE_CURSOR *)pData)->payload.word.firstWord;
-        if (count > 0 && count < 0x80)
+        if (count > 0 && count < CINEMA_MESSAGE_PATH_CAPACITY)
         {
-            char buffer[0x80];
+            char buffer[CINEMA_MESSAGE_PATH_CAPACITY];
             memcpy(buffer, &((MESSAGE_CURSOR *)pData)->payload.word.secondWord, count);
             Load(buffer);
             m_renderService->SetGamma(0.1f);
@@ -131,7 +131,7 @@ void CINEMA::Load(const char *name)
     VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
     view->SetCoreState(m_api->GetLayerId(), 0, 1, 0);
 
-    char path[256];
+    char path[CINEMA_PATH_CAPACITY];
     memset(path, 0, sizeof(path));
     strcpy(path, "Resource\\Desc\\");
     strcat(path, name);
@@ -308,6 +308,7 @@ finish:
     view->Send_Message(MSG_CORE_SET_ESCAPE_BLOCKED, 5, 0, "l", 0);
     view->Send_Command(MSG_CORE_END_CINEMA, 5, 0, (char *)&g_emptyFormatEndCinema);
     m_api->Send_Command(MSG_ENGINE_DELETE_ENTITY, 0, m_id, 0);
+    return;
 }
 
 dword CINEMA::Seek(int time)
@@ -372,10 +373,10 @@ dword CINEMA::Next(int time)
 
 struct CINEMA_DISPATCH_LOCALS
 {
-    long screenSize[2];
+    long screenSize[CINEMA_SCREEN_SIZE_COMPONENT_COUNT];
     ENGINE_CAMERA_RECORD view;
     byte pad_061[3];
-    char path[256];
+    char path[CINEMA_PATH_CAPACITY];
 };
 
 void CINEMA::Dispatch(dword eventType, const void *eventData)
@@ -558,7 +559,7 @@ void CINEMA::CreateFrameA(const char *FileName)
     m_frames[0]->OpenFile(FileName);
     m_frames[0]->m_keepFlag = m_keepResources;
 
-    long screenSize[2];
+    long screenSize[CINEMA_SCREEN_SIZE_COMPONENT_COUNT];
     m_api->GetScreenSize(screenSize);
     int band = 17 * screenSize[1] / 100;
     m_frames[0]->m_rect.left = 0;
@@ -600,7 +601,7 @@ void CINEMA::CreateFrameB(const char *FileName)
     m_frames[1]->OpenFile(FileName);
     m_frames[1]->m_keepFlag = m_keepResources;
 
-    long screenSize[2];
+    long screenSize[CINEMA_SCREEN_SIZE_COMPONENT_COUNT];
     m_api->GetScreenSize(screenSize);
     int band = 17 * screenSize[1] / 100;
     m_frames[1]->m_rect.left = 0;
@@ -639,7 +640,7 @@ void CINEMA::CreateFrameC(const char *FileName)
     m_frames[m_frameCount]->OpenFile(FileName);
     m_frames[m_frameCount]->m_keepFlag = m_keepResources;
 
-    long screenSize[2];
+    long screenSize[CINEMA_SCREEN_SIZE_COMPONENT_COUNT];
     m_api->GetScreenSize(screenSize);
     int band = 17 * screenSize[1] / 100;
     m_frames[m_frameCount]->m_rect.left = 0;
@@ -1224,8 +1225,8 @@ void CINEMA_FRAME::LoadModel(void *payload)
     const CINEMA_MODEL_RECORD *recordPtr = (const CINEMA_MODEL_RECORD *)payload;
     CINEMA_MODEL_RECORD record = *recordPtr;
 
-    char Filename[256];
-    char Ext[256];
+    char Filename[CINEMA_PATH_CAPACITY];
+    char Ext[CINEMA_PATH_CAPACITY];
     int isVariantA = 0;
     memset(Filename, 0, sizeof(Filename));
     memset(Ext, 0, sizeof(Ext));

@@ -15,8 +15,8 @@ public:
     virtual BOOL Init(void *api);
     virtual long Realize(dword deltaTime, long viewportCode);
 
-    void SetQuad(TEXTURED_SPRITE_FACE *quad, float x, float y, float u, float v, float w, float h, dword color,
-                 dword back);
+    void SetQuad(TEXTURED_SPRITE_FACE *quad, float x, float y, float texU, float texV, float texWidth, float texHeight,
+                 dword color, dword back);
 
     dword m_id;
     dword m_serviceId;

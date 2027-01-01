@@ -106,9 +106,9 @@ struct FLAG_VERTEX
 
 struct FLAG_FACE
 {
-    dword i0;
-    dword i1;
-    dword i2;
+    dword vertexIndexA;
+    dword vertexIndexB;
+    dword vertexIndexC;
     dword color;
 };
 

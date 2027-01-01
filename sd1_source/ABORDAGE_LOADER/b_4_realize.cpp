@@ -29,19 +29,19 @@ long ABORDAGE_LOADER::Realize(dword, long eventId)
     {
         if (m_world.fadeState == -1)
         {
-            PLAYER *ship1 = (PLAYER *)m_world.shipData1;
-            PLAYER *ship2 = (PLAYER *)m_world.shipData2;
+            PLAYER *shipA = (PLAYER *)m_world.shipData1;
+            PLAYER *shipB = (PLAYER *)m_world.shipData2;
 
-            float ship1Ratio = (float)(ship1->m_block.m_stats[6] + 1) * ship1->m_ship.m_crewCur;
-            float ship2Ratio = (float)(ship2->m_block.m_stats[6] + 1) * ship2->m_ship.m_crewCur;
+            float shipAScore = (float)(shipA->m_block.m_stats[6] + 1) * shipA->m_ship.m_crewCur;
+            float shipBScore = (float)(shipB->m_block.m_stats[6] + 1) * shipB->m_ship.m_crewCur;
 
-            if (ship1Ratio < 1.0f)
-                ship1Ratio = 1.0f;
+            if (shipAScore < 1.0f)
+                shipAScore = 1.0f;
 
-            if (ship2Ratio < 1.0f)
-                ship2Ratio = 1.0f;
+            if (shipBScore < 1.0f)
+                shipBScore = 1.0f;
 
-            int combatValue = (int)(ship1->m_ship.m_hullMax * ship1Ratio / ship2Ratio);
+            int combatValue = (int)(shipA->m_ship.m_hullMax * shipAScore / shipBScore);
             int experiencePoints = 10 * ((combatValue + 10) / 10);
 
             char expFormat[256];

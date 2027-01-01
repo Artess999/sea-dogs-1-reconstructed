@@ -432,3 +432,23 @@ their module-local bodies and reference rows.
 
 - Touched files: `a_fantoms.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+
+## Style-rule audit (FANTOMS)
+
+- Tree state: branch `main`, HEAD `fa18cd7f`; unstaged batch S-2 edits (SM-04).
+- Scanner: `python tools\recon\style_rules_scan.py --module FANTOMS --include-exempt --json %TEMP%\opencode\style-audit-after-s2.json`
+- Summary: before candidate=6 (r8 6) -> after candidate=0; fixed 6, retained 0. Final global scan candidate 468; FANTOMS candidate 0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-7 | 0 | 0 | - | - |
+| 8 magic/capacity | 6 | 6 | fixed 6 | removed unused `FANTOMS_SHIP_LIMIT 64`, `CANNON_LIMIT 32`, `ISLAND_LIMIT 48`, `OFFICER_LIMIT 16`, `ITEM_LIMIT 128`, `SKILL_LIMIT 32` (former `FANTOMS.h:20-26`); full source/notes/annotations/strings/bugs search found no consumer/ABI/string use; `FANTOMS_NATION_LIMIT`/`FANTOMS_GOODS_LIMIT` remain used |
+
+- Retained exceptions: none.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `FANTOMS.h` included only by FANTOMS sources; only FANTOMS rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0xabb0` bytes on both sides.
+  - reccmp --nolib: 42/42 implemented, Accuracy/Progress 99.56% (equal baseline; pre-existing `FANTOMS::GetShipName` 89.66% and `FANTOMS::ProcessMessage` 91.85% residues/diffs unchanged).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 5/5 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: pre-existing two residues unchanged; no open questions.

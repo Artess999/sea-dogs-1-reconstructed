@@ -5,7 +5,7 @@
 
 static char g_iniKeyDelim[] = "#";
 static char g_iniAtKeyDelim[] = "@";
-char g_iniDefaultValues[28];
+char g_iniDefaultValues[DIALOG_TERMINAL_INI_DEFAULT_VALUE_CAPACITY];
 
 static const char *__fastcall FindMarker(const char *text, const char *marker)
 {

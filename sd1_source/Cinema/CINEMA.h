@@ -22,6 +22,9 @@
 #define CINEMA_CREATE_FLAG_PAYLOAD_NAME_CAPACITY 32
 #define CINEMA_FIRE_TAG_BYTES 4
 #define CINEMA_FIRE_TEXTURE_NAME_CAPACITY 48
+#define CINEMA_MESSAGE_PATH_CAPACITY 128
+#define CINEMA_PATH_CAPACITY 256
+#define CINEMA_SCREEN_SIZE_COMPONENT_COUNT 2
 
 enum CINEMA_VIEW_MODE
 {
@@ -105,34 +108,34 @@ struct CINEMA_RECORD
     int time;
     dword size;
 
-    byte *Bytes() const
+    byte *Bytes()
     {
-        return (byte *)this;
+        return reinterpret_cast<byte *>(this);
     }
 
-    byte *Payload() const
+    byte *Payload()
     {
-        return (byte *)(this + 1);
+        return reinterpret_cast<byte *>(this + 1);
     }
 
-    CINEMA_RECORD *AfterHeader() const
+    CINEMA_RECORD *AfterHeader()
     {
-        return (CINEMA_RECORD *)(this + 1);
+        return reinterpret_cast<CINEMA_RECORD *>(this + 1);
     }
 
-    CINEMA_RECORD *Next() const
+    CINEMA_RECORD *Next()
     {
-        return (CINEMA_RECORD *)(Payload() + size);
+        return reinterpret_cast<CINEMA_RECORD *>(Payload() + size);
     }
 
-    CINEMA_RECORD *AfterPayload(dword payloadSize) const
+    CINEMA_RECORD *AfterPayload(dword payloadSize)
     {
-        return (CINEMA_RECORD *)(Payload() + payloadSize);
+        return reinterpret_cast<CINEMA_RECORD *>(Payload() + payloadSize);
     }
 
-    CINEMA_RECORD *Advance(dword bytes) const
+    CINEMA_RECORD *Advance(dword bytes)
     {
-        return (CINEMA_RECORD *)(Bytes() + bytes);
+        return reinterpret_cast<CINEMA_RECORD *>(Bytes() + bytes);
     }
 };
 

@@ -38,7 +38,8 @@ BOOL ISLAND::Init(void *apiArg)
 
     srand((unsigned int)((dword)this ^ timeGetTime()));
 
-    m_worldFort = (PLAYER *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0);
+    m_worldFort =
+        reinterpret_cast<PLAYER *>(((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0));
     m_fortIndex = -1;
 
     ENGINE_CONFIG *gameInfo = (ENGINE_CONFIG *)m_api->GetGameConfig();

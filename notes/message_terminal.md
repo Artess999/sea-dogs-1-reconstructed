@@ -392,3 +392,23 @@ reccmp `--nolib` rows are unchanged
 
 - Touched files: `MESSAGE_TERMINAL.cpp`, `MT_PANEL.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+
+## Style-rule audit (MESSAGE_TERMINAL)
+
+- Tree state: branch `main`, HEAD `fa18cd7f`; unstaged batch S-2 edits (SM-04).
+- Scanner: `python tools\recon\style_rules_scan.py --module MESSAGE_TERMINAL --include-exempt --json %TEMP%\opencode\style-audit-after-s2.json`
+- Summary: before candidate=8 (r6 8) -> after candidate=0; fixed 8, retained 0. Final global scan candidate 468; MESSAGE_TERMINAL candidate 0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5, 7-8 | 0 | 0 | - | - |
+| 6 names | 8 | 8 | fixed 8 | `MESSAGE_TERMINAL.cpp:122-123,129-130` `uvA2/uvB2/uvA3/uvB3` -> `timeImageRegion/timeSourceSpan/speedImageRect/speedSourceRegion` (buckets 4/8/5/9 preserved); `:139,298,337,393` `catch (int e)` -> `catch (int errorValue)` (bucket 5 preserved; AppendTrace uses updated) |
+
+- Retained exceptions: none.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `MESSAGE_TERMINAL.h` unchanged and included only by MESSAGE_TERMINAL sources; only MESSAGE_TERMINAL rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x749a` bytes on both sides.
+  - reccmp --nolib: 20/20 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none (100.00%).

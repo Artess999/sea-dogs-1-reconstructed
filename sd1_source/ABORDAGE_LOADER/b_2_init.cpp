@@ -6,15 +6,15 @@
 #include <math.h>
 #include "ABORDAGE_LOADER.h"
 
-static void __fastcall InitFace(TEXTURED_SPRITE_FACE *face, float x, float y, float u, float v, float tw, float th,
-                                dword color, dword back)
+static void __fastcall InitFace(TEXTURED_SPRITE_FACE *face, float x, float y, float texU, float texV, float tw,
+                                float th, dword color, dword back)
 {
     face->x = x;
     face->y = y;
-    face->u = u;
+    face->u = texU;
     face->tw = tw;
     face->th = th;
-    face->v = v;
+    face->v = texV;
     face->color = color;
     face->back = back;
 }

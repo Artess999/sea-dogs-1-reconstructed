@@ -343,3 +343,26 @@ Reccmp --nolib: Accuracy **99.06%**, Progress **99.06%**, Implemented **42/42**;
 - Changed source files: `b_idf.cpp`, `c_logic.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
 - I6 UM-02: `ZOMBI::LoadActions` (`0x10004300`, `0x10004cd3`) clears `0x15E` dwords = 0x578 = 35 of 39 `ZOMBI_ACTION` records; verified reference partial clear, preserved and recorded as original bug #55 in `docs/original-engine-bugs.md`.
+
+## Style-rule audit (zombi)
+
+- Tree state: branch `main`, HEAD `fa18cd7f`; unstaged batch S-2 edits (SM-03).
+- Scanner: `python tools\recon\style_rules_scan.py --module zombi --include-exempt --json %TEMP%\opencode\style-audit-after-s2.json`
+- Summary: before candidate=14 (r6 12, r8 2) -> after candidate=3 (r6 2, r8 1); fixed 11, retained documented exceptions 3. Final global scan candidate 468; zombi candidate 3.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5, 7 | 0 | 0 | - | - |
+| 6 names | 12 | 12 | fixed 10, exceptions 2 (`f2` declaration/definition) | `ZOMBI.h:37-38` `ZOMBI_VALUE::w/f` -> `dwordValue/floatValue` (`c_logic.cpp:293-295` updated); `ZOMBI.h:218`/`b_idf.cpp:158-161` `CalcDistance` `x1/y1/x2/y2` -> `startX/startY/endX/endY`; `ZOMBI.h:67`/`d_ai.cpp:12` `f2` virtual slot exceptions 8.1/8.36 |
+| 8 magic/capacity | 2 | 2 | fixed 1, exception 1 (bug #55 `0x578`) | `ZOMBI.h:32` `ZOMBI_ACTION_COUNT 39`; `:113` `m_actions[ZOMBI_ACTION_COUNT]`; `d_ai.cpp:998` `memset(m_actions,0,0x578)` preserved original bug #55 (`docs/original-engine-bugs.md`, `ref/rea/ida/zombi/asm/10004300.asm`) |
+
+- Retained exceptions (documented in 8.36):
+  - `ZOMBI.h:67`/`d_ai.cpp:12` `f2` virtual-slot PDB/catalogue/vtable identity `?f2@ZOMBI@@UAEKK@Z` (8.1/8.36).
+  - `d_ai.cpp:998` `memset(m_actions, 0, 0x578)` preserved original-engine bug #55.
+- Original-engine bug references: `docs/original-engine-bugs.md` #55 (`ZOMBI::LoadActions` clears 35 of 39 records); GOG patches: none.
+- Cross-module checks: `ZOMBI.h` included only by zombi sources; only zombi rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0xaa48` bytes on both sides.
+  - reccmp --nolib: 42/42 implemented, Accuracy/Progress 99.06% (equal baseline; pre-existing Init/ProcessMessage/AvoidCollisions/Execute/LoadActions residues unchanged); canonical rows/names/matching/recomp/diffs match baseline (only pre-existing S-1 sea/WaterTrail baseline drift).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 5/5 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: pre-existing five residues unchanged; no open questions.

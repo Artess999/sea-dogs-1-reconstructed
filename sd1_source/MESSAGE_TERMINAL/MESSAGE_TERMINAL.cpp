@@ -119,26 +119,26 @@ BOOL MESSAGE_TERMINAL::Init(void *_API)
         {
             RECT rect = {0, 0, 0x40, 0x32};
             OffsetRect(&rect, 5, 5);
-            RECT uvA2 = {0, 0, 0x40, 0x40};
-            RECT uvB2 = {0, 0, 0x40, 0x33};
+            RECT timeImageRegion = {0, 0, 0x40, 0x40};
+            RECT timeSourceSpan = {0, 0, 0x40, 0x33};
 
             texture = m_renderService->LoadTextureResource((dword) "icons\\time_a.tf");
 
-            m_panel2.SetupTextured((long)texture, rect, m_renderService, uvA2, uvB2);
+            m_panel2.SetupTextured((long)texture, rect, m_renderService, timeImageRegion, timeSourceSpan);
 
-            RECT uvA3 = {0, 0, 0x40, 0x40};
-            RECT uvB3 = {0, 0, 0x40, 0x34};
+            RECT speedImageRect = {0, 0, 0x40, 0x40};
+            RECT speedSourceRegion = {0, 0, 0x40, 0x34};
 
             texture = m_renderService->LoadTextureResource((dword) "icons\\uskorenie_frame1.tf");
 
-            m_panel3.SetupTextured((long)texture, rect, m_renderService, uvA3, uvB3);
+            m_panel3.SetupTextured((long)texture, rect, m_renderService, speedImageRect, speedSourceRegion);
         }
 
         return 1;
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)errorValue);
         ((LOG *)g_log)->AppendTrace((void *)g_traceMessageTerminalInit);
         throw 0;
     }
@@ -295,9 +295,9 @@ long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
 
         return 0;
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)errorValue);
         ((LOG *)g_log)->AppendTrace((void *)g_traceMessageTerminalRealize);
         throw 0;
     }
@@ -334,9 +334,9 @@ long MESSAGE_TERMINAL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                 break;
         }
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)errorValue);
         ((LOG *)g_log)->AppendTrace((void *)g_traceMessageTerminalProcessMessageArgs);
         throw 0;
     }
@@ -390,9 +390,9 @@ long MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)
                 m_textHeight = lineHeight;
         }
     }
-    catch (int e)
+    catch (int errorValue)
     {
-        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)errorValue);
         ((LOG *)g_log)->AppendTrace((void *)g_traceMessageTerminalProcessMessageData);
         throw 0;
     }

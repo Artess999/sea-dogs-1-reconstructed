@@ -165,9 +165,9 @@ BOOL FLAG::Init(void *api)
         switch (faceColumn)
         {
             case 0:
-                face->i0 = vertexBase;
-                face->i1 = vertexBase + 1;
-                face->i2 = vertexBase + 3;
+                face->vertexIndexA = vertexBase;
+                face->vertexIndexB = vertexBase + 1;
+                face->vertexIndexC = vertexBase + 3;
                 vertices[vertexBase].u = (float)uCoord;
                 vertices[vertexBase].v = 1.0f;
                 vertices[vertexBase + 1].u = (float)uCoord;
@@ -176,9 +176,9 @@ BOOL FLAG::Init(void *api)
                 vertices[vertexBase + 3].v = 1.0f;
                 break;
             case 1:
-                face->i0 = vertexBase + 1;
-                face->i1 = vertexBase + 4;
-                face->i2 = vertexBase + 3;
+                face->vertexIndexA = vertexBase + 1;
+                face->vertexIndexB = vertexBase + 4;
+                face->vertexIndexC = vertexBase + 3;
                 vertices[vertexBase + 1].u = (float)uCoord;
                 vertices[vertexBase + 1].v = 0.5f;
                 vertices[vertexBase + 4].u = (float)nextUCoord;
@@ -187,9 +187,9 @@ BOOL FLAG::Init(void *api)
                 vertices[vertexBase + 3].v = 1.0f;
                 break;
             case 2:
-                face->i0 = vertexBase + 1;
-                face->i1 = vertexBase + 2;
-                face->i2 = vertexBase + 4;
+                face->vertexIndexA = vertexBase + 1;
+                face->vertexIndexB = vertexBase + 2;
+                face->vertexIndexC = vertexBase + 4;
                 vertices[vertexBase + 1].u = (float)uCoord;
                 vertices[vertexBase + 1].v = 0.5f;
                 vertices[vertexBase + 2].u = (float)uCoord;
@@ -198,9 +198,9 @@ BOOL FLAG::Init(void *api)
                 vertices[vertexBase + 4].v = 0.5f;
                 break;
             case 3:
-                face->i0 = vertexBase + 2;
-                face->i1 = vertexBase + 5;
-                face->i2 = vertexBase + 4;
+                face->vertexIndexA = vertexBase + 2;
+                face->vertexIndexB = vertexBase + 5;
+                face->vertexIndexC = vertexBase + 4;
                 vertices[vertexBase + 2].u = (float)uCoord;
                 vertices[vertexBase + 2].v = 0.0f;
                 vertices[vertexBase + 5].u = (float)nextUCoord;
@@ -280,9 +280,9 @@ void FLAG::RebuildMesh()
         switch (faceColumn)
         {
             case 0:
-                face->i0 = vertexBase;
-                face->i1 = vertexBase + 1;
-                face->i2 = vertexBase + 3;
+                face->vertexIndexA = vertexBase;
+                face->vertexIndexB = vertexBase + 1;
+                face->vertexIndexC = vertexBase + 3;
                 vertices[vertexBase].u = uCoord;
                 vertices[vertexBase].v = 1.0f;
                 vertices[vertexBase + 1].u = uCoord;
@@ -291,9 +291,9 @@ void FLAG::RebuildMesh()
                 vertices[vertexBase + 3].v = 0.0f;
                 break;
             case 1:
-                face->i0 = vertexBase;
-                face->i1 = vertexBase + 3;
-                face->i2 = vertexBase + 2;
+                face->vertexIndexA = vertexBase;
+                face->vertexIndexB = vertexBase + 3;
+                face->vertexIndexC = vertexBase + 2;
                 vertices[vertexBase].u = uCoord;
                 vertices[vertexBase].v = 1.0f;
                 vertices[vertexBase + 3].u = nextUCoord;
@@ -526,11 +526,11 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
                 stepVector = FLAG_ScaleVec(ribbonDir, segmentDistance, 0.0);
                 spinePoint = FLAG_AddVec(stepVector, startPoint, 1.0);
                 float phase = (float)vertexIndex * angleStep - baseAngle;
-                float wave1 = (sin(phase) * waveAmplitude + (waveAmplitude + waveAmplitude) * sin(phase * 0.33333334f))
-                              * invSegments * segmentDistance;
-                spinePoint = FLAG_AddVec(spinePoint, FLAG_ScaleVec(sideDir, wave1, 0.0), 1.0);
-                float wave2 = sin(phase) * invSegments * segmentDistance * 0.008f;
-                spinePoint = FLAG_AddVec(spinePoint, FLAG_ScaleVec(upDir, wave2, 0.0), 1.0);
+                float sway = (sin(phase) * waveAmplitude + (waveAmplitude + waveAmplitude) * sin(phase * 0.33333334f))
+                             * invSegments * segmentDistance;
+                spinePoint = FLAG_AddVec(spinePoint, FLAG_ScaleVec(sideDir, sway, 0.0), 1.0);
+                float verticalMotion = sin(phase) * invSegments * segmentDistance * 0.008f;
+                spinePoint = FLAG_AddVec(spinePoint, FLAG_ScaleVec(upDir, verticalMotion, 0.0), 1.0);
                 double stepLength =
                     sqrt(stepVector.y * stepVector.y + stepVector.z * stepVector.z + stepVector.x * stepVector.x);
                 stepVector.x /= stepLength;
@@ -538,8 +538,8 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
                 stepVector.z /= stepLength;
                 if (vertexIndex > 2)
                 {
-                    float wave3 = sin(phase + phase) * invSegments * twistAmplitude * segmentDistance;
-                    spinePoint = FLAG_SubVec(spinePoint, FLAG_ScaleVec(stepVector, wave3, 0.0), 1.0);
+                    float twistDeltaValue = sin(phase + phase) * invSegments * twistAmplitude * segmentDistance;
+                    spinePoint = FLAG_SubVec(spinePoint, FLAG_ScaleVec(stepVector, twistDeltaValue, 0.0), 1.0);
                 }
                 edgePoint1 = FLAG_AddVec(spinePoint, FLAG_ScaleVec(upDir, m_width, 0.0), 1.0);
             }
@@ -550,7 +550,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
             outVertex[1].x = (float)edgePoint1.x;
             outVertex[1].y = (float)edgePoint1.y;
             outVertex[1].z = (float)edgePoint1.z;
-            outVertex += 2;
+            outVertex += FLAG_FURLED_VERTEX_COLUMNS;
         }
         return 1;
     }
@@ -662,7 +662,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
         outVertex[2].x = (float)edgePoint2.x;
         outVertex[2].y = (float)edgePoint2.y;
         outVertex[2].z = (float)edgePoint2.z;
-        outVertex += 3;
+        outVertex += FLAG_INITIAL_VERTEX_COLUMNS;
     }
     return 1;
 }
@@ -769,7 +769,7 @@ long FLAG::ProcessMessage(LPBYTE pData)
         case 'K':
         {
             FLAG_MESH *mesh = (FLAG_MESH *)m_handle;
-            word colorValue = *(word *)payload;
+            word colorValue = *reinterpret_cast<word *>(payload);
             FLAG_FACE *face = mesh->faces;
             int remainingFaces = mesh->faceCount;
             if (remainingFaces > 0)
@@ -783,7 +783,7 @@ long FLAG::ProcessMessage(LPBYTE pData)
             return 1;
         }
         case 'L':
-            m_angleOffset = *(float *)payload;
+            m_angleOffset = *reinterpret_cast<float *>(payload);
             return 1;
         case 'O':
             m_length = 0.1f;

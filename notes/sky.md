@@ -207,3 +207,24 @@ real starts.
   (`COMMON_H/cvector.h`); the `v75(0)` view is the canonical
   `ENGINE_CAMERA_RECORD`, and the initial light is constructed with
   `CVECTOR(0.0f, 0.0f, 1.0f)`.
+
+## Style-rule audit (sky)
+
+- Tree state: branch `main`, HEAD `fa18cd7f`; unstaged batch S-2 edits (SM-04).
+- Scanner: `python tools\recon\style_rules_scan.py --module sky --include-exempt --json %TEMP%\opencode\style-audit-after-s2.json`
+- Summary: before candidate=7 (r6 7) -> after candidate=1 (r6 1); fixed 6, retained documented exception 1. Final global scan candidate 468; sky candidate 1.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5, 7-8 | 0 | 0 | - | - |
+| 6 names | 7 | 7 | fixed 6, exception 1 (`SKY_FACE::u`) | `sky.cpp:99-100,104,111-113,116,193` `SKY_VIEW_BUFFER::f/d` -> `floatValue/dwordValue`; `:141-144,150-176` `sin0/cos0/sin1/cos1` -> `sinInnerFactor/cosNear/sinOuterFactor/cosOuterProduct` (buckets 12/5/13/6 preserved; `SKY::Realize` residue/diff unchanged); `sky.h:16` `SKY_FACE::u` conventional UV field exception 8.1/8.3/8.43 |
+
+- Retained exceptions (documented in 8.43):
+  - `sky.h:16` `SKY_FACE::u` conventional D3D texture coordinate (8.1/8.3/8.43).
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `sky.h` unchanged; external includes `CinemaSun/CINEMASUN.cpp` and `SUN/SUN.cpp` untouched, so only sky rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x6b62` bytes on both sides.
+  - reccmp --nolib: 11/11 implemented, Accuracy/Progress 99.34% (equal baseline; pre-existing `SKY::Realize` 92.70% residue/diff unchanged).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: pre-existing Realize residue unchanged; no open questions.

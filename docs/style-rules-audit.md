@@ -2450,3 +2450,389 @@ MAN HTML/JSON pair and `index.html`; all 210 canonical target JSON reports match
 `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
 `%TEMP%\opencode\style-audit-after-s1.json` (MAN candidate 5, documented above;
 total candidate 549).
+
+### 8.36. zombi (SM-03)
+
+The SM-03 batch audited every zombi candidate from the fresh module scan
+(14 candidates: r6 12, r8 2; before summary candidate=549). 11 candidates were
+fixed and 3 remain as explicitly documented exceptions below (scanner keeps
+them `candidate`; no blanket suppression was added). Fixed categories: rule 6
+10, rule 8 1.
+
+New zombi constant (decimal UPPER_SNAKE, `ZOMBI.h:32`):
+`ZOMBI_ACTION_COUNT 39`, used for `ZOMBI::m_actions` at `ZOMBI.h:113` (same
+39-record 40-byte action layout). Rule 6 fixes: `ZOMBI.h:37-38` renames
+`ZOMBI_VALUE` bit-pun fields `w`/`f` to `dwordValue`/`floatValue` (all payload
+reads updated at `c_logic.cpp:293-295`); `ZOMBI.h:218`/`b_idf.cpp:158-161`
+rename the `CalcDistance` endpoints `x1`/`y1`/`x2`/`y2` to
+`startX`/`startY`/`endX`/`endY`.
+
+Documented zombi exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Virtual slot placeholder name: `ZOMBI.h:67` `virtual dword f2(dword delta);` and `d_ai.cpp:12` `dword ZOMBI::f2(dword delta)` | 6 | Virtual-slot PDB/catalogue/vtable identity `?f2@ZOMBI@@UAEKK@Z` (`ZOMBI` vtable slot 2 after the virtual destructor and `Init`); same documented class as 8.1/8.35 `Entity::f2`/`MAN::f2`/`SHIP::f2`/`COORDINATOR::f2`. Renaming changes the override/vtable and annotation identity. |
+| Preserved original-engine bug: `d_ai.cpp:998` `memset(m_actions, 0, 0x578);` in `ZOMBI::LoadActions` | 8 | Reference `ref/rea/ida/zombi/asm/10004300.asm` clears `0x15E` dwords = `0x578` bytes = 35 of 39 `ZOMBI_ACTION` records; the last four records stay uninitialized/partially initialized. Preserved verbatim and recorded as original-engine bug #55 in `docs/original-engine-bugs.md` (`notes/zombi.md`). The literal is the confirmed defect witness, not an unnamed capacity. |
+
+Only zombi sources include `ZOMBI.h` across `sd1_source/` (excluding
+BUILD/TOOLCHAIN); only zombi was rebuilt and remeasured. No new original-engine
+bug was identified, no source comments were added and scanner/tests were not
+changed. Verification: zombi accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target zombi --skip-build` parity `.text 0xaa48` bytes on
+both sides; `update_html.py --include-exact` regenerated the zombi HTML/JSON
+pair and `index.html`; all 210 canonical target JSON reports retain identical
+rows/names/matching/recomp/diffs apart from the pre-existing S-1 baseline drift
+in sea/WaterTrail (none in the S-2 targets); zombi 42/42 implemented,
+Accuracy/Progress 99.06% (pre-existing `ZOMBI::Init` 97.71%,
+`ProcessMessage(unsigned char *)` 98.49%, `AvoidCollisions` 67.27%, `Execute`
+98.93%, `LoadActions` 98.16% residues unchanged), overall 4632/4632,
+99.361729%; zombi `datacmp` 0 issues, `verexp` empty, `reccmp-vtable` 5/5 100%,
+`annotations_lint --strict` clean, pytest 177 passed, `git diff --check` clean,
+EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s2.json` (zombi candidate 3, documented
+above; total candidate 468).
+
+### 8.37. FLAG (SM-03)
+
+The SM-03 batch audited every FLAG candidate from the fresh module scan
+(13 candidates: r6 9, r7 2, r1 2; before summary candidate=549). 10 candidates
+were fixed and 3 remain as explicitly documented exceptions below. Fixed
+categories: rule 1 2, rule 6 6, rule 7 2.
+
+Rule 1 fixes: `a_core.cpp:772,786` replace the raw cast-deref payload reads
+`*(word *)payload`/`*(float *)payload` with typed pointer views
+`*reinterpret_cast<word *>(payload)`/`*reinterpret_cast<float *>(payload)`
+(same read widths and four-byte payload layout; the serialization/raw-buffer
+`reinterpret_cast` form accepted in 8.1/8.3/8.33; `FLAG::ProcessMessage`
+stays 100.00%). Rule 6 fixes: `FLAG.h:109-111` rename `FLAG_FACE` triangle
+indices `i0`/`i1`/`i2` to `vertexIndexA`/`vertexIndexB`/`vertexIndexC` (all
+stores updated at `a_core.cpp:168-203,283-296`); `a_core.cpp:529-542` rename
+the `FLAG::Render` wave locals `wave1`/`wave2`/`wave3` to
+`sway`/`verticalMotion`/`twistDeltaValue` (semantic side-sway, upward and
+twist terms; C1XX name-hash buckets 7/8/9 preserved so `FLAG::Render` stays at
+its pre-existing 52.48% source-form residue with an unchanged diff). Rule 7
+fixes: `a_core.cpp:553,665` replace `outVertex += 2`/`+= 3` with
+`FLAG_FURLED_VERTEX_COLUMNS`/`FLAG_INITIAL_VERTEX_COLUMNS` (the existing
+2/3-vertex row counts declared at `a_core.cpp:12,17`; same pointer steps).
+
+Documented FLAG exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Conventional vector component: `FLAG.h:21` `double w;` in `FLAG_VEC4` | 6 | Fourth homogeneous vector component `w` (used by `FLAG_ScaleVec`/`FLAG_AddVec`/`FLAG_CrossVec` and the point/direction helpers at `FLAG.h:27-88`); same conventional `w` vector/matrix component class documented in 8.1 (`CVECTOR4::w`) and 8.3. Layout and math order must stay fixed. |
+| Conventional texture coordinates: `FLAG.h:101-102` `float u; float v;` in `FLAG_VERTEX` | 6 | Texture coordinates in the 10-dword vertex layout (`x/y/z`, `m_normalX/Y/Z`, `u/v`, `color/specular`); conventional D3D UV names documented in 8.1/8.3/8.7/8.12/8.23. Renaming would touch the vertex writer and shader layout for no semantic gain. |
+
+Only FLAG sources include `FLAG.h` across `sd1_source/` (excluding
+BUILD/TOOLCHAIN); `coordinator.h` was not changed; only FLAG was rebuilt and
+remeasured. No new original-engine bug was identified, no source comments were
+added and scanner/tests were not changed. Verification: FLAG accepted+analysis
+rebuilt with `pwsh 7`; `build_debug_vc6.py --target FLAG --skip-build` parity
+`.text 0x8622` bytes on both sides; `update_html.py --include-exact` regenerated
+the FLAG HTML/JSON pair and `index.html`; all canonical target JSON reports
+retain identical rows/names/matching/recomp/diffs apart from the pre-existing
+S-1 baseline drift in sea/WaterTrail; FLAG 24/24 implemented,
+Accuracy/Progress 97.58% (pre-existing `FLAG::Init` 89.43% and `FLAG::Render`
+52.48% residues unchanged), overall 4632/4632, 99.361729%; FLAG `datacmp` 0
+issues, `verexp` empty, `reccmp-vtable` 3/3 100%, `annotations_lint --strict`
+clean, pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and
+docs/notes LF; final scan `%TEMP%\opencode\style-audit-after-s2.json` (FLAG
+candidate 3, documented above; total candidate 468).
+
+### 8.38. DIALOG_TERMINAL (SM-03)
+
+The SM-03 batch audited every DIALOG_TERMINAL candidate from the fresh module
+scan (13 candidates: r6 8, r1 2, r7 1, r8 2; before summary candidate=549).
+All 13 candidates were fixed; no candidate exceptions remain. Fixed categories:
+rule 1 2, rule 6 8, rule 7 1, rule 8 2.
+
+New DIALOG_TERMINAL constants (decimal UPPER_SNAKE, `DIALOG_TERMINAL.h:28-29`):
+`DIALOG_TERMINAL_EMPTY_STRINGS_CAPACITY 16` and
+`DIALOG_TERMINAL_INI_DEFAULT_VALUE_CAPACITY 28`. Rule 8 fixes:
+`a_main.cpp:21` uses the empty-strings capacity for `g_emptyStrings` (four
+4-byte empty path segments read at `:208,266`); `b_path.cpp:8` uses the INI
+default capacity for `g_iniDefaultValues` (read whole at `:118` and from
+offset 4/8 at `:186,227`; same layout as ISLAND/ABORDAGE default buffers).
+Rule 6 fixes: `DIALOG_TERMINAL.h:105`/`a_main.cpp:454` remove the unused
+`long a, long b` parameter names from `Render(long, long)` (the body never
+references them; same symbol `?Render@DIALOG_TERMINAL@@QAEKJJ@Z`);
+`a_main.cpp:24-34` rename the `InitFace` parameters `u`/`v`/`a`/`b` to
+`texU`/`texV`/`quadX`/`quadY` (writes `face->u = texU`, `face->a = quadX`,
+`face->b = quadY`, `face->v = texV`), matching the semantic naming convention
+used by the sibling quad helpers; the signature keeps its two-line layout and
+every row (including `Init`, `Layout` 100.00% and `Render` 98.48%) retains the
+baseline matching/diff. Rule 1/7 fixes: `a_main.cpp:422` replaces
+`(MESSAGE_PAYLOAD_STRING *)(message + textOffset)` with the typed payload view
+`reinterpret_cast<MESSAGE_PAYLOAD_STRING *>(&message[textOffset])` (same
+protocol pointer arithmetic and byte offset); `a_main.cpp:931` replaces
+`*(int *)recordData` with `*reinterpret_cast<int *>(recordData)` (uninitialized
+record-buffer read preserved, same `DIALOG_RECORD_BYTES` frame/load shape).
+
+No DIALOG_TERMINAL candidate exceptions remain.
+
+Only DIALOG_TERMINAL sources include `DIALOG_TERMINAL.h` across `sd1_source/`
+(excluding BUILD/TOOLCHAIN); only DIALOG_TERMINAL was rebuilt and remeasured.
+No new original-engine bug was identified, no source comments were added and
+scanner/tests were not changed. Verification: DIALOG_TERMINAL accepted+analysis
+rebuilt with `pwsh 7`; `build_debug_vc6.py --target DIALOG_TERMINAL
+--skip-build` parity `.text 0xa482` bytes on both sides;
+`update_html.py --include-exact` regenerated the DIALOG_TERMINAL HTML/JSON pair
+and `index.html`; all canonical target JSON reports retain identical
+rows/names/matching/recomp/diffs apart from the pre-existing S-1 baseline drift
+in sea/WaterTrail; DIALOG_TERMINAL 50/50 implemented, Accuracy/Progress 99.50%
+(pre-existing `ProcessMessage(unsigned char *)` 95.05%, `Render` 98.48%,
+`LOCALIZED_PATH::ResolveIni` 93.19%, `ResolveAt` 88.18% residues unchanged),
+overall 4632/4632, 99.361729%; DIALOG_TERMINAL `datacmp` 0 issues, `verexp`
+empty, `reccmp-vtable` 4/4 100%, `annotations_lint --strict` clean, pytest 177
+passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s2.json` (DIALOG_TERMINAL candidate 0; total
+candidate 468).
+
+### 8.39. Cinema (SM-03)
+
+The SM-03 batch audited every Cinema candidate from the fresh module scan
+(13 candidates: r1 5, r5 3, r6 1, r7 1, r8 3; before summary candidate=549).
+12 candidates were fixed and 1 remains as an explicitly documented exception
+below. Fixed categories: rule 1 5, rule 5 3, rule 7 1, rule 8 3.
+
+New Cinema constants (decimal UPPER_SNAKE, `CINEMA.h:25-27`):
+`CINEMA_MESSAGE_PATH_CAPACITY 128`, `CINEMA_PATH_CAPACITY 256`,
+`CINEMA_SCREEN_SIZE_COMPONENT_COUNT 2`. Rule 8 fixes: `CINEMA.cpp:118,120`
+use `CINEMA_MESSAGE_PATH_CAPACITY` for both the incoming-name length guard and
+its `buffer`; `CINEMA.cpp:134,379,1228-1229` use `CINEMA_PATH_CAPACITY` for the
+model path buffers and `_splitpath` result buffers; `CINEMA.cpp:376,562,604,643`
+use `CINEMA_SCREEN_SIZE_COMPONENT_COUNT` for the `GetScreenSize` width/height
+holders (equal layout and constant operands). Rule 1/7 fixes:
+`CINEMA.h:113,118,123,128,133,138` replace the five typed record-stream
+C-style casts in `CINEMA_RECORD::Bytes/Payload/AfterHeader/Next/AfterPayload/
+Advance` with single `reinterpret_cast` serialization views, and make those
+accessors non-const because they return mutable byte/record views over the
+record stream (no const caller exists; inline codegen unchanged). Rule 5 fix:
+`CINEMA.cpp:311` adds the explicit `return;` at the end of the `finish:` cleanup
+block of `CINEMA::StartEffect`; both forward `goto finish` exits (`:262,281`)
+and the `finish:` label (`:304`) are now the explicit standard void
+cleanup/error-exit pattern (`goto_cleanup`/`label_cleanup` in the scanner)
+instead of candidates; `CINEMA::StartEffect` stays 100.00% and all 39 rows
+remain exact.
+
+Documented Cinema exception (exact line):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Virtual slot placeholder name: `CINEMA.h:319` `virtual dword f2(dword delta) { return 1; }` | 6 | Virtual-slot PDB/catalogue/vtable identity of slot 2 overriding `Entity::f2` (`COMMON_H/entity.h:23`; `CINEMA` vtable `0x1000c0c8` slot 2, `notes/cinema.md:18`). Renaming the override would break the vtable/override contract; same class as 8.1/8.35 virtual slot names. |
+
+Only `Cinema/CINEMA.cpp` includes `CINEMA.h` across `sd1_source/` (excluding
+BUILD/TOOLCHAIN); `coordinator.h` was not changed; only Cinema was rebuilt and
+remeasured. No new original-engine bug was identified, no source comments were
+added and scanner/tests were not changed. Verification: Cinema accepted+analysis
+rebuilt with `pwsh 7`; `build_debug_vc6.py --target Cinema --skip-build` parity
+`.text 0xa260` bytes on both sides; `update_html.py --include-exact` regenerated
+the Cinema HTML/JSON pair and `index.html`; all canonical target JSON reports
+retain identical rows/names/matching/recomp/diffs apart from the pre-existing
+S-1 baseline drift in sea/WaterTrail; Cinema 39/39 implemented, Accuracy/Progress
+100.00% (all rows exact), overall 4632/4632, 99.361729%; Cinema `datacmp` 0
+issues, `verexp` empty, `reccmp-vtable` 4/4 100%, `annotations_lint --strict`
+clean, pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and
+docs/notes LF; final scan `%TEMP%\opencode\style-audit-after-s2.json` (Cinema
+candidate 1, documented above; total candidate 468).
+
+### 8.40. MESSAGE_TERMINAL (SM-04)
+
+The SM-04 batch audited every MESSAGE_TERMINAL candidate from the fresh module
+scan (8 candidates: r6 8; before summary candidate=549). All 8 candidates were
+fixed; no candidate exceptions remain. Fixed categories: rule 6 8.
+
+Rule 6 fixes in `MESSAGE_TERMINAL/MESSAGE_TERMINAL.cpp`: `Init` renames the
+four panel UV rects at `:122-123,129-130` to semantic names for the
+`PANEL::SetupTextured(textureRect, sourceRect)` arguments: `uvA2`/`uvB2` ->
+`timeImageRegion`/`timeSourceSpan` (time_a.tf full atlas rect and source
+sub-rect) and `uvA3`/`uvB3` -> `speedImageRect`/`speedSourceRegion`
+(uskorenie_frame1.tf full atlas rect and source sub-rect); the names keep the
+original C1XX name-hash buckets 4/8/5/9. The four typed catches at
+`:139,298,337,393` rename `catch (int e)` to `catch (int errorValue)` with the
+matching `AppendTrace((void *)errorValue)` at `:141,300,339,395` (bucket 5
+preserved). No new constants were needed; `MESSAGE_TERMINAL.h` was not changed;
+only MESSAGE_TERMINAL sources include it (excluding BUILD/TOOLCHAIN), so only
+MESSAGE_TERMINAL was rebuilt and remeasured. No new original-engine bug was
+identified, no source comments were added and scanner/tests were not changed.
+Verification: MESSAGE_TERMINAL accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target MESSAGE_TERMINAL --skip-build` parity `.text
+0x749a` bytes on both sides; `update_html.py --include-exact` regenerated the
+MESSAGE_TERMINAL HTML/JSON pair and `index.html`; all canonical target JSON
+reports retain identical rows/names/matching/recomp/diffs apart from the
+pre-existing S-1 baseline drift in sea/WaterTrail; MESSAGE_TERMINAL 20/20
+implemented, Accuracy/Progress 100.00% (all rows exact), overall 4632/4632,
+99.361729%; MESSAGE_TERMINAL `datacmp` 0 issues, `verexp` empty,
+`reccmp-vtable` 2/2 100%, `annotations_lint --strict` clean, pytest 177 passed,
+`git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s2.json` (MESSAGE_TERMINAL candidate 0;
+total candidate 468).
+
+### 8.41. Binokular (SM-04)
+
+The SM-04 batch audited every Binokular candidate from the fresh module scan
+(8 candidates: r6 8; before summary candidate=549). All 8 candidates were
+fixed; no candidate exceptions remain. Fixed categories: rule 6 8.
+
+Rule 6 fixes: `BINOKULAR.h:18` and `BINOKULAR.cpp:62-73` rename the `SetQuad`
+parameters `u`/`v`/`w`/`h` to `texU`/`texV`/`texWidth`/`texHeight` for the
+`TEXTURED_SPRITE_FACE` fields `u`/`v`/`tw`/`th`; `x`/`y` remain conventional
+screen coordinates (already `likely_exempt`). The public member symbol
+`?SetQuad@BINOKULAR@@QAEXPAUTEXTURED_SPRITE_FACE@@MMMMMMKK@Z` is unchanged and
+`SetQuad`/`f4` stay 100.00%. No new constants were needed; `BINOKULAR.h` is
+included only by `BINOKULAR.cpp` across `sd1_source/` (excluding
+BUILD/TOOLCHAIN), so only Binokular was rebuilt and remeasured. No new
+original-engine bug was identified, no source comments were added and
+scanner/tests were not changed. Verification: Binokular accepted+analysis
+rebuilt with `pwsh 7`; `build_debug_vc6.py --target Binokular --skip-build`
+parity `.text 0x4382` bytes on both sides; `update_html.py --include-exact`
+regenerated the Binokular HTML/JSON pair and `index.html`; all canonical target
+JSON reports retain identical rows/names/matching/recomp/diffs apart from the
+pre-existing S-1 baseline drift in sea/WaterTrail; Binokular 9/9 implemented,
+Accuracy/Progress 100.00% (all rows exact), overall 4632/4632, 99.361729%;
+Binokular `datacmp` 0 issues, `verexp` empty, `reccmp-vtable` 2/2 100%,
+`annotations_lint --strict` clean, pytest 177 passed, `git diff --check` clean,
+EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s2.json` (Binokular candidate 0; total
+candidate 468).
+
+### 8.42. ABORDAGE_LOADER (SM-04)
+
+The SM-04 batch audited every ABORDAGE_LOADER candidate from the fresh module
+scan (4 candidates: r6 4; before summary candidate=549). All 4 candidates were
+fixed; no candidate exceptions remain. Fixed categories: rule 6 4.
+
+Rule 6 fixes: `b_2_init.cpp:9,14,17` rename the static `__fastcall InitFace`
+parameters `u`/`v` to `texU`/`texV` (writes `TEXTURED_SPRITE_FACE::u/v`;
+callers stay positional and `InitFace` stays 100.00%); `b_4_realize.cpp:32-44`
+rename the two boarding participant locals `ship1`/`ship2` to `shipA`/`shipB`
+and their crew-adjusted combat strengths `ship1Ratio`/`ship2Ratio` to
+`shipAScore`/`shipBScore` (used for `combatValue`/experience calculation);
+C1XX name-hash buckets 11/12/13/14 are preserved so `ABORDAGE_LOADER::Realize`
+stays 100.00%. No new constants were needed; `ABORDAGE_LOADER.h` was not
+changed; only ABORDAGE_LOADER sources include it (excluding BUILD/TOOLCHAIN),
+so only ABORDAGE_LOADER was rebuilt and remeasured. No new original-engine bug
+was identified, no source comments were added and scanner/tests were not
+changed. Verification: ABORDAGE_LOADER accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target ABORDAGE_LOADER --skip-build` parity `.text
+0x8b12` bytes on both sides; `update_html.py --include-exact` regenerated the
+ABORDAGE_LOADER HTML/JSON pair and `index.html`; all canonical target JSON
+reports retain identical rows/names/matching/recomp/diffs apart from the
+pre-existing S-1 baseline drift in sea/WaterTrail; ABORDAGE_LOADER 50/50
+implemented, Accuracy/Progress 100.00% (all rows exact), overall 4632/4632,
+99.361729%; ABORDAGE_LOADER `datacmp` 0 issues, `verexp` empty,
+`reccmp-vtable` 3/3 100%, `annotations_lint --strict` clean, pytest 177 passed,
+`git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s2.json` (ABORDAGE_LOADER candidate 0;
+total candidate 468).
+
+### 8.43. sky (SM-04)
+
+The SM-04 batch audited every sky candidate from the fresh module scan
+(7 candidates: r6 7; before summary candidate=549). 6 candidates were fixed and
+1 remains as an explicitly documented exception below. Fixed categories:
+rule 6 6.
+
+Rule 6 fixes in `sky/sky.cpp`: `:99-100` rename the `SKY_VIEW_BUFFER` bit-pun
+union fields `f`/`d` to `floatValue`/`dwordValue` (all state reads/writes
+updated at `:104,111-113,116,193`; same eight-byte union layout);
+`:141-144` rename the `SKY::Realize` ring trig locals `sin0`/`cos0`/`sin1`/
+`cos1` to `sinInnerFactor`/`cosNear`/`sinOuterFactor`/`cosOuterProduct`
+(inner/outer ring sine/cosine products; all uses at `:150-176` updated); C1XX
+buckets 12/5/13/6 are preserved so `SKY::Realize` stays at its pre-existing
+92.70% source-form residue with an unchanged diff.
+
+Documented sky exception (exact line):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Conventional texture coordinate: `sky.h:16` `float u;` in `SKY_FACE` | 6 | Texture-coordinate field alongside `tw`/`th` in the 0x20-byte sky vertex (`x,y,z,u,color,shade,tw,th`, `notes/sky.md:115`); conventional D3D UV name documented in 8.1/8.3/8.7/8.12/8.23. `sky.h` is included unchanged by external `CinemaSun`/`SUN`; keeping the shared field name avoids touching those modules. |
+
+`sky.h` was not changed; its only external includes are `CinemaSun/CINEMASUN.cpp`
+and `SUN/SUN.cpp` (verified across `sd1_source/` excluding BUILD/TOOLCHAIN), so
+only sky was rebuilt and remeasured. No new original-engine bug was identified,
+no source comments were added and scanner/tests were not changed. Verification:
+sky accepted+analysis rebuilt with `pwsh 7`; `build_debug_vc6.py --target sky
+--skip-build` parity `.text 0x6b62` bytes on both sides;
+`update_html.py --include-exact` regenerated the sky HTML/JSON pair and
+`index.html`; all canonical target JSON reports retain identical
+rows/names/matching/recomp/diffs apart from the pre-existing S-1 baseline drift
+in sea/WaterTrail; sky 11/11 implemented, Accuracy/Progress 99.34% (pre-existing
+`SKY::Realize` 92.70% residue unchanged), overall 4632/4632, 99.361729%; sky
+`datacmp` 0 issues, `verexp` empty, `reccmp-vtable` 2/2 100%,
+`annotations_lint --strict` clean, pytest 177 passed, `git diff --check` clean,
+EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s2.json` (sky candidate 1, documented above;
+total candidate 468).
+
+### 8.44. ISLAND (SM-04)
+
+The SM-04 batch audited every ISLAND candidate from the fresh module scan
+(4 candidates: r1 2, r7 1, r8 1; before summary candidate=549). 3 candidates
+were fixed and 1 remains as an explicitly documented exception below. Fixed
+categories: rule 1 2, rule 7 1 (two findings on the same line).
+
+Rule 1/7 fixes: `b_path.cpp:100` replaces
+`remaining > 0 ? (char *)(source + 1) : (char *)source` with the clean
+const-correct pointer form
+`remaining > 0 ? const_cast<char *>(&source[1]) : const_cast<char *>(source)`
+(same pointer/offset result and control flow; all ISLAND rows stay 100.00%);
+`c_island.cpp:41` replaces the outer C-style cast around the
+`Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0)` result with
+`reinterpret_cast<PLAYER *>(...)` (the scanner had flagged it as
+pointer_cast_arithmetic only because the inner call argument `-1` contains a
+minus sign; there is no pointer arithmetic). No new constants were needed.
+
+Documented ISLAND exception (exact line):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Flexible-tail script record array: `ISLAND.h:74` `ISLAND_SCRIPT_RECORD records[1];` in `ISLAND_SCRIPT_LIST` | 8 | Classic trailing `[1]` flexible-member placeholder after the `int count` header (`ISLAND.h:71-75`); records are indexed from the contiguous variable-length list (`c_island.cpp` `ISLAND::LoadContext`, `notes/island.md`). Cannot be replaced by a capacity constant without changing offsets/API; same class as 8.1/8.3/8.24/8.31 flexible-tail `[1]` members. |
+
+`ISLAND.h` was not changed; only ISLAND sources include it (excluding
+BUILD/TOOLCHAIN), so only ISLAND was rebuilt and remeasured. No new
+original-engine bug was identified, no source comments were added and
+scanner/tests were not changed. Verification: ISLAND accepted+analysis rebuilt
+with `pwsh 7`; `build_debug_vc6.py --target ISLAND --skip-build` parity `.text
+0x75da` bytes on both sides; `update_html.py --include-exact` regenerated the
+ISLAND HTML/JSON pair and `index.html`; all canonical target JSON reports retain
+identical rows/names/matching/recomp/diffs apart from the pre-existing S-1
+baseline drift in sea/WaterTrail; ISLAND 40/40 implemented, Accuracy/Progress
+100.00% (all rows exact), overall 4632/4632, 99.361729%; ISLAND `datacmp` 0
+issues, `verexp` empty, `reccmp-vtable` 6/6 100%, `annotations_lint --strict`
+clean, pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and
+docs/notes LF; final scan `%TEMP%\opencode\style-audit-after-s2.json` (ISLAND
+candidate 1, documented above; total candidate 468).
+
+### 8.45. FANTOMS (SM-04)
+
+The SM-04 batch audited every FANTOMS candidate from the fresh module scan
+(6 candidates: r8 6; before summary candidate=549). All 6 candidates were fixed;
+no candidate exceptions remain. Fixed categories: rule 8 6.
+
+Rule 8 fix: removed the six unused limit defines from `FANTOMS.h` (former
+lines 20-26): `FANTOMS_SHIP_LIMIT 64`, `FANTOMS_CANNON_LIMIT 32`,
+`FANTOMS_ISLAND_LIMIT 48`, `FANTOMS_OFFICER_LIMIT 16`,
+`FANTOMS_ITEM_LIMIT 128`, `FANTOMS_SKILL_LIMIT 32`. Contract check: a full
+token search across `sd1_source/` (excluding BUILD/TOOLCHAIN),
+`notes/FANTOMS.md`, `reccmp/annotations/FANTOMS.cpp`,
+`docs/strings/FANTOMS.json` and `docs/original-engine-bugs.md` found no
+definition/use/ABI/string/format consumer; `FANTOMS.h` is included only by the
+five FANTOMS TUs. The remaining `FANTOMS_NATION_LIMIT 5` and
+`FANTOMS_GOODS_LIMIT 128` stay used (`FANTOMS.h:50-51,110-111`,
+`a_fantoms.cpp:36,75,123`) and were kept. No new constants were added;
+`FANTOMS.h` is included only by FANTOMS sources across `sd1_source/`
+(excluding BUILD/TOOLCHAIN), so only FANTOMS was rebuilt and remeasured. No
+new original-engine bug was identified, no source comments were added and
+scanner/tests were not changed. Verification: FANTOMS accepted+analysis rebuilt
+with `pwsh 7`; `build_debug_vc6.py --target FANTOMS --skip-build` parity
+`.text 0xabb0` bytes on both sides; `update_html.py --include-exact`
+regenerated the FANTOMS HTML/JSON pair and `index.html`; all canonical target
+JSON reports retain identical rows/names/matching/recomp/diffs apart from the
+pre-existing S-1 baseline drift in sea/WaterTrail; FANTOMS 42/42 implemented,
+Accuracy/Progress 99.56% (pre-existing `FANTOMS::GetShipName` 89.66% and
+`FANTOMS::ProcessMessage` 91.85% residues unchanged), overall 4632/4632,
+99.361729%; FANTOMS `datacmp` 0 issues, `verexp` empty, `reccmp-vtable` 5/5
+100%, `annotations_lint --strict` clean, pytest 177 passed, `git diff --check`
+clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s2.json` (FANTOMS candidate 0; total
+candidate 468).

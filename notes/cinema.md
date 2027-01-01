@@ -286,3 +286,28 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 ## Format naming
 
 - ANI stream counters count events, not objects: `CINEMA_HEADER::eventCount`, `CINEMA_FRAME::m_eventCount` and `CINEMA::m_eventCount` count `CINEMA_RECORD` entries whose `type` is a `CINEMA_EVENT_*` event (`ParseRecords`/`OpenFile`/`Load`/`Seek`/`Next`/`Advance`/`GetRatio`/`Cleanup`). The fan ANI `ObjectCount` names the same header dword, but each record is an event with its own payload; layout is unchanged.
+
+## Style-rule audit (Cinema)
+
+- Tree state: branch `main`, HEAD `fa18cd7f`; unstaged batch S-2 edits (SM-03).
+- Scanner: `python tools\recon\style_rules_scan.py --module Cinema --include-exempt --json %TEMP%\opencode\style-audit-after-s2.json`
+- Summary: before candidate=13 (r1 5, r5 3, r6 1, r7 1, r8 3) -> after candidate=1 (r6 1); fixed 12, retained documented exception 1. Final global scan candidate 468; Cinema candidate 1.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 5 | 5 | fixed 5 | `CINEMA.h:113,118,123,128,133,138` `CINEMA_RECORD` accessors use single `reinterpret_cast` record-stream views (non-const accessors returning mutable views); all rows 100.00% |
+| 2-4 | 0 | 0 | - | - |
+| 5 goto/labels | 3 | 3 | fixed 3 | `CINEMA.cpp:311` explicit `return;` at end of `finish:` cleanup block makes both forward `goto finish` exits (`:262,281`) and label (`:304`) explicit standard cleanup/error-exit (`goto_cleanup`/`label_cleanup`); `StartEffect` stays 100.00% |
+| 6 names | 1 | 1 | exception 1 (`f2`) | `CINEMA.h:319` virtual slot 2 override of `Entity::f2` (8.1/8.39) |
+| 7 byte-walking | 1 | 1 | fixed 1 | `CINEMA.h:118` `Payload()` typed view instead of byte-pointer cast offset |
+| 8 magic/capacity | 3 | 3 | fixed 3 | `CINEMA.h:25-27` `CINEMA_MESSAGE_PATH_CAPACITY 128`, `CINEMA_PATH_CAPACITY 256`, `CINEMA_SCREEN_SIZE_COMPONENT_COUNT 2`; `CINEMA.cpp:118,120,134,376,379,562,604,643,1228-1229` |
+
+- Retained exceptions (documented in 8.39):
+  - `CINEMA.h:319` `f2` virtual-slot PDB/vtable identity of slot 2 overriding `Entity::f2` (8.1/8.39).
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `CINEMA.h` included only by `Cinema/CINEMA.cpp`; `coordinator.h` unchanged; only Cinema rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0xa260` bytes on both sides.
+  - reccmp --nolib: 39/39 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none (100.00%).

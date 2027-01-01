@@ -320,3 +320,28 @@ the style guide forbids.
 
 - Changed source files: `a_core.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Style-rule audit (FLAG)
+
+- Tree state: branch `main`, HEAD `fa18cd7f`; unstaged batch S-2 edits (SM-03).
+- Scanner: `python tools\recon\style_rules_scan.py --module FLAG --include-exempt --json %TEMP%\opencode\style-audit-after-s2.json`
+- Summary: before candidate=13 (r6 9, r7 2, r1 2) -> after candidate=3 (r6 3); fixed 10, retained documented exceptions 3. Final global scan candidate 468; FLAG candidate 3.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 2 | 2 | fixed 2 | `a_core.cpp:772,786` `*(word/float *)payload` -> `*reinterpret_cast<word/float *>(payload)`; `FLAG::ProcessMessage` stays 100.00% |
+| 2-5 | 0 | 0 | - | - |
+| 6 names | 9 | 9 | fixed 6, exceptions 3 (`w`, `u`/`v`) | `FLAG.h:109-111` `FLAG_FACE::i0/i1/i2` -> `vertexIndexA/B/C` (`a_core.cpp:168-203,283-296`); `a_core.cpp:529-542` `wave1/wave2/wave3` -> `sway/verticalMotion/twistDeltaValue` (buckets 7/8/9 preserved; `FLAG::Render` residue/diff unchanged); `FLAG.h:21` `FLAG_VEC4::w`, `:101-102` `FLAG_VERTEX::u/v` conventional exceptions 8.1/8.37 |
+| 7 byte-walking | 2 | 2 | fixed 2 | `a_core.cpp:553,665` `outVertex += FLAG_FURLED_VERTEX_COLUMNS` / `FLAG_INITIAL_VERTEX_COLUMNS` (same 2/3-vertex steps) |
+| 8 magic/capacity | 0 | 0 | - | - |
+
+- Retained exceptions (documented in 8.37):
+  - `FLAG.h:21` `FLAG_VEC4::w` conventional fourth homogeneous vector component (8.1/8.37).
+  - `FLAG.h:101-102` `FLAG_VERTEX::u/v` conventional D3D texture coordinates (8.1/8.3/8.37).
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `FLAG.h` included only by FLAG sources; `coordinator.h` unchanged; only FLAG rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x8622` bytes on both sides.
+  - reccmp --nolib: 24/24 implemented, Accuracy/Progress 97.58% (equal baseline; pre-existing Init 89.43% and Render 52.48% residues/diffs unchanged).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: pre-existing Init/Render residues unchanged; no open questions.

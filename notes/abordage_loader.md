@@ -339,3 +339,23 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 
 - Touched files: `e_util.cpp`.
 - `e_util.cpp` adds `ABORDAGE_HANDLE_CAPACITY = 0x400` for the static handle table; the init loop already uses `sizeof`.
+
+## Style-rule audit (ABORDAGE_LOADER)
+
+- Tree state: branch `main`, HEAD `fa18cd7f`; unstaged batch S-2 edits (SM-04).
+- Scanner: `python tools\recon\style_rules_scan.py --module ABORDAGE_LOADER --include-exempt --json %TEMP%\opencode\style-audit-after-s2.json`
+- Summary: before candidate=4 (r6 4) -> after candidate=0; fixed 4, retained 0. Final global scan candidate 468; ABORDAGE_LOADER candidate 0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5, 7-8 | 0 | 0 | - | - |
+| 6 names | 4 | 4 | fixed 4 | `b_2_init.cpp:9,14,17` `InitFace` `u/v` -> `texU/texV`; `b_4_realize.cpp:32-44` `ship1/ship2` -> `shipA/shipB`, `ship1Ratio/ship2Ratio` -> `shipAScore/shipBScore` (buckets 11/12/13/14 preserved) |
+
+- Retained exceptions: none.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `ABORDAGE_LOADER.h` unchanged and included only by ABORDAGE_LOADER sources; only ABORDAGE_LOADER rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x8b12` bytes on both sides.
+  - reccmp --nolib: 50/50 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none (100.00%).

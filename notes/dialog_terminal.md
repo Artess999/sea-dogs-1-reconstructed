@@ -543,3 +543,26 @@ ours; imports are unchanged.
 
 - Touched files: `DIALOG_TERMINAL.h`, `a_main.cpp`.
 - `m_filename` and `m_dialogName` use `MAX_PATH`; `m_messageText` remains a non-path text buffer. J1/J2 loops use `sizeof` for `m_face`, `m_charWidths`, `m_textures` and render-state arrays.
+
+## Style-rule audit (DIALOG_TERMINAL)
+
+- Tree state: branch `main`, HEAD `fa18cd7f`; unstaged batch S-2 edits (SM-03).
+- Scanner: `python tools\recon\style_rules_scan.py --module DIALOG_TERMINAL --include-exempt --json %TEMP%\opencode\style-audit-after-s2.json`
+- Summary: before candidate=13 (r6 8, r1 2, r7 1, r8 2) -> after candidate=0; fixed 13, retained documented exceptions 0. Final global scan candidate 468; DIALOG_TERMINAL candidate 0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 2 | 2 | fixed 2 | `a_main.cpp:422` typed `reinterpret_cast<MESSAGE_PAYLOAD_STRING *>(&message[textOffset])`; `:931` `*reinterpret_cast<int *>(recordData)` |
+| 2-5 | 0 | 0 | - | - |
+| 6 names | 8 | 8 | fixed 8 | `DIALOG_TERMINAL.h:105`/`a_main.cpp:454` `Render(long, long)` unnamed unused parameters; `a_main.cpp:24-34` `InitFace` `u/v/a/b` -> `texU/texV/quadX/quadY` (same two-line signature, writes `u/a/b/v`; `Layout`/`Init` 100.00%, `Render` 98.48% baseline diff unchanged) |
+| 7 byte-walking | 1 | 1 | fixed 1 | `a_main.cpp:422` `&message[textOffset]` typed payload indexing (same protocol offset) |
+| 8 magic/capacity | 2 | 2 | fixed 2 | `DIALOG_TERMINAL.h:28-29` `DIALOG_TERMINAL_EMPTY_STRINGS_CAPACITY 16`, `DIALOG_TERMINAL_INI_DEFAULT_VALUE_CAPACITY 28`; `a_main.cpp:21`, `b_path.cpp:8` |
+
+- Retained exceptions: none.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `DIALOG_TERMINAL.h` included only by DIALOG_TERMINAL sources; only DIALOG_TERMINAL rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0xa482` bytes on both sides.
+  - reccmp --nolib: 50/50 implemented, Accuracy/Progress 99.50% (equal baseline; pre-existing ProcessMessage 95.05%, Render 98.48%, ResolveIni 93.19%, ResolveAt 88.18% residues/diffs unchanged).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: pre-existing four residues unchanged; no open questions.

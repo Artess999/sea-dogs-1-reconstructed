@@ -117,3 +117,23 @@ including counts. No dropped COMDAT is needed.
 
 - Changed source files: `BINOKULAR.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Style-rule audit (Binokular)
+
+- Tree state: branch `main`, HEAD `fa18cd7f`; unstaged batch S-2 edits (SM-04).
+- Scanner: `python tools\recon\style_rules_scan.py --module Binokular --include-exempt --json %TEMP%\opencode\style-audit-after-s2.json`
+- Summary: before candidate=8 (r6 8) -> after candidate=0; fixed 8, retained 0. Final global scan candidate 468; Binokular candidate 0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5, 7-8 | 0 | 0 | - | - |
+| 6 names | 8 | 8 | fixed 8 | `BINOKULAR.h:18` and `BINOKULAR.cpp:62-73` `SetQuad` params `u/v/w/h` -> `texU/texV/texWidth/texHeight` (write `u/v/tw/th`); `x/y` remain conventional coordinates |
+
+- Retained exceptions: none.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `BINOKULAR.h` included only by `BINOKULAR.cpp`; only Binokular rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x4382` bytes on both sides.
+  - reccmp --nolib: 9/9 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none (100.00%).

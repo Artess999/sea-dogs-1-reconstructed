@@ -290,9 +290,9 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
         {
             ZOMBI_VALUE pointXValue;
             ZOMBI_VALUE pointZValue;
-            pointXValue.w = payloadCursor.PeekWord(0);
-            pointZValue.w = payloadCursor.PeekWord(1);
-            AddTrajectoryPoint(pointXValue.f, pointZValue.f);
+            pointXValue.dwordValue = payloadCursor.PeekWord(0);
+            pointZValue.dwordValue = payloadCursor.PeekWord(1);
+            AddTrajectoryPoint(pointXValue.floatValue, pointZValue.floatValue);
             break;
         }
 

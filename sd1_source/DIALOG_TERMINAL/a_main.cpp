@@ -18,18 +18,18 @@ char g_tagSeparators[DIALOG_TERMINAL_TAG_SEPARATOR_COUNT] = {'\n', '\r', ' ', '\
 
 LOCALIZED_PATH *g_path = 0;
 char g_dialogPath[MAX_PATH];
-char g_emptyStrings[16];
+char g_emptyStrings[DIALOG_TERMINAL_EMPTY_STRINGS_CAPACITY];
 char g_linkText[DIALOG_TERMINAL_MESSAGE_TEXT_CAPACITY];
 
-static __inline void InitFace(TEXTURED_FACE *face, dword color, float x, float y, float u, float v, float a, float b,
-                              dword back)
+static __inline void InitFace(TEXTURED_FACE *face, dword color, float x, float y, float texU, float texV, float quadX,
+                              float quadY, dword back)
 {
     face->x = x;
     face->y = y;
-    face->u = u;
-    face->a = a;
-    face->b = b;
-    face->v = v;
+    face->u = texU;
+    face->a = quadX;
+    face->b = quadY;
+    face->v = texV;
     face->color = color;
     face->back = back;
 }
@@ -419,7 +419,7 @@ long DIALOG_TERMINAL::ProcessMessage(LPBYTE pData)
             dword textOffset = ((MESSAGE_PAYLOAD_STRING *)message)->length;
             message = ((MESSAGE_PAYLOAD_STRING *)message)->text;
             strcpy(m_dialogName, message);
-            MESSAGE_PAYLOAD_STRING *messageItem = (MESSAGE_PAYLOAD_STRING *)(message + textOffset);
+            MESSAGE_PAYLOAD_STRING *messageItem = reinterpret_cast<MESSAGE_PAYLOAD_STRING *>(&message[textOffset]);
             m_dialogId = messageItem->length;
             return 0;
         }
@@ -451,7 +451,7 @@ void DIALOG_TERMINAL::PushStates()
         m_service->SetRenderState(m_stateIds[j], m_stateFlags[j]);
 }
 
-dword DIALOG_TERMINAL::Render(long a, long b)
+dword DIALOG_TERMINAL::Render(long, long)
 {
     int scrolled = 0;
     int more = 0;
@@ -928,7 +928,7 @@ int DIALOG_TERMINAL::LoadDialog(int index, char *name)
     m_header.m_height = (int)((float)lineCount * m_lineHeight + 3.0f);
     m_contentHeight = m_header.m_height;
     m_header.m_rect = m_textAreaRect;
-    m_nodeCount = *(int *)recordData;
+    m_nodeCount = *reinterpret_cast<int *>(recordData);
     if (m_text.m_linkCount > 0)
     {
         for (int i = 0; i < m_text.m_linkCount; ++i)

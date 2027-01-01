@@ -25,6 +25,8 @@
 #define DIALOG_TERMINAL_LINE_RECORD_COUNT 16
 #define DIALOG_TERMINAL_MESSAGE_TEXT_CAPACITY 260
 #define DIALOG_TERMINAL_TEXT_CAPACITY 256
+#define DIALOG_TERMINAL_EMPTY_STRINGS_CAPACITY 16
+#define DIALOG_TERMINAL_INI_DEFAULT_VALUE_CAPACITY 28
 
 #define DIALOG_TERMINAL_FACE_COUNT 12
 class DT_QUAD
@@ -100,7 +102,7 @@ public:
 
     void Layout(float slide);
     void PushStates();
-    dword Render(long a, long b);
+    dword Render(long, long);
     void UpdateSlide(int delta);
     int LoadDialog(int index, char *name);
     int SelectLink(int, int linkIndex);

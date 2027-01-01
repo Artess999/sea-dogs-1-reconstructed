@@ -96,24 +96,24 @@ long SKY::Realize(dword, long)
 
     union SKY_VIEW_BUFFER
     {
-        float f[4];
-        dword d[4];
+        float floatValue[4];
+        dword dwordValue[4];
     };
 
     SKY_VIEW_BUFFER viewBuffer;
-    m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)viewBuffer.d);
+    m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)viewBuffer.dwordValue);
 
     CVECTOR camPos;
     ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
     if (view)
     {
         memcpy(&camPos, &view->m_vecA, sizeof(camPos));
-        viewBuffer.f[1] = view->m_vecB.x;
-        viewBuffer.f[2] = view->m_vecB.y;
-        viewBuffer.f[3] = view->m_vecB.z;
+        viewBuffer.floatValue[1] = view->m_vecB.x;
+        viewBuffer.floatValue[2] = view->m_vecB.y;
+        viewBuffer.floatValue[3] = view->m_vecB.z;
     }
 
-    float angle = -viewBuffer.f[2];
+    float angle = -viewBuffer.floatValue[2];
     float cosAngle = (float)cos(angle);
     float sinAngle = (float)sin(angle);
 
@@ -138,33 +138,33 @@ long SKY::Realize(dword, long)
             accumulatedStep += step;
             float radiusDelta = radius1Raw - radius0;
             float radius1 = radius0 + radiusDelta;
-            float sin0 = radius0 * sinAngle;
-            float cos0 = radius0 * cosAngle;
-            float sin1 = radius1 * sinAngle;
-            float cos1 = radius1 * cosAngle;
+            float sinInnerFactor = radius0 * sinAngle;
+            float cosNear = radius0 * cosAngle;
+            float sinOuterFactor = radius1 * sinAngle;
+            float cosOuterProduct = radius1 * cosAngle;
 
             do
             {
                 SKY_FACE face[3];
                 float angle0 = (float)column * 120.0f - halfAngle;
-                face[0].x = angle0 * cosAngle - sin0;
+                face[0].x = angle0 * cosAngle - sinInnerFactor;
                 face[0].y = 125.0f - radius0 * 0.1f;
-                face[0].z = cos0 + angle0 * sinAngle;
+                face[0].z = cosNear + angle0 * sinAngle;
                 face[0].tw = face[0].x * m_texelScale + m_phase;
                 face[0].th = face[0].z * m_texelScale + m_phase;
                 SKY_SET_SHADE(face[0], radius0);
 
                 float angle1 = angle0 + 120.0f;
-                face[1].x = angle1 * cosAngle - sin0;
+                face[1].x = angle1 * cosAngle - sinInnerFactor;
                 face[1].y = 125.0f - radius0 * 0.1f;
-                face[1].z = cos0 + angle1 * sinAngle;
+                face[1].z = cosNear + angle1 * sinAngle;
                 face[1].tw = face[1].x * m_texelScale + m_phase;
                 face[1].th = face[1].z * m_texelScale + m_phase;
                 SKY_SET_SHADE(face[1], radius0);
 
-                face[2].x = angle0 * cosAngle - sin1;
+                face[2].x = angle0 * cosAngle - sinOuterFactor;
                 face[2].y = 125.0f - radius1 * 0.1f;
-                face[2].z = cos1 + angle0 * sinAngle;
+                face[2].z = cosOuterProduct + angle0 * sinAngle;
                 face[2].tw = face[2].x * m_texelScale + m_phase;
                 face[2].th = face[2].z * m_texelScale + m_phase;
                 SKY_SET_SHADE(face[2], radius1);
@@ -172,8 +172,8 @@ long SKY::Realize(dword, long)
                 m_service->DrawClippedPolygon((dword)m_texture, (dword)&face[0], 0);
 
                 face[0].y = 125.0f - radius1 * 0.1f;
-                face[0].x = angle1 * cosAngle - sin1;
-                face[0].z = cos1 + angle1 * sinAngle;
+                face[0].x = angle1 * cosAngle - sinOuterFactor;
+                face[0].z = cosOuterProduct + angle1 * sinAngle;
                 face[0].tw = face[0].x * m_texelScale + m_phase;
                 face[0].th = face[0].z * m_texelScale + m_phase;
                 SKY_SET_SHADE(face[0], radius1);
@@ -190,7 +190,7 @@ long SKY::Realize(dword, long)
     } while (step < 0x28);
 
     m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
-    m_service->SetRenderState(RENDER_STATE_ZFUNC, viewBuffer.d[0]);
+    m_service->SetRenderState(RENDER_STATE_ZFUNC, viewBuffer.dwordValue[0]);
     return 1;
 }
 

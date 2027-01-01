@@ -248,3 +248,26 @@ Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **40/40*
 ## Format naming
 
 - DEF record type 201 remains `ISLAND_DEF_TYPE_MODEL_ALT = 201`: in the 97-`.def`/3121-record sample set, type 201 occurs only in 4 ship `.def` files (`Mf_Bark.def`, `Shnyava.def`, `Vasa.def`, `sloop_No_Cannon.def`; 31 records, names `*_Rey_*.clf`) and in no island `.def` file (0 records), so a ship-only `REY` name is not justified for ISLAND. Type 206 is `ISLAND_DEF_TYPE_MODEL_PATCH = 206`: `*_Patch*` records occur in both ship and island `.def` files (e.g. `FreeIsland.def`, `NetIsland.def`, `Si.def`, `Toir.def`, `CostaSi.def`, `city_test.def`, `costa.def`, `sinistra.def`). In `ISLAND::LoadModels`, the first switch maps 200/201/206 to `typeName = "model"`, but the second setup switch handles only `ISLAND_DEF_TYPE_MODEL` (200); 201 and 206 fall into its `default` branch. Enum values and layout are unchanged; the `ISLAND_DEF_RECORD` fields `subtype`/`parent` are untouched.
+
+## Style-rule audit (ISLAND)
+
+- Tree state: branch `main`, HEAD `fa18cd7f`; unstaged batch S-2 edits (SM-04).
+- Scanner: `python tools\recon\style_rules_scan.py --module ISLAND --include-exempt --json %TEMP%\opencode\style-audit-after-s2.json`
+- Summary: before candidate=4 (r1 2, r7 1, r8 1) -> after candidate=1 (r8 1); fixed 3, retained documented exception 1. Final global scan candidate 468; ISLAND candidate 1.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 2 | 2 | fixed 2 | `b_path.cpp:100` `const_cast<char *>(&source[1])`/`const_cast<char *>(source)`; `c_island.cpp:41` outer `reinterpret_cast<PLAYER *>` around `Send_Message` result (false-positive `-1` argument) |
+| 2-6 | 0 | 0 | - | - |
+| 7 byte-walking | 1 | 1 | fixed 1 | `b_path.cpp:100` `&source[1]` typed char indexing |
+| 8 magic/capacity | 1 | 1 | exception 1 (`records[1]`) | `ISLAND.h:74` flexible-tail `ISLAND_SCRIPT_RECORD records[1]` after count header (8.1/8.3/8.24/8.44) |
+
+- Retained exceptions (documented in 8.44):
+  - `ISLAND.h:74` `ISLAND_SCRIPT_LIST::records[1]` classic flexible-tail layout placeholder.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `ISLAND.h` unchanged and included only by ISLAND sources; only ISLAND rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x75da` bytes on both sides.
+  - reccmp --nolib: 40/40 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 6/6 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none (100.00%).

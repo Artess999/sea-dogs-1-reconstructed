@@ -29,12 +29,13 @@
 
 #define ZOMBI_POINT_CAPACITY 100
 #define ZOMBI_SABER_GROUP_CAPACITY 2
+#define ZOMBI_ACTION_COUNT 39
 #define ZOMBI_ACTION_NAME_ROW_COUNT 40
 #define ZOMBI_ACTION_NAME_TABLE_CAPACITY 40
 union ZOMBI_VALUE
 {
-    dword w;
-    float f;
+    dword dwordValue;
+    float floatValue;
 };
 
 class ZOMBI_CORE : public GAME_ENTITY
@@ -109,7 +110,7 @@ public:
     byte pad_224B0[0x0C];
     dword unk_224BC;
     byte pad_224C0[8];
-    ZOMBI_ACTION m_actions[39];
+    ZOMBI_ACTION m_actions[ZOMBI_ACTION_COUNT];
     byte pad_22AE0[0x1B8];
 
     dword m_actionRing[ZOMBI_ACTION_RING_CAPACITY];
@@ -214,7 +215,7 @@ public:
     float m_moveDirZ;
 };
 
-float __stdcall CalcDistance(float x1, float y1, float x2, float y2);
+float __stdcall CalcDistance(float startX, float startY, float endX, float endY);
 
 extern char *g_months[GAME_MONTH_COUNT];
 extern int g_deadOne;

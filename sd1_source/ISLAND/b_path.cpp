@@ -97,7 +97,7 @@ static __inline char *ExtractIniToken(const char *source, char *out, const char 
         *dst++ = *source++;
     }
     *dst = 0;
-    return remaining > 0 ? (char *)(source + 1) : (char *)source;
+    return remaining > 0 ? const_cast<char *>(&source[1]) : const_cast<char *>(source);
 }
 
 void LOCALIZED_PATH::ResolveIni(char *source)
