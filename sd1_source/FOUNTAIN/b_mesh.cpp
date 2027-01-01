@@ -21,7 +21,7 @@ FOUNTAIN_MESH::FOUNTAIN_MESH()
     double angle = 0.0;
     FOUNTAIN_TRI *tri = m_tri;
     for (int vertexCursor = 2, fanVertexIndex = 0, triPairIndex = 0; vertexCursor < 18;
-         vertexCursor += 4, fanVertexIndex++, triPairIndex += 2)
+         vertexCursor += FOUNTAIN_TEMPLATE_SEGMENT_VERTEX_COUNT, fanVertexIndex++, triPairIndex += 2)
     {
         int vertexBase = vertexCursor - 2;
         float halfCos = (float)(cos(angle) * 0.5);

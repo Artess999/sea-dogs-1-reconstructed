@@ -12,15 +12,16 @@
 
 #define LFLARE_TEXTURE_COUNT 4
 #define LFLARE_RECORD_COUNT 17
+#define LFLARE_FADE_RATE 3.0f
 
 struct LFLARE_RECORD
 {
     long texture;
     float pos;
     float size;
-    float r;
-    float g;
-    float b;
+    float red;
+    float green;
+    float blue;
     float pad;
 };
 

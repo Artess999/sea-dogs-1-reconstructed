@@ -458,3 +458,24 @@ Reccmp --nolib: Accuracy **99.86%**, Progress **99.86%**, Implemented **47/47**;
 
 - Touched files: `ACTION_EDITOR.cpp`, `ACTION_EDITOR.h`.
 - `m_name` uses `MAX_PATH` (via `quest_file.h` paths also `MAX_PATH`). J1 menu/command/type loops use `sizeof` on the editor tables (`g_commands[13]`, `g_types[26]`, `g_menuStrings[4]`).
+
+## Style-rule audit (ACTION_EDITOR)
+
+- Tree state: branch `main`, HEAD `c5999e20`; unstaged batch S-3 edits (SM-05).
+- Scanner: `python tools\recon\style_rules_scan.py --module ACTION_EDITOR --include-exempt --json %TEMP%\opencode\style-audit-after-s3.json`
+- Summary: before candidate=6 (r7 6) -> after candidate=0; fixed 6, retained documented exceptions 0. Final global scan candidate 432; ACTION_EDITOR candidate 0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-6 | 0 | 0 | - | - |
+| 7 byte-walking | 6 | 6 | fixed 6 | `ACTION_EDITOR.cpp:11` adds `ACTION_FIELD_TEXT_OFFSET = 5`; `:671,745,750,792,797,803` use typed `&m_buffer[offset + ACTION_FIELD_TEXT_OFFSET]` |
+| 8 magic/capacity | 0 | 0 | - | - |
+
+- Retained exceptions: none.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `ACTION_EDITOR.h` unchanged and included only by ACTION_EDITOR sources; only ACTION_EDITOR rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x7db6` bytes on both sides.
+  - reccmp --nolib: 47/47 implemented, Accuracy/Progress 99.86% (baseline `QUEST_FILE::ReadHeader` 93.33 residue unchanged).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none new.

@@ -512,3 +512,25 @@ nolib report as designed.
 
 - Changed source files: `WS_BUTTON.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Style-rule audit (WS_BUTTON)
+
+- Tree state: branch `main`, HEAD `c5999e20`; unstaged batch S-3 edits (SM-05).
+- Scanner: `python tools\recon\style_rules_scan.py --module WS_BUTTON --include-exempt --json %TEMP%\opencode\style-audit-after-s3.json`
+- Summary: before candidate=5 (r6 4, r8 1) -> after candidate=0; fixed 5, retained documented exceptions 0. Final global scan candidate 432; WS_BUTTON candidate 0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5 | 0 | 0 | - | - |
+| 6 names | 4 | 4 | fixed 4 | `WS_BUTTON.h:30` `void Update(RECT_F, long, long, dword);` removes unused parameter names from the never-defined declaration (same symbol/ABI) |
+| 7 | 0 | 0 | - | - |
+| 8 magic/capacity | 1 | 1 | fixed 1 | `WS_BUTTON.h:11` `WS_BUTTON_TEXT_CAPACITY 4096`; `:39` `m_data[WS_BUTTON_TEXT_CAPACITY]` |
+
+- Retained exceptions: none.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `WS_BUTTON.h` changed, included only by WS_BUTTON sources; only WS_BUTTON rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x4b32` bytes on both sides.
+  - reccmp --nolib: 16/16 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none.

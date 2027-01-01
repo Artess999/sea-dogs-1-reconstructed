@@ -233,3 +233,23 @@ Reccmp --nolib: Accuracy **99.04%**, Progress **99.04%**, Implemented **21/21**;
 
 - Touched files: `b_fort.cpp`, `c_target.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+
+## Style-rule audit (FORT)
+
+- Tree state: branch `main`, HEAD `c5999e20`; unstaged batch S-3 edits (SM-06).
+- Scanner: `python tools\recon\style_rules_scan.py --module FORT --include-exempt --json %TEMP%\opencode\style-audit-after-s3.json`
+- Summary: before candidate=3 (r1 3) -> after candidate=0; fixed 3, retained documented exceptions 0. Final global scan candidate 432; FORT candidate 0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 3 | 3 | fixed 3 | `c_target.cpp:83-84,106-107,136-137` outer C-style `(PLAYER *)` -> `reinterpret_cast<PLAYER *>` around `Send_Message(..., -1, 0)` (scanner minus-sign false positive; same as 8.44 ISLAND) |
+| 2-8 | 0 | 0 | - | - |
+
+- Retained exceptions: none.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `FORT.h` unchanged and included only by FORT sources; only FORT rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x60ca` bytes on both sides.
+  - reccmp --nolib: 21/21 implemented, Accuracy/Progress 99.04% (baseline `FORT::ProcessMessage` 94.68 and `FORT::FindTarget` 85.10 residues unchanged).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none new.

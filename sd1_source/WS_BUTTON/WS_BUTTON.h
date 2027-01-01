@@ -8,6 +8,8 @@
 #include "vapi.h"
 #include "service.h"
 
+#define WS_BUTTON_TEXT_CAPACITY 4096
+
 void __fastcall SetBox(RECT_F rect, WS_BOX *box);
 
 class WS_BUTTON : public Entity
@@ -25,7 +27,7 @@ public:
     virtual long ProcessMessage(dword iMsg, dword wParam, dword lParam);
     virtual long ProcessMessage(LPBYTE pData);
 
-    void Update(RECT_F r, long a, long b, dword c);
+    void Update(RECT_F, long, long, dword);
     void SetText();
 
     dword m_id;
@@ -34,7 +36,7 @@ public:
     char m_pad[0x74];
     VAPI *m_api;
     SERVICE *m_service;
-    char m_data[0x1000];
+    char m_data[WS_BUTTON_TEXT_CAPACITY];
     dword m_state;
     char m_pad2[0x10];
     long m_repeatDelay;

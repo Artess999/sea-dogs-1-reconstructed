@@ -258,3 +258,26 @@ module bodies and both vtables carry markers on their real starts.
 
 - Touched files: `FOUNTAIN.h`, `b_mesh.cpp`.
 - `FOUNTAIN_CAPACITY` adds `FOUNTAIN_SPLASH_TRIANGLE_COUNT = 8` (the splash/fan split in `b_mesh.cpp`); `m_tri` end bound uses `sizeof(m_tri)/sizeof(m_tri[0])`, `m_template` loop uses `sizeof`, and `g_tex1` group loop uses `sizeof`.
+
+## Style-rule audit (FOUNTAIN)
+
+- Tree state: branch `main`, HEAD `c5999e20`; unstaged batch S-3 edits (SM-06).
+- Scanner: `python tools\recon\style_rules_scan.py --module FOUNTAIN --include-exempt --json %TEMP%\opencode\style-audit-after-s3.json`
+- Summary: before candidate=3 (r6 2, r7 1) -> after candidate=2 (r6 2); fixed 1, retained documented exception 2. Final global scan candidate 432; FOUNTAIN candidate 2.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5 | 0 | 0 | - | - |
+| 6 names | 2 | 2 | exception 2 | `FOUNTAIN.h:58-59` `FOUNTAIN_VERTEX::u/v` conventional D3D texture coordinates in fixed vertex layout |
+| 7 byte-walking | 1 | 1 | fixed 1 | `FOUNTAIN.h:19` `FOUNTAIN_TEMPLATE_SEGMENT_VERTEX_COUNT 4`; `b_mesh.cpp:24` uses it for the constructor template ring step |
+| 8 | 0 | 0 | - | - |
+
+- Retained exceptions (documented in 8.56):
+  - `FOUNTAIN.h:58-59` `FOUNTAIN_VERTEX::u/v` texture coordinates.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `FOUNTAIN.h` changed, included only by FOUNTAIN sources; only FOUNTAIN rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x5142` bytes on both sides.
+  - reccmp --nolib: 23/23 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none.

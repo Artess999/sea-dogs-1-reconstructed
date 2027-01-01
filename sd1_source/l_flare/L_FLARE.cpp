@@ -112,7 +112,7 @@ long L_FLARE::Realize(dword, long)
                                   (dword)traceResult, 3, (dword)0)
                <= 1.0f)
     {
-        m_fade = m_fade - m_deltaSeconds * 3.0f;
+        m_fade = m_fade - m_deltaSeconds * LFLARE_FADE_RATE;
         if (m_fade < 0.0f)
             m_fade = 0.0f;
         m_visible = 0;
@@ -120,7 +120,7 @@ long L_FLARE::Realize(dword, long)
     }
     else
     {
-        m_fade = m_fade + m_deltaSeconds * 3.0f;
+        m_fade = m_fade + m_deltaSeconds * LFLARE_FADE_RATE;
         if (m_fade > 1.0f)
             m_fade = 1.0f;
         m_visible = 1;
@@ -144,9 +144,9 @@ long L_FLARE::Realize(dword, long)
             float quadSize = widthFloat * record->size;
 
             CVECTOR color;
-            color.x = record->r * m_alpha;
-            color.y = record->g * m_alpha;
-            color.z = record->b * m_alpha;
+            color.x = record->red * m_alpha;
+            color.y = record->green * m_alpha;
+            color.z = record->blue * m_alpha;
 
             m_renderer->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
             m_renderer->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ONE);

@@ -8,6 +8,7 @@
 enum
 {
     ACTION_AREA_FIELD_BYTES = sizeof(dword) + sizeof(AREA_INFO),
+    ACTION_FIELD_TEXT_OFFSET = 5,
     DIALOG_NODE_NAME_OFFSET = sizeof(dword),
     DIALOG_LINK_ENTRY_OFFSET = 80,
     DIALOG_LINK_ENTRY_BYTES = 108
@@ -667,7 +668,7 @@ void ACTION_EDITOR::BuildDialogs()
     if (folderOffset >= 0)
     {
         char folderName[256];
-        strcpy(folderName, m_buffer + folderOffset + 5);
+        strcpy(folderName, &m_buffer[folderOffset + ACTION_FIELD_TEXT_OFFSET]);
         int extensionLength = strlen("*.dlg") - 1;
         char fileName[256];
         wsprintfA(fileName, "RESOURCE\\DIALOGS\\%s\\%s", folderName, "*.dlg");
@@ -741,12 +742,12 @@ void ACTION_EDITOR::BuildDialogNodes()
     if (folderOffset >= 0)
     {
         char folderName[256];
-        strcpy(folderName, m_buffer + folderOffset + 5);
+        strcpy(folderName, &m_buffer[folderOffset + ACTION_FIELD_TEXT_OFFSET]);
         int dialogFileOffset = FindFieldOffset(m_buffer, m_used, 13);
         if (dialogFileOffset >= 0)
         {
             char dialogFile[256];
-            strcpy(dialogFile, m_buffer + dialogFileOffset + 5);
+            strcpy(dialogFile, &m_buffer[dialogFileOffset + ACTION_FIELD_TEXT_OFFSET]);
             strcat(dialogFile, ".dlg");
             wsprintfA(g_fileName, "RESOURCE\\DIALOGS\\%s\\%s", folderName, dialogFile);
             HANDLE file = CreateFileA(g_fileName, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
@@ -788,18 +789,18 @@ void ACTION_EDITOR::BuildDialogLinks()
     if (folderOffset >= 0)
     {
         char folderName[256];
-        strcpy(folderName, m_buffer + folderOffset + 5);
+        strcpy(folderName, &m_buffer[folderOffset + ACTION_FIELD_TEXT_OFFSET]);
         int dialogFileOffset = FindFieldOffset(m_buffer, m_used, 13);
         if (dialogFileOffset >= 0)
         {
             char dialogFile[256];
-            strcpy(dialogFile, m_buffer + dialogFileOffset + 5);
+            strcpy(dialogFile, &m_buffer[dialogFileOffset + ACTION_FIELD_TEXT_OFFSET]);
             strcat(dialogFile, ".dlg");
             int linkNameOffset = FindFieldOffset(m_buffer, m_used, 21);
             if (linkNameOffset >= 0)
             {
                 char linkName[256];
-                strcpy(linkName, m_buffer + linkNameOffset + 5);
+                strcpy(linkName, &m_buffer[linkNameOffset + ACTION_FIELD_TEXT_OFFSET]);
                 wsprintfA(g_fileName, "RESOURCE\\DIALOGS\\%s\\%s", folderName, dialogFile);
                 HANDLE file = CreateFileA(g_fileName, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
                                           FILE_ATTRIBUTE_NORMAL, NULL);

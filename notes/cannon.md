@@ -485,3 +485,26 @@ Reccmp --nolib: Accuracy **98.91%**, Progress **98.91%**, Implemented **70/70**;
 
 - Touched files: `c_cannon.cpp`, `d_actions.cpp`, `e_fire.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+
+## Style-rule audit (CANNON)
+
+- Tree state: branch `main`, HEAD `c5999e20`; unstaged batch S-3 edits (SM-05).
+- Scanner: `python tools\recon\style_rules_scan.py --module CANNON --include-exempt --json %TEMP%\opencode\style-audit-after-s3.json`
+- Summary: before candidate=6 (r6 6) -> after candidate=5 (r6 5); fixed 1, retained documented exception 5. Final global scan candidate 432; CANNON candidate 5.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5 | 0 | 0 | - | - |
+| 6 names | 6 | 6 | fixed 1, exception 5 | `c_cannon.cpp:440-441` `dist2` -> `shotDistanceSq` (bucket 5 preserved); `CANNON.h:65` `f2` virtual slot; `CANNON.h:173`/`d_actions.cpp:249` `v1`/`v2` real reference trace names (`docs/strings/CANNON.json` `0x10011264`, `10003720.asm:178,187`) |
+| 7-8 | 0 | 0 | - | - |
+
+- Retained exceptions (documented in 8.46):
+  - `CANNON.h:65` `CANNON_ENTITY::f2` virtual slot 2 placeholder name.
+  - `CANNON.h:173`, `d_actions.cpp:249` `AddCannon` parameters `v1`/`v2` from the reference trace string.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `CANNON.h` included only by CANNON sources; `FORT_CANNON` includes unchanged `FORT_CANNON.h`/`coordinator.h`; only CANNON rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0xf12a` bytes on both sides.
+  - reccmp --nolib: 70/70 implemented, Accuracy/Progress 98.91% (6 pre-existing open rows unchanged; equal baseline).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 5/5 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none new (baseline 6 open function rows unchanged).

@@ -43,8 +43,8 @@
    `GetTextureDesc`, `LockSprite`, `UnlockSprite`) also use `-1`; the implicit
    conversion to the parameter type preserves the sentinel bit pattern.
 8. Avoid casted sentinels `(unsigned int)-1` and `(HANDLE)-1`. A documented
-   pointer sentinel such as `(void *)-1` stays explicit and named/documented,
-   not replaced with a plain integer literal.
+   pointer sentinel stays explicit and named/documented, using the C++ form
+   `reinterpret_cast<void *>(-1)` rather than a plain integer literal.
 9. Do not introduce `~0`, `UINT_MAX`, `DWORD_MAX`, `LONG_MAX`, decimal
    `4294967295`, or `0xFFFFFFFFUL`; none are current codebase idioms.
 10. **Named domain constants** are the enumerators in the owning shared header:
@@ -267,10 +267,10 @@ signature or mangled symbol changed.
 
 ### Explicit pointer failure sentinel (2 places)
 
-`TOOLS_LAUNCHER::Load` returns `(void *)-1` as an explicit pointer failure
-value, documented in `notes/tools_launcher.md`. Keep the cast; do not replace
-it with bare `-1` or `NULL` unless the reference contract is shown to use that
-value.
+`TOOLS_LAUNCHER::Load` returns `reinterpret_cast<void *>(-1)` as an explicit
+pointer failure value, documented in `notes/tools_launcher.md`. Keep the cast;
+do not replace it with bare `-1` or `NULL` unless the reference contract is
+shown to use that value.
 
 ### Named-domain sites intentionally left bare `-1`
 

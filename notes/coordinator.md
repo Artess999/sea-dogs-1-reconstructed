@@ -290,3 +290,26 @@ The full `COORDINATOR : Entity` declaration and `COORDINATOR_FLOAT` live in
 
 - Changed source files: `coordinator.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Style-rule audit (coordinator)
+
+- Tree state: branch `main`, HEAD `c5999e20`; unstaged batch S-3 edits (SM-06).
+- Scanner: `python tools\recon\style_rules_scan.py --module coordinator --include-exempt --json %TEMP%\opencode\style-audit-after-s3.json`
+- Summary: before candidate=3 (r6 1, r8 2) -> after candidate=1 (r6 1); fixed 2, retained documented exception 1. Final global scan candidate 432; coordinator candidate 1.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5 | 0 | 0 | - | - |
+| 6 names | 1 | 1 | exception 1 | `coordinator.cpp:77` `COORDINATOR::f2` virtual slot definition; declaration already 8.1 exception |
+| 7 | 0 | 0 | - | - |
+| 8 magic/capacity | 2 | 2 | fixed 2 | `coordinator.cpp:13-14` `CHEAT_KEY_BASE 0x31`/`CHEAT_KEY_STEP 0x69`; uses `:205,223,232` (same asm immediates, `10001430.asm`) |
+
+- Retained exceptions (documented in 8.55):
+  - `coordinator.cpp:77` `COORDINATOR::f2` definition of virtual slot 2.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `coordinator.h`/`COMMON_H/coordinator.h` unchanged, so no external dependent target was affected; only coordinator rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x6952` bytes on both sides.
+  - reccmp --nolib: 24/24 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none.

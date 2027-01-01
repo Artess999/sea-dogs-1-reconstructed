@@ -205,13 +205,13 @@ void *TOOLS_LAUNCHER::Load(char *name)
     m_screen[0].index = m_api->CreateCore(0);
 
     if (m_screen[0].index < 0)
-        return (void *)-1;
+        return reinterpret_cast<void *>(-1);
 
     VAPI *view = (VAPI *)m_api->GetCoreInterface(m_screen[0].index);
     m_screen[0].view = view;
 
     if (!view)
-        return (void *)-1;
+        return reinterpret_cast<void *>(-1);
 
     long screenSize[6];
     RECT zeroRect = {0};

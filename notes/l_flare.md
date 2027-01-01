@@ -276,3 +276,25 @@ Reccmp --nolib: Accuracy **98.01%**, Progress **98.01%**, Implemented **17/17**;
 
 - Touched files: `L_FLARE.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+
+## Style-rule audit (l_flare)
+
+- Tree state: branch `main`, HEAD `c5999e20`; unstaged batch S-3 edits (SM-05).
+- Scanner: `python tools\recon\style_rules_scan.py --module l_flare --include-exempt --json %TEMP%\opencode\style-audit-after-s3.json`
+- Summary: before candidate=5 (r6 3, r7 2) -> after candidate=0; fixed 5, retained documented exceptions 0. Final global scan candidate 432; l_flare candidate 0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5 | 0 | 0 | - | - |
+| 6 names | 3 | 3 | fixed 3 | `L_FLARE.h:22-24` `LFLARE_RECORD::r/g/b` -> `red/green/blue`; reads updated `L_FLARE.cpp:147-149` |
+| 7 byte-walking | 2 | 2 | fixed 2 | `L_FLARE.h:15` `LFLARE_FADE_RATE 3.0f`; `L_FLARE.cpp:115,123` use it (signed fade step, not array stride) |
+| 8 magic/capacity | 0 | 0 | - | - |
+
+- Retained exceptions: none.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `L_FLARE.h` changed, included only by l_flare sources; only l_flare rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x4c82` bytes on both sides.
+  - reccmp --nolib: 17/17 implemented, Accuracy/Progress 98.01% (baseline `L_FLARE::Realize` 66.16 residue unchanged).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none new.

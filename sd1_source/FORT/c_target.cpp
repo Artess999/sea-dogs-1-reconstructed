@@ -80,8 +80,8 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
     }
     else
     {
-        PLAYER *eventData =
-            (PLAYER *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0);
+        PLAYER *eventData = reinterpret_cast<PLAYER *>(
+            ((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0));
         key = ((eventData->m_date.m_time.m_day + 31 * eventData->m_date.m_time.m_month
                 + 365 * eventData->m_date.m_time.m_year)
                % 0xFFFE)
@@ -103,8 +103,8 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
     {
         if (m_records[slot].id >= 0)
         {
-            PLAYER *eventData =
-                (PLAYER *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0);
+            PLAYER *eventData = reinterpret_cast<PLAYER *>(
+                ((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0));
             dword currentKey = ((eventData->m_date.m_time.m_day + 31 * eventData->m_date.m_time.m_month
                                  + 365 * eventData->m_date.m_time.m_year)
                                 % 0xFFFE)
@@ -133,8 +133,8 @@ char FORT::UpdateTarget(dword packedTarget, int index)
     }
     else
     {
-        PLAYER *eventData =
-            (PLAYER *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0);
+        PLAYER *eventData = reinterpret_cast<PLAYER *>(
+            ((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0));
         currentKey = (int)(((eventData->m_date.m_time.m_day + 31 * eventData->m_date.m_time.m_month
                              + 365 * eventData->m_date.m_time.m_year)
                             % 0xFFFE)

@@ -193,3 +193,26 @@ span at `0x1000136b`, which is the tail of the `ProcessMessage` jump table
 
 - Changed source files: `TOOLS_LAUNCHER.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Style-rule audit (TOOLS_LAUNCHER)
+
+- Tree state: branch `main`, HEAD `c5999e20`; unstaged batch S-3 edits (SM-05).
+- Scanner: `python tools\recon\style_rules_scan.py --module TOOLS_LAUNCHER --include-exempt --json %TEMP%\opencode\style-audit-after-s3.json`
+- Summary: before candidate=4 (r1 2, r7 2 on two lines) -> after candidate=0; fixed 4, retained documented exceptions 0. Final global scan candidate 432; TOOLS_LAUNCHER candidate 0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 2 | 2 | fixed 2 | `TOOLS_LAUNCHER.cpp:208,214` `(void *)-1` -> `reinterpret_cast<void *>(-1)` (explicit pointer sentinel; scanner minus-sign false positive removed) |
+| 2-5 | 0 | 0 | - | - |
+| 6 | 0 | 0 | - | - |
+| 7 byte-walking | 2 | 2 | fixed 2 | Same `reinterpret_cast<void *>(-1)` lines; no pointer arithmetic |
+| 8 | 0 | 0 | - | - |
+
+- Retained exceptions: none.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `TOOLS_LAUNCHER.h` unchanged and included only by TOOLS_LAUNCHER sources; only TOOLS_LAUNCHER rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x4772` bytes on both sides.
+  - reccmp --nolib: 13/13 implemented, Accuracy/Progress 99.03% (baseline `BuildMenu` 95.68 and `Load` 91.76 residues unchanged).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none new.

@@ -338,3 +338,26 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 
 - Touched files: `quest_ui.cpp`.
 - J1 table loops use `sizeof` on `g_questTypes`, `g_types` and `g_ranks`; `quest_file.h` path buffers use `MAX_PATH`.
+
+## Style-rule audit (QUEST_EDITOR)
+
+- Tree state: branch `main`, HEAD `c5999e20`; unstaged batch S-3 edits (SM-05).
+- Scanner: `python tools\recon\style_rules_scan.py --module QUEST_EDITOR --include-exempt --json %TEMP%\opencode\style-audit-after-s3.json`
+- Summary: before candidate=4 (r8 2, r6 2) -> after candidate=2 (r8 2); fixed 2, retained documented exception 2. Final global scan candidate 432; QUEST_EDITOR candidate 2.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5 | 0 | 0 | - | - |
+| 6 names | 2 | 2 | fixed 2 | `QUEST_EDITOR.h:40` and `QUEST_EDITOR.cpp:93` `Realize` params `a`/`b` -> `delta`/`viewportCode` |
+| 7 | 0 | 0 | - | - |
+| 8 magic/capacity | 2 | 2 | exception 2 | `QUEST_EDITOR.h:20,26` flexible-tail `text[1]` in `QUEST_MESSAGE_LIST_TAIL`/`QUEST_MESSAGE_EDIT` |
+
+- Retained exceptions (documented in 8.52):
+  - `QUEST_EDITOR.h:20`, `:26` classic flexible-tail message payload `text[1]` placeholders read through `MessagePayloadView`.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `QUEST_EDITOR.h` changed, included only by QUEST_EDITOR sources; only QUEST_EDITOR rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x8996` bytes on both sides.
+  - reccmp --nolib: 49/49 implemented, Accuracy/Progress 99.28% (5 pre-existing open rows unchanged; equal baseline).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none new.

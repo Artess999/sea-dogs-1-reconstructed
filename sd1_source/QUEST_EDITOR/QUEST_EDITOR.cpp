@@ -90,7 +90,7 @@ long QUEST_EDITOR::Execute(dword)
     return 0;
 }
 
-long QUEST_EDITOR::Realize(dword, long)
+long QUEST_EDITOR::Realize(dword delta, long viewportCode)
 {
     return 0;
 }

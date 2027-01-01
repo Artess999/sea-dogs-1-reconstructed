@@ -321,3 +321,25 @@ ICF folded survivor names shifted with the new library members; catalogue marker
 
 - Touched files: `b_cannon.cpp`, `e_fort.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+
+## Style-rule audit (FORT_CANNON)
+
+- Tree state: branch `main`, HEAD `c5999e20`; unstaged batch S-3 edits (SM-06).
+- Scanner: `python tools\recon\style_rules_scan.py --module FORT_CANNON --include-exempt --json %TEMP%\opencode\style-audit-after-s3.json`
+- Summary: before candidate=2 (r1 1, r7 1) -> after candidate=0; fixed 2, retained documented exceptions 0. Final global scan candidate 432; FORT_CANNON candidate 0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 1 | 1 | fixed 1 | `c_path.cpp:100` `const_cast<char *>(&source[1])` / `const_cast<char *>(source)` replaces C-style offset cast (same as 8.44 ISLAND) |
+| 2-6 | 0 | 0 | - | - |
+| 7 byte-walking | 1 | 1 | fixed 1 | Same `&source[1]` typed char indexing |
+| 8 | 0 | 0 | - | - |
+
+- Retained exceptions: none.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `FORT_CANNON.h` unchanged and included only by FORT_CANNON sources (plus unchanged `coordinator.h`); only FORT_CANNON rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x87ce` bytes on both sides.
+  - reccmp --nolib: 35/35 implemented, Accuracy/Progress 98.70% (4 pre-existing open rows unchanged; equal baseline).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF (pre-existing LF in untouched `d_gun.cpp` left unchanged).
+- Open questions/residues: none new.

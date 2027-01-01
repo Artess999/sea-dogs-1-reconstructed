@@ -329,3 +329,26 @@ Reccmp --nolib: Accuracy **99.84%**, Progress **99.84%**, Implemented **28/28**;
 
 - Touched files: `b_drunkard.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+
+## Style-rule audit (drunkard)
+
+- Tree state: branch `main`, HEAD `c5999e20`; unstaged batch S-3 edits (SM-05).
+- Scanner: `python tools\recon\style_rules_scan.py --module drunkard --include-exempt --json %TEMP%\opencode\style-audit-after-s3.json`
+- Summary: before candidate=5 (r6 4, r8 1) -> after candidate=2 (r6 2); fixed 3, retained documented exception 2. Final global scan candidate 432; drunkard candidate 2.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5 | 0 | 0 | - | - |
+| 6 names | 4 | 4 | fixed 2, exception 2 | `drunkard.h:132-133` `m_wordFloat::u/f` -> `dwordValue/floatValue` (uses `b_drunkard.cpp:127-139`); `drunkard.h:86`/`b_drunkard.cpp:49` `f2` virtual slot exception |
+| 7 | 0 | 0 | - | - |
+| 8 magic/capacity | 1 | 1 | fixed 1 | `drunkard.h:22` `DRUNKARD_SCREEN_SIZE_COMPONENT_COUNT 2`; `:139` `m_screenSize[DRUNKARD_SCREEN_SIZE_COMPONENT_COUNT]` |
+
+- Retained exceptions (documented in 8.49):
+  - `drunkard.h:86`, `b_drunkard.cpp:49` `DRUNKARD::f2` virtual slot `?f2@DRUNKARD@@UAEKK@Z`.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `drunkard.h` changed, included only by drunkard sources; only drunkard rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x7d3c` bytes on both sides.
+  - reccmp --nolib: 28/28 implemented, Accuracy/Progress 99.84% (baseline `DRUNKARD::LoadAnimSet` residue unchanged).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 5/5 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF (pre-existing LF in untouched `c_load.cpp` left unchanged).
+- Open questions/residues: none new.

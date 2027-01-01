@@ -19,6 +19,7 @@
 #define DRUNKARD_MODEL_NAME_CAPACITY 80
 #define DRUNKARD_MODEL_PATH_CAPACITY 80
 #define DRUNKARD_ANIM_FILE_CAPACITY 256
+#define DRUNKARD_SCREEN_SIZE_COMPONENT_COUNT 2
 
 #define DRUNKARD_MAX_ANIMS 35
 
@@ -128,14 +129,14 @@ public:
 
     union
     {
-        dword u;
-        float f;
+        dword dwordValue;
+        float floatValue;
     } m_wordFloat;
 
     byte unk_23174[8];
     dword m_scriptMode;
     byte unk_23180[4];
-    dword m_screenSize[2];
+    dword m_screenSize[DRUNKARD_SCREEN_SIZE_COMPONENT_COUNT];
     GeometryGroup *m_currentGroup;
     dword m_active;
     char m_modelName[DRUNKARD_MODEL_NAME_CAPACITY];

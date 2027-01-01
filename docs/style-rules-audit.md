@@ -2836,3 +2836,394 @@ Accuracy/Progress 99.56% (pre-existing `FANTOMS::GetShipName` 89.66% and
 clean, EOL C/C++ CRLF and docs/notes LF; final scan
 `%TEMP%\opencode\style-audit-after-s2.json` (FANTOMS candidate 0; total
 candidate 468).
+
+### 8.46. CANNON (SM-05)
+
+The SM-05 batch audited every CANNON candidate from the fresh module scan
+(6 candidates: r6 6; before summary candidate=468). 1 candidate was fixed and
+5 remain as explicitly documented exceptions below. Fixed categories:
+rule 6 1.
+
+Rule 6 fix: `c_cannon.cpp:440-441` renames the `CANNON::Execute` fort-shot
+squared-distance local `dist2` to `shotDistanceSq` (same C1XX name-hash
+bucket 5; every baseline row/diff remains identical).
+
+Documented CANNON exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Virtual slot placeholder name: `CANNON.h:65` `virtual dword f2(dword delta);` in `CANNON_ENTITY` | 6 | `CANNON_ENTITY` is the 9-slot entity interface view (same slot order as `Entity`); slot 2 `f2` is the Entity virtual-slot placeholder name (`COMMON_H/entity.h:23`, 8.1); renaming would break the interface slot identity. |
+| Real reference parameter names: `CANNON.h:173` and `d_actions.cpp:249` `AddCannon(CVECTOR v1, CVECTOR v2, ...)` | 6 | Reference trace string `g_traceCannonAddCannon` is `"CANNON::AddCannon(CVECTOR v1,CVECTOR v2,long direction, long wtype, float dispers, float rtime)"` (`d_actions.cpp:16-17`, `docs/strings/CANNON.json` record `0x10011264`; `ref/rea/ida/CANNON/asm/10003720.asm:178,187`); AGENTS rule 6 allows real reference names. |
+
+No new CANNON constants were needed. `CANNON.h` is included only by CANNON
+sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); `FORT_CANNON`
+includes unchanged `FORT_CANNON.h` and `coordinator.h`; only CANNON was
+rebuilt and remeasured. No new original-engine bug was identified, no source
+comments were added and scanner/tests were not changed. Verification: CANNON
+accepted+analysis rebuilt with `pwsh 7`; `build_debug_vc6.py --target CANNON
+--skip-build` parity `.text 0xf12a` bytes on both sides; `update_html.py
+--include-exact` regenerated the CANNON HTML/JSON pair and `index.html`; all
+210 canonical target JSON reports retain identical rows/names/matching/
+recomp/diffs apart from the pre-existing S-1 baseline drift in sea/WaterTrail;
+CANNON 70/70 implemented, Accuracy/Progress 98.91% (6 pre-existing open rows
+unchanged), overall 4632/4632, 99.361729%; CANNON `datacmp` 0 issues,
+`verexp` empty, `reccmp-vtable` 5/5 100%, `annotations_lint --strict` clean,
+pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF;
+final scan `%TEMP%\opencode\style-audit-after-s3.json` (CANNON candidate 5,
+documented above; total candidate 432).
+
+### 8.47. ACTION_EDITOR (SM-05)
+
+The SM-05 batch audited every ACTION_EDITOR candidate from the fresh module
+scan (6 candidates: r7 6; before summary candidate=468). All 6 candidates were
+fixed; no candidate exceptions remain. Fixed categories: rule 7 6.
+
+Rule 7 fix: `ACTION_EDITOR.cpp:11` adds the module-local enum
+`ACTION_FIELD_TEXT_OFFSET = 5` (one type byte plus the 4-byte text length
+between the `FindFieldOffset` type-byte offset and the field text). The six
+`strcpy` reads in `BuildDialogs`/`BuildDialogNodes`/`BuildDialogLinks` at
+`ACTION_EDITOR.cpp:671,745,750,792,797,803` use typed byte indexing
+`&m_buffer[offset + ACTION_FIELD_TEXT_OFFSET]` instead of
+`m_buffer + offset + 5`; same offsets and codegen.
+
+No new header constants were added and `ACTION_EDITOR.h` was not changed; it
+is included only by ACTION_EDITOR sources across `sd1_source/` (excluding
+BUILD/TOOLCHAIN), so only ACTION_EDITOR was rebuilt and remeasured. No new
+original-engine bug was identified, no source comments were added and
+scanner/tests were not changed. Verification: ACTION_EDITOR accepted+analysis
+rebuilt with `pwsh 7`; `build_debug_vc6.py --target ACTION_EDITOR
+--skip-build` parity `.text 0x7db6` bytes on both sides; `update_html.py
+--include-exact` regenerated the ACTION_EDITOR HTML/JSON pair and
+`index.html`; all 210 canonical target JSON reports retain identical
+rows/names/matching/recomp/diffs apart from the pre-existing S-1 baseline
+drift in sea/WaterTrail; ACTION_EDITOR 47/47 implemented, Accuracy/Progress
+99.86% (pre-existing `QUEST_FILE::ReadHeader` 93.33 residue unchanged),
+overall 4632/4632, 99.361729%; ACTION_EDITOR `datacmp` 0 issues, `verexp`
+empty, `reccmp-vtable` 3/3 100%, `annotations_lint --strict` clean, pytest 177
+passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s3.json` (ACTION_EDITOR candidate 0; total
+candidate 432).
+
+### 8.48. l_flare (SM-05)
+
+The SM-05 batch audited every l_flare candidate from the fresh module scan
+(5 candidates: r6 3, r7 2; before summary candidate=468). All 5 candidates
+were fixed; no candidate exceptions remain. Fixed categories: rule 6 3,
+rule 7 2.
+
+Rule 6 fixes: `L_FLARE.h:22-24` renames the `LFLARE_RECORD` colour fields
+`r`/`g`/`b` to `red`/`green`/`blue`; the three reads at `L_FLARE.cpp:147-149`
+are updated (layout and `g_records` initializer unchanged). Rule 7 fix:
+`L_FLARE.h:15` adds `LFLARE_FADE_RATE 3.0f` and `L_FLARE.cpp:115,123` use it
+for the signed fade step (not an array/pointer stride; the scanner matched
+`m_fade - m_deltaSeconds * 3.0f` through its `- identifier * number` lexical
+pattern). `L_FLARE.h` is included only by l_flare sources across `sd1_source/`
+(excluding BUILD/TOOLCHAIN); only l_flare was rebuilt and remeasured. No new
+original-engine bug was identified, no source comments were added and
+scanner/tests were not changed. Verification: l_flare accepted+analysis
+rebuilt with `pwsh 7`; `build_debug_vc6.py --target l_flare --skip-build`
+parity `.text 0x4c82` bytes on both sides; `update_html.py --include-exact`
+regenerated the l_flare HTML/JSON pair and `index.html`; all 210 canonical
+target JSON reports retain identical rows/names/matching/recomp/diffs apart
+from the pre-existing S-1 baseline drift in sea/WaterTrail; l_flare 17/17
+implemented, Accuracy/Progress 98.01% (pre-existing `L_FLARE::Realize` 66.16
+residue unchanged), overall 4632/4632, 99.361729%; l_flare `datacmp` 0
+issues, `verexp` empty, `reccmp-vtable` 3/3 100%, `annotations_lint --strict`
+clean, pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and
+docs/notes LF; final scan `%TEMP%\opencode\style-audit-after-s3.json` (l_flare
+candidate 0; total candidate 432).
+
+### 8.49. drunkard (SM-05)
+
+The SM-05 batch audited every drunkard candidate from the fresh module scan
+(5 candidates: r6 4, r8 1; before summary candidate=468). 3 candidates were
+fixed and 2 remain as explicitly documented exceptions below. Fixed
+categories: rule 6 2, rule 8 1.
+
+Rule 6 fixes: `drunkard.h:132-133` renames the `m_wordFloat` bit-pun union
+views `u`/`f` to `dwordValue`/`floatValue` (all reads/writes at
+`b_drunkard.cpp:127,129,130,132,133,135,136,139` updated; same four-byte
+union layout). Rule 8 fix: `drunkard.h:22` adds
+`DRUNKARD_SCREEN_SIZE_COMPONENT_COUNT 2` and `drunkard.h:139` uses it for
+`m_screenSize[DRUNKARD_SCREEN_SIZE_COMPONENT_COUNT]` (same layout).
+
+Documented drunkard exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Virtual slot placeholder name: `drunkard.h:86` `virtual dword f2(dword delta);` and `b_drunkard.cpp:49` `dword DRUNKARD::f2(dword delta)` | 6 | Virtual-slot PDB/catalogue/vtable identity `?f2@DRUNKARD@@UAEKK@Z` (`reccmp/annotations/drunkard.cpp:43`, `DRUNKARD` vtable slot 2); same documented exception as 8.1/8.36 virtual slot names. Renaming breaks the override/vtable/PDB contract. |
+
+No external module includes `drunkard.h` across `sd1_source/` (excluding
+BUILD/TOOLCHAIN); only drunkard was rebuilt and remeasured. No new
+original-engine bug was identified, no source comments were added and
+scanner/tests were not changed. Verification: drunkard accepted+analysis
+rebuilt with `pwsh 7`; `build_debug_vc6.py --target drunkard --skip-build`
+parity `.text 0x7d3c` bytes on both sides; `update_html.py --include-exact`
+regenerated the drunkard HTML/JSON pair and `index.html`; all 210 canonical
+target JSON reports retain identical rows/names/matching/recomp/diffs apart
+from the pre-existing S-1 baseline drift in sea/WaterTrail; drunkard 28/28
+implemented, Accuracy/Progress 99.84% (pre-existing `DRUNKARD::LoadAnimSet`
+residue unchanged), overall 4632/4632, 99.361729%; drunkard `datacmp` 0
+issues, `verexp` empty, `reccmp-vtable` 5/5 100%, `annotations_lint --strict`
+clean, pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and
+docs/notes LF; final scan `%TEMP%\opencode\style-audit-after-s3.json`
+(drunkard candidate 2, documented above; total candidate 432).
+
+### 8.50. WS_BUTTON (SM-05)
+
+The SM-05 batch audited every WS_BUTTON candidate from the fresh module scan
+(5 candidates: r6 4, r8 1; before summary candidate=468). All 5 candidates
+were fixed; no candidate exceptions remain. Fixed categories: rule 6 4,
+rule 8 1.
+
+Rule 6 fix: `WS_BUTTON.h:30` removes the unused parameter names from the
+never-defined/non-virtual `void Update(RECT_F, long, long, dword);`
+declaration (same symbol/ABI; same unused-parameter-name practice as 8.1/8.38).
+Rule 8 fix: `WS_BUTTON.h:11` adds `WS_BUTTON_TEXT_CAPACITY 4096` and
+`WS_BUTTON.h:39` uses it for `char m_data[WS_BUTTON_TEXT_CAPACITY]` (the
+label text buffer passed to `MeasureText`/`DrawFontText`; layout unchanged).
+`WS_BUTTON.h` is included only by WS_BUTTON sources across `sd1_source/`
+(excluding BUILD/TOOLCHAIN); only WS_BUTTON was rebuilt and remeasured. No new
+original-engine bug was identified, no source comments were added and
+scanner/tests were not changed. Verification: WS_BUTTON accepted+analysis
+rebuilt with `pwsh 7`; `build_debug_vc6.py --target WS_BUTTON --skip-build`
+parity `.text 0x4b32` bytes on both sides; `update_html.py --include-exact`
+regenerated the WS_BUTTON HTML/JSON pair and `index.html`; all 210 canonical
+target JSON reports retain identical rows/names/matching/recomp/diffs apart
+from the pre-existing S-1 baseline drift in sea/WaterTrail; WS_BUTTON 16/16
+implemented, Accuracy/Progress 100.00% (all rows exact), overall 4632/4632,
+99.361729%; WS_BUTTON `datacmp` 0 issues, `verexp` empty, `reccmp-vtable`
+2/2 100%, `annotations_lint --strict` clean, pytest 177 passed,
+`git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s3.json` (WS_BUTTON candidate 0; total
+candidate 432).
+
+### 8.51. TOOLS_LAUNCHER (SM-05)
+
+The SM-05 batch audited every TOOLS_LAUNCHER candidate from the fresh module
+scan (4 candidates: r1 2, r7 2 on two lines; before summary candidate=468).
+All 4 candidates were fixed; no candidate exceptions remain. Fixed
+categories: rule 1 2, rule 7 2.
+
+Rule 1/7 fix: `TOOLS_LAUNCHER.cpp:208,214` replace the C-style sentinel cast
+`(void *)-1` with `reinterpret_cast<void *>(-1)` (the scanner had read the
+cast followed by the `-1` minus sign as byte/char pointer arithmetic; there is
+no pointer arithmetic). The explicit pointer failure sentinel stays explicit
+per `docs/value-conventions.md` rules 5/8 and the same `Load` codegen/rows
+remain unchanged (`Load` 91.76% baseline residue unchanged). No new constants
+were needed; `TOOLS_LAUNCHER.h` was not changed and is included only by
+TOOLS_LAUNCHER sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); only
+TOOLS_LAUNCHER was rebuilt and remeasured. No new original-engine bug was
+identified, no source comments were added and scanner/tests were not changed.
+Verification: TOOLS_LAUNCHER accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target TOOLS_LAUNCHER --skip-build` parity `.text
+0x4772` bytes on both sides; `update_html.py --include-exact` regenerated the
+TOOLS_LAUNCHER HTML/JSON pair and `index.html`; all 210 canonical target JSON
+reports retain identical rows/names/matching/recomp/diffs apart from the
+pre-existing S-1 baseline drift in sea/WaterTrail; TOOLS_LAUNCHER 13/13
+implemented, Accuracy/Progress 99.03% (pre-existing `BuildMenu` 95.68 and
+`Load` 91.76 residues unchanged), overall 4632/4632, 99.361729%;
+TOOLS_LAUNCHER `datacmp` 0 issues, `verexp` empty, `reccmp-vtable` 2/2 100%,
+`annotations_lint --strict` clean, pytest 177 passed, `git diff --check`
+clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s3.json` (TOOLS_LAUNCHER candidate 0;
+total candidate 432).
+
+### 8.52. QUEST_EDITOR (SM-05)
+
+The SM-05 batch audited every QUEST_EDITOR candidate from the fresh module
+scan (4 candidates: r8 2, r6 2; before summary candidate=468). 2 candidates
+were fixed and 2 remain as explicitly documented exceptions below. Fixed
+categories: rule 6 2.
+
+Rule 6 fix: `QUEST_EDITOR.h:40` and `QUEST_EDITOR.cpp:93` rename the virtual
+`Realize` parameters `a`/`b` to `delta`/`viewportCode` (same semantic names
+as the `Entity` base and the 8.14/8.17 `Realize` precedent; body and vtable/
+ABI unchanged).
+
+Documented QUEST_EDITOR exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Flexible-tail message payload strings: `QUEST_EDITOR.h:20` `QUEST_MESSAGE_LIST_TAIL::text[1]` and `QUEST_EDITOR.h:26` `QUEST_MESSAGE_EDIT::text[1]` | 8 | Classic trailing `[1]` flexible-member placeholders in message payload structs read through `MessagePayloadView<QUEST_MESSAGE_LIST_TAIL>`/`MessagePayloadView<QUEST_MESSAGE_EDIT>` (`QUEST_EDITOR.cpp:177,192,297,336,364,371`); cannot be replaced by a capacity constant without changing offsets/API. Same class as 8.1 `MESSAGE_*::text[1]` and 8.44 `ISLAND` flexible-tail `[1]`. |
+
+No new constants were needed; `QUEST_EDITOR.h` is included only by
+QUEST_EDITOR sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); only
+QUEST_EDITOR was rebuilt and remeasured. No new original-engine bug was
+identified, no source comments were added and scanner/tests were not changed.
+Verification: QUEST_EDITOR accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target QUEST_EDITOR --skip-build` parity `.text
+0x8996` bytes on both sides; `update_html.py --include-exact` regenerated the
+QUEST_EDITOR HTML/JSON pair and `index.html`; all 210 canonical target JSON
+reports retain identical rows/names/matching/recomp/diffs apart from the
+pre-existing S-1 baseline drift in sea/WaterTrail; QUEST_EDITOR 49/49
+implemented, Accuracy/Progress 99.28% (5 pre-existing open rows unchanged),
+overall 4632/4632, 99.361729%; QUEST_EDITOR `datacmp` 0 issues, `verexp`
+empty, `reccmp-vtable` 3/3 100%, `annotations_lint --strict` clean, pytest 177
+passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s3.json` (QUEST_EDITOR candidate 2,
+documented above; total candidate 432).
+
+### 8.53. Lightning (SM-05)
+
+The SM-05 batch audited every Lightning candidate from the fresh module scan
+(4 candidates: r6 2, r7 2; before summary candidate=468). 2 candidates were
+fixed and 2 remain as explicitly documented exceptions below. Fixed
+categories: rule 7 2.
+
+Rule 7 fixes: `LIGHTNING.h:16-17` add `LIGHTNING_SEGMENT_VERTEX_COUNT 8` and
+`LIGHTNING_SEGMENT_TRIANGLE_COUNT 4`; `b_lightning.cpp:307-308` use them for
+the `AddSegment` vertex/triangle cursor advances (8 vertices and 4 triangles
+per segment, matching `notes/Lightning.md:157-161`; same immediate codegen).
+
+Documented Lightning exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Conventional texture coordinates: `LIGHTNING.h:26-27` `LIGHTNING_VERTEX::u/v` | 6 | D3D texture coordinates in the fixed 0x28-byte `LIGHTNING_VERTEX` layout written by `AddSegment` (`b_lightning.cpp:245-246,251-252,257-258,...`; `notes/Lightning.md:118-122`); same documented class as 8.1/8.7/8.12/8.37 UV fields. Layout/type preserved. |
+
+No external module includes `LIGHTNING.h` across `sd1_source/` (excluding
+BUILD/TOOLCHAIN); only Lightning was rebuilt and remeasured. No new
+original-engine bug was identified, no source comments were added and
+scanner/tests were not changed. Verification: Lightning accepted+analysis
+rebuilt with `pwsh 7`; `build_debug_vc6.py --target Lightning --skip-build`
+parity `.text 0x52e2` bytes on both sides; `update_html.py --include-exact`
+regenerated the Lightning HTML/JSON pair and `index.html`; all 210 canonical
+target JSON reports retain identical rows/names/matching/recomp/diffs apart
+from the pre-existing S-1 baseline drift in sea/WaterTrail; Lightning 20/20
+implemented, Accuracy/Progress 100.00% (all rows exact), overall 4632/4632,
+99.361729%; Lightning `datacmp` 0 issues, `verexp` empty, `reccmp-vtable`
+3/3 100%, `annotations_lint --strict` clean, pytest 177 passed,
+`git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s3.json` (Lightning candidate 2, documented
+above; total candidate 432).
+
+### 8.54. FORT_CANNON (SM-06)
+
+The SM-06 batch audited every FORT_CANNON candidate from the fresh
+module scan (2 candidates: r1 1, r7 1 on one line; before summary
+candidate=468). Both candidates were fixed; no candidate exceptions remain.
+Fixed categories: rule 1 1, rule 7 1.
+
+Rule 1/7 fix: `c_path.cpp:100` replaces
+`remaining > 0 ? (char *)(source + 1) : (char *)source` with
+`remaining > 0 ? const_cast<char *>(&source[1]) : const_cast<char *>(source)`
+(same pointer/offset result and control flow; same fix as 8.44 `ISLAND`
+`b_path.cpp:100`). No new constants were needed; `FORT_CANNON.h` was not
+changed and is included only by FORT_CANNON sources (plus unchanged
+`coordinator.h`); only FORT_CANNON was rebuilt and remeasured. No new
+original-engine bug was identified, no source comments were added and
+scanner/tests were not changed. Verification: FORT_CANNON accepted+analysis
+rebuilt with `pwsh 7`; `build_debug_vc6.py --target FORT_CANNON --skip-build`
+parity `.text 0x87ce` bytes on both sides; `update_html.py --include-exact`
+regenerated the FORT_CANNON HTML/JSON pair and `index.html`; all 210 canonical
+target JSON reports retain identical rows/names/matching/recomp/diffs apart
+from the pre-existing S-1 baseline drift in sea/WaterTrail; FORT_CANNON 35/35
+implemented, Accuracy/Progress 98.70% (4 pre-existing open rows unchanged),
+overall 4632/4632, 99.361729%; FORT_CANNON `datacmp` 0 issues, `verexp` empty,
+`reccmp-vtable` 4/4 100%, `annotations_lint --strict` clean, pytest 177
+passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s3.json` (FORT_CANNON candidate 0; total
+candidate 432).
+
+### 8.55. coordinator (SM-06)
+
+The SM-06 batch audited every coordinator candidate from the fresh module
+scan (3 candidates: r6 1, r8 2; before summary candidate=468). 2 candidates
+were fixed and 1 remains as an explicitly documented exception below. Fixed
+categories: rule 8 2.
+
+Rule 8 fix: `coordinator.cpp:13-14` add the module-local enum constants
+`CHEAT_KEY_BASE = 0x31` and `CHEAT_KEY_STEP = 0x69` for the keyboard cheat
+encoding key (`*p ^ (base - step * length)`; reference
+`ref/rea/ida/coordinator/asm/10001430.asm` `0x100014dc`, `0x1000151d-0x10001523`,
+`0x10001551-0x10001557`); `coordinator.cpp:205,223,232` use the names in place
+of the raw hex literals. The encoding constants keep hexadecimal values per
+the 4/7 format/encoding convention and compile to the same immediates.
+
+Documented coordinator exception (exact line):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Virtual slot placeholder name definition: `coordinator.cpp:77` `dword COORDINATOR::f2(dword delta)` | 6 | Definition of virtual slot 2 `?f2@COORDINATOR@@UAEKK@Z`; the declaration `COMMON_H/coordinator.h:34` is already documented in 8.1 (virtual slot placeholder names) and `notes/coordinator.md:150`. Renaming breaks annotation/vtable/PDB matching. |
+
+`coordinator.h` and `COMMON_H/coordinator.h` were not changed; only
+coordinator was rebuilt and remeasured (no external header dependency was
+touched). No new original-engine bug was identified, no source comments were
+added and scanner/tests were not changed. Verification: coordinator
+accepted+analysis rebuilt with `pwsh 7`; `build_debug_vc6.py --target
+coordinator --skip-build` parity `.text 0x6952` bytes on both sides;
+`update_html.py --include-exact` regenerated the coordinator HTML/JSON pair
+and `index.html`; all 210 canonical target JSON reports retain identical
+rows/names/matching/recomp/diffs apart from the pre-existing S-1 baseline
+drift in sea/WaterTrail; coordinator 24/24 implemented, Accuracy/Progress
+100.00% (all rows exact), overall 4632/4632, 99.361729%; coordinator `datacmp`
+0 issues, `verexp` empty, `reccmp-vtable` 2/2 100%, `annotations_lint
+--strict` clean, pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF
+and docs/notes LF; final scan `%TEMP%\opencode\style-audit-after-s3.json`
+(coordinator candidate 1, documented above; total candidate 432).
+
+### 8.56. FOUNTAIN (SM-06)
+
+The SM-06 batch audited every FOUNTAIN candidate from the fresh module scan
+(3 candidates: r6 2, r7 1; before summary candidate=468). 1 candidate was
+fixed and 2 remain as explicitly documented exceptions below. Fixed
+categories: rule 7 1.
+
+Rule 7 fix: `FOUNTAIN.h:19` adds
+`FOUNTAIN_TEMPLATE_SEGMENT_VERTEX_COUNT 4`; `b_mesh.cpp:24` uses it for the
+`FOUNTAIN_MESH` constructor loop's template vertex cursor advance (four
+template vertices per segment around the 16-vertex ring, matching
+`notes/FOUNTAIN.md:171-176`; same immediate codegen).
+
+Documented FOUNTAIN exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Conventional texture coordinates: `FOUNTAIN.h:58-59` `FOUNTAIN_VERTEX::u/v` | 6 | D3D texture coordinates in the fixed 0x28-byte `FOUNTAIN_VERTEX` layout (`notes/FOUNTAIN.md:112-113`) written by the template constructor and `Render`; same documented class as 8.1/8.7/8.12/8.37 UV fields. Layout/type preserved. |
+
+No external module includes `FOUNTAIN.h` across `sd1_source/` (excluding
+BUILD/TOOLCHAIN); only FOUNTAIN was rebuilt and remeasured. No new
+original-engine bug was identified, no source comments were added and
+scanner/tests were not changed. Verification: FOUNTAIN accepted+analysis
+rebuilt with `pwsh 7`; `build_debug_vc6.py --target FOUNTAIN --skip-build`
+parity `.text 0x5142` bytes on both sides; `update_html.py --include-exact`
+regenerated the FOUNTAIN HTML/JSON pair and `index.html`; all 210 canonical
+target JSON reports retain identical rows/names/matching/recomp/diffs apart
+from the pre-existing S-1 baseline drift in sea/WaterTrail; FOUNTAIN 23/23
+implemented, Accuracy/Progress 100.00% (all rows exact), overall 4632/4632,
+99.361729%; FOUNTAIN `datacmp` 0 issues, `verexp` empty, `reccmp-vtable`
+2/2 100%, `annotations_lint --strict` clean, pytest 177 passed,
+`git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s3.json` (FOUNTAIN candidate 2, documented
+above; total candidate 432).
+
+### 8.57. FORT (SM-06)
+
+The SM-06 batch audited every FORT candidate from the fresh module scan
+(3 candidates: r1 3; before summary candidate=468). All 3 candidates were
+fixed; no candidate exceptions remain. Fixed categories: rule 1 3.
+
+Rule 1 fix: `c_target.cpp:83-84,106-107,136-137` replace the three C-style
+outer casts around `Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0)` with
+`reinterpret_cast<PLAYER *>(...)` (the scanner had flagged them as
+`pointer_cast_arithmetic` only because the inner `-1` argument contains a
+minus sign; there is no pointer arithmetic; same fix as 8.44 `ISLAND`
+`c_island.cpp:42`). The statements, calls and codegen are unchanged; the
+pre-existing `FORT::FindTarget` 85.10 and `FORT::ProcessMessage` 94.68
+residues remain identical. No new constants were needed; `FORT.h` was not
+changed and is included only by FORT sources across `sd1_source/` (excluding
+BUILD/TOOLCHAIN); only FORT was rebuilt and remeasured. No new original-engine
+bug was identified, no source comments were added and scanner/tests were not
+changed. Verification: FORT accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target FORT --skip-build` parity `.text 0x60ca` bytes on
+both sides; `update_html.py --include-exact` regenerated the FORT HTML/JSON
+pair and `index.html`; all 210 canonical target JSON reports retain identical
+rows/names/matching/recomp/diffs apart from the pre-existing S-1 baseline
+drift in sea/WaterTrail; FORT 21/21 implemented, Accuracy/Progress 99.04%
+(2 pre-existing open rows unchanged), overall 4632/4632, 99.361729%; FORT
+`datacmp` 0 issues, `verexp` empty, `reccmp-vtable` 3/3 100%,
+`annotations_lint --strict` clean, pytest 177 passed, `git diff --check`
+clean, EOL C/C++ CRLF and docs/notes LF; final scan
+`%TEMP%\opencode\style-audit-after-s3.json` (FORT candidate 0; total
+candidate 432).

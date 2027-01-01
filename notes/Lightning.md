@@ -220,3 +220,26 @@ is marked `LIBRARY` `_srand` and verified 100% in the full report.
 
 - The lightning path points, quad vectors and `AddSegment` parameters use the
   original common `CVECTOR` (`COMMON_H/cvector.h`).
+
+## Style-rule audit (Lightning)
+
+- Tree state: branch `main`, HEAD `c5999e20`; unstaged batch S-3 edits (SM-05).
+- Scanner: `python tools\recon\style_rules_scan.py --module Lightning --include-exempt --json %TEMP%\opencode\style-audit-after-s3.json`
+- Summary: before candidate=4 (r6 2, r7 2) -> after candidate=2 (r6 2); fixed 2, retained documented exception 2. Final global scan candidate 432; Lightning candidate 2.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1-5 | 0 | 0 | - | - |
+| 6 names | 2 | 2 | exception 2 | `LIGHTNING.h:26-27` `LIGHTNING_VERTEX::u/v` conventional D3D texture coordinates in fixed vertex layout |
+| 7 byte-walking | 2 | 2 | fixed 2 | `LIGHTNING.h:16-17` `LIGHTNING_SEGMENT_VERTEX_COUNT 8`/`LIGHTNING_SEGMENT_TRIANGLE_COUNT 4`; `b_lightning.cpp:307-308` use them (8 vertices / 4 triangles per segment) |
+| 8 | 0 | 0 | - | - |
+
+- Retained exceptions (documented in 8.53):
+  - `LIGHTNING.h:26-27` `LIGHTNING_VERTEX::u/v` texture coordinates.
+- Original-engine bug references: none new; GOG patches: none.
+- Cross-module checks: `LIGHTNING.h` changed, included only by Lightning sources; only Lightning rebuilt.
+- Mandatory checks after edits:
+  - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x52e2` bytes on both sides.
+  - reccmp --nolib: 20/20 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Open questions/residues: none.

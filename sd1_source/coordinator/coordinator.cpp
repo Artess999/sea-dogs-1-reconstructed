@@ -9,7 +9,9 @@
 
 enum
 {
-    GAMMA_RAMP_BYTES = 256 * 256
+    GAMMA_RAMP_BYTES = 256 * 256,
+    CHEAT_KEY_BASE = 0x31,
+    CHEAT_KEY_STEP = 0x69
 };
 
 static const char g_cheatNeedInThis[] = "\170\350\021\263\310\140\233\033\247\240\103\346\014\217\163";
@@ -200,7 +202,7 @@ long COORDINATOR::ProcessMessage(dword msg, dword wparam, dword lparam)
                     char *cheatEntry = g_cheatTable[m_cheatIndex];
 
                     m_cheatCursor = cheatEntry;
-                    if (!cheatEntry || *cheatEntry == (char)(wparam ^ 0x31))
+                    if (!cheatEntry || *cheatEntry == (char)(wparam ^ CHEAT_KEY_BASE))
                         break;
 
                     m_cheatIndex++;
@@ -218,7 +220,7 @@ fail:
                 return 0;
             }
 
-            char key = (char)(0x31 - 0x69 * m_cheatLength);
+            char key = (char)(CHEAT_KEY_BASE - CHEAT_KEY_STEP * m_cheatLength);
 
             if (*cheatCursor == (char)(wparam ^ key))
             {
@@ -227,7 +229,7 @@ fail:
                 m_cheatTimeout = 1000;
             }
 
-            key = (char)(0x31 - 0x69 * m_cheatLength);
+            key = (char)(CHEAT_KEY_BASE - CHEAT_KEY_STEP * m_cheatLength);
             if ((*m_cheatCursor ^ key) == 0)
             {
                 SetInt(0x0D, GetInt(0x0D) ^ (1 << m_cheatIndex));

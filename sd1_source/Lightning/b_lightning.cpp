@@ -304,8 +304,8 @@ void LIGHTNING::AddSegment(CVECTOR start, CVECTOR end)
         m_triangles[m_triangleCursor + 3].m_vertex1 = m_vertexCursor + 6;
         m_triangles[m_triangleCursor + 3].m_vertex2 = m_vertexCursor + 7;
 
-        m_vertexCursor += 8;
-        m_triangleCursor += 4;
+        m_vertexCursor += LIGHTNING_SEGMENT_VERTEX_COUNT;
+        m_triangleCursor += LIGHTNING_SEGMENT_TRIANGLE_COUNT;
 
         m_points[m_pointCount] = start;
         m_pointCount++;

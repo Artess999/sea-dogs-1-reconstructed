@@ -437,8 +437,8 @@ long CANNON::Execute(dword dtime)
                                     float probeZ = shotDist * sinVertical + m_matrix.m[14];
                                     dx = m_fortShots[i].pos.x - raySampleX;
                                     dz = m_fortShots[i].pos.z - probeZ;
-                                    float dist2 = dz * dz + dx * dx;
-                                    if (dist2 <= 0.6f)
+                                    float shotDistanceSq = dz * dz + dx * dx;
+                                    if (shotDistanceSq <= 0.6f)
                                     {
                                         m_aimTargetId = m_fortId;
                                         hit = 1;
