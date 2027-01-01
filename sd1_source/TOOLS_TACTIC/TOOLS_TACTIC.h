@@ -21,6 +21,7 @@
 #include "math_constants.h"
 
 #define TACTIC_SECTOR_FACE_COUNT 192
+#define TACTIC_SECTOR_TRIANGLE_FACE_COUNT 3
 #define TACTIC_MARKER_COORD_COUNT 4
 #define TACTIC_CORNER_OFFSET_COUNT 4
 
@@ -77,7 +78,7 @@ class TACTIC : public Entity, public ENTITY_BASE_FIELDS
 public:
     virtual BOOL Init(void *api);
     virtual long Execute(dword delta);
-    virtual long Realize(dword a, long b);
+    virtual long Realize(dword DeltaTime, long viewportCode);
     virtual long ProcessMessage(dword msg, dword wparam, dword lparam);
     virtual long ProcessMessage(LPBYTE pData);
 
@@ -199,18 +200,19 @@ extern int g_formation7[TACTIC_FORMATION_COUNT][TACTIC_FORMATION_7_SHIP_COUNT];
 extern int g_formation8[TACTIC_FORMATION_COUNT][TACTIC_FORMATION_8_SHIP_COUNT];
 
 void __fastcall SetWidgetContext(VAPI *api, dword owner);
-int __fastcall CreateRadioControl(int id, float x, float y, float w, float h, int style);
-int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, const char *text, int flags);
-int __fastcall CreateCheckControl(int id, float x, float y, float w, float h, int flags);
-int __fastcall CreateEditControl(int id, float x, float y, float w, float h, const char *text, int flags);
-int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float h, int style);
-int __fastcall CreateSpinControl(dword *out, int initialValue, int low, int high, int id, float x, float y, float w,
-                                 float h, int flags);
-int __fastcall CreateVMenuControl(dword *out, int id, float x, float y, float w, float h, int flags);
-int __fastcall CreateHMenuControl(dword *out, int id, float x, float y, float w, float h, int flags);
-int __fastcall CreateSliderControl(dword *out, int value, int low, int high, int id, float x, float y, float w, float h,
-                                   int flags);
-int __fastcall CreateListControl(dword *out, int id, float x, float y, float w, float h, const char *text, int rows);
+int __fastcall CreateRadioControl(int id, float x, float y, float width, float height, int style);
+int __fastcall CreateButtonControl(int id, float x, float y, float width, float height, const char *text, int flags);
+int __fastcall CreateCheckControl(int id, float x, float y, float width, float height, int flags);
+int __fastcall CreateEditControl(int id, float x, float y, float width, float height, const char *text, int flags);
+int __fastcall CreateBackgroundControl(int id, float x, float y, float width, float height, int style);
+int __fastcall CreateSpinControl(dword *out, int initialValue, int low, int high, int id, float x, float y, float width,
+                                 float height, int flags);
+int __fastcall CreateVMenuControl(dword *out, int id, float x, float y, float width, float height, int flags);
+int __fastcall CreateHMenuControl(dword *out, int id, float x, float y, float width, float height, int flags);
+int __fastcall CreateSliderControl(dword *out, int value, int low, int high, int id, float x, float y, float width,
+                                   float height, int flags);
+int __fastcall CreateListControl(dword *out, int id, float x, float y, float width, float height, const char *text,
+                                 int rows);
 void __fastcall InitQuad(TEXTURED_FACE *faces, RECT_F rect);
 
 #endif

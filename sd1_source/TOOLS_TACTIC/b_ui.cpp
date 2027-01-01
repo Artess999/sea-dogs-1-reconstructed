@@ -12,7 +12,7 @@ void __fastcall SetWidgetContext(VAPI *api, dword owner)
     g_widgetOwner = (int)owner;
 }
 
-int __fastcall CreateRadioControl(int id, float x, float y, float w, float h, int style)
+int __fastcall CreateRadioControl(int id, float x, float y, float width, float height, int style)
 {
     RECT_F rect;
     float scaled;
@@ -22,11 +22,11 @@ int __fastcall CreateRadioControl(int id, float x, float y, float w, float h, in
 
     scaled = x;
     rect.left = scaled * g_inv800;
-    scaled = x + w;
+    scaled = x + width;
     rect.right = scaled * g_inv800;
     scaled = y;
     rect.top = scaled * g_inv600;
-    scaled = y + h;
+    scaled = y + height;
     rect.bottom = scaled * g_inv600;
 
     if (id < 0)
@@ -40,7 +40,7 @@ int __fastcall CreateRadioControl(int id, float x, float y, float w, float h, in
     return handle;
 }
 
-int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, const char *text, int flags)
+int __fastcall CreateButtonControl(int id, float x, float y, float width, float height, const char *text, int flags)
 {
     RECT_F rect;
     float scaled;
@@ -50,11 +50,11 @@ int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, c
 
     scaled = x;
     rect.left = scaled * g_inv800;
-    scaled = x + w;
+    scaled = x + width;
     rect.right = scaled * g_inv800;
     scaled = y;
     rect.top = scaled * g_inv600;
-    scaled = y + h;
+    scaled = y + height;
     rect.bottom = scaled * g_inv600;
 
     if (id < 0)
@@ -71,7 +71,7 @@ int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, c
     return handle;
 }
 
-int __fastcall CreateCheckControl(int id, float x, float y, float w, float h, int flags)
+int __fastcall CreateCheckControl(int id, float x, float y, float width, float height, int flags)
 {
     RECT_F rect;
     float scaled;
@@ -81,11 +81,11 @@ int __fastcall CreateCheckControl(int id, float x, float y, float w, float h, in
 
     scaled = x;
     rect.left = scaled * g_inv800;
-    scaled = x + w;
+    scaled = x + width;
     rect.right = scaled * g_inv800;
     scaled = y;
     rect.top = scaled * g_inv600;
-    scaled = y + h;
+    scaled = y + height;
     rect.bottom = scaled * g_inv600;
 
     if (id < 0)
@@ -99,7 +99,7 @@ int __fastcall CreateCheckControl(int id, float x, float y, float w, float h, in
     return handle;
 }
 
-int __fastcall CreateEditControl(int id, float x, float y, float w, float h, const char *text, int flags)
+int __fastcall CreateEditControl(int id, float x, float y, float width, float height, const char *text, int flags)
 {
     RECT_F rect;
     float scaled;
@@ -109,11 +109,11 @@ int __fastcall CreateEditControl(int id, float x, float y, float w, float h, con
 
     scaled = x;
     rect.left = scaled * g_inv800;
-    scaled = x + w;
+    scaled = x + width;
     rect.right = scaled * g_inv800;
     scaled = y;
     rect.top = scaled * g_inv600;
-    scaled = y + h;
+    scaled = y + height;
     rect.bottom = scaled * g_inv600;
 
     if (id < 0)
@@ -130,7 +130,7 @@ int __fastcall CreateEditControl(int id, float x, float y, float w, float h, con
     return handle;
 }
 
-int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float h, int style)
+int __fastcall CreateBackgroundControl(int id, float x, float y, float width, float height, int style)
 {
     RECT_F rect;
     float scaled;
@@ -140,11 +140,11 @@ int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float 
 
     scaled = x;
     rect.left = scaled * g_inv800;
-    scaled = x + w;
+    scaled = x + width;
     rect.right = scaled * g_inv800;
     scaled = y;
     rect.top = scaled * g_inv600;
-    scaled = y + h;
+    scaled = y + height;
     rect.bottom = scaled * g_inv600;
 
     if (id < 0)
@@ -158,8 +158,8 @@ int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float 
     return handle;
 }
 
-int __fastcall CreateSpinControl(dword *out, int initialValue, int low, int high, int id, float x, float y, float w,
-                                 float h, int flags)
+int __fastcall CreateSpinControl(dword *out, int initialValue, int low, int high, int id, float x, float y, float width,
+                                 float height, int flags)
 {
     RECT_F rect;
     float scaled;
@@ -169,11 +169,11 @@ int __fastcall CreateSpinControl(dword *out, int initialValue, int low, int high
 
     scaled = x;
     rect.left = scaled * g_inv800;
-    scaled = x + w;
+    scaled = x + width;
     rect.right = scaled * g_inv800;
     scaled = y;
     rect.top = scaled * g_inv600;
-    scaled = y + h;
+    scaled = y + height;
     rect.bottom = scaled * g_inv600;
 
     if (id < 0)
@@ -189,7 +189,7 @@ int __fastcall CreateSpinControl(dword *out, int initialValue, int low, int high
     return (int)*out;
 }
 
-int __fastcall CreateVMenuControl(dword *out, int id, float x, float y, float w, float h, int flags)
+int __fastcall CreateVMenuControl(dword *out, int id, float x, float y, float width, float height, int flags)
 {
     RECT_F rect;
     float scaled;
@@ -199,11 +199,11 @@ int __fastcall CreateVMenuControl(dword *out, int id, float x, float y, float w,
 
     scaled = x;
     rect.left = scaled * g_inv800;
-    scaled = x + w;
+    scaled = x + width;
     rect.right = scaled * g_inv800;
     scaled = y;
     rect.top = scaled * g_inv600;
-    scaled = y + h;
+    scaled = y + height;
     rect.bottom = scaled * g_inv600;
 
     if (id < 0)
@@ -217,7 +217,7 @@ int __fastcall CreateVMenuControl(dword *out, int id, float x, float y, float w,
     return (int)*out;
 }
 
-int __fastcall CreateHMenuControl(dword *out, int id, float x, float y, float w, float h, int flags)
+int __fastcall CreateHMenuControl(dword *out, int id, float x, float y, float width, float height, int flags)
 {
     RECT_F rect;
     float scaled;
@@ -227,11 +227,11 @@ int __fastcall CreateHMenuControl(dword *out, int id, float x, float y, float w,
 
     scaled = x;
     rect.left = scaled * g_inv800;
-    scaled = x + w;
+    scaled = x + width;
     rect.right = scaled * g_inv800;
     scaled = y;
     rect.top = scaled * g_inv600;
-    scaled = y + h;
+    scaled = y + height;
     rect.bottom = scaled * g_inv600;
 
     if (id < 0)
@@ -245,8 +245,8 @@ int __fastcall CreateHMenuControl(dword *out, int id, float x, float y, float w,
     return (int)*out;
 }
 
-int __fastcall CreateSliderControl(dword *out, int value, int low, int high, int id, float x, float y, float w, float h,
-                                   int flags)
+int __fastcall CreateSliderControl(dword *out, int value, int low, int high, int id, float x, float y, float width,
+                                   float height, int flags)
 {
     RECT_F rect;
     float scaled;
@@ -256,11 +256,11 @@ int __fastcall CreateSliderControl(dword *out, int value, int low, int high, int
 
     scaled = x;
     rect.left = scaled * g_inv800;
-    scaled = x + w;
+    scaled = x + width;
     rect.right = scaled * g_inv800;
     scaled = y;
     rect.top = scaled * g_inv600;
-    scaled = y + h;
+    scaled = y + height;
     rect.bottom = scaled * g_inv600;
 
     if (id < 0)
@@ -275,7 +275,8 @@ int __fastcall CreateSliderControl(dword *out, int value, int low, int high, int
     return (int)*out;
 }
 
-int __fastcall CreateListControl(dword *out, int id, float x, float y, float w, float h, const char *text, int rows)
+int __fastcall CreateListControl(dword *out, int id, float x, float y, float width, float height, const char *text,
+                                 int rows)
 {
     RECT_F rect;
     float scaled;
@@ -285,11 +286,11 @@ int __fastcall CreateListControl(dword *out, int id, float x, float y, float w, 
 
     scaled = x;
     rect.left = scaled * g_inv800;
-    scaled = x + w;
+    scaled = x + width;
     rect.right = scaled * g_inv800;
     scaled = y;
     rect.top = scaled * g_inv600;
-    scaled = y + h;
+    scaled = y + height;
     rect.bottom = scaled * g_inv600;
 
     if (id < 0)

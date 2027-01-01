@@ -993,3 +993,53 @@ rows equal baseline (93.72% / 93.72%), overall 4632/4632, 99.361729%; nsea
 `annotations_lint --strict` clean, pytest 177 passed, `git diff --check` clean,
 final scan `%TEMP%\opencode\style-audit-after-nsea.json` (nsea candidate 17,
 all documented above; total candidate 944).
+
+### 8.8. TOOLS_TACTIC (L-TOOLS_TACTIC)
+
+The L-TOOLS_TACTIC batch audited every TOOLS_TACTIC candidate from the fresh
+module scan (43 candidates: r6 42, r7 1). All 43 candidates were fixed and none
+remain (the scanner reports `TOOLS_TACTIC: candidate=0, likely_exempt=77`; no
+blanket suppression was added). Fixed categories: rule 6 42 (40 `w`/`h`
+factory-coordinate parameters in 10 declarations and definitions renamed to
+`width`/`height`; `TACTIC::Realize` parameters `a`/`b` renamed
+`DeltaTime`/`viewportCode`), rule 7 1 (`sector += 3` ->
+`sector += TACTIC_SECTOR_TRIANGLE_FACE_COUNT`).
+
+New TOOLS_TACTIC constant (decimal UPPER_SNAKE, `TOOLS_TACTIC.h:24`):
+`TACTIC_SECTOR_TRIANGLE_FACE_COUNT 3`, the three faces of a sector triangle.
+It is used by the `TACTIC::Realize` sector loop (`e_draw.cpp:237,241`) and the
+`TACTIC::Init` sector loops/indexing (`d_entity.cpp:41,45,47-72`), replacing
+the literal `3`; layout and immediates are unchanged.
+
+Rule 6/7 renames and codegen notes: `TOOLS_TACTIC.h:81` and `e_draw.cpp:175`
+declare/define `TACTIC::Realize(dword DeltaTime, long viewportCode)`, matching
+the base signature `Entity::Realize(dword DeltaTime, long viewportCode)` in
+`COMMON_H/entity.h:33`; the ten `Create*Control` factories
+(`TOOLS_TACTIC.h:203-214`; definitions
+`b_ui.cpp:15,43,74,102,133,161-162,192,220,248-249,278`) rename `w`/`h` to
+`width`/`height` (the conventional `x`/`y` coordinate parameters stay
+unchanged and are `likely_exempt` `conventional_coordinate_name`). All 41
+module rows remain equal to the baseline (`TACTIC::DrawShips` 90.66%,
+`TACTIC::Realize` 90.36%, 41/41 implemented); the reference sector loop
+`add esi, 0x60` (`ref/rea/ida/TOOLS_TACTIC/asm/100037A0.asm`) is preserved.
+
+No TOOLS_TACTIC candidate remains as a documented exception. The existing
+`likely_exempt` rows (`conventional_coordinate_name` x/y, `unk_*`/layout
+placeholders, local scratch arrays, cleanup goto/labels) are unchanged and
+covered by section 4. TOOLS_TACTIC headers (`TOOLS_TACTIC.h`,
+`TOOLS_TACTIC_strings.h`) are not included by any external module (verified
+across `sd1_source/`); only TOOLS_TACTIC sources were rebuilt and remeasured.
+No new original-engine bug was identified by these style-only changes, no
+source comments were added and scanner/tests were not changed. Verification:
+TOOLS_TACTIC accepted+analysis rebuilt with `pwsh 7`; `build_debug_vc6.py
+--target TOOLS_TACTIC --skip-build` parity `.text 0xb0f0` bytes on both sides;
+`update_html.py --include-exact TOOLS_TACTIC` regenerated `TOOLS_TACTIC.html`,
+`TOOLS_TACTIC_full.html`, `TOOLS_TACTIC.json`, `TOOLS_TACTIC_full.json` and
+`index.html`; all 210 canonical JSON reports match `baseline-style-audit`
+semantically (0 row/matching/diff differences ignoring timestamp/source; only
+the changed `TACTIC::Realize` residue source snippet updated, the other 208
+canonical JSON untouched); TOOLS_TACTIC 41/41, overall 4632/4632, 99.361729%;
+TOOLS_TACTIC `datacmp` 37 variables / 0 issues, `verexp` empty,
+`annotations_lint --strict` clean, pytest 177 passed, `git diff --check`
+clean, final scan `%TEMP%\opencode\style-audit-after-tools-tactic.json`
+(TOOLS_TACTIC candidate 0, likely_exempt 77; total candidate 901).

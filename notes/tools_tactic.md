@@ -226,3 +226,34 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 
 - Touched files: `e_draw.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+
+## Style-rule audit (TOOLS_TACTIC)
+
+- Tree state: HEAD `050e9e95` on `main`; unstaged changes in `sd1_source/TOOLS_TACTIC/TOOLS_TACTIC.h`, `b_ui.cpp`, `d_entity.cpp`, `e_draw.cpp`, `docs/style-rules-audit.md`, `notes/tools_tactic.md`; no index changes.
+- Scanner: `python tools\recon\style_rules_scan.py --module TOOLS_TACTIC --include-exempt --json %TEMP%\opencode\TOOLS_TACTIC-style-after.json` (fresh before: `%TEMP%\opencode\style-audit-before-tools-tactic.json`; after full: `%TEMP%\opencode\style-audit-after-tools-tactic.json`).
+- Summary: before candidate=43 (r6 42, r7 1), likely_exempt=77, approved_exception=0; after candidate=0, likely_exempt=77, approved_exception=0.
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---:|---|---|
+| 1 raw pointer | 0 | 0 | none | - |
+| 2 dummy/volatile | 0 | 0 | none | - |
+| 3 cast chains | 0 | 0 | none | - |
+| 4 asm/intrinsics | 0 | 0 | none | - |
+| 5 goto | 0 | 0 | none | - |
+| 6 names | 42 | 42 | fixed: 40 control-factory `w`/`h` -> `width`/`height`; `TACTIC::Realize` `a`/`b` -> `DeltaTime`/`viewportCode` | `TOOLS_TACTIC.h:81,203-214`, `b_ui.cpp:15,43,74,102,133,161-162,192,220,248-249,278`, `e_draw.cpp:175`, `COMMON_H/entity.h:33`; 0 row diffs |
+| 7 byte-walking | 1 | 1 | fixed: `sector += 3` -> `sector += TACTIC_SECTOR_TRIANGLE_FACE_COUNT` | `TOOLS_TACTIC.h:24`, `e_draw.cpp:237,241`, `d_entity.cpp:41,45,47-72`, `ref/rea/ida/TOOLS_TACTIC/asm/100037A0.asm`; 0 row diffs |
+| 8 magic/capacity | 0 | 0 | none | - |
+
+- Retained exceptions (with justification and AGENTS/notes/ref link): none; all 43 candidates fixed and no blanket suppression was added. Existing `likely_exempt` rows (`conventional_coordinate_name` x/y, `unk_*`/layout placeholders, local scratch arrays, cleanup goto/labels) are unchanged and covered by `docs/style-rules-audit.md` section 4.
+- New constants: `TACTIC_SECTOR_TRIANGLE_FACE_COUNT 3` (`TOOLS_TACTIC.h:24`, decimal UPPER_SNAKE).
+- Renames: `TACTIC::Realize(dword DeltaTime, long viewportCode)` (`TOOLS_TACTIC.h:81`, `e_draw.cpp:175`); ten `Create*Control` factory parameters `w`/`h` -> `width`/`height` (declarations `TOOLS_TACTIC.h:203-214`, definitions `b_ui.cpp:15,43,74,102,133,161-162,192,220,248-249,278`).
+- Original-engine bug references (docs/original-engine-bugs.md #...): none new.
+- GOG patches (docs/gog-binary-patches.md): none.
+- Cross-module checks (COMMON_H/extern vs definition/shared constants): `TOOLS_TACTIC.h` and `TOOLS_TACTIC_strings.h` are not included by any external module; no `COMMON_H` or shared-header changes.
+- Mandatory checks after edits:
+  - build.ps1 (pwsh 7): accepted + analysis OK; `.text 0xb0f0` bytes on both sides.
+  - build_debug_vc6.py --skip-build: parity OK.
+  - reccmp --nolib: Implemented 41/41 (100.00%), Accuracy 99.54%, Progress 99.54%; all 44 rows equal baseline (41 functions + 3 vtables; `TACTIC::DrawShips` 90.66%, `TACTIC::Realize` 90.36% tie-break residues unchanged); overall 4632/4632, 99.361729%.
+  - datacmp: 37 variables / 0 issues; verexp: empty; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL: C/C++ CRLF, docs/notes LF.
+  - update_html.py --include-exact TOOLS_TACTIC + index; all 210 canonical JSON reports match `baseline-style-audit` semantically (0 row/matching/diff differences ignoring timestamp/source; only the changed `TACTIC::Realize` residue source snippet updated, other 208 canonical JSON untouched).
+- Open questions/residues: none new; existing `TACTIC::DrawShips` 90.66% and `TACTIC::Realize` 90.36% tie-break residues unchanged.

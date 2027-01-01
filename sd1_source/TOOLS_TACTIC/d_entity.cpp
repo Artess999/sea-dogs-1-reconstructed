@@ -38,37 +38,38 @@ BOOL TACTIC::Init(void *api)
     radius = radius * 13.25f;
     radius = radius * 0.01f;
 
-    for (int sectorIndex = 0; sectorIndex < (int)(TACTIC_SECTOR_FACE_COUNT) / 3; ++sectorIndex)
+    for (int sectorIndex = 0; sectorIndex < (int)(TACTIC_SECTOR_FACE_COUNT) / TACTIC_SECTOR_TRIANGLE_FACE_COUNT;
+         ++sectorIndex)
     {
         float angle = (float)sectorIndex * 0.098174773f;
-        for (int vertexIndex = 0; vertexIndex < 3; ++vertexIndex)
+        for (int vertexIndex = 0; vertexIndex < TACTIC_SECTOR_TRIANGLE_FACE_COUNT; ++vertexIndex)
         {
-            m_sectors[sectorIndex * 3 + vertexIndex].color = 0x00FFFFFF;
-            m_sectors[sectorIndex * 3 + vertexIndex].back = 0xFF000000;
-            m_sectors[sectorIndex * 3 + vertexIndex].v = 0.5f;
-            m_sectors[sectorIndex * 3 + vertexIndex].u = 0.99999f;
+            m_sectors[sectorIndex * TACTIC_SECTOR_TRIANGLE_FACE_COUNT + vertexIndex].color = 0x00FFFFFF;
+            m_sectors[sectorIndex * TACTIC_SECTOR_TRIANGLE_FACE_COUNT + vertexIndex].back = 0xFF000000;
+            m_sectors[sectorIndex * TACTIC_SECTOR_TRIANGLE_FACE_COUNT + vertexIndex].v = 0.5f;
+            m_sectors[sectorIndex * TACTIC_SECTOR_TRIANGLE_FACE_COUNT + vertexIndex].u = 0.99999f;
         }
 
         double cosStart = cos(angle);
 
-        m_sectors[sectorIndex * 3 + 0].x = 0.0f;
-        m_sectors[sectorIndex * 3 + 0].y = 0.0f;
-        m_sectors[sectorIndex * 3 + 0].a = 0.0f;
-        m_sectors[sectorIndex * 3 + 0].b = 0.0f;
+        m_sectors[sectorIndex * TACTIC_SECTOR_TRIANGLE_FACE_COUNT + 0].x = 0.0f;
+        m_sectors[sectorIndex * TACTIC_SECTOR_TRIANGLE_FACE_COUNT + 0].y = 0.0f;
+        m_sectors[sectorIndex * TACTIC_SECTOR_TRIANGLE_FACE_COUNT + 0].a = 0.0f;
+        m_sectors[sectorIndex * TACTIC_SECTOR_TRIANGLE_FACE_COUNT + 0].b = 0.0f;
 
-        m_sectors[sectorIndex * 3 + 1].x = (float)(radius * cosStart);
+        m_sectors[sectorIndex * TACTIC_SECTOR_TRIANGLE_FACE_COUNT + 1].x = (float)(radius * cosStart);
         double sinStart = sin(angle);
-        m_sectors[sectorIndex * 3 + 1].y = (float)(radius * sinStart);
-        m_sectors[sectorIndex * 3 + 1].a = (float)(cosStart * 0.5);
-        m_sectors[sectorIndex * 3 + 1].b = (float)(sinStart * 0.5);
+        m_sectors[sectorIndex * TACTIC_SECTOR_TRIANGLE_FACE_COUNT + 1].y = (float)(radius * sinStart);
+        m_sectors[sectorIndex * TACTIC_SECTOR_TRIANGLE_FACE_COUNT + 1].a = (float)(cosStart * 0.5);
+        m_sectors[sectorIndex * TACTIC_SECTOR_TRIANGLE_FACE_COUNT + 1].b = (float)(sinStart * 0.5);
 
         angle += 0.098174773f;
         double cosEnd = cos(angle);
-        m_sectors[sectorIndex * 3 + 2].x = (float)(radius * cosEnd);
+        m_sectors[sectorIndex * TACTIC_SECTOR_TRIANGLE_FACE_COUNT + 2].x = (float)(radius * cosEnd);
         double sinEnd = sin(angle);
-        m_sectors[sectorIndex * 3 + 2].y = (float)(radius * sinEnd);
-        m_sectors[sectorIndex * 3 + 2].a = (float)(cosEnd * 0.5);
-        m_sectors[sectorIndex * 3 + 2].b = (float)(sinEnd * 0.5);
+        m_sectors[sectorIndex * TACTIC_SECTOR_TRIANGLE_FACE_COUNT + 2].y = (float)(radius * sinEnd);
+        m_sectors[sectorIndex * TACTIC_SECTOR_TRIANGLE_FACE_COUNT + 2].a = (float)(cosEnd * 0.5);
+        m_sectors[sectorIndex * TACTIC_SECTOR_TRIANGLE_FACE_COUNT + 2].b = (float)(sinEnd * 0.5);
     }
 
     m_selectedShipIndex = -1;

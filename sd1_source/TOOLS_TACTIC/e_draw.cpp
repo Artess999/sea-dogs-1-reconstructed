@@ -172,7 +172,7 @@ void TACTIC::DrawShips()
     }
 }
 
-long TACTIC::Realize(dword, long)
+long TACTIC::Realize(dword DeltaTime, long viewportCode)
 {
     dword savedState17;
     dword savedState1B;
@@ -234,10 +234,11 @@ long TACTIC::Realize(dword, long)
         }
         m_service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_CLAMP);
         TEXTURED_FACE *sector = m_sectors;
-        for (int drawIndex = 0; drawIndex < (int)(TACTIC_SECTOR_FACE_COUNT) / 3; ++drawIndex)
+        for (int drawIndex = 0; drawIndex < (int)(TACTIC_SECTOR_FACE_COUNT) / TACTIC_SECTOR_TRIANGLE_FACE_COUNT;
+             ++drawIndex)
         {
             m_service->DrawProjectedTriangles((dword)sector, m_mapTexture);
-            sector += 3;
+            sector += TACTIC_SECTOR_TRIANGLE_FACE_COUNT;
         }
         m_service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_WRAP);
     }
