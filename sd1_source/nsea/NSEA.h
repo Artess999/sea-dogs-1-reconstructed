@@ -15,6 +15,7 @@
 
 #define NSEA_LOD_GRID_LEVEL_COUNT 5
 #define NSEA_MATRIX_ELEMENT_COUNT 9
+#define NSEA_CORRECTION_VERTEX_STRIDE 2
 
 #define NSEA_GRID_PLANE_COUNT 5
 enum
@@ -110,9 +111,9 @@ struct NSEA_VERTEX
 
 struct NSEA_TRI
 {
-    dword a;
-    dword b;
-    dword c;
+    dword vertexA;
+    dword vertexB;
+    dword vertexC;
     long texture;
 };
 
@@ -175,7 +176,7 @@ public:
 
     void UpdateTransform(float x, float y, float z, float ax, float ay, float az, float invTan, float aspect,
                          float viewWidth, float viewHeight);
-    float CalcDistanceFactor(CVECTOR p);
+    float CalcDistanceFactor(CVECTOR point);
     void UpdateLodLevels(CVECTOR min, CVECTOR max);
     int TestPoint(CVECTOR point);
     int TestBox(CVECTOR min, CVECTOR max);
@@ -191,7 +192,7 @@ public:
     char NeighborTopRight(int x, int y, int level);
 
     void GeneratePatch(int x, int y, int level);
-    void FillPatchVertices(NSEA_VERTEX *verts, int x0, int z0, int cells, int lod);
+    void FillPatchVertices(NSEA_VERTEX *verts, int originX, int originZ, int cells, int lod);
     void AddRowCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int lod);
     void AddColumnCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int lod);
     void AddCornerVertex(NSEA_VERTEX *vert, int x, int z, int lod);

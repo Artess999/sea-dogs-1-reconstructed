@@ -916,3 +916,80 @@ Documented CORE exceptions (exact lines):
 |---|---|---|
 | Shared lookup/error join in `CORE_SCRIPT::LoadRecordByName`: `d_player.cpp:551,563,578` `goto check` and `:568` `check:` (`:554,558` `goto fail` and `:576` `fail:` are cleanup-exempt) | 5 | Reference `0x1000ecb0` shares the early `xor ebx,ebx; jmp check` fail tail at `0x1000eccd` for m_isOpen/header/CreateFile and keeps the inline ReadFile-fail tail; documented compiler block-layout tie-break with C2 CFG relayout/probe audit (`notes/core.md:1306-1355`). A clean structured `if/else` rewrite was retested in this batch and dropped the row 95.88% -> 86.73% (semantics preserved otherwise), so the reference-matching goto form is kept. |
 | Structural serialization dword cursor steps: `d_player.cpp:223,225,227,229,231,233,235,237,239,241,243` (`PLAYER::SaveRecord`) and `:261,263,265,267,269,271,273,275,277,279,281` (`PLAYER::LoadRecord`) `cursor += sizeof(member) / sizeof(dword);` | 8 | Byte-to-dword advances over typed field blocks copied against the fixed `PLAYER_SAVE` record layout (not array extents or capacity); reference `0x1000e570`/`0x1000e6a0` is instruction-identical to sibling `CHARACTER_EDITOR` `SerializeData`/`DeserializeData` (`notes/core.md:1389-1414`). Helper/typed-cursor rewrites regressed both rows (`notes/core.md:1846`; SaveRecord 1.0 -> 0.903226, LoadRecord 1.0 -> 0.783784), so these structural steps stay; per-member capacity constants would misstate the layout contract. |
+
+### 8.7. nsea (L-nsea)
+
+The L-nsea batch audited every nsea candidate from the fresh module scan
+(62 candidates: r1 4, r5 5, r6 39, r7 6, r8 8). 45 candidates were fixed and
+17 remain as explicitly documented exceptions below (scanner keeps them
+`candidate`; no blanket suppression was added). Fixed categories: rule 1 4
+(the four `sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *) - 1` rows were scanner
+false positives from `sizeof(NSEA_GRID_CELL *)` being read as a pointer cast;
+grouping the quotient as
+`(sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *)) - 1` removes the false cast
+match with identical code), rule 6 36 (all 31 numbered names and 5
+single-letter names), rule 7 5 (four pointer increments and `FFT2D` `++col`),
+rule 8 none. There were no rule 2/3/4 candidates.
+
+New nsea constant (decimal UPPER_SNAKE, `NSEA.h:18`):
+`NSEA_CORRECTION_VERTEX_STRIDE 2` for the every-second-vertex lattice step in
+`AddRowCorrection` (`b_nsea.cpp:1017,1044,1088`, replacing `vertex += 2`).
+Rule 6 fixes: `NSEA_TRI::a/b/c` -> `vertexA/vertexB/vertexC` (`NSEA.h:114-116`,
+layout/offsets unchanged); `CalcDistanceFactor(CVECTOR point)` synced with its
+definition (`NSEA.h:179`); `FillPatchVertices` parameters `originX/originZ`
+(`NSEA.h:195`, `b_nsea.cpp:806`); `BuildPatch` locals `originX/originZ`,
+`innerBandCount` (`b_nsea.cpp:1248-1249,1370`); `UpdateTransform`
+`originBlockSpan` (`b_nsea.cpp:185`); `UpdateLodLevels` `logTwo`
+(`b_nsea.cpp:352`); `ColorizeVertices` `normal` (`b_nsea.cpp:776`);
+`FillPatchVertices` interpolated grid locals
+`leftColumn/leftCell/leftHeight/leftHeightStep/leftNormalX/leftNormalXStep/leftNormalZ/rightColumn/rightCell/rightHeight/rightHeightStep/rightNormalX/rightNormalXStep/rightNormalZ/rightNormalZStep`
+(`b_nsea.cpp:881-934,953-955`) and edge locals
+`edgeCell/nextEdgeCell/edgeHeight/edgeHeightStep/edgeNormalX/edgeNormalXStep/edgeNormalZ/edgeNormalZStep`
+(`b_nsea.cpp:970-989`); `AddColumnCorrection` `rowCell/nextRowCell`
+(`b_nsea.cpp:1163-1170`); `c_noise.cpp` `radiusSquared` (`:73`),
+`oppositeCos`/`oppositeSin` (`:240-244`). Rule 7 fixes:
+`FillPatchVertices` row rewind `vertex += 1 - (cells + 1)` ->
+`vertex -= cells` (`b_nsea.cpp:961`); `FFT2D` `col += 1` -> `++col`
+(`c_noise.cpp:198`).
+
+Rule/codegen notes: all 73 nsea report rows stay equal to the baseline
+(69/69 implemented, 93.72% / 93.72%; overall 4632/4632, 99.361729%). A clean
+structured `bool subdivide` rewrite of `GeneratePatch` retested in this batch
+dropped that row 100.00% -> 97.43% and module accuracy 93.72% -> 93.69%; the
+reference-matching shared `goto subdivide` form is kept. The structural
+`gridBase`/`gridLevel` pointer walks preserve the reference codegen; direct
+`m_lods[layer].m_grids[level]` and `NSEA_LOD *` rewrites previously regressed
+all four rows (FillPatchVertices 0.310766 -> 0.310268/0.291759,
+AddRowCorrection 0.637037 -> 0.545906/0.579208, AddColumnCorrection 0.749403
+-> 0.464455/0.472554, AddCornerVertex 1.0 -> 0.507614/0.505155;
+`notes/nsea.md` H4/P3). `b_nsea.cpp:1439` `cells + rowLen * 2` is a
+triangle-band vertex index, not a byte/pointer stride; the scanner misreads
+`(cells + 1) * cells` (`b_nsea.cpp:1742`) as a pointer declaration, so it is
+documented as a false positive.
+
+Documented nsea exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Conventional matrix field: `NSEA.h:44` `NSEA_MAT3::m[NSEA_MATRIX_ELEMENT_COUNT]` | 6 | 3x3 matrix storage named `m` (9 floats), same class as `GAME_MATRIX::m[16]`/`ENGINE_MATRIX4::m` in §8.1/§8.3; layout/indexing fixed by `Mat3MulVec`/`Mat3MulMat`/`Mat3Scale` (`notes/nsea.md:41-44`). |
+| Conventional UV fields: `NSEA.h:106-107` `NSEA_VERTEX::u/v` | 6 | D3D vertex texture coordinates in the fixed 0x28-byte `NSEA_VERTEX` layout (`CVECTOR pos`/`normal`, `u`, `v`, `diffuse`, `specular`) used by `ColorizeVertices`/`BuildPatch`; same convention as `TEXTURED_FACE`/`ENGINE_TL_VERTEX::u/v` in §8.1/§8.3 (`notes/nsea.md:43-45,80-97`). |
+| Shared subdivide goto/label in `GeneratePatch`: `b_nsea.cpp:644,656,668,680` `goto subdivide` and `:739` `subdivide:` | 5 | Reference `0x10002f40` (`ref/rea/ida/nsea/asm/10002F40.asm`) shares the subdivide block from the four `0xff` neighbour checks and matches exactly at 100.00%; a clean structured `bool subdivide` rewrite retested in this batch dropped the row 100.00% -> 97.43% and module accuracy 93.72% -> 93.69% (`notes/nsea.md:79-85` and style audit section). Reference-matching jump structure kept. |
+| Structural `NSEA_LOD` grid pointer walk: `b_nsea.cpp:1002,1003,1106,1108,1194,1196,1239,1241` `gridBase += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *);` and `gridLevel += (sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *)) - 1;` | 8 | Typed `NSEA_GRID_CELL **` walk over `m_lods[].m_grids[]` in `FillPatchVertices`, `AddRowCorrection`, `AddColumnCorrection` and `AddCornerVertex`; the structural stride equals adjacent `NSEA_LOD::m_grids` row offsets and is not an array extent/capacity. Direct indexing and `NSEA_LOD *` rewrites regressed all four rows (`notes/nsea.md:239-259`, H4/P3 evidence). The rule-1 false positive on the `sizeof(type *)` cast match is removed by the quotient parentheses. |
+| Numeric-stride false positive: `b_nsea.cpp:1439` `int innerVertex = cells + rowLen * 2;` | 7 | Triangle-band vertex index `cells + 2*rowLen`; the scanner treats multiplication `(cells + 1) * cells` at `b_nsea.cpp:1742` as a pointer declaration and then flags `cells + rowLen * 2` as a numeric stride. There is no byte-walking or pointer stride; `BuildPatch` reference body (`ref/rea/ida/nsea/asm/10004220.asm`) and its residue are preserved (`notes/nsea.md:86-104`). |
+
+`NSEA.h` is not included by any external module (verified across
+`sd1_source/`); only nsea sources were rebuilt and remeasured. No new
+original-engine bug was identified by these style-only changes (existing nsea
+entries preserved), no source comments were added and scanner/tests were not
+changed. Verification: nsea accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target nsea --skip-build` parity `.text 0x8c82` bytes on
+both sides; `update_html.py --include-exact nsea` regenerated `nsea.html`,
+`nsea_full.html`, `nsea.json`, `nsea_full.json` and `index.html`; all 210
+canonical JSON reports match `baseline-style-audit` semantically (0
+row/matching/diff differences ignoring timestamp/source; only nsea reports
+changed, other 208 canonical JSON untouched); nsea 69/69 implemented, all 73
+rows equal baseline (93.72% / 93.72%), overall 4632/4632, 99.361729%; nsea
+`datacmp` 5 variables / 0 issues, `verexp` empty, `reccmp-vtable` 4/100%,
+`annotations_lint --strict` clean, pytest 177 passed, `git diff --check` clean,
+final scan `%TEMP%\opencode\style-audit-after-nsea.json` (nsea candidate 17,
+all documented above; total candidate 944).

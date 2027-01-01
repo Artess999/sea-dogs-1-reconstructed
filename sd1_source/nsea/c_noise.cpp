@@ -70,12 +70,13 @@ void NSEA_LOD::GenerateSpectrum(float angleCount, float amplitudeScale, float wi
                 jc -= m_size;
             double x = (float)ic * m_angleStep;
             double y = (float)jc * m_angleStep;
-            float r2 = x * x + y * y;
+            float radiusSquared = x * x + y * y;
             float dot = y * dir.z;
             dot += dir.x * x;
-            float cosSq = dot * dot / r2;
-            float expFactor = (float)exp(-1.0f / ((windScale * windScale) * r2));
-            float amplitude = (float)sqrt(amplitudeScale * 0.5 * cosSq * cosSq * cosSq * expFactor / (r2 * r2));
+            float cosSq = dot * dot / radiusSquared;
+            float expFactor = (float)exp(-1.0f / ((windScale * windScale) * radiusSquared));
+            float amplitude =
+                (float)sqrt(amplitudeScale * 0.5 * cosSq * cosSq * cosSq * expFactor / (radiusSquared * radiusSquared));
             float specIm = NormalRandom() * amplitude;
             float specRe = NormalRandom() * amplitude;
             NSEA_COMPLEX *spectrum = &m_spectrum[j * m_size + i];
@@ -195,7 +196,7 @@ void __fastcall FFT2D(int sampleCount, NSEA_GRID_CELL *grid)
     for (int x = 0; x < sampleCount; ++x)
     {
         FFT1D(sampleCount, col, sampleCount);
-        col += 1;
+        ++col;
     }
 }
 
@@ -237,11 +238,11 @@ void NSEA_LOD::Update(float time)
                         negC += size;
                     if (negR < 0)
                         negR += size;
-                    float c2 = (float)cos(-phase);
-                    float s2 = (float)sin(-phase);
+                    float oppositeCos = (float)cos(-phase);
+                    float oppositeSin = (float)sin(-phase);
                     NSEA_COMPLEX *opp = &m_spectrum[negC + negR * size];
-                    float tRe = opp->m_re * c2 - (-opp->m_im) * s2;
-                    float tIm = (-opp->m_im) * c2 + s2 * opp->m_re;
+                    float tRe = opp->m_re * oppositeCos - (-opp->m_im) * oppositeSin;
+                    float tIm = (-opp->m_im) * oppositeCos + oppositeSin * opp->m_re;
                     cell->m_height.m_re = tRe + cell->m_height.m_re;
                     cell->m_height.m_im = tIm + cell->m_height.m_im;
                     cell->m_normal.m_im = kx * cell->m_height.m_re + -ky * cell->m_height.m_im;

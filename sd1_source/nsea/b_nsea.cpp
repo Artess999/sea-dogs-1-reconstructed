@@ -182,15 +182,15 @@ long NSEA::Realize(dword, long)
 void NSEA::UpdateTransform(float x, float y, float z, float ax, float ay, float az, float invTan, float aspect,
                            float viewWidth, float viewHeight)
 {
-    float cell256 = m_cellScale * 256.0f;
+    float originBlockSpan = m_cellScale * 256.0f;
     CVECTOR &cam = m_cam;
     cam.x = x;
     cam.y = y;
     cam.z = z;
     int baseOff = m_gridSize / 512;
-    m_origin.x = (float)((int)(m_cam.x / cell256) - baseOff) * cell256;
+    m_origin.x = (float)((int)(m_cam.x / originBlockSpan) - baseOff) * originBlockSpan;
     m_origin.y = 0.2f;
-    m_origin.z = (float)((int)(m_cam.z / cell256) - baseOff) * cell256;
+    m_origin.z = (float)((int)(m_cam.z / originBlockSpan) - baseOff) * originBlockSpan;
 
     CVECTOR vec;
     vec.x = 0.5f / invTan;
@@ -349,12 +349,12 @@ void NSEA::UpdateLodLevels(CVECTOR min, CVECTOR max)
     {
         minFactor = factor;
     }
-    double ln2 = log(2.0);
-    int maxLevel = (int)(log(maxFactor * 100.0f) * 0.5 / ln2);
+    double logTwo = log(2.0);
+    int maxLevel = (int)(log(maxFactor * 100.0f) * 0.5 / logTwo);
     m_lodMax = maxLevel;
     if (maxLevel < 0)
         m_lodMax = 0;
-    int minLevel = (int)(log(minFactor * 100.0f) * 0.5 / ln2);
+    int minLevel = (int)(log(minFactor * 100.0f) * 0.5 / logTwo);
     m_lodMin = minLevel;
     if (minLevel < 0)
         m_lodMin = 0;
@@ -773,10 +773,10 @@ void NSEA::ColorizeVertices()
         CVECTOR vdir = MakeVec(vertex->pos.x - m_cam.x, vertex->pos.y - m_cam.y, vertex->pos.z - m_cam.z);
         float dist = (float)sqrt(~vdir);
         vdir = vdir / dist;
-        CVECTOR n(vertex->normal.x, vertex->normal.y, vertex->normal.z);
-        float nlen = (float)sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
+        CVECTOR normal(vertex->normal.x, vertex->normal.y, vertex->normal.z);
+        float nlen = (float)sqrt(normal.x * normal.x + normal.y * normal.y + normal.z * normal.z);
         CVECTOR divTmp;
-        CVECTOR nn = *Vec3Div(&divTmp, &n, nlen);
+        CVECTOR nn = *Vec3Div(&divTmp, &normal, nlen);
         float nd = -(nn | vdir);
         CVECTOR refl = nn * (nd + nd) + vdir;
         float refractedCos = (float)sqrt((nd * nd - 1.0f) * 0.5625f + 1.0f);
@@ -803,15 +803,15 @@ void NSEA::ColorizeVertices()
     }
 }
 
-void NSEA::FillPatchVertices(NSEA_VERTEX *verts, int x0, int z0, int cells, int lod)
+void NSEA::FillPatchVertices(NSEA_VERTEX *verts, int originX, int originZ, int cells, int lod)
 {
     float step = (float)(1 << lod) * m_cellScale;
-    float z = (float)z0 * step + m_origin.z;
+    float z = (float)originZ * step + m_origin.z;
     if (cells >= 0)
     {
         NSEA_VERTEX *vertex = verts;
         int rows = cells + 1;
-        float startX = (float)x0 * step + m_origin.x;
+        float startX = (float)originX * step + m_origin.x;
         int rowCount = rows;
         do
         {
@@ -845,14 +845,14 @@ void NSEA::FillPatchVertices(NSEA_VERTEX *verts, int x0, int z0, int cells, int 
             {
                 int dim = m_baseGrid >> level;
                 NSEA_GRID_CELL *grid = *gridLevel;
-                int endZ = z0 + cells;
-                if (z0 <= endZ)
+                int endZ = originZ + cells;
+                if (originZ <= endZ)
                 {
-                    int endX = x0 + cells;
-                    int row = z0;
+                    int endX = originX + cells;
+                    int row = originZ;
                     do
                     {
-                        int col = x0;
+                        int col = originX;
                         do
                         {
                             NSEA_GRID_CELL *cell = &grid[(row & (dim - 1)) * dim + (col & (dim - 1))];
@@ -873,14 +873,14 @@ void NSEA::FillPatchVertices(NSEA_VERTEX *verts, int x0, int z0, int cells, int 
                 int cellCount = cells >> shift;
                 int dim = m_baseGrid;
                 NSEA_GRID_CELL *grid = *gridBase;
-                int startX = x0 >> shift;
-                int startZ = z0 >> shift;
+                int startX = originX >> shift;
+                int startZ = originZ >> shift;
                 int endZ = startZ + cellCount;
                 int endX = startX + cellCount;
                 float inv = 1.0f / (float)factor;
-                float heightStep;
-                float normalXStep;
-                float normalZStep;
+                float rightHeightStep;
+                float rightNormalXStep;
+                float rightNormalZStep;
                 int row = startZ;
                 if (startZ < endZ)
                 {
@@ -893,45 +893,45 @@ void NSEA::FillPatchVertices(NSEA_VERTEX *verts, int x0, int z0, int cells, int 
                         {
                             do
                             {
-                                int c0 = col & (dim - 1);
-                                NSEA_GRID_CELL *n00 = &grid[rowBase + c0];
-                                float h0 = n00->m_height.m_re;
-                                float dh0 = (grid[nextBase + c0].m_height.m_re - h0) * inv;
-                                float nx0 = n00->m_normal.m_re;
-                                float dnx0 = (grid[nextBase + c0].m_normal.m_re - nx0) * inv;
-                                float nz0 = n00->m_normal.m_im;
+                                int leftColumn = col & (dim - 1);
+                                NSEA_GRID_CELL *leftCell = &grid[rowBase + leftColumn];
+                                float leftHeight = leftCell->m_height.m_re;
+                                float leftHeightStep = (grid[nextBase + leftColumn].m_height.m_re - leftHeight) * inv;
+                                float leftNormalX = leftCell->m_normal.m_re;
+                                float leftNormalXStep = (grid[nextBase + leftColumn].m_normal.m_re - leftNormalX) * inv;
+                                float leftNormalZ = leftCell->m_normal.m_im;
                                 ++col;
-                                int c1 = col & (dim - 1);
-                                NSEA_GRID_CELL *n01 = &grid[rowBase + c1];
-                                float h1 = n01->m_height.m_re;
-                                heightStep = (grid[nextBase + c1].m_height.m_re - h1) * inv;
-                                float nx1 = n01->m_normal.m_re;
-                                normalXStep = (grid[nextBase + c1].m_normal.m_re - nx1) * inv;
-                                float nz1 = n01->m_normal.m_im;
-                                normalZStep = (grid[nextBase + c1].m_normal.m_im - nz1) * inv;
+                                int rightColumn = col & (dim - 1);
+                                NSEA_GRID_CELL *rightCell = &grid[rowBase + rightColumn];
+                                float rightHeight = rightCell->m_height.m_re;
+                                rightHeightStep = (grid[nextBase + rightColumn].m_height.m_re - rightHeight) * inv;
+                                float rightNormalX = rightCell->m_normal.m_re;
+                                rightNormalXStep = (grid[nextBase + rightColumn].m_normal.m_re - rightNormalX) * inv;
+                                float rightNormalZ = rightCell->m_normal.m_im;
+                                rightNormalZStep = (grid[nextBase + rightColumn].m_normal.m_im - rightNormalZ) * inv;
                                 if (factor > 0)
                                 {
                                     for (int rr = 0; rr < factor; ++rr)
                                     {
-                                        float hc = h0;
-                                        float nxc = nx0;
-                                        float nzc = nz0;
+                                        float hc = leftHeight;
+                                        float nxc = leftNormalX;
+                                        float nzc = leftNormalZ;
                                         for (int cc = 0; cc < factor; ++cc)
                                         {
                                             vertex->pos.y += hc;
                                             vertex->normal.x += nxc;
                                             vertex->normal.z += nzc;
                                             ++vertex;
-                                            hc = (h1 - h0) * inv + hc;
-                                            nxc = (nx1 - nx0) * inv + nxc;
-                                            nzc = nzc + (nz1 - nz0) * inv;
+                                            hc = (rightHeight - leftHeight) * inv + hc;
+                                            nxc = (rightNormalX - leftNormalX) * inv + nxc;
+                                            nzc = nzc + (rightNormalZ - leftNormalZ) * inv;
                                         }
-                                        h0 += dh0;
-                                        h1 += heightStep;
-                                        nx0 += dnx0;
-                                        nx1 += normalXStep;
-                                        nz0 += dnx0;
-                                        nz1 += normalZStep;
+                                        leftHeight += leftHeightStep;
+                                        rightHeight += rightHeightStep;
+                                        leftNormalX += leftNormalXStep;
+                                        rightNormalX += rightNormalXStep;
+                                        leftNormalZ += leftNormalXStep;
+                                        rightNormalZ += rightNormalZStep;
                                         vertex += (cells + 1) - factor;
                                     }
                                 }
@@ -950,15 +950,15 @@ void NSEA::FillPatchVertices(NSEA_VERTEX *verts, int x0, int z0, int cells, int 
                                     vertex->pos.y += height;
                                     vertex->normal.x += nx;
                                     vertex->normal.z += nz;
-                                    height += heightStep;
-                                    nx += normalXStep;
-                                    nz += normalZStep;
+                                    height += rightHeightStep;
+                                    nx += rightNormalXStep;
+                                    nz += rightNormalZStep;
                                     vertex += cells + 1;
                                 }
                             }
                         }
                         ++row;
-                        vertex += 1 - (cells + 1);
+                        vertex -= cells;
                     } while (row < endZ);
                 }
                 int col = startX;
@@ -967,26 +967,26 @@ void NSEA::FillPatchVertices(NSEA_VERTEX *verts, int x0, int z0, int cells, int 
                     int rowBase = (row & (dim - 1)) * dim;
                     do
                     {
-                        NSEA_GRID_CELL *n0 = &grid[rowBase + (col & (dim - 1))];
+                        NSEA_GRID_CELL *edgeCell = &grid[rowBase + (col & (dim - 1))];
                         ++col;
-                        NSEA_GRID_CELL *n1 = &grid[rowBase + (col & (dim - 1))];
-                        float h0 = n0->m_height.m_re;
-                        float dh = (n1->m_height.m_re - h0) * inv;
-                        float nx0 = n0->m_normal.m_re;
-                        float dnx = (n1->m_normal.m_re - nx0) * inv;
-                        float nz0 = n0->m_normal.m_im;
-                        float dnz = (n1->m_normal.m_im - nz0) * inv;
+                        NSEA_GRID_CELL *nextEdgeCell = &grid[rowBase + (col & (dim - 1))];
+                        float edgeHeight = edgeCell->m_height.m_re;
+                        float edgeHeightStep = (nextEdgeCell->m_height.m_re - edgeHeight) * inv;
+                        float edgeNormalX = edgeCell->m_normal.m_re;
+                        float edgeNormalXStep = (nextEdgeCell->m_normal.m_re - edgeNormalX) * inv;
+                        float edgeNormalZ = edgeCell->m_normal.m_im;
+                        float edgeNormalZStep = (nextEdgeCell->m_normal.m_im - edgeNormalZ) * inv;
                         if (factor > 0)
                         {
                             for (int rr = 0; rr < factor; ++rr)
                             {
-                                vertex->pos.y += h0;
-                                vertex->normal.x += nx0;
-                                vertex->normal.z += nz0;
+                                vertex->pos.y += edgeHeight;
+                                vertex->normal.x += edgeNormalX;
+                                vertex->normal.z += edgeNormalZ;
                                 ++vertex;
-                                h0 += dh;
-                                nx0 += dnx;
-                                nz0 += dnz;
+                                edgeHeight += edgeHeightStep;
+                                edgeNormalX += edgeNormalXStep;
+                                edgeNormalZ += edgeNormalZStep;
                             }
                         }
                     } while (col < endX);
@@ -1000,7 +1000,7 @@ void NSEA::FillPatchVertices(NSEA_VERTEX *verts, int x0, int z0, int cells, int 
         ++layer;
         --level;
         gridBase += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *);
-        gridLevel += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *) - 1;
+        gridLevel += (sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *)) - 1;
     } while (layer < NSEA_LOD_COUNT);
 }
 
@@ -1014,7 +1014,7 @@ void NSEA::AddRowCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int lod
             vertex->pos.y = m_origin.y;
             vertex->normal.z = 0.0f;
             vertex->normal.x = 0.0f;
-            vertex += 2;
+            vertex += NSEA_CORRECTION_VERTEX_STRIDE;
         }
     }
     int level = lod;
@@ -1041,7 +1041,7 @@ void NSEA::AddRowCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int lod
                         vertex->pos.y += grid[(col & mask) + (z & mask) * dim].m_height.m_re;
                         vertex->normal.x += grid[(col & mask) + (z & mask) * dim].m_normal.m_re;
                         vertex->normal.z += grid[(col & mask) + (z & mask) * dim].m_normal.m_im;
-                        vertex += 2;
+                        vertex += NSEA_CORRECTION_VERTEX_STRIDE;
                         ++col;
                     }
                 }
@@ -1085,7 +1085,7 @@ void NSEA::AddRowCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int lod
                                 vertex->pos.y += height;
                                 vertex->normal.x += nx;
                                 vertex->normal.z += nz;
-                                vertex += 2;
+                                vertex += NSEA_CORRECTION_VERTEX_STRIDE;
                                 height += dh;
                                 nx += dnx;
                                 nz += dnz;
@@ -1103,7 +1103,7 @@ void NSEA::AddRowCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int lod
             }
         }
         ++layer;
-        gridLevel += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *) - 1;
+        gridLevel += (sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *)) - 1;
         --level;
         gridBase += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *);
     } while (layer < NSEA_LOD_COUNT);
@@ -1160,28 +1160,28 @@ void NSEA::AddColumnCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int 
                 float inv = 1.0f / (float)factor;
                 while (row < endZ)
                 {
-                        NSEA_GRID_CELL *n0 = &grid[(row & mask) * dim + (startX & mask)];
-                        NSEA_GRID_CELL *n1 = &grid[((row + 1) & mask) * dim + (startX & mask)];
-                        float height = n0->m_height.m_re;
-                        float dh = (n1->m_height.m_re - height) * inv;
-                        float nx = n0->m_normal.m_re;
-                        float dnx = (n1->m_normal.m_re - nx) * inv;
-                        float nz = n0->m_normal.m_im;
-                        float dnz = (n1->m_normal.m_im - nz) * inv;
-                        if (factor > 0)
+                    NSEA_GRID_CELL *rowCell = &grid[(row & mask) * dim + (startX & mask)];
+                    NSEA_GRID_CELL *nextRowCell = &grid[((row + 1) & mask) * dim + (startX & mask)];
+                    float height = rowCell->m_height.m_re;
+                    float dh = (nextRowCell->m_height.m_re - height) * inv;
+                    float nx = rowCell->m_normal.m_re;
+                    float dnx = (nextRowCell->m_normal.m_re - nx) * inv;
+                    float nz = rowCell->m_normal.m_im;
+                    float dnz = (nextRowCell->m_normal.m_im - nz) * inv;
+                    if (factor > 0)
+                    {
+                        int k = factor;
+                        do
                         {
-                            int k = factor;
-                            do
-                            {
-                                vertex->pos.y += height;
-                                vertex->normal.x += nx;
-                                vertex->normal.z += nz;
-                                vertex += stride;
-                                height += dh;
-                                nx += dnx;
-                                nz += dnz;
-                            } while (--k);
-                        }
+                            vertex->pos.y += height;
+                            vertex->normal.x += nx;
+                            vertex->normal.z += nz;
+                            vertex += stride;
+                            height += dh;
+                            nx += dnx;
+                            nz += dnz;
+                        } while (--k);
+                    }
                         ++row;
                 }
                 NSEA_GRID_CELL *end = &grid[(row & mask) * dim + (startX & mask)];
@@ -1191,7 +1191,7 @@ void NSEA::AddColumnCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int 
             }
         }
         ++layer;
-        gridLevel += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *) - 1;
+        gridLevel += (sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *)) - 1;
         --level;
         gridBase += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *);
     } while (layer < NSEA_LOD_COUNT);
@@ -1236,7 +1236,7 @@ void NSEA::AddCornerVertex(NSEA_VERTEX *vert, int x, int z, int lod)
             }
         }
         ++layer;
-        gridLevel += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *) - 1;
+        gridLevel += (sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *)) - 1;
         --level;
         gridBase += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *);
     } while (layer < NSEA_LOD_COUNT);
@@ -1245,36 +1245,38 @@ void NSEA::AddCornerVertex(NSEA_VERTEX *vert, int x, int z, int lod)
 void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
 {
     int cells = size >> lod;
-    int x0 = x >> lod;
-    int z0 = y >> lod;
+    int originX = x >> lod;
+    int originZ = y >> lod;
     int rowLen = cells + 1;
 
-    FillPatchVertices(m_mesh.m_vertices, x0, z0, cells, lod);
+    FillPatchVertices(m_mesh.m_vertices, originX, originZ, cells, lod);
     if (flags & 0x200)
-        AddRowCorrection(m_mesh.m_vertices, x0 >> 1, z0 >> 1, cells >> 1, lod + 1);
+        AddRowCorrection(m_mesh.m_vertices, originX >> 1, originZ >> 1, cells >> 1, lod + 1);
     if (flags & 0x400)
-        AddColumnCorrection(m_mesh.m_vertices, x0 >> 1, z0 >> 1, cells >> 1, lod + 1);
+        AddColumnCorrection(m_mesh.m_vertices, originX >> 1, originZ >> 1, cells >> 1, lod + 1);
     if (flags & 0x100)
-        AddRowCorrection(m_mesh.m_vertices + cells * rowLen, x0 >> 1, (z0 + cells) >> 1, cells >> 1, lod + 1);
+        AddRowCorrection(m_mesh.m_vertices + cells * rowLen, originX >> 1, (originZ + cells) >> 1, cells >> 1, lod + 1);
     if (flags & 0x800)
-        AddColumnCorrection(m_mesh.m_vertices + rowLen - 1, (x0 + cells) >> 1, z0 >> 1, cells >> 1, lod + 1);
+        AddColumnCorrection(m_mesh.m_vertices + rowLen - 1, (originX + cells) >> 1, originZ >> 1, cells >> 1, lod + 1);
 
     if (flags & 2)
-        AddCornerVertex(m_mesh.m_vertices, x0 >> 2, z0 >> 2, lod + 2);
+        AddCornerVertex(m_mesh.m_vertices, originX >> 2, originZ >> 2, lod + 2);
     else if (flags & 0x20)
-        AddCornerVertex(m_mesh.m_vertices, x0 >> 1, z0 >> 1, lod + 1);
+        AddCornerVertex(m_mesh.m_vertices, originX >> 1, originZ >> 1, lod + 1);
     if (flags & 8)
-        AddCornerVertex(m_mesh.m_vertices + rowLen - 1, (x0 + cells) >> 2, z0 >> 2, lod + 2);
+        AddCornerVertex(m_mesh.m_vertices + rowLen - 1, (originX + cells) >> 2, originZ >> 2, lod + 2);
     else if (flags & 0x80)
-        AddCornerVertex(m_mesh.m_vertices + rowLen - 1, (x0 + cells) >> 1, z0 >> 1, lod + 1);
+        AddCornerVertex(m_mesh.m_vertices + rowLen - 1, (originX + cells) >> 1, originZ >> 1, lod + 1);
     if (flags & 1)
-        AddCornerVertex(m_mesh.m_vertices + cells * rowLen, x0 >> 2, (z0 + cells) >> 2, lod + 2);
+        AddCornerVertex(m_mesh.m_vertices + cells * rowLen, originX >> 2, (originZ + cells) >> 2, lod + 2);
     else if (flags & 0x10)
-        AddCornerVertex(m_mesh.m_vertices + cells * rowLen, x0 >> 1, (z0 + cells) >> 1, lod + 1);
+        AddCornerVertex(m_mesh.m_vertices + cells * rowLen, originX >> 1, (originZ + cells) >> 1, lod + 1);
     if (flags & 4)
-        AddCornerVertex(m_mesh.m_vertices + rowLen * rowLen - 1, (x0 + cells) >> 2, (z0 + cells) >> 2, lod + 2);
+        AddCornerVertex(m_mesh.m_vertices + rowLen * rowLen - 1, (originX + cells) >> 2, (originZ + cells) >> 2,
+                        lod + 2);
     else if (flags & 0x40)
-        AddCornerVertex(m_mesh.m_vertices + rowLen * rowLen - 1, (x0 + cells) >> 1, (z0 + cells) >> 1, lod + 1);
+        AddCornerVertex(m_mesh.m_vertices + rowLen * rowLen - 1, (originX + cells) >> 1, (originZ + cells) >> 1,
+                        lod + 1);
 
     NSEA_TRI *triangle = m_mesh.m_triangles;
 
@@ -1287,32 +1289,32 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             int column = 1;
             do
             {
-                if (((column + x0) ^ (row + z0)) & 1)
+                if (((column + originX) ^ (row + originZ)) & 1)
                 {
                     int topRight = column + 1 + base;
-                    triangle->b = column + base;
+                    triangle->vertexB = column + base;
                     int bottomLeft = base + rowLen + column;
-                    triangle->a = topRight;
-                    triangle->c = bottomLeft;
+                    triangle->vertexA = topRight;
+                    triangle->vertexC = bottomLeft;
                     triangle->texture = m_material;
                     ++triangle;
-                    triangle->a = bottomLeft;
-                    triangle->b = base + rowLen + 1 + column;
-                    triangle->c = topRight;
+                    triangle->vertexA = bottomLeft;
+                    triangle->vertexB = base + rowLen + 1 + column;
+                    triangle->vertexC = topRight;
                     triangle->texture = m_material;
                     ++triangle;
                 }
                 else
                 {
                     int nextRowBase = base + rowLen;
-                    triangle->a = column + base;
-                    triangle->b = column + 1 + base;
-                    triangle->c = nextRowBase + 1 + column;
+                    triangle->vertexA = column + base;
+                    triangle->vertexB = column + 1 + base;
+                    triangle->vertexC = nextRowBase + 1 + column;
                     triangle->texture = m_material;
                     ++triangle;
-                    triangle->a = nextRowBase + 1 + column;
-                    triangle->b = nextRowBase + column;
-                    triangle->c = column + base;
+                    triangle->vertexA = nextRowBase + 1 + column;
+                    triangle->vertexB = nextRowBase + column;
+                    triangle->vertexC = column + base;
                     triangle->texture = m_material;
                     ++triangle;
                 }
@@ -1336,14 +1338,14 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             {
                 innerOdd += 2;
                 int topEven = (1 - rowLen) + innerOdd;
-                triangle->a = innerOdd;
-                triangle->c = topOdd;
-                triangle->b = topEven - 2;
+                triangle->vertexA = innerOdd;
+                triangle->vertexC = topOdd;
+                triangle->vertexB = topEven - 2;
                 triangle->texture = m_material;
                 ++triangle;
-                triangle->b = topEven;
-                triangle->a = topOdd;
-                triangle->c = innerOdd;
+                triangle->vertexB = topEven;
+                triangle->vertexA = topOdd;
+                triangle->vertexC = innerOdd;
                 triangle->texture = m_material;
                 ++triangle;
                 topOdd += 2;
@@ -1357,9 +1359,9 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
         int cnt = half;
         do
         {
-            triangle->c = topEven;
-            triangle->a = cells + topEven;
-            triangle->b = topEven - 2;
+            triangle->vertexC = topEven;
+            triangle->vertexA = cells + topEven;
+            triangle->vertexB = topEven - 2;
             triangle->texture = m_material;
             ++triangle;
             topEven += 2;
@@ -1367,24 +1369,24 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
         } while (cnt);
     }
 
-    int hm1 = half - 1;
+    int innerBandCount = half - 1;
 
-    if (hm1 > 0)
+    if (innerBandCount > 0)
     {
         int topEven = 2;
         int innerEven = cells + 3;
-        int cnt = hm1;
+        int cnt = innerBandCount;
         do
         {
-            triangle->a = innerEven;
-            triangle->b = innerEven - 1;
-            triangle->c = topEven;
+            triangle->vertexA = innerEven;
+            triangle->vertexB = innerEven - 1;
+            triangle->vertexC = topEven;
             triangle->texture = m_material;
             ++triangle;
-            triangle->b = innerEven + 1;
+            triangle->vertexB = innerEven + 1;
             triangle->texture = m_material;
-            triangle->a = topEven;
-            triangle->c = innerEven;
+            triangle->vertexA = topEven;
+            triangle->vertexC = innerEven;
             ++triangle;
             topEven += 2;
             innerEven += 2;
@@ -1402,15 +1404,15 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             int neighborVertex = stepRows - 2;
             do
             {
-                triangle->a = neighborVertex;
-                triangle->c = sideEdgeVertex;
-                triangle->b = sideEdgeVertex - rowLen;
+                triangle->vertexA = neighborVertex;
+                triangle->vertexC = sideEdgeVertex;
+                triangle->vertexB = sideEdgeVertex - rowLen;
                 triangle->texture = m_material;
                 ++triangle;
-                triangle->b = sideEdgeVertex + rowLen;
+                triangle->vertexB = sideEdgeVertex + rowLen;
                 triangle->texture = m_material;
-                triangle->a = sideEdgeVertex;
-                triangle->c = neighborVertex;
+                triangle->vertexA = sideEdgeVertex;
+                triangle->vertexC = neighborVertex;
                 ++triangle;
                 sideEdgeVertex += stepRows;
                 neighborVertex += stepRows;
@@ -1423,11 +1425,11 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
         int neighborVertex = sideEdgeVertex + rowLen;
         do
         {
-            triangle->c = neighborVertex;
+            triangle->vertexC = neighborVertex;
             int offsetVertex = (-1 - rowLen) + neighborVertex;
             neighborVertex += stepRows;
-            triangle->a = offsetVertex;
-            triangle->b = sideEdgeVertex - rowLen;
+            triangle->vertexA = offsetVertex;
+            triangle->vertexB = sideEdgeVertex - rowLen;
             triangle->texture = m_material;
             sideEdgeVertex += stepRows;
             ++triangle;
@@ -1437,22 +1439,22 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
 
     {
         int innerVertex = cells + rowLen * 2;
-        if (hm1 > 0)
+        if (innerBandCount > 0)
         {
             int adjacentVertex = innerVertex - 1;
-            int triangleCount = hm1;
+            int triangleCount = innerBandCount;
             do
             {
-                triangle->a = adjacentVertex;
-                triangle->c = innerVertex;
-                triangle->b = (innerVertex - rowLen) - 1;
+                triangle->vertexA = adjacentVertex;
+                triangle->vertexC = innerVertex;
+                triangle->vertexB = (innerVertex - rowLen) - 1;
                 triangle->texture = m_material;
                 ++triangle;
                 int offsetVertex = cells + innerVertex;
                 innerVertex += stepRows;
-                triangle->a = (innerVertex - stepRows);
-                triangle->b = offsetVertex;
-                triangle->c = adjacentVertex;
+                triangle->vertexA = (innerVertex - stepRows);
+                triangle->vertexB = offsetVertex;
+                triangle->vertexC = adjacentVertex;
                 triangle->texture = m_material;
                 ++triangle;
                 adjacentVertex += stepRows;
@@ -1470,15 +1472,15 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             do
             {
                 int nextEdgeVertex = edgeVertex - 2;
-                triangle->b = edgeVertex - 1;
-                triangle->c = nextEdgeVertex;
-                triangle->a = nextEdgeVertex - rowLen;
+                triangle->vertexB = edgeVertex - 1;
+                triangle->vertexC = nextEdgeVertex;
+                triangle->vertexA = nextEdgeVertex - rowLen;
                 triangle->texture = m_material;
                 ++triangle;
-                triangle->c = nextEdgeVertex - rowLen;
+                triangle->vertexC = nextEdgeVertex - rowLen;
                 triangle->texture = m_material;
-                triangle->a = nextEdgeVertex;
-                triangle->b = edgeVertex - 3;
+                triangle->vertexA = nextEdgeVertex;
+                triangle->vertexB = edgeVertex - 3;
                 ++triangle;
                 --triangleCount;
                 edgeVertex = nextEdgeVertex;
@@ -1491,9 +1493,9 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
         int triangleCount = half;
         do
         {
-            triangle->a = (edgeVertex - 2) - rowLen;
-            triangle->b = edgeVertex - 1;
-            triangle->c = edgeVertex - 3;
+            triangle->vertexA = (edgeVertex - 2) - rowLen;
+            triangle->vertexB = edgeVertex - 1;
+            triangle->vertexC = edgeVertex - 3;
             triangle->texture = m_material;
             ++triangle;
             --triangleCount;
@@ -1503,21 +1505,21 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
 
     {
         int edgeVertex = rowLen * rowLen - 3;
-        if (hm1 > 0)
+        if (innerBandCount > 0)
         {
-            int triangleCount = hm1;
+            int triangleCount = innerBandCount;
             do
             {
-                triangle->c = edgeVertex;
+                triangle->vertexC = edgeVertex;
                 int innerVertex = edgeVertex - rowLen;
-                triangle->a = innerVertex;
-                triangle->b = innerVertex + 1;
+                triangle->vertexA = innerVertex;
+                triangle->vertexB = innerVertex + 1;
                 triangle->texture = m_material;
                 ++triangle;
-                triangle->c = innerVertex;
+                triangle->vertexC = innerVertex;
                 triangle->texture = m_material;
-                triangle->a = edgeVertex;
-                triangle->b = innerVertex - 1;
+                triangle->vertexA = edgeVertex;
+                triangle->vertexB = innerVertex - 1;
                 ++triangle;
                 edgeVertex -= 2;
                 --triangleCount;
@@ -1534,15 +1536,15 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             int triangleCount = half;
             do
             {
-                triangle->a = innerVertex;
-                triangle->b = innerVertex - 1 + rowLen;
+                triangle->vertexA = innerVertex;
+                triangle->vertexB = innerVertex - 1 + rowLen;
                 triangle->texture = m_material;
-                triangle->c = edgeVertex;
+                triangle->vertexC = edgeVertex;
                 ++triangle;
-                triangle->b = edgeVertex - rowLen;
+                triangle->vertexB = edgeVertex - rowLen;
                 triangle->texture = m_material;
-                triangle->a = edgeVertex;
-                triangle->c = innerVertex;
+                triangle->vertexA = edgeVertex;
+                triangle->vertexC = innerVertex;
                 ++triangle;
                 edgeVertex -= 2 * rowLen;
                 innerVertex -= 2 * rowLen;
@@ -1559,13 +1561,13 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             int triangleCount = half;
             do
             {
-                triangle->b = innerVertex;
+                triangle->vertexB = innerVertex;
                 int adjacentVertex = (1 - rowLen) + innerVertex;
                 innerVertex -= 2 * rowLen;
-                triangle->a = adjacentVertex;
+                triangle->vertexA = adjacentVertex;
                 adjacentVertex = edgeVertex - rowLen;
                 edgeVertex -= 2 * rowLen;
-                triangle->c = adjacentVertex;
+                triangle->vertexC = adjacentVertex;
                 triangle->texture = m_material;
                 ++triangle;
                 --triangleCount;
@@ -1575,21 +1577,21 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
 
     {
         int edgeVertex = (cells - 2) * rowLen;
-        if (hm1 > 0)
+        if (innerBandCount > 0)
         {
             int innerVertex = edgeVertex + 1;
-            int triangleCount = hm1;
+            int triangleCount = innerBandCount;
             do
             {
-                triangle->a = innerVertex;
-                triangle->b = innerVertex + rowLen;
+                triangle->vertexA = innerVertex;
+                triangle->vertexB = innerVertex + rowLen;
                 triangle->texture = m_material;
-                triangle->c = edgeVertex;
+                triangle->vertexC = edgeVertex;
                 ++triangle;
-                triangle->b = (edgeVertex - rowLen) + 1;
+                triangle->vertexB = (edgeVertex - rowLen) + 1;
                 triangle->texture = m_material;
-                triangle->a = edgeVertex;
-                triangle->c = innerVertex;
+                triangle->vertexA = edgeVertex;
+                triangle->vertexC = innerVertex;
                 ++triangle;
                 edgeVertex -= 2 * rowLen;
                 innerVertex -= 2 * rowLen;
@@ -1630,14 +1632,14 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             for (int c = 1; c <= cells; ++c)
             {
                 int base = j + c - 1;
-                triangle->a = base;
-                triangle->b = j + c;
-                triangle->c = c;
+                triangle->vertexA = base;
+                triangle->vertexB = j + c;
+                triangle->vertexC = c;
                 triangle->texture = m_material;
                 ++triangle;
-                triangle->a = c;
-                triangle->b = c - 1;
-                triangle->c = base;
+                triangle->vertexA = c;
+                triangle->vertexB = c - 1;
+                triangle->vertexC = base;
                 triangle->texture = m_material;
                 ++triangle;
             }
@@ -1672,14 +1674,14 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             int previousEdgeVertex = last - 1;
             for (;;)
             {
-                triangle->a = run;
-                triangle->b = run + 1;
-                triangle->c = previousEdgeVertex;
+                triangle->vertexA = run;
+                triangle->vertexB = run + 1;
+                triangle->vertexC = previousEdgeVertex;
                 triangle->texture = m_material;
                 ++triangle;
-                triangle->a = previousEdgeVertex;
-                triangle->b = edgeVertex;
-                triangle->c = run;
+                triangle->vertexA = previousEdgeVertex;
+                triangle->vertexB = edgeVertex;
+                triangle->vertexC = run;
                 triangle->texture = m_material;
                 ++run;
                 --edgeVertex;
@@ -1718,14 +1720,14 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             int nextEdgeVertex = cells + cells + 1;
             for (;;)
             {
-                triangle->a = run;
-                triangle->b = run + 1;
-                triangle->c = nextEdgeVertex;
+                triangle->vertexA = run;
+                triangle->vertexB = run + 1;
+                triangle->vertexC = nextEdgeVertex;
                 triangle->texture = m_material;
                 ++triangle;
-                triangle->a = nextEdgeVertex;
-                triangle->b = edgeVertex;
-                triangle->c = run;
+                triangle->vertexA = nextEdgeVertex;
+                triangle->vertexB = edgeVertex;
+                triangle->vertexC = run;
                 triangle->texture = m_material;
                 ++run;
                 edgeVertex += rowLen;
@@ -1765,15 +1767,15 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             for (;;)
             {
                 int previousVertex = edgeVertex;
-                triangle->a = run;
-                triangle->b = run + 1;
-                triangle->c = previousVertex - rowLen;
+                triangle->vertexA = run;
+                triangle->vertexB = run + 1;
+                triangle->vertexC = previousVertex - rowLen;
                 triangle->texture = m_material;
                 edgeVertex -= rowLen;
                 ++triangle;
-                triangle->a = edgeVertex;
-                triangle->b = previousVertex;
-                triangle->c = run;
+                triangle->vertexA = edgeVertex;
+                triangle->vertexB = previousVertex;
+                triangle->vertexC = run;
                 triangle->texture = m_material;
                 ++run;
                 ++triangle;
