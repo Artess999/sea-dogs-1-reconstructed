@@ -1,4 +1,4 @@
-"""SD1 workspace layout and target lookup shared by the recon tools."""
+"""SD1 workspace layout and target lookup."""
 
 from __future__ import annotations
 
@@ -56,21 +56,8 @@ def accepted_dir(name: str) -> Path:
     return BUILD_ROOT / target_name(name) / "accepted"
 
 
-def analysis_dir(name: str) -> Path:
-    return BUILD_ROOT / target_name(name) / "analysis"
-
-
 def accepted_image(name: str) -> Path:
     return accepted_dir(name) / target_filename(name)
-
-
-def analysis_image(name: str) -> Path:
-    return analysis_dir(name) / target_filename(name)
-
-
-def analysis_pdb(name: str) -> Path:
-    filename = target_filename(name)
-    return analysis_dir(name) / (Path(filename).stem + ".pdb")
 
 
 def reference_image(name: str) -> Path:

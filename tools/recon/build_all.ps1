@@ -1,6 +1,5 @@
 param(
     [string[]]$Target,
-    [ValidateSet('accepted', 'both')][string]$Phase = 'accepted',
     [switch]$Clean,
     [switch]$SkipExisting
 )
@@ -10,7 +9,7 @@ $ErrorActionPreference = 'Stop'
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $tablePath = Join-Path $root 'tools\recon\targets.json'
-if (-not (Test-Path $tablePath)) { throw "missing $tablePath; run tools\recon\bootstrap_targets.py" }
+if (-not (Test-Path $tablePath)) { throw "missing $tablePath" }
 $data = Get-Content $tablePath -Raw | ConvertFrom-Json
 
 $names = if ($Target -and $Target.Count -gt 0) {
@@ -44,7 +43,7 @@ foreach ($name in $names) {
     }
     Write-Host "== $name ($($names.Count) targets)"
     try {
-        & $buildScript -Target $name -Phase $Phase
+        & $buildScript -Target $name
     } catch {
         Write-Host "FAILED $name : $_"
         $failed += $name

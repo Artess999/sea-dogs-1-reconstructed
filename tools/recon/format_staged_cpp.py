@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
 """Format staged C/C++ lines under sd1_source/ with clang-format.
 
-The pre-commit hook runs this before the annotation lint and the reccmp report
-refresh.  Only the staged line ranges (the hunks in ``git diff --cached``) are
-formatted, so a one-line edit does not reformat an untouched file.  A new file
-is formatted in full.
+The pre-commit hook runs this before each commit.  Only the staged line ranges
+(the hunks in ``git diff --cached``) are formatted, so a one-line edit does not
+reformat an untouched file.  A new file is formatted in full.
 
 The formatter is resolved from ``SD1_CLANG_FORMAT``, then ``PATH``, then the
 Visual Studio bundled LLVM installation (or ``C:\\Program Files\\LLVM``).
 
 Formatted files are restaged by the hook.  When anything changed the script
-exits 1 so the commit pauses: review the formatting, rebuild the affected
-target if the analysis build is stale, and run the commit again.  Files with
-unstaged edits are left alone and reported, because formatting them in the
-working tree would otherwise stage those edits too.
+exits 1 so the commit pauses: review the formatting, rebuild affected targets
+if needed, and run the commit again.  Files with unstaged edits are left alone
+and reported, because formatting them in the working tree would otherwise stage
+those edits too.
 
 Usage::
 

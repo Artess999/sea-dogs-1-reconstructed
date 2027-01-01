@@ -1,12 +1,11 @@
 param(
-    [Parameter(Mandatory = $true)][string]$Target,
-    [ValidateSet('both', 'accepted', 'analysis')][string]$Phase = 'both'
+    [Parameter(Mandatory = $true)][string]$Target
 )
 $ErrorActionPreference = 'Stop'
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $tablePath = Join-Path $root 'tools\recon\targets.json'
-if (-not (Test-Path $tablePath)) { throw "missing $tablePath; run tools\recon\bootstrap_targets.py" }
+if (-not (Test-Path $tablePath)) { throw "missing $tablePath" }
 $data = Get-Content $tablePath -Raw | ConvertFrom-Json
 $prop = $data.PSObject.Properties[$Target]
 if (-not $prop) { throw "unknown target $Target" }
@@ -21,15 +20,11 @@ $resources = @(Get-ChildItem $src -Filter *.rc | Sort-Object Name)
 $build = Join-Path $root "sd1_source\BUILD\$Target"
 $resDir = Join-Path $build 'res'
 $objAcc = Join-Path $build 'obj'
-$objAna = Join-Path $build 'obj_debug'
 $accOut = Join-Path $build "accepted\$($t.filename)"
-$anaOut = Join-Path $build "analysis\$($t.filename)"
 $accPdb = Join-Path $build "accepted\$($t.filename -replace '\.(dll|exe)$', '.pdb')"
-$anaPdb = Join-Path $build "analysis\$($t.filename -replace '\.(dll|exe)$', '.pdb')"
 $log = Join-Path $build 'build.log'
 
 # Game-ready overlay: sd1_source/BUILD/game/ENGINE.exe + MODULES/*.dll.
-# The per-target accepted/analysis directories stay unchanged for reccmp.
 $gameRoot = Join-Path $root 'sd1_source\BUILD\game'
 if ($t.kind -eq 'exe') {
     $stageOut = Join-Path $gameRoot $t.filename
@@ -37,10 +32,10 @@ if ($t.kind -eq 'exe') {
     $stageOut = Join-Path $gameRoot "MODULES\$($t.filename)"
 }
 
-foreach ($d in @($objAcc, $objAna, $resDir, (Split-Path $accOut -Parent), (Split-Path $anaOut -Parent), (Split-Path $stageOut -Parent))) {
+foreach ($d in @($objAcc, $resDir, (Split-Path $accOut -Parent), (Split-Path $stageOut -Parent))) {
     New-Item -ItemType Directory -Force -Path $d | Out-Null
 }
-Set-Content -Path $log -Value "target $Target ($($t.kind)) phase=$Phase" -Encoding ascii
+Set-Content -Path $log -Value "target $Target ($($t.kind))" -Encoding ascii
 
 $defines = (($t.defines | ForEach-Object { "/D $_" }) -join ' ')
 $cflags = ((@('/ML', '/W3', '/O2', '/GX-', '/FD', '/nologo', '/c', "/I`"$root\sd1_source\COMMON_H`"", "/I`"$root\sd1_source`"") + @($t.cflags)) | Where-Object { $_ }) -join ' '
@@ -90,42 +85,34 @@ if ($resources.Count -gt 0) {
     }
 }
 
-function Compile([string]$objDir, [string]$pdbName, [bool]$debug) {
+function Compile([string]$objDir, [string]$pdbName) {
     $files = ($sources -join ' ')
-    $extra = if ($debug) { '/Zi' } else { '' }
     $fileCflags = $t.file_cflags
     if ($fileCflags) {
         $flaggedNames = @($fileCflags.PSObject.Properties.Name)
         $flagged = @($sources | Where-Object { $flaggedNames -contains $_ })
         $plain = @($sources | Where-Object { $flaggedNames -notcontains $_ })
         if ($plain.Count -gt 0) {
-            Run-Cmd "cd /d `"$src`" && cl $cflags $extra $defines /Fo`"$objDir\\`" /Fd`"$pdbName`" $($plain -join ' ')" "compile ($objDir)"
+            Run-Cmd "cd /d `"$src`" && cl $cflags $defines /Fo`"$objDir\\`" /Fd`"$pdbName`" $($plain -join ' ')" "compile ($objDir)"
         }
         foreach ($source in $flagged) {
             $fc = ((@($cflags) + @($fileCflags.$source)) | Where-Object { $_ }) -join ' '
-            Run-Cmd "cd /d `"$src`" && cl $fc $extra $defines /Fo`"$objDir\\`" /Fd`"$pdbName`" $source" "compile ($objDir / $source)"
+            Run-Cmd "cd /d `"$src`" && cl $fc $defines /Fo`"$objDir\\`" /Fd`"$pdbName`" $source" "compile ($objDir / $source)"
         }
         return
     }
-    Run-Cmd "cd /d `"$src`" && cl $cflags $extra $defines /Fo`"$objDir\\`" /Fd`"$pdbName`" $files" "compile ($objDir)"
+    Run-Cmd "cd /d `"$src`" && cl $cflags $defines /Fo`"$objDir\\`" /Fd`"$pdbName`" $files" "compile ($objDir)"
 }
 
-function Link-Output([string]$objDir, [string]$out, [string]$pdb, [bool]$debug) {
+function Link-Output([string]$objDir, [string]$out) {
     $objs = (Get-ChildItem $objDir -Filter *.obj | ForEach-Object { "`"$($_.FullName)`"" }) -join ' '
     if (-not $objs) { throw "no objects in $objDir" }
     $resArgs = (($resObjs | ForEach-Object { "`"$_`"" }) -join ' ')
-    $extra = if ($debug) { "/DEBUG /PDB:`"$pdb`" /OPT:REF" } else { '' }
-    Run-Cmd "link $ldflags $subsystem $extra /OUT:`"$out`" $objs $resArgs $libs" "link ($out)"
+    Run-Cmd "link $ldflags $subsystem /OUT:`"$out`" $objs $resArgs $libs" "link ($out)"
 }
 
-if ($Phase -in @('both', 'accepted')) {
-    Compile $objAcc (Join-Path $build 'accepted\vc60.pdb') $false
-    Link-Output $objAcc $accOut $accPdb $false
-    Copy-Item -LiteralPath $accOut -Destination $stageOut -Force
-    Write-Host "staged $stageOut"
-}
-if ($Phase -in @('both', 'analysis')) {
-    Compile $objAna (Join-Path $build 'analysis\vc60.pdb') $true
-    Link-Output $objAna $anaOut $anaPdb $true
-}
+Compile $objAcc (Join-Path $build 'accepted\vc60.pdb')
+Link-Output $objAcc $accOut
+Copy-Item -LiteralPath $accOut -Destination $stageOut -Force
+Write-Host "staged $stageOut"
 Write-Host "built $Target"

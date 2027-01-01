@@ -25,12 +25,6 @@ def test_filename_and_paths_follow_build_layout():
     assert sd1_paths.accepted_image("touch") == (
         sd1_paths.BUILD_ROOT / "TOUCH" / "accepted" / filename
     )
-    assert sd1_paths.analysis_image("touch") == (
-        sd1_paths.BUILD_ROOT / "TOUCH" / "analysis" / filename
-    )
-    assert sd1_paths.analysis_pdb("touch") == (
-        sd1_paths.BUILD_ROOT / "TOUCH" / "analysis" / "TOUCH.pdb"
-    )
 
 
 def test_reference_image_uses_sd1_reference_tree():

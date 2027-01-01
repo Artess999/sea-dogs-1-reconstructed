@@ -19,14 +19,8 @@ sd1_source/**/*.aps
 sd1_source/**/*.pch
 sd1_source/**/MODULES/*.dll
 
-# reccmp venv, generated reports and local target paths
-/.venv-reccmp/
-/reports/reccmp/
-/reports/inventory/
-/reports/method-queue.json
-/reports/method-queue.md
-/reccmp-user.yml
-/reccmp-build.yml
+# generated reports
+/reports/
 
 # scratch
 __pycache__/
