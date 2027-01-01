@@ -103,9 +103,9 @@ long CBoarding::ProcessMessage(LPBYTE data)
     {
         MESSAGE_HEAD *head = (MESSAGE_HEAD *)data;
         data = (LPBYTE) & ((MESSAGE_CURSOR *)data)->payload;
-        if (head->type == MSG_CORE_SPAWN_PLAYER_ENTITY && ((MESSAGE_PAYLOAD_WORD *)data)->word0 != (dword)m_owner)
+        if (head->type == MSG_CORE_SPAWN_PLAYER_ENTITY && ((MESSAGE_PAYLOAD_WORD *)data)->firstWord != (dword)m_owner)
         {
-            byte initialized = Init(m_owner, (PLAYER *)((MESSAGE_PAYLOAD_WORD *)data)->word0);
+            byte initialized = Init(m_owner, (PLAYER *)((MESSAGE_PAYLOAD_WORD *)data)->firstWord);
             if (!initialized)
                 Release();
             return initialized;

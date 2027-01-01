@@ -17,7 +17,7 @@ struct MESSAGE_PAYLOAD_CURSOR
 
     void SetPosition(void *position)
     {
-        m_position = (dword *)position;
+        m_position = static_cast<dword *>(position);
     }
 
     const dword &PeekWord() const
@@ -39,62 +39,62 @@ struct MESSAGE_PAYLOAD_CURSOR
 
     int PeekInt() const
     {
-        return *(const int *)m_position;
+        return DwordToInt(*m_position);
     }
 
     const float &PeekFloat() const
     {
-        return *(const float *)m_position;
+        return reinterpret_cast<const float &>(*m_position);
     }
 
     const float &PeekFloat(int index) const
     {
-        return ((const float *)m_position)[index];
+        return reinterpret_cast<const float &>(m_position[index]);
     }
 
     const CVECTOR &PeekVector() const
     {
-        return *(const CVECTOR *)m_position;
+        return reinterpret_cast<const CVECTOR &>(*m_position);
     }
 
     void *PeekPointer() const
     {
-        return *(void *const *)m_position;
+        return *reinterpret_cast<void *const *>(m_position);
     }
 
     void *PeekPointer(int index) const
     {
-        return ((void *const *)m_position)[index];
+        return reinterpret_cast<void *const *>(m_position)[index];
     }
 
     const RECT_F &PeekRect() const
     {
-        return *(const RECT_F *)m_position;
+        return *reinterpret_cast<const RECT_F *>(m_position);
     }
 
     const RECT_F &PeekPayloadRect() const
     {
-        return *(const RECT_F *)(m_position + 1);
+        return *reinterpret_cast<const RECT_F *>(&m_position[1]);
     }
 
     char *PeekText() const
     {
-        return (char *)m_position;
+        return reinterpret_cast<char *>(m_position);
     }
 
     char *PeekText(int byteOffset) const
     {
-        return (char *)m_position + byteOffset;
+        return reinterpret_cast<char *>(&BytePosition()[byteOffset]);
     }
 
     byte *PeekBytes() const
     {
-        return (byte *)m_position;
+        return BytePosition();
     }
 
     byte *PeekBytes(int byteOffset) const
     {
-        return (byte *)m_position + byteOffset;
+        return &BytePosition()[byteOffset];
     }
 
     dword *PeekWords() const
@@ -104,7 +104,7 @@ struct MESSAGE_PAYLOAD_CURSOR
 
     void SkipBytes(int byteCount)
     {
-        m_position = (dword *)((byte *)m_position + byteCount);
+        m_position = reinterpret_cast<dword *>(&BytePosition()[byteCount]);
     }
 
     void SkipWords(dword wordCount)
@@ -116,16 +116,21 @@ struct MESSAGE_PAYLOAD_CURSOR
     {
         m_position += floatCount;
     }
+
+    byte *BytePosition() const
+    {
+        return reinterpret_cast<byte *>(m_position);
+    }
 };
 
-template <class T> inline T *MessagePayloadView(MESSAGE_PAYLOAD_CURSOR &cursor)
+template <class Payload> inline Payload *MessagePayloadView(MESSAGE_PAYLOAD_CURSOR &cursor)
 {
-    return (T *)cursor.PeekBytes();
+    return reinterpret_cast<Payload *>(cursor.PeekBytes());
 }
 
-template <class T> inline T *MessagePayloadView(const void *payload)
+template <class Payload> inline Payload *MessagePayloadView(void *payload)
 {
-    return (T *)payload;
+    return static_cast<Payload *>(payload);
 }
 
 #endif

@@ -884,7 +884,7 @@ int KEY_TABLE::Load()
         GetPrivateProfileStringA("Controls", key, g_emptyProfileDefault, iniValue, 0x400u, m_fileName);
         if (strlen(iniValue))
             sscanf(iniValue, "%d,%d,%d,%d,%d", &m_entries[i].m_type, &m_entries[i].m_defaultKey,
-                   &m_entries[i].m_defaultAltKey, &m_entries[i].code1, &m_entries[i].code2);
+                   &m_entries[i].m_defaultAltKey, &m_entries[i].m_primaryKey, &m_entries[i].m_secondaryKey);
     }
     return 1;
 }
@@ -893,7 +893,7 @@ dword KEY_TABLE::Find(dword key, dword code)
 {
     for (int i = 0; i < (int)(KEY_TABLE_ENTRY_CAPACITY); ++i)
     {
-        if (m_entries[i].m_type == key && (m_entries[i].code1 == code || m_entries[i].code2 == code))
+        if (m_entries[i].m_type == key && (m_entries[i].m_primaryKey == code || m_entries[i].m_secondaryKey == code))
             return i;
     }
     return -1;

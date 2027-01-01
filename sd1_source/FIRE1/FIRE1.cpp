@@ -201,7 +201,7 @@ long FIRE1::ProcessMessage(LPBYTE pData)
         return -1;
 
     head = ((MESSAGE_CURSOR *)pData)->head;
-    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.firstWord);
 
     if (head.type == MSG_ENGINE_SET_DATA)
     {

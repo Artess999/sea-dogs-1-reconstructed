@@ -211,36 +211,36 @@ __inline dword FloatBitsToDword(float sourceValue)
 {
     union
     {
-        float f;
-        dword d;
+        float floatValue;
+        dword dwordValue;
     } bits;
 
-    bits.f = sourceValue;
-    return bits.d;
+    bits.floatValue = sourceValue;
+    return bits.dwordValue;
 }
 
 __inline float PointerBitsToFloat(const void *pointer)
 {
     union
     {
-        const void *p;
-        float f;
+        const void *pointerValue;
+        float floatValue;
     } bits;
 
-    bits.p = pointer;
-    return bits.f;
+    bits.pointerValue = pointer;
+    return bits.floatValue;
 }
 
 __inline float DwordBitsToFloat(dword sourceValue)
 {
     union
     {
-        dword d;
-        float f;
+        dword dwordValue;
+        float floatValue;
     } bits;
 
-    bits.d = sourceValue;
-    return bits.f;
+    bits.dwordValue = sourceValue;
+    return bits.floatValue;
 }
 
 struct RECT_F

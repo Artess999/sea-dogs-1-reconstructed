@@ -35,7 +35,7 @@ public:
 
     void DrawBorders();
     void DrawFrame();
-    void Faces(dword a, float b);
+    void Faces(dword, float height);
     void QuadInit();
     void QuadBand();
     void DrawQuads();

@@ -110,7 +110,7 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
 
     MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
     MESSAGE_PAYLOAD_CURSOR payloadCursor;
-    payloadCursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
+    payloadCursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.firstWord);
 
     switch ((int)messageHead.type)
     {

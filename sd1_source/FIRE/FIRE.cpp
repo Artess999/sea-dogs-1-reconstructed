@@ -93,7 +93,7 @@ long FIRE::ProcessMessage(LPBYTE pData)
     if (head.type == MSG_ENGINE_SET_DATA)
     {
         MESSAGE_PAYLOAD_CURSOR cursor;
-        cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
+        cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.firstWord);
 
         m_refId = cursor.PeekWord();
         cursor.SkipWords(1);

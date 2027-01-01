@@ -33,9 +33,9 @@ public:
         dword m_type;
         dword m_defaultKey;
         dword m_defaultAltKey;
-        dword code1;
-        dword code2;
-    } m_entries[96];
+        dword m_primaryKey;
+        dword m_secondaryKey;
+    } m_entries[KEY_TABLE_ENTRY_CAPACITY];
 };
 
 #endif

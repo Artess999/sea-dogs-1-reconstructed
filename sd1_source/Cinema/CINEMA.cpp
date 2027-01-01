@@ -114,11 +114,11 @@ long CINEMA::ProcessMessage(LPBYTE pData)
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     if (head.type == MSG_ENGINE_SET_DATA)
     {
-        int count = (int)((MESSAGE_CURSOR *)pData)->payload.word.word0;
+        int count = (int)((MESSAGE_CURSOR *)pData)->payload.word.firstWord;
         if (count > 0 && count < 0x80)
         {
             char buffer[0x80];
-            memcpy(buffer, &((MESSAGE_CURSOR *)pData)->payload.word.word1, count);
+            memcpy(buffer, &((MESSAGE_CURSOR *)pData)->payload.word.secondWord, count);
             Load(buffer);
             m_renderService->SetGamma(0.1f);
         }

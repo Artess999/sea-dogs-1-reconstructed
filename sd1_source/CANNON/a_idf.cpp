@@ -9,7 +9,7 @@ dword KEY_TABLE::Find(dword type, dword code)
 {
     for (int i = 0; i < (int)(KEY_TABLE_ENTRY_CAPACITY); ++i)
     {
-        if (m_entries[i].m_type == type && (m_entries[i].code1 == code || m_entries[i].code2 == code))
+        if (m_entries[i].m_type == type && (m_entries[i].m_primaryKey == code || m_entries[i].m_secondaryKey == code))
             return (dword)i;
     }
     return -1;

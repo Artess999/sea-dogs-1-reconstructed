@@ -42,7 +42,7 @@ long EXPLOSION_X::ProcessMessage(LPBYTE pData)
         EXPLOSION_X_MSG *msg = (EXPLOSION_X_MSG *)pData;
         CVECTOR origin = msg->pos;
 
-        if (((MESSAGE_CURSOR *)pData)->payload.word.word0 != 0x0C)
+        if (((MESSAGE_CURSOR *)pData)->payload.word.firstWord != 0x0C)
             return 0;
 
         dword index = 0;

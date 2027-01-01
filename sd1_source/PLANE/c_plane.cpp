@@ -946,23 +946,23 @@ long PLANE::ProcessMessage(LPBYTE pData)
     {
         case MSG_PLANE_SHIP_ORDER:
         {
-            const int &commandArg = (int)cursor->payload.word.word0;
-            SetShipOrder(head.source, commandArg, &cursor->payload.word.word1);
+            const int &commandArg = (int)cursor->payload.word.firstWord;
+            SetShipOrder(head.source, commandArg, &cursor->payload.word.secondWord);
             ProcessEngagements();
             return 1;
         }
         case MSG_PLANE_COMMAND:
         {
-            const int &commandArg = (int)cursor->payload.word.word0;
-            HandleCommand2000(head.source, commandArg, &cursor->payload.word.word1);
+            const int &commandArg = (int)cursor->payload.word.firstWord;
+            HandleCommand2000(head.source, commandArg, &cursor->payload.word.secondWord);
             return 1;
         }
         case MSG_NAVIGATOR_UPDATE_COMBAT:
             m_active = 1;
             break;
         case MSG_PLANE_SET_CURRENT_SHIP:
-            m_currentId = (int)cursor->payload.word.word0;
-            entity = (PLANE_ENTITY *)m_api->GetEntity(cursor->payload.word.word0);
+            m_currentId = (int)cursor->payload.word.firstWord;
+            entity = (PLANE_ENTITY *)m_api->GetEntity(cursor->payload.word.firstWord);
             if (entity)
             {
                 m_currentShip = entity->m_owner;
@@ -971,7 +971,7 @@ long PLANE::ProcessMessage(LPBYTE pData)
             }
             return 1;
         case MSG_PLANE_GET_RECORD:
-            targetId = (int)cursor->payload.word.word0;
+            targetId = (int)cursor->payload.word.firstWord;
             for (i = 0; i < m_count; ++i)
             {
                 if (targetId == m_records[i].m_id)
@@ -982,20 +982,20 @@ long PLANE::ProcessMessage(LPBYTE pData)
             m_mode = 1;
             return 1;
         case MSG_PLANE_SET_COMMAND:
-            memcpy(&m_command, &cursor->payload.word.word1, sizeof(m_command));
+            memcpy(&m_command, &cursor->payload.word.secondWord, sizeof(m_command));
             return 1;
         case MSG_ENGINE_EVENT:
             switch (head.command)
             {
                 case ENGINE_EVENT_ENTITY_CREATED:
                 {
-                    const int &shipId = (int)cursor->payload.word.word1;
+                    const int &shipId = (int)cursor->payload.word.secondWord;
                     AddShip(shipId);
                     return 1;
                 }
                 case ENGINE_EVENT_ENTITY_DELETED:
                 {
-                    targetId = (int)cursor->payload.word.word1;
+                    targetId = (int)cursor->payload.word.secondWord;
                     if (m_count > 0)
                     {
                         for (i = 0; i < m_count; ++i)

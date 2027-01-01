@@ -60,7 +60,7 @@ dword KEY_TABLE::Find(dword key, dword code)
     for (int recordIndex = 0; recordIndex < (int)(KEY_TABLE_ENTRY_CAPACITY); ++recordIndex)
     {
         if (m_entries[recordIndex].m_type == key
-            && (m_entries[recordIndex].code1 == code || m_entries[recordIndex].code2 == code))
+            && (m_entries[recordIndex].m_primaryKey == code || m_entries[recordIndex].m_secondaryKey == code))
             return recordIndex;
     }
     return -1;

@@ -80,6 +80,8 @@ extern dword g_sliderImages[UI_SLIDER_IMAGE_COUNT];
 #define UI_SURFACE_CAPACITY 1024
 #define UI_TRACKED_SURFACE_CAPACITY 1024
 #define UI_SURFACE_PATH_CAPACITY 128
+#define UI_DEFAULT_KEY_CAPACITY 4
+#define UI_FONT_LANGUAGE_CAPACITY 4
 
 extern dword g_surfaces[UI_SURFACE_CAPACITY];
 extern dword g_trackedSurfaces[UI_TRACKED_SURFACE_CAPACITY];
@@ -87,9 +89,9 @@ extern dword g_surfaceDefault;
 extern dword g_curSurface;
 
 extern char g_assetDelimiter;
-extern char g_readKeyDefault[4];
-extern char g_getKeyDefault[4];
-extern char g_fontLanguage[4];
+extern char g_readKeyDefault[UI_DEFAULT_KEY_CAPACITY];
+extern char g_getKeyDefault[UI_DEFAULT_KEY_CAPACITY];
+extern char g_fontLanguage[UI_FONT_LANGUAGE_CAPACITY];
 extern dword g_dstPitch;
 extern dword g_srcPitch;
 extern dword g_serviceApi;

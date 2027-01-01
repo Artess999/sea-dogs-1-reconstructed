@@ -639,7 +639,7 @@ long SUN::ProcessMessage(LPBYTE pData)
     {
         case MSG_ENGINE_SET_DATA:
         {
-            SUN_MESSAGE_FIELD *messageFields = (SUN_MESSAGE_FIELD *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
+            SUN_MESSAGE_FIELD *messageFields = (SUN_MESSAGE_FIELD *)&((MESSAGE_CURSOR *)pData)->payload.word.firstWord;
             m_fade = 10.0f;
             m_time = -messageFields[0].m_float;
             ++messageFields;
@@ -703,7 +703,7 @@ long SUN::ProcessMessage(LPBYTE pData)
 
         case MSG_ENGINE_SET_PARAMETER:
         {
-            SUN_MESSAGE_FIELD *messageFields = (SUN_MESSAGE_FIELD *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
+            SUN_MESSAGE_FIELD *messageFields = (SUN_MESSAGE_FIELD *)&((MESSAGE_CURSOR *)pData)->payload.word.firstWord;
             m_fade = 10.0f;
             m_time = -messageFields[0].m_float;
             ++messageFields;

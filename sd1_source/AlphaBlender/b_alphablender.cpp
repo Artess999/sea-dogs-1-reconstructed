@@ -60,7 +60,7 @@ long AlphaBlender::ProcessMessage(LPBYTE pData)
         {
             dword newCount = m_itemCount + 1;
             EnsureItemCapacity(newCount);
-            dword id = message->payload.word.word0;
+            dword id = message->payload.word.firstWord;
             if (!id)
                 id = AllocateId();
             item = new ALPHABLENDER_ITEM(id);
@@ -71,7 +71,7 @@ long AlphaBlender::ProcessMessage(LPBYTE pData)
             for (dword i = 0; i < m_itemCount; ++i)
             {
                 ALPHABLENDER_ITEM *found = m_items[i];
-                if (message->payload.word.word0 == found->m_id && found->m_count == 0)
+                if (message->payload.word.firstWord == found->m_id && found->m_count == 0)
                     return (dword)m_items[i];
             }
 
@@ -88,7 +88,7 @@ long AlphaBlender::ProcessMessage(LPBYTE pData)
                 m_itemCapacity = newCount + 32;
                 m_items = (ALPHABLENDER_ITEM **)realloc(oldItems, sizeof(*oldItems) * m_itemCapacity);
             }
-            dword key = message->payload.word.word0;
+            dword key = message->payload.word.firstWord;
             if (!key)
                 key = AllocateId();
             item = new ALPHABLENDER_ITEM(key);
@@ -98,7 +98,7 @@ long AlphaBlender::ProcessMessage(LPBYTE pData)
         {
             for (dword i = 0; i < m_itemCount; ++i)
             {
-                if ((dword)m_items[i] == message->payload.word.word0)
+                if ((dword)m_items[i] == message->payload.word.firstWord)
                 {
                     if (m_items[i])
                         delete m_items[i];
@@ -113,7 +113,7 @@ long AlphaBlender::ProcessMessage(LPBYTE pData)
             for (dword i = 0; i < m_itemCount;)
             {
                 ALPHABLENDER_ITEM *found = m_items[i];
-                if (message->payload.word.word0 == found->m_id)
+                if (message->payload.word.firstWord == found->m_id)
                 {
                     if (found)
                         delete found;
@@ -130,7 +130,7 @@ long AlphaBlender::ProcessMessage(LPBYTE pData)
             for (dword i = 0; i < m_itemCount;)
             {
                 ALPHABLENDER_ITEM *found = m_items[i];
-                if (message->payload.word.word0 == found->m_geoId)
+                if (message->payload.word.firstWord == found->m_geoId)
                 {
                     if (found)
                         delete found;
@@ -147,7 +147,7 @@ long AlphaBlender::ProcessMessage(LPBYTE pData)
             for (dword i = 0; i < m_itemCount;)
             {
                 ALPHABLENDER_ITEM *found = m_items[i];
-                if (message->payload.word.word0 == found->m_id && found->m_count == 0)
+                if (message->payload.word.firstWord == found->m_id && found->m_count == 0)
                 {
                     if (found)
                         delete found;

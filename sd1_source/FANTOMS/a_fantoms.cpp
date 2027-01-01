@@ -137,7 +137,7 @@ long FANTOMS::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;
-    dword *cursor = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
+    dword *cursor = &((MESSAGE_CURSOR *)pData)->payload.word.firstWord;
     if (((MESSAGE_CURSOR *)pData)->head.type != MSG_ENGINE_SET_DATA)
         return 1;
 

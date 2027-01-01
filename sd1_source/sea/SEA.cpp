@@ -448,7 +448,7 @@ long SEA::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    SEA_MESSAGE_VALUE *cursor = (SEA_MESSAGE_VALUE *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
+    SEA_MESSAGE_VALUE *cursor = (SEA_MESSAGE_VALUE *)&((MESSAGE_CURSOR *)pData)->payload.word.firstWord;
     if (head.type != MSG_ENGINE_SET_DATA)
     {
         if (head.type == MSG_SEA_SET_CONDITION)
@@ -924,16 +924,16 @@ long SEA::Realize(dword, long viewIndex)
                 int quadCount = sliceVertexCount - 4;
                 do
                 {
-                    m_blocks[m_blockCount].i0 = (dword)(vertexIndex - 1);
-                    m_blocks[m_blockCount].i1 = (dword)vertexIndex;
+                    m_blocks[m_blockCount].m_vertexA = (dword)(vertexIndex - 1);
+                    m_blocks[m_blockCount].m_vertexB = (dword)vertexIndex;
                     int nextVertexIndex = vertexIndex + sliceVertexCount - 1;
-                    m_blocks[m_blockCount].i2 = (dword)nextVertexIndex;
+                    m_blocks[m_blockCount].m_vertexC = (dword)nextVertexIndex;
                     m_blocks[m_blockCount].texture = m_textureHandle;
                     ++m_blockCount;
 
-                    m_blocks[m_blockCount].i0 = (dword)vertexIndex;
-                    m_blocks[m_blockCount].i1 = (dword)(vertexIndex + sliceVertexCount);
-                    m_blocks[m_blockCount].i2 = (dword)nextVertexIndex;
+                    m_blocks[m_blockCount].m_vertexA = (dword)vertexIndex;
+                    m_blocks[m_blockCount].m_vertexB = (dword)(vertexIndex + sliceVertexCount);
+                    m_blocks[m_blockCount].m_vertexC = (dword)nextVertexIndex;
                     m_blocks[m_blockCount].texture = m_textureHandle;
                     ++vertexIndex;
                     ++m_blockCount;

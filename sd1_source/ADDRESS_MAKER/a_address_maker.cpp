@@ -102,7 +102,7 @@ long ADDRESS_MAKER::ProcessMessage(LPBYTE pData)
     switch (head.type)
     {
         case MSG_ENGINE_SET_DATA:
-            m_addressType = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
+            m_addressType = ((MESSAGE_CURSOR *)pData)->payload.word.firstWord;
             return 0;
 
         case MSG_ADDRESS_MAKER_ENABLE_ECHO:
@@ -111,7 +111,7 @@ long ADDRESS_MAKER::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_NOTIFY_ACTION:
         {
-            dword index = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
+            dword index = ((MESSAGE_CURSOR *)pData)->payload.word.firstWord;
 
             switch (m_listState)
             {

@@ -20,8 +20,8 @@ long ABORDAGE_LOADER::ProcessMessage(LPBYTE pData)
     {
         case MSG_ENGINE_SET_DATA:
         {
-            m_world.entity1Id = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
-            m_world.entity2Id = ((MESSAGE_CURSOR *)pData)->payload.word.word1;
+            m_world.entity1Id = ((MESSAGE_CURSOR *)pData)->payload.word.firstWord;
+            m_world.entity2Id = ((MESSAGE_CURSOR *)pData)->payload.word.secondWord;
 
             m_world.entity1 = (GAME_ENTITY *)m_world.api->GetEntity(m_world.entity1Id);
             m_world.entity2 = (GAME_ENTITY *)m_world.api->GetEntity(m_world.entity2Id);

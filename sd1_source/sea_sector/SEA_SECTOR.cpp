@@ -164,7 +164,7 @@ long SEA_SECTOR::ProcessMessage(LPBYTE pData)
         {
             m_renderService->SetGamma(0.05f);
 
-            dword reserved = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
+            dword reserved = ((MESSAGE_CURSOR *)pData)->payload.word.firstWord;
 
             if (reserved == 1)
             {
@@ -188,13 +188,13 @@ long SEA_SECTOR::ProcessMessage(LPBYTE pData)
 
         case MSG_NAVIGATOR_SET_SKY_EVENT:
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_NAVIGATOR_SET_SKY_EVENT, m_navigatorHandle, m_id, "s",
-                                          ((MESSAGE_CURSOR *)pData)->payload.word.word0,
-                                          &((MESSAGE_CURSOR *)pData)->payload.word.word1);
+                                          ((MESSAGE_CURSOR *)pData)->payload.word.firstWord,
+                                          &((MESSAGE_CURSOR *)pData)->payload.word.secondWord);
             return 0;
 
         case MSG_CORE_SPAWN_PLAYER_ENTITY:
         {
-            dword shipDataRaw = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
+            dword shipDataRaw = ((MESSAGE_CURSOR *)pData)->payload.word.firstWord;
             PLAYER *shipData = (PLAYER *)shipDataRaw;
 
             if (!shipDataRaw)
@@ -231,7 +231,7 @@ long SEA_SECTOR::ProcessMessage(LPBYTE pData)
         case MSG_NAVIGATOR_UPDATE_COMBAT:
         {
             dword eventData[3];
-            memcpy(eventData, &((MESSAGE_CURSOR *)pData)->payload.word.word1, sizeof(eventData));
+            memcpy(eventData, &((MESSAGE_CURSOR *)pData)->payload.word.secondWord, sizeof(eventData));
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_NAVIGATOR_UPDATE_COMBAT, m_navigatorHandle, m_id, "s",
                                           sizeof(eventData), eventData);
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_NAVIGATOR_UPDATE_COMBAT, m_planeHandle, m_id, 0);
@@ -241,7 +241,7 @@ long SEA_SECTOR::ProcessMessage(LPBYTE pData)
         case MSG_SEA_SECTOR_SET_COMBAT_DATA:
         {
             byte eventBuffer[TACTIC_RESULT_MESSAGE_BYTES];
-            memcpy(eventBuffer, &((MESSAGE_CURSOR *)pData)->payload.word.word1, sizeof(eventBuffer));
+            memcpy(eventBuffer, &((MESSAGE_CURSOR *)pData)->payload.word.secondWord, sizeof(eventBuffer));
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_SEA_SECTOR_SET_COMBAT_DATA, m_navigatorHandle, m_id, "s",
                                           sizeof(eventBuffer), eventBuffer);
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_NAVIGATOR_UPDATE_COMBAT, m_planeHandle, m_id, 0);
@@ -250,14 +250,14 @@ long SEA_SECTOR::ProcessMessage(LPBYTE pData)
 
         case MSG_CORE_SET_PREVIOUS_LOCATION:
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_CORE_SET_PREVIOUS_LOCATION, m_navigatorHandle, m_id, "s",
-                                          ((MESSAGE_CURSOR *)pData)->payload.word.word0,
-                                          &((MESSAGE_CURSOR *)pData)->payload.word.word1);
+                                          ((MESSAGE_CURSOR *)pData)->payload.word.firstWord,
+                                          &((MESSAGE_CURSOR *)pData)->payload.word.secondWord);
             return 0;
 
         case MSG_CORE_LOAD_LOCATION:
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, m_navigatorHandle, m_id, "s",
-                                          ((MESSAGE_CURSOR *)pData)->payload.word.word0,
-                                          &((MESSAGE_CURSOR *)pData)->payload.word.word1);
+                                          ((MESSAGE_CURSOR *)pData)->payload.word.firstWord,
+                                          &((MESSAGE_CURSOR *)pData)->payload.word.secondWord);
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_NAVIGATOR_SET_VIEWPORT, m_navigatorHandle, m_id, "l",
                                           m_viewHandle);
             return 0;

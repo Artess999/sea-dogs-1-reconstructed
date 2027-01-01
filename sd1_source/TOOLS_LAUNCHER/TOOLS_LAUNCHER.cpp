@@ -79,7 +79,7 @@ long TOOLS_LAUNCHER::ProcessMessage(LPBYTE pData)
     switch (msg.type)
     {
         case MSG_XWINDOWS_NOTIFY_ACTION:
-            switch (((MESSAGE_CURSOR *)pData)->payload.word.word0)
+            switch (((MESSAGE_CURSOR *)pData)->payload.word.firstWord)
             {
                 case 0:
                 case 1:
@@ -88,7 +88,7 @@ long TOOLS_LAUNCHER::ProcessMessage(LPBYTE pData)
                 case 4:
                 case 5:
                 case 6:
-                    m_page = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
+                    m_page = ((MESSAGE_CURSOR *)pData)->payload.word.firstWord;
                     return 0;
 
                 case 7:

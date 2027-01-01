@@ -129,7 +129,7 @@ long DIALOG_EDITOR::ProcessMessage(LPBYTE pData)
         case MSG_XWINDOWS_NOTIFY_ACTION:
         {
             long list = m_list;
-            dword reserved = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
+            dword reserved = ((MESSAGE_CURSOR *)pData)->payload.word.firstWord;
 
             if (head.command == (dword)list)
             {

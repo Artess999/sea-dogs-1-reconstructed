@@ -5,6 +5,7 @@
 
 #define ENGINE_CONFIG_MODULE_NAME_CAPACITY 64
 #define ENGINE_CONFIG_LANGUAGE_CAPACITY 32
+#define ENGINE_CONFIG_ANTIALIAS_MODE_BYTE_COUNT 4
 
 struct ENGINE_CONFIG
 {
@@ -17,7 +18,7 @@ struct ENGINE_CONFIG
     union
     {
         dword antialiasMode;
-        byte antialiasModeBytes[4];
+        byte antialiasModeBytes[ENGINE_CONFIG_ANTIALIAS_MODE_BYTE_COUNT];
     };
 
     dword soundOnRaw;

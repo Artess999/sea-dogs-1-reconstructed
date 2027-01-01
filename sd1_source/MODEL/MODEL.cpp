@@ -73,7 +73,7 @@ long MODEL::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_PAYLOAD_CURSOR cursor;
-    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.firstWord);
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
     switch (head.type)

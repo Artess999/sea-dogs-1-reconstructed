@@ -84,7 +84,7 @@ long CANCLOUDS::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    MESSAGE_PAYLOAD_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_PAYLOAD_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.firstWord};
 
     if (head.type == MSG_ENGINE_SET_DATA)
     {

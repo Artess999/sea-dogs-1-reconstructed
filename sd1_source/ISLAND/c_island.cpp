@@ -94,7 +94,7 @@ long ISLAND::ProcessMessage(LPBYTE pData)
         return 0;
 
     head = ((MESSAGE_CURSOR *)pData)->head;
-    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.firstWord);
     msgType = (int)head.type;
     msgCommand = (int)head.command;
 

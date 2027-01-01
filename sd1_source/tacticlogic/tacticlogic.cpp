@@ -320,11 +320,11 @@ long TACTICLOGIC::ProcessMessage(LPBYTE pData)
             }
             break;
         case MSG_TACTIC_SHOW_RESULT:
-            if (m_result.m_winCondition == ((MESSAGE_CURSOR *)pData)->payload.word.word0)
-                ShowResult((int)((MESSAGE_CURSOR *)pData)->payload.word.word0);
+            if (m_result.m_winCondition == ((MESSAGE_CURSOR *)pData)->payload.word.firstWord)
+                ShowResult((int)((MESSAGE_CURSOR *)pData)->payload.word.firstWord);
             break;
         case MSG_TOOLS_TACTIC_START_TASK:
-            g_toolsApi = (VAPI *)((MESSAGE_CURSOR *)pData)->payload.word.word0;
+            g_toolsApi = (VAPI *)((MESSAGE_CURSOR *)pData)->payload.word.firstWord;
             memcpy(&m_result, &((TACTIC_START_TASK_MESSAGE *)pData)->data, sizeof(m_result));
             m_showResult = 1;
             break;

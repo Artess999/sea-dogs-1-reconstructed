@@ -302,7 +302,7 @@ long TOWN::ProcessMessage(LPBYTE pData)
     if (!pData)
         return 0;
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    char *message = reinterpret_cast<char *>(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
+    char *message = reinterpret_cast<char *>(&((MESSAGE_CURSOR *)pData)->payload.word.firstWord);
     g_uiManager.Notify(pData);
     switch ((int)head.type)
     {

@@ -561,8 +561,8 @@ long SKIP_TIME::ProcessMessage(LPBYTE pData)
             break;
         case MSG_SKIP_TIME_SET_SELECTION:
         {
-            dword selection = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
-            dword selectionArg = ((MESSAGE_CURSOR *)pData)->payload.word.word1;
+            dword selection = ((MESSAGE_CURSOR *)pData)->payload.word.firstWord;
+            dword selectionArg = ((MESSAGE_CURSOR *)pData)->payload.word.secondWord;
             m_world.selection = selection;
             m_world.selectionArg = selectionArg;
             break;
@@ -570,7 +570,7 @@ long SKIP_TIME::ProcessMessage(LPBYTE pData)
         case MSG_SKIP_TIME_SET_TARGET:
         {
             VAPI *api = m_world.api;
-            dword targetId = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
+            dword targetId = ((MESSAGE_CURSOR *)pData)->payload.word.firstWord;
             m_world.targetId = targetId;
             SKIP_ENTITY *entity = (SKIP_ENTITY *)api->GetEntity(targetId);
             if (entity)

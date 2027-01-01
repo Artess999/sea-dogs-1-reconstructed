@@ -224,7 +224,7 @@ long WS_BACKGROUND::ProcessMessage(LPBYTE pData)
 
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
     MESSAGE_PAYLOAD_CURSOR cursor;
-    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.firstWord);
 
     switch (msg.type)
     {
@@ -306,10 +306,10 @@ long WS_BACKGROUND::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-void WS_BACKGROUND::Faces(dword a, float b)
+void WS_BACKGROUND::Faces(dword, float height)
 {
     float w = (m_area.right - m_area.left) * 0.00390625f;
-    b = (m_area.bottom - m_area.top) * 0.00390625f;
+    height = (m_area.bottom - m_area.top) * 0.00390625f;
 
     m_face[0].a = 0;
     m_face[0].b = 0;
@@ -318,12 +318,12 @@ void WS_BACKGROUND::Faces(dword a, float b)
     m_face[3].b = 0;
     m_face[4].a = 0;
 
-    m_face[1].b = b;
+    m_face[1].b = height;
     m_face[2].a = w;
     m_face[3].a = w;
-    m_face[4].b = b;
+    m_face[4].b = height;
     m_face[5].a = w;
-    m_face[5].b = b;
+    m_face[5].b = height;
 }
 
 void WS_BACKGROUND::QuadInit()

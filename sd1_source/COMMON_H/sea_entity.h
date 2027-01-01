@@ -14,9 +14,9 @@ class SERVICE;
 
 struct SEA_BLOCK
 {
-    dword i0;
-    dword i1;
-    dword i2;
+    dword m_vertexA;
+    dword m_vertexB;
+    dword m_vertexC;
     long texture;
 };
 

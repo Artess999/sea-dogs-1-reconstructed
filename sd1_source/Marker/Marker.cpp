@@ -42,8 +42,8 @@ long MARKER::ProcessMessage(LPBYTE pData)
     if (((MESSAGE_CURSOR *)pData)->head.type == MSG_ENGINE_SET_DATA)
     {
         pData = (LPBYTE) & ((MESSAGE_CURSOR *)pData)->payload;
-        dword targetId = ((MESSAGE_PAYLOAD_WORD *)pData)->word0;
-        char spawnFlag = (char)((MESSAGE_PAYLOAD_WORD *)pData)->word1;
+        dword targetId = ((MESSAGE_PAYLOAD_WORD *)pData)->firstWord;
+        char spawnFlag = (char)((MESSAGE_PAYLOAD_WORD *)pData)->secondWord;
 
         if (spawnFlag)
         {

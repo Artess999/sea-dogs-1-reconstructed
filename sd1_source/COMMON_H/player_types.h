@@ -26,6 +26,8 @@
 #define PLAYER_SHIP_MODEL_CAPACITY 32
 #define PLAYER_SHIP_AMMO_NAME_CAPACITY 32
 #define PLAYER_HEADER_NAME_CAPACITY 32
+#define PLAYER_SHOT_HEALTH_CAPACITY 32
+#define PLAYER_ISLAND_NAME_CAPACITY 32
 
 #define PLAYER_BORT_COUNT 5
 class PLAYER;
@@ -142,7 +144,7 @@ struct PLAYER_BLOCK
     int m_stats[PLAYER_STATS_COUNT];
     int m_level;
     int m_flags;
-    int m_rest[117];
+    int m_unk_02C[117];
 };
 
 struct PLAYER_TAIL
@@ -260,8 +262,8 @@ public:
     union
     {
         int m_unk_14C[8];
-        char m_shotHealthBits[0x20];
-        char m_islandName[0x20];
+        char m_shotHealthBits[PLAYER_SHOT_HEALTH_CAPACITY];
+        char m_islandName[PLAYER_ISLAND_NAME_CAPACITY];
     };
 
     PLAYER_TAIL m_tail;
@@ -286,8 +288,8 @@ struct PLAYER_SAVE
     union
     {
         int m_unk_14C[8];
-        char m_shotHealthBits[0x20];
-        char m_islandName[0x20];
+        char m_shotHealthBits[PLAYER_SHOT_HEALTH_CAPACITY];
+        char m_islandName[PLAYER_ISLAND_NAME_CAPACITY];
     };
 
     PLAYER_TAIL m_tail;

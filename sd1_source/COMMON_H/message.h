@@ -37,9 +37,9 @@ struct MESSAGE_STRING_PACKET
 
 struct MESSAGE_PAYLOAD_WORD
 {
-    dword word0;
-    dword word1;
-    dword word2;
+    dword firstWord;
+    dword secondWord;
+    dword thirdWord;
 };
 
 struct MESSAGE_PAYLOAD_RECT

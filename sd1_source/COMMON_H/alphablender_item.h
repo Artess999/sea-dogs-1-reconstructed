@@ -45,7 +45,7 @@ public:
     virtual void Clear();
     virtual int GetCount();
     virtual void *GetRecord(dword index);
-    virtual void SetMatrix(GAME_MATRIX *m);
+    virtual void SetMatrix(GAME_MATRIX *matrix);
     virtual void ComputeBounds();
     virtual void Invalidate();
     virtual dword GetId();

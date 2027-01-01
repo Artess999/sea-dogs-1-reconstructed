@@ -365,7 +365,7 @@ long DIALOG_TERMINAL::ProcessMessage(LPBYTE pData)
     if (!pData)
         return 0;
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    char *message = (char *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
+    char *message = (char *)&((MESSAGE_CURSOR *)pData)->payload.word.firstWord;
     switch ((int)head.type)
     {
         case MSG_DIALOG_TERMINAL_LOAD_RECORD:

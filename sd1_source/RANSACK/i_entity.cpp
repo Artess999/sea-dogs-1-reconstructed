@@ -295,7 +295,7 @@ long RansackEntity::ProcessMessage(LPBYTE pData)
             break;
         case MSG_CORE_SPAWN_PLAYER_ENTITY:
         {
-            g_targetShip = reinterpret_cast<PLAYER *>(((MESSAGE_CURSOR *)pData)->payload.word.word0);
+            g_targetShip = reinterpret_cast<PLAYER *>(((MESSAGE_CURSOR *)pData)->payload.word.firstWord);
             if (!g_targetShip)
                 break;
 

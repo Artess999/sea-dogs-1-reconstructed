@@ -49,7 +49,7 @@ long SHADOW::ProcessMessage(LPBYTE pData)
     {
         VAPI *api = m_api;
 
-        m_target = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
+        m_target = ((MESSAGE_CURSOR *)pData)->payload.word.firstWord;
         if (!api->GetEntity(m_target))
             m_target = -1;
     }

@@ -149,7 +149,7 @@ long FAKEL2::ProcessMessage(LPBYTE pData)
 
         unk_170 = 0.25f;
         unk_174 = 0.25f;
-        m_target = (GAME_ENTITY *)m_api->GetEntity(((MESSAGE_CURSOR *)pData)->payload.word.word0);
+        m_target = (GAME_ENTITY *)m_api->GetEntity(((MESSAGE_CURSOR *)pData)->payload.word.firstWord);
         frameCount = m_renderService->GetFrameCount(m_target->m_handle);
 
         bool found = false;

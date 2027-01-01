@@ -78,27 +78,27 @@ struct CVECTOR
 
     CVECTOR *Copy(const CVECTOR *src);
 
-    inline CVECTOR &operator+=(const CVECTOR &v)
+    inline CVECTOR &operator+=(const CVECTOR &rhs)
     {
-        x += v.x;
-        y += v.y;
-        z += v.z;
+        x += rhs.x;
+        y += rhs.y;
+        z += rhs.z;
         return *this;
     }
 
-    inline CVECTOR &operator-=(const CVECTOR &v)
+    inline CVECTOR &operator-=(const CVECTOR &rhs)
     {
-        x -= v.x;
-        y -= v.y;
-        z -= v.z;
+        x -= rhs.x;
+        y -= rhs.y;
+        z -= rhs.z;
         return *this;
     }
 
-    inline CVECTOR &operator*=(const CVECTOR &v)
+    inline CVECTOR &operator*=(const CVECTOR &rhs)
     {
-        x *= v.x;
-        y *= v.y;
-        z *= v.z;
+        x *= rhs.x;
+        y *= rhs.y;
+        z *= rhs.z;
         return *this;
     }
 
@@ -110,50 +110,50 @@ struct CVECTOR
         return *this;
     }
 
-    inline CVECTOR &operator/=(const CVECTOR &v)
+    inline CVECTOR &operator/=(const CVECTOR &rhs)
     {
-        x /= v.x;
-        y /= v.y;
-        z /= v.z;
+        x /= rhs.x;
+        y /= rhs.y;
+        z /= rhs.z;
         return *this;
     }
 
-    friend inline float operator~(const CVECTOR &v)
+    friend inline float operator~(const CVECTOR &vector)
     {
 #ifdef CVECTOR_PAREN_LENGTH
-        return (v.x * v.x + v.y * v.y) + v.z * v.z;
+        return (vector.x * vector.x + vector.y * vector.y) + vector.z * vector.z;
 #else
-        return v.x * v.x + v.y * v.y + v.z * v.z;
+        return vector.x * vector.x + vector.y * vector.y + vector.z * vector.z;
 #endif
     }
 
 #ifndef CVECTOR_OUT_OF_LINE
-    static inline float GetLength(const CVECTOR &v)
+    static inline float GetLength(const CVECTOR &vector)
     {
-        return (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+        return (float)sqrt(vector.x * vector.x + vector.y * vector.y + vector.z * vector.z);
     }
 #endif
 
-    friend inline CVECTOR operator!(const CVECTOR &v)
+    friend inline CVECTOR operator!(const CVECTOR &vector)
     {
 #ifdef CVECTOR_OUT_OF_LINE
 #ifdef CVECTOR_UPDATE_NORMALIZE_LOCALS
-        float length = (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+        float length = (float)sqrt(vector.x * vector.x + vector.y * vector.y + vector.z * vector.z);
         CVECTOR normal;
-        return normal.Set(v.x / length, v.y / length, v.z / length);
+        return normal.Set(vector.x / length, vector.y / length, vector.z / length);
 #else
-        float vectorLength = (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+        float vectorLength = (float)sqrt(vector.x * vector.x + vector.y * vector.y + vector.z * vector.z);
         CVECTOR result;
-        return result.Set(v.x / vectorLength, v.y / vectorLength, v.z / vectorLength);
+        return result.Set(vector.x / vectorLength, vector.y / vectorLength, vector.z / vectorLength);
 #endif
 #else
-        return v / GetLength(v);
+        return vector / GetLength(vector);
 #endif
     }
 
-    friend inline CVECTOR operator+(const CVECTOR &v)
+    friend inline CVECTOR operator+(const CVECTOR &vector)
     {
-        return v;
+        return vector;
     }
 
     friend inline CVECTOR operator+(const CVECTOR &lhs, const CVECTOR &rhs)
@@ -161,9 +161,9 @@ struct CVECTOR
         return CVECTOR(lhs.x + rhs.x, lhs.y + rhs.y, lhs.z + rhs.z);
     }
 
-    friend inline CVECTOR operator-(const CVECTOR &v)
+    friend inline CVECTOR operator-(const CVECTOR &vector)
     {
-        return CVECTOR(-v.x, -v.y, -v.z);
+        return CVECTOR(-vector.x, -vector.y, -vector.z);
     }
 
     friend inline CVECTOR operator-(const CVECTOR &lhs, const CVECTOR &rhs)

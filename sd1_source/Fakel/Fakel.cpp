@@ -115,7 +115,7 @@ long FAKEL::ProcessMessage(LPBYTE pData)
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     MESSAGE_PAYLOAD_CURSOR cursor;
-    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.firstWord);
 
     if (head.type == MSG_ENGINE_SET_DATA)
     {

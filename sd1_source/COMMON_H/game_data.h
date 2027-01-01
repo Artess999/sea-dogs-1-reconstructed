@@ -14,6 +14,7 @@
 #define GAME_RECORD_DESCRIPTION_CAPACITY 64
 #define GAME_RECORD_CLASS_NAME_CAPACITY 64
 #define GAME_GOODS_DESCRIPTION_CAPACITY 512
+#define GAME_RECORD_PARAM_COUNT 5
 
 #define GAME_SHIP_DRAFT_COUNT 2
 #define GAME_ISLAND_TYPE_COUNT 3
@@ -51,7 +52,7 @@ struct GAME_CANNON
     int m_weight;
     int m_price;
     int unk_54;
-    int m_params[5];
+    int m_params[GAME_RECORD_PARAM_COUNT];
     char m_filename[GAME_RECORD_FILENAME_CAPACITY];
 };
 
@@ -122,7 +123,7 @@ struct GAME_GOODS
 
     int m_unk_50;
     char m_description[GAME_GOODS_DESCRIPTION_CAPACITY];
-    int m_params[5];
+    int m_params[GAME_RECORD_PARAM_COUNT];
     int m_unk_268[5];
     int m_weight;
     int m_type;

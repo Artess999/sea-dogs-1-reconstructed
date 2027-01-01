@@ -49,7 +49,7 @@ long MAKE_LIGHT::ProcessMessage(LPBYTE pData)
 
     if (head.type == MSG_ENGINE_SET_DATA)
     {
-        target = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
+        target = ((MESSAGE_CURSOR *)pData)->payload.word.firstWord;
 
         m_active = 1;
         count = m_renderService->GetFrameCount(target);

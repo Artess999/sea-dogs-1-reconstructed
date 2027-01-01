@@ -49,7 +49,7 @@ long FALL::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_PAYLOAD_CURSOR cursor;
-    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.firstWord);
     if (((MESSAGE_CURSOR *)pData)->head.type == MSG_ENGINE_SET_DATA)
     {
         m_state = cursor.PeekWord();

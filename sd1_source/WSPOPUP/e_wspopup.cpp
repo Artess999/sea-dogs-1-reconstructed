@@ -309,7 +309,7 @@ long WSPOPUP::ProcessMessage(LPBYTE pData)
     }
 
     messageHead = ((MESSAGE_CURSOR *)pData)->head;
-    messageCursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
+    messageCursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.firstWord);
 
     switch ((int)messageHead.type)
     {

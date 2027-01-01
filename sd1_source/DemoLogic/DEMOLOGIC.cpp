@@ -118,7 +118,8 @@ long DEMOLOGIC::ProcessMessage(LPBYTE pData)
     {
         char loadName[0x40];
 
-        memcpy(loadName, &((MESSAGE_CURSOR *)pData)->payload.word.word1, ((MESSAGE_CURSOR *)pData)->payload.word.word0);
+        memcpy(loadName, &((MESSAGE_CURSOR *)pData)->payload.word.secondWord,
+               ((MESSAGE_CURSOR *)pData)->payload.word.firstWord);
         Load(loadName);
     }
     return 1;

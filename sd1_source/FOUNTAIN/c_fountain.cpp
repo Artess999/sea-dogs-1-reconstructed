@@ -53,9 +53,9 @@ long FOUNTAIN::ProcessMessage(LPBYTE pData)
     if (message->head.type == MSG_ENGINE_SET_DATA)
     {
         CVECTOR position;
-        position.x = *(float *)&((MESSAGE_PAYLOAD_WORD *)pData)->word0;
+        position.x = *(float *)&((MESSAGE_PAYLOAD_WORD *)pData)->firstWord;
         position.y = 0.0f;
-        position.z = *(float *)&((MESSAGE_PAYLOAD_WORD *)pData)->word1;
+        position.z = *(float *)&((MESSAGE_PAYLOAD_WORD *)pData)->secondWord;
 
         m_soundService->PlaySoundByName("fountain", (dword)position.v, 0);
         Spawn(position.x, position.z);

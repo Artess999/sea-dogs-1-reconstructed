@@ -225,7 +225,7 @@ long FIREPLACE2::ProcessMessage(LPBYTE pData)
 
     head = ((MESSAGE_CURSOR *)pData)->head;
     MESSAGE_PAYLOAD_CURSOR cursor;
-    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
+    cursor.SetPosition(&((MESSAGE_CURSOR *)pData)->payload.word.firstWord);
 
     switch (head.type)
     {

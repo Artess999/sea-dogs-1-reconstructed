@@ -105,7 +105,7 @@ long FAKELS_GROUP::ProcessMessage(LPBYTE pData)
     if (head.type == MSG_ENGINE_SET_DATA)
     {
         MESSAGE_PAYLOAD_CURSOR cursor;
-        cursor.SetPosition((byte *)&((MESSAGE_CURSOR *)pData)->payload.word.word1);
+        cursor.SetPosition((byte *)&((MESSAGE_CURSOR *)pData)->payload.word.secondWord);
 
         memset(textureName, 0, sizeof(textureName));
 

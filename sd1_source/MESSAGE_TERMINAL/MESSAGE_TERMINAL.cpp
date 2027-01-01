@@ -361,7 +361,7 @@ long MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)
         if (head.type != MSG_ENGINE_SET_DATA)
             return 0;
 
-        MESSAGE_PAYLOAD_STRING *payload = (MESSAGE_PAYLOAD_STRING *)&((MESSAGE_CURSOR *)pMData)->payload.word.word0;
+        MESSAGE_PAYLOAD_STRING *payload = (MESSAGE_PAYLOAD_STRING *)&((MESSAGE_CURSOR *)pMData)->payload.word.firstWord;
         char *text = payload->text;
 
         if (m_lineCount < MESSAGE_TERMINAL_TEXT_LINE_COUNT)

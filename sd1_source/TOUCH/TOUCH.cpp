@@ -68,14 +68,14 @@ long TOUCH::ProcessMessage(LPBYTE pData)
         {
             case ENGINE_EVENT_ENTITY_CREATED:
             {
-                dword scene_id = m_api->GetEntity(((MESSAGE_CURSOR *)pData)->payload.word.word1);
+                dword scene_id = m_api->GetEntity(((MESSAGE_CURSOR *)pData)->payload.word.secondWord);
                 m_items[m_count] = scene_id;
                 ++m_count;
                 break;
             }
             case ENGINE_EVENT_ENTITY_DELETED:
             {
-                dword scene_id = m_api->GetEntity(((MESSAGE_CURSOR *)pData)->payload.word.word1);
+                dword scene_id = m_api->GetEntity(((MESSAGE_CURSOR *)pData)->payload.word.secondWord);
                 for (long i = 0; i < m_count; ++i)
                 {
                     if (m_items[i] == scene_id)

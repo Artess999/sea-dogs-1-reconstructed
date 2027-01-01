@@ -50,7 +50,7 @@ public:
     virtual void *GetLog();
     virtual void *GetFont(dword index);
     virtual void *GetFontLineHeightPtr();
-    virtual dword UnknownStub15(dword unused);
+    virtual dword UnknownStub15(dword);
     virtual long LoadFont(const char *name, const char *fileName);
     virtual long MeasureText(long fontIndex, const char *text);
     virtual long MeasureWord(long fontIndex, const char *text);
@@ -71,8 +71,7 @@ public:
     virtual void GetSetTimeScale(float value, float *oldValue);
     virtual long CreateEntity_By_LogicName(const char *name, long category, long type);
     virtual long CreateEntityDefault(const char *name, long type, long initArg);
-    virtual long CreateEntity(const char *name, const char *category, long unused, long configId, long type,
-                              long initArg);
+    virtual long CreateEntity(const char *name, const char *category, long, long configId, long type, long initArg);
     virtual dword DeleteEntity(dword handle);
     virtual long GetEntityCount();
     virtual void *GetEntityByIndex(dword entityIndex);
@@ -90,7 +89,7 @@ public:
     virtual long CreateCore(const char *fileName);
     virtual long DestroyCore(long handle);
     virtual long SetCoreState(long handle, long shareMode, long paused, long shareLimit);
-    virtual void SetLayerFlags(dword unused, dword flags);
+    virtual void SetLayerFlags(dword, dword flags);
     virtual long GetCoreId(long handle);
     virtual long GetCoreIndex(long handle);
     virtual long MoveCoreZOrder(long handle, long direction);
