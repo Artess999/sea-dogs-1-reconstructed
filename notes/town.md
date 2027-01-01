@@ -14,27 +14,27 @@
   and `"file_cflags": {"/Gy" for d_path.cpp, e_2d.cpp, e_editbox.cpp, TOWN.cpp}`.
   `tools/recon/build.ps1` compiles per-file `file_cflags` in separate `cl`
   invocations. This reproduces the reference's two folded empty-body groups:
-  inline COMDAT-ANY `Noop`/`TWN_CONTROL::Update`/`TWN_CONTROL::OnEvent`, and
-  `/Gy` COMDAT-NODUPLICATES `TWN_PATH::~TWN_PATH`,
-  `TWN_UI_MANAGER::~TWN_UI_MANAGER`, `TWN_EDITBOX::Update`,
+  inline COMDAT-ANY `Noop`/`CControl::Update`/`CControl::OnEvent`, and
+  `/Gy` COMDAT-NODUPLICATES `LOCALIZED_PATH::~LOCALIZED_PATH`,
+  `UI_MANAGER::~UI_MANAGER`, `CScrollBar::Update`,
   `TWN_NoopCallback`. Leaving `/Gy` global would also fold unrelated identical
   bodies (`Activate`, `AlwaysOne`, `NoopArg`, `SetActive`) and drop inlined
   `FleetRemove`/`FleetAssign`, which the reference keeps separate.
 - Source split in `sd1_source/TOWN/`:
-  - `TOWN.cpp` - `CreateEntity`, `TOWN` entity (`Init`, `Realize`, `f4`,
-    `ProcessMessage`, `f5`, destructor), `TWN_SwitchScreen`,
+  - `TOWN.cpp` - `CreateEntity`, `TOWN` entity (`Init`, `Realize`,
+    `ProcessMessage` overloads, destructor), `TWN_SwitchScreen`,
     `TWN_NullSub1`.
-  - `a_idf.cpp` - `TWN_IDF`.
-  - `b_data.cpp` - `TWN_DATA` constructors/destructor, all IDF loaders,
+  - `a_idf.cpp` - `IDF`.
+  - `b_data.cpp` - `WORLD_DATA` constructors/destructor, all IDF loaders,
     `FindShip`/`FindIsland`, `TWN_FindShipIndex`.
   - `b_fill.cpp`, `b_layout.cpp` - `TWN_FillRect`, layout rect helpers.
   - `c_control.cpp`, `c_widget.cpp`, `c_win.cpp`, `e_editbox.cpp` - controls,
     buttons, text panels, window/messagebox, edit box.
-  - `d_path.cpp` - `TWN_PATH` (0x700-byte object with 0x400 key buffers),
+  - `d_path.cpp` - `LOCALIZED_PATH` (0x700-byte object with 0x400 key buffers),
     token/URI helpers.
   - `e_2d.cpp`, `f_font.cpp` - 2D manager, UI manager, font/text drawing.
   - `g_uifw.cpp` - format/layout parsing and text/button factories.
-  - `shipyard.h/.cpp` - `TWN_SHIPYARD`, `TWN_GAME_SHIP` field methods and
+  - `shipyard.h/.cpp` - `TWN_SHIPYARD`, `PLAYER` field methods and
     shipyard callbacks.
   - `trade.h/.cpp`, `trade_internal.h`, `trade_callbacks.cpp` - `TWN_TRADE`
     and its callbacks (split so VC6 does not inline the callbacks into the
@@ -74,7 +74,7 @@ Results:
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
 | perfect function rows | 207 of 210 (3 rows below 100%, 0 below 70%) |
-| vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
+| vtables | 10/10, **100% match** (`Entity`, `IDF`, `UI_DIALOG_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `CControl`, `CButton`, `CEdit`, `CScrollBar`) |
 | datacmp | **111 variables, 0 issues** (750 module string globals converted to direct literals / STRING markers) |
 | verexp | empty (no export mismatches) |
 | annotation lint `--strict` | clean (exit 0) |
@@ -92,16 +92,16 @@ end like the reference, leaving `eax` from the final `SetText` call).
 
 ## Layout and reconstruction notes
 
-- Object sizes verified with the VC6 compiler: `TWN_IDF 0x222C0`,
-  `TWN_DATA 0x33884`, `TWN_FONT 0x9FD6C`, `TWN_PATH 0x700`,
-  `TWN_WINDOW 0x9B4`, `TWN_2D 0x838`, `TWN_UI_MANAGER 0x50`,
-  `TWN_CONTROL 0x17C`, `TWN_BUTTON 0x198`, `TWN_TEXTPANEL 0x39D4`,
-  `TWN_EDITBOX 0x1BC`, `TWN_TRADE 0x10218`, `TWN_SHIPYARD 0x177C8`,
-  `TWN_GAME_SHIP 0xA5C`, `TWN_REGION_ENTRY 0x314`.
-- `TWN_DATA` contains `TWN_IDF m_idf` at offset 0 and has a non-virtual
-  destructor (`jmp TWN_IDF::~TWN_IDF`); `TWN_IDF` keeps its virtual deleting
+- Object sizes verified with the VC6 compiler: `IDF 0x222C0`,
+  `WORLD_DATA 0x33884`, `FONT 0x9FD6C`, `LOCALIZED_PATH 0x700`,
+  `UI_DIALOG_WINDOW 0x9B4`, `UI_2D 0x838`, `UI_MANAGER 0x50`,
+  `CControl 0x17C`, `CButton 0x198`, `CEdit 0x39D4`,
+  `CScrollBar 0x1BC`, `TWN_TRADE 0x10218`, `TWN_SHIPYARD 0x177C8`,
+  `PLAYER 0xA5C`, `TWN_REGION_ENTRY 0x314`.
+- `WORLD_DATA` contains `IDF m_idf` at offset 0 and has a non-virtual
+  destructor (`jmp IDF::~IDF`); `IDF` keeps its virtual deleting
   destructor + `Open` vtable.
-- `TWN_GAME_SHIP` needs `pad_3D4` between `items[128]` and `field_3D8` so
+- `PLAYER` needs `pad_3D4` between `items[128]` and `field_3D8` so
   `field_3D8` is at +0x3D8, `islandName` +0x468, `filename` +0x4F8,
   `field_83C` +0x83C, `field_860` +0x860 and `field_A40` +0xA40.
   The four methods `FleetRemove`, `UpdateExperience`, `FleetAssign`, `GetSkill`
@@ -113,19 +113,19 @@ end like the reference, leaving `eax` from the final `SetText` call).
   `m_goodsSurface` +0xA168. `TWN_SHIPYARD` has `m_ui2d` +0x17498; its
   17 button slots start +0x9B6C, 64 title descriptions +0xBA3C, stat
   descriptors +0x14018.
-- `TWN_PATH` constructors/keys use `m_value[0x400]` buffers (0x700 object);
+- `LOCALIZED_PATH` constructors/keys use `m_value[0x400]` buffers (0x700 object);
   `ResolveText` at 0x1000F270 is TOWN's extra path helper.
-- `TWN_WINDOW::Input` writes the switch without a `default: break;` arm:
+- `UI_DIALOG_WINDOW::Input` writes the switch without a `default: break;` arm:
   VC6 sinks the shared `SetState(1)` tail after the right-arrow case and keeps
   all relative jumps short; an explicit default flips that tail placement and
   costs 3 bytes of layout.
-- `0x1000DFF0` is `TWN_TEXTPANEL::SetLineHeight(int)` (out-of-line method,
+- `0x1000DFF0` is `CEdit::SetLineHeight(int)` (out-of-line method,
   writes `m_lineHeight`/`m_visibleLines`); it is called from `TWN_TRADE::Create`.
-- `TWN_TEXTPANEL::OnEvent` starts at 0x1000E710 (35 bytes); IDA's split at
+- `CEdit::OnEvent` starts at 0x1000E710 (35 bytes); IDA's split at
   0x1000E716 is the interior after the leading `mov eax,[ecx+0x1990]`.
 - `0x1000E9D0` (`nullsub_1`) and `0x10010DF0` (`nullsub_4`) are folded empty
-  bodies in the reference; they are catalogued as `TWN_EDITBOX::Update`
-  and `TWN_EDITBOX::SetActive` respectively (as in the RANSACK catalogue).
+  bodies in the reference; they are catalogued as `CScrollBar::Update`
+  and `CScrollBar::SetActive` respectively (as in the RANSACK catalogue).
 - `0x10007BD0` and `0x10007BF0` are the compiler-generated `$E4` / `$E2`
   initializer/atexit thunks for the global `unk_1001DC20` UI manager.
 - `0x10012414` is the reference CRT `LIBC.LIB` `_srand` body (between `_sprintf`
@@ -142,17 +142,17 @@ library body after that boundary, not module code.
 
 | Address | Byte evidence / reason |
 |---|---|
-| `0x10001c01` | 3-byte `8d 49 00` NOP alignment after `TWN_WINDOW::Input`. |
-| `0x10001c04..0x10001c17` | 5-dword switch jump table for `TWN_WINDOW::Input` (`0x10001bdc` is the last pointer); `0x10001c17` is its trailing `0x10` high byte, structure-audit `unclassified` only because it cannot begin an instruction. |
-| `0x10001c18` | 40-byte switch case map for `TWN_WINDOW::Input`; IDA split as `sub_10001C18`, table data. |
+| `0x10001c01` | 3-byte `8d 49 00` NOP alignment after `UI_DIALOG_WINDOW::Input`. |
+| `0x10001c04..0x10001c17` | 5-dword switch jump table for `UI_DIALOG_WINDOW::Input` (`0x10001bdc` is the last pointer); `0x10001c17` is its trailing `0x10` high byte, structure-audit `unclassified` only because it cannot begin an instruction. |
+| `0x10001c18` | 40-byte switch case map for `UI_DIALOG_WINDOW::Input`; IDA split as `sub_10001C18`, table data. |
 | `0x1000cc38` | Gap after `TWN_TRADE::Input`; contains the `TWN_TRADE::ResetTradeMode` body at 0x1000ccb0 (marked) and the switch case map at 0x1000cc60. |
 | `0x1000cc60` | 80-byte switch case map for `TWN_TRADE::Input`; table data. |
-| `0x1000dd50..0x1000dd63` | 5-dword switch jump table for `TWN_BUTTON::Process`; `0x1000dd63` is the trailing `0x10` high byte of the last pointer, table data (structure-audit `unclassified` only because it cannot begin an instruction). |
-| `0x1000dd64` | 252-byte switch case map for `TWN_BUTTON::Process`; table data. |
-| `0x1000e6bd` | 3-byte alignment padding after `TWN_TEXTPANEL::HandleKey`. |
-| `0x1000e6c0..0x1000e6db` | 7-dword pointer table for `TWN_TEXTPANEL::HandleKey`/`Process`. |
-| `0x1000e6dc` | 58-byte switch case map for `TWN_TEXTPANEL::Process` (IDA span extends through the first 6 bytes of OnEvent). |
-| `0x1000e716` | Interior IDA split (`sub_1000E716`) of `TWN_TEXTPANEL::OnEvent` whose real start 0x1000e710 is marked `FUNCTION`. |
+| `0x1000dd50..0x1000dd63` | 5-dword switch jump table for `CButton::Process`; `0x1000dd63` is the trailing `0x10` high byte of the last pointer, table data (structure-audit `unclassified` only because it cannot begin an instruction). |
+| `0x1000dd64` | 252-byte switch case map for `CButton::Process`; table data. |
+| `0x1000e6bd` | 3-byte alignment padding after `CEdit::HandleKey`. |
+| `0x1000e6c0..0x1000e6db` | 7-dword pointer table for `CEdit::HandleKey`/`Process`. |
+| `0x1000e6dc` | 58-byte switch case map for `CEdit::Process` (IDA span extends through the first 6 bytes of OnEvent). |
+| `0x1000e716` | Interior IDA split (`sub_1000E716`) of `CEdit::OnEvent` whose real start 0x1000e710 is marked `FUNCTION`. |
 | `0x100125ad` | CRT/library alignment padding before 0x100125b0, outside the module range. |
 
 `structure_audit.py --module TOWN` reports in the module range only:
@@ -166,13 +166,20 @@ starts, none strong).
 
 ## Inventory and catalogue
 
-`ref_inventory.py --target TOWN` reports 392 bodies: 182 module, 180 library,
-30 unknown. The catalogue marks all 210 game/unknown bodies (including
-`0x1000e710` and the two folded empty bodies) and 177 CRT `LIBRARY` bodies;
-`DllEntryPoint` is left for reccmp's automatic entry-point pairing and
-documented `UNCOVERED`. The five documented-unannotated inventory bodies are
-the four switch-table blocks and the `0x1000e716` interior split above.
-`--check-catalogue` reports no missing module body.
+`ref_inventory.py --target TOWN` reports 388 bodies: 182 module, 180 library,
+26 unknown (`reports/inventory/TOWN.json`, verified 2027-01-01).
+The catalogue marks all **209** game bodies as `FUNCTION` (including
+`0x1000e710` and the two folded empty bodies); `DllEntryPoint` at
+`0x100129ea` is the 210th report row paired automatically by reccmp and left
+as documented `UNCOVERED`. The catalogue also carries **178 LIBRARY** markers
+(35 are CRT/IDA-only names with no PDB symbol or address row and are absent
+from `TOWN_full.json`, whose 353 function rows are 210 module + 143 library;
+toolchain `LIB-DIFF` with ref-only `0xc1c7b`; canonical `--nolib` 210/210 is
+unaffected, B05-F03), **10 VTABLE**, **112 GLOBAL** and **749 STRING**
+markers. The five
+documented-unannotated inventory bodies are the four switch-table blocks and
+the `0x1000e716` interior split above; `--check-catalogue` reports no missing
+module body.
 
 ## Remaining residues
 
@@ -197,7 +204,7 @@ closure (Accuracy/Progress 100.00%).
 
 ## LIBC `_srand` closure restored (2026-12-20)
 
-The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TWN_SetTime` helper and module `dword_1001D030` duplicate were removed, and marker `0x10012414` is `LIBRARY _srand`. `reccmp` remains 210/210 Implemented, Accuracy/Progress 86.30%, 10/10 vtables 100%, `datacmp` 859/0, `verexp` empty; `.text` parity 0x1864a. `TWN_FONT::BlendSurfaces` uses byte-stride source/destination rows (`GetSpriteRect` returns the line pitch in bytes); its zero-lane fill mask and shared temporary lane sums follow the reference branches, with the remaining gap being compiler register allocation/frame-pointer choice. Missing-member scan and imports are clean; Rich residue is `0xc1c7b`/closure counts (`0x10000 66/63`, `0xa1fe8 85/80`).
+The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TWN_SetTime` helper and module `dword_1001D030` duplicate were removed, and marker `0x10012414` is `LIBRARY _srand`. `reccmp` remains 210/210 Implemented, Accuracy/Progress 86.30%, 10/10 vtables 100%, `datacmp` 859/0, `verexp` empty; `.text` parity 0x1864a. `FONT::BlendSurfaces` uses byte-stride source/destination rows (`GetSpriteRect` returns the line pitch in bytes); its zero-lane fill mask and shared temporary lane sums follow the reference branches, with the remaining gap being compiler register allocation/frame-pointer choice. Missing-member scan and imports are clean; Rich residue is `0xc1c7b`/closure counts (`0x10000 66/63`, `0xa1fe8 85/80`).
 
 ## `TWN_FindShipIndex` calling convention and stack-probe marker (2026-12-22)
 
@@ -216,7 +223,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   Accuracy/Progress **86.37% / 86.37%**, Implemented 210/210, 10/10 vtables
   100%, `datacmp` 860 variables / 0 issues, `verexp` empty.
 
-## `TWN_TEXTPANEL::Update` exact match (2026-12-22)
+## `CEdit::Update` exact match (2026-12-22)
 
 - REA IDA disassembly `0x1000e280` shows the reference reloading
   `m_lineOffset` from `[esi+0x1998]` for the `< 0` check after the visibility
@@ -227,7 +234,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   (`m_lineOffset = line - m_topLine`, compare `m_visibleLines`, increment
   `m_topLine`, check `m_lineOffset < 0`, then recompute `m_lineOffset`)
   restored the reference instruction sequence and both branch displacements.
-- `TWN_TEXTPANEL::Update` is now **100.00%**; re-measured TOWN
+- `CEdit::Update` is now **100.00%**; re-measured TOWN
   Accuracy/Progress **86.38% / 86.38%**, Implemented 210/210,
   perfect function rows 114/210, `.text` parity `0x1863a`.
 
@@ -243,7 +250,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   re-measured TOWN Accuracy/Progress **86.39% / 86.39%**, Implemented 210/210,
   perfect function rows 115/210, `.text` parity `0x1863a`.
 
-## `TWN_UI_MANAGER::UiUpdate` exact match (2026-12-22)
+## `UI_MANAGER::UiUpdate` exact match (2026-12-22)
 
 - REA IDA disassembly `0x10011cc0` shows the hit path testing the loop index
   (`test edi, edi` / `jl`) before `Input(15, 0, 0)`, while loop exhaustion jumps
@@ -252,7 +259,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   (`if (target >= 0)`): the optimizer substitutes the loop index on the hit
   path and drops the guard on the exhaustion path.
 - Rewriting the scan in `e_2d.cpp` with that hit-index shape restored the
-  reference sequence. `TWN_UI_MANAGER::UiUpdate` is now **100.00%**;
+  reference sequence. `UI_MANAGER::UiUpdate` is now **100.00%**;
   re-measured TOWN Accuracy/Progress **86.43% / 86.43%**, Implemented 210/210,
   perfect function rows 117/210, `.text` parity `0x1863a`, `datacmp` 860/0.
 
@@ -268,7 +275,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   re-measured TOWN Accuracy/Progress **86.44% / 86.44%**, Implemented 210/210,
   perfect function rows 118/210, `.text` parity `0x1863a`, `datacmp` 860/0.
 
-## `TWN_IDF::Open` exact match (2026-12-22)
+## `IDF::Open` exact match (2026-12-22)
 
 - REA IDA/Ghidra disassembly `0x100011a0` shows the `!m_hFile` and `ReadFile`
   error paths sharing one `return 0` block at `0x10001202` (`pop edi;
@@ -278,23 +285,23 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   zero `eax` and skip the shared block, shortening both branch displacements
   and dropping the `xor eax, eax`.
 - Storing directly into `m_hFile` and routing the two `goto fail;` error paths
-  to a shared `return 0;` restores the reference control flow. `TWN_IDF::Open`
+  to a shared `return 0;` restores the reference control flow. `IDF::Open`
   is now **100.00%**; re-measured TOWN Accuracy/Progress **86.52% / 86.52%**,
   Implemented 210/210, perfect function rows 121/210, `.text` parity
   `0x1863a`, `datacmp` 860/0.
 
-## `TWN_2D::CreateEditBox` exact match (2026-12-22)
+## `UI_2D::CreateEditBox` exact match (2026-12-22)
 
 - REA IDA disassembly `0x1000f860` reloads `m_widgetCount` for the widget slot
   lookup and stores `m_type` after the count increment, matching the shared
   panel-registration form already used by `CreateTextPanel`.
 - Replacing the local `index`/`slot` temporaries in `e_2d.cpp` with
   `m_widgets[m_widgetCount] = scrollBar; m_widgets[m_widgetCount++]->m_type = 1;`
-  restored the reference sequence. `TWN_2D::CreateEditBox` is now **100.00%**;
+  restored the reference sequence. `UI_2D::CreateEditBox` is now **100.00%**;
   re-measured TOWN Accuracy/Progress **86.55% / 86.55%**, Implemented 210/210,
   perfect function rows 122/210, `.text` parity `0x1864a`, `datacmp` 860/0.
 
-## `TWN_EDITBOX::Setup` exact match (2026-12-22)
+## `CScrollBar::Setup` exact match (2026-12-22)
 
 - REA IDA/Ghidra disassembly `0x10010d60` shows the callback, page-size and
   user-data loads/stores in sequence (`mov edx,[esp+0x14]; mov [ecx+0x1b4],edx;
@@ -306,7 +313,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `m_pageSize = pageSize;` (the shared edit-box order used in RANSACK and
   MAP) makes VC6 emit the reference sequential register-reuse sequence and
   still store `m_scrollPos` with the other zero fields in the reference order.
-  `TWN_EDITBOX::Setup` is now **100.00%**; re-measured TOWN Accuracy/Progress
+  `CScrollBar::Setup` is now **100.00%**; re-measured TOWN Accuracy/Progress
   **86.70% / 86.70%**, Implemented 210/210, perfect function rows 124/210,
   `.text` parity `0x1865a`, `datacmp` 860/0.
 
@@ -355,50 +362,50 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   Accuracy/Progress **86.79% / 86.79%**, Implemented 210/210, perfect function
   rows 127/210, `.text` parity `0x1865a`, `datacmp` 860/0, 10/10 vtables 100%.
 
-## `TWN_UI_MANAGER::UiAdd` exact match (2026-12-22)
+## `UI_MANAGER::UiAdd` exact match (2026-12-22)
 
 - REA IDA disassembly `0x10011bc0` has a separate found-branch at `0x10011c14`
   and a single search loop; our `if (i == count)`/`else` form made VC6 emit an
   extra `cmp eax, edx; jne` after the loop.
 - Expressing the already-registered case as an early `return` inside the search
-  loop, casting `widget` to `TWN_WINDOW_BASE *` up front, and using the same
-  unqualified member form as `MAP_UI_MANAGER::UiAdd`/`RANSACK_UI_MANAGER::UiAdd`
+  loop, casting `widget` to `UI_WINDOW_BASE *` up front, and using the same
+  unqualified member form as `UI_MANAGER::UiAdd`/`RANSACK_UI_MANAGER::UiAdd`
   restored the reference control flow and prologue (`mov ecx, [esp+0xc]` before
-  `xor ebx, ebx`). `TWN_UI_MANAGER::UiAdd` is now **100.00%**; re-measured TOWN
+  `xor ebx, ebx`). `UI_MANAGER::UiAdd` is now **100.00%**; re-measured TOWN
   Accuracy/Progress **86.83% / 86.83%**, Implemented 210/210, perfect function
   rows 128/210, `.text` parity `0x1865a`, `datacmp` 860/0, 10/10 vtables 100%.
 
-## `TWN_FONT::~TWN_FONT` exact match (2026-12-22)
+## `FONT::~FONT` exact match (2026-12-22)
 
-- REA IDA disassembly `0x100104b0` matches the shared `MAP_FONT`/
-  `RansackFont` destructor body: it starts the loop guard with
+- REA IDA disassembly `0x100104b0` matches the shared `FONT`/
+  `FONT` destructor body: it starts the loop guard with
   `mov eax, [esi+0x9fd68]; test eax, eax; jle` and emits the zeroing
   `xor ebx, ebx` only after `ReleaseSprite` before the nullable member check.
   Our explicit `if (m_path) delete m_path;` made VC6 keep the zero constant in
   `ebx` across the loop, emitting an extra early `xor ebx, ebx` and comparing
   the font count against `ebx` instead of loading it into `eax`.
-- Relying on `delete m_path;` (a null-safe delete, same as `MAP_FONT` and
-  `RansackFont`) restored the reference instruction sequence.
-  `TWN_FONT::~TWN_FONT` is now **100.00%**; re-measured TOWN Accuracy/Progress
+- Relying on `delete m_path;` (a null-safe delete, same as `FONT` and
+  `FONT`) restored the reference instruction sequence.
+  `FONT::~FONT` is now **100.00%**; re-measured TOWN Accuracy/Progress
   **86.87% / 86.87%**, Implemented 210/210, perfect function rows 129/210,
   `.text` parity `0x1865a`, `datacmp` 860/0, 10/10 vtables 100%.
 
-## `TWN_EDITBOX::Reset` exact match (2026-12-22)
+## `CScrollBar::Reset` exact match (2026-12-22)
 
 - REA IDA disassembly `0x10010d20` has the three field stores followed by
-  `mov dword ptr [ecx], TWN_CONTROL::vftable` before `retn`, i.e. the explicit
+  `mov dword ptr [ecx], CControl::vftable` before `retn`, i.e. the explicit
   base destructor call inlined into the method (same form as
   `RansackEditBox::Reset`/`CScrollBar::Reset`). Our separate-TU `Reset` had no
   destructor call and omitted the vptr reset.
-- Moving `TWN_EDITBOX::Reset` next to `TWN_CONTROL::~TWN_CONTROL` in
-  `c_widget.cpp` and calling `TWN_CONTROL::~TWN_CONTROL()` reproduces the
+- Moving `CScrollBar::Reset` next to `CControl::~CControl` in
+  `c_widget.cpp` and calling `CControl::~CControl()` reproduces the
   reference inlined vptr reset. The resulting link changes which public symbol
   the linker keeps for three folded empty-body groups, so the catalogue
   markers at `0x10001010`, `0x10001020` and `0x1000e9d0` now use our PDB's
   retained public names (`?CreateState@Entity@@UAEKKK@Z`,
-  `?LoadState@Entity@@UAEKK@Z`, `??1TWN_UI_MANAGER@@QAE@XZ`), restoring the
+  `?LoadState@Entity@@UAEKK@Z`, `??1UI_MANAGER@@QAE@XZ`), restoring the
   folded-group and vtable pairs.
-- `TWN_EDITBOX::Reset` is now **100.00%**; re-measured TOWN Accuracy/Progress
+- `CScrollBar::Reset` is now **100.00%**; re-measured TOWN Accuracy/Progress
   **86.91% / 86.91%**, Implemented 210/210, perfect function rows 130/210,
   `.text` parity `0x1865a`, `datacmp` 860/0, 10/10 vtables 100%.
 
@@ -468,7 +475,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `.text` parity `0x1865a`, `datacmp` 860/0, 10/10 vtables 100%, `verexp`
   empty, annotation lint clean.
 
-## TWN_UI_MANAGER::UiMouseMove exact match (2026-12-23)
+## UI_MANAGER::UiMouseMove exact match (2026-12-23)
 
 - REA IDA disassembly `0x10011da0` (202 bytes, `0x10011da0..0x10011e67`)
   and Ghidra pseudocode confirm the shared UI-manager body: return 1 when
@@ -485,16 +492,16 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `else if` form in `e_2d.cpp` to the bounded `for (;;)` shape with
   `if (target >= count) { target = -1; break; }` and two independent `if`s
   reproduces the reference CFG, register assignment and epilogue.
-- `TWN_UI_MANAGER::UiMouseMove` is now **100.00%**; re-measured TOWN
+- `UI_MANAGER::UiMouseMove` is now **100.00%**; re-measured TOWN
   Accuracy/Progress **87.18% / 87.18%**, Implemented 210/210, `.text` parity
   `0x1865a`, `datacmp` 860 variables / 0 issues, 10/10 vtables 100%.
 - Naming recheck: the canonical decorated symbol
-  `?UiMouseMove@TWN_UI_MANAGER@@QAEHH@Z` confirms
-  `int __thiscall TWN_UI_MANAGER::UiMouseMove(int)`. No reference DLL/REA
+  `?UiMouseMove@UI_MANAGER@@QAEHH@Z` confirms
+  `int __thiscall UI_MANAGER::UiMouseMove(int)`. No reference DLL/REA
   string mentions `UiMouseMove` or `delta`, so the semantic parameter name
   is retained (same conclusion as the MAP and RANSACK rows).
 
-## `TWN_EDITBOX::SetScrollPos` exact match (2026-12-23)
+## `CScrollBar::SetScrollPos` exact match (2026-12-23)
 
 - REA IDA/Ghidra disassembly `0x10010f40` loads `m_pageSize` into `edx`
   first and computes `max - min` into `esi` once, reusing that value in both
@@ -504,14 +511,14 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `/Og` CSE the subtraction into `esi` while loading `m_pageSize` into `edx`
   first; keeping the `int page` local reproduces the reference sequence and
   `jl`/`jg` branch layout exactly.
-- `TWN_EDITBOX::SetScrollPos` is now **100.00%**; re-measured TOWN
+- `CScrollBar::SetScrollPos` is now **100.00%**; re-measured TOWN
   Accuracy/Progress **87.32% / 87.32%**, Implemented 210/210, perfect function
   rows 136/210, `.text` parity `0x1865a`, `datacmp` 860/0, 10/10 vtables 100%.
-- Naming recheck: decorated symbol `?SetScrollPos@TWN_EDITBOX@@QAEXH@Z`
-  confirms `void __thiscall TWN_EDITBOX::SetScrollPos(int)`. No reference
+- Naming recheck: decorated symbol `?SetScrollPos@CScrollBar@@QAEXH@Z`
+  confirms `void __thiscall CScrollBar::SetScrollPos(int)`. No reference
   DLL/REA string mentions `SetScrollPos` or `position`.
 
-## `TWN_EDITBOX::UpdateScrollBar` exact match (2026-12-23)
+## `CScrollBar::UpdateScrollBar` exact match (2026-12-23)
 
 - REA IDA disassembly `0x10010e00` is byte-identical to RANSACK
   `RansackEditBox::UpdateScrollBar` (`0x1000deb0`, 278 bytes), which already
@@ -526,15 +533,15 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `SetActive` expressions, inline `height - 40.0f` in the thumb clamp, and no
   `range`/`avail` locals) restored the reference register assignment, FPU
   stack-slot reuse, and `setge`/`cmp ebx, ebp` sequence.
-- `TWN_EDITBOX::UpdateScrollBar` is now **100.00%**; re-measured TOWN
+- `CScrollBar::UpdateScrollBar` is now **100.00%**; re-measured TOWN
   Accuracy/Progress **87.56% / 87.56%**, Implemented 210/210, perfect function
   rows 138/210, `.text` parity `0x1866a`, `datacmp` 860/0, 10/10 vtables 100%,
   `verexp` empty.
-- Naming recheck: decorated symbol `?UpdateScrollBar@TWN_EDITBOX@@QAEXXZ`
-  confirms `void __thiscall TWN_EDITBOX::UpdateScrollBar()`. No reference
+- Naming recheck: decorated symbol `?UpdateScrollBar@CScrollBar@@QAEXXZ`
+  confirms `void __thiscall CScrollBar::UpdateScrollBar()`. No reference
   DLL/REA string mentions `UpdateScrollBar`.
 
-## `TWN_DATA::LoadCannons` exact match (2026-12-23)
+## `WORLD_DATA::LoadCannons` exact match (2026-12-23)
 
 - REA IDA disassembly `0x10002c10` tests the `record->name` destination
   pointer (`test ebp, ebp; jz`) before the inlined string copy of the `name`
@@ -545,19 +552,19 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Replacing `strcpy(record->name, name)` with `SetString(record->name, name)`
   restores the destination guard and makes VC6 keep `&m_default` in `ebp`,
   spill the record pointer, reuse the two-slot frame, and match every inlined
-  `TWN_DATA::GetField`/`SetString` sequence and `sscanf` argument order.
-- `TWN_DATA::LoadCannons` is now **100.00%**; re-measured TOWN
+  `WORLD_DATA::GetField`/`SetString` sequence and `sscanf` argument order.
+- `WORLD_DATA::LoadCannons` is now **100.00%**; re-measured TOWN
   Accuracy/Progress **87.65% / 87.65%**, Implemented 210/210, perfect function
   rows 149/210, `.text` parity `0x1866a`, `datacmp` 860/0, 10/10 vtables 100%,
   `verexp` empty.
-- Naming recheck: decorated symbol `?LoadCannons@TWN_DATA@@QAEHXZ` confirms
-  `int __thiscall TWN_DATA::LoadCannons()`. No reference DLL/REA string
+- Naming recheck: decorated symbol `?LoadCannons@WORLD_DATA@@QAEHXZ` confirms
+  `int __thiscall WORLD_DATA::LoadCannons()`. No reference DLL/REA string
   mentions `LoadCannons`.
 
-## `TWN_UI_MANAGER::UiBringToFront` exact match (2026-12-23)
+## `UI_MANAGER::UiBringToFront` exact match (2026-12-23)
 
 - REA IDA disassembly `0x10011eb0` is byte-identical to MAP
-  `MAP_UI_MANAGER::UiBringToFront` (`0x100117b0`, already 100.00%): the
+  `UI_MANAGER::UiBringToFront` (`0x100117b0`, already 100.00%): the
   found-index branch jumps directly to the shift loop and the exhausted path
   falls through to the `active`/`pressed` zero stores before the shared
   epilogue. Our break-based scan plus a post-loop `if (i >= count)` check made
@@ -568,19 +575,19 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   MAP (shift and `widgets[0] = target;` inside the match branch, zero stores
   after the loop) restores the reference instruction sequence and both branch
   layouts.
-- `TWN_UI_MANAGER::UiBringToFront` is now **100.00%**; re-measured TOWN
+- `UI_MANAGER::UiBringToFront` is now **100.00%**; re-measured TOWN
   Accuracy/Progress **87.73% / 87.73%**, Implemented 210/210, `.text` parity
   `0x1866a`, `datacmp` 860/0, 10/10 vtables 100%, `verexp` empty, annotation
   lint clean.
-- Naming recheck: decorated symbol `?UiBringToFront@TWN_UI_MANAGER@@QAEXH@Z`
-  confirms `void __thiscall TWN_UI_MANAGER::UiBringToFront(int)`. No reference
+- Naming recheck: decorated symbol `?UiBringToFront@UI_MANAGER@@QAEXH@Z`
+  confirms `void __thiscall UI_MANAGER::UiBringToFront(int)`. No reference
   DLL/REA string mentions `UiBringToFront` or the `index` parameter; the
   semantic name is retained (same conclusion as the MAP and RANSACK rows).
 
-## `TWN_UI_MANAGER::UiRemove` exact match (2026-12-23)
+## `UI_MANAGER::UiRemove` exact match (2026-12-23)
 
 - REA IDA disassembly `0x10011c40` is byte-identical to MAP
-  `MAP_UI_MANAGER::UiRemove` (`0x10011540`): the found-widget shift runs
+  `UI_MANAGER::UiRemove` (`0x10011540`): the found-widget shift runs
   `j < count` (reloading `count` in the loop), decrements `count` once after
   the loop, then walks the widgets with an `eax` countdown and returns that
   countdown value, so the positive-count path leaves `eax` at zero without an
@@ -590,32 +597,32 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `if (widget && widget->Activate())`, shift loop `j < count`,
   `count = count - 1`, and a countdown loop over the pointer returning
   `result`) restores the reference instruction sequence.
-- `TWN_UI_MANAGER::UiRemove` is now **100.00%**; re-measured TOWN
+- `UI_MANAGER::UiRemove` is now **100.00%**; re-measured TOWN
   Accuracy/Progress **87.82% / 87.82%**, Implemented 210/210, perfect function
   rows 151/210, `.text` parity `0x1866a`.
-- Naming recheck: decorated symbol `?UiRemove@TWN_UI_MANAGER@@QAEHPAX@Z`
-  confirms `int __thiscall TWN_UI_MANAGER::UiRemove(void *)`. No reference
+- Naming recheck: decorated symbol `?UiRemove@UI_MANAGER@@QAEHPAX@Z`
+  confirms `int __thiscall UI_MANAGER::UiRemove(void *)`. No reference
   DLL/REA string mentions `UiRemove`, `widget` or `windowPtr`.
 
-## `TWN_PATH::ReadKey` exact match (2026-12-23)
+## `LOCALIZED_PATH::ReadKey` exact match (2026-12-23)
 
 - REA IDA disassembly `0x1000eee0` matches the shared `Path::ReadKey` body and
   shows no return-value setup: the `out == NULL` path leaves `ResolveApp`'s
   `eax`, while the non-null path ends after the inlined `strcpy(out, expanded)`
   whose leftover `eax` is `strlen(expanded) + 1`. The method returns `void`;
   updated the `TOWN.h` declaration and catalogue symbol to
-  `?ReadKey@TWN_PATH@@QAEXPBD0PAD@Z`.
-- The loop body follows the already-exact `TWN_PATH::GetKey` shape: the
+  `?ReadKey@LOCALIZED_PATH@@QAEXPBD0PAD@Z`.
+- The loop body follows the already-exact `LOCALIZED_PATH::GetKey` shape: the
   `'$'` branch zeroes `expanded[outCount]` right after recomputing `outCount`,
   the `else` branch zeroes the terminator inside the branch, and the final copy
   is `strcpy(out, expanded)` instead of a `result`/`memcpy` pair. With that
   shape VC6 keeps `this` in `ebp`, spills the loop index `edx` to
   `[esp+0x10]`, and uses `eax` as the copy-count temporary, matching the
   reference instruction sequence.
-- `TWN_PATH::ReadKey` is now **100.00%**; re-measured TOWN Accuracy/Progress
+- `LOCALIZED_PATH::ReadKey` is now **100.00%**; re-measured TOWN Accuracy/Progress
   **87.91% / 87.91%**, Implemented 210/210, `.text` parity `0x1866a`,
   `datacmp` 860/0, annotation lint clean.
-- Naming recheck: no reference TOWN DLL string mentions `ReadKey`, `TWN_PATH`,
+- Naming recheck: no reference TOWN DLL string mentions `ReadKey`, `LOCALIZED_PATH`,
   `expanded`, `outCount` or `ResolveApp`; the semantic parameter names are
   retained.
 
@@ -662,20 +669,20 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `void __thiscall TWN_SHIPYARD::UpdateInfo()`. No reference TOWN DLL string
   mentions `UpdateInfo`; the semantic local names are retained.
 
-## `TWN_CONTROL::SetSize` exact match (2026-12-23)
+## `CControl::SetSize` exact match (2026-12-23)
 
 - REA IDA disassembly `0x1000d910` uses `test eax, eax; jbe short` around the
   `mov [ecx+0x70], eax` store, the unsigned `> 0` lowering, while our
   `if (size != 0)` emitted `je`. The reference comparison is `if (size > 0u)`
   on the signed `int` parameter (same reference symbol
-  `?SetSize@TWN_CONTROL@@UAEHH@Z`).
+  `?SetSize@CControl@@UAEHH@Z`).
 - Changing the condition in `c_widget.cpp` to `if (size > 0u)` reproduces the
-  reference `test`/`jbe` sequence exactly. `TWN_CONTROL::SetSize` is now
+  reference `test`/`jbe` sequence exactly. `CControl::SetSize` is now
   **100.00%**; re-measured TOWN Accuracy/Progress **88.08% / 88.08%**,
   Implemented 210/210, perfect function rows 153/210, `.text` parity `0x1865a`.
-- Naming recheck: decorated symbol `?SetSize@TWN_CONTROL@@UAEHH@Z` confirms
-  `int __thiscall TWN_CONTROL::SetSize(int)`. The reference TOWN DLL contains
-  no `SetSize`/`TWN_CONTROL` strings; the semantic `size` parameter name is
+- Naming recheck: decorated symbol `?SetSize@CControl@@UAEHH@Z` confirms
+  `int __thiscall CControl::SetSize(int)`. The reference TOWN DLL contains
+  no `SetSize`/`CControl` strings; the semantic `size` parameter name is
   retained.
 
 ## `TWN_TRADE::Create` exact match (2026-12-23)
@@ -743,7 +750,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   (mirroring the `SEA::Realize` precedent) reproduces the complete frame,
   branch and call shape.
 - The only remaining difference is the inline timing read after
-  `TWN_UI_MANAGER::UiUpdate`: reference `rdtsc` followed by
+  `UI_MANAGER::UiUpdate`: reference `rdtsc` followed by
   `mov [ebp+0xc], eax`. The source has no statement for it under the
   no-inline-assembly/intrinsics rule (same residue as `SEA::Realize`), so
   `TOWN::Realize` is **97.50%** (39/40 matched instructions) and its two-byte
@@ -754,7 +761,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `long __thiscall TOWN::Realize(unsigned long, long)`. No reference TOWN DLL
   string mentions `Realize` or `key`; the semantic parameter name is retained.
 
-## `TWN_DATA::LoadItems` exact match (2026-12-23)
+## `WORLD_DATA::LoadItems` exact match (2026-12-23)
 
 - REA IDA/Ghidra disassembly `0x10003470` (365 bytes) initializes the loop
   index before `m_idf.Open` and null-checks both optional string fields.
@@ -762,15 +769,15 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   slots with the reference; splitting the `GetField` results into `filename`
   and `description` with `if (...)` guards reproduces the extra `test`/`jz`
   around both `sscanf` calls and the `add esp, 0xc` schedule.
-- `TWN_DATA::LoadItems` is now **100.00%**; re-measured TOWN
+- `WORLD_DATA::LoadItems` is now **100.00%**; re-measured TOWN
   Accuracy/Progress **88.49% / 88.49%**, Implemented 210/210, perfect function
   rows 146/210, `.text` parity `0x1866a`, `datacmp` 861/0, `verexp` empty,
   10/10 vtables 100%, `annotations_lint --strict` clean.
-- Naming recheck: decorated symbol `?LoadItems@TWN_DATA@@QAEHXZ` confirms
-  `int __thiscall TWN_DATA::LoadItems()`. No reference TOWN DLL string
+- Naming recheck: decorated symbol `?LoadItems@WORLD_DATA@@QAEHXZ` confirms
+  `int __thiscall WORLD_DATA::LoadItems()`. No reference TOWN DLL string
   mentions `LoadItems`; the semantic name is retained.
 
-## `TWN_TEXTPANEL::InputChar` exact match (2026-12-23)
+## `CEdit::InputChar` exact match (2026-12-23)
 
 - REA IDA disassembly `0x1000e3f0` (251 bytes) keeps `ch` in `ebx` and
   `m_mode` in `esi`, then validates the printable range with `cmp ebx,0x1f;
@@ -784,12 +791,12 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   emits the same `cmp eax,0xfff; jge`), restores the correct `ebx`/`esi`/`ecx`
   assignment and the exact body/epilogue layout. Both nested and combined
   printable checks then produce the reference instruction sequence.
-- `TWN_TEXTPANEL::InputChar` is now **100.00%**; re-measured TOWN
+- `CEdit::InputChar` is now **100.00%**; re-measured TOWN
   Accuracy/Progress **88.60% / 88.60%**, Implemented 210/210, perfect function
   rows 147/210, `.text` parity `0x1866a`, `datacmp` 861/0, `verexp` empty,
   10/10 vtables 100%, `annotations_lint --strict` clean.
-- Naming recheck: decorated symbol `?InputChar@TWN_TEXTPANEL@@QAEHI@Z`
-  confirms `int __thiscall TWN_TEXTPANEL::InputChar(unsigned int)`. No
+- Naming recheck: decorated symbol `?InputChar@CEdit@@QAEHI@Z`
+  confirms `int __thiscall CEdit::InputChar(unsigned int)`. No
   reference TOWN DLL string mentions `InputChar` or `ch`; the semantic
   parameter name is retained.
 
@@ -811,7 +818,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   No reference TOWN DLL/REA string mentions `TWN_SplitToken`; the semantic
   parameter and local names are retained.
 
-## `TWN_WINDOW::Create` exact match (2026-12-23)
+## `UI_DIALOG_WINDOW::Create` exact match (2026-12-23)
 
 - REA IDA/Ghidra disassembly `0x10001730` (486 bytes) already matched the
   reconstruction functionally (all statements, calls, handlers and returns
@@ -830,12 +837,12 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   before the first `TWN_CreateButton` call and reproduces the reference
   `m_ui2d`/slot register assignment across all five button calls, closing the
   entire diff.
-- `TWN_WINDOW::Create` is now **100.00%**; re-measured TOWN Accuracy/Progress
+- `UI_DIALOG_WINDOW::Create` is now **100.00%**; re-measured TOWN Accuracy/Progress
   **88.84% / 88.84%**, Implemented 210/210, perfect function rows 149/210,
   `.text` parity `0x1865a`, `datacmp` 861/0, 10/10 vtables 100%, `verexp`
   empty, `annotations_lint --strict` clean.
-- Naming recheck: decorated symbol `?Create@TWN_WINDOW@@UAEHXZ` confirms
-  `int __thiscall TWN_WINDOW::Create()`. No reference TOWN DLL/REA string
+- Naming recheck: decorated symbol `?Create@UI_DIALOG_WINDOW@@UAEHXZ` confirms
+  `int __thiscall UI_DIALOG_WINDOW::Create()`. No reference TOWN DLL/REA string
   mentions `Create`; the canonical name is retained.
 
 ## `TWN_ParseFormatEx` exact match (2026-12-23)
@@ -905,12 +912,12 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   stop at the conditional branch, so pre-guard initializers cannot sink past
   `jl`. Marked done in the method queue as a documented residue.
 
-## `TWN_PATH::GetRectKey` match (2026-12-23)
+## `LOCALIZED_PATH::GetRectKey` match (2026-12-23)
 
 - REA IDA disassembly `0x1000f300` (403 bytes) confirms the reconstruction is
   functionally identical; the 72.92% row was source-shape residue in the
   inlined `strcat`/terminator loop and the `sscanf` locals.
-- Mirroring the exact `TWN_PATH::ReadKey`/`GetKey` loop shape (zero
+- Mirroring the exact `LOCALIZED_PATH::ReadKey`/`GetKey` loop shape (zero
   `expanded[outCount]` inside each branch instead of after the `if`) restores
   the reference register roles (`in` in `edx`, `expanded` base in `ebp`), and
   dropping the `= 0` initializers from `left`/`top`/`width`/`height` removes
@@ -918,17 +925,17 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   x87 conversion schedule.
 - Reading the member string through a local `char *localizedKey = m_value` alias
   restores the reference `[edx+ebx]` SIB operand order for `localizedKey[in]` (the
-  member-array form emitted `[ebx+edx]`), as in `TWN_PATH::GetIntList`.
-- `TWN_PATH::GetRectKey` is now **100.00%** raw and drops out of the method
+  member-array form emitted `[ebx+edx]`), as in `LOCALIZED_PATH::GetIntList`.
+- `LOCALIZED_PATH::GetRectKey` is now **100.00%** raw and drops out of the method
   queue; re-measured TOWN Accuracy/Progress **99.75% / 99.75%**, Implemented
   210/210, `.text` parity `0x1855a`, `datacmp` 862 variables / 0 issues,
   `verexp` empty.
-- Naming recheck: decorated symbol `?GetRectKey@TWN_PATH@@QAEXPBD0PAHMM@Z`
-  confirms `void __thiscall TWN_PATH::GetRectKey(const char *, const char *,
+- Naming recheck: decorated symbol `?GetRectKey@LOCALIZED_PATH@@QAEXPBD0PAHMM@Z`
+  confirms `void __thiscall LOCALIZED_PATH::GetRectKey(const char *, const char *,
   int *, float, float)`. No reference TOWN DLL/REA string mentions `GetRectKey`;
   the canonical name is retained.
 
-## `TWN_PATH::GetKey` exact match (2026-12-26)
+## `LOCALIZED_PATH::GetKey` exact match (2026-12-26)
 
 - REA IDA disassembly `0x1000eff0` (275 bytes) confirms the reconstruction is
   functionally identical; the 99.07% row had the same single compiler
@@ -938,15 +945,15 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   using the `for (unsigned int in = 0; in < strlen(m_value) + 1; ++in)` loop
   shape restores the reference `[edx+ebx]` SIB operand order and register
   allocation.
-- `TWN_PATH::GetKey` is now **100.00%** and drops out of the method queue;
+- `LOCALIZED_PATH::GetKey` is now **100.00%** and drops out of the method queue;
   re-measured TOWN Accuracy/Progress **99.75% / 99.75%**, Implemented 210/210,
   201/210 raw-perfect function rows, `datacmp` 862 variables / 0 issues.
-- Naming recheck: decorated symbol `?GetKey@TWN_PATH@@QAEPADPBD0@Z` confirms
-  `char *__thiscall TWN_PATH::GetKey(const char *, const char *)`. No reference
+- Naming recheck: decorated symbol `?GetKey@LOCALIZED_PATH@@QAEPADPBD0@Z` confirms
+  `char *__thiscall LOCALIZED_PATH::GetKey(const char *, const char *)`. No reference
   TOWN DLL/REA string mentions `GetKey`; the canonical name and semantic
   parameter names are retained.
 
-## `TWN_PATH::GetKeyInto` exact match (2026-12-26)
+## `LOCALIZED_PATH::GetKeyInto` exact match (2026-12-26)
 
 - REA IDA disassembly `0x1000f110` (343 bytes) confirms the reconstruction is
   functionally identical; the 99.23% row had one compiler tie-break diff,
@@ -956,13 +963,13 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   using the `for (unsigned int in = 0; in < strlen(m_value) + 1; ++in)` loop
   shape (as in `RansackPath::GetKeyInto`) restores the reference `[edx+ebx]`
   SIB operand order and register allocation.
-- `TWN_PATH::GetKeyInto` is now **100.00%** and drops out of the method queue;
+- `LOCALIZED_PATH::GetKeyInto` is now **100.00%** and drops out of the method queue;
   re-measured TOWN Accuracy/Progress **99.75% / 99.75%**, Implemented 210/210,
   200/210 perfect function rows, `.text` parity `0x1855a bytes on both sides`,
   `datacmp` 862 variables / 0 issues, 10/10 vtables 100%, `verexp` empty,
   `annotations_lint --strict` clean.
-- Naming recheck: decorated symbol `?GetKeyInto@TWN_PATH@@QAEXPBD0PAD@Z`
-  confirms `void __thiscall TWN_PATH::GetKeyInto(const char *, const char *,
+- Naming recheck: decorated symbol `?GetKeyInto@LOCALIZED_PATH@@QAEXPBD0PAD@Z`
+  confirms `void __thiscall LOCALIZED_PATH::GetKeyInto(const char *, const char *,
   char *)`. No reference TOWN DLL/REA string mentions `GetKeyInto`; the
   canonical name and semantic parameter names are retained.
 
@@ -1013,12 +1020,12 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   rows 153/210, `.text` parity `0x1863a`, `datacmp` 861 variables / 0 issues,
   10/10 vtables 100%, `verexp` empty, `annotations_lint --strict` clean.
 - Naming recheck: decorated symbol
-  `?TWN_WindowButtonNotify@@YIXPAVTWN_BUTTON@@PAVTWN_WINDOW@@@Z` confirms
-  `void __fastcall TWN_WindowButtonNotify(TWN_BUTTON *, TWN_WINDOW *)`. No
+  `?TWN_WindowButtonNotify@@YIXPAVCButton@@PAVUI_DIALOG_WINDOW@@@Z` confirms
+  `void __fastcall TWN_WindowButtonNotify(CButton *, UI_DIALOG_WINDOW *)`. No
   reference TOWN DLL/REA string mentions `TWN_WindowButtonNotify`; the semantic
   parameter names are retained.
 
-## `TWN_PATH::GetIntList` exact match (2026-12-23)
+## `LOCALIZED_PATH::GetIntList` exact match (2026-12-23)
 
 - REA IDA disassembly `0x1000f4a0` (339 bytes) confirms the reconstruction is
   functionally identical; the 70.36% row was source-shape residue in the
@@ -1030,14 +1037,14 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Reading through a local `char *localizedKey = m_value` alias restores the reference
   `[edx+ebx]` SIB operand order for `localizedKey[in]` (the member-array form emitted
   `[ebx+edx]`).
-- `TWN_PATH::GetIntList` is now **100.00%** and drops out of the method queue;
+- `LOCALIZED_PATH::GetIntList` is now **100.00%** and drops out of the method queue;
   re-measured TOWN Accuracy/Progress **89.83% / 89.83%**, Implemented 210/210.
-- Naming recheck: decorated symbol `?GetIntList@TWN_PATH@@QAEXPBD0PAHH@Z`
-  confirms `void __thiscall TWN_PATH::GetIntList(const char *, const char *,
+- Naming recheck: decorated symbol `?GetIntList@LOCALIZED_PATH@@QAEXPBD0PAHH@Z`
+  confirms `void __thiscall LOCALIZED_PATH::GetIntList(const char *, const char *,
   int *, int)`. No reference TOWN DLL string mentions `GetIntList`; the
   canonical name and parameter roles are retained.
 
-## `TWN_FONT::TWN_FONT` exact match (2026-12-23)
+## `FONT::FONT` exact match (2026-12-23)
 
 - REA IDA disassembly `0x100103c0` (230 bytes) calls `GetLayerId` on the
   constructor argument, stores `m_api`, reloads `m_api` from `[esi]` for the
@@ -1047,15 +1054,15 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Calling `m_api->GetService(m_api->GetLayerId(), 1)` reproduces the reference
   reload, register roles (`ecx` argument, `ebx` zero, `edi` vtable), stack
   frame, and instruction sequence exactly.
-- `TWN_FONT::TWN_FONT` is now **100.00%** and drops out of the method queue;
+- `FONT::FONT` is now **100.00%** and drops out of the method queue;
   re-measured TOWN Accuracy/Progress **89.97% / 89.97%**, Implemented 210/210,
   perfect function rows 155/210, `.text` parity `0x1863a`, `datacmp` 861
   variables / 0 issues, annotation lint clean.
-- Naming recheck: decorated symbol `??0TWN_FONT@@QAE@PAVVAPI@@PAVAPI2D@@@Z`
-  confirms `TWN_FONT::TWN_FONT(VAPI *, API2D *)`. No reference TOWN DLL string
-  mentions `TWN_FONT`; the canonical constructor name is retained.
+- Naming recheck: decorated symbol `??0FONT@@QAE@PAVVAPI@@PAVAPI2D@@@Z`
+  confirms `FONT::FONT(VAPI *, API2D *)`. No reference TOWN DLL string
+  mentions `FONT`; the canonical constructor name is retained.
 
-## `TWN_GAME_SHIP::FleetRemove` exact match (2026-12-23)
+## `PLAYER::FleetRemove` exact match (2026-12-23)
 
 - REA IDA disassembly `0x100021c0` (84 bytes) is a top-checked scan of
   `fleet[index - 1]` for `index` 1..7: equal jumps directly to the removal
@@ -1068,39 +1075,39 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `for (int index = 1; index < 8; ++index)` and leaving `return 1` after the
   loop reproduces the reference control flow, register assignment and epilogue
   without any extra check.
-- `TWN_GAME_SHIP::FleetRemove` is now **100.00%** and drops out of the method
+- `PLAYER::FleetRemove` is now **100.00%** and drops out of the method
   queue; re-measured TOWN Accuracy/Progress **90.12% / 90.12%**, Implemented
   210/210, perfect function rows 156/210, `.text` parity `0x1863a`,
   `datacmp` 861 variables / 0 issues, 10/10 vtables 100%, `verexp` empty,
   `annotations_lint --strict` clean.
 - Naming recheck: decorated symbol
-  `?FleetRemove@TWN_GAME_SHIP@@QAEHPAU1@@Z` confirms
-  `int __thiscall TWN_GAME_SHIP::FleetRemove(TWN_GAME_SHIP *)`. No reference
+  `?FleetRemove@PLAYER@@QAEHPAU1@@Z` confirms
+  `int __thiscall PLAYER::FleetRemove(PLAYER *)`. No reference
   TOWN DLL string mentions `FleetRemove` or `other`; the semantic parameter
   name is retained.
 
-## `TWN_FONT::GetFont` exact match (2026-12-23)
+## `FONT::GetFont` exact match (2026-12-23)
 
 - REA IDA/Ghidra disassembly `0x10010530` (602 bytes) confirms the
   reconstruction already matched functionally; the 69.78% row was source-shape
-  residue. The reference uses the shared `MAP_FONT`/`RansackFont` form: the
+  residue. The reference uses the shared `FONT`/`FONT` form: the
   config scale temp is declared first, height is `(int)(size * scale *
   fontScale)` in float arithmetic, the cache scan tests `m_tail.fontCount`
   directly, `_strlwr` is nested inside `_strcmpi`, and the glyph loop writes
   `glyphs[ch].cx` linearly from the entry's glyph base.
 - The reference glyph fallback condition is the shared **unsigned** advance
-  test (`TWN_FONT_GLYPH::cx` is `unsigned int`, as in `MAP_FONT_GLYPH`): the
+  test (`FONT_GLYPH::cx` is `unsigned int`, as in `FONT_GLYPH`): the
   zero-width check compiles to `test eax,eax; mov [esi],eax; ja` and only
   substitutes 5 when the width is zero.
-- `TWN_FONT::GetFont` is now **100.00%** and drops out of the method queue;
+- `FONT::GetFont` is now **100.00%** and drops out of the method queue;
   re-measured TOWN Accuracy/Progress **90.26% / 90.26%**, Implemented 210/210,
   perfect function rows 157/210, annotation lint clean.
-- Naming recheck: decorated symbol `?GetFont@TWN_FONT@@QAEHPADH@Z` confirms
-  `int __thiscall TWN_FONT::GetFont(char *, int)`. No reference TOWN DLL string
-  mentions `TWN_FONT`, `GetFont`, or `faceName`; the canonical name is
+- Naming recheck: decorated symbol `?GetFont@FONT@@QAEHPADH@Z` confirms
+  `int __thiscall FONT::GetFont(char *, int)`. No reference TOWN DLL string
+  mentions `FONT`, `GetFont`, or `faceName`; the canonical name is
   retained.
 
-## `TWN_CONTROL::TWN_CONTROL` exact match (2026-12-23)
+## `CControl::CControl` exact match (2026-12-23)
 
 - REA IDA disassembly `0x1000d820` (76 bytes) confirms the reconstruction was
   functionally identical; the 69.57% row was a VC6 register-allocation and
@@ -1114,29 +1121,29 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   the scheduler still emits all four zero stores together, reproducing the
   reference `or ecx, -1`, register roles, store order, vftable placement and
   memset sequence exactly.
-- `TWN_CONTROL::TWN_CONTROL` is now **100.00%** and drops out of the method
+- `CControl::CControl` is now **100.00%** and drops out of the method
   queue; re-measured TOWN Accuracy/Progress **90.40% / 90.40%**, Implemented
   210/210, `.text` parity `0x1861a`, `datacmp` 861 variables / 0 issues.
-- Naming recheck: decorated symbol `??0TWN_CONTROL@@QAE@XZ` confirms
-  `TWN_CONTROL::TWN_CONTROL()`. No reference TOWN DLL string mentions
-  `TWN_CONTROL`; the canonical constructor name is retained.
+- Naming recheck: decorated symbol `??0CControl@@QAE@XZ` confirms
+  `CControl::CControl()`. No reference TOWN DLL string mentions
+  `CControl`; the canonical constructor name is retained.
 
-## `TWN_FONT::ClipBlit` exact match (2026-12-23)
+## `FONT::ClipBlit` exact match (2026-12-23)
 
 - REA IDA disassembly `0x10010280` (313 bytes) confirms the reconstruction
   was functionally identical; the 69.57% row was x87/source-shape residue.
-  The reference uses the shared `MAP_FONT`/`MenuFont`/`STATUS_FONT` form: both
+  The reference uses the shared `FONT`/`FONT`/`FONT` form: both
   scales are single-precision float divisions of the cached dest/src spans,
   the clipping arithmetic has no `(double)` casts, and the source keeps the
   reference local order (`destLeft`, `destTop`, `destWidth`, `destHeight`,
   `srcRight`, `srcLeft`, `float scaleX`, `srcBottom`, `srcTop`, `float
   scaleY`) without the `originalDstLeft`/offset temporaries.
-- `TWN_FONT::ClipBlit` is now **100.00%** and drops out of the method queue;
+- `FONT::ClipBlit` is now **100.00%** and drops out of the method queue;
   re-measured TOWN Accuracy/Progress **90.55% / 90.55%**, Implemented 210/210,
   perfect function rows 159/210, `.text` parity `0x1861a`, `datacmp` 861
   variables / 0 issues, 10/10 vtables 100%, `verexp` empty.
-- Naming recheck: decorated symbol `?ClipBlit@TWN_FONT@@QAEXHPAUtagRECT@@0@Z`
-  confirms `void __thiscall TWN_FONT::ClipBlit(int, RECT *, RECT *)`. No
+- Naming recheck: decorated symbol `?ClipBlit@FONT@@QAEXHPAUtagRECT@@0@Z`
+  confirms `void __thiscall FONT::ClipBlit(int, RECT *, RECT *)`. No
   reference TOWN DLL string mentions `ClipBlit`, `srcRect`, or `dstRect`; the
   canonical method and parameter names are retained.
 
@@ -1166,7 +1173,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `int __thiscall TWN_TRADE::MouseMove(int)`. No reference TOWN DLL/REA string
   mentions `MouseMove` or `delta`; the semantic parameter name is retained.
 
-## `TWN_TEXTPANEL::HandleKey` exact match (2026-12-23)
+## `CEdit::HandleKey` exact match (2026-12-23)
 
 - REA IDA/Ghidra disassembly `0x1000e4f0` (461 bytes) and a VC6 source probe
   show the reference method is `void`, not `int`: every case leaves EAX as the
@@ -1175,14 +1182,14 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   switch range check), with no return-value materialization. The call site in
   `Process` discards the result. Declaring the method `void` removes the
   artificial return materialization and updates the decorated symbol to
-  `?HandleKey@TWN_TEXTPANEL@@QAEXH@Z`.
+  `?HandleKey@CEdit@@QAEXH@Z`.
 - The reference switch block order is 46, 37, 39, 13, 35/36/38/40, 8, default;
   the early paths use `break`/`return;` rather than returning through a shared
   result variable. Case 8 checks `if (result != length)` before the `memcpy` so the
   copy is the fall-through path and the single-byte terminator store is the
   branch; its cursor tail is `result = m_cursor - 1; m_cursor = result;
   m_redraw = 1;` (this prevents the cross-jump merge with case 37).
-- `TWN_TEXTPANEL::HandleKey` is now **100.00%** and drops out of the method
+- `CEdit::HandleKey` is now **100.00%** and drops out of the method
   queue; re-measured TOWN Accuracy/Progress **90.98% / 90.98%**, Implemented
   210/210, `.text` parity `0x1858a`, `datacmp` 861 variables / 0 issues,
   `verexp` empty, `annotations_lint --strict` clean.
@@ -1208,7 +1215,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   perfect function rows 162/210, `.text` parity `0x185aa`, `datacmp` 861
   variables / 0 issues, 10/10 vtables 100%, `verexp` empty.
 - Naming recheck: the free function and parameters
-  `(TWN_BUTTON *button, TWN_TRADE *trade)` are retained; no reference TOWN
+  `(CButton *button, TWN_TRADE *trade)` are retained; no reference TOWN
   string or export mentions `TwnTradeButtonNotify`.
 
 ## `TWN_DrawText` exact match (2026-12-23)
@@ -1231,12 +1238,12 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   perfect function rows 163/210, `.text` parity `0x185aa`, `datacmp` 861
   variables / 0 issues, `verexp` empty.
 - Naming recheck: decorated symbol
-  `?TWN_DrawText@@YAJPAVTWN_FONT@@PADHHHHHHKPBDZZ` confirms
-  `long __cdecl TWN_DrawText(TWN_FONT *, char *, int, int, int, int, int, int,
+  `?TWN_DrawText@@YAJPAVFONT@@PADHHHHHHKPBDZZ` confirms
+  `long __cdecl TWN_DrawText(FONT *, char *, int, int, int, int, int, int,
   COLORREF, const char *, ...)`. No reference TOWN DLL string mentions
   `TWN_DrawText` or its local names; the semantic names are retained.
 
-## `TWN_BUTTON::Process` exact match (2026-12-23)
+## `CButton::Process` exact match (2026-12-23)
 
 - REA IDA disassembly `0x1000db10` (576 bytes, including the 5-dword jump
   table and 240-byte case map) confirms the reconstruction is functionally
@@ -1250,11 +1257,11 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   [esi+0x28],2` / `jne` / `xor eax,eax` sequence.
 - `TOWN.h` carries a guarded `WM_MOUSEWHEEL` fallback (`0x020A`) because the
   VC6 headers hide that message unless `_WIN32_WINNT >= 0x0400`.
-- `TWN_BUTTON::Process` is now **100.00%** and drops out of the method queue;
+- `CButton::Process` is now **100.00%** and drops out of the method queue;
   re-measured TOWN Accuracy/Progress **91.61% / 91.61%**, Implemented 210/210,
   `.text` parity `0x185ca`, `datacmp` 861 variables / 0 issues, `verexp` empty.
 - Naming recheck: the reference TOWN DLL has no string mentioning `Process` or
-  its parameter names; the existing `TWN_BUTTON::Process(POINT *, int, int,
+  its parameter names; the existing `CButton::Process(POINT *, int, int,
   int)` semantic names are retained.
 
 ## `TWN_SHIPYARD::SelectItem` exact match (2026-12-23)
@@ -1278,7 +1285,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   confirms `void TWN_SHIPYARD::SelectItem(int index)`; no reference TOWN DLL
   string mentions `SelectItem` or `index`, so the semantic names are retained.
 
-## `TWN_UI_MANAGER::TWN_UI_MANAGER` exact match (2026-12-23)
+## `UI_MANAGER::UI_MANAGER` exact match (2026-12-23)
 
 - REA IDA disassembly `0x10011ba0` (20 bytes) confirms the reconstruction is
   functionally identical: the constructor initializes `count` (0x44), `active`
@@ -1286,14 +1293,14 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   stores `count = 0` first, then `active = -1`, `pressed = -1`, and
   `redrawAll = 0` last; reordering the assignments in `e_2d.cpp` to that source
   order restored the reference instruction sequence.
-- `TWN_UI_MANAGER::TWN_UI_MANAGER` is now **100.00%** and drops out of the
+- `UI_MANAGER::UI_MANAGER` is now **100.00%** and drops out of the
   method queue; re-measured TOWN Accuracy/Progress **91.95% / 91.95%**,
   Implemented 210/210, `.text` parity `0x185da`, `datacmp` 861 variables /
   0 issues.
 - Naming recheck: no reference TOWN DLL string mentions the constructor or its
-  members; the existing `TWN_UI_MANAGER` field names are retained.
+  members; the existing `UI_MANAGER` field names are retained.
 
-## `TWN_UI_MANAGER::UiDispatch` effective match (2026-12-23)
+## `UI_MANAGER::UiDispatch` effective match (2026-12-23)
 
 - REA IDA disassembly `0x10011f20` (554 bytes) confirms the reconstruction is
   functionally identical; the 61.99% row was source-shape and compiler-entropy
@@ -1312,8 +1319,8 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Re-measured TOWN Accuracy/Progress **92.26% / 92.26%**, Implemented 210/210,
   `.text` parity `0x185ea`, `datacmp` 861 variables / 0 issues, 10/10 vtables
   100%, `verexp` empty, annotation lint clean.
-- Naming recheck: decorated symbol `?UiDispatch@TWN_UI_MANAGER@@QAEHHHH@Z`
-  confirms `int __thiscall TWN_UI_MANAGER::UiDispatch(int, int, int)`. No
+- Naming recheck: decorated symbol `?UiDispatch@UI_MANAGER@@QAEHHHH@Z`
+  confirms `int __thiscall UI_MANAGER::UiDispatch(int, int, int)`. No
   reference TOWN DLL string mentions `UiDispatch`, `event`, `wParam` or `lParam`;
   the semantic parameter names are retained.
 
@@ -1363,7 +1370,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Re-measured TOWN Accuracy/Progress **92.34% / 92.34%**, Implemented 210/210,
   perfect function rows 169/210, `.text` parity `0x185ea`, `datacmp` 861
   variables / 0 issues, 10/10 vtables 100%, `verexp` empty.
-- Naming recheck: the decorated symbol `?TWN_ShipyardButtonNotify@@YIXPAVTWN_BUTTON@@PAVTWN_SHIPYARD@@@Z`
+- Naming recheck: the decorated symbol `?TWN_ShipyardButtonNotify@@YIXPAVCButton@@PAVTWN_SHIPYARD@@@Z`
   confirms the callback parameter types; no reference TOWN string mentions the
   callback or its local `shipyard` handle, so the semantic names are retained.
 
@@ -1391,7 +1398,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 
 - REA IDA/Ghidra disassembly `0x10004CC0` already matched the reconstruction
   functionally; the 61.16% row was source-shape, frame-layout and scheduling
-  residue. The reference frame is `0x225cc`: `TWN_IDF` at `[esp+0x31c]`, a
+  residue. The reference frame is `0x225cc`: `IDF` at `[esp+0x31c]`, a
   main 256-byte buffer at `[esp+0x21c]` used for every path/title/final
   `sprintf`, an `islandDescription` buffer at `[esp+0x11c]` used as the island text read
   destination and title format source, and a third 256-byte island-path buffer
@@ -1431,7 +1438,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   mentions `Show`, `islandPath`, `GetRigPercent`, or the local buffer names,
   so the semantic names are retained.
 
-## `TWN_PATH::ResolveApp` reconstruction (2026-12-24)
+## `LOCALIZED_PATH::ResolveApp` reconstruction (2026-12-24)
 
 - REA IDA `0x1000EC70` (624 bytes) and `0x1000EAC0` confirm the shared
   `#`/`@` token expansion path: inline `TWN_SplitToken`-equivalent checks and
@@ -1446,7 +1453,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   helper result in `next`, `segment = next` before the profile read, `strcpy`
   tail, and the reference `in < strlen(returned) + 1` loop condition.
 - The reference has one shared epilogue on both paths with no EAX setup, so
-  `ResolveApp` is `void` (`?ResolveApp@TWN_PATH@@QAEXPBDPAD@Z`); updated
+  `ResolveApp` is `void` (`?ResolveApp@LOCALIZED_PATH@@QAEXPBDPAD@Z`); updated
   `TOWN.h` and the catalogue symbol.
 - The `$` language expansion loop is the same clean `for (unsigned int in = 0;
   in < strlen(returned) + 1; ++in)` form as `GetKey`/`GetKeyInto`, with the
@@ -1456,7 +1463,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   reference allocation (`this` in `ebx`, `next` and `segment` in the two stack
   slots, tail loading `segment` from `[esp+0x14]`) and the full 221-instruction
   body.
-- `TWN_PATH::ResolveApp` is now **100.00%**; re-measured TOWN
+- `LOCALIZED_PATH::ResolveApp` is now **100.00%**; re-measured TOWN
   Accuracy/Progress **99.93% / 99.93%**, Implemented 210/210, `.text` parity
   `0x1854a` bytes on both sides, `datacmp` 862 variables / 0 issues, 10/10
   vtables 100%, `verexp` empty, `annotations_lint --strict` clean.
@@ -1531,7 +1538,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
      set and rotates the other 16-byte and 4-byte local slots away from the
      reference. The method is left at 97.50% and marked done in the queue.
 - Naming recheck: decorated symbol
-  `?TWN_CreateTextBox@@YIHPBD0PAXPAVTWN_2D@@H1HH@Z` confirms the parameter
+  `?TWN_CreateTextBox@@YIHPBD0PAXPAVUI_2D@@H1HH@Z` confirms the parameter
   types; no reference TOWN DLL string mentions the local names, so the
   existing semantic names are kept (the three scratch rects keep their
   inherited `r36`/`r37`/`r38` names).
@@ -1562,7 +1569,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 ## `TWN_TRADE::GenerateGoods` reconstruction (2026-12-26)
 
 - Functional identity checked against REA IDA `0x1000b2e0` (2173 bytes):
-  the reference constructs and destroys two `TWN_IDF` locals (the second is
+  the reference constructs and destroys two `IDF` locals (the second is
   only constructed/destructed), parses the island `.gst` plus/minus/`!` lists
   with pointer-walking copies, walks `goods.idf` for up to 32 goods, builds
   found flags, rolled price/quantity/stock state, writes the `elapsedDays`
@@ -1597,7 +1604,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   no reference TOWN DLL string mentions `GenerateGoods` or its locals, so the
   semantic names (including the second `islandsIdf` IDF) are retained.
 
-## `TWN_PATH::ResolveTemplate` exact match and void UI signatures (2026-12-25)
+## `LOCALIZED_PATH::ResolveTemplate` exact match and void UI signatures (2026-12-25)
 
 - REA IDA `0x1000eac0` (384 bytes) shows the reference returns no explicit
   value: the `#key#` expansion loop uses the inlined `SplitPathToken` helper
@@ -1614,27 +1621,27 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   as copy temporaries. The inlined `strcat`/`strcpy` then match instruction
   for instruction.
 - The same `void` return applies to the sibling UI methods whose reference
-  bodies fall off the end without materializing `eax`: `TWN_WINDOW::Create`,
-  `TWN_SHIPYARD::Create`, `TWN_TRADE::Create` and `TWN_PATH::GetKeyInto`
+  bodies fall off the end without materializing `eax`: `UI_DIALOG_WINDOW::Create`,
+  `TWN_SHIPYARD::Create`, `TWN_TRADE::Create` and `LOCALIZED_PATH::GetKeyInto`
   (declared `void` in `TOWN.h`/`shipyard.h`/`trade.h` and their catalogue
   symbols updated to `UAEXXZ`/`QAEXPAD`/`QAEXPBD0PAD`). This also removed the
   trailing `mov eax` residue in `TWN_SHIPYARD::Create` and
   `TWN_TRADE::Create`.
-- `TWN_PATH::ResolveTemplate` is **100.00%** and drops out of the method
-  queue; `TWN_WINDOW::Create`, `TWN_SHIPYARD::Create` and
-  `TWN_TRADE::Create` are **100.00%** as well; `TWN_PATH::ResolveKey` is
+- `LOCALIZED_PATH::ResolveTemplate` is **100.00%** and drops out of the method
+  queue; `UI_DIALOG_WINDOW::Create`, `TWN_SHIPYARD::Create` and
+  `TWN_TRADE::Create` are **100.00%** as well; `LOCALIZED_PATH::ResolveKey` is
   **100.00%**. Re-measured TOWN Accuracy/Progress **93.71% / 93.71%**,
   Implemented 210/210, `.text` parity `0x185fa bytes on both sides`,
   `datacmp` 861 variables / 0 issues, 10/10 vtables 100%, `verexp` empty,
   `annotations_lint --strict` clean.
 - Naming recheck: the canonical PDB names now carry the reconstructed void
-  signatures (`?ResolveTemplate@TWN_PATH@@QAEXPAD@Z`,
-  `?GetKeyInto@TWN_PATH@@QAEXPBD0PAD@Z`, `?Create@TWN_WINDOW@@UAEXXZ`,
+  signatures (`?ResolveTemplate@LOCALIZED_PATH@@QAEXPAD@Z`,
+  `?GetKeyInto@LOCALIZED_PATH@@QAEXPBD0PAD@Z`, `?Create@UI_DIALOG_WINDOW@@UAEXXZ`,
   `?Create@TWN_SHIPYARD@@UAEXXZ`, `?Create@TWN_TRADE@@UAEXXZ`); no reference
   TOWN string mentions these names or local buffers, so semantic local names
   (`destination`, `keyName`, `returned`, `segment`, `next`) are retained.
 
-## `TWN_GAME_SHIP::FleetAssign` exact match (2026-12-25)
+## `PLAYER::FleetAssign` exact match (2026-12-25)
 
 - REA IDA `0x10002380` (118 bytes) shows the reference scans `m_slots[0..5]`
   for the previous ship at `m_slots[index]` (`index` from `other->m_slot`,
@@ -1646,13 +1653,13 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   and the old ship in `esi` and emits the reference `test eax, eax; jl` before
   the clear; the earlier direct clear/break form swapped `esi`/`edi` and
   omitted that guard, leaving the row at **57.50%**.
-- `TWN_GAME_SHIP::FleetAssign` is now **100.00%** and drops out of the method
+- `PLAYER::FleetAssign` is now **100.00%** and drops out of the method
   queue; re-measured TOWN Accuracy/Progress **93.91% / 93.91%**, Implemented
   **210 / 210**, perfect function rows **175 / 210**, `.text` parity
   `0x185fa bytes on both sides`, `datacmp` 861 variables / 0 issues, 10/10
   vtables 100%, `verexp` empty.
-- Naming recheck: catalogue symbol `?FleetAssign@TWN_GAME_SHIP@@QAEHPAU1@@Z`
-  confirms `int __thiscall TWN_GAME_SHIP::FleetAssign(TWN_GAME_SHIP *)`;
+- Naming recheck: catalogue symbol `?FleetAssign@PLAYER@@QAEHPAU1@@Z`
+  confirms `int __thiscall PLAYER::FleetAssign(PLAYER *)`;
   no reference TOWN DLL string mentions `FleetAssign`, `other`, `index`,
   `old`, `found` or `i`, so the semantic names are retained.
 
@@ -1686,7 +1693,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   string mentions `Input`, `event`, `wParam` or `lParam`, so the semantic
   parameter names are retained.
 
-## `TWN_2D::AttachEditBoxButtons` exact match (2026-12-25)
+## `UI_2D::AttachEditBoxButtons` exact match (2026-12-25)
 
 - Functional identity checked against REA IDA `0x1000f900` (377 bytes):
   the reference validates `edit`, scans `m_widgets[0..m_widgetCount]` for it,
@@ -1694,26 +1701,26 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `SetSize(60)`, then repeats for the DOWN button with id 1 / `downRect` and
   `edit->m_scrollDown`. The reconstruction's duplicated `new`/`Setup`/widget
   registration blocks were wrong in source shape: the reference is the
-  inlined body of two `TWN_2D::CreateButton` calls (the same function is at
+  inlined body of two `UI_2D::CreateButton` calls (the same function is at
   `0x1000f720`). Calling `CreateButton(0, upRect, state, flags,
   (int)TWN_NoopCallback, (int)edit)` and `CreateButton(1, downRect, ...)` lets
   VC6 `/Ob2` inline both calls and reproduces the reference 134-instruction
   sequence exactly: `esi` holds `this`, `edi` holds the button pointer, the
   two inline call sites keep their three separate down failure/success
   return tails, and every call/offset/branch matches.
-- `TWN_2D::AttachEditBoxButtons` is now **100.00%** and drops out of the method
+- `UI_2D::AttachEditBoxButtons` is now **100.00%** and drops out of the method
   queue; re-measured TOWN Accuracy/Progress **94.32% / 94.32%**, Implemented
   **210 / 210**, perfect function rows **177 / 210**, `.text` parity
   `0x1862a bytes on both sides`, `datacmp` 861 variables / 0 issues, 10/10
   vtables 100%, `verexp` empty.
 - Naming recheck: decorated symbol
-  `?AttachEditBoxButtons@TWN_2D@@QAEXPAVTWN_EDITBOX@@PAUtagRECT@@1HH@Z`
-  confirms `void __thiscall TWN_2D::AttachEditBoxButtons(TWN_EDITBOX *,
+  `?AttachEditBoxButtons@UI_2D@@QAEXPAVCScrollBar@@PAUtagRECT@@1HH@Z`
+  confirms `void __thiscall UI_2D::AttachEditBoxButtons(CScrollBar *,
   RECT *, RECT *, int, int)`. No reference TOWN DLL string mentions
   `AttachEditBoxButtons` or its local names, so the semantic names (`edit`,
   `upRect`, `downRect`, `state`, `extraFlags`, `flags`, `up`, `down`) are retained.
 
-## `TWN_GAME_SHIP::GetSkill` exact match (2026-12-25)
+## `PLAYER::GetSkill` exact match (2026-12-25)
 
 - REA IDA disassembly `0x10002400` (95 bytes) shows the parameter is a signed
   `int`: after the `index == 9` shortcut it checks `index < 0 || index >= 9`
@@ -1729,16 +1736,16 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   return skillValue;`) also restored the reference loop register roles (partial sum
   in `eax`, slot pointer in `edx`) and the signed `sub eax,edx; jns` clamp with
   `xor eax,eax` on the negative path.
-- `TWN_GAME_SHIP::GetSkill` is now **100.00%** and drops out of the method
+- `PLAYER::GetSkill` is now **100.00%** and drops out of the method
   queue; updated `shipyard.h`, `ship.cpp` and the catalogue symbol to
-  `?GetSkill@TWN_GAME_SHIP@@QAEHH@Z`. Re-measured TOWN Accuracy/Progress
+  `?GetSkill@PLAYER@@QAEHH@Z`. Re-measured TOWN Accuracy/Progress
   **94.74% / 94.74%**, Implemented 210/210, `.text` parity `0x1861a` bytes on
   both sides, `datacmp` 861 variables / 0
   issues, 10/10 vtables 100%, `verexp` empty, `annotations_lint --strict`
   clean.
-- Naming recheck: decorated symbol `?GetSkill@TWN_GAME_SHIP@@QAEHH@Z` confirms
-  `int __thiscall TWN_GAME_SHIP::GetSkill(int)`. No reference TOWN DLL string
-  mentions `GetSkill` or `TWN_GAME_SHIP` (`skill` appears only in the
+- Naming recheck: decorated symbol `?GetSkill@PLAYER@@QAEHH@Z` confirms
+  `int __thiscall PLAYER::GetSkill(int)`. No reference TOWN DLL string
+  mentions `GetSkill` or `PLAYER` (`skill` appears only in the
   `RESOURCE\WORLDS\skills.idf` data string), so the semantic names are
   retained.
 
@@ -1778,7 +1785,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   TOWN DLL has no `ChangeQuantity`, `TWN_TRADE` or `delta` strings, so the
   semantic parameter name is retained.
 
-## `TWN_GAME_SHIP::UpdateExperience` exact match (2026-12-25)
+## `PLAYER::UpdateExperience` exact match (2026-12-25)
 
 - Functional identity checked against REA IDA disassembly `0x10002220`
   (352 bytes, 103 instructions): the method adds `amount` to
@@ -1801,14 +1808,14 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
     before storing `m_nextRank` restore the `i==0` fallthrough
     (`mov [esp+0x10], ebx`), the shared case-4/else store, and the
     `ebp` rankGain / `edi` count / `ebx` index allocation.
-- `TWN_GAME_SHIP::UpdateExperience` is now **100.00%** and drops out of the
+- `PLAYER::UpdateExperience` is now **100.00%** and drops out of the
   method queue; re-measured TOWN Accuracy/Progress **94.96% / 94.96%**,
   Implemented 210/210, perfect function rows 180/210, `.text` parity
   `0x1861a bytes on both sides`, `datacmp` 861 variables / 0 issues,
   10/10 vtables 100%, `verexp` empty, `annotations_lint --strict` clean.
-- Naming recheck: decorated symbol `?UpdateExperience@TWN_GAME_SHIP@@QAEHH@Z`
-  confirms `int __thiscall TWN_GAME_SHIP::UpdateExperience(int)`; the
-  reference TOWN DLL contains no `UpdateExperience`, `TWN_GAME_SHIP` or
+- Naming recheck: decorated symbol `?UpdateExperience@PLAYER@@QAEHH@Z`
+  confirms `int __thiscall PLAYER::UpdateExperience(int)`; the
+  reference TOWN DLL contains no `UpdateExperience`, `PLAYER` or
   `amount` string, so the semantic parameter name is retained.
 
 ## `TWN_TRADE::Input` exact match (2026-12-25)
@@ -1853,7 +1860,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `m_topLine` / `m_visibleLines` / `m_lineCount`, forwards
   `ProcessEvent(&point, 0x113, delta, 0)` through `m_ui2d`, and returns 1.
 - Source-shape fixes that closed the row:
-  - Removed the cached `TWN_TEXTPANEL *desc` local and accessed `m_editDesc`
+  - Removed the cached `CEdit *desc` local and accessed `m_editDesc`
     directly in both `SetEnabledState` calls. This makes VC6 reload
     `m_editDesc` after the first call (as in the reference) and keeps `edi` for
     `delta`/`ebx` for the description temporary instead of holding the panel in
@@ -1954,7 +1961,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   corresponding `src` edges by the reciprocal x/y scale factors computed
   from the original dest/src spans (with a zero-scale guard).
 - Source-shape fixes that closed the row: matching the already-verified
-  `TWN_FONT::ClipBlit` shape, both scales are single-precision
+  `FONT::ClipBlit` shape, both scales are single-precision
   `(float)span / (float)span` divisions with `1.0f / scale` reciprocals,
   the clipping arithmetic uses plain `int`/`float` expressions with no
   `(double)` casts, and the local order follows the reference:
@@ -1984,7 +1991,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   mouse-move calls and frame-time accounting.
 - The original accesses `g_playerShip` and `g_worldData` through their
   globals rather than caching a ship pointer; `g_playerShip` now has the
-  semantic `TWN_GAME_SHIP *` type (`TOWN.h`, `z_globals.cpp`). Matching the
+  semantic `PLAYER *` type (`TOWN.h`, `z_globals.cpp`). Matching the
   reference schedule required loading day/month/year from `g_playerShip`,
   reading the saved `g_regionEntry` back after `GenerateGoods`, writing
   `m_shipRankNumPtr` before `m_crewCurPtr`, and using the `for` ship-search
@@ -2030,8 +2037,8 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `0x1861a bytes on both sides`, `datacmp` 861 variables / 0 issues,
   `verexp` empty.
 - Naming recheck: decorated symbol
-  `?TWN_DrawTextBlock@@YIHPAVTWN_TEXTPANEL@@PAVTWN_WINDOW@@@Z` confirms
-  `int __fastcall TWN_DrawTextBlock(TWN_TEXTPANEL *, TWN_WINDOW *)`; no
+  `?TWN_DrawTextBlock@@YIHPAVCEdit@@PAVUI_DIALOG_WINDOW@@@Z` confirms
+  `int __fastcall TWN_DrawTextBlock(CEdit *, UI_DIALOG_WINDOW *)`; no
   reference TOWN DLL string mentions the function or its locals, so the
   semantic parameter names (`panel`, `window`) are retained.
 
@@ -2138,7 +2145,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
     before `g_shipIndex` and `g_goldPtr` after it.
   - Replaced the local `record` and `ship` pointers with direct
     `g_worldData->m_ships[g_shipIndex]` and
-    `reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)` accesses. This makes
+    `reinterpret_cast<PLAYER *>(g_selectedShip)` accesses. This makes
     VC6 keep the record base in `ebp` as `g_worldData + index * 0xe0` (with
     the `0x222c0` array offset in each field displacement) and keeps the ship
     in `edx` only after the record base is formed, matching all register roles
@@ -2182,7 +2189,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   DLL string mentions the method or its locals, so the semantic names are
   retained.
 
-## `TWN_TEXTPANEL::Layout` exact match (2026-12-25)
+## `CEdit::Layout` exact match (2026-12-25)
 
 - Functional identity checked against REA IDA disassembly `0x1000e010`
   (488 bytes): reject empty text, resolve `m_font->GetFontId(m_fontName,
@@ -2201,22 +2208,22 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   reference instruction sequence and 0x418 frame exactly.
 - REA/IDA shows the reference glyph base pointer is `entry + 0x144` with `cx`
   at `+4`, i.e. the shared `{ unk_00; cx; unk_08; }` glyph layout used by
-  `INTRO_GLYPH`, not the earlier `cx`-first layout. Updated `TWN_FONT_GLYPH`
-  and shifted `TWN_FONT_ENTRY::glyphs` to `+0x144` with a trailing 4-byte
+  `INTRO_GLYPH`, not the earlier `cx`-first layout. Updated `FONT_GLYPH`
+  and shifted `FONT_ENTRY::glyphs` to `+0x144` with a trailing 4-byte
   `unk_D08` field preserving the 0xD0C entry stride. All glyph `.cx` effective
   addresses and the existing 100% TOWN rows stay unchanged. Added the missing
   catalogue `GLOBAL` marker for `g_strPunctuationChars` at `0x1001cec0`
   (`datacmp` now 862 variables / 0 issues).
-- `TWN_TEXTPANEL::Layout` is now **100.00%** and drops out of the method
+- `CEdit::Layout` is now **100.00%** and drops out of the method
   queue; re-measured TOWN Accuracy/Progress **98.51% / 98.51%**, Implemented
   **210 / 210**, effective matching rows 199/210 (192 raw exact + 7 effective),
   `.text` parity `0x1861a bytes on both sides`, `datacmp` 862 variables / 0
   issues, 10/10 vtables 100%, `verexp` empty, `annotations_lint --strict`
   clean.
 - Naming recheck: decorated symbol
-  `?Layout@TWN_TEXTPANEL@@QAEHHPBDH@Z` confirms
-  `int __thiscall TWN_TEXTPANEL::Layout(int, const char *, int)`; no reference
-  TOWN DLL string mentions `Layout` or `TWN_TEXTPANEL`, so the canonical method
+  `?Layout@CEdit@@QAEHHPBDH@Z` confirms
+  `int __thiscall CEdit::Layout(int, const char *, int)`; no reference
+  TOWN DLL string mentions `Layout` or `CEdit`, so the canonical method
   name and parameters are retained.
 
 ## `TOWN::ProcessMessage(unsigned char *)` exact match (2026-12-25)
@@ -2277,7 +2284,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   reference TOWN DLL string mentions the function or its local names, so the
   semantic parameter/local names are retained.
 
-## `TWN_FONT::BlendSurfaces` exact match (2026-12-25)
+## `FONT::BlendSurfaces` exact match (2026-12-25)
 
 - Functional identity checked against REA IDA/Ghidra disassembly `0x1000ffe0`
   (659 bytes): `LockSprite` source/destination, `GetSpriteRect` byte pitches,
@@ -2290,19 +2297,19 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   now uses the same branch form as `INTRO_FONT::BlendSurfaces` and the pixel
   loop is the reference-matching `__asm` block under the user-approved
   2026-12-25 inline-assembly exception (same as `INTRO_FONT::BlendSurfaces`,
-  `MenuFont::BlendSurfaces` and `MENU` `SaveSurfaceAsTga`; see `AGENTS.md`
+  `FONT::BlendSurfaces` and `MENU` `SaveSurfaceAsTga`; see `AGENTS.md`
   rule 4). No `#pragma optimize` is needed because inline assembly itself
   disables `/Oy` frame-pointer omission and reproduces the reference EBP
   frame, register allocation and spills.
-- `TWN_FONT::BlendSurfaces` is now **100.00%** and drops out of the method
+- `FONT::BlendSurfaces` is now **100.00%** and drops out of the method
   queue; re-measured TOWN Accuracy/Progress **99.41% / 99.41%**, Implemented
   **210 / 210**, `.text` parity `0x1858a bytes on both sides`, `datacmp` 862
   variables / 0 issues, 10/10 vtables 100%, `verexp` empty.
-- Naming recheck: decorated symbol `?BlendSurfaces@TWN_FONT@@QAEXHH@Z`
+- Naming recheck: decorated symbol `?BlendSurfaces@FONT@@QAEXHH@Z`
   confirms the two `int` surface parameters; no reference TOWN DLL string
   mentions the method or its local names, so the semantic names are retained.
 
-## `TWN_2D::ProcessEvent` exact match (2026-12-25)
+## `UI_2D::ProcessEvent` exact match (2026-12-25)
 
 - Functional identity checked against REA IDA/Ghidra disassembly
   `0x1000fba0` (1086 bytes): widget-count and modal guards, viewport translation
@@ -2331,19 +2338,19 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
     assigned `m_drawPos = localPoint;`, making the reference struct-copy epilogue
     schedule (`pop ebp; mov [esi+0Ch],ecx; pop ebx; mov [esi+10h],edx`)
     fall out of the source.
-- `TWN_2D::ProcessEvent` is now **100.00%** (raw 100.00%, zero diff
+- `UI_2D::ProcessEvent` is now **100.00%** (raw 100.00%, zero diff
   instructions) and drops out of the method queue; re-measured TOWN
   Accuracy/Progress **99.74% / 99.74%**, Implemented **210 / 210**, `datacmp`
   862 variables / 0 issues, 10/10 vtables 100%, `verexp` empty.
 - Naming recheck: decorated symbol
-  `?ProcessEvent@TWN_2D@@QAEHPAUtagPOINT@@HHH@Z` confirms
-  `int __thiscall TWN_2D::ProcessEvent(POINT *, int, int, int)`; no reference
+  `?ProcessEvent@UI_2D@@QAEHPAUtagPOINT@@HHH@Z` confirms
+  `int __thiscall UI_2D::ProcessEvent(POINT *, int, int, int)`; no reference
   TOWN DLL string mentions `ProcessEvent`, `point`, `event`, `wParam`, `lParam`
   or `m_drawPos`, so the canonical method name and semantic names are retained.
 
 ## `TOWN::Realize` exact match (2026-12-26)
 
-- Restored the reference inline timing read after `TWN_UI_MANAGER::UiUpdate`
+- Restored the reference inline timing read after `UI_MANAGER::UiUpdate`
   (`0x1000880d` call to `0x10011cc0`, then `0x10008817 rdtsc; mov [ebp+arg_4],
   eax`) as the user-approved 2026-12-26 `__asm` block (`rdtsc; mov key, eax`)
   in `sd1_source/TOWN/TOWN.cpp`, with the surrounding C unchanged. Inline
@@ -2403,10 +2410,10 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `(cleared * 0.03125f - 0.0625f) * 1.0666667f` clamped at zero, and return
   `total / (float)maxRig * 100.0f`.
 - The remaining 80.00% raw-matching residue was only a register swap: the
-  local `TWN_GAME_SHIP *ship` cache put the ship in `eax` and `maxRig` in
+  local `PLAYER *ship` cache put the ship in `eax` and `maxRig` in
   `ecx`, while the reference keeps the ship in `ecx` and `maxRig` in `eax`
   (`mov ecx,[g_selectedShip]; mov eax,[ecx+0x7f0]`). Accessing
-  `reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)` directly lets VC6 CSE
+  `reinterpret_cast<PLAYER *>(g_selectedShip)` directly lets VC6 CSE
   the global load into `ecx` and reproduces every reference instruction.
 - `TWN_SHIPYARD::GetRigPercent` is now **100.00%** (raw matching 100.00%, zero
   diff instructions) and drops out of the matching method queue; re-measured
@@ -2419,7 +2426,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   DLL string mentions `GetRigPercent` or `TWN_SHIPYARD`, so the canonical name
   is retained.
 
-## `TWN_UI_MANAGER::UiDispatch` exact match (2026-12-26)
+## `UI_MANAGER::UiDispatch` exact match (2026-12-26)
 
 - REA IDA disassembly `0x10011f20` (554 bytes, 205 instructions) confirms the
   reconstruction is functionally identical; this supersedes the 2026-12-23
@@ -2436,14 +2443,14 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
     directly instead of staging a local `active` temporary, restoring the
     reference `ecx` temporary and the caller-saved register roles in the two
     later `WM_LBUTTONDOWN` scans.
-- `TWN_UI_MANAGER::UiDispatch` is now **100.00%** (raw matching 100.00%) and
+- `UI_MANAGER::UiDispatch` is now **100.00%** (raw matching 100.00%) and
   drops out of the matching method queue; re-measured TOWN Accuracy/Progress
   **99.75% / 99.75%**, Implemented **210 / 210**, **204/210** exact function
   rows, `.text` parity `0x1855a bytes on both sides`, `datacmp` 862 variables /
   0 issues, 10/10 vtables 100%, `verexp` empty, `annotations_lint --strict`
   clean.
-- Naming recheck: decorated symbol `?UiDispatch@TWN_UI_MANAGER@@QAEHHHH@Z`
-  confirms `int __thiscall TWN_UI_MANAGER::UiDispatch(int, int, int)`. No
+- Naming recheck: decorated symbol `?UiDispatch@UI_MANAGER@@QAEHHHH@Z`
+  confirms `int __thiscall UI_MANAGER::UiDispatch(int, int, int)`. No
   reference TOWN DLL string mentions `UiDispatch`, `event`, `wParam`, `lParam`
   or `hit`; the canonical method name and semantic names (including the
   resolved `hit` index) are retained.
@@ -2472,12 +2479,12 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   / 0 issues, 10/10 vtables 100%, `verexp` empty, `annotations_lint --strict`
   clean.
 - Naming recheck: decorated symbol
-  `?TWN_CreateTextBox@@YIHPBD0PAXPAVTWN_2D@@H1HH@Z` confirms the parameter
+  `?TWN_CreateTextBox@@YIHPBD0PAXPAVUI_2D@@H1HH@Z` confirms the parameter
   types; no reference TOWN DLL string mentions the local names, so the
   semantic names (including the block-scoped `decorRect1`/`2`/`3` scratch
   rects) are retained. The four-pointer call to the eight-conversion
   `g_strFormatInt8` is recorded as an original-engine bug
-  (`docs/original-engine-bugs.md` item 31).
+  (`docs/original-engine-bugs.md` #31).
 
 ## `TWN_SHIPYARD::UpdateInfo` highlight-order refinement (2026-12-26)
 
@@ -2558,8 +2565,8 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 
 ## Shared 0xA60 player/ship canonicalization (2026-12-28)
 
-`TWN_GAME_SHIP` and `TWN_TRADE_SHIP_VIEW` were replaced by the canonical
-`COMMON_H` `PLAYER` class; the four `TWN_GAME_SHIP` methods remain in `ship.cpp`
+`PLAYER` and `TWN_TRADE_SHIP_VIEW` were replaced by the canonical
+`COMMON_H` `PLAYER` class; the four `PLAYER` methods remain in `ship.cpp`
 as `PLAYER::*` and the trade helpers return `PLAYER *`. `TOWN_SHIP_MODEL_REF`
 was removed on 2026-12-28: `TWN_FindShipIndex` and `TWN_FindShipIndexLocal`
 take `PLAYER *` and compare `shipObject->m_ship.m_model` (+0x4F8), updating

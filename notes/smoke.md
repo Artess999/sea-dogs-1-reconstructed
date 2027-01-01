@@ -73,17 +73,17 @@ reference's `add eax,0x10/4; mov [ebp+8],eax` parameter-slot updates.
 
 | ref address | body | catalogue symbol / row | row |
 |---|---|---|---:|
-| 0x10001000 | `SMOKE_BASE` ctor | `??0SMOKE_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | `Entity::Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001060 | folded `ret 8` zero stub | `?f4@Entity@@UAEKKK@Z` | 100 |
-| 0x10001070 | folded `ret 4` zero stub | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001080 | folded `ret 0C` zero stub | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001090 | shared scalar deleting destructor | `??_GSMOKE_BASE@@UAEPAXI@Z` | 100 |
-| 0x100010b0 | `SMOKE_BASE::Init` (`m_flags=0x10`) | `?Init@SMOKE_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | base `Realize`/`ProcessMessage` folded | `?Realize@SMOKE_BASE@@UAEKK@Z` (row `ProcessMessage`) | 100 |
-| 0x100010d0 | base `Set6` | `?Set6@SMOKE_BASE@@UAEKKKKKKK@Z` | 100 |
-| 0x10001120 | base `SetValue` | `?SetValue@SMOKE_BASE@@UAEKKM@Z` | 100 |
-| 0x10001140 | base `f4` (`mov eax,1; ret 8`) | `?f4@SMOKE_BASE@@UAEKKK@Z` | 100 |
+| 0x10001000 | `GAME_ENTITY` ctor | `??0GAME_ENTITY@@QAE@XZ` (`GAME_ENTITY::GAME_ENTITY`) | 100 |
+| 0x10001050 | `Entity::Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` (`Entity::Init`) | 100 |
+| 0x10001060 | folded `ret 8` zero stub | `?Realize@Entity@@UAEJKJ@Z` (`Entity::Realize`) | 100 |
+| 0x10001070 | folded `ret 4` zero stub | `?ProcessMessage@Entity@@UAEJPAE@Z` (`Entity::ProcessMessage(unsigned char *)`) | 100 |
+| 0x10001080 | folded `ret 0C` zero stub | `?ProcessMessage@Entity@@UAEJKKK@Z` (`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | 100 |
+| 0x10001090 | shared scalar deleting destructor | `??_EGAME_ENTITY@@UAEPAXI@Z` (`Entity::\`scalar deleting destructor'`) | 100 |
+| 0x100010b0 | `GAME_ENTITY::Init` (`m_flags=0x10`) | `?Init@GAME_ENTITY@@UAEHPAX@Z` (`GAME_ENTITY::Init`) | 100 |
+| 0x100010c0 | base `ProcessMessage` folded | `?Execute@GAME_ENTITY@@UAEJK@Z` (`GAME_ENTITY::ProcessMessage`) | 100 |
+| 0x100010d0 | base `SetAllValues` | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` (`GAME_ENTITY::SetAllValues`) | 100 |
+| 0x10001120 | base `SetValue` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` (`GAME_ENTITY::SetValue`) | 100 |
+| 0x10001140 | base `Realize` (`mov eax,1; ret 8`) | `?Realize@GAME_ENTITY@@UAEJKJ@Z` (`GAME_ENTITY::Realize`) | 100 |
 | 0x10001150 | `CFireFort` ctor | `??0CFireFort@@QAE@XZ` | 100 |
 | 0x10001180 | `CFireFort` scalar deleting destructor | `??_GCFireFort@@UAEPAXI@Z` | 100 |
 | 0x100011c0 | `CFireFort` plain destructor | `??1CFireFort@@UAE@XZ` | 100 |
@@ -104,15 +104,15 @@ reference's `add eax,0x10/4; mov [ebp+8],eax` parameter-slot updates.
 | 0x10001e90 | `CSmoke::SpawnParticle` | `?SpawnParticle@CSmoke@@QAEEHMM@Z` | 100 |
 | 0x100020d0 | `CreateEntity` - `new CSmokeContainer` (0x16064) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10002120 | `CSmokeContainer` scalar deleting destructor (32 clouds) | `??_GCSmokeContainer@@UAEPAXI@Z` | 100 |
-| 0x10002160 | `CSmokeContainer::Init` | `?Init@CSmokeContainer@@UAEKPAX@Z` | 100 |
-| 0x10002220 | `CSmokeContainer::ProcessMessage` | `?ProcessMessage@CSmokeContainer@@UAEKPAUMESSAGE@@@Z` | **80.57** |
+| 0x10002160 | `CSmokeContainer::Init` | `?Init@CSmokeContainer@@UAEHPAX@Z` | 100 |
+| 0x10002220 | `CSmokeContainer::ProcessMessage` | `?ProcessMessage@CSmokeContainer@@UAEJPAE@Z` | **80.57** |
 | 0x100023c0 | `CSmokeContainer::Realize` (draw 32 clouds) | `?Realize@CSmokeContainer@@UAEJKJ@Z` | 100 |
-| 0x10002400 | `CSmokeContainer::Execute` (coordinator wind, update) | `?Execute@CSmokeContainer@@UAEKK@Z` | 100 |
+| 0x10002400 | `CSmokeContainer::Execute` (coordinator wind, update) | `?Execute@CSmokeContainer@@UAEJK@Z` | 100 |
 
 ## Object layout and behaviour notes
 
-- `SMOKE_BASE` (0x158): 11-slot entity base (Entity 9 slots + `SetValue`,
-  `Set6`); ctor zeroes matrix `+0x84` (16 floats), `+0x104` (3 dwords) and
+- `GAME_ENTITY` (0x158): 11-slot entity base (Entity 9 slots + `SetValue`,
+  `SetAllValues`); ctor zeroes matrix `+0x84` (16 floats), `+0x104` (3 dwords) and
   `+0x140` (6 dwords), sets `+0x18=1`, `+0x10=-1`.
 - `CFireFort` (0x234): virtual destructor only; `+0x04` elapsed, `+0x08`
   duration, `+0x0C` 1/duration, `+0x10` 4 phase floats, `+0x20` 16 faces
@@ -275,6 +275,8 @@ differ; the console prints 100.00% for them.
   `CSmoke` geometry/draw/particle functions; 28 functions are counted aligned
   by reccmp. The open residue rows above account for the remaining ~0.73%
   accuracy loss; none contains a missing statement, call, handler or branch.
+- Original-engine bug references: #492 (`g_soundService` unchecked) and #493
+  (`duration == 0` division) preserved.
 
 ## Parser boundary audit (2026-12-26)
 

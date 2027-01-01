@@ -1,21 +1,22 @@
 # ACTION_EDITOR - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-26). First pass was committed at
+Status: **IN PROGRESS** (2027-01-01). First pass was committed at
 `501e0ad` (94.94%), second pass at **97.61%**; the current pass is at
-**Accuracy 99.86% / Progress 99.86%**, **46 / 47** rows raw exact, 47 / 47
-implemented, all 3 vtables 100%, `datacmp` 7/0, `verexp` empty,
+**Accuracy 99.858156% / Progress 99.858156%**, **46 / 47** rows raw exact,
+47 / 47 implemented, all 3 vtables 100%, `datacmp` 7/0, `verexp` empty,
 missed-method audit clean in the module code range. The single remaining open
-row is `ACTION_QUEST_FILE::ReadHeader` (93.33).
+row is `QUEST_FILE::ReadHeader` (93.33). Original-engine bugs recorded: #3,
+#179-#185, #462-#465 (behavior preserved).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.86%**, Progress **99.86%**, Implemented **100.00% (47 / 47)** |
+| `reccmp --nolib` | Accuracy **99.858156%**, Progress **99.858156%**, Implemented **100.00% (47 / 47)** |
 | exact rows | **46 / 47** rows at 1.0; **3 / 3** vtables at 100.00%; 1 open row below |
 | `reccmp-datacmp --all --verbose` | **7 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
-| `reccmp-vtable` | **3 tables, 100%**: `ACTION_EDITOR` `0x100090c0`, `Entity` `0x100090e4`, `ACTION_IDF` `0x10009110` |
+| `reccmp-vtable` | **3 tables, 100%**: `ACTION_EDITOR` `0x100090c0`, `Entity` `0x100090e4`, `IDF` `0x10009110` |
 | `.text` | ref **`0x7dbc`**, accepted/analysis **`0x7db6`** (-0x06); `build_debug_vc6.py`: `.text 0x7db6 bytes on both sides` |
 | `.rdata` | ref **`0xa16`**, accepted **`0x966`** (analysis **`0x986`** from the debug-directory shift); sizes unchanged from pass 1 |
 | `.data` | ref virtual **`0x1a38`** / raw `0x2000`, ours virtual **`0x18b8`** / raw `0x2000`; module globals/strings/tables all annotated and match by name (`datacmp` 7/0); remainder is CRT/library data and literal-pool placement |
@@ -39,8 +40,8 @@ of 5:
   editing, `FormatAction`;
 - `action_field.cpp` - `FindFieldOffset` (separate TU so `/Ob2` does not inline
   it);
-- `action_idf.cpp` - `ACTION_IDF` (`items.idf` / `goods.idf` binary reader);
-- `action_quest.cpp` - `ACTION_QUEST_FILE` (embedded `.ql` reader);
+- `action_idf.cpp` - `IDF` (`items.idf` / `goods.idf` binary reader);
+- `action_quest.cpp` - `QUEST_FILE` (embedded `.ql` reader);
 - `0_data.cpp` - all module initialized data in reference address order. The
   leading `0_` makes the data object link first, matching the reference `.data`
   layout (module data starts at `0x1000a030`).
@@ -54,17 +55,17 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
 | ref address | row | body / catalogue symbol |
 |---|---:|---|
 | 0x10001000 | 100.00 | `CreateEntity` (`?CreateEntity@@YAPAVEntity@@PAD@Z`) |
-| 0x10001040 | 100.00 | folded Entity `Init` stub |
-| 0x10001050 | 100.00 | folded Entity `f5` stub |
-| 0x10001060 | 100.00 | folded ret-4-zero Entity group |
-| 0x10001070 | 100.00 | folded ret-8-zero Entity group |
-| 0x10001080 | 100.00 | Entity scalar deleting destructor |
-| 0x100010a0 | 100.00 | `ACTION_EDITOR` scalar deleting destructor |
+| 0x10001040 | 100.00 | folded Entity `Init` stub (`?Init@Entity@@UAEHPAX@Z`) |
+| 0x10001050 | 100.00 | folded Entity `ProcessMessage` stub (`?ProcessMessage@Entity@@UAEJKKK@Z`) |
+| 0x10001060 | 100.00 | folded Entity `ProcessMessage` stub (`?ProcessMessage@Entity@@UAEJPAE@Z`) |
+| 0x10001070 | 100.00 | folded Entity `Realize` stub (`?Realize@Entity@@UAEJKJ@Z`) |
+| 0x10001080 | 100.00 | Entity scalar deleting destructor (`??_GEntity@@UAEPAXI@Z`) |
+| 0x100010a0 | 100.00 | `ACTION_EDITOR` scalar deleting destructor (`??_GACTION_EDITOR@@UAEPAXI@Z`) |
 | 0x100010e0 | 100.00 | `ACTION_EDITOR::Init` |
-| 0x10001340 | 100.00 | `ACTION_EDITOR::Realize` |
-| 0x10001350 | 100.00 | `ACTION_EDITOR::f5` |
-| 0x10001390 | 100.00 | `ACTION_EDITOR::ProcessMessage` |
-| 0x10001c20 | 100.00 | `ACTION_EDITOR::f4` |
+| 0x10001340 | 100.00 | `ACTION_EDITOR::Execute` |
+| 0x10001350 | 100.00 | `ACTION_EDITOR::ProcessMessage(unsigned long, unsigned long, unsigned long)` |
+| 0x10001390 | 100.00 | `ACTION_EDITOR::ProcessMessage(unsigned char *)` |
+| 0x10001c20 | 100.00 | `ACTION_EDITOR::Realize` |
 | 0x10001c30 | 100.00 | `ACTION_EDITOR::BuildMenu` |
 | 0x10001db0 | 100.00 | `ACTION_EDITOR::BuildActionList` |
 | 0x10002060 | 100.00 | `ACTION_EDITOR::BuildEdit` |
@@ -85,23 +86,29 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
 | 0x10003e50 | 100.00 | `ACTION_EDITOR::DeleteActionRecord` |
 | 0x10004030 | 100.00 | `ACTION_EDITOR::CreateEdit` |
 | 0x10004110 | 100.00 | `ACTION_EDITOR::FindFieldOffset` |
-| 0x10004180 | 100.00 | `ACTION_IDF::ACTION_IDF` |
-| 0x100041d0 | 100.00 | `ACTION_IDF` scalar deleting destructor |
-| 0x10004250 | 100.00 | `ACTION_IDF::~ACTION_IDF` |
-| 0x100042c0 | 100.00 | `ACTION_IDF::Open` |
-| 0x10004390 | 100.00 | `ACTION_IDF::Close` |
-| 0x100043f0 | 100.00 | `ACTION_IDF::LoadIndex` |
-| 0x100044c0 | 100.00 | `ACTION_IDF::LoadRecord` |
-| 0x100046a0 | 100.00 | `ACTION_IDF::GetField` |
-| 0x10004710 | 100.00 | `ACTION_QUEST_FILE::ACTION_QUEST_FILE` |
-| 0x10004770 | 100.00 | `ACTION_QUEST_FILE::~ACTION_QUEST_FILE` |
-| 0x100047a0 | 100.00 | `ACTION_QUEST_FILE::SetDirectory` |
-| 0x100047e0 | 100.00 | `ACTION_QUEST_FILE::Open` |
-| 0x10004890 | 100.00 | `ACTION_QUEST_FILE::LoadRecord` |
-| 0x10004a90 | 93.33 | `ACTION_QUEST_FILE::ReadHeader` |
-| 0x10004b50 | 100.00 | `ACTION_QUEST_FILE::GetRecordName` |
+| 0x10004180 | 100.00 | `IDF::IDF` |
+| 0x100041d0 | 100.00 | `IDF` scalar deleting destructor |
+| 0x10004250 | 100.00 | `IDF::~IDF` |
+| 0x100042c0 | 100.00 | `IDF::Open` |
+| 0x10004390 | 100.00 | `IDF::Close` |
+| 0x100043f0 | 100.00 | `IDF::LoadIndex` |
+| 0x100044c0 | 100.00 | `IDF::LoadRecord` |
+| 0x100046a0 | 100.00 | `IDF::GetField` |
+| 0x10004710 | 100.00 | `QUEST_FILE::QUEST_FILE` |
+| 0x10004770 | 100.00 | `QUEST_FILE::~QUEST_FILE` |
+| 0x100047a0 | 100.00 | `QUEST_FILE::SetDirectory` |
+| 0x100047e0 | 100.00 | `QUEST_FILE::Open` |
+| 0x10004890 | 100.00 | `QUEST_FILE::LoadRecord` |
+| 0x10004a90 | 93.33 | `QUEST_FILE::ReadHeader` |
+| 0x10004b50 | 100.00 | `QUEST_FILE::GetRecordName` |
 
-## Second-pass fixes (real structural/logic corrections)
+## Historical pass log (not current state)
+
+> The dated pass records below are historical; the current state is the
+> Numbers and Function map sections above (Accuracy 99.858156%, 46/47 raw
+> exact, only `QUEST_FILE::ReadHeader` 93.33 open, datacmp 7/0).
+
+### Second-pass fixes (real structural/logic corrections)
 
 1. **`ACTION_EDITOR::Init` 58.29 -> 100.00** (15 real fixes):
    - The `m_buffer` layout was wrong: the reference `memset` covers
@@ -137,7 +144,7 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
    the do-loop body; `fileSize += -4 - (int)*used; while (fileSize > 0)`.
    Remaining residue is the compiler's shrink-wrapped `push ebp` / duplicated
    early-return epilogue and stack-slot offsets shifted by 4.
-7. **`ACTION_QUEST_FILE::ACTION_QUEST_FILE` 59.09 -> 100.00**: `memset` of
+7. **`QUEST_FILE::QUEST_FILE` 59.09 -> 100.00**: `memset` of
    `m_header`, `m_record`, `m_dir`, `m_file` in that order, followed by
    `m_data`/`m_dataSize`/`m_opened`/`m_index`; matches the reference
    zero-store/`rep stosd` order and `edx=this`, `eax=0` register roles.
@@ -170,16 +177,16 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
 
 ### Lower-priority clean attempts (kept or reverted)
 
-- **`ACTION_IDF::Open` 94.44**: tried rewriting the final `LoadIndex` check
+- **`IDF::Open` 94.44**: tried rewriting the final `LoadIndex` check
   as `BOOL result = LoadIndex(); if (result) { ... return 1; } return result;`
   to match the reference shared epilogue; it scored 82.96%, so reverted to the
   original early-return source (94.44 residue: second-null/ReadFile failure
   epilogue layout and absent `xor eax,eax` on the shared return path).
-- **`ACTION_QUEST_FILE::LoadRecord` 90.18**: source is the reference double
+- **`QUEST_FILE::LoadRecord` 90.18**: source is the reference double
   open / `SetFilePointer` / loop shape; residue is frame `0x120` vs `0x124`
   (4-byte stack slot ordering) and the unsigned `jbe` vs signed `jle` loop
   compare, plus slot permutations in `header`/`record` copies.
-- **`ACTION_QUEST_FILE::ReadHeader` 80.29 / `GetRecordName` 89.04**: all
+- **`QUEST_FILE::ReadHeader` 80.29 / `GetRecordName` 89.04**: all
   guards, open/read/close, header copy and `LoadRecord` call are present; the
   reference shares early `return 0` epilogues (`0x4AA1` / `0x4BFA`) whereas
   our compiler lays out the dead `if (!Buffer) return 0` and invalid-handle
@@ -194,7 +201,7 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
   address shift, not an instruction/logic issue.
 - **`ACTION_EDITOR::BuildItems` 99.28 / `BuildGoods` 99.28**: only the
   reference IDA `<OFFSET1>` call rendering vs our `__chkstk` library symbol
-  for the large `ACTION_IDF` stack frame; all named code and field
+  for the large `IDF` stack frame; all named code and field
   offsets match.
 - **`ACTION_EDITOR::BuildDialogLinks`**: closed in the current pass (see
   third-pass fix 3 below).
@@ -217,17 +224,17 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
    through the escaped record buffer prevents the compiler from rewriting the
    loop to a countdown and produces the reference `inc eax` / `add esi,0x6c`
    induction schedule.
-4. **`ACTION_IDF::Open`** `94.44 -> 100`: shared error-exit `goto fail` for the
+4. **`IDF::Open`** `94.44 -> 100`: shared error-exit `goto fail` for the
    null-handle and `ReadFile` failures lets VC6 merge their return block and
    restore `xor eax,eax`.
-5. **`ACTION_QUEST_FILE::LoadRecord`** `90.18 -> 100`: made
-   `ACTION_QUEST_RECORD::size` and `m_dataSize` signed `int` (reference
+5. **`QUEST_FILE::LoadRecord`** `90.18 -> 100`: made
+   `QUEST_RECORD::size` and `m_dataSize` signed `int` (reference
    `jle`), and separated the header-read `bytesRead` from the record/data
    `recordRead` local (reference uses two `NumberOfBytesRead` slots: frame
    `0x124`, `[esp+0x24]` first, `[esp+0x14]` later).
-6. **`ACTION_QUEST_FILE::GetRecordName`** `89.04 -> 100`: `goto fail` shared
+6. **`QUEST_FILE::GetRecordName`** `89.04 -> 100`: `goto fail` shared
    error exit with `HANDLE hFile` declared before the checks.
-7. **`ACTION_QUEST_FILE::ReadHeader`** `80.29 -> 90.65`: `memcpy(m_header,
+7. **`QUEST_FILE::ReadHeader`** `80.29 -> 90.65`: `memcpy(m_header,
    Buffer, 12)` restores the reference three-word copy and reload of
    `m_header[1]`; remaining difference is return-block placement for the dead
    `!Buffer` check and invalid handle (reference branches back to the first
@@ -263,7 +270,7 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
     the duplicate 19-instruction mode-6/post-switch tail and associated
     register/branch schedule. Attempts to route mode 6 through the outer tail
     regressed the row.
-12. **`ACTION_QUEST_FILE::ReadHeader`** `90.65 -> 93.33`: routing the dead
+12. **`QUEST_FILE::ReadHeader`** `90.65 -> 93.33`: routing the dead
     `!headerBuffer` check and the invalid-handle check through `goto fail`
     shares their return-0 epilogue (the explicit `xor eax,eax` included) and
     removes one duplicated return block. The source keeps the first
@@ -348,7 +355,7 @@ raw exact at 100.00%.
   `mov eax,[m_contentList]; mov ebx,[ebx]; cmp esi,eax; jne`, matching the
   reference block length and restoring every branch displacement.
 - Row `0x10001390` is now raw exact at 100.00%; remaining module open rows
-  are `BuildActionContent` (95.63) and `ACTION_QUEST_FILE::ReadHeader`
+  are `BuildActionContent` (95.63) and `QUEST_FILE::ReadHeader`
   (93.33).
 
 ## Eighth-pass fix (`BuildActionContent`)
@@ -367,11 +374,11 @@ the extra return edge outside the loop, keeps the `ebp` save/restore eager in
 the function prologue/epilogue (`push ebx; push ebp; push esi; ...`) instead
 of shrink-wrapping `push ebp` after the INVALID_HANDLE_VALUE check. Row
 `0x10002160` is raw exact at 100.00%; the only remaining module open row is
-`ACTION_QUEST_FILE::ReadHeader` (93.33).
+`QUEST_FILE::ReadHeader` (93.33).
 
 ## `ReadHeader` residue audit (compiler-source check)
 
-**`ACTION_QUEST_FILE::ReadHeader` remains 93.33** with no missing statement or
+**`QUEST_FILE::ReadHeader` remains 93.33** with no missing statement or
 handler. REA IDA/Ghidra (`0x10004a90`, 177 bytes / 45 instructions) and the
 current build have the same instruction set and the same `ReadFile` failure
 epilogue; both guards (`if (!headerBuffer)` and invalid handle) are present.
@@ -420,6 +427,19 @@ reference rotation; the 93.33 form is kept as a documented block-layout residue.
   `reccmp/annotations/ACTION_EDITOR.cpp` (unchanged) and this note belong to
   the commit. `plan.md` / `docs/INDEX.md` were not touched.
 
+## Report source-snippet sync (B13-22)
+
+- `reports/reccmp/ACTION_EDITOR.json` and `ACTION_EDITOR_full.json` row
+  `0x10004a90 QUEST_FILE::ReadHeader` now embed the correct source snippet
+  `sd1_source/ACTION_EDITOR/action_quest.cpp:123-147` with
+  `g_questPathFormatHeader` (verified 2027-01-01). The earlier drift came from
+  `tools/reccmp/add_source.py` resolving `find_source_by_name` through the
+  owner heuristic (`owner=QUEST_FILE` -> `QUEST_EDITOR/quest_file.cpp`) before
+  the target's own module files (B13-22). `add_source.py` now searches
+  `module_source_files` first and both reports were regenerated by the
+  report-sync work; canonical `--nolib` stays 47/47 at 99.858156% (the
+  documented 93.33% `ReadHeader` CFG/epilogue residue above is unchanged).
+
 ## Parser boundary audit (2026-12-26)
 
 The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **2** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
@@ -440,7 +460,7 @@ Changed rows (compiler scheduling / register / stack-frame tie-breaks from the t
 
 ## Batch G regression closure (2026-12-30)
 
-Reccmp --nolib: Accuracy **99.86%**, Progress **99.86%**, Implemented **47/47**; rows vs `baseline-batchG`: no score regression.
+Reccmp --nolib: Accuracy **99.858156%**, Progress **99.858156%**, Implemented **47/47**; rows vs `baseline-batchG`: no score regression.
 - `ACTION_EDITOR::ProcessMessage` restored by reading `recordIndex` through `memcpy(&recordIndex, cursor.PeekBytes(), sizeof(recordIndex))`; `BuildQuests` restored by the cleaned typed cursor header. Both rows match baseline.
 
 ## Batch I magic-number cleanup (I1-I6)
@@ -472,10 +492,10 @@ Reccmp --nolib: Accuracy **99.86%**, Progress **99.86%**, Implemented **47/47**;
 | 8 magic/capacity | 0 | 0 | - | - |
 
 - Retained exceptions: none.
-- Original-engine bug references: none new; GOG patches: none.
+- Original-engine bug references: existing #3, #179-#185 and review entries #462-#465 preserved; no new original-engine bug identified by this style-only batch. GOG patches: none.
 - Cross-module checks: `ACTION_EDITOR.h` unchanged and included only by ACTION_EDITOR sources; only ACTION_EDITOR rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x7db6` bytes on both sides.
-  - reccmp --nolib: 47/47 implemented, Accuracy/Progress 99.86% (baseline `QUEST_FILE::ReadHeader` 93.33 residue unchanged).
+  - reccmp --nolib: 47/47 implemented, Accuracy/Progress 99.858156% (baseline `QUEST_FILE::ReadHeader` 93.33 residue unchanged).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new.

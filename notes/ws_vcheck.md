@@ -22,23 +22,23 @@ clean. The target row carries `/Ow`.
 module**, 126 library, **0 unknown**; export `0x10001050`. IDA 139 / Ghidra 122,
 crosscheck ok (121 same start, 18 ida-only).
 
-2872 bytes of module code against 496 for `TOUCH`; `.text` is `0x4622` and the
+2872 bytes of module code against 496 for `TOUCH`; `.text` is `0x5582` and the
 rest is static CRT.
 
-| ref address | body | our symbol | row |
+| ref address | body (report row) | catalogue symbol | row |
 |---|---|---|---|
 | 0x10001000 | floor of a `RECT_F` (4 floats) | `?Floor@RECT_F@@QAEXXZ` | 100 |
 | 0x10001050 | `CreateEntity` (`new 0x15D8`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001090 | `ret 4`, returns 0 (folded) | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100010a0 | `ret 8`, returns 0 (folded) | `?f4@Entity@@UAEKKK@Z` | 100 |
-| 0x100010b0 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x100010d0 | `Delete` (vptr → 0x100070bc) | `?Delete@Entity@@UAEKK@Z` | 100 |
-| 0x100010f0 | `WS_VCHECK::Init` (560 B) | `?Init@WS_VCHECK@@UAEKPAX@Z` | 100 |
+| 0x10001090 | `Entity::ProcessMessage(unsigned char *)`, `ret 4`, returns 0 | `?ProcessMessage@Entity@@UAEJPAE@Z` | 100 |
+| 0x100010a0 | `Entity::Realize`, `ret 8`, returns 0 | `?Realize@Entity@@UAEJKJ@Z` | 100 |
+| 0x100010b0 | `Entity::Init`, `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x100010c0 | `Entity::ProcessMessage(dword,dword,dword)`, `ret 0Ch` | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x100010d0 | `Entity` scalar deleting destructor (vptr → 0x100070bc) | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x100010f0 | `WS_VCHECK::Init` (560 B) | `?Init@WS_VCHECK@@UAEHPAX@Z` | 100 |
 | 0x10001320 | draw list (410 B) | `?DrawList@WS_VCHECK@@QAEXXZ` | 100 |
-| 0x100014c0 | slot 4: `DrawList(); return 0` | `?f4@WS_VCHECK@@UAEKKK@Z` | 100 |
-| 0x100014d0 | `ProcessMessage` (1338 B) | `?ProcessMessage@WS_VCHECK@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001a40 | slot 5: `WM_*` hit test (166 B) | `?f5@WS_VCHECK@@UAEKKKK@Z` | 100 |
+| 0x100014c0 | slot 4 `Realize`: `DrawList(); return 0` | `?Realize@WS_VCHECK@@UAEJKJ@Z` | 100 |
+| 0x100014d0 | `ProcessMessage(unsigned char *)` (1338 B) | `?ProcessMessage@WS_VCHECK@@UAEJPAE@Z` | 100 |
+| 0x10001a40 | slot 5 `ProcessMessage(dword,dword,dword)`: `WM_*` hit test (166 B) | `?ProcessMessage@WS_VCHECK@@UAEJKKK@Z` | 100 |
 | 0x10001af0 | layout of row `index` (215 B) | `?Layout@WS_VCHECK@@QAEXJ@Z` | 100 |
 
 ## Contract facts proved by WS_VCHECK
@@ -52,15 +52,19 @@ rest is static CRT.
   (one unmarked, one C). Our own `DllMain` replaced it and lost both, even
   after it imported the same function. See `AGENTS.md`.
 - Removing the custom `DllMain` moved the ICF survivor for the `ret 8` stub:
-  `?f4@Entity@@UAEKKK@Z` disappeared and `?CreateState@Entity@@UAEKKK@Z`
-  serves the slot, so the catalogue marker at `0x100010a0` names it. The
-  folded name follows the current PDB, as `AGENTS.md` warns.
+  it now reports as `Entity::Realize` / `?Realize@Entity@@UAEJKJ@Z` at
+  `0x100010a0`; the catalogue marker at `0x100010a0` names that current PDB
+  survivor (other folded stubs: `0x10001090` `?ProcessMessage@Entity@@UAEJPAE@Z`,
+  `0x100010b0` `?Init@Entity@@UAEHPAX@Z`, `0x100010c0`
+  `?ProcessMessage@Entity@@UAEJKKK@Z`, `0x100010d0` `??_GEntity@@UAEPAXI@Z`).
+  The folded name follows the current PDB, as `AGENTS.md` warns.
 
 - Object size **0x15D8**; `CreateEntity` zeroes `+0x154`, `+0x15D4`, `+0x158`,
   `+0x15CC` and nothing else (no `memset`).
 - The two tables are `0x10007098` (`WS_VCHECK`) and `0x100070BC` (`Entity`);
-  `Delete` resets the vptr to the **base** table, so slot 0 is still the shared
-  `Entity::Delete`. The class is `WS_VCHECK : Entity` with overrides in slots 1
+  `Entity::scalar deleting destructor` resets the vptr to the **base** table,
+  so slot 0 is still the shared `Entity` scalar deleting destructor
+  (`??_GEntity`). The class is `WS_VCHECK : Entity` with overrides in slots 1
   (`Init`), 4 (draw, `ret 8`), 5 (`WM_*`, `ret 0Ch`) and 6 (`ProcessMessage`).
 - Field map: `+0x04` id, `+0x0C` visible, `+0x84` `VAPI*`, `+0x88` service
   (`api->0xEC`), `+0x8C` six faces of `0x20`, `+0x14C`/`+0x150` fonts,
@@ -81,10 +85,13 @@ rest is static CRT.
   `((void **)*(void **)api)[0xB8/4]` reproduces the reference sequence.
 - `fild dword` (signed) conversions: `long` for the screen width and `int` for
   the two cursor words. `dword`/`float` declarations give `fild qword` and lose
-  the row (Init 68.42, f5 66.67 before the fix).
-- Folded names move: the `ret 4` / `ret 8` stubs were `Entity::Execute` /
-  `Entity::CreateState` in the first build and `Entity::ProcessMessage` /
-  `Entity::f4` after `Init` changed. The catalogue follows the **current** PDB.
+  the row (Init 68.42, slot 5 66.67 before the fix).
+- Folded names move: in earlier builds the `ret 4` / `ret 8` stubs were named
+  `Entity::Execute` / `Entity::CreateState`; in the current report they are
+  `Entity::ProcessMessage(unsigned char *)` / `Entity::Realize` (the other
+  folded stubs are `Entity::Init` and
+  `Entity::ProcessMessage(dword,dword,dword)`). The catalogue follows the
+  **current** PDB.
 
 ## Residues
 

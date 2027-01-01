@@ -1,11 +1,11 @@
 # TARGET - reconstruction record
 
-Status: **IN PROGRESS**. Current: **99.50%**, **53 / 56** function rows exact,
-4/4 vtables exact, 3 open rows (`ResolveIni` 0.9319, `UpdateGeometry` 0.9518,
-`Realize` 0.8362); `TARGET::Init` and `TARGET_QUAD::Setup` are closed at
-**100.00%**. `datacmp` **13 variables / 0 issues**; `verexp` empty; all
-**4 vtables 100%**; module range clean except the documented embedded
-`TARGET::Realize` jump-table byte.
+Status: **IN PROGRESS**. Current: **99.50%** (99.499704%), **53 / 56** function
+rows exact, 4/4 vtables exact, 3 open rows (`ResolveIni` 0.9319,
+`UpdateGeometry` 0.9518, `Realize` 0.8362); `TARGET::Init` and
+`TARGET_QUAD::Setup` are closed at **100.00%**. `datacmp` **14 variables /
+0 issues**; `verexp` empty; all **4 vtables 100%**; module range clean except
+the documented embedded `TARGET::Realize` jump-table byte.
 
 ## Numbers
 
@@ -13,9 +13,9 @@ Status: **IN PROGRESS**. Current: **99.50%**, **53 / 56** function rows exact,
 |---|---|
 | `reccmp --nolib` | Accuracy **99.50%**, Progress **99.50%**, Implemented **100.00% (56 / 56)** |
 | exact rows | **53 / 56** function rows raw 1.0 + **4 / 4** vtables 100.00%; 3 open rows listed below |
-| `reccmp-datacmp --all --verbose` | **13 variables, 0 issues** (190 module string globals are direct literals catalogued as `STRING` markers; the two `" "` separators are `STRING` markers at `0x1000e998`/`0x1000e99c`) |
+| `reccmp-datacmp --all --verbose` | **14 variables, 0 issues** (14 `GLOBAL` + 192 `STRING` markers; 190 module string globals are direct literals catalogued as `STRING` markers plus the two `" "` separator `STRING` markers at `0x1000e998`/`0x1000e99c`) |
 | `reccmp-verexp` | empty (exit 0) |
-| `reccmp-vtable` | **4 tables, 100%**: `TARGET_BASE` `0x1000d0d0`, `Entity` `0x1000d0fc`, `IDF` `0x1000d128`, `TARGET` `0x1000d134` |
+| `reccmp-vtable` | **4 tables, 100%**: `GAME_ENTITY` `0x1000d0d0`, `Entity` `0x1000d0fc`, `IDF` `0x1000d128`, `TARGET` `0x1000d134` |
 | `.text` | ref **`0xb2fc`**, accepted/analysis **`0xb300`** (`+0x4`; analysis parity equal) |
 | `.rdata` | ref **`0xaaf`**, accepted **`0xaaf`** equal; analysis **`0xacf`** (debug-directory shift) |
 | `.data` | ref virtual **`0x366d8`**, accepted/analysis **`0x365f8`** (`-0xe0`; module initialized data/strings match by name, remaining difference is CRT/library closure) |
@@ -30,32 +30,33 @@ Status: **IN PROGRESS**. Current: **99.50%**, **53 / 56** function rows exact,
 `python tools\recon\ref_inventory.py --target TARGET`: **227** bodies,
 **53 module**, **170 library**, **4 unknown**; export `0x10003630` is
 `?CreateEntity@@YAPAVEntity@@PAD@Z`. The catalogue has **56 FUNCTION**
-markers, **171 LIBRARY** markers, **13 GLOBAL** markers, **193 STRING** markers
+markers, **171 LIBRARY** markers, **14 GLOBAL** markers, **192 STRING** markers
 and **4 VTABLE** markers; `--check-catalogue` reports `module bodies: 53,
 marked: 227` with no missing module body and the same four documented
 unknown-body review rows. `annotations_lint.py --strict` passes.
 
-The 13 remaining GLOBAL variables (including the indexed `g_iniTagDelimiter`)
+The 14 remaining GLOBAL variables (including the indexed `g_iniTagDelimiter`)
 compare MATCH; the 190 converted module strings are direct literals at use
 sites catalogued as STRING markers, and the two `" "` separator literals are
-emitted from `g_ui.cpp` at `0x1000e998`/`0x1000e99c` (193 STRING markers).
+emitted from `g_ui.cpp` at `0x1000e998`/`0x1000e99c` (192 STRING markers).
 `TEXTURED_FACE` uses the reference layout x/y/u/v, color(+0x10), back(+0x14),
-a(+0x18), b(+0x1c); `TARGET_PANEL` is 0xF8 bytes and copies the
+a(+0x18), b(+0x1c); `PANEL` is 0xF8 bytes and copies the
 `MESSAGE_TERMINAL` `MT_PANEL` layout; `IDF` (`COMMON_H/idf_reader.h`) is
 0x222C0 bytes; the camera view uses shared `ENGINE_CAMERA_RECORD`, `TARGET_SHIP` uses
 `GAME_SHIP`, and `TARGET_SYSTEMDATA` derives from shared `PLAYER`;
-`TARGET_DATA` is 0x33888 bytes with `IDF m_idf` as its first member at
+`TARGET_WORLD_DATA` (derived from shared `WORLD_DATA`, whose inherited rows
+display as `WORLD_DATA::*`) is 0x33888 bytes with `IDF m_idf` as its first member at
 +0; `Default` is 0x330 bytes at 0x1000f540 (`m_iniDefault` 0xD0, `m_faces[16]`
 at +0xD0, tail 0x60).
 
 ### Second-pass changes (0dd3fc6 -> this commit)
 
-- **TARGET_DATA loaders** (`LoadShips`, `LoadCannons`, `LoadNations`,
+- **`WORLD_DATA::Load*` loaders on `TARGET_WORLD_DATA`** (`LoadShips`, `LoadCannons`, `LoadNations`,
   `LoadOfficers`, `LoadItems`, `LoadSkills`, `LoadIslands`): all seven now
   **100.00%** (was 26.86-81.04%). The reference uses the shared
   `ABORDAGE_LOADER` / `SKIP_TIME_WORLD` loader source idiom: a `SetString`
   inlined helper (`if (dst) { if (src) strcpy else *dst=0; }`), an inlined
-  `TARGET_DATA::GetField(index, name)` helper that copies `a0` into
+  `WORLD_DATA::GetField(index, name)` helper that copies `a0` into
   `m_scratch` and falls back to `m_scratch`, `while (1)` loops with local
   `int i` counters / member counts, and `m_itemCount = i` / `m_skillCount = i`
   / `m_islandCount = i` tails. `GetField` is an inline member in `TARGET.h`
@@ -66,7 +67,9 @@ at +0xD0, tail 0x60).
   and type[1], matching the reference; there is no type[2] clamp.)
 - **`FindMarker`**: copied the accepted `DIALOG_TERMINAL` / `ABORDAGE_LOADER`
   goto `fail`/`found` source form (including the reference-idiom dead-path
-  local `n`); **52.76 -> 100.00%**.
+  local `n`); **52.76 -> 100.00%**. The dead-path local and `goto fail`/`goto
+  found` search idiom are not yet listed in `docs/style-rules-audit.md` §8.21
+  (open style-audit item, B07-F10).
 - **`IDF::Open`**: copied the `DIALOG_TERMINAL`/`ABORDAGE_LOADER`
   `goto fail` merged return-0 shape; **94.44 -> 100.00%**.
 - **`SetupFace`**: recovered the exact source assignment order by exhaustive
@@ -76,9 +79,9 @@ at +0xD0, tail 0x60).
   `float step = (float)(m_scrollMax * delta) * 0.005f;` and
   `m_scroll = step * m_scrollSpeed + m_scroll;`, restoring the reference
   `fmul 0.005` then `fmul m_scrollSpeed` order; **98.68 -> 100.00%**.
-- **`TARGET_PATH::ResolveIni`**: changed signature to `void` (matches the
+- **`LOCALIZED_PATH::ResolveIni`**: changed signature to `void` (matches the
   reference's missing return-value store; catalogue symbol updated to
-  `?ResolveIni@TARGET_PATH@@QAEXPAD@Z`), added the shared `ExtractToken`
+  `?ResolveIni@LOCALIZED_PATH@@QAEXPAD@Z`), added the shared `ExtractToken`
   helper and `strcpy(source, destination)` tail; **62.94 -> 67.14%**.
 - **`TARGET::Init`**: split the two `m_api->v29(size)` calls into two local
   `int size[2]` scoped blocks (matching the two distinct reference stack
@@ -107,17 +110,17 @@ at +0xD0, tail 0x60).
 - **`TARGET::UpdateGeometry`** 94.53 -> 95.18: removed the `fE2` local/copy and
   used `fE` directly in `fJ`; the reference duplicate `fst`/`fstp` spill for
   `fE` remains the unresolved compiler tie-break.
-- **`TARGET_PATH::ResolveIni`** 67.14 -> 78.26: replaced the helper call with
+- **`LOCALIZED_PATH::ResolveIni`** 67.14 -> 78.26: replaced the helper call with
   the self-contained token loop (`char d = *delim; ... while (1) ... if
   (remaining) --remaining; else break;`); the marker now lands in `edi`, the
   frame is `0xc04`, and the prologue/checks/loop follow the reference shape,
   with remaining register-role/scheduling differences in the loop.
-- `TARGET_PATH::TARGET_PATH` was closed in the third pass (`STRING "\\"` at
+- `LOCALIZED_PATH::LOCALIZED_PATH` was closed in the third pass (`STRING "\\"` at
   `0x1000e040`), `TARGET_MATRIX::Build` likewise.
 
 ### Fifth-pass changes (98.96 -> 99.05)
 
-- **`TARGET_PATH::ResolveIni`** 78.26 -> 83.45: self-contained token
+- **`LOCALIZED_PATH::ResolveIni`** 78.26 -> 83.45: self-contained token
   extraction with a post-decrement remaining-character guard
   (`remainingChars = strlen(cursor) - 1; if (remainingChars >= 0) ... if
   (!remainingChars--) break;`) reproduces the reference check order and inner
@@ -131,7 +134,7 @@ at +0xD0, tail 0x60).
 
 ### Sixth-pass changes (99.24 -> 99.41)
 
-- **`TARGET_PATH::ResolveIni`** 83.45 -> **93.19%**: replaced the custom
+- **`LOCALIZED_PATH::ResolveIni`** 83.45 -> **93.19%**: replaced the custom
   `remainingChars` decrement loop and hoisted `iniFile` local with the canonical
   sibling source shape (DIALOG_TERMINAL/STATUS/SHIP): `memset` before
   `FindMarker`, `int length = (int)strlen(cursor); char *dst = keyName; while
@@ -153,28 +156,28 @@ at +0xD0, tail 0x60).
   `/Oa`, `/Op`, `/O1`, `/G3`..`/G6`) leave the same tie or change other rows, so
   the canonical form is kept.
 
-### Function map (open rows are residues; the other 52 function rows are raw 1.0)
+### Function map (open rows are residues; the other 53 function rows are raw 1.0)
 
 | ref address | body | row | note |
 |---|---|---|---:|
-| 0x10001000 | `TARGET_BASE` ctor | 100 | exact |
-| 0x10001050..0x10001090 | Entity stubs | 100 | all five exact (folded bodies catalogue-named per PDB) |
-| 0x100010b0..0x10001140 | `TARGET_BASE` virtuals | 100 | all exact |
-| 0x10001150..0x10001420 | `TARGET_PANEL` ctor/Setup/SetupTextured/Draw | 100 | all exact |
+| 0x10001000 | `GAME_ENTITY` ctor | 100 | exact |
+| 0x10001050..0x10001090 | Entity folded stubs | 100 | all five exact (folded bodies catalogue-named per PDB) |
+| 0x100010b0..0x10001140 | `GAME_ENTITY` virtuals | 100 | all exact |
+| 0x10001150..0x10001420 | `PANEL` ctor/Setup/SetupTextured/Draw | 100 | all exact |
 | 0x10001450 | `FindMarker` | 100 | exact |
-| 0x10001510..0x10001600 | `TARGET_PATH` dtor/ctor/ResolveIni | 100 / 100 / 93.19 | dtor/ctor exact; ResolveIni residue |
+| 0x10001510..0x10001600 | `LOCALIZED_PATH` dtor/ctor/ResolveIni | 100 / 100 / 93.19 | dtor/ctor exact; ResolveIni residue |
 | 0x10001780..0x10001ca0 | `IDF` ctor/dtor/Open/Close/LoadIndex/LoadRecord/FindField | 100 | all exact |
-| 0x10001d10..0x10001d90 | `TARGET_SYSTEMDATA` GetItemCount/FindTypeA/FindTypeB | 100 | exact |
-| 0x10001df0..0x10001e30 | `TARGET_DATA` ctor/dtor | 100 | exact; dtor 5-byte jmp to `IDF` dtor |
-| 0x10001e40 | `TARGET_DATA::LoadShips` | 100 | exact |
-| 0x100025a0 | `TARGET_DATA::LoadCannons` | 100 | exact |
-| 0x10002900 | `TARGET_DATA::LoadNations` | 100 | exact |
-| 0x10002a80 | `TARGET_DATA::LoadOfficers` | 100 | exact |
-| 0x10002e00 | `TARGET_DATA::LoadItems` | 100 | exact |
-| 0x10002f70..0x10002fd0 | FindShip/FindIsland | 100 | exact |
-| 0x10003030 | `TARGET_DATA::LoadSkills` | 100 | exact |
-| 0x10003270 | `TARGET_DATA::LoadIslands` | 100 | exact |
-| 0x100035a0..0x10003690 | CheckAll/CreateEntity/scalar dtor | 100 | exact |
+| 0x10001d10..0x10001d90 | `TARGET_SYSTEMDATA` GetItemCount/FindGoodsType/FindItemType | 100 | exact |
+| 0x10001df0..0x10001e30 | `WORLD_DATA` ctor/dtor | 100 | exact; dtor 5-byte jmp to `IDF` dtor |
+| 0x10001e40 | `WORLD_DATA::LoadShips` | 100 | exact |
+| 0x100025a0 | `WORLD_DATA::LoadCannons` | 100 | exact |
+| 0x10002900 | `WORLD_DATA::LoadNations` | 100 | exact |
+| 0x10002a80 | `WORLD_DATA::LoadOfficers` | 100 | exact |
+| 0x10002e00 | `WORLD_DATA::LoadItems` | 100 | exact |
+| 0x10002f70..0x10002fd0 | `WORLD_DATA::FindShip`/`FindIsland` | 100 | exact |
+| 0x10003030 | `WORLD_DATA::LoadSkills` | 100 | exact |
+| 0x10003270 | `WORLD_DATA::LoadIslands` | 100 | exact |
+| 0x100035a0..0x10003690 | `WORLD_DATA::CheckAll` / `CreateEntity` / scalar dtor | 100 | exact |
 | 0x100036b0..0x100036d0 | `$CRT_CPP_Initializer(1/2)` | 100 | exact |
 | 0x100036e0 | `TARGET_QUAD::Setup(RECT_F)` | 100 | exact |
 | 0x100037b0 | `SetupFace` | 100 | exact |
@@ -183,7 +186,7 @@ at +0xD0, tail 0x60).
 | 0x10004030 | `TARGET::UpdateGeometry` | 95.18 | residue (x87 live-range split of `bandHeight` adds duplicate `fst`/`fstp` and reuses its slot for `innerTop`) |
 | 0x100043e0 | `TARGET::Execute` | 100 | exact |
 | 0x10004530 | `TARGET::Realize` | 83.62 | residue (small-slot pack/density order, text-loop spill, quad x87 split and ray temp scheduling) |
-| 0x10004fe0..0x10005060 | ProcessMessage/f5/Matrix::Build | 100 / 100 / 100 | all exact (Build closed third pass) |
+| 0x10004fe0..0x10005060 | `ProcessMessage` overloads / `TARGET_MATRIX::Build` | 100 / 100 / 100 | all exact (Build closed third pass) |
 | 0x1000d0d0..0x1000d134 | four vtables | 100 | all exact |
 
 ## Remaining residues and why they are tie-breaks
@@ -192,7 +195,7 @@ All remaining rows have every reference call, branch, field offset, handler,
 string and statement present; they are VC6 register/stack/FPU scheduling
 tie-breaks:
 
-- **`TARGET_PATH::ResolveIni` 93.19**: the reference inlines token extraction,
+- **`LOCALIZED_PATH::ResolveIni` 93.19**: the reference inlines token extraction,
   `GetPrivateProfileStringA` and the CRT `strcat`/`strcpy` copies, with `this`
   on the stack, `p` in `ebp`, `dst` in `esi` and `marker` in `edi`.
   Our canonical source matches the frame (`0xc04`), array layout, check order,
@@ -292,14 +295,14 @@ tie-breaks:
 
 ## Layout summary
 
-- `TARGET_BASE : Entity` follows the v1 entity layout (9 vtable slots with
+- `GAME_ENTITY : Entity` follows the v1 entity layout (9 vtable slots with
   `Delete`/scalar dtor in slot 0); `TARGET` adds `m_api` +0x158, `m_service`
   +0x15c, m_bufs at +0x160..+0x1160, panels at +0x1cac/+0x1da4/+0x1e9c,
   `m_font` +0x1f98. `TARGET_QUAD::Setup` takes `RECT_F` by value.
-- `TARGET_DATA` is non-polymorphic composition (`IDF m_idf` at +0,
+- `TARGET_WORLD_DATA` (inheriting `WORLD_DATA`) is non-polymorphic composition (`IDF m_idf` at +0,
   then ships/cannons/nations/islands/officers/items/skills/scratch); this
   matches the reference ctor calling `IDF::IDF` and the
-  5-byte `TARGET_DATA::~TARGET_DATA` tail-jump to `IDF::~IDF`.
+  5-byte `WORLD_DATA::~WORLD_DATA` tail-jump to `IDF::~IDF`.
   `GetField` is an inline member using `m_scratch` + `a0` fallback.
 - `TARGET_DEFAULT` is the 0x330-byte global UI block `Default`; all 181
   strings, 16 path/format globals and dead format constants are at reference

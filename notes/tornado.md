@@ -35,19 +35,19 @@ the catalogue splits the body into two `FUNCTION` rows; with that split there
 are **27** real module functions. The `_srand` body at `0x1000205b` is also a
 module row (IDA left it as `sub_1000205B`, like `Fish`'s `_srand`).
 
-| ref address | size | body | catalogue symbol | row |
+| ref address | size | body (report row) | catalogue symbol | row |
 |---|---:|---|---|---:|
-| 0x10001000 | 69 | `TORNADO_BASE::TORNADO_BASE` - zero quad/values, `m_18=1`, `m_10=-1` | `??0TORNADO_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | 8 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001060 | 5 | folded `ret 8` zero body | `?CreateState@Entity@@UAEKKK@Z` (survivor) | 100 |
-| 0x10001070 | 5 | folded `ret 4` zero body | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` (survivor) | 100 |
-| 0x10001080 | 5 | Entity `f5` (`xor eax,eax; ret 0Ch`) | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001090 | 32 | shared Entity scalar deleting destructor | `??_GTORNADO_BASE@@UAEPAXI@Z` (PDB public survivor) | 100 |
-| 0x100010b0 | 15 | base `Init`: `m_0C = 0x10; return 1` | `?Init@TORNADO_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | 68 | base `Set6`: six stores to `+0x140` | `?Set6@TORNADO_BASE@@UAEKMMMMMM@Z` | 100 |
-| 0x10001110 | 23 | base `SetValue`: `m_value[index] = value` | `?SetValue@TORNADO_BASE@@UAEKKM@Z` | 100 |
-| 0x10001130 | 5 | folded `ret 4` zero body (base Realize/ProcessMessage) | `?Realize@TORNADO_BASE@@UAEKK@Z` (survivor) | 100 |
-| 0x10001140 | 8 | base `f4`: `mov eax,1; ret 8` | `?f4@TORNADO_BASE@@UAEKKK@Z` | 100 |
+| 0x10001000 | 69 | `GAME_ENTITY::GAME_ENTITY` - zero quad/values, `m_18=1`, `m_10=-1` | `??0GAME_ENTITY@@QAE@XZ` | 100 |
+| 0x10001050 | 8 | `Entity::Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001060 | 5 | `Entity::Realize`, folded `ret 8` zero body | `?CreateState@Entity@@UAEKKK@Z` | 100 |
+| 0x10001070 | 5 | `Entity::ProcessMessage(unsigned char *)`, folded `ret 4` zero body | `?ProcessMessage@Entity@@UAEJPAE@Z` | 100 |
+| 0x10001080 | 5 | `Entity::ProcessMessage(dword,dword,dword)` (`xor eax,eax; ret 0Ch`) | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x10001090 | 32 | shared `Entity` scalar deleting destructor | `??_EGAME_ENTITY@@UAEPAXI@Z` | 100 |
+| 0x100010b0 | 15 | `GAME_ENTITY::Init`: `m_0C = 0x10; return 1` | `?Init@GAME_ENTITY@@UAEHPAX@Z` | 100 |
+| 0x100010c0 | 68 | `GAME_ENTITY::SetAllValues` (`Set6`): six stores to `+0x140` | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` | 100 |
+| 0x10001110 | 23 | `GAME_ENTITY::SetValue`: `m_value[index] = value` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` | 100 |
+| 0x10001130 | 5 | `GAME_ENTITY::ProcessMessage` (folded `ret 4`, zero body) | `?Execute@GAME_ENTITY@@UAEJK@Z` | 100 |
+| 0x10001140 | 8 | `GAME_ENTITY::Realize`: `mov eax,1; ret 8` | `?Realize@GAME_ENTITY@@UAEJKJ@Z` | 100 |
 | 0x10001150 | 44 | `TORNADO_PARTICLES::TORNADO_PARTICLES` - vptr, 256 ages `3.0`, timer `16.0` | `??0TORNADO_PARTICLES@@QAE@XZ` | 100 |
 | 0x10001180 | 30 | particle scalar deleting destructor | `??_GTORNADO_PARTICLES@@UAEPAXI@Z` | 100 |
 | 0x100011a0 | 7 | particle destructor (vptr store) | `??1TORNADO_PARTICLES@@UAE@XZ` | 100 |
@@ -58,25 +58,25 @@ module row (IDA left it as `sub_1000205B`, like `Fish`'s `_srand`).
 | 0x10001a00 | 28 | `TORNADO::TORNADO`: base ctor, particle ctor, derived vptr | `??0TORNADO@@QAE@XZ` | 100 |
 | 0x10001a20 | 30 | Tornado scalar deleting destructor | `??_ETORNADO@@UAEPAXI@Z` | 100 |
 | 0x10001a40 | 28 | `TORNADO::~TORNADO` - own vptr, particle vptr, Entity vptr | `??1TORNADO@@UAE@XZ` | 100 |
-| 0x10001a60 | 379 | `TORNADO::Init` - contexts 2/3, coordinator, two textures, smoke object, wind, position | `?Init@TORNADO@@UAEKPAX@Z` | 100 |
+| 0x10001a60 | 379 | `TORNADO::Init` - contexts 2/3, coordinator, two textures, smoke object, wind, position | `?Init@TORNADO@@UAEHPAX@Z` | 100 |
 | 0x10001be0 | 119 | `TORNADO::ResetWind` - random angle/speed, timer 100..355 | `?ResetWind@TORNADO@@QAEXXZ` | 100 |
-| 0x10001c60 | 79 | `TORNADO::ProcessMessage` - type 0x0E sets smoke angles from coordinator 4 | `?ProcessMessage@TORNADO@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001cb0 | 614 | `TORNADO::Realize` - wind drift, smoke/particle update, ship proximity event, coordinator positions | `?Realize@TORNADO@@UAEKK@Z` | 100 |
-| 0x10001f20 | 213 | `TORNADO::f4` - states, smoke mesh, particle draw, restore states | `?f4@TORNADO@@UAEKKK@Z` | 100 |
+| 0x10001c60 | 79 | `TORNADO::ProcessMessage` - type 0x0E sets smoke angles from coordinator 4 | `?ProcessMessage@TORNADO@@UAEJPAE@Z` | 100 |
+| 0x10001cb0 | 614 | `TORNADO::Execute` - wind drift, smoke/particle update, ship proximity event, coordinator positions | `?Execute@TORNADO@@UAEJK@Z` | 100 |
+| 0x10001f20 | 213 | `TORNADO::Realize` - states, smoke mesh, particle draw, restore states | `?Realize@TORNADO@@UAEJKJ@Z` | 100 |
 | 0x1000205b | 10 | CRT `_srand` wrapper | `_srand` | 100 |
 
-Four translation units (`0x0b/8447` x4): `BASE.cpp` (TORNADO_BASE),
+Four translation units (`0x0b/8447` x4): `BASE.cpp` (GAME_ENTITY),
 `PARTICLE.cpp` (TORNADO_PARTICLES), `SMOKE.cpp` (TORNADO_SMOKE) and
 `TORNADO.cpp` (derived TORNADO, export and the two globals). The four tables:
 
-- `0x100090a0` **TORNADO_BASE**, 11 slots (Entity's 9 plus SetValue/Set6).
+- `0x100090a0` **GAME_ENTITY**, 11 slots (Entity's 9 plus SetValue/SetAllValues).
 - `0x100090cc` **Entity**, 9 slots.
 - `0x100090f0` **TORNADO_PARTICLES**, 1 slot (scalar deleting destructor).
 - `0x100091a8` **TORNADO**, 11 slots.
 
 ## Object layouts
 
-`TORNADO_BASE` is the same 0x158-byte base as SHADER/L_FLARE/SPYGLASS:
+`GAME_ENTITY` is the same 0x158-byte base as SHADER/L_FLARE/SPYGLASS:
 `+0x004..+0x020` fields, `+0x084` `m_quad[16]`, `+0x104` `m_104[3]`,
 `+0x140` `m_value[6]` (the SetValue/Set6 array; `m_value[0..2]` hold the
 Tornado position x/y/z).
@@ -84,8 +84,8 @@ Tornado position x/y/z).
 `TORNADO` (0x3D88 bytes):
 
 ```
-+0x000  vptr (TORNADO_BASE before the derived ctor)
-+0x004  TORNADO_BASE fields, including m_value[6] at +0x140 (position x,y,z)
++0x000  vptr (GAME_ENTITY before the derived ctor)
++0x004  GAME_ENTITY fields, including m_value[6] at +0x140 (position x,y,z)
 +0x158  VAPI *m_api
 +0x15C  SERVICE *m_renderer          context 2: v59(v50(2))
 +0x160  SOUND_API *m_soundService          context 3: v59(v50(3))
@@ -134,9 +134,10 @@ the `f` format receives the squared falloff factor.
 
 ## Behaviour
 
-- **TORNADO_BASE**: the standard 11-slot base; ctor zeroes quad/values and
-  sets `m_18=1`, `m_10=-1`; Init sets `m_0C=0x10`; SetValue/Set6 fill
-  `m_value`; base Realize/ProcessMessage return 0 (folded), base f4 returns 1.
+- **GAME_ENTITY**: the standard 11-slot base; ctor zeroes quad/values and
+  sets `m_18=1`, `m_10=-1`; Init sets `m_0C=0x10`; SetValue/SetAllValues fill
+  `m_value`; base ProcessMessage/Realize return 0 (folded), base Realize
+  returns 1.
 - **TORNADO_PARTICLES**: ctor sets each state `g=3.0` and timer 16.0. Update
   advances the timer by `delta*3`, clears the active count, and for each of
   256 states integrates `a+=delta*b`, `c+=delta*d`, `e+=delta*f`, `g+=delta`
@@ -173,7 +174,7 @@ the `f` format receives the squared falloff factor.
   timer `(rand()&0xFF)+100.0`.
 - **ProcessMessage**: only type 0x0E: coordinator index 4 writes
   `m_smoke->m_8394`, `m_8398`, `m_83A4`; returns 0.
-- **Realize**: `dt=delta*0.001`; advances `m_windTimer` and resets wind when
+- **Execute**: `dt=delta*0.001`; advances `m_windTimer` and resets wind when
   negative; integrates `m_value[0]`/`m_value[2]` by wind; updates smoke; updates
   particles at `smoke wind + position`; accumulates ms and every >500 ms walks
   `"ship"` entities via v42/v43/v40, computes horizontal distance to
@@ -181,7 +182,7 @@ the `f` format receives the squared falloff factor.
   radius+40 sends event `(0x100, id, 0, "f", pow(factor,2))` with the falloff
   factor; finally copies position into a local and calls coordinator slots
   0x40 with indices 3 and 4. Returns 0.
-- **f4**: sets matrix via renderer v35, states `0x16/1, 0x0E/0, 0x1B/1,
+- **Realize**: sets matrix via renderer v35, states `0x16/1, 0x0E/0, 0x1B/1,
   0x13/2, 0x14/2`, submits `&smoke->mesh` via v13, draws particles via v44
   with smoke texture, restores `0x1B/0`, `0x16/3`, `0x0E/1`; returns 0.
 - **CreateEntity/TORNADO ctor/destructor**: `new 0x3D88`, base ctor, particle
@@ -265,13 +266,15 @@ module range `0x10001000..0x10001ff5`; the first unexplained span is
   equals `0x1080` in size and bytes.
 - **`_srand` is catalogued as a module row** at `0x1000205b`; `srand(...)`
   in `TORNADO::Init` links the CRT helper there.
-- **Entity stub folded survivors** for this link order are
-  `??_GTORNADO_BASE@@UAEPAXI@Z` for the shared scalar deleting destructor,
-  `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` for the ret-4 folded stub,
-  `?CreateState@Entity@@UAEKKK@Z` for the ret-8 stub, and
-  `?Realize@TORNADO_BASE@@UAEKK@Z` for the base Realize/ProcessMessage pair.
-  The catalogue must name those PDB publics; renaming them drops the
-  corresponding rows and vtable slots.
+- **Entity/GAME_ENTITY stub names** in the current report/PDB are
+  `Entity::ProcessMessage(unsigned char *)` (`?ProcessMessage@Entity@@UAEJPAE@Z`)
+  at 0x10001070, `Entity::ProcessMessage(dword,dword,dword)`
+  (`?ProcessMessage@Entity@@UAEJKKK@Z`) at 0x10001080, `Entity::Realize`
+  (`?CreateState@Entity@@UAEKKK@Z` marker) at 0x10001060, `Entity::Init`
+  (`?Init@Entity@@UAEHPAX@Z`) at 0x10001050, and
+  `?Execute@GAME_ENTITY@@UAEJK@Z` / `?Realize@GAME_ENTITY@@UAEJKJ@Z` for the
+  base stubs. The catalogue must name those PDB publics; renaming them drops
+  the corresponding rows and vtable slots.
 
 - The coordinator position locals use the original common `CVECTOR`
   (`COMMON_H/cvector.h`) and pass `&pos` directly to GetVec3/SetVec3.

@@ -19,7 +19,7 @@ x87 scheduling).
 | exact rows | 14/15 functions at 100.00% + 3 vtables 100%; open row `FALL::Execute` 0.5662 |
 | `reccmp-datacmp --all --verbose` | **0 variables, 0 issues**; the six module strings are direct literals catalogued as `STRING` markers at `0x1000a030..0x1000a05f` |
 | `reccmp-verexp` | empty (exit 0) |
-| `reccmp-vtable` | **3 tables, 100%** (`FALL_BASE` `0x100090a0`, `Entity` `0x100090cc`, `FALL` `0x100090f0`) |
+| `reccmp-vtable` | **3 tables, 100%** (`GAME_ENTITY` `0x100090a0`, `Entity` `0x100090cc`, `FALL` `0x100090f0`) |
 | `.text` | ref **0x7522**, accepted/analysis **0x7502** (-0x20) |
 | `.rdata` | ref **0x9fd**, accepted **0x9fd** (equal size; analysis `0xa0d` = +0x10 debug directory) |
 | `.data` | ref/accepted/analysis **0x1060** (reference module strings `sea`, `island`, `fort`, `model`, `alphablender`, `l` at `0x1000a030..0x1000a05f`, catalogued as `STRING` markers; accepted literals fill the same-size `.data` in compiler emission order) |
@@ -54,45 +54,46 @@ The catalogue marks all 15 module bodies, 9 LIBRARY markers (`??3`, `__fpmath`,
 module body; the review list is exactly the 9 library markers.
 `annotations_lint.py reccmp\annotations\FALL.cpp` is clean.
 
-The catalogue uses the PDB survivor names for the folded Entity/base COMDATs
-(the link order differs from Rain/FORT, so `?f4@Entity` is at `0x10001050`,
-`?Init@Entity` at `0x10001060`, `?ProcessMessage@Entity` at `0x10001070`,
-`?f5@Entity` at `0x10001080`; the shared scalar deleting destructor is
-`??_EFALL@@UAEPAXI@Z`).
+The catalogue uses the PDB survivor names for the folded Entity/base COMDATs:
+`?Realize@Entity@@UAEJKJ@Z` at `0x10001050`, `?Init@Entity@@UAEHPAX@Z` at
+`0x10001060`, `?ProcessMessage@Entity@@UAEJPAE@Z` at `0x10001070`,
+`?ProcessMessage@Entity@@UAEJKKK@Z` at `0x10001080`; the shared scalar
+deleting destructor is `??_EFALL@@UAEPAXI@Z` (report `Entity::scalar deleting
+destructor`).
 
 | ref address | size | body | catalogue symbol | row |
 |---|---:|---|---|---:|
-| 0x10001000 | 69 | `FALL_BASE` ctor: vptr, zero 0x84/0x104/0x140 blocks, `m_18=1`, `m_10=-1` | `??0FALL_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | 5 | folded Entity `ret 8` zero stub (`f4`/`CreateState`) | `?f4@Entity@@UAEKKK@Z` | 100 |
-| 0x10001060 | 8 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001070 | 5 | folded Entity `ret 4` zero stub | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001080 | 5 | folded Entity `ret 0Ch` zero stub | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001090 | 32 | shared Entity/FALL scalar deleting destructor | `??_EFALL@@UAEPAXI@Z` | 100 |
-| 0x100010b0 | 15 | `FALL_BASE::Init`: `m_flags=0x10; return 1` | `?Init@FALL_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | 5 | folded base `Realize`/`ProcessMessage` (`ret 4`, 0) | `?ProcessMessage@FALL_BASE@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100010d0 | 68 | `FALL_BASE::Set6`: six dwords into `m_values.u[0..5]` | `?Set6@FALL_BASE@@UAEKKKKKKK@Z` | 100 |
-| 0x10001120 | 23 | `FALL_BASE::SetValue`: `m_values.f[index]=value` | `?SetValue@FALL_BASE@@UAEKKM@Z` | 100 |
-| 0x10001140 | 8 | `FALL_BASE::f4`: `mov eax,1; ret 8` | `?f4@FALL_BASE@@UAEKKK@Z` | 100 |
+| 0x10001000 | 69 | `GAME_ENTITY` ctor: vptr, zero 0x84/0x104/0x140 blocks, `m_18=1`, `m_10=-1` | `??0GAME_ENTITY@@QAE@XZ` | 100 |
+| 0x10001050 | 5 | folded Entity `ret 8` zero stub | `?Realize@Entity@@UAEJKJ@Z` (`Entity::Realize`) | 100 |
+| 0x10001060 | 8 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` (`Entity::Init`) | 100 |
+| 0x10001070 | 5 | folded Entity `ProcessMessage(unsigned char *)` | `?ProcessMessage@Entity@@UAEJPAE@Z` (`Entity::ProcessMessage(unsigned char *)`) | 100 |
+| 0x10001080 | 5 | folded Entity `ProcessMessage(dword, dword, dword)` | `?ProcessMessage@Entity@@UAEJKKK@Z` (`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | 100 |
+| 0x10001090 | 32 | shared Entity/FALL scalar deleting destructor | `??_EFALL@@UAEPAXI@Z` (report `Entity::scalar deleting destructor`) | 100 |
+| 0x100010b0 | 15 | `GAME_ENTITY::Init`: `m_flags=0x10; return 1` | `?Init@GAME_ENTITY@@UAEHPAX@Z` (`GAME_ENTITY::Init`) | 100 |
+| 0x100010c0 | 5 | folded base `ProcessMessage` (`ret 4`, 0) | `?ProcessMessage@GAME_ENTITY@@UAEJPAE@Z` (`GAME_ENTITY::ProcessMessage`) | 100 |
+| 0x100010d0 | 68 | `GAME_ENTITY::SetAllValues`: six dwords into `m_values.u[0..5]` | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` (`GAME_ENTITY::SetAllValues`) | 100 |
+| 0x10001120 | 23 | `GAME_ENTITY::SetValue`: `m_values.f[index]=value` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` (`GAME_ENTITY::SetValue`) | 100 |
+| 0x10001140 | 8 | `GAME_ENTITY::Realize`: `mov eax,1; ret 8` | `?Realize@GAME_ENTITY@@UAEJKJ@Z` (`GAME_ENTITY::Realize`) | 100 |
 | 0x10001150 | 41 | `CreateEntity`: `new FALL` (`0x18C`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001180 | 140 | `FALL::Init`: store api, ctx-2 service `v59(v50(2))`, flags 0x11, zero `m_vec3` | `?Init@FALL@@UAEKPAX@Z` | 100 |
-| 0x10001210 | 4841 | `FALL::Execute`: neighborhood query, position/velocity integration, 4x4x4 sea/terrain force grid, target scan and collision trace, sink fade/delete | `?Execute@FALL@@UAEKK@Z` | **56.62** |
-| 0x10002500 | 117 | `FALL::ProcessMessage`: type 0x0E copies 8 payload dwords through a dword pointer walk | `?ProcessMessage@FALL@@UAEKPAUMESSAGE@@@Z` | 100 |
+| 0x10001180 | 140 | `FALL::Init`: store api, ctx-2 service `v59(v50(2))`, flags 0x11, zero `m_vec3` | `?Init@FALL@@UAEHPAX@Z` (`FALL::Init`) | 100 |
+| 0x10001210 | 4841 | `FALL::Execute`: neighborhood query, position/velocity integration, 4x4x4 sea/terrain force grid, target scan and collision trace, sink fade/delete | `?Execute@FALL@@UAEJK@Z` (`FALL::Execute`) | **56.62** |
+| 0x10002500 | 117 | `FALL::ProcessMessage`: type 0x0E copies 8 payload dwords through a dword pointer walk | `?ProcessMessage@FALL@@UAEJPAE@Z` (`FALL::ProcessMessage`) | 100 |
 
-Two module TUs: `a_base.cpp` (`FALL_BASE` ctor/methods; shared Entity inline
-stubs as COMDAT) and `b_fall.cpp` (`CreateEntity`, derived `Init`/`Realize`/
+Two module TUs: `a_base.cpp` (`GAME_ENTITY` ctor/methods; shared Entity inline
+stubs as COMDAT) and `b_fall.cpp` (`CreateEntity`, derived `Init`/`Execute`/
 `ProcessMessage`, six direct `.data` string literals, static inline vector
 helpers).
 
 ## Object and interface layout
 
-`FALL_BASE : Entity` (0x158 bytes): `+0x004 m_04`, `+0x008 m_08`,
+`GAME_ENTITY : Entity` (0x158 bytes): `+0x004 m_04`, `+0x008 m_08`,
 `+0x00C m_flags`, `+0x010 m_10` (ctor -1), `+0x014 m_14`, `+0x018 m_18`
 (ctor 1), `+0x084 float m_matrix[16]` (zeroed), `+0x104 dword m_104[3]`
 (zeroed), `+0x11C CVECTOR m_size`, `+0x140 union m_values`
-(`f[6]`/`u[6]` for `SetValue`/`Set6`, with `GetPos`/`SetPos` and
+(`f[6]`/`u[6]` for `SetValue`/`SetAllValues`, with `GetPos`/`SetPos` and
 `GetVel`/`SetVel` CVECTOR accessors preserving the reference payload).
 
-`FALL : FALL_BASE` (0x18C bytes): `+0x158 dword m_state`, `+0x15C float m_15C`,
+`FALL : GAME_ENTITY` (0x18C bytes): `+0x158 dword m_state`, `+0x15C float m_15C`,
 `+0x160 m_velocity`, `+0x16C m_angularVelocity`, `+0x178 unk_vec3`, `+0x184 VAPI *m_api`,
 `+0x188 SERVICE *m_service`.
 
@@ -114,7 +115,7 @@ a handle at `+0x10` and its 4x4 matrix at `+0x84`.
   dwords from `&message->reserved` into `m_state` (+0x158), `m_vec1`
   (+0x160..168), `m_vec2` (+0x16C..174), and `m_15C` from the last payload
   dword; returns 1 for every non-null message.
-- **Realize(delta)**: `dt = delta * 0.001f` (fdiv via the reference's
+- **Execute(delta)**: `dt = delta * 0.001f` (fdiv via the reference's
   `fild qword` conversion). Calls api `s85(m_04, &scan)`, copies `scan.count`
   dwords to a `dword ids[256]` local and takes `targetId = ids[1]`. Computes
   `d2 = dt * m_vec2` and `v1 = dt * m_vec1`; if `m_state & 0x100`, scales
@@ -211,6 +212,7 @@ above `0x10002609` (`padding=3044B/29s`, `data=93B/3s`, `code=2024B/4s`,
   (`COMMON_H/cvector.h`); the base `m_values` union stays POD `f[6]/u[6]` for
   the exact `SetValue`/`SetAllValues` rows and exposes CVECTOR through inline
   Get/Set accessors.
+- Original-engine bug references: #274 and #507 preserved.
 
 ## Batch G message cursor / codegen cleanup (2026-12-30)
 

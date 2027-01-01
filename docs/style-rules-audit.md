@@ -766,6 +766,9 @@ Documented ENGINE exceptions (exact lines):
 | Error-string view over adjacent globals: `g02_server.h:23-31` (`ENGINE_ERROR_STRING`), `g02_error.cpp:6-19`, `g02_server.cpp:32,100,444-445,460-461,574,1424` (`ViewAs<ENGINE_ERROR_STRING>(&g_traceBuffer)`) | Artifact (partial/view) | Decision (DECISION-ARTIFACTS, 2027-01-01): reference `g_traceBuffer` is at `0x7C8E38` and `g_traceLength` is at `0x7C8E3C`, adjacent (`notes/ENGINE.md:3179-3190`); reference `ENGINE_ERROR_STRING::Append` (`0x41EE60`) reads `[esi]` data and `[esi+4]` capacity (`41EE60.asm` `0x41ee71/0x41ee85/0x41eec4`) and callers pass `&g_traceBuffer`; `g01_globals.cpp` preserves the address order with `.data$A`/`.data$B`. The view is the original two-global `(char*, int)` pair used through a two-field struct; replacing the separate globals would change reference symbol addresses/codegen, so the typed view stays as a documented ABI view. |
 | ENGINE API interface classes vs shared `COMMON_H` interfaces: `g01_api_base.h:21-1077` (`IEngineApi`/`API_BASE_CON`, `IRenderApi`/`ENGINE_2D_API`, `ICoreApi`/`ENGINE_CORE_API`, `ISoundApi`/`ENGINE_SOUND_API`) and boundary casts `g06_api2.cpp:44-55`, `g06_api3.cpp:92-106,122,238`, `g06_api4.cpp:28-55` | Artifact/ABI interface mirror | Decision (DECISION-ARTIFACTS, 2027-01-01): the ENGINE declarations encode the reference executable's concrete implementation ABI, which differs from the module-side `COMMON_H` call-site declarations in observed ways: `API_BASE_CON::Send_Command` (`0x402210`) returns void per plan decision 12 while `VAPI::Send_Command` returns dword; `ENGINE_2D_API::DrawSpriteBlend` (`0x4012D0`) is void `retn 18h`; `ENGINE_2D_API::DrawSpriteProjected` (`0x401300`) has six args `retn 18h`; `ENGINE_CORE_API::GetInstanceDistance` (`0x401850`) has one arg `retn 4`; `GetBounds` (`0x401880`) has three args `retn 0Ch`; `ENGINE_SOUND_API::PlayMusic` (`0x402F30`) has two args `retn 8`; `SetSoundParams` (`0x402F90`) has six dword args `retn 18h`. Unifying the ENGINE classes with `VAPI`/`SERVICE`/`API2D`/`SOUND_API` inheritance would change return/argument conventions and reference PDB/row identities; the module-side `COMMON_H` types are the call-site contracts (the `SERVICE::GetInstanceDistance` extra-float slot and `API2D::DrawSpriteProjected()` zero-arg slot have no reconstructed or reference call site, and the reference stack evidence for both is the ENGINE side `retn 4`/`retn 18h` above; they are therefore left as declared module-header metadata rather than churning 95 include dependents for unobserved slots). The casts in `g06_api2/3/4.cpp` are zero-instruction ABI bit-view conversions at this seam; they preserve the reference `retn`/argument layout and keep all ENGINE API rows at 100%. |
 
+| Reference register-allocation type-pun: `g01_entry.cpp:78` `*(float *)&Rect.left = 0.0f;` in `EngineWndProc` (`0x417c80`) | 2 (codegen-coupled form) | Reference `ref/rea/ida/ENGINE/asm/417C80.asm` emits a plain dword zero store `0x417d74 mov [esp+1Ch+Rect.left], 0`; the value is bit-identical to `Rect.left = 0`. With both `Rect.left = 0;` and `Rect.top = 0;` VC6 promotes the integer zero constant candidate above `lParam` and changes the register map (`wParam=ebp`, `lParam=ebx`), whereas the float-typed zero store emits the same `mov dword ptr [esp+0Ch], 0` with the reference map `wParam=ebx`, `Msg=esi`, `lParam=edi` and the exact 100.00% row (`notes/ENGINE.md:2872-2878`). |
+| Packed-BSP byte-offset boundary helpers: `g07_parse.cpp:33-36` `BspNodeAtByteOffset(BspNode *base, dword byteOffset)` (`byteOffset + reinterpret_cast<dword>(base)`) and `:38-41` `BspNodeFromWordCursor(dword *cursor)` (`reinterpret_cast<BspNode *>(cursor)`) | 1, 7 | `GEOMETRY::LoadGeometry` (`0x403db0`, 100.00%) walks the reference packed BSP node stream with a dword word-cursor and byte offsets; the pointer-to-integer form is a boundary view, not array byte-walking. The clean byte-pointer form swapped the two `add` operands and dropped the row 1.0 -> 0.995781 (`notes/ENGINE.md:3934-3935`); the typed `dword` cursor view and integer offset helper are preserved to reproduce the reference instruction order. |
+
 ### 8.4. MAP (L-MAP)
 
 The L-MAP batch audited every MAP candidate from the fresh module scan (103 candidates: r1 7, r2 3, r6 82, r7 3, r8 8). 83 candidates were fixed and 20 remain as explicitly documented exceptions below (scanner keeps them `candidate`; no blanket suppression was added). Fixed categories: rule 1 7 (typed `MESSAGE_CURSOR`/`dword *` cursor reads in `CMainMap::ProcessMessage(LPBYTE)` and typed element address `&source[1]` in `SplitTemplateToken`/`MapSplitToken`), rule 2 3 (`unusedRect1-3` -> `spriteRectA-C` in `MapCreateTextBox`), rule 6 62 (`catch (int e)` -> `catch (int exceptionCode)` in 50 handlers across 9 MAP source files; `MAP_EDITBOX_LAYOUT::x1..y3` fields and the 8 parsed `MapCreateTextBox` locals -> `scrollUpX/Y`, `scrollDownX/Y`, `editBoxX/Y`), rule 7 3 (the same two `&source[1]` expressions plus `payload += sizeof(dword)` in `MAP::ProcessMessage(LPBYTE)`), rule 8 8 (named decimal pattern/reputation constants replacing `0x14/0x15/0x10/0x23/0x1E` arithmetic offsets).
@@ -1072,20 +1075,20 @@ Rule 3 fixes (single semantic cast or implicit promotion, identical codegen):
 `shipyard.cpp:1086` `static_cast<int>(m_hullTarget * static_cast<float>(g_selectedShip->m_ship.m_hullMax) * 0.01f)`;
 `trade.cpp:308` removed the redundant outer `static_cast<float>`;
 `trade.cpp:345` removed the inner `static_cast<float>` from the int/float
-division; `trade.cpp:381` `float priceDelta = static_cast<int>(g_priceModifier + g_tradeSkillBonus);`;
-`trade.cpp:383` `static_cast<int>(buy - (price - buy) * priceDelta * 0.01f)`;
-`trade.cpp:384-386` `static_cast<int>((...m_buyPrice - ...m_sellPrice) * priceDelta * 0.01f + ...m_sellPrice)`;
-`trade.cpp:569-570` `static_cast<int>(goods[i].m_weight * static_cast<float>(TradeSelectedShip()->m_ship.m_goods[i]) * 0.05f + total)`;
-`trade.cpp:577` `static_cast<int>(m_quantity * static_cast<float>(m_goods[m_selectedRow].m_weight) * sign * 0.05f + total)`;
-`trade.cpp:806` `int wheel = static_cast<short>((wParam + 0u) >> 16) * 0.0083333338f;`.
+division; `trade.cpp:379` `float priceDelta = static_cast<int>(g_priceModifier + g_tradeSkillBonus);`;
+`trade.cpp:380` `static_cast<int>(buy - (price - buy) * priceDelta * 0.01f)`;
+`trade.cpp:381-383` `static_cast<int>((...m_buyPrice - ...m_sellPrice) * priceDelta * 0.01f + ...m_sellPrice)`;
+`trade.cpp:566-567` `static_cast<int>(goods[i].m_weight * static_cast<float>(TradeSelectedShip()->m_ship.m_goods[i]) * 0.05f + total)`;
+`trade.cpp:574` `static_cast<int>(m_quantity * static_cast<float>(m_goods[m_selectedRow].m_weight) * sign * 0.05f + total)`;
+`trade.cpp:803` `int wheel = static_cast<short>((wParam + 0u) >> 16) * 0.0083333338f;`.
 The two high-word mouse-wheel extractions keep the reference
 `shr eax, 10h; movsx ecx, ax` sequence (`ref/rea/ida/TOWN/asm/10006940.asm`,
 `1000C9B0.asm`): plain `wParam >> 16` compiled to `sar eax, 10h` and dropped
 `TWN_SHIPYARD::Input` 1.0 -> 0.994845 and `TWN_TRADE::Input` 1.0 -> 0.996183
 in a trial; the single-cast unsigned-shift form restores the exact 1.0 rows.
-The trade implicit int-to-float/float-to-int assignments (`trade.cpp:381,806`)
+The trade implicit int-to-float/float-to-int assignments (`trade.cpp:379,803`)
 produce C4244 warnings but identical codegen and row matches. Moving the
-float cast to the other int operand in `CalcShipWeight` (`trade.cpp:569,577`)
+float cast to the other int operand in `CalcShipWeight` (`trade.cpp:566,574`)
 preserves the reference `fild; fimul; ...; ftol` sequence (`1000C270.asm`).
 
 Documented TOWN exceptions (exact lines):
@@ -1199,6 +1202,7 @@ Documented NAVIGATOR exceptions (exact lines):
 | Flexible-tail message string payload: `NAVIGATOR.h:332` `char m_name[1];` in `NAV_MSG_AMMO` | 8 | Message payload is a trailing NUL-terminated string after `dword m_reserved`; reference `ProcessMessage(LPBYTE)` case 2028 (`ref/rea/ida/NAVIGATOR/asm/100037E0.asm`, `0x1000466a-0x10004670`) does `add eax,4; push eax; call sub_100072D0` (`NAVIGATOR::SelectAmmo`) directly on the variable-length payload. Same class as §8.1 `MESSAGE_PAYLOAD_STRING::text[1]`; replacing `[1]` with a capacity would break the message layout contract. |
 | Flexible-tail event payload: `NAVIGATOR.h:380` `dword m_payload[1];` in `NAV_EVENT_PACKET` | 8 | `NAV_EVENT_PACKET` views a variable-length `Send_Event_For_Reply` event packet; reference `NAVIGATOR::SendTargetEvent` (`ref/rea/ida/NAVIGATOR/asm/10008780.asm`, `0x100087b6-0x100087e5`) copies `header.id` bytes from the packet (`mov ecx,[edx]; ... rep movsd; ... rep movsb`) into a local event buffer. `m_payload[1]` is the classic trailing flexible payload placeholder, same class as §8.1 `MESSAGE_*` flexible tails. |
 | Shared second-pass goto/label: `d_map.cpp:689` `goto second_pass;` and `d_map.cpp:708` `second_pass:` in `NAVIGATOR_MAP::FindPath3` | 5 | Reference `ref/rea/ida/NAVIGATOR/asm/1000C3B0.asm` shares the second-pass head between the temp-full overflow path (`0x1000C478` `jge loc_1000C60E`; `0x1000C60E-0x1000C61A` sets `firstFound = 0` and `jmp loc_1000C51C`) and the normal first-pass copy path (`0x1000C4AE-0x1000C4F9`, then fall-through to `0x1000C51C`). A structured `if (firstFound)`/break rewrite tested in this batch added a post-loop branch and dropped `NAVIGATOR_MAP::FindPath3` 0.695205 -> 0.617241; reference jump structure preserved. |
+| Forward search-exit gotos: `h_mapui.cpp:501,505` `goto links_done;`/`links_done:` in `NAVIGATOR::RemoveTarget` and `h_mapui.cpp:1025,1039,1046,1063,1070,1077` `goto found;`/`found:` in `NAVIGATOR::FindNearbyPoint` | 5 | Both functions are reference-exact 100.00% rows (`0x10008260`/`0x100089d0`). The reference control flow exits the nested scan directly to a single shared tail: `ref/rea/ida/NAVIGATOR/asm/10008260.asm` jumps forward to the shared cleanup block (`0x1000829c jmp short loc_100082B2`), and `ref/rea/ida/NAVIGATOR/asm/100089D0.asm` branches from five match sites to the shared `loc_10008DF7` return (`0x10008be9`, `0x10008c76`, `0x10008cd1`, `0x10008d66`, `0x10008dc1`). The single forward jump per site is not goto spaghetti; clean `break`/found-flag forms introduce extra post-loop branches and are not rebuilt here. |
 
 `NAVIGATOR.h` is included externally only by `PLANE/PLANE.h:17`; `PLANE.h`
 is included only by `PLANE/a_base.cpp`, `b_data_early.cpp` and `c_plane.cpp`
@@ -1666,6 +1670,7 @@ Documented RANSACK exception (exact lines):
 | Class / exact source lines | Rule(s) | Evidence/justification |
 |---|---|---|
 | Write-only coordinate parse sinks: `b_layout.cpp:9-11` `x2`, `y2`, `x1` in `RansackSyncLayoutRect` | 6 | `sscanf(g_ransackPath->GetKey(app, key), "%d,%d,%d,%d", &entryId, &x1, &y2, &x2)` fills three coordinate destinations that are never read; only `entryId` is consumed to index `g_decorImages[entryId][0/3/2]`. Reference `ref/rea/ida/RANSACK/asm/10002980.asm` passes four live stack slots (`var_3C`, `var_38`, `var_34`, `var_40` at `0x10002983-0x10002996`) and reads only `var_40` afterward (`0x100029bf`, `0x100029db`, `0x100029f9`); same class as TOWN `TWN_SyncLayoutRect` §8.9 (`TOWN/b_layout.cpp:9-11`, `ref/rea/ida/TOWN/asm/10008220.asm`; RANSACK's second parsed slot is `y2` rather than TOWN's `y1`). Renaming write-only coordinate sinks invents semantics not present in `ref/`, and the declaration order/stack slots preserve the 100.00% row. |
+| Reference-shape search exits and dead-path local: `d_path.cpp:14-64` `RansackFindToken` (`spilledLength` `:21,32`; `goto fail` `:23,26,54,57`; `goto found` `:40,46`; dead `if (spilledLength == 0)` `:56-57`; labels `:58,62`) | 2, 5 | `spilledLength` duplicates `textLength`, which is already `> 0` after the `if (!strlen(text)) goto fail` guard (`:25`), so `:56-57` is unreachable and the local is write-only; the reference body has the same dead-path test and shared forward exits: `ref/rea/ida/RANSACK/asm/1000BA60.asm` `0x1000bae4 jge loc_1000BB07`, `0x1000bae6 jmp short loc_1000BAAF`, `0x1000baec test eax,eax`, `0x1000baee jz short loc_1000BB07`; `RansackFindToken` is 100.00%. The `gotos` are single forward search/error exits (not goto spaghetti); preserving the reference shape keeps the 100.00% row (`notes/ransack.md:2594`). |
 
 No external module includes any RANSACK header (verified across `sd1_source/`
 excluding BUILD/TOOLCHAIN); only RANSACK sources were rebuilt and remeasured.
@@ -1743,6 +1748,7 @@ Documented Boarding exceptions (exact lines):
 |---|---|---|
 | Reference shared-exit `goto send`/`send:` in `CBoarding::LoadMan`: `f_loading.cpp:325,333,341,349,358` and label `:402` | 5 | Reference `ref/rea/ida/Boarding/asm/100040D0.asm` has five model-record match branches that repeat the inline `strcpy` and jump directly to the shared send/finalize block at `0x1000450D`, skipping the nation fallback switch; the finalize block loads the model, deletes the entity on `MSG_MODEL_LOAD < 0` and returns. A structured clean rewrite (`BOOL modelMatched` plus nested `if`/`else`, no `goto`) compiled to extra flag stores/tests and dropped `CBoarding::LoadMan` 100.00% -> 77.10%; the reference shared-exit control flow is preserved (`notes/boarding.md:75-82`). |
 | Reference-shape redundant guard/returns: `b_actor.cpp:511-513` (`if (eventFlags) return; return;` at the end of `BRD_EVENT_HIT`) and `f_loading.cpp:284,290,415` (unreachable `return 0;`/`return -1;` after `throw` in `LoadDecoration`/`LoadMan` catch blocks) | 2 | The reference `100014D0.asm`/`100040D0.asm`/`10003C80.asm` codegen requires these source-level dead statements to keep the `/Od /Og` frame/live-range layout: the `OnEvent` guard keeps the `eventFlags` parameter stack object live so the shared float local occupies `[esp+0x18]` instead of `[esp+0x1c]` (`notes/boarding.md:111-125`), and the trailing returns reproduce the two reference return-temp frame slots (`notes/boarding.md:56-62,76-82`). Clean removal was measured to drop `OnEvent` 100.00 -> 97.17, `LoadDecoration` 100.00 -> 98.98 and `LoadMan` 100.00 -> 97.49; retained as explicit codegen-coupled exceptions per the 2027-01-01 owner decision. |
+| Compiler optimization directives: `b_actor.cpp:105,157` `#pragma optimize("aw", off)`/`#pragma optimize("", on)` around `CActorController::StartAction`, and `g_idf.cpp:176,191` `#pragma optimize("s", on)`/`#pragma optimize("t", on)` around `IDF::FindName` | directive (not a rule 1-8 construct) | `#pragma optimize` is not forbidden by AGENTS.md rules 1-8 and `style_rules_scan.py` does not classify it; recorded for completeness (B08-Boarding-m1). `StartAction` (`0x10001280`) is 100.00% with the `aw,off` scope restoring the reference conservative alias order (`notes/boarding.md:217-227`); `FindName` (`0x100059a0`, 81.82% residue) uses `/Os` to reproduce the reference register allocation/loop (`notes/boarding.md:407-427`). The earlier "no pragma" contradiction in notes is removed; `notes/boarding.md:153-156` now records that these directives are documented in §8.19 (notes synced). |
 
 No external module includes any Boarding header (verified across `sd1_source/`
 excluding BUILD/TOOLCHAIN); only Boarding sources were rebuilt and remeasured.
@@ -1852,6 +1858,7 @@ Documented TARGET exception (exact line):
 | Class / exact source lines | Rule(s) | Evidence/justification |
 |---|---|---|
 | Conventional matrix field name: `TARGET.h:64` `float m[TARGET_MATRIX_ELEMENT_COUNT];` | 6 | 4x4 matrix storage named `m` in `TARGET_MATRIX`, overlaid on `GAME_ENTITY::m_matrix` (`GAME_MATRIX::m[16]`, `COMMON_H/game_vector.h:10`) by `g_ui.cpp:137-138` and built by `TARGET_MATRIX::Build` (`g_ui.cpp:16-40`); same conventional matrix-field exception as §8.1 `GAME_MATRIX::m[16]`/`ENGINE_MATRIX4::m` §8.3 and `NSEA_MAT3::m` §8.7. The extent is now the named constant; layout/indexing is fixed. |
+| Reference-shape search exits and dead-path local: `b_path.cpp:11-61` `FindMarker` (`remainingLength` `:18,29`; `goto fail` `:20,23,51,54`; `goto found` `:37,43`; dead `if (remainingLength == 0)` `:53-54`; labels `:55,59`) | 2, 5 | Same idiom as RANSACK `RansackFindToken` above: `remainingLength` duplicates `textLen`, already `> 0` after the `:22` empty-string guard, so `:53-54` is unreachable and the local is write-only; `ref/rea/ida/TARGET/asm/10001450.asm` has the same dead test and forward exits (`0x100014d4 jge loc_100014F7`, `0x100014d6 jmp short loc_1000149F`, `0x100014dc test eax,eax`, `0x100014de jz short loc_100014F7`). `FindMarker` is 100.00% (`notes/target.md:67-69`); single forward search/error gotos are not goto spaghetti. |
 
 No external module includes `TARGET.h` or `TARGET_strings.h` (verified across
 `sd1_source/` excluding BUILD/TOOLCHAIN); only TARGET sources were rebuilt and
@@ -1955,11 +1962,13 @@ layout); `SAIL.h:322` uses `SAIL_TARGET_AXIS_COUNT` for
 tables (`g_map32`, `g_group32`, `g_group8Map`, `g_group8`, `g_map16`,
 `g_group16`), preserving sizes/data and all rows.
 
-Documented SAIL exception (exact lines):
+Documented SAIL exceptions (exact lines):
 
 | Class / exact source lines | Rule(s) | Evidence/justification |
 |---|---|---|
 | Conventional texture-coordinate vertex fields: `SAIL.h:96-97` `SAIL_DESC_VERTEX::u/v` and `SAIL.h:155-156` `SAIL_VERTEX::u/v` | 6 | D3D texture coordinates in the fixed file and render vertex layouts (`SAIL_FILE_VERTEX`/`SAIL_DESC_VERTEX` and `SAIL_VERTEX`) written by `SAIL_MESH::BuildVertex`/`SAIL_MESH_LOD1::BuildVertex` (`b_mesh.cpp:158-159,748-749`) and copied to `SAIL_FILE_FACE::m_uv` (`a_sail.cpp:261-266`); same documented class as §8.12 `SHIP_MESH_VERTEX::u/v`, §8.7 `NSEA_VERTEX::u/v` and §8.1 `TEXTURED_FACE::u/v/a/b` (`notes/sail.md`). Layout and types are preserved. |
+| Reference slot-count literal: `a_sail.cpp:27-33` `int count = 6;` in `PLAYER::GetStat` | 8 | Reference `ref/rea/ida/SAIL/asm/10001250.asm` initializes the slot walk with `0x1000127c mov ebx,6`, decrements and loops (`dec ebx; jnz`), matching the six-entry `m_slotBlock.m_slots[PLAYER_SLOT_CAPACITY]` (`COMMON_H/player_types.h:10,172`); `PLAYER::GetStat` is 100.00%. The literal six is the reference loop-count immediate; replacing it with `PLAYER_SLOT_CAPACITY` is an equivalent semantic alias (same immediate) and is recorded as a reference-shape literal exception for this docs-only pass. |
+| Reference 32-bit mask-width literal: `a_sail.cpp:315,350,371,454,775,797` `int bitCount = 32;` in `SAIL::ReleaseCloth`/`BlockRandom`/`ProcessMessage`/`Execute` | 8 | The loops walk all 32 bits of the `dword mask`/`m_cloth->m_mask` (`a_sail.cpp:313-320,348-355,369-376,452-459,773-780,795-802`); reference `ref/rea/ida/SAIL/asm/10002A70.asm` `0x10002a99 mov edi,20h` and the matching `SAIL::BlockRandom`/`ProcessMessage`/`Execute` bodies run the fixed 32-bit shift/count loop. The literal is the machine word width of the reference mask loop; all affected rows are 100.00%. |
 
 No external module includes `SAIL.h` across `sd1_source/` (excluding
 BUILD/TOOLCHAIN); only SAIL sources were rebuilt and remeasured. No new
@@ -2064,6 +2073,8 @@ Documented sea exceptions (exact lines):
 | Virtual slot placeholder name: `SEA.cpp:403` `void SEA::f9(dword, dword, dword, dword, dword)` | 6 | Virtual-slot PDB/catalogue/vtable identity `?f9@SEA@@UAEXKKKKK@Z` (declaration `COMMON_H/sea_entity.h:57`, `SEA` vtable `0x1000a0f0` slot 9); already documented in §8.1 virtual slot placeholder names (`notes/sea.md:51,73`). |
 | Conventional matrix field: `SEA.h:28` `float m[SEA_MATRIX_ELEMENT_COUNT];` | 6 | 4x4 matrix storage named `m` in `SEA_MATRIX`, built and read by `SEA_MATRIX::Build`/`SEA::Realize` (`SEA.cpp:77-101,599-604`); same conventional matrix-field class as §8.1 `GAME_MATRIX::m[16]`, §8.7 `NSEA_MAT3::m` and §8.21 `TARGET_MATRIX::m`. Extent is now the named constant; layout/indexing unchanged. |
 
+Documented non-scanner directive: `SEA.cpp:532` `#pragma optimize("y", off)` / `:964` `#pragma optimize("y", on)` scope `SEA::Realize` (B09-N2). `#pragma optimize` is not forbidden by AGENTS.md rules 1-8 and `style_rules_scan.py` does not classify it; recorded here for completeness. Reference `ref/rea/ida/sea/asm/100015C0.asm` has the EBP frame `push ebp; mov ebp,esp; sub esp,17Ch` and the user-approved `rdtsc` asm at `0x10001c36`; `notes/sea.md:153-158` describes the pragma scope and now points to §8.25 (notes synced). `SEA::Realize` remains at its pre-existing 53.52% source-form residue; `SEA` is 24/24.
+
 No new sea constants beyond the two above. Only `SEA.h` is included by sea
 sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); `COMMON_H/sea_entity.h`
 was not changed, so only sea was rebuilt and remeasured. No new original-engine
@@ -2106,8 +2117,17 @@ name-hash bucket and declaration order (`areaWidth` b7 = `w` 7; `fontSpan` b8
 schedule residue, and every row/diff is unchanged from baseline. No new
 constants were needed. `XWINDOWS.h`/`ws_background_types.h` were not changed;
 only XWINDOWS sources include `XWINDOWS.h` (verified across `sd1_source/`
-excluding BUILD/TOOLCHAIN), so only XWINDOWS was rebuilt and remeasured. No new
-original-engine bug was identified, no source comments were added and
+excluding BUILD/TOOLCHAIN), so only XWINDOWS was rebuilt and remeasured.
+
+Documented XWINDOWS exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| API screen-size pair locals: `b_background.cpp:246` `long size[2];` in `ProcessMessage(SET_RECT)` and `c_list.cpp:44,314` `long size[2];` in `Init`/`ProcessMessage(SET_RECT)` | 8 (API format tuple) | `size` is passed directly to the reference `VAPI::GetScreenSize(void *screenSize)` API (`COMMON_H/vapi.h:67`), whose contract is a two-dword width/height output pair; the literal two is the API output shape, not a fixed game array capacity. The same pair is named `WS_EDITSTRING_SCREEN_SIZE_COMPONENT_COUNT`/`WS_HMENU_SCREEN_SIZE_COMPONENT_COUNT` (2) in sibling modules; the local pair is stack-only and does not change layout/codegen (B16-m3). |
+| Opaque offset/placeholder fields: `XWINDOWS.h:71` `m_unused25C`, `XWINDOWS.h:108` `m_unknown88C` | 6, 8 | `m_unused25C` is an unreferenced `XW_WIDGET` layout slot at `+0x25C`; `m_unknown88C` is the manager tail at `+0x88C`, whose only access is `d_manager.cpp:20 item->m_unknown88C = -1`, matching reference `ref/rea/ida/XWINDOWS/asm/10003860.asm` `0x10003877 mov dword ptr [eax+88Ch], 0FFFFFFFFh` and `notes/xwindows.md:113-117`. No read or reference semantic name exists; offset/placeholder names preserve the validated layout (rule 6 `unk_*` placeholder class) without changing offsets. |
+| Reference shared-exit gotos: `c_list.cpp:456,538,588` `goto done;`/`done:` in `WS_LIST::ProcessMessage`, and `d_manager.cpp:98,105` `goto found;`/`found:` in `XWINDOWS::CreateWidget` | 5 | Single forward exits to the shared return/allocation epilogue, matching the reference block layout (`notes/xwindows.md:124-126`); scanner classifies them as `goto_cleanup` `likely_exempt` (`notes` B16-N2). Not goto spaghetti; structured rewrites would add post-branch conditions. |
+
+No new original-engine bug was identified, no source comments were added and
 scanner/tests were not changed. Verification: XWINDOWS accepted+analysis
 rebuilt with `pwsh 7`; `build_debug_vc6.py --target XWINDOWS --skip-build`
 parity `.text 0x77b2` bytes on both sides; `update_html.py --include-exact`
@@ -2140,8 +2160,15 @@ name-hash bucket (b7, b8 and the same 2/0, 13/11, 10/8, 13/11, 12/10 pairs), so
 schedule residue, and every row/diff is unchanged from baseline. No new
 constants were needed. `WS_BACKGROUND.h`/`ws_background_types.h` were not
 changed; only WS_BACKGROUND sources include `WS_BACKGROUND.h` (excluding
-BUILD/TOOLCHAIN), so only WS_BACKGROUND was rebuilt and remeasured. No new
-original-engine bug was identified, no source comments were added and
+BUILD/TOOLCHAIN), so only WS_BACKGROUND was rebuilt and remeasured.
+
+Documented WS_BACKGROUND exception (exact line):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| API screen-size pair local: `WS_BACKGROUND.cpp:259` `long size[2];` in `ProcessMessage(SET_RECT)` | 8 (API format tuple) | Passed directly to `VAPI::GetScreenSize(void *)` (`COMMON_H/vapi.h:67`), whose contract is the width/height two-dword output pair; literal two is the API output shape, not a fixed game capacity. Same class as the XWINDOWS locals in §8.26 and the named component constants in §8.60/§8.68; stack-only, layout/codegen unchanged (B16-m3). |
+
+No new original-engine bug was identified, no source comments were added and
 scanner/tests were not changed. Verification: WS_BACKGROUND accepted+analysis
 rebuilt with `pwsh 7`; `build_debug_vc6.py --target WS_BACKGROUND --skip-build`
 parity `.text 0x5bd2` bytes on both sides; `update_html.py --include-exact`
@@ -2296,7 +2323,7 @@ New CAMERA_FOLLOW constants (decimal UPPER_SNAKE, `CAMERA_FOLLOW.h:24-26`):
 `CAMERA_FOLLOW.h:35-36` renames `CAMERA_FOLLOW_WORD` union fields `d`/`f` to
 `dwordValue`/`floatValue` (same bit-pun contract as `CAM_TWN_WORD`/
 `SHIP_DEF_VALUE`, all payload reads updated at `b_camera.cpp:799-930`);
-`b_camera.cpp:91-99` and `c_move.cpp:6-14` rename the inline `VectorLength`/
+`b_camera.cpp:91-99` and `c_move.cpp:6,11` rename the inline `VectorLength`/
 `NormalizeVector` parameters `v` to `sourceVec` (keeps C1XX bucket 6; both
 inline helpers and their callers compile identically). Rule 7 fix:
 `b_camera.cpp:790` replaces `payloadPtr += 4` with
@@ -2306,11 +2333,12 @@ inline helpers and their callers compile identically). Rule 7 fix:
 edge loop bound (`< 3`, same `m_triangleCount`/`indices[3]` walk matching
 `VideoCamera`/`NAVIGATOR`/`ENGINE` triangle vertex constants).
 
-Documented CAMERA_FOLLOW exception (exact line):
+Documented CAMERA_FOLLOW exceptions (exact lines):
 
 | Class / exact source lines | Rule(s) | Evidence/justification |
 |---|---|---|
 | Flexible-tail message payload: `CAMERA_FOLLOW.h:42` `CAMERA_FOLLOW_WORD params[1];` in `CAMERA_FOLLOW_MESSAGE` | 8 | Classic trailing `[1]` flexible-member placeholder for the variable-length message parameter stream after `MESSAGE_HEAD head` (`CAMERA_FOLLOW.h:39-41`, read through the in-place `payloadPtr` cursor at `b_camera.cpp:788-930`); cannot be replaced by a capacity constant without changing offsets/API. Same class as §8.1/§8.3/§8.24 `MESSAGE_*`/`CAM_TWN_DATA` flexible-tail `[1]` members. |
+| Compiler inline-depth directive: `c_move.cpp:13-15` `#pragma inline_depth(0)` / `#pragma inline_depth()` around `NormalizeVector` | directive (not a rule 1-8 construct) | `#pragma inline_depth` controls VC6 inlining only and is not forbidden by AGENTS.md; recorded for completeness (B05-F07). The inline `VectorLength`/`NormalizeVector`/`MakeNormal` helpers reproduce the single out-of-line `CVECTOR::CVECTOR` call in `Camera::Move` (`0x100046c0`, `ref/rea/ida/CAMERA_FOLLOW/asm/100046C0.asm` `0x10004b77 call sub_10005260`; row 96.07% with pre-existing residue) and its three copy layers without emitting extra module bodies (`notes/camera_follow.md:84-86`). The pragma was not separately re-measured in this docs-only pass; kept as the source shape that produces the reference call/frame. |
 
 Only CAMERA_FOLLOW sources include `CAMERA_FOLLOW.h` (excluding
 BUILD/TOOLCHAIN); only CAMERA_FOLLOW was rebuilt and remeasured. No new
@@ -2423,7 +2451,15 @@ upper-UV local `du2` to `duFinal` (both helpers share the same UV layout); the
 name keeps the original C1XX name-hash bucket 14, so `SQC_QUAD::Setup` and
 `ICON_HP::Setup` stay 100.00%. `c_icon.cpp:104-124` renames the inverse-width
 UV increment `w` to `uvIncrement` (bucket 7 preserved), so `ICON_HP::SetupEx`
-stays 100.00%. No new constants were needed; `SQUAD_CONTROL.h` was not changed
+stays 100.00%.
+
+Documented SQUAD_CONTROL exception (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Reference-shape dead-path local: `a_helpers.cpp:15-64` `SQC_FindChar` (`int spilledLength;` `:21`, assigned `:32`, dead `if (spilledLength == 0) goto fail;` `:56-57`) | 2 (reference-shape code) | After the `if (!strlen(text)) goto fail;` guard (`:25`), `textLen` is always `> 0`, so the `:56-57` branch is unreachable and `spilledLength` is write-only; VC6 emits warning C4700 for the uninitialized read (`notes/squad_control.md:437-444`). The reference body contains the same dead test: `ref/rea/ida/SQUAD_CONTROL/asm/100032B0.asm` `0x100032f1 mov [esp+1Ch+var_4], ebx`, `0x10003322 mov ebx, [esp+1Ch+var_4]`, `0x10003338 mov eax, [esp+1Ch+var_4]; 0x1000333c test eax,eax; 0x1000333e jz short loc_10003357`. Retained to preserve the reference frame/dead branch (the branch is unreachable at runtime); not a new dummy local. |
+
+No new constants were needed; `SQUAD_CONTROL.h` was not changed
 and only SQUAD_CONTROL sources reference the changed `.cpp` locals, so only
 SQUAD_CONTROL was rebuilt and remeasured. No new original-engine bug was
 identified, no source comments were added and scanner/tests were not changed.
@@ -2757,7 +2793,7 @@ Documented ABORDAGE_LOADER exception (exact lines):
 
 | Class / exact source lines | Rule(s) | Evidence/justification |
 |---|---|---|
-| Reference-shape search exits and dead spilled-length path: `d_path.cpp:9-59` (`FindMarker`; `goto fail` `:18,21,49,52`, `goto found` `:35,41`, write-only `spilledLength` `:16,27`, unreachable `if (spilledLength == 0)` `:51`) | 5 (reference-shape code) | `sourceLength > 0` is already guaranteed by the `strlen(source)` check, so `spilledLength` duplicates `sourceLength` and the `spilledLength == 0` branch is unreachable; the forward `goto found`/`goto fail` exits preserve the reference body shape (`ref/rea/ida/ABORDAGE_LOADER/asm/10003190.asm`: `0x100031b9 jz fail`, `0x100031d5 test ebx,ebx`, `0x100031d7 jle loc_10003218`, `0x10003218 mov eax,[esp+1Ch+var_4]`, `0x1000321c test eax,eax`, `0x1000321e jz fail`). `style_rules_scan.py --module ABORDAGE_LOADER --include-exempt` reports all 8 label/goto sites as rule-5 `likely_exempt` (candidate=0); `FindMarker` row remains 100.00%. |
+| Reference-shape search exits and dead spilled-length path: `d_path.cpp:9-59` (`FindMarker`; `goto fail` `:18,21,49,52`, `goto found` `:35,41`, write-only `spilledLength` `:16,27`, unreachable `if (spilledLength == 0)` `:51`) | 2, 5 (reference-shape code) | `sourceLength > 0` is already guaranteed by the `strlen(source)` check, so `spilledLength` duplicates `sourceLength` and the `spilledLength == 0` branch is unreachable; the forward `goto found`/`goto fail` exits preserve the reference body shape (`ref/rea/ida/ABORDAGE_LOADER/asm/10003190.asm`: `0x100031b9 jz fail`, `0x100031d5 test ebx,ebx`, `0x100031d7 jle loc_10003218`, `0x10003218 mov eax,[esp+1Ch+var_4]`, `0x1000321c test eax,eax`, `0x1000321e jz fail`). `style_rules_scan.py --module ABORDAGE_LOADER --include-exempt` reports all 8 label/goto sites as rule-5 `likely_exempt` (candidate=0); `FindMarker` row remains 100.00%. |
 
 ### 8.43. sky (SM-04)
 
@@ -2855,8 +2891,16 @@ five FANTOMS TUs. The remaining `FANTOMS_NATION_LIMIT 5` and
 `FANTOMS_GOODS_LIMIT 128` stay used (`FANTOMS.h:50-51,110-111`,
 `a_fantoms.cpp:36,75,123`) and were kept. No new constants were added;
 `FANTOMS.h` is included only by FANTOMS sources across `sd1_source/`
-(excluding BUILD/TOOLCHAIN), so only FANTOMS was rebuilt and remeasured. No
-new original-engine bug was identified, no source comments were added and
+(excluding BUILD/TOOLCHAIN), so only FANTOMS was rebuilt and remeasured.
+
+Documented FANTOMS exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Local scratch path/name buffers: `a_fantoms.cpp:34` `char filePath[256];` (`LoadShipNames`), `:166` `char shipName[64];`, `:175` `char nameBuffer[256];`, `:185` `char prefixedName[256];` (`ProcessMessage`); `d_data.cpp:108,158` `char name[0x40];` (`CheckShells`/`CheckCrew`) | 8 (local scratch buffers) | Stack-only `sprintf`/`fopen`/`strcpy` temporaries, not object layout or persistent capacities. Reference `ref/rea/ida/FANTOMS/asm/10001170.asm` reserves `sub esp,10Ch` and builds the path in `Buffer` before `_sprintf`/`_fopen` (`0x100011ba-0x100011cd`); `10001530.asm` reserves `sub esp,284h`, calls `_sprintf` at `0x100016d4`/`0x10001784` for the two 256-byte name buffers and uses the 64-byte `shipName` (`0x10001929 mov eax,100h`, `0x1000219a mov eax,40h`); the `"shell%d"`/`"crew%d"` format literals are recorded in `docs/strings/FANTOMS.json`. Sizes match the reference stack shapes; named constants would be cosmetic and require a rebuild (B19-20). |
+| Reference profile-name limit literal: `c_ship.cpp:60` `if (nameLength >= 0x20)` in `PLAYER::SetName` | 8 | Reference `ref/rea/ida/FANTOMS/asm/100036F0.asm` `0x10003713 cmp ebx,20h` rejects names of 32+ bytes; the field is `m_profile.m_name[PLAYER_PROFILE_NAME_CAPACITY]` (`COMMON_H/player_types.h:20,58`, capacity 32). The literal `0x20` is the reference compare immediate; replacing it with `PLAYER_PROFILE_NAME_CAPACITY`/`sizeof` is an equivalent semantic alias deferred to a future rebuild (B19-20). |
+
+No new original-engine bug was identified, no source comments were added and
 scanner/tests were not changed. Verification: FANTOMS accepted+analysis rebuilt
 with `pwsh 7`; `build_debug_vc6.py --target FANTOMS --skip-build` parity
 `.text 0xabb0` bytes on both sides; `update_html.py --include-exact`
@@ -2911,6 +2955,9 @@ Documented CANNON exceptions (exact lines):
 |---|---|---|
 | Real reference parameter names: `CANNON.h:140` and `d_actions.cpp:249` `AddCannon(CVECTOR v1, CVECTOR v2, ...)` | 6 | Reference trace string `g_traceCannonAddCannon` is `"CANNON::AddCannon(CVECTOR v1,CVECTOR v2,long direction, long wtype, float dispers, float rtime)"` (`d_actions.cpp:16-17`, `docs/strings/CANNON.json` record `0x10011264`; `ref/rea/ida/CANNON/asm/10003720.asm:178,187`); AGENTS rule 6 allows real reference names. |
 | Opaque target-record payload: `CANNON.h:63` `byte unk_008[0x100];` in `CANNON_TARGET_RECORD` | 6, 8 | Reference uses only `id` (+0) and `ship` (+4) and treats the record as `0x108` bytes: `CANNON::Init` `0x10001424..0x10001456` clears `0x4200` dwords (256 records x `0x108`) and loops with stride `(i << 5) + i << 3 = 0x108`; `Del_Object` `0x10003b9a` copies `0x42` dwords (whole record); `Add_Object`/`Init` access only `+3554C`/`+35550`. The trailing 256 bytes have no named field or access in the reference, so `unk_008[0x100]` is the layout placeholder keeping the 0x108 stride and array offsets (`m_targets` +0x3554C, `m_targetCount` +0x45D4C). |
+| Reference dead-store local: `d_actions.cpp:441` `int ammoIndex = m_ship->FindItemIndex(m_ship->m_ship.m_ammoName);` in `CANNON::LoadCannon` | 2 | Reference `ref/rea/ida/CANNON/asm/10003E20.asm` `0x10003e9d call sub_10006F70` (`FindItemIndex`) then `0x10003ea2 mov [ebp+var_14], eax` stores the result into a stack slot that is never read. `ammoIndex` is the original dead-store local, not a new codegen dummy; removing it changes the reference frame/live range (`notes/cannon.md:400-403`, `CANNON::LoadCannon` 95.60% residue with only the frame/dir shifted stack slot). Preserved as the reference dead-store shape. |
+| Local-helper parameter labels: `d_actions.cpp:60-73` `static inline float BearingRaw(float fromX, float fromZ, float toZ, float toX)` | 6 | The file-static inline helper's parameter labels are swapped relative to the `(targetX, targetZ, shipZ, shipX)` arguments at `d_actions.cpp:704`; the sibling copy in `e_fire.cpp:30` uses the canonical `(toX, toZ, fromX, fromZ)` labels with identical arithmetic. The helper is inlined into `CANNON::isCanFire` (`d_actions.cpp:704`, pre-existing 78.44% source-shape residue) and has no exported/PDB identity; call order, field accesses and the reference arithmetic/stack slots are documented in `notes/cannon.md:236-279`. Renaming labels is a documentation cleanup deferred to a future source rebuild, not a behavior/codegen exception. |
+| Compiler optimization directive: `c_cannon.cpp:148,263` `#pragma optimize("p", on)` / `#pragma optimize("", on)` around `CANNON::ProcessMessage(LPBYTE)` | directive (not a rule 1-8 construct) | `#pragma optimize` is not forbidden by AGENTS.md and scanner does not classify it; recorded for completeness (CANNON-06). The function-scoped `p` (float consistency) restores VC6 type-class `0x4000` operand handling so case 14 pushes the loaded `edi` directly (`notes/cannon.md:56-62`); `CANNON::ProcessMessage(unsigned char *)` is 100.00%. |
 
 No new CANNON constants were needed. `CANNON.h` is included only by CANNON
 sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); `FORT_CANNON`
@@ -2943,6 +2990,12 @@ between the `FindFieldOffset` type-byte offset and the field text). The six
 `&m_buffer[offset + ACTION_FIELD_TEXT_OFFSET]` instead of
 `m_buffer + offset + 5`; same offsets and codegen.
 
+Documented ACTION_EDITOR exception (exact line):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Fixed quest-record preamble offset: `ACTION_EDITOR.cpp:708-712` `strcpy(questFileName, m_buffer + 6);` in `BuildQuests` | 7, 8 | Reference `ref/rea/ida/ACTION_EDITOR/asm/100032D0.asm` checks `m_buffer[1]` at `this+0x639` (`0x10003408 cmp byte ptr [ebx+639h],0Fh`) and copies the quest file name from `this+0x63E` (`0x10003415 lea edi,[ebx+63Eh]`, followed by `repne scasb`/`rep movsd`/`rep movsb` into the stack buffer). Since `m_buffer` starts at `this+0x638`, `:0x63E` is `m_buffer + 6`: the fixed 6-byte record preamble (command byte, type byte, 4-byte field header) before the C-string; `BuildQuests` is 100.00%. The literal offset preserves the exact reference addressing and is recorded as a layout-offset exception instead of introducing a new named preamble representation during this docs-only pass. |
+
 No new header constants were added and `ACTION_EDITOR.h` was not changed; it
 is included only by ACTION_EDITOR sources across `sd1_source/` (excluding
 BUILD/TOOLCHAIN), so only ACTION_EDITOR was rebuilt and remeasured. No new
@@ -2974,7 +3027,13 @@ are updated (layout and `g_records` initializer unchanged). Rule 7 fix:
 `L_FLARE.h:15` adds `LFLARE_FADE_RATE 3.0f` and `L_FLARE.cpp:115,123` use it
 for the signed fade step (not an array/pointer stride; the scanner matched
 `m_fade - m_deltaSeconds * 3.0f` through its `- identifier * number` lexical
-pattern). `L_FLARE.h` is included only by l_flare sources across `sd1_source/`
+pattern). Documented l_flare exception (exact line):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Local scratch texture-name buffer: `L_FLARE.cpp:38` `char textureName[256];` in `L_FLARE::Init` | 8 (local scratch buffer) | Stack-only buffer formatted with `wsprintfA("lensflare%d.tf")` and passed to `LoadTextureResource`; reference `ref/rea/ida/l_flare/asm/10001190.asm` reserves `sub esp,100h` and formats the same buffer (`0x10001233 call wsprintfA`, `0x1000123e lea eax,[esp+110h+var_100]`); `L_FLARE::Init` is 100.00%. Named capacity would be cosmetic and requires a rebuild (B19-20). |
+
+`L_FLARE.h` is included only by l_flare sources across `sd1_source/`
 (excluding BUILD/TOOLCHAIN); only l_flare was rebuilt and remeasured. No new
 original-engine bug was identified, no source comments were added and
 scanner/tests were not changed. Verification: l_flare accepted+analysis
@@ -3039,6 +3098,14 @@ declaration (same symbol/ABI; same unused-parameter-name practice as 8.1/8.38).
 Rule 8 fix: `WS_BUTTON.h:11` adds `WS_BUTTON_TEXT_CAPACITY 4096` and
 `WS_BUTTON.h:39` uses it for `char m_data[WS_BUTTON_TEXT_CAPACITY]` (the
 label text buffer passed to `MeasureText`/`DrawFontText`; layout unchanged).
+
+Documented WS_BUTTON exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Opaque offset-named layout fields: `WS_BUTTON.h:34` `m_unused08`, `:41` `char m_pad2[0x10]`, `:47` `m_10C0`, `:53` `m_10E4` | 6, 8 | These are reference `WS_BUTTON` object layout slots at `+0x08` (shared `XW_WIDGET` base prefix, see §8.26), the 0x10-byte gap after `m_state`, `+0x10C0` and `+0x10E4`; the only accesses are the reference `Init` writes `0x1000125e mov dword ptr [esi+10E4h],1` (`m_10E4 = 1`) and `0x1000126e mov [esi+10C0h],ebx` (`m_10C0 = 0`) in `ref/rea/ida/WS_BUTTON/asm/100011F0.asm`, matching `WS_BUTTON.cpp:86-87` and the layout table `notes/ws_button.md:57-74`. No reference semantics or reads are proven beyond the offset/initial value; names preserve the offsets as opaque layout placeholders (rule 6 allows `unk_*` placeholders and the fixed extents are layout KEEP), and accesses are 100.00%. |
+| Reference shared-exit gotos: `WS_BUTTON.cpp:324,353,373,377` `goto done;` with `done:` at `:377` in `ProcessMessage(dword,dword,dword)` | 5 | Forward jumps to the shared return epilogue of the switch (one shared `done:` cleanup/return path), matching the reference return structure (`notes/ws_button.md:481-486`); scanner classifies them `goto_cleanup` `likely_exempt` (`notes` B16-N2). Not goto spaghetti; clean rewrites add post-switch branches. |
+
 `WS_BUTTON.h` is included only by WS_BUTTON sources across `sd1_source/`
 (excluding BUILD/TOOLCHAIN); only WS_BUTTON was rebuilt and remeasured. No new
 original-engine bug was identified, no source comments were added and
@@ -3166,7 +3233,15 @@ Rule 1/7 fix: `c_path.cpp:100` replaces
 `remaining > 0 ? (char *)(source + 1) : (char *)source` with
 `remaining > 0 ? const_cast<char *>(&source[1]) : const_cast<char *>(source)`
 (same pointer/offset result and control flow; same fix as 8.44 `ISLAND`
-`b_path.cpp:100`). No new constants were needed; `FORT_CANNON.h` was not
+`b_path.cpp:100`).
+
+Documented FORT_CANNON exception (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Reference-shape search exits and dead spilled-length path: `c_path.cpp:12-62` `FindMarker` (`spilledLength` `:19,30`; `goto fail` `:21,24,52,55`; `goto found` `:38,44`; dead `if (spilledLength == 0)` `:54-55`; labels `:56,60`) | 2, 5 (reference-shape code) | After the `if (!strlen(text)) goto fail;` guard (`:23-24`), `textLength` is always `> 0`, so `spilledLength` is write-only and `:54-55` is unreachable (VC6 warning C4700; `notes/fort_cannon.md:176-181`). Reference `ref/rea/ida/FORT_CANNON/asm/10002E50.asm` has the same dead test and shared forward exits (`0x10002ed4 jge loc_10002EF7`, `0x10002ed6 jmp short loc_10002E9F`, `0x10002edc test eax,eax`, `0x10002ede jz short loc_10002EF7`); `FindMarker` is 100.00%. The single forward search/error gotos are not goto spaghetti; the reference CFG/shape is preserved (B23-m03). |
+
+No new constants were needed; `FORT_CANNON.h` was not
 changed and is included only by FORT_CANNON sources (plus unchanged
 `coordinator.h`); only FORT_CANNON was rebuilt and remeasured. No new
 original-engine bug was identified, no source comments were added and
@@ -3374,6 +3449,13 @@ convention as 8.49); `WS_EDITSTRING.cpp:170` uses the width padding in
 `Layout` for the measured text right edge (reference
 `ref/rea/ida/WS_EDITSTRING/asm/100015A0.asm` `0x10001655 add eax, 12h`; same
 immediate and row).
+
+Documented WS_EDITSTRING exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Local scratch visible-text buffer: `WS_EDITSTRING.cpp:136,294` `char visibleText[0x200];` in `Realize`/`AdjustScroll` | 8 (local scratch buffer) | Stack-only snapshot of `m_text + m_scroll` used for `MeasureText` (`strncpy` at `:138,306`); reference `ref/rea/ida/WS_EDITSTRING/asm/100012F0.asm` reserves `sub esp,218h`, calls `_strncpy` at `0x1000151c`, and `10001AE0.asm` reserves `sub esp,208h` with `_strncpy` at `0x10001b3b`; the 0x200 buffer matches the reference frame shapes (`AdjustScroll` 100.00%, `Realize` 98.33% pre-existing residue). Named capacity would be cosmetic and requires a rebuild (B16-m3). |
+| Opaque `+0x08` layout field: `WS_EDITSTRING.h:37` `dword m_unused08` | 6 | The field sits between `m_id` (`+0x04`) and `m_visible` (`+0x0C`; reference `10001170.asm` `0x100011cb mov [esi+0Ch], ebp`) and is never read/written in the module (`grep` of WS_EDITSTRING sources finds no access). It is an unused reference object slot; an `unk_*`/placeholder name preserves the validated layout (rule 6), no semantic name exists and no layout change is made. |
 
 No new original-engine bug was identified. `WS_EDITSTRING.h` is included only
 by WS_EDITSTRING sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); only
@@ -3629,11 +3711,11 @@ The SM-08 batch audited every WS_SLIDER candidate from the fresh module scan
 (1 candidate: r8 1; before summary candidate=432). No candidates were fixed;
 1 remains as an explicitly documented exception below. Fixed categories: none.
 
-Documented WS_SLIDER exception (exact line):
+Documented WS_SLIDER exceptions (exact lines):
 
 | Class / exact source lines | Rule(s) | Evidence/justification |
 |---|---|---|
-| Preserved original-engine bug: `WS_SLIDER.cpp:343` `memset(text, 0, 0x104);` in `ProcessMessage(SET_TEXT)` | 8 | Reference `ref/rea/ida/WS_SLIDER/asm/100019C0.asm` `0x10001b75..0x10001ba5` (`cmp edx,104h`; clamp `103h`; `rep stosd`/`rep movsd`) clears 4 bytes past the 0x100-byte local buffer; original-engine bug #56 (`docs/original-engine-bugs.md`; `notes/ws_slider.md:123-125,350`), preserved verbatim to match `ref/`. |
+| Local scratch buffer and preserved original-engine bug: `WS_SLIDER.cpp:291` `char text[0x100];` and `:340-344` (`if (length >= 0x104) length = 0x103; memset(text, 0, 0x104); memcpy(text, cursor.PeekText(), length);`) in `ProcessMessage(SET_TEXT)` | 8 | Reference `ref/rea/ida/WS_SLIDER/asm/100019C0.asm` reserves `sub esp,114h` for the stack text buffer and `0x10001b7a cmp edx,104h`, `0x10001b82 mov edx,103h`, `0x10001b92 rep stosd`, `0x10001ba5 rep movsd` clear/copy 4 bytes past the 0x100-byte local buffer. That overrun/clamp is original-engine bug #56 (`docs/original-engine-bugs.md`; `notes/ws_slider.md:123-125,350`), preserved verbatim to match `ref/`; the 0x100-byte stack buffer extent matches the reference frame (B17-WS2-m03). |
 | Preserved C++ UB/codegen shape: `WS_SLIDER.cpp:203-225` `WS_SLIDER::SetValue` falls off the end of a `dword` function when `m_notifyOwner == NULL` (no trailing `return 0;`) | 2 | Reference `ref/rea/ida/WS_SLIDER/asm/10001710.asm` `0x10001783..0x100017b2` returns `eax=0` through the shared `test` epilogue; the explicit `return 0;` trial adds a separate `xor eax,eax` epilogue and drops the row 100.00 -> 93.75. Kept as the ref-matching UB form per owner decision; recorded as original-engine bug #509 in `docs/original-engine-bugs.md` (`notes/ws_slider.md:114-122`). |
 
 No source changes were needed for the SM-08 style batch; `WS_SLIDER.h` was
@@ -3666,6 +3748,12 @@ Rule 8 fix: `WS_HMENU/WS_HMENU.h:14` adds
 `WS_HMENU_SCREEN_SIZE_COMPONENT_COUNT 2`; `:61` uses it for `m_size` (screen
 width/height pair from `GetScreenSize`; same convention as 8.49 and 8.60;
 layout preserved).
+
+Documented WS_HMENU exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Opaque offset/padding layout fields: `WS_HMENU.h:54` `char m_pad2[0x14]`, `:59` `long m_21D0`, `:64` `long m_21F4` | 6, 8 | `m_pad2` is an unreferenced 0x14-byte gap between `m_height` and `m_flags`; `m_21D0`/`m_21F4` are reference object fields at `+0x21D0`/`+0x21F4` whose only accesses are `WS_HMENU.cpp:87 m_21F4 = 1;` and `:91 m_21D0 = 0;`, matching reference `ref/rea/ida/WS_HMENU/asm/10001200.asm` `0x10001280 mov dword ptr [esi+21F4h],1` and `0x10001292 mov [esi+21D0h],ebx` (with `0x10001298 mov [esi+21D4h],ebx` for `m_ready` and `0x10001262 lea edi,[esi+21D8h]` for `m_size`). No reference reads or semantic names are proven; the offset/pad names are opaque layout placeholders (`unk_*` class) preserving the validated offsets, fixed sizes are layout KEEP (B17-WS2-m04). |
 
 No other constants were needed; `WS_HMENU.h` is included only by WS_HMENU
 sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); only WS_HMENU was
@@ -3702,6 +3790,8 @@ and `PLAYER_BLOCK::m_unk_02C` in 8.1).
 | Class / exact source lines | Rule(s) | Evidence/justification |
 |---|---|---|
 | Layout placeholder tail: `WSPOPUP.h:55` `byte m_unk_tail[0xC04]` | 6, 8 | Unreferenced trailing layout bytes of `WSPOPUP_FONT` before `m_count` (`notes/wspopup.md:121-124`); `unk_*` placeholder allowed by AGENTS rule 6 and fixed extent preserved by layout KEEP; scanner now `likely_exempt` (`allowed_unk_placeholder`/`layout_placeholder_array`). |
+| API screen-size pair local: `e_wspopup.cpp:84` `long screenSize[2];` in `WSPOPUP2::Init` | 8 (API format tuple) | Passed directly to `VAPI::GetScreenSize(void *)` (`COMMON_H/vapi.h:67`), whose contract is the width/height two-dword output pair; the literal two is the API output shape, not a fixed game capacity. Same class as the XWINDOWS/WS_BACKGROUND locals in §8.26/§8.27 and named component constants in §8.60/§8.68; stack-only, layout/codegen unchanged (B16-m3). |
+| Reference cleanup gotos: `d_idf.cpp:62,67,77` `goto fail;`/`fail:` in `IDF::Open` | 5 | Error-exit `fail: return 0;` pattern allowed by rule 5, already `goto_cleanup` `likely_exempt` in the scanner; recorded among retained rows for B16-N2 (`notes/wspopup.md:168-173`). |
 
 `WSPOPUP.h` is included only by WSPOPUP sources across `sd1_source/`
 (excluding BUILD/TOOLCHAIN); only WSPOPUP was rebuilt and remeasured. No new
@@ -3786,6 +3876,13 @@ declares `static dword g_gap[SHADER_GAP_DWORD_COUNT] = {0, 0};`, preserving the
 intentionally unreferenced 8-byte `.data` gap at `0x10007870` that orders the
 module statics exactly (`notes/shader.md:163-172`); layout and initializers are
 unchanged.
+
+Documented SHADER exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Reference interface-descriptor global: `SHADER.cpp:12` `static char g_interface[0xE4] = {0};` | 8 (layout/data object) | `g_interface` is a module `.data` object compared by `reccmp-datacmp` (3 variables: `g_face`, `g_interface`, `g_texture`); its 0xE4-byte size is the reference interface descriptor. Reference `ref/rea/ida/SHADER/asm/100011C0.asm` calls `GetGameConfig` (`0x100013b4 call dword ptr [edx+7Ch]`), sets `0x100013b7 mov ecx,39h` (57 dwords = 0xE4), `0x100013be mov edi, offset unk_10007878` and copies via `rep movsd` (`0x100013c5`); source `SHADER.cpp:77` copies `sizeof(g_interface)` bytes. A named constant would be cosmetic and would change no layout; exact reference literal preserved (B19-20). |
+| Opaque layout gap: `SHADER.h:35` `char pad_180[0x0C];` | 8 (layout placeholder) | Unreferenced gap between the last scalar (`m_alphaScale`, ends at `+0x180`) and `m_api` at `+0x18C`; reference `100011C0.asm` stores `m_api` at `[ebx+18Ch]` (`0x100011cd`), confirming the 12-byte hole is not accessed. Same documented opaque-layout class as §8.61 SKIP_TIME gaps; the array size is intentionally fixed to preserve offsets (B19-20). |
 
 No other constants were needed; `SHADER.h` was not changed and is included only
 by SHADER sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); only SHADER
@@ -4043,6 +4140,44 @@ standard section 4 categories: local scratch `face[3]`
 original-engine bugs #237/#238/#239 and the ProcessMessage unchecked `GetLight`
 defect documented in `docs/original-engine-bugs.md` are preserved.
 
+### 8.83. ADDRESS_MAKER (B14-m07 manual ledger)
+
+The scanner reports `candidate=0` for `ADDRESS_MAKER` (`likely_exempt=9`,
+`approved_exception=0`); there are no scanner candidate entries, but the
+manual review B14-m07 found two unlisted source-shape forms in `Init`. They are
+documented here as explicit reference-backed exceptions:
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Fixed table bound and pointer-to-integer comparison: `a_address_maker.cpp:8-9` `static char *g_addrTypes[]` (9 string pointers), `:72-79` `while ((long)typeName < (long)(g_addrTypes + 9))` | 1, 8 | Reference `ref/rea/ida/ADDRESS_MAKER/asm/10001100.asm` walks the same 9-pointer table in `.data` (`g_addrTypes` at `0x10007030`, 9 x 4 bytes = 36 bytes): `0x1000126e mov ebp, offset off_10007030` ... `0x100012ae cmp ebp, offset aVoid` (`aVoid`/end = `0x10007054 = 0x10007030 + 9*4`); `notes/address_maker.md:158` confirms the nine pointers match the reference elements and `datacmp` has `g_addrTypes` MATCH. The source preserves the reference loop bound/compare form with the table count literal `9` and integer comparison; `ADDRESS_MAKER::Init` (`0x10001100`) is 100.00%. A named `ADDRESS_MAKER_TYPE_COUNT 9`/typed bound cleanup is deferred to a future rebuild (B14-m07). |
+
+No source changes were made; `ADDRESS_MAKER.h`/`a_address_maker.cpp` remain
+as reconstructed.
+
+### 8.84. FALL (B22-F-N1 ledger)
+
+The scanner reports `candidate=0`, `likely_exempt=15`, `approved_exception=0`
+for `FALL`; there was previously no §8 ledger entry. The local-array literal
+extents noted by B22-F-N1 are recorded here:
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Local scratch arrays: `b_fall.cpp:79` `dword ids[256];` and `:196` `long targets[4];` in `FALL::Execute` | 8 (local scratch arrays) | `ids` receives the `BuildChainList` id array (`m_api->BuildChainList(m_id, &scanOut)`, copied with `scanOut.count * sizeof(dword)`) and `targets` holds the four `QueryCollision(..., 4, targets)` resource handles (`island`/`fort`/`model` + `-1` sentinel, `:199-217`), not persistent object layout/capacities. Reference `ref/rea/ida/FALL/asm/10001210.asm` `0x10001210 sub esp,558h` reserves the same frame; `notes/fall.md:120,182` records the 0x100-dword `ids[256]` array at the same offset against the reference `0x558` frame; `FALL::Execute` is 98.97% effective (pre-existing source-shape residue). Literal extents preserve the reference stack layout; naming constants is a deferred cleanup. |
+
+No source changes were made.
+
+### 8.85. CANCLOUDS (B18-m03 ledger)
+
+The scanner reports `candidate=0` for `CANCLOUDS` (`likely_exempt=13`,
+`approved_exception=0`); the manual review B18-m03 noted the two reverse-loop
+literal bounds. Documented exception:
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Reverse-loop literal bound: `CANCLOUDS.cpp:61,173` `for (long i = 19; i >= 0; --i)` while `CANCLOUDS.h:14` defines `CANCLOUDS_PARTICLE_COUNT 20` | 8 | The loops cover the `m_particle[CANCLOUDS_PARTICLE_COUNT]` array; reference `ref/rea/ida/CANCLOUDS/asm/10001180.asm` (`Realize`) initializes `mov [esp+14h+var_4],14h` (`0x100011f6`) and loops with `dec/jnz` (`0x10001265-0x1000126d`), and `100013b0.asm` (`Execute`) uses `mov esi,14h` (`0x10001602`) with `sub ecx,30h; dec esi; jnz` (`0x10001790-0x10001793`), i.e. 20 reverse iterations equivalent to `19..0`. The literal `19` is the reference reverse-loop bound; replacing it with `CANCLOUDS_PARTICLE_COUNT - 1` is an equivalent constant expression deferred to a future rebuild (B18-m03). |
+
+No source changes were made.
+
 ## 9. Audit closure
 
 The AGENTS.md rules 1-8 audit is closed for the 748 files / 106 modules under
@@ -4104,8 +4239,10 @@ remaining documented exceptions, and new decimal named constants. The 413
 candidate exceptions are distributed across 48 modules; 58 modules have zero
 candidates (56 keep only `likely_exempt`/`approved_exception` findings and
 `MODEL`, `Marker` have no findings). Every remaining candidate is documented
-in sections 8.1-8.79 with module, rule, current file:line and evidence; the
+in sections 8.1-8.85 with module, rule, current file:line and evidence; the
 automated ledger cross-check reports 413/413 covered and 0 undocumented.
+Sections 8.80-8.82 and 8.83-8.85 record B20/B14/B22/B18 manual style-ledger
+entries whose scanner status is `candidate=0`/`likely_exempt`.
 
 | Batch | Scope | Fixed/resolved | Documented exceptions | New decimal constants |
 |---|---|---:|---:|---:|
@@ -4160,7 +4297,52 @@ rebuilt all 105 targets.
   `docs/style-rules-audit.md` / `notes/nsea.md` are LF. Pre-existing LF-only
   C/C++ files were left untouched.
 
-Per-module evidence and exception details remain in sections 8.1-8.79 and the
+Per-module evidence and exception details remain in sections 8.1-8.85 and the
 `notes/<module>.md` style-audit sections; report comparison artifacts are
 `%TEMP%\opencode\style-audit-final.json` and
 `%TEMP%\opencode\style-rules-audit-final-report.md`.
+
+## 10. R-013 remediation ledger (`docs/decompilation-review.md` §6.4/§7)
+
+This ledger closes the style-audit portion of R-013 (docs-only pass; no source,
+report, notes or generator edits). Every item is either registered as an
+explicit reference-backed exception in its module §8 section (with file:line
+and `ref/` evidence), corrected as stale text, or marked as already resolved
+with current evidence.
+
+| Review item | Module(s) | Disposition in this document | Evidence/action |
+|---|---|---|---|
+| B01 F6 | ENGINE | documented exception §8.3 | `g01_entry.cpp:78` float-typed zero store; `417C80.asm` `0x417d74` plain dword zero; register-allocation quirk (`notes/ENGINE.md:2872-2878`). |
+| B01 F7 | ENGINE | documented exception §8.3 | `g07_parse.cpp:33-41` packed-BSP byte-offset/word-cursor helpers; row regression evidence `notes/ENGINE.md:3934-3935`; `GEOMETRY::LoadGeometry` 100.00%. |
+| B13-21 | ACTION_EDITOR | documented exception §8.47 | `ACTION_EDITOR.cpp:708-712` `m_buffer + 6`; ref `100032D0.asm` `0x10003408`/`0x10003415` (`this+0x63E = m_buffer+6`). |
+| B13-22 | ACTION_EDITOR | resolved (not a style-rule exception) | `tools/reccmp/add_source.py` now searches module files before the owner-filename fallback; regenerated `reports/reccmp/ACTION_EDITOR.json` / `ACTION_EDITOR_full.json` sources name `sd1_source/ACTION_EDITOR/action_quest.cpp:123-147`. |
+| B14-m07 | ADDRESS_MAKER | documented exception §8.83 | `a_address_maker.cpp:8-9,72-79` 9-entry table/pointer-to-long bound; ref `10001100.asm` `0x1000126e`/`0x100012ae`; row 100.00%. |
+| B14-N02 | ADDRESS_MAKER / DIALOG_EDITOR | partial (ADDRESS_MAKER section added §8.83; DIALOG_EDITOR remains candidate=0 without section) | DIALOG_EDITOR has `candidate=0`; §9.4 wording covers sectionless zero-candidate modules. |
+| CANNON-05 | CANNON | resolved in current notes; style-audit aligned | `notes/cannon.md:5,32-43` now reports 32 variables/0 issues, 70/145/32/207/5 catalogue counts, 81 blind CRT/library procedures and gap 3 (0 non-padding); §8.46 already verifies 70/70, 98.91%, 32/0. The stale bug-log line ref `#169` in `docs/original-engine-bugs.md:2289` now points to the current header line `CANNON.h:171` (`m_weaponTypes[CANNON_WEAPON_TYPE_COUNT]`; line 204 predated the `CANNON_ENTITY` removal). Not a style-rule item. |
+| CANNON-06 | CANNON | documented exceptions §8.46 | `d_actions.cpp:441` `ammoIndex` dead-store (`10003E20.asm` `0x10003ea2`); `d_actions.cpp:60-73` local-helper labels; `c_cannon.cpp:148,263` `#pragma optimize` (`notes/cannon.md:56-62,400-403`). |
+| SAIL-04 | SAIL | documented exceptions §8.23 | `a_sail.cpp:27-33` literal `6` vs `PLAYER_SLOT_CAPACITY` (ref `10001250.asm` `mov ebx,6`) and `:315,350,371,454,775,797` `bitCount = 32` (ref `10002A70.asm` `mov edi,20h`); reference-shape literals, rows 100.00%. Cosmetic constant aliases deferred to a future rebuild. |
+| B05-F07 | CAMERA_FOLLOW | documented directive §8.31 | `c_move.cpp:13-15` `#pragma inline_depth(0)`; ref `100046C0.asm` `0x10004b77 call sub_10005260` and `notes/camera_follow.md:84-86`. Parameter line refs in §8.31 updated to `c_move.cpp:6,11`. |
+| B05-F02 | TOWN | corrected stale lines in §8.9 | Updated `trade.cpp` line refs to current `:379,380,381-383,566-567,574,803` (also `:379,803` and `:566,574` in the explanatory paragraph); current `notes/town.md` already uses `:803`/`:379`. |
+| B08-Boarding-m1 | Boarding | documented directives §8.19 | `b_actor.cpp:105,157` (`StartAction` 0x10001280 100%), `g_idf.cpp:176,191` (`FindName` 0x100059A0 residue); `notes/boarding.md:153-156` now points to §8.19 (notes synced). |
+| B08-SQUAD_CONTROL-m1 | SQUAD_CONTROL | documented exception §8.34 | `a_helpers.cpp:21,32,56-57` write-only `spilledLength`/dead branch; ref `100032B0.asm` `0x100032f1`,`0x10003338`; unreachable dead path kept for reference shape (C4700 accepted). |
+| B08-Boarding-N1 / B16-N2 | Boarding/XWINDOWS/WSPOPUP/WS_BUTTON | Boarding already §8.19; gotos recorded §8.26/§8.50/§8.69 | `c_list.cpp:456,538,588`, `d_manager.cpp:98,105`, `WS_BUTTON.cpp:324,353,373,377`, `d_idf.cpp:62,67,77` are single forward cleanup/shared-exit gotos, scanner `goto_cleanup` `likely_exempt`. |
+| B09-m2 | NAVIGATOR | documented exception §8.10 | `h_mapui.cpp:501,505` `links_done` and `:1025,1039,1046,1063,1070,1077` `found`; ref `10008260.asm`/`100089D0.asm` shared forward exits; both rows 100.00%. |
+| B15-m02 | ABORDAGE_LOADER | already documented §8.42; rule list completed | Existing `d_path.cpp:9-59` row now marked rules 2,5 (write-only `spilledLength` + reference dead branch, `10003190.asm`). |
+| B23-m03 | FORT_CANNON | documented exception §8.54 | `c_path.cpp:12-62` `spilledLength`/dead branch + `goto found`/`fail`; ref `10002E50.asm` `0x10002ed4-0x10002ede`; `FindMarker` 100.00%. |
+| B16-m3 | XWINDOWS, WS_BACKGROUND, WS_BUTTON, WS_EDITSTRING, WSPOPUP | documented exceptions §8.26/§8.27/§8.50/§8.60/§8.69 | `WS_EDITSTRING.cpp:136,294` `visibleText[0x200]`; `size[2]` API pair locals (`b_background.cpp:246`, `c_list.cpp:44,314`, `WS_BACKGROUND.cpp:259`, `e_wspopup.cpp:84`); opaque offset fields `WS_BUTTON.h:34,41,47,53`, `XWINDOWS.h:71,108`, `WS_EDITSTRING.h:37`. |
+| B17-m03 | WS_SLIDER | documented exception §8.67 | `WS_SLIDER.cpp:291` `char text[0x100]` plus preserved bug #56 at `:340-344`; ref `100019C0.asm` `sub esp,114h`, `0x10001b7a-0x10001ba5`. |
+| B17-m04 | WS_HMENU | documented exception §8.68 | `WS_HMENU.h:54,59,64` `m_pad2`/`m_21D0`/`m_21F4`; ref `10001200.asm` `0x10001280`/`0x10001292`; opaque offset/padding layout placeholders. |
+| B19-20 | FANTOMS, l_flare, SHADER, SKIP_TIME | documented exceptions §8.45/§8.48/§8.72; SKIP_TIME already §8.61 | FANTOMS local buffers + `c_ship.cpp:60` `0x20` (`100036F0.asm` `cmp ebx,20h`), `d_data.cpp:108,158` `name[0x40]`; l_flare `L_FLARE.cpp:38` `textureName[256]` (`10001190.asm` `sub esp,100h`); SHADER `g_interface[0xE4]` (`100011C0.asm` `mov ecx,39h; rep movsd`) and `pad_180[0x0C]` (`m_api` at `+0x18C`); SKIP_TIME `unk_*` gaps already §8.61. |
+| B18-m03 | CANCLOUDS | documented exception §8.85 | `CANCLOUDS.cpp:61,173` literal `19` reverse loops; ref `10001180.asm` `0x100011f6`/`0x10001265` and `100013b0.asm` `0x10001602`/`0x10001790` show 20-iteration reverse loops. |
+| B20-m07 | FOUNTAIN | already resolved (current source + §8.56) | `FOUNTAIN.h:24-38` now defines decimal `FOUNTAIN_MATRIX_ELEMENT_COUNT`/splash/fan/center/atlas constants; `FOUNTAIN.h:145` `m_matrix[FOUNTAIN_MATRIX_ELEMENT_COUNT]`; `b_mesh.cpp` uses the named constants (`FOUNTAIN` 23/23, 100.00%); §8.56 documents the cleanup. |
+| B22-F-N1 | FALL | new ledger section §8.84 | `b_fall.cpp:79` `dword ids[256]`, `:196` `long targets[4]`; ref `10001210.asm` `sub esp,558h`, `notes/fall.md:120,182`; local scratch arrays. |
+| B07-F10 | RANSACK, TARGET | documented exceptions §8.18/§8.21 | `RANSACK/d_path.cpp:21,32,56` + `goto` sites and `TARGET/b_path.cpp:18,29,53` + `goto` sites; ref `1000BA60.asm`/`10001450.asm` dead tests/shared forward exits; both 100.00%. |
+| `#pragma optimize` in FORT_CANNON/WSPOPUP/DEMOLOGIC/SEA/WS_* | SEA (others absent) | documented directive §8.25; absent modules verified | Current source grep finds no `#pragma optimize` in `FORT_CANNON`, `WSPOPUP`, `DEMOLOGIC`, `WS_*` or `XWINDOWS` (no `#pragma` directives in those module sources); `sea/SEA.cpp:532,964` has the two scoped pragmas, now recorded §8.25 with `100015C0.asm` EBP frame/`rdtsc` evidence. `notes/sea.md:153-158` now points to §8.25 (notes synced). |
+
+R-013 follow-up (STYLE-REPORT-SYNC) is complete: B13-22 is resolved by the
+`tools/reccmp/add_source.py` module-source priority and the regenerated
+`ACTION_EDITOR` reports (`action_quest.cpp:123-147`); the notes cross-references
+(`notes/boarding.md:153-156`, `notes/sea.md:153-158`) are synced; `#169` now
+points to `CANNON.h:171`. The original style pass was documentation-only and
+changed no source, report, notes or catalogue files; style scanner
+behavior/counts are unchanged.

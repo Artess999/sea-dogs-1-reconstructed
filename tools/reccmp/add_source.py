@@ -661,6 +661,9 @@ def find_source_by_name(
     for filename in source_names_from_diff(diff):
         add(resolve_source_path(filename, module, index, path_cache))
 
+    for path in module_source_files(module, module_cache):
+        add(path)
+
     # An inline definition can live in another module's header (e.g.
     # GAMEUTILS calls AIFlowGraph::Load, defined in Sea_ai/AIFlowGraph.h).
     owner = owner_name(name)
@@ -668,9 +671,6 @@ def find_source_by_name(
         for suffix in SOURCE_SUFFIXES:
             for path in index.get(f"{owner.lower()}{suffix}", []):
                 add(path)
-
-    for path in module_source_files(module, module_cache):
-        add(path)
 
     for path in paths:
         start = find_definition_in_file(path, name, text_cache, definition_cache)

@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-27). First pass complete: **24/24**
 catalogued module bodies implemented and matched
-(`Implemented == function_count`); `datacmp` **15 variables / 0 issues**;
+(`Implemented == function_count`); `datacmp` **12 variables / 0 issues**;
 `verexp` empty; all **3 vtables 100%**; PE structural audit clean in the
 module code range. Twenty-three function rows are raw 1.0; one row
 (`SEA::Realize`) is an open source-form/scheduling/register-allocation
@@ -17,11 +17,11 @@ other trace callers) instead of the earlier separate trace-hit model.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.06%**, Progress **98.06%**, Implemented **100.00% (24 / 24)** (raw sum 23.535211) |
+| `reccmp --nolib` | Accuracy **98.06%** (98.063380%), Progress **98.06%**, Implemented **100.00% (24 / 24)** (raw sum 23.535211) |
 | exact rows | **23 / 24** function rows at raw 1.0 + **3 / 3** vtables at 100% (26 / 27 JSON rows); 1 raw open row listed below |
-| `reccmp-datacmp --all --verbose` | **15 variables, 0 issues** (all MATCH) |
+| `reccmp-datacmp --all --verbose` | **12 variables, 0 issues** (all MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
-| `reccmp-vtable` | **3 tables, 100%**: `SEA_BASE` `0x1000a0a0`, `Entity` `0x1000a0cc`, `SEA` `0x1000a0f0` |
+| `reccmp-vtable` | **3 tables, 100%**: `GAME_ENTITY` `0x1000a0a0`, `Entity` `0x1000a0cc`, `SEA` `0x1000a0f0` |
 | `.text` | ref **`0x8702`**, accepted/analysis **`0x86c2`** (-`0x40`); analysis parity `.text 0x86c2 bytes on both sides` |
 | `.rdata` | ref **`0xa4c`**, accepted **`0xa4c`**, analysis **`0xa5c`** (+`0x10` debug-directory shift) |
 | `.data` | ref **`0x2160`**, accepted/analysis **`0x2120`** (BSS/CRT closure shift; data matches by name via `datacmp`) |
@@ -30,7 +30,7 @@ other trace callers) instead of the earlier separate trace-hit model.
 | target row | `tools/recon/targets.json`: DLL `sea.dll`, `libs` `[]`, `/Ow`; three translating units keep the reference 3 Rich module objects |
 | analysis parity | `.text 0x86c2 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target sea`) |
 | structure audit | module code range `0x10001000..0x100033c0` = first module `FUNCTION` to first `LIBRARY`: **0** spans. All 47 audit spans are above the module range (first at `0x10003629`; `padding=2578B/29s`, `data=62B/2s`, `code=2024B/4s`, `unclassified=720B/12s`); `structure_only_strong` empty, only weak outside-IDA start `0x10008f98` (0 strong). `blindspots`: 36 annotated at start, 0 interior only, 202 blind procedures (CRT/library), `gap-unexplained: 2 (0 with non-padding bytes)`, Ghidra 144 procedures / 142 same-start / 96 IDA-only / 0 Ghidra-only |
-| catalogue | `ref_inventory --check-catalogue`: **24 module bodies, all marked, no missing body**; annotation has **24 FUNCTION**, **12 LIBRARY**, **15 GLOBAL**, **3 VTABLE** markers; `annotations_lint.py` clean (exit 0) |
+| catalogue | `ref_inventory --check-catalogue`: **24 module bodies, all marked, no missing body**; annotation has **24 FUNCTION**, **12 LIBRARY**, **12 GLOBAL**, **3 STRING**, **3 VTABLE** markers; `annotations_lint.py` clean (exit 0) |
 
 ## Inventory and catalogue
 
@@ -58,28 +58,28 @@ The class hierarchy matches the reference vtables and slots:
 
 | ref address | body | catalogue symbol | row |
 |---|---|---:|---:|
-| 0x10001000 | `SEA_BASE` ctor (zero `unk_84`/`unk_104`/`m_value`, init vectors) | `??0SEA_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | folded Entity `ret 4` stub | `?f4@Entity@@UAEKKK@Z` | 100 |
-| 0x10001060 | folded Entity `mov eax,1; ret 4` stub | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001070 | folded Entity `ret 4` stub | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001080 | folded Entity `ret 0Ch` stub | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001090 | Entity/base scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x100010b0 | base `Init`: `m_0C=0x10; return 1` | `?Init@SEA_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | folded base `ProcessMessage`/`Realize` stub | `?ProcessMessage@SEA_BASE@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100010d0 | base `Set6`: six floats into `m_value` | `?Set6@SEA_BASE@@UAEKMMMMMM@Z` | 100 |
-| 0x10001120 | base `SetValue`: indexed `m_value` store, return 1 | `?SetValue@SEA_BASE@@UAEKKM@Z` | 100 |
-| 0x10001140 | base `f4`: return 1 | `?f4@SEA_BASE@@UAEKKK@Z` | 100 |
+| 0x10001000 | `GAME_ENTITY` ctor (zero `unk_84`/`unk_104`/`m_value`, init vectors) | `??0GAME_ENTITY@@QAE@XZ` | 100 |
+| 0x10001050 | folded Entity stub (report `Entity::Realize`) | `?Realize@Entity@@UAEJKJ@Z` | 100 |
+| 0x10001060 | folded Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001070 | folded Entity stub (report `Entity::ProcessMessage(unsigned char *)`) | `?ProcessMessage@Entity@@UAEJPAE@Z` | 100 |
+| 0x10001080 | folded Entity stub (report `Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x10001090 | `GAME_ENTITY`/Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x100010b0 | `GAME_ENTITY::Init`: `m_0C=0x10; return 1` | `?Init@GAME_ENTITY@@UAEHPAX@Z` | 100 |
+| 0x100010c0 | folded `GAME_ENTITY::ProcessMessage` stub | `?ProcessMessage@GAME_ENTITY@@UAEJPAE@Z` | 100 |
+| 0x100010d0 | `GAME_ENTITY::SetAllValues`: six floats into `m_value` | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` | 100 |
+| 0x10001120 | `GAME_ENTITY::SetValue`: indexed `m_value` store, return 1 | `?SetValue@GAME_ENTITY@@UAEKKM@Z` | 100 |
+| 0x10001140 | `GAME_ENTITY::Realize`: return 1 | `?Realize@GAME_ENTITY@@UAEJKJ@Z` | 100 |
 | 0x10001150 | export `CreateEntity`: `new SEA`, table scale | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001190 | `SEA::f9`: set saved/message fields | `?f9@SEA@@UAEXKKKKK@Z` | 100 |
-| 0x100011a0 | `SEA::Init`: services, state/vector init, tables, coordinator sync | `?Init@SEA@@UAEKPAX@Z` | 100 |
+| 0x100011a0 | `SEA::Init`: services, state/vector init, tables, coordinator sync | `?Init@SEA@@UAEHPAX@Z` | 100 |
 | 0x10001530 | `SEA::GetSaved` | `?GetSaved@SEA@@UAEKXZ` | 100 |
 | 0x10001540 | `SEA` scalar deleting destructor | `??_GSEA@@UAEPAXI@Z` | 100 |
 | 0x100015c0 | `SEA::Realize`: trace/camera/wave mesh generation, colors, service writes | `?Realize@SEA@@UAEJKJ@Z` | 53.52 |
-| 0x10002830 | `SEA::Execute`: coordinator state/config/island/direction sync | `?Execute@SEA@@UAEKK@Z` | 100 |
+| 0x10002830 | `SEA::Execute`: coordinator state/config/island/direction sync | `?Execute@SEA@@UAEJK@Z` | 100 |
 | 0x10002c50 | `SEA::BuildWaveTables`: sum tables, normalise coefficients | `?BuildWaveTables@SEA@@QAEXXZ` | 100 |
 | 0x10002e70 | `SEA::GenerateCosTable`: 1024-entry cosine table | `?GenerateCosTable@SEA@@QAEXXZ` | 100 |
 | 0x10002f60 | `SEA::WaveHeight`: phase-interpolated wave height | `?WaveHeight@SEA@@UAEMMM@Z` | 100 |
-| 0x10003040 | `SEA::ProcessMessage`: type 14 / type 159 message payloads | `?ProcessMessage@SEA@@UAEKPAUMESSAGE@@@Z` | 100 |
+| 0x10003040 | `SEA::ProcessMessage`: type 14 / type 159 message payloads | `?ProcessMessage@SEA@@UAEJPAE@Z` | 100 |
 | 0x100032d0 | `SEA::SetSaved` | `?SetSaved@SEA@@UAEKK@Z` | 100 |
 | 0x100032f0 | `SEA_MATRIX::Build`: translation/rotation matrix | `?Build@SEA_MATRIX@@QAEXMMMMMMM@Z` | 100 |
 
@@ -142,13 +142,19 @@ reference pointer-offset/countdown shape. Assigning `m_flags`,
 reproduces the reference VC6 scheduler placement of the `unk_11C.z` store
 after `unk_134`. `CVECTOR` models the engine
 three-float vector used by view/color/direction/offset fields.
-`SEA::f4` uses local `float probe; float out[6];` trace outputs passed as
+`SEA::Realize` uses local `float probe; float out[6];` trace outputs passed as
 `&probe` three times, matching the reference `SERVICE::v32` caller shape
 (the same form used by `L_FLARE`/`EXP_PIECE`). The shoreline trace result
 drives `m_pMap`; the remaining outputs are kept as the reference's six-float
 surface block. The target row carries `/Ow` (with the default `/O2`), which
-also improved `SEA::Init`, `SEA::Realize` and `SEA::f4` while keeping the
+also improved `SEA::Init` and `SEA::Realize` while keeping the
 Rich `COMPILER-MATCH` fingerprint.
+
+`SEA::Realize` is wrapped by `#pragma optimize("y", off)` / `#pragma optimize("y",
+on)` at `sd1_source/sea/SEA.cpp:532`/`:964` (B09-N2). The reference
+`100015C0.asm` has an EBP frame (`push ebp; mov ebp,esp; sub esp,17Ch`), and the
+user-approved `rdtsc` asm also forces an EBP frame. The pragma is present in the
+current source and documented in `docs/style-rules-audit.md` §8.25 (B09-N2).
 
 ## Open rows and residues
 
@@ -208,7 +214,7 @@ scheduling, register choice or stack-slot layout differs.
   `g_cosTable[tableIndex]`; raw matching remains 100% (1.0). The original engine writes
   the 1024th slot (`g_cosTable[1023]`, one past the declared `[1023]` array) into
   `g_sinWave[0]` at `0x1000cb70`; layout and behavior are preserved and recorded as bug
-  entry 54 in `docs/original-engine-bugs.md`.
+  #54 in `docs/original-engine-bugs.md`.
 - `SEA::BuildWaveTables` (A24): clean loop-1 rewrite stays; Batch P3 cleaned loops 2
   and 3 while keeping 1.0: loop 2 is `for (rowIndex ...)` with `rowIndex != 1` and
   direct `g_phaseData[rowIndex * 4 + phaseIndex - 1]` indexing (no `phaseBase` pointer);

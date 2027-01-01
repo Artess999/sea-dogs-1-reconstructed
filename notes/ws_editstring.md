@@ -1,7 +1,8 @@
 # WS_EDITSTRING — first round record
 
-Status: **IN PROGRESS** (2026-12-26). 17 module functions plus the two
-`RECT_F` helpers, all implemented, Accuracy **99.91%**, Progress **99.91%**;
+Status: **IN PROGRESS** (2026-12-26). 16 module functions (including the five
+folded Entity stubs) plus the two `RECT_F` helpers, all implemented, Accuracy
+**99.907407%**, Progress **99.907407%**;
 `datacmp` 0 issues (2 variables, matched); both vtables 100; `verexp` empty;
 Rich set identical including counts (`COMPILER-MATCH`). The target row carries
 `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`, which clears `/O2`'s `/Gf` string
@@ -14,7 +15,7 @@ Residue: `Realize` 0.9833.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.91%**, Progress **99.91%**, Implemented 18/18 |
+| `reccmp --nolib` | Accuracy **99.907407%**, Progress **99.907407%**, Implemented 18/18 |
 | `datacmp --all` | 0 issues, 2 variables (`g_widget`, `g_rowHeight`, matched) |
 | `verexp` | empty |
 | `vtable` | 2 tables, both 100 |
@@ -26,31 +27,34 @@ that needs `winmm.lib`, now in its `targets.json` row.
 
 ## Inventory and the IDA traps
 
-`ref_inventory.py` reports 146 bodies, **8 module / 127 library / 11 unknown**;
-export `0x10001090`. The classifier loses most of the module: the three big
-handlers are reachable only through the vtables, and two **switch tables** are
-reported as function bodies. The real function set is:
+`ref_inventory.py` reports 144 bodies, **8 module / 127 library / 9 unknown**;
+export `0x10001090`. The classifier loses most of the module: the nine
+`unknown` rows are real module bodies reachable through the vtables (including
+IDA's 3-byte-late slot-5 start `0x10001f33`; the real start is `0x10001f30`).
+The two **switch tables** (`0x10001ab8`/`0x10001ad0` and
+`0x10001edc`/`0x10001f00`) are non-function data documented below. The real
+function set is:
 
-| ref address | body | our symbol | row |
+| ref address | body (report row) | catalogue symbol | row |
 |---|---|---|---|
 | 0x10001000 | `RECT_F::IsInside` | `?IsInside@RECT_F@@QAEKJJ@Z` | 100 |
 | 0x10001040 | `RECT_F::Floor` | `?Floor@RECT_F@@QAEXXZ` | 100 |
 | 0x10001090 | `CreateEntity` (`new 0x1100`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x100010c0 | `xor eax,eax; ret 8` | `?Realize@Entity@@UAEJKJ@Z` (ICF) | 100 |
-| 0x100010d0 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x100010e0 | `xor eax,eax; ret 4` | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100010f0 | `xor eax,eax; ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001100 | base deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x10001120 | deleting destructor, releases `m_bg` | `??_GWS_EDITSTRING@@UAEPAXI@Z` | 100 |
-| 0x10001170 | `Init` (344 B) | `?Init@WS_EDITSTRING@@UAEKPAX@Z` | 100 |
-| 0x100012d0 | `Execute` (22 B, cursor) | `?Execute@WS_EDITSTRING@@UAEKK@Z` | 100 |
+| 0x100010c0 | `Entity::Realize` (`xor eax,eax; ret 8`) | `?Realize@Entity@@UAEJKJ@Z` (ICF) | 100 |
+| 0x100010d0 | `Entity::Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x100010e0 | `Entity::ProcessMessage(unsigned long)` (`xor eax,eax; ret 4`) | `?LoadState@Entity@@UAEKK@Z` | 100 |
+| 0x100010f0 | `Entity::ProcessMessage(dword,dword,dword)` (`xor eax,eax; ret 0Ch`) | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x10001100 | `Entity` scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x10001120 | `WS_EDITSTRING` scalar deleting destructor, releases `m_bg` | `??_GWS_EDITSTRING@@UAEPAXI@Z` | 100 |
+| 0x10001170 | `Init` (344 B) | `?Init@WS_EDITSTRING@@UAEHPAX@Z` | 100 |
+| 0x100012d0 | `Execute` (22 B, cursor) | `?Execute@WS_EDITSTRING@@UAEJK@Z` | 100 |
 | 0x100012f0 | `Realize` (draw, 677 B) | `?Realize@WS_EDITSTRING@@UAEJKJ@Z` | 98.33 |
 | 0x100015a0 | layout / clip (291 B) | `?Layout@WS_EDITSTRING@@QAEXXZ` | 100 |
-| 0x100016d0 | `ProcessMessage` (997 B) | `?ProcessMessage@WS_EDITSTRING@@UAEKPAUMESSAGE@@@Z` | 100 |
+| 0x100016d0 | `ProcessMessage(unsigned char *)` (997 B) | `?ProcessMessage@WS_EDITSTRING@@UAEJPAE@Z` | 100 |
 | 0x10001ae0 | scroll clamp (213 B) | `?AdjustScroll@WS_EDITSTRING@@QAEXXZ` | 100 |
 | 0x10001bc0 | insert one character (242 B) | `?InsertChar@WS_EDITSTRING@@QAEXK@Z` | 100 |
 | 0x10001cc0 | keyboard handler (537 B) | `?KeyPress@WS_EDITSTRING@@QAEXK@Z` | 100 |
-| 0x10001f30 | slot 5, mouse/keyboard (207 B) | `?f5@WS_EDITSTRING@@UAEKKKK@Z` | 100 |
+| 0x10001f30 | slot 5 mouse/keyboard `ProcessMessage(dword,dword,dword)` (207 B) | `?ProcessMessage@WS_EDITSTRING@@UAEJKKK@Z` | 100 |
 
 Traps:
 
@@ -62,7 +66,7 @@ Traps:
   `KeyPress`'s switch over keys `0x08..0x2e`, with its nine-dword jump table at
   `0x10001edc` (3 bytes of padding before it at `0x10001ed9`, and 3 before the
   ProcessMessage table at `0x10001ab5`).
-- IDA starts `f5` at `0x10001f33`, three bytes late: the real entry is
+- IDA starts slot 5 (`ProcessMessage(dword,dword,dword)`) at `0x10001f33`, three bytes late: the real entry is
   `0x10001f30` (`sub esp,8`; `lea eax,[esp]` is the second instruction).
 - The derived vtable is at `0x100070a8` (nine slots) and the Entity base table
   at `0x100070cc` (`+0x24`). IDA splits them into a 5-entry and a 12-entry
@@ -105,7 +109,7 @@ controls keep in `d_types.h` but this module defines out of line).
   `0x38B`, `0x38C`, `0x390` (returns the buffer address), `0x398`, `0x399`
   (float scale, event `"f"`) and `0x39A`. `0x385` also stores
   `m_editActive = (flags >> 11) & 1`.
-- `f5` takes the key/character from **wparam** (`KeyPress(wparam)`,
+- slot 5 (`ProcessMessage(dword,dword,dword)`) takes the key/character from **wparam** (`KeyPress(wparam)`,
   `InsertChar(wparam)`), not lparam, and `0x201` stores
   `m_inside = m_rect.IsInside(pt.x, pt.y)`. `m_10c8` gates the mouse/keyboard
   path; `m_ready` gates everything.
@@ -207,6 +211,6 @@ Reccmp --nolib: Accuracy **99.91%**, Progress **99.91%**, Implemented **18/18**;
 - Cross-module checks: `WS_EDITSTRING.h` changed, included only by WS_EDITSTRING.cpp; only WS_EDITSTRING rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x59d2` bytes on both sides.
-  - reccmp --nolib: 18/18 implemented, Accuracy/Progress 99.91% (baseline `WS_EDITSTRING::Realize` 98.33 residue unchanged).
+  - reccmp --nolib: 18/18 implemented, Accuracy/Progress 99.907407% (baseline `WS_EDITSTRING::Realize` 98.33 residue unchanged).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new.

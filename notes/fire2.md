@@ -170,7 +170,7 @@ points at it.
 | 7-8 | 0 | 0 | - | - |
 
 - Retained exceptions (documented in 8.75): `FIRE2.h:14` class name `FIRE2` module/domain identity (project annotations/PDB identity).
-- Original-engine bug references: `Fire2` `Init` geometry-load failure and `ProcessMessage` unchecked `GetTrack` defects documented in `docs/original-engine-bugs.md`; GOG patches: none.
+- Original-engine bug references: #406 (`Fire2::Init` geometry-load failure) and #407 (`ProcessMessage` unchecked `GetTrack`) preserved; GOG patches: none.
 - Cross-module checks: `FIRE2.h` unchanged and included only by FIRE2/Fire2 sources; only FIRE2 rebuilt. Canonical target/report name is `Fire2`.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --target Fire2 --skip-build parity `.text 0x45f2` bytes on both sides.

@@ -10,10 +10,10 @@ reccmp closure not reached).
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies; no missing module body) |
 | reccmp (`--nolib`) | **Accuracy 99.89%**, **Progress 99.89%**, **Implemented 100.00% (84 / 84)** |
 | exact rows | 82 / 84 at 100.00% |
-| `datacmp --all --verbose` | **139 variables, 0 issues** |
+| `datacmp --all --verbose` | **26 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
-| `.text` parity | object code sections identical; linked `.text` sizes accepted **0xc42a** vs analysis **0xc41a** (linker COMDAT layout/padding delta reported by `build_debug_vc6.py`) |
+| `.text` parity | object code sections identical; linked `.text` accepted/analysis **0xc42a** on both sides (`build_debug_vc6.py`) |
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
@@ -99,7 +99,7 @@ at `0x10006fa4`, `__CxxThrowException@8` at `0x100073ce`, `__chkstk` at
 at `0x10007440`, `??3@YAXPAX@Z` at `0x10007563`, `_free` at `0x1000756e`,
 `_malloc` at `0x1000759d`, `??2@YAPAXI@Z` at `0x10007611`,
 `__DllMainCRTStartup@12` at `0x100076d7` and `__strcmpi` at `0x1000d2e0`],
-139 GLOBAL, 3 VTABLE markers, plus audit notes). The main
+26 GLOBAL, 131 STRING, 3 VTABLE markers, plus audit notes). The main
 entity TU is `e_entity.cpp` (formerly `j_entity.cpp`); the other split pairs
 are unchanged. Small functions
 are split into separate TUs (`b_quad`/`b2_quad_draw`, `g_path`/`g2_path2`,
@@ -441,8 +441,11 @@ Notable structural causes:
   `if (spilledLength == 0) goto fail;` tail. VC6 hoists the length store and
   emits the reference `mov eax,[esp+0x18]; test eax,eax; je` (177 bytes, 84/84
   instructions exact), with the same C4700 dead-path warning as the sibling
-  modules. Module Accuracy/Progress **99.27 -> 99.54%**, 79/84 exact rows,
-  `datacmp` 138 variables / 0 issues.
+  modules. The dead-path `spilledLength` local and `goto fail`/`goto found`
+  search idiom are not yet listed in `docs/style-rules-audit.md` §8.34 (open
+  style-audit item, B08-SQUAD_CONTROL-m1). Module Accuracy/Progress
+  **99.27 -> 99.54%**, 79/84 exact rows,
+  `datacmp` 138 variables / 0 issues (at that pass).
   `GetString`: branch/register tie-breaks and the original
   fall-through/missing-return epilogue shape; semantically identical for
   normal callers.

@@ -39,27 +39,27 @@ reference padding/layout tail.
 
 | ref address | body | our symbol | row |
 |---|---|---|---|
-| 0x10001000 | `FLY_BASE` constructor (69 B) | `??0FLY_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | Entity scalar deleting destructor (32 B) | `??_GFLY_BASE@@UAEPAXI@Z` | 100 |
-| 0x10001070 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001080 | `ret 8`, returns 0 (folded pair) | `?CreateState@Entity@@UAEKKK@Z` (survivor) | 100 |
-| 0x10001090 | `ret 4`, returns 0 (folded 4-way) | `?Execute@Entity@@UAEKK@Z` (survivor) | 100 |
-| 0x100010a0 | `ret 0Ch`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x100010b0 | `FLY_BASE::Init`: `m_flags = 0x10` | `?Init@FLY_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | `ret 4`, returns 0 (folded pair) | `?Realize@FLY_BASE@@UAEKK@Z` (survivor) | 100 |
-| 0x100010d0 | `Set6` (68 B) | `?Set6@FLY_BASE@@UAEKKKKKKK@Z` | 100 |
-| 0x10001120 | `SetValue(dword, float)` | `?SetValue@FLY_BASE@@UAEKKM@Z` | 100 |
-| 0x10001140 | `mov eax,1; ret 8` | `?f4@FLY_BASE@@UAEKKK@Z` | 100 |
+| 0x10001000 | `GAME_ENTITY` constructor (69 B) | `??0GAME_ENTITY@@QAE@XZ` (`GAME_ENTITY::GAME_ENTITY`) | 100 |
+| 0x10001050 | Entity scalar deleting destructor (32 B) | `??_EGAME_ENTITY@@UAEPAXI@Z` (`Entity::\`scalar deleting destructor'`) | 100 |
+| 0x10001070 | `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` (`Entity::Init`) | 100 |
+| 0x10001080 | `ret 8`, returns 0 (folded pair) | `?CreateState@Entity@@UAEKKK@Z` (`Entity::Realize`) | 100 |
+| 0x10001090 | `ret 4`, returns 0 (folded 4-way) | `?f2@Entity@@UAEKK@Z` (`Entity::ProcessMessage(unsigned long)`) | 100 |
+| 0x100010a0 | `ret 0Ch`, returns 0 | `?ProcessMessage@Entity@@UAEJKKK@Z` (`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | 100 |
+| 0x100010b0 | `GAME_ENTITY::Init`: `m_flags = 0x10` | `?Init@GAME_ENTITY@@UAEHPAX@Z` (`GAME_ENTITY::Init`) | 100 |
+| 0x100010c0 | `ret 4`, returns 0 (folded base `ProcessMessage`/`Execute`) | `?Execute@GAME_ENTITY@@UAEJK@Z` (`GAME_ENTITY::ProcessMessage`) | 100 |
+| 0x100010d0 | `SetAllValues` (68 B) | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` (`GAME_ENTITY::SetAllValues`) | 100 |
+| 0x10001120 | `SetValue(dword, float)` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` (`GAME_ENTITY::SetValue`) | 100 |
+| 0x10001140 | `mov eax,1; ret 8` | `?Realize@GAME_ENTITY@@UAEJKJ@Z` (`GAME_ENTITY::Realize`) | 100 |
 | 0x10001150 | `CreateEntity`: `new 0x47C` | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
-| 0x10001180 | FLY scalar deleting destructor (62 B), with the dtor inlined | `??_EFLY@@UAEPAXI@Z` | 100 |
-| 0x100011c0 | `FLY::Init` (215 B) | `?Init@FLY@@UAEKPAX@Z` | 100 effective |
-| 0x100012a0 | `FLY::f4` (220 B), the draw | `?f4@FLY@@UAEKKK@Z` | 100 |
-| 0x10001380 | `FLY::ProcessMessage` (315 B) | `?ProcessMessage@FLY@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100014c0 | `FLY::Realize` (465 B), the swarm update | `?Realize@FLY@@UAEKK@Z` | 100 |
+| 0x10001180 | FLY scalar deleting destructor (62 B), with the dtor inlined | `??_EFLY@@UAEPAXI@Z` (`FLY::\`scalar deleting destructor'`) | 100 |
+| 0x100011c0 | `FLY::Init` (215 B) | `?Init@FLY@@UAEHPAX@Z` (`FLY::Init`) | 100 |
+| 0x100012a0 | `FLY::Realize` (220 B), the draw | `?Realize@FLY@@UAEJKJ@Z` (`FLY::Realize`) | 100 |
+| 0x10001380 | `FLY::ProcessMessage` (315 B) | `?ProcessMessage@FLY@@UAEJPAE@Z` (`FLY::ProcessMessage`) | 100 |
+| 0x100014c0 | `FLY::Execute` (465 B), the swarm update | `?Execute@FLY@@UAEJK@Z` (`FLY::Execute`) | 100 |
 
-Vtables: **0x10006098** `FLY_BASE` (11 slots), **0x100060c4** `Entity` (9),
-**0x100060e8** `FLY` (11). The base adds `SetValue`/`Set6`; FLY overrides `Init`,
-`Realize`, `f4`, `ProcessMessage` and declares its own destructor.
+Vtables: **0x10006098** `GAME_ENTITY` (11 slots), **0x100060c4** `Entity` (9),
+**0x100060e8** `FLY` (11). The base adds `SetValue`/`SetAllValues`; FLY overrides `Init`,
+`Execute`, `Realize`, `ProcessMessage` and declares its own destructor.
 
 ## Contract facts
 
@@ -80,7 +80,7 @@ Vtables: **0x10006098** `FLY_BASE` (11 slots), **0x100060c4** `Entity` (9),
   (0,1,0), initialises the 32 particles (all three position fields to m_pos.x,
   then three `rand() * 2pi / 32767` phase coefficients) and spawns through
   `SERVICE::v01("fly", {x, z, z}, 1)`.
-- **`Realize`** always passes: the flag byte at +0x158 is set to 1, the squared
+- **`Execute`** always passes: the flag byte `m_drawAllowed` at +0x158 is set to 1, the squared
   xz distance to the node goes to +0x168 (clearing the flag at >= 12.0), within
   1.0 it spawns when the count is negative, outside it frees (`v03(count, 0)`)
   and sets the count to -1, then returns -1 while the count is 0. Each particle
@@ -89,8 +89,8 @@ Vtables: **0x10006098** `FLY_BASE` (11 slots), **0x100060c4** `Entity` (9),
   c/b), where `t = (float)m_time`, `a = t*c0`, `b = t*c1`, `c = t*c2`. The
   intermediates must be **float** (a `double` local forces a frame pointer and
   the row drops from ~0.53 to 0.49).
-- **`f4`** returns -1 unless `m_count` is non-zero **and** the flag is set (one
-  combined `if (!m_count || !m_158) return -1;` - split checks duplicate the
+- **`Realize`** returns -1 unless `m_count` is non-zero **and** the flag is set (one
+  combined `if (!m_count || !m_drawAllowed) return -1;` - split checks duplicate the
   epilogue and score 0.9150). Then the five state calls `(0x0F,0)`, `(0x1B,1)`,
   `(0x13,0x0A)`, `(0x14,2)`, `(0x0E,0)`, 32 `v11(x, y, z, 0.02f, texture, 1.0f,
   1, 1, 0)` draws and `(0x0E,1)`, `(0x1B,0)`.
@@ -117,7 +117,7 @@ Vtables: **0x10006098** `FLY_BASE` (11 slots), **0x100060c4** `Entity` (9),
   `FLY_MESSAGE_CURSOR cursor; cursor.words = &message->reserved;` before
   `if (head.type == 0x0E)` makes VC6 compute `add eax,0x10` once before the head
   copy, matching the reference `mov ecx,[eax]` / `add eax,4` walk.
-- **`Realize` computes local `y`/`z`/`x` before storing them.** The loop keeps
+- **`Execute` computes local `y`/`z`/`x` before storing them.** The loop keeps
   the reference order (`y`, `z`, `x` computations, then stores `x`, `y`, `z`),
   which forces the reference frame `0x14` and the `t` spill to the argument
   slot. Writing directly to `m_particles[i].y/z/x` kept `t` in `x87` and shrank
@@ -126,7 +126,7 @@ Vtables: **0x10006098** `FLY_BASE` (11 slots), **0x100060c4** `Entity` (9),
   multiply is double (`sin + cos`), so `0.1f` promotes to the reference qword
   constant `0.10000000149011612` at `0x10006130`; plain `0.1` emits a different
   double constant.
-- The destructor stays inline in the class body (see Gotchas), and `f4`, `Init`
+- The destructor stays inline in the class body (see Gotchas), and `Realize`, `Init`
   and all base rows remain raw 100.
 
 ## Gotchas
@@ -136,12 +136,12 @@ Vtables: **0x10006098** `FLY_BASE` (11 slots), **0x100060c4** `Entity` (9),
   when written as one expression. The reference keeps two `fmul qword`; a
   `double phase = rand() * 6.28318530718;` intermediate (used once) reproduces
   it, as a probe TU with `/FA` confirmed.
-- **`||` shares the return block.** `if (!m_count || !m_158) return -1;` gives
+- **`||` shares the return block.** `if (!m_count || !m_drawAllowed) return -1;` gives
   the single `or eax,-1; ret 8` epilogue the reference has; two separate `if`s
   duplicate it.
 - **The constructor/destructor split matters.** FLY's destructor has real
   cleanup, and the reference inlines it into the deleting destructor, so it must
-  be defined in the class body. The base (`FLY_BASE`) is the same 0x158 frame
+  be defined in the class body. The base (`GAME_ENTITY`) is the same 0x158 frame
   FAKEL and MARKER use; all ten base bodies score 100 unchanged.
 - **One IDA coverage gap needs a note.** `coverage.before` marks
   `0x10001179..0x100011c0` "unexplained" (7 bytes of 0x90 alignment padding

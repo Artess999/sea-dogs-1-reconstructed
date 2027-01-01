@@ -16,12 +16,12 @@ loop is present in our source and has a counterpart in the reference.
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **97.58%**, Progress **97.58%**, Implemented **24 / 24** (`function_count` 24) |
-| exact function rows | **22 / 24** at 100.00%: `FLAG_BASE::FLAG_BASE`, `Entity::Realize`, `Entity::Init`, `Entity::ProcessMessage` (both overloads), `Entity::scalar deleting destructor`, `FLAG_BASE::Init`, `FLAG_BASE::SetAllValues`, `FLAG_BASE::SetValue`, `FLAG_BASE::ProcessMessage`, `FLAG_BASE::Realize`, `CreateEntity`, `FLAG::scalar deleting destructor`, `FLAG::RebuildMesh`, `FLAG::Realize`, `FLAG_AddVectors`, `FLAG_VEC4::FLAG_VEC4`, `FLAG_VEC4::operator=`, `FLAG_POINT::FLAG_POINT`, `FLAG_DIRECTION::FLAG_DIRECTION`, `FLAG::UpdateWave`, `FLAG::ProcessMessage` |
+| exact function rows | **22 / 24** at 100.00%: `GAME_ENTITY::GAME_ENTITY`, `Entity::Realize`, `Entity::Init`, `Entity::ProcessMessage` (both overloads), `Entity::scalar deleting destructor`, `GAME_ENTITY::Init`, `GAME_ENTITY::SetAllValues`, `GAME_ENTITY::SetValue`, `GAME_ENTITY::ProcessMessage`, `GAME_ENTITY::Realize`, `CreateEntity`, `FLAG::scalar deleting destructor`, `FLAG::RebuildMesh`, `FLAG::Realize`, `FLAG_AddVectors`, `FLAG_VEC4::FLAG_VEC4`, `FLAG_VEC4::operator=`, `FLAG_POINT::FLAG_POINT`, `FLAG_DIRECTION::FLAG_DIRECTION`, `FLAG::UpdateWave`, `FLAG::ProcessMessage` |
 | effective function rows | **22 / 24**: all exact rows (including `FLAG::RebuildMesh` at raw 100.00%) |
-| open function rows | `FLAG::Init` 89.43, `FLAG::Render` 52.42 |
+| open function rows | `FLAG::Init` 89.43, `FLAG::Render` 52.48 |
 | `reccmp-datacmp --all --verbose` | **1 variable, 0 issues** (`g_waveBase` at `0x1000b030` = 13.0 MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
-| `reccmp-vtable` | **3 tables, 100%** (`FLAG_BASE` `0x1000a0a0`, `Entity` `0x1000a0cc`, `FLAG` `0x1000a0f0`; IDA merged the three adjacent tables into one 31-slot listing) |
+| `reccmp-vtable` | **3 tables, 100%** (`GAME_ENTITY` `0x1000a0a0`, `Entity` `0x1000a0cc`, `FLAG` `0x1000a0f0`; IDA merged the three adjacent tables into one 31-slot listing) |
 | `build_debug_vc6.py` | `.text 0x8622 bytes on both sides` |
 | `.text` | ref `0x86d2`, accepted/analysis **`0x8622`** (-0xb0) |
 | `.rdata` | ref `0xaaa`, accepted **`0xaaa`**, analysis `0xaca` (literal-pool order differs, see below) |
@@ -32,9 +32,9 @@ loop is present in our source and has a counterpart in the reference.
 
 ## Inventory and catalogue
 
-`ref_inventory`: 234 bodies, **24 module**, 209 library, **1 unknown** (the
-24-byte range `0x100036c8` is actually the 16-byte ProcessMessage case table
-plus padding, not a body). Export `0x10001150` (`?CreateEntity@@YAPAVEntity@@XZ`,
+`ref_inventory`: 233 bodies, **24 module**, 209 library, **0 unknown** (the
+24-byte range `0x100036c8` is the 16-byte ProcessMessage case table plus
+padding, not a body). Export `0x10001150` (`?CreateEntity@@YAPAVEntity@@XZ`,
 no arguments). Two translation units (`0x0b/8447` x2): `a_core.cpp` holds the
 entity base, FLAG methods, FLAG_VEC4 helpers, UpdateWave and ProcessMessage;
 `b_math.cpp` holds only `FLAG_AddVectors` so it can carry the per-file
@@ -44,48 +44,48 @@ because `build.ps1` links objects in directory order.
 
 | ref address | size | body | catalogue symbol | row |
 |---|---:|---|---|---:|
-| 0x10001000 | 69 | `FLAG_BASE::FLAG_BASE` (shared 0x158 base) | `??0FLAG_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | 5 | folded `ret 8` / return-0 stub | `?f4@Entity@@UAEKKK@Z` | 100 |
-| 0x10001060 | 8 | folded `ret 4` / return-1 stub | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001070 | 5 | folded `ret 4` / return-0 stub | `?LoadState@Entity@@UAEKK@Z` | 100 |
-| 0x10001080 | 5 | folded `ret 0C` / return-0 stub | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001090 | 32 | Entity/FLAG_BASE scalar deleting destructor (ICF survivor) | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x100010b0 | 15 | `FLAG_BASE::Init` (m_flags = 0x10) | `?Init@FLAG_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | 68 | `FLAG_BASE::Set6` (six floats to +0x140) | `?Set6@FLAG_BASE@@UAEKMMMMMM@Z` | 100 |
-| 0x10001110 | 23 | `FLAG_BASE::SetValue` (+0x140 + index*4) | `?SetValue@FLAG_BASE@@UAEKKM@Z` | 100 |
-| 0x10001130 | 5 | `FLAG_BASE::Realize` / `ProcessMessage` folded | `?Realize@FLAG_BASE@@UAEKK@Z` | 100 |
-| 0x10001140 | 8 | `FLAG_BASE::f4` (return 1) | `?f4@FLAG_BASE@@UAEKKK@Z` | 100 |
+| 0x10001000 | 69 | `GAME_ENTITY::GAME_ENTITY` (shared 0x158 base) | `??0GAME_ENTITY@@QAE@XZ` | 100 |
+| 0x10001050 | 5 | folded `ret 8` / return-0 stub | `?Realize@Entity@@UAEJKJ@Z` (`Entity::Realize`) | 100 |
+| 0x10001060 | 8 | folded `ret 4` / return-1 stub | `?Init@Entity@@UAEHPAX@Z` (`Entity::Init`) | 100 |
+| 0x10001070 | 5 | folded `ret 4` / return-0 stub | `?LoadState@Entity@@UAEKK@Z` (`Entity::ProcessMessage(unsigned long)`) | 100 |
+| 0x10001080 | 5 | folded `ret 0C` / return-0 stub | `?ProcessMessage@Entity@@UAEJKKK@Z` (`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | 100 |
+| 0x10001090 | 32 | Entity/GAME_ENTITY scalar deleting destructor (ICF survivor) | `??_GEntity@@UAEPAXI@Z` (`Entity::\`scalar deleting destructor'`) | 100 |
+| 0x100010b0 | 15 | `GAME_ENTITY::Init` (m_flags = 0x10) | `?Init@GAME_ENTITY@@UAEHPAX@Z` (`GAME_ENTITY::Init`) | 100 |
+| 0x100010c0 | 68 | `GAME_ENTITY::SetAllValues` (six floats to +0x140) | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` (`GAME_ENTITY::SetAllValues`) | 100 |
+| 0x10001110 | 23 | `GAME_ENTITY::SetValue` (+0x140 + index*4) | `?SetValue@GAME_ENTITY@@UAEKKM@Z` (`GAME_ENTITY::SetValue`) | 100 |
+| 0x10001130 | 5 | folded base `ProcessMessage`/`Execute` | `?Execute@GAME_ENTITY@@UAEJK@Z` (`GAME_ENTITY::ProcessMessage`) | 100 |
+| 0x10001140 | 8 | `GAME_ENTITY::Realize` (return 1) | `?Realize@GAME_ENTITY@@UAEJKJ@Z` (`GAME_ENTITY::Realize`) | 100 |
 | 0x10001150 | 41 | `CreateEntity`: `new 0x1B0`, base ctor, FLAG vtable | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
 | 0x10001180 | 81 | `FLAG` scalar deleting destructor (frees mesh faces/vertices/mesh) | `??_GFLAG@@UAEPAXI@Z` | 100 |
-| 0x100011e0 | 1024 | `FLAG::Init` - service/coordinator, field defaults, 33 verts / 40 faces | `?Init@FLAG@@UAEKPAX@Z` | 89.43 |
+| 0x100011e0 | 1024 | `FLAG::Init` - service/coordinator, field defaults, 33 verts / 40 faces | `?Init@FLAG@@UAEHPAX@Z` | 89.43 |
 | 0x100015f0 | 528 | `FLAG::RebuildMesh` - Q-mode 62 verts / 60 faces | `?RebuildMesh@FLAG@@QAEXXZ` | 100 |
 | 0x10001800 | 234 | `FLAG::Realize` - delta accumulation, LOD thresholds, render states | `?Realize@FLAG@@UAEJKJ@Z` | 100 |
-| 0x100018f0 | 6586 | `FLAG::Render` - 3x11 / 2x31 vertex wave animation | `?Render@FLAG@@QAEHKK@Z` | 52.42 |
+| 0x100018f0 | 6586 | `FLAG::Render` - 3x11 / 2x31 vertex wave animation | `?Render@FLAG@@QAEHKK@Z` | 52.48 |
 | 0x100032b0 | 88 | `FLAG_AddVectors` (w=1 sum into out) | `?FLAG_AddVectors@@YIAAUFLAG_VEC4@@AAU1@ABU1@1@Z` | 100 |
 | 0x10003310 | 60 | `FLAG_VEC4::FLAG_VEC4(x,y,z,w)` | `??0FLAG_VEC4@@QAE@NNNN@Z` | 100 |
 | 0x10003350 | 55 | `FLAG_VEC4::operator=` (copy ctor folded here) | `??4FLAG_VEC4@@QAEAAU0@ABU0@@Z` | 100 |
 | 0x10003390 | 60 | `FLAG_POINT::FLAG_POINT(x,y,z)` (w=1) | `??0FLAG_POINT@@QAE@NNN@Z` | 100 |
 | 0x100033d0 | 54 | `FLAG_DIRECTION::FLAG_DIRECTION(x,y,z)` (w=0) | `??0FLAG_DIRECTION@@QAE@NNN@Z` | 100 |
 | 0x10003410 | 283 | `FLAG::UpdateWave` (rand target 1..20, 3000 ms sine ramp) | `?UpdateWave@FLAG@@QAEXK@Z` | 100 |
-| 0x10003530 | 383 | `FLAG::ProcessMessage` (type 13, commands K/L/O/Q/Z) | `?ProcessMessage@FLAG@@UAEKPAUMESSAGE@@@Z` | 100 |
+| 0x10003530 | 383 | `FLAG::ProcessMessage` (type 13, commands K/L/O/Q/Z) | `?ProcessMessage@FLAG@@UAEJPAE@Z` | 100 |
 
 `ref_inventory --check-catalogue`: 24 module bodies, marked 24, no missing
 body; review-only extras are 15 LIBRARY CRT markers used to resolve call
 targets (`??2`, `??3`, `_rand`, `__ftol`, `__CIpow`, `_pow`, `_free`,
 `_malloc`, `__heap_alloc`, `__nh_malloc`, `_memset`, `__CRT_INIT`,
 `__DllMainCRTStartup`, `__cfltcvt_init`, `__fpmath`). The `0x100036c8`
-unknown range is documented in the catalogue comment as the ProcessMessage
+range is documented in the catalogue comment as the ProcessMessage
 case table (no body).
 
 The catalogue uses the PDB survivor names (ICF):
-- `??_GEntity@@UAEPAXI@Z` at 0x10001090 (shared with `??_EEntity`).
-- folded Entity stubs: `?f4@Entity` (ref 0x10001050, ret 8),
-  `?Init@Entity` (ref 0x10001060, ret 4 return 1),
-  `?LoadState@Entity` (ref 0x10001070, ret 4 return 0),
-  `?f5@Entity` (ref 0x10001080, ret 0C).
+- `??_GEntity@@UAEPAXI@Z` at 0x10001090 (report `Entity::scalar deleting destructor`).
+- folded Entity stubs: `?Realize@Entity@@UAEJKJ@Z` (ref 0x10001050, ret 8),
+  `?Init@Entity@@UAEHPAX@Z` (ref 0x10001060, ret 4 return 1),
+  `?LoadState@Entity@@UAEKK@Z` (ref 0x10001070, ret 4 return 0),
+  `?ProcessMessage@Entity@@UAEJKKK@Z` (ref 0x10001080, ret 0C).
 - `??_GFLAG@@UAEPAXI@Z` at ref 0x10001180 (shared with `??_EFlag`).
-- `?Realize@FLAG_BASE@@UAEKK@Z` at ref 0x10001130 holds the folded
-  Realize/ProcessMessage base body.
+- `?Execute@GAME_ENTITY@@UAEJK@Z` at ref 0x10001130 holds the folded
+  ProcessMessage/Execute base body.
 - `FLAG_VEC4` copy constructor is ICF-folded into `operator=`; the inline
   vector helpers in `FLAG.h` (`FLAG_ScaleVec`, `FLAG_AddVec`, `FLAG_SubVec`,
   `FLAG_NegVec`, `FLAG_CrossVec`, `FLAG_PointSum`, `FLAG_DirScale`,
@@ -96,7 +96,7 @@ The catalogue uses the PDB survivor names (ICF):
 
 ## Object layout (0x1B0)
 
-`FLAG_BASE : Entity` is the shared 0x158-byte base:
+`GAME_ENTITY : Entity` is the shared 0x158-byte base:
 `m_id` +0x004, `m_08` +0x008, `m_flags` +0x00C, `m_handle`/`m_mesh` union
 +0x010 (base ctor stores -1; `FLAG::Init` stores the `FLAG_MESH *`),
 `m_14` +0x014, `m_18` +0x018, unk_20 +0x020 (id used by command Z),
@@ -105,7 +105,7 @@ The catalogue uses the PDB survivor names (ICF):
 `m_110[3]` +0x110, `m_11C[3]` +0x11C, `m_128[3]` +0x128, `m_134` +0x134,
 `m_138` +0x138, `m_13C` +0x13C, `m_value[6]` +0x140..+0x157.
 
-`FLAG : FLAG_BASE` adds: `m_service` +0x158 (`v59(v50(2))`),
+`FLAG : GAME_ENTITY` adds: `m_service` +0x158 (`v59(v50(2))`),
 `m_coordinator` +0x15C, `m_lastCoord` +0x160 (-1), `m_ready` +0x164,
 padding +0x165..0x167, `m_timer` +0x168 (100), `m_timeAccum` +0x16C,
 `m_countdown` +0x170, `m_174` +0x174 (-1 after Init), `m_segments` dword
@@ -125,10 +125,10 @@ floats), m_44, m_54.
 
 ## Behaviour
 
-- **Base (FLAG_BASE)**: constructor zeroes m_matrix/m_104/m_value and stores
-  m_18=1, m_handle=-1; Init sets m_flags=0x10 and returns 1; Set6 copies six
-  floats to m_value; SetValue writes one slot; Realize/ProcessMessage return
-  0; f4 returns 1.
+- **Base (GAME_ENTITY)**: constructor zeroes m_matrix/m_104/m_value and stores
+  m_18=1, m_handle=-1; Init sets m_flags=0x10 and returns 1; SetAllValues copies six
+  floats to m_value; SetValue writes one slot; ProcessMessage/Execute return
+  0; Realize returns 1.
 - **Init**: stores api, resolves service context 2 via v50/v59, resolves
   coordinator via v42("coordinator","coordinator") and v40; sets base params
   (m_110=0, m_11C={0.05,0.02,0.05}, m_128=0, m_134=0.15), m_flags=0x51,
@@ -223,7 +223,7 @@ the style guide forbids.
    or handler is missing, and the jump-table address offset follows from
    the same one-byte body difference. Constant `0x3ee66667` for `m_134` is
    0.45000002f (reference exact bits; `0.45f` rounds to `0x3ee66666`).
-2. **`FLAG::Render` 52.42** (ours `0x1900` bytes, 1541 instructions
+2. **`FLAG::Render` 52.48** (ours `0x1900` bytes, 1541 instructions
    against ref 1626). This is the large cloth animation and its source shape
    is the biggest residue. Every coordinator call (same virtual offsets),
    UpdateWave call, view fetch, LOD threshold, render-state path, both mode
@@ -338,7 +338,7 @@ the style guide forbids.
 - Retained exceptions (documented in 8.37):
   - `FLAG.h:21` `FLAG_VEC4::w` conventional fourth homogeneous vector component (8.1/8.37).
   - `FLAG.h:101-102` `FLAG_VERTEX::u/v` conventional D3D texture coordinates (8.1/8.3/8.37).
-- Original-engine bug references: none new; GOG patches: none.
+- Original-engine bug references: #192-#195 preserved; GOG patches: none.
 - Cross-module checks: `FLAG.h` included only by FLAG sources; `coordinator.h` unchanged; only FLAG rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x8622` bytes on both sides.

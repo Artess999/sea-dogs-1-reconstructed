@@ -27,27 +27,28 @@ crosscheck ok.
 |---|---|---|---|
 | 0x10001000 | floor of a `RECT_F` (4 floats) | `?Floor@RECT_F@@QAEXXZ` | 100 |
 | 0x10001050 | `CreateEntity` (`new 0x1F4`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001080 | `ret 8`, returns 0 (folded) | `?f4@Entity@@UAEKKK@Z` | 100 |
+| 0x10001080 | `Entity::Realize`, `ret 8`, returns 0 (folded) | `?Realize@Entity@@UAEJKJ@Z` | 100 |
 | 0x10001090 | fill box, 6 faces (215 B) | `?BuildBox@WS_PROGRESS@@QAEXURECT_F@@PAUWS_BOX@@@Z` | 100 |
-| 0x10001170 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001180 | `ret 4`, returns 0 (folded) | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001190 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x100011a0 | base deleting destructor (32 B) | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x100011c0 | derived deleting destructor (73 B) | `??_GWS_PROGRESS@@UAEPAXI@Z` | 100 |
-| 0x10001210 | `Init` (316 B) | `?Init@WS_PROGRESS@@UAEKPAX@Z` | 100 |
-| 0x10001350 | `ret 4`, returns 0 | `?Realize@WS_PROGRESS@@UAEKK@Z` | 100 |
+| 0x10001170 | `Entity::Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001180 | `Entity::ProcessMessage(unsigned long)` (`ret 4`, returns 0) | `?f2@Entity@@UAEKK@Z` | 100 |
+| 0x10001190 | `Entity::ProcessMessage(dword,dword,dword)` (`ret 0Ch`) | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x100011a0 | `Entity` scalar deleting destructor (32 B) | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x100011c0 | `WS_PROGRESS` scalar deleting destructor (73 B) | `??_GWS_PROGRESS@@UAEPAXI@Z` | 100 |
+| 0x10001210 | `Init` (316 B) | `?Init@WS_PROGRESS@@UAEHPAX@Z` | 100 |
+| 0x10001350 | `Execute` (slot 3, 5-byte body) | `?Execute@WS_PROGRESS@@UAEJK@Z` | 100 |
 | 0x10001360 | visible pass (613 B) | `?Draw@WS_PROGRESS@@QAEXXZ` | 100 |
-| 0x100015d0 | slot 4: `if (m_ready) Draw(); return 0` | `?f4@WS_PROGRESS@@UAEKKK@Z` | 100 |
+| 0x100015d0 | slot 4 `Realize`: `if (m_ready) Draw(); return 0` | `?Realize@WS_PROGRESS@@UAEJKJ@Z` | 100 |
 | 0x100015f0 | `SetText` (169 B) | `?SetText@WS_PROGRESS@@QAEXXZ` | 100 |
-| 0x100016a0 | `ProcessMessage` (661 B) | `?ProcessMessage@WS_PROGRESS@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001940 | slot 5: `ret 0Ch`, returns 0 | `?f5@WS_PROGRESS@@UAEKKKK@Z` | 100 |
+| 0x100016a0 | `ProcessMessage(unsigned char *)` (661 B) | `?ProcessMessage@WS_PROGRESS@@UAEJPAE@Z` | 100 |
+| 0x10001940 | slot 5 `ProcessMessage(dword,dword,dword)` (`ret 0Ch`, returns 0) | `?ProcessMessage@WS_PROGRESS@@UAEJKKK@Z` | 100 |
 
 Vtables at **0x10007098** (`WS_PROGRESS`, 9 slots) and **0x100070bc**
 (`Entity`); both 100. Slot 0 of the derived table is the derived deleting
-destructor, so the class overrides slots 1 (`Init`), 3 (`Realize`, a **separate
+destructor, so the class overrides slots 1 (`Init`), 3 (`Execute`, a **separate
 5-byte body**: it is an out-of-line definition, so `/OPT:ICF` does not fold it
-into the shared `Entity` ret-4 body), 4 (`f4`), 5 (`f5`) and 6
-(`ProcessMessage`). `Entity` supplies slot 1 (`mov eax,1`), 2, 3, 7 and 8.
+into the shared `Entity` ret-4 body), 4 (`Realize`), 5
+(`ProcessMessage(dword,dword,dword)`) and 6
+(`ProcessMessage(unsigned char *)`). `Entity` supplies slot 1 (`mov eax,1`), 2, 3, 7 and 8.
 
 ## Contract facts
 
@@ -162,6 +163,6 @@ Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **16/16*
 - Cross-module checks: `WS_PROGRESS.h` changed, included only by WS_PROGRESS.cpp; only WS_PROGRESS rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x5302` bytes on both sides.
-  - reccmp --nolib: 16/16 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
+  - reccmp --nolib: 16/16 implemented, Accuracy/Progress 100.00% (16/16 rows exact; equal baseline).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none.

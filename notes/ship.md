@@ -13,8 +13,9 @@ declaration-only entity view in `COMMON_H/game_views.h` was removed;
 
 All **59/59** reccmp
 function rows are implemented/matched at row level (`Implemented 100.00%`);
-reccmp `--nolib` Accuracy/Progress is **96.22%**; `datacmp` **13 variables /
-0 issues**; empty `verexp`; all
+reccmp `--nolib` Accuracy/Progress is **96.223783%** (raw 96.180324%;
+52 function rows raw 100%, 7 raw / 6 effective below 100%); `datacmp` **26
+variables / 0 issues**; empty `verexp`; all
 **5 vtables 100%**; annotations lint clean and PE missed-method audit clean.
 The target remains IN PROGRESS until reccmp closure. The rows below 100% are
 compiler shape/scheduling residues, not unfinished branches: every module
@@ -25,16 +26,16 @@ placeholder comments, no simplified paths).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.22%**, Progress **96.22%**, Implemented **100.00% (59 / 59)** |
-| exact/inspected rows | 52 function rows raw 100% + all 5 vtable rows raw 100% (57 rows total); `SHIP::Update`, `CreateEntity` (0x100038e0) and the split-out out-of-line `SHIP::SHIP` constructor (0x10003900) are raw 100%; exact rows include the folded Entity/SHIP_BASE stubs, controls lookup, CVECTOR::Set/LengthSq, SHIP_IDF lifecycle/load record/Open and scalar deleting destructor, VecDivide, `SHIP::Init`, `SHIP::f2`, `SHIP::Execute`, `SHIP::IsMode`, `SHIP::CriticalHit`, `SHIP::Sink`, PLAYER::UpdateExperienceFor, PLAYER::ApplyDamage, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
-| `reccmp-datacmp --all --verbose` | **13 variables, 0 issues** (the 161 module string arrays are direct literals catalogued as STRING markers; the compared globals are the mutable/BSS globals, the three INI `g_iniHashDelimiter` arrays, `flt_1001E844[16]` and the `_TI1H`/`_TI2PAD` RTTI throw-info globals) |
+| `reccmp --nolib` | Accuracy **96.223783%** (raw 96.180324%), Progress **96.223783%**, Implemented **100.00% (59 / 59)** |
+| exact/inspected rows | 52 / 59 function rows raw 100% + all 5 vtable rows raw 100%; `SHIP::AdvancedExecute` is effective-matched at 97.44% raw, so 7 raw / 6 effective rows are below 100%; `SHIP::Update`, `CreateEntity` (0x100038e0) and the split-out-of-line `SHIP::SHIP` constructor (0x10003900) are raw 100%; exact rows include the folded Entity/GAME_ENTITY stubs, controls lookup, CVECTOR::Set/LengthSq, IDF lifecycle/load record/Open and scalar deleting destructor, VecDivide, `SHIP::Init`, `SHIP::f2`, `SHIP::Execute`, `SHIP::IsMode`, `SHIP::CriticalHit`, `SHIP::Sink`, PLAYER::UpdateExperienceFor, PLAYER::ApplyDamage, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
+| `reccmp-datacmp --all --verbose` | **26 variables, 0 issues** (the 172 module string literals are catalogued as `STRING` markers; the compared globals are the 26 `GLOBAL` variables: mutable/BSS globals, the three INI `g_iniHashDelimiter` arrays, `flt_1001E844[16]` and the `_TI1H`/`_TI2PAD` RTTI throw-info globals) |
 | `reccmp-verexp` | empty (exit 0) |
-| `reccmp-vtable` | **5 tables, 100%**: `SHIP_BASE` `0x1001b0e0`, `Entity` `0x1001b10c`, `SHIP_IDF` `0x1001b21c`, `SHIP` `0x1001b338`, `SHIP_MID` `0x1001b378` |
+| `reccmp-vtable` | **5 tables, 100%**: `GAME_ENTITY` `0x1001b0e0`, `Entity` `0x1001b10c`, `IDF` `0x1001b21c`, `SHIP` `0x1001b338`, `SHIP_MID` `0x1001b378` |
 | `.text` | accepted/analysis parity `.text 0x1916a bytes on both sides` (`build_debug_vc6.py --target SHIP --skip-build`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x9), ours 7 entries (`0x0b/8447` x9); verdict **LIB-DIFF** (ref-only `0xc1c7b`, count diffs `0x10000` 57/56, `0xa1fe8` 92/90, `0xc1c7b` 2/0) |
 | target row | `tools/recon/targets.json` SHIP cflags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (disables `/O2`'s `/Gf` string pooling so the `"\\"` literal takes C2's known-length `strcat` path), with `file_cflags` `z_vec.cpp: ["/Ob2"]` for the inline scalar-deleting-destructor copy; libs/ldflags empty |
-| source layout | `sd1_source/SHIP/`: `SHIP.h` (types/interfaces/layouts), `0_data.cpp` (BSS/mutable globals and `flt_1001E844[16]`; the 157 module strings are direct literals at use sites), `a_core.cpp` (path/IDF load/query, PLAYER helpers, factory/out-of-line SHIP constructor/destructor), `a_base.cpp` (SHIP_BASE/controls helpers), `b_physics.cpp` (UpdateState/WaveMotion), `c_ship.cpp` (Init, Execute, AdvancedExecute, ProcessMessage, CriticalHit, Sink, HitEffect, UpdateSails, LoadDef), `e_giants.cpp` (Move), `e_giants_nav.cpp` (PointMove, OnWave), `z_process.cpp` (ProcessMessage(BYTE*)), `z_vec.cpp` (CVECTOR, VecDivide, out-of-line SHIP_IDF constructor/destructor) |
-| catalogue | `reccmp/annotations/SHIP.cpp`: 59 FUNCTION, 330 LIBRARY, 13 GLOBAL, 163 STRING, 5 VTABLE markers (the 161 converted module strings and the `.def` literal at `0x1001d0c8` are STRING markers; the duplicate unused `g_strDefExtension` global was removed); the `_TI1H` RTTI throw-info global (`0x1001bb40`, IDA `__TI1H`) is catalogued like the sibling `_TI2PAD` marker, which resolves the `throw 0` operand in `SHIP::Execute`; `ref_inventory --check-catalogue`: 58 IDA module bodies (CreateEntity's 355-byte IDA procedure includes the separate out-of-line `SHIP::SHIP` constructor at 0x10003900, now marked separately in reccmp), no missing module body |
+| source layout | `sd1_source/SHIP/`: `SHIP.h` (types/interfaces/layouts), `0_data.cpp` (BSS/mutable globals and `flt_1001E844[16]`; module strings are direct literals at use sites), `a_core.cpp` (path/IDF load/query, PLAYER helpers, factory/out-of-line SHIP constructor/destructor), `a_base.cpp` (GAME_ENTITY/controls helpers), `b_physics.cpp` (UpdateState/WaveMotion), `c_ship.cpp` (Init, Execute, AdvancedExecute, ProcessMessage, CriticalHit, Sink, HitEffect, UpdateSails, LoadDef), `e_giants.cpp` (Move), `e_giants_nav.cpp` (PointMove, OnWave), `z_process.cpp` (ProcessMessage(BYTE*)), `z_vec.cpp` (CVECTOR, VecDivide, out-of-line IDF constructor/destructor) |
+| catalogue | `reccmp/annotations/SHIP.cpp`: 59 FUNCTION, 330 LIBRARY, 26 GLOBAL, 172 STRING, 5 VTABLE markers (the 172 module strings and the `.def` literal at `0x1001d0c8` are STRING markers; the duplicate unused `g_strDefExtension` global was removed); the `_TI1H` RTTI throw-info global (`0x1001bb40`, IDA `__TI1H`) is catalogued like the sibling `_TI2PAD` marker, which resolves the `throw 0` operand in `SHIP::Execute`; `ref_inventory --check-catalogue`: 416 bodies, 58 module, 330 library, 28 unknown (CreateEntity's 355-byte IDA procedure includes the separate out-of-line `SHIP::SHIP` constructor at 0x10003900, now marked separately in reccmp), no missing module body |
 | annotations lint | `tools\reccmp\annotations_lint.py reccmp\annotations\SHIP.cpp --strict` clean (exit 0) |
 | `blindspots` | 396 IDA procedures; 387 annotated at start / 0 interior-only / 9 documented-unannotated, **0 blind**, **`gap-unexplained: 0` (0 with non-padding bytes)**; Ghidra 296 procedures / 275 same-start / 121 IDA-only / 0 Ghidra-only |
 | structure audit | module code range `0x10001000..0x10002ce0` (first module FUNCTION to first LIBRARY `nullsub_1`): only span `0x10002bd9` (3 B padding); no `code` or `unclassified` span in range; `structure_only_strong` empty |
@@ -42,42 +43,44 @@ placeholder comments, no simplified paths).
 
 ## Inventory and layout
 
-`python tools\recon\ref_inventory.py --target SHIP`: **417 bodies, 58 module,
-330 library, 29 unknown**; export `0x100038e0` is
+`python tools\recon\ref_inventory.py --target SHIP`: **416 bodies, 58 module,
+330 library, 28 unknown**; export `0x100038e0` is
 `?CreateEntity@@YAPAVEntity@@PAD@Z`. The 58 module addresses are marked 1:1
-in the catalogue. The 29 unknown bodies are interior exception/cleanup
-fragments (61-byte/52-byte EH regions and 25-byte tails) plus
-`0x100093a0` (a 48-byte jump table in the CRT library region) and the 8
-SEH funclets `0x1001a670..0x1001a6e0`; the 9 IDA procedures are documented
-in the catalogue header, the remaining fragments are inside already-marked
-bodies.
+in the catalogue. The 28 unknown bodies are interior exception/cleanup
+fragments (61-byte/52-byte EH regions and 25-byte tails), a 48-byte jump
+table in the CRT library region, and the SEH funclets
+`0x1001a670..0x1001a6e0`; the 9 IDA procedures are documented in the
+catalogue header, the remaining fragments are inside already-marked bodies.
 
 Reverse-engineered layout:
 
-- `Entity` base vtable (9 slots, `COMMON_H/entity.h`); `SHIP_BASE : Entity`
-  vtable `0x1001b0e0` (11 slots; adds `SetValue`/`Set6`, overrides
+- `Entity` base vtable (9 slots, `COMMON_H/entity.h`); `GAME_ENTITY : Entity`
+  vtable `0x1001b0e0` (11 slots; adds `SetValue`/`SetAllValues`, overrides
   `Realize`/`ProcessMessage` with the zero-return stub at `0x100010a0`);
-  `SHIP_MID : SHIP_BASE` vtable `0x1001b378` (12 slots; adds slot 11
+  `SHIP_MID : GAME_ENTITY` vtable `0x1001b378` (12 slots; adds slot 11
   `OnWave(float)`, base stub `0x10003a50`); `SHIP : SHIP_MID` final vtable
-  `0x1001b338` (16 slots: destructor, Init, Execute, Realize, f4, f5,
-  ProcessMessage, base LoadState/CreateState/SetValue/Set6, Move, PointMove,
+  `0x1001b338` (16 slots: destructor, Init, Execute, Realize,
+  ProcessMessage(dword, dword, dword), ProcessMessage(unsigned char *), base
+  LoadState/CreateState/SetValue/SetAllValues, Move, PointMove,
   WaveMotion, Sink, slot 11 `OnWave`). Object size `0x26EA0`.
-- Folded-name catalogue note: after the out-of-line `SHIP::SHIP` constructor
-  was added, the current PDB publics selected for the folded stubs are
-  `?Realize@Entity@@UAEJKJ@Z` at the ret8 stub (`0x10001050`),
-  `?ProcessMessage@Entity@@UAEKKKK@Z` (`0x10001060`),
-  `?Init@Entity@@UAEKPAX@Z` (`0x10001070`),
-  `?Execute@Entity@@UAEKK@Z` at the zero-ret4 stub (`0x10001080`),
-  `?Init@SHIP_BASE@@UAEKPAX@Z` (`0x10001090`),
-  `?ProcessMessage@SHIP_BASE@@UAEKPAE@Z` at the second zero-ret4 stub
-  (`0x100010a0`), `?Realize@SHIP_BASE@@UAEJKJ@Z` (`0x10001120`) and
-  `??_ESHIP_MID@@UAEPAXI@Z` for the shared scalar deleting destructor
-  (`0x10003a60`). Catalogue markers use those actual PDB names; the reference
-  addresses and bodies are still the ret8/ret4 zero stubs and scalar
-  destructor. Do not "fix" ICF names in `entity.h`: the linker picks one
-  public name per folded COMDAT body and the selection shifts with
-  header/source changes; re-check PDB publics after a rebuild.
-- `SHIP_IDF` vtable `0x1001b21c` (2 slots: scalar deleting destructor,
+- Folded-name catalogue note: the current catalogue markers on the folded
+  stubs (`reccmp/annotations/SHIP.cpp`) are
+  `?CreateState@Entity@@UAEKKK@Z` at `0x10001050`,
+  `?ProcessMessage@Entity@@UAEJKKK@Z` (`0x10001060`),
+  `?Init@Entity@@UAEHPAX@Z` (`0x10001070`),
+  `?LoadState@Entity@@UAEKK@Z` (`0x10001080`),
+  `?Init@GAME_ENTITY@@UAEHPAX@Z` (`0x10001090`),
+  `?ProcessMessage@GAME_ENTITY@@UAEJPAE@Z` (`0x100010a0`),
+  `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` (`0x100010b0`),
+  `?SetValue@GAME_ENTITY@@UAEKKM@Z` (`0x10001100`),
+  `?Realize@GAME_ENTITY@@UAEJKJ@Z` (`0x10001120`),
+  `??_ESHIP_MID@@UAEPAXI@Z` (`0x10003a60`) and
+  `??_ESHIP@@UAEPAXI@Z` (`0x10003a80`). Catalogue markers use these current
+  PDB names; the reference addresses and bodies are still the ret8/ret4 zero
+  stubs and scalar destructor. Do not "fix" ICF names in `entity.h`: the
+  linker picks one public name per folded COMDAT body and the selection
+  shifts with header/source changes; re-check PDB publics after a rebuild.
+- `IDF` vtable `0x1001b21c` (2 slots: scalar deleting destructor,
   `Open`), size `0x222C0` (header at `SHIP+0x4AE0`; 32-field inline record
   + 32-entry cache + file name/offsets/query fields).
 - `SHIP_STATE` is the `0xD8` block at `SHIP+0x158`: flags `+0x00`, enemy id
@@ -87,9 +90,9 @@ Reverse-engineered layout:
   `+0x60/+0x68`, sail level `+0x70`, cargo capacity `+0x74`, sink angular
   velocity `CVECTOR m_sinkAngVel` at `+0x7C..+0x87`, target `+0x88..+0x93`,
   entity id `+0x94`, names `+0x98`/`+0xB8`.
-- `SHIP_BASE` exposes `m_unk_28` at `+0x028` (the entity level used when
+- `GAME_ENTITY` exposes `m_unk_28` at `+0x028` (the entity level used when
   spawning def entries) and keeps `m_40` at `+0x040`.
-- `SHIP_PLAYER_SHIP` uses `m_name[0x20]` at `+0x60`, `m_554` at `+0x80`,
+- `PLAYER_SHIP` uses `m_name[0x20]` at `+0x60`, `m_554` at `+0x80`,
   and 8 bytes of padding before `m_goods[128]` at `+0x8C` (preserves the
   reference `PLAYER+0x534..+0x55F` layout; Move reads `m_ship.m_name[0]`
   and `m_ship.m_554`).
@@ -118,13 +121,13 @@ Reverse-engineered layout:
   `m_explosionHandle`, `m_shipMeshHandle`, `m_sinkSoundHandle`,
   `m_rotateSoundHandle`) and `m_modelId` are `long`; the compensating `(int)`
   casts on their API assignments are removed. The full migration preserves
-  58/59 rows but accepts the documented `SHIP::ProcessMessage(unsigned char *)`
-  (`0x10009400`) x87 tie-break: its matching is `0.7083333333333334` (was
-  `0.7097537878787878`), because VC6 emits `fld randomPos; fadd dir*80` for the
+  all 59/59 rows with the documented `SHIP::ProcessMessage(unsigned char *)`
+  (`0x10009400`) x87 tie-break: its current matching is `0.711174` (raw),
+  because VC6 emits `fld randomPos; fadd dir*80` for the
   commutative `randomPos + dir * 80.0f` components in the migrated source
   instead of `fld dir*80; fadd randomPos`. All other SHIP rows remain at their
-  baseline values; `datacmp` is 174 variables / 0 issues, `.text` parity is
-  `0x1916a` on both sides, and the accepted residue is recorded below.
+  baseline values; the current `datacmp` is 26 variables / 0 issues, `.text`
+  parity is `0x1916a` on both sides, and the accepted residue is recorded below.
 - Engine interfaces are the shared `COMMON_H` interfaces (`VAPI`, `SERVICE`,
   `SOUND_API`, `COORDINATOR`, `SEA`) using the exact vtable offsets
   (`m_api` slots `0x14/0x8C/0xA0/0xA4/0xA8/0xAC/0xB4/0xB8/0xBC/0xF0/0xF8/0x144/0x148/0x154`,
@@ -141,7 +144,7 @@ Reverse-engineered layout:
   `MESSAGE_DATE_PAYLOAD` in `SHIP/SHIP.h` (MSG_SHIP_SET_DATE pointer on
   `m_skyEvent.m_name`); `c_ship.cpp` uses `GAME_DATE` fields of `m_date`.
 
-## Restored in pass 2 (logic, not cosmetic)
+## Restored in pass 2 (logic, not cosmetic) (historical pass record)
 
 - **SHIP::Move (0x100051A0)**: restored the full normal sailing path:
   default wind (0,0,0.7) + coordinator wind lookup, saved-state copy and
@@ -189,7 +192,7 @@ Reverse-engineered layout:
   `AdvancedExecute` stepping, and exact date/repair double arithmetic.
 - **SHIP::AdvancedExecute (0x10004810)**: full SEH wrapper, player drift/
   hull/crew/rig force calculations, sound/orientation reset, item scan with
-  SHIP_IDF, cargo weight/capacity, pickup/failure messages, tail-id
+  IDF, cargo weight/capacity, pickup/failure messages, tail-id
   bookkeeping, `s45(12,...)`, `Move`, rotation sound and storm angular
   inertia; event 0x15 query payload modeled as typed `SHIP_ITEM_QUERY`.
 - **SHIP::Update (0x10001160)** and **SHIP::WaveMotion (0x10001990)**:
@@ -213,7 +216,7 @@ Reverse-engineered layout:
   (random/crew/hull/exp/fall/cleanup/events + SEH), UpdateSails (flag/sail
   texture/entry events), CreateEntity/~SHIP (factory/dtor order).
 - **a_core/a_base/z_vec**: ResolveText exact 100%; GetField/FindRecord
-  rewritten as direct loops to 100%; SHIP_BASE ctor to 100%; IsMode switch
+  rewritten as direct loops to 100%; GAME_ENTITY ctor to 100%; IsMode switch
   to 100%; TakeGoods exact 100%; ApplyDamage exact 100% (void return, `switch`
   on damage type with `case 2`/`case 0` in source order); UpdateExperience
   exact 100% (in-place experience update, rank-table loop order and else-if
@@ -222,7 +225,7 @@ Reverse-engineered layout:
   FindMarker shape (`goto fail`/`goto found`, pointer post-increment match loop
   and the spilled-length tail test, which matches the sibling 100% modules).
 
-## Pass 3 source-shape refinements (current)
+## Pass 3 source-shape refinements (historical pass record)
 
 - **SHIP::ProcessMessage**: source block order now follows the reference
   linear layout (`0x100`, `0x19`, `0x0E`, `0x666`, `>0x666`, `0x669`,
@@ -244,10 +247,10 @@ Reverse-engineered layout:
   (`offset = 0; offset < 4096; offset += 32, ++index`) with a direct
   `m_goodsNames + offset` null test and `_strcmpi` argument, so VC6 emits the
   reference `mov eax,[ebx+0xa58]; add eax,esi; test eax,eax` sequence.
-- **SHIP_PATH / SHIP_IDF / PLAYER helpers**: `SHIP_PATH::~SHIP_PATH` moved
+- **LOCALIZED_PATH / IDF / PLAYER helpers**: `LOCALIZED_PATH::~LOCALIZED_PATH` moved
   out of line so `delete m_path` emits the reference destructor call
-  (`SHIP::~SHIP` `87.80% -> 98.80%`); `SHIP_PATH::SHIP_PATH` uses the
-  reference literal-backslash `strcat(m_path, "\\")` form (100%); `SHIP_IDF::LoadRecord`
+  (`SHIP::~SHIP` `87.80% -> 98.80%`); `LOCALIZED_PATH::LOCALIZED_PATH` uses the
+  reference literal-backslash `strcat(m_path, "\\")` form (100%); `IDF::LoadRecord`
   `97.48% -> 100%`; `PLAYER::TakeGoods` `81.13% -> 94.34%`;
   `PLAYER::UpdateExperienceFor` `90.67% -> 100%` (child-search loop rewritten
   as a bounded `for` with the null-slot guard inside, matching the reference
@@ -281,7 +284,7 @@ as an excuse to omit logic.
 | 0x10001e60 | SHIP::LoadDef | 93.37% | all record types/branches/events/fields present; aligned frame layout (typeName/cannonType `[esp+0x10]`, assignedCount/defRecordIndex/entryIndex `[esp+0x14]`, player `[esp+0x18]`), link-value copy store/compare reload via `records[defRecordIndex].m_type` (alias-safe reload, `.f` union copies), `memset` link zeroing, explicit 205/default typeName cases, UpdateSails-style `nation` branch with `GetField` tail-merge, and `.def` STRING annotation. Remaining diff: case-202 sailBase spilling (reference keeps sailBase in `edi` and spills firstTex/secondTex), link-copy load/store scheduling, and case-203 vs case-200 shared GetBounds/memset tail placement |
 | 0x10004810 | SHIP::AdvancedExecute | 97.44% | all player/item/IDF/Move/storm logic + SEH present; named/temp stack slots match the reference (79 slots, 151 refs, frame 0x22404) and the item CVECTOR length order matches via the guarded `(x*x + y*y) + z*z` form; remaining 15 instructions are a C2 register-allocation tie under `/Ow` in the pickup success path (vtable/position pointer and `sprintf` argument registers use eax/edx swapped), not missing logic. Compiler evidence: `c2/regalloc/select_local_register.c` rotates `g_local_rotation_cursor`; compiling this TU with `/Ow-` aligns the pickup registers exactly but changes 12 other instructions (the capacity `imul` folds the `amount` load, the add-goods path reloads `amount`, and branch displacements shift), confirming the tie is `/Ow` allocation ordering rather than a missing statement. A function-scoped `#pragma optimize("aw", off)` clears both alias bits for only this method (all other c_ship functions stay byte-identical): the pickup success path then matches the reference registers exactly, while the capacity `imul` and add-goods `amount` reload plus shifted branches remain (reccmp raw 97.87%, effective lost, Accuracy 94.84%), so the pragma was reverted and the residue stays on the reference `/Ow` flags. Equivalent source-shape probes (casts, condition polarity, loop/increment forms, declaration order, inline helpers, pointer/array spellings, struct payload layout) all emit the same instructions and keep the same register choice. Additional C2 check: under `/Ow` the address-taken `amount` stays in ECX across the `m_tailIds` clear loop, whereas `optimize("aw", off)` conservatively reloads `amount` after that loop and lands the pickup block's `select_local_register` cursor at EAX; the reference combines ECX-held `amount` with the EAX pickup rotation, and scalar/union query layouts, inverted branches, local type/register/initializer variants, and neutral expression rewrites leave both unchanged. Independent verification: the full 585-instruction mnemonic sequence matches the reference and every machine byte outside the pickup-success block is identical; the remaining 15 reccmp-unmatched reference lines are the eax/ecx/edx rotation in that block. Public-header return/member types, local names, CVECTOR helper/constructor spellings, `/Ob2`, `/Oa`, `/G4`..`/G6`, and `/Oy-` either leave the prefix bytes and register choice unchanged or alter the matched prefix, leaving no legal source shape that shifts C2's local-rotation cursor under the reference flags. Runtime C2 trace confirmation: under the reference flags the third local selection at line 487 (`holdMsg` load into `eax`) advances the rotation cursor from `eax` to `ecx`, and no `select_local_register` call occurs before line 505; the reference block requires the cursor on `eax` at line 505. Under `/Ow-` C2 inserts an extra local selection at line 502 (the conservative `amount` reload) that advances the cursor to `eax` and aligns the pickup block exactly, but that load is an extra machine instruction and the capacity check also folds `amount`; thus the reference combines `/Ow` code shape with one additional local-selection rotation that has no emitted instruction. Additional probes of interface/header parameter and return types, member field types, inline helper wrappers, cast syntax/implicit casts, call argument forms, declaration splits/moves and adjacent statement swaps either emit byte-identical baseline code or change the outside-block prefix; no clean source form reproduces the extra rotation. Follow-up probes of the line-502 pointer/alias/qualifier forms, alternate tail-slot and clear loops, goods-name address spellings, flag-condition spellings and no-op/cast statements either emit the byte-identical baseline (with the same cursor state) or add instructions, confirming the residue is a C2 global-vs-local register-selection difference rather than a missing tuple. Naming recheck: `ref/MODULES/SHIP.dll` contains the canonical trace string `SHIP::AdvancedExecute(DWORD dtime)` at `0x1001b25c` (single occurrence), so the function and `dtime` parameter names remain canonical. Re-verified 2026-12-27 against `ref/rea/ida/SHIP/asm/10004810.asm` and the canonical report: functional identity is complete and the 17 differing bytes are confined to the pickup-success register rotation (`0x743..0x7AE`); fresh C2 probes of line-492/line-502 expression forms, declaration scopes, inline accessor/helper wrappers, commutative operands, function-scoped pragma and compiler-flag sweeps either reproduce the same 17-byte block or alter bytes/length outside it. |
 | 0x100051a0 | SHIP::Move | 35.61% | full normal path + sinking branch + nested SEH present; restored the reference CVECTOR source shapes (CVECTOR_CONST_REF_DOT in this TU, CVECTOR diff/normalize/dot/cross expressions in the wake fan, enemy steering and ship-ship follow branches, inline CVECTOR temporaries, copy-initialized CVECTOR locals, and the reference `if/else` structure without an early return). Code/instruction count now tracks the reference per region; the remaining diff is VC6 stack-slot layout/offset ordering (frame 0x1100 vs reference 0x1078) and the resulting branch-displacement/register-state differences, not missing paths or handlers |
-| 0x10009400 | SHIP::ProcessMessage | 70.83% | rewritten with canonical `GAME_ENTITY` entity views in `z_process.cpp` for `MESSAGE_HEAD head` + sequential `SHIP_MESSAGE_CURSOR` payload reads, `switch ((int)head.type)` signed dispatch tree, reference `0x44a4c` frame (ref `0x44a3c`, diff `0x10`) with hash-ordered top locals, inline `CVECTOR(float,float,float)` in this TU, CVECTOR arithmetic in the 0x19/7D0 paths, `memset` on `m_pos`/`m_dir` and `GAME_ENTITY::m_boundsA`/`m_boundsB` copies. The accepted x87 tie-break emits `fld randomPos; fadd dir*80` for the commutative `randomPos + dir * 80.0f` components instead of the pre-migration `fld dir*80; fadd randomPos`, changing the matched reference count `1160 -> 1157` (loses `0x1000B108`/`0x1000B11A`/`0x1000B12C` `fmul 80.0` and `0x1000B1A4` `fstp`, gains `0x1000B084` `fld`); the remaining diff is inner-scope/C2 temp slot layout, return-block placement and jump offsets |
+| 0x10009400 | SHIP::ProcessMessage | 71.12% | rewritten with canonical `GAME_ENTITY` entity views in `z_process.cpp` for `MESSAGE_HEAD head` + sequential `SHIP_MESSAGE_CURSOR` payload reads, `switch ((int)head.type)` signed dispatch tree, reference `0x44a4c` frame (ref `0x44a3c`, diff `0x10`) with hash-ordered top locals, inline `CVECTOR(float,float,float)` in this TU, CVECTOR arithmetic in the 0x19/7D0 paths, `memset` on `m_pos`/`m_dir` and `GAME_ENTITY::m_boundsA`/`m_boundsB` copies. The accepted x87 tie-break emits `fld randomPos; fadd dir*80` for the commutative `randomPos + dir * 80.0f` components instead of the pre-migration `fld dir*80; fadd randomPos`, changing the matched reference count `1160 -> 1157` (loses `0x1000B108`/`0x1000B11A`/`0x1000B12C` `fmul 80.0` and `0x1000B1A4` `fstp`, gains `0x1000B084` `fld`); the remaining diff is inner-scope/C2 temp slot layout, return-block placement and jump offsets |
 | 0x1000b990 | SHIP::PointMove | 52.90% | normalized instruction stream matches the 1000 reference instructions except the spilled `dot` store, one nextDir operand-order tie and one final-else cur-pointer temp store, with frame 0x400 matching the reference; all blocks, calls, CVECTOR temporaries, cleanup `delete[]` shapes, steering clamps and tail arithmetic are present. The row rose from 49.07% by restoring the reference source shapes: double `0.0` literals in the float comparisons, inline `dotDir` in the sailState expression, direct waypoint ordering in the cur/next distance block, reference `waypoint`/`pos`/`nextPos` references with `CVECTOR(...)` construction in the turnDir else and final update blocks, and the final block's two same-address waypoint references. Remaining residue is VC6 `/Od` local name-hash/stack-slot layout (the reference explicit/intermediate local layout and `$T` slot order differ), the three instruction ties above, and branch-offset effects; no missing logic, calls, fields or handlers. |
 | 0x1000cb70 | SHIP::HitEffect | 92.41% | full mesh search/triangle nearest/event payload present; `forced` is a `char` parameter (`?HitEffect@SHIP@@QAEXMMMD@Z`, byte test) and the reference keeps `this` in EBP, matching the target frame/register/prologue; typed `meshVertices` access in the search loop, worldPosY statement accumulation and the delta declaration order match the reference loop/final stack slots, inner Y/Z centroid `fadd` order and worldPosY multiply order. Remaining diffs are VC6 x87 scheduling/order residue: delta evaluation emits y/x swapped under the slot-colouring order, the lx first `faddp` placement relative to SetAnimIndex argument setup differs, one final `sub esp,8` is scheduled later, and `cosAngle` stays in an x87 register instead of spilling/reloading as a float temp. |
 | 0x1000d990 | SHIP::OnWave | 31.79% | full OBB SAT/response and island mesh collision logic present; restored the reference `CVECTOR().Set` normalization shape and inline edge-length denominator in both SAT loops, ternary corner-next indices, the reference-style first corner-in-polygon loop, `.z+.y+.x` edge/inverse-length and forward-dot operand order, and removed the GetTrack output pointer pre-zeroing; remaining diff is the inline rotation-axis/bounds helpers, local stack-slot density/offset ordering and named CVECTOR temporary shapes |
@@ -297,14 +300,26 @@ pragmas or raw pointer arithmetic were used. All source files compile with
 the SP3 toolchain and the accepted/analysis `.text` sizes are identical
 (`0x18ffa`).
 
-`SHIP_IDF::scalar deleting destructor` (0x10002fd0) and `SHIP_IDF::~SHIP_IDF`
+`IDF::scalar deleting destructor` (`0x10002fd0`, `??_GIDF@@UAEPAXI@Z`) and `IDF::~IDF`
 (0x10003050) are both 100%: the out-of-line constructor/destructor live in
 `z_vec.cpp` compiled with `/Ob2`, which makes VC6 emit the scalar deleting
 destructor with an inlined copy of the destructor body while every call site
-still calls the standalone `~SHIP_IDF`. The build's folded stub publics moved
-to `?CreateState@Entity@@UAEKKK@Z` (0x10001050), `?LoadState@Entity@@UAEKK@Z`
-(0x10001080) and `??_ESHIP_MID@@UAEPAXI@Z` (0x10003a60), reflected in the
-catalogue markers; all five vtables are 100%.
+still calls the standalone `~IDF` (`??1IDF@@UAE@XZ`). Current folded stub
+markers are `?CreateState@Entity@@UAEKKK@Z` (0x10001050),
+`?ProcessMessage@Entity@@UAEJKKK@Z` (0x10001060),
+`?Init@Entity@@UAEHPAX@Z` (0x10001070),
+`?LoadState@Entity@@UAEKK@Z` (0x10001080) and
+`??_ESHIP_MID@@UAEPAXI@Z` (0x10003a60), reflected in the catalogue markers;
+all five vtables are 100%.
+
+## Historical pass log (not current state)
+
+> The dated sections below are pass records from 2026-12-20..2026-12-31.
+> Their measurements, file sizes and pass numbers are historical; the current
+> state is the Numbers/Inventory/Residues sections above (Accuracy
+> 96.223783%, 59/59, 7 raw / 6 effective below 100%, datacmp 26/0, `.text`
+> 0x1916a, catalogue 59 FUNCTION / 330 LIBRARY / 26 GLOBAL / 172 STRING /
+> 5 VTABLE).
 
 ## Duplicate CRT seed global removed (2026-12-20)
 
@@ -478,7 +493,7 @@ Reccmp --nolib: Accuracy **96.22%**, Progress **96.22%**, Implemented **59/59**;
   - `SHIP.h:128-129` `SHIP_MESH_VERTEX::u/v` conventional D3D texture coordinates (same class as §8.1/§8.7).
   - `a_base.cpp:69` `SHIP::f2` virtual slot PDB/catalogue name `?f2@SHIP@@UAEKK@Z` (§8.1).
   - `z_process.cpp:246,465` vector scaling (`CVECTOR::operator*(float)`/`operator+`) false positives of the lexical index-stride scanner.
-- Original-engine bug references: none new.
+- Original-engine bug references: existing #45/#348-#353 and review entries #440/#441 preserved; no new original-engine bug identified by this style-only batch.
 - GOG patches: none.
 - Cross-module checks: `SHIP.h` included only by SHIP sources; external modules use `COMMON_H/ship_entity.h` (unchanged). Only SHIP rebuilt.
 - Mandatory checks:

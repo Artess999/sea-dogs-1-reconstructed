@@ -1,26 +1,28 @@
 # QUEST_EDITOR - reconstruction record
 
-Status: **IN PROGRESS**. All 49 module bodies are implemented and matched;
-remaining rows are compiler tie-breaks only (listed below). Accuracy/Progress
-**99.28%**, 44 / 49 function rows raw exact, 3 / 3 vtables 100%, `datacmp`
-12/0, `verexp` empty, missed-method audit clean in the module code range.
+Status: **IN PROGRESS** (2027-01-01). All 49 module bodies are implemented and
+matched; remaining rows are compiler tie-breaks only (listed below).
+Accuracy/Progress **99.280565%**, 44 / 49 function rows raw exact, 3 / 3
+vtables 100%, `datacmp` 15/0, `verexp` empty, missed-method audit clean in the
+module code range. Original-engine bugs recorded: #3, #182, #305-#309, #470,
+#473 (behavior preserved).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.28%**, Progress **99.28%**, Implemented **100.00% (49 / 49)** |
+| `reccmp --nolib` | Accuracy **99.280565%**, Progress **99.280565%**, Implemented **100.00% (49 / 49)** |
 | exact rows | **44 / 49** rows at 1.0; `QUEST_EDITOR::ProcessMessage(unsigned char *)` 96.96; `QUEST_FILE::SaveRecord` 96.00; `QUEST_FILE::DeleteRecord` 90.78; `QUEST_FILE::ReplaceRecord` 87.68; `QUEST_FILE::ReadHeader` 93.33; **3 / 3** vtables at 100.00%; open rows below |
-| `reccmp-datacmp --all --verbose` | **12 variables, 0 issues** (302 module string globals converted to direct literals / STRING markers) |
+| `reccmp-datacmp --all --verbose` | **15 variables, 0 issues** (15 `GLOBAL` variables; 300 module string literals are `STRING` markers) |
 | `reccmp-verexp` | empty (exit 0) |
-| `reccmp-vtable` | **3 tables, 100%**: `QUEST_EDITOR`, `Entity`, `QUEST_IDF` |
+| `reccmp-vtable` | **3 tables, 100%**: `IDF`, `QUEST_EDITOR`, `Entity` |
 | `.text` | ref **`0x895c`**, accepted/analysis **`0x8996`** (+0x3a) |
 | `.rdata` | ref **`0xa25`**, accepted **`0x975`** (analysis **`0x9a5`** from debug-directory shift) |
-| `.data` | ref virtual **`0x2078`** / raw `0x2000`, ours virtual **`0x1f18`** / raw `0x2000`; 12 module GLOBAL variables compare by name and the 303 module strings are STRING markers; remainder is CRT/library data and literal-pool placement |
+| `.data` | ref virtual **`0x2078`** / raw `0x2000`, ours virtual **`0x1ef8`** / raw `0x2000`; 15 module `GLOBAL` variables compare by name and the 300 module string literals are `STRING` markers; remainder is CRT/library data and literal-pool placement |
 | `.reloc` | ref **`0xb00`**, ours **`0xa44`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x5) + RTM `VC98\LIB`, `/ML`; Rich **`LIB-DIFF`** (ref 8 entries / ours 7; 5 module `0x0b/8447` objects match; ref-only `0x0c1c7b` product 12 build 7291 x1; count diffs `0x10000` 50/49, `0xa1fe8` 51/43) |
 | target row | `tools/recon/targets.json`: `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` (matching ACTION_EDITOR / CHARACTER_EDITOR) |
-| catalogue | **49 FUNCTION**, **117 LIBRARY**, **12 GLOBAL**, **303 STRING**, **3 VTABLE** markers; `ref_inventory --check-catalogue`: exit 0, no missing module body |
+| catalogue | **49 FUNCTION**, **117 LIBRARY**, **15 GLOBAL**, **300 STRING**, **3 VTABLE** markers; `ref_inventory --check-catalogue`: exit 0, no missing module body |
 | structure audit | module range `0x10001000..0x100052bf`: no `code`/`unclassified` span and no strong structure-only start; all in-range unexplained spans are padding or data; `structure_only_strong: 0`, weak structure-only starts outside module code `0x10002430`, `0x100084f8` (jump tables); overall code span `0x10009609` is CRT (`__except_handler3` region) |
 | `blindspots` | 166 procedures, 166 annotated at start / 0 interior-only; `gap-unexplained: 2 (0 with non-padding bytes)` (CRT); blind 0 procedures / 0 bytes; Ghidra 140 / 140 same-start / 26 IDA-only / 0 Ghidra-only |
 
@@ -32,51 +34,53 @@ module bodies are marked FUNCTION). Export `0x100015c0`
 (`?CreateEntity@@YAPAVEntity@@PAD@Z`). Module prefix is
 `0x10001000..0x100052bf`.
 
-Five code/data translation units, matching the reference Rich `0x0b/8447` count
-of 5:
+Six code/data translation units, matching the reference Rich `0x0b/8447` count
+of 5 module objects (the data/strings split across `data.cpp`/`data2.cpp`):
 - `QUEST_EDITOR.cpp` - export, entity methods, `QUEST_EDITOR` init/realize/
   message loop;
 - `quest_ui.cpp` - UI builders, quest/dialog/item/goods/rank lists,
   `FormatContent`;
-- `quest_idf.cpp` - `QUEST_IDF` binary reader;
+- `quest_idf.cpp` - `IDF` binary reader;
 - `quest_file.cpp` - `QUEST_FILE` embedded `.ql` reader/writer;
 - `data.cpp` - module aggregate tables in reference address order
   (`g_commands`, `g_types`, `g_resources`, `g_questTypes`, `g_ranks`,
-  `g_menuStrings`, `g_record`, `g_widget`, `g_textBuffer`, `g_questFile`) and
-  the kept `g_questTypeNoCondition` string global; all other module strings
-  are direct literals at use sites.
+  `g_menuStrings`, `g_record`, `g_widget`, `g_textBuffer`, `g_questFile`);
+- `data2.cpp` - the remaining initialized data/string literals (the
+  `"NO CONDITION"`/other `g_questTypes` strings are `STRING` markers; no
+  separate `g_questTypeNoCondition` global remains).
 
-Catalogue keeps the surviving PDB folded names for the ICF Entity stubs
-(`?Realize@Entity@@UAEKK@Z`, `?Init@Entity@@UAEKPAX@Z`,
-`?CreateState@Entity@@UAEKKK@Z`, `?f5@Entity@@UAEKKKK@Z`,
-`??_GEntity@@UAEPAXI@Z`). `BuildQuests` is `void`; `.ql` at `0x1000b6c0` is
-annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
+Catalogue keeps the current PDB folded names for the ICF Entity stubs
+(`0x100015e0 ?Execute@Entity@@UAEJK@Z`, `0x100015f0 ?Init@Entity@@UAEHPAX@Z`,
+`0x10001600 ?CreateState@Entity@@UAEKKK@Z`,
+`0x10001610 ?ProcessMessage@Entity@@UAEJKKK@Z`,
+`0x10001620 ??_GEntity@@UAEPAXI@Z`). `BuildQuests` is `void`; `.ql` at
+`0x1000b6c0` is annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
 
 ### Function map (reference address, current row)
 
 | ref address | row | body / catalogue symbol |
 |---|---:|---|
-| 0x10001000 | 100.00 | `QUEST_IDF::QUEST_IDF` |
-| 0x10001050 | 100.00 | `QUEST_IDF` scalar deleting destructor |
-| 0x100010d0 | 100.00 | `QUEST_IDF::~QUEST_IDF` |
-| 0x10001140 | 100.00 | `QUEST_IDF::Open` |
-| 0x10001210 | 100.00 | `QUEST_IDF::Close` |
-| 0x10001270 | 100.00 | `QUEST_IDF::LoadIndex` |
-| 0x10001340 | 100.00 | `QUEST_IDF::LoadRecord` |
-| 0x10001520 | 100.00 | `QUEST_IDF::GetField` |
+| 0x10001000 | 100.00 | `IDF::IDF` |
+| 0x10001050 | 100.00 | `IDF` scalar deleting destructor |
+| 0x100010d0 | 100.00 | `IDF::~IDF` |
+| 0x10001140 | 100.00 | `IDF::Open` |
+| 0x10001210 | 100.00 | `IDF::Close` |
+| 0x10001270 | 100.00 | `IDF::LoadIndex` |
+| 0x10001340 | 100.00 | `IDF::LoadRecord` |
+| 0x10001520 | 100.00 | `IDF::FindField` |
 | 0x10001590 | 100.00 | `$CRT_CPP_Initializer(1)` |
 | 0x100015b0 | 100.00 | `$CRT_CPP_Initializer(2)` |
 | 0x100015c0 | 100.00 | `CreateEntity` |
-| 0x100015e0 | 100.00 | folded Entity `ProcessMessage` |
+| 0x100015e0 | 100.00 | folded Entity `Execute` |
 | 0x100015f0 | 100.00 | folded Entity `Init` |
-| 0x10001600 | 100.00 | folded Entity `f4` |
-| 0x10001610 | 100.00 | folded Entity `f5` |
-| 0x10001620 | 100.00 | Entity scalar deleting destructor |
+| 0x10001600 | 100.00 | folded Entity `CreateState` |
+| 0x10001610 | 100.00 | folded Entity `ProcessMessage` |
+| 0x10001620 | 100.00 | `??_GEntity` scalar deleting destructor |
 | 0x10001640 | 100.00 | `QUEST_EDITOR::Init` |
-| 0x10001900 | 100.00 | `QUEST_EDITOR::Realize` |
-| 0x10001910 | 100.00 | `QUEST_EDITOR::f5` |
-| 0x10001950 | 96.96 | `QUEST_EDITOR::ProcessMessage` |
-| 0x100024c0 | 100.00 | `QUEST_EDITOR::f4` |
+| 0x10001900 | 100.00 | `QUEST_EDITOR::Execute` |
+| 0x10001910 | 100.00 | `QUEST_EDITOR::ProcessMessage(unsigned long, unsigned long, unsigned long)` |
+| 0x10001950 | 96.96 | `QUEST_EDITOR::ProcessMessage(unsigned char *)` |
+| 0x100024c0 | 100.00 | `QUEST_EDITOR::Realize` |
 | 0x100024d0 | 100.00 | `QUEST_EDITOR::BuildMenu` |
 | 0x10002650 | 100.00 | `QUEST_EDITOR::BuildList` |
 | 0x10002930 | 100.00 | `QUEST_EDITOR::BuildEdit` |
@@ -106,7 +110,13 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
 | 0x10005140 | 93.33 | `QUEST_FILE::ReadHeader` |
 | 0x10005200 | 100.00 | `QUEST_FILE::GetRecordName` |
 
-## Review follow-up changes
+## Historical pass log (not current state)
+
+> The dated pass records below are historical; current state is the Numbers,
+> Function map and Residues sections above (Accuracy 99.280565%, 49/49,
+> datacmp 15/0, 5 below-100 rows listed above).
+
+### Review follow-up changes
 
 1. **Raw pointer arithmetic removed from the quest buffer.** `m_buffer` is now
    `char[0x4097]` (matching the reference's unsigned byte loads via explicit
@@ -126,10 +136,11 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
    `ref/rea/ida/QUEST_EDITOR/asm/10001950.asm` 0x10001a3d..0x10001a9d and
    pseudocode line 132: both arguments resolve to `this+140` (`m_name`); the
    original game code literally self-copies (`m_name` is the only buffer in
-   that sequence between `Create(m_name)` and `BuildMenu`). Kept with an
-   explanatory comment; removing it would change the reference codegen.
-3. **Unused parameters unnamed.** `CreateEntity(char *)`, `Realize(dword)`,
-   `f4(dword, dword)`, `f5(dword msg, dword wparam, dword)` replace the
+   that sequence between `Create(m_name)` and `BuildMenu`). Kept as the
+   reference self-copy without a source comment (hard rules); removing it
+   would change the reference codegen.
+3. **Unused parameters unnamed.** `CreateEntity(char *)`, `Execute(dword)`,
+   `Realize(dword, long)`, `ProcessMessage(dword, dword, dword)` replace the
    `(void)x;` statements; decorated names and PDB rows are unchanged.
 4. **`Init` 100.00 raw.** The reference layout matches with locals declared in
    reverse order (`float middleBottom;` before `float lineHeight = m_lineHeight;`),
@@ -145,7 +156,7 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
    `memset`s, matching reference order.
 5. **`QUEST_FILE::GetRecordName`** `89.04 -> 100`: `goto fail` shared error
    exit with `HANDLE hFile` declared before the checks, matching the
-   `ACTION_QUEST_FILE::GetRecordName` fix in ACTION_EDITOR.
+   `QUEST_FILE::GetRecordName` fix in ACTION_EDITOR.
 6. **`QUEST_FILE` review check.** DeleteRecord/ReplaceRecord frames are
    `0x12c` on both sides (the old 0x130 note was stale; no 4-byte frame
    difference remains). SaveRecord frame is `0x18` on both sides; its
@@ -166,7 +177,7 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
    with the locals, routing the dead `if (!headerBuffer)` guard and invalid
    handle through `goto fail`, and using `memcpy(m_header, headerBuffer, 12)`
    restores the reference's three-word header copy and shared fail epilogue
-   (the same fix that took `ACTION_QUEST_FILE::ReadHeader` to 93.33). Plain
+   (the same fix that took `QUEST_FILE::ReadHeader` to 93.33). Plain
    early returns score 90.65 (header copy matches, three separate return
    epilogues), all-guard `goto fail` 87.69, nested-if 91.20, and a final
    fall-through return 80.00. Compiler-source check: C1 lowers every
@@ -317,10 +328,11 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 
 ## Current string-global state
 
-- `g_questTypeNoCondition` (`0x1000b5e0`) stays `GLOBAL`: converting it to a
-  literal in `g_questTypes` regresses `QUEST_EDITOR::BuildMenu`
-  1.0 -> 0.9907 and leaves `.text 0x8996`; all other module string globals
-  remain `STRING` literals.
+- Current data markers: `GLOBAL g_questTypes[5]` at `0x1000b5a0`; the
+  `"NO CONDITION"`.. strings at `0x1000b5e0` and the other module strings are
+  `STRING` markers (the earlier separate `g_questTypeNoCondition` global is
+  no longer present; the current literal form keeps `.text 0x8996` and all
+  rows at baseline).
 
 ## Batch I magic-number cleanup (I1-I6)
 
@@ -354,10 +366,10 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 
 - Retained exceptions (documented in 8.52):
   - `QUEST_EDITOR.h:20`, `:26` classic flexible-tail message payload `text[1]` placeholders read through `MessagePayloadView`.
-- Original-engine bug references: none new; GOG patches: none.
+- Original-engine bug references: existing #3, #182, #305-#309 and review entries #470, #473 preserved; no new original-engine bug identified by this style-only batch. GOG patches: none.
 - Cross-module checks: `QUEST_EDITOR.h` changed, included only by QUEST_EDITOR sources; only QUEST_EDITOR rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x8996` bytes on both sides.
-  - reccmp --nolib: 49/49 implemented, Accuracy/Progress 99.28% (5 pre-existing open rows unchanged; equal baseline).
+  - reccmp --nolib: 49/49 implemented, Accuracy/Progress 99.280565% (5 pre-existing open rows unchanged; equal baseline).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new.

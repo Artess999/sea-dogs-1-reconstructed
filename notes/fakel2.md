@@ -36,36 +36,36 @@ module body.
 
 | ref address | body | our symbol | row |
 |---|---|---|---|
-| 0x10001000 | `FAKEL2_BASE` constructor (69 B) | `??0FAKEL2_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | deleting destructor, stores the Entity table | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x10001070 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001080 | `xor eax,eax; ret 4` | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001090 | `xor eax,eax; ret 8` | `?CreateState@Entity@@UAEKKK@Z` | 100 |
-| 0x100010a0 | `xor eax,eax; ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x100010b0 | `m_flags = 0x10`, return 1 | `?Init@FAKEL2_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | `xor eax,eax; ret 4` | `?Realize@FAKEL2_BASE@@UAEKK@Z` | 100 |
-| 0x100010d0 | six dwords into `+0x140` | `?Set6@FAKEL2_BASE@@UAEKKKKKKK@Z` | 100 |
-| 0x10001120 | `m_pos[index] = value` | `?SetValue@FAKEL2_BASE@@UAEKKM@Z` | 100 |
-| 0x10001140 | `mov eax,1; ret 8` | `?f4@FAKEL2_BASE@@UAEKKK@Z` | 100 |
+| 0x10001000 | `GAME_ENTITY` constructor (69 B) | `??0GAME_ENTITY@@QAE@XZ` (`GAME_ENTITY::GAME_ENTITY`) | 100 |
+| 0x10001050 | deleting destructor, stores the Entity table | `??_GEntity@@UAEPAXI@Z` (`Entity::\`scalar deleting destructor'`) | 100 |
+| 0x10001070 | `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` (`Entity::Init`) | 100 |
+| 0x10001080 | `xor eax,eax; ret 4` | `?ProcessMessage@Entity@@UAEJPAE@Z` (`Entity::ProcessMessage(unsigned char *)`) | 100 |
+| 0x10001090 | `xor eax,eax; ret 8` | `?CreateState@Entity@@UAEKKK@Z` (`Entity::Realize`) | 100 |
+| 0x100010a0 | `xor eax,eax; ret 0Ch` | `?ProcessMessage@Entity@@UAEJKKK@Z` (`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | 100 |
+| 0x100010b0 | `m_flags = 0x10`, return 1 | `?Init@GAME_ENTITY@@UAEHPAX@Z` (`GAME_ENTITY::Init`) | 100 |
+| 0x100010c0 | `xor eax,eax; ret 4` | `?Execute@GAME_ENTITY@@UAEJK@Z` (`GAME_ENTITY::ProcessMessage`) | 100 |
+| 0x100010d0 | six dwords into `+0x140` | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` (`GAME_ENTITY::SetAllValues`) | 100 |
+| 0x10001120 | `m_pos[index] = value` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` (`GAME_ENTITY::SetValue`) | 100 |
+| 0x10001140 | `mov eax,1; ret 8` | `?Realize@GAME_ENTITY@@UAEJKJ@Z` (`GAME_ENTITY::Realize`) | 100 |
 | 0x10001150 | `CreateEntity`, `new 0x194`, **no argument** | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
-| 0x10001180 | scalar deleting destructor (its own dtor inlined) | `??_EFAKEL2@@UAEPAXI@Z` | 100 |
-| 0x100011e0 | `Init` (209 B) | `?Init@FAKEL2@@UAEKPAX@Z` | 100 |
-| 0x100012c0 | `f4` (506 B) | `?f4@FAKEL2@@UAEKKK@Z` | 100 |
-| 0x100014c0 | `ProcessMessage` (489 B) | `?ProcessMessage@FAKEL2@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100016b0 | `Realize` (65 B) | `?Realize@FAKEL2@@UAEKK@Z` | 100 |
+| 0x10001180 | scalar deleting destructor (its own dtor inlined) | `??_EFAKEL2@@UAEPAXI@Z` (`FAKEL2::\`scalar deleting destructor'`) | 100 |
+| 0x100011e0 | `Init` (209 B) | `?Init@FAKEL2@@UAEHPAX@Z` (`FAKEL2::Init`) | 100 |
+| 0x100012c0 | `Realize` (506 B), the draw | `?Realize@FAKEL2@@UAEJKJ@Z` (`FAKEL2::Realize`) | 100 |
+| 0x100014c0 | `ProcessMessage` (489 B) | `?ProcessMessage@FAKEL2@@UAEJPAE@Z` (`FAKEL2::ProcessMessage`) | 100 |
+| 0x100016b0 | `Execute` (65 B), the 100 ms clock | `?Execute@FAKEL2@@UAEJK@Z` (`FAKEL2::Execute`) | 100 |
 
-Vtables: **0x10006098** `FAKEL2_BASE` (11 slots), **0x100060c4** `Entity`
+Vtables: **0x10006098** `GAME_ENTITY` (11 slots), **0x100060c4** `Entity`
 (9 slots), **0x100060e8** `FAKEL2` (11 slots), all 100.
 
 ## Contract facts
 
 - **The export takes no argument** (`?CreateEntity@@YAPAVEntity@@XZ`), the FIRE2
   shape.
-- **Object 0x194.** The base class is byte-for-byte the `FIRE2_BASE` prefix
+- **Object 0x194.** The base class is byte-for-byte the `GAME_ENTITY` prefix
   (0x158). `FAKEL2` adds `+0x158` the `fire1.tf` handle (kept when `> 0`),
   `+0x15C` the texture frame (0..15), `+0x160` the `SERVICE::v38` handle,
   `+0x164` the `fire_fkl` spawn handle (-1), `+0x168` the 100 ms clock,
-  `+0x16C` the byte that gates `f4`, `+0x170`/`+0x174` two floats fixed at
+  `+0x16C` the byte that gates `Realize`, `+0x170`/`+0x174` two floats fixed at
   0.25, `+0x178` the spawned node, `+0x17C` the target node, `+0x180` the frame
   matrix (`frame + 0x54`), `+0x184` the first `SERVICE::v21` output and
   `+0x188`/`+0x18C`/`+0x190` the api and the two services.
@@ -80,7 +80,7 @@ Vtables: **0x10006098** `FAKEL2_BASE` (11 slots), **0x100060c4** `Entity`
   **first** service (one argument, unlike the v1 api slot) and requires
   `> 0`; then clears the frame/clock/0x170, the byte and the node, and sets
   the spawn handle to -1.
-- **`f4`** returns 0 until `+0x16C` is set. With a node it writes
+- **`Realize`** returns 0 until `+0x16C` is set. With a node it writes
   `node->0x30 = 0.2f`, transforms the frame matrix (`+0x180`) by the `v21`
   scale output (`+0x184`) into the world coordinates (rows
   `m[8]/m[4]/m[0]/m[12]`, `m[9]/m[5]/m[1]/m[13]`, `m[10]/m[6]/m[2]/m[14]`),
@@ -103,10 +103,10 @@ Vtables: **0x10006098** `FAKEL2_BASE` (11 slots), **0x100060c4** `Entity`
   resolves the node, which gets kind 2, `m_pos = pos`, `+0x34 = 2.0f`,
   `+0x30 = 0` and the colour `(1.0f, 0.46f, 0.3f)` at `+0x24` (`+0x34` is
   stored before `+0x30` in the source). The tail runs for every message: the
-  up vector `m_angle = (0, 1, 0)`, the `fire_fkl` spawn through the second
+  up vector `m_dir = (0, 1, 0)`, the `fire_fkl` spawn through the second
   service with the position (uninitialised when the 0x0E branch did not run - a
   reference quirk) and `+0x16C = 1`.
-- **`Realize`** is the 100 ms frame clock: the frame steps 0..15 (a signed
+- **`Execute`** is the 100 ms frame clock: the frame steps 0..15 (a signed
   compare) and every tick clears the clock.
 
 ## Residues
@@ -116,9 +116,9 @@ None. All 17 function rows and all three vtables are raw exact at 100.00%.
 ## Gotchas
 
 - **The target needs `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`; `/Ob1` is
-  load-bearing.** With `/Ob2`, `FAKEL2_BASE::FAKEL2_BASE` inlines into
+  load-bearing.** With `/Ob2`, `GAME_ENTITY::GAME_ENTITY` inlines into
   `CreateEntity`, ICF collapses the trivial base/Entity stubs, four catalogue
-  rows and the `FAKEL2_BASE` vtable disappear, and `CreateEntity` reads 28.57%.
+  rows and the `GAME_ENTITY` vtable disappear, and `CreateEntity` reads 28.57%.
   `/Ob1` keeps the constructor and the five distinct stub bodies at the
   reference link order. `/Oi` enables the `strcmp` expansion and `/Ow` closes
   the `ProcessMessage` schedule; `/Ot`, `/Gs` and `/Gy` are inert.
@@ -130,7 +130,7 @@ None. All 17 function rows and all three vtables are raw exact at 100.00%.
   with a `bool found` break, not a `while (true)` bottom-tested loop.
 - **All vector fields and locals use the original common `CVECTOR`**
   (`COMMON_H/cvector.h`, 12-byte union of `x/y/z` and `float v[3]`); the
-  `FAKEL2_BASE::SetAllValues` parameters are `float` and direct `x/y/z` stores,
+  `GAME_ENTITY::SetAllValues` parameters are `float` and direct `x/y/z` stores,
   matching the reference six-dword layout.
 - **`FAKEL2_NODE` stores the position as `CVECTOR m_pos` at `+0x0C`.**
   `m_node->m_pos = pos;` produces the reference `lea ecx,[eax+0xC]` base split
@@ -141,17 +141,18 @@ None. All 17 function rows and all three vtables are raw exact at 100.00%.
   stored before `m_30` for the node-close schedule.
 - **`const float` is what keeps the transform in x87 registers.** With plain
   `float wx = ...;` locals VC6 spills the world coordinates to the frame
-  (`.text` grows, `f4` reads 0.75); `const float` makes the compiler keep
+  (`.text` grows, `Realize` reads 0.75); `const float` makes the compiler keep
   `[wz, wy, wx]` on the FPU stack and the frame shrinks to the 12-byte spawn
   vector, exactly like the reference.
-- **The Entity stubs are ICF survivors and keep the "wrong" addresses.** Our
-  analysis build lands f5 at 0x50, the ret-8 body at 0x60, Init at 0x70, the
-  ret-4 body at 0x80 and the dtor at 0x90, while the reference has the dtor at
-  0x50, Init at 0x70, ret-4 at 0x80, ret-8 at 0x90 and f5 at 0xa0. The
-  catalogue names each reference address after the body our PDB keeps
-  (`?f5@Entity`, `?CreateState@Entity`, `?Init@Entity`,
-  `?ProcessMessage@Entity`, `??_GEntity`); reccmp pairs by name, so the vtable
-  check compares the same pair on both sides.
+- **The Entity stubs are ICF survivors and keep the "wrong" addresses.** The
+  catalogue names each reference address after the body our PDB keeps:
+  0x10001050 `??_GEntity` (`Entity::scalar deleting destructor`), 0x10001070
+  `?Init@Entity` (`Entity::Init`), 0x10001080 `?ProcessMessage@Entity@@UAEJPAE`
+  (`Entity::ProcessMessage(unsigned char *)`), 0x10001090 `?CreateState@Entity`
+  (`Entity::Realize`), 0x100010a0 `?ProcessMessage@Entity@@UAEJKKK`
+  (`Entity::ProcessMessage` 3-arg) and 0x100010c0 `?Execute@GAME_ENTITY`
+  (`GAME_ENTITY::ProcessMessage`); reccmp pairs by name, so the vtable check
+  compares the same pair on both sides.
 - **The dtor is `??_EFAKEL2`, not `??_GFAKEL2`.** reccmp's name index takes the
   vector-deleting name on the folded body; with `??_G` the vtable row drops to
   90.9%.

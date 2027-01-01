@@ -36,26 +36,26 @@ at two `0x0b/8447` module objects (`Fakel_TU2.cpp`, same as MODEL/Linker/FIRE).
 
 | ref address | body | our symbol | row |
 |---|---|---|---|
-| 0x10001000 | `FAKEL_BASE` constructor (69 B): vptr, `0x40` at +0x84, `0x0C` at +0x104, `0x18` at +0x140, `+0x18 = 1`, `+0x10 = -1` | `??0FAKEL_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | `ret 8`, returns 0 (folded with `Entity::f4`) | `?CreateState@Entity@@UAEKKK@Z` (survivor) | 100 |
-| 0x10001060 | scalar deleting destructor (32 B), stores the **Entity** table | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x10001080 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001090 | `ret 4`, returns 0 (folded 4-way) | `?Execute@Entity@@UAEKK@Z` (survivor) | 100 |
-| 0x100010a0 | `ret 0Ch`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x100010b0 | `FAKEL_BASE::Init`: `m_flags = 0x10`, return 1 | `?Init@FAKEL_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | `Set6` (68 B) | `?Set6@FAKEL_BASE@@UAEKKKKKKK@Z` | 100 |
-| 0x10001110 | `SetValue(dword, float)` | `?SetValue@FAKEL_BASE@@UAEKKM@Z` | 100 |
-| 0x10001130 | `ret 4`, returns 0 (folded pair: base `Realize`/`ProcessMessage`) | `?Realize@FAKEL_BASE@@UAEKK@Z` (survivor) | 100 |
-| 0x10001140 | `mov eax,1; ret 8` | `?f4@FAKEL_BASE@@UAEKKK@Z` | 100 |
+| 0x10001000 | `GAME_ENTITY` constructor (69 B): vptr, `0x40` at +0x84, `0x0C` at +0x104, `0x18` at +0x140, `+0x18 = 1`, `+0x10 = -1` | `??0GAME_ENTITY@@QAE@XZ` (`GAME_ENTITY::GAME_ENTITY`) | 100 |
+| 0x10001050 | folded `ret 8` zero body | `?CreateState@Entity@@UAEKKK@Z` (`Entity::Realize`) | 100 |
+| 0x10001060 | scalar deleting destructor (32 B), stores the **Entity** table | `??_GEntity@@UAEPAXI@Z` (report ``FAKEL::`scalar deleting destructor'``) | 100 |
+| 0x10001080 | `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` (`Entity::Init`) | 100 |
+| 0x10001090 | `ret 4`, returns 0 (folded 4-way) | `?f2@Entity@@UAEKK@Z` (`Entity::ProcessMessage(unsigned long)`) | 100 |
+| 0x100010a0 | `ret 0Ch`, returns 0 | `?ProcessMessage@Entity@@UAEJKKK@Z` (`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | 100 |
+| 0x100010b0 | `GAME_ENTITY::Init`: `m_flags = 0x10`, return 1 | `?Init@GAME_ENTITY@@UAEHPAX@Z` (`GAME_ENTITY::Init`) | 100 |
+| 0x100010c0 | `SetAllValues` (68 B) | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` (`GAME_ENTITY::SetAllValues`) | 100 |
+| 0x10001110 | `SetValue(dword, float)` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` (`GAME_ENTITY::SetValue`) | 100 |
+| 0x10001130 | `ret 4`, returns 0 (folded base `ProcessMessage`/`Execute`) | `?Execute@GAME_ENTITY@@UAEJK@Z` (`GAME_ENTITY::ProcessMessage`) | 100 |
+| 0x10001140 | `mov eax,1; ret 8` | `?Realize@GAME_ENTITY@@UAEJKJ@Z` (`GAME_ENTITY::Realize`) | 100 |
 | 0x10001150 | `CreateEntity`: `new 0x178` | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
-| 0x10001180 | `FAKEL::Init` (200 B) | `?Init@FAKEL@@UAEKPAX@Z` | 100 |
-| 0x10001250 | `FAKEL::f4` (233 B), the draw | `?f4@FAKEL@@UAEKKK@Z` | 100 |
-| 0x10001340 | `FAKEL::ProcessMessage` (146 B) | `?ProcessMessage@FAKEL@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100013e0 | `FAKEL::Realize` (83 B), the frame clock | `?Realize@FAKEL@@UAEKK@Z` | 100 |
+| 0x10001180 | `FAKEL::Init` (200 B) | `?Init@FAKEL@@UAEHPAX@Z` (`FAKEL::Init`) | 100 |
+| 0x10001250 | `FAKEL::Realize` (233 B), the draw | `?Realize@FAKEL@@UAEJKJ@Z` (`FAKEL::Realize`) | 100 |
+| 0x10001340 | `FAKEL::ProcessMessage` (146 B) | `?ProcessMessage@FAKEL@@UAEJPAE@Z` (`FAKEL::ProcessMessage`) | 100 |
+| 0x100013e0 | `FAKEL::Execute` (83 B), the frame clock | `?Execute@FAKEL@@UAEJK@Z` (`FAKEL::Execute`) | 100 |
 
-Vtables: **0x10006098** `FAKEL_BASE` (11 slots), **0x100060c4** `Entity` (9
-slots), **0x100060e8** `FAKEL` (11 slots). The base adds `SetValue`/`Set6` to the
-nine `Entity` slots; the derived class overrides `Init`, `Realize`, `f4` and
+Vtables: **0x10006098** `GAME_ENTITY` (11 slots), **0x100060c4** `Entity` (9
+slots), **0x100060e8** `FAKEL` (11 slots). The base adds `SetValue`/`SetAllValues` to the
+nine `Entity` slots; the derived class overrides `Init`, `Execute`, `Realize` and
 `ProcessMessage` only. Slots 2/7 stay the shared `Entity` bodies and slot 8 the
 folded `ret 8`, as in LINKER/FIRE.
 
@@ -74,7 +74,7 @@ folded `ret 8`, as in LINKER/FIRE.
   checked), then zeroes the four own dwords and sets
   `m_164 = 16 * rand() / 0x7FFF` clamped to 15. The reference has **no** null
   check on the api before the first dereference beyond the one above.
-- **`f4`** returns -1 while +0x160 is clear, otherwise draws one textured quad
+- **`Realize`** returns -1 while +0x160 is clear, otherwise draws one textured quad
   through `SERVICE::v11(x, y + 0.07f, z, 0.2f, texture, 1.0f, 4, 4, frame)`
   between five state calls (`0x0F,0`, `0x1B,1`, `0x13,0x0A`, `0x14,2`, `0x0E,0`)
   and two closing ones (`0x0E,1`, `0x1B,0`). The three coordinates live in a
@@ -89,7 +89,7 @@ folded `ret 8`, as in LINKER/FIRE.
   source/command dwords (copied to the stack with the whole head, as in
   LINKER/FIRE). The interleaved source assignment order reproduces the
   reference store order.
-- **`Realize`** returns -1 while +0x160 is clear, adds `delta` to the clock,
+- **`Execute`** returns -1 while +0x160 is clear, adds `delta` to the clock,
   and when the clock reaches `0x64` resets it and advances the frame:
   `m_164++; m_168 = 0; if (m_164 >= 0x10) m_164 = 0;`. The statement order
   matters: writing `m_168 = 0` first gives the counter a different register

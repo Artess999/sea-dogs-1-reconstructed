@@ -3,7 +3,7 @@
 Shared `CVECTOR` definition lives in `COMMON_H/cvector.h` (layout and inline operators shared with the other camera/geometry modules).
 
 Status: **IN PROGRESS** (2026-12-25). First pass done: **21/21** catalogued
-module bodies implemented and matched; `datacmp` **27 variables / 0 issues**;
+module bodies implemented and matched; `datacmp` **12 variables / 0 issues**;
 `verexp` empty; all three vtables 100%; PE structural missed-method audit
 clean in the module range. Seventeen module rows are exact, one more
 (`CAM_TWN::CheckZombi`) is an effective 100.00% match (raw 95.08), and three
@@ -20,15 +20,15 @@ descriptors).
 |---|---|
 | `reccmp --nolib` | Accuracy **98.75%**, Progress **98.75%**, Implemented **100.00% (21 / 21)** |
 | exact rows | 17/21 functions at 1.0 + 3 vtables at 100%; effective row: `CAM_TWN::CheckZombi` 100.00%* (raw 95.08); open rows: `CAM_TWN::Execute` 87.20, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 94.08, `CAM_TWN::ProcessMessage(BYTE*)` 92.37 |
-| `datacmp --all --verbose` | **28 variables, 0 issues**, all MATCH: `g_funcInitName`, `g_funcCheckName`, `g_funcExecuteName`, `g_funcXyzName`, `g_funcSetVertName`, `g_funcProcessName`, `g_funcCheckPosName`, `g_funcFreePosName`, `g_funcProcessDataName`, `_TI1H`, `g_model`, `g_ballCff`, `g_zombi`, `g_drunkard`, `g_manExec`, `g_lOn`, `g_manOn`, `g_lOff`, `g_manOff`, `g_manDead`, `g_manProcA`, `g_manProcB`, `g_controlsIni`, `g_controlFormat`, `g_controlsSection`, `g_controlsValuesFormat`, `g_log`, `g_controls` |
+| `datacmp --all --verbose` | **12 variables, 0 issues**, all MATCH: nine function-name `GLOBAL` arrays (`g_funcInitName`, `g_funcCheckName`, `g_funcExecuteName`, `g_funcXyzName`, `g_funcSetVertName`, `g_funcProcessName`, `g_funcCheckPosName`, `g_funcFreePosName`, `g_funcProcessDataName`) plus `g_log`, `g_controls`, `_TI1H`; the remaining 16 module strings are `STRING` markers |
 | `verexp` | empty (exit 0) |
-| `vtable` | **3 tables, 100%**: `CAM_TWN_BASE` `0x100090c0`, `Entity` `0x100090ec`, `CAM_TWN` `0x10009300` |
+| `vtable` | **3 tables, 100%**: `GAME_ENTITY` `0x100090c0`, `Entity` `0x100090ec`, `CAM_TWN` `0x10009300` |
 | `.text` | ref `0x71ba`, accepted/analysis `0x715a` (analysis parity equal: `0x715a` both sides); module prefix ref `0x10001000..0x10002920` |
 | `.rdata` | ref `0x1060`, accepted `0xf70`, analysis `0xf90` (debug-directory shift); module block `0x2f4` bytes at ref `0x100090c0..0x100093b4` / accepted `0x100080a8..0x1000839c` same size/order, only relocated pointers differ |
 | `.data` | ref `0x2260`, accepted/analysis `0xe20`; module initialized block `0xd0` bytes at ref `0x1000b040..0x1000b110` / accepted `0x10009030..0x10009100` byte-identical except pointer relocations; the earlier pre-module `0x10` bytes and the remaining size difference are CRT closure |
 | `.reloc` | ref `0xa32`, ours `0x800` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **3** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` 12.00.8168, `C1`/`C1XX` 12.00.8472, `C2` 12.00.8447, `LINK` 6.00.8447; target flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`; Rich `COUNT-DIFF` (module objects `0x0b20ff` 3/3 match; no ref-only/ours-only keys; missing CRT closure: `0x10000` 50/44, `0xa1fe8` 66/41, `0xe1c83` 15/11) |
-| analysis parity | `.text 0x714a bytes on both sides` (`build_debug_vc6.py --target cam_twn`) |
+| analysis parity | `.text 0x715a bytes on both sides` (`build_debug_vc6.py --target cam_twn`) |
 | structure audit | module range `0x10001000..0x10002920`: **0** audit spans (no `code`/`unclassified`/`padding` span in the module range), 0 strong structure-only starts; all 38 audit spans are CRT/library at or above `0x100029e7`; `blindspots`: `gap-unexplained: 2 (0 with non-padding bytes)`, 1 outside-IDA weak start (`0x10005eb1`, CRT), 0 strong |
 
 The target flags were selected by comparison: empty cflags (default `/O2`)
@@ -53,58 +53,60 @@ fourteen interior catch funclets, two per `try` body (`Init` `0x10001424` /
 `0x1000215d` / `0x10002191`, `chaek_free_pos` `0x1000253e` / `0x1000257b`,
 `ProcessMessage(BYTE*)` `0x1000289c` / `0x100028d0`), and seven 10-byte SEH
 thunks at `0x10008150..0x100081b0`. They are not catalogued. The catalogue has
-32 markers: 21 `FUNCTION`, 11 `LIBRARY` (`??3`, `__fpmath`,
+63 markers: 21 `FUNCTION`, 11 `LIBRARY` (`??3`, `__fpmath`,
 `__cfltcvt_init`, `??2`, `__CxxThrowException@8`, `__CRT_INIT@12`,
 `__DllMainCRTStartup@12`, `_DllMain@12`, `_strcpy`, `_memset`, `_memcpy`),
-27 `GLOBAL` and 3 `VTABLE` markers.
+12 `GLOBAL`, 16 `STRING` and 3 `VTABLE` markers.
 `ref_inventory --check-catalogue reccmp\annotations\cam_twn.cpp` reports
 `module bodies: 21, marked: 32` with no missing module body; the review list
 is exactly the 11 library markers. `annotations_lint.py` is clean.
 
-The catalogue names use the PDB survivors after ICF:
-`0x10001050` `?Init@Entity`, `0x10001060` `?CreateState@Entity`,
-`0x10001070` `?LoadState@Entity`, `0x10001080` `?f5@Entity`,
+The catalogue names use the current PDB survivors after ICF:
+`0x10001050` `?Init@Entity`, `0x10001060` `?Realize@Entity`,
+`0x10001070` `?LoadState@Entity`, `0x10001080` `?ProcessMessage@Entity`
+(report `Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`),
 `0x10001090` `??_GEntity` (folded base/Entity scalar deleting destructor),
-`0x100010c0` `?Realize@CAM_TWN_BASE` (PDB survivor `ProcessMessage`),
-`0x10001d70` `?xyztoaxay`, `0x100028f0` `?Find@CAM_TWN_CONTROLS`.
-`CAM_TWN_BASE` is the reconstructed base-class name (no reference string
-names it); the runtime method-name strings and exception strings match the
-reference bytes, including `CAM_TWN::Execute(DWORD time)` in the slot-3
-virtual override (`Realize` in our `entity.h` slot naming) and
+`0x100010c0` `?Execute@GAME_ENTITY` (report `GAME_ENTITY::ProcessMessage`),
+`0x10001d70` `?xyztoaxay@CAM_TWN`, `0x100028f0` `?Find@KEY_TABLE`.
+The base class is the shared canonical `GAME_ENTITY`; the runtime method-name
+strings and exception strings match the reference bytes, including
+`CAM_TWN::Execute(DWORD time)` in the slot-3 virtual override (`Realize` in our
+`entity.h` slot naming) and
 `CAM_TWN::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)` in the slot-5
-`f5` override.
+`ProcessMessage(unsigned long, unsigned long, unsigned long)` override.
 
 | ref address | body | catalogue symbol / row name | row |
 |---|---|---:|---:|
-| 0x10001000 | `CAM_TWN_BASE` ctor (zero matrix/104/value, `m_18=1`, `m_handle=-1`) | `??0CAM_TWN_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | folded `mov eax,1; ret 4` Entity `Init` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001060 | folded `xor eax,eax; ret 8` Entity `f4`/`CreateState` | `?CreateState@Entity@@UAEKKK@Z` | 100 |
-| 0x10001070 | folded `xor eax,eax; ret 4` Execute/ProcessMessage/LoadState | `?LoadState@Entity@@UAEKK@Z` | 100 |
-| 0x10001080 | folded `xor eax,eax; ret 0C` Entity `f5` | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001000 | `GAME_ENTITY` ctor (zero matrix/104/value, `m_18=1`, `m_handle=-1`) | `??0GAME_ENTITY@@QAE@XZ` | 100 |
+| 0x10001050 | folded `mov eax,1; ret 4` Entity `Init` | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001060 | folded `xor eax,eax; ret 8` Entity `Realize` | `?Realize@Entity@@UAEJKJ@Z` | 100 |
+| 0x10001070 | folded `xor eax,eax; ret 4` Entity `ProcessMessage(unsigned long)` | `?LoadState@Entity@@UAEKK@Z` | 100 |
+| 0x10001080 | folded `xor eax,eax; ret 0C` Entity `ProcessMessage(unsigned long, unsigned long, unsigned long)` | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
 | 0x10001090 | shared Entity/base scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x100010b0 | base `Init`: `m_flags=0x10; return 1` | `?Init@CAM_TWN_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | base `Realize`/`ProcessMessage` folded ret-4 zero | `?Realize@CAM_TWN_BASE@@UAEKK@Z` | 100 |
-| 0x100010d0 | base `Set6`: six dwords into `m_value` | `?Set6@CAM_TWN_BASE@@UAEKMMMMMM@Z` | 100 |
-| 0x10001120 | base `SetValue`: `m_value[index]=value` | `?SetValue@CAM_TWN_BASE@@UAEKKM@Z` | 100 |
-| 0x10001140 | base `f4`: `mov eax,1; ret 8` | `?f4@CAM_TWN_BASE@@UAEKKK@Z` | 100 |
+| 0x100010b0 | `GAME_ENTITY::Init`: `m_flags=0x10; return 1` | `?Init@GAME_ENTITY@@UAEHPAX@Z` | 100 |
+| 0x100010c0 | `GAME_ENTITY::ProcessMessage` folded ret-4 zero | `?Execute@GAME_ENTITY@@UAEJK@Z` | 100 |
+| 0x100010d0 | `GAME_ENTITY::SetAllValues`: six dwords into `m_value` | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` | 100 |
+| 0x10001120 | `GAME_ENTITY::SetValue`: `m_value[index]=value` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` | 100 |
+| 0x10001140 | `GAME_ENTITY::Realize`: `mov eax,1; ret 8` | `?Realize@GAME_ENTITY@@UAEJKJ@Z` | 100 |
 | 0x10001150 | export `CreateEntity`: `new CAM_TWN` (0x510 bytes) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001180 | `CAM_TWN::Init`: log, context-2/3 services, control event 0xBD4, fields, v77/v78/v62 | `?Init@CAM_TWN@@UAEKPAX@Z` | 100 |
+| 0x10001180 | `CAM_TWN::Init`: log, context-2/3 services, control event 0xBD4, fields, v77/v78/v62 | `?Init@CAM_TWN@@UAEHPAX@Z` | 100 |
 | 0x10001490 | `CAM_TWN` scalar deleting dtor: v62(0,m_id,0), active=0, base vptr, delete | `??_GCAM_TWN@@UAEPAXI@Z` | 100 |
-| 0x100014e0 | `CAM_TWN::CheckZombi`: query `zombi`/`drunkard` handles, v40 lookup, xz distance < 0.5 | `?CheckZombi@CAM_TWN@@QAEHXZ` | 100.00* |
-| 0x10001670 | slot-3 `Execute(DWORD time)`: follow/man camera, height clamp, trunk trace, xyztoaxay, push-out, view v05 | `?Realize@CAM_TWN@@UAEKK@Z` | 87.20 |
-| 0x10001d70 | `xyztoaxay`: two horizontal CVECTOR normalizations and atan2 Y/X angles | `?xyztoaxay@CAM_TWN@@QAEXMMMMMMPAM0@Z` | 100 |
-| 0x10001f50 | slot-5 `ProcessMessage(DWORD,DWORD,DWORD)`: v33 gate, 0x100/0x101/0x200 mouse/key handling, events 0x77F | `?f5@CAM_TWN@@UAEKKKK@Z` | 94.08 |
-| 0x100021b0 | `chaek_free_pos`: midpoint/look target 0.7, six-radius 1.1 scan with three v32 traces, fallback | `?chaek_free_pos@CAM_TWN@@QAEMHH@Z` | 100 |
-| 0x100025a0 | slot-6 `ProcessMessage(BYTE*)`: 9 message types, man/free-pos/event handling | `?ProcessMessage@CAM_TWN@@UAEKPAE@Z` | 92.37 |
-| 0x100028f0 | `CAM_TWN_CONTROLS::Find`: 96-entry stride-0x14 control lookup | `?Find@CAM_TWN_CONTROLS@@QAEHHH@Z` | 100 |
+| 0x100014e0 | `CAM_TWN::CheckZombi`: query `zombi`/`drunkard` handles, v40 lookup, xz distance < 0.5 | `?CheckZombi@CAM_TWN@@QAEHXZ` | 95.08 raw / 100* eff |
+| 0x10001670 | slot-3 `CAM_TWN::Execute(DWORD time)`: follow/man camera, height clamp, trunk trace, xyztoaxay, push-out, view v05 | `?Execute@CAM_TWN@@UAEJK@Z` | 87.20 |
+| 0x10001d70 | `CAM_TWN::xyztoaxay`: two horizontal CVECTOR normalizations and atan2 Y/X angles | `?xyztoaxay@CAM_TWN@@QAEXMMMMMMPAM0@Z` | 100 |
+| 0x10001f50 | slot-5 `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)`: v33 gate, 0x100/0x101/0x200 mouse/key handling, events 0x77F | `?ProcessMessage@CAM_TWN@@UAEJKKK@Z` | 94.08 |
+| 0x100021b0 | `CAM_TWN::chaek_free_pos`: midpoint/look target 0.7, six-radius 1.1 scan with three v32 traces, fallback | `?chaek_free_pos@CAM_TWN@@QAEMHH@Z` | 100 |
+| 0x100025a0 | slot-6 `CAM_TWN::ProcessMessage(BYTE*)`: 9 message types, man/free-pos/event handling | `?ProcessMessage@CAM_TWN@@UAEJPAE@Z` | 92.37 |
+| 0x100028f0 | `KEY_TABLE::Find`: 96-entry stride-0x14 control lookup | `?Find@KEY_TABLE@@QAEKKK@Z` | 100 |
 
 ## Object and interface layout
 
-- `CAM_TWN_BASE : Entity`, size **0x158** (same base layout as `FORT_BASE`):
+- `GAME_ENTITY : Entity`, size **0x158** (shared base layout; the source
+  uses the canonical `GAME_ENTITY` base):
   `+0x004 id, +0x00C flags, +0x010 handle=-1, +0x018=1, +0x040,
   +0x050, +0x084 matrix[16], +0x104 dword[3], +0x140 value[6]
   (camera x/y/z, ax/ay/az)`.
-- `CAM_TWN : CAM_TWN_BASE`, size **0x510**: `+0x1F4 VAPI* m_api`,
+- `CAM_TWN : GAME_ENTITY`, size **0x510**: `+0x1F4 VAPI* m_api`,
   `+0x330 m_mouseSensitivity 0.002, +0x364 context id, +0x368/+0x36C mouse deltas,
   +0x380 SERVICE* m_renderService, +0x388 follow flag, +0x3B8 man entity pointer,
   +0x3C0/+0x3C4/+0x3C8 follow target, +0x3D0 last man angle,
@@ -127,7 +129,7 @@ virtual override (`Realize` in our `entity.h` slot naming) and
   context-3 service reached through `v59(v50(3))`; `SERVICE::v32` at 0x80 is
   the context-2 trace service (`a,b` endpoints, three `void*` outputs,
   `float*` normal output, flag 1, two-dword context `[m_contextId,-1]`).
-- `CAM_TWN_CONTROLS`: 96 records at `+0x104`, stride 0x14, fields at `+0x00`,
+- `KEY_TABLE`: 96 records at `+0x104`, stride 0x14, fields at `+0x00`,
   `+0x0C`, `+0x10`; global `g_controls` comes from event `v46(0xBD4,3,0,0)`
   on `v60(-1)`.
 - Message and data strings use separate literal arrays in reference source
@@ -158,9 +160,10 @@ virtual override (`Realize` in our `entity.h` slot naming) and
   `??_R0PAD@8` (`.PAD`) RTTI type descriptor, while `throw 0` emits
   `??_R0H@8` (`.H`); both descriptors and all seven handler entries match the
   reference layout.
-- `datacmp` checks 27 variables: the 21 original globals plus the four dead
-  `.data` controls strings and the two dead `.rdata` function-name strings,
-  all with explicit `GLOBAL` markers at the reference addresses. The module
+- `datacmp` checks 12 variables: the nine function-name `GLOBAL` arrays at
+  `0x10009110..0x100092d4`, `g_log`, `g_controls` and `_TI1H`; the 16 module
+  `.data` strings and dead controls literals are `STRING` markers, all at the
+  reference addresses. The module
   `.data` block (`0xd0` bytes starting at `model`) matches byte-for-byte except
   for five relocated pointer fields; the module `.rdata` block (`0x2f4` bytes
   from the base vtable through the type_info descriptor) has the same size and
@@ -423,9 +426,9 @@ unclassified or padding span); all 38 spans are CRT/library at or above
 - `tools/recon/targets.json` gains one row: `cam_twn` cflags
   `["/Od","/Og","/Oi","/Ot","/Oy","/Ob1","/Gs","/Gy","/Ow"]` (documented
   above; `/Ob2` rejected because of folded-symbol/vtable changes).
-- `CAM_TWN_BASE` and `CAM_TWN_CONTROLS` are
-  reconstruction-side names; reference-visible method names occur only in
-  the matched exception strings.
+- The source uses the shared canonical `GAME_ENTITY` and `KEY_TABLE` types;
+  the earlier reconstruction-side `CAM_TWN_BASE`/`CAM_TWN_CONTROLS` names are
+  gone. Reference-visible method names occur in the matched exception strings.
 - `ProcessMessage(BYTE*)` is entered through the Entity slot-6 override with
   a `MESSAGE*` parameter (the reference uses `BYTE* pData` for its own method
   name), and the body reads the header/payload through a typed `CAM_TWN_DATA`
@@ -455,7 +458,7 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 
 ## Current string-global state
 
-- The 6 function-name strings at `0x10009110..0x100092d4` are restored as
+- The 9 function-name strings at `0x10009110..0x100092d4` are restored as
   `static const char[]` `GLOBAL` arrays (reference `.rdata` placement); the
   remaining 16 strings stay `STRING` literals. `datacmp` 12 variables / 0
   issues; rows and `.text 0x715a` parity unchanged.

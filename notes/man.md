@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-26). `reccmp --nolib` reads Accuracy/Progress
 **99.00%** with **32/32** module bodies implemented (`Implemented ==
-function_count`), `datacmp` **20 variables / 0 issues**, `verexp` empty, all
+function_count`), `datacmp` **2 variables / 0 issues**, `verexp` empty, all
 **5 vtables 100%**, and a clean PE missed-method audit (0 blind, 0 unexplained
 gaps, 0 strong structure-only starts). Thirty-one rows are raw 100%; one row
 remains open as a compiler codegen tie-break (x87/register scheduling,
@@ -15,52 +15,55 @@ event and data byte is present.
 |---|---|
 | `reccmp --nolib` | Accuracy **99.00%**, Progress **99.00%**, Implemented **100.00% (32 / 32)** |
 | exact rows | **31 / 32** raw 100% + **5 / 5** vtables at 100.00%; 1 open row listed below |
-| `reccmp-datacmp --all --verbose` | **20 variables, 0 issues** (all remaining `.data` globals MATCH); 87 `STRING` markers cover the module literal block; 33 `.rdata` constants are compiler literal-pool entries emitted from numeric literals, not named globals |
+| `reccmp-datacmp --all --verbose` | **2 variables, 0 issues** (`g_deadControlCount`, `g_months[12]` MATCH); 105 `STRING` markers cover the module literal block; the `.rdata` constants are compiler literal-pool entries emitted from numeric literals, not named globals |
 | `reccmp-verexp` | empty (exit 0) |
-| `reccmp-vtable` | **5 tables, 100%**: `MAN_BASE` `0x1000c0c0`, `Entity` `0x1000c0ec`, `MAN_IDF` `0x1000c110`, `MAN` `0x1000c118`, `MAN_CORE` `0x1000c144` |
-| `.text` | ref virtual **`0xa60c`**, accepted/analysis **`0xa588`**; analysis parity `.text 0xa588` on both sides |
+| `reccmp-vtable` | **5 tables, 100%**: `GAME_ENTITY` `0x1000c0c0`, `Entity` `0x1000c0ec`, `IDF` `0x1000c110`, `MAN` `0x1000c118`, `MAN_CORE` `0x1000c144` |
+| `.text` | ref virtual **`0xa60c`**, accepted/analysis **`0xa598`**; analysis parity `.text 0xa598` on both sides |
 | `.rdata` | ref **`0xadc`**, accepted **`0xaec`**, analysis **`0xb0c`** (debug-directory shift `0x1c` at `0x1000c0c0` plus 4-byte alignment before constants); module block `0x1000c0c0..0x1000c21c`: accepted vtables sit at the reference addresses/order (slots differ only in relocated function addresses; all 5 tables 100% by symbol), constants `0x1000c170..0x1000c21c` are byte-identical to ref, analysis constants at `0x1000c190..0x1000c23c` are byte-identical |
-| `.data` | ref virtual **`0x2598`**, accepted/analysis **`0x2558`**; module initialized block **`0x1000d030..0x1000d447`** (`0x418` bytes) is byte-identical to ref, including all literal strings, dead controls/model globals, month pointer table/names and date format; remaining delta is CRT closure |
+| `.data` | ref virtual **`0x2598`**, accepted/analysis **`0x24f8`**; module initialized block **`0x1000d030..0x1000d447`** (`0x418` bytes) preserves the reference literal strings, dead controls/model globals, month pointer table/names and date format; remaining delta is CRT closure |
 | `.reloc` | ref **`0xaec`**, accepted/analysis **`0xa72`** |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; module objects `0x0b/8447` x5 + RTM CRT `0xa1fe8` 8168; Rich **LIB-DIFF** (ref 8 entries / ours 7; ref-only `0x0c1c7b` product 12 build 7291 x1; count diffs `0x10000` 50/48, `0xa1fe8` 77/74, `0xe1c83` 15/14; module objects 5/5 match) |
-| target row | `tools/recon/targets.json`: `cflags` `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]`; `/Ob2` is reference-required so `MAN_IDF`'s scalar deleting destructor inlines its destructor body (100% instead of a call) |
-| source layout | five TUs: `a_base.cpp` (dead controls globals, `CreateEntity`, `MAN_BASE`), `b_idf.cpp` (`MAN_CONTROLS::Find`, `MAN_IDF`), `c_man.cpp` (`MAN` ctor, `f2` stub, `Init`, `ProcessMessage`, `f5`), `d_logic.cpp` (`Update`, `CheckCollision`, `Execute`, `LoadActions`, `LoadSnd`), `e_data.cpp` (month/date `.data` globals only; numeric literals emit the `.rdata` constant pool) |
-| analysis parity | `.text 0xa578 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target MAN --skip-build`) |
+| target row | `tools/recon/targets.json`: `cflags` `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]`; `/Ob2` is reference-required so `IDF`'s scalar deleting destructor inlines its destructor body (100% instead of a call) |
+| source layout | five TUs: `a_base.cpp` (dead controls globals, `CreateEntity`, `GAME_ENTITY`), `b_idf.cpp` (`KEY_TABLE::Find`, `IDF`), `c_man.cpp` (`MAN` ctor, `f2` stub, `Init`, `ProcessMessage` overloads), `d_logic.cpp` (`Update`, `CheckCollision`, `Execute`, `LoadActions`, `LoadSnd`), `e_data.cpp` (month/date `.data` globals only; numeric literals emit the `.rdata` constant pool) |
+| analysis parity | `.text 0xa598 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target MAN --skip-build`) |
 | structure audit | module code range `0x10001000..0x10004b00` (first module `FUNCTION` to first `LIBRARY` `??3` at `0x10004b00`): no `code` span, `structure_only_strong` empty; two 1-byte `unclassified` spans at `0x100020d3` and `0x10002503` are documented switch-table pointer bytes (see Audit evidence); all other spans are CRT/library at `>= 0x10004b00` |
 | `blindspots` | 198 procedures loaded, 194 annotated at start / 2 interior-only / 2 documented-unannotated, **0 blind**, **`gap-unexplained: 0` (0 with non-padding bytes)**, Ghidra 171 procedures / 169 same-start / 29 IDA-only / **0 Ghidra-only**; 6 outside-IDA starts, **0 strong** (4 module switch-table bases `0x100020c4`, `0x100024e8`, `0x10003dac`, `0x10003db8` + CRT tables `0x10006721`, `0x100097af`) |
 | annotations lint | `annotations_lint.py reccmp\annotations\MAN.cpp --strict` clean (exit 0) |
 
 ## Inventory and catalogue
 
-`python tools\recon\ref_inventory.py --target MAN`: **200 bodies, 18 module,
-166 library, 16 unknown**; export `0x100016f0` is
+`python tools\recon\ref_inventory.py --target MAN`: **198 bodies, 18 module,
+166 library, 14 unknown**; export `0x100016f0` is
 `?CreateEntity@@YAPAVEntity@@PAD@Z`. `--check-catalogue` reports
 `module bodies: 18, marked: 198` with no missing module body; the review list
 is only the expected `unknown`/`module`/`library` rows.
 
-The 16 IDA `unknown` rows are:
+The 14 inventory `unknown` rows are:
 
 - twelve real module methods that IDA left unnamed: `0x10001130`
-  `MAN_CONTROLS::Find`, `0x10001370` `MAN_IDF::Close`, `0x10001680`
-  `MAN_IDF::FindField`, `0x10001710` `MAN` scalar deleting destructor,
+  `KEY_TABLE::Find`, `0x10001370` `IDF::Close`, `0x10001680`
+  `IDF::FindField`, `0x10001710` `MAN` scalar deleting destructor,
   `0x10001750` `MAN::MAN`, `0x100017a0` `MAN::Init`, `0x10001a80`
   `MAN::ProcessMessage`, `0x10002520` `MAN::Update`, `0x100029b0`
   `MAN::CheckCollision`, `0x100031a0` `MAN::Execute`, `0x10003f00`
   `MAN::LoadActions`, `0x10004980` `MAN::LoadSnd`;
-- four non-body/mis-split entries: `0x100020d8` (message byte table),
-  `0x10002153` (interior of `MAN::ProcessMessage(unsigned long, unsigned long,
-  unsigned long)`, whose real start is `0x10002150` - IDA split off the first
-  3 prologue bytes), `0x10002504` (16-byte case table
-  plus padding) and `0x10003e74` (tail of `MAN::Execute`'s byte table up to
-  `0x10003eef`, followed by the real `MAN::f2` stub at `0x10003ef0`).
+- two non-body/mis-split entries: `0x10002153` (interior of
+  `MAN::ProcessMessage(unsigned long, unsigned long, unsigned long)`, whose
+  real start is `0x10002150` - IDA split off the first 3 prologue bytes) and
+  `0x10002504` (16-byte case table plus padding).
 
-The catalogue has **32 FUNCTION**, **166 LIBRARY**, **20 GLOBAL**, **87
+Other non-body IDA rows documented in the catalogue header (`0x100020d8`
+message byte table, `0x10003e74` tail of `MAN::Execute`'s byte table) are not
+in the live inventory `unknown` list.
+
+The catalogue has **32 FUNCTION**, **166 LIBRARY**, **2 GLOBAL**, **105
 STRING** and **5 VTABLE** markers. `MAN::ProcessMessage(unsigned long,
 unsigned long, unsigned long)` is catalogued at its true start `0x10002150`;
 the IDA row at `0x10002153` is documented in the catalogue
 notes. Strings in `.data` are compiler literals referenced directly from
-code and are documented with `STRING` markers; the 20 `GLOBAL` markers cover
-the initialized `.data` globals compared by `datacmp`. The 33 `.rdata`
+code and are documented with `STRING` markers; the two `GLOBAL` markers
+(`g_deadControlCount`, `g_months[12]`) cover the initialized `.data` globals
+compared by `datacmp`. The `.rdata`
 constant-pool entries are compiler-emitted from numeric literals, so they
 are not catalogued as named globals; reccmp resolves the literal operand by
 value directly.
@@ -68,48 +71,48 @@ value directly.
 ### Function map
 
 | ref address | body | catalogue symbol / row name | row |
-|---|---|---|---:|
-| 0x10001000 | `MAN_BASE` ctor | `??0MAN_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | folded Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001060 | folded Entity `CreateState` (`xor eax,eax; ret 8`) | `?CreateState@Entity@@UAEKKK@Z` | 100 |
-| 0x10001070 | folded Entity `ProcessMessage`/`LoadState` ret-4 zero | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001080 | folded Entity `f5` ret-0c zero | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001090 | `MAN_BASE::Init` (`m_flags=0x10; ret 1`) | `?Init@MAN_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010a0 | folded `MAN_BASE::ProcessMessage`/`Realize` ret-4 zero | `?ProcessMessage@MAN_BASE@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100010b0 | `MAN_BASE::Set6` six floats into `m_value` | `?Set6@MAN_BASE@@UAEKMMMMMM@Z` | 100 |
-| 0x10001100 | `MAN_BASE::SetValue` | `?SetValue@MAN_BASE@@UAEKKM@Z` | 100 |
-| 0x10001120 | `MAN_BASE::f4` (`mov eax,1; ret 8`) | `?f4@MAN_BASE@@UAEKKK@Z` | 100 |
-| 0x10001130 | `MAN_CONTROLS::Find`: 96-entry stride-0x14 lookup | `?Find@MAN_CONTROLS@@QAEHHH@Z` | 100 |
-| 0x10001160 | `MAN_IDF` ctor | `??0MAN_IDF@@QAE@XZ` | 100 |
-| 0x100011b0 | `MAN_IDF` scalar deleting destructor (inlined dtor body) | `??_EMAN_IDF@@UAEPAXI@Z` | 100 |
-| 0x10001230 | `MAN_IDF::~MAN_IDF` | `??1MAN_IDF@@UAE@XZ` | 100 |
-| 0x100012a0 | `MAN_IDF::Open` | `?Open@MAN_IDF@@UAEHPBD@Z` | 100 |
-| 0x10001370 | `MAN_IDF::Close` | `?Close@MAN_IDF@@QAEXXZ` | 100 |
-| 0x100013d0 | `MAN_IDF::LoadIndex` | `?LoadIndex@MAN_IDF@@QAEHXZ` | 100 |
-| 0x100014a0 | `MAN_IDF::LoadRecord` | `?LoadRecord@MAN_IDF@@QAEHH@Z` | 100 |
-| 0x10001680 | `MAN_IDF::FindField` | `?FindField@MAN_IDF@@QAEPBDHPBD@Z` | 100 |
+|---|---|---:|
+| 0x10001000 | `GAME_ENTITY` ctor | `??0GAME_ENTITY@@QAE@XZ` (`GAME_ENTITY::GAME_ENTITY`) | 100 |
+| 0x10001050 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` (`Entity::Init`) | 100 |
+| 0x10001060 | folded Entity `ret 8` | `?CreateState@Entity@@UAEKKK@Z` (`Entity::Realize`) | 100 |
+| 0x10001070 | folded Entity `ProcessMessage(LPBYTE)` | `?ProcessMessage@Entity@@UAEJPAE@Z` (`Entity::ProcessMessage(unsigned char *)`) | 100 |
+| 0x10001080 | folded Entity `ret 0c` zero | `?ProcessMessage@Entity@@UAEJKKK@Z` (`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | 100 |
+| 0x10001090 | `GAME_ENTITY::Init` (`m_flags=0x10; ret 1`) | `?Init@GAME_ENTITY@@UAEHPAX@Z` (`GAME_ENTITY::Init`) | 100 |
+| 0x100010a0 | folded `GAME_ENTITY::ProcessMessage` ret-4 zero | `?ProcessMessage@GAME_ENTITY@@UAEJPAE@Z` (`GAME_ENTITY::ProcessMessage`) | 100 |
+| 0x100010b0 | `GAME_ENTITY::SetAllValues` six floats into `m_value` | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` (`GAME_ENTITY::SetAllValues`) | 100 |
+| 0x10001100 | `GAME_ENTITY::SetValue` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` (`GAME_ENTITY::SetValue`) | 100 |
+| 0x10001120 | `GAME_ENTITY::Realize` (`mov eax,1; ret 8`) | `?Realize@GAME_ENTITY@@UAEJKJ@Z` (`GAME_ENTITY::Realize`) | 100 |
+| 0x10001130 | `KEY_TABLE::Find`: 96-entry stride-0x14 lookup | `?Find@KEY_TABLE@@QAEKKK@Z` (`KEY_TABLE::Find`) | 100 |
+| 0x10001160 | `IDF` ctor | `??0IDF@@QAE@XZ` | 100 |
+| 0x100011b0 | `IDF` scalar deleting destructor (inlined dtor body) | `??_GIDF@@UAEPAXI@Z` | 100 |
+| 0x10001230 | `IDF::~IDF` | `??1IDF@@UAE@XZ` | 100 |
+| 0x100012a0 | `IDF::Open` | `?Open@IDF@@UAEHPBD@Z` | 100 |
+| 0x10001370 | `IDF::Close` | `?Close@IDF@@QAEXXZ` | 100 |
+| 0x100013d0 | `IDF::LoadIndex` | `?LoadIndex@IDF@@QAEHXZ` | 100 |
+| 0x100014a0 | `IDF::LoadRecord` | `?LoadRecord@IDF@@QAEHH@Z` | 100 |
+| 0x10001680 | `IDF::FindField` | `?FindField@IDF@@QAEPBDHPBD@Z` | 100 |
 | 0x100016f0 | export `CreateEntity` (`new MAN`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001710 | `MAN` scalar deleting destructor | `??_GMAN@@UAEPAXI@Z` | 100 |
 | 0x10001750 | `MAN::MAN` ctor | `??0MAN@@QAE@XZ` | 100 |
 | 0x10001780 | shared `Entity` scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x100017a0 | `MAN::Init` | `?Init@MAN@@UAEKPAX@Z` | 100 |
-| 0x10001a80 | `MAN::ProcessMessage(MESSAGE *)` | `?ProcessMessage@MAN@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10002150 | `MAN::ProcessMessage(DWORD,DWORD,DWORD)` | `?ProcessMessage@MAN@@UAEKKKK@Z` | 100 |
+| 0x100017a0 | `MAN::Init` | `?Init@MAN@@UAEHPAX@Z` | 100 |
+| 0x10001a80 | `MAN::ProcessMessage(unsigned char *)` | `?ProcessMessage@MAN@@UAEJPAE@Z` | 100 |
+| 0x10002150 | `MAN::ProcessMessage(dword, dword, dword)` | `?ProcessMessage@MAN@@UAEJKKK@Z` | 100 |
 | 0x10002520 | `MAN::Update(int)` | `?Update@MAN@@QAEXH@Z` | 100 |
 | 0x100029b0 | `MAN::CheckCollision` | `?CheckCollision@MAN@@QAEXXZ` | 67.90 |
-| 0x100031a0 | `MAN::Execute(DWORD)` | `?Execute@MAN@@UAEKK@Z` | 100 |
+| 0x100031a0 | `MAN::Execute(dword)` | `?Execute@MAN@@UAEJK@Z` | 100 |
 | 0x10003ef0 | `MAN::f2` stub (`mov eax,1; ret 4`) | `?f2@MAN@@UAEKK@Z` | 100 |
 | 0x10003f00 | `MAN::LoadActions` | `?LoadActions@MAN@@QAEXPBD@Z` | 100 |
 | 0x10004980 | `MAN::LoadSnd` | `?LoadSnd@MAN@@QAEXPBD@Z` | 100 |
 
 ## Object and interface layout
 
-- `MAN : MAN_CORE : MAN_BASE : Entity`, total size **`0x2333c` (144188)**
-  verified against a VC6 offset probe. `MAN_BASE` adds `m_id` `+4`,
+- `MAN : MAN_CORE : GAME_ENTITY : Entity`, total size **`0x2333c` (144188)**
+  verified against a VC6 offset probe. `GAME_ENTITY` adds `m_id` `+4`,
   `m_08` `+8`, `m_flags` `+0xC`, `m_handle` `+0x10`, `m_14/+18`, `m_7C`,
   `m_E4`, `unk_104[3]` and `m_value[6]` `+0x140..+0x157`; `MAN_CORE` adds
   cached `m_158/m_15C/m_160`, `unk_164`, `m_gameInfo` `+0x168`, `unk_16C`;
-  `MAN` embeds `MAN_IDF m_idf` at `+0x170` (`0x222c0` bytes).
+  `MAN` embeds `IDF m_idf` at `+0x170` (`0x222c0` bytes).
 - `MAN` live fields after the IDF: `m_api` `+0x2245C`, `m_meshService`
   `+0x22460`, `m_actionId` `+0x22474`, `m_actionEnd` `+0x22478`,
   `m_model` `+0x22488`, `m_sab1/m_sab2` `+0x224A4/+0x224AC`, `m_soundService`
@@ -119,7 +122,7 @@ value directly.
   `+0x22C0C`, `m_path_22E9C[0x34]` `+0x22E9C`, `m_buf_22DA4`/`m_buf_22DF4`
   and `m_buf_22F1C` (0x50 each), `m_sndNames[12][0x50]` `+0x22F6C`,
   `m_2332C`, `m_23330`, `m_controls` `+0x23334`, `m_extra` `+0x23338`.
-- `MAN_IDF` layout: headers `+4/+8/+C`, field count `+0x10`, 32 x
+- `IDF` layout: headers `+4/+8/+C`, field count `+0x10`, 32 x
   132-byte fields `+0x14`, cache control `+0x1094`, cache ids `+0x10A0`,
   32 cached blocks `+0x1120`, handle `+0x221A0`, current record `+0x221A4`,
   filename `+0x221AC`, offset/key tables `+0x222B0/+0x222B4`, last field
@@ -135,12 +138,12 @@ value directly.
   pointer arithmetic or dummy/volatile hacks are used.
 - `CreateEntity` lives in `a_base.cpp`, separate from `MAN::MAN` in
   `c_man.cpp`, so `/Ob2` does not inline the `MAN` constructor into the
-  factory, while `MAN_IDF`'s scalar deleting destructor still inlines its
+  factory, while `IDF`'s scalar deleting destructor still inlines its
   body as in the reference.
 - Module `.data` block: dead controls strings `RESOURCE\INI\controls.ini`
   `0x1000d030`, `control%d` `d04c`, `Controls` `d058`,
   `[ControlLayout]`-style string `d064`, dead count `d074`, dead `"model"`
-  `d078`; 87 code-referenced literals `d080..d395`; `g_months[12]` pointer
+  `d078`; 105 `STRING`-annotated literals `d080..d395`; `g_months[12]` pointer
   table `d398`; month names `d3c8..d433`; `g_dateFormat` `d434` (17 bytes)
   ending at `d444` plus 3 alignment bytes to `d447`.
 - Module `.rdata` constants `0x1000c170..0x1000c21c` (33 float/double
@@ -290,7 +293,7 @@ All remaining 30 function rows are raw 100% (including
   documented Execute table bases `0x10003dac`/`0x10003db8` (inside the
   module range) and CRT pointer tables `0x10006721`/`0x100097af`.
 - Non-function data/mis-splits are documented in the catalogue header:
-  `0x100011a3..0x100011af` alignment NOPs before the `MAN_IDF` scalar
+  `0x100011a3..0x100011af` alignment NOPs before the `IDF` scalar
   destructor, `0x100020c3` NOP, ProcessMessage jump table
   `0x100020c4..0x100020d7` and byte table `0x100020d8..0x10002147`,
   `0x10002148..0x1000214f` NOPs, ProcessMessage jump table
@@ -300,8 +303,8 @@ All remaining 30 function rows are raw 100% (including
   `0x10003dab` and the `MAN::f2` stub at `0x10003ef0`.
 - Data verification: `.data` module block `0x1000d030..0x1000d447` and
   `.rdata` constants `0x1000c170..0x1000c21c` are byte-for-byte equal to the
-  reference in the accepted build; `datacmp` reports all 20 `GLOBAL`
-  variables MATCH with 0 issues; `verexp` empty; `reccmp-vtable` 5 tables
+  reference in the accepted build; `datacmp` reports both `GLOBAL`
+  variables (`g_deadControlCount`, `g_months`) MATCH with 0 issues; `verexp` empty; `reccmp-vtable` 5 tables
   100%.
 - `ref_inventory.py --check-catalogue reccmp\annotations\MAN.cpp`: module
   bodies 18, marked 198, no missing module body;
@@ -312,7 +315,7 @@ All remaining 30 function rows are raw 100% (including
 The reference's discarded closure member(s) `__ftol` (`ftol.obj`) were missing from our
 `.text`. `tools/recon/targets.json` now passes the corresponding
 `/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
-changing module code. `.text` is now `0xa588` accepted/analysis vs ref
+changing module code. `.text` is now `0xa598` accepted/analysis vs ref
 `0xa60c`; the missing-member scan reports no reference code member absent from
 ours; imports are unchanged.
 
@@ -370,7 +373,9 @@ Reccmp --nolib: Accuracy **99.00%**, Progress **99.00%**, Implemented **32/32**;
   - `MAN.h:88`/`c_man.cpp:13` `f2` virtual-slot PDB/catalogue identity `?f2@MAN@@UAEKK@Z` (§8.1/§8.35).
   - `d_logic.cpp:106,114` rule-7 scalar float arithmetic false positives (same class as §8.12); reference `MAN::CheckCollision` arithmetic/residue preserved.
   - `d_logic.cpp:755` `memset(m_actions, 0, 0x578)` preserved original-engine bug #55.
-- Original-engine bug references: `docs/original-engine-bugs.md` #55 (`MAN::LoadActions` clears only 35 of 39 records); GOG patches: none.
+- Original-engine bug references: #55 (`MAN::LoadActions` clears only 35 of 39 records),
+  #502 (IDF leaks/cache/negative index) and #503 (`MAN::LoadActions` uninit/limits)
+  preserved; GOG patches: none.
 - Cross-module checks: `MAN.h` included only by MAN sources; only MAN rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0xa598` bytes on both sides.

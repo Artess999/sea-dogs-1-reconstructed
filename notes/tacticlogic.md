@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-23). First pass done: **38/38** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
-`datacmp` **160 variables / 0 issues**; `verexp` empty; all **5 vtables 100%**;
+`datacmp` **20 variables / 0 issues**; `verexp` empty; all **5 vtables 100%**;
 PE missed-method audit clean in the module code range. Thirty-seven function
 rows are exact at 1.0; one effective row (`LoadShips`) remains open as a
 compiler codegen tie-break (stack-home retention and copy/push scheduling),
@@ -14,9 +14,9 @@ with every reference call, branch, field offset, event and handler present.
 |---|---|
 | `reccmp --nolib` | Accuracy **99.73%**, Progress **99.73%**, Implemented **100.00% (38 / 38)** |
 | exact rows | **37 / 38** function rows at 1.0 + **5 / 5** vtables at 100.00%; 1 open row (`LoadShips`) listed below |
-| `reccmp-datacmp --all --verbose` | **160 variables, 0 issues** |
+| `reccmp-datacmp --all --verbose` | **20 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
-| `reccmp-vtable` | **5 tables, 100%**: `Entity` `0x1000a0c0`, `IDF` `0x1000a0ec`, `TACTIC_SHIP_TIME` `0x1000a0f4`, `TACTIC_SHIP` `0x1000a0f8`, `TACTICLOGIC` `0x1000a11c` |
+| `reccmp-vtable` | **5 tables, 100%**: `Entity` `0x1000a0c0`, `IDF` `0x1000a0ec`, `GAME_DATE` `0x1000a0f4`, `PLAYER` `0x1000a0f8`, `TACTICLOGIC` `0x1000a11c` |
 | `.text` | ref **`0x858c`**, accepted/analysis **`0x8572`** (analysis parity `.text 0x8572 bytes on both sides`) |
 | `.rdata` | ref **`0xa04`**, accepted **`0xa04`** equal size (vtables and float constants at `0x1000a0c0..`; analysis **`0xa24`** from the debug-directory shift) |
 | `.data` | ref virtual **`0x5438`**, accepted/analysis **`0x5418`**; module initialized block `0x1000b040..0x1000b69f` (**`0x660` bytes**) is byte-identical to the reference, including every string literal and pointer table; remaining size difference is CRT/library BSS closure |
@@ -25,7 +25,7 @@ with every reference call, branch, field offset, event and handler present.
 | target row | `tools/recon/targets.json`: cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; `/Ob2` is required to reproduce the two compiler static-init bodies and the inlined scalar-deleting destructors; `/Ow` aligns register allocation on several rows |
 | analysis parity | `.text 0x8572 bytes on both sides` (`build_debug_vc6.py --target tacticlogic`) |
 | structure audit | module range `0x10001000..0x10003140` (first module `FUNCTION` to first `LIBRARY`): no `code`/`unclassified` span, no strong structure-only start, no unexplained span; the first unexplained span in the PE sweep is `0x10003240` (CRT `__ftol` helper, above the module range) and all other spans are CRT/library at or above `0x10003240`; `blindspots`: `gap-unexplained: 3 (0 with non-padding bytes)`, 2 outside-IDA starts (**0 strong**), Ghidra 167 procedures / 167 same-start / 32 IDA-only / 0 Ghidra-only |
-| catalogue | `ref_inventory --check-catalogue`: **36 module bodies, no missing module body**; annotation has **38 FUNCTION**, **24 LIBRARY**, **160 GLOBAL**, **5 VTABLE** markers |
+| catalogue | `ref_inventory --check-catalogue`: **36 module bodies, no missing module body**; annotation has **38 FUNCTION**, **24 LIBRARY**, **20 GLOBAL**, **140 STRING**, **5 VTABLE** markers |
 
 ## Inventory and catalogue
 
@@ -45,15 +45,15 @@ with every reference call, branch, field offset, event and handler present.
 
 | ref address | body | catalogue symbol | row |
 |---|---|---|---:|
-| 0x10001000 | folded Entity `ret 4` stub | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001010 | Entity `f4` (`ret 8`, returns 0) | `?f4@Entity@@UAEKKK@Z` | 100 |
-| 0x10001020 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001030 | Entity `f5` (`ret 0x0c`) | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001000 | folded Entity stub (report `Entity::LoadState`) | `?ProcessMessage@Entity@@UAEJPAE@Z` | 100 |
+| 0x10001010 | folded Entity stub (report `Entity::CreateState`) | `?Realize@Entity@@UAEJKJ@Z` | 100 |
+| 0x10001020 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001030 | folded Entity stub (report `Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
 | 0x10001040 | Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x10001060 | `SetResultContext` | `?SetResultContext@@YIXPAVVAPI@@K@Z` | 100 |
-| 0x10001070 | `CreateButtonControl` | `?CreateButtonControl@@YIHHPBDMMMMH@Z` | 100 |
-| 0x10001190 | `CreateEditControl` | `?CreateEditControl@@YIHHPBDMMMMH@Z` | 100 |
-| 0x100012b0 | `CreateBackgroundControl` | `?CreateBackgroundControl@@YIHHHMMMM@Z` | 100 |
+| 0x10001070 | `CreateButtonControl` | `?CreateButtonControl@@YIHHMMMMPBDH@Z` | 100 |
+| 0x10001190 | `CreateEditControl` | `?CreateEditControl@@YIHHMMMMPBDH@Z` | 100 |
+| 0x100012b0 | `CreateBackgroundControl` | `?CreateBackgroundControl@@YIHHMMMMH@Z` | 100 |
 | 0x100013a0 | `IDF` ctor | `??0IDF@@QAE@XZ` | 100 |
 | 0x100013f0 | `IDF` scalar deleting dtor | `??_GIDF@@UAEPAXI@Z` | 100 |
 | 0x10001470 | `IDF` destructor body | `??1IDF@@UAE@XZ` | 100 |
@@ -62,24 +62,24 @@ with every reference call, branch, field offset, event and handler present.
 | 0x10001610 | `IDF::LoadIndex` | `?LoadIndex@IDF@@QAEHXZ` | 100 |
 | 0x100016e0 | `IDF::LoadRecord` (32-entry cache) | `?LoadRecord@IDF@@QAEHH@Z` | 100 |
 | 0x100018c0 | `IDF::FindField` | `?FindField@IDF@@QAEPBDHPBD@Z` | 100 |
-| 0x10001930 | `TACTIC_SHIP_TIME` ctor | `??0TACTIC_SHIP_TIME@@QAE@XZ` | 100 |
-| 0x100019c0 | `TACTIC_SHIP_TIME` scalar deleting dtor | `??_GTACTIC_SHIP_TIME@@UAEPAXI@Z` | 100 |
-| 0x100019e0 | `TACTIC_SHIP` ctor | `??0TACTIC_SHIP@@QAE@XZ` | 100 |
-| 0x10001aa0 | `TACTIC_SHIP` scalar deleting dtor | `??_GTACTIC_SHIP@@UAEPAXI@Z` | 100 |
-| 0x10001ad0 | `TACTIC_SHIP::SetTables` | `?SetTables@TACTIC_SHIP@@QAEXPAX0@Z` | 100 |
-| 0x10001af0 | `TACTIC_SHIP::AddLink` | `?AddLink@TACTIC_SHIP@@QAEHPAV1@@Z` | 100 |
+| 0x10001930 | `GAME_DATE` ctor | `??0GAME_DATE@@QAE@XZ` | 100 |
+| 0x100019c0 | `GAME_DATE` scalar deleting dtor | `??_GGAME_DATE@@UAEPAXI@Z` | 100 |
+| 0x100019e0 | `PLAYER` ctor | `??0PLAYER@@QAE@XZ` | 100 |
+| 0x10001aa0 | `PLAYER` scalar deleting dtor | `??_EPLAYER@@UAEPAXI@Z` | 100 |
+| 0x10001ad0 | `PLAYER::SetTables` | `?SetTables@PLAYER@@QAEXPAX0@Z` | 100 |
+| 0x10001af0 | `PLAYER::AddLink` | `?AddLink@PLAYER@@QAEHPAV1@@Z` | 100 |
 | 0x10001bb0 | export `CreateEntity` | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001c20 | compiler static initializer | `$E4` | 100 |
-| 0x10001c40 | compiler atexit helper | `$E2` | 100 |
+| 0x10001c20 | compiler static initializer (report `$CRT_CPP_Initializer(1)`) | `$E4` | 100 |
+| 0x10001c40 | compiler atexit helper (report `$CRT_CPP_Initializer(2)`) | `$E2` | 100 |
 | 0x10001c60 | `TACTICLOGIC` destructor | `??1TACTICLOGIC@@UAE@XZ` | 100 |
 | 0x10001ce0 | `TACTICLOGIC` scalar deleting dtor | `??_GTACTICLOGIC@@UAEPAXI@Z` | 100 |
-| 0x10001d00 | `TACTICLOGIC::Init` | `?Init@TACTICLOGIC@@UAEKPAX@Z` | 100 |
-| 0x10001e00 | `TACTICLOGIC::Execute` | `?Execute@TACTICLOGIC@@UAEKK@Z` | 100 |
+| 0x10001d00 | `TACTICLOGIC::Init` | `?Init@TACTICLOGIC@@UAEHPAX@Z` | 100 |
+| 0x10001e00 | `TACTICLOGIC::f2` | `?f2@TACTICLOGIC@@UAEKK@Z` | 100 |
 | 0x10001e10 | `TACTICLOGIC::ShowResult` | `?ShowResult@TACTICLOGIC@@QAEHH@Z` | 100 |
-| 0x10002530 | `TACTICLOGIC::Realize` | `?Realize@TACTICLOGIC@@UAEKK@Z` | 100 |
-| 0x10002740 | `TACTICLOGIC::f5` | `?f5@TACTICLOGIC@@UAEKKKK@Z` | 100 |
-| 0x10002790 | `TACTICLOGIC::ProcessMessage` | `?ProcessMessage@TACTICLOGIC@@UAEKPAE@Z` | 100 |
-| 0x10002870 | `TACTICLOGIC::f4` | `?f4@TACTICLOGIC@@UAEKKK@Z` | 100 |
+| 0x10002530 | `TACTICLOGIC::Execute` | `?Execute@TACTICLOGIC@@UAEJK@Z` | 100 |
+| 0x10002740 | `TACTICLOGIC::ProcessMessage(unsigned long, unsigned long, unsigned long)` | `?ProcessMessage@TACTICLOGIC@@UAEJKKK@Z` | 100 |
+| 0x10002790 | `TACTICLOGIC::ProcessMessage(unsigned char *)` | `?ProcessMessage@TACTICLOGIC@@UAEJPAE@Z` | 100 |
+| 0x10002870 | `TACTICLOGIC::Realize` | `?Realize@TACTICLOGIC@@UAEJKJ@Z` | 100 |
 | 0x10002880 | `TACTICLOGIC::StartBattle` | `?StartBattle@TACTICLOGIC@@QAEHPBDPAD@Z` | 100 |
 | 0x10002c30 | `TACTICLOGIC::LoadNames` | `?LoadNames@TACTICLOGIC@@QAEHXZ` | 100 |
 | 0x10002d70 | `TACTICLOGIC::LoadShips` | `?LoadShips@TACTICLOGIC@@QAEHXZ` | 89.85 |
@@ -89,7 +89,7 @@ with every reference call, branch, field offset, event and handler present.
 The module is split into five translation units matching the reference Rich
 `0x0b/8447` module-object count: `data.cpp` (all module strings/globals in
 reference address order), `idf.cpp` (`IDF`), `ship.cpp`
-(`TACTIC_SHIP_TIME`, `TACTIC_SHIP`), `tacticlogic.cpp` (the entity, widgets
+(`GAME_DATE`, `PLAYER`), `tacticlogic.cpp` (the entity, widgets
 init/result/battle loaders) and `widgets.cpp` (`SetResultContext`, button/edit/
 background control helpers).
 
@@ -110,10 +110,10 @@ Key layouts:
   cache toggle/count/next at `+0x1094/+0x1098/+0x109c`, cache ids `+0x10a0`,
   32 cached blocks at `+0x1120`, file handle `+0x221a0`, filename
   `+0x221ac`, offsets/keys `+0x222b0/+0x222b4`, last field index `+0x222bc`.
-- `TACTIC_SHIP_TIME` (0x5c bytes) holds the three 6-dword blocks at
+- `GAME_DATE` (0x5c bytes) holds the three 6-dword blocks at
   `+0x04/+0x1c/+0x34`, float 1.0 at `+0x4c`, `-1` at `+0x50`, zero at
   `+0x54/+0x58`.
-- `TACTIC_SHIP : Entity` (0xa60 bytes) holds flags `+0xac`, time `+0xb0`,
+- `PLAYER : Entity` (0xa60 bytes) holds flags `+0xac`, time `+0xb0`,
   previous-link pointer `+0x128`, link array `+0x12c`, the shared
   `PLAYER_PROFILE` body at `+0x178` (`m_nodeHandle` at `+0x1bc`,
   `m_isPlayer`/`m_nation`/`m_rankNum` at `+0x1c4/+0x1c8/+0x1cc`), shared

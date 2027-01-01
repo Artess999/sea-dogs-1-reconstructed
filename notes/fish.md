@@ -51,17 +51,17 @@ after `CreateEntity`'s `ret` at `0x1000128a`, and the flow start is visible to
 | 0x10001190 | `FISH_UNIT::MakeMatrix` (224 B) - 4x4 rotation/translation matrix | `?MakeMatrix@FISH_UNIT@@QAEXPAM@Z` | 100 |
 | 0x10001270 | `CreateEntity` (32 B) - `new 0x6A4`, null check, tail-jump to `FISH::FISH` | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001290 | `FISH::FISH` (128 B) - Entity vtable, 16 group + 16 unit ctors, FISH vtable, seed | `??0FISH@@QAE@XZ` | 100 |
-| 0x10001310 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001320 | Entity `f5` (`ret 0Ch`, 0) | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001310 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001320 | Entity `ProcessMessage` (`ret 0Ch`, 0) | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
 | 0x10001330 | folded `ret 4` zero body | `?LoadState@Entity@@UAEKK@Z` (PDB friendly `Entity::LoadState`) | 100 |
 | 0x10001340 | folded `ret 8` zero body | `?CreateState@Entity@@UAEKKK@Z` | 100 |
 | 0x10001350 | Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x10001370 | `FISH` scalar deleting destructor | `??_GFISH@@UAEPAXI@Z` | 100 |
 | 0x10001390 | `FISH::~FISH` (92 B) - release `shark.cff`, destroy arrays | `??1FISH@@UAE@XZ` | 100 |
-| 0x100013f0 | `FISH::Init` (110 B) - renderer, flags `|=1`, `"shark.cff"` | `?Init@FISH@@UAEKPAX@Z` | 100 |
+| 0x100013f0 | `FISH::Init` (110 B) - renderer, flags `|=1`, `"shark.cff"` | `?Init@FISH@@UAEHPAX@Z` | 100 |
 | 0x10001460 | `FISH::Spawn` (187 B) - random 1..16 groups, add/init units | `?Spawn@FISH@@QAE_NXZ` | 100 |
-| 0x10001520 | `FISH::Realize` (542 B) - spawn timer, group/unit updates | `?Realize@FISH@@UAEKK@Z` | 100 |
-| 0x10001740 | `FISH::f4` (161 B) - unit matrix, sea height, render, model handle | `?f4@FISH@@UAEKKK@Z` | 100 |
+| 0x10001520 | `FISH::Execute` (542 B) - spawn timer, group/unit updates | `?Execute@FISH@@UAEJK@Z` | 100 |
+| 0x10001740 | `FISH::Realize` (161 B) - unit matrix, sea height, render, model handle | `?Realize@FISH@@UAEJKJ@Z` | 100 |
 | 0x100017f0 | `FISH_GROUP::FISH_GROUP` (29 B) | `??0FISH_GROUP@@QAE@XZ` | 100 |
 | 0x10001810 | `FISH_GROUP` scalar deleting destructor | `??_GFISH_GROUP@@UAEPAXI@Z` | 100 |
 | 0x10001830 | `FISH_GROUP::~FISH_GROUP` (vptr store) | `??1FISH_GROUP@@UAE@XZ` | 100 |
@@ -81,8 +81,8 @@ per class.
 Four tables, all 100%:
 
 - `0x10006098` **FISH_UNIT** (1 slot: scalar deleting destructor).
-- `0x100060d0` **FISH** (9 slots; overrides destructor, `Init`, `Realize`,
-  `f4`; the other slots are the Entity stubs).
+- `0x100060d0` **FISH** (9 slots; overrides destructor, `Init`, `Execute`,
+  `Realize`; the other slots are the Entity stubs).
 - `0x100060f4` **Entity** (9 slots).
 - `0x1000612c` **FISH_GROUP** (1 slot: scalar deleting destructor).
 
@@ -150,14 +150,14 @@ accumulators `m_forceX/m_forceZ` at +2C/+30.
   least 1; resolves the view (`v75(0)`) and returns false if null; for each
   group adds the next unit (`m_6A0++`), then calls `group.Init(view->x,
   view->z)`; returns true.
-- **Realize**: while `m_94` is non-zero it decrements it and, only when it hits
+- **Execute**: while `m_94` is non-zero it decrements it and, only when it hits
   zero, tests `(rand() & 7) == 0` and `v42("island", 0) < 0`; then reads the
   coordinator and checks `GetFloat(7) <= 0.00006f && GetFloat(8) <= 800.0f`,
   resolves `"sea"`, and sets `m_98 = Spawn()`. With the delay expired and
   `m_98` set, computes `dt = (float)delta * 0.001f`, resolves the view, runs
   three group passes (Clear, all-pairs AddForce, Update(view->x, view->z, dt))
   when the view exists, then updates every unit with `dt`. Returns 0.
-- **f4**: returns 0 when inactive or `m_handle == -1`; otherwise for every unit
+- **Realize**: returns 0 when inactive or `m_handle == -1`; otherwise for every unit
   builds a 16-float matrix, adds `m_sea->WaveHeight(matrix[12], matrix[14])` to
   `matrix[13]`, submits it with `m_renderer->v35(matrix)`, then calls
   `m_renderer->v14(m_handle)`.
@@ -173,10 +173,11 @@ accumulators `m_forceX/m_forceZ` at +2C/+30.
   are assigned before the zero/translation fill; that statement order makes
   the frame allocator reuse the argument slot for the `cosPitch*sinRoll`
   temporary and emit the reference `fst [esp+4]` instead of `fstp`/`fld`.
-- **Group Init**: `dist = rand()*(15/32767)+5`, `angle = rand()*(2pi/32767)`;
-  clears `m_y`, stores `m_x = cos(angle)*dist`, `m_z = sin(angle)*dist`; for
-  each child sets x/z near the centre (+/-2.5/32767 over `rand`) and
-  y = 1 + rand/32767.
+- **Group Init**: the `x,z` parameters are ignored (the group spawns from the
+  world origin, original-engine bug #499 preserved); `dist = rand()*(15/32767)+5`,
+  `angle = rand()*(2pi/32767)`; clears `m_y`, stores `m_x = cos(angle)*dist`,
+  `m_z = sin(angle)*dist`; for each child adds the non-negative offset
+  `rand()*2.5/32767` to x and z and sets `y = 1 + rand()/32767`.
 - **Group Clear/AddForce/Add**: Clear zeroes both force accumulators; AddForce
   adds `(dx,dz)/dist2` from another group; Add stores a unit only while
   `m_count < 1` and leaves the post-increment count in eax.
@@ -240,7 +241,7 @@ None: all 27 function rows are raw 100%.
   `0x10007d1c` lifted `__DllMainCRTStartup@12` to 100 before that library row
   was excluded by `--nolib`.
 - **`service.h` gained a handle parameter on `v14`.** The model-submit call in
-  `FISH::f4` is `renderer->v14(m_handle)` (offset 0x38), which the shared
+  `FISH::Realize` is `renderer->v14(m_handle)` (offset 0x38), which the shared
   header now declares as `virtual void v14(dword handle)`; no other module
   calls that slot.
 
@@ -256,7 +257,7 @@ None: all 27 function rows are raw 100%.
 | 8 magic/capacity | 1 | 1 | fixed 1 | `FISH.h:18` `FISH_GROUP_UNIT_CAPACITY 1`; `:55` `m_units[...]`; `c_fish_group.cpp:22` Add bound; fixed single child slot (`notes/fish.md:112-115`), not flexible-tail |
 
 - Retained exceptions: none.
-- Original-engine bug references: none new (existing #108/#109 preserved); GOG patches: none.
+- Original-engine bug references: #108/#109 and #499 preserved; GOG patches: none.
 - Cross-module checks: `FISH.h` changed, included only by Fish sources; only Fish rebuilt. `c_fish_group.cpp` pre-existing LF worktree normalized to CRLF (same one-line diff).
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x4da2` bytes on both sides.

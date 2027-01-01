@@ -28,53 +28,53 @@ counts (`COMPILER-MATCH`). The target row carries `/Ow`.
 
 | ref address | body | our symbol | row |
 |---|---|---|---|
-| 0x10001000 | `SHADER_BASE::SHADER_BASE` (69 B) | `??0SHADER_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | shared Entity scalar deleting destructor | `??_GSHADER_BASE@@UAEPAXI@Z` | 100 |
-| 0x10001070 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001080 | folded `ret 8` group | `?f4@Entity@@UAEKKK@Z` (survivor) | 100 |
-| 0x10001090 | folded `ret 4` group | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` (survivor) | 100 |
-| 0x100010a0 | `ret 0C` | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x100010b0 | `m_0C = 0x10; return 1` | `?Init@SHADER_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | six float stores at +0x140 | `?Set6@SHADER_BASE@@UAEKMMMMMM@Z` | 100 |
-| 0x10001110 | `m_value[index] = value` | `?SetValue@SHADER_BASE@@UAEKKM@Z` | 100 |
-| 0x10001130 | `ret 4`, returns 0 — **both** the Realize and the ProcessMessage slot | `?Realize@SHADER_BASE@@UAEKK@Z` | 100 |
-| 0x10001140 | `mov eax,1; ret 8` | `?f4@SHADER_BASE@@UAEKKK@Z` | 100 |
+| 0x10001000 | `GAME_ENTITY::GAME_ENTITY` (69 B) | `??0GAME_ENTITY@@QAE@XZ` | 100 |
+| 0x10001050 | shared Entity scalar deleting destructor | `??_EGAME_ENTITY@@UAEPAXI@Z` | 100 |
+| 0x10001070 | `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001080 | folded `ret 8` group | `?Realize@Entity@@UAEJKJ@Z` (report `Entity::Realize`) | 100 |
+| 0x10001090 | folded `ret 4` group | `?ProcessMessage@Entity@@UAEJPAE@Z` (report `Entity::ProcessMessage(unsigned char *)`) | 100 |
+| 0x100010a0 | `ret 0C` | `?ProcessMessage@Entity@@UAEJKKK@Z` (`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | 100 |
+| 0x100010b0 | `m_0C = 0x10; return 1` | `?Init@GAME_ENTITY@@UAEHPAX@Z` | 100 |
+| 0x100010c0 | six float stores at +0x140 | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` | 100 |
+| 0x10001110 | `m_value[index] = value` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` | 100 |
+| 0x10001130 | `ret 4`, returns 0 — **both** the ProcessMessage and Execute slot | `?Execute@GAME_ENTITY@@UAEJK@Z` (report `GAME_ENTITY::ProcessMessage`) | 100 |
+| 0x10001140 | `mov eax,1; ret 8` | `?Realize@GAME_ENTITY@@UAEJKJ@Z` | 100 |
 | 0x10001150 | `CreateEntity` (0x198 bytes) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001180 | `SHADER` scalar deleting destructor | `??_ESHADER@@UAEPAXI@Z` | 100 |
-| 0x100011c0 | `Init(api)` (604 B) | `?Init@SHADER@@UAEKPAX@Z` | 100 |
-| 0x10001420 | `Realize(delta)`, returns 1 | `?Realize@SHADER@@UAEKK@Z` | 100 |
-| 0x10001430 | `f4(delta, unused)` (420 B) | `?f4@SHADER@@UAEKKK@Z` | 100 |
-| 0x100015e0 | `ProcessMessage` (325 B) | `?ProcessMessage@SHADER@@UAEKPAUMESSAGE@@@Z` | 100 |
+| 0x100011c0 | `Init(api)` (604 B) | `?Init@SHADER@@UAEHPAX@Z` | 100 |
+| 0x10001420 | `Execute(delta)`, returns 1 | `?Execute@SHADER@@UAEJK@Z` | 100 |
+| 0x10001430 | `Realize(delta, unused)` (420 B) | `?Realize@SHADER@@UAEJKJ@Z` | 100 |
+| 0x100015e0 | `ProcessMessage` (325 B) | `?ProcessMessage@SHADER@@UAEJPAE@Z` | 100 |
 
-`SHADER_BASE` declares no destructor, so Entity's `??_G` serves all three
+`GAME_ENTITY` declares no destructor, so Entity's `??_G` serves all three
 tables (the derived class's own destructor is a body of its own because it
-calls the material object).
+calls the sound service's `SetMasterVolume`).
 
 ## Tables and the two translation units
 
 Three 9/11-slot tables, contiguous at `0x10006098`, `0x100060c4`,
 `0x100060e8`:
 
-- `0x10006098` **SHADER_BASE**, 11 slots: Entity's 9 plus `SetValue` and
-  `Set6`. It overrides Init (0x100010b0), Realize and ProcessMessage (both
-  0x10001130) and f4 (0x10001140, returns 1).
+- `0x10006098` **GAME_ENTITY**, 11 slots: Entity's 9 plus `SetValue` and
+  `SetAllValues`. It overrides Init (0x100010b0), ProcessMessage (0x10001130,
+  also the inherited Execute slot) and Realize (0x10001140, returns 1).
 - `0x100060c4` **Entity**, 9 slots.
-- `0x100060e8` **SHADER**, 11 slots: its own destructor, Init, Realize
-  (returns 1), f4, ProcessMessage; `SetValue`/`Set6` inherited.
+- `0x100060e8` **SHADER**, 11 slots: its own destructor, Init, Execute,
+  Realize, ProcessMessage; `SetValue`/`SetAllValues` inherited.
 
 `CreateEntity` is `new SHADER`; VC6 inlines the derived constructor into it and
 calls the base constructor (it lives in the other translation unit), which is
 why the reference's `CreateEntity` is `operator new(0x198)` + `call
-SHADER_BASE::SHADER_BASE` + the derived vptr store.
+GAME_ENTITY::GAME_ENTITY` + the derived vptr store.
 
 The linker order is `BASE.cpp` then `SHADER.cpp`; that reproduces the
-reference layout (`SHADER_BASE` at 0x10001000, `CreateEntity` at 0x10001150,
-the derived bodies after it). The derived `Realize`/`f4` are non-COMDAT
+reference layout (`GAME_ENTITY` at 0x10001000, `CreateEntity` at 0x10001150,
+the derived bodies after it). The derived `Execute`/`Realize` are non-COMDAT
 out-of-line definitions, so they do not fold into the Entity stubs, while
-`Realize` and `ProcessMessage` of the base *do* share one body (both slots
+the base `ProcessMessage`/`Execute` slots *do* share one body (both slots
 point at 0x10001130).
 
-Object: `SHADER_BASE` is 0x158 bytes, `SHADER` 0x198.
+Object: `GAME_ENTITY` is 0x158 bytes, `SHADER` 0x198.
 
 ```
 +0x004  m_04, this entity's id ("shader" tag search skips it)
@@ -83,12 +83,13 @@ Object: `SHADER_BASE` is 0x158 bytes, `SHADER` 0x198.
 +0x018  m_18  = 1          (base ctor)
 +0x084  m_quad[16], zeroed by the base ctor
 +0x104  m_104[3], zeroed
-+0x140  m_value[6], the SetValue/Set6 array
++0x140  m_value[6], the SetValue/SetAllValues array
 +0x158  m_target, m_flag, m_end, m_current, m_ratio, m_base, m_scale,
 +0x174  m_alpha, m_base2, m_scale2      (the fade state)
 +0x18C  m_api
 +0x190  m_render   (context 2)
-+0x194  m_material (context 3)
++0x194  sound service `SOUND_API *` (context 3; source field currently
+        named `m_material`)
 ```
 
 ## Interface slots this module proves
@@ -96,9 +97,9 @@ Object: `SHADER_BASE` is 0x158 bytes, `SHADER` 0x198.
 | offset | slot | use |
 |---|---|---|
 | 0x18 | v06 | renderer: load a texture by name — `"toolbar\\white-zapolnenie.tf"` |
-| 0x24 | v09 | material: `v09(float)` — the alpha |
+| 0x24 | SOUND_API slot | `SOUND_API::SetMasterVolume(float)` — the alpha |
 | 0x30 | v12 | renderer: `v12(face, texture)` — draws the quad |
-| 0x50 | v50 | `v50(2)` / `v50(3)` — the context kind |
+| 0x50 | v50 | `v50(2)` renderer / `v50(3)` sound — the context kind |
 | 0x59 | v59 | `v59(kind)` — the context object |
 | 0x6C | v27 | renderer: `v27(state, value)` — 15/27/19/20 while fading, 27 afterwards |
 | 0x74 | v29 | screen size |
@@ -112,16 +113,16 @@ Two slot numbers are easy to get wrong here and cost real rows: the event is
 two-argument `v42(name, 0)` — an earlier reading of the `push 0` at
 `0x100013c3` as unrelated code produced a one-argument call through a cast,
 which cost 2 points on `Init` and the whole event loop. `vapi.h` gained
-`v31`/`v32`/`v43`/`v52`/`v65`/`v77` from `TOOLS_LAUNCHER` and `service.h`
-gained the `v09(float)` alpha; nothing else calls those slots and
-`MODULE_LOADER` still reads 100.00.
+`v31`/`v32`/`v43`/`v52`/`v65`/`v77` from `TOOLS_LAUNCHER`; the context-3
+context is the shared `SOUND_API` and slot 0x24 is
+`SOUND_API::SetMasterVolume` (not a `SERVICE` slot).
 
 ## Behaviour
 
-- `SHADER_BASE::SHADER_BASE`: zeroes `m_quad` (0x40 B), `m_104` (12 B) and
+- `GAME_ENTITY::GAME_ENTITY`: zeroes `m_quad` (0x40 B), `m_104` (12 B) and
   `m_value` (0x18 B), sets `m_18 = 1` and `m_10 = -1`.
-- `Init`: remembers the api, takes the renderer (context 2) and the material
-  (context 3) through `v50`/`v59`, bails if there is no renderer, asks the api
+- `Init`: remembers the api, takes the renderer (context 2) and the sound
+  service (context 3) through `v50`/`v59`, bails if there is no renderer, asks the api
   for the screen size, then builds the five faces of the full-screen veil:
   colour `0xFFFFFF`, back `0xFF000000`, `u = 0`, `v = 0.5`, corners
   `(0,0) (w,0) (w,h) (0,h)`; `g_face[4]` is a copy of the first face. The fade
@@ -132,15 +133,15 @@ gained the `v09(float)` alpha; nothing else calls those slots and
   starts one — `[0x10]` is the target (sign = direction), `[0x14]` the
   "apply alpha" flag, `[0x18]` the frame count. A positive target starts from
   0 with a positive scale, a negative one from 1 with a negative scale.
-- `f4`: while `m_current < m_end`, sets render states 15/27/19/20, maps the
+- `Realize`: while `m_current < m_end`, sets render states 15/27/19/20, maps the
   current value through `base + current*scale/end` into a grey level
   (`level | level<<8 | level<<16`) and writes it into every face's colour,
   advances by the delta, pushes the alpha (`base2 + current*scale2/end`,
-  clamped to 0..1) to the material, draws `g_face` and `g_face[2]` with the
+  clamped to 0..1) to the sound service, draws `g_face` and `g_face[2]` with the
   texture and clears state 27. Once the fade has run out it sets the alpha to
   1, posts event 12 and stops drawing.
-- `Realize` returns 1 without doing anything; `SHADER_BASE`'s stubs return 0
-  (f4 returns 1).
+- `Execute` returns 1 without doing anything; `GAME_ENTITY`'s folded
+  `ProcessMessage`/`Execute` body returns 0 and base `Realize` returns 1.
 
 ## Residues
 
@@ -151,7 +152,7 @@ gained the `v09(float)` alpha; nothing else calls those slots and
    and reproduces the reference's interleaved `back` stores and `mov ecx, 8`
    placement. The earlier grouped-order source was a raw 96.90 scheduler
    residue (effective 100).
-2. **`f4` exact (100, 2026-12-17).** The formula shape matters: `float span =
+2. **`Realize` exact (100, 2026-12-17).** The formula shape matters: `float span =
    (float)m_end` before the expression, `float ratio = ... / span + m_base` and
    a separate `m_ratio = ratio` are what produce the reference's `fild end` /
    `fild cur` / `fmul scale` / `fdiv st(1)` (the divisor has to survive for the
@@ -168,7 +169,7 @@ gained the `v09(float)` alpha; nothing else calls those slots and
    orders them by size and drops the unreferenced `g_gap`, putting `g_texture`
    first and `g_face` 8 bytes later (`g_interface[16]`). Explicit zero
    initialization keeps the four statics in `.data` in declaration order, with
-   `g_gap[2]` occupying the reference slot, and `f4` is raw 100. `.data` is
+   `g_gap[2]` occupying the reference slot, and `Realize` is raw 100. `.data` is
    `0xec0` on both sides.
 3. **`ProcessMessage` exact (100, 2026-12-17).** The typed
    `SHADER_MESSAGE_CURSOR` union restores the reference payload walk: `eax`
@@ -196,7 +197,7 @@ as `<OFFSETn>`, so the row could never reach 100. The addresses are the ones
 `DllEntryPoint`/`__DllMainCRTStartup@12` `0x1000187b`, `_DllMain@12`
 `0x10002659`); with them the body is a LIBRARY entity again, `--nolib` drops
 it, and the report reads **17/17 at 96.51** — the same shape as
-`MODULE_LOADER`, which never listed the row. (After the `f4`/`ProcessMessage`
+`MODULE_LOADER`, which never listed the row. (After the `Realize`/`ProcessMessage`
 work the same report reads 17/17 at 100.00; the marker fix is worth 0.26
 points on its own because the spurious row was dragging the mean down.)
 
@@ -236,10 +237,10 @@ Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **17/17*
 | Rule | Candidate | Triaged | Verdict/action | Evidence |
 |---|---:|---|---|---|
 | 1-7 | 0 | 0 | - | - |
-| 8 magic/capacity | 1 | 1 | fixed 1 | `SHADER.cpp:8` `SHADER_GAP_DWORD_COUNT 2`; `:11` `g_gap[...]` preserves the unreferenced 8-byte `.data` gap (`notes/shader.md:163-172`) |
+| 8 magic/capacity | 1 | 1 | fixed 1 | `SHADER.cpp:8` `SHADER_GAP_DWORD_COUNT 2`; `:11` `g_gap[...]` preserves the unreferenced 8-byte `.data` gap (`notes/shader.md` Residues item 2) |
 
 - Retained exceptions: none.
-- Original-engine bug references: none new; GOG patches: none.
+- Original-engine bug references: #147/#148 and #494 preserved; GOG patches: none.
 - Cross-module checks: `SHADER.h` unchanged and included only by SHADER sources; only SHADER rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x4792` bytes on both sides.

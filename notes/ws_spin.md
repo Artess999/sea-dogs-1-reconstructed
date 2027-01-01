@@ -33,24 +33,24 @@ crosscheck same start 103, 18 IDA-only, 0 Ghidra-only.
 | ref address | size | body | our symbol | row |
 |---|---:|---|---|---:|
 | 0x10001000 | 42 | export: `new 0x104`, vptr, e0/f8 `-1` | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001030 | 8 | folded `ret 8` base body | `?f4@Entity@@UAEKKK@Z` | 100 |
-| 0x10001040 | 8 | base `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001050 | 5 | folded `ret 4`, returns 0 | `?Execute@Entity@@UAEKK@Z` | 100 |
-| 0x10001060 | 5 | folded `ret 0Ch`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001070 | 32 | base deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x10001090 | 143 | derived deleting destructor | `??_EWS_SPIN@@UAEPAXI@Z` | 100 |
-| 0x10001120 | 368 | `Init` | `?Init@WS_SPIN@@UAEKPAX@Z` | 100 |
-| 0x10001290 | 22 | `Realize`: `GetCursorPos`, return 0 | `?Realize@WS_SPIN@@UAEKK@Z` | 100 |
-| 0x100012b0 | 5 | `f4`: `xor eax,eax; ret 8` | `?f4@WS_SPIN@@UAEKKK@Z` | 100 |
+| 0x10001030 | 8 | `Entity::Realize`, folded `ret 8` base body | `?Realize@Entity@@UAEJKJ@Z` | 100 |
+| 0x10001040 | 8 | `Entity::Init`, `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001050 | 5 | `Entity::ProcessMessage(unsigned long)`, folded `ret 4`, returns 0 | `?f2@Entity@@UAEKK@Z` | 100 |
+| 0x10001060 | 5 | `Entity::ProcessMessage(dword,dword,dword)`, folded `ret 0Ch` | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x10001070 | 32 | `Entity` scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x10001090 | 143 | `WS_SPIN` scalar deleting destructor | `??_EWS_SPIN@@UAEPAXI@Z` | 100 |
+| 0x10001120 | 368 | `Init` | `?Init@WS_SPIN@@UAEHPAX@Z` | 100 |
+| 0x10001290 | 22 | `Execute`: `GetCursorPos`, return 0 | `?Execute@WS_SPIN@@UAEJK@Z` | 100 |
+| 0x100012b0 | 5 | `Realize`: `xor eax,eax; ret 8` | `?Realize@WS_SPIN@@UAEJKJ@Z` | 100 |
 | 0x100012c0 | 726 | `Layout` (button/edit rects + sends) | `?Layout@WS_SPIN@@QAEXXZ` | 100 |
-| 0x100015a0 | 915 | `ProcessMessage` | `?ProcessMessage@WS_SPIN@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001940 | 5 | `f5`: `xor eax,eax; ret 0Ch` | `?f5@WS_SPIN@@UAEKKKK@Z` | 100 |
+| 0x100015a0 | 915 | `ProcessMessage(unsigned char *)` | `?ProcessMessage@WS_SPIN@@UAEJPAE@Z` | 100 |
+| 0x10001940 | 5 | `ProcessMessage(dword,dword,dword)`: `xor eax,eax; ret 0Ch` | `?ProcessMessage@WS_SPIN@@UAEJKKK@Z` | 100 |
 
 Vtables at **0x100060a0** (`WS_SPIN`, 9 slots) and **0x100060c4**
 (`Entity`, 9 slots); both 100. Slot 0 of the derived table is the derived
-deleting destructor. The class overrides `Init`, `Realize`, `f4`, `f5` and
-`ProcessMessage`; `Entity` supplies slot 1 (`mov eax,1`), the folded ret4/ret8
-stubs and the base destructor. Two module translation units (`0x0b/8447` x2):
+deleting destructor. The class overrides `Init`, `Execute`, `Realize` and both
+`ProcessMessage` overloads; `Entity` supplies slot 1 (`mov eax,1`), the folded
+ret4/ret8 stubs and the base destructor. Two module translation units (`0x0b/8447` x2):
 `WS_SPIN.cpp` and the empty `WS_SPIN_TU2.cpp` (same pattern as `FIRE1`).
 
 ## Toolchain, target flags and literal order
@@ -74,9 +74,13 @@ stubs and the base destructor. Two module translation units (`0x0b/8447` x2):
   (`0x38B`) at `0x1000708c`, `"l"`, `"l"`, `"ws_editstring"`, `"l"` (`0x385`)
   at `0x10007090..0x100070a8`, then `"ll"` (`0x38D`) at `0x100070ac`; the
   source uses the case order `0x0D, 0x38B, 0x385, 0x387, 0x38A, 0x38D, 0x38E`.
-- **Folded symbol names** in our PDB are `?Execute@Entity@@UAEKK@Z` for the
-  ret4 stub and `?f4@Entity@@UAEKKK@Z` for the ret8 stub; the catalogue must
-  use those names (the reference has the same folded bodies).
+- **Folded symbol names** in the current report/PDB are
+  `Entity::ProcessMessage(unsigned long)` (`?f2@Entity@@UAEKK@Z`) at
+   `0x10001050`, `Entity::ProcessMessage(dword,dword,dword)`
+  (`?ProcessMessage@Entity@@UAEJKKK@Z`) at `0x10001060`, `Entity::Realize`
+  (`?Realize@Entity@@UAEJKJ@Z`) at `0x10001030`, and `Entity::Init`
+  (`?Init@Entity@@UAEHPAX@Z`) at `0x10001040`; the catalogue uses those
+  names (the reference has the same folded bodies).
 
 ## Contract facts
 
@@ -86,7 +90,8 @@ stubs and the base destructor. Two module translation units (`0x0b/8447` x2):
   `+0xBC` normalised `RECT_F`, `+0xCC` scratch dword, `+0xD4` ready, `+0xD8`/
   `+0xDC` screen width/height from `v29`, `+0xE0` texture (`-1`), `+0xE4`
   screen-space `RECT_F`, `+0xF8` owner id (`-1`), `+0xFC` `m_FC2`
-  (**never assigned** by the module), `+0x100` `m_notifyOwner` VAPI pointer.
+  (**never assigned** by the module; original-engine bug #487),
+  `+0x100` `m_notifyOwner` VAPI pointer.
   The `+0x10..+0x83` prefix uses the canonical entity base fields
   (`m_handle`..`pad_080`, with `m_owner` at `+0x50`); `m_visible` occupies
   `+0x0C` and the local `m_flags` stays at `+0xB8`.

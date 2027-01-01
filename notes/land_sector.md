@@ -1,11 +1,13 @@
 # land_sector (LAND_SECTOR)
 
+Original-engine bugs recorded: #50, #354-#357, #446-#450 (behavior preserved).
+
 ## Result (refined pass)
 
-- reccmp (`--nolib`): **Accuracy 98.55%**, **Progress 98.55%**,
+- reccmp (`--nolib`): **Accuracy 98.535183%**, **Progress 98.535183%**,
   **Implemented 100.00% (41 / 41)**, vtables 3 / 3 **100%**
-  (`Entity`, `LAND_SECTOR_IDF`, `LAND_SECTOR`).
-- `datacmp --all --verbose`: **14 variables, 0 issues**.
+  (`Entity`, `IDF`, `LAND_SECTOR`).
+- `datacmp --all --verbose`: **29 variables, 0 issues**.
 - `verexp`: empty. `annotations_lint.py`: clean (exit 0).
 - `ref_inventory.py --target land_sector --check-catalogue
   reccmp/annotations/land_sector.cpp`: pass (exit 0); all 40 module bodies
@@ -21,9 +23,9 @@
 - Sections: accepted/analysis `.text` `0xc25a` vs reference `.text`
   `0xc2ba` (the clean Execute/ProcessMessage/Realize source still omits the
   reference-only dead locals, self-copy and dead rotation reassignments);
-  accepted and analysis `.text` are identical. `.rdata` accepted `0x1234`
-  vs reference `0x1524`; analysis `.rdata` `0x1254` (+0x20 debug directory).
-  `.data` virtual size `0x2e18` vs reference `0x2938`; raw size is `0x2000`
+  accepted and analysis `.text` are identical. `.rdata` accepted `0x1524`
+  (equal reference); analysis `.rdata` `0x1544` (+0x20 debug directory).
+  `.data` virtual size `0x2838` vs reference `0x2938`; raw size is `0x2000`
   on both sides. The string definitions are direct literals, so the compiler
   literal pool is laid out in `.data` ahead of the declared non-string block
   and the declared data symbols are shifted relative to the reference
@@ -38,23 +40,24 @@
 - `sd1_source/land_sector/LAND_SECTOR.h`: object layouts, API/service/model
   interfaces, inline `LAND_SECTOR` constructor; `CVECTOR` for model/effect
   vector fields.
-- `a_path.cpp`: `LAND_SECTOR_PATH` INI/path helper and `FindMarker`.
-- `b_idf.cpp`: `LAND_SECTOR_IDF` constructor/destructor/index/record/field
+- `a_path.cpp`: `LOCALIZED_PATH` INI/path helper and `FindMarker`.
+- `b_idf.cpp`: `IDF` constructor/destructor/index/record/field
   reader.
 - `c_entity.cpp`: `CreateEntity`, destructor, `Init`, `Execute`, `Realize`,
-  `f4`, `f5`, `ProcessMessage`; `CalcDistance` and `SetVector` are the inlined
+  `f2`, `ProcessMessage`; `CalcDistance` and `SetVector` are the inlined
   helpers used by `Realize`'s zombie scan and model/effect vector assignment.
 - `d_loaders.cpp`: `Check_dlg`, `Check_exit`, `setfantom`, `setzombie`,
   `LoadLocation`, `loadpoint`, `LoadLocatinFile`, `LoadLocSound`,
   `CheckModelType`, `LoadGoodsWeight`, `CalculateVirtualWeight`.
 - `d_strings.cpp`: module `.data` string/global block in reference order;
   `e_ehnames.cpp`: EH type/name strings; `z_state.cpp`: BSS/static state.
-- `reccmp/annotations/land_sector.cpp`: regenerated catalogue (module
-  functions, library markers, data globals, vtables). The earlier removed
-  string globals (`aNull`, `g_s12`, `g_s13`, `g_s14`) plus 185 of the 186
-  `d_strings.cpp`/`e_ehnames.cpp` definitions are represented by 190 `STRING`
-  markers at their reference addresses; `g_strZombi` remains `GLOBAL` and
-  `__alloca_probe` uses our PDB name `__chkstk`.
+- `reccmp/annotations/land_sector.cpp`: current catalogue has **41 FUNCTION,
+  156 LIBRARY, 29 GLOBAL, 175 STRING, 3 VTABLE** markers. The earlier removed
+  string globals (`aNull`, `g_s12`, `g_s13`, `g_s14`) plus the
+  `d_strings.cpp`/`e_ehnames.cpp` literals are represented by 175 `STRING`
+  markers at their reference addresses; `g_strZombi` and the 15 restored
+  function-name strings remain `GLOBAL`, and `__alloca_probe` uses our PDB
+  name `__chkstk`.
 
 Refinements made during matching:
 
@@ -92,7 +95,7 @@ Refinements made during matching:
 - `setfantom` uses the reference's natural `for` loop, early return on a bad
   outer condition, and `return` when the three-item counter reaches zero;
   it is 100% matched.
-- `LoadLocation` 96.10% (84.16 -> 94.48 -> 96.10%): uses `memset` for the
+- `LoadLocation` 95.44% (current matching 0.954407): uses `memset` for the
   model `m_128[3]` vector and accesses the second model directly through
   `m_51a4` (no temporary pointer local); the render-service calls use the
   shared semantic `SERVICE::GetBounds(dword handle, float *outA, float *outB)`
@@ -113,8 +116,9 @@ Refinements made during matching:
   parameter and `m_owner` use the shared `COMMON_H` `PLAYER` type from the
   canonical reference signature strings (also `CalculateVirtualWeight`).
 - `LoadLocatinFile` / `LoadLocSound` / `loadpoint` / `CheckModelType` /
-  `CalculateVirtualWeight` are 100%; `LoadGoodsWeight` is 98.84% (only the
-  `mov eax, 0x222dc` frame-size immediate; see the frame evidence below).
+  `CalculateVirtualWeight` are 100%; `LoadGoodsWeight` is 96.26% (current
+  matching 0.962617; the `mov eax, 0x222dc` frame-size immediate and the
+  described dead-slot offsets; see the frame evidence below).
 - `Init` is 100%: the `catch (int e)` handler copies the exception value into
   the named local `err` before tracing it. VC6 allocates /Od frame slots per
   block in name-hash order (`hash(err) = 2` precedes `hash(e) = 5`), so the
@@ -122,7 +126,7 @@ Refinements made during matching:
   temporary at `-0x20`, the throw temporary at `-0x24`, and the vtable
   temporary at `-0x2c`; the copy propagates to the `e` home, matching the
   reference instruction-for-instruction.
-- `LAND_SECTOR_PATH::LAND_SECTOR_PATH` is 100% (reference literal backslash
+- `LOCALIZED_PATH::LOCALIZED_PATH` is 100% (reference literal backslash
   `strcat(m_dir, "\\")` form).
 - `ResolveIni` is 100%: the token extraction uses the sibling
   `ExtractIniToken` inline helper (source/out/delim guard, `strlen` length
@@ -130,15 +134,16 @@ Refinements made during matching:
   reference `.text` frame `0xc04`, shared epilogue, register allocation and
   inline `strcat`/`strcpy` forms instruction-for-instruction. Signature is
   `void` and the catalogue symbol stays
-  `?ResolveIni@LAND_SECTOR_PATH@@QAEXPAD@Z`.
-- `Check_dlg` 89.47%: logic/conditions/FPU constants match; reference has one
+  `?ResolveIni@LOCALIZED_PATH@@QAEXPAD@Z`.
+- `Check_dlg` 88.89%: logic/conditions/FPU constants match; reference has one
   extra unaccessed slot (frame `0x28` vs `0x24`) and shares the return
   epilogue (`jmp wait`) while ours duplicates it. See the `Check_dlg`
   residue section below for the REA and compiler-pass evidence.
-- `f5` 86.21%: reference has four extra unaccessed stack slots
-  (frame `0x222dc` vs `0x222cc`); our ctor/dtor/return body is instruction-
-  identical apart from those offsets.
-- `Execute` 93.16%: source aligned to the reference slot/hash layout and
+- Historical `f5` label: the current report's three-argument handler is
+  `ProcessMessage(unsigned long, unsigned long, unsigned long)` at 86.00%
+  (0.860000; formerly described as `f5`, same `0x222dc` vs `0x222cc` frame
+  residue); no separate `f5` function row exists in the current report.
+- `Execute` 92.38% (current matching 0.923795): source aligned to the reference slot/hash layout and
   control-flow shape. `SetVector` is used for both render-node
   position/colour assignments as well as state scale (five inline vector
   triplets, matching the reference temp copies), the scan loop is a `while`
@@ -154,13 +159,13 @@ Refinements made during matching:
   `SetVector(CVECTOR&)` assigns `z,y,x` so the all-ones state scale stores
   match the reference order. `SetNodeVector(CVECTOR&)` keeps `x,y,z` and
   matches all four render-node copies.
-- `ProcessMessage(dword,dword,dword)` 86.21% (82.35 -> 86.21%): adds the
-  reference `LAND_SECTOR_IDF recordReader;` declaration before `return 1;`, so
+- `ProcessMessage(dword,dword,dword)` 86.00% (report matching 0.860000): adds the
+  reference `IDF recordReader;` declaration before `return 1;`, so
   the ctor (`0x10001400`), return-temp store and dtor (`0x100014d0`) match the
   reference instruction-for-instruction; residual is the frame size
   `0x222dc` vs `0x222cc` (four reference-only unaccessed outer slots) and the
   resulting offsets.
-- `ProcessMessage(LPBYTE)` 90.87% (88.53 -> 90.87): the typed payload cursor
+- `ProcessMessage(LPBYTE)` 89.97% (current matching 0.899746): the typed payload cursor
   restores the reference's cursor-store sequence, and `trackApi = 0` /
   case-3005 `playerPtr = m_owner` restore the dead reference statements;
   hash-aligned local names (`keyText`, `fieldEntity`) place `idNode` through
@@ -179,11 +184,11 @@ Refinements made during matching:
 Exact per-function reccmp percentages from the final analysis build:
 
 - 100.00: all functions except those listed below (including `FindMarker`,
-  all `LAND_SECTOR_IDF` methods, all `LAND_SECTOR_PATH` helpers,
+  all `IDF` methods, all `LOCALIZED_PATH` helpers,
   `CreateEntity`, destructor, `f2`, `Realize`, `setfantom`, `loadpoint`,
   `LoadLocatinFile`, `LoadLocSound`, `CheckModelType`,
   `CalculateVirtualWeight`, `_srand`, vtables).
-- 96.26 `LoadGoodsWeight`; 95.44 `LoadLocation`; 93.16 `Execute`; 91.00
+- 96.26 `LoadGoodsWeight`; 95.44 `LoadLocation`; 92.38 `Execute`; 91.00
   `setzombie`; 89.97 `ProcessMessage(LPBYTE)`; 88.89 `Check_dlg`; 86.00
   `ProcessMessage(dword,dword,dword)` (current reccmp report).
 - `Check_exit` is 100% raw and effective.
@@ -268,11 +273,11 @@ tail (`return res = ...;` on both return sites, where `res` hashes to bucket 6
 and restores the `0x28` frame/slot map) does produce the shared epilogue, but
 VC6 emits a dead `mov [res],eax` at the start of the shared tail; the
 reference never accesses `-0x1c`. That store also shifts the forward loop
-branch displacements by 3 bytes, so the measured row was 89.59% versus 89.47%
-and the source was reverted to the reference's direct-return shape. The
-remaining row difference is therefore the forbidden unreferenced frame slot
-plus VC6 `/Ot` exit-block duplication; the clean direct source is kept at
-89.47%.
+branch displacements by 3 bytes, so that probe measured 89.59% versus the
+current 88.89% and the source was reverted to the reference's direct-return
+shape. The remaining row difference is therefore the forbidden unreferenced
+frame slot plus VC6 `/Ot` exit-block duplication; the clean direct source is
+kept at 88.89% (0.888889).
 
 Recheck (2026-12-26, `/Bk` IL and C2 decomp): the direct-return IL has two
 `ret.i32` sites followed by `goto` to one exit label; under `/Ot`,
@@ -283,7 +288,8 @@ unlike the reference. An inlined helper wrapping the loop produces a single
 shared epilogue but moves the locals after catch `e` (`e -0x14`) and changes
 the frame order; local copy/pointer/const forms and a plain unreferenced local
 confirm that no clean source form produces the reference shared epilogue
-without the forbidden dead slot. The clean direct source remains at 89.47%.
+without the forbidden dead slot. The clean direct source remains at 88.89%
+(current matching 0.888889).
 
 ### `LoadLocation` (0x10003ff0) residue evidence
 
@@ -294,7 +300,7 @@ initialisation, primary model and alpha-blender setup, `GetBounds` calls,
 coordinator/make-light branch, fire scan loop, secondary-model branch and the
 final `0x11CA` message, with both catch funclets. The body matches
 instruction-for-instruction except stack-frame displacements and the frame
-allocation immediate. reccmp: 12/308 differences, `296/308 = 96.10%`.
+allocation immediate. Current reccmp row: 95.44% (matching 0.954407).
 
 Reference frame `0x40` (slots `-0x10..-0x4c`) vs ours `0x34`
 (`-0x10..-0x40`). Reference accessed slots: `fireId` `-0x14`,
@@ -334,7 +340,7 @@ spill. A probe with three uninitialized unreferenced outer-scope locals at
 those hash-bucket positions (`b8`, `b8`, `b9`) reproduces the exact reference
 frame `0x40` and all offsets, confirming three original source declarations
 were unused. Adding them would violate the AGENTS rule against unused/dummy
-locals just to shift frame allocation, so the clean source stops at 96.10%
+locals just to shift frame allocation, so the clean source stops at the current 95.44% (0.954407)
 with complete functional identity.
 
 Naming recheck: `LoadLocation` is the canonical reference string
@@ -347,12 +353,12 @@ signature strings; no other local is named by reference strings.
 
 REA IDA/Ghidra (`ref/rea/*/land_sector/asm/10005290.asm` and
 `pseudocode/functions/10005290.c`) confirm the complete reference body: both
-`memset` clears, `LAND_SECTOR_IDF idf`, the failed-`Open` destructor return,
+`memset` clears, `IDF idf`, the failed-`Open` destructor return,
 the record loop (`name` check and `type`/`weight` `sscanf` into
 `m_types`/`m_weights`), `Close`, the destructor, and both catch funclets. The
 body matches instruction-for-instruction; the only reccmp diff is the frame
 allocation immediate `mov eax, 0x222dc` (reference) versus `0x222d4` (ours),
-85/86 instructions = 98.84%.
+current row 96.26% (matching 0.962617).
 
 Frame map (PDB and reference disassembly): our `idf` at `-0x222d0`,
 `recordIndex` `-0x222d4`, `nameValue` `-0x222d8`, catch `e` `-0x222dc`,
@@ -386,7 +392,7 @@ emits stores, so the original declarations were truly uninitialized.
 Thus the two reference slots are extra dead local declarations in the
 original source. Adding them would violate the AGENTS rule against
 unused/dummy locals just to shift frame allocation; the clean source remains
-at 98.84% with complete functional identity.
+at the current 96.26% (0.962617) with complete functional identity.
 
 Naming recheck: `LoadGoodsWeight` is the canonical reference string
 (`"void LAND_SECTOR::LoadGoodsWeight()"`); it has no parameters and no
@@ -409,7 +415,7 @@ REA IDA/Ghidra (`ref/rea/*/land_sector/asm/10003950.asm` and
 scan (cases 2, 3/9/10, 5/6/7, 11/12), the second-index loop, and both catch
 funclets. Every reccmp diff hunk is a stack-frame displacement or the
 jump-table block whose relative addresses follow from it; no statement,
-branch, handler, event or field store is missing. reccmp: 91.22% with frame
+branch, handler, event or field store is missing. reccmp: 91.00% (0.909971) with frame
 `0x94` (reference) versus `0x8c` (ours).
 
 Reference frame map (capstone scan of the whole body and funclets): `-0x14`
@@ -449,7 +455,8 @@ binary. Adding dead locals to shift the frame would violate the AGENTS rule
 against dummy variables; moving the role names after the array without the
 two dead slots would instead shift `modelName` and all array accesses off
 the reference offsets, lowering the match, so the clean source keeps its
-current bucket order and stops at 91.22% with complete functional identity.
+current bucket order and stops at the current 91.00% (0.909971) with complete
+functional identity (the earlier 91.22% figure was superseded).
 
 Naming recheck: the canonical reference string (`0x1000e284`) is
 `"int LAND_SECTOR::setzombie(long entity_id1,PLAYER* pl_ptr)"` and
@@ -459,8 +466,8 @@ was replaced by the shared `COMMON_H` `PLAYER` type (`m_profile.m_isPlayer`
 +0x4F8, `m_ship.m_goods` +0x560, `m_profile.m_title` +0x178) and the
 catalogue symbols updated to `?setzombie@LAND_SECTOR@@QAEHJPAVPLAYER@@@Z` and
 `?CalculateVirtualWeight@LAND_SECTOR@@QAEJPAVPLAYER@@@Z`; generated code and
-the target totals are captured in the result header above (Accuracy 98.76%,
-Progress 98.76%, 41/41 implemented, `CalculateVirtualWeight` 100.00%). No
+the target totals are captured in the result header above (Accuracy 98.535183%,
+Progress 98.535183%, 41/41 implemented, `CalculateVirtualWeight` 100.00%). No
 reference string names the locals, so the semantic names `modelName`,
 `locationIndex`, `secondIndex`, `entityClass`, `entityId` and `spawnFlag`
 remain.
@@ -473,7 +480,7 @@ early guards, zombie scan/rotation/selection, `Check_dlg`/`Check_exit` popup
 and location lookup, effect creation with five `SetVector` copies, and the
 sound timer branches, plus both catch funclets. The clean source keeps every
 statement, branch, call and field store; current reccmp reports `0.931571`
-(93.16%) with only codegen/layout residue:
+(92.38%, matching 0.923795) with only codegen/layout residue:
 
 - Frame `0xa0` (reference) versus `0x8c` (ours). C1XX emits locals in
   `(scope, ident_key(name) & 0xf)` order (`c1xx/declarations/hash_scope_emit_il.c`
@@ -539,7 +546,7 @@ described above.
     catalogue comment documents the `0x10003fd0` table gap. All rows are
     explained:
     1. `0x10001443..0x100014d0`: `0x90` alignment padding before the marked
-       `LAND_SECTOR_IDF` scalar deleting destructor `0x10001450`.
+       `IDF` scalar deleting destructor `0x10001450`.
     2. `0x10001af8..0x10001b20`: `0x90` padding + alignment before the
        marked `LAND_SECTOR` scalar deleting destructor `0x10001b00`.
     3. `0x10003fd0..0x100044b0` (documented in the catalogue comment at
@@ -606,7 +613,7 @@ described above.
   `LAND_SECTOR::ProcessMessage(unsigned char *)` 0.899746 -> 0.892698 (the
   reference loads it once into `esi` for both the `m_entityTypeName` store and the
   return, while the literal form emits two immediate stores). `datacmp` finds
-  the 14 remaining declared variables (by name) with 0 issues; raw `.data`
+  the 29 remaining declared variables (by name) with 0 issues; raw `.data`
   layout/symbol addresses are shifted by the literal pool.
 - The remaining live difference is codegen tie-breaks (stack-slot order,
   register allocation, x87 spill temporaries, return-tail merging, and
@@ -638,7 +645,7 @@ give our frame `fieldEntity -0x223ec`, `keyText -0x223f0`, `idNode -0x223f4`,
 `shipRec -0x2241c`, `e -0x22420`. This aligns `idNode` through `shipRec`
 with the reference slots (messageCursor 7 references, playerPtr 3, msgHeader
 prologue stores, idNode/modelItem 2 each, popupInterface/shipRec 1 each),
-raising the row from 88.53% to 90.87%. The three sacrificed locals
+raising the row from 88.53% to the current 89.97%. The three sacrificed locals
 (`fieldEntity`, `keyText`, `musicString`) now sit on the reference dead-slot
 addresses and still miss their reference roles at `-0x22424`, `-0x22420`
 and `-0x22428` (4 store instructions), while catch `e` and every
@@ -652,8 +659,8 @@ and `0x10002de0` (case 3000) before the body copies and is never read again.
 The reference `mov reg,[slot]; mov [slot],reg` self-copy at `-0x223f0` is
 unique across all 20,669 IDA dumps in `ref/rea/ida/*/asm/`. Reproducing
 these slots needs unreferenced locals and a self-assignment, which the AGENTS
-dummy-variable rule forbids; the clean source keeps 90.87% with complete
-functional identity. The remaining non-offset diffs are register tie-breaks
+dummy-variable rule forbids; the clean source keeps 89.97% (0.899746) with
+complete functional identity. The remaining non-offset diffs are register tie-breaks
 (case-3005 `m_owner` load `edx` vs `eax`; case-9211 vtable-pointer registers
 in the three interface calls) and branch displacements caused by the omitted
 dead instructions.
@@ -665,7 +672,7 @@ Naming recheck: the reference LPBYTE handler's EH name string
 the LPBYTE parameter or its locals. The PDB/report name
 `ProcessMessage(unsigned char *)` is canonical, `pData` is the semantic
 LPBYTE parameter name, and no reference string names the local roles.
-The renamed locals stay semantic: `keyText` is the `LAND_SECTOR_PATH::GetKey`
+The renamed locals stay semantic: `keyText` is the `LOCALIZED_PATH::GetKey`
 string sent to the popup, and `fieldEntity` is the selected target
 `GAME_ENTITY_VIEW` whose `m_owner` is sent to the UI.
 
@@ -673,12 +680,12 @@ string sent to the popup, and `fieldEntity` is the selected target
 
 REA IDA/Ghidra (`ref/rea/*/land_sector/asm/10002770.asm` and
 `pseudocode/functions/10002770.c`) confirm the complete reference body: the
-`LAND_SECTOR_IDF` constructor (`0x10001400`), the `return 1;` return-temp
+`IDF` constructor (`0x10001400`), the `return 1;` return-temp
 store, the destructor (`0x100014d0`), and both catch funclets (trace with
 `g_funcProcDword` at `0x1000e15c`, then `throw 0` / rethrow). The rebuilt
 source body is instruction-identical apart from the frame offsets below.
 
-Residual reccmp 86.21% (25/29 instructions) is the reference frame `0x222dc`
+Residual reccmp 86.00% (0.860000; 25/29 instructions in the earlier listing) is the reference frame `0x222dc`
 vs ours `0x222cc`: the reference keeps four extra 4-byte slots (0x10 bytes)
 that no body or funclet instruction reads or writes. The split is one slot
 above the object at `-0x14` and three slots below it at `-0x222d8`,
@@ -699,7 +706,7 @@ outer-scope local plus 12 bytes of try-scope unused locals ordered after
 keeps stores to referenced locals in this EH function, so these slots cannot
 come from optimized-away computations. Adding unused locals solely to reproduce
 the frame would violate the AGENTS dummy-variable rule, so the clean source
-stays at 86.21% with complete functional identity.
+stays at 86.00% (0.860000) with complete functional identity.
 
 Naming recheck: the reference EH string at `0x1000e15c`
 (`"long LAND_SECTOR::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"`)
@@ -729,6 +736,16 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   `const char[]` `GLOBAL` arrays (reference `.rdata` placement); `g_strZombi`
   stays `GLOBAL` for its two-use `esi` address reuse. `datacmp` 29 variables /
   0 issues; rows and `.text 0xc25a` parity unchanged.
+- `d_strings.cpp:4-8` / `LAND_SECTOR_strings.h:5-9` keep the five reference
+  data globals `g_unusedConst64A`/`g_unusedConst64B`/`g_unusedConst64C`
+  (`0x40`), `g_unusedConst1` (`1`) and `g_unusedConst13` (`13`), catalogued as
+  `GLOBAL` at `0x1001008c/90/94/e0/f0`. Their values match the reference
+  `.data` bytes (`40 00 00 00` x3, `01 00 00 00`, `0d 00 00 00`), but neither
+  module source nor any `ref/rea/ida/land_sector/asm/*.asm` body reads them
+  (the only nearby data reference is `g_iniKeyDelim` at `0x1001006c`). They
+  are preserved unchanged as the reference data-shape slots (review B12-m01,
+  accepted rule-6 original-shape exception; renaming is a source/annotation
+  change outside R015) and `datacmp` remains 29 variables / 0 issues.
 
 ## Batch G message cursor / codegen cleanup (2026-12-30)
 
@@ -769,7 +786,7 @@ Reccmp --nolib: Accuracy **98.54%**, Progress **98.54%**, Implemented **41/41**;
   - `LAND_SECTOR.h:112`/`c_entity.cpp:109` `LAND_SECTOR::f2` virtual slot identity (§8.1).
   - `LAND_SECTOR.h:128`/`d_loaders.cpp:720` `CalculateVirtualWeight(PLAYER *p)` real reference parameter name from `g_funcCalcVirtualWeight`.
 - New constants: none.
-- Original-engine bug references: none new.
+- Original-engine bug references: existing #50/#354-#357 and review entries #446-#450 preserved; no new original-engine bug identified by this style-only batch.
 - GOG patches: none.
 - Cross-module checks: `LAND_SECTOR.h` changed (parameter names only, no layout/ABI change) and is included externally only by `zombi/d_ai.cpp`; no module includes `ZOMBI.h`; land_sector and zombi rebuilt and remeasured.
 - Mandatory checks:

@@ -18,7 +18,7 @@ counts), and the PE audit is clean in the module range.
 | `.data` | ref/accepted/analysis `0xd20` (same size; module literal block matches) |
 | `.reloc` | ref `0x5c0`, ours `0x5c0` |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472, `CL` 12.00.8168, `LINK` 6.00.8447) + RTM `VC98\LIB`, `/ML /GX-`; 2 TUs (`0x0b/8447` x2); target flag `/Ow`; Rich `COMPILER-MATCH` (all 7 entries and counts identical) |
-| analysis parity | `.text` `0x52d2` bytes on both sides (`build_debug_vc6.py`) |
+| analysis parity | `.text` `0x52e2` bytes on both sides (`build_debug_vc6.py`) |
 | structure audit | module range `0x10001000..0x1000224f`: no `code`/`unclassified` span and no strong structure-only start; first audit span is CRT `0x10004237`; `structure_only_outside` is only weak CRT `0x10005b78`; `blindspots`: `gap-unexplained` 1 (0 with non-padding bytes), 0 strong |
 
 ## Inventory
@@ -43,38 +43,39 @@ library bodies at `0x10002250`, `0x1000225b`, `0x100022ab`, `0x100022c3`,
 `0x100022e4`, `0x1000230b`, `0x100023c3`, with `0x100022b9` counted as marked
 because it is in the module class).
 
-| ref address | size | body | catalogue symbol | row |
+| ref address | size | body (report row) | catalogue symbol | row |
 |---|---:|---|---|---:|
-| 0x10001000 | 69 | `LIGHTNING_BASE::LIGHTNING_BASE` - vptr, zero quad/104/value, `m_18=1`, `m_handle=-1` | `??0LIGHTNING_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | 5 | Entity folded `ret 4` return-0 group | `?Execute@Entity@@UAEKK@Z` (PDB survivor) | 100 |
-| 0x10001060 | 32 | Entity scalar deleting destructor (stores Entity vtable) | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x10001080 | 5 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001090 | 5 | Entity folded `ret 8` return-0 group | `?f4@Entity@@UAEKKK@Z` (PDB survivor) | 100 |
-| 0x100010a0 | 5 | Entity `f5` (`xor eax,eax; ret 0Ch`) | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x100010b0 | 15 | base `Init`: `m_flags=0x10; return 1` | `?Init@LIGHTNING_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | 5 | base folded `ret 4` return-0 (Realize/ProcessMessage) | `?Realize@LIGHTNING_BASE@@UAEKK@Z` (PDB survivor) | 100 |
-| 0x100010d0 | 68 | base `Set6`: six floats into `+0x140` | `?Set6@LIGHTNING_BASE@@UAEKMMMMMM@Z` | 100 |
-| 0x10001120 | 23 | base `SetValue`: `m_value[index]=value` | `?SetValue@LIGHTNING_BASE@@UAEKKM@Z` | 100 |
-| 0x10001140 | 8 | base `f4`: `mov eax,1; ret 8` | `?f4@LIGHTNING_BASE@@UAEKKK@Z` | 100 |
+| 0x10001000 | 69 | `GAME_ENTITY::GAME_ENTITY` - vptr, zero quad/104/value, `m_18=1`, `m_handle=-1` | `??0GAME_ENTITY@@QAE@XZ` | 100 |
+| 0x10001050 | 5 | `Entity::ProcessMessage(unsigned char *)`, folded `ret 4` return-0 group | `?ProcessMessage@Entity@@UAEJPAE@Z` | 100 |
+| 0x10001060 | 32 | `Entity` scalar deleting destructor (stores Entity vtable) | `??_EGAME_ENTITY@@UAEPAXI@Z` | 100 |
+| 0x10001080 | 5 | `Entity::Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001090 | 5 | `Entity::Realize`, folded `ret 8` return-0 group | `?Realize@Entity@@UAEJKJ@Z` | 100 |
+| 0x100010a0 | 5 | `Entity::ProcessMessage(dword,dword,dword)` (`xor eax,eax; ret 0Ch`) | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x100010b0 | 15 | `GAME_ENTITY::Init`: `m_flags=0x10; return 1` | `?Init@GAME_ENTITY@@UAEHPAX@Z` | 100 |
+| 0x100010c0 | 5 | `GAME_ENTITY::ProcessMessage` (folded `ret 4`, return-0) | `?Execute@GAME_ENTITY@@UAEJK@Z` | 100 |
+| 0x100010d0 | 68 | `GAME_ENTITY::SetAllValues` (`Set6`): six floats into `+0x140` | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` | 100 |
+| 0x10001120 | 23 | `GAME_ENTITY::SetValue`: `m_value[index]=value` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` | 100 |
+| 0x10001140 | 8 | `GAME_ENTITY::Realize`: `mov eax,1; ret 8` | `?Realize@GAME_ENTITY@@UAEJKJ@Z` | 100 |
 | 0x10001150 | 41 | `CreateEntity`: `new 0xC7AC`, base ctor, derived vptr | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
-| 0x10001180 | 30 | derived scalar deleting destructor (calls `~LIGHTNING`, deletes if bit 1) | `??_GLIGHTNING@@UAEPAXI@Z` | 100 |
+| 0x10001180 | 30 | `LIGHTNING` scalar deleting destructor (calls `~LIGHTNING`, deletes if bit 1) | `??_GLIGHTNING@@UAEPAXI@Z` | 100 |
 | 0x100011a0 | 42 | `LIGHTNING::~LIGHTNING`: release `m_handle` through service v39 | `??1LIGHTNING@@UAE@XZ` | 100 |
-| 0x100011d0 | 329 | `LIGHTNING::Init`: two services (context 2/3), two view lookups, `lightning.tf`, quad reset, fields | `?Init@LIGHTNING@@UAEKPAX@Z` | 100 |
-| 0x10001320 | 220 | `LIGHTNING::Execute`: 5-10 s timer, `srand(GetTickCount())`, reset, `GenerateStrike`, activate | `?Execute@LIGHTNING@@UAEKK@Z` | 100 |
+| 0x100011d0 | 329 | `LIGHTNING::Init`: two services (context 2/3), two view lookups, `lightning.tf`, quad reset, fields | `?Init@LIGHTNING@@UAEHPAX@Z` | 100 |
+| 0x10001320 | 220 | `LIGHTNING::Execute`: 5-10 s timer, `srand(GetTickCount())`, reset, `GenerateStrike`, activate | `?Execute@LIGHTNING@@UAEJK@Z` | 100 |
 | 0x10001400 | 598 | `LIGHTNING::Realize`: boss/thunder timer, progress/life, quad handle/position/scale, mesh/state draws | `?Realize@LIGHTNING@@UAEJKJ@Z` | 100 |
 | 0x10001660 | 896 | `LIGHTNING::GenerateStrike`: main bolt chain + 2-5 x 2-5 branch chains through `AddSegment` | `?GenerateStrike@LIGHTNING@@QAEXXZ` | 100 |
-| 0x100019e0 | 1575 | `LIGHTNING::AddSegment`: clamp, 8 vertices / 4 texture triangles, cursors, path point | `?AddSegment@LIGHTNING@@QAEXUVEC3@@0@Z` | 100 |
+| 0x100019e0 | 1575 | `LIGHTNING::AddSegment`: clamp, 8 vertices / 4 texture triangles, cursors, path point | `?AddSegment@LIGHTNING@@QAEXUCVECTOR@@0@Z` | 100 |
 | 0x10002010 | 562 | `LIGHTNING::DrawThunder`: four render states, two 3-vertex flash triangles via v12, restore states | `?DrawThunder@LIGHTNING@@QAEXK@Z` | 100 |
 
-Two translation units: `a_base.cpp` (LIGHTNING_BASE ctor/base methods; Entity
+Two translation units: `a_base.cpp` (GAME_ENTITY ctor/base methods; Entity
 inline stubs) and `b_lightning.cpp` (CreateEntity, destructor, LIGHTNING
-methods and helpers). Folded Entity/base stub names are the PDB survivors
-listed above; `??_GLIGHTNING@@UAEPAXI@Z` and `??_ELIGHTNING@@UAEPAXI@Z` are
-ICF aliases at the same address, as are `??_GEntity` and `??_EEntity`.
+methods and helpers). Folded Entity/GAME_ENTITY stub names are the current
+report/PDB survivors listed above; `??_GLIGHTNING@@UAEPAXI@Z` and
+`??_ELIGHTNING@@UAEPAXI@Z` are ICF aliases at the same address, and the shared
+Entity destructor is `??_EGAME_ENTITY@@UAEPAXI@Z` in the catalogue.
 
 ## Object layout (0xC7AC)
 
-Base prefix (0x158 bytes, the same shape as BALLISTIC_BASE):
+Base prefix (0x158 bytes, the same shape as GAME_ENTITY):
 
 ```
 +0x004 m_id  +0x008 m_8  +0x00C m_flags  +0x010 m_handle0 (ctor -1)
@@ -95,12 +96,12 @@ Derived fields:
 +0x164 dword unused
 +0x168 int   m_pointCount       0..128; path points stored in m_points
 +0x16C int   m_life             starts 5; decremented when progress reaches pointCount
-+0x170 int   m_progress         +2 per nonzero f4 delta; clamps to pointCount
++0x170 int   m_progress         +2 per nonzero Realize delta; clamps to pointCount
 +0x174 int   m_triangleCursor   0..512, +4 per AddSegment
 +0x178 int   m_vertexCursor     0..1024, +8 per AddSegment
 +0x17C byte  m_active           set at end of Realize trigger
 +0x17D byte  m_quadVisible      sprite quad position copied once per bolt
-+0x17E byte  m_thunder          1 after bolt ends; thunder sound path in f4
++0x17E byte  m_thunder          1 after bolt ends; thunder sound path in Realize
 +0x17F byte  pad
 +0x180 CVECTOR m_points[128]         12 B each (0x600)
 +0x780 LIGHTNING_VERTEX m_vertices[1024]    40 B each (0xA000)
@@ -114,7 +115,7 @@ Derived fields:
 ```
 
 `m_points` are written by `AddSegment` at `[count]` (base `+0x180`, 12*count)
-and read by `f4` at `m_points[m_progress + 2]` (reference byte offset
+and read by `LIGHTNING::Realize` at `m_points[m_progress + 2]` (reference byte offset
 `12*(progress + 34)`); both offsets are reproduced. `LIGHTNING_VERTEX` has
 position at `+0x00`, the untouched normal tail `m_normalX/Y/Z` at
 `+0x0C..+0x17`, `u/v` at `+0x18/+0x1C`, colours
@@ -188,7 +189,7 @@ effective `Init` row and raised `Realize` 89.35 -> 91.72 (overall 92.59 ->
    and `negSpreadZ` declared after the x-coordinate computation; this
    reproduces the reference `0x38` frame, the three `-spread` spills
    (`var_34/var_30/var_2C`) and the x/z expression schedule.
-2. **`Init` raw 100.00 effective 100**; `LIGHTNING_BASE::Init` is raw 100.00
+2. **`Init` raw 100.00 effective 100**; `GAME_ENTITY::Init` is raw 100.00
    (no `*` marker after `/Ow`), all other base/Entity/destructor rows exact.
    `LIGHTNING::DrawThunder` is 100.00: the reference writes each vertex's
    colour pair before its coordinate loads, and the method is `void` (the

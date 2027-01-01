@@ -2,15 +2,16 @@
 
 Status: **IN PROGRESS** (2026-12-25). 18 rows (18 module functions; the CRT
 startup `0x10002400` is an explicit `LIBRARY` row excluded by `--nolib`),
-all implemented, Accuracy **97.51%**, Progress **97.51%**; `datacmp`
-0 issues (5 globals, raw compare); both vtables 100; Rich set identical
-including counts (`COMPILER-MATCH`, two module objects like `WS_VMENU`).
+all implemented, Accuracy **97.514620%**, Progress **97.514620%**;
+`datacmp` 0 issues (5 globals, raw compare); both vtables 100; Rich set
+identical including counts (`COMPILER-MATCH`, two module objects like
+`WS_VMENU`).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.51%**, Progress **97.51%**, Implemented 18/18 |
+| `reccmp --nolib` | Accuracy **97.514620%**, Progress **97.514620%**, Implemented 18/18 |
 | `datacmp --all` | 0 issues, 5 variables |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
 | target flags | `/O2` plus `/Ow` (`tools/recon/targets.json` row `WS_BACKGROUND`) |
@@ -22,21 +23,21 @@ including counts (`COMPILER-MATCH`, two module objects like `WS_VMENU`).
 | 0x10001000 | `RECT_F::Offset(dx, dy)` (41 B) | `?Offset@RECT_F@@QAEXMM@Z` | 100 |
 | 0x10001030 | `RECT_F::Floor` (65 B) | `?Floor@RECT_F@@QAEXXZ` | 100 |
 | 0x10001080 | `CreateEntity` (`new 0xA18`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001100 | `ret 4` (folded) | `?LoadState@Entity@@UAEKK@Z` | 100 |
-| 0x10001110 | `ret 8` (folded) | `?CreateState@Entity@@UAEKKK@Z` | 100 |
-| 0x10001120 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001130 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001140 | deleting `Delete` | `?Delete@Entity@@UAEKK@Z` | 100 |
-| 0x10001160 | `Init` (656 B) | `?Init@WS_BACKGROUND@@UAEKPAX@Z` | 100 |
+| 0x10001100 | `Entity::ProcessMessage(unsigned long)`, `ret 4` (folded) | `?f2@Entity@@UAEKK@Z` | 100 |
+| 0x10001110 | `Entity::Realize`, `ret 8` (folded) | `?CreateState@Entity@@UAEKKK@Z` | 100 |
+| 0x10001120 | `Entity::Init`, `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001130 | `Entity::ProcessMessage(dword,dword,dword)`, `ret 0Ch` | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x10001140 | `Entity::scalar deleting destructor` (folded) | `??_GWS_BACKGROUND@@UAEPAXI@Z` | 100 |
+| 0x10001160 | `Init` (656 B) | `?Init@WS_BACKGROUND@@UAEHPAX@Z` | 100 |
 | 0x100013f0 | border pass (233 B) | `?DrawBorders@WS_BACKGROUND@@QAEXXZ` | 100 |
 | 0x100014e0 | panel + text pass (436 B) | `?DrawFrame@WS_BACKGROUND@@QAEXXZ` | 100 |
-| 0x100016a0 | slot 4, flag dispatch (65 B) | `?f4@WS_BACKGROUND@@UAEKKK@Z` | 100 |
-| 0x100016f0 | `ProcessMessage` (547 B) | `?ProcessMessage@WS_BACKGROUND@@UAEKPAE@Z` | 100 |
+| 0x100016a0 | slot 4, flag dispatch (65 B) | `?Realize@WS_BACKGROUND@@UAEJKJ@Z` | 100 |
+| 0x100016f0 | `ProcessMessage` (547 B) | `?ProcessMessage@WS_BACKGROUND@@UAEJPAE@Z` | 100 |
 | 0x10001960 | face expansion (125 B) | `?Faces@WS_BACKGROUND@@QAEXKM@Z` | 100 |
 | 0x100019e0 | quad init (483 B) | `?QuadInit@WS_BACKGROUND@@QAEXXZ` | 100 |
 | 0x10001bf0 | band layout (1120 B) | `?QuadBand@WS_BACKGROUND@@QAEXXZ` | 55.26 |
 | 0x10002070 | quad pass (387 B) | `?DrawQuads@WS_BACKGROUND@@QAEXXZ` | 100 |
-| 0x10002200 | `ret 0Ch` (slot 5) | `?f5@WS_BACKGROUND@@UAEKKKK@Z` | 100 |
+| 0x10002200 | `ProcessMessage(dword,dword,dword)` (slot 5) | `?ProcessMessage@WS_BACKGROUND@@UAEJKKK@Z` | 100 |
 | 0x10002400 | `__DllMainCRTStartup@12` | (CRT, `LIBRARY`, excluded by `--nolib`) | 100 (full report) |
 
 `0x10001944` (28 B) is **not** a function: it is the 22-byte switch index table
@@ -123,7 +124,7 @@ marks `0x10002400` as `// LIBRARY: WS_BACKGROUND 0x10002400 SYMBOL` /
   (`m_altTexture` = `*arg != 0`), 0x398 (`m_enabled`), 0x399 (`m_k`), 0x39A
   (border path). Emission order is 0x398, 0x397, 0x385, 0x386, 0x399, 0x387,
   0x388, 0x389, 0x39A, 0x38A, 0x38C.
-- **`f4` dispatches on three flag bits**: 1 -> border pass, 4 -> panel pass,
+- **`Realize` dispatches on three flag bits**: 1 -> border pass, 4 -> panel pass,
   2 -> quad pass, all only when `m_enabled`.
 
 
@@ -219,11 +220,12 @@ last diff:
   cursor pointer restores the reference head-copy order and `mov edx,eax` base
   copy; the texture/border length tests stay signed `(long)*cursor.words > 0`.
 
-The canonical signature is `?ProcessMessage@WS_BACKGROUND@@UAEKPAE@Z`
+The canonical signature is `?ProcessMessage@WS_BACKGROUND@@UAEJPAE@Z`
 (`unsigned char *`, queued as `WS_BACKGROUND::ProcessMessage(unsigned char *)`);
 the reference has no signature string for this module. `datacmp` remains 0
-issues, and the method left the queue after refresh (`reccmp --nolib`:
-Implemented 19/19, Accuracy 96.63%, Progress 96.63%).
+issues, and the method left the queue after refresh (historical pre-marker
+value at that round: Implemented 19/19, Accuracy 96.63%, Progress 96.63%;
+current report: 18/18, 97.514620%).
 
 ## Audit round (2026-12-13): residues are shape, not missing work
 
@@ -291,6 +293,6 @@ labels and mid-function branch targets. Not a missed method.
 - Cross-module checks: `WS_BACKGROUND.h`/`ws_background_types.h` unchanged; `WS_BACKGROUND.h` included only by WS_BACKGROUND sources; only WS_BACKGROUND rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x5bd2` bytes on both sides.
-  - reccmp --nolib: 18/18 implemented, Accuracy/Progress 97.51% (`0x10002400` is an explicit `LIBRARY` row excluded; `WS_BACKGROUND::QuadBand` 55.26% residue unchanged); canonical JSON regenerated.
+  - reccmp --nolib: 18/18 implemented, Accuracy/Progress 97.514620% (`0x10002400` is an explicit `LIBRARY` row excluded; `WS_BACKGROUND::QuadBand` 55.26% residue unchanged); canonical JSON regenerated.
   - datacmp: 5 variables / 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: pre-existing QuadBand residue unchanged; no open questions.

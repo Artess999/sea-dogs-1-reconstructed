@@ -2,15 +2,20 @@
 
 ## Result
 
-- Toolchain fingerprint: SP3 (`0x0b/8447` on all five module objects), 5 source TUs.
+- Original-engine bugs recorded: #35 (class name stale in bug-log),
+  #36 (erroneous classification pending bug-log fix), #255, #300-#304, #468,
+  #472, #474, #475. Open source/EOL finding: `f_link.cpp` is LF-only
+  (B14-m06).
+
+- Toolchain fingerprint: SP3 (`0x0b/8447`), six source TUs: `a_main.cpp`, `b_path.cpp`, `c_text.cpp`, `d_idf.cpp`, `e_quad.cpp`, `f_link.cpp`.
   Fingerprint verdict remains `LIB-DIFF` (ref-only Rich entry `0xc1c7b`), as in the
   earlier passes.
-- Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
-  CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
-- reccmp (nolib): **Accuracy 99.50% / Progress 99.50%**, Implemented **100.00% (50/50)**.
+- Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 FUNCTION, 20 LIBRARY, 4 VTABLE,
+  12 GLOBAL + 72 STRING data markers).
+- reccmp (nolib): **Accuracy 99.497930% / Progress 99.497930%**, Implemented **100.00% (50/50)**.
 - 46 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
 - `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa482 bytes accepted/analysis` (ref `0xa45c`).
-- datacmp: **83 variables MATCH, 0 issues**.
+- datacmp: **12 variables MATCH, 0 issues** (12 `GLOBAL` variables; 72 `STRING` literals).
 - verexp: empty (exit 0).
 - vtable: 4 vtables found, 100% match.
 - Commit history: first pass `98148e7` (82.00%), second pass `721783b` (86.45%),
@@ -25,11 +30,13 @@
 - `sd1_source/DIALOG_TERMINAL/DIALOG_TERMINAL.h`
 - `sd1_source/DIALOG_TERMINAL/a_main.cpp` - main entity, globals, Layout/Init/ProcessMessage/
   Render/UpdateSlide/Execute/Realize/LoadDialog/SelectLink/ProcessMessage/WrapText, DT_QUAD::Setup.
-- `sd1_source/DIALOG_TERMINAL/b_path.cpp` - FindMarker, DT_PATH helpers.
+- `sd1_source/DIALOG_TERMINAL/b_path.cpp` - FindMarker, LOCALIZED_PATH helpers.
 - `sd1_source/DIALOG_TERMINAL/c_text.cpp` - RECT_F::Offset, DT_TEXT helpers.
-- `sd1_source/DIALOG_TERMINAL/d_idf.cpp` - DT_IDF (all rows 100.00%).
+- `sd1_source/DIALOG_TERMINAL/d_idf.cpp` - IDF (all rows 100.00%).
 - `sd1_source/DIALOG_TERMINAL/e_quad.cpp` - FindTextTag / FindActionTag in a separate TU
   so `/Ob2` does not inline them away from the reference call shape.
+- `sd1_source/DIALOG_TERMINAL/f_link.cpp` - `DT_TEXT::IsLinkOne` in a separate TU so
+  `/Ob2` does not inline it into `SelectRecord` and drop the standalone symbol.
 
 Target flags in `tools/recon/targets.json` (committed with 98148e7):
 `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`.
@@ -72,7 +79,7 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
 - The compiled Layout now matches the reference body instruction-for-instruction
   at 100.00% (256/256 instructions, 1241 bytes); `.text` parity remains
   `0xa482` bytes, datacmp 0 issues, catalogue check clean. Overall module
-  Accuracy/Progress moved 99.10% -> 99.50%.
+  Accuracy/Progress moved 99.10% -> 99.497930%.
 
 ## UpdateSlide pass (2026-12-22)
 
@@ -183,7 +190,7 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
 - Rechecked the signature against the reference tail: `ResolveIni` ends with an
   inlined `strcpy(source, destination)` whose leftover EAX is the `strlen + 1`
   value IDA misread as a returned pointer. The canonical sibling form is
-  `void ResolveIni(char *source)` (`?ResolveIni@DT_PATH@@QAEXPAD@Z`); the
+  `void ResolveIni(char *source)` (`?ResolveIni@LOCALIZED_PATH@@QAEXPAD@Z`); the
   provisional `const char *` signature was replaced. `strcpy` in the tail
   reproduces the reference `not ecx` / `sub edi,ecx` / `mov eax,ecx` copy block.
 - Inlined token extraction with the reference `while (1)` loop shape and
@@ -369,7 +376,7 @@ Tried and reverted (did not improve instruction match):
   line-index with dest 60.96; direct indexing reached 82.48 and the tail-ordering
   variant reached 88.69.
 - `f5`: POINT-only assignments 84.23 / 79.46 vs named x/y locals 85.20.
-- `DT_PATH` ctor uses reference `strcat(m_dir, "\\")` literal form (100%);
+- `LOCALIZED_PATH` ctor uses reference `strcat(m_dir, "\\")` literal form (100%);
   `IsLinkOne` extra local 38.96 vs 55.26.
 - Earlier: GetString do-while 77.36, Realize generated locals 73.63,
   SelectLink local api 79.84.
@@ -465,7 +472,7 @@ Tried and reverted (did not improve instruction match):
   All 104 instructions, registers, branches, stack slots, calls and constants
   match; raw matching 95.19 -> 100.00%.
 - The function is closed (no remaining raw difference); the other listed
-  closures (`UpdateSlide`, `IsLinkOne`, `GetLink`, `DT_PATH::DT_PATH`) are
+  closures (`UpdateSlide`, `IsLinkOne`, `GetLink`, `LOCALIZED_PATH::LOCALIZED_PATH`) are
   reflected in the current report below.
 
 ## Data / catalogue notes
@@ -489,12 +496,14 @@ Tried and reverted (did not improve instruction match):
   LoadFile/SelectRecord `PAD`, LoadDialog `HHPAD`; `UpdateSlide` takes signed `int` (H),
   `SelectLink` returns `int` (`QAEHHH@Z`).
 - Entity folded slots use our PDB names:
-  `0x100011d0 ?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z`,
+  `0x100011c0 ?ProcessMessage@Entity@@UAEJKKK@Z` and
+  `0x100011d0 ?ProcessMessage@Entity@@UAEJPAE@Z`,
   `0x100011e0 ?CreateState@Entity@@UAEKKK@Z`,
   `0x100011f0 ??_GEntity@@UAEPAXI@Z`,
   `0x10001210 ??_EDIALOG_TERMINAL@@UAEPAXI@Z`.
-- All module `.data`/`.rdata`/BSS globals are annotated (84 variables all MATCH),
-  including duplicate dead reference literals for `.rdata` parity.
+- All module `.data`/`.rdata`/BSS globals are annotated: 12 `GLOBAL` variables
+  match `datacmp` and 72 `STRING` literals cover the string data (including the
+  duplicate dead reference literals for `.rdata` parity).
 - Non-code material after f5 (0x100036c1..0x100039a0): 3 bytes `8d 49 00`
   padding at `0x100036c1..0x100036c4`; 6-dword jump table `jpt_1000334E`
   `0x100036c4..0x100036dc` (dispatch `0x10003348`/`0x1000334e`); 28-byte
@@ -525,17 +534,17 @@ Tried and reverted (did not improve instruction match):
 |---|---|---:|---|
 | 0x10002130 | DIALOG_TERMINAL::ProcessMessage(LPBYTE) | 95.05% | case-7 C2 scheduler tie-break: reference emits `mov ebx,[edx]` then `add edx,4` late; ours emits `add edx,4` early and loads `[edx-4]` late (sched_break_dep_by_displacement), shifting one lea and xor/and slot; jump/table offsets +1 |
 | 0x10002580 | DIALOG_TERMINAL::Render | 98.48% | 7 instructions: first draw-loop argument-copy temps use `ecx` instead of `eax` and `lea ecx,[quad]` lands after the copies; `overflow` emits `fild [content]; fisub [diff]` instead of `fild [diff]; fisubr [content]` (C2 operand-lowering/register-allocation tie; instruction multiset, branches, calls, constants and all 0x110 frame offsets match) |
-| 0x100043d0 | DT_PATH::ResolveIni | 93.19% | C2 register/scheduling tie: prologue source/marker loads before `rep stosd` (vs ECX load + `mov ebp,ecx` after clear), import-target hoist into EBX (vs direct call + EBX first strcat length) |
-| 0x10004580 | DT_PATH::ResolveAt | 88.18% | C2 slot/register tie: branch-assigned `segmentResume` store vs common store, loop-top reload uses ESI from `[esp+0x10]` instead of `[esp+0x14]`, omitted redundant `keyCursor` null test, token `length` guard EAX vs EDX, and `GetPrivateProfileStringA` argument-setup register order; statements/calls/branches/data match |
+| 0x100043d0 | LOCALIZED_PATH::ResolveIni | 93.19% | C2 register/scheduling tie: prologue source/marker loads before `rep stosd` (vs ECX load + `mov ebp,ecx` after clear), import-target hoist into EBX (vs direct call + EBX first strcat length) |
+| 0x10004580 | LOCALIZED_PATH::ResolveAt | 88.18% | C2 slot/register tie: branch-assigned `segmentResume` store vs common store, loop-top reload uses ESI from `[esp+0x10]` instead of `[esp+0x14]`, omitted redundant `keyCursor` null test, token `length` guard EAX vs EDX, and `GetPrivateProfileStringA` argument-setup register order; statements/calls/branches/data match |
 
 ## Missing CRT code closure restored (2026-12-18)
 
 The reference's discarded closure member(s) `_strncmp` (`strncmp.obj`) were missing from our
 `.text`. `tools/recon/targets.json` now passes the corresponding
 `/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
-changing module code. `.text` is now `0xa3e2` accepted/analysis vs ref
-`0xa45c`; the missing-member scan reports no reference code member absent from
-ours; imports are unchanged.
+changing module code. Current accepted/analysis `.text` is `0xa482` vs ref
+`0xa45c` (the earlier `0xa3e2` figure is superseded); the missing-member scan
+reports no reference code member absent from ours; imports are unchanged.
 
 ## Batch I magic-number cleanup (I1-I6)
 
@@ -567,10 +576,10 @@ ours; imports are unchanged.
 | 8 magic/capacity | 2 | 2 | fixed 2 | `DIALOG_TERMINAL.h:28-29` `DIALOG_TERMINAL_EMPTY_STRINGS_CAPACITY 16`, `DIALOG_TERMINAL_INI_DEFAULT_VALUE_CAPACITY 28`; `a_main.cpp:21`, `b_path.cpp:8` |
 
 - Retained exceptions: none.
-- Original-engine bug references: none new; GOG patches: none.
+- Original-engine bug references: existing #35/#36/#255/#300-#304 and review entries #468/#472/#474/#475 preserved; no new original-engine bug identified by this style-only batch. Open bug-log follow-up (B14-m05): #35/#36 still carry the old `DT_PATH` class name and the erroneous `ResolveAt` success-return classification; fix belongs to the bug-log owner. GOG patches: none.
 - Cross-module checks: `DIALOG_TERMINAL.h` included only by DIALOG_TERMINAL sources; only DIALOG_TERMINAL rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0xa482` bytes on both sides.
-  - reccmp --nolib: 50/50 implemented, Accuracy/Progress 99.50% (equal baseline; pre-existing ProcessMessage 95.05%, Render 98.48%, ResolveIni 93.19%, ResolveAt 88.18% residues/diffs unchanged).
-  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+  - reccmp --nolib: 50/50 implemented, Accuracy/Progress 99.497930% (equal baseline; pre-existing ProcessMessage 95.05%, Render 98.48%, ResolveIni 93.19%, ResolveAt 88.18% residues/diffs unchanged).
+  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL: C/C++ CRLF except `f_link.cpp` (LF-only, open finding B14-m06), docs/notes LF.
 - Open questions/residues: pre-existing four residues unchanged; no open questions.

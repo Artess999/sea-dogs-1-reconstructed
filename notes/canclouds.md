@@ -1,6 +1,7 @@
 # CANCLOUDS — smoke cloud record
 
 Status: **IN PROGRESS** (2026-12-26). First pass done: 10/10 module bodies
+(Accuracy **98.790036%**, Progress **98.790036%**)
 implemented and matched, `datacmp` 0 issues, `verexp` empty, both vtables 100,
 PE audit clean. `ProcessMessage` is closed at 100.00; one row is open
 (`Execute` 87.90), a compiler codegen tie-break (register allocation, stack-slot
@@ -10,13 +11,13 @@ order and instruction order), with no statement missing.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.79%**, Progress **98.79%**, Implemented 10/10 |
+| `reccmp --nolib` | Accuracy **98.790036%**, Progress **98.790036%**, Implemented 10/10 |
 | `datacmp --all` | 3 variables, 0 issues (`s_rand_scale`, `g_texture`, `g_eventData`) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
 | `.text` | ref `0x4872`, ours `0x4862` (16 bytes short) |
 | `.rdata` | accepted `0x8bf` on both sides; analysis `0x8df` (debug directory) |
-| `.data` | ref `0xd40`, ours `0xd20` |
+| `.data` | `0xd40` on both sides |
 | `.reloc` | `0x5a6` on both sides |
 | toolchain | VS6 **SP3** (`0x0b/8447` module object, **one** TU) + RTM `VC98\LIB`, `/ML`; target flag `/Ow`; Rich identical including counts, `COMPILER-MATCH` |
 
@@ -30,20 +31,21 @@ code is the prefix `0x10001000..0x100017d6`; `0x100017e0` is `??2`
 | ref address | body | our symbol | row |
 |---|---|---|---|
 | 0x10001000 | `CreateEntity` (27 B) | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
-| 0x10001020 | `ret 0C`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001030 | shared Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x10001050 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001060 | folded `ret 4`, returns 0 group | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` (survivor) | 100 |
-| 0x10001070 | folded `ret 8`, returns 0 group | `?f4@Entity@@UAEKKK@Z` (survivor) | 100 |
-| 0x10001080 | `Init(api)` (247 B) | `?Init@CANCLOUDS@@UAEKPAX@Z` | 100 |
-| 0x10001180 | `f4(a,b)` — draw pass (312 B) | `?f4@CANCLOUDS@@UAEKKK@Z` | 100 |
-| 0x100012c0 | `ProcessMessage` (235 B) | `?ProcessMessage@CANCLOUDS@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100013b0 | `Execute(delta)` - spawn/update (1063 B) | `?Execute@CANCLOUDS@@UAEKK@Z` | 87.90 |
+| 0x10001020 | `Entity::ProcessMessage(dword,dword,dword)`, `ret 0C`, returns 0 | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x10001030 | shared `Entity` scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x10001050 | `Entity::Init`, `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001060 | `Entity::ProcessMessage(unsigned char *)`, folded `ret 4`, returns 0 | `?ProcessMessage@Entity@@UAEJPAE@Z` | 100 |
+| 0x10001070 | `Entity::Realize`, folded `ret 8`, returns 0 | `?Realize@Entity@@UAEJKJ@Z` | 100 |
+| 0x10001080 | `Init(api)` (247 B) | `?Init@CANCLOUDS@@UAEHPAX@Z` | 100 |
+| 0x10001180 | `Realize` (draw pass, 312 B) | `?Realize@CANCLOUDS@@UAEJKJ@Z` | 100 |
+| 0x100012c0 | `ProcessMessage(unsigned char *)` (235 B) | `?ProcessMessage@CANCLOUDS@@UAEJPAE@Z` | 100 |
+| 0x100013b0 | `Execute(delta)` - spawn/update (1063 B) | `?Execute@CANCLOUDS@@UAEJK@Z` | 87.90 |
 
 `CreateEntity` is `new CANCLOUDS` (size `0x47C`); the base vtable at
 `0x100060C0` shares the Entity destructor and the three stubs. The derived
-`Realize`/`f4`/`ProcessMessage` are out-of-line; the base `ProcessMessage` and
-`Realize` stubs fold into the shared `ret 4` body.
+`Realize`/`ProcessMessage(unsigned char *)` are out-of-line; the base
+`Entity::ProcessMessage(unsigned char *)` and `Entity::Realize` stubs fold into
+the shared `ret 4`/`ret 8` bodies.
 
 ## Object layout (0x47C)
 
@@ -90,8 +92,8 @@ The event is **5 arguments** here: `VAPI_SEND_COMMAND_OF(m_api)(m_api, 0x0C, 0, 
 - `0x10007030` `long g_texture = -1`; `0x10007034` and `0x10007040` two
   `"coordinator"` literals, `0x1000704C` `"smoke.tf"`.
 - `0x100077E4` zero-initialized `dword g_eventData` passed to the release
-  event. Our build places it at `0x100077D0` (`.data` `0xd20` vs `0xd40`),
-  but the GLOBAL annotation pairs it by name and `datacmp` reports MATCH.
+  event; the current accepted/analysis `.data` is `0xd40` like the reference
+  and the `GLOBAL` marker at `0x100077e4` matches in `datacmp`.
 
 ## Behaviour
 
@@ -100,7 +102,7 @@ The event is **5 arguments** here: `VAPI_SEND_COMMAND_OF(m_api)(m_api, 0x0C, 0, 
   id is non-negative; sets `m_0C = 1`, the lifetime budget `100`, zeros the
   offsets, sets the default direction `(1, 0, 0)`, loads `"smoke.tf"` once
   into `g_texture` and clears the flags of all 20 particles.
-- `f4`: sets render states `1B/1, 13/5, 14/2, 0E/0, 07/1, 1A/0, 0F/0`; for
+- `Realize`: sets render states `1B/1, 13/5, 14/2, 0E/0, 07/1, 1A/0, 0F/0`; for
   each active particle (reverse order) computes
   `frame = (long)((1 - ratio) * 15)` and draws it at
   `(pos + m_8C/m_90/m_94)` with `scale`, `g_texture`, weight `1.0f`, 4, 4,
@@ -198,4 +200,5 @@ Reccmp --nolib: Accuracy **98.79%**, Progress **98.79%**, Implemented **10/10**;
 ## P5 named constants
 
 - Touched files: `CANCLOUDS.cpp`.
-- Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+- Replaced fixed-array capacities with named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+- Review B18-m03 notes that the two reverse loops in `CANCLOUDS.cpp:61,173` still use literal `19` (`CANCLOUDS_PARTICLE_COUNT 20` exists); that source-style follow-up is pending outside these notes.

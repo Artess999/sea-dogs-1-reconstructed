@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-18). First pass done: **42 / 42** module
 bodies implemented and matched (`Implemented == function_count`), `datacmp`
-**14 variables / 0 issues**, `verexp` empty, all **5 vtables 100%**, and the PE
+**2 variables / 0 issues**, `verexp` empty, all **5 vtables 100%**, and the PE
 missed-method audit is clean in the module code range. **37 / 42** function rows
 are raw exact (100.00%) including all Entity/base/IDF/ctor/dtor/export bodies;
 5 rows remain compiler codegen/layout residues (source-shape/FPU/register and
@@ -16,16 +16,16 @@ now **99.06%**.
 |---|---|
 | `reccmp --nolib` | Accuracy **99.06%**, Progress **99.06%**, Implemented **100.00% (42 / 42)** |
 | exact rows | **37 / 42** raw 100%; **5 / 5** vtables at 100.00%; 5 open rows listed below |
-| `reccmp-datacmp --all --verbose` | **14 variables, 0 issues**: `g_months[12]`, `g_month_jan..dec`, `g_deadOne`; 96 `STRING` markers cover the module literal block |
+| `reccmp-datacmp --all --verbose` | **2 variables, 0 issues**: `g_months[12]` (`0x1000d030`), `g_deadOne` (`0x1000d0cc`); 108 `STRING` markers cover the module literal block |
 | `reccmp-verexp` | empty (exit 0) |
-| `reccmp-vtable` | **5 tables, 100%**: `ZOMBI_BASE` `0x1000c0c0`, `Entity` `0x1000c0ec`, `ZOMBI_IDF` `0x1000c110`, `ZOMBI` `0x1000c120`, `ZOMBI_CORE` `0x1000c14c` |
+| `reccmp-vtable` | **5 tables, 100%**: `GAME_ENTITY` `0x1000c0c0`, `Entity` `0x1000c0ec`, `IDF` `0x1000c110`, `ZOMBI` `0x1000c120`, `ZOMBI_CORE` `0x1000c14c` |
 | `.text` | ref virtual **`0xaadc`**, accepted/analysis **`0xaa48`**; analysis parity `.text 0xaa48` on both sides |
 | `.rdata` | ref **`0xb0e`**, accepted **`0xb0e`** (analysis **`0xb1e`** with debug directory); module vtables at the reference addresses/order and 100% by symbol; the compiler literal constant pool at `0x1000c178..0x1000c240` differs in emission order/placement (see Residues / open review items) |
-| `.data` | ref **`0x25b8`**, accepted/analysis **`0x2598`**; module initialized block **`0x1000d030..0x1000d477` (`0x448` bytes) is byte-identical to ref**, including month pointer table/names, dead `int = 1` at `0x1000d0cc`, all 96 code literals in reference order and the 12 `"%s"` fscanf literals; remaining `0x20` delta is CRT closure |
-| `.reloc` | ref **`0xac6`**, accepted/analysis **`0xa66`** |
+| `.data` | ref **`0x25b8`**, accepted/analysis **`0x2598`**; module initialized block **`0x1000d030..0x1000d477` (`0x448` bytes) preserves the reference layout**, including month pointer table/names, dead `int = 1` at `0x1000d0cc`, all 108 `STRING`-annotated literals in reference order and the 12 `"%s"` fscanf literals; remaining `0x20` delta is CRT closure |
+| `.reloc` | ref **`0xac6`**, accepted/analysis **`0xa62`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447) + RTM `VC98\LIB`, `/ML`; 4 module objects `0x0b/8447` match ref; RTM CRT `0xa1fe8` 8168; Rich **LIB-DIFF** (ref 8 entries / ours 7; ref-only `0x0c1c7b` product 12 build 7291 x1; count diffs `0x10000` 49/48, `0xa1fe8` 77/74; module objects 4/4 match) |
-| target row | `tools/recon/targets.json`: `cflags` `["/Od","/Og","/Oi","/Ot","/Oy","/Ob1","/Gs","/Gy","/Ow"]`; `/Ob2` was tested and rejected: it inlined `ZOMBI_IDF::ReadHeader`, `ZOMBI::IsFacing` and `ZOMBI::~ZOMBI` and dropped the corresponding rows/vtable slots (Implemented < 42/42); `/Ob1` keeps all 42 bodies and matches the reference dtor/ReadHeader/IsFacing boundaries |
-| source layout | four TUs matching the four module objects: `a_base.cpp` (month `.data` globals + `g_deadOne`, `ZOMBI_BASE`), `b_idf.cpp` (`ZOMBI_IDF`, `CalcDistance` `__stdcall`, `CreateEntity`), `c_logic.cpp` (`ZOMBI` ctor/dtor, `Init`, `ProcessMessage`, `f5`), `d_ai.cpp` (`Execute`, `CheckPathPoint`, `ScanZombies`, `ScanMen`, `IsFacing`, `AvoidCollisions`, `SelectPathPoint`, `UpdateAI`, `Realize`, `SetRingActions`, `AddTrajectoryPoint`, `f4`, `LoadActions`, `LoadSounds`) |
+| target row | `tools/recon/targets.json`: `cflags` `["/Od","/Og","/Oi","/Ot","/Oy","/Ob1","/Gs","/Gy","/Ow"]`; `/Ob2` was tested and rejected: it inlined `IDF::ReadHeader`, `ZOMBI::IsFacing` and `ZOMBI::~ZOMBI` and dropped the corresponding rows/vtable slots (Implemented < 42/42); `/Ob1` keeps all 42 bodies and matches the reference dtor/ReadHeader/IsFacing boundaries |
+| source layout | four TUs matching the four module objects: `a_base.cpp` (month `.data` globals + `g_deadOne`, `GAME_ENTITY`), `b_idf.cpp` (`IDF`, `CalcDistance` `__stdcall`, `CreateEntity`), `c_logic.cpp` (`ZOMBI` ctor/dtor, `Init`, `ProcessMessage` overloads, `f2`), `d_ai.cpp` (`Execute`, `CheckPathPoint`, `ScanZombies`, `ScanMen`, `IsFacing`, `AvoidCollisions`, `SelectPathPoint`, `UpdateAI`, `Realize`, `SetRingActions`, `AddTrajectoryPoint`, `LoadActions`, `LoadSounds`) |
 | analysis parity | `.text 0xaa48 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target zombi`) |
 | structure audit | module range `0x10001000..0x10004fc0`: **no `code`/`unclassified`/`strong` spans**; `structure_only_strong: []`; `structure_only_outside` has only 3 weak starts: `0x10003e10` (Execute switch-table base), `0x10006b01` and `0x10009558` (CRT); every span in the module range is absent/padding/data; all 35 unexplained spans are CRT at `>= 0x10008947` |
 | `blindspots` | 204 inventory procedures: 203 annotated at start, 1 documented-unannotated (`0x10003e1c`, the Execute case-index data table documented in the catalogue header); **blind: 0**, `gap-unexplained: 2 (0 with non-padding bytes)` (CRT padding), Ghidra 180 / 176 same-start / 28 IDA-only / 0 Ghidra-only; 3 outside-IDA starts, **0 strong** |
@@ -33,8 +33,8 @@ now **99.06%**.
 
 ## Inventory and catalogue
 
-`python tools\recon\ref_inventory.py --target zombi`: **208 bodies, 18 module,
-182 library, 8 unknown**; export `0x10001660` is
+`python tools\recon\ref_inventory.py --target zombi`: **207 bodies, 18 module,
+181 library, 8 unknown**; export `0x10001660` is
 `?CreateEntity@@YAPAVEntity@@PAD@Z`.
 
 The inventory's reachability walk undercounts this module because IDA's vtable
@@ -50,15 +50,15 @@ is `0x10001000..0x10004fbf` and contains **42** bodies:
   dtor, `0x100016a0` scalar dtor, `0x100016c0` ZOMBI ctor, `0x100016f0` Init,
   `0x10001930` ProcessMessage;
 - the 15 module bodies the inventory sweep put in `library`:
-  `0x10002130` f5 stub, `0x10002140`, `0x100022e0`, `0x10002480`, `0x10002620`,
+  `0x10002130` ProcessMessage(3) stub, `0x10002140`, `0x100022e0`, `0x10002480`, `0x10002620`,
   `0x100026b0`, `0x10002e60`, `0x10002fa0`, `0x100032e0`, `0x10003e80`,
   `0x10003f10`, `0x100042f0`, `0x10004300`, `0x10004df0`, `0x10004e40`;
-- the extra split body `0x100011d0` `ZOMBI_IDF::Open` (IDA merged it with the
+- the extra split body `0x100011d0` `IDF::Open` (IDA merged it with the
   tail-jump destructor `0x100011c0`).
 
 `0x10003e1c` is the 91-byte case-index data table following the Execute jump
 table; it is not a body and is documented in the catalogue header (not marked).
-The catalogue has **42 FUNCTION**, **166 LIBRARY**, **14 GLOBAL**, **96 STRING**
+The catalogue has **42 FUNCTION**, **166 LIBRARY**, **2 GLOBAL**, **108 STRING**
 and **5 VTABLE** markers. `ref_inventory --check-catalogue` reports module
 bodies 18, marked 208, no missing module body; the review list is the expected
 unknown/overlapping IDA rows and the 15 misclassified library rows. Two library
@@ -69,35 +69,35 @@ IDA left `sub_` names, so call operands align.
 ### Function map
 
 | ref address | body | catalogue symbol / row name | row |
-|---|---|---|---:|
-| 0x10001000 | `ZOMBI_BASE` ctor | `??0ZOMBI_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | folded Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001060 | folded Entity ret-4 zero | `?Execute@Entity@@UAEKK@Z` | 100 |
-| 0x10001070 | folded Entity ret-8 zero | `?CreateState@Entity@@UAEKKK@Z` | 100 |
-| 0x10001080 | folded Entity `f5` ret-0C zero | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001090 | shared Entity/base scalar deleting destructor | `??_GZOMBI_CORE@@UAEPAXI@Z` | 100 |
-| 0x100010b0 | base `Init`: `m_flags=0x10; ret 1` | `?Init@ZOMBI_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | base `ProcessMessage`/`Realize` ret-4 zero | `?ProcessMessage@ZOMBI_BASE@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100010d0 | base `Set6` six dwords into `m_value` | `?Set6@ZOMBI_BASE@@UAEKMMMMMM@Z` | 100 |
-| 0x10001120 | base `SetValue` | `?SetValue@ZOMBI_BASE@@UAEKKM@Z` | 100 |
-| 0x10001140 | base `f4` (`ret 1; ret 8`) | `?f4@ZOMBI_BASE@@UAEKKK@Z` | 100 |
-| 0x10001150 | `ZOMBI_IDF` ctor | `??0ZOMBI_IDF@@QAE@XZ` | 100 |
-| 0x100011a0 | `ZOMBI_IDF` scalar deleting destructor | `??_EZOMBI_IDF@@UAEPAXI@Z` | 100 |
-| 0x100011c0 | `ZOMBI_IDF::~ZOMBI_IDF` | `??1ZOMBI_IDF@@UAE@XZ` | 100 |
-| 0x100011d0 | `ZOMBI_IDF::Open` | `?Open@ZOMBI_IDF@@UAEHPBD@Z` | 100 |
-| 0x10001270 | `ZOMBI_IDF::Close` | `?Close@ZOMBI_IDF@@QAEXXZ` | 100 |
-| 0x100012d0 | `ZOMBI_IDF::LoadIndex` | `?LoadIndex@ZOMBI_IDF@@QAEHXZ` | 100 |
-| 0x100013a0 | `ZOMBI_IDF::ReadHeader` | `?ReadHeader@ZOMBI_IDF@@QAEHXZ` | 100 |
-| 0x100013e0 | `ZOMBI_IDF::LoadRecord` | `?LoadRecord@ZOMBI_IDF@@QAEHH@Z` | 100 |
-| 0x100015c0 | `ZOMBI_IDF::FindField` | `?FindField@ZOMBI_IDF@@QAEPBDHPBD@Z` | 100 |
+|---|---|---:|
+| 0x10001000 | `GAME_ENTITY` ctor | `??0GAME_ENTITY@@QAE@XZ` (`GAME_ENTITY::GAME_ENTITY`) | 100 |
+| 0x10001050 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` (`Entity::Init`) | 100 |
+| 0x10001060 | folded Entity `ProcessMessage(LPBYTE)` | `?ProcessMessage@Entity@@UAEJPAE@Z` (`Entity::ProcessMessage(unsigned char *)`) | 100 |
+| 0x10001070 | folded Entity `ret 8` zero | `?Realize@Entity@@UAEJKJ@Z` (`Entity::Realize`) | 100 |
+| 0x10001080 | folded Entity `ret 0Ch` zero | `?ProcessMessage@Entity@@UAEJKKK@Z` (`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | 100 |
+| 0x10001090 | shared Entity scalar deleting destructor | `??_EGAME_ENTITY@@UAEPAXI@Z` (`Entity::\`scalar deleting destructor'`) | 100 |
+| 0x100010b0 | base `Init`: `m_flags=0x10; ret 1` | `?Init@GAME_ENTITY@@UAEHPAX@Z` (`GAME_ENTITY::Init`) | 100 |
+| 0x100010c0 | base `ProcessMessage(LPBYTE)` | `?ProcessMessage@GAME_ENTITY@@UAEJPAE@Z` (`GAME_ENTITY::ProcessMessage`) | 100 |
+| 0x100010d0 | base `SetAllValues` six dwords into `m_value` | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` (`GAME_ENTITY::SetAllValues`) | 100 |
+| 0x10001120 | base `SetValue` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` (`GAME_ENTITY::SetValue`) | 100 |
+| 0x10001140 | base `Realize` (`mov eax,1; ret 8`) | `?Realize@GAME_ENTITY@@UAEJKJ@Z` (`GAME_ENTITY::Realize`) | 100 |
+| 0x10001150 | `IDF` ctor | `??0IDF@@QAE@XZ` | 100 |
+| 0x100011a0 | `IDF` scalar deleting destructor | `??_GIDF@@UAEPAXI@Z` | 100 |
+| 0x100011c0 | `IDF::~IDF` | `??1IDF@@UAE@XZ` | 100 |
+| 0x100011d0 | `IDF::Open` | `?Open@IDF@@UAEHPBD@Z` | 100 |
+| 0x10001270 | `IDF::Close` | `?Close@IDF@@QAEXXZ` | 100 |
+| 0x100012d0 | `IDF::LoadIndex` | `?LoadIndex@IDF@@QAEHXZ` | 100 |
+| 0x100013a0 | `IDF::ReadHeader` | `?ReadHeader@IDF@@QAEHXZ` | 100 |
+| 0x100013e0 | `IDF::LoadRecord` | `?LoadRecord@IDF@@QAEHH@Z` | 100 |
+| 0x100015c0 | `IDF::FindField` | `?FindField@IDF@@QAEPBDHPBD@Z` | 100 |
 | 0x10001630 | `CalcDistance` (`__stdcall` 4 floats) | `?CalcDistance@@YGMMMMM@Z` | 100 |
 | 0x10001660 | export `CreateEntity` (`new ZOMBI`, `0x23d14`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001680 | `ZOMBI::~ZOMBI` | `??1ZOMBI@@UAE@XZ` | 100 |
 | 0x100016a0 | `ZOMBI` scalar deleting destructor | `??_GZOMBI@@UAEPAXI@Z` | 100 |
 | 0x100016c0 | `ZOMBI::ZOMBI` | `??0ZOMBI@@QAE@XZ` | 100 |
-| 0x100016f0 | `ZOMBI::Init` | `?Init@ZOMBI@@UAEKPAX@Z` | 97.71 |
-| 0x10001930 | `ZOMBI::ProcessMessage(MESSAGE *)` | `?ProcessMessage@ZOMBI@@UAEKPAUMESSAGE@@@Z` | 98.49 |
-| 0x10002130 | slot-5 stub (`mov eax,1; ret 0xC`) | `?f5@ZOMBI@@UAEKKKK@Z` | 100 |
+| 0x100016f0 | `ZOMBI::Init` | `?Init@ZOMBI@@UAEHPAX@Z` | 97.71 |
+| 0x10001930 | `ZOMBI::ProcessMessage(unsigned char *)` | `?ProcessMessage@ZOMBI@@UAEJPAE@Z` | 98.49 |
+| 0x10002130 | `ZOMBI::ProcessMessage(dword, dword, dword)` (`mov eax,1; ret 0xC`) | `?ProcessMessage@ZOMBI@@UAEJKKK@Z` | 100 |
 | 0x10002140 | `CheckPathPoint` | `?CheckPathPoint@ZOMBI@@QAEHXZ` | 100 |
 | 0x100022e0 | `ScanZombies` | `?ScanZombies@ZOMBI@@QAEHXZ` | 100 |
 | 0x10002480 | `ScanMen` | `?ScanMen@ZOMBI@@QAEHXZ` | 100 |
@@ -105,9 +105,9 @@ IDA left `sub_` names, so call operands align.
 | 0x100026b0 | `AvoidCollisions` | `?AvoidCollisions@ZOMBI@@QAEHXZ` | 67.27 |
 | 0x10002e60 | `SelectPathPoint` | `?SelectPathPoint@ZOMBI@@QAEHXZ` | 100 |
 | 0x10002fa0 | `UpdateAI` | `?UpdateAI@ZOMBI@@QAEXK@Z` | 100 |
-| 0x100032e0 | `Execute` (slot 3, per-frame update) | `?Execute@ZOMBI@@UAEKK@Z` | 98.93 |
+| 0x100032e0 | `Execute` (slot 3, per-frame update) | `?Execute@ZOMBI@@UAEJK@Z` | 98.93 |
 | 0x10003e80 | `SetRingActions` | `?SetRingActions@ZOMBI@@QAEXHHHH@Z` | 100 |
-| 0x10003f10 | `Realize` (slot 4, render/collision hook) | `?Realize@ZOMBI@@UAEJKJ@Z` | 72.28 |
+| 0x10003f10 | `Realize` (slot 4, render/collision hook) | `?Realize@ZOMBI@@UAEJKJ@Z` | 100 |
 | 0x100042f0 | `f2` (slot 2, `ret 1; ret 4` stub) | `?f2@ZOMBI@@UAEKK@Z` | 100 |
 | 0x10004300 | `LoadActions` | `?LoadActions@ZOMBI@@QAEXPBD@Z` | 98.16 |
 | 0x10004df0 | `AddTrajectoryPoint` | `?AddTrajectoryPoint@ZOMBI@@QAEXMM@Z` | 100 |
@@ -115,16 +115,16 @@ IDA left `sub_` names, so call operands align.
 
 ## Object and layout notes
 
-- `ZOMBI_BASE : Entity` (size `0x158`): `m_id +4`, `m_08 +8`, `m_flags +C`,
+- `GAME_ENTITY : Entity` (size `0x158`): `m_id +4`, `m_08 +8`, `m_flags +C`,
   `m_handle +10`, `m_14/+18`, `m_40 +40`, `m_7C +7C`, `m_matrix[16] +84`,
   `unk_104[3] +104`, `m_value[6] +140..157`.
-- `ZOMBI_CORE : ZOMBI_BASE` adds cached model fields `m_158 +158`, `m_15C`,
+- `ZOMBI_CORE : GAME_ENTITY` adds cached model fields `m_158 +158`, `m_15C`,
   `m_160`, `m_164`, `unk_168`.
-- `ZOMBI_IDF` is identical in layout to the shared filename-record class (ctor
+- `IDF` is identical in layout to the shared filename-record class (ctor
   `+1094/+1098/+109C/+221A0/+221A4/+222B0/+222B4`, 32 x 132-byte fields at
   `+14`, cache ids/blocks, `MAX_PATH` filename at `+221AC`, handle at `+221A0`).
 - `ZOMBI : ZOMBI_CORE`, total size **`0x23D14`** (`new` size in `CreateEntity`),
-  embeds `ZOMBI_IDF` at `+16C` (`0x222C0` bytes); `m_api +22450`,
+  embeds `IDF` at `+16C` (`0x222C0` bytes); `m_api +22450`,
   `m_meshService +22454`, `m_modelId +2245C`, `m_22460 +22460`, `m_actionEnd
   +22468`, `m_frame +22474`, `m_model +2247C`, `m_sab1[2] +22494`, `m_sab2[2]
   +2249C`, counts `+224A4/+224A8`, `m_soundService +224AC`, 39 action records
@@ -297,12 +297,12 @@ tie-breaks under `/Od /Og /O1-style /Ob1`:
   `padding=1431B/23s`, `data=68B/3s`, `code=27B/1s` at CRT
   `0x1000b2b9`, `unclassified=39B/8s`). Weak outside starts `0x10003e10`
   (Execute switch table), `0x10006b01`, `0x10009558` (CRT).
-- `ref_inventory.py --check-catalogue reccmp\annotations\zombi.cpp`: 208
-  inventory bodies, 18 module, 182 library, 8 unknown, marked 208; no missing
+- `ref_inventory.py --check-catalogue reccmp\annotations\zombi.cpp`: 207
+  inventory bodies, 18 module, 181 library, 8 unknown, marked 207; no missing
   module body; review rows are the expected IDA overlaps and misclassified
   module/library rows described above.
 - `annotations_lint.py reccmp\annotations\zombi.cpp --strict`: clean.
-- Data: `datacmp --all --verbose` 14 variables / 0 issues; `.data` module
+- Data: `datacmp --all --verbose` 2 variables / 0 issues; `.data` module
   block `0x1000d030..0x1000d477` byte-identical; `verexp` empty;
   `reccmp-vtable` 5/5 100%; Rich `/Ob1` module objects 4/4 match
   `0x0b/8447`, `LIB-DIFF` is the ref-only math library entry and CRT counts.
@@ -359,7 +359,9 @@ Reccmp --nolib: Accuracy **99.06%**, Progress **99.06%**, Implemented **42/42**;
 - Retained exceptions (documented in 8.36):
   - `ZOMBI.h:67`/`d_ai.cpp:12` `f2` virtual-slot PDB/catalogue/vtable identity `?f2@ZOMBI@@UAEKK@Z` (8.1/8.36).
   - `d_ai.cpp:998` `memset(m_actions, 0, 0x578)` preserved original-engine bug #55.
-- Original-engine bug references: `docs/original-engine-bugs.md` #55 (`ZOMBI::LoadActions` clears 35 of 39 records); GOG patches: none.
+- Original-engine bug references: #55 (`ZOMBI::LoadActions` clears 35 of 39 records),
+  #500 (IDF leaks/cache/negative index) and #501 (Init/LoadActions uninit/limits)
+  preserved; GOG patches: none.
 - Cross-module checks: `ZOMBI.h` included only by zombi sources; only zombi rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0xaa48` bytes on both sides.

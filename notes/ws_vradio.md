@@ -2,7 +2,9 @@
 
 Status: **CLOSED** (2026-12-17). 13 module functions, all implemented and
 matched; `reccmp --nolib` Accuracy **100.00%**, Progress **100.00%**,
-Implemented 13/13, all rows raw 100. `datacmp` 0 issues (1 variable, matched);
+Implemented 13/13, all rows raw 100. `datacmp` 0 issues (6 variables:
+`g_widget` plus the 5 CRT globals `__osver`/`__winver`/`__winmajor`/
+`__winminor`/`__pRawDllMain`, all matched);
 `verexp` empty; both vtables 100; `.text` `0x5542`, accepted `.rdata` `0x932`,
 `.data` `0xee0` (all equal to the reference); Rich set identical including
 counts (`COMPILER-MATCH`); PE audit clean. Target flags `/Od /Og /Oi /Ot /Oy
@@ -13,7 +15,7 @@ counts (`COMPILER-MATCH`); PE audit clean. Target flags `/Od /Og /Oi /Ot /Oy
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 13/13 (all rows raw 100) |
-| `datacmp --all` | 0 issues, 1 variable (`g_widget`, matched) |
+| `datacmp --all` | 0 issues, 6 variables (`g_widget` + 5 CRT globals, all matched) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
 | `.text` | `0x5542` on both sides |
@@ -27,23 +29,23 @@ counts (`COMPILER-MATCH`); PE audit clean. Target flags `/Od /Og /Oi /Ot /Oy
 
 `python tools/recon/ref_inventory.py --target WS_VRADIO`: 139 bodies, **13
 module**, 126 library, **0 unknown**; export `0x10001050`. Same 13-body shape as
-`WS_VCHECK` (Floor, CreateEntity, four folded stubs, Delete, Init, draw, f4,
+`WS_VCHECK` (Floor, CreateEntity, folded Entity stubs, Init, draw, Realize,
 ProcessMessage, slot 5, Layout), so the port is a diff of the two modules.
 
-| ref address | body | our symbol | row |
+| ref address | body (report row) | catalogue symbol | row |
 |---|---|---|---|
 | 0x10001000 | `RECT_F::Floor` | `?Floor@RECT_F@@QAEXXZ` | 100 |
 | 0x10001050 | `CreateEntity` (`new 0x1598`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001090 | `ret 4` (folded) | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100010a0 | `ret 8` (folded) | `?CreateState@Entity@@UAEKKK@Z` | 100 |
-| 0x100010b0 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x100010d0 | `Delete` | `?Delete@Entity@@UAEKK@Z` | 100 |
-| 0x100010f0 | `Init` (545 B) | `?Init@WS_VRADIO@@UAEKPAX@Z` | 100 |
+| 0x10001090 | `Entity::ProcessMessage(unsigned char *)`, `ret 4` | `?ProcessMessage@Entity@@UAEJPAE@Z` | 100 |
+| 0x100010a0 | `Entity::Realize`, `ret 8` | `?Realize@Entity@@UAEJKJ@Z` | 100 |
+| 0x100010b0 | `Entity::Init`, `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x100010c0 | `Entity::ProcessMessage(dword,dword,dword)`, `ret 0Ch` | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x100010d0 | `Entity` scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x100010f0 | `Init` (545 B) | `?Init@WS_VRADIO@@UAEHPAX@Z` | 100 |
 | 0x10001320 | draw list (401 B) | `?DrawList@WS_VRADIO@@QAEXXZ` | 100 |
-| 0x100014c0 | slot 4 | `?f4@WS_VRADIO@@UAEKKK@Z` | 100 |
-| 0x100014d0 | `ProcessMessage` (1228 B) | `?ProcessMessage@WS_VRADIO@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100019d0 | slot 5, click select (224 B) | `?f5@WS_VRADIO@@UAEKKKK@Z` | 100 |
+| 0x100014c0 | slot 4 `Realize` | `?Realize@WS_VRADIO@@UAEJKJ@Z` | 100 |
+| 0x100014d0 | `ProcessMessage(unsigned char *)` (1228 B) | `?ProcessMessage@WS_VRADIO@@UAEJPAE@Z` | 100 |
+| 0x100019d0 | slot 5 `ProcessMessage(dword,dword,dword)`, click select (224 B) | `?ProcessMessage@WS_VRADIO@@UAEJKKK@Z` | 100 |
 | 0x10001ab0 | layout of row `index` (215 B) | `?Layout@WS_VRADIO@@QAEXJ@Z` | 100 |
 
 ## What differs from WS_VCHECK
@@ -92,11 +94,11 @@ call-setup hoists around `v13(0)`, `v62` and `v16` match the reference).
 it through the markers for `_DllMain@12` and the `__osver`/`__winver`/
 `__winmajor`/`__winminor`/`__pRawDllMain` globals, and it scores 100. Without
 its marker the row was counted as implemented and dragged `--nolib` down to
-97.87 with 14 rows. `__CRT_INIT@12` (0x10001cc8) still sits at 0.7333: its
-remaining differences are the CRT callees (`__ioinit`, `__setargv`,
-`__setenvp`, `__cinit`, `__cexit`, `__ioterm`, `___crtGetEnvironmentStringsA`)
-and two .data globals, none of them catalogued yet. `--nolib` excludes both
-rows.
+97.87 with 14 rows. `__CRT_INIT@12` (0x10001cc8) is also marked `LIBRARY`
+now and excluded by `--nolib`; in the full report it remains at 0.7333 (the
+remaining differences are the CRT callees `__ioinit`, `__setargv`,
+`__setenvp`, `__cinit`, `__cexit`, `__ioterm`, `___crtGetEnvironmentStringsA`
+and two .data globals).
 
 ## Batch I magic-number cleanup (I1-I6)
 

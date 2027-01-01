@@ -29,13 +29,17 @@ body is `??3` at `0x10001e30`.
 
 The catalogue marks the 17 module bodies plus the compiler-generated local
 static destructor `$E2` at `0x10001b40` (1-byte `ret`, classified `nullsub_1`
-by IDA; it is module code, marked `FUNCTION` by name like FOUNTAIN), and 7
-LIBRARY markers (`??3`, `__fpmath`, `??2`, `_rand`, `__CRT_INIT@12`,
+by IDA; it is module code, marked `FUNCTION` by name like FOUNTAIN), and 8
+LIBRARY markers (`??3`, `__fpmath`, `??2`, `_atexit`, `_rand`, `__CRT_INIT@12`,
 `__DllMainCRTStartup@12`, `_DllMain@12`). `ref_inventory --check-catalogue`
-reports no missing module body (17 module, 26 markers). The folded Entity/base
-names are the survivors in our PDB: `??_ERAIN_BASE@@UAEPAXI@Z` (also at the
-Entity/base destructor address), `?ProcessMessage@RAIN_BASE@@UAEKPAUMESSAGE@@@Z`
-for the shared `ret 4` base body; all referenced symbols resolve.
+reports no missing module body (17 module, 26 markers: 18 FUNCTION + 8
+LIBRARY). The folded Entity/GAME_ENTITY names are the current PDB/report
+survivors listed in the table below (`??0GAME_ENTITY@@QAE@XZ`,
+`?Init@GAME_ENTITY@@UAEHPAX@Z`, `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z`,
+`?SetValue@GAME_ENTITY@@UAEKKM@Z`, `?Realize@GAME_ENTITY@@UAEJKJ@Z`,
+`??_GEntity@@UAEPAXI@Z`); the report row names are `GAME_ENTITY::GAME_ENTITY`,
+`GAME_ENTITY::Init`, `GAME_ENTITY::SetAllValues`, `GAME_ENTITY::SetValue`,
+`GAME_ENTITY::Realize`, `Entity::scalar deleting destructor`.
 
 Data markers: the reference's `RAIN_DRAW_BUFFER buffer` lives at `0x100087e0`
 (size `0x41A08`, vertices 0x36B00 + unreferenced 8-byte slot + triangles
@@ -51,32 +55,32 @@ encounter-order placeholder, so `datacmp` reports 1 variable / 0 issues and
 offset comment (unreferenced slot; `~RAIN_DRAW_BUFFER` stays inline so `$E2`
 folds as in the reference).
 
-| ref address | size | body | catalogue symbol | row |
+| ref address | size | body (report row) | catalogue symbol | row |
 |---|---:|---|---|---:|
-| 0x10001000 | 69 | `RAIN_BASE` ctor: vptr, zero 0x84/0x104/0x140 blocks, `m_18=1`, `m_handle0=-1` | `??0RAIN_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | 8 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001060 | 5 | folded `ret 8` zero group | `?f4@Entity@@UAEKKK@Z` (survivor) | 100 |
-| 0x10001070 | 5 | folded `ret 4` zero group | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` (survivor) | 100 |
-| 0x10001080 | 5 | folded `ret 0C` zero group | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001090 | 32 | shared Entity/RAIN_BASE scalar deleting destructor | `??_ERAIN_BASE@@UAEPAXI@Z` (PDB last-public survivor) | 100 |
-| 0x100010b0 | 15 | `RAIN_BASE::Init`: `m_flags=0x10; return 1` | `?Init@RAIN_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | 5 | folded base `Realize`/`ProcessMessage` (`ret 4`, 0) | `?ProcessMessage@RAIN_BASE@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100010d0 | 68 | `RAIN_BASE::Set6`: six dwords into `m_values.u[0..5]` | `?Set6@RAIN_BASE@@UAEKKKKKKK@Z` | 100 |
-| 0x10001120 | 23 | `RAIN_BASE::SetValue`: `m_values.f[index]=value` | `?SetValue@RAIN_BASE@@UAEKKM@Z` | 100 |
-| 0x10001140 | 8 | `RAIN_BASE::f4`: `mov eax,1; ret 8` | `?f4@RAIN_BASE@@UAEKKK@Z` | 100 |
+| 0x10001000 | 69 | `GAME_ENTITY::GAME_ENTITY` ctor: vptr, zero 0x84/0x104/0x140 blocks, `m_18=1`, `m_handle0=-1` | `??0GAME_ENTITY@@QAE@XZ` | 100 |
+| 0x10001050 | 8 | `Entity::Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001060 | 5 | `Entity::Realize`, folded `ret 8` zero group | `?Realize@Entity@@UAEJKJ@Z` | 100 |
+| 0x10001070 | 5 | `Entity::ProcessMessage(unsigned long)`, folded `ret 4` zero group | `?Execute@Entity@@UAEJK@Z` | 100 |
+| 0x10001080 | 5 | `Entity::ProcessMessage(dword,dword,dword)`, folded `ret 0C` zero group | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x10001090 | 32 | shared `Entity` scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x100010b0 | 15 | `GAME_ENTITY::Init`: `m_flags=0x10; return 1` | `?Init@GAME_ENTITY@@UAEHPAX@Z` | 100 |
+| 0x100010c0 | 5 | `GAME_ENTITY::ProcessMessage` (folded `ret 4`, 0) | `?Execute@GAME_ENTITY@@UAEJK@Z` | 100 |
+| 0x100010d0 | 68 | `GAME_ENTITY::SetAllValues` (`Set6`): six dwords into `m_values.u[0..5]` | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` | 100 |
+| 0x10001120 | 23 | `GAME_ENTITY::SetValue`: `m_values.f[index]=value` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` | 100 |
+| 0x10001140 | 8 | `GAME_ENTITY::Realize`: `mov eax,1; ret 8` | `?Realize@GAME_ENTITY@@UAEJKJ@Z` | 100 |
 | 0x10001150 | 81 | `CreateEntity`: `new RAIN` (`0x60D4`), inlined ctor stores | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
 | 0x100011b0 | 63 | `RAIN` scalar deleting destructor (handle release via service v03(handle,0)) | `??_GRAIN@@UAEPAXI@Z` (also `??_ERAIN`) | 100 |
-| 0x100011f0 | 395 | `RAIN::Init` (contexts 2/3, view, sea, `spl_rain.tf`/`cloud.tf`, 100 drops, sound `"rain"`) | `?Init@RAIN@@UAEKPAX@Z` | 100 |
+| 0x100011f0 | 395 | `RAIN::Init` (contexts 2/3, view, sea, `spl_rain.tf`/`cloud.tf`, 100 drops, sound `"rain"`) | `?Init@RAIN@@UAEHPAX@Z` | 100 |
 | 0x10001380 | 266 | `RAIN::Realize`: draw drops, five render states, splash billboards via v11, restore states | `?Realize@RAIN@@UAEJKJ@Z` | 100 |
 | 0x10001490 | 1701 | `RAIN::DrawDrops`: guard/atexit, build 8 verts + 4 tris per drop into static buffers, submit mesh | `?DrawDrops@RAIN@@QAEXXZ` | 100 |
 | 0x10001b40 | 1 | `$E2` local static `RAIN_DRAW_BUFFER` destructor | `$E2` (no SYMBOL) | 100 |
-| 0x10001b50 | 728 | `RAIN::Execute`: splash timers, 50 drops, 400 splashes (rand, view, sea height), drop/splash compaction | `?Execute@RAIN@@UAEKK@Z` | 100 |
-| 0x10007098 | - | vtable `RAIN_BASE` (11 slots) | VTABLE | 100 |
+| 0x10001b50 | 728 | `RAIN::Execute`: splash timers, 50 drops, 400 splashes (rand, view, sea height), drop/splash compaction | `?Execute@RAIN@@UAEJK@Z` | 100 |
+| 0x10007098 | - | vtable `GAME_ENTITY` (11 slots) | VTABLE | 100 |
 | 0x100070c4 | - | vtable `Entity` (9 slots) | VTABLE | 100 |
 | 0x100070e8 | - | vtable `RAIN` (11 slots) | VTABLE | 100 |
 
-Two module TUs: `a_base.cpp` (RAIN_BASE ctor/methods; shared Entity inline stubs
-as COMDAT) and `b_rain.cpp` (CreateEntity, derived Init/f4/DrawDrops/Realize
+Two module TUs: `a_base.cpp` (GAME_ENTITY ctor/methods; shared Entity inline stubs
+as COMDAT) and `b_rain.cpp` (CreateEntity, derived Init/Realize/DrawDrops
 and the local static `RAIN_DRAW_BUFFER` in DrawDrops). `DrawDrops` contains the
 module-local static buffers (`vertices[700*8]`, unreferenced 8-byte slot
 `unk_36B00[2]`, `triangles[700*4]`); the object size `0x36B00 + 8 + 0xAF00 =
@@ -100,7 +104,7 @@ Derived fields:
 ```
 +0x158 long  m_texture158   "cloud.tf" handle (drop mesh triangles)
 +0x15C long  m_texture15C   "spl_rain.tf" handle (splash billboards)
-+0x160 RAIN_DROP m_drops[700]       12 B each {x,y,z}           -> +0x222F
++0x160 CVECTOR m_drops[700]        12 B each {x,y,z}           -> +0x222F
 +0x2230 int m_dropCount (Init sets 100; max 700)
 +0x2234 RAIN_SPLASH m_splashes[1000] 16 B each {CVECTOR pos; timer} -> +0x60B3
 +0x60B4 int m_splashCount (max 1000)
@@ -124,15 +128,15 @@ first five fields are written by Rain, leaving `unk_14`/`unk_18` untouched).
 - **Init**: stores api; if null returns 0; `m_flags=0x51`; resolves context 2
   (`m_service`, checked) and context 3 (`m_sound`, but the reference repeats
   the `m_service` null check, reproduced verbatim); resolves `v75(0)` view;
-  `v42("sea",0)` returns -1 -> returns -1; `v40` -> `m_sea`; loads
+  `v42("sea",0)` returns -1 -> returns -1 (truthy BOOL; original-engine bug #209); `v40` -> `m_sea`; loads
   `"spl_rain.tf"` into +0x15C and `"cloud.tf"` into +0x158 (each must be >=0);
-  sets `m_dropCount=100` and copies an uninitialised local `RAIN_DROP origin`
+  sets `m_dropCount=100` and copies an uninitialised local `CVECTOR originDrop`
   into all 100 drops (warning C4700; reference behaviour); creates sound
   `"rain"` via `m_sound->v01("rain", 0, 1)`. Returns 1.
 - **Execute(delta)**: copies view position; `dt=(float)delta*0.001f`; adds
   delta to every splash timer; up to 50 iterations add a drop while count<700
   (`x/z = rand()/32767*0.8-0.4`, `y=1.5`, constructed through a local
-  `RAIN_DROP drop`); up to 400 iterations add a splash while count<1000 (`dx,dz
+  `CVECTOR drop`); up to 400 iterations add a splash while count<1000 (`dx,dz
   = rand()/32767*8-4`, fields written directly as
   `m_splashes[m_splashCount].pos.x/y/z = ...` without a copy, then `y =
   m_sea->WaveHeight(x,z)`, `timer=0`); integrates `drop.y -= 2*dt` (compiler
@@ -146,9 +150,9 @@ first five fields are written by Rain, leaving `unk_14`/`unk_18` untouched).
   `frame = (timer*15)/400` clamped to 15; restores 0x1B=0, 0x0E=1; returns 1.
 - **DrawDrops**: local static `RAIN_DRAW_BUFFER` with guard + `atexit($E2)`;
   copies view position; iterates `dropIndex` over local `dropCount`; copies
-  `m_drops[dropIndex]` into a local `RAIN_DROP drop`; for each of 8 vertices
+  `m_drops[dropIndex]` into a local `CVECTOR drop`; for each of 8 vertices
   builds position by `viewPos + drop + CVECTOR(dx,dy,dz)` (the inline
-  `CVECTOR + RAIN_DROP` operator returns a `CVECTOR` temporary assigned to the
+  `CVECTOR` operator returns a `CVECTOR` temporary assigned to the
   vertex `.pos` sub-object) and fills color/color2/u/v; builds 4 triangle
   records whose vertex indices are `(dropIndex * 8) + offset` (compiler
   strength-reduces the index IV to `eax=2`, incremented by 8 per iteration, and
@@ -181,7 +185,7 @@ instruction exact (`Accuracy 100.00%`, `Progress 100.00%`).
   `m_triangleCount` before `m_vertexCount`. This reproduces the reference
   319 instructions exactly under `/Ow`.
 - `RAIN::Init` copies three uninitialised stack dwords into the 100 initial
-  drops with a local `RAIN_DROP origin` (warning C4700); reference behaviour,
+  drops with a local `CVECTOR originDrop` (warning C4700); reference behaviour,
   not a dummy variable.
 - `RAIN::Init` bug: context 3 lookup is followed by a second null check on
   `m_service` (not `m_sound`); reproduced verbatim.

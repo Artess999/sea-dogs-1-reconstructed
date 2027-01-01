@@ -35,30 +35,39 @@ class).
 
 | ref address | body | catalogue symbol / our symbol | row |
 |---|---|---|---|
-| 0x10001000 | `MAKE_LIGHT_BASE::MAKE_LIGHT_BASE` (69 B): vptr, `0x40` at +0x84, `0x0C` at +0x104, `0x18` at +0x140, `+0x18 = 1`, `+0x10 = -1` | `??0MAKE_LIGHT_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | `xor eax,eax; ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001060 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001070 | folded `xor eax,eax; ret 4` (Entity ProcessMessage/Execute/... group) | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001080 | folded `xor eax,eax; ret 8` (Entity f4/CreateState group) | `?f4@Entity@@UAEKKK@Z` | 100 |
+| 0x10001000 | `GAME_ENTITY::GAME_ENTITY` (69 B): vptr, `0x40` at +0x84, `0x0C` at +0x104, `0x18` at +0x140, `+0x18 = 1`, `+0x10 = -1` | `??0GAME_ENTITY@@QAE@XZ` | 100 |
+| 0x10001050 | `xor eax,eax; ret 0Ch` | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x10001060 | `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001070 | folded `xor eax,eax; ret 4` (Entity ProcessMessage) | `?ProcessMessage@Entity@@UAEJPAE@Z` | 100 |
+| 0x10001080 | folded `xor eax,eax; ret 8` (Entity Realize) | `?Realize@Entity@@UAEJKJ@Z` | 100 |
 | 0x10001090 | Entity scalar deleting destructor (IDA misnames facet) | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x100010b0 | base `Init`: `m_flags = 0x10; return 1` | `?Init@MAKE_LIGHT_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | six dword stores to `+0x140` | `?Set6@MAKE_LIGHT_BASE@@UAEKKKKKKK@Z` | 100 |
-| 0x10001110 | `m_value[index] = value` | `?SetValue@MAKE_LIGHT_BASE@@UAEKKM@Z` | 100 |
-| 0x10001130 | folded `xor eax,eax; ret 4` (base Realize/ProcessMessage) | `?Realize@MAKE_LIGHT_BASE@@UAEKK@Z` (survivor) | 100 |
-| 0x10001140 | `mov eax,1; ret 8` | `?f4@MAKE_LIGHT_BASE@@UAEKKK@Z` | 100 |
+| 0x100010b0 | base `Init`: `m_flags = 0x10; return 1` | `?Init@GAME_ENTITY@@UAEHPAX@Z` | 100 |
+| 0x100010c0 | six dword stores to `+0x140` | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` | 100 |
+| 0x10001110 | `m_value[index] = value` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` | 100 |
+| 0x10001130 | folded `xor eax,eax; ret 4` (base Execute/ProcessMessage) | `?Execute@GAME_ENTITY@@UAEJK@Z` (row displays `GAME_ENTITY::ProcessMessage`) | 100 |
+| 0x10001140 | `mov eax,1; ret 8` | `?Realize@GAME_ENTITY@@UAEJKJ@Z` | 100 |
 | 0x10001150 | `CreateEntity`: `new 0x380` | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
 | 0x10001180 | scalar deleting destructor (115 B), inline dtor cleanup | `??_EMAKE_LIGHT@@UAEPAXI@Z` | 100 |
-| 0x10001200 | derived `Init(api)` (162 B) | `?Init@MAKE_LIGHT@@UAEKPAX@Z` | 100 |
-| 0x100012b0 | derived `ProcessMessage` (669 B) | `?ProcessMessage@MAKE_LIGHT@@UAEKPAUMESSAGE@@@Z` | 100 |
+| 0x10001200 | derived `Init(api)` (162 B) | `?Init@MAKE_LIGHT@@UAEHPAX@Z` | 100 |
+| 0x100012b0 | derived `ProcessMessage` (669 B) | `?ProcessMessage@MAKE_LIGHT@@UAEJPAE@Z` | 100 |
+
+Report display rows are `GAME_ENTITY::GAME_ENTITY` (0x10001000),
+`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`
+(0x10001050), `Entity::Init` (0x10001060), `Entity::ProcessMessage(unsigned
+char *)` (0x10001070), `Entity::Realize` (0x10001080), `Entity::`scalar
+deleting destructor'` (0x10001090), `GAME_ENTITY::Init`/`SetAllValues`/
+`SetValue`/`ProcessMessage`/`Realize` (0x100010b0..0x10001140), `CreateEntity`
+(0x10001150), `MAKE_LIGHT::`scalar deleting destructor'` (0x10001180),
+`MAKE_LIGHT::Init` (0x10001200) and `MAKE_LIGHT::ProcessMessage` (0x100012b0).
 
 Three tables, contiguous at `0x10006098`, `0x100060c4`, `0x100060e8`:
-**MAKE_LIGHT_BASE** (11 slots: Entity's 9 plus `SetValue`/`Set6`), **Entity**
+**GAME_ENTITY** (11 slots: Entity's 9 plus `SetValue`/`SetAllValues`), **Entity**
 (9 slots) and **MAKE_LIGHT** (11 slots: derived destructor/Init/ProcessMessage,
-inherited base f4 and the stubs). All three tables are 100%.
+inherited base Realize and the stubs). All three tables are 100%.
 
 ## Object layout (0x380)
 
-`MAKE_LIGHT_BASE` (0x158 bytes) has the same shape as the FAKEL/EXP_PIECE
+`GAME_ENTITY` (0x158 bytes) has the same shape as the FAKEL/EXP_PIECE
 bases:
 
 ```
@@ -74,8 +83,8 @@ bases:
 
 ```
 +0x158  pad 8
-+0x160  long m_160           active flag (set to 1 by the 0x0E message)
-+0x164  long m_164           next free entry / spawned count
++0x160  long m_active        active flag (set to 1 by the 0x0E message)
++0x164  long m_entryIndex    next free entry / spawned count
 +0x168  pad 0x0C
 +0x174  MAKE_LIGHT_ENTRY m_entries[64]  { long effect; long light; } (0x200)
 +0x374  VAPI *m_api
@@ -100,11 +109,12 @@ bases:
 ## Behaviour
 
 - **CreateEntity** (`0x10001150`): `operator new(0x380)`, calls the
-  `MAKE_LIGHT_BASE` constructor, stores the derived vtable.
+  `GAME_ENTITY` constructor, stores the derived vtable.
 - **Base methods**: ctor zeroes `+0x84` (0x40), `+0x104` (0x0C), `+0x140`
   (0x18), sets `m_18 = 1` and `m_handle = -1`; `Init` sets `m_flags = 0x10`;
-  `Set6`/`SetValue` write the six-float block; `Realize`/`ProcessMessage`
-  return 0; `f4` returns 1.
+  `SetAllValues`/`SetValue` write the six-float block; `GAME_ENTITY::Execute`/
+  `ProcessMessage` return 0; `GAME_ENTITY::Realize` returns 1; the folded
+  Entity base stubs all return 0.
 - **Destructor** (`0x10001180`, inline in the class): stores the derived vtable,
   then for each of the 64 entries releases `light` through `m_renderService->v39`
   when `>= 0` and sends the `0x0C` event for `effect` through
@@ -112,23 +122,23 @@ bases:
   deletes `this` when bit 0 is set.
 - **`Init`** (`0x10001200`): stores `m_api`, rejects null; gets
   `m_renderService = v59(v50(2))`, rejects null; gets `m_secondaryService = v59(v50(3))`,
-  rejects null; sets `m_160 = 0`, `m_164 = 0` and fills all 64 entries with
+  rejects null; sets `m_active = 0`, `m_entryIndex = 0` and fills all 64 entries with
   `light = effect = -1`; returns 1.
 - **`ProcessMessage`** (`0x100012b0`): returns -1 on a null message; copies the
   0x10-byte message head; only type `0x0E` acts (otherwise returns 1):
-  `target = message->reserved`; `m_160 = 1`; `count = v20(target)`; for
+  `target = message->reserved`; `m_active = 1`; `count = v20(target)`; for
   `i = 0..count-1` gets `frame = v21(&a, &b, target, i)`, skips frames whose
   flag byte `+0x20` has bit `0x40`, copies 3 bytes of `frame->name` into a
   local `char name[MAX_PATH]`, sets `name[2] = 0` and compares it with `"lm"`
   via `strcmp`. On a match it creates `"fakel"` through `api->v35("fakel", 39, 0)`,
-  stores the handle in `m_entries[m_164].effect`, and emits the `0x0E` `"fff"`
+  stores the handle in `m_entries[m_entryIndex].effect`, and emits the `0x0E` `"fff"`
   event at `frame->pos`. When `frame->name[2] == 'l'` it creates
-  `m_entries[m_164].light = m_renderService->v38()` and, if `>= 0`, resolves it with
+  `m_entries[m_entryIndex].light = m_renderService->v38()` and, if `>= 0`, resolves it with
   `m_renderService->v40` and writes `node->pos = frame->pos`, `node->m_34 = 1.8f`,
   `node->m_30 = 0.3f` and `node->colour = (0.9f, 0.36f, 0.1f)`. When
-  `frame->name[3] == 'x'` it increments `m_164` (returns 0 at `>= 64`), creates
+  `frame->name[3] == 'x'` it increments `m_entryIndex` (returns 0 at `>= 64`), creates
   `"fly"` through `v35`, stores its handle in the same entry layout and emits
-  the same `"fff"` event. It then increments `m_164` again and returns 0 at
+  the same `"fff"` event. It then increments `m_entryIndex` again and returns 0 at
   `>= 64`. Returns 1.
 
 ## Data and toolchain flags
@@ -137,7 +147,7 @@ The only module global is `dword g_eventData` (zero; `GLOBAL` marker at
 reference `0x100077D4`; `datacmp` reports MATCH). The module `.data` blocks are
 byte-identical to the reference: `"lm"` at 0x10007030, `"fakel"` at 0x10007034,
 `"fff"` at 0x1000703c, `"fly"` at 0x10007040 and a second separate `"fff"` at
-0x10007044. The two `"fff"` blocks require string pooling to stay off, so the
+0x10007044; the five string blocks are catalogued as `STRING` markers. The two `"fff"` blocks require string pooling to stay off, so the
 target flags replace `/O2` with `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy` (same form
 as SPYGLASS/ITEM/exp_piece). `/Ow` is required too: without it `ProcessMessage`
 scores 75.77 (a 4-byte frame base shift and extra spills); with `/Ow` it scores
@@ -167,9 +177,9 @@ Diagnostics outside acceptance:
 
 1. **Folded Entity stub order.** Reference places the Entity
    `ProcessMessage` stub body (`xor eax,eax; ret 4`) at `0x10001070` and the
-   Entity `f4` stub (`xor eax,eax; ret 8`) at `0x10001080`; our build links
-   `f4` at `0x70` and `ProcessMessage` at `0x80`. Reccmp matches by symbol
-   name and all rows/vtables are 100; `.text` size is `0x4592` on both sides.
+   Entity `Realize` stub (`xor eax,eax; ret 8`) at `0x10001080`. Reccmp matches
+   by symbol name and all rows/vtables are 100; `.text` size is `0x4592` on
+   both sides.
 2. **Section tail / relocations.** All `.data` bytes up to `0xd20` match the
    reference; the reference `.data` has a 0x20 zero tail (`0xd40` vs `0xd20`)
    and its `g_eventData` sits 4 bytes later at `0x100077D4` (ours at

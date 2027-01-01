@@ -23,8 +23,8 @@ Accuracy is **100.00%**, Progress **100.00%**.
 | `.reloc` | ref `0xb68`; accepted/analysis `0xb60` (-0x8) |
 | toolchain | VS6 **SP3** (`0x0b/8447` module object, 1 TU) + RTM `VC98\LIB`, `/ML`, `/GX-`; flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` |
 | Rich (`toolchain_fingerprint.py --ours accepted/Cinema.dll`) | **`COMPILER-MATCH`**: all 7 reference entries match exactly; ref-only -, ours-only -, count diffs - |
-| `ref_inventory --check-catalogue` | 269 bodies, **38 module**, 222 library, 9 unknown; module bodies marked 260; no missing module body |
-| audit | `blindspots`: 268 procedures, annotated 259 at start, 0 interior-only, documented-unannotated 1 (`0x100022e8` byte table), 8 blind CRT helpers (111 B), `gap-unexplained 0`, Ghidra 232 / 231 same-start / 37 IDA-only / 0 Ghidra-only; `structure_audit`: 3 structure-only outside-IDA starts, all weak (`0x100022b8` Dispatch jump table, `0x10003df0` ApplyEvent jump table, `0x1000aad7` CRT/library), **0 strong**; code spans only library `0x1000a3d1` (`__seh_longjmp_unwind@4`) |
+| `ref_inventory --check-catalogue` | 268 bodies, **38 module**, 222 library, 8 unknown; module bodies marked 259; no missing module body; report has 39 FUNCTION rows including `0x10004636 ??_Eifstream@@UAEPAXI@Z` (inventory class library) |
+| audit | `blindspots`: 268 procedures, annotated 258 at start, 0 interior-only, documented-unannotated 1 (`0x100022e8` byte table), 9 blind procedures / 119 bytes (`0x1000165f` `_DllMain@12_1` plus 8 CRT helpers), `gap-unexplained 0`, Ghidra 232 / 231 same-start / 37 IDA-only / 0 Ghidra-only; `structure_audit`: 3 structure-only outside-IDA starts, all weak (`0x100022b8` Dispatch jump table, `0x10003df0` ApplyEvent jump table, `0x1000aad7` CRT/library), **0 strong**; code spans only library `0x1000a3d1` (`__seh_longjmp_unwind@4`) |
 
 ## `.text` size investigation
 
@@ -134,8 +134,8 @@ Current cleanup and layout fixes:
   slots. Corrected the shared `COMMON_H/sound_api.h` declaration and the four
   module call sites (`Cinema`, `CAMERA_FOLLOW`, `cam_twn`, `VideoCamera`). `Init`
   now builds the two `CVECTOR` locals and matches all 447 reference bytes.
-- **`CINEMA::f5` 92.86 -> 100.** Removed the bogus `LIBRARY` marker at
-  `0x1000165f` (`_DllMain@12_1`): those 8 bytes are f5's shared `mov eax,1;
+- **`CINEMA::ProcessMessage(unsigned long, unsigned long, unsigned long)` 92.86 -> 100.** Removed the bogus `LIBRARY` marker at
+  `0x1000165f` (`_DllMain@12_1`): those 8 bytes are this function's shared `mov eax,1;
   ret 0xc` return block, not a separate CRT body.
 - **`CINEMA::Load` 98.57 -> 100 and `CINEMA::Dispatch` 99.02 -> 100.**
   Converted the four `GLOBAL` `.ani` markers (`0x1000d080/098/0b0/0c8`) to
@@ -210,11 +210,12 @@ vtable row is 100.00%.
 
 ## Audit evidence (module range and outside)
 
-- `blindspots --module Cinema`: 268 procedures; 259 annotated at start, 0
+- `blindspots --module Cinema`: 268 procedures; 258 annotated at start, 0
   interior-only; documented-unannotated 1 (`0x100022e8`, the Dispatch switch
-  byte table, intentionally not marked FUNCTION); blind 8 = the CRT/library
-  helpers at `0x1000b1dc`, `0x1000b1f6`, `0x1000b200`, `0x1000b20b`,
-  `0x1000b218`, `0x1000b220`, `0x1000b22c`, `0x1000b246` (111 B total);
+  byte table, intentionally not marked FUNCTION); blind 9 procedures / 119
+  bytes = `0x1000165f` `_DllMain@12_1` plus the 8 CRT/library helpers at
+  `0x1000b1dc`, `0x1000b1f6`, `0x1000b200`, `0x1000b20b`, `0x1000b218`,
+  `0x1000b220`, `0x1000b22c`, `0x1000b246`;
   `gap-unexplained 0`; Ghidra 232 / 231 same-start / 37 IDA-only / 0
   Ghidra-only. `structure_only_outside-IDA` 3 weak starts (`0x100022b8`
   Dispatch jump table, `0x10003df0` ApplyEvent jump table, `0x1000aad7`
@@ -228,11 +229,14 @@ vtable row is 100.00%.
   unclassified, structural split of the 7-byte LoadModel prologue instruction
   `mov esi,[esp+0x274]`). No code span exists in the module range; the only
   code span is library `0x1000a3d1` (`__seh_longjmp_unwind@4`).
-- `ref_inventory --check-catalogue`: 269 bodies, 38 module, 222 library,
-  9 unknown; module bodies 38, marked 260; no missing module body. The
-  unknown `0x100022e8` is the 40-byte switch byte table in `.text`; the other
-  8 unknowns are CRT/exception helpers in the library region. `0x1000165f` is
-  the 8-byte CRT default `_DllMain@12` body, catalogued `LIBRARY`.
+- `ref_inventory --check-catalogue`: 268 bodies, 38 module, 222 library,
+  8 unknown; module bodies 38, marked 259; no missing module body. All 8
+  unknown bodies are CRT/library helpers in the library region (`0x1000b1dc`,
+  `0x1000b1f6`, `0x1000b200`, `0x1000b20b`, `0x1000b218`, `0x1000b220`,
+  `0x1000b22c`, `0x1000b246`); `0x100022e8` is the documented-unannotated
+  40-byte Dispatch switch byte table in `.text` (not an inventory body), and
+  `0x1000165f` is the 8-byte CRT default `_DllMain@12_1` body, catalogued
+  `LIBRARY`.
 
 ## Gotchas / decisions for review
 

@@ -31,24 +31,24 @@ code is the prefix `0x10001000..0x1000181b`; `0x10001820` is `??3`
 
 | ref address | body | our symbol | row |
 |---|---|---|---|
-| 0x10001000 | `FAKELS_GROUP_BASE` ctor (69 B) | `??0FAKELS_GROUP_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001060 | folded `ret 4` return-0 group | `?Execute@Entity@@UAEKK@Z` (survivor) | 100 |
-| 0x10001070 | folded `ret 8` return-0 group | `?Realize@Entity@@UAEJKJ@Z` (survivor) | 100 |
-| 0x10001080 | `ret 0C` return 0 | `?ProcessMessage@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001090 | shared Entity scalar deleting destructor | `??_EFAKELS_GROUP_BASE@@UAEPAXI@Z` | 100 |
-| 0x100010b0 | base `Init` — `m_0C = 0x10; return 1` | `?Init@FAKELS_GROUP_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | base `Realize`/`ProcessMessage` folded | `?Execute@FAKELS_GROUP_BASE@@UAEKK@Z` (survivor) | 100 |
-| 0x100010d0 | base `Set6` — 6 dwords at +0x140 | `?Set6@FAKELS_GROUP_BASE@@UAEKKKKKKK@Z` | 100 |
-| 0x10001120 | base `SetValue` — `m_pos[index] = value` | `?SetValue@FAKELS_GROUP_BASE@@UAEKKM@Z` | 100 |
-| 0x10001140 | base `f4` — `mov eax,1; ret 8` | `?f4@FAKELS_GROUP_BASE@@UAEKKK@Z` | 100 |
+| 0x10001000 | `GAME_ENTITY` ctor (69 B) | `??0GAME_ENTITY@@QAE@XZ` (`GAME_ENTITY::GAME_ENTITY`) | 100 |
+| 0x10001050 | `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` (`Entity::Init`) | 100 |
+| 0x10001060 | folded `ret 4` return-0 group | `?Execute@Entity@@UAEJK@Z` (`Entity::ProcessMessage(unsigned long)`) | 100 |
+| 0x10001070 | folded `ret 8` return-0 group | `?Realize@Entity@@UAEJKJ@Z` (`Entity::Realize`) | 100 |
+| 0x10001080 | `ret 0C` return 0 | `?ProcessMessage@Entity@@UAEJKKK@Z` (`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | 100 |
+| 0x10001090 | shared Entity scalar deleting destructor | `??_EGAME_ENTITY@@UAEPAXI@Z` (`Entity::\`scalar deleting destructor'`) | 100 |
+| 0x100010b0 | base `Init` — `m_0C = 0x10; return 1` | `?Init@GAME_ENTITY@@UAEHPAX@Z` (`GAME_ENTITY::Init`) | 100 |
+| 0x100010c0 | base `ProcessMessage` folded | `?Execute@GAME_ENTITY@@UAEJK@Z` (`GAME_ENTITY::ProcessMessage`) | 100 |
+| 0x100010d0 | base `SetAllValues` — 6 dwords at +0x140 | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` (`GAME_ENTITY::SetAllValues`) | 100 |
+| 0x10001120 | base `SetValue` — `m_pos[index] = value` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` (`GAME_ENTITY::SetValue`) | 100 |
+| 0x10001140 | base `Realize` — `mov eax,1; ret 8` | `?Realize@GAME_ENTITY@@UAEJKJ@Z` (`GAME_ENTITY::Realize`) | 100 |
 | 0x10001150 | `CreateEntity` — `new FAKELS_GROUP` (0x600) | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
-| 0x10001180 | derived scalar deleting destructor | `??_GFAKELS_GROUP@@UAEPAXI@Z` | 100 |
-| 0x100011a0 | `Init(api)` (143 B) | `?Init@FAKELS_GROUP@@UAEKPAX@Z` | 100 |
-| 0x10001230 | `~FAKELS_GROUP` (59 B) | `??1FAKELS_GROUP@@UAE@XZ` | 100 |
-| 0x10001270 | `ProcessMessage` — parse/populate (802 B) | `?ProcessMessage@FAKELS_GROUP@@UAEKPAE@Z` | 100 |
-| 0x100015a0 | `Execute(delta)` — clock + transform (393 B) | `?Execute@FAKELS_GROUP@@UAEKK@Z` | 100 |
-| 0x10001730 | `Realize` — draw pass (235 B) | `?Realize@FAKELS_GROUP@@UAEJKJ@Z` | 100 |
+| 0x10001180 | derived scalar deleting destructor | `??_GFAKELS_GROUP@@UAEPAXI@Z` (`FAKELS_GROUP::\`scalar deleting destructor'`) | 100 |
+| 0x100011a0 | `Init(api)` (143 B) | `?Init@FAKELS_GROUP@@UAEHPAX@Z` (`FAKELS_GROUP::Init`) | 100 |
+| 0x10001230 | `~FAKELS_GROUP` (59 B) | `??1FAKELS_GROUP@@UAE@XZ` (`FAKELS_GROUP::~FAKELS_GROUP`) | 100 |
+| 0x10001270 | `ProcessMessage` — parse/populate (802 B) | `?ProcessMessage@FAKELS_GROUP@@UAEJPAE@Z` (`FAKELS_GROUP::ProcessMessage`) | 100 |
+| 0x100015a0 | `Execute(delta)` — clock + transform (393 B) | `?Execute@FAKELS_GROUP@@UAEJK@Z` (`FAKELS_GROUP::Execute`) | 100 |
+| 0x10001730 | `Realize` — draw pass (235 B) | `?Realize@FAKELS_GROUP@@UAEJKJ@Z` (`FAKELS_GROUP::Realize`) | 100 |
 
 The second translation unit (`Fakels_Group_TU2.cpp`) is an empty object, the
 same pattern as `Fakel`/`Fakel2`; it reproduces the two `0x0b/8447` Rich
@@ -63,7 +63,7 @@ Base prefix (0x158 bytes, identical to the FIRE/FAKEL family):
 +0x010  m_handle (ctor -1)     +0x014 m_14   +0x018 m_18 (ctor 1)
 +0x084  m_84[0x40 bytes], zeroed by the ctor
 +0x104  m_104[3], zeroed by the ctor
-+0x140  m_pos[3] + m_dir[3] (six floats, Set6/SetValue and zeroed by ctor)
++0x140  m_pos[3] + m_dir[3] (six floats, SetAllValues/SetValue and zeroed by ctor)
 ```
 
 Derived fields:
@@ -74,14 +74,14 @@ Derived fields:
 +0x160  m_points[64]      (stride 0x0C: x,y,z)       -> +0x45F
 +0x460  m_handles[64]     (long, init -1)            -> +0x55F
 +0x560  m_model           (long, init -1; animation handle from the message)
-+0x564  m_564             (dword animated flag, set by the 0x0E message)
-+0x568  m_state[64]       (word frame index per point) -> +0x5E7
-+0x5E8  m_5E8             (alive flag, set when count > 0)
-+0x5EC  m_5EC             (long point count, up to 64)
-+0x5F0  m_5F0             (long texture handle from SERVICE::v06)
-+0x5F4  m_5F4             (long frame 0..15)
-+0x5F8  m_5F8             (long 100 ms clock)
-+0x5FC  m_5FC             (float vertical offset, 0.2 default)
++0x564  m_animated        (dword animated flag, set by the 0x0E message)
++0x568  m_pointFrames[64] (word frame index per point) -> +0x5E7
++0x5E8  m_alive           (dword alive flag, set when count > 0)
++0x5EC  m_pointCount      (long point count, up to 64)
++0x5F0  m_texture         (long texture handle from SERVICE::v06)
++0x5F4  m_frame           (long frame 0..15)
++0x5F8  m_time            (long 100 ms clock)
++0x5FC  m_verticalOffset  (float vertical offset, 0.2 default)
 ```
 
 ## Interface slots this module proves
@@ -120,11 +120,11 @@ Node payload written for each accepted frame:
 
 ## Behaviour
 
-- `Init`: resets the counters (`m_5E8 = m_5EC = 0`), `m_model = -1`, the
-  vertical offset `0.2f`, clock/frame flags; stores `m_api` and takes
+- `Init`: resets the counters (`m_alive = m_pointCount = 0`), `m_model = -1`, the
+  vertical offset `m_verticalOffset = 0.2f`, clock/frame flags; stores `m_api` and takes
   `m_renderer = v59(v50(2))` without null checks; sets `m_flags = 0x13`;
-  fills `m_handles` with -1 in a loop and clears the 64 state words
-  (`memset(..., 0, 0x80)`).
+  fills `m_handles` with -1 in a loop and clears the 64 frame words
+  (`memset(m_pointFrames, 0, 0x80)`).
 - `~FAKELS_GROUP`: walks all 64 handle slots and releases every non-negative
   handle through `m_renderer->v39`; the deleting destructor calls it and then
   `operator delete` when the low flag bit is set.
@@ -134,23 +134,23 @@ Node payload written for each accepted frame:
   copied into `float colour[3]`, model dword and vertical offset. It loads the
   texture through `v06(name)` (negative result returns 0), then walks
   `v20(model)` frames through `v21`. Frames whose `name` matches the 3-byte
-  tag are appended while `m_5EC < 64`: a frame with `m_00 == 0` contributes its
+  tag are appended while `m_pointCount < 64`: a frame with `m_00 == 0` contributes its
   static position at `+0x14..+0x1C` with half the vertical offset added to
   `y`; a nonzero frame is transformed by the frame's 3x4 matrix at `+0x54`
   using the `v21` output pointer, adds half the vertical offset to `y`,
-  records its frame index in `m_state` and sets `m_564 = 1`. Each point gets a
+  records its frame index in `m_pointFrames` and sets `m_animated = 1`. Each point gets a
   mesh node (`v38` then `v40`), whose position is copied, whose scale/exponent
   get the two scalar payload values, and whose `CVECTOR` colour is built from
-  the colour block. When any point was accepted `m_5E8 = 1`. Returns 1.
-- `Realize`: returns 0 when the alive flag is clear; advances the 100 ms
-  clock and frame index 0..15 mod 16; when `m_564` and `m_5EC > 0`, walks
-  the points, and for every nonzero state word fetches the frame through
-  `v21`, transforms the `v21` output vector through the frame matrix
-  (`(m[4]*s1 + m[8]*s2 + m[0]*s0 + m[12])`, y adds `m_5FC * 0.5`), stores
+  the colour block. When any point was accepted `m_alive = 1`. Returns 1.
+- `Execute`: returns 0 when the alive flag is clear; advances the 100 ms
+  clock `m_time` and frame index `m_frame` 0..15 mod 16; when `m_animated` and
+  `m_pointCount > 0`, walks the points, and for every nonzero `m_pointFrames` word
+  fetches the frame through `v21`, transforms the `v21` output vector through the frame matrix
+  (`(m[4]*s1 + m[8]*s2 + m[0]*s0 + m[12])`, y adds `m_verticalOffset * 0.5`), stores
   the new point and copies it into the mesh node position (`v40`). Returns 1.
-- `f4`: returns 0 without the alive flag; otherwise sets render states
+- `Realize`: returns 0 without the alive flag; otherwise sets render states
   `0F/0, 1B/1, 13/0A, 14/2, 0E/0`, draws every point with
-  `v11(x, y, z, m_5FC, m_5F0, 1.0f, 4, 4, m_5F4)`, then restores `0E/1,
+  `v11(x, y, z, m_verticalOffset, m_texture, 1.0f, 4, 4, m_frame)`, then restores `0E/1,
   1B/0` and returns 1.
 
 ## Residues
@@ -173,6 +173,7 @@ unexplained spans and the one outside-IDA start are CRT code above
 - All billboard positions and local points use the original common
   `CVECTOR` (`COMMON_H/cvector.h`); `FGROUP_NODE::pos` and `m_points[64]` are
   `CVECTOR`, and the local point stores use `x`/`y`/`z`.
+- Original-engine bug references: #384-#386 and #498 preserved.
 
 ## Batch G message cursor / codegen cleanup (2026-12-30)
 

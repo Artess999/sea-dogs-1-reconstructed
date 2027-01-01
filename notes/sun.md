@@ -1,6 +1,7 @@
 # SUN - sun/moon/sky weather controller
 
-Status: **IN PROGRESS** (2026-12-27). First pass done: **13/13** module bodies
+Status: **IN PROGRESS** (2026-12-27). First pass done (Accuracy **94.621823%**,
+Progress **94.621823%**): **13/13** module bodies
 implemented and matched (`Implemented == function_count`), `datacmp` 2 variables
 / 0 issues, `verexp` empty, both vtables 100%, module `.data`/`.rdata` blocks
 match the reference, Rich **COMPILER-MATCH** (7/7 entries identical), and the
@@ -14,7 +15,7 @@ in our source.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.62%**, Progress **94.62%**, Implemented **13 / 13** (`function_count` 13) |
+| `reccmp --nolib` | Accuracy **94.621823%**, Progress **94.621823%**, Implemented **13 / 13** (`function_count` 13) |
 | exact rows | **10 / 13** functions + **2 / 2** vtables at 100.00%; open: `Realize` 69.23, `LoadWeatherIni` 86.47, `ProcessMessage` 74.39 |
 | `reccmp-datacmp --all --verbose` | **2 variables, 0 issues** (`g_funderTime`, `g_defaultTexture`, both MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -39,17 +40,17 @@ reachability; it is emitted by calling `strtoul` and matches 100%.
 | ref address | size | body | catalogue symbol | row |
 |---|---:|---|---|---:|
 | 0x10001000 | 93 | `CreateEntity` - `new 0x11BDC`, inlined SUN constructor | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
-| 0x10001060 | 5 | folded ret 0C / return-0 stub (slot 5) | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001070 | 5 | folded ret 8 / return-0 stub (slots 4, 8) | `?f4@Entity@@UAEKKK@Z` | 100 |
+| 0x10001060 | 5 | `Entity::ProcessMessage(dword,dword,dword)`, folded ret 0C / return-0 stub (slot 5) | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x10001070 | 5 | `Entity::Realize`, folded ret 8 / return-0 stub (slots 4, 8) | `?Realize@Entity@@UAEJKJ@Z` | 100 |
 | 0x10001080 | 32 | SUN/Entity scalar deleting destructor (ICF survivor) | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x100010a0 | 8 | Entity `Init` (`mov eax,1; ret 4`, slot 1) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x100010b0 | 5 | folded ret 4 / return-0 stub (slots 2, 3, 6, 7) | `?LoadState@Entity@@UAEKK@Z` (row displays `Entity::ProcessMessage`) | 100 |
-| 0x100010c0 | 275 | `SUN::Init` | `?Init@SUN@@UAEKPAX@Z` | 100 |
-| 0x100011e0 | 3349 | `SUN::Realize` - coordinator/sky/l_flare events, sun/moon quads, debug day string | `?Realize@SUN@@UAEJKJ@Z` | 51.30 |
-| 0x10001f00 | 183 | `SUN::Execute` - funder timer/event, time-of-day advance | `?Execute@SUN@@UAEKK@Z` | 100 |
+| 0x100010a0 | 8 | Entity `Init` (`mov eax,1; ret 4`, slot 1) | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x100010b0 | 5 | `Entity::ProcessMessage(unsigned long)`, folded ret 4 / return-0 stub (slots 2, 3, 6, 7) | `?LoadState@Entity@@UAEKK@Z` (row displays `Entity::ProcessMessage`) | 100 |
+| 0x100010c0 | 275 | `SUN::Init` | `?Init@SUN@@UAEHPAX@Z` | 100 |
+| 0x100011e0 | 3349 | `SUN::Realize` - coordinator/sky/l_flare events, sun/moon quads, debug day string | `?Realize@SUN@@UAEJKJ@Z` | 69.23 |
+| 0x10001f00 | 183 | `SUN::Execute` - funder timer/event, time-of-day advance | `?Execute@SUN@@UAEJK@Z` | 100 |
 | 0x10001fc0 | 4523 | `SUN::LoadWeatherIni` - 64x4 textures, 31-key table, ini parse | `?LoadWeatherIni@SUN@@QAEXXZ` | 86.47 |
 | 0x100031f0 | 267 | `SUN::UpdateWeather` - `sea_sector` check, coordinator flags 11 | `?UpdateWeather@SUN@@QAEXXZ` | 100 |
-| 0x10003300 | 768 | `SUN::ProcessMessage` - types 13/14 time/speed/flags | `?ProcessMessage@SUN@@UAEKPAE@Z` | 74.39 |
+| 0x10003300 | 768 | `SUN::ProcessMessage` - types 13/14 time/speed/flags | `?ProcessMessage@SUN@@UAEJPAE@Z` | 74.39 |
 | 0x10003a71 | 23 | CRT `strtoul` wrapper (`_strtoxl(...,1)`) | `_strtoul` | 100 |
 
 The scalar deleting destructor body is ICF-folded with `Entity`'s; our PDB
@@ -60,8 +61,9 @@ re-check the survivor before trusting the row and the vtable markers.
 
 Two vtables (both 100%):
 
-- `0x1000a0c0` **SUN** (9 slots: scalar dtor, Init, folded Execute, Realize,
-  f4, folded f5, ProcessMessage, folded LoadState, folded CreateState).
+- `0x1000a0c0` **SUN** (9 slots: scalar dtor, `Init`, folded `Entity` stubs,
+  `Realize`, `ProcessMessage`, and the remaining folded `Entity` stubs; report
+  row names `Entity::ProcessMessage(unsigned long)` / `Entity::Realize`).
 - `0x1000a0e4` **Entity** (9 slots, contiguous with the SUN table).
 
 ## Object layout (0x11BDC)
@@ -78,7 +80,7 @@ negative), `+0x11BA0 m_speed`, `+0x11BA4 m_flags` (default `-1`),
 `+0x11BB4 m_renderer` (context 2), `+0x11BB8 m_soundService` (context 3),
 `+0x11BBC m_coordinator`, `+0x11BC0 m_counter`, `+0x11BC4/0x11BC8` padding,
 `+0x11BCC unk_11BCC` (`-5e-7`), `+0x11BD0 m_sunSize`, `+0x11BD4 m_moonSize`,
-`+0x11BD8 m_fade` (10.0 after a time message, cleared by f4).
+`+0x11BD8 m_fade` (10.0 after a time message, cleared by `SUN::Realize`).
 
 One preset is 0x46C bytes: `m_angle` +0x00, `m_fogColor` +0x04, `m_fogMax`
 +0x08, `m_fogDensity` +0x0C, `m_ambient` +0x10, `m_ambientSpectrum` +0x14,
@@ -138,10 +140,13 @@ The constructor inlined into `CreateEntity` initialises `m_presetIndex=11`,
   by character with `ReadFile`/`SetFilePointer`, case-insensitive
   `lstrcmpiA`, flush-to-newline/terminate handling; runs all 31 cases 0..30
   (`angle` = `atoi*24 + atof`, packed RGB colours via three `strtoul` calls,
-  floats via `strtod`, textures via `strcat`, `wind_speed` at +0x468); sets
+  floats via `strtod`, textures via `strcat`, `wind_speed` at +0x468);
+  `lineCursor = inputBuffer - 1` is a preserved pointer-before-array UB form
+  (reference `0x10002946 lea eax,[String1]; dec eax`); sets
   `m_count = period + 1` and closes the file. Unknown keys (or a line with
   leading whitespace) do not advance: `SetFilePointer(-1)` rewinds and the
-  loop returns to the same character, an infinite loop as in the reference.
+  loop returns to the same character, an infinite loop as in the reference
+  (original-engine bug #491; buffer/period bounds are #106).
 - **UpdateWeather** (`0x100031f0`, exact): if the signed return of
   `v42("sea_sector",0)` is > 0 and coordinator exists, reads coordinator
   `GetInt(11)`; when `preset.m_seaAmplitude > 0.0006f` clears bit 1, then if
@@ -167,8 +172,10 @@ The constructor inlined into `CreateEntity` initialises `m_presetIndex=11`,
     guard), same preset scan and `m_presetIndex` store, but **does not** call
     `UpdateWeather()` (the reference type-13 branch returns directly).
   - other types return 1.
-- **f5 / f4 / Execute / LoadState / CreateState**: folded Entity base stubs
-  (return 0 with ret 0C / ret 8 / ret 4).
+- **Entity folded stubs**: `Entity::ProcessMessage(dword,dword,dword)`,
+  `Entity::Realize`, `Entity::ProcessMessage(unsigned long)` (marker
+  `?LoadState@Entity@@UAEKK@Z`), `Entity::Init` and `Entity::scalar deleting
+  destructor` (report row names).
 - **`_strtoul`**: `push 1; push end; push str; push base; call _strtoxl; ret`
   wrapper emitted from `strtoul`.
 

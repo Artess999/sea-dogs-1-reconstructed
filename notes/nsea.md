@@ -1,20 +1,22 @@
 # NSEA - ocean / terrain entity
 
-Status: **IN PROGRESS** (2026-12-27). **69/69** catalogued module bodies
+Status: **IN PROGRESS** (2027-01-01). **69/69** catalogued module bodies
 implemented and matched, `Implemented == function_count`, `datacmp` 5
 variables / 0 issues, `verexp` empty, PE audit clean in the module range,
 `.text` parity accepted == analysis (`0x8c82`), and **all 4/4 vtables 100%**.
-Accuracy/Progress **93.72%**; the remaining rows below 100 are compiler
-stack/scheduling/register tie-breaks and the open `BuildPatch` frame/residue.
+Accuracy/Progress **93.724272%** (11 raw/effective rows below 100); the
+remaining rows below 100 are compiler stack/scheduling/register tie-breaks
+and the open `BuildPatch` frame/residue. Original-engine bugs recorded:
+#128, #129, #444 (behavior preserved).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.72%**, Progress **93.72%**, Implemented 69/69 (4/4 vtables 100%) |
+| `reccmp --nolib` | Accuracy **93.724272%**, Progress **93.724272%**, Implemented 69/69 (4/4 vtables 100%) |
 | `datacmp --all` | 5 variables, 0 issues, all MATCH (`g_ambientColor`, `g_specularTint`, `g_deadVecC`, `g_deadVecB`, `g_nseaTime`) |
 | `verexp` | empty (exit 0, 0 lines) |
-| `vtable` | **4/4 tables 100%** (`NSEA_BASE`, `Entity`, `NSEA`, `NSEA_MID`) |
+| `vtable` | **4/4 tables 100%** (`GAME_ENTITY`, `Entity`, `NSEA`, `NSEA_MID`) |
 | `.text` | accepted == analysis `0x8c82` (`build_debug_vc6.py`); module body layout matches reference pull order |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, three module objects `0x0b/8447`) + RTM `VC98\LIB`, `/ML`, target flags `/Od /Og /Oi /Ot /Ob1 /Oy /Gs /Gy /Ow`; fingerprint **COMPILER-MATCH** (7/7 Rich entries, no ref/ours-only) |
 | audit | `blindspots`: 0 blind, 0 strong outside-IDA, `gap-unexplained` 1 (0 with non-padding bytes); `structure_audit`: all spans in module range `0x10001000..0x10005bb0` are padding/data; no `code`/`unclassified` span or strong outside start in range |
@@ -23,14 +25,15 @@ stack/scheduling/register tie-breaks and the open `BuildPatch` frame/residue.
 
 `ref_inventory --target nsea`: 177 bodies, **15 module**, 113 library, 49
 unknown (IDA-reachability gaps; every module body is annotated). Catalogue:
-69 FUNCTION markers, 110 LIBRARY markers, 6 GLOBAL markers, 4 VTABLE markers;
+69 FUNCTION markers, 110 LIBRARY markers, 5 GLOBAL + 1 STRING markers (the
+`.tf` literal `\sky\sky_env.tf` at `0x1000b040`), 4 VTABLE markers;
 `--check-catalogue` reports no missing module body; `annotations_lint --strict`
 passes.
 
 Three translation units match the reference's three module objects
 (`0x0b/8447`):
 
-- `a_base.cpp` - `NSEA_BASE` ctor/methods, module-local globals, `CVECTOR`
+- `a_base.cpp` - `GAME_ENTITY` ctor/methods, module-local globals, `CVECTOR`
   / `NSEA_MAT3` helpers (`Vec3Set`, `Vec3Div`, `Mat3MulVec`, `Mat3MulMat`,
   `Mat3Scale`).
 - `b_nsea.cpp` - `NSEA_MID`/`NSEA` methods, quadtree, patch generation,
@@ -46,10 +49,10 @@ Key layout facts verified against `ref`:
   (height/phase and normalX/normalZ) at 0x10 bytes; `NSEA_LOD` is 0x30 bytes
   with `m_size`, `m_levels`, `m_scale`, `m_angleStep`, heights, spectrum and
   five grid pointers.
-- `NSEA_BASE` vtable has 11 slots (Entity's 9 plus `SetValue`/`Set6` at the
+- `GAME_ENTITY` vtable has 11 slots (Entity's 9 plus `SetValue`/`SetAllValues` at the
   inherited positions); `NSEA_MID` adds `GetHeight`/`GetFlags`/`SetData`.
   The reference `NSEA_MID` table's first 11 slots are identical to
-  `NSEA_BASE` and its slot 0 is the folded `Entity::scalar deleting
+  `GAME_ENTITY` and its slot 0 is the folded `Entity::scalar deleting
   destructor`. All four tables match 100%.
 - `CVECTOR` globals are declared in `a_base.cpp` in order
   `g_deadVecC`, `g_deadVecB`, `g_specularTint`, `g_ambientColor`, `g_nseaTime`;
@@ -62,7 +65,7 @@ Key layout facts verified against `ref`:
   `NSEA_MID()` calls `NSEA_InitLods(m_lods)`, while the helper's out-of-line
   `??_H` / `??_I` array constructor/destructor iterator calls are preserved in
   `NSEA::NSEA` and `NSEA::~NSEA`. This keeps the implicit `NSEA_MID` scalar
-  deleting destructor folding onto `Entity`/`NSEA_BASE` (vtable 100%) without
+  deleting destructor folding onto `Entity`/`GAME_ENTITY` (vtable 100%) without
   limiting class-body inline depth. The helper definition must stay before
   `NSEA::NSEA` in `b_nsea.cpp`.
 - Semantic details matched from `ref`:
@@ -110,7 +113,7 @@ Key layout facts verified against `ref`:
     sub-rows. The direct row pass indexes `grid[...]` inline (no explicit
     `col`/`cell` locals) in a `for` loop; the interpolated pass keeps the grid
     row pointers and inlines `(startX & mask)` in the row loop. Result:
-    **60.00%** (up from 23.50%).
+    **74.94%** (up from 23.50%).
   - `AddCornerVertex` matches exactly (100.00%): typed grid-array pointer walk
     (`gridLevel = &m_lods[0].m_grids[lod]`, layer `m_lods` offset `0x30`, grid
     pointer slot `0x2c`), per-branch `dim`/`shift`/`xs`/`zs`/`mask` order,
@@ -122,10 +125,10 @@ Key layout facts verified against `ref`:
     the result fields back to the cell (`secondCell`/`firstCell`), and the first loop is an
     indexed `grid[i*stride]` induction (`pData`/`pj`). This reproduces the
     reference's eight-byte staging temporaries on the four butterfly updates.
-    Result: **30.62%** (up from 23.30%).
+    Result: **31.31%** (up from 23.30%).
   - `NSEA_LOD::Update` uses running `specRow`/`gridRow`/`cell` pointers in the
     phase loop, typed quadrant pointer inductions for the downsample copy, and
-    a direct `m_grids[lvl]` FFT2D loop. Result: **16.91%** under `/Ow` (the
+    a direct `m_grids[lvl]` FFT2D loop. Result: **25.66%** under `/Ow` (the
     reference module flags; was 23.95% without `/Ow`).
   - `NeighborA-H` use explicit `x`/`y`/`level` mutation and `byte` child
     locals returning `(a == b) ? a : 0xff`; all eight are instruction-exact.
@@ -202,7 +205,7 @@ loop-pointer vs index addressing, x87 scheduling, or CSE decisions.
   (C2 removes the first store but the IL reference orders the live ranges so
   the pointer sum stays `add edx, edi` instead of `lea eax, [edi+edx]`).
 
-Rows at 100.00% include all `a_base` methods, `NSEA_BASE`/`Entity` stubs,
+Rows at 100.00% include all `a_base` methods, `GAME_ENTITY`/`Entity` stubs,
 `CreateEntity`, `Mat3MulVec`/`Mat3MulMat`/`Mat3Scale`,
 `Vec3Set`, `Vec3Div`, `NSEA_MID` stubs, `NSEA::NSEA`, `NSEA::Init`,
 `NSEA::f4`/`Realize`/`ProcessMessage`/`GetHeight`, `TestPoint`,
@@ -219,7 +222,7 @@ default inline depth, `NSEA_MID()` calls the free inline helper
 a scoped `#pragma inline_depth(1)` / `#pragma inline_depth()`. That helper
 keeps the array iterator calls (`??_H`/`??_I`) out-of-line in `NSEA::NSEA`
 without limiting the inline depth of the `NSEA_MID` class body, so the implicit
-`NSEA_MID` scalar deleting destructor folds onto `Entity`/`NSEA_BASE` and
+`NSEA_MID` scalar deleting destructor folds onto `Entity`/`GAME_ENTITY` and
 `NSEA_MID::vftable` reaches 100%.
 
 - All `NSEA_VEC3` values, globals and helper signatures use the original
@@ -288,7 +291,7 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   - Rule 8: 8 structural `NSEA_LOD` grid-pointer walk strides; direct `m_lods[layer].m_grids[level]` and `NSEA_LOD *` rewrites previously dropped all four rows (`notes/nsea.md:239-259`); the quotient parentheses remove the rule-1 false positive without code change.
 - New constant: `NSEA_CORRECTION_VERTEX_STRIDE 2` (`NSEA.h:18`, decimal UPPER_SNAKE) used for the every-second-vertex lattice step in `AddRowCorrection`.
 - Renames: `NSEA_TRI::vertexA/vertexB/vertexC`; `CalcDistanceFactor(CVECTOR point)`; `FillPatchVertices(originX, originZ)`; `BuildPatch` `originX/originZ`, `innerBandCount`; `UpdateTransform` `originBlockSpan`; `UpdateLodLevels` `logTwo`; `ColorizeVertices` `normal`; `FillPatchVertices` `left*/right*` and `edge*` grid locals; `AddColumnCorrection` `rowCell/nextRowCell`; `c_noise.cpp` `radiusSquared`, `oppositeCos/oppositeSin`; `FFT2D` `++col`.
-- Original-engine bug references (`docs/original-engine-bugs.md`): existing nsea entries preserved; no new original-engine bug identified by this style-only batch.
+- Original-engine bug references (`docs/original-engine-bugs.md`): existing nsea entries #128/#129 and review entry #444 preserved; no new original-engine bug identified by this style-only batch.
 - GOG patches (`docs/gog-binary-patches.md`): unchanged.
 - Cross-module checks (COMMON_H/extern vs definition/shared constants): `NSEA.h` has 0 external includes; only nsea sources were rebuilt; no COMMON_H or other module changes.
 - Mandatory checks after edits:

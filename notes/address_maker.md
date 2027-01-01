@@ -1,10 +1,11 @@
 # ADDRESS_MAKER - address / island selection tool
 
-Status: **CLOSED** (2026-12-15). `reccmp --nolib` is **100.00% / 100.00%**,
+Status: **CLOSED** (2027-01-01). `reccmp --nolib` is **100.00% / 100.00%**,
 Implemented **24/24**, `datacmp` 2 variables / 0 issues, `verexp` empty, all
-three vtables 100, and the PE audit is clean in the module range. Every module
+three vtables 100%, and the PE audit is clean in the module range. Every module
 body is exact. The remaining differences are CRT closure / link-order
-diagnostics outside acceptance (see below).
+diagnostics outside acceptance (see below). Original-engine bugs recorded:
+#145, #467, #471 (behavior preserved).
 
 ## Numbers
 
@@ -14,12 +15,12 @@ diagnostics outside acceptance (see below).
 | `datacmp --all` | 2 variables, 0 issues (`g_addrTypes`, `g_widget` both MATCH) |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
-| `.text` | ref `0x4e1c`, accepted `0x4dee` (0x2e short) |
+| `.text` | ref `0x4e1c`, accepted/analysis `0x4e1e` (+0x02) |
 | `.rdata` | ref `0x976`, accepted `0x8b6` |
 | `.data` | ref `0xfd8`, accepted `0xe98` |
 | `.reloc` | ref `0x660`, ours `0x5ae` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **three** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; Rich counts `LIB-DIFF` (module objects match, CRT closure differs, see below) |
-| analysis parity | `.text` `0x4dee` on both accepted and analysis builds |
+| analysis parity | `.text` `0x4e1e` on both accepted and analysis builds |
 
 ## Inventory
 
@@ -30,32 +31,32 @@ prefix `0x10001000..0x10001cf8`; `0x10001d00` is `??2` (operator new).
 | ref address | body | catalogue symbol / our symbol | row |
 |---|---|---|---|
 | 0x10001000 | `CreateEntity`: `new ADDRESS_MAKER` (0xFC), two fields -1 | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001030 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001040 | folded `ret 4` zero body | `?Realize@Entity@@UAEKK@Z` (PDB survivor) | 100 |
-| 0x10001050 | folded `ret 8` zero body | `?f4@Entity@@UAEKKK@Z` (PDB survivor) | 100 |
-| 0x10001060 | `xor eax,eax; ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001030 | `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001040 | folded `ret 4` zero body | `?Execute@Entity@@UAEJK@Z` (PDB survivor) | 100 |
+| 0x10001050 | folded `ret 8` zero body | `?Realize@Entity@@UAEJKJ@Z` (PDB survivor) | 100 |
+| 0x10001060 | `xor eax,eax; ret 0Ch` | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
 | 0x10001070 | shared Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x10001090 | ADDRESS_MAKER scalar deleting destructor (inline dtor) | `??_GADDRESS_MAKER@@UAEPAXI@Z` | 100 |
-| 0x10001100 | `Init(api)` (463 B) | `?Init@ADDRESS_MAKER@@UAEKPAX@Z` | 100 |
-| 0x100012d0 | `Realize(delta)` - return 0 | `?Realize@ADDRESS_MAKER@@UAEKK@Z` | 100 |
-| 0x100012e0 | `f5(msg, wparam, lparam)` - return 0 | `?f5@ADDRESS_MAKER@@UAEKKKK@Z` | 100 |
-| 0x100012f0 | `ProcessMessage` (316 B) | `?ProcessMessage@ADDRESS_MAKER@@UAEKPAUMESSAGE@@@Z` | 100 |
+| 0x10001100 | `Init(api)` (463 B) | `?Init@ADDRESS_MAKER@@UAEHPAX@Z` | 100 |
+| 0x100012d0 | `Execute(delta)` - return 0 | `?Execute@ADDRESS_MAKER@@UAEJK@Z` | 100 |
+| 0x100012e0 | `ProcessMessage(dword, dword, dword)` - return 0 | `?ProcessMessage@ADDRESS_MAKER@@UAEJKKK@Z` | 100 |
+| 0x100012f0 | `ProcessMessage(unsigned char *)` (316 B) | `?ProcessMessage@ADDRESS_MAKER@@UAEJPAE@Z` | 100 |
 | 0x10001430 | `UpdateAddress()` (195 B) | `?UpdateAddress@ADDRESS_MAKER@@QAEXXZ` | 100 |
-| 0x10001500 | `f4(a, b)` - return 0 | `?f4@ADDRESS_MAKER@@UAEKKK@Z` | 100 |
+| 0x10001500 | `Realize(a, b)` - return 0 | `?Realize@ADDRESS_MAKER@@UAEJKJ@Z` | 100 |
 | 0x10001510 | `CreateList(title)` (314 B) | `?CreateList@ADDRESS_MAKER@@QAEJPAD@Z` | 100 |
 | 0x10001650 | `LoadIslands()` (238 B) | `?LoadIslands@ADDRESS_MAKER@@QAEKXZ` | 100 |
 | 0x10001740 | `RECT_F::Offset(dx, dy)` (41 B) | `?Offset@RECT_F@@QAEXMM@Z` | 100 |
-| 0x10001770 | `IDF_FILE::IDF_FILE` (67 B) | `??0IDF_FILE@@QAE@XZ` | 100 |
-| 0x100017c0 | IDF_FILE scalar deleting destructor (inline dtor) | `??_GIDF_FILE@@UAEPAXI@Z` | 100 |
-| 0x10001840 | `IDF_FILE::~IDF_FILE` (100 B) | `??1IDF_FILE@@UAE@XZ` | 100 |
-| 0x100018b0 | `IDF_FILE::Load(fileName)` (198 B) | `?Load@IDF_FILE@@UAEHPBD@Z` | 100 |
-| 0x10001980 | `IDF_FILE::Close()` (94 B) | `?Close@IDF_FILE@@QAEXXZ` | 100 |
-| 0x100019e0 | `IDF_FILE::ReadIndex()` (208 B) | `?ReadIndex@IDF_FILE@@QAEKXZ` | 100 |
-| 0x10001ab0 | `IDF_FILE::ReadRecord(index)` (466 B) | `?ReadRecord@IDF_FILE@@QAEHH@Z` | 100 |
-| 0x10001c90 | `IDF_FILE::GetField(index, name)` (104 B) | `?GetField@IDF_FILE@@QAEPBDHPAD@Z` | 100 |
+| 0x10001770 | `IDF::IDF` (67 B) | `??0IDF@@QAE@XZ` | 100 |
+| 0x100017c0 | IDF scalar deleting destructor (inline dtor) | `??_GIDF@@UAEPAXI@Z` | 100 |
+| 0x10001840 | `IDF::~IDF` (100 B) | `??1IDF@@UAE@XZ` | 100 |
+| 0x100018b0 | `IDF::Open(fileName)` (198 B) | `?Open@IDF@@UAEHPBD@Z` | 100 |
+| 0x10001980 | `IDF::Close()` (94 B) | `?Close@IDF@@QAEXXZ` | 100 |
+| 0x100019e0 | `IDF::LoadIndex()` (208 B) | `?LoadIndex@IDF@@QAEHXZ` | 100 |
+| 0x10001ab0 | `IDF::LoadRecord(index)` (466 B) | `?LoadRecord@IDF@@QAEHH@Z` | 100 |
+| 0x10001c90 | `IDF::FindField(index, name)` (104 B) | `?FindField@IDF@@QAEPBDHPBD@Z` | 100 |
 
 Three tables: ADDRESS_MAKER (9 slots) at `0x100060a8`, Entity (9 slots) at
-`0x100060cc`, IDF_FILE (2 slots: virtual destructor, `Load`) at `0x100060f8`.
+`0x100060cc`, IDF (2 slots: virtual destructor, `Open`) at `0x100060f8`.
 All three are 100%.
 
 Three translation units (`0x0b/8447` x3): `a_address_maker.cpp` (main class
@@ -81,7 +82,7 @@ Three translation units (`0x0b/8447` x3): `a_address_maker.cpp` (main class
 +0x0B4  ADDRESS_MAKER_DATA m_data  72 bytes: char text[0x40], dword index, dword spare
 ```
 
-`IDF_FILE` is a 0x222C0-byte local object in `LoadIslands`: header dwords at
+`IDF` is a 0x222C0-byte local object in `LoadIslands`: header dwords at
 `+0x04/+0x08/+0x0C`, current record field count `+0x10`, up to 32 132-byte
 fields `+0x14..+0x1093` (`dword id; char name[0x40]; char value[0x40]`), cache
 enabled `+0x1094`, cache count/next `+0x1098/+0x109C`, cache indices at
@@ -137,18 +138,18 @@ index `+0x222BC`.
   `(m_AC, m_04, "s", strlen+1, "ws_list")` returning the list id, then events
   0x385 (`"l"`, 7), 0x387 (`"s"`, 16, `&m_rect`), 0x388 (`"s"`, strlen+1,
   title), 0x38A (`"ll"`, `m_04`, `m_api`); returns the list id or -1.
-- **LoadIslands**: creates `"At Island:"` list, constructs the local `IDF_FILE`,
+- **LoadIslands**: creates `"At Island:"` list, constructs the local `IDF`,
   `Load("resource\\worlds\\islands_x.idf")`; on `m_count <= 0` closes, updates,
   destroys and returns 0; otherwise for each record gets field `"name"` and
   appends it through event 0x38B; closes the file and returns 1; on load
   failure calls `UpdateAddress` and returns 1.
-- **IDF_FILE**: constructor zeroes counts/pointers, `m_current = -1`,
+- **IDF**: constructor zeroes counts/pointers, `m_current = -1`,
   `m_cacheEnabled = 1`; destructor/Close close the handle, free the two index
-  arrays and clear pointers/counts; `Load` opens with `CreateFileA`, seeks,
-  reads the 12-byte header, calls `ReadIndex`, copies the filename, clears
-  current/cache state; `ReadIndex` allocates and fills the offset/id arrays by
-  reading each record; `ReadRecord` serves a 32-entry cache or seeks/reads the
-  record (clamping field count to 32) and fills the cache; `GetField` scans
+  arrays and clear pointers/counts; `Open` opens with `CreateFileA`, seeks,
+  reads the 12-byte header, calls `LoadIndex`, copies the filename, clears
+  current/cache state; `LoadIndex` allocates and fills the offset/id arrays by
+  reading each record; `LoadRecord` serves a 32-entry cache or seeks/reads the
+  record (clamping field count to 32) and fills the cache; `FindField` scans
   the fields with `_strcmpi`, stores the found index and returns the field's
   value pointer.
 
@@ -162,7 +163,7 @@ index `+0x222BC`.
   scalar deleting destructors for both classes are expanded because `/Ob2`
   inlines the out-of-line destructors; `ADDRESS_MAKER`'s own destructor is
   inline in the header.
-- `IDF_FILE::Load` uses an explicit shared error label (`goto error`) so the
+- `IDF::Open` uses an explicit shared error label (`goto error`) so the
   two failure checks merge into the reference's single `xor eax,eax` return
   block; the compiler otherwise folds the zero return into a falling-through
   block.
@@ -173,13 +174,12 @@ index `+0x222BC`.
   objects plus one MASM and eleven product-14 objects; ours links 39 C / 3 C++ /
   3 module plus ten product-14, so the reference's dead code pulls a wider CRT
   closure (`_strcpy`/`_strcat`/`_strncpy` float-format cluster etc.). The
-  module objects and all 24 bodies match exactly; `.text` is 0x2e shorter and
-  `.rdata`/`.data`/`.reloc` accordingly smaller. This is link-closure
+  module objects and all 24 bodies match exactly; `.text` is 2 bytes longer
+  (`0x4e1e` vs ref `0x4e1c`) and `.rdata`/`.data`/`.reloc` are smaller. This is link-closure
   diagnostic only and does not affect the `--nolib` acceptance.
-- **Folded Entity stub names.** With these flags the PDB keeps `Entity::Realize`
-  for the folded `ret 4` zero body at 0x10001040 and `Entity::f4` for the
-  folded `ret 8` zero body at 0x10001050; both are catalogued with the PDB
-  survivors. The derived `ADDRESS_MAKER`/`IDF_FILE` bodies are emitted around
+- **Folded Entity stub names.** With these flags the catalogue keeps
+  `0x10001040 ?Execute@Entity@@UAEJK@Z` for the folded `ret 4` zero body and
+  `0x10001050 ?Realize@Entity@@UAEJKJ@Z` for the folded `ret 8` zero body. The derived `ADDRESS_MAKER`/`IDF` bodies are emitted around
   them in a different address order (link-order only), which is why the
   `ADDRESS_MAKER` scalar deleting destructor's recompiled address is
   `0x10001030` while the reference's is `0x10001090`.

@@ -1,10 +1,11 @@
 # XWINDOWS - first pass record
 
 Status: **IN PROGRESS** (2026-12-27). 38 module functions implemented and
-matched (`Implemented 38/38`), Accuracy **98.42%**, Progress **98.42%**
-(effective sum 37.400 / 38; remaining raw rows are `WS_BACKGROUND::QuadBand`
-53.10 and `XWINDOWS::ProcessMessage` 86.89).
-`datacmp --all` 0 issues (3 variables, all MATCH); `verexp` empty; all four
+matched (`Implemented 38/38`), Accuracy **98.420846%**, Progress **98.420846%**
+(effective sum 37.399922 / 38; remaining raw rows are
+`WS_BACKGROUND::QuadBand` 53.100775% and
+`XWINDOWS::ProcessMessage(unsigned char *)` 86.891386%).
+`datacmp --all` 0 issues (2 variables, all MATCH); `verexp` empty; all four
 vtables 100%; Rich set identical including counts (`COMPILER-MATCH`); module
 PE-range audit shows only data/padding, no strong missed start.
 
@@ -12,12 +13,12 @@ PE-range audit shows only data/padding, no strong missed start.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.42%**, Progress **98.42%**, Implemented **38 / 38** |
-| `datacmp --all --verbose` | **3 variables, 0 issues** (all MATCH) |
+| `reccmp --nolib` | Accuracy **98.420846%**, Progress **98.420846%**, Implemented **38 / 38** |
+| `datacmp --all --verbose` | **2 variables, 0 issues** (all MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, **100%** (`WS_BACKGROUND` 0x10009098, `Entity` 0x100090bc, `WS_LIST` 0x100090ec, `XWINDOWS` 0x10009128) |
-| accepted vs reference | `.text` `0x77a2` vs `0x7762`, `.rdata` `0x981` equal, `.data` `0xfe0` equal, `.reloc` `0x6a8` vs `0x6b2` |
-| analysis sections | `.text` `0x77a2` (equals accepted), `.rdata` `0x9b1` (debug directory), `.data` `0xfe0`, `.reloc` `0x6a8` |
+| accepted vs reference | `.text` `0x77b2` vs `0x7762`, `.rdata` `0x981` equal, `.data` `0xfe0` equal, `.reloc` `0x6a8` vs `0x6b2` |
+| analysis sections | `.text` `0x77b2` (equals accepted), `.rdata` `0x9b1` (debug directory), `.data` `0xfe0`, `.reloc` `0x6a8` |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts (39 / 1 / 45 / 3 / **4** / 10 / 3), `COMPILER-MATCH`; 4 module TUs (`a_rect.cpp`, `b_background.cpp`, `c_list.cpp`, `d_manager.cpp`) |
 | target flags | `/O2` plus `/Ow` (`tools/recon/targets.json` row `XWINDOWS`) |
 | PE audit | `blindspots`: `gap-unexplained: 3 (1 with non-padding bytes)`, `0 strong`; `structure_audit`: module prefix 0x10001000..0x10003dd0 has only padding/data/jump-table spans; `structure_only_strong` in range none |
@@ -28,22 +29,21 @@ it is kept in `targets.json`.
 
 ## Inventory and catalogue
 
-`ref_inventory --target XWINDOWS`: 167 bodies, **34 module / 127 library /
-6 unknown**, export `0x10003860` (`?CreateEntity@@YAPAVEntity@@PAD@Z`). The six
-unknown rows are:
+`ref_inventory --target XWINDOWS`: 165 bodies, **34 module / 127 library /
+4 unknown**, export `0x10003860` (`?CreateEntity@@YAPAVEntity@@PAD@Z`). The four
+unknown rows are real module bodies reached only through the class vtable, not
+through the export call graph:
 
-- `0x1000189c` (20 B) and `0x10002d48` (20 B): the byte-index switch tables
-  of `WS_BACKGROUND::ProcessMessage` and `WS_LIST::ProcessMessage`; not
-  functions. Their jump tables are at `0x10001878` (9 dwords) and
-  `0x10002d24` (9 dwords).
 - `0x10002840` (`WS_LIST::ProcessMessage(LPBYTE)`), `0x10002d60`
   (`WS_LIST::ProcessMessage(dword, dword, dword)`),
   `0x10003480` (`WS_LIST::UpdateHoverFace`) and `0x10003640`
-  (`WS_LIST::LayoutArrows`): real module bodies reached only through the
-  class vtable, not through the export call graph.
-- IDA's `0x10002d48` 1834-byte body spans the table and the real body at
-  `0x10002d60`; the catalogue marks the real body at `0x10002d60` (same IDA
-  trap as `WS_LIST`'s `0x10001db0`).
+  (`WS_LIST::LayoutArrows`).
+- IDA's `0x10002d48` body spans the 20-byte byte-index table of
+  `WS_LIST::ProcessMessage` and the real body at `0x10002d60`; the byte-index
+  tables at `0x1000189c` (20 B) and `0x10002d48` (20 B), with jump tables at
+  `0x10001878` (9 dwords) and `0x10002d24` (9 dwords), are documented as
+  non-function data in the catalogue comment. The catalogue marks the real body
+  at `0x10002d60` (same IDA trap as `WS_LIST`'s `0x10001db0`).
 
 `ref_inventory --check-catalogue reccmp/annotations/XWINDOWS.cpp`: 34 module
 bodies marked, no missing body; the 49 markers are 38 `FUNCTION` + 11
@@ -61,15 +61,20 @@ All rows not listed below are raw 100.00%:
 
 The other 36 module rows and the four vtables are raw 100:
 `RECT_F::Offset`, `Floor`, `WS_BACKGROUND::WS_BACKGROUND`,
-`WS_BACKGROUND::ProcessMessage`, the Entity folded stubs (4),
-`WS_BACKGROUND::Init`, `DrawBorders`, `DrawFrame`, `Faces`,
-`QuadInit`, `f4`, `DrawQuads`, `f5`,
-`WS_LIST::WS_LIST`, scalar deleting destructor, `Init`, `Draw`, `f4`,
-`ProcessMessage(LPBYTE)`, `ProcessMessage(dword, dword, dword)`,
+`Entity::ProcessMessage(unsigned long)`, `Entity::Realize`, `Entity::Init`,
+`Entity::ProcessMessage(dword, dword, dword)` (the four Entity folded stubs),
+`WS_BACKGROUND::Init`, `DrawBorders`, `DrawFrame`, `WS_BACKGROUND::Realize`,
+`WS_BACKGROUND::ProcessMessage(unsigned char *)`, `Faces`, `QuadInit`,
+`DrawQuads`, `WS_BACKGROUND::ProcessMessage(dword, dword, dword)`,
+`WS_LIST::WS_LIST`, `WS_LIST` scalar deleting destructor, `WS_LIST::Init`,
+`Draw`, `Realize`, `ProcessMessage(unsigned char *)`,
+`ProcessMessage(dword, dword, dword)`,
 `UpdateHoverFace`, `UpdateSelectedFace`,
 `LayoutArrows`, `DrawArrows`,
-`CreateEntity`, Entity/XWINDOWS scalar deleting destructor, `XWINDOWS::Init`,
-`Realize`, `f5`, `f4`, `RemoveItem`, `CreateWidget`, and the four vtables.
+`CreateEntity`, `Entity::scalar deleting destructor`, `XWINDOWS::Init`,
+`Execute`, `ProcessMessage(dword, dword, dword)`, `Realize`, `RemoveItem`,
+`CreateWidget`, and the four vtables (report row names; folded symbols in
+`reccmp/annotations/XWINDOWS.cpp`).
 
 ## Object / contract facts
 

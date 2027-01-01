@@ -1,18 +1,19 @@
 # TOOLS_TACTIC - first-pass record
 
-Status: **IN PROGRESS** (reccmp closure pending).
+Status: **IN PROGRESS** (2027-01-01; reccmp closure pending).
 All 41 module bodies and the module's `.data`/`.bss` globals are reconstructed
 in clean VC6 C++; `reccmp --nolib` reports **Implemented 100.00% (41/41)**,
-Accuracy and Progress **99.54%**. Thirty-nine rows plus three vtables are
+Accuracy and Progress **99.537183%**. Thirty-nine rows plus three vtables are
 exact; the two remaining rows are compiler tie-breaks (scheduling/register/
 stack-slot choices), not missing statements, handlers or bodies.
+Original-engine bugs recorded: #223, #224, #453-#456 (behavior preserved).
 
 ## Numbers
 
 | check | result |
 |---|---|
-| `reccmp --nolib` | Implemented **100.00% (41/41)**; Accuracy **99.54%**; Progress **99.54%** |
-| `reccmp-datacmp --all --verbose` | **37 variables, 0 issues** (314 module string globals converted to direct literals / STRING markers; `asc_1000EE48` is a `STRING` marker for the `.dlt` literal at 0x1000ee48) |
+| `reccmp --nolib` | Implemented **100.00% (41/41)**; Accuracy **99.537183%**; Progress **99.537183%** |
+| `reccmp-datacmp --all --verbose` | **37 variables, 0 issues** (37 `GLOBAL` variables; 315 module string literals are `STRING` markers; `asc_1000EE48` is a `STRING` marker for the `.dlt` literal at 0x1000ee48) |
 | `reccmp-verexp` | empty (no version-export mismatches) |
 | `reccmp-vtable` | **3 vtables, 100% match** (`IDF` 0x1000d0c8, `TACTIC` 0x1000d0d0, `Entity` 0x1000d120) |
 | `build_debug_vc6.py` | `.text 0xb0f0 bytes on both sides` (accepted/analysis logical parity; module `.text` vsize `0xb0f0` vs ref `0xb0fc`) |
@@ -38,10 +39,11 @@ module objects:
 - `sd1_source/TOOLS_TACTIC/b_ui.cpp` - 11 widget builders, `RECT_F::IsInside`,
   `InitQuad`, constants
 - `sd1_source/TOOLS_TACTIC/c_idf.cpp` - `IDF` (all rows 100%)
-- `sd1_source/TOOLS_TACTIC/d_entity.cpp` - `CreateEntity`, `Init`, `Realize`,
-  `OnMouseMove`, `f5`, `BuildSaveBlock`, `SaveTactic`, `LoadTactic`,
-  `RefreshShipMenus`, `LoadMap`, `ProcessMessage`
-- `sd1_source/TOOLS_TACTIC/e_draw.cpp` - `LoadIslands`, `DrawShips`, `f4`,
+- `sd1_source/TOOLS_TACTIC/d_entity.cpp` - `CreateEntity`, `Init`, `Execute`,
+  `Realize`, `OnMouseMove`, `ProcessMessage(dword, dword, dword)`,
+  `BuildSaveBlock`, `SaveTactic`, `LoadTactic`, `RefreshShipMenus`, `LoadMap`,
+  `ProcessMessage(unsigned char *)`
+- `sd1_source/TOOLS_TACTIC/e_draw.cpp` - `LoadIslands`, `DrawShips`, `Realize`,
   `BuildUI`
 
 Cflags added for `TOOLS_TACTIC` in `tools/recon/targets.json`:
@@ -93,13 +95,19 @@ reference `fstp`/`fld` schedule while keeping the reference frame and block 1.
 The row remains a VC6 compiler scheduling/register-allocation tie-break at
 90.36% (`Implemented` stays 100%, `datacmp` 0 issues).
 
-All other bodies are 100% in reccmp (`BuildSaveBlock` and `LoadTactic` show
-as `100.00%*` in the CLI rounded display; raw JSON matching is 0.9960 /
-0.9971 as listed above).
+All other bodies are raw 100% in the current report (`BuildSaveBlock` and
+`LoadTactic` both match 1.0; the earlier 0.9960 / 0.9971 figures are
+superseded).
 
-## Current pass changes
+## Historical pass log (not current state)
 
-- `TACTIC::DrawShips` 81.41% -> 90.66%: changed the cell grid intermediates to `float`, kept `pixelX/pixelY` variables for the quad fields while the bounds test uses inline rotated expressions (matching the reference slot density/order for all scalar slots except the cos/sin tie), and reordered the marker corner writes to X before Y so the generated stores match the reference order. Rebuild/measure confirmed `datacmp` 351 variables/0 issues, `verexp` empty, vtables 3/100%, Accepted/analysis `.text` parity `0xb0f0`.
+> The dated pass records below are historical; the current state is the
+> Numbers and Rows-below-100 sections above (Accuracy 99.537183%, 41/41,
+> datacmp 37/0).
+
+### Current pass changes
+
+- `TACTIC::DrawShips` 81.41% -> 90.66%: changed the cell grid intermediates to `float`, kept `pixelX/pixelY` variables for the quad fields while the bounds test uses inline rotated expressions (matching the reference slot density/order for all scalar slots except the cos/sin tie), and reordered the marker corner writes to X before Y so the generated stores match the reference order. Rebuild/measure confirmed `datacmp` 37 variables/0 issues (the 351 figure in this historical line is superseded), `verexp` empty, vtables 3/100%, Accepted/analysis `.text` parity `0xb0f0`.
 - `TACTIC::DrawShips` 77.30% -> 81.41%: moved the zero-initialised ship
   counts after the two formation VAPI calls (matching the reference zero-store
   schedule), wrote the bounds test as `> radiusSq` with `outOfBounds = 1`
@@ -127,8 +135,8 @@ as `100.00%*` in the CLI rounded display; raw JSON matching is 0.9960 /
   transform, explicit `qpts[4]` quad coordinates, reference marker array
   order/transform (Y before X), and reference ternary branch direction; local
   declaration/early-zero order was aligned for the `shipCount`/formation registers.
-- `f4`: 86.46% -> 87.68% by fixing the two marker corner arrays' orientation
-  and declaration/source order; `Realize`/`f4` now use unnamed parameters
+- `Realize`: 86.46% -> 87.68% by fixing the two marker corner arrays' orientation
+  and declaration/source order; `Realize` now uses unnamed parameters
   instead of `(void)` statements (codegen and PDB symbols unchanged).
 - `ProcessMessage`: 98.46% -> 99.39% by writing the menu bounds condition as
   `reserved == 0 || reserved == 1`; removed an unused `int right` local in
@@ -157,8 +165,8 @@ as `100.00%*` in the CLI rounded display; raw JSON matching is 0.9960 /
   (`aT256x256Tf_0` through `asc_1000EEE0`) from `a_data.cpp` to `e_draw.cpp`;
   the `".dlt"` literal from `d_entity.cpp` now lands at `0x1000ee48`, matching
   the reference `.data` symbol, and the annotation at that address became
-  `// STRING: TOOLS_TACTIC 0x1000ee48`. `datacmp` is now 351 variables / 0
-  issues.
+  `// STRING: TOOLS_TACTIC 0x1000ee48`. `datacmp` is 37 variables / 0 issues
+  in the current report (the historical 351 count included converted strings).
 - `Init` closed to 100 by replacing the individual zero stores with
   `memset(&g_mapPixelDataSize, 0, 20)` (the five globals are explicitly
   zero-initialized in `a_data.cpp` so VC6 lays them out contiguously in
@@ -167,7 +175,7 @@ as `100.00%*` in the CLI rounded display; raw JSON matching is 0.9960 /
   reference field store order (`color, back, v, u`). This reproduces the
   vertex-loop pointer anchor at `[ecx+0xc]` and the outer `inc edi` /
   `add ecx, 0x60` update order.
-- Tried and reverted: swapping the local array declarations/roles in `f4`
+- Tried and reverted: swapping the local array declarations/roles in `Realize`
   (stack-slot permutation not resolved) and per-flag variations.
 - `OnMouseMove` closed to 100 by storing the `(long)x`/`(long)y` casts in a
   `POINT` (`mousePos.x`/`mousePos.y`) before the `IsInside` call, which keeps the
@@ -177,10 +185,13 @@ as `100.00%*` in the CLI rounded display; raw JSON matching is 0.9960 /
 
 ## Notable contract facts
 
-- `Entity` has 9 virtual slots with slot 0 as regular virtual
-  `Entity::Delete(dword)`; empty base bodies fold under `/OPT:ICF` and the
-  catalogue uses our PDB's folded names (`Entity::f4`, `Entity::LoadState`,
-  `Entity::CreateState`, etc.).
+- `Entity` has 9 virtual slots with slot 0 as the virtual destructor
+  (`??_GEntity@@UAEPAXI@Z`); the folded Entity stubs are catalogued with our
+  current PDB names: `0x10002140 ?Init@Entity@@UAEHPAX@Z`,
+  `0x10002150 ?ProcessMessage@Entity@@UAEJPAE@Z`,
+  `0x10002160 ?Realize@Entity@@UAEJKJ@Z`,
+  `0x10002170 ?ProcessMessage@Entity@@UAEJKKK@Z` and
+  `0x10002180 ??_GEntity@@UAEPAXI@Z`.
 - `IDF` scalar deleting destructor is catalogued as
   `??_GIDF@@UAEPAXI@Z`.
 - Module data layout follows the reference: initialized data/strings at the
@@ -247,13 +258,13 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 - Retained exceptions (with justification and AGENTS/notes/ref link): none; all 43 candidates fixed and no blanket suppression was added. Existing `likely_exempt` rows (`conventional_coordinate_name` x/y, `unk_*`/layout placeholders, local scratch arrays, cleanup goto/labels) are unchanged and covered by `docs/style-rules-audit.md` section 4.
 - New constants: `TACTIC_SECTOR_TRIANGLE_FACE_COUNT 3` (`TOOLS_TACTIC.h:24`, decimal UPPER_SNAKE).
 - Renames: `TACTIC::Realize(dword DeltaTime, long viewportCode)` (`TOOLS_TACTIC.h:81`, `e_draw.cpp:175`); ten `Create*Control` factory parameters `w`/`h` -> `width`/`height` (declarations `TOOLS_TACTIC.h:203-214`, definitions `b_ui.cpp:15,43,74,102,133,161-162,192,220,248-249,278`).
-- Original-engine bug references (docs/original-engine-bugs.md #...): none new.
+- Original-engine bug references (docs/original-engine-bugs.md): existing #223/#224 and review entries #453-#456 preserved; no new original-engine bug identified by this style-only batch.
 - GOG patches (docs/gog-binary-patches.md): none.
 - Cross-module checks (COMMON_H/extern vs definition/shared constants): `TOOLS_TACTIC.h` and `TOOLS_TACTIC_strings.h` are not included by any external module; no `COMMON_H` or shared-header changes.
 - Mandatory checks after edits:
   - build.ps1 (pwsh 7): accepted + analysis OK; `.text 0xb0f0` bytes on both sides.
   - build_debug_vc6.py --skip-build: parity OK.
-  - reccmp --nolib: Implemented 41/41 (100.00%), Accuracy 99.54%, Progress 99.54%; all 44 rows equal baseline (41 functions + 3 vtables; `TACTIC::DrawShips` 90.66%, `TACTIC::Realize` 90.36% tie-break residues unchanged); overall 4632/4632, 99.361729%.
+  - reccmp --nolib: Implemented 41/41 (100.00%), Accuracy 99.537183%, Progress 99.537183%; all 44 rows equal baseline (41 functions + 3 vtables; `TACTIC::DrawShips` 90.66%, `TACTIC::Realize` 90.36% tie-break residues unchanged); overall 4632/4632, 99.361729%.
   - datacmp: 37 variables / 0 issues; verexp: empty; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL: C/C++ CRLF, docs/notes LF.
   - update_html.py --include-exact TOOLS_TACTIC + index; all 210 canonical JSON reports match `baseline-style-audit` semantically (0 row/matching/diff differences ignoring timestamp/source; only the changed `TACTIC::Realize` residue source snippet updated, other 208 canonical JSON untouched).
 - Open questions/residues: none new; existing `TACTIC::DrawShips` 90.66% and `TACTIC::Realize` 90.36% tie-break residues unchanged.

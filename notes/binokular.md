@@ -35,18 +35,25 @@ module**, 108 library, **0 unknown**; export `0x10001000`. IDA 117, Ghidra 101
 | ref address | body | our symbol | row |
 |---|---|---|---|
 | 0x10001000 | `CreateEntity` (`new 0x134`, one vptr store) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001020 | `ret 0Ch`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001030 | `ret 4`, returns 0 (folded 4-way) | `?Execute@Entity@@UAEKK@Z` (survivor) | 100 |
-| 0x10001040 | `ret 8`, returns 0 (folded pair) | `?CreateState@Entity@@UAEKKK@Z` (survivor) | 100 |
+| 0x10001020 | `ret 0Ch`, returns 0 | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x10001030 | `ret 4`, returns 0 (folded 4-way) | `?f2@Entity@@UAEKK@Z` | 100 |
+| 0x10001040 | `ret 8`, returns 0 (folded pair) | `?CreateState@Entity@@UAEKKK@Z` | 100 |
 | 0x10001050 | scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x10001070 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001080 | `Init` (90 B) | `?Init@BINOKULAR@@UAEKPAX@Z` | 100 |
-| 0x100010e0 | the 0xE0 per-frame slot (528 B) | `?f4@BINOKULAR@@UAEKKK@Z` | 100 |
+| 0x10001070 | `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001080 | `Init` (90 B) | `?Init@BINOKULAR@@UAEHPAX@Z` | 100 |
+| 0x100010e0 | `Realize` per-frame slot (528 B) | `?Realize@BINOKULAR@@UAEJKJ@Z` | 100 |
 | 0x100012f0 | `SetQuad` (62 B; non-static member) | `?SetQuad@BINOKULAR@@QAEXPAUTEXTURED_SPRITE_FACE@@MMMMMMKK@Z` | 100 |
 
+Report display rows are `Entity::ProcessMessage` (0x10001020),
+`Entity::LoadState` (0x10001030), `Entity::Realize` (0x10001040),
+`Entity::`scalar deleting destructor'` (0x10001050), `Entity::Init` (0x10001070),
+`BINOKULAR::Init` (0x10001080), `BINOKULAR::Realize` (0x100010e0) and
+`BINOKULAR::SetQuad` (0x100012f0); the folded catalogue symbols above are the
+ones present in our analysis PDB.
+
 Vtables: **0x10006098** `BINOKULAR` (9 slots), **0x100060bc** `Entity`
-(9 slots). The class overrides `Init` and `f4` only; slot 4 is the per-frame
-call (`ret 8`), slot 1 `Init`, the rest are the shared `Entity` bodies.
+(9 slots). The class overrides `Init` and `Realize` only; slot 4 is the per-frame
+call (`Realize`, `ret 8`), slot 1 `Init`, the rest are the shared `Entity` bodies.
 
 ## Contract facts
 
@@ -67,7 +74,7 @@ call (`ret 8`), slot 1 `Init`, the rest are the shared `Entity` bodies.
   `this` use in the body). VC6's `__thiscall` pops its stack arguments like
   `__stdcall` (the body ends `ret 24h`), so the 62-byte body is unchanged while
   each call site sets `mov ecx, ebx`.
-- **`f4`** builds the four quads from the camera entity returned by
+- **`Realize`** builds the four quads from the camera entity returned by
   `api->v75(0)` on the first call only (`m_ready`), then every frame:
   five `SERVICE::v27(state, value)` calls (`0x0F,0`, `0x1B,1`, `0x13,1`,
   `0x14,3`, `3,3`), two `SERVICE::v12(face, texture)` draws (`&m_face[0]` and
@@ -93,15 +100,15 @@ None. Both earlier rows are resolved:
   reference stream, including the `mov ecx, [esi + 0x84]` reload before `v59`;
   every instruction and the 8-byte shorter body align. The outer call still
   reloads `m_api` from memory, so `m_api` is stored before the argument push.
-- **`f4` 0.9814 -> 100 and `SetQuad` (2026-12-17).** With `SetQuad` declared as
-  a free `__stdcall` function every other instruction matched; the only
+- **`Realize` 0.9814 -> 100 and `SetQuad` (2026-12-17).** With `SetQuad` declared
+  as a free `__stdcall` function every other instruction matched; the only
   difference was four missing `mov ecx, ebx` (`this` setup) at the four
   `SetQuad` call sites (`0x113c`, `0x11b0`, `0x11d4`, `0x1219`), which also made
-  ours 8 bytes shorter inside `f4` (`.text` stayed `0x4382` through padding).
+  ours 8 bytes shorter inside `Realize` (`.text` stayed `0x4382` through padding).
   `c2/lower/assign_register_argument.c` in the decompiled compiler shows the
   mechanism: a non-`fastcall` convention passes its first argument in
   `g_thiscall_arg_regs` (`ecx`). Declaring `SetQuad` as a member of `BINOKULAR`
-  reproduces all four instructions and makes both `f4` and `SetQuad` exact.
+  reproduces all four instructions and makes both `Realize` and `SetQuad` exact.
   Catalogue symbol updated to
   `?SetQuad@BINOKULAR@@QAEXPAUTEXTURED_SPRITE_FACE@@MMMMMMKK@Z`.
 

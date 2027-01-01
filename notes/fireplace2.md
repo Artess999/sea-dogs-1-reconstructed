@@ -64,7 +64,7 @@ Base prefix (0x158 bytes, identical to the FIRE/FIRE1 family):
 +0x010  m_handle (ctor -1)     +0x014 m_14   +0x018 m_18 (ctor 1)
 +0x084  m_84[0x40 bytes], zeroed by the ctor
 +0x104  m_104[3], zeroed by the ctor
-+0x140  m_pos[3] + m_dir[3] (six floats, Set6/SetValue and zeroed by ctor)
++0x140  m_pos[3] + m_dir[3] (six floats, SetAllValues/SetValue and zeroed by ctor)
 ```
 
 `m_dir.y` at +0x150 is the rotation angle: message type 0x0E writes it from the
@@ -217,3 +217,10 @@ real starts.
 
 - Changed source files: `FIREPLACE2.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Style-rule audit (FirePlace2)
+
+- Scanner `style_rules_scan.py --module FirePlace2 --include-exempt`: candidate=0; only standard `likely_exempt` categories (loop index `i`, coordinates, local scratch/layout placeholders; §4/§9.3).
+- Retained exceptions: none; `#pragma optimize` uses are documented under Residues.
+- Original-engine bug references: #237-#239 and #408 preserved; GOG patches: none.
+- No code/data-form exceptions remain; acceptance stays 18/18 at 100.00%.

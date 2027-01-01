@@ -4,7 +4,7 @@ Shared `CVECTOR` definition lives in `COMMON_H/cvector.h` (layout and inline ope
 
 Status: **IN PROGRESS** (2026-12-27). `Camera::trace`, both `Camera::ProcessMessage` overloads and sixteen other rows are exact **100.00%** matches; target accuracy is **98.94%**. The remaining residues are `Camera::Execute` (81.67%) and `Camera::Move` (96.07%).
 
-`datacmp` **4 variables / 0 issues**; `verexp` empty; all three module tables
+`datacmp` **9 variables / 0 issues**; `verexp` empty; all three module tables
 100%; PE structural missed-method audit has no strong structure-only start in
 the module range (one documented jump-table-edge byte). Nineteen rows are exact
 (including `CVECTOR::CVECTOR`, `Camera::ProcessMessage(unsigned char *)` and `Camera::trace`); two rows remain
@@ -16,14 +16,14 @@ compiler/source-shape residues, none with missing logic or a missing call.
 |---|---|
 | `reccmp --nolib` | Accuracy **98.94%**, Progress **98.94%**, Implemented **100.00% (21 / 21)** |
 | exact rows | `CVECTOR::CVECTOR` and all module rows at 100% except the two open rows: `Camera::Execute` 81.67, `Camera::Move` 96.07 |
-| `datacmp --all --verbose` | **4 variables, 0 issues**, all MATCH: `g_log`, `g_eventData`, `_TI1H`, `_TI2PAD`; all 25 module strings (20 data + 5 function-name) are direct literals catalogued as `STRING` markers (dead `0x1000e0dc` `"ll"` has no recompiled counterpart) |
+| `datacmp --all --verbose` | **9 variables, 0 issues**, all MATCH: `g_funcExecuteName`, `g_funcProcessName`, `g_funcProcessDataName`, `g_funcMoveName`, `g_funcTraceName`, `g_log`, `g_eventData`, `_TI1H`, `_TI2PAD`; the five function-name arrays are `GLOBAL`; the 20 data strings are catalogued as `STRING` markers (dead `0x1000e0dc` `"ll"` has no recompiled counterpart) |
 | `verexp` | empty (0 lines, exit 0) |
-| `vtable` | **3 tables, 100%**: `CAMERA_FOLLOW_BASE` `0x1000c0d0`, `Entity` `0x1000c0fc`, `Camera` `0x1000c218` |
+| `vtable` | **3 tables, 100%**: `GAME_ENTITY` `0x1000c0d0`, `Entity` `0x1000c0fc`, `Camera` `0x1000c218` |
 | `.text` | reference `0xae4a`; accepted and analysis builds both **`0xae4a`**; `build_debug_vc6.py --target CAMERA_FOLLOW --skip-build` reports `.text 0xae4a bytes on both sides` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects x4 = **4 TUs**) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` 12.00.8168, `C1`/`C1XX` 12.00.8472, `C2` 12.00.8447, `LINK` 6.00.8447; fingerprint `LIB-DIFF` (all four `0x0b20ff` module objects match; one ref-only CRT closure entry `0xc1c7b`) |
 | target flags | `tools/recon/targets.json` CAMERA_FOLLOW row unchanged: `["/Od","/Og","/Oi","/Ot","/Oy","/Ob1","/Gs","/Gy","/Ow"]` |
 | annotations lint / catalogue | clean; `ref_inventory --check-catalogue`: `module bodies: 21, marked: 34`, no missing module body |
-| structure audit | module range `0x10001000..0x10005940`: no `code` span and no strong structure-only start; only the documented 1-byte `unclassified` edge `0x10003cdb` in the `f5` key-up jump-table dword; code spans `0x10007245`/`0x10009385` are CRT outside the module range; `structure_only_strong: []`; `blindspots`: `gap-unexplained: 3 (1 with non-padding bytes)`, 204 blind procedures all CRT/library at/after `0x10005940` |
+| structure audit | module range `0x10001000..0x10005940`: no `code` span and no strong structure-only start; only the documented 1-byte `unclassified` edge `0x10003cdb` in the `ProcessMessage(dword,dword,dword)` key-up jump-table dword; code spans `0x10007245`/`0x10009385` are CRT outside the module range; `structure_only_strong: []`; `blindspots`: `gap-unexplained: 2 (0 with non-padding bytes)`, 204 blind procedures all CRT/library at/after `0x10005940` |
 
 ## Current source notes
 
@@ -55,8 +55,8 @@ compiler/source-shape residues, none with missing logic or a missing call.
   squared-distance check. The component operands retain the reference
   parenthesization (`-((v - e).z)`, `((v - e).x)`), and the look-query loop uses
   the reference comma condition `while (m_currentPos.z += 0.03f, hitArray != 0)`
-  under the outer non-null guard. This restores the reference frame scale
-  `0x644` and aligns the follow-target block temp offsets; remaining differences
+  under the outer non-null guard. This restores our frame scale `0x644`
+  (reference `0x640`) and aligns the follow-target block temp offsets; remaining differences
   are CVECTOR temp-copy/frame layout in the normal/perpendicular blocks, two
   missing dead `fst` stores on the earlier squared-distance checks, and the
   query-branch test/increment schedule.
@@ -95,6 +95,11 @@ compiler/source-shape residues, none with missing logic or a missing call.
   nine `worldPos`/`vertexWorld` point-transform products (operand side swaps
   and term order); semantic coverage, calls, stores and frame offsets are
   complete.
+- **`NormalizeVector` pragma.** `sd1_source/CAMERA_FOLLOW/c_move.cpp` wraps
+  `NormalizeVector` in `#pragma inline_depth(0)` / `#pragma inline_depth()`;
+  the exact matching necessity of this pragma was not re-verified by a
+  comparative rebuild here and is flagged for the source/style-audit pass
+  (`docs/style-rules-audit.md` §8.31).
 
 ## Inventory and catalogue
 
@@ -102,21 +107,25 @@ compiler/source-shape residues, none with missing logic or a missing call.
 **21 module**, **212 library**, **16 unknown**; export `0x10001140` is
 `?CreateEntity@@YAPAVEntity@@PAD@Z`. The 16 unknowns are:
 - five interior catch/SEH funclets per big try body (`0x10003185`/`0x100031c2`
-  in `Realize`, `0x10003c6d`/`0x10003ca7` in `f5`,
+  in `Realize`, `0x10003c6d`/`0x10003ca7` in `ProcessMessage(dword,dword,dword)`,
   `0x1000465b`/`0x10004695` in `ProcessMessage`,
   `0x100051fe`/`0x1000523b` in `Move`, `0x100058af`/`0x100058ec` in `trace`),
   not separate functions;
-- `0x10003d18` (40 bytes) inside the `f5` switch-table region;
+- `0x10003d18` (40 bytes) inside the `ProcessMessage(dword,dword,dword)` switch-table region;
 - five 10-byte SEH thunks at `0x1000be00..0x1000be40`.
 
 The catalogue marks 21 `FUNCTION`, 13 `LIBRARY` (`??3`, `__fpmath`,
 `__cfltcvt_init`, `??2`, `__CxxThrowException@8`, `__CRT_INIT@12`,
 `DllEntryPoint`, `_DllMain@12`, `__CIacos`, `__ftol`, `_strcpy`, `_memset`,
-`_memcpy`), 4 `GLOBAL`, 25 `STRING` and 3 `VTABLE` markers. `0x100013d0` is catalogued
-with the PDB survivor `??_GCamera@@UAEPAXI@Z`. `CAMERA_FOLLOW_BASE::f4`
-is defined in `a_base.cpp` and linked at `0x10001140` in our image, catalogued
-at its reference address `0x100046b0`; the base `Realize`/`ProcessMessage`
-folded ret-4 zero body is catalogued as `?Realize@CAMERA_FOLLOW_BASE@@UAEKK@Z`.
+`_memcpy`), 9 `GLOBAL`, 20 `STRING` and 3 `VTABLE` markers. The nine GLOBAL
+markers are the five function-name arrays `g_funcExecuteName`,
+`g_funcProcessName`, `g_funcProcessDataName`, `g_funcMoveName`,
+`g_funcTraceName` plus `g_log`, `g_eventData`, `_TI1H` and `_TI2PAD`.
+`0x100013d0` is catalogued with the PDB survivor `??_GCamera@@UAEPAXI@Z`.
+`GAME_ENTITY::Realize` is defined in `a_base.cpp` and catalogued at its
+reference address `0x100046b0` as `?Realize@GAME_ENTITY@@UAEJKJ@Z`; the base
+folded zero-ret4 bodies are `?LoadState@Entity@@UAEKK@Z` at `0x10001070` and
+`?Execute@GAME_ENTITY@@UAEJK@Z` at `0x100010c0`.
 
 ## Residues (all rows open in `reports/reccmp/CAMERA_FOLLOW.json`)
 
@@ -126,7 +135,7 @@ layout, CVECTOR temporary/copy counts, and VC6 instruction/register selection.
 No reference call, handler or field write is missing.
 
 1. **`Camera::Execute` 81.67% (ref frame `0x640`, 1580 ins vs ours
-   frame `0x644`, 1593 ins).** Rebuilt the source shape with the reference
+   frame `0x644`, 1588 ins).** Rebuilt the source shape with the reference
    FE local layout and CVECTOR temporaries: exact 56-locals layout through the
    catch `error` slot, view angles/viewPos construction, reversed view-scale
    condition and `lookMode` branch order, inlined `tiltBlend`, removed extra
@@ -140,7 +149,7 @@ No reference call, handler or field write is missing.
    frame), the two earlier squared-distance checks missing the reference dead
    `fst` store, and the look-query test/increment instruction schedule. No call,
    handler, field or branch is missing.
-2. **`Camera::Move` 95.94% (ref frame `0x310`, 641 compared ins vs ours 641
+2. **`Camera::Move` 96.07% (ref frame `0x310`, 641 compared ins vs ours 641
    ins, same frame `0x310`).** All calls (including the single out-of-line
    `CVECTOR` constructor call at `normalDir`), field accesses, branches,
    exception handlers and stack offsets match; the plane, normalization,
@@ -187,7 +196,7 @@ No reference call, handler or field write is missing.
 
 ## Missing LIBC closure closed (2026-12-19)
 
-`tools/recon/targets.json` adds `/INCLUDE:` roots for the missing `LIBC.LIB` chain: `__iob`, `__freebuf`, `_calloc`, `__close`, `__fcloseall`, `__commit`, `__dosmaperr`, `_fclose`, `_fflush`, `__ftol`, `__allmul`, `__allshl`, `__lseek`, `__stricmp`, `__aulldiv`, `__aullrem`, `__write`. The restored members are `_file.obj`, `_freebuf.obj`, `calloc.obj`, `close.obj`, `closeall.obj`, `commit.obj`, `dosmap.obj`, `fclose.obj`, `fflush.obj`, `ftol.obj`, `llmul.obj`, `llshl.obj`, `lseek.obj`, `osfinfo.obj` (its referenced COMDATs pulled transitively), `stricmp.obj`, `ulldiv.obj`, `ullrem.obj`, `write.obj`. `KERNEL32` imports now match the reference (`CloseHandle`, `FlushFileBuffers`, `GetLastError`, `SetFilePointer`, `SetStdHandle` restored); the missing-code scan is clean. ICF survivor selection changed with the CRT members, so markers `0x10001070` (`Entity::ProcessMessage`) now use `?LoadState@Entity@@UAEKK@Z` and `0x10001090` (`Entity::`scalar deleting destructor'`) uses `??_GCAMERA_FOLLOW_BASE@@UAEPAXI@Z`; all 21 rows and all 3 vtables are restored. Final `.text` is `0xa35a` accepted/analysis vs reference `0xae4a`; `reccmp --nolib` 87.66% / 87.66% with 21/21 Implemented, `datacmp` 28 variables / 0 issues, vtables 3/3 100%, `verexp` empty. Remaining Rich differences are `0xc1c7b` AliasObj and closure counts (`0x10000 52/49`, `0xa1fe8 71/58`); no missing library code or imports remain.
+`tools/recon/targets.json` adds `/INCLUDE:` roots for the missing `LIBC.LIB` chain: `__iob`, `__freebuf`, `_calloc`, `__close`, `__fcloseall`, `__commit`, `__dosmaperr`, `_fclose`, `_fflush`, `__ftol`, `__allmul`, `__allshl`, `__lseek`, `__stricmp`, `__aulldiv`, `__aullrem`, `__write`. The restored members are `_file.obj`, `_freebuf.obj`, `calloc.obj`, `close.obj`, `closeall.obj`, `commit.obj`, `dosmap.obj`, `fclose.obj`, `fflush.obj`, `ftol.obj`, `llmul.obj`, `llshl.obj`, `lseek.obj`, `osfinfo.obj` (its referenced COMDATs pulled transitively), `stricmp.obj`, `ulldiv.obj`, `ullrem.obj`, `write.obj`. `KERNEL32` imports now match the reference (`CloseHandle`, `FlushFileBuffers`, `GetLastError`, `SetFilePointer`, `SetStdHandle` restored); the missing-code scan is clean. ICF survivor selection changed with the CRT members, so markers `0x10001070` (`Entity::ProcessMessage`) now use `?LoadState@Entity@@UAEKK@Z` and `0x10001090` (`Entity::`scalar deleting destructor'`) uses `??_EGAME_ENTITY@@UAEPAXI@Z` (current catalogue); all 21 rows and all 3 vtables are restored. After that closure step `.text` was `0xa35a` accepted/analysis vs reference `0xae4a`; `reccmp --nolib` read 87.66% / 87.66% with 21/21 Implemented, `datacmp` 28 variables / 0 issues, vtables 3/3 100%, `verexp` empty; later passes closed the remaining rows (current state above). Remaining Rich differences are `0xc1c7b` AliasObj and closure counts (`0x10000 52/49`, `0xa1fe8 71/58`); no missing library code or imports remain.
 
 ## Parser boundary audit (2026-12-26)
 

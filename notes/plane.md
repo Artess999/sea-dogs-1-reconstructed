@@ -2,7 +2,7 @@
 
 Status: **CLOSED** (2026-12-26). **43/43** catalogued module bodies
 implemented and matched; `reccmp --nolib` reads Accuracy **100.00%**, Progress
-**100.00%**, Implemented **43/43**. `datacmp` 26 variables / 0 issues, `verexp`
+**100.00%**, Implemented **43/43**. `datacmp` 2 variables / 0 issues, `verexp`
 empty, all four vtables 100%, PE audit clean in the module range.
 `HandleCommand2000` is the only raw tie-break (raw 96.08, effective 100.00*,
 only the case-5 argument-pointer register differs); every other module row is
@@ -36,9 +36,9 @@ two return-0 blocks.
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 43/43 (all rows 100%; `HandleCommand2000` raw 96.08, effective 100.00*) |
-| `datacmp --all` | 26 variables, 0 issues (real module data and dead reference data all MATCH) |
+| `datacmp --all` | 2 variables, 0 issues (real module data and dead reference data all MATCH) |
 | `verexp` | empty (exit 0, 0 lines) |
-| `vtable` | 4 tables, 100%: `0x1000a0b0` `PLANE_BASE`, `0x1000a0dc` `Entity`, `0x1000a100` `PLANE_IDF`, `0x1000a108` `PLANE` |
+| `vtable` | 4 tables, 100%: `0x1000a0b0` `GAME_ENTITY`, `0x1000a0dc` `Entity`, `0x1000a100` `IDF`, `0x1000a108` `PLANE` |
 | `.text` | ref `0x82bc`, accepted/analysis `0x8294` (accepted == analysis; `build_debug_vc6.py`: `.text 0x8294 bytes on both sides`) |
 | `.rdata` | ref `0x9ce`, accepted `0x95e`, analysis `0x96e` (debug-directory shift); module string/constant block matches bytes/order |
 | `.data` | ref `0x24b8`, accepted/analysis `0x2498`; module block `0x1000b030..0x1000b378` byte-identical |
@@ -51,24 +51,26 @@ two return-0 blocks.
 `ref_inventory --target PLANE`: 187 bodies, **43 module**, 144 library, **0
 unknown**; export `0x10001740` = `?CreateEntity@@YAPAVEntity@@PAD@Z` (takes
 `char *` and ignores it). `--check-catalogue` reports no missing module body.
-The catalogue has 43 FUNCTION markers, 19 LIBRARY markers, 26 STRING, 26 GLOBAL
-(dead/shared module data) and 4 VTABLE markers.
+The catalogue has 43 FUNCTION, 19 LIBRARY, 50 STRING, 2 GLOBAL (dead/shared
+module data) and 4 VTABLE markers (118 markers total).
 
 Four translation units match the reference's four module objects
 (`0x0b/8447`):
 
-- `a_base.cpp` - `PLANE_BASE` constructor/vtable methods.
-- `b_data_early.cpp` - `g_taskNames`, `PLANE_IDF` methods, `PLANE_SHIP::GetSlot`
+- `a_base.cpp` - `GAME_ENTITY` constructor/vtable methods.
+- `b_data_early.cpp` - `g_taskNames`, `IDF` methods, `PLAYER::GetSlot`
   (kept in a separate TU so `/Ob2` does not inline it away).
 - `c_plane.cpp` - `PLANE` methods, `CreateEntity`, live string literals.
 - `d_data_late.cpp` - trailing dead UI/date strings and month pointer table.
 
 `Entity` has 9 vtable slots; the shared folded Entity stubs are named by the
 PDB survivors our build keeps (`??_GEntity@@UAEPAXI@Z` at `0x10001050`,
-`?f4@Entity@@UAEKKK@Z` at `0x10001080`, `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z`
-at `0x10001090`, `?f5@Entity@@UAEKKKK@Z` at `0x100010a0`).
-`PLANE_IDF` destructor is out-of-line in `b_data_early.cpp` so `PLANE::Init`
-emits the call to `??1PLANE_IDF` rather than inlining the cleanup.
+`?Init@Entity@@UAEHPAX@Z` at `0x10001070`,
+`?CreateState@Entity@@UAEKKK@Z` at `0x10001080`,
+`?LoadState@Entity@@UAEKK@Z` at `0x10001090`,
+`?ProcessMessage@Entity@@UAEJKKK@Z` at `0x100010a0`).
+`IDF` destructor is out-of-line in `b_data_early.cpp` so `PLANE::Init`
+emits the call to `??1IDF` rather than inlining the cleanup.
 `NAV_SKY_EVENT::m_state` is signed `int` (switch includes `-1`).
 `PLANE::ProcessMessage` includes case **2004** (`m_active3498 = 1; return 1;`).
 
@@ -146,14 +148,21 @@ passed to the callee. Recompiled analysis and full `reccmp` rows are 100.00%
 for `PLANE::ProcessMessage(unsigned char *)`.
 
 Rows at 100 include constructors/destructors and Entity stubs, every
-`PLANE_IDF` method, `PLANE::Init`, `PLANE::TickRecords`, `PLANE::GetGroupRatio`,
+`IDF` method, `PLANE::Init`, `PLANE::TickRecords`, `PLANE::GetGroupRatio`,
 `UpdateFleetOrders`, `SetShipOrder`, `EvaluateOrders` (raw-exact with the
 `valid` flag, inner `targetId` scope, local `shipId`, and `sqrtf`),
 `ChooseShipOrder` (raw-exact with the indexed friendly-record scan),
 `AdvanceGroupOrder`, `UpdateAmmoSelection`, `ProcessEngagements`,
 `UpdateShipEffects`, `Realize`, `ProcessMessage`,
 `GetFleetRatio`, `UpdateTactics`, `AddShip`, `IsOwnShip`, `IsHostile`,
-`PLANE_SHIP::GetSlot`, all four vtables and `CreateEntity`.
+`PLAYER::GetSlot`, all four vtables and `CreateEntity`.
+
+Open form note (B09-N1): `PLANE::UpdateTactics` (`sd1_source/PLANE/c_plane.cpp:812`)
+computes `int result = (int)m_currentShip;` and tests it as a boolean; this
+matches the reference 100.00% row (`ref/rea/ida/PLANE/asm/10003150.asm` loads
+`[esi+16Ch]` and tests `eax`). A cleaner `if (!m_currentShip) return 0; ...
+return ProcessEngagements();` form has not been rebuilt/re-measured in this
+notes-only pass.
 
 ## Missing CRT code closure restored (2026-12-18)
 

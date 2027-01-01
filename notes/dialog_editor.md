@@ -1,9 +1,10 @@
 # DIALOG_EDITOR — dialog editor
 
-Status: **CLOSED** (2026-12-17). 13/13 module bodies implemented and matched,
+Status: **CLOSED** (2027-01-01). 13/13 module bodies implemented and matched,
 `reccmp --nolib` Accuracy **100.00%** / Progress **100.00%**, `datacmp` 0
-issues (3 variables), `verexp` empty, both vtables 100, PE audit clean in the
-module range. All 13 function rows are raw exact.
+issues (3 variables), `verexp` empty, both vtables 100%, PE audit clean in the
+module range. All 13 function rows are raw exact. Original-engine bug
+recorded: #240 (behavior preserved).
 
 ## Numbers
 
@@ -15,7 +16,7 @@ module range. All 13 function rows are raw exact.
 | `vtable` | 2 tables, 100% |
 | `.text` | ref `0x49b6`, ours `0x49a2` (20 bytes short) |
 | `.rdata` | ref `0x996`, analysis `0x906` (accepted `0x8e6`) |
-| `.data` | ref `0x1e18`, ours `0xef8` |
+| `.data` | ref `0x1e18`, ours `0xf18` |
 | `.reloc` | ref `0x83e`, ours `0x598` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`, target flag `/Ow`; `LIB-DIFF` (see below) |
 
@@ -28,16 +29,16 @@ prefix `0x10001000..0x1000191a`; `0x10001920` is `operator new`.
 | ref address | body | catalogue symbol | row |
 |---|---|---|---|
 | 0x10001000 | `CreateEntity` — `new DIALOG_EDITOR` (0x640) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001020 | folded `ret 4` return-0 group | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001030 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001040 | folded `ret 8` return-0 group | `?f4@Entity@@UAEKKK@Z` | 100 |
-| 0x10001050 | `ret 0C`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001060 | shared scalar deleting destructor | `??_GDIALOG_EDITOR@@UAEPAXI@Z` | 100 |
-| 0x10001080 | `Init(api)` (619 B) | `?Init@DIALOG_EDITOR@@UAEKPAX@Z` | 100 |
-| 0x100012f0 | `Realize(delta)` — rebuild list flag (92 B) | `?Realize@DIALOG_EDITOR@@UAEKK@Z` | 100 |
-| 0x10001350 | `f5(msg, wparam, lparam)` — ESC closes (53 B) | `?f5@DIALOG_EDITOR@@UAEKKKK@Z` | 100 |
-| 0x10001390 | `ProcessMessage` (330 B) | `?ProcessMessage@DIALOG_EDITOR@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100014e0 | `f4` — return 0 | `?f4@DIALOG_EDITOR@@UAEKKK@Z` | 100 |
+| 0x10001020 | folded `ret 4` return-0 group | `?ProcessMessage@Entity@@UAEJPAE@Z` | 100 |
+| 0x10001030 | `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001040 | folded `ret 8` return-0 group | `?Realize@Entity@@UAEJKJ@Z` | 100 |
+| 0x10001050 | `ret 0C`, returns 0 | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x10001060 | shared scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x10001080 | `Init(api)` (619 B) | `?Init@DIALOG_EDITOR@@UAEHPAX@Z` | 100 |
+| 0x100012f0 | `Execute(delta)` — rebuild list flag (92 B) | `?Execute@DIALOG_EDITOR@@UAEJK@Z` | 100 |
+| 0x10001350 | `ProcessMessage(unsigned long, unsigned long, unsigned long)` — ESC closes (53 B) | `?ProcessMessage@DIALOG_EDITOR@@UAEJKKK@Z` | 100 |
+| 0x10001390 | `ProcessMessage(unsigned char *)` (330 B) | `?ProcessMessage@DIALOG_EDITOR@@UAEJPAE@Z` | 100 |
+| 0x100014e0 | `Realize` — return 0 | `?Realize@DIALOG_EDITOR@@UAEJKJ@Z` | 100 |
 | 0x100014f0 | `BuildMenu` — ws_hmenu create/fill (353 B) | `?BuildMenu@DIALOG_EDITOR@@QAEHXZ` | 100 |
 | 0x10001660 | `BuildList` — ws_list + file scan (699 B) | `?BuildList@DIALOG_EDITOR@@QAEJJURECT_F@@PAD1@Z` | 100 |
 
@@ -69,8 +70,8 @@ reproduced, which is the bulk of the `.data`/`.rdata` size difference.
 +0x0A8  long   m_A8          init -1 (unused)
 +0x0B4  char   m_file[MAX_PATH] current dialog file / name
 +0x1B8  0x208 untyped pad
-+0x3C0  char   m_name1[0x104] "Capitan Jack"
-+0x4C4  char   m_name2[0x104] "Overlord", then first byte cleared to 0
++0x3C0  char   m_captainName[0x104] "Capitan Jack"
++0x4C4  char   m_overlordName[0x104] "Overlord", then first byte cleared to 0
 +0x5D0  long   m_fontHeight  *(long *)(g_widget + 0x1314)
 +0x5D4  long   m_5D4         init -1
 +0x5DC  long   m_5DC         0
@@ -78,7 +79,7 @@ reproduced, which is the bulk of the `.data`/`.rdata` size difference.
 +0x5E4  long   m_5E4         0
 +0x5E8  RECT_F m_rect[5]     5 * 16 bytes
 +0x638  long   m_638         0
-+0x63C  long   m_rebuild     set by message type 0x394, consumed by Realize
++0x63C  long   m_rebuild     set by message type 0x394, consumed by Execute
 ```
 
 `m_rect[0]` is `{0, 1, 0.76f, lineH}` (`left/right/bottom/top`), `m_rect[1]`
@@ -128,11 +129,12 @@ buffer).
   match and every `FindNextFileA` hit, copies `cFileName` into `FileName`,
   truncates it at `strlen - trim`, and sends 0x38B `"s"` with the name; closes
   the handle and returns the list handle.
-- `Realize`: when `m_rebuild` is set, rebuilds the list with the default rect
+- `Execute`: when `m_rebuild` is set, rebuilds the list with the default rect
   `m_rect[0]`, `"DIALOGS"`, `"*.d"`, and clears `m_rebuild`; returns 0.
-- `f5`: on `msg == 0x100 && wparam == 0x1B` sends event 0x391 `(3, m_04, 0)`
+- `ProcessMessage(unsigned long, unsigned long, unsigned long)`: on
+  `msg == 0x100 && wparam == 0x1B` sends event 0x391 `(3, m_04, 0)`
   through `m_extra`; returns 0.
-- `ProcessMessage`: returns 0 on null; copies the head and caches `m_list` and
+- `ProcessMessage(unsigned char *)`: returns 0 on null; copies the head and caches `m_list` and
   `reserved`. Type 0x38D: if `command == m_list`, formats `m_file = "%s.d"`
   from the message string at `+0x1C`, creates `"dialog_terminal"` (0x80)
   through `v35` when `v40(m_terminal)` is null, formats the path
@@ -140,7 +142,7 @@ buffer).
   `m_04`, calls `BuildMenu`, returns 0; otherwise if `command == m_hmenu`,
   switches on `reserved` and for case 1 sends event 0x391 through `m_extra`,
   returns 0. Type 0x394 sets `m_rebuild = 1`, returns 0. Other types return 0.
-- `f4`: returns 0.
+- `Realize`: returns 0.
 
 ## Residues
 
@@ -158,7 +160,7 @@ buffer).
 3. **Dead second TU.**
    - Reference `.data` carries ~0x527 bytes of dead string literals from
      discarded old editor code; ours has only the live literals. `.data` is
-     `0xef8` vs `0x1e18`.
+     `0xf18` vs `0x1e18`.
    - Reference Rich has `0x0c/7291` x1 (one older LIBC object; `LIB-DIFF`);
      ours does not pull it. Our dead helper pulls `malloc`/`free`/`strncmp`
      so `.text` is `0x49a2` vs `0x49b6` (20 bytes short) and `.reloc` is

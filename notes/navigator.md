@@ -20,18 +20,21 @@ Verification after the fixes: `Implemented 100.00% (97/97)`, Accuracy/Progress 9
 
 ## Kept string globals
 
-- 340 of the 342 convertible `0_data.cpp` single-string `char[]` globals are
-  inline literals with `STRING` markers; 5 remain `GLOBAL`:
-  - `g_keyLeftCharge`, `g_keyBackCharge`, `g_keyRightCharge` - `sizeof`
-    `memcpy`/`memset` key buffers (`e_entity.cpp`).
-  - `g_sunEntityName` and `g_eventFormatFfl` - each used twice in
-    `NAVIGATOR::ProcessMessage(LPBYTE)`; inlining emits two literal
-    addresses where the reference has one global address, shifting the
-    reccmp jump-table placeholder (ProcessMessage 0.951103 -> 0.950238).
+- Current annotations have 22 `GLOBAL` markers, all numeric/pointer/table
+  globals: `_TI2PAD`, `g_minZoomScale`, `g_gridStep`, `g_minDistanceToEnemy`,
+  `g_distanceBetweenShips`, `g_fireRangeModifier`, `g_unk_15098[12]`,
+  `g_ammoItemNames[4][32]`, `g_townNationData[211]`, the four
+  `g_ammoItemName*` arrays, `g_months[12]`, `g_defaultFieldValue[2]`,
+  `g_dirs[8][2]`, `g_babaBottomTexture`, `g_babaTopTexture`, `g_fantomId`,
+  `g_clockManager`, `g_combatShips`, `g_keyTable`; the module's 342 string
+  literals are `STRING` markers.
+- The earlier five kept string globals (`g_keyLeftCharge`, `g_keyBackCharge`,
+  `g_keyRightCharge`, `g_sunEntityName`, `g_eventFormatFfl`) no longer exist
+  in the source or catalogue: `j_process.cpp:19-20` uses local
+  `"sun"`/`"ffl"` pointers and the key buffers are inline literals.
 - Current verification: `.text` parity `0x12520`, 103 report rows (97/97
-  implemented), Accuracy/Progress 96.35%, 16 residue rows below 100; all
-  row metrics and `.text` match clean HEAD, diffs are data-label to
-  string-label only.
+  implemented), Accuracy/Progress 96.35% (96.346148%), 16 residue rows below
+  100; `datacmp` 22 variables / 0 issues, `verexp` empty, 6/6 vtables 100%.
 
 ## `NAVIGATOR_MAP::ScanBlock` 41.31% -> 51.32% (2026-12-27)
 
@@ -1826,7 +1829,7 @@ separate `return 0` statements do not merge once the register holds the zero).
 ## Sixth pass: `NAVIGATOR_IDF::FindKey` 92.31 -> 100%
 
 The reference body is byte-identical to `DT_IDF::FindRecord` and
-`INTRO_IDF::FindRecord` (81 bytes, both 100%). Its source shape is the plain
+`IDF::FindRecord` (81 bytes, both 100%). Its source shape is the plain
 string hash loop plus a single counted loop:
 
 ```cpp
@@ -2013,7 +2016,8 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `rtti_unmarked: []`.
 - `tools/reccmp/annotations_lint.py --strict --refs ref/MODULES`: exit 0.
 - `ref_inventory.py --check-catalogue reccmp/annotations/NAVIGATOR.cpp --target NAVIGATOR`: clean
-  (inventory reports 91 module bodies marked / 278 total).
+  (current in-memory inventory: 278 bodies = 90 module + 181 library + 7 unknown;
+  `check_catalogue`: module bodies 90, marked 277).
 
 ## Third-pass changes
 
@@ -2512,6 +2516,7 @@ Reccmp --nolib: Accuracy **96.35%**, Progress **96.35%**, Implemented **97/97**;
   - Rule 8: `NAVIGATOR.h:332` `NAV_MSG_AMMO::m_name[1]` is a trailing message string payload; `100037E0.asm` case 2028 `0x1000466a-0x10004670` does `add eax,4; push eax; call sub_100072D0` (`SelectAmmo`) on the payload; same as §8.1 message flexible tails.
   - Rule 8: `NAVIGATOR.h:380` `NAV_EVENT_PACKET::m_payload[1]` is the trailing variable-length event payload; `ref/rea/ida/NAVIGATOR/asm/10008780.asm` `0x100087b6-0x100087e5` copies `header.id` bytes from the packet (`rep movsd`/`rep movsb`) into the local event buffer; same as §8.1 flexible tails.
   - Rule 5: `d_map.cpp:689` `goto second_pass;` and `:708` `second_pass:` in `NAVIGATOR_MAP::FindPath3`; reference `ref/rea/ida/NAVIGATOR/asm/1000C3B0.asm` shares the second-pass head (`0x1000C478` `jge loc_1000C60E`; `0x1000C60E-0x1000C61A` sets `firstFound=0` and jumps to `0x1000C51C`, also reached after the normal copy at `0x1000C4AE-0x1000C4F9`). Structured rewrite trial dropped 0.695205 -> 0.617241.
+- Open style-audit item (B09-m2): `h_mapui.cpp:501,505` (`goto links_done;` / `links_done:` in `RemoveTarget`) and `h_mapui.cpp:1025,1039,1046,1063,1070,1077` (`goto found;` / `found:` in `FindNearbyPoint`) remain forward exits that are not cleanup/error-exit and are not yet listed in `docs/style-rules-audit.md` §8.10; the scanner classifies them as `likely_exempt` (rule 5).
 - Original-engine bug references (`docs/original-engine-bugs.md`): existing NAVIGATOR entries preserved; no new original-engine bug identified by this style-only batch.
 - GOG patches (`docs/gog-binary-patches.md`): unchanged.
 - Cross-module checks: `NAVIGATOR.h` is included directly only by `PLANE/PLANE.h:17` (itself included only by `PLANE/a_base.cpp`, `b_data_early.cpp`, `c_plane.cpp`), verified across `sd1_source/`; no COMMON_H or other module changes. Both NAVIGATOR and PLANE were rebuilt and measured; PLANE has 0 row/matching/recomp diffs vs baseline.

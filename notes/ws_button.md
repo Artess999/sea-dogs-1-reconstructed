@@ -1,17 +1,20 @@
 # WS_BUTTON — first round record
 
-Status: **CLOSED** (first pass 2026-12-14; `Realize`, `f4`, `f5` and
-`ProcessMessage` closed 2026-12-18). 15 rows (all module functions; the CRT
-startup `0x10001d06` is an explicit `LIBRARY` row excluded by `--nolib`);
+Status: **CLOSED** (first pass 2026-12-14; `Execute`, `Realize`,
+`ProcessMessage(dword,dword,dword)` and `ProcessMessage(unsigned char *)`
+closed 2026-12-18). 15 rows (all module functions; the CRT startup
+`0x10001d06` is an explicit `LIBRARY` row excluded by `--nolib`);
 Accuracy **100.00%**, Progress **100.00%**, Implemented 15/15; `datacmp` 3 variables /
 0 issues, `verexp` empty, both vtables 100, audits clean. All fifteen module
 rows are raw 100 (`Init` closed 2026-12-26). The target row
 carries `/Ow`; it raised Accuracy 97.70 -> 97.99 before the named-row closure
-passes. `f4` closed by restoring the reference helper as a free `__fastcall
-SetBox(RECT_F rect, WS_BOX * box)` (rectangle argument first, box pointer
-second), `f5` closed by routing the `0x200` hover state through a local
-assignment before storing `m_state`, and `ProcessMessage` closed by restoring
-the shared `done:` exit and the reference declaration order.
+passes. `Realize` (slot 4, called `f4` in earlier rounds) closed by restoring
+the reference helper as a free `__fastcall SetBox(RECT_F rect, WS_BOX * box)`
+(rectangle argument first, box pointer second),
+`ProcessMessage(dword,dword,dword)` (slot 5, called `f5` earlier) closed by
+routing the `0x200` hover state through a local
+assignment before storing `m_state`, and `ProcessMessage(unsigned char *)`
+closed by restoring the shared `done:` exit and the reference declaration order.
 
 ## Numbers
 
@@ -29,25 +32,27 @@ the shared `done:` exit and the reference declaration order.
 | 0x10001000 | `RECT_F::IsInside(long, long)` (62 B) | `?IsInside@RECT_F@@QAEKJJ@Z` | 100 |
 | 0x10001040 | `CreateEntity` (`new 0x10F4`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001070 | `SetBox(RECT_F, WS_BOX *)` (207 B) | `?SetBox@@YIXURECT_F@@PAUWS_BOX@@@Z` | 100 |
-| 0x10001140 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | unlisted (perfect LIBRARY-style row) |
-| 0x10001150 | `ret 4` (folded, kept as `Execute`) | `?Execute@Entity@@UAEKK@Z` | 100 |
-| 0x10001160 | `ret 8` | `?CreateState@Entity@@UAEKKK@Z` | 100 |
-| 0x10001170 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | — |
-| 0x10001180 | deleting `Delete` of `Entity` | `?Delete@Entity@@UAEKK@Z` | — |
-| 0x100011a0 | deleting destructor (73 B) | `??_GWS_BUTTON@@UAEPAXI@Z` | 100 |
-| 0x100011f0 | `Init` (318 B) | `?Init@WS_BUTTON@@UAEKPAX@Z` | 100 |
-| 0x10001330 | `Realize` (191 B) | `?Realize@WS_BUTTON@@UAEKK@Z` | 100 |
-| 0x100013f0 | slot 4, draw pass (503 B) | `?f4@WS_BUTTON@@UAEKKK@Z` | 100 |
+| 0x10001140 | `Entity::Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001150 | `Entity::ProcessMessage(unsigned long)` (`ret 4`, folded) | `?f2@Entity@@UAEKK@Z` | 100 |
+| 0x10001160 | `Entity::Realize` (`ret 8`, folded) | `?Realize@Entity@@UAEJKJ@Z` | 100 |
+| 0x10001170 | `Entity::ProcessMessage(dword,dword,dword)` (`ret 0Ch`, folded) | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x10001180 | `Entity` scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x100011a0 | `WS_BUTTON` scalar deleting destructor (73 B) | `??_EWS_BUTTON@@UAEPAXI@Z` | 100 |
+| 0x100011f0 | `Init` (318 B) | `?Init@WS_BUTTON@@UAEHPAX@Z` | 100 |
+| 0x10001330 | `Execute` (191 B) | `?Execute@WS_BUTTON@@UAEJK@Z` | 100 |
+| 0x100013f0 | slot 4, draw pass (503 B) | `?Realize@WS_BUTTON@@UAEJKJ@Z` | 100 |
 | 0x100015f0 | `SetText` (291 B) | `?SetText@WS_BUTTON@@QAEXXZ` | 100 |
-| 0x10001720 | `ProcessMessage` (503 B) | `?ProcessMessage@WS_BUTTON@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001940 | slot 5, mouse (383 B) | `?f5@WS_BUTTON@@UAEKKKK@Z` | 100 |
+| 0x10001720 | `ProcessMessage(unsigned char *)` (503 B) | `?ProcessMessage@WS_BUTTON@@UAEJPAE@Z` | 100 |
+| 0x10001940 | slot 5, mouse (383 B) | `?ProcessMessage@WS_BUTTON@@UAEJKKK@Z` | 100 |
 
 Vtable at **0x100060a0** (Entity's at 0x100060c4): slot 0 = the deleting
-destructor (0x100011a0), 1 = `Init`, 2/7 = the folded `ret 4` body, 3 =
-**`Realize`**, 4 = `f4`, 5 = **`f5`**, 6 = `ProcessMessage`, 8 = `ret 8`. The two
-non-Entity bodies are overrides, not invented members: naming them `Layout`/`Draw`
-left slots 3 and 5 at the base bodies and the table at 77.78%; with
-`Realize`/`f5` it is 100.
+destructor (0x100011a0), 1 = `Init`, 2/7 = the folded `ret 4` body
+(`Entity::ProcessMessage(unsigned long)`), 3 = **`Execute`**, 4 = **`Realize`**,
+5 = **`ProcessMessage(dword,dword,dword)`**, 6 = `ProcessMessage(unsigned char *)`,
+8 = `ret 8` (`Entity::Realize`). The two non-Entity bodies are overrides, not
+invented members: naming them `Layout`/`Draw` left slots 3 and 5 at the base
+bodies and the table at 77.78%; with the current `Execute`/`ProcessMessage`
+overrides it is 100.
 
 ## Object (0x10F4)
 
@@ -103,16 +108,19 @@ entry body is now explicitly marked
 ## Vtable: the two non-Entity bodies are overrides
 
 The vtable check says the reference's slot 3 is **0x10001330** and slot 5 is
-**0x10001940**, i.e. `WS_BUTTON` overrides `Entity::Realize` and `Entity::f5`
-(not two invented members). The header currently declares them as plain
+**0x10001940**, i.e. `WS_BUTTON` overrides `Entity`'s slots (`Execute` and
+`ProcessMessage(dword,dword,dword)` in the current report/PDB; earlier rounds
+called them `Realize`/`f5`). The header currently declares them as plain
 `Layout()` / `Draw()`, so our slots 3 and 5 stay at the base bodies and the table
-scores 77.78%. Rename them to `Realize(dword delta)` and `f5(dword, dword, dword)`
-and both the rows and the table line up. `SetBox` (0x10001070) is a free `__fastcall` helper and
+scores 77.78%. Renaming them to `Execute(dword)` and
+`ProcessMessage(dword, dword, dword)` makes both the rows and the table line up.
+`SetBox` (0x10001070) is a free `__fastcall` helper and
 `SetText` (0x100015f0) stays a plain member.
 
 ## Semantics recovered
 
 - **`SetBox(RECT_F, WS_BOX *)`** (0x10001070, `ret 10h`) is a free-standing 0xC0-byte
+  (reported as free `SetBox`, no class prefix, in the canonical row table)
   box the draw pass builds on the stack: six faces with `color 0xFFFFFF`,
   `back 0xFF000000`, `u 0.99999`, `v 0.5`; then `x/y` from the rectangle
   (0 left/top, 1 left/bottom, 2 right/top, 3 right/top, 4 left/bottom,
@@ -123,11 +131,11 @@ and both the rows and the table line up. `SetBox` (0x10001070) is a free `__fast
   with flag 0x100 `m_rect.right = m_rect.left + (m_screenWidth * 0.0054 + 4 or 0) +
   (v17(0, text) + 12)`, and finally divides both into `m_textRect` by `m_screenWidth`
   and `m_screenHeight` before handing it out as the 0x387 `"s"` payload.
-- **`f4`** (0x100013f0) is the visible pass: `v23(rect, 0)`, the 0x2/0x4 top
+- **`Realize`** (0x100013f0, slot 4; called `f4` in earlier rounds) is the visible pass: `v23(rect, 0)`, the 0x2/0x4 top
   adjustments (`m_screenHeight * 0.0027 + 4`, `fontHeight*2`), then for state 1/2 a
   border box inset by 3 and 1 pixels drawn as two `v12` calls of three faces, and
   the centred text through `v17`/`v21` (font 0 when `m_state == 1`, else 1).
-- **`f5`** (0x10001940) is a six-case mouse state machine on `msg - 0x200`:
+- **`ProcessMessage(dword,dword,dword)`** (0x10001940, slot 5, called `f5` in earlier rounds) is a six-case mouse state machine on `msg - 0x200`:
   0x200 hover (`m_state = inside [+1 when a repeat is armed]`), 0x201/0x204 press
   (`m_repeatDelay = -300`, `m_repeatStep = 10` on the right button, state 2), 0x202/0x205
   release (0x38D event with the repeat counter, state 0/1), 0x203 is the default.
@@ -464,8 +472,8 @@ Measured after the change:
 |---|---|
 | `WS_BUTTON::\`scalar deleting destructor'` (0x100011a0) | **100.00** |
 | `WS_BUTTON::\`vftable'` / `Entity::\`vftable'` | 100.00 / 100.00 |
-| Implemented | **16 / 16** (was 15) |
-| Accuracy | **97.99** |
+| Implemented | **16 / 16** (historical, before `0x10001d06` became a `LIBRARY` row; current report 15/15) |
+| Accuracy | **97.99** (historical) |
 | `.text` | `0x4b32`, the same bytes-length as the reference |
 
 The catalogue marker on that address is `??_EWS_BUTTON@@UAEPAXI@Z`: our PDB

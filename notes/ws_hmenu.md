@@ -32,17 +32,17 @@ handlers, the row layout and the process handler:
 | 0x10001050 | `CreateEntity` (`new 0x2204`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001080 | six-vertex box builder (207 B) | `?SetBox@@YIXURECT_F@@PAUWS_BOX@@@Z` | 100 |
 | 0x10001150 | deleting destructor, releases `m_bg` | `??_EWS_HMENU@@UAEPAXI@Z` | 100 |
-| 0x100011a0 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x100011b0 | `xor eax,eax; ret 8` | `?f4@Entity@@UAEKKK@Z` | 100 |
-| 0x100011c0 | `xor eax,eax; ret 4` (ICF) | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100011d0 | `xor eax,eax; ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x100011e0 | base deleting destructor (32 B) | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x10001200 | `Init` (334 B) | `?Init@WS_HMENU@@UAEKPAX@Z` | 100 |
-| 0x10001350 | `Execute` (22 B) | `?Execute@WS_HMENU@@UAEKK@Z` | 100 |
+| 0x100011a0 | `Entity::Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x100011b0 | `Entity::Realize` (`xor eax,eax; ret 8`) | `?Realize@Entity@@UAEJKJ@Z` | 100 |
+| 0x100011c0 | `Entity::ProcessMessage(unsigned char *)` (`xor eax,eax; ret 4`, ICF) | `?ProcessMessage@Entity@@UAEJPAE@Z` | 100 |
+| 0x100011d0 | `Entity::ProcessMessage(dword,dword,dword)` (`xor eax,eax; ret 0Ch`) | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x100011e0 | `Entity` scalar deleting destructor (32 B) | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x10001200 | `Init` (334 B) | `?Init@WS_HMENU@@UAEHPAX@Z` | 100 |
+| 0x10001350 | `Execute` (22 B) | `?Execute@WS_HMENU@@UAEJK@Z` | 100 |
 | 0x10001370 | draw, slot 4 (428 B) | `?Realize@WS_HMENU@@UAEJKJ@Z` | 100 |
 | 0x10001520 | row layout (419 B) | `?Layout@WS_HMENU@@QAEXXZ` | 100 |
-| 0x100016d0 | `ProcessMessage` (527 B) | `?ProcessMessage@WS_HMENU@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001900 | slot 5, mouse (601 B) | `?f5@WS_HMENU@@UAEKKKK@Z` | 100 |
+| 0x100016d0 | `ProcessMessage(unsigned char *)` (527 B) | `?ProcessMessage@WS_HMENU@@UAEJPAE@Z` | 100 |
+| 0x10001900 | slot 5 mouse `ProcessMessage(dword,dword,dword)` (601 B) | `?ProcessMessage@WS_HMENU@@UAEJKKK@Z` | 100 |
 
 The derived vtable at `0x100070a0` is nine entries; `0x100070c4` (exactly
 `+0x24`) is the Entity base table behind it, the same adjacency the vertical
@@ -92,7 +92,8 @@ carrying only `Floor`.
   `service v12` as two triangles.
 - **Slot 3 is `Execute`**, not a `DrawList` call: the reference's 22-byte body
   only calls `GetCursorPos` and returns 0. Slot 4 is `Realize` (ret 8, draws),
-  slot 5 (ret 0xC) is the pointer, slot 6 (ret 4) is `ProcessMessage`.
+  slot 5 (ret 0xC) is `ProcessMessage(dword,dword,dword)`, slot 6 (ret 4) is
+  `ProcessMessage(unsigned char *)`.
 - `ProcessMessage` answers five types: `0x385` (flags + event), `0x387`
   (rectangle + layout + floor + ready), `0x388` (caption text + event + flag
   bit 4), `0x38A` (target/handle), `0x38B` (add row). `0x386` and `0x389` fall
@@ -130,9 +131,11 @@ CLOSED.
   Calling `SetBox(box, &quad)` makes VC6 evaluate the register argument `&quad`
   first and reserve `ecx` across the 16-byte copy, reproducing the entire
   126-instruction `Realize` body exactly (the companion `ProcessMessage` and
-  `f5` rows were already exact; their old residue notes are superseded).
-- `ProcessMessage` keeps the shrink-wrapped saves via `break;` in all five
-  cases with one `return 0;` after the switch; `f5` keeps the bounded `for (;;)`
+  slot-5 `ProcessMessage(dword,dword,dword)` rows were already exact; their
+  old residue notes are superseded).
+- `ProcessMessage(unsigned char *)` keeps the shrink-wrapped saves via `break;` in all five
+  cases with one `return 0;` after the switch; `ProcessMessage(dword,dword,dword)`
+  (slot 5) keeps the bounded `for (;;)`
   hit-test that sets `index = -1` only on loop exhaustion.
 
 ## Missed-method audit (2026-12-13)

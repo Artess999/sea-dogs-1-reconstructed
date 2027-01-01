@@ -15,7 +15,7 @@ All 36 function rows are exact raw 100%.
 | exact rows | **36 / 36** function rows at raw 100%; 4 / 4 vtables 100%; no residues |
 | `reccmp-datacmp --all --verbose` | **12 variables, 0 issues**, all MATCH: `g_dist2`, `g_zeroF`, `g_nearDist`, `g_farDist`, `g_oneF`, `g_traceRadius`, `g_halfD`, `g_pi6F`, `g_turnStep`, `g_turnMul`, `g_slowScale`, `g_speedScale` |
 | `reccmp-verexp` | empty (exit 0) |
-| `reccmp-vtable` | **4 tables, 100%**: `TWN_FONTOMS_BASE` `0x100090b8`, `Entity` `0x100090e4`, `TWN_IDF` `0x10009108`, `TWN_FONTOMS` `0x10009110` |
+| `reccmp-vtable` | **4 tables, 100%**: `GAME_ENTITY` `0x100090b8`, `Entity` `0x100090e4`, `IDF` `0x10009108`, `TWN_FONTOMS` `0x10009110` |
 | `build_debug_vc6.py` | `.text 0x7646 bytes on both sides` (accepted vs analysis) |
 | `.text` | ref **0x764c**, accepted/analysis **0x7646** (-0x6); module prefix ref `0x10001000..0x10002dfd` |
 | `.rdata` | ref **0x984**, accepted **0x994** (+0x10), analysis **0x9b4** (debug directory +0x20); module constants `0x3c` bytes at ref `0x10009140..0x1000917b` byte-identical; module vtable block `0x100090b8..0x1000913b` same size/order with only relocated function pointers differing; +0x10 is CRT/import closure |
@@ -44,73 +44,73 @@ review list is those IDA-merged/module-by-name extras plus the 17 LIBRARY
 markers. `annotations_lint.py` is clean.
 
 Three translation units reproduce the Rich object count and data order:
-`a_base.cpp` (shared `TWN_FONTOMS_BASE`/Entity methods and the embedded
-`TWN_IDF` reader), `c_twn.cpp` (the exported factory, `TWN_FONTOMS`
+`a_base.cpp` (shared `GAME_ENTITY`/Entity methods and the embedded
+`IDF` reader), `c_twn.cpp` (the exported factory, `TWN_FONTOMS`
 entity, action parser and all `.data` strings), and `d_data.cpp` (the 12
 floating constants, placed after the c_twn vtable in `.rdata`).
 `TWN_FONTOMS.h` defines the complete layouts.
 
 Folded/ICF catalogue names use our PDB survivors:
 `?LoadState@Entity@@UAEKK@Z` for the folded zero-ret4
-Entity body (`0x10001050`), `?Execute@TWN_FONTOMS_BASE@@UAEKK@Z`
-for the folded base Realize/ProcessMessage zero-ret4 body (`0x100010c0`),
-`?Init@Entity@@UAEKPAX@Z` (`0x10001080`), `?f4@Entity@@UAEKKK@Z`
-(`0x10001090`), `?f5@Entity@@UAEKKKK@Z` (`0x100010a0`), `??_GEntity@@UAEPAXI@Z`
-(`0x10001060`), `??_GTWN_IDF@@UAEPAXI@Z` (`0x100011a0`) and
-`??_GTWN_FONTOMS@@UAEPAXI@Z` (`0x100016a0`). `?CreateEntity` is the raw
-C++ export name `?CreateEntity@@YAPAVEntity@@PAD@Z`.
+Entity body (`0x10001050`), `?Execute@GAME_ENTITY@@UAEJK@Z`
+for the folded base ProcessMessage zero-ret4 body (`0x100010c0`),
+`?Init@Entity@@UAEHPAX@Z` (`0x10001080`), `?Realize@Entity@@UAEJKJ@Z`
+(`0x10001090`), `?ProcessMessage@Entity@@UAEJKKK@Z` (`0x100010a0`),
+`??_EGAME_ENTITY@@UAEPAXI@Z` (`0x10001060`), `??_GIDF@@UAEPAXI@Z`
+(`0x100011a0`) and `??_GTWN_FONTOMS@@UAEPAXI@Z` (`0x100016a0`). `?CreateEntity`
+is the raw C++ export name `?CreateEntity@@YAPAVEntity@@PAD@Z`.
 
 | ref address | size | body | catalogue symbol / row name | row |
 |---|---:|---|---|---:|
-| 0x10001000 | 69 | `TWN_FONTOMS_BASE` ctor (vptr, zero matrix/104/value, +18=1, +10=-1) | `??0TWN_FONTOMS_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | 5 | folded zero `ret 4` Entity Execute/Realize/LoadState body | `?LoadState@Entity@@UAEKK@Z` | 100 |
-| 0x10001060 | 32 | shared Entity scalar deleting destructor | `??_ETWN_FONTOMS_BASE@@UAEPAXI@Z` | 100 |
-| 0x10001080 | 8 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001090 | 5 | folded zero `ret 8` f4/CreateState | `?f4@Entity@@UAEKKK@Z` | 100 |
-| 0x100010a0 | 5 | folded zero `ret 0C` f5 | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x100010b0 | 15 | base `Init`: `m_flags=0x10; return 1` | `?Init@TWN_FONTOMS_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | 5 | folded base Realize/ProcessMessage zero `ret 4` | `?Execute@TWN_FONTOMS_BASE@@UAEKK@Z` | 100 |
-| 0x100010d0 | 68 | base `SetAllValues`: six dwords into +0x140 | `?SetAllValues@TWN_FONTOMS_BASE@@UAEKMMMMMM@Z` | 100 |
-| 0x10001120 | 23 | base `SetValue`: `m_value[index]=value` | `?SetValue@TWN_FONTOMS_BASE@@UAEKKM@Z` | 100 |
-| 0x10001140 | 8 | base `f4`: `mov eax,1; ret 8` | `?f4@TWN_FONTOMS_BASE@@UAEKKK@Z` | 100 |
-| 0x10001150 | 67 | `TWN_IDF` ctor | `??0TWN_IDF@@QAE@XZ` | 100 |
-| 0x100011a0 | 30 | `TWN_IDF` scalar deleting destructor | `??_GTWN_IDF@@UAEPAXI@Z` | 100 |
-| 0x100011c0 | 11 | `TWN_IDF` destructor (vptr then tail-jump Close) | `??1TWN_IDF@@UAE@XZ` | 100 |
-| 0x100011d0 | 158 | `TWN_IDF::Open` (CreateFile, ReadHeader, LoadIndex, filename copy) | `?Open@TWN_IDF@@UAEHPBD@Z` | 100 |
-| 0x10001270 | 94 | `TWN_IDF::Close` | `?Close@TWN_IDF@@QAEXXZ` | 100 |
-| 0x100012d0 | 208 | `TWN_IDF::LoadIndex` (offset/size arrays + record scan) | `?LoadIndex@TWN_IDF@@QAEHXZ` | 100 |
-| 0x100013a0 | 59 | `TWN_IDF::ReadHeader` (12-byte header) | `?ReadHeader@TWN_IDF@@QAEHXZ` | 100 |
-| 0x100013e0 | 466 | `TWN_IDF::LoadRecord` (32-entry cache + record read) | `?LoadRecord@TWN_IDF@@QAEHH@Z` | 100 |
-| 0x100015c0 | 104 | `TWN_IDF::FindField` (`_strcmpi` field scan) | `?FindField@TWN_IDF@@QAEPBDHPBD@Z` | 100 |
+| 0x10001000 | 69 | `GAME_ENTITY::GAME_ENTITY` ctor (vptr, zero matrix/104/value, +18=1, +10=-1) | `??0GAME_ENTITY@@QAE@XZ` | 100 |
+| 0x10001050 | 5 | folded zero `ret 4` Entity ProcessMessage body | `?LoadState@Entity@@UAEKK@Z` | 100 |
+| 0x10001060 | 32 | shared Entity scalar deleting destructor | `??_EGAME_ENTITY@@UAEPAXI@Z` | 100 |
+| 0x10001080 | 8 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001090 | 5 | folded zero `ret 8` Entity Realize | `?Realize@Entity@@UAEJKJ@Z` | 100 |
+| 0x100010a0 | 5 | folded zero `ret 0C` Entity ProcessMessage | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x100010b0 | 15 | base `Init`: `m_flags=0x10; return 1` | `?Init@GAME_ENTITY@@UAEHPAX@Z` | 100 |
+| 0x100010c0 | 5 | folded base ProcessMessage zero `ret 4` | `?Execute@GAME_ENTITY@@UAEJK@Z` | 100 |
+| 0x100010d0 | 68 | base `SetAllValues`: six dwords into +0x140 | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` | 100 |
+| 0x10001120 | 23 | base `SetValue`: `m_value[index]=value` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` | 100 |
+| 0x10001140 | 8 | base `Realize`: `mov eax,1; ret 8` | `?Realize@GAME_ENTITY@@UAEJKJ@Z` | 100 |
+| 0x10001150 | 67 | `IDF` ctor | `??0IDF@@QAE@XZ` | 100 |
+| 0x100011a0 | 30 | `IDF` scalar deleting destructor | `??_GIDF@@UAEPAXI@Z` | 100 |
+| 0x100011c0 | 11 | `IDF` destructor (vptr then tail-jump Close) | `??1IDF@@UAE@XZ` | 100 |
+| 0x100011d0 | 158 | `IDF::Open` (CreateFile, ReadHeader, LoadIndex, filename copy) | `?Open@IDF@@UAEHPBD@Z` | 100 |
+| 0x10001270 | 94 | `IDF::Close` | `?Close@IDF@@QAEXXZ` | 100 |
+| 0x100012d0 | 208 | `IDF::LoadIndex` (offset/size arrays + record scan) | `?LoadIndex@IDF@@QAEHXZ` | 100 |
+| 0x100013a0 | 59 | `IDF::ReadHeader` (12-byte header) | `?ReadHeader@IDF@@QAEHXZ` | 100 |
+| 0x100013e0 | 466 | `IDF::LoadRecord` (32-entry cache + record read) | `?LoadRecord@IDF@@QAEHH@Z` | 100 |
+| 0x100015c0 | 104 | `IDF::FindField` (`_strcmpi` field scan) | `?FindField@IDF@@QAEPBDHPBD@Z` | 100 |
 | 0x10001630 | 35 | `TwnDist` __stdcall 2D distance | `?TwnDist@@YGMMMMM@Z` | 100 |
 | 0x10001660 | 27 | `CreateEntity` (`new TWN_FONTOMS`, 0x22AA8) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001680 | 28 | `TWN_FONTOMS::~TWN_FONTOMS` (destroy member +158, base vptr) | `??1TWN_FONTOMS@@UAE@XZ` | 100 |
 | 0x100016a0 | 30 | `TWN_FONTOMS` scalar deleting destructor | `??_GTWN_FONTOMS@@UAEPAXI@Z` | 100 |
 | 0x100016c0 | 29 | `TWN_FONTOMS` ctor (base, IDF member +158, final vptr) | `??0TWN_FONTOMS@@QAE@XZ` | 100 |
-| 0x100016e0 | 429 | `TWN_FONTOMS::Init` (services 2/3, LoadActions, model target, anim, timer, queue) | `?Init@TWN_FONTOMS@@UAEKPAX@Z` | 100 |
-| 0x10001890 | 141 | `TWN_FONTOMS::ProcessMessage` (type 0x7E9 payload: context id + x/y/z) | `?ProcessMessage@TWN_FONTOMS@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001920 | 8 | `TWN_FONTOMS::f5` (`mov eax,1; ret 0C`) | `?f5@TWN_FONTOMS@@UAEKKKK@Z` | 100 |
+| 0x100016e0 | 429 | `TWN_FONTOMS::Init` (services 2/3, LoadActions, model target, anim, timer, queue) | `?Init@TWN_FONTOMS@@UAEHPAX@Z` | 100 |
+| 0x10001890 | 141 | `TWN_FONTOMS::ProcessMessage` (type 0x7E9 payload: context id + x/y/z) | `?ProcessMessage@TWN_FONTOMS@@UAEJPAE@Z` | 100 |
+| 0x10001920 | 8 | `TWN_FONTOMS::ProcessMessage(dword,dword,dword)` (`mov eax,1; ret 0C`) | `?ProcessMessage@TWN_FONTOMS@@UAEJKKK@Z` | 100 |
 | 0x10001930 | 404 | `TWN_FONTOMS::CheckZombi` (zombi scan, distance/side/front bitmask) | `?CheckZombi@TWN_FONTOMS@@QAEHXZ` | 100 |
 | 0x10001ad0 | 404 | `TWN_FONTOMS::CheckMan` (same for `"man"`) | `?CheckMan@TWN_FONTOMS@@QAEHXZ` | 100 |
 | 0x10001c70 | 489 | `TWN_FONTOMS::CheckTrace` (3-point v32 traces, bitmask) | `?CheckTrace@TWN_FONTOMS@@QAEHXZ` | 100 |
 | 0x10001e60 | 217 | `TWN_FONTOMS::UpdateDirection` (combine masks, angle step/speed) | `?UpdateDirection@TWN_FONTOMS@@QAEXK@Z` | 100 |
-| 0x10001f40 | 996 | `TWN_FONTOMS::Execute` (33 ms loop, action queue, speed, event, v23, movement) | `?Execute@TWN_FONTOMS@@UAEKK@Z` | 100 |
+| 0x10001f40 | 996 | `TWN_FONTOMS::Execute` (33 ms loop, action queue, speed, event, v23, movement) | `?Execute@TWN_FONTOMS@@UAEJK@Z` | 100 |
 | 0x10002330 | 137 | `TWN_FONTOMS::SetQueue` (write up to 4 future queue slots) | `?SetQueue@TWN_FONTOMS@@QAEXHHHH@Z` | 100 |
-| 0x100023c0 | 8 | `TWN_FONTOMS::Execute` (`mov eax,1; ret 4`) | `?Execute@TWN_FONTOMS@@UAEKK@Z` | 100 |
+| 0x100023c0 | 8 | `TWN_FONTOMS::f2` (`mov eax,1; ret 4`) | `?f2@TWN_FONTOMS@@UAEKK@Z` | 100 |
 | 0x100023d0 | 2605 | `TWN_FONTOMS::LoadActions` (35x35 name table + IDF fields -> actions) | `?LoadActions@TWN_FONTOMS@@QAEXPBD@Z` | 100 |
 
-Four vtables (all 100%): `TWN_FONTOMS_BASE` at `0x100090b8` (11 slots:
+Four vtables (all 100%): `GAME_ENTITY` at `0x100090b8` (11 slots:
 dtor, Init, Execute, Realize, f4, f5, ProcessMessage, LoadState,
-CreateState, SetValue, Set6), `Entity` at `0x100090e4` (9 slots),
-`TWN_IDF` at `0x10009108` (deleting dtor, Open), `TWN_FONTOMS` at
+CreateState, SetValue, SetAllValues), `Entity` at `0x100090e4` (9 slots),
+`IDF` at `0x10009108` (deleting dtor, Open), `TWN_FONTOMS` at
 `0x10009110` (11 slots matching base plus TWN overrides).
 
 ## Object and data facts
 
-- `TWN_FONTOMS_BASE : Entity`, 0x158 bytes: `+0x004 m_04, +0x00C flags,
+- `GAME_ENTITY : Entity`, 0x158 bytes: `+0x004 m_04, +0x00C flags,
   +0x010 handle, +0x018=1, +0x084 matrix[16], +0x104 dword[3],
   +0x140 value[6]` (x/y/z at +140/+144/+148, angle at +150).
-- `TWN_FONTOMS` 0x22AA8 bytes: embedded `TWN_IDF m_file` at `+0x158`
+- `TWN_FONTOMS` 0x22AA8 bytes: embedded `IDF m_file` at `+0x158`
   (0x222C0 bytes; 12-byte header, 32x132 field buffer, 32-entry cache,
   `m_hFile` +0x221A0, filename MAX_PATH +0x221AC, offsets/sizes
   +0x222B0/+0x222B4), `m_api` +0x22418, `m_meshService` +0x2241C, `m_target`
@@ -139,11 +139,9 @@ CreateState, SetValue, Set6), `Entity` at `0x100090e4` (9 slots),
   their `.rdata` block is byte-identical to reference: 0.25 double,
   0.0f, 0.7f, 1.5f, 1.0f, 0.4900000002235174 double, 0.5 double,
   pi/6f, duplicate 0.057119869f pair, 0.0005f, 0.001f.
-- `TWN_FONTOMS_BASE` is the reconstruction-side base name; `TWN_IDF`,
-  `TWN_ACTION` and `TWN_VECTOR` are reconstruction-side layout names; the
-  interface fields use the shared `COMMON_H` `SERVICE`, `SOUND_API` and
-  `GAME_ENTITY` types. Reference-visible
-  strings are byte-identical.
+- The base and reader use the canonical `COMMON_H` `GAME_ENTITY`, `IDF` and
+  `CVECTOR` types; `TWN_ACTION` remains the module-local action record name.
+  Reference-visible strings are byte-identical.
 
 ## Residues
 

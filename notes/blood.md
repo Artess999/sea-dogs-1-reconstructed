@@ -44,28 +44,30 @@ inventory's 18 module bodies. Two translation units: `BLOOD.cpp` links first
 |---|---|---|---|
 | 0x10001000 | `CreateEntity`: `new BLOOD`, tail `jmp` ctor | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001020 | `BLOOD::BLOOD` (inlined into CreateEntity in IDA) | `??0BLOOD@@QAE@XZ` | 100 |
-| 0x10001040 | `xor eax,eax; ret 0Ch` (slot 5) | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001050 | folded `xor eax,eax; ret 8` (slots 4/8) | `?f4@Entity@@UAEKKK@Z` | 100 |
+| 0x10001040 | Entity `ProcessMessage(dword, dword, dword)` (`xor eax,eax; ret 0Ch`, slot 5) | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x10001050 | folded `xor eax,eax; ret 8` (slots 4/8) | `?CreateState@Entity@@UAEKKK@Z` (`Entity::Realize`) | 100 |
 | 0x10001060 | BLOOD scalar deleting destructor | `??_EBLOOD@@UAEPAXI@Z` | 100 |
 | 0x10001080 | `BLOOD::~BLOOD` (101 B) | `??1BLOOD@@UAE@XZ` | 100 |
-| 0x100010f0 | `mov eax,1; ret 4` (slot 1) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001100 | folded `xor eax,eax; ret 4` (slots 2/6/7) | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
+| 0x100010f0 | Entity `Init` (`mov eax,1; ret 4`, slot 1) | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001100 | folded `xor eax,eax; ret 4` (slots 2/6/7) | `?f2@Entity@@UAEKK@Z` (`Entity::ProcessMessage(unsigned long)`) | 100 |
 | 0x10001110 | Entity scalar deleting destructor (IDA misnames facet) | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x10001130 | `BLOOD::Init` (74 B) | `?Init@BLOOD@@UAEKPAX@Z` | 100 |
-| 0x10001180 | `BLOOD::Realize` — `xor eax,eax; ret 4` | `?Realize@BLOOD@@UAEKK@Z` | 100 |
-| 0x10001190 | `BLOOD::f4` (69 B), per-item update/draw loop | `?f4@BLOOD@@UAEKKK@Z` | 100 |
-| 0x100011e0 | `BLOOD::ProcessMessage` (186 B), spawn/free-slot search | `?ProcessMessage@BLOOD@@UAEKPAUMESSAGE@@@Z` | 100 |
+| 0x10001130 | `BLOOD::Init` (74 B) | `?Init@BLOOD@@UAEHPAX@Z` | 100 |
+| 0x10001180 | `BLOOD::Execute` — `xor eax,eax; ret 4` | `?Execute@BLOOD@@UAEJK@Z` | 100 |
+| 0x10001190 | `BLOOD::Realize` (69 B), per-item update/draw loop | `?Realize@BLOOD@@UAEJKJ@Z` | 100 |
+| 0x100011e0 | `BLOOD::ProcessMessage` (186 B), spawn/free-slot search | `?ProcessMessage@BLOOD@@UAEJPAE@Z` | 100 |
 | 0x100012a0 | `BLOOD::Spawn` (796 B), finds `"sab2"` frames and builds matrix | `?Spawn@BLOOD@@AAEKKK@Z` | 90.95 |
 | 0x100015c0 | `BLOOD_ITEM::BLOOD_ITEM` (13 B) | `??0BLOOD_ITEM@@QAE@XZ` | 100 |
 | 0x100015d0 | BLOOD_ITEM scalar deleting destructor (30 B) | `??_GBLOOD_ITEM@@UAEPAXI@Z` | 100 |
 | 0x100015f0 | `BLOOD_ITEM::~BLOOD_ITEM` (7 B, vptr only) | `??1BLOOD_ITEM@@UAE@XZ` | 100 |
-| 0x10001600 | `BLOOD_ITEM::Spawn` (338 B), fills 32 vertices/velocities | `?Spawn@BLOOD_ITEM@@QAEXPAM0PAUBLOOD_FRAME@@@Z` | 100 |
+| 0x10001600 | `BLOOD_ITEM::Spawn` (338 B), fills 32 vertices/velocities | `?Spawn@BLOOD_ITEM@@QAEXPAM0PAUGeometryGroup@@@Z` | 100 |
 | 0x10001760 | `BLOOD_ITEM::Update` (378 B), fall/blend/draw | `?Update@BLOOD_ITEM@@QAEXPAVSERVICE@@K@Z` | 92.42 |
 
 Vtables: **0x10006098** `BLOOD` (9 slots), **0x100060bc** `Entity` (9 slots),
 **0x100060e0** `BLOOD_ITEM` (1 slot, scalar deleting destructor). All three
-tables 100. The catalogue uses the PDB's folded-body survivors: the ret-8 zero
-body is `Entity::f4`, the ret-4 zero body is `Entity::ProcessMessage`, and the
+tables 100. The catalogue uses the PDB folded-body survivors: 0x10001040
+`?ProcessMessage@Entity@@UAEJKKK@Z`, 0x10001050 `?CreateState@Entity@@UAEKKK@Z`
+(report `Entity::Realize`), 0x100010f0 `?Init@Entity@@UAEHPAX@Z`, 0x10001100
+`?f2@Entity@@UAEKK@Z` (report `Entity::ProcessMessage(unsigned long)`); the
 BLOOD scalar deleting destructor resolves as `??_EBLOOD` (not `??_GBLOOD`;
 reccmp logs a failed match for the latter).
 
@@ -118,9 +120,9 @@ Engine frame/target layouts:
   branch).
 - **`BLOOD::Init`** (`0x10001130`): stores the api, rejects null, obtains
   `m_service = v59(v50(2))`, rejects null, sets `m_flags = 1`, returns 1.
-- **`BLOOD::f4`** (`0x10001190`): for each item calls
-  `item->Update(m_service, delta)` using its first argument as delta; always
-  returns 0.
+- **`BLOOD::Execute`** (`0x10001180`) returns 0; **`BLOOD::Realize`**
+  (`0x10001190`) calls `item->Update(m_service, delta)` for each item using its
+  first argument as delta and returns 0.
 - **`BLOOD::ProcessMessage`** (`0x100011e0`): no null check; returns 1 unless
   `head.type == 0x1000`. Scans the pointer list for the first item whose
   `m_04` is nonzero (free slot); if found repopulates that slot. Otherwise
@@ -160,7 +162,7 @@ Engine frame/target layouts:
   into the static `s_texture` (starts -1), computes
   `gravity = delta * 0.009800001f` and `step = delta * 0.001f`, and for 32
   vertices subtracts gravity from `vel.y`, adds `step * vel` to each position,
-  updates `m_free &= (y < 0.0f)`, computes
+  updates `m_free &= (y < 0.0f)` (original-engine bug #506 preserved), computes
   `shade = (long)(y * (255/0.7))`, clamps to 0..255, writes
   `color = (shade<<16)|(shade<<8)|shade`. Then issues `service->SetRenderState`
   states `(0x0E,0)`, `(0x0F,0)`, `(0x1B,1)`, `(0x13,2)`, `(0x14,2)`, draws with
@@ -255,9 +257,10 @@ the rest of the module's rows are unchanged. `~BLOOD` went 31.88 -> 100 and
   was 51.85 and no constructor row existed; moving the constructor out of line
   fixed both to 100 and gave 19/19.
 - **Folded base names changed after the constructor split.** The PDB now keeps
-  `Entity::f4` for the ret-8 zero stub at 0x10001050 and
-  `Entity::ProcessMessage` for the ret-4 zero stubs at 0x10001100; the
-  catalogue was re-pointed to those survivors.
+  `?CreateState@Entity@@UAEKKK@Z` for the ret-8 zero stub at 0x10001050 (report
+  `Entity::Realize`) and `?f2@Entity@@UAEKK@Z` for the ret-4 zero stubs at
+  0x10001100 (report `Entity::ProcessMessage(unsigned long)`); the catalogue
+  was re-pointed to those survivors.
 - **BLOOD scalar deleting destructor symbol is `??_EBLOOD`.** Marking
   `??_GBLOOD` logs a failed match and loses the row/vtable slot; the vector
   name resolves at the folded deleting-destructor address.
@@ -306,7 +309,7 @@ CRT range starting at 0x1000294c. Every span inside the module range
 | 8 magic/capacity | 2 | 2 | fixed 2 | `BLOOD_ITEM.h:10` `BLOOD_TRAIL_AXIS_COUNT 3`; `:23` `m_vel[...][BLOOD_TRAIL_AXIS_COUNT]`; `BLOOD_ITEM.cpp:20,30` local `position` and `axis` loop use it |
 
 - Retained exceptions: none.
-- Original-engine bug references: none new (existing #33/#52 preserved); GOG patches: none.
+- Original-engine bug references: #33/#52 and #506 preserved; GOG patches: none.
 - Cross-module checks: `BLOOD_ITEM.h` changed, included only by Blood sources; only Blood rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x4e22` bytes on both sides.

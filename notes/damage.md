@@ -1,14 +1,15 @@
 # DAMAGE - rework record
 
-Status: **CLOSED** (2026-12-23). First pass plus review rework complete:
+Status: **CLOSED** (2027-01-01). First pass plus review rework complete:
 **25/25** catalogued module bodies implemented and matched
 (`Implemented == function_count`); `reccmp --nolib` reports Accuracy
 **100.00%**, Progress **100.00%**, Implemented **100.00% (25 / 25)**;
-`datacmp` **15 variables / 0 issues**; `verexp` empty; all **3 vtables
+`datacmp` **14 variables / 0 issues**; `verexp` empty; all **3 vtables
 100%**; PE structural audit clean in the module code range. All twenty-five
-function rows are exact. `CreateEntity` matches exactly through the
+function rows are exact. Original-engine bugs recorded: #139, #140, #466
+(behavior preserved). `CreateEntity` matches exactly through the
 positive-branch form `if (damage) { ... return damage; } return 0;`, which
-makes VC6 place the `push edi` save before the `DAMAGE_BASE` constructor call.
+makes VC6 place the `push edi` save before the `GAME_ENTITY` constructor call.
 `SetStain` matches exactly through the merged `aSize` variable
 (squared length then `sqrt`), the direct duplicate `.v` writes without a
 temporary, the single pre-loop loop-index zero store, and the `/Od`
@@ -16,7 +17,7 @@ name-hash bucket slot layout for all 28 locals (`ty` at `-0x14` through
 `damageModelPointer` at `-0xF8`, `queryBuf` at `-0xB0..-0x34`). `RestoreStain` matches exactly: the `/Od` name-hash frame slots,
 merged reference slot reuse (`lenA` and the total/stain accumulator), `vv`
 removal, and the `aSize * tx` common subexpression in the `t` formula reproduce
-the reference `fst`/`fxch` sequence and all 263 instructions. `f4` matches the
+the reference `fst`/`fxch` sequence and all 263 instructions. `Realize` matches the
 reference exactly
 through `sqrtf` expression form, a single `vertexColor`/loop `i`, and
 slot-aligned `viewInfo`/`vertexBase` names. `MoveByNormal` matches through the
@@ -44,9 +45,9 @@ volatility, inline assembly, cast chains or `COMMON_H` hacks were added.
 |---|---|
 | `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **100.00% (25 / 25)** |
 | exact rows | **25 / 25** function rows at 1.0 + **3 / 3** vtables at 100.00% (28 / 28 JSON rows); no open rows |
-| `reccmp-datacmp --all --verbose` | **15 variables, 0 issues**: 12 exception strings + `_TI1H` + `g_holeTf` + `g_log` |
+| `reccmp-datacmp --all --verbose` | **14 variables, 0 issues**: 12 exception strings + `_TI1H` + `g_log` (`hole.tf` at `0x1000a030` is a `STRING` marker, not a variable) |
 | `reccmp-verexp` | empty (exit 0) |
-| `reccmp-vtable` | **3 tables, 100%**: `DAMAGE_BASE` `0x100080b0`, `Entity` `0x100080dc`, `DAMAGE` `0x10008358` |
+| `reccmp-vtable` | **3 tables, 100%**: `GAME_ENTITY` `0x100080b0`, `Entity` `0x100080dc`, `DAMAGE` `0x10008358` |
 | `.text` | ref **`0x6f0a`**, accepted/analysis **`0x6f0a`** (exact; analysis parity `.text 0x6f0a bytes on both sides`) |
 | `.rdata` | ref **`0x11bf`**, accepted **`0x11bf`** (analysis **`0x11df`**, +`0x20` debug-directory shift) |
 | `.data` | ref **`0xda0`**, accepted/analysis **`0xda0`**; module `hole.tf` at `0x1000a030` matches bytes, module initialized string/constant block in `.rdata` matches ref bytes at the same addresses; `g_log` BSS is at `0x1000a810` vs ref `0x1000a820` (`0x10` CRT/BSS closure shift) and matches by name |
@@ -55,7 +56,7 @@ volatility, inline assembly, cast chains or `COMMON_H` hacks were added.
 | target row | `tools/recon/targets.json`: `libs` `[]`, cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; `/GX-` default emits the reference SEH/catch funclets with the expected C4530 warning (same pattern as FORT) |
 | analysis parity | `.text 0x6f0a bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target DAMAGE`) |
 | structure audit | module range `0x10001000..0x10002ea0` (first module `FUNCTION` to first `LIBRARY`): **0** spans; all 33 audit spans are CRT/library above the module range (`padding=315B/23s`, `data=93B/3s`, `code=27B/1s`, `unclassified=26B/6s`); `structure_only_strong` empty, weak outside `0x10007738`; `blindspots`: `gap-unexplained: 1 (0 with non-padding bytes)`, 0 strong outside-IDA, Ghidra 178 procedures / 153 same-start / 33 IDA-only / 0 Ghidra-only |
-| catalogue | `ref_inventory --check-catalogue`: **25 module bodies, marked, no missing body**; annotation has **25 FUNCTION**, **9 LIBRARY**, **15 GLOBAL**, **3 VTABLE** markers; `GLOBAL 0x100088a0 void * _TI1H` names the MSVC6 `__TI1H` ThrowInfo pushed by every `try/catch` handler; `annotations_lint.py` clean (exit 0) |
+| catalogue | `ref_inventory --check-catalogue`: **25 module bodies, marked, no missing body**; annotation has **25 FUNCTION**, **9 LIBRARY**, **14 GLOBAL**, **1 STRING**, **3 VTABLE** markers; `GLOBAL 0x100088a0 void * _TI1H` names the MSVC6 `__TI1H` ThrowInfo pushed by every `try/catch` handler; `annotations_lint.py` clean (exit 0) |
 
 ## Inventory and catalogue
 
@@ -77,33 +78,34 @@ Two virtual slots have different names in our reconstructed `entity.h`:
 reference slot 3 is the body whose catch string is
 `long DAMAGE::Execute(DWORD DeltaTime)` and reference slot 4 is the body whose
 catch string is `long DAMAGE::Realize(DWORD DeltaTime, long vp_ind)`. They are
-implemented as the overrides `DAMAGE::Realize` (slot 3) and `DAMAGE::f4`
-(slot 4); the catch string literals are byte-identical to the reference.
+implemented as the overrides `DAMAGE::Execute` (slot 3) and
+`DAMAGE::Realize` (slot 4); the catch string literals are byte-identical to
+the reference.
 
 | ref address | body | catalogue symbol | row |
 |---|---|---:|---:|
-| 0x10001000 | `DAMAGE_BASE` ctor (zero matrix/104/value, `m_18=1`, `m_handle=-1`) | `??0DAMAGE_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | folded Entity `ret 4` stub | `?Execute@Entity@@UAEKK@Z` | 100 |
+| 0x10001000 | `GAME_ENTITY` ctor (zero matrix/104/value, `m_18=1`, `m_handle=-1`) | `??0GAME_ENTITY@@QAE@XZ` | 100 |
+| 0x10001050 | folded Entity `ret 4` stub | `?f2@Entity@@UAEKK@Z` | 100 |
 | 0x10001060 | folded Entity `xor eax,eax; ret 8` stub | `?CreateState@Entity@@UAEKKK@Z` | 100 |
-| 0x10001070 | shared Entity/DAMAGE_BASE scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x10001090 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x100010a0 | folded Entity `ret 0Ch` stub | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x100010b0 | base `Init`: `m_flags=0x10; return 1` | `?Init@DAMAGE_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | base `Set6`: six dwords into `m_value` | `?Set6@DAMAGE_BASE@@UAEKMMMMMM@Z` | 100 |
-| 0x10001110 | base `SetValue`: `m_value[index]=value` | `?SetValue@DAMAGE_BASE@@UAEKKM@Z` | 100 |
-| 0x10001130 | folded base `ProcessMessage`/`Realize` `ret 4` stub | `?ProcessMessage@DAMAGE_BASE@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001140 | base `f4`: `mov eax,1; ret 8` | `?f4@DAMAGE_BASE@@UAEKKK@Z` | 100 |
+| 0x10001070 | shared Entity/GAME_ENTITY scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x10001090 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x100010a0 | folded Entity `ret 0Ch` stub | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x100010b0 | base `Init`: `m_flags=0x10; return 1` | `?Init@GAME_ENTITY@@UAEHPAX@Z` | 100 |
+| 0x100010c0 | base `SetAllValues`: six dwords into `m_value` | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` | 100 |
+| 0x10001110 | base `SetValue`: `m_value[index]=value` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` | 100 |
+| 0x10001130 | folded base `ProcessMessage`/`Realize` `ret 4` stub | `?ProcessMessage@GAME_ENTITY@@UAEJPAE@Z` | 100 |
+| 0x10001140 | base `Realize`: `mov eax,1; ret 8` | `?Realize@GAME_ENTITY@@UAEJKJ@Z` | 100 |
 | 0x10001150 | export `CreateEntity`: `srand(GetTickCount()); new DAMAGE` + field init | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x100011e0 | `DAMAGE::Init`: log, context 2/3 services, flags `0x51`, `hole.tf`, 16 sets, ramp | `?Init@DAMAGE@@UAEKPAX@Z` | 100 |
-| 0x10001370 | `DAMAGE::ProcessMessage`: type 14 restore loop / type 25 stain | `?ProcessMessage@DAMAGE@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001570 | slot3 `Execute`: per-stain elapsed/FreeStain loop | `?Realize@DAMAGE@@UAEKK@Z` | 100 |
-| 0x10001660 | slot4 `Realize`: service state, distance ramp, vertex colour/fade, submit | `?f4@DAMAGE@@UAEKKK@Z` | 100 |
+| 0x100011e0 | `DAMAGE::Init`: log, context 2/3 services, flags `0x51`, `hole.tf`, 16 sets, ramp | `?Init@DAMAGE@@UAEHPAX@Z` | 100 |
+| 0x10001370 | `DAMAGE::ProcessMessage(unsigned char *)`: type 14 restore loop / type 25 stain | `?ProcessMessage@DAMAGE@@UAEJPAE@Z` | 100 |
+| 0x10001570 | slot3 `Execute`: per-stain elapsed/FreeStain loop | `?Execute@DAMAGE@@UAEJK@Z` | 100 |
+| 0x10001660 | slot4 `Realize`: service state, distance ramp, vertex colour/fade, submit | `?Realize@DAMAGE@@UAEJKJ@Z` | 100 |
 | 0x10001b70 | `CodeDamageState` static `__fastcall` | `?CodeDamageState@DAMAGE@@SIKHMM@Z` | 100 |
 | 0x10001cc0 | `DecodeDamageState` static `__fastcall` | `?DecodeDamageState@DAMAGE@@SI_NKAAHAAM1@Z` | 100 |
 | 0x10001db0 | `SetStain`: segment search, query, CopyVertex x3, UV/random, state/owner | `?SetStain@DAMAGE@@QAEXJJJMMM@Z` | 100 |
 | 0x10002400 | `FreeStain`: max-group compaction, state clear/counters | `?FreeStain@DAMAGE@@QAEXI@Z` | 100 |
 | 0x100025b0 | `FindFreeStain`: free search / full oldest-stain reuse | `?FindFreeStain@DAMAGE@@QAEHXZ` | 100 |
-| 0x10002710 | `RestoreStain`: Decode, segment search, CopyVertex x3, random, UV, state | `?RestoreStain@DAMAGE@@QAEXJK@Z` | 66.54 |
+| 0x10002710 | `RestoreStain`: Decode, segment search, CopyVertex x3, random, UV, state | `?RestoreStain@DAMAGE@@QAEXJK@Z` | 100 |
 | 0x10002b00 | `MoveByNormal`: cross product, normalize *1e-4, add to 3 vertices | `?MoveByNormal@DAMAGE@@QAEXI@Z` | 100 |
 | 0x10002dc0 | `CopyVertex`: copy position/uv/normals, init colour pair | `?CopyVertex@DAMAGE@@QAEXAAUTSET_VERTEX@@AAUVertex3DF@@@Z` | 100 |
 | 0x10002f09 | CRT `_srand` (called from CreateEntity) | `_srand` | 100 |
@@ -111,18 +113,19 @@ implemented as the overrides `DAMAGE::Realize` (slot 3) and `DAMAGE::f4`
 ## Source and data layout
 
 Two translation units match the reference Rich `0x0b/8447` x2 module objects:
-`a_base.cpp` (`DAMAGE_BASE` ctor, `Init`, `Realize`, `f4`, `ProcessMessage`,
-`SetValue`, `Set6`) and `b_damage.cpp` (module strings/data, `CreateEntity`,
-all `DAMAGE` methods, `CodeDamageState`, `DecodeDamageState`, the inline
-`ScaleColor` helper used by `f4`). `DAMAGE.h` is the local object/interface
+`a_base.cpp` (`GAME_ENTITY` ctor, `Init`, `Execute`, `Realize`,
+`ProcessMessage`, `SetValue`, `SetAllValues`) and `b_damage.cpp` (module
+strings/data, `CreateEntity`, all `DAMAGE` methods, `CodeDamageState`,
+`DecodeDamageState`, the inline `ScaleColor` helper used by `Realize`).
+`DAMAGE.h` is the local object/interface
 header; no `COMMON_H` header was changed.
 
 Key layouts:
 
-- `DAMAGE_BASE : Entity` (0x158 bytes): `+0x004 id, +0x00c flags, +0x010 handle,
+- `GAME_ENTITY : Entity` (0x158 bytes): `+0x004 id, +0x00c flags, +0x010 handle,
   +0x018=1, +0x020 owner/command id, +0x050 PLAYER *m_owner, +0x084 matrix[16],
   +0x104[3], +0x134 synced state, +0x140 value[6]`.
-- `DAMAGE : DAMAGE_BASE` (0xB48 bytes): `+0x158 VAPI *m_api, +0x15c
+- `DAMAGE : GAME_ENTITY` (0xB48 bytes): `+0x158 VAPI *m_api, +0x15c
   SERVICE *m_service, +0x160 SOUND_API *m_soundService` (context 2/3), `+0x164 target entity, +0x168 render info
   (type 2, vertex/set pointers, counts), +0x184 TSET_VERTEX[48] (0x28 stride),
   +0x904 DAMAGE_SET[16] (v0=3i, v1=3i+1, v2=3i+2, texture),
@@ -132,7 +135,7 @@ Key layouts:
   x,y,z, u,v, unk_14/18, nx,ny,nz. `DAMAGE_SET` 0x10; `DAMAGE_STAIN` 0x14;
   owner `PLAYER_SHIP::m_hullDamage[16]` at +0x780; the `GAME_ENTITY` view uses
   `m_handle` (+0x10), `m_syncState` (+0x134), `m_pos.x` (+0x140) and `m_pos.z`
-  (+0x148); `DAMAGE_VIEW` +0x18/+0x20; `DAMAGE_QUERY` 0x7C
+  (+0x148); `ENGINE_CAMERA_RECORD` +0x18/+0x20; `DAMAGE_QUERY` 0x7C
   with result at +0x64; `DAMAGE_GEOMETRY_VTABLE` query at +0x58 (`__stdcall`).
 - Shared `VAPI` interface slots: +0x30 (`v12` log), +0xA0 (`v40`
   entity), +0xC8 (`v50` context id), +0xEC (`v59` service), +0x124 (`v73`),
@@ -154,7 +157,7 @@ Module data:
   order) are global `const char[]` objects in `b_damage.cpp` and annotated
   `GLOBAL`; they match `datacmp` and the accepted `.rdata` bytes are identical
   to the reference at the same addresses.
-- `hole.tf` at `0x1000a030` is a global `char[8]` and matches.
+- `hole.tf` at `0x1000a030` is a string literal catalogued as a `STRING` marker and matches the reference bytes.
 - `g_log` (BSS pointer) matches by name; its address differs by `0x10` due to
   CRT/BSS closure placement.
 - The 15 floats at `0x10008384..0x100083bc` are **compiler literal-pool
@@ -167,7 +170,7 @@ Module data:
   operand) and would lower function matching while duplicating the constant
   pool. `datacmp` therefore verifies the 15 real named module variables
   (including `_TI1H`).
-- Vtables: `DAMAGE_BASE` and `Entity` are emitted by `a_base.cpp`, `DAMAGE` by
+- Vtables: `GAME_ENTITY` and `Entity` are emitted by `a_base.cpp`, `DAMAGE` by
   `b_damage.cpp`; accepted `.rdata` has the same 3-table layout (`0x100080b0`,
   `0x100080dc`, `0x10008358`) and all vtable rows are 100%.
 
@@ -175,7 +178,7 @@ Module data:
 
 1. **`CreateEntity` 100.00 (resolved, was 97.22).** No residue: structuring
    the null check as `if (damage) { ... return damage; } return 0;` makes VC6
-   place the `push edi` callee-save before the `DAMAGE_BASE` constructor call,
+   place the `push edi` callee-save before the `GAME_ENTITY` constructor call,
    matching the reference; allocation, ctor call, field initialization
    (`m_164`, stains, value, render info) and return paths are otherwise
    unchanged.
@@ -231,7 +234,7 @@ Module data:
    the reference's value-copy chains, stack/register coloring, FPU operand
    scheduling and all 168 instructions / 41 stack slots slot-for-slot; no
    residue remains.
-7. **`DAMAGE_BASE`/Entity stubs, `Init`, slot3 Execute, slot4 `f4`, `CodeDamageState`,
+7. **`GAME_ENTITY`/Entity stubs, `Init`, slot3 `Execute`, slot4 `Realize`, `CodeDamageState`,
    `DecodeDamageState`, `CopyVertex`, `_srand` and vtables**: all exact
    (100.00%). `CreateEntity` is exact as well after the positive-branch fix.
 
@@ -300,9 +303,10 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 
 ## Current string-global state
 
-- The 11 function-name strings at `0x10008100..0x1000831c` are restored as
+- The 12 function-name strings at `0x10008100..0x1000831c` are restored as
   `const char[]` `GLOBAL` arrays (reference `.rdata` placement). `datacmp` 14
-  variables / 0 issues; rows and `.text 0x6f0a` parity unchanged.
+  variables / 0 issues (12 exception strings + `_TI1H` + `g_log`); rows and
+  `.text 0x6f0a` parity unchanged.
 
 ## Batch G message cursor / codegen cleanup (2026-12-30)
 
@@ -344,7 +348,7 @@ Reccmp --nolib: Accuracy **100.00%**, Progress **100.00%**, Implemented **25/25*
   - `DAMAGE.h:32-33` `TSET_VERTEX::u/v` conventional texture-coordinate fields (same class as §8.1/§8.7/§8.12).
 - New constants: none.
 - Renames: `r`/`g`/`b` -> `redColorPart`/`greenChannel`/`blueScaledValue`; `Normalize` parameter `v` -> `vec`; `AddNormal` parameter `v` -> `vertex`; 12 `catch (int e)` -> `catch (int errorValue)`.
-- Original-engine bug references: none new. GOG patches: none.
+- Original-engine bug references: existing #139/#140 and review entry #466 preserved; no new original-engine bug identified by this style-only batch. GOG patches: none.
 - Cross-module checks: no DAMAGE header is included by an external module; only DAMAGE rebuilt.
 - Mandatory checks:
   - `build.ps1 -Target DAMAGE`: accepted+analysis OK (`pwsh 7`).

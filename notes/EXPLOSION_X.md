@@ -2,7 +2,7 @@
 
 Status: **DONE** (2026-12-22): `reccmp --nolib` Accuracy **100.00%**,
 Progress **100.00%**, Implemented **46 / 46**. All 46 module bodies are exact;
-`datacmp` **5 variables / 0 issues**; `verexp` empty; all
+`datacmp` **4 variables / 0 issues**; `verexp` empty; all
 seven vtables 100%; Rich set identical (`COMPILER-MATCH`, 7 module objects);
 PE structural audit clean in the module range.
 
@@ -11,12 +11,12 @@ PE structural audit clean in the module range.
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **46 / 46** (all rows exact/effective 100) |
-| `datacmp --all --verbose` | **5 variables, 0 issues**: `g_fireTexture`, `s_particleTextureNames`, `g_particle0`, `g_manager`, `g_registry` — all MATCH; `g_particle1..g_particle4` are direct literals with `STRING` markers |
+| `datacmp --all --verbose` | **4 variables, 0 issues**: `g_fireTexture`, `s_particleTextureNames`, `g_manager`, `g_registry` — all MATCH; `particle0.cff..particle4.cff` are direct literals with `STRING` markers |
 | `verexp` | empty (exit 0) |
 | `vtable` | **7 tables, 100%** (`0x10007098`, `0x100070c4`, `0x100070e8`, `0x100070ec`, `0x1000711c`, `0x10007158`, `0x10007160`) |
 | `.text` | ref **0x5682**, accepted/analysis **0x5682** (equal) |
 | `.rdata` | ref **0x904**, accepted **0x904**, analysis **0x924** (debug-directory shift) |
-| `.data` | ref/accepted/analysis **0xe18**; `g_particle0` stays `GLOBAL`, `g_particle1..g_particle4` are direct literal `STRING` markers; `datacmp` 5/5 MATCH |
+| `.data` | ref/accepted/analysis **0xe18**; the 4 `GLOBAL` markers are `g_fireTexture`, `s_particleTextureNames`, `g_manager`, `g_registry`; `g_particle0..g_particle4` are direct literal `STRING` markers; `datacmp` 4/4 MATCH |
 | `.reloc` | ref **0x650**, accepted/analysis **0x644** |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **7** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` 12.00.8168, `C1`/`C1XX` 12.00.8472, `C2` 12.00.8447, `LINK` 6.00.8447; target flags **`/Ob2`** added to the default `/O2`, plus per-file **`/Ow`** for `b_group.cpp`; Rich `COMPILER-MATCH` (all 7 entries and counts identical: 39 / 1 / 43 / 3 / 7 / 10 / 3) |
 | analysis parity | `.text 0x5682 bytes on both sides` (`build_debug_vc6.py --skip-build`) |
@@ -53,24 +53,24 @@ particle, plus the two static-initializer helpers. IDA additionally merged
 most of that range into separate functions. The catalogue marks **46**
 `FUNCTION` entries (13 inventory-module + 24 unknown rows, with the interior
 0x100012d0/0x100012f0/0x100013e0/0x100014e0/0x10001560/0x100016a0/0x10001720/
-0x100019c0.. etc. split out), 10 `LIBRARY` markers, **5 `GLOBAL`**, **4
+0x100019c0.. etc. split out), 10 `LIBRARY` markers, **4 `GLOBAL`**, **8
 `STRING`** and 7 `VTABLE` markers. `ref_inventory --check-catalogue` reports no missing module body; its
 review list is exactly the 24 unknown rows now marked `FUNCTION` plus the 10
 CRT `LIBRARY` markers.
 
 | ref address | body | catalogue symbol / row name | row |
-|---|---|---|---:|
-| 0x10001000 | `EXPLOSION_X_BASE` ctor | `??0EXPLOSION_X_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | folded `xor eax,eax; ret 8` | `?CreateState@Entity@@UAEKKK@Z` (row `Entity::f4`) | 100 |
-| 0x10001060 | shared Entity/base scalar deleting dtor | `??_GEXPLOSION_X_BASE@@UAEPAXI@Z` | 100 |
-| 0x10001080 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001090 | folded `xor eax,eax; ret 4` | `?Realize@Entity@@UAEKK@Z` (row `Entity::ProcessMessage`) | 100 |
-| 0x100010a0 | folded `xor eax,eax; ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x100010b0 | base `Init`: `m_flags = 0x10` | `?Init@EXPLOSION_X_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | base folded `ret 4` return 0 | `?Realize@EXPLOSION_X_BASE@@UAEKK@Z` (row `ProcessMessage`) | 100 |
-| 0x100010d0 | base `Set6` (6 stores at +0x140) | `?Set6@EXPLOSION_X_BASE@@UAEKMMMMMM@Z` | 100 |
-| 0x10001120 | base `SetValue` | `?SetValue@EXPLOSION_X_BASE@@UAEKKM@Z` | 100 |
-| 0x10001140 | base `f4` (`mov eax,1; ret 8`) | `?f4@EXPLOSION_X_BASE@@UAEKKK@Z` | 100 |
+|---|---|---:|
+| 0x10001000 | `GAME_ENTITY` ctor | `??0GAME_ENTITY@@QAE@XZ` (`GAME_ENTITY::GAME_ENTITY`) | 100 |
+| 0x10001050 | folded `xor eax,eax; ret 8` | `?CreateState@Entity@@UAEKKK@Z` (`Entity::Realize`) | 100 |
+| 0x10001060 | shared Entity/GAME_ENTITY scalar deleting dtor | `??_EGAME_ENTITY@@UAEPAXI@Z` (`Entity::\`scalar deleting destructor'`) | 100 |
+| 0x10001080 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` (`Entity::Init`) | 100 |
+| 0x10001090 | folded `xor eax,eax; ret 4` | `?Execute@Entity@@UAEJK@Z` (`Entity::ProcessMessage(unsigned long)`) | 100 |
+| 0x100010a0 | folded `xor eax,eax; ret 0Ch` | `?ProcessMessage@Entity@@UAEJKKK@Z` (`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | 100 |
+| 0x100010b0 | base `Init`: `m_flags = 0x10` | `?Init@GAME_ENTITY@@UAEHPAX@Z` (`GAME_ENTITY::Init`) | 100 |
+| 0x100010c0 | base folded `ret 4` return 0 | `?Execute@GAME_ENTITY@@UAEJK@Z` (`GAME_ENTITY::ProcessMessage`) | 100 |
+| 0x100010d0 | base `SetAllValues` (6 stores at +0x140) | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` (`GAME_ENTITY::SetAllValues`) | 100 |
+| 0x10001120 | base `SetValue` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` (`GAME_ENTITY::SetValue`) | 100 |
+| 0x10001140 | base `Realize` (`mov eax,1; ret 8`) | `?Realize@GAME_ENTITY@@UAEJKJ@Z` (`GAME_ENTITY::Realize`) | 100 |
 | 0x10001150 | `EXPLOSION_X_GROUP` ctor (vptr + active=0) | `??0EXPLOSION_X_GROUP@@QAE@XZ` | 100 |
 | 0x10001160 | group scalar deleting dtor | `??_EEXPLOSION_X_GROUP@@UAEPAXI@Z` | 100 |
 | 0x10001180 | group `Activate` (64 sparks, `"fountain"`, random registry texture) | `?Activate@EXPLOSION_X_GROUP@@QAEXPAVVAPI@@PAVEXPLOSION_X_REGISTRY@@PAUCVECTOR@@@Z` | 100 |
@@ -82,10 +82,10 @@ CRT `LIBRARY` markers.
 | 0x100012d0 | `g_manager` static init (`MANAGER::MANAGER` + `atexit`) | `$CRT_CPP_Initializer(3)` (`$E4`) | 100 |
 | 0x100012f0 | `g_manager` atexit thunk (`jmp ??1MANAGER`) | `$CRT_CPP_Initializer(4)` (`$E2`) | 100 |
 | 0x10001300 | `EXPLOSION_X` scalar deleting dtor (deletes groups + array) | `??_EEXPLOSION_X@@UAEPAXI@Z` | 100 |
-| 0x10001370 | `EXPLOSION_X::Init` (api, service context 2, registry, flags `0x11`) | `?Init@EXPLOSION_X@@UAEKPAX@Z` | 100 |
-| 0x100013e0 | `EXPLOSION_X::ProcessMessage` (msg 0x0E / reserved 0x0C -> find/add group, Activate) | `?ProcessMessage@EXPLOSION_X@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100014e0 | `EXPLOSION_X::Realize(delta)` (group updates + `g_manager.Update(delta*0.001)`) | `?Realize@EXPLOSION_X@@UAEKK@Z` | 100 |
-| 0x10001560 | `EXPLOSION_X::f4` (group draws + `g_manager.Render(service)`) | `?f4@EXPLOSION_X@@UAEKKK@Z` | 100 |
+| 0x10001370 | `EXPLOSION_X::Init` (api, service context 2, registry, flags `0x11`) | `?Init@EXPLOSION_X@@UAEHPAX@Z` | 100 |
+| 0x100013e0 | `EXPLOSION_X::ProcessMessage` (msg 0x0E / reserved 0x0C -> find/add group, Activate) | `?ProcessMessage@EXPLOSION_X@@UAEJPAE@Z` | 100 |
+| 0x100014e0 | `EXPLOSION_X::Execute(delta)` (group updates + `g_manager.Update(delta*0.001)`) | `?Execute@EXPLOSION_X@@UAEJK@Z` | 100 |
+| 0x10001560 | `EXPLOSION_X::Realize` (group draws + `g_manager.Render(service)`) | `?Realize@EXPLOSION_X@@UAEJKJ@Z` | 100 |
 | 0x100015b0 | `EXPLOSION_X_ITEM` ctor (owner + parent=0) | `??0EXPLOSION_X_ITEM@@QAE@PAVEXPLOSION_X_MANAGER@@@Z` | 100 |
 | 0x100015d0 | item scalar deleting dtor (owner->Remove(this), delete) | `??_EEXPLOSION_X_ITEM@@UAEPAXI@Z` | 100 |
 | 0x10001600 | item `Init` (api/service, 64 records, 5.0s timer, `"fire.tf"`, parent) | `?Init@EXPLOSION_X_ITEM@@UAEKPAX0@Z` | 100 |
@@ -107,14 +107,11 @@ CRT `LIBRARY` markers.
 | 0x10001f70 | spark `Update(dt)` (gravity integration, expiry event/cleanup) | `?Update@EXPLOSION_X_SPARK@@QAEXM@Z` | 100 |
 | 0x100020d0 | spark `Draw()` (service v36 pos/angles + v14 texture) | `?Draw@EXPLOSION_X_SPARK@@QAEXXZ` | 100 |
 
-Seven strings/tables: `fountain`, `fire.tf`, `particle0.cff..particle4.cff`,
-`ff` in `.data`. `particle1.cff..particle4.cff` are inline literals with
-`STRING` markers at `0x1000806c..0x1000809c`; `g_particle0` at `0x1000805c`
-stays a `GLOBAL` array because it sits at the `s_particleTextureNames` pointer
-table end used by `EnsureTextures`: converting it changes the table-end label
-and regresses `EXPLOSION_X_REGISTRY::EnsureTextures` 1.0 -> 0.982456.
-`g_particle1..4` convert cleanly with zero row changes; `datacmp` is 5
-variables / 0 issues.
+The `.data` globals are the 4 `GLOBAL` markers `g_fireTexture`,
+`s_particleTextureNames`, `g_manager`, `g_registry`; the eight literals
+`fountain`, `fire.tf`, `particle0.cff..particle4.cff` and `ff` are annotated
+as `STRING` markers (including `g_particle0` at `0x1000805c`); `datacmp` is
+4 variables / 0 issues.
 
 ## Interface slots
 
@@ -135,7 +132,7 @@ variables / 0 issues.
 
 ## Object layouts
 
-- `EXPLOSION_X_BASE` (0x158): standard 11-slot base, same as the BALLISTIC /
+- `GAME_ENTITY` (0x158): standard 11-slot base, same as the BALLISTIC /
   Lightning base; ctor zeroes `+0x84` (0x40), `+0x104` (0x0C), `+0x140`
   (0x18), sets `m_18=1`, `m_handle=-1`.
 - `EXPLOSION_X` (0x168): base + `+0x158 VAPI*`, `+0x15C SERVICE*`,
@@ -228,13 +225,11 @@ reference `jl` branch, the `this`/index `ebx`/`esi` callee-saved roles, the
 ## Data, vtables and build
 
 - Globals: `static long g_fireTexture = -1;` at `0x1000803C` (item TU),
-  `s_particleTextureNames[5]` at `0x10008048` (`char *`), `g_particle0` at
-  `0x1000805c`, `g_manager` at `0x10008838` (0x50), `g_registry` at
-  `0x10008888` (0x1C); all **five** `GLOBAL` markers MATCH `datacmp`.
-  `g_particle1..g_particle4` are direct literals with `STRING` markers at
-  `0x1000806c/7c/8c/9c`; `g_particle0` stays `GLOBAL` as the table-end string
-  (see above).
-- Vtables (all 100): `0x10007098` `EXPLOSION_X_BASE` (11), `0x100070c4`
+  `s_particleTextureNames[5]` at `0x10008048` (`char *`), `g_manager` at
+  `0x10008838` (0x50), `g_registry` at `0x10008888` (0x1C); these four
+  `GLOBAL` markers MATCH `datacmp`. `particle0.cff..particle4.cff` are direct
+  literals with `STRING` markers at `0x1000805c/6c/7c/8c/9c`.
+- Vtables (all 100): `0x10007098` `GAME_ENTITY` (11), `0x100070c4`
   `Entity` (9), `0x100070e8` `EXPLOSION_X_GROUP` (1), `0x100070ec`
   `EXPLOSION_X` (11), `0x1000711c` `EXPLOSION_X_ITEM` (4), `0x10007158`
   `EXPLOSION_X_MANAGER` (2), `0x10007160` `EXPLOSION_X_REGISTRY` (1).
@@ -276,7 +271,9 @@ reference `jl` branch, the `this`/index `ebx`/`esi` callee-saved roles, the
 | 8 magic/capacity | 1 | 1 | fixed 1 | `EXPLOSION_X.h:14` `EXPLOSION_X_SPARK_AXIS_COUNT 3`; `:63` union `dword out[...]` matching the 3-float angle view; `g_spark.cpp:97` uses `out` |
 
 - Retained exceptions: none.
-- Original-engine bug references: none new; GOG patches: none.
+- Original-engine bug references: #141-#143 preserved; the same allocator
+  mismatch in `EXPLOSION_X_MANAGER::m_slots` (B23-m09) is tracked separately
+  for the bug-log update; GOG patches: none.
 - Cross-module checks: `EXPLOSION_X.h` changed, included only by EXPLOSION_X sources; only EXPLOSION_X rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x5682` bytes on both sides.

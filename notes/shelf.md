@@ -1,17 +1,19 @@
 # shelf - procedural shelf terrain entity
 
-Status: **IN PROGRESS / needs-decision** (2026-12-27). First pass complete over
+Status: **IN PROGRESS** (2027-01-01). First pass complete over
 the working-tree rework on top of `bdffee9`; the exact rows that are closed are
 committed, while `SHELF::Realize` remains below the 93-99% module bar. Current
-committed form is the best measured variant: **Accuracy 93.35% / Progress
-93.35%**, `SHELF::Realize` **43.22**, `GenerateHeights` **70.31**; the
-constructor and destructor are exact at 100.00.
+committed form is the best measured variant: **Accuracy 93.348680% / Progress
+93.348680%**, `SHELF::Realize` **43.2203%**, `GenerateHeights` **70.3125%**;
+the constructor and destructor are exact at 100.00. Original-engine bug
+recorded: #445 (`SHELF::Realize` unchecked `GetCamera(0)`, behavior
+preserved).
 
 ## Current numbers (base build `/O2` + target `/Ob2`)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.35%**, Progress **93.35%**, Implemented **13/13** |
+| `reccmp --nolib` | Accuracy **93.348680%**, Progress **93.348680%**, Implemented **13/13** |
 | exact rows | 11/13 exact; open rows: `SHELF::Realize` **43.22**, `GenerateHeights` **70.31** |
 | `datacmp --all --verbose` | **2 variables, 0 issues**: `g_zero` MATCH, `g_height` MATCH |
 | `verexp` | empty (exit 0) |
@@ -79,10 +81,10 @@ constructor and destructor are exact at 100.00.
 
 ### Flag and pragma probes
 
-Historical sweep on the earlier rework (before the current f4/GenerateHeights
+Historical sweep on the earlier rework (before the current Realize/GenerateHeights
 source fixes, so absolute numbers differ; kept for the flag/pragma decision):
 
-| flags (over default `/O2`) | Acc | f4 | Gen | ctor | dtor | .text | .rdata |
+| flags (over default `/O2`) | Acc | Realize | Gen | ctor | dtor | .text | .rdata |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `[]` (no `/Ob2`) | 84.15 | 33.76 | 68.88 | 100 | 91.30 | 53c2 | 88b |
 | **`/Ob2`** | **91.84** | **33.76** | **68.88** | **100** | **91.30** | **53b2** | **88b** |
@@ -103,15 +105,16 @@ source fixes, so absolute numbers differ; kept for the flag/pragma decision):
 | `/Ob2 /Op` | 83.17 | 12.56 | 68.88 | 100 | 91.30 | 7722 | 9db |
 | `/Ob2 /Oh`, `/Gf`, `/Gs /Gy`, `/Gs- /Gy-` | 91.84 | 33.76 | 68.88 | 100 | 91.30 | 53b2 | 88b |
 
-Current-form checks: `/O2 /Ob2` gives 92.56 (the committed baseline); adding
+Earlier-form checks (historical; current form is 93.348680% / Realize 43.22% /
+GenerateHeights 70.31%): `/O2 /Ob2` gave 92.56 in that earlier sweep; adding
 `/Zi`, `/Z7`, `/Zd`, `/Og`, `/Oi`, `/Ot`, `/Oy`, `/Ob1`, `/Ob0`, `/Gs`,
 `/Gy`, `/Gf`, `/GA`, `/GD`, `/GE`, `/Gm`, `/GR`, `/GR-`, `/J`, `/vmb`,
 `/Zp1/2/4/8`, `/Gd`, `/Gr`, `/Gv`, `/Gz`, `/G3/4/5` leaves the isolated
 GenerateHeights listing unchanged; `/Ow`/`/Oa` lowers it to 252 instructions;
 `/G6` gives 257 instructions; `/O1`/`/Od`/`/Os` are much worse; `/Oy-` gives
 261 instructions. Pragma probes: file-wide
-`#pragma optimize("w", on)` around the class drops Init/f4/GenerateHeights
-(Acc 85.09); pragma around only the destructor or the f4 function has no
+`#pragma optimize("w", on)` around the class drops Init/Realize/GenerateHeights
+(Acc 85.09); pragma around only the destructor or the Realize function has no
 effect on the open rows (VC6 ignores/does not apply it as intended in these
 placements); out-of-line destructor is reverted as noted above.
 
@@ -131,14 +134,15 @@ in the value expression, declaration/scope reordering, and hybrid
 C1/C1XX/C2 toolchain combinations. The reference schedule (`v` in `ecx`,
 `imul` before loading `b`, `mov ecx,eax` after `shl`) was not reached.
 
-### SHELF::f4 structural variants
+### SHELF::Realize structural variants
 
-The current source is the best actual reccmp score measured on the current
-working tree:
+The table below is the earlier variant sweep (historical; the current
+baseline is Accuracy 93.348680%, `SHELF::Realize` 43.22%, `GenerateHeights`
+70.31%):
 
-| variant | Accuracy | SHELF::f4 | GenerateHeights |
+| variant | Accuracy | SHELF::Realize | GenerateHeights |
 |---|---:|---:|---:|
-| **current baseline** | **92.50** | **40.93** | **70.31** |
+| **earlier baseline** | **92.50** | **40.93** | **70.31** |
 | triangle `rowBase` accumulator + direct repeated expressions | 92.16 | 36.43 | 70.31 |
 | t3 `src = srcNext; srcNext += stride;` | 92.02 | 34.69 | 70.31 |
 | triangle + t3 | 92.09 | 35.51 | 70.31 |
@@ -188,17 +192,17 @@ volatile/cast variants, and the `SHELF.h` layout experiments.
    range tie therefore always colours the noise/shift range before the
    average reload ranges (`eax` vs reference `ecx`). Clean source forms
    canonicalize to that same tree, so this remains a compiler tie-break.
-3. **Diagnostics outside acceptance:** `.text` `0x5302` against `0x53b2`
-   (-0xb0), `.rdata` accepted and `.data` equal, `.reloc` `0x5ac` against
+3. **Diagnostics outside acceptance:** `.text` `0x52c2` against `0x53b2`
+   (-0xf0), `.rdata` accepted and `.data` equal, `.reloc` `0x5ac` against
    `0x5a8`, Rich `COMPILER-MATCH`, analysis `.text` equal to accepted
-   `0x5302`, module range structurally clean.
+   `0x52c2`, module range structurally clean.
 
 - The shelf view, local vectors and `SHELF_VERTEX::pos` use the common
   `CVECTOR` (`COMMON_H/cvector.h`); the duplicate local `+`/`*` operators were
   removed. `SHELF_VERTEX` keeps `CVECTOR pos` as its first member instead of a
   union alias (VC6 rejects CVECTOR union members), and the dynamic initializer
-  symbol is `$E3`; `Realize` is 40.10% with the same statements and compiler
-  scheduling residue.
+  symbol is `$E3`; `Realize` is 43.22% in the current report with the same
+  statements and compiler scheduling residue.
 
 ## Batch I magic-number cleanup (I1-I6)
 
@@ -221,7 +225,7 @@ volatile/cast variants, and the `SHELF.h` layout experiments.
 - Retained exceptions (documented in §8.32):
   - `SHELF.h:17` `SHELF_SET_PARAMETER_MESSAGE::textureName[1]` flexible-tail payload string (§8.1/§8.3/§8.24/§8.32).
   - `SHELF.h:25-26` `SHELF_VERTEX::u/v` conventional D3D UV coordinates (§8.1/§8.7/§8.12/§8.23/§8.32).
-- Original-engine bug references: none new; GOG patches: none.
+- Original-engine bug references: review entry #445 (`SHELF::Realize` unchecked `GetCamera(0)`) recorded; no new original-engine bug identified by this style-only batch. GOG patches: none.
 - Cross-module checks: `SHELF.h` included only by shelf sources; only shelf rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x52c2` bytes on both sides.

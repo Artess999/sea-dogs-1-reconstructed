@@ -48,18 +48,18 @@ disassembly. The module's own code is `0x10001000..0x10001962`; `0x10001970` is
 | ref address | body | catalogue symbol | row |
 |---|---|---|---|
 | 0x10001000 | `CreateEntity` — `new COORDINATOR` (0x338) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001020 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
+| 0x10001020 | `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` | 100 |
 | 0x10001030 | folded `ret 8`, returns 0 (Realize/CreateState) | `?Realize@Entity@@UAEJKJ@Z` | 100 |
-| 0x10001040 | folded `ret 4`, returns 0 (Execute/Realize/ProcessMessage/LoadState) | `?ProcessMessage@Entity@@UAEKPAE@Z` | 100 |
-| 0x10001050 | `ret 0C`, returns 0 | `?ProcessMessage@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001040 | folded `ret 4`, returns 0 (Execute/Realize/ProcessMessage/LoadState) | `?ProcessMessage@Entity@@UAEJPAE@Z` | 100 |
+| 0x10001050 | `ret 0C`, returns 0 | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
 | 0x10001060 | Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x10001080 | COORDINATOR scalar deleting destructor (cleanup + delete) | `??_GCOORDINATOR@@UAEPAXI@Z` | 100 |
 | 0x100010e0 | `COORDINATOR::COORDINATOR` (0x338 object) | `??0COORDINATOR@@QAE@XZ` | 100 |
-| 0x10001180 | `Init(api)` | `?Init@COORDINATOR@@UAEKPAX@Z` | 100 |
-| 0x10001200 | `Execute(delta)` — returns 1 | `?Execute@COORDINATOR@@UAEKK@Z` | 100 |
-| 0x10001210 | `Execute(delta)` - palette/texture + node update (425 B) | `?Execute@COORDINATOR@@UAEKK@Z` | 100 |
-| 0x100013c0 | `ProcessMessage(pData)` — type 0xBD2 weather event (97 B) | `?ProcessMessage@COORDINATOR@@UAEKPAE@Z` | 100 |
-| 0x10001430 | `ProcessMessage(msg, wparam, lparam)` - keyboard cheat parser (385 B) | `?ProcessMessage@COORDINATOR@@UAEKKKK@Z` | 100 |
+| 0x10001180 | `Init(api)` | `?Init@COORDINATOR@@UAEHPAX@Z` | 100 |
+| 0x10001200 | `f2(delta)` — returns 1 | `?f2@COORDINATOR@@UAEKK@Z` | 100 |
+| 0x10001210 | `Execute(delta)` - palette/texture + node update (425 B) | `?Execute@COORDINATOR@@UAEJK@Z` | 100 |
+| 0x100013c0 | `ProcessMessage(pData)` — type 0xBD2 weather event (97 B) | `?ProcessMessage@COORDINATOR@@UAEJPAE@Z` | 100 |
+| 0x10001430 | `ProcessMessage(msg, wparam, lparam)` - keyboard cheat parser (385 B) | `?ProcessMessage@COORDINATOR@@UAEJKKK@Z` | 100 |
 | 0x100015c0 | `Realize(delta, mode)` — return 0 | `?Realize@COORDINATOR@@UAEJKJ@Z` | 100 |
 | 0x100015d0 | `GetValue(type, index, out)` | `?GetValue@COORDINATOR@@UAEKKHPAK@Z` | 100 |
 | 0x10001640 | `SetValue(type, index, in)` | `?SetValue@COORDINATOR@@UAEKKHPAK@Z` | 100 |
@@ -241,10 +241,11 @@ node `+0x30`), `m_vecs[0]` (`+0x190` colour), `m_vecs[1]` (`+0x19C` position),
    before the first call. With both receivers through `m_api`, the prologue,
    calls, flag stores (between `v38` vtable load and call) and `v62` tail match
    instruction-for-instruction.
-4. **Folded base-stub names.** The catalogue uses `?Realize@Entity@@UAEJKJ@Z`
-   for the ret-8 folded pair at `0x10001030`, `?ProcessMessage@Entity@@UAEKPAE@Z`
+4. **Folded base-stub names.** The catalogue uses `?Init@Entity@@UAEHPAX@Z` for
+   the `mov eax,1; ret 4` body at `0x10001020`, `?Realize@Entity@@UAEJKJ@Z`
+   for the ret-8 folded pair at `0x10001030`, `?ProcessMessage@Entity@@UAEJPAE@Z`
    for the ret-4 folded group at `0x10001040`, and
-   `?ProcessMessage@Entity@@UAEKKKK@Z` for the ret-0C folded body at
+   `?ProcessMessage@Entity@@UAEJKKK@Z` for the ret-0C folded body at
    `0x10001050`; these are the ICF survivors of this link. If the link order or
    object changes, re-check the PDB survivor names before trusting the rows.
    `??_G` is used for both deleting destructors (both names exist at the address).
@@ -270,7 +271,7 @@ REA IDA `0x10001430` (`sub_10001430`, 385 bytes) confirms the keyboard cheat
 parser described above: `WM_KEYDOWN` (`0x100`), `'Z'`/`VK_CONTROL` arming,
 the 1000 ms timeout, the encoded `g_cheatTable` scan and the `GetInt(0x0D)` /
 `SetInt(0x0D, ...)` toggle. The canonical symbol is
-`?ProcessMessage@COORDINATOR@@UAEKKKK@Z` (Entity virtual slot 5 overload), not
+`?ProcessMessage@COORDINATOR@@UAEJKKK@Z` (Entity virtual slot 5 overload), not
 the old `f5` placeholder; no reference DLL string names the method.
 
 A fresh VS6 SP3 build (Rich `COMPILER-MATCH`) reports

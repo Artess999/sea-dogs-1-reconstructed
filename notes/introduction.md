@@ -37,8 +37,9 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
   unreferenced `3000` initialized dwords in the reference `.data`; they are
   included so the raw module data matches.
 - `a_intro.cpp` - `CreateEntity`, `INTRODUCTION` scalar deleting dtor,
-  `Init`, `Realize`, `f4`, `LoadConfig`, `LoadRecord`, `ProcessMessage`,
-  `f5`, `LoadTextResource`.
+  `Init`, `Realize`, `Execute`, `LoadConfig`, `LoadRecord`,
+  `ProcessMessage(unsigned char *)`, `ProcessMessage(unsigned long, unsigned
+  long, unsigned long)`, `LoadTextResource`.
 - `b_idf.cpp` - `IDF` ctor/dtor/scalar deleting dtor, `Open`, `Close`,
   `LoadIndex`, `LoadRecord`, `FindRecord`, `FindField`.
 - `c_loader.cpp` - `WORLD_DATA` ctor/dtor and all resource loaders.
@@ -79,7 +80,7 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
   before the text block. The local `int image;` is loaded uninitialized on
   the no-image path in the reference (`mov ebx,[esp+10h]`); the source keeps
   this exact reference shape (original UB/bug) to reproduce the body.
-- `f5`: `0x100` accepts `13`, `27`, `32` (CR/LF, ESC, space); `0x100`/`0x202`
+- `ProcessMessage(unsigned long, unsigned long, unsigned long)`: `0x100` accepts `13`, `27`, `32` (CR/LF, ESC, space); `0x100`/`0x202`
   set `m_elapsed=1500.0f` and call only `m_api->v77(2,0)` (no
   `v46(0x22,0,2,0)`); `0x20A` scroll formula unchanged.
 - New OLD-only bodies:
@@ -405,15 +406,17 @@ below record the exact closures and the remaining ResolveAt tie-break:
   `0x10004b6c..0x10004b92` is its switch byte table; `0x10004ba0` is
   `CEdit::OnNotify`; `0x10004ba6` is its IDA split tail.
 - `0x100022fe` (`_DllMain@12_1`) is the shared epilogue (`mov eax,1;
-  ret 0Ch`) of `INTRODUCTION::f5` (`ProcessMessage(dword,dword,dword)`),
-  inside that function; its LIBRARY marker is removed and the address is
-  documented in the catalogue audit note, not a separate function.
+  ret 0Ch`) of `INTRODUCTION::ProcessMessage(unsigned long, unsigned long,
+  unsigned long)` (source `f5`), inside that function; its LIBRARY marker is
+  removed and the address is documented in the catalogue audit note, not a
+  separate function.
 - ICF / folded names in the catalogue: `0x10001050`
-  `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z`, `0x10001060`
-  `?f5@Entity@@UAEKKKK@Z`, `0x10001070`
-  `?CreateState@Entity@@UAEKKK@Z`, `0x10001080`
-  `??_GEntity@@UAEPAXI@Z`, `0x100010a0`
-  `??_EINTRODUCTION@@UAEPAXI@Z`, `0x10002440` `IgnoreTextNotify` (folded
+  `?LoadState@Entity@@UAEKK@Z` (report `Entity::LoadState`), `0x10001060`
+  `?ProcessMessage@Entity@@UAEJKKK@Z` (report `Entity::ProcessMessage`),
+  `0x10001070` `?CreateState@Entity@@UAEKKK@Z` (report
+  `Entity::CreateState`), `0x10001080` `??_GEntity@@UAEPAXI@Z`,
+  `0x100010a0` `??_EINTRODUCTION@@UAEPAXI@Z`, `0x10002440`
+  `IgnoreTextNotify` (folded
   non-virtual empty stub shared with `LOCALIZED_PATH::~LOCALIZED_PATH`; the reference
   vtable/function name for the other 1-byte stub `0x10004250` is
   `CControl::OnNotify`, kept as a source-level marker name).

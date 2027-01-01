@@ -24,12 +24,12 @@ stack-slot/layout and x87 compare/scheduling tie-breaks.
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
-| `.text` | ref `0x4b82`, ours `0x4b82` (equal) |
+| `.text` | ref `0x4b82`, ours `0x4b52` (-0x30) |
 | `.rdata` | ref `0x8b2`, ours `0x8b2` (same size, constant order/duplicate differs, see Residues) |
 | `.data` | `0xda0` on both sides; module string blocks equal in order and bytes |
 | `.reloc` | ref `0x5c0`, ours `0x5bc` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; target flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`; Rich identical including counts, `COMPILER-MATCH` |
-| analysis parity | `.text` `0x4b82` on both accepted and analysis builds |
+| analysis parity | `.text` `0x4b52` on both accepted and analysis builds |
 
 ## Inventory
 
@@ -41,30 +41,30 @@ class and export) and `exp_piece.cpp` second (derived class).
 
 | ref address | body | catalogue symbol / our symbol | row |
 |---|---|---|---|
-| 0x10001000 | `EXP_PIECE_BASE::EXP_PIECE_BASE` (69 B) | `??0EXP_PIECE_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | `mov eax,1; ret 4` (Entity default Init) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001060 | folded `xor eax,eax; ret 8` | `?CreateState@Entity@@UAEKKK@Z` (row displays `Entity::f4`) | 100 |
-| 0x10001070 | folded `xor eax,eax; ret 4` | `?LoadState@Entity@@UAEKK@Z` (row displays `Entity::ProcessMessage`) | 100 |
-| 0x10001080 | `xor eax,eax; ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001090 | shared Entity scalar deleting destructor | `??_GEXP_PIECE_BASE@@UAEPAXI@Z` (PDB public survivor) | 100 |
-| 0x100010b0 | base `Init`: `m_flags = 0x10; return 1` | `?Init@EXP_PIECE_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | six stores to `+0x140` | `?Set6@EXP_PIECE_BASE@@UAEKMMMMMM@Z` | 100 |
-| 0x10001110 | `m_value[index] = value` | `?SetValue@EXP_PIECE_BASE@@UAEKKM@Z` | 100 |
-| 0x10001130 | `xor eax,eax; ret 4` (folded base Realize/ProcessMessage) | `?ProcessMessage@EXP_PIECE_BASE@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001140 | `mov eax,1; ret 8` | `?f4@EXP_PIECE_BASE@@UAEKKK@Z` | 100 |
+| 0x10001000 | `GAME_ENTITY::GAME_ENTITY` (69 B) | `??0GAME_ENTITY@@QAE@XZ` (`GAME_ENTITY::GAME_ENTITY`) | 100 |
+| 0x10001050 | `mov eax,1; ret 4` (Entity default Init) | `?Init@Entity@@UAEHPAX@Z` (`Entity::Init`) | 100 |
+| 0x10001060 | folded `xor eax,eax; ret 8` | `?CreateState@Entity@@UAEKKK@Z` (report `Entity::Realize`) | 100 |
+| 0x10001070 | folded `xor eax,eax; ret 4` | `?LoadState@Entity@@UAEKK@Z` (report `Entity::ProcessMessage(unsigned long)`) | 100 |
+| 0x10001080 | `xor eax,eax; ret 0Ch` | `?ProcessMessage@Entity@@UAEJKKK@Z` (report `Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | 100 |
+| 0x10001090 | shared Entity scalar deleting destructor | `??_EGAME_ENTITY@@UAEPAXI@Z` (report `EXP_PIECE::\`scalar deleting destructor'`) | 100 |
+| 0x100010b0 | base `Init`: `m_flags = 0x10; return 1` | `?Init@GAME_ENTITY@@UAEHPAX@Z` (`GAME_ENTITY::Init`) | 100 |
+| 0x100010c0 | six stores to `+0x140` | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` (`GAME_ENTITY::SetAllValues`) | 100 |
+| 0x10001110 | `m_value[index] = value` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` (`GAME_ENTITY::SetValue`) | 100 |
+| 0x10001130 | `xor eax,eax; ret 4` (folded base ProcessMessage/Execute) | `?ProcessMessage@GAME_ENTITY@@UAEJPAE@Z` (`GAME_ENTITY::ProcessMessage`) | 100 |
+| 0x10001140 | `mov eax,1; ret 8` | `?Realize@GAME_ENTITY@@UAEJKJ@Z` (`GAME_ENTITY::Realize`) | 100 |
 | 0x10001150 | `CreateEntity`: `new EXP_PIECE` (0x19C), base ctor, derived vptr | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001180 | derived `Init(api)` (688 B) | `?Init@EXP_PIECE@@UAEKPAX@Z` | 100 |
-| 0x10001430 | derived `ProcessMessage` (464 B) | `?ProcessMessage@EXP_PIECE@@UAEKPAE@Z` | 100 |
-| 0x10001600 | derived `Execute(delta)` (1273 B) | `?Execute@EXP_PIECE@@UAEKK@Z` | 62.22 |
+| 0x10001180 | derived `Init(api)` (688 B) | `?Init@EXP_PIECE@@UAEHPAX@Z` (`EXP_PIECE::Init`) | 100 |
+| 0x10001430 | derived `ProcessMessage` (464 B) | `?ProcessMessage@EXP_PIECE@@UAEJPAE@Z` (`EXP_PIECE::ProcessMessage`) | 100 |
+| 0x10001600 | derived `Execute(delta)` (1273 B) | `?Execute@EXP_PIECE@@UAEJK@Z` (`EXP_PIECE::Execute`) | 62.22 |
 
 Three tables, contiguous at `0x10006098`, `0x100060c4`, `0x100060e8`:
-**EXP_PIECE_BASE** (11 slots: Entity's 9 plus `SetValue`/`Set6`), **Entity**
-(9 slots) and **EXP_PIECE** (11 slots: inherited destructor, Init, Realize,
-f4, ProcessMessage, SetValue/Set6). All three tables are 100%.
+**GAME_ENTITY** (11 slots: Entity's 9 plus `SetValue`/`SetAllValues`), **Entity**
+(9 slots) and **EXP_PIECE** (11 slots: inherited destructor, Init, Execute,
+Realize, ProcessMessage, SetValue/SetAllValues). All three tables are 100%.
 
 ## Object layout (0x19C)
 
-`EXP_PIECE_BASE` (0x158 bytes) has the same shape as the SPYGLASS/ITEM bases:
+`GAME_ENTITY` (0x158 bytes) has the same shape as the SPYGLASS/ITEM bases:
 
 ```
 +0x004  m_id / +0x008 m_8 / +0x00C m_flags (0x10 base Init, 0x12 derived Init)
@@ -72,7 +72,7 @@ f4, ProcessMessage, SetValue/Set6). All three tables are 100%.
 +0x014  m_14 / +0x018 m_18 (ctor 1) / +0x020 m_20 / +0x034 m_34
 +0x084  m_quad[16] (0x40), zeroed by the base ctor
 +0x104  m_104[3] (0x0C), zeroed
-+0x140  float m_value[6] (0x18), the SetValue/Set6 array:
++0x140  float m_value[6] (0x18), the SetValue/SetAllValues array:
         [0..2] position x/y/z, [3..5] orientation angles
 ```
 
@@ -111,11 +111,11 @@ dword)` (thiscall returning a handle).
 ## Behaviour
 
 - **CreateEntity** (`0x10001150`): `operator new(0x19C)`, calls the
-  `EXP_PIECE_BASE` constructor, stores the derived vtable.
+  `GAME_ENTITY` constructor, stores the derived vtable.
 - **Base methods**: ctor zeroes `+0x84` (0x40), `+0x104` (0x0C), `+0x140`
   (0x18), sets `m_18 = 1` and `m_handle = -1`; `Init` sets `m_flags = 0x10`;
-  `Set6`/`SetValue` write the six-float block; `Realize`/`ProcessMessage`
-  return 0 (folded `ret 4`), `f4` returns 1 (`ret 8`).
+  `SetAllValues`/`SetValue` write the six-float block; `ProcessMessage`/`Execute`
+  return 0 (folded `ret 4`), `Realize` returns 1 (`ret 8`).
 - **`Init`** (`0x10001180`): stores `m_api`, rejects null; gets
   `m_service = v59(v50(2))`, rejects null; builds the 5x256-byte local name
   table `"particle0.clf".."particle4.clf"`; sets `m_flags = 0x12`,
@@ -194,14 +194,19 @@ emitted in a different order. The reference `_rand` (`0x10001b69`) and `__ftol` 
    saved check local, `velocity *= factor`, constructor/operator forms,
    `out[3]`/`out[6]`, /G5/G6/GX/Oa) either keep this layout/codegen or score
    lower; the best correct form remains the current source at 62.22.
-2. **Folded stubs / section sizes.** Our folded Entity stubs link in the order
-   `f5` (`0x10001050`), ret-4 zero (`0x10001060`), ret-8 zero (`0x10001070`),
-   scalar deleting destructor (`0x10001080`), `Init` (`0x100010a0`) against
-   the reference's `Init` (`0x50`), ret-8 zero (`0x60`), ret-4 zero (`0x70`),
-   `f5` (`0x80`), destructor (`0x90`). Reccmp matches by catalogue symbol and
-   all rows/vtables are 100; `.text` is `0x4b82` on both sides, `.reloc`
-   `0x5bc` against `0x5c0`. `.rdata` constant pool order/duplicate also differs
-   as described above; `.data` bytes/order match.
+2. **Folded stubs / section sizes.** The catalogue uses the live PDB
+   survivors: 0x10001050 `?Init@Entity@@UAEHPAX@Z` (`Entity::Init`), 0x10001060
+   `?CreateState@Entity@@UAEKKK@Z` (`Entity::Realize`), 0x10001070
+   `?LoadState@Entity@@UAEKK@Z` (`Entity::ProcessMessage(unsigned long)`),
+   0x10001080 `?ProcessMessage@Entity@@UAEJKKK@Z` (`Entity::ProcessMessage`
+   3-arg), 0x10001090 `??_EGAME_ENTITY@@UAEPAXI@Z` (report
+   `EXP_PIECE::scalar deleting destructor`), 0x100010b0 `?Init@GAME_ENTITY`,
+   0x100010c0 `?SetAllValues@GAME_ENTITY`, 0x10001110 `?SetValue@GAME_ENTITY`,
+   0x10001130 `?ProcessMessage@GAME_ENTITY@@UAEJPAE@Z`, 0x10001140
+   `?Realize@GAME_ENTITY@@UAEJKJ@Z`. All rows/vtables are 100; `.text` is
+   `0x4b52` accepted/analysis against ref `0x4b82`, `.reloc` `0x5bc` against
+   `0x5c0`. `.rdata` constant pool order/duplicate also differs as described
+   above; `.data` bytes/order match.
 
 ## Missed-method audit
 
@@ -220,8 +225,8 @@ their real starts.
 - `TraceModel` writes the normal at `out[0..2]` only (ENGINE `0x404d00` stores
   `normalOut[0..2]`); the reference `Execute` passes `(long)out[3]` — an
   uninitialized stack slot — as the long argument of the `0xBC` `"lfff"`
-  event. Recorded in `docs/original-engine-bugs.md` #40; our source preserves
-  the expression.
+  event. Recorded in `docs/original-engine-bugs.md` #40; the fire-event x,x,x
+  defect is #276; our source preserves both.
 
 ## Batch I magic-number cleanup (I1-I6)
 

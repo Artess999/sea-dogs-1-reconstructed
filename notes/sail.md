@@ -1,28 +1,30 @@
 # SAIL - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-26). All **86/86** reccmp
+Status: **IN PROGRESS** (2027-01-01). All **86/86** reccmp
 function rows are implemented (`Implemented 100.00%`); reccmp `--nolib`
-Accuracy/Progress is **99.99%**, with `datacmp` **34 variables / 0 issues**,
+Accuracy/Progress is **99.992862%**, with `datacmp` **14 variables / 0 issues**,
 empty `verexp`, all **9 vtables 100%**, and a clean PE missed-method audit
 (0 blind, 0 unexplained gaps, 0 strong structure-only starts). 85 functions
 are raw 100%; the remaining 1 row is a compiler/source-shape residue
 (scheduling, x87 spill) with every branch, field offset, call, string and
 data byte present. The target remains IN PROGRESS until reccmp closure.
+Original-engine bugs recorded: #247-#251, #442 (behavior preserved). Open
+source-hygiene finding: five BSS TUs are LF-only (SAIL-02).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.99%**, Progress **99.99%**, Implemented **100.00% (86 / 86)** |
+| `reccmp --nolib` | Accuracy **99.992862%**, Progress **99.992862%**, Implemented **100.00% (86 / 86)** |
 | exact rows | **85 / 86** functions raw 100%; 9 / 9 vtables 100.00%; 1 open row listed below |
-| `reccmp-datacmp --all --verbose` | **34 variables, 0 issues** (tables, month names/date format, module strings, globals) |
+| `reccmp-datacmp --all --verbose` | **14 variables, 0 issues** (14 `GLOBAL` variables; the 20 module string literals are `STRING` markers) |
 | `reccmp-verexp` | empty (exit 0) |
-| `reccmp-vtable` | **9 tables, 100%**: `SAIL_BASE` `0x100100d0`, `Entity` `0x100100fc`, `SAIL` `0x10010124`, `SAIL_CLOTH` `0x1001023c`, `SAIL_MESH` `0x100102c0`, `SAIL_MESH_LOD0` `0x10010308`, `SAIL_MESH_LOD1` `0x10010370`, `SAIL_MESH_LOD1_LOW` `0x100103a4`, `ifstream` `0x100108ac` |
+| `reccmp-vtable` | **9 tables, 100%**: `GAME_ENTITY` `0x100100d0`, `Entity` `0x100100fc`, `SAIL` `0x10010124`, `SAIL_CLOTH` `0x1001023c`, `SAIL_MESH` `0x100102c0`, `SAIL_MESH_LOD0` `0x10010308`, `SAIL_MESH_LOD1` `0x10010370`, `SAIL_MESH_LOD1_LOW` `0x100103a4`, `ifstream` `0x100108ac` |
 | `.text` | analysis parity `.text 0xe5be bytes on both sides` (`build_debug_vc6.py --target SAIL`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; Rich **LIB-DIFF** (ref 8 entries / ours 7; ref-only `0xc1c7b`; count diffs `0x10000` 52/51, `0xc1c7b` 1/0, `0x131f62` 5/3; module objects `0x0b/8447` 8 / 8) |
 | target row | `tools/recon/targets.json` SAIL: `cflags` `["/Ow"]` (reference-required aliasing flag) |
 | source layout | `SAIL.h` (typed module/engine interfaces and layouts), `0_data.cpp` (initialized module strings + month/date data), `a_sail.cpp` (`Entity` hierarchy, player helpers, SAIL lifecycle/resource/messages/realize), `b_mesh.cpp` (cloth/mesh LOD classes and mesh helpers), and BSS TU files `c0_noise.cpp`, `c1_noiseIndex.cpp`, `c2_colorScale.cpp` (`g_colorScale` + `g_scaleReady`), `c4_colorScaleLod1.cpp`, `c5_scaleReadyLod1.cpp` (8 module TUs; one-per-TU BSS preserves reference `.bss` order `g_noise`, `g_noiseIndex`, `g_colorScale`, `g_scaleReady`, `g_colorScaleLod1`, `g_scaleReadyLod1`) |
-| catalogue | `reccmp/annotations/SAIL.cpp`: 86 FUNCTION, 258 LIBRARY, 34 GLOBAL, 9 VTABLE markers; check-catalogue `module bodies: 84, marked: 344` with no missing module body |
+| catalogue | `reccmp/annotations/SAIL.cpp`: 86 FUNCTION, 258 LIBRARY, 14 GLOBAL, 20 STRING, 9 VTABLE markers; check-catalogue `module bodies: 84, marked: 344` with no missing module body |
 | annotations lint | `tools\reccmp\annotations_lint.py reccmp\annotations\SAIL.cpp --strict` clean (exit 0) |
 | structure audit | module code range `0x10001000..0x10007fe0` (first module `FUNCTION` to first `LIBRARY` `__CIacos` at `0x10007fe0`): only padding spans `0x10001aa9` (3 B) and `0x10007ff4` (9 B); no `code`/`unclassified` span in the module range; `structure_only_strong` empty. The two `code_span_starts` reported globally (`0x10009335`, `0x1000c739`) are CRT library-region code, not game bodies |
 | `blindspots` | 351 procedures loaded, 342 annotated at start / 0 interior-only / 9 documented-unannotated, **0 blind**, **`gap-unexplained: 0` (0 with non-padding bytes)**, Ghidra 270 procedures / 269 same-start / 82 IDA-only / 0 Ghidra-only; 3 outside-IDA (0 strong) |
@@ -41,9 +43,9 @@ The extra marker is accepted by `annotations_lint --strict` and
 
 Reverse-engineered layout:
 
-- `Entity` base vtable (9 slots, `COMMON_H/entity.h`); `SAIL_BASE : Entity`
-  vtable `0x100100d0` (11 slots, adds `SetValue`/`Set6`), size `0x158`;
-  `SAIL : SAIL_BASE` vtable `0x10010124` (11 slots), size `0x200`.
+- `Entity` base vtable (9 slots, `COMMON_H/entity.h`); `GAME_ENTITY : Entity`
+  vtable `0x100100d0` (11 slots, adds `SetValue`/`SetAllValues`), size `0x158`;
+  `SAIL : GAME_ENTITY` vtable `0x10010124` (11 slots), size `0x200`.
 - `SAIL_CLOTH` abstract vtable `0x1001023c` size `0x84`; `SAIL_MESH` vtable
   `0x100102c0` size `0xA44`; `SAIL_MESH_LOD0` vtable `0x10010308` size
   `0xA64`; `SAIL_MESH_LOD1` vtable `0x10010370` size `0x6D8`;
@@ -156,8 +158,8 @@ Reverse-engineered layout:
   `while (f.peek() != -1)` header loop, member-indexed section accesses, and
   the reference `new[]` allocation shape (`SAIL_DESC_VERTEX` has an empty
   user-defined constructor so VC6 emits the `test/dec/mov` allocation
-  sequence). Only the CRT `filebuf::openprot` relocation label differs
-  (`<OFFSET6>` vs our PDB symbol), giving 99.69%.
+  sequence). The row is 100.00% in the current report (the earlier CRT
+  `filebuf::openprot` relocation-label difference is closed).
 - `CreateEntity` tail-jumps to the out-of-line `SAIL::SAIL` constructor; the
   separate catalogue marker at `0x100012d0` matches the reference split
   boundary and brings `CreateEntity` to 100%. `SAIL::SAIL` matches 100.00%
@@ -263,11 +265,11 @@ compiler/source-shape difference:
 Representative causes (all resolved to the same logic as `ref/`):
 
 - ICF/folded stub names (`?Execute@Entity`, `?CreateState@Entity`,
-  `??_GEntity`, `?ProcessMessage@SAIL_BASE`, `??_GSAIL`) depend on link
+  `??_GEntity`, `?ProcessMessage@GAME_ENTITY`, `??_GSAIL`) depend on link
   survivor order; the catalogue uses the names in the final analysis PDB,
   which keeps all 9 vtables at 100% and Implemented at 86/86.
-- `CreateEntity`/`SAIL_BASE::SAIL_BASE`: the split constructor makes
-  `CreateEntity` exact; `SAIL_BASE::SAIL_BASE` matches 100.00% after zeroing
+- `CreateEntity`/`GAME_ENTITY::GAME_ENTITY`: the split constructor makes
+  `CreateEntity` exact; `GAME_ENTITY::GAME_ENTITY` matches 100.00% after zeroing
   `unk_104` with `memset` (the reference forms `lea ecx, [edx+0x104]` and
   stores through it before setting the `m_value` dword count).
 - `SAIL_MESH::BuildVertex` matches 100.00%: write `u`/`v`/`color`/`specular`
@@ -311,9 +313,10 @@ Representative causes (all resolved to the same logic as `ref/`):
 - `SAIL_MESH::SAIL_MESH` and `SAIL_MESH_LOD1::SAIL_MESH_LOD1` are closed at
   100.00%.
 - `LIB-DIFF` in the toolchain fingerprint is the missing compiler-generated
-  `0xc1c7b` (build 7291) module/CRT Rich entry and count differences from
-  combining the original eight module TUs into four; all emitted object
-  entries are `0x0b/8447` as in the reference.
+  `0xc1c7b` (build 7291) module/CRT Rich entry and count differences; the
+  module keeps the reference eight `0x0b/8447` module TUs (`SAIL.h`,
+  `0_data.cpp`, `a_sail.cpp`, `b_mesh.cpp` and the five BSS TUs), and all
+  emitted module object entries are `0x0b/8447` as in the reference.
 
 - The coordinator color locals in `SAIL::Execute` are `CVECTOR`
   (`COMMON_H/cvector.h`) passed directly to GetVec3 and `.v` to ApplyColors.
@@ -334,8 +337,14 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 `SAIL::m_timeObj` is the shared `PLAYER *`; its date fields are read through
 `m_timeObj->m_date.m_minute/m_hour/m_day/m_month/m_year` at PLAYER+0xE8..0xF8
 (`m_date` is at +0xB0). The `m_timeObj` member keeps its semantic time-object
-role; all 95 report rows, Accuracy/Progress 99.99%, `.text` parity `0xe5be`
-bytes on both sides, and `datacmp` 34 variables / 0 issues are unchanged.
+role; all 95 report rows, Accuracy/Progress 99.992862%, `.text` parity `0xe5be`
+bytes on both sides, and `datacmp` 14 variables / 0 issues are unchanged.
+
+## Historical pass log (not current state)
+
+> The dated sections below are pass records from 2026-12-28..2026-12-30.
+> Their measurements are historical; current state is the Numbers/Residual
+> rows sections above (Accuracy/Progress 99.992862%, 86/86, datacmp 14/0).
 
 ## Batch G message cursor / codegen cleanup (2026-12-30)
 
@@ -390,11 +399,11 @@ Reccmp --nolib: Accuracy **99.99%**, Progress **99.99%**, Implemented **86/86**;
   - `SAIL.h:96-97` `SAIL_DESC_VERTEX::u/v` and `SAIL.h:155-156` `SAIL_VERTEX::u/v` conventional D3D texture coordinates (same class as §8.1/§8.7/§8.12).
 - New constants: `SAIL_FACE_UV_FLOAT_COUNT 6`, `SAIL_TARGET_AXIS_COUNT 3`, `SAIL_RENDER_STORAGE_ALIGNMENT 16`, `SAIL_RENDER_STORAGE_SLACK` (=15) (`SAIL.h:30-33`).
 - Renames: `SAIL_TRI` fields `i0`/`i1`/`i2` -> `vertex0`/`vertex1`/`vertex2`.
-- Original-engine bug references: none new. GOG patches: none.
+- Original-engine bug references: existing #247-#251 and review entry #442 preserved; no new original-engine bug identified by this style-only batch. GOG patches: none.
 - Cross-module checks: no SAIL header is included by an external module; only SAIL rebuilt.
 - Mandatory checks:
   - `build.ps1 -Target SAIL`: accepted+analysis OK (`pwsh 7`).
   - `build_debug_vc6.py --target SAIL --skip-build`: `.text 0xe5be` on both sides.
   - reccmp --nolib: 86/86 implemented, Accuracy/Progress 99.99% (pre-existing `SAIL_MESH_LOD0::Advance` 99.39% residue unchanged), all report rows equal baseline (0 row/matching/diff/recomp differences).
-  - datacmp: 14 variables, 0 issues; verexp: empty; reccmp-vtable: 9/9 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, docs/notes LF.
+  - datacmp: 14 variables, 0 issues; verexp: empty; reccmp-vtable: 9/9 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF except the five LF-only BSS TUs (`c0_noise.cpp`, `c1_noiseIndex.cpp`, `c2_colorScale.cpp`, `c4_colorScaleLod1.cpp`, `c5_scaleReadyLod1.cpp`, SAIL-02), docs/notes LF.
 - Open questions/residues: none new; one pre-existing open row unchanged.

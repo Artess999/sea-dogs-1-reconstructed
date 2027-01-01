@@ -4,7 +4,8 @@ Reference class size/fields are module-local: standalone `new` is 0x28434 (0x800
 
 Status: **CLOSED** (2026-12-18). 18 module functions implemented and matched
 (`Implemented 18/18`), Accuracy **100.00%**, Progress **100.00%**.
-`datacmp --all` 0 issues, 15 variables (all MATCH); `verexp` empty; both vtables
+`datacmp --all` 0 issues, 0 variables (the 15 literals are catalogued as
+`STRING` markers; no `GLOBAL` variables); `verexp` empty; both vtables
 100%; Rich set identical including counts (`COMPILER-MATCH`); module PE-range
 audit clean. All 18 function rows and 2 vtables are raw exact (`Init` closed raw
 100% on 2026-12-26; `ProcessMessage` on 2026-12-25).
@@ -14,19 +15,19 @@ audit clean. All 18 function rows and 2 vtables are raw exact (`Init` closed raw
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **18/18**, raw sum 18 / 18 |
-| `datacmp --all --verbose` | **15 variables, 0 issues**, all MATCH (`g_wsBackground` … `g_l397`, addresses `0x10009030..0x10009098`) |
+| `datacmp --all --verbose` | **0 variables, 0 issues** (15 `STRING` markers at `0x10009030..0x10009098`, 0 `GLOBAL`) |
 | `verexp` | empty |
 | `vtable` | 2 tables, **100%**: `WS_LIST` `0x100080a8`, `Entity` `0x100080cc` |
 | analysis vs accepted `.text` | `0x62f2`, equal to reference |
-| sections | accepted `.rdata` `0x990` (ref `0x990`; analysis `0x9b0` debug dir), `.data` `0xe80` (ref `0xea0`; module string block `0x10009030..0x1000909b` byte-identical), `.reloc` `0x628` (ref `0x630`) |
+| sections | accepted `.rdata` `0x990` (ref `0x990`; analysis `0x9b0` debug dir), `.data` `0xea0` (equal to ref; module string block `0x10009030..0x1000909b`), `.reloc` `0x628` (ref `0x630`) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts (41/1/45/**2**/3/10/5), `COMPILER-MATCH`; 2 module TUs (`RECT_F.cpp`, `WS_LIST.cpp`) |
 | target flags | `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (stored in `tools/recon/targets.json`; `/Ow` closed the Init scheduling cluster and raised Accuracy 96.02 -> 97.93) |
 | PE audit | `blindspots`: `gap-unexplained: 2 (0 with non-padding bytes)`, `0 strong`, 2 outside-IDA weak starts; `structure_audit`: module prefix `0x10001000..0x10002910` has only one span `0x10001d8a` (2 B, class `padding`), no `code`/`unclassified`/strong structure-only span; the only `code` span is CRT `0x10007001` |
 
 ## Inventory and catalogue
 
-`python tools/recon/ref_inventory.py --target WS_LIST`: 146 bodies, **8
-module / 128 library / 10 unknown**; export `0x10001080`
+`python tools/recon/ref_inventory.py --target WS_LIST`: 145 bodies, **8
+module / 128 library / 9 unknown**; export `0x10001080`
 (`?CreateEntity@@YAPAVEntity@@PAD@Z`). The reachability walk loses most module
 bodies because IDA's second vtable starts at `0x100080c0` (the real boundary is
 `0x100080a8` derived + `0x100080cc` base, 9 slots each) and because of one IDA
@@ -41,50 +42,49 @@ trap:
   ("inside sub_10001DB0") and `ref_inventory --check-catalogue` reports no
   missing module body. The tables are documented in the catalogue comment.
 - The other `unknown` rows (`0x10001000`, `0x10001030`, `0x10001120`,
-  `0x10001130`, `0x10001140`, `0x100018a0`, `0x10002530`, `0x100026f0`) are
-  real module bodies; those two switch-table regions account for the two
-  `gap-unexplained` spans (0 non-padding bytes).
+  `0x10001130`, `0x10001140`, `0x100018a0`, `0x10001dd0`, `0x10002530`,
+  `0x100026f0`) are real module bodies; the switch-table regions account for
+  the two `gap-unexplained` spans (0 non-padding bytes).
 
 | ref address | size | body | our symbol | raw row |
 |---|---:|---|---|---:|
 | 0x10001000 | 41 | `RECT_F::Offset` | `?Offset@RECT_F@@QAEXMM@Z` | 100 |
 | 0x10001030 | 65 | `RECT_F::Floor` | `?Floor@RECT_F@@QAEXXZ` | 100 |
 | 0x10001080 | 61 | export `CreateEntity` (`new 0x28434`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x100010c0 | 5 | folded `xor eax,eax; ret 4` | `?Execute@Entity@@UAEKK@Z` (ICF survivor) | 100 |
+| 0x100010c0 | 5 | `Entity::ProcessMessage(unsigned char *)`, folded `xor eax,eax; ret 4` | `?ProcessMessage@Entity@@UAEJPAE@Z` (ICF survivor) | 100 |
 | 0x100010d0 | 73 | `WS_LIST` scalar deleting dtor (releases `m_bg` via vapi 0xB4) | `??_GWS_LIST@@UAEPAXI@Z` | 100 |
-| 0x10001120 | 8 | `Entity::Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001130 | 5 | folded `xor eax,eax; ret 8` | `?CreateState@Entity@@UAEKKK@Z` (folded with Entity::f4) | 100 |
-| 0x10001140 | 5 | folded `xor eax,eax; ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001120 | 8 | `Entity::Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001130 | 5 | `Entity::Realize`, folded `xor eax,eax; ret 8` | `?CreateState@Entity@@UAEKKK@Z` (folded with Entity::f4) | 100 |
+| 0x10001140 | 5 | `Entity::ProcessMessage(dword,dword,dword)`, folded `xor eax,eax; ret 0Ch` | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
 | 0x10001150 | 32 | `Entity` scalar deleting dtor | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x10001170 | 848 | `Init` | `?Init@WS_LIST@@UAEKPAX@Z` | 100 |
+| 0x10001170 | 848 | `Init` | `?Init@WS_LIST@@UAEHPAX@Z` | 100 |
 | 0x100014c0 | 600 | `Draw` | `?Draw@WS_LIST@@QAEXXZ` | 100 |
-| 0x10001720 | 369 | `f4` (scroll repeat + draw + arrows) | `?f4@WS_LIST@@UAEKKK@Z` | 100 |
-| 0x100018a0 | 1258 | `ProcessMessage` | `?ProcessMessage@WS_LIST@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001dd0 | 1879 | `f5` (key/mouse wheel/select) | `?f5@WS_LIST@@UAEKKKK@Z` | 100 |
+| 0x10001720 | 369 | `Realize` (scroll repeat + draw + arrows) | `?Realize@WS_LIST@@UAEJKJ@Z` | 100 |
+| 0x100018a0 | 1258 | `ProcessMessage(unsigned char *)` | `?ProcessMessage@WS_LIST@@UAEJPAE@Z` | 100 |
+| 0x10001dd0 | 1879 | `ProcessMessage(dword,dword,dword)` (key/mouse wheel/select) | `?ProcessMessage@WS_LIST@@UAEJKKK@Z` | 100 |
 | 0x10002530 | 215 | update hover face (box A, `+0x94`) | `?UpdateHoverFace@WS_LIST@@QAEXJ@Z` | 100 |
 | 0x10002610 | 215 | update selected face (box B, `+0x154`) | `?UpdateSelectedFace@WS_LIST@@QAEXJ@Z` | 100 |
 | 0x100026f0 | 333 | arrow rect offset + face copy | `?LayoutArrows@WS_LIST@@QAEXXZ` | 100 |
 | 0x10002840 | 200 | draw arrow faces | `?DrawArrows@WS_LIST@@QAEXXZ` | 100 |
 
 Vtables at **0x100080a8** (`WS_LIST`, 9 slots) and **0x100080cc** (`Entity`, 9
-slots). Derived overrides: slot 0 deleting dtor, 1 `Init`, 4 `f4`, 5 `f5`,
-6 `ProcessMessage`; slots 2/3/7/8 are the folded Entity stubs. Both vtables
-100%.
+slots). Derived overrides: slot 0 deleting dtor, 1 `Init`, 4 `Realize`,
+5 `ProcessMessage(dword,dword,dword)`, 6 `ProcessMessage(unsigned char *)`;
+slots 2/3/7/8 are the folded Entity stubs. Both vtables 100%.
 
 ## Data
 
 The reference module's literal block lives in `.data` at
 `0x10009030..0x1000909b`, with duplicate literals kept separate (`"l"` x4,
-`"lls"` x3, `"s"` x2). The source declares 15 named static `char[]` arrays in
-the reference order; the linked `.data` block is byte-identical and every
-array is catalogued as `GLOBAL`:
-
-`g_wsBackground` 0x9030, `g_ll` 0x9040, `g_slineTf` 0x9044, `g_slineGrayTf`
-0x9050, `g_arrowUpTf` 0x9060, `g_arrowDnTf` 0x906c, `g_l398` 0x9078, `g_l385`
-0x907c, `g_lls38D` 0x9080, `g_s387` 0x9084, `g_s388` 0x9088, `g_lls396`
-0x908c, `g_l394` 0x9090, `g_llsHover` 0x9094, `g_l397` 0x9098. All 15 MATCH
-in `datacmp`; there are no other mutable module globals (all per-instance state
-is in the `0x28434`-byte object).
+`"lls"` x3, `"s"` x2). The source uses string literals; the catalogue marks
+the 15 reference entries as `STRING` at their addresses (0 `GLOBAL`):
+`"ws_background"` 0x9030, `"ll"` 0x9040, `"sline.tf"` 0x9044,
+`"sline_gray.tf"` 0x9050, `"arrow_up.tf"` 0x9060, `"arrow_dn.tf"` 0x906c,
+`"l"` 0x9078, `"l"` 0x907c, `"lls"` 0x9080, `"s"` 0x9084, `"s"` 0x9088,
+`"lls"` 0x908c, `"l"` 0x9090, `"lls"` 0x9094, `"l"` 0x9098. `datacmp --all`
+therefore reports **0 variables, 0 issues**; `STRING` markers are not
+byte-compared by datacmp. There are no mutable module globals (all per-instance
+state is in the `0x28434`-byte object).
 
 ## Contract facts
 
@@ -120,7 +120,7 @@ is in the `0x28434`-byte object).
   `i*(fh+4)+m_rect.top+4`, bottom `+fh+4`, flags&4 shifts both by 2*fh); 0x388
   clamps length to 0x103 into a 0x104 buffer; 0x38B appends item clamps 0x3F
   into a zeroed 0x40 slot up to 0x800 items and calls `UpdateHoverFace(m_hover)`.
-- `f5`: 0x100 key `'.'` sends 0x396 with selected string; 0x201/0x202/0x204
+- `ProcessMessage(dword,dword,dword)` (slot 5): 0x100 key `'.'` sends 0x396 with selected string; 0x201/0x202/0x204
   parse x=low16/y=high16 of lparam, update `m_inside` and send 0x397; 0x201
   scroll arrow press sets `m_scrollUp/DnPressed`, delay 500; 0x202 clears scroll
   flags, ignores arrow hits, finds hover row (`m_hover = m_first + i`), updates
@@ -129,7 +129,7 @@ is in the `0x28434`-byte object).
   uses `(short)(wparam>>16) * -0.0083333338f`, shift x10, updates `m_first`
   and falls into the same hover-row scan; 0x200 only scans hover rows; default
   returns 0. Row hit tests are `x > left && x < right && y > top && y <= bottom`.
-- `f4`: drag-scroll advances by `(cursor.y - m_dragY)/50` (positive/negative
+- `Realize`: drag-scroll advances by `(cursor.y - m_dragY)/50` (positive/negative
   loops), scroll buttons use delay 500 / repeat 25, then `Draw()` and
   `DrawArrows()` when `m_count >= m_visibleRows`.
 - `LayoutArrows`: `m_upRect.Offset(m_rect.left+rowHeight, m_rect.top+rowHeight)`;
@@ -222,8 +222,8 @@ closed it:
   mov edx,ecx; add edx,ebx; cmp edx,eax; jl ...` schedule.
 
 Verified after the changes: `reccmp --nolib` 18/18 Implemented, Accuracy
-**98.41%** / Progress **98.41%**, `WS_LIST::f5` 100.00%, `datacmp` 15
-variables / 0 issues, `verexp` empty, 2 vtables 100%, `.text` `0x6302` both
+**98.41%** / Progress **98.41%**, `WS_LIST::f5` 100.00%, `datacmp` 0
+variables / 0 issues (historical round; current report 100.00%, 18/18), `verexp` empty, 2 vtables 100%, `.text` `0x6302` both
 sides, `blindspots` `gap-unexplained: 2 (0 with non-padding bytes)`, 0 strong
 outside-IDA starts.
 
@@ -239,8 +239,8 @@ reference 4-byte `push ecx`/`pop ecx` spill slot for `downBottom`.
 
 Verified after the change: `reccmp --nolib` 18/18 Implemented, Accuracy
 **100.00%** / Progress **100.00%**, all 18 rows effective 100 (`Init` and
-`ProcessMessage` each have one raw scheduler instruction), `datacmp` 15
-variables / 0 issues, `verexp` empty, 2 vtables 100%, `.text` `0x62f2` equal
+`ProcessMessage` each have one raw scheduler instruction), `datacmp` 0
+variables / 0 issues (15 STRING markers), `verexp` empty, 2 vtables 100%, `.text` `0x62f2` equal
 on both sides, `blindspots` `gap-unexplained: 2 (0 with non-padding bytes)`,
 0 strong outside-IDA starts.
 
@@ -254,8 +254,8 @@ two pre-call bottom calculations in case 0x387 from
 (keeping the same `fadd st,st` encoding) reproduces the reference order while
 leaving all other instructions unchanged. Verified after the change:
 `reccmp --nolib` 18/18 Implemented, Accuracy **100.00%** / Progress
-**100.00%**, `ProcessMessage` raw 100.00%, `Init` raw 99.49% (effective 100),
-`datacmp --all` 15 variables / 0 issues, accepted vs analysis `.text` `0x62f2`
+**100.00%**, `ProcessMessage` raw 100.00%, `Init` raw 100.00% (current report),
+`datacmp --all` 0 variables / 0 issues (15 STRING markers), accepted vs analysis `.text` `0x62f2`
 equal.
 
 ## Batch G message cursor / codegen cleanup (2026-12-30)

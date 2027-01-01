@@ -5,7 +5,7 @@
 | item | value |
 |---|---|
 | target | `Boarding` (`Boarding.dll`, 105-target family) |
-| toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
+| toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 11 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x11`; reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`. No compiler mismatch. |
 | reccmp (`--nolib`) | **99.77% Accuracy / 99.77% Progress**, **115 / 115 Implemented** (100.00%); 2 rows below 100 |
@@ -149,8 +149,12 @@ body). The target remains IN PROGRESS in `plan.md`.
 - Style audit: no raw pointer arithmetic and no C-style cast dereferences remain
   in `sd1_source/Boarding`; the three `"none"` prefix tests use the typed
   `*reinterpret_cast<const dword *>(...)` view matching the reference
-  `cmp dword` form, and no `#pragma`, `volatile`, inline asm or dummy locals
-  remain. `LoadDecoration` retains the reference `(char *)` string-pointer
+  `cmp dword` form, and no `volatile`, inline asm or dummy locals remain.
+  `#pragma optimize` is present around `CBOARDING_ACTOR::StartAction`
+  (`b_actor.cpp:105,157`) and `CBOARDING_IDF::FindName` (`g_idf.cpp:176,191`)
+  (see the pragma notes below); these directives are documented in
+  `docs/style-rules-audit.md` §8.19 (B08-Boarding-m1).
+  `LoadDecoration` retains the reference `(char *)` string-pointer
   conversion (`nationName = (char *)idf.FindField(rec, nationName)`); event
   null pointers and log-string casts are unchanged. `LoadMan` retains the
   reference shared-exit `goto send`/`send:` control flow (documented in the
@@ -243,7 +247,7 @@ body). The target remains IN PROGRESS in `plan.md`.
   with the secondary-base pointer in `ecx` and no thunk, accessing
   `CBoarding` fields with the `-4` displacement seen in the reference (for
   example `m_api` object offset `+0x15c` appears as `[ecx+0x158]`). This
-  matches the reference's `Init`, `Realize`, `f4`, `f5` and `ProcessMessage`
+  matches the reference's `Init`, `Realize`, `Execute` and `ProcessMessage`
   bodies and needs no artificial layout macro.
 - Actor hierarchy: `CBOARDING_ACTOR` (`0x74`, vtable `0x1000f138`) with
   `CBOARDING_PLAYER` (`0x7c`, `0x1000f560`) and `CBOARDING_FIGHTER` (`0xd4`,
@@ -300,8 +304,9 @@ All 114 reference module bodies plus the camera scalar deleting destructor
   module strings; `g_boarding` `0x100122d0`, `g_logObject` `0x100122d4`,
   `g_blockKey` `0x100122dc`, `g_attackKey` `0x100122dd`.
 - Module strings are direct string literals catalogued as `STRING` markers at
-  their reference addresses (122 `STRING` markers; 8 `GLOBAL` variables
-  compared, 0 issues). The two wood step arrays `g_strWoodStepLeft`
+  their reference addresses (124 `STRING` markers; 19 `GLOBAL` variables
+  compared, 0 issues; annotation markers: 115 FUNCTION, 201 LIBRARY, 12 VTABLE).
+  The two wood step arrays `g_strWoodStepLeft`
   (`0x100116c8`) and `g_strWoodStepRight` (`0x100116e0`) remain `GLOBAL`
   character arrays: converting either to a literal regresses its controller
   constructor (`CBOARDING_PLAYER::CBOARDING_PLAYER` 1.0 -> 0.9714,

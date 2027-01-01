@@ -62,7 +62,7 @@ Base prefix (0x158 bytes, identical to the FIRE/FAKEL family):
 +0x010  m_handle (ctor -1)     +0x014 m_14   +0x018 m_18 (ctor 1)
 +0x084  m_84[0x40 bytes], zeroed by the ctor
 +0x104  m_104[3], zeroed by the ctor
-+0x140  m_pos[3] + m_dir[3] (six floats, Set6/SetValue and zeroed by ctor)
++0x140  m_pos[3] + m_dir[3] (six floats, SetAllValues/SetValue and zeroed by ctor)
 ```
 
 Derived fields:

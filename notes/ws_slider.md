@@ -1,7 +1,8 @@
 # WS_SLIDER - first round record
 
 Status: **IN PROGRESS** (2026-12-22). 19 module functions, all implemented,
-Accuracy **99.31%**, Progress **99.31%**, Implemented 19/19. `datacmp --all` 2
+Accuracy **99.310484%**, Progress **99.310484%**, Implemented 19/19.
+`datacmp --all` 2
 variables (both MATCH), 0 issues; `verexp` empty; both vtables 100; `.text`
 `0x5712` on both sides and in the reference; Rich set identical including
 counts (`COMPILER-MATCH`); `.rdata` `0x992` and `.data` `0xe60` equal the
@@ -18,7 +19,7 @@ bug #509).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.31%**, Progress **99.31%**, Implemented 19/19 |
+| `reccmp --nolib` | Accuracy **99.310484%**, Progress **99.310484%**, Implemented 19/19 |
 | `datacmp --all` | 0 issues, 2 variables (`g_widget` 0x100088f0, `g_height` 0x100088f8, both MATCH) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% (`0x100070a0`, `0x100070c4`) |
@@ -38,29 +39,32 @@ module**, 127 library, **0 unknown**; export `0x10001090`. IDA 146 / Ghidra
 | 0x10001000 | 62 | inside test for `RECT_F` | `?IsInside@RECT_F@@QAEKJJ@Z` | 100 |
 | 0x10001040 | 65 | floor of a `RECT_F` (4 floats) | `?Floor@RECT_F@@QAEXXZ` | 100 |
 | 0x10001090 | 42 | export: `new 0x10C`, texture/FC `-1` | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x100010c0 | 8 | `mov eax,1; ret 4` (base) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x100010d0 | 5 | `ret 8`, returns 0 (folded) | `?CreateState@Entity@@UAEKKK@Z` | 100 |
-| 0x100010e0 | 5 | `ret 4`, returns 0 (folded) | `?ProcessMessage@Entity@@UAEKPAE@Z` | 100 |
-| 0x100010f0 | 5 | `ret 0Ch` (folded) | `?ProcessMessage@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001100 | 32 | base deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x10001120 | 73 | widget deleting destructor | `??_EWS_SLIDER@@UAEPAXI@Z` | 100 |
-| 0x10001170 | 374 | `Init` | `?Init@WS_SLIDER@@UAEKPAX@Z` | 100 |
+| 0x100010c0 | 8 | `Entity::Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x100010d0 | 5 | `Entity::Realize` (`ret 8`, returns 0) | `?CreateState@Entity@@UAEKKK@Z` | 100 |
+| 0x100010e0 | 5 | `Entity::ProcessMessage(unsigned char *)` (`ret 4`, returns 0) | `?ProcessMessage@Entity@@UAEJPAE@Z` | 100 |
+| 0x100010f0 | 5 | `Entity::ProcessMessage(dword,dword,dword)` (`ret 0Ch`) | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x10001100 | 32 | `Entity` scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x10001120 | 73 | `WS_SLIDER` scalar deleting destructor | `??_EWS_SLIDER@@UAEPAXI@Z` | 100 |
+| 0x10001170 | 374 | `Init` | `?Init@WS_SLIDER@@UAEHPAX@Z` | 100 |
 | 0x100012f0 | 253 | six-face box builder (two `RECT_F`, box out) | `?BuildBox@WS_SLIDER@@QAEXURECT_F@@0PAUWS_BOX@@@Z` | 100 |
 | 0x100013f0 | 549 | visible pass (track bar + knob) | `?Draw@WS_SLIDER@@QAEXXZ` | 98.33 |
-| 0x10001620 | 208 | repeat/snap logic (slot 3 `Execute`) | `?Execute@WS_SLIDER@@UAEKK@Z` | 88.57 |
+| 0x10001620 | 208 | repeat/snap logic (slot 3 `Execute`) | `?Execute@WS_SLIDER@@UAEJK@Z` | 88.57 |
 | 0x100016f0 | 20 | slot 4: `if (m_ready) Draw(); return 0` | `?Realize@WS_SLIDER@@UAEJKJ@Z` | 100 |
 | 0x10001710 | 165 | clamp value, recompute knob x, notify | `?SetValue@WS_SLIDER@@QAEKJ@Z` | 100 |
 | 0x100017c0 | 307 | cursor track mapping | `?TrackPoint@WS_SLIDER@@QAEXPAUtagPOINT@@@Z` | 100 |
 | 0x10001900 | 181 | recompute fill rect and send `0x387 "s"` | `?SetText@WS_SLIDER@@QAEXXZ` | 100 |
-| 0x100019c0 | 635 | slot 6: message dispatch | `?ProcessMessage@WS_SLIDER@@UAEKPAE@Z` | 98.98* |
-| 0x10001c40 | 228 | slot 5: `WM_*` hit/drag | `?ProcessMessage@WS_SLIDER@@UAEKKKK@Z` | 100 |
+| 0x100019c0 | 635 | slot 6: `ProcessMessage(unsigned char *)` | `?ProcessMessage@WS_SLIDER@@UAEJPAE@Z` | 98.98* |
+| 0x10001c40 | 228 | slot 5: `ProcessMessage(dword,dword,dword)` hit/drag | `?ProcessMessage@WS_SLIDER@@UAEJKKK@Z` | 100 |
 
 Vtables at **0x100070a0** (`WS_SLIDER`, 9 slots: 0 derived deleting
-destructor, 1 `Init`, 2 folded `Entity::f2` body `0x100010e0`, 3 `Execute`,
-4 `Realize`, 5-6 both `ProcessMessage` overloads, 7 folded `Entity::LoadState`
-body `0x100010e0`, 8 `Entity::CreateState` `0x100010d0`) and **0x100070c4**
-(`Entity`); both 100. The class overrides slot 0, `Init`, `Execute`, `Realize`
-and both `ProcessMessage` overloads; the remaining slots come from `Entity`.
+destructor, 1 `Init`, 2/7 folded `Entity` stub `0x100010e0`
+(`Entity::ProcessMessage(unsigned char *)`), 3 `Execute`, 4 `Realize`,
+5-6 both `ProcessMessage` overloads, 8 `Entity::CreateState` `0x100010d0`) and
+**0x100070c4** (`Entity`); both 100. The class overrides slot 0, `Init`,
+`Execute`, `Realize` and both `ProcessMessage` overloads; the remaining slots
+come from `Entity` (report names `Entity::Init`, `Entity::Realize`,
+`Entity::ProcessMessage(unsigned char *)`,
+`Entity::ProcessMessage(dword,dword,dword)`).
 Two module translation units (`0x0b/8447` x2): `RECT_F.cpp` (IsInside/Floor)
 and `WS_SLIDER.cpp`.
 
@@ -138,7 +142,9 @@ and `WS_SLIDER.cpp`.
   `0x200` tracks if dragging, `0x201` hit-tests, sets `m_dragOffset = -300`,
   classifies `m_drag` 0/1/2 and tracks/returns 1, `0x202` clears drag to -1.
 - **`SetText`** recomputes `m_rect.bottom` only when flag `0x80` and
-  `g_widget` are set (top + 12, flag 2 height term, flag 4 `2*h+4`), stores
+  `g_widget` are set (`fontHeight + m_rect.top`, flag 2 `m_height*0.0054+8`,
+  flag 4 `2*fontHeight+4`; reference `10001900.asm` `0x1000191f fild fontHeight`
+  / `0x10001925 fadd [ecx+0DCh]`), stores
   `m_fillRect.bottom = m_rect.bottom / (float)m_height`, and sends
   `0x387 "s"` with `0x10` bytes of `m_fillRect`.
 - **Target flag `/Ow`** is kept: without it `Init` is 86.54, `SetText` 98.00

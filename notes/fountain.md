@@ -284,7 +284,7 @@ module bodies and both vtables carry markers on their real starts.
 
 - Retained exceptions (documented in 8.56):
   - `FOUNTAIN.h:67-68` `FOUNTAIN_VERTEX::u/v` texture coordinates.
-- Original-engine bug references: none new; GOG patches: none.
+- Original-engine bug references: #1, #120 and #324/#325 preserved; GOG patches: none.
 - Cross-module checks: `FOUNTAIN.h` changed, included only by FOUNTAIN sources; only FOUNTAIN rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x5142` bytes on both sides.

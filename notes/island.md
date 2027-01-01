@@ -2,7 +2,7 @@
 
 Status: **CLOSED** (2026-12-26). **40/40** catalogued module bodies
 implemented and matched (`Implemented == function_count`);
-`datacmp` **49 variables / 0 issues**; `verexp` empty; all **6 vtables 100%**;
+`datacmp` **5 variables / 0 issues**; `verexp` empty; all **6 vtables 100%**;
 PE structural audit clean in the module range. All forty function rows are
 exact (100.00%).
 
@@ -12,15 +12,15 @@ exact (100.00%).
 |---|---|
 | `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **100.00% (40 / 40)** |
 | exact rows | **40 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00% |
-| `reccmp-datacmp --all --verbose` | **49 variables, 0 issues** (all module globals/strings MATCH, including the dead shared parser format constants and `g_default`; the `.def` literal at `0x1000a140` is a STRING marker, not a GLOBAL) |
+| `reccmp-datacmp --all --verbose` | **5 variables, 0 issues** (all module globals/strings MATCH: `g_iniKeyDelim`, `g_unusedConst64A/B/C`, `g_defaultStrings`; the `.def` literal at `0x1000a140` is a STRING marker, not a GLOBAL) |
 | `reccmp-verexp` | empty (exit 0) |
-| `reccmp-vtable` | **6 tables, 100%**: `ISLAND_BASE` `0x100090c0`, `Entity` `0x100090ec`, `ISLAND` `0x10009110`, `ISLAND_IDF` `0x1000916c`, `ISLAND_FORT_TIME` `0x10009174`, `ISLAND_FORT_DATA` `0x10009178` |
+| `reccmp-vtable` | **6 tables, 100%**: `GAME_ENTITY` `0x100090c0`, `Entity` `0x100090ec`, `ISLAND` `0x10009110`, `IDF` `0x1000916c`, `GAME_DATE` `0x10009174`, `PLAYER` `0x10009178` |
 | `.text` | ref **`0x75ec`**, accepted/analysis **`0x75da`** (-0x12 bytes; analysis parity equal) |
 | `.rdata` | ref **`0xa7f`**, accepted **`0xa7f`** equal size (constants/vtable block at `0x100090c0..0x1000919b`; exact tables 100), analysis **`0xa8f`** (debug-directory shift) |
 | `.data` | ref virtual **`0x2418`**, accepted/analysis **`0x2338`**; module initialized block `0x1000a030..0x1000a20b` is byte-identical to the reference, including forward string order and dead format data; remaining size difference is CRT/library closure |
 | `.reloc` | ref **`0x90a`**, ours **`0x776`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x5) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **`LIB-DIFF`** (ref-only `0x0c1c7b` product 12 build 7291 x1; count diffs `0x10000` 50/48, `0xa1fe8` 68/58, `0xe1c83` 16/14, `0x131f62` 7/5) |
-| target row | `tools/recon/targets.json`: `libs` `winmm.lib` (`timeGetTime`); cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`. `/Ob2` is reference-required: without it the `ISLAND_IDF`/`ISLAND_FORT_DATA` scalar deleting destructors are calls instead of inlined bodies (IDF scalar dtor 37.50 -> 100, vtable rows drop otherwise). `/Ow` is reference-required for scheduling (`ISLAND_IDF::LoadIndex` 97.44 -> 100, and it also improves `ISLAND::Init`, `LoadModels`, `FortYouCanEnter`, `FortAssault` without regressing any row) |
+| target row | `tools/recon/targets.json`: `libs` `winmm.lib` (`timeGetTime`); cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`. `/Ob2` is reference-required: without it the `IDF`/`PLAYER` scalar deleting destructors are calls instead of inlined bodies (IDF scalar dtor 37.50 -> 100, vtable rows drop otherwise). `/Ow` is reference-required for scheduling (`IDF::LoadIndex` 97.44 -> 100, and it also improves `ISLAND::Init`, `LoadModels`, `FortYouCanEnter`, `FortAssault` without regressing any row) |
 | analysis parity | `.text 0x75da bytes on both sides` (`build_debug_vc6.py --target ISLAND --skip-build`) |
 | structure audit | module range `0x10001000..0x10003070`: only span `0x10002239` size 3 **padding** (gap after walked body); no `code`/`unclassified`, no strong structure-only start; all other spans are CRT/library at or above `0x10003070`; `blindspots`: `gap-unexplained: 2 (0 with non-padding bytes)`, 3 outside-IDA starts (0 strong), Ghidra 155 procedures / 155 same-start / 30 IDA-only / 0 Ghidra-only |
 
@@ -29,14 +29,14 @@ exact (100.00%).
 `python tools\recon\ref_inventory.py --target ISLAND`: **185** bodies,
 **39 module**, **146 library**, **0 unknown**; export `0x100014c0` is
 `?CreateEntity@@YAPAVEntity@@PAD@Z`. The catalogue has **40 FUNCTION**
-markers, **13 LIBRARY** markers, **49 GLOBAL** markers, **2 STRING** markers
+markers, **13 LIBRARY** markers, **5 GLOBAL** markers, **46 STRING** markers
 and **6 VTABLE** markers.
 
 - The 39 inventory module bodies are all marked.
-- `0x10001210` (`nullsub_1`, 1 byte `ret`) is the empty `ISLAND_PATH`
+- `0x10001210` (`nullsub_1`, 1 byte `ret`) is the empty `LOCALIZED_PATH`
   destructor; the inventory name heuristic puts it in `library`, but the
   module destructor calls it. It is catalogued `FUNCTION` with symbol
-  `??1ISLAND_PATH@@QAE@XZ` and matches 100.
+  `??1LOCALIZED_PATH@@QAE@XZ` and matches 100.
 - `0x100032b5` is the CRT `_srand` body pulled by the module's `srand` call;
   IDA left it unnamed and `ref_inventory` counted it as module. It is
   catalogued `FUNCTION` with symbol `_srand` (our CRT body) and matches 100.
@@ -47,73 +47,73 @@ and **6 VTABLE** markers.
 
 | ref address | body | catalogue symbol | row |
 |---|---|---|---:|
-| 0x10001000 | `ISLAND_BASE` ctor | `??0ISLAND_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | scalar deleting dtor (shared Entity/base body) | `??_GISLAND_BASE@@UAEPAXI@Z` | 100 |
-| 0x10001070 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001080 | folded `xor eax,eax; ret 8` | `?f4@Entity@@UAEKKK@Z` | 100 |
-| 0x10001090 | folded `xor eax,eax; ret 4` | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100010a0 | folded `xor eax,eax; ret 0c` | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x100010b0 | base `Init`: `m_flags=0x10` | `?Init@ISLAND_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | base folded `return 0` (Realize/ProcessMessage) | `?ProcessMessage@ISLAND_BASE@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100010d0 | base `Set6` | `?Set6@ISLAND_BASE@@UAEKMMMMMM@Z` | 100 |
-| 0x10001120 | base `SetValue` | `?SetValue@ISLAND_BASE@@UAEKKM@Z` | 100 |
-| 0x10001140 | base `f4` (`mov eax,1; ret 8`) | `?f4@ISLAND_BASE@@UAEKKK@Z` | 100 |
+| 0x10001000 | `GAME_ENTITY::GAME_ENTITY` ctor | `??0GAME_ENTITY@@QAE@XZ` | 100 |
+| 0x10001050 | scalar deleting dtor (shared Entity/base body) | `??_EGAME_ENTITY@@UAEPAXI@Z` | 100 |
+| 0x10001070 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001080 | folded `xor eax,eax; ret 8` (Entity Realize) | `?Realize@Entity@@UAEJKJ@Z` | 100 |
+| 0x10001090 | folded `xor eax,eax; ret 4` (Entity ProcessMessage) | `?ProcessMessage@Entity@@UAEJPAE@Z` | 100 |
+| 0x100010a0 | folded `xor eax,eax; ret 0c` | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x100010b0 | base `Init`: `m_flags=0x10` | `?Init@GAME_ENTITY@@UAEHPAX@Z` | 100 |
+| 0x100010c0 | base folded `return 0` (ProcessMessage) | `?ProcessMessage@GAME_ENTITY@@UAEJPAE@Z` | 100 |
+| 0x100010d0 | base `SetAllValues` | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` | 100 |
+| 0x10001120 | base `SetValue` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` | 100 |
+| 0x10001140 | base `Realize` (`mov eax,1; ret 8`) | `?Realize@GAME_ENTITY@@UAEJKJ@Z` | 100 |
 | 0x10001150 | `FindMarker` (`#`/space scanner) | `FindMarker` | 100 |
-| 0x10001210 | empty `ISLAND_PATH` dtor | `??1ISLAND_PATH@@QAE@XZ` | 100 |
-| 0x10001220 | `ISLAND_PATH` ctor (cwd + slash + dirs + interface.ini) | `??0ISLAND_PATH@@QAE@PBD00@Z` | 100 |
-| 0x10001300 | `ISLAND_PATH::ResolveIni` (`#key#` -> INI lookup) | `?ResolveIni@ISLAND_PATH@@QAEXPAD@Z` | 100 |
-| 0x10001480 | `ISLAND_PATH::GetKey` (`#%s#` + resolve) | `?GetKey@ISLAND_PATH@@QAEPADPBD@Z` | 100 |
+| 0x10001210 | empty `LOCALIZED_PATH` dtor | `??1LOCALIZED_PATH@@QAE@XZ` | 100 |
+| 0x10001220 | `LOCALIZED_PATH` ctor (cwd + slash + dirs + interface.ini) | `??0LOCALIZED_PATH@@QAE@PBD00@Z` | 100 |
+| 0x10001300 | `LOCALIZED_PATH::ResolveIni` (`#key#` -> INI lookup) | `?ResolveIni@LOCALIZED_PATH@@QAEXPAD@Z` | 100 |
+| 0x10001480 | `LOCALIZED_PATH::GetKey` (`#%s#` + resolve) | `?GetKey@LOCALIZED_PATH@@QAEPADPBD@Z` | 100 |
 | 0x100014c0 | export `CreateEntity` (`new ISLAND`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001520 | `ISLAND::Init` (services, seed, event 3013, path info) | `?Init@ISLAND@@UAEKPAX@Z` | 100 |
+| 0x10001520 | `ISLAND::Init` (services, seed, event 3013, path info) | `?Init@ISLAND@@UAEHPAX@Z` | 100 |
 | 0x10001670 | `ISLAND` scalar deleting dtor (free models, fort data, path) | `??_EISLAND@@UAEPAXI@Z` | 100 |
-| 0x100016e0 | `ISLAND::Realize` (clip flag update from fort indices) | `?Realize@ISLAND@@UAEKK@Z` | 100 |
-| 0x10001740 | `ISLAND::f5` stub | `?f5@ISLAND@@UAEKKKK@Z` | 100 |
-| 0x10001750 | `ISLAND::ProcessMessage` (25/14/512/513/0x2000, cursor walk) | `?ProcessMessage@ISLAND@@UAEKPAE@Z` | 100 |
+| 0x100016e0 | `ISLAND::Execute` (clip flag update from fort indices) | `?Execute@ISLAND@@UAEJK@Z` | 100 |
+| 0x10001740 | `ISLAND::ProcessMessage(dword,dword,dword)` stub | `?ProcessMessage@ISLAND@@UAEJKKK@Z` | 100 |
+| 0x10001750 | `ISLAND::ProcessMessage(unsigned char *)` (25/14/512/513/0x2000, cursor walk) | `?ProcessMessage@ISLAND@@UAEJPAE@Z` | 100 |
 | 0x100019e0 | `ISLAND::LoadModels` (.def load, model/ship entities, forts, flags) | `?LoadModels@ISLAND@@QAEHXZ` | 100 |
 | 0x10002270 | `ISLAND::LoadContext` (event 3023, state compare, script list) | `?LoadContext@ISLAND@@QAEXPAD@Z` | 100 |
 | 0x10002500 | `ISLAND::FortYouCanEnter` (message, white flags, state sync) | `?FortYouCanEnter@ISLAND@@QAEXXZ` | 100 |
 | 0x100026c0 | `ISLAND::FortAssault` (message, flag entities, state sync, strength) | `?FortAssault@ISLAND@@QAEXXZ` | 100 |
-| 0x100028e0 | `ISLAND_IDF` ctor | `??0ISLAND_IDF@@QAE@XZ` | 100 |
-| 0x10002930 | `ISLAND_IDF` scalar deleting dtor | `??_EISLAND_IDF@@UAEPAXI@Z` | 100 |
-| 0x100029b0 | `ISLAND_IDF` destructor body | `??1ISLAND_IDF@@UAE@XZ` | 100 |
-| 0x10002a20 | `ISLAND_IDF::Open` | `?Open@ISLAND_IDF@@UAEHPBD@Z` | 100 |
-| 0x10002af0 | `ISLAND_IDF::Close` | `?Close@ISLAND_IDF@@QAEXXZ` | 100 |
-| 0x10002b50 | `ISLAND_IDF::LoadIndex` | `?LoadIndex@ISLAND_IDF@@QAEHXZ` | 100 |
-| 0x10002c20 | `ISLAND_IDF::LoadRecord` (32-entry cache) | `?LoadRecord@ISLAND_IDF@@QAEHH@Z` | 100 |
-| 0x10002e00 | `ISLAND_IDF::FindField` | `?FindField@ISLAND_IDF@@QAEPBDHPBD@Z` | 100 |
-| 0x10002e70 | `ISLAND_FORT_TIME` ctor | `??0ISLAND_FORT_TIME@@QAE@XZ` | 100 |
-| 0x10002f00 | `ISLAND_FORT_TIME` scalar deleting dtor | `??_EISLAND_FORT_TIME@@UAEPAXI@Z` | 100 |
-| 0x10002f20 | `ISLAND_FORT_DATA` ctor (regions/values/links) | `??0ISLAND_FORT_DATA@@QAE@XZ` | 100 |
-| 0x10002fe0 | `ISLAND_FORT_DATA` scalar deleting dtor | `??_GISLAND_FORT_DATA@@UAEPAXI@Z` | 100 |
-| 0x10003010 | `ISLAND_FORT_DATA::GetSkill` | `?GetSkill@ISLAND_FORT_DATA@@QAEHH@Z` | 100 |
+| 0x100028e0 | `IDF` ctor | `??0IDF@@QAE@XZ` | 100 |
+| 0x10002930 | `IDF` scalar deleting dtor | `??_GIDF@@UAEPAXI@Z` | 100 |
+| 0x100029b0 | `IDF` destructor body | `??1IDF@@UAE@XZ` | 100 |
+| 0x10002a20 | `IDF::Open` | `?Open@IDF@@UAEHPBD@Z` | 100 |
+| 0x10002af0 | `IDF::Close` | `?Close@IDF@@QAEXXZ` | 100 |
+| 0x10002b50 | `IDF::LoadIndex` | `?LoadIndex@IDF@@QAEHXZ` | 100 |
+| 0x10002c20 | `IDF::LoadRecord` (32-entry cache) | `?LoadRecord@IDF@@QAEHH@Z` | 100 |
+| 0x10002e00 | `IDF::FindField` | `?FindField@IDF@@QAEPBDHPBD@Z` | 100 |
+| 0x10002e70 | `GAME_DATE` ctor | `??0GAME_DATE@@QAE@XZ` | 100 |
+| 0x10002f00 | `GAME_DATE` scalar deleting dtor | `??_GGAME_DATE@@UAEPAXI@Z` | 100 |
+| 0x10002f20 | `PLAYER` ctor (regions/values/links) | `??0PLAYER@@QAE@XZ` | 100 |
+| 0x10002fe0 | `PLAYER` scalar deleting dtor | `??_EPLAYER@@UAEPAXI@Z` | 100 |
+| 0x10003010 | `PLAYER::GetSkill` | `?GetSkill@PLAYER@@QAEHH@Z` | 100 |
 | 0x100032b5 | CRT `_srand` body called from `ISLAND::Init` | `_srand` | 100 |
 
 ## Object and data layout
 
-- `ISLAND_BASE : Entity` (0x158 bytes) has the standard v1 entity layout:
+- `GAME_ENTITY : Entity` (0x158 bytes) has the standard v1 entity layout:
   `+0x04 m_id, +0x0c m_flags, +0x10 m_handle, +0x18=1, +0x28, +0x40,
-  +0x50 ISLAND_FORT_DATA*, +0x84 matrix[16], +0x104[3], +0x11c/120/124,
+  +0x50 PLAYER*, +0x84 matrix[16], +0x104[3], +0x11c/120/124,
   +0x140 value[6]`.
-- `ISLAND : ISLAND_BASE` (0x3a0 bytes): `+0x158 VAPI*, +0x15c SERVICE*
+- `ISLAND : GAME_ENTITY` (0x3a0 bytes): `+0x158 VAPI*, +0x15c SERVICE*
   (render/context 2), +0x160 SERVICE* (context 3), +0x168 island id,
-  +0x16c ISLAND_PATH*, +0x170 models dir[0x100], +0x270 models id[MAX_PATH],
+  +0x16c LOCALIZED_PATH*, +0x170 models dir[0x100], +0x270 models id[MAX_PATH],
   +0x374 ISLAND_MODEL*, +0x378 count, +0x37c main model id, +0x380=1000,
   +0x384..38c range block, +0x390 special, +0x394 event-3013 context,
-  +0x398 owned ISLAND_FORT_DATA*, +0x39c fort index`.
-- `ISLAND_PATH` (0x700 bytes): `+0 m_dir[0x100], +0x100 m_key[0x400],
+  +0x398 owned PLAYER*, +0x39c fort index`.
+- `LOCALIZED_PATH` (0x700 bytes): `+0 m_dir[0x100], +0x100 m_key[0x400],
   +0x500 m_ini[0x100], +0x600 m_language[0x100]`.
-- `ISLAND_IDF` (0x222c0 bytes) is the binary IDF reader: header +4/+8/+c,
+- `IDF` (0x222c0 bytes) is the binary IDF reader: header +4/+8/+c,
   field count +0x10, 32 x 132-byte fields +0x14, cache control +0x1094,
   cache ids +0x10a0, 32 cached blocks +0x1120, handle +0x221a0, filename
   +0x221ac, offset/key tables +0x222b0/+0x222b4, last field index +0x222bc.
-- `ISLAND_FORT_TIME` (0x5c bytes) holds the three 6-dword blocks at
+- `GAME_DATE` (0x5c bytes) holds the three 6-dword blocks at
   `+0x04/+0x1c/+0x34`, float 1.0 at +0x4c, -1 at +0x50.
-- `ISLAND_FORT_DATA : Entity` (0xa60 bytes) holds `m_time` at +0xb0,
+- `PLAYER : Entity` (0xa60 bytes) holds `m_time` at +0xb0,
   region1 +0x178 (incl. name +0x198, index +0x1c8/+0x1cc, 18-dword block
   +0x468), state +0x4d4 (name +0x4f8, value +0x520, strength +0x524/+0x52c,
   zero arrays +0x780/+0x7fc), values +0x83c (9 dwords + base +0x860, 6
   links +0xa40), flags +0x7ec, tail +0xa58/+0xa5c. `GetSkill` returns
-  signed `int` (`?GetSkill@ISLAND_FORT_DATA@@QAEHH@Z`); reference
+  signed `int` (`?GetSkill@PLAYER@@QAEHH@Z`); reference
   `FortAssault` converts its result with signed `fild dword`.
 - Engine API slots used: v06 `+0x18` (load texture), v31 `+0x7c` (game
   info/language name), v35 `+0x8c` (create named entity), v40 `+0xa0`
@@ -125,19 +125,20 @@ and **6 VTABLE** markers.
   `"s"` (size,ptr), `"ss"` (two 12-byte blocks), `"lss"` (long, two
   blocks), `"fsll"` (float, int, 12-byte block, int, int), `"bw"`, `"b"`,
   `"bf"` (double 4.5).
-- Module `.data` globals are annotated `GLOBAL`: path/INI parser block
-  `0x1000a030..0x1000a0c7` (including the dead shared `%d,...` format
-  tables), island strings/types `0x1000a0c8..0x1000a208`, and the
-  zero-filled `g_default[28]` at `0x1000ae40`. `0x1000a140` (`.def`) is a
-  string literal used by `LoadModels`, so it is catalogued as `STRING`
-  rather than `GLOBAL`. All 49 variables MATCH in `datacmp`; the module
-  initialized `.data` block is byte-identical to ref.
+- Module `.data` markers are 5 `GLOBAL` entries (`g_iniKeyDelim[2]` at
+  `0x1000a05c`, the three dead `g_unusedConst64A/B/C` dwords at
+  `0x1000a07c/0x1000a080/0x1000a084`, and the zero-filled
+  `g_defaultStrings[28]` at `0x1000ae40`) and 46 `STRING` entries covering the
+  path/INI format tables, island strings/types `0x1000a0c8..0x1000a208`, and
+  the `.def` literal at `0x1000a140` used by `LoadModels`. All 5 variables
+  MATCH in `datacmp`; the module initialized `.data` block is byte-identical
+  to ref.
 
 ## Residues
 
 None: all 40 function rows are at 100.00% and all 6 vtables at 100.00%.
 
-Closed: **`ISLAND_PATH::ResolveIni`** (91.76 -> 100) — restored the shared
+Closed: **`LOCALIZED_PATH::ResolveIni`** (91.76 -> 100) — restored the shared
 MAP `ResolveTemplate` source shape: the file-local `__inline ExtractIniToken`
 helper (`if (!source || !out || !delim) return 0;` plus the `remaining--`
 loop and `remaining > 0 ? source + 1 : source` result), `cursor = source`
@@ -146,7 +147,7 @@ holding the helper result before `cursor = next`. That yields the reference
 `0xc04` frame with `this` spilled to `[esp+4]`, the `source`/marker loads
 after `rep stosd`, direct `call dword ptr [GetPrivateProfileStringA]`, and
 EBX for the inline `strcat` length. Canonical symbol
-`?ResolveIni@ISLAND_PATH@@QAEXPAD@Z` confirms `void ResolveIni(char *source)`;
+`?ResolveIni@LOCALIZED_PATH@@QAEXPAD@Z` confirms `void ResolveIni(char *source)`;
 no reference string mentions the method or helper, so the semantic names are
 kept.
 
@@ -186,10 +187,10 @@ Closed: **`ISLAND::Init`** (56.59 -> 100) — the three consecutive zero stores
 at `+0x11C..+0x124` are an inline `memset(&unk_11C, 0, 12)` (`lea ecx` +
 three `mov [ecx+...], eax`), which keeps the zero constant in `eax` and frees
 `edi` for the vtable/`gameInfo`, eliminating the extra `ebx` save and
-restoring the reference callee-saved roles, branch layout and `new ISLAND_PATH`
+restoring the reference callee-saved roles, branch layout and `new LOCALIZED_PATH`
 allocation block.
 
-Closed: **`ISLAND_FORT_TIME::ISLAND_FORT_TIME`** (79.01 -> 100) — the
+Closed: **`GAME_DATE::GAME_DATE`** (79.01 -> 100) — the
 reference assignment order is `unk_04[0]=60000`, `unk_4C=1.0f`, the four
 remaining time-unit constants, `unk_1C` in field order (0,1,0,1,1,0),
 `unk_04[5]=-1`/`unk_50=-1`, then `unk_54=0`/`unk_58=0`; this keeps the zero
@@ -216,7 +217,7 @@ spans are CRT/library at `>= 0x10003070`.
 `sd1_source/ISLAND/ISLAND.h`, `a_base.cpp` (base class + folded Entity
 stubs), `b_path.cpp` (path/INI helper + `FindMarker`), `c_island.cpp`
 (ISLAND entity, loader, fort helpers), `d_idf.cpp` (binary IDF reader),
-`e_fort.cpp` (`ISLAND_FORT_TIME`/`ISLAND_FORT_DATA`). `tools/recon/targets.json`
+`e_fort.cpp` (`GAME_DATE`/`PLAYER`). `tools/recon/targets.json`
 ISLAND row adds `winmm.lib` and the SP3 release-equivalent cflags above.
 
 ## Missing CRT code closure restored (2026-12-18)

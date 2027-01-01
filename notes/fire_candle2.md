@@ -165,3 +165,10 @@ vector form, so `??_G` fails to match and the row drops out of the report).
 
 - Changed source files: `Fire_Candle2.cpp`.
 - Replaced hardcoded sizes/strides/offsets/capacities with `sizeof`, `sizeof(array)/sizeof(array[0])`, or named semantic constants while preserving layout/behavior; analysis build + reccmp --nolib verified 0 row/missing-report changes vs `baseline-batchI`.
+
+## Style-rule audit (Fire_Candle2)
+
+- Scanner `style_rules_scan.py --module Fire_Candle2 --include-exempt`: candidate=0; only standard `likely_exempt` categories (loop index `i`, coordinates, local scratch/layout placeholders; §4/§9.3).
+- Retained exceptions: none.
+- Original-engine bug references: #115/#116 preserved; GOG patches: none.
+- No code/data-form exceptions remain; acceptance stays 18/18 at 100.00%.

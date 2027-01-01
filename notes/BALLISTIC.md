@@ -46,17 +46,17 @@ CRT markers.
 
 | ref address | size | body | catalogue symbol | row |
 |---|---:|---|---|---:|
-| 0x10001000 | 69 | `BALLISTIC_BASE::BALLISTIC_BASE` - zero quad/104/value, `m_18=1`, `m_handle=-1` | `??0BALLISTIC_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | 8 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001060 | 5 | folded `ret 8` return-0 body | `?f4@Entity@@UAEKKK@Z` (PDB survivor) | 100 |
-| 0x10001070 | 5 | folded `ret 4` return-0 body | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001080 | 5 | Entity `f5` (`xor eax,eax; ret 0Ch`) | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001090 | 32 | shared Entity/BALLISTIC_BASE scalar deleting destructor | `??_EBALLISTIC_BASE@@UAEPAXI@Z` | 100 |
-| 0x100010b0 | 15 | base `Init`: `m_flags = 0x10; return 1` | `?Init@BALLISTIC_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | 68 | base `Set6`: six dwords into `+0x140` | `?Set6@BALLISTIC_BASE@@UAEKMMMMMM@Z` | 100 |
-| 0x10001110 | 23 | base `SetValue`: `m_value[index] = value` | `?SetValue@BALLISTIC_BASE@@UAEKKM@Z` | 100 |
-| 0x10001130 | 5 | folded `ret 4` return-0 body (base Realize/ProcessMessage) | `?Realize@BALLISTIC_BASE@@UAEKK@Z` (survivor) | 100 |
-| 0x10001140 | 8 | base `f4`: `mov eax,1; ret 8` | `?f4@BALLISTIC_BASE@@UAEKKK@Z` | 100 |
+| 0x10001000 | 69 | `GAME_ENTITY::GAME_ENTITY` - zero quad/104/value, `m_18=1`, `m_handle=-1` | `??0GAME_ENTITY@@QAE@XZ` (`GAME_ENTITY::GAME_ENTITY`) | 100 |
+| 0x10001050 | 8 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` (`Entity::Init`) | 100 |
+| 0x10001060 | 5 | folded `ret 8` return-0 body | `?Realize@Entity@@UAEJKJ@Z` (`Entity::Realize`) | 100 |
+| 0x10001070 | 5 | folded `ret 4` return-0 body | `?ProcessMessage@Entity@@UAEJPAE@Z` (`Entity::ProcessMessage(unsigned char *)`) | 100 |
+| 0x10001080 | 5 | Entity `ProcessMessage(dword, dword, dword)` (`xor eax,eax; ret 0Ch`) | `?ProcessMessage@Entity@@UAEJKKK@Z` (`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | 100 |
+| 0x10001090 | 32 | shared Entity/GAME_ENTITY scalar deleting destructor | `??_EGAME_ENTITY@@UAEPAXI@Z` (`Entity::\`scalar deleting destructor'`) | 100 |
+| 0x100010b0 | 15 | base `Init`: `m_flags = 0x10; return 1` | `?Init@GAME_ENTITY@@UAEHPAX@Z` (`GAME_ENTITY::Init`) | 100 |
+| 0x100010c0 | 68 | base `SetAllValues`: six dwords into `+0x140` | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` (`GAME_ENTITY::SetAllValues`) | 100 |
+| 0x10001110 | 23 | base `SetValue`: `m_value[index] = value` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` (`GAME_ENTITY::SetValue`) | 100 |
+| 0x10001130 | 5 | folded `ret 4` return-0 body (base ProcessMessage/Execute) | `?Execute@GAME_ENTITY@@UAEJK@Z` (`GAME_ENTITY::ProcessMessage`) | 100 |
+| 0x10001140 | 8 | base `Realize`: `mov eax,1; ret 8` | `?Realize@GAME_ENTITY@@UAEJKJ@Z` (`GAME_ENTITY::Realize`) | 100 |
 | 0x10001150 | 16 | `BALLISTIC_TRAIL::BALLISTIC_TRAIL` - vptr + `m_accum=0` | `??0BALLISTIC_TRAIL@@QAE@XZ` | 100 |
 | 0x10001160 | 32 | trail scalar deleting destructor | `??_EBALLISTIC_TRAIL@@UAEPAXI@Z` | 100 |
 | 0x10001180 | 7 | trail destructor (vptr store) | `??1BALLISTIC_TRAIL@@UAE@XZ` | 100 |
@@ -65,13 +65,13 @@ CRT markers.
 | 0x10001300 | 22 | static initializer: zero `g_resource.m_api`, `_atexit($E2)` | compiler initializer (`$E4` module symbol, no `SYMBOL`) | 100 |
 | 0x10001320 | 36 | atexit thunk: release `g_textures[4]` through `VAPI::v08`, reset `-1` | `$E2` (name-matched, no `SYMBOL`) | 100 |
 | 0x10001350 | 49 | `BALLISTIC` scalar deleting destructor - derived vptr, trail dtor, Entity vptr, delete | `??_GBALLISTIC@@UAEPAXI@Z` | 100 |
-| 0x10001390 | 282 | `BALLISTIC::Init` - context 2 service, six cached texture/gantel handles, flags | `?Init@BALLISTIC@@UAEKPAX@Z` | 100 |
-| 0x100014b0 | 1081 | `BALLISTIC::ProcessMessage` - type 0x0E payload, coordinator/ship queries, ballistic time, switch type | `?ProcessMessage@BALLISTIC@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001900 | 961 | `BALLISTIC::Execute` - flight integration, trace, collision event/ground fountain, trail | `?Execute@BALLISTIC@@UAEKK@Z` | 100 |
-| 0x10001cd0 | 818 | `BALLISTIC::Realize` - sprite/trail/cloud draw batches and render states | `?Realize@BALLISTIC@@UAEJKJ@Z` | 100 |
+| 0x10001390 | 282 | `BALLISTIC::Init` - context 2 service, six cached texture/gantel handles, flags | `?Init@BALLISTIC@@UAEHPAX@Z` (`BALLISTIC::Init`) | 100 |
+| 0x100014b0 | 1081 | `BALLISTIC::ProcessMessage` - type 0x0E payload, coordinator/ship queries, ballistic time, switch type | `?ProcessMessage@BALLISTIC@@UAEJPAE@Z` (`BALLISTIC::ProcessMessage`) | 100 |
+| 0x10001900 | 961 | `BALLISTIC::Execute` - flight integration, trace, collision event/ground fountain, trail | `?Execute@BALLISTIC@@UAEJK@Z` (`BALLISTIC::Execute`) | 100 |
+| 0x10001cd0 | 818 | `BALLISTIC::Realize` - sprite/trail/cloud draw batches and render states | `?Realize@BALLISTIC@@UAEJKJ@Z` (`BALLISTIC::Realize`) | 100 |
 | 0x10002010 | 330 | `BALLISTIC_CLOUD::BALLISTIC_CLOUD` - 4 random cloud records (position + 3x3 matrix) | `??0BALLISTIC_CLOUD@@QAE@XZ` | 100 |
 
-Five translation units (`0x0b/8447` x5): `a_base.cpp` (`BALLISTIC_BASE`),
+Five translation units (`0x0b/8447` x5): `a_base.cpp` (`GAME_ENTITY`),
 `b_trail.cpp` (`BALLISTIC_TRAIL`), `c_ballistic.cpp` (`BALLISTIC`, export,
 globals and static resource), `d_cloud.cpp` (`BALLISTIC_CLOUD`) and
 `e_extra.cpp` (empty; keeps the module-object count at five).
@@ -79,21 +79,21 @@ globals and static resource), `d_cloud.cpp` (`BALLISTIC_CLOUD`) and
 Four tables (all 100%), marked on their real starts although IDA merges the first
 three into a 21-slot super-table:
 
-- `0x10007098` **BALLISTIC_BASE**, 11 slots (Entity's 9 plus SetValue/Set6).
+- `0x10007098` **GAME_ENTITY**, 11 slots (Entity's 9 plus SetValue/SetAllValues).
 - `0x100070c4` **Entity**, 9 slots.
 - `0x100070e8` **BALLISTIC_TRAIL**, 1 slot (scalar deleting destructor).
 - `0x100070fc` **BALLISTIC**, 11 slots.
 
 ## Object layout (0x2B8)
 
-`BALLISTIC_BASE` (0x158 bytes, same shape as the other 11-slot bases):
+`GAME_ENTITY` (0x158 bytes, same shape as the other 11-slot bases):
 
 ```
 +0x004 m_id / +0x008 m_8 / +0x00C m_flags / +0x010 m_handle
 +0x014 m_14 / +0x018 m_18 / +0x034 m_34 / +0x050 m_50 (ship logic pointer)
 +0x084 m_quad[16] (0x40), +0x104 m_104[3], +0x110 m_110[3], +0x11C m_11C[3]
 +0x134 m_134 (float model scale)
-+0x140 m_value[6] (0x18): engine Set6/SetValue array; ProcessMessage copies
++0x140 m_value[6] (0x18): engine SetAllValues/SetValue array; ProcessMessage copies
        payload floats into [0..4], Realize advances angles [3..5]
 ```
 
@@ -132,7 +132,7 @@ the matrix is initialised by the ctor and not read by the module).
 |---|---|---|
 | API 0x18 | v06 | `v06(1, "gantel.cff")` model handle |
 | API 0x20 | v08 | release texture handle at atexit (`g_resource` dtor) |
-| API 0x8C | v35? | not used; f4 uses SERVICE 0x6C |
+| API 0x8C | v35? | not used; Realize uses SERVICE 0x6C |
 | API 0xA0 | v40 | resolve handle to entity |
 | API 0xA8 | v42 | lookup by name: `("coordinator","coordinator")`, `("fountain",0)` |
 | API 0xB4 | event (cdecl) | `(api, 0x0C, 0, (word)m_id, 0)` cleanup/remove |
@@ -158,8 +158,8 @@ bit-1 query; `m_ship.m_cannonType` (`+0x534`, the first dword of
 ## Behaviour
 
 - **Base**: standard 11-slot base; ctor zeroes quad/104/value, sets `m_18=1`
-  and `m_handle=-1`; `Init` sets `m_flags=0x10`; `Set6`/`SetValue` fill
-  `m_value`; `Realize`/`ProcessMessage` return 0 (folded); `f4` returns 1.
+  and `m_handle=-1`; `Init` sets `m_flags=0x10`; `SetAllValues`/`SetValue` fill
+  `m_value`; `ProcessMessage`/`Execute` return 0 (folded); `Realize` returns 1.
 - **Trail**: ctor sets vptr and `m_accum=0`; destructor empty vptr store;
   `Add(delta,x,y,z)` adds delta to `m_total`, sets
   `m_frameParity = (m_total / 100) & 1`, adds delta to `m_accum`; when
@@ -258,7 +258,7 @@ block/order and all duplicates (target flags avoid `/Gf` string pooling); total
 `.data` is `0xdc0` against reference `0xdf8` (0x38 shorter from missing CRT
 objects). `GLOBAL` markers are `long g_textures[6]` at `0x10008030` and
 `BALLISTIC_RESOURCE g_resource` at `0x10008874`; both MATCH. `.rdata` accepted
-size equals reference (`0x8e2`); analysis is `0x912` due the debug directory.
+size equals reference (`0x8e2`); analysis is `0x902` due the debug directory.
 Rich is `LIB-DIFF`: our five module objects `0x0b/8447` match the reference's
 five (`0x0b/8447` x5), and the reference-only entry is product 12 build 7291
 x1 (`0x0c1c7b`), with the same CRT-closure count differences seen on other
@@ -283,10 +283,11 @@ C2 12.00.8447, LINK 6.00.8447, RTM `VC98\LIB`, `/ML /GX-`; target flags
    `LIB-DIFF` Rich closure (missing product 12 build 7291 object and fewer CRT
    objects) is the usual library-closure residue; all five module objects
    match. Folded Entity stub names for this link order are
-   `?f4@Entity@@UAEKKK@Z` (ret 8), `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z`
-   (ret 4), `?f5@Entity@@UAEKKKK@Z`, `??_EBALLISTIC_BASE@@UAEPAXI@Z`
-   (shared scalar deleting destructor) and
-   `?Realize@BALLISTIC_BASE@@UAEKK@Z` (base folded stub); the catalogue uses
+   `?Realize@Entity@@UAEJKJ@Z` (0x10001060), `?ProcessMessage@Entity@@UAEJPAE@Z`
+   (0x10001070), `?ProcessMessage@Entity@@UAEJKKK@Z` (0x10001080),
+   `??_EGAME_ENTITY@@UAEPAXI@Z` (0x10001090, shared scalar deleting destructor),
+   `?Execute@GAME_ENTITY@@UAEJK@Z` (0x10001130) and
+   `?Realize@GAME_ENTITY@@UAEJKJ@Z` (0x10001140); the catalogue uses
    those PDB names. Explicit `virtual ~BALLISTIC()` adds the reference's
    derived-vptr store to the 49-byte scalar deleting destructor while the
    outlined destructor body is dropped by `/OPT:REF`, and changes the folded
@@ -335,7 +336,7 @@ ICF folded survivor names shifted with the new library members; catalogue marker
 | 8 magic/capacity | 1 | 1 | fixed 1 | `BALLISTIC.h:15` `BALLISTIC_CLOUD_POSITION_AXIS_COUNT 3`; `:48` `pos[...]`; `matrix[9]` at `:49` confirmed fixed 3x3 rotation layout (`notes/BALLISTIC.md:126`) unchanged |
 
 - Retained exceptions: none.
-- Original-engine bug references: none new; GOG patches: none.
+- Original-engine bug references: #267-#269 preserved; GOG patches: none.
 - Cross-module checks: `BALLISTIC.h` changed, included only by BALLISTIC sources; only BALLISTIC rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x5770` bytes on both sides.

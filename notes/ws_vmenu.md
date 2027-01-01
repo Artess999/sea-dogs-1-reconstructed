@@ -1,8 +1,9 @@
 # WS_VMENU — second round record
 
 Status: **closed** (2026-12-17). 13 module functions, all implemented,
-Accuracy **100.00%**, Progress **100.00%**; `datacmp` 0 issues (6 CRT globals,
-raw-compared); both vtables 100; Rich set identical including counts
+Accuracy **100.00%**, Progress **100.00%**; `datacmp` 0 issues (6 global
+variables: `g_widget` plus the 5 CRT `__osver`/`__winver`/`__winmajor`/
+`__winminor`/`__pRawDllMain`, raw-compared); both vtables 100; Rich set identical including counts
 (`COMPILER-MATCH`). All 13 function rows and both tables are exact. Target
 flags are `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; accepted `.text` `0x5552`,
 `.rdata` `0x931` and `.data` `0xe60` equal the reference (`/Ow` closes `Init`
@@ -13,34 +14,36 @@ and the full set closes `ProcessMessage`).
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 13/13 |
-| `datacmp --all` | 0 issues, 6 variables (raw compare) |
+| `datacmp --all` | 0 issues, 6 variables (`g_widget` + 5 CRT globals, raw compare) |
 | analysis vs accepted `.text` | `0x5552` both (equal to the reference `.text`) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
 
 ## Inventory and one IDA trap
 
-`ref_inventory.py` reports 140 bodies, **6 module / 126 library / 8 unknown**
+`ref_inventory.py` reports 139 bodies, **6 module / 126 library / 7 unknown**
 — unlike its siblings. The reason is visible in the vtable: slot 5 points at
 **0x10001910**, and IDA also produced a body at 0x10001900 whose first
 instructions are `add [esi], al` — that is the switch jump table of slot 5,
-misparsed as a function. The eight "unknown" bodies are the real module code
-(Floor, the folded stubs, ProcessMessage, slot 5, Layout); the reachability walk
-lost them because the vtable entry lands inside the jump table's shadow.
+misparsed as a function. The seven "unknown" bodies are real module code
+(`0x10001000` Floor, folded stubs `0x10001090`/`0x100010c0`/`0x100010d0`,
+`0x10001450` ProcessMessage, `0x10001910` slot 5, `0x10001ac0` Layout); the
+reachability walk lost them because the vtable entry lands inside the jump
+table's shadow.
 
 | ref address | body | our symbol | row |
 |---|---|---|---|
 | 0x10001000 | `RECT_F::Floor` | `?Floor@RECT_F@@QAEXXZ` | 100 |
 | 0x10001050 | `CreateEntity` (`new 0x1598`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001080 | `ret 4` (folded) | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001090 | `ret 8` (folded) | `?CreateState@Entity@@UAEKKK@Z` | 100 |
-| 0x100010a0 | `Delete` | `?Delete@Entity@@UAEKK@Z` | 100 |
-| 0x100010c0 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x100010d0 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x100010e0 | `Init` (433 B) | `?Init@WS_VMENU@@UAEKPAX@Z` | 100 |
+| 0x10001080 | `Entity::ProcessMessage(unsigned char *)`, `ret 4` (folded) | `?ProcessMessage@Entity@@UAEJPAE@Z` | 100 |
+| 0x10001090 | `Entity::Realize`, `ret 8` (folded) | `?Realize@Entity@@UAEJKJ@Z` | 100 |
+| 0x100010a0 | `Entity` scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x100010c0 | `Entity::Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x100010d0 | `Entity::ProcessMessage(dword,dword,dword)` (`ret 0Ch`) | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x100010e0 | `Init` (433 B) | `?Init@WS_VMENU@@UAEHPAX@Z` | 100 |
 | 0x100012a0 | draw list (401 B) | `?DrawList@WS_VMENU@@QAEXXZ` | 100 |
-| 0x10001440 | slot 4 | `?f4@WS_VMENU@@UAEKKK@Z` | 100 |
-| 0x10001450 | `ProcessMessage` (1169 B) | `?ProcessMessage@WS_VMENU@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001910 | slot 5, mouse (432 B) | `?f5@WS_VMENU@@UAEKKKK@Z` | 100 |
+| 0x10001440 | slot 4 `Realize` | `?Realize@WS_VMENU@@UAEJKJ@Z` | 100 |
+| 0x10001450 | `ProcessMessage(unsigned char *)` (1169 B) | `?ProcessMessage@WS_VMENU@@UAEJPAE@Z` | 100 |
+| 0x10001910 | slot 5 `ProcessMessage(dword,dword,dword)`, mouse (432 B) | `?ProcessMessage@WS_VMENU@@UAEJKKK@Z` | 100 |
 | 0x10001ac0 | layout of row `index` (215 B) | `?Layout@WS_VMENU@@QAEXJ@Z` | 100 |
 
 The reference has exactly **one** body at 0x10001910 — the 432-byte slot 5. The

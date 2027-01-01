@@ -35,23 +35,23 @@ module body.
 
 | ref address | body | our symbol | row |
 |---|---|---|---|
-| 0x10001000 | `ANIMAL_BASE` constructor (69 B) | `??0ANIMAL_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001060 | `xor eax,eax; ret 8` | `?Realize@Entity@@UAEJKJ@Z` (ICF survivor) | 100 |
-| 0x10001070 | `xor eax,eax; ret 4` | `?Execute@Entity@@UAEKK@Z` (ICF survivor) | 100 |
-| 0x10001080 | `xor eax,eax; ret 0Ch` | `?ProcessMessage@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001090 | deleting destructor (all three tables) | `??_GANIMAL@@UAEPAXI@Z` / `??_GEntity` | 100 |
-| 0x100010b0 | `m_flags = 0x10`, return 1 | `?Init@ANIMAL_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | six float stores into `+0x140` | `?SetAllValues@ANIMAL_BASE@@UAEKMMMMMM@Z` | 100 |
-| 0x10001110 | `m_pos[index] = value` | `?SetValue@ANIMAL_BASE@@UAEKKM@Z` | 100 |
-| 0x10001130 | `xor eax,eax; ret 4` | `?Execute@ANIMAL_BASE@@UAEKK@Z` (ICF survivor) | 100 |
-| 0x10001140 | `mov eax,1; ret 8` | `?Realize@ANIMAL_BASE@@UAEJKJ@Z` | 100 |
+| 0x10001000 | `GAME_ENTITY` constructor (69 B) | `??0GAME_ENTITY@@QAE@XZ` (`GAME_ENTITY::GAME_ENTITY`) | 100 |
+| 0x10001050 | `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` (`Entity::Init`) | 100 |
+| 0x10001060 | `xor eax,eax; ret 8` | `?Realize@Entity@@UAEJKJ@Z` (`Entity::Realize`) | 100 |
+| 0x10001070 | `xor eax,eax; ret 4` | `?Execute@Entity@@UAEJK@Z` (`Entity::ProcessMessage(unsigned long)`) | 100 |
+| 0x10001080 | `xor eax,eax; ret 0Ch` | `?ProcessMessage@Entity@@UAEJKKK@Z` (`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | 100 |
+| 0x10001090 | deleting destructor (all three tables) | `??_GEntity@@UAEPAXI@Z` (report ``ANIMAL::`scalar deleting destructor'``) | 100 |
+| 0x100010b0 | `m_flags = 0x10`, return 1 | `?Init@GAME_ENTITY@@UAEHPAX@Z` (`GAME_ENTITY::Init`) | 100 |
+| 0x100010c0 | six float stores into `+0x140` | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` (`GAME_ENTITY::SetAllValues`) | 100 |
+| 0x10001110 | `m_pos[index] = value` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` (`GAME_ENTITY::SetValue`) | 100 |
+| 0x10001130 | `xor eax,eax; ret 4` | `?Execute@GAME_ENTITY@@UAEJK@Z` (`GAME_ENTITY::ProcessMessage`) | 100 |
+| 0x10001140 | `mov eax,1; ret 8` | `?Realize@GAME_ENTITY@@UAEJKJ@Z` (`GAME_ENTITY::Realize`) | 100 |
 | 0x10001150 | `CreateEntity`, `new 0x1C0`, `char *` argument | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001180 | `Init` (470 B) | `?Init@ANIMAL@@UAEKPAX@Z` | 100 |
-| 0x10001360 | `Execute` (581 B) | `?Execute@ANIMAL@@UAEKK@Z` | 100 |
-| 0x100015b0 | `ProcessMessage` (95 B) | `?ProcessMessage@ANIMAL@@UAEKPAE@Z` | 100 |
+| 0x10001180 | `Init` (470 B) | `?Init@ANIMAL@@UAEHPAX@Z` (`ANIMAL::Init`) | 100 |
+| 0x10001360 | `Execute` (581 B) | `?Execute@ANIMAL@@UAEJK@Z` (`ANIMAL::Execute`) | 100 |
+| 0x100015b0 | `ProcessMessage` (95 B) | `?ProcessMessage@ANIMAL@@UAEJPAE@Z` (`ANIMAL::ProcessMessage`) | 100 |
 
-Vtables: **0x10006098** `ANIMAL_BASE` (11 slots), **0x100060c4** `Entity`
+Vtables: **0x10006098** `GAME_ENTITY` (11 slots), **0x100060c4** `Entity`
 (9 slots), **0x100060e8** `ANIMAL` (11 slots), all 100.
 
 The three tables share one deleting-destructor body: no class declares a
@@ -61,19 +61,19 @@ which VC6's ICF ignores).
 
 ## Contract facts
 - **Vector fields and locals use the original common `CVECTOR`**
-  (`COMMON_H/cvector.h`); `ANIMAL_BASE::SetAllValues` takes six floats and
+  (`COMMON_H/cvector.h`); `GAME_ENTITY::SetAllValues` takes six floats and
   stores x/y/z directly, and `SetValue` indexes `v[3]`.
 
 - **The export takes `char *`** (`?CreateEntity@@YAPAVEntity@@PAD@Z`), the TOUCH
   shape, but the body ignores the argument.
-- **Object 0x1C0.** The base class is byte-for-byte the `FIRE2_BASE` prefix
+- **Object 0x1C0.** The base class is byte-for-byte the `GAME_ENTITY` prefix
   (0x158): `+0x0C` flags, `+0x10` the `albatros.cff` handle, `+0x84`..`+0x0C3`
   and `+0x104`..`+0x10F` cleared by the constructor, the `GetBounds` output at
   `+0x110`/`+0x11C`, `+0x128` cleared dwords, `+0x134` the texture scale, the
   position triple at `+0x140` and the orientation triple at `+0x14C` (the second
   vector's y is the swim heading, `+0x150`).
-- **`ANIMAL_BASE` is `FIRE2_BASE`.** Its six bodies and the 0x158 layout are
-  identical to Fire2's base (see `notes/fire2.md`); only the class name differs.
+- **`GAME_ENTITY` is the shared base.** Its six bodies and the 0x158 layout are
+  identical to Fire2's base (see `notes/fire2.md`).
 - **`ANIMAL` (`+0x158`..`+0x1BF`)** adds the texture frame count `+0x158`, the
   100 ms clock `+0x15C`, the drift timer/interval `+0x160`/`+0x164`, the fixed
   `+0x168 = 2` / `+0x16C = 1000` / `+0x180 = 100.0f`, the 1-based frame
@@ -137,17 +137,17 @@ float-parameter cast view from the earlier naming pass.
 ## Gotchas
 
 - **The four Entity stubs are ICF survivors and keep the wrong-looking
-  addresses.** In our analysis build `.text` lands f5 at 0x10001050, Init at
-  0x10001060, the folded ret-4 body at 0x10001070 and the folded ret-8 body at
-  0x10001080 - the reference has Init 0x50, f4 0x60, Execute 0x70, f5 0x80.
-  The catalogue must name each *reference* address after the body our PDB keeps
-  (`?Init@Entity` at 0x50, `?f4@Entity` at 0x60, `?Realize@Entity` at 0x70,
-  `?f5@Entity` at 0x80): reccmp pairs by name, so the vtable check compares the
-  same pair on both sides. Naming 0x10001070 `?Execute@Entity` leaves
-  `db.get(ORIG, 0x10001070)` unmatched and the Entity table drops to 11%.
-- **The deleting destructor is named `ANIMAL::??_G` in our PDB** although the
-  body stores the Entity table: ICF keeps the last-compiled name on the folded
-  body. Both names resolve to the same address, so the dtor row matches.
+  addresses.** The catalogue names each *reference* address after the body our
+  PDB keeps: 0x10001050 `?Init@Entity` (`Entity::Init`), 0x10001060
+  `?Realize@Entity@@UAEJKJ@Z` (`Entity::Realize`), 0x10001070
+  `?Execute@Entity@@UAEJK@Z` (`Entity::ProcessMessage(unsigned long)`) and
+  0x10001080 `?ProcessMessage@Entity@@UAEJKKK@Z` (`Entity::ProcessMessage`
+  3-arg): reccmp pairs by name, so the vtable check compares the same pair on
+  both sides.
+- **The deleting destructor is catalogued as `??_GEntity@@UAEPAXI@Z`** at
+  0x10001090; the report row displays `ANIMAL::scalar deleting destructor`
+  because ICF keeps the last-compiled name on the folded body. Both names
+  resolve to the same address, so the dtor row matches.
 - **`m_158` is read but never written by the module.** It is the texture frame
   count the engine (or a base service) fills; the catalogue documents it by
   offset only.

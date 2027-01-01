@@ -77,19 +77,19 @@ The clean source keeps its complete functional identity and the residue stays.
 ## Folded base-stub names for vtable closure (2026-12-27)
 
 Seven vtable rows were below 100% (`Entity`, `CMainMap`,
-`MAP_WINDOW_BASE`, `MAP`, `CControl`, `CButton`, `CScrollBar`). Every slot
+`UI_PANEL`, `MAP`, `CControl`, `CButton`, `CScrollBar`). Every slot
 difference came from three ICF-folded stubs whose reference addresses serve
 multiple table slots and whose catalogue `SYMBOL` markers did not name this
 build's analysis-PDB survivor:
 
 - `0x10001010` (ret-4 zero stubs in `Entity`/`MAP` tables) was `?f2@Entity@@UAEKK@Z`;
   our build exposes `?Execute@Entity@@UAEKK@Z` at the matching `0x10011180`.
-- `0x100016D0` (inline `return 1` stubs in `Entity`/`MAP_WINDOW_BASE` tables)
+- `0x100016D0` (inline `return 1` stubs in `Entity`/`UI_PANEL` tables)
   was `?Init@Entity@@UAEKPAX@Z`; our build exposes
-  `?ProcessMessage@MAP_WINDOW_BASE@@UAEHPAE@Z` at the matching `0x10002290`.
-- `0x1000D3B0` (shared empty stubs in `MAP_WINDOW_BASE` and control `OnNotify`
-  slots) was `?v9@MAP_WINDOW_BASE@@UAEXXZ`; our build exposes
-  `?Start@MAP_WINDOW_BASE@@UAEXXZ` at the matching `0x10002260`.
+  `?ProcessMessage@UI_PANEL@@UAEHPAE@Z` at the matching `0x10002290`.
+- `0x1000D3B0` (shared empty stubs in `UI_PANEL` and control `OnNotify`
+  slots) was `?v9@UI_PANEL@@UAEXXZ`; our build exposes
+  `?Start@UI_PANEL@@UAEXXZ` at the matching `0x10002260`.
 
 Re-pointing the three `SYMBOL` markers to the PDB survivors (the folded-name
 rule) restores the missing function pairings and all vtable slots; no source
@@ -295,7 +295,7 @@ Source-shape fix that closed the 97.66% row: express each exit path's
 `m_redraw = 1` explicitly (with explicit `break` on no-op/failure paths and
 `return` only on the Left/Delete insert paths) instead of relying on one
 post-switch `m_redraw = 1; return;` tail. That matches the sibling
-`TWN_TEXTPANEL::HandleKey` shape: VC6's post-optimizer cross-jumps the
+`CEdit::HandleKey` shape: VC6's post-optimizer cross-jumps the
 break-exit redraw tails into one shared block but leaves the VK_LEFT
 fallthrough return inline (`jle` to the shared tail followed by `dec eax`,
 `mov [m_cursor], eax`, `mov [m_redraw], 1`), so the reference block layout
@@ -386,8 +386,8 @@ variables, 0 issues; `verexp` empty.
 REA IDA at `0x10009AE0` (`0x10009AE0..0x10009B5B`, 123 bytes) confirms the
 complete body: store the `MAP` vftable, delete non-null `g_mainMapA`
 (`CMainMap::~CMainMap` plus `operator delete`), call `MapReleaseSurfaces`,
-delete non-null `g_path` (`MAP_PATH::~MAP_PATH`, the folded empty stub, plus
-`operator delete`), delete non-null `g_font` (`MAP_FONT::~MAP_FONT` plus
+delete non-null `g_path` (`LOCALIZED_PATH::~LOCALIZED_PATH`, the folded empty stub, plus
+`operator delete`), delete non-null `g_font` (`FONT::~FONT` plus
 `operator delete`), store the `Entity` vftable, delete `this` when the
 deleting-destructor flag has bit 0 set, and return `this`. The reference
 leaves all three globals unchanged after deletion (no zero stores) and keeps
@@ -399,7 +399,7 @@ Source-shape fixes that closed the row:
 - Replace the explicit `g_mainMapA->~CMainMap(); operator delete(g_mainMapA);`
   sequences with natural `if (g_...) delete g_...;` expressions. The explicit
   form reloaded the global before `operator delete`, omitted the
-  `MAP_PATH::~MAP_PATH` call on `g_path`, and emitted extra zero stores to
+  `LOCALIZED_PATH::~LOCALIZED_PATH` call on `g_path`, and emitted extra zero stores to
   the globals; `delete` produces the reference call/reload stream, including
   the `ECX`/`ESI` register roles and `edi = this`.
 - Remove the `g_mainMapA = 0`, `g_path = 0`, `g_font = 0` stores because the
@@ -458,7 +458,7 @@ sides` (analysis parity); reccmp `--nolib` Accuracy **99.15%**, Progress
 **97.65%**, Implemented **98.49% (196 / 199)**; `datacmp` 749 variables, 0
 issues.
 
-## MAP_PLAYER::PlayerUpdate functional identity and exact match (2026-12-26)
+## PLAYER::PlayerUpdate functional identity and exact match (2026-12-26)
 
 REA IDA at `0x1000BA90` (`0x1000BA90..0x1000BB1C`, 140 bytes) confirms the
 complete body: call `m_time.TimeUpdate(timeValue)`, clear bit 4 in `m_state`,
@@ -488,8 +488,8 @@ Source-shape fixes that closed the row:
 
 The row is now **100.00%** with an empty diff and left the method queue.
 Naming recheck: the canonical decorated symbol
-`?PlayerUpdate@MAP_PLAYER@@QAEXH@Z` confirms
-`void __thiscall MAP_PLAYER::PlayerUpdate(int)`; no reference MAP DLL string
+`?PlayerUpdate@PLAYER@@QAEXH@Z` confirms
+`void __thiscall PLAYER::PlayerUpdate(int)`; no reference MAP DLL string
 mentions `PlayerUpdate`, `timeValue` or `delay`, so the canonical method name
 and semantic local names are kept. Note the uninitialized `delay` source
 form is a latent original-source UB when `rankNum <= 0` (the reference assembly
@@ -502,7 +502,7 @@ reccmp `--nolib` Accuracy **98.37%**, Progress **97.38%**, Implemented
 ## CMainMap::LoadPatterns functional identity and exact match (2026-12-26)
 
 REA IDA at `0x10002BA0` (`0x10002BA0..0x10002F8F`, main body plus both EH
-handlers) confirms the complete body: construct `MAP_PATH` for
+handlers) confirms the complete body: construct `LOCALIZED_PATH` for
 `RESOURCE\INI\mapparam.ini` with `g_emptyDirs[1]` and `g_gameInfo->name`; set
 `m_patternCount2 = 0`; clear `m_patterns`, `m_patternInfo` and
 `m_patternIsland`; read sections `MapPatterns` keys `pattern%d` for 0..63, and
@@ -547,7 +547,7 @@ a full MAP rebuild: `.text 0x192aa bytes on both sides` (analysis parity);
 reccmp `--nolib` Accuracy **98.01%**, Progress **97.02%**, Implemented
 **98.99% (197 / 199)**; `datacmp` 749 variables, 0 issues; `verexp` empty.
 
-## `MAP_2D::ProcessEvent` functional identity and exact match (2026-12-26)
+## `UI_2D::ProcessEvent` functional identity and exact match (2026-12-26)
 
 REA IDA at `0x1000F430` (`0x1000f430..0x1000f86b`, 1086 bytes) confirms the
 complete body: widget-count and modal guards, viewport translation of the point,
@@ -577,8 +577,8 @@ Source-shape fixes that closed the row:
   epilogue schedule (`pop ebp; mov [esi+0Ch],ecx; pop ebx; mov [esi+10h],edx`).
 
 The row is now **100.00%** with an empty diff and left the method queue. Naming
-recheck: the decorated symbol `?ProcessEvent@MAP_2D@@QAEHPAUtagPOINT@@HHH@Z`
-confirms `int __thiscall MAP_2D::ProcessEvent(POINT *, int, int, int)`; no
+recheck: the decorated symbol `?ProcessEvent@UI_2D@@QAEHPAUtagPOINT@@HHH@Z`
+confirms `int __thiscall UI_2D::ProcessEvent(POINT *, int, int, int)`; no
 reference MAP DLL string mentions `ProcessEvent`, `point`, `event`, `wParam`,
 `lParam` or `m_drawPos`, so the canonical method name and semantic names are
 retained. Measured after a full MAP rebuild: `.text 0x1925a bytes on both
@@ -793,7 +793,7 @@ The previous source used the global `g_font` instead of `m_font`, had an extra
 `checkLength`/`emptyLine` state machine, and accessed the glyph table through
 `map_font_entry::glyphs` starting at `+0x148` with `cx` at `+0x00`. Reference
 accesses the glyph width as `[entry + 0x144 + ch*12 + 4]`; the true
-`MAP_FONT_GLYPH` layout is `{unk_00, cx, unk_08}` with the table at
+`FONT_GLYPH` layout is `{unk_00, cx, unk_08}` with the table at
 `entry+0x144`, keeping every `cx` address identical while matching the
 reference addressing (verified by the still-100% `GetFont`/`MeasureFont`/
 `MeasureText` rows). `unk_D08` keeps the `0xD0C` entry stride. Declaring
@@ -853,7 +853,7 @@ ship/cell coordinates, compute the 3x3 map-cell offsets, refresh the visible
 cell, scroll the map near the ship, detect/announce nearby islands, update the
 edit-time text on date change, add the frame delta to `g_flagCounts[4]`, update
 the inactive-time clock text, run the monthly salary / weekly crew message and
-`MAP_PLAYER_TIME::TimeSet` / `MAP_PLAYER::PlayerUpdate` block, then zero
+`MAP_PLAYER_TIME::TimeSet` / `PLAYER::PlayerUpdate` block, then zero
 `g_timeRate` and dispatch `m_map2d->ProcessEvent(&pointValue, 0x113, DeltaTime, 0)`.
 Both catches log unconditionally and rethrow (`int` also logs the exception
 value).
@@ -941,11 +941,11 @@ issues; analysis parity clean.
 ## CMainMap::LoadIslands functional identity and matching closure (2026-12-25)
 
 REA IDA at `0x100033b0` (`0x100033b0..0x10003788`, 985-byte main body plus both
-EH handlers) confirms the complete body: construct `MAP_PATH` for
+EH handlers) confirms the complete body: construct `LOCALIZED_PATH` for
 `RESOURCE\INI\mapparam.ini` with `g_emptyDirs[4]` and `g_gameInfo->name`; if
 `m_idf.Open("RESOURCE\\WORLDS\\islands_x.idf")` succeeds, clear
 `m_visibleIslandCount` and `m_islands`; read the comma-separated active flags
-list via `MAP_PATH::GetKey("Islands", "islands")`; loop `position` while
+list via `LOCALIZED_PATH::GetKey("Islands", "islands")`; loop `position` while
 `m_idf.FindField(position, "name")` is non-null, copy the name, parse the active
 flag, `map_cell` triple, class and town fields, match the island against
 `g_player->m_pWorldTable` with `_strcmpi` (mapping nation 4 to 1), parse `nation`
@@ -955,7 +955,7 @@ when unmatched, append active islands to `m_visibleIslands`, format/read the
 `m_scroll->SetScrollRange(0, 0, m_visibleIslandCount)`, and delete the path. Both
 catch handlers log unconditionally (`int` also logs the exception value) and
 rethrow. On `Open` failure the reference returns immediately without deleting
-the already-allocated `MAP_PATH` (see `docs/original-engine-bugs.md` entry 19).
+the already-allocated `LOCALIZED_PATH` (see `docs/original-engine-bugs.md` #19).
 
 Source-shape fixes: use a single 256-byte `buffer` (the old code had an extra
 `file[256]`, giving a `0x244` frame instead of `0x144`); drop the null guards
@@ -1191,7 +1191,7 @@ queue. Measured after a full rebuild: `.text 0x1920a bytes on both sides`;
 reccmp `--nolib` Accuracy **89.77%**, Progress **87.97%**, Implemented
 **97.99% (195 / 199)**; `datacmp` 736 variables, 0 issues; `verexp` empty.
 
-## MAP_2D::MAP_2D functional identity and matching closure (2026-12-25)
+## UI_2D::UI_2D functional identity and matching closure (2026-12-25)
 
 REA IDA/Ghidra at `0x1000EE90` (`0x1000EE90..0x1000EF1E`, 145 bytes) confirms
 the complete constructor: store `g_uiApi = api`, `m_api = api`, initialise
@@ -1210,7 +1210,7 @@ exactly. Added the missing `GLOBAL` markers `g_uiDispatch` (`0x10055A2C`),
 `<OFFSET>` operands. The row is now 100.00% with an empty diff and left the
 queue. Naming recheck: the canonical decorated symbol
 `??0MAP_2D@@QAE@PAVVAPI@@PAX@Z` confirms
-`__thiscall MAP_2D::MAP_2D(VAPI *, void *)`; no reference DLL string mentions
+`__thiscall UI_2D::UI_2D(VAPI *, void *)`; no reference DLL string mentions
 the constructor or its parameter names, so the semantic `api`/`cookie` names
 are kept. Measured after a full rebuild: `.text 0x191aa bytes on both sides`;
 reccmp `--nolib` Accuracy **89.28%**, Progress **87.48%**, Implemented
@@ -1259,7 +1259,7 @@ string through `g_path->GetKey(app, key)` inline inside the `sscanf` call, scale
 the eight `%d` fields with `g_uiScaleX`/`g_uiScaleY` (x fields subtract the
 `g_editBoxScrollWidth` 22.0 constant) into `MAP_EDITBOX_LAYOUT` at `+0x04..+0x18`,
 `+0x4C`, build the edit box RECT from x3/y3/height, call
-`MAP_2D::CreateEditBox`, fetch/offset the scroll-up and scroll-down sprite
+`UI_2D::CreateEditBox`, fetch/offset the scroll-up and scroll-down sprite
 rects and call `AttachEditBoxButtons`, optionally fetch three unused sprite
 rects when the first value is -1, and draw the fill rect when it is >= 0.
 Source-shape fixes: the eight parsed integers are eight separate `int` locals
@@ -1278,7 +1278,7 @@ box RECT. `MAP_EDITBOX_LAYOUT::height` was moved from `+0x50` to the reference
 The row is now 100.00% with an empty diff and left the queue. Naming recheck:
 the canonical decorated symbol
 `?MapCreateTextBox@@YIPAVCScrollBar@@PBD0HPAVMAP_2D@@HPAXP6IX2K@ZK@Z` confirms
-`CScrollBar *__fastcall MapCreateTextBox(const char *, const char *, int, MAP_2D *, int, void *, UI_NOTIFY, dword)`;
+`CScrollBar *__fastcall MapCreateTextBox(const char *, const char *, int, UI_2D *, int, void *, UI_NOTIFY, dword)`;
 no reference string mentions the method or its parameter/local names, so the
 semantic names are kept. Measured after a full rebuild: `.text 0x1915a bytes on
 both sides`; reccmp `--nolib` Accuracy **87.72%**, Progress **85.96%**,
@@ -1327,7 +1327,7 @@ after a full rebuild: `.text 0x1918a bytes on both sides`; reccmp `--nolib`
 Accuracy **87.32%**, Progress **85.56%**, Implemented **97.99% (195 / 199)**;
 `datacmp` 728 variables, 0 issues; annotations lint clean.
 
-## MAP_PATH::ResolveTemplate functional identity and matching closure (2026-12-24)
+## LOCALIZED_PATH::ResolveTemplate functional identity and matching closure (2026-12-24)
 
 REA IDA at `0x1000E4D0` (`0x1000E4D0..0x1000E650`, 384 bytes) confirms the
 complete body: zero `destination`, find the first `#` token with
@@ -1349,8 +1349,8 @@ reference `0xc04` frame slot and allocate `ebx` to the inlined `strcat` length
 the missing `GLOBAL` marker for `Default` (`0x10055A40`), resolving the
 `push <OFFSET5>` operand. The row is now 100.00% with an empty diff and left
 the queue. Naming recheck: the canonical decorated symbol
-`?ResolveTemplate@MAP_PATH@@QAEXPAD@Z` confirms
-`void __thiscall MAP_PATH::ResolveTemplate(char *)`; no reference string
+`?ResolveTemplate@LOCALIZED_PATH@@QAEXPAD@Z` confirms
+`void __thiscall LOCALIZED_PATH::ResolveTemplate(char *)`; no reference string
 mentions the method or renames its semantic locals, so they are kept. Measured
 after a full rebuild: `.text 0x191ba bytes on both sides`; reccmp `--nolib`
 Accuracy **87.11%**, Progress **85.36%**, Implemented **97.99% (195 / 199)**;
@@ -1364,7 +1364,7 @@ is empty, parse the font/type/shadow/dx/dy/rgb/rgb1 tokens (`fontSize` scaled by
 `g_uiScaleX` with `g_zeroFloat`/`g_fontScaleBias`, dx/dy scaled by the inline
 `g_uiScaleX`/`g_uiScaleY` or `g_oneFloat` ternary), reset and populate `rect`
 through `MapLayoutPositions`/`OffsetRect`, fill the optional type-icon extent
-and shadow blit, then create the panel with `MAP_2D::CreateTextPanel` and store
+and shadow blit, then create the panel with `UI_2D::CreateTextPanel` and store
 the `shadowColor` local into the panel's `shadowColor` (`+0x30`) and `color` into its
 `color` field (`+0x2C`).
 Source-shape fixes: the initial value stores belong only to `scaleFlag`, `type`,
@@ -1378,7 +1378,7 @@ at `S+0x10/0x08/0x04`, block-2 `red`/`green`/`blue` at
 `S+0x40`, `token` at `S+0x50`, `fontName` at `S+0x150`). The row is now 100.00%
 with an empty diff and left the queue. Naming recheck: the canonical decorated
 symbol `?MapCreateText@@YIPAVCEdit@@PBD0HHP6IXPAXK@ZKPAVMAP_2D@@@Z` confirms
-`CEdit *__fastcall MapCreateText(const char *, const char *, int, int, UI_NOTIFY, dword, MAP_2D *)`;
+`CEdit *__fastcall MapCreateText(const char *, const char *, int, int, UI_NOTIFY, dword, UI_2D *)`;
 no reference DLL string mentions this function or renames its parameters/locals,
 so the semantic parameter/local names are kept. Measured after a full rebuild:
 `.text 0x191aa bytes on both sides`; reccmp `--nolib` Accuracy **86.91%**,
@@ -1482,7 +1482,7 @@ locals, so they are kept. Measured after a full analysis rebuild: `.text
 **97.79%**, Implemented **98.49% (196 / 199)**; `datacmp` 749 variables,
 0 issues.
 
-## MAP_UI_MANAGER::MAP_UI_MANAGER functional identity and matching closure (2026-12-23)
+## UI_MANAGER::UI_MANAGER functional identity and matching closure (2026-12-23)
 
 REA IDA at `0x100114A0` (`0x100114A0..0x100114B4`, 20 bytes) confirms the
 complete constructor: initialise `count` (`+0x44`) to 0, `active` (`+0x48`) and
@@ -1496,7 +1496,7 @@ reference stream: `xor edx,edx; or ecx,-1; mov [eax+0x44],edx; mov
 [eax+0x48],ecx; mov [eax+0x4C],ecx; mov [eax+0x40],edx; ret`. The row is now
 100.00% with an empty diff and left the queue. Naming recheck: the canonical
 decorated symbol `??0MAP_UI_MANAGER@@QAE@XZ` confirms
-`__thiscall MAP_UI_MANAGER::MAP_UI_MANAGER(void)`; no reference string mentions
+`__thiscall UI_MANAGER::UI_MANAGER(void)`; no reference string mentions
 the constructor or renames its fields, so the semantic `count`/`active`/
 `pressed`/`m_redrawAll` names are kept. Measured after a full rebuild:
 `build_debug_vc6.py` `.text` parity `0x1921a bytes on both sides`; reccmp
@@ -1611,7 +1611,7 @@ branch on `(flags & bit) != 0` while keeping the `align*` mask stores, which
 restores the reference `mov eax,[flags]` reloads. The row is now 100.00% with an
 empty diff and left the queue; `.text` parity is `0x1926a` on both sides. Naming
 recheck: the canonical decorated symbol `?MapDrawText@@YAJPAVMAP_FONT@@PADHHHHHHKPBDZZ`
-confirms `long __cdecl MapDrawText(MAP_FONT *, char *, int, int, int, int, int, int, COLORREF, const char *, ...)`;
+confirms `long __cdecl MapDrawText(FONT *, char *, int, int, int, int, int, int, COLORREF, const char *, ...)`;
 no reference DLL string names this function or its locals, so the semantic local
 names are kept. Measured after a full rebuild: reccmp `--nolib` Accuracy
 **85.28%**, Progress **84.42%**.
@@ -1724,7 +1724,7 @@ rebuild: `.text 0x1925a bytes on both sides`; reccmp `--nolib` Accuracy
 **84.58%**, Progress **83.73%**, Implemented **197 / 199**; `datacmp` 699
 variables, 0 issues; `verexp` empty; annotations lint clean.
 
-## MAP_PLAYER::GetSkill functional identity and matching closure (2026-12-23)
+## PLAYER::GetSkill functional identity and matching closure (2026-12-23)
 
 REA IDA at `0x1000BB20` (`0x1000BB20..0x1000BB7E`, 95 bytes) confirms the
 complete body: return `m_level` for index 9, return 1 for an out-of-range
@@ -1736,18 +1736,18 @@ max idiom and allocated the accumulator in `edx`; writing `if (skillValue < 0)
 skillValue = 0; return skillValue;` produces the reference `sub eax, edx; jns`
 sequence with the accumulator in `eax` and an empty diff. The row is now
 100.00% and left the queue. Naming recheck: the canonical decorated symbol
-`?GetSkill@MAP_PLAYER@@QAEHH@Z` confirms `int __thiscall MAP_PLAYER::GetSkill(int)`;
+`?GetSkill@PLAYER@@QAEHH@Z` confirms `int __thiscall PLAYER::GetSkill(int)`;
 no reference DLL string mentions `GetSkill` or its parameter, so the semantic
 `index` name is kept. Measured after a full rebuild: `.text 0x1925a bytes on
 both sides`; reccmp `--nolib` Accuracy **84.41%**, Progress **83.56%**,
 Implemented **197 / 199**; `datacmp` 699 variables, 0 issues.
 
-## MAP_FONT::MAP_FONT functional identity and matching closure (2026-12-23)
+## FONT::FONT functional identity and matching closure (2026-12-23)
 
 REA IDA/Ghidra at `0x1000FC50` (`0x1000FC50..0x1000FD36`, 230 bytes) confirms
 the complete constructor: initialise the local `RECT` to `{0, 0, 5, 5}`, store
 `m_api`, obtain `m_api2d` via `GetService(GetLayerId(), 1)`, and when both are
-non-null construct a `0x700`-byte `MAP_PATH` from `g_fontsIniFilename`,
+non-null construct a `0x700`-byte `LOCALIZED_PATH` from `g_fontsIniFilename`,
 `g_iniResourceDir` and `g_fontLang`, clear `m_tail.fontCount`, set
 `m_scale = 1.0f`, create the sprite from the `RECT`, fetch its DC, call
 `SetMapMode(..., MM_TEXT)`, store `0x74`/`0x45`/`0x16` at `+0x18`/`+0x1C`/
@@ -1763,7 +1763,7 @@ was missing the reference `g_fontLang` global, so adding
 `GLOBAL: MAP 0x10055A90` resolves it. The row is now 100.00% with an empty diff
 and left the queue. Naming recheck: the canonical decorated symbol
 `??0MAP_FONT@@QAE@PAVVAPI@@PAVAPI2D@@@Z` confirms
-`MAP_FONT::MAP_FONT(VAPI *, API2D *)`; the reference string
+`FONT::FONT(VAPI *, API2D *)`; the reference string
 `g_fontInitErrorMessage` reads `"ERROR: Newfont - API || API2D == NULL\n"`, so
 the semantic `api`/`m_api`/`m_api2d` names are kept. Measured after a full
 rebuild: reccmp `--nolib` Accuracy **84.25%**, Progress **83.40%**, Implemented
@@ -1774,9 +1774,9 @@ rebuild: reccmp `--nolib` Accuracy **84.25%**, Progress **83.40%**, Implemented
 REA IDA/Ghidra at `0x10001B60` (`0x10001B60..0x10001C22`, body plus catch
 handlers) confirms the complete body: store the `CMainMap` vtable, call
 `SaveAllFiles()`, delete the non-null `m_map2d` (`+0x167B80`) through
-`MAP_2D::~MAP_2D` and `operator delete`, then run the implicit `IDF::~IDF`
+`UI_2D::~UI_2D` and `operator delete`, then run the implicit `IDF::~IDF`
 member destructor at `+0x68`; both catch blocks log `g_logCMainMapDtor` and
-rethrow. The 69.33% row used an explicit `m_map2d->~MAP_2D(); operator
+rethrow. The 69.33% row used an explicit `m_map2d->~UI_2D(); operator
 delete(m_map2d); m_map2d = 0;` sequence, which compiled with `this` in ESI, a
 `0x14` frame, a reload of `m_map2d` before delete, and an extra zero store.
 Writing the natural `delete m_map2d;` reproduces the reference instruction
@@ -1834,7 +1834,7 @@ semantic field names are kept. Measured after a full rebuild: `.text 0x1926a
 bytes on both sides`; reccmp `--nolib` Accuracy **83.54%**, Progress **82.28%**,
 Implemented **196 / 199**; `datacmp` 698 variables, 0 issues.
 
-## MAP_FONT::GetFont functional identity and naming recheck (2026-12-23)
+## FONT::GetFont functional identity and naming recheck (2026-12-23)
 
 REA IDA/Ghidra at `0x1000FDC0` (`0x1000FDC0..0x1001017`, 602 bytes) confirms the
 complete body: return -1 for a null `faceName`, copy it into the temporary face
@@ -1856,11 +1856,11 @@ double-cast height expression with reversed x87 operand order, and signed
 `fontScale` before `scale`, plain `size * scale * fontScale`, the nested
 `_strcmpi(_strlwr(entry->faceName), g_boldFontName)` expression, the direct
 sequential `m_fonts[index].glyphs[ch].cx` writes and an unsigned
-`MAP_FONT_GLYPH::cx` (matching the reference `ja` zero/nonzero test) reproduces
+`FONT_GLYPH::cx` (matching the reference `ja` zero/nonzero test) reproduces
 the reference instruction stream exactly. The row is now 100.00% with an empty
 diff and left the queue. Naming recheck: the canonical decorated symbol
-`?GetFont@MAP_FONT@@QAEHPADH@Z` confirms
-`int __thiscall MAP_FONT::GetFont(char *, int)`; no reference DLL string mentions
+`?GetFont@FONT@@QAEHPADH@Z` confirms
+`int __thiscall FONT::GetFont(char *, int)`; no reference DLL string mentions
 `GetFont` or its parameter names, so the semantic `faceName`/`size` names are
 kept. Measured after a full rebuild: `.text 0x1926a bytes on both sides`; reccmp
 `--nolib` Accuracy **83.47%**, Progress **82.63%**, Implemented **197 / 199**;
@@ -1971,10 +1971,10 @@ sailing continues to the next encounter. `build_debug_vc6.py` `.text` parity
 Selecting `Карта` in the sea command bar now opens `CMainMap` without the
 `Destructor DST<10000` error box. Two functional bugs were fixed:
 
-- `MAP_PATH` language (`$`) expansion in `2_path.cpp` wrote the result through
+- `LOCALIZED_PATH` language (`$`) expansion in `2_path.cpp` wrote the result through
   `dest` while `dest == src`, so `GetKey` cleared every value to empty. The
   helper now expands into a local 0x400-byte buffer and copies it back;
-  `MAP_PATH::GetKey` rows improved 47.83% -> 80.40% and 56.54% -> 81.69%.
+  `LOCALIZED_PATH::GetKey` rows improved 47.83% -> 80.40% and 56.54% -> 81.69%.
 - `CMainMap::LoadIslands` parsed `map_cell = "%d,%d,%d"` into two discarded
   locals instead of `island->mapCell`, `island->flagX`, `island->flagY`; the
   island flags were therefore drawn at (0,0) and clipped. The parsed values now
@@ -1985,7 +1985,7 @@ Verified live against `backup/MODULES` from the Highrock sea save: Enter opens
 the command bar, Enter on `Карта` loads the map screen with the same islands,
 flags, panel labels and date as the original. Reccmp `--nolib` at that
 checkpoint: Accuracy **80.47%**, Progress **79.66%**, Implemented **197 / 199**
-(`CMainMap::LoadIslands` 45.68%, `MAP_PATH::GetKey` 80.40/81.69%).
+(`CMainMap::LoadIslands` 45.68%, `LOCALIZED_PATH::GetKey` 80.40/81.69%).
 
 ## Target / build configuration
 
@@ -2026,9 +2026,9 @@ checkpoint: Accuracy **80.47%**, Progress **79.66%**, Implemented **197 / 199**
   - Simple virtual stubs in `CMainMap`/controls are inline in `MAP.h` so
     linker ICF reproduces shared reference stubs; `ProcessMessage` overloads
     are ordered `LPBYTE` then `DWORD` for vtable slot order.
-  - `MAP_PLAYER` layout includes the missing `pad_51C[4]`; `m_55790`/`m_55794`
+  - `PLAYER` layout includes the missing `pad_51C[4]`; `m_55790`/`m_55794`
     are `int m_55790[2]`.
-  - `MAP_PATH` has an explicit out-of-line empty destructor (call sites now
+  - `LOCALIZED_PATH` has an explicit out-of-line empty destructor (call sites now
     match the reference's folded empty-destructor call shape).
   - `StartNewSector` uses the reference nested try/catch: inner
     `api_core == NULL` path logs `aCmainmapStartn_0`, outer path logs
@@ -2076,6 +2076,7 @@ Results:
 | ref_inventory | 565 bodies: 180 module, 220 library, 165 unknown; all 180 module bodies marked; expected non-module review list only |
 | blindspots | inventory 466, annotated 413 at start + 1 interior, documented-unannotated 52, **blind 0 procedures / 0 bytes**, **gap-unexplained 0 (0 non-padding)**, Ghidra 462 procedures / 361 same_start / 105 IDA-only / 0 Ghidra-only |
 | structure audit | 1595 starts, 463 IDA starts reached, 424 confirmed, 7 outside-IDA (0 strong), 4026 unexplained bytes / 39 spans; classes: padding 3909B/28s, data 62B/2s, code 27B/1s, unclassified 28B/8s |
+| `MAP_full.json` | 370 data rows: 361 function rows = 198 module + 163 library, plus 9 vtables; 54 of the 217 `LIBRARY` markers (CRT/IDA-only names at `0x10011a72..0x10019ce0` with no PDB symbol or address row; toolchain `LIB-DIFF`, ref-only `0xc1c7b`; B06-F07) are absent from the full report and excluded from `--nolib` |
 
 ## Audit / non-body addresses in the module range
 
@@ -2126,7 +2127,7 @@ sections:
 | `0x10008fe0` | `CMainMap::ButtonCallback` | 95.428571% | Frame `0x34` vs `0x28`, three unreferenced outer-`try` stack slots (dead locals in the original, dummy variables forbidden); logic/calls/branches all present; see lines 102-141. |
 | `0x10010950` | `MapBlitBackground` | 91.666667% | Four entry-save/load scheduling instructions (44/48 instructions, 4/4 calls, 1/1 branch); see lines 35-50 and 628-669. |
 
-`MAP_2D::AttachEditBoxButtons` is 100.00% after mirroring the null-first
+`UI_2D::AttachEditBoxButtons` is 100.00% after mirroring the null-first
 `up`/`down` source shape (closure section at the end). The remaining row
 differences elsewhere are compiler tie-breaks / source-shape residues only
 (branch layout, register allocation, stack-frame slots, x87 temporaries and
@@ -2144,13 +2145,13 @@ inline/outlining choices); no row is missing a body, handler, or named call.
 - `AttachEditBoxButtons` intentionally reproduces the reference's unconditional
   `SetSize(60)` calls on failure paths (which would fault on null in the
   reference too); this is a source-fidelity choice, not a safety fix.
-- `MAP_PATH::~MAP_PATH` and `MAP_UI_MANAGER::~MAP_UI_MANAGER` are empty
+- `LOCALIZED_PATH::~LOCALIZED_PATH` and `UI_MANAGER::~UI_MANAGER` are empty
   out-of-line bodies; actual linker/PDB survivor names for folded `ret` stubs
   can differ by object order. The calls and behavior match; only the symbol
   name row is residual.
 - The `WorldData` BSS global markers `g_uiManager`/`g_worldData` were added at
   reference addresses `0x10020778`/`0x10020810` to resolve CRT initializer
-  references; datacmp matches both (667 variables, 0 issues). 
+  references; datacmp matches both (197 variables, 0 issues).
 
 - `MAP_SECTOR_INFO` (`MAP/10_cmainmap3.cpp`) keeps `int unk_04[3]` at
   `+0x04..+0x0F`: `StartNewSector` writes/reads only `cell` (`+0x00`),
@@ -2168,7 +2169,7 @@ supplies that payment sum, so the field is now `m_crewSalary` and the local is
 matches `g_player->m_gold` (STATUS/TOWN `t_gold`/`s_gold*` strings confirm
 the currency is gold).
 
-## MAP_PLAYER::GetGoods functional identity and naming recheck (2026-12-22)
+## PLAYER::GetGoods functional identity and naming recheck (2026-12-22)
 
 REA IDA/Ghidra at `0x1000BA20` (`0x1000BA20..0x1000BA80`, 97 bytes) confirms
 the complete body: if `m_goodsNames` (`+0xA58`) is non-null, walk the 128
@@ -2182,12 +2183,12 @@ address test. Making `m_goodsNames` a byte pointer and using the direct
 `m_goodsNames + offset` expression in both places (the same fix as
 `CORE_PLAYER::GetGoods`) lets C2 CSE the address into EAX and preserve the
 `test`, and the row is now 100.00%. Naming recheck: the canonical decorated
-symbol `?GetGoods@MAP_PLAYER@@QAEHPBD@Z` confirms `int __thiscall
-MAP_PLAYER::GetGoods(const char *)`; no reference DLL/trace string mentions
+symbol `?GetGoods@PLAYER@@QAEHPBD@Z` confirms `int __thiscall
+PLAYER::GetGoods(const char *)`; no reference DLL/trace string mentions
 `GetGoods`, so the semantic parameter name `name` and exact signature are
 kept.
 
-## MAP_PATH::GetText functional identity and naming recheck (2026-12-22)
+## LOCALIZED_PATH::GetText functional identity and naming recheck (2026-12-22)
 
 REA IDA/Ghidra at `0x1000EB20` (`0x1000EB20..0x1000EBA5`, 133 bytes) confirms
 the complete body: if `text` is non-null, call `ResolveTemplate(text)`, copy
@@ -2198,11 +2199,11 @@ terminating `text[writePos]`. Moving the post-write increment into each branch
 and declaring `writePos` before `readPos` reproduces the reference's two branch
 increments and initial register/instruction schedule; the row is now 100.00%
 and `datacmp` remains 0 issues. Naming recheck: the canonical decorated symbol
-`?GetText@MAP_PATH@@QAEXPAD@Z` confirms `void __thiscall MAP_PATH::GetText(char *)`;
+`?GetText@LOCALIZED_PATH@@QAEXPAD@Z` confirms `void __thiscall LOCALIZED_PATH::GetText(char *)`;
 no reference DLL/trace string mentions this method (`GetTextExtentPoint32A` is
 the unrelated GDI import), so the semantic parameter name `text` is kept.
 
-## MAP_UI_MANAGER::UiMouseMove functional identity and naming recheck (2026-12-22)
+## UI_MANAGER::UiMouseMove functional identity and naming recheck (2026-12-22)
 
 REA IDA/Ghidra at `0x100116A0` (`0x100116A0..0x1001176A`, 202 bytes) confirms
 the complete body: return 1 when `count <= 0`; call `MapGetCursor(&point)`; scan
@@ -2219,8 +2220,8 @@ Writing the scan as a bounded `for (;;)` with the `target >= count` check and
 `active`/`pressed`, reproduces the reference CFG, register assignment and
 instruction sequence without `goto`; the row is now 100.00% and `datacmp`
 remains 0 issues (682 variables). Naming recheck: the canonical decorated
-symbol `?UiMouseMove@MAP_UI_MANAGER@@QAEHH@Z` confirms `int __thiscall
-MAP_UI_MANAGER::UiMouseMove(int)`; no reference DLL/trace string mentions
+symbol `?UiMouseMove@UI_MANAGER@@QAEHH@Z` confirms `int __thiscall
+UI_MANAGER::UiMouseMove(int)`; no reference DLL/trace string mentions
 `UiMouseMove`, and the parameter `delta` matches the caller's mouse-move delta
 passed to `Execute`, so the semantic name is kept.
 
@@ -2228,7 +2229,7 @@ passed to `Execute`, so the semantic name is kept.
 
 REA/reccmp at `0x100037E0` (`0x100037E0..0x10003950`) confirms the complete body
 matches instruction-for-instruction (100.00%, empty diff): construct
-`MAP_PATH`, read the anchor count, loop `anchorReadIndex < m_anchorCount` formatting the key,
+`LOCALIZED_PATH`, read the anchor count, loop `anchorReadIndex < m_anchorCount` formatting the key,
 reading the anchor value, parsing the island and splitting the quoted position,
 then delete the path; the catch blocks log `g_logLoadAnchors` and rethrow. The
 reference catch handlers call `g_log->AppendTrace` directly with no null test
@@ -2243,7 +2244,7 @@ recheck: the reference string `g_logLoadAnchors` is
 `?LoadAnchors@CMainMap@@QAEXXZ` confirms `void __thiscall
 CMainMap::LoadAnchors(void)`; no parameter list or name change is needed.
 
-## MAP_PATH::GetRectKey functional identity and naming recheck (2026-12-22)
+## LOCALIZED_PATH::GetRectKey functional identity and naming recheck (2026-12-22)
 
 REA IDA at `0x1000EBE0` (`0x1000EBE0..0x1000ED4C`, 367 bytes) confirms the
 complete body: the inlined `GetKey(app, key)` loads `m_value` (`+0x100`) via
@@ -2258,12 +2259,12 @@ auto-inline size threshold when out of line), and the `g_empty2` marker at
 (exact 367-byte body match) and `GetKey(char const *, char const *)` /
 `GetPointKey` also reach 100.00%. `datacmp` remains 0 issues (683 variables).
 Naming recheck: the canonical decorated symbol
-`?GetRectKey@MAP_PATH@@QAEXPBD0PAHMM@Z` confirms `void __thiscall
-MAP_PATH::GetRectKey(const char *, const char *, int *, float, float)`; no
+`?GetRectKey@LOCALIZED_PATH@@QAEXPBD0PAHMM@Z` confirms `void __thiscall
+LOCALIZED_PATH::GetRectKey(const char *, const char *, int *, float, float)`; no
 reference string mentions `GetRectKey` or `ExpandLanguage`, so the semantic
 parameter names are kept.
 
-## MAP_PATH::GetKey(char const *, char const *, char *) functional identity and naming recheck (2026-12-22)
+## LOCALIZED_PATH::GetKey(char const *, char const *, char *) functional identity and naming recheck (2026-12-22)
 
 REA IDA at `0x1000E8F0` (`0x1000E8F0..0x1000E9F4`, 260 bytes) confirms the
 complete body: `GetPrivateProfileStringA(app, key, byte_10055A44, out, 0x400,
@@ -2276,8 +2277,8 @@ that address, so reccmp reported `<OFFSET1>`. Adding `GLOBAL: MAP 0x10055A44`
 for `g_empty1` (the 4-byte zero buffer immediately before `g_empty2` at
 `0x10055A48`) resolves the operand and the row is now 100.00%; `datacmp` remains
 0 issues (684 variables). Naming recheck: the canonical decorated symbol
-`?GetKey@MAP_PATH@@QAEXPBD0PAD@Z` confirms `void __thiscall
-MAP_PATH::GetKey(const char *, const char *, char *)`; no reference string
+`?GetKey@LOCALIZED_PATH@@QAEXPBD0PAD@Z` confirms `void __thiscall
+LOCALIZED_PATH::GetKey(const char *, const char *, char *)`; no reference string
 mentions `GetKey`, so the parameter names are kept.
 
 ## MAP::Realize functional identity and naming recheck (2026-12-23)
@@ -2300,7 +2301,7 @@ canonical decorated symbol `?Realize@MAP@@UAEJKJ@Z` confirms
 method under another name, so the semantic name and placeholder parameters are
 kept (matching plan decision 12 for Entity slot 4).
 
-## MAP_UI_MANAGER::UiRemove functional identity and naming recheck (2026-12-23)
+## UI_MANAGER::UiRemove functional identity and naming recheck (2026-12-23)
 
 REA IDA at `0x10011540` (`0x10011540..0x100115B6`, 118 bytes) confirms the
 complete body: if `widget` is non-null and `widget->Stop()` returns non-zero,
@@ -2317,8 +2318,8 @@ final loop used a fresh `i` plus an explicit `return 0`, which emitted an extra
 `widgets[i]` lets VC6 reuse `result` in EAX (`dec eax; jnz`) and return it
 without the trailing zeroing. The row is now 100.00%, `datacmp` remains 0
 issues (694 variables) and the method left the queue. Naming recheck: the
-canonical decorated symbol `?UiRemove@MAP_UI_MANAGER@@QAEHPAX@Z` confirms
-`int __thiscall MAP_UI_MANAGER::UiRemove(void *)`; no reference string mentions
+canonical decorated symbol `?UiRemove@UI_MANAGER@@QAEHPAX@Z` confirms
+`int __thiscall UI_MANAGER::UiRemove(void *)`; no reference string mentions
 `UiRemove` or `windowPtr`, so the semantic parameter name is kept.
 
 ## CMainMap::GetShipType(BOOL, long) functional identity and naming recheck (2026-12-23)
@@ -2398,7 +2399,7 @@ and the method left the queue.
 ## CMainMap::Init functional identity and naming recheck (2026-12-23)
 
 REA IDA at `0x10001D30` (`0x10001D30..0x10002A0E`, 3278 bytes) confirms the
-complete body: construct `MAP_2D`, load the background/key/layout/cursor/
+complete body: construct `UI_2D`, load the background/key/layout/cursor/
 anchor/close/open/mask/ship/message images and surfaces, parse map rect/pos/
 cell-size, create the map/edit/scroll/button controls, resolve labels, scale
 and offset the message rect, clear and load `m_cells` from `map.dat`, apply
@@ -2446,7 +2447,7 @@ state after recheck: Accuracy 82.30%, Progress 81.47%, Implemented 197/199;
 ## CMainMap::LoadMessages functional identity and naming recheck (2026-12-23)
 
 REA IDA at `0x10002F90` (`0x10002F90..0x10003235`, 677 bytes) confirms the
-complete body: zero `m_messages`, allocate and construct the `MAP_PATH` for
+complete body: zero `m_messages`, allocate and construct the `LOCALIZED_PATH` for
 `RESOURCE\INI\mapparam.ini`, read `Common/first_start` and
 `Messages/nummessages`, then for each message format `message%d`, read
 `Messages/<key>` into the output buffer, parse the number, take the text after
@@ -2576,7 +2577,7 @@ rebuild: `.text 0x1920a bytes on both sides`; reccmp `--nolib` Accuracy 86.15%,
 Progress 84.85%; `datacmp` 703 variables, 0 issues; `verexp` empty; annotations
 lint clean.
 
-## MAP_UI_MANAGER::UiDispatch functional identity and naming recheck (2026-12-23)
+## UI_MANAGER::UiDispatch functional identity and naming recheck (2026-12-23)
 
 REA IDA/Ghidra at `0x10011820` (`0x10011820..0x10011A49`, 554 bytes) confirms
 the complete body: reject `count <= 0` with 1; clear `pressed` on
@@ -2601,14 +2602,14 @@ while VC6 schedules `mov edi, esi` before `jle` in this build. The two
 instructions are independent (`p = widgets` and `index >= count`), so behavior
 is identical; the row reaches 99.51% (204/205 instructions matched) and remains
 in the queue as a scheduler residue. Naming recheck: the canonical decorated
-symbol `?UiDispatch@MAP_UI_MANAGER@@QAEHHHH@Z` confirms
-`int __thiscall MAP_UI_MANAGER::UiDispatch(int, int, int)`; no reference string
+symbol `?UiDispatch@UI_MANAGER@@QAEHHHH@Z` confirms
+`int __thiscall UI_MANAGER::UiDispatch(int, int, int)`; no reference string
 mentions `UiDispatch` or its parameter/local names, so semantic names are kept.
 Measured after a full rebuild: `.text 0x191fa bytes on both sides`; reccmp
 `--nolib` Accuracy 86.41%, Progress 85.54%, Implemented 197/199; `datacmp`
 703 variables, 0 issues.
 
-## MAP_UI_MANAGER::UiDispatch compiler tie-break recheck (2026-12-24)
+## UI_MANAGER::UiDispatch compiler tie-break recheck (2026-12-24)
 
 Rechecked the remaining 99.51% row against the VC6 optimizer references
 (`MSVC6-decomp/c2/regalloc/score_live_ranges.c`,
@@ -2768,7 +2769,7 @@ change emitted instructions while cascading register allocation across the
 function, so the clean source is retained. The row remains below 100% and is
 marked `done` in the method queue.
 
-## MAP_PATH::ResolveApp functional identity and exact match (2026-12-27)
+## LOCALIZED_PATH::ResolveApp functional identity and exact match (2026-12-27)
 
 REA IDA disassembly `0x1000E680` (624 bytes) and the reconstructed source are
 functionally identical: clear `destination`, find the first `@` marker with
@@ -2787,7 +2788,7 @@ The row is now **100.00% matching** with an empty diff and the full 221
 instruction reference body. The previous 83.60% residue was the VC6 `/Og`
 live-range allocation tie between `this` and `next` (`this` spilled, `next` in
 `ebx`, and copy propagation of the tail `segment` use to `next`). Using the
-reference `TWN_PATH::ResolveApp` expansion-loop shape fixes both: the
+reference `LOCALIZED_PATH::ResolveApp` expansion-loop shape fixes both: the
 `for (unsigned int in = 0; in < strlen(returned) + 1; ++in)` loop writes
 `expanded[out] = 0` in each branch and contains the no-op invariant
 `next = segment;` at loop entry; C2 eliminates the invariant store while
@@ -2795,9 +2796,9 @@ anchoring the post-loop tail comparison to `segment`. C2 then keeps `this` in
 `ebx`, spills `next` and `segment` to the two scalar slots, and emits the
 reference prologue, loop branches, shared epilogue and instruction stream
 exactly. Naming recheck: no reference MAP DLL string mentions `ResolveApp`,
-`MAP_PATH`, `SplitTemplateToken`, `segment`, `next` or the local buffer names;
-the canonical decorated symbol `?ResolveApp@MAP_PATH@@QAEXPBDPAD@Z` confirms
-`void __thiscall MAP_PATH::ResolveApp(const char *, char *)`, so the semantic
+`LOCALIZED_PATH`, `SplitTemplateToken`, `segment`, `next` or the local buffer names;
+the canonical decorated symbol `?ResolveApp@LOCALIZED_PATH@@QAEXPBDPAD@Z` confirms
+`void __thiscall LOCALIZED_PATH::ResolveApp(const char *, char *)`, so the semantic
 names are retained.
 
 Measured after a full rebuild: accepted/analysis `.text` parity `0x1912a
@@ -2858,7 +2859,7 @@ of the one-byte jump displacement), overall Accuracy **90.53%**, Progress
 0 issues; `verexp` empty; vtables 9/9 100%; annotations lint clean. The row
 remains below 100% and is marked `done` in the method queue.
 
-## MAP_2D::AttachEditBoxButtons functional identity and exact match (2026-12-25)
+## UI_2D::AttachEditBoxButtons functional identity and exact match (2026-12-25)
 
 REA IDA disassembly `0x1000f190` (377 bytes) confirms the complete body: null
 `edit` guard, `m_widgets[0..m_widgetCount]` scan, two `CButton` creations with
@@ -2866,18 +2867,18 @@ id 0/`upRect` then 1/`downRect`, `flags | 0x10`, `Setup` with the empty
 callback and `edit` as user data, failure cleanup (`~CControl` + `operator
 delete` then null result), widget registration with `m_type = 0`, `edit`
 scroll pointer stores at `+0x19C`/`+0x1A0`, and unconditional virtual
-`SetWidth(60)` calls. Mirroring the `Menu2D`/`Ransack2D` null-first source
+`SetWidth(60)` calls. Mirroring the `UI_2D`/`Ransack2D` null-first source
 shape (`if (!createdUp) { up = 0; } else { ... }` with distinct result
 pointers) reproduces the reference `esi`=`this`, `edi`=created button and
 `ecx`=result roles, the three tail-duplicated `store + SetWidth` paths and
 the shared first-button tail. The callback was changed from a translation-unit
 `static` two-argument helper to a non-static `__fastcall` one-argument stub
 like the sibling modules so `/Gy`/`/OPT:ICF` folds it with
-`MAP_PATH::~MAP_PATH` at the reference target address.
+`LOCALIZED_PATH::~LOCALIZED_PATH` at the reference target address.
 
 Naming recheck: the decorated symbol
-`?AttachEditBoxButtons@MAP_2D@@QAEXPAVCScrollBar@@PAUtagRECT@@1HH@Z` confirms
-`void __thiscall MAP_2D::AttachEditBoxButtons(CScrollBar *, RECT *, RECT *, int,
+`?AttachEditBoxButtons@UI_2D@@QAEXPAVCScrollBar@@PAUtagRECT@@1HH@Z` confirms
+`void __thiscall UI_2D::AttachEditBoxButtons(CScrollBar *, RECT *, RECT *, int,
 int)`. No reference MAP DLL string contains `AttachEditBoxButtons`,
 `MapScrollNullCallback`, `upRect` or `downRect`; semantic names are retained.
 
@@ -2995,7 +2996,7 @@ semantic names are kept. Measured after a full rebuild:
 **94.89%**, Progress **92.98%**, Implemented **97.99% (195 / 199)**; `datacmp`
 738 variables, 0 issues; analysis parity clean; annotations lint clean.
 
-## `MAP_FONT::BlendSurfaces` exact match (2026-12-25)
+## `FONT::BlendSurfaces` exact match (2026-12-25)
 
 - Functional identity checked against REA IDA/Ghidra disassembly `0x1000f870`
   (659 bytes): `LockSprite` source/destination, `GetSpriteRect` byte pitches,
@@ -3017,7 +3018,7 @@ semantic names are kept. Measured after a full rebuild:
   `g_blendRow`, `g_blendAverage`) at `0x10055A4C`..`0x10055A8C` in
   `reccmp/annotations/MAP.cpp`, resolving the previously unresolved `<OFFSET>`
   operands in this row.
-- `MAP_FONT::BlendSurfaces` is now **100.00%** and drops out of the method
+- `FONT::BlendSurfaces` is now **100.00%** and drops out of the method
   queue; re-measured after a full MAP rebuild: `.text 0x191fa bytes on both
   sides`; reccmp `--nolib` Accuracy **95.55%**, Progress **93.63%**,
   Implemented **97.99% (195 / 199)**; `datacmp` 749 variables / 0 issues;
@@ -3025,7 +3026,7 @@ semantic names are kept. Measured after a full rebuild:
   the same 7 pre-existing folded empty-stub naming mismatches as the HEAD
   baseline (verified unchanged with the previous `4_font.cpp` source); this row
   touches no vtable.
-- Naming recheck: decorated symbol `?BlendSurfaces@MAP_FONT@@QAEXHH@Z`
+- Naming recheck: decorated symbol `?BlendSurfaces@FONT@@QAEXHH@Z`
   confirms the two `int` surface parameters; no reference MAP DLL string
   mentions the method or its local names, so the semantic names are retained.
 
@@ -3045,7 +3046,7 @@ and string references were missing, and it used untransposed loop bounds.
 The reference loop actually iterates `scanLine < rect.right` and
 `srcColumn < rect.bottom` while indexing the source with `rect.right` as its row
 stride; this original defect is preserved verbatim (see
-`docs/original-engine-bugs.md` entry 21). Moving all try-scope declarations to
+`docs/original-engine-bugs.md` #21). Moving all try-scope declarations to
 the top of the `try` block, naming them with semantic `/Od` name-hash bucket
 order (`readPos`, `lineOffset`, `topY`, `dstPixels`, `imagePixels`, `destWidth`,
 `inputWidth`, `scanLine`, `mapX`, `srcColumn`, `destXPos`, `colorPtr` before
@@ -3154,7 +3155,7 @@ Both catch handlers log through `g_log` unconditionally (`int` also logs
 the exception value) and rethrow. The outer loop iterates `rect.right` and the
 inner loop `rect.bottom` while the source stride advances by `rect.right`, the
 same transposed-bounds original defect as `ShowCell` (preserved verbatim per
-`docs/original-engine-bugs.md` entry 21).
+`docs/original-engine-bugs.md` #21).
 
 The previous 30.38% source had no `try`/`catch` so the SEH prologue, catch
 funclets and trace-string references were missing, and it used untransposed
@@ -3177,7 +3178,7 @@ Measured after a full MAP rebuild: `.text 0x192ca bytes on both sides`; reccmp
 Implemented **99.50% (198 / 199)**; `datacmp` 749 variables / 0 issues;
 `verexp` empty; analysis parity clean; annotations lint clean.
 
-## MAP_2D::~MAP_2D functional identity and exact match (2026-12-26)
+## UI_2D::~UI_2D functional identity and exact match (2026-12-26)
 
 REA IDA disassembly `0x1000EF30` (`0x1000EF30..0x1000EF88`, 89 bytes) confirms
 the complete body: iterate `i = 0 .. m_widgetCount - 1`, and for each non-null
@@ -3187,21 +3188,21 @@ the complete body: iterate `i = 0 .. m_widgetCount - 1`, and for each non-null
 reference inlines `CControl::~CControl` down to the vptr reset plus delete.
 Our previous source compiled the destructor body in `3_2d.cpp`, where the
 out-of-line `CControl::~CControl` definition in `1_control.cpp` was invisible,
-so VC6 emitted a `call CControl::~CControl`; moving `MAP_2D::~MAP_2D` into
+so VC6 emitted a `call CControl::~CControl`; moving `UI_2D::~UI_2D` into
 `1_control.cpp` beside the destructor definition restores the exact inlined
 instruction stream, register assignment (`esi=this`, `ebx=i`, `edi=&widgets`)
 and member reload in the loop condition. The row is now **100.00%** with an
 empty diff and left the queue.
 
 Naming recheck: the canonical symbol `??1MAP_2D@@QAE@XZ` confirms
-`MAP_2D::~MAP_2D()`, and no reference MAP string names its locals or fields, so
+`UI_2D::~UI_2D()`, and no reference MAP string names its locals or fields, so
 the semantic names are kept.
 
 Measured after a full MAP rebuild: `.text 0x1929a bytes on both sides`; reccmp
 `--nolib` row **100.00%**; Accuracy **98.75%**, Progress **97.27%**,
 Implemented **98.49% (196 / 199)**; analysis parity clean.
 
-## MAP_UI_MANAGER::UiDispatch exact match (2026-12-26)
+## UI_MANAGER::UiDispatch exact match (2026-12-26)
 
 REA IDA disassembly `0x10011820` (`0x10011820..0x10011A49`, 554 bytes, 205
 instructions) confirms the reconstruction is functionally identical: reject
@@ -3228,8 +3229,8 @@ by mirroring the verified TOWN/RANSACK `UiDispatch` source shape:
   shared `return 1`, matching the reference `ecx` temporary store order.
 
 Naming recheck: the canonical decorated symbol
-`?UiDispatch@MAP_UI_MANAGER@@QAEHHHH@Z` confirms
-`int __thiscall MAP_UI_MANAGER::UiDispatch(int, int, int)`; no reference MAP
+`?UiDispatch@UI_MANAGER@@QAEHHHH@Z` confirms
+`int __thiscall UI_MANAGER::UiDispatch(int, int, int)`; no reference MAP
 string mentions `UiDispatch`, `event`, `wParam`, `lParam` or `hit`, so the
 canonical method name and semantic local names are retained.
 
@@ -3268,15 +3269,15 @@ against the pre-pass baseline.
 `int TimeSet(float)` / `void TimeUpdate(int)` methods, implemented in
 `MAP/9_mapentity.cpp` using `PlayerDateParts` for the six contiguous date
 fields. MAP annotations use `?TimeSet@GAME_DATE@@QAEHM@Z` and
-`?TimeUpdate@GAME_DATE@@QAEXH@Z`. MAP current report: 199/199 implemented,
-Accuracy/Progress 99.89%, `TimeSet`/`TimeUpdate` 100%, `datacmp` 749
+`?TimeUpdate@GAME_DATE@@QAEXH@Z`. MAP current report: 198/198 implemented,
+Accuracy/Progress 99.893185%, `TimeSet`/`TimeUpdate` 100%, `datacmp` 197
 variables / 0 issues.
 
 ## Current string-global state
 
 - The 48 log/name strings at `0x1001b14c..0x1001bad8` are restored as
   `const char[]` `GLOBAL` arrays (reference `.rdata` placement; matching
-  reference bytes). `datacmp` 193 variables / 0 issues; rows and `.text 0x1912a` parity
+  reference bytes). `datacmp` 197 variables / 0 issues; rows and `.text 0x1912a` parity
   unchanged.
 
 ## Batch F UI cleanup (2026-12-30)
@@ -3338,4 +3339,4 @@ Reccmp --nolib: Accuracy **99.89%**, Progress **99.89%**, Implemented **199/199*
 - New constants (`MAP.h`, all decimal UPPER_SNAKE): `MAP_REPUTATION_FLOOR 35`, `MAP_REPUTATION_MUTINY_THRESHOLD 30`, `MAP_MESSAGE_HEAD_DWORD_COUNT 4`; `MAP_PATTERN_FIXED_MAX 20`, `MAP_PATTERN_RANDOM_BASE 21`, `MAP_PATTERN_FLEET_BASE 16`, `MAP_PATTERN_FLEET_VARIANT_COUNT 3`.
 - Codegen checks: `MESSAGE_PAYLOAD_CURSOR` methods in `CMainMap::ProcessMessage(LPBYTE)` regressed the row 1.0 -> 0.826347 (frame 0x40 vs 0x30 and extra temporary slots); direct `payload.word.secondWord` assignment in `MAP::ProcessMessage(LPBYTE)` regressed 1.0 -> 0.732824 (prologue/register changes). The final clean typed `dword *cursor`/`sizeof(dword)` forms reproduce the reference bodies exactly, and all MAP rows remain equal to baseline (0 diffs).
 - Documented exceptions (20 candidates): reference callback parameter names `CButton *b`/`CEdit *e`/`char *Temp` in `MAP.h:229-232,234` declarations and `10_cmainmap5.cpp:337,430,469,515,562` definitions, proven by reference trace strings `0_data.cpp:51-56` (`g_logButtonCallback`/`g_logEditCallback`/`g_logEditMessagesCallback`/`g_logEditAnchorCallback`/`g_logEditIslandCallback`), `docs/ref-strings-functions.md`, and the naming rechecks above; AGENTS rule 6 real-names exception.
-- No new original-engine bug was identified by these style-only changes; no source comments added; MAP headers are not included by external modules, so only MAP was rebuilt. Verification: MAP accepted+analysis `pwsh 7` OK; `build_debug_vc6.py --target MAP --skip-build` parity `.text 0x1912a` bytes; `update_html.py --include-exact MAP` + `index.html`; 210 canonical JSON semantically equal to `baseline-style-audit` (0 row/matching/diff differences; only 3 MAP residue source snippets updated), non-MAP 208 JSON untouched; MAP 199/199, overall 4632/4632, 99.361729%; MAP `datacmp` 0 issues, `verexp` empty, `annotations_lint --strict` clean, pytest 177 passed, `git diff --check` clean, final scan `%TEMP%\opencode\style-audit-after-map.json`.
+- No new original-engine bug was identified by these style-only changes; no source comments added; MAP headers are not included by external modules, so only MAP was rebuilt. Verification: MAP accepted+analysis `pwsh 7` OK; `build_debug_vc6.py --target MAP --skip-build` parity `.text 0x1912a` bytes; `update_html.py --include-exact MAP` + `index.html`; 210 canonical JSON semantically equal to `baseline-style-audit` (0 row/matching/diff differences; only 3 MAP residue source snippets updated), non-MAP 208 JSON untouched; MAP and overall figures in that style-audit snapshot were 199/199 and 4632/4632 at 99.361729% (the current canonical reports read MAP 198/198 at 99.893185%, after the entry-point LIBRARY marker; see the current values above); MAP `datacmp` 0 issues, `verexp` empty, `annotations_lint --strict` clean, pytest 177 passed, `git diff --check` clean, final scan `%TEMP%\opencode\style-audit-after-map.json`.

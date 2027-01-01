@@ -15,9 +15,9 @@ call, branch, field offset, string and store present. The CRT startup
 |---|---|
 | `reccmp --nolib` | Accuracy **99.55%**, Progress **99.55%**, Implemented **41 / 41** (`function_count` 41) |
 | exact rows | **39 / 41** function rows at 100%; 5 / 5 vtables 100%; 2 open rows listed below |
-| `reccmp-datacmp --all --verbose` | **7 variables, 0 issues**, all MATCH: `g_fantoms_005` (`0.05f`), `g_fantoms_9` (`9.0f`), `g_fantoms_12` (`12.0f`), `g_fantoms_1p5` (`1.5f`), `g_zero` (`"0"`), `__adjust_fdiv`, `__pRawDllMain` |
+| `reccmp-datacmp --all --verbose` | **7 variables, 0 issues**, all MATCH: `g_defaultFieldValue`, `__adjust_fdiv`, `__pRawDllMain`, `g_lightGoodsWeightFactor`, `g_maxTraitValue`, `g_baseTraitValue`, `g_traitClassFactor`; 200 `STRING` markers cover the module literals |
 | `reccmp-verexp` | empty (exit 0) |
-| `reccmp-vtable` | **5 tables, 100%**: `Entity`, `FANTOMS`, `IDF`, `FantomTime`, `FantomShip` |
+| `reccmp-vtable` | **5 tables, 100%**: `Entity`, `FANTOMS`, `IDF`, `GAME_DATE`, `PLAYER` |
 | `build_debug_vc6.py` | `.text 0xabb0 bytes on both sides` (accepted vs analysis) |
 | `.text` | ref **0xabcc**, accepted **0xabb0** (-0x1c); module code range ref `0x10001000..0x10005070`; ProcessMessage PDB extent 0x1a67 vs ref IDA 0x1a6b (-4 bytes, see residues) |
 | `.rdata` | ref **0xa30**, accepted **0xa30** (exact size), analysis **0xa50** (debug directory +0x20) |
@@ -35,21 +35,21 @@ call, branch, field offset, string and store present. The CRT startup
 unknown** (`0x100014e3`, Ghidra-only interior procedure inside
 `0x100014D0` `FANTOMS::CalcWeight`, not a separate function). The 44 module
 bodies include the three CRT functions classified as module by inventory
-(`_srand`, `__fsopen`, `_fopen`); all 42 real module functions are
+(`_srand`, `__fsopen`, `_fopen`); the 41 catalogued module functions are
 implemented across five translation units matching the reference Rich
 module-object count `0x0b/8447 x5`:
 
 - Shared `IDF` reader definition lives in `COMMON_H/idf_reader.h` (shared
   with `MAP`); `b_idf.cpp` keeps the FANTOMS-specific implementation.
 - `FANTOMS.h` - complete `FANTOMS`, `FantomsData` (contains `IDF m_idf` at
-  offset 0, no `FantomsData` vtable), `IDF`, `FantomShip`, `FantomTime`
-  and record layouts.
+  offset 0, no `FantomsData` vtable), `IDF` and record layouts; the ship and
+  calendar records are the shared `PLAYER` and `GAME_DATE` types.
 - `a_fantoms.cpp` - `FANTOMS` methods (`Init`, `Realize`, `ProcessMessage`,
   `LoadShipNames`, `GetShipName`, `LoadGoods`, `CalcWeight`, inline
   `AddCargo`, destructor).
 - `b_idf.cpp` - `IDF` implementation, dead month pointer table/strings,
   `FormatFantomsDate`, float constant definitions.
-- `c_ship.cpp` - `FantomTime`, `FantomShip`, `FantomsData` ctor/dtor and
+- `c_ship.cpp` - `GAME_DATE`/`PLAYER` ctor/dtor, `FantomsData` ctor/dtor and
   goods/special/name methods.
 - `d_data.cpp` - `SetString`, `CheckShips`, `CheckCannons`, `CheckNations`,
   `CheckOfficers` and dead data helpers.
@@ -66,16 +66,17 @@ their literals remain in source order, preserving the byte-identical
 module data block).
 
 Folded/ICF catalogue names use our PDB survivors: `??_E...` for
-`FANTOMS`/`FantomTime`/`FantomShip` deleting destructors and `??_G...`
+`FANTOMS`/`GAME_DATE`/`PLAYER` deleting destructors and `??_G...`
 for `Entity`/`IDF`; ref `0x10001000` uses `?CreateState@Entity@@UAEKKK@Z`;
 `GetShipName` uses `?GetShipName@FANTOMS@@QAEKHPAD@Z` (dword return);
 `__chkstk` is catalogued for `__alloca_probe`; all called CRT functions
-are `LIBRARY` markers. `g_zero` at `0x1000d680` is catalogued as a GLOBAL
-with our PDB survivor name (and `__adjust_fdiv` / `__pRawDllMain` data are
-GLOBAL markers), plus `LIBRARY` markers for `__CRT_INIT@12`,
-`__DllMainCRTStartup@12` (`0x10005422`) and `_DllMain@12`, which fixes the
-CRT symbolisation on the original side and excludes the startup row from
-`--nolib`.
+are `LIBRARY` markers. `g_defaultFieldValue` at `0x1000d680`,
+`__adjust_fdiv` at `0x1000e408`, `__pRawDllMain` at `0x1000f9b4` and the
+four `.rdata` trait factors (`g_lightGoodsWeightFactor`, `g_maxTraitValue`,
+`g_baseTraitValue`, `g_traitClassFactor`) are the seven `GLOBAL` markers;
+`LIBRARY` markers for `__CRT_INIT@12`, `__DllMainCRTStartup@12`
+(`0x10005422`) and `_DllMain@12` fix the CRT symbolisation on the original
+side and exclude the startup row from `--nolib`.
 
 ## Second-pass changes (29cd888 -> this commit)
 
@@ -189,7 +190,7 @@ CRT symbolisation on the original side and excludes the startup row from
   `// LIBRARY: FANTOMS 0x10005422 SYMBOL` / `__DllMainCRTStartup@12`, so
   `--nolib` excludes it and `function_count` is 41. `datacmp` remains
   **7 variables / 0 issues**.
-- Verification of this pass: reccmp **99.41 / 99.41**, 42/42; `datacmp`
+- Verification at that pass (before the `0x10005422` LIBRARY marker): reccmp **99.41 / 99.41**, 42/42; `datacmp`
   **7 variables / 0 issues**; `verexp` empty; all 5 vtables **100%**;
   `build_debug_vc6.py` `.text 0xaba0` on both sides; blindspots
   `gap-unexplained: 2 (0 with non-padding bytes)`, 0 strong structure-only
@@ -363,12 +364,12 @@ tables / 100%**; `.text 0xabb0` on both accepted and analysis sides.
 | 0x10001000 | `Entity::CreateState` | 100 | |
 | 0x10001010 | `Entity::Init` | 100 | |
 | 0x10001020 | `Entity::LoadState` | 100 | |
-| 0x10001030 | `Entity::f5` | 100 | |
+| 0x10001030 | `Entity::ProcessMessage` | 100 | |
 | 0x10001040 | `Entity::\`scalar deleting destructor'` | 100 | |
 | 0x10001060 | `CreateEntity` | 100 | memset 0xFF for event ships restores ref scheduling |
 | 0x100010f0 | `FANTOMS::Init` | 100 | |
 | 0x10001120 | `FANTOMS::\`scalar deleting destructor'` | 100 | |
-| 0x10001160 | `FANTOMS::Realize` | 100 | |
+| 0x10001160 | `FANTOMS::Execute` | 100 | |
 | 0x10001170 | `FANTOMS::LoadShipNames` | 100 | local trim pointer only; exact |
 | 0x100012f0 | `FANTOMS::GetShipName` | 89.66 | single-scan fallthrough `strcpy`; register-allocation/epilogue tie-breaks |
 | 0x100013e0 | `FANTOMS::LoadGoods` | 100 | |
@@ -382,25 +383,25 @@ tables / 100%**; `.text 0xabb0` on both accepted and analysis sides.
 | 0x10003210 | `IDF::LoadIndex` | 100 | |
 | 0x100032e0 | `IDF::LoadRecord` | 100 | |
 | 0x100034c0 | `IDF::FindField` | 100 | |
-| 0x10003530 | `FantomTime::FantomTime` | 100 | |
-| 0x100035c0 | `FantomTime::\`scalar deleting destructor'` | 100 | |
-| 0x100035e0 | `FantomShip::FantomShip` | 100 | |
-| 0x100036a0 | `FantomShip::\`scalar deleting destructor'` | 100 | |
-| 0x100036d0 | `FantomShip::SetTables` | 100 | |
-| 0x100036f0 | `FantomShip::SetName` | 100 | |
-| 0x10003750 | `FantomShip::AddGood` | 100 | direct table+offset pointer shape; exact |
-| 0x100037e0 | `FantomShip::RemoveGood` | 100 | direct table+offset pointer shape; exact |
-| 0x10003870 | `FantomShip::AddSpecial` | 100 | direct table+offset pointer shape; exact |
-| 0x100038f0 | `FantomsData::FantomsData` | 100 | |
-| 0x10003930 | `FantomsData::~FantomsData` | 100 | |
-| 0x10003940 | `FantomsData::CheckShips` | 100 | |
-| 0x100040a0 | `FantomsData::CheckCannons` | 100 | |
-| 0x10004400 | `FantomsData::CheckNations` | 100 | |
-| 0x10004580 | `FantomsData::CheckOfficers` | 100 | |
-| 0x10004900 | `FantomsData::CheckItems` | 100 | |
-| 0x10004a70 | `FantomsData::CheckSkills` | 100 | |
-| 0x10004cb0 | `FantomsData::CheckIslands` | 100 | |
-| 0x10004fe0 | `FantomsData::LoadAll` | 100 | |
+| 0x10003530 | `GAME_DATE::GAME_DATE` | 100 | |
+| 0x100035c0 | `GAME_DATE::\`scalar deleting destructor'` | 100 | |
+| 0x100035e0 | `PLAYER::PLAYER` | 100 | |
+| 0x100036a0 | `PLAYER::\`scalar deleting destructor'` | 100 | |
+| 0x100036d0 | `PLAYER::SetTables` | 100 | |
+| 0x100036f0 | `PLAYER::SetName` | 100 | |
+| 0x10003750 | `PLAYER::AddGood` | 100 | direct table+offset pointer shape; exact |
+| 0x100037e0 | `PLAYER::RemoveGood` | 100 | direct table+offset pointer shape; exact |
+| 0x10003870 | `PLAYER::AddSpecial` | 100 | direct table+offset pointer shape; exact |
+| 0x100038f0 | `WORLD_DATA::WORLD_DATA` | 100 | |
+| 0x10003930 | `WORLD_DATA::~WORLD_DATA` | 100 | |
+| 0x10003940 | `WORLD_DATA::CheckShips` | 100 | |
+| 0x100040a0 | `WORLD_DATA::CheckCannons` | 100 | |
+| 0x10004400 | `WORLD_DATA::CheckNations` | 100 | |
+| 0x10004580 | `WORLD_DATA::CheckOfficers` | 100 | |
+| 0x10004900 | `WORLD_DATA::CheckItems` | 100 | |
+| 0x10004a70 | `WORLD_DATA::CheckSkills` | 100 | |
+| 0x10004cb0 | `WORLD_DATA::CheckIslands` | 100 | |
+| 0x10004fe0 | `WORLD_DATA::LoadAll` | 100 | |
 | 0x10005422 | `__DllMainCRTStartup@12` (LIBRARY, excluded from `--nolib`) | 100 | moved `__adjust_fdiv` GLOBAL to real ref `0x1000e408`; unannotated static `___proc_attached` renders `<OFFSET1>` both sides |
 
 All non-exact rows keep the complete reference logic: every reference

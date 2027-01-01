@@ -1,13 +1,15 @@
 # WATER TRAIL - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-25). First pass complete: **45/45**
+Status: **IN PROGRESS** (2027-01-01). First pass complete: **45/45**
 inventory module bodies implemented and matched, plus the two
 IDA-misnamed scalar deleting destructors (`TRAIL_POINT` `0x100017a0` and
 `TRAIL_PARTICLE` `0x10001c40`) and the IDA-merged `WATER_TRAIL`
 constructor at `0x10003160` (split from `CreateEntity`) = **48/48**
 catalogued module `FUNCTION` rows (`Implemented == function_count`);
-`datacmp` **36 variables / 0 issues**; `verexp` empty; all **6 vtables
-100%**; PE structural audit clean in the module code range. Forty-five
+`datacmp` **31 variables / 0 issues**; `verexp` empty; all **6 vtables
+100%**; PE structural audit clean in the module code range. Original-engine
+bugs recorded: #6, #58, #120, #130, #131, #451, #452 (behavior preserved).
+Forty-five
 function rows are exact; three rows are open source-form/scheduling/
 register-allocation residues. No raw pointer arithmetic, dummy variables,
 artificial volatility, cast chains or `COMMON_H` edits were added. The only
@@ -29,8 +31,8 @@ cross-class calls stay out-of-line: `a_base.cpp` (base + data), `b_core.cpp`
 also inlined `TRAIL_POINT::Update`/the destructors into their cross-class
 callers and emptied several helper bodies; splitting the TUs restores every
 reference symbol. After the move the ICF survivor names changed:
-`0x10001050` is `??_EWATER_TRAIL_BASE@@UAEPAXI@Z` and `0x10001090` is
-`?ProcessMessage@Entity@@UAEKPAE@Z` in our PDB, and the catalogue
+`0x10001050` is `??_EGAME_ENTITY@@UAEPAXI@Z` and `0x10001090` is
+`?ProcessMessage@Entity@@UAEJPAE@Z` in our PDB, and the catalogue
 uses those folded names. `CreateEntity` splits the IDA-merged reference
 body at the out-of-line constructor entry `0x10003160` (`??0WATER_TRAIL@@QAE@XZ`);
 the constructor body and factory stub are exact. `#pragma inline_depth(0)`
@@ -42,20 +44,20 @@ which also preserves the folded `Entity::ProcessMessage` survivor name
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.90%**, Progress **98.90%**, Implemented **100.00% (48 / 48)** |
+| `reccmp --nolib` | Accuracy **98.898165%**, Progress **98.898165%**, Implemented **100.00% (48 / 48)** |
 | exact rows | **45 / 48** function rows at 100% + **6 / 6** vtables at 100% (51 / 54 JSON function+vtable rows); 3 open function rows listed below |
-| `reccmp-datacmp --all --verbose` | **36 variables, 0 issues** (all MATCH) |
+| `reccmp-datacmp --all --verbose` | **31 variables, 0 issues** (all MATCH; 31 `GLOBAL` variables and 5 `STRING` literals) |
 | `reccmp-verexp` | empty (exit 0) |
-| `reccmp-vtable` | **6 tables, 100%**: `WATER_TRAIL_BASE` `0x1000a0a0`, `Entity` `0x1000a0cc`, `WATER_TRAIL_CORE` `0x1000a0f0`, `TRAIL_POINT` `0x1000a10c`, `TRAIL_PARTICLE` `0x1000a168`, `WATER_TRAIL` `0x1000a180` |
+| `reccmp-vtable` | **6 tables, 100%**: `GAME_ENTITY` `0x1000a0a0`, `Entity` `0x1000a0cc`, `WATER_TRAIL_CORE` `0x1000a0f0`, `TRAIL_POINT` `0x1000a10c`, `TRAIL_PARTICLE` `0x1000a168`, `WATER_TRAIL` `0x1000a180` |
 | `.text` | ref **`0x8e12`**, accepted/analysis **`0x8dd2`** (-`0x40`); analysis parity `.text 0x8dd2 bytes on both sides` |
 | `.rdata` | ref **`0xaa3`**, accepted **`0xa93`**, analysis **`0xab3`** (debug-directory shift on analysis) |
 | `.data` | ref **`0x4d260`**, accepted/analysis **`0x4d460`** (+`0x200`; BSS/linker layout differs, data matches by name via `datacmp`) |
 | `.reloc` | ref **`0xd58`**, ours **`0xd4c`** |
 | toolchain | VS6 SP3 (`0x0b/8447` module objects x5) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **`COMPILER-MATCH`** (all 7 entries identical, 0 ref-only/ours-only) |
 | target row | `tools/recon/targets.json`: DLL `WaterTrail.dll`, `libs` `[]`, `/Ow /Ob2`; five translating units `a_base.cpp`, `b_core.cpp`, `c_points.cpp`, `d_helpers.cpp`, `e_entity.cpp` keep the reference 5 Rich module objects |
-| analysis parity | `.text 0x8de2 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target WaterTrail`) |
+| analysis parity | `.text 0x8dd2 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target WaterTrail`) |
 | structure audit | module code range `0x10001000..0x10003e10` = first module `FUNCTION` to first `LIBRARY` (`??3`): **1** span, `0x10002501` size 47, class **padding** (`gap immediately after a walked body`); **0** code/unclassified spans in the module range; `structure_only_strong` empty, one weak outside-IDA start `0x10009118` (CRT; 0 strong). All other 47 audit spans are above the module range (first at `0x10006f57`; `padding=803B/30s`, `data=62B/2s`, `code=2024B/4s`, `unclassified=720B/12s`). `blindspots`: 54 annotated at start, 0 interior only, 201 blind procedures (CRT/library), `gap-unexplained: 1 (0 with non-padding bytes)`, Ghidra 162 procedures / 160 same-start / 95 IDA-only / 0 Ghidra-only |
-| catalogue | `ref_inventory --check-catalogue`: **45 module bodies, all marked, no missing body**; annotation has **48 FUNCTION**, **7 LIBRARY**, **36 GLOBAL**, **6 VTABLE** markers; `annotations_lint.py` clean (exit 0). The 48 `FUNCTION` markers are 45 inventory module bodies + 2 scalar deleting destructors (`0x100017a0`, `0x10001c40`) + the split `WATER_TRAIL` constructor (`0x10003160`); `ref_inventory` lists those two destructors as library-class `??_Gfacet@locale@std@@UAEPAXI@Z_0/_1` (expected review entries) |
+| catalogue | `ref_inventory --check-catalogue`: **45 module bodies, all marked, no missing body**; annotation has **48 FUNCTION**, **7 LIBRARY**, **31 GLOBAL**, **5 STRING**, **6 VTABLE** markers; `annotations_lint.py` clean (exit 0). The 48 `FUNCTION` markers are 45 inventory module bodies + 2 scalar deleting destructors (`0x100017a0`, `0x10001c40`) + the split `WATER_TRAIL` constructor (`0x10003160`); `ref_inventory` lists those two destructors as library-class `??_Gfacet@locale@std@@UAEPAXI@Z_0/_1` (expected review entries) |
 
 The 48 `FUNCTION` markers are UTF-8 and not compiled. The 7 `LIBRARY`
 markers cover first library body `??3` at `0x10003e10`, `_rand`, `__ftol`,
@@ -73,18 +75,18 @@ deleting destructors + the split constructor.
 
 Module layout recovered from the reference:
 
-- `WATER_TRAIL_BASE : Entity`, size `0x158` (matrix, 6-float value array,
+- `GAME_ENTITY : Entity`, size `0x158` (matrix, 6-float value array,
   id/handle/flags fields); 10 virtual slots (base slots plus `SetValue`,
-  `Set6`), vtable `0x1000a0a0`.
+  `SetAllValues`), vtable `0x1000a0a0`.
 - `WATER_TRAIL_CORE`, size `0x411c` (`m_counts[64]`, `TRAIL_POINT
   m_points[128]` at `+0x104`, 256 `TRAIL_CORE_VERTEX` at `+0x2104`,
   threshold/timing fields), vtable `0x1000a0f0`.
 - `TRAIL_POINT`, size `0x40`, virtual vtable `0x1000a10c`; `TRAIL_PARTICLE`,
   size `0x50`, vtable `0x1000a168`.
-- `WATER_TRAIL : WATER_TRAIL_BASE`, size `0x4ccc` (`m_core` at `+0x164`,
+- `WATER_TRAIL : GAME_ENTITY`, size `0x4ccc` (`m_core` at `+0x164`,
   `TRAIL_PARTICLE m_particles[32]` at `+0x4280`, world/trail state at
   `+0x4c80..+0x4cc8`), vtable `0x1000a180`.
-- Module data in `a_base.cpp`: 36 globals (texture ids/names, coordinator
+- Module data in `a_base.cpp`: 31 `GLOBAL` variables + 5 `STRING` literals (texture ids/names, coordinator
   strings, line/clip buffers, candidate indices, 2048-entry triangle/index
   buffers, render descriptor, trail matrix and color pointer). Reference
   addresses are kept in the catalogue; BSS symbol order is linker-dependent
@@ -123,7 +125,7 @@ deleting destructors, `WATER_TRAIL::ProcessMessage` and all six vtables). Remain
   because no code follows it, and it preserves the reference ICF survivor
   name for the folded `Entity` stubs.
 - `reccmp-datacmp --target WaterTrail --all --verbose` reports
-  `WaterTrail.dll - Variables: 36. Issues: 0`; every variable MATCH
+  `WaterTrail.dll - Variables: 31. Issues: 0`; every variable MATCH
   (including BSS globals with identical uninitialised reference bytes).
 - `reccmp-verexp --target WaterTrail` emits no lines and exits 0.
 - `reccmp-vtable --target WaterTrail` reports `Vtables found: 6. 100% match.`
@@ -181,6 +183,6 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 - Cross-module checks: `WATER_TRAIL.h` included only by WaterTrail sources; `sea_entity.h`/`coordinator.h` untouched; only WaterTrail rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x8dd2` bytes on both sides.
-  - reccmp --nolib: 48/48 implemented, Accuracy/Progress 98.90% (equal baseline; pre-existing `WATER_TRAIL_CORE::Update` 79.49%, `BuildStrip` 80.36%, `WATER_TRAIL::UpdateTrail` 87.27% unchanged); canonical JSON matches baseline semantically: 0 row/matching/name/recomp differences; `BuildStrip` diff annotation symbol text now renders renamed `g_indices[0].index2` instead of `g_indices[0].i2` (same offset/instructions/matching; recorded in §8.30).
+  - reccmp --nolib: 48/48 implemented, Accuracy/Progress 98.898165% (equal baseline; pre-existing `WATER_TRAIL_CORE::Update` 79.49%, `BuildStrip` 80.36%, `WATER_TRAIL::UpdateTrail` 87.27% unchanged); canonical JSON matches baseline semantically: 0 row/matching/name/recomp differences; `BuildStrip` diff annotation symbol text now renders renamed `g_indices[0].index2` instead of `g_indices[0].i2` (same offset/instructions/matching; recorded in §8.30).
   - datacmp: 31 variables / 0 issues; verexp: empty; reccmp-vtable: 6/6 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: pre-existing three residues unchanged; field-rename PDB annotation noted above.

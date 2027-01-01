@@ -1,10 +1,11 @@
 # sky - procedural sky dome
 
-Status: **IN PROGRESS**. All 11 module bodies are implemented and matched,
-`datacmp` 0 variables / 0 issues, `verexp` empty, both vtables 100%, PE audit
-clean in the module range. One raw row remains below 100 (`SKY::Realize`
-92.70); `SKY::SKY`, `SKY::Execute` and `SKY::ProcessMessage` are closed at
-100.00%. The remaining row differs only in compiler codegen/layout tie-breaks
+Status: **IN PROGRESS** (2027-01-01). All 11 module bodies are implemented and
+matched (`Accuracy/Progress 99.336161%`), `datacmp` 0 variables / 0 issues,
+`verexp` empty, both vtables 100%, PE audit clean in the module range. One raw
+row remains below 100 (`SKY::Realize` 92.70); `SKY::SKY`, `SKY::Execute` and
+`SKY::ProcessMessage` are closed at 100.00%. Original-engine bugs recorded:
+#328, #329 (behavior preserved). The remaining row differs only in compiler codegen/layout tie-breaks
 and statement-for-statement functionality is complete. `SKY::ProcessMessage`
 was reconstructed with the original
 payload cursor walk, the packed-color byte extraction order, and the CVECTOR
@@ -22,7 +23,7 @@ scheduling, stack-slot-coloring ties, and base-register addressing.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.34%**, Progress **99.34%**, Implemented 11/11 |
+| `reccmp --nolib` | Accuracy **99.336161%**, Progress **99.336161%**, Implemented 11/11 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -47,10 +48,10 @@ The real module prefix is `0x10001000..0x10001b6f`, then `??2` at
 | 0x10001000 | `CreateEntity` (27 B): `new 0xD8`, tail-jumps to the ctor | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
 | 0x10001020 | `SKY::Init` (74 B) | `?Init@SKY@@UAEKPAX@Z` | 100 |
 | 0x10001070 | `SKY::SKY` (180 B) | `??0SKY@@QAE@XZ` | 100 |
-| 0x10001130 | `ret 0C`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001130 | `ret 0C`, returns 0 | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
 | 0x10001140 | shared scalar deleting destructor (writes Entity table, `??3`) | `??_GSKY@@UAEPAXI@Z` | 100 |
-| 0x10001160 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001170 | folded `ret 4`, returns 0 group | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` (survivor) | 100 |
+| 0x10001160 | `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001170 | folded `ret 4`, returns 0 group | `?ProcessMessage@Entity@@UAEJPAE@Z` (survivor) | 100 |
 | 0x10001180 | folded `ret 8`, returns 0 group | `?CreateState@Entity@@UAEKKK@Z` (survivor) | 100 |
 | 0x10001190 | `SKY::Realize` (2099 B) - dome grid draw | `?Realize@SKY@@UAEJKJ@Z` | 92.70 |
 | 0x100019d0 | `SKY::Execute` (75 B) - phase accumulator | `?Execute@SKY@@UAEKK@Z` | 100 |
@@ -62,10 +63,10 @@ folded body but is not the survivor the linker keeps here). Both vtables are
 9 slots:
 
 - **SKY** at `0x100080a8`: destructor, `SKY::Init`, `Entity::ProcessMessage`
-  stub, `SKY::Execute`, `SKY::Realize`, `Entity::f5`, `SKY::ProcessMessage`,
-  folded `ret 4`, folded `ret 8`.
+  stub, `SKY::Execute`, `SKY::Realize`, `Entity::ProcessMessage` (3-arg
+  folded stub), `SKY::ProcessMessage`, folded `ret 4`, folded `ret 8`.
 - **Entity** at `0x100080cc`: destructor, `Entity::Init`, folded `ret 4` x3,
-  folded `ret 8` x2, `Entity::f5`.
+  folded `ret 8` x2, and the folded Entity stubs.
 
 IDA's `vtables.json` reports one 16-slot table at `0x100080b0` (starting at
 slot 2 of SKY); the two real 9-slot tables are annotated at `0x100080a8` and
@@ -221,7 +222,7 @@ real starts.
 
 - Retained exceptions (documented in 8.43):
   - `sky.h:16` `SKY_FACE::u` conventional D3D texture coordinate (8.1/8.3/8.43).
-- Original-engine bug references: none new; GOG patches: none.
+- Original-engine bug references: existing #328/#329 preserved; no new original-engine bug identified by this style-only batch. GOG patches: none.
 - Cross-module checks: `sky.h` unchanged; external includes `CinemaSun/CINEMASUN.cpp` and `SUN/SUN.cpp` untouched, so only sky rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x6b62` bytes on both sides.

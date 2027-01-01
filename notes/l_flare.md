@@ -42,19 +42,19 @@ prefix `0x10001000..0x10001c4e`; `0x10001c50` is `??3` (operator delete).
 
 | ref address | body | catalogue symbol | row |
 |---|---|---|---|
-| 0x10001000 | `L_FLARE_BASE::L_FLARE_BASE` (69 B) - zero quads/values, `m_18=1`, `m_10=-1` | `??0L_FLARE_BASE@@QAE@XZ` | 100 |
+| 0x10001000 | `GAME_ENTITY::GAME_ENTITY` (69 B) - zero quads/values, `m_18=1`, `m_10=-1` | `??0GAME_ENTITY@@QAE@XZ` | 100 |
 | 0x10001050 | shared scalar deleting destructor (writes Entity table, `??3`) | `??_GL_FLARE@@UAEPAXI@Z` | 100 |
-| 0x10001070 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001080 | folded `ret 8` zero body | `?CreateState@Entity@@UAEKKK@Z` (survivor) | 100 |
-| 0x10001090 | folded `ret 4` zero body | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` (survivor) | 100 |
-| 0x100010a0 | Entity `f5` (`ret 0Ch`, returns 0) | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x100010b0 | base `Init`: `m_0C = 0x10; return 1` | `?Init@L_FLARE_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | six stores to `+0x140` | `?Set6@L_FLARE_BASE@@UAEKMMMMMM@Z` | 100 |
-| 0x10001110 | `m_value[index] = value` | `?SetValue@L_FLARE_BASE@@UAEKKM@Z` | 100 |
-| 0x10001130 | `ret 4`, returns 0 (base Realize/ProcessMessage share one body) | `?Realize@L_FLARE_BASE@@UAEKK@Z` (survivor) | 100 |
-| 0x10001140 | `mov eax,1; ret 8` | `?f4@L_FLARE_BASE@@UAEKKK@Z` | 100 |
+| 0x10001070 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` (`Entity::Init`) | 100 |
+| 0x10001080 | folded `ret 8` zero body | `?CreateState@Entity@@UAEKKK@Z` (`Entity::Realize`) | 100 |
+| 0x10001090 | folded `ret 4` zero body | `?ProcessMessage@Entity@@UAEJPAE@Z` (`Entity::ProcessMessage(unsigned char *)`) | 100 |
+| 0x100010a0 | Entity 3-arg `ProcessMessage` (`ret 0Ch`, returns 0) | `?ProcessMessage@Entity@@UAEJKKK@Z` (`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | 100 |
+| 0x100010b0 | base `Init`: `m_0C = 0x10; return 1` | `?Init@GAME_ENTITY@@UAEHPAX@Z` | 100 |
+| 0x100010c0 | six stores to `+0x140` | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` | 100 |
+| 0x10001110 | `m_value[index] = value` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` | 100 |
+| 0x10001130 | `ret 4`, returns 0 (base ProcessMessage/Execute share one body) | `?Execute@GAME_ENTITY@@UAEJK@Z` (`GAME_ENTITY::ProcessMessage`) | 100 |
+| 0x10001140 | `mov eax,1; ret 8` | `?Realize@GAME_ENTITY@@UAEJKJ@Z` | 100 |
 | 0x10001150 | `CreateEntity`: `new 0x39C`, base ctor, derived vptr, `m_sunValid=0` | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001190 | `L_FLARE::Init` (265 B) - contexts, view, four textures, copy layout table | `?Init@L_FLARE@@UAEKPAX@Z` | 100 |
+| 0x10001190 | `L_FLARE::Init` (265 B) - contexts, view, four textures, copy layout table | `?Init@L_FLARE@@UAEHPAX@Z` | 100 |
 | 0x100012a0 | `L_FLARE::Realize` (1506 B) - project the sun, trace, fade, draw 17 flares | `?Realize@L_FLARE@@UAEJKJ@Z` | 66.16 |
 | 0x10001890 | `L_FLARE::DrawQuad` (790 B) - clipped quad, two `v12` triangles | `?DrawQuad@L_FLARE@@QAEXJJJKK@Z` | 100 |
 | 0x10001bb0 | `L_FLARE::ProcessMessage` (107 B) - type 0x0E stores the sun position | `?ProcessMessage@L_FLARE@@UAEKPAE@Z` | 100 |
@@ -62,7 +62,7 @@ prefix `0x10001000..0x10001c4e`; `0x10001c50` is `??3` (operator delete).
 
 Three tables, contiguous at `0x100060a0`, `0x100060cc` and `0x100060f0`:
 
-- `0x100060a0` **L_FLARE_BASE**, 11 slots (Entity's 9 plus `SetValue`/`Set6`).
+- `0x100060a0` **GAME_ENTITY**, 11 slots (Entity's 9 plus `SetValue`/`SetAllValues`).
 - `0x100060cc` **Entity**, 9 slots.
 - `0x100060f0` **L_FLARE**, 11 slots: derived `Init`, `Execute`, `Realize`,
   `ProcessMessage`, the inherited Entity/base stubs and the two setters.
@@ -75,7 +75,7 @@ table).
 
 ## Object layout (0x39C)
 
-`L_FLARE_BASE` (0x158 bytes) is the standard 11-slot base shared with
+`GAME_ENTITY` (0x158 bytes) is the standard 11-slot base shared with
 SHADER/SPYGLASS:
 
 ```
@@ -84,7 +84,7 @@ SHADER/SPYGLASS:
 +0x084  m_quad[16] (0x40), zeroed by the ctor
 +0x104  m_104[3] (0x0C), zeroed
 +0x110  pad to +0x140
-+0x140  m_value[6] (0x18), SetValue/Set6 array
++0x140  m_value[6] (0x18), SetValue/SetAllValues array
 ```
 
 `L_FLARE` fields after the base:
@@ -136,8 +136,8 @@ tw, th`); `back` is `0xFF000000` and the texture coordinates are `tw/th`
 
 - **Base / CreateEntity.** Base ctor zeroes `m_quad`, `m_104`, `m_value`, sets
   `m_18 = 1`, `m_10 = -1`. Base `Init` sets `m_0C = 0x10`; base `SetValue` /
-  `Set6` fill `m_value`; base `Realize`/`ProcessMessage` return 0 (one folded
-  body), base `f4` returns 1. `CreateEntity` allocates 0x39C, runs the base
+  `SetAllValues` fill `m_value`; base `ProcessMessage`/`Execute` return 0 (one
+  folded body), base `Realize` returns 1. `CreateEntity` allocates 0x39C, runs the base
   ctor, sets the L_FLARE vtable and writes `m_sunValid = 0`.
 - **Init.** Stores `api` at `+0x394`, returns 0 if null; `m_0C = 0x11`;
   `m_renderer = v59(v50(2))` at `+0x398`, returns 0 if null;
@@ -228,9 +228,9 @@ and statement ordering for stack-slot packing the current `/Ow` build measures
    conversions, 44 `fmul`, 10 `faddp`, 2 `fchs`, 2 `fsubp`, and the same
    branch/compare/field updates. The source uses the original `CVECTOR`
    vector form, `m_sunOffset.z = -m_screenCenter.z`, `float
-   traceResult[3]` for `normalOut`, and a pointer into the record's `size`
-   field (`p[-1]` pos, `p[0]` size, `p[1..3]` rgb, `((dword *)p)[-2]`
-   texture). Remaining difference: frame `0x84` vs `0x8C` (33 vs 35 slots)
+   traceResult[3]` for `normalOut`, and the named `LFLARE_RECORD *record`
+   fields (`pos`, `size`, `red`/`green`/`blue`, `texture`). Remaining
+   difference: frame `0x84` vs `0x8C` (33 vs 35 slots)
    and instruction count 392 vs 403 non-NOP (93 mov / 55 fld / 32 fstp /
    4 fst vs 99 / 57 / 34 / 4; `fsub` 8 vs 5, `fsubr` 2 vs 5). Explicit
    grouping of the `viewDepth` terms and of the `sinRoll`/`cosRoll`

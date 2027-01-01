@@ -28,28 +28,37 @@ crosscheck ok (22 IDA-only).
 
 | ref address | body | our symbol | row |
 |---|---|---|---|
-| 0x10001000 | `MODEL_BASE` constructor (69 B) | `??0MODEL_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001060 | `ret 8`, returns 0 (folded) | `?f4@Entity@@UAEKKK@Z` | 100 |
-| 0x10001070 | `ret 4`, returns 0 (folded) | `?Realize@Entity@@UAEKK@Z` | 100 |
-| 0x10001080 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001090 | `m_flags = 0x10; return 1` | `?Init@MODEL_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010a0 | six dwords into `+0x140` | `?Set6@MODEL_BASE@@UAEKKKKKKK@Z` | 100 |
-| 0x100010f0 | `m_pos[index] = value` | `?SetValue@MODEL_BASE@@UAEKKM@Z` | 100 |
-| 0x10001110 | `ret 4`, returns 0 (folded) | `?ProcessMessage@MODEL_BASE@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001120 | `mov eax,1; ret 8` | `?f4@MODEL_BASE@@UAEKKK@Z` | 100 |
+| 0x10001000 | `GAME_ENTITY` constructor (69 B) | `??0GAME_ENTITY@@QAE@XZ` | 100 |
+| 0x10001050 | `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001060 | `ret 8`, returns 0 (folded Entity Realize) | `?Realize@Entity@@UAEJKJ@Z` | 100 |
+| 0x10001070 | `ret 4`, returns 0 (folded Entity ProcessMessage) | `?Execute@Entity@@UAEJK@Z` | 100 |
+| 0x10001080 | `ret 0Ch` (folded Entity ProcessMessage) | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x10001090 | `m_flags = 0x10; return 1` | `?Init@GAME_ENTITY@@UAEHPAX@Z` | 100 |
+| 0x100010a0 | six dwords into `+0x140` | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` | 100 |
+| 0x100010f0 | `m_pos[index] = value` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` | 100 |
+| 0x10001110 | `ret 4`, returns 0 (folded) | `?ProcessMessage@GAME_ENTITY@@UAEJPAE@Z` | 100 |
+| 0x10001120 | `mov eax,1; ret 8` | `?Realize@GAME_ENTITY@@UAEJKJ@Z` | 100 |
 | 0x10001130 | `CreateEntity` (`new 0x160`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001160 | deleting destructor (32 B) | `??_GMODEL_BASE@@UAEPAXI@Z` | 100 |
-| 0x10001180 | `Init` (79 B) | `?Init@MODEL@@UAEKPAX@Z` | 100 |
-| 0x100011d0 | `ProcessMessage` (347 B) | `?ProcessMessage@MODEL@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001330 | `m_158 = state; return 0` | `?CreateState@MODEL@@UAEKKK@Z` | 100 |
+| 0x10001160 | deleting destructor (32 B) | `??_EGAME_ENTITY@@UAEPAXI@Z` | 100 |
+| 0x10001180 | `Init` (79 B) | `?Init@MODEL@@UAEHPAX@Z` | 100 |
+| 0x100011d0 | `ProcessMessage` (347 B) | `?ProcessMessage@MODEL@@UAEJPAE@Z` | 100 |
+| 0x10001330 | `m_api = state; return 0` | `?CreateState@MODEL@@UAEKKK@Z` | 100 |
 
-Vtables: **0x10006098** `MODEL_BASE` (11 slots), **0x100060c4** `Entity`
+Report display rows are `GAME_ENTITY::GAME_ENTITY` (0x10001000),
+`Entity::Init` (0x10001050), `Entity::Realize` (0x10001060),
+`Entity::ProcessMessage(unsigned long)` (0x10001070), `Entity::ProcessMessage
+(unsigned long, unsigned long, unsigned long)` (0x10001080),
+`GAME_ENTITY::Init`/`SetAllValues`/`SetValue`/`ProcessMessage`/`Realize`
+(0x10001090..0x10001120), `CreateEntity` (0x10001130), `MODEL::`scalar
+deleting destructor'` (0x10001160), `MODEL::Init` (0x10001180),
+`MODEL::ProcessMessage` (0x100011d0) and `MODEL::CreateState` (0x10001330).
+
+Vtables: **0x10006098** `GAME_ENTITY` (11 slots), **0x100060c4** `Entity`
 (9 slots), **0x100060e8** `MODEL` (11 slots). The factory constructs
-`MODEL_BASE` out of line (`0x10001000`), then overwrites the vptr with the
-`MODEL` table, so the class chain is `Entity` (9 slots) <- `MODEL_BASE` (adds
-`SetValue` and `Set6`) <- `MODEL` (overrides `Init`, `ProcessMessage`,
-`CreateState`). `MODEL_BASE::MODEL_BASE` stores only its own vptr: VC6 drops the
+`GAME_ENTITY` out of line (`0x10001000`), then overwrites the vptr with the
+`MODEL` table, so the class chain is `Entity` (9 slots) <- `GAME_ENTITY` (adds
+`SetValue` and `SetAllValues`) <- `MODEL` (overrides `Init`, `ProcessMessage`,
+`CreateState`). `GAME_ENTITY::GAME_ENTITY` stores only its own vptr: VC6 drops the
 `Entity` vptr store because the derived constructor overwrites it immediately.
 
 ## Contract facts
@@ -74,7 +83,7 @@ Vtables: **0x10006098** `MODEL_BASE` (11 slots), **0x100060c4** `Entity`
   `GetBounds(m_handle, m_boundsB, m_boundsA)` into `+0x134` and zeroes `+0x128`;
   a negative handle returns `-1`. `0x1B` copies the message's two float[3]
   blocks `+0x14`/`+0x24` into `+0x140`/`+0x14C`. Any other type forwards the
-  message to `GetEntity(m_targetId)` with `head.source = head.command = m_id`
+  message to `GetEntity(m_linkId)` with `head.source = head.command = m_id`
   (loaded once).
 - **Two module objects, one source.** `.text`, `.rdata` and `.data` are exactly
   reproduced by `MODEL.cpp` plus the shared headers; the second `0x0b/8447`
@@ -129,7 +138,7 @@ Facts that make the match:
   `add edi,0x10`. The same applies to `cursor.words += 2` in case `0x1A`: it
   must precede the handle check so `add edi,8` is scheduled before the
   `test/jl`, not just before the `v06` push.
-- **Guard clauses, not nesting.** `if (m_targetId < 0) return 0;`, then the
+- **Guard clauses, not nesting.** `if (m_linkId < 0) return 0;`, then the
   body, then `if (!targetEntity) return 0;` reproduces the `jge`-over-the-return
   layout.
 - **Target flag `/Ow`** aligns the schedule (`head.source`/`head.command`
@@ -141,12 +150,15 @@ With the cursor and `/Ow` the register allocation is identical (`message` in
 
 ## ICF naming
 
-`0x10001070` keeps `?Realize@Entity` on the folded `Entity` ret-4 body;
-`0x10001110` keeps `?ProcessMessage@MODEL_BASE`; the deleting destructor keeps a
-`MODEL_BASE` name. Those three names are the ones the catalogue uses - a
-rebuild can pick another public name for a folded body, so re-check
-`dumpbin`-visible publics (or the report rows) after any source change that
-reorders COMDATs.
+The catalogue uses the folded/public names exposed by our analysis PDB:
+`?Execute@Entity@@UAEJK@Z` at `0x10001070` (report row
+`Entity::ProcessMessage(unsigned long)`), `?Realize@Entity@@UAEJKJ@Z` at
+`0x10001060`, `?ProcessMessage@Entity@@UAEJKKK@Z` at `0x10001080`,
+`?ProcessMessage@GAME_ENTITY@@UAEJPAE@Z` at `0x10001110` (report row
+`GAME_ENTITY::ProcessMessage`) and `??_EGAME_ENTITY@@UAEPAXI@Z` at
+`0x10001160` (report row `MODEL::`scalar deleting destructor'`). A rebuild can
+pick another public name for a folded body, so re-check `dumpbin`-visible
+publics (or the report rows) after any source change that reorders COMDATs.
 
 - All vectors use the original common `CVECTOR` (`COMMON_H/cvector.h`);
   `SetAllValues` takes float parameters with direct `x/y/z` stores and

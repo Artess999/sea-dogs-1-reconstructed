@@ -1,23 +1,24 @@
 # TOOLS_LAUNCHER — tools menu record
 
-Status: **IN PROGRESS** (2026-12-26). First pass done: 13/13 module bodies
+Status: **IN PROGRESS** (2027-01-01). First pass done: 13/13 module bodies
 implemented and matched, `datacmp` 0 issues, `verexp` empty, both vtables 100,
 PE audit clean. Two rows are open, both in the two out-of-line helpers:
-`BuildMenu` 95.14 and `Load` 91.76 (scheduler/register choices only, no missing
-statement). The target row carries `/Ow`; the current final report reads
-98.99%.
+`BuildMenu` **95.675676%** and `Load` **91.764706%** (scheduler/register
+choices only, no missing statement). The target row carries `/Ow`; the current
+final report reads **99.033876%**. Original-engine bug recorded: #330
+(behavior preserved).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.99%**, Progress **98.99%**, Implemented 13/13 |
+| `reccmp --nolib` | Accuracy **99.033876%**, Progress **99.033876%**, Implemented 13/13 |
 | `datacmp --all` | 1 variable, 0 issues (`g_items`, pointer array matches element by element) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
 | `.text` | ref `0x4772`, ours `0x4772` (accepted == analysis) |
 | `.rdata` | `0x897` on both sides |
-| `.data` | ref `0xec0`, ours `0xe80` (see residues) |
+| `.data` | ref `0xec0`, ours `0xea0` (-0x20; see residues) |
 | `.reloc` | ref `0x59c`, ours `0x594` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module object) + RTM `VC98\LIB`, `/ML`; Rich identical including counts, `COMPILER-MATCH`, no ref-only/ours-only |
 
@@ -31,22 +32,22 @@ code is the prefix `0x10001000..0x10001700`; `0x10001700` is `??2`
 | ref address | body | our symbol | row |
 |---|---|---|---|
 | 0x10001000 | `CreateEntity` | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001020 | folded `ret 4`, returns 0 (Execute/Realize/ProcessMessage/LoadState) | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` (ICF survivor) | 100 |
+| 0x10001020 | folded `ret 4`, returns 0 (Execute/Realize/ProcessMessage/LoadState) | `?ProcessMessage@Entity@@UAEJPAE@Z` (ICF survivor) | 100 |
 | 0x10001030 | folded `ret 8`, returns 0 (f4/CreateState) | `?CreateState@Entity@@UAEKKK@Z` (survivor) | 100 |
-| 0x10001040 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001050 | `ret 0C`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001040 | `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001050 | `ret 0C`, returns 0 | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
 | 0x10001060 | scalar deleting destructor (`mov [esi],off; test al,1; call ??3`) | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x10001080 | `Init(api)` | `?Init@TOOLS_LAUNCHER@@UAEKPAX@Z` | 100 effective |
-| 0x10001150 | `Realize(delta)` | `?Realize@TOOLS_LAUNCHER@@UAEKK@Z` | 100 |
-| 0x10001240 | `ret 0C` | `?f5@TOOLS_LAUNCHER@@UAEKKKK@Z` | 100 |
-| 0x10001250 | `ProcessMessage` | `?ProcessMessage@TOOLS_LAUNCHER@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001380 | `ret 8` | `?f4@TOOLS_LAUNCHER@@UAEKKK@Z` | 100 |
-| 0x10001390 | `BuildMenu()` (0x263 bytes) | `?BuildMenu@TOOLS_LAUNCHER@@QAEKXZ` | 95.14 |
+| 0x10001080 | `Init(api)` | `?Init@TOOLS_LAUNCHER@@UAEHPAX@Z` | 100 |
+| 0x10001150 | `Execute(delta)` | `?Execute@TOOLS_LAUNCHER@@UAEJK@Z` | 100 |
+| 0x10001240 | `ProcessMessage(dword, dword, dword)` | `?ProcessMessage@TOOLS_LAUNCHER@@UAEJKKK@Z` | 100 |
+| 0x10001250 | `ProcessMessage(unsigned char *)` | `?ProcessMessage@TOOLS_LAUNCHER@@UAEJPAE@Z` | 100 |
+| 0x10001380 | `Realize(delta, viewport)` | `?Realize@TOOLS_LAUNCHER@@UAEJKJ@Z` | 100 |
+| 0x10001390 | `BuildMenu()` (0x263 bytes) | `?BuildMenu@TOOLS_LAUNCHER@@QAEKXZ` | 95.68 |
 | 0x10001600 | `Load(name)` (0x100 bytes) | `?Load@TOOLS_LAUNCHER@@QAEPAXPAD@Z` | 91.76 |
 
-The derived `f4`/`f5` at 0x10001380/0x10001240 have the same bytes as the
-Entity stubs, but they are *out-of-line* definitions (regular sections), so
-ICF does not fold them; the base bodies stay COMDAT and fold among themselves.
+The derived `Realize`/`ProcessMessage(dword,dword,dword)` at 0x10001380/
+0x10001240 are out-of-line definitions (regular sections), so ICF does not
+fold them; the base bodies stay COMDAT and fold among themselves.
 
 ## Object and tables
 
@@ -125,7 +126,7 @@ Row → module map (jump table at `0x10001218`): 0 `character_editor`,
 
 ## Residues
 
-1. **`BuildMenu` 95.14.** Frame `0x8C`, the stack-slot layout and the zero
+1. **`BuildMenu` 95.68.** Frame `0x8C`, the stack-slot layout and the zero
    prologue match the reference: `long screenSize[2]`, a `RECT zeroRect`
    cleared with `memset` (its unread right/bottom fields retain the reference's
    two zero stores at `+0x08`/`+0x0C`; its left/top fields supply the view-box
@@ -159,7 +160,7 @@ Row → module map (jump table at `0x10001218`): 0 `character_editor`,
    (78/85 instructions): the reference zero-constant split/register choice is
    the same VC6 backend tie-break recorded for `SEA_SECTOR::Init` and
    `DEMOLOGIC::Init`, not a missing statement.
-3. **`.data` 0xEC0 vs 0xE80.** The reference keeps two string literals that no
+3. **`.data` 0xEC0 vs 0xEA0 (-0x20).** The reference keeps two string literals that no
    code references — `"character_editor"` at `0x100071cc` and
    `"tools_shipeditor"` at `0x100071e0` (the first copies of both sit earlier,
    at `0x1000711c`/`0x10007150`, and are the ones `Realize` pushes). They are
@@ -209,10 +210,10 @@ span at `0x1000136b`, which is the tail of the `ProcessMessage` jump table
 | 8 | 0 | 0 | - | - |
 
 - Retained exceptions: none.
-- Original-engine bug references: none new; GOG patches: none.
+- Original-engine bug references: existing #330 preserved; no new original-engine bug identified; GOG patches: none.
 - Cross-module checks: `TOOLS_LAUNCHER.h` unchanged and included only by TOOLS_LAUNCHER sources; only TOOLS_LAUNCHER rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x4772` bytes on both sides.
-  - reccmp --nolib: 13/13 implemented, Accuracy/Progress 99.03% (baseline `BuildMenu` 95.68 and `Load` 91.76 residues unchanged).
+  - reccmp --nolib: 13/13 implemented, Accuracy/Progress 99.033876% (baseline `BuildMenu` 95.68 and `Load` 91.76 residues unchanged).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new.

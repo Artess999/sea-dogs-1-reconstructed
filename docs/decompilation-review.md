@@ -8,19 +8,20 @@
 
 Объём: 105 целей (`104` DLL из `ref/MODULES/` + `ref/ENGINE.exe`).
 
-Базовое состояние на 2027-01-01 (источник: `python tools\recon\project_totals.py`
-по 105 каноническим `--nolib` отчётам; `docs/INDEX.md`):
+Текущее состояние на 2027-01-01 после remediation-батча (источник:
+`python tools\recon\project_totals.py` по 105 каноническим `--nolib` отчётам;
+`docs/INDEX.md`; baseline-снимок ревью — `reviews/baseline-audits.md` §2):
 
 | measure | value |
 |---|---|
 | targets | 105 |
-| function_count / rows | 4632 / 4632 |
-| implemented | 4632 (100%) |
-| Accuracy / Progress | 99.361729% / 99.361729% |
+| function_count / rows | 4627 / 4627 |
+| implemented | 4627 (100%) |
+| Accuracy / Progress | 99.362511% / 99.362511% |
 | closed | 50 (49 на 100.00% + `PLAYER` структурно, plan.md decision 11) |
 | in progress | 55 |
-| ниже 100%, все строки (raw / effective) | 194 / 184 |
-| style-rules-audit кандидаты | 413, все задокументированы (docs/style-rules-audit.md §9.4) |
+| ниже 100%, все строки (raw / effective) | 193 / 183 |
+| style-rules-audit кандидаты | 413, все задокументированы (docs/style-rules-audit.md §9.4/§10) |
 
 Ревью **read-only**: исходники `sd1_source/`, каталоги, `reports/` и git-индекс
 не изменяются. Находки фиксируются в отчёте; исправления — по отдельной команде
@@ -242,10 +243,11 @@ bug-log-записей IDF повторяются в разных пачках �
 и замечаний к каталогу); 100%-точной цели с MAJOR-находкой получают
 `FINDINGS`.
 
-Базовая метрика проекта (`reviews/baseline-audits.md` §2, `project_totals.py`
-по 105 каноническим `reports/reccmp/<T>.json`): 4632/4632 implemented,
-Accuracy = Progress = 99.361729%, raw sum 4602.258306 / effective sum
-4602.435299, 194 raw / 184 effective строк ниже 100%, 50 closed / 55 in
+Текущая метрика проекта (`project_totals.py` по 105 каноническим
+`reports/reccmp/<T>.json`; baseline-снимок ревью `reviews/baseline-audits.md`
+§2 фиксировал 4632/4632, 99.361729%, 194 raw / 184 effective): 4627/4627
+implemented, Accuracy = Progress = 99.362511%, raw sum 4597.326406 / effective
+sum 4597.503399, 193 raw / 183 effective строк ниже 100%, 50 closed / 55 in
 progress. Строки ниже 100% разобраны в per-batch таблицах `reviews/B*.md`
 (источник — `reports/reccmp/<T>.json` и `notes/<T>.md`); крупнейшие остатки:
 ENGINE 34 raw/30 eff, NAVIGATOR 16, nsea 11, SHIP 7/6, land_sector 7, CANNON 6,
@@ -255,18 +257,25 @@ zombi 5, QUEST_EDITOR 5 (все — см. таблицу §3 `reviews/baseline-a
 
 | ID | Модуль | Файл:строка | Суть и доказательство | Действие / статус |
 |---|---|---|---|---|
-| B04-B1 | STATUS | `reccmp/annotations/STATUS.cpp:3066-3069`; `reports/reccmp/STATUS.json`; `notes/status.md:22,30` | В каноническом отчёте есть row `0x1001471d __DllMainCRTStartup@12` (`type=1`, matching 1.0), `function_count=229`; в аннотациях 228 FUNCTION и нет ни одного маркера на `0x1001471d` (проверено: строки `1001471d` в файле нет; `ref_inventory` class=library, `ref/rea/ida/STATUS/asm/1001471D.asm` 157 B `DllEntryPoint`; у ISLAND/coordinator аналог помечен LIBRARY). Нарушение приёмки «каждая реальная функция имеет FUNCTION/LIBRARY/STUB». | Добавить `// LIBRARY: STATUS 0x1001471d SYMBOL` / `__DllMainCRTStartup@12`, перегенерировать отчёты (ожидаемо `function_count` 228), синхронизировать notes/plan/INDEX; открыто. |
-| B19-01 | FANTOMS | `reccmp/annotations/FANTOMS.cpp:84-120`; `reports/reccmp/FANTOMS.json`; `notes/fantoms.md:183-186` | `DllEntryPoint` `0x10005422` (157 B) в `reports/inventory/FANTOMS.json` — class=library; маркера LIBRARY нет (41 FUNCTION + 17 LIBRARY; адреса `10005422` в аннотациях нет); row `0x10005422 __DllMainCRTStartup@12` `type=1` входит в `function_count=42`. `notes/fantoms.md` прямо рассчитывает на «+0.03 overall» от этой строки. | Добавить LIBRARY-маркер (как в SHADER/Shadow/l_flare), перегенерировать отчёты (ожидаемо 41 функция, Accuracy ≈99.55%), убрать «+0.03» из notes; открыто. |
+| B04-B1 | STATUS | `reccmp/annotations/STATUS.cpp:3069`; `reports/reccmp/STATUS.json`; `notes/status.md:22-23` | В каноническом отчёте был row `0x1001471d __DllMainCRTStartup@12` (`type=1`, matching 1.0), `function_count=229`; в аннотациях не было маркера на `0x1001471d` (`ref_inventory` class=library, `ref/rea/ida/STATUS/asm/1001471D.asm` 157 B `DllEntryPoint`). Нарушение приёмки «каждая реальная функция имеет FUNCTION/LIBRARY/STUB». | **Закрыто:** добавлен `// LIBRARY: STATUS 0x1001471d SYMBOL` (`__DllMainCRTStartup@12`), отчёты перегенерированы (`function_count` 228, 228/228, 99.995246%), notes/INDEX синхронизированы. |
+| B19-01 | FANTOMS | `reccmp/annotations/FANTOMS.cpp:91`; `reports/reccmp/FANTOMS.json`; `notes/fantoms.md` | `DllEntryPoint` `0x10005422` (157 B) в `reports/inventory/FANTOMS.json` — class=library; маркера LIBRARY не было (41 FUNCTION + 17 LIBRARY); row `0x10005422 __DllMainCRTStartup@12` `type=1` входил в `function_count=42`. | **Закрыто:** добавлен `// LIBRARY: FANTOMS 0x10005422 SYMBOL`, отчёты перегенерированы (`function_count` 41, 41/41, 99.548840%), notes синхронизированы. |
+
+Тот же класс для MAP (`0x100128dc`), WS_BACKGROUND (`0x10002400`) и
+WS_BUTTON (`0x10001d06`) также закрыт: `LIBRARY`-маркеры добавлены
+(`MAP.cpp:2316`, `WS_BACKGROUND.cpp:50`, `WS_BUTTON.cpp:49`), `function_count`
+198/18/15, отчёты и notes согласованы.
 
 ### 6.3 Полный перечень MAJOR-находок
 
 Обозначения: «bug-log» — подтверждённый дефект оригинала, отсутствующий или
 неполный в `docs/original-engine-bugs.md`; действие по умолчанию — добавить
 фактическую запись с адресом/asm-доказательством/эффектом/«preserved verbatim»,
-поведение исходника сохранить. Статус «закрыто в рабочем дереве» означает, что
-после отчёта пачки запись уже добавлена последующей правкой (uncommitted
-`M docs/original-engine-bugs.md`, записи #390–#408); коммит/перепроверка ещё не
-выполнены.
+поведение исходника сохранить. Формулировки таблиц ниже — снимок находок ревью.
+После remediation-батча (2027-01-01) все перечисленные MAJOR bug-log-находки
+покрыты записями `docs/original-engine-bugs.md` (#390–#523, всего 522 записи
+#1..#523 с намеренным пропуском retired #39; см. `reviews/BUGLOG-AUDIT.md`),
+поведение сохранено, notes синхронизированы (`reviews/NOTES-A..E.md`). Правки
+остаются uncommitted (git-индекс пуст) — проверка/коммит за владельцем.
 
 #### B01 — ENGINE
 
@@ -534,7 +543,12 @@ zombi 5, QUEST_EDITOR 5 (все — см. таблицу §3 `reviews/baseline-a
 ### 6.4 Сводно MINOR и NOTE
 
 **MINOR — 127 записей.** Основные классы (детали — в per-batch отчётах
-`reviews/B*.md`):
+`reviews/B*.md`). Статус после remediation-батча (2027-01-01): MINOR-дрейф
+notes закрыт (`reviews/NOTES-A..E.md`), EOL закрыт (`reviews/EOL.md`),
+style-audit закрыт (`reviews/STYLE.md`, `docs/style-rules-audit.md` §10),
+каталог/данные закрыты или оформлены как принятое ограничение
+(`reviews/R015-catalogue.md`); незакрытых BLOCKER/MAJOR нет, остаточные
+пункты перечислены в §6.5 п.6 и §7.
 
 - **Дрейф документации и счётчиков** — доминирующий класс: устаревшие
   Accuracy/числа строк ниже 100%, счётчики `datacmp`/`GLOBAL`/`STRING`/inventory,
@@ -553,12 +567,21 @@ zombi 5, QUEST_EDITOR 5 (все — см. таблицу §3 `reviews/baseline-a
   FirePlace2/FOUNTAIN, Fakel/Fakel2/Fakels_Group/Fly/Fish/animal, zombi/MAN/
   drunkard/Blood/FALL, BALLISTIC/EXPLOSION_X/exp_piece/FORT/FLAG/FORT_CANNON) и
   устаревшие `файл:строка` в `docs/original-engine-bugs.md`.
+  **Статус:** notes синхронизированы (NOTES-A..E), `#169` исправлен
+  (`CANNON.h:171`); остаточные исторические `файл:строка`/имена классов в
+  отдельных старых записях bug-log (#35 `DT_PATH`, #36, часть line refs)
+  остаются принятым документационным долгом (не влияет на поведение/reccmp;
+  см. `reviews/NOTES-C.md`, `reviews/BUGLOG-AUDIT.md`).
 - **EOL/жёсткие правила:** LF-only C/C++ файлы: `SAIL` — 5 BSS-файлов
   (`c0_noise.cpp`, `c1_noiseIndex.cpp`, `c2_colorScale.cpp`,
   `c4_colorScaleLod1.cpp`, `c5_scaleReadyLod1.cpp`, B11-SAIL-02);
   `ABORDAGE_LOADER/b_0_norm.cpp`, `b_1_calc.cpp` (B15-m03);
   `DIALOG_TERMINAL/f_link.cpp` (B14-m06); `drunkard/c_load.cpp` (B22-D-m2);
   `FORT_CANNON/d_gun.cpp` (B23-m01).
+  **Статус (R-012, закрыто):** все 8 файлов переведены в CRLF без изменения
+  байтов; `SAIL`, `DIALOG_TERMINAL`, `drunkard`, `FORT_CANNON` последовательно
+  пересобраны, `.text` parity OK, живой `reccmp --nolib` построчно совпадает с
+  baseline, `datacmp` 0 issues (`reviews/EOL.md`).
 - **Style-audit/исключения/именование:** ENGINE `g01_entry.cpp:78`
   `*(float *)&Rect.left = 0.0f` и `g07_parse.cpp:35`
   `reinterpret_cast<dword>(base)+byteOffset` вне §8.3 (B01-F6/F7); MAP
@@ -576,6 +599,16 @@ zombi 5, QUEST_EDITOR 5 (все — см. таблицу §3 `reviews/baseline-a
   B16-m3 literal extents/offset-имена; B19-20 literal/hex extents;
   B22-F-N1/B07-F10/B09-m2 goto/ledger; `B05-F02` сдвинутые строки trade.cpp;
   `B13-22` неверный source-snippet ACTION_EDITOR в отчёте.
+  **Статус (R-013, закрыто):** все пункты разобраны в
+  `docs/style-rules-audit.md` §10; новые §8.83 (`ADDRESS_MAKER`), §8.84
+  (`FALL`), §8.85 (`CANCLOUDS`), записи §8.3/§8.10/§8.18/§8.19/§8.21/§8.23/
+  §8.25/§8.26/§8.27/§8.31/§8.34/§8.42/§8.45/§8.46/§8.47/§8.48/§8.50/§8.54/
+  §8.60/§8.67/§8.68/§8.69/§8.72; `SEA.cpp:532,964` — §8.25 (в остальных
+  перечисленных модулях `#pragma` отсутствуют); `FOUNTAIN` уже на named
+  константах; `B13-22` исправлен (`ACTION_EDITOR.json` → `action_quest.cpp:123-147`);
+  notes-перекрёстные ссылки (`boarding`/`sea`) синхронизированы; отложенные
+  косметические константы/имена зарегистрированы как ref-backed исключения
+  (`reviews/STYLE.md`).
 - **Каталог/данные:** B05-F03 TOWN 35 CRT LIBRARY-маркеров отсутствуют в
   `TOWN_full.json` (34 имени нет в PDB); B06-F07 MAP 54/216 LIBRARY-маркеров
   отсутствуют в `MAP_full.json`; B16-m1 `WS_BACKGROUND`/`WS_BUTTON` — нет
@@ -583,6 +616,14 @@ zombi 5, QUEST_EDITOR 5 (все — см. таблицу §3 `reviews/baseline-a
   empty-name проверка; B17-m01 WS_LIST notes обещают 15 GLOBAL/datacmp 15,
   фактически 15 STRING/0 variables; B12-m01 `g_unusedConst*`; B14/B06 etc
   stale folded-имена.
+  **Статус (R-015, закрыто):** TOWN 35/178 и MAP 54/217 CRT-only `LIBRARY`
+  маркеров доказанно отсутствуют в full-отчётах из-за link-closure
+  (`LIB-DIFF`, ref-only `0xc1c7b`) и задокументированы в `docs/unmarked-debt.md`
+  и notes как ограничение full-отчёта, не долг (метрики `--nolib` не задеты);
+  `WS_LIST` подтверждён как 15 STRING/0 variables/datacmp 0; B13-12 и
+  B12-m01 оформлены в notes как сохранённые reference-формы; B13-22 исправлен;
+  marker_audit 10,368/10,266/102 обновлён в `docs/unmarked-debt.md`
+  (`reviews/R015-catalogue.md`).
 
 **NOTE — 41 записей.** В основном наблюдения без требования исправления:
 подтверждённые compiler/source-shape остатки строк ниже 100% (см. per-batch
@@ -595,20 +636,29 @@ SQUAD-N1, cam_twn-N1, B13-06/15, B15-05/SAIL-05), синтетические dea
 (DIALOG_EDITOR_TU2, WS_SPIN_TU2), реальные reference-данные под
 именами-заглушками (B04-N1, B12-N01 pointer-sentinel), blend/непроверенные
 подозрения (B02-CORE-N2 tail merge `RunAction`, B08 комментарии, B10-n1,
-B17 S1–S4, B18-N02, B20-N02, B21 N-01, B22 F-N1).
+B17 S1–S4, B18-N02, B20-N02, B21 N-01, B22 F-N1). **Статус R-017:** все 37
+подавленных подозрений разобраны по `ref` (`reviews/R017-suspicions.md`):
+17 (a) новых/расширяемых, 4 a-уже, 13 (b) не баг, 3 (c) недостаточно данных;
+подтверждённые (a) внесены в bug-log #510–#523 и точечные дополнения
+#61/#94/#111/#114/#178/#202/#239/#357 (`reviews/BUGLOG-AUDIT.md`); класс (c)
+остаётся принятым ограничением (нужны runtime-трассы/доказательство
+достижимости, §7 R-017).
 
 ### 6.5 Что требует исправления в первую очередь
 
-1. **P0 — BLOCKER приёмки (маркеры/function_count).** B04-B1 (`STATUS`
-   0x1001471d), B19-01 (`FANTOMS` 0x10005422): добавить `LIBRARY`-маркеры,
-   перегенерировать отчёты (ожидаемо 228/41 функция), синхронизировать
-   `notes/status.md`, `notes/fantoms.md`, `plan.md`, `docs/INDEX.md`. В том же
-   решении унифицировать класс B06-F06 (`MAP` 0x100128dc) и B16-m1
-   (`WS_BACKGROUND` 0x10002400, `WS_BUTTON` 0x10001d06), которые сейчас
-   помечены как MINOR при том же нарушении правила маркеров.
-2. **P0 — CORE datacmp ISSUE.** B02-CORE-06: живой `reccmp-datacmp` всё ещё
-   `CORE 76 vars / Issues: 1` (`g_eventNames[21..26]`); приёмка требует 0.
-   Нужно исправить данные/каталог и обновить notes.
+Статус на 2027-01-01 после remediation-батча: все P0/P1 закрыты, открытых
+BLOCKER/MAJOR нет; остаются только принятые ограничения/остатки (п.6).
+
+1. **P0 — BLOCKER приёмки (маркеры/function_count) — закрыто.**
+   B04-B1 (`STATUS` 0x1001471d) и B19-01 (`FANTOMS` 0x10005422): `LIBRARY`-
+   маркеры добавлены, отчёты перегенерированы (228/41 функция), notes/INDEX
+   синхронизированы. Тот же класс закрыт для B06-F06 (`MAP` 0x100128dc) и
+   B16-m1 (`WS_BACKGROUND` 0x10002400, `WS_BUTTON` 0x10001d06): `LIBRARY`-
+   маркеры добавлены, `function_count` 198/18/15; отчёты `--nolib` и notes
+   согласованы (§6.2, §6.7).
+2. **P0 — CORE datacmp ISSUE — закрыто.** B02-CORE-06: живой
+   `reccmp-datacmp --target CORE --all` даёт `Variables: 76. Issues: 0`,
+   exit 0; `g_eventNames` синхронизирован, notes/core актуализированы.
 3. **P0 — 7 non-padding coverage gaps (baseline §4C) — закрыто (AUDIT-GAPS-P0).**
    `XWINDOWS` `0x10002d21` (1887 B), `VideoCamera` `0x10002e84` (1548 B),
    `land_sector` `0x10003fd0` (1248 B), `DIALOG_TERMINAL` `0x100036c1` (735 B),
@@ -616,46 +666,52 @@ B17 S1–S4, B18-N02, B20-N02, B21 N-01, B22 F-N1).
    `0x10003cc0` (128 B): все семь — alignment padding + jump/byte-index таблицы
    switch (плюс уже размеченные тела), не пропущенный код; evidence в
    `notes/<T>.md` и комментариях каталогов, разбор — §6.7.
-4. **P1 — закрыть оставшиеся MAJOR bug-log.** Записи #390–#408 уже добавлены
-   в рабочем дереве для CORE-01..05, B15-M01..M12 (#104/#313 поправки) и
-   B20-M01/M03; нужно проверить их полноту/ссылки и закоммитить. Не закрыты
-   MAJOR bug-log других пачек: ENGINE (F1), B03 (SPYGLASS/MENU), B04
-   (STATUS/ISLAND/coordinator), B06 (MAP×3), B07 (RANSACK/tacticlogic/TARGET×6),
-   B08 (Boarding/SQUAD/cam_twn×7), B09 (5), B10 (INTRODUCTION/NEW/CinemaSun),
-   B11 (SHIP/SAIL/CANNON×6), B12 (nsea/shelf/land_sector/WaterTrail×9),
-   B13 (15), B14 (10), B16 (13), B17 (8), B18 (Rain/SUN×2), B19 (9), B21 (2),
-   B22 (8), B23 (1), плюс B03-F3 (исправить/снять неверную #39).
-5. **P1 — противоречивые/устаревшие объяснения остатков и артефакты.**
-   Перепроверить и исправить: STATUS `ResolveIni` 93.19% (B04-M1, портировать
-   форму ISLAND), `notes/ENGINE.md` `Realize_Layers` (B01-F2), `notes/fire1.md`
-   (B20-M02), `notes/town.md` (B05-F01), `notes/map.md` (B06-F05),
-   `notes/introduction.md` (B10-M6); удалить/обосновать partial/view-артефакты
-   ENGINE (B01-F3), ENGINE API mirrors (B01-F4), CANNON_ENTITY (CANNON-04),
-   SKIP_ENTITY/SKIP_TIME_WORLD_DATA (B19-10), codegen-мёртвый код Boarding
-   (B08-Boarding-M2), UB `WS_SLIDER::SetValue` (B17-M09), write-only locals MAP
-   (B06-F04). Перед правками — отдельная последовательная сборка/замер
-   затронутых и зависимых целей (ENGINE API затрагивает зависимые модули).
-6. **P2 — MINOR/техдолг.** Актуализация notes/folded-имён/счётчиков, EOL
-   LF-only файлов, регистрация/устранение недокументированных стилевых
-   исключений и `#pragma`, актуализация `docs/unmarked-debt.md` (counts
-   10,354/10,260/94 vs live 10,363/10,261/102) и ссылок bug-log.
+4. **P1 — оставшиеся MAJOR bug-log — закрыто.** Все MAJOR bug-log-находки
+   §6.3 покрыты `docs/original-engine-bugs.md` (#390–#523; 522 записи #1..#523
+   с намеренным пропуском retired #39; R-017 (a) — #510–#523 и дополнения
+   #61/#94/#111/#114/#178/#202/#239/#357). Ссылки/полнота проверены
+   (`reviews/BUGLOG-AUDIT.md`), sibling-охват #15/#89/#252–#254 подтверждён,
+   неверная #39 снята.
+5. **P1 — противоречивые/устаревшие объяснения остатков и артефакты — закрыто.**
+   STATUS `ResolveIni` закрыт портированной формой ISLAND и пересборкой
+   (100.00%, B04-M1; остаётся документированный резиде `STATUS::Execute`
+   98.92%); `notes/ENGINE.md` `Realize_Layers` (99.79%, B01-F2) и
+   `notes/fire1.md` (98.895% eff, B20-M02) описывают фактические остатки;
+   notes TOWN/MAP/INTRODUCTION синхронизированы; CANNON_ENTITY и SKIP_ENTITY
+   удалены (R-010), ENGINE overlays/API mirrors, codegen-мёртвый код Boarding,
+   UB `WS_SLIDER::SetValue` и write-only locals MAP оформлены как ref-backed
+   исключения (R-010/R-011, style-audit).
+6. **P2 — MINOR/техдолг — закрыто, кроме принятых остатков.** Notes/folded-
+   имена/счётчики синхронизированы (NOTES-A..E); EOL LF-only файлов закрыт
+   (8 файлов CRLF, 4 цели пересобраны с неизменным reccmp, R-012); стилевые
+   исключения и `#pragma` зарегистрированы (§10/style-audit, R-013);
+   `docs/unmarked-debt.md` обновлён (10,368/10,266/102, `ref_inventory` 105/105);
+   source-snippet ACTION_EDITOR исправлен (R-015). Принятые остатки:
+   R-017 класс (c) (нужны runtime-трассы/доказательство достижимости),
+   исторические `файл:строка`/имена классов в отдельных старых записях bug-log
+   (#35/#36 и др.), TOWN/MAP CRT-only `LIBRARY` маркеры как ограничение
+   full-отчёта, опциональное переименование `land_sector` `g_unusedConst*`,
+   отложенные косметические константы/имена (ref-backed исключения);
+   `notes/map.md:2154` содержит хвостовой пробел (`git diff --check`).
 
 ### 6.6 Что является допустимым остатком
 
-- **Строки ниже 100% как compiler/source-shape residue.** В 55 in-progress
-  целях 194 raw / 184 effective строки ниже 100% (baseline §2). По отчётам
-  пачек все проверенные diff-срезы показывают совпадение вызовов, целей
-  вызовов, ветвей/обработчиков и семантики; отличия — порядок инструкций,
-  распределение регистров/stack-слотов, x87 scheduling, frame size, tail-merge
-  или декомпозиция хелперов (примеры: ENGINE 34/30, SHIP 7/6, CANNON 6,
-  NAVIGATOR 16, nsea 11, SUN 3, CAMERA_FOLLOW 2, TOWN 3, MAP 4). Приёмка не
-  требует байтовой идентичности; такие строки допустимы при наличии разбора в
-  `notes/<T>.md`. **Исключения, которые нельзя оставлять как «residue» без
-  исправления/перепроверки:** B04-M1 (STATUS ResolveIni 93.19%, закрываем
-  формой ISLAND), B01-F2 (ENGINE Realize_Layers: notes противоречат отчёту
-  99.79%), B20-M02 (FIRE1: notes неверно описывают остаток). Если строка
-  пропускает вызов/ветвь/обработчик — это незавершённая работа, а не остаток
-  (в просмотренных отчётах таких подтверждённых случаев нет).
+- **Строки ниже 100% как compiler/source-shape residue.** По проекту
+  193 raw / 183 effective строки ниже 100% (в 55 in-progress целях — 191 raw /
+  183 effective; 2 raw-строки приходятся на FIRE1/PLANE с effective 100%;
+  baseline §2 фиксировал 194/184). По отчётам пачек все проверенные diff-срезы
+  показывают совпадение вызовов, целей вызовов, ветвей/обработчиков и семантики;
+  отличия — порядок инструкций, распределение регистров/stack-слотов, x87
+  scheduling, frame size, tail-merge или декомпозиция хелперов (примеры:
+  ENGINE 34/30, SHIP 7/6, CANNON 6, NAVIGATOR 16, nsea 11, SUN 3,
+  CAMERA_FOLLOW 2, TOWN 3, MAP 4). Приёмка не требует байтовой идентичности;
+  такие строки допустимы при наличии разбора в `notes/<T>.md`. Исключения,
+  которые нельзя было оставлять как «residue» без исправления/перепроверки,
+  закрыты: B04-M1 (STATUS ResolveIni — 100.00% после пересборки формой ISLAND),
+  B01-F2 (ENGINE Realize_Layers — notes приведены к фактическим 99.79%),
+  B20-M02 (FIRE1 — notes описывают фактические 98.895% eff и spill-order).
+  Если строка пропускает вызов/ветвь/обработчик — это незавершённая работа, а
+  не остаток (в просмотренных отчётах таких подтверждённых случаев нет).
 - **Одобренные asm-исключения.** 33 `approved_exception` baseline §4A
   совпадают с allowlist `AGENTS.md` rule 4 (включая `fninit`, 4 блока
   `VIDEO_AVI::Frame`, `int 3` `WaterTrail::BuildStrip`, `rdtsc`-блоки,
@@ -663,8 +719,10 @@ B17 S1–S4, B18-N02, B20-N02, B21 N-01, B22 F-N1).
   и др.); новых неутверждённых asm-блоков пачки не нашли (кроме отмеченных
   style-audit MINOR).
 - **Style-исключения.** 413 кандидатов `style_rules_scan` задокументированы в
-  `docs/style-rules-audit.md` §8/§9.4 (baseline §4A), замечания ревью касаются
-  недокументированных форм (перечень в §6.4), а не уже одобренных исключений.
+  `docs/style-rules-audit.md` §8/§9.4 (baseline §4A); замечания ревью о
+  недокументированных формах закрыты §10 и новыми секциями §8 (R-013,
+  `reviews/STYLE.md`); отложенные косметические константы/имена остаются
+  зарегистрированными ref-backed исключениями, а не хаком ради очков.
 - **Структурные пропуски без не-padding байт.** `gap-unexplained` с 0
   non-padding байтами (switch/jump-table хвосты, padding, CRT/library вне
   module range) при `structure_only_strong: []` и `0 strong` допустимы и
@@ -683,14 +741,21 @@ B17 S1–S4, B18-N02, B20-N02, B21 N-01, B22 F-N1).
   `reccmp --nolib`, `datacmp`, `verexp`, `vtable` выполнялись выборочно (не
   все пачки/модули); отчёты `reports/inventory/*.json` в части пачек
   перезаписывались штатным `ref_inventory.py` (git-ignored), tracked-файлы
-  ревью не меняли. Выводы о возможности закрыть остаток (B04-M1,
-  ENGINE F2) требуют сборки/замера владельцем.
+  ревью не меняли. После ревью remediation-батч пересобрал только 4 EOL-цели
+  (`SAIL`, `DIALOG_TERMINAL`, `drunkard`, `FORT_CANNON`; `.text` parity OK,
+  reccmp построчно без отличий от baseline) и закрыл B04-M1 пересборкой
+  (`STATUS` `ResolveIni` 100.00%); `ENGINE` `Realize_Layers` (99.79%) и
+  `FIRE1` (98.895% eff) остаются описанными резидентами с синхронизированными
+  notes.
 - **Покрытие выборочное.** Ревьюеры не читали построчно все 105 модулей и все
   100%-строки: приоритет — строки ниже 100%, исключения, asm-блоки, raw views,
   недавние изменения; для 100%-строк опора на reccmp + выборочные asm/diff.
   Поэтому находки — подтверждённые случаи, а не доказательство отсутствия
-  других дефектов; «непроверенные подозрения» в отчётах пачек (напр. S1–S4
-  B17, B10-n1, B18-N02, B20-N04, B21 N-01, B22 F-N1) в счётчики не входят.
+  других дефектов. «Непроверенные подозрения» в отчётах пачек (S1–S4 B17,
+  B10-n1, B18-N02, B20-N04, B21 N-01, B22 F-N1, B07/B12 flagged) разобраны
+  R-017 (`reviews/R017-suspicions.md`); подтверждённые (a) внесены в bug-log
+  #510–#523, класс (c) (3 пункта) остаётся принятым ограничением — нужны
+  runtime-трассы/доказательство достижимости.
 - **Coverage gaps baseline §4C — расхождения устранены (AUDIT-GAPS-P0).**
   Проверены сырые байты PE, диспетчеры switch и отчёты reccmp: все 7
   non-padding gap-строк baseline §4C — non-code (alignment padding +
@@ -737,36 +802,32 @@ B17 S1–S4, B18-N02, B20-N02, B21 N-01, B22 F-N1).
   `0x10003cc0`; B14 ошибочно относил non-padding gap к CRT; B15 не разбирал
   VideoCamera; B16 не указывал старты gap-ов; B12 — частично), baseline §4C —
   примечанием о resolution.
-- **Расхождение severity для незамаркированного CRT-startup.** `B04-B1`
-  (STATUS) и `B19-01` (FANTOMS) — BLOCKER; эквивалентные `B06-F06` (MAP
-  0x100128dc) и `B16-m1` (WS_BACKGROUND 0x10002400, WS_BUTTON 0x10001d06) —
-  MINOR; при этом notes MAP/WS_* также явно рассчитывают на auto-match.
-  Нужно единое правило/решение владельца (маркер LIBRARY обязателен →
-  пересборка/перезамер 5 целей; либо официальное исключение в plan/notes).
-- **`docs/unmarked-debt.md` устарел по счётчикам.** Файл заявляет 10,354
-  code markers / 10,260 on start / 94 off-start (2026-12-23), тогда как live
-  `marker_audit.py` (baseline §4B/§5.3) — 10,363 / 10,261 / 102; вывод
-  «Current debt: None» подтверждается `ref_inventory` 105/105, но счётчики
-  требуют обновления.
+- **Расхождение severity для незамаркированного CRT-startup — закрыто.**
+  `B04-B1` (STATUS) и `B19-01` (FANTOMS) были BLOCKER, эквивалентные
+  `B06-F06` (MAP 0x100128dc) и `B16-m1` (WS_BACKGROUND 0x10002400,
+  WS_BUTTON 0x10001d06) — MINOR; принято единое правило (маркер LIBRARY
+  обязателен), все пять `LIBRARY`-маркеров добавлены, `function_count`
+  228/41/198/18/15, отчёты перегенерированы, notes согласованы.
+- **`docs/unmarked-debt.md` — счётчики актуализированы (R-015).** Файл
+  обновлён на 2027-01-01: 10,368 code markers / 10,266 on start / 102
+  off-start, 0 data-side в чужой секции; `ref_inventory` 105/105 exit 0,
+  «Current debt: None»; TOWN/MAP full-report CRT-only `LIBRARY` drift
+  задокументирован как link-closure ограничение (`reviews/R015-catalogue.md`).
 - **Baseline vs вердикты ревью.** `reviews/baseline-audits.md` — снимок
-  метрик/аудитов (`50 closed / 55 in progress`, 194/184 ниже 100%), он не
-  выставляет вердикты ревью; расхождение с 19 CLOSED / 15 AWR / 71 FINDINGS
-  объясняется разными определениями (§6.1). Baseline §3 содержит полную
-  per-target таблицу метрик; при синтезе использованы её значения и таблицы
-  `reviews/B*.md`.
-- **Конкурентные правки рабочего дерева после ревью.** На момент сводки
-  `git status --short` показывает незакоммиченные изменения других воркеров:
-  `M docs/original-engine-bugs.md` (новые записи #390–#408),
-  `M docs/style-rules-audit.md`, `M notes/{core,module_loader,linker,abordage_loader,alphablender,videocamera,message_terminal,demologic}.md`
-  и EOL-правки `sd1_source/ABORDAGE_LOADER/b_0_norm.cpp`, `b_1_calc.cpp`;
-  в ходе сводки также появились правки `notes/fire*.md`,
-  `reccmp/annotations/FOUNTAIN.cpp`, `sd1_source/FOUNTAIN/{FOUNTAIN.h,b_mesh.cpp}`
-  от параллельных воркеров (плюс untracked `docs/blind-spots.*`,
-  `docs/structure-spans.csv`, `reviews/`, `docs/decompilation-review.md`).
-  Отчёты `reports/reccmp/*` не
-  перегенерированы после этих правок; статусы «закрыто в рабочем дереве» в
-  §6.3 относятся к bug-log-записям, но не к перезамеру/коммиту. Baseline §1
-  фиксировал только `M docs/original-engine-bugs.md` на момент своего запуска.
+  метрик/аудитов на момент ревью (`50 closed / 55 in progress`, 194/184 ниже
+  100%; текущие — 193/183 и 99.362511%, §6.1), он не выставляет вердикты
+  ревью; расхождение с 19 CLOSED / 15 AWR / 71 FINDINGS объясняется разными
+  определениями (§6.1). Baseline §3 содержит полную per-target таблицу
+  метрик; при синтезе использованы её значения и таблицы `reviews/B*.md`.
+- **Рабочее дерево после remediation-батча.** Все изменения remediation
+  остаются uncommitted и unstaged, git-индекс пуст: `docs/original-engine-bugs.md`
+  (#390–#523), `docs/style-rules-audit.md` (§10), `docs/unmarked-debt.md`,
+  `tools/reccmp/add_source.py`, синхронизированные `notes/*.md`, 8 EOL-файлов
+  `sd1_source/`; untracked `reviews/*.md` (включая этот отчёт и
+  `reviews/FINAL-SYNC.md`). Канонические отчёты перегенерированы только для
+  4 пересобранных EOL-целей и `ACTION_EDITOR` (report-sync: source-snippet);
+  правки docs/notes не меняют reccmp-строки (project_totals: 4627/4627,
+  99.362511%). Коммит/пуш — только по явной команде пользователя.
 - **Мелкие расхождения в путях per-batch сводок.** В B04 summary указан
   `reports/reviews/B04-STATUS.md`, в B09 — `reports/B09-NAVIGATOR.md`;
   фактически отчёты лежат в `reviews/B04-STATUS.md` и
@@ -778,28 +839,31 @@ B17 S1–S4, B18-N02, B20-N02, B21 N-01, B22 F-N1).
 ## 7. Реестр находок (remediation registry)
 
 Сквозные корневые классы находок; id `R-xxx` — для отслеживания исправлений,
-ссылками на Per-batch id из §6.2–§6.3. Статус на 2027-01-01 (synth, read-only):
-`open` — не исправлено; `fixed-wt` — исправление/запись есть в текущем
-рабочем дереве (uncommitted, требует проверки/коммита); `decision` — нужно
-решение владельца (форма/исключение/приоритет).
+ссылками на Per-batch id из §6.2–§6.3. Статус на 2027-01-01 после
+remediation-батча (FINAL-SYNC, read-only проверка):
+`closed` — исправлено и проверено (изменения uncommitted, git-индекс пуст);
+`closed-residual` — закрыто с явно документированным принятым остатком;
+`accepted` — принятый остаток/исключение без открытого действия.
+Открытых `open`/`decision` пунктов нет; коммит/пуш — по явной команде
+владельца.
 
 | R-id | Severity | Класс | Модули / находки | Доказательство | Статус |
 |---|---|---|---|---|---|
-| R-001 | BLOCKER | Отсутствует LIBRARY-маркер CRT startup, завышен `function_count` | STATUS B04-B1; FANTOMS B19-01; тот же класс MAP B06-F06, WS_BACKGROUND/WS_BUTTON B16-m1 | `reports/reccmp/{STATUS,FANTOMS,MAP,WS_BACKGROUND,WS_BUTTON}.json` rows `__DllMainCRTStartup@12`; аннотации без маркера; `ref_inventory` class=library; baseline §5.1 | open (decision по единому правилу для MAP/WS_*) |
-| R-002 | BLOCKER/MAJOR | Открытый `datacmp` ISSUE `g_eventNames` (CORE) | CORE-06 | live `reccmp-datacmp --target CORE --all`: Variables 76, Issues 1, exit 1; `reports/reccmp/CORE.json`; notes/core.md:36-37,82 | open |
-| R-003 | BLOCKER-risk | 7 non-padding coverage gaps не классифицированы в отчётах пачек | XWINDOWS, VideoCamera, land_sector, DIALOG_TERMINAL, WS_EDITSTRING, CAMERA_FOLLOW (§6.7) | baseline §4C/§5.2 (starts/sizes), `docs/blind-spots.*`; против: B05/B12/B14/B15/B16 | resolved (AUDIT-GAPS-P0: все 7 = padding/switch-таблицы или размеченные тела; comments каталогов + notes + отчёты B05/B12/B14/B15/B16; повторный blindspots 94 gaps / 0 non-padding) |
-| R-004 | MAJOR | Пропущенные/неполные записи bug-log (IDF-семейство) | B02 CORE-01..02/04; B04 M3/M4; B06-F01; B07-F02; B08-Boarding-M1, SQUAD-M4; B09 M1/M2/M4/M5; B11 SHIP-01, CANNON-02; B12 M05/M08/M09; B13-01/07/16; B14 M03-M06; B15-M02; B16-M10/M11/M12/M13; B17-M01..M08; B19-02/06/08/09; B21-M-01; B22 Z-M1/M-M1/D-M1; B23-M01 | ref asm в §6.3 (1000D8B0, 100011A0, 100030C0, 10005580, 10001A50, 100051A0, 10002090, 10005B30 и др.); `docs/original-engine-bugs.md` до правок | mixed: B15 #395-#405 fixed-wt; остальные open |
-| R-005 | MAJOR | Пропущенные bug-log: dtor/uninitialized после failed Init / unchecked API NULL | B04-M2/M5; B07-F01/F05/F06; B08 SQUAD-M1/M2/M3, cam_twn-M1; B09-M3; B10-M1/M2/M3/M5; B11 SHIP-02, SAIL-01, CANNON-01; B12 M01-M04/M07; B13-09/10/11/17/18/19/20/24; B14-M01/M02/M07-M10; B15-M06/M07/M08/M09/M10/M11/M12; B16-M1..M9/M12; B18-M01/M02; B19-M03/M04/M05/M07/M10; B20-M01/M03; B21-M-02; B22 Z-M2/M-M2/D-M2/B-M1/F-M1 | ref asm §6.3; `docs/original-engine-bugs.md`; notes | mixed: B15/B20 fixed-wt (записи #395–#408), остальные open |
-| R-006 | MAJOR | Неполный/устаревший охват sibling-модулей в bug-log | INTRODUCTION/INTRODUCTION_NEW B10-M4 (#15/#89/#252–#254) | `ref 10004520/10001110/100010A0/100067E0/100068E0/10006870/10001120`; исходники | open |
-| R-007 | MAJOR | Противоречивое/устаревшее объяснение residue | ENGINE B01-F2 (notes vs report 99.79%); STATUS B04-M1 (ResolveIni 93.19% ↔ ISLAND form); FIRE1 B20-M02 (notes raw 100% vs 98.895% effective) | `reports/reccmp/{ENGINE,STATUS,FIRE1}.json`; `notes/{ENGINE,status,fire1}.md`; `ref/rea/ida/{ISLAND/10001300,STATUS/10010090,FIRE1/100015F0}` | open (B04-M1 needs rebuild to close) |
-| R-008 | MAJOR | Устаревшая/ошибочная запись bug-log #39 (MENU ResolveApp) | MENU B03-F3 | `docs/original-engine-bugs.md:735-746`; current `?ResolveApp@LOCALIZED_PATH@@QAEXPBDPAD@Z`; `1000F410.asm` 0x1000f455 xor esi,esi | open |
-| R-009 | MAJOR | Stale/contradictory current-state notes | TOWN B05-F01; MAP B06-F05; INTRODUCTION B10-M6; (+ MINOR drift across ~60 модулей) | `reports/reccmp/{TOWN,MAP,INTRODUCTION}.json`; notes; baseline §2 | open |
-| R-010 | MAJOR | Reconstruction artifacts: partial/view/overlay/raw-alias/API mirrors | ENGINE B01-F3/F4; CANNON-04; SKIP_TIME B19-10 | headers/sources §6.3; `notes/ENGINE.md:3843`; AGENTS «Remove reconstruction artifacts» | resolved (DECISION-ARTIFACTS): CANNON `CANNON_ENTITY` removed -> canonical `GAME_ENTITY` (70/70, 98.91%, remeasured); SKIP_TIME `SKIP_ENTITY` removed -> canonical `SHIP`/`m_state.m_speed.z` (37/37, 99.99%, remeasured); ENGINE overlay/API mirrors and `SKIP_TIME_WORLD_DATA` layout gaps are explicit proven ref-backed exceptions in `docs/style-rules-audit.md` §8.3/§8.61 |
-| R-011 | MAJOR | Codegen-only dead code / UB / write-only locals under rule 2/C | Boarding B08-Boarding-M2; MAP B06-F04; WS_SLIDER B17-WS2-M09 | исходники/ref asm/notes (см. §6.3) | resolved (DECISION-ARTIFACTS): Boarding dead-code guard/returns, WS_SLIDER `SetValue` missing-return UB (bug #509) and MAP write-only locals are explicit ref-backed exceptions in style-audit §8.19/§8.4/§8.67; zero reccmp row loss |
-| R-012 | MINOR | LF-only C/C++ files | SAIL 5× (SAIL-02); ABORDAGE_LOADER 2× (B15-m03); DIALOG_TERMINAL f_link.cpp (B14-m06); drunkard c_load.cpp (B22-D-m2); FORT_CANNON d_gun.cpp (B23-m01) | побайтовая проверка/git, AGENTS CRLF | open |
-| R-013 | MINOR | Undocumented style-audit entries / naming / magic numbers | ENGINE F6/F7; ACTION_EDITOR B13-21; CANNON-05/06; SAIL-04; B05-F07; B08-Boarding-m1; B08-SQUAD-m1; B15-m02; B16-m3; B17-m03/m04; B19-20; B20-m07; B23-m03; B14-m07 | `style_rules_scan`, `docs/style-rules-audit.md §8`, исходники | open |
-| R-014 | MINOR | Stale counts/folded names/line refs in notes & bug-log | почти все пачки (см. §6.4) | reports/reccmp, annotations, notes; baseline §4B/§5.3 | open |
-| R-015 | MINOR | Catalogue/full-report/data drift (CRT markers not in full; WS_LIST STRING/GLOBAL; source snippet; marker audit) | B05-F03; B06-F07; B13-22; B16-m2; B17-m01; B12-m01; B06-F06/B16-m1 | `reports/reccmp/*_full.json`, `reccmp/annotations`, `docs/unmarked-debt.md` | open (unmarked-debt counts stale 10354/10260/94 vs 10363/10261/102) |
-| R-016 | NOTE | Allowed residues/exception ledger | 194 raw/184 eff ниже 100%; 33 approved asm; 413 style candidates | baseline §2/§4; per-batch residue tables | accepted (кроме R-007/R-011) |
-| R-017 | NOTE | Suppressed suspicions / coverage limits | B17 S1–S4; B10-n1; B18-N02; B20-N04; B21 N-01; B22 F-N1; B07/B12 flagged suspicions | per-batch reports (не в счётчиках findings) | follow-up if owner wants |
-| R-018 | NOTE | Concurrent post-review edits in working tree | docs/original-engine-bugs.md #390–#408, docs/style-rules-audit.md, 8 notes, EOL files | `git status --short`; `git diff --stat`; baseline §1 | verify/commit by owner; reports not regenerated |
+| R-001 | BLOCKER | Отсутствует LIBRARY-маркер CRT startup, завышен `function_count` | STATUS B04-B1; FANTOMS B19-01; тот же класс MAP B06-F06, WS_BACKGROUND/WS_BUTTON B16-m1 | `reccmp/annotations/{STATUS,FANTOMS,MAP,WS_BACKGROUND,WS_BUTTON}.cpp` (`0x1001471d`/`0x10005422`/`0x100128dc`/`0x10002400`/`0x10001d06` — `LIBRARY`); `reports/reccmp/*.json` `function_count` 228/41/198/18/15; `project_totals.py` 4627/4627 | **closed**: все 5 `LIBRARY`-маркеров добавлены, отчёты перегенерированы, notes/INDEX согласованы (§6.2/§6.7) |
+| R-002 | BLOCKER/MAJOR | Открытый `datacmp` ISSUE `g_eventNames` (CORE) | CORE-06 | live `reccmp-datacmp --target CORE --all`: Variables 76, Issues 0, exit 0; `reports/reccmp/CORE.json` 114/114 98.877374%; notes/core.md | **closed**: ISSUE устранён, notes актуализированы |
+| R-003 | BLOCKER-risk | 7 non-padding coverage gaps не классифицированы в отчётах пачек | XWINDOWS, VideoCamera, land_sector, DIALOG_TERMINAL, WS_EDITSTRING, CAMERA_FOLLOW (§6.7) | baseline §4C/§5.2 (starts/sizes), `docs/blind-spots.*`; против: B05/B12/B14/B15/B16 | **closed** (AUDIT-GAPS-P0: все 7 = padding/switch-таблицы или размеченные тела; comments каталогов + notes + отчёты B05/B12/B14/B15/B16; повторный blindspots 94 gaps / 0 non-padding) |
+| R-004 | MAJOR | Пропущенные/неполные записи bug-log (IDF-семейство) | B02 CORE-01..02/04; B04 M3/M4; B06-F01; B07-F02; B08-Boarding-M1, SQUAD-M4; B09 M1/M2/M4/M5; B11 SHIP-01, CANNON-02; B12 M05/M08/M09; B13-01/07/16; B14 M03-M06; B15-M02; B16-M10/M11/M12/M13; B17-M01..M08; B19-02/06/08/09; B21-M-01; B22 Z-M1/M-M1/D-M1; B23-M01 | ref asm в §6.3; `docs/original-engine-bugs.md` #390–#523; `reviews/BUGLOG-AUDIT.md` | **closed**: все MAJOR bug-log-находки покрыты записями/расширениями (#390–#523, 522 записи #1..#523 без retired #39) |
+| R-005 | MAJOR | Пропущенные bug-log: dtor/uninitialized после failed Init / unchecked API NULL | B04-M2/M5; B07-F01/F05/F06; B08 SQUAD-M1/M2/M3, cam_twn-M1; B09-M3; B10-M1/M2/M3/M5; B11 SHIP-02, SAIL-01, CANNON-01; B12 M01-M04/M07; B13-09/10/11/17/18/19/20/24; B14-M01/M02/M07-M10; B15-M06/M07/M08/M09/M10/M11/M12; B16-M1..M9/M12; B18-M01/M02; B19-M03/M04/M05/M07/M10; B20-M01/M03; B21-M-02; B22 Z-M2/M-M2/D-M2/B-M1/F-M1 | ref asm §6.3; `docs/original-engine-bugs.md`; notes; `reviews/BUGLOG-AUDIT.md` | **closed**: все перечисленные классы покрыты #395–#523 (включая R-017 #510–#523); поведение preserved |
+| R-006 | MAJOR | Неполный/устаревший охват sibling-модулей в bug-log | INTRODUCTION/INTRODUCTION_NEW B10-M4 (#15/#89/#252–#254) | `ref 10004520/10001110/100010A0/100067E0/100068E0/10006870/10001120`; `docs/original-engine-bugs.md` #15/#89/#252–#254; `reviews/BUGLOG-AUDIT.md` | **closed**: все пять записей включают оба модуля с адресами/asm (проверено); правок не требовалось |
+| R-007 | MAJOR | Противоречивое/устаревшее объяснение residue | ENGINE B01-F2 (notes vs report 99.79%); STATUS B04-M1 (ResolveIni 93.19% ↔ ISLAND form); FIRE1 B20-M02 (notes raw 100% vs 98.895% effective) | `reports/reccmp/{ENGINE,STATUS,FIRE1}.json`; `notes/{ENGINE,status,fire1}.md`; `ref/rea/ida/{ISLAND/10001300,STATUS/10010090,FIRE1/100015F0}` | **closed**: STATUS `ResolveIni` 100.00% (пересобрано формой ISLAND; ниже 100% только документированный `STATUS::Execute` 98.92%); notes ENGINE/FIRE1 описывают фактические резиденты |
+| R-008 | MAJOR | Устаревшая/ошибочная запись bug-log #39 (MENU ResolveApp) | MENU B03-F3 | `docs/original-engine-bugs.md` (нумерация 38→40, #39 отсутствует); current `?ResolveApp@LOCALIZED_PATH@@QAEXPBDPAD@Z`; `1000F410.asm` 0x1000f455 xor esi,esi; `notes/menu.md` | **closed**: ошибочная #39 снята (пропуск номера сохранён намеренно), #37 оставлена; notes согласованы |
+| R-009 | MAJOR | Stale/contradictory current-state notes | TOWN B05-F01; MAP B06-F05; INTRODUCTION B10-M6; (+ MINOR drift across ~60 модулей) | `reports/reccmp/{TOWN,MAP,INTRODUCTION}.json`; notes; `reviews/NOTES-A.md`..`NOTES-E.md` | **closed**: notes синхронизированы (NOTES-A..E + ранее STATUS/CORE/B15), исторические pass-блоки помечены как исторические; хвостовой пробел `notes/map.md:2154` исправлен (`git diff --check` чист) |
+| R-010 | MAJOR | Reconstruction artifacts: partial/view/overlay/raw-alias/API mirrors | ENGINE B01-F3/F4; CANNON-04; SKIP_TIME B19-10 | headers/sources §6.3; `notes/ENGINE.md`; AGENTS «Remove reconstruction artifacts» | **closed** (DECISION-ARTIFACTS): CANNON `CANNON_ENTITY` removed -> canonical `GAME_ENTITY` (70/70, 98.91%, remeasured); SKIP_TIME `SKIP_ENTITY` removed -> canonical `SHIP`/`m_state.m_speed.z` (37/37, 99.99%, remeasured); ENGINE overlay/API mirrors and `SKIP_TIME_WORLD_DATA` layout gaps are explicit proven ref-backed exceptions in `docs/style-rules-audit.md` §8.3/§8.61 |
+| R-011 | MAJOR | Codegen-only dead code / UB / write-only locals under rule 2/C | Boarding B08-Boarding-M2; MAP B06-F04; WS_SLIDER B17-WS2-M09 | исходники/ref asm/notes (см. §6.3) | **closed** (DECISION-ARTIFACTS): Boarding dead-code guard/returns, WS_SLIDER `SetValue` missing-return UB (bug #509) and MAP write-only locals are explicit ref-backed exceptions in style-audit §8.19/§8.4/§8.67; zero reccmp row loss |
+| R-012 | MINOR | LF-only C/C++ files | SAIL 5× (SAIL-02); ABORDAGE_LOADER 2× (B15-m03); DIALOG_TERMINAL f_link.cpp (B14-m06); drunkard c_load.cpp (B22-D-m2); FORT_CANNON d_gun.cpp (B23-m01) | побайтовая проверка/git (`git ls-files --eol`: w/crlf), AGENTS CRLF; `reviews/EOL.md` | **closed**: 8 файлов переведены в CRLF; SAIL/DIALOG_TERMINAL/drunkard/FORT_CANNON пересобраны, `.text` parity OK, reccmp --nolib построчно 0 отличий от baseline, datacmp 0 issues |
+| R-013 | MINOR | Undocumented style-audit entries / naming / magic numbers | ENGINE F6/F7; ACTION_EDITOR B13-21; CANNON-05/06; SAIL-04; B05-F07; B08-Boarding-m1; B08-SQUAD-m1; B15-m02; B16-m3; B17-m03/m04; B19-20; B20-m07; B23-m03; B14-m07 | `style_rules_scan`, `docs/style-rules-audit.md` §8/§10, исходники; `reviews/STYLE.md` | **closed**: все пункты разобраны в §10, добавлены §8.83/§8.84/§8.85 и записи §8; `#pragma`/B13-22/notes-ссылки/#169 закрыты; отложенные косметические константы/имена — ref-backed исключения |
+| R-014 | MINOR | Stale counts/folded names/line refs in notes & bug-log | почти все пачки (см. §6.4) | reports/reccmp, annotations, notes; `reviews/NOTES-A..E.md`, `reviews/R015-catalogue.md` | **closed-residual**: счётчики/folded-имена/line refs в notes синхронизированы (NOTES-A..E), #169 исправлен; остаточные исторические `DT_PATH`/классификация #36 и часть старых `файл:строка` в bug-log — принятый документационный долг (не влияет на поведение/reccmp; `reviews/BUGLOG-AUDIT.md`) |
+| R-015 | MINOR | Catalogue/full-report/data drift (CRT markers not in full; WS_LIST STRING/GLOBAL; source snippet; marker audit) | B05-F03; B06-F07; B13-22; B16-m2; B17-m01; B12-m01; B06-F06/B16-m1 | `reports/reccmp/*_full.json`, `reccmp/annotations`, `docs/unmarked-debt.md`, `reviews/R015-catalogue.md` | **closed**: unmarked-debt обновлён (10368/10266/102, ref_inventory 105/105); TOWN 35/178 и MAP 54/217 CRT-only LIBRARY drift — доказанное link-closure ограничение full-отчёта; WS_LIST 15 STRING/datacmp 0; B13-12/B12-m01 в notes; B13-22 source-snippet исправлен; --nolib строки без изменений |
+| R-016 | NOTE | Allowed residues/exception ledger | 193 raw/183 eff ниже 100%; 33 approved asm; 413 style candidates | reports/reccmp, `docs/style-rules-audit.md` §9.4/§10, per-batch residue tables | **accepted**: остатки — compiler/source-shape residue с разбором в notes; R-007/R-011 закрыты |
+| R-017 | NOTE | Suppressed suspicions / coverage limits | B17 S1–S4; B10-n1; B18-N02; B20-N04; B21 N-01; B22 F-N1; B07/B12 flagged suspicions | `reviews/R017-suspicions.md`; `reviews/BUGLOG-AUDIT.md`; bug-log #510–#523 и дополнения #61/#94/#111/#114/#178/#202/#239/#357 | **closed-residual**: все 37 подозрений классифицированы (17 a, 4 a-уже, 13 b, 3 c); (a) внесены в bug-log; класс (c) (повторные OpenFile/Load Cinema, NSEA BuildPatch cap 8704, NSEA failed-Init m_service, Fish Spawn capacity, shelf simultaneous instances) — принятое ограничение: нужны runtime-трассы/доказательство достижимости |
+| R-018 | NOTE | Concurrent post-review edits in working tree | docs/original-engine-bugs.md #390–#408, docs/style-rules-audit.md, 8 notes, EOL files | `git status --short`; `git diff --stat`; `project_totals.py`; `reviews/FINAL-SYNC.md` | **closed**: правки поглощены и проверены remediation-батчем (bug-log #390–#523, style-audit §10, notes sync, EOL 4 цели пересобраны/отчёты обновлены); рабочее дерево uncommitted, git-индекс пуст; коммит/пуш — по команде владельца |

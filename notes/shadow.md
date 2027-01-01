@@ -20,16 +20,15 @@ scheduling.
 | `datacmp --all` | 1 variable, 0 issues |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
-| `.text` / `.rdata` / `.data` / `.reloc` | `0x4552` / `0x85f` / `0xd20` / `0x564` against the reference `0x4552` / `0x85f` / `0xd40` / `0x568` |
+| `.text` / `.rdata` / `.data` / `.reloc` | `0x4552` / `0x85f` / `0xd40` / `0x564` against the reference `0x4552` / `0x85f` / `0xd40` / `0x568` |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts, `COMPILER-MATCH`, no ref-only/ours-only |
 | structure audit | `gap-unexplained` 0, 0 strong structure-only starts, module range all `padding`/instruction |
 
-The `.data`/`.reloc` difference is one 12-byte string and its relocation: the
-reference carries **two** copies of `"coordinator"` (0x10007040 and 0x1000704c)
-because the two arguments are two distinct literal objects; our compiler merges
-the identical literals in one expression, so one copy survives. Every push still
-matches (Init is a literal 100%), and the two strings the module passes are
-identical, so this is not a behavioural difference.
+`.data` matches the reference size (`0xd40`) and both sides carry **two**
+copies of `"coordinator"` (0x10007040 and 0x1000704c, the two distinct
+literal objects). The only section-size delta is `.reloc` (`0x564` vs
+`0x568`, four bytes smaller); `.text`/`.rdata`/`.data` are equal and the
+module bytes match.
 
 ## Inventory
 
@@ -40,12 +39,12 @@ identical, so this is not a behavioural difference.
 | ref address | body | our symbol | row |
 |---|---|---|---|
 | 0x10001000 | `CreateEntity`: `new 0x9C`, vptr + `[+0x84] = -1` inlined (there is no separate constructor body) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001030 | `ret 0Ch`, returns 0 | `?ProcessMessage@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001040 | `ret 8`, returns 0 (folded pair) | `?Realize@Entity@@UAEJKJ@Z` (survivor) | 100 |
-| 0x10001050 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
+| 0x10001030 | `ret 0Ch`, returns 0 | `?ProcessMessage@Entity@@UAEJKKK@Z` (`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | 100 |
+| 0x10001040 | `ret 8`, returns 0 (folded pair) | `?Realize@Entity@@UAEJKJ@Z` (`Entity::Realize`) | 100 |
+| 0x10001050 | `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` (`Entity::Init`) | 100 |
 | 0x10001060 | `ret 4`, returns 0 (folded 4-way) | `?f2@Entity@@UAEKK@Z` (survivor) | 100 |
 | 0x10001070 | scalar deleting destructor (32 B), stores the Entity table | `??_ESHADOW@@UAEPAXI@Z` | 100 |
-| 0x10001090 | `SHADOW::Init` (195 B) | `?Init@SHADOW@@UAEKPAX@Z` | 100 |
+| 0x10001090 | `SHADOW::Init` (195 B) | `?Init@SHADOW@@UAEHPAX@Z` | 100 |
 | 0x10001160 | `SHADOW::ProcessMessage` (89 B) | `?ProcessMessage@SHADOW@@UAEKPAE@Z` | 100 |
 | 0x100011c0 | `SHADOW::Realize` (746 B), the draw | `?Realize@SHADOW@@UAEJKJ@Z` | 100 |
 | 0x100014b0 | `ret 4`, returns 0 | `?Execute@SHADOW@@UAEKK@Z` | 100 |

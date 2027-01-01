@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-26). First pass done: **37/37** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
-`datacmp` **181 variables / 0 issues**; `verexp` empty; all **3 vtables 100%**;
+`datacmp` **9 variables / 0 issues**; `verexp` empty; all **3 vtables 100%**;
 PE structural audit clean in the module range. Thirty-six of 37 rows are raw
 exact 100%; one row is open at 99.76 (`SKIP_TIME::SelectBehavior8`, single
 store/push scheduling placement), with every reference call, branch, field
@@ -19,12 +19,12 @@ than named globals. `CalcAngle` keeps its normalized value in a `float` local
 |---|---|
 | `reccmp --nolib` | Accuracy **99.99%**, Progress **99.99%**, Implemented **100.00% (37 / 37)** |
 | exact rows | **36 / 37** function rows raw 1.0 + **3 / 3** vtables at 100.00%; 1 open row listed below (`SelectBehavior8` 99.76) |
-| `reccmp-datacmp --all` | **181 variables, 0 issues** (174 initialized `.data` globals/strings + 7 named `.rdata` constants, all MATCH; Execute's nine compiler float literals and `3.0f` auto-match as FLOAT) |
+| `reccmp-datacmp --all` | **9 variables, 0 issues** (`g_defaultFieldValue`, `g_monthTable`, `g_zeroF`, `g_pi`, `g_inv2Pi`, `g_twoPi`, `g_threePiHalf`, `g_piHalf`, `g_seven` MATCH; 172 `STRING` markers cover the module literals; Execute's nine compiler float literals and `3.0f` auto-match as FLOAT) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `IDF` `0x1000a0b8`, `Entity` `0x1000a0c4`, `SKIP_TIME` `0x1000a0e8` (catalogue ref addresses) |
 | `.text` | ref virtual **`0x8c8c`**, accepted/analysis **`0x8c74`**; analysis parity `.text 0x8c74` on both sides |
-| `.rdata` | ref virtual **`0xa12`**, accepted **`0x992`**, analysis **`0x9b2`**; the `3.0f` literal and Execute's nine float constants are compiler float constants (accepted `0x1000a10c`.. vs ref `0x1000a138`..) and shift the following named constants; all 181 annotated variables match by name/value in datacmp; vtable region bytes differ because our function addresses/order differ (all 3 tables 100% by symbol); remainder is CRT closure |
-| `.data` | ref virtual **`0x29b8`**, accepted/analysis **`0x2978`**; module initialized block `0x1000b030..0x1000b883` (**0x854 bytes**) is byte-identical to ref, including all strings and dead date/month tables; remaining size difference is CRT/library closure |
+| `.rdata` | ref virtual **`0xa12`**, accepted **`0x992`**, analysis **`0x9b2`**; the `3.0f` literal and Execute's nine float constants are compiler float constants (accepted `0x1000a10c`.. vs ref `0x1000a138`..) and shift the following named constants; the nine GLOBAL variables match by name/value in datacmp (the string literals are `STRING` markers); vtable region bytes differ because our function addresses/order differ (all 3 tables 100% by symbol); remainder is CRT closure |
+| `.data` | ref virtual **`0x29b8`**, accepted/analysis **`0x2878`**; module initialized block `0x1000b030..0x1000b883` (**0x854 bytes**) preserves the reference string/date/month layout and values; remaining size difference is CRT/library closure |
 | `.reloc` | ref **`0xa12`**, ours **`0x900`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447; module objects `0x0b/8447` x6) + RTM `VC98\LIB`, `/ML`; Rich **`LIB-DIFF`** (ref-only `0x0c1c7b` product 12 build 7291 x2; count diffs `0x10000` 48/47, `0xa1fe8` 69/60, `0xb20ff` 4/6, `0xe1c83` 15/13, `0x131f62` 5/3) |
 | target row | `tools/recon/targets.json`: `cflags` `["/Ob2", "/Ow"]`; `/Ob2` inlines the `IDF` scalar deleting destructor body and `/Ow` reproduces the reference alias assumption (fixes `ProcessMessage` to 100.00%) |
@@ -36,8 +36,8 @@ than named globals. `CalcAngle` keeps its normalized value in a `float` local
 `python tools\recon\ref_inventory.py --target SKIP_TIME`: **181** bodies,
 **37 module**, **144 library**, **0 unknown**; export `0x10002dd0` is
 `?CreateEntity@@YAPAVEntity@@PAD@Z`. The catalogue has **37 FUNCTION**
-markers, **114 LIBRARY** markers, **191 GLOBAL** markers and **3 VTABLE**
-markers; `--check-catalogue` reports `module bodies: 37` with no missing
+markers, **114 LIBRARY** markers, **9 GLOBAL** markers, **172 STRING** markers
+and **3 VTABLE** markers; `--check-catalogue` reports `module bodies: 37` with no missing
 module body and only `_srand` in the non-module review list.
 
 ### Function map
@@ -52,25 +52,25 @@ module body and only `_srand` in the non-module review list.
 | 0x10001270 | `IDF::LoadIndex` | `?LoadIndex@IDF@@QAEHXZ` | 100 |
 | 0x10001340 | `IDF::LoadRecord` | `?LoadRecord@IDF@@QAEHH@Z` | 100 |
 | 0x10001520 | `IDF::FindField` | `?FindField@IDF@@QAEPBDHPBD@Z` | 100 |
-| 0x10001590 | folded Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x100015a0 | folded Entity `f5` (`xor eax,eax; ret 0c`) | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x100015b0 | folded Entity `LoadState` (`ret 4`) | `?Realize@Entity@@UAEKK@Z` | 100 |
-| 0x100015c0 | folded Entity `CreateState` (`ret 8`) | `?CreateState@Entity@@UAEKKK@Z` | 100 |
-| 0x100015d0 | Entity scalar deleting dtor | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x100015f0 | `SKIP_TIME_WORLD` ctor | `??0SKIP_TIME_WORLD@@QAE@XZ` | 100 |
-| 0x10001630 | `SKIP_TIME_WORLD` dtor | `??1SKIP_TIME_WORLD@@QAE@XZ` | 100 |
-| 0x10001640 | `SKIP_TIME_WORLD::LoadShips` | `?LoadShips@SKIP_TIME_WORLD@@QAEHXZ` | 100 |
-| 0x10001da0 | `SKIP_TIME_WORLD::LoadCannons` | `?LoadCannons@SKIP_TIME_WORLD@@QAEHXZ` | 100 |
-| 0x10002100 | `SKIP_TIME_WORLD::LoadNations` | `?LoadNations@SKIP_TIME_WORLD@@QAEHXZ` | 100 |
-| 0x10002280 | `SKIP_TIME_WORLD::LoadOfficers` | `?LoadOfficers@SKIP_TIME_WORLD@@QAEHXZ` | 100 |
-| 0x10002600 | `SKIP_TIME_WORLD::LoadItems` | `?LoadItems@SKIP_TIME_WORLD@@QAEHXZ` | 100 |
-| 0x10002770 | `SKIP_TIME_WORLD::FindShipIndex` | `?FindShipIndex@SKIP_TIME_WORLD@@QAEHPBD@Z` | 100 |
-| 0x100027d0 | `SKIP_TIME_WORLD::LoadSkills` | `?LoadSkills@SKIP_TIME_WORLD@@QAEHXZ` | 100 |
-| 0x10002a10 | `SKIP_TIME_WORLD::LoadIslands` | `?LoadIslands@SKIP_TIME_WORLD@@QAEHXZ` | 100 |
-| 0x10002d40 | `SKIP_TIME_WORLD::LoadAll` | `?LoadAll@SKIP_TIME_WORLD@@QAEXXZ` | 100 |
+| 0x10001590 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` (`Entity::Init`) | 100 |
+| 0x100015a0 | folded Entity 3-arg `ProcessMessage` (`xor eax,eax; ret 0c`) | `?ProcessMessage@Entity@@UAEJKKK@Z` (`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | 100 |
+| 0x100015b0 | folded Entity `LoadState` (`ret 4`) | `?Execute@Entity@@UAEJK@Z` (`Entity::LoadState`) | 100 |
+| 0x100015c0 | folded Entity `CreateState` (`ret 8`) | `?CreateState@Entity@@UAEKKK@Z` (`Entity::CreateState`) | 100 |
+| 0x100015d0 | Entity scalar deleting dtor | `??_GEntity@@UAEPAXI@Z` (`Entity::\`scalar deleting destructor'`) | 100 |
+| 0x100015f0 | `WORLD_DATA` ctor | `??0WORLD_DATA@@QAE@XZ` | 100 |
+| 0x10001630 | `WORLD_DATA` dtor | `??1WORLD_DATA@@QAE@XZ` | 100 |
+| 0x10001640 | `WORLD_DATA::LoadShips` | `?LoadShips@WORLD_DATA@@QAEHXZ` | 100 |
+| 0x10001da0 | `WORLD_DATA::LoadCannons` | `?LoadCannons@WORLD_DATA@@QAEHXZ` | 100 |
+| 0x10002100 | `WORLD_DATA::LoadNations` | `?LoadNations@WORLD_DATA@@QAEHXZ` | 100 |
+| 0x10002280 | `WORLD_DATA::LoadOfficers` | `?LoadOfficers@WORLD_DATA@@QAEHXZ` | 100 |
+| 0x10002600 | `WORLD_DATA::LoadItems` | `?LoadItems@WORLD_DATA@@QAEHXZ` | 100 |
+| 0x10002770 | `WORLD_DATA::FindShipIndex` | `?FindShipIndex@WORLD_DATA@@QAEHPBD@Z` | 100 |
+| 0x100027d0 | `WORLD_DATA::LoadSkills` | `?LoadSkills@WORLD_DATA@@QAEHXZ` | 100 |
+| 0x10002a10 | `WORLD_DATA::LoadIslands` | `?LoadIslands@WORLD_DATA@@QAEHXZ` | 100 |
+| 0x10002d40 | `WORLD_DATA::LoadAll` | `?LoadAll@WORLD_DATA@@QAEXXZ` | 100 |
 | 0x10002dd0 | export `CreateEntity` (`new SKIP_TIME`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10002e10 | `SKIP_TIME` scalar deleting dtor | `??_ESKIP_TIME@@UAEPAXI@Z` | 100 |
-| 0x10002e80 | `SKIP_TIME::Init` | `?Init@SKIP_TIME@@UAEKPAX@Z` | 100 |
+| 0x10002e80 | `SKIP_TIME::Init` | `?Init@SKIP_TIME@@UAEHPAX@Z` | 100 |
 | 0x100032a0 | `SKIP_TIME::Execute` | `?Execute@SKIP_TIME@@UAEKK@Z` | 100 |
 | 0x10003650 | `SKIP_TIME::Realize` | `?Realize@SKIP_TIME@@UAEJKJ@Z` | 100 |
 | 0x100037c0 | `SKIP_TIME::ProcessMessage` | `?ProcessMessage@SKIP_TIME@@UAEKPAE@Z` | 100 |
@@ -79,7 +79,7 @@ module body and only `_srand` in the non-module review list.
 | 0x10003ed0 | `SKIP_TIME::SelectBehaviorDefault` | `?SelectBehaviorDefault@SKIP_TIME@@QAEXXZ` | 100 |
 | 0x10004000 | `SKIP_TIME::SelectBehavior7` | `?SelectBehavior7@SKIP_TIME@@QAEXXZ` | 100 |
 | 0x10004270 | `SKIP_TIME::AddShip` | `?AddShip@SKIP_TIME@@QAEHH@Z` | 100 |
-| 0x10004310 | `SKIP_TIME::f5` stub | `?f5@SKIP_TIME@@UAEKKKK@Z` | 100 |
+| 0x10004310 | `SKIP_TIME::ProcessMessage(dword, dword, dword)` | `?ProcessMessage@SKIP_TIME@@UAEJKKK@Z` | 100 |
 | 0x1000447b | CRT `_srand` body called from `Init` | `_srand` | 100 |
 
 ## Object and data layout
@@ -101,29 +101,31 @@ module body and only `_srand` in the non-module review list.
   `E+0x35540..35618`, width3/height3 `E+0x35684/88`, navigator id/event
   `E+0x3568C/90`, target id/ship `E+0x35694/98`, timerInt `E+0x3569C`,
   selection arg/selection `E+0x356A4/A0`).
-- `SKIP_SHIP_LINK` remains a local link record in
+- `SKIP_SHIP_LINK` remains a local link record (`dword id; PLAYER *data;`) in
   `sd1_source/SKIP_TIME/SKIP_TIME.h`; the former local `SKIP_ENTITY` partial
   view was removed in the 2027-01-01 decision-artifact pass. `d_main.cpp` now
   uses the canonical `SHIP *` from `COMMON_H/ship_entity.h` (inherited
   `GAME_ENTITY::m_owner`/`m_pos`/`m_dir.y`), reading the `+0x19C` word as
   `m_state.m_speed.z` (reference `SHIP/asm/10009400.asm:1233`,
-  `SKIP_TIME/asm/10003ED0.asm:41`). `SKIP_GAME_OBJ` uses the shared
-  `GAME_ENTITY_DESC`, game info uses shared `ENGINE_CONFIG`, `spriteRect` is
-  `RECT`, camera nodes use shared `ENGINE_CAMERA_RECORD`, and
-  `TEXTURED_SPRITE_FACE` is shared from `face.h`; no raw pointer arithmetic.
-  `SKIP_TIME_WORLD_DATA` keeps the opaque layout gaps
+  `SKIP_TIME/asm/10003ED0.asm:41`). The world object derives from the shared
+  `WORLD_DATA` (`SKIP_TIME_WORLD_DATA : public WORLD_DATA`), game info uses
+  shared `ENGINE_CONFIG`, `spriteRect` is `RECT`, camera nodes use shared
+  `ENGINE_CAMERA_RECORD`, and `TEXTURED_SPRITE_FACE` is shared from `face.h`;
+  no raw pointer arithmetic. `SKIP_TIME_WORLD_DATA` keeps the opaque layout gaps
   `unk_340A8[0x14]`/`unk_34340[0x1130]`/`unk_35558[0x10]`/`unk_35578[0x10C]`
   as documented layout exceptions (`docs/style-rules-audit.md` §8.61) because
   the reference only witnesses the offsets before/after them (`E+0x342F0`,
   `E+0x35540..35618`, `E+0x35684..356A4`).
   `CalcAngle` is a single inline helper in `d_main.cpp` with the reference
   normalization order and `g_zeroF` comparison.
-- Module data: 174 `.data` globals at `0x1000b030..0x1000b883` (shared ship
+- Module data: the `.data` block at `0x1000b030..0x1000b883` holds shared ship
   fields, event/navigator strings, dead loader strings, month names and the
-  `g_monthTable[13][32]` date table with empty leading row at `0x1000b678`)
-  plus 7 named `.rdata` constants (`g_zeroF`, the five angle doubles and
-  `g_seven`). All 181 are annotated `GLOBAL` and MATCH in `datacmp`; module
-  `.data` block is byte-identical to reference. The reference `3.0f` at
+  `g_monthTable[13][32]` date table with empty leading row at `0x1000b678`;
+  the `GLOBAL` variables are `g_defaultFieldValue` (`0x1000b488`) and
+  `g_monthTable` (`0x1000b678`), the rest of the 172 data markers are `STRING`.
+  The seven `.rdata` constants (`g_zeroF`, `g_pi`, `g_inv2Pi`, `g_twoPi`,
+  `g_threePiHalf`, `g_piHalf`, `g_seven`) are `GLOBAL` as well; all nine match
+  in `datacmp`. The reference `3.0f` at
   `0x1000a138` and Execute's nine float constants at `0x1000a13c..0x1000a15c`
   are emitted as compiler literals with no `GLOBAL` marker and match as
   auto-detected FLOATs on both sides.
@@ -181,14 +183,14 @@ functional identity and naming recheck: the body initializes the VAPI, core
 interface, renderer/API2D/sound services, watcher, screen size, texture,
 faces, sprite rect, scale, world data, cursor, viewport/fade/fov, srand/ticks,
 navigator, ship links, config copies and tail state as documented above. The
-canonical decorated symbol remains `?Init@SKIP_TIME@@UAEKPAX@Z`; no reference
+canonical decorated symbol remains `?Init@SKIP_TIME@@UAEHPAX@Z`; no reference
 SKIP_TIME DLL string contains `Init` or `api`.
 
 A fresh VS6 SP3 build reports `SKIP_TIME::Init (0x10002e80) is 100.00%
 similar to the original` (raw exact match); ordering the `InitFace` fields as
 `x, y, u, tw, th, v, color, back` reproduces the reference scheduled stores.
 Current build: Accuracy **99.99%**, Progress **99.99%**, Implemented **37 / 37**,
-datacmp 181 variables / 0 issues, vtables 3/3 100%, `verexp` empty, annotation
+datacmp 9 variables / 0 issues, vtables 3/3 100%, `verexp` empty, annotation
 lint clean, `.text` parity `0x8c74` on both sides; `method_queue.py refresh
 --matching` keeps only `SelectBehavior8` (99.76) below 100.
 
@@ -226,4 +228,7 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x8c74` bytes on both sides.
   - reccmp --nolib: 37/37 implemented, Accuracy/Progress 99.99% (baseline `SKIP_TIME::SelectBehavior8` 99.76 residue unchanged).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+- Original-engine bug references: #136-#138, #313/#345/#370 and #495-#497
+  (IDF LoadIndex/LoadRecord/Close, failed-Init destructor, Execute unchecked
+  camera/config) preserved.
 - Open questions/residues: none new.

@@ -45,14 +45,14 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1552a bytes on both sides` |
-| reccmp Accuracy | **99.82%** |
-| reccmp Progress | **99.82%** |
+| `build_debug_vc6.py` `.text` parity | `0x1553a bytes on both sides` |
+| reccmp Accuracy | **99.873787%** (reported 99.87%) |
+| reccmp Progress | **99.873787%** (reported 99.87%) |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 193 of 196 |
+| perfect function rows | 194 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
-| datacmp | **103 variables, 0 issues** (609 module string globals converted to direct literals / STRING markers; `g_strMain` stays a GLOBAL for the `g_strLeft` array-end compare and `g_strJonhGorynuch` stays a mutable buffer) |
+| datacmp | **102 variables, 0 issues** (annotation has 102 `GLOBAL` + 609 `STRING` markers; 609 module string globals converted to direct literals / STRING markers; `g_strMain` stays a GLOBAL for the `g_strLeft` array-end compare and `g_strJonhGorynuch` stays a mutable buffer) |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
 | annotation lint `--strict` | clean |
 | blindspots | inventory 378, annotated 371 at start + 1 interior, documented-unannotated 6, **blind 0 procedures / 0 bytes**, **gap-unexplained 0**, Ghidra 300 same_start / 0 Ghidra-only |
@@ -174,22 +174,28 @@ pragma changes no codegen. None is an error or a functional divergence.
   later closed at 100.00% by restoring its local `IDF` object, matching the
   first-loop `itemCount` guard and loop operand/cast order, and naming the
   reference stack-probe library row `__chkstk` (our PDB name).
-- Style: no `goto` or `LABEL_*` remains in module source; legacy callback
-  slots still take `int` function addresses as in surrounding module code.
+- Style: no `LABEL_*` names remain in module source; `RansackFindToken`
+  (`d_path.cpp`) keeps the reference search `goto fail`/`goto found` and the
+  dead-path `spilledLength` local, and `FindMarker` uses the same
+  `fail`/`found` search idiom. These are not yet listed in
+  `docs/style-rules-audit.md` §8.18 (open style-audit item, B07-F10). Legacy
+  callback slots still take `int` function addresses as in surrounding module
+  code.
 
 ## Inventory classification note
 
-`ref_inventory.py` reports 378 bodies as `module=1, library=351,
+`ref_inventory.py` currently reports **374 bodies** as `module=1, library=347,
 unknown=26` because the exported `CreateEntity` vtable `0x10017164` lies
 inside IDA's merged vtable range at `0x10017140`; only `CreateEntity` gets the
-`module` class. The real module code range is:
-- `0x10001000 .. 0x1000f180`: 200 inventory bodies (all game code; the first
+`module` class (four switch-table pseudo-bodies are filtered by the current
+inventory rules). The real module code range is:
+- `0x10001000 .. 0x1000f180`: 196 inventory bodies (all game code; the first
   CRT body is `??3@YAXPAX@Z` at `0x1000f180`).
 - `0x1000f180 ..`: 178 CRT/library procedures (all marked `LIBRARY` in the
   catalogue with their reference names; the DLL entry point `0x1000f9bd` is
   deliberately left as an automatic reccmp pair and documented in the
   catalogue as `UNCOVERED`).
-All 200 module-range inventory bodies are either marked `FUNCTION` or
+All 196 module-range inventory bodies are either marked `FUNCTION` or
 documented as non-bodies below.
 
 ## Non-body / artefact addresses in the module range
@@ -232,11 +238,11 @@ listed below (sorted worst first). No row is missing a body; checked differences
 are register allocation, stack-frame/temporary layout, block layout, or
 instruction scheduling. Remaining causes:
 
-- `RansackPath::ResolveApp` 82.85%: token expansion and recursive app
-  substitution match the reference inline split, expansion loop, tail copy and
-  both `@` markers; only the VC6 register-coloring residue remains (reference
-  keeps `this` in `ebx` and spills `next`/`segment`; our build spills `this` and
-  keeps `next` in `ebx`).
+- `RansackPath::ResolveApp` 83.60% (83.5955%): token expansion and recursive
+  app substitution match the reference inline split, expansion loop, tail copy
+  and both `@` markers; only the VC6 copy-equivalence/register-coloring residue
+  remains (reference keeps `this` in `ebx` and spills `next`/`segment`; our
+  build propagates `segment = next`, spills `this` and keeps `next` in `ebx`).
 - `RansackBlitBackground` 91.67%: verified source-shape/register residue.
 
 <details>
@@ -244,7 +250,7 @@ instruction scheduling. Remaining causes:
 
 | Matching | Address | Function |
 |---:|---|---|
-| 82.85% | 0x1000bdb0 | RansackPath::ResolveApp |
+| 83.60% | 0x1000bdb0 | RansackPath::ResolveApp |
 | 91.67% | 0x1000e160 | RansackBlitBackground |
 </details>
 
@@ -2541,12 +2547,12 @@ clean.
   and both `UnlockSprite` calls. The reference body is byte-for-byte the same
   hand-written pixel-loop assembly as the verified `TWN_FONT::BlendSurfaces`
   (`0x1000ffe0`), `MenuFont::BlendSurfaces` (`0x10010800`) and
-  `INTRO_FONT::BlendSurfaces` bodies (only the global addresses differ); the
+  `FONT::BlendSurfaces` bodies (only the global addresses differ); the
   fill-color C part now uses the same branch form as the TOWN/INTRODUCTION
   siblings (`if (!m_hasAvg) ... else ...`) and the pixel loop is the
   reference-matching `__asm` block under the user-approved 2026-12-25
   inline-assembly exception (same as `TWN_FONT::BlendSurfaces`,
-  `MenuFont::BlendSurfaces`, `INTRO_FONT::BlendSurfaces` and `MENU`
+  `MenuFont::BlendSurfaces`, `FONT::BlendSurfaces` and `MENU`
   `SaveSurfaceAsTga`; see `AGENTS.md` rule 4). No `#pragma optimize` is needed
   because inline assembly itself disables `/Oy` frame-pointer omission and
   reproduces the reference EBP frame, register allocation and spills. The

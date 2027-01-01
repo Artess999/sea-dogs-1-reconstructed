@@ -47,17 +47,17 @@ bodies plus the 0x10001020 constructor and the 0x10001390 element destructor).
 |---|---|---|---|
 | 0x10001000 | `CreateEntity`: `new 0x50C`, null check, tail `jmp ??0MARKER` (32 B) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001020 | `MARKER::MARKER`: Entity vptr, 16 element constructors, MARKER vptr (48 B) | `??0MARKER@@QAE@XZ` | 100 |
-| 0x10001050 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001060 | `ret 0Ch`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001070 | `ret 4`, returns 0 (folded 4-way) | `?Realize@Entity@@UAEKK@Z` (survivor) | 100 |
-| 0x10001080 | `ret 8`, returns 0 (folded pair) | `?f4@Entity@@UAEKKK@Z` (survivor) | 100 |
+| 0x10001050 | `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001060 | `ret 0Ch`, returns 0 | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x10001070 | `ret 4`, returns 0 (folded 4-way) | `?f2@Entity@@UAEKK@Z` | 100 |
+| 0x10001080 | `ret 8`, returns 0 (folded pair) | `?Realize@Entity@@UAEJKJ@Z` | 100 |
 | 0x10001090 | Entity scalar deleting destructor, stores the Entity table | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x100010b0 | MARKER scalar deleting destructor (calls the dtor, then deletes) | `??_EMARKER@@UAEPAXI@Z` | 100 |
 | 0x100010d0 | `MARKER::~MARKER`: vptr, 16 element destructors backwards, Entity vptr | `??1MARKER@@UAE@XZ` | 100 |
-| 0x10001100 | `MARKER::Init` (113 B) | `?Init@MARKER@@UAEKPAX@Z` | 100 |
-| 0x10001180 | `MARKER::ProcessMessage` (220 B) | `?ProcessMessage@MARKER@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001260 | `MARKER::f4` (232 B), the whole frame | `?f4@MARKER@@UAEKKK@Z` | 100 |
-| 0x10001350 | `ret 4`, returns 0 | `?Realize@MARKER@@UAEKK@Z` | 100 |
+| 0x10001100 | `MARKER::Init` (113 B) | `?Init@MARKER@@UAEHPAX@Z` | 100 |
+| 0x10001180 | `MARKER::ProcessMessage` (220 B) | `?ProcessMessage@MARKER@@UAEJPAE@Z` | 100 |
+| 0x10001260 | `MARKER::Realize` (232 B), the whole frame | `?Realize@MARKER@@UAEJKJ@Z` | 100 |
+| 0x10001350 | `ret 4`, returns 0 (`MARKER::Execute`) | `?Execute@MARKER@@UAEJK@Z` | 100 |
 | 0x10001360 | `MARKER_ELEMENT::MARKER_ELEMENT` (37 B) | `??0MARKER_ELEMENT@@QAE@XZ` | 100 |
 | 0x10001390 | element scalar deleting destructor (the inventory's one "unknown") | `??_GMARKER_ELEMENT@@UAEPAXI@Z` | 100 |
 | 0x100013b0 | element destructor body: vptr only (7 B) | `??1MARKER_ELEMENT@@UAE@XZ` | 100 |
@@ -69,7 +69,7 @@ bodies plus the 0x10001020 constructor and the 0x10001390 element destructor).
 
 Vtables: **0x10006098** `MARKER` (9 slots), **0x100060bc** `Entity` (9 slots),
 **0x100060e4** `MARKER_ELEMENT` (one slot: the destructor). MARKER overrides
-`Init`, `Realize`, `f4` and `ProcessMessage` and declares its own destructor; the
+`Init`, `Execute`, `Realize` and `ProcessMessage` and declares its own destructor; the
 element class has no other virtual.
 
 ## Contract facts
@@ -90,7 +90,7 @@ element class has no other virtual.
   sixteen, then re-spawn the element already targeting `id`, else the first
   element whose dead byte is set; each scan spawns and returns. Flag clear:
   kill every element with that target, or all of them when `id == -1`. Returns 0.
-- **`MARKER::f4(a, b)`** returns 0 unless `b == 0`; `step = (float)a * 0.001f`
+- **`MARKER::Realize(a, b)`** returns 0 unless `b == 0`; `step = (float)a * 0.001f`
   (`fild` of the integer argument), then the state calls `(0x15,4)`, `(0x0F,0)`,
   `(0x13,5)`, `(0x14,6)`, `(0x1B,1)`, `(0x0E,0)`, the sixteen element `Realize`
   passes, and `(0x1B,0)`, `(0x0E,1)`, `(0x15,2)`. Always returns 0.
@@ -135,14 +135,16 @@ None. All 21 function rows and all three vtables are raw exact at 100.00%.
 
 ## Gotchas
 
-- **The folded Entity stub at 0x10001070 must use the PDB's single `S_PUB32`
-  survivor name.** The four empty `ret 4` Entity methods fold at one address;
-  the PDB has four `S_GPROC32` records there, but one `S_PUB32` (which reccmp
-  matches by `SYMBOL`), currently `?Realize@Entity@@UAEKK@Z`. Naming the marker
-  after another folded method makes the 0x10001070 row unmatched (20/21) and
-  both Entity vtables point at a "no orig" slot. A rebuild can show the last
-  procedure name as `Entity::LoadState` in the vtable display; that is the
-  procedure record, not the symbol the catalogue uses.
+- **Folded Entity stub names are PDB-survivor names.** The current catalogue
+  pairs the two folded zero-ret bodies with the names our analysis PDB exposes:
+  `0x10001070` is `?f2@Entity@@UAEKK@Z` (report row `Entity::LoadState`) and
+  `0x10001080` is `?Realize@Entity@@UAEJKJ@Z` (report row
+  `Entity::CreateState`); `0x10001060` is `?ProcessMessage@Entity@@UAEJKKK@Z`
+  (report row `Entity::ProcessMessage`). Both folded names are present in the
+  PDB and all 21 rows match at 100%; the earlier note requiring a single
+  survivor `?Realize@Entity` for `0x10001070` is stale. A rebuild can change
+  which public name is exposed at a folded address, so re-check the PDB and
+  report rows after any source/object-order change.
 - **A tail `jmp` can hide a function from the inventory.** The reference has
   **two** functions where `ref_inventory` reports one 79-byte body:
   `CreateEntity` (0x10001000, 32 bytes: `operator new`, null check, `mov

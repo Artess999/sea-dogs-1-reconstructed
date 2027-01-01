@@ -35,25 +35,27 @@ first body, the TOUCH shape). IDA 120 / Ghidra 103, crosscheck ok (18 IDA-only).
 | ref address | body | our symbol | row |
 |---|---|---|---|
 | 0x10001000 | `CreateEntity`, `new 0x384`, no argument | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
-| 0x10001020 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001030 | `xor eax,eax; ret 4` | `?Execute@Entity@@UAEKK@Z` | 100 |
-| 0x10001040 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001050 | `xor eax,eax; ret 8` | `?CreateState@Entity@@UAEKKK@Z` | 100 |
-| 0x10001060 | deleting destructor | catalogued `??_EEXPLOSION@@UAEPAXI@Z` | 100 |
-| 0x10001080 | `Init` (620 B) | `?Init@EXPLOSION@@UAEKPAX@Z` | 100 |
+| 0x10001020 | Entity `ProcessMessage(dword, dword, dword)` (`ret 0Ch`) | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x10001030 | Entity `ProcessMessage(unsigned char *)` (`xor eax,eax; ret 4`) | `?ProcessMessage@Entity@@UAEJPAE@Z` | 100 |
+| 0x10001040 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001050 | Entity `Realize` (`xor eax,eax; ret 8`) | `?Realize@Entity@@UAEJKJ@Z` | 100 |
+| 0x10001060 | deleting destructor | `??_GEntity@@UAEPAXI@Z` (`Entity::\`scalar deleting destructor'`) | 100 |
+| 0x10001080 | `Init` (620 B) | `?Init@EXPLOSION@@UAEHPAX@Z` | 100 |
 | 0x100012f0 | `Realize` (472 B) | `?Realize@EXPLOSION@@UAEJKJ@Z` | 100 |
-| 0x100014d0 | `ProcessMessage` (197 B) | `?ProcessMessage@EXPLOSION@@UAEKPAE@Z` | 100 |
-| 0x100015a0 | `Execute` (168 B) | `?Execute@EXPLOSION@@UAEKK@Z` | 100 |
+| 0x100014d0 | `ProcessMessage` (197 B) | `?ProcessMessage@EXPLOSION@@UAEJPAE@Z` | 100 |
+| 0x100015a0 | `Execute` (168 B) | `?Execute@EXPLOSION@@UAEJK@Z` | 100 |
 
 Vtables: **0x10006098** `EXPLOSION` (9 slots - the class adds no virtuals of its
 own) and **0x100060bc** `Entity` (9 slots), both 100.
 
 The reference folded Entity stubs are named by the **analysis PDB survivor**.
-With the particle's `CVECTOR` members the compiler orders the folded Entity
-COMDATs as shown above and ICF keeps `?ProcessMessage@Entity@@UAEKPAE@Z` for the
-`ret 4` zero stub, `?Realize@Entity@@UAEJKJ@Z` for the `ret 8` zero stub and
-`??_GEntity@@UAEPAXI@Z` for the deleting destructor. Those are the symbols in
-the catalogue; the reference addresses, bodies and vtables all match.
+The catalogue uses `?ProcessMessage@Entity@@UAEJKKK@Z` (0x10001020, report
+`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`),
+`?ProcessMessage@Entity@@UAEJPAE@Z` (0x10001030, report `Entity::ProcessMessage(unsigned char *)`),
+`?Init@Entity@@UAEHPAX@Z` (0x10001040), `?Realize@Entity@@UAEJKJ@Z`
+(0x10001050, report `Entity::Realize`) and `??_GEntity@@UAEPAXI@Z`
+(0x10001060, report `Entity::scalar deleting destructor`); the reference
+addresses, bodies and vtables all match.
 
 ## Contract facts
 
@@ -160,7 +162,7 @@ before `fstp st(0); fld 1.0; fsub [esi-0x18]` and `push edx; push ecx; fmul`.
 | 7-8 | 0 | 0 | - | - |
 
 - Retained exceptions: none.
-- Original-engine bug references: none new; GOG patches: none.
+- Original-engine bug references: #149 preserved; GOG patches: none.
 - Cross-module checks: `EXPLOSION.h` changed, included only by EXPLOSION sources; only EXPLOSION rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x46e2` bytes on both sides.

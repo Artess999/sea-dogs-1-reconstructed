@@ -1,7 +1,7 @@
 # FORT - fort entity first pass
 
 Status: **IN PROGRESS**. First pass done: **21/21** catalogued
-module bodies implemented and matched; `datacmp` **18 variables / 0 issues**;
+module bodies implemented and matched; `datacmp` **6 variables / 0 issues**;
 `verexp` empty; all three vtables 100%; Rich `LIB-DIFF` (3 module TUs
 `0x0b/8447` match); PE structural audit clean in the module range. Nineteen
 rows are exact; two rows are open compiler tie-breaks:
@@ -15,9 +15,9 @@ arm is present.
 |---|---|
 | `reccmp --nolib` | Accuracy **99.04%**, Progress **99.04%**, Implemented **100.00% (21 / 21)** |
 | exact rows | 19/21 functions at 1.0 + 3 vtables at 100%; open rows: `ProcessMessage` 0.9468, `FindTarget` 0.8510 |
-| `datacmp --all --verbose` | **18 variables, 0 issues**, all MATCH: `g_funcInitName`, `g_funcProcessName`, `g_funcExecuteName`, `g_smoke`, `g_damage`, `g_fortCannon1`, `g_fortCannon2`, `g_fort`, `g_fsll`, `g_llFff`, `g_fhit`, `g_fortExecuteSys`, `g_ss`, `g_explosion`, `g_lLFffFf`, `g_log`, `_TI1H`, `_TI2PAD` |
+| `reccmp-datacmp --all --verbose` | **6 variables, 0 issues**, all MATCH: `g_funcInitName`, `g_funcProcessName`, `g_funcExecuteName`, `g_log`, `_TI1H`, `_TI2PAD`; 12 `STRING` markers cover the module literals |
 | `verexp` | empty (exit 0) |
-| `vtable` | **3 tables, 100%**: `FORT_BASE` `0x100080a8`, `Entity` `0x100080d4`, `FORT` `0x10008150` |
+| `reccmp-vtable` | **3 tables, 100%**: `GAME_ENTITY` `0x100080a8`, `Entity` `0x100080d4`, `FORT` `0x10008150` |
 | `.text` | ref `0x60ba`, accepted/analysis `0x60ca` (analysis parity equal: `0x60ca` both sides) |
 | `.rdata` | ref `0xc3d`, accepted `0xc2d`, analysis `0xc5d` (debug-directory shift) |
 | `.data` | ref `0xef8`, accepted/analysis `0xe40` (module string/global block exact at `0x10009030..0x100090c7`, `g_log` `0x10009960`) |
@@ -48,7 +48,7 @@ six interior catch funclets of `Init`/`ProcessMessage`/`Realize`
 `0x100070b0`). They are not catalogued; the catalogue has 21 `FUNCTION`
 markers, 11 `LIBRARY` markers (CRT/C++ EH helpers, including
 `__CxxThrowException@8` at `0x100024ce` and `__DllMainCRTStartup@12` at
-`0x1000267b`), 18 `GLOBAL` markers and 3 `VTABLE` markers.
+`0x1000267b`), 6 `GLOBAL` markers, 12 `STRING` markers and 3 `VTABLE` markers.
 `ref_inventory --check-catalogue reccmp\annotations\FORT.cpp` reports no
 missing module body; the review list is exactly the 11 library markers.
 `GLOBAL 0x10008678 void * _TI1H` names the MSVC6 `__TI1H` ThrowInfo pushed by
@@ -57,24 +57,24 @@ instead of an unnamed offset. `annotations_lint.py reccmp\annotations\FORT.cpp`
 is clean.
 
 | ref address | body | catalogue symbol / row name | row |
-|---|---|---:|---:|
-| 0x10001000 | `FORT_BASE` ctor (zero matrix/104/value, `m_18=1`, `m_handle=-1`) | `??0FORT_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | folded `ret 4` stub | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001060 | folded `xor eax,eax; ret 8` stub | `?CreateState@Entity@@UAEKKK@Z` | 100 |
-| 0x10001070 | folded `xor eax,eax; ret 0C` stub | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001080 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001090 | shared Entity/FORT_BASE scalar deleting dtor | `??_GFORT_BASE@@UAEPAXI@Z` | 100 |
-| 0x100010b0 | base `Init`: `m_flags=0x10; return 1` | `?Init@FORT_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | base `Set6`: six dwords into `m_value` | `?Set6@FORT_BASE@@UAEKMMMMMM@Z` | 100 |
-| 0x10001110 | base `SetValue`: `m_value[index]=value` | `?SetValue@FORT_BASE@@UAEKKM@Z` | 100 |
-| 0x10001130 | folded `ret 4` stub | `?Realize@FORT_BASE@@UAEKK@Z` | 100 |
-| 0x10001140 | base `f4`: `mov eax,1; ret 8` | `?f4@FORT_BASE@@UAEKKK@Z` | 100 |
+|---|---|---:|
+| 0x10001000 | `GAME_ENTITY` ctor (zero matrix/104/value, `m_18=1`, `m_handle=-1`) | `??0GAME_ENTITY@@QAE@XZ` (`GAME_ENTITY::GAME_ENTITY`) | 100 |
+| 0x10001050 | folded Entity `ProcessMessage(unsigned long)` | `?f2@Entity@@UAEKK@Z` (`Entity::ProcessMessage(unsigned long)`) | 100 |
+| 0x10001060 | folded Entity `ret 8` stub | `?CreateState@Entity@@UAEKKK@Z` (`Entity::Realize`) | 100 |
+| 0x10001070 | folded Entity `ProcessMessage(dword, dword, dword)` | `?ProcessMessage@Entity@@UAEJKKK@Z` (`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | 100 |
+| 0x10001080 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` (`Entity::Init`) | 100 |
+| 0x10001090 | shared Entity/GAME_ENTITY scalar deleting dtor | `??_GEntity@@UAEPAXI@Z` (`Entity::\`scalar deleting destructor'`) | 100 |
+| 0x100010b0 | base `Init`: `m_flags=0x10; return 1` | `?Init@GAME_ENTITY@@UAEHPAX@Z` (`GAME_ENTITY::Init`) | 100 |
+| 0x100010c0 | base `SetAllValues`: six dwords into `m_value` | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` (`GAME_ENTITY::SetAllValues`) | 100 |
+| 0x10001110 | base `SetValue`: `m_value[index]=value` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` (`GAME_ENTITY::SetValue`) | 100 |
+| 0x10001130 | folded `ret 4` base body | `?ProcessMessage@GAME_ENTITY@@UAEJPAE@Z` (`GAME_ENTITY::ProcessMessage`) | 100 |
+| 0x10001140 | base `Realize`: `mov eax,1; ret 8` | `?Realize@GAME_ENTITY@@UAEJKJ@Z` (`GAME_ENTITY::Realize`) | 100 |
 | 0x10001150 | export `CreateEntity`: `new FORT` | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001180 | `FORT` scalar deleting dtor: release `m_164`/`m_168` via `m_api->v37`, derived/base vptr, delete | `??_EFORT@@UAEPAXI@Z` | 100 |
-| 0x100011e0 | `FORT::Init`: log, context-2/3 services, flags/40/164, smoke handle `v35("smoke",0x21,0)`, `v40` owner, init 16 records | `?Init@FORT@@UAEKPAX@Z` | 100 |
-| 0x10001370 | `FORT::ProcessMessage`: lazy damage handle, message 0x0E/0x19/0xF0AA, target update/release, fsll/ss/ll_fff/fhit events, FindTarget | `?ProcessMessage@FORT@@UAEKPAE@Z` | 94.68 |
-| 0x100017e0 | `FORT::f4`: release valid records, `m_meshService->v26(m_id)` | `?f4@FORT@@UAEKKK@Z` | 100 |
-| 0x10001820 | `FORT::Realize`: throw `g_fortExecuteSys` if `!m_50`, release valid records | `?Realize@FORT@@UAEKK@Z` | 100 |
+| 0x100011e0 | `FORT::Init`: log, context-2/3 services, flags/40/164, smoke handle `v35("smoke",0x21,0)`, `v40` owner, init 16 records | `?Init@FORT@@UAEHPAX@Z` | 100 |
+| 0x10001370 | `FORT::ProcessMessage`: lazy damage handle, message 0x0E/0x19/0xF0AA, target update/release, fsll/ss/ll_fff/fhit events, FindTarget | `?ProcessMessage@FORT@@UAEJPAE@Z` | 94.68 |
+| 0x100017e0 | `FORT::Realize`: release valid records, `m_meshService->v26(m_id)` | `?Realize@FORT@@UAEJKJ@Z` | 100 |
+| 0x10001820 | `FORT::Execute`: throw `g_fortExecuteSys` if `!m_50`, release valid records | `?Execute@FORT@@UAEJK@Z` | 100 |
 | 0x10001900 | `FORT::FindTarget`: slot search, matrix transform, nearest point search, key/collect/event/verify | `?FindTarget@FORT@@QAEXMMMMM@Z` | 85.10 |
 | 0x10001c90 | `FORT::UpdateTarget`: key tolerance, group/point search, collect/release | `?UpdateTarget@FORT@@QAEDKH@Z` | 100 |
 | 0x10001e10 | `FORT::CollectTargets`: group point release list, distance filter 0.09, 128 nearest hits | `?CollectTargets@FORT@@QAEXHMMM@Z` | 100 |
@@ -82,11 +82,11 @@ is clean.
 
 ## Object and interface layout
 
-- `FORT_BASE : Entity` (0x158 bytes): `+0x004 id, +0x008, +0x00C flags,
+- `GAME_ENTITY : Entity` (0x158 bytes): `+0x004 id, +0x008, +0x00C flags,
   +0x010 handle, +0x014, +0x018=1, +0x028, +0x034, +0x040=8,
   +0x050 FORT_SYSTEMDATA*, +0x084 matrix[16] (4x4 floats),
   +0x104[3], +0x140 value[6]`.
-- `FORT : FORT_BASE` (0x422C bytes): `+0x158 VAPI *m_api,
+- `FORT : GAME_ENTITY` (0x422C bytes): `+0x158 VAPI *m_api,
   +0x15C SERVICE *m_meshService (context 2), +0x160 SOUND_API *m_soundService (context 3),
   +0x164 long m_damageHandle (-1), +0x168 long m_smokeHandle, +0x16C FORT_RECORD[16]` (stride `0x40C`:
   `id, key, count, hits[128]{group,point}`).
@@ -102,7 +102,7 @@ is clean.
   `v47` `+0xBC` (event returning dword), `v50` `+0xC8` (context id),
   `v59` `+0xEC` (service), `v60` `+0xF0` (event object).
   Service slots used: `v01` `+0x04` (`"fhit"`), `v20` `+0x50` (group count),
-  `v21` `+0x54` (group points/count), `v26` `+0x68` (release all on `f4`).
+  `v21` `+0x54` (group points/count), `v26` `+0x68` (release all on `Realize`).
 - `ProcessMessage` message layouts: header `MESSAGE_HEAD` at `+0x00`;
   type `0x19` payload dwords at `+0x10..+0x40` (long, 3 floats,
   long, unused, unused, 3 dwords, switch selector, arg, scale factor;
@@ -193,7 +193,7 @@ The reference's discarded closure member(s) `__stricmp` (`stricmp.obj`), `__ftol
 changing module code. `.text` is now `0x603a` accepted/analysis vs ref
 `0x60ba`; the missing-member scan reports no reference code member absent from
 ours; imports are unchanged.
-ICF folded survivor names shifted with the new library members; catalogue markers 0x10001050 `?ProcessMessage` -> `?Execute`, 0x10001090 `??_GFORT_BASE` -> `??_GEntity`, 0x10001130 `?Realize@FORT_BASE` -> `?ProcessMessage@FORT_BASE`; reccmp row counts/accuracy and vtable match are restored.
+ICF folded survivor names shifted with the new library members; the catalogue now uses 0x10001050 `?f2@Entity@@UAEKK@Z`, 0x10001090 `??_GEntity@@UAEPAXI@Z`, 0x10001130 `?ProcessMessage@GAME_ENTITY@@UAEJPAE@Z`; reccmp row counts/accuracy and vtable match are restored.
 
 ## Parser boundary audit (2026-12-26)
 
@@ -246,7 +246,7 @@ Reccmp --nolib: Accuracy **99.04%**, Progress **99.04%**, Implemented **21/21**;
 | 2-8 | 0 | 0 | - | - |
 
 - Retained exceptions: none.
-- Original-engine bug references: none new; GOG patches: none.
+- Original-engine bug references: #322/#323 preserved; GOG patches: none.
 - Cross-module checks: `FORT.h` unchanged and included only by FORT sources; only FORT rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x60ca` bytes on both sides.

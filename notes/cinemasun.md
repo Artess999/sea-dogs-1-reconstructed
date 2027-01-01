@@ -134,7 +134,7 @@ four 256-byte texture names at +0x68/+0x168/+0x268/+0x368.
   model event `0x0E` to the sea handle with `"ffff_ll_fff_f"` (sea speed,
   amplitude, tile, transparency, frequency, `v42("model",0)`, sun xyz,
   ambient); sets `m_active=1`.
-- **f4**: if not active returns 0; render states 0x13=0x0A, 0x14=2, 0x1B=1;
+- **Realize**: if not active returns 0; render states 0x13=0x0A, 0x14=2, 0x1B=1;
   submits `v11(m_sun.x, m_sun.y, m_sun.z, m_sunSize, day?textureSun:textureMoon, 0, 1, 1,
   0)`; states 0x13=2, 0x14=1, 0x1B=0; returns 1.
 - **LoadWeatherIni**: fills all 25x4 texture strings from empty default; builds

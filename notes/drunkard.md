@@ -2,12 +2,12 @@
 
 Status: **IN PROGRESS**. First pass complete: **28/28**
 catalogued module bodies implemented and matched
-(`Implemented == function_count`); `datacmp` **17 variables / 0 issues**;
+(`Implemented == function_count`); `datacmp` **0 variables / 0 issues**;
 `verexp` empty; all five vtables **100%**; PE structural audit clean in the
 module range. 27 function rows are exact 100.00% (including
 `DRUNKARD::ProcessMessage` and `DRUNKARD::Execute`); one row remains a
 compiler register/scheduling/stack-colour residue with every reference
-operation, call, branch and store present: `DRUNKARD::LoadAnimSet` **95.43**.
+operation, call, branch and store present: `DRUNKARD::LoadAnimSet` **95.61**.
 
 ## Numbers
 
@@ -15,13 +15,13 @@ operation, call, branch and store present: `DRUNKARD::LoadAnimSet` **95.43**.
 |---|---|
 | `reccmp --nolib` | Accuracy **99.84%**, Progress **99.84%**, Implemented **28 / 28** (`function_count` 28) |
 | exact function rows | **27 / 28** at 100.00%; one open row listed below |
-| `reccmp-datacmp --all --verbose` | **17 variables, 0 issues**, all 17 remaining module string-array GLOBAL markers MATCH; the eight `b_drunkard` strings are compiler literals annotated with STRING markers |
+| `reccmp-datacmp --all --verbose` | **0 variables, 0 issues**; 25 `STRING` markers cover the module literals (`c_load.cpp` is include-only after string-constant inlining) |
 | `reccmp-verexp` | empty (exit 0) |
-| `reccmp-vtable` | **5 tables, 100%** (`0x100090c0` `DRUNKARD_BASE`, `0x100090ec` `Entity`, `0x10009110` `DRUNKARD`, `0x1000913c` `DRUNKARD_MIDDLE`, `0x10009168` `DRUNKARD_FILE`) |
+| `reccmp-vtable` | **5 tables, 100%** (`0x100090c0` `GAME_ENTITY`, `0x100090ec` `Entity`, `0x10009110` `DRUNKARD`, `0x1000913c` `DRUNKARD_MIDDLE`, `0x10009168` `DRUNKARD_IDF`) |
 | `build_debug_vc6.py` | `.text 0x7d3c bytes on both sides` |
 | `.text` | ref **0x7d1c**, accepted/analysis **0x7d3c** (+0x20) |
 | `.rdata` | ref **0xa21**, accepted **0xa31** (+0x10), analysis **0xa51** (+0x20 debug directory) |
-| `.data` | ref **0x2418**, accepted/analysis **0x2358** (-0xc0); the 17 c_load GLOBAL markers and eight b_drunkard STRING literals match; difference is CRT/library closure data (see below) |
+| `.data` | ref **0x2418**, accepted/analysis **0x2338** (-0xe0); the 25 STRING-annotated literals match; difference is CRT/library closure data (see below) |
 | `.reloc` | ref **0x8a0**, accepted/analysis **0x82e** (-0x72) |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472, `CL` 12.00.8168, `LINK` 6.00.8447) + RTM `VC98\LIB`, `/ML`; 4 module TUs (`0x0b/8447` x4); Rich verdict **LIB-DIFF** (ref-only `0x0c1c7b` x1, count diffs `0x10000` 48/47, `0xa1fe8` 68/65, `0xe1c83` 15/14) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` added to the default `/O2` base in `tools/recon/targets.json` |
@@ -40,71 +40,71 @@ The catalogue marks all 28 module bodies (27 functions + `_srand`) with
 `FUNCTION`/`SYMBOL` markers, 13 used CRT/library bodies with `LIBRARY`
 markers (`??3`, `__fpmath`, `__cfltcvt_init`, `??2`, `_rand`, `_sprintf`,
 `_sscanf`, `_free`, `_malloc`, `__CRT_INIT@12`, `_DllMainCRTStartup@12`,
-`_DllMain@12`, `__strcmpi`), **25** module string-array `GLOBAL` markers, and
-5 `VTABLE` markers. `ref_inventory.py --check-catalogue
+`_DllMain@12`, `__strcmpi`), **0 `GLOBAL`** markers, **25 `STRING`** markers
+and 5 `VTABLE` markers. `ref_inventory.py --check-catalogue
 reccmp/annotations/drunkard.cpp` reports **28 module bodies, no missing module
 body**.
 
 Folded/ICF names used in the catalogue are the PDB survivors:
-`?Init@Entity@@UAEKPAX@Z` (0x10001050), `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z`
-(0x10001060), `?f4@Entity@@UAEKKK@Z` (0x10001070),
-`?f5@Entity@@UAEKKKK@Z` (0x10001080), `??_GEntity@@UAEPAXI@Z` (0x10001090),
-base 0x100010c0 `?Realize@DRUNKARD_BASE@@UAEKK@Z` (both base `Realize` and
-`ProcessMessage` share the folded body), `??_EDRUNKARD@@UAEPAXI@Z` (0x10001190),
-`??_EDRUNKARD_FILE@@UAEPAXI@Z` (0x10002480).
+`?Init@Entity@@UAEHPAX@Z` (0x10001050), `?ProcessMessage@Entity@@UAEJPAE@Z`
+(0x10001060), `?Realize@Entity@@UAEJKJ@Z` (0x10001070),
+`?ProcessMessage@Entity@@UAEJKKK@Z` (0x10001080), `??_GEntity@@UAEPAXI@Z`
+(0x10001090), base 0x100010c0 `?Execute@GAME_ENTITY@@UAEJK@Z` (folded base
+`ProcessMessage`/`Execute`), `??_EDRUNKARD@@UAEPAXI@Z` (0x10001190),
+`??_GDRUNKARD_IDF@@UAEPAXI@Z` (0x10002480).
 
 | ref address | size | body | catalogue symbol | row |
 |---|---:|---|---|---:|
-| 0x10001000 | 69 | `DRUNKARD_BASE` ctor: vptr, zero `m_matrix`/`m_104`/`m_values`, `m_18=1`, `m_handle0=-1` | `??0DRUNKARD_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | 8 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001060 | 5 | folded `ret 8` zero stub | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001070 | 5 | folded `ret 4` zero stub | `?f4@Entity@@UAEKKK@Z` | 100 |
-| 0x10001080 | 5 | folded `ret 0C` zero stub | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001000 | 69 | `GAME_ENTITY` ctor: vptr, zero `m_matrix`/`m_104`/`m_values`, `m_18=1`, `m_handle0=-1` | `??0GAME_ENTITY@@QAE@XZ` | 100 |
+| 0x10001050 | 8 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001060 | 5 | folded Entity `ProcessMessage(unsigned char *)` | `?ProcessMessage@Entity@@UAEJPAE@Z` | 100 |
+| 0x10001070 | 5 | folded Entity `Realize` | `?Realize@Entity@@UAEJKJ@Z` | 100 |
+| 0x10001080 | 5 | folded Entity `ProcessMessage(dword, dword, dword)` | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
 | 0x10001090 | 32 | shared Entity/base scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x100010b0 | 15 | `DRUNKARD_BASE::Init`: `m_flags=0x10; return 1` | `?Init@DRUNKARD_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | 5 | folded base `Realize`/`ProcessMessage` (`ret 4`, 0) | `?Realize@DRUNKARD_BASE@@UAEKK@Z` | 100 |
-| 0x100010d0 | 68 | `DRUNKARD_BASE::Set6`: six dwords into `m_values.u[0..5]` | `?Set6@DRUNKARD_BASE@@UAEKKKKKKK@Z` | 100 |
-| 0x10001120 | 23 | `DRUNKARD_BASE::SetValue`: `m_values.f[index]=value` | `?SetValue@DRUNKARD_BASE@@UAEKKM@Z` | 100 |
-| 0x10001140 | 8 | `DRUNKARD_BASE::f4`: `mov eax,1; ret 8` | `?f4@DRUNKARD_BASE@@UAEKKK@Z` | 100 |
+| 0x100010b0 | 15 | `GAME_ENTITY::Init`: `m_flags=0x10; return 1` | `?Init@GAME_ENTITY@@UAEHPAX@Z` | 100 |
+| 0x100010c0 | 5 | folded base `ProcessMessage`/`Execute` (`ret 4`, 0) | `?Execute@GAME_ENTITY@@UAEJK@Z` | 100 |
+| 0x100010d0 | 68 | `GAME_ENTITY::SetAllValues`: six dwords into `m_values.u[0..5]` | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` | 100 |
+| 0x10001120 | 23 | `GAME_ENTITY::SetValue`: `m_values.f[index]=value` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` | 100 |
+| 0x10001140 | 8 | `GAME_ENTITY::Realize`: `mov eax,1; ret 8` | `?Realize@GAME_ENTITY@@UAEJKJ@Z` | 100 |
 | 0x10001150 | 58 | `CreateEntity`: `new DRUNKARD` (`0x2333C`), inlined ctor stores | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001190 | 49 | `DRUNKARD` scalar deleting destructor (destroys file member/fields, deletes if flag) | `??_EDRUNKARD@@UAEPAXI@Z` | 100 |
-| 0x100011d0 | 280 | `DRUNKARD::Init`: VAPI contexts 2/3, screen size, flags 0x1B, queue clear, `srand(GetTickCount())` | `?Init@DRUNKARD@@UAEKPAX@Z` | 100 |
-| 0x100012f0 | 1005 | `DRUNKARD::ProcessMessage`: type `0x7E9` model load/anim service/4 frame arrays; `0x2380/0x238C`/`0x2381/0x2397` mode | `?ProcessMessage@DRUNKARD@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100016e0 | 5 | 3-dword `ProcessMessage` overload (`ret 0C`, 0) | `?ProcessMessage@DRUNKARD@@UAEKKKK@Z` | 100 |
-| 0x100016f0 | 1201 | `DRUNKARD::Execute`: 32 ms accumulator, 15-slot animation queue, weighted random choice, frame advance, btl1/btl2/mug1/mug2 visibility flags, service `v23` | `?Execute@DRUNKARD@@UAEKK@Z` | 100 |
+| 0x100011d0 | 280 | `DRUNKARD::Init`: VAPI contexts 2/3, screen size, flags 0x1B, queue clear, `srand(GetTickCount())` | `?Init@DRUNKARD@@UAEHPAX@Z` | 100 |
+| 0x100012f0 | 1005 | `DRUNKARD::ProcessMessage`: type `0x7E9` model load/anim service/4 frame arrays; `0x2380/0x238C`/`0x2381/0x2397` mode | `?ProcessMessage@DRUNKARD@@UAEJPAE@Z` | 100 |
+| 0x100016e0 | 5 | 3-dword `ProcessMessage` overload (`ret 0C`, 0) | `?ProcessMessage@DRUNKARD@@UAEJKKK@Z` | 100 |
+| 0x100016f0 | 1201 | `DRUNKARD::Execute`: 32 ms accumulator, 15-slot animation queue, weighted random choice, frame advance, btl1/btl2/mug1/mug2 visibility flags, service `v23` | `?Execute@DRUNKARD@@UAEJK@Z` | 100 |
 | 0x10001bb0 | 8 | `DRUNKARD::f2` (`mov eax,1; ret 4`) | `?f2@DRUNKARD@@UAEKK@Z` | 100 |
-| 0x10001bc0 | 2160 | `DRUNKARD::LoadAnimSet`: strip path, open anim_types.idf, find character, open anim IDF, parse name/start/end/class into 35 anims | `?LoadAnimSet@DRUNKARD@@QAEXPBD@Z` | 95.43 |
-| 0x10002430 | 67 | `DRUNKARD_FILE` ctor | `??0DRUNKARD_FILE@@QAE@XZ` | 100 |
-| 0x10002480 | 121 | `DRUNKARD_FILE` scalar deleting destructor | `??_EDRUNKARD_FILE@@UAEPAXI@Z` | 100 |
-| 0x10002500 | 100 | `DRUNKARD_FILE::~DRUNKARD_FILE` (close/free/reset; out-of-line for C dtor call) | `??1DRUNKARD_FILE@@UAE@XZ` | 100 |
-| 0x10002570 | 198 | `DRUNKARD_FILE::Open`: CreateFile, read 12-byte header, LoadIndex, copy filename, reset cache | `?Open@DRUNKARD_FILE@@UAEHPBD@Z` | 100 |
-| 0x10002640 | 94 | `DRUNKARD_FILE::Close`: close/free/reset | `?Close@DRUNKARD_FILE@@QAEXXZ` | 100 |
-| 0x100026a0 | 208 | `DRUNKARD_FILE::LoadIndex`: allocate offset/size arrays, scan record offsets | `?LoadIndex@DRUNKARD_FILE@@QAEHXZ` | 100 |
-| 0x10002770 | 466 | `DRUNKARD_FILE::LoadRecord`: cache lookup, read field count/fields, store cache entry | `?LoadRecord@DRUNKARD_FILE@@QAEHH@Z` | 100 |
-| 0x10002950 | 104 | `DRUNKARD_FILE::FindField`: bounds check, load record, case-insensitive field name scan | `?FindField@DRUNKARD_FILE@@QAEPBDHPBD@Z` | 100 |
+| 0x10001bc0 | 2160 | `DRUNKARD::LoadAnimSet`: strip path, open anim_types.idf, find character, open anim IDF, parse name/start/end/class into 35 anims | `?LoadAnimSet@DRUNKARD@@QAEXPBD@Z` | 95.61 |
+| 0x10002430 | 67 | `DRUNKARD_IDF` ctor | `??0DRUNKARD_IDF@@QAE@XZ` | 100 |
+| 0x10002480 | 121 | `DRUNKARD_IDF` scalar deleting destructor | `??_GDRUNKARD_IDF@@UAEPAXI@Z` | 100 |
+| 0x10002500 | 100 | `DRUNKARD_IDF::~DRUNKARD_IDF` (close/free/reset; out-of-line for C dtor call) | `??1DRUNKARD_IDF@@UAE@XZ` | 100 |
+| 0x10002570 | 198 | `DRUNKARD_IDF::Open`: CreateFile, read 12-byte header, LoadIndex, copy filename, reset cache | `?Open@DRUNKARD_IDF@@UAEHPBD@Z` | 100 |
+| 0x10002640 | 94 | `DRUNKARD_IDF::Close`: close/free/reset | `?Close@DRUNKARD_IDF@@QAEXXZ` | 100 |
+| 0x100026a0 | 208 | `DRUNKARD_IDF::LoadIndex`: allocate offset/size arrays, scan record offsets | `?LoadIndex@DRUNKARD_IDF@@QAEHXZ` | 100 |
+| 0x10002770 | 466 | `DRUNKARD_IDF::LoadRecord`: cache lookup, read field count/fields, store cache entry | `?LoadRecord@DRUNKARD_IDF@@QAEHH@Z` | 100 |
+| 0x10002950 | 104 | `DRUNKARD_IDF::FindField`: bounds check, load record, case-insensitive field name scan | `?FindField@DRUNKARD_IDF@@QAEPBDHPBD@Z` | 100 |
 | 0x10002a29 | 10 | module-local `_srand` wrapper | `_srand` | 100 |
-| 0x100090c0 | - | vtable `DRUNKARD_BASE` | VTABLE | 100 |
+| 0x100090c0 | - | vtable `GAME_ENTITY` | VTABLE | 100 |
 | 0x100090ec | - | vtable `Entity` | VTABLE | 100 |
 | 0x10009110 | - | vtable `DRUNKARD` | VTABLE | 100 |
 | 0x1000913c | - | vtable `DRUNKARD_MIDDLE` | VTABLE | 100 |
-| 0x10009168 | - | vtable `DRUNKARD_FILE` | VTABLE | 100 |
+| 0x10009168 | - | vtable `DRUNKARD_IDF` | VTABLE | 100 |
 
-Four TUs: `a_base.cpp` (`DRUNKARD_BASE` ctor and methods; shared Entity
+Four TUs: `a_base.cpp` (`GAME_ENTITY` ctor and methods; shared Entity
 inline stubs via `entity.h` COMDAT), `b_drunkard.cpp` (`CreateEntity`,
 `DRUNKARD::Init/f2/Execute/ProcessMessage` overloads and `LoadAnimSet`),
-`c_load.cpp` (the 17 shared character/anim string arrays used by
-`LoadAnimSet`), `d_file.cpp` (`DRUNKARD_FILE` methods). Header `drunkard.h`
+`c_load.cpp` (include-only TU after string-constant inlining), `d_file.cpp`
+(`DRUNKARD_IDF` methods). Header `drunkard.h`
 defines the complete 0x2333C object layout.
 
 ## Object layout and data facts
 
-- `DRUNKARD_BASE` is `0x158` bytes (Entity 9-slot vtable + shared base
+- `GAME_ENTITY` is `0x158` bytes (Entity 9-slot vtable + shared base
   prefix: matrix at +0x84, scratch dwords at +0x104, values union at
   +0x140). `DRUNKARD_MIDDLE` adds `0x14` bytes so the IDF file member starts
   at **+0x16C**.
-- `DRUNKARD_FILE` is a **member** of `DRUNKARD` at +0x16C (size `0x222C8`,
+- `DRUNKARD_IDF` is a **member** of `DRUNKARD` at +0x16C (size `0x222C8`,
   ending at +0x22434), not a second base: this reproduces the single
-  `DRUNKARD` vtable and the external `DRUNKARD_FILE` vtable layout without a
+  `DRUNKARD` vtable and the external `DRUNKARD_IDF` vtable layout without a
   secondary vtable, and matches `CreateEntity`'s construction order. The
   constructor/Open/CreateFile string data lives in the member's
   `m_filename[MAX_PATH]` at +0x221AC and the member's record cache.
@@ -128,25 +128,20 @@ defines the complete 0x2333C object layout.
 - `DRUNKARD` has an explicit inline `virtual ~DRUNKARD() {}` so its scalar
   deleting destructor stores the `DRUNKARD` vtable (matches reference); the
   file destructor is out-of-line in `d_file.cpp`, so the `DRUNKARD` dtor calls
-  `??1DRUNKARD_FILE` (matches reference).
+  `??1DRUNKARD_IDF` (matches reference).
 - Reference string literals match byte-for-byte, including the original typo
   `"error load druncard prior"` at `0x1000a208` and the duplicate `"name"`
   entries at `0x1000a188/0x1000a1b8/0x1000a1c0/0x1000a1d0`.
-- **Module `.data` layout matches the reference order.** The eight
-  `b_drunkard.cpp` strings (`"RESOURCE\\WORLDS\\%s"`, `"model"`, the four
-  frame tags, `"error"`, `"max_prior=0"`) are compiler string literals emitted
-  in reference order at `0x1000a030..`, then the `LoadAnimSet` name-literal
-  block (`do_some1`..`btl_on`, `"0"`), then the 17 c_load string arrays at the
-  reference addresses `0x1000a168..` (`g_animTypes`..`g_errorLoad`). The
-  `strcmp(candidateName, "0")` literal is emitted separately from the
-  `animNames` `"0"` entry, adding 4 bytes at `0x1000a160` (the reference keeps
-  that slot as its CRT `.data` prefix at `0x1000a030..0x1000a033`), while the
-  c_load globals align with reference and `datacmp` reports 17 variables /
-  0 issues. To make this order reproduce, `LoadAnimSet` lives in
-  `b_drunkard.cpp` and `c_load.cpp` holds only the 17 shared string-array
-  definitions.
+- **Module `.data` layout matches the reference order.** The module literal
+  pool (`"RESOURCE\\WORLDS\\%s"`, `"model"`, the four frame tags, `"error"`,
+  `"max_prior=0"`, the `LoadAnimSet` name literals and the former c_load
+  string arrays) is preserved in reference order and annotated with 25
+  `STRING` markers; `c_load.cpp` is now an include-only TU (`#include
+  "drunkard.h"`, 22 bytes) after the string constants were inlined to
+  annotations. `LoadAnimSet` lives in `b_drunkard.cpp`; `datacmp` reports 0
+  variables / 0 issues with 0 `GLOBAL` markers.
 - **`.data` size difference is CRT/library closure data, not module data.**
-  Reference `.data` is `0x2418`, ours `0x2358` (-0xc0). Beyond the 4-byte
+  Reference `.data` is `0x2418`, ours `0x2338` (-0xe0). Beyond the 4-byte
   `0x00000001` prefix at `0x1000a030`, reference `.data` contains CRT data
   from its library closure that is absent from our accepted DLL: a 12-entry
   month-pointer table at `0x1000a22c..0x1000a25b`, month name strings
@@ -170,7 +165,7 @@ defines the complete 0x2333C object layout.
   (expected for a DLL linked with the local VC6 library set).
 - Target flags `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]`
   were selected against the reference: default `/O2` did not reproduce the
-  literal `strcmp`/`memcmp` `repe cmpsb` form; `/Ob2` made `DRUNKARD_FILE`'s
+  literal `strcmp`/`memcmp` `repe cmpsb` form; `/Ob2` made `DRUNKARD_IDF`'s
   scalar deleting destructor exact 100%; `/Ow` improved register/scheduling
   rows (`Init`, `ProcessMessage`, `Execute`).
 - Review rework experiments:
@@ -236,7 +231,7 @@ defines the complete 0x2333C object layout.
 No missing handler, body, call, loop or store remains in the open row;
 the differences are VC6 scheduler/register-allocator/spill choices.
 
-1. **`DRUNKARD::LoadAnimSet` 95.43** (ref 545 ins / 2160 B / 18 calls; ours
+1. **`DRUNKARD::LoadAnimSet` 95.61** (ref 545 ins / 2160 B / 18 calls; ours
    549 / 2196 / 18). Path stripping, both file opens, character lookup,
    direct nested `_strcmpi(FindField(...), path)`, 45x45 name table search,
    four `sscanf` field parses, weight sum and error box are all present.
@@ -256,7 +251,7 @@ the differences are VC6 scheduler/register-allocator/spill choices.
    animNames literal pool; using the external `g_zero` changes the
    `strcmp` lowering from constant-length `repe cmpsb` to the generic byte
    loop and also alters the frame/register allocation. All calls, branches
-   and field offsets match. `DRUNKARD_FILE::Open` is now exact 100%.
+   and field offsets match. `DRUNKARD_IDF::Open` is now exact 100%.
    Compiler-source follow-up (2026-12-26): the reference weight body is
    exactly VC6's rotated ascending-count loop (`test ebp,ebp; jle; lea
    eax,[ecx+0x22534]; ...; dec ebp; jne`), which our source reproduces with
@@ -283,7 +278,7 @@ the differences are VC6 scheduler/register-allocator/spill choices.
 - The module `.data` string blocks match the reference order (c_load globals
   at the reference addresses; one 4-byte duplicate `"0"` literal from
   `LoadAnimSet` fills the reference CRT-prefix slot at `0x1000a030`); the
-  remaining `.data` size delta (-0xc0) is CRT/library closure data
+  remaining `.data` size delta (-0xe0) is CRT/library closure data
   (`January`..`December`, date format, pointer table and the 4-byte prefix),
   matching the reference-only library object in Rich `LIB-DIFF`.
 - Reference `.text` layout has the pointer `ProcessMessage` before the 3-dword
@@ -345,7 +340,8 @@ Reccmp --nolib: Accuracy **99.84%**, Progress **99.84%**, Implemented **28/28**;
 
 - Retained exceptions (documented in 8.49):
   - `drunkard.h:86`, `b_drunkard.cpp:49` `DRUNKARD::f2` virtual slot `?f2@DRUNKARD@@UAEKK@Z`.
-- Original-engine bug references: none new; GOG patches: none.
+- Original-engine bug references: #87/#105, #504 (DRUNKARD_IDF leaks/cache/negative index)
+  and #505 (Init/LoadAnimSet/Execute uninit, limits, div0) preserved; GOG patches: none.
 - Cross-module checks: `drunkard.h` changed, included only by drunkard sources; only drunkard rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x7d3c` bytes on both sides.
