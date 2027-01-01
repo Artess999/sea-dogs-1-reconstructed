@@ -29,10 +29,6 @@
 //   0x1001A0C0, 0x1001A0D0, 0x1001A0E0, 0x1001A0F0, 0x1001A100, 0x1001A110
 //   0x1001A120
 // They are not game bodies; the corresponding SEH frame symbols are compiler data.
-// UNCOVERED: 0x100128DC (DllEntryPoint, CRT __DllMainCRTStartup@12) is the
-// library entry point; reccmp pairs the module entry point automatically, so
-// it is deliberately not given a LIBRARY marker here.
-
 // Module data and strings (reference addresses, declarations from 0_data.cpp).
 // GLOBAL: MAP 0x1001b14c
 const char g_logCMainMapCtor[21];
@@ -2316,6 +2312,9 @@ void * __pRawDllMain;
 
 // LIBRARY: MAP 0x10012824 SYMBOL
 // __CRT_INIT@12
+
+// LIBRARY: MAP 0x100128DC SYMBOL
+// __DllMainCRTStartup@12
 
 // LIBRARY: MAP 0x10012979 SYMBOL
 // __amsg_exit

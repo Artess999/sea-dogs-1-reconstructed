@@ -78,8 +78,21 @@ LOCALIZED_PATH::LOCALIZED_PATH(const char *file, const char *dir, const char *la
         sprintf(m_ini, "RESOURCE\\TEXTS\\%s\\INI\\interface.ini", lang);
 }
 
-#pragma warning(push)
-#pragma warning(disable : 4716)
+static __inline char *ExtractIniToken(const char *source, char *out, const char *delim)
+{
+    if (!source || !out || !delim)
+        return 0;
+    char *dst = out;
+    int remaining = (int)strlen(source);
+    while (remaining-- != 0)
+    {
+        if (*source == *delim)
+            break;
+        *dst++ = *source++;
+    }
+    *dst = 0;
+    return remaining > 0 ? const_cast<char *>(&source[1]) : const_cast<char *>(source);
+}
 
 void LOCALIZED_PATH::ResolveIni(char *source)
 {
@@ -87,44 +100,25 @@ void LOCALIZED_PATH::ResolveIni(char *source)
     char keyName[1024];
     char returned[1024];
     memset(destination, 0, sizeof(destination));
-    const char *mark = FindMarker(source, "#");
-    if (mark)
+    const char *cursor = source;
+    const char *marker = FindMarker(source, "#");
+    if (marker)
     {
-        const char *cursor = source;
         do
         {
-            strncat(destination, cursor, mark - cursor - 1);
-            cursor = mark;
-            if (cursor && keyName && g_iniKeyDelim)
-            {
-                int length = (int)strlen(cursor);
-                char *dst = keyName;
-                while (length--)
-                {
-                    if (*cursor == g_iniKeyDelim[0])
-                        break;
-                    *dst++ = *cursor++;
-                }
-                *dst = 0;
-                if (length > 0)
-                    ++cursor;
-            }
-            else
-            {
-                cursor = 0;
-            }
+            strncat(destination, cursor, (size_t)(marker - cursor - 1));
+            const char *next = ExtractIniToken(marker, keyName, g_iniKeyDelim);
+            cursor = next;
             returned[0] = 0;
             GetPrivateProfileStringA("main", keyName, g_defaultStrings, returned, sizeof(returned), m_ini);
             strcat(destination, returned);
-            mark = FindMarker(cursor, "#");
-        } while (mark);
+            marker = FindMarker(cursor, "#");
+        } while (marker);
         if (cursor)
             strcat(destination, cursor);
         strcpy(source, destination);
     }
 }
-
-#pragma warning(pop)
 
 void LOCALIZED_PATH::ResolveHashString(char *buffer, const char *text)
 {

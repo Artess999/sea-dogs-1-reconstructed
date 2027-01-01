@@ -158,6 +158,9 @@ char g_windowName[260];
 // class XWINDOWS {};
 
 // Not functions: 0x1000189c is the 20-byte byte-index switch table of
-// WS_BACKGROUND::ProcessMessage (jump table in .text at 0x10001878); 0x10002d48
-// is the 20-byte byte-index switch table of WS_LIST::ProcessMessage (jump
-// table at 0x10002d24); the real slot-5 body starts at 0x10002d60.
+// WS_BACKGROUND::ProcessMessage (jump table in .text at 0x10001878); 0x10002d21
+// is 3 bytes of alignment padding (8d 49 00) before the 9-dword jump table of
+// WS_LIST::ProcessMessage(dword,dword,dword) at 0x10002d24, followed by its
+// 20-byte byte-index table at 0x10002d48 and 4 bytes of 0x90 padding to the
+// real slot-5 body at 0x10002d60 (which ends at 0x10003472, then 0x90 padding
+// to 0x10003480).

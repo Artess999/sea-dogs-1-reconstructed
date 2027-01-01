@@ -4,7 +4,7 @@
 // class (setup/update/age), the module-global geometry object (constructor,
 // destructor, textures, random type, render, submit, static init/atexit),
 // the FOUNTAIN entity (export, destructor, Init, ProcessMessage, Spawn,
-// Realize, f4) and the shared Entity base bodies.
+// Execute, Realize) and the shared Entity base bodies.
 
 // FUNCTION: FOUNTAIN 0x10001000 SYMBOL
 // ?Setup@FOUNTAIN_PARTICLE@@QAEXMMHPAVCOORDINATOR@@@Z

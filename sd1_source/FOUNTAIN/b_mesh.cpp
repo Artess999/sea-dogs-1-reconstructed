@@ -5,14 +5,14 @@
 #include "FOUNTAIN.h"
 
 FOUNTAIN_TEXGROUP g_tex1[FOUNTAIN_TEXGROUP_COUNT] = {
-    {1, {0, 0, 0}, 16, {"vsplesk.tf", 0, 0, 0}, {INVALID_TEXTURE, 0, 0, 0}},
-    {1, {0, 0, 0}, 16, {"vsplesk_1.tf", 0, 0, 0}, {INVALID_TEXTURE, 0, 0, 0}},
-    {1, {0, 0, 0}, 16, {"vsplesk_2.tf", 0, 0, 0}, {INVALID_TEXTURE, 0, 0, 0}}};
+    {1, {0, 0, 0}, FOUNTAIN_ATLAS_FRAME_COUNT, {"vsplesk.tf", 0, 0, 0}, {INVALID_TEXTURE, 0, 0, 0}},
+    {1, {0, 0, 0}, FOUNTAIN_ATLAS_FRAME_COUNT, {"vsplesk_1.tf", 0, 0, 0}, {INVALID_TEXTURE, 0, 0, 0}},
+    {1, {0, 0, 0}, FOUNTAIN_ATLAS_FRAME_COUNT, {"vsplesk_2.tf", 0, 0, 0}, {INVALID_TEXTURE, 0, 0, 0}}};
 
 FOUNTAIN_TEXGROUP g_tex2[FOUNTAIN_TEXGROUP_COUNT] = {
-    {1, {0, 0, 0}, 16, {"fountan.tf", 0, 0, 0}, {INVALID_TEXTURE, 0, 0, 0}},
-    {1, {0, 0, 0}, 16, {"fountan.tf", 0, 0, 0}, {INVALID_TEXTURE, 0, 0, 0}},
-    {1, {0, 0, 0}, 16, {"fountan.tf", 0, 0, 0}, {INVALID_TEXTURE, 0, 0, 0}}};
+    {1, {0, 0, 0}, FOUNTAIN_ATLAS_FRAME_COUNT, {"fountan.tf", 0, 0, 0}, {INVALID_TEXTURE, 0, 0, 0}},
+    {1, {0, 0, 0}, FOUNTAIN_ATLAS_FRAME_COUNT, {"fountan.tf", 0, 0, 0}, {INVALID_TEXTURE, 0, 0, 0}},
+    {1, {0, 0, 0}, FOUNTAIN_ATLAS_FRAME_COUNT, {"fountan.tf", 0, 0, 0}, {INVALID_TEXTURE, 0, 0, 0}}};
 
 FOUNTAIN_MESH::FOUNTAIN_MESH()
 {
@@ -51,17 +51,21 @@ FOUNTAIN_MESH::FOUNTAIN_MESH()
         m_template[vertexBase + 3].u = 0.0f;
         m_template[vertexBase + 3].v = 0.005f;
 
-        m_template[16 + fanVertexIndex].x = m_template[vertexBase + 0].x * 1.2f;
-        m_template[16 + fanVertexIndex].y = 0.005f;
-        m_template[16 + fanVertexIndex].z = m_template[vertexBase + 0].z * 1.2f;
-        m_template[16 + fanVertexIndex].u = (0.5f - halfCos * 1.05f) * 0.25f;
-        m_template[16 + fanVertexIndex].v = (0.5f - halfSin * 1.05f) * 0.25f;
+        m_template[FOUNTAIN_SPLASH_VERTEX_COUNT + fanVertexIndex].x = m_template[vertexBase + 0].x * 1.2f;
+        m_template[FOUNTAIN_SPLASH_VERTEX_COUNT + fanVertexIndex].y = 0.005f;
+        m_template[FOUNTAIN_SPLASH_VERTEX_COUNT + fanVertexIndex].z = m_template[vertexBase + 0].z * 1.2f;
+        m_template[FOUNTAIN_SPLASH_VERTEX_COUNT + fanVertexIndex].u = (0.5f - halfCos * 1.05f) * 0.25f;
+        m_template[FOUNTAIN_SPLASH_VERTEX_COUNT + fanVertexIndex].v = (0.5f - halfSin * 1.05f) * 0.25f;
 
-        m_template[20 + fanVertexIndex].x = m_template[vertexBase + 1].x * 1.2f;
-        m_template[20 + fanVertexIndex].y = 0.005f;
-        m_template[20 + fanVertexIndex].z = m_template[vertexBase + 1].z * 1.2f;
-        m_template[20 + fanVertexIndex].u = (halfCos * 1.05f + 0.5f) * 0.25f;
-        m_template[20 + fanVertexIndex].v = (halfSin * 1.05f + 0.5f) * 0.25f;
+        m_template[FOUNTAIN_SPLASH_VERTEX_COUNT + FOUNTAIN_TEMPLATE_SEGMENT_VERTEX_COUNT + fanVertexIndex].x =
+            m_template[vertexBase + 1].x * 1.2f;
+        m_template[FOUNTAIN_SPLASH_VERTEX_COUNT + FOUNTAIN_TEMPLATE_SEGMENT_VERTEX_COUNT + fanVertexIndex].y = 0.005f;
+        m_template[FOUNTAIN_SPLASH_VERTEX_COUNT + FOUNTAIN_TEMPLATE_SEGMENT_VERTEX_COUNT + fanVertexIndex].z =
+            m_template[vertexBase + 1].z * 1.2f;
+        m_template[FOUNTAIN_SPLASH_VERTEX_COUNT + FOUNTAIN_TEMPLATE_SEGMENT_VERTEX_COUNT + fanVertexIndex].u =
+            (halfCos * 1.05f + 0.5f) * 0.25f;
+        m_template[FOUNTAIN_SPLASH_VERTEX_COUNT + FOUNTAIN_TEMPLATE_SEGMENT_VERTEX_COUNT + fanVertexIndex].v =
+            (halfSin * 1.05f + 0.5f) * 0.25f;
 
         m_tri[triPairIndex].vertex0 = vertexBase;
         m_tri[triPairIndex].vertex1 = vertexBase + 1;
@@ -76,19 +80,21 @@ FOUNTAIN_MESH::FOUNTAIN_MESH()
         angle += 0.7853981633974475;
     }
 
-    FOUNTAIN_VERTEX *centerVertex = &m_template[24];
+    FOUNTAIN_VERTEX *centerVertex = &m_template[FOUNTAIN_CENTER_VERTEX_INDEX];
     centerVertex->u = 0.125f;
     centerVertex->v = 0.125f;
     centerVertex->x = 0.0f;
     centerVertex->y = 0.01f;
     centerVertex->z = 0.0f;
 
-    for (int fanTriangleIndex = 0; fanTriangleIndex < 8; fanTriangleIndex++)
+    for (int fanTriangleIndex = 0; fanTriangleIndex < FOUNTAIN_FAN_TRIANGLE_COUNT; fanTriangleIndex++)
     {
-        tri[8 + fanTriangleIndex].vertex0 = fanTriangleIndex + 16;
-        tri[8 + fanTriangleIndex].vertex1 = 24;
-        tri[8 + fanTriangleIndex].vertex2 = ((fanTriangleIndex + 1) % 8) + 16;
-        tri[8 + fanTriangleIndex].texture = 0;
+        tri[FOUNTAIN_SPLASH_TRIANGLE_COUNT + fanTriangleIndex].vertex0 =
+            FOUNTAIN_SPLASH_VERTEX_COUNT + fanTriangleIndex;
+        tri[FOUNTAIN_SPLASH_TRIANGLE_COUNT + fanTriangleIndex].vertex1 = FOUNTAIN_CENTER_VERTEX_INDEX;
+        tri[FOUNTAIN_SPLASH_TRIANGLE_COUNT + fanTriangleIndex].vertex2 =
+            ((fanTriangleIndex + 1) % FOUNTAIN_FAN_VERTEX_COUNT) + FOUNTAIN_SPLASH_VERTEX_COUNT;
+        tri[FOUNTAIN_SPLASH_TRIANGLE_COUNT + fanTriangleIndex].texture = 0;
     }
 
     for (int templateIndex = 0; templateIndex < (int)(FOUNTAIN_TEMPLATE_VERTEX_COUNT); templateIndex++)
@@ -99,8 +105,8 @@ FOUNTAIN_MESH::FOUNTAIN_MESH()
     m_flags = 0;
     unk_18 = 0;
     m_verts = m_work;
-    m_triCount = 16;
-    m_vertCount = 25;
+    m_triCount = FOUNTAIN_TRIANGLE_COUNT;
+    m_vertCount = FOUNTAIN_TEMPLATE_VERTEX_COUNT;
 }
 
 FOUNTAIN_MESH::~FOUNTAIN_MESH()
@@ -129,17 +135,17 @@ int FOUNTAIN_MESH::RandType()
 void FOUNTAIN_MESH::Render(FOUNTAIN_PARTICLE *particle, SEA *sea)
 {
     float scaledAge = particle->AgeClamped() * g_tex1[particle->type].frames;
-    int sheetIndex = (int)(scaledAge * 0.0625f);
-    float framePosition = scaledAge - (float)(16 * sheetIndex);
+    int sheetIndex = (int)(scaledAge * FOUNTAIN_ATLAS_FRAME_STEP);
+    float framePosition = scaledAge - (float)(FOUNTAIN_ATLAS_FRAME_COUNT * sheetIndex);
     int frameIndex = (int)framePosition;
-    float uOffset = (float)(frameIndex % 4) * 0.25f;
-    float vOffset = (float)(frameIndex / 4) * 0.25f;
+    float uOffset = (float)(frameIndex % FOUNTAIN_ATLAS_GRID_SIZE) * 0.25f;
+    float vOffset = (float)(frameIndex / FOUNTAIN_ATLAS_GRID_SIZE) * 0.25f;
 
     float waterHeight = sea->WaveHeight(particle->x, particle->z);
 
     memcpy(m_work, m_template, sizeof(m_work));
 
-    for (int splashVertexIndex = 0; splashVertexIndex < 16; splashVertexIndex++)
+    for (int splashVertexIndex = 0; splashVertexIndex < FOUNTAIN_SPLASH_VERTEX_COUNT; splashVertexIndex++)
     {
         m_work[splashVertexIndex].x += particle->x;
         m_work[splashVertexIndex].y += waterHeight;
@@ -149,14 +155,14 @@ void FOUNTAIN_MESH::Render(FOUNTAIN_PARTICLE *particle, SEA *sea)
         m_work[splashVertexIndex].color = particle->color;
     }
 
-    for (int fanVertexIndex = 0; fanVertexIndex < 9; fanVertexIndex++)
+    for (int fanVertexIndex = 0; fanVertexIndex < FOUNTAIN_FAN_VERTEX_WITH_CENTER_COUNT; fanVertexIndex++)
     {
-        m_work[16 + fanVertexIndex].x += particle->x;
-        m_work[16 + fanVertexIndex].y = sea->WaveHeight(particle->x, particle->z) + 0.008f;
-        m_work[16 + fanVertexIndex].z += particle->z;
-        m_work[16 + fanVertexIndex].u += uOffset;
-        m_work[16 + fanVertexIndex].v += vOffset;
-        m_work[16 + fanVertexIndex].color = particle->color;
+        m_work[FOUNTAIN_SPLASH_VERTEX_COUNT + fanVertexIndex].x += particle->x;
+        m_work[FOUNTAIN_SPLASH_VERTEX_COUNT + fanVertexIndex].y = sea->WaveHeight(particle->x, particle->z) + 0.008f;
+        m_work[FOUNTAIN_SPLASH_VERTEX_COUNT + fanVertexIndex].z += particle->z;
+        m_work[FOUNTAIN_SPLASH_VERTEX_COUNT + fanVertexIndex].u += uOffset;
+        m_work[FOUNTAIN_SPLASH_VERTEX_COUNT + fanVertexIndex].v += vOffset;
+        m_work[FOUNTAIN_SPLASH_VERTEX_COUNT + fanVertexIndex].color = particle->color;
     }
 
     dword splashHandle = g_tex1[particle->type].handles[sheetIndex];
@@ -164,7 +170,8 @@ void FOUNTAIN_MESH::Render(FOUNTAIN_PARTICLE *particle, SEA *sea)
         m_tri[splashTriangleIndex].texture = splashHandle;
 
     dword fanHandle = g_tex2[particle->type].handles[sheetIndex];
-    for (int fanTriangleIndex = 8; fanTriangleIndex < (int)(FOUNTAIN_TRIANGLE_COUNT); fanTriangleIndex++)
+    for (int fanTriangleIndex = FOUNTAIN_SPLASH_TRIANGLE_COUNT; fanTriangleIndex < (int)(FOUNTAIN_TRIANGLE_COUNT);
+         fanTriangleIndex++)
         m_tri[fanTriangleIndex].texture = fanHandle;
 }
 

@@ -320,3 +320,10 @@ char g_iniDefaultValues[28];
 // class DT_TEXT {};
 // VTABLE: DIALOG_TERMINAL 0x1000c1a8
 // class IDF {};
+
+// Not functions: 0x100036c1 is 3 bytes of alignment padding (8d 49 00) before
+// the 6-dword jump table jpt_1000334E of
+// DIALOG_TERMINAL::ProcessMessage(dword,dword,dword) at 0x100036c4, followed by
+// its 28-byte byte-index table at 0x100036dc and 8 bytes of 0x90 padding to
+// 0x10003700; 0x10003700 is the WrapText body through 0x10003997 plus 9 bytes
+// of 0x90 padding to 0x100039a0.

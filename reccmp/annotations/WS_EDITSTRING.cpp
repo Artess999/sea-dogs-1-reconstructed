@@ -99,7 +99,11 @@ class WS_EDITSTRING {};
 // VTABLE: WS_EDITSTRING 0x100070cc
 class Entity {};
 
-// Not functions: the two switch tables. ProcessMessage's byte index table sits
-// at 0x10001ad0 (15 bytes, types 0x38c..0x39a) with its jump table at
-// 0x10001ab8; KeyPress's index table sits at 0x10001f00 (39 bytes, keys
-// 0x08..0x2e) with its jump table at 0x10001edc.
+// Not functions: 0x10001ab5 is 3 bytes of alignment padding (8d 49 00) before
+// ProcessMessage(unsigned char *)'s 6-dword jump table at 0x10001ab8 and its
+// 15-byte byte-index table at 0x10001ad0 (types 0x38c..0x39a), followed by a
+// 0x90 byte at 0x10001adf and the AdjustScroll body 0x10001ae0..0x10001bb5
+// plus 11 bytes of 0x90 padding to 0x10001bc0. 0x10001ed9 is 3 bytes of
+// alignment padding before KeyPress's 9-dword jump table at 0x10001edc and its
+// 39-byte byte-index table at 0x10001f00 (keys 0x08..0x2e), followed by 9 bytes
+// of 0x90 padding to the ProcessMessage(dword,dword,dword) body at 0x10001f30.

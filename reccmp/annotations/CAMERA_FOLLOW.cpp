@@ -139,3 +139,9 @@ void * _TI2PAD;
 // class Entity {};
 // VTABLE: CAMERA_FOLLOW 0x1000c218
 // class Camera {};
+
+// Not functions: 0x10003cc0 is the 7-dword jump table jpt_10003717 of
+// Camera::ProcessMessage(dword,dword,dword)'s first switch, followed by its
+// 28-byte byte-index table at 0x10003cdc; 0x10003cf8 is the 8-dword jump
+// table jpt_10003BAC of its second switch, followed by the 31-byte byte-index
+// table at 0x10003d18 and 9 bytes of 0x90 padding to 0x10003d40.

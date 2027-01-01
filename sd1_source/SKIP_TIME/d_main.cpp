@@ -156,7 +156,7 @@ int SKIP_TIME::AddShip(int shipId)
     if (shipId == (int)m_id)
         return 0;
 
-    SKIP_ENTITY *entity = (SKIP_ENTITY *)m_world.api->GetEntity((dword)shipId);
+    SHIP *entity = (SHIP *)m_world.api->GetEntity((dword)shipId);
     if (!entity)
         return 0;
 
@@ -186,7 +186,7 @@ int SKIP_TIME::IsOwnShip(int shipId)
         return 0;
     if (!m_world.primaryShip)
         return 0;
-    SKIP_ENTITY *entity = (SKIP_ENTITY *)m_world.api->GetEntity((dword)shipId);
+    SHIP *entity = (SHIP *)m_world.api->GetEntity((dword)shipId);
     if (!entity)
         return 0;
     PLAYER *shipData = entity->m_owner;
@@ -218,8 +218,8 @@ void SKIP_TIME::SelectBehavior8()
     if (!m_world.primaryShip)
         return;
 
-    SKIP_ENTITY *selectedEntity = (SKIP_ENTITY *)m_world.api->GetEntity(m_world.selectionArg);
-    SKIP_ENTITY *primaryEntity = (SKIP_ENTITY *)m_world.api->GetEntity(m_world.primaryShip->m_profile.m_nodeHandle);
+    SHIP *selectedEntity = (SHIP *)m_world.api->GetEntity(m_world.selectionArg);
+    SHIP *primaryEntity = (SHIP *)m_world.api->GetEntity(m_world.primaryShip->m_profile.m_nodeHandle);
     if (!selectedEntity || !primaryEntity)
         return;
 
@@ -236,7 +236,7 @@ void SKIP_TIME::SelectBehavior8()
         for (linkIndex = 0; linkIndex < m_world.shipLinkCount; ++linkIndex)
         {
             SKIP_SHIP_LINK *shipLink = &m_world.shipLinks[linkIndex];
-            SKIP_ENTITY *linkedEntity = (SKIP_ENTITY *)m_world.api->GetEntity(shipLink->id);
+            SHIP *linkedEntity = (SHIP *)m_world.api->GetEntity(shipLink->id);
             if (linkedEntity)
             {
                 PLAYER *shipData = linkedEntity->m_owner;
@@ -285,7 +285,7 @@ void SKIP_TIME::SelectBehavior8()
     for (linkIndex = 0; linkIndex < m_world.shipLinkCount; ++linkIndex)
     {
         SKIP_SHIP_LINK *shipLink = &m_world.shipLinks[linkIndex];
-        SKIP_ENTITY *linkedEntity = (SKIP_ENTITY *)m_world.api->GetEntity(shipLink->id);
+        SHIP *linkedEntity = (SHIP *)m_world.api->GetEntity(shipLink->id);
         if (linkedEntity)
         {
             PLAYER *shipData = linkedEntity->m_owner;
@@ -322,12 +322,12 @@ void SKIP_TIME::SelectBehaviorDefault()
         SKIP_SHIP_LINK *shipLink = &m_world.shipLinks[linkIndex];
         if (!IsOwnShip((int)shipLink->id))
         {
-            SKIP_ENTITY *linkedEntity = (SKIP_ENTITY *)m_world.api->GetEntity(shipLink->id);
+            SHIP *linkedEntity = (SHIP *)m_world.api->GetEntity(shipLink->id);
             if (linkedEntity)
             {
                 PLAYER *shipData = linkedEntity->m_owner;
                 if ((!shipData || (float)shipData->m_ship.m_hullCur > g_zeroF)
-                    && linkedEntity->m_forwardSpeed != g_zeroF)
+                    && linkedEntity->m_state.m_speed.z != g_zeroF)
                 {
                     float eventPosition[3];
                     eventPosition[1] = 0.5f;
@@ -348,7 +348,7 @@ void SKIP_TIME::SelectBehavior7()
     if (!m_world.primaryShip)
         return;
 
-    SKIP_ENTITY *primaryEntity = (SKIP_ENTITY *)m_world.api->GetEntity(m_world.primaryShip->m_profile.m_nodeHandle);
+    SHIP *primaryEntity = (SHIP *)m_world.api->GetEntity(m_world.primaryShip->m_profile.m_nodeHandle);
     float *navigatorPosition =
         (float *)m_world.api->Send_Message(MSG_NAVIGATOR_GET_CAMERA_POSITION, m_world.navigatorId, 0, 0);
     if (!navigatorPosition)
@@ -365,7 +365,7 @@ void SKIP_TIME::SelectBehavior7()
             int shipId = (int)m_world.primaryShip->m_profile.m_nodeHandle;
             if (linkIndex >= 0)
                 shipId = (int)m_world.shipLinks[linkIndex].id;
-            SKIP_ENTITY *linkedEntity = (SKIP_ENTITY *)m_world.api->GetEntity((dword)shipId);
+            SHIP *linkedEntity = (SHIP *)m_world.api->GetEntity((dword)shipId);
             if (!linkedEntity)
                 continue;
             PLAYER *shipData = linkedEntity->m_owner;
@@ -572,7 +572,7 @@ long SKIP_TIME::ProcessMessage(LPBYTE pData)
             VAPI *api = m_world.api;
             dword targetId = ((MESSAGE_CURSOR *)pData)->payload.word.firstWord;
             m_world.targetId = targetId;
-            SKIP_ENTITY *entity = (SKIP_ENTITY *)api->GetEntity(targetId);
+            SHIP *entity = (SHIP *)api->GetEntity(targetId);
             if (entity)
                 m_world.targetShip = (dword)entity->m_owner;
             break;

@@ -182,6 +182,11 @@ int __doserrno;
 // VTABLE: VideoCamera 0x1000a208
 // class VIDEO_AVI {};
 
-// Not functions: 0x10002f24 is the 108-byte byte-index table before the
-// ProcessMessage body at 0x10002f90; 0x10003edd is the continuation of the
-// CRT _acos body that starts at 0x10003ed4.
+// Not functions: 0x10002e84 is the 6-dword jump table of the first switch in
+// VideoCamera::ProcessMessage(dword,dword,dword) (0x100023b0), followed by its
+// 88-byte byte-index table at 0x10002e9c; 0x10002ef4 is the 12-dword jump
+// table of the second switch with its 100-byte byte-index table at 0x10002f24
+// and 8 bytes of 0x90 padding to 0x10002f90; 0x10002f90 is the separate
+// ProcessMessage(unsigned char *) body through 0x1000348e plus 2 bytes of
+// padding. 0x10003edd is the continuation of the CRT _acos body that starts at
+// 0x10003ed4.

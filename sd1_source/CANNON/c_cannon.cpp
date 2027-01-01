@@ -348,20 +348,20 @@ long CANNON::Execute(dword dtime)
         {
             int hit = 0;
             int camUsable = 1;
-            CANNON_ENTITY *camera = (CANNON_ENTITY *)m_api->GetEntity(m_cameraId);
+            GAME_ENTITY *camera = (GAME_ENTITY *)m_api->GetEntity(m_cameraId);
             if (!camera)
                 return 0;
-            int bort = GetBortFromAngle(NormalizeAngleF(camera->m_axisY - m_angles.y));
-            if (!CheckAngleX(bort, camera->m_axisX))
+            int bort = GetBortFromAngle(NormalizeAngleF(camera->m_angles.y - m_angles.y));
+            if (!CheckAngleX(bort, camera->m_angles.x))
                 camUsable = 0;
             m_api->Send_Message(MSG_CAMERA_SET_AIM_STATE, m_cameraId, -1, "l", bort >= 0 && camUsable);
             if (camUsable)
             {
-                CANNON_ENTITY *entityPtr;
+                GAME_ENTITY *entityPtr;
                 CVECTOR gunMuzzle;
                 float dx;
                 float trajectory;
-                CANNON_ENTITY *shooterEntity;
+                GAME_ENTITY *shooterEntity;
                 float gunPosHeight;
                 float sinVertical;
                 float cosComponent;
@@ -375,7 +375,7 @@ long CANNON::Execute(dword dtime)
                 CVECTOR aimPos;
                 float cosSight;
                 float dz;
-                firingArc = CalculateAngleForCannon(bort, camera->m_axisX);
+                firingArc = CalculateAngleForCannon(bort, camera->m_angles.x);
                 maxRange = m_borts[bort].m_fireRange * m_fireRangeMod;
                 cosComponent = (float)cos(-firingArc);
                 sinValue = (float)sin(-firingArc);
@@ -389,8 +389,8 @@ long CANNON::Execute(dword dtime)
                      + sinValue * cosComponent)
                         / (-2.0f * gravity / (maxRange * maxRange))
                     + 0.1f;
-                m_aimPointX = (float)(cos(1.5707963267948966 - camera->m_axisY) * trajectory + m_matrix.m[12]);
-                m_aimPointZ = (float)(sin(1.5707963267948966 - camera->m_axisY) * trajectory + m_matrix.m[14]);
+                m_aimPointX = (float)(cos(1.5707963267948966 - camera->m_angles.y) * trajectory + m_matrix.m[12]);
+                m_aimPointZ = (float)(sin(1.5707963267948966 - camera->m_angles.y) * trajectory + m_matrix.m[14]);
                 aimPos.x = m_aimPointX;
                 aimPos.y = 0.1f;
                 aimPos.z = m_aimPointZ;
@@ -401,11 +401,11 @@ long CANNON::Execute(dword dtime)
                 {
                     if (m_ship->m_profile.m_nodeHandle != m_targets[i].id && m_targets[i].id != m_fortId)
                     {
-                        entityPtr = (CANNON_ENTITY *)m_api->GetEntity(m_targets[i].id);
+                        entityPtr = (GAME_ENTITY *)m_api->GetEntity(m_targets[i].id);
                         if (entityPtr)
                         {
-                            dx = entityPtr->m_posX - m_aimPointX;
-                            dz = entityPtr->m_posZ - m_aimPointZ;
+                            dx = entityPtr->m_pos.x - m_aimPointX;
+                            dz = entityPtr->m_pos.z - m_aimPointZ;
                             targetDist2 = dz * dz + dx * dx;
                             if (targetDist2 <= 1.0f)
                             {
@@ -416,14 +416,14 @@ long CANNON::Execute(dword dtime)
                         }
                     }
                 }
-                cosSight = (float)cos(1.5707963267948966 - camera->m_axisY);
-                sinVertical = (float)sin(1.5707963267948966 - camera->m_axisY);
-                shooterEntity = (CANNON_ENTITY *)m_api->GetEntity((dword)m_ship->m_profile.m_nodeHandle);
+                cosSight = (float)cos(1.5707963267948966 - camera->m_angles.y);
+                sinVertical = (float)sin(1.5707963267948966 - camera->m_angles.y);
+                shooterEntity = (GAME_ENTITY *)m_api->GetEntity((dword)m_ship->m_profile.m_nodeHandle);
                 if (shooterEntity)
                 {
-                    shooterLocation.x = shooterEntity->m_posX;
-                    shooterLocation.y = shooterEntity->m_posY;
-                    shooterLocation.z = shooterEntity->m_posZ;
+                    shooterLocation.x = shooterEntity->m_pos.x;
+                    shooterLocation.y = shooterEntity->m_pos.y;
+                    shooterLocation.z = shooterEntity->m_pos.z;
                     if (trajectory > 0.0f && m_fortId >= 0)
                     {
                         for (i = 0; i < m_fortShotCount; ++i)

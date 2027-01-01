@@ -13,6 +13,7 @@
 #include "entity.h"
 #include "entity_base.h"
 #include "game_entity.h"
+#include "ship_entity.h"
 #include "player_types.h"
 #include "message.h"
 #include "vapi.h"
@@ -30,12 +31,6 @@ extern const double g_seven;
 extern char *g_months[GAME_MONTH_COUNT];
 
 extern char g_monthTable[GAME_MONTH_TABLE_ROW_COUNT][GAME_MONTH_NAME_CAPACITY];
-
-struct SKIP_ENTITY : GAME_ENTITY
-{
-    byte pad_158[0x44];
-    float m_forwardSpeed;
-};
 
 struct SKIP_SHIP_LINK
 {

@@ -3066,6 +3066,9 @@ class CScroll {};
 // LIBRARY: STATUS 0x10014665 SYMBOL
 // __CRT_INIT@12
 
+// LIBRARY: STATUS 0x1001471d SYMBOL
+// __DllMainCRTStartup@12
+
 // LIBRARY: STATUS 0x100147ba SYMBOL
 // __amsg_exit
 

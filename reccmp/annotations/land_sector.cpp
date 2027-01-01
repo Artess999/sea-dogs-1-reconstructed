@@ -814,3 +814,9 @@ void * _TI1H;
 // class IDF {};
 // VTABLE: land_sector 0x1000e3f8
 // class LAND_SECTOR {};
+
+// Not functions: 0x10003fd0 is the 5-dword jump table jpt_10003C5A of
+// LAND_SECTOR::setzombie; 0x10003fe4 is its 11-byte byte-index table followed
+// by 0x90 padding at 0x10003fef; 0x10003ff0 is the LoadLocation body,
+// 0x10004455/0x10004489 are its EH funclets, and 0x100044a2..0x100044b0 is
+// alignment padding before loadpoint.

@@ -77,17 +77,17 @@ float CANNON::CalculateAngleForCannon(int bort, float angle)
     try
     {
         float normalizedAngle = -1.0f;
-        CANNON_ENTITY *ship = GetShipEntity();
+        GAME_ENTITY *ship = GetShipEntity();
         switch (bort)
         {
             case 3:
-                normalizedAngle = NormalizeAngleF(angle - ship->m_roll);
+                normalizedAngle = NormalizeAngleF(angle - ship->m_dir.z);
                 break;
             case 1:
-                normalizedAngle = NormalizeAngleF(angle + ship->m_roll);
+                normalizedAngle = NormalizeAngleF(angle + ship->m_dir.z);
                 break;
             case 2:
-                normalizedAngle = NormalizeAngleF(angle - ship->m_pitch);
+                normalizedAngle = NormalizeAngleF(angle - ship->m_dir.x);
                 break;
         }
         return normalizedAngle;
@@ -110,17 +110,17 @@ float CANNON::CalculateAngle(int bort, float angle)
     try
     {
         float normalizedAngle = -1.0f;
-        CANNON_ENTITY *ship = GetShipEntity();
+        GAME_ENTITY *ship = GetShipEntity();
         switch (bort)
         {
             case 3:
-                normalizedAngle = NormalizeAngleF(angle + ship->m_roll);
+                normalizedAngle = NormalizeAngleF(angle + ship->m_dir.z);
                 break;
             case 1:
-                normalizedAngle = NormalizeAngleF(angle - ship->m_roll);
+                normalizedAngle = NormalizeAngleF(angle - ship->m_dir.z);
                 break;
             case 2:
-                normalizedAngle = NormalizeAngleF(angle + ship->m_pitch);
+                normalizedAngle = NormalizeAngleF(angle + ship->m_dir.x);
                 break;
         }
         return normalizedAngle;
@@ -304,7 +304,7 @@ int CANNON::Add_Object(long id)
     {
         if (id == (long)m_id)
             return 0;
-        CANNON_ENTITY *cannonEntity = (CANNON_ENTITY *)m_api->GetEntity((dword)id);
+        GAME_ENTITY *cannonEntity = (GAME_ENTITY *)m_api->GetEntity((dword)id);
         if (!cannonEntity)
             return 0;
         if (m_targetCount >= CANNON_TARGET_CAPACITY)
@@ -314,7 +314,7 @@ int CANNON::Add_Object(long id)
             if (m_targets[i].id == id)
                 return 1;
         }
-        ship = cannonEntity->m_ship;
+        ship = cannonEntity->m_owner;
         m_targets[m_targetCount].id = id;
         m_targets[m_targetCount].ship = ship;
         if (ship && ship->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
@@ -464,10 +464,10 @@ int CANNON::isFriend(long id)
             return 0;
         if (!m_flagship)
             return 0;
-        CANNON_ENTITY *cannonEntity = (CANNON_ENTITY *)m_api->GetEntity((dword)id);
+        GAME_ENTITY *cannonEntity = (GAME_ENTITY *)m_api->GetEntity((dword)id);
         if (!cannonEntity)
             return 0;
-        PLAYER *vessel = cannonEntity->m_ship;
+        PLAYER *vessel = cannonEntity->m_owner;
         if (!vessel)
             return 0;
         if (vessel == m_flagship)
@@ -505,14 +505,14 @@ int CANNON::isEnemy(long id)
         BOOL targetIsOne;
         BOOL eitherIs1;
         BOOL shipIs1;
-        CANNON_ENTITY *cannonObject;
+        GAME_ENTITY *cannonObject;
         PLAYER *otherShip;
         if (id >= 0 && m_ship)
         {
-            cannonObject = (CANNON_ENTITY *)m_api->GetEntity((dword)id);
+            cannonObject = (GAME_ENTITY *)m_api->GetEntity((dword)id);
             if (cannonObject)
             {
-                otherShip = cannonObject->m_ship;
+                otherShip = cannonObject->m_owner;
                 if (otherShip && otherShip->m_ship.m_shipClass != SHIP_CLASS_BOAT
                     && m_ship->m_ship.m_shipClass != SHIP_CLASS_BOAT)
                 {
@@ -682,7 +682,7 @@ BOOL CANNON::isCanFire(long bort, CVECTOR *v_src, CVECTOR *v_dst)
     try
     {
         float rangeDistance;
-        CANNON_ENTITY *shipEntity;
+        GAME_ENTITY *shipEntity;
         float rawFromX;
         float targetHeight;
         float gunLevel;
@@ -695,13 +695,13 @@ BOOL CANNON::isCanFire(long bort, CVECTOR *v_src, CVECTOR *v_dst)
         float fromPointZ;
         float trajectoryCoef;
         CVECTOR gunPos;
-        shipEntity = (CANNON_ENTITY *)m_api->GetEntity((dword)m_ship->m_profile.m_nodeHandle);
+        shipEntity = (GAME_ENTITY *)m_api->GetEntity((dword)m_ship->m_profile.m_nodeHandle);
         if (!shipEntity)
             return 0;
         fromPointZ = targetPoint.z;
         rawFromX = targetPoint.x;
-        shipBearing = NormalizeAngleF(shipEntity->m_yaw
-                                      - BearingRaw(rawFromX, fromPointZ, shipEntity->m_posZ, shipEntity->m_posX));
+        shipBearing = NormalizeAngleF(shipEntity->m_dir.y
+                                      - BearingRaw(rawFromX, fromPointZ, shipEntity->m_pos.z, shipEntity->m_pos.x));
         if ((int)bort != GetBortFromAngleForShip(shipBearing))
             return 0;
         shotRange = m_borts[bort].m_fireRange * m_fireRangeMod;

@@ -20,7 +20,6 @@
 
 #define CANNON_WEAPON_TYPE_COUNT 32
 class PLAYER;
-class CANNON_ENTITY;
 class CANNON_LIGHT;
 class CANNON;
 
@@ -57,43 +56,11 @@ public:
     float m_angle;
 };
 
-class CANNON_ENTITY
-{
-public:
-    virtual ~CANNON_ENTITY();
-    virtual dword Init(void *api);
-    virtual dword f2(dword delta);
-    virtual dword Execute(dword DeltaTime);
-    virtual long Realize(dword DeltaTime, long viewportCode);
-    virtual dword ProcessMessage(LPBYTE pMData);
-    virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
-    virtual dword LoadState(dword state);
-    virtual dword CreateState(dword state, dword mode);
-
-    byte pad_004[0x3C];
-    byte m_flags;
-    byte pad_041[0x0F];
-    PLAYER *m_ship;
-    byte pad_054[0xB0];
-    float m_axisX;
-    float m_axisY;
-    float m_axisZ;
-    byte pad_110[0x10];
-    float m_maxY;
-    byte pad_124[0x1C];
-    float m_posX;
-    float m_posY;
-    float m_posZ;
-    float m_pitch;
-    float m_yaw;
-    float m_roll;
-};
-
 struct CANNON_TARGET_RECORD
 {
     int id;
     PLAYER *ship;
-    byte pad_008[0x100];
+    byte unk_008[0x100];
 };
 
 struct CANNON_GUN
@@ -157,10 +124,10 @@ public:
         m_lights[index].m_service = renderService;
     }
 
-    inline CANNON_ENTITY *GetShipEntity()
+    inline GAME_ENTITY *GetShipEntity()
     {
         dword shipId = (dword)m_ship->m_profile.m_nodeHandle;
-        return (CANNON_ENTITY *)m_api->GetEntity(shipId);
+        return (GAME_ENTITY *)m_api->GetEntity(shipId);
     }
 
     float CalculateAngleForCannon(int bort, float angle);

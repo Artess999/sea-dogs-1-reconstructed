@@ -173,9 +173,9 @@ void CANNON::Fire()
         dword traceOut[2];
         int didFire;
         int shells;
-        CANNON_ENTITY *cameraObj;
-        CANNON_ENTITY *targetEntity;
-        CANNON_ENTITY *sourceEntity;
+        GAME_ENTITY *cameraObj;
+        GAME_ENTITY *targetEntity;
+        GAME_ENTITY *sourceEntity;
         float shotAngle;
         int index;
         int myNation;
@@ -193,7 +193,7 @@ void CANNON::Fire()
             int shipId;
             PLAYER *ship;
             PLAYER *struckObject;
-            CANNON_ENTITY *eventUnit;
+            GAME_ENTITY *eventUnit;
             int shipIdentifier;
             CVECTOR fortShotOrigin;
             float rawBearingAngle;
@@ -205,11 +205,11 @@ void CANNON::Fire()
             float dx;
             CVECTOR targetEnd;
             float fortDistance;
-            CANNON_ENTITY *manualEntity;
-            CANNON_ENTITY *fortTargetPlane;
+            GAME_ENTITY *manualEntity;
+            GAME_ENTITY *fortTargetPlane;
             dword manualSignal;
             dword fortMessage;
-            CANNON_ENTITY *target;
+            GAME_ENTITY *target;
             char surfaceNormal[12];
 
             if (m_planeId > 0 && m_ship->m_profile.m_isPlayer != PLAYER_KIND_HUMAN)
@@ -222,35 +222,35 @@ void CANNON::Fire()
 
             didFire = 0;
             shells = (int)m_ship->GetItemCount(m_ship->m_ship.m_ammoName);
-            cameraObj = (CANNON_ENTITY *)m_api->GetEntity(m_cameraId);
+            cameraObj = (GAME_ENTITY *)m_api->GetEntity(m_cameraId);
             if (!cameraObj)
                 return;
 
             if (!m_manualAim)
             {
                 GetMaximumDistance();
-                sourceEntity = (CANNON_ENTITY *)m_api->GetEntity((dword)m_ship->m_profile.m_nodeHandle);
+                sourceEntity = (GAME_ENTITY *)m_api->GetEntity((dword)m_ship->m_profile.m_nodeHandle);
                 if (!sourceEntity)
                     return;
                 for (index = 0; index < m_targetCount; ++index)
                 {
                     if (m_ship->m_profile.m_nodeHandle == m_targets[index].id)
                         continue;
-                    targetEntity = (CANNON_ENTITY *)m_api->GetEntity(m_targets[index].id);
+                    targetEntity = (GAME_ENTITY *)m_api->GetEntity(m_targets[index].id);
                     if (!targetEntity)
                         continue;
-                    if (targetEntity->m_flags & 8)
+                    if (targetEntity->m_categoryFlags & 8)
                         continue;
                     if (!isEnemy(m_targets[index].id))
                         continue;
 
-                    dx = targetEntity->m_posX - sourceEntity->m_posX;
-                    zDisplacement = targetEntity->m_posZ - sourceEntity->m_posZ;
+                    dx = targetEntity->m_pos.x - sourceEntity->m_pos.x;
+                    zDisplacement = targetEntity->m_pos.z - sourceEntity->m_pos.z;
                     targetSpan = zDisplacement * zDisplacement + dx * dx;
 
-                    shotAngle = NormalizeAngleF(sourceEntity->m_yaw
-                                                - BearingRaw(sourceEntity->m_posX, sourceEntity->m_posZ,
-                                                             targetEntity->m_posX, targetEntity->m_posZ));
+                    shotAngle = NormalizeAngleF(sourceEntity->m_dir.y
+                                                - BearingRaw(sourceEntity->m_pos.x, sourceEntity->m_pos.z,
+                                                             targetEntity->m_pos.x, targetEntity->m_pos.z));
                     bort = GetBortFromAngleForShip(shotAngle);
                     if (bort < 0)
                         continue;
@@ -267,12 +267,12 @@ void CANNON::Fire()
                     if (m_borts[bort].m_reloadTimer > 0 && shells != 0)
                         continue;
 
-                    shipSource.x = sourceEntity->m_posX;
-                    shipSource.y = sourceEntity->m_posY;
-                    shipSource.z = sourceEntity->m_posZ;
-                    targetEnd.x = targetEntity->m_posX;
-                    targetEnd.y = targetEntity->m_posY;
-                    targetEnd.z = targetEntity->m_posZ;
+                    shipSource.x = sourceEntity->m_pos.x;
+                    shipSource.y = sourceEntity->m_pos.y;
+                    shipSource.z = sourceEntity->m_pos.z;
+                    targetEnd.x = targetEntity->m_pos.x;
+                    targetEnd.y = targetEntity->m_pos.y;
+                    targetEnd.z = targetEntity->m_pos.z;
 
                     filterSize = 0;
                     filterList[filterSize] = m_api->FindResourceHandle("model", 0);
@@ -294,24 +294,24 @@ void CANNON::Fire()
                                                     (dword)filterList)
                         <= 1.0f)
                     {
-                        struckObject = ((CANNON_ENTITY *)m_api->GetEntity(traceOut[0]))->m_ship;
+                        struckObject = ((GAME_ENTITY *)m_api->GetEntity(traceOut[0]))->m_owner;
                         if (struckObject && isEnemy(struckObject->m_profile.m_nodeHandle))
                         {
                             if (targetSpan <= m_borts[bort].m_targetDistance)
                             {
                                 m_borts[bort].m_targetDistance = targetSpan;
-                                m_borts[bort].aim.x = targetEntity->m_posX;
-                                m_borts[bort].aim.y = targetEntity->m_maxY * 0.2f + (m_usingKnippels ? 0.2f : 0.0f)
-                                                      + targetEntity->m_posY;
-                                m_borts[bort].aim.z = targetEntity->m_posZ;
+                                m_borts[bort].aim.x = targetEntity->m_pos.x;
+                                m_borts[bort].aim.y = targetEntity->m_boundsB.y * 0.2f + (m_usingKnippels ? 0.2f : 0.0f)
+                                                      + targetEntity->m_pos.y;
+                                m_borts[bort].aim.z = targetEntity->m_pos.z;
                                 while (m_borts[bort].aim.y > 0.0f && !isCanFire(bort, &shipSource, &m_borts[bort].aim))
                                     m_borts[bort].aim.y -= 0.02f;
                                 if (m_borts[bort].aim.y < 0.0f)
                                     m_borts[bort].aim.y = 0.0f;
 
                                 m_borts[bort].m_yaw =
-                                    NormalizeAngleF(BearingRaw(sourceEntity->m_posX, sourceEntity->m_posZ,
-                                                               targetEntity->m_posX, targetEntity->m_posZ));
+                                    NormalizeAngleF(BearingRaw(sourceEntity->m_pos.x, sourceEntity->m_pos.z,
+                                                               targetEntity->m_pos.x, targetEntity->m_pos.z));
                                 for (iterIdx = 0; iterIdx < m_cannonCount; ++iterIdx)
                                 {
                                     if (m_guns[iterIdx].m_bort == bort)
@@ -324,7 +324,7 @@ void CANNON::Fire()
                                 aimMessage = (dword)m_api->Send_Event_For_Reply(MSG_PLANE_SHIP_ORDER,
                                                                                 m_ship->m_profile.m_nodeHandle, 0, "ll",
                                                                                 SHIP_ORDER_ATTACK, m_targets[index].id);
-                                eventUnit = (CANNON_ENTITY *)m_api->GetEntity((dword)m_planeId);
+                                eventUnit = (GAME_ENTITY *)m_api->GetEntity((dword)m_planeId);
                                 if (eventUnit)
                                     eventUnit->ProcessMessage((LPBYTE)aimMessage);
                             }
@@ -334,19 +334,19 @@ void CANNON::Fire()
 
                 if (m_fortShots)
                 {
-                    targetEntity = (CANNON_ENTITY *)m_api->GetEntity((dword)m_fortCannonId);
+                    targetEntity = (GAME_ENTITY *)m_api->GetEntity((dword)m_fortCannonId);
                     if (targetEntity && isEnemy((long)m_fortId))
                     {
                         for (iterIdx = 0; iterIdx < m_fortShotCount; ++iterIdx)
                         {
                             if (m_fortShots[iterIdx].m_health <= 0.0f)
                                 continue;
-                            dx = m_fortShots[iterIdx].pos.x - sourceEntity->m_posX;
-                            zDisplacement = m_fortShots[iterIdx].pos.z - sourceEntity->m_posZ;
+                            dx = m_fortShots[iterIdx].pos.x - sourceEntity->m_pos.x;
+                            zDisplacement = m_fortShots[iterIdx].pos.z - sourceEntity->m_pos.z;
                             fortDistance = zDisplacement * zDisplacement + dx * dx;
                             shotAngle =
-                                NormalizeAngleF(sourceEntity->m_yaw
-                                                - BearingRaw(sourceEntity->m_posX, sourceEntity->m_posZ,
+                                NormalizeAngleF(sourceEntity->m_dir.y
+                                                - BearingRaw(sourceEntity->m_pos.x, sourceEntity->m_pos.z,
                                                              m_fortShots[iterIdx].pos.x, m_fortShots[iterIdx].pos.z));
                             bort = GetBortFromAngleForShip(shotAngle);
                             if (bort < 0)
@@ -355,16 +355,16 @@ void CANNON::Fire()
                                 continue;
                             if (GetMaximumDistance(bort) < fortDistance)
                                 continue;
-                            fortShotOrigin.x = sourceEntity->m_posX;
-                            fortShotOrigin.y = sourceEntity->m_posY;
-                            fortShotOrigin.z = sourceEntity->m_posZ;
+                            fortShotOrigin.x = sourceEntity->m_pos.x;
+                            fortShotOrigin.y = sourceEntity->m_pos.y;
+                            fortShotOrigin.z = sourceEntity->m_pos.z;
                             if (!isCanFire(bort, &fortShotOrigin, &m_fortShots[iterIdx].pos))
                                 continue;
                             m_borts[bort].m_targetDistance = fortDistance;
                             m_borts[bort].aim = m_fortShots[iterIdx].pos;
                             m_borts[bort].aim.y += 0.05f;
                             m_borts[bort].m_yaw =
-                                NormalizeAngleF(BearingRaw(sourceEntity->m_posX, sourceEntity->m_posZ,
+                                NormalizeAngleF(BearingRaw(sourceEntity->m_pos.x, sourceEntity->m_pos.z,
                                                            m_fortShots[iterIdx].pos.x, m_fortShots[iterIdx].pos.z));
                             didFire = 1;
                             for (index = 0; index < m_cannonCount; ++index)
@@ -378,7 +378,7 @@ void CANNON::Fire()
                             fortMessage =
                                 (dword)m_api->Send_Event_For_Reply(MSG_PLANE_SHIP_ORDER, m_ship->m_profile.m_nodeHandle,
                                                                    0, "ll", SHIP_ORDER_ATTACK, m_fortCannonId);
-                            fortTargetPlane = (CANNON_ENTITY *)m_api->GetEntity((dword)m_planeId);
+                            fortTargetPlane = (GAME_ENTITY *)m_api->GetEntity((dword)m_planeId);
                             if (fortTargetPlane)
                                 fortTargetPlane->ProcessMessage((LPBYTE)fortMessage);
                         }
@@ -389,7 +389,7 @@ void CANNON::Fire()
             if (m_ship->m_profile.m_isPlayer == PLAYER_KIND_HUMAN && !didFire && m_manualAim)
             {
                 rawBearingAngle = BearingRaw(m_aimPointX, m_aimPointZ, m_matrix.m[12], m_matrix.m[14]);
-                yaw = NormalizeAngleF(cameraObj->m_axisY - m_angles.y);
+                yaw = NormalizeAngleF(cameraObj->m_angles.y - m_angles.y);
                 bort = GetBortFromAngle(yaw);
                 if (m_gunReadyTimer <= 0 && bort >= 0 && m_borts[bort].m_reloadTimer > 0
                     && !m_soundService->IsSoundPlaying("gnr"))
@@ -403,16 +403,16 @@ void CANNON::Fire()
                     {
                         radius = (float)(sqrt(GetMaximumDistance()) * 0.5);
                         m_borts[bort].aim.x =
-                            (float)(cos(1.5707963267948966 - cameraObj->m_axisY) * radius + m_matrix.m[12]);
+                            (float)(cos(1.5707963267948966 - cameraObj->m_angles.y) * radius + m_matrix.m[12]);
                         m_borts[bort].aim.y = 0.1f;
                         m_borts[bort].aim.z =
-                            (float)(sin(1.5707963267948966 - cameraObj->m_axisY) * radius + m_matrix.m[14]);
-                        m_borts[bort].m_pitch = NormalizeAngleF(cameraObj->m_axisX);
+                            (float)(sin(1.5707963267948966 - cameraObj->m_angles.y) * radius + m_matrix.m[14]);
+                        m_borts[bort].m_pitch = NormalizeAngleF(cameraObj->m_angles.x);
                         if (m_manualAim)
                             m_borts[bort].m_yaw = NormalizeAngleF(rawBearingAngle + 3.141592653589793);
                         else
-                            m_borts[bort].m_yaw = NormalizeAngleF(cameraObj->m_axisY);
-                        m_borts[bort].m_roll = NormalizeAngleF(cameraObj->m_axisZ);
+                            m_borts[bort].m_yaw = NormalizeAngleF(cameraObj->m_angles.y);
+                        m_borts[bort].m_roll = NormalizeAngleF(cameraObj->m_angles.z);
                         for (index = 0; index < m_cannonCount; ++index)
                         {
                             if (m_guns[index].m_bort == bort)
@@ -424,10 +424,10 @@ void CANNON::Fire()
                         }
                         if (m_aimTargetId >= 0)
                         {
-                            target = (CANNON_ENTITY *)m_api->GetEntity((dword)m_aimTargetId);
+                            target = (GAME_ENTITY *)m_api->GetEntity((dword)m_aimTargetId);
                             if (target)
                             {
-                                targetShipData = target->m_ship;
+                                targetShipData = target->m_owner;
                                 if (m_teamFlags && targetShipData)
                                 {
                                     targetNation = targetShipData->m_profile.m_nation;
@@ -473,7 +473,7 @@ void CANNON::Fire()
                             manualSignal =
                                 (dword)m_api->Send_Event_For_Reply(MSG_PLANE_SHIP_ORDER, m_ship->m_profile.m_nodeHandle,
                                                                    0, "ll", SHIP_ORDER_ATTACK, m_aimTargetId);
-                            manualEntity = (CANNON_ENTITY *)m_api->GetEntity((dword)m_planeId);
+                            manualEntity = (GAME_ENTITY *)m_api->GetEntity((dword)m_planeId);
                             if (manualEntity)
                                 manualEntity->ProcessMessage((LPBYTE)manualSignal);
                         }
