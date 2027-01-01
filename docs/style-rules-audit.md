@@ -372,14 +372,22 @@ from `ref/` (exports, symbols, RTTI, debug names).
 **What the scanner finds.** `placeholder_name` (`tmp*`, `temp*`, `varN`, `fooN`,
 `dummy*`, ...), `numbered_name` (short names with digits such as `a1`, `ship1`,
 `v0`, etc.), `single_letter_name` (single-letter declarations outside a `for`
-header), `loop_single_letter_name` (`likely_exempt` for `for` counters),
-`placeholder_type_name`/`placeholder_enum_name`, and `unk_*` is marked
-`allowed_unk_placeholder` (`likely_exempt`, not a violation).
+header), `loop_single_letter_name` (`likely_exempt` for `for` counters and
+conventional `i`/`j`/`k` loop/index names), `conventional_coordinate_name`
+(`likely_exempt` for conventional `x`/`y`/`z` coordinate/math variables),
+`placeholder_type_name`/`placeholder_enum_name`, and `unk_*`/`pad_*` layout
+placeholders marked `allowed_unk_placeholder`/`allowed_layout_placeholder`
+(`likely_exempt`, not a violation) for data/field/variable declarations only
+(function-like accessor names matching `unk`/`pad`, such as `Unk90160`, stay
+candidates with `placeholder_name`).
 
 **Check manually.**
 - `single_letter_name`/`numbered_name`: for domain entities replace with
   semantic names; for local coordinates/math/index variables it may stay with a
-  justification in the report;
+  justification in the report (`x`/`y`/`z`, `i`/`j`/`k` are emitted as
+  `likely_exempt`: they stay counted in the summary and listed only with
+  `--include-exempt`, so the module report must carry a note; other single
+  letters such as `e`, `v`, `w`, `h`, `b`, `a` remain candidates);
 - `temp`/`tmp`/`varN`: even when local, check whether it hides meaning; for a
   real original name from `ref/`, keep it and record the source;
 - `unk_*`: may stay while the field is not understood; once understood, rename
@@ -472,8 +480,22 @@ including #54-#66) are preserved per `ref/`.
   `COMMON_H` it is `likely_exempt` as a shared contract);
 - (g) `literal_loop_bound_array_extent` - a literal loop/clamp bound matching
   the declared extent of an array indexed in the body (via a simple declaration
-  table); `literal_offset_or_stride` - hex/dec literals in `+/- offset`, hex
-  indices, and numeric strides `arr[i * N]`.
+  table); a match against a 1-element/flexible-tail array extent is
+  `likely_exempt` (`literal_loop_bound_extent_one`); `literal_offset_or_stride`
+  - hex/dec literals in `+/- offset`, hex indices, and numeric strides
+  `arr[i * N]`; `rand() - 0x3FFF` (minus only, centering a `rand()` range) is
+  `likely_exempt` (`random_scaling_offset`) and hex subtraction inside a
+  declared `unk_*`/`pad_*` layout placeholder array extent (not runtime
+  indexing) is `likely_exempt` (`layout_placeholder_offset`);
+- `define_not_upper_snake` applies to constant definitions; a lowercase
+  variable/accessor alias macro whose tokenized value is only a simple
+  identifier/member-access/arrow chain (such as
+  `g_optionWidth` -> `g_optionSettings.windowWidth` or
+  `(CollisionQueryWorkspaceView()->m_bspHitTriangleIndex)`) is `likely_exempt`
+  (`define_alias_not_constant`). String literals and arbitrary expressions
+  containing operators stay `define_not_upper_snake` candidates. A function-like
+  name matching `unk`/`pad` (for example the accessor `Unk90160`) is not a
+  layout field placeholder and stays a candidate (`placeholder_name`).
 
 **Check manually.**
 - every `literal_array_extent`: replace the literal with a named UPPER_SNAKE
@@ -504,6 +526,12 @@ bugs (`docs/original-engine-bugs.md`, including #54-#66); GOG patches
 (`docs/gog-binary-patches.md`). Every exception must have a reference/
 justification in the module report; the scanner keeps such findings in the
 summary and marks them with a status instead of removing them.
+Legacy `char`/`byte` data objects skipped by the declaration-capacities pass
+(`char_data_object`: zero-initialized/global/shared buffers, e.g.
+`CORE` `g_defaultIniValue[16]`) still produce `literal_array_extent`
+candidates; triage each one explicitly - name a decimal capacity constant
+(with extern/definition synchronization) or record a justified exception, no
+blanket KEEP.
 
 ## 5. Per-module report template
 
@@ -580,12 +608,20 @@ report; do not add a round log to `plan.md`/`docs/INDEX.md`.
   segment parser: function parameters and complex templates/macros may be
   missed or require manual review; `geometry_format_api_array` is a heuristic,
   and its `likely_exempt` needs confirmation.
-- `literal_offset_or_stride` matches any `+/- 0x...` (including arithmetic
-  constants such as `rand() - 0x7FFE`) - these are candidates for manual
-  filtering.
+- `literal_offset_or_stride` matches any `+/- 0x...`; `rand() - 0x...`
+  centering constants and layout-placeholder declaration extents are classified
+  `likely_exempt`, while remaining arithmetic/domain offsets stay candidates for
+  manual review. Runtime indexing of a placeholder array
+  (`pad_15[0xB4 - 0x14]`) is not a declaration extent and stays a candidate.
+- `define_alias_not_constant` applies only to tokenized simple member/arrow
+  alias chains; string literals (`"->"`) and compound expressions (`p->q + 1`)
+  remain `define_not_upper_snake` candidates. Function-like `unk`/`pad` names
+  are not layout placeholders.
 - `literal_loop_bound_array_extent` matches an array name from the global
   declaration table; a numeric coincidence may be accidental (for example, the
-  coordinate loop `axis < 3` and an array `[3]`) - verify the context.
+  coordinate loop `axis < 3` and an array `[3]`) - verify the context; an
+  extent-1 match is emitted as `likely_exempt` (`literal_loop_bound_extent_one`)
+  because single-element arrays are usually flexible-tail/format layout.
 - `sizeof_array_division` reports any form of `sizeof(...) / sizeof(...)`,
   including structural counts and generic helpers; this is not an automatic
   blocker.

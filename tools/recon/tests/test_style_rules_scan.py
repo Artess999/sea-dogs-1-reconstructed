@@ -347,6 +347,135 @@ def test_line_numbers_stable_across_comments_and_strings(tmp_path):
     assert not any(f.rule in (3, 4) for f in findings)
 
 
+def test_rule6_coordinate_loop_counter_and_layout_filters(tmp_path):
+    text = (
+        "void f()\n"
+        "{\n"
+        "    float x;\n"
+        "    float y;\n"
+        "    float z;\n"
+        "    int i;\n"
+        "    int j;\n"
+        "    int k;\n"
+        "    int e;\n"
+        "    char pad0[4];\n"
+        "    int ship1;\n"
+        "}\n"
+    )
+    findings = collect(tmp_path, {"TEST/a.cpp": text}, [6])
+    by_line = {}
+    for f in findings:
+        by_line.setdefault(f.line, []).append((f.category, f.status))
+    for line in (3, 4, 5):
+        assert ("conventional_coordinate_name", scanmod.LIKELY_EXEMPT) in by_line[line]
+    for line in (6, 7, 8):
+        assert ("loop_single_letter_name", scanmod.LIKELY_EXEMPT) in by_line[line]
+    assert ("single_letter_name", scanmod.CANDIDATE) in by_line[9]
+    assert ("allowed_layout_placeholder", scanmod.LIKELY_EXEMPT) in by_line[10]
+    assert not any(cat == "numbered_name" for cat, _ in by_line[10])
+    assert ("numbered_name", scanmod.CANDIDATE) in by_line[11]
+
+
+def test_rule8_noise_filters_rand_layout_alias_and_extent_one(tmp_path):
+    text = (
+        "#define foo_alias 4\n"
+        "#define g_optionWidth g_optionSettings.windowWidth\n"
+        "void f()\n"
+        "{\n"
+        "    float v = (float)(rand() - 0x3FFF) * scale;\n"
+        "    int n = value + 0x15;\n"
+        "    char text[1];\n"
+        "    int count = 0;\n"
+        "    if (count < 1) count = text[0];\n"
+        "}\n"
+        "struct S { char pad_14[0xB4 - 0x14]; };\n"
+        "int g_values[2];\n"
+        "void g() { for (int i = 0; i < 2; ++i) g_values[i] = 0; }\n"
+    )
+    findings = collect(tmp_path, {"TEST/a.cpp": text}, [8])
+    cats = {(f.line, f.category, f.status) for f in findings}
+    assert (1, "define_not_upper_snake", scanmod.CANDIDATE) in cats
+    assert (2, "define_alias_not_constant", scanmod.LIKELY_EXEMPT) in cats
+    assert not any(line == 2 and cat == "define_not_upper_snake" for line, cat, _ in cats)
+    assert (5, "random_scaling_offset", scanmod.LIKELY_EXEMPT) in cats
+    assert not any(line == 5 and cat == "literal_offset_or_stride" for line, cat, _ in cats)
+    assert (6, "literal_offset_or_stride", scanmod.CANDIDATE) in cats
+    assert (9, "literal_loop_bound_extent_one", scanmod.LIKELY_EXEMPT) in cats
+    assert not any(line == 9 and cat == "literal_loop_bound_array_extent" for line, cat, _ in cats)
+    assert (11, "layout_placeholder_offset", scanmod.LIKELY_EXEMPT) in cats
+    assert (11, "layout_placeholder_array", scanmod.LIKELY_EXEMPT) in cats
+    assert not any(line == 11 and cat == "literal_offset_or_stride" for line, cat, _ in cats)
+    assert (13, "literal_loop_bound_array_extent", scanmod.CANDIDATE) in cats
+
+
+def test_rule8_layout_placeholder_offset_only_declarations(tmp_path):
+    text = (
+        "byte pad_14[0xB4 - 0x14];\n"
+        "byte pad_15[0x20];\n"
+        "void f()\n"
+        "{\n"
+        "    int z = pad_15[0xB4 - 0x14];\n"
+        "}\n"
+    )
+    findings = collect(tmp_path, {"TEST/a.cpp": text}, [8])
+    by_line = {}
+    for f in findings:
+        by_line.setdefault(f.line, []).append((f.category, f.status))
+    assert ("layout_placeholder_offset", scanmod.LIKELY_EXEMPT) in by_line[1]
+    assert ("literal_offset_or_stride", scanmod.CANDIDATE) in by_line[5]
+    assert not any(
+        cat == "layout_placeholder_offset" for cat, _ in by_line[5]
+    )
+
+
+def test_rule8_define_alias_requires_simple_member_access(tmp_path):
+    text = (
+        "#define m4 \"->\"\n"
+        "#define m8 p->q + 1\n"
+        "#define g_optionWidth g_optionSettings.windowWidth\n"
+        "#define g_bspHit (CollisionQueryWorkspaceView()->m_bspHitTriangleIndex)\n"
+        "#define g_plain other\n"
+    )
+    findings = collect(tmp_path, {"TEST/a.cpp": text}, [8])
+    cats = {(f.line, f.category, f.status) for f in findings}
+    for line in (1, 2, 5):
+        assert (line, "define_not_upper_snake", scanmod.CANDIDATE) in cats
+        assert not any(l == line and c == "define_alias_not_constant" for l, c, _ in cats)
+    for line in (3, 4):
+        assert (line, "define_alias_not_constant", scanmod.LIKELY_EXEMPT) in cats
+        assert not any(l == line and c == "define_not_upper_snake" for l, c, _ in cats)
+
+
+def test_rule8_rand_centering_only_minus(tmp_path):
+    text = (
+        "void f()\n"
+        "{\n"
+        "    float a = (float)(rand() - 0x3FFF);\n"
+        "    float b = (float)(rand() + 0x3FFF);\n"
+        "}\n"
+    )
+    findings = collect(tmp_path, {"TEST/a.cpp": text}, [8])
+    by_line = {}
+    for f in findings:
+        by_line.setdefault(f.line, []).append((f.category, f.status))
+    assert ("random_scaling_offset", scanmod.LIKELY_EXEMPT) in by_line[3]
+    assert ("literal_offset_or_stride", scanmod.CANDIDATE) in by_line[4]
+    assert not any(cat == "random_scaling_offset" for cat, _ in by_line[4])
+
+
+def test_rule6_layout_placeholder_excludes_function_accessor(tmp_path):
+    text = (
+        "inline int &Unk90160(int x)\n"
+        "{\n"
+        "    return x;\n"
+        "}\n"
+    )
+    findings = collect(tmp_path, {"TEST/a.cpp": text}, [6])
+    cats = {(f.category, f.status, f.line) for f in findings}
+    assert ("placeholder_name", scanmod.CANDIDATE, 1) in cats
+    assert not any(cat == "allowed_layout_placeholder" for cat, _, _ in cats)
+
+
 def test_cli_json_module_rule_include_exempt_and_fail_on(tmp_path, capsys):
     make_tree(
         tmp_path,

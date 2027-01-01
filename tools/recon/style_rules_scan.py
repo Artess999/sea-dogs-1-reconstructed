@@ -281,6 +281,9 @@ PLACEHOLDER_NAME_RE = re.compile(
 )
 NUMBERED_NAME_RE = re.compile(r"^[A-Za-z]{1,4}\d+$")
 UNK_NAME_RE = re.compile(r"(?:^|_)unk(?:_|\d|[A-Z0-9]|$)")
+LAYOUT_PLACEHOLDER_NAME_RE = re.compile(r"(?i)(?:^|_)(?:unk|pad|padding)(?:_|\d|$)")
+CONVENTIONAL_COORDINATE_NAMES = {"x", "y", "z"}
+CONVENTIONAL_LOOP_NAMES = {"i", "j", "k"}
 DUMMY_NAME_RE = re.compile(
     r"(?i)^(?:dummy\w*|unused\w*|unused_\w*|discard\w*|ignored?|ignored\d+|junk\w*|garbage\w*|throwaway\w*)$"
 )
@@ -904,6 +907,17 @@ def _statement_prefix_has_type(sf: SourceFile, end_idx: int, type_names: set[str
         ):
             return True
     return False
+
+
+def _is_function_decl_name(sf: SourceFile, idx: int) -> bool:
+    toks = sf.tokens
+    if idx + 1 >= len(toks) or toks[idx + 1].value != "(":
+        return False
+    close = sf.parens.get(idx + 1)
+    if close is None:
+        return False
+    after = toks[close + 1].value if close + 1 < len(toks) else ""
+    return after in ("{", ";", "const", ":")
 
 
 def _is_decl_name_at(sf: SourceFile, i: int, type_names: set[str]) -> bool:
@@ -1763,38 +1777,92 @@ def scan_rule6(sf: SourceFile, ctx: Context, out: list[Finding]) -> None:
                 "allowed_unk_placeholder",
             )
             continue
+        layout_name = bool(LAYOUT_PLACEHOLDER_NAME_RE.search(name))
+        layout_function_name = layout_name and _is_function_decl_name(sf, idx)
         if PLACEHOLDER_NAME_RE.match(name):
-            _add_token(
-                out,
-                sf,
-                6,
-                tok,
-                CANDIDATE,
-                f"placeholder/non-semantic name `{name}`; rename to a semantic domain name",
-                "placeholder_name",
-            )
-            continue
-        if NUMBERED_NAME_RE.match(name) and not UNK_NAME_RE.search(name):
-            _add_token(
-                out,
-                sf,
-                6,
-                tok,
-                CANDIDATE,
-                f"numbered short name `{name}`; use a semantic name",
-                "numbered_name",
-            )
-            continue
-        if len(name) == 1 and name.isalpha():
-            if in_for:
+            if layout_name and not layout_function_name:
                 _add_token(
                     out,
                     sf,
                     6,
                     tok,
                     LIKELY_EXEMPT,
-                    f"single-letter loop index `{name}`; idiomatic loop counter (review if it is an entity name)",
+                    "`unk_*`/`pad_*` layout placeholder is allowed by AGENTS rule 6 and the layout KEEP rule",
+                    "allowed_layout_placeholder",
+                )
+            elif layout_function_name:
+                _add_token(
+                    out,
+                    sf,
+                    6,
+                    tok,
+                    CANDIDATE,
+                    f"placeholder/accessor function name `{name}`; rename to a semantic domain name",
+                    "placeholder_name",
+                )
+            else:
+                _add_token(
+                    out,
+                    sf,
+                    6,
+                    tok,
+                    CANDIDATE,
+                    f"placeholder/non-semantic name `{name}`; rename to a semantic domain name",
+                    "placeholder_name",
+                )
+            continue
+        if NUMBERED_NAME_RE.match(name) and not UNK_NAME_RE.search(name):
+            if layout_name and not layout_function_name:
+                _add_token(
+                    out,
+                    sf,
+                    6,
+                    tok,
+                    LIKELY_EXEMPT,
+                    "`unk_*`/`pad_*` layout placeholder is allowed by AGENTS rule 6 and the layout KEEP rule",
+                    "allowed_layout_placeholder",
+                )
+            elif layout_function_name:
+                _add_token(
+                    out,
+                    sf,
+                    6,
+                    tok,
+                    CANDIDATE,
+                    f"placeholder/accessor function name `{name}`; rename to a semantic domain name",
+                    "placeholder_name",
+                )
+            else:
+                _add_token(
+                    out,
+                    sf,
+                    6,
+                    tok,
+                    CANDIDATE,
+                    f"numbered short name `{name}`; use a semantic name",
+                    "numbered_name",
+                )
+            continue
+        if len(name) == 1 and name.isalpha():
+            if in_for or name in CONVENTIONAL_LOOP_NAMES:
+                _add_token(
+                    out,
+                    sf,
+                    6,
+                    tok,
+                    LIKELY_EXEMPT,
+                    f"single-letter loop/index counter `{name}`; conventional short counter/index name (docs/style-rules-audit.md §4 exception; note in the module report)",
                     "loop_single_letter_name",
+                )
+            elif name in CONVENTIONAL_COORDINATE_NAMES:
+                _add_token(
+                    out,
+                    sf,
+                    6,
+                    tok,
+                    LIKELY_EXEMPT,
+                    f"conventional coordinate name `{name}`; docs/style-rules-audit.md §4 exception for short coordinate/math variables (note in the module report)",
+                    "conventional_coordinate_name",
                 )
             else:
                 _add_token(
@@ -1813,15 +1881,18 @@ def scan_rule6(sf: SourceFile, ctx: Context, out: list[Finding]) -> None:
             if UNK_NAME_RE.search(name):
                 _add_token(out, sf, 6, toks[i + 1], LIKELY_EXEMPT, "`unk_*` type placeholder is allowed", "allowed_unk_placeholder")
             elif PLACEHOLDER_NAME_RE.match(name) or NUMBERED_NAME_RE.match(name) or (len(name) == 1 and name.isalpha()):
-                _add_token(
-                    out,
-                    sf,
-                    6,
-                    toks[i + 1],
-                    CANDIDATE,
-                    f"non-semantic type name `{name}`",
-                    "placeholder_type_name",
-                )
+                if LAYOUT_PLACEHOLDER_NAME_RE.search(name):
+                    _add_token(out, sf, 6, toks[i + 1], LIKELY_EXEMPT, "`unk_*`/`pad_*` layout type placeholder is allowed", "allowed_layout_placeholder")
+                else:
+                    _add_token(
+                        out,
+                        sf,
+                        6,
+                        toks[i + 1],
+                        CANDIDATE,
+                        f"non-semantic type name `{name}`",
+                        "placeholder_type_name",
+                    )
         if tok.value == "enum":
             # Find the enum body and inspect enumerator names.
             j = i + 1
@@ -1847,7 +1918,10 @@ def scan_rule6(sf: SourceFile, ctx: Context, out: list[Finding]) -> None:
                             if UNK_NAME_RE.search(name):
                                 _add_token(out, sf, 6, toks[k], LIKELY_EXEMPT, "`unk_*` placeholder is allowed", "allowed_unk_placeholder")
                             elif PLACEHOLDER_NAME_RE.match(name) or NUMBERED_NAME_RE.match(name) or (len(name) == 1 and name.isalpha()):
-                                _add_token(out, sf, 6, toks[k], CANDIDATE, f"non-semantic enum member `{name}`", "placeholder_enum_name")
+                                if LAYOUT_PLACEHOLDER_NAME_RE.search(name):
+                                    _add_token(out, sf, 6, toks[k], LIKELY_EXEMPT, "`unk_*`/`pad_*` layout enum placeholder is allowed", "allowed_layout_placeholder")
+                                else:
+                                    _add_token(out, sf, 6, toks[k], CANDIDATE, f"non-semantic enum member `{name}`", "placeholder_enum_name")
                             expect_name = False
 
 
@@ -2196,12 +2270,114 @@ def _parse_enumerator(tokens: list[Token]) -> tuple[Token, list[Token]]:
     return name_tok, tokens[eq + 1 :]
 
 
+def _token_index_at(sf: SourceFile, pos: int) -> int:
+    lo, hi = 0, len(sf.tokens)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if sf.tokens[mid].start < pos:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
+
+
+def _is_rand_centering_offset(sf: SourceFile, op_pos: int) -> bool:
+    ti = _token_index_at(sf, op_pos)
+    if ti <= 0 or ti >= len(sf.tokens):
+        return False
+    op = sf.tokens[ti]
+    if op.value != "-" or op.start != op_pos:
+        return False
+    prev = ti - 1
+    if sf.tokens[prev].value != ")":
+        return False
+    open_idx = sf.parens.get(prev)
+    if open_idx is None or open_idx <= 0:
+        return False
+    callee = sf.tokens[open_idx - 1]
+    return callee.kind == "ident" and callee.value == "rand"
+
+
+def _is_layout_placeholder_array_bound(sf: SourceFile, pos: int, decl_name_indices: set[int]) -> bool:
+    ti = _token_index_at(sf, pos)
+    if ti >= len(sf.tokens):
+        ti = len(sf.tokens) - 1
+    depth = 0
+    k = ti
+    while k >= 0:
+        value = sf.tokens[k].value
+        if value == "]":
+            depth += 1
+        elif value == "[":
+            if depth == 0:
+                close = sf.brackets.get(k)
+                if close is None or sf.tokens[close].start < pos:
+                    return False
+                if k <= 0 or (k - 1) not in decl_name_indices:
+                    return False
+                name_tok = sf.tokens[k - 1]
+                return name_tok.kind == "ident" and bool(LAYOUT_PLACEHOLDER_NAME_RE.search(name_tok.value))
+            depth -= 1
+        elif value in (";", "{", "}") and depth == 0:
+            return False
+        k -= 1
+    return False
+
+
+def _define_value_is_alias(value: str) -> bool:
+    tokens: list[tuple[str, str]] = []
+    pos = 0
+    for m in TOKEN_RE.finditer(value):
+        if value[pos : m.start()].strip():
+            return False
+        kind = m.lastgroup or ""
+        if kind in ("block_comment", "line_comment"):
+            return False
+        tokens.append((kind, m.group(0)))
+        pos = m.end()
+    if value[pos:].strip() or not tokens:
+        return False
+    while len(tokens) >= 2 and tokens[0][1] == "(" and tokens[-1][1] == ")":
+        depth = 0
+        wraps_all = True
+        for idx, (_, text) in enumerate(tokens):
+            if text == "(":
+                depth += 1
+            elif text == ")":
+                depth -= 1
+                if depth == 0 and idx != len(tokens) - 1:
+                    wraps_all = False
+                    break
+        if not wraps_all or depth != 0:
+            break
+        tokens = tokens[1:-1]
+    if not tokens or tokens[0][0] != "ident":
+        return False
+    i = 1
+    if i + 1 < len(tokens) and tokens[i][1] == "(" and tokens[i + 1][1] == ")":
+        i += 2
+    saw_member = False
+    while i < len(tokens):
+        if tokens[i][1] not in (".", "->"):
+            return False
+        i += 1
+        if i >= len(tokens) or tokens[i][0] != "ident":
+            return False
+        i += 1
+        if i + 1 < len(tokens) and tokens[i][1] == "(" and tokens[i + 1][1] == ")":
+            i += 2
+        saw_member = True
+    return saw_member
+
+
 def scan_rule8(sf: SourceFile, ctx: Context, out: list[Finding]) -> None:
     masked = sf.masked
     toks = sf.tokens
     # (a) fixed-array declarations with numeric literal extents.
-    for decl in get_array_decls(sf, ctx.type_names):
+    array_decls = get_array_decls(sf, ctx.type_names)
+    for decl in array_decls:
         _add(out, sf, 8, decl.line, decl.status, decl.reason, decl.category)
+    array_decl_name_indices = {decl.index for decl in array_decls}
     # (b) sizeof(array) / sizeof(element) leftovers.
     div_re = re.compile(
         r"\bsizeof\s*\([^;{}()]*\)\s*/\s*sizeof\s*\([^;{}()]*\)"
@@ -2325,15 +2501,26 @@ def scan_rule8(sf: SourceFile, ctx: Context, out: list[Finding]) -> None:
         if d.name.endswith("_H_") or d.name.endswith("_H") or d.name.endswith("_HPP_"):
             continue
         if not re.fullmatch(r"_*[A-Z][A-Z0-9_]*", d.name):
-            _add(
-                out,
-                sf,
-                8,
-                d.line,
-                CANDIDATE,
-                f"#define constant `{d.name}` is not UPPER_SNAKE_CASE",
-                "define_not_upper_snake",
-            )
+            if _define_value_is_alias(d.value):
+                _add(
+                    out,
+                    sf,
+                    8,
+                    d.line,
+                    LIKELY_EXEMPT,
+                    f"#define `{d.name}` is a variable/accessor alias, not a numeric capacity constant",
+                    "define_alias_not_constant",
+                )
+            else:
+                _add(
+                    out,
+                    sf,
+                    8,
+                    d.line,
+                    CANDIDATE,
+                    f"#define constant `{d.name}` is not UPPER_SNAKE_CASE",
+                    "define_not_upper_snake",
+                )
         # Hex capacity/count/size constant convention.
         value_note = re.sub(r'"(?:\\.|[^"\\])*"', " ", d.value)
         classification = _classify_hex_capacity(d.name, value_note, _hex_value_int(value_note))
@@ -2437,6 +2624,28 @@ def scan_rule8(sf: SourceFile, ctx: Context, out: list[Finding]) -> None:
         line = sf.line_of(m.start())
         # Skip preprocessor lines.
         if sf.is_preproc_line(line):
+            continue
+        if _is_rand_centering_offset(sf, m.start()):
+            _add(
+                out,
+                sf,
+                8,
+                line,
+                LIKELY_EXEMPT,
+                f"hex literal `{m.group(0).strip()}` centers a rand() range for scaling; not a memory stride/offset",
+                "random_scaling_offset",
+            )
+            continue
+        if _is_layout_placeholder_array_bound(sf, m.start(), array_decl_name_indices):
+            _add(
+                out,
+                sf,
+                8,
+                line,
+                LIKELY_EXEMPT,
+                "hex subtraction inside a unk_*/pad_* layout placeholder array extent; preserved layout offset",
+                "layout_placeholder_offset",
+            )
             continue
         _add(
             out,
@@ -2577,15 +2786,26 @@ def _scan_literal_bounds(sf: SourceFile, ctx: Context, out: list[Finding]) -> No
                 matched.setdefault(count, arrays)
         if matched:
             for count, arrays in sorted(matched.items()):
-                _add_token(
-                    out,
-                    sf,
-                    8,
-                    tok,
-                    CANDIDATE,
-                    f"literal loop/clamp bound matches declared array extent {count} of {', '.join(arrays)}; use the named capacity constant",
-                    "literal_loop_bound_array_extent",
-                )
+                if count == 1:
+                    _add_token(
+                        out,
+                        sf,
+                        8,
+                        tok,
+                        LIKELY_EXEMPT,
+                        f"literal bound matches a single-element array extent of {', '.join(arrays)}; verify flexible-tail/format layout, not a capacity",
+                        "literal_loop_bound_extent_one",
+                    )
+                else:
+                    _add_token(
+                        out,
+                        sf,
+                        8,
+                        tok,
+                        CANDIDATE,
+                        f"literal loop/clamp bound matches declared array extent {count} of {', '.join(arrays)}; use the named capacity constant",
+                        "literal_loop_bound_array_extent",
+                    )
                 break
 
 
