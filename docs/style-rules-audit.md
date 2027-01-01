@@ -774,3 +774,76 @@ Documented MAP exceptions (exact lines):
 | Reference callback parameter names: `MAP.h:229-232,234` declarations and `10_cmainmap5.cpp:337,430,469,515,562` definitions (`CButton *b`, `CEdit *e`, `char *Temp`) | 6 | Real original parameter names proven by the reference trace strings `g_logButtonCallback`/`g_logEditCallback`/`g_logEditMessagesCallback`/`g_logEditAnchorCallback`/`g_logEditIslandCallback` (`0_data.cpp:51-56`: `"void CMainMap::ButtonCallback(CButton *b, char *Temp)"`, `"void CMainMap::EditCallback(CEdit *e, char *Temp)"`, and the three sibling edit callbacks), `docs/ref-strings-functions.md` and `notes/map.md` naming rechecks (`:12-29`, `:136-138`, `:1056-1059`, `:1912`, `:2976`); AGENTS rule 6 allows real names from `ref/`. Scanner reports 10 `placeholder_name` (`Temp`) and 10 `single_letter_name` (`b`/`e`) candidates; these callback signatures stay unchanged. |
 
 MAP headers (`MAP.h`, `MAP_data.h`, `MAP_ui_manager.h`) are not included by external modules; only MAP sources were rebuilt and remeasured. No original-engine bug was identified by these style-only changes, no source comments were added, and scanner/tests were not changed. Verification: MAP accepted+analysis rebuilt with `pwsh 7`; `build_debug_vc6.py --target MAP --skip-build` parity `.text 0x1912a`; `update_html.py --include-exact MAP` regenerated `MAP.html`/`MAP_full.html` and `index.html`; all 210 canonical JSON reports match `baseline-style-audit` semantically (0 row/matching/diff differences; timestamps/source snippets are the only differences, with only the 3 changed MAP residue source snippets updated); MAP 199/199, overall 4632/4632, 99.361729%; MAP `datacmp` 0 issues (`197` variables), `verexp` empty, `annotations_lint --strict` clean, pytest 177 passed, `git diff --check` clean, final scan `%TEMP%\opencode\style-audit-after-map.json` (`MAP` candidate 20, all documented above; total candidate 1072).
+
+### 8.5. STATUS (L-STATUS)
+
+The L-STATUS batch audited every STATUS candidate from the fresh module scan
+(74 candidates: r1 5, r2 1, r5 2, r6 61, r7 1, r8 4). 11 candidates were fixed
+and 63 remain as explicitly documented exceptions below (scanner keeps them
+`candidate`; no blanket suppression was added). Fixed categories: rule 1 5
+(typed `MESSAGE_CURSOR` header read in `STATUS::ProcessMessage(LPBYTE)` and
+typed `POINT *cursorPoint` reads in `CButton::ProcessMessage`), rule 5 2
+(`found_ship` goto/label in `STATUS::Execute` replaced by a structured
+`for (i = 0;; ++i)` search-exit loop with the same reference branch layout),
+rule 7 1 (`src += 2`/`size -= 2` in `CLogBook::LoadFile` ->
+`STATUS_LOG_LINEBREAK_PAIR_LENGTH`), rule 8 3 (`CSGoods::m_scrollData[0x54]` ->
+`STATUS_GOODS_SCROLL_DATA_CAPACITY 84`; `0x14` in `CLogBook::Start` and
+`CLogBook::ListPages` -> decimal constants).
+
+New STATUS constants (all decimal UPPER_SNAKE): `STATUS.h:57-59`
+`STATUS_LOG_LINEBREAK_PAIR_LENGTH 2`, `STATUS_LOG_WRAP_MARGIN 20`,
+`STATUS_LOG_LAST_PAGE_OFFSET 20`; `s_goods.h:9`
+`STATUS_GOODS_SCROLL_DATA_CAPACITY 84`. `STATUS_LOG_LINEBREAK_PAIR_LENGTH`
+replaces the two-character LF/CR pair step in `CLogBook::LoadFile`
+(`src +=`/`size -=`, reference `add ecx,2`/`sub esi,2` at
+`ref/rea/ida/STATUS/asm/10001E50.asm`); `STATUS_LOG_WRAP_MARGIN` is the
+`2 * pageWidth - 20` wrap margin in `CLogBook::ListPages` (reference
+`lea ebx,[edx+edx-14h]` at `10001F20.asm:0x10001fa6`, the same 20-pixel margin
+as `CEdit::Layout`); `STATUS_LOG_LAST_PAGE_OFFSET` is the `m_lineCount + 20`
+initial `m_firstLine` bias in `CLogBook::Start` (reference `add eax,14h` at
+`10001C90.asm:0x10001d03`) that makes `NewPage(0)` clamp to the last spread;
+`STATUS_GOODS_SCROLL_DATA_CAPACITY` preserves the 0x54-byte `CSGoods::m_scrollData`
+layout buffer passed to `STATUS_CreateScroll` (the reference helper ignores that
+sixth `void *` argument, `10006C90.asm`; `docs/original-engine-bugs.md` #17
+already records the separate eight-conversion `sscanf` defect).
+
+Rule 1/2/5/7/8 codegen notes: `MESSAGE_HEAD head =
+((MESSAGE_CURSOR *)pMData)->head;` with `#include "message_cursor.h"`
+(`s_status.cpp:10,366`) reproduces the reference 16-byte header copy at
+`0x100050F0`; `POINT *cursorPoint = (POINT *)point;` and
+`*cursorPoint`/`cursorPoint->x/y` (`u_control.cpp:154-209`) follow the
+already-audited MAP/MENU typed-cursor pattern and keep `CButton::ProcessMessage`
+(`0x1000EFA0`) exact. Replacing the `goto found_ship` search-exit in
+`STATUS::Execute` with `for (i = 0;; ++i) { if (i >= g_data->m_shipCount) {
+i = -1; break; } if (!_strcmpi(...)) break; }` reproduces the reference
+`jge`/`jz`/`inc`/`jmp` layout (`10004AE0.asm:0x10004bc4-0x10004bfe`) and keeps
+the row unchanged at 98.92% with identical diff chunks. The new decimal
+constants compile to the same immediates and all STATUS rows remain equal to
+the baseline.
+
+Documented STATUS exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Reference method/callback parameter names: `STATUS.h:194`/`z_late.cpp:21` `CLogBook::SetCurrentQuest(long q)`; `STATUS.h:196`/`c_logbook.cpp:198` `CLogBook::ListPages(char *t)`; callback declarations `STATUS.h:198-199`, `s_chest.h:23-25`, `s_goods.h:34-37`, `s_ship.h:61-63`, `s_stuff.h:53-54` and definitions `c_logbook.cpp:444,503`, `s_chest.cpp:450,620,701`, `s_goods.cpp:508,601,640,762`, `s_ship.cpp:478,544,584`, `s_stuff.cpp:833,1024` (`CButton *b`, `CEdit *e`, `CScroll *s`, `char *Temp`) | 6 | Real original parameter names proven by reference trace strings: `"void CLogBook::SetCurrentQuest(long q)"` (0x1001d174), `"CLogBook::ListPages(char *t)"` (0x1001d1c0), `"CLogBook::ButtonCallback(Cbutton *b, char *Temp)"` (0x1001d290), `"CLogBook::EditHelpCallback(CEdit *e, char *Temp)"` (0x1001d2c4), `CSChest` (`0x1001d5e4`/`0x1001d728`/`0x1001d764`), `CSGoods` (`0x1001d910`/`0x1001d948`/`0x1001d980`/`0x1001da00`), `CSShip` (`0x1001db94`/`0x1001dbc8`/`0x1001dbfc`) and `CSStuff` (`0x1001de60`/`0x1001de90`) at `sd1_source/STATUS/0_data.cpp:11-12,27-29,41-43,53,61,79-80,85,87,92,94`, `docs/ref-strings-functions.md:796,798,804-805,821-828,839-844,855-857,873-874`, and `notes/status.md` naming rechecks (`:388-401,1205-1224,1243-1264,1429-1495,1539-1573,1696-1705`); AGENTS rule 6 allows real names from `ref/`. Scanner reports 28 `placeholder_name` (`Temp`) and 30 callback `single_letter_name` (`b`/`e`/`s`) plus 2 method `single_letter_name` (`q`/`t`), all unchanged. |
+| Required parse sink for first INI field: `i_create.cpp:12` `int ignored;` in `STATUS_GetIniRect` | 2 | The reference `STATUS_GetIniRect` (`0x100049d0`) runs `sscanf(value, "%d,%d,%d,%d,%d", ...)` with five live destination pointers (`100049D0.asm:0x100049f6-0x10004a99`) and never reads the first parsed int (`notes/status.md:1184-1204`); `flags`/`surface` and the first parsed value are unused by the reference body. `ignored` is a required `%d` destination (a real sscanf output, not an artificial register-allocation dummy); keeping the reference format string and argument shape preserves the exact 100% row. |
+| Virtual slot name: `z_late.cpp:115` `UI_PANEL::v8(dword)` | 6 | Virtual-slot PDB/catalogue/vtable identity `?v8@UI_PANEL@@UAEXK@Z` at `0x10001660`; same documented exception as §8.1 `UI_PANEL::v8`/`v9` (`notes/status.md:77-78,103-104`); renaming breaks the annotation/vtable/PDB match. |
+| Flexible-tail layout member: `STATUS.h:128` `STATUS_TAVERN_INFO m_entries[1];` in `STATUS_TAVERN_LIST` | 8 | Classic trailing `[1]` flexible member after `int m_count`, indexed as `list->m_entries[i]` in `STATUS::Execute` (`s_status.cpp:211,216`) for the variable-length world tavern table; same class as §8.1 `MESSAGE_*::text[1]`/`items[1]` and §8.3 `BspNode::m_ids[1]`; a capacity constant would imply a fixed one-entry capacity and change the layout contract. |
+
+STATUS headers (`STATUS.h`, `STATUS_data.h`, `s_chest.h`, `s_goods.h`,
+`s_ship.h`, `s_stuff.h`) are not included by external modules; only STATUS
+sources were rebuilt and remeasured. No new original-engine bug was identified
+by these style-only changes (existing #7, #15, #17 remain preserved); no source
+comments were added and scanner/tests were not changed. Verification: STATUS
+accepted+analysis rebuilt with `pwsh 7`; `build_debug_vc6.py --target STATUS
+--skip-build` parity `.text 0x1b19a` bytes on both sides;
+`update_html.py STATUS --include-exact` regenerated `STATUS.html`,
+`STATUS_full.html`, `STATUS.json`, `STATUS_full.json`, and `index.html`; all
+210 canonical JSON reports match `baseline-style-audit` semantically (0
+row/matching/diff differences; only the changed `STATUS::Execute` residue
+source snippet updated; the other 208 JSON files untouched); STATUS 229/229,
+overall 4632/4632, 99.361729% (STATUS Accuracy/Progress 99.965528% / 99.97%
+displayed); STATUS `datacmp` 0 issues (`212` variables), `verexp` empty,
+`annotations_lint --strict` clean, pytest 177 passed, `git diff --check`
+clean, final scan `%TEMP%\opencode\style-audit-after-status.json` (`STATUS`
+candidate 63, all documented above; total candidate 1061).

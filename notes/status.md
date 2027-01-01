@@ -1979,3 +1979,51 @@ Reccmp --nolib: Accuracy **99.97%**, Progress **99.97%**, Implemented **229/229*
 - `g_surfaces` uses the `UI_SURFACE_CAPACITY` macro from `ui_globals.h` (macro preserved baseline codegen for `STATUS_CreateLabel`). J2 loops use `sizeof` on `m_labels`, `m_surfaces`, `m_buttons`, `m_weapons`, `m_deckcannons`, `m_children`, `m_slotBlock.m_slots` and `m_goodIndexList` (32 entries; `g_player->m_ship.m_goods` is 128 and was deliberately not used as the bound).
 - `g_cacheNames` declaration/definition in `STATUS.h`/`0_globals.cpp` use `[UI_SURFACE_CAPACITY][UI_SURFACE_PATH_CAPACITY]` (0x400 x 128, same surface cache contract as `g_surfaces`). `STATUS.h` includes `ui_globals.h`. `LoadCachedImage` builds `char key[256]` then `strcpy`s into a 128-byte cache row with no clamp; reference behavior preserved and the boundary is noted like `g_surfacePathCache`.
 - `CSShip::m_shipDesc` uses `STATUS_SHIP_CAPACITY` (64 rows matching `GAME_DATA::m_ships[64]`, 0x200 description width); `s_ship.cpp` `LoadTextFromFile` uses `sizeof(m_shipDesc[iShipDesc])` (0x200), same contract as TOWN/RANSACK ship descriptions.
+
+## Style-rule audit (L-STATUS, 2027-01-01)
+
+- Tree state: branch `main`, HEAD `da5cbf08`, unstaged edits only in
+  `sd1_source/STATUS/**`, `docs/style-rules-audit.md`, `notes/status.md`; no
+  index changes.
+- Scanner before: `STATUS` findings 297 = candidate 74, likely_exempt 222,
+  approved_exception 1 (rules: r1 5, r2 1, r5 2, r6 61, r7 1, r8 4). Scanner
+  after: `STATUS` candidate 63 = documented exceptions (r2 1, r6 61, r8 1);
+  likely_exempt 222 and approved_exception 1 unchanged.
+- Fixed 11: rule 1 5 (typed `MESSAGE_CURSOR` header read in
+  `STATUS::ProcessMessage(LPBYTE)`; typed `POINT *cursorPoint` reads in
+  `CButton::ProcessMessage`), rule 5 2 (`found_ship` goto/label in
+  `STATUS::Execute` replaced by structured `for (i = 0;; ++i)` search-exit
+  loop with identical reference branch layout and row 98.92%/same diff
+  chunks), rule 7 1 (`src += 2`/`size -= 2` in `CLogBook::LoadFile` ->
+  `STATUS_LOG_LINEBREAK_PAIR_LENGTH`), rule 8 3 (`CSGoods::m_scrollData[0x54]`
+  -> `STATUS_GOODS_SCROLL_DATA_CAPACITY 84`; `CLogBook::Start`
+  `m_lineCount + 0x14` -> `STATUS_LOG_LAST_PAGE_OFFSET`; `CLogBook::ListPages`
+  `2 * width - 0x14` -> `STATUS_LOG_WRAP_MARGIN`).
+- New constants (all decimal UPPER_SNAKE): `STATUS.h:57-59`
+  `STATUS_LOG_LINEBREAK_PAIR_LENGTH 2`, `STATUS_LOG_WRAP_MARGIN 20`,
+  `STATUS_LOG_LAST_PAGE_OFFSET 20`; `s_goods.h:9`
+  `STATUS_GOODS_SCROLL_DATA_CAPACITY 84`.
+- Documented exceptions remain in `docs/style-rules-audit.md` §8.5 with exact
+  lines/evidence: reference callback/method parameter names
+  `b`/`e`/`s`/`Temp`/`q`/`t` (28 `placeholder_name` + 32
+  `single_letter_name`); required INI parse sink `ignored` (`i_create.cpp:12`,
+  rule 2); virtual slot `UI_PANEL::v8` (`z_late.cpp:115`, rule 6);
+  flexible-tail `STATUS_TAVERN_INFO m_entries[1]` (`STATUS.h:128`, rule 8).
+- No new original-engine bug was identified by these style-only changes
+  (existing #7/#15/#17 preserved); no source comments added; scanner/tests
+  unchanged. STATUS headers (`STATUS.h`, `STATUS_data.h`, `s_chest.h`,
+  `s_goods.h`, `s_ship.h`, `s_stuff.h`) are not included by external modules,
+  so only STATUS was rebuilt.
+- Verification: STATUS accepted+analysis rebuilt (`pwsh 7`) OK;
+  `build_debug_vc6.py --target STATUS --skip-build` parity `.text 0x1b19a`
+  bytes on both sides; `update_html.py STATUS --include-exact` regenerated
+  `STATUS.html`, `STATUS_full.html`, `STATUS.json`, `STATUS_full.json` and
+  `index.html`; all 210 canonical JSON reports semantically equal
+  `baseline-style-audit` (0 row/matching/diff differences; only the
+  `STATUS::Execute` residue source snippet updated; other 208 JSON files
+  untouched); STATUS 229/229, overall 4632/4632, 99.361729% (STATUS
+  Accuracy/Progress 99.965528% / 99.97%); STATUS `datacmp` 0 issues (`212`
+  variables), `verexp` empty, `annotations_lint --strict` clean, pytest 177
+  passed, `git diff --check` clean, EOL preserved; final scan
+  `%TEMP%\opencode\style-audit-after-status.json` (`STATUS` candidate 63,
+  total candidate 1061).

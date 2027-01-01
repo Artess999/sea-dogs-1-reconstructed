@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "STATUS.h"
+#include "message_cursor.h"
 #include "s_chest.h"
 #include "s_goods.h"
 #include "s_ship.h"
@@ -170,20 +171,21 @@ long STATUS::Execute(dword DeltaTime)
                 g_playerRankNumPtr = &player->m_profile.m_rankNum;
                 g_playerCrewPtr = &player->m_ship.m_crewCur;
 
+                if (player)
                 {
-                    if (player)
+                    for (i = 0;; ++i)
                     {
-                        for (i = 0; i < g_data->m_shipCount; ++i)
+                        if (i >= g_data->m_shipCount)
                         {
-                            if (!_strcmpi(g_data->m_ships[i].m_filename, player->m_ship.m_model))
-                                goto found_ship;
+                            i = -1;
+                            break;
                         }
-                        i = -1;
+                        if (!_strcmpi(g_data->m_ships[i].m_filename, player->m_ship.m_model))
+                            break;
                     }
-                    else
-                        i = -1;
                 }
-found_ship:
+                else
+                    i = -1;
                 g_partyShipIndex = i;
                 i = 0;
 
@@ -361,7 +363,7 @@ long STATUS::ProcessMessage(LPBYTE pMData)
     {
         if (!pMData)
             return 0;
-        MESSAGE_HEAD head = *(MESSAGE_HEAD *)pMData;
+        MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pMData)->head;
         g_ui.Broadcast((dword)pMData);
         if (head.type == MSG_ENGINE_DEACTIVATE_INTERFACE)
         {

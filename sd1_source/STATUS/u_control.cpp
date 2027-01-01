@@ -151,13 +151,14 @@ dword CButton::PointInRect(int *, int *)
 
 dword CButton::ProcessMessage(int *point, dword event, dword x, dword y)
 {
+    POINT *cursorPoint = (POINT *)point;
     if (!m_enabled)
         return 0;
     switch (event)
     {
         case WM_LBUTTONUP:
         {
-            if (PtInRect(&m_rect, *(POINT *)point) && m_dragging)
+            if (PtInRect(&m_rect, *cursorPoint) && m_dragging)
             {
                 m_result = 1;
                 Update();
@@ -170,10 +171,10 @@ dword CButton::ProcessMessage(int *point, dword event, dword x, dword y)
         {
             if (m_state == 3)
                 return 0;
-            if (!PtInRect(&m_rect, *(POINT *)point))
+            if (!PtInRect(&m_rect, *cursorPoint))
                 return 0;
-            m_dragX = point[0] - m_rect.left;
-            m_dragY = point[1] - m_rect.top;
+            m_dragX = cursorPoint->x - m_rect.left;
+            m_dragY = cursorPoint->y - m_rect.top;
             m_dragOffset = -300;
             m_dragAccum = -300;
             m_dragging = 1;
@@ -184,7 +185,7 @@ dword CButton::ProcessMessage(int *point, dword event, dword x, dword y)
         }
         case WM_MOUSEMOVE:
         {
-            BOOL inside = PtInRect(&m_rect, *(POINT *)point);
+            BOOL inside = PtInRect(&m_rect, *cursorPoint);
             int state = m_dragging ? (inside != 0) + 1 : (inside != 0);
             int oldState = m_state;
             if (oldState != 3 && state != oldState)
@@ -205,7 +206,7 @@ dword CButton::ProcessMessage(int *point, dword event, dword x, dword y)
         {
             if (m_state != 3)
             {
-                BOOL inside = PtInRect(&m_rect, *(POINT *)point);
+                BOOL inside = PtInRect(&m_rect, *cursorPoint);
                 int amount = m_dragOffset;
                 int step = m_stepSize;
                 m_dragStep = amount / step;

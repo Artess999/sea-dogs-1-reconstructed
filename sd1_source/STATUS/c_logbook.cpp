@@ -130,7 +130,7 @@ void CLogBook::Start()
             free(m_questText);
         m_questText = LoadFile("RESOURCE\\QUESTS\\english.qst");
         ListPages(m_questText);
-        m_firstLine = (m_lineCount > 0) ? m_lineCount + 0x14 : 0;
+        m_firstLine = (m_lineCount > 0) ? m_lineCount + STATUS_LOG_LAST_PAGE_OFFSET : 0;
         SetCurrentQuest(0);
         NewPage(0);
         BlitImageAuto(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
@@ -173,8 +173,8 @@ char *CLogBook::LoadFile(char *filename)
     {
         if ((*src == '\n' && src[1] == '\r') || (*src == '\r' && src[1] == '\n'))
         {
-            src += 2;
-            size -= 2;
+            src += STATUS_LOG_LINEBREAK_PAIR_LENGTH;
+            size -= STATUS_LOG_LINEBREAK_PAIR_LENGTH;
             *dst++ = '\r';
         }
         else if (*src == '\n' || *src == '\r')
@@ -211,7 +211,7 @@ void CLogBook::ListPages(char *t)
         FONT_GLYPH *glyphs;
         char *scan = t;
         linesPerPage = m_editPage1->m_visibleLines;
-        maxWidth = 2 * (m_editPage1->m_rect.right - m_editPage1->m_rect.left) - 0x14;
+        maxWidth = 2 * (m_editPage1->m_rect.right - m_editPage1->m_rect.left) - STATUS_LOG_WRAP_MARGIN;
         linesLeft = linesPerPage;
         glyphs = g_uiFont->m_fonts[fontId].glyphs;
         m_lineCount = 0;

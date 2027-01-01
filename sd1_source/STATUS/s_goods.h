@@ -6,6 +6,7 @@
 #define STATUS_GOODS_CAPACITY 32
 #define STATUS_GOODS_TEMPLATE_COUNT 10
 #define STATUS_GOODS_TEMPLATE_CAPACITY 256
+#define STATUS_GOODS_SCROLL_DATA_CAPACITY 84
 
 struct STATUS_GOODS_ENTRY : public GAME_GOODS
 {
@@ -76,7 +77,7 @@ public:
     int unk_149C0;
     char m_templates[STATUS_GOODS_TEMPLATE_COUNT][STATUS_GOODS_TEMPLATE_CAPACITY];
     int m_redrawGoods;
-    byte m_scrollData[0x54];
+    byte m_scrollData[STATUS_GOODS_SCROLL_DATA_CAPACITY];
     CScroll *m_scroll;
     int unk_15420;
     CEdit *m_editShipTovars;
