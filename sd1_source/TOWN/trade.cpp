@@ -305,8 +305,7 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
             if (foundPlus)
             {
                 baseQuantity = rand() % 250 + 300;
-                priceFactor = static_cast<float>(static_cast<float>(price)
-                                                 / (static_cast<float>(rand() % 17) * 0.028571429f + 1.3f));
+                priceFactor = static_cast<float>(price) / (static_cast<float>(rand() % 17) * 0.028571429f + 1.3f);
             }
             if (foundMinus)
             {
@@ -341,9 +340,8 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
                     if (day == 1 || day == 15 || !TradeRegionStock()->stockA[goodIndex])
                     {
                         m_goods[goodIndex].m_buyPrice = static_cast<int>(priceFactor);
-                        m_goods[goodIndex].m_sellPrice =
-                            static_cast<int>(static_cast<float>(m_goods[goodIndex].m_buyPrice)
-                                             / (static_cast<float>(rand() % 10) * 0.04f + 1.4f));
+                        m_goods[goodIndex].m_sellPrice = static_cast<int>(
+                            m_goods[goodIndex].m_buyPrice / (static_cast<float>(rand() % 10) * 0.04f + 1.4f));
                         signed char buyByte = static_cast<signed char>(m_goods[goodIndex].m_buyPrice);
                         signed char sellByte = static_cast<signed char>(m_goods[goodIndex].m_sellPrice);
                         TradeRegionStock()->stockB[goodIndex] = sellByte;
@@ -378,12 +376,11 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
             }
 
             int buy = m_goods[goodIndex].m_buyPrice;
-            float priceDelta = static_cast<float>(static_cast<int>(g_priceModifier + g_tradeSkillBonus));
-            m_goods[goodIndex].m_buyPrice =
-                static_cast<int>(static_cast<float>(buy) - static_cast<float>(price - buy) * priceDelta * 0.01f);
-            m_goods[goodIndex].m_sellPrice = static_cast<int>(
-                static_cast<float>(m_goods[goodIndex].m_buyPrice - m_goods[goodIndex].m_sellPrice) * priceDelta * 0.01f
-                + static_cast<float>(m_goods[goodIndex].m_sellPrice));
+            float priceDelta = static_cast<int>(g_priceModifier + g_tradeSkillBonus);
+            m_goods[goodIndex].m_buyPrice = static_cast<int>(buy - (price - buy) * priceDelta * 0.01f);
+            m_goods[goodIndex].m_sellPrice =
+                static_cast<int>((m_goods[goodIndex].m_buyPrice - m_goods[goodIndex].m_sellPrice) * priceDelta * 0.01f
+                                 + m_goods[goodIndex].m_sellPrice);
 
             if (m_goods[goodIndex].m_buyPrice < 1)
                 m_goods[goodIndex].m_buyPrice = 1;
@@ -567,14 +564,14 @@ int TWN_TRADE::CalcShipWeight()
                 total = goods[i].m_weight * TradeSelectedShip()->m_ship.m_goods[i] + total;
             else
                 total = static_cast<int>(
-                    static_cast<float>(goods[i].m_weight) * TradeSelectedShip()->m_ship.m_goods[i] * 0.05f + total);
+                    goods[i].m_weight * static_cast<float>(TradeSelectedShip()->m_ship.m_goods[i]) * 0.05f + total);
         }
     }
     if (m_goods[m_selectedRow].m_type != GOODS_TYPE_AMMUNITION)
         total = m_quantity * m_goods[m_selectedRow].m_weight * sign + total;
     else
         total =
-            static_cast<int>(static_cast<float>(m_quantity) * m_goods[m_selectedRow].m_weight * sign * 0.05f + total);
+            static_cast<int>(m_quantity * static_cast<float>(m_goods[m_selectedRow].m_weight) * sign * 0.05f + total);
     return total;
 }
 
@@ -803,7 +800,7 @@ int TWN_TRADE::Input(int event, int wParam, int lParam)
             break;
         case WM_MOUSEWHEEL:
         {
-            int wheel = static_cast<int>(static_cast<short>(static_cast<unsigned int>(wParam) >> 16) * 0.0083333338f);
+            int wheel = static_cast<short>((wParam + 0u) >> 16) * 0.0083333338f;
             if (m_tradeMode == -1)
             {
                 if (abs(wheel) > 0)

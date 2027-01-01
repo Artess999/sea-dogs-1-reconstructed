@@ -1043,3 +1043,65 @@ TOOLS_TACTIC `datacmp` 37 variables / 0 issues, `verexp` empty,
 `annotations_lint --strict` clean, pytest 177 passed, `git diff --check`
 clean, final scan `%TEMP%\opencode\style-audit-after-tools-tactic.json`
 (TOOLS_TACTIC candidate 0, likely_exempt 77; total candidate 901).
+
+### 8.9. TOWN (L-TOWN)
+
+The L-TOWN batch audited every TOWN candidate from the fresh module scan
+(18 candidates: r3 11, r6 6, r8 1; before summary candidate=901). 14
+candidates were fixed and 4 remain as explicitly documented exceptions below
+(scanner keeps them `candidate`; no blanket suppression was added). Fixed
+categories: rule 3 11 (all nested `static_cast` chains in `shipyard.cpp` and
+`trade.cpp`), rule 6 3 (`UI_2D::CreateButton` local `w` -> `button`,
+`TWN_DrawText` local `w` -> `textWidth`, `TWN_SHIPYARD::SelectItem` local
+`diff0` -> `priceDifference`), rule 8 0.
+
+Rule 3 fixes (single semantic cast or implicit promotion, identical codegen):
+`shipyard.cpp:512` `static_cast<int>(classModifier * 0.5f)`;
+`shipyard.cpp:1056` `static_cast<short>((wParam + 0u) >> 16)`;
+`shipyard.cpp:1086` `static_cast<int>(m_hullTarget * static_cast<float>(g_selectedShip->m_ship.m_hullMax) * 0.01f)`;
+`trade.cpp:308` removed the redundant outer `static_cast<float>`;
+`trade.cpp:345` removed the inner `static_cast<float>` from the int/float
+division; `trade.cpp:381` `float priceDelta = static_cast<int>(g_priceModifier + g_tradeSkillBonus);`;
+`trade.cpp:383` `static_cast<int>(buy - (price - buy) * priceDelta * 0.01f)`;
+`trade.cpp:384-386` `static_cast<int>((...m_buyPrice - ...m_sellPrice) * priceDelta * 0.01f + ...m_sellPrice)`;
+`trade.cpp:569-570` `static_cast<int>(goods[i].m_weight * static_cast<float>(TradeSelectedShip()->m_ship.m_goods[i]) * 0.05f + total)`;
+`trade.cpp:577` `static_cast<int>(m_quantity * static_cast<float>(m_goods[m_selectedRow].m_weight) * sign * 0.05f + total)`;
+`trade.cpp:806` `int wheel = static_cast<short>((wParam + 0u) >> 16) * 0.0083333338f;`.
+The two high-word mouse-wheel extractions keep the reference
+`shr eax, 10h; movsx ecx, ax` sequence (`ref/rea/ida/TOWN/asm/10006940.asm`,
+`1000C9B0.asm`): plain `wParam >> 16` compiled to `sar eax, 10h` and dropped
+`TWN_SHIPYARD::Input` 1.0 -> 0.994845 and `TWN_TRADE::Input` 1.0 -> 0.996183
+in a trial; the single-cast unsigned-shift form restores the exact 1.0 rows.
+The trade implicit int-to-float/float-to-int assignments (`trade.cpp:381,806`)
+produce C4244 warnings but identical codegen and row matches. Moving the
+float cast to the other int operand in `CalcShipWeight` (`trade.cpp:569,577`)
+preserves the reference `fild; fimul; ...; ftol` sequence (`1000C270.asm`).
+
+Documented TOWN exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Flexible-tail layout member: `TOWN.h:74` `TWN_REGION_ENTRY entries[1];` in `TWN_REGION_TABLE` | 8 | Classic trailing `[1]` flexible-member placeholder after `int count`; reference `TOWN::Execute` (`ref/rea/ida/TOWN/asm/10008460.asm`) starts the first entry at `lea ebx,[edi+4]` (`0x10008522`), walks 0x314-byte `TWN_REGION_ENTRY` records (`add ebx, 314h`, `0x10008542`) up to the `[edi]` count and indexes `entries[esi]` through `lea eax,[edi+ecx*4+4]` (`0x10008551-0x1000855c`); `TWN_REGION_ENTRY` is 0x314 bytes (`notes/town.md:98`). A capacity constant would imply a fixed one-entry capacity and change the layout contract; same class as §8.1 `MESSAGE_*::text[1]` and §8.5 `STATUS_TAVERN_LIST::m_entries[1]`. |
+| Write-only coordinate parse sinks: `b_layout.cpp:9-11` `x2`, `y1`, `x1` in `TWN_SyncLayoutRect` | 6 | `sscanf(g_townPath->GetKey(app, key), "%d,%d,%d,%d", &entryId, &x1, &y1, &x2)` fills three coordinate destinations that are never read; only `entryId` is consumed to index `g_decorImages[entryId][0/3/2]`. Reference `ref/rea/ida/TOWN/asm/10008220.asm` passes four live stack slots (`var_3C`, `var_38`, `var_34`, `var_40` at `0x10008223-0x10008237`) and reads only `var_40` afterward (`0x1000825f`, `0x1000827b`, `0x10008299`); the neighboring `TWN_LoadLayoutRect` (`b_layout.cpp:26-31`) uses the same `"%d,%d,%d,%d,%d"` layout-rect coordinate parser (`imageId,left,top,right,bottom`). Renaming write-only coordinate sinks invents semantics not present in `ref/` and the local declaration order/stack slots preserve the 100.00% row; conventional coordinate names kept (same local-coordinate justification as section 4 rule 6). |
+
+No new TOWN constants were needed (the only rule 8 candidate is the
+flexible-tail layout member above); renames are `button`, `textWidth` and
+`priceDifference`. TOWN headers (`TOWN.h`, `TOWN_strings.h`, `shipyard.h`,
+`trade.h`, `trade_internal.h`) are not included by any external module
+(verified across `sd1_source/`); only TOWN sources were rebuilt and
+remeasured. No new original-engine bug was identified by these style-only
+changes, no source comments were added and scanner/tests were not changed.
+Verification: TOWN accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target TOWN --skip-build` parity `.text 0x1854a` bytes
+on both sides; `update_html.py --include-exact TOWN` regenerated
+`TOWN.html`, `TOWN_full.html`, `TOWN.json`, `TOWN_full.json` and `index.html`;
+all 210 canonical JSON reports match `baseline-style-audit` semantically (0
+row/matching/diff differences ignoring timestamp/source; only the
+`TWN_TRADE::GenerateGoods` residue source snippet updated, the other 208
+canonical JSON untouched); TOWN 210/210 implemented, Accuracy/Progress
+99.92%, all 220 report rows equal baseline, overall 4632/4632, 99.361729%;
+TOWN `datacmp` 111 variables / 0 issues, `verexp` empty, `reccmp-vtable`
+10/10 100%, `annotations_lint --strict` clean, pytest 177 passed,
+`git diff --check` clean, final scan
+`%TEMP%\opencode\style-audit-after-town.json` (TOWN candidate 4, all
+documented above; total candidate 887).

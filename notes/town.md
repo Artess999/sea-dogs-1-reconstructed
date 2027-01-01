@@ -2664,3 +2664,44 @@ verExp empty, 10/10 vtables 100%.
 - Touched files: `TOWN.h`, `ship.cpp`, `shipyard.cpp`, `shipyard.h`, `z_globals.cpp`.
 - `shipyard.h` adds `TWN_SHIPYARD_CAPACITY` for the ship-list row counts and text/description/name/island-line widths; `shipyard.cpp` reads use `sizeof(m_shipDescriptions[shipCount])`, `sizeof(islandDescription)`, `sizeof(m_islandLines[0])` and `TOWN_SHIP_NAME_READ_CAPACITY` (0x40, not `sizeof(m_shipNames[0])` = 0x44).
 - `g_surfacePathCache` uses `UI_TRACKED_SURFACE_CAPACITY` rows and `UI_SURFACE_PATH_CAPACITY` (128) columns; `strcpy` from `path[256]` has no explicit clamp (preserved reference boundary). J2 loops cover ship child/slot arrays, weapon rects, deck cannons and hull damage.
+
+## Style-rule audit (TOWN)
+
+- Tree state: branch `main`, HEAD `2cee4dff`; only TOWN source,
+  `notes/town.md` and `docs/style-rules-audit.md` changed for this batch.
+- Scanner: `python tools\recon\style_rules_scan.py --module TOWN --include-exempt --json %TEMP%\opencode\style-audit-town-trial.json` (full before/after snapshots in `%TEMP%\opencode\style-audit-before-town.json` and `%TEMP%\opencode\style-audit-after-town.json`).
+- Summary: before candidate=18, likely_exempt=192, approved_exception=2 (rules 3=11, 6=6, 8=1); after candidate=4, likely_exempt=192, approved_exception=2 (rules 6=3, 8=1).
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 0 | 0 | none | - |
+| 2 dummy/volatile | 0 | 0 | none | - |
+| 3 cast chains | 11 | 11 | fixed: all nested `static_cast` chains in `shipyard.cpp` (`512,1056,1086`) and `trade.cpp` (`308,345,381,383,384,569,577,806`) collapsed to one semantic cast or implicit promotion | 0 row diffs vs baseline; `ref/rea/ida/TOWN/asm/10006940.asm`, `1000C9B0.asm`, `1000C270.asm` |
+| 4 asm/intrinsics | 0 | 0 | none | - |
+| 5 goto | 0 | 0 | none | - |
+| 6 names | 6 | 6 | fixed 3: `UI_2D::CreateButton` `w` -> `button` (`e_2d.cpp:33`), `TWN_DrawText` `w` -> `textWidth` (`f_font.cpp:340`), `TWN_SHIPYARD::SelectItem` `diff0` -> `priceDifference` (`shipyard.cpp:771`); exception 3: write-only coordinate parse sinks `x2/y1/x1` (`b_layout.cpp:9-11`) | declaration order/stack slots unchanged; 0 row diffs |
+| 7 byte-walking | 0 | 0 | none | - |
+| 8 magic/capacity | 1 | 1 | exception: flexible-tail `TWN_REGION_ENTRY entries[1]` (`TOWN.h:74`) | `ref/rea/ida/TOWN/asm/10008460.asm` (`lea ebx,[edi+4]`, `add ebx,314h`, `lea eax,[edi+ecx*4+4]`), `notes/town.md:98`; same class as §8.1/§8.5 flexible tails |
+
+- Rule 3 details:
+  - `shipyard.cpp:512` `static_cast<int>(classModifier * 0.5f)`; `:1086` `static_cast<int>(m_hullTarget * static_cast<float>(g_selectedShip->m_ship.m_hullMax) * 0.01f)`.
+  - `shipyard.cpp:1056` and `trade.cpp:806` high-word extraction `static_cast<short>((wParam + 0u) >> 16)` (and `* 0.0083333338f` implicit to int in trade): the reference emits `shr eax, 10h; movsx ecx, ax`; plain `wParam >> 16` compiled to `sar eax, 10h` and dropped `TWN_SHIPYARD::Input` 1.0 -> 0.994845 and `TWN_TRADE::Input` 1.0 -> 0.996183 in a trial, so the unsigned-expression single cast is kept. The trade implicit conversions (`trade.cpp:381,806`) add C4244 warnings but no codegen difference.
+  - `trade.cpp:308` removed redundant outer `static_cast<float>`; `:345` removed inner `static_cast<float>`; `:381` `float priceDelta = static_cast<int>(g_priceModifier + g_tradeSkillBonus);`; `:383` `static_cast<int>(buy - (price - buy) * priceDelta * 0.01f)`; `:384-386` implicit float promotions; `:569,577` moved the single float cast to the second int operand (`m_weight * static_cast<float>(...m_goods[i])`, `m_quantity * static_cast<float>(...m_weight)`) preserving the reference `fild; fimul; ...; ftol` sequence (`1000C270.asm`).
+- Rule 6 fixes: `UI_2D::CreateButton` `w` -> `button` (`e_2d.cpp:33,36,38,39,42,45`); `TWN_DrawText` `w` -> `textWidth` (`f_font.cpp:340,357,359,362`); `TWN_SHIPYARD::SelectItem` `diff0` -> `priceDifference` (`shipyard.cpp:771,773,778,781`).
+- Retained exceptions (with justification and AGENTS/notes/ref link):
+  - Rule 6: `b_layout.cpp:9-11` `x2/y1/x1` are write-only coordinate destinations of `sscanf(..., "%d,%d,%d,%d", &entryId, &x1, &y1, &x2)` in `TWN_SyncLayoutRect`; only `entryId` is read. Reference `10008220.asm` has four stack slots (`var_3C/38/34/40`) and reads only `var_40`; neighbor `TWN_LoadLayoutRect` (`b_layout.cpp:26-31`) uses the same layout-rect coordinate parser. Renaming would invent semantics; names kept with coordinate justification.
+  - Rule 8: `TOWN.h:74` `TWN_REGION_ENTRY entries[1]` is the classic trailing `[1]` flexible member after `int count`; `10008460.asm` starts entries at `edi+4`, strides `0x314`, and indexes `entries[esi]` via `lea eax,[edi+ecx*4+4]`. `TWN_REGION_ENTRY` is 0x314 bytes (`notes/town.md:98`); a capacity constant would change the layout contract.
+- New constants: none. Renames: `button`, `textWidth`, `priceDifference`.
+- Original-engine bug references (`docs/original-engine-bugs.md`): existing TOWN entries preserved; no new original-engine bug identified by this style-only batch.
+- GOG patches (`docs/gog-binary-patches.md`): unchanged.
+- Cross-module checks (COMMON_H/extern vs definition/shared constants): TOWN headers (`TOWN.h`, `TOWN_strings.h`, `shipyard.h`, `trade.h`, `trade_internal.h`) have 0 external includes; only TOWN sources were rebuilt; no COMMON_H or other module changes.
+- Mandatory checks after edits:
+  - build.ps1: TOWN accepted + analysis built with `pwsh 7`.
+  - build_debug_vc6.py: `--target TOWN --skip-build` parity `.text 0x1854a` bytes on both sides.
+  - reccmp --nolib: TOWN 210/210 implemented, Accuracy/Progress 99.92% (207 exact function rows), all 220 report rows equal to baseline (0 row/matching/diff differences); overall 4632/4632, 99.361729%.
+  - datacmp: 111 variables, 0 issues; verexp: empty; reccmp-vtable: 10/10, 100%; annotations_lint --strict: clean; git diff --check: clean.
+  - regress.py-equivalent row-by-row JSON comparison: 0 diffs.
+  - update_html.py --include-exact TOWN: regenerated `TOWN.html`, `TOWN_full.html`, `TOWN.json`, `TOWN_full.json`, `index.html`; all 210 canonical JSON reports match `baseline-style-audit` semantically (0 row/matching/diff differences ignoring timestamp/source), only `TWN_TRADE::GenerateGoods` residue source snippet updated; other 208 canonical JSON untouched.
+  - scanner after: `%TEMP%\opencode\style-audit-after-town.json` TOWN candidate=4 (all documented above), likely_exempt=192, approved_exception=2; total candidate=887.
+  - pytest: 177 passed; EOL: C/C++ CRLF, docs/notes LF.
+- Open questions/residues: only the two documented exception classes remain (flexible-tail `entries[1]`, write-only coordinate parse sinks); no open questions.

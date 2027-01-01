@@ -509,7 +509,7 @@ void TWN_SHIPYARD::UpdateCost()
     if (g_regionFlags & 4)
     {
         int classModifier = 7 - record->m_class;
-        rigModifier = static_cast<int>(static_cast<float>(classModifier) * 0.5f);
+        rigModifier = static_cast<int>(classModifier * 0.5f);
     }
 
     int hullCost;
@@ -768,17 +768,17 @@ void TWN_SHIPYARD::SelectItem(int index)
             break;
     }
 
-    int diff0 = cannonsTotal * g_worldData->m_cannons[m_weaponAlts[0].weapon].m_price - currentPrice;
+    int priceDifference = cannonsTotal * g_worldData->m_cannons[m_weaponAlts[0].weapon].m_price - currentPrice;
     m_cannonCost = 0;
-    m_weaponAlts[0].cost = diff0;
+    m_weaponAlts[0].cost = priceDifference;
     m_weaponAlts[1].cost = cannonsTotal * g_worldData->m_cannons[m_weaponAlts[1].weapon].m_price - currentPrice;
     switch (weaponLevel)
     {
         case 1:
-            m_cannonCost = abs(diff0);
+            m_cannonCost = abs(priceDifference);
             break;
         case 2:
-            m_cannonCost = abs(diff0);
+            m_cannonCost = abs(priceDifference);
             break;
     }
 
@@ -1053,7 +1053,7 @@ int TWN_SHIPYARD::Input(int event, int wParam, int lParam)
         break;
         case WM_MOUSEWHEEL:
         {
-            int wheel = static_cast<short>(static_cast<unsigned int>(wParam) >> 16);
+            int wheel = static_cast<short>((wParam + 0u) >> 16);
             int delta = static_cast<int>(wheel * 0.0083333338f);
             if (abs(delta) > 0)
             {
@@ -1083,7 +1083,7 @@ void TWN_SHIPYARD::ApplyRepair()
     if (m_hullBase != m_hullTarget)
     {
         m_hullBase = m_hullTarget;
-        int hullValue = static_cast<int>(static_cast<float>(m_hullTarget) * g_selectedShip->m_ship.m_hullMax * 0.01f);
+        int hullValue = static_cast<int>(m_hullTarget * static_cast<float>(g_selectedShip->m_ship.m_hullMax) * 0.01f);
         g_selectedShip->m_ship.m_hullCur = hullValue;
         g_selectedShip->m_ship.m_hullRatio = static_cast<float>(hullValue) / g_selectedShip->m_ship.m_hullMax;
         if (m_hullTarget == 100)
