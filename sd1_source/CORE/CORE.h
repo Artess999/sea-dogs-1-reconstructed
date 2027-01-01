@@ -56,6 +56,8 @@
 #define CORE_EVENT_TEXT_CAPACITY 128
 #define CORE_DIALOG_LINK_CAPACITY 256
 #define CORE_CHAR_RECORD_COUNT 32
+#define CORE_NODE_DATA_WORD_COUNT 54
+#define CORE_TOWN_RECORD_DATA_WORD_COUNT 4
 #define CORE_EVENT_NAME_COUNT 27
 #define CORE_ACTION_COMMAND_NAME_COUNT 14
 
@@ -299,7 +301,7 @@ struct CORE_UI_NODE;
 
 struct CORE_UI_NODE : public GAME_ENTITY
 {
-    int data[54];
+    int data[CORE_NODE_DATA_WORD_COUNT];
 };
 
 struct CORE_CHAR_RECORD
@@ -308,7 +310,7 @@ struct CORE_CHAR_RECORD
     int unk_04;
     PLAYER *player;
     int unk_0C;
-    int data[54];
+    int data[CORE_NODE_DATA_WORD_COUNT];
 };
 
 struct CORE_CORE_TABLE
@@ -327,7 +329,7 @@ struct CORE_TOWN_RECORD
     int index;
     PLAYER *player;
     int active;
-    int data[4];
+    int data[CORE_TOWN_RECORD_DATA_WORD_COUNT];
 };
 
 extern CORE_CORE_TABLE g_coreTable;

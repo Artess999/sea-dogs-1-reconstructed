@@ -847,3 +847,72 @@ displayed); STATUS `datacmp` 0 issues (`212` variables), `verexp` empty,
 `annotations_lint --strict` clean, pytest 177 passed, `git diff --check`
 clean, final scan `%TEMP%\opencode\style-audit-after-status.json` (`STATUS`
 candidate 63, all documented above; total candidate 1061).
+
+### 8.6. CORE (L-CORE)
+
+The L-CORE batch audited every CORE candidate from the fresh module scan
+(98 candidates: r1 29, r5 4, r6 11, r7 29, r8 25). 72 candidates were fixed
+and 26 remain as explicitly documented exceptions below (scanner keeps them
+`candidate`; no blanket suppression was added). Fixed categories: rule 1 29
+(28 raw payload reads in `LCORE::ProcessMessage(LPBYTE)` plus the byte-pointer
+cast offset in `CORE_ExtractIniToken`), rule 6 11 (`catch (int e)` ->
+`catch (int exceptionCode)`), rule 7 29 (the same 28 payload pointer steps
+plus the `CORE_ExtractIniToken` byte array arithmetic), rule 8 3
+(`literal_array_extent` in `CORE.h`).
+
+New CORE constants (all decimal UPPER_SNAKE, `CORE.h:59-60`):
+`CORE_NODE_DATA_WORD_COUNT 54` for `CORE_UI_NODE::data` (`CORE.h:304`) and
+`CORE_CHAR_RECORD::data` (`CORE.h:313`), and
+`CORE_TOWN_RECORD_DATA_WORD_COUNT 4` for `CORE_TOWN_RECORD::data`
+(`CORE.h:332`). Both 54-word blocks are the persisted character/node data
+words copied between `g_coreTable.chars[playerIdx].data` and the UI node in
+`LCORE::LoadCharacters`/`SaveGame`/`LoadGame` (`g_lcore.cpp:482-489`,
+`i_save.cpp:943`); the town record persists the 4-word land node subset
+(`i_save.cpp:664,926`, `g_lcore.cpp:549`). Layout and dimensions are
+unchanged. The legacy `g_defaultIniValue[16]` was already converted in
+B2.2 (`CORE_INI_DEFAULT_VALUE_CAPACITY 16`).
+
+Rule 1/6/7/8 codegen notes: in `LCORE::ProcessMessage(LPBYTE)`
+(`h_lcore.cpp`) the 28 payload reads use typed `reinterpret_cast` reads
+(`*reinterpret_cast<dword *>(payload)`, `int *`, `PLAYER **`) and all 28
+`payload += 4` steps were replaced with `payload += sizeof(dword)`; this keeps
+the reference `mov reg,[eax]; add eax,4; mov [ebp+var_164],eax` shape and the
+existing header `MESSAGE_CURSOR` reads from Batch K1 (`message_cursor.h`). All
+121 CORE report rows remain equal to the baseline (row
+`LCORE::ProcessMessage` stays 89.913089%); the alternative named
+`MESSAGE_CURSOR *message`/cursor-object forms raised the frame and dropped the
+row (Batch K1 note in `notes/core.md`), so typed per-field reads preserve the
+reference codegen and alignment/UB behaviour. In `c_idf.cpp:116`,
+`CORE_ExtractIniToken` now returns `const char *` and returns
+`source + 1 : source` without a C-style byte-pointer cast/offset; its only
+caller `LOCALIZED_PATH::ResolveIni` stores the result in `const char *cursor`.
+The 11 `catch (int e)` handlers in `f_lcore.cpp:189,330,467`,
+`g_lcore.cpp:69,158,279,364,572,699,756` and `h_lcore.cpp:533` were renamed to
+`exceptionCode` (same convention as MAP/STATUS; no reference trace string names
+catch locals). The new decimal constants compile to the same immediates and
+all CORE rows stay identical to the baseline.
+
+CORE headers (`CORE.h`, `CORE_data.h`, `b_run_internal.h`) are not included by
+any external module; only CORE sources were rebuilt and remeasured. No new
+original-engine bug was identified by these style-only changes (existing CORE
+entries preserved); no source comments were added and scanner/tests were not
+changed. Verification: CORE accepted+analysis rebuilt with `pwsh 7`;
+`build_debug_vc6.py --target CORE --skip-build` parity `.text 0x1564a` bytes on
+both sides; `update_html.py --include-exact CORE` regenerated `CORE.html`,
+`CORE_full.html`, `CORE.json`, `CORE_full.json` and `index.html`; all 210
+canonical JSON reports match `baseline-style-audit` semantically (0
+row/matching/diff differences; timestamps/source snippets are the only
+differences; other 208 canonical JSON untouched); CORE 114/114 implemented,
+98.88% / 98.88% (all 121 rows equal baseline), overall 4632/4632, 99.361729%;
+CORE `datacmp` 76 variables / 1 pre-existing issue `g_eventNames` (0 new),
+`verexp` empty, `reccmp-vtable` 7/100%, `annotations_lint --strict` clean,
+pytest 177 passed, `git diff --check` clean, final scan
+`%TEMP%\opencode\style-audit-after-core.json` (`CORE` candidate 26, all
+documented below; total candidate 989).
+
+Documented CORE exceptions (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Shared lookup/error join in `CORE_SCRIPT::LoadRecordByName`: `d_player.cpp:551,563,578` `goto check` and `:568` `check:` (`:554,558` `goto fail` and `:576` `fail:` are cleanup-exempt) | 5 | Reference `0x1000ecb0` shares the early `xor ebx,ebx; jmp check` fail tail at `0x1000eccd` for m_isOpen/header/CreateFile and keeps the inline ReadFile-fail tail; documented compiler block-layout tie-break with C2 CFG relayout/probe audit (`notes/core.md:1306-1355`). A clean structured `if/else` rewrite was retested in this batch and dropped the row 95.88% -> 86.73% (semantics preserved otherwise), so the reference-matching goto form is kept. |
+| Structural serialization dword cursor steps: `d_player.cpp:223,225,227,229,231,233,235,237,239,241,243` (`PLAYER::SaveRecord`) and `:261,263,265,267,269,271,273,275,277,279,281` (`PLAYER::LoadRecord`) `cursor += sizeof(member) / sizeof(dword);` | 8 | Byte-to-dword advances over typed field blocks copied against the fixed `PLAYER_SAVE` record layout (not array extents or capacity); reference `0x1000e570`/`0x1000e6a0` is instruction-identical to sibling `CHARACTER_EDITOR` `SerializeData`/`DeserializeData` (`notes/core.md:1389-1414`). Helper/typed-cursor rewrites regressed both rows (`notes/core.md:1846`; SaveRecord 1.0 -> 0.903226, LoadRecord 1.0 -> 0.783784), so these structural steps stay; per-member capacity constants would misstate the layout contract. |

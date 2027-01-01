@@ -186,9 +186,9 @@ BOOL LCORE::Init(void *_API)
         delete path;
         return 1;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_lcoreInitName);
         throw 0;
     }
@@ -327,9 +327,9 @@ long LCORE::Execute(dword DeltaTime)
         if (!m_paused && m_mode)
             m_api->GetSetTimeScale(1.0f, 0);
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_lcoreExecuteName);
         throw 0;
     }
@@ -464,9 +464,9 @@ long LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                 break;
         }
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_lcoreProcessMessageArgsName);
         throw 0;
     }

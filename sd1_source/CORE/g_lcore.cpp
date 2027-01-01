@@ -66,9 +66,9 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
         {
             m_audio->ControlSound(SOUND_ID_ALL, 0);
         }
-        catch (int e)
+        catch (int exceptionCode)
         {
-            g_log->AppendTrace((void *)e);
+            g_log->AppendTrace((void *)exceptionCode);
             g_log->AppendTrace((void *)g_soundName);
             throw 0;
         }
@@ -155,9 +155,9 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
         m_audio->SetMasterVolume(1.0f);
         return 1;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_lcoreLoadInterfaceName);
         throw 0;
     }
@@ -276,9 +276,9 @@ int LCORE::LoadMain(char *logic_name, char *sub_name)
         g_action.LogMessage((int)m_slots[0].iface, NewFileName);
         VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_ENGINE_SET_LOADING, 2, 0, "l", 0);
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_lcoreLoadMainName);
         throw 0;
     }
@@ -361,9 +361,9 @@ int LCORE::LoadSublevel(char *logic_name, PLAYER *sub_PTR)
         m_api->SetFrameFlags(4);
         VAPI_SEND_MESSAGE_OF(m_api)(m_api, MSG_ENGINE_SET_LOADING, 2, 0, "l", 0);
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_lcoreLoadSublevelName);
         throw 0;
     }
@@ -569,9 +569,9 @@ int LCORE::LoadCharacters()
             return 1;
         }
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_lcoreLoadCharactersName);
         throw 0;
     }
@@ -696,9 +696,9 @@ int LCORE::AdvanceStoryLine(long sl_index)
                        m_scripts[sl_index]->m_recName);
         }
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_lcoreAdvanceStoryLineName);
         throw 0;
     }
@@ -753,9 +753,9 @@ int LCORE::SetStoryLineQuest(char *story_name, char *quest_name)
             m_questCheckPending = 0;
         }
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace((void *)g_lcoreSetStoryLineQuestName);
         throw 0;
     }

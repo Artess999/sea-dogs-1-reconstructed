@@ -1861,3 +1861,37 @@ AGENTS dummy-local rule; the clean source is kept. `.text` parity and
 ## IDF header naming
 
 - `IDF::m_header2` (`COMMON_H/idf_reader.h`) keeps its neutral name: the fan IDF format names the third dword `PropertyCount`, and in 25 of 26 sample files the header dword matches the maximum field count across records; only `anim_types.idf` differs (header 7 vs maximum 3 fields per record; its 89 records comprise 88 three-field records and one service record with 2 fields). Because the value is inconsistent across the samples and `CORE_IDF::Open` reads but ignores it (each record carries its own `m_fieldCount`, `LoadRecord`), it is not renamed. The field layout and behaviour are unchanged.
+
+## Style-rule audit (CORE)
+
+- Tree state: branch `main`, HEAD `7fd46557`; only CORE source, `notes/core.md` and `docs/style-rules-audit.md` changed for this batch.
+- Scanner: `python tools\recon\style_rules_scan.py --module CORE --include-exempt --json %TEMP%\opencode\core-scan-trial.json` (full before/after snapshots in `%TEMP%\opencode\style-audit-before-core.json` and `%TEMP%\opencode\style-audit-after-core.json`).
+- Summary: before candidate=98, likely_exempt=137, approved_exception=1 (rules 1=29, 5=4, 6=11, 7=29, 8=25); after candidate=26, likely_exempt=137, approved_exception=1 (rules 5=4, 8=22).
+
+| Rule | Candidate | Triaged | Verdict/action | Evidence |
+|---|---:|---|---|---|
+| 1 raw pointer | 29 | 29 | fixed: 28 payload reads in `LCORE::ProcessMessage(LPBYTE)` use typed `reinterpret_cast` reads (`h_lcore.cpp:109..477`), `CORE_ExtractIniToken` returns `const char *` without byte-pointer cast (`c_idf.cpp:103,116`) | `ref/rea/ida/CORE/asm/10004D40.asm`, `notes/core.md:1713-1742,1849-1852`; 0 row diffs vs baseline |
+| 2 dummy/volatile | 0 | 0 | none | - |
+| 3 cast chains | 0 | 0 | none | - |
+| 4 asm/intrinsics | 0 | 0 | existing `approved_exception` `CORE_ACTION::LoadAction`; unchanged | `AGENTS.md` rule 4, `notes/core.md:220-230` |
+| 5 goto | 4 | 4 | exception: `CORE_SCRIPT::LoadRecordByName` `goto check`/`check:` (`d_player.cpp:551,563,568,578`); clean `if/else` retest dropped 95.88 -> 86.73 | `ref/rea/ida/CORE/asm/1000ECB0.asm`, `notes/core.md:1306-1355`; `goto fail`/`fail:` are cleanup-exempt |
+| 6 names | 11 | 11 | fixed: `catch (int e)` -> `catch (int exceptionCode)` (`f_lcore.cpp:189,330,467`, `g_lcore.cpp:69,158,279,364,572,699,756`, `h_lcore.cpp:533`) | same convention as MAP/STATUS; no reference trace string names catch locals |
+| 7 byte-walking | 29 | 29 | fixed: 28 `payload += 4` -> `payload += sizeof(dword)` (`h_lcore.cpp`), 1 byte array arithmetic removed in `c_idf.cpp:116` | `ref/rea/ida/CORE/asm/10004D40.asm`, `1000D5C0.asm`; 0 row diffs |
+| 8 magic/capacity | 25 | 25 | fixed: 3 `literal_array_extent` (`CORE.h:304,313,332`) via `CORE_NODE_DATA_WORD_COUNT 54` and `CORE_TOWN_RECORD_DATA_WORD_COUNT 4` (`CORE.h:59-60`); exception: 22 structural `sizeof(member) / sizeof(dword)` cursor steps in `PLAYER::SaveRecord`/`LoadRecord` (`d_player.cpp:223..243,261..281`) | `notes/core.md:1389-1414,1846`; `CHARACTER_EDITOR` sibling identity; helper rewrite regressed 1.0 -> 0.903226/0.783784 |
+
+- Retained exceptions (with justification and AGENTS/notes/ref link):
+  - Rule 5: `CORE_SCRIPT::LoadRecordByName` shared lookup/error join `goto check` at `d_player.cpp:551,563,578` and `check:` at `:568` (plus cleanup-exempt `goto fail`/`fail:` at `:554,558,576`). Reference `0x1000ecb0` shares the early fail tail at `0x1000eccd` for m_isOpen/header/CreateFile and keeps the inline ReadFile-fail tail; C2 CFG relayout/probe audit in `notes/core.md:1306-1355` found no clean source form with the reference early block; the structured `if/else` retest dropped the row 95.88 -> 86.73. Reference-matching goto kept.
+  - Rule 8: 22 structural serialization/deserialization cursor advances `cursor += sizeof(member) / sizeof(dword);` in `PLAYER::SaveRecord` (`d_player.cpp:223,225,227,229,231,233,235,237,239,241,243`) and `PLAYER::LoadRecord` (`:261,263,265,267,269,271,273,275,277,279,281`). These convert the byte size of typed field blocks to dwords in the fixed `PLAYER_SAVE` record walk, not array capacity; reference `0x1000e570`/`0x1000e6a0` is instruction-identical to sibling `CHARACTER_EDITOR` `SerializeData`/`DeserializeData`; helper/typed-cursor rewrites regressed both rows (`notes/core.md:1846`, SaveRecord 1.0 -> 0.903226, LoadRecord 1.0 -> 0.783784). Both rows stay 100.00%.
+- Original-engine bug references (`docs/original-engine-bugs.md`): existing CORE entries preserved; no new original-engine bug identified by this style-only batch.
+- GOG patches (`docs/gog-binary-patches.md`): unchanged (`LCORE::UpdateLoadingScreen` behaviour and residue preserved).
+- Cross-module checks (COMMON_H/extern vs definition/shared constants): `CORE.h`/`CORE_data.h`/`b_run_internal.h` have 0 external includes; only CORE sources were rebuilt; no COMMON_H or other module changes; `g_defaultIniValue[16]` was already `CORE_INI_DEFAULT_VALUE_CAPACITY 16` from B2.2.
+- Mandatory checks after edits:
+  - build.ps1: CORE accepted + analysis built with `pwsh 7`.
+  - build_debug_vc6.py: `--target CORE --skip-build` parity `.text 0x1564a` bytes on both sides.
+  - reccmp --nolib Accuracy/Progress: CORE 114/114 implemented, all 121 report rows equal to baseline (98.88% / 98.88%; before 98.88% / 98.88%, 0 row diffs); overall 4632/4632, 99.361729%.
+  - datacmp: 76 variables, 1 pre-existing issue `g_eventNames` (0 new); verexp: empty; annotations_lint --strict: clean; git diff --check: clean.
+  - regress.py: no drops (row-by-row JSON comparison 0 diffs).
+  - update_html.py --include-exact CORE: regenerated `CORE.html`, `CORE_full.html`, `CORE.json`, `CORE_full.json`, `index.html`; all 210 canonical JSON reports match `baseline-style-audit` semantically (0 row/matching/diff differences ignoring timestamp/source), other 208 canonical JSON untouched.
+  - scanner after: `%TEMP%\opencode\style-audit-after-core.json` CORE candidate=26 (all documented above), likely_exempt=137, approved_exception=1; total candidate=989.
+  - pytest: 177 passed.
+- Open questions/residues: rule 5 block layout in `LoadRecordByName` (compiler tie-break, documented); structural serialization `sizeof/sizeof` steps kept as documented exceptions.

@@ -100,7 +100,7 @@ fail:
     return 0;
 }
 
-static __inline char *CORE_ExtractIniToken(const char *source, char *out, const char *delim)
+static __inline const char *CORE_ExtractIniToken(const char *source, char *out, const char *delim)
 {
     if (!source || !out || !delim)
         return 0;
@@ -113,7 +113,7 @@ static __inline char *CORE_ExtractIniToken(const char *source, char *out, const 
         *dst++ = *source++;
     }
     *dst = 0;
-    return remaining > 0 ? (char *)(source + 1) : (char *)source;
+    return remaining > 0 ? source + 1 : source;
 }
 
 void LOCALIZED_PATH::ResolveIni(char *source)
