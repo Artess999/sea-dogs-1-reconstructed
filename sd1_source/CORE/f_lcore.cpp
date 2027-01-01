@@ -550,7 +550,7 @@ int LCORE::LoadCharacterFiles()
     while (FindNextFileA(hFind, &findData))
         ++m_playerCount;
     FindClose(hFind);
-    PLAYER_SAVE *playerSave = (PLAYER_SAVE *)malloc(fileSize);
+    PLAYER_RECORD *playerSave = (PLAYER_RECORD *)malloc(fileSize);
     if (!playerSave)
         return 0;
     m_players = (PLAYER **)malloc(sizeof(PLAYER *) * m_playerCount);

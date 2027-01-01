@@ -198,25 +198,25 @@ int PLAYER::RemoveChild(PLAYER *child)
     return 1;
 }
 
-PLAYER_SAVE *PLAYER::SaveToBuffer(dword *size)
+PLAYER_RECORD *PLAYER::SaveToBuffer(dword *size)
 {
     return SaveRecord(size);
 }
 
-int PLAYER::LoadFromBuffer(PLAYER_SAVE *buffer)
+int PLAYER::LoadFromBuffer(PLAYER_RECORD *buffer)
 {
     return LoadRecord(buffer);
 }
 
-PLAYER_SAVE *PLAYER::SaveRecord(dword *size)
+PLAYER_RECORD *PLAYER::SaveRecord(dword *size)
 {
     if (!size)
         return 0;
-    dword *cursor = (dword *)malloc(sizeof(PLAYER_SAVE));
+    dword *cursor = (dword *)malloc(sizeof(PLAYER_RECORD));
     if (!cursor)
         return 0;
     void *record = cursor;
-    *cursor++ = sizeof(PLAYER_SAVE);
+    *cursor++ = sizeof(PLAYER_RECORD);
     *cursor++ = m_state;
     *cursor++ = (dword)m_parent;
     memcpy(cursor, m_children, sizeof(m_children));
@@ -241,18 +241,18 @@ PLAYER_SAVE *PLAYER::SaveRecord(dword *size)
     cursor += sizeof(m_block) / sizeof(dword);
     memcpy(cursor, &m_slotBlock, sizeof(m_slotBlock));
     cursor += sizeof(m_slotBlock) / sizeof(dword);
-    *size = sizeof(PLAYER_SAVE);
-    return (PLAYER_SAVE *)record;
+    *size = sizeof(PLAYER_RECORD);
+    return (PLAYER_RECORD *)record;
 }
 
-int PLAYER::LoadRecord(PLAYER_SAVE *saveData)
+int PLAYER::LoadRecord(PLAYER_RECORD *saveData)
 {
     if (!saveData)
         return -1;
 
     dword *cursor = (dword *)saveData;
     dword tag = *cursor++;
-    if (tag != sizeof(PLAYER_SAVE))
+    if (tag != sizeof(PLAYER_RECORD))
         return -1;
 
     m_state = *cursor++;

@@ -174,7 +174,7 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   `MAP_PLAYER_TIME` is removed, and `TimeSet`/`TimeUpdate` are thiscall methods
   on `GAME_DATE` (annotations symbols `?TimeSet@GAME_DATE@@QAEHM@Z` and
   `?TimeUpdate@GAME_DATE@@QAEXH@Z`).
-- The PLAYER +0x14C union and the matching `PLAYER_SAVE` +0x02C union add
+- The PLAYER +0x14C union and the matching `PLAYER_RECORD` +0x02C union add
   `char m_islandName[0x20]` beside `int m_unk_14C[8]` and
   `char m_shotHealthBits[0x20]`. Reference evidence: RANSACK
   `RansackTransfer::Create` (`ref/rea/ida/RANSACK/asm/10008160.asm:563`)
@@ -183,10 +183,10 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   8-dword block and the ISLAND/FORT_CANNON 0x20-byte health-bit range. The
   former 0x40-byte RANSACK view was unproven and crossed the +0x16C sector tail
   and +0x178 profile title; it is removed.
-- `PLAYER_SAVE` (0x950 bytes) keeps the canonical `PLAYER_*` subrecords and
+- `PLAYER_RECORD` (0x950 bytes) keeps the canonical `PLAYER_*` subrecords and
   unions (`+0x02C` health bits/island name, `+0x04C` tail, `profile` +0x058,
   `ship` +0x3B4). CHARACTER_EDITOR's local `CHARACTER_DATA_RECORD` mirror was
-  removed; `PLAYER::SerializeData` allocates `sizeof(PLAYER_SAVE)` (same 0x950
+  removed; `PLAYER::SerializeData` allocates `sizeof(PLAYER_RECORD)` (same 0x950
   bytes and cursor order).
 - `MAP_PLAYER_TIME` was removed in Batch G review: `GAME_DATE` now owns
   `PLAYER_TIME_TAIL m_timeTail` and declares `TimeSet`/`TimeUpdate` thiscall
@@ -209,7 +209,7 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   and `CORE_ACTION_ARG_DIALOG` use only +0x2B0; no game module reads +0x2D0.
 - `PLAYER_SLOT_BLOCK`: `m_prizeShip` was `m_slots[0]`; RANSACK 0x10007BC0 reads +0xA40 for the prize ship
   and writes `m_slotBlock.m_slot = 0` at +0xA3C. The `PLAYER` anonymous slot copy was removed.
-- `PLAYER_BORT m_borts[5]` is the canonical +0x7C4 block (also `PLAYER_SAVE::borts[5]`); `PLAYER_SHIP_EXTRAS`,
+- `PLAYER_BORT m_borts[5]` is the canonical +0x7C4 block (also `PLAYER_RECORD::borts[5]`); `PLAYER_SHIP_EXTRAS`,
   `m_shipExtras`, `m_fortCannonCount` and `m_lastShotIndex` were aliases of the same block. RANSACK 0x10007800
   swaps the 0x28 bytes at +0x7C4; FORT_CANNON 0x10001A60 writes +0x7C4; TARGET reads +0x7C4.
   Fort sites use `m_borts[0].m_count`.
@@ -277,6 +277,6 @@ byte-for-byte at the pre-task reccmp baseline.
 ## Batch G review: PLAYER date model (2026-12-30)
 
 `PLAYER` keeps `GAME_DATE m_date` at +0xB0, now 0x78 bytes with
-`PLAYER_TIME_TAIL m_timeTail` inside `GAME_DATE` at +0x10C; `PLAYER_SAVE`
+`PLAYER_TIME_TAIL m_timeTail` inside `GAME_DATE` at +0x10C; `PLAYER_RECORD`
 layout is unchanged. ISLAND copies use `m_date.m_timeTail`. CORE 98.88%
 unchanged.

@@ -2972,7 +2972,7 @@ The non-conflicting fields of the former `RANSACK_TRANSFER_SHIP_OVERLAY`
 loads the address `+0x14C` of `g_ownShip` and passes it to `strlen` and
 `islandsIdf.FindRecord("name", ...)`; it does not establish a 0x40-byte object.
 The canonical 0x20-byte slot at PLAYER+0x14C (`m_unk_14C[8]`/`m_shotHealthBits`)
-now exposes `m_islandName[0x20]`, shared by `PLAYER` and `PLAYER_SAVE`, and
+now exposes `m_islandName[0x20]`, shared by `PLAYER` and `PLAYER_RECORD`, and
 `RansackTransfer::Create` reads `TransferShipPlayer(g_ownShip)->m_islandName`.
 All 196 report rows and diffs match baseline (196/196 implemented,
 Accuracy/Progress 99.87%, `datacmp` 711 variables / 0 issues, `.text` parity

@@ -2430,7 +2430,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 ### 187. `CHARACTER_EDITOR::LoadCharacter` leaks `hFile` and `DeserializeData` trusts unchecked `.mtx` length (`CHARACTER_EDITOR`, `0x10002DE0` / `0x10003EF0`)
 
 - Source: `sd1_source/CHARACTER_EDITOR/CHARACTER_EDITOR.cpp:682-696`; `sd1_source/CHARACTER_EDITOR/entity_data.cpp:127-176`.
-- Evidence: `10002DE0.asm` GetFileSize 0x10002e59 (`INVALID_FILE_SIZE` unchecked), malloc 0x10002e64; NULL branch 0x10002e72..8a returns 0 without CloseHandle; ReadFile 0x10002e9b does not check bytesRead; `10003EF0.asm` only compares tag `0x950` (0x10003f07) then reads fixed `PLAYER_SAVE` layout (0x950 bytes total) via `rep movsd`/memcpy without length.
+- Evidence: `10002DE0.asm` GetFileSize 0x10002e59 (`INVALID_FILE_SIZE` unchecked), malloc 0x10002e64; NULL branch 0x10002e72..8a returns 0 without CloseHandle; ReadFile 0x10002e9b does not check bytesRead; `10003EF0.asm` only compares tag `0x950` (0x10003f07) then reads fixed `PLAYER_RECORD` layout (0x950 bytes total) via `rep movsd`/memcpy without length.
 - Effect: failed malloc/GetFileSize leaks handle; truncated/malicious `.mtx` with first dword 0x950 causes OOB read past heap buffer; stock files 2384 bytes (0x950) parse cleanly.
 - Reconstruction status: preserved to match `ref/`.
 

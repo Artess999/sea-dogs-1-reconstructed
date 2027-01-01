@@ -172,7 +172,7 @@ struct PLAYER_SLOT_BLOCK
     PLAYER *m_slots[PLAYER_SLOT_CAPACITY];
 };
 
-struct PLAYER_SAVE;
+struct PLAYER_RECORD;
 
 class PLAYER : public Entity
 {
@@ -200,10 +200,10 @@ public:
     int FindChild(PLAYER *child);
     int AddChild(PLAYER *child);
     int RemoveChild(PLAYER *child);
-    PLAYER_SAVE *SaveToBuffer(dword *size);
-    int LoadFromBuffer(PLAYER_SAVE *buffer);
-    PLAYER_SAVE *SaveRecord(dword *size);
-    int LoadRecord(PLAYER_SAVE *buffer);
+    PLAYER_RECORD *SaveToBuffer(dword *size);
+    int LoadFromBuffer(PLAYER_RECORD *buffer);
+    PLAYER_RECORD *SaveRecord(dword *size);
+    int LoadRecord(PLAYER_RECORD *buffer);
     int FireSlot(PLAYER *officer);
     int SetChildSlot(PLAYER *other);
     int RemoveChildSlot(PLAYER *other);
@@ -278,7 +278,7 @@ public:
     char (*m_itemNames)[PLAYER_GOODS_NAME_CAPACITY];
 };
 
-struct PLAYER_SAVE
+struct PLAYER_RECORD
 {
     dword size;
     int state;

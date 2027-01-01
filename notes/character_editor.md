@@ -143,7 +143,7 @@ reference address order). Headers are `CHARACTER_EDITOR.h` and the generated
     `+0x12C/+0x14C/+0x16C`, body `+0x178`, `m_4B0` at `+0x4B0`, state
     `+0x4D4`, block `+0x7EC`, skills `+0x83C`, tail `+0xA3C`,
     `m_A58/m_A5C` at the end. The 0x950-byte
-    on-disk layout in `SerializeData`/`DeserializeData` is the shared `PLAYER_SAVE`; the cursor walks the
+    on-disk layout in `SerializeData`/`DeserializeData` is the shared `PLAYER_RECORD`; the cursor walks the
     fields sequentially with a typed `dword *` pointer, matching the
     reference `rep movsd`/`add eax` sequence in the same order.
   - `GAME_DATE` (0x5C bytes): three 6-dword blocks at `+0x04/+0x1C/
@@ -352,10 +352,10 @@ only.
 | 5 goto | 0 | 0 | - | - |
 | 6 names | 2 | 2 | fixed 2: virtual `Realize` parameters `a`/`b` -> `delta`/`viewportCode` in declaration and definition; vtable/ABI and body unchanged | `CHARACTER_EDITOR.h:26`; `CHARACTER_EDITOR.cpp:220`; `CHARACTER_EDITOR::Realize` 100.00% |
 | 7 byte-walking | 0 | 0 | - | - |
-| 8 magic/capacity | 22 | 22 | exception 22: structural dword cursor steps `cursor += sizeof(member) / sizeof(dword)` in `PLAYER::SerializeData`/`DeserializeData`; typed field blocks copied against fixed `PLAYER_SAVE` layout, not capacity constants | `entity_data.cpp:102,104,106,108,110,112,114,116,118,120,122,140,142,144,146,148,150,152,154,156,158,160`; same class as CORE §8.6; helper rewrite regressed rows in Batch H6 (`notes/character_editor.md`) |
+| 8 magic/capacity | 22 | 22 | exception 22: structural dword cursor steps `cursor += sizeof(member) / sizeof(dword)` in `PLAYER::SerializeData`/`DeserializeData`; typed field blocks copied against fixed `PLAYER_RECORD` layout, not capacity constants | `entity_data.cpp:102,104,106,108,110,112,114,116,118,120,122,140,142,144,146,148,150,152,154,156,158,160`; same class as CORE §8.6; helper rewrite regressed rows in Batch H6 (`notes/character_editor.md`) |
 
 - Retained exceptions (all documented in `docs/style-rules-audit.md` §8.17):
-  - `entity_data.cpp:102-122,140-160` structural serialization dword cursor steps (22 `sizeof_array_division` rows) — fixed `PLAYER_SAVE` layout contract, instruction-identical sibling CORE `PLAYER::SaveRecord`/`LoadRecord`, helper/typed-cursor rewrite regressed 1.0 -> 0.903226/0.783784.
+  - `entity_data.cpp:102-122,140-160` structural serialization dword cursor steps (22 `sizeof_array_division` rows) — fixed `PLAYER_RECORD` layout contract, instruction-identical sibling CORE `PLAYER::SaveRecord`/`LoadRecord`, helper/typed-cursor rewrite regressed 1.0 -> 0.903226/0.783784.
 - New constants: none.
 - Renames: `CHARACTER_EDITOR::Realize` parameters `a`/`b` -> `delta`/`viewportCode`.
 - Original-engine bug references: existing #186-#191 and review entry #469 preserved; no new original-engine bug identified by this style-only batch. GOG patches: none.

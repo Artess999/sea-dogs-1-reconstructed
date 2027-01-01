@@ -90,12 +90,12 @@ void *PLAYER::SerializeData(int *size)
     if (!size)
         return 0;
 
-    dword *cursor = (dword *)malloc(sizeof(PLAYER_SAVE));
+    dword *cursor = (dword *)malloc(sizeof(PLAYER_RECORD));
     if (!cursor)
         return 0;
 
     void *record = cursor;
-    *cursor++ = sizeof(PLAYER_SAVE);
+    *cursor++ = sizeof(PLAYER_RECORD);
     *cursor++ = m_state;
     *cursor++ = (dword)m_parent;
     memcpy(cursor, m_children, sizeof(m_children));
@@ -120,7 +120,7 @@ void *PLAYER::SerializeData(int *size)
     cursor += sizeof(m_block) / sizeof(dword);
     memcpy(cursor, &m_slotBlock, sizeof(m_slotBlock));
     cursor += sizeof(m_slotBlock) / sizeof(dword);
-    *size = sizeof(PLAYER_SAVE);
+    *size = sizeof(PLAYER_RECORD);
     return record;
 }
 
@@ -131,7 +131,7 @@ int PLAYER::DeserializeData(void *serializedData)
 
     dword *cursor = (dword *)serializedData;
     dword tag = *cursor++;
-    if (tag != sizeof(PLAYER_SAVE))
+    if (tag != sizeof(PLAYER_RECORD))
         return -1;
 
     m_state = *cursor++;

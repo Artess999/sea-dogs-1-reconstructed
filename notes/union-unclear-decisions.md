@@ -27,7 +27,7 @@ separate prize field.
 
 RESOLVED in Batch E (`6f03e7b8`): the `PLAYER_SHIP_EXTRAS` /
 `m_shipExtras` / `m_fortCannonCount` / `m_lastShotIndex` aliases over the
-same `+0x7C4` block are gone; `PLAYER` and `PLAYER_SAVE` use
+same `+0x7C4` block are gone; `PLAYER` and `PLAYER_RECORD` use
 `PLAYER_BORT m_borts[5]`. RANSACK `0x10007800` swaps the 0x28-byte block,
 FORT_CANNON `0x10001A60` writes `+0x7C4`, TARGET reads `+0x7C4`, and Fort
 sites use `m_borts[0].m_count`. `PLAYER` remains 0xA60 bytes.

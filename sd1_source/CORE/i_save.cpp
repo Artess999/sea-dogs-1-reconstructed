@@ -408,7 +408,7 @@ int LCORE::SaveGame(const char *file)
     dword questSize;
     PLAYER *targetPlayer;
     PLAYER *player;
-    PLAYER_SAVE *playerSave;
+    PLAYER_RECORD *playerSave;
     CORE_UI_NODE *node;
     CORE_UI_NODE *lookupNode;
     ENGINE_CAMERA_RECORD *worldState;
@@ -722,7 +722,7 @@ int LCORE::LoadGame(const char *file)
     dword size;
     HANDLE hFile;
     PLAYER_HEADER *playerHeaders;
-    PLAYER_SAVE *saveBuffer;
+    PLAYER_RECORD *saveBuffer;
     int headerIndex;
     int playerIndex;
     int questCount;
@@ -744,7 +744,7 @@ int LCORE::LoadGame(const char *file)
     CORE_TOWN_RECORD *townRecord;
     int townPlayerIndex;
     CORE_CHAR_RECORD *seaRecord;
-    PLAYER_SAVE *seaBuffer;
+    PLAYER_RECORD *seaBuffer;
     int seaPlayerIndex;
 
     m_sequenceTimer = 0;
@@ -775,7 +775,7 @@ int LCORE::LoadGame(const char *file)
         ReadFile(hFile, &size, sizeof(size), &read, 0);
         if (!saveBuffer)
         {
-            saveBuffer = (PLAYER_SAVE *)malloc(size);
+            saveBuffer = (PLAYER_RECORD *)malloc(size);
             if (!saveBuffer)
                 return 0;
         }
@@ -948,7 +948,7 @@ int LCORE::LoadGame(const char *file)
                     seaRecord->player = new PLAYER;
                     if (!seaRecord->player)
                         return 0;
-                    seaBuffer = (PLAYER_SAVE *)malloc(size);
+                    seaBuffer = (PLAYER_RECORD *)malloc(size);
                     ReadFile(hFile, seaBuffer, size, &read, 0);
                     seaRecord->player->LoadFromBuffer(seaBuffer);
                     if (seaBuffer)
