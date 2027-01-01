@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-23). **17/17**
 catalogued module bodies implemented and matched (the 16 inventory module
-bodies plus the reference's own `_DllMain@12` body), `datacmp` **12 variables /
+bodies plus the reference's own `_DllMain@12` body), `datacmp` **3 variables /
 0 issues**, `verexp` empty, both vtables **100%**, `.text` parity between
 accepted and analysis builds, and the PE audit clean in the module range.
 Sixteen function rows and both vtable rows are exact 100.00%; the one open
@@ -18,7 +18,7 @@ module `.text` matches ref at `0x5fe6`.
 |---|---|
 | `reccmp --nolib` | Accuracy **99.84%**, Progress **99.84%**, Implemented **17 / 17** (`function_count` 17) |
 | exact rows | **16 / 17** functions + **2 / 2** vtables at 100.00%; open row: `Apply` 97.36 |
-| `reccmp-datacmp --all --verbose` | **12 variables, 0 issues** (`g_coordinatorClass`, `g_coordinatorType`, `g_sky`, `g_skyFormat`, `g_skyAgain`, `g_sea`, `g_model`, `g_modelFormat`, `g_weatherIni`, `g_hInstance`, `g_cinemaSun`, `g_defaultTexture` all MATCH) |
+| `reccmp-datacmp --all --verbose` | **3 variables, 0 issues** (`g_hInstance`, `g_cinemaSun`, `g_defaultTexture` all MATCH) |
 | `reccmp-verexp` | empty |
 | `reccmp-vtable` | **2 tables, 100%** (`0x100070a8` `CINEMASUN`, `0x100070cc` `Entity`; IDA merged the two adjacent 9-slot tables into one 18-slot listing) |
 | `build_debug_vc6.py` | `.text 0x5fe6 bytes on both sides` |
@@ -27,7 +27,7 @@ module `.text` matches ref at `0x5fe6`.
 | `.data` | ref `0xf40`, accepted/analysis **`0xf40`** (equal size; module string block same bytes/order) |
 | `.reloc` | ref `0x6ce`, accepted/analysis **`0x6ce`** (equal) |
 | toolchain | VS6 **SP3** (`0x0b/8447` module object, 1 TU) + RTM `VC98\LIB`, `/ML`, `/GX-`; flag set `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` |
-| Rich | **`LIB-DIFF`**: all module/CRT product entries and counts match except one reference-only library entry `0x000606c7` (product 6, build 1735, x1); ref 8 entries / ours 7 |
+| Rich | **`COMPILER-MATCH`**: all 8 reference entries match exactly; ref-only -, ours-only -, count diffs - (the restored `.rc` resource supplies `0x606c7`) |
 | structure audit | module range `0x10001000..0x10002b8f` (first module function through before first library marker `??2@YAPAXI@Z` at `0x10002b90`): **0 spans**; `structure_only_outside` 2 (`0x10002b10` jump table, `0x10005a9f`), **0 strong**; `code_span_starts` only CRT `0x100053b1`, `0x10006f95`; `blindspots`: 129 procedures, 27 annotated at start, 0 interior-only, 0 documented-unannotated, 102 blind CRT (16079 B), `gap-unexplained` 1 (0 non-padding bytes), Ghidra 111 same-start / 0 Ghidra-only |
 | `ref_inventory --check-catalogue` | module bodies 16, **no missing module body**; review extras: `_DllMain@12` (module body classified library by the `_` name rule) + 10 LIBRARY CRT markers |
 
@@ -49,19 +49,19 @@ For the 16 inventory module bodies:
 | ref address | size | body | catalogue symbol | row |
 |---|---:|---|---|---:|
 | 0x10001000 | 27 | `CreateEntity` - `new 0x7354`, vptr | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
-| 0x10001020 | 5 | folded ret 8 / return-0 stub (`Entity::f4` survivor) | `?f4@Entity@@UAEKKK@Z` | 100 |
+| 0x10001020 | 5 | folded ret 8 / return-0 stub (`Entity::Realize` survivor) | `?Realize@Entity@@UAEJKJ@Z` | 100 |
 | 0x10001030 | 30 | `CINEMASUN` scalar deleting destructor - calls `~CINEMASUN`, deletes flag | `??_ECINEMASUN@@UAEPAXI@Z` | 100 |
-| 0x10001070 | 137 | `CINEMASUN::Init` - `g_cinemaSun`, flags, renderer `v59(v50(2))`, angles/size defaults, `LoadWeatherIni` | `?Init@CINEMASUN@@UAEKPAX@Z` | 100 |
+| 0x10001070 | 137 | `CINEMASUN::Init` - `g_cinemaSun`, flags, renderer `v59(v50(2))`, angles/size defaults, `LoadWeatherIni` | `?Init@CINEMASUN@@UAEHPAX@Z` | 100 |
 | 0x10001100 | 7 | `CINEMASUN::~CINEMASUN` - stores Entity vtable | `??1CINEMASUN@@UAE@XZ` | 100 |
-| 0x10001110 | 8 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001120 | 5 | folded ret 4 / return-0 stub | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` (PDB survivor) | 100 |
-| 0x10001130 | 5 | folded ret 0C / return-0 stub | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001110 | 8 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001120 | 5 | folded ret 4 / return-0 stub (`Entity::ProcessMessage(unsigned long)` survivor) | `?Execute@Entity@@UAEJK@Z` | 100 |
+| 0x10001130 | 5 | folded ret 0C / return-0 stub (`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)` survivor) | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
 | 0x10001140 | 32 | Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x10001160 | 654 | `CINEMASUN::ProcessMessage` - type 0x0D preset-by-angle, type 0x0E/size 0x13C state copy + fallback, size 0x58 sea update, type 0x4020 index select | `?ProcessMessage@CINEMASUN@@UAEKPAE@Z` | 100 |
-| 0x100013f0 | 8 | `CINEMASUN::f5` (`mov eax,1; ret 0Ch`) | `?f5@CINEMASUN@@UAEKKKK@Z` | 100 |
+| 0x10001160 | 654 | `CINEMASUN::ProcessMessage` - type 0x0D preset-by-angle, type 0x0E/size 0x13C state copy + fallback, size 0x58 sea update, type 0x4020 index select | `?ProcessMessage@CINEMASUN@@UAEJPAE@Z` | 100 |
+| 0x100013f0 | 8 | `CINEMASUN::ProcessMessage(unsigned long, unsigned long, unsigned long)` (`mov eax,1; ret 0Ch`) | `?ProcessMessage@CINEMASUN@@UAEJKKK@Z` | 100 |
 | 0x10001400 | 1309 | `CINEMASUN::Apply` - coordinator parameters, sun vector, sky/sea/model events and texture handles | `?Apply@CINEMASUN@@QAEXXZ` | 97.36 |
-| 0x10001920 | 190 | `CINEMASUN::f4` - render states, sun/moon texture by day/night flag, `v11` billboard | `?f4@CINEMASUN@@UAEKKK@Z` | 100 |
-| 0x100019e0 | 8 | `CINEMASUN::Realize` (`mov eax,1; ret 4`) | `?Realize@CINEMASUN@@UAEKK@Z` | 100 |
+| 0x10001920 | 190 | `CINEMASUN::Realize` - render states, sun/moon texture by day/night flag, `v11` billboard | `?Realize@CINEMASUN@@UAEJKJ@Z` | 100 |
+| 0x100019e0 | 8 | `CINEMASUN::Execute` (`mov eax,1; ret 4`) | `?Execute@CINEMASUN@@UAEJK@Z` | 100 |
 | 0x100019f0 | 4384 | `CINEMASUN::LoadWeatherIni` - initialize 25x4 textures, 31-keyword table, read `RESOURCE\weather.ini`, parse 30 field cases, count/close | `?LoadWeatherIni@CINEMASUN@@QAEXXZ` | 100 |
 | 0x10002ec5 | 23 | CRT `strtoul` wrapper (`_strtoxl(..., FL_UNSIGNED=1)`) classified module by reachability | `_strtoul` | 100 |
 
@@ -69,8 +69,9 @@ The extra real module body `0x10001050` (`_DllMain@12`) is exact 100.
 
 Two vtables (both 100%):
 
-- `0x100070a8` **CINEMASUN** (9 slots: scalar dtor, Init, folded Execute,
-  Realize, f4, f5, ProcessMessage, folded LoadState, CreateState).
+- `0x100070a8` **CINEMASUN** (9 slots matching the `Entity` layout: scalar
+  dtor, Init, Execute, Realize, the two ProcessMessage overloads and inherited
+  Entity slots).
 - `0x100070cc` **Entity** (9 slots, contiguous with the CINEMASUN table; IDA
   reports the pair as 18 slots).
 
@@ -155,13 +156,14 @@ four 256-byte texture names at +0x68/+0x168/+0x268/+0x368.
 
 ## Data
 
-Real module data annotated and matched (12 variables, 0 issues):
+Real module data annotated and matched (3 variables, 0 issues):
 - BSS globals: `g_hInstance` `0x100089c0`, `g_cinemaSun` `0x100089c8`,
   `g_defaultTexture` (empty string) `0x100089cc`.
-- String data: `g_coordinatorClass` `0x10008030`, `g_coordinatorType`
-  `0x1000803c`, `g_sky` `0x10008048`, `g_skyFormat` `0x1000804c`,
-  `g_skyAgain` `0x10008058`, `g_sea` `0x1000805c`, `g_model` `0x10008060`,
-  `g_modelFormat` `0x10008068`, `g_weatherIni` `0x10008218`.
+- String data (`STRING` markers, not `datacmp` variables): `g_coordinatorClass`
+  `0x10008030`, `g_coordinatorType` `0x1000803c`, `g_sky` `0x10008048`,
+  `g_skyFormat` `0x1000804c`, `g_skyAgain` `0x10008058`, `g_sea` `0x1000805c`,
+  `g_model` `0x10008060`, `g_modelFormat` `0x10008068`, `g_weatherIni`
+  `0x10008218`.
 
 The module `.data` section has the same file size (`0xf40`) as the reference
 and the same string bytes/order; reference string literals `0x10008078..0x10008217`
@@ -174,8 +176,9 @@ Fingerprint `python tools\recon\toolchain_fingerprint.py --target CinemaSun`
 on the reference: 8 Rich entries; module object build `0x0b/8447` x1, CRT
 entries `0x0a/8168` x42, `0x0b/8168` x3, etc. Our build with VS6 SP3 + RTM
 `VC98\LIB`, `/ML`, `/GX-`, one TU matches all module/CRT entries; Rich verdict
-`LIB-DIFF` due only the one reference-only library entry `0x000606c7`
-(product 6 build 1735). Target flags stored in `tools/recon/targets.json`:
+is **`COMPILER-MATCH`** (all 8 entries match, ref-only -, ours-only -, count
+diffs -; the restored `.rc` resource supplies `0x606c7`). Target flags stored
+in `tools/recon/targets.json`:
 `["/Od","/Og","/Oi","/Ot","/Oy","/Ob1","/Gs","/Gy","/Ow"]`.
 `/Ob1` is required so `CINEMASUN::~CINEMASUN` stays a separate body called by
 `CINEMASUN`'s scalar deleting destructor (`??_GCINEMASUN` vs `??_GEntity`
@@ -249,10 +252,11 @@ reference `.data` literal placement and `Init`'s exact constant/order. Baseline
   `DemoLogic` precedent; `--check-catalogue` reports no missing body and lists
   `_DllMain@12` + the 10 marked CRT bodies under review-only extras.
 - **Folded Entity stub survivor.** Adding `DllMain` changed the PDB public
-  surviving at the folded `ret 4` body: catalogue marker `0x10001120` must use
-  `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` (not `LoadState`) for this
-  build; the `ret 8` marker uses `?f4@Entity@@UAEKKK@Z` and `ret 0C` uses
-  `?f5@Entity@@UAEKKKK@Z`. Both vtables stay 100% with these names.
+  surviving at the folded bodies: current markers/PDB names are
+  `0x10001020` `?Realize@Entity@@UAEJKJ@Z`, `0x10001110`
+  `?Init@Entity@@UAEHPAX@Z`, `0x10001120` `?Execute@Entity@@UAEJK@Z` and
+  `0x10001130` `?ProcessMessage@Entity@@UAEJKKK@Z`. Both vtables stay 100%
+  with these names.
 - **Same-content duplicate strings.** The reference has two separate
   `"coordinator"` and two separate `"sky"` copies; named globals keep them
   distinct and all match `datacmp` by name. `weather.ini` path is the last

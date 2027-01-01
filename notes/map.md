@@ -686,6 +686,16 @@ to the text at buffer `+0x18` and call `SetMessages(1, 3, text)` /
 calls `SaveAllFiles()`. Every path returns 1. Both catch handlers log
 unconditionally (`int` also appends the exception value) and rethrow.
 
+Decision-artifact record (2027-01-01): the write-only locals in this family
+(`argument` at `10_cmainmap4.cpp:111,120,157`; `sourceText` at
+`10_cmainmap5.cpp:438,478`; `initial` at `10_cmainmap6.cpp:180`; `roll` and
+the empty `rand()` loop at `10_cmainmap3.cpp:377-385`) are explicit rule-2
+exceptions in `docs/style-rules-audit.md` §8.4, each backed by the reference
+dead stores (`10007980.asm` `0x10007a20/22`, `10009270.asm` `0x100092f1`,
+`10009480.asm` `0x10009523`, `10005640.asm` `0x1000590e/13`, `100048b0.asm`
+`0x10004bae..0x10004c0d`). They are preserved original instructions/slots, not
+reconstruction dummies.
+
 Source-shape fixes: use a real `MESSAGE_HEAD` copy and a `cursor` whose
 declaration order (C1XX bucket 3: `cursor` before `argument`) places `argument`
 at `-0x24` and `cursor` at `-0x28`, with `head` at `-0x20..-0x14`, `list` at
@@ -1982,12 +1992,14 @@ checkpoint: Accuracy **80.47%**, Progress **79.66%**, Implemented **197 / 199**
 - Target `MAP`, DLL, reference `ref/MODULES/MAP.dll`.
 - Toolchain: VS6 SP3 default back end; reference module objects carry
   `0x0b/8447`, CRT objects `0x0a/8168`/`0x0b/8168`; fingerprint verdict
-  `LIB-DIFF` (missing MASM product `0xc1c7b` only). C++ EH/try-catch present.
-- Local working-tree cflags in `tools/recon/targets.json` (uncommitted machine
-  configuration, must not be committed):
-  `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow"]`.
-  No `/Gy`, no `/GF`, no `/GX`. Removing `/GX` keeps the reference's non-COMDAT
+  `LIB-DIFF` (ref-only MASM product `0xc1c7b`; count diffs `0x10000 72/70`,
+  `0xa1fe8 86/82`, `0xb20ff 17/22`). C++ EH/try-catch present.
+- Tracked cflags for MAP in `tools/recon/targets.json`:
+  `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow","/Gy"]`.
+  No `/GF`, no `/GX`. Removing `/GX` keeps the reference's non-COMDAT
   bodies and EH frames; `/GX` builds drop trivial try/catch and score lower.
+  `/Gy` is part of the tracked MAP row and reproduces the reference
+  function-level COMDAT layout.
 - Link flags are the build script defaults (`/OPT:REF`, `/OPT:ICF`); no target
   ldflags override is used.
 - Build warning kept intentionally: `9_mapentity.cpp(189): warning C4530`
@@ -2050,18 +2062,18 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1903a bytes on both sides` (reference `.text` VSIZE `0x1912a`) |
-| reccmp Accuracy | **80.99%** |
-| reccmp Progress | **80.18%** |
-| reccmp Implemented | **98.99% (197 / 199)** |
-| `function_count` | 199 (198 FUNCTION markers + automatically paired DLL entry point `0x100128dc`) |
-| catalogue markers | 198 FUNCTION, 216 LIBRARY, 8 VTABLE, 667 GLOBAL + 1 STRING |
-| perfect function rows | 113 of 197; 84 rows below 100%, 66 below 70% |
-| vtables | 8/8, **100% match** (`Entity`, `IDF`, `CMainMap`, `MAP`, `CControl`, `CButton`, `CEdit`, `CScrollBar`) |
-| datacmp | **667 variables, 0 issues** (includes BSS markers `g_uiManager` at `0x10020778`, `g_worldData` at `0x10020810`) |
+| `build_debug_vc6.py` `.text` parity | `0x1912a bytes on both sides` (reference `.text` VSIZE `0x1912a`) |
+| reccmp Accuracy | **99.893185%** |
+| reccmp Progress | **99.893185%** |
+| reccmp Implemented | **100.00% (198 / 198)** |
+| `function_count` | 198 (198 FUNCTION markers; 207 report rows = 198 function rows + 9 vtables; CRT entry `0x100128dc` is `LIBRARY` and excluded by `--nolib`) |
+| catalogue markers | 198 FUNCTION, 217 LIBRARY, 9 VTABLE, 197 GLOBAL + 553 STRING |
+| perfect function rows | 194 of 198; 4 rows below 100%, 0 below 70% |
+| vtables | 9/9, **100% match** (`Entity`, `IDF`, `CMainMap`, `UI_PANEL`, `MAP`, `CControl`, `CButton`, `CEdit`, `CScrollBar`) |
+| datacmp | **197 variables, 0 issues** (includes BSS markers `g_uiManager` at `0x10020778`, `g_worldData` at `0x10020810`) |
 | verexp | empty (no export mismatches) |
 | annotation lint `--strict` | clean |
-| ref_inventory | 567 bodies: 180 module, 220 library, 167 unknown; all 180 module bodies marked; expected non-module review list only |
+| ref_inventory | 565 bodies: 180 module, 220 library, 165 unknown; all 180 module bodies marked; expected non-module review list only |
 | blindspots | inventory 466, annotated 413 at start + 1 interior, documented-unannotated 52, **blind 0 procedures / 0 bytes**, **gap-unexplained 0 (0 non-padding)**, Ghidra 462 procedures / 361 same_start / 105 IDA-only / 0 Ghidra-only |
 | structure audit | 1595 starts, 463 IDA starts reached, 424 confirmed, 7 outside-IDA (0 strong), 4026 unexplained bytes / 39 spans; classes: padding 3909B/28s, data 62B/2s, code 27B/1s, unclassified 28B/8s |
 
@@ -2102,170 +2114,31 @@ code.
 
 ## Remaining residues
 
-All 199 function rows are implemented and paired (`Implemented` 199/199); no
-reference body, handler, or named call is missing. Call-set review and the
-low-row diffs show only compiler tie-breaks / source-shape residues: branch
-layout, register allocation, stack-frame local layout, x87 float temporaries,
-inline/outlining choices, tail-call merging of identical call sequences, and
-folded empty-body symbol naming. Key groups:
+All 198 function rows are implemented and paired (`Implemented` 198/198); no
+reference body, handler, or named call is missing. 194 rows are raw 100% and
+only 4 rows remain below 100% (none below 70%), all explained in the dated
+sections:
 
-- `MAP::`scalar deleting destructor`` (17.72%): separate `??1MAP` wrapper and
-  out-of-line cleanup calls vs reference's single body with inlined stores and
-  folded nullsub; all cleanup calls are present.
-- `MAP_PLAYER_TIME::TimeUpdate` (22.54%), `MAP_PLAYER::PlayerUpdate` (26.32%),
-  `MAP_PLAYER::GetSkill` (68.57%): loop/register/struct-offset shape; logic and
-  counts match. `TimeUpdate` uses structured `updateState` flag + `break` (no
-  `goto`/labels); the compiled bytes still match the previous 22.54% row.
-- `MAP_FONT::BlendSurfaces` (26.32%): x87 blend temporaries and EBP/stack frame
-  placement.
-- `LoadPatterns` (28.69%), `LoadIslands` (43.65%): loop and branch shape plus
-  the explicit `MAP_PATH::~MAP_PATH` call whose PDB name differs from the
-  reference's ICF-folded `CScrollBar::Update` stub (call count matches).
-- `ShowIslandCell` (31.01%): `MessageBoxA` reaches through a loaded pointer in
-  both builds; branch/register layout differs. `ShowCell` (34.76%) and
-  `GetShipType` (35.76%) are same-shape branch/loop residues.
-- `MAP_2D::ProcessEvent` (31.42%), `CMainMap::ProcessPattern` (32.34%),
-  `UpdateIslandsLayer` (33.48%), `DrawAnchors` (38.05%), `DrawIslands`
-  (41.79%): all handlers/paths present; remaining diff is switch/branch tree
-  order and register/stack allocation.
-- `CEdit::HandleKey` (37.12%) / `CEdit::Layout` (40.21%): switch/word-wrap and
-  local-stack shape.
-- `OpenIsland` (39.07%), `Execute` (40.07%), `ProcessMessage(LPBYTE)` (41.15%),
-  `ProcessMessage(DWORD,...)` (59.86%), `StartNewSector` (44.78%): try/catch
-  local copies, branch order and register shape; `StartNewSector` now has the
-  nested catch strings and call count; `ProcessMessage` calls `GoGoGo`
-  out-of-line after the source split. Only an extra `__ftol`/register-shape
-  residue remains (and in `WaitForTime`, the compiler merges identical
-  `SetMessages`/`DrawAnchors` branches; the reference keeps separate copies).
-- `ButtonCallback` (96.75%): the reference uses an unconditional redraw blit
-  (no `m_id` bounds check), one shared `scrollStep` slot for both scroll loops,
-  and two `memset(..., -1, ...)` fills that compile to the paired `rep stosd`;
-  the local `isPressed` name puts the early locals in the reference C1XX
-  scope-name-hash frame order (`dragStep`, `oldState`, `isPressed`, `owner`).
-  The remaining difference is the reference frame (`sub esp, 0x34`) having
-  three unreferenced outer-`try` stack slots after `owner`; they are dead local
-  declarations in the original source and are not reproduced here because
-  dummy variables are forbidden, leaving only `sub esp` and the shared
-  `scrollStep` slot offset (0x30 vs 0x24) mismatched.
-- `MAP_2D::AttachEditBoxButtons` (100.00%): closed after mirroring the
-  null-first `up`/`down` source shape (see the closure section at the end of
-  these notes).
-- `MapSailAndEvent` (51.09%): inline `(int)x`/`(int)z` casts now produce the
-  reference repeated `__ftol` sites; remaining diff is branch/register layout
-  and tail-merged `g_soundApi->PlaySoundByName` call blocks.
-- `WaitForTime` (57.78%), `LoadMessages` (73.96%), `LoadSprites` (92.77%):
-  destructor-call naming and compiler branch/tail merging; all calls present.
-- `MAP_2D::~MAP_2D` / `$CRT_CPP_Initializer(2)` (50.00%): the CRT initializer
-  jumps to our `MAP_UI_MANAGER::~MAP_UI_MANAGER` symbol while the reference's
-  folded one-byte `ret` survivor is annotated `CScrollBar::Update`; both
-  bodies are empty.
-- `__DllMainCRTStartup@12` (97.26%): automatic entry point row; two
-  `__pRawDllMain` operand-name mismatches only.
-- Other sub-75 rows (see table) are verified logic-equivalent register/stack/
-  scheduler residues; no row is missing a body, a handler, or a named call.
-  `WorldData` loaders: `LoadShips` 97.08%, `LoadCannons` 98.06%,
-  `LoadNations` 100%, `LoadOfficers` 97.80%, `LoadItems` 100%,
-  `LoadSkills` 97.62%, `LoadIslands` 98.99%, `LoadAll` 100%; `WorldData`
-  ctor/dtor 100%; `CButton`/`CEdit` ctors 100%; `CMainMap` ctor 74.70%,
-  dtor 69.33%.
+| Address | Function | Match | Residue evidence |
+|---|---|---:|---|
+| `0x10005640` | `CMainMap::MapSailAndEvent` | 99.137931% | Three diff blocks: shared zero in `edi` vs `eax`, `push edi` vs `push 0`, three branch offsets shifted by one byte; see `MapSailAndEvent` section (`notes/map.md` around lines 2830-2896). |
+| `0x10008d30` | `CMainMap::ProcessButtonYes` | 92.617450% | Frame `0x14` vs `0x10`, dead `wait; mov [ebp-0x14],edi`, catch/jump-table offsets; calls/branches/handlers all match; see lines 52-75. |
+| `0x10008fe0` | `CMainMap::ButtonCallback` | 95.428571% | Frame `0x34` vs `0x28`, three unreferenced outer-`try` stack slots (dead locals in the original, dummy variables forbidden); logic/calls/branches all present; see lines 102-141. |
+| `0x10010950` | `MapBlitBackground` | 91.666667% | Four entry-save/load scheduling instructions (44/48 instructions, 4/4 calls, 1/1 branch); see lines 35-50 and 628-669. |
 
-<details>
-<summary>All 84 function rows below 100% matching (current report)</summary>
-
-| Matching | Address | Function |
-|---:|---|---|
-| 17.72% | 0x10009ae0 | MAP::`scalar deleting destructor' |
-| 22.54% | 0x1000b970 | MAP_PLAYER_TIME::TimeUpdate |
-| 23.82% | 0x10009bc0 | MAP::Init |
-| 26.32% | 0x1000f870 | MAP_FONT::BlendSurfaces |
-| 28.26% | 0x1000ba90 | MAP_PLAYER::PlayerUpdate |
-| 29.49% | 0x10002ba0 | CMainMap::LoadPatterns |
-| 30.41% | 0x100081f0 | CMainMap::DrawAnchors |
-| 31.01% | 0x100039b0 | CMainMap::ShowIslandCell |
-| 31.42% | 0x1000f430 | MAP_2D::ProcessEvent |
-| 32.34% | 0x100050d0 | CMainMap::ProcessPattern |
-| 32.62% | 0x10002a00 | CMainMap::UpdateIslandsLayer |
-| 34.76% | 0x10003bf0 | CMainMap::ShowCell |
-| 36.56% | 0x10010950 | MapBlitBackground |
-| 36.73% | 0x10011340 | MapBlitRectAt |
-| 37.04% | 0x10007980 | CMainMap::ProcessMessage(unsigned char *) |
-| 37.84% | 0x10007ff0 | CMainMap::DrawIslands |
-| 38.41% | 0x10004e60 | CMainMap::GetShipType(int, long, long) |
-| 40.21% | 0x1000dae0 | CEdit::Layout |
-| 40.57% | 0x100067f0 | CMainMap::Execute |
-| 40.93% | 0x10006420 | CMainMap::OpenIsland(char *, int) |
-| 42.91% | 0x10008d30 | CMainMap::ProcessButtonYes |
-| 43.70% | 0x1000a420 | MAP::ProcessMessage(unsigned char *) |
-| 45.68% | 0x100033b0 | CMainMap::LoadIslands |
-| 47.06% | 0x10007b80 | CMainMap::GoGoGo |
-| 47.30% | 0x10009480 | CMainMap::EditMessagesCallback |
-| 47.54% | 0x10009270 | CMainMap::EditCallback |
-| 47.76% | 0x10005360 | CMainMap::isEnemy |
-| 49.89% | 0x1000e680 | MAP_PATH::ResolveApp |
-| 50.00% | 0x10010c70 | MapFindToken |
-| 50.19% | 0x100048b0 | CMainMap::StartNewSector |
-| 50.47% | 0x100109f0 | MapLoadImageVariant |
-| 50.60% | 0x1000ee90 | MAP_2D::MAP_2D |
-| 50.79% | 0x10008580 | CMainMap::SetMessages |
-| 52.54% | 0x10005640 | CMainMap::MapSailAndEvent |
-| 52.71% | 0x1000a290 | MAP::Execute |
-| 55.52% | 0x10005480 | CMainMap::GetWar |
-| 55.81% | 0x1000b700 | MapCreateTextBox |
-| 57.97% | 0x10010de0 | MapClipScreenRects |
-| 58.41% | 0x10004630 | CMainMap::WaitForTime |
-| 59.26% | 0x10008a50 | CMainMap::SetReputationMessage |
-| 59.86% | 0x10007cc0 | CMainMap::ProcessMessage(unsigned long, unsigned long, unsigned long) |
-| 60.00% | 0x1000dfd0 | CEdit::HandleKey |
-| 60.41% | 0x1000abb0 | MapCreateText |
-| 60.97% | 0x1000e4d0 | MAP_PATH::ResolveTemplate |
-| 61.99% | 0x10011820 | MAP_UI_MANAGER::UiDispatch |
-| 62.17% | 0x10004350 | CMainMap::Realize |
-| 62.50% | 0x100114a0 | MAP_UI_MANAGER::MAP_UI_MANAGER |
-| 63.86% | 0x10004d40 | CMainMap::GetNationFromLayer |
-| 64.36% | 0x10003e40 | CMainMap::Start |
-| 65.35% | 0x10010f30 | MapClipRects |
-| 65.47% | 0x100065c0 | CMainMap::OpenIsland(long, long) |
-| 65.51% | 0x10010020 | MapDrawText |
-| 65.79% | 0x100098b0 | CMainMap::Sail2Island |
-| 66.28% | 0x1000d5f0 | CButton::ProcessMessage |
-| 66.67% | 0x1000d4d0 | CButton::Setup |
-| 68.57% | 0x1000bb20 | MAP_PLAYER::GetSkill |
-| 68.92% | 0x1000fc50 | MAP_FONT::MAP_FONT |
-| 69.33% | 0x10001b60 | CMainMap::~CMainMap |
-| 69.39% | 0x10008c40 | CMainMap::TryBunt |
-| 69.57% | 0x1000d300 | CControl::CControl |
-| 69.57% | 0x1000fb10 | MAP_FONT::ClipBlit |
-| 69.78% | 0x1000fdc0 | MAP_FONT::GetFont |
-| 70.52% | 0x1000a570 | MapLayoutPositions |
-| 73.70% | 0x10001700 | CMainMap::SaveAllFiles |
-| 75.41% | 0x10009710 | CMainMap::EditAnchorCallback |
-| 75.61% | 0x100106a0 | CScrollBar::UpdateScrollBar |
-| 75.64% | 0x10001d30 | CMainMap::Init |
-| 76.00% | 0x10010d80 | MapSplitToken |
-| 76.11% | 0x10008b50 | CMainMap::TryBuntInSea |
-| 76.19% | 0x1000ded0 | CEdit::InputChar |
-| 76.33% | 0x1000af30 | MapCreateButton |
-| 76.33% | 0x10002f90 | CMainMap::LoadMessages |
-| 78.43% | 0x10005230 | CMainMap::CalculateOurEnemyHP |
-| 78.80% | 0x1000a7a0 | MapParseFormat |
-| 80.00% | 0x1000a4f0 | MAP::ProcessMessage(unsigned long, unsigned long, unsigned long) |
-| 80.00% | 0x1000d400 | CControl::SetWidth |
-| 80.75% | 0x10004f80 | CMainMap::GetShipType(int, long) |
-| 81.48% | 0x1000a140 | MapFillRect |
-| 81.90% | 0x10001c30 | CMainMap::LoadFlags |
-| 96.75% | 0x10008fe0 | CMainMap::ButtonCallback |
-
-</details>
+`MAP_2D::AttachEditBoxButtons` is 100.00% after mirroring the null-first
+`up`/`down` source shape (closure section at the end). The remaining row
+differences elsewhere are compiler tie-breaks / source-shape residues only
+(branch layout, register allocation, stack-frame slots, x87 temporaries and
+inline/outlining choices); no row is missing a body, handler, or named call.
 
 ## Doubts / notes for integration
 
-- `tools/recon/targets.json` MAP cflags are a local working-tree edit (needed
-  for this measured build) and are intentionally not staged/committed. The
-  target cannot be rebuilt with the same scores from a clean clone unless that
-  cflags row is applied by the integration owner.
+- `tools/recon/targets.json` MAP cflags are tracked and include `/Gy`; the
+  target rebuilds from a clean clone with the same scores.
 - First-pass functional identity is complete per the acceptance rules
-  (`Implemented` 199/199, datacmp 0, vtables 100%, verexp empty, blindspots and
-  structure audit documented). Accuracy is 77.95%, not 100%; MAP remains
+  (`Implemented` 198/198, datacmp 0, vtables 100%, verexp empty, blindspots and
+  structure audit documented). Accuracy is 99.893185%, not 100%; MAP remains
   IN PROGRESS until reccmp closure. No `plan.md` / `docs/INDEX.md` edits were
   made by this target pass.
 - `AttachEditBoxButtons` intentionally reproduces the reference's unconditional

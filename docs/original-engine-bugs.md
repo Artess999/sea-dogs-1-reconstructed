@@ -239,11 +239,14 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   calls `up->SetSize(60)`/`down->SetSize(60)` after the failure path leaves the
   pointer null). Setup or allocation failure therefore crashes.
 
-### 15. `Layout` reads an uninitialized `line[]` buffer and subtracts off-by-one glyph widths (`STATUS`, `0x1000f4f0`; same body in `INTRODUCTION`, `0x100044a0`)
+### 15. `Layout` reads an uninitialized `line[]` buffer and subtracts off-by-one glyph widths (`STATUS`, `0x1000f4f0`; same body in `INTRODUCTION`, `0x100044a0` and `INTRODUCTION_NEW`, `0x10004520`)
 
 - Source: `sd1_source/STATUS/u_control.cpp`, `CEdit::Layout`; the identical
   instruction body exists in `sd1_source/INTRODUCTION/e_textbox.cpp`,
-  `INTRO_TEXTBOX::Layout`.
+  `INTRO_TEXTBOX::Layout`, and `sd1_source/INTRODUCTION_NEW/e_textbox.cpp:54-147`
+  (`char line[1024]`, `line[0] = 0`, no stores to `line[]`, read of
+  `line[charCount - 1]` at `:135-138`, width subtraction at `:105-106` before
+  the pointer decrement).
 - The line-scanning loop updates `lineWidth`/`charCount` but never stores the
   consumed characters into the local `char line[1024]`; only `line[0] = 0` is
   written. The later trailing-trim block nevertheless reads
@@ -261,8 +264,9 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   (`0x1000f50e`/`0x1000f594` initialize only `line[0]`; no store to the line
   buffer in `0x1000f59b..0x1000f5bc`; read of `line[edi-1]` at
   `0x1000f685`/`0x1000f690`; width subtraction before pointer decrement at
-  `0x1000f631..0x1000f63a` and `0x1000f65c..0x1000f669`) and the byte-identical
-  `ref/rea/ida/INTRODUCTION/asm/100044A0.asm`.
+  `0x1000f631..0x1000f63a` and `0x1000f65c..0x1000f669`), the byte-identical
+  `ref/rea/ida/INTRODUCTION/asm/100044A0.asm`, and the same 185-instruction body
+  in `ref/rea/ida/INTRODUCTION_NEW/asm/10004520.asm`.
 - Reconstruction status: preserved verbatim to match `ref/` (no line stores,
   same off-by-one subtraction order); `CEdit::Layout` matches at 100%.
 
@@ -732,24 +736,6 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   the identical `if/else` arms, which also reproduce the reference constant
   register allocation (`edi = 1.0f`, `ecx = 0`).
 
-### 39. `MenuPath::ResolveApp` has no success-path return value (`MENU`, `0x1000F1A0`)
-
-- Source: `sd1_source/MENU/path_2d.cpp`, `MenuPath::ResolveApp`.
-- The function returns `const char *`, but its normal path ends with
-  `strcpy(source, destination)` inside `if (p)` and falls off the end. The
-  initial no-token path jumps to the shared epilogue with EAX zero from
-  `FindLayoutToken`; the normal path returns the stale EAX left by the inlined
-  `strcpy` (`strlen(destination) + 1`) as if it were a pointer.
-- Evidence: `ref/rea/ida/MENU/asm/1000F1A0.asm` lines 22, 208-226
-  (`jz loc_1000F404` shared epilogue; `mov eax, ecx` from inlined `strcpy`
-  length; no `xor eax,eax` on the normal path); REA IDA body and compiler
-  source recheck in `notes/menu.md`.
-- Effect: callers (`ReadKey`, `GetKey`, `GetKeyCopy`, `GetInt`, `GetIntList`,
-  `GetRect`, `GetPoint`, recursive `ResolveApp`) ignore the return value, so
-  the bogus pointer is not observed; the no-token path returns null as intended.
-- Reconstruction status: preserved verbatim to match `ref/` (`if (p)` block
-  with `#pragma warning(disable : 4716)`, no final return; stale EAX kept).
-
 ### 40. Uninitialized `out[3]` passed to the fire event (`exp_piece`, `0x10001600`)
 
 - Source: `sd1_source/exp_piece/exp_piece.cpp`, `EXP_PIECE::Execute`, branch
@@ -1030,17 +1016,18 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   cited by the audit is not present in this tree (PROBE is not one of the 105
   targets), so only the two widget modules are reproduced here.
 - Reconstruction status: preserved verbatim to match `ref/`.
+- Same signed-clamp negative-length path in `WS_HMENU`/`WS_VCHECK`/`WS_VRADIO` (`sd1_source/WS_HMENU/WS_HMENU.cpp:264-273,226-241`; `sd1_source/WS_VCHECK/WS_VCHECK.cpp:260-269,280-288`; `sd1_source/WS_VRADIO/WS_VRADIO.cpp:232-241,252-260`): the check `cmp edx,104h; jl` accepts a negative length before `memcpy`/`rep movs`/`strncpy`. Reference: `ref/rea/ida/WS_HMENU/asm/100016D0.asm` `0x1000184f..0x1000187f`; `ref/rea/ida/WS_VCHECK/asm/100014D0.asm` `0x10001708..0x100017d8`; `ref/rea/ida/WS_VRADIO/asm/100014D0.asm` `0x1000169c..0x1000176c`.
 
 ### 57. `KEY_TABLE::Load` passes a 1024-byte buffer size for a 256-byte stack buffer (`CORE`, 0x100039C0)
 
-- Source: `sd1_source/CORE/a_action.cpp` (`KEY_TABLE::Load`): local
-  `char key[256]; char value[256];` then
-  `GetPrivateProfileStringA("Controls", key, g_emptyProfileDefault, value, 0x400u, m_fileName);`.
+- Source: `sd1_source/CORE/a_action.cpp:875-890` (`KEY_TABLE::Load`): local
+  `char key[256]; char iniValue[256];` then
+  `GetPrivateProfileStringA("Controls", key, g_emptyProfileDefault, iniValue, 0x400u, m_fileName);`.
 - Reference `ref/rea/ida/CORE/asm/100039C0.asm`: `sub esp, 200h` (two 256-byte
   stack buffers), `0x10003a0b: push 400h ; nSize` with
   `lpReturnedString = [esp+210h+ReturnedString]`.
 - Effect: any `controls.ini` value longer than 255 characters overflows the
-  stack `value` buffer by up to 768 bytes (API writes up to `nSize - 1`
+  stack `iniValue` buffer by up to 768 bytes (API writes up to `nSize - 1`
   characters plus terminator).
 - Reconstruction status: preserved verbatim (`0x400u` left unchanged) to match
   `ref/`.
@@ -1306,7 +1293,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   `0x401533..0x40153c` with no `CloseHandle`.
 - Effect: screenshots saved on a 555-mode display (`m_is565 == 0`) have every pixel
   channel-repacked as 565-to-555, corrupting the TGA; on `SpriteLock` failure the file
-  handle leaks and the TGA is left truncated.
+  handle leaks and the TGA is left truncated. The MENU counterpart (`SaveSurfaceAsTga`, `0x10012320`) is recorded in #411.
 - Reconstruction status: preserved verbatim; the row matches 100.00%.
 
 ### 69. `ENGINE::ClipPolygon` leaks negated `m_planeScaleB` / `m_tanHalfFov` on clipping failure (`ENGINE`, `0x4191A0`)
@@ -1653,11 +1640,12 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   - `GetFileSize` → `size`; `raw = malloc(size)`, `out = malloc(sizeof(word) * size)` = `2 * size` (asm `10002390.asm`: `0x1000240C malloc(esi)`, `0x10002412 lea ecx,[esi+esi]`, `0x10002418 malloc`). Each `\t` expands to four `' '` bytes (`0x10002465 cmp dl,9`, `0x1000246A..79` four stores), so output can reach ~4× input and overflow `out` (worst-case tabs); `*dst = 0` can also land one past the allocation. The CR/LF lookahead `[ecx+1]` (`0x1000244E`, `0x10002457`) reads `raw[size]` when the last byte is CR/LF. `malloc`/`GetFileSize`/`ReadFile` results are unchecked; empty file writes `*dst = 0` into `malloc(0)`. Preserved verbatim.
 - Reconstruction status: preserved verbatim to match `ref/` (all listed modules).
 
-### 89. `INTRODUCTION::Init` ignores `LoadConfig` failure; later `m_textBox`/`m_recordName` uses are invalid (`INTRODUCTION`, `0x10001110` / `0x10001BA0`)
+### 89. `INTRODUCTION::Init` ignores `LoadConfig` failure; later `m_textBox`/`m_recordName` uses are invalid (`INTRODUCTION`, `0x10001110` / `0x10001BA0`; same in `INTRODUCTION_NEW`, `0x10001120`)
 
 - Source: `sd1_source/INTRODUCTION/a_intro.cpp:96-98` (`m_textBox=0; LoadConfig(-1);` result ignored), `206-207,250-252,419` (`m_textBox` derefs), `198` (`LoadRecord(m_recordName)`).
 - `LoadConfig` returns 0 when `resource\worlds\INTRODUCTION.idf` cannot open or lacks `default_settings`; Init still returns 1. `m_textBox` remains NULL and is dereferenced in Execute/Realize/mouse-wheel; `m_recordName` has no init write and reaches `LoadRecord` if no record-name message arrived. If `CreateTextPanel` returns NULL, LoadConfig crashes immediately at line 319 instead of returning 0.
 - Reference: `ref/rea/ida/INTRODUCTION/asm/10001110.asm` `0x100014a7 call sub_10001BA0`, followed by `0x100014ac` with no test; `LoadConfig` early returns at `0x10001c49/0x10001c80`; `m_textBox` (+3391C) loaded at `0x10001901` (Execute), `0x10001afd/0x10001b54` (Realize), `0x10002263` (mouse wheel); `m_recordName` (+349A8) loaded at `0x100018c5`.
+- `INTRODUCTION_NEW` counterpart (`0x10001120`): `sd1_source/INTRODUCTION_NEW/a_intro.cpp:99` calls `LoadConfig(-1);` without checking the result; `ref/rea/ida/INTRODUCTION_NEW/asm/10001120.asm` `0x100014b7 call sub_10001C90` is not followed by a test, so a failed load leaves the same invalid `m_textBox`/`m_recordName` uses.
 - Effect: NULL dereference on missing/malformed IDF; uninitialized record name passed to IDF lookup on normal fade path.
 - Reconstruction status: preserved verbatim to match `ref/`.
 
@@ -1714,21 +1702,21 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 
 ### 96. `VideoCamera::Execute` copies an uninitialized `CVECTOR point` to `desiredPos` when no collision triangle matches (`VideoCamera`, `0x10001470`)
 
-- Source: `sd1_source/VideoCamera/b_camera.cpp:249-320` (`CVECTOR point;` line 249; assigned only in hit branch; `desiredPos=point` line 319).
+- Source: `sd1_source/VideoCamera/b_camera.cpp:261-331` (`CVECTOR point;` line 261; assigned only in the hit branch; `desiredPos=point` line 331).
 - Reference: `ref/rea/ida/VideoCamera/asm/10001470.asm` hit-only writes `0x10001b68/0x10001b7a/0x10001b89` to `var_28/var_24/var_20`; unconditional reads `0x10001bd4/0x10001bd7/0x10001bda` and copy to `desiredPos` at `0x10001bdd/0x10001be3`. `CVECTOR` default ctor is empty (`COMMON_H/cvector.h`).
 - Effect: camera teleports to stack garbage and subsequent collision/transform uses invalid coordinates when no triangle is hit.
 - Reconstruction status: preserved verbatim to match `ref/`.
 
 ### 97. `VideoCamera::ProcessMessage` dereferences `GetEntity` results before NULL checks in the `T` and `Q` key handlers (`VideoCamera`, `0x100023B0`)
 
-- Source: `sd1_source/VideoCamera/b_camera.cpp:533-553` (Q: oldObj undefined check before `oldObj->m_matrix` at 544-549), `588-606` (T: `entity->m_owner` at 595 before `if (entity && owner)` at 596).
+- Source: `sd1_source/VideoCamera/b_camera.cpp:536-565` (Q: `oldObj` fetched at 545 and `oldObj->m_matrix` dereferenced at 556-561 with no null check), `600-618` (T: `entity->m_owner` at 607 before `if (entity && owner)` at 608).
 - Reference: `ref/rea/ida/VideoCamera/asm/100023B0.asm` T `0x10002921 call GetEntity`; `0x10002927 mov ecx,[eax+50h]`; `0x1000292a test eax,eax`. Q oldObj `0x100025bf call GetEntity`; newObj `0x10002615` tested at `0x1000261d`; oldObj matrix derefs at `0x1000267f/0x100026cf/0x10002703` with no test.
 - Effect: access violation in T when no valid ship/owner exists; in Q when the previously attached entity is missing.
 - Reconstruction status: preserved verbatim to match `ref/`.
 
 ### 98. `VIDEO_HUD` destructor deletes an uninitialized `HFONT` after an early `VideoCamera::Init` failure (`VideoCamera`, `0x10001190` / `0x10003750` / `0x100037A0`)
 
-- Source: `sd1_source/VideoCamera/c_font.cpp:4-14` (ctor leaves `m_font` uninitialized, dtor calls `DeleteObject(m_font)`); `b_camera.cpp:22-25,94-167` (Init early returns at 98/102/106 before `m_hud.InitFont` at 165); field `VideoCamera.h:28`.
+- Source: `sd1_source/VideoCamera/c_font.cpp:4-14` (ctor leaves `m_font` uninitialized, dtor calls `DeleteObject(m_font)`); `b_camera.cpp:106-179` (Init early returns at 110/114/118 before `m_hud.InitFont` at 177); field `VideoCamera.h:35`.
 - Reference: `ref/rea/ida/VideoCamera/asm/10003750.asm` writes vptr/+8/+2C/+6C only; `100037A0.asm:0x100037a0 mov eax,[ecx+4]` then `DeleteObject`; `10001410.asm` dtor calls `m_api->vtable[+0F8h]` at `0x10001429` before HUD dtor `0x10001435`; `10001190.asm` early exits before InitFont.
 - Effect: deleting a partially initialized VideoCamera passes a garbage HFONT to `DeleteObject`; with `Init(nullptr)`, `~VideoCamera` dereferences null `m_api` first.
 - Reconstruction status: preserved verbatim to match `ref/`.
@@ -1768,10 +1756,10 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Effect: NULL/out-of-bounds dereference if called on an empty item (`m_records==0` after ctor/Clear); latent because current SHIP caller checks `GetCount()` first.
 - Reconstruction status: preserved verbatim to match `ref/`.
 
-### 104. AlphaBlender `realloc` calls drop the old pointer and dereference NULL on allocation failure (`AlphaBlender`, `0x10002420` / `0x100028F0` / `0x100019D0` / `0x10001BB0`)
+### 104. AlphaBlender `realloc` calls drop the old pointer and dereference NULL on allocation failure (`AlphaBlender`, `0x10002420` / `0x100028F0` / `0x100019D0` / `0x10001BB0` / `0x100012D0`)
 
-- Source: `sd1_source/AlphaBlender/d_render.cpp:72,222,230,239`; `c_item.cpp:35,92`. All assign `realloc` directly without a temporary/NULL test; capacity/count may be updated before failure, and subsequent writes use NULL.
-- Reference: `ref/rea/ida/AlphaBlender/asm/10002420.asm` `0x10002440 call _realloc`; `100028F0.asm` `0x1000290c/0x10002942/0x100029b9`; `100019D0.asm` `0x100019f2`; `10001BB0.asm` `0x10001c90`; none tests `eax` before storing/using.
+- Source: `sd1_source/AlphaBlender/d_render.cpp:72,223,231,240`; `c_item.cpp:35,92`; `sd1_source/AlphaBlender/b_alphablender.cpp:83,89` (`MSG_ALPHABLENDER_FIND_ITEM` path in `ProcessMessage`); `sd1_source/AlphaBlender/AlphaBlender.h:135-147` (inline `EnsureItemCapacity`, reallocs at `:140,145`). All assign `realloc` directly without a temporary/NULL test; capacity/count may be updated before failure, and subsequent writes use NULL (`m_items[m_itemCount] = item` at `b_alphablender.cpp:166`).
+- Reference: `ref/rea/ida/AlphaBlender/asm/10002420.asm` `0x10002440 call _realloc`; `100028F0.asm` `0x1000290c/0x10002942/0x100029b9`; `100019D0.asm` `0x100019f2`; `10001BB0.asm` `0x10001c90`; `100012D0.asm` `0x10001397`, `0x100013ca`, `0x100014a0`, `0x100014d3`; none tests `eax` before storing/using (in `100012D0.asm` `call _realloc; add esp,8; mov [esi+160h],eax` with no `test eax,eax`).
 - Effect: OOM leaks old buffers and crashes on immediate NULL writes.
 - Reconstruction status: preserved verbatim to match `ref/`.
 
@@ -1795,6 +1783,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - `SUN` buffers, period index and missing-file `m_presets[-1]` (`0x10001FC0`, `sd1_source/SUN/SUN.cpp:347-596,661,714`, `m_presets[64]`):
   - Source `sd1_source/SUN/SUN.cpp:347-596,661,714`; `SUN.h:50-56`.
   - First line is read char-by-char into `char indexBuffer[31]` with no bound; a line longer than 30 characters before `\n` overflows the stack (and an empty first line reaches `indexBuffer[keyIndex-1]` = `indexBuffer[-1] = 0` at line 416). Key tokens are read into `char inputBuffer[256]` with `inputBuffer[keyLength++]` and no `<256` check. `case 0` sets `periodIndex = strtoul(inputBuffer, ...)` from file data and subsequent cases index `m_presets[periodIndex]` without validating `0 <= periodIndex < 64`. If `CreateFileA("RESOURCE\\weather.ini")` fails, function returns before `m_count = periodIndex + 1` (line 594), leaving `m_count == 0`; `ProcessMessage` then evaluates `m_presets[m_count - 1]` at lines 661/714 (negative array index inside SUN object). Reference asm `10001FC0.asm` (`0x10002894..C9` unbounded first-line loop; `0x1000291C..44` unbounded key loop; `strtoul`/`m_presets` addressing without 0..63 compare; `0x10002874 jz loc_10003160` early return; `0x10003154` `m_count=periodIndex+1`) and `10003300.asm 0x100033D7..33EE`. Preserved verbatim.
+- `CinemaSun` missing/unopenable `weather.ini`: `sd1_source/CinemaSun/CINEMASUN.cpp:41-55,270-511` leaves `m_count` (`+0x7338`) uninitialized when `CreateFileA` fails; reference `ref/rea/ida/CinemaSun/asm/10001070.asm` (`Init` never stores `+7338h`) and `100019F0.asm` lines 424-428 (`CreateFileA` failure `jz loc_10002B05`; the only `mov [ebx+7338h], ebp` is at `0x10002af9`); later `ProcessMessage` reads `m_count - 1`/`m_presets[index]`. Separate entry #439.
 - Reconstruction status: preserved verbatim to match `ref/` (all listed modules).
 
 ### 107. `CINEMASUN::Init` dereferences `api` and an unchecked `GetService` result (`CinemaSun`, `0x10001070`)
@@ -1822,7 +1811,8 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 
 - Source: `sd1_source/WS_VMENU/WS_VMENU.cpp:10-71,110,312-318,332,343-352`; fields `WS_VMENU.h:33,40,42`.
 - Reference: `ref/rea/ida/WS_VMENU/asm/10001050.asm` writes only vptr, `m_count` (+154h)=0, `m_handle` (+1594h)=0; `100010E0.asm` (`Init`) writes +0Ch, +150h, +154h, +157Ch, +1580h etc. but never `m_current` (+158h), `m_flags` (+1584h), `m_lastWidth` (+158Ch).
-- Effect: SET_STRING/DrawList read garbage current/hover/flags/width before first SET_FLAGS/CLEAR/mouse message; width auto-resize can be suppressed or corrupted.
+- Same `m_flags` defect in `WS_VCHECK` (`+0x15C4`; `sd1_source/WS_VCHECK/WS_VCHECK.cpp:298,306,310,317`), `WS_VRADIO` (`+0x1584`; `sd1_source/WS_VRADIO/WS_VRADIO.cpp:270,278,282,289`) and `WS_LIST` (`+0x28254`; `sd1_source/WS_LIST/WS_LIST.cpp:668,681`): none is written by the constructor/`Init` and they are read in `SET_STRING`/`SET_RECT` before the first `SET_FLAGS`. Reference: `ref/rea/ida/WS_VCHECK/asm/10001050.asm`/`100010F0.asm` with no store, reads in `100014D0.asm` `0x10001871`/`0x100018ba`/`0x1000192c`; `ref/rea/ida/WS_VRADIO/asm/100014D0.asm`; `ref/rea/ida/WS_LIST/asm/100018A0.asm` `0x10001b71`/`0x10001c32`.
+- Effect: SET_STRING/DrawList read garbage current/hover/flags/width before first SET_FLAGS/CLEAR/mouse message; width auto-resize can be suppressed or corrupted; the same garbage-flag reads occur in WS_VCHECK/WS_VRADIO/WS_LIST.
 - Reconstruction status: preserved verbatim to match `ref/`.
 
 ### 111. Widgets accept negative message lengths before `memcpy` due to signed upper-bound-only clamps (`WS_VMENU`, `WS_EDITSTRING`, `WS_BACKGROUND`, `WSPOPUP`, `WS_LIST`, ...)
@@ -1846,6 +1836,9 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   - Source: `sd1_source/WS_LIST/WS_LIST.cpp:692-697,707-712`: only `length >= sizeof` is clamped; a negative `long` becomes a huge `size_t` in `memcpy`.
   - Reference `ref/rea/ida/WS_LIST/asm/100018A0.asm` matches (row 100%).
   - Effect: stack/global overflow on malformed message; preserved to match `ref/`.
+- `XWINDOWS` local copies (`0x100016B0`/`0x10002840`): `sd1_source/XWINDOWS/b_background.cpp:259-269` (`SET_TEXT`) and `sd1_source/XWINDOWS/c_list.cpp:360-373,376-390` (`SET_TEXT`/`SET_STRING`) use the same signed upper-bound-only clamp (`cmp ...; jl`). Reference: `ref/rea/ida/XWINDOWS/asm/100016B0.asm` lines 124-140 and `10002840.asm` lines 298-314/351-364.
+- `WS_BUTTON` `SET_TEXT` (`0x10001720`, `sd1_source/WS_BUTTON/WS_BUTTON.cpp:355-364`): a negative length passes the signed upper-bound clamp because there is no `< 0` test; reference `ref/rea/ida/WS_BUTTON/asm/10001720.asm` lines 109-126 (`cmp edx,104h; jl`, `mov edx,103h`, `rep movsd/movsb`). Entry #235 covers only `SET_STRING`.
+- `WS_HMENU`, `WS_VCHECK`, `WS_VRADIO`: `sd1_source/WS_HMENU/WS_HMENU.cpp:264-273,226-241`, `sd1_source/WS_VCHECK/WS_VCHECK.cpp:260-269,280-288` and `sd1_source/WS_VRADIO/WS_VRADIO.cpp:232-241,252-260` compare the payload length with `cmp edx,104h; jl` before `memcpy`/`rep movs`/`strncpy`, so a negative length bypasses the clamp. Reference: `ref/rea/ida/WS_HMENU/asm/100016D0.asm` `0x1000184f..0x1000187f`, `ref/rea/ida/WS_VCHECK/asm/100014D0.asm` `0x10001708..0x100017d8`, `ref/rea/ida/WS_VRADIO/asm/100014D0.asm` `0x1000169c..0x1000176c`.
 - Reconstruction status: preserved verbatim to match `ref/` (all listed modules).
 
 ### 112. Fire entity destructors use uninitialized handles and service pointers after failed `Init` (`FIRE1`, `Fakel2`, `0x10001180` / `0x100011F0` / `0x100011E0`)
@@ -1881,7 +1874,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 
 ### 115. `FIRE_CANDLE2` destructor walks uninitialized node handles after texture-load failure (`Fire_Candle2`, `0x10001250` / `0x100011A0`)
 
-- Source: `sd1_source/Fire_Candle2/Fire_Candle2.cpp:68-98` (Init dereferences api/renderer without tests; returns 0 on `fire3.tf`/`fire4.tf` handle `<0` before filling `m_nodeHandles` with -1; destructor loops 64 handles and calls `RemoveLight` for `>=0`); field `Fire_Candle2.h:43`.
+- Source: `sd1_source/Fire_Candle2/Fire_Candle2.cpp:68-98` (Init dereferences api/renderer without tests; returns 0 on `fire3.tf`/`fire4.tf` handle `<0` before filling `m_nodeHandles` with -1; destructor loops 64 handles and calls `RemoveLight` for `>=0`); field `Fire_Candle2.h:48`.
 - Reference: `ref/rea/ida/Fire_Candle2/asm/100011A0.asm` `0x100011b4 mov edi,[ecx]` (api deref); `0x100011d9 mov edx,[eax]` (service deref); early return `0x10001214..0x1000121a`→`0x10001245` before handle init `0x1000121c..0x10001239`; `10001250.asm` `0x10001260 lea esi,[edi+560h]`; `0x10001266..0x10001275` read handles and call `RemoveLight`.
 - Effect: destructor removes random/foreign lights or crashes; NULL api/service crashes in Init itself.
 - Reconstruction status: preserved verbatim to match `ref/`.
@@ -1975,7 +1968,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 
 - Source: `sd1_source/MENU/menu_ui.cpp:48-57` (`RequestScreenSwitch`), `font_text.cpp:326-445` (`MenuDrawText`), `window_loadgame.cpp:108-163` (`LoadGameWindow::RefreshFiles`), `window_loadgame.cpp:539-569` (`LoadGameEditFileNameNotify`).
 - Reference: `ref/rea/ida/MENU/asm/100060f0.asm:6-16` (`jl locret_10006119` without writing EAX); `10010fb0.asm` early exits; `100039a0.asm` (`jz loc_10003C33`, EAX=0 from `xor eax,eax`); `10004b20.asm:148-162` (leftover EAX from `MenuDrawText`).
-- Effect: undefined return values on these paths (C4715); `MenuDrawText`/`LoadGameEditFileNameNotify` callers may observe stale EAX. Different functions from #39.
+- Effect: undefined return values on these paths (C4715); `MenuDrawText`/`LoadGameEditFileNameNotify` callers may observe stale EAX.
 - Reconstruction status: preserved verbatim to match `ref/`.
 
 ### 125. `SaveGameWindow::RefreshFileList` never fills `lastWrite` (`MENU`, `0x1000AC90`)
@@ -2302,7 +2295,8 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 
 - Source: `sd1_source/CANNON/a_idf.cpp:46-68`.
 - Evidence: `10006830.asm` CreateFile 0x1000684b stores `m_hFile` (+221A0h); `ReadFile` fail path 0x10006892 returns 0 with no `CloseHandle`; `LoadIndex` fail 0x100068a4 returns 0 with no Close/free; 0x100068a9..d0 unbounded `rep movsd/movsb` into `m_filename` (+221ACh, `MAX_PATH`); `cmp eax,-1` at 0x10006851 makes later 0x10006863 `test eax,eax` ineffective.
-- Effect: handle and partially allocated `m_offsets/m_keys` stay owned until `Close`/destructor; repeated `Open` overwrites handle and leaks it; overlong filename overflows `m_filename`.
+- Remaining CANNON IDF paths (`sd1_source/CANNON/a_idf.cpp:71-151`): `LoadIndex` leaks `m_offsets` at `0x10006990`/`0x100069ab` (`ref/rea/ida/CANNON/asm/10006960.asm`); `LoadRecord` accepts a negative index (`0x10006a52 jl`), cache-hit path at `0x10006a92` versus disk-path `m_currentRecord` write at `0x10006ac9` (`ref/rea/ida/CANNON/asm/10006A30.asm`); `Close`/`~IDF` call `CloseHandle(-1)` at `0x100067d2` and `0x10006851` (`ref/rea/ida/CANNON/asm/100067C0.asm`, `10006830.asm`).
+- Effect: handle and partially allocated `m_offsets/m_keys` stay owned until `Close`/destructor; repeated `Open` overwrites handle and leaks it; overlong filename overflows `m_filename`; negative-index reads, stale `m_currentRecord` on cache hits and `CloseHandle(-1)` after failed open. The SHIP IDF copy is recorded in #440.
 - Reconstruction status: preserved to match `ref/`.
 
 ### 171. CINEMA `INIT_SEA` replaces existing `cinemasun` id with boolean (`Cinema`, `0x10003150`)
@@ -2413,6 +2407,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Source: `sd1_source/ACTION_EDITOR/ACTION_EDITOR.cpp:271-290`; `ACTION_EDITOR.h:63`.
 - Evidence: `10001390.asm` on `MSG_XWINDOWS_EDIT_SUBMIT` copies payload with `rep movsd/movsb` into `this+m_name`, appends `.act`, then `wsprintfA` into stack `filePath[MAX_PATH]`; no length check. WS_EDITSTRING can supply up to ~4095 bytes.
 - Effect: long name overflows `m_name` into `m_actionListRect`/other fields and possibly stack `filePath`.
+- Additional path-buffer overflows (`sd1_source/ACTION_EDITOR/ACTION_EDITOR.cpp:394,955-956,977-978`, `BuildActionContent`/`LoadActionRecord`/`SaveAction`/`DeleteActionRecord`): `wsprintfA(g_fileName[260], " [ %s ] ", m_name[260])` adds six bytes past the 260-byte source bound; `SaveAction`/`DeleteActionRecord` `wsprintfA` into `fileName[MAX_PATH]` without a length check. Reference: `ref/rea/ida/ACTION_EDITOR/asm/10001C30.asm` `0x10001d14`, `10003D00.asm` `0x10003d71`, `10003E50.asm` `0x10003e6f`, `10002160.asm` `0x10002299`, `100023B0.asm` `0x100023da`.
 - Reconstruction status: preserved to match `ref/`.
 
 ### 186. `CHARACTER_EDITOR::SaveCharacter` overflows 32-byte profile strings from unbounded edit fields (`CHARACTER_EDITOR`, `0x100029E0`)
@@ -2578,9 +2573,9 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 
 ### 209. Rain `Init`/`Execute` do not check `m_sea` for NULL (`Rain`, `0x100011F0` / `0x10001B50`)
 
-- Source: `sd1_source/Rain/b_rain.cpp:44-48,241-242`.
-- Evidence: `100011F0.asm` FindEntityByName/cmp -1; GetEntity result stored `[esi+60C4h]` (`m_sea`) with no `test`; `10001B50.asm` 0x10001cf9 loads `[esi+60C4h]` and calls `WaveHeight` with no NULL branch.
-- Effect: if sea id resolves but GetEntity returns NULL, Execute crashes in splash spawn loop; low robustness.
+- Source: `sd1_source/Rain/b_rain.cpp:44-46,240-242`; `sd1_source/ENGINE/g09_layer.cpp:618,621,636`.
+- Evidence: `100011F0.asm` FindEntityByName/cmp -1; GetEntity result stored `[esi+60C4h]` (`m_sea`) with no `test`; `10001B50.asm` 0x10001cf9 loads `[esi+60C4h]` and calls `WaveHeight` with no NULL branch. `Rain::Init` returns `-1` when the `sea` entity is missing, but the BOOL/dword return is truthy to ENGINE, which treats `Init` as successful (`0x100012ad cmp -1`, `0x100012b0 jnz`, `0x100012b2 or eax,eax`, `0x100012b9 retn`); `m_sea`/textures remain uninitialized and `Execute` dereferences `m_sea->WaveHeight`.
+- Effect: if sea id resolves but GetEntity returns NULL, or when the `sea` entity is missing and `Init` returns -1 (treated as success), Execute crashes in splash spawn loop; low robustness.
 - Reconstruction status: preserved to match `ref/`.
 
 ### 210. RAIN `Execute` compaction loops skip the element moved from the end (`Rain`, `0x10001B50`)
@@ -2670,7 +2665,8 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 
 - Source: `sd1_source/SQUAD_CONTROL/h_idf.cpp:19-33,50-72`: `Open` stores `CreateFileA` in `m_hFile` and returns 0 on `ReadHeader`/`LoadIndex` failure without `CloseHandle` or freeing `m_offsets`/`m_keys`; if the first `malloc` in `LoadIndex` fails, the previously freed `m_keys` pointer is left dangling; if the second fails, `m_offsets` remains allocated.
 - Reference `ref/rea/ida/SQUAD_CONTROL/asm/100036D0.asm` (`0x100036f4..0x10003720`) and `100037D0.asm` (`0x100037f9..0x1000382e`) have the same early returns.
-- Effect: a malformed/short IDF leaks the handle/allocation; the only caller (`f_shipdata.cpp:49`) does not call `Close()` when `Open()` returns 0. Preserved to match `ref/`.
+- Remaining IDF paths (`sd1_source/SQUAD_CONTROL/h_idf.cpp:21-23,35-38,84-95`): `Close` calls `CloseHandle(-1)` after a failed open, and the `LoadRecord` cache-hit branch returns without updating `m_currentRecord`; reference `ref/rea/ida/SQUAD_CONTROL/asm/100038E0.asm` `0x10003933..0x100039c7` cache path versus the disk-path store at `0x10003a0e`. The `SQC_SHIP_DATA::Draw` undefined-return path is recorded in #429.
+- Effect: a malformed/short IDF leaks the handle/allocation; the only caller (`f_shipdata.cpp:49`) does not call `Close()` when `Open()` returns 0; `CloseHandle(-1)` and stale `m_currentRecord` on cache hits. Preserved to match `ref/`.
 - Reconstruction status: preserved verbatim to match `ref/`.
 
 ### 223. `TACTIC::LoadMap` leaks handle/texture slot and ignores short reads (`TOOLS_TACTIC`, `0x10004A30`)
@@ -2760,8 +2756,8 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 ### 235. `WS_BUTTON::ProcessMessage(SET_STRING)` unbounded `strncpy`/`m_data[length]=0` (`WS_BUTTON`, `0x10001720`)
 
 - Source: `sd1_source/WS_BUTTON/WS_BUTTON.cpp:325-332`: payload length is passed directly to `strncpy(m_data, ..., length)` and then used to write `m_data[length] = 0`; `m_data` is `char[0x1000]` (`WS_BUTTON.h:37`). Only `SET_TEXT` (lines 359-364) clamps to `sizeof(text)-1`.
-- Reference `ref/rea/ida/WS_BUTTON/asm/10001720.asm` (`0x10001791..0x100017a7`) passes the length straight to `_strncpy` and stores the terminator at `m_data + length` with no bound or sign test.
-- Effect: a long or negative `SET_STRING` message overflows widget fields/heap. Preserved to match `ref/`.
+- Reference `ref/rea/ida/WS_BUTTON/asm/10001720.asm` (`0x10001791..0x100017a7`) passes the length straight to `_strncpy` and stores the terminator at `m_data + length` with no bound or sign test. The sibling `SET_TEXT` path (`sd1_source/WS_BUTTON/WS_BUTTON.cpp:355-364`) accepts a negative length through the signed upper-bound-only clamp (`ref/rea/ida/WS_BUTTON/asm/10001720.asm` lines 109-126: `cmp edx,104h; jl`, `mov edx,103h`, `rep movsd/movsb`); #111 lists the same pattern.
+- Effect: a long or negative `SET_STRING` message overflows widget fields/heap; a negative `SET_TEXT` length bypasses the clamp as in #111. Preserved to match `ref/`.
 - Reconstruction status: preserved verbatim to match `ref/`.
 
 ### 236. `WS_BUTTON::Execute` uses uninitialized `m_rect`/`m_repeatStep` before message-driven init (`WS_BUTTON`, `0x10001330`)
@@ -2782,7 +2778,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 
 - Source: `sd1_source/FirePlace2/FIREPLACE2.cpp:218-291,296-328`: `m_node` (+0x194) is assigned only when `m_renderer->AddLight()` returns `>= 0` (lines 275-285), but `m_ready=1` is set unconditionally (line 290), including the type-0x0D path that never assigns `m_node`; `Execute` lines 323-324 read/write `m_node->m_scale` when `m_fadeFrames > 0`.
 - Reference `ref/rea/ida/FirePlace2/asm/10001610.asm` confirms the 0x0D path skips `+194`, the 0x0E failure branch `jl 0x10001868` still sets `m_ready=1` (`0x1000186d`), and `10001880.asm` (`0x100018b4..0x10001961`) loads `[esi+194h]` and dereferences `[edx+30h]` without a NULL test; `10001200.asm` does not initialize `+194`.
-- Effect: indeterminate pointer dereference/access violation when `Execute` runs after type 0x0D or failed `AddLight`. Preserved to match `ref/`.
+- Effect: indeterminate pointer dereference/access violation when `Execute` runs after type 0x0D or failed `AddLight`. Preserved to match `ref/`. The separate 0x0E `ProcessMessage` unchecked `GetLight` dereference is recorded in #408.
 - Reconstruction status: preserved verbatim to match `ref/`.
 
 ### 239. Repeated `FIREPLACE2::ProcessMessage(0x0E)` overwrites `m_secondNodeHandle` without releasing the old light (`FirePlace2`, `0x10001610`)
@@ -2870,28 +2866,32 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - `LoadResource` uses `SAIL_FILE_FACE::m_i0/m_i1/m_i2` (`unsigned short`) as `m_verts[]` indices without checking `< secRec.m_vertCount` and does not validate file-supplied counts before `new[]`/loops (asm `10002520.asm`: `and ecx,0FFFFh` then indexed `fstp [eax+ecx*8+18h]` with no compare). `ProcessMessage` takes `m_slotIndex = cursor.PeekWord(1)` and only checks `slotIndex < 16` at line 440; negative values pass and read `m_rig.m_rigDamage[slotIndex]` before the array at line 442, while `ReleaseCloth` (line 338), `BlockRandom` (line 396) and `Execute` (line 819) write `m_rig.m_rigDamage[m_slotIndex]` with no range check at all. `ReleaseCloth` line 338 also dereferences `m_cloth->m_mask` after `if (player)` without a null-`m_cloth` check. Reference asm `10001510.asm` (`0x10001861` stores slot; `0x100018C8` only `cmp eax,10h`) and `10002520.asm`. Preserved verbatim.
 - Reconstruction status: preserved verbatim to match `ref/`.
 
-### 252. `INTRODUCTION::Init` ignores NULL render/API2D services (`INTRODUCTION_NEW`, `0x10001120`)
+### 252. `INTRODUCTION::Init` ignores NULL render/API2D services (`INTRODUCTION_NEW`, `0x10001120`; `INTRODUCTION`, `0x10001110`)
 
 - Source `sd1_source/INTRODUCTION_NEW/a_intro.cpp:51-53,65-67`; `h_util.cpp:6-11,41-49`.
 - `m_renderApi = GetService(layer,2)` and `m_api2d = GetService(layer,1)` are stored without NULL tests (only `api`, `m_dispatch`, `m_sound` are checked), then `RegisterApi2D(m_api2d)` stores a possibly NULL global; `CreateManagedSurface` dereferences `g_api2dGlobal` and `m_renderApi->LoadTextureResource` is called at line 67. Reference asm `10001120.asm`: `0x1000116F..17C` (`GetService(2)` → `[ebx+33930h]`), `0x10001192..1A7` (`GetService(1)` → `[ebx+3392Ch]`), no test/jz; `0x1000123F mov ecx,[ebx+33930h]; mov eax,[ecx]`. Preserved verbatim.
+- `INTRODUCTION` counterpart (`0x10001110`): `sd1_source/INTRODUCTION/a_intro.cpp:50-54,66,77` stores `m_renderApi = GetService(layer,2)` and `m_api2d = GetService(layer,1)` without NULL tests, calls `RegisterApi2D(m_api2d)` with a possibly NULL global and dereferences `m_renderApi->LoadTextureResource`; `ref/rea/ida/INTRODUCTION/asm/10001110.asm` `0x1000115f`/`0x1000116c` show the same unchecked service calls.
 - Reconstruction status: preserved verbatim to match `ref/`.
 
-### 253. `INTRODUCTION::~INTRODUCTION` uses fields uninitialized after failed `Init` (`INTRODUCTION_NEW`, `0x100010A0`)
+### 253. `INTRODUCTION::~INTRODUCTION` uses fields uninitialized after failed `Init` (`INTRODUCTION_NEW`, `0x100010A0`; `INTRODUCTION`, `0x100010A0`)
 
 - Source `sd1_source/INTRODUCTION_NEW/a_intro.cpp:32-39,41-66`; `COMMON_H/introduction_types.h:62-86`.
 - `m_font` (+0x84), `m_api` (+0x33924), `m_textBuffer` (+0x33974) are not initialized by `CreateEntity`/empty constructor (`10001000.asm`: `operator new(34CCCh)` and subobject ctor, no zeroing of these fields). `Init` returns 0 at `!api`, `!m_dispatch` or `!m_sound` (`10001120.asm` early returns `0x10001139`, `0x10001159`, `0x100011EE`) before `m_textBuffer = 0` (`0x10001210`) and before creating `m_font`; the engine calls `_DeleteEntity` when `Init` fails (`ENGINE/g09_layer.cpp:620-637`), invoking the destructor: `delete m_font`, `m_api->GetSetTimeScale`, `free(m_textBuffer)` (asm `100010A0.asm` `0x100010AF`, `0x100010C9`, `0x100010DE`) operate on garbage/null. Preserved verbatim.
+- `INTRODUCTION` counterpart (`0x100010A0`): `sd1_source/INTRODUCTION/a_intro.cpp:32-38` has the same destructor/uninitialized-field shape; `ref/rea/ida/INTRODUCTION/asm/100010A0.asm` lines 10-23 (`mov edi,[esi+84h]` -> `delete m_font`; `mov ecx,[esi+33924h]` -> `call [eax+84h]`) and early `Init` returns before `m_font`/`m_textBuffer` (the OLD module has no `free(m_textBuffer)`, but the `delete m_font` and `m_api->GetSetTimeScale` uses are identical).
 - Reconstruction status: preserved verbatim to match `ref/`.
 
-### 254. `BlitSurface`/`BlitRect` return undefined EAX on rejected surface handles (`INTRODUCTION_NEW`, `0x100065C0`, `0x10006650`)
+### 254. `BlitSurface`/`BlitRect`/`BlitImage` return undefined EAX on rejected surface handles (`INTRODUCTION_NEW`, `0x100065C0`, `0x10006650`; `INTRODUCTION`, `0x100067E0`, `0x100068E0`, `0x10006870`)
 
 - Source `sd1_source/INTRODUCTION_NEW/h_util.cpp:97-123`.
 - Both are declared `int` and return `DrawSpriteBlend` only inside the `if (destSurface >= -2 && src... >= 0)` success branch. Reject handles jump to the shared epilogue without writing EAX: `100065C0.asm` `0x100065C9 cmp edi,0FFFFFFFEh; jl 10006648` / `0x100065CE test esi,esi; jl 10006648`; `10006650.asm` `0x10006657..64` / `jz loc_100066E3`; epilogue leaves stale EAX (C4715; `notes/INTRODUCTION_NEW.md:374-385`). Callers ignore the result. Related category: #32 (`IntroDrawText`). Preserved verbatim.
+- `INTRODUCTION` counterpart: `sd1_source/INTRODUCTION/h_util.cpp:97-124` (`BlitSurface`, `BlitRect`) and `:185-195` (`BlitImage`) have the same undefined-return reject paths; rows `0x100067E0`/`0x100068E0` and the old-module-only `BlitImage` row `0x10006870` show the same epilogue without EAX.
 - Reconstruction status: preserved verbatim to match `ref/`.
 
-### 255. `LOCALIZED_PATH` concatenates/expands INI strings into fixed 1024-byte buffers without bounds checks (`INTRODUCTION_NEW`, `0x10004FC0`, `0x10005140`, `0x100053B0`)
+### 255. `LOCALIZED_PATH` concatenates/expands INI strings into fixed 1024-byte buffers without bounds checks (`INTRODUCTION_NEW`, `0x10004FC0`, `0x10005140`, `0x100053B0`; `DIALOG_TERMINAL`, `0x100042F0`, `0x100043D0`, `0x10004580`, `0x100047F0`, `0x10004550`)
 
 - Source `sd1_source/INTRODUCTION_NEW/f_path.cpp:101-223`; class `path.h` (`m_key[0x400]`); addresses from `reports/reccmp/INTRODUCTION_NEW.json`: `ResolveIni 0x10004FC0`, `ResolveAt 0x10005140`, `GetString 0x100053B0`.
 - `destination/returned/expandedText/Destination/ReturnedString/KeyName[1024]` and `m_key[1024]` are filled by unbounded `strncat`/`strcat`/`strcpy` and by the `$` expansion loop, which copies the whole `m_language[0x100]` on each `$` without checking remaining capacity (`expandedText[outIndex++]`); long INI/localization values overflow stack/member buffers. `ResolveAt` passes `m_dir` (the `fonts.ini` path) to `GetPrivateProfileStringA` while `ResolveIni` uses `m_ini` (`interface.ini`) — different from #35 (`DIALOG_TERMINAL`), not a duplicate. Assembly: `10004FC0.asm`, `10005140.asm`, `100053B0.asm` (unbounded string copies and `$` loops). Preserved verbatim.
+- `DIALOG_TERMINAL` counterpart: `sd1_source/DIALOG_TERMINAL/b_path.cpp:66-83,85-126,140-219` has the same `LOCALIZED_PATH` class; the constructor `strcat`s into `m_dir[256]`, `strcpy`s `m_language` and `sprintf`s `m_ini[256]`, while `ResolveIni`/`ResolveAt`/`GetString` concatenate/copy into `destination[1024]` without bounds. Reference: `ref/rea/ida/DIALOG_TERMINAL/asm/100042F0.asm` (`rep movsd/movsb` + `sprintf` at `0x100043b5`), `100043D0.asm`/`10004580.asm` (`strncat` at `0x10004414`/`0x100045d2` + `rep movs`), `100047F0.asm` (`rep movs`), `10004550.asm` (`sprintf`).
 - Reconstruction status: preserved verbatim to match `ref/`.
 
 ### 256. `MAN::Init` reads `m_actions[0]` before `m_actions` is initialized (`MAN`, `0x100017A0`)
@@ -2980,26 +2980,26 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 
 ### 270. `DEMOLOGIC::ProcessMessage(LPBYTE)` copies unbounded payload into stack `loadName[0x40]` with no NULL `pData` guard (`DemoLogic`, `0x100013A0`)
 
-- Source `sd1_source/DemoLogic/DEMOLOGIC.cpp:113-125`.
-- `MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;` immediately dereferences `pData` (no null test); in `MSG_ENGINE_SET_DATA`, `memcpy(loadName, &payload.word.word1, payload.word.word0)` copies the message length into `char loadName[0x40]` without clamping/forced NUL, then calls `Load(loadName)` (which uses `strcpy/strcat/strrchr` on it). Reference asm `100013A0.asm`: `0x100013A3 mov eax,[arg_0]`, `0x100013AD mov ecx,[esi]` no test; `0x100013C9 mov ecx,[eax+10h]` (length), `0x100013D8/Df rep movsd/movsb` into stack `[esp+58h+var_40]`, `0x100013E8 call sub_10001400`. Preserved verbatim.
+- Source `sd1_source/DemoLogic/DEMOLOGIC.cpp:113-125` (`:115` head dereference, `:119` `char loadName[0x40]`, `:121-122` `memcpy`, `:123` `Load(loadName)`; `Load` uses `strcpy/strcat/strrchr` at `:136-139`).
+- `MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;` immediately dereferences `pData` (no null test); in `MSG_ENGINE_SET_DATA`, `memcpy(loadName, &((MESSAGE_CURSOR *)pData)->payload.word.secondWord, ((MESSAGE_CURSOR *)pData)->payload.word.firstWord)` copies the message length into `char loadName[0x40]` without clamping/forced NUL, then calls `Load(loadName)` (which uses `strcpy/strcat/strrchr` on it). Reference asm `100013A0.asm`: `0x100013A3 mov eax,[arg_0]`, `0x100013AD mov ecx,[esi]` no test; `0x100013C9 mov ecx,[eax+10h]` (length), `0x100013D8/Df rep movsd/movsb` into stack `[esp+58h+var_40]`, `0x100013E8 call sub_10001400`. Preserved verbatim.
 - Reconstruction status: preserved verbatim to match `ref/`.
 
 ### 271. `DEMOLOGIC::Load` dereferences `ship` outside `if (ship)` (`DemoLogic`, `0x10001400`)
 
-- Source `sd1_source/DemoLogic/DEMOLOGIC.cpp:326-334`.
-- `SHIP *ship = (SHIP *)m_api->GetEntity(m_shipIds[shipIndex]); if (ship) ship->Execute(50); memcpy(&ship->m_bits[1], &ship->m_state.m_pos.y, sizeof(dword));` — `memcpy` runs even when `GetEntity` returns null, dereferencing `[ship+0x180]`/`[ship+0x144]`. Reference asm `10001400.asm` in the 40-round loop: `0x10001C13 mov esi,eax`, `0x10001C15 test esi,esi`, `0x10001C17 jz 0x10001C22`; `0x10001C22 mov eax,[esi+180h]`, `0x10001C2E mov [esi+144h],eax` — the `jz` lands directly on the null-based access. Preserved verbatim.
+- Source `sd1_source/DemoLogic/DEMOLOGIC.cpp:331-334`.
+- `SHIP *ship = (SHIP *)m_api->GetEntity(m_shipIds[shipIndex]); if (ship) ship->Execute(50); memcpy(&ship->m_bits[1], &ship->m_state.m_pos.y, sizeof(dword));` - `memcpy` runs even when `GetEntity` returns null, dereferencing `[ship+0x180]`/`[ship+0x144]`. Reference asm `10001400.asm` in the 40-round loop: `0x10001C13 mov esi,eax`, `0x10001C15 test esi,esi`, `0x10001C17 jz 0x10001C22`; `0x10001C22 mov eax,[esi+180h]`, `0x10001C2E mov [esi+144h],eax` - the `jz` lands directly on the null-based access. Preserved verbatim.
 - Reconstruction status: preserved verbatim to match `ref/`.
 
 ### 272. `DEMOLOGIC::Load` trusts `.dem` record count/capacities/short reads and overflows `PLAYER::m_model[0x20]` (`DemoLogic`, `0x10001400`)
 
-- Source `sd1_source/DemoLogic/DEMOLOGIC.cpp:149-320`; `DEMOLOGIC.h:22-30,58-64`; `COMMON_H/player_types.h:48,76-80`.
-- `recordCount` is read from `Resource\Desc\*.dem` (line 221) and used as loop bound with no upper limit; `m_shipIds[32]`, `m_ships[32]`, `m_islandIds[16]`, `m_modelIds[32]` are indexed with counters without `< capacity` checks (lines 236,251,269,291), overwriting adjacent `DEMOLOGIC` fields. `file.read((char *)&record, sizeof(record))` (line 229) ignores short reads, leaving `record` members uninitialized; `strcpy(shipLogic->m_ship.m_model, record.name)` (line 252) copies up to 64 bytes of `record.name` into `m_model[0x20]` (32 bytes), overflowing `m_shipName`/`m_hullMax`... of the heap `PLAYER`; `strlen(record.name)` (line 273) and other string uses can read past the record without NUL. Reference asm `10001400.asm`: record loop `0x1000179D..A7`; `m_shipIds`/`m_ships` indexing without capacity compares; `0x100018A6..8DF` `repne scasb` + `rep movsd/movsb` from `record.name` into `logic+4F8h`. (The unchecked `GetEntity("touch")` in Load/Execute is recorded under DemoLogic-BUG-04.) Preserved verbatim.
+- Source `sd1_source/DemoLogic/DEMOLOGIC.cpp:150-321` (`recordCount` read at `:221-222`, loop `:224-321`, short-read `file.read` at `:230`, capacity indexing at `:237,252,270,292`, `strcpy` at `:253`, `strlen` at `:271`); `DEMOLOGIC.h:29-37,66-71`; `COMMON_H/player_types.h:72,104` (`PLAYER_PROFILE::m_model` / `PLAYER_SHIP::m_model`, both 32 bytes via `PLAYER_SHIP_MODEL_CAPACITY 32` at `:26`).
+- `recordCount` is read from `Resource\Desc\*.dem` (lines 221-222) and used as loop bound with no upper limit; `m_shipIds[32]`, `m_ships[32]`, `m_islandIds[16]`, `m_modelIds[32]` are indexed with counters without `< capacity` checks (lines 237,252,270,292), overwriting adjacent `DEMOLOGIC` fields. `file.read((char *)&record, sizeof(record))` (line 230) ignores short reads, leaving `record` members uninitialized; `strcpy(shipLogic->m_ship.m_model, record.name)` (line 253) copies up to 64 bytes of `record.name` into `m_model[0x20]` (32 bytes), overflowing `m_shipName`/`m_hullMax`... of the heap `PLAYER`; `strlen(record.name)` (line 271) and other string uses can read past the record without NUL. Reference asm `10001400.asm`: record loop `0x1000179D..A7`; `m_shipIds`/`m_ships` indexing without capacity compares; `0x100018A6..8DF` `repne scasb` + `rep movsd/movsb` from `record.name` into `logic+4F8h`. (The unchecked `GetEntity("touch")` in Load/Execute is recorded under #273.) Preserved verbatim.
 - Reconstruction status: preserved verbatim to match `ref/`.
 
 ### 273. `DEMOLOGIC::Init` and entity lookups dereference unchecked `api`/service/`touch` (`DemoLogic`, `0x100010B0`, `0x10001E00`, `0x10001400`)
 
-- Source `sd1_source/DemoLogic/DEMOLOGIC.cpp:25-50,180,403`; destructor at `0x10001240`.
-- `Init` sets `m_api = (VAPI *)api` then immediately `m_renderService = m_api->GetService(...)` and `m_renderService->SetGamma(0.05f)` with no null checks (`100010B0.asm`: `0x100010C7 mov edi,[ecx]` without test; `0x100010DC mov edx,[eax]` after `GetService`; `0x100010EB call [edx+3Ch]`). `Load` line 180 and `Execute` line 403 do `((GAME_ENTITY *)GetEntity(FindEntityByName("touch", 0)))->m_active = 0/1` without checking (`10001E00.asm`: `0x10001E44 call GetEntity`, `0x10001E4A mov [eax+18h],1`; `10001400.asm` similar at Load). Destructor uses `m_api` unconditionally (`10001240.asm`). Preserved verbatim.
+- Source `sd1_source/DemoLogic/DEMOLOGIC.cpp:46-50,181,404`; destructor at `0x10001240`.
+- `Init` sets `m_api = (VAPI *)api` then immediately `m_renderService = m_api->GetService(...)` and `m_renderService->SetGamma(0.05f)` with no null checks (`100010B0.asm`: `0x100010C7 mov edi,[ecx]` without test; `0x100010DC mov edx,[eax]` after `GetService`; `0x100010EB call [edx+3Ch]`). `Load` line 181 and `Execute` line 404 do `((GAME_ENTITY *)GetEntity(FindEntityByName("touch", 0)))->m_active = 0/1` without checking (`10001E00.asm`: `0x10001E44 call GetEntity`, `0x10001E4A mov [eax+18h],1`; `10001400.asm` similar at Load). Destructor uses `m_api` unconditionally (`10001240.asm`). Preserved verbatim.
 - Reconstruction status: preserved verbatim to match `ref/`.
 
 ### 274. `FALL::Execute` unbounded chain copy into `ids[256]`, uninitialized `ids[1]`, unchecked `BuildChainList`/`GetEntity` (`FALL`, `0x10001210`)
@@ -3102,7 +3102,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 
 ### 289. `CORE_DIALOG::Parse` writes past `m_links[256]` for records with more than 256 active links (`CORE`, `0x1000cf20`)
 
-- Source: `sd1_source/CORE/e_dialog.cpp:161-168` writes `m_links[m_linkCount]` and increments without a capacity check; `CORE/CORE.h:144` declares `m_links[256]`.
+- Source: `sd1_source/CORE/e_dialog.cpp:161-168` writes `m_links[m_linkCount]` and increments without a capacity check; `sd1_source/CORE/CORE.h:184` declares `m_links[CORE_DIALOG_LINK_CAPACITY]` (capacity 256, defined at `CORE/CORE.h:57`).
 - Reference `ref/rea/ida/CORE/asm/1000CF20.asm` `0x1000cffa..0x1000d045` indexes with `m_linkCount` (`[edi+1A0h]`, `shl ecx,4`), stores at `+1ACh`, and `inc [edi+1A0h]` with no `cmp ... 100h`.
 - Effect: object corruption/crash on a dialog record with >256 active links; stock 554 `.d` files have max 5 active links per record, so this is latent on modified data. Preserved to match `ref/`.
 - Reconstruction status: preserved verbatim to match `ref/`.
@@ -3268,7 +3268,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Effect: on stock `New Ship` the tail fields of `m_ship` and all of `m_shipSkills` remain zero (LoadShip first calls SaveShip→UpdateFromControls, which memsets the three structs); the loader/format mismatch silently drops data when a longer prefix is present. Preserved to match `ref/`.
 - Reconstruction status: preserved verbatim to match `ref/`.
 
-### 313. `WORLD_DATA::Load*` loops fill fixed arrays without capacity checks (`TOOLS_SHIPEDITOR`, `TARGET`, `FANTOMS`, multiple anchors)
+### 313. `WORLD_DATA::Load*` loops fill fixed arrays without capacity checks (`TOOLS_SHIPEDITOR`, `TARGET`, `FANTOMS`, `ABORDAGE_LOADER`, multiple anchors)
 
 - `TOOLS_SHIPEDITOR` (`sd1_source/TOOLS_SHIPEDITOR/c_world.cpp:43+,94-118,126-143,153-174,190-209,225-240,256-278`):
   - Source: `sd1_source/TOOLS_SHIPEDITOR/c_world.cpp:43+,94-118,126-143,153-174,190-209,225-240,256-278` advance `m_*Count` and index `m_ships/m_cannons/m_nations/m_officers/m_items/m_skills/m_islands` with no upper bound.
@@ -3282,6 +3282,14 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   - Source: `sd1_source/FANTOMS/d_data.cpp:21-205`, `e_data2.cpp:20-121`, `a_fantoms.cpp:99-114`; capacities in `world_data.h`/`FANTOMS.h:20-27,103-104`.
   - Reference: `ref/rea/ida/FANTOMS/asm/10003940.asm` (`0x10003979..0x100039a1`), `100040A0.asm` (`0x100040c6..0x100040f5`), `10004400.asm` (`0x10004420..0x10004448`), `10004900.asm` (`0x10004942..0x10004951`), `10004A70.asm` (`0x10004aa3..0x10004ab2`), `10004CB0.asm` (`0x10004ce3..0x10004cf2`), `LoadGoods` `100013E0.asm` (`0x1000143d..0x100014a5`) loop over `FindField` without capacity checks.
   - Effect: overflow with longer IDF files; shipped data fits within limits.
+- `ABORDAGE_LOADER` (`0x10002590`, `0x10002940`, `0x10002AE0`, `0x10002BC0`, `0x10002DE0`, `0x10002EB0`, `0x10002FC0`; `sd1_source/ABORDAGE_LOADER/c_world.cpp:57,110,142,167-173,208,243,274`):
+  - Source: `sd1_source/ABORDAGE_LOADER/c_world.cpp:57` (`LoadShips`), `:110` (`LoadCannons`), `:142` (`LoadNations`), `:167-173` (`LoadOfficers`; `memset` at `:169` before `FindField` at `:171`), `:208` (`LoadItems`), `:243` (`LoadSkills`), `:274` (`LoadIslands`); fixed capacities in `sd1_source/COMMON_H/world_data.h:7-13` are ships[64], cannons[32], nations[5], islands[48], officers[16], items[128], skills[32].
+  - Reference: `ref/rea/ida/ABORDAGE_LOADER/asm/10002590.asm` (`LoadShips`), `10002940.asm` (`LoadCannons`), `10002AE0.asm` (`LoadNations`), `10002BC0.asm` (`LoadOfficers`: `0x10002c06 rep stosd` zeroes the record before `FindField`), `10002DE0.asm` (`LoadItems`: `0x10002df7 rep stosd`), `10002EB0.asm` (`LoadSkills`), `10002FC0.asm` (`LoadIslands`); loops are bounded only by `m_recordCount`/`FindField`, with no compare against `0x40/0x20/5/0x30/0x10/0x80/0x20`.
+  - Effect: oversized/modified IDF files overwrite adjacent `ABORDAGE_LOADER_WORLD_DATA` fields; in `LoadOfficers` the `memset` before `FindField` clears memory past `m_officers[15]` (counter/`m_items`) even on exactly 16 records.
+- `MAP` (`0x1000BBD0`, `0x1000C330`, `0x1000C690`, `0x1000C810`, `0x1000CB90`, `0x1000CD00`, `0x1000CF40`; `sd1_source/MAP/8b_worlddata.cpp:33-245`): seven `WORLD_DATA::Load*` loops increment counters and index the fixed arrays without capacity checks; `CMainMap::LoadIslands`/`LoadAnchors` (`sd1_source/MAP/10_cmainmap1.cpp:365-435,449-466`) likewise omit the 64/10 caps. Reference rows match 100%; full entry #418.
+- `RANSACK` (`0x10004D30`, `0x10005490`, `0x100057F0`, `0x10005970`, `0x10005CF0`, `0x10005EC0`, `0x10006100`; `sd1_source/RANSACK/b_data.cpp:44-253`): all seven loaders lack capacity compares and `LoadOfficers` `memset`s before `FindField`; `ref/rea/ida/RANSACK/asm/10004D30.asm` `0x10004d69..0x10004da1` computes `&m_ships[count]` with no compare against 64. Full entry #422.
+- `CANNON` (`0x10007180`, `0x100078E0`, `0x10007C40`, `0x10007DC0`, `0x10008140`, `0x10008310`, `0x10008550`, `0x10008880`; `sd1_source/CANNON/b_world.cpp:43-250`): seven `WORLD_DATA::Load*` fill fixed arrays without capacity checks (`sd1_source/COMMON_H/world_data.h:7-13`); all rows match 100%, and CANNON was not listed in #313 before.
+- `SKIP_TIME` (`0x10001640`, `0x10001DA0`, `0x10002100`, `0x10002280`, `0x10002600`, `0x100027D0`, `0x10002A10`; `sd1_source/SKIP_TIME/c_world.cpp:55-305`; `sd1_source/SKIP_TIME/SKIP_TIME.h:52-101`): `WORLD_DATA::Load*` loops have no capacity compares (e.g. `10001640.asm` loop without `cmp 64`, `10001DA0.asm` `0x10001ed9`/`0x1000207e`, `10002280.asm` `0x100022c9`, `100027D0.asm` `0x1000288e`, `10002A10.asm` `0x10002b3b`), and `LoadOfficers` `memset`s before `FindField`; see #345 and #370 for the loader field/record-clearing defects.
 - Reconstruction status: preserved verbatim to match `ref/` (all listed modules).
 
 ### 314. `TACTICLOGIC::m_overlayService` is read uninitialized in `StartBattle` (`tacticlogic`, `0x10002880`)
@@ -3523,6 +3531,10 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   - Source: `sd1_source/FANTOMS/e_data2.cpp:87-120` (105); `game_data.h:89-95`.
   - Reference: `ref/rea/ida/FANTOMS/asm/10004CB0.asm` `0x10004d9b map_cell`; `0x10004dd4..0x10004de0` `sscanf("%d")` into one int; `type` uses `%d,%d,%d`; array not zeroed; stock `islands_x.idf` `map_cell` has three components.
   - Effect: two values are dropped; `unk_114/unk_118` stay uninitialized (currently unused).
+- `SKIP_TIME` loaders (`0x10001640`, `0x10001DA0`, `0x10002100`, `0x10002280`, `0x10002600`, `0x100027D0`, `0x10002A10`; `sd1_source/SKIP_TIME/c_world.cpp:55-305`; `sd1_source/SKIP_TIME/SKIP_TIME.h:52-101`):
+  - Source: `sd1_source/SKIP_TIME/c_world.cpp:55-305`; the `WORLD_DATA` constructor does not zero the arrays; `LoadCannons` parses `firerange` with `%d` into an `int` and requests five `%d` parameters for four values, leaving some fields unset; `LoadOfficers` clears each record before `FindField`.
+  - Reference: `ref/rea/ida/SKIP_TIME/asm/10001DA0.asm` `0x10001ed9`/`0x1000207e`; `10002280.asm` `0x100022c9`; `100027D0.asm` `0x1000288e`; `10002A10.asm` `0x10002b3b`; same unchecked parsing/no zeroing as the other anchors.
+  - Effect: uninitialized loader fields and truncated fractional `firerange`; full entries #495/#497.
 - Reconstruction status: preserved verbatim to match `ref/` (all listed modules).
 
 ### 346. `FindPath3`/`FindPath2` append to `m_path[2048]` without bounds (`NAVIGATOR`, `0x1000C3B0`/`0x1000C180`)
@@ -3693,11 +3705,11 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Effect: the stock name `"Mary the greates Lassy of West-end"` (34 chars) in `names_america.txt`/`names_pirate.txt:344` becomes 35 bytes with NUL and overwrites 3 bytes of `m_model`; an HMS prefix in `shipName[64]` can also overflow the stack.
 - Reconstruction status: preserved verbatim to match `ref/`.
 
-### 370. `CheckOfficers` zeroes one extra record past terminating lookup (`FANTOMS`, `0x10004580`)
+### 370. `CheckOfficers` zeroes one extra record past terminating lookup (`FANTOMS`, `0x10004580`; same in `SKIP_TIME`, `0x10002280`)
 
-- Source: `sd1_source/FANTOMS/d_data.cpp:181-188`; `world_data.h:51-53`.
-- Reference: `ref/rea/ida/FANTOMS/asm/10004580.asm` `0x100045a2..0x100045cd` runs `mov ecx,46h; rep stosd` (0x118 bytes) into `m_officers[count]` before `FindField` (`0x100045cf..0x100045dd`, test at `0x100045e5`).
-- Effect: always zeroes one extra element; with 16 rows it overwrites `m_officerCount` and the start of `m_items`.
+- Source: `sd1_source/FANTOMS/d_data.cpp:181-188`; `world_data.h:51-53`; `sd1_source/SKIP_TIME/c_world.cpp:168-201` (`WORLD_DATA::LoadOfficers`).
+- Reference: `ref/rea/ida/FANTOMS/asm/10004580.asm` `0x100045a2..0x100045cd` runs `mov ecx,46h; rep stosd` (0x118 bytes) into `m_officers[count]` before `FindField` (`0x100045cf..0x100045dd`, test at `0x100045e5`). `SKIP_TIME` `ref/rea/ida/SKIP_TIME/asm/10002280.asm` (`LoadOfficers`) clears the record before `FindField` in the same way (`0x100022c9`).
+- Effect: always zeroes one extra element; with 16 rows it overwrites `m_officerCount` and the start of `m_items`; same record-clearing-before-lookup behaviour in SKIP_TIME.
 - Reconstruction status: preserved verbatim to match `ref/`.
 
 ### 371. event ship index and nation are not range-checked (`FANTOMS`, `0x10001530`)
@@ -3714,11 +3726,11 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Effect: all ships write `m_ships[0]`; slots 1..15 are never used and pointers are lost.
 - Reconstruction status: preserved verbatim to match `ref/`.
 
-### 373. `IDF::Open` leaks handle/index and `Close` calls `CloseHandle(-1)` (`FANTOMS`, `0x100030E0`/`0x100031B0`)
+### 373. `IDF::Open` leaks handle/index and `Close` calls `CloseHandle(-1)` (`FANTOMS`, `0x100030E0`/`0x100031B0`; `LoadIndex`/`LoadRecord`, `0x10003210`/`0x100032E0`)
 
-- Source: `sd1_source/FANTOMS/b_idf.cpp:30-68`.
-- Reference: `ref/rea/ida/FANTOMS/asm/100030E0.asm` `0x100030fb CreateFileA`; `0x10003138..0x10003140` ReadFile failure returns 0 without `CloseHandle`; `0x10003150..0x10003156` LoadIndex failure returns 0 without Close/free; `100031B0.asm` `cmp eax,0; jz` on `m_hFile == -1` is true and calls `CloseHandle(-1)`.
-- Effect: handle/partial allocation leaks and wrong `CloseHandle(-1)`.
+- Source: `sd1_source/FANTOMS/b_idf.cpp:30-68`; `LoadIndex`/`LoadRecord` at `:70-95,97-141`.
+- Reference: `ref/rea/ida/FANTOMS/asm/100030E0.asm` `0x100030fb CreateFileA`; `0x10003138..0x10003140` ReadFile failure returns 0 without `CloseHandle`; `0x10003150..0x10003156` LoadIndex failure returns 0 without Close/free; `100031B0.asm` `cmp eax,0; jz` on `m_hFile == -1` is true and calls `CloseHandle(-1)`. `LoadIndex` (`10003210.asm` `0x10003250..0x1000326e`/`0x100032a1`) ignores `LoadRecord` failures and does not free `m_offsets` when the `m_keys` allocation fails; `LoadRecord` (`100032E0.asm` `0x100032ff..0x10003304` signed compare) accepts negative indices, and the cache-hit path `0x10003383..0x100033c7` returns before writing `m_currentRecord`, which the disk path stores at `0x1000340e`.
+- Effect: handle/partial allocation leaks and wrong `CloseHandle(-1)`; ignored `LoadRecord` failures, negative-index reads and stale `m_currentRecord` on cache hits.
 - Reconstruction status: preserved verbatim to match `ref/`.
 
 ### 374. `LoadShipNames` off-by-one count cap and unchecked `fgets` (`FANTOMS`, `0x10001170`)
@@ -3765,7 +3777,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 
 ### 380. unbounded `strcpy` from payload into 3×256 line buffer (`MESSAGE_TERMINAL`, `0x10001A90`)
 
-- Source: `sd1_source/MESSAGE_TERMINAL/MESSAGE_TERMINAL.cpp:363-376`; `m_textLines[3][0x100]` in `MESSAGE_TERMINAL.h:58` (object offsets `+0x498`, `+0x598`, `+0x698`; `m_lineCount` at `+0x798`).
+- Source: `sd1_source/MESSAGE_TERMINAL/MESSAGE_TERMINAL.cpp:369-377` (`strcpy` at `:369,:375,:377`); `m_textLines[3][0x100]` in `MESSAGE_TERMINAL.h:61` (object offsets `+0x498`, `+0x598`, `+0x698`; `m_lineCount` at `+0x798`).
 - Reference: `ref/rea/ida/MESSAGE_TERMINAL/asm/10001A90.asm` `0x10001ae2` text=p+0x14; `0x10001af3..0x10001b18` unbounded inlined `strcpy` into `+0x498+count*0x100`; `0x10001b22..0x10001b83` shifts lines 1->0/2->1 and copies text into `+0x698`; no clamp.
 - Effect: a line of >= 0x100 bytes overwrites adjacent lines/fields; copying into line 2 (`+0x698`) exits the 0x7AC-byte object at length >= 0x114 (line 0 at >= 0x314).
 - Reconstruction status: preserved verbatim to match `ref/`.
@@ -3784,10 +3796,10 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Effect: with `m_count == 31` insertion is rejected, using 31 of 32 rows; logic off-by-one without corruption.
 - Reconstruction status: preserved verbatim to match `ref/`.
 
-### 383. `Init` loads three textures overwriting `m_texture` (`WS_VRADIO`, `0x100010F0`)
+### 383. `Init` loads three textures overwriting `m_texture` (`WS_VRADIO`, `0x100010F0`; same in `WS_VCHECK`, `0x100010F0`)
 
-- Source: `sd1_source/WS_VRADIO/WS_VRADIO.cpp:68-70`.
-- Reference: `ref/rea/ida/WS_VRADIO/asm/100010F0.asm` `0x10001297` pushes `"cloud843.tf"` -> `LoadTextureResource`; `0x100012c9` `"sle\\medium_fon.tf"`; `0x100012e5` `"sline.tf"`; all results are stored into `[esi+1588h]`.
+- Source: `sd1_source/WS_VRADIO/WS_VRADIO.cpp:68-70`; `sd1_source/WS_VCHECK/WS_VCHECK.cpp:68-70`.
+- Reference: `ref/rea/ida/WS_VRADIO/asm/100010F0.asm` `0x10001297` pushes `"cloud843.tf"` -> `LoadTextureResource`; `0x100012c9` `"sle\\medium_fon.tf"`; `0x100012e5` `"sline.tf"`; all results are stored into `[esi+1588h]`. `ref/rea/ida/WS_VCHECK/asm/100010F0.asm` `0x100012c0`/`0x100012ce`, `0x100012d6`/`0x100012df`, `0x100012ec`/`0x100012f2` show `"cloud843.tf"` -> `"medium_fon.tf"` -> `"sline.tf"` all overwriting the same `m_texture` field.
 - Effect: the first two results are overwritten by `sline.tf`; likely copy-paste/extra loads (possible cache-slot use), no functional failure proven. Low/question.
 - Reconstruction status: preserved verbatim to match `ref/`.
 
@@ -3832,3 +3844,905 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Reference: `ref/rea/ida/INTRODUCTION/asm/10005000.asm` `0x1000523b..0x10005262` computes the length of `Destination` and performs unconditional `mov edi,[esp+1014h+Source]; shr ecx,2; rep movsd; and ecx,3; rep movsb` with no `test`/`je` between `0x1000520f` and `0x1000523b`; `strcpy` into `Source` is unconditional.
 - Effect: when `source == 0` the original writes the resolved string to address 0 (`rep movsd`/`rep movsb` fault), crashing instead of silently skipping the copy.
 - Reconstruction status: preserved verbatim to match `ref/` (the reconstruction's extra `if (source)` guard was removed).
+
+### 390. `IDF` leaks handles/index and skips `m_currentRecord` update (`CORE`, `0x1000D8B0` / `0x1000D840` / `0x1000D9E0` / `0x1000DAB0`)
+
+- Source: `sd1_source/CORE/c_idf.cpp:167-202` (`IDF::~IDF`, `IDF::Open`), `:204-217` (`IDF::Close`), `:219-245` (`IDF::LoadIndex`), `:247-293` (`IDF::LoadRecord`); `m_filename[MAX_PATH]` is declared in `sd1_source/COMMON_H/idf_reader.h:49`.
+- `IDF::Open` stores the `CreateFileA` result in `m_hFile` and returns 0 on `INVALID_HANDLE_VALUE` (`:184-186`) without clearing it, so the `if (m_hFile)` checks in `~IDF` (`:169-170`) and `Close` (`:206-207`) call `CloseHandle(-1)`. A header `ReadFile` failure (`:191-192`) falls into `fail:` (`:200-201`) and returns 0 without closing the open handle; a `LoadIndex` failure (`:193-194`) also returns 0 without closing it. The success path copies `fileName` into `m_filename` with unbounded `strcpy` (`:195`).
+- `IDF::LoadIndex` frees `m_offsets` and `m_keys` without clearing those pointers (`:221-224`); if the `m_offsets` allocation fails it returns 0 leaving the freed pointers stale (`:225-227`), and if the `m_keys` allocation fails it returns 0 leaving `m_offsets` allocated (`:228-230`).
+- `IDF::LoadRecord` returns 1 from the cache-hit branch (`:256-268`) without updating `m_currentRecord`; the disk path writes it at `:280`.
+- Reference: `ref/rea/ida/CORE/asm/1000D8B0.asm` `0x1000d8cb CreateFileA; 0x1000d8d1 cmp eax,0FFFFFFFFh; 0x1000d8d4 mov [ebx+221A0h],eax; 0x1000d8dc..0x1000d8e0` returns 0; ReadFile failure `0x1000d90e test eax,eax` + `0x1000d912..0x1000d916` returns 0 with no `CloseHandle`; LoadIndex failure `0x1000d920 test eax,eax` + `0x1000d924..0x1000d926` returns 0 with no `CloseHandle`; `0x1000d92e..0x1000d950` `repne scasb` + `rep movsd`/`rep movsb` copies the filename into `[ebx+221ACh]` without a length check. `1000D840.asm` `0x1000d846 mov eax,[esi+221A0h]; 0x1000d852 cmp eax,edi; 0x1000d854 jz` only skips zero, so `0x1000d856..0x1000d857` calls `CloseHandle` on the `-1` left by a failed open. `1000D9E0.asm` `0x1000d9e3..0x1000da09` frees both pointers without clearing them; `0x1000da10..0x1000da23` returns 0 when the first `malloc` fails and `0x1000da2b..0x1000da3e` returns 0 when the second fails, leaving `[esi+222B0h]` allocated. `1000DAB0.asm` cache-hit branch `0x1000db53..0x1000db97` copies the cached fields and returns without writing `[ebx+221A4h]` (`m_currentRecord`), while the disk path stores it at `0x1000dbde`.
+- Effect: handles are leaked on failed header read/`LoadIndex` and on open error `CloseHandle(-1)` is attempted; a failed `m_keys` allocation leaks `m_offsets`, a failed `m_offsets` allocation leaves dangling pointers that are freed again by `~IDF`/`Close`; a cache-hit `LoadRecord` leaves `m_currentRecord` pointing at the previously loaded record; a filename longer than `MAX_PATH` overflows `m_filename`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 391. `LCORE::SaveDialogFiles` leaks find handles and `LCORE::WriteChunk` leaks a handle/ignores `ReadFile` (`CORE`, `0x1000BE30` / `0x1000AEB0`)
+
+- Source: `sd1_source/CORE/i_save.cpp:223-251` (`LCORE::SaveDialogFiles`), `:13-39` (`LCORE::WriteChunk`, specifically `:21-23`, `:31`).
+- `SaveDialogFiles` opens the `RESOURCE\DIALOGS\*.d` search twice with `FindFirstFileA` (`:228`, `:240`) and never calls `FindClose` for either handle, including the early return when the second `FindFirstFileA` fails (`:241-242`).
+- `WriteChunk` checks `GetFileSize` and returns 0 on `INVALID_FILE_SIZE` (`:21-23`) without closing `fileHandle`; it then calls `ReadFile(fileHandle, chunkData, fileSize, &read, 0)` (`:31`) without testing the result or byte count and writes the buffer into the save file (`:35-36`).
+- Reference: `ref/rea/ida/CORE/asm/1000BE30.asm` has `FindFirstFileA` at `0x1000be6b` and `0x1000bf04`, `FindNextFileA` at `0x1000beb4`, `0x1000bec9`, `0x1000bf45`, `0x1000bf74`, and no `FindClose` anywhere before the returns at `0x1000be9c`, `0x1000bf19`, `0x1000bf89`. `1000AEB0.asm` `0x1000af07 GetFileSize; 0x1000af0d cmp eax,0FFFFFFFFh; 0x1000af16..0x1000af1f` returns 0 without `CloseHandle`, while the malloc-failure branch does call it at `0x1000af31..0x1000af32`; `0x1000af52 ReadFile` is followed directly by `0x1000af59 CloseHandle` with the result and count unused, and the following `WriteFile` calls (`0x1000af78`, `0x1000af88`, `0x1000af99`, `0x1000afa9`) write the unvalidated buffer.
+- Effect: every successful save leaks two search handles; a failed `GetFileSize` leaks the source file handle; a failed or short `ReadFile` copies uninitialized heap memory into the save chunk.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 392. `PLAYER::LoadRecord` reads uninitialized `rankXp` when `m_rankNum <= -1` (`CORE`, `0x1000E6A0`)
+
+- Source: `sd1_source/CORE/d_player.cpp:283-297` (`PLAYER::LoadRecord`): `int rankXp;` is written only inside `for (int i = 0; i < m_profile.m_rankNum + 1; ++i)`, and `m_nextRank = rankXp;` (`:297`) reads it after the loop. For `m_profile.m_rankNum <= -1` the loop body never executes.
+- Reference: `ref/rea/ida/CORE/asm/1000E6A0.asm` `0x1000e71c mov dword ptr [esp+10h+arg_0],0BB8h; 0x1000e7a4 mov ebp,[esp+10h+arg_0]; 0x1000e7c3 lea edi,[eax+1]; 0x1000e7c8 test edi,edi; 0x1000e7ca jle short 0x1000e7fa`; the skipped path `0x1000e7fa..0x1000e7fb` stores `ebp` (3000) into `[ebx+84h]` (`m_nextRank`), while the loop path overwrites `ebp` at `0x1000e7d0`/`0x1000e7d9`/`0x1000e7f3`.
+- Effect: undefined behaviour (uninitialized local read); in the shipped binary VC6 happens to preload `ebp` from the initialized `nextRank` slot (3000), so a skipped loop deterministically sets `m_nextRank = 3000`. Same class of defect as entries #23 and #191.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 393. `LCORE::SetStatusMessage` falls through to `strcpy` after clearing pending text (`CORE`, `0x10004270`)
+
+- Source: `sd1_source/CORE/f_lcore.cpp:228-252` (`LCORE::SetStatusMessage`), specifically `:234-251`: inside `if (flags & 1)`, the empty/NULL `text` branch clears `m_pendingMessage[0]`, `m_pendingMessageFlags` and `m_pendingMessageTimer` but has no `return`/`else`; execution continues to `strcpy(m_pendingMessage, text)` (`:242`) and then sets `m_pendingMessageFlags = flags`, `m_pendingMessageTimer = time`, clears bit 3 of `m_messageFlags` when nonzero and calls `m_audio->ControlMusic(-1)` (`:243-251`).
+- Reference: `ref/rea/ida/CORE/asm/10004270.asm` `0x100042be mov edx,[esp+114h+arg_4]; 0x100042c5 test dl,1; 0x100042c8 jz 0x1000435E`; the NULL/empty test `0x100042d0 cmp esi,ebx; 0x100042d2 jz 0x100042E2` (and the strlen scan at `0x100042d4..0x100042e0`) reaches the clear stores at `0x100042e2..0x100042ee` (`[ebp+850h]`, `[ebp+954h]`, `[ebp+95Ch]`), then falls through unconditionally to `0x100042f4 lea eax,[ebp+850h]; 0x100042fa mov edi,esi; 0x10004305 repne scasb; 0x10004316 rep movsd; 0x1000431d rep movsb` (a `strcpy` from `esi`, which is NULL when `text == 0`), followed by `0x1000431f..0x1000434e` writing `[ebp+954h] = edx`, `[ebp+95Ch] = ecx`, clearing bit 3 (`and al,0F7h`) of `[ebp+950h]` when nonzero, and calling `[edx+18h]` with `-1`.
+- Effect: `text == NULL` with `flags & 1` runs `repne scasb` over NULL and crashes; an empty string with `flags & 1` clears the pending message and immediately re-sets nonzero flags/timer and calls `ControlMusic(-1)`, defeating the clear. The likely intended control flow was an early return or `else`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 394. `CORE_CompressFile` reads past the input buffer and `CORE_DecompressFile` lacks output/size bounds (`CORE`, `0x1000C000` / `0x1000C210`)
+
+- Source: `sd1_source/CORE/i_save.cpp:77-149` (`LCORE::CORE_CompressFile`, loops at `:113-129`) and `:151-221` (`LCORE::CORE_DecompressFile`, lines `:174-211`); `CORE_DECOMPRESS_GUARD_BYTES = 16` at `:8-11`.
+- `CORE_CompressFile` evaluates `cursor[k] != cursor[k + 1]` and `*cursor == cursor[j + 1]` for `k`/`j < 126` (`:118`, `:125`) without checking that `pos + k + 1`/`pos + j + 1` is still inside the `size`-byte input allocation; near the end of input it reads up to 126 bytes past the `malloc(size)` buffer.
+- `CORE_DecompressFile` takes `outSize` from the first four compressed bytes without validation (`:174-175`) and allocates `outSize + 16` (`:176`), which can wrap in 32-bit arithmetic. Its decode loop (`:186-203`) writes to `out + outPos` and advances `outPos` without comparing against `outSize` or the allocation size (the 16-byte guard does not bound it), and the literal branch `memcpy(out + outPos, compressedData + pos, length)` (`:199`) does not check `pos + length <= size`. `WriteFile(dst, out, outSize, ...)` (`:211`) then writes `outSize` bytes, including uninitialized heap bytes if actual decoded output is shorter and overflowing the allocation if it is longer.
+- Reference: `ref/rea/ida/CORE/asm/1000C000.asm` `0x1000c125 mov dl,[edi+eax]; 0x1000c128 cmp dl,[edi+eax+1]` with the loop limited only by `0x1000c131 cmp eax,7Eh; 0x1000c138 jl 0x1000C125`, and `0x1000c141 mov dl,[edi]; 0x1000c143 cmp dl,[edi+eax+1]` limited only by `0x1000c150 cmp eax,7Eh`, with no comparison against the remaining input length. `1000C210.asm` `0x1000c2c9 mov eax,[edi]; 0x1000c2cf add eax,10h; 0x1000c2d3 call _malloc` has no overflow check; the decode loop `0x1000c30d..0x1000c397` advances the output cursor `edx` and writes via `rep stosd` (`0x1000c344`), `rep movsd` (`0x1000c380`) and `rep movsb` (`0x1000c38d`) without comparing against `outSize` or the allocation size; literal reads at `0x1000c30d..0x1000c38b` also advance `ebp` by the literal length without a remaining-size check; `0x1000c3ea WriteFile` passes the saved `outSize` (`0x1000c2cb`) as the write length.
+- Effect: malformed or boundary-length compressed data causes out-of-bounds heap reads during compression and heap overflow/over-read/uninitialized-data disclosure during decompression; a crafted `outSize` near `0xFFFFFFFF` overflows the allocation size.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 395. `ABORDAGE_LOADER` destructor deletes an uninitialized `m_world.path` after an early `Init` failure (`ABORDAGE_LOADER`, `0x100011F0` / `0x10001000` / `0x10001230`)
+
+- Source: `sd1_source/ABORDAGE_LOADER/a_main.cpp:15-21` (`if (m_world.path) delete m_world.path;` at `:19`); `sd1_source/ABORDAGE_LOADER/ABORDAGE_LOADER.h:62,99-116` (`m_world.path` at `:62`; no explicit `ABORDAGE_LOADER` constructor); early `Init` returns in `sd1_source/ABORDAGE_LOADER/b_2_init.cpp:26-27,31-32,42-43,50-51`; the only assignment to `m_world.path` is `:53`.
+- `CreateEntity` (`a_main.cpp:10-13`) allocates `new ABORDAGE_LOADER`; the implicit constructor runs `WORLD_DATA::WORLD_DATA` but leaves `path` uninitialized. When `Init` fails on `!api`, `!m_world.extra`, `!m_world.m_soundService` or `!gameInfo`, the engine deletes the entity (`sd1_source/ENGINE/g09_layer.cpp:621,636-639`) and `~ABORDAGE_LOADER` tests and deletes the garbage pointer.
+- Reference: `ref/rea/ida/ABORDAGE_LOADER/asm/10001000.asm` `0x10001001 push 34EE8h; 0x10001006 call ??2@YAPAXI@Z; 0x10001014 lea ecx,[esi+25Ch]; 0x10001020 call sub_10002500` (only the `WORLD_DATA` constructor runs; no store to `+33B58h`). `100011F0.asm` `0x100011ff mov esi,[edi+33B58h]; 0x10001205 test esi,esi; 0x10001207 jz; 0x10001209 mov ecx,esi; 0x1000120b call nullsub_1; 0x10001210 push esi; 0x10001211 call ??3@YAXPAX@Z`. `10001230.asm` early returns `0x10001249` (`api==0`), `0x10001269` (`extra==0`), `0x100012fe` (`sound==0`), `0x10001328` (`gameInfo==0`) all precede the allocation `0x10001334 push 700h; 0x10001339 call ??2` and store `0x10001364 mov [ebx+33B58h],eax`.
+- Effect: a failed `Init` leaves `m_world.path` as garbage; destruction calls a virtual `nullsub_1` and `operator delete` on an arbitrary pointer (crash or heap corruption).
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 396. `ABORDAGE_LOADER` `IDF` leaks handles/index and stale pointers, closes `-1`, accepts negative record indices and skips `m_currentRecord` on a cache hit (`ABORDAGE_LOADER`, `0x100020A0` / `0x10002140` / `0x100021A0` / `0x100022B0`)
+
+- Source: `sd1_source/ABORDAGE_LOADER/b_idf.cpp:24-42` (`IDF::Open`), `:44-60` (`IDF::Close`), `:73-107` (`IDF::LoadIndex`), `:109-166` (`IDF::LoadRecord`); `m_filename[MAX_PATH]` at `sd1_source/COMMON_H/idf_reader.h:49`.
+- `Open` stores the `CreateFileA` result in `m_hFile` and returns 0 on `INVALID_HANDLE_VALUE` (`:28-29`) leaving `-1`; a failed `ReadHeader` (`:31-32`) or `LoadIndex` (`:34-35`) returns 0 without closing `m_hFile`; `strcpy(m_filename, filename)` (`:37`) is unbounded. `Close` checks `if (m_hFile) CloseHandle(m_hFile)` (`:46-47`), so `-1` is truthy and `CloseHandle(-1)` is called. `LoadIndex` frees `m_offsets`/`m_keys` without clearing them (`:75-79`); a failed first `malloc` returns 0 leaving dangling freed pointers (`:81-84`), and a failed second `malloc` returns 0 leaving `m_offsets` allocated (`:86-89`). `LoadRecord` checks only `recordIndex >= m_recordCount` (`:116-117`), so negative indices reach `m_offsets[recordIndex]` (`:135`); the cache-hit branch (`:122-132`) returns 1 without updating `m_currentRecord`, which is written only on the disk path (`:148`).
+- Reference: `ref/rea/ida/ABORDAGE_LOADER/asm/10002090.asm` `Open` `0x100020bb call CreateFileA; 0x100020c1 cmp eax,0FFFFFFFFh; 0x100020c4 mov [ebx+221A0h],eax`; `ReadHeader` failure `0x100020d5 call sub_10002270; 0x100020dc jnz; 0x100020de pop edi; ... retn 4` and `LoadIndex` failure `0x100020e5 call sub_100021A0; 0x100020ea test eax,eax; 0x100020ee pop edi; ... retn 4` have no `CloseHandle`; filename copy `0x100020f3..0x1000211a` (`repne scasb`/`rep movsd`/`rep movsb`) has no length check; `Close` `0x10002146 mov eax,[esi+221A0h]; 0x1000214c cmp eax,edi; 0x1000214e jz; 0x10002150 push eax; 0x10002151 call CloseHandle` has no compare with `-1`. `100021A0.asm` `0x100021a3..c6` frees old `+222B0h`/`+222B4h` without storing 0; `0x100021c9..1e3` first `malloc` and early `retn` on NULL; `0x100021e4..1fe` second `malloc` and early `retn` on NULL after both old pointers were freed. `100022B0.asm` `0x100022cf mov eax,[ebx+8]; 0x100022d2 cmp esi,eax; 0x100022d4 jl loc_100022E0` (no `esi < 0` test), `0x1000231c mov eax,[edi+esi*4]`; cache-hit `0x10002353..0x10002397` returns 1 before `0x100023de mov [ebx+221A4h],edx` (`m_currentRecord`).
+- Effect: handles leak on failed header read/`LoadIndex`; `CloseHandle(-1)` is attempted after a failed open; a failed `m_keys` allocation leaks `m_offsets`, while a failed `m_offsets` allocation leaves dangling pointers that `~IDF`/`Close` free again; a negative record index reads before `m_offsets`; a cache hit leaves `m_currentRecord` pointing at a previously loaded record; a filename longer than `MAX_PATH` overflows `m_filename`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 397. `ABORDAGE_LOADER` `WORLD_DATA::Load*` fill fixed arrays without capacity checks and `LoadOfficers` clears the record before `FindField` (`ABORDAGE_LOADER`, `0x10002590` / `0x10002940` / `0x10002AE0` / `0x10002BC0` / `0x10002DE0` / `0x10002EB0` / `0x10002FC0`)
+
+- Source: `sd1_source/ABORDAGE_LOADER/c_world.cpp:57` (`LoadShips`), `:110` (`LoadCannons`), `:142` (`LoadNations`), `:167-173` (`LoadOfficers`; `memset` at `:169` before `FindField` at `:171`), `:208` (`LoadItems`), `:243` (`LoadSkills`), `:274` (`LoadIslands`); capacities in `sd1_source/COMMON_H/world_data.h:7-13` (`64/32/5/48/16/128/32`, with `WORLD_NATION_CAPACITY 5` at `:9`).
+- The counters/indices `m_shipCount`, `m_cannonCount`, `m_nationCount`, `m_officerCount`, `recordIndex` are never bounded by the fixed array extents, so oversized IDF files write out of bounds. `LoadOfficers` `memset`s each record before checking whether `FindField(m_officerCount, "name")` exists; on iteration 16 (even with exactly 16 records) it clears memory past `m_officers[15]` (the counter/`m_items` area) before breaking.
+- Reference: `ref/rea/ida/ABORDAGE_LOADER/asm/10002590.asm` (`LoadShips`), `10002940.asm` (`LoadCannons`), `10002AE0.asm` (`LoadNations`), `10002BC0.asm` (`LoadOfficers`: `0x10002c06 rep stosd` zeroes the record before `FindField`), `10002DE0.asm` (`LoadItems`: `0x10002df7 rep stosd`), `10002EB0.asm` (`LoadSkills`), `10002FC0.asm` (`LoadIslands`): loops are bounded only by `m_recordCount`/`FindField`, with no compare against `0x40/0x20/5/0x30/0x10/0x80/0x20`.
+- Effect: out-of-bounds overwrite of adjacent `ABORDAGE_LOADER_WORLD_DATA` fields for oversized IDF data; `LoadOfficers` corrupts the counter/`m_items` even on a valid 16-row `officer.idf`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 398. `ABORDAGE_LOADER` `Execute`/`Realize` dereference an unchecked `GetCamera(0)` result (`ABORDAGE_LOADER`, `0x10001670` / `0x10001AB0`)
+
+- Source: `sd1_source/ABORDAGE_LOADER/b_3_execute.cpp:20,50-51` (`node = m_world.api->GetCamera(0);` then `node->m_rect.top/bottom`) and `sd1_source/ABORDAGE_LOADER/b_4_realize.cpp:68-69` (`node = m_world.api->GetCamera(0); node->m_rect.bottom = ...`).
+- Reference: `ref/rea/ida/ABORDAGE_LOADER/asm/10001670.asm` `0x100016c6 call dword ptr [edx+12Ch]` (GetCamera), `0x100016cc mov edi,eax`, then `node` is used with no `test edi,edi`; `10001AB0.asm` `0x10001d74 call dword ptr [eax+12Ch]`, `0x10001d7a mov ecx,[ebx+33AE4h]`, `0x10001d80 push eax`, `0x10001d81 mov [eax+3Ch],ecx` with no test of `eax`.
+- Effect: when camera slot 0 is absent (`GetCamera(0) == NULL`), both bodies write through a null pointer.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 399. `AlphaBlender` dereferences unchecked `GetCamera`, `GetTrack` and `m_geometry` results (`AlphaBlender`, `0x10001720` / `0x10001BB0` / `0x10001EC0`)
+
+- Source: `sd1_source/AlphaBlender/b_alphablender.cpp:173-175` (`GetCamera(...)` result immediately used as `view->m_vecB.x`), `sd1_source/AlphaBlender/c_item.cpp:71-75` (`GetTrack(...)` result used as `segment->m_unk_04`), `sd1_source/AlphaBlender/c_item.cpp:138-145` (`GetTrack(...)` used as `segment->m_unk_04`; `if (model)` guards only `model`, then `model->m_geometry->m_vtable->QueryGeometry` is called without checking `model->m_geometry`).
+- Reference: `ref/rea/ida/AlphaBlender/asm/10001720.asm` `0x10001733 call [edi+124h]` (GetCameraSlotByIndex), `0x10001740 call [edi+12Ch]` (GetCamera), `0x10001746 fld dword ptr [eax+24h]` with no `test eax,eax`; `10001BB0.asm` `0x10001be8 call [eax+54h]` (GetTrack), `0x10001beb mov ebp,eax`, `0x10001c02 mov edx,[ebp+4]` without a test; `10001EC0.asm` `0x10001f78 call [eax+54h]`, `0x10001f81 mov ebx,eax`, `0x10001f83 mov edx,[ebx+4]` (no test), then `0x10001fa7 mov edx,[edx+118h]` and the `QueryGeometry` call without testing `m_geometry`.
+- Effect: null API results (`GetCamera`, `GetTrack`) or a model with null `m_geometry` are dereferenced immediately, causing an access violation.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 400. `VideoCamera::Init` does not check `GetService(...,1)` (`m_api2d`) or `GetTextureDesc(-1)` (`VideoCamera`, `0x10001190`)
+
+- Source: `sd1_source/VideoCamera/b_camera.cpp:120` (`m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);`, used in `Execute` at `:185,187`), `:156-160` (`DDSURFACEDESC2 *mode = (DDSURFACEDESC2 *)m_renderService->GetTextureDesc(-1); m_pitch = mode->lPitch; ...`).
+- Reference: `ref/rea/ida/VideoCamera/asm/10001190.asm` `0x10001211..0x1000122e` (`GetService(...,1)` stored at `[esi+424h]` with no `test`/`jz`), `0x1000138a mov edx,[ecx]; 0x1000138c call [edx+20h]` (GetTextureDesc), `0x1000138f mov ecx,[eax+10h]` with no null check.
+- Effect: if layer-1 service creation fails, `Init` still returns 1 with `m_api2d == NULL` and `Execute` calls `m_api2d->LockSprite`/`UnlockSprite` after recording starts (`'s'`); a null `GetTextureDesc(-1)` result is dereferenced immediately in `Init`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 401. `VideoCamera` dereferences unchecked `GetTrack` results in `Collide`/`Execute` and unchecked `GetEntity->m_serviceId` in `Execute` (`VideoCamera`, `0x100034B0` / `0x10001470`)
+
+- Source: `sd1_source/VideoCamera/b_camera.cpp:31-32` (`Collide`: `meshInfo = GetTrack(...); int triangleCount = meshInfo->m_triangleCount;`), `:278-280` (`Execute`: `mesh = GetTrack(...); int triCount = mesh->m_triangleCount;`), `:359-373` (`Execute`: `island`/`model`/`fort` lookups copy `entity->m_serviceId` with no check of the `GetEntity` result at `:359-360,365-366,371-372`).
+- Reference: `ref/rea/ida/VideoCamera/asm/100034B0.asm` `0x100034d1 call [eax+54h]` (GetTrack), `0x100034d4 mov eax,[eax+0Ch]` with no `test`; `10001470.asm` `0x10001841 call [edx+54h]`, `0x10001844 mov eax,[eax+0Ch]`; `0x10001cc9 call [edx+0A0h]` (GetEntity), `0x10001ccf mov eax,[eax+8]`; `0x10001d00 call [edx+0A0h]`, `0x10001d06 mov eax,[eax+8]`; `0x10001d34 call [edx+0A0h]`, `0x10001d3a mov eax,[eax+8]`, all with no null tests.
+- Effect: a null `GetTrack` or `GetEntity` result is dereferenced immediately in collision/recording and target setup.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 402. `VideoCamera::ProcessMessage(dword,dword,dword)` dereferences an unchecked `GetCoreInterface(-1)` result in the `'s'`/`'t'` handlers (`VideoCamera`, `0x100023B0`)
+
+- Source: `sd1_source/VideoCamera/b_camera.cpp:677-679` (case `'s'`: `void *systemApi = m_api->GetCoreInterface(-1); (VAPI_SEND_MESSAGE_OF((VAPI *)systemApi))(...)`), `:687-689` (case `'t'`).
+- Reference: `ref/rea/ida/VideoCamera/asm/100023B0.asm` case `'s'` `0x10002bd3 call [edx+0F0h]` (GetCoreInterface(-1)), `0x10002bd9 mov ecx,[eax]` with no `test eax,eax`; case `'t'` `0x10002c15 call [edx+0F0h]`, `0x10002c1b mov ecx,[eax]` with no check.
+- Effect: when `GetCoreInterface(-1)` returns NULL, `VAPI_SEND_MESSAGE_OF` dereferences the null dispatch table during recording start/stop.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 403. `MESSAGE_TERMINAL` destructor reads an uninitialized `m_font` and dereferences `m_api` after an early `Init` failure (`MESSAGE_TERMINAL`, `0x100013C0` / `0x10001460` / `0x100014C0`)
+
+- Source: `sd1_source/MESSAGE_TERMINAL/MESSAGE_TERMINAL.cpp:20-30` (`CreateEntity` at `:20-24`; `~MESSAGE_TERMINAL` `if (m_font >= 0) m_api->ReleaseFontPage(m_font);` at `:26-30`); early `Init` returns `:36-37` (`!_API`), `:45-46` (`!m_event`), `:52-53` (`!m_renderService`), `:57-58` (`!m_secondaryService`); `m_font` is written only at `:110`; fields at `sd1_source/MESSAGE_TERMINAL/MESSAGE_TERMINAL.h:50-54`.
+- `CreateEntity` does `new MESSAGE_TERMINAL`; the implicit constructor initializes neither `m_font` nor `m_api` (the reference only writes the vptr and calls `PANEL::PANEL` four times). When `Init` fails before `:110` (including `_API == NULL`), the engine deletes the entity and the destructor tests the garbage `m_font` and, if `>= 0`, calls `ReleaseFontPage` through `m_api` (NULL or a valid stale pointer).
+- Reference: `ref/rea/ida/MESSAGE_TERMINAL/asm/100013C0.asm` (`CreateEntity`): `0x100013d7 push 7ACh; call ??2@YAPAXI@Z; 0x100013f4 mov [esi],off_100091F8; lea ecx,[esi+98h]; call sub_10001030` four times, `mov [esi],off_100091D4`, with no store to `+84h`/`+94h`. `10001460.asm`: `0x10001483 mov eax,[esi+94h]; 0x10001491 test eax,eax; 0x10001493 jl short loc_100014A4; 0x10001495 mov ecx,[esi+84h]; 0x1000149e call [edx+164h]`. `100014C0.asm`: early jumps `0x100014f0` (`api==0`), `0x1000151b` (`m_event==0`), `0x10001562` (`renderService==0`), `0x1000158f` (`secondaryService==0`) target `loc_10001974` before `0x100017c5 mov [esi+94h],eax` (`m_font`).
+- Effect: a failed `Init` leaves a partially initialized object; deletion passes a garbage `HFONT` index to `ReleaseFontPage` and dereferences null `m_api` when `_API == NULL` (crash/corruption).
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 404. `MESSAGE_TERMINAL` dereferences unchecked `g_keytable`/`g_log` in `ProcessMessage` and catch handlers (`MESSAGE_TERMINAL`, `0x100014C0` / `0x10001990` / `0x10001A90` / `0x10001C70`)
+
+- Source: `sd1_source/MESSAGE_TERMINAL/MESSAGE_TERMINAL.cpp:39` (`g_log = (void *)m_api->GetLog();`), `:48` (`g_keytable = (KEY_TABLE *)VAPI_SEND_MESSAGE_OF(m_event)(m_event, MSG_CORE_GET_CONTROLS, ...)`); `:325,331` (`g_keytable->Find(0, wParam)`); catch handlers `:141-147,300-306,339-345,395-401` call `((LOG *)g_log)->AppendTrace(...)`.
+- Reference: `ref/rea/ida/MESSAGE_TERMINAL/asm/100014C0.asm` `0x100014fb mov dword_1000C0A4,eax` (`GetLog`) and `0x10001533 mov dword_1000C0A8,eax` (result of `[ecx+0B8h]`, `MSG_CORE_GET_CONTROLS`), both without a null test. `10001990.asm` `0x100019ca mov ecx,dword_1000C0A8; 0x100019d0 push eax; 0x100019d1 push 0; 0x100019d3 call sub_10001000` (`KEY_TABLE::Find`), and `0x10001a1e` likewise; funclets `0x10001a3d/0x10001a4c/0x10001a71` load `dword_1000C0A4` and call `[edx+4]` without a check; the same occurs in `10001A90.asm`/`10001C70.asm` (`0x10001bf2/0x10001c01/0x10001c26` and `0x10001fcd/0x10001fdc/0x10002001`).
+- Effect: if `MSG_CORE_GET_CONTROLS` returns 0, `ProcessMessage(dword,dword,dword)` dereferences null `g_keytable`; if `GetLog()` returns 0, any catch handler dereferences null `g_log`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 405. `DEMOLOGIC::Load` dereferences unchecked `new PLAYER` on allocation failure (`DemoLogic`, `0x10001400`)
+
+- Source: `sd1_source/DemoLogic/DEMOLOGIC.cpp:250-257` (`PLAYER *shipLogic = new PLAYER; shipLogic->m_profile.m_nodeHandle = shipId; ... strcpy(shipLogic->m_ship.m_model, record.name);` at `:250-253`).
+- Reference: `ref/rea/ida/DemoLogic/asm/10001400.asm` `0x10001883 call ??2@YAPAXI@Z; 0x10001888 add esp,4; 0x1000188b test eax,eax; 0x1000188d jz loc_1000189A`; the NULL branch `0x1000189a xor edx,edx` reaches `0x1000189c mov eax,[ebx+9Ch]; ... 0x100018a9 mov [edx+1BCh],esi` and then `0x100018bc lea esi,[edx+4F8h]`, `0x100018e5 mov [edx+518h],eax` with no separate failure path.
+- Effect: under `/GX-` `operator new` returns NULL on OOM; `Load` immediately writes `m_profile.m_nodeHandle`, `m_ship.m_model`, and other fields through the null `shipLogic` pointer (crash).
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 406. `FIRE2::Init` ignores a failed geometry `svecha%d.cff` load and still returns success (`Fire2`, `0x10001180`)
+
+- Source: `sd1_source/Fire2/FIRE2.cpp:81-86` (`m_handle = m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, textureName); if (m_handle >= 0) { m_radius = m_service->GetBounds(...); memset(&unk_128, 0, sizeof(unk_128)); }`; the function still returns 1 at `:102`).
+- Reference: `ref/rea/ida/Fire2/asm/10001180.asm` `0x10001234 push eax; 0x10001235 push 1; 0x10001237 call dword ptr [edx+18h]` (LoadResourceByName), `0x1000123a cmp eax, ebx; 0x1000123c mov [esi+10h], eax; 0x1000123f jl short loc_10001271` skips `GetBounds` (`0x10001258 call [edx+4Ch]`) and the `unk_128` clear, then continues with the unconditional `fire3.tf`/`fire4.tf` loads and `0x100012ed mov eax, 1` / `0x100012f9 retn 4`. `GEOMETRY::GetFrameCount(-1)` returns -1 (`sd1_source/ENGINE/g04_cache.cpp:24-27`), so `FIRE2::ProcessMessage` skips the group loop and leaves `m_height` at its default `0.07f`.
+- Effect: a missing/failed candle geometry leaves `m_handle == -1` and `m_radius`/`unk_128` unset while `Init` reports success; the entity renders through the invalid geometry handle, and `GetFrameCount(-1)` returns -1 so `ProcessMessage` never searches for the `"up"` group. Preserved to match `ref/`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 407. `FIRE2::ProcessMessage` dereferences an unchecked `GetTrack` result (`Fire2`, `0x10001410`)
+
+- Source: `sd1_source/Fire2/FIRE2.cpp:154-165` (`long frameCount = m_service->GetFrameCount(m_handle);` loop, `GeometryGroup *group = (GeometryGroup *)m_service->GetTrack((dword)&vertexData, (dword)&triangleData, m_handle, i);` at `:160-161`, then `if (strcmp(group->m_name, "up") == 0)` at `:163` with no NULL test on `group`).
+- Reference: `ref/rea/ida/Fire2/asm/10001410.asm` `0x100014b4 call dword ptr [edx+54h]` (GetTrack), `0x100014b7 mov edi, offset aUp`, `0x100014bc lea esi, [eax+24h]`, `0x100014c6 repe cmpsb` with no `test eax,eax`; `GetTrack` returns 0 when `index < 0`, `index >= m_cacheLimit` or `subIndex` is outside the LOD (`sd1_source/ENGINE/g04_cache.cpp:31-43`).
+- Effect: null dereference of `eax+0x24` when `GetTrack` fails for a frame index reported by `GetFrameCount`; with a valid handle the frame count normally matches the loaded LOD, so the defect is latent/API-error behaviour. Preserved to match `ref/`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 408. `FIREPLACE2::ProcessMessage` dereferences an unchecked `GetLight` result (`FirePlace2`, `0x10001610`)
+
+- Source: `sd1_source/FirePlace2/FIREPLACE2.cpp:275-285`: in the `MSG_ENGINE_SET_DATA (0x0E)` branch, after `m_secondNodeHandle = m_renderer->AddLight(); if (m_secondNodeHandle >= 0)`, `m_node = (RENDER_NODE *)m_renderer->GetLight((dword)m_secondNodeHandle);` at `:279` is followed immediately by `m_node->kind = 2;` and further field writes at `:280-284` with no NULL check. Related to entry #238 (uninitialized `m_node`).
+- Reference: `ref/rea/ida/FirePlace2/asm/10001610.asm` `0x100017a9 call dword ptr [edx+0A0h]` (GetLight), `0x100017af mov edx, [esp+34h+var_8]`, `0x100017b3 lea ecx, [eax+0Ch]`, `0x100017b6 mov dword ptr [eax+8], 2` with no `test eax,eax`.
+- Effect: null dereference when `GetLight` returns NULL for the handle just allocated by `AddLight`; defensive/latent on normal successful handles. Preserved to match `ref/`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 409. `ENGINE_RENDER_CACHE::AddColor` uses the 565 green shift in the 555 fallback packing (`ENGINE`, `0x40E3B0`)
+
+- Source: `sd1_source/ENGINE/g05_bfont.cpp:137-158` (`ENGINE_RENDER_CACHE::AddColor`, fallback at `:151-158`).
+- In the 555 case (`case 0x3E0`, `dwGBitMask == 0x3E0`) the main path packs `(((redValue << 5) | greenValue) << 5) | blueValue`, but when `packedColor == 0` the fallback packs `(((fallbackRedValue << 5) | fallbackGreenValue) << 6) | fallbackBlueValue` with the 565 green shift `<< 6` instead of `<< 5`; the 555 fallback colour is therefore mispacked (green shifted one bit high and blue left in the low 6-bit position).
+- Reference: `ref/rea/ida/ENGINE/asm/40E3B0.asm` main packing `0x40e70a`/`0x40e729` (`shl 5`), fallback `0x40e758`/`0x40e76a` (green path `shl 6`); Ghidra decompilation `ref/rea/ghidra/ENGINE/asm/40E3B0.c`; `notes/ENGINE.md:262-265` calls it a quirk.
+- Effect: in 16-bit 555 display mode, font pixels whose converted colour is zero (for example pure black/zero-alpha source pixels) receive a wrong 555 value with the green channel shifted into the blue bit range.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 410. `SPYGLASS::Init` early return leaves `m_viewId`/`m_api` uninitialized and the destructor dereferences them (`SPYGLASS`, `0x100011E0` / `0x10001180`)
+
+- Source: `sd1_source/SPYGLASS/SPYGLASS.cpp:9-27`, inline destructor `sd1_source/SPYGLASS/SPYGLASS.h:19-24`.
+- `Init` writes `m_api = api` and returns 0 for `api == NULL` (leaving `m_api == NULL`); it returns 0 for a NULL `GetService(...)` result before writing `m_viewId = -1` (`:25`), so `m_viewId` stays uninitialized. The engine deletes the entity when `Init` fails (`sd1_source/ENGINE/g09_layer.cpp:636-639`), and the destructor calls `m_api->SetWatcher(0, m_id, 0)` without checking `m_api` and reads `m_viewId` (only `>= 0` is tested); the service teardown also reads uninitialized state at `+0x160`.
+- Reference: `ref/rea/ida/SPYGLASS/asm/100011E0.asm` `0x100011f1 test ecx,ecx` / store `m_api` at `[esi+158h]` / early `retn 4` at `0x100011ff`; NULL service `0x1000121f test eax,eax`, store `[esi+15Ch]`, early return `0x10001231`; `m_viewId = -1` is written only at `0x10001272`/`0x10001278`. Destructor `ref/rea/ida/SPYGLASS/asm/10001180.asm` `0x10001185`/`0x10001191` dereference `m_api`, and `0x1000119f` reads `[esi+160h]` without an initialization check.
+- Effect: destroying a SPYGLASS entity after a failed `Init` dereferences a NULL `m_api` or acts on an arbitrary `m_viewId`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 411. `SaveSurfaceAsTga` tests the `QueryDisplayMode` address instead of calling `IsScreenFlipped` and leaks the `FILE*` when `LockSprite` fails (`MENU`, `0x10012320`)
+
+- Source: `sd1_source/MENU/ui_helpers.cpp:320-372` (`SaveSurfaceAsTga`; `if (QueryDisplayMode == 0)` at `:338`, early `return` after failed `LockSprite` at `:327-328`).
+- `QueryDisplayMode` is compared with 0 instead of being called, so the non-NULL function address always selects the 565-to-555 conversion and the `memcpy` branch is dead. After `fopen` and writing the TGA header, a NULL `LockSprite` result returns without `fclose(stream)` or `UnlockSprite`, leaking the handle and leaving a truncated TGA. This is the MENU counterpart of the ENGINE defect recorded in #68.
+- Reference: `ref/rea/ida/MENU/asm/10012320.asm` `0x100123f1 mov ecx, offset sub_10012490`; `0x100123f6 test ecx,ecx`; `0x100123fb jnz 0x10012414`; dead `memcpy` branch `0x100123fd..0x10012412`; conversion loop `0x10012414..`. `ref/rea/ida/MENU/asm/10012490.asm` is the 5-byte thunk `mov eax,[ecx]; jmp dword ptr [eax+38h]` (`IsScreenFlipped`) and its only xref is the `mov ecx, offset sub_10012490` in `10012320.asm`, so it is never called. `10012320.asm` `0x100123a1 call LockSprite`, `0x100123a6 test esi,esi`, `0x100123a8 jz loc_10012487`; the epilogue at `0x10012487` contains no `fclose`.
+- Effect: screenshots taken on a 555-mode display have their pixels repacked as 565-to-555; a `LockSprite` failure leaks the open file and leaves a partial TGA.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 412. `STATUS::Init` calls `api->GetLog()` before the NULL check on `api` (`STATUS`, `0x10004500`)
+
+- Source: `sd1_source/STATUS/s_status.cpp:47` (`g_log = (LOG *)api->GetLog();`) and `:52` (`if (!api) return 0;`).
+- The virtual `GetLog()` call dereferences `api` before the guard that tests it for NULL, so `Init(NULL)` crashes inside the first call instead of returning 0.
+- Reference: `ref/rea/ida/STATUS/asm/10004500.asm` `0x10004526 mov ecx,esi`; `0x10004528 mov eax,[esi]`; `0x1000452d call dword ptr [eax+30h]` executed before `0x10004540 test esi,esi`.
+- Effect: NULL API access violation during `Init`; same defect class as #322/#366/#379. Preserved to match `ref/`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 413. `STATUS` `IDF::Open`/`LoadIndex` leak the file handle and offsets and copy the filename without bound (`STATUS`, `0x100011A0` / `0x100012D0`)
+
+- Source: `sd1_source/STATUS/a_idf.cpp:25-47` (`IDF::Open`: `goto fail` at `:31`/`:36` and `if (!LoadIndex()) return 0;` at `:37-38` return without `CloseHandle(m_hFile)`; `strcpy(m_filename, filename)` at `:40`), `:50-70` (`IDF::LoadIndex`: failed `m_keys` allocation at `:61-62` leaves `m_offsets` allocated).
+- A failed `CreateFileA` stores `INVALID_HANDLE_VALUE` (-1) in `m_hFile` and the later `if (m_hFile)` checks in `Close`/`~IDF` treat `-1` as open and call `CloseHandle(-1)`.
+- Reference: `ref/rea/ida/STATUS/asm/100011A0.asm` early returns 0 at `0x10001206` (after `ReadFile` failure) and `0x10001216` (after `LoadIndex` failure) without `CloseHandle`; inline filename copy `0x10001231..0x10001240` (`rep movsd`/`rep movsb`) has no `MAX_PATH` clamp. `ref/rea/ida/STATUS/asm/100012D0.asm` returns 0 at `0x10001313` and `0x1000132e` without freeing the previously allocated array.
+- Effect: handle/memory leaks on malformed or unreadable IDF files; `CloseHandle(-1)` after an open failure; a path longer than `MAX_PATH` overflows `m_filename`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 414. `ISLAND` `IDF::Open`/`LoadIndex` leak the handle and offsets and copy the filename without bound (`ISLAND`, `0x10002A20` / `0x10002B50`)
+
+- Source: `sd1_source/ISLAND/d_idf.cpp:34-57` (`IDF::Open`; `goto fail` at `:40`/`:45` and `if (!LoadIndex()) return 0;` at `:46-47` without `CloseHandle`; `strcpy(m_filename, filename)` at `:49`), `:74-99` (`IDF::LoadIndex`; failed `m_keys` allocation at `:85-86` leaves `m_offsets` allocated).
+- Reference: `ref/rea/ida/ISLAND/asm/10002A20.asm` returns 0 at `0x10002a82` (`ReadFile` failure) and `0x10002a94` (`LoadIndex` failure) with no `CloseHandle`; `0x10002a99..0x10002ac0` performs an unbounded inline `strcpy` into `m_filename`. `ref/rea/ida/ISLAND/asm/10002B50.asm` returns 0 at `0x10002bad` when the `m_keys` allocation fails while the `m_offsets` block allocated at `0x10002b80` is not freed.
+- Effect: handle/allocation leaks on failure paths, `CloseHandle(-1)` after a failed open, and overflow of `m_filename` for overlong paths.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 415. `COORDINATOR` constructor/`Init` leave `m_api`/`m_service` NULL or garbage and the destructor dereferences them (`coordinator`, `0x10001080` / `0x10001180`)
+
+- Source: `sd1_source/COMMON_H/coordinator.h:26-30` (inline destructor calls `m_service->RemoveLight(m_nodeHandle)` and `m_api->SetWatcher(0, m_id, 0)` without checks), `sd1_source/coordinator/coordinator.cpp:38-57` (constructor does not initialize `m_api`/`m_service`), `:59-68` (`Init` assigns `m_api = (VAPI *)api` before `if (!api) return 0;`; a failed `GetService(...,2)` returns 0 with `m_service == 0`, and `api == NULL` leaves `m_service` as garbage).
+- The engine deletes the entity when `Init` fails (`sd1_source/ENGINE/g09_layer.cpp:621,636-638`), invoking the destructor; `RemoveLight` through a NULL/garbage `m_service` and `SetWatcher` through a NULL `m_api` are immediate invalid dereferences.
+- Reference: `ref/rea/ghidra/coordinator/asm/10001080.asm` (destructor) `0x10001083 mov ecx,[esi+8Ch]`, `0x10001096 mov eax,[ecx]`, `0x10001098 call dword ptr [eax+9Ch]` without `test ecx,ecx`, then `0x1000109e mov ecx,[esi+88h]` and the `[eax+0F8h]` call. `ref/rea/ida/coordinator/asm/10001000.asm` constructor code (`0x100010e0..0x10001171`) stores neither `+0x88` nor `+0x8C`. `ref/rea/ida/coordinator/asm/10001180.asm` (`Init`) stores `[esi+88h]` at `0x10001189` before the NULL test, stores `[esi+8Ch]` at `0x100011b1`, and returns 0 at `0x100011bb` when the service is NULL.
+- Effect: destruction of a coordinator whose `Init` failed dereferences NULL or uninitialized `m_service`/`m_api` (crash/corruption).
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 416. `MAP` `IDF` leaks handles/offsets, closes `-1`, accepts negative record indices and skips `m_currentRecord` on cache hits (`MAP`, `0x10001190` / `0x10001120` / `0x100012C0` / `0x10001260` / `0x10001390`)
+
+- Source: `sd1_source/MAP/8_idf_world.cpp:20-33` (`~IDF`), `:35-58` (`IDF::Open`), `:60-84` (`IDF::LoadIndex`), `:86-125` (`IDF::LoadRecord`); `sd1_source/MAP/10_cmainmap1.cpp:7-20` (`IDF::Close`).
+- `Open` stores the `CreateFileA` result in `m_hFile` and returns 0 on `INVALID_HANDLE_VALUE` leaving `-1`; `ReadFile` failure (`:45-46`) and `LoadIndex` failure (`:47-48`) return 0 without `CloseHandle`; repeated `Open` overwrites an existing handle. `LoadIndex` frees the old arrays and returns 0 on the second `malloc` failure (`:69-71`) leaving `m_offsets` allocated. `LoadRecord` checks only `recordIndex >= m_recordCount` (`:90`), so negative indices reach `m_offsets[recordIndex]` (`:106`); the cache branch (`:96-104`) does not update `m_currentRecord`. `~IDF`/`Close` call `CloseHandle(m_hFile)` for any nonzero value, including `-1`.
+- Reference: `ref/rea/ida/MAP/asm/10001190.asm` early returns at `0x100011bc`, `0x100011f2` and `0x10001204` without `CloseHandle`; `100012C0.asm` early returns at `0x10001302`/`0x1000131d` without releasing allocated arrays; `10001390.asm` checks only `0x100013af..0x100013bd cmp esi,[ebx+8]; jl`, the cache-hit path at `0x10001433` never writes `[ebx+221A4h]` (`m_currentRecord`); `10001120.asm`/`10001260.asm` call `CloseHandle` without comparing the handle to `-1`.
+- Effect: handle/memory leaks and `CloseHandle(-1)` on failure paths; negative record index reads before the offset table; a cache-hit `LoadRecord` leaves `m_currentRecord` stale.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 417. `MAP` `FONT` dereferences `m_api` before its guard, fails to initialize fields, and writes past `glyphs[FONT_GLYPH_COUNT]` (`MAP`, `0x1000FC50` / `0x1000FD40` / `0x1000FDC0`)
+
+- Source: `sd1_source/MAP/4_font.cpp:21-43` (`FONT::FONT`; `m_api2d = m_api->GetService(...)` at `:25` before `if (m_api && m_api2d)` at `:26`; error branch `:39-42`), `:45-53` (`FONT::~FONT`), `:55-110` (`FONT::GetFont`, loop `:98-105`); `sd1_source/COMMON_H/font.h:9` (`FONT_GLYPH_COUNT` = 251), `:11` (`FONT_CAPACITY` = 196), `:38,48-51,91`.
+- The constructor dereferences `m_api` before testing it and leaves `m_path`/`m_surface`/`m_hdc`/`m_tail.m_fontCount`/`m_scale`/`m_hasAvg` uninitialized when `GetService` returns NULL; the destructor then reads the garbage font count, calls `m_api2d->ReleaseSpriteDC(...)` through NULL and deletes a garbage `m_path`. `GetFont` iterates `ch < 256` and writes `m_fonts[index].glyphs[ch].cx` although `glyphs` holds 251 entries, writing slots 251..255 into the following `FONT_ENTRY` wrap area (and into `FONT_TAIL` for the last font); `m_tail.m_fontCount`/`m_fonts[index]` are used without capping at `FONT_CAPACITY`.
+- Reference: `ref/rea/ida/MAP/asm/1000FC50.asm` `0x1000fc73 mov edi,[ecx]` before `0x1000fc8d cmp ecx,ebx`; the error branch `0x1000fd20..0x1000fd33` stores none of the missing fields; `1000FD40.asm` reads `[esi+9FD68h]` (`m_tail.m_fontCount`), calls `[edx+30h]` (`ReleaseSpriteDC`) and `delete` without NULL tests; `1000FDC0.asm` (`GetFont`) loops with `cmp eax,100h` and writes with `0xD0C` stride, and indexes `m_fonts` without a `196` compare.
+- Effect: NULL dereference/garbage free after a failed construction; out-of-bounds writes past the declared glyph array (last font writes into `FONT_TAIL`) and past `m_fonts[195]`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 418. `MAP` `LoadIslands`/`LoadAnchors` and `WORLD_DATA::Load*` fill fixed arrays without capacity checks (`MAP`, `0x100033B0` / `0x100037E0` / `0x1000BBD0`..`0x1000CF40`)
+
+- Source: `sd1_source/MAP/10_cmainmap1.cpp:365-435` (`CMainMap::LoadIslands`; writes `m_islands[position]` and `m_visibleIslands[m_visibleIslandCount]` at `:412-414`; `strcpy` from `FindField("class"/"town")` at `:396-397` without NULL checks), `:449-466` (`CMainMap::LoadAnchors`; `sscanf(..., "%d", &m_anchorCount)` at `:455`, loop at `:456-464`); `sd1_source/MAP/8b_worlddata.cpp:33-245` (`WORLD_DATA::LoadShips` at `:33`, `LoadCannons` `:81`, `LoadNations` `:109`, `LoadOfficers` `:131`, `LoadItems` `:160`, `LoadSkills` `:188`, `LoadIslands` `:215`). Capacities: `sd1_source/MAP/MAP.h:53,55,239-240,248` (`MAP_ISLAND_CAPACITY` 64, `MAP_ANCHOR_CAPACITY` 10) and `sd1_source/COMMON_H/world_data.h:7-14,46-63`.
+- None of the loops compares `position`/`m_visibleIslandCount`/`m_anchorCount` or the `WORLD_*` counters against their array extents, and `FindField`/`sscanf` inputs are not NULL-checked; `LoadOfficers` clears the record before `FindField`.
+- Reference: `ref/rea/ida/MAP/asm/100033B0.asm` (`LoadIslands`) has only the loop checks `0x100033f4 cmp eax,edi` and `0x100035e6 cmp esi,[edi]`, with no compare against 64 or a visible-island cap; `100037E0.asm` (`LoadAnchors`) calls `_sscanf` at `0x1000386d` for `m_anchorCount` and uses only `0x1000387b cmp esi,[edi+321E8h]`, with no compare against 10. `WORLD_DATA::LoadShips` (`0x1000BBD0`), `LoadCannons` (`0x1000C330`), `LoadNations` (`0x1000C690`), `LoadOfficers` (`0x1000C810`), `LoadItems` (`0x1000CB90`), `LoadSkills` (`0x1000CD00`) and `LoadIslands` (`0x1000CF40`) match `ref` at 100% and loop without capacity compares.
+- Effect: modified or oversized island/anchor INI or IDF data overwrites adjacent `CMainMap`/`WORLD_DATA` fields; stock data fits within the limits (latent). Extends the IDF/loader family in #313 to MAP.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 419. `RansackEntity::Init` dereferences an unchecked `GetGameConfig()` and the destructor uses `g_api` after `Init(NULL)` (`RANSACK`, `0x10002410` / `0x10002340`)
+
+- Source: `sd1_source/RANSACK/i_entity.cpp:47-52,91,102` (`Init` stores `g_api = (VAPI *)api` and returns 0 for NULL `api`; `g_gameInfo = (ENGINE_CONFIG *)g_api->GetGameConfig();` at `:91`; `new RansackPath(..., g_gameInfo->language)` at `:102` with no NULL check), destructor `:29-45` (`g_api->RemoveCamera(m_viewId)` at `:44`).
+- After `Init(NULL)` or any failed `Init`, `g_api` is NULL or valid but the engine deletes the entity (`sd1_source/ENGINE/g09_layer.cpp:636-639`), so the destructor calls `RemoveCamera` through NULL `g_api`; `GetGameConfig()` returning NULL is immediately dereferenced when reading `language`.
+- Reference: `ref/rea/ida/RANSACK/asm/10002410.asm` `0x1000241e..0x10002427` stores NULL `g_api` on `Init(NULL)` and `0x1000242f..0x1000243b` returns 0; `0x100025c4`/`0x100025d1`/`0x10002616..0x10002620` show the unchecked config/language uses; destructor `ref/rea/ida/RANSACK/asm/10002340.asm` `0x100023eb..0x100023fa` calls `g_api->RemoveCamera` without a test.
+- Effect: access violation in `Init` on a missing game config and in the destructor after a failed `Init`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 420. `RANSACK`/`tacticlogic`/`TARGET` `IDF` copies leak handles/offsets and close `INVALID_HANDLE_VALUE` (`RANSACK` `0x10001140`/`0x10001210`/`0x10001270`, `tacticlogic` `0x100014E0`/`0x100015B0`/`0x10001610`, `TARGET` `0x100018C0`/`0x10001990`/`0x100019F0`)
+
+- `RANSACK`: source `sd1_source/RANSACK/a_idf.cpp:31-54` (`Open`), `:56-68` (`Close`), `:71-93` (`LoadIndex`); reference `ref/rea/ida/RANSACK/asm/10001140.asm`/`10001210.asm`/`10001270.asm`.
+- `tacticlogic`: source `sd1_source/tacticlogic/idf.cpp:37-55` (`Open`), `:57-69` (`Close`), `:77-100` (`LoadIndex`); reference `ref/rea/ida/tacticlogic/asm/100014E0.asm` (`0x10001501 cmp eax,-1; mov [ebx+221A0h],eax; jnz`; `0x10001538 ReadFile; test eax,eax; jnz`; `0x10001542 pop edi; xor eax,eax; retn 4` without `CloseHandle`), `100015B0.asm` and `10001610.asm` (`0x10001640 malloc -> mov [esi+222B0h],eax; test; jz retn`; `0x1000165b malloc -> mov [esi+222B4h],eax; test; jz retn` without freeing `m_offsets`).
+- `TARGET`: source `sd1_source/TARGET/c_idf.cpp:34-52` (`Open`), `:54-66` (`Close`), `:74-98` (`LoadIndex`); reference `ref/rea/ida/TARGET/asm/100018C0.asm`/`10001990.asm`/`100019F0.asm`.
+- In all three copies `Open` returns 0 on a `ReadFile` or `LoadIndex` failure without closing `m_hFile` or releasing allocated arrays, and repeated `Open` overwrites an existing handle; a failed `CreateFileA` leaves `m_hFile == INVALID_HANDLE_VALUE` (-1) that `Close`/`~IDF` treat as open (`CloseHandle(-1)`). A failed `m_keys` allocation leaves `m_offsets` allocated.
+- Effect: handle/memory leaks on malformed IDF files and `CloseHandle(-1)` on an unopened IDF; same family as #81/#170/#222/#373. Preserved to match `ref/`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 421. `tacticlogic::LoadShips` calls `SetTables` through a NULL `new PLAYER` and `LoadNames` copies records without a capacity cap (`tacticlogic`, `0x10002D70` / `0x10002C30`)
+
+- Source: `sd1_source/tacticlogic/tacticlogic.cpp:468-470` and `:513-515` (`*shipSlot = new PLAYER; (*shipSlot)->SetTables((void *)g_goods, (void *)g_items); if (!*shipSlot) return 0;`); `:401-442` (`LoadNames`; `count = m_idf.m_recordCount` at `:413`/`:430`; `strcpy(g_goods[i], name)` at `:421` and `strcpy(g_items[j], name)` at `:439`).
+- Under `/GX-`, a failed `operator new` returns NULL; `SetTables` is still invoked with `this == NULL` (writing `m_goodsNames`/`m_itemNames`) before the NULL check. `g_goods`/`g_items` are `[PLAYER_GOODS_CAPACITY][...]` (`tacticlogic.h:118-119`, capacity 128 in `COMMON_H/player_types.h:15`) and are indexed by the IDF `recordCount` with no `< 128` check.
+- Reference: `ref/rea/ida/tacticlogic/asm/10002D70.asm` `0x10002dca call ??2`; `0x10002dd2 test eax,eax`; `0x10002dd4 jz 0x10002ddf` (`xor eax,eax`); `0x10002df0 call sub_10001AD0` (`SetTables`) with `ecx = eax = 0`; only then `0x10002df5 mov eax,[ebp+0]; 0x10002df8 test eax,eax; 0x10002dfa jz 0x10003131`; the second loop repeats at `0x10002f8f..0x10002fc3`. `ref/rea/ida/tacticlogic/asm/10002C30.asm` loads `recordCount` at `0x10002c6d mov edi,[ebp+98h]` and fills `g_goods`/`g_items` through `0x10002c..d1` without a 128 compare.
+- Effect: NULL-`this` writes on OOM and out-of-bounds global writes for an oversized goods/items IDF.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 422. `RANSACK` `WORLD_DATA::Load*` loops fill fixed arrays without capacity checks (`RANSACK`, `0x10004D30` / `0x10005490` / `0x100057F0` / `0x10005970` / `0x10005CF0` / `0x10005EC0` / `0x10006100`)
+
+- Source: `sd1_source/RANSACK/b_data.cpp:44-95` (`LoadShips`), `:91-117` (`LoadCannons`), `:119-139` (`LoadNations`), `:141-167` (`LoadOfficers`), `:169-195` (`LoadItems`), `:197-221` (`LoadSkills`), `:223-253` (`LoadIslands`); capacities in `sd1_source/COMMON_H/world_data.h:7-14,46-63`.
+- All seven loaders index `m_ships`/`m_cannons`/`m_nations`/`m_officers`/`m_items`/`m_skills`/`m_islands` by a counter without comparing against `WORLD_*_CAPACITY`; `LoadOfficers` also `memset`s each record before `FindField`.
+- Reference: `ref/rea/ida/RANSACK/asm/10004D30.asm` (`0x10004d69..0x10004da1` takes `m_shipCount` and computes `&m_ships[count]` with no compare against 64); `10005490.asm`, `100057F0.asm`, `10005970.asm`, `10005CF0.asm`, `10005EC0.asm` and `10006100.asm` match `ref` at 100% and have the same unbounded loops.
+- Effect: oversized IDF data overwrites adjacent `RANSACK` world-data fields; stock data fits (latent). Extends #313 to RANSACK.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 423. `TARGET::Realize` and `TARGET::UpdateGeometry` dereference unchecked `GetEntity`/`GetCamera` results (`TARGET`, `0x10004530` / `0x10004030`)
+
+- Source: `sd1_source/TARGET/g_ui.cpp:228-229` (`GAME_ENTITY *hitEntity = ...GetEntity(hitId); TARGET_SYSTEMDATA *systemData = (TARGET_SYSTEMDATA *)hitEntity->m_owner;`); `sd1_source/TARGET/f_target.cpp:224-226` (`view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0); top = (float)view->m_rect.top;`).
+- `Realize` reads `m_owner` (`[eax+0x50]`) immediately after `GetEntity`; `UpdateGeometry` reads `m_rect` (`[eax+0x30..0x3C]`) immediately after `GetCamera(0)` before any NULL test.
+- Reference: `ref/rea/ida/TARGET/asm/10004530.asm` `0x10004bde call dword ptr [eax+0A0h]` (`GetEntity`), `0x10004be4 mov esi,[eax+50h]` without `test eax,eax`, the later `0x10004be7 test esi,esi` checks only `m_owner`; `ref/rea/ida/TARGET/asm/10004030.asm` `0x10004050 call dword ptr [eax+12Ch]` (`GetCamera`), `0x10004056 fild dword ptr [eax+34h]` without a test (also reads `+0x30`, `+0x38`, `+0x3C`).
+- Effect: NULL dereference when the traced entity no longer exists or camera slot 0 is absent; same class as #360.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 424. `TARGET` destructor uses NULL `m_api` and uninitialized `m_path` after a failed `Init` (`TARGET`, `0x10003630` / `0x10003850` / `0x100037F0`)
+
+- Source: `sd1_source/TARGET/h_misc.cpp:4-13` (`TARGET::~TARGET`: `m_api->SetWatcher(0, m_id, 0)` at `:9`, `if (m_path) delete m_path;` at `:12`); `sd1_source/TARGET/TARGET.h:149` (`LOCALIZED_PATH *m_path`); `sd1_source/TARGET/f_target.cpp:52-60` (`Init` sets `m_api = api` and returns 0 for NULL `api` or NULL service), `:167` (`m_path = new LOCALIZED_PATH(...)` only later).
+- `CreateEntity`/constructor writes only the vptr and `m_font = -1`; `m_path` (`+0x1C70`) is never initialized. A failed `Init` is followed by entity deletion (`sd1_source/ENGINE/g09_layer.cpp:636-639`), so the destructor dereferences NULL `m_api` in `SetWatcher` and deletes a garbage `m_path`.
+- Reference: `ref/rea/ida/TARGET/asm/10003630.asm` `0x10003646 call sub_10001000`; `0x1000366c mov dword ptr [esi], off_1000D134`; `0x10003672 mov dword ptr [esi+1F98h], 0FFFFFFFFh` with no store to `+1C70`; `ref/rea/ida/TARGET/asm/10003850.asm` early returns at `0x1000386b` and `0x10003899`; `ref/rea/ida/TARGET/asm/100037F0.asm` destructor `0x10003813`/`0x1000381f`/`0x10003829..0x1000383b` calls `SetWatcher` and `delete m_path` without checks.
+- Effect: access violation/garbage delete when destroying a TARGET entity after a failed `Init`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 425. `Boarding` `IDF` leaks handles/offsets and dangling pointers, closes `-1`, accepts negative indices and skips `m_currentRecord` on cache hits (`Boarding`, `0x10005580` / `0x10005680` / `0x10005790`)
+
+- Source: `sd1_source/Boarding/g_idf.cpp:26-39` (`~IDF`/`Open`), `:52-65` (`IDF::Close`/`LoadIndex` area), `:67-91`, `:103-113` (`LoadRecord`); see `sd1_source/COMMON_H/idf_reader.h:49` for `m_filename[MAX_PATH]`.
+- `Open` returns 0 on `ReadFile`/`LoadIndex` failures without `CloseHandle`; `LoadIndex` frees `m_keys`/`m_offsets` without clearing those pointers and returns 0 on a failed allocation, leaving dangling or allocated-but-unreleased pointers; `Close` calls `CloseHandle` on `-1`; `LoadRecord` accepts a negative `recordIndex` and its cache-hit branch returns before updating `m_currentRecord`.
+- Reference: `ref/rea/ida/Boarding/asm/10005580.asm` early returns at `0x100055c0`/`0x100055d0` without `CloseHandle`; `10005680.asm` `0x1000568e`/`0x100056a1`/`0x100056b8`/`0x100056c3`/`0x100056d3`/`0x100056de` frees old pointers without clearing and returns 0 on allocation failure; `10005790.asm` cache-hit path `0x10005833..0x10005877` versus the disk-path store at `0x100058be` shows `m_currentRecord` is not written on a cache hit.
+- Effect: handle/memory leaks, double-free of stale pointers, `CloseHandle(-1)`, negative-index reads before `m_offsets`, and stale `m_currentRecord`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 426. `SQUAD_CONTROL` dereferences `m_playerShip` before its NULL checks (`SQUAD_CONTROL`, `0x10004570` / `0x100053D0` / `0x10003ED0`)
+
+- Source: `sd1_source/SQUAD_CONTROL/e_entity.cpp:332-336` (`ProcessMessage` case 19), `:687-688` (`Realize`), `:43-44` (`Init` does not check `MSG_CORE_GET_PLAYER`).
+- `m_playerShip` is dereferenced before the null test in the case-19 message handler and in `Realize`, and `Init` accepts a NULL result from `MSG_CORE_GET_PLAYER` without failing.
+- Reference: `ref/rea/ida/SQUAD_CONTROL/asm/10004570.asm` `0x10004645`/`0x10004657`/`0x10004665`; `100053D0.asm` `0x100054b3`/`0x100054bc`; `10003ED0.asm` `0x10003fc7`/`0x10003fd0`.
+- Effect: NULL dereference when no player ship is available.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 427. `SQUAD_CONTROL` destructors read uninitialized `m_font`/`m_api` of 256 `SQC_SHIP_DATA` and `SQC_SHIP_INFO`/`SQC_COMMAND` records (`SQUAD_CONTROL`, `0x10003E70` / `0x10002AB0` / `0x100021D0` / `0x10001410`)
+
+- Source: `sd1_source/SQUAD_CONTROL/f_shipdata.cpp:6-16,18-47` (`SQC_SHIP_DATA` constructor/destructor over 256 entries), `sd1_source/SQUAD_CONTROL/d_shipinfo.cpp:6-10`, `sd1_source/SQUAD_CONTROL/e_action.cpp:77-81`.
+- The destructors walk 256 fixed records and release `m_font`/`m_api` even when the records were never initialized.
+- Reference: `ref/rea/ida/SQUAD_CONTROL/asm/10003E70.asm` loop of 256 (`0x10003e91..0x10003eea`); `10002AB0.asm` `0x10002ab0`/`0x10002ab8`/`0x10002aba`; `100021D0.asm`; `10001410.asm`.
+- Effect: random `ReleaseFont`/API calls or crash when destroying partially initialized UI data.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 428. `SQUAD_CONTROL::Init` returns 0 after creating the marker and subscriptions without rolling them back (`SQUAD_CONTROL`, `0x10003ED0`)
+
+- Source: `sd1_source/SQUAD_CONTROL/e_entity.cpp:51-55,121-128`: after registering four `SetEvent` calls, a `SetWatcher` and `CreateEntityDefault("marker")`, a failed `GetGameConfig` or `new LOCALIZED_PATH` returns 0 without undoing those registrations/creation.
+- Reference: `ref/rea/ida/SQUAD_CONTROL/asm/10003ED0.asm` `0x1000400f..0x10004059` (`SetEvent`), `0x1000405f..0x1000406d` (`SetWatcher`), `0x1000438d..0x100043a6` (`CreateEntityDefault`), `0x100043b4..0x100043c1` and failure return `0x10004552` with no matching cleanup.
+- Effect: leaked marker entity and stale event/watcher registrations after a failed initialization.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 429. `SQC_SHIP_DATA::Draw` falls off a non-void function and `SQUAD_CONTROL` `IDF` closes `-1`/skips `m_currentRecord` (`SQUAD_CONTROL`, `0x100030A0` / `0x100038E0`)
+
+- Source: `sd1_source/SQUAD_CONTROL/f_shipdata.cpp:121-174` (`SQC_SHIP_DATA::Draw` has paths reaching the end without a `return`); `sd1_source/SQUAD_CONTROL/h_idf.cpp:21-23,35-38,84-95` (`Close` calls `CloseHandle` on `-1`; `LoadRecord` cache-hit omits `m_currentRecord` update). Extends #222 (which covers only `Open`/`LoadIndex`).
+- Reference: `ref/rea/ida/SQUAD_CONTROL/asm/100030A0.asm` `0x100030b8`/`0x100030bd jz 0x1000328D` reaches the epilogue with EAX = 0 (undefined return value in C); `100038E0.asm` `0x10003933..0x100039c7` cache path versus disk-path store of `m_currentRecord` at `0x10003a0e`, and the `CloseHandle` call reaches `-1` without a comparison.
+- Effect: undefined return value from `Draw` (callers ignore or use stale EAX) and stale `m_currentRecord`/`CloseHandle(-1)` in the IDF.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 430. `cam_twn::Init` does not check `GetService(2/3)` and returns success with NULL renderer/sound services (`cam_twn`, `0x10001180`)
+
+- Source: `sd1_source/cam_twn/b_cam_twn.cpp:54-55` (`m_renderService`/`m_soundService` fetched via `GetService`), used at `:248,271,311,340,529-537`; `Init` still returns 1.
+- The `GetService` results are stored without tests and the subsequent calls (`m_renderService->...`, `m_soundService->...`) dereference them.
+- Reference: `ref/rea/ida/cam_twn/asm/10001180.asm` `0x100011e8`/`0x100011ee` store the service results, `0x10001211` uses them without a `test`, and the function still reaches `0x1000141d mov eax,1`; entries #375-#379 cover other cam_twn defects, not this one.
+- Effect: NULL dereference when layer 2/3 services are unavailable.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 431. `NAVIGATOR` destructor dereferences NULL/uninitialized `m_api`/`m_renderService`/`m_mapTextureId`/`m_font` after a failed `Init` (`NAVIGATOR`, `0x10001A50`)
+
+- Source: `sd1_source/NAVIGATOR/z_misc.cpp:4-10` (base destructor), `sd1_source/NAVIGATOR/d_map.cpp:7-13`, `sd1_source/NAVIGATOR/e_entity.cpp:27-42,195-228,524`.
+- The destructor releases the map texture, render service, font and API without NULL/initialization checks; when `Init` failed early, the engine deletes the entity (`sd1_source/ENGINE/g09_layer.cpp:636-639`) and those fields hold NULL/garbage.
+- Reference: `ref/rea/ida/NAVIGATOR/asm/10001A50.asm` `0x10001a55`/`0x10001a61`/`0x10001a6f`/`0x10001a79`/`0x10001a85` perform the calls with no guard.
+- Effect: access violation/garbage release on destruction after a failed `Init`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 432. `NAVIGATOR` uses `g_keyTable` and `m_ui.m_currentShip` without NULL checks (`NAVIGATOR`, `0x10001AD0` / `0x10007470`)
+
+- Source: `sd1_source/NAVIGATOR/e_entity.cpp:43,1250-1273`; `sd1_source/CORE/h_lcore.cpp:91-92,106-107`.
+- `g_keyTable` (the result of `MSG_CORE_GET_CONTROLS`) and `m_ui.m_currentShip` are dereferenced without testing for NULL.
+- Reference: `ref/rea/ida/NAVIGATOR/asm/10001AD0.asm` stores `g_keyTable` (`mov dword_10017AA8,eax`) without a test; `ref/rea/ida/NAVIGATOR/asm/10007470.asm` lines 72-75, 105-107 and 128-133 use `m_currentShip` unchecked. Same defect class as the MAN entry #257.
+- Effect: NULL dereference when the controls message returns NULL or no current ship exists.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 433. `PLANE` constructor/`Init` leaves `m_command` uninitialized (`PLANE`, `0x10001740` / `0x10001770` / `0x10003150`)
+
+- Source: `sd1_source/PLANE/PLANE.h:103` (`m_command` at `+0x33A8`), `sd1_source/PLANE/c_plane.cpp:28-139,817,848,875,898-901,908`, `sd1_source/PLANE/a_base.cpp:5-12`.
+- The constructor/`Init` does not initialize `m_command`; `Execute`/other methods read `[esi+0x33A8]`. Entry #132 covers only cannons/ammo, not `m_command`.
+- Reference: `ref/rea/ida/PLANE/asm/10001740.asm` allocates `0x34A4` bytes without zeroing; `10001770.asm` clears only `0xC00` dwords of records/fields; `10003150.asm` reads `[esi+33A8h]`.
+- Effect: `m_command` contains allocator garbage until the first write/receive of the command message; undefined command behaviour.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 434. `SEA::Realize` dereferences the unchecked `GetCamera(viewportId)` result (`sea`, `0x100015C0`)
+
+- Source: `sd1_source/sea/SEA.cpp:534-539`.
+- `GetCamera(viewportId)` is dereferenced for `view->m_fov` before any NULL test; the check occurs only much later.
+- Reference: `ref/rea/ida/sea/asm/100015C0.asm` `0x100015fd call dword ptr [eax+12Ch]` (`GetCamera`), `0x10001603 fld dword ptr [eax+10h]` with no `test eax,eax`; the later check is at `0x100017ca`.
+- Effect: NULL dereference when the viewport camera is absent.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 435. `SEA_SECTOR` destructor dereferences `m_api` after `Init(NULL)` or without `Init` (`sea_sector`, `0x10001080` / `0x10001180`)
+
+- Source: `sd1_source/sea_sector/SEA_SECTOR.cpp:14-30,9-12`.
+- The destructor dereferences `m_api` (`m_api->SetWatcher`/release calls) although `Init(NULL)` leaves it NULL and the constructor does not initialize it; the engine deletes on failed `Init` (`sd1_source/ENGINE/g09_layer.cpp:636-639`).
+- Reference: `ref/rea/ida/sea_sector/asm/10001080.asm` `0x10001086 mov ecx,[esi+84h]`, `0x10001097 mov edi,[ecx]` without a test; `10001180.asm` `0x10001191`/`0x10001193`/`0x10001199` show the same unchecked destructor accesses.
+- Effect: NULL/garbage dereference on destruction after a failed initialization.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 436. `GetFont` writes glyph slots 251..255 past `glyphs[FONT_GLYPH_COUNT]` (`INTRODUCTION`, `INTRODUCTION_NEW`, `0x10005A20` / `0x10005B60`)
+
+- Source: `sd1_source/INTRODUCTION/g_font.cpp:128-138` and `sd1_source/INTRODUCTION_NEW/g_font.cpp:128-135` (`GetFont` loop `for (int ch = 0; ch < 256; ++ch)` writes `m_fonts[index].glyphs[ch].cx`); `sd1_source/COMMON_H/font.h:9` (`FONT_GLYPH_COUNT` = 251), `:38`.
+- The loop bound 256 exceeds the declared 251-entry `glyphs` array, so slots 251..255 write into the next `FONT_ENTRY`'s wrap area (and into `FONT_TAIL` for the last font index 195).
+- Reference: `ref/rea/ida/INTRODUCTION/asm/10005A20.asm` lines 157-178 (`cmp eax,100h` loop bound, glyph stride write); `ref/rea/ida/INTRODUCTION_NEW/asm/10005B60.asm` lines 157-176 and 181-182 show the same `0x100` bound and overflow write.
+- Effect: out-of-bounds member writes during font creation; the last font overwrites `FONT_TAIL` fields such as the tail glyph width.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 437. `IntroDrawText` passes unchecked arguments to `vsprintf` into a 2048-byte stack buffer (`INTRODUCTION`, `INTRODUCTION_NEW`, `0x10005C80` / `0x10005DC0`)
+
+- Source: `sd1_source/INTRODUCTION/i_drawtext.cpp:32,38` and `sd1_source/INTRODUCTION_NEW/i_drawtext.cpp:32,38` (`IntroDrawText` calls `vsprintf(formattedText, fmt, args)` with `char formattedText[2048]` on the stack, no `fmt`/font validation and no length limit).
+- Reference: `ref/rea/ida/INTRODUCTION/asm/10005C80.asm` lines 6-20 (`sub esp,884h`; `vsprintf` call) and `ref/rea/ida/INTRODUCTION_NEW/asm/10005DC0.asm` lines 6-20 show the same unbounded `vsprintf`.
+- Effect: a formatted string longer than the 2048-byte stack buffer overflows the stack; a NULL `fmt` or font pointer is dereferenced in the same routine.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 438. `INTRODUCTION`/`INTRODUCTION_NEW` `g_font` lacks font-index/count caps and indexes `m_fonts[-1]` for `INVALID_FONT` (`INTRODUCTION`, `INTRODUCTION_NEW`, `0x10005A20` / `0x10005B60`)
+
+- Source: `sd1_source/INTRODUCTION/g_font.cpp:95,100-101,105-118,156-186` and `sd1_source/INTRODUCTION_NEW/g_font.cpp:95,100-101,105-122,153-183`; `sd1_source/COMMON_H/font.h` (`FONT_CAPACITY` = 196).
+- `fontIndex` is used without comparing against `FONT_CAPACITY`/`m_fontCount`; font-name copies use unbounded `strcpy`/`sscanf` into `char[256]`; `MeasureText`/`MeasureFont` index `m_fonts[fontIndex]` even for `INVALID_FONT` (-1), reading before the array.
+- Reference: `ref/rea/ida/INTRODUCTION/asm/10005A20.asm` and `ref/rea/ida/INTRODUCTION_NEW/asm/10005B60.asm` (font lookup, `MeasureText`/`MeasureFont` indexing with no `196`/`0` check and unbounded name copies).
+- Effect: out-of-bounds font-table reads/writes on an invalid or oversized font index, and stack/object corruption for long font names.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 439. `CINEMASUN` leaves `m_count` uninitialized when `weather.ini` is missing or cannot be opened (`CinemaSun`, `0x10001070` / `0x100019F0`)
+
+- Source: `sd1_source/CinemaSun/CINEMASUN.cpp:41-55,270-511` (`Init` does not initialize `m_count` at `+0x7338`; `LoadWeatherIni` sets it only after a successful open at `:510`); `notes/cinemasun.md:147`; later `ProcessMessage` uses `m_count - 1` and indexes `m_presets[index]`.
+- Reference: `ref/rea/ida/CinemaSun/asm/10001070.asm` (`Init`) never writes `[ebx+7338h]`; `ref/rea/ida/CinemaSun/asm/100019F0.asm` lines 424-428 (`CreateFileA` failure `jz loc_10002B05`) and the only `mov [ebx+7338h], ebp` at `0x10002af9` confirm that the failure path leaves `m_count` untouched.
+- Effect: with a missing/unreadable `RESOURCE\weather.ini`, `m_count` holds garbage/NULL-dependent value and `ProcessMessage`/`Apply` read `m_presets[m_count - 1]` out of bounds. Extends #106/#107.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 440. `SHIP` `IDF` leaks handles/offsets and skips `m_currentRecord` on cache hits, and `UpdateSails` opens the IDF without closing it (`SHIP`, `0x100030C0` / `0x10003190` / `0x100031F0` / `0x100032C0` / `0x1000D7E0`)
+
+- Source: `sd1_source/SHIP/a_core.cpp:133-244` (`IDF::Open`/`LoadIndex`/`LoadRecord`), `sd1_source/SHIP/z_vec.cpp:40-53`, `sd1_source/SHIP/c_ship.cpp:887-892` (`UpdateSails` opens `m_idf` and never calls `Close`).
+- The SHIP IDF copy leaks `m_hFile`/`m_offsets` on failure paths, calls `CloseHandle(-1)` after a failed open, lacks a negative-index check and skips the `m_currentRecord` store on cache hits, and copies the filename without a bound; `UpdateSails` performs a virtual `Open` without a matching `Close`.
+- Reference: `ref/rea/ida/SHIP/asm/100030C0.asm` failure returns `0x10003122` and `0x10003134..0x10003136`; `10003190.asm` `CloseHandle` with `-1` at `0x1000319c`/`0x100031a1`; `100031F0.asm` `0x10003225`/`0x1000323b`/`0x1000324d`; `100032C0.asm` `0x100032e2..0x100032e3` and cache hit at `0x10003363`; `1000D7E0.asm` `0x1000d801` calls the virtual `Open` and never calls `Close`.
+- Effect: handle/memory leaks, `CloseHandle(-1)`, stale `m_currentRecord`, unchecked filename copy, and a leaked IDF handle on every `UpdateSails` call. Extends the IDF family of #170/#81.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 441. `SHIP::Init` calls `api->GetLog()` before the NULL check on `api` (`SHIP`, `0x10003BC0`)
+
+- Source: `sd1_source/SHIP/c_ship.cpp:24-29`.
+- `api->GetLog()` is invoked before `if (!api)`, so `Init(NULL)` dereferences NULL instead of returning failure.
+- Reference: `ref/rea/ida/SHIP/asm/10003BC0.asm` `0x10003bd7`/`0x10003bd9` call `[eax+30h]` before `0x10003be5 cmp edi,ebx`.
+- Effect: NULL API crash during `Init`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 442. `SAIL::Realize` dereferences an unchecked `GetCamera(0)` and `ProcessMessage` dereferences `pData` without a NULL test (`SAIL`, `0x10001AC0` / `0x10001510`)
+
+- Source: `sd1_source/SAIL/a_sail.cpp:633-637` (`Realize` reads `view->m_vecA.z/x/width/m_tan` from `GetCamera(0)`), `:405-409` (`ProcessMessage` dereferences `pData`).
+- Reference: `ref/rea/ida/SAIL/asm/10001AC0.asm` `0x10001b23..0x10001b2d call [eax+12Ch]` (`GetCamera`), `0x10001b33 fld [eax+20h]`, `0x10001b3c fld [eax+18h]` with no `test`; `ref/rea/ida/SAIL/asm/10001510.asm` `0x10001513..0x10001520` dereferences `pData` without a null test.
+- Effect: NULL dereference when no camera is registered or a message payload is NULL.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 443. `CANNON` destructor calls `UnloadCannons()` through an uninitialized `m_ship` after a failed `Init` (`CANNON`, `0x10001150` / `0x100011A0` / `0x10001200`)
+
+- Source: `sd1_source/CANNON/CANNON.h:141-164,189-244`; `sd1_source/CANNON/c_cannon.cpp:41-63`; `sd1_source/CANNON/d_actions.cpp:374-431,738-789`.
+- `CreateEntity` does not initialize `m_ship`; when `Init` fails early (before the fields are assigned) the engine deletes the entity and `~CANNON` calls `UnloadCannons()` on garbage `m_ship`, dereferencing it.
+- Reference: `ref/rea/ida/CANNON/asm/10001150.asm` (`CreateEntity`) does not initialize `m_ship`; `100011A0.asm` destructor `0x100011ab call 10003C30` (`UnloadCannons`); `10001200.asm` early returns at `0x10001226`, `0x10001268`, `0x10001293`, `0x100012b1` occur before the field stores.
+- Effect: access violation/garbage writes on destruction after a failed `Init`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 444. `NSEA::Realize` dereferences an unchecked `GetCamera(0)` result (`nsea`, `0x10001900`)
+
+- Source: `sd1_source/nsea/b_nsea.cpp:157-161` (`view->m_height` from `GetCamera(0)`).
+- Reference: `ref/rea/ida/nsea/asm/10001900.asm` `0x10001911 call [eax+12Ch]` (`GetCamera`), `0x10001917 fild [eax+58h]` with no `test`; #128/#129 cover other nsea defects, not this one.
+- Effect: NULL dereference when camera slot 0 is absent.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 445. `SHELF::Realize` dereferences an unchecked `GetCamera(0)` result (`shelf`, `0x10001310`)
+
+- Source: `sd1_source/shelf/SHELF.cpp:117-118,125,141,206-207` (`cameraView->m_vecA`/`m_vecB`).
+- Reference: `ref/rea/ida/shelf/asm/10001310.asm` `0x10001324 call [eax+12Ch]` (`GetCamera`), `0x1000132c mov ebp,eax`, `0x10001338 mov edx,[ebp+18h]` with no `test`.
+- Effect: NULL dereference when camera slot 0 is absent; no prior shelf bug-log entry existed.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 446. `land_sector::Init` calls `((VAPI *)_API)->GetLog()` before the `_API` NULL check (`land_sector`, `0x10001B20`)
+
+- Source: `sd1_source/land_sector/c_entity.cpp:32,36`.
+- Reference: `ref/rea/ida/land_sector/asm/10001B20.asm` `0x10001b46 call [eax+30h]` (`GetLog`) before `0x10001b5e cmp ebx,edi` and `0x10001b60 jz`.
+- Effect: NULL API crash during `Init` before the intended early return 0.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 447. `land_sector` destructor uses uninitialized fields after a failed `Init` (`land_sector`, `0x10001A10` / `0x10001A80` / `0x10001B20`)
+
+- Source: `sd1_source/land_sector/c_entity.cpp:18-28`; `sd1_source/land_sector/LAND_SECTOR.h:231-239`; `sd1_source/land_sector/c_entity.cpp:36-51,87-92`.
+- The constructor initializes only the vptr, `+0x98` and the popup handle; `m_alphaBlenderId`, `m_effectIdA/B` and `m_renderService` remain uninitialized when `Init` returns early, and the destructor releases them without checks after the engine deletes the entity.
+- Reference: `ref/rea/ida/land_sector/asm/10001A10.asm` (constructor stores only vptr/`+98h`/popup); `10001A80.asm` destructor `0x10001a84`/`0x10001aa4`/`0x10001abd`/`0x10001ad6`; `10001B20.asm` early returns at `0x10001b8d`, `0x10001bb8`, `0x10001c0c`.
+- Effect: access violation/garbage release on destruction after an early `Init` failure.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 448. `land_sector` `IDF` leaks handles/offsets, closes `-1`, copies the filename without bound and skips `m_currentRecord` on cache hits (`land_sector`, `0x10001540` / `0x10001670` / `0x10001610` / `0x10001450` / `0x100014D0` / `0x10001740`)
+
+- Source: `sd1_source/land_sector/b_idf.cpp:19-145`.
+- `Open` returns 0 on `ReadFile`/`LoadIndex` failures without `CloseHandle`; `LoadIndex` leaks/frees to stale pointers; `Close` calls `CloseHandle(-1)`; the filename is copied without a bound; `LoadRecord` accepts negative indices and the cache-hit path does not update `m_currentRecord`.
+- Reference: `ref/rea/ida/land_sector/asm/10001540.asm` `0x1000159e`/`0x100015b0`/`0x100015c4..0x100015e0`; `10001670.asm` `0x1000169f..0x100016ce`; `10001610.asm`; `10001450.asm`/`100014D0.asm` (`cmp`/`-1`); `10001740.asm` `0x10001762 jl`, `0x100017ac`, `0x100017e3..0x10001827` versus the disk-path store at `0x1000186e`.
+- Effect: handle/memory leaks, `CloseHandle(-1)`, filename overflow, negative-index reads and stale `m_currentRecord`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 449. `land_sector::LoadGoodsWeight` and `CheckModelType` trust `FindField` results and lack capacity/string bounds (`land_sector`, `0x10005290` / `0x10005050`)
+
+- Source: `sd1_source/land_sector/d_loaders.cpp:646-664` (`LoadGoodsWeight` writes `m_types/m_weights[recordIndex]` without a cap of 128 and passes `FindField` to `sscanf` without NULL checks), `:681-704` (`CheckModelType` calls `strlen(FindField(...))`/`strcpy` without NULL or size checks).
+- Reference: `ref/rea/ida/land_sector/asm/10005290.asm` `0x100052c0..0x100052da`; loop `0x10005317..0x1000538e` with no `cmp esi,80h`; `sscanf` at `0x10005331..0x1000535e`. `10005050.asm` (`CheckModelType`) shows the unchecked field/string accesses.
+- Effect: out-of-bounds writes for >128 goods/weight records, NULL `sscanf`/`strlen` crashes on a malformed IDF, and string overflow in `CheckModelType`. Not covered by #356.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 450. `land_sector::LoadLocation` dereferences unchecked `locationModel`, `m_owner`, `alphaBlender` and `myPlayer` results (`land_sector`, `0x10003FF0`)
+
+- Source: `sd1_source/land_sector/d_loaders.cpp:304-309` (`alphaBlender` result used after `Send_Message`), `:325` (`m_owner` dereferenced), `:344` (`locationModel->m_id` read outside the `if (locationModel)` block), `:542-543` (`myPlayer = m_owner; myPlayer->m_date...`).
+- `locationModel` is tested before the branch but the fire loop later reads `locationModel->m_id` unconditionally; the `m_owner`/`alphaBlender`/`myPlayer` paths have no NULL tests.
+- Reference: `ref/rea/ghidra/land_sector/asm/10003FF0.asm` `0x10004111 call [edx+0xa0]`; `0x10004117 mov esi,eax`; `0x1000411e jz 0x10004277`; fire loop `0x10004277..0x100042d1` ends in `0x100042d1 mov esi,[esi+4]` with ESI zero on the skipped path; coordinator call `0x10004206`, then `0x10004213 mov eax,[ebx+50h]`, `0x10004216 mov eax,[eax+0xec]` with no `m_owner` test.
+- Effect: NULL dereference when the location model, owner, alpha blender or player entity is unavailable.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 451. `WATER_TRAIL` constructor leaves `m_coordinator` uninitialized and `Realize` calls virtual methods through it (`WaterTrail`, `0x10003140` / `0x10003240` / `0x100034D0`)
+
+- Source: `sd1_source/WaterTrail/WATER_TRAIL.h:251-263`; `sd1_source/WaterTrail/e_entity.cpp:36-38,117-121`.
+- The constructor does not initialize `m_coordinator`; `Init` writes it only inside `if (coordId >= 0)`, and `Realize` checks `if (m_coordinator)` and invokes virtual methods through the garbage value when `Init` skipped the assignment.
+- Reference: `ref/rea/ida/WaterTrail/asm/10003140.asm` constructor has no store to `[esi+160h]`; `10003240.asm` `0x10003297 test/jl` skips the store at `0x100032aa`; `100034D0.asm` `0x10003551`/`0x1000355f` tests the garbage field. #131 covers only ship/emitter defects.
+- Effect: wild virtual call when a WaterTrail entity has no coordinator id or `Init` fails before assigning it.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 452. `WATER_TRAIL::Realize` dereferences an unchecked `GetCamera(viewId)` result (`WaterTrail`, `0x100034D0`)
+
+- Source: `sd1_source/WaterTrail/e_entity.cpp:105-109` (`view->m_vecA.z/x/width/tan`).
+- Reference: `ref/rea/ida/WaterTrail/asm/100034D0.asm` `0x1000350c call [edx+12Ch]` (`GetCamera`), `0x10003512 fld [eax+20h]` with no `test`.
+- Effect: NULL dereference when the requested camera is unavailable.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 453. `TOOLS_TACTIC` `IDF` leaks handles/offsets and frees, closes `-1`, accepts negative indices and skips `m_currentRecord` on cache hits (`TOOLS_TACTIC`, `0x10001C00` / `0x10001CD0` / `0x10001D30` / `0x10001E00`)
+
+- Source: `sd1_source/TOOLS_TACTIC/c_idf.cpp:20-136` (`Open`, `Close`, `LoadIndex`, `LoadRecord`, `~IDF`).
+- Reference: `ref/rea/ida/TOOLS_TACTIC/asm/10001C00.asm` early returns at `0x10001c62`/`0x10001c74` without `CloseHandle`, inline filename copy `0x10001c79..0x10001ca0` without a bound; `10001CD0.asm` `0x10001cd6..0x10001ce1` calls `CloseHandle` without a `-1` comparison; `10001D30.asm` `0x10001d7b..0x10001d8e` returns 0 on `malloc` failure without releasing prior buffers; `10001E00.asm` `0x10001e22` signed `jl` accepts negative indices and the cache path at `0x10001e6c` skips the `m_currentRecord` store.
+- Effect: handle/memory leaks, `CloseHandle(-1)`, filename overflow, negative-index reads and stale `m_currentRecord`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 454. `TOOLS_TACTIC::BuildSaveBlock`/`SaveTactic` truncate names and overflow fixed path buffers (`TOOLS_TACTIC`, `0x10002C70` / `0x10002910`)
+
+- Source: `sd1_source/TOOLS_TACTIC/d_entity.cpp:300-304,309-338` (`BuildSaveBlock`/`SaveTactic`: copies names from 256-byte fields into 64-byte buffers, `sprintf(pathBuffer[256], ...)`, `m_tacticName` length unchecked).
+- Reference: `ref/rea/ida/TOOLS_TACTIC/asm/10002C70.asm` `0x10002ccb`/`0x10002d2d`/`0x10002d7f..0x10002d89` (unbounded copies/`sprintf`); `10002910.asm` (`SaveTactic`); entry #224 covers only `LoadTactic`.
+- Effect: long tactic/ship names overflow `pathBuffer`, `m_tacticName` and adjacent fields, or are silently truncated in save blocks.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 455. `TOOLS_TACTIC::LoadIslands`/`LoadNationsInto` lack capacity checks and trust `FindField` results (`TOOLS_TACTIC`, `0x10003B50` / `0x10003C70`)
+
+- Source: `sd1_source/TOOLS_TACTIC/e_draw.cpp:9-32,261-278`: `m_forts[islandCount]` without the 64 cap, `m_nations[nationIndex]` without the 16 cap, and unchecked `FindField("class"/"nation")` passed to `strcpy`/`sscanf`.
+- Reference: `ref/rea/ida/TOOLS_TACTIC/asm/10003B50.asm` `0x10003b8e..0x10003c32` loops with no capacity compare, `0x10003bf7`/`0x10003c2c` field copies; `10003C70.asm` (`LoadNationsInto`) has the same unchecked indexing.
+- Effect: out-of-bounds writes for oversized IDF data and NULL crashes on missing fields.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 456. `TOOLS_TACTIC::ProcessMessage(LPBYTE)` indexes global tables with unbounded payload values (`TOOLS_TACTIC`, `0x10004BB0`)
+
+- Source: `sd1_source/TOOLS_TACTIC/d_entity.cpp:465-663`.
+- `ProcessMessage(LPBYTE)` uses payload values as indices into `m_ourShipNames`/`m_enemyShipNames`/`g_strWeatherNames`/`m_forts`/`m_nations` and other arrays without range checks.
+- Reference: `ref/rea/ida/TOOLS_TACTIC/asm/10004BB0.asm` (row matches 1.0) performs the same unchecked table indexing.
+- Effect: out-of-bounds reads/writes driven by message payload values.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 457. `TOOLS_SHIPEDITOR` `IDF` leaks handles/offsets, closes `-1`, accepts negative indices and skips `m_currentRecord` on cache hits (`TOOLS_SHIPEDITOR`, `0x100016E0` / `0x100017B0` / `0x10001810` / `0x100018E0`)
+
+- Source: `sd1_source/TOOLS_SHIPEDITOR/b_idf.cpp:22-148`.
+- Reference: `ref/rea/ida/TOOLS_SHIPEDITOR/asm/100016E0.asm` `CreateFile` at `0x100016fb`, `ReadFile` at `0x10001738`, `LoadIndex` at `0x1000174b`, filename `rep movs` at `0x10001774`/`0x10001780`; `100017B0.asm` return `0x100017c1` without cleanup; `10001810.asm` `0x10001840`/`0x1000185b` returns 0 on `malloc` failure without free; `100018E0.asm` signed `jl` and cache-hit path without `m_currentRecord`.
+- Effect: handle/memory leaks, `CloseHandle(-1)`, filename overflow, negative-index reads and stale `m_currentRecord`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 458. `TOOLS_SHIPEDITOR::LoadNameTables` fills fixed goods/items tables without capacity or string bounds (`TOOLS_SHIPEDITOR`, `0x10003620`)
+
+- Source: `sd1_source/TOOLS_SHIPEDITOR/f_main.cpp:15-46`: loops over `recordCount` write `g_goods[128][32]`/`g_items` without a `< 128` check and `strcpy` IDF names up to 64 bytes into 32-byte rows.
+- Reference: `ref/rea/ida/TOOLS_SHIPEDITOR/asm/10003620.asm` `0x10003672..0x100036ae` loop without a `128` compare, `rep movsd/movsb` at `0x1000369b`/`0x100036a2`, second loop `0x100036f4..0x10003730`.
+- Effect: out-of-bounds table writes and row overflows for longer goods/items IDFs.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 459. `TOOLS_SHIPEDITOR::LoadGoods` passes `FindField` results to `sprintf`/`sscanf` without NULL checks (`TOOLS_SHIPEDITOR`, `0x10003800`)
+
+- Source: `sd1_source/TOOLS_SHIPEDITOR/f_main.cpp:60-69`.
+- `FindField("filename"/"type"/"weight")` results are passed to `sprintf`/`sscanf` with no NULL tests, and format sizes are unchecked.
+- Reference: `ref/rea/ida/TOOLS_SHIPEDITOR/asm/10003800.asm` pushes `"filename"`/`"type"`/`"weight"` at `0x100038a3`/`0x100038a8`/`0x100038ae`, `0x100038e3`/`0x100038e8`, and calls `sprintf`/`sscanf` at `0x10003907`/`0x1000390c` without testing the returned pointers.
+- Effect: access violation on a record missing any of these fields.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 460. `TOOLS_SHIPEDITOR::OnControlChanged` indexes `m_ships[value]` without a range check and sends an uninitialized `textBuffer` (`TOOLS_SHIPEDITOR`, `0x10004260` / `0x100044FD`)
+
+- Source: `sd1_source/TOOLS_SHIPEDITOR/f_main.cpp:238-331`: `g_world.m_ships[value]` is indexed without a range test; in the `weaponSpin` branch a `value` outside 0..3 leaves `textBuffer` uninitialized before `strlen` and message send.
+- Reference: `ref/rea/ida/TOOLS_SHIPEDITOR/asm/10004260.asm` `0x10004292..0x1000429e` (no range check), `0x100044fd..0x10004557` (uninitialized buffer path), `0x10004564` (`strlen`/send).
+- Effect: out-of-bounds ship record access and undefined text sent for out-of-range weapon indices.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 461. `TOOLS_SHIPEDITOR::ProcessMessage` formats a ship path into a 256-byte buffer without a length limit (`TOOLS_SHIPEDITOR`, `0x10005020`)
+
+- Source: `sd1_source/TOOLS_SHIPEDITOR/f_main.cpp:524-543` (`:529`: `sprintf(pathBuffer, "RESOURCE\\SHIPS\\%s", cursor.PeekText())`).
+- Reference: `ref/rea/ida/TOOLS_SHIPEDITOR/asm/10005020.asm` `0x10005077`/`0x1000507a..0x10005088` performs the unbounded formatting; #311 covers only `UpdateFromControls`/`SaveShip`.
+- Effect: a long ship name overflows the 256-byte stack `pathBuffer`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 462. `ACTION_EDITOR` `IDF` leaks handles/offsets, closes `-1`, accepts negative indices and skips `m_currentRecord` on cache hits (`ACTION_EDITOR`, `0x100042C0` / `0x10004390` / `0x100043F0` / `0x100044C0`)
+
+- Source: `sd1_source/ACTION_EDITOR/action_idf.cpp:19-164`.
+- Reference: `ref/rea/ida/ACTION_EDITOR/asm/100042C0.asm` `CreateFile` at `0x100042db`, `ReadFile` at `0x10004318`, `LoadIndex` at `0x1000432b`, filename `rep movs` at `0x10004354`/`0x10004360`; `10004390.asm` return `0x100043a1` without cleanup; `100043F0.asm` `0x10004420`/`0x1000443b` returns 0 on allocation failure without free; `100044C0.asm` signed `jl` and cache-hit path without `m_currentRecord`.
+- Effect: handle/memory leaks, `CloseHandle(-1)`, filename overflow, negative-index reads and stale `m_currentRecord`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 463. `ACTION_EDITOR::BuildDialogs`/`BuildQuests`/`BuildDialogNodes`/`BuildDialogLinks` `strcpy` into 256-byte stack buffers without bounds (`ACTION_EDITOR`, `0x100032D0` / `0x100034F0` / `0x100037C0` / `0x10002FD0`)
+
+- Source: `sd1_source/ACTION_EDITOR/ACTION_EDITOR.cpp:671,712,745,750,792,797,803`: unbounded `strcpy` from `m_buffer[0x4097]` into `folderName[256]`, `questFileName[256]`, `dialogFile[256]` and `linkName[256]`.
+- Reference: `ref/rea/ida/ACTION_EDITOR/asm/100032D0.asm` `0x10003438`/`0x10003441`; `100034F0.asm` `0x1000365c`/`0x10003663`/`0x1000366a`/`0x100036a1`/`0x100036aa`; `100037C0.asm` `0x1000392c`/`0x10003933`/`0x10003976`/`0x1000397f`/`0x100039d9`/`0x100039e0`; `10002FD0.asm`.
+- Effect: parsing a long dialog/quest buffer entry overflows the stack buffers and corrupts the call frame.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 464. `ACTION_EDITOR::BuildDialogNodes`/`BuildDialogLinks` ignore `ReadFile` results and scan records without bounds (`ACTION_EDITOR`, `0x100034F0` / `0x100037C0`)
+
+- Source: `sd1_source/ACTION_EDITOR/ACTION_EDITOR.cpp:753-783,805-858`.
+- `ReadFile` for the header and records is not checked, the loop uses the unvalidated `headerData[0]`, and `recordData+4` is scanned without a record-size bound.
+- Reference: `ref/rea/ida/ACTION_EDITOR/asm/100034F0.asm` `0x10003722`/`0x10003728`/`0x1000374a`/`0x10003757..0x1000376a`/`0x10003794..0x1000379e`; `100037C0.asm` `0x10003a3c`/`0x10003a6b`/`0x10003ab4..0x10003b24`.
+- Effect: a short/failed read or malformed header leaves the record buffer uninitialized and drives out-of-bounds reads.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 465. `ACTION_EDITOR::ProcessMessage` reads uninitialized `m_building` before the first `Execute` (`ACTION_EDITOR`, `0x10001000` / `0x100010E0` / `0x10001340` / `0x10001390`)
+
+- Source: `sd1_source/ACTION_EDITOR/ACTION_EDITOR.cpp:101,154`.
+- `m_building` (`+0x46D4`) is never initialized by the constructor or `Init`; `ProcessMessage` reads it (`:154`) before the first `Execute` writes 0 (`:101`), so the first messages act on garbage state.
+- Reference: `ref/rea/ida/ACTION_EDITOR/asm/10001000.asm` constructor does not write `+46D4h`; `100010E0.asm` (`Init`) does not initialize it; `10001340.asm` (`Execute`) stores 0; `10001390.asm` `0x1000139c` reads `[ebp+46D4h]`.
+- Effect: undefined behaviour and skipped/incorrect message handling before the first `Execute`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 466. `DAMAGE::Normalize`/`MoveByNormal` divide by zero on degenerate triangles (`DAMAGE`, `0x10002B00`)
+
+- Source: `sd1_source/DAMAGE/b_damage.cpp:717-724,733-745`.
+- `1.0f / sqrt(...)` is computed without checking for a zero-length normal or degenerate triangle, producing inf/NaN that is then added to vertex positions.
+- Reference: `ref/rea/ida/DAMAGE/asm/10002B00.asm` `0x10002c94 fsqrt`, `0x10002ca2 fdiv [ebp+var_A8]` with no zero test, followed by `fadd`/`fstp` of vertices at `0x10002cf9..0x10002d02`.
+- Effect: infinite/NaN vertex normals/positions for degenerate damage geometry.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 467. `ADDRESS_MAKER` destructor uses `m_api`/`m_listHandle` after a failed `Init` (`ADDRESS_MAKER`, `0x10001000` / `0x10001100` / `0x10001090`)
+
+- Source: `sd1_source/ADDRESS_MAKER/ADDRESS_MAKER.h:23-31`; `sd1_source/ADDRESS_MAKER/a_address_maker.cpp:13-70`.
+- `CreateEntity` allocates `0xFC` bytes and writes only `+0A4` and `+0AC = -1`; `+0A0` (`m_listHandle`) is not initialized. `Init` stores `m_api` before its early returns; the destructor reads `m_api`/`m_listHandle` without checks.
+- Reference: `ref/rea/ida/ADDRESS_MAKER/asm/10001000.asm` (`CreateEntity`) writes only `+0A4`/`+0AC=-1`; `10001100.asm` early returns at `0x10001117`/`0x10001135`/`0x1000119d` and `+0A0h` stores at `0x10001259`/`0x10001268`; `10001090.asm` `0x100010b6`/`0x100010cd` dereference the fields without tests.
+- Effect: access violation/garbage handle release when an entity is destroyed after failed `Init`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 468. `DIALOG_TERMINAL` destructor uses uninitialized API/font/popup/cursor fields after early `Init` returns (`DIALOG_TERMINAL`, `0x100010F0` / `0x100017C0`)
+
+- Source: `sd1_source/DIALOG_TERMINAL/a_main.cpp:102-115,180-324` (destructor uses `m_api`, `m_font`, `m_fontShadow`, `m_popup`, `m_savedCursorMode`; `Init` has early returns before all are assigned).
+- Reference: `ref/rea/ghidra/DIALOG_TERMINAL/asm/100010F0.asm` `0x100010f4`/`0x10001107`/`0x10001115`/`0x10001124`/`0x10001165`/`0x1000116b` call through the fields without checks; `ref/rea/ida/DIALOG_TERMINAL/asm/100017C0.asm` shows the early `Init` returns.
+- Effect: NULL/garbage dereference or release on destruction after a failed `Init`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 469. `CHARACTER_EDITOR` `IDF` leaks handles/offsets and frees, closes `-1`, accepts negative indices and skips `m_currentRecord` on cache hits (`CHARACTER_EDITOR`, `0x100036F0` / `0x10003820` / `0x100038F0` / `0x100037C0` / `0x10003600` / `0x10003B50`)
+
+- Source: `sd1_source/CHARACTER_EDITOR/idf.cpp:50-73,75-100` (`Open`/`LoadIndex`) plus `LoadRecord`/`Close`/`FindField`.
+- Reference: `ref/rea/ida/CHARACTER_EDITOR/asm/100036F0.asm` (`Open`), `10003820.asm`/`100038F0.asm` (`LoadIndex`/`LoadRecord`), `100037C0.asm` (`Close`), `10003600.asm` (`~IDF`), `10003B50.asm` (`FindField`): failure paths leak handles/offsets, `CloseHandle(-1)`, unbounded filename copy, negative index accepted, cache hit does not update `m_currentRecord`; the original rows match 100%.
+- Effect: handle/memory leaks, `CloseHandle(-1)`, filename overflow, negative-index reads and stale `m_currentRecord`; `FindField` scans stale fields.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 470. `QUEST_EDITOR` `IDF` leaks handles/offsets and frees, closes `-1`, accepts negative indices and skips `m_currentRecord` on cache hits (`QUEST_EDITOR`, `0x10001140` / `0x10001270` / `0x10001340` / `0x10001050` / `0x100010D0`)
+
+- Source: `sd1_source/QUEST_EDITOR/quest_idf.cpp:19-164`.
+- Reference: `ref/rea/ida/QUEST_EDITOR/asm/10001140.asm` (`Open`), `10001270.asm` (`Close`), `10001340.asm` (`LoadIndex`), `10001050.asm` (`LoadRecord`), `100010D0.asm`/`10001050.asm` (`FindField` area): leaks/`CloseHandle(-1)`/unbounded `strcpy`/negative index/cache-hit without `m_currentRecord`; rows match 100%.
+- Effect: handle/memory leaks, `CloseHandle(-1)`, filename overflow, negative-index reads and stale `m_currentRecord`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 471. `ADDRESS_MAKER` `IDF` leaks handles/offsets and frees, closes `-1`, copies the filename without bound and skips `m_currentRecord` on cache hits (`ADDRESS_MAKER`, `0x100018B0` / `0x100019E0` / `0x10001AB0` / `0x100017C0` / `0x10001840` / `0x10001980`)
+
+- Source: `sd1_source/ADDRESS_MAKER/c_idf.cpp:37-65,85-124,121-164,180-197`.
+- Reference: `ref/rea/ida/ADDRESS_MAKER/asm/100018B0.asm` (`Open`), `100019E0.asm` (`LoadIndex`), `10001AB0.asm` (`LoadRecord`/`FindField`), `100017C0.asm` (`Close`), `10001840.asm`/`10001980.asm`; IDF rows match 100% and show leaks/`CloseHandle(-1)`/unbounded `strcpy`/negative index/cache-hit without `m_currentRecord`.
+- Effect: handle/memory leaks, `CloseHandle(-1)`, filename overflow, negative-index reads and stale `m_currentRecord`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 472. `DIALOG_TERMINAL` `IDF` leaks handles/offsets, closes `-1`, copies the filename without bound and skips `m_currentRecord` on cache hits (`DIALOG_TERMINAL`, `0x10004A50` / `0x10004B80` / `0x10004C50` / `0x100049E0` / `0x10004960`)
+
+- Source: `sd1_source/DIALOG_TERMINAL/d_idf.cpp:19-185` (`Open`/`LoadIndex`/`LoadRecord`/`Close`/`FindField`/`FindRecord`).
+- Reference: `ref/rea/ida/DIALOG_TERMINAL/asm/10004A50.asm` (`Open` returns without `Close`), `10004B80.asm` (`LoadIndex`), `10004C50.asm` (`LoadRecord`), `100049E0.asm` (`Close`), `10004960.asm` (destructor); rows `0x10004910..0x10004e90` match 100% and show leaks/`CloseHandle(-1)`/unbounded `strcpy`/negative index/cache-hit without `m_currentRecord`.
+- Effect: handle/memory leaks, `CloseHandle(-1)`, filename overflow, negative-index reads and stale `m_currentRecord`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 473. `QUEST_EDITOR` `BuildDialogs`/`AppendDword`/`AppendBytes` bypass the `m_buffer` capacity and `folderName` bound (`QUEST_EDITOR`, `0x100039E0` / `0x10001950`)
+
+- Source: `sd1_source/QUEST_EDITOR/quest_ui.cpp:361-385`; `sd1_source/QUEST_EDITOR/QUEST_EDITOR.h:47-64`; `sd1_source/QUEST_EDITOR/QUEST_EDITOR.cpp:211,228,296-297,370-371,420-421`.
+- `BuildDialogs` does `strcpy(folderName, m_buffer + 6)` into `char[256]` without a NUL/size guarantee; `AppendDword`/`AppendBytes`/`m_buffer[m_used]` append without checking `EDITOR_FILE_BUFFER_CAPACITY` (0x4097).
+- Reference: `ref/rea/ida/QUEST_EDITOR/asm/100039E0.asm` `0x10003b4f`/`0x10003b58` inline `rep movs`; `10001950.asm` inline `rep movs` into `[ebx+1F0h]` without a `cmp` against `0x4097`; entries #308/#309 cover other paths only.
+- Effect: stack/object corruption when dialog/quest content exceeds the fixed buffers.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 474. `DIALOG_TERMINAL` performs unbounded string copies in dialog loading/message handlers (`DIALOG_TERMINAL`, `0x10002130` / `0x10003190` / `0x10002F70` / `0x10003A70` / `0x100017C0`)
+
+- Source: `sd1_source/DIALOG_TERMINAL/a_main.cpp:283` (`sscanf(..., "%s", m_fontName)` in `Init`), `:371-384` (`strcpy(recordName[256], message)` at `:375`, `strcpy(fileName, message)` at `:379`, `strcpy(recordName, ...)` at `:380`, `strcpy(m_messageText, ...)` at `:384`), `:412-431` (`wsprintfA(g_dialogPath[MAX_PATH], ...)` at `:412`, `strcpy(m_dialogName, message)` at `:421`, `strcpy(recordName/fileName, ...)` at `:430-431`), `:942` (`sprintf(entryBuffer[260], ...)`), `:961` (`strcpy(actionText[256], ...)` in `SelectLink`).
+- Reference: `ref/rea/ida/DIALOG_TERMINAL/asm/10002130.asm` inline `rep movs`/`wsprintfA` at `0x100023ae`; `10003190.asm` `0x100031e1`/`0x100031ea`; `10002F70.asm` `sprintf` at `0x100030cf`; `10003A70.asm` `0x10003aa5`/`0x10003abd`; `100017C0.asm` (`Init`).
+- Effect: long dialog/message strings overflow fixed stack/object buffers.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 475. `DIALOG_TERMINAL::UpdateSlide` dereferences an unchecked `GetCamera(0)` result (`DIALOG_TERMINAL`, `0x10002C50`)
+
+- Source: `sd1_source/DIALOG_TERMINAL/a_main.cpp:611-614,615-627`: `memcpy(surfaceDesc, surfaceData, sizeof(ENGINE_CAMERA_RECORD))` after `GetCamera(0)` is used without a NULL test; called from `Execute` every frame.
+- Reference: `ref/rea/ida/DIALOG_TERMINAL/asm/10002C50.asm` `0x10002d34` loads `m_api`, `0x10002d3d call [eax+12Ch]` (`GetCamera`), `0x10002d4e mov esi,eax`, `0x10002d50..0x10002d60 rep movsd/movsb` with no `test eax,eax`.
+- Effect: NULL dereference every frame when camera slot 0 is absent.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 476. `XWINDOWS` local `WS_LIST::ProcessMessage(NOTIFY_ACTION)` indexes `m_items[m_selected]` without bounds (`XWINDOWS`, `0x10002840`)
+
+- Source: `sd1_source/XWINDOWS/c_list.cpp:287-298` (`m_selected` indexing at `:289`/`:293`).
+- Reference: `ref/rea/ida/XWINDOWS/asm/10002840.asm` case `0x38D` `0x10002927..0x10002982`; `0x10002950` shift/`lea`, `0x1000295f repne scasb` with no `cmp` against `m_count`. This is the XWINDOWS copy of the class whose WS_LIST counterpart is #321.
+- Effect: out-of-bounds read/write through `m_items[m_selected]` on a notify message with an invalid selection.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 477. `XWINDOWS` local `WS_BACKGROUND`/`WS_LIST` fields are uninitialized until their first messages (`XWINDOWS`, `0x10001080` / `0x10001130` / `0x100016B0` / `0x10002130` / `0x100021B0` / `0x10002730`)
+
+- Source: `sd1_source/XWINDOWS/b_background.cpp:8-19,21-127,194-204`; `sd1_source/XWINDOWS/c_list.cpp:7-14,16-139,146,175,236,246,289-291,338-355,449,546,557`.
+- The local widget constructors/`Init` do not initialize the flags (`+0x0A04`), list fields (`+0x5254`/`+0x5220`/`+0x5224`) that are read by later message/realize paths.
+- Reference: `ref/rea/ida/XWINDOWS/asm/10001080.asm`/`10001130.asm` have no store to `+0A04h` while `100016B0.asm` reads it; `10002130.asm` constructor and `100021B0.asm` `Init` omit `+5254/+5220/+5224`, which `10002730.asm` reads.
+- Effect: garbage flags/list state before the first `SET_FLAGS`/init message, causing random behaviour.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 478. `XWINDOWS` ignores widget `Init` results and dereferences unchecked `new` results (`XWINDOWS`, `0x10003CB0` / `0x100021B0`)
+
+- Source: `sd1_source/XWINDOWS/d_manager.cpp:234-239` (result of widget `Init` ignored); `sd1_source/XWINDOWS/c_list.cpp:50-51` (unchecked allocation/creation).
+- Reference: `ref/rea/ida/XWINDOWS/asm/10003CB0.asm` lines 79-91 call `Init` without a `test` and continue at `0x10003D6C mov eax,esi`; `100021B0.asm` lines 80-90 branch on a NULL `new` result (`0x100022AA xor eax,eax`; `0x100022B2 mov edx,[eax]`) and still dereference it.
+- Effect: widgets remain half-initialized after a failed `Init`, and an allocation failure dereferences NULL.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 479. `WS_BACKGROUND` leaves `m_flags` (`+0x0A04`) uninitialized until `SET_FLAGS` (`WS_BACKGROUND`, `0x10001080` / `0x10001160` / `0x100016A0`)
+
+- Source: `sd1_source/WS_BACKGROUND/WS_BACKGROUND.cpp:8-127,202-218` (`m_flags` is not initialized by `CreateEntity`/`Init`, read in `Realize`).
+- Reference: `ref/rea/ida/WS_BACKGROUND/asm/10001080.asm`/`10001160.asm` have no store to `+0A04h`; `100016A0.asm` reads the field during realize.
+- Effect: garbage flags/visibility/state before the first `SET_FLAGS` message.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 480. `WS_BUTTON` destructor reads uninitialized `m_bg` and calls `m_api` after an early `Init` failure (`WS_BUTTON`, `0x100011A0` / `0x100011F0`)
+
+- Source: `sd1_source/WS_BUTTON/WS_BUTTON.h:18-23`; `sd1_source/WS_BUTTON/WS_BUTTON.cpp:69-110` (destructor releases `m_bg` at `+0x10EC` and calls through `m_api`; `Init` has early returns before the field stores at `:110`).
+- Reference: `ref/rea/ida/WS_BUTTON/asm/100011A0.asm` lines 8-19 `0x100011a3`/`0x100011b3`/`0x100011c3` without checks; `100011F0.asm` early returns `0x100011fd`/`0x10001226`/`0x100012a6` before the store at `0x100012e2`.
+- Effect: garbage background release/NULL API call on destruction after failed `Init`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 481. `WS_EDITSTRING` destructor reads uninitialized `m_bg`/`m_api` after an early `Init` failure (`WS_EDITSTRING`, `0x10001120` / `0x10001170`)
+
+- Source: `sd1_source/WS_EDITSTRING/WS_EDITSTRING.h:19-23`; `sd1_source/WS_EDITSTRING/WS_EDITSTRING.cpp:25-75`.
+- Reference: `ref/rea/ida/WS_EDITSTRING/asm/10001120.asm` lines 8-19 `0x10001123`/`0x10001133`/`0x10001143` without checks; `10001170.asm` early returns `0x10001183`/`0x100011ac` before the store at `0x1000128b`.
+- Effect: NULL/garbage dereference or resource release on destruction after failed `Init`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 482. `WS_EDITSTRING::Init` leaves `m_rect`, `m_clip` and `m_caretOn` uninitialized and `Layout` publishes them (`WS_EDITSTRING`, `0x10001170` / `0x100015A0`)
+
+- Source: `sd1_source/WS_EDITSTRING/WS_EDITSTRING.cpp:25-75,126,151-177,200-205,221-237`.
+- `Init` misses stores to `m_rect` (`+0x10A0`), `m_clip` (`+0x10B4..0x10C3`) and `m_caretOn` (`+0x10E0..0x10EF`); `Layout` reads `m_rect.top/left` and publishes the uninitialized `m_clip`.
+- Reference: `ref/rea/ida/WS_EDITSTRING/asm/10001170.asm` store list omits those offsets; `100015A0.asm` (`Layout`) reads them.
+- Effect: garbage layout/clip/caret state before the first geometry message.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 483. `WSPOPUP` `IDF::Open`/`LoadIndex`/`Close` leak handles/keys and close `-1` (`WSPOPUP`, `0x10001600` / `0x100016D0` / `0x10001730`)
+
+- Source: `sd1_source/WSPOPUP/d_idf.cpp:26-79` (`Open`/`LoadIndex`), `:81-106` (`Close`).
+- Reference: `ref/rea/ida/WSPOPUP/asm/10001600.asm` lines 17-26 `0x10001640..0x10001666`/`0x10001669..0x10001676`; `100016D0.asm` lines 10-14; `10001730.asm` (`Close`/`~IDF`). `Open` returns 0 on `ReadFile`/`LoadIndex` failure without `CloseHandle`; `LoadIndex` leaves dangling `m_keys` on failure; `Close` treats `-1` as open.
+- Effect: handle/array leaks on malformed IDF and `CloseHandle(-1)`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 484. `WSPOPUP` `IDF::LoadRecord` accepts negative indices and skips `m_currentRecord` on cache hits (`WSPOPUP`, `0x10001800`)
+
+- Source: `sd1_source/WSPOPUP/d_idf.cpp:108-152`.
+- Reference: `ref/rea/ida/WSPOPUP/asm/10001800.asm` lines 22-25 signed `cmp`/`jl` (negative index accepted), `0x1000186c mov eax,[edi+esi*4]`; cache-hit path `0x100018a3..0x100018e7` returns without writing `m_currentRecord`, whereas the disk path stores it at `0x1000192e`.
+- Effect: negative-index reads before the offset table and stale `m_currentRecord` on repeated records.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 485. `WSPOPUP::Draw` dereferences an unchecked `GetCamera(0)` result (`WSPOPUP`, `0x10002000` / `0x10002430`)
+
+- Source: `sd1_source/WSPOPUP/e_wspopup.cpp:125,139` (`SetFontCacheClipRect(&cameraView->m_rect)`).
+- Reference: `ref/rea/ida/WSPOPUP/asm/10002000.asm` lines 10-14 call `[eax+12Ch]` (`GetCamera`) and `mov edi,eax` without a `test`, using the result at `0x100020dd`/`0x100020e3`; call site `10002430.asm`.
+- Effect: NULL dereference when camera slot 0 is absent.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 486. `WSPOPUP2::Init` ignores a failed `InitResources()` result and returns success (`WSPOPUP`, `0x100028E0`)
+
+- Source: `sd1_source/WSPOPUP/f_wspopup2.cpp:19,37`.
+- Reference: `ref/rea/ida/WSPOPUP/asm/100028E0.asm` `0x1000294d call sub_10001CA0` (`InitResources`) with no `test`, followed by `0x100029c3 mov eax,1`.
+- Effect: `Init` returns 1 with missing resources, leading to later invalid sprite/font use.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 487. `WS_SPIN` leaves `m_unusedChild` uninitialized and its destructor reads uninitialized children/API after a failed `Init` (`WS_SPIN`, `0x10001000` / `0x10001090` / `0x10001120`)
+
+- Source: `sd1_source/WS_SPIN/WS_SPIN.h:16-24,18-19,73`; `sd1_source/WS_SPIN/WS_SPIN.cpp:21-33,46-54`.
+- `m_unusedChild` (`+0xFC`) is never assigned but is used in `Init` (`SET_FLAGS`) and the destructor (`DELETE_ENTITY`); the destructor after a failed `Init` also reads uninitialized `m_btnLeft`/`m_btnRight`/`m_api` (covering B17-WS2-M01 and M02).
+- Reference: `ref/rea/ida/WS_SPIN/asm/10001000.asm` has no store to `+0FCh`; `10001120.asm` `0x1000124a mov ecx,[esi+0FCh]`/`0x1000125f`/`0x10001266`, early returns `0x1000113a`/`0x10001163`; `ref/rea/ida/WS_SPIN/asm/10001090.asm` `0x10001093`/`0x1000109f`/`0x100010a1`/`0x100010a3`, `0x100010bc`/`0x100010df`/`0x100010a3`.
+- Effect: `SET_FLAGS` targets a garbage child/entity handle; destruction dereferences garbage/`NULL` `m_api`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 488. `WS_HMENU` destructor reads `m_bg` and calls `m_api` after an early `Init` failure (`WS_HMENU`, `0x10001050` / `0x10001150` / `0x10001200`)
+
+- Source: `sd1_source/WS_HMENU/WS_HMENU.h:28-32`; `sd1_source/WS_HMENU/WS_HMENU.cpp:67-104`.
+- Reference: `ref/rea/ida/WS_HMENU/asm/10001050.asm` constructor has no store to `+21FCh`; `10001200.asm` early returns at `0x1000121a`/`0x10001243` before the store at `0x10001303`; `10001150.asm` destructor `0x10001153`/`0x1000115f`/`0x10001163`/`0x10001173` without checks.
+- Effect: garbage background release/NULL API call on destruction after failed `Init`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 489. `WS_PROGRESS` destructor reads uninitialized `m_child` and calls `m_api` after an early `Init` failure (`WS_PROGRESS`, `0x10001050` / `0x100011C0` / `0x10001210`)
+
+- Source: `sd1_source/WS_PROGRESS/WS_PROGRESS.h:18-22`; `sd1_source/WS_PROGRESS/WS_PROGRESS.cpp:70-101`.
+- Reference: `ref/rea/ida/WS_PROGRESS/asm/10001050.asm` constructor has no store to `+190`; `10001210.asm` early returns at `0x10001225`/`0x1000124e` before the store at `0x100012fb`; `100011C0.asm` destructor `0x100011c3`/`0x100011cf`/`0x100011d3`/`0x100011e3` without checks.
+- Effect: garbage child release/NULL API call on destruction after failed `Init`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 490. `WS_SLIDER` destructor reads uninitialized `m_child` and calls `m_api` after an early `Init` failure (`WS_SLIDER`, `0x10001090` / `0x10001120` / `0x10001170`)
+
+- Source: `sd1_source/WS_SLIDER/WS_SLIDER.h:17-21`; `sd1_source/WS_SLIDER/WS_SLIDER.cpp:26-62`.
+- Reference: `ref/rea/ida/WS_SLIDER/asm/10001090.asm` has no store to `+104`; `10001170.asm` early returns at `0x10001185`/`0x100011ae`; `10001120.asm` destructor `0x10001123`/`0x1000112f`/`0x10001133`/`0x10001143` without checks.
+- Effect: garbage child release/NULL API call on destruction after failed `Init`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 491. `SUN::LoadWeatherIni` loops forever on an unknown key or a line with leading whitespace (`SUN`, `0x10001FC0`)
+
+- Source: `sd1_source/SUN/SUN.cpp:419-443`: on an unrecognized key/leading-space line the code calls `SetFilePointer` with `-1` (rewinding) and `continue` returns to the same character without advancing the read position.
+- Reference: `ref/rea/ida/SUN/asm/10001FC0.asm` `0x1000295d` (`SetFilePointer` rewind), `0x1000296d..0x10002987`, and `0x1000298d jmp def_10002A8A` back to `0x100028f4`; `notes/sun.md:142-143` incorrectly describes this as skipping to the next key.
+- Effect: loading a customized `weather.ini` containing an unknown key or an indented line hangs the process in an infinite loop.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 492. `CSmokeContainer::Init` stores an unchecked `GetService(...,3)` result in `g_soundService` (`Smoke`, `0x10002160` / `0x100012D0` / `0x100011C0`)
+
+- Source: `sd1_source/Smoke/d_container.cpp:29-30` (`g_soundService = (SOUND_API *)api->GetService(...,3)`); `sd1_source/Smoke/b_fire.cpp:23-27,49-54,61-66,72-100` (`CFireFort` calls through it).
+- Reference: `ref/rea/ida/Smoke/asm/10002160.asm` `0x100021d1 mov dword_10009860,eax` with no `test`; calls through `g_soundService` at `100012D0.asm` `0x100012ee`/`0x1000134d`/`0x1000138f` and `100011C0.asm` `0x100011d3`.
+- Effect: NULL sound-service dereference in smoke/fire sound playback when layer 3 is unavailable.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 493. `CSmoke::Init` divides `1.0f / duration` when `duration == 0` (`Smoke`, `0x10001970` / `0x10002220`)
+
+- Source: `sd1_source/Smoke/c_smoke.cpp:52-53,75-77,130` (`elapsedFraction = ... / duration`); `sd1_source/Smoke/d_container.cpp:56,79` passes `duration` without validation.
+- Reference: `ref/rea/ida/Smoke/asm/10001970.asm` `0x10001a05 fild`, `0x10001a09 fst`, `0x10001a0c fld 1.0`, `0x10001a12 fdiv st,st(1)` with no zero test; `10002220.asm` passes the unvalidated duration.
+- Effect: division by zero yields inf/NaN (`elapsedFraction` becomes NaN from `inf * 0`), corrupting smoke lifetimes/rendering.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 494. `SHADER::Init` `memcpy`s from an unchecked `GetGameConfig()` result (`SHADER`, `0x100011C0`)
+
+- Source: `sd1_source/SHADER/SHADER.cpp:77`: `memcpy(g_interface, m_api->GetGameConfig(), sizeof(g_interface))` with no NULL check.
+- Reference: `ref/rea/ida/SHADER/asm/100011C0.asm` `0x100013b2`/`0x100013b4 call [edx+7Ch]` (`GetGameConfig`), `0x100013bc mov esi,eax`, `0x100013c5 rep movsd` with no `test`; same class as TACTICLOGIC #318.
+- Effect: NULL source dereference in `Init` if the game config is unavailable.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 495. `SKIP_TIME` `IDF` leaks handles/offsets, closes `-1`, accepts negative indices and skips `m_currentRecord` on cache hits (`SKIP_TIME`, `0x10001140` / `0x10001270` / `0x10001340` / `0x10001210` / `0x100010D0`)
+
+- Source: `sd1_source/SKIP_TIME/b_idf.cpp:19-72` (`Open`), `:74-100` (`LoadIndex`), `:102-146` (`LoadRecord`/`Close`/`~IDF` area).
+- Reference: `ref/rea/ida/SKIP_TIME/asm/10001140.asm` `0x1000119e`/`0x100011a2` and `0x100011b0`/`0x100011b4` (`Open` failure returns without `CloseHandle`/cleanup); `10001270.asm` `0x100012c9`/`0x100012cd`; `10001340.asm` `0x10001362`/`0x100013ac`, cache-hit path `0x100013e3..0x10001427` versus disk store `0x1000146e` (`m_currentRecord`), `10001210.asm` `0x10001216..0x10001221` (`CloseHandle` without `-1` test), `100010D0.asm` destructor; `LoadIndex` ignores `LoadRecord` failures and leaks `m_offsets`.
+- Effect: handle/memory leaks, `CloseHandle(-1)`, negative-index reads and stale `m_currentRecord`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 496. `SKIP_TIME` destructor calls through NULL/uninitialized world API/node fields after a failed `Init` (`SKIP_TIME`, `0x10002E10` / `0x10002DD0`)
+
+- Source: `sd1_source/SKIP_TIME/SKIP_TIME.h:106-112`; `sd1_source/SKIP_TIME/d_main.cpp:51-54,56-81`.
+- The destructor calls `m_world.api->GetSetTimeScale` and `nodeApi->ReleaseSprite` without checking the world API/node fields, which are NULL/uninitialized when `Init` returned early (`CreateEntity` does not zero them).
+- Reference: `ref/rea/ida/SKIP_TIME/asm/10002E10.asm` `0x10002e13`/`0x10002e1f`/`0x10002e23`/`0x10002e2a`/`0x10002e2c`/`0x10002e2f`/`0x10002e46`/`0x10002e48` without checks; `10002DD0.asm` (`CreateEntity`) does not initialize the object.
+- Effect: access violation on destruction after a failed `Init`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 497. `SKIP_TIME::Execute` dereferences unchecked `GetCamera(0)` and `GetGameConfig()` results (`SKIP_TIME`, `0x100032A0`)
+
+- Source: `sd1_source/SKIP_TIME/d_main.cpp:397,405-443,456-458`.
+- Reference: `ref/rea/ida/SKIP_TIME/asm/100032A0.asm` `0x100032c1..0x100032d6 call [edx+12Ch]` (`GetCamera`) result in `edi` with no `test`, `0x1000343a mov [edi+34h]`; `0x100034fa..0x10003505 call GetGameConfig` followed by `test byte ptr [eax+14h],1` with no NULL test. Entry #138 covers only `Init`.
+- Effect: NULL dereference every frame when camera slot 0 or the game config is unavailable.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 498. `Fakels_Group` dereferences unchecked `GetTrack`/`GetLight` results in `ProcessMessage`/`Execute` (`Fakels_Group`, `0x10001270` / `0x100015A0`)
+
+- Source: `sd1_source/Fakels_Group/Fakels_Group.cpp:138,139,182-187,221-223,245-246`.
+- Reference: `ref/rea/ida/Fakels_Group/asm/10001270.asm` `0x100013a0 call [edx+54h]` (`GetTrack`), `0x100013a3 mov esi,eax`, `0x100013ac..0x100013b0 strncmp` without a test; `0x100014f2 call [edx+0A0h]` (`GetLight`), `0x100014fe lea esi,[eax+0Ch]`, `0x10001501 add eax,24h` and writes with no test; `100015A0.asm` `0x10001653`/`0x10001656`/`0x1000165a`, `0x100016df`/`0x100016e5`/`0x100016e7`. Not covered by #384-#386.
+- Effect: NULL dereference in message animation/light updates when the track/light lookup fails.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 499. `FISH_GROUP::Init(float x, float z)` ignores its arguments and spawns the school around the origin (`Fish`, `0x10001860` / `0x10001460` / `0x10001990`)
+
+- Source: `sd1_source/Fish/c_fish_group.cpp:26-40` (`m_x = cos(...) * dist`, `m_z = sin(...) * dist` from the origin); `sd1_source/Fish/b_fish.cpp:59` (`Spawn` passes camera coordinates); `sd1_source/Fish/FISH.h:49`.
+- Reference: `ref/rea/ida/Fish/asm/10001860.asm` (195 bytes) reads only `rand`/`sin`/`cos` and never reads `arg_0`/`arg_4`; `10001460.asm` `0x100014ef`/`0x100014f2`/`0x100014f6` passes the view coordinates, which `10001520.asm`/`100016e8.asm` and `10001990.asm` use for the update comparison. All rows match 100%.
+- Effect: fish groups spawn around world origin instead of the camera/player position, so they appear far from the player until the update logic compares against the real coordinates.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 500. `zombi` `IDF` closes `-1`, leaks handles/offsets, copies the filename without bound and skips `m_currentRecord`/scans stale fields (`zombi`, `0x100011C0` / `0x100012D0` / `0x100013E0` / `0x100015C0`)
+
+- Source: `sd1_source/zombi/b_idf.cpp:26-61` (`Open`/`~IDF`), `:73-87` (`Close`), `:97-145` (`LoadIndex`/`LoadRecord`), `:150-165` (`FindField`).
+- Reference: `ref/rea/ida/zombi/asm/100011C0.asm` `0x100011eb`/`0x100011f1`/`0x10001205`/`0x10001276..0x10001281`; `100012D0.asm` `0x1000131b`/`0x1000132d`/`0x10001361`/`0x1000136c`; `100013E0.asm` `0x10001402`/`0x10001483..0x100014c7`/`0x1000150e`; `100015C0.asm` `0x100015d6`. Rows match 100%.
+- Effect: handle/memory leaks, `CloseHandle(-1)`, unbounded `strcpy` into `m_filename`, ignored `LoadRecord` failures, negative-index/cache-hit stale `m_currentRecord`, and `FindField` scanning stale record fields.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 501. `zombi::Init`/`LoadActions` read uninitialized `m_actions` and trust IDF data/capacities (`zombi`, `0x100016F0` / `0x10004300` / `0x10001930` / `0x10004DF0` / `0x10002FA0`)
+
+- Source: `sd1_source/zombi/c_logic.cpp:41-42,162,227,229`; `sd1_source/zombi/d_ai.cpp:402,524-530,978-1030,1034`.
+- `Init` reads `m_actions[0]` before the `memset` that clears the array; `LoadActions` includes `recordCount` as a valid loop index, passes NULL `FindField` results to `strcmpi`/`strlen`/`sscanf`, uses an uninitialized `animFileName`, stores `sab1`/`sab2` without a 2-entry cap and `m_points` without the 100-entry cap, computes `% m_id` without a zero check, and overflows `m_actionsPath[60]`/`fileName[80]`.
+- Reference: `ref/rea/ida/zombi/asm/100016F0.asm` `0x100017c4`/`0x100017d5`; `10004300.asm` `0x10004ba1`/`0x10004ba7`/`0x10004ce8`/`0x10004d5e..0x10004dca`; `10001930.asm` `0x10001cdf..0x10001d29`; `10004DF0.asm`; `10002FA0.asm` `0x10002ffd`. Extends #64/#87/#90 to these sub-defects.
+- Effect: undefined behaviour/garbage action state at startup, NULL dereferences and buffer overflows on modified or malformed character action IDFs, and division by zero when `m_id == 0`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 502. `MAN` `IDF` closes `-1`, leaks handles/offsets, copies the filename without bound and skips `m_currentRecord`/scans stale fields (`MAN`, `0x100012A0` / `0x100014A0`)
+
+- Source: `sd1_source/MAN/b_idf.cpp:47-64,88-109,112-148,151-165`.
+- Reference: `ref/rea/ida/MAN/asm/100012A0.asm` `0x100012bb`/`0x100012c1`/`0x100012f8`/`0x1000130b`; `100014A0.asm` `0x100014c2`/`0x100015ce`. Rows match 100%.
+- Effect: handle/memory leaks, `CloseHandle(-1)`, unbounded `strcpy`, ignored `LoadRecord`, negative-index/cache-hit stale `m_currentRecord`, and `FindField` scanning stale fields.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 503. `MAN::LoadActions` only clears on a successful open, loops without limit and trusts IDF field results/capacities (`MAN`, `0x10003F00` / `0x10001A80`)
+
+- Source: `sd1_source/MAN/d_logic.cpp:752-782`; `sd1_source/MAN/c_man.cpp:195,197`.
+- `memset(m_actions)` runs only when `IDF::Open` succeeds; the read loop is an unbounded `while (1)`; `FindField` results are passed to `strlen`/`strcmp`/`sscanf` without NULL checks; `sab1`/`sab2` are stored without the 2-entry cap.
+- Reference: `ref/rea/ida/MAN/asm/10003F00.asm` `0x10004836`/`0x10004868`/`0x100048e8..0x100048f4` (loop/cap), `10001A80.asm` `0x10001dc7..0x10001e11`. Entry #64 covers only the NULL `speed` field for 4-column IDFs.
+- Effect: stale action arrays on failed open, unbounded reads/overflows with malformed IDFs, NULL dereferences in string functions and `sab1`/`sab2` overflow past their arrays.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 504. `drunkard` `DRUNKARD_IDF` closes `-1`, leaks handles/offsets and skips `m_currentRecord` on cache hits (`drunkard`, `0x10002570` / `0x10002770`)
+
+- Source: `sd1_source/drunkard/d_file.cpp:51-67,81-96,105-145,154-166`.
+- Reference: `ref/rea/ida/drunkard/asm/10002570.asm` `0x1000258b`/`0x10002591`/`0x100025c8`/`0x100025db`; `10002770.asm` `0x10002792`/`0x1000289e`. Rows match 100%.
+- Effect: handle/memory leaks, `CloseHandle(-1)`, unbounded filename copy, negative-index reads and stale `m_currentRecord`.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 505. `drunkard::Init`/`LoadAnimSet`/`Execute` read uninitialized `m_anims`, trust IDF data/capacities and divide by zero (`drunkard`, `0x100011D0` / `0x10001BC0` / `0x100016F0` / `0x100012F0`)
+
+- Source: `sd1_source/drunkard/b_drunkard.cpp:33-34,74,77,186-194,218-223,326-358,193,222`.
+- `Init` reads `m_anims[0]` before initialization; `LoadAnimSet` includes `recordCount`, passes NULL `FindField` results to `strcmpi`/`strcat`/`strlen`/`sscanf`, and loops `while (1)` without a capacity cap; `Execute` divides by `m_totalWeight == 0` (continues after a `MessageBox`) and computes `% m_id` when `m_id == 0`; `sprintf` into `m_modelPath[80]` is unbounded.
+- Reference: `ref/rea/ida/drunkard/asm/100011D0.asm` `0x1000127b`/`0x10001281`; `10001BC0.asm` `0x100021b8..0x100021c1`/`0x100021a6`/`0x100021ac`/`0x10002202`/`0x10002207`/`0x100022a4`/`0x100022a9`/`0x100022d4`/`0x100022d9`/`0x10002357..0x100023c6`; `100016F0.asm` `0x10001791`/`0x100017be`/`0x100018af`/`0x100017aa`/`0x1000189b`; `100012F0.asm` `0x10001369..0x10001392`. Entry #87 does not cover `m_modelPath`.
+- Effect: garbage animation state on failed load, NULL dereferences/overflows on malformed IDFs, integer division by zero on empty weights or zero model id, and buffer overflow on long model paths.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 506. `BLOOD_ITEM::Update` uses `m_free &= (y < 0)`, so a busy slot is never freed (`Blood`, `0x10001760`)
+
+- Source: `sd1_source/Blood/BLOOD_ITEM.cpp:9,45,50,71`; `sd1_source/Blood/BLOOD.cpp:75`.
+- When `m_free == 0`, the code executes `m_free &= (y < 0)`, which is always 0 for a 0 left operand; `m_free` therefore never becomes 1, particles are never reused, active particles remain until removal and the array keeps reallocating/growing.
+- Reference: `ref/rea/ida/Blood/asm/10001760.asm` `0x10001766 test al,al; jnz` (skips busy slots), `0x10001806..0x1000181a` computes the condition, and `0x1000181c and [ebx+4],al` updates `m_free` with `0 & al`.
+- Effect: dead/expired blood particles are not returned to the free pool; long sessions accumulate particles and grow allocations.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 507. `FALL::Execute` reads uninitialized state/velocity fields before the first message and dereferences an unchecked `GetTrack` result (`FALL`, `0x10001000` / `0x10001180` / `0x10001210` / `0x10001E0C`)
+
+- Source: `sd1_source/FALL/FALL.h:61-64`; `sd1_source/FALL/b_fall.cpp:29-44,56-70,83-88,122,132,160,166,194,231-233`.
+- `Execute` reads `m_state`/`m_mass`/`m_velocity`/`m_angularVelocity` before a `ProcessMessage(0x0E)` initializes them; it also uses the unchecked `GetTrack(...)` result as `group->m_vertexCount`.
+- Reference: `ref/rea/ida/FALL/asm/10001000.asm` constructor clears only `+84`/`+104`/`+140`; `10001180.asm` `Init` writes `+184`/`+188`/`+C`/`+178..0x17F` but not those fields; `10001210.asm` reads `+158`/`+160`/`+16C`; `0x10001e0c call [edx+54h]` (`GetTrack`), `0x10001e0f mov edx,[eax+8]` with no test. Entry #274 covers only `BuildChainList`/`GetEntity`.
+- Effect: undefined physics state before initialization and NULL dereference when `GetTrack` fails.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 508. `FORT_CANNON::ProcessMessage(MSG_FORT_CANNON_GET_SHOTS)` writes through a payload-supplied pointer without validation (`FORT_CANNON`, `0x100015D0`)
+
+- Source: `sd1_source/FORT_CANNON/b_cannon.cpp:233-238`.
+- `MSG_FORT_CANNON_GET_SHOTS` (`0xCA00`) takes the first payload dword as an output pointer and writes `*shotOut = &m_shots[0]` without checking NULL or payload length.
+- Reference: `ref/rea/ida/FORT_CANNON/asm/100015D0.asm` lines 217-227: `0x10001845 cmp ecx,0CA00h`, `0x10001851 mov eax,[eax]` (payload pointer), `0x10001853 lea edx,[esi+22Ch]`, `0x10001859 mov [eax],edx` with no `test eax,eax`. Only #227/#228 existed in the bug log.
+- Effect: an arbitrary/NULL pointer from the message payload is written to (crash or memory corruption); malformed or spoofed messages control the destination.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 509. `WS_SLIDER::SetValue` falls off the end of a non-void function on the NULL-owner path (`WS_SLIDER`, `0x10001710`)
+
+- Source: `sd1_source/WS_SLIDER/WS_SLIDER.cpp:203-225` (`dword WS_SLIDER::SetValue(long value)` returns only inside `if (owner)` and has no trailing return).
+- Reference: `ref/rea/ida/WS_SLIDER/asm/10001710.asm` `0x10001783 mov eax,[esi+108h]; 0x10001789 test eax,eax; 0x1000178b jz short loc_100017B0`; `0x100017b0 pop edi; pop esi; 0x100017b2 retn 4` returns `eax=0` because the zero from the `test` path stays in `eax` and shares the epilogue.
+- Effect: C++ undefined behavior (C4715: not all control paths return a value); compiled code returns 0 by accident of the shared epilogue, matching the reference. An explicit `return 0;` adds a separate `xor eax,eax` epilogue and drops the row 100.00% -> 93.75%.
+- Reconstruction status: preserved verbatim (missing trailing return) to match `ref/`; explicit style-audit §8.67 exception per owner decision.

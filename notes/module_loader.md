@@ -32,27 +32,27 @@ addresses permuted) and the `.data` margin below. Neither is a missing body.
 **11 module**, 108 library, **0 unknown**; export `0x10001000`. IDA 119,
 Ghidra 100 (19 IDA-only), crosscheck ok.
 
-| ref address | body | our symbol | row |
+| ref address | report row | body / our symbol | row |
 |---|---|---|---|
-| 0x10001000 | `CreateEntity` (`new 0x90`, one vptr store) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001020 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001030 | `xor eax,eax; ret 8` (folded pair) | `?CreateState@Entity@@UAEKKK@Z` (survivor) | 100 |
-| 0x10001040 | `xor eax,eax; ret 4` (folded 4-way) | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` (survivor) | 100 |
-| 0x10001050 | `xor eax,eax; ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001060 | scalar deleting destructor (32 B) | `??_GMODULE_LOADER@@UAEPAXI@Z` | 100 |
-| 0x10001080 | `Init` (185 B) | `?Init@MODULE_LOADER@@UAEKPAX@Z` | 100 |
-| 0x10001140 | `Realize` (431 B) | `?Realize@MODULE_LOADER@@UAEKK@Z` | 100 |
-| 0x100012f0 | `ret 0Ch`, returns 0 | `?f5@MODULE_LOADER@@UAEKKKK@Z` | 100 |
-| 0x10001300 | `ret 4`, returns 0 | `?ProcessMessage@MODULE_LOADER@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001310 | `ret 8`, returns 0 | `?f4@MODULE_LOADER@@UAEKKK@Z` | 100 |
+| 0x10001000 | `CreateEntity` | `new 0x90`, one vptr store; `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
+| 0x10001020 | `Entity::Init` | `mov eax,1; ret 4`; `?Init@Entity@@UAEHPAX@Z` | 100 |
+| 0x10001030 | `Entity::Realize` | `xor eax,eax; ret 8` folded pair (PDB survivor `?CreateState@Entity@@UAEKKK@Z`) | 100 |
+| 0x10001040 | `Entity::ProcessMessage(unsigned char *)` | `xor eax,eax; ret 4` folded group; `?ProcessMessage@Entity@@UAEJPAE@Z` | 100 |
+| 0x10001050 | `Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)` | `xor eax,eax; ret 0Ch`; `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
+| 0x10001060 | ``Entity::`scalar deleting destructor'`` | scalar deleting destructor (32 B); `??_GMODULE_LOADER@@UAEPAXI@Z` | 100 |
+| 0x10001080 | `MODULE_LOADER::Init` | `Init` (185 B); `?Init@MODULE_LOADER@@UAEHPAX@Z` | 100 |
+| 0x10001140 | `MODULE_LOADER::Execute` | `Execute` (431 B); `?Execute@MODULE_LOADER@@UAEJK@Z` | 100 |
+| 0x100012f0 | `MODULE_LOADER::ProcessMessage(unsigned long, unsigned long, unsigned long)` | `ret 0Ch`, returns 0; `?ProcessMessage@MODULE_LOADER@@UAEJKKK@Z` | 100 |
+| 0x10001300 | `MODULE_LOADER::ProcessMessage(unsigned char *)` | `ret 4`, returns 0; `?ProcessMessage@MODULE_LOADER@@UAEJPAE@Z` | 100 |
+| 0x10001310 | `MODULE_LOADER::Realize` | `ret 8`, returns 0; `?Realize@MODULE_LOADER@@UAEJKJ@Z` | 100 |
 
 Vtables: **0x10006098** `MODULE_LOADER` (9 slots), **0x100060bc** `Entity`
-(9 slots). The class overrides `Init`, `Realize`, `f4`, `f5` and
-`ProcessMessage`; the three last are **out-of-line** stubs in the reference
-(`0x100012f0`/`0x10001300`/`0x10001310`) and do not fold with the identical
-base bodies - VC6 emits out-of-line member functions without COMDAT, so
-`/OPT:ICF` cannot merge them. The base bodies are inline in `entity.h` (COMDAT)
-and fold as usual.
+(9 slots). The class overrides `Init`, `Execute`, `Realize` and both
+`ProcessMessage` overloads; the three out-of-line stubs in the reference
+(`0x100012f0` `ProcessMessage(3-arg)`, `0x10001300` `ProcessMessage(LPBYTE)`
+and `0x10001310` `Realize`) do not fold with the identical base bodies - VC6
+emits out-of-line member functions without COMDAT, so `/OPT:ICF` cannot merge
+them. The base bodies are inline in `entity.h` (COMDAT) and fold as usual.
 
 ## Contract facts
 
@@ -75,15 +75,15 @@ and fold as usual.
   the 16-byte clear as four stores through one zeroed register and does **not**
   dead-store-eliminate the +0x38/+0x3C zeros (a plain `field = 0; field = x`
   pair is merged and loses the row ~16 points).
-- **`Realize`** runs once. `g_pending` guards the whole body (`if (g_pending) {
+- **`Execute`** runs once. `g_pending` guards the whole body (`if (g_pending) {
   ... } return 0;` - the reference jumps to the shared epilogue; an early
   `return 0` produces an inline epilogue and costs 0.13). It loads
   coordinator, sky, shelf, sea (flags `0x40`) and sun through `world->v35`,
-  takes `world->v40(sun)` and calls `f4(1, 0)` on it, then event `0x0E` with
-  target `sun`, format `"ffl"` and the ten-argument v1 layout, then
+  takes `world->v40(sun)` and calls `Realize(1, 0)` on it, then event `0x0E`
+  with target `sun`, format `"ffl"` and the ten-argument v1 layout, then
   `world->v75(0)` (the camera object; its `+8` is filled with
   `v35("camera_follow", 0x200, 0)`), then `v40(v42("camera_follow", 0))`,
-  `api->v78(&rect[2])` and `f5(0x200, 0, id)` where
+  `api->v78(&rect[2])` and `ProcessMessage(WM_MOUSEMOVE, 0, id)` where
   `id = (((rect[1]+1)&0xFFFF) << 16) ^ ((rect[0]+1)&0xFFFF)`.
   **The nested call shape matters**: `world->v40(world->v42("coordinator", 0))`
   makes VC6 cache the interface table in `ebx`/`edi` across the two calls, as
@@ -128,13 +128,13 @@ accepted closure carries the same extras.
 Every body in the module range is byte-identical to the reference, but the
 linker places the five folded `Entity` bodies at different addresses:
 
-| body | reference | ours |
+| report row | reference | ours |
 |---|---|---|
 | `Entity::Init` (`mov eax,1; ret 4`) | 0x10001020 | 0x10001050 |
-| `ret 8` group | 0x10001030 | 0x10001020 |
-| `ret 4` group | 0x10001040 | 0x10001070 |
-| `f5` (`ret 0Ch`) | 0x10001050 | 0x10001060 |
-| deleting destructor | 0x10001060 | 0x10001030 |
+| `Entity::Realize` (folded `ret 8` pair) | 0x10001030 | 0x10001020 |
+| `Entity::ProcessMessage(unsigned char *)` (folded `ret 4` group) | 0x10001040 | 0x10001060 |
+| `Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)` (`ret 0Ch`) | 0x10001050 | 0x10001070 |
+| ``Entity::`scalar deleting destructor'`` | 0x10001060 | 0x10001030 |
 
 The five module functions themselves are at the reference addresses
 (`0x10001080`, `0x10001140`, `0x100012f0`, `0x10001300`, `0x10001310`) and are

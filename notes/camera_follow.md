@@ -156,14 +156,26 @@ No reference call, handler or field write is missing.
 - `python tools\recon\blindspots.py --module CAMERA_FOLLOW`: inventory 238
   procedures, 34 annotated at start, 0 interior-only, 0
   documented-unannotated, 204 blind (all CRT/library at or after
-  `0x10005940`); `gap-unexplained: 3`, 1 with non-padding bytes (`0x10003cdb`
-  jump-table edge); `structure_only_strong: []`; Ghidra 191 procedures,
-  180 same-start, 58 IDA-only, 0 Ghidra-only.
+  `0x10005940`); `gap-unexplained: 2 (0 with non-padding bytes)`;
+  `structure_only_strong: []`; Ghidra 191 procedures, 180 same-start, 58
+  IDA-only, 0 Ghidra-only. The two remaining rows are alignment padding
+  before known starts.
+- Coverage gap `0x10003cc0..0x10003d40` (AUDIT-GAPS-P0; documented in the
+  catalogue comment at `0x10003cc0`) is the switch-table block of
+  `Camera::ProcessMessage(dword,dword,dword)` (`0x100031e0`), not code:
+  7-dword jump table `jpt_10003717` `0x10003cc0..0x10003cdc` (dispatch
+  `0x10003711`/`0x10003717`, 28 cases); 28-byte byte-index table
+  `loc_10003CDC` `0x10003cdc..0x10003cf8`; 8-dword jump table
+  `jpt_10003BAC` `0x10003cf8..0x10003d18` (dispatch `0x10003ba6`/`0x10003bac`,
+  31 cases); 31-byte byte-index table `sub_10003D18`
+  `0x10003d18..0x10003d37`; 9 bytes `0x90` padding to `0x10003d40`. No
+  missing body exists in the gap.
 - `python tools\recon\structure_audit.py --module CAMERA_FOLLOW`: module
   range has no `code` span; only the 1-byte `unclassified` edge `0x10003cdb`
-  inside the `f5` key-up jump-table pointer dword, no strong structure-only
-  starts; code spans `0x10007245` and `0x10009385` are CRT outside the module
-  range; all other spans are CRT/library.
+  (high byte of the last `jpt_10003717` dword `0x1000376b` at
+  `0x10003cd8..0x10003cdc`), no strong structure-only starts; code spans
+  `0x10007245` and `0x10009385` are CRT outside the module range; all other
+  spans are CRT/library.
 - Float constants remain in reference order; all 25 module strings (20 data +
   5 function-name) are direct literals emitted by the compiler at source-use
   order and catalogued by reference address as `STRING` markers. `datacmp --all

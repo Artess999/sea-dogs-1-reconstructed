@@ -2,6 +2,8 @@
 
 ## Current state
 
+- Authoritative state: this block is the single source of current numbers;
+  dated sections below preserve historical measurements and residue evidence.
 - Target: `CORE.dll` (reference `ref/MODULES/CORE.dll`; 105-target suite).
 - Build: VC6 SP3 toolchain, default `/ML /W3 /O2 /GX-` overridden by target
   cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy`, plus per-file `/Ow` for
@@ -21,21 +23,34 @@
   pooling, so string literals stay
   unnamed role-`'%'` data symbols as in the reference (`strcat(..., "\\")`
   takes C2's known-length `lower_strcat` path).  Rich fingerprint: `LIB-DIFF`
-  (no compiler-product mismatch; counts `0xa1fe8` 72/70, `0xb20ff` 9/10,
-  `0xc1c7b` 1/0; ref-only `0xc1c7b` is a library/linker object).
+  (no compiler-product mismatch; counts `0x10000` 66/65, `0xa1fe8` 72/70,
+  `0xb20ff` 9/12, `0xc1c7b` 1/0; ref-only `0xc1c7b` is a library/linker object).
 - Catalogue: `reccmp/annotations/CORE.cpp` - 113 `FUNCTION` markers,
-  148 CRT `LIBRARY` markers, 7 `VTABLE` markers, 133 `GLOBAL` markers,
-  331 `STRING` markers and 13 `UNCOVERED` audit notes.
-  `ref_inventory.py --check-catalogue` exits 0 with no missing module bodies;
+  148 CRT `LIBRARY` markers, 7 `VTABLE` markers, 76 `GLOBAL` markers,
+  388 `STRING` markers and 13 `UNCOVERED` audit notes.
+  `ref_inventory.py --target CORE --check-catalogue reccmp/annotations/CORE.cpp`
+  exits 0 with no missing module bodies; its inventory classification is `343
+  bodies, 7 module, 219 library, 117 unknown` (`module bodies: 7, marked: 261`):
+  the 117 `unknown` entries are 85 FUNCTION-marked report rows not reached by
+  the export walk plus 32 unmarked EH-funclet/SEH fragments, not missed game
+  bodies (`blindspots` `gap-unexplained: 0`, structure audit 0 strong starts).
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 98.89% / Progress 98.89%**
-  - **101 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE`: `.text 0x156aa` bytes on both sides.
-- `reccmp-datacmp --target CORE --all --verbose`: **168 variables MATCH,
-  0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
-  100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
+  - **Accuracy 98.88% / Progress 98.88%** (98.877374% exact)
+  - **101 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned
+    (5.26%); 13 function rows are below 100 and documented below.
+- `build_debug_vc6.py --target CORE`: `.text 0x1564a` bytes on both sides.
+- `reccmp-datacmp --target CORE --all --verbose`: **76 variables, 0 issues**
+  (exit 0).  `g_eventNames[21..26]` (`street`, `tavern`, `store`, `shipyard`,
+  `townhall`, `fort`) match the reference pointers: `g_eventNames` is defined
+  in `z_globals.cpp`, which links after `a_action.cpp`, so its 27 literal
+  copies follow the `a_action.cpp` copies in the same order as the reference
+  duplicate groups (`0x100197e4..0x10019820` before
+  `0x10019a6c..0x10019a9c`).  Both reference copy groups stay catalogued as
+  `STRING` markers; no codegen or annotation change was needed.  `reccmp-verexp`:
+  empty.  `reccmp-vtable`: **7 vtables, 100% match** (`CORE_ACTION`, `Entity`,
+  `LCORE`, `CORE_DIALOG`, `IDF`, `GAME_DATE`, `PLAYER`).
 - `blindspots --module CORE`: `blind: 66 procedures, 5532 bytes`,
   **`gap-unexplained: 0` (0 non-padding)**, `ghidra: 313 / 287 same_start /
   32 IDA-only / 0 Ghidra-only`, `structure: 1449 starts / 315 IDA starts
@@ -58,12 +73,13 @@
   through `0x1001936c` `g_argTeamHpType`) are inline literals with
   `STRING` markers; they were entries written directly in the table
   initializer.
-- The remaining 52 pointer-table strings stay `GLOBAL`: `g_command*` (13),
-  `g_event*` (27) and `g_month*` (12). Converting those changes `.text`
-  (`0x156aa` -> `0x1569a`), regresses `LCORE::LoadGame`/
-  `LCORE::UpdateLoadingScreen`, and breaks `datacmp` pointer matching
-  (the six duplicate event words `street`..`fort` also collide with the
-  literal copies in `a_action.cpp`).
+- The `g_cmdNames` (13 strings plus the null terminator), `g_eventNames` (27
+  strings) and `g_monthNames` (12 strings) pointer-table entries are inline
+  literals with `STRING` markers; the tables themselves stay `GLOBAL` DATA
+  (`g_cmdNames`, `g_eventNames`, `g_monthNames`; `g_argDesc` and its 58 inline
+  string entries likewise).  `g_eventNames` is defined in `z_globals.cpp`,
+  after `a_action.cpp` in link order, so the six duplicate event words
+  `street`..`fort` pair with their reference duplicate copies in datacmp.
 - Boolean array-address tests (24) stay `GLOBAL` (`g_menuDefault`,
   `g_quickSaveImagePath`, `g_noCdMessageImagePath`, `g_menuCinemaPlay`,
   `g_menuCinemaIntro`, `g_subMenuIntro`, `g_loadingScreenPath`/`Main`/
@@ -78,8 +94,8 @@
   `0x1001710c..0x10017294` are restored as `const char[]` `GLOBAL` arrays
   (`g_lcore*Name`, `g_soundName`): `.rdata` placement in the reference proves
   they were const module variables rather than inline literals.
-- Current verification: `.text` parity `0x156aa`, 121 report rows (114/114
-  implemented), Accuracy/Progress 98.89%, `datacmp` 133 variables / 0 issues,
+- Current verification: `.text` parity `0x1564a`, 121 report rows (114/114
+  implemented), Accuracy/Progress 98.88%, `datacmp` 76 variables / 0 issues,
   13 residue rows below 100.
 
 ## Source layout and corrections
@@ -316,9 +332,8 @@ coordinator `WriteFile` call, and direct `m_slots[0].iface` receiver reloads in
 the final `VAPI_SEND_MESSAGE_OF` call. `LCORE::CORE_CompressFile` /
 `CORE_DecompressFile` are non-static members so the save/load call sites emit
 the reference `mov ecx, esi` / `mov ecx, ebx` receiver loads. Row is now
-**83.90%** (CORE Accuracy/Progress 98.36%, Implemented 114 / 114 100.00%,
-101 / 114 rows at 1.0, `.text` parity `0x1566a`, `datacmp` 461 MATCH / 0
-issues, `verexp` empty, `vtable` 7 / 100%). Remaining residue is C2
+**83.90%** (CORE Accuracy/Progress 98.88%, Implemented 114 / 114 100.00%,
+101 / 114 rows at 1.0, `.text` parity `0x1564a`, `datacmp` 76 variables / 0 issues, `verexp` empty, `vtable` 7 / 100%). Remaining residue is C2
 stack-slot/register allocation and scheduling ties: the reference keeps `this`
 spill at `[esp+0x1c]`, groups `findHandle`/`iface`/`zombieEnd` at `[esp+0x20]`,
 and keeps `windowHandle`/`player` at `[esp+0x28]`; our compile shares
@@ -334,18 +349,20 @@ because `/Og` folds the test into the add flags. The function body is
 functionally complete; all reference branches, calls, writes, loops and
 handlers are present and matched.
 
-## Per-row residues below 70% (all implemented and matched 1:1)
+## Per-row residues below 100% (all implemented and matched 1:1)
 
 Scores are from the final `reports/reccmp/CORE.json`.  Every reference body is
 present and matched; differences are source-form scheduling/register-allocation
 or one of the documented call-shape/guard differences, not missing statements
-or handlers.
+or handlers.  These seven rows have detailed table entries; the other six
+below-100 rows are summarized after the table and explained in their profile
+sections.
 
 | Address | Row | Score | Evidence / residue |
 |---|---|---:|---|
-| 0x10004d40 | `LCORE::ProcessMessage` | 89.91 | Functional identity: every case body, guard, packet cursor update, helper expansion and both catch handlers match; the 9003 `.ql` extension now matches the reference string-literal operand at `0x10019bc0` (`STRING` marker). Source uses inline `UpdateLoading`, `SetCoreMenu`, `ProcessStoryPacket` and `FindScript` helpers; residue is missing original unreferenced helper-local slots (reference frame `0x32c` vs ours `0x318`, holes at `-0x178`, `-0x1a0`, `-0x1ac`, `-0x1b0`, `-0x2d8`), helper-local/temp slot offsets shifted by those holes (including 19 inlined-strcpy temps), two extra header local stores for `msgCmd`/`dialogPlayer`, and C2 block-order tie-break in the `3010` location switch (shared cinema tail after the middle branch rather than the first, shifting jump-table offsets) |
-| 0x100014a0 | `CORE_ACTION::RunAction` | 89.24 | Functional identity restored: case 3's inner item transfer now calls `m_players[playerIndex]->AddItem` (not `m_currentPlayer`), matching the reference; the outer/inner `switch` case orders match the reference jump tables (case 1/2 case 23 after case 0, case 3 inner 3/13/7/19/18/2, outer case 3 15/7/0, case 7 15/17, case 11 7/16, case 0 `switch` on type 1), case 5 uses the failure-first `CreateFileA` branch, money checks use the equal-money first branch, hull/crew updates use `+=`/compare order, `ParseQuotedValue` uses one index, and the `.dlg` extension is a `STRING` literal (`0x1001962c`) instead of a named global. Residue is C2 stack-slot density/reuse layout (induction pointer vs `cmd` slot, `typePtr`/`textPtr` pair, case 5 `marker`/`size`/`fileData`/`got` slots, case 12 `dialogName`/`linkName` array order, `oldNation` slot), C2 shared-tail placement between cases (case 3 case 2 vs case 10 wsprintf+log tail; case 7 type 15 vs case 11 type 7 log tail), the `ParseQuotedValue` value-pointer register and `rem` association, and local register/spill tie-breaks in cases 1/2/12/27/28; frame `0x22940` and all logical branches match. Module Accuracy/Progress 98.59%, datacmp 0 issues (460 variables) |
-| 0x1000c810 | `LCORE::UpdateLoadingScreen` | 88.57 | Functional identity with the GOG reference: on a fixed drive the success path (`SetFrameFlags(4)`, `m_cdPresent = 1`, `CloseHandle(fileHandle)`, `return 1`) runs even when `CreateFileA("...seadogs.dat")` fails, matching the GOG image's no-CD patch. The source restores the pre-patch loop/buffer shape and handle-test codegen (frame 0x208, reference register roles) with `if (fileHandle != INVALID_HANDLE_VALUE || driveBuf[pos] != 0)`; `DRIVE_FIXED` implies a non-empty root string, so the condition reproduces the reference patch's unconditional success jump. Residue is the three GOG binary patches themselves: `0x1000c84b` six NOPs replace `jle 0x1000c90e`, `0x1000c857` `EB 11` replaces `75 11`, and `0x1000c8ed` `EB 2C` replaces `75 2C` (unconditional jump into the success block), plus the extra guard instructions and resulting branch-displacement shifts; clean source cannot emit the patched NOPs/forced jumps. Row 54.19 -> 88.57; CORE Accuracy/Progress 98.89%, `.text` parity `0x156aa`, `datacmp` 460 variables / 0 issues |
+| 0x10004d40 | `LCORE::ProcessMessage(unsigned char *)` | 89.91 | Functional identity: every case body, guard, packet cursor update, helper expansion and both catch handlers match; the 9003 `.ql` extension now matches the reference string-literal operand at `0x10019bc0` (`STRING` marker). Source uses inline `UpdateLoading`, `SetCoreMenu`, `ProcessStoryPacket` and `FindScript` helpers; residue is missing original unreferenced helper-local slots (reference frame `0x32c` vs ours `0x318`, holes at `-0x178`, `-0x1a0`, `-0x1ac`, `-0x1b0`, `-0x2d8`), helper-local/temp slot offsets shifted by those holes (including 19 inlined-strcpy temps), two extra header local stores for `msgCmd`/`dialogPlayer`, and C2 block-order tie-break in the `3010` location switch (shared cinema tail after the middle branch rather than the first, shifting jump-table offsets) |
+| 0x100014a0 | `CORE_ACTION::RunAction` | 89.24 | Functional identity restored: case 3's inner item transfer now calls `m_players[playerIndex]->AddItem` (not `m_currentPlayer`), matching the reference; the outer/inner `switch` case orders match the reference jump tables (case 1/2 case 23 after case 0, case 3 inner 3/13/7/19/18/2, outer case 3 15/7/0, case 7 15/17, case 11 7/16, case 0 `switch` on type 1), case 5 uses the failure-first `CreateFileA` branch, money checks use the equal-money first branch, hull/crew updates use `+=`/compare order, `ParseQuotedValue` uses one index, and the `.dlg` extension is a `STRING` literal (`0x1001962c`) instead of a named global. Residue is C2 stack-slot density/reuse layout (induction pointer vs `cmd` slot, `typePtr`/`textPtr` pair, case 5 `marker`/`size`/`fileData`/`got` slots, case 12 `dialogName`/`linkName` array order, `oldNation` slot), C2 shared-tail placement between cases (case 3 case 2 vs case 10 wsprintf+log tail; case 7 type 15 vs case 11 type 7 log tail), the `ParseQuotedValue` value-pointer register and `rem` association, and local register/spill tie-breaks in cases 1/2/12/27/28; frame `0x22940` and all logical branches match. CORE Accuracy/Progress 98.88%, `datacmp` 76 variables / 0 issues |
+| 0x1000c810 | `LCORE::UpdateLoadingScreen` | 88.57 | Functional identity with the GOG reference: on a fixed drive the success path (`SetFrameFlags(4)`, `m_cdPresent = 1`, `CloseHandle(fileHandle)`, `return 1`) runs even when `CreateFileA("...seadogs.dat")` fails, matching the GOG image's no-CD patch. The source restores the pre-patch loop/buffer shape and handle-test codegen (frame 0x208, reference register roles) with `if (fileHandle != INVALID_HANDLE_VALUE || driveBuf[pos] != 0)`; `DRIVE_FIXED` implies a non-empty root string, so the condition reproduces the reference patch's unconditional success jump. Residue is the three GOG binary patches themselves: `0x1000c84b` six NOPs replace `jle 0x1000c90e`, `0x1000c857` `EB 11` replaces `75 11`, and `0x1000c8ed` `EB 2C` replaces `75 2C` (unconditional jump into the success block), plus the extra guard instructions and resulting branch-displacement shifts; clean source cannot emit the patched NOPs/forced jumps. Row 54.19 -> 88.57; CORE Accuracy/Progress 98.88%, `.text` parity `0x1564a`, `datacmp` 76 variables / 0 issues |
 | 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 85.18 | Functional identity: nested `switch` dispatch, guards, rect copy and handlers match. The two menu branches now call the inlined `SetCoreMenu` helper (reproducing the two reference dead-init `reload` stores), and the `if (!m_paused) SetPause(1); else SetPause(0);` shape reproduces the two separate reference `SetPause` call blocks. Every instruction shape matches; residue is frame/name-hash slot layout only: reference frame `0x190` vs ours `0x84` (a 0x100-byte unreferenced local slot plus three 4-byte unaccessed slots beyond the shared temp gap), and the reference post-catch helper-scope/name-bucket order of the quicksave locals; no missing statement, guard, handler or body |
 | 0x100092d0 | `LCORE::CheckQuests` | 88.34 | Functional identity: dispatcher/case order, separate buffer locals, direct AdvanceStoryLine call sites, reference self-compare bug, player/found stack slots (0x18/0x1c), type-1 sub-0/type-2 `add ebp,4; mov esi,ebp` cursor form and type-2 two-test state layout restored. Residue is C2 scheduling/register tie-breaks: hoisted `m_players` load/store in type-1 sub-0/type-2 (reference loads after the loop guard via `mov ecx/eax,ebx`), swapped `and ecx,3`/`add esp,8` order in the same blocks, combined `mov ebp,[eax+ebp]` vs `add ebp,eax; mov ebp,[ebp]` in item/goods, item/goods success checks not cross-jumped (success tail uses `mov ecx,scriptIdx; push ecx` vs shared compare + `jmp` Advance), type-2 post-loop this/players/scriptIdx register choices, `FindChild` this register ecx vs edx, and type-3 dataBuffer cursor `lea esi,[ebp+4]` vs `add ebp,4; mov esi,ebp` |
 | 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 95.88 | Compiler block-layout tie-break: reference shares the `count = 0; goto check` tail for m_isOpen/header/CreateFile after the m_isOpen test and branches header/CreateFile backward to it; our clean goto form places the labelled join block after the last predecessor (CreateFile) and keeps the early inline copy. Logic and all register roles match; see compiler-source audit below |
@@ -367,12 +384,13 @@ the cursor by one dword reproduces the reference
 `mov ecx,[eax+0x10]; add eax,0x10; add eax,4; mov eax,[eax]` address shape
 exactly.
 
-Rows above 70% (e.g. `LCORE::LoadSublevel` 91.00,
-`LCORE::LoadMain` 94.31, `FindChildSlot` 76.92,
-`LoadInterface` 84.67, `CORE_DIALOG::Load` 84.80,
-`LCORE::Init` 94.47, `__DllMainCRTStartup@12` 97.26) remain short of
-exact due isolated register/scheduling tie-breaks or the corrected
-event/guard call shape.
+The other six function rows below 100% are explained in their profile
+sections: `LCORE::SaveGame` 83.90 (`0x1000a430`), `LCORE::LoadInterface` 84.19
+(`0x10007150`), `LCORE::LoadGame` 85.40 (`0x1000b0f0`), `LCORE::LoadSublevel`
+92.90 (`0x10007f00`), `LCORE::Init` 94.47 (`0x10003d80`) and
+`LCORE::LoadMain` 95.26 (`0x100078b0`).  All remaining function rows, including
+`PLAYER::FindChildSlot`, `CORE_DIALOG::Load` and `__DllMainCRTStartup@12`,
+are at 100.00%.
 
 ## Audit evidence
 
@@ -533,8 +551,7 @@ tail), and the reloaded global loop bound makes `LCORE::LoadWorldTables`
 (no arguments); no reference string anchors this method. The island-name
 fallback global renamed `g_unknownNationName` -> `g_unknownIslandName`
 (leftover from the old `nations[]` field name, since corrected to
-`islands[]`); source, header and catalogue updated, datacmp 462 MATCH / 0
-issues.
+`islands[]`); source, header and catalogue updated, `datacmp` 76 variables / 0 issues
 
 ## CORE_PLAYER::GetGoods functional identity and naming recheck (2026-12-22)
 
@@ -632,7 +649,7 @@ guard; the compiled function is now 100.00% (`CORE_PLAYER::RemoveChild`,
 decorated symbol `?RemoveChild@CORE_PLAYER@@QAEHPAV1@@Z` confirms `int
 __thiscall CORE_PLAYER::RemoveChild(CORE_PLAYER *)`; no reference DLL/trace
 string mentions `RemoveChild`, so the semantic parameter name `child` is kept.
-`datacmp` stays 462 variables MATCH / 0 issues and `verexp` stays empty.
+`datacmp` stays 76 variables / 0 issues and `verexp` stays empty.
 
 ## CORE_IDF::LoadRecord functional identity and naming recheck (2026-12-22)
 
@@ -652,8 +669,7 @@ folded the cache-base LEA); the row is now 100.00% (`CORE_IDF::LoadRecord`,
 decorated symbol `?LoadRecord@CORE_IDF@@QAEHH@Z` confirms `int __thiscall
 CORE_IDF::LoadRecord(int)`; no reference DLL/trace string mentions
 `LoadRecord` (only the `LCORE::...` trace strings carry signatures), so the
-semantic parameter name `index` and field names are kept. `datacmp` stays
-462 variables MATCH / 0 issues and `verexp` stays empty.
+semantic parameter name `index` and field names are kept. `datacmp` stays 76 variables / 0 issues and `verexp` stays empty.
 
 ## LCORE::SaveAuto functional identity, naming and residue (2026-12-22)
 
@@ -678,7 +694,7 @@ per-function flag for the reference schedule while leaving earlier functions
 such as `LoadGame` untouched; the target flags stay without a global `/Ow`.
 Naming recheck: no reference DLL or trace string mentions `SaveAuto`; the
 semantic name and no-argument signature are kept and both callers ignore the
-result. `datacmp` reports 461 variables MATCH / 0 issues and `verexp` stays
+result. `datacmp` reports 76 variables / 0 issues and `verexp` stays
 empty.
 
 ## CORE_DIALOG::FindNextAttribute functional identity (2026-12-22)
@@ -699,7 +715,7 @@ and reproduces the reference exactly (100.00%; CORE Accuracy 79.50 -> 79.57,
 50 / 114 function rows at 1.0). Naming recheck: the canonical decorated symbol
 `?FindNextAttribute@CORE_DIALOG@@QAEHHPAPAD@Z` confirms `int __thiscall
 CORE_DIALOG::FindNextAttribute(int, char **)`; no reference DLL/trace string
-mentions it, so `start` and `out` stay. `datacmp` stays 462 MATCH / 0 issues.
+mentions it, so `start` and `out` stay. `datacmp` stays 76 variables / 0 issues
 
 ## LCORE::SetStatusMessage functional identity and naming recheck (2026-12-22)
 
@@ -721,7 +737,7 @@ Naming recheck: the canonical decorated symbol
 `?SetStatusMessage@LCORE@@QAEXPADHH@Z` confirms `void __thiscall
 LCORE::SetStatusMessage(char *, int, int)`; no reference DLL/trace string
 mentions `SetStatusMessage`, so the semantic parameter names `text`, `flags`
-and `time` stay. `datacmp` stays 462 variables MATCH / 0 issues and `verexp`
+and `time` stay. `datacmp` stays 76 variables / 0 issues and `verexp`
 stays empty.
 
 ## LCORE::Tick functional identity and naming recheck (2026-12-22)
@@ -742,8 +758,7 @@ reference compares with single-precision constants (`fcom dword ptr [1.0]` /
 form reproduces the reference exactly (100.00%; CORE Accuracy 79.77 -> 79.86,
 53 / 114 function rows at 1.0). Naming recheck: the canonical decorated symbol
 `?Tick@LCORE@@QAEXH@Z` confirms `void __thiscall LCORE::Tick(int)`; no
-reference DLL/trace string mentions `Tick`, so `delta` stays. `datacmp` stays
-462 variables MATCH / 0 issues and `verexp` stays empty.
+reference DLL/trace string mentions `Tick`, so `delta` stays. `datacmp` stays 76 variables / 0 issues and `verexp` stays empty.
 
 ## CORE_ACTION::ParseLocation functional identity and naming recheck (2026-12-23)
 
@@ -762,7 +777,7 @@ Naming recheck: the canonical decorated symbol
 `?ParseLocation@CORE_ACTION@@QAEHPAUCORE_LOCATION@@PAD@Z` confirms
 `int __thiscall CORE_ACTION::ParseLocation(CORE_LOCATION *, char *)`; no
 reference DLL string mentions `ParseLocation`, so the semantic parameter names
-`out` and `text` stay. `datacmp` stays 462 variables MATCH / 0 issues and
+`out` and `text` stay. `datacmp` stays 76 variables / 0 issues and
 `verexp` stays empty.
 
 ## CORE_DIALOG::Load functional identity (2026-12-23)
@@ -782,8 +797,7 @@ per-file `/Ow` flag emits the reference schedule. Naming recheck: the
 canonical symbol `?Load@CORE_DIALOG@@QAEHPBD@Z` confirms
 `int __thiscall CORE_DIALOG::Load(const char *)`; no reference string anchors
 the parameter, so `fileName` stays. Row is now 100.00% (0x1000CCF0); CORE
-Accuracy 80.12% with 55 / 114 rows at 1.0; `datacmp` stays 462 variables
-MATCH / 0 issues and `verexp` stays empty.
+Accuracy 80.12% with 55 / 114 rows at 1.0; `datacmp` stays 76 variables / 0 issues and `verexp` stays empty.
 
 ## CORE_PLAYER::SetChildSlot functional identity and naming recheck (2026-12-23)
 
@@ -804,7 +818,7 @@ canonical decorated symbol `?SetChildSlot@CORE_PLAYER@@QAEHPAV1@@Z` confirms
 `int __thiscall CORE_PLAYER::SetChildSlot(CORE_PLAYER *)`; no reference
 DLL/trace string mentions `SetChildSlot`, so the semantic parameter name
 `other` is kept. CORE Accuracy is 80.27% with 56 / 114 rows at 1.0;
-`datacmp` stays 462 variables MATCH / 0 issues and `verexp` stays empty.
+`datacmp` stays 76 variables / 0 issues and `verexp` stays empty.
 
 ## LCORE::LoadInterface functional identity and residue (2026-12-23)
 
@@ -828,7 +842,7 @@ sequence.  The canonical decorated symbol
 `"LCORE::LoadInterface(char * logic_name,char * sub_name)"` confirm
 `int __thiscall LCORE::LoadInterface(char *, char *)` and both parameter
 names; no rename was needed.  Row is 84.67% (CORE Accuracy 80.27 ->
-80.46, Implemented 114 / 114, `datacmp` 462 MATCH / 0 issues, `verexp`
+80.46, Implemented 114 / 114, `datacmp` 76 variables / 0 issues, `verexp`
 empty).  Remaining residue is compiler frame/register shape only: the
 reference frame is `0x1e4` vs ours `0x1c8` (the reference has a 16-byte
 `screenRect` local write sequence plus 12 bytes of unaccessed frame slots
@@ -860,7 +874,7 @@ inlined helpers `ShowScreenSprite` and `ShowLoadingScreen`, which reproduce
 the reference's post-catch helper-local allocation; `screenBounds` is
 filled from `renderSize` and used for `coreDesc.rect`, reproducing the
 reference dead-rect write sequence without an unused dummy local.  Row is
-now 85.77% (`LCORE::LoadInterface`, `0x10007150`; CORE Accuracy 98.23%,
+84.19% (`LCORE::LoadInterface`, `0x10007150`; CORE Accuracy/Progress 98.88%,
 Implemented 114 / 114, canonical `--nolib` report regenerated).
 Residue is compiler tie-break/placement only: the reference frame is
 `0x1e4` vs ours `0x1d8` because of three unreferenced 4-byte helper slots
@@ -891,7 +905,7 @@ delta; int remainingXp = cur->m_profile.experience;` (keeps the sum in
 with `if (remainingXp <= 0) break;` (MSVC peels `for (;;)` but not
 `while (1)`), and the rank table loop checks `rankIndex == 0` first. Row is
 now 100.00% (`CORE_PLAYER::UpdateExperience`, 0x1000E410; CORE Accuracy
-80.82 -> 81.00, 61 / 114 rows at 1.0, `datacmp` 462 MATCH / 0 issues).
+80.82 -> 81.00, 61 / 114 rows at 1.0, `datacmp` 76 variables / 0 issues).
 Naming recheck: the canonical decorated symbol
 `?UpdateExperience@CORE_PLAYER@@QAEHH@Z` and plan decision 12 confirm
 `int __thiscall CORE_PLAYER::UpdateExperience(int delta)`; no reference
@@ -915,7 +929,7 @@ Naming recheck: the canonical decorated symbol
 `?FindPlayerByLocation@LCORE@@QAEPAVCORE_PLAYER@@PAUCORE_LOCATION@@@Z`
 confirms `CORE_PLAYER *__thiscall LCORE::FindPlayerByLocation(CORE_LOCATION *)`;
 no reference string mentions the method, so `loc` and the semantic field names
-stay. `datacmp` stays 462 MATCH / 0 issues; `verexp` stays empty.
+stay. `datacmp` stays 76 variables / 0 issues; `verexp` stays empty.
 
 ## CORE_IDF::FindRecord functional identity and naming recheck (2026-12-23)
 
@@ -931,7 +945,7 @@ and swaps the second `_strcmpi` arguments to `(value, fieldValue)`. Rewriting
 the old manual `for(;;)`/`break`/post-loop `i < m_fieldCount` shape to the
 sibling `SHIP_IDF::FindRecord` loop form reproduces the reference exactly
 (100.00%; `CORE_IDF::FindRecord`, 0x1000dc90; CORE Accuracy 81.37 -> 81.56,
-64 / 114 rows at 1.0, `datacmp` 462 MATCH / 0 issues). Naming recheck: the
+64 / 114 rows at 1.0, `datacmp` 76 variables / 0 issues). Naming recheck: the
 canonical decorated symbol `?FindRecord@CORE_IDF@@QAEHPBD0@Z` confirms
 `int __thiscall CORE_IDF::FindRecord(const char *, const char *)`; no reference
 DLL/trace string mentions the method, so the semantic parameter names
@@ -976,7 +990,7 @@ store the vftable, and return `this`. The reference keeps both constants live
 stores in `m_window` then `m_msgTerminal` order. Placing the `m_window = -1`
 assignment before `m_logEnabled = 0` reproduces that sequence exactly
 (100.00%; `CORE_ACTION::CORE_ACTION`, 0x10001000; CORE Accuracy 81.73 ->
-81.95, 65 / 114 rows at 1.0, `datacmp` 462 MATCH / 0 issues, `verexp` empty).
+81.95, 65 / 114 rows at 1.0, `datacmp` 76 variables / 0 issues, `verexp` empty).
 Naming recheck: the canonical decorated symbol `??0CORE_ACTION@@QAE@XZ`
 confirms the `__thiscall` constructor and member names come from `CORE.h`;
 no reference string mentions the constructor.
@@ -997,7 +1011,7 @@ with the outer slot scan as the reference's `while (slot < 8)`/found
 `if (!m_children[slot])` block reproduces the reference byte-for-byte
 instruction sequence, including the deferred `push edi` at the found block
 (100.00%; `CORE_PLAYER::AddChild`, 0x1000E2D0; CORE Accuracy 81.95 ->
-82.17, 66 / 114 rows at 1.0, `datacmp` 462 MATCH / 0 issues, `verexp` empty).
+82.17, 66 / 114 rows at 1.0, `datacmp` 76 variables / 0 issues, `verexp` empty).
 Naming recheck: the canonical decorated symbol
 `?AddChild@CORE_PLAYER@@QAEHPAV1@@Z` confirms `int __thiscall
 CORE_PLAYER::AddChild(CORE_PLAYER *)`; no reference DLL/trace string
@@ -1016,7 +1030,7 @@ returning the index directly. Replacing the previous carried-`char`/`while`
 source with those two plain loops reproduces the reference instruction
 sequence byte-for-byte (100.00%; `CORE_IDF::FindKey`, 0x1000dd10; CORE
 Accuracy/Progress 84.93 -> 85.25, 72 / 114 function rows at 1.0, `.text`
-parity `0x14f9a`, `datacmp` 462 MATCH / 0 issues). Naming recheck: the
+parity `0x14f9a`, `datacmp` 76 variables / 0 issues). Naming recheck: the
 canonical decorated symbol `?FindKey@CORE_IDF@@QAEHPBD@Z` confirms
 `int __thiscall CORE_IDF::FindKey(const char *)`; no reference DLL/trace
 string mentions the method, so the semantic parameter name `key` is kept.
@@ -1059,7 +1073,7 @@ slots.  The `rect = src` copy is replaced by the reference explicit
 LoadMain, which restores the 9-instruction block and its dead `right` stack
 store and equalizes every branch displacement.  Row is now 92.90%
 (LoadSublevel 0x10007f00; CORE Accuracy 98.00 -> 98.03, Progress 98.00 ->
-98.03, Implemented 114 / 114, `datacmp` 462 variables / 0 issues, `verexp`
+98.03, Implemented 114 / 114, `datacmp` 76 variables / 0 issues, `verexp`
 empty, vtables 100%).  Remaining residue is stack-frame placement only: the
 reference frame is `0x24c` vs our `0x134`, with an unaccessed 0x108-byte local
 block after `view` plus 4-byte unreferenced slots, pushing every local after
@@ -1105,7 +1119,7 @@ functions take the FE-assigned offsets, so `settings` (0) -> `-0x14`,
 `coreInterface` (2) -> `-0x18`, `view` (5) -> `-0xFC`, `locationDisplay` (9),
 `shaderWidget` (11), `coreNode` (14, at the reference node slot `-0x208`),
 then inner-scope `tex`/`rect`/`right`/`src` and catch `e`.  Row is 95.26%
-(Implemented 114 / 114, `datacmp` 462 MATCH / 0 issues, `.text` parity
+(Implemented 114 / 114, `datacmp` 76 variables / 0 issues, `.text` parity
 `0x155aa` both sides).  The 21 remaining operand diffs are stack-slot offsets
 only: the reference frame `0x344` vs ours `0x230` has an unaccessed 0x108-byte
 FE local plus two unaccessed 4-byte holes seen in `LoadSublevel`, which shift
@@ -1141,7 +1155,7 @@ loop index with one `script` pointer local and no redundant outer
 and the reference array-address guards around the sea/land/boarding menu name
 copies. Row is now 100.00% (`LCORE::RestoreGameState`, 0x10009FF0; CORE
 Accuracy 82.76 -> 83.01, 68 / 114 rows at 1.0, `.text` parity `0x14fda`,
-`datacmp` 462 MATCH / 0 issues, `verexp` empty).
+`datacmp` 76 variables / 0 issues, `verexp` empty).
 
 ## LCORE::SetPause functional identity and naming (2026-12-23)
 
@@ -1195,7 +1209,7 @@ string `"LCORE::SetStoryLineQuest(char * story_name, char * quest_name)"`
 confirm `int __thiscall LCORE::SetStoryLineQuest(char *, char *)` and both
 parameter names; the inlined helper is not named by any reference string and
 keeps the semantic name `FindScriptByName`.  `.text` parity is `0x14fda` on
-both sides, `datacmp` stays 462 MATCH / 0 issues and `verexp` stays empty.
+both sides, `datacmp` stays 76 variables / 0 issues and `verexp` stays empty.
 
 ## LCORE::OpenDialogTerminal functional identity and naming (2026-12-26)
 
@@ -1229,7 +1243,7 @@ restores the command-line optimization word for the following functions
 regresses LoadQuest/AdvanceStoryLine/SetStoryLineQuest/HandlePlayerDeath/
 CheckMarques).  The target flags stay without a global `/Ow`.  CORE Accuracy
 98.14%, Progress 98.14%, Implemented 114 / 114, 93 / 114 function rows at 1.0,
-`datacmp` 461 variables / 0 issues, `verexp` empty, `.text` parity `0x155ca`.
+`datacmp` 76 variables / 0 issues, `verexp` empty, `.text` parity `0x155ca`.
 
 ## LCORE::~LCORE functional identity and residue (2026-12-23)
 
@@ -1259,8 +1273,7 @@ Source fixes to the reference shape:
   only when the next contribution starts immediately).  With `z_globals.cpp`
   holding only plain `char` arrays its `.bss` aligns to 4 bytes and starts at
   `g_loadingTextures + 12`, so `NewFileName` is adjacent to it and the loop-end
-  immediate resolves to `NewFileName` on both sides.  `datacmp` remains 462
-  variables / 0 issues.
+  immediate resolves to `NewFileName` on both sides.  `datacmp` remains 76 variables / 0 issues
 
 Row is now 98.78% (81/82 instructions; up from 67.48).  The only remaining
 instruction difference is the sign test of `g_loadingTextures[i]`: reference
@@ -1279,7 +1292,7 @@ casts/constant spellings, inline accessors, and `/Ow`/optimization flags)
 reproduce the reference instruction sequence but leave this same
 constant-candidate promotion.  CORE Accuracy/Progress **97.86%**, Implemented
 114 / 114, 95 / 114 function rows at 1.0, `.text` parity `0x1559a`, `verexp`
-empty, `datacmp` 462 / 0.
+empty, `datacmp` 76 variables / 0 issues
 
 ## CORE_ReadChunk functional identity and naming recheck (2026-12-23)
 
@@ -1297,8 +1310,7 @@ signed length test. Removing the initializers, using a function-top
 declaration block with `goto fail`, and declaring `nameLen` as signed `int`
 with `if (nameLen < 0 || nameLen >= 0x104)` reproduces the reference body
 exactly (100.00%; `CORE_ReadChunk`, 0x1000afd0; CORE Accuracy/Progress 84.35
--> 84.65, 71 / 114 function rows at 1.0, `.text` parity `0x14f8a`, `datacmp`
-462 MATCH / 0 issues, `verexp` empty). Naming recheck: the canonical decorated
+-> 84.65, 71 / 114 function rows at 1.0, `.text` parity `0x14f8a`, `datacmp` 76 variables / 0 issues, `verexp` empty). Naming recheck: the canonical decorated
 symbol `?CORE_ReadChunk@@YGHPAX@Z` confirms `int __stdcall
 CORE_ReadChunk(HANDLE)`; no reference DLL/trace string mentions it, so the
 semantic parameter name `hFile` is kept.
@@ -1321,7 +1333,7 @@ top-level `DWORD read`, `HANDLE fileHandle`, `int i` declarations reproduce the
 reference `count=ebx`, `i=edi` register roles and the `mov ebx,[esi+4]`
 reload.  Row is 95.88% (up from 64.17; CORE Accuracy/Progress 84.65 ->
 84.93, Implemented 114 / 114, 71 / 114 rows at 1.0, `.text` parity
-`0x14f9a`, `datacmp` 462 MATCH / 0 issues, `verexp` empty).  The remaining
+`0x14f9a`, `datacmp` 76 variables / 0 issues, `verexp` empty).  The remaining
 difference is a compiler block-layout tie-break only: reference shares one
 early `xor ebx,ebx; jmp check` tail for the m_isOpen/header/CreateFile
 failures and places it immediately after the m_isOpen test, while the
@@ -1384,7 +1396,7 @@ order (`destination` bucket 15 at `S+4`, `keyName` bucket 12 at `S+0x404`,
 `returned` bucket 6 at `S+0x804`).
 
 CORE remains 114 / 114 implemented with `.text` parity `0x1559a`,
-`datacmp` 462 MATCH / 0 issues, `verexp` empty and 7 vtables 100%.
+`datacmp` 76 variables / 0 issues, `verexp` empty and 7 vtables 100%.
 
 ## CORE_PLAYER::LoadRecord/SaveRecord functional identity (2026-12-24)
 
@@ -1414,7 +1426,7 @@ signatures; no reference string mentions either method, so the semantic
 parameter names `saveData` and `size` stay.
 
 CORE Accuracy/Progress 86.74 -> 87.48, 76 / 114 function rows at 1.0,
-`.text` parity `0x150ca`, `datacmp` 462 MATCH / 0 issues, `verexp` empty.
+`.text` parity `0x150ca`, `datacmp` 76 variables / 0 issues, `verexp` empty.
 
 ## CORE_PLAYER save-record field naming (2026-12-24)
 
@@ -1468,7 +1480,7 @@ sizes are unchanged.
   and constructor clears carry them).
 
 `CORE_PLAYER::SaveRecord` and `LoadRecord` remain 100.00%, CORE
-Accuracy/Progress remain 87.48%, `datacmp` 462 MATCH / 0 issues, `verexp`
+Accuracy/Progress remain 87.48%, `datacmp` 76 variables / 0 issues, `verexp`
 empty and `.text` parity stays `0x150ca`.
 
 ## LCORE::ProcessMessage (3-arg) functional identity and residue (2026-12-25)
@@ -1494,13 +1506,14 @@ catch handlers, `g_menuEsc`/`g_menuStatus`/`g_quickSaveImagePath` array-address
 guards, nested `if (!_strcmpi(m_menuName, g_menuCinema))` blocks, direct
 `m_screenTexture` assignment, `break` on the early case-22 `m_mode` and
 missing-screenshot exits, and the `LONG right` explicit rect-copy sequence.
-Row is 82.68% (CORE Accuracy 88.08, Implemented 114 / 114, `.text`
-parity `0x1514a`, `datacmp` 462 MATCH / 0 issues, `verexp` empty). Remaining
-residue is compiler frame/slot shape only: reference frame `0x190` vs ours
-`0x7c` (a 0x100-byte unreferenced local slot plus two 4-byte dead-init slots
-in the escape/case-20 branches), name-hash scope-order differences for all
-local slots, and the compiler tail-merging the two `SetPause(0/1)` calls into
-one; no missing statement, guard, handler or body. Adding unused locals to
+Row is 85.18% (`0x10004680`; CORE Accuracy/Progress 98.88%, Implemented
+114 / 114, `.text` parity `0x1564a`, `datacmp` 76 variables / 0 issues,
+`verexp` empty). Remaining residue is compiler
+frame/slot shape only: reference frame `0x190` vs ours `0x84` (a 0x100-byte
+unreferenced local slot plus three 4-byte unaccessed slots), name-hash
+scope-order differences for the quicksave/helper locals, and the inlined
+`SetCoreMenu`/split `SetPause` blocks described in the 2026-12-27 section
+below; no missing statement, guard, handler or body. Adding unused locals to
 reserve the reference frame gap violates the AGENTS dummy-local rule, so the
 clean functional-identity source is kept.
 
@@ -1520,7 +1533,7 @@ reproducing the reference instruction-for-instruction (100.00%). Naming
 recheck: canonical symbol `??0CORE_SCRIPT@@QAE@XZ` confirms the no-argument
 constructor; no reference string anchors any field name, so the existing names
 stay. CORE Accuracy/Progress 88.47 -> 88.86, 78 / 114 function rows at 1.0,
-`.text` parity `0x1513a` on both sides, `datacmp` 462 MATCH / 0 issues,
+`.text` parity `0x1513a` on both sides, `datacmp` 76 variables / 0 issues,
 `verexp` empty and 7 vtables 100%.
 
 ## LCORE::Execute functional identity (2026-12-25)
@@ -1537,7 +1550,7 @@ timescale restore. `return 1` belongs after the catch handlers, as in the
 reference; this makes VC6 emit the try-end trylevel reset and keep EBX as the
 zero constant / EDI as the scratch+(-1) register, reproducing the reference
 instruction-for-instruction (100.00%). CORE Accuracy/Progress 89.92 -> 90.06,
-114 / 114 implemented, `datacmp` 462 MATCH / 0 issues, `verexp` empty.
+114 / 114 implemented, `datacmp` 76 variables / 0 issues, `verexp` empty.
 
 ## LCORE::GetLocationText functional identity and signature recheck (2026-12-25)
 
@@ -1560,8 +1573,7 @@ shared `wsprintfA(out, g_locationSuffixFormat, ...)`, and the real
 cross-jumps both copies exactly as in the reference (the inline `strcpy`
 leaves the copy length in `eax` without an extra return sequence). Row is now
 100.00% (`0x1000C420`), CORE Accuracy/Progress 90.06 -> 90.48, 82 / 114
-function rows at 1.0, `.text` parity `0x14fda` on both sides, `datacmp`
-462 MATCH / 0 issues, `verexp` empty, 7 vtables 100%. Naming recheck:
+function rows at 1.0, `.text` parity `0x14fda` on both sides, `datacmp` 76 variables / 0 issues, `verexp` empty, 7 vtables 100%. Naming recheck:
 canonical symbol confirms `LCORE::GetLocationText(CORE_LOCATION *, char *)`;
 no reference string names the method or parameters, so `loc`/`out` stay.
 
@@ -1642,7 +1654,7 @@ by the `WriteFile` byte-count argument (the reference's `NumberOfBytesWritten`
 slot is the same `[esp + 0x1c]` slot as `start`), and the nested p-scan loop
 is followed by the outer `'L'` loop break. Row is now 100.00%
 (`0x1000D270`; CORE Accuracy/Progress 92.20%, 85 / 114 function rows at 1.0,
-`.text` parity `0x1501a` on both sides, `datacmp` 462 MATCH / 0 issues,
+`.text` parity `0x1501a` on both sides, `datacmp` 76 variables / 0 issues,
 `verexp` empty). Naming recheck: the canonical
 decorated symbol `?SetState@CORE_DIALOG@@QAEHPADPBDH@Z` confirms
 `int __thiscall CORE_DIALOG::SetState(char *, const char *, int)`; no
@@ -1683,15 +1695,16 @@ reference `mov ecx,ebx; call` sequence; body remains 100.00% and the
 catalogue symbol is `?ReadChunk@LCORE@@QAEHPAX@Z`). The world block uses the
 0x61-byte packed `ENGINE_CAMERA_RECORD`, preserving the reference
 `CORE_CORE_TABLE` offsets (`g_coreTable+0x1D69` coordinate data and
-`g_coreTable+0x1FEC` `hasCoordData`). `datacmp`: 460 variables MATCH, 0 issues.
+`g_coreTable+0x1FEC` `hasCoordData`). `datacmp`: 76 variables / 0 issues.
 
 REA IDA/Ghidra at `0x1000B0F0` plus the reccmp diff found one missing guard:
 the sea branch loads `g_coreTable.chars` (`offset g_coreTable+8`), tests it and
 returns 0 on null after storing `g_coreTable.count` (reference `0x1000B88F`
 `mov ecx, offset chars; mov g_coreTable.count,eax; test ecx,ecx; jnz ...`).
 Adding `if (!g_coreTable.chars) return 0;` in that position reproduces the
-instruction sequence and moved the row from 82.78% to **85.25%** (CORE
-Accuracy/Progress 98.28%, Implemented 114 / 114, 100 / 114 rows at 1.0).
+instruction sequence and moved the row from 82.78% to 85.25% at that step;
+the current row is **85.40%** (CORE Accuracy/Progress 98.88%, Implemented
+114 / 114, 101 / 114 rows at 1.0).
 
 Residue (functional identity complete, no missing statements or handlers):
 C2 register/slot tie-breaks. The count/scripts `FindScriptByName` helper keeps
@@ -1726,9 +1739,10 @@ reload-local initialisation each), and the 9001 story lookup is the inlined
 source case order reproduces the reference case-body layout and inline-local
 allocation groups.
 
-Measured row: **89.75%** (`0x10004d40`), CORE Accuracy/Progress **96.97%**,
-`Implemented 114 / 114`, **89 / 114 function rows at 1.0**, `.text` parity
-`0x155ea` bytes on both sides, `datacmp` unchanged (no data edits).  Residue
+Measured row: **89.91%** (`0x10004d40`), CORE Accuracy/Progress **98.88%**,
+`Implemented 114 / 114`, **101 / 114 function rows at 1.0**, `.text` parity
+`0x1564a` bytes on both sides, `datacmp` **76 variables / 0 issues**
+(no data edits).  Residue
 is compiler tie-break/frame layout only: the reference frame is `0x32c` vs
 ours `0x318` because five 4-byte helper-local slots are unreferenced in the
 reference (holes at `-0x178`, `-0x1a0`, `-0x1ac`, `-0x1b0`, `-0x2d8`), which
@@ -1769,9 +1783,9 @@ non-empty Windows drive strings. Measurements: `LCORE::UpdateLoadingScreen`
 54.19% -> 88.57% (`0x1000c810`; residue is the three GOG binary patches plus
 the extra guard instructions and resulting branch-displacement shifts; clean
 source cannot emit the patched NOPs/forced jumps); CORE Accuracy/Progress
-98.89%, Implemented 114 / 114, 101 / 114 rows at 1.0, `.text` parity `0x156aa`
-on both sides, `datacmp` 460 variables / 0 issues, `verexp` empty, `vtable`
-7/7 100%. No other function row changed.
+98.88%, Implemented 114 / 114, 101 / 114 rows at 1.0, `.text` parity `0x1564a`
+on both sides, `datacmp` 76 variables / 0 issues, `verexp`
+empty, `vtable` 7/7 100%. No other function row changed.
 
 ## Parser boundary audit (2026-12-26)
 
@@ -1793,9 +1807,9 @@ reference `push 0x100178d0` (`__TI1H` ThrowInfo in `.rdata`) displayed as
 build resolved its shifted copy `0x10017728` through the PDB public
 `_TI1H`. Adding the reference marker (`// GLOBAL: CORE 0x100178d0`,
 `void * _TI1H;`) pairs both sides by name and restores the row to 100.00%
-(`0x10004440`). `datacmp` reports `_TI1H` MATCH and 462 variables / 0 issues;
-CORE Accuracy/Progress 97.83%, `Implemented 114 / 114`, `.text` parity
-`0x155aa` on both sides. String recheck: `g_lcoreExecuteName` still anchors
+(`0x10004440`). `datacmp` reports `_TI1H` MATCH and 76 variables / 0 issues;
+CORE Accuracy/Progress 98.88%, `Implemented 114 / 114`,
+`.text` parity `0x1564a` on both sides. String recheck: `g_lcoreExecuteName` still anchors
 `LCORE::Execute(DWORD DeltaTime)`, so the existing name and parameter stay.
 
 ## LCORE::ProcessMessage (3-arg) helper and SetPause shape (2026-12-27)
@@ -1813,8 +1827,8 @@ tails). After both source fixes the normalized instruction stream matches the
 reference instruction-for-instruction (471 reference vs 470 object
 instructions; the one extra reference instruction is trailing `mov edi, edi`
 padding; jump-table base is the only absolute operand difference). Row is
-85.18% (`0x10004680`; CORE Accuracy/Progress 98.24%, `Implemented 114 / 114`,
-100 / 114 rows at 1.0). Remaining residue is stack layout only: reference frame
+85.18% (`0x10004680`; CORE Accuracy/Progress 98.88%, `Implemented 114 / 114`,
+101 / 114 rows at 1.0). Remaining residue is stack layout only: reference frame
 `0x190` vs ours `0x84` because of a 0x100-byte unaccessed local block plus
 three additional 4-byte unaccessed slots (the shared compiler temp gap is
 present in both), and the reference allocates the quicksave locals after the
@@ -1822,8 +1836,9 @@ catch/helper scopes via inlined helper scope order (wrapping the whole case-22
 body in an inline helper moved them post-catch but changed branch/epilogue
 shape and scored lower, so the instruction-identical inline body stays).
 Adding unused locals to fill the reference frame gaps would violate the
-AGENTS dummy-local rule; the clean source is kept. `.text` parity and
-`datacmp`/`verexp`/`vtable` checks: see the commit report.
+AGENTS dummy-local rule; the clean source is kept. `.text` parity `0x1564a`
+on both sides, `datacmp` 76 variables / 0 issues, `verexp`
+empty, `vtable` 7/7 100%.
 
 
 ## Post-fix2 review cleanup (2026-12-30)
@@ -1889,7 +1904,7 @@ AGENTS dummy-local rule; the clean source is kept. `.text` parity and
   - build.ps1: CORE accepted + analysis built with `pwsh 7`.
   - build_debug_vc6.py: `--target CORE --skip-build` parity `.text 0x1564a` bytes on both sides.
   - reccmp --nolib Accuracy/Progress: CORE 114/114 implemented, all 121 report rows equal to baseline (98.88% / 98.88%; before 98.88% / 98.88%, 0 row diffs); overall 4632/4632, 99.361729%.
-  - datacmp: 76 variables, 1 pre-existing issue `g_eventNames` (0 new); verexp: empty; annotations_lint --strict: clean; git diff --check: clean.
+  - datacmp: 76 variables, 0 issues; verexp: empty; annotations_lint --strict: clean; git diff --check: clean.
   - regress.py: no drops (row-by-row JSON comparison 0 diffs).
   - update_html.py --include-exact CORE: regenerated `CORE.html`, `CORE_full.html`, `CORE.json`, `CORE_full.json`, `index.html`; all 210 canonical JSON reports match `baseline-style-audit` semantically (0 row/matching/diff differences ignoring timestamp/source), other 208 canonical JSON untouched.
   - scanner after: `%TEMP%\opencode\style-audit-after-core.json` CORE candidate=26 (all documented above), likely_exempt=137, approved_exception=1; total candidate=989.

@@ -147,12 +147,32 @@ controls keep in `d_types.h` but this module defines out of line).
 
 ## Missed-method audit (2026-12-13)
 
-`python tools\recon\blindspots.py --module WS_EDITSTRING`: `gap-unexplained: 2`
-(both the switch tables, non-padding bytes), `0 strong` in the outside-IDA
-count (3 weak: `0x10001ab8`, `0x10001edc`, a CRT helper). `structure_audit.py`
-in the module range `0x10001000..0x10002010` finds only the three table spans
-above (`0x10001ab5` padding 3, `0x10001acf` unclassified 1, `0x10001ed9`
-padding 3) and no strong structure-only start.
+`python tools\recon\blindspots.py --module WS_EDITSTRING`: `gap-unexplained: 0`,
+`0 strong` in the outside-IDA count (3 weak: `0x10001ab8`, `0x10001edc`, a CRT
+helper). The two former non-padding rows are documented non-function table gaps
+(AUDIT-GAPS-P0) in the catalogue comment:
+
+- `0x10001ab5..0x10001bc0`: 3 bytes `8d 49 00` padding at
+  `0x10001ab5..0x10001ab8`; 6-dword jump table `jpt_100019B7`
+  `0x10001ab8..0x10001ad0` (targets `0x100019fd`, `0x10001a14`,
+  `0x100019be`, `0x10001a27`, `0x10001a78`, `0x10001aa6`; dispatch
+  `0x100019b1`/`0x100019b7`); 15-byte byte-index table `sub_10001AD0`
+  `0x10001ad0..0x10001adf`; one `0x90` at `0x10001adf`; annotated
+  `AdjustScroll` body `0x10001ae0..0x10001bb5` (row 100%) and 11 bytes `0x90`
+  padding to `0x10001bc0`.
+- `0x10001ed9..0x10002010`: 3 bytes `8d 49 00` padding at
+  `0x10001ed9..0x10001edc`; 9-dword jump table `jpt_10001CDD`
+  `0x10001edc..0x10001f00` (targets `0x10001e55`, `0x10001dc1`,
+  `0x10001e28`, `0x10001e07`, `0x10001d4b`, `0x10001db1`, `0x10001d75`,
+  `0x10001ce4`, `0x10001ed3`; dispatch `0x10001cd7`/`0x10001cdd`); 39-byte
+  byte-index table `sub_10001F00` `0x10001f00..0x10001f27`; 9 bytes `0x90`
+  padding to `0x10001f30`; annotated `ProcessMessage(dword,dword,dword)` body
+  `0x10001f30..0x10002002` (row 100%) and 14 bytes `0x90` padding to
+  `0x10002010`.
+
+`structure_audit.py` in the module range `0x10001000..0x10002010` finds only
+the three table spans above (`0x10001ab5` padding 3, `0x10001acf` unclassified
+1, `0x10001ed9` padding 3) and no strong structure-only start; no missing body.
 
 ## Batch G message cursor / codegen cleanup (2026-12-30)
 

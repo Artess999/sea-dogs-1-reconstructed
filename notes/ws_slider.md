@@ -10,7 +10,9 @@ reference, `.reloc` `0x5fe` against `0x604`. Module-range PE audit clean:
 prefix (`0x10001000..0x10001d80`) outside a walked body. The target row carries
 `/Ow`; the only open effective-deficit rows are compiler tie-breaks in `Draw`
 and `Execute` (`ProcessMessage(unsigned char *)` is an effective match at raw
-98.98%, a single register-selection tie documented below).
+98.98%, a single register-selection tie documented below). `SetValue` keeps
+the ref-matching missing-return form (documented UB exception; original-engine
+bug #509).
 
 ## Numbers
 
@@ -119,7 +121,10 @@ and `WS_SLIDER.cpp`.
   The reference shares its epilogue on the null-owner path with `eax` already
   zero from `test eax,eax`; omitting the trailing `return 0` reproduces it
   (C4715 warning only) while an explicit `return 0` creates a separate
-  `xor eax,eax` epilogue and drops the row.
+  `xor eax,eax` epilogue and drops the row to 93.75%. The missing-return UB
+  form is preserved as an explicit ref-matching exception
+  (`docs/style-rules-audit.md` §8.67) and recorded as original-engine bug
+  #509 in `docs/original-engine-bugs.md`.
 - **`ProcessMessage`** uses `char text[0x100]` but zeroes `0x104` bytes
   (`memset(text, 0, 0x104)`, `rep stosd ecx=0x41`) and clamps the `0x388`
   length at `0x103`; a `char[0x104]` buffer makes the frame 4 bytes too high.
@@ -365,6 +370,6 @@ The remaining `Execute` and `Draw` differences are compiler mechanics, and
 - Cross-module checks: `WS_SLIDER.h` unchanged and included only by WS_SLIDER sources; only WS_SLIDER rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x5712` bytes on both sides.
-  - reccmp --nolib: 19/19 implemented, Accuracy/Progress 99.31% (baseline `Draw` 98.33, `Execute` 88.57, `ProcessMessage` raw 98.98 effective match residues unchanged).
+  - reccmp --nolib: 19/19 implemented, Accuracy/Progress 99.31% (`Draw` 98.33, `Execute` 88.57, `ProcessMessage` raw 98.98 effective match residues unchanged; `SetValue` ref-matching UB exception documented, bug #509).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new.

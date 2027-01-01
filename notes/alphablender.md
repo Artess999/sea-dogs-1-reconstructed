@@ -19,16 +19,16 @@ added.
 | exact rows | **34 / 37** function rows at raw 1.0 + **4 / 4** vtables at 100.00% (37 / 41 JSON rows); 3 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **1 variable, 0 issues**: `g_service` (ref `0x100097b4`, BSS pointer, MATCH null) |
 | `reccmp-verexp` | empty (exit 0) |
-| `reccmp-vtable` | **4 tables, 100%**: `ALPHABLENDER_BASE` `0x10008098`, `Entity` `0x100080c4`, `AlphaBlender` `0x100080e8`, `ALPHABLENDER_ITEM` `0x10008114` |
+| `reccmp-vtable` | **4 tables, 100%**: `GAME_ENTITY` `0x10008098`, `Entity` `0x100080c4`, `AlphaBlender` `0x100080e8`, `ALPHABLENDER_ITEM` `0x10008114` |
 | `.text` | ref **`0x6012`**, accepted/analysis **`0x6012`** (parity `.text 0x6012 bytes on both sides`) |
 | `.rdata` | ref **`0x8c5`**, accepted **`0x8c5`**, analysis **`0x8e5`** (+`0x20` debug-directory shift) |
 | `.data` | ref **`0xd38`**, accepted/analysis **`0xd18`** (-`0x20`; `g_service` matches by name at `0x100097b4`) |
 | `.reloc` | ref **`0x5ce`**, accepted/analysis **`0x5c8`** (-`0x6`) |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x4) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **`COMPILER-MATCH`** (all 7 entries identical, 0 ref-only/ours-only) |
 | target row | `tools/recon/targets.json`: `libs` `[]`, cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; `/GX-` default; expected C4530 warning absent because module uses no C++ exceptions |
-| analysis parity | `.text 0x6022 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target AlphaBlender`) |
+| analysis parity | `.text 0x6012 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target AlphaBlender`) |
 | structure audit | module code range `0x10001000..0x10002bb0` (first module `FUNCTION` to first `LIBRARY` `??3`): only span `0x100016fe` size 2 `padding` (`mov edi,edi` align); no `code`/`unclassified` span, `structure_only_strong` empty; weak outside-IDA starts `0x10001700` (7-entry switch jump table in `.text` after `ProcessMessage`, targets `0x10001313..0x1000168f`) and `0x100068a8` (CRT pointer table in library range); `blindspots`: `gap-unexplained: 1 (0 with non-padding bytes)`, 0 strong outside-IDA, Ghidra 115 procedures / 115 same-start / 31 IDA-only / 0 Ghidra-only; global audit spans `padding=4188B/23s`, `data=54B/2s`, `code=27B/1s`, `unclassified=28B/6s` (the non-padding spans are all CRT/library above the module range) |
-| catalogue | `ref_inventory --check-catalogue`: **36 module bodies, marked, no missing body**; annotation has **37 FUNCTION**, **8 LIBRARY**, **1 GLOBAL**, **4 VTABLE** markers; `annotations_lint.py` clean (exit 0) |
+| catalogue | `ref_inventory --check-catalogue`: **36 module bodies, marked, no missing body**; annotation has **37 FUNCTION**, **8 LIBRARY**, **1 GLOBAL**, **0 STRING**, **4 VTABLE** markers; `annotations_lint.py` clean (exit 0) |
 
 ## Inventory and catalogue
 
@@ -50,14 +50,14 @@ constructor are catalogued `FUNCTION` with our PDB symbol names. The eight
 `__DllMainCRTStartup@12` (`0x10002e20`, inventory name `DllEntryPoint`).
 
 The catalogue uses our PDB's public names for the folded scalar destructor
-`??_EALPHABLENDER_BASE@@UAEPAXI@Z` (`0x10001050`), `??_GAlphaBlender@@UAEPAXI@Z`
+`??_EGAME_ENTITY@@UAEPAXI@Z` (`0x10001050`), `??_GAlphaBlender@@UAEPAXI@Z`
 (`0x100011f0`), and `??_GALPHABLENDER_ITEM@@UAEPAXI@Z` (`0x100019a0`). With
 the out-of-line constructor, the folded surviving publics at the 5-byte Entity
-and base stubs are `?Realize@Entity@@UAEJKJ@Z` (`0x10001080`),
-`?ProcessMessage@Entity@@UAEKPAE@Z` (`0x10001090`),
-`?ProcessMessage@Entity@@UAEKKKK@Z` (`0x100010a0`), and
-`?Execute@ALPHABLENDER_BASE@@UAEKK@Z` (`0x100010c0`); reccmp displays them as
-the corresponding Entity/base method rows and all four vtables read 100.00%.
+and GAME_ENTITY stubs are `?Realize@Entity@@UAEJKJ@Z` (`0x10001080`),
+`?ProcessMessage@Entity@@UAEJPAE@Z` (`0x10001090`),
+`?ProcessMessage@Entity@@UAEJKKK@Z` (`0x100010a0`), and
+`?Execute@GAME_ENTITY@@UAEJK@Z` (`0x100010c0`); reccmp displays them as
+the corresponding Entity/GAME_ENTITY method rows and all four vtables read 100.00%.
 `SortEntries` (`0x10002a70`) is a local static function and is marked with a
 plain `FUNCTION` marker plus its plain symbol name.
 
@@ -65,17 +65,17 @@ plain `FUNCTION` marker plus its plain symbol name.
 
 | ref address | body | reccmp row |
 |---|---|---:|
-| 0x10001000 | `ALPHABLENDER_BASE` ctor: Entity base, id/flags/handle init | 100 |
+| 0x10001000 | `GAME_ENTITY::GAME_ENTITY` ctor: Entity base, matrix/angle/value init | 100 |
 | 0x10001050 | folded scalar deleting destructor | 100 |
 | 0x10001070 | `Entity::Init`: `mov eax,1; ret 4` | 100 |
 | 0x10001080 | folded Entity `ret 4` stub | 100 |
 | 0x10001090 | folded Entity `ret 8` stub | 100 |
-| 0x100010a0 | `Entity::f5`: `ret 0Ch` stub | 100 |
-| 0x100010b0 | `ALPHABLENDER_BASE::Init`: flags `0x41`; return 1 | 100 |
-| 0x100010c0 | `ALPHABLENDER_BASE::ProcessMessage`: `ret 4` stub | 100 |
-| 0x100010d0 | `Set6`: six dwords into `m_value` | 100 |
-| 0x10001120 | `SetValue`: `m_value[index]=value` | 100 |
-| 0x10001140 | `ALPHABLENDER_BASE::f4`: `mov eax,1; ret 8` | 100 |
+| 0x100010a0 | `Entity::ProcessMessage(dword,dword,dword)`: `ret 0Ch` stub | 100 |
+| 0x100010b0 | `GAME_ENTITY::Init`: flags `0x10`; return 1 | 100 |
+| 0x100010c0 | `GAME_ENTITY::ProcessMessage`/`Execute` 5-byte stub | 100 |
+| 0x100010d0 | `GAME_ENTITY::SetAllValues`: six floats into `m_value` | 100 |
+| 0x10001120 | `GAME_ENTITY::SetValue`: `m_value[index]=value` | 100 |
+| 0x10001140 | `GAME_ENTITY::Realize`: `mov eax,1; ret 8` | 100 |
 | 0x10001150 | export `CreateEntity`: `new AlphaBlender`, null check, tail `jmp` to ctor | 100 |
 | 0x10001170 | `AlphaBlender::AlphaBlender`: base/render ctors, vptr, fields, matrix | 100 |
 | 0x100011f0 | `AlphaBlender` scalar deleting destructor | 100 |
@@ -106,19 +106,19 @@ plain `FUNCTION` marker plus its plain symbol name.
 ## Source and data layout
 
 Four translation units match the reference Rich `0x0b/8447` x4 module
-objects: `a_base.cpp` (`ALPHABLENDER_BASE` methods),
+objects: `a_base.cpp` (`GAME_ENTITY` methods),
 `b_alphablender.cpp` (`CreateEntity`, out-of-line `AlphaBlender::AlphaBlender`
-constructor, `Init`, `ProcessMessage`, `f4`), `c_item.cpp` (`ALPHABLENDER_ITEM`
+constructor, `Init`, `ProcessMessage`, `Realize`), `c_item.cpp` (`ALPHABLENDER_ITEM`
 methods, `g_service`), and `d_render.cpp` (`ALPHABLENDER_RENDER_MANAGER`
 methods, `SortEntries`). `AlphaBlender.h` declares the constructor out-of-line
 and is the local object/interface header; no `COMMON_H` header was changed.
 
 Key layouts:
 
-- `Entity` / `ALPHABLENDER_BASE` base is 0x158 bytes; `ALPHABLENDER_BASE`
+- `Entity` / `GAME_ENTITY` base is 0x158 bytes; `GAME_ENTITY`
   adds `+0x004 id, +0x008, +0x00c flags, +0x010 handle, +0x014, +0x018,
   +0x084 matrix[16], +0x104[3], +0x134 scale, +0x140 value[6]`.
-- `AlphaBlender : ALPHABLENDER_BASE` is 0x208 bytes: `+0x158 VAPI *m_api,
+- `AlphaBlender : GAME_ENTITY` is 0x208 bytes: `+0x158 VAPI *m_api,
   +0x15c SERVICE *m_service, +0x160 m_items item array, +0x164 item count,
   +0x168 item capacity, +0x16c ALPHABLENDER_RENDER_MANAGER (0x98 bytes),
   +0x204 next id`.
@@ -142,6 +142,20 @@ Key layouts:
   compiler's `.rdata` literal pool, not module-owned data and not annotated.
   The only real module global is the BSS pointer `g_service` at ref
   `0x100097b4`, matched by `datacmp` by name; no module strings exist.
+
+- Partial external-interface views (documented exception, `docs/style-rules-audit.md` §8.66):
+  `ALPHABLENDER_QUERY` (`0x7C` bytes: `m_size`, `unk_04[0x60]`, `m_result`,
+  `unk_68[0x14]`), `ALPHABLENDER_GEOMETRY_VTABLE` (`unk_slots[22]` +
+  `__stdcall QueryGeometry`), `ALPHABLENDER_GEOMETRY` (`m_vtable`),
+  `ALPHABLENDER_MODEL` (`unk_000[0x118]`, `m_geometry`) and
+  `ALPHABLENDER_RENDER_INFO` (`unk_14`, `unk_18`) are partial views of the
+  external geometry/context interface: `COMMON_H/service.h` only forward
+  declares `ENGINE_CONTEXT_SLOT`, so no shared full definition exists. Layout
+  is proven by `ref/rea/ida/AlphaBlender/asm/10001BB0.asm` (0x60-dword query
+  zeroing / `0x7C` size) and `10001EC0.asm` (`mov [esp+0A8h+var_7C],7Ch`;
+  `mov edx,[edx+118h]`), and `c_item.cpp:75-82,137-147` uses these views.
+  They are kept as documented partial views; no layout or codegen change
+  (`AddSegment`/`Load` rows 100.00%).
 
 ## Residues (codegen/register-allocation/FPU scheduling, all statements present)
 
@@ -314,11 +328,15 @@ The full `ALPHABLENDER_ITEM` declaration and its `GAME_MATRIX` /
 | 7 | 0 | 0 | - | - |
 | 8 magic/capacity | 1 | 1 | fixed 1 | `AlphaBlender.h:16` `ALPHABLENDER_PLANE_COEFFICIENT_COUNT 4`; `:93` `m_plane[...]` |
 
-- Retained exceptions: none.
+- Retained exceptions: none in the scanner candidate set;
+  `AlphaBlender.h:18-43,53-62` partial external-interface views
+  (`ALPHABLENDER_QUERY`, `ALPHABLENDER_GEOMETRY_VTABLE`,
+  `ALPHABLENDER_GEOMETRY`, `ALPHABLENDER_MODEL`, `ALPHABLENDER_RENDER_INFO`)
+  are documented in `docs/style-rules-audit.md` §8.66.
 - Original-engine bug references: none new (existing #30/#59/#102-#104 preserved); GOG patches: none.
 - Cross-module checks: `AlphaBlender.h` changed, included only by AlphaBlender sources; only AlphaBlender rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x6012` bytes on both sides.
   - reccmp --nolib: 37/37 implemented, Accuracy/Progress 99.43% (baseline `ProcessMessage` 97.77, `AddRecord` 85.98, `SortEntries` 95.28 residues unchanged).
-  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+  - datacmp: 1 variable, 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new.

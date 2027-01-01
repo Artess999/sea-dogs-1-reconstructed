@@ -25,8 +25,8 @@ Structure audit: `gap-unexplained` 0, 0 strong structure-only starts, and no
 | `build_debug_vc6.py` | `.text 0x45f2 bytes on both sides` |
 
 Rows at 100: the constructor, every Entity stub, the base class methods, the
-factory, `FIRE2::Init`, `FIRE2::Realize`, `FIRE2::ProcessMessage`, and the
-three tables.
+factory, `FIRE2::Init`, `FIRE2::Realize`, `FIRE2::ProcessMessage`,
+`FIRE2::Execute`, and the three tables.
 
 ## Inventory
 
@@ -34,26 +34,26 @@ three tables.
 109 library, **0 unknown**; export `0x10001130`. IDA 125 / Ghidra 102,
 crosscheck ok (24 IDA-only). `--check-catalogue` reports no missing module body.
 
-| ref address | body | our symbol | row |
+| ref address | body | catalogue symbol / report row | row |
 |---|---|---|---|
-| 0x10001000 | `FIRE2_BASE` constructor (69 B) | `??0FIRE2_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001060 | `xor eax,eax; ret 8` | `?CreateState@Entity@@UAEKKK@Z` | 100 |
-| 0x10001070 | `xor eax,eax; ret 4` | `?Execute@Entity@@UAEKK@Z` | 100 |
-| 0x10001080 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001090 | `m_flags = 0x10` | `?Init@FIRE2_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010a0 | `ret 4`, returns 0 | `?Realize@FIRE2_BASE@@UAEKK@Z` | 100 |
-| 0x100010b0 | six dwords into `+0x140` | `?Set6@FIRE2_BASE@@UAEKKKKKKK@Z` | 100 |
-| 0x10001100 | `m_pos[index] = value` | `?SetValue@FIRE2_BASE@@UAEKKM@Z` | 100 |
-| 0x10001120 | `mov eax,1; ret 8` | `?f4@FIRE2_BASE@@UAEKKK@Z` | 100 |
-| 0x10001130 | `CreateEntity`, `new 0x184`, **no argument** | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
-| 0x10001160 | deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x10001180 | `Init` (380 B) | `?Init@FIRE2@@UAEKPAX@Z` | 100 |
-| 0x10001300 | `f4` (257 B) | `?f4@FIRE2@@UAEKKK@Z` | 100 |
-| 0x10001410 | `ProcessMessage` (237 B) | `?ProcessMessage@FIRE2@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001500 | `Realize` (137 B) | `?Realize@FIRE2@@UAEKK@Z` | 100 |
+| 0x10001000 | `GAME_ENTITY` constructor (69 B) | `??0GAME_ENTITY@@QAE@XZ` (`GAME_ENTITY::GAME_ENTITY`) | 100 |
+| 0x10001050 | `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` (`Entity::Init`) | 100 |
+| 0x10001060 | `xor eax,eax; ret 8` | `?CreateState@Entity@@UAEKKK@Z` (`Entity::Realize`) | 100 |
+| 0x10001070 | `xor eax,eax; ret 4` | `?f2@Entity@@UAEKK@Z` (`Entity::ProcessMessage(unsigned long)`) | 100 |
+| 0x10001080 | `ret 0Ch` | `?ProcessMessage@Entity@@UAEJKKK@Z` (`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | 100 |
+| 0x10001090 | `m_flags = 0x10` | `?Init@GAME_ENTITY@@UAEHPAX@Z` (`GAME_ENTITY::Init`) | 100 |
+| 0x100010a0 | `ret 4`, returns 0 | `?Execute@GAME_ENTITY@@UAEJK@Z` (`GAME_ENTITY::ProcessMessage`) | 100 |
+| 0x100010b0 | six dwords into `+0x140` | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` (`GAME_ENTITY::SetAllValues`) | 100 |
+| 0x10001100 | `m_pos[index] = value` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` (`GAME_ENTITY::SetValue`) | 100 |
+| 0x10001120 | `mov eax,1; ret 8` | `?Realize@GAME_ENTITY@@UAEJKJ@Z` (`GAME_ENTITY::Realize`) | 100 |
+| 0x10001130 | `CreateEntity`, `new 0x184`, **no argument** | `?CreateEntity@@YAPAVEntity@@XZ` (`CreateEntity`) | 100 |
+| 0x10001160 | deleting destructor | `??_GEntity@@UAEPAXI@Z` (report ``FIRE2::`scalar deleting destructor'``) | 100 |
+| 0x10001180 | `Init` (380 B) | `?Init@FIRE2@@UAEHPAX@Z` (`FIRE2::Init`) | 100 |
+| 0x10001300 | `Realize` (257 B) | `?Realize@FIRE2@@UAEJKJ@Z` (`FIRE2::Realize`) | 100 |
+| 0x10001410 | `ProcessMessage` (237 B) | `?ProcessMessage@FIRE2@@UAEJPAE@Z` (`FIRE2::ProcessMessage`) | 100 |
+| 0x10001500 | `Execute` (137 B) | `?Execute@FIRE2@@UAEJK@Z` (`FIRE2::Execute`) | 100 |
 
-Vtables: **0x100060a0** `FIRE2_BASE` (11 slots), **0x100060cc** `Entity`
+Vtables: **0x100060a0** `GAME_ENTITY` (11 slots), **0x100060cc** `Entity`
 (9 slots), **0x100060f0** `FIRE2` (11 slots), all 100.
 
 The three tables share one deleted-destructor body at `0x10001160`, the same
@@ -77,13 +77,16 @@ points at it.
   2)` for the service, sets `m_flags = 0x13`, picks one of two candle textures
   with `(float)rand() * (1.0f/32767.0f) > 0.5f`, and on success loads
   `svecha0.cff`/`svecha1.cff` through `VAPI::LoadResourceByName(1, name)`. With
-  a valid handle it takes the radius from
-  `SERVICE::GetBounds(m_handle, m_boundsA, m_boundsB)` into `m_radius` and
-  zeroes `unk_128[3]`. Canonical bounds names follow `ENGINE_SERVER_TYPES`:
-  `m_boundsB` is `+0x110` (`outB`) and `m_boundsA` is `+0x11C` (`outA`); the
-  shared `GetBounds(dword handle, float *outA, float *outB)` call passes the
-  pointers directly, which also reproduces the reference's register reuse in
-  the call setup. A `-1` from either `fire3.tf` or `fire4.tf` (both through
+  a valid handle it calls `SERVICE::GetBounds(m_handle, m_boundsB.v,
+  m_boundsA.v)` and stores the returned radius in `m_radius`, then zeroes
+  `unk_128[3]`. In `COMMON_H/game_entity.h:48-49` the `GAME_ENTITY` fields are
+  `m_boundsA` at `+0x110` and `m_boundsB` at `+0x11C`; the `SERVICE::GetBounds`
+  signature is `GetBounds(dword handle, float *outA, float *outB)`, so the call
+  passes `m_boundsB.v` as `outA` and `m_boundsA.v` as `outB` (asm 10001180 at
+  `0x10001247 lea edi,[esi+110h]` pushes `m_boundsA.v` as the second argument,
+  then `0x1000124e lea edi,[esi+11Ch]` pushes `m_boundsB.v` as the first),
+  which reproduces the reference's register reuse in the call setup. A `-1`
+  from either `fire3.tf` or `fire4.tf` (both through
   `SERVICE::LoadTextureResource`) fails the call. Finally `m_height = 0.07f`
   and the four counters/flag are cleared.
 - **`Realize`** (0x10001300) builds `(m_pos.x, m_pos.y + m_height, m_pos.z)`
@@ -133,9 +136,10 @@ points at it.
   signature restoration the call site used float-valued bit-cast temporaries;
   MSVC6 evaluated both pointer casts into `eax`/`edx` before pushing and
   reloaded `m_handle`, losing the reference's immediate `lea edi`/`push`
-  sequence and `eax` reuse. Passing the `m_boundsA`/`m_boundsB` pointers
-  through the shared `SERVICE::GetBounds(dword, float *, float *)` interface
-  reproduces the reference exactly.
+  sequence and `eax` reuse. Passing the `GAME_ENTITY` bounds pointers in the
+  source order `m_boundsB.v, m_boundsA.v` through the shared
+  `SERVICE::GetBounds(dword, float *, float *)` interface reproduces the
+  reference exactly.
 - **`ProcessMessage` raw 100 (2026-12-26).** The typed
   `FIRE2_MESSAGE_CURSOR` union reproduces the reference payload walk
   (`add eax,0x10` in the prologue and `add eax,4` between x/y and z) without
@@ -166,7 +170,7 @@ points at it.
 | 7-8 | 0 | 0 | - | - |
 
 - Retained exceptions (documented in 8.75): `FIRE2.h:14` class name `FIRE2` module/domain identity (project annotations/PDB identity).
-- Original-engine bug references: none new; GOG patches: none.
+- Original-engine bug references: `Fire2` `Init` geometry-load failure and `ProcessMessage` unchecked `GetTrack` defects documented in `docs/original-engine-bugs.md`; GOG patches: none.
 - Cross-module checks: `FIRE2.h` unchanged and included only by FIRE2/Fire2 sources; only FIRE2 rebuilt. Canonical target/report name is `Fire2`.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --target Fire2 --skip-build parity `.text 0x45f2` bytes on both sides.

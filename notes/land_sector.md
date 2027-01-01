@@ -535,15 +535,24 @@ described above.
 - `blindspots.py --module land_sector`:
   - inventory 268 procedures; 196 annotated at start, 0 interior-only,
     0 documented-unannotated; 72 blind (5934 B, CRT/library/helper bodies).
-  - `gap-unexplained: 4` (1 with non-padding bytes). All four are explained:
+  - `gap-unexplained: 3` (0 with non-padding bytes) after the AUDIT-GAPS-P0
+    catalogue comment documents the `0x10003fd0` table gap. All rows are
+    explained:
     1. `0x10001443..0x100014d0`: `0x90` alignment padding before the marked
        `LAND_SECTOR_IDF` scalar deleting destructor `0x10001450`.
     2. `0x10001af8..0x10001b20`: `0x90` padding + alignment before the
        marked `LAND_SECTOR` scalar deleting destructor `0x10001b00`.
-    3. `0x10003fd0..0x100044b0`: switch jump table `0x10003fd0..0x10003fe3`,
-       case-map bytes `0x10003fe4..0x10003fef`, the whole marked
-       `LoadLocation` body `0x10003ff0..0x10004454`, and its EH funclets
-       `0x10004455..0x100044af`. No unmarked game method exists here.
+    3. `0x10003fd0..0x100044b0` (documented in the catalogue comment at
+       `0x10003fd0`): 5-dword jump table `jpt_10003C5A`
+       `0x10003fd0..0x10003fe4` (targets `0x10003e09`, `0x10003e13`,
+       `0x10003c61`, `0x10003d0f`, `0x10003f74`; dispatch `0x10003c54`/
+       `0x10003c5a` in `setzombie`), 11-byte byte-index table
+       `0x10003fe4..0x10003fef` (`00 01 04 02 02 02 04 01 01 03 03`), one
+       `0x90` at `0x10003fef`, the marked `LoadLocation` body
+       `0x10003ff0..0x10004454` (Ghidra 1125 bytes, row 95.44%), its EH
+       funclets `0x10004455..0x10004489` and `0x10004489..0x100044a2`, and
+       14 bytes `0x90` padding to `0x100044b0`. No unmarked game method
+       exists here.
     4. `0x1000d1cc..0x1000e000`: end-of-`.text` CRT/SEH wrapper thunks
        (`0x1000d1d0..0x1000d2b0`: `SEH_10001B20` ... `SEH_10005420`) and
        zero padding to the section end (`0x1000d2ba..0x1000d2ba+`), outside

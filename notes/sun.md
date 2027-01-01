@@ -139,8 +139,9 @@ The constructor inlined into `CreateEntity` initialises `m_presetIndex=11`,
   `lstrcmpiA`, flush-to-newline/terminate handling; runs all 31 cases 0..30
   (`angle` = `atoi*24 + atof`, packed RGB colours via three `strtoul` calls,
   floats via `strtod`, textures via `strcat`, `wind_speed` at +0x468); sets
-  `m_count = period + 1` and closes the file. Unknown keys skip to the next
-  key without consuming the value, as in the reference.
+  `m_count = period + 1` and closes the file. Unknown keys (or a line with
+  leading whitespace) do not advance: `SetFilePointer(-1)` rewinds and the
+  loop returns to the same character, an infinite loop as in the reference.
 - **UpdateWeather** (`0x100031f0`, exact): if the signed return of
   `v42("sea_sector",0)` is > 0 and coordinator exists, reads coordinator
   `GetInt(11)`; when `preset.m_seaAmplitude > 0.0006f` clears bit 1, then if

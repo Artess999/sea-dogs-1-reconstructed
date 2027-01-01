@@ -495,12 +495,13 @@ Reccmp --nolib: Accuracy **98.91%**, Progress **98.91%**, Implemented **70/70**;
 | Rule | Candidate | Triaged | Verdict/action | Evidence |
 |---|---:|---|---|---|
 | 1-5 | 0 | 0 | - | - |
-| 6 names | 6 | 6 | fixed 1, exception 5 | `c_cannon.cpp:440-441` `dist2` -> `shotDistanceSq` (bucket 5 preserved); `CANNON.h:65` `f2` virtual slot; `CANNON.h:173`/`d_actions.cpp:249` `v1`/`v2` real reference trace names (`docs/strings/CANNON.json` `0x10011264`, `10003720.asm:178,187`) |
+| 6 names | 6 | 6 | fixed 1, exception 2 | `c_cannon.cpp:440-441` `dist2` -> `shotDistanceSq` (bucket 5 preserved); `CANNON.h:140`/`d_actions.cpp:249` `v1`/`v2` real reference trace names (`docs/strings/CANNON.json` `0x10011264`, `10003720.asm:178,187`) |
 | 7-8 | 0 | 0 | - | - |
 
 - Retained exceptions (documented in 8.46):
-  - `CANNON.h:65` `CANNON_ENTITY::f2` virtual slot 2 placeholder name.
-  - `CANNON.h:173`, `d_actions.cpp:249` `AddCannon` parameters `v1`/`v2` from the reference trace string.
+  - `CANNON.h:140`, `d_actions.cpp:249` `AddCannon` parameters `v1`/`v2` from the reference trace string.
+  - `CANNON.h:63` `CANNON_TARGET_RECORD::unk_008[0x100]` opaque payload (record stride `0x108`; `Init` clears 256 records, `Del_Object` copies `0x42` dwords; only `id`/`ship` accessed).
+- Decision-artifact cleanup (2027-01-01): removed local `CANNON_ENTITY` partial view; entity accesses use canonical `GAME_ENTITY` (`m_owner`/`m_pos`/`m_dir`/`m_angles`/`m_boundsB.y`/`m_categoryFlags`). CANNON 70/70, Accuracy/Progress 98.91%, `.text 0xf12a`, datacmp 32/0, vtables 5/5 100%.
 - Original-engine bug references: none new; GOG patches: none.
 - Cross-module checks: `CANNON.h` included only by CANNON sources; `FORT_CANNON` includes unchanged `FORT_CANNON.h`/`coordinator.h`; only CANNON rebuilt.
 - Mandatory checks after edits:

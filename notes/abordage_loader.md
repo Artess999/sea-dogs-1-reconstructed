@@ -2,7 +2,7 @@
 
 Status: **CLOSED** (2026-12-26). All **50/50** catalogued body rows are
 implemented and exact (`Implemented == function_count`); `reccmp --nolib`
-reads Accuracy **100.00%**, Progress **100.00%**; `datacmp` **148 variables /
+reads Accuracy **100.00%**, Progress **100.00%**; `datacmp` **13 variables /
 0 issues**; `verexp` empty; all **3 vtables 100%**; PE structural audit clean
 in the module range. No function residue rows remain open. The only remaining
 diagnostic difference is the benign linker/CRT-closure residue documented
@@ -14,12 +14,12 @@ under "Rich LIB-DIFF" below.
 |---|---|
 | `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **100.00% (50 / 50)** |
 | exact rows | **50 / 50** function rows at 1.0 + **3 / 3** vtables at 100.00% |
-| `reccmp-datacmp --all --verbose` | **148 variables, 0 issues** (all catalogued module globals/strings MATCH; literal-pool float/double constants except `g_zeroF`/`g_pi` are matched by value) |
+| `reccmp-datacmp --all --verbose` | **13 variables, 0 issues** (all 13 catalogued GLOBAL variables MATCH; the 136 STRING data markers are catalogued; literal-pool float/double constants except `g_zeroF`/`g_pi` are matched by value) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `ABORDAGE_LOADER` `0x1000a0c8`, `Entity` `0x1000a0ec`, `IDF` `0x1000a17c` |
 | `.text` | ref **`0x8b3c`**, accepted/analysis **`0x8b12`** (-`0x2a`; analysis parity equal) |
 | `.rdata` | ref **`0xa98`**, accepted **`0xa98`** (exact module constants/vtables layout; analysis shifts by debug-directory entry) |
-| `.data` | ref virtual **`0x24ed8`**, accepted/analysis **`0x3738`**; module initialized strings/constants/globals block matches the reference byte-for-byte (`datacmp` 148/148), remaining size difference is CRT/library closure |
+| `.data` | ref virtual **`0x24ed8`**, accepted/analysis **`0x3738`**; module initialized strings/constants/globals block matches the reference byte-for-byte (`datacmp` 13/13), remaining size difference is CRT/library closure |
 | `.reloc` | ref **`0xd16`**, ours **`0x8dc`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x13 vs ref x14) + RTM `VC98\LIB`, `/ML`; Rich **`LIB-DIFF`** (verified benign discarded-TU/library closure: ref-only `0x0c1c7b` product 12 build 7291 = `AliasObj60` weak-alias objects x3; count diffs `0x10000` 63/50, `0xa1fe8` 81/65, `0xb20ff` 14/13, `0x131f62` 7/5; see "Rich LIB-DIFF" below) |
 | target row | `tools/recon/targets.json`: `libs` `[]`; cflags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (without `/Ow` accuracy drops to 86.78; default `/O2` drops to 87.70) |
@@ -31,8 +31,8 @@ under "Rich LIB-DIFF" below.
 `python tools\recon\ref_inventory.py --target ABORDAGE_LOADER`: **207** bodies,
 **46 module**, **159 library**, **2 unknown**; export `0x10001000` is
 `?CreateEntity@@YAPAVEntity@@PAD@Z`. The catalogue has **50 FUNCTION**
-markers, **121 LIBRARY** markers, **148 GLOBAL** markers, **1 STRING** marker
-and **3 VTABLE** markers.
+markers, **121 LIBRARY** markers, **13 GLOBAL** markers, **136 STRING**
+markers and **3 VTABLE** markers.
 
 - All 46 inventory module bodies are marked (`module not markers` empty).
 - The 2 `unknown` bodies are `0x10002070` (30 bytes, `IDF`
@@ -44,9 +44,9 @@ and **3 VTABLE** markers.
   `0x10002090`, `0x100020a0` and `0x10002140` separately against our PDB
   symbols; `marker_audit` reports the interior starts as expected.
 - `0x100032b0` (`nullsub_1`, 1 byte `ret`) is the empty
-  `ABORDAGE_LOADER_PATH` destructor; the inventory heuristic puts it in
+  `LOCALIZED_PATH` destructor; the inventory heuristic puts it in
   `library`, but the module destructor calls it, so it is catalogued
-  `FUNCTION` with `??1ABORDAGE_LOADER_PATH@@QAE@XZ` and matches 100.
+  `FUNCTION` with `??1LOCALIZED_PATH@@QAE@XZ` and matches 100.
 - `0x10003683` is the CRT `_srand` body pulled by `srand` in
   `ABORDAGE_LOADER::Init`; inventory counts it as module, and it is
   catalogued `FUNCTION` with `SYMBOL _srand` (our CRT body) and matches 100.
@@ -58,9 +58,9 @@ and **3 VTABLE** markers.
 | ref address | body | catalogue symbol | row |
 |---|---|---|---:|
 | 0x10001000 | export `CreateEntity` (`new ABORDAGE_LOADER`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001040 | Entity `Init` stub | `?Init@Entity@@UAEKPAX@Z` | 100 |
+| 0x10001040 | Entity `Init` stub | `?Init@Entity@@UAEHPAX@Z` | 100 |
 | 0x10001050 | Entity `LoadState` stub | `?LoadState@Entity@@UAEKK@Z` | 100 |
-| 0x10001060 | Entity `f5` stub | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001060 | Entity `ProcessMessage(dword,dword,dword)` stub | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
 | 0x10001070 | Entity `CreateState` stub | `?CreateState@Entity@@UAEKKK@Z` | 100 |
 | 0x10001080 | Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x100010a0 | `ABORDAGE_LOADER` scalar deleting destructor | `??_EABORDAGE_LOADER@@UAEPAXI@Z` | 100 |
@@ -68,11 +68,11 @@ and **3 VTABLE** markers.
 | 0x10001130 | `CalcAngle` (`atan` + quadrant normalization) | `CalcAngle` | 100 |
 | 0x100011b0 | `InitFace` (fill 0x20-byte face) | `InitFace` | 100 |
 | 0x100011f0 | `ABORDAGE_LOADER::~ABORDAGE_LOADER` | `??1ABORDAGE_LOADER@@UAE@XZ` | 100 |
-| 0x10001230 | `ABORDAGE_LOADER::Init` (services, path, faces, nodes, loaders, event 2030) | `?Init@ABORDAGE_LOADER@@UAEKPAX@Z` | 100 |
-| 0x10001670 | `ABORDAGE_LOADER::Execute` (tick/fade, node placement, travel interpolation) | `?Execute@ABORDAGE_LOADER@@UAEKK@Z` | 100 |
+| 0x10001230 | `ABORDAGE_LOADER::Init` (services, path, faces, nodes, loaders, event 2030) | `?Init@ABORDAGE_LOADER@@UAEHPAX@Z` | 100 |
+| 0x10001670 | `ABORDAGE_LOADER::Execute` (tick/fade, node placement, travel interpolation) | `?Execute@ABORDAGE_LOADER@@UAEJK@Z` | 100 |
 | 0x10001ab0 | `ABORDAGE_LOADER::Realize` (check v73, textures, fade end, events 3007/0x0e/2030) | `?Realize@ABORDAGE_LOADER@@UAEJKJ@Z` | 100 |
-| 0x10001e10 | `ABORDAGE_LOADER::ProcessMessage` (0x0e boarding setup, 0x17 v77) | `?ProcessMessage@ABORDAGE_LOADER@@UAEKPAE@Z` | 100 |
-| 0x10002010 | `ABORDAGE_LOADER::f5` stub | `?f5@ABORDAGE_LOADER@@UAEKKKK@Z` | 100 |
+| 0x10001e10 | `ABORDAGE_LOADER::ProcessMessage` (0x0e boarding setup, 0x17 v77) | `?ProcessMessage@ABORDAGE_LOADER@@UAEJPAE@Z` | 100 |
+| 0x10002010 | `ABORDAGE_LOADER::ProcessMessage(dword,dword,dword)` stub | `?ProcessMessage@ABORDAGE_LOADER@@UAEJKKK@Z` | 100 |
 | 0x10002020 | `IDF` ctor | `??0IDF@@QAE@XZ` | 100 |
 | 0x10002070 | `IDF` scalar deleting destructor | `??_GIDF@@UAEPAXI@Z` | 100 |
 | 0x10002090 | `IDF` destructor body (merged start) | `??1IDF@@UAE@XZ` | 100 |
@@ -82,30 +82,30 @@ and **3 VTABLE** markers.
 | 0x10002270 | `IDF::ReadHeader` | `?ReadHeader@IDF@@QAEHXZ` | 100 |
 | 0x100022b0 | `IDF::LoadRecord` (32-entry cache) | `?LoadRecord@IDF@@QAEHH@Z` | 100 |
 | 0x10002490 | `IDF::FindField` | `?FindField@IDF@@QAEPBDHPBD@Z` | 100 |
-| 0x10002500 | `ABORDAGE_LOADER_WORLD` ctor | `??0ABORDAGE_LOADER_WORLD@@QAE@XZ` | 100 |
+| 0x10002500 | `WORLD_DATA` ctor | `??0WORLD_DATA@@QAE@XZ` | 100 |
 | 0x10002540 | `SetString` (bounded copy helper) | `SetString` | 100 |
-| 0x10002580 | `ABORDAGE_LOADER_WORLD` destructor (jmp to IDF dtor thunk) | `??1ABORDAGE_LOADER_WORLD@@QAE@XZ` | 100 |
-| 0x10002590 | `ABORDAGE_LOADER_WORLD::LoadShips` | `?LoadShips@ABORDAGE_LOADER_WORLD@@QAEHXZ` | 100 |
-| 0x10002940 | `ABORDAGE_LOADER_WORLD::LoadCannons` | `?LoadCannons@ABORDAGE_LOADER_WORLD@@QAEHXZ` | 100 |
-| 0x10002ae0 | `ABORDAGE_LOADER_WORLD::LoadNations` | `?LoadNations@ABORDAGE_LOADER_WORLD@@QAEHXZ` | 100 |
-| 0x10002bc0 | `ABORDAGE_LOADER_WORLD::LoadOfficers` | `?LoadOfficers@ABORDAGE_LOADER_WORLD@@QAEHXZ` | 100 |
-| 0x10002d90 | `ABORDAGE_LOADER_WORLD::GetField` | `?GetField@ABORDAGE_LOADER_WORLD@@QAEPBDHPBD@Z` | 100 |
-| 0x10002de0 | `ABORDAGE_LOADER_WORLD::LoadItems` | `?LoadItems@ABORDAGE_LOADER_WORLD@@QAEHXZ` | 100 |
-| 0x10002eb0 | `ABORDAGE_LOADER_WORLD::LoadSkills` | `?LoadSkills@ABORDAGE_LOADER_WORLD@@QAEHXZ` | 100 |
-| 0x10002fc0 | `ABORDAGE_LOADER_WORLD::LoadIslands` | `?LoadIslands@ABORDAGE_LOADER_WORLD@@QAEHXZ` | 100 |
-| 0x10003100 | `ABORDAGE_LOADER_WORLD::LoadAll` | `?LoadAll@ABORDAGE_LOADER_WORLD@@QAEXXZ` | 100 |
+| 0x10002580 | `WORLD_DATA` destructor (jmp to IDF dtor thunk) | `??1WORLD_DATA@@QAE@XZ` | 100 |
+| 0x10002590 | `WORLD_DATA::LoadShips` | `?LoadShips@WORLD_DATA@@QAEHXZ` | 100 |
+| 0x10002940 | `WORLD_DATA::LoadCannons` | `?LoadCannons@WORLD_DATA@@QAEHXZ` | 100 |
+| 0x10002ae0 | `WORLD_DATA::LoadNations` | `?LoadNations@WORLD_DATA@@QAEHXZ` | 100 |
+| 0x10002bc0 | `WORLD_DATA::LoadOfficers` | `?LoadOfficers@WORLD_DATA@@QAEHXZ` | 100 |
+| 0x10002d90 | `WORLD_DATA::GetField` | `?GetField@WORLD_DATA@@QAEPBDHPBD@Z` | 100 |
+| 0x10002de0 | `WORLD_DATA::LoadItems` | `?LoadItems@WORLD_DATA@@QAEHXZ` | 100 |
+| 0x10002eb0 | `WORLD_DATA::LoadSkills` | `?LoadSkills@WORLD_DATA@@QAEHXZ` | 100 |
+| 0x10002fc0 | `WORLD_DATA::LoadIslands` | `?LoadIslands@WORLD_DATA@@QAEHXZ` | 100 |
+| 0x10003100 | `WORLD_DATA::LoadAll` | `?LoadAll@WORLD_DATA@@QAEXXZ` | 100 |
 | 0x10003190 | `FindMarker` (`#` marker / space scanner) | `FindMarker` | 100 |
 | 0x10003250 | `ExtractToken` (`#key#` tokenizer) | `ExtractToken` | 100 |
-| 0x100032b0 | empty `ABORDAGE_LOADER_PATH` destructor (`ret`) | `??1ABORDAGE_LOADER_PATH@@QAE@XZ` | 100 |
-| 0x100032c0 | `ABORDAGE_LOADER_PATH` ctor (cwd + slash + dirs + interface.ini) | `??0ABORDAGE_LOADER_PATH@@QAE@PBD00@Z` | 100 |
-| 0x100033a0 | `ABORDAGE_LOADER_PATH::GetIniString` | `?GetIniString@ABORDAGE_LOADER_PATH@@QAEKPBD0PAD@Z` | 100 |
-| 0x100033d0 | `ABORDAGE_LOADER_PATH::ResolveIni` (`#key#` -> INI lookup) | `?ResolveIni@ABORDAGE_LOADER_PATH@@QAEXPAD@Z` | 100 |
-| 0x10003500 | `InitNodes` (stores node API pointer) | `InitNodes` | 100 |
-| 0x10003520 | `SetCurrentNode` | `SetCurrentNode` | 100 |
-| 0x10003530 | `SetScale` | `SetScale` | 100 |
-| 0x10003550 | `GetCursorPoint` | `GetCursorPoint` | 100 |
-| 0x10003560 | `ReleaseNodes` | `ReleaseNodes` | 100 |
-| 0x100035c0 | `AllocateNode` | `AllocateNode` | 100 |
+| 0x100032b0 | empty `LOCALIZED_PATH` destructor (`ret`) | `??1LOCALIZED_PATH@@QAE@XZ` | 100 |
+| 0x100032c0 | `LOCALIZED_PATH` ctor (cwd + slash + dirs + interface.ini) | `??0LOCALIZED_PATH@@QAE@PBD00@Z` | 100 |
+| 0x100033a0 | `LOCALIZED_PATH::GetIniString` | `?GetIniString@LOCALIZED_PATH@@QAEKPBD0PAD@Z` | 100 |
+| 0x100033d0 | `LOCALIZED_PATH::ResolveIni` (`#key#` -> INI lookup) | `?ResolveIni@LOCALIZED_PATH@@QAEXPAD@Z` | 100 |
+| 0x10003500 | `InitNodes` (stores node API pointer) | `?InitNodes@@YIHPAVAPI2D@@@Z` | 100 |
+| 0x10003520 | `SetCurrentNode` | `?SetCurrentNode@@YIXJ@Z` | 100 |
+| 0x10003530 | `SetScale` | `?SetScale@@YGXMM@Z` | 100 |
+| 0x10003550 | `GetCursorPoint` | `?GetCursorPoint@@YIHPAUtagPOINT@@@Z` | 100 |
+| 0x10003560 | `ReleaseNodes` | `?ReleaseNodes@@YAXXZ` | 100 |
+| 0x100035c0 | `AllocateNode` | `?AllocateNode@@YIJPAX@Z` | 100 |
 | 0x10003683 | CRT `_srand` body called from `ABORDAGE_LOADER::Init` | `_srand` | 100 |
 
 ## Object and data layout
@@ -128,7 +128,8 @@ and **3 VTABLE** markers.
   `shipData1/2` (`m_ship.m_hullMax`, `m_ship.m_crewCur`,
   `m_block.m_stats[6]`), `RECT` for `spriteRect`, and `ENGINE_CAMERA_RECORD`
   (`COMMON_H/camera.h`) for camera nodes.
-- `ABORDAGE_LOADER_WORLD` is `0x34C8C` bytes and non-polymorphic; it embeds
+- `ABORDAGE_LOADER_WORLD_DATA` is `0x34C8C` bytes, derives from `WORLD_DATA`
+  and is non-polymorphic; its `WORLD_DATA` base embeds
   `IDF m_idf` at `+0x000`, then `ships[64]` (+0x222c0),
   `shipCount`/`shipMaxClass`, `cannons[32]`, `nations[5]`, `islands[48]`,
   `officers[16]`, `items[128]`, `skills[32]`, `defaultField[0x40]`,
@@ -148,7 +149,7 @@ and **3 VTABLE** markers.
   cache at `+0x1120`, `HANDLE m_hFile` +0x221a0, current position
   `m_currentRecord` +0x221a4, filename +0x221ac, tables `+0x222b0/+0x222b4`,
   last field index `m_lastFieldIndex` +0x222bc.
-- `ABORDAGE_LOADER_PATH` is `0x700` bytes: `m_dir[0x100]`, `m_key[0x400]`,
+- `LOCALIZED_PATH` is `0x700` bytes: `m_dir[0x100]`, `m_key[0x400]`,
   `m_ini[0x100]`, `m_language[0x100]`.
 - `IDF` vtable has virtual destructor + `Open`; `WORLD` and
   `PATH` have no vtable. `TEXTURED_SPRITE_FACE` is 8 dwords (x,y,u,v,color,back,
@@ -164,11 +165,11 @@ and **3 VTABLE** markers.
   constants as literals in reference `.rdata` first-use-reverse order, so the
   accepted `.rdata` byte layout matches the reference exactly.
 - Strings are laid out in reference `.data` order (duplicate `boarding`,
-  `none`, `ll`, `s` strings preserved); dead/zero globals `g_dead3000a/b`,
-  `g_extraHandle`, `g_iniDefault` and `g_default[28]` are included so all
-  catalogued globals/strings match in `datacmp`; `g_zeroF`/`g_pi` remain
-  catalogued globals while the other floating constants are compiler literal
-  pool entries matched by value.
+  `none`, `ll`, `s` strings preserved); dead/zero globals `unk_3000a`/`unk_3000b`,
+  `g_extraNodeHandle`, `g_iniDefaultValue` and `g_defaultPath[28]` are included
+  so all catalogued GLOBAL variables match in `datacmp` and the 136 STRING
+  markers are catalogued; `g_zeroF`/`g_pi` remain catalogued globals while the
+  other floating constants are compiler literal pool entries matched by value.
 - Engine API slots used: v29 `+0x74` (screen size), v31 `+0x7c` (game info),
   v32 `+0x80` (set game info), v40 `+0xa0` (entity ptr), v42 `+0xa8` (find id),
   v45 `+0xb4` / v46 `+0xb8` (events), v50 `+0xc8` / v59 `+0xec` (services),
@@ -234,7 +235,8 @@ Findings:
   for references from the original 14 translation units whose functions or
   COMDATs were eliminated; the reference `.data` virtual size (`0x24ed8`
   vs our `0x3738`) similarly carries unreferenced BSS/library-closure data
-  while all 148 catalogued globals and strings match (`datacmp` 0 issues).
+  while all 13 catalogued GLOBAL variables match (`datacmp` 13 variables, 0
+  issues) and the 136 STRING data markers are catalogued.
 - Consequence for `.text`: ref `0x8b3c` vs ours `0x8b12` (`-0x2a` = 42 B);
   `strchr.obj` is included at `0x100037c0`, and the remaining 42 B are pull-order
   padding and alignment from the 14-vs-13 object reference order. No module body,
@@ -351,11 +353,19 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 | 1-5, 7-8 | 0 | 0 | - | - |
 | 6 names | 4 | 4 | fixed 4 | `b_2_init.cpp:9,14,17` `InitFace` `u/v` -> `texU/texV`; `b_4_realize.cpp:32-44` `ship1/ship2` -> `shipA/shipB`, `ship1Ratio/ship2Ratio` -> `shipAScore/shipBScore` (buckets 11/12/13/14 preserved) |
 
-- Retained exceptions: none.
+- Retained exceptions: none in the scanner candidate set; `FindMarker`
+  (`d_path.cpp:9-59`) keeps the reference `goto found`/`goto fail` shape and
+  the write-only `spilledLength` plus unreachable `if (spilledLength == 0)`
+  path (`sourceLength > 0` is already guaranteed by the empty-string check),
+  documented as a reference-shape exception in `docs/style-rules-audit.md`
+  §8.42 (`ref/rea/ida/ABORDAGE_LOADER/asm/10003190.asm` has the same
+  `0x10003218..1e test eax,eax/jz` dead path); scanner classifies all 8
+  label/goto sites as `likely_exempt` candidates=0 and `FindMarker` stays
+  100.00%.
 - Original-engine bug references: none new; GOG patches: none.
 - Cross-module checks: `ABORDAGE_LOADER.h` unchanged and included only by ABORDAGE_LOADER sources; only ABORDAGE_LOADER rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x8b12` bytes on both sides.
   - reccmp --nolib: 50/50 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
-  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+  - datacmp: 13 variables, 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none (100.00%).

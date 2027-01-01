@@ -230,12 +230,23 @@ only by VC6 scheduling/register allocation/stack-slot choices.
 
 ## Audit evidence
 
-- `blindspots.py --module XWINDOWS`: `gap-unexplained: 3 (1 with non-padding
+- `blindspots.py --module XWINDOWS`: `gap-unexplained: 2 (0 with non-padding
   bytes)`, `0 strong`, 5 outside-IDA weak starts all jump-table targets in
-  the module range. The 3 unexplained spans are the table/padding tails at
-  0x10001876/0x1000189b/0x10002d21/0x10002d45 (0x1000189b and 0x10002d45 are
-  the last bytes of the jump-table entries immediately before the byte-index
-  tables; not code).
+  the module range. The two remaining rows are alignment padding before known
+  starts (`0x10001876`, `0x10002161`); `0x1000189b` and `0x10002d45` are the
+  last bytes of the jump-table entries immediately before the byte-index
+  tables, not code.
+- Coverage gap `0x10002d21..0x10003480` (AUDIT-GAPS-P0; documented in the
+  catalogue comment at `0x10002d21`): 3 bytes `8d 49 00` padding
+  `0x10002d21..0x10002d24`; 9-dword jump table `jpt_10002899`
+  `0x10002d24..0x10002d48` (targets `0x100028e2`, `0x100029bf`, `0x10002c25`,
+  `0x100028c2`, `0x10002ca7`, `0x10002927`, `0x1000299a`, `0x100028a0`,
+  `0x10002d12`) for the 20-case switch at `0x10002893`/`0x10002899`; 20-byte
+  byte-index table `0x10002d48..0x10002d5c`; 4 bytes `0x90` padding
+  `0x10002d5c..0x10002d60`; then the annotated
+  `WS_LIST::ProcessMessage(dword,dword,dword)` body `0x10002d60..0x10003472`
+  (row 100%) and 14 bytes `0x90` padding to `0x10003480`. No missing body or
+  table exists in the gap.
 - `structure_audit.py --module XWINDOWS`, module prefix 0x10001000..0x10003dd0:
   spans are `padding` 0x10001876 (2 B), 0x10002d21 (3 B) and `unclassified`
   0x1000189b (1 B), 0x10002d45 (3 B); all other module-range bytes are

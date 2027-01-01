@@ -1,7 +1,8 @@
 # WS_BACKGROUND — first round record
 
-Status: **IN PROGRESS** (2026-12-25). 19 rows (18 module functions + the CRT
-startup), all implemented, Accuracy **97.65%**, Progress **97.65%**; `datacmp`
+Status: **IN PROGRESS** (2026-12-25). 18 rows (18 module functions; the CRT
+startup `0x10002400` is an explicit `LIBRARY` row excluded by `--nolib`),
+all implemented, Accuracy **97.51%**, Progress **97.51%**; `datacmp`
 0 issues (5 globals, raw compare); both vtables 100; Rich set identical
 including counts (`COMPILER-MATCH`, two module objects like `WS_VMENU`).
 
@@ -9,7 +10,7 @@ including counts (`COMPILER-MATCH`, two module objects like `WS_VMENU`).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.65%**, Progress **97.65%**, Implemented 19/19 |
+| `reccmp --nolib` | Accuracy **97.51%**, Progress **97.51%**, Implemented 18/18 |
 | `datacmp --all` | 0 issues, 5 variables |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
 | target flags | `/O2` plus `/Ow` (`tools/recon/targets.json` row `WS_BACKGROUND`) |
@@ -36,7 +37,7 @@ including counts (`COMPILER-MATCH`, two module objects like `WS_VMENU`).
 | 0x10001bf0 | band layout (1120 B) | `?QuadBand@WS_BACKGROUND@@QAEXXZ` | 55.26 |
 | 0x10002070 | quad pass (387 B) | `?DrawQuads@WS_BACKGROUND@@QAEXXZ` | 100 |
 | 0x10002200 | `ret 0Ch` (slot 5) | `?f5@WS_BACKGROUND@@UAEKKKK@Z` | 100 |
-| 0x10002400 | `__DllMainCRTStartup@12` | (CRT, auto-matched) | 100 |
+| 0x10002400 | `__DllMainCRTStartup@12` | (CRT, `LIBRARY`, excluded by `--nolib`) | 100 (full report) |
 
 `0x10001944` (28 B) is **not** a function: it is the 22-byte switch index table
 of `ProcessMessage` (`0 1 2 3 4 5 11 6 11 …`), followed by the jump table at
@@ -69,9 +70,10 @@ offset, so the address has to be read from the reference per module:
 
 With the address right the row is 1.0000 in all four modules (`reccmp --verbose`
 prints `OK!` for the startup in `WS_VMENU`, `WS_VCHECK` and `WS_VRADIO`, where a
-marked LIBRARY row that is perfect is no longer listed). The `--nolib` total only
-moves in `WS_BACKGROUND`, because its startup is auto-matched (no marker) and
-therefore counts: 90.25 -> 90.39 (and 90.58 after the band pass).
+marked LIBRARY row that is perfect is no longer listed). `WS_BACKGROUND` now
+marks `0x10002400` as `// LIBRARY: WS_BACKGROUND 0x10002400 SYMBOL` /
+`__DllMainCRTStartup@12`, so it is also a `LIBRARY` row excluded from
+`--nolib`; `function_count` is 18.
 
 ## Object (0xA18)
 
@@ -289,6 +291,6 @@ labels and mid-function branch targets. Not a missed method.
 - Cross-module checks: `WS_BACKGROUND.h`/`ws_background_types.h` unchanged; `WS_BACKGROUND.h` included only by WS_BACKGROUND sources; only WS_BACKGROUND rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x5bd2` bytes on both sides.
-  - reccmp --nolib: 19/19 implemented, Accuracy/Progress 97.65% (equal baseline; `WS_BACKGROUND::QuadBand` 55.26% residue unchanged); canonical JSON matches baseline semantically.
+  - reccmp --nolib: 18/18 implemented, Accuracy/Progress 97.51% (`0x10002400` is an explicit `LIBRARY` row excluded; `WS_BACKGROUND::QuadBand` 55.26% residue unchanged); canonical JSON regenerated.
   - datacmp: 5 variables / 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: pre-existing QuadBand residue unchanged; no open questions.

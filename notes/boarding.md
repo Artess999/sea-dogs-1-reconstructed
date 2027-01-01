@@ -9,8 +9,8 @@
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x11`; reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`. No compiler mismatch. |
 | reccmp (`--nolib`) | **99.77% Accuracy / 99.77% Progress**, **115 / 115 Implemented** (100.00%); 2 rows below 100 |
-| `.text` | `0xdbca` accepted/analysis on both sides; reference `.text` `0xdbfa` |
-| datacmp | **8 variables, 0 issues** (all `MATCH`) |
+| `.text` | `0xdbea` accepted/analysis on both sides; reference `.text` `0xdbfa` |
+| datacmp | **19 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
 | verexp | **empty (0 differences)** |
 | inventory | 114 module bodies + 1 compiler-generated camera scalar deleting destructor (`0x100051c0`, inventory `unknown`); `--check-catalogue` reports no missing module body |
@@ -80,7 +80,10 @@ body). The target remains IN PROGRESS in `plan.md`.
   and `.cff` literals are `STRING` catalogue entries, and one unreachable
   trailing `return -1` after the `catch (int e)` throw reproduces the reference
   `this`/compiler-temp stack layout (frame `0x222fc`); the `throw 0` descriptor
-  push matches through the `_TI1H` GLOBAL marker at `0x1000fb20`.
+  push matches through the `_TI1H` GLOBAL marker at `0x1000fb20`. The
+  unreachable `return -1;` is retained as the documented B08-Boarding-M2
+  exception in `docs/style-rules-audit.md` §8.19 (clean removal was measured
+  at 97.49%).
 - `CBOARDING_ACTOR::m_34` was corrected from a 16-bit field to `dword`
   (reference reads/writes `[esi+34h]` as a dword), and `StartAction`'s `flags`
   parameter is `dword`. `StartAction` rose from 58.20% to 74.40%.
@@ -122,7 +125,9 @@ body). The target remains IN PROGRESS in `plan.md`.
   compiler, but keeps the `eventFlags` parameter stack object live on the case 6 path
   during `/Og` frame packing, so the shared float local is packed into the id
   argument slot `[esp+0x18]` instead of the eventFlags slot `[esp+0x1c]`; this is the
-  reference frame layout.
+  reference frame layout. The guard/returns are retained as the documented
+  B08-Boarding-M2 exception in `docs/style-rules-audit.md` §8.19 (clean
+  removal measured 97.17%).
 - `CBoarding::EndBoarding` is now 100%: it uses nested `if`/`else` leaves
   with a single `m_ended = 1` at the end of the `try` block (so VC6 duplicates
   the leaf epilogues), block-scope `PLAYER *`/`char *` locals for the
@@ -500,7 +505,7 @@ a dword flags argument (symbol `?StartAction@...QAEEHMMK@Z` is annotated).
 4. **String arrays vs literals**: module strings are inline literals with
    `STRING` catalogue markers; only `g_strWoodStepLeft` and
    `g_strWoodStepRight` stay `char[]` globals because their converted
-   constructors regress (see Data and catalogue). `datacmp` is 8 variables /
+   constructors regress (see Data and catalogue). `datacmp` is 19 variables /
    0 issues.
 5. **Unknown camera scalar dtor**: `0x100051c0` is marked as `FUNCTION`
    despite inventory class `unknown`; it is the compiler-generated scalar
@@ -570,6 +575,6 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 - Mandatory checks:
   - `build.ps1 -Target Boarding`: accepted+analysis OK (`pwsh 7`).
   - `build_debug_vc6.py --target Boarding --skip-build`: `.text 0xdbea` on both sides.
-  - reccmp --nolib: 115/115 implemented, Accuracy/Progress 99.77% (2 pre-existing open rows unchanged), all report rows equal baseline (0 matching/diff/recomp differences).
+  - reccmp --nolib: 115/115 implemented, Accuracy/Progress 99.77% (2 pre-existing open rows unchanged), all report rows equal baseline (0 matching/diff/recomp differences); dead-code guard/returns retained as documented §8.19 exceptions.
   - datacmp: 19 variables, 0 issues; verexp: empty; reccmp-vtable: 12/12 100%; annotations lint: clean; git diff --check: clean; pytest: 177 passed; EOL: C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new; two pre-existing open rows unchanged.

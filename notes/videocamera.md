@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-27, `VideoCamera::Execute` reconstruction pass).
 First pass: **32/32** reccmp rows implemented and matched; `datacmp`
-**27 variables / 0 issues**; `verexp` empty; all five vtables 100%;
+**2 variables / 0 issues**; `verexp` empty; all five vtables 100%;
 PE structural missed-method audit clean in the module range.
 **30/32** function rows are exact; two rows remain compiler/source-shape
 residues: `Execute` 96.61 and `ProcessMessage(dword,dword,dword)` 96.29.
@@ -18,17 +18,17 @@ the two open rows.
 |---|---|
 | `reccmp --nolib` | Accuracy **99.78%**, Progress **99.78%**, Implemented **100.00% (32 / 32)** |
 | exact rows | 30/32 function rows at 1.0 + 5 vtables at 100%; open rows: `Execute` 96.61, `ProcessMessage(dword,dword,dword)` 96.29 |
-| `datacmp --all --verbose` | **27 variables, 0 issues**, all MATCH: 25 module strings + `_errno` + `__doserrno`; module `.data` block `0x1000b030..0x1000b0f4` (196 bytes) and `_errno`/`__doserrno` (`0x1000bdfc`/`0x1000be00`) byte-identical |
+| `datacmp --all --verbose` | **2 variables, 0 issues**, all MATCH: `_errno` + `__doserrno`; the module `.data` block `0x1000b030..0x1000b0f4` (196 bytes) has 25 catalogued `STRING` markers and `_errno`/`__doserrno` (`0x1000bdfc`/`0x1000be00`) are byte-identical |
 | `verexp` | empty (exit 0) |
-| `vtable` | **5 tables, 100%**: `VIDEO_BASE` `0x1000a110`, `Entity` `0x1000a13c`, `VideoCamera` `0x1000a160`, `VIDEO_HUD` `0x1000a1fc`, `VIDEO_AVI` `0x1000a208` |
+| `vtable` | **5 tables, 100%**: `GAME_ENTITY` `0x1000a110`, `Entity` `0x1000a13c`, `VideoCamera` `0x1000a160`, `VIDEO_HUD` `0x1000a1fc`, `VIDEO_AVI` `0x1000a208` |
 | `.text` | ref `0x8dd2`, accepted/analysis `0x8dd6` (4 bytes longer); analysis parity `.text 0x8dd6 bytes on both sides` (`build_debug_vc6.py --target VideoCamera`) |
 | `.rdata` | ref `0xd74`, accepted `0xd74`, analysis `0xd94` (debug-directory shift) |
 | `.data` | ref `0x2360`, accepted/analysis `0x2340`; remaining difference is CRT closure |
 | `.reloc` | ref `0x886`, accepted/analysis `0x86c` |
 | toolchain | VS6 **SP3** (`0x0b20ff` build `8447` module objects x4 = **4 TUs**) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` 12.00.8168, `C1`/`C1XX` 12.00.8472, `C2` 12.00.8447, `LINK` 6.00.8447; fingerprint `COUNT-DIFF` (all Rich key sets identical, ref-only/ours-only empty; only unmarked product `0x01` count `68/64` differs, CRT closure) |
 | target flags | unchanged since `da079b5`: `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]`, `libs` `vfw32.lib` |
-| annotations lint / catalogue | clean (exit 0); `module bodies: 39, marked: 54`, no missing module body |
-| structure audit | module range `0x10001000..0x10003e50`: only `0x10003df6` size 2 padding; **0** `code`/`unclassified` spans, **0** strong structure-only starts. Four outside-IDA weak starts (`0x10002e9c`, `0x10003df8`, `0x10005489`, `0x10008b98`), **0 strong**; `blindspots`: `gap-unexplained: 4 (1 with non-padding bytes)`, 168 blind procedures all CRT/library |
+| annotations lint / catalogue | clean (exit 0); markers **42 FUNCTION** (32 reccmp rows + 10 AVIFile thunks), **12 LIBRARY**, **2 GLOBAL**, **25 STRING**, **5 VTABLE**; `module bodies: 39, marked: 54`, no missing module body |
+| structure audit | module range `0x10001000..0x10003e50`: only `0x10003df6` size 2 padding; **0** `code`/`unclassified` spans, **0** strong structure-only starts. Four outside-IDA weak starts (`0x10002e9c`, `0x10003df8`, `0x10005489`, `0x10008b98`), **0 strong**; `blindspots`: `gap-unexplained: 3 (0 with non-padding bytes)`, 168 blind procedures all CRT/library |
 
 ## Changes in the review pass
 
@@ -49,7 +49,7 @@ the two open rows.
   side-T check, x87 dot-product component order in `hitDot`, and
   `m_cameraDistance * m_matrix.m[]` load order. All calls, virtual slots,
   branch targets (apart from code-size displacement), fields, constants and
-  loop structure match; `datacmp` 27/0, `verexp` empty, vtable 5/5 at 100%.
+  loop structure match; `datacmp` 2/0, `verexp` empty, vtable 5/5 at 100%.
 - **`VideoCamera::Execute` 64.64 -> 64.61.** Added the reference
   `__asm fninit` (`0x10002350`, between `lookUnitZ` and the pitch
   `acos` call) to `sd1_source/VideoCamera/b_camera.cpp`; the exception is
@@ -57,7 +57,7 @@ the two open rows.
   carries `fninit` at `0x100024e7`; the remaining difference is still the
   frame/register/x87 stack-slot shape (frame `0xfc` vs `0x14c`). Re-measured
   Accuracy/Progress **97.31% / 97.31%**, Implemented **32/32**, 28 exact
-  rows + 5/5 vtables, `datacmp` 27/0, `verexp` empty, `.text` parity
+  rows + 5/5 vtables, `datacmp` 2/0, `verexp` empty, `.text` parity
   `0x8cb6`.
 - **`VideoCamera::Execute` 32.86 -> 64.64.** Rebuilt the source shape from
   the reference asm/pseudocode while keeping functional identity: `CVECTOR
@@ -101,15 +101,19 @@ the two open rows.
   `(y - 1) * bmpPtch + m_buffer`). The inline-assembly exception is
   **user-approved 2026-12-25** (see `AGENTS.md` rule 4). Re-measured
   Accuracy/Progress **97.31% / 97.31%**, Implemented **32/32**, 28 raw-exact
-  function rows + 5/5 vtables 100%, `datacmp` 27 variables / 0 issues,
+  function rows + 5/5 vtables 100%, `datacmp` 2 variables / 0 issues,
   `verexp` empty, `.text` parity `0x8cb6`; `method_queue.py refresh` removes
   the row from the queue.
-- **`VideoCamera::Realize` 29.32 -> 32.86.** Added scoped
+- **`VideoCamera::Realize` 29.32 -> 32.86 (historical; row is now
+  `GAME_ENTITY::Realize` at 100.00%).** Added scoped
   `#pragma optimize("y", off)` to reproduce the reference EBP frame (precedent:
   `WaterTrail::BuildStrip`); branch layout was already inverted to the
   reference `if (m_1AD != 0)` fall-through order. All 39 calls/12 virtual
   slots and all constants remain exact; remaining difference is the frame
   layout (`0x14c` ref vs `0x104` ours) and x87 spill/stack-slot colouring.
+  The current source has no pragma in `a_base.cpp`/`b_camera.cpp`; the only
+  current `#pragma optimize` pair is around `VIDEO_AVI::Frame` in
+  `d_avi.cpp:122,279` (documented in `docs/style-rules-audit.md` §8.15).
 - **`VideoCamera::ProcessMessage(dword, dword, dword)` 81.88 -> 96.29.**
   Moved `cursorPos[2]` to function scope so the stack slot layout matches the
   reference (cursorPos occupies the two low frame slots instead of overlaying
@@ -156,7 +160,7 @@ the two open rows.
   save placement (reference defers `ebx`/`edi` saves past the null check),
   sea-call vtable register (`ebx` vs `edx`), and compiler stack-slot/x87
   ordering in the view-target block (`0x31a0..0x32db`).
-- **`VideoCamera::f5` 65.39 -> 66.11.** Changed the filename loop from
+- **`VideoCamera::ProcessMessage(dword,dword,dword)` 65.39 -> 66.11.** Changed the filename loop from
   `for (;;)` to `while (true)` so VC6 no longer peels the first iteration:
   the static call-site multiset is now exactly **32/32** (one `_sprintf`,
   one `__access`, two `ShowCursor`, one `GetAsyncKeyState`, `Open`, `Close`;
@@ -189,7 +193,7 @@ the two open rows.
 
 - `Execute` pragma/probe checks: `#pragma optimize("g", off)` around Execute
   dropped the row to 13.20% (code shape too different). The reference
-  `__asm { fninit }` is now present (with the existing pragma); it leaves
+  `__asm { fninit }` is now present; it leaves
   the row at 64.61% because the frame/register/x87 slot shape is unchanged.
   A `CVECTOR &` alias for `m_cameraPos` also regressed the row (47.67%) and
   was reverted.
@@ -197,10 +201,11 @@ the two open rows.
   Accuracy to 48.00%; removing `/Ot` from the VideoCamera row changed
   nothing; removing `/Og` dropped to 24.82%; removing `/Oy` dropped to
   78.55% with Implemented 29/32. None is the reference set.
-- Pragmas around `f5`: `optimize("s", on)`, `optimize("t", off)` and
+- Pragmas around `ProcessMessage(dword,dword,dword)`: `optimize("s", on)`, `optimize("t", off)` and
   `optimize("g", off)` all produced plain EBP or disabled optimization;
-  `optimize("y", off)` is kept only for `Realize` and `Frame` where it
-  reproduces the reference EBP frame.
+  `optimize("y", off)` is kept only for `VIDEO_AVI::Frame` (`d_avi.cpp:122,279`)
+  where it reproduces the reference EBP frame; current `Execute` and
+  `GAME_ENTITY::Realize` sources carry no pragma.
 - `ProcessMessage`: typed payload struct fields, inline `ux2/uy2/uz2`
   expressions, and removing the head struct copy were tested; the committed
   combination (`MESSAGE_HEAD` copy + `CVECTOR` copy constructor + view
@@ -216,15 +221,29 @@ the two open rows.
 
 ## Inventory and catalogue
 
-`ref_inventory.py --target VideoCamera`: **223** bodies, **39 module**,
-**180 library**, **4 unknown**; export `0x10001150` is
+`ref_inventory.py --target VideoCamera`: **222** bodies, **39 module**,
+**180 library**, **3 unknown**; export `0x10001150` is
 `?CreateEntity@@YAPAVEntity@@PAD@Z`. Catalogue: 42 `FUNCTION` markers
-(32 reccmp rows + 10 AVIFile thunks), 12 `LIBRARY`, 27 `GLOBAL`,
-5 `VTABLE`. Unknown spans accounted for as before:
-`0x10002f24` is the 108-byte byte-index switch table before
-`ProcessMessage` at `0x10002f90`; `0x10003770` and `0x100038a0` are the
+(32 reccmp rows + 10 AVIFile thunks), 12 `LIBRARY`, 2 `GLOBAL`, 25 `STRING`,
+5 `VTABLE`. Unknown spans accounted for: `0x10003770` and `0x100038a0` are the
 already-implemented HUD/AVI scalar deleting destructors (rows 100%);
 `0x10003edd` is the continuation of the CRT `_acos` body at `0x10003ed4`.
+Coverage gap `0x10002e84..0x10003490` (AUDIT-GAPS-P0; documented in the
+catalogue comment at `0x10002e84`) is non-code data followed by an annotated
+body, not a missing function:
+- `0x10002e84..0x10002e9c`: 6-dword jump table `jpt_10002408` of the first
+  switch in `VideoCamera::ProcessMessage(dword,dword,dword)` (`0x100023b0`;
+  dispatch `0x10002402`/`0x10002408`, 88 cases);
+- `0x10002e9c..0x10002ef4`: its 88-byte byte-index table `loc_10002E9C`;
+- `0x10002ef4..0x10002f24`: 12-dword jump table `jpt_100024AE` of the second
+  switch (`0x100024a8`/`0x100024ae`, 100 cases);
+- `0x10002f24..0x10002f88`: its 100-byte byte-index table `sub_10002F24`, then
+  8 bytes `0x90` padding `0x10002f88..0x10002f90`;
+- `0x10002f90..0x1000348e`: the annotated `ProcessMessage(unsigned char *)`
+  body (row 100%), then 2 bytes `0x90` padding to `0x10003490`.
+The 108-byte region `0x10002f24..0x10002f90` includes the 8-byte padding; the
+switch data belongs to `ProcessMessage(dword,dword,dword)`, not to a hidden
+body. No missing code exists in the gap.
 All `__access`/`__dosmaperr` and `_errno`/`__doserrno` annotations remain
 exact. Target flags in `tools/recon/targets.json` are unchanged; `plan.md`
 and `docs/INDEX.md` were not edited.
@@ -261,6 +280,7 @@ and `docs/INDEX.md` were not edited.
 
 - Retained exceptions (all documented in `docs/style-rules-audit.md` §8.15):
   - `d_avi.cpp:140,180,219,251` `outloop1..4` are assembly-local loop labels in the user-approved reference-matching `__asm` pixel-conversion bodies (`VIDEO_AVI::Frame`), not C `goto`/label control flow.
+  - `d_avi.cpp:122,279` `#pragma optimize("y", off)`/`#pragma optimize("y", on)` around `VIDEO_AVI::Frame` reproduce the reference EBP frame (not a scanner candidate; AGENTS does not prohibit `#pragma optimize`; documented in §8.15).
 - New constants: `VIDEOCAMERA_GEOMETRY_VERTEX_FLOAT_STRIDE 10`, `VIDEOCAMERA_TRIANGLE_VERTEX_COUNT 3` (`VideoCamera.h:23-24`, decimal).
 - Original-engine bug references: none new. GOG patches: none.
 - Cross-module checks: `VideoCamera.h` is included only by VideoCamera sources; only VideoCamera rebuilt.

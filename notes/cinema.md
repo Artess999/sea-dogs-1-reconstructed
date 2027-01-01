@@ -1,7 +1,7 @@
 # Cinema - cutscene / in-engine cinema controller
 
 Status: **CLOSED** (2026-12-26). **39/39** implemented,
-`datacmp` **100 variables / 0 issues**, `verexp` empty, all **4** catalogued
+`datacmp` **6 variables / 0 issues**, `verexp` empty, all **4** catalogued
 vtables **100%**, `.text` parity between accepted and analysis builds, and the
 PE audit clean in the module range (`gap-unexplained 0`, `0 strong` structural
 starts). All **39** function rows and all four vtable rows are exact 100.00%.
@@ -13,12 +13,12 @@ Accuracy is **100.00%**, Progress **100.00%**.
 |---|---|
 | `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **39 / 39** (`function_count` 39) |
 | exact rows | **39 / 39** functions + **4 / 4** vtables at raw 100.00% |
-| `reccmp-datacmp --all --verbose` | **100 variables, 0 issues** (all module `.data`/`.bss` globals and strings + `filebuf::openprot` MATCH; `g_bss_DFFC` zero and `g_bss_E000/E004` uninitialized MATCH) |
+| `reccmp-datacmp --all --verbose` | **6 variables, 0 issues** (`filebuf::openprot`, `g_previousFrameIndex`, `g_transitionTimer`, `g_emptyFormatEndCinema`, `g_emptyFormatCinemaSun`, `g_emptyFormatBloodSpawn` all MATCH) |
 | `reccmp-verexp` | empty |
 | `reccmp-vtable` | **4 tables, 100%** (`0x1000c0c8` CINEMA, `0x1000c0ec` Entity, `0x1000c11c` CINEMA_FRAME, `0x1000c188` ifstream) |
 | `.text` | ref `0xa250`; accepted/analysis **`0xa260`** (+0x10 on both sides); `build_debug_vc6.py` reports `.text 0xa260 bytes on both sides` |
 | `.rdata` | ref `0xd6f`; accepted **`0xd6f`** (equal), analysis `0xd8f` (+0x20 debug directory) |
-| `.data` | ref `0x25cc`; accepted/analysis **`0x25cc`** (equal); `datacmp` **100 variables / 0 issues** |
+| `.data` | ref `0x25cc`; accepted/analysis **`0x25cc`** (equal); `datacmp` **6 variables / 0 issues** |
 | file size | ref and accepted **61440 bytes**, same four-section raw layout (`.text`, `.rdata`, `.data`, `.reloc`) |
 | `.reloc` | ref `0xb68`; accepted/analysis `0xb60` (-0x8) |
 | toolchain | VS6 **SP3** (`0x0b/8447` module object, 1 TU) + RTM `VC98\LIB`, `/ML`, `/GX-`; flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` |
@@ -89,14 +89,14 @@ accepted/analysis parity.
 | 0x10001040 | 322 | CINEMA::Init | 100.00 |
 | 0x10001190 | 225 | CINEMA::~CINEMA | 100.00 |
 | 0x10001280 | 8 | Entity::Init (folded Execute) | 100.00 |
-| 0x10001290 | 5 | Entity::ProcessMessage (folded LoadState) | 100.00 |
-| 0x100012A0 | 5 | Entity::f4 (folded CreateState) | 100.00 |
-| 0x100012B0 | 5 | Entity::f5 | 100.00 |
+| 0x10001290 | 5 | Entity::ProcessMessage(unsigned char *) (folded stub) | 100.00 |
+| 0x100012A0 | 5 | Entity::Realize (folded stub) | 100.00 |
+| 0x100012B0 | 5 | Entity::ProcessMessage(unsigned long, unsigned long, unsigned long) (folded stub) | 100.00 |
 | 0x100012C0 | 32 | Entity::`scalar deleting destructor' | 100.00 |
-| 0x100012E0 | 661 | CINEMA::Realize | 100.00 |
-| 0x10001580 | 8 | CINEMA::f4 | 100.00 |
-| 0x10001590 | 145 | CINEMA::ProcessMessage | 100.00 |
-| 0x10001630 | 47 | CINEMA::f5 | 100.00 |
+| 0x100012E0 | 661 | CINEMA::Execute | 100.00 |
+| 0x10001580 | 8 | CINEMA::Realize | 100.00 |
+| 0x10001590 | 145 | CINEMA::ProcessMessage(unsigned char *) | 100.00 |
+| 0x10001630 | 47 | CINEMA::ProcessMessage(unsigned long, unsigned long, unsigned long) | 100.00 |
 | 0x10001670 | 488 | CINEMA::StartEffect | 100.00 |
 | 0x10001860 | 176 | CINEMA::Next | 100.00 |
 | 0x10001910 | 472 | CINEMA::Load | 100.00 |
@@ -120,6 +120,7 @@ accepted/analysis parity.
 | 0x100044D0 | 82 | CINEMA_FRAME::Cleanup | 100.00 |
 | 0x10004530 | 19 | CINEMA_FRAME::Lerp | 100.00 |
 | 0x10004550 | 57 | CINEMA_FRAME::LerpAngle | 100.00 |
+| 0x10004636 | 43 | ??_Eifstream@@UAEPAXI@Z (39th function row) | 100.00 |
 | 0x10004718 | 19 | ??1ifstream@@UAE@XZ | 100.00 |
 | 0x1000472B | 47 | ?close@ifstream@@QAEXXZ | 100.00 |
 
@@ -139,7 +140,7 @@ Current cleanup and layout fixes:
 - **`CINEMA::Load` 98.57 -> 100 and `CINEMA::Dispatch` 99.02 -> 100.**
   Converted the four `GLOBAL` `.ani` markers (`0x1000d080/098/0b0/0c8`) to
   `STRING` markers; the source's `strcat(..., ".ani")` literals match on both
-  sides. `datacmp` is 100 variables / 0 issues.
+  sides. `datacmp` is 6 variables / 0 issues.
 - **`CINEMA::StartEffect` 97.86 -> 100.** Flipped the ternary operand order to
   `api = (cur == 0) ? m_api : m_frames[cur]->m_api;`.
 - **`CINEMA::CreateFrameA` 95.50 -> 100.** Assigned `view.m_rect.left` from
@@ -150,8 +151,9 @@ Current cleanup and layout fixes:
   `new CINEMA_TRACK_FRAME[m_trackCount]`; this reproduces the reference
   trivial-constructor `dec edi` new[] null-check artifact. The extra COMDAT
   changed the ICF survivor names of the folded Entity/CINEMA stubs, so the
-  catalogue markers at `0x10001280`/`0x100012a0` were renamed to our PDB's
-  `?Init@Entity@@UAEKPAX@Z` / `?f4@Entity@@UAEKKK@Z`; vtables remain 100%.
+  catalogue markers at `0x10001280`/`0x100012a0`/`0x100012b0` use our PDB's
+  current survivors `?Init@Entity@@UAEHPAX@Z`, `?Realize@Entity@@UAEJKJ@Z` and
+  `?ProcessMessage@Entity@@UAEJKKK@Z`; vtables remain 100%.
 - **`CINEMA_FRAME::GetRatio` 82.72 -> 100.** Moved `*out = 0.0f;` before
   `int now = m_time / 66;`, and declared `speed`/`duration` inside each of the
   type-4 and type-29 branches. This prevents the compiler from sharing the

@@ -1,8 +1,9 @@
 # WS_BUTTON — first round record
 
 Status: **CLOSED** (first pass 2026-12-14; `Realize`, `f4`, `f5` and
-`ProcessMessage` closed 2026-12-18). 16 rows with the CRT startup; Accuracy
-**100.00%**, Progress **100.00%**, Implemented 16/16; `datacmp` 3 variables /
+`ProcessMessage` closed 2026-12-18). 15 rows (all module functions; the CRT
+startup `0x10001d06` is an explicit `LIBRARY` row excluded by `--nolib`);
+Accuracy **100.00%**, Progress **100.00%**, Implemented 15/15; `datacmp` 3 variables /
 0 issues, `verexp` empty, both vtables 100, audits clean. All fifteen module
 rows are raw 100 (`Init` closed 2026-12-26). The target row
 carries `/Ow`; it raised Accuracy 97.70 -> 97.99 before the named-row closure
@@ -16,7 +17,7 @@ the shared `done:` exit and the reference declaration order.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (all rows raw 100) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 15/15 (all rows raw 100; `0x10001d06` is a `LIBRARY` row excluded by `--nolib`) |
 | toolchain | reference has **two** module objects (0x0b/8447) and **5** LNK 5.12 entries (0x13/8034) against 3 in the other WS modules; fingerprint SP3 |
 
 ## Inventory
@@ -94,7 +95,10 @@ and the reference's `_DllMainCRTStartup`):
 | `g_widget` / `g_height` | 0x10007900 / 0x10007908 |
 
 With `__pRawDllMain` and the two CRT calls marked, `__DllMainCRTStartup@12`
-(0x10001d06) is **1.0000** and the module moved 62.60 -> 65.21.
+(0x10001d06) is **1.0000** and the module moved 62.60 -> 65.21. The reference
+entry body is now explicitly marked
+`// LIBRARY: WS_BUTTON 0x10001d06 SYMBOL` / `__DllMainCRTStartup@12`, so
+`--nolib` excludes it and `function_count` is 15.
 
 ## Vtable: the two non-Entity bodies are overrides
 
@@ -489,7 +493,7 @@ Closure checks:
 
 | item | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (all rows raw 100) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 15/15 (all rows raw 100; `0x10001d06` is a `LIBRARY` row excluded by `--nolib`) |
 | `datacmp --all` | 3 variables / 0 issues |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -531,6 +535,6 @@ nolib report as designed.
 - Cross-module checks: `WS_BUTTON.h` changed, included only by WS_BUTTON sources; only WS_BUTTON rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x4b32` bytes on both sides.
-  - reccmp --nolib: 16/16 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
+  - reccmp --nolib: 15/15 implemented, Accuracy/Progress 100.00% (all rows exact; `0x10001d06` `LIBRARY` excluded by `--nolib`).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none.

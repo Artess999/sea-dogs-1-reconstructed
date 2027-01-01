@@ -495,16 +495,24 @@ Tried and reverted (did not improve instruction match):
   `0x10001210 ??_EDIALOG_TERMINAL@@UAEPAXI@Z`.
 - All module `.data`/`.rdata`/BSS globals are annotated (84 variables all MATCH),
   including duplicate dead reference literals for `.rdata` parity.
-- Non-code material after f5 (0x100036c1 padding and switch-table area
-  0x100036c4..0x100036db) is data/padding, not a missed method.
+- Non-code material after f5 (0x100036c1..0x100039a0): 3 bytes `8d 49 00`
+  padding at `0x100036c1..0x100036c4`; 6-dword jump table `jpt_1000334E`
+  `0x100036c4..0x100036dc` (dispatch `0x10003348`/`0x1000334e`); 28-byte
+  byte-index table `sub_100036DC` `0x100036dc..0x100036f8`; 8 bytes `0x90`
+  padding to `0x10003700`; the annotated `WrapText` body
+  `0x10003700..0x10003997` (row 100%) plus 9 bytes `0x90` padding to
+  `0x100039a0`. Not a missed method and not CRT.
 - Build warnings are reference-idiom warnings: `b_path.cpp(67)` `n` uninitialized in
   the copied FindMarker goto form, and existing double-to-float conversions in
   `UpdateSlide` (a_main.cpp 773/782).
 
 ## Audit
 
-- `blindspots.py`: inventory 201 procedures; 61 annotated starts; gap-unexplained 3
-  (1 non-padding), all CRT region >= 0x10005050, outside module range 0x10001000..0x10004ef8;
+- `blindspots.py`: inventory 201 procedures; 61 annotated starts; gap-unexplained 2
+  (0 non-padding): `0x100039eb` and `0x10004953` are alignment padding before known
+  starts inside the module range `0x10001000..0x10004ef8`. The former non-padding
+  row `0x100036c1..0x100039a0` (padding + jump table + byte-index table + `WrapText`
+  body + padding, AUDIT-GAPS-P0) is classified above and in the catalogue comment;
   4 outside-IDA starts, **0 strong**.
 - `structure_audit.py`: 4 outside-IDA starts, **0 strong**; module range has only two
   3-byte padding gaps (0x100024c1, 0x100036c1). Code/unclassified spans are CRT >= 0x10005050.

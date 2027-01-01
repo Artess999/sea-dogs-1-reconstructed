@@ -89,7 +89,7 @@ All 241 module bodies are implemented from their pseudocode+asm, including every
 
 `OptionsWindow::MouseMove` 54.93 -> 100.00 (2026-12-25): functional identity checked against REA IDA disassembly `0x10009B40` (241 bytes: cursor poll, `g_vapi->GetGameConfig` result stored to `g_gameInfo`, eight setting comparisons against `g_optionSettings` with bit 0 for window mode, `SetEnabledState(changed)` on slot 13 and `Menu2D::ProcessEvent(&point, 275, delta, 0)`). Keeping the config pointer only in global `g_gameInfo` (as the reference does: `mov [g_gameInfo],eax` then indirect `[eax+...]` loads) and declaring `int changed = 0;` before the `g_gameInfo = g_vapi->GetGameConfig()` statement reproduces the reference `xor esi,esi` placement, the `mov [g_gameInfo],eax` store between compare and branch, and the per-field global/game load order; writing the changed flag as `if (...) changed = 1` instead of a boolean initializer and reading `g_optionSettings.windowMode ^ ((ENGINE_CONFIG *)g_gameInfo)->windowMode` reproduces the reference `mov ecx,[g]; mov edx,[eax]; xor ecx,edx; test cl,1`. Re-measured Accuracy/Progress **94.83%**, 241/241 implemented, **210/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18f42`; `method_queue.py refresh` drops the row from the queue.
 
-`MenuPath::ResolveApp` 55.16 -> 82.41 (2026-12-25): functional identity checked against REA IDA disassembly `0x1000f1a0` (624 bytes: `@`-token scan, shared `SplitTemplateToken` split into `keyName`, `GetPrivateProfileStringA` against `m_file`, recursive `ResolveTemplate`/`ResolveApp`, `$` language expansion against `m_language`, `FindLayoutToken` loop, tail `segment` append and inlined `strcpy(source, destination)`). The method returns `const char *` but only the early no-token path explicitly returns 0; the normal path leaves `eax` from the inlined `strcpy` (same C4715 warning shape as TOWN), matching the reference `jz epilogue` and leftover return. Rewriting the manual split/`memcpy` body to the TOWN sibling shape added the shared `SplitTemplateToken` inline (with the `if (!source || !out || !delim)` guards and `&g_appTokenDelimiter` address check), `if (!cursor) return 0;`, `do { ... } while (cursor);`, `segment = next` before the profile read and the trailing `if (segment) strcat`; this made the helper, expansion loop, tail copy and all branches/calls instruction-identical to the reference. Remaining residue is the same VC6 register-colouring tie-break documented for `TWN_PATH::ResolveApp`: the reference keeps `this` in `ebx` and spills `next`/`segment` to the two scalar slots, while our build spills `this` and keeps `next` in `ebx`. Diagnostics show it is a near-threshold priority tie: adding one extra `ResolveTemplate`/`ResolveApp` call flips the choice to the reference allocation, but declaration/scope/name/type/helper/loop/alias variants that preserve semantics and instruction shape all compile to the same spill choice. Re-measured Accuracy/Progress **94.64%**, 241/241 implemented, **209/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18f32`. Naming recheck: no reference MENU DLL string mentions `ResolveApp`, `MenuPath`, `segment`, `next` or `SplitTemplateToken`; the decorated symbol `?ResolveApp@MenuPath@@QAEPBDPBDPAD@Z` confirms the semantic signature.
+`LOCALIZED_PATH::ResolveApp` 55.16 -> 83.15 (2026-12-25, updated 2026-12-26): functional identity checked against REA IDA disassembly `0x1000f1a0` (624 bytes: `@`-token scan, shared `SplitTemplateToken` split into `keyName`, `GetPrivateProfileStringA` against `m_file`, recursive `ResolveTemplate`/`ResolveApp`, `$` language expansion against `m_language`, `FindLayoutToken` loop, tail `segment` append and inlined `strcpy(source, destination)`). The canonical signature is **`void LOCALIZED_PATH::ResolveApp(const char *app, char *source)`** (`?ResolveApp@LOCALIZED_PATH@@QAEXPBDPAD@Z`), not `const char *` `MenuPath::ResolveApp`; the leftover EAX on the normal path is ordinary `void`-function ABI residue (the inlined `strcpy` length), not an original-engine bug, and callers ignore it. Rewriting the manual split/`memcpy` body to the sibling shape added the shared `SplitTemplateToken` inline (with the `if (!source || !out || !delim)` guards and `&g_appTokenDelimiter` address check), `if (cursor) { do { ... } while (cursor); ... }`, `segment = next` before the profile read and the trailing `if (segment) strcat`; this made the helper, expansion loop, tail copy and all branches/calls instruction-identical to the reference. Remaining residue is the C2 copy-propagation/register-colouring tie documented below (`next` takes `ebx`, our build spills `this`; the reference keeps `this` in `ebx` and spills `next`/`segment`). Current report row: **83.146067%**, Accuracy/Progress **99.89%**, 241/241 implemented, 238/241 exact rows, 14/14 vtables 100%, datacmp 132 variables / 0 issues, `verexp` empty. Naming recheck: no reference MENU DLL string mentions `ResolveApp`, `LOCALIZED_PATH`, `segment`, `next` or `SplitTemplateToken`; the decorated symbol `?ResolveApp@LOCALIZED_PATH@@QAEXPBDPAD@Z` confirms the void signature.
 
 `LoadGameEditFilesNotify` 55.72 -> 100.00 (2026-12-25): functional identity checked against REA IDA disassembly `0x100048A0` (314 bytes: `m_clickCode == 100` guard, scroll/index bounds checks, double-click tick window, `RenderFiles`/click sound else path, and `.sav` append + dispatch + `RequestScreenSwitch` success path). The reference never writes `eax` on its exit paths, so the callback returns `void` (`?LoadGameEditFilesNotify@@YIXPAVMenuTextPanel@@PAVLoadGameWindow@@@Z`), not `int`; removing the `result` return variable restores the eager `panel->m_clickCode` load/compare, the shrink-wrapped `ebp` `GetTickCount` import cache, and `ebx` elapsed time. Writing the outer selection check as `if (window->m_selected != index)` with the else-code first and `else if (elapsed <= 0x190)` second reproduces the reference `je` to the out-of-line success block, fall-through else block and shared epilogue layout. Re-measured Accuracy/Progress **94.34%**, 241/241 implemented, **208/241** exact function rows, 14/14 vtables 100%, `.text` parity `0x18f32`; `method_queue.py refresh` drops the row from the queue.
 
@@ -289,21 +289,26 @@ Changed rows: `0x1001806e` ___crtGetStringTypeA, `0x10019100` ___crtLCMapStringA
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
 
-## MenuPath::ResolveApp if-guard structure update (2026-12-26)
+## LOCALIZED_PATH::ResolveApp void form and if-guard update (2026-12-26)
 
-- Rechecked REA IDA body `0x1000F1A0` (624 bytes): the reference has a single
+- Rechecked REA IDA body `0x1000F1A0` (624 bytes): the function is
+  **`void LOCALIZED_PATH::ResolveApp(const char *app, char *source)`**
+  (`?ResolveApp@LOCALIZED_PATH@@QAEXPBDPAD@Z`). The reference has a single
   shared epilogue. On the no-token path `FindLayoutToken` leaves EAX zero and
   `jz loc_1000F404` jumps to the shared epilogue; the normal path falls off the
   end after the inlined `strcpy(source, destination)`, leaving EAX as
-  `strlen(destination) + 1`. This is the original-engine missing-return defect
-  recorded in `docs/original-engine-bugs.md`.
+  `strlen(destination) + 1`. For a `void` function that EAX value is ordinary
+  ABI residue and every caller ignores it; this is **not** an original-engine
+  bug (the previously mislabeled `MenuPath::ResolveApp` entry #39 was removed
+  from `docs/original-engine-bugs.md`).
 - Rewrote `ResolveApp` around `if (cursor) { do { ... } while (cursor); if (segment)
   strcat(destination, segment); strcpy(source, destination); }` with the
   shared VC6 C4716 pragma pattern. The control flow, branch layout, prologue
   register saves, helper inlining, recursive calls, expansion loop and tail
   copy now match the reference; the row rises from **82.41% to 83.15%**
-  (Accuracy/Progress **99.89%**, Implemented **241 / 241**, perfect rows
-  **238 / 241**, `.text` parity `0x18ef2`, datacmp 818 variables / 0 issues).
+  (current **83.146067%**; Accuracy/Progress **99.89%**, Implemented
+  **241 / 241**, perfect rows **238 / 241**, `.text` parity `0x18ef2`, datacmp
+  132 variables / 0 issues).
 - Remaining residue is the C2 global-optimizer copy propagation documented in
   `c2/globopt/find_available_copy_source.c`: the copy `segment = next` is
   available at the loop exits, so our build replaces tail uses of `segment`
@@ -318,8 +323,8 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   would suppress propagation, but artificial volatility is forbidden by the
   style rules, so the clean source stays at the register/copy-propagation
   residue.
-- Naming recheck unchanged: `?ResolveApp@MenuPath@@QAEPBDPBDPAD@Z`; no reference
-  MENU DLL string mentions the method or locals.
+- Naming recheck unchanged: `?ResolveApp@LOCALIZED_PATH@@QAEXPBDPAD@Z`; no
+  reference MENU DLL string mentions the method or locals.
 
 ## Batch F UI cleanup (2026-12-30)
 

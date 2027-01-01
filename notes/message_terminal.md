@@ -2,16 +2,21 @@
 
 Status: **CLOSED** (2026-12-26). Current final `reccmp --nolib`:
 Accuracy **100.00%**, Progress **100.00%**, Implemented **100.00% (20 / 20)**;
-both vtables 100%; `datacmp` 0 issues; `verexp` empty. `Realize` closed by
+both vtables 100%; `datacmp` **7 variables / 0 issues**; `verexp` empty. `Realize` closed by
 using the original `RECT_F` local (left/right/bottom/top at offsets 0/4/8/C)
 for the float rectangle: its 16-byte object shares the dead `flags` slot and
 places the three stored fields at the reference offsets `-0x20`/`-0x18`/`-0x14`
 (`right` stays on the x87 stack), together with function-scope locals and
 element-wise array initialization. The toolchain fingerprint says SP3
-(`0x0b/8447` x3 module objects, 76 CRT entries) and the reference **links the
-C++ exception runtime**, so this target is the one exception to plan
-decision 8 (`/GX-`): it needs `/GX`. The pass history below is retained as
-residue evidence.
+(`0x0b/8447` x3 module objects; Rich COUNT-DIFF `0x10000` 76/74, `0xa1fe8`
+95/82) and the reference **links the C++ exception runtime**, so this target is
+the one exception to plan decision 8 (`/GX-`): it needs `/GX`. The pass history
+below is retained as residue evidence.
+
+Current annotations: **20 FUNCTION**, **13 LIBRARY**, **7 GLOBAL**,
+**5 STRING**, **2 VTABLE** markers (`annotations_lint --strict` clean). PE
+`.text`: ref `0x73ea`, accepted/analysis `0x749a` (+`0xb0`; analysis parity
+equal).
 
 ## Toolchain discovery
 
@@ -101,17 +106,18 @@ Textures loaded in Init: `icons\message_terminal.tf`,
 
 ## Panel layer
 
-The panel layout is resolved: `MT_PANEL` is `{ SERVICE *m_owner; TEXTURED_FACE
+The panel layout is resolved: `PANEL` is `{ SERVICE *m_owner; TEXTURED_FACE
 m_face[6]; long m_handle; RECT m_rectA, m_rectB, m_rectC; }` = 0xF8, with
 `TEXTURED_FACE` exactly the `WS_FACE` shape (`x,y,u,v,color,back,a,b`). The six faces
 are two triangles at +0x04 and +0x64 — the two `service v12` calls in `Draw`
 pass `&m_face[0]` and `&m_face[3]`, and the geometry writes at +0x1C/+0x20
 (face0 a/b), +0x24/+0x28 (face1 x/y), … fit that structure with no overlap.
 
-Implemented in this increment: `MT_KEYTABLE::Find` (94.44% — links now that f5
-calls it), `MT_PANEL::Setup` (`0x10001060`), `MT_PANEL::SetRect` (`0x10001300`)
-and `MT_PANEL::Draw` (`0x10001390`) — the last three are dropped by `/OPT:REF`
-until `Init` constructs the panels, so they have no row yet. `f5`
+Historical incremental note (2026-12-13; superseded by CLOSED status above):
+`KEY_TABLE::Find` (94.44% - links now that f5 calls it), `PANEL::Setup`
+(`0x10001060`), `PANEL::SetRect` (`0x10001300`) and `PANEL::Draw`
+(`0x10001390`) - the last three are dropped by `/OPT:REF` until `Init`
+constructs the panels, so they had no row yet. `f5`
 (`ProcessMessage(DWORD,DWORD,DWORD)`) is implemented with the key-table logic
 (34.78%; the residue is the try/catch EH shape and the catch block's
 `g_log->v01` calls, which still need the reference's log interface).
@@ -119,13 +125,14 @@ until `Init` constructs the panels, so they have no row yet. `f5`
 Gradient constants in `.rdata`: `0x100090f4` = 0.4, `0x100090f0` = 1.0; the
 faces use `k = 0.4 / (bottom - left)`, with `k`/`k+1` alternating per face.
 
-Status: **IN PROGRESS** (2026-12-13). All 21 catalogue rows are implemented and
-matched - `Implemented 21/21`, Accuracy **77.35%**, Progress **77.35%**;
-`datacmp` 0 issues (2 variables); `verexp` empty; `blindspots`
-`gap-unexplained: 4` (0 with non-padding bytes), `0 strong` outside IDA
-(1 weak at `0x100077e6`); `structure_audit` `structure_only_strong` empty.
+Historical pass status (2026-12-13; superseded by CLOSED 2026-12-26): All 21
+catalogue rows were implemented and matched at that pass - `Implemented 21/21`,
+Accuracy **77.35%**, Progress **77.35%**; `datacmp` 0 issues (2 variables);
+`verexp` empty; `blindspots` `gap-unexplained: 4` (0 with non-padding bytes),
+`0 strong` outside IDA (1 weak at `0x100077e6`); `structure_audit`
+`structure_only_strong` empty.
 
-Residues: `MT_PANEL::MT_PANEL` 0.3158, `Init` 0.4478, `f5` 0.3478,
+Residues at that pass: `PANEL::PANEL` 0.3158, `Init` 0.4478, `f5` 0.3478,
 `Setup` 0.5699, `SetupTextured` 0.5363, `CreateEntity` 0.5424, `f4` 0.5163,
 `ProcessMessage` 0.9206, `SetRect` 0.8581, `~MESSAGE_TERMINAL` 0.8571,
 `Entity::scalar deleting destructor` 0.9167, `__DllMainCRTStartup` 0.9178,
@@ -136,7 +143,7 @@ The big residues come from the reconstructed bodies: `Init`, `f4` and `f5`
 were transcribed from the asm without the reference's exact FPU/vapi
 scheduling, and the two catch blocks need the reference's typed-catch shape
 (`__C1H` exception object plus the `__FUNCTION__` string). `CreateEntity` still
-lacks the ctor-unwind frame, and `MT_PANEL::MT_PANEL` is one `mov` short.
+lacks the ctor-unwind frame, and `PANEL::PANEL` is one `mov` short.
 (`reports/reccmp/MESSAGE_TERMINAL.json`). Remaining bodies: `SetupTextured`
 (`0x100011b0`, 334 B), `Init` (`0x100014c0`, 1225 B), `ProcessMessage`
 (`0x10001a90`, 452 B), `f4` (`0x10001c70`, 959 B), plus the f5 catch block and
@@ -148,22 +155,23 @@ calls them.
 
 ## Frame and CreateEntity
 
-The class is `MESSAGE_TERMINAL` with four separate `MT_PANEL` members at
+The class is `MESSAGE_TERMINAL` with four separate `PANEL` members at
 +0x98/+0x190/+0x288/+0x380 (an array makes VC6 emit a construction loop instead
 of the reference's four unrolled `lea ecx`/`call` pairs).
 
 | ref address | body | our build |
 |---|---|---|
-| 0x10001030 | `MT_PANEL::MT_PANEL` (38 B) | 37 B, byte-identical stores, one `mov` shorter |
+| 0x10001030 | `PANEL::PANEL` (38 B) | 37 B, byte-identical stores, one `mov` shorter |
 | 0x100013c0 | `CreateEntity` (146 B) | 84 B — the reference passes `new` through the ctor unwind frame (state byte + `SEH_*`), ours inlines the implicit ctor without it |
 | 0x10001460 | `~MESSAGE_TERMINAL` (90 B) | 90 B |
 | 0x100020b0 | scalar deleting destructor (30 B) | compiler-generated, calls the dtor |
 
-Open frame question: the reference's `CreateEntity` keeps the ctor EH frame
-(`mov [esp+var_10],esi`, state byte 1..4 per panel, `SEH_*`), which VC6 emits
-when a member of the constructed object is unwindable. A user-defined empty
-`MESSAGE_TERMINAL()` instead emits a separate ctor body (the reference has
-none); a non-trivial `MT_PANEL` destructor was tried and did not trigger it.
+Open frame question at that pass (later resolved by the TU split below): the
+reference's `CreateEntity` keeps the ctor EH frame (`mov [esp+var_10],esi`,
+state byte 1..4 per panel, `SEH_*`), which VC6 emits when a member of the
+constructed object is unwindable. A user-defined empty `MESSAGE_TERMINAL()`
+instead emits a separate ctor body (the reference has none); a non-trivial
+`PANEL` destructor was tried and did not trigger it.
 
 Gotcha: helper bodies that no linked body calls are dropped by `/OPT:REF`, so
 they are absent from the PDB until their callers exist — do not read that as
@@ -171,10 +179,10 @@ missing source.
 
 
 
-## Reconstruction notes for the four remaining bodies (next run)
+## Historical reconstruction notes for the four handlers (all closed)
 
-These are the decoded shapes; the reference asm is in
-`ref/rea/ida/MESSAGE_TERMINAL/asm/`.
+These are the decoded shapes kept as residue evidence; all four rows are now
+1.0000. The reference asm is in `ref/rea/ida/MESSAGE_TERMINAL/asm/`.
 
 ### `ProcessMessage(LPBYTE)` 0x10001a90 (452 B)
 
@@ -230,18 +238,19 @@ panel methods to `MT_PANEL.cpp` (three TUs: `MESSAGE_TERMINAL.cpp`,
 `MT_KEYS.cpp`, `MT_PANEL.cpp`) made them external calls and produced the
 reference's state machine (`CreateEntity` 0.9722).
 
-Current measured state: Accuracy **86.03%**, Progress 69.65; the remaining
-rows are `Init` 0.4544, `f4` 0.5163, `SetupTextured` 0.5363, `Setup` 0.5856,
-`ProcessMessage` 0.9365, `SetRect` 0.8642, `Entity::scalar deleting
-destructor` 0.9167, `__DllMainCRTStartup` 0.9178, `Find` 0.9444. They are
+Historical measured state (2026-12-13; superseded by CLOSED 100.00% status):
+Accuracy **86.03%**, Progress 69.65; the remaining rows were `Init` 0.4544,
+`f4` 0.5163, `SetupTextured` 0.5363, `Setup` 0.5856, `ProcessMessage` 0.9365,
+`SetRect` 0.8642, `Entity::scalar deleting destructor` 0.9167,
+`__DllMainCRTStartup` 0.9178, `Find` 0.9444. They are
 register-allocation/FPU-scheduling differences in the reconstructed bodies
 (the reference keeps `this` in `edi` in `f4`/`Init`, ours picks `ebx`), plus
 the two catch blocks' typed shape.
 
 ## ICF alias names: how the vtable rows were closed (2026-12-13)
 
-Both tables now read 100% and the module is 20/20 (Accuracy = Progress =
-90.30). Two things were needed, both visible in the K3 `sea_ai` sources
+At that pass both tables read 100% and the module was 20/20 (Accuracy = Progress
+= 90.30; later closed at 100.00%). Two things were needed, both visible in the K3 `sea_ai` sources
 (`D:\\sea-dogs-sources\\eddy_files\\Sources\\k3_source\\Sea_ai`):
 
 1. **The module overrides the inherited stub.** The reference's derived table
@@ -313,9 +322,10 @@ operand as a data symbol where the reference has
   been declared `(dword, dword, char *)` to fit our call, which made the module
   pass `2` as the name pointer. `Init` 0.5249 -> 0.5308.
 
-## Residues (2026-12-25)
+## Historical residue notes (2026-12-25; superseded by CLOSED 2026-12-26)
 
-Accuracy = Progress = **98.86%**, `Implemented 20/20`, both vtables 100.
+At that pass Accuracy = Progress = **98.86%**, `Implemented 20/20`, both vtables
+100; every row is now 1.0000 (100.00%).
 
 `Init` 0x100014c0 is exact (1.0000). Its RECT construction follows the
 WSPOPUP pattern: a zeroed `base` RECT with field assignments in
@@ -340,13 +350,13 @@ leading null and `head.type` checks, so VC6 emits the EH try-level store
 (`[ebp-4] = 0`) in the entry block; the rest of the body and both catch
 funclets already matched.
 
-Everything else is 1.0000: `Find`, `MT_PANEL::MT_PANEL`, `Setup`,
+Everything else is 1.0000: `Find`, `PANEL::PANEL`, `Setup`,
 `SetupTextured`, `SetRect`, `Draw`, `CreateEntity`, `~MESSAGE_TERMINAL`,
 `ProcessMessage(LPBYTE)`, the folded `Entity` bodies and both tables.
 
 ## Multithreaded CRT + missing code closure (2026-12-18)
 
-The reference links the multithreaded static CRT (`__getptd`, `__lock`, `__unlock`, `__mtinitlocks`, `__mtdeletelocks`, `__lock_file`, `__unlock_file`), not single-thread `LIBC`. `targets.json` now overrides `/ML` with `/MT` (keeping `/GX`) and adds `/INCLUDE:` for the remaining 11 LIBCMT members missing from `.text` (dosmap, llshl, close, commit, lseek, write, _file, _freebuf, closeall, fclose, fflush). Imports are now identical to the reference (57 KERNEL32 + USER32 `GetCursorPos`, including the critical-section/TLS APIs); `.text` is `0x743a` accepted/analysis vs ref `0x73ea`. ICF folded marker symbols `0x10002050` -> `?ProcessMessage@Entity` and `0x10002070` -> `?f4@Entity`, restoring `reccmp` 96.33 / 20/20 and both vtables 100%. Missing code-member scan is clean; remaining Rich COUNT-DIFF (`0x10000` 76/74, `0xa1fe8` 95/82) is data-only/unmarked closure counts.
+The reference links the multithreaded static CRT (`__getptd`, `__lock`, `__unlock`, `__mtinitlocks`, `__mtdeletelocks`, `__lock_file`, `__unlock_file`), not single-thread `LIBC`. `targets.json` now overrides `/ML` with `/MT` (keeping `/GX`) and adds `/INCLUDE:` for the remaining 11 LIBCMT members missing from `.text` (dosmap, llshl, close, commit, lseek, write, _file, _freebuf, closeall, fclose, fflush). Imports are now identical to the reference (57 KERNEL32 + USER32 `GetCursorPos`, including the critical-section/TLS APIs); `.text` is `0x749a` accepted/analysis vs ref `0x73ea`. ICF folded marker symbols `0x10002050` -> `?ProcessMessage@Entity` and `0x10002070` -> `?f4@Entity`; that pass restored `reccmp` 96.33 / 20/20 and both vtables 100% (later passes closed all rows at 100.00%). Missing code-member scan is clean; remaining Rich COUNT-DIFF (`0x10000` 76/74, `0xa1fe8` 95/82) is data-only/unmarked closure counts.
 
 ## Parser boundary audit (2026-12-26)
 
@@ -410,5 +420,5 @@ reccmp `--nolib` rows are unchanged
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x749a` bytes on both sides.
   - reccmp --nolib: 20/20 implemented, Accuracy/Progress 100.00% (all rows exact; equal baseline).
-  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+  - datacmp: 7 variables, 0 issues; verexp: empty; reccmp-vtable: 2/2 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none (100.00%).

@@ -110,6 +110,13 @@ queue is empty.
    Target: `datacmp` 0 issues.
 9. **Every real reference function is marked.** IDA may miss functions; the PE
    structural witness (`blindspots.py`, `structure_audit.py`) is the guard.
+   This includes the CRT/DLL entry body at the reference `DllEntryPoint`: mark
+   it `// LIBRARY: <Target> 0x<address> SYMBOL` followed by
+   `// __DllMainCRTStartup@12` (the analysis-PDB symbol), alongside
+   `__CRT_INIT@12` and `_DllMain@12`. Do not rely on reccmp's automatic
+   entry-point pairing: an unmarked entry body is counted as a function row in
+   `--nolib`, so `function_count` must equal the number of `FUNCTION` markers
+   and every CRT startup row is `LIBRARY` and excluded by `--nolib`.
 10. **Reports are generated, never hand-edited.** The pre-commit hook
     regenerates the JSON+HTML for touched targets and refreshes `index.html`.
 11. **Commit conventions:** Angular commit types and scopes from `AGENTS.md`
@@ -179,6 +186,14 @@ queue is empty.
     sentinels as `0xFFFFFFFF` or `0xFFFFFFFFu`. WinAPI `HANDLE` uses
     `INVALID_HANDLE_VALUE`, `GetFileSize` on DWORD uses `INVALID_FILE_SIZE`,
     and float/double use `-1.0f`/`-1.0`.
+14. **CRT startup is an explicit `LIBRARY` marker** (2027-01-01). A target's
+    reference `DllEntryPoint` body (`__DllMainCRTStartup@12`) carries
+    `// LIBRARY: <Target> 0x<address> SYMBOL` / `// __DllMainCRTStartup@12`
+    with the analysis-PDB symbol, together with `__CRT_INIT@12` and
+    `_DllMain@12`; automatic entry-point pairing is not used. The startup row
+    is therefore excluded by `--nolib` and `function_count` equals the number
+    of `FUNCTION` markers. Any target that still auto-pairs its entry body is
+    marker debt under rule 9.
 
 ## Residues
 

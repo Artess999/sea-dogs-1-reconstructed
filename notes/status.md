@@ -1,8 +1,9 @@
 # STATUS - reconstruction record
 
 Status: **IN PROGRESS** (2026-12-27; reccmp closure not reached yet). All
-**229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **99.97%**;
+**228/228** reccmp function rows are implemented/matched at row level
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **99.995246%**
+(printed 100.00%);
 `datacmp` **121 variables / 0 issues** (958 module string globals converted to
 direct literals and `STRING` markers);
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
@@ -18,8 +19,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.97%**, Progress **99.97%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 239 rows raw 100%, 2 rows below 100% (`STATUS::Execute` 98.92%, `STATUS_PATH::ResolveIni` 93.19%) |
+| `reccmp --nolib` | Accuracy **99.995246%** (printed 100.00%), Progress **99.995246%** (printed 100.00%), Implemented **100.00% (228 / 228)** |
+| rows | 240 rows = 228 function rows + 12 vtables (CRT startup `0x1001471d` is `LIBRARY` and excluded by `--nolib`); 239 rows raw 100%, 1 row below 100% (`STATUS::Execute` 98.92%; `LOCALIZED_PATH::ResolveIni` 100.00%) |
 | `reccmp-datacmp --all --verbose` | **207 variables, 0 issues** (86 restored `.rdata` const string globals plus the 3 kept string arrays, mutable globals, read-only constants and tables; 872 module strings are direct literals catalogued as `STRING` markers; `_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -27,7 +28,7 @@ present).
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x20), ours 7 entries (`0x0b/8447` x17), ref-only `0xc1c7b`, count diffs `0x10000 73/70`, `0xa1fe8 86/81`, `0xb20ff 20/17`, verdict **LIB-DIFF** (AliasObj/closure residue; no missing code/import/resource) |
 | target row | `tools/recon/targets.json` STATUS `cflags` = `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow","/GX"]`, per-file `/Gy` on `s_chest.cpp`, `u_control.cpp`, `u_path.cpp`, `u_ui.cpp` (folds the empty ret stubs like the reference), `ldflags` = `[]`; `libs` unchanged (empty) |
 | source layout | `sd1_source/STATUS/`: `STATUS.h` (types/interfaces/layouts), `STATUS_data.h` + `0_data.cpp` (kept string globals `g_playerTitle`, `g_iniKeyDelim`, `g_atKeyDelim`; 86 `.rdata` const string globals restored; the other 872 module strings are direct literals at use sites), `0_globals.cpp` (module mutable globals), `a_idf.cpp` (STATUS_IDF methods, STATUS_DATA loaders/checks), `c_logbook.cpp` (CLogBook), `i_create.cpp` (token/rect/UI creation helpers), `p_player.cpp` (player advance/fire), `s_status.cpp` (STATUS + CreateEntity/switch/draw), `s_chest.*`, `s_goods.*`, `s_ship.*`, `s_stuff.*` (four panels + helpers), `u_control.cpp`, `u_font.cpp`, `u_misc.cpp`, `u_path.cpp`, `u_ui.cpp` (UI/control/font/path framework), `z_late.cpp` (out-of-line base methods, skill helpers, moved IDF ctor/find, CutToken, STATUS_DATA dtor) |
-| catalogue | `reccmp/annotations/STATUS.cpp`: 228 FUNCTION, 217 LIBRARY, 208 GLOBAL, 873 STRING, 12 VTABLE markers; `ref_inventory --check-catalogue`: 190 module bodies, all marked (445 markers total including non-module implemented bodies); lint clean (`annotations_lint.py --strict`) |
+| catalogue | `reccmp/annotations/STATUS.cpp`: 228 FUNCTION, 218 LIBRARY, 213 GLOBAL, 869 STRING, 12 VTABLE markers; `ref_inventory --check-catalogue`: 190 module bodies, all marked (446 markers total including non-module implemented bodies); lint clean (`annotations_lint.py --strict`) |
 | `blindspots` | 533 IDA procedures; 441 annotated at start / 2 interior-only / 6 documented-unannotated, **84 blind** (CRT/library/SEH residue), **`gap-unexplained: 0` (0 with non-padding bytes)**; Ghidra 540 procedures / 412 same-start / 121 IDA-only / 0 Ghidra-only; structure 1696 starts / 531 IDA reached / 507 confirmed / 6 outside-IDA (**0 strong**) |
 | structure audit | module range `0x10001000..0x1000e11c` (first module FUNCTION to first LIBRARY marker `0x1000e11c`): only span `0x1000e11b` (1 B, last byte of the switch pointer table `0x1000e10c..0x1000e11c`, documented); no `code` or `unclassified` game body span in range; `structure_only_strong` empty |
 | `update_html.py STATUS` | wrote `reports/reccmp/STATUS.html`, `STATUS_full.html`, refreshed `reports/reccmp/index.html` |
@@ -195,38 +196,28 @@ Catalogue/name decisions checked against the reference PE and PDB:
   and `buffer`/`text` match the sprintf destination/format-source roles.
   `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%,
   `.text` parity `0x1b30a`.
-- **STATUS_PATH::ResolveIni (0x10010090) functional identity and REA recheck
-  (2026-12-26):** row is now 93.19% (up from 91.87; STATUS Accuracy/Progress
-  99.73 -> 99.74, Implemented 229 / 229, `.text` parity `0x1b1ca`, `datacmp`
-  1078 variables / 0 issues, `verexp` empty, 12 vtables 100%). REA
-  IDA/Ghidra asm confirms the 384-byte body: zero `destination[1024]`;
-  `mark = FindMarker(source, g_iniHashMarker)` with the no-marker shared
-  epilogue; per `#` segment `strncat` of the preceding text; the guarded key
-  extraction (`cursor && keyName && g_iniKeyDelim` pointer test, `length =
-  strlen(cursor)`, `while (length--)` copy up to `g_iniKeyDelim[0]`, terminator
-  and `if (length > 0) ++cursor` delimiter step);
-  `GetPrivateProfileStringA(g_strIniMainSection, keyName, g_defaultStrings,
-  returned, 0x400, m_ini)`; `strcat(destination, returned)`; loop on
-  `FindMarker(cursor, g_iniNextMarker)`; trailing `if (cursor)
-  strcat(destination, cursor)`; and the inline `strcpy(source, destination)`
-  tail whose leftover EAX is `strlen + 1` (no explicit return). Wrapping the
-  body in `if (mark) { const char *cursor = source; ... }` with
-  `#pragma warning(disable : 4716)` reproduces the reference shared epilogue
-  (`jz` directly to the final `pop edi/pop ebp/add esp/ret 4`), `0xC04` frame,
-  `this` stack slot, `destination`/`keyName`/`returned` hash-bucket offsets
-  (`-3072`/`-2048`/`-1024`), `ebp` cursor and `edi` mark roles; the key loop
-  and its branches/instructions match exactly. The array names
-  `destination`/`keyName`/`returned` reproduce the reference `/Od` name-hash
-  slot order; local names `mark`/`cursor`/`length`/`dst` match their marker,
-  cursor, length and destination-pointer roles. Remaining diff is a VC6
-  scheduling/register-allocation tie: our prologue hoists `mov ebp,[source]`
-  and the marker load before `rep stosd` (reference loads source into ECX,
-  marker into EDX and copies ECX to EBP after `rep stosd`), and `/Og` hoists
-  the `GetPrivateProfileStringA` IAT target into EBX (`call ebx`) so the
-  inline `strcat` length is saved in EDX, where the reference calls the IAT
-  directly and saves the length in EBX. The canonical PDB symbol
-  `?ResolveIni@STATUS_PATH@@QAEPBDPAD@Z` anchors the `const char *` return and
-  `char *source` parameter; no reference string names the method or locals.
+- **LOCALIZED_PATH::ResolveIni (0x10010090) closure (2027-01-01):** row is
+  now **100.00%** (was 93.19%). The reference body is instruction-identical
+  (139/139 normalized instructions) to ISLAND `LOCALIZED_PATH::ResolveIni`
+  `0x10001300`, which was already at 100.00% with the file-local
+  `static __inline char *ExtractIniToken(const char *source, char *out, const
+  char *delim)` form and the separate `strncat`/`next` sequence. Porting that
+  clean form into `sd1_source/STATUS/u_path.cpp` (keeping STATUS's
+  `extern char g_iniKeyDelim[]` and `g_defaultStrings`) reproduces the
+  reference prologue/register allocation and the direct
+  `GetPrivateProfileStringA` IAT call; the former `STATUS_PATH` prologue hoist
+  and `call ebx` residue are gone. The previous note's claim of an
+  unavoidable VC6 scheduling/register tie was wrong. Canonical PDB symbol:
+  `?ResolveIni@LOCALIZED_PATH@@QAEXPAD@Z` (`void`, `char *source`). After
+  rebuild: STATUS Accuracy/Progress **99.995246%** (`reccmp` prints
+  100.00%; single remaining below-100 row is `STATUS::Execute` at 98.92%),
+  Implemented **228 / 228**, `.text` parity **`0x1b18a`** on both sides,
+  `datacmp` **212 variables / 0 issues**, `verexp` empty, 12 vtables 100%.
+  The 384-byte body still zeroes `destination[1024]`, finds `#` with
+  `FindMarker`, extracts each key token, calls
+  `GetPrivateProfileStringA("main", keyName, g_defaultStrings, returned,
+  sizeof(returned), m_ini)`, appends `returned`, repeats on the next marker
+  and copies `destination` back into `source`.
 - **STATUS_PATH::ResolveAt (0x10010240) functional identity and REA recheck
   (2026-12-25):** row is now **87.19%** (up from 57.46; STATUS
   Accuracy/Progress 93.16, Implemented 229 / 229, `.text` parity `0x1b2fa`,

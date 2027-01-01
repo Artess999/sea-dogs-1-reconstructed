@@ -642,7 +642,7 @@ blanket name/layout suppression was added).
 
 | Class | Exact fields/lines (source) | Rule(s) | Evidence/justification |
 |---|---|---|---|
-| Conventional texture/quad-coordinate fields | `ALPHABLENDER_RECORD_VERTEX::u/v` (`alphablender_item.h:16-17`); `TEXTURED_FACE::u/v/a/b` (`face.h:12-17`); `TEXTURED_SPRITE_FACE::u/v` (`face.h:24-25`); `TEXTURED_VERTEX3::u` (`face.h:37`); `D3D_TLVERTEX::u/v` (`face.h:57-58`); `Vertex3DF::u/v` (`face.h:81-82`) | 6 | Texture coordinates (and quad overlay coordinates `a/b`) in shared vertex/quad layouts; conventional short UV names documented in `notes/target.md:42`, `notes/message_terminal.md:104-106`, `notes/ws_background.md:101-103`, `notes/spyglass.md:113`, `notes/abordage_loader.md:154`, `notes/binokular.md:54`, `notes/l_flare.md:131-132`; renaming would touch every renderer/UI module without semantic gain. |
+| Conventional texture/quad-coordinate fields | `ALPHABLENDER_RECORD_VERTEX::u/v` (`alphablender_item.h:16-17`); `TEXTURED_FACE::u/v/a/b` (`face.h:12-17`); `TEXTURED_SPRITE_FACE::u/v` (`face.h:24-25`); `TEXTURED_VERTEX3::u` (`face.h:37`); `D3D_TLVERTEX::u/v` (`face.h:57-58`); `Vertex3DF::u/v` (`face.h:81-82`) | 6 | Texture coordinates (and quad overlay coordinates `a/b`) in shared vertex/quad layouts; conventional short UV names documented in `notes/target.md:42`, `notes/message_terminal.md:109-111`, `notes/ws_background.md:101-103`, `notes/spyglass.md:113`, `notes/abordage_loader.md:155`, `notes/binokular.md:54`, `notes/l_flare.md:131-132`; renaming would touch every renderer/UI module without semantic gain. |
 | Conventional vector/matrix component names | `CVECTOR::v[3]` (`cvector.h:15`); `CVECTOR4::w` and `v[4]` (`cvector4.h:10,13`); `GAME_MATRIX::m[16]`, `m4[4][4]`, `m00..m33` (`game_vector.h:10-18`); `GAME_VECTOR::v[3]`, `bits[3]` (`game_vector.h:32-33`) | 6, 8 | Standard math/vector/matrix notation and union views of the fixed geometry layout (`GAME_MATRIX` 16 floats / 4x4, `GAME_VECTOR` x/y/z/bits); `docs/original-engine-bugs` and `notes/game_entity.md:60`, `notes/union-unclear-decisions.md:93`, `notes/damage.md:143`; rule 7/8 KEEP preserves layout/dimensions exactly. |
 | Virtual slot placeholder names | `COORDINATOR::f2` (`coordinator.h:34`), `Entity::f2` (`entity.h:23`), `SHIP::f2` (`ship_entity.h:74`), `SEA::f9` (`sea_entity.h:57`), `UI_PANEL::v8` (`ui_panel.h:64,77`), `UI_PANEL::v9` (`ui_panel.h:80`) | 6 | Names are the PDB/catalogue/vtable slot identities used by `reccmp/annotations/*.cpp` (`?f2@Entity@@UAEKK@Z`, `?f2@SHIP@@UAEKK@Z`, `?f2@COORDINATOR@@UAEKK@Z`, `?f9@SEA@@UAEXKKKKK@Z`, `?v8@UI_PANEL@@UAEXK@Z`, `?v9@UI_PANEL`) and documented in `notes/coordinator.md:150`, `notes/sea.md:51,73`, `notes/status.md:77,103-104,1026`, `notes/map.md:85-91`; renaming would break annotation/PDB matching. |
 | UI layout slot names | `UI_EDITBOX_LAYOUT::xPos2`, `xPos3` (`ui_types.h:70,72`) | 6 | UI control layout slots shared by MENU/RANSACK/TOWN; the store schedule and names are documented in `notes/town.md:1562,2516` and `notes/ransack.md:2825`; `xPos2`/`xPos3` are layout coordinates, not domain entities. |
@@ -745,7 +745,7 @@ Documented ENGINE exceptions (exact lines):
 | Class / exact source lines | Rule(s) | Evidence/justification |
 |---|---|---|
 | Virtual slot names: `ENGINE_SERVER_TYPES.h:87` `ENGINE_BASE::f2`, `g09_layer.h:77` `ENGINE_ENTITY::f2` | 6 | Virtual-slot names are the class/vtable/PDB identity (slot 2 after the virtual destructor/InitBase), same class as `Entity::f2`/`SHIP::f2`/`COORDINATOR::f2` in §8.1 (`COMMON_H/entity.h:23`, `ship_entity.h:74`); renaming changes vtable/PDB symbols and reference matching. |
-| Conventional UV coordinates: `ENGINE_SERVER_TYPES.h:766-767` `ENGINE_TL_VERTEX::u/v`, `:778-779` `ENGINE_MODEL_VERTEX::u/v`, `g05_gdi.cpp:75-78` `texU0/texV0/texU1/texV1` (`ENGINE::DrawSpriteQuads`), `g12_math.cpp:614-617` `texU0/texV0/texU1/texV1` (`ENGINE_3D_RENDERER::DrawGridSprite`) | 6 | Conventional texture-coordinate names (`u`/`v`, atlas cell `0/1` corners) in D3D vertex layouts and quad/grid UV math; same convention as §8.1 COMMON_H `TEXTURED_FACE`/`D3D_TLVERTEX` UV fields (`notes/target.md:42`, `notes/message_terminal.md:104-106`). |
+| Conventional UV coordinates: `ENGINE_SERVER_TYPES.h:766-767` `ENGINE_TL_VERTEX::u/v`, `:778-779` `ENGINE_MODEL_VERTEX::u/v`, `g05_gdi.cpp:75-78` `texU0/texV0/texU1/texV1` (`ENGINE::DrawSpriteQuads`), `g12_math.cpp:614-617` `texU0/texV0/texU1/texV1` (`ENGINE_3D_RENDERER::DrawGridSprite`) | 6 | Conventional texture-coordinate names (`u`/`v`, atlas cell `0/1` corners) in D3D vertex layouts and quad/grid UV math; same convention as §8.1 COMMON_H `TEXTURED_FACE`/`D3D_TLVERTEX` UV fields (`notes/target.md:42`, `notes/message_terminal.md:109-111`). |
 | Conventional matrix field: `g03_util.h:8` `ENGINE_MATRIX4::m[ENGINE_MATRIX4_ELEMENT_COUNT]` | 6 | 4x4 matrix storage name `m` (16 floats) used by `SetFromAngles`/`EngineMatrixMultiply`; same class as `GAME_MATRIX::m[16]` in §8.1; layout/indexing must stay fixed. |
 | Conventional matrix-element locals: `g08_collision.cpp:415-423` `m00..m22` in `CollisionWorld::Query` (3x3 rotation matrix); `g12_math.cpp:147-209` `r00..r23`/`c00..c23` in `ENGINE_3D_RENDERER::UpdateCamera`, `:242-259` and `:311-343` `r00..r23`/`c00..c23` in `ENGINE_3D_RENDERER::ApplyCamera` | 6 | Standard row/column 3x3 rotation/camera transform element notation, analogous to documented `m00..m33` matrix fields in §8.1; the direct matrix formula is the reference x87 schedule (`notes/engine.md:3203-3225`, `2272-2301`). |
 | Ref-matching local in exact geometry function: `g07_parse.cpp:712` `p1` in `GEOMETRY::LoadGeometry` | 6 | Renaming `p1` to `vertexPos1`/`point1`/`pVertex1Pos` changes VC6 local stack-slot allocation and drops the exact reference match (`GEOMETRY::LoadGeometry` 1.0 -> 0.988/0.969, recomp address/size shift); ref-matching local form preserved (same tie-break class as `notes/engine.md` `UpdateCamera` naming recheck at `:3222-3225`). |
@@ -760,6 +760,11 @@ Documented ENGINE exceptions (exact lines):
 | `reload:`/`goto reload`: `g03_texture.cpp:287,456` (`ENGINE::BindTexture`) | 5 | Reload directly re-enters the nested texture-load/switch block after `LowDetail(*this) = 1` on LRU eviction; loop restructuring changes control flow/register schedule (BindTexture already has documented reccmp symbolization residue `notes/engine.md:2940-2977`). |
 | `goto done`/`done:`: `g09_layer.cpp:583,590` (`LAYER::CreateEntity`) | 5 | Handle-slot allocation early exit; clean `break` + post-loop condition rewrite drops `LAYER::CreateEntity` 1.0 -> 0.972; reference loop exit preserved. |
 | `restart:`/`goto restart`: `g12_math.cpp:953,1027,1086,1091` (`ENGINE_3D_RENDERER::DrawMesh`) | 5 | Label is the outer loop head of the clipping/draw loop that follows the approved FPU/asm transform block; the direct restart jump is reference loop control flow (DrawMesh residue `notes/engine.md:3799-3830`); restructuring would alter instruction scheduling. |
+| ENGINE renderer ABI overlay: `ENGINE_SERVER_TYPES.h:833-902` (`ENGINE_3D_RENDERER`), `ViewAs<ENGINE_3D_RENDERER>` in `g06_api3.cpp:56,63,69,74,197,202`, `g04_cache.cpp:253,280`, `g05_font.cpp:182,184`, `g02_server.cpp:879,899,906,971,972,1034,1044` | Artifact (partial/view) | Decision (DECISION-ARTIFACTS, 2027-01-01): the nine reference renderer bodies (`SetupCamera` `0x41B470`, `UpdateCamera` `0x41B870`, `ApplyCamera` `0x41BC40`, `DrawClippedPolygon` `0x41C170`, `DrawGridSprite` `0x41C600`, `ClipPolygonVertices` `0x41CAE0`, `DrawProjectedTriangles` `0x41D160`, `DrawMesh` `0x41D5A0`, `ApplyTransform` `0x41DF50`) all take `this = lpContext` and address the single `ENGINE` object at the same offsets as the `ENGINE` members (`ref/rea/ida/ENGINE/asm/41B470.asm` writes `[esi+9C40Ch]`..`[esi+9C47Ch]`; `ENGINE`'s `m_cameraX/Y/Z` are at `0x9C40C/410/414`, camera matrix at `0x9C458+`; `41C170.asm`/`41D5A0.asm` read the shared clip buffers). `ENGINE_3D_RENDERER` has no allocation/lifetime of its own; it is a layout overlay onto the one global ENGINE context (no reference class-name string exists), and merging it into `ENGINE` would rename all nine reference-matched PDB/catalogue symbols and perturb shared headers/codegen. Kept as the documented reference-layout overlay. |
+| Collision query workspace overlay: `g07_geometry.h:138-169` (`CollisionQueryWorkspace`, `CollisionQueryWorkspaceView`, `g_*` macros), used by `g07_query.cpp` and `g08_collision.cpp` | Artifact (partial/view) | Decision (DECISION-ARTIFACTS, 2027-01-01): the reference global `g_collisionQuery` is at `0x439E20` (`reccmp/annotations/ENGINE.cpp`), and the reference collision/BSP scratch accesses are proven inside that same block: `0x40604d mov dword_439E2C,eax` (`+0x0C` bsp triangle), `0x405b67..70` writes `0x439E68..70` (`+0x48` hit normal), `0x40609b..0xA6` writes `0x439E78..80` (`+0x58` tree normal), `0x406052 mov dword_439ECC` (`+0xAC` bsp group), `0x405d8c/0x40601f` `flt_439ED0` (`+0xB0` tree t), `0x405930`/`0x40641e` `dword_439ED4` (`+0xB4` best distance); `406130.asm`/`405C70.asm`/`4055E0.asm` prove the same `g_collisionQuery` memory is reused as the Query/TestObject state and the BSP trace scratch (disjoint field interpretations at different offsets). Keeping the two typed layout views over one global matches the reference aliasing; folding them into one struct would require an unproven union of unrelated field lifetimes. |
+| Raw-word field unions: `g09_layer.h:84-88` (`ENGINE_ENTITY` `m_fields`/`m_words[ENGINE_ENTITY_WORD_COUNT]`), `g10_render3d.h:87-91` (`ENGINE_LAYER_NODE::u` `m_fields`/`fields[ENGINE_LAYER_NODE_FIELD_COUNT]`), accesses `g09_layer.cpp:1327,1339`, `g10_layer.cpp:319,325` | Artifact/natural union | Decision (DECISION-ARTIFACTS, 2027-01-01): the original generic field API addresses a 32-dword field block by index. Reference `ref/rea/ida/ENGINE/asm/415AB0.asm` `SetChainField` computes `and/or/mov [eax+edi*4+4]` (node field block starts at `+4` after the vptr), and `414690.asm` `ProcessEvent` reads/indexes the same entity word block (`[edx+eax*4]` / `[ecx+eax*4]` at `0x414733/0x41474c`). A union of the named field struct and `dword[32]` is the natural layout view of that reference generic word API (AGENTS permits natural variant/union views proven by ref), not a type-pun alias; renaming/removing it would break the indexed field semantics. |
+| Error-string view over adjacent globals: `g02_server.h:23-31` (`ENGINE_ERROR_STRING`), `g02_error.cpp:6-19`, `g02_server.cpp:32,100,444-445,460-461,574,1424` (`ViewAs<ENGINE_ERROR_STRING>(&g_traceBuffer)`) | Artifact (partial/view) | Decision (DECISION-ARTIFACTS, 2027-01-01): reference `g_traceBuffer` is at `0x7C8E38` and `g_traceLength` is at `0x7C8E3C`, adjacent (`notes/ENGINE.md:3179-3190`); reference `ENGINE_ERROR_STRING::Append` (`0x41EE60`) reads `[esi]` data and `[esi+4]` capacity (`41EE60.asm` `0x41ee71/0x41ee85/0x41eec4`) and callers pass `&g_traceBuffer`; `g01_globals.cpp` preserves the address order with `.data$A`/`.data$B`. The view is the original two-global `(char*, int)` pair used through a two-field struct; replacing the separate globals would change reference symbol addresses/codegen, so the typed view stays as a documented ABI view. |
+| ENGINE API interface classes vs shared `COMMON_H` interfaces: `g01_api_base.h:21-1077` (`IEngineApi`/`API_BASE_CON`, `IRenderApi`/`ENGINE_2D_API`, `ICoreApi`/`ENGINE_CORE_API`, `ISoundApi`/`ENGINE_SOUND_API`) and boundary casts `g06_api2.cpp:44-55`, `g06_api3.cpp:92-106,122,238`, `g06_api4.cpp:28-55` | Artifact/ABI interface mirror | Decision (DECISION-ARTIFACTS, 2027-01-01): the ENGINE declarations encode the reference executable's concrete implementation ABI, which differs from the module-side `COMMON_H` call-site declarations in observed ways: `API_BASE_CON::Send_Command` (`0x402210`) returns void per plan decision 12 while `VAPI::Send_Command` returns dword; `ENGINE_2D_API::DrawSpriteBlend` (`0x4012D0`) is void `retn 18h`; `ENGINE_2D_API::DrawSpriteProjected` (`0x401300`) has six args `retn 18h`; `ENGINE_CORE_API::GetInstanceDistance` (`0x401850`) has one arg `retn 4`; `GetBounds` (`0x401880`) has three args `retn 0Ch`; `ENGINE_SOUND_API::PlayMusic` (`0x402F30`) has two args `retn 8`; `SetSoundParams` (`0x402F90`) has six dword args `retn 18h`. Unifying the ENGINE classes with `VAPI`/`SERVICE`/`API2D`/`SOUND_API` inheritance would change return/argument conventions and reference PDB/row identities; the module-side `COMMON_H` types are the call-site contracts (the `SERVICE::GetInstanceDistance` extra-float slot and `API2D::DrawSpriteProjected()` zero-arg slot have no reconstructed or reference call site, and the reference stack evidence for both is the ENGINE side `retn 4`/`retn 18h` above; they are therefore left as declared module-header metadata rather than churning 95 include dependents for unobserved slots). The casts in `g06_api2/3/4.cpp` are zero-instruction ABI bit-view conversions at this seam; they preserve the reference `retn`/argument layout and keep all ENGINE API rows at 100%. |
 
 ### 8.4. MAP (L-MAP)
 
@@ -774,6 +779,10 @@ Documented MAP exceptions (exact lines):
 | Class / exact source lines | Rule(s) | Evidence/justification |
 |---|---|---|
 | Reference callback parameter names: `MAP.h:229-232,234` declarations and `10_cmainmap5.cpp:337,430,469,515,562` definitions (`CButton *b`, `CEdit *e`, `char *Temp`) | 6 | Real original parameter names proven by the reference trace strings `g_logButtonCallback`/`g_logEditCallback`/`g_logEditMessagesCallback`/`g_logEditAnchorCallback`/`g_logEditIslandCallback` (`0_data.cpp:51-56`: `"void CMainMap::ButtonCallback(CButton *b, char *Temp)"`, `"void CMainMap::EditCallback(CEdit *e, char *Temp)"`, and the three sibling edit callbacks), `docs/ref-strings-functions.md` and `notes/map.md` naming rechecks (`:12-29`, `:136-138`, `:1056-1059`, `:1912`, `:2976`); AGENTS rule 6 allows real names from `ref/`. Scanner reports 10 `placeholder_name` (`Temp`) and 10 `single_letter_name` (`b`/`e`) candidates; these callback signatures stay unchanged. |
+| Reference dead-store local `argument`: `10_cmainmap4.cpp:111,120,157` (`dword argument` in `CMainMap::ProcessMessage(LPBYTE)`) | 2 | Reference `10007980.asm` `0x10007a20 mov edx,[eax]; 0x10007a22 mov [ebp-0x24],edx` (repeated at `0x10007adc`) writes the local stack slot with no read; the original code stores the payload dword into `argument` and never consumes it. Removing the store changes the frame/live-range layout and drops the already-exact row; it is preserved as the original dead-store shape (not a register-shaping dummy: the store and slot are present in `ref/`). |
+| Reference dead-store local `sourceText`: `10_cmainmap5.cpp:438,478` (`const char *sourceText` in `EditCallback`/`EditMessagesCallback`) | 2 | Reference `10009270.asm` `0x100092f1 mov [ebp-0x124],eax` and `10009480.asm` `0x10009523 mov [ebp-0x124],eax` write the local from `e->m_mode == 1 ? e->m_maskedText : e->m_text` with no read of `var_124`; the shipped code computes and stores the pointer then ignores it. Preserved as the original dead-store local; the clean read-only expression is not reconstructed because the reference explicitly retains the store/slot. |
+| Reference dead-store local `initial`: `10_cmainmap6.cpp:180` (`int initial = 1;` in `MapSailAndEvent`) | 2 | Reference `10005640.asm` `0x1000590e/13 mov edi,1; mov [ebp-0x55C],edi` initializes `var_55C` with no later read; the local name/slot is part of the reference frame/hash placement (`notes/map.md:2848`). Preserved as the original dead initialization, not a new unused dummy. |
+| Reference dead-store local `roll` and empty `rand()` loop: `10_cmainmap3.cpp:377-385` (`int roll = rand() % 2; ... roll = 0;` and `for (int j = i; j < i + rand() % 4; ++j) {}` in `StartNewSector`) | 2 | Reference `100048B0.asm` `0x10004bae..0x10004be0` calls `_rand` and stores `[ebp-0x184]` (`roll`) without reading it (second branch stores 0 at `0x10004be0`); the following loop `0x10004bef..0x10004c0d` only increments its counter and calls `_rand`. Both the dead local and the empty timing/random-advance loop are original reference code, preserved for exact statement/branch parity. |
 
 MAP headers (`MAP.h`, `MAP_data.h`, `MAP_ui_manager.h`) are not included by external modules; only MAP sources were rebuilt and remeasured. No original-engine bug was identified by these style-only changes, no source comments were added, and scanner/tests were not changed. Verification: MAP accepted+analysis rebuilt with `pwsh 7`; `build_debug_vc6.py --target MAP --skip-build` parity `.text 0x1912a`; `update_html.py --include-exact MAP` regenerated `MAP.html`/`MAP_full.html` and `index.html`; all 210 canonical JSON reports match `baseline-style-audit` semantically (0 row/matching/diff differences; timestamps/source snippets are the only differences, with only the 3 changed MAP residue source snippets updated); MAP 199/199, overall 4632/4632, 99.361729%; MAP `datacmp` 0 issues (`197` variables), `verexp` empty, `annotations_lint --strict` clean, pytest 177 passed, `git diff --check` clean, final scan `%TEMP%\opencode\style-audit-after-map.json` (`MAP` candidate 20, all documented above; total candidate 1072).
 
@@ -1517,6 +1526,8 @@ Documented VideoCamera exceptions (exact lines):
 |---|---|---|
 | Assembly loop labels inside the approved pixel-conversion asm blocks: `d_avi.cpp:140` `outloop1:`, `:180` `outloop2:`, `:219` `outloop3:`, `:251` `outloop4:` in `VIDEO_AVI::Frame` | 5 | These are the inner/outer loop labels of the four hand-written `__asm` pixel-conversion loops (format cases 1-4) reproduced from the reference and user-approved 2026-12-25 in AGENTS.md rule 4 (`notes/videocamera.md` `VIDEO_AVI::Frame` entry; reference `ref/rea/ida/VideoCamera/asm/10003C30.asm`). They are assembly-local labels inside the approved reference-matching asm bodies, not C `goto`/label control flow; replacing them with structured C would abandon the approved reference-matching pixel loop. |
 
+Documented non-scanner directive: `d_avi.cpp:122` `#pragma optimize("y", off)` and `:279` `#pragma optimize("y", on)` scope `VIDEO_AVI::Frame` to reproduce the reference EBP frame (`ref/rea/ida/VideoCamera/asm/10003C30.asm`; row 100.00%). `#pragma optimize` is not forbidden by AGENTS.md and `style_rules_scan.py` does not classify it; it is recorded here for completeness. The current `VideoCamera::Execute` and `GAME_ENTITY::Realize` sources carry no pragma.
+
 No external source includes `VideoCamera.h` across `sd1_source/` (excluding
 BUILD/TOOLCHAIN); only VideoCamera sources were rebuilt and remeasured. No new
 original-engine bug was identified by these style-only changes, no source
@@ -1677,6 +1688,22 @@ above; total candidate 688).
 
 ### 8.19. Boarding (M-3)
 
+Decision-artifact exception (2027-01-01, DECISION-ARTIFACTS; owner rule: no
+reccmp row regression): the two codegen-only dead-code forms from
+B08-Boarding-M2 are retained as explicit proven source-shape exceptions, not
+removed. Removing the redundant `if (eventFlags) return; return;` pair in
+`CActorController::OnEvent` and the unreachable `return 0;`/`return -1;`
+statements after `throw` in `f_loading.cpp` preserves runtime semantics but
+changes VC6 `/Od` frame/live-range layout and drops the ref-matching rows:
+`OnEvent` 100.00 -> 97.17, `LoadDecoration` 100.00 -> 98.98, `LoadMan`
+100.00 -> 97.49. The retained forms reproduce the reference frame layouts
+(`OnEvent` `/Og` parameter home keep both slots; `LoadDecoration`/`LoadMan`
+return-temp stack slots) and are documented as rule-2 exceptions in the
+table below; Boarding stays 115/115, Accuracy/Progress 99.77%, `.text`
+parity 0xdbea bytes on both sides, `datacmp` 19 variables / 0 issues,
+`verexp` empty, 12/12 vtables 100%. No Boarding header is included
+externally; only Boarding was rebuilt.
+
 The M-3 batch audited every Boarding candidate from the fresh module scan
 (25 candidates: r1 3, r3 2, r5 6, r6 14; before summary candidate=726).
 19 candidates were fixed and 6 remain as explicitly documented exceptions below
@@ -1715,6 +1742,7 @@ Documented Boarding exceptions (exact lines):
 | Class / exact source lines | Rule(s) | Evidence/justification |
 |---|---|---|
 | Reference shared-exit `goto send`/`send:` in `CBoarding::LoadMan`: `f_loading.cpp:325,333,341,349,358` and label `:402` | 5 | Reference `ref/rea/ida/Boarding/asm/100040D0.asm` has five model-record match branches that repeat the inline `strcpy` and jump directly to the shared send/finalize block at `0x1000450D`, skipping the nation fallback switch; the finalize block loads the model, deletes the entity on `MSG_MODEL_LOAD < 0` and returns. A structured clean rewrite (`BOOL modelMatched` plus nested `if`/`else`, no `goto`) compiled to extra flag stores/tests and dropped `CBoarding::LoadMan` 100.00% -> 77.10%; the reference shared-exit control flow is preserved (`notes/boarding.md:75-82`). |
+| Reference-shape redundant guard/returns: `b_actor.cpp:511-513` (`if (eventFlags) return; return;` at the end of `BRD_EVENT_HIT`) and `f_loading.cpp:284,290,415` (unreachable `return 0;`/`return -1;` after `throw` in `LoadDecoration`/`LoadMan` catch blocks) | 2 | The reference `100014D0.asm`/`100040D0.asm`/`10003C80.asm` codegen requires these source-level dead statements to keep the `/Od /Og` frame/live-range layout: the `OnEvent` guard keeps the `eventFlags` parameter stack object live so the shared float local occupies `[esp+0x18]` instead of `[esp+0x1c]` (`notes/boarding.md:111-125`), and the trailing returns reproduce the two reference return-temp frame slots (`notes/boarding.md:56-62,76-82`). Clean removal was measured to drop `OnEvent` 100.00 -> 97.17, `LoadDecoration` 100.00 -> 98.98 and `LoadMan` 100.00 -> 97.49; retained as explicit codegen-coupled exceptions per the 2027-01-01 owner decision. |
 
 No external module includes any Boarding header (verified across `sd1_source/`
 excluding BUILD/TOOLCHAIN); only Boarding sources were rebuilt and remeasured.
@@ -2725,6 +2753,12 @@ implemented, Accuracy/Progress 100.00% (all rows exact), overall 4632/4632,
 `%TEMP%\opencode\style-audit-after-s2.json` (ABORDAGE_LOADER candidate 0;
 total candidate 468).
 
+Documented ABORDAGE_LOADER exception (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Reference-shape search exits and dead spilled-length path: `d_path.cpp:9-59` (`FindMarker`; `goto fail` `:18,21,49,52`, `goto found` `:35,41`, write-only `spilledLength` `:16,27`, unreachable `if (spilledLength == 0)` `:51`) | 5 (reference-shape code) | `sourceLength > 0` is already guaranteed by the `strlen(source)` check, so `spilledLength` duplicates `sourceLength` and the `spilledLength == 0` branch is unreachable; the forward `goto found`/`goto fail` exits preserve the reference body shape (`ref/rea/ida/ABORDAGE_LOADER/asm/10003190.asm`: `0x100031b9 jz fail`, `0x100031d5 test ebx,ebx`, `0x100031d7 jle loc_10003218`, `0x10003218 mov eax,[esp+1Ch+var_4]`, `0x1000321c test eax,eax`, `0x1000321e jz fail`). `style_rules_scan.py --module ABORDAGE_LOADER --include-exempt` reports all 8 label/goto sites as rule-5 `likely_exempt` (candidate=0); `FindMarker` row remains 100.00%. |
+
 ### 8.43. sky (SM-04)
 
 The SM-04 batch audited every sky candidate from the fresh module scan
@@ -2839,10 +2873,33 @@ candidate 468).
 
 ### 8.46. CANNON (SM-05)
 
+Decision-artifact cleanup (2027-01-01, DECISION-ARTIFACTS): the local
+partial-view `CANNON_ENTITY` was removed from `CANNON.h`; the nine entity
+field accesses now use the canonical `GAME_ENTITY` members (`m_owner`,
+`m_pos.x/y/z`, `m_dir.x/y/z`, `m_angles.x/y/z`, `m_boundsB.y`, and the
+`m_categoryFlags` low-byte mask) with `GAME_ENTITY *` locals instead of
+`CANNON_ENTITY *` casts. Offsets match `COMMON_H/game_entity.h` (`+0x40`,
+`+0x50`, `+0x104..`, `+0x120`, `+0x140..`, `+0x14C..`), matching the
+reference field displacements and the same migration precedent in
+`notes/ship.md:108-121`/`notes/sail.md:74-76`. `CANNON_TARGET_RECORD` keeps
+only the two reference-used fields (`id` at +0 and `ship` at +4); its opaque
+256-byte tail is renamed `unk_008[0x100]` and documented below with reference
+stride/clear evidence (`CANNON::Init` `0x10001424` `ecx=0x4200` `rep stosd`
+clears 256 x `0x108`-byte records; `Add_Object`/`Del_Object` use the
+`shl 5; add; lea [..*8]` `0x108` stride and `Del_Object` copies
+`ecx=0x42` dwords = the whole record `0x10003b9a`; only `id` and `ship` are
+read/written, `100039c0`/`10003b20`/`10001435..58`). `CANNON.h` is included
+only by CANNON sources; CANNON was rebuilt and remeasured with 70/70
+implemented and Accuracy/Progress 98.91%, `.text` parity 0xf12a, `datacmp`
+32 variables / 0 issues, 5/5 vtables 100%; the six pre-existing open rows are
+unchanged.
+
 The SM-05 batch audited every CANNON candidate from the fresh module scan
 (6 candidates: r6 6; before summary candidate=468). 1 candidate was fixed and
-5 remain as explicitly documented exceptions below. Fixed categories:
-rule 6 1.
+5 remained as documented exceptions at that time; after the 2027-01-01
+`CANNON_ENTITY` cleanup the scanner reports 4 candidates (the four `v1`/`v2`
+`AddCannon` name tokens), all covered by the documented exception below.
+Fixed categories: rule 6 1.
 
 Rule 6 fix: `c_cannon.cpp:440-441` renames the `CANNON::Execute` fort-shot
 squared-distance local `dist2` to `shotDistanceSq` (same C1XX name-hash
@@ -2852,8 +2909,8 @@ Documented CANNON exceptions (exact lines):
 
 | Class / exact source lines | Rule(s) | Evidence/justification |
 |---|---|---|
-| Virtual slot placeholder name: `CANNON.h:65` `virtual dword f2(dword delta);` in `CANNON_ENTITY` | 6 | `CANNON_ENTITY` is the 9-slot entity interface view (same slot order as `Entity`); slot 2 `f2` is the Entity virtual-slot placeholder name (`COMMON_H/entity.h:23`, 8.1); renaming would break the interface slot identity. |
-| Real reference parameter names: `CANNON.h:173` and `d_actions.cpp:249` `AddCannon(CVECTOR v1, CVECTOR v2, ...)` | 6 | Reference trace string `g_traceCannonAddCannon` is `"CANNON::AddCannon(CVECTOR v1,CVECTOR v2,long direction, long wtype, float dispers, float rtime)"` (`d_actions.cpp:16-17`, `docs/strings/CANNON.json` record `0x10011264`; `ref/rea/ida/CANNON/asm/10003720.asm:178,187`); AGENTS rule 6 allows real reference names. |
+| Real reference parameter names: `CANNON.h:140` and `d_actions.cpp:249` `AddCannon(CVECTOR v1, CVECTOR v2, ...)` | 6 | Reference trace string `g_traceCannonAddCannon` is `"CANNON::AddCannon(CVECTOR v1,CVECTOR v2,long direction, long wtype, float dispers, float rtime)"` (`d_actions.cpp:16-17`, `docs/strings/CANNON.json` record `0x10011264`; `ref/rea/ida/CANNON/asm/10003720.asm:178,187`); AGENTS rule 6 allows real reference names. |
+| Opaque target-record payload: `CANNON.h:63` `byte unk_008[0x100];` in `CANNON_TARGET_RECORD` | 6, 8 | Reference uses only `id` (+0) and `ship` (+4) and treats the record as `0x108` bytes: `CANNON::Init` `0x10001424..0x10001456` clears `0x4200` dwords (256 records x `0x108`) and loops with stride `(i << 5) + i << 3 = 0x108`; `Del_Object` `0x10003b9a` copies `0x42` dwords (whole record); `Add_Object`/`Init` access only `+3554C`/`+35550`. The trailing 256 bytes have no named field or access in the reference, so `unk_008[0x100]` is the layout placeholder keeping the 0x108 stride and array offsets (`m_targets` +0x3554C, `m_targetCount` +0x45D4C). |
 
 No new CANNON constants were needed. `CANNON.h` is included only by CANNON
 sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); `FORT_CANNON`
@@ -3174,13 +3231,24 @@ Rule 7 fix: `FOUNTAIN.h:19` adds
 `FOUNTAIN_TEMPLATE_SEGMENT_VERTEX_COUNT 4`; `b_mesh.cpp:24` uses it for the
 `FOUNTAIN_MESH` constructor loop's template vertex cursor advance (four
 template vertices per segment around the 16-vertex ring, matching
-`notes/FOUNTAIN.md:171-176`; same immediate codegen).
+`notes/fountain.md:179-186`; same immediate codegen).
+
+Rule 8 cleanup (B20 notes/style): `FOUNTAIN.h:24-37` adds decimal layout
+constants `FOUNTAIN_MATRIX_ELEMENT_COUNT 16`, `FOUNTAIN_SPLASH_VERTEX_COUNT 16`,
+`FOUNTAIN_FAN_VERTEX_COUNT 8`, `FOUNTAIN_CENTER_VERTEX_INDEX 24`,
+`FOUNTAIN_ATLAS_FRAME_COUNT 16`, `FOUNTAIN_ATLAS_FRAME_STEP 0.0625f`,
+`FOUNTAIN_ATLAS_GRID_SIZE 4`, `FOUNTAIN_FAN_TRIANGLE_COUNT 8` and
+`FOUNTAIN_FAN_VERTEX_WITH_CENTER_COUNT 9`; `FOUNTAIN.h:144` uses
+`FOUNTAIN_MATRIX_ELEMENT_COUNT` for `m_matrix`, and `b_mesh.cpp` uses the
+constants for the splash/fan/center vertex tables, atlas frame/sheet math and
+triangle counts (same immediate literals, no layout or codegen change;
+FOUNTAIN remains 23/23 at 100.00%).
 
 Documented FOUNTAIN exceptions (exact lines):
 
 | Class / exact source lines | Rule(s) | Evidence/justification |
 |---|---|---|
-| Conventional texture coordinates: `FOUNTAIN.h:58-59` `FOUNTAIN_VERTEX::u/v` | 6 | D3D texture coordinates in the fixed 0x28-byte `FOUNTAIN_VERTEX` layout (`notes/FOUNTAIN.md:112-113`) written by the template constructor and `Render`; same documented class as 8.1/8.7/8.12/8.37 UV fields. Layout/type preserved. |
+| Conventional texture coordinates: `FOUNTAIN.h:67-68` `FOUNTAIN_VERTEX::u/v` | 6 | D3D texture coordinates in the fixed 0x28-byte `FOUNTAIN_VERTEX` layout (`notes/fountain.md:121-122`) written by the template constructor and `Render`; same documented class as 8.1/8.7/8.12/8.37 UV fields. Layout/type preserved. |
 
 No external module includes `FOUNTAIN.h` across `sd1_source/` (excluding
 BUILD/TOOLCHAIN); only FOUNTAIN was rebuilt and remeasured. No new
@@ -3326,6 +3394,24 @@ candidate 413).
 
 ### 8.61. SKIP_TIME (SM-07)
 
+Decision-artifact cleanup (2027-01-01, DECISION-ARTIFACTS): the local
+`SKIP_ENTITY : GAME_ENTITY` partial view was removed from `SKIP_TIME.h`;
+`d_main.cpp` now includes the canonical `COMMON_H/ship_entity.h` and uses
+`SHIP *` for `GetEntity` results, reading `linkedEntity->m_state.m_speed.z`
+at `+0x19C` instead of the invented `m_forwardSpeed` field. The offset is
+`GAME_ENTITY` size `0x158` + `SHIP_STATE::m_speed.z` (`SHIP_STATE` at
+`+0x158`, `m_speed` at `+0x3C`, z at `+0x44` = `0x19C`), proven by
+`ref/rea/ida/SHIP/asm/10009400.asm:1233` (`mov [ebx+19Ch],eax`) and the
+`SelectBehaviorDefault` read `ref/rea/ida/SKIP_TIME/asm/10003ED0.asm`
+`0x10003f47 fld dword ptr [ecx+19Ch]`; other accesses map to inherited
+`GAME_ENTITY::m_owner`/`m_pos`/`m_dir.y`. SKIP_TIME was rebuilt and
+remeasured with 37/37 implemented, Accuracy/Progress 99.99% (unchanged single
+`SelectBehavior8` residue), `.text` parity `0x8c74`, `datacmp` 9 variables /
+0 issues, 3/3 vtables 100%; `SKIP_TIME.h` is included only by SKIP_TIME
+sources. `SKIP_TIME_WORLD_DATA` keeps its opaque layout gaps (`unk_340A8[0x14]`,
+`unk_34340[0x1130]`, `unk_35558[0x10]`, `unk_35578[0x10C]`) as documented
+layout exceptions below.
+
 The SM-07 batch audited every SKIP_TIME candidate from the fresh module scan
 (2 candidates: r6 2; before summary candidate=432). All 2 candidates were
 fixed; no candidate exceptions remain. Fixed categories: rule 6 2.
@@ -3336,11 +3422,19 @@ at `:43,45,46`); `x`/`y` remain conventional screen coordinates (already
 `likely_exempt`). Callers `d_main.cpp:89-93` stay positional and `InitFace` is
 inlined with unchanged codegen.
 
-No new constants were needed; `SKIP_TIME.h` was not changed and is included
-only by SKIP_TIME sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); only
-SKIP_TIME was rebuilt and remeasured. No new original-engine bug was
-identified, no source comments were added and scanner/tests were not changed.
-Verification: SKIP_TIME accepted+analysis rebuilt with `pwsh 7`;
+No new constants were needed; the SM-07 edit left `SKIP_TIME.h` unchanged at
+that time, and the header is included only by SKIP_TIME sources across
+`sd1_source/` (excluding BUILD/TOOLCHAIN). The DECISION-ARTIFACTS update above
+subsequently edited `SKIP_TIME.h`/`d_main.cpp`; only SKIP_TIME was rebuilt and
+remeasured with zero row loss (37/37, 99.99%). The opaque world-data layout gaps are documented layout
+exceptions:
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Opaque world-data layout gaps: `SKIP_TIME.h:60,68,81,86` `unk_340A8[0x14]`, `unk_34340[0x1130]`, `unk_35558[0x10]`, `unk_35578[0x10C]` in `SKIP_TIME_WORLD_DATA` | 6, 8 | `SKIP_TIME` accesses its embedded world fields at fixed reference offsets proven by `ref/rea/ida/SKIP_TIME/asm`: `342F0h`/`3568Ch` (`10003ED0.asm:25,75`; `100038E0.asm:18,67`), `0x19C` ship speed (`10003ED0.asm:41`) and the `Execute`/`Init` offsets recorded in `notes/skip_time.md:63-86` (screen/fade/face fields at `E+0x35540..35618`, width/height/target at `E+0x35684..356A4`). No reference access or canonical field definition exists for the intervening byte ranges; they are padding placeholders that preserve the exact `SKIP_TIME_WORLD_DATA`/`SKIP_TIME` offsets (`m_faces`, `width3`, `selection`, etc.) and are not exposed typed data. Renaming/splitting them would not add semantics and risks changing the entity layout. |
+
+No new original-engine bug was identified, no source comments were added and
+scanner/tests were not changed. Verification: SKIP_TIME accepted+analysis rebuilt with `pwsh 7`;
 `build_debug_vc6.py --target SKIP_TIME --skip-build` parity `.text 0x8c74`
 bytes on both sides; `update_html.py --include-exact` regenerated the SKIP_TIME
 HTML/JSON pair and `index.html`; all 210 canonical target JSON reports retain
@@ -3390,7 +3484,7 @@ rule 2 1.
 
 Rule 2 fix: `DemoLogic/DEMOLOGIC.cpp:325` removes the artificial `(void)` cast
 from the real touch-resolution side-effect call (`m_api->GetEntity(
-m_api->FindEntityByName("touch", 0));`, `notes/demologic.md:258-260`); the
+m_api->FindEntityByName("touch", 0));`, `notes/demologic.md:262-264`); the
 statement, call and codegen are unchanged.
 
 Documented DemoLogic exception (exact line):
@@ -3510,7 +3604,26 @@ pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF;
 final scan `%TEMP%\opencode\style-audit-after-s4.json` (AlphaBlender candidate
 0; total candidate 413).
 
+Documented AlphaBlender exception (exact lines):
+
+| Class / exact source lines | Rule(s) | Evidence/justification |
+|---|---|---|
+| Partial external-interface views: `AlphaBlender/AlphaBlender.h:18-43` (`ALPHABLENDER_QUERY` with `unk_04[0x60]`/`unk_68[0x14]`, `ALPHABLENDER_GEOMETRY_VTABLE` with `unk_slots[22]`, `ALPHABLENDER_GEOMETRY`, `ALPHABLENDER_MODEL` with `unk_000[0x118]`/`m_geometry`) and `:53-62` (`ALPHABLENDER_RENDER_INFO` `unk_14`/`unk_18`) | 1/7/8 (partial layout views) | The geometry/context interface is external and only forward-declared in `COMMON_H/service.h:166` (`ENGINE_CONTEXT_SLOT`); no shared full definition exists. Layout is proven by `ref/rea/ida/AlphaBlender/asm/10001BB0.asm` (0x60-dword query zeroing, `0x7C` query size) and `10001EC0.asm` (`mov [esp+0A8h+var_7C],7Ch`; `mov edx,[edx+118h]`), used in `c_item.cpp:75-82,137-147`. The scanner treats the `unk_*`/padding fields as `likely_exempt` layout placeholders (AlphaBlender candidate=0); no layout or codegen change, `AddSegment`/`Load` rows 100.00%. |
+
 ### 8.67. WS_SLIDER (SM-08)
+
+Decision-artifact exception (2027-01-01, DECISION-ARTIFACTS; owner rule: no
+reccmp row regression): `WS_SLIDER::SetValue` (`WS_SLIDER.cpp:203-225`) keeps
+the original missing-return form on the `m_notifyOwner == NULL` path as an
+explicit UB/codegen exception. The reference (`10001710.asm`
+`0x10001783 mov eax,[esi+108h]; 0x10001789 test eax,eax; 0x1000178b jz
+loc_100017B0` -> `pop edi; pop esi; retn 4`) returns `eax=0` from the
+`test`, sharing the epilogue; adding an explicit `return 0;` creates a
+separate `xor eax,eax` epilogue and drops the row 100.00 -> 93.75. The
+missing-return source UB is recorded in `docs/original-engine-bugs.md`
+(#509) and retained to match `ref/` per the owner decision; WS_SLIDER stays
+19/19, Accuracy/Progress 99.31%, `.text` parity 0x5712 on both sides,
+`datacmp` 2 variables / 0 issues, `verexp` empty, 2/2 vtables 100%.
 
 The SM-08 batch audited every WS_SLIDER candidate from the fresh module scan
 (1 candidate: r8 1; before summary candidate=432). No candidates were fixed;
@@ -3521,12 +3634,16 @@ Documented WS_SLIDER exception (exact line):
 | Class / exact source lines | Rule(s) | Evidence/justification |
 |---|---|---|
 | Preserved original-engine bug: `WS_SLIDER.cpp:343` `memset(text, 0, 0x104);` in `ProcessMessage(SET_TEXT)` | 8 | Reference `ref/rea/ida/WS_SLIDER/asm/100019C0.asm` `0x10001b75..0x10001ba5` (`cmp edx,104h`; clamp `103h`; `rep stosd`/`rep movsd`) clears 4 bytes past the 0x100-byte local buffer; original-engine bug #56 (`docs/original-engine-bugs.md`; `notes/ws_slider.md:123-125,350`), preserved verbatim to match `ref/`. |
+| Preserved C++ UB/codegen shape: `WS_SLIDER.cpp:203-225` `WS_SLIDER::SetValue` falls off the end of a `dword` function when `m_notifyOwner == NULL` (no trailing `return 0;`) | 2 | Reference `ref/rea/ida/WS_SLIDER/asm/10001710.asm` `0x10001783..0x100017b2` returns `eax=0` through the shared `test` epilogue; the explicit `return 0;` trial adds a separate `xor eax,eax` epilogue and drops the row 100.00 -> 93.75. Kept as the ref-matching UB form per owner decision; recorded as original-engine bug #509 in `docs/original-engine-bugs.md` (`notes/ws_slider.md:114-122`). |
 
-No source changes were needed; `WS_SLIDER.h` was not changed and is included
-only by WS_SLIDER sources across `sd1_source/` (excluding BUILD/TOOLCHAIN); only
-WS_SLIDER was rebuilt and remeasured. No new original-engine bug was
-identified, no source comments were added and scanner/tests were not changed.
-Verification: WS_SLIDER accepted+analysis rebuilt with `pwsh 7`;
+No source changes were needed for the SM-08 style batch; `WS_SLIDER.h` was
+not changed and is included only by WS_SLIDER sources across `sd1_source/`
+(excluding BUILD/TOOLCHAIN); only WS_SLIDER was rebuilt and remeasured. The
+2027-01-01 decision-artifact exception keeps the original `WS_SLIDER.cpp`
+`SetValue` missing-return form (ref-matching UB, original-engine bug #509)
+and the target was rebuilt/reverified at baseline rows. No source comments
+were added and scanner/tests were not changed. Verification: WS_SLIDER
+accepted+analysis rebuilt with `pwsh 7`;
 `build_debug_vc6.py --target WS_SLIDER --skip-build` parity `.text 0x5712`
 bytes on both sides; `update_html.py --include-exact` regenerated the WS_SLIDER
 HTML/JSON pair and `index.html`; all 210 canonical target JSON reports retain
@@ -3799,8 +3916,10 @@ FIRE1 --skip-build` parity `.text 0x49b2` bytes on both sides;
 `update_html.py --include-exact FIRE1` regenerated the FIRE1 HTML/JSON pair and
 `index.html`; all 210 canonical target JSON reports retain identical
 rows/names/matching/recomp/diffs apart from the pre-existing S-1 baseline drift
-in sea/WaterTrail; FIRE1 17/17 implemented, Accuracy/Progress 100.00% (effective
-match; `FIRE1::ProcessMessage` raw 98.90 baseline residue unchanged), overall
+in sea/WaterTrail; FIRE1 17/17 implemented, effective Accuracy/Progress 100.00%
+(raw Accuracy 99.935002%; `FIRE1::ProcessMessage` raw 0.988950 is the two-store
+`CVECTOR(1.0f, 1.0f, 1.0f)` spill-order compiler tie-break documented in
+`notes/fire1.md` Residues), overall
 4632/4632, 99.361729%; FIRE1 `datacmp` 0 variables / 0 issues, `verexp` empty,
 `reccmp-vtable` 3/3 100%, `annotations_lint --strict` clean, pytest 177 passed,
 `git diff --check` clean, EOL C/C++ CRLF and docs/notes LF; final scan
@@ -3891,6 +4010,38 @@ issues, `verexp` empty, `reccmp-vtable` 4/4 100%, `annotations_lint --strict`
 clean, pytest 177 passed, `git diff --check` clean, EOL C/C++ CRLF and
 docs/notes LF; final scan `%TEMP%\opencode\style-audit-after-s4.json` (BALLISTIC
 candidate 0; total candidate 413).
+
+### 8.80. FIRE (B20 notes/style)
+
+The B20 notes/style audit verified the current module scan for FIRE:
+candidate=0, likely_exempt=14 (rule 6: 4, rule 8: 10), approved_exception=0.
+All items are standard section 4 categories: loop counters `i`
+(`FIRE.cpp:77,151,185,213`), local scratch `transformOut[3]` (`FIRE.cpp:142`),
+`rand() - 0x3FFF` scaling offsets (`FIRE.cpp:180,191-201`) and the
+`pad_158[0x10]` layout placeholder (`FIRE.h:31`). No source changes; per-module
+triage is recorded in `notes/fire.md` ("Style-rule audit (FIRE)"). No new
+original-engine bug was identified (#215 preserved).
+
+### 8.81. Fire_Candle2 (B20 notes/style)
+
+The B20 notes/style audit verified the current module scan for Fire_Candle2:
+candidate=0, likely_exempt=7 (rule 6: 5, rule 8: 2), approved_exception=0.
+Items are standard section 4 categories: coordinates `x`/`y`/`z` in
+`MakeFireCandlePos` (`Fire_Candle2.cpp:7`) and layout placeholders
+`pad0[0x0C]`/`pad1[0x0C]` (`Fire_Candle2.h:27,29`). No source changes;
+per-module triage is recorded in `notes/fire_candle2.md` ("Style-rule audit
+(Fire_Candle2)"). Existing original-engine bugs #115/#116 preserved.
+
+### 8.82. FirePlace2 (B20 notes/style)
+
+The B20 notes/style audit verified the current module scan for FirePlace2:
+candidate=0, likely_exempt=3 (rule 8: 3), approved_exception=0. Items are
+standard section 4 categories: local scratch `face[3]`
+(`FIREPLACE2.cpp:150`) and layout placeholders `pad_158[4]`/`pad_182[2]`
+(`FIREPLACE2.h:23,35`). No source changes; per-module triage is recorded in
+`notes/fireplace2.md` ("Style-rule audit (FirePlace2)"). Existing
+original-engine bugs #237/#238/#239 and the ProcessMessage unchecked `GetLight`
+defect documented in `docs/original-engine-bugs.md` are preserved.
 
 ## 9. Audit closure
 

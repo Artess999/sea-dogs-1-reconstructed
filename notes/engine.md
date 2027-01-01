@@ -31,9 +31,11 @@ differences are compiler tie-breaks and implementation-detail residues.
   `g_strTraceServerExecuteLayers`, `g_strTraceSoundExecute`,
   `g_strStormEngineVersionFormat` and `g_strScreenshotTgaName` stay `GLOBAL`
   (two-use address identity / varargs schedule / indexed mutation).
-- Current verification: `.text` parity `0x2f92a`, 560 report rows (545/545
-  implemented), Accuracy/Progress 98.98%, `datacmp` 196 variables / 0 issues,
-  33 residue rows below 100.
+- Current verification: `.text` parity `0x2fa4a`, 560 report rows (545/545
+  implemented), Accuracy/Progress **99.023867%** (reported 99.02%), `datacmp`
+  176 variables / 0 issues, 34 raw / 30 effective residue rows below 100
+  (single remaining `SERVER::Realize_Layers` loop-exit reload tie is 0.997899
+  effective, described in the Residues section).
 
 ## Toolchain and build configuration
 
@@ -105,9 +107,11 @@ differences are compiler tie-breaks and implementation-detail residues.
     `GAME_VECTOR m_angles`, `CVECTOR m_boundsA/m_boundsB/unk_128` and
     `unk_138/unk_13C`; `GeometryObject::m_id2/m_id3` map to
     `m_serviceId/m_linkId`. Removing the unused `g12_math.h` include from
-    `g02_server.h` keeps `SERVER::Realize_Layers` at 100% (the extra field
-    symbols otherwise cross VC6's translation-unit type-info growth threshold
-    and swap the `mov edi,[ebp-0x2c]` / `mov eax,[ebp-0x28]` reload order).
+    `g02_server.h` keeps the `SERVER::Realize_Layers` reload order aligned (the
+    extra field symbols otherwise cross VC6's translation-unit type-info growth
+    threshold and swap the `mov edi,[ebp-0x2c]` / `mov eax,[ebp-0x28]` reload
+    order; the current report row is 0.997899 effective with that loop-exit
+    swap, see the Residues section).
   - `ENGINE_API_OBJECT` (size 0x160) now uses the canonical `GAME_ENTITY`
     fields: `m_id`/`m_serviceId` at `+0x04`/`+0x08`, the shared prefix
     `unk_1C`/`m_refId`/`unk_24`/`m_level`/`pad_02C`/`m_linkId`/`pad_038`/
@@ -116,8 +120,10 @@ differences are compiler tie-breaks and implementation-detail residues.
     `CVECTOR unk_128` at `+0x128..+0x133`. Moving the `SERVER_LIMITS`
     declaration next to its `SERVER::Realize_Layers` use preserves the
     reference inner-loop exit reload order (`mov edi,[ebp-0x2c]` before
-    `mov eax,[ebp-0x28]`); all 560 ENGINE rows match baseline (including
-    `Realize_Layers` at 100%).
+    `mov eax,[ebp-0x28]`); all 560 ENGINE rows matched the then-current
+    baseline. The current report still records `Realize_Layers` at 0.997899
+    effective with the one-hunk loop-exit reload swap described in Residues;
+    earlier 100% statements in these pass notes are historical.
   - Shared `COMMON_H` structural views keep intentional opaque fields where
     the reference has no field evidence:
     - `FONT_ENTRY` (`COMMON_H/font.h`) is an intentional union of
@@ -2028,7 +2034,8 @@ inline `__asm` blocks in four ENGINE bodies.
   scanline conversion loop is the same approved inline-asm form; `pitch` is
   left uninitialized before `LockScreen`, the falling row pointer is updated
   in place, and the dword shift math matches the reference.
-- `SERVER::Realize_Layers` (`0x4205C0`): **100.00%** (was 51.05%). Restored the
+- `SERVER::Realize_Layers` (`0x4205C0`): **99.79% effective** (raw
+  `0.997899`; was 51.05% before the restoration). Restored the
   four rdtsc points (start/end in each `m_flags & 1` branch, saving/subtracting
   through `g_renderTicks` and storing `item->m_time`), switched the layer/camera
   accesses to direct `m_cores[ci]` indexing, copied the camera rect into a
@@ -2036,8 +2043,13 @@ inline `__asm` blocks in four ENGINE bodies.
   variable form and `g_f_half`, restored the direct intro projection
   expressions, and matched the unsigned cheat-decode loop and signed
   end-scene countdown checks. All instructions, operands, branches, SEH
-  handlers and the inner-loop exit reload order (`mov edi,[ebp-0x2c]` before
-  `mov eax,[ebp-0x28]`) match `0x4205C0`; no residue remains.
+  handlers and calls match `0x4205C0`. The current report keeps one diff hunk
+  at `0x420969` (loop exit): the two reloads of the loop state are swapped —
+  the reference loads `edi` from `[ebp-0x2c]` (`0x420998`) before `eax` from
+  `[ebp-0x28]` (`0x42099b`), while our build emits `mov eax,[ebp-0x28]`
+  (`0x4052f8`) before `mov edi,[ebp-0x2c]` (`0x4052fb`). This is a VC6
+  instruction-scheduling/stack-slot tie-break, not a missing statement or
+  behaviour change; earlier claims that the row was 100% are stale.
 - `LAYER::ExecuteNormal` (`0x413930`): **97.24%** (was 45.23%). Restored both
   rdtsc blocks (`g_engineTickSaved` save/subtract/store), left the catch
   `outA`/`outB` outputs uninitialized, moved `m_executingId1 = -1` inside the
@@ -3837,10 +3849,10 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
 
 - `ENGINE_SERVER_TYPES.h`: 42 unions reduced to natural `m_cameraParams` and `ENGINE_GEOM_BSP`; synonyms/raw views removed, COM fields canonical (`IDirect3DDevice3 *m_device`, `IDirectDrawGammaControl *m_gammaControl`), textures/slots unified (`ENGINE_TEXTURE_ENTRY`, `ENGINE_TEXTURE_DATA`), `SERVER`/`ENGINE_SERVER` merged, `EngineRenderDevice` folded into `ENGINE`, the former geometry-cache view, `EngineGeometry`, and `GEOMETRY` merged into `GEOMETRY` with one `ENGINE_GEOM_RECORD`, vertex structs unified to `GeometryVertex`.
 - Reccmp ENGINE (`SD1_TC=rtm`, `--nolib`): Implemented 545/545, Acc/Prog 98.98/98.98 (was 98.98 before Batch D), vtables 15/15 = 1.0.
-- Batch D residue rows closed semantically: all `GEOMETRY` record methods address `m_records[index].field` directly and recover reference field displacements (`DeleteRecord`, `SetAnimIndex`, `ComputeAnimation`, `DrawInstance` all `1.000000`); `GetBounds` uses nested `ENGINE_GEOM_BOUNDS m_bounds` in `ENGINE_GEOM_RECORD` so the record base points at the bounds block (`1.000000`). `ENGINE_RENDER_CACHE::AddColor` assigns `m_entries[m_colorCount].m_handle` directly (no inline setter), restoring `0.666667 -> 0.675325` (pre-existing residue, unchanged from before Batch D). Renamed rows keep identical matching; `SERVER::Realize_Layers` current report is `1.000000` (baseline `0.997899`; header/type-info side effect, verified in report).
+- Batch D residue rows closed semantically: all `GEOMETRY` record methods address `m_records[index].field` directly and recover reference field displacements (`DeleteRecord`, `SetAnimIndex`, `ComputeAnimation`, `DrawInstance` all `1.000000`); `GetBounds` uses nested `ENGINE_GEOM_BOUNDS m_bounds` in `ENGINE_GEOM_RECORD` so the record base points at the bounds block (`1.000000`). `ENGINE_RENDER_CACHE::AddColor` assigns `m_entries[m_colorCount].m_handle` directly (no inline setter), restoring `0.666667 -> 0.675325` (pre-existing residue, unchanged from before Batch D). Renamed rows keep identical matching; `SERVER::Realize_Layers` current report is `0.997899` effective (raw 99.79%; single loop-exit reload-order residue, see above), not `1.000000`.
 - Global params block is one `int m_globalParams[0x4C]` array; semantic enum and inline accessors (`LowDetail`, `FrameCounter`, `AvailableVidMem`, `Unk90160`) live in internal `g_global_params.h`; `g03_texture.cpp` uses accessors and `SetGlobalParam` does the direct in-range write `m_globalParams[index] = (int)value; return true` (API contract index 0..0x4B); matching restored to `1.000000`.
 - All 34 dependent modules rebuilt sequentially after the final `ENGINE_SERVER_TYPES.h` change (`ENGINE_GEOM_BOUNDS`), with zero row diffs vs `baseline-batchD`.
-- Deferred view cleanup: `ENGINE_3D_RENDERER` overlay, `ENGINE_ERROR_STRING` over adjacent globals, `ENGINE_LAYER_NODE`/`ENGINE_ENTITY` raw-word unions (outside ENGINE_SERVER_TYPES.h 42), and remaining `ViewAs` layout views.
+- Documented ABI-view exceptions (DECISION-ARTIFACTS, 2027-01-01; `docs/style-rules-audit.md` §8.3): `ENGINE_3D_RENDERER` renderer overlay over the single ENGINE context, `ENGINE_ERROR_STRING` over adjacent `g_traceBuffer`/`g_traceLength` globals, `ENGINE_LAYER_NODE`/`ENGINE_ENTITY` raw-word field unions, `CollisionQueryWorkspace` over `g_collisionQuery`, and the ENGINE `g01_api_base.h` concrete API interfaces vs `COMMON_H` signatures are kept as proven reference ABI/layout views (evidence: reference addresses and offsets in §8.3; plan decision 12 for `Send_Command`).
 
 ## Batch G message cursor / codegen cleanup (2026-12-30)
 

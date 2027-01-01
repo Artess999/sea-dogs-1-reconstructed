@@ -2,15 +2,17 @@
 
 Status: **CLOSED** (2026-12-24). 17/17 module bodies implemented and matched,
 `datacmp` 0 issues (0 variables), `verexp` empty, all three vtables 100, PE
-audit clean. `reccmp --nolib` reads Accuracy **100.00%**, Progress **100.00%**,
-Implemented 17/17. All 17 rows, including `ProcessMessage`, match at raw
-similarity 100.00% as well.
+audit clean. `reccmp --nolib` reads effective Accuracy **100.00%**, Progress **100.00%**,
+Implemented 17/17; raw Accuracy is **99.935002%**. Sixteen of 17 function rows
+and all three vtables are raw 100.00; `FIRE1::ProcessMessage` is raw
+0.988950 (`effective=true`, compiler spill-order tie-break described under
+Residues).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 17/17 |
+| `reccmp --nolib` | effective Accuracy **100.00%**, Progress **100.00%**, Implemented 17/17; raw Accuracy **99.935002%** (`FIRE1::ProcessMessage` raw 0.988950, `effective=true`) |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -27,25 +29,25 @@ similarity 100.00% as well.
 code is the prefix `0x10001000..0x10001946`; `0x10001950` is `??3`
 (operator delete).
 
-| ref address | body | catalogue symbol | row |
+| ref address | body | catalogue symbol / report row | row |
 |---|---|---|---|
-| 0x10001000 | `FIRE1_BASE` ctor (69 B) | `??0FIRE1_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | shared scalar deleting destructor | `??_GFIRE1_BASE@@UAEPAXI@Z` (PDB survivor `Entity::\`scalar deleting destructor'`) | 100 |
-| 0x10001070 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001080 | folded `ret 8` return-0 group | `?f4@Entity@@UAEKKK@Z` | 100 |
-| 0x10001090 | folded `ret 4` return-0 group | `?Realize@Entity@@UAEKK@Z` | 100 |
-| 0x100010a0 | `ret 0C`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x100010b0 | base `Init` — `m_0C = 0x10; return 1` | `?Init@FIRE1_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | base `Realize`/`ProcessMessage` folded | `?Realize@FIRE1_BASE@@UAEKK@Z` | 100 |
-| 0x100010d0 | base `Set6` — 6 dwords at +0x140 | `?Set6@FIRE1_BASE@@UAEKKKKKKK@Z` | 100 |
-| 0x10001120 | base `SetValue` — `m_pos[index] = value` | `?SetValue@FIRE1_BASE@@UAEKKM@Z` | 100 |
-| 0x10001140 | base `f4` — `mov eax,1; ret 8` | `?f4@FIRE1_BASE@@UAEKKK@Z` | 100 |
-| 0x10001150 | `CreateEntity` — `new FIRE1` (0x1A0) | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
-| 0x10001180 | derived scalar deleting destructor | `??_EFIRE1@@UAEPAXI@Z` | 100 |
-| 0x100011f0 | derived `Init(api)` (211 B) | `?Init@FIRE1@@UAEKPAX@Z` | 100 |
-| 0x100012d0 | derived `Realize(delta, long)` - animation + two triangles (794 B) | `?Realize@FIRE1@@UAEJKJ@Z` | 100 |
-| 0x100015f0 | derived `ProcessMessage` (717 B) | `?ProcessMessage@FIRE1@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100018c0 | derived `Execute(delta)` (134 B) | `?Execute@FIRE1@@UAEKK@Z` | 100 |
+| 0x10001000 | `GAME_ENTITY` ctor (69 B) | `??0GAME_ENTITY@@QAE@XZ` (`GAME_ENTITY::GAME_ENTITY`) | 100 |
+| 0x10001050 | shared scalar deleting destructor | `??_EGAME_ENTITY@@UAEPAXI@Z` (report ``Entity::`scalar deleting destructor'``) | 100 |
+| 0x10001070 | `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` (`Entity::Init`) | 100 |
+| 0x10001080 | folded `ret 8` return-0 group | `?Realize@Entity@@UAEJKJ@Z` (`Entity::Realize`) | 100 |
+| 0x10001090 | folded `ret 4` return-0 group | `?Execute@Entity@@UAEJK@Z` (`Entity::ProcessMessage(unsigned long)`) | 100 |
+| 0x100010a0 | `ret 0C`, returns 0 | `?ProcessMessage@Entity@@UAEJKKK@Z` (`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | 100 |
+| 0x100010b0 | base `Init` — `m_0C = 0x10; return 1` | `?Init@GAME_ENTITY@@UAEHPAX@Z` (`GAME_ENTITY::Init`) | 100 |
+| 0x100010c0 | base `Execute`/`ProcessMessage` folded | `?Execute@GAME_ENTITY@@UAEJK@Z` (`GAME_ENTITY::ProcessMessage`) | 100 |
+| 0x100010d0 | base `SetAllValues` — 6 dwords at +0x140 | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` (`GAME_ENTITY::SetAllValues`) | 100 |
+| 0x10001120 | base `SetValue` — `m_pos[index] = value` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` (`GAME_ENTITY::SetValue`) | 100 |
+| 0x10001140 | base `Realize` — `mov eax,1; ret 8` | `?Realize@GAME_ENTITY@@UAEJKJ@Z` (`GAME_ENTITY::Realize`) | 100 |
+| 0x10001150 | `CreateEntity` — `new FIRE1` (0x1A0) | `?CreateEntity@@YAPAVEntity@@XZ` (`CreateEntity`) | 100 |
+| 0x10001180 | derived scalar deleting destructor | `??_EFIRE1@@UAEPAXI@Z` (report ``FIRE1::`scalar deleting destructor'``) | 100 |
+| 0x100011f0 | derived `Init(api)` (211 B) | `?Init@FIRE1@@UAEHPAX@Z` (`FIRE1::Init`) | 100 |
+| 0x100012d0 | derived `Realize(delta, long)` - animation + two triangles (794 B) | `?Realize@FIRE1@@UAEJKJ@Z` (`FIRE1::Realize`) | 100 |
+| 0x100015f0 | derived `ProcessMessage` (717 B) | `?ProcessMessage@FIRE1@@UAEJPAE@Z` (`FIRE1::ProcessMessage`, raw 0.988950, effective true) | 100 |
+| 0x100018c0 | derived `Execute(delta)` (134 B) | `?Execute@FIRE1@@UAEJK@Z` (`FIRE1::Execute`) | 100 |
 
 The second translation unit (`FIRE1_TU2.cpp`) is an empty object, the same
 pattern as `FIRE`, `Fakel2` and `Fakels_Group`; it reproduces the two
@@ -151,12 +153,24 @@ The mesh node layout is the same `RENDER_NODE_UNION` / `FAKEL2_NODE` shape: kind
 
 ## Residues
 
-None. The FIRE1 build uses `/Ow` (no-alias assumption) to match the reference's
-early payload-load scheduling and the removed `Init` `m_flags` store-slot
-residue; `state->m_colour` is filled with z/y/x field order so its three stack
-temp stores match the reference order. In the second node block, writing the
-fields through `m_secondNode` keeps the two store instructions
-(`m_exponent`/`m_scale`) after the final `pos.z` store as in the reference.
+- **`FIRE1::ProcessMessage` raw 0.988950, effective 100 (closed effective
+  2026-12-24).** The only diff hunk is at `0x1000171b` (`both=21`,
+  `orig-only=2`, `recomp-only=2`): all instructions, calls, branches and field
+  stores match; the only difference is the spill order of two identical
+  `CVECTOR(1.0f, 1.0f, 1.0f)` temporary stores assigned to
+  `state->m_lightColor` (`FIRE1.cpp:234`). The reference writes the three
+  temporary stack slots in the order `+0x20`, `+0x1c`, `+0x18`; our build
+  writes them `+0x18`, `+0x1c`, `+0x20`. All three store `edi = 0x3F800000`
+  (`1.0f`), so reccmp aligns the middle store (`+0x1c`) and counts the two
+  outer stores as moved; this is a VC6 spill-scheduling tie-break, not a
+  missing instruction or behaviour change.
+- The FIRE1 build uses `/Ow` to match the reference's early payload-load
+  scheduling and the removed `Init` `m_flags` store-slot ordering. The local
+  `float *heightPtr = &m_height; *heightPtr = ...;` (`FIRE1.cpp:217-218`)
+  preserves the reference store/reload order for the height field. In the
+  second node block, writing fields through `m_secondNode` keeps the two store
+  instructions (`m_exponent`/`m_scale`) after the final `pos.z` store as in the
+  reference.
 
 ## Missed-method audit
 
@@ -190,10 +204,10 @@ real starts.
 | 7-8 | 0 | 0 | - | - |
 
 - Retained exceptions (documented in 8.76): `FIRE1.h:14` class name `FIRE1` module/domain identity (project annotations/PDB identity).
-- Original-engine bug references: none new (existing #112/#113 preserved); GOG patches: none.
+- Original-engine bug references: #112, #113 and #114 preserved; GOG patches: none.
 - Cross-module checks: `FIRE1.h` unchanged and included only by FIRE1 sources; only FIRE1 rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x49b2` bytes on both sides.
-  - reccmp --nolib: 17/17 implemented, Accuracy/Progress 100.00% (effective match; `FIRE1::ProcessMessage` raw 98.90 baseline residue unchanged).
+  - reccmp --nolib: 17/17 implemented, effective Accuracy/Progress 100.00% (raw 99.935002%; `FIRE1::ProcessMessage` raw 0.988950 is the two-store spill-order tie-break documented in Residues).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 3/3 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new.

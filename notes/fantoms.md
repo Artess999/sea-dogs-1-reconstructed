@@ -1,19 +1,20 @@
 # FANTOMS - world/cargo entity reconstruction
 
 Status: **IN PROGRESS** (2026-12-26, fifth pass). First pass complete:
-**42/42** catalogued module bodies implemented and matched
-(`Implemented == function_count`); `datacmp` **7 variables / 0 issues**;
+**41 / 41** reccmp function rows implemented and matched
+(`Implemented == function_count`, `function_count` 41); `datacmp` **7 variables / 0 issues**;
 `verexp` empty; all five vtables **100%**; PE structural missed-method audit
-clean in the module code range. **40 / 42** function rows are exact 100%;
+clean in the module code range. **39 / 41** function rows are exact 100%;
 the remaining 2 rows are compiler/layout residues with every reference
-call, branch, field offset, string and store present.
+call, branch, field offset, string and store present. The CRT startup
+`0x10005422` is an explicit `LIBRARY` row and is excluded by `--nolib`.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.56%**, Progress **99.56%**, Implemented **42 / 42** (`function_count` 42) |
-| exact rows | **40 / 42** function rows at 100%; 5 / 5 vtables 100%; 2 open rows listed below |
+| `reccmp --nolib` | Accuracy **99.55%**, Progress **99.55%**, Implemented **41 / 41** (`function_count` 41) |
+| exact rows | **39 / 41** function rows at 100%; 5 / 5 vtables 100%; 2 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **7 variables, 0 issues**, all MATCH: `g_fantoms_005` (`0.05f`), `g_fantoms_9` (`9.0f`), `g_fantoms_12` (`12.0f`), `g_fantoms_1p5` (`1.5f`), `g_zero` (`"0"`), `__adjust_fdiv`, `__pRawDllMain` |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `Entity`, `FANTOMS`, `IDF`, `FantomTime`, `FantomShip` |
@@ -26,7 +27,7 @@ call, branch, field offset, string and store present.
 | target flags | `["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob2", "/Gs", "/Gy", "/Ow"]` in `tools/recon/targets.json`; `/Gf` string pooling not used; `/Ob1` tested and rejected (accuracy 79.84) |
 | structure audit | module range `0x10001000..0x10005070`: **0** unexplained spans; `structure_only_strong` empty; 2 outside-IDA weak starts `0x10006688`, `0x1000a4d7` (0 strong, CRT); 38 unexplained spans (1305 B: padding 1198/23, data 31/1, code 27/1, unclassified 49/13) all start at or above `0x10008b57` (CRT) |
 | `blindspots` | 207 reference procedures, 58 annotated at start, 0 interior-only, 0 documented-unannotated, 149 blind (26342 B, all CRT/startup); `gap-unexplained: 2 (0 with non-padding bytes)`; Ghidra 184 procedures / 183 same-start / 24 IDA-only / 0 Ghidra-only; 920 structure starts, 204 IDA starts reached, 203 confirmed, 2 outside-IDA (0 strong) |
-| marker audit | `ref_inventory --check-catalogue` reports `module bodies: 44, marked: 58`, no missing module body; `annotations_lint.py` clean; review list is 14 LIBRARY markers (including `__CRT_INIT@12`, `_DllMain@12`) |
+| marker audit | `ref_inventory --check-catalogue` reports `module bodies: 44, marked: 59`, no missing module body; `annotations_lint.py` clean; review list is 15 LIBRARY markers (including `__CRT_INIT@12`, `__DllMainCRTStartup@12`, `_DllMain@12`) |
 
 ## Inventory, catalogue and source
 
@@ -71,8 +72,10 @@ for `Entity`/`IDF`; ref `0x10001000` uses `?CreateState@Entity@@UAEKKK@Z`;
 `__chkstk` is catalogued for `__alloca_probe`; all called CRT functions
 are `LIBRARY` markers. `g_zero` at `0x1000d680` is catalogued as a GLOBAL
 with our PDB survivor name (and `__adjust_fdiv` / `__pRawDllMain` data are
-GLOBAL markers), plus `LIBRARY` markers for `__CRT_INIT@12` and
-`_DllMain@12`, which fixes the CRT symbolisation on the original side.
+GLOBAL markers), plus `LIBRARY` markers for `__CRT_INIT@12`,
+`__DllMainCRTStartup@12` (`0x10005422`) and `_DllMain@12`, which fixes the
+CRT symbolisation on the original side and excludes the startup row from
+`--nolib`.
 
 ## Second-pass changes (29cd888 -> this commit)
 
@@ -182,8 +185,9 @@ GLOBAL markers), plus `LIBRARY` markers for `__CRT_INIT@12` and
   Moving the `GLOBAL __adjust_fdiv` marker from `0x1000e40c` to its real
   reference address `0x1000e408` and leaving the unexposed static
   `___proc_attached` unannotated makes both sides render the operand as
-  `<OFFSET1>` (the reference row is a LIBRARY row and the `--nolib` total
-  still counts it here, so this is worth +0.03 overall). `datacmp` remains
+  `<OFFSET1>`. `0x10005422` is explicitly marked
+  `// LIBRARY: FANTOMS 0x10005422 SYMBOL` / `__DllMainCRTStartup@12`, so
+  `--nolib` excludes it and `function_count` is 41. `datacmp` remains
   **7 variables / 0 issues**.
 - Verification of this pass: reccmp **99.41 / 99.41**, 42/42; `datacmp`
   **7 variables / 0 issues**; `verexp` empty; all 5 vtables **100%**;
@@ -397,7 +401,7 @@ tables / 100%**; `.text 0xabb0` on both accepted and analysis sides.
 | 0x10004a70 | `FantomsData::CheckSkills` | 100 | |
 | 0x10004cb0 | `FantomsData::CheckIslands` | 100 | |
 | 0x10004fe0 | `FantomsData::LoadAll` | 100 | |
-| 0x10005422 | `__DllMainCRTStartup@12` | 100 | moved `__adjust_fdiv` GLOBAL to real ref `0x1000e408`; unannotated static `___proc_attached` renders `<OFFSET1>` both sides |
+| 0x10005422 | `__DllMainCRTStartup@12` (LIBRARY, excluded from `--nolib`) | 100 | moved `__adjust_fdiv` GLOBAL to real ref `0x1000e408`; unannotated static `___proc_attached` renders `<OFFSET1>` both sides |
 
 All non-exact rows keep the complete reference logic: every reference
 handler, branch, string, field offset and called function is represented;
@@ -449,6 +453,6 @@ their module-local bodies and reference rows.
 - Cross-module checks: `FANTOMS.h` included only by FANTOMS sources; only FANTOMS rebuilt.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0xabb0` bytes on both sides.
-  - reccmp --nolib: 42/42 implemented, Accuracy/Progress 99.56% (equal baseline; pre-existing `FANTOMS::GetShipName` 89.66% and `FANTOMS::ProcessMessage` 91.85% residues/diffs unchanged).
+  - reccmp --nolib: 41/41 implemented, Accuracy/Progress 99.55% (CRT startup `0x10005422` is `LIBRARY` and excluded; pre-existing `FANTOMS::GetShipName` 89.66% and `FANTOMS::ProcessMessage` 91.85% residues/diffs unchanged).
   - datacmp: 0 issues; verexp: empty; reccmp-vtable: 5/5 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: pre-existing two residues unchanged; no open questions.

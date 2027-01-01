@@ -27,26 +27,29 @@ audit clean. Every row, including `ProcessMessage`, is at raw 100.00;
 code is the prefix `0x10001000..0x1000197d`; `0x10001980` is `??3`
 (operator delete).
 
-| ref address | body | catalogue symbol | row |
+| ref address | body | catalogue symbol / report row | row |
 |---|---|---|---|
-| 0x10001000 | `FIREPLACE2_BASE` ctor (69 B) | `??0FIREPLACE2_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001060 | folded `ret 8` return-0 group | `?Realize@Entity@@UAEJKJ@Z` | 100 |
-| 0x10001070 | folded `ret 4` return-0 group | `?Execute@Entity@@UAEKK@Z` | 100 |
-| 0x10001080 | `ret 0C`, returns 0 | `?ProcessMessage@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001090 | shared scalar deleting destructor | `??_GFIREPLACE2_BASE@@UAEPAXI@Z` (PDB survivor `Entity::\`scalar deleting destructor'`) | 100 |
-| 0x100010b0 | base `Init` — `m_0C = 0x10; return 1` | `?Init@FIREPLACE2_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | base `ProcessMessage`/`Realize` folded | `?ProcessMessage@FIREPLACE2_BASE@@UAEKPAE@Z` | 100 |
-| 0x100010d0 | base `SetAllValues` — 6 dwords at +0x140 | `?SetAllValues@FIREPLACE2_BASE@@UAEKKKKKKK@Z` | 100 |
-| 0x10001120 | base `SetValue` — `m_pos[index] = value` | `?SetValue@FIREPLACE2_BASE@@UAEKKM@Z` | 100 |
-| 0x10001140 | base `Realize` — `mov eax,1; ret 8` | `?Realize@FIREPLACE2_BASE@@UAEJKJ@Z` | 100 |
-| 0x10001150 | `CreateEntity` — `new FIREPLACE2` (0x1A4) | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
-| 0x10001180 | derived scalar deleting destructor | `??_EFIREPLACE2@@UAEPAXI@Z` | 100 |
-| 0x100011a0 | derived `~FIREPLACE2` (91 B, out-of-line) | `??1FIREPLACE2@@UAE@XZ` | 100 |
-| 0x10001200 | derived `Init(api)` (232 B) | `?Init@FIREPLACE2@@UAEKPAX@Z` | 100 |
-| 0x100012f0 | derived `Realize(delta, long)` - animation + rotated triangles (793 B) | `?Realize@FIREPLACE2@@UAEJKJ@Z` | 100 |
-| 0x10001610 | derived `ProcessMessage` (620 B) | `?ProcessMessage@FIREPLACE2@@UAEKPAE@Z` | 100 |
-| 0x10001880 | derived `Execute(delta)` (253 B) | `?Execute@FIREPLACE2@@UAEKK@Z` | 100 |
+| 0x10001000 | `GAME_ENTITY` ctor (69 B) | `??0GAME_ENTITY@@QAE@XZ` (`GAME_ENTITY::GAME_ENTITY`) | 100 |
+| 0x10001050 | `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` (`Entity::Init`) | 100 |
+| 0x10001060 | folded `ret 8` return-0 group | `?Realize@Entity@@UAEJKJ@Z` (`Entity::Realize`) | 100 |
+| 0x10001070 | folded `ret 4` return-0 group | `?Execute@Entity@@UAEJK@Z` (`Entity::ProcessMessage(unsigned long)`) | 100 |
+| 0x10001080 | `ret 0C`, returns 0 | `?ProcessMessage@Entity@@UAEJKKK@Z` (`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | 100 |
+| 0x10001090 | shared scalar deleting destructor | `??_EGAME_ENTITY@@UAEPAXI@Z` (report ``Entity::`scalar deleting destructor'``) | 100 |
+| 0x100010b0 | base `Init` — `m_0C = 0x10; return 1` | `?Init@GAME_ENTITY@@UAEHPAX@Z` (`GAME_ENTITY::Init`) | 100 |
+| 0x100010c0 | base `Execute`/`ProcessMessage` folded | `?ProcessMessage@GAME_ENTITY@@UAEJPAE@Z` (`GAME_ENTITY::ProcessMessage`) | 100 |
+| 0x100010d0 | base `SetAllValues` — 6 dwords at +0x140 | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` (`GAME_ENTITY::SetAllValues`) | 100 |
+| 0x10001120 | base `SetValue` — `m_pos[index] = value` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` (`GAME_ENTITY::SetValue`) | 100 |
+| 0x10001140 | base `Realize` — `mov eax,1; ret 8` | `?Realize@GAME_ENTITY@@UAEJKJ@Z` (`GAME_ENTITY::Realize`) | 100 |
+| 0x10001150 | `CreateEntity` — `new FIREPLACE2` (0x1A4) | `?CreateEntity@@YAPAVEntity@@XZ` (`CreateEntity`) | 100 |
+| 0x10001180 | derived scalar deleting destructor | `??_EFIREPLACE2@@UAEPAXI@Z` (report ``FIREPLACE2::`scalar deleting destructor'``) | 100 |
+| 0x100011a0 | derived `~FIREPLACE2` (91 B, out-of-line) | `??1FIREPLACE2@@UAE@XZ` (`FIREPLACE2::~FIREPLACE2`) | 100 |
+| 0x10001200 | derived `Init(api)` (232 B) | `?Init@FIREPLACE2@@UAEHPAX@Z` (`FIREPLACE2::Init`) | 100 |
+| 0x100012f0 | derived `Realize(delta, long)` - animation + rotated triangles (793 B) | `?Realize@FIREPLACE2@@UAEJKJ@Z` (`FIREPLACE2::Realize`) | 100 |
+| 0x10001610 | derived `ProcessMessage` (620 B) | `?ProcessMessage@FIREPLACE2@@UAEJPAE@Z` (`FIREPLACE2::ProcessMessage`) | 100 |
+| 0x10001880 | derived `Execute(delta)` (253 B) | `?Execute@FIREPLACE2@@UAEJK@Z` (`FIREPLACE2::Execute`) | 100 |
+
+Vtables: **0x10006098** `GAME_ENTITY` (11 slots), **0x100060c4** `Entity`
+(9 slots), **0x100060e8** `FIREPLACE2` (11 slots), all 100.
 
 The second translation unit (`FIREPLACE2_TU2.cpp`) is an empty object, the same
 pattern as `FIRE`, `FIRE1` and `Fakels_Group`; it reproduces the two
@@ -145,7 +148,7 @@ position at `+0x0C`, colour at `+0x24`, and the two floats at `+0x30`/`+0x34`.
   `pz = m_pos.z - 0.15`; renderer `v29` state `+0 = 0`, `+8 = 0`, `+0xC = 0.33f`,
   colour `(1.0, 1.0, 1.0)` at `+0x10..+0x18`, committed via `v30`; one `v38`
   handle is stored in `m_168`; if non-negative, `pz2 = pz + 0.7`, the `v40`
-  node is stored in `m_194` with kind 2, position `(px, py, pz2)`,
+  node is stored in `m_node` with kind 2, position `(px, py, pz2)`,
   colour `(1.0, 0.46, 0.2)`, `m_30 = 0.0f`, `m_34 = 3.0f`. Every non-error path
   sets `m_180 = 1` and returns 1.
 - `Execute`: returns -1 until `m_180`; first call (`m_181 == 0`) sets `m_181 = 1`
@@ -153,7 +156,7 @@ position at `+0x0C`, colour at `+0x24`, and the two floats at `+0x30`/`+0x34`.
   and if `m_174 > 0` with `frames = m_174`: `float ratio =
   (float)((double)delta / (double)frames)`, `dx = ratio * m_178`,
   `dz = ratio * m_17C`, subtracts them from `m_178`/`m_17C`, adds them to
-  `m_18C`/`m_190`; when `m_194->m_30 < 0.75f`
+  `m_18C`/`m_190`; when `m_node->m_30 < 0.75f`
   moves it toward 0.75 by `(0.75f - m_30) * (double)delta / (double)frames`;
   then `m_174 = frames - delta`. Returns 1.
 

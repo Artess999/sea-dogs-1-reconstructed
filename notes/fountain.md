@@ -45,31 +45,40 @@ module bodies are:
 | 0x100016a0 | computed `$CRT_CPP_Initializer(1)` (22 B) - call ctor, register atexit thunk | `$E4` (name-matched, no SYMBOL) | 100 |
 | 0x100016c0 | computed `$CRT_CPP_Initializer(2)` (10 B) - `mov ecx,g_mesh; jmp dtor` | `$E2` (name-matched, no SYMBOL) | 100 |
 | 0x100016d0 | `CreateEntity` (102 B) - `new FOUNTAIN`, allocate 64*0x2C particle pool | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
-| 0x10001740 | folded `ret 0C`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001750 | folded `ret 4`, returns 0 group | `?LoadState@Entity@@UAEKK@Z` (ICF survivor here) | 100 |
-| 0x10001760 | folded `ret 8`, returns 0 pair | `?CreateState@Entity@@UAEKKK@Z` | 100 |
-| 0x10001770 | `FOUNTAIN` scalar deleting destructor (57 B) - delete particle array | `??_EFOUNTAIN@@UAEPAXI@Z` (PDB survivor; `??_G` also at same address) | 100 |
-| 0x100017b0 | Entity base `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x100017c0 | Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x100017e0 | `FOUNTAIN::Init` (272 B) - contexts 2/3, sea & coordinator, identity matrix, textures | `?Init@FOUNTAIN@@UAEKPAX@Z` | 100 |
-| 0x100018f0 | `FOUNTAIN::ProcessMessage` (91 B) - type 0x0E sends `"fountain"` event and spawns | `?ProcessMessage@FOUNTAIN@@UAEKPAE@Z` | 100 |
-| 0x10001950 | `FOUNTAIN::Spawn` (201 B) - find/reuse or grow pool by 16, setup particle | `?Spawn@FOUNTAIN@@QAEXMM@Z` | 100 |
-| 0x10001a20 | `FOUNTAIN::Realize` (5 B) - returns 0 | `?Realize@FOUNTAIN@@UAEKK@Z` | 100 |
-| 0x10001a30 | `FOUNTAIN::f4` (387 B) - render states, view, update/render/submit active particles | `?f4@FOUNTAIN@@UAEKKK@Z` | 100 |
+| 0x10001740 | folded 3-arg `ProcessMessage`, returns 0 | `?ProcessMessage@Entity@@UAEJKKK@Z` (`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | 100 |
+| 0x10001750 | folded `ret 4`, returns 0 group | `?f2@Entity@@UAEKK@Z` (`Entity::ProcessMessage(unsigned long)`) | 100 |
+| 0x10001760 | folded `ret 8`, returns 0 pair | `?CreateState@Entity@@UAEKKK@Z` (`Entity::Realize`) | 100 |
+| 0x10001770 | `FOUNTAIN` scalar deleting destructor (57 B) - delete particle array | `??_EFOUNTAIN@@UAEPAXI@Z` (report ``FOUNTAIN::`scalar deleting destructor'``; `??_G` also at same address) | 100 |
+| 0x100017b0 | Entity base `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEHPAX@Z` (`Entity::Init`) | 100 |
+| 0x100017c0 | Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` (report ``Entity::`scalar deleting destructor'``) | 100 |
+| 0x100017e0 | `FOUNTAIN::Init` (272 B) - contexts 2/3, sea & coordinator, identity matrix, textures | `?Init@FOUNTAIN@@UAEHPAX@Z` (`FOUNTAIN::Init`) | 100 |
+| 0x100018f0 | `FOUNTAIN::ProcessMessage` (91 B) - type 0x0E sends `"fountain"` event and spawns | `?ProcessMessage@FOUNTAIN@@UAEJPAE@Z` (`FOUNTAIN::ProcessMessage`) | 100 |
+| 0x10001950 | `FOUNTAIN::Spawn` (201 B) - find/reuse or grow pool by 16, setup particle | `?Spawn@FOUNTAIN@@QAEXMM@Z` (`FOUNTAIN::Spawn`) | 100 |
+| 0x10001a20 | `FOUNTAIN::Execute` (5 B) - returns 0 | `?Execute@FOUNTAIN@@UAEJK@Z` (`FOUNTAIN::Execute`) | 100 |
+| 0x10001a30 | `FOUNTAIN::Realize` (387 B) - render states, view, update/render/submit active particles | `?Realize@FOUNTAIN@@UAEJKJ@Z` (`FOUNTAIN::Realize`) | 100 |
 
-The folded `ret 4` survivor in this link order is
-`?LoadState@Entity@@UAEKK@Z` (not `ProcessMessage`). The folded `ret 8`
-survivor is `?CreateState@Entity@@UAEKKK@Z`. The static initializer/thunk are
-compiler-generated local `$E4`/`$E2` symbols; the catalogue omits `SYMBOL` so
-reccmp matches them by PDB friendly name.
+The folded `ret 4` body at `0x10001750` is `?f2@Entity@@UAEKK@Z` (report row
+`Entity::ProcessMessage(unsigned long)`). The folded 3-arg body at
+`0x10001740` is `?ProcessMessage@Entity@@UAEJKKK@Z` (report
+`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`). The
+folded `ret 8` body at `0x10001760` is `?CreateState@Entity@@UAEKKK@Z` (report
+row `Entity::Realize`). The static initializer/thunk are compiler-generated
+local `$E4`/`$E2` symbols; the catalogue omits `SYMBOL` so reccmp matches them
+by PDB friendly name.
 
 Vtables (both 9 slots, 100%):
 
-- **FOUNTAIN** at `0x100070f8`: destructor, `FOUNTAIN::Init`,
-  `Entity::ProcessMessage` stub, `FOUNTAIN::Realize`, `FOUNTAIN::f4`,
-  `Entity::f5`, `FOUNTAIN::ProcessMessage`, folded `ret 4`, folded `ret 8`.
-- **Entity** at `0x1000711c`: destructor, `Entity::Init`, folded `ret 4` x2,
-  folded `ret 8`, `Entity::f5`, folded `ret 4` x2, folded `ret 8`.
+- **FOUNTAIN** at `0x100070f8`: `FOUNTAIN` destructor, `FOUNTAIN::Init`,
+  folded `Entity::ProcessMessage(unsigned long)` (`?f2@Entity`, 0x10001750),
+  `FOUNTAIN::Execute`, `FOUNTAIN::Realize`, folded 3-arg
+  `Entity::ProcessMessage` (0x10001740), `FOUNTAIN::ProcessMessage`, folded
+  `Entity::ProcessMessage(unsigned long)` (0x10001750), folded `Entity::Realize`
+  (`?CreateState@Entity`, 0x10001760).
+- **Entity** at `0x1000711c`: `Entity` destructor, `Entity::Init`, folded
+  `Entity::ProcessMessage(unsigned long)` (0x10001750) x2, folded
+  `Entity::Realize` (0x10001760), folded 3-arg `Entity::ProcessMessage`
+  (0x10001740), folded `Entity::ProcessMessage(unsigned long)` (0x10001750) x2,
+  folded `Entity::Realize` (0x10001760).
 
 ## Object layouts
 
@@ -86,7 +95,7 @@ Vtables (both 9 slots, 100%):
 +0x094  SEA *m_sea         (v40(v42("sea",0)))
 +0x098  FOUNTAIN_PARTICLE *m_particles (new pool, 64 * 44 bytes)
 +0x09C  int m_count (ctor 64)
-+0x0A0  float m_matrix[16] (identity 4x4)
++0x0A0  float m_matrix[FOUNTAIN_MATRIX_ELEMENT_COUNT] (identity 4x4)
 ```
 
 `FOUNTAIN_PARTICLE` (44 bytes): `+00 active` (byte, padded), `+04 x`, `+08 z`,
@@ -184,7 +193,8 @@ handles; `FOUNTAIN_TRI::texture` is also `long`). `g_tex1[3]` at
   16..24 add `p->x`, set `y = sea->WaveHeight(p->x,p->z) + 0.008f`, add
   `p->z`, uoff/voff, colour; fills 8 triangle texture slots from `g_tex1` and
   8 from `g_tex2` using `type`/`sheet`.
-- **f4**: renders states `16/1, 2D/4, 07/1, 0E/0, 0F/0, 1B/1, 13/2, 14/2`,
+- **Execute**: returns 0.
+- **Realize**: renders states `16/1, 2D/4, 07/1, 0E/0, 0F/0, 1B/1, 13/2, 14/2`,
   passes the identity matrix via `v35`, resolves the view via
   `v75(v73(viewIndex))`, computes `dt = (float)(unsigned)delta * 0.001f`, loops
   particles updating active ones, rendering and submitting each, then restores
@@ -261,19 +271,19 @@ module bodies and both vtables carry markers on their real starts.
 
 ## Style-rule audit (FOUNTAIN)
 
-- Tree state: branch `main`, HEAD `c5999e20`; unstaged batch S-3 edits (SM-06).
-- Scanner: `python tools\recon\style_rules_scan.py --module FOUNTAIN --include-exempt --json %TEMP%\opencode\style-audit-after-s3.json`
-- Summary: before candidate=3 (r6 2, r7 1) -> after candidate=2 (r6 2); fixed 1, retained documented exception 2. Final global scan candidate 432; FOUNTAIN candidate 2.
+- Tree state: HEAD `901cec5f`, plus the B20 notes/style fix batch (FOUNTAIN rule-8 constants).
+- Scanner: `python tools\recon\style_rules_scan.py --module FOUNTAIN --include-exempt`
+- Summary: candidate=2 (r6 2), likely_exempt=13, approved_exception=0; fixed the undocumented `m_matrix[16]` layout-array item, retained documented exception 2.
 
 | Rule | Candidate | Triaged | Verdict/action | Evidence |
 |---|---:|---|---|---|
 | 1-5 | 0 | 0 | - | - |
-| 6 names | 2 | 2 | exception 2 | `FOUNTAIN.h:58-59` `FOUNTAIN_VERTEX::u/v` conventional D3D texture coordinates in fixed vertex layout |
+| 6 names | 2 | 2 | exception 2 | `FOUNTAIN.h:67-68` `FOUNTAIN_VERTEX::u/v` conventional D3D texture coordinates in fixed vertex layout |
 | 7 byte-walking | 1 | 1 | fixed 1 | `FOUNTAIN.h:19` `FOUNTAIN_TEMPLATE_SEGMENT_VERTEX_COUNT 4`; `b_mesh.cpp:24` uses it for the constructor template ring step |
-| 8 | 0 | 0 | - | - |
+| 8 | 0 | 0 | fixed layout constants | `FOUNTAIN_MATRIX_ELEMENT_COUNT` 16 for `m_matrix`; `FOUNTAIN_SPLASH_VERTEX_COUNT` 16, `FOUNTAIN_FAN_VERTEX_COUNT` 8, `FOUNTAIN_FAN_TRIANGLE_COUNT` 8, `FOUNTAIN_FAN_VERTEX_WITH_CENTER_COUNT` 9, `FOUNTAIN_CENTER_VERTEX_INDEX` 24, `FOUNTAIN_ATLAS_FRAME_COUNT` 16, `FOUNTAIN_ATLAS_FRAME_STEP` 0.0625f and `FOUNTAIN_ATLAS_GRID_SIZE` 4 used by `b_mesh.cpp` |
 
 - Retained exceptions (documented in 8.56):
-  - `FOUNTAIN.h:58-59` `FOUNTAIN_VERTEX::u/v` texture coordinates.
+  - `FOUNTAIN.h:67-68` `FOUNTAIN_VERTEX::u/v` texture coordinates.
 - Original-engine bug references: none new; GOG patches: none.
 - Cross-module checks: `FOUNTAIN.h` changed, included only by FOUNTAIN sources; only FOUNTAIN rebuilt.
 - Mandatory checks after edits:

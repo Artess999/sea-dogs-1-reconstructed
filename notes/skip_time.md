@@ -101,13 +101,21 @@ module body and only `_srand` in the non-module review list.
   `E+0x35540..35618`, width3/height3 `E+0x35684/88`, navigator id/event
   `E+0x3568C/90`, target id/ship `E+0x35694/98`, timerInt `E+0x3569C`,
   selection arg/selection `E+0x356A4/A0`).
-- `SKIP_SHIP_DATA` and `SKIP_SHIP_LINK` remain local partial views in
-  `sd1_source/SKIP_TIME/SKIP_TIME.h`; `SKIP_ENTITY` derives the shared
-  `GAME_ENTITY` prefix (using `m_owner`/`m_pos`/`m_dir.y`) and adds
-  `pad_158`/`m_forwardSpeed`, `SKIP_GAME_OBJ` uses the shared
+- `SKIP_SHIP_LINK` remains a local link record in
+  `sd1_source/SKIP_TIME/SKIP_TIME.h`; the former local `SKIP_ENTITY` partial
+  view was removed in the 2027-01-01 decision-artifact pass. `d_main.cpp` now
+  uses the canonical `SHIP *` from `COMMON_H/ship_entity.h` (inherited
+  `GAME_ENTITY::m_owner`/`m_pos`/`m_dir.y`), reading the `+0x19C` word as
+  `m_state.m_speed.z` (reference `SHIP/asm/10009400.asm:1233`,
+  `SKIP_TIME/asm/10003ED0.asm:41`). `SKIP_GAME_OBJ` uses the shared
   `GAME_ENTITY_DESC`, game info uses shared `ENGINE_CONFIG`, `spriteRect` is
   `RECT`, camera nodes use shared `ENGINE_CAMERA_RECORD`, and
   `TEXTURED_SPRITE_FACE` is shared from `face.h`; no raw pointer arithmetic.
+  `SKIP_TIME_WORLD_DATA` keeps the opaque layout gaps
+  `unk_340A8[0x14]`/`unk_34340[0x1130]`/`unk_35558[0x10]`/`unk_35578[0x10C]`
+  as documented layout exceptions (`docs/style-rules-audit.md` §8.61) because
+  the reference only witnesses the offsets before/after them (`E+0x342F0`,
+  `E+0x35540..35618`, `E+0x35684..356A4`).
   `CalcAngle` is a single inline helper in `d_main.cpp` with the reference
   normalization order and `g_zeroF` comparison.
 - Module data: 174 `.data` globals at `0x1000b030..0x1000b883` (shared ship

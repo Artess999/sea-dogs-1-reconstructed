@@ -6,7 +6,8 @@ module bodies implemented and matched, `datacmp` 2 variables / 0 issues
 `LIB-DIFF` (module objects match), PE audit clean in the module range. Nineteen
 rows are exact; the single open row is a compiler scheduling/register tie-break
 (`DEMOLOGIC::Init` 96.00). `DEMOLOGIC::Load` is now 100.00%, including its frame
-layout, register roles and branch layout.
+layout, register roles and branch layout. Current rows use the canonical
+`GAME_DATE`/`PLAYER` classes (formerly `DEMOLOGIC_INNER`/`DEMOLOGIC_SHIP`).
 
 ## Numbers
 
@@ -33,45 +34,48 @@ is `??3` (operator delete). IDA classifies most of the module prefix as
 `library` because it names the Entity folded stubs and scalar deleting
 destructors after CRT symbols (`??_Gfacet@locale@std@@UAEPAXI@Z`,
 `_DllMain@12`), and leaves the large bodies `sub_10001400` etc. unnamed. The
-catalogue therefore marks all **20** real module bodies as `FUNCTION`.
+catalogue therefore marks all **20** real module bodies as `FUNCTION` and has
+**20 FUNCTION**, **12 LIBRARY**, **2 GLOBAL**, **41 STRING**, **4 VTABLE**
+markers (`annotations_lint --strict` clean).
 
 | ref addr | size | body | catalogue symbol | row |
 |---|---:|---|---|---:|
-| 0x10001000 | 5 | folded ret-8 return-0 body (`Entity::f4`/`CreateState`) | `?CreateState@Entity@@UAEKKK@Z` | 100 |
-| 0x10001010 | 5 | folded ret-4 return-0 body (Entity base slots) | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001020 | 5 | folded ret-0C return-0 body (`Entity::f5`) | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001000 | 5 | folded ret-8 return-0 body (`Entity::Realize`/`CreateState`) | `?CreateState@Entity@@UAEKKK@Z` | 100 |
+| 0x10001010 | 5 | folded ret-4 return-0 body (Entity base slots) | `?LoadState@Entity@@UAEKK@Z` | 100 |
+| 0x10001020 | 5 | folded ret-0C return-0 body (`Entity::ProcessMessage(dword,dword,dword)`) | `?ProcessMessage@Entity@@UAEJKKK@Z` | 100 |
 | 0x10001030 | 32 | Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x10001050 | 27 | `CreateEntity` - `new 0x278`, DEMOLOGIC vtable only | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001070 | 8 | `mov eax,1; ret 4` (Entity `Init` / DEMOLOGIC `Execute`, ICF-folded) | `?Execute@DEMOLOGIC@@UAEKK@Z` | 100 |
+| 0x10001070 | 8 | `mov eax,1; ret 4` (Entity `Init` / DEMOLOGIC `f2`, ICF-folded) | `?f2@DEMOLOGIC@@UAEKK@Z` | 100 |
 | 0x10001080 | 30 | DEMOLOGIC scalar deleting destructor | `??_GDEMOLOGIC@@UAEPAXI@Z` | 100 |
 | 0x100010a0 | 8 | module `DllMain` (`return TRUE; ret 0Ch`) | `_DllMain@12` | 100 |
 | 0x100010b0 | 392 | `DEMOLOGIC::Init` - services, view descriptor, camera handle, cleared slot tables | `?Init@DEMOLOGIC@@UAEKPAX@Z` | 96.00 |
 | 0x10001240 | 222 | `DEMOLOGIC::~DEMOLOGIC` - cleanup, release coordinator/touch/sea/sky/sun | `??1DEMOLOGIC@@UAE@XZ` | 100 |
-| 0x10001320 | 114+8 | `DEMOLOGIC::f5` - condition `(0x100, 0x1B)` then `v60(-1)` event `"ss"` (tail return block at `0x10001392`) | `?f5@DEMOLOGIC@@UAEKKKK@Z` | 100 |
-| 0x100013a0 | 90 | `DEMOLOGIC::ProcessMessage` - type `0x0E` copies `reserved` bytes from `argument` into a 0x40 buffer and calls `Load` | `?ProcessMessage@DEMOLOGIC@@UAEKPAUMESSAGE@@@Z` | 100 |
+| 0x10001320 | 114+8 | `DEMOLOGIC::ProcessMessage(dword,dword,dword)` - condition `(0x100, 0x1B)` then `v60(-1)` event `"ss"` (tail return block at `0x10001392`) | `?ProcessMessage@DEMOLOGIC@@UAEJKKK@Z` | 100 |
+| 0x100013a0 | 90 | `DEMOLOGIC::ProcessMessage(LPBYTE)` - type `0x0E` copies `reserved` bytes from `argument` into a 0x40 buffer and calls `Load` | `?ProcessMessage@DEMOLOGIC@@UAEJPAE@Z` | 100 |
 | 0x10001400 | 2201 | `DEMOLOGIC::Load` - `.dem` file parser/loader | `?Load@DEMOLOGIC@@QAEKPBD@Z` | 100 |
 | 0x10001ca0 | 336 | `DEMOLOGIC::Cleanup` - release ships/islands/models/title, free array | `?Cleanup@DEMOLOGIC@@QAEXXZ` | 100 |
-| 0x10001df0 | 8 | `DEMOLOGIC::f4` - `mov eax,1; ret 8` | `?Realize@DEMOLOGIC@@UAEJKJ@Z` | 100 |
-| 0x10001e00 | 251 | `DEMOLOGIC::Execute` - accumulator/timer, touch flags, event `"ss"` | `?Execute@DEMOLOGIC@@UAEKK@Z` | 100 |
-| 0x10001f00 | 131 | `DEMOLOGIC_INNER::DEMOLOGIC_INNER` - memset three 6-dword arrays, set fields | `??0DEMOLOGIC_INNER@@QAE@XZ` | 100 |
-| 0x10001f90 | 32 | `DEMOLOGIC_INNER` scalar deleting destructor (1-slot vtable) | `??_EDEMOLOGIC_INNER@@UAEPAXI@Z` | 100 |
-| 0x10001fb0 | 192 | `DEMOLOGIC_SHIP::DEMOLOGIC_SHIP` - construct inner at `+0xB0`, zero fields | `??0DEMOLOGIC_SHIP@@QAE@XZ` | 100 |
-| 0x10002070 | 42 | `DEMOLOGIC_SHIP` scalar deleting destructor (`+0xB0` inner, Entity vptr) | `??_GDEMOLOGIC_SHIP@@UAEPAXI@Z` | 100 |
+| 0x10001df0 | 8 | `DEMOLOGIC::Realize` - `mov eax,1; ret 8` | `?Realize@DEMOLOGIC@@UAEJKJ@Z` | 100 |
+| 0x10001e00 | 251 | `DEMOLOGIC::Execute` - accumulator/timer, touch flags, event `"ss"` | `?Execute@DEMOLOGIC@@UAEJK@Z` | 100 |
+| 0x10001f00 | 131 | `GAME_DATE::GAME_DATE` - memset three 6-dword arrays, set fields | `??0GAME_DATE@@QAE@XZ` | 100 |
+| 0x10001f90 | 32 | `GAME_DATE` scalar deleting destructor (1-slot vtable) | `??_GGAME_DATE@@UAEPAXI@Z` | 100 |
+| 0x10001fb0 | 192 | `PLAYER::PLAYER` - construct `GAME_DATE` at `+0xB0`, zero fields | `??0PLAYER@@QAE@XZ` | 100 |
+| 0x10002070 | 42 | `PLAYER` scalar deleting destructor | `??_EPLAYER@@UAEPAXI@Z` | 100 |
 
 Three translation units (`0x0b/8447` x3): `DEMOLOGIC.cpp` (Entity stubs,
-export, DllMain and DEMOLOGIC), `SHIP.cpp` (DEMOLOGIC_INNER + DEMOLOGIC_SHIP)
+export, DllMain and DEMOLOGIC), `SHIP.cpp` (GAME_DATE + PLAYER)
 and `DEMOLOGIC_TU3.cpp` (empty, keeps the module-object count at three).
 The reference's two adjacent vtable pairs are merged by IDA into 18-entry /
 10-entry super-tables; the real tables are:
 - `0x100090c0` **Entity**, 9 slots.
 - `0x100090e4` **DEMOLOGIC**, 9 slots.
-- `0x10009110` **DEMOLOGIC_INNER**, 1 slot (scalar deleting destructor).
-- `0x10009114` **DEMOLOGIC_SHIP**, 9 slots.
+- `0x10009110` **GAME_DATE**, 1 slot (scalar deleting destructor).
+- `0x10009114` **PLAYER**, 9 slots.
 
-`DEMOLOGIC` overrides Init, Execute (returns 1), Realize, f4 (returns 1), f5
-and ProcessMessage; slots 7/8 are the folded Entity return-0 bodies.
-`DEMOLOGIC_SHIP` only supplies its scalar deleting destructor and inherits
-Entity defaults.
+`DEMOLOGIC` overrides Init, f2 (returns 1), Execute, Realize,
+ProcessMessage(dword,dword,dword) and ProcessMessage(LPBYTE); slots 7/8 are
+the folded Entity LoadState/CreateState return-0 bodies. `PLAYER` only supplies
+its scalar deleting destructor and inherits Entity defaults; `GAME_DATE` has a
+1-slot vtable with its scalar deleting destructor.
 
 ## Object layouts
 
@@ -79,24 +83,24 @@ Entity defaults.
 
 ```
 +0x000 vptr
-+0x004 dword m_04             passed to v62 in Init
-+0x00C dword m_0C             set to 1 by Init
++0x004 dword m_id             passed to v62/SetWatcher in Init
++0x00C dword m_flags          set to 1 by Init
 +0x084 VAPI *m_api
 +0x088 SERVICE *m_renderService    v59(v50(2)); v15(0.05f)
 +0x08C dword m_camera         v35("camera_follow", 0x200, 0)
-+0x090 dword m_90             zeroed in Init/Cleanup
-+0x094 void *m_94             operator delete'd in Cleanup if set
-+0x098 dword m_98             result of v68(view)
++0x090 dword unk_90           zeroed in Init/Cleanup
++0x094 void *unk_94           operator delete'd in Cleanup if set
++0x098 dword m_viewHandle     result of v68(view)
 +0x09C long m_shipCount       signed
-+0x0A0 DEMOLOGIC_SHIP *m_ships[32]
++0x0A0 PLAYER *m_ships[32]
 +0x120 long m_shipIds[32]     initialised -1
 +0x1A0 long m_islandCount
 +0x1A4 long m_islandIds[16]   initialised -1
 +0x1E4 long m_modelCount
 +0x1E8 long m_modelIds[32]    initialised -1
-+0x268 long m_268             set by Load, consumed by Realize
-+0x26C long m_26C             delta accumulator (signed)
-+0x270 long m_270             timer (Init default 0x4E20, Load reads it)
++0x268 long m_touchPending    set by Load, consumed by Execute
++0x26C long m_elapsed         delta accumulator (signed)
++0x270 long m_duration        timer (Init default 0x4E20, Load reads it)
 +0x274 long m_titleId         "title" handle, init -1
 ```
 
@@ -112,7 +116,7 @@ A `.dem` record is 0x70 bytes: `dword type` at `+0x00`, `char name[0x40]` at
 `+0x04`, six floats at `+0x44..+0x5B`, 12 unused bytes at `+0x5C`, a `flag`
 byte at `+0x68`, 7 bytes tail padding.
 
-`DEMOLOGIC_INNER` (0x78 bytes, placed at `DEMOLOGIC_SHIP+0xB0`):
+`GAME_DATE` (0x78 bytes, placed at `PLAYER+0xB0`):
 
 ```
 +0x00 vptr (1-slot vtable)
@@ -126,20 +130,20 @@ byte at `+0x68`, 7 bytes tail padding.
 +0x5C..0x77 uninitialised tail
 ```
 
-`DEMOLOGIC_SHIP` (0xA60 bytes, attached to a ship entity at `+0x50`):
+`PLAYER` (0xA60 bytes, attached to a ship entity at `+0x50`):
 
 ```
-+0x000 vptr (DEMOLOGIC_SHIP)
++0x000 vptr (PLAYER)
 +0x084 dword 3000
 +0x088 dword 0
 +0x08C zeroed 0x20 bytes
-+0x0B0 DEMOLOGIC_INNER (0x78)
++0x0B0 GAME_DATE (0x78)
 +0x128 dword 0
 +0x12C zeroed 0x20 bytes
 +0x178..0x4AF zeroed 0x338 bytes (Load writes the ship id at +0x1BC)
 +0x4B0..0x4D3 zeroed 0x24 bytes
 +0x4D4..0x7C3 zeroed 0x2F0 bytes
-+0x4F8 char ship name (strcpy from record)
++0x4F8 char ship m_ship.m_model (strcpy from record)
 +0x518 dword 100
 +0x51C dword 100
 +0x520 float 1.0f
@@ -163,9 +167,9 @@ byte at `+0x68`, 7 bytes tail padding.
 | VAPI 0x0B8 | event | cdecl variadic event `(api, cmd, target, id, fmt, ...)`; also called on the object from `v60(-1)` |
 | VAPI 0x0C8 | v50 | context kind 2 |
 | VAPI 0x0EC | v59 | context object -> `SERVICE *` |
-| VAPI 0x0F0 | v60 | `v60(-1)` event interface object (used in f5 and Realize) |
-| VAPI 0x0F8 | v62 | `v62(1, m_04, 0)` Init / `v62(0, m_camera, 0)` Load |
-| VAPI 0x110 | v68 | submit view descriptor; returns `m_98` |
+| VAPI 0x0F0 | v60 | `v60(-1)` event interface object (used in ProcessMessage(dword,dword,dword) and Execute) |
+| VAPI 0x0F8 | v62 | `v62(1, m_id, 0)` Init / `v62(0, m_camera, 0)` Load |
+| VAPI 0x110 | v68 | submit view descriptor; returns `m_viewHandle` |
 | VAPI 0x14C | v83 | `v83(handle)` cleanup call (vapi.h declaration updated to take one dword) |
 | SERVICE 0x03C | v15 | `v15(0.05f)` in Init |
 | SERVICE 0x04C | v19 | model `(handle, float *b, float *a)` returning double, stored to `+0x134` |
@@ -187,11 +191,11 @@ matches; `__pRawDllMain` is annotated at reference `0x1000c3f4` and matches.
   TOUCH's CRT default object; it sits between the scalar deleting destructor
   and Init in `.text`.
 - **DEMOLOGIC::Init** (`0x100010b0`): stores api, resolves `v59(v50(2))` and
-  calls `v15(0.05f)`; `v62(1, m_04, 0)`; `m_0C=1`; clears 32 `m_ships` to 0 and
+  calls `v15(0.05f)`; `v62(1, m_id, 0)`; `m_flags=1`; clears 32 `m_ships` to 0 and
   32 `m_shipIds` to -1, 16 `m_islandIds` to -1, 32 `m_modelIds` to -1; resets
-  counts/timer (`m_270=0x4E20`); creates `camera_follow` with flags 0x200;
-  zeroes `m_90/m_94`; gets screen size via `v29(size)`, sets `size[3..5]=0`;
-  fills the view descriptor and stores `m_98=v68(&view)`; returns 1.
+  counts/timer (`m_duration=0x4E20`); creates `camera_follow` with flags 0x200;
+  zeroes `unk_90/unk_94`; gets screen size via `v29(size)`, sets `size[3..5]=0`;
+  fills the view descriptor and stores `m_viewHandle=v68(&view)`; returns 1.
 - **Destructor** (`0x10001240`): writes DEMOLOGIC vptr, calls Cleanup, then for
   each of `"coordinator"`, `"touch"`, `"sea"`, `"sky"`, `"sun"` looks up via
   `v42(name,0)` and if handle >=0 releases via `v37`; restores Entity vptr.
@@ -201,25 +205,25 @@ matches; `__pRawDllMain` is annotated at reference `0x1000c3f4` and matches.
   `m_shipCount`. For each island: `v83(id)`, `v37(id)`, id=-1; clears count.
   For each model: `v37(id)`, id=-1; clears count. Releases `m_titleId` if >=0
   and sets -1. `operator delete(m_94)` if set, then `m_90=0`.
-- **Execute** (`0x10001070`): returns 1; ICF-folded with Entity::Init (same
-  6-byte body in the reference; our inline `Execute` gives the PDB survivor
-  `?Execute@DEMOLOGIC@@UAEKK@Z` used by both tables).
-- **f4** (`0x10001df0`): returns 1 (`mov eax,1; ret 8`).
-- **f5** (`0x10001320`): returns 1 always; when args are `(0x100, 0x1B)`,
+- **f2** (`0x10001070`): returns 1; ICF-folded with Entity::Init (same
+  6-byte body in the reference; our inline `f2` gives the PDB survivor
+  `?f2@DEMOLOGIC@@UAEKK@Z` used by both tables).
+- **Realize** (`0x10001df0`): returns 1 (`mov eax,1; ret 8`).
+- **ProcessMessage(dword,dword,dword)** (`0x10001320`): returns 1 always; when args are `(0x100, 0x1B)`,
   gets `ev = v60(-1)` and if non-null sends event `(ev, 0xBB9, 5, 0, "ss",
   strlen("menu")+1, "menu", strlen(" ")+1, " ")`. The early return block at
   `0x10001392` is the shared tail of this body (IDA listed it as a separate
   8-byte body `_DllMain@12_0`).
-- **ProcessMessage** (`0x100013a0`): copies `MESSAGE_HEAD`; if `type==0x0E`
+- **ProcessMessage(LPBYTE)** (`0x100013a0`): copies `MESSAGE_HEAD`; if `type==0x0E`
   copies `message->reserved` bytes from `message->argument` into a 0x40-byte
   local buffer and calls `Load(buffer)`; returns 1.
-- **Realize** (`0x10001e00`): `m_26C += delta`; if `m_268` is set, clears it,
-  resolves `"touch"` and sets entity `+0x18=1`, then does the same for every
-  ship id in `m_shipIds[0..m_shipCount)`; if `m_26C > m_270`, gets
-  `ev=v60(-1)` and sends the same `(0xBB9, 5, 0, "ss", ...)` event as f5;
-  returns 1.
+- **Execute** (`0x10001e00`): `m_elapsed += delta`; if `m_touchPending` is set,
+  clears it, resolves `"touch"` and sets entity `+0x18=1`, then does the same
+  for every ship id in `m_shipIds[0..m_shipCount)`; if `m_elapsed > m_duration`,
+  gets `ev=v60(-1)` and sends the same `(0xBB9, 5, 0, "ss", ...)` event as
+  ProcessMessage(dword,dword,dword); returns 1.
 - **Load** (`0x10001400`):
-  - clears `m_26C`, calls `v62(0, m_camera, 0)`;
+  - clears `m_elapsed`, calls `v62(0, m_camera, 0)`;
   - builds `"Resource\\Desc\\" + name`, checks extension with `strrchr` /
     `_strcmpi(".dem")` (returns 0 if a different extension), appends `".dem"`
     when there is no dot;
@@ -233,15 +237,15 @@ matches; `__pRawDllMain` is annotated at reference `0x1000c3f4` and matches.
   - sets touch entity `+0x18=0`; reads 4-byte marker; if 4 reads float and
     sends `(m_api, 0x0E, sunId, 0, "ffl", (double)value, 0, 0, -1)` to the
     sun handle, else `seekg(marker, cur)`;
-  - resolves sun and calls its vtable slot 4 (`f4(1,0)`); resolves coordinator
-    and calls its slot 3 (`Realize(1)`);
-  - reads marker2; if 4 reads timer into `m_270`, else seekg; reads and
+  - resolves sun and calls `sunEntity->Realize(1, 0)`; resolves coordinator
+    and calls `coordinatorEntity->Execute(1)`;
+  - reads marker2; if 4 reads timer into `m_duration`, else seekg; reads and
     discards 4 bytes (`unused`); reads count;
   - for each record while `loop < count` and `peek() != -1`: reads 0x70 bytes:
     - type 1 (ship): `v35("Ship",4,0)`; if id>=0 stores in `m_shipIds[m_shipCount]`,
       resolves entity via v40, copies 6 floats to entity `+0x140..+0x154`, sets
-      entity `+0x18=0`; `new DEMOLOGIC_SHIP`; stores ship id at logic `+0x1BC`,
-      logic pointer in `m_ships[m_shipCount]`; strcpy name to logic `+0x4F8`;
+      entity `+0x18=0`; `new PLAYER`; stores ship id in `m_profile.m_nodeHandle`,
+      logic pointer in `m_ships[m_shipCount]`; strcpy name to `m_ship.m_model`;
       sets `+0x518=100`, `+0x51C=100`, `+0x520=1.0f`; attaches logic at ship
       entity `+0x50`; `double value = (flag & 1) ? 0.1f : 0.0f`; sends
       `(m_api, 0x0E, shipId, 0, "f", value)`; increments `m_shipCount`.
@@ -258,13 +262,14 @@ matches; `__pRawDllMain` is annotated at reference `0x1000c3f4` and matches.
   - closes stream; resolves `"touch"` via v42/v40; repeats 40 times: for each
     ship id resolve entity, call slot 3 `Execute(50)`, copy the raw
     `SHIP_STATE::m_pos.y` bits (`+0x180`) to `GAME_ENTITY::m_bits[1]` (`+0x144`);
-  - creates `"title"` flags 0x200 into `m_titleId`; sets `m_268=1`; returns 1.
-- **DEMOLOGIC_INNER ctor** (`0x10001f00`): three `rep stosd` memsets of six
-  dwords (at +0x34, +0x04, +0x1C), then field stores as listed above; returns
-  `this`.
-- **DEMOLOGIC_SHIP ctor** (`0x10001fb0`): sets Entity vptr, constructs inner
-  at +0xB0, sets DEMOLOGIC_SHIP vptr, performs the listed `rep stosd` zeroing
-  in the reference order, sets `+0x84=3000`, `+0x1CC=1`, `+0xA3C=-1`.
+  - creates `"title"` flags 0x200 into `m_titleId`; sets `m_touchPending=1`; returns 1.
+- **GAME_DATE ctor** (`0x10001f00`): three `rep stosd` memsets of six dwords
+  (`m_time`, `m_divisors`, `m_resets`), then field stores as listed above;
+  returns `this`.
+- **PLAYER ctor** (`0x10001fb0`): sets Entity vptr, constructs `GAME_DATE` at
+  +0xB0, sets PLAYER vptr, performs the listed `rep stosd` zeroing in the
+  reference order, sets `m_nextRank=3000`, `m_profile.m_rankNum=1`,
+  `m_slotBlock.m_slot=-1`.
 
 ## Flags, toolchain and string pooling
 
@@ -316,16 +321,16 @@ product 12 build 7291 x1, product 19 `0x131f62` 5/3, product 14 `0xe1c83`
    at `0x1000a040` with `"camera_follow"`; our module literals are present but
    ordered by our source definition order starting with the destructor's
    `"coordinator"`.
-3. **Folded names and vtables.** `Entity::Init` and `DEMOLOGIC::Execute` are
+3. **Folded names and vtables.** `Entity::Init` and `DEMOLOGIC::f2` are
    ICF-folded at `0x10001070`; the survivor public is
-   `?Execute@DEMOLOGIC@@UAEKK@Z` (defining `Execute` inline in the class makes
+   `?f2@DEMOLOGIC@@UAEKK@Z` (defining `f2` inline in the class makes
    VC6 select that COMDAT symbol). Scalar deleting destructor aliases:
    reccmp's PDB reader resolves `0x10001080` as
    `??_GDEMOLOGIC@@UAEPAXI@Z` and `0x10001f90` as
-   `??_EDEMOLOGIC_INNER@@UAEPAXI@Z` (the opposite aliases exist at the same
+   `??_GGAME_DATE@@UAEPAXI@Z` (the opposite aliases exist at the same
    addresses in the PDB); the catalogue uses the resolvable names. The
-   four VTABLE markers use the real table starts; IDA's merged super-tables
-   are just adjacent tables.
+   four VTABLE markers use the real table starts (`Entity`, `DEMOLOGIC`,
+   `GAME_DATE`, `PLAYER`); IDA's merged super-tables are just adjacent tables.
 4. **Custom DllMain.** The reference links a module-defined `_DllMain@12`
    that returns TRUE and has no `DisableThreadLibraryCalls` import; it is
    kept in `DEMOLOGIC.cpp`. This is the oracle-specific exception to the
@@ -359,14 +364,15 @@ their real starts. `_srand` is not a module row in this target.
   one double plus **three** trailing dwords `0, 0, -1` (`add esp,0x28`);
   camera `"ffffff"` carries six doubles (`add esp,0x44`); ship `"f"` carries
   one double (`add esp,0x1C`); island `"s"` carries `strlen(name)` (no NUL)
-  as the length; f5/Realize `"ss"` carry `strlen(literal)+1` lengths.
-- **`m_26C`/`m_270` comparisons are signed** (`long`, `jle/jge`), and the
+  as the length; ProcessMessage(dword,dword,dword)/Execute `"ss"` carry
+  `strlen(literal)+1` lengths.
+- **`m_elapsed`/`m_duration` comparisons are signed** (`long`, `jle/jge`), and the
   40-round settle loop calls ship `Execute(50)` and copies
   `SHIP_STATE::m_pos.y` bits -> `GAME_ENTITY::m_bits[1]` after each call.
-- **`Load` uses `v62(0, m_camera, 0)` and resets `m_26C=0` before path
+- **`Load` uses `v62(0, m_camera, 0)` and resets `m_elapsed=0` before path
   building**, then creates/removes `"touch"`, `"sea"`, `"sky"`, `"sun"` as
   listed; do not reorder the `touch` removal (`v42` twice then `v37`) or the
-  sun/coordinator f4/Realize calls.
+  sun/coordinator Realize/Execute calls.
 - **`Load` source forms that reproduce the reference codegen**: declare
   `float sunValue` outside the `marker` else-block (the outer `if (version==1)`
   block or function scope gives the reference 10-slot frame with the round
@@ -376,8 +382,9 @@ their real starts. `_srand` is not a module row in this target.
   allocation); use `if (marker != 4) seekg... else ...` for both markers; and
   clear `model->unk_128` with `memset(&model->unk_128, 0, sizeof(...))` rather
   than three stores.
-- **The 0x10001392 block is the shared tail of `DEMOLOGIC::f5`**, not a
-  separate function; the catalogue keeps one 0x10001320 row.
+- **The 0x10001392 block is the shared tail of
+  `DEMOLOGIC::ProcessMessage(dword,dword,dword)`**, not a separate function;
+  the catalogue keeps one 0x10001320 row.
 - **`vapi.h` v83 must take a dword**: Cleanup calls `v83(id)` through offset
   `0x14C`; the declaration was updated from `v83()` to `v83(dword)`, which
   changes no layout and is used only by this target.
@@ -387,8 +394,8 @@ their real starts. `_srand` is not a module row in this target.
 The reference's discarded closure member(s) `__ftol` (`ftol.obj`) were missing from our
 `.text`. `tools/recon/targets.json` now passes the corresponding
 `/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
-changing module code. `.text` is now `0x7bf6` accepted/analysis vs ref
-`0x7bf6`; the missing-member scan reports no reference code member absent from
+changing module code. Current `.text` is `0x7be6` accepted/analysis vs ref
+`0x7bf6` (0x10 short); the missing-member scan reports no reference code member absent from
 ours; imports are unchanged.
 The two missing `.rsrc` dialog resources (IDs 101, 103, 105, 106, 107, lang 1049) are now built from `sd1_source/DemoLogic/DemoLogic.rc`; `.rsrc` is byte-identical to the reference (2040 B) and the Rich `0x606c7` entry is restored. Rich verdict remains `LIB-DIFF` only for the `0xc1c7b` alias and import/LNK closure counts.
 
@@ -426,5 +433,5 @@ classes; `DEMOLOGIC.cpp` maps the ship/body fields to `PLAYER` subrecords.
 - Mandatory checks after edits:
   - build.ps1: accepted+analysis OK; build_debug_vc6.py --skip-build parity `.text 0x7be6` bytes on both sides.
   - reccmp --nolib: 20/20 implemented, Accuracy/Progress 99.80% (baseline `DEMOLOGIC::Init` 96.00 residue unchanged).
-  - datacmp: 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
+  - datacmp: 2 variables, 0 issues; verexp: empty; reccmp-vtable: 4/4 100%; annotations_lint --strict: clean; pytest: 177 passed; git diff --check: clean; EOL C/C++ CRLF, docs/notes LF.
 - Open questions/residues: none new.

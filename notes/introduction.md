@@ -2,11 +2,11 @@
 
 Status: **IN PROGRESS** (2026-12-26). All module bodies are implemented and
 matched (`Implemented == function_count`, **81/81**), module data is annotated
-and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
+and `datacmp` reports **32 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
 `.text` accepted == analysis (`0xbfb0`). `reccmp --nolib` reports Accuracy
-**99.88%**, Progress **99.88%**; **79 of 81** function rows are raw-exact
-(100.00%), the remaining 2 raw non-exact rows are compiler
+**99.891335%**, Progress **99.891335%**; **79 of 81** function rows are
+raw-exact (100.00%), the remaining 2 raw non-exact rows are compiler
 register/scheduling/FP tie-breaks (no missing statements, handlers or
 bodies).
 
@@ -14,10 +14,10 @@ bodies).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.88%**, Progress **99.88%**, Implemented **81/81** (79 raw-exact function rows + 5/5 vtables 100%) |
-| `datacmp --all` | 226 variables, 0 issues, all MATCH |
+| `reccmp --nolib` | Accuracy **99.891335%** (reported 99.89%), Progress **99.891335%** (reported 99.89%), Implemented **81/81** (79 raw-exact function rows + 5/5 vtables 100%) |
+| `datacmp --all` | 32 variables, 0 issues, all MATCH |
 | `verexp` | empty |
-| `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
+| `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `IDF`, `CControl`, `CEdit` |
 | `.text` | accepted == analysis `0xbfb0` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x14 in ref; our 10 TUs), RTM `VC98\LIB` CRT (`0x0a/8168`); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3, ref has 4 more module objects) |
 | audit | `blindspots`: 0 blind, documented-unannotated 2 (`0x10004ba6`, `0x100022fe`), `gap-unexplained` 0 (0 with non-padding bytes), outside-IDA 3 weak / **0 strong**; `structure_audit`: no `code`/`unclassified`/strong span in the module code range `0x10001000..0x100069f3` (only the 3-byte `0x10004b4d` padding span); code/unclassified spans are all in the CRT region `>= 0x10006ca5` |
@@ -39,12 +39,12 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
 - `a_intro.cpp` - `CreateEntity`, `INTRODUCTION` scalar deleting dtor,
   `Init`, `Realize`, `f4`, `LoadConfig`, `LoadRecord`, `ProcessMessage`,
   `f5`, `LoadTextResource`.
-- `b_idf.cpp` - `INTRO_IDF` ctor/dtor/scalar deleting dtor, `Open`, `Close`,
+- `b_idf.cpp` - `IDF` ctor/dtor/scalar deleting dtor, `Open`, `Close`,
   `LoadIndex`, `LoadRecord`, `FindRecord`, `FindField`.
-- `c_loader.cpp` - `INTRO_DATA` ctor/dtor and all resource loaders.
-- `d_element.cpp` - `INTRO_ELEMENT` methods.
-- `e_textbox.cpp` - `INTRO_TEXTBOX` methods (including `OnNotify`).
-- `f_path.cpp` - `FindMarker`, `INTRO_PATH` ctor/dtor, `ResolveIni`,
+- `c_loader.cpp` - `WORLD_DATA` ctor/dtor and all resource loaders.
+- `d_element.cpp` - `CControl` methods.
+- `e_textbox.cpp` - `CEdit` methods (including `OnNotify`).
+- `f_path.cpp` - `FindMarker`, `LOCALIZED_PATH` ctor/dtor, `ResolveIni`,
   `ResolveAt`, `GetString`, `NullSub1`.
 - `g_font.cpp` - wrapper/font methods and text drawing helpers.
 - `h_util.cpp` - API2D/surface globals, `ClipRects`, `BlitSurface`,
@@ -60,7 +60,7 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
   `0x1000f448`, `g_surfaceCount` `0x10030490`, `g_api2dGlobal` `0x10031b9c`,
   etc.).
 - Scalar deleting dtor `0x100010a0`: no `free(m_textBuffer)` call; implicit
-  `INTRO_DATA::~INTRO_DATA` only.
+  `WORLD_DATA::~WORLD_DATA` only.
 - `Init`: initial `m_elapsed = 1500.0f` (0x44BB8000), no `m_shade = 255`, no
   `m_navId`/`m_surfaceId` (`v42`/`v46 0x7EE` absent). Tail stores
   `m_fadeA=0`, `m_fadeB=1`, `m_colB=0`, `m_colA=1`, `m_state=1`,
@@ -95,17 +95,17 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
   - `BlitImage` `0x10006870`: if `surface >= -2 && image >= 0`, reads source
     rect with API2D `v07(image,&src)`, offsets destination rect, calls
     `ClipScreenRects(&src,rect)`, then API2D `v05(0,surface,image,rect,&src,flag)`.
-- `0x10004ba0` `INTRO_TEXTBOX::OnNotify` real body (IDA split its tail as
+- `0x10004ba0` `CEdit::OnNotify` real body (IDA split its tail as
   `sub_10004BA6`) is marked at `0x10004ba0`. The folded
-  `INTRO_ELEMENT::Update`/`OnNotify`/`NullSub1` 1-byte `ret` body is
+  `CControl::Update`/`OnNotify`/`NullSub1` 1-byte `ret` body is
   catalogued at `0x10004250` with the PDB's current source-level name
-  `INTRO_ELEMENT::OnNotify` (matching `reccmp-vtable`'s resolved slot name);
+  `CControl::OnNotify` (matching `reccmp-vtable`'s resolved slot name);
   see review note below.
 
 ## Residues (compiler tie-breaks, not unfinished bodies)
 
 All 81 module bodies are implemented and matched. Two raw non-exact rows
-remain (`INTRODUCTION::LoadConfig` and `INTRO_PATH::ResolveAt`); the entries
+remain (`INTRODUCTION::LoadConfig` and `LOCALIZED_PATH::ResolveAt`); the entries
 below record the exact closures and the remaining ResolveAt tie-break:
 
 - `Layout` `0x100044a0` is exact (100%): REA confirmed the reference walks
@@ -119,7 +119,7 @@ below record the exact closures and the remaining ResolveAt tie-break:
   initialized after `line[0] = 0`, `breakScan` is declared before
   `breakCount`, and `++lineIndex` precedes `++outLine`. This reproduces the
   reference frame slots, control flow and register assignment without gotos.
-- `INTRO_FONT::BlendSurfaces` `0x100054d0` is exact (100.00%): functional
+- `FONT::BlendSurfaces` `0x100054d0` is exact (100.00%): functional
   identity checked against REA IDA/Ghidra disassembly (659 bytes): `LockSprite`
   source/destination, `GetSpriteRect` byte pitches, flipped-screen 565 vs 555
   shift/mask and `m_avgR/G/B` fill-color selection, then the two-row 16-bit
@@ -136,11 +136,11 @@ below record the exact closures and the remaining ResolveAt tie-break:
   rule 4; same approval as `TWN_FONT::BlendSurfaces`, `MenuFont::BlendSurfaces`
   and `SaveSurfaceAsTga`). Re-measured Accuracy/Progress **99.52% / 99.52%**,
   Implemented **81/81**, 77 raw-exact function rows, 5/5 vtables 100%,
-  `datacmp` 226 variables / 0 issues,
+  `datacmp` 32 variables / 0 issues,
   `verexp` empty, `.text` parity `0xbfd0`; `method_queue.py refresh` drops the
   row from the queue. Naming recheck: no reference INTRODUCTION DLL string
   mentions `BlendSurfaces` or its local names; the decorated symbol
-  `?BlendSurfaces@INTRO_FONT@@QAEXHH@Z` and semantic parameter names
+  `?BlendSurfaces@FONT@@QAEXHH@Z` and semantic parameter names
   `(destSurface, srcSurface)` are retained.
 - `IntroDrawText` `0x10005c80` is exact (100.00%): the reference body is the
   same text-draw shape as `MAP` `MapDrawText` (`sd1_source/MAP/4_font.cpp`).
@@ -155,7 +155,7 @@ below record the exact closures and the remaining ResolveAt tie-break:
   `add eax,eax` / `add edx,edx` schedule and all 318 instructions with an
   empty diff. Naming rechecked: no reference INTRODUCTION DLL string names
   `IntroDrawText` or its locals; the decorated symbol
-  `?IntroDrawText@@YAJPAVINTRO_FONT@@PADHHHHHHK1ZZ` and semantic parameter
+  `?IntroDrawText@@YAJPAVFONT@@PADHHHHHHK1ZZ` and semantic parameter
   names are retained.
 - `ClipScreenRects` `0x10006510` is exact (100%): its REA IDA body is
   instruction-identical to `MapClipScreenRects` (same frame `0x28`, register
@@ -187,20 +187,18 @@ below record the exact closures and the remaining ResolveAt tie-break:
   EBX for the inline `strcat` length. Re-measured Accuracy/Progress
   **99.70% / 99.70%**, 79 raw-exact function rows; `method_queue.py refresh`
   drops the row from the queue.
-- `ResolveAt` 96.63% - the reference `ResolveAt` is a `void` member
-  (`?ResolveAt@INTRO_PATH@@QAEXPBDPAD@Z`); its EAX leftover is the inlined
+- `LOCALIZED_PATH::ResolveAt` **97.285068%** (`0x10005000`): the reference
+  `ResolveAt` is a `void` member
+  (`?ResolveAt@LOCALIZED_PATH@@QAEXPBDPAD@Z`); its EAX leftover is the inlined
   `strcpy` length and callers ignore it. It resolves against `m_dir` (`this+0`),
-  not `m_ini`. The loop is now the reference top-tested `while (marker)` with
-  the tail guarded by `if (source)` (which preserves the reference null-source
-  return and avoids the null `strcpy` path). This matches the reference C2
-  allocation: `this` in EBX, `marker` in EDI, `segmentResume`/`app` in ESI,
-  `keyCursor` in EBP, `0x1008` frame with `afterKey`/`segmentResume` stack
-  slots, and all body calls, branches, string loops, token parsing and data
-  references. The remaining 6-instruction diff is the `if (marker)`/do-while
-  loop-block shape: the reference reloads `segmentResume` at the top of the
-  back edge and reloads `EDI` before the tail, while the rebuilt body reloads
-  `ESI` in the latch, keeps the tail reachable on the initial-null path, and
-  adds the `if (source)` tail test; branch targets shift accordingly.
+  not `m_ini`. The current source (`f_path.cpp:127-190`) keeps the reference's
+  **unconditional** `strcpy(source, Destination);` at the tail (no
+  `if (source)` guard); this preserves original-engine bug #389 (a null
+  `source` writes to address 0). The current report diff is 6 orig/6 recomp
+  (reorder/branch/register tie in the `if (marker)`/do-while loop-block shape,
+  including the `segmentResume`/`EDI` reload order and delimiter step), with
+  all calls, branches, string loops, token parsing and data references
+  present. Historical 96.63% / guarded-tail notes are superseded.
 - `ProcessMessage(unsigned char *)` `0x10002170` is exact (100%): remove the
   redundant inner `return 1;` from the type-23 arm so VC6 shrink-wraps the
   `push esi`/`push edi` saves after the null-check return and shares the
@@ -211,7 +209,7 @@ below record the exact closures and the remaining ResolveAt tie-break:
   Naming rechecked: the reference symbol is
   `?ProcessMessage@INTRODUCTION@@UAEKPAE@Z`; no reference string names
   `ProcessMessage` or `pData`.
-- `INTRO_ELEMENT::INTRO_ELEMENT` `0x100041c0` is exact (100%): the source order
+- `CControl::CControl` `0x100041c0` is exact (100%): the source order
   matches the sibling `CControl` constructors (`MAP`/`STATUS`/`TOWN`): zeros
   for `m_dragAccum`, `m_flags`, `m_state`, then `m_id = -1`, `m_userData = 0`,
   `m_type = -1`, then `m_enabled`/`m_inputActive`, `m_stepSize`, `m_color`,
@@ -248,7 +246,7 @@ below record the exact closures and the remaining ResolveAt tie-break:
   casts; the right/bottom inline expressions (`scaleX * (destWidth -
   bounds.right + destLeft)` and `(destHeight - bounds.bottom + destTop) *
   scaleY`) reproduce the reference register/FPU schedule exactly.
-- `INTRO_FONT::INTRO_FONT` `0x100058b0` is exact (100%): route the API2D
+- `FONT::FONT` `0x100058b0` is exact (100%): route the API2D
   service lookup through `m_api` after storing it
   (`m_api->GetService(m_api->GetLayerId(), 1)`) so VC6 reloads `m_api` between
   the two calls and drops the extra callee-saved register; all calls, branches,
@@ -314,13 +312,13 @@ below record the exact closures and the remaining ResolveAt tie-break:
   source shape (second `GetScreenSize` into stack `clientSize`, unconditional
   `font->m_scale = m_scaleY`, wrapper/text-box setup and tail stores) matches
   REA line for line.
-- `INTRO_FONT::~INTRO_FONT` `0x100059a0` is exact (100%): the reference loop is
+- `FONT::~FONT` `0x100059a0` is exact (100%): the reference loop is
   the plain `for (i = 0; i < m_fontCount; ++i)` without the redundant outer
   `m_fontCount > 0` guard, and `delete m_path;` emits the reference's explicit
   null check plus destructor/operator-delete calls. The empty virtual
-  `INTRO_ELEMENT::Update`/`OnNotify` live inline in the class declaration,
+  `CControl::Update`/`OnNotify` live inline in the class declaration,
   keeping their folded 1-byte `ret` stub separate from the non-virtual
-  `INTRO_PATH::~INTRO_PATH`/`IgnoreTextNotify` fold group at `0x10002440`
+  `LOCALIZED_PATH::~LOCALIZED_PATH`/`IgnoreTextNotify` fold group at `0x10002440`
   (catalogue name matches our PDB's folded survivor `IgnoreTextNotify`).
 - `HandleKey` `0x10004980` is exact (100%): the reference switch layout is
   reproduced by listing cases in order `46, 37, 39, 13, 35/36/38/40, 8,
@@ -330,14 +328,14 @@ below record the exact closures and the remaining ResolveAt tie-break:
   predicate places the `je` delete block after the `memcpy` block as in the
   reference. Naming rechecked: no reference string mentions `HandleKey` or its
   `key` parameter; no missing bodies/handlers.
-- `INTRO_PATH::GetString` `0x10005270` is exact (100%): REA IDA/Ghidra
+- `LOCALIZED_PATH::GetString` `0x10005270` is exact (100%): REA IDA/Ghidra
   disassembly (275 bytes) matches line for line. The outer `m_key` guard and
   explicit `expanded[out] = 0` in both branches make VC6 spill the loop index
   as in the reference, and scanning through the local `const char *text = m_key`
   alias emits the reference `[edx+ebx]` SIB operand order instead of
   `[ebx+edx]` (the same shape that closes the sibling `INTRODUCTION_NEW`
   `GetString`). Naming rechecked: the reference symbol is
-  `?GetString@INTRO_PATH@@QAEPADPBD0@Z`; no reference string names `GetString`
+  `?GetString@LOCALIZED_PATH@@QAEPADPBD0@Z`; no reference string names `GetString`
   or its parameters (the only binary substring match is the CRT import
   `GetStringTypeA/W`), and `app`/`key` match the
   `GetPrivateProfileStringA` roles.
@@ -359,8 +357,8 @@ below record the exact closures and the remaining ResolveAt tie-break:
   `LoadCachedImage` or its parameters; `name`/`prefix` match the two `strcat`
   argument roles.
 - `CreateText` `0x10005430` is exact (100%): parameter order rechecked against
-  the reference body and caller - `arg2` is `INTRO_FONT *font` stored directly
-  into `INTRO_TEXTBOX::m_font` (`+0x74`) and `arg3` is `const char *fontName`
+  the reference body and caller - `arg2` is `FONT *font` stored directly
+  into `CEdit::m_font` (`+0x74`) and `arg3` is `const char *fontName`
   passed to `Setup`; the earlier reversed declaration/callers were corrected
   to `CreateText(controlId, rect, font, fontName, fontSize, surface, callback,
   user)`. No reference string names `CreateText` or its parameters.
@@ -405,7 +403,7 @@ below record the exact closures and the remaining ResolveAt tie-break:
   remaining spans (`0x10006ca5` onward) are in the CRT/library region.
   `0x10004b50..0x10004b6b` is the `HandleKey` jump table;
   `0x10004b6c..0x10004b92` is its switch byte table; `0x10004ba0` is
-  `INTRO_TEXTBOX::OnNotify`; `0x10004ba6` is its IDA split tail.
+  `CEdit::OnNotify`; `0x10004ba6` is its IDA split tail.
 - `0x100022fe` (`_DllMain@12_1`) is the shared epilogue (`mov eax,1;
   ret 0Ch`) of `INTRODUCTION::f5` (`ProcessMessage(dword,dword,dword)`),
   inside that function; its LIBRARY marker is removed and the address is
@@ -416,9 +414,9 @@ below record the exact closures and the remaining ResolveAt tie-break:
   `?CreateState@Entity@@UAEKKK@Z`, `0x10001080`
   `??_GEntity@@UAEPAXI@Z`, `0x100010a0`
   `??_EINTRODUCTION@@UAEPAXI@Z`, `0x10002440` `IgnoreTextNotify` (folded
-  non-virtual empty stub shared with `INTRO_PATH::~INTRO_PATH`; the reference
+  non-virtual empty stub shared with `LOCALIZED_PATH::~LOCALIZED_PATH`; the reference
   vtable/function name for the other 1-byte stub `0x10004250` is
-  `INTRO_ELEMENT::OnNotify`, kept as a source-level marker name).
+  `CControl::OnNotify`, kept as a source-level marker name).
 - Catalogue lint: `tools/reccmp/annotations_lint.py --strict --refs
   ref/MODULES reccmp/annotations/INTRODUCTION.cpp` passes;
   `ref_inventory --check-catalogue` reports `module bodies: 81, marked: 244`
@@ -451,7 +449,7 @@ contains `Init` or `api`.
 
 A fresh VS6 SP3 build reports `INTRODUCTION::Init (0x10001110) is 100.00%
 similar to the original`, Accuracy **95.10%**, Progress **95.10%**,
-Implemented **81 / 81**, datacmp 226 variables / 0 issues, vtables 5/5 100%,
+Implemented **81 / 81**, datacmp 32 variables / 0 issues, vtables 5/5 100%,
 `verexp` empty; `method_queue.py refresh` drops the row from the queue.
 
 ## Parser boundary audit (2026-12-26)

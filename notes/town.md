@@ -6,9 +6,9 @@
 - Toolchain: default SP3 path (`SD1_TC` unset); reference module objects carry
   `0x0b/8447` (19 module objects). `toolchain_fingerprint.py --target TOWN`
   reports **LIB-DIFF**, not `MISMATCH`: reference has 19 module objects and
-  three `0x0c/7291` library entries; our tree has 19 module objects and no
-  `0x0c/7291` object. Compiler/back-end is the same
-  SP3 8447 set and CRT is RTM 8168.
+  three `0x0c/7291` library entries; our tree has 20 module objects and no
+  `0x0c/7291` object (`0x0b20ff 19/20`, ref-only `0xc1c7b`). Compiler/back-end
+  is the same SP3 8447 set and CRT is RTM 8168.
 - `tools/recon/targets.json` TOWN entry:
   `"libs": []`, `"cflags": ["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow"]`
   and `"file_cflags": {"/Gy" for d_path.cpp, e_2d.cpp, e_editbox.cpp, TOWN.cpp}`.
@@ -68,14 +68,14 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1862a bytes on both sides` |
-| reccmp Accuracy | **93.51%** |
-| reccmp Progress | **93.51%** |
+| `build_debug_vc6.py` `.text` parity | `0x1854a bytes on both sides` |
+| reccmp Accuracy | **99.920157%** |
+| reccmp Progress | **99.920157%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
-| perfect function rows | 173 of 210 (37 rows below 100%, 25 below 70%) |
+| perfect function rows | 207 of 210 (3 rows below 100%, 0 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
-| datacmp | **112 variables, 0 issues** (750 module string globals converted to direct literals / STRING markers) |
+| datacmp | **111 variables, 0 issues** (750 module string globals converted to direct literals / STRING markers) |
 | verexp | empty (no export mismatches) |
 | annotation lint `--strict` | clean (exit 0) |
 | blindspots | inventory 392, annotated 386 at start + 1 interior, documented-unannotated 5, **blind 0 procedures / 0 bytes**, **gap-unexplained 0 (0 non-padding)**, Ghidra 314 procedures / 314 same-start / 78 IDA-only / 0 Ghidra-only, outside-IDA 7 starts **0 strong** |
@@ -177,72 +177,23 @@ the four switch-table blocks and the `0x1000e716` interior split above.
 ## Remaining residues
 
 All 210 reference functions are implemented and paired (`Implemented 210/210`);
-the remaining accuracy gap is instruction-level codegen (171 rows exact, 30
-rows below 70%, 9 between 70% and 100%). No row is missing a body, handler or
-statement: every low row was checked against its reference diff. The residue
-classes are:
+207 of 210 function rows are raw 100% and only 3 rows remain below 100%
+(`UpdateInfo` 97.2875%, `GenerateGoods` 94.2788%, `BlitBackground` 91.6667%);
+no row is below 70%. All calls, branches, handlers and data references are
+present; the three remaining diffs are compiler tie-breaks described in the
+dated sections:
 
-1. **Frame pointer**: the project flags include `/Oy`, so our functions omit
-   `push ebp/mov ebp,esp` where the reference uses a frame pointer.
-   `TOWN::Realize` now has its inline `rdtsc` timing read restored (the
-   user-approved 2026-12-26 inline-assembly exception; see the dated section
-   at the end), which also supplies its reference EBP frame. Removing `/Oy`
-   dropped average instruction similarity from 0.788 to 0.653 in a probe, so
-   the RANSACK flags are kept.
-2. **Compiler scheduling / branch layout / register allocation** in the shared
-   UI framework port (the same kind of residues as RANSACK pass 3):
-   `ProcessMessage`, `TWN_DrawTextBlock`, `TWN_CreateTextBox`, `TWN_PATH`
-   helpers, and the `TWN_UI_MANAGER` dispatch methods. Diffs show the same
-   branches/handlers with reordered blocks/registers.
-3. **Trade/shipyard source shape and x87 codegen**: trade callbacks now live
-   in `trade_callbacks.cpp` (`TwnTradeEditNotify` 100%, `TwnTradeTextDraw`
-   100%, `TwnTradeButtonNotify` 100%); shipyard callbacks were rewritten to
-   match the reference switch-case order and cached-rect loop shape
-   (`TwnShipyardEditNotify` 93.95%, `TwnShipyardEditBuyNotify` 100.00%,
-   `TwnShipyardSumNotify` 100%, `TwnShipyardButtonNotify` 68.26%).
-   `TWN_TRADE::DrawTradeInfo` 100%. Remaining float/scheduling
-   residues are in `ApplyRepair`, `SelectShip`, `UpdateCost`, `UpdateInfo`,
-   `TWN_GAME_SHIP::UpdateExperience`, `GenerateGoods`, `Input`,
-   `ChangeQuantity`, `DrawGoodsRows`, `DrawRowAdjust` and `MouseMove`; their
-   diffs are x87 register/constant selection and local-slot/register-role
-   swaps, with all statements and branches present. `GenerateGoods` is at
-   89.21% with only a four-slot scalar stack permutation and coupled register
-   choices left (see the dated section at the end).
-4. **Reference `MESSAGE_HEAD` local copies**: `TWN_SHIPYARD::OnNotify` copies
-   the header like the reference (100.00%); other message handlers keep their
-   copied-head shape.
+| Address | Function | Match | Residue evidence |
+|---|---|---:|---|
+| `0x10006120` | `TWN_SHIPYARD::UpdateInfo` | 97.29% | Register-colouring/scheduling tie in the first row-render block (highlight `RECT` order `left/bottom/right/top`); see the `UpdateInfo` section below. |
+| `0x1000b2e0` | `TWN_TRADE::GenerateGoods` | 94.28% | Stack-slot permutation, `lea edi` vs `stockOffset`, register swaps and compare reload; see the `GenerateGoods` section below. |
+| `0x100110b0` | `TWN_BlitBackground` | 91.67% | Shrink-wrap load scheduling (4 instructions) in the guard/prologue; see the `BlitBackground` section below. |
 
-Rows below 70% (all verified as above):
-
-| Address | Function | Match |
-|---|---:|---:|
-| 0x1000fba0 | `TWN_2D::ProcessEvent` | 31.42% |
-| 0x1000ffe0 | `TWN_FONT::BlendSurfaces` | 36.58% |
-| 0x10011a40 | `TWN_BlitImageRect` | 36.73% |
-| 0x10008850 | `TOWN::ProcessMessage(unsigned char *)` | 37.44% |
-| 0x1000e010 | `TWN_TEXTPANEL::Layout` | 38.12% |
-| 0x10006e10 | `TWN_SHIPYARD::SelectShip` | 40.00% |
-| 0x1000c350 | `TWN_TRADE::DrawGoodsRows` | 43.06% |
-| 0x10006ba0 | `TWN_SHIPYARD::ApplyRepair` | 43.99% |
-| 0x10011580 | `TWN_ClipScreenRects` | 44.76% |
-| 0x1000a050 | `TWN_DrawTextBlock` | 45.59% |
-| 0x10008460 | `TOWN::Execute` | 46.00% |
-| 0x100116d0 | `TWN_ClipRects` | 49.62% |
-| 0x1000c070 | `TWN_TRADE::DrawRowAdjust` | 50.00% |
-| 0x1000e910 | `TWN_FindToken` | 50.00% |
-| 0x100111a0 | `TWN_LoadImageVariant` | 50.47% |
-| 0x10006830 | `TWN_SHIPYARD::MouseMove` | 51.49% |
-| 0x1000c9b0 | `TWN_TRADE::Input` | 52.57% |
-| 0x10002220 | `TWN_GAME_SHIP::UpdateExperience` | 53.40% |
-| 0x10002400 | `TWN_GAME_SHIP::GetSkill` | 55.88% |
-| 0x1000cdb0 | `TWN_TRADE::ChangeQuantity` | 55.94% |
-| 0x10006940 | `TWN_SHIPYARD::Input` | 56.92% |
-| 0x10002380 | `TWN_GAME_SHIP::FleetAssign` | 57.50% |
-| 0x1000eac0 | `TWN_PATH::ResolveTemplate` | 58.06% |
-| 0x1000a420 | `TWN_CreateTextBox` | 60.50% |
-
-This is the functional-identity state; the target remains IN PROGRESS until
-reccmp closure (Accuracy/Progress 100.00%).
+The project flags keep `/Oy`; `TOWN::Realize` retains its user-approved inline
+`rdtsc` timing read, and the reference `MESSAGE_HEAD` local-copy shape is kept
+in `TWN_SHIPYARD::OnNotify` (100.00%) and the other message handlers. This is
+the functional-identity state; the target remains IN PROGRESS until reccmp
+closure (Accuracy/Progress 100.00%).
 
 ## LIBC `_srand` closure restored (2026-12-20)
 
@@ -1631,19 +1582,16 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `bangCount` `0x38`, `plusCount` `0x3c`) and all named/temp scalar slots;
   the counters are declared minus/plus/bang; the equality check is written
   `buyPrice == sellPrice`.
-- Remaining residue: with `stockPtr` the clamp emits `lea edi,[edx+eax]` and
-  stores directly through `[edi]` instead of loading `stockOffset` into
-  `edi` and reloading `g_regionEntry` (`mov [edi+edx],si`), which also leaves
-  the end-of-loop `stockOffset` reload in `eax` instead of reusing `edi`.
-  The day-loop `g_regionFlags`/`goodClass` operand registers are
-  `ecx`/`edx` versus the reference `edx`/`ecx`, the price-update
-  `g_priceModifier`/`g_tradeSkillBonus`/`buy`/`price` temps swap `eax`/`ecx`,
-  and the equality compare keeps one extra reload/reordered compare. All
-  statements, branches, calls and data references are present; these are
-  C2 register-colouring/scheduling tie-breaks.
-- `TWN_TRADE::GenerateGoods` rose from **89.21% to 95.57%**; re-measured TOWN
-  Accuracy/Progress **99.84% / 99.84%**, Implemented **210 / 210**, `datacmp`
-  862 variables / 0 issues, vtables 100% in reccmp.
+- Remaining residue: six diff hunks (stack-slot permutation, `lea
+  edi,[edx+eax]` vs loading `stockOffset` into `edi`, day-loop
+  `g_regionFlags`/`goodClass` register swaps, price-update
+  `g_priceModifier`/`g_tradeSkillBonus`/`buy`/`price` temp swaps, and one
+  compare reload). All statements, branches, calls and data references are
+  present; these are C2 register-colouring/scheduling tie-breaks.
+- Current report: `TWN_TRADE::GenerateGoods` is **94.2788%** (six hunks;
+  46/46 calls and 57/57 branches match); re-measured TOWN Accuracy/Progress
+  **99.920157% / 99.920157%**, Implemented **210 / 210**, 207/210 exact
+  function rows, `datacmp` 111 variables / 0 issues, vtables 100% in reccmp.
 - Naming recheck: decorated symbol `?GenerateGoods@TWN_TRADE@@QAEXHHHH@Z`
   confirms `void __thiscall TWN_TRADE::GenerateGoods(int, int, int, int)`;
   no reference TOWN DLL string mentions `GenerateGoods` or its locals, so the
@@ -2676,7 +2624,7 @@ verExp empty, 10/10 vtables 100%.
 |---|---:|---|---|---|
 | 1 raw pointer | 0 | 0 | none | - |
 | 2 dummy/volatile | 0 | 0 | none | - |
-| 3 cast chains | 11 | 11 | fixed: all nested `static_cast` chains in `shipyard.cpp` (`512,1056,1086`) and `trade.cpp` (`308,345,381,383,384,569,577,806`) collapsed to one semantic cast or implicit promotion | 0 row diffs vs baseline; `ref/rea/ida/TOWN/asm/10006940.asm`, `1000C9B0.asm`, `1000C270.asm` |
+| 3 cast chains | 11 | 11 | fixed: all nested `static_cast` chains in `shipyard.cpp` (`512,1056,1086`) and `trade.cpp` (`308,345,379,380,381-383,566,574,803`) collapsed to one semantic cast or implicit promotion | 0 row diffs vs baseline; `ref/rea/ida/TOWN/asm/10006940.asm`, `1000C9B0.asm`, `1000C270.asm` |
 | 4 asm/intrinsics | 0 | 0 | none | - |
 | 5 goto | 0 | 0 | none | - |
 | 6 names | 6 | 6 | fixed 3: `UI_2D::CreateButton` `w` -> `button` (`e_2d.cpp:33`), `TWN_DrawText` `w` -> `textWidth` (`f_font.cpp:340`), `TWN_SHIPYARD::SelectItem` `diff0` -> `priceDifference` (`shipyard.cpp:771`); exception 3: write-only coordinate parse sinks `x2/y1/x1` (`b_layout.cpp:9-11`) | declaration order/stack slots unchanged; 0 row diffs |
@@ -2685,8 +2633,8 @@ verExp empty, 10/10 vtables 100%.
 
 - Rule 3 details:
   - `shipyard.cpp:512` `static_cast<int>(classModifier * 0.5f)`; `:1086` `static_cast<int>(m_hullTarget * static_cast<float>(g_selectedShip->m_ship.m_hullMax) * 0.01f)`.
-  - `shipyard.cpp:1056` and `trade.cpp:806` high-word extraction `static_cast<short>((wParam + 0u) >> 16)` (and `* 0.0083333338f` implicit to int in trade): the reference emits `shr eax, 10h; movsx ecx, ax`; plain `wParam >> 16` compiled to `sar eax, 10h` and dropped `TWN_SHIPYARD::Input` 1.0 -> 0.994845 and `TWN_TRADE::Input` 1.0 -> 0.996183 in a trial, so the unsigned-expression single cast is kept. The trade implicit conversions (`trade.cpp:381,806`) add C4244 warnings but no codegen difference.
-  - `trade.cpp:308` removed redundant outer `static_cast<float>`; `:345` removed inner `static_cast<float>`; `:381` `float priceDelta = static_cast<int>(g_priceModifier + g_tradeSkillBonus);`; `:383` `static_cast<int>(buy - (price - buy) * priceDelta * 0.01f)`; `:384-386` implicit float promotions; `:569,577` moved the single float cast to the second int operand (`m_weight * static_cast<float>(...m_goods[i])`, `m_quantity * static_cast<float>(...m_weight)`) preserving the reference `fild; fimul; ...; ftol` sequence (`1000C270.asm`).
+  - `shipyard.cpp:1056` and `trade.cpp:803` high-word extraction `static_cast<short>((wParam + 0u) >> 16)` (and `* 0.0083333338f` implicit to int in trade): the reference emits `shr eax, 10h; movsx ecx, ax`; plain `wParam >> 16` compiled to `sar eax, 10h` and dropped `TWN_SHIPYARD::Input` 1.0 -> 0.994845 and `TWN_TRADE::Input` 1.0 -> 0.996183 in a trial, so the unsigned-expression single cast is kept. The trade implicit conversions (`trade.cpp:379,803`) add C4244 warnings but no codegen difference.
+  - `trade.cpp:308` removed redundant outer `static_cast<float>`; `:345` removed inner `static_cast<float>`; `:379` `float priceDelta = static_cast<int>(g_priceModifier + g_tradeSkillBonus);`; `:380` `static_cast<int>(buy - (price - buy) * priceDelta * 0.01f)`; `:381-383` implicit float promotions; `:566,574` moved the single float cast to the second int operand (`m_weight * static_cast<float>(...m_goods[i])`, `m_quantity * static_cast<float>(...m_weight)`) preserving the reference `fild; fimul; ...; ftol` sequence (`1000C270.asm`).
 - Rule 6 fixes: `UI_2D::CreateButton` `w` -> `button` (`e_2d.cpp:33,36,38,39,42,45`); `TWN_DrawText` `w` -> `textWidth` (`f_font.cpp:340,357,359,362`); `TWN_SHIPYARD::SelectItem` `diff0` -> `priceDifference` (`shipyard.cpp:771,773,778,781`).
 - Retained exceptions (with justification and AGENTS/notes/ref link):
   - Rule 6: `b_layout.cpp:9-11` `x2/y1/x1` are write-only coordinate destinations of `sscanf(..., "%d,%d,%d,%d", &entryId, &x1, &y1, &x2)` in `TWN_SyncLayoutRect`; only `entryId` is read. Reference `10008220.asm` has four stack slots (`var_3C/38/34/40`) and reads only `var_40`; neighbor `TWN_LoadLayoutRect` (`b_layout.cpp:26-31`) uses the same layout-rect coordinate parser. Renaming would invent semantics; names kept with coordinate justification.

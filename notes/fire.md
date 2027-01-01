@@ -32,35 +32,38 @@ The reference calls `_rand` and `__ftol` directly; both are LIBRARY rows
 crosscheck ok (23 IDA-only). `--check-catalogue` reports no missing module
 body.
 
-| ref address | body | our symbol | row |
+| ref address | body | catalogue symbol / report row | row |
 |---|---|---|---|
-| 0x10001000 | `FIRE_BASE` constructor (69 B) | `??0FIRE_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | `ret 8`, returns 0 | `?Realize@Entity@@UAEJKJ@Z` | 100 |
-| 0x10001060 | deleting destructor | `??_EFIRE_BASE@@UAEPAXI@Z` | 100 |
-| 0x10001080 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001090 | `ret 4`, returns 0 | `?ProcessMessage@Entity@@UAEKPAE@Z` | 100 |
-| 0x100010a0 | `ret 0Ch` | `?ProcessMessage@Entity@@UAEKKKK@Z` | 100 |
-| 0x100010b0 | `m_flags = 0x10` | `?Init@FIRE_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | six float stores into `+0x140` | `?SetAllValues@FIRE_BASE@@UAEKMMMMMM@Z` | 100 |
-| 0x10001110 | `m_pos[index] = value` | `?SetValue@FIRE_BASE@@UAEKKM@Z` | 100 |
-| 0x10001130 | `ret 4`, returns 0 | `?Execute@FIRE_BASE@@UAEKK@Z` | 100 |
-| 0x10001140 | `mov eax,1; ret 8` | `?Realize@FIRE_BASE@@UAEJKJ@Z` | 100 |
-| 0x10001150 | `CreateEntity`, `new 0x880`, **no argument** | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
-| 0x10001180 | `Init` (146 B) | `?Init@FIRE@@UAEKPAX@Z` | 100 |
-| 0x10001220 | `Realize` (294 B) | `?Realize@FIRE@@UAEJKJ@Z` | 100 |
-| 0x10001350 | `ProcessMessage` (427 B) | `?ProcessMessage@FIRE@@UAEKPAE@Z` | 100 |
-| 0x10001500 | `Execute` (850 B) | `?Execute@FIRE@@UAEKK@Z` | 100 |
+| 0x10001000 | `GAME_ENTITY` constructor (69 B) | `??0GAME_ENTITY@@QAE@XZ` (`GAME_ENTITY::GAME_ENTITY`) | 100 |
+| 0x10001050 | `ret 8`, returns 0 | `?Realize@Entity@@UAEJKJ@Z` (`Entity::Realize`) | 100 |
+| 0x10001060 | deleting destructor | `??_EGAME_ENTITY@@UAEPAXI@Z` (folded; report ``FIRE::`scalar deleting destructor'``) | 100 |
+| 0x10001080 | `mov eax,1; ret 4` | `?Init@Entity@@UAEHPAX@Z` (`Entity::Init`) | 100 |
+| 0x10001090 | `ret 4`, returns 0 | `?ProcessMessage@Entity@@UAEJPAE@Z` (`Entity::ProcessMessage(unsigned char *)`) | 100 |
+| 0x100010a0 | `ret 0Ch` | `?ProcessMessage@Entity@@UAEJKKK@Z` (`Entity::ProcessMessage(unsigned long, unsigned long, unsigned long)`) | 100 |
+| 0x100010b0 | `m_flags = 0x10` | `?Init@GAME_ENTITY@@UAEHPAX@Z` (`GAME_ENTITY::Init`) | 100 |
+| 0x100010c0 | six float stores into `+0x140` | `?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z` (`GAME_ENTITY::SetAllValues`) | 100 |
+| 0x10001110 | `m_pos[index] = value` | `?SetValue@GAME_ENTITY@@UAEKKM@Z` (`GAME_ENTITY::SetValue`) | 100 |
+| 0x10001130 | `ret 4`, returns 0 | `?Execute@GAME_ENTITY@@UAEJK@Z` (`GAME_ENTITY::ProcessMessage`) | 100 |
+| 0x10001140 | `mov eax,1; ret 8` | `?Realize@GAME_ENTITY@@UAEJKJ@Z` (`GAME_ENTITY::Realize`) | 100 |
+| 0x10001150 | `CreateEntity`, `new 0x880`, **no argument** | `?CreateEntity@@YAPAVEntity@@XZ` (`CreateEntity`) | 100 |
+| 0x10001180 | `Init` (146 B) | `?Init@FIRE@@UAEHPAX@Z` (`FIRE::Init`) | 100 |
+| 0x10001220 | `Realize` (294 B) | `?Realize@FIRE@@UAEJKJ@Z` (`FIRE::Realize`) | 100 |
+| 0x10001350 | `ProcessMessage` (427 B) | `?ProcessMessage@FIRE@@UAEJPAE@Z` (`FIRE::ProcessMessage`) | 100 |
+| 0x10001500 | `Execute` (850 B) | `?Execute@FIRE@@UAEJK@Z` (`FIRE::Execute`) | 100 |
 
-Vtables: **0x10006098** `FIRE_BASE` (11 slots), **0x100060c4** `Entity`
+Vtables: **0x10006098** `GAME_ENTITY` (11 slots), **0x100060c4** `Entity`
 (9 slots), **0x100060e8** `FIRE` (11 slots), all 100.
 
 ## Contract facts
 - **Vectors use the original common `CVECTOR`** (`COMMON_H/cvector.h`);
   `FIRE_PARTICLE` and the base `m_pos`/`m_dir` fields are `CVECTOR`,
-  `SetAllValues` takes six floats with direct `x/y/z` stores, and `SetValue`
-  indexes `v[3]`. The `UCVECTOR`/float signatures changed the ICF survivor
-  names for the folded Entity stubs, so the catalogue uses the fresh PDB
-  names (`Entity::Realize`, `??_EFIRE_BASE`, `ProcessMessage(LPBYTE)`).
+  `SetAllValues` takes six float parameters with direct `x/y/z` stores, and
+  `SetValue` indexes `v[3]`. The `UCVECTOR`/float signatures changed the ICF
+  survivor names for the folded `Entity` stubs, so the catalogue uses the
+  current `GAME_ENTITY`/`Entity`/`FIRE` PDB names (`GAME_ENTITY::GAME_ENTITY`,
+  `Entity::Realize`, folded `??_EGAME_ENTITY` shown as
+  ``FIRE::`scalar deleting destructor'``, and
+  `Entity::ProcessMessage(unsigned char *)`).
 
 - **The export takes no argument.** FIRE.dll exports
   `?CreateEntity@@YAPAVEntity@@XZ`, not the `PAD` form every other module uses,
@@ -140,3 +143,12 @@ None.
 
 - Touched files: `FIRE.cpp`.
 - Replaced literal loop bounds and fixed-array capacities with `sizeof(array)/sizeof(array[0])` and named capacities where applicable; no layout or behavior change and all 105 reccmp rows remain at baseline.
+
+
+## Style-rule audit (FIRE)
+
+- Scanner: `python tools\recon\style_rules_scan.py --module FIRE --include-exempt`
+- Summary: candidate=0, likely_exempt=14, approved_exception=0 (rule 6: 4, rule 8: 10); no candidate rows.
+- Triage: all findings are standard documented categories (section 4): loop counters `i` (`FIRE.cpp:77,151,185,213`), local scratch `transformOut[3]` (`FIRE.cpp:142`), `rand() - 0x3FFF` scaling offsets (`FIRE.cpp:180,191-201`), and `pad_158[0x10]` layout placeholder (`FIRE.h:31`).
+- Retained exceptions: none (no candidate rows).
+- Original-engine bug references: #215 preserved; GOG patches: none.
