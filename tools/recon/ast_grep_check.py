@@ -88,6 +88,14 @@ def find_ast_grep() -> list[str] | None:
     return None
 
 
+def command_for_subprocess(command: list[str]) -> list[str] | str:
+    if os.name != "nt" or Path(command[0]).suffix.lower() not in {".cmd", ".bat"}:
+        return command
+    comspec = os.environ.get("COMSPEC", "cmd.exe")
+    command_line = subprocess.list2cmdline(command)
+    return f'{subprocess.list2cmdline([comspec])} /d /s /c "{command_line}"'
+
+
 def run_staged(root: Path) -> int:
     files = staged_source_files(root)
     if not files:
@@ -108,7 +116,7 @@ def run_staged(root: Path) -> int:
         )
         return 1
     cmd = [*command, "scan", "--error", "--config", str(config), *files]
-    proc = subprocess.run(cmd, cwd=root, check=False)
+    proc = subprocess.run(command_for_subprocess(cmd), cwd=root, check=False)
     if proc.returncode != 0:
         print("pre-commit: ast-grep found staged source issues", file=sys.stderr)
         return proc.returncode if proc.returncode > 0 else 1

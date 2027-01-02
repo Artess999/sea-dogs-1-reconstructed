@@ -84,3 +84,36 @@ def test_run_staged_reports_missing_tool(tmp_path, monkeypatch):
     monkeypatch.setattr(ag, "find_ast_grep", lambda: None)
 
     assert ag.run_staged(tmp_path) == 1
+
+
+def test_run_staged_wraps_windows_npx_fallback_through_cmd(tmp_path, monkeypatch):
+    (tmp_path / "sgconfig.yml").write_text("ruleDirs: []\n", encoding="utf-8")
+    monkeypatch.setattr(ag, "staged_source_files", lambda root: ["sd1_source/TOUCH/a.cpp"])
+    monkeypatch.setattr(ag.os, "name", "nt")
+    monkeypatch.setenv("COMSPEC", r"C:\Windows\System32\cmd.exe")
+    monkeypatch.delenv("SD1_AST_GREP", raising=False)
+    npx = r"C:\Program Files\nodejs\npx.CMD"
+    monkeypatch.setattr(
+        ag.shutil,
+        "which",
+        lambda name: npx if name in ("npx", "npx.cmd") else None,
+    )
+    calls = []
+
+    def fake_run(cmd, **kwargs):
+        calls.append((cmd, kwargs))
+        return type("Result", (), {"returncode": 0})()
+
+    monkeypatch.setattr(ag.subprocess, "run", fake_run)
+
+    assert ag.run_staged(tmp_path) == 0
+    assert len(calls) == 1
+    cmd, kwargs = calls[0]
+    assert isinstance(cmd, str)
+    assert cmd.startswith(
+        r'C:\Windows\System32\cmd.exe /d /s /c ""C:\Program Files\nodejs\npx.CMD" '
+        r"--yes --loglevel=error -p @ast-grep/cli ast-grep scan --error --config "
+    )
+    assert str(tmp_path / "sgconfig.yml") in cmd
+    assert cmd.endswith(' sd1_source/TOUCH/a.cpp"')
+    assert kwargs["cwd"] == tmp_path
